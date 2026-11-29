@@ -92,7 +92,7 @@ service cloud.firestore {
         && (!paccBuy || paccOk(n.get('pacc', []), o.get('pacc', []), spent))
         && (!netBuy || netsOk(n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0), spent))
         && (!fBuy || (ofu.size() == 0 && nf == ['cama','planta','silla'])
-            || (grewOne(nf, ofu) && spent >= {'cama':120,'sillon':90,'mesa':60,'silla':30,'tele':180,'planta':45,'alfombra':75,'lampara':60,'estante':105,'refri':150,'consola':400,'pecera':450,'neon':600,'dj':2000,'trofeo':1500,'jacuzzi':2800,'trono':5000,'cactus':140,'cuadro':350,'reloj':650,'arbolito':800,'sofagrande':900,'tocadiscos':950,'hamaca':1200,'arcade':1800,'chimenea':2200,'billar':3000,'piano':3500,'cohete':4200}[nf[nf.size() - 1]]))
+            || (grewOne(nf, ofu) && spent >= {'cama':120,'sillon':90,'mesa':60,'silla':30,'tele':180,'planta':45,'alfombra':75,'lampara':60,'estante':105,'refri':150,'consola':400,'pecera':450,'neon':600,'dj':2000,'trofeo':1500,'jacuzzi':2800,'trono':5000,'cactus':140,'cuadro':350,'reloj':650,'arbolito':800,'sofagrande':900,'tocadiscos':950,'hamaca':1200,'arcade':1800,'chimenea':2200,'billar':3000,'piano':3500,'cohete':4200,'comedero':150,'camamasc':250,'tina':300,'juguetes':200}[nf[nf.size() - 1]]))
         && (!petBuy || spent >= 500)
         && (!famNew || spent >= 200
             || get(/databases/$(database)/documents/families/$(n.fam)).data.owner != request.auth.uid);
