@@ -201,7 +201,7 @@ service cloud.firestore {
         && (!('rpg' in ak) || nr == rpg0() || validRpg(nr, orr))
         && (!('loot' in ak) || (n.loot is map && n.loot.size() <= 80))
         && (!('fam' in ak) || (n.fam is string && n.fam.size() <= 40))
-        && (!('pg' in ak) || (n.pg is map && n.pg.size() <= 10 && n.pg.keys().hasOnly(['tl','up','bz','rel','sp','sty','sq']) && n.pg.get('rel', {}).size() <= 24 && n.pg.get('bz', []).size() <= 40))
+        && (!('pg' in ak) || (n.pg is map && n.pg.size() <= 26 && n.pg.keys().hasOnly(['tl','up','bz','rel','sp','sty','sq','rz','rs','twc','dly','rch','shp','nav','btd','blg','egg','fsh','frm','car','vt','bcp','ck','bwk']) && n.pg.get('rel', {}).size() <= 24 && n.pg.get('bz', []).size() <= 40))
         && (!ak.hasAny(['coins','cday','cearn','cov','paidSeen','owned','furn','pet','fam','pacc','nets','veh','rd','cp','rpg']) || economyOk(n, o, nr, orr, ak));
     }
 
