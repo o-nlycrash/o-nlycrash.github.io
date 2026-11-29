@@ -43,21 +43,34 @@ service cloud.firestore {
     function grewOne(nl, ol) { return nl.size() == ol.size() + 1 && nl == ol.concat([nl[nl.size() - 1]]); }
     // Monedas: lo ganado jugando tiene tope diario (sube con el nivel y con capa/corona de diamante).
     // Lo comprado con dinero llega en "paid" (solo lo escribe el servidor) y se reclama con "paidSeen".
+    // tope diario: (800 + 20 x nivel, maximo nivel 60) x bonificacion (capa +10%, corona de diamante +20%)
+    function capB(e, b, owned) {
+      return e * 10 <= b * 10
+        || ('capa' in owned && e * 10 <= b * 11)
+        || ('diamante' in owned && e * 10 <= b * 12)
+        || ('capa' in owned && 'diamante' in owned && e * 10 <= b * 13);
+    }
+    function capOk(e, lvl, owned) {
+      return (lvl <= 60 && capB(e, 800 + 20 * lvl, owned)) || (lvl > 60 && capB(e, 2000, owned));
+    }
     function economyOk(n, o) {
-      let day = int(request.time.toMillis() / 86400000);
+      let ms = request.time.toMillis();
       let oday = o.get('cday', 0);
       let nday = n.get('cday', 0);
       let claim = n.get('paidSeen', 0) - o.get('paidSeen', 0);
       let gain = n.coins - o.coins - claim;
-      let oearn = nday == oday ? o.get('cearn', 0) : 0;
-      let lvl = n.get('rpg', rpg0()).lvl;
-      let mult = 10 + ('capa' in n.owned ? 1 : 0) + ('diamante' in n.owned ? 2 : 0);
-      return nday is int && nday >= oday && (nday == day || nday == day - 1)
+      let ne = n.get('cearn', 0);
+      let prev = o.get('cearn', 0);
+      return nday is int && nday >= oday && nday * 86400000 <= ms && ms < (nday + 2) * 86400000
         && n.get('paid', 0) == o.get('paid', 0)
         && n.get('paidSeen', 0) is int && claim >= 0 && n.get('paidSeen', 0) <= o.get('paid', 0)
         && gain <= 600
-        && n.get('cearn', 0) is int && n.get('cearn', 0) == oearn + (gain > 0 ? gain : 0)
-        && n.get('cearn', 0) * 10 <= (800 + 20 * (lvl > 60 ? 60 : lvl)) * mult
+        && ne is int
+        && ((nday == oday && gain > 0 && ne == prev + gain)
+            || (nday == oday && gain <= 0 && ne == prev)
+            || (nday != oday && gain > 0 && ne == gain)
+            || (nday != oday && gain <= 0 && ne == 0))
+        && capOk(ne, n.get('rpg', rpg0()).lvl, n.owned)
         && purchasesOk(n, o, 0 - gain);
     }
     // Compras: una sola por guardado y pagando al menos su precio real
@@ -72,7 +85,7 @@ service cloud.firestore {
       let fBuy = nf.size() > ofu.size();
       let petBuy = o.get('pet', null) == null && n.get('pet', null) != null;
       let famNew = n.get('fam', '') != o.get('fam', '') && n.get('fam', '') != '';
-      return (accBuy ? 1 : 0) + (wBuy ? 1 : 0) + (aBuy ? 1 : 0) + (fBuy ? 1 : 0) + (petBuy ? 1 : 0) + (famNew ? 1 : 0) <= 1
+      return [accBuy, wBuy, aBuy, fBuy, petBuy, famNew].removeAll([false]).size() <= 1
         && (!accBuy || (grewOne(n.owned, o.owned) && spent >= accPrice()[n.owned[n.owned.size() - 1]]))
         && (!wBuy || (grewOne(nr.weaps, orr.weaps) && spent >= weapPrice()[nr.weaps[nr.weaps.size() - 1]]))
         && (!aBuy || (grewOne(nr.armrs, orr.armrs) && spent >= armrPrice()[nr.armrs[nr.armrs.size() - 1]]))
