@@ -67,6 +67,10 @@ O4 = json.loads(json.dumps(O2)); O4["coins"] = max(O["coins"], 5500)
 N = json.loads(json.dumps(O4)); N["coins"] = O4["coins"] - 5500; N["owned"] = O["owned"] + ["sk_dino"]; N["look"] = dict(O["look"]); N["look"]["sk"] = "sk_dino"; N["look"]["pants"] = 2; cases.append(mk("skin", N, O4))
 O4b=None
 N = json.loads(json.dumps(O)); N["look"] = dict(O["look"]); N["look"]["sk"] = "sk_robot"; bad = mk("skin-gratis", N); bad["expectation"] = "DENY"; cases.append(bad)
+N = json.loads(json.dumps(O3)); N["coins"] = O3["coins"] - 8000; N["cp"] = list(O.get("cp", [])) + ["conejo"]; N["cpo"] = "conejo"; cases.append(mk("conejo2", N, O3))
+N = json.loads(json.dumps(O)); N["loot"] = dict(N.get("loot", {})); N["loot"]["moco"] = 3; N["coins"] = O["coins"] + 300; N["cearn"] = O.get("cearn", 0) + 300
+if N.get("rpg"): N["rpg"]["xp"] = N["rpg"].get("xp", 0) + 50
+cases.append(mk("mazmorra2", N))
 Oc = json.loads(json.dumps(O2)); Oc["cearn"] = 1900; Oc["cov"] = 0
 N = json.loads(json.dumps(Oc)); N["coins"] = Oc["coins"] + 60; N["cov"] = 60; cases.append(mk("tope-suave", N, Oc))
 N = json.loads(json.dumps(Oc)); N["coins"] = Oc["coins"] + 500; N["cov"] = 3500; bad = mk("tope-trampa", N, Oc); bad["expectation"] = "DENY"; cases.append(bad)
