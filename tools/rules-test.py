@@ -39,6 +39,7 @@ harness = """
         : w == 'purchasesOk' ? purchasesOk(n, o, 0, n.rpg, o.get('rpg', rpg0()), false)
         : w == 'economyOk' ? economyOk(n, o, n.rpg, o.get('rpg', rpg0()), n.diff(o).affectedKeys())
         : w == 'extrasOk' ? extrasOk(n, o)
+        : w == 'full' ? playerUpdOk(n, o)
         : false;
     }
 """
@@ -50,15 +51,19 @@ fp = "/databases/(default)/documents/founders/" + UID
 mocks = [{"function": "get", "args": [{"exactValue": fp}], "result": {"value": {"data": {"n": 1}}}},
          {"function": "exists", "args": [{"exactValue": fp}], "result": {"value": True}}]
 cases = []
-for w in ["xOk", "extras2Ok", "purchasesOk", "economyOk"]:
+TS = "2026-11-29T17:30:00Z"
+N["updated"] = TS; O2 = json.loads(json.dumps(O)); O2["updated"] = "2026-11-29T17:00:00Z"
+for w in ["xOk", "extras2Ok", "purchasesOk", "economyOk", "full"]:
     cases.append({"expectation": "ALLOW", "functionMocks": mocks, "expressionReportLevel": "VISITED",
                   "request": {"auth": {"uid": UID}, "path": "/databases/(default)/documents/__t/" + w, "method": "create",
-                              "resource": {"data": {"n": N, "o": O, "w": w}}}})
+                              "time": TS, "resource": {"data": {"n": N, "o": O2, "w": w}}}})
 r = call("https://firebaserules.googleapis.com/v1/projects/%s:test" % P,
          {"source": {"files": [{"name": "firestore.rules", "content": rules}]}, "testSuite": {"testCases": cases}})
 for c, t in zip(cases, r.get("testResults", [])):
     print("==", c["request"]["resource"]["data"]["w"], t.get("state"), json.dumps(t.get("debugMessages", []))[:600])
     if t.get("state") != "SUCCESS":
-        bad = [e for e in t.get("expressionReports", []) if any(v.get("value", {}).get("boolValue") is False or "error" in json.dumps(v) for v in e.get("values", []))]
-        print(json.dumps(t.get("errorPosition")), json.dumps(bad)[:3000])
+        print(json.dumps(t.get("errorPosition")))
+        for e in t.get("expressionReports", []):
+            vs = json.dumps(e.get("values", []))
+            if "false" in vs or "rror" in vs: print(" L%s:%s %s" % (e.get("sourcePosition", {}).get("line"), e.get("sourcePosition", {}).get("column"), vs[:200]))
 if "issues" in r: print(json.dumps(r["issues"])[:2000])
