@@ -55,26 +55,24 @@ service cloud.firestore {
     // Monedas: lo ganado jugando tiene tope diario. Lo comprado con dinero llega en "paid"
     // (solo lo escribe el servidor) y el juego lo reclama subiendo "paidSeen".
     function economyOk(n, o, nr, orr, ak) {
-      let ms = request.time.toMillis();
       let oday = o.get('cday', 0);
       let nday = n.cday;
       let seen = n.get('paidSeen', 0);
       let gain = n.coins - o.coins - (seen - o.get('paidSeen', 0));
       let ne = n.cearn;
-      let prev = o.get('cearn', 0);
-      return nday is int && ne is int && seen is int
-        && nday >= oday && nday * 86400000 <= ms && ms < (nday + 2) * 86400000
-        && n.get('paid', 0) == o.get('paid', 0)
-        && seen >= o.get('paidSeen', 0) && seen <= o.get('paid', 0)
+      return n.coins is int && n.coins >= 0 && nday is int && ne is int && nday >= oday
+        && request.time.toMillis() < (nday + 2) * 86400000
+        && (nday == oday || nday * 86400000 <= request.time.toMillis())
+        && (!('paidSeen' in ak) || (seen is int && seen >= o.get('paidSeen', 0) && seen <= o.get('paid', 0)))
         && gain <= 600
-        && ((nday == oday && gain > 0 && ne == prev + gain)
-            || (nday == oday && gain <= 0 && ne == prev)
-            || (nday != oday && gain > 0 && ne == gain)
-            || (nday != oday && gain <= 0 && ne == 0))
+        && ne == (nday == oday ? o.get('cearn', 0) : 0) + (gain > 0 ? gain : 0)
         && (ne <= 1580 || capOk(ne, nr.lvl, n.owned))
-        && (!ak.hasAny(['owned','rpg','furn','pet','fam','pacc','nets','veh','rd','cp'])
+        && ((gain >= 0 && !ak.hasAny(['owned','furn','pet','fam','pacc','veh','cp','rd'])
+              && (!('nets' in ak) || n.get('nets', 0) <= o.get('nets', 0) + (nday != oday ? 3 : 0))
+              && (!('rpg' in ak) || (nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size() && nr.get('sk', []).size() == orr.get('sk', []).size())))
             || purchasesOk(n, o, gain < 0 ? 0 - gain : 0, nr, orr, nday != oday, ak));
     }
+
     // Compras: una sola por guardado (un objeto que no está en la lista de precios no se puede agregar)
     // y pagando al menos su precio real
     function purchasesOk(n, o, spent, nr, orr, newDay, ak) {
@@ -177,31 +175,28 @@ service cloud.firestore {
     function playerUpdOk(n, o) {
       let nr = n.rpg;
       let orr = o.get('rpg', rpg0());
-      let pts = n.pts - o.pts;
       // solo se revisa a fondo lo que cambió en este guardado (límite de 1,000 operaciones por petición)
       let ak = n.diff(o).affectedKeys();
       return !ak.hasAny(['paid','prem','name','nameLower','barrio','created']) && n.size() <= 48
         && n.updated == request.time
         && request.time > o.updated + duration.value(3, 's')
-        && n.coins is int && n.coins >= 0
-        && n.pts is int && pts >= 0
-        && (pts == 0 || (pts <= 150 && request.time > o.updated + duration.value(10, 's')))
-        && n.best is int && n.best >= 0 && n.best <= 5
+        && (!('pts' in ak) || (n.pts is int && n.pts > o.pts && n.pts - o.pts <= 150 && request.time > o.updated + duration.value(10, 's')))
+        && (!('best' in ak) || (n.best is int && n.best >= 0 && n.best <= 5))
         && (!ak.hasAny(['look','owned']) || (n.owned.size() <= 40 && n.owned.hasAll(o.owned)
             && n.look.size() >= 5 && n.look.size() <= 6 && n.look.keys().hasOnly(['skin','shirt','hair','hcol','acc','sex']) && n.look.acc in n.owned))
         && (!ak.hasAny(['job','jx','pacc','bichos','buddy','nets','dex','plot','pet']) || extrasOk(n, o, ak))
-        && (!ak.hasAny(['st']) || stOk(n, o))
+        && (!('st' in ak) || stOk(n, o))
         && (!ak.hasAny(['tit','veh','vh','rd','pxp','pcl','cp','cpo']) || extras2Ok(n, o, ak))
-        && (!ak.hasAny(['stats']) || n.stats == {'pot':0,'pun':0,'ref':0} || validStats(n.stats, o.get('stats', {'pot':0,'pun':0,'ref':0})))
-        && n.energy is int && n.energy >= 0 && n.energy <= 7
-        && n.eday is string && n.eday.size() <= 10
-        && n.furn is list && n.furn.size() <= 80
-        && (!ak.hasAny(['pet']) || n.pet == null || validPet(n.pet))
-        && (!ak.hasAny(['rpg']) || nr == rpg0() || validRpg(nr, orr))
-        && n.loot is map && n.loot.size() <= 40
-        && n.fam is string && n.fam.size() <= 40
-        && economyOk(n, o, nr, orr, ak);
+        && (!('stats' in ak) || n.stats == {'pot':0,'pun':0,'ref':0} || validStats(n.stats, o.get('stats', {'pot':0,'pun':0,'ref':0})))
+        && (!ak.hasAny(['energy','eday']) || (n.energy is int && n.energy >= 0 && n.energy <= 7 && n.eday is string && n.eday.size() <= 10))
+        && (!('furn' in ak) || (n.furn is list && n.furn.size() <= 80))
+        && (!('pet' in ak) || n.pet == null || validPet(n.pet))
+        && (!('rpg' in ak) || nr == rpg0() || validRpg(nr, orr))
+        && (!('loot' in ak) || (n.loot is map && n.loot.size() <= 40))
+        && (!('fam' in ak) || (n.fam is string && n.fam.size() <= 40))
+        && (!ak.hasAny(['coins','cday','cearn','paidSeen','owned','furn','pet','fam','pacc','nets','veh','rd','cp','rpg']) || economyOk(n, o, nr, orr, ak));
     }
+
     // vocaciones, bichos, redes, accesorios de mascota y lote de casa
     function extrasOk(n, o, ak) {
       let pa = n.get('pacc', []);
