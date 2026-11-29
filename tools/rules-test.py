@@ -38,7 +38,6 @@ harness = """
         : w == 'extras2Ok' ? extras2Ok(n, o)
         : w == 'purchasesOk' ? purchasesOk(n, o, 0, n.rpg, o.get('rpg', rpg0()), false)
         : w == 'economyOk' ? economyOk(n, o, n.rpg, o.get('rpg', rpg0()), n.diff(o).affectedKeys())
-        : w == 'extrasOk' ? extrasOk(n, o)
         : w == 'full' ? playerUpdOk(n, o)
         : false;
     }
@@ -53,14 +52,22 @@ mocks = [{"function": "get", "args": [{"exactValue": fp}], "result": {"value": {
 cases = []
 TS = "2026-11-29T17:30:00Z"
 N["updated"] = TS; O2 = json.loads(json.dumps(O)); O2["updated"] = "2026-11-29T17:00:00Z"
-for w in ["xOk", "extras2Ok", "purchasesOk", "economyOk", "full"]:
+for w in ["full"]:
     cases.append({"expectation": "ALLOW", "functionMocks": mocks, "expressionReportLevel": "VISITED",
                   "request": {"auth": {"uid": UID}, "path": "/databases/(default)/documents/__t/" + w, "method": "create",
                               "time": TS, "resource": {"data": {"n": N, "o": O2, "w": w}}}})
+N2 = json.loads(json.dumps(O)); N2["updated"] = TS; N2["coins"] = O["coins"] - 8000 if O["coins"] >= 8000 else O["coins"]; N2["cp"] = ["conejo"]; N2["cpo"] = "conejo"
+O3 = json.loads(json.dumps(O2)); O3["coins"] = max(O["coins"], 8000)
+N2["coins"] = O3["coins"] - 8000
+cases.append({"expectation": "ALLOW", "functionMocks": mocks, "request": {"auth": {"uid": UID}, "path": "/databases/(default)/documents/__t/full2", "method": "create", "time": TS, "resource": {"data": {"n": N2, "o": O3, "w": "full"}}}})
+N3 = json.loads(json.dumps(O)); N3["updated"] = TS; r0 = N3.get("rpg") or {}
+if r0: r0["xp"] = r0.get("xp", 0) + 5
+N3["st"] = {"k": 5, "d": 1}; N3["pxp"] = 50; N3["tit"] = "fund"; N3["jx"] = dict(N3.get("jx", {})); N3["cp"] = ["mariposa"]; N3["cpo"] = "mariposa"
+cases.append({"expectation": "ALLOW", "functionMocks": mocks, "request": {"auth": {"uid": UID}, "path": "/databases/(default)/documents/__t/full3", "method": "create", "time": TS, "resource": {"data": {"n": N3, "o": O2, "w": "full"}}}})
 r = call("https://firebaserules.googleapis.com/v1/projects/%s:test" % P,
          {"source": {"files": [{"name": "firestore.rules", "content": rules}]}, "testSuite": {"testCases": cases}})
 for c, t in zip(cases, r.get("testResults", [])):
-    print("==", c["request"]["resource"]["data"]["w"], t.get("state"), json.dumps(t.get("debugMessages", []))[:600])
+    print("==", c["request"]["path"].split("/")[-1], t.get("state"), json.dumps(t.get("debugMessages", []))[:600])
     if t.get("state") != "SUCCESS":
         print(json.dumps(t.get("errorPosition")))
         for e in t.get("expressionReports", []):

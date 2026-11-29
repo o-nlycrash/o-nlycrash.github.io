@@ -68,23 +68,23 @@ service cloud.firestore {
             || (nday != oday && gain <= 0 && ne == 0))
         && (ne <= 1580 || capOk(ne, nr.lvl, n.owned))
         && (!ak.hasAny(['owned','rpg','furn','pet','fam','pacc','nets','veh','rd','cp'])
-            || purchasesOk(n, o, gain < 0 ? 0 - gain : 0, nr, orr, nday != oday));
+            || purchasesOk(n, o, gain < 0 ? 0 - gain : 0, nr, orr, nday != oday, ak));
     }
     // Compras: una sola por guardado (un objeto que no está en la lista de precios no se puede agregar)
     // y pagando al menos su precio real
-    function purchasesOk(n, o, spent, nr, orr, newDay) {
+    function purchasesOk(n, o, spent, nr, orr, newDay, ak) {
       let nf = n.get('furn', []);
       let ofu = o.get('furn', []);
-      let accBuy = n.owned.size() > o.owned.size();
-      let rBuy = nr.weaps.size() > orr.weaps.size() || nr.armrs.size() > orr.armrs.size() || nr.get('sk', []).size() > orr.get('sk', []).size();
-      let fBuy = nf.size() > ofu.size();
-      let petBuy = o.get('pet', null) == null && n.get('pet', null) != null;
-      let famNew = n.get('fam', '') != o.get('fam', '') && n.get('fam', '') != '';
-      let paccBuy = n.get('pacc', []).size() > o.get('pacc', []).size();
+      let accBuy = 'owned' in ak && n.owned.size() > o.owned.size();
+      let rBuy = 'rpg' in ak && (nr.weaps.size() > orr.weaps.size() || nr.armrs.size() > orr.armrs.size() || nr.get('sk', []).size() > orr.get('sk', []).size());
+      let fBuy = 'furn' in ak && nf.size() > ofu.size();
+      let petBuy = 'pet' in ak && o.get('pet', null) == null && n.get('pet', null) != null;
+      let famNew = 'fam' in ak && n.get('fam', '') != o.get('fam', '') && n.get('fam', '') != '';
+      let paccBuy = 'pacc' in ak && n.get('pacc', []).size() > o.get('pacc', []).size();
       // redes: cada día nuevo se regalan 3; lo demás se paga (los paquetes salen a 9+ monedas por red)
-      let netBuy = n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0) > 0;
-      let xBuy = n.get('veh', []).size() > o.get('veh', []).size() || n.get('cp', []).size() > o.get('cp', []).size()
-        || n.get('rd', {}).get('s', 0) > o.get('rd', {}).get('s', 0) || n.get('rd', {}).get('u', 0) > o.get('rd', {}).get('u', 0) || n.get('rd', {}).get('m', 0) > o.get('rd', {}).get('m', 0);
+      let netBuy = 'nets' in ak && n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0) > 0;
+      let xBuy = ak.hasAny(['veh','cp','rd']) && (n.get('veh', []).size() > o.get('veh', []).size() || n.get('cp', []).size() > o.get('cp', []).size()
+        || n.get('rd', {}).get('s', 0) > o.get('rd', {}).get('s', 0) || n.get('rd', {}).get('u', 0) > o.get('rd', {}).get('u', 0) || n.get('rd', {}).get('m', 0) > o.get('rd', {}).get('m', 0));
       return [accBuy, rBuy, fBuy, petBuy, famNew, paccBuy, netBuy, xBuy].removeAll([false]).size() <= 1
         && (!accBuy || accOk(n, o, spent))
         && (!xBuy || xOk(n, o, spent))
@@ -147,18 +147,19 @@ service cloud.firestore {
         && inc(a, b, 'k', 3000) && inc(a, b, 'b', 30) && inc(a, b, 'w', 2) && inc(a, b, 'tw', 150) && inc(a, b, 'c', 5)
         && inc(a, b, 'tr', 1) && inc(a, b, 'fw', 1) && inc(a, b, 'wb', 1) && inc(a, b, 'd', 2) && inc(a, b, 'ar', 3);
     }
-    function extras2Ok(n, o) {
+    function extras2Ok(n, o, ak) {
       let rd = n.get('rd', {});
-      return n.get('tit', '') is string && n.get('tit', '').size() <= 12
-        && n.get('veh', []) is list && n.get('veh', []).size() <= 5 && n.get('veh', []).hasAll(o.get('veh', []))
-        && n.get('vh', '') is string && n.get('vh', '').size() <= 12
-        && rd is map && rd.keys().hasOnly(['s','u','m']) && rd.get('s', 0) is int && rd.get('u', 0) is int && rd.get('m', 0) is int
-        && rd.get('s', 0) >= 0 && rd.get('u', 0) >= 0 && rd.get('m', 0) >= 0 && rd.get('s', 0) <= 999 && rd.get('u', 0) <= 999 && rd.get('m', 0) <= 99
-        && n.get('pxp', 0) is int && n.get('pxp', 0) - o.get('pxp', 0) >= 0 && n.get('pxp', 0) - o.get('pxp', 0) <= 20000
-        && n.get('pcl', []) is list && n.get('pcl', []).size() <= 60
-        && n.get('cp', []) is list && n.get('cp', []).size() <= 12 && n.get('cp', []).hasAll(o.get('cp', []))
-        && n.get('cpo', '') is string && (n.get('cpo', '') == '' || n.get('cpo', '') in n.get('cp', []) || ('pet_' + n.get('cpo', '')) in n.get('prem', []));
+      return (!('tit' in ak) || (n.tit is string && n.tit.size() <= 12))
+        && (!ak.hasAny(['veh','vh']) || (n.get('veh', []) is list && n.get('veh', []).size() <= 5 && n.get('veh', []).hasAll(o.get('veh', []))
+          && n.get('vh', '') is string && n.get('vh', '').size() <= 12))
+        && (!('rd' in ak) || (rd is map && rd.keys().hasOnly(['s','u','m']) && rd.get('s', 0) is int && rd.get('u', 0) is int && rd.get('m', 0) is int
+          && rd.get('s', 0) >= 0 && rd.get('u', 0) >= 0 && rd.get('m', 0) >= 0 && rd.get('s', 0) <= 999 && rd.get('u', 0) <= 999 && rd.get('m', 0) <= 99))
+        && (!('pxp' in ak) || (n.pxp is int && n.pxp - o.get('pxp', 0) >= 0 && n.pxp - o.get('pxp', 0) <= 20000))
+        && (!('pcl' in ak) || (n.pcl is list && n.pcl.size() <= 60))
+        && (!('cp' in ak) || (n.cp is list && n.cp.size() <= 12 && n.cp.hasAll(o.get('cp', []))))
+        && (!('cpo' in ak) || (n.cpo is string && (n.cpo == '' || n.cpo in n.get('cp', []) || ('pet_' + n.cpo) in n.get('prem', []))));
     }
+
     function paccOk(np, op, spent) {
       return grewOne(np, op) && spent >= {'mono':80,'panuelo':100,'collar':120,'gorrito':150,'lentesp':200,'capita':400,'coronita':900,'alitas':1200}[np[np.size() - 1]];
     }
@@ -179,9 +180,9 @@ service cloud.firestore {
         && n.best is int && n.best >= 0 && n.best <= 5
         && (!ak.hasAny(['look','owned']) || (n.owned.size() <= 40 && n.owned.hasAll(o.owned)
             && n.look.size() >= 5 && n.look.size() <= 6 && n.look.keys().hasOnly(['skin','shirt','hair','hcol','acc','sex']) && n.look.acc in n.owned))
-        && (!ak.hasAny(['job','jx','pacc','bichos','buddy','nets','dex','plot','pet']) || extrasOk(n, o))
+        && (!ak.hasAny(['job','jx','pacc','bichos','buddy','nets','dex','plot','pet']) || extrasOk(n, o, ak))
         && (!ak.hasAny(['st']) || stOk(n, o))
-        && (!ak.hasAny(['tit','veh','vh','rd','pxp','pcl','cp','cpo']) || extras2Ok(n, o))
+        && (!ak.hasAny(['tit','veh','vh','rd','pxp','pcl','cp','cpo']) || extras2Ok(n, o, ak))
         && (!ak.hasAny(['stats']) || n.stats == {'pot':0,'pun':0,'ref':0} || validStats(n.stats, o.get('stats', {'pot':0,'pun':0,'ref':0})))
         && n.energy is int && n.energy >= 0 && n.energy <= 7
         && n.eday is string && n.eday.size() <= 10
@@ -193,22 +194,21 @@ service cloud.firestore {
         && economyOk(n, o, nr, orr, ak);
     }
     // vocaciones, bichos, redes, accesorios de mascota y lote de casa
-    function extrasOk(n, o) {
-      let nb = n.get('bichos', []);
-      let pet = n.get('pet', null);
+    function extrasOk(n, o, ak) {
       let pa = n.get('pacc', []);
-      let nets = n.get('nets', 0);
+      let pet = n.get('pet', null);
       let plot = n.get('plot', '');
       let oplot = o.get('plot', '');
-      return n.get('job', '') is string && n.get('jx', {}) is map && n.get('jx', {}).size() <= 10
-        && pa is list && pa.size() <= 10 && pa.hasAll(o.get('pacc', []))
-        && nb is list && nb.size() <= 150 && nb.size() - o.get('bichos', []).size() <= 3
-        && n.get('dex', []).size() <= 40 && n.get('buddy', '').size() <= 10
-        && nets is int && nets >= 0 && nets <= 999
-        && (pet == null || pet.get('acc', '') == '' || pet.get('acc', '') in pa)
-        && (plot == oplot || (oplot == '' && plot is string
+      return (!ak.hasAny(['job','jx']) || (n.get('job', '') is string && n.get('jx', {}) is map && n.get('jx', {}).size() <= 10))
+        && (!('pacc' in ak) || (pa is list && pa.size() <= 10 && pa.hasAll(o.get('pacc', []))))
+        && (!('bichos' in ak) || (n.bichos is list && n.bichos.size() <= 150 && n.bichos.size() - o.get('bichos', []).size() <= 3))
+        && (!ak.hasAny(['dex','buddy']) || (n.get('dex', []).size() <= 40 && n.get('buddy', '').size() <= 10))
+        && (!('nets' in ak) || (n.nets is int && n.nets >= 0 && n.nets <= 999))
+        && (!ak.hasAny(['pet','pacc']) || pet == null || pet.get('acc', '') == '' || pet.get('acc', '') in pa)
+        && (!('plot' in ak) || plot == oplot || (oplot == '' && plot is string
             && get(/databases/$(database)/documents/plots/$(plot)).data.uid == request.auth.uid));
     }
+
     function cleanName(n) {
       return n is string && n.matches('^[A-Za-z0-9_.]{3,14}$')
         && !n.lower().matches('.*(puta|puto|mierda|verga|pendej|culo|pinga|chinga|marica|joto|nazi|hitler|sexo|porn|fuck|shit|bitch|nigg|idiota|estupid|imbecil|perra|zorra|pene|vagina|narco|violar|cabron|polla|kkk).*');
