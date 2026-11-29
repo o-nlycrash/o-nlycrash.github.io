@@ -67,7 +67,7 @@ service cloud.firestore {
             || (nday != oday && gain > 0 && ne == gain)
             || (nday != oday && gain <= 0 && ne == 0))
         && (ne <= 820 || capOk(ne, nr.lvl, n.owned))
-        && (!ak.hasAny(['owned','rpg','furn','pet','fam','pacc','nets'])
+        && (!ak.hasAny(['owned','rpg','furn','pet','fam','pacc','nets','veh','rd'])
             || purchasesOk(n, o, gain < 0 ? 0 - gain : 0, nr, orr, nday != oday));
     }
     // Compras: una sola por guardado (un objeto que no está en la lista de precios no se puede agregar)
@@ -83,8 +83,11 @@ service cloud.firestore {
       let paccBuy = n.get('pacc', []).size() > o.get('pacc', []).size();
       // redes: cada día nuevo se regalan 3; lo demás se paga (los paquetes salen a 9+ monedas por red)
       let netBuy = n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0) > 0;
-      return [accBuy, rBuy, fBuy, petBuy, famNew, paccBuy, netBuy].removeAll([false]).size() <= 1
-        && (!accBuy || (grewOne(n.owned, o.owned) && spent >= {'gorra':100,'mono':90,'flor':110,'gorrolana':120,'bandana':140,'lentes':150,'audif':250,'chef':250,'sombrero':300,'gafasneon':350,'orejasgato':400,'mochila':500,'cuernos':600,'aureola':600,'mascara':700,'corona':800,'casco':900,'capa':2500,'alas':3500,'aura':4500,'diamante':9000}[n.owned[n.owned.size() - 1]]))
+      let xBuy = n.get('veh', []).size() > o.get('veh', []).size()
+        || n.get('rd', {}).get('s', 0) > o.get('rd', {}).get('s', 0) || n.get('rd', {}).get('u', 0) > o.get('rd', {}).get('u', 0) || n.get('rd', {}).get('m', 0) > o.get('rd', {}).get('m', 0);
+      return [accBuy, rBuy, fBuy, petBuy, famNew, paccBuy, netBuy, xBuy].removeAll([false]).size() <= 1
+        && (!accBuy || accOk(n, o, spent))
+        && (!xBuy || xOk(n, o, spent))
         && (!rBuy || rpgBuyOk(nr, orr, spent))
         && (!paccBuy || paccOk(n.get('pacc', []), o.get('pacc', []), spent))
         && (!netBuy || netsOk(n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0), spent))
@@ -105,6 +108,49 @@ service cloud.firestore {
         || (grewOne(ns, os) && nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size()
             && spent >= {'onda':800,'cura':1200,'escudo':1500,'hielo':2500,'meteoros':4000,'cadena':6000,'torbellino':9000}[ns[ns.size() - 1]]);
     }
+    // accesorios: los normales se pagan; la Corona Fundadora solo si eres de los primeros 50;
+    // los del pase solo si tienes el pase premium y llegaste a ese nivel del pase
+    function accOk(n, o, spent) {
+      let it = n.owned[n.owned.size() - 1];
+      return grewOne(n.owned, o.owned) && (it == 'fundador'
+        ? exists(/databases/$(database)/documents/founders/$(request.auth.uid))
+        : (it in ['pase_gafas','pase_capa','pase_alas','pase_aura','pase_corona']
+          ? ('pase1' in n.get('prem', []) && n.get('pxp', 0) >= {'pase_gafas':250,'pase_capa':1250,'pase_alas':2250,'pase_aura':3250,'pase_corona':5000}[it])
+          : spent >= {'gorra':100,'mono':90,'flor':110,'gorrolana':120,'bandana':140,'lentes':150,'audif':250,'chef':250,'sombrero':300,'gafasneon':350,'orejasgato':400,'mochila':500,'cuernos':600,'aureola':600,'mascara':700,'corona':800,'casco':900,'capa':2500,'alas':3500,'aura':4500,'diamante':9000}[it]));
+    }
+    // vehículos y redes mejores
+    function xOk(n, o, spent) {
+      let nv = n.get('veh', []);
+      let ov = o.get('veh', []);
+      let a = n.get('rd', {});
+      let b = o.get('rd', {});
+      let ds = a.get('s', 0) - b.get('s', 0);
+      let du = a.get('u', 0) - b.get('u', 0);
+      let dm = a.get('m', 0) - b.get('m', 0);
+      return (nv.size() > ov.size() && grewOne(nv, ov) && ds <= 0 && du <= 0 && dm <= 0
+          && spent >= {'patineta':1500,'bici':4000,'moto':12000}[nv[nv.size() - 1]])
+        || (nv.size() == ov.size() && ds >= 0 && du >= 0 && dm >= 0 && ds + du + dm <= 40
+          && spent >= ds * 22 + du * 54 + dm * 900);
+    }
+    function inc(a, b, k, m) { return a.get(k, 0) is int && a.get(k, 0) - b.get(k, 0) >= 0 && a.get(k, 0) - b.get(k, 0) <= m; }
+    // estadísticas de los rankings: solo suben y con un máximo por guardado
+    function stOk(n, o) {
+      let a = n.get('st', {});
+      let b = o.get('st', {});
+      return a is map && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d'])
+        && inc(a, b, 'k', 3000) && inc(a, b, 'b', 30) && inc(a, b, 'w', 2) && inc(a, b, 'tw', 150) && inc(a, b, 'c', 5)
+        && inc(a, b, 'tr', 1) && inc(a, b, 'fw', 1) && inc(a, b, 'wb', 1) && inc(a, b, 'd', 2);
+    }
+    function extras2Ok(n, o) {
+      let rd = n.get('rd', {});
+      return n.get('tit', '') is string && n.get('tit', '').size() <= 12
+        && n.get('veh', []) is list && n.get('veh', []).size() <= 5 && n.get('veh', []).hasAll(o.get('veh', []))
+        && n.get('vh', '') is string && n.get('vh', '').size() <= 12
+        && rd is map && rd.keys().hasOnly(['s','u','m']) && rd.get('s', 0) is int && rd.get('u', 0) is int && rd.get('m', 0) is int
+        && rd.get('s', 0) >= 0 && rd.get('u', 0) >= 0 && rd.get('m', 0) >= 0 && rd.get('s', 0) <= 999 && rd.get('u', 0) <= 999 && rd.get('m', 0) <= 99
+        && n.get('pxp', 0) is int && n.get('pxp', 0) - o.get('pxp', 0) >= 0 && n.get('pxp', 0) - o.get('pxp', 0) <= 20000
+        && n.get('pcl', []) is list && n.get('pcl', []).size() <= 60;
+    }
     function paccOk(np, op, spent) {
       return grewOne(np, op) && spent >= {'mono':80,'panuelo':100,'collar':120,'gorrito':150,'lentesp':200,'capita':400,'coronita':900,'alitas':1200}[np[np.size() - 1]];
     }
@@ -116,7 +162,7 @@ service cloud.firestore {
       let pts = n.pts - o.pts;
       // solo se revisa a fondo lo que cambió en este guardado (límite de 1,000 operaciones por petición)
       let ak = n.diff(o).affectedKeys();
-      return ak.hasOnly(['look','coins','pts','best','owned','updated','stats','energy','eday','furn','pet','fam','rpg','loot','cday','cearn','paidSeen','job','jx','pacc','bichos','buddy','nets','dex','plot'])
+      return ak.hasOnly(['look','coins','pts','best','owned','updated','stats','energy','eday','furn','pet','fam','rpg','loot','cday','cearn','paidSeen','job','jx','pacc','bichos','buddy','nets','dex','plot','st','tit','veh','vh','rd','pxp','pcl'])
         && n.updated == request.time
         && request.time > o.updated + duration.value(3, 's')
         && n.coins is int && n.coins >= 0
@@ -126,13 +172,15 @@ service cloud.firestore {
         && (!ak.hasAny(['look','owned']) || (n.owned.size() <= 40 && n.owned.hasAll(o.owned)
             && n.look.size() >= 5 && n.look.size() <= 6 && n.look.keys().hasOnly(['skin','shirt','hair','hcol','acc','sex']) && n.look.acc in n.owned))
         && (!ak.hasAny(['job','jx','pacc','bichos','buddy','nets','dex','plot','pet']) || extrasOk(n, o))
+        && (!ak.hasAny(['st']) || stOk(n, o))
+        && (!ak.hasAny(['tit','veh','vh','rd','pxp','pcl']) || extras2Ok(n, o))
         && (!ak.hasAny(['stats']) || n.stats == {'pot':0,'pun':0,'ref':0} || validStats(n.stats, o.get('stats', {'pot':0,'pun':0,'ref':0})))
         && n.energy is int && n.energy >= 0 && n.energy <= 7
         && n.eday is string && n.eday.size() <= 10
         && n.furn is list && n.furn.size() <= 80
         && (!ak.hasAny(['pet']) || n.pet == null || validPet(n.pet))
         && (!ak.hasAny(['rpg']) || nr == rpg0() || validRpg(nr, orr))
-        && n.loot is map && n.loot.size() <= 20
+        && n.loot is map && n.loot.size() <= 40
         && n.fam is string && n.fam.size() <= 40
         && economyOk(n, o, nr, orr, ak);
     }
@@ -229,6 +277,27 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimedFrom'])
           && request.resource.data.claimedFrom == true)
       );
+    }
+
+    // Fundadores: los primeros 50 vecinos que lo reclamen (contador en meta/founders)
+    match /meta/{id} {
+      allow read: if true;
+      allow create: if signedIn() && id == 'founders'
+        && request.resource.data.keys().hasOnly(['count']) && request.resource.data.count == 1
+        && existsAfter(/databases/$(database)/documents/founders/$(request.auth.uid));
+      allow update: if signedIn() && id == 'founders'
+        && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == resource.data.count + 1 && request.resource.data.count <= 50
+        && !exists(/databases/$(database)/documents/founders/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/founders/$(request.auth.uid));
+    }
+    match /founders/{u} {
+      allow read: if true;
+      allow create: if signedIn() && u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['n','name'])
+        && request.resource.data.n == getAfter(/databases/$(database)/documents/meta/founders).data.count
+        && request.resource.data.name is string && request.resource.data.name.size() <= 14
+        && get(/databases/$(database)/documents/players/$(request.auth.uid)).data.created >= timestamp.date(2026, 11, 29);
     }
 
     // Pagos con dinero real: solo los escribe el servidor (Cloud Functions); cada quien ve los suyos

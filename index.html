@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Ciudad OnlyCrash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -13,8 +14,11 @@
    COLOUR and TYPE: noche ciruela profunda, luz cálida ámbar, acento coral; Poppins
    LAYOUT: formato vertical de celular, HUD arriba, barra de lugares abajo, ventanas tipo tarjeta */
 :root{--bg:#1c1328;--card:#2a1d3b;--card2:#352650;--ink:#fff6ec;--soft:#cdbfd9;--coral:#ff5d5d;--gold:#ffc94d;--mint:#5fe0b5}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#0f0a17;color:var(--ink);font:16px/1.45 Poppins,system-ui,sans-serif;overflow:hidden}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,canvas,#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+#cv,#dgc,#fc,#room,canvas{touch-action:none}
+html,body{margin:0;height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;background:#0f0a17;color:var(--ink);font:16px/1.45 Poppins,system-ui,sans-serif;overflow:hidden}
 #app{position:relative;margin:0 auto;height:100%;max-width:480px;overflow:hidden;background:var(--bg)}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(8,4,14,.65) 100%)}
@@ -54,8 +58,9 @@ input{width:100%;font:600 17px Poppins,sans-serif;padding:13px 14px;border-radiu
 #act{position:absolute;right:12px;bottom:92px;z-index:7;display:none;max-width:62%;white-space:normal;line-height:1.15;touch-action:none;user-select:none;-webkit-user-select:none}
 #act.hold{background:var(--gold);color:#1c1328;box-shadow:0 6px 0 #b8861f}
 
+#xpb{position:absolute;top:50px;left:12px;right:12px;z-index:6;display:none;align-items:center;gap:8px;pointer-events:none}#xpb b{background:var(--gold);color:#1c1328;font-size:11px;border-radius:8px;padding:1px 7px;white-space:nowrap}#xpb .xt{flex:1;height:7px;border-radius:4px;background:rgba(20,12,30,.75);overflow:hidden}#xpb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc94d,#ff7a6e)}#xpb span{font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}
 .invb{position:absolute;left:12px;right:12px;top:110px;z-index:35;background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:up .25s ease-out}
-#mis{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:6;display:none;background:rgba(28,19,40,.9);border:2px solid var(--gold);border-radius:14px;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#mis{position:absolute;top:72px;left:50%;transform:translateX(-50%);z-index:6;display:none;background:rgba(28,19,40,.9);border:2px solid var(--gold);border-radius:14px;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #modal{position:absolute;inset:0;z-index:20;display:none;align-items:flex-end;background:rgba(10,5,18,.55)}
 #modal.on{display:flex}
 .sheet{width:100%;max-height:92%;overflow-y:auto;background:var(--card);border-radius:24px 24px 0 0;padding:20px 18px 26px;animation:up .25s ease-out}
@@ -81,7 +86,7 @@ input{width:100%;font:600 17px Poppins,sans-serif;padding:13px 14px;border-radiu
 .item b{display:block;font-size:15px}
 .item .btn{min-height:44px;font-size:14px;padding:8px 10px;width:100%;margin-top:6px}
 #pk{width:100%;max-width:360px;aspect-ratio:3/4;display:block;margin:8px auto;border-radius:16px;touch-action:none}
-.toast{position:absolute;top:100px;max-width:94%;white-space:normal;text-align:center;left:50%;transform:translateX(-50%);z-index:30;background:var(--gold);color:#1c1328;font-weight:800;padding:10px 16px;border-radius:14px;display:none;white-space:nowrap}
+.toast{position:absolute;top:100px;max-width:94%;white-space:normal;text-align:center;left:50%;transform:translateX(-50%);z-index:30;background:var(--gold);color:#1c1328;font-weight:800;padding:10px 16px;border-radius:14px;display:none;width:max-content}
 .demo{font-size:12px;color:var(--soft);text-align:center;margin-top:10px}
 #load{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(20,12,30,.7);font-weight:700}
 #load[hidden]{display:none}
@@ -132,12 +137,13 @@ input{width:100%;font:600 17px Poppins,sans-serif;padding:13px 14px;border-radiu
 
   <div id="hud">
     <div class="pill" id="h-coins"></div>
-    <div class="pill" id="h-on" title="Vecinos en línea cerca">🟢 1</div>
+    <button class="pill" id="h-on" title="Vecinos conectados" style="border:0;color:var(--ink);font:700 13px Poppins,sans-serif;cursor:pointer;min-height:34px">🟢 1</button>
     <button class="pill" id="h-emo" aria-label="Emotes" style="border:0;color:var(--ink);font:700 14px Poppins,sans-serif;cursor:pointer;min-height:34px">😀</button>
     <button class="pill" id="h-map" aria-label="Mapa" style="border:0;color:var(--ink);font:700 14px Poppins,sans-serif;cursor:pointer;min-height:34px">🗺️</button>
     <button class="pill" id="h-mus" aria-label="Música" style="border:0;color:var(--ink);font:700 14px Poppins,sans-serif;cursor:pointer;min-height:34px">♪ On</button>
     <div class="pill" id="h-bar"></div>
   </div>
+  <div id="xpb"><b>Nv 1</b><div class="xt"><i></i></div><span></span></div>
   <div id="mis"></div>
   <button class="btn" id="act"></button>
   <nav id="nav">
@@ -153,6 +159,6 @@ input{width:100%;font:600 17px Poppins,sans-serif;padding:13px 14px;border-radiu
   <div id="load">Entrando a la ciudad…</div>
 </div>
 
-<script type="module" src="game.js?v=15"></script>
+<script type="module" src="game.js?v=16"></script>
 </body>
 </html>

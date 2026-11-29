@@ -6,14 +6,18 @@
         "$uid": {
           ".write": "auth != null && auth.uid === $uid",
           ".validate": "!newData.exists() || (newData.child('x').isNumber() && newData.child('y').isNumber())",
-          "n": { ".validate": "newData.isString() && newData.val().length <= 14" }
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 14"
+          }
         }
       }
     },
     "room": {
       "$owner": {
         ".read": "auth != null",
-        "$uid": { ".write": "auth != null && auth.uid === $uid" }
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid"
+        }
       }
     },
     "inv": {
@@ -30,7 +34,9 @@
         ".read": "auth != null",
         ".write": "auth != null && ((!data.exists() && newData.child('host').val() === auth.uid) || data.child('host').val() === auth.uid)",
         "pl": {
-          "$p": { ".write": "auth != null && auth.uid === $p && data.parent().parent().exists()" }
+          "$p": {
+            ".write": "auth != null && auth.uid === $p && data.parent().parent().exists()"
+          }
         }
       }
     },
@@ -38,6 +44,32 @@
       ".read": "auth != null",
       "$id": {
         ".write": "auth != null && ((!data.exists() && newData.child('h').val() === auth.uid) || data.child('h').val() === auth.uid)"
+      }
+    },
+    "on": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "wb": {
+      "$week": {
+        ".read": "auth != null",
+        "hp": {
+          ".write": "auth != null",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && ((!data.exists() && newData.val() === 250000) || (data.exists() && newData.val() < data.val() && data.val() - newData.val() <= 400))"
+        },
+        "d": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        }
+      }
+    },
+    "bat": {
+      "$id": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!data.exists() ? newData.child('a').val() === auth.uid : (data.child('a').val() === auth.uid || data.child('b').val() === auth.uid || (!data.child('b').exists() && newData.child('b').val() === auth.uid)))"
       }
     }
   }

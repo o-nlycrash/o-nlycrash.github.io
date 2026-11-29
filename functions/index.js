@@ -20,6 +20,7 @@ const PACKS = {
   p4999: { coins: 42000, cents: 4999, name: "42,000 monedas" },
   // poderes premium: se pagan una sola vez y quedan en players/{uid}.prem
   dragon: { coins: 0, cents: 599, name: "Poder: Furia del Dragón", item: "dragon" },
+  pase1: { coins: 0, cents: 499, name: "Pase de temporada 1 (Neón)", item: "pase1" },
 };
 const SITE = "https://o-nlycrash.github.io/";
 const MAX_COMPRAS_DIA = 3;          // protección para menores / compras por error
