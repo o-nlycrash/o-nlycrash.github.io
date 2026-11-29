@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, writeBatch, updateDoc, setDoc, serverTimestamp, collection, query, where, orderBy, limit, getDocs, getCountFromServer, getAggregateFromServer, sum } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, writeBatch, updateDoc, setDoc, serverTimestamp, collection, query, where, orderBy, limit, getDocs, getCountFromServer, getAggregateFromServer, sum, onSnapshot, runTransaction, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
@@ -63,7 +63,8 @@ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const BLD=[
  {k:'vote',n:'Ayuntamiento',x:420,y:450,w:160,h:110,c:'#f4e3c9',r:'#ff5d5d',door:[500,585]},
  {k:'shop',n:'Tienda',x:610,y:560,w:120,h:84,c:'#ffe1a8',r:'#b37bff',door:[670,668]},
- {k:'rank',n:'Ranking',x:270,y:760,w:110,h:70,c:'#1f1830',r:'#ffc94d',door:[325,852],board:1}];
+ {k:'rank',n:'Ranking',x:270,y:760,w:110,h:70,c:'#1f1830',r:'#ffc94d',door:[325,852],board:1},
+ {k:'retos',n:'Salón de Juegos',x:120,y:540,w:150,h:84,c:'#d9f2ff',r:'#5fe0b5',door:[195,648]}];
 const STAD={x:500,y:1225,rx:210,ry:115,door:[500,1098]};
 const solid=[];BLD.forEach(b=>solid.push([b.x,b.y,b.w,b.h]));solid.push([STAD.x-STAD.rx,STAD.y-STAD.ry+20,STAD.rx*2,STAD.ry*2-20]);
 const inRoad=(x,y,p=0)=>Math.abs(x-500)<55+p||Math.abs(y-700)<55+p||Math.hypot(x-500,y-700)<150+p;
@@ -83,7 +84,7 @@ const rl=()=>({skin:Math.floor(Math.random()*5),shirt:Math.floor(Math.random()*7
 const free=()=>{for(let i=0;i<50;i++){const x=40+Math.random()*(WW-80),y=40+Math.random()*(WH-200);if(!hit(x-10,y-10,20,20,6))return[x,y]}return[500,700]};
 const mkWalker=(n,L)=>{const p=free();return{n,x:p[0],y:p[1],tx:p[0],ty:p[1],L,dir:1,mov:0,wait:Math.random()*3}};
 let walkers=Array.from({length:6},()=>mkWalker('',rl()));
-async function loadNeighbors(){try{const q=await getDocs(query(collection(db,'players'),orderBy('updated','desc'),limit(24)));
+async function loadNeighbors(){try{const q=await getDocs(query(collection(db,'players'),orderBy('updated','desc'),limit(16)));
  const real=[];q.forEach(d=>{if(d.id!==uid){const v=d.data();if(v&&v.name&&v.look)real.push(mkWalker(v.name,v.look))}});
  walkers=real.concat(Array.from({length:Math.max(3,8-real.length)},()=>mkWalker('',rl())))}catch(e){}}
 
@@ -163,8 +164,8 @@ const waitSaved=()=>new Promise(r=>{const ck=()=>{if(!saving&&S.pts===prevPts)r(
 /* ---------- pantallas ---------- */
 const show=id=>document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2000)}
-$('#b-start').onclick=()=>{snd();show('s-create');buildCreator()};
-$('#b-cont').onclick=()=>{snd();enterCity()};
+$('#b-start').onclick=()=>{snd();musicStart();show('s-create');buildCreator()};
+$('#b-cont').onclick=()=>{snd();musicStart();enterCity()};
 
 const pv=$('#prev'),pc=pv.getContext('2d');
 function drawPrev(){pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,300,340);const g=pc.createRadialGradient(150,190,10,150,190,150);g.addColorStop(0,'rgba(255,190,90,.35)');g.addColorStop(1,'rgba(255,190,90,0)');pc.fillStyle=g;pc.fillRect(0,0,300,340);drawChar(pc,150,300,3.4,S.look,T,0,1,'',0);if(mode==='create')requestAnimationFrame(drawPrev)}
@@ -206,12 +207,12 @@ function enterCity(){mode='city';near=null;show('');['#hud','#nav'].forEach(s=>$
 
 /* ---------- ventanas ---------- */
 const M=$('#modal'),SH=$('#sheet');
-function open(html){SH.innerHTML='<button class="x" aria-label="Cerrar">×</button>'+html;M.classList.add('on');SH.querySelector('.x').onclick=close;snd(520)}
-function close(){M.classList.remove('on');pkStop()}
+function open(html){if(typeof live!=='undefined'&&live&&!html.includes('id="lv"'))stopLive();SH.innerHTML='<button class="x" aria-label="Cerrar">×</button>'+html;M.classList.add('on');SH.querySelector('.x').onclick=close;snd(520)}
+function close(){M.classList.remove('on');pkStop();stopLive()}
 M.addEventListener('pointerdown',e=>{if(e.target===M)close()});
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
 $('#act').onclick=()=>{if(near)go(near.k)};
-function go(k){({vote:openVote,stadium:openStadium,shop:openShop,rank:openRank,me:openMe})[k]()}
+function go(k){({vote:openVote,stadium:()=>openStadium(),shop:openShop,rank:openRank,me:openMe,retos:openRetos})[k]()}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 async function openVote(){
@@ -251,8 +252,8 @@ function openMe(){open('<h2></h2><canvas id="mec" width="300" height="320" style
 
 /* ---------- estadio: penales ---------- */
 let pk=null;
-function openStadium(){open('<span class="tag">ESTADIO</span><h2 style="margin-top:8px">Tanda de penales</h2><p class="soft">Toca la cancha para patear cuando la flecha apunte lejos del portero. Cada gol suma 20 puntos a '+bInfo().n+'.</p><canvas id="pk" width="720" height="960"></canvas><p class="soft" id="pkm" style="text-align:center;font-weight:700"></p>');
- const c=$('#pk'),g=c.getContext('2d');pk={c,g,shot:0,goals:0,aim:0,phase:'aim',t:0,kx:0,kdir:1,res:'',run:1};
+function openStadium(ch){open('<span class="tag">'+(ch?'RETO':'ESTADIO')+'</span><h2 style="margin-top:8px">'+(ch?esc(ch.title):'Tanda de penales')+'</h2><p class="soft">'+(ch?esc(ch.sub):'Toca la cancha para patear cuando la flecha apunte lejos del portero. Cada gol suma 20 puntos a '+bInfo().n+'.')+'</p><canvas id="pk" width="720" height="960"></canvas><p class="soft" id="pkm" style="text-align:center;font-weight:700"></p>');
+ const c=$('#pk'),g=c.getContext('2d');pk={c,g,shot:0,goals:0,aim:0,phase:'aim',t:0,kx:0,kdir:1,res:'',run:1,ch:ch||null};
  c.addEventListener('pointerdown',async()=>{if(!pk)return;if(pk.phase==='aim'){pk.phase='fly';pk.tx=pk.aim;pk.t=0;snd(180,.12,'triangle',.12);const r=Math.random();pk.kt=r<.35?Math.sin(pk.tx*.55)*560/220+(Math.random()-.5)*.4:(Math.random()*1.4-.7)}
   else if(pk.phase==='done'&&!pk.busy){pk.busy=1;$('#pkm').textContent='Guardando tus puntos…';await waitSaved();if(pk){pk.busy=0;pkStart()}}});pkStart();requestAnimationFrame(pkLoop)}
 function pkStart(){Object.assign(pk,{shot:0,goals:0,phase:'aim',t:0,res:''});$('#pkm').textContent='Tiro 1 de 5'}
@@ -270,9 +271,165 @@ function pkLoop(){if(!pk||!pk.run)return;const p=pk,g=p.g,Wd=720,Hd=960;p.t+=1/6
   if(k>=1){const inGoal=bx>gl+10&&bx<gr-10, saved=Math.abs(bx-kcx)<62;const goal=inGoal&&!saved;p.res=goal?'¡GOOOL!':(inGoal?'¡Atajada!':'¡Afuera!');if(goal){p.goals++;coin()}else snd(160,.25,'sawtooth',.06);p.phase='res';p.t=0;p.bx=bx}}
  if(p.phase==='res'){bx=p.bx;by=240;bs=16;if(p.t>1.2){p.shot++;if(p.shot>=5){pkEnd()}else{p.phase='aim';p.t=0;p.kx=0;$('#pkm').textContent='Tiro '+(p.shot+1)+' de 5 · goles: '+p.goals}}}
  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(bx+4,by+bs*.8,bs,bs*.35,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(bx,by,bs,0,7);g.fill();g.fillStyle='#2b2236';g.beginPath();g.arc(bx-bs*.25,by-bs*.2,bs*.32,0,7);g.fill();
- if(p.phase==='res'||p.phase==='done'){g.font='800 78px Poppins,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(p.phase==='done'?p.goals+' de 5':p.res,360,560);if(p.phase==='done'){g.font='700 34px Poppins,sans-serif';g.fillText('Toca para jugar otra vez',360,630)}}
+ if(p.phase==='res'||p.phase==='done'){g.font='800 78px Poppins,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(p.phase==='done'?p.goals+' de 5':p.res,360,560);if(p.phase==='done'&&!p.busy){g.font='700 34px Poppins,sans-serif';g.fillText('Toca para jugar otra vez',360,630)}}
  requestAnimationFrame(pkLoop)}
-function pkEnd(){const p=pk;p.phase='done';const add=p.goals*20,cn=p.goals*5;S.pts+=add;S.coins+=cn;S.best=Math.max(S.best,p.goals);hud();$('#pkm').textContent='+'+add+' puntos para tu barrio · +'+cn+' monedas';if(cn)toast('+'+cn+' monedas');scheduleSave()}
+function pkEnd(){const p=pk;p.phase='done';if(p.ch){p.busy=1;$('#pkm').textContent='Metiste '+p.goals+' de 5';const f=p.ch.done;p.ch=null;f(p.goals);return}const add=p.goals*20,cn=p.goals*5;S.pts+=add;S.coins+=cn;S.best=Math.max(S.best,p.goals);hud();$('#pkm').textContent='+'+add+' puntos para tu barrio · +'+cn+' monedas';if(cn)toast('+'+cn+' monedas');scheduleSave()}
+
+/* ---------- música de fondo (sintetizada, sin archivos) ---------- */
+let musOn=true,musTimer=null,musGain=null,musStep=0,musNext=0;
+try{musOn=localStorage.getItem('oc-music')!=='off'}catch(e){}
+const CH=[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]];
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function musNote(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.08,d/3));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(musGain);o.start(t);o.stop(t+d+.05)}
+function musHat(t,v){const n=ac.sampleRate*.05,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=7000;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(musGain);s.start(t)}
+function musTick(){if(!ac||!musGain)return;const spb=60/84/2;while(musNext<ac.currentTime+.4){const t=musNext,bar=Math.floor(musStep/8)%4,st=musStep%8,ch=CH[bar];
+  if(st===0){ch.forEach(m=>musNote(hz(m),t,spb*8,'triangle',.05));musNote(hz(ch[0]-24),t,spb*3,'sine',.16)}
+  if(st===4)musNote(hz(ch[0]-24),t,spb*3,'sine',.12);
+  if(st%2===1)musHat(t,.05);
+  if([0,3,5,6].includes(st)&&Math.random()<.75)musNote(hz(ch[(st+musStep)%4]+12),t,spb*1.6,'sine',.045);
+  musNext+=spb;musStep++}}
+function musicStart(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ if(!musGain){musGain=ac.createGain();musGain.gain.value=musOn?.55:0;musGain.connect(ac.destination);musNext=ac.currentTime+.1;musTimer=setInterval(musTick,150)}}catch(e){}musLbl()}
+function musLbl(){const b=$('#h-mus');if(b)b.textContent=musOn?'♪ On':'♪ Off'}
+$('#h-mus').onclick=()=>{musOn=!musOn;try{localStorage.setItem('oc-music',musOn?'on':'off')}catch(e){}musicStart();if(musGain)musGain.gain.setTargetAtTime(musOn?.55:0,ac.currentTime,.2);musLbl()};
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(musOn)ac.resume()});
+
+/* ---------- Salón de Juegos: retos y partidas entre vecinos ---------- */
+const TRIVIA=[
+ ['¿Cuántos barrios tiene Ciudad OnlyCrash?',['3','4','5','6'],1],
+ ['¿Cómo se llama el barrio que "nunca duerme"?',['El Puerto','La Colina','Neón Norte','Barrio Coral'],2],
+ ['¿Dónde se vota la historia del día?',['Estadio','Tienda','Ayuntamiento','Plaza'],2],
+ ['¿Cuántas monedas da votar?',['5','10','15','50'],2],
+ ['¿Cuántos puntos da cada gol en el estadio?',['5','10','20','100'],2],
+ ['¿Cuánto cuesta la corona en la tienda?',['60','100','150','200'],3],
+ ['¿Quién quiere comprar el estadio?',['El Licenciado','El Alcalde','Don Rulo','El Profe'],0],
+ ['¿Cuál es el usuario del creador de la ciudad?',['@onlycrash','@o_nlycrash','@crash_city','@only.crash'],1],
+ ['¿Qué barrio es "gente de mar, gente dura"?',['El Puerto','Neón Norte','La Colina','Barrio Coral'],0],
+ ['¿Cuántos tiros tiene una tanda de penales?',['3','5','7','10'],1],
+ ['¿Cuántos lados tiene un hexágono?',['5','6','7','8'],1],
+ ['¿Cuál es el planeta más grande del sistema solar?',['Saturno','Tierra','Júpiter','Neptuno'],2],
+ ['¿Cuántas patas tiene una araña?',['6','8','10','12'],1],
+ ['¿Qué animal es el más rápido en tierra?',['León','Caballo','Guepardo','Galgo'],2],
+ ['¿Cuántos minutos tiene una hora y media?',['60','90','100','150'],1],
+ ['¿De qué color es la caja negra de un avión?',['Negra','Naranja','Roja','Gris'],1],
+ ['¿Cuál es el océano más grande?',['Atlántico','Índico','Pacífico','Ártico'],2],
+ ['¿Cuántos jugadores tiene un equipo de fútbol en la cancha?',['9','10','11','12'],2],
+ ['¿Qué se derrite más rápido: hielo o chocolate al sol?',['El hielo','El chocolate','Igual','Ninguno'],0],
+ ['¿Cuántos días tiene un año bisiesto?',['364','365','366','367'],2],
+ ['¿Qué país tiene forma de bota?',['España','Italia','Chile','Grecia'],1],
+ ['¿Cuántos colores tiene el arcoíris?',['5','6','7','8'],2],
+ ['¿Cuál es el hueso más largo del cuerpo?',['Fémur','Tibia','Húmero','Columna'],0],
+ ['¿Qué gas respiramos para vivir?',['Helio','Oxígeno','Nitrógeno','Hidrógeno'],1]];
+const PRIZE={penales:20,trivia:20,gato:15,ppt:10};
+const claimedKey='oc-claimed';
+const claimedLocal=()=>{try{return JSON.parse(localStorage.getItem(claimedKey)||'[]')}catch(e){return[]}};
+const markClaimed=id=>{try{const a=claimedLocal();a.push(id);localStorage.setItem(claimedKey,JSON.stringify(a.slice(-200)))}catch(e){}};
+function prize(n,why){S.coins+=n;hud();coin();toast('+'+n+' monedas · '+why);scheduleSave()}
+let live=null; // partida en vivo abierta
+function stopLive(){if(live&&live.unsub)live.unsub();if(live&&live.waitId&&live.status==='waiting'){deleteDoc(doc(db,'matches',live.waitId)).catch(()=>{})}live=null}
+function openRetos(){stopLive();
+ open('<span class="tag">SALÓN DE JUEGOS</span><h2 style="margin-top:8px">Juega con otros vecinos</h2>'
+ +'<div class="lbl">En vivo contra alguien conectado</div><div class="row"><button class="btn" id="q-gato" style="flex:1">Gato</button><button class="btn" id="q-ppt" style="flex:1">Piedra, papel o tijera</button></div>'
+ +'<div class="lbl">Retar a un vecino por su apodo</div><input id="r-nick" maxlength="14" autocomplete="off" placeholder="Apodo del rival"><p class="err" id="r-err"></p>'
+ +'<div class="row"><button class="btn alt" id="r-pen" style="flex:1">Reto de penales</button><button class="btn alt" id="r-tri" style="flex:1">Trivia en duelo</button></div>'
+ +'<p class="soft">Tú juegas primero y tu rival tiene que superar tu marcador. El que gane se lleva monedas.</p>'
+ +'<div class="lbl">Mis retos</div><div class="rk" id="r-list"><p class="soft">Cargando…</p></div>');
+ $('#q-gato').onclick=()=>quickMatch('gato');$('#q-ppt').onclick=()=>quickMatch('ppt');
+ const send=async type=>{const v=$('#r-nick').value.trim(),er=$('#r-err');er.textContent='';if(v.length<3){er.textContent='Escribe el apodo de tu rival.';return}
+  if(v.toLowerCase()===S.name.toLowerCase()){er.textContent='No te puedes retar a ti mismo 😅';return}
+  try{const n=await getDoc(doc(db,'names',v.toLowerCase()));if(!n.exists()){er.textContent='No existe ningún vecino con ese apodo.';return}
+   const to=n.data().uid,p=await getDoc(doc(db,'players',to)),toName=p.exists()?p.data().name:v;
+   playChallenge(type,'Reto contra '+toName,'Tú juegas primero. '+toName+' tendrá que superarte.',async score=>{
+    try{await addDoc(collection(db,'challenges'),{type,from:uid,fromName:S.name,to,toName,fromScore:score,toScore:null,status:'open',seed:Math.floor(Math.random()*1e6),claimedFrom:false,claimedTo:false,created:serverTimestamp()});toast('Reto enviado a '+toName)}
+    catch(e){toast('No se pudo enviar el reto')}setTimeout(openRetos,1400)})}
+  catch(e){er.textContent='Sin conexión. Intenta de nuevo.'}};
+ $('#r-pen').onclick=()=>send('penales');$('#r-tri').onclick=()=>send('trivia');
+ loadChallenges()}
+async function loadChallenges(){const el=$('#r-list');if(!el)return;
+ try{const col=collection(db,'challenges');const [a,b]=await Promise.all([getDocs(query(col,where('to','==',uid),limit(20))),getDocs(query(col,where('from','==',uid),limit(20)))]);
+  const rows=[];a.forEach(d=>rows.push([d.id,d.data(),'to']));b.forEach(d=>rows.push([d.id,d.data(),'from']));
+  rows.sort((x,y)=>((y[1].created&&y[1].created.seconds)||0)-((x[1].created&&x[1].created.seconds)||0));
+  el.innerHTML='';if(!rows.length){el.innerHTML='<p class="soft">Todavía no tienes retos. ¡Reta a alguien!</p>';return}
+  rows.slice(0,12).forEach(([id,c,side])=>{const r=document.createElement('div');r.className='rrow';r.style.gridTemplateColumns='minmax(0,1fr) auto';
+   const t=document.createElement('div'),rival=side==='to'?c.fromName:c.toName,kind=c.type==='penales'?'Penales':'Trivia';
+   const b=document.createElement('button');b.className='btn';b.style.cssText='min-height:44px;padding:6px 12px;font-size:13px';
+   let txt=kind+' vs '+rival+' · ';
+   if(c.status==='open'){if(side==='to'){txt+='tu rival hizo '+c.fromScore+'/5';b.textContent='Jugar';b.onclick=()=>acceptChallenge(id,c)}else{txt+='hiciste '+c.fromScore+'/5, esperando…';b.style.display='none'}}
+   else{const mine=side==='from'?c.fromScore:c.toScore,his=side==='from'?c.toScore:c.fromScore,res=mine>his?'Ganaste':mine<his?'Perdiste':'Empate';txt+=res+' '+mine+'–'+his;
+    const claimed=side==='from'?c.claimedFrom:c.claimedTo,amt=mine>his?PRIZE[c.type]:mine===his?Math.round(PRIZE[c.type]/2):2;
+    if(claimed||claimedLocal().includes(id)){b.textContent='Cobrado';b.className='btn alt';b.disabled=true}
+    else{b.textContent='Cobrar '+amt;b.onclick=async()=>{b.disabled=true;try{await updateDoc(doc(db,'challenges',id),side==='from'?{claimedFrom:true}:{claimedTo:true});markClaimed(id);prize(amt,res);b.textContent='Cobrado';b.className='btn alt'}catch(e){b.disabled=false;toast('No se pudo cobrar, intenta otra vez')}}}}
+   t.textContent=txt;r.append(t,b);el.append(r)})}
+ catch(e){el.innerHTML='<p class="soft">No se pudieron cargar tus retos.</p>'}}
+function playChallenge(type,title,sub,done){if(type==='penales')openStadium({title,sub,done});else openTrivia(title,sub,Math.floor(Math.random()*1e6),done)}
+function acceptChallenge(id,c){const title='Reto de '+c.fromName,sub=c.fromName+' hizo '+c.fromScore+' de 5. ¡Supéralo!';
+ const fin=async score=>{try{await updateDoc(doc(db,'challenges',id),{status:'done',toScore:score});const res=score>c.fromScore?'¡Ganaste el reto!':score<c.fromScore?'Perdiste el reto':'Empate';toast(res)}catch(e){toast('No se pudo guardar el resultado')}setTimeout(openRetos,1400)};
+ if(c.type==='penales')openStadium({title,sub,done:fin});else openTrivia(title,sub,c.seed||1,fin)}
+function openTrivia(title,sub,seed,done){let r=seed;const rn=()=>(r=(r*16807+11)%2147483647)/2147483647;
+ const pool=TRIVIA.map((q,i)=>[rn(),i]).sort((a,b)=>a[0]-b[0]).slice(0,5).map(x=>TRIVIA[x[1]]);
+ open('<span class="tag">TRIVIA</span><h2 style="margin-top:8px">'+esc(title)+'</h2><p class="soft">'+esc(sub)+' 5 preguntas, 10 segundos cada una.</p><div id="tq"></div>');
+ let i=0,score=0,timer=null;const tq=$('#tq');
+ const next=()=>{clearInterval(timer);if(!$('#tq'))return;if(i>=pool.length){tq.innerHTML='';const h=document.createElement('h2');h.style.textAlign='center';h.textContent=score+' de 5';tq.append(h);done(score);return}
+  const q=pool[i];tq.innerHTML='<p style="font-weight:700;margin:10px 0">'+(i+1)+'. '+esc(q[0])+'</p><div class="track" style="margin-bottom:12px"><i id="tt" style="width:100%;background:var(--gold)"></i></div><div class="vote" style="margin:0">'+q[1].map((o,k)=>'<button class="vbtn" data-k="'+k+'" style="padding-right:14px!important"><span><b>'+esc(o)+'</b></span></button>').join('')+'</div>';
+  let left=100;timer=setInterval(()=>{left-=1;const tt=$('#tt');if(tt)tt.style.width=left+'%';if(left<=0){clearInterval(timer);i++;snd(200,.15,'sawtooth');next()}},100);
+  tq.querySelector('.vote').onclick=e=>{const b=e.target.closest('.vbtn');if(!b)return;clearInterval(timer);const ok=+b.dataset.k===q[2];if(ok){score++;coin()}else snd(200,.15,'sawtooth');
+   b.style.borderColor=ok?'var(--mint)':'var(--coral)';tq.querySelectorAll('.vbtn')[q[2]].style.borderColor='var(--mint)';tq.querySelector('.vote').onclick=null;i++;setTimeout(next,700)}};
+ next()}
+
+/* partidas en vivo (gato y piedra-papel-tijera) */
+const STALE=90; // segundos sin movimiento = partida abandonada
+const secs=ts=>ts&&ts.seconds?ts.seconds:0;
+async function quickMatch(type){stopLive();
+ open('<span class="tag">EN VIVO</span><h2 style="margin-top:8px">'+(type==='gato'?'Gato':'Piedra, papel o tijera')+'</h2><div id="lv"><p class="soft">Buscando rival…</p></div>');
+ live={type,unsub:null,status:'searching'};const me=live;
+ try{const now=Date.now()/1000;const qs=await getDocs(query(collection(db,'matches'),where('type','==',type),where('status','==','waiting'),limit(8)));
+  let joined=null;
+  for(const d of qs.docs){const v=d.data();if(v.a===uid||now-secs(v.updated)>STALE)continue;
+   try{await runTransaction(db,async tx=>{const s=await tx.get(d.ref);const x=s.data();if(!x||x.status!=='waiting'||x.b)throw 0;tx.update(d.ref,{b:uid,bName:S.name,status:'playing',updated:serverTimestamp()})});joined=d.id;break}catch(e){}}
+  if(live!==me)return;
+  if(!joined){const base={type,a:uid,aName:S.name,b:null,bName:'',status:'waiting',turn:'a',winner:'',created:serverTimestamp(),updated:serverTimestamp()};
+   if(type==='gato')base.board=[0,0,0,0,0,0,0,0,0];else Object.assign(base,{ca:'',cb:'',sa:0,sb:0,last:''});
+   const ref=await addDoc(collection(db,'matches'),base);joined=ref.id;me.waitId=ref.id;me.status='waiting'}
+  watch(joined,type)}
+ catch(e){const lv=$('#lv');if(lv)lv.innerHTML='<p class="soft">No se pudo conectar. Intenta de nuevo.</p>'}}
+function watch(id,type){const me=live;const ref=doc(db,'matches',id);me.id=id;
+ me.unsub=onSnapshot(ref,s=>{if(live!==me)return;const m=s.data();if(!m)return;me.status=m.status;me.m=m;me.side=m.a===uid?'a':'b';render(me)},()=>{});
+ me.tick=setInterval(()=>{if(live!==me){clearInterval(me.tick);return}if(me.m){render(me);if(me.m.status==='waiting'&&me.side==='a'&&(me.hb=(me.hb||0)+1)%6===0)updateDoc(ref,{updated:serverTimestamp()}).catch(()=>{})}},5000)}
+function render(L){const lv=$('#lv');if(!lv)return;const m=L.m,side=L.side,opp=side==='a'?m.bName:m.aName;
+ if(m.status==='waiting'){lv.innerHTML='<p class="soft">Esperando a que entre otro vecino… Comparte el juego para que alguien se conecte.</p>';return}
+ const stale=m.status==='playing'&&Date.now()/1000-secs(m.updated)>STALE;
+ const head='<p style="font-weight:700">Contra: <span id="lv-opp"></span></p>';
+ if(m.type==='gato'){const myTurn=m.turn===side&&m.status==='playing';
+  let h=head+'<p class="soft" id="lv-st"></p><div id="gb" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:10px auto">'
+   +m.board.map((v,i)=>'<button class="opt" data-i="'+i+'" style="aspect-ratio:1;font-size:44px;font-weight:800;color:'+(v===1?'var(--coral)':'var(--mint)')+'">'+(v===1?'X':v===2?'O':'')+'</button>').join('')+'</div>';
+  lv.innerHTML=h;$('#lv-opp').textContent=opp||'…';
+  $('#lv-st').textContent=m.status==='done'?resultText(m,side):myTurn?'Tu turno ('+(side==='a'?'X':'O')+')':'Turno de tu rival…';
+  $('#gb').onclick=e=>{const b=e.target.closest('button');if(!b||!myTurn)return;gatoMove(L,+b.dataset.i)}}
+ else{const mine=side==='a'?m.ca:m.cb,ms=side==='a'?m.sa:m.sb,os=side==='a'?m.sb:m.sa;
+  lv.innerHTML=head+'<p style="font-size:28px;font-weight:800;text-align:center;margin:6px 0">'+ms+' – '+os+'</p><p class="soft" id="lv-st" style="text-align:center"></p>'
+   +'<div class="row" id="pp" style="justify-content:center">'+['piedra','papel','tijera'].map(k=>'<button class="opt" data-k="'+k+'" style="font-size:16px;min-width:92px'+(mine===k?';border-color:var(--coral)':'')+'">'+{piedra:'✊ Piedra',papel:'✋ Papel',tijera:'✌️ Tijera'}[k]+'</button>').join('')+'</div>';
+  $('#lv-opp').textContent=opp||'…';
+  $('#lv-st').textContent=m.status==='done'?resultText(m,side):(m.last?m.last+' · ':'')+(mine?'Esperando a tu rival…':'Elige. Gana el primero en llegar a 2.');
+  $('#pp').onclick=e=>{const b=e.target.closest('button');if(!b||mine||m.status!=='playing')return;pptMove(L,b.dataset.k)}}
+ if(m.status==='done')finishLive(L);
+ else if(stale){const b=document.createElement('button');b.className='btn alt';b.style.width='100%';b.textContent='Tu rival se fue · cobrar victoria';b.onclick=()=>abandonWin(L);lv.append(b)}}
+function resultText(m,side){return m.winner==='tie'?'¡Empate!':m.winner===side?'¡Ganaste! 🎉':'Perdiste esta vez'}
+function finishLive(L){if(L.paid)return;L.paid=1;const m=L.m,side=L.side,id=L.id;if(claimedLocal().includes(id))return;markClaimed(id);
+ const amt=m.winner==='tie'?Math.round(PRIZE[m.type]/2):m.winner===side?PRIZE[m.type]:2;prize(amt,m.winner==='tie'?'empate':m.winner===side?'ganaste':'por jugar');
+ const lv=$('#lv');if(lv){const b=document.createElement('button');b.className='btn';b.style.cssText='width:100%;margin-top:10px';b.textContent='Jugar otra';b.onclick=()=>quickMatch(m.type);lv.append(b)}}
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+async function gatoMove(L,i){const ref=doc(db,'matches',L.id);
+ try{await runTransaction(db,async tx=>{const m=(await tx.get(ref)).data();if(!m||m.status!=='playing'||m.turn!==L.side||m.board[i])throw 0;
+  const bd=m.board.slice();bd[i]=L.side==='a'?1:2;let w='';for(const l of LINES){if(bd[l[0]]&&bd[l[0]]===bd[l[1]]&&bd[l[1]]===bd[l[2]])w=bd[l[0]]===1?'a':'b'}if(!w&&bd.every(x=>x))w='tie';
+  tx.update(ref,{board:bd,turn:L.side==='a'?'b':'a',status:w?'done':'playing',winner:w,updated:serverTimestamp()})});snd(700)}catch(e){}}
+const BEATS={piedra:'tijera',papel:'piedra',tijera:'papel'};
+async function pptMove(L,k){const ref=doc(db,'matches',L.id);
+ try{await runTransaction(db,async tx=>{const m=(await tx.get(ref)).data();if(!m||m.status!=='playing')throw 0;const mk=L.side==='a'?'ca':'cb',ok=L.side==='a'?'cb':'ca';if(m[mk])throw 0;
+  const other=m[ok];if(!other){tx.update(ref,{[mk]:k,updated:serverTimestamp()});return}
+  const ca=L.side==='a'?k:other,cb=L.side==='a'?other:k;let sa=m.sa,sb=m.sb,last;
+  if(ca===cb)last='Los dos sacaron '+ca;else if(BEATS[ca]===cb){sa++;last=ca+' le gana a '+cb}else{sb++;last=cb+' le gana a '+ca}
+  const w=sa>=2?'a':sb>=2?'b':'';tx.update(ref,{ca:'',cb:'',sa,sb,last:last.charAt(0).toUpperCase()+last.slice(1),status:w?'done':'playing',winner:w,updated:serverTimestamp()})});snd(700)}catch(e){}}
+async function abandonWin(L){try{await updateDoc(doc(db,'matches',L.id),{status:'done',winner:L.side,updated:serverTimestamp()})}catch(e){toast('No se pudo, intenta otra vez')}}
 
 /* ---------- arranque ---------- */
 fetch('events.json',{cache:'no-store'}).then(r=>r.json()).then(e=>{EVENT=e;if(mode==='city')hud()}).catch(()=>{});

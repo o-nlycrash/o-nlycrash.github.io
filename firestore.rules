@@ -66,5 +66,62 @@ service cloud.firestore {
         && request.resource.data.choice in [0, 1]
         && request.resource.data.at == request.time;
     }
+
+    // Retos asíncronos (penales y trivia): solo los dos rivales los ven
+    match /challenges/{id} {
+      allow read: if signedIn() && (request.auth.uid == resource.data.from || request.auth.uid == resource.data.to);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['type','from','fromName','to','toName','fromScore','toScore','status','seed','claimedFrom','claimedTo','created'])
+        && request.resource.data.from == request.auth.uid && request.resource.data.to != request.auth.uid
+        && request.resource.data.to is string && request.resource.data.toName is string && request.resource.data.fromName is string
+        && request.resource.data.fromName.size() <= 14 && request.resource.data.toName.size() <= 14
+        && request.resource.data.type in ['penales','trivia']
+        && request.resource.data.fromScore is int && request.resource.data.fromScore >= 0 && request.resource.data.fromScore <= 5
+        && request.resource.data.toScore == null && request.resource.data.status == 'open'
+        && request.resource.data.seed is int
+        && request.resource.data.claimedFrom == false && request.resource.data.claimedTo == false
+        && request.resource.data.created == request.time;
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','toScore','claimedFrom','claimedTo'])
+        && (
+          (request.auth.uid == resource.data.to && resource.data.status == 'open'
+            && request.resource.data.status == 'done'
+            && request.resource.data.toScore is int && request.resource.data.toScore >= 0 && request.resource.data.toScore <= 5
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','toScore']))
+          || (resource.data.status == 'done' && request.auth.uid == resource.data.from
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimedFrom'])
+            && request.resource.data.claimedFrom == true)
+          || (resource.data.status == 'done' && request.auth.uid == resource.data.to
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimedTo'])
+            && request.resource.data.claimedTo == true)
+        );
+    }
+
+    // Partidas en vivo (gato y piedra, papel o tijera)
+    match /matches/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.a == request.auth.uid && request.resource.data.b == null
+        && request.resource.data.status == 'waiting' && request.resource.data.type in ['gato','ppt']
+        && request.resource.data.aName is string && request.resource.data.aName.size() <= 14
+        && request.resource.data.keys().hasOnly(['type','a','aName','b','bName','status','turn','winner','created','updated','board','ca','cb','sa','sb','last'])
+        && request.resource.data.updated == request.time;
+      allow update: if signedIn()
+        && request.resource.data.a == resource.data.a && request.resource.data.type == resource.data.type
+        && request.resource.data.updated == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['b','bName','status','turn','winner','updated','board','ca','cb','sa','sb','last'])
+        && (
+          (resource.data.status == 'waiting' && resource.data.b == null
+            && request.resource.data.b == request.auth.uid && request.auth.uid != resource.data.a
+            && request.resource.data.bName is string && request.resource.data.bName.size() <= 14
+            && request.resource.data.status == 'playing')
+          || (resource.data.status == 'waiting' && request.auth.uid == resource.data.a
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updated']))
+          || (resource.data.status == 'playing'
+            && (request.auth.uid == resource.data.a || request.auth.uid == resource.data.b)
+            && request.resource.data.b == resource.data.b && request.resource.data.bName == resource.data.bName)
+        );
+      allow delete: if signedIn() && resource.data.a == request.auth.uid && resource.data.status == 'waiting';
+    }
   }
 }
