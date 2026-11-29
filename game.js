@@ -436,7 +436,7 @@ function open(html){if(MUST.on&&!/PASO OBLIGATORIO|YA TENGO CUENTA/.test(html))s
 function close(force){if(MUST.on&&force!==true)return;M.classList.remove('on');pkStop();stopLive();JOY=null;roomLeave()}
 M.addEventListener('pointerdown',e=>{if(e.target===M)close()});
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
-function go(k){if(k==='tuto'){openTuto(0);return}if(k==='lab'){openTrainers();return}if(JOBPLACE[k]){openJob(JOBPLACE[k]);return}const f=({comp:()=>{open('<span class="tag">🦋 COMPAÑEROS</span><h2 style="margin-top:8px">Tus mascotas compañeras</h2><div id="cpw"></div>');const box=$('#cpw');const re=()=>{box.innerHTML='';box.append(openComp(re))};re()},afk:openAfkSet,vender:openSell,eventos:openEvents,inv:openInv,online:openOnline,pase:openPass,logros:openMe,jefe:openWorldBoss,entrenadores:openTrainers,vehiculos:()=>openShop('veh'),armory:openArmory,empleo:openEmpleo,trabajo:openTrabajo,joyeria:openSell,kiosko:()=>openShop('redes'),panaderia:openBakery,map:openMap,bichos:openBichos,dungeon:openDungeons,vote:openVote,stadium:openFutLobbies,emotes:()=>openEmotes(),shop:openShop,rank:()=>openRank2(),me:openMe,retos:openRetos,house:()=>openHouse(uid,S.name),visit:openVisit,pet:openPet,gym:openGym,family:openFamily,more:openMore,catch:openCatch,memory:openMemory})[k];if(f)f()}
+function go(k){if(k==='tuto'){openTuto(0);return}if(k==='bosque'){openGather();return}if(k==='taller'){openCraft();return}if(k==='guia'){openGuide();return}if(k==='news'){openNews();return}if(k==='lab'){openTrainers();return}if(JOBPLACE[k]){openJob(JOBPLACE[k]);return}const f=({comp:()=>{open('<span class="tag">🦋 COMPAÑEROS</span><h2 style="margin-top:8px">Tus mascotas compañeras</h2><div id="cpw"></div>');const box=$('#cpw');const re=()=>{box.innerHTML='';box.append(openComp(re))};re()},afk:openAfkSet,vender:openSell,eventos:openEvents,inv:openInv,online:openOnline,pase:openPass,logros:openMe,jefe:openWorldBoss,entrenadores:openTrainers,vehiculos:()=>openShop('veh'),armory:openArmory,empleo:openEmpleo,trabajo:openTrabajo,joyeria:openSell,kiosko:()=>openShop('redes'),panaderia:openBakery,map:openMap,bichos:openBichos,dungeon:openDungeons,vote:openVote,stadium:openFutLobbies,emotes:()=>openEmotes(),shop:openShop,rank:()=>openRank2(),me:openMe,retos:openRetos,house:()=>openHouse(uid,S.name),visit:openVisit,pet:openPet,gym:openGym,family:openFamily,more:openMore,catch:openCatch,memory:openMemory})[k];if(f)f()}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 async function openVote(){
@@ -911,7 +911,7 @@ function openMemory(){open('<span class="tag">MINIJUEGO</span><h2 style="margin-
 
 /* ================= MENÚ "MÁS" ================= */
 function openMore(){open('<h2>Más cosas que hacer</h2><div class="items" id="more"></div>');
- const L=[['tuto','❓','Cómo jugar'],['vender','💰','Vender botín'],['eventos','📅','Próximos eventos'],['inv','🎒','Mis cosas'],['pase','🎟️','Pase de temporada'],['logros','🏆','Perfil y logros'],['online','🟢','Conectados'],['afk','💤','Mi modo AFK'],['comp','🦋','Compañeros'],['jefe','🌍','Jefe mundial'],['entrenadores','🥊','Batallas de bichos'],['vehiculos','🛵','Vehículos'],['emotes','😀','Emotes'],['stadium','⚽','Fútbol en vivo'],['map','🗺️','Mapa'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones'],['bichos','🐛','Bichos'],['retos','🎮','Juegos'],['dungeon','⚔️','Mazmorras'],['armory','🗡️','Armería'],['stadium','⚽','Estadio'],['house','🏠','Mi casa'],['visit','🏘️','Visitar casas'],['pet',S.pet?'🐾':'🍼',S.pet?'Mi mascota':'Adoptar'],['gym','💪','Gimnasio'],['family','👨‍👩‍👧','Familia'],['rank','📊','Ranking'],['me','👤','Mi perfil'],['vote','🏛️','Votación'],['shop','🛍️','Tienda']];
+ const L=[['news','📰','Novedades'+(newsUnseen()?' 🔴':'')],['guia','📖','Guía'],['bosque','⛏️','Bosque y Mina'],['taller','🔨','Taller'],['tuto','❓','Cómo jugar'],['vender','💰','Vender botín'],['eventos','📅','Próximos eventos'],['inv','🎒','Mis cosas'],['pase','🎟️','Pase de temporada'],['logros','🏆','Perfil y logros'],['online','🟢','Conectados'],['afk','💤','Mi modo AFK'],['comp','🦋','Compañeros'],['jefe','🌍','Jefe mundial'],['entrenadores','🥊','Batallas de bichos'],['vehiculos','🛵','Vehículos'],['emotes','😀','Emotes'],['stadium','⚽','Fútbol en vivo'],['map','🗺️','Mapa'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones'],['bichos','🐛','Bichos'],['retos','🎮','Juegos'],['dungeon','⚔️','Mazmorras'],['armory','🗡️','Armería'],['stadium','⚽','Estadio'],['house','🏠','Mi casa'],['visit','🏘️','Visitar casas'],['pet',S.pet?'🐾':'🍼',S.pet?'Mi mascota':'Adoptar'],['gym','💪','Gimnasio'],['family','👨‍👩‍👧','Familia'],['rank','📊','Ranking'],['me','👤','Mi perfil'],['vote','🏛️','Votación'],['shop','🛍️','Tienda']];
  $('#more').innerHTML=L.map(x=>'<button class="item" data-k="'+x[0]+'" style="border:0;color:var(--ink);cursor:pointer;font:700 15px Poppins;min-height:96px"><div style="font-size:34px">'+x[1]+'</div>'+x[2]+'</button>').join('');
  $('#more').onclick=e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)}}
 
@@ -942,7 +942,7 @@ const DUNG=[{id:'cloaca',n:'Cloacas de la ciudad',lvl:1,en:['rata','baba'],boss:
 const RPG0={lvl:1,xp:0,sp:0,fue:0,vel:0,def:0,vid:0,weap:'escoba',armr:'ropa',weaps:['escoba'],armrs:['ropa']};
 const rp=()=>{if(!S.rpg)S.rpg=JSON.parse(JSON.stringify(RPG0));if(!S.loot)S.loot={};return S.rpg};
 const xpNeed=l=>Math.round(60*Math.pow(l,1.55));
-const pStats=()=>{const r=rp(),w=WEAP[r.weap]||WEAP.escoba;return{hp:100+r.vid*12+r.lvl*6,dmg:w[2]*(1+r.fue*.06),cd:w[3]*Math.max(.55,1-r.vel*.012),range:w[4],spd:190*(1+r.vel*.025),def:Math.min(.7,(ARMR[r.armr]||ARMR.ropa)[2]*.02+r.def*.015),crit:.05+r.fue*.004}};
+const pStats=()=>{const r=rp(),w=WEAP[r.weap]||WEAP.escoba;return{hp:100+r.vid*12+r.lvl*6,dmg:w[2]*(1+r.fue*.06)*(1+.08*upLv(r.weap)),cd:w[3]*Math.max(.55,1-r.vel*.012),range:w[4],spd:190*(1+r.vel*.025),def:Math.min(.7,(ARMR[r.armr]||ARMR.ropa)[2]*.02+r.def*.015),crit:.05+r.fue*.004}};
 
 /* ---------- hub ---------- */
 function openDungeons(){const r=rp(),st=pStats(),need=xpNeed(r.lvl);
@@ -957,7 +957,7 @@ function openDungeons(){const r=rp(),st=pStats(),need=xpNeed(r.lvl);
  $('#dlist').insertAdjacentHTML('beforeend','<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;border:2px solid var(--gold);border-radius:12px;padding:8px"><div><b>🗼 Torre infinita</b><div class="soft" style="font-size:12px">Pisos cada vez más difíciles, jefe cada 5 · tu récord: piso '+(ST().tw||0)+'</div></div><button class="btn" data-d="t" style="min-height:44px;padding:4px 16px">Subir</button></div>');
  xHubCards();$('#dlist').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;if(b.dataset.d==='pb'){openPaint();return}startRun(b.dataset.d==='t'?TOWER:DUNG[+b.dataset.d])};
  $('#d-arm').onclick=openArmory;$('#d-sell').onclick=openSell}
-function drawWIcon(g,k,x,y,sc){const w=WEAP[k];g.save();g.translate(x,y);g.scale(sc,sc);g.rotate(-.7);g.fillStyle=w[5];if(GUNS[k]){drawGun(g,k);g.restore();return}
+function drawWIcon(g,k,x,y,sc){const w=WEAP[k];k=WALIAS[k]||k;g.save();g.translate(x,y);g.scale(sc,sc);g.rotate(-.7);g.fillStyle=w[5];if(GUNS[k]){drawGun(g,k);g.restore();return}
  if(w[6]==='m'){g.fillStyle='#5a3a2a';g.fillRect(-4,10,8,18);g.fillStyle=w[5];if(k==='martillo'||k==='hacha'){g.fillRect(-3,-22,6,34);g.fillRect(-14,-30,28,14)}else if(k==='nunchaku'){g.fillRect(-12,-20,7,22);g.fillRect(5,-8,7,22)}else if(k==='guadana'){g.fillRect(-2,-26,5,40);g.beginPath();g.moveTo(0,-26);g.quadraticCurveTo(26,-28,24,-6);g.quadraticCurveTo(18,-20,0,-18);g.fill()}else{g.beginPath();g.roundRect(-4,-30,8,40,3);g.fill()}}
  else{if(k==='arco'){g.strokeStyle=w[5];g.lineWidth=4;g.beginPath();g.arc(0,0,22,-1.2,1.2);g.stroke();g.strokeStyle='#fff';g.lineWidth=1;g.beginPath();g.moveTo(Math.cos(-1.2)*22,Math.sin(-1.2)*22);g.lineTo(Math.cos(1.2)*22,Math.sin(1.2)*22);g.stroke()}
   else if(k==='shuriken'){g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?6:20;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.fill()}
@@ -1006,7 +1006,7 @@ function startRun(D){close();liveStop(true);onPublish();const st=pStats();
  cv3.addEventListener('pointermove',e=>{const j=DG.joy;if(!j||j.id!==e.pointerId)return;let dx=e.clientX-j.x,dy=e.clientY-j.y;const m=Math.hypot(dx,dy),mx=60;if(m>mx){dx=dx/m*mx;dy=dy/m*mx}j.dx=dx/mx;j.dy=dy/mx});
  const up=e=>{if(DG.joy&&DG.joy.id===e.pointerId)DG.joy=null};cv3.addEventListener('pointerup',up);cv3.addEventListener('pointercancel',up);
  const atk=$('#dg-atk');aimSetup(atk);
- $('#dg-dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});powButtons(ov);setMusic('dungeon');
+ $('#dg-dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});powButtons(ov);setTimeout(()=>potButtons(ov),0);setMusic('dungeon');
  $('#dg-exit').onclick=()=>{if(DG.state!=='play')return;if(DG.en.length&&!DG.doorOpen){toast('Termina la sala para salir con el botín, o pierde la mitad');DG.exitConfirm=(DG.exitConfirm||0)+1;if(DG.exitConfirm<2)return;endRun('flee')}else endRun('exit')};
  DG.kd=e=>{const k=e.key.toLowerCase();DG.keys[k]=1;if(k==='1'||k==='2'||k==='3')castPow(+k-1);if(k===' '||k==='j')DG.atk=true;if(k==='shift'||k==='k')dash()};DG.ku=e=>{const k=e.key.toLowerCase();DG.keys[k]=0;if(k===' '||k==='j')DG.atk=false};
  addEventListener('keydown',DG.kd);addEventListener('keyup',DG.ku);
@@ -1031,8 +1031,8 @@ function hurtPlayer(v){const p=DG.p;if(p.inv>0||DG.state!=='play')return;v=v*(1-
 function killEnemy(e){const E=EN[e.k];DG.kills++;if(E.boss)DG.bossK++;if(E.split)for(let i=0;i<2;i++)addEnemy('minislime',e.x+(i?30:-30),e.y,1);DG.xp+=Math.round(E.xp*(1+DG.room*.1)*(e.elite?3:1)*(DG.D.tower?1.2:1));if(e.elite)DG.drops.push({x:e.x,y:e.y,k:'gema'});snd(260,.12,'square',.05);
  for(let i=0;i<10;i++)DG.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*400,vy:(Math.random()-.5)*400,t:0,col:E.col});
  const c=DG.D.coins;DG.drops.push({x:e.x,y:e.y,k:'coin',v:Math.round((c[0]+Math.random()*(c[1]-c[0]))*(E.boss?12:1))});
- E.drop.forEach(([k,p])=>{if(Math.random()<p)DG.drops.push({x:e.x+(Math.random()-.5)*40,y:e.y+(Math.random()-.5)*40,k})})}
-function swing(){const d=DG,p=d.p,st=d.st;if(d.pb){pbFire();return}if(p.cd>0)return;p.cd=st.cd;p.swing=.18;
+ E.drop.forEach(([k,p])=>{if(Math.random()<p*(DG.luck?1.5:1))DG.drops.push({x:e.x+(Math.random()-.5)*40,y:e.y+(Math.random()-.5)*40,k})})}
+function swing(){const d=DG,p=d.p,st=d.st;if(d.pb){pbFire();return}if(p.cd>0)return;if(d.gt&&gatherSwing())return;p.cd=st.cd;p.swing=.18;
  let tgt=null,best=1e9;d.en.forEach(e=>{const dd=Math.hypot(e.x-p.x,e.y-p.y);if(dd<best){best=dd;tgt=e}});
  const w=WEAP[rp().weap]||WEAP.escoba;
  if(w[6]==='r'){if(d.aim!=null)p.face=d.aim;else if(tgt)p.face=Math.atan2(tgt.y-p.y,tgt.x-p.x);fire(w);return}
@@ -1129,7 +1129,7 @@ function dgDraw(){const d=DG,g=d.g,D=d.D,p=d.p,t=d.t;
   if(HP<e.max){const hy=drawn?e.y+bob-e.r*1.95-8:e.y-e.r-16;g.fillStyle='rgba(0,0,0,.5)';g.fillRect(e.x-e.r,hy,e.r*2,6);g.fillStyle=E.boss?'#ff5d5d':'#5fe0b5';g.fillRect(e.x-e.r,hy,e.r*2*Math.max(0,HP/e.max),6)}});
  powDraw(g);enemyFxDraw(g);compDgDraw(g);if(d.net&&d.net.mode==='coop'&&d.net.o)drawOther(g,d.net.sm&&d.net.sm.x!==undefined?Object.assign({},d.net.o,{x:d.net.sm.x,y:d.net.sm.y}):d.net.o,t);
  // jugador
- const blink=p.inv>0&&Math.floor(t*20)%2;if(!blink){const wk=d.pb?'ppintura':rp().weap,w=WEAP[wk]||WEAP.escoba,sw=p.swing>0?(1-p.swing/.18):0;g.save();drawChar(g,p.x,p.y+24,1.9,Object.assign({},S.look,{hold:WEAP[wk]?wk:'escoba',aim:p.face,sw}),t,p.mov,Math.cos(p.face)>=0?1:-1,'',0);g.restore();
+ const blink=p.inv>0&&Math.floor(t*20)%2;if(!blink){const wk=d.pb?'ppintura':(d.gt&&d.tool)||rp().weap,w=WEAP[wk]||WEAP.escoba,sw=p.swing>0?(1-p.swing/.18):0;g.save();drawChar(g,p.x,p.y+24,1.9,Object.assign({},S.look,{hold:WEAP[wk]?wk:'escoba',aim:p.face,sw}),t,p.mov,Math.cos(p.face)>=0?1:-1,'',0);g.restore();
   if(p.swing>0&&w[6]==='m'&&w[7]!=='stun'){g.strokeStyle='rgba(255,255,255,'+(p.swing/.18*.7)+')';g.lineWidth=10;g.beginPath();g.arc(p.x,p.y-10,d.st.range*.85,p.face-1.1,p.face+1.1);g.stroke()}
   if(rp().armr!=='ropa'){g.strokeStyle=ARMR[rp().armr][3];g.lineWidth=4;g.beginPath();g.arc(p.x,p.y-20,30,0,7);g.globalAlpha=.35;g.stroke();g.globalAlpha=1}}
  // disparos y efectos
@@ -1154,14 +1154,14 @@ function endRun(why){const d=DG;if(!d||d.state!=='play')return;if(d.net&&d.net.m
  const r=rp(),lv0=r.lvl;let xp=d.xp;addXP(xp,1);const ups=r.lvl-lv0;stAdd('k',d.kills);if(d.bossK)stAdd('b',Math.min(3,d.bossK));if(why==='dead')stAdd('d',1);if(why==='win')stAdd('w',1);if(d.D.tower)stMax('tw',Math.max(0,(d.floor||1)-(d.doorOpen?0:1)));if(d.D.waves)stMax('zi',d.room+(d.doorOpen?1:0));
  Object.entries(loot).forEach(([k,v])=>S.loot[k]=Math.min(9999,(S.loot[k]||0)+v));S.loot=Object.assign({},S.loot);
  const cg=earn(coins);const lostC=Math.round(coins*coinMult())-cg;hud();scheduleSave();if(lostC>0)setTimeout(capToast,1500);
- const t=why==='win'?'🏆 ¡Mazmorra completada!':why==='dead'?'💀 Caíste…':why==='flee'?'🏃 Huiste':'🚪 Saliste con tu botín';
+ const t=d.D.gather?'🎒 Regresaste con tus materiales':why==='win'?'🏆 ¡Mazmorra completada!':why==='dead'?'💀 Caíste…':why==='flee'?'🏃 Huiste':'🚪 Saliste con tu botín';
  const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;align-items:flex-end;background:rgba(10,5,18,.6);z-index:2';
  box.innerHTML='<div class="sheet"><h2 id="er-t"></h2><p class="soft" id="er-s"></p><div class="rk" id="er-l"></div><button class="btn" id="er-go" style="width:100%">Volver a las mazmorras</button><button class="btn alt" id="er-sell" style="width:100%;margin-top:8px">💰 Vender mi botín</button></div>';
  d.ov.append(box);$('#er-t').textContent=t;$('#er-s').textContent=(d.D.waves?'🧟 Aguantaste '+(d.room+(d.doorOpen?1:0))+' oleadas · ':'')+(keep<1?'Perdiste la mitad del botín. ':'')+'+'+xp+' XP · +'+cg+' monedas · '+d.kills+' enemigos'+(ups?' · ⬆️ ¡Subiste a nivel '+r.lvl+'! (+'+ups*3+' puntos)':'');
  $('#er-l').innerHTML=Object.keys(loot).length?Object.entries(loot).map(([k,v])=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto"><span>'+LOOT[k][0]+'</span><span>×'+v+'</span></div>').join(''):'<p class="soft">Sin botín esta vez.</p>';
  if(why==='win'){coin();setTimeout(coin,200)}else snd(180,.4,'sawtooth',.06);
  const leave=()=>{removeEventListener('keydown',d.kd);removeEventListener('keyup',d.ku);d.ro.disconnect();d.ov.remove();DG=null;setMusic('city');myZone=null;livePublish(true)};
- $('#er-go').onclick=()=>{leave();openDungeons()};$('#er-sell').onclick=()=>{leave();openSell()}}
+ if(d.D.gather)$('#er-go').textContent='⛏️ Seguir recolectando';$('#er-go').onclick=()=>{leave();(d.D.gather?openGather:openDungeons)()};$('#er-sell').onclick=()=>{leave();openSell()}}
 
 /* ======================= VOCACIONES Y MISIONES ======================= */
 const JOBS={
@@ -2892,7 +2892,7 @@ function gunFx(w){const d=DG,p=d.p;if(!GUNK[w[7]])return;const a=p.face,mx=p.x+M
  if(w[7]==='plasma'||w[7]==='esc')d.shake=Math.max(d.shake,5)}
 function gunSnd(k){if(k==='laser')snd(1400,.07,'sawtooth',.035);else if(k==='blast')snd(980,.04,'square',.025);else if(k==='esc'){snd(110,.16,'square',.07);snd(70,.2,'sawtooth',.05)}else if(k==='plasma'){snd(220,.3,'sawtooth',.06);snd(660,.25,'sine',.05)}else if(k==='pint')snd(520,.05,'triangle',.05)}
 function splatAdd(x,y,col){const d=DG;if(!d)return;if(!d.splat)d.splat=[];if(d.splat.length>140)d.splat.shift();const pts=[];for(let i=0;i<7;i++)pts.push([(Math.random()-.5)*30,(Math.random()-.5)*30,4+Math.random()*9]);d.splat.push({x,y,col,pts})}
-function splatDraw(g){const d=DG;if(!d)return;dgTrails(g);if(!d.splat)return;g.save();g.globalAlpha=.75;d.splat.forEach(s=>{g.fillStyle=s.col;g.beginPath();g.arc(s.x,s.y,12,0,7);g.fill();s.pts.forEach(q=>{g.beginPath();g.arc(s.x+q[0],s.y+q[1],q[2],0,7);g.fill()})});g.restore()}
+function splatDraw(g){const d=DG;if(!d)return;if(d.gt)gatherBg(g);dgTrails(g);if(!d.splat)return;g.save();g.globalAlpha=.75;d.splat.forEach(s=>{g.fillStyle=s.col;g.beginPath();g.arc(s.x,s.y,12,0,7);g.fill();s.pts.forEach(q=>{g.beginPath();g.arc(s.x+q[0],s.y+q[1],q[2],0,7);g.fill()})});g.restore()}
 // apuntado: si arrastras el botón ATACAR, apuntas tú; si solo lo dejas presionado, apunta solo
 function aimSetup(atk){let st=null;
  atk.addEventListener('pointerdown',e=>{e.preventDefault();if(!DG)return;DG.atk=true;st={id:e.pointerId,x:e.clientX,y:e.clientY};try{atk.setPointerCapture(e.pointerId)}catch(_){}});
@@ -2933,7 +2933,7 @@ function scream(big){try{ac=ac||new (window.AudioContext||window.webkitAudioCont
 function thump(){snd(55,.12,'sine',.12);setTimeout(()=>snd(48,.12,'sine',.09),180)}
 function scareFlash(){const d=DG;if(!d)return;d.scare=.35;d.shake=14;scream(1);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
 // se llama cada cuadro antes de mover a los enemigos; si devuelve true, la lógica normal no corre
-function xPre(dt){const d=DG,p=d.p,D=d.D;if(d.pb)return pbUpdate(dt);
+function xPre(dt){const d=DG,p=d.p,D=d.D;if(d.gt)gatherTick(dt);buffTick(dt);if(d.pb)return pbUpdate(dt);
  if(d.aim!=null)p.face=d.aim;
  if(D.horror&&!d.hint0){d.hint0=1;setTimeout(()=>{if(DG===d)msg('🔦 Los maniquís solo se mueven cuando NO los alumbras')},2000)}
  if(D.dark){d.blk=Math.max(0,(d.blk||0)-dt);d.flick=Math.max(0,(d.flick||0)-dt);if(Math.random()<dt*(D.horror?.12:.05))d.flick=.08+Math.random()*.15;
@@ -2972,7 +2972,7 @@ function darkDraw(g){const d=DG,D=d.D,p=d.p;if(!D.dark)return;if(!d.dk){d.dk=doc
  if(d.scare>0){g.fillStyle='rgba(255,255,255,'+Math.min(.85,d.scare*2.4)+')';g.fillRect(0,0,d.AW,d.AH)}}
 function xDraw(g){const d=DG;splatLate(g);if(d.pb)pbDraw(g);aimDraw(g);darkDraw(g)}
 function splatLate(g){}
-function xHubCards(){const el=$('#dlist');if(!el)return;
+function xHubCards(){const el=$('#dlist');if(!el)return;el.insertAdjacentHTML('beforebegin','<div class="row"><button class="btn alt" id="d-gat" style="flex:1">⛏️ Recolectar</button><button class="btn alt" id="d-cft" style="flex:1">🔨 Taller</button></div>');$('#d-gat').onclick=openGather;$('#d-cft').onclick=()=>openCraft();
  el.insertAdjacentHTML('beforeend','<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;border:2px solid #ff4fd8;border-radius:12px;padding:8px;margin-top:6px"><div><b>🎨 Arena de pintura</b> <span class="tag" style="font-size:10px">NUEVO</span><div class="soft" style="font-size:12px">Shooter en vivo de 2 a 4 jugadores, o practica con bots · tus victorias: '+(ST().pa||0)+'</div></div><button class="btn" data-d="pb" style="min-height:44px;padding:4px 16px;background:#ff4fd8">Jugar</button></div>');
  const zr=ST().zi||0;el.querySelectorAll('[data-d]').forEach(b=>{const D=DUNG[+b.dataset.d];if(D&&D.waves){const s=b.parentElement.querySelector('.soft');if(s)s.textContent='Aguanta oleadas en equipo, jefe cada 5 · tu récord: '+zr+' oleadas'}if(D&&D.horror){const s=b.parentElement.querySelector('.soft');if(s)s.textContent='Nivel '+D.lvl+'+ · solo con linterna · Jefe: El Acechador'}})}
 
@@ -3368,3 +3368,169 @@ function srvMerge(v){if(!v)return;const U=(a,b)=>{const r=(a||[]).slice();(b||[]
  setTimeout(check,8000);setInterval(check,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
 // en tu casa la ciudad de atrás queda tapada
 (()=>{const st=document.createElement('style');st.textContent='#modal:has(#room){background:rgba(10,5,18,.94)}';document.head.append(st)})();
+
+/* ======================= v41: FASE 1 — RECOLECCIÓN, TALLER, POCIONES, GUÍA Y NOVEDADES ======================= */
+// ---------- materiales nuevos (se guardan como botín y se pueden vender) ----------
+Object.assign(LOOT,{madera:['Madera',3],roble:['Madera de roble',8],resina:['Resina',6],flor:['Flor silvestre',4],baya:['Bayas',3],piedra:['Piedra',2],carbon:['Carbón',5],cuarzo:['Cuarzo',35],diamante:['Diamante en bruto',90],hongo:['Hongo brillante',12],
+ p_vida:['Poción de vida',15],p_fuerza:['Poción de fuerza',25],p_vel:['Poción de velocidad',20],p_escudo:['Poción de escudo',30],p_suerte:['Poción de suerte',40]});
+const MATS=['madera','roble','resina','flor','baya','piedra','carbon','hierro','oro','cuarzo','diamante','hongo'];
+// ---------- herramientas ----------
+const TOOLS={h:['Hacha','🪓'],p:['Pico','⛏️']};
+const TLV=[['De piedra',0,{}],['De hierro',800,{madera:20,piedra:15,hierro:6}],['De oro',3000,{roble:15,hierro:15,oro:6}],['De diamante',9000,{roble:20,oro:12,cuarzo:8,diamante:2}]];
+const tl=k=>(S.prem||[]).includes('tl_cel')?5:Math.max(1,((S.tl||{})[k])|0);
+// ---------- armas y armaduras que solo se craftean ----------
+Object.assign(WEAP,{
+ c_hacharoble:['Hacha de roble',300,24,.55,84,'#a0703c','m','kb'],
+ c_arcoroble:['Arco de roble',600,24,.50,560,'#c0843c','r','flecha'],
+ c_lanzacuarzo:['Lanza de cuarzo',1500,36,.50,116,'#e8d8ff','m','','hielo','frz'],
+ c_hachamagma:['Hacha de magma',2500,50,.65,90,'#ff5a1f','m','','fuego','burn'],
+ c_baston:['Bastón de cristal',3000,32,.50,520,'#bfefff','r','magia','hielo','frz'],
+ c_espadiamante:['Espada de diamante',4000,60,.42,92,'#9ff6ff','m','wide','rayo','zap']});
+Object.assign(WDESC,{});
+const WALIAS={c_hacharoble:'hacha',c_arcoroble:'arco',c_lanzacuarzo:'lanza',c_hachamagma:'hacha',c_baston:'varita',c_espadiamante:'espada'};
+Object.assign(ARMR,{c_roble:['Armadura de roble',300,6,'#a0703c'],c_cuarzo:['Armadura de cuarzo',2000,13,'#e8d8ff'],c_obsidiana:['Armadura de obsidiana',6000,22,'#3a2b4d']});
+const CRAFT_W={c_hacharoble:{roble:15,resina:5,hierro:3},c_arcoroble:{roble:12,resina:8,flor:4},c_lanzacuarzo:{cuarzo:8,roble:10,hierro:10},c_hachamagma:{magma:10,carbon:15,hierro:15},c_baston:{cuarzo:10,roble:8,esencia:3},c_espadiamante:{diamante:5,oro:10,cuarzo:6}};
+const CRAFT_A={c_roble:{roble:20,resina:10},c_cuarzo:{cuarzo:12,hierro:15,piedra:20},c_obsidiana:{magma:15,carbon:20,diamante:3}};
+// ---------- pociones ----------
+const POT={p_vida:['❤️','Recupera 50% de tu vida',{baya:3,flor:2},20],p_fuerza:['💪','+40% de daño por 30 s',{hongo:2,magma:1,hierro:2},40],p_vel:['💨','+35% de velocidad por 30 s',{flor:3,ala:2},35],p_escudo:['🛡️','Recibes la mitad de daño por 20 s',{piedra:5,cuarzo:1,resina:2},50],p_suerte:['🍀','+50% de botín por 60 s',{hongo:3,cuarzo:2,gema:1},70]};
+// ---------- utilidades de materiales ----------
+const have=k=>(S.loot||{})[k]|0;
+const canPay=req=>Object.entries(req).every(([k,n])=>have(k)>=n);
+const payMats=req=>{const L=Object.assign({},S.loot||{});Object.entries(req).forEach(([k,n])=>{L[k]=(L[k]|0)-n;if(L[k]<=0)delete L[k]});S.loot=L};
+const reqHtml=req=>Object.entries(req).map(([k,n])=>'<span style="color:'+(have(k)>=n?'var(--mint)':'var(--coral)')+'">'+(LOOT[k]?LOOT[k][0]:k)+' '+have(k)+'/'+n+'</span>').join(' · ');
+const upLv=k=>((S.up||{})[k])|0;
+
+// ======================= BOSQUE, MINA Y CUEVA =======================
+const GZ={
+ bosque:{n:'🌲 Bosque',floor:['#3f7d3a','#467f40'],wall:'#24421f',light:'255,240,180',dark:0,
+  nodes:[['arbol',90,190],['roble',260,150],['arbol',440,210],['arbusto',200,300],['arbol',140,400],['roble',410,420],['arbusto',350,330],['arbol',90,640],['arbusto',480,540],['roble',300,620],['arbol',460,720],['arbusto',220,770]]},
+ mina:{n:'⛏️ Mina',floor:['#5b4a3c','#625040'],wall:'#2a2018',light:'255,200,120',dark:0,
+  nodes:[['roca',100,180],['hierro',260,160],['roca',440,190],['carbon',180,320],['oro',400,330],['roca',100,480],['hierro',300,470],['carbon',460,500],['roca',200,640],['oro',420,660],['hierro',120,760],['roca',330,770]]},
+ cueva:{n:'🦇 Cueva profunda',floor:['#2a2238','#30283f'],wall:'#120c1a',light:'190,170,255',dark:.88,
+  nodes:[['cuarzo',110,190],['hongo',260,240],['cuarzo',440,170],['hongo',140,420],['diamante',300,360],['cuarzo',450,460],['hongo',380,620],['cuarzo',150,640],['diamante',300,760],['hongo',470,760]]}};
+// tipo: [nombre, golpes, herramienta, nivel mínimo, minutos para volver, botín]
+const NODE={arbol:['Árbol',4,'h',1,4,[['madera',3,5],['resina',0,1]]],roble:['Roble',6,'h',2,6,[['roble',2,3],['resina',1,2]]],arbusto:['Arbusto',1,'h',1,3,[['flor',1,2],['baya',1,3]]],
+ roca:['Roca',4,'p',1,4,[['piedra',3,5],['carbon',0,1]]],carbon:['Veta de carbón',4,'p',1,5,[['carbon',2,4]]],hierro:['Veta de hierro',5,'p',1,6,[['hierro',2,3]]],oro:['Veta de oro',6,'p',2,10,[['oro',1,2]]],
+ cuarzo:['Cristal de cuarzo',6,'p',3,12,[['cuarzo',1,2]]],diamante:['Veta de diamante',9,'p',4,25,[['diamante',1,1]]],hongo:['Hongos brillantes',1,'h',1,5,[['hongo',1,3]]]};
+const gKey=(z,i)=>'oc_gn_'+uid+'_'+z+'_'+i;
+const gReady=(z,i)=>{let t=0;try{t=+localStorage.getItem(gKey(z,i))||0}catch(e){}return Date.now()>=t};
+function openGather(){const tH=tl('h'),tP=tl('p');
+ open('<span class="tag">⛏️ RECOLECCIÓN</span><h2 style="margin-top:8px">Bosque, mina y cueva</h2><p class="soft">Junta materiales para craftear armas, armaduras y pociones en el Taller. Lo que talas o minas vuelve a salir en unos minutos.</p>'
+ +'<div class="rk"><div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span>🪓</span><span>Hacha '+TLV[tH-1][0].toLowerCase()+'</span></div><div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span>⛏️</span><span>Pico '+TLV[tP-1][0].toLowerCase()+'</span></div></div>'
+ +Object.entries(GZ).map(([k,z])=>'<button class="btn'+(k==='cueva'?' alt':'')+'" data-z="'+k+'" style="width:100%;margin-top:8px">'+z.n+(k==='bosque'?' · madera, roble, flores y bayas':k==='mina'?' · piedra, carbón, hierro y oro':' · cuarzo, diamantes y hongos (¡hay murciélagos!)')+'</button>').join('')
+ +'<button class="btn alt" id="g-taller" style="width:100%;margin-top:10px">🔨 Ir al Taller</button>');
+ SH.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>gatherStart(b.dataset.z));$('#g-taller').onclick=()=>openCraft('t')}
+function gatherD(z){const Z=GZ[z];return{id:'g_'+z,n:Z.n,gather:z,duel:1,en:[],boss:null,lvl:1,floor:Z.floor,wall:Z.wall,light:Z.light,coins:[1,3],dark:Z.dark}}
+function gatherStart(z){startRun(gatherD(z));const d=DG;d.doorOpen=true;d.rooms=1;d.gt={z};gatherZone(z)}
+function gatherZone(z){const d=DG;d.D=gatherD(z);d.gt.z=z;d.en=[];d.shots=[];d.dk=null;
+ d.gt.nodes=GZ[z].nodes.map(([t,x,y],i)=>({t,x,y,i,hp:NODE[t][1],ok:gReady(z,i)}));
+ if(z==='cueva'){for(let i=0;i<4;i++)addEnemy(i%2?'murcielago':'arana',80+Math.random()*400,120+Math.random()*500,1+rp().lvl*.05,0)}
+ setMusic(z==='cueva'?'dungeon':'city');msg(GZ[z].n);$('#dg-info').textContent=GZ[z].n;
+ let bar=$('#g-zones');if(!bar){bar=document.createElement('div');bar.id='g-zones';bar.style.cssText='position:absolute;top:40px;left:0;right:0;display:flex;gap:6px;justify-content:center';d.ov.append(bar)}
+ bar.innerHTML=Object.entries(GZ).map(([k,v])=>'<button class="pill" data-gz="'+k+'" style="border:0;font:700 12px Poppins;color:var(--ink);cursor:pointer;'+(k===z?'background:var(--gold);color:#1c1328':'')+'">'+v.n+'</button>').join('');
+ bar.onclick=e=>{const b=e.target.closest('[data-gz]');if(b&&b.dataset.gz!==d.gt.z){d.p.x=d.AW/2;d.p.y=d.AH-140;gatherZone(b.dataset.gz)}}}
+function gatherNear(){const d=DG,p=d.p;let best=null,bd=86;d.gt.nodes.forEach(n=>{if(!n.ok)return;const q=Math.hypot(n.x-p.x,n.y-(p.y+10));if(q<bd){bd=q;best=n}});return best}
+function gatherSwing(){const d=DG,p=d.p,n=gatherNear();if(!n)return false;const N=NODE[n.t],lv=tl(N[2]);
+ p.cd=.42;p.swing=.18;p.face=Math.atan2(n.y-p.y,n.x-p.x);d.tool=N[2]==='h'?'hacha':'martillo';
+ if(lv<N[3]){msg('Necesitas '+(N[2]==='h'?'hacha':'pico')+' '+TLV[N[3]-1][0].toLowerCase()+' (Taller)');snd(180,.12,'sawtooth',.04);return true}
+ n.hp-=lv;n.shk=.15;d.shake=3;const col=N[2]==='h'?'#c98b5a':n.t==='cuarzo'?'#e8d8ff':n.t==='diamante'?'#9ff6ff':'#9a8a7a';
+ for(let i=0;i<6;i++)d.fx.push({x:n.x,y:n.y-20,vx:(Math.random()-.5)*300,vy:-Math.random()*250,t:0,col});
+ snd(N[2]==='h'?260:520,.06,N[2]==='h'?'triangle':'square',.05);
+ if(n.hp<=0){n.ok=false;try{localStorage.setItem(gKey(d.gt.z,n.i),String(Date.now()+N[4]*60000))}catch(e){}
+  const extra=lv>N[3]?1:0;N[5].forEach(([k,a,b])=>{let q=a+Math.floor(Math.random()*(b-a+1));if(q>0)q+=extra*(Math.random()<.5?1:0);if(q>0){d.loot[k]=(d.loot[k]||0)+q;dmgNum(n.x,n.y-50-(Math.random()*20),'+'+q+' '+LOOT[k][0],'#5fe0b5')}});
+  d.xp+=N[1]*2;coin();for(let i=0;i<12;i++)d.fx.push({x:n.x,y:n.y-20,vx:(Math.random()-.5)*400,vy:(Math.random()-.5)*400,t:0,col})}
+ return true}
+function gatherTick(dt){const d=DG;d.gt.nodes.forEach(n=>{n.shk=Math.max(0,(n.shk||0)-dt);if(!n.ok&&gReady(d.gt.z,n.i)){n.ok=true;n.hp=NODE[n.t][1]}});
+ const n=gatherNear(),b=$('#dg-atk');if(b){const want=n?(NODE[n.t][2]==='h'?(n.t==='arbusto'||n.t==='hongo'?'JUNTAR':'TALAR'):'MINAR'):'ATACAR';if(b.textContent!==want)b.textContent=want}
+ d.tool=n?(NODE[n.t][2]==='h'?'hacha':'martillo'):null}
+function gatherBg(g){const d=DG,z=d.gt.z,t=d.t;
+ if(z==='bosque'){g.fillStyle='#4a8a42';g.fillRect(0,0,d.AW,d.AH);g.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<60;i++){const x=(i*97)%d.AW,y=(i*173)%d.AH;g.beginPath();g.ellipse(x,y,14,6,0,0,7);g.fill()}
+  g.fillStyle='#7a5a3a';g.beginPath();g.moveTo(d.AW/2-40,d.AH);g.quadraticCurveTo(d.AW/2+60,d.AH*.6,d.AW/2-20,0);g.lineTo(d.AW/2+30,0);g.quadraticCurveTo(d.AW/2+110,d.AH*.6,d.AW/2+40,d.AH);g.fill()}
+ else if(z==='mina'){g.fillStyle='#5b4a3c';g.fillRect(0,0,d.AW,d.AH);g.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<50;i++){const x=(i*131)%d.AW,y=(i*211)%d.AH;g.beginPath();g.arc(x,y,6+(i%4)*3,0,7);g.fill()}
+  g.strokeStyle='#8a6a4a';g.lineWidth=4;g.beginPath();g.moveTo(d.AW/2-14,d.AH);g.lineTo(d.AW/2-14,0);g.moveTo(d.AW/2+14,d.AH);g.lineTo(d.AW/2+14,0);g.stroke();g.fillStyle='#6b4a2a';for(let y=10;y<d.AH;y+=24)g.fillRect(d.AW/2-20,y,40,6)}
+ else{g.fillStyle='#231c30';g.fillRect(0,0,d.AW,d.AH);g.fillStyle='rgba(255,255,255,.04)';for(let i=0;i<40;i++){const x=(i*151)%d.AW,y=(i*97)%d.AH;g.beginPath();g.moveTo(x,y);g.lineTo(x+10,y+20);g.lineTo(x-8,y+18);g.fill()}}
+ d.gt.nodes.slice().sort((a,b)=>a.y-b.y).forEach(n=>{const sx=n.shk>0?Math.sin(t*90)*3:0;gNodeDraw(g,n,n.x+sx,n.y,t)});
+ const n=gatherNear();if(n){const N=NODE[n.t];g.font='700 13px Poppins';g.textAlign='center';g.fillStyle='rgba(20,12,30,.75)';const txt=N[0]+(tl(N[2])<N[3]?' · necesitas '+(N[2]==='h'?'hacha':'pico')+' '+TLV[N[3]-1][0].toLowerCase():'');const w=g.measureText(txt).width+16;g.beginPath();g.roundRect(n.x-w/2,n.y-112,w,22,10);g.fill();g.fillStyle='#fff';g.fillText(txt,n.x,n.y-96);
+  g.fillStyle='rgba(0,0,0,.5)';g.fillRect(n.x-24,n.y-84,48,6);g.fillStyle='#5fe0b5';g.fillRect(n.x-24,n.y-84,48*Math.max(0,n.hp/N[1]),6)}}
+function gNodeDraw(g,n,x,y,t){const ok=n.ok;g.save();g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x,y+6,26,8,0,0,7);g.fill();
+ if(n.t==='arbol'||n.t==='roble'){g.fillStyle='#6b4a2a';g.fillRect(x-7,y-30,14,36);if(ok){const c=n.t==='roble'?['#2f6b2a','#3d8a35']:['#3f9a3a','#5bbf4e'];g.fillStyle=c[0];g.beginPath();g.arc(x,y-58,30,0,7);g.arc(x-20,y-44,20,0,7);g.arc(x+20,y-44,20,0,7);g.fill();g.fillStyle=c[1];g.beginPath();g.arc(x-8,y-66,14,0,7);g.fill();if(n.t==='roble'){g.fillStyle='#c98b3a';g.beginPath();g.arc(x+12,y-50,3,0,7);g.arc(x-14,y-40,3,0,7);g.fill()}}else{g.fillStyle='#8a6a4a';g.beginPath();g.ellipse(x,y-30,9,4,0,0,7);g.fill()}}
+ else if(n.t==='arbusto'||n.t==='hongo'){if(ok){if(n.t==='arbusto'){g.fillStyle='#3f8a3a';g.beginPath();g.arc(x,y-12,18,0,7);g.arc(x-14,y-6,12,0,7);g.arc(x+14,y-6,12,0,7);g.fill();g.fillStyle='#ff5d8a';[[-8,-16],[6,-20],[12,-8]].forEach(([a,b])=>{g.beginPath();g.arc(x+a,y+b,3.5,0,7);g.fill()});g.fillStyle='#7a5cff';g.beginPath();g.arc(x-12,y-4,3,0,7);g.fill()}
+   else{[[-10,0,1],[6,-4,1.3],[14,4,.8]].forEach(([a,b,s])=>{g.fillStyle='#e8e0d0';g.fillRect(x+a-2*s,y+b-10*s,4*s,10*s);g.fillStyle='rgba(120,255,220,'+(.7+.3*Math.sin(t*3+a))+')';g.beginPath();g.ellipse(x+a,y+b-10*s,9*s,6*s,0,Math.PI,0);g.fill()})}}else{g.fillStyle='rgba(255,255,255,.15)';g.beginPath();g.arc(x,y-4,6,0,7);g.fill()}}
+ else{const C={roca:['#8a8a8a','#a5a5a5'],carbon:['#4a4a4a','#2b2b2b'],hierro:['#8a7a6a','#d9a080'],oro:['#8a7a6a','#ffc94d'],cuarzo:['#5b4a7a','#e8d8ff'],diamante:['#3a3a4a','#9ff6ff']}[n.t]||['#888','#aaa'];
+  if(ok){g.fillStyle=C[0];g.beginPath();g.moveTo(x-28,y+4);g.lineTo(x-20,y-24);g.lineTo(x+2,y-34);g.lineTo(x+26,y-20);g.lineTo(x+28,y+4);g.closePath();g.fill();
+   if(n.t==='cuarzo'||n.t==='diamante'){g.fillStyle=C[1];[[-12,-10,8,22],[4,-16,9,28],[16,-6,6,16]].forEach(([a,b,w,h])=>{g.beginPath();g.moveTo(x+a-w/2,y+b+h/2);g.lineTo(x+a,y+b-h/2);g.lineTo(x+a+w/2,y+b+h/2);g.fill()});g.globalCompositeOperation='lighter';g.fillStyle='rgba(200,240,255,'+(.2+.15*Math.sin(t*4))+')';g.beginPath();g.arc(x,y-14,30,0,7);g.fill();g.globalCompositeOperation='source-over'}
+   else if(n.t!=='roca'){g.fillStyle=C[1];[[-10,-14],[6,-22],[12,-8],[-2,-4]].forEach(([a,b])=>{g.beginPath();g.arc(x+a,y+b,4,0,7);g.fill()})}
+   else{g.fillStyle='rgba(255,255,255,.15)';g.beginPath();g.moveTo(x-16,y-18);g.lineTo(x+2,y-28);g.lineTo(x-2,y-14);g.fill()}}
+  else{g.fillStyle='rgba(120,110,100,.6)';[[-10,0],[4,-4],[12,2]].forEach(([a,b])=>{g.beginPath();g.arc(x+a,y+b,5,0,7);g.fill()})}}
+ g.restore()}
+
+// ======================= TALLER (CRAFTEO) =======================
+function openCraft(tab){tab=tab||'t';const T=[['t','🪓 Herramientas'],['w','⚔️ Armas'],['a','🛡️ Armaduras'],['u','✨ Mejorar'],['p','🧪 Pociones']];
+ open('<span class="tag">🔨 TALLER</span><h2 style="margin-top:8px">Craftear</h2><p class="soft">Tienes <b>'+S.coins.toLocaleString('es-MX')+'</b> monedas. Los materiales se consiguen en el Bosque, la Mina, la Cueva y las mazmorras.</p><div class="row" id="cr-t" style="flex-wrap:wrap">'+T.map(([k,n])=>'<button class="opt'+(k===tab?' sel':'')+'" data-t="'+k+'">'+n+'</button>').join('')+'</div><div class="rk" id="cr-l"></div><button class="btn alt" id="cr-g" style="width:100%;margin-top:10px">⛏️ Ir a recolectar</button>');
+ $('#cr-t').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openCraft(b.dataset.t)};$('#cr-g').onclick=openGather;
+ const L=$('#cr-l'),row=(icon,title,sub,req,coins,btn,id,dis)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span style="font-size:24px">'+icon+'</span><span><b>'+title+'</b><div class="soft" style="font-size:12px">'+sub+'</div><div style="font-size:12px">'+(req?reqHtml(req):'')+(coins?' · <span style="color:'+(S.coins>=coins?'var(--gold)':'var(--coral)')+'">'+coins.toLocaleString('es-MX')+' 🪙</span>':'')+'</div></span><button class="btn" data-c="'+id+'" style="min-height:40px;padding:2px 12px"'+(dis?' disabled':'')+'>'+btn+'</button></div>';
+ if(tab==='t')L.innerHTML=premRow('tl_cel')+Object.entries(TOOLS).map(([k,v])=>{const lv=tl(k);if(lv>=4)return row(v[1],v[0]+' '+TLV[lv-1][0].toLowerCase(),'¡Ya tienes la mejor!',null,0,'Máximo','x',1);const nx=TLV[lv];return row(v[1],v[0]+' '+nx[0].toLowerCase(),(k==='h'?'Talas más rápido y puedes cortar robles':'Minas más rápido y puedes sacar oro, cuarzo y diamantes')+' (ahora: '+TLV[lv-1][0].toLowerCase()+')',nx[2],nx[1],'Craftear','t:'+k,!canPay(nx[2])||S.coins<nx[1])}).join('');
+ if(tab==='w')L.innerHTML=Object.entries(CRAFT_W).map(([k,req])=>{const w=WEAP[k],own=rp().weaps.includes(k);return row(w[6]==='r'?'🏹':'⚔️',w[0],'Daño '+w[2]+(w[7]&&WDESC[w[7]]?' · '+WDESC[w[7]]:'')+(w[9]?' · '+EFD[w[9]]:''),own?null:req,own?0:w[1],own?(rp().weap===k?'Equipada':'Equipar'):'Craftear','w:'+k,own?rp().weap===k:(!canPay(req)||S.coins<w[1]))}).join('');
+ if(tab==='a')L.innerHTML=Object.entries(CRAFT_A).map(([k,req])=>{const a=ARMR[k],own=rp().armrs.includes(k);return row('🛡️',a[0],'Defensa +'+a[2]*2+'%',own?null:req,own?0:a[1],own?(rp().armr===k?'Puesta':'Ponérmela'):'Craftear','a:'+k,own?rp().armr===k:(!canPay(req)||S.coins<a[1]))}).join('');
+ if(tab==='u'){const ws=rp().weaps.filter(k=>WEAP[k]);L.innerHTML='<p class="soft">Cada mejora da +8% de daño a esa arma (hasta +5).</p>'+ws.map(k=>{const lv=upLv(k),w=WEAP[k];if(lv>=5)return row('✨',w[0]+' +5','¡Al máximo!',null,0,'Máx','x',1);const req=lv<2?{hierro:4*(lv+1),piedra:6}:lv<4?{oro:3*(lv),hierro:6}:{cuarzo:4,oro:6},c=200*(lv+1)*(lv+1);return row('✨',w[0]+(lv?' +'+lv:'')+' → +'+(lv+1),'Daño '+Math.round(w[2]*(1+.08*lv))+' → '+Math.round(w[2]*(1+.08*(lv+1))),req,c,'Mejorar','u:'+k,!canPay(req)||S.coins<c)}).join('')}
+ if(tab==='p')L.innerHTML=premRow('alq_maestro')+'<p class="soft">En las mazmorras salen como botones a la izquierda. Puedes usar hasta '+(hasP('alq_maestro')?5:3)+' por partida.</p>'+Object.entries(POT).map(([k,v])=>row(v[0],LOOT[k][0]+' (tienes '+have(k)+')',v[1],v[2],v[3],'Preparar','p:'+k,!canPay(v[2])||S.coins<v[3])).join('');
+ L.onclick=async e=>{const pb=e.target.closest('[data-pk]');if(pb&&!pb.disabled){buyPack(pb.dataset.pk,pb);return}const b=e.target.closest('[data-c]');if(!b||b.disabled)return;const [ty,k]=b.dataset.c.split(':');if(ty==='x')return;
+  if(ty==='t'){const nx=TLV[tl(k)];if(!canPay(nx[2]))return;const ok=await buy(nx[1],()=>{payMats(nx[2]);S.tl=Object.assign({},S.tl||{},{[k]:tl(k)+1})},'¡Tu '+TOOLS[k][0].toLowerCase()+' ahora es '+nx[0].toLowerCase()+'! '+TOOLS[k][1]);if(ok)openCraft('t')}
+  if(ty==='w'){const r=rp();if(r.weaps.includes(k)){r.weap=k;hud();scheduleSave();openCraft('w');return}const req=CRAFT_W[k];if(!canPay(req))return;const ok=await buy(WEAP[k][1],()=>{payMats(req);const q=rp();q.weaps=q.weaps.concat([k]);q.weap=k},'⚒️ ¡Crafteaste '+WEAP[k][0]+'!');if(ok)openCraft('w')}
+  if(ty==='a'){const r=rp();if(r.armrs.includes(k)){r.armr=k;hud();scheduleSave();openCraft('a');return}const req=CRAFT_A[k];if(!canPay(req))return;const ok=await buy(ARMR[k][1],()=>{payMats(req);const q=rp();q.armrs=q.armrs.concat([k]);q.armr=k},'⚒️ ¡Crafteaste '+ARMR[k][0]+'!');if(ok)openCraft('a')}
+  if(ty==='u'){const lv=upLv(k),req=lv<2?{hierro:4*(lv+1),piedra:6}:lv<4?{oro:3*lv,hierro:6}:{cuarzo:4,oro:6},c=200*(lv+1)*(lv+1);if(!canPay(req))return;const ok=await buy(c,()=>{payMats(req);S.up=Object.assign({},S.up||{},{[k]:lv+1})},'✨ ¡'+WEAP[k][0]+' ahora es +'+(lv+1)+'!');if(ok)openCraft('u')}
+  if(ty==='p'){const v=POT[k];if(!canPay(v[2]))return;const ok=await buy(v[3],()=>{payMats(v[2]);S.loot=Object.assign({},S.loot,{[k]:have(k)+1})},'🧪 ¡Preparaste '+LOOT[k][0]+'!');if(ok)openCraft('p')}}}
+
+// ======================= POCIONES EN LA MAZMORRA =======================
+function potButtons(ov){const d=DG;if(!d||d.pb||(d.D&&d.D.duel&&!d.D.gather))return;const ks=Object.keys(POT).filter(k=>have(k)>0);if(!ks.length)return;d.potUsed=0;
+ const box=document.createElement('div');box.id='dg-pot';box.style.cssText='position:absolute;left:10px;bottom:120px;display:flex;flex-direction:column;gap:6px';
+ box.innerHTML=ks.map(k=>'<button data-pt="'+k+'" style="width:52px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(42,29,59,.9);color:#fff;font:800 20px Poppins;position:relative">'+POT[k][0]+'<span style="position:absolute;right:-4px;bottom:-4px;background:var(--gold);color:#1c1328;border-radius:8px;font-size:11px;padding:0 5px">'+have(k)+'</span></button>').join('');
+ box.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-pt]');if(!b)return;e.preventDefault();e.stopPropagation();usePot(b.dataset.pt,b)});ov.append(box)}
+function usePot(k,b){const d=DG;if(!d||d.state!=='play')return;const mx=hasP('alq_maestro')?5:3;if(d.potUsed>=mx){toast('Máximo '+mx+' pociones por partida');return}if(have(k)<=0)return;
+ const L=Object.assign({},S.loot);L[k]--;if(L[k]<=0)delete L[k];S.loot=L;scheduleSave();d.potUsed++;const p=d.p,st=d.st;d.buffs=d.buffs||[];
+ if(k==='p_vida'){p.hp=Math.min(p.max,p.hp+p.max*.5);dmgNum(p.x,p.y-80,'+VIDA','#5fe0b5')}
+ if(k==='p_fuerza'){st.dmg*=1.4;d.buffs.push({t:30,undo:()=>st.dmg/=1.4,ic:'💪'})}
+ if(k==='p_vel'){st.spd*=1.35;d.buffs.push({t:30,undo:()=>st.spd/=1.35,ic:'💨'})}
+ if(k==='p_escudo'){const old=st.def;st.def=Math.min(.85,st.def+.5);d.buffs.push({t:20,undo:()=>st.def=old,ic:'🛡️'})}
+ if(k==='p_suerte'){d.luck=(d.luck||0)+1;d.buffs.push({t:60,undo:()=>d.luck--,ic:'🍀'})}
+ snd(700,.1,'sine',.06);setTimeout(()=>snd(1050,.12,'sine',.05),90);for(let i=0;i<14;i++)d.fx.push({x:p.x,y:p.y-20,vx:(Math.random()-.5)*260,vy:-Math.random()*260,t:0,col:'#b37bff'});
+ if(b){const n=have(k);const s=b.querySelector('span');if(n<=0)b.remove();else if(s)s.textContent=n}}
+function buffTick(dt){const d=DG;if(!d||!d.buffs)return;d.buffs.forEach(b=>{b.t-=dt;if(b.t<=0&&!b.done){b.done=1;b.undo()}});d.buffs=d.buffs.filter(b=>!b.done);
+ const el=$('#dg-buff');const txt=d.buffs.map(b=>b.ic+Math.ceil(b.t)).join(' ');if(!el){if(!txt)return;const e=document.createElement('div');e.id='dg-buff';e.style.cssText='position:absolute;top:40px;left:10px;font:800 13px Poppins;color:#fff;text-shadow:0 2px 4px #000;pointer-events:none';d.ov.append(e)}else el.textContent=txt}
+
+// ======================= GUÍA DEL JUEGO (se arma sola con los datos del juego) =======================
+function openGuide(tab){tab=tab||'inicio';const T=[['inicio','🏁 Empezar'],['mazmorras','⚔️ Mazmorras'],['materiales','⛏️ Materiales'],['taller','🔨 Taller'],['armas','🗡️ Armas'],['pociones','🧪 Pociones'],['ciudad','🏙️ Ciudad'],['eventos','📅 Eventos']];
+ open('<span class="tag">📖 GUÍA</span><h2 style="margin-top:8px">Cómo funciona todo</h2><div class="row" id="gu-t" style="flex-wrap:wrap">'+T.map(([k,n])=>'<button class="opt'+(k===tab?' sel':'')+'" data-t="'+k+'">'+n+'</button>').join('')+'</div><div id="gu-b"></div>');
+ $('#gu-t').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openGuide(b.dataset.t)};
+ const R=(a,b,c)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr);align-items:start"><span style="font-size:20px">'+a+'</span><span><b>'+b+'</b><div class="soft" style="font-size:12.5px">'+c+'</div></span></div>';
+ const lootN=k=>LOOT[k]?LOOT[k][0]:k;let h='';
+ if(tab==='inicio')h=R('🕹️','Moverte','Arrastra el dedo en cualquier parte. En compu: flechas o WASD.')+R('⚔️','Lo principal','Mazmorras: peleas, juntas botín, lo vendes por monedas y subes de nivel.')+R('⛏️','Recolectar','En Más → Bosque y Mina juntas materiales para craftear en el Taller.')+R('🪙','Monedas del día','Lo que ganas jugando tiene un tope diario que se reinicia a las '+usT(resetAt())+' (hora de EE. UU.). La barrita de arriba muestra cuánto falta.')+R('🏘️','Barrios','Eres de un barrio-equipo: gana puntos para él en el estadio, la arena y los eventos.')+'<button class="btn alt" id="gu-tuto" style="width:100%;margin-top:8px">Ver el tutorial otra vez</button>';
+ if(tab==='mazmorras')h=DUNG.concat([TOWER]).map(D=>{const ens=(D.en||[]).filter(k=>EN[k]);const dr=new Set();ens.concat(D.boss?[D.boss]:[]).forEach(k=>(EN[k].drop||[]).forEach(x=>dr.add(x[0])));return R('🏰',D.n+(D.lvl?' · nivel '+D.lvl+'+':''),(D.waves?'Oleadas infinitas, jefe cada 5. ':'')+(D.tower?'Pisos infinitos, jefe cada 5. ':'')+'Enemigos: '+ens.slice(0,6).map(k=>EN[k].n).join(', ')+(D.boss&&!D.tower?'. Jefe: '+EN[D.boss].n:'')+'. Botín: '+[...dr].map(lootN).join(', ')+'.')}).join('');
+ if(tab==='materiales')h='<p class="soft">Dónde sale cada material (Más → Bosque y Mina):</p>'+Object.entries(NODE).map(([k,N])=>R(N[2]==='h'?'🪓':'⛏️',N[0],'Da '+N[5].map(x=>lootN(x[0])).join(' y ')+'. Necesita '+(N[2]==='h'?'hacha':'pico')+' '+TLV[N[3]-1][0].toLowerCase()+'. Vuelve a salir en '+N[4]+' min.')).join('')+R('💰','Vender','Todo se puede vender en Mazmorras → Vender botín, pero conviene guardarlo para craftear.');
+ if(tab==='taller')h=R('🪓','Herramientas','Hacha y pico de piedra → hierro → oro → diamante. Mejores herramientas = más rápido y materiales raros.')+R('⚔️','Armas crafteadas','Solo se consiguen en el Taller: '+Object.keys(CRAFT_W).map(k=>WEAP[k][0]).join(', ')+'.')+R('🛡️','Armaduras crafteadas',Object.keys(CRAFT_A).map(k=>ARMR[k][0]).join(', ')+'.')+R('✨','Mejorar armas','Cualquier arma tuya puede subir hasta +5 (+8% de daño cada nivel).');
+ if(tab==='armas')h=Object.entries(WEAP).map(([k,w])=>R(w[6]==='r'?'🏹':'⚔️',w[0]+' · daño '+w[2],(WPREM[k]?'Arma legendaria (dinero real) en la Armería.':CRAFT_W[k]?'Se craftea en el Taller.':'Se compra en la Armería por '+w[1].toLocaleString('es-MX')+' monedas.')+(w[7]&&WDESC[w[7]]?' '+WDESC[w[7]]+'.':''))).join('');
+ if(tab==='pociones')h=Object.entries(POT).map(([k,v])=>R(v[0],LOOT[k][0],v[1]+'. Receta: '+Object.entries(v[2]).map(([m,n])=>n+' '+lootN(m)).join(', ')+' + '+v[3]+' monedas (Taller → Pociones).')).join('')+R('📌','Uso','En la mazmorra salen a la izquierda. Máximo 3 por partida.');
+ if(tab==='ciudad')h=R('💼','Vocaciones','Trabajo: policía, ladrón, bombero, doctor, repartidor y más. Cada una con misiones y su propia experiencia.')+R('🐛','Bichos raros','Atrápalos con redes, súbelos de nivel y pelea en batallas o intercámbialos.')+R('🏠','Tu casa','Decórala con muebles de la Tienda. Las visitas te ven en vivo.')+R('🐶','Mascota o bebé','Adóptalo por 500 monedas. Cuídalo (comida, baño, sueño y juego) y sácalo a pasear. Sus muebles hacen que cada cuidado dure más.')+R('🎨','Arena de pintura','Shooter en vivo de 2 a 4 jugadores, o contra bots.')+R('⚽','Estadio','Penales y fútbol en vivo para ganar puntos para tu barrio.');
+ if(tab==='eventos')h=R('🌍','Jefe Mundial','Tres veces al día en la plaza. Todos le pegan juntos.')+R('✨','Horas de bichos','Salen bichos raros o legendarios.')+R('⚡','Mini eventos','Cada hora: doble XP, lluvia de monedas o fiesta de bichos.')+R('🔌','Apagón','Algunas noches se va la luz: reparen los 4 generadores.')+'<button class="btn alt" id="gu-ev" style="width:100%;margin-top:8px">📅 Ver horarios de hoy</button>';
+ $('#gu-b').innerHTML='<div class="rk">'+h+'</div>';if($('#gu-tuto'))$('#gu-tuto').onclick=()=>openTuto(0);if($('#gu-ev'))$('#gu-ev').onclick=openEvents}
+
+// ======================= NOVEDADES =======================
+const NEWS=[
+ ['2026-11-29','⛏️ Recolección, Taller y pociones',['Bosque, Mina y Cueva profunda: tala árboles, mina rocas y vetas, junta flores, bayas y hongos.','Taller: hachas y picos de hierro, oro y diamante; 6 armas y 3 armaduras que solo se craftean; mejora tus armas hasta +5.','Pociones de vida, fuerza, velocidad, escudo y suerte (hasta 3 por partida).','📖 Guía del juego y 📰 Novedades en el menú Más.']],
+ ['2026-11-29','🐶 Mascotas, gimnasio y casa',['Muebles para mascotas y bebés (comedero, camita, tinita y juguetes) y animaciones al cuidarlos.','El gimnasio ahora tiene animaciones: pesas, gol y reflejos.','El bebé se pasea en carriola y puedes cambiarle el nombre a tu mascota.','Los ladrones y policías de las misiones ahora los ven todos.']],
+ ['2026-11-29','🔫 Shooter, terror y Apagón',['Pistolas con apuntado manual (arrastra ATACAR).','Arena de pintura en vivo (2 a 4 jugadores) o contra bots.','Hospital abandonado (terror con linterna) y Zona infectada (oleadas).','Evento Apagón en la ciudad, reloj de EE. UU. y próximos eventos.','Estelas también en mazmorras, duelos y arena; botón rápido de vehículo.']]];
+function newsUnseen(){let s='';try{s=localStorage.getItem('oc_news')||''}catch(e){}return s!==NEWS[0][1]}
+function openNews(){try{localStorage.setItem('oc_news',NEWS[0][1])}catch(e){}newsBadge();
+ open('<span class="tag">📰 NOVEDADES</span><h2 style="margin-top:8px">Lo nuevo en la ciudad</h2>'+NEWS.map((n,i)=>'<div class="rk" style="'+(i?'opacity:.85':'')+'"><div class="lbl">'+n[1]+' <span class="soft" style="font-size:11px">'+n[0]+'</span></div>'+n[2].map(x=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span>•</span><span style="font-size:13px">'+x+'</span></div>').join('')+'</div>').join('')+'<button class="btn" id="nw-g" style="width:100%">📖 Abrir la guía</button>');$('#nw-g').onclick=()=>openGuide()}
+function newsBadge(){const b=document.querySelector('#nav button[data-go="more"]');if(!b)return;let dot=b.querySelector('.nbadge');if(newsUnseen()){if(!dot){dot=document.createElement('i');dot.className='nbadge';dot.style.cssText='position:absolute;top:4px;right:10px;width:10px;height:10px;border-radius:50%;background:#ff4f6b;box-shadow:0 0 0 2px #1c1328';b.style.position='relative';b.append(dot)}}else if(dot)dot.remove()}
+setTimeout(newsBadge,3000);
+// a los que ya vieron el tutorial, una vez avisarles de lo nuevo
+setTimeout(()=>{try{if(mode==='city'&&!DG&&!M.classList.contains('on')&&localStorage.getItem('oc_tuto')&&newsUnseen())toast('📰 ¡Hay novedades! Míralas en Más → Novedades')}catch(e){}},9000);
+// ---------- extras de pago (dinero real) de la Fase 1 ----------
+TLV.push(['Celestial ✨',0,{}]);
+Object.assign(WEAP,{almasw:['Espada del Alma',0,70,.40,98,'#c99bff','m','wide','rayo','zap']});
+Object.assign(WPREM,{almasw:['3.99','+15% XP']});
+const PREM1={tl_cel:['🌟','Herramientas celestiales','Hacha y pico al máximo nivel (más que diamante): talas y minas de un golpe y sacan +1 material extra. Se pagan una sola vez.','2.99'],alq_maestro:['⚗️','Maestro alquimista','Puedes usar 5 pociones por partida en vez de 3.','1.99']};
+const hasP=k=>(S.prem||[]).includes(k);
+TUTO.splice(4,0,['⛏️','Recolecta y craftea','En Más → <b>Bosque y Mina</b> talas, minas y juntas materiales. En el <b>Taller</b> creas herramientas, armas, armaduras y pociones que no se venden en ninguna tienda.',null]);
+function premRow(k){const v=PREM1[k],own=hasP(k);return '<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center;border:2px solid var(--gold);border-radius:12px;padding:6px"><span style="font-size:24px">'+v[0]+'</span><span><b>'+v[1]+'</b><div class="soft" style="font-size:12px">'+v[2]+'</div></span><button class="btn" data-pk="'+k+'" style="min-height:40px;padding:2px 12px;'+(own?'':'background:linear-gradient(90deg,#ff4fd8,#8a5cff)')+'"'+(own?' disabled':'')+'>'+(own?'¡Ya lo tienes!':'US$'+v[3])+'</button></div>'}

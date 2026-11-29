@@ -29,6 +29,10 @@ const PACKS = {
   w_tormenta: { coins: 0, cents: 399, name: "Arma: Martillo de la Tormenta", item: "w_tormenta" },
   w_invierno: { coins: 0, cents: 399, name: "Arma: Arco del Invierno Eterno", item: "w_invierno" },
   w_galaxsw: { coins: 0, cents: 499, name: "Arma: Guadaña Galáctica", item: "w_galaxsw" },
+  w_almasw: { coins: 0, cents: 399, name: "Arma: Espada del Alma", item: "w_almasw" },
+  // recolección y taller
+  tl_cel: { coins: 0, cents: 299, name: "Herramientas celestiales", item: "tl_cel" },
+  alq_maestro: { coins: 0, cents: 199, name: "Maestro alquimista", item: "alq_maestro" },
   // estelas y auras
   tr_hielo: { coins: 0, cents: 199, name: "Aura de hielo", item: "tr_hielo" },
   tr_arcoiris: { coins: 0, cents: 199, name: "Estela arcoíris", item: "tr_arcoiris" },

@@ -27,8 +27,8 @@ service cloud.firestore {
       return r.lvl >= o.lvl && r.lvl - o.lvl <= 3 && r.lvl <= 200 && r.xp >= 0
         && r.sp >= 0 && r.fue >= 0 && r.vel >= 0 && r.def >= 0 && r.vid >= 0
         && r.fue + r.vel + r.def + r.vid + r.sp <= (r.lvl - 1) * 3
-        && (r.weaps == o.weaps || (r.weaps.size() <= 40 && r.weaps.hasAll(o.weaps)))
-        && (r.armrs == o.armrs || (r.armrs.size() <= 5 && r.armrs.hasAll(o.armrs)))
+        && (r.weaps == o.weaps || (r.weaps.size() <= 60 && r.weaps.hasAll(o.weaps)))
+        && (r.armrs == o.armrs || (r.armrs.size() <= 12 && r.armrs.hasAll(o.armrs)))
         && r.weap in r.weaps && r.armr in r.armrs
         && (r.get('sk', []) == o.get('sk', []) || (r.get('sk', []).size() <= 12 && r.get('sk', []).hasAll(o.get('sk', []))))
         && r.get('eq', []).size() <= 3;
@@ -103,9 +103,9 @@ service cloud.firestore {
       let os = orr.get('sk', []);
       let lw = nr.weaps[nr.weaps.size() - 1];
       return (grewOne(nr.weaps, orr.weaps) && nr.armrs.size() == orr.armrs.size() && ns.size() == os.size()
-            && (('w_' + lw) in pr || spent >= {'daga':120,'bate':300,'espada':500,'nunchaku':900,'hacha':1200,'lanza':2000,'guadana':3200,'fuego':4500,'katana':9000,'martillo':15000,'honda':150,'bumeran':700,'arco':1000,'shuriken':2400,'ballesta':3800,'varita':6000,'confeti':11000,'trueno':18000,'viento':6500,'hielosw':7000,'bfuego':8000,'ahielo':9500,'lava':10000,'relampago':12000,'ppintura':1800,'plaser':3000,'escopeta':5200,'blaster':7800,'plasma':12500}[lw]))
+            && (('w_' + lw) in pr || spent >= {'daga':120,'bate':300,'espada':500,'nunchaku':900,'hacha':1200,'lanza':2000,'guadana':3200,'fuego':4500,'katana':9000,'martillo':15000,'honda':150,'bumeran':700,'arco':1000,'shuriken':2400,'ballesta':3800,'varita':6000,'confeti':11000,'trueno':18000,'viento':6500,'hielosw':7000,'bfuego':8000,'ahielo':9500,'lava':10000,'relampago':12000,'ppintura':1800,'plaser':3000,'escopeta':5200,'blaster':7800,'plasma':12500,'c_hacharoble':300,'c_arcoroble':600,'c_lanzacuarzo':1500,'c_hachamagma':2500,'c_baston':3000,'c_espadiamante':4000}[lw]))
         || (grewOne(nr.armrs, orr.armrs) && nr.weaps.size() == orr.weaps.size() && ns.size() == os.size()
-            && spent >= {'cuero':300,'hierro':1500,'oro':5000,'diamante':14000}[nr.armrs[nr.armrs.size() - 1]])
+            && spent >= {'cuero':300,'hierro':1500,'oro':5000,'diamante':14000,'c_roble':300,'c_cuarzo':2000,'c_obsidiana':6000}[nr.armrs[nr.armrs.size() - 1]])
         || (grewOne(ns, os) && nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size()
             && spent >= {'onda':800,'cura':1200,'escudo':1500,'hielo':2500,'meteoros':4000,'cadena':6000,'torbellino':9000}[ns[ns.size() - 1]]);
     }
@@ -181,7 +181,7 @@ service cloud.firestore {
       let orr = o.get('rpg', rpg0());
       // solo se revisa a fondo lo que cambió en este guardado (límite de 1,000 operaciones por petición)
       let ak = n.diff(o).affectedKeys();
-      return !ak.hasAny(['paid','prem','name','nameLower','barrio','created']) && n.size() <= 48
+      return !ak.hasAny(['paid','prem','name','nameLower','barrio','created']) && n.size() <= 56
         && n.updated == request.time
         && request.time > o.updated + duration.value(3, 's')
         && (!('pts' in ak) || (n.pts is int && n.pts > o.pts && n.pts - o.pts <= 150 && request.time > o.updated + duration.value(10, 's')))
@@ -198,7 +198,7 @@ service cloud.firestore {
         && (!('furn' in ak) || (n.furn is list && n.furn.size() <= 80))
         && (!('pet' in ak) || n.pet == null || validPet(n.pet))
         && (!('rpg' in ak) || nr == rpg0() || validRpg(nr, orr))
-        && (!('loot' in ak) || (n.loot is map && n.loot.size() <= 40))
+        && (!('loot' in ak) || (n.loot is map && n.loot.size() <= 80))
         && (!('fam' in ak) || (n.fam is string && n.fam.size() <= 40))
         && (!ak.hasAny(['coins','cday','cearn','cov','paidSeen','owned','furn','pet','fam','pacc','nets','veh','rd','cp','rpg']) || economyOk(n, o, nr, orr, ak));
     }
