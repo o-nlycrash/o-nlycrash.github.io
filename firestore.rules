@@ -153,6 +153,7 @@ service cloud.firestore {
         && (!('rd' in ak) || (n.rd.keys().hasOnly(['s','u','m']) && n.rd.get('s', 0) >= 0 && n.rd.get('u', 0) >= 0 && n.rd.get('m', 0) >= 0 && n.rd.get('m', 0) <= 99))
         && (!('pxp' in ak) || (n.pxp >= o.get('pxp', 0) && n.pxp - o.get('pxp', 0) <= 20000))
         && (!('pcl' in ak) || n.pcl.size() <= 60)
+        && (!('afk' in ak) || (n.afk is string && n.afk.size() <= 80))
         && (!('cp' in ak) || (n.cp.size() <= 12 && n.cp.hasAll(o.get('cp', []))))
         && (!('cpo' in ak) || n.cpo == '' || n.cpo in n.get('cp', []) || ('pet_' + n.cpo) in n.get('prem', []));
     }
