@@ -152,6 +152,26 @@ service cloud.firestore {
         && request.resource.data.get('fam', '') is string && request.resource.data.get('fam', '').size() <= 40;
     }
 
+    // DIAG temporal
+    match /diag/{u} {
+      allow write: if signedIn() && request.auth.uid == u && diagOk(request.resource.data.t, request.resource.data.n, request.resource.data.o);
+    }
+    function diagOk(t, n, o) {
+      return (t == 1 && economyOk(n, o))
+        || (t == 2 && capOk(n.get('cearn', 0), n.get('rpg', rpg0()).lvl, n.owned))
+        || (t == 3 && purchasesOk(n, o, 0))
+        || (t == 4 && n.get('cday', 0) is int)
+        || (t == 5 && n.get('cday', 0) * 86400000 <= request.time.toMillis())
+        || (t == 6 && request.time.toMillis() < (n.get('cday', 0) + 2) * 86400000)
+        || (t == 7 && n.get('paid', 0) == o.get('paid', 0))
+        || (t == 8 && [false, false].removeAll([false]).size() <= 1)
+        || (t == 9 && validRpg(n.get('rpg', rpg0()), o.get('rpg', rpg0()), 0))
+        || (t == 10 && n.get('cearn', 0) is int && (n.coins - o.coins) <= 600)
+        || (t == 11 && 'capa' in n.owned == false)
+        || (t == 12 && rpg0().weaps.size() == 1)
+        || (t == 13 && n.get('pet', null) == null);
+    }
+
     // Pagos con dinero real: solo los escribe el servidor (Cloud Functions); cada quien ve los suyos
     match /payments/{id} {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
