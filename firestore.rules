@@ -11,72 +11,65 @@ service cloud.firestore {
         && l.acc in ['none','gorra','lentes','audif','corona','capa','alas','aura','diamante'];
     }
     function validStats(st, old) {
-      return st is map && st.keys().hasOnly(['pot','pun','ref'])
-        && st.get('pot',0) is int && st.get('pun',0) is int && st.get('ref',0) is int
-        && st.get('pot',0) >= 0 && st.get('pot',0) <= 100 && st.get('pun',0) >= 0 && st.get('pun',0) <= 100 && st.get('ref',0) >= 0 && st.get('ref',0) <= 100
-        && st.get('pot',0) - old.get('pot',0) <= 5 && st.get('pun',0) - old.get('pun',0) <= 5 && st.get('ref',0) - old.get('ref',0) <= 5;
+      return st.keys().hasOnly(['pot','pun','ref'])
+        && st.pot is int && st.pun is int && st.ref is int
+        && st.pot >= 0 && st.pot <= 100 && st.pun >= 0 && st.pun <= 100 && st.ref >= 0 && st.ref <= 100
+        && st.pot - old.get('pot', 0) <= 5 && st.pun - old.get('pun', 0) <= 5 && st.ref - old.get('ref', 0) <= 5;
     }
     function validPet(p) {
       return p == null || (p is map && p.keys().hasOnly(['kind','name','fed','bath','sleep','play'])
         && p.kind in ['perro','gato','bebe'] && p.name is string && p.name.size() <= 12);
     }
     function rpg0() { return {'lvl':1,'xp':0,'sp':0,'fue':0,'vel':0,'def':0,'vid':0,'weap':'escoba','armr':'ropa','weaps':['escoba'],'armrs':['ropa']}; }
-    function validRpg(r, o, coinsDrop) {
-      return r is map && r.keys().hasOnly(['lvl','xp','sp','fue','vel','def','vid','weap','armr','weaps','armrs'])
-        && r.lvl is int && r.lvl >= 1 && r.lvl <= 200 && r.lvl - o.lvl <= 3 && r.lvl >= o.lvl
+    function validRpg(r, o) {
+      return r.keys().hasOnly(['lvl','xp','sp','fue','vel','def','vid','weap','armr','weaps','armrs'])
+        && r.lvl is int && r.lvl <= 200 && r.lvl >= o.lvl && r.lvl - o.lvl <= 3
         && r.xp is int && r.xp >= 0 && r.sp is int && r.sp >= 0
         && r.sp - o.sp <= (r.lvl - o.lvl) * 3
-        && r.fue is int && r.fue >= 0 && r.fue <= 50 && r.vel is int && r.vel >= 0 && r.vel <= 50
-        && r.def is int && r.def >= 0 && r.def <= 50 && r.vid is int && r.vid >= 0 && r.vid <= 50
+        && r.fue is int && r.vel is int && r.def is int && r.vid is int
+        && r.fue >= 0 && r.vel >= 0 && r.def >= 0 && r.vid >= 0
+        && r.fue <= 50 && r.vel <= 50 && r.def <= 50 && r.vid <= 50
         && (r.fue + r.vel + r.def + r.vid + r.sp) <= (r.lvl - 1) * 3
-        && r.weaps is list && r.weaps.size() <= 8 && r.weaps.hasOnly(['escoba','daga','espada','hacha','lanza','fuego','katana','martillo'])
-        && r.armrs is list && r.armrs.size() <= 5 && r.armrs.hasOnly(['ropa','cuero','hierro','oro','diamante'])
+        && r.weaps.size() <= 8 && r.weaps.hasOnly(['escoba','daga','espada','hacha','lanza','fuego','katana','martillo'])
+        && r.armrs.size() <= 5 && r.armrs.hasOnly(['ropa','cuero','hierro','oro','diamante'])
         && r.weap in r.weaps && r.armr in r.armrs
         && r.weaps.hasAll(o.weaps) && r.armrs.hasAll(o.armrs);
     }
     // ===== Economía =====
-    function accPrice() { return {'none':0,'gorra':100,'lentes':150,'audif':250,'corona':800,'capa':2500,'alas':3500,'aura':4500,'diamante':9000}; }
-    function weapPrice() { return {'escoba':0,'daga':120,'espada':500,'hacha':1200,'lanza':2000,'fuego':4500,'katana':9000,'martillo':15000}; }
-    function armrPrice() { return {'ropa':0,'cuero':300,'hierro':1500,'oro':5000,'diamante':14000}; }
-    function furnPrice() { return {'cama':120,'sillon':90,'mesa':60,'silla':30,'tele':180,'planta':45,'alfombra':75,'lampara':60,'estante':105,'refri':150,'consola':400,'pecera':450,'neon':600,'dj':2000,'trofeo':1500,'jacuzzi':2800,'trono':5000}; }
     // una lista creció exactamente en 1 elemento al final
     function grewOne(nl, ol) { return nl.size() == ol.size() + 1 && nl == ol.concat([nl[nl.size() - 1]]); }
-    // Monedas: lo ganado jugando tiene tope diario (sube con el nivel y con capa/corona de diamante).
-    // Lo comprado con dinero llega en "paid" (solo lo escribe el servidor) y se reclama con "paidSeen".
-    // tope diario: (800 + 20 x nivel, maximo nivel 60) x bonificacion (capa +10%, corona de diamante +20%)
-    function capB(e, b, owned) {
-      return e * 10 <= b * 10
-        || ('capa' in owned && e * 10 <= b * 11)
-        || ('diamante' in owned && e * 10 <= b * 12)
-        || ('capa' in owned && 'diamante' in owned && e * 10 <= b * 13);
-    }
+    // tope diario: (800 + 20 x nivel, máx. nivel 60) x bonificación (capa +10%, corona de diamante +20%)
     function capOk(e, lvl, owned) {
-      return (lvl <= 60 && capB(e, 800 + 20 * lvl, owned)) || (lvl > 60 && capB(e, 2000, owned));
+      let b = 800 + 20 * lvl;
+      return (e * 10 <= b * 10 && e <= 2000)
+        || ('capa' in owned && e * 10 <= b * 11 && e * 10 <= 22000)
+        || ('diamante' in owned && e * 10 <= b * 12 && e * 10 <= 24000)
+        || ('capa' in owned && 'diamante' in owned && e * 10 <= b * 13 && e * 10 <= 26000);
     }
-    function economyOk(n, o) {
+    // Monedas: lo ganado jugando tiene tope diario. Lo comprado con dinero llega en "paid"
+    // (solo lo escribe el servidor) y el juego lo reclama subiendo "paidSeen".
+    function economyOk(n, o, nr, orr) {
       let ms = request.time.toMillis();
       let oday = o.get('cday', 0);
-      let nday = n.get('cday', 0);
-      let claim = n.get('paidSeen', 0) - o.get('paidSeen', 0);
-      let gain = n.coins - o.coins - claim;
-      let ne = n.get('cearn', 0);
+      let nday = n.cday;
+      let seen = n.get('paidSeen', 0);
+      let gain = n.coins - o.coins - (seen - o.get('paidSeen', 0));
+      let ne = n.cearn;
       let prev = o.get('cearn', 0);
-      return nday is int && nday >= oday && nday * 86400000 <= ms && ms < (nday + 2) * 86400000
+      return nday is int && ne is int && seen is int
+        && nday >= oday && nday * 86400000 <= ms && ms < (nday + 2) * 86400000
         && n.get('paid', 0) == o.get('paid', 0)
-        && n.get('paidSeen', 0) is int && claim >= 0 && n.get('paidSeen', 0) <= o.get('paid', 0)
+        && seen >= o.get('paidSeen', 0) && seen <= o.get('paid', 0)
         && gain <= 600
-        && ne is int
         && ((nday == oday && gain > 0 && ne == prev + gain)
             || (nday == oday && gain <= 0 && ne == prev)
             || (nday != oday && gain > 0 && ne == gain)
             || (nday != oday && gain <= 0 && ne == 0))
-        && capOk(ne, n.get('rpg', rpg0()).lvl, n.owned)
-        && purchasesOk(n, o, 0 - gain);
+        && (ne <= 820 || capOk(ne, nr.lvl, n.owned))
+        && (gain > 0 || purchasesOk(n, o, 0 - gain, nr, orr));
     }
     // Compras: una sola por guardado y pagando al menos su precio real
-    function purchasesOk(n, o, spent) {
-      let nr = n.get('rpg', rpg0());
-      let orr = o.get('rpg', rpg0());
+    function purchasesOk(n, o, spent, nr, orr) {
       let nf = n.get('furn', []);
       let ofu = o.get('furn', []);
       let accBuy = n.owned.size() > o.owned.size();
@@ -86,15 +79,45 @@ service cloud.firestore {
       let petBuy = o.get('pet', null) == null && n.get('pet', null) != null;
       let famNew = n.get('fam', '') != o.get('fam', '') && n.get('fam', '') != '';
       return [accBuy, wBuy, aBuy, fBuy, petBuy, famNew].removeAll([false]).size() <= 1
-        && (!accBuy || (grewOne(n.owned, o.owned) && spent >= accPrice()[n.owned[n.owned.size() - 1]]))
-        && (!wBuy || (grewOne(nr.weaps, orr.weaps) && spent >= weapPrice()[nr.weaps[nr.weaps.size() - 1]]))
-        && (!aBuy || (grewOne(nr.armrs, orr.armrs) && spent >= armrPrice()[nr.armrs[nr.armrs.size() - 1]]))
+        && (!accBuy || (grewOne(n.owned, o.owned) && spent >= {'gorra':100,'lentes':150,'audif':250,'corona':800,'capa':2500,'alas':3500,'aura':4500,'diamante':9000}[n.owned[n.owned.size() - 1]]))
+        && (!wBuy || (grewOne(nr.weaps, orr.weaps) && spent >= {'daga':120,'espada':500,'hacha':1200,'lanza':2000,'fuego':4500,'katana':9000,'martillo':15000}[nr.weaps[nr.weaps.size() - 1]]))
+        && (!aBuy || (grewOne(nr.armrs, orr.armrs) && spent >= {'cuero':300,'hierro':1500,'oro':5000,'diamante':14000}[nr.armrs[nr.armrs.size() - 1]]))
         && (!fBuy || (ofu.size() == 0 && nf == ['cama','planta','silla'])
-            || (grewOne(nf, ofu) && spent >= furnPrice()[nf[nf.size() - 1]]))
+            || (grewOne(nf, ofu) && spent >= {'cama':120,'sillon':90,'mesa':60,'silla':30,'tele':180,'planta':45,'alfombra':75,'lampara':60,'estante':105,'refri':150,'consola':400,'pecera':450,'neon':600,'dj':2000,'trofeo':1500,'jacuzzi':2800,'trono':5000}[nf[nf.size() - 1]]))
         && (!petBuy || spent >= 1200)
         && (!famNew || spent >= 200
-            || (exists(/databases/$(database)/documents/families/$(n.fam))
-                && get(/databases/$(database)/documents/families/$(n.fam)).data.owner != request.auth.uid));
+            || get(/databases/$(database)/documents/families/$(n.fam)).data.owner != request.auth.uid);
+    }
+    // Guardado del personaje (con variables para no pasar el límite de 1,000 operaciones de Firebase)
+    function playerUpdOk(n, o) {
+      let nr = n.rpg;
+      let orr = o.get('rpg', rpg0());
+      let pts = n.pts - o.pts;
+      return n.diff(o).affectedKeys().hasOnly(['look','coins','pts','best','owned','updated','stats','energy','eday','furn','pet','fam','rpg','loot','cday','cearn','paidSeen'])
+        && n.updated == request.time
+        && request.time > o.updated + duration.value(3, 's')
+        && n.coins is int && n.coins >= 0
+        && n.pts is int && pts >= 0
+        && (pts == 0 || (pts <= 150 && request.time > o.updated + duration.value(10, 's')))
+        && n.best is int && n.best >= 0 && n.best <= 5
+        && n.owned.size() <= 12
+        && n.owned.hasOnly(['none','gorra','lentes','audif','corona','capa','alas','aura','diamante'])
+        && n.owned.hasAll(o.owned)
+        && n.look.keys().hasOnly(['skin','shirt','hair','hcol','acc'])
+        && n.look.skin is int && n.look.skin >= 0 && n.look.skin < 5
+        && n.look.shirt is int && n.look.shirt >= 0 && n.look.shirt < 7
+        && n.look.hair is int && n.look.hair >= 0 && n.look.hair < 5
+        && n.look.hcol is int && n.look.hcol >= 0 && n.look.hcol < 6
+        && n.look.acc in n.owned
+        && validStats(n.stats, o.get('stats', {'pot':0,'pun':0,'ref':0}))
+        && n.energy is int && n.energy >= 0 && n.energy <= 7
+        && n.eday is string && n.eday.size() <= 10
+        && n.furn is list && n.furn.size() <= 80
+        && validPet(n.pet)
+        && validRpg(nr, orr)
+        && n.loot is map && n.loot.size() <= 20
+        && n.fam is string && n.fam.size() <= 40
+        && economyOk(n, o, nr, orr);
     }
     function cleanName(n) {
       return n is string && n.matches('^[A-Za-z0-9_.]{3,14}$')
@@ -127,29 +150,7 @@ service cloud.firestore {
         && request.resource.data.best == 0 && request.resource.data.owned == ['none']
         && request.resource.data.created == request.time && request.resource.data.updated == request.time;
       allow update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['look','coins','pts','best','owned','updated','stats','energy','eday','furn','pet','fam','rpg','loot','cday','cearn','paidSeen'])
-        && validLook(request.resource.data.look)
-        && request.resource.data.updated == request.time
-        && request.time > resource.data.updated + duration.value(3, 's')
-        && request.resource.data.coins is int && request.resource.data.coins >= 0
-        && economyOk(request.resource.data, resource.data)
-        && request.resource.data.pts is int && request.resource.data.pts >= resource.data.pts
-        && (request.resource.data.pts == resource.data.pts
-            || (request.resource.data.pts - resource.data.pts <= 150
-                && request.time > resource.data.updated + duration.value(10, 's')))
-        && request.resource.data.best is int && request.resource.data.best >= 0 && request.resource.data.best <= 5
-        && request.resource.data.owned is list && request.resource.data.owned.size() <= 12
-        && request.resource.data.owned.hasOnly(['none','gorra','lentes','audif','corona','capa','alas','aura','diamante'])
-        && request.resource.data.owned.hasAll(resource.data.owned)
-        && request.resource.data.look.acc in request.resource.data.owned
-        && validStats(request.resource.data.get('stats', {'pot':0,'pun':0,'ref':0}), resource.data.get('stats', {'pot':0,'pun':0,'ref':0}))
-        && request.resource.data.get('energy', 5) is int && request.resource.data.get('energy', 5) >= 0 && request.resource.data.get('energy', 5) <= 7
-        && request.resource.data.get('eday', '') is string && request.resource.data.get('eday', '').size() <= 10
-        && request.resource.data.get('furn', []) is list && request.resource.data.get('furn', []).size() <= 80
-        && validPet(request.resource.data.get('pet', null))
-        && validRpg(request.resource.data.get('rpg', rpg0()), resource.data.get('rpg', rpg0()), resource.data.coins - request.resource.data.coins)
-        && request.resource.data.get('loot', {}) is map && request.resource.data.get('loot', {}).size() <= 20
-        && request.resource.data.get('fam', '') is string && request.resource.data.get('fam', '').size() <= 40;
+        && playerUpdOk(request.resource.data, resource.data);
     }
 
     // Pagos con dinero real: solo los escribe el servidor (Cloud Functions); cada quien ve los suyos
