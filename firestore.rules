@@ -103,7 +103,7 @@ service cloud.firestore {
       let os = orr.get('sk', []);
       let lw = nr.weaps[nr.weaps.size() - 1];
       return (grewOne(nr.weaps, orr.weaps) && nr.armrs.size() == orr.armrs.size() && ns.size() == os.size()
-            && (('w_' + lw) in pr || spent >= {'daga':120,'bate':300,'espada':500,'nunchaku':900,'hacha':1200,'lanza':2000,'guadana':3200,'fuego':4500,'katana':9000,'martillo':15000,'honda':150,'bumeran':700,'arco':1000,'shuriken':2400,'ballesta':3800,'varita':6000,'confeti':11000,'trueno':18000,'viento':6500,'hielosw':7000,'bfuego':8000,'ahielo':9500,'lava':10000,'relampago':12000}[lw]))
+            && (('w_' + lw) in pr || spent >= {'daga':120,'bate':300,'espada':500,'nunchaku':900,'hacha':1200,'lanza':2000,'guadana':3200,'fuego':4500,'katana':9000,'martillo':15000,'honda':150,'bumeran':700,'arco':1000,'shuriken':2400,'ballesta':3800,'varita':6000,'confeti':11000,'trueno':18000,'viento':6500,'hielosw':7000,'bfuego':8000,'ahielo':9500,'lava':10000,'relampago':12000,'ppintura':1800,'plaser':3000,'escopeta':5200,'blaster':7800,'plasma':12500}[lw]))
         || (grewOne(nr.armrs, orr.armrs) && nr.weaps.size() == orr.weaps.size() && ns.size() == os.size()
             && spent >= {'cuero':300,'hierro':1500,'oro':5000,'diamante':14000}[nr.armrs[nr.armrs.size() - 1]])
         || (grewOne(ns, os) && nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size()
@@ -143,7 +143,7 @@ service cloud.firestore {
     // estadísticas de los rankings: solo suben y con un máximo por guardado
     function stOk(n, o) {
       let a = n.st;
-      return a is map && a.size() <= 12 && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d','ar','pv']);
+      return a is map && a.size() <= 16 && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d','ar','pv','zi','pa','ap']);
     }
 
 

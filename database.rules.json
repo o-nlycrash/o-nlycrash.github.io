@@ -128,6 +128,48 @@
           ".validate": "!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length <= 20 && newData.child('t').isNumber())"
         }
       }
+    },
+    "palobby": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.child('h').val() === auth.uid) || data.child('h').val() === auth.uid)"
+      }
+    },
+    "pa": {
+      "$id": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('h').val() === auth.uid) || data.child('h').val() === auth.uid)",
+        "pl": {
+          "$u": {
+            ".write": "auth != null && auth.uid === $u",
+            ".validate": "!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length <= 14)"
+          }
+        },
+        "p": {
+          "$u": {
+            ".write": "auth != null && auth.uid === $u"
+          }
+        },
+        "s": {
+          "$m": {
+            ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.exists() && data.child('u').val() === auth.uid && !newData.exists()))"
+          }
+        },
+        "ko": {
+          "$m": {
+            ".write": "auth != null && !data.exists() && newData.child('v').val() === auth.uid"
+          }
+        }
+      }
+    },
+    "apg": {
+      "$cyc": {
+        ".read": "auth != null",
+        "$g": {
+          ".write": "auth != null",
+          ".validate": "newData.isNumber() && newData.val() <= 100 && newData.val() > (data.exists() ? data.val() : 0) && newData.val() - (data.exists() ? data.val() : 0) <= 15"
+        }
+      }
     }
   }
 }
