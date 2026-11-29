@@ -1127,10 +1127,7 @@ function dgDraw(){const d=DG,g=d.g,D=d.D,p=d.p,t=d.t;
   if(HP<e.max){const hy=drawn?e.y+bob-e.r*1.95-8:e.y-e.r-16;g.fillStyle='rgba(0,0,0,.5)';g.fillRect(e.x-e.r,hy,e.r*2,6);g.fillStyle=E.boss?'#ff5d5d':'#5fe0b5';g.fillRect(e.x-e.r,hy,e.r*2*Math.max(0,HP/e.max),6)}});
  powDraw(g);enemyFxDraw(g);compDgDraw(g);if(d.net&&d.net.mode==='coop'&&d.net.o)drawOther(g,d.net.sm&&d.net.sm.x!==undefined?Object.assign({},d.net.o,{x:d.net.sm.x,y:d.net.sm.y}):d.net.o,t);
  // jugador
- const blink=p.inv>0&&Math.floor(t*20)%2;if(!blink){g.save();drawChar(g,p.x,p.y+24,1.9,S.look,t,p.mov,Math.cos(p.face)>=0?1:-1,'',0);g.restore();
-  const wk=d.pb?'ppintura':rp().weap,w=WEAP[wk]||WEAP.escoba,sw=p.swing>0?(1-p.swing/.18):0;
-  if(w[6]==='r'){g.save();g.translate(p.x+Math.cos(p.face)*22,p.y-12+Math.sin(p.face)*22);if(w[8]){g.save();g.rotate(-.7);g.scale(.9,.9);wGlow(g,wk,1);g.restore()}GUNS[wk]?drawGunHeld(g,wk,p.face):drawWIcon(g,wk,0,0,.9);g.restore()}
-  else drawHeldW(g,WEAP[wk]?wk:'escoba',p.x,p.y-10,p.face-1+sw*2.2);
+ const blink=p.inv>0&&Math.floor(t*20)%2;if(!blink){const wk=d.pb?'ppintura':rp().weap,w=WEAP[wk]||WEAP.escoba,sw=p.swing>0?(1-p.swing/.18):0;g.save();drawChar(g,p.x,p.y+24,1.9,Object.assign({},S.look,{hold:WEAP[wk]?wk:'escoba',aim:p.face,sw}),t,p.mov,Math.cos(p.face)>=0?1:-1,'',0);g.restore();
   if(p.swing>0&&w[6]==='m'&&w[7]!=='stun'){g.strokeStyle='rgba(255,255,255,'+(p.swing/.18*.7)+')';g.lineWidth=10;g.beginPath();g.arc(p.x,p.y-10,d.st.range*.85,p.face-1.1,p.face+1.1);g.stroke()}
   if(rp().armr!=='ropa'){g.strokeStyle=ARMR[rp().armr][3];g.lineWidth=4;g.beginPath();g.arc(p.x,p.y-20,30,0,7);g.globalAlpha=.35;g.stroke();g.globalAlpha=1}}
  // disparos y efectos
@@ -2248,7 +2245,7 @@ function skinFront(c,sk,t,by,hy,dir,ex){
 }
 // brazos con manga y mano; el arma comprada va en la mano del frente
 function drawArms(c,L,t,mov,dir,by,shc,skc){const sw=mov?Math.sin(t*11)*.5:Math.sin(t*2.2)*.06;
- for(const sg of[-1,1]){c.save();c.translate(sg*11.5,-31+by);c.rotate(sg*.12+(sg===dir?sw:-sw));c.fillStyle=shc;rr(c,-3,0,6,12,3);c.fill();c.fillStyle='rgba(0,0,0,.12)';rr(c,sg>0?0:-3,0,3,12,2);c.fill();c.fillStyle=skc;c.beginPath();c.arc(0,13,3.1,0,7);c.fill();
+ for(const sg of[-1,1]){if(L.hold&&sg===dir){holdArm(c,L,sg,by,shc,skc);continue}c.save();c.translate(sg*11.5,-31+by);c.rotate(sg*.12+(sg===dir?sw:-sw));c.fillStyle=shc;rr(c,-3,0,6,12,3);c.fill();c.fillStyle='rgba(0,0,0,.12)';rr(c,sg>0?0:-3,0,3,12,2);c.fill();c.fillStyle=skc;c.beginPath();c.arc(0,13,3.1,0,7);c.fill();
   if(sg===dir&&L.wp&&L.wp!=='escoba'&&WEAP[L.wp]){c.translate(0,13);c.rotate(sg*.9);drawWIcon(c,L.wp,sg*6,-2,.42)}c.restore()}}
 
 /* ======================= MIS COSAS (inventario) ======================= */
@@ -2335,8 +2332,7 @@ function netPub(dt){const d=DG,n=d.net,p=d.p;n.pubT-=dt;if(n.pubT>0)return;n.pub
  if(n.mode==='coop'&&n.role==='h'){const s={r:d.room,dr:d.doorOpen?1:0,en:d.en.map(e=>[e.id,e.k,Math.round(e.x),Math.round(e.y),Math.round(e.hp),Math.round(e.max),e.elite?1:0,Math.round(e.r)]),sh:d.shots.slice(0,40).map(s=>[Math.round(s.x),Math.round(s.y),Math.round(s.r),s.col]),t:Date.now()};rSet(netRef('s'),s).catch(()=>{})}}
 function netHurt(v){const d=DG,p=d.p,n=d.net;if(d.state!=='play'||n.down)return;if(p.inv>0&&n.mode!=='duel')return;v=v*(1-d.st.def);p.hp-=v;p.inv=n.mode==='duel'?.15:.5;d.shake=8;dmgNum(p.x,p.y-60,v,'#ff5d5d');snd(140,.15,'sawtooth',.08);
  if(p.hp<=0){p.hp=0;if(n.mode==='duel'){rSet(netRef('w'),n.other).catch(()=>{})}else{n.down=1;msg('💀 Caíste… te reviven en la siguiente sala')}}}
-function drawOther(g,o,t){if(!o||!o.l)return;const L=o.l;g.save();if(o.down)g.globalAlpha=.4;drawChar(g,o.x,o.y+24,1.9,L,t,o.mv,Math.cos(o.f||0)>=0?1:-1,'',0);g.restore();
- if(L.wp&&WEAP[L.wp]){const w=WEAP[L.wp];g.save();if(w[6]==='r'){g.translate(o.x+Math.cos(o.f)*22,o.y-12+Math.sin(o.f)*22);GUNS[L.wp]?drawGunHeld(g,L.wp,o.f||0):drawWIcon(g,L.wp,0,0,.9)}else{g.restore();g.save();drawHeldW(g,L.wp,o.x,o.y-10,(o.f||0)-1+(o.sw?2.2:0))}g.restore()}
+function drawOther(g,o,t){if(!o||!o.l)return;const L=o.l;g.save();if(o.down)g.globalAlpha=.4;drawChar(g,o.x,o.y+24,1.9,Object.assign({},L,{wp:'',hold:L.wp&&WEAP[L.wp]?L.wp:'',aim:o.f||0,sw:o.sw?.6:0}),t,o.mv,Math.cos(o.f||0)>=0?1:-1,'',0);g.restore();
  g.font='800 16px Poppins';g.textAlign='center';g.fillStyle='rgba(20,12,30,.8)';const nm=o.n||'';const tw=g.measureText(nm).width+14;g.beginPath();g.roundRect(o.x-tw/2,o.y-112,tw,22,10);g.fill();g.fillStyle='#fff';g.fillText(nm,o.x,o.y-95);
  g.fillStyle='rgba(0,0,0,.5)';g.fillRect(o.x-34,o.y-86,68,8);g.fillStyle='#5fe0b5';g.fillRect(o.x-34,o.y-86,68*Math.max(0,(o.hp||0)/(o.max||1)),8)}
 function netLocalFx(dt){const d=DG,p=d.p;d.fx.forEach(f=>{f.t+=dt;if(!f.ring){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}});d.fx=d.fx.filter(f=>f.t<.6);
@@ -2370,9 +2366,9 @@ function duelStart(id,role){startRun(ARENA);const d=DG;netSetup('duel','duel',id
   n.subs.push(rOnChildAdded(rRef(rdb,'duel/'+id+'/h/'+uid),x=>{const h=x.val()||{};rRemove(x.ref).catch(()=>{});if(Date.now()-(h.t||0)<5000)netHurt(h.d||0)}));
   n.subs.push(rOnValue(rRef(rdb,'duel/'+id+'/w'),x=>{const w=x.val();if(w)duelEnd(w===uid)}))})}
 function duelEnd(won){const d=DG;if(!d||d.state!=='play')return;d.state='end';netCleanup();
- let g=0;if(won){g=earn(60);addXP(40,1);stAdd('pv',1)}else addXP(10,1);hud();scheduleSave();
+ let g=0,why='';const dur=(Date.now()-(d.net.t0||0))/1000,ok=pvpOk(d.net.other);if(won){if(dur<20)why='El duelo duró muy poco: no da premio.';else if(!ok.ok)why=ok.why;if(!why){g=earn(60);addXP(40,1);stAdd('pv',1);pvpMark(d.net.other)}}else if(dur>=20&&ok.ok)addXP(10,1);hud();scheduleSave();
  const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;align-items:flex-end;background:rgba(10,5,18,.6);z-index:2';
- box.innerHTML='<div class="sheet"><h2>'+(won?'🏆 ¡Ganaste el duelo!':'💀 Perdiste el duelo')+'</h2><p class="soft">'+(won?'+'+g+' monedas · +40 XP':'+10 XP · ¡a la revancha!')+'</p><button class="btn" id="du-go" style="width:100%">Volver a la ciudad</button></div>';
+ box.innerHTML='<div class="sheet"><h2>'+(won?'🏆 ¡Ganaste el duelo!':'💀 Perdiste el duelo')+'</h2><p class="soft">'+(won?(why?esc(why):'+'+g+' monedas · +40 XP'):'+10 XP · ¡a la revancha!')+'</p><button class="btn" id="du-go" style="width:100%">Volver a la ciudad</button></div>';
  d.ov.append(box);if(won){coin();setTimeout(coin,200)}else snd(180,.4,'sawtooth',.06);
  $('#du-go').onclick=()=>{removeEventListener('keydown',d.kd);removeEventListener('keyup',d.ku);d.ro.disconnect();d.ov.remove();DG=null;setMusic('city');myZone=null;livePublish(true);if(d.net.role==='a')rRemove(rRef(rdb,'duel/'+d.net.id)).catch(()=>{})}}
 
@@ -3066,10 +3062,10 @@ function pbDraw(g){const d=DG,pb=d.pb,t=d.t;
  const me=pb.E[pb.me];if(me&&me.alive){g.save();g.strokeStyle=me.col;g.lineWidth=3;g.globalAlpha=.7;g.beginPath();g.ellipse(d.p.x,d.p.y+24,26,9,0,0,7);g.stroke();g.restore()}}
 function pbFinish(quit){const d=DG,pb=d.pb;if(!d||pb.ended)return;pb.ended=1;d.state='end';pb.subs.forEach(f=>{try{f()}catch(e){}});
  const all=Object.values(pb.E).filter(e=>!e.left).sort((a,b)=>b.score-a.score),top=all.length?all[0].score:0,me=pb.E[pb.me],tie=all.filter(e=>e.score===top).length>1,won=!quit&&me.score===top&&top>0&&!tie,draw=!quit&&me.score===top&&top>0&&tie,humans=pb.id?Object.values(pb.E).filter(e=>!e.bot).length:1;
- let txt='';if(!quit){const online=pb.id&&humans>=2;const c=earn(online?(won?60:draw?35:20):(won?15:draw?10:5));addXP(online?(won?30:draw?20:15):(won?10:5),1);if(online){S.pts+=Math.round((won?40:draw?20:10)*ptsMult());if(won)stAdd('pa',1)}hud();scheduleSave();txt='+'+c+' monedas'+(online?' · puntos para tu barrio':' · (en práctica el premio es menor)');if(won){coin();setTimeout(coin,200)}}
+ let txt='';const rk=Object.values(pb.E).filter(e=>!e.bot&&e.u!==pb.me).map(e=>e.u).sort().join('_'),pok=pvpOk('pa_'+rk),early=(Date.now()-pb.start)/1000<PBDUR-1;if(!quit&&pb.id&&humans>=2&&(!pok.ok||early)){quit=2;txt=early?'Tus rivales se salieron antes de tiempo: esta ronda no da premio.':pok.why}if(!quit){const online=pb.id&&humans>=2;if(online)pvpMark('pa_'+rk);const c=earn(online?(won?60:draw?35:20):(won?15:draw?10:5));addXP(online?(won?30:draw?20:15):(won?10:5),1);if(online){S.pts+=Math.round((won?40:draw?20:10)*ptsMult());if(won)stAdd('pa',1)}hud();scheduleSave();txt='+'+c+' monedas'+(online?' · puntos para tu barrio':' · (en práctica el premio es menor)');if(won){coin();setTimeout(coin,200)}}
  if(pb.id&&rdb){rRemove(rRef(rdb,'pa/'+pb.id+'/p/'+pb.me)).catch(()=>{});if(pb.host)setTimeout(()=>rRemove(rRef(rdb,'pa/'+pb.id)).catch(()=>{}),8000)}
  const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;align-items:flex-end;background:rgba(10,5,18,.6);z-index:2';
- box.innerHTML='<div class="sheet"><h2>'+(quit?'🚪 Saliste de la arena':won?'🏆 ¡Ganaste la ronda!':draw?'🤝 ¡Empate en primer lugar!':'🎨 Fin de la ronda')+'</h2><p class="soft">'+txt+'</p><div class="rk">'+all.map((e,i)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto"><span>'+(i===0&&e.score>0?'🥇':'#'+(i+1))+'</span><span style="color:'+e.col+'"><b>'+esc(e.u===pb.me?'Tú':e.n)+'</b></span><span>'+e.score+' 🎯</span></div>').join('')+'</div><button class="btn" id="pb-again" style="width:100%">Otra ronda</button><button class="btn alt" id="pb-exit2" style="width:100%;margin-top:8px">Volver a la ciudad</button></div>';
+ box.innerHTML='<div class="sheet"><h2>'+(quit===2?'🎨 Fin de la ronda':quit?'🚪 Saliste de la arena':won?'🏆 ¡Ganaste la ronda!':draw?'🤝 ¡Empate en primer lugar!':'🎨 Fin de la ronda')+'</h2><p class="soft">'+txt+'</p><div class="rk">'+all.map((e,i)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto"><span>'+(i===0&&e.score>0?'🥇':'#'+(i+1))+'</span><span style="color:'+e.col+'"><b>'+esc(e.u===pb.me?'Tú':e.n)+'</b></span><span>'+e.score+' 🎯</span></div>').join('')+'</div><button class="btn" id="pb-again" style="width:100%">Otra ronda</button><button class="btn alt" id="pb-exit2" style="width:100%;margin-top:8px">Volver a la ciudad</button></div>';
  d.ov.append(box);
  const leave=()=>{removeEventListener('keydown',d.kd);removeEventListener('keyup',d.ku);d.ro.disconnect();d.ov.remove();DG=null;setMusic('city');myZone=null;livePublish(true)};
  $('#pb-again').onclick=()=>{leave();openPaint()};$('#pb-exit2').onclick=leave}
@@ -3194,3 +3190,20 @@ function openEvents(){const draw=()=>{const now=Date.now(),L=upcoming(),el=$('#e
  const b=document.createElement('button');b.id='evb';b.setAttribute('aria-label','Próximos eventos y reinicio de monedas');b.onclick=()=>{snd();openEvents()};$('#app').append(b);
  setInterval(()=>{const xp=$('#xpb');const show=xp&&getComputedStyle(xp).display!=='none'&&mode==='city';b.style.display=show?'flex':'none';if(!show)return;const now=Date.now(),L=upcoming(),nx=L.find(x=>x.t>now)||null,on=L.find(x=>x.t<=now);
   b.innerHTML='<span>🔄 <b>'+hms((resetAt()-now)/1000)+'</b></span><span>· 🇺🇸 '+usT(now)+'</span><span>· '+(on?on.ic+' ¡'+esc(on.n)+' ahora!':nx?nx.ic+' '+esc(nx.n)+' '+leftTxt(nx.t):'📅 Eventos')+'</span>'},1000)})();
+// brazo del frente apuntando hacia donde mira, con el arma agarrada en la mano
+function holdArm(c,L,sg,by,shc,skc){const k=L.hold,w=WEAP[k];if(!w)return;const a=L.aim||0,melee=w[6]==='m',sw=L.sw||0;
+ const aa=melee?(sw>0?a-1.1+sw*2.3:a-.35):a,r=aa-Math.PI/2;
+ c.save();c.translate(sg*11.5,-31+by);c.rotate(r);
+ // arma (va detrás de la mano para que se vea agarrada)
+ c.save();c.translate(0,13);
+ if(GUNS[k]){c.rotate(-r+a);if(Math.cos(a)<0)c.scale(1,-1);c.scale(.9,.9);c.translate(0,-11);drawGunShape(c,k)}
+ else{const len=Math.max(46,w[4]*.5+20),sc=Math.min(1.15,len/56/1.9*1.2);c.translate(0,(w[6]==='m'?19:6)*sc);c.rotate(Math.PI+.7);
+  if(w[8]){c.save();c.rotate(-.7);c.scale(sc,sc);wGlow(c,k,1);c.restore()}drawWIcon(c,k,0,0,sc)}
+ c.restore();
+ // manga y mano encima del mango
+ c.fillStyle=shc;rr(c,-3,0,6,12,3);c.fill();c.fillStyle='rgba(0,0,0,.12)';rr(c,sg>0?0:-3,0,3,12,2);c.fill();
+ c.fillStyle=skc;c.beginPath();c.arc(0,13,3.4,0,7);c.fill();c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.arc(0,14,3.4,0,Math.PI);c.fill();c.restore()}
+// anti-farmeo en duelos y arena: con el mismo rival, premio 1 vez cada 30 min y máximo 3 al día
+function pvpLoad(){let o={};try{o=JSON.parse(localStorage.getItem('oc_pvp')||'{}')}catch(e){}if(o.day!==DAYN())o={day:DAYN(),r:{}};return o}
+function pvpOk(rid){const o=pvpLoad(),r=o.r[rid];if(!r)return{ok:true};if(r[0]>=3)return{ok:false,why:'Ya ganaste premio 3 veces hoy contra este rival. Sigue jugando por diversión o reta a alguien más.'};const w=r[1]+30*60e3-Date.now();if(w>0)return{ok:false,why:'Contra el mismo rival solo hay premio cada 30 min (faltan '+Math.ceil(w/60e3)+' min). Reta a alguien más.'};return{ok:true}}
+function pvpMark(rid){const o=pvpLoad(),r=o.r[rid]||[0,0];o.r[rid]=[r[0]+1,Date.now()];try{localStorage.setItem('oc_pvp',JSON.stringify(o))}catch(e){}}
