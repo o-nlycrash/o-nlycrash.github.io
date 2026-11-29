@@ -26,7 +26,7 @@ done
 gcloud secrets add-iam-policy-binding STRIPE_SECRET_KEY --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor >/dev/null
 for F in crearPago revisarPagos; do
   echo "Subiendo $F (2-4 min)..."
-  gcloud functions deploy $F --gen2 --region=$R --runtime=nodejs20 --source=. --entry-point=$F \
+  gcloud functions deploy $F --gen2 --region=$R --runtime=nodejs22 --source=. --entry-point=$F \
     --trigger-http --allow-unauthenticated --max-instances=5 \
     --set-secrets=STRIPE_SECRET_KEY=STRIPE_SECRET_KEY:latest --quiet >/dev/null
 done
