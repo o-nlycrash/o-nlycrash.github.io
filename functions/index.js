@@ -58,7 +58,12 @@ exports.crearPago = onCall(opts, async (req) => {
       price_data: {
         currency: "usd",
         unit_amount: pack.cents,
-        product_data: { name: "Ciudad OnlyCrash · " + pack.name, description: "Monedas virtuales para usar dentro del juego" },
+        product_data: {
+          name: "Ciudad OnlyCrash · " + pack.name,
+          description: "Monedas virtuales para usar dentro del juego",
+          // Managed Payments (Stripe cobra y paga los impuestos): Video Games - streamed - non subscription - with limited rights
+          tax_code: "txcd_10201003",
+        },
       },
     }],
     client_reference_id: uid,
