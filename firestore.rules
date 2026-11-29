@@ -54,12 +54,15 @@ service cloud.firestore {
       let seen = n.get('paidSeen', 0);
       let gain = n.coins - o.coins - (seen - o.get('paidSeen', 0));
       let ne = n.cearn;
+      let co = n.get('cov', 0);
+      let oco = nday == oday ? o.get('cov', 0) : 0;
       return n.coins is int && n.coins >= 0 && nday is int && ne is int && nday >= oday
         && request.time.toMillis() < (nday + 2) * 86400000
         && (nday == oday || nday * 86400000 <= request.time.toMillis())
         && (!('paidSeen' in ak) || (seen is int && seen >= o.get('paidSeen', 0) && seen <= o.get('paid', 0)))
         && gain <= 600
-        && ne == (nday == oday ? o.get('cearn', 0) : 0) + (gain > 0 ? gain : 0)
+        && co is int && co >= oco && co <= 3000 && ne >= (nday == oday ? o.get('cearn', 0) : 0)
+        && ne + co == (nday == oday ? o.get('cearn', 0) : 0) + oco + (gain > 0 ? gain : 0)
         && (ne <= 1580 || capOk(ne, nr.lvl, n.owned))
         && ((gain >= 0 && !ak.hasAny(['owned','furn','pet','fam','pacc','veh','cp','rd'])
               && (!('nets' in ak) || n.get('nets', 0) <= o.get('nets', 0) + (nday != oday ? 3 : 0))
@@ -183,7 +186,7 @@ service cloud.firestore {
         && (!('rpg' in ak) || nr == rpg0() || validRpg(nr, orr))
         && (!('loot' in ak) || (n.loot is map && n.loot.size() <= 40))
         && (!('fam' in ak) || (n.fam is string && n.fam.size() <= 40))
-        && (!ak.hasAny(['coins','cday','cearn','paidSeen','owned','furn','pet','fam','pacc','nets','veh','rd','cp','rpg']) || economyOk(n, o, nr, orr, ak));
+        && (!ak.hasAny(['coins','cday','cearn','cov','paidSeen','owned','furn','pet','fam','pacc','nets','veh','rd','cp','rpg']) || economyOk(n, o, nr, orr, ak));
     }
 
     // vocaciones, bichos, redes, accesorios de mascota y lote de casa
