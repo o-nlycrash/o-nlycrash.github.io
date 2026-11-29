@@ -8,7 +8,17 @@ service cloud.firestore {
         && l.shirt is int && l.shirt >= 0 && l.shirt < 7
         && l.hair is int && l.hair >= 0 && l.hair < 5
         && l.hcol is int && l.hcol >= 0 && l.hcol < 6
-        && l.acc in ['none','gorra','lentes','audif','corona'];
+        && l.acc in ['none','gorra','lentes','audif','corona','capa','alas','aura','diamante'];
+    }
+    function validStats(st, old) {
+      return st is map && st.keys().hasOnly(['pot','pun','ref'])
+        && st.get('pot',0) is int && st.get('pun',0) is int && st.get('ref',0) is int
+        && st.get('pot',0) >= 0 && st.get('pot',0) <= 100 && st.get('pun',0) >= 0 && st.get('pun',0) <= 100 && st.get('ref',0) >= 0 && st.get('ref',0) <= 100
+        && st.get('pot',0) - old.get('pot',0) <= 5 && st.get('pun',0) - old.get('pun',0) <= 5 && st.get('ref',0) - old.get('ref',0) <= 5;
+    }
+    function validPet(p) {
+      return p == null || (p is map && p.keys().hasOnly(['kind','name','fed','bath','sleep','play'])
+        && p.kind in ['perro','gato','bebe'] && p.name is string && p.name.size() <= 12);
     }
     function cleanName(n) {
       return n is string && n.matches('^[A-Za-z0-9_.]{3,14}$')
@@ -22,11 +32,13 @@ service cloud.firestore {
         && n.matches('^[a-z0-9_.]{3,14}$')
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // Personajes: todos los pueden ver, solo el dueño los cambia y con límites
     match /players/{uid} {
       allow read: if true;
+      allow delete: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name','nameLower','barrio','look','coins','pts','best','owned','created','updated'])
         && cleanName(request.resource.data.name)
@@ -39,7 +51,7 @@ service cloud.firestore {
         && request.resource.data.best == 0 && request.resource.data.owned == ['none']
         && request.resource.data.created == request.time && request.resource.data.updated == request.time;
       allow update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['look','coins','pts','best','owned','updated'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['look','coins','pts','best','owned','updated','stats','energy','eday','furn','pet','fam'])
         && validLook(request.resource.data.look)
         && request.resource.data.updated == request.time
         && request.time > resource.data.updated + duration.value(3, 's')
@@ -47,15 +59,78 @@ service cloud.firestore {
         && request.resource.data.coins - resource.data.coins <= 50
         && request.resource.data.pts is int && request.resource.data.pts >= resource.data.pts
         && (request.resource.data.pts == resource.data.pts
-            || (request.resource.data.pts - resource.data.pts <= 100
+            || (request.resource.data.pts - resource.data.pts <= 150
                 && request.time > resource.data.updated + duration.value(10, 's')))
         && request.resource.data.best is int && request.resource.data.best >= 0 && request.resource.data.best <= 5
-        && request.resource.data.owned is list && request.resource.data.owned.size() <= 5
-        && request.resource.data.owned.hasOnly(['none','gorra','lentes','audif','corona'])
+        && request.resource.data.owned is list && request.resource.data.owned.size() <= 12
+        && request.resource.data.owned.hasOnly(['none','gorra','lentes','audif','corona','capa','alas','aura','diamante'])
         && request.resource.data.owned.hasAll(resource.data.owned)
         && (request.resource.data.owned.size() == resource.data.owned.size()
             || resource.data.coins - request.resource.data.coins >= 30)
-        && request.resource.data.look.acc in request.resource.data.owned;
+        && request.resource.data.look.acc in request.resource.data.owned
+        && validStats(request.resource.data.get('stats', {'pot':0,'pun':0,'ref':0}), resource.data.get('stats', {'pot':0,'pun':0,'ref':0}))
+        && request.resource.data.get('energy', 5) is int && request.resource.data.get('energy', 5) >= 0 && request.resource.data.get('energy', 5) <= 7
+        && request.resource.data.get('eday', '') is string && request.resource.data.get('eday', '').size() <= 10
+        && request.resource.data.get('furn', []) is list && request.resource.data.get('furn', []).size() <= 80
+        && (request.resource.data.get('furn', []).size() <= resource.data.get('furn', []).size()
+            || resource.data.coins - request.resource.data.coins >= 10
+            || (resource.data.get('furn', []).size() == 0 && request.resource.data.get('furn', []).size() <= 3))
+        && validPet(request.resource.data.get('pet', null))
+        && request.resource.data.get('fam', '') is string && request.resource.data.get('fam', '').size() <= 40;
+    }
+
+    // Casas: todos las pueden ver; solo el dueño decora; cualquiera da 1 like
+    match /houses/{owner} {
+      allow read: if true;
+      allow delete: if signedIn() && request.auth.uid == owner;
+      allow create: if signedIn() && request.auth.uid == owner
+        && request.resource.data.keys().hasOnly(['owner','name','items','open','likes','pet','updated'])
+        && request.resource.data.owner == owner && request.resource.data.likes == 0
+        && request.resource.data.items is list && request.resource.data.items.size() <= 40
+        && request.resource.data.open is bool && validPet(request.resource.data.get('pet', null))
+        && request.resource.data.name is string && request.resource.data.name.size() <= 14;
+      allow update: if signedIn() && (
+        (request.auth.uid == owner
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items','open','pet','updated'])
+          && request.resource.data.items is list && request.resource.data.items.size() <= 40
+          && request.resource.data.open is bool && validPet(request.resource.data.get('pet', null)))
+        || (request.auth.uid != owner
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+          && request.resource.data.likes == resource.data.likes + 1
+          && !exists(/databases/$(database)/documents/houses/$(owner)/likes/$(request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/houses/$(owner)/likes/$(request.auth.uid)))
+      );
+      match /likes/{voter} {
+        allow read: if true;
+        allow create: if signedIn() && request.auth.uid == voter && voter != owner
+          && request.resource.data.keys().hasOnly(['at']);
+      }
+    }
+
+    // Familias: hasta 5 vecinos, se entra solo por invitación
+    match /families/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name','owner','members','names','invited','created'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members == [request.auth.uid] && request.resource.data.names.size() == 1
+        && request.resource.data.invited == []
+        && request.resource.data.name is string && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 14;
+      allow update: if signedIn() && (
+        (request.auth.uid == resource.data.owner
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invited'])
+          && request.resource.data.invited is list && request.resource.data.invited.size() <= 10)
+        || (request.auth.uid in resource.data.invited && !(request.auth.uid in resource.data.members)
+          && resource.data.members.size() < 5
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','names','invited'])
+          && request.resource.data.members == resource.data.members.concat([request.auth.uid])
+          && request.resource.data.names.size() == request.resource.data.members.size()
+          && request.resource.data.invited == resource.data.invited.removeAll([request.auth.uid]))
+        || (request.auth.uid in resource.data.members
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','names'])
+          && request.resource.data.members == resource.data.members.removeAll([request.auth.uid])
+          && request.resource.data.names.size() == request.resource.data.members.size())
+      );
     }
 
     // Votos: uno por vecino por día, no se pueden cambiar
