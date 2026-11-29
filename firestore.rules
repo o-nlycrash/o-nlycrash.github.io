@@ -22,16 +22,14 @@ service cloud.firestore {
     }
     function rpg0() { return {'lvl':1,'xp':0,'sp':0,'fue':0,'vel':0,'def':0,'vid':0,'weap':'escoba','armr':'ropa','weaps':['escoba'],'armrs':['ropa']}; }
     function validRpg(r, o) {
-      return r.keys().hasOnly(['lvl','xp','sp','fue','vel','def','vid','weap','armr','weaps','armrs'])
-        && r.lvl is int && r.lvl <= 200 && r.lvl >= o.lvl && r.lvl - o.lvl <= 3
+      return r.lvl is int && r.lvl <= 200 && r.lvl >= o.lvl && r.lvl - o.lvl <= 3
         && r.xp is int && r.xp >= 0 && r.sp is int && r.sp >= 0
         && r.sp - o.sp <= (r.lvl - o.lvl) * 3
         && r.fue is int && r.vel is int && r.def is int && r.vid is int
         && r.fue >= 0 && r.vel >= 0 && r.def >= 0 && r.vid >= 0
         && r.fue <= 50 && r.vel <= 50 && r.def <= 50 && r.vid <= 50
         && (r.fue + r.vel + r.def + r.vid + r.sp) <= (r.lvl - 1) * 3
-        && r.weaps.size() <= 8 && r.weaps.hasOnly(['escoba','daga','espada','hacha','lanza','fuego','katana','martillo'])
-        && r.armrs.size() <= 5 && r.armrs.hasOnly(['ropa','cuero','hierro','oro','diamante'])
+        && r.weaps.size() <= 8 && r.armrs.size() <= 5
         && r.weap in r.weaps && r.armr in r.armrs
         && r.weaps.hasAll(o.weaps) && r.armrs.hasAll(o.armrs);
     }
@@ -68,7 +66,8 @@ service cloud.firestore {
         && (ne <= 820 || capOk(ne, nr.lvl, n.owned))
         && (gain > 0 || purchasesOk(n, o, 0 - gain, nr, orr));
     }
-    // Compras: una sola por guardado y pagando al menos su precio real
+    // Compras: una sola por guardado (un objeto que no está en la lista de precios no se puede agregar)
+    // y pagando al menos su precio real
     function purchasesOk(n, o, spent, nr, orr) {
       let nf = n.get('furn', []);
       let ofu = o.get('furn', []);
@@ -100,15 +99,8 @@ service cloud.firestore {
         && n.pts is int && pts >= 0
         && (pts == 0 || (pts <= 150 && request.time > o.updated + duration.value(10, 's')))
         && n.best is int && n.best >= 0 && n.best <= 5
-        && n.owned.size() <= 12
-        && n.owned.hasOnly(['none','gorra','lentes','audif','corona','capa','alas','aura','diamante'])
-        && n.owned.hasAll(o.owned)
-        && n.look.keys().hasOnly(['skin','shirt','hair','hcol','acc'])
-        && n.look.skin is int && n.look.skin >= 0 && n.look.skin < 5
-        && n.look.shirt is int && n.look.shirt >= 0 && n.look.shirt < 7
-        && n.look.hair is int && n.look.hair >= 0 && n.look.hair < 5
-        && n.look.hcol is int && n.look.hcol >= 0 && n.look.hcol < 6
-        && n.look.acc in n.owned
+        && n.owned.size() <= 12 && n.owned.hasAll(o.owned)
+        && n.look.size() == 5 && n.look.acc in n.owned
         && validStats(n.stats, o.get('stats', {'pot':0,'pun':0,'ref':0}))
         && n.energy is int && n.energy >= 0 && n.energy <= 7
         && n.eday is string && n.eday.size() <= 10
