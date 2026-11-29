@@ -345,7 +345,7 @@ const joyUp=e=>{if(JOY&&JOY.id===e.pointerId)JOY=null};cv.addEventListener('poin
 let lastWrite=0, saveTimer=null, saving=null, prevPts=0;
 let dirty=false;
 const gapNeeded=()=>Math.max(0,(S.pts>prevPts?11000:3500)-(Date.now()-lastWrite));
-function scheduleSave(){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),gapNeeded()+50)}
+function scheduleSave(){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(e=>{window.__saveErr=String(e&&e.stack||e).slice(0,600);console.warn('save',e)}),gapNeeded()+50)}
 async function doSave(){if(!registered||!uid)return;while(saving){try{await saving}catch(e){}}
  dayRoll();dirty=false;
  const D={look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),...(pgOut()?{pg:pgOut()}:{}),};
@@ -4298,3 +4298,4 @@ function openGiftSend(){if(!isMe())return;open('<span class="tag">🎁 REGALAR</
    await addDoc(collection(db,'regalos'),{to:s.docs[0].id,b:{s:$('#gs-s').value,lv:Math.max(1,Math.min(50,+$('#gs-l').value||1)),sh:$('#gs-sh').checked?1:0},m:$('#gs-m').value.trim().slice(0,80),t:serverTimestamp()});
    e.textContent='';toast('🎁 Regalo enviado a '+s.docs[0].data().name+'. Le llega al entrar (o en unos minutos)');openCreator()}catch(x){e.textContent='Error: '+(x.code||x.message)}}}
 NEWS.unshift(['2026-11-29','🏘️ Tu barrio a la vista',['Arriba a la izquierda ahora ves en qué barrio estás (tócalo para ver la guerra de barrios).','@o_nlycrash ahora puede mandar regalos de bichos a los jugadores.']]);
+window.__ocDbg=()=>({saving:!!saving,lastWrite,dirty,registered,uid:(uid||'').slice(0,6),err:window.__saveErr||'',pend:!!saveTimer});
