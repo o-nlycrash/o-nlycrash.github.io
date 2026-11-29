@@ -3364,5 +3364,5 @@ function srvMerge(v){if(!v)return;const U=(a,b)=>{const r=(a||[]).slice();(b||[]
 // ---------- si sale una versión nueva del juego, se actualiza sola (evita jugar con una versión vieja guardada en caché) ----------
 (()=>{let mine=0;try{mine=+new URL(import.meta.url).searchParams.get('v')||0}catch(e){}if(!mine)return;let asked=0;
  const check=async()=>{try{const h=await fetch('index.html?'+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/game\.js\?v=(\d+)/);const v=m?+m[1]:0;if(v>mine&&!asked){asked=1;
-   const go=()=>{if(DG||M.classList.contains('on')||FUT){setTimeout(go,3000);return}toast('🔄 Hay una versión nueva del juego, actualizando…');setTimeout(()=>{try{doSave&&doSave().catch(()=>{})}catch(e){}setTimeout(()=>location.reload(),1200)},1500)};go()}}catch(e){}};
+   const go=()=>{if(DG||M.classList.contains('on')||FUT){setTimeout(go,3000);return}toast('🔄 Hay una versión nueva del juego, actualizando…');setTimeout(()=>{try{doSave&&doSave().catch(()=>{})}catch(e){}setTimeout(()=>location.replace(location.pathname+'?v='+v),1200)},1500)};go()}}catch(e){}};
  setTimeout(check,8000);setInterval(check,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
