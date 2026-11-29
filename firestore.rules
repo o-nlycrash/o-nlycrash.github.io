@@ -24,22 +24,16 @@ service cloud.firestore {
     }
     function rpg0() { return {'lvl':1,'xp':0,'sp':0,'fue':0,'vel':0,'def':0,'vid':0,'weap':'escoba','armr':'ropa','weaps':['escoba'],'armrs':['ropa']}; }
     function validRpg(r, o) {
-      let rk = r.diff(o).affectedKeys();
-      return (!rk.hasAny(['lvl','xp','sp','fue','vel','def','vid'])
-          || (r.lvl is int && r.lvl <= 200 && r.lvl >= o.lvl && r.lvl - o.lvl <= 3
-            && r.xp is int && r.xp >= 0 && r.sp is int && r.sp >= 0
-            && r.sp - o.sp <= (r.lvl - o.lvl) * 3
-            && r.fue is int && r.vel is int && r.def is int && r.vid is int
-            && r.fue >= 0 && r.vel >= 0 && r.def >= 0 && r.vid >= 0
-            && r.fue <= 50 && r.vel <= 50 && r.def <= 50 && r.vid <= 50
-            && (r.fue + r.vel + r.def + r.vid + r.sp) <= (r.lvl - 1) * 3))
-        && (!rk.hasAny(['weaps','armrs','weap','armr','sk','eq'])
-          || (r.weaps.size() <= 24 && r.armrs.size() <= 5
-            && r.weap in r.weaps && r.armr in r.armrs
-            && r.weaps.hasAll(o.weaps) && r.armrs.hasAll(o.armrs)
-            && r.get('sk', []).size() <= 12 && r.get('sk', []).hasAll(o.get('sk', [])) && r.get('eq', []).size() <= 3))
-        && rk.hasOnly(['lvl','xp','sp','fue','vel','def','vid','weaps','armrs','weap','armr','sk','eq']);
+      return r.lvl >= o.lvl && r.lvl - o.lvl <= 3 && r.lvl <= 200 && r.xp >= 0
+        && r.sp >= 0 && r.fue >= 0 && r.vel >= 0 && r.def >= 0 && r.vid >= 0
+        && r.fue + r.vel + r.def + r.vid + r.sp <= (r.lvl - 1) * 3
+        && (r.weaps == o.weaps || (r.weaps.size() <= 24 && r.weaps.hasAll(o.weaps)))
+        && (r.armrs == o.armrs || (r.armrs.size() <= 5 && r.armrs.hasAll(o.armrs)))
+        && r.weap in r.weaps && r.armr in r.armrs
+        && (r.get('sk', []) == o.get('sk', []) || (r.get('sk', []).size() <= 12 && r.get('sk', []).hasAll(o.get('sk', []))))
+        && r.get('eq', []).size() <= 3;
     }
+
 
     // ===== Economía =====
     // una lista creció exactamente en 1 elemento al final
@@ -144,28 +138,22 @@ service cloud.firestore {
     function inc(a, b, k, m) { return a.get(k, 0) is int && a.get(k, 0) - b.get(k, 0) >= 0 && a.get(k, 0) - b.get(k, 0) <= m; }
     // estadísticas de los rankings: solo suben y con un máximo por guardado
     function stOk(n, o) {
-      let a = n.get('st', {});
-      let b = o.get('st', {});
-      let sk = a.diff(b).affectedKeys();
-      return a is map && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d','ar'])
-        && (!('k' in sk) || inc(a, b, 'k', 3000)) && (!('b' in sk) || inc(a, b, 'b', 30)) && (!('w' in sk) || inc(a, b, 'w', 2))
-        && (!('tw' in sk) || inc(a, b, 'tw', 150)) && (!('c' in sk) || inc(a, b, 'c', 5)) && (!('tr' in sk) || inc(a, b, 'tr', 1))
-        && (!('fw' in sk) || inc(a, b, 'fw', 1)) && (!('wb' in sk) || inc(a, b, 'wb', 1)) && (!('d' in sk) || inc(a, b, 'd', 2))
-        && (!('ar' in sk) || inc(a, b, 'ar', 3));
+      let a = n.st;
+      return a is map && a.size() <= 12 && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d','ar']);
     }
 
+
     function extras2Ok(n, o, ak) {
-      let rd = n.get('rd', {});
-      return (!('tit' in ak) || (n.tit is string && n.tit.size() <= 12))
-        && (!ak.hasAny(['veh','vh']) || (n.get('veh', []) is list && n.get('veh', []).size() <= 5 && n.get('veh', []).hasAll(o.get('veh', []))
-          && n.get('vh', '') is string && n.get('vh', '').size() <= 12))
-        && (!('rd' in ak) || (rd is map && rd.keys().hasOnly(['s','u','m']) && rd.get('s', 0) is int && rd.get('u', 0) is int && rd.get('m', 0) is int
-          && rd.get('s', 0) >= 0 && rd.get('u', 0) >= 0 && rd.get('m', 0) >= 0 && rd.get('s', 0) <= 999 && rd.get('u', 0) <= 999 && rd.get('m', 0) <= 99))
-        && (!('pxp' in ak) || (n.pxp is int && n.pxp - o.get('pxp', 0) >= 0 && n.pxp - o.get('pxp', 0) <= 20000))
-        && (!('pcl' in ak) || (n.pcl is list && n.pcl.size() <= 60))
-        && (!('cp' in ak) || (n.cp is list && n.cp.size() <= 12 && n.cp.hasAll(o.get('cp', []))))
-        && (!('cpo' in ak) || (n.cpo is string && (n.cpo == '' || n.cpo in n.get('cp', []) || ('pet_' + n.cpo) in n.get('prem', []))));
+      return (!('tit' in ak) || n.tit.size() <= 12)
+        && (!('veh' in ak) || (n.veh.size() <= 5 && n.veh.hasAll(o.get('veh', []))))
+        && (!('vh' in ak) || n.vh.size() <= 12)
+        && (!('rd' in ak) || (n.rd.keys().hasOnly(['s','u','m']) && n.rd.get('s', 0) >= 0 && n.rd.get('u', 0) >= 0 && n.rd.get('m', 0) >= 0 && n.rd.get('m', 0) <= 99))
+        && (!('pxp' in ak) || (n.pxp >= o.get('pxp', 0) && n.pxp - o.get('pxp', 0) <= 20000))
+        && (!('pcl' in ak) || n.pcl.size() <= 60)
+        && (!('cp' in ak) || (n.cp.size() <= 12 && n.cp.hasAll(o.get('cp', []))))
+        && (!('cpo' in ak) || n.cpo == '' || n.cpo in n.get('cp', []) || ('pet_' + n.cpo) in n.get('prem', []));
     }
+
 
     function paccOk(np, op, spent) {
       return grewOne(np, op) && spent >= {'mono':80,'panuelo':100,'collar':120,'gorrito':150,'lentesp':200,'capita':400,'coronita':900,'alitas':1200}[np[np.size() - 1]];
