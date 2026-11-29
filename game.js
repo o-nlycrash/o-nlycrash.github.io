@@ -3361,3 +3361,8 @@ function srvMerge(v){if(!v)return;const U=(a,b)=>{const r=(a||[]).slice();(b||[]
  if(v.prem)S.prem=v.prem;if(v.pet&&!S.pet)S.pet=v.pet;
  if(v.rpg&&S.rpg){['weaps','armrs','sk'].forEach(k=>{if(v.rpg[k])S.rpg[k]=U(S.rpg[k],v.rpg[k])})}
  if(typeof hud==='function')hud()}
+// ---------- si sale una versión nueva del juego, se actualiza sola (evita jugar con una versión vieja guardada en caché) ----------
+(()=>{let mine=0;try{mine=+new URL(import.meta.url).searchParams.get('v')||0}catch(e){}if(!mine)return;let asked=0;
+ const check=async()=>{try{const h=await fetch('index.html?'+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/game\.js\?v=(\d+)/);const v=m?+m[1]:0;if(v>mine&&!asked){asked=1;
+   const go=()=>{if(DG||M.classList.contains('on')||FUT){setTimeout(go,3000);return}toast('🔄 Hay una versión nueva del juego, actualizando…');setTimeout(()=>{try{doSave&&doSave().catch(()=>{})}catch(e){}setTimeout(()=>location.reload(),1200)},1500)};go()}}catch(e){}};
+ setTimeout(check,8000);setInterval(check,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
