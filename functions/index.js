@@ -40,6 +40,7 @@ const PACKS = {
   anillo_lux: { coins: 0, cents: 199, name: "Anillo de diamante", item: "anillo_lux" },
   cita_vip: { coins: 0, cents: 149, name: "Citas VIP", item: "cita_vip" },
   raza_aura: { coins: 0, cents: 199, name: "Aura de raza", item: "raza_aura" },
+  huerto_xl: { coins: 0, cents: 149, name: "Huerto grande", item: "huerto_xl" },
   // estelas y auras
   tr_hielo: { coins: 0, cents: 199, name: "Aura de hielo", item: "tr_hielo" },
   tr_arcoiris: { coins: 0, cents: 199, name: "Estela arcoíris", item: "tr_arcoiris" },
