@@ -3144,7 +3144,9 @@ const TUTO=[
  ['🔌','Ojo con el Apagón','Algunas noches se va la luz en toda la ciudad. Repara los 4 generadores ⚡ con los demás vecinos y no dejes que te atrape La Sombra.',null],
  ['🎯','Tus primeros pasos','Completa estas 4 cosas y te regalo <b>100 monedas</b>. Las puedes ver otra vez en Más → Cómo jugar.',null]];
 function tutoSteps(){return[['Entra a una mazmorra y derrota a un enemigo',(ST().k||0)>0],['Compra algo en la Tienda',(S.owned||[]).length>1],['Elige una vocación en Trabajo',!!S.job],['Atrapa un bicho raro',((S.bichos||[]).length||0)>0]]}
-function tutoMaybe(){let seen=0;try{seen=+localStorage.getItem('oc_tuto')||0}catch(e){}if(seen||MUST.on||mode!=='city'||DG)return false;if(rp().lvl>3)return false;openTuto(0);return true}
+function tutoMaybe(n){let seen=0;try{seen=+localStorage.getItem('oc_tuto')||0}catch(e){}if(seen||rp().lvl>3)return false;n=n||0;
+ if(MUST.on||mode!=='city'||DG||M.classList.contains('on')){if(n<300)setTimeout(()=>tutoMaybe(n+1),2000);return true}// espera a que termine de crear/vincular su cuenta
+ openTuto(0);return true}
 function openTuto(i){i=i||0;try{localStorage.setItem('oc_tuto','1')}catch(e){}const s=TUTO[i],last=i===TUTO.length-1;
  document.querySelectorAll('#nav button.tuto-hi').forEach(b=>b.classList.remove('tuto-hi'));if(s[3]){const b=document.querySelector('#nav button[data-go="'+s[3]+'"]');if(b)b.classList.add('tuto-hi')}
  const steps=last?'<div class="rk">'+tutoSteps().map(x=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span>'+(x[1]?'✅':'⬜')+'</span><span'+(x[1]?' class="soft"':'')+'>'+x[0]+'</span></div>').join('')+'</div>':'';
