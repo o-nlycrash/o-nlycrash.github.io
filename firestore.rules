@@ -249,8 +249,17 @@ service cloud.firestore {
         && (request.resource.data.n == 0
             || exists(/databases/$(database)/documents/plots/$(request.resource.data.barrio + '_' + string(request.resource.data.n - 1))))
         && get(/databases/$(database)/documents/players/$(request.auth.uid)).data.barrio == request.resource.data.barrio
-        && get(/databases/$(database)/documents/players/$(request.auth.uid)).data.get('plot', '') == '';
+        && get(/databases/$(database)/documents/players/$(request.auth.uid)).data.get('plot', '') == ''
+        && !exists(/databases/$(database)/documents/plotOwners/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/plotOwners/$(request.auth.uid)).data.plot == id;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    // candado: cada jugador puede tener una sola casa
+    match /plotOwners/{u} {
+      allow read: if true;
+      allow create: if signedIn() && u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['plot']) && request.resource.data.plot is string
+        && getAfter(/databases/$(database)/documents/plots/$(request.resource.data.plot)).data.uid == u;
     }
 
     // Intercambios de bichos: el que ofrece deja su bicho en depósito; el otro acepta (da uno) o rechaza

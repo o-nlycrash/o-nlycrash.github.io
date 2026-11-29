@@ -10,7 +10,7 @@ import { firebaseConfig } from "./firebase-config.js";
  ['gesturestart','gesturechange','gestureend','dblclick'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}))})();
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app), db = getFirestore(app), fns = getFunctions(app, "us-central1");
-let rdb=null;try{rdb=getDatabase(app)}catch(e){console.warn(e)}
+const MUST={on:0};let rdb=null;try{rdb=getDatabase(app)}catch(e){console.warn(e)}
 const $ = s => document.querySelector(s);
 const cv = $('#cv'), cx = cv.getContext('2d');
 const SKIN=['#ffd9b8','#f1b98a','#d39466','#a8693f','#6e4327'];
@@ -207,7 +207,7 @@ async function loadRings(){try{const cs=await Promise.all(BAR.map(b=>getCountFro
 async function claimPlot(){if(!registered||S.plot||claimPlot.busy)return;claimPlot.busy=1;
  try{const mine=await getDocs(query(collection(db,'plots'),where('uid','==',uid),limit(1)));if(!mine.empty){S.plot=mine.docs[0].id;PL[S.plot]=mine.docs[0].data();scheduleSave();return}
   const b=S.barrio,cnt=(await getCountFromServer(query(collection(db,'plots'),where('barrio','==',b)))).data().count;
-  for(let n=cnt;n<cnt+8;n++){const id=b+'_'+n;try{await setDoc(doc(db,'plots',id),{uid,name:S.name,barrio:b,n});S.plot=id;PL[id]={uid,name:S.name,barrio:b,n};
+  for(let n=cnt;n<cnt+8;n++){const id=b+'_'+n;try{const wb=writeBatch(db);wb.set(doc(db,'plots',id),{uid,name:S.name,barrio:b,n});wb.set(doc(db,'plotOwners',uid),{plot:id});await wb.commit();S.plot=id;PL[id]={uid,name:S.name,barrio:b,n};
     RING=Math.max(RING,ringFor(n+1));buildRings(RING);scheduleSave();toast('🏠 ¡Te tocó tu casa en '+bInfo().n+'! Búscala en el mapa');break}catch(e){}}}
  catch(e){}finally{claimPlot.busy=0}}
 const myHouse=()=>S.plot?plotHouse(S.plot.split('_')[0],+S.plot.split('_')[1]):null;
@@ -416,12 +416,12 @@ $('#b-go').onclick=async()=>{const btn=$('#b-go');if(!uid){try{await signInAnony
 const bInfo=()=>BAR.find(b=>b.id===S.barrio)||BAR[0];
 function hud(){$('#h-coins').textContent=S.coins.toLocaleString('es-MX')+' 🪙';const b=bInfo(),h=$('#h-bar');h.innerHTML='<span class="dot" style="background:'+b.c+'"></span>';h.append(clockTxt()+' '+(weatherNow()[1]==='☀️'&&LIGHT<.5?'':weatherNow()[1])+(evNow()?' 🎉':''));}
 function enterCity(){setTimeout(()=>{if(mode==='city'&&!DG&&rp().lvl===1&&!rp().xp)toast('⚔️ ¡Las mazmorras te esperan! Toca Mazmorras abajo')},4500);if(!isSaved()&&(S.pts>0||S.coins>40||S.owned.length>1))setTimeout(()=>toast('⚠️ Guarda tu personaje en Más → Mi perfil'),2500);mode='city';near=null;show('');['#hud','#nav','#xpb'].forEach(s=>$(s).style.display='flex');hud();P.x=CX-120;P.y=CY+180;cam.x=P.x;cam.y=P.y;
- loadRings().then(()=>{const h=myHouse();if(h&&mode==='city'){P.x=h.door[0];P.y=h.door[1]+30;cam.x=P.x;cam.y=P.y}if(!S.plot)claimPlot();loadNeighbors()});loadNeighbors();setTimeout(claimTrades,3000);listenInvites();listenArrests();myZone=null;setTimeout(()=>livePublish(true),300);onStart();xpBar();setTimeout(founderCheck,5000);const ev=evNow();if(ev)setTimeout(()=>toast('🎉 '+ev.titulo),1500)}
+ loadRings().then(()=>{const h=myHouse();if(h&&mode==='city'){P.x=h.door[0];P.y=h.door[1]+30;cam.x=P.x;cam.y=P.y}if(!S.plot)claimPlot();loadNeighbors()});loadNeighbors();setTimeout(claimTrades,3000);listenInvites();listenArrests();setTimeout(mustSave,1200);myZone=null;setTimeout(()=>livePublish(true),300);onStart();xpBar();setTimeout(founderCheck,5000);const ev=evNow();if(ev)setTimeout(()=>toast('🎉 '+ev.titulo),1500)}
 
 /* ---------- ventanas ---------- */
 const M=$('#modal'),SH=$('#sheet');
-function open(html){JOY=null;ACT.down=false;if(!html.includes('id="room"'))roomLeave();if(typeof live!=='undefined'&&live&&!html.includes('id="lv"'))stopLive();SH.innerHTML='<button class="x" aria-label="Cerrar">×</button>'+html;M.classList.add('on');SH.querySelector('.x').onclick=close;snd(520)}
-function close(){M.classList.remove('on');pkStop();stopLive();JOY=null;roomLeave()}
+function open(html){if(MUST.on&&!/PASO OBLIGATORIO|YA TENGO CUENTA/.test(html))setTimeout(()=>{if(MUST.on)mustSave()},0);JOY=null;ACT.down=false;if(!html.includes('id="room"'))roomLeave();if(typeof live!=='undefined'&&live&&!html.includes('id="lv"'))stopLive();SH.innerHTML='<button class="x" aria-label="Cerrar">×</button>'+html;M.classList.add('on');SH.querySelector('.x').onclick=close;snd(520)}
+function close(force){if(MUST.on&&force!==true)return;M.classList.remove('on');pkStop();stopLive();JOY=null;roomLeave()}
 M.addEventListener('pointerdown',e=>{if(e.target===M)close()});
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
 function go(k){if(k==='lab'){openTrainers();return}if(JOBPLACE[k]){openJob(JOBPLACE[k]);return}const f=({inv:openInv,online:openOnline,pase:openPass,logros:openMe,jefe:openWorldBoss,entrenadores:openTrainers,vehiculos:()=>openShop('veh'),armory:openArmory,empleo:openEmpleo,trabajo:openTrabajo,joyeria:()=>openShop('acc'),kiosko:()=>openShop('redes'),panaderia:openBakery,map:openMap,bichos:openBichos,dungeon:openDungeons,vote:openVote,stadium:openFutLobbies,emotes:()=>openEmotes(),shop:openShop,rank:()=>openRank2(),me:openMe,retos:openRetos,house:()=>openHouse(uid,S.name),visit:openVisit,pet:openPet,gym:openGym,family:openFamily,more:openMore,catch:openCatch,memory:openMemory})[k];if(f)f()}
@@ -2280,15 +2280,20 @@ const inApp=/FBAN|FBAV|Instagram|TikTok|musical_ly|Bytedance|Line\//i.test(navig
 const AUTHMSG={'auth/credential-already-in-use':'Esa cuenta de Google ya tiene otro personaje. Usa "Iniciar sesión" para entrar con ella.','auth/email-already-in-use':'Ese correo ya tiene otro personaje. Usa "Iniciar sesión" para entrar con él.','auth/invalid-email':'El correo no es válido.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/wrong-password':'Contraseña incorrecta.','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/user-not-found':'No hay ninguna cuenta con ese correo.','auth/popup-blocked':'Tu navegador bloqueó la ventana. Ábrelo en Chrome o Safari.','auth/popup-closed-by-user':'Cerraste la ventana antes de terminar.','auth/too-many-requests':'Demasiados intentos. Espera un rato.','auth/operation-not-allowed':'Esta opción todavía no está activada.','auth/network-request-failed':'Sin conexión. Revisa tu internet.'};
 const amsg=e=>AUTHMSG[e&&e.code]||'No se pudo. Intenta de nuevo.';
 const isSaved=()=>auth.currentUser&&!auth.currentUser.isAnonymous;
+// cuenta obligatoria: sin correo o Google no se puede jugar (así nadie pierde su personaje ni se duplica)
+function mustSave(){if(isSaved()||!registered){MUST.on=0;return}MUST.on=1;
+ open('<span class="tag">🔒 PASO OBLIGATORIO</span><h2 style="margin-top:8px">Guarda tu cuenta para jugar</h2><p class="soft">Así nunca pierdes tus monedas, tu nivel ni tu casa, y puedes entrar desde cualquier celular o computadora. Solo toma un momento.</p>'+accountBox()+'<div class="lbl">¿Ya tenías otra cuenta?</div><button class="opt" id="ms-li" style="width:100%">Entrar con mi cuenta</button>');
+ SH.querySelector('.x').style.display='none';bindAccount();$('#ms-li').onclick=()=>{MUST.on=0;openLogin();SH.querySelector('.x').onclick=()=>{close(true);setTimeout(mustSave,50)}}}
+function afterSaved(msg){toast(msg);coin();if(MUST.on){MUST.on=0;close(true);setTimeout(()=>toast('🎉 ¡Cuenta guardada! Ya puedes jugar'),900)}else openMe()}
 function accountBox(){const u=auth.currentUser;
  if(isSaved()){const em=u.email||'tu cuenta';return '<div class="lbl">Cuenta</div><p class="soft">✅ Tu personaje está guardado en <b id="acc-em"></b>. Puedes entrar desde cualquier celular con "Ya tengo cuenta".</p><button class="btn alt" id="acc-out" style="width:100%">Cerrar sesión en este celular</button>'}
  return '<div class="lbl">⚠️ Tu personaje no está guardado</div><p class="soft">Si borras el navegador o cambias de celular, lo pierdes. Guárdalo para entrar desde cualquier lado.</p>'+(inApp?'<p class="err">Estás dentro de TikTok o Instagram: para usar Google abre el juego en Chrome o Safari (menú ··· → Abrir en navegador).</p>':'')
   +'<button class="btn" id="acc-g" style="width:100%">Guardar con Google</button><div class="lbl">o con correo</div><input id="acc-e" type="email" autocomplete="email" placeholder="Correo"><input id="acc-p" type="password" autocomplete="new-password" placeholder="Contraseña (6+ caracteres)" style="margin-top:8px"><p class="err" id="acc-err"></p><button class="btn alt" id="acc-go" style="width:100%">Guardar con correo</button>'}
 function bindAccount(){const err=t=>{const e=$('#acc-err');if(e)e.textContent=t;else toast(t)};
  if(isSaved()){$('#acc-em').textContent=auth.currentUser.email||'tu cuenta';$('#acc-out').onclick=async()=>{await signOut(auth);location.reload()};return}
- $('#acc-g').onclick=async()=>{try{await linkWithPopup(auth.currentUser,new GoogleAuthProvider());toast('✅ Personaje guardado con Google');coin();openMe()}catch(e){err(amsg(e))}};
+ $('#acc-g').onclick=async()=>{try{await linkWithPopup(auth.currentUser,new GoogleAuthProvider());afterSaved('✅ Personaje guardado con Google')}catch(e){err(amsg(e))}};
  $('#acc-go').onclick=async()=>{const em=$('#acc-e').value.trim(),pw=$('#acc-p').value;if(!em||pw.length<6){err('Escribe tu correo y una contraseña de 6+ caracteres.');return}
-  try{await linkWithCredential(auth.currentUser,EmailAuthProvider.credential(em,pw));toast('✅ Personaje guardado');coin();openMe()}catch(e){err(amsg(e))}}}
+  try{await linkWithCredential(auth.currentUser,EmailAuthProvider.credential(em,pw));afterSaved('✅ Personaje guardado')}catch(e){err(amsg(e))}}}
 function openLogin(){open('<span class="tag">YA TENGO CUENTA</span><h2 style="margin-top:8px">Entrar con mi personaje</h2><p class="soft">Usa la misma cuenta con la que guardaste tu personaje.</p>'+(inApp?'<p class="err">Estás dentro de TikTok o Instagram: para usar Google abre el juego en Chrome o Safari.</p>':'')
  +'<button class="btn" id="li-g" style="width:100%">Entrar con Google</button><div class="lbl">o con correo</div><input id="li-e" type="email" autocomplete="email" placeholder="Correo"><input id="li-p" type="password" autocomplete="current-password" placeholder="Contraseña" style="margin-top:8px"><p class="err" id="li-err"></p><button class="btn alt" id="li-go" style="width:100%">Entrar</button><button class="opt" id="li-fg" style="width:100%;margin-top:10px">Olvidé mi contraseña</button>');
  const err=t=>{$('#li-err').textContent=t};
