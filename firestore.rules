@@ -139,6 +139,16 @@ service cloud.firestore {
             ? get(/databases/$(database)/documents/founders/$(request.auth.uid)).data.n <= 25
             : spent >= {'conejo':8000,'perico':12000,'buho':15000,'zorro':20000,'lobo':45000}[nc[nc.size() - 1]]));
     }
+    // premios de duelos y arena del día: no se pueden borrar ni bajar el mismo día, máximo 10 al día
+    function pvpRuleOk(n, o) {
+      let a = n.pvp;
+      let b = o.get('pvp', {'d': 0, 'n': 0, 'r': {}});
+      let today = math.floor(request.time.toMillis() / 86400000.0);
+      return a is map && a.keys().hasOnly(['d','n','r']) && a.d is int && a.n is int && a.r is map
+        && a.r.size() <= 20 && a.n >= 0 && a.n <= 10
+        && a.d >= b.d && a.d <= today && a.d >= today - 1
+        && (a.d != b.d || (a.n >= b.n && a.r.keys().hasAll(b.r.keys())));
+    }
     function inc(a, b, k, m) { return a.get(k, 0) is int && a.get(k, 0) - b.get(k, 0) >= 0 && a.get(k, 0) - b.get(k, 0) <= m; }
     // estadísticas de los rankings: solo suben y con un máximo por guardado
     function stOk(n, o) {
@@ -181,6 +191,7 @@ service cloud.firestore {
             && (n.look.get('sk', '') == '' || n.look.sk in n.owned)))
         && (!ak.hasAny(['job','jx','pacc','bichos','buddy','nets','dex','plot','pet']) || extrasOk(n, o, ak))
         && (!('st' in ak) || stOk(n, o))
+        && (!('pvp' in ak) || pvpRuleOk(n, o))
         && (!ak.hasAny(['tit','veh','vh','rd','pxp','pcl','cp','cpo','afk','tr']) || extras2Ok(n, o, ak))
         && (!('stats' in ak) || n.stats == {'pot':0,'pun':0,'ref':0} || validStats(n.stats, o.get('stats', {'pot':0,'pun':0,'ref':0})))
         && (!ak.hasAny(['energy','eday']) || (n.energy is int && n.energy >= 0 && n.energy <= 7 && n.eday is string && n.eday.size() <= 10))
