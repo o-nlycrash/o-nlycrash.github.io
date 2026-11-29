@@ -950,12 +950,12 @@ function openDungeons(){const r=rp(),st=pStats(),need=xpNeed(r.lvl);
  +(r.sp?'<div class="lbl">Tienes '+r.sp+' puntos de habilidad</div>':'<div class="lbl">Habilidades</div>')+'<div class="rk" id="dsk"></div>'
  +'<div class="lbl">Poderes equipados: '+((rp().eq||[]).filter(hasPow).map(k=>POW[k].ic).join(' ')||'ninguno (cómpralos en la Armería)')+'</div>'+'<div class="lbl">Elige mazmorra</div><div class="rk" id="dlist"></div>'
  +'<div class="row"><button class="btn alt" id="d-arm" style="flex:1">⚔️ Armería</button><button class="btn alt" id="d-sell" style="flex:1">💰 Vender botín</button></div>');
- const SK=[['fue','Fuerza','más daño y críticos'],['vel','Velocidad','te mueves y atacas más rápido'],['def','Defensa','recibes menos daño'],['vid','Vida','más corazones']];
- $('#dsk').innerHTML=SK.map(s=>'<div class="rrow" style="grid-template-columns:100px minmax(0,1fr) auto"><span>'+s[1]+' '+r[s[0]]+'</span><span class="soft" style="font-size:12px">'+s[2]+'</span>'+(r.sp?'<button class="btn" data-s="'+s[0]+'" style="min-height:40px;padding:2px 14px">+</button>':'<span></span>')+'</div>').join('');
- $('#dsk').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||!r.sp)return;if(r[b.dataset.s]>=50){toast('Máximo 50');return}r[b.dataset.s]++;r.sp--;snd(800);scheduleSave();openDungeons()};
+ const SK=[['fue','Fuerza','más daño y críticos'],['vel','Velocidad','te mueves y atacas más rápido'],['def','Defensa','recibes menos daño'],['vid','Vida','más corazones'],['sue','Suerte','más botín y monedas'],['rec','Recolección','más materiales al talar y minar']];
+ $('#dsk').innerHTML=SK.map(s=>'<div class="rrow" style="grid-template-columns:100px minmax(0,1fr) auto"><span>'+s[1]+' '+(r[s[0]]|0)+'</span><span class="soft" style="font-size:12px">'+s[2]+'</span>'+(r.sp?'<button class="btn" data-s="'+s[0]+'" style="min-height:40px;padding:2px 14px">+</button>':'<span></span>')+'</div>').join('');
+ $('#dsk').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||!r.sp)return;if((r[b.dataset.s]|0)>=50){toast('Máximo 50');return}r[b.dataset.s]=(r[b.dataset.s]|0)+1;r.sp--;snd(800);scheduleSave();openDungeons()};
  $('#dlist').innerHTML=DUNG.map((d,i)=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto"><div><b>'+d.n+'</b><div class="soft" style="font-size:12px">Nivel recomendado '+d.lvl+' · Jefe: '+EN[d.boss].n+'</div></div><button class="btn'+(r.lvl<d.lvl?' alt':'')+'" data-d="'+i+'" style="min-height:44px;padding:4px 16px">'+(r.lvl<d.lvl?'⚠️ Entrar':'Entrar')+'</button></div>').join('');
  $('#dlist').insertAdjacentHTML('beforeend','<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;border:2px solid var(--gold);border-radius:12px;padding:8px"><div><b>🗼 Torre infinita</b><div class="soft" style="font-size:12px">Pisos cada vez más difíciles, jefe cada 5 · tu récord: piso '+(ST().tw||0)+'</div></div><button class="btn" data-d="t" style="min-height:44px;padding:4px 16px">Subir</button></div>');
- xHubCards();$('#dlist').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;if(b.dataset.d==='pb'){openPaint();return}startRun(b.dataset.d==='t'?TOWER:DUNG[+b.dataset.d])};
+ xHubCards();$('#dlist').onclick=e=>{const b=e.target.closest('[data-d]');if(!b){const k=e.target.closest('[data-key]');if(k)buyPack('llave_vacio',k);return}if(b.dataset.lock){toast('🔒 Vence primero a los jefes de las 8 mazmorras normales (o usa la Llave del Vacío)');return}if(b.dataset.d==='pb'){openPaint();return}startRun(b.dataset.d==='t'?TOWER:DUNG[+b.dataset.d])};
  $('#d-arm').onclick=openArmory;$('#d-sell').onclick=openSell}
 function drawWIcon(g,k,x,y,sc){const w=WEAP[k];k=WALIAS[k]||k;g.save();g.translate(x,y);g.scale(sc,sc);g.rotate(-.7);g.fillStyle=w[5];if(GUNS[k]){drawGun(g,k);g.restore();return}
  if(w[6]==='m'){g.fillStyle='#5a3a2a';g.fillRect(-4,10,8,18);g.fillStyle=w[5];if(k==='martillo'||k==='hacha'){g.fillRect(-3,-22,6,34);g.fillRect(-14,-30,28,14)}else if(k==='nunchaku'){g.fillRect(-12,-20,7,22);g.fillRect(5,-8,7,22)}else if(k==='guadana'){g.fillRect(-2,-26,5,40);g.beginPath();g.moveTo(0,-26);g.quadraticCurveTo(26,-28,24,-6);g.quadraticCurveTo(18,-20,0,-18);g.fill()}else{g.beginPath();g.roundRect(-4,-30,8,40,3);g.fill()}}
@@ -1019,8 +1019,8 @@ function spawnRoom(){const d=DG,D=d.D;if(D.duel){$('#dg-info').textContent='⚔�
   else{const n=Math.min(14,3+Math.floor(fl/2));for(let i=0;i<n;i++)addEnemy(pick(D.en),70+Math.random()*(d.AW-140),110+Math.random()*(d.AH*.45),sc,1);msg('🗼 Piso '+fl);setMusic('dungeon')}
   $('#dg-info').textContent='Piso '+fl;return}
  const boss=d.room===d.rooms-1;
- const scale=1+d.room*.15;
- if(boss){addEnemy(D.boss,d.AW/2,220,1);msg('¡JEFE: '+EN[D.boss].n+'!');setMusic('boss')}
+ const scale=(1+d.room*.15)*(D.hard||1);
+ if(boss){addEnemy(D.boss,d.AW/2,220,1);if(D.hard)setTimeout(()=>{if(DG===d)msg('💀 ¡Cuidado! Jefe corrupto')},1900);msg('¡JEFE: '+EN[D.boss].n+'!');setMusic('boss')}
  else{const n=3+d.room*2;for(let i=0;i<n;i++){const k=D.en[i%D.en.length];addEnemy(k,70+Math.random()*(d.AW-140),110+Math.random()*(d.AH*.45),scale,1)}msg('Sala '+(d.room+1)+' de '+d.rooms)}
  $('#dg-info').textContent=boss?'Jefe':'Sala '+(d.room+1)+'/'+d.rooms}
 function addEnemy(k,x,y,sc,canElite){const e=EN[k],el=canElite&&!e.boss&&elitePick(sc-1);const m=el?2.6:1;DG.en.push({id:++ENID,k,x,y,hp:e.hp*sc*m,max:e.hp*sc*m,dmg:e.dmg*(sc>1?1+(sc-1)*.6:1)*(el?1.4:1),spd:e.spd,r:e.r*(el?1.15:1),vx:0,vy:0,cd:1+Math.random(),hit:0,t:Math.random()*9,kb:0,elite:el})}
@@ -1028,10 +1028,10 @@ function msg(t){DG.msgT=1.8;const m=$('#dg-msg');if(m)m.textContent=t}
 function dmgNum(x,y,v,col){DG.nums.push({x,y,v:typeof v==='number'?Math.round(v):v,t:0,col})}
 function hurtPlayer(v){const p=DG.p;if(p.inv>0||DG.state!=='play')return;v=v*(1-DG.st.def);p.hp-=v;p.inv=.6;DG.shake=10;dmgNum(p.x,p.y-60,v,'#ff5d5d');snd(140,.15,'sawtooth',.08);
  if(p.hp<=0){if(compRevive())return;p.hp=0;endRun('dead')}}
-function killEnemy(e){const E=EN[e.k];DG.kills++;if(E.boss)DG.bossK++;if(E.split)for(let i=0;i<2;i++)addEnemy('minislime',e.x+(i?30:-30),e.y,1);DG.xp+=Math.round(E.xp*(1+DG.room*.1)*(e.elite?3:1)*(DG.D.tower?1.2:1));if(e.elite)DG.drops.push({x:e.x,y:e.y,k:'gema'});snd(260,.12,'square',.05);
+function killEnemy(e){const E=EN[e.k];DG.kills++;if(E.boss)DG.bossK++;if(E.split)for(let i=0;i<2;i++)addEnemy('minislime',e.x+(i?30:-30),e.y,1);DG.xp+=Math.round(E.xp*(1+DG.room*.1)*(e.elite?3:1)*(DG.D.tower?1.2:1)*(DG.D.hard?3:1));if(e.elite)DG.drops.push({x:e.x,y:e.y,k:'gema'});snd(260,.12,'square',.05);
  for(let i=0;i<10;i++)DG.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*400,vy:(Math.random()-.5)*400,t:0,col:E.col});
  const c=DG.D.coins;DG.drops.push({x:e.x,y:e.y,k:'coin',v:Math.round((c[0]+Math.random()*(c[1]-c[0]))*(E.boss?12:1))});
- E.drop.forEach(([k,p])=>{if(Math.random()<p*(DG.luck?1.5:1))DG.drops.push({x:e.x+(Math.random()-.5)*40,y:e.y+(Math.random()-.5)*40,k})})}
+ E.drop.forEach(([k,p])=>{if(Math.random()<p*(DG.luck?1.5:1)*(1+.015*(rp().sue|0)))DG.drops.push({x:e.x+(Math.random()-.5)*40,y:e.y+(Math.random()-.5)*40,k})});hardDrops(e)}
 function swing(){const d=DG,p=d.p,st=d.st;if(d.pb){pbFire();return}if(p.cd>0)return;if(d.gt&&gatherSwing())return;p.cd=st.cd;p.swing=.18;
  let tgt=null,best=1e9;d.en.forEach(e=>{const dd=Math.hypot(e.x-p.x,e.y-p.y);if(dd<best){best=dd;tgt=e}});
  const w=WEAP[rp().weap]||WEAP.escoba;
@@ -1151,7 +1151,7 @@ function dgDraw(){const d=DG,g=d.g,D=d.D,p=d.p,t=d.t;
 function endRun(why){const d=DG;if(!d||d.state!=='play')return;if(d.net&&d.net.mode==='duel')return;d.state='end';
  if(d.net&&d.net.mode==='coop'&&d.net.role==='h'){rSet(netRef('end'),{why,xp:d.xp,coins:d.coins,kills:d.kills,loot:d.loot,b:d.bossK||0}).catch(()=>{});netCleanup()}
  const keep=why==='dead'||why==='flee'?.5:1;const loot={};Object.entries(d.loot).forEach(([k,v])=>{const n=Math.floor(v*keep);if(n)loot[k]=n});const coins=Math.floor(d.coins*keep);
- const r=rp(),lv0=r.lvl;let xp=d.xp;addXP(xp,1);const ups=r.lvl-lv0;stAdd('k',d.kills);if(d.bossK)stAdd('b',Math.min(3,d.bossK));if(why==='dead')stAdd('d',1);if(why==='win')stAdd('w',1);if(d.D.tower)stMax('tw',Math.max(0,(d.floor||1)-(d.doorOpen?0:1)));if(d.D.waves)stMax('zi',d.room+(d.doorOpen?1:0));
+ const r=rp(),lv0=r.lvl;let xp=d.xp;addXP(xp,1);const ups=r.lvl-lv0;stAdd('k',d.kills);if(d.bossK)stAdd('b',Math.min(3,d.bossK));if(why==='dead')stAdd('d',1);if(why==='win'){stAdd('w',1);bzMark(d.D)}if(d.D.tower)stMax('tw',Math.max(0,(d.floor||1)-(d.doorOpen?0:1)));if(d.D.waves)stMax('zi',d.room+(d.doorOpen?1:0));
  Object.entries(loot).forEach(([k,v])=>S.loot[k]=Math.min(9999,(S.loot[k]||0)+v));S.loot=Object.assign({},S.loot);
  const cg=earn(coins);const lostC=Math.round(coins*coinMult())-cg;hud();scheduleSave();if(lostC>0)setTimeout(capToast,1500);
  const t=d.D.gather?'🎒 Regresaste con tus materiales':why==='win'?'🏆 ¡Mazmorra completada!':why==='dead'?'💀 Caíste…':why==='flee'?'🏃 Huiste':'🚪 Saliste con tu botín';
@@ -1734,8 +1734,8 @@ function musTickDungeon(boss){const spb=60/(boss?118:72)/2;while(musNext<ac.curr
   if([2,5,7].includes(st)&&Math.random()<.8)musNote(hz(ch[(st+bar)%3]+24),t,spb*2.4,'triangle',.028);
   musNext+=spb;musStep++}}
 
-/* ======================= NIVEL (hasta 25) Y XP ======================= */
-const MAXLV=25;
+/* ======================= NIVEL (hasta 100) Y XP ======================= */
+const MAXLV=100;
 function addXP(n,quiet){n=Math.round(n*(evOn('doblexp')?2:1)*compXP()*wXP());if(n<=0)return 0;S.pxp=Math.min(99999,(S.pxp||0)+n);const r=rp();if(r.lvl>=MAXLV){r.xp=0;hud();return n}
  r.xp+=n;let ups=0;while(r.lvl<MAXLV&&r.xp>=xpNeed(r.lvl)&&ups<3){r.xp-=xpNeed(r.lvl);r.lvl++;r.sp+=3;ups++}if(r.lvl>=MAXLV)r.xp=0;else if(r.xp>=xpNeed(r.lvl))r.xp=xpNeed(r.lvl)-1;
  if(ups&&!quiet){coin();setTimeout(coin,180);toast('⬆️ ¡Subiste a nivel '+r.lvl+'! +'+ups*3+' puntos de habilidad')}hud();scheduleSave();return n}
@@ -2970,11 +2970,11 @@ function darkDraw(g){const d=DG,D=d.D,p=d.p;if(!D.dark)return;if(!d.dk){d.dk=doc
  // ojos que brillan en la oscuridad
  d.en.forEach(e=>{if(lit(e))return;const E=EN[e.k];if(!E)return;const a=.55+.35*Math.sin(d.t*3+e.id);g.save();g.globalCompositeOperation='lighter';g.fillStyle=E.stalk||E.behind?'rgba(255,50,80,'+a+')':D.fog?'rgba(220,255,90,'+a+')':'rgba(255,255,255,'+a*.8+')';const r=Math.max(2.5,e.r*.11),gp=e.r*.22,y=e.y-e.r*(E.stalk?1.15:.9);g.beginPath();g.arc(e.x-gp,y,r,0,7);g.arc(e.x+gp,y,r,0,7);g.fill();g.restore()});
  if(d.scare>0){g.fillStyle='rgba(255,255,255,'+Math.min(.85,d.scare*2.4)+')';g.fillRect(0,0,d.AW,d.AH)}}
-function xDraw(g){const d=DG;splatLate(g);if(d.pb)pbDraw(g);aimDraw(g);darkDraw(g)}
+function xDraw(g){const d=DG;splatLate(g);hardAura(g);if(d.pb)pbDraw(g);aimDraw(g);darkDraw(g)}
 function splatLate(g){}
 function xHubCards(){const el=$('#dlist');if(!el)return;el.insertAdjacentHTML('beforebegin','<div class="row"><button class="btn alt" id="d-gat" style="flex:1">⛏️ Recolectar</button><button class="btn alt" id="d-cft" style="flex:1">🔨 Taller</button></div>');$('#d-gat').onclick=openGather;$('#d-cft').onclick=()=>openCraft();
  el.insertAdjacentHTML('beforeend','<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;border:2px solid #ff4fd8;border-radius:12px;padding:8px;margin-top:6px"><div><b>🎨 Arena de pintura</b> <span class="tag" style="font-size:10px">NUEVO</span><div class="soft" style="font-size:12px">Shooter en vivo de 2 a 4 jugadores, o practica con bots · tus victorias: '+(ST().pa||0)+'</div></div><button class="btn" data-d="pb" style="min-height:44px;padding:4px 16px;background:#ff4fd8">Jugar</button></div>');
- const zr=ST().zi||0;el.querySelectorAll('[data-d]').forEach(b=>{const D=DUNG[+b.dataset.d];if(D&&D.waves){const s=b.parentElement.querySelector('.soft');if(s)s.textContent='Aguanta oleadas en equipo, jefe cada 5 · tu récord: '+zr+' oleadas'}if(D&&D.horror){const s=b.parentElement.querySelector('.soft');if(s)s.textContent='Nivel '+D.lvl+'+ · solo con linterna · Jefe: El Acechador'}})}
+ const zr=ST().zi||0;el.querySelectorAll('[data-d]').forEach(b=>{const D=DUNG[+b.dataset.d];if(D&&D.waves){const s=b.parentElement.querySelector('.soft');if(s)s.textContent='Aguanta oleadas en equipo, jefe cada 5 · tu récord: '+zr+' oleadas'}if(D&&D.horror){const s=b.parentElement.querySelector('.soft');if(s)s.textContent='Nivel '+D.lvl+'+ · solo con linterna · Jefe: El Acechador'}if(D&&D.hard){const s=b.parentElement.querySelector('.soft');const ok=hardUnlocked();if(s)s.textContent=(ok?'':'🔒 Vence a los 8 jefes normales ('+BASE8.filter(bzHas).length+'/8) · ')+'Nivel '+D.lvl+'+ · jefe corrupto · lleva pociones'+(bzHas(D.id)?' · ✅ vencido':'');if(!ok){b.dataset.lock='1';b.textContent='🔒';b.classList.add('alt')}}if(D&&!D.hard&&BASE8.includes(D.id)&&bzHas(D.id)){const s=b.parentElement.querySelector('.soft');if(s)s.textContent+=' · ✅ jefe vencido'}});if(!hardUnlocked())el.insertAdjacentHTML('beforeend','<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;border:2px solid var(--gold);border-radius:12px;padding:8px"><div><b>🗝️ Llave del Vacío</b><div class="soft" style="font-size:12px">Entra ya a las Mazmorras II sin vencer a los 8 jefes</div></div><button class="btn" data-key="1" style="min-height:44px;padding:4px 14px;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">US$2.49</button></div>')}
 
 // ---------- 2) Arena de pintura (PvP en vivo de 2 a 4, o contra bots) ----------
 const PAINT={id:'pinta',n:'Arena de pintura',lvl:1,en:[],boss:null,duel:1,floor:['#2f3a4a','#34404f'],wall:'#1a2230',light:'255,120,220',coins:[0,0]};
@@ -3437,7 +3437,7 @@ function gatherSwing(){const d=DG,p=d.p,n=gatherNear();if(!n)return false;const 
  for(let i=0;i<6;i++)d.fx.push({x:n.x,y:n.y-20,vx:(Math.random()-.5)*300,vy:-Math.random()*250,t:0,col});
  snd(N[2]==='h'?260:520,.06,N[2]==='h'?'triangle':'square',.05);
  if(n.hp<=0){n.ok=false;try{localStorage.setItem(gKey(d.gt.z,n.i),String(Date.now()+N[4]*60000))}catch(e){}
-  const extra=lv>N[3]?1:0;N[5].forEach(([k,a,b])=>{let q=a+Math.floor(Math.random()*(b-a+1));if(q>0)q+=extra*(Math.random()<.5?1:0);if(q>0){d.loot[k]=(d.loot[k]||0)+q;dmgNum(n.x,n.y-50-(Math.random()*20),'+'+q+' '+LOOT[k][0],'#5fe0b5')}});
+  const extra=(lv>N[3]?1:0)+(Math.random()<.02*(rp().rec|0)?1:0);N[5].forEach(([k,a,b])=>{let q=a+Math.floor(Math.random()*(b-a+1));if(q>0)q+=extra*(Math.random()<.5?1:0);if(q>0){d.loot[k]=(d.loot[k]||0)+q;dmgNum(n.x,n.y-50-(Math.random()*20),'+'+q+' '+LOOT[k][0],'#5fe0b5')}});
   d.xp+=N[1]*2;coin();for(let i=0;i<12;i++)d.fx.push({x:n.x,y:n.y-20,vx:(Math.random()-.5)*400,vy:(Math.random()-.5)*400,t:0,col})}
  return true}
 function gatherTick(dt){const d=DG;d.gt.nodes.forEach(n=>{n.shk=Math.max(0,(n.shk||0)-dt);if(!n.ok&&gReady(d.gt.z,n.i)){n.ok=true;n.hp=NODE[n.t][1]}});
@@ -3534,3 +3534,28 @@ const PREM1={tl_cel:['🌟','Herramientas celestiales','Hacha y pico al máximo 
 const hasP=k=>(S.prem||[]).includes(k);
 TUTO.splice(4,0,['⛏️','Recolecta y craftea','En Más → <b>Bosque y Mina</b> talas, minas y juntas materiales. En el <b>Taller</b> creas herramientas, armas, armaduras y pociones que no se venden en ninguna tienda.',null]);
 function premRow(k){const v=PREM1[k],own=hasP(k);return '<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center;border:2px solid var(--gold);border-radius:12px;padding:6px"><span style="font-size:24px">'+v[0]+'</span><span><b>'+v[1]+'</b><div class="soft" style="font-size:12px">'+v[2]+'</div></span><button class="btn" data-pk="'+k+'" style="min-height:40px;padding:2px 12px;'+(own?'':'background:linear-gradient(90deg,#ff4fd8,#8a5cff)')+'"'+(own?' disabled':'')+'>'+(own?'¡Ya lo tienes!':'US$'+v[3])+'</button></div>'}
+
+/* ======================= v42: FASE 2 — NIVEL 100, SUERTE Y RECOLECCIÓN, MAZMORRAS II ======================= */
+ACH.push(['lv50','Héroe de la ciudad','Llega a nivel 50',s=>rp().lvl>=50,'Héroe'],['lv75','Campeón legendario','Llega a nivel 75',s=>rp().lvl>=75,'Campeón legendario'],['lv100','Inmortal','Llega a nivel 100',s=>rp().lvl>=100,'Inmortal 👑'],
+ ['x8','Vencedor del Vacío','Derrota a los 8 jefes corruptos de Mazmorras II',s=>(s.bz||[]).filter(k=>k.startsWith('x_')).length>=8,'Vencedor del Vacío']);
+// botín exclusivo del modo difícil
+Object.assign(LOOT,{esencia_x:['Esencia corrupta',150],fragmento:['Fragmento del vacío',300]});
+// equipo del Vacío (Taller)
+Object.assign(WEAP,{c_vacio:['Hoja del Vacío',12000,82,.42,100,'#8a3cff','m','wide','galaxia','zap'],vaciosw:['Guadaña del Rey del Vacío',0,95,.45,110,'#b066ff','m','wide','galaxia','zap']});
+WALIAS.c_vacio='espada';Object.assign(WPREM,{vaciosw:['4.99','+15% XP']});
+Object.assign(ARMR,{c_vacioarm:['Armadura del Vacío',15000,30,'#6a2cff']});
+Object.assign(CRAFT_W,{c_vacio:{fragmento:5,esencia_x:10,diamante:3}});Object.assign(CRAFT_A,{c_vacioarm:{fragmento:6,esencia_x:12,c_obs_req:0}});delete CRAFT_A.c_vacioarm.c_obs_req;
+// las 8 mazmorras normales tienen su versión corrupta
+const BASE8=['cloaca','mina','boveda','pantano','volcan','cripta','glaciar','abismo'];
+BASE8.forEach(id=>{const D=DUNG.find(x=>x.id===id);if(!D||!EN[D.boss])return;const B=EN[D.boss],bk=D.boss+'_x';
+ EN[bk]=Object.assign({},B,{n:B.n+' corrupto',hp:B.hp*4,dmg:B.dmg*2,xp:B.xp*4,col:shade(B.col,.55),drop:(B.drop||[]).concat([['fragmento',1]])});if(MONX[D.boss])MONX[bk]=MONX[D.boss];
+ DUNG.push({id:'x_'+id,n:'💀 '+D.n+' II',lvl:Math.max(30,D.lvl+25),en:D.en,boss:bk,floor:D.floor.map(c=>shade(c,.6)),wall:shade(D.wall,.5),light:'190,80,255',coins:[D.coins[0]*3,D.coins[1]*3],hard:2.4,base:id})});
+const bzHas=id=>(S.bz||[]).includes(id);
+const hardUnlocked=()=>BASE8.every(bzHas)||(S.prem||[]).includes('llave_vacio');
+function hardDrops(e){const d=DG;if(!d||!d.D.hard)return;const E=EN[e.k];if(Math.random()<.3*(1+.015*(rp().sue|0)))d.drops.push({x:e.x,y:e.y,k:'esencia_x'});if(E.boss)for(let i=0;i<2;i++)d.drops.push({x:e.x+(i?30:-30),y:e.y,k:'fragmento'})}
+// al ganar una mazmorra se guarda que venciste a su jefe
+function bzMark(D){if(!D||D.tower||D.waves||D.gather||D.duel)return;if(!bzHas(D.id)){S.bz=(S.bz||[]).concat([D.id]);if(D.id.startsWith('x_'))toast('💀 ¡Venciste a '+EN[D.boss].n+'!');else if(BASE8.every(bzHas))setTimeout(()=>toast('💀 ¡Desbloqueaste las Mazmorras II!'),1500)}}
+function hardAura(g){const d=DG;if(!d||!d.D.hard)return;g.save();g.globalCompositeOperation='lighter';d.en.forEach(e=>{const r=e.r*1.6,gr=g.createRadialGradient(e.x,e.y,e.r*.4,e.x,e.y,r);gr.addColorStop(0,'rgba(140,40,255,.25)');gr.addColorStop(1,'rgba(140,40,255,0)');g.fillStyle=gr;g.fillRect(e.x-r,e.y-r,r*2,r*2)});g.restore()}
+// extras de pago de la Fase 2
+PREM1.llave_vacio=['🗝️','Llave del Vacío','Entra a las Mazmorras II sin tener que vencer antes a los 8 jefes.','2.49'];
+NEWS.unshift(['2026-11-29','💀 Mazmorras II y nivel 100',['El nivel máximo sube de 25 a 100, con títulos al llegar a 50, 75 y 100.','Nuevas habilidades: Suerte (más botín y monedas) y Recolección (más materiales).','Mazmorras II: versiones corruptas de las 8 mazmorras, con jefes 4 veces más fuertes, triple de XP y botín exclusivo (Esencia corrupta y Fragmento del vacío). Se desbloquean al vencer a los 8 jefes normales.','Equipo del Vacío en el Taller: Hoja del Vacío y Armadura del Vacío.']]);

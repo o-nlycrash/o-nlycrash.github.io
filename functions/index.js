@@ -33,6 +33,9 @@ const PACKS = {
   // recolección y taller
   tl_cel: { coins: 0, cents: 299, name: "Herramientas celestiales", item: "tl_cel" },
   alq_maestro: { coins: 0, cents: 199, name: "Maestro alquimista", item: "alq_maestro" },
+  // mazmorras II
+  llave_vacio: { coins: 0, cents: 249, name: "Llave del Vacío", item: "llave_vacio" },
+  w_vaciosw: { coins: 0, cents: 499, name: "Arma: Guadaña del Rey del Vacío", item: "w_vaciosw" },
   // estelas y auras
   tr_hielo: { coins: 0, cents: 199, name: "Aura de hielo", item: "tr_hielo" },
   tr_arcoiris: { coins: 0, cents: 199, name: "Estela arcoíris", item: "tr_arcoiris" },
