@@ -372,8 +372,8 @@ function earn(n,noMult){n=Math.round(n*(noMult?1:coinMult()));if(n<=0)return 0;c
  if(n>full){over=Math.max(0,Math.min(Math.round((n-full)*.2),600-full,COVMAX-(S.cov||0)));if(!S.capW||S.capW!==S.cday){S.capW=S.cday;setTimeout(()=>toast('🔓 Llegaste al tope de hoy: desde ahora ganas el 20% de las monedas hasta las 7 pm'),900)}}
  S.cearn=(S.cearn||0)+full;S.cov=(S.cov||0)+over;S.coins+=full+over;return full+over}
 const sellCap=()=>{const l=earnLeft();return l>0?Math.min(600,l):Math.min(3000,Math.max(0,(COVMAX-(S.cov||0))*5))};
-const capLine=()=>'<p class="soft" style="font-size:13px">Hoy ganaste <b>'+(dailyCap()-earnLeft()).toLocaleString('es-MX')+' / '+dailyCap().toLocaleString('es-MX')+'</b> monedas jugando'+((S.cov||0)?' + <b>'+S.cov.toLocaleString('es-MX')+'</b> después del tope (al 20%)':'')+'. '+(earnLeft()?'El tope sube con tu nivel y se reinicia cada día a las 7 pm (hora del Este).':'<b>Ya pasaste el tope:</b> lo que ganes ahora vale el 20%. Si puedes, guarda tu botín para venderlo mañana.')+'</p>';
-function capToast(){toast('🔒 Ya ganaste todo lo posible hoy. Tu botín se guarda: véndelo mañana')}
+const capLine=()=>'<p class="soft" style="font-size:13px">Hoy ganaste <b>'+(dailyCap()-earnLeft()).toLocaleString('es-MX')+' / '+dailyCap().toLocaleString('es-MX')+'</b> monedas jugando'+((S.cov||0)?' + <b>'+S.cov.toLocaleString('es-MX')+'</b> después del tope (al 20%)':'')+'. '+(earnLeft()?'El tope sube con tu nivel y se reinicia en <b>'+hms((resetAt()-Date.now())/1000)+'</b> (a las '+usT(resetAt())+' hora de EE. UU.).':'<b>Ya pasaste el tope:</b> lo que ganes ahora vale el 20%. Si puedes, guarda tu botín para venderlo mañana.')+'</p>';
+function capToast(){toast('🔒 Llegaste al tope de hoy. Se reinicia en '+hms((resetAt()-Date.now())/1000)+' · tu botín se guarda')}
 // todas las compras pasan por aquí: primero guarda lo pendiente y luego la compra sola (así lo piden las reglas)
 let buying=false;
 async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu compra…');return false}
@@ -909,7 +909,7 @@ function openMemory(){open('<span class="tag">MINIJUEGO</span><h2 style="margin-
 
 /* ================= MENÚ "MÁS" ================= */
 function openMore(){open('<h2>Más cosas que hacer</h2><div class="items" id="more"></div>');
- const L=[['tuto','❓','Cómo jugar'],['vender','💰','Vender botín'],['eventos','📅','Eventos de hoy'],['inv','🎒','Mis cosas'],['pase','🎟️','Pase de temporada'],['logros','🏆','Perfil y logros'],['online','🟢','Conectados'],['afk','💤','Mi modo AFK'],['comp','🦋','Compañeros'],['jefe','🌍','Jefe mundial'],['entrenadores','🥊','Batallas de bichos'],['vehiculos','🛵','Vehículos'],['emotes','😀','Emotes'],['stadium','⚽','Fútbol en vivo'],['map','🗺️','Mapa'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones'],['bichos','🐛','Bichos'],['retos','🎮','Juegos'],['dungeon','⚔️','Mazmorras'],['armory','🗡️','Armería'],['stadium','⚽','Estadio'],['house','🏠','Mi casa'],['visit','🏘️','Visitar casas'],['pet',S.pet?'🐾':'🍼',S.pet?'Mi mascota':'Adoptar'],['gym','💪','Gimnasio'],['family','👨‍👩‍👧','Familia'],['rank','📊','Ranking'],['me','👤','Mi perfil'],['vote','🏛️','Votación'],['shop','🛍️','Tienda']];
+ const L=[['tuto','❓','Cómo jugar'],['vender','💰','Vender botín'],['eventos','📅','Próximos eventos'],['inv','🎒','Mis cosas'],['pase','🎟️','Pase de temporada'],['logros','🏆','Perfil y logros'],['online','🟢','Conectados'],['afk','💤','Mi modo AFK'],['comp','🦋','Compañeros'],['jefe','🌍','Jefe mundial'],['entrenadores','🥊','Batallas de bichos'],['vehiculos','🛵','Vehículos'],['emotes','😀','Emotes'],['stadium','⚽','Fútbol en vivo'],['map','🗺️','Mapa'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones'],['bichos','🐛','Bichos'],['retos','🎮','Juegos'],['dungeon','⚔️','Mazmorras'],['armory','🗡️','Armería'],['stadium','⚽','Estadio'],['house','🏠','Mi casa'],['visit','🏘️','Visitar casas'],['pet',S.pet?'🐾':'🍼',S.pet?'Mi mascota':'Adoptar'],['gym','💪','Gimnasio'],['family','👨‍👩‍👧','Familia'],['rank','📊','Ranking'],['me','👤','Mi perfil'],['vote','🏛️','Votación'],['shop','🛍️','Tienda']];
  $('#more').innerHTML=L.map(x=>'<button class="item" data-k="'+x[0]+'" style="border:0;color:var(--ink);cursor:pointer;font:700 15px Poppins;min-height:96px"><div style="font-size:34px">'+x[1]+'</div>'+x[2]+'</button>').join('');
  $('#more').onclick=e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)}}
 
@@ -2418,13 +2418,6 @@ function coinRainTick(dt){const m=miniNow();if(!m||m[0]!=='monedas'||mode!=='cit
  CRAIN.forEach(o=>o.t+=dt);CRAIN=CRAIN.filter(o=>{if(Math.hypot(o.x-P.x,o.y-P.y)<34){const g=earn(6);if(g){coin();burst(o.x,o.y-20,'#ffc94d')}else capToast();scheduleSave();return false}return o.t<40})}
 function coinRainDraw(c,ents){CRAIN.forEach(o=>{if(!vis(o.x,o.y))return;ents.push([o.y,()=>{const b=Math.sin(T*5+o.x)*4,fall=Math.max(0,1-o.t*2)*200;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(o.x,o.y+6,9,3,0,0,7);c.fill();
  c.fillStyle='#ffc94d';c.beginPath();c.arc(o.x,o.y-10+b-fall,9,0,7);c.fill();c.fillStyle='#fff3b0';c.beginPath();c.arc(o.x-3,o.y-13+b-fall,3,0,7);c.fill()}])})}
-function openEvents(){const c=cdmx(),now=c.h*60+c.m;const st=(h,m0,m1)=>{const a=h*60+m0,b=h*60+m1;return now>=a&&now<b?'<b style="color:#5fe0b5">¡AHORA!</b>':now<a?'en '+(a-now>=60?Math.floor((a-now)/60)+' h '+((a-now)%60)+' min':(a-now)+' min'):'<span class="soft">mañana</span>'};
- const rows=[];WBH.forEach(h=>rows.push([h*60,'🌍','Jefe Mundial','Derrótenlo entre todos en 20 min. Regalo para cada uno que ayude.',fmtH(h),st(h,0,WBMIN)]));
- BHOURS.forEach(b=>rows.push([b[0]*60+b[1],b[4].split(' ')[0],b[4].slice(b[4].indexOf(' ')+1),b[5],fmtH(b[0]),st(b[0],b[1],b[2])]));
- rows.sort((a,b)=>a[0]-b[0]);const m=miniNow(),nx=MINI[(c.day*24+c.h+(c.m>=40?1:0))%MINI.length];
- open('<span class="tag">📅 EVENTOS DE HOY</span><h2 style="margin-top:8px">Horarios</h2><p class="soft">Hora del centro de México. También avisamos en la pantalla cuando empiezan.</p><div class="rk">'
-  +rows.map(r=>'<div class="rrow" style="grid-template-columns:30px minmax(0,1fr) auto;align-items:center"><span style="font-size:20px">'+r[1]+'</span><span><b>'+r[2]+'</b> · '+r[4]+'<div class="soft" style="font-size:12px">'+r[3]+'</div></span><span style="font-size:12px;text-align:right">'+r[5]+'</span></div>').join('')
-  +'</div><div class="lbl">Mini evento cada hora (de :30 a :40)</div><div class="rk"><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>'+(m?'<b style="color:#5fe0b5">¡AHORA!</b> '+m[1]+' · '+m[2]:'Siguiente: '+nx[1]+' · '+nx[2]+' (a las '+fmtH(c.m>=40?(c.h+1)%24:c.h).replace(' ',':30 ')+')')+'</span></div></div>')}
 async function wbGift(){const g=earn(400,1);addXP(300,1);S.loot=Object.assign({},S.loot,{gema:(S.loot.gema||0)+2});stAdd('wb',1);S.pts+=30;hud();scheduleSave();coin();setTimeout(coin,200);setTimeout(coin,400);
  open('<span class="tag">🎁 REGALO</span><h2 style="margin-top:8px">¡Derrotaron al Jefe Mundial!</h2><p class="soft">Gracias por ayudar. Tu regalo:</p><div class="rk"><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🪙 +'+g+' monedas</span></div><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>⭐ +300 XP</span></div><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>💎 2 Gemas (véndelas en la Joyería)</span></div><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🏆 +30 puntos para tu barrio</span></div></div><button class="btn" id="wg-ok" style="width:100%">¡Genial!</button>');$('#wg-ok').onclick=close}
 
@@ -3106,7 +3099,7 @@ function apgTick(dt){const cur=window.__apg!==undefined?'test':apgDay(),act=apgA
   const a=Math.random()*7;m.x=CX+Math.cos(a)*900;m.y=CY+Math.sin(a)*900;m.cd=8}}
 function apgStart(){APG.on=true;APG.cyc=window.__apg!==undefined?'test':apgDay();APG.gen=[0,0,0,0];APG.helped=0;APG.caught=0;const a=Math.random()*7;APG.m={x:P.x+Math.cos(a)*700,y:P.y+Math.sin(a)*700,cd:4,mv:0};
  if(rdb&&uid){try{APG.un=rOnValue(rRef(rdb,'apg/'+APG.cyc),s=>{const v=s.val()||{};for(let i=0;i<4;i++)APG.gen[i]=Math.max(APG.gen[i],v['g'+i]||0)})}catch(e){}}
- const b=document.createElement('div');b.style.cssText='position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(20,8,20,.85);color:#ffe14d;font:800 13px Poppins;padding:6px 14px;border-radius:999px;border:2px solid #ff3b5c;pointer-events:none;white-space:nowrap';$('#app').append(b);APG.banner=b;
+ const b=document.createElement('div');b.style.cssText='position:absolute;top:100px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(20,8,20,.85);color:#ffe14d;font:800 13px Poppins;padding:6px 14px;border-radius:999px;border:2px solid #ff3b5c;pointer-events:none;white-space:nowrap';$('#app').append(b);APG.banner=b;
  scream(0);setMusic('dungeon');toast('🔌 ¡APAGÓN! Repara los 4 generadores ⚡ y no dejes que te atrape La Sombra')}
 function apgEnd(won){if(APG.un){try{APG.un()}catch(e){}APG.un=null}if(APG.banner){APG.banner.remove();APG.banner=null}APG.on=false;APG.m=null;if(!DG)setMusic('city');
  if(won){const g=APG.helped?earn(150):0;if(APG.helped)stAdd('ap',1);hud();scheduleSave();coin();setTimeout(coin,200);toast(APG.helped?'💡 ¡Volvió la luz! +'+g+' monedas por ayudar':'💡 ¡Los vecinos repararon los generadores y volvió la luz!')}
@@ -3164,3 +3157,40 @@ function smoothRemote(o,dt,st){if(!o)return st;const now=performance.now();
  const age=Math.min(.14,(now-(st.rt||now))/1000),tx=o.x+(st.vx||0)*age,ty=o.y+(st.vy||0)*age;
  if(st.x===undefined||Math.hypot(tx-st.x,ty-st.y)>240){st.x=tx;st.y=ty}else{const k=Math.min(1,dt*16);st.x+=(tx-st.x)*k;st.y+=(ty-st.y)*k}
  return st}
+
+/* ======================= v27: RELOJ DE EE. UU., REINICIO DE MONEDAS Y PRÓXIMOS EVENTOS ======================= */
+const usFmt=new Intl.DateTimeFormat('es-MX',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',hour12:true});
+const usDayFmt=new Intl.DateTimeFormat('es-MX',{timeZone:'America/New_York',weekday:'long'});
+let myFmt=null;try{myFmt=new Intl.DateTimeFormat('es-MX',{hour:'numeric',minute:'2-digit',hour12:true})}catch(e){}
+const usT=ms=>usFmt.format(new Date(ms)).replace(/\s?a\.\s?m\./i,' am').replace(/\s?p\.\s?m\./i,' pm');
+const myT=ms=>myFmt?myFmt.format(new Date(ms)).replace(/\s?a\.\s?m\./i,' am').replace(/\s?p\.\s?m\./i,' pm'):'';
+const sameTZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone==='America/New_York'}catch(e){return true}})();
+const resetAt=()=>(DAYN()+1)*864e5;// las monedas diarias se reinician a la medianoche UTC
+const hms=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const leftTxt=ms=>{const s=Math.max(0,Math.round((ms-Date.now())/1000));if(s<60)return'en '+s+' s';const m=Math.round(s/60);return m<60?'en '+m+' min':'en '+Math.floor(m/60)+' h '+(m%60?m%60+' min':'')};
+// lista de lo que viene en las próximas 24 horas
+function upcoming(){const now=Date.now(),L=[],c=cdmx(),base=c.day*864e5+6*3600e3;// medianoche CDMX en hora real
+ for(let dd=0;dd<2;dd++){const b=base+dd*864e5;
+  WBH.forEach(h=>L.push({t:b+h*3600e3,e:b+h*3600e3+WBMIN*60e3,ic:'🌍',n:'Jefe Mundial',d:'Derrótenlo entre todos en la plaza. Regalo para cada uno que ayude.'}));
+  BHOURS.forEach(x=>L.push({t:b+x[0]*3600e3+x[1]*60e3,e:b+x[0]*3600e3+x[2]*60e3,ic:x[4].split(' ')[0],n:x[4].slice(x[4].indexOf(' ')+1),d:x[5]}))}
+ // mini eventos: cada hora de :30 a :40 (los próximos 3)
+ let h0=Math.floor((now-6*3600e3)/3600e3);let k=0;for(let i=0;i<6&&k<3;i++){const hs=(h0+i)*3600e3+6*3600e3,t=hs+30*60e3;if(t+10*60e3<now)continue;const day=Math.floor((hs-6*3600e3)/864e5),hh=(h0+i)%24;const m=MINI[(day*24+((hh%24)+24)%24)%MINI.length];L.push({t,e:t+10*60e3,ic:m[1].split(' ')[0],n:m[1].slice(m[1].indexOf(' ')+1),d:m[2]});k++}
+ // apagón: cada 3 días del juego, de las 21:00 a las 24:00 del juego (3 minutos reales)
+ let d=apgDay();let n2=0;while(n2<2&&d<apgDay()+40){if(d%3===0){const t=d*1440000+21*60000,e=(d+1)*1440000;if(e>now){L.push({t,e,ic:'🔌',n:'Apagón',d:'Se va la luz: reparen los 4 generadores y que no los atrape La Sombra.'});n2++}}d++}
+ // evento especial del día (events.json)
+ const ev=EVENT&&EVENT.evento;if(ev&&ev.desde&&ev.hasta){const t=Date.parse(ev.desde),e=Date.parse(ev.hasta);if(e>now)L.push({t,e,ic:'🎉',n:ev.titulo||'Evento especial',d:ev.texto||ev.desc||''})}
+ return L.filter(x=>x.e>now&&x.t<now+864e5).sort((a,b)=>a.t-b.t)}
+function openEvents(){const draw=()=>{const now=Date.now(),L=upcoming(),el=$('#ev-l');if(!el)return false;
+  $('#ev-us').textContent=usT(now);$('#ev-rst').textContent=hms((resetAt()-now)/1000);
+  el.innerHTML=L.map(x=>{const on=now>=x.t;return'<div class="rrow" style="grid-template-columns:30px minmax(0,1fr) auto;align-items:center'+(on?';border:2px solid var(--mint);border-radius:12px;padding:6px':'')+'"><span style="font-size:20px">'+x.ic+'</span><span><b>'+esc(x.n)+'</b> · '+usT(x.t)+' 🇺🇸'+(!sameTZ?' <span class="soft" style="font-size:12px">(tu hora: '+myT(x.t)+')</span>':'')+'<div class="soft" style="font-size:12px">'+esc(x.d)+'</div></span><span style="font-size:12px;text-align:right;white-space:nowrap">'+(on?'<b style="color:#5fe0b5">¡AHORA!</b><br><span class="soft">termina '+leftTxt(x.e)+'</span>':leftTxt(x.t))+'</span></div>'}).join('')||'<p class="soft">No hay eventos en las próximas horas.</p>';return true};
+ open('<span class="tag">📅 PRÓXIMOS EVENTOS</span><h2 style="margin-top:8px">Horarios</h2>'
+  +'<div class="rk"><div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span style="font-size:22px">🇺🇸</span><span><b>Hora de EE. UU.</b><div class="soft" style="font-size:12px">Hora del Este (Nueva York, Miami). Todos los horarios del juego usan este reloj.</div></span><b id="ev-us" style="font-size:20px;white-space:nowrap"></b></div>'
+  +(!sameTZ?'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span style="font-size:22px">📍</span><span><b>Tu hora</b><div class="soft" style="font-size:12px">La de tu celular</div></span><b id="ev-me" style="font-size:16px;white-space:nowrap"></b></div>':'')
+  +'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span style="font-size:22px">🔄</span><span><b>Reinicio de monedas diarias</b><div class="soft" style="font-size:12px">Hoy ganaste '+(dailyCap()-earnLeft()).toLocaleString('es-MX')+' de '+dailyCap().toLocaleString('es-MX')+'. Se reinicia a las '+usT(resetAt())+' 🇺🇸'+(!sameTZ?' ('+myT(resetAt())+' tu hora)':'')+'</div></span><b id="ev-rst" style="font-size:18px;color:var(--gold);white-space:nowrap"></b></div></div>'
+  +'<div class="lbl">Lo que viene (próximas 24 horas)</div><div class="rk" id="ev-l"></div><p class="soft" style="font-size:12px">También te avisamos en la pantalla cuando empieza cada uno.</p>');
+ const tick=()=>{if(!draw())return;const me=$('#ev-me');if(me)me.textContent=myT(Date.now());setTimeout(tick,1000)};tick()}
+// barrita fija arriba: reinicio de monedas, hora de EE. UU. y el siguiente evento
+(()=>{const st=document.createElement('style');st.textContent='#evb{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:6;display:none;gap:6px;align-items:center;background:rgba(28,19,40,.82);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;font:700 11.5px Poppins,sans-serif;color:var(--ink);white-space:nowrap;cursor:pointer;max-width:96%;overflow:hidden}#evb b{color:var(--gold)}#mis{top:100px}@media (min-width:700px){#evb{top:76px}}';document.head.append(st);
+ const b=document.createElement('button');b.id='evb';b.setAttribute('aria-label','Próximos eventos y reinicio de monedas');b.onclick=()=>{snd();openEvents()};$('#app').append(b);
+ setInterval(()=>{const xp=$('#xpb');const show=xp&&getComputedStyle(xp).display!=='none'&&mode==='city';b.style.display=show?'flex':'none';if(!show)return;const now=Date.now(),L=upcoming(),nx=L.find(x=>x.t>now)||null,on=L.find(x=>x.t<=now);
+  b.innerHTML='<span>🔄 <b>'+hms((resetAt()-now)/1000)+'</b></span><span>· 🇺🇸 '+usT(now)+'</span><span>· '+(on?on.ic+' ¡'+esc(on.n)+' ahora!':nx?nx.ic+' '+esc(nx.n)+' '+leftTxt(nx.t):'📅 Eventos')+'</span>'},1000)})();
