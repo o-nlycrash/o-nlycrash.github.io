@@ -64,6 +64,10 @@ N3 = json.loads(json.dumps(O)); N3["updated"] = TS; r0 = N3.get("rpg") or {}
 if r0: r0["xp"] = r0.get("xp", 0) + 5
 N3["st"] = {"k": 5, "d": 1}; N3["pxp"] = 50; N3["tit"] = "fund"; N3["jx"] = dict(N3.get("jx", {})); N3["cp"] = ["mariposa"]; N3["cpo"] = "mariposa"
 cases.append({"expectation": "ALLOW", "functionMocks": mocks, "request": {"auth": {"uid": UID}, "path": "/databases/(default)/documents/__t/full3", "method": "create", "time": TS, "resource": {"data": {"n": N3, "o": O2, "w": "full"}}}})
+N4 = json.loads(json.dumps(O)); N4["updated"] = TS; r4 = N4.get("rpg")
+if r4: r4["lvl"] = r4.get("lvl", 1) + 1; r4["sp"] = r4.get("sp", 0) + 3; r4["xp"] = 3
+N4["st"] = {"k": 40, "b": 1, "w": 1, "d": 1}; N4["pxp"] = 900; N4["loot"] = dict(N4.get("loot", {})); N4["loot"]["moco"] = 3
+cases.append({"expectation": "ALLOW", "functionMocks": mocks, "request": {"auth": {"uid": UID}, "path": "/databases/(default)/documents/__t/full4", "method": "create", "time": TS, "resource": {"data": {"n": N4, "o": O2, "w": "full"}}}})
 r = call("https://firebaserules.googleapis.com/v1/projects/%s:test" % P,
          {"source": {"files": [{"name": "firestore.rules", "content": rules}]}, "testSuite": {"testCases": cases}})
 for c, t in zip(cases, r.get("testResults", [])):

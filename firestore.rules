@@ -24,18 +24,23 @@ service cloud.firestore {
     }
     function rpg0() { return {'lvl':1,'xp':0,'sp':0,'fue':0,'vel':0,'def':0,'vid':0,'weap':'escoba','armr':'ropa','weaps':['escoba'],'armrs':['ropa']}; }
     function validRpg(r, o) {
-      return r.lvl is int && r.lvl <= 200 && r.lvl >= o.lvl && r.lvl - o.lvl <= 3
-        && r.xp is int && r.xp >= 0 && r.sp is int && r.sp >= 0
-        && r.sp - o.sp <= (r.lvl - o.lvl) * 3
-        && r.fue is int && r.vel is int && r.def is int && r.vid is int
-        && r.fue >= 0 && r.vel >= 0 && r.def >= 0 && r.vid >= 0
-        && r.fue <= 50 && r.vel <= 50 && r.def <= 50 && r.vid <= 50
-        && (r.fue + r.vel + r.def + r.vid + r.sp) <= (r.lvl - 1) * 3
-        && r.weaps.size() <= 24 && r.armrs.size() <= 5
-        && r.weap in r.weaps && r.armr in r.armrs
-        && r.weaps.hasAll(o.weaps) && r.armrs.hasAll(o.armrs)
-        && r.get('sk', []).size() <= 12 && r.get('sk', []).hasAll(o.get('sk', [])) && r.get('eq', []).size() <= 3;
+      let rk = r.diff(o).affectedKeys();
+      return (!rk.hasAny(['lvl','xp','sp','fue','vel','def','vid'])
+          || (r.lvl is int && r.lvl <= 200 && r.lvl >= o.lvl && r.lvl - o.lvl <= 3
+            && r.xp is int && r.xp >= 0 && r.sp is int && r.sp >= 0
+            && r.sp - o.sp <= (r.lvl - o.lvl) * 3
+            && r.fue is int && r.vel is int && r.def is int && r.vid is int
+            && r.fue >= 0 && r.vel >= 0 && r.def >= 0 && r.vid >= 0
+            && r.fue <= 50 && r.vel <= 50 && r.def <= 50 && r.vid <= 50
+            && (r.fue + r.vel + r.def + r.vid + r.sp) <= (r.lvl - 1) * 3))
+        && (!rk.hasAny(['weaps','armrs','weap','armr','sk','eq'])
+          || (r.weaps.size() <= 24 && r.armrs.size() <= 5
+            && r.weap in r.weaps && r.armr in r.armrs
+            && r.weaps.hasAll(o.weaps) && r.armrs.hasAll(o.armrs)
+            && r.get('sk', []).size() <= 12 && r.get('sk', []).hasAll(o.get('sk', [])) && r.get('eq', []).size() <= 3))
+        && rk.hasOnly(['lvl','xp','sp','fue','vel','def','vid','weaps','armrs','weap','armr','sk','eq']);
     }
+
     // ===== Economía =====
     // una lista creció exactamente en 1 elemento al final
     function grewOne(nl, ol) { return nl.size() == ol.size() + 1 && nl == ol.concat([nl[nl.size() - 1]]); }
@@ -143,10 +148,14 @@ service cloud.firestore {
     function stOk(n, o) {
       let a = n.get('st', {});
       let b = o.get('st', {});
+      let sk = a.diff(b).affectedKeys();
       return a is map && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d','ar'])
-        && inc(a, b, 'k', 3000) && inc(a, b, 'b', 30) && inc(a, b, 'w', 2) && inc(a, b, 'tw', 150) && inc(a, b, 'c', 5)
-        && inc(a, b, 'tr', 1) && inc(a, b, 'fw', 1) && inc(a, b, 'wb', 1) && inc(a, b, 'd', 2) && inc(a, b, 'ar', 3);
+        && (!('k' in sk) || inc(a, b, 'k', 3000)) && (!('b' in sk) || inc(a, b, 'b', 30)) && (!('w' in sk) || inc(a, b, 'w', 2))
+        && (!('tw' in sk) || inc(a, b, 'tw', 150)) && (!('c' in sk) || inc(a, b, 'c', 5)) && (!('tr' in sk) || inc(a, b, 'tr', 1))
+        && (!('fw' in sk) || inc(a, b, 'fw', 1)) && (!('wb' in sk) || inc(a, b, 'wb', 1)) && (!('d' in sk) || inc(a, b, 'd', 2))
+        && (!('ar' in sk) || inc(a, b, 'ar', 3));
     }
+
     function extras2Ok(n, o, ak) {
       let rd = n.get('rd', {});
       return (!('tit' in ak) || (n.tit is string && n.tit.size() <= 12))
