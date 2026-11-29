@@ -24,7 +24,8 @@ const MAX_COMPRAS_DIA = 3;          // protección para menores / compras por er
 const MAX_CENTAVOS_DIA = 5000;      // máximo $50 USD al día por cuenta
 
 const opts = { region: "us-central1", secrets: [STRIPE_KEY], maxInstances: 5 };
-const stripeClient = () => require("stripe")(STRIPE_KEY.value());
+// Managed Payments pide la versión de API 2025-03-31.basil o más nueva
+const stripeClient = () => require("stripe")(STRIPE_KEY.value(), { apiVersion: "2025-03-31.basil" });
 
 function needAccount(req) {
   if (!req.auth) throw new HttpsError("unauthenticated", "Entra a tu cuenta.");
