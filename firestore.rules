@@ -79,17 +79,14 @@ service cloud.firestore {
       let fBuy = nf.size() > ofu.size();
       let petBuy = o.get('pet', null) == null && n.get('pet', null) != null;
       let famNew = n.get('fam', '') != o.get('fam', '') && n.get('fam', '') != '';
-      let np = n.get('pacc', []);
-      let op = o.get('pacc', []);
-      let paccBuy = np.size() > op.size();
+      let paccBuy = n.get('pacc', []).size() > o.get('pacc', []).size();
       // redes: cada día nuevo se regalan 3; lo demás se paga (los paquetes salen a 9+ monedas por red)
-      let netPaid = n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0);
-      let netBuy = netPaid > 0;
+      let netBuy = n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0) > 0;
       return [accBuy, wBuy, aBuy, fBuy, petBuy, famNew, paccBuy, netBuy].removeAll([false]).size() <= 1
         && (!accBuy || (grewOne(n.owned, o.owned) && spent >= {'gorra':100,'mono':90,'flor':110,'gorrolana':120,'bandana':140,'lentes':150,'audif':250,'chef':250,'sombrero':300,'gafasneon':350,'orejasgato':400,'mochila':500,'cuernos':600,'aureola':600,'mascara':700,'corona':800,'casco':900,'capa':2500,'alas':3500,'aura':4500,'diamante':9000}[n.owned[n.owned.size() - 1]]))
         && (!wBuy || (grewOne(nr.weaps, orr.weaps) && spent >= {'daga':120,'bate':300,'espada':500,'nunchaku':900,'hacha':1200,'lanza':2000,'guadana':3200,'fuego':4500,'katana':9000,'martillo':15000,'honda':150,'bumeran':700,'arco':1000,'shuriken':2400,'ballesta':3800,'varita':6000,'confeti':11000,'trueno':18000}[nr.weaps[nr.weaps.size() - 1]]))
-        && (!paccBuy || (grewOne(np, op) && spent >= {'mono':80,'panuelo':100,'collar':120,'gorrito':150,'lentesp':200,'capita':400,'coronita':900,'alitas':1200}[np[np.size() - 1]]))
-        && (!netBuy || (netPaid <= 50 && spent >= netPaid * 9))
+        && (!paccBuy || paccOk(n.get('pacc', []), o.get('pacc', []), spent))
+        && (!netBuy || netsOk(n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0), spent))
         && (!aBuy || (grewOne(nr.armrs, orr.armrs) && spent >= {'cuero':300,'hierro':1500,'oro':5000,'diamante':14000}[nr.armrs[nr.armrs.size() - 1]]))
         && (!fBuy || (ofu.size() == 0 && nf == ['cama','planta','silla'])
             || (grewOne(nf, ofu) && spent >= {'cama':120,'sillon':90,'mesa':60,'silla':30,'tele':180,'planta':45,'alfombra':75,'lampara':60,'estante':105,'refri':150,'consola':400,'pecera':450,'neon':600,'dj':2000,'trofeo':1500,'jacuzzi':2800,'trono':5000}[nf[nf.size() - 1]]))
@@ -97,6 +94,10 @@ service cloud.firestore {
         && (!famNew || spent >= 200
             || get(/databases/$(database)/documents/families/$(n.fam)).data.owner != request.auth.uid);
     }
+    function paccOk(np, op, spent) {
+      return grewOne(np, op) && spent >= {'mono':80,'panuelo':100,'collar':120,'gorrito':150,'lentesp':200,'capita':400,'coronita':900,'alitas':1200}[np[np.size() - 1]];
+    }
+    function netsOk(paid, spent) { return paid <= 50 && spent >= paid * 9; }
     // Guardado del personaje (con variables para no pasar el límite de 1,000 operaciones de Firebase)
     function playerUpdOk(n, o) {
       let nr = n.rpg;
