@@ -225,7 +225,7 @@ function step(o,sp,dt){const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d<3)
 
 /* ---------- dibujar ---------- */
 let W=0,H=0,DPR=1,cam={x:CX,y:CY},zoom=1,T=0,mode='intro';
-function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;zoom=Math.max(.8,Math.min(1.4,W/420))}
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;zoom=W>=700?Math.max(1,Math.min(1.3,H/640)):Math.max(.8,Math.min(1.4,W/420))}
 new ResizeObserver(resize).observe(cv);resize();
 function drawHouse(c,h){const own=PL[h.id],mine=S.plot===h.id,col=['#ffd9cc','#e9d2ff','#cfe7ff','#dff3d2'][h.bar];
  c.fillStyle='rgba(0,0,0,.28)';rr(c,h.x+8,h.y+10,h.w,h.h,10);c.fill();
@@ -282,7 +282,7 @@ function draw(){
   blockHouses(bx,by).forEach(h=>ents.push([h.y+h.h,()=>drawHouse(c,h)]));blockTrees(bx,by).forEach(t=>ents.push([t.y,()=>tree(c,t)]))}
  walkers.forEach(b=>{if(!vis(b.x,b.y))return;ents.push([b.y,()=>drawChar(c,b.x,b.y,1,b.L,T+b.x,b.mov,b.dir,b.n,0)]);if(b.pet)ents.push([b.pet.fy,()=>drawPetOut(c,b.pet,b.pet.fx,b.pet.fy,T,b.pet.mv)])});
  jobEnts(c,ents);bichoEnts(c,ents);liveEnts(c,ents);
- if(mode==='city'){const L2=Object.assign({},S.look,MS?{uni:MS.job}:{});ents.push([P.y,()=>{const vv=S.vh&&vehMult()>1&&P.mov;if(vv)drawVeh(c,S.vh,P.x,P.y,P.dir,T);drawWithEmote(c,P.x,P.y-(vv?6:0),1.1,L2,T,vv?0:P.mov,P.dir,S.name+(S.job&&JOBS[S.job]?' '+JOBS[S.job].ic:''),1,MYE.e,MYE.et,rp().lvl,S.tit)}]);wbDraw(c,ents);compEnts(c,ents);ents.push([1e9,()=>copMarks(c)]);petEnts(c,ents)}
+ if(mode==='city'){const L2=Object.assign({},S.look,MS?{uni:MS.job}:{});ents.push([P.y,()=>{const vv=S.vh&&vehMult()>1&&P.mov;if(vv)drawVeh(c,S.vh,P.x,P.y,P.dir,T);drawWithEmote(c,P.x,P.y-(vv?6:0),1.1,L2,T,vv?0:P.mov,P.dir,S.name+(S.job&&JOBS[S.job]?' '+JOBS[S.job].ic:''),1,MYE.e,MYE.et,rp().lvl,S.tit)}]);wbDraw(c,ents);if(WBS.on&&(WBS.sw>0||(WBS.pr&&WBS.pr.length)||(WBS.nm&&WBS.nm.length)))ents.push([P.y+1,()=>wbFx(c)]);compEnts(c,ents);ents.push([1e9,()=>copMarks(c)]);petEnts(c,ents)}
  ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
  jobOver(c);
  // nubes de día, oscuridad de noche y luces
@@ -353,7 +353,7 @@ async function flushSave(force){clearTimeout(saveTimer);while(saving){try{await 
    Las monedas compradas con dinero real NO cuentan para el tope. Las reglas de Firestore revisan lo mismo. */
 const DAYN=()=>Math.floor(Date.now()/864e5);
 function dayRoll(){const d=DAYN();if((S.cday||0)<d){S.cday=d;S.cearn=0;if((S.nets||0)<10){S.nets=Math.min(13,(S.nets||0)+3)}}}
-function dailyCap(){const l=Math.min(rp().lvl,60);return Math.floor((800+20*l)*(10+(has('capa')?1:0)+(has('diamante')?2:0))/10)}
+function dailyCap(){const l=Math.min(rp().lvl,60);return Math.floor((1500+80*l)*(10+(has('capa')?1:0)+(has('diamante')?2:0))/10)}
 function earnLeft(){dayRoll();return Math.max(0,dailyCap()-(S.cearn||0))}
 // suma monedas ganadas jugando (con bonificación) sin pasar el tope del día; devuelve lo que sí se cobró
 function earn(n,noMult){n=Math.round(n*(noMult?1:coinMult()));const g=Math.max(0,Math.min(n,earnLeft(),600));S.cearn=(S.cearn||0)+g;S.coins+=g;return g}
@@ -1922,8 +1922,15 @@ const wbActive=()=>{const dw=new Date().getUTCDay();return dw===0||dw===6||evOn(
 let WBS={hp:WB.max,on:false,sub:null,dmg:0,hitT:0,claim:false};
 function wbStart(){if(!rdb||WBS.sub||!wbActive())return;WBS.on=true;const R=rRef(rdb,'wb/'+wbWeek()+'/hp');
  WBS.sub=rOnValue(R,s=>{const v=s.val();if(v===null){rTx(R,cur=>cur===null?WB.max:cur).catch(()=>{});return}WBS.hp=v;if(v<=0)wbReward()})}
-function wbAct(){if(!WBS.on||WBS.hp<=0)return null;if(Math.hypot(P.x-WB.x,P.y-WB.y)>230)return null;return{id:'wb',label:'⚔️ Mantén: atacar al Jefe Mundial',hold:dt=>{WBS.hitT-=dt;if(WBS.hitT>0)return;WBS.hitT=.45;const st=pStats(),dmg=Math.min(380,Math.round(st.dmg*2.2*(.8+Math.random()*.4)));
+function wbAct(){if(!WBS.on||WBS.hp<=0)return null;if(Math.hypot(P.x-WB.x,P.y-WB.y)>230)return null;return{id:'wb',label:'⚔️ Mantén: atacar con '+((WEAP[rp().weap]||WEAP.escoba)[0]),hold:dt=>{WBS.hitT-=dt;if(WBS.hitT>0)return;const st=pStats(),wk=rp().weap,w=WEAP[wk]||WEAP.escoba;WBS.hitT=Math.max(.3,st.cd);const crit=Math.random()<st.crit,dmg=Math.min(380,Math.round(st.dmg*2.2*(.8+Math.random()*.4)*(crit?1.6:1)));P.dir=WB.x>=P.x?1:-1;WBS.sw=.22;if(w[6]==='r')(WBS.pr=WBS.pr||[]).push({x:P.x+P.dir*20,y:P.y-34,t:0,col:w[5]});(WBS.nm=WBS.nm||[]).push({x:WB.x+(Math.random()-.5)*120,y:WB.y-90,v:dmg,c:crit,t:0});
   rTx(rRef(rdb,'wb/'+wbWeek()+'/hp'),cur=>cur===null?null:Math.max(0,cur-dmg)).then(r=>{if(r.committed){WBS.dmg+=dmg;burst(WB.x+(Math.random()-.5)*100,WB.y-60,'#ffc94d');snd(400,.05,'square',.04);rSet(rRef(rdb,'wb/'+wbWeek()+'/d/'+uid),{v:WBS.dmg,n:S.name,b:S.barrio}).catch(()=>{});if(Math.random()<.15)addXP(5,1)}}).catch(()=>{})}}}
+function wbFx(c){const dt=1/60,wk=rp().weap,w=WEAP[wk]||WEAP.escoba;WBS.sw=Math.max(0,(WBS.sw||0)-dt);const face=Math.atan2(WB.y-30-(P.y-30),WB.x-P.x);
+ if(WBS.sw>0){const k=1-WBS.sw/.22;c.save();c.translate(P.x,P.y-30);
+  if(w[6]==='r'){c.translate(Math.cos(face)*22,Math.sin(face)*22);drawWIcon(c,wk,0,0,.8)}
+  else{c.rotate(face-1+k*2.2);c.fillStyle=w[5];c.beginPath();c.roundRect(12,-4,Math.min(70,w[4]*.5),8,4);c.fill();c.fillStyle='#5a3a2a';c.fillRect(4,-5,12,10)}c.restore();
+  if(w[6]==='m'){c.strokeStyle='rgba(255,255,255,'+(WBS.sw/.22*.7)+')';c.lineWidth=8;c.beginPath();c.arc(P.x,P.y-30,Math.min(80,w[4]*.6),face-1.1,face+1.1);c.stroke()}}
+ WBS.pr=(WBS.pr||[]).filter(p=>{p.t+=dt;const dx=WB.x-p.x,dy=WB.y-40-p.y,d=Math.hypot(dx,dy)||1;p.x+=dx/d*700*dt;p.y+=dy/d*700*dt;c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,6,0,7);c.fill();c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(p.x,p.y,2.5,0,7);c.fill();return d>40&&p.t<1.5});
+ WBS.nm=(WBS.nm||[]).filter(n=>{n.t+=dt;c.save();c.globalAlpha=Math.max(0,1-n.t);c.font='900 '+(n.c?26:20)+'px Poppins,sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#1c1328';const tx=(n.c?'¡'+n.v+'!':''+n.v);c.strokeText(tx,n.x,n.y-n.t*50);c.fillStyle=n.c?'#ff5d5d':'#ffc94d';c.fillText(tx,n.x,n.y-n.t*50);c.restore();return n.t<1})}
 function wbDraw(c,ents){if(!WBS.on||!vis(WB.x,WB.y,300))return;ents.push([WB.y+60,()=>{const t=T,dead=WBS.hp<=0;c.save();c.translate(WB.x,WB.y);if(dead)c.globalAlpha=.3;
  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(0,70,120,24,0,0,7);c.fill();const b=Math.sin(t*2)*6;
  c.fillStyle='#3a1d4a';c.beginPath();c.ellipse(0,-10+b,110,90,0,0,7);c.fill();c.fillStyle='#5a2a6a';c.beginPath();c.ellipse(-30,-40+b,60,40,0,0,7);c.fill();
