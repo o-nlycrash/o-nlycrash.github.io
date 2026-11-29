@@ -286,7 +286,7 @@ function draw(){
  for(let by=by0;by<=by1;by++)for(let bx=bx0;bx<=bx1;bx++){if(isCore(bx,by)||!BMAP.has(bx+','+by))continue;if(Math.max(Math.abs(bx-1.5),Math.abs(by-1.5))>RING+1.6)continue;fetchBlockPlots(bx,by);
   blockHouses(bx,by).forEach(h=>ents.push([h.y+h.h,()=>drawHouse(c,h)]));blockTrees(bx,by).forEach(t=>ents.push([t.y,()=>tree(c,t)]))}
  walkers.forEach(b=>{if(!vis(b.x,b.y))return;ents.push([b.y,()=>drawChar(c,b.x,b.y,1,b.L,T+b.x,b.mov,b.dir,b.n,0)]);if(b.pet)ents.push([b.pet.fy,()=>drawPetOut(c,b.pet,b.pet.fx,b.pet.fy,T,b.pet.mv)])});
- apgEnts(c,ents);vnEnts(c,ents);{const xt=xmTree(c);if(xt)ents.push(xt)}jobEnts(c,ents);bichoEnts(c,ents);afkEnts(c,ents);liveEnts(c,ents);if(mode==='city')trailEnts(c,ents);
+ apgEnts(c,ents);vnEnts(c,ents);{const xt=xmTree(c);if(xt)ents.push(xt)}vmEnts(c,ents);plEnts(c,ents);jobEnts(c,ents);bichoEnts(c,ents);afkEnts(c,ents);liveEnts(c,ents);if(mode==='city')trailEnts(c,ents);
  if(mode==='city'){const L2=Object.assign({},S.look,raceL(),{wp:rp().weap},MS?{uni:MS.job}:{});ents.push([P.y,()=>{const vv=S.vh&&vehMult()>1&&P.mov;if(vv)drawVeh(c,S.vh,P.x,P.y,P.dir,T);drawWithEmote(c,P.x,P.y-(vv?6:0),1.1,L2,T,vv?0:P.mov,P.dir,S.name+(S.job&&JOBS[S.job]?' '+JOBS[S.job].ic:''),1,MYE.e,MYE.et,rp().lvl,S.tit);sayDraw(c,P.x,P.y,uid)}]);wbDraw(c,ents);coinRainDraw(c,ents);if(WBS.on&&(WBS.sw>0||(WBS.pr&&WBS.pr.length)||(WBS.nm&&WBS.nm.length)))ents.push([P.y+1,()=>wbFx(c)]);compEnts(c,ents);qEnts(c,ents);ents.push([1e9,()=>copMarks(c)]);petEnts(c,ents)}
  ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
  jobOver(c);
@@ -311,7 +311,7 @@ function draw(){
 
 /* ---------- bucle y controles ---------- */
 let last=performance.now(),near=null;const keys={};let JOY=null,ACT={down:false,cur:null};
-function computeAct(){let a=apgAct()||jobAct()||copAct()||wbAct()||vnAct()||qAct()||bichoAct()||liveAct()||afkAct();if(a)return a;
+function computeAct(){let a=apgAct()||jobAct()||copAct()||wbAct()||vmAct()||plAct()||vnAct()||qAct()||bichoAct()||liveAct()||afkAct();if(a)return a;
  let n=null,bd=80;BLD.concat([{k:'stadium',n:'Estadio',door:STAD.door}]).forEach(b=>{const d=Math.hypot(P.x-b.door[0],P.y-b.door[1]);if(d<bd){bd=d;n=b}});
  if(n)return{id:'d'+n.k,label:'Entrar: '+n.n,fn:()=>go(n.k)};
  const bx=Math.floor(P.x/BS),by=Math.floor(P.y/BS);if(!isCore(bx,by))for(const h of blockHouses(bx,by)){if(Math.hypot(P.x-h.door[0],P.y-h.door[1])<60){const o=PL[h.id];
@@ -437,7 +437,7 @@ function open(html){if(MUST.on&&!/PASO OBLIGATORIO|YA TENGO CUENTA/.test(html))s
 function close(force){if(MUST.on&&force!==true)return;M.classList.remove('on');pkStop();stopLive();JOY=null;roomLeave()}
 M.addEventListener('pointerdown',e=>{if(e.target===M)close()});
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
-function go(k){if(k==='tuto'){openTuto(0);return}if(k==='historias'){openStoryHub();return}if(k==='raza'){openRace();return}if(k==='diario'){openDaily();return}if(k==='navidad'){openXmas();return}if(k==='libro'){openBook();return}if(k==='jugadores'){openPlayers();return}if(k==='bosque'){openGather();return}if(k==='taller'){openCraft();return}if(k==='guia'){openGuide();return}if(k==='news'){openNews();return}if(k==='lab'){openTrainers();return}if(JOBPLACE[k]){openJob(JOBPLACE[k]);return}const f=({comp:()=>{open('<span class="tag">🦋 COMPAÑEROS</span><h2 style="margin-top:8px">Tus mascotas compañeras</h2><div id="cpw"></div>');const box=$('#cpw');const re=()=>{box.innerHTML='';box.append(openComp(re))};re()},afk:openAfkSet,vender:openSell,eventos:openEvents,inv:openInv,online:openOnline,pase:openPass,logros:openMe,jefe:openWorldBoss,entrenadores:openTrainers,vehiculos:()=>openShop('veh'),armory:openArmory,empleo:openEmpleo,trabajo:openTrabajo,joyeria:openSell,kiosko:()=>openShop('redes'),panaderia:openBakery,map:openMap,bichos:openBichos,dungeon:openDungeons,vote:openVote,stadium:openFutLobbies,emotes:()=>openEmotes(),shop:openShop,rank:()=>openRank2(),me:openMe,retos:openRetos,house:()=>openHouse(uid,S.name),visit:openVisit,pet:openPet,gym:openGym,family:openFamily,more:openMore,catch:openCatch,memory:openMemory})[k];if(f)f()}
+function go(k){if(k==='tuto'){openTuto(0);return}if(k==='historias'){openStoryHub();return}if(k==='raza'){openRace();return}if(k==='diario'){openDaily();return}if(k==='guerra'){openWar();return}if(k==='creador'){openCreator();return}if(k==='navidad'){openXmas();return}if(k==='libro'){openBook();return}if(k==='jugadores'){openPlayers();return}if(k==='bosque'){openGather();return}if(k==='taller'){openCraft();return}if(k==='guia'){openGuide();return}if(k==='news'){openNews();return}if(k==='lab'){openTrainers();return}if(JOBPLACE[k]){openJob(JOBPLACE[k]);return}const f=({comp:()=>{open('<span class="tag">🦋 COMPAÑEROS</span><h2 style="margin-top:8px">Tus mascotas compañeras</h2><div id="cpw"></div>');const box=$('#cpw');const re=()=>{box.innerHTML='';box.append(openComp(re))};re()},afk:openAfkSet,vender:openSell,eventos:openEvents,inv:openInv,online:openOnline,pase:openPass,logros:openMe,jefe:openWorldBoss,entrenadores:openTrainers,vehiculos:()=>openShop('veh'),armory:openArmory,empleo:openEmpleo,trabajo:openTrabajo,joyeria:openSell,kiosko:()=>openShop('redes'),panaderia:openBakery,map:openMap,bichos:openBichos,dungeon:openDungeons,vote:openVote,stadium:openFutLobbies,emotes:()=>openEmotes(),shop:openShop,rank:()=>openRank2(),me:openMe,retos:openRetos,house:()=>openHouse(uid,S.name),visit:openVisit,pet:openPet,gym:openGym,family:openFamily,more:openMore,catch:openCatch,memory:openMemory})[k];if(f)f()}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 async function openVote(){
@@ -912,7 +912,7 @@ function openMemory(){open('<span class="tag">MINIJUEGO</span><h2 style="margin-
 
 /* ================= MENÚ "MÁS" ================= */
 function openMore(){open('<h2>Más cosas que hacer</h2><div class="items" id="more"></div>');
- const L=[['news','📰','Novedades'+(newsUnseen()?' 🔴':'')],['guia','📖','Guía'],['historias','💞','Historias y amor'],['raza','🧬','Mi raza'],['diario','🎁','Diario'],...(isXmas()?[['navidad','🎄','Navidad']]:[]),...(NORANK.includes(uid)?[['jugadores','👥','Jugadores (creador)']]:[]),['bosque','⛏️','Bosque y Mina'],['taller','🔨','Taller'],['tuto','❓','Cómo jugar'],['vender','💰','Vender botín'],['eventos','📅','Próximos eventos'],['inv','🎒','Mis cosas'],['pase','🎟️','Pase de temporada'],['logros','🏆','Perfil y logros'],['online','🟢','Conectados'],['afk','💤','Mi modo AFK'],['comp','🦋','Compañeros'],['jefe','🌍','Jefe mundial'],['entrenadores','🥊','Batallas de bichos'],['vehiculos','🛵','Vehículos'],['emotes','😀','Emotes'],['stadium','⚽','Fútbol en vivo'],['map','🗺️','Mapa'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones'],['bichos','🐛','Bichos'],['retos','🎮','Juegos'],['dungeon','⚔️','Mazmorras'],['armory','🗡️','Armería'],['stadium','⚽','Estadio'],['house','🏠','Mi casa'],['visit','🏘️','Visitar casas'],['pet',S.pet?'🐾':'🍼',S.pet?'Mi mascota':'Adoptar'],['gym','💪','Gimnasio'],['family','👨‍👩‍👧','Familia'],['rank','📊','Ranking'],['me','👤','Mi perfil'],['vote','🏛️','Votación'],['shop','🛍️','Tienda']];
+ const L=[['news','📰','Novedades'+(newsUnseen()?' 🔴':'')],['guia','📖','Guía'],['historias','💞','Historias y amor'],['raza','🧬','Mi raza'],['diario','🎁','Diario'],...(isXmas()?[['navidad','🎄','Navidad']]:[]),...(NORANK.includes(uid)?[['creador','🎬','Panel del creador']]:[]),['guerra','⚔️','Guerra de barrios'],['bosque','⛏️','Bosque y Mina'],['taller','🔨','Taller'],['tuto','❓','Cómo jugar'],['vender','💰','Vender botín'],['eventos','📅','Próximos eventos'],['inv','🎒','Mis cosas'],['pase','🎟️','Pase de temporada'],['logros','🏆','Perfil y logros'],['online','🟢','Conectados'],['afk','💤','Mi modo AFK'],['comp','🦋','Compañeros'],['jefe','🌍','Jefe mundial'],['entrenadores','🥊','Batallas de bichos'],['vehiculos','🛵','Vehículos'],['emotes','😀','Emotes'],['stadium','⚽','Fútbol en vivo'],['map','🗺️','Mapa'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones'],['bichos','🐛','Bichos'],['retos','🎮','Juegos'],['dungeon','⚔️','Mazmorras'],['armory','🗡️','Armería'],['stadium','⚽','Estadio'],['house','🏠','Mi casa'],['visit','🏘️','Visitar casas'],['pet',S.pet?'🐾':'🍼',S.pet?'Mi mascota':'Adoptar'],['gym','💪','Gimnasio'],['family','👨‍👩‍👧','Familia'],['rank','📊','Ranking'],['me','👤','Mi perfil'],['vote','🏛️','Votación'],['shop','🛍️','Tienda']];
  $('#more').innerHTML=L.map(x=>'<button class="item" data-k="'+x[0]+'" style="border:0;color:var(--ink);cursor:pointer;font:700 15px Poppins;min-height:96px"><div style="font-size:34px">'+x[1]+'</div>'+x[2]+'</button>').join('');
  $('#more').onclick=e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)}}
 
@@ -1153,7 +1153,7 @@ function dgDraw(){const d=DG,g=d.g,D=d.D,p=d.p,t=d.t;
 function endRun(why){const d=DG;if(!d||d.state!=='play')return;if(d.net&&d.net.mode==='duel')return;d.state='end';
  if(d.net&&d.net.mode==='coop'&&d.net.role==='h'){rSet(netRef('end'),{why,xp:d.xp,coins:d.coins,kills:d.kills,loot:d.loot,b:d.bossK||0}).catch(()=>{});netCleanup()}
  const keep=why==='dead'||why==='flee'?.5:1;const loot={};Object.entries(d.loot).forEach(([k,v])=>{const n=Math.floor(v*keep);if(n)loot[k]=n});const coins=Math.floor(d.coins*keep);
- const r=rp(),lv0=r.lvl;let xp=d.xp;addXP(xp,1);const ups=r.lvl-lv0;stAdd('k',d.kills);if(d.bossK)stAdd('b',Math.min(3,d.bossK));if(why==='dead')stAdd('d',1);if(why==='win'){stAdd('w',1);bzMark(d.D)}if(d.D.tower)stMax('tw',Math.max(0,(d.floor||1)-(d.doorOpen?0:1)));if(d.D.waves)stMax('zi',d.room+(d.doorOpen?1:0));
+ const r=rp(),lv0=r.lvl;let xp=d.xp;addXP(xp,1);const ups=r.lvl-lv0;stAdd('k',d.kills);if(d.bossK){stAdd('b',Math.min(3,d.bossK));warAdd(3*Math.min(3,d.bossK))}if(why==='dead')stAdd('d',1);if(why==='win'){stAdd('w',1);bzMark(d.D);if(!d.D.duel&&!d.D.gather&&!d.pb)warAdd(5)}if(d.D.tower)stMax('tw',Math.max(0,(d.floor||1)-(d.doorOpen?0:1)));if(d.D.waves)stMax('zi',d.room+(d.doorOpen?1:0));
  Object.entries(loot).forEach(([k,v])=>S.loot[k]=Math.min(9999,(S.loot[k]||0)+v));S.loot=Object.assign({},S.loot);
  const cg=earn(coins);const lostC=Math.round(coins*coinMult())-cg;hud();scheduleSave();if(lostC>0)setTimeout(capToast,1500);
  const t=d.D.gather?'🎒 Regresaste con tus materiales':why==='win'?'🏆 ¡Mazmorra completada!':why==='dead'?'💀 Caíste…':why==='flee'?'🏃 Huiste':'🚪 Saliste con tu botín';
@@ -2418,7 +2418,7 @@ function coinRainTick(dt){const m=miniNow();if(!m||m[0]!=='monedas'||mode!=='cit
  CRAIN.forEach(o=>o.t+=dt);CRAIN=CRAIN.filter(o=>{if(Math.hypot(o.x-P.x,o.y-P.y)<34){const g=earn(6);if(g){coin();burst(o.x,o.y-20,'#ffc94d')}else capToast();scheduleSave();return false}return o.t<40})}
 function coinRainDraw(c,ents){CRAIN.forEach(o=>{if(!vis(o.x,o.y))return;ents.push([o.y,()=>{const b=Math.sin(T*5+o.x)*4,fall=Math.max(0,1-o.t*2)*200;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(o.x,o.y+6,9,3,0,0,7);c.fill();
  c.fillStyle='#ffc94d';c.beginPath();c.arc(o.x,o.y-10+b-fall,9,0,7);c.fill();c.fillStyle='#fff3b0';c.beginPath();c.arc(o.x-3,o.y-13+b-fall,3,0,7);c.fill()}])})}
-async function wbGift(){const g=earn(400,1);addXP(lvX(300),1);S.loot=Object.assign({},S.loot,{gema:(S.loot.gema||0)+2});stAdd('wb',1);S.pts+=30;hud();scheduleSave();coin();setTimeout(coin,200);setTimeout(coin,400);
+async function wbGift(){const g=earn(400,1);warAdd(10);addXP(lvX(300),1);S.loot=Object.assign({},S.loot,{gema:(S.loot.gema||0)+2});stAdd('wb',1);S.pts+=30;hud();scheduleSave();coin();setTimeout(coin,200);setTimeout(coin,400);
  try{localStorage.setItem('oc-wb-last',JSON.stringify({t:Date.now(),g}))}catch(e){}toast('🎁 ¡Derrotaron al Jefe Mundial! +'+g+' monedas, +300 XP, 2 gemas y +30 puntos');
  const show=()=>{if(M.classList.contains('on')||DG){setTimeout(show,1500);return}wbGiftShow(g)};setTimeout(show,DG?0:600)}
 function wbGiftShow(g){
@@ -4098,7 +4098,7 @@ const qTxt=(P0,q)=>{const x=P0.find(y=>y[0]===q[0]);return x?x[3]+' '+x[2].repla
 function dlyClaim(i){const D=dlyGen();const q=i==='w'?D.w.q:D.q[i];if(!q||q[3]||qProg(q)<q[1])return;q[3]=1;let c,x;
  if(i==='w'){c=earn(lvC(800),1);x=lvX(500);addXP(x,1);eggGive(Math.random()<.3?2:1,'de la misión semanal')}else{c=earn(lvC(150),1);x=lvX(100);addXP(x,1)}
  if(i!=='w'&&!D.all&&D.q.every(y=>y[3])){D.all=1;eggGive(Math.random()<.25?1:0,'por completar las 3 misiones del día')}
- PG().dly=D;scheduleSave();coin();toast('✅ +'+c+' monedas · +'+x+' XP');openDaily()}
+ PG().dly=D;warAdd(2);scheduleSave();coin();toast('✅ +'+c+' monedas · +'+x+' XP');openDaily()}
 // ---------- tienda del día ----------
 const SHPOOL=[['diamante',3,600],['cuarzo',5,500],['oro',8,450],['p_vida',3,120],['p_fuerza',2,160],['p_escudo',2,200],['p_suerte',2,260],['resina',8,120],['hongo',6,200],['esencia_x',3,900,30],['fragmento',1,1200,30],['egg1',1,900],['egg2',1,2500,20]];
 function shopToday(){const r=srand(DAYN()*13+7),pool=SHPOOL.filter(x=>!x[3]||rp().lvl>=x[3]).slice(),L=[];while(L.length<4&&pool.length)L.push(pool.splice(Math.floor(r()*pool.length),1)[0]);return L}
@@ -4138,3 +4138,62 @@ function xmTree(c){if(!isXmas()||mode!=='city')return null;const x=CX+135,y=CY+2
 function xmWB(c){if(!isXmas())return;c.save();c.translate(WB.x,WB.y);const b=Math.sin(T*2)*6;c.fillStyle='#d6283c';c.beginPath();c.moveTo(-70,-80+b);c.quadraticCurveTo(10,-210+b,90,-150+b);c.lineTo(70,-80+b);c.closePath();c.fill();c.fillStyle='#fff';rr(c,-80,-92+b,160,22,11);c.fill();c.beginPath();c.arc(92,-150+b,16,0,7);c.fill();
  c.beginPath();c.ellipse(0,40+b,70,36,0,0,Math.PI);c.fill();c.restore()}
 NEWS.unshift(['2026-11-29','🎁 Diario y Navidad',['Racha diaria: entra cada día por monedas; el día 7 da huevo raro.','3 misiones diarias y 1 semanal con monedas, XP y huevos (Más → Diario).','Tienda del día con ofertas que cambian cada día.','🎄 En diciembre: nieve, árbol en la plaza, Jefe Mundial vestido de Santa y calendario de regalos del 1 al 25 (el día 1 te da un gorro navideño para siempre).']]);
+
+/* ======================= v48: VECINO DEL MES, VOTACIONES Y GUERRA DE BARRIOS ======================= */
+const CFG={vm:null,poll:null,loaded:0};
+async function cfgLoad(){try{const d=await getDoc(doc(db,'ciudad','config'));const v=d.exists()?d.data():{};CFG.vm=v.vm||null;CFG.poll=v.poll||null;CFG.loaded=Date.now()}catch(e){}}
+setTimeout(cfgLoad,4000);setInterval(cfgLoad,5*60000);
+const isMe=()=>NORANK.includes(uid);
+// ---------- vecino del mes (aparece en la plaza) ----------
+const VMP={x:0,y:0,set:0};
+function vmPos(){if(!VMP.set){let x=CX-150,y=CY+60;if(!okPos(x,y)){const p=freeNear(x,y,150);x=p[0];y=p[1]}VMP.x=x;VMP.y=y;VMP.set=1}return VMP}
+function vmEnts(c,ents){const v=CFG.vm;if(!v||mode!=='city')return;const p=vmPos();if(!vis(p.x,p.y))return;ents.push([p.y,()=>{const g=c.createRadialGradient(p.x,p.y-40,4,p.x,p.y-40,60);g.addColorStop(0,'rgba(255,201,77,.35)');g.addColorStop(1,'rgba(255,201,77,0)');c.fillStyle=g;c.beginPath();c.arc(p.x,p.y-40,60,0,7);c.fill();
+ drawChar(c,p.x,p.y,1.15,Object.assign({},v.l||{}),T,0,P.x>=p.x?1:-1,v.n,0);c.font='20px sans-serif';c.textAlign='center';c.fillText('⭐',p.x,p.y-104+Math.sin(T*4)*3);c.font='800 10px Poppins,sans-serif';c.fillStyle='#ffc94d';c.fillText('VECINO DEL MES',p.x,p.y-118);
+ if(v.f&&Math.hypot(P.x-p.x,P.y-p.y)<300&&!SAY['vm']&&Math.random()<.004)SAY['vm']={m:v.f,t:Date.now()};sayDraw(c,p.x,p.y,'vm')}])}
+function vmAct(){const v=CFG.vm;if(!v||mode!=='city')return null;const p=vmPos();if(Math.hypot(P.x-p.x,P.y-p.y)>70)return null;return{id:'vm',label:'⭐ '+v.n+' · Vecino del mes',fn:openVM}}
+function openVM(){const v=CFG.vm;if(!v)return;open('<span class="tag">⭐ VECINO DEL MES</span><canvas id="vm-c" width="240" height="250" style="width:120px;height:125px;display:block;margin:0 auto"></canvas><h2 style="text-align:center;margin:2px 0">'+esc(v.n)+'</h2>'+(v.f?'<p style="text-align:center;font-size:17px">“'+esc(v.f)+'”</p>':'')+'<p class="soft" style="text-align:center;font-size:13px">Cada mes @o_nlycrash elige a un vecino que aparece en la plaza… y en los videos. ¡Juega, ayuda a tu barrio y quizá el próximo seas tú!</p><button class="btn" id="vm-ok" style="width:100%">¡Qué chido!</button>');
+ drawChar($('#vm-c').getContext('2d'),120,235,2.6,v.l||{},0,0,1,'',0);$('#vm-ok').onclick=close}
+// ---------- votaciones (para las historias de los videos) ----------
+const PLP={x:0,y:0,set:0};
+function plPos(){if(!PLP.set){let x=CX+150,y=CY+130;if(!okPos(x,y)){const p=freeNear(x,y,150);x=p[0];y=p[1]}PLP.x=x;PLP.y=y;PLP.set=1}return PLP}
+const pollOn=()=>CFG.poll&&CFG.poll.open;
+const myVote=()=>{const v=PG().vt||{};return CFG.poll&&v.p===CFG.poll.id?v.c:''};
+function plEnts(c,ents){if(!pollOn()||mode!=='city')return;const p=plPos();if(!vis(p.x,p.y))return;ents.push([p.y,()=>{c.save();c.translate(p.x,p.y);c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(0,0,26,8,0,0,7);c.fill();c.fillStyle='#59a7ff';rr(c,-22,-44,44,44,8);c.fill();c.fillStyle='#2f5fb8';c.fillRect(-12,-46,24,5);c.fillStyle='#fff';c.font='22px sans-serif';c.textAlign='center';c.fillText('🗳️',0,-14);
+ if(!myVote()){c.font='22px sans-serif';c.fillText('❗',0,-62+Math.sin(T*5)*4)}c.restore()}])}
+function plAct(){if(!pollOn()||mode!=='city')return null;const p=plPos();if(Math.hypot(P.x-p.x,P.y-p.y)>70)return null;return{id:'pl',label:'🗳️ Votación: '+CFG.poll.q.slice(0,24)+'…',fn:openPoll}}
+async function pollCounts(id){try{const col=collection(db,'votos');const [a,b]=await Promise.all(['a','b'].map(c=>getCountFromServer(query(col,where('p','==',id),where('c','==',c)))));return[a.data().count,b.data().count]}catch(e){return null}}
+async function openPoll(){const P0=CFG.poll;if(!P0){toast('No hay votación abierta');return}const mv=myVote();
+ open('<span class="tag">🗳️ VOTACIÓN DE LA CIUDAD</span><h2 style="margin-top:8px">'+esc(P0.q)+'</h2><p class="soft" style="font-size:13px">Tu voto decide lo que pasa en el próximo video de @o_nlycrash. Votar te da monedas.</p><div id="pl-o"></div>'+(P0.open?'':'<p class="soft">La votación ya cerró.</p>'));
+ const render=async()=>{const n=mv||!P0.open?await pollCounts(P0.id):null;const tot=n?n[0]+n[1]:0;
+  $('#pl-o').innerHTML=['a','b'].map((k,i)=>{const pc=n&&tot?Math.round(n[i]/tot*100):0;return '<button class="btn'+(mv===k?'':' alt')+'" data-c="'+k+'" style="width:100%;margin-top:6px;position:relative;overflow:hidden" '+(mv||!P0.open?'disabled':'')+'>'+(n?'<span style="position:absolute;left:0;top:0;bottom:0;width:'+pc+'%;background:rgba(255,255,255,.18)"></span>':'')+'<span style="position:relative">'+k.toUpperCase()+') '+esc(P0[k])+(n?' · '+pc+'%':'')+(mv===k?' ✓':'')+'</span></button>'}).join('')+(n?'<p class="soft" style="text-align:center;font-size:12px">'+tot+' votos</p>':'');
+  document.querySelectorAll('#pl-o [data-c]').forEach(b=>b.onclick=()=>vote(b.dataset.c))};
+ const vote=async c=>{try{await setDoc(doc(db,'votos',P0.id+'_'+uid),{p:P0.id,c,t:serverTimestamp()});PG().vt=Object.assign({},PG().vt||{},{p:P0.id,c});const g=earn(lvC(100),1);scheduleSave();coin();toast('🗳️ ¡Votaste! +'+g+' monedas');openPoll()}catch(e){toast('Ya votaste en esta o no se pudo votar')}};
+ render()}
+let plSeen='';setInterval(()=>{try{if(pollOn()&&!myVote()&&plSeen!==CFG.poll.id&&registered&&mode==='city'&&!DG&&!M.classList.contains('on')){plSeen=CFG.poll.id;toast('🗳️ ¡Nueva votación en la plaza! Tu voto decide el próximo video')}}catch(e){}},15000);
+// ---------- panel del creador: vecino del mes y votaciones ----------
+async function cfgSave(patch){await setDoc(doc(db,'ciudad','config'),patch,{merge:true});await cfgLoad()}
+function openCreator(){if(!isMe())return;const P0=CFG.poll;
+ open('<span class="tag">🎬 PANEL DEL CREADOR</span><h2 style="margin-top:8px">Vecino del mes y votaciones</h2><div class="lbl">⭐ Vecino del mes</div><p class="soft" style="font-size:13px">'+(CFG.vm?'Ahora: <b>'+esc(CFG.vm.n)+'</b>':'Nadie todavía')+'</p><input id="cr-n" maxlength="14" placeholder="Apodo exacto del jugador"><input id="cr-f" maxlength="60" placeholder="Su frase (opcional)" style="margin-top:6px"><div class="row"><button class="btn" id="cr-vm">Poner vecino del mes</button><button class="btn alt" id="cr-vx">Quitar</button></div><p class="err" id="cr-e"></p>'+
+  '<div class="lbl">🗳️ Votación</div>'+(P0?'<p class="soft" style="font-size:13px">'+(P0.open?'🟢 Abierta':'🔴 Cerrada')+': '+esc(P0.q)+'</p><div class="row"><button class="btn alt" id="cr-pr">Ver resultados</button>'+(P0.open?'<button class="btn alt" id="cr-pc">Cerrar</button>':'')+'</div>':'')+
+  '<input id="cr-q" maxlength="80" placeholder="Pregunta (ej. ¿Qué hace Fofo?)" style="margin-top:6px"><input id="cr-a" maxlength="50" placeholder="Opción A" style="margin-top:6px"><input id="cr-b" maxlength="50" placeholder="Opción B" style="margin-top:6px"><button class="btn" id="cr-po" style="width:100%;margin-top:6px">Abrir votación nueva</button><button class="btn alt" id="cr-pl" style="width:100%;margin-top:6px">👥 Lista de jugadores</button>');
+ $('#cr-pl').onclick=openPlayers;
+ $('#cr-vm').onclick=async()=>{const n=$('#cr-n').value.trim(),e=$('#cr-e');if(n.length<3){e.textContent='Escribe el apodo';return}e.textContent='Buscando…';
+  try{const s=await getDocs(query(collection(db,'players'),where('nameLower','==',n.toLowerCase()),limit(1)));if(s.empty){e.textContent='No encontré a ese jugador';return}const v=s.docs[0].data();
+   await cfgSave({vm:{u:s.docs[0].id,n:v.name,l:v.look||{},f:cleanMsg($('#cr-f').value).slice(0,60),t:Date.now()}});toast('⭐ '+v.name+' es el vecino del mes');openCreator()}catch(x){e.textContent='Error: '+(x.code||x.message)}};
+ $('#cr-vx').onclick=async()=>{await cfgSave({vm:null});openCreator()};
+ if($('#cr-pc'))$('#cr-pc').onclick=async()=>{await cfgSave({poll:Object.assign({},P0,{open:false})});openCreator()};
+ if($('#cr-pr'))$('#cr-pr').onclick=async()=>{const n=await pollCounts(P0.id);toast(n?'A: '+n[0]+' votos · B: '+n[1]+' votos':'No se pudieron contar')};
+ $('#cr-po').onclick=async()=>{const q=$('#cr-q').value.trim(),a=$('#cr-a').value.trim(),b=$('#cr-b').value.trim();if(!q||!a||!b){toast('Llena pregunta y las 2 opciones');return}
+  await cfgSave({poll:{id:'p'+Date.now().toString(36),q,a,b,open:true,t:Date.now()}});toast('🗳️ Votación abierta');openCreator()}}
+
+// ---------- guerra semanal de barrios ----------
+const warRef=w=>rRef(rdb,'war/'+w);
+function warAdd(n){if(!rdb||!registered||!S.barrio||!n)return;rTx(rRef(rdb,'war/'+WKN()+'/'+S.barrio),v=>(v|0)+Math.min(20,n)).catch(()=>{})}
+async function openWar(){open('<span class="tag">⚔️ GUERRA DE BARRIOS</span><h2 style="margin-top:8px">Semana '+WKN()+'</h2><p class="soft" style="font-size:13px">Tu barrio gana puntos cuando completas mazmorras (+5), vences jefes (+3), ayudas contra el Jefe Mundial (+10) y cumples misiones diarias (+2). El lunes, todos los del barrio ganador reciben 500+ monedas y un huevo raro.</p><div class="rk" id="wr-l"><p class="soft">Cargando…</p></div><p class="soft" id="wr-p" style="font-size:12px"></p>');
+ try{await warClaim();const [now,prev]=await Promise.all([rGet(warRef(WKN())),rGet(warRef(WKN()-1))]);const v=now.val()||{},pv=prev.val()||{};const L=BAR.map(b=>[b,v[b.id]|0]).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...L.map(x=>x[1]));
+  $('#wr-l').innerHTML=L.map(([b,n],i)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto"><span>'+(['🥇','🥈','🥉'][i]||'4')+'</span><span><b style="color:'+b.c+'">'+b.n+(b.id===S.barrio?' (tú)':'')+'</b><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden"><div style="height:100%;width:'+n/mx*100+'%;background:'+b.c+'"></div></div></span><span>'+n.toLocaleString('es-MX')+'</span></div>').join('');
+  const pw=BAR.map(b=>[b,pv[b.id]|0]).sort((a,b)=>b[1]-a[1])[0];if(pw&&pw[1])$('#wr-p').textContent='🏆 Ganador de la semana pasada: '+pw[0].n}catch(e){$('#wr-l').innerHTML='<p class="soft">No se pudo cargar.</p>'}}
+async function warClaim(){const g=PG(),last=WKN()-1,v=g.vt||{};if((v.w|0)>=last||!S.barrio)return;g.vt=Object.assign({},v,{w:last});scheduleSave();
+ try{const s=await rGet(warRef(last));const x=s.val()||{};const win=BAR.map(b=>[b.id,x[b.id]|0]).sort((a,b)=>b[1]-a[1])[0];if(!win||!win[1]||win[0]!==S.barrio)return;const c=earn(lvC(500),1);eggGive(1,'por ganar la guerra de barrios');toast('⚔️ ¡Tu barrio ganó la guerra! +'+c+' monedas')}catch(e){}}
+setTimeout(()=>{try{if(registered)warClaim()}catch(e){}},12000);
+NEWS.unshift(['2026-11-29','⭐ Vecino del mes y votaciones',['Vecino del mes: cada mes un jugador aparece en la plaza (y en los videos de @o_nlycrash).','Votaciones en la plaza 🗳️: tu voto decide lo que pasa en el próximo video y te da monedas.','Guerra semanal de barrios: mazmorras, jefes, Jefe Mundial y misiones suman puntos para tu barrio. El barrio ganador se lleva premio.']]);

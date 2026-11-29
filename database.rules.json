@@ -185,6 +185,15 @@
           }
         }
       }
+    },
+    "war": {
+      "$wk": {
+        ".read": "auth != null",
+        "$bar": {
+          ".write": "auth != null",
+          ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() - (data.exists() ? data.val() : 0) <= 20"
+        }
+      }
     }
   }
 }
