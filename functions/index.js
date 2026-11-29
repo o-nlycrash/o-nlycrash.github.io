@@ -36,6 +36,9 @@ const PACKS = {
   // mazmorras II
   llave_vacio: { coins: 0, cents: 249, name: "Llave del Vacío", item: "llave_vacio" },
   w_vaciosw: { coins: 0, cents: 499, name: "Arma: Guadaña del Rey del Vacío", item: "w_vaciosw" },
+  // historias y amor
+  anillo_lux: { coins: 0, cents: 199, name: "Anillo de diamante", item: "anillo_lux" },
+  cita_vip: { coins: 0, cents: 149, name: "Citas VIP", item: "cita_vip" },
   // estelas y auras
   tr_hielo: { coins: 0, cents: 199, name: "Aura de hielo", item: "tr_hielo" },
   tr_arcoiris: { coins: 0, cents: 199, name: "Estela arcoíris", item: "tr_arcoiris" },

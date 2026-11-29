@@ -285,7 +285,7 @@ function draw(){
  for(let by=by0;by<=by1;by++)for(let bx=bx0;bx<=bx1;bx++){if(isCore(bx,by)||!BMAP.has(bx+','+by))continue;if(Math.max(Math.abs(bx-1.5),Math.abs(by-1.5))>RING+1.6)continue;fetchBlockPlots(bx,by);
   blockHouses(bx,by).forEach(h=>ents.push([h.y+h.h,()=>drawHouse(c,h)]));blockTrees(bx,by).forEach(t=>ents.push([t.y,()=>tree(c,t)]))}
  walkers.forEach(b=>{if(!vis(b.x,b.y))return;ents.push([b.y,()=>drawChar(c,b.x,b.y,1,b.L,T+b.x,b.mov,b.dir,b.n,0)]);if(b.pet)ents.push([b.pet.fy,()=>drawPetOut(c,b.pet,b.pet.fx,b.pet.fy,T,b.pet.mv)])});
- apgEnts(c,ents);jobEnts(c,ents);bichoEnts(c,ents);afkEnts(c,ents);liveEnts(c,ents);if(mode==='city')trailEnts(c,ents);
+ apgEnts(c,ents);vnEnts(c,ents);jobEnts(c,ents);bichoEnts(c,ents);afkEnts(c,ents);liveEnts(c,ents);if(mode==='city')trailEnts(c,ents);
  if(mode==='city'){const L2=Object.assign({},S.look,{wp:rp().weap},MS?{uni:MS.job}:{});ents.push([P.y,()=>{const vv=S.vh&&vehMult()>1&&P.mov;if(vv)drawVeh(c,S.vh,P.x,P.y,P.dir,T);drawWithEmote(c,P.x,P.y-(vv?6:0),1.1,L2,T,vv?0:P.mov,P.dir,S.name+(S.job&&JOBS[S.job]?' '+JOBS[S.job].ic:''),1,MYE.e,MYE.et,rp().lvl,S.tit);sayDraw(c,P.x,P.y,uid)}]);wbDraw(c,ents);coinRainDraw(c,ents);if(WBS.on&&(WBS.sw>0||(WBS.pr&&WBS.pr.length)||(WBS.nm&&WBS.nm.length)))ents.push([P.y+1,()=>wbFx(c)]);compEnts(c,ents);qEnts(c,ents);ents.push([1e9,()=>copMarks(c)]);petEnts(c,ents)}
  ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
  jobOver(c);
@@ -304,13 +304,13 @@ function draw(){
  c.restore();
  apgDark(c);
  // flecha a lo que sigue en la misión + joystick (en pantalla)
- weatherDraw(c);jobArrow(c);qArrow(c);
+ weatherDraw(c);jobArrow(c);qArrow(c);vnArrow(c);
  if(mode==='city'){const j=JOY;c.save();if(j){c.fillStyle='rgba(255,255,255,.13)';c.beginPath();c.arc(j.x,j.y,58,0,7);c.fill();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.arc(j.x+j.dx*58,j.y+j.dy*58,26,0,7);c.fill()}
   else if(!M.classList.contains('on')){const gx=86,gy=H-170;c.globalAlpha=.35+.1*Math.sin(T*3);c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(gx,gy,48,0,7);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(gx,gy,20,0,7);c.fill();c.globalAlpha=.6;c.font='700 12px Poppins,sans-serif';c.textAlign='center';c.fillText('Arrastra para moverte',gx+30,gy+70)}c.restore()}}
 
 /* ---------- bucle y controles ---------- */
 let last=performance.now(),near=null;const keys={};let JOY=null,ACT={down:false,cur:null};
-function computeAct(){let a=apgAct()||jobAct()||copAct()||wbAct()||qAct()||bichoAct()||liveAct()||afkAct();if(a)return a;
+function computeAct(){let a=apgAct()||jobAct()||copAct()||wbAct()||vnAct()||qAct()||bichoAct()||liveAct()||afkAct();if(a)return a;
  let n=null,bd=80;BLD.concat([{k:'stadium',n:'Estadio',door:STAD.door}]).forEach(b=>{const d=Math.hypot(P.x-b.door[0],P.y-b.door[1]);if(d<bd){bd=d;n=b}});
  if(n)return{id:'d'+n.k,label:'Entrar: '+n.n,fn:()=>go(n.k)};
  const bx=Math.floor(P.x/BS),by=Math.floor(P.y/BS);if(!isCore(bx,by))for(const h of blockHouses(bx,by)){if(Math.hypot(P.x-h.door[0],P.y-h.door[1])<60){const o=PL[h.id];
@@ -347,7 +347,7 @@ const gapNeeded=()=>Math.max(0,(S.pts>prevPts?11000:3500)-(Date.now()-lastWrite)
 function scheduleSave(){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),gapNeeded()+50)}
 async function doSave(){if(!registered||!uid)return;while(saving){try{await saving}catch(e){}}
  dayRoll();dirty=false;
- const D={look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),};
+ const D={look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),...(pgOut()?{pg:pgOut()}:{}),};
  saving=updateDoc(doc(db,'players',uid),{...D,updated:serverTimestamp()})
   .then(()=>{lastWrite=Date.now();prevPts=S.pts;try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}).catch(e=>{console.warn(e);dirty=true;try{localStorage.setItem('oc-pend-'+uid,JSON.stringify({t:Date.now(),d:D}))}catch(_){}toast('No se pudo guardar, reintentando…');if(e&&e.code==='permission-denied')getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){srvMerge(x.data());try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}}).catch(()=>{});setTimeout(scheduleSave,6000);throw e}).finally(()=>{saving=null});
  return saving}
@@ -358,7 +358,7 @@ async function flushSave(force){clearTimeout(saveTimer);while(saving){try{await 
 // si un guardado falló (sin internet, recarga, actualización), lo que no se subió queda en este aparato y se vuelve a intentar al entrar
 function pendRestore(v){try{const p=JSON.parse(localStorage.getItem('oc-pend-'+uid)||'null');if(!p||!p.d)return;const srv=tms(v.updated);
  if(p.t<=srv||Date.now()-p.t>3*86400000){localStorage.removeItem('oc-pend-'+uid);return}
- const d=p.d;for(const k in d){if(k==='rpg')S.rpg=d.rpg;else S[k]=d[k]}srvMerge(v);setTimeout(()=>{scheduleSave();toast('💾 Recuperamos tu progreso que no se había guardado')},2500)}catch(e){}}
+ const d=p.d;for(const k in d){if(k==='rpg')S.rpg=d.rpg;else S[k]=d[k]}if(d.pg)pgLoad(d.pg);srvMerge(v);setTimeout(()=>{scheduleSave();toast('💾 Recuperamos tu progreso que no se había guardado')},2500)}catch(e){}}
 /* ---------- economía: tope diario de monedas ganadas jugando ----------
    Las monedas compradas con dinero real NO cuentan para el tope. Las reglas de Firestore revisan lo mismo. */
 const DAYN=()=>Math.floor(Date.now()/864e5);
@@ -436,7 +436,7 @@ function open(html){if(MUST.on&&!/PASO OBLIGATORIO|YA TENGO CUENTA/.test(html))s
 function close(force){if(MUST.on&&force!==true)return;M.classList.remove('on');pkStop();stopLive();JOY=null;roomLeave()}
 M.addEventListener('pointerdown',e=>{if(e.target===M)close()});
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
-function go(k){if(k==='tuto'){openTuto(0);return}if(k==='bosque'){openGather();return}if(k==='taller'){openCraft();return}if(k==='guia'){openGuide();return}if(k==='news'){openNews();return}if(k==='lab'){openTrainers();return}if(JOBPLACE[k]){openJob(JOBPLACE[k]);return}const f=({comp:()=>{open('<span class="tag">🦋 COMPAÑEROS</span><h2 style="margin-top:8px">Tus mascotas compañeras</h2><div id="cpw"></div>');const box=$('#cpw');const re=()=>{box.innerHTML='';box.append(openComp(re))};re()},afk:openAfkSet,vender:openSell,eventos:openEvents,inv:openInv,online:openOnline,pase:openPass,logros:openMe,jefe:openWorldBoss,entrenadores:openTrainers,vehiculos:()=>openShop('veh'),armory:openArmory,empleo:openEmpleo,trabajo:openTrabajo,joyeria:openSell,kiosko:()=>openShop('redes'),panaderia:openBakery,map:openMap,bichos:openBichos,dungeon:openDungeons,vote:openVote,stadium:openFutLobbies,emotes:()=>openEmotes(),shop:openShop,rank:()=>openRank2(),me:openMe,retos:openRetos,house:()=>openHouse(uid,S.name),visit:openVisit,pet:openPet,gym:openGym,family:openFamily,more:openMore,catch:openCatch,memory:openMemory})[k];if(f)f()}
+function go(k){if(k==='tuto'){openTuto(0);return}if(k==='historias'){openStoryHub();return}if(k==='libro'){openBook();return}if(k==='jugadores'){openPlayers();return}if(k==='bosque'){openGather();return}if(k==='taller'){openCraft();return}if(k==='guia'){openGuide();return}if(k==='news'){openNews();return}if(k==='lab'){openTrainers();return}if(JOBPLACE[k]){openJob(JOBPLACE[k]);return}const f=({comp:()=>{open('<span class="tag">🦋 COMPAÑEROS</span><h2 style="margin-top:8px">Tus mascotas compañeras</h2><div id="cpw"></div>');const box=$('#cpw');const re=()=>{box.innerHTML='';box.append(openComp(re))};re()},afk:openAfkSet,vender:openSell,eventos:openEvents,inv:openInv,online:openOnline,pase:openPass,logros:openMe,jefe:openWorldBoss,entrenadores:openTrainers,vehiculos:()=>openShop('veh'),armory:openArmory,empleo:openEmpleo,trabajo:openTrabajo,joyeria:openSell,kiosko:()=>openShop('redes'),panaderia:openBakery,map:openMap,bichos:openBichos,dungeon:openDungeons,vote:openVote,stadium:openFutLobbies,emotes:()=>openEmotes(),shop:openShop,rank:()=>openRank2(),me:openMe,retos:openRetos,house:()=>openHouse(uid,S.name),visit:openVisit,pet:openPet,gym:openGym,family:openFamily,more:openMore,catch:openCatch,memory:openMemory})[k];if(f)f()}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 async function openVote(){
@@ -911,7 +911,7 @@ function openMemory(){open('<span class="tag">MINIJUEGO</span><h2 style="margin-
 
 /* ================= MENÚ "MÁS" ================= */
 function openMore(){open('<h2>Más cosas que hacer</h2><div class="items" id="more"></div>');
- const L=[['news','📰','Novedades'+(newsUnseen()?' 🔴':'')],['guia','📖','Guía'],['bosque','⛏️','Bosque y Mina'],['taller','🔨','Taller'],['tuto','❓','Cómo jugar'],['vender','💰','Vender botín'],['eventos','📅','Próximos eventos'],['inv','🎒','Mis cosas'],['pase','🎟️','Pase de temporada'],['logros','🏆','Perfil y logros'],['online','🟢','Conectados'],['afk','💤','Mi modo AFK'],['comp','🦋','Compañeros'],['jefe','🌍','Jefe mundial'],['entrenadores','🥊','Batallas de bichos'],['vehiculos','🛵','Vehículos'],['emotes','😀','Emotes'],['stadium','⚽','Fútbol en vivo'],['map','🗺️','Mapa'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones'],['bichos','🐛','Bichos'],['retos','🎮','Juegos'],['dungeon','⚔️','Mazmorras'],['armory','🗡️','Armería'],['stadium','⚽','Estadio'],['house','🏠','Mi casa'],['visit','🏘️','Visitar casas'],['pet',S.pet?'🐾':'🍼',S.pet?'Mi mascota':'Adoptar'],['gym','💪','Gimnasio'],['family','👨‍👩‍👧','Familia'],['rank','📊','Ranking'],['me','👤','Mi perfil'],['vote','🏛️','Votación'],['shop','🛍️','Tienda']];
+ const L=[['news','📰','Novedades'+(newsUnseen()?' 🔴':'')],['guia','📖','Guía'],['historias','💞','Historias y amor'],...(NORANK.includes(uid)?[['jugadores','👥','Jugadores (creador)']]:[]),['bosque','⛏️','Bosque y Mina'],['taller','🔨','Taller'],['tuto','❓','Cómo jugar'],['vender','💰','Vender botín'],['eventos','📅','Próximos eventos'],['inv','🎒','Mis cosas'],['pase','🎟️','Pase de temporada'],['logros','🏆','Perfil y logros'],['online','🟢','Conectados'],['afk','💤','Mi modo AFK'],['comp','🦋','Compañeros'],['jefe','🌍','Jefe mundial'],['entrenadores','🥊','Batallas de bichos'],['vehiculos','🛵','Vehículos'],['emotes','😀','Emotes'],['stadium','⚽','Fútbol en vivo'],['map','🗺️','Mapa'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones'],['bichos','🐛','Bichos'],['retos','🎮','Juegos'],['dungeon','⚔️','Mazmorras'],['armory','🗡️','Armería'],['stadium','⚽','Estadio'],['house','🏠','Mi casa'],['visit','🏘️','Visitar casas'],['pet',S.pet?'🐾':'🍼',S.pet?'Mi mascota':'Adoptar'],['gym','💪','Gimnasio'],['family','👨‍👩‍👧','Familia'],['rank','📊','Ranking'],['me','👤','Mi perfil'],['vote','🏛️','Votación'],['shop','🛍️','Tienda']];
  $('#more').innerHTML=L.map(x=>'<button class="item" data-k="'+x[0]+'" style="border:0;color:var(--ink);cursor:pointer;font:700 15px Poppins;min-height:96px"><div style="font-size:34px">'+x[1]+'</div>'+x[2]+'</button>').join('');
  $('#more').onclick=e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)}}
 
@@ -1473,7 +1473,7 @@ function liveSubscribe(){if(!myZone)return;const [zx,zy]=myZone.split('_').map(N
  want.forEach(z=>{if(zoneSubs.has(z))return;const r=rRef(rdb,'live/'+z);const put=s=>{if(s.key===uid)return;const v=s.val();if(v&&v.busy){OTH.delete(s.key);return}if(!v||!v.n)return;const o=OTH.get(s.key)||{rx:v.x,ry:v.y,uid:s.key};Object.assign(o,v,{z,seen:Date.now()});OTH.set(s.key,o)};
   zoneSubs.set(z,[rOnChildAdded(r,put),rOnChildChanged(r,put),rOnChildRemoved(r,s=>{const o=OTH.get(s.key);if(o&&o.z===z)OTH.delete(s.key)})])})}
 function liveStop(busy){if(!rdb||!uid)return;if(myZone){const r=rRef(rdb,'live/'+myZone+'/'+uid);if(busy){liveStop.bz=myZone;rSet(r,{busy:1,n:S.name,x:-9999,y:-9999,t:rServerTime()}).catch(()=>{})}else rRemove(r).catch(()=>{})}myZone=null;zoneSubs.forEach(un=>un.forEach(f=>f()));zoneSubs.clear();OTH.clear()}
-function liveTick(dt){compCity(dt);qTick(dt);afkTick(dt);trailCity(dt);thiefTick();coinRainTick(dt);OTH.forEach((o,k)=>{const k2=Math.min(1,dt*9),dx=o.x-o.rx,dy=o.y-o.ry;if(Math.hypot(dx,dy)>400){o.rx=o.x;o.ry=o.y}else{o.rx+=dx*k2;o.ry+=dy*k2}o.mv=o.m||Math.hypot(dx,dy)>3;
+function liveTick(dt){compCity(dt);qTick(dt);vnTick(dt);afkTick(dt);trailCity(dt);thiefTick();coinRainTick(dt);OTH.forEach((o,k)=>{const k2=Math.min(1,dt*9),dx=o.x-o.rx,dy=o.y-o.ry;if(Math.hypot(dx,dy)>400){o.rx=o.x;o.ry=o.y}else{o.rx+=dx*k2;o.ry+=dy*k2}o.mv=o.m||Math.hypot(dx,dy)>3;
   if(o.p){o.pfx=o.pfx??o.rx;o.pfy=o.pfy??o.ry;const bb=o.p.k==='bebe';o.pfx+=(o.rx+(bb?o.d*34:-o.d*24)-o.pfx)*Math.min(1,dt*4);o.pfy+=(o.ry+(bb?4:6)-o.pfy)*Math.min(1,dt*4)}
   const ts=o.t||0;if(Date.now()-o.seen>40000&&Date.now()-ts>40000)OTH.delete(k)});livePublish(false);onlineN=OTH.size}
 // dibujo con emote (baile, giro, etc.) y burbuja
@@ -1736,7 +1736,7 @@ function musTickDungeon(boss){const spb=60/(boss?118:72)/2;while(musNext<ac.curr
 
 /* ======================= NIVEL (hasta 100) Y XP ======================= */
 const MAXLV=100;
-function addXP(n,quiet){n=Math.round(n*(evOn('doblexp')?2:1)*compXP()*wXP());if(n<=0)return 0;S.pxp=Math.min(99999,(S.pxp||0)+n);const r=rp();if(r.lvl>=MAXLV){r.xp=0;hud();return n}
+function addXP(n,quiet){n=Math.round(n*(evOn('doblexp')?2:1)*compXP()*wXP()*relXP());if(n<=0)return 0;S.pxp=Math.min(99999,(S.pxp||0)+n);const r=rp();if(r.lvl>=MAXLV){r.xp=0;hud();return n}
  r.xp+=n;let ups=0;while(r.lvl<MAXLV&&r.xp>=xpNeed(r.lvl)&&ups<3){r.xp-=xpNeed(r.lvl);r.lvl++;r.sp+=3;ups++}if(r.lvl>=MAXLV)r.xp=0;else if(r.xp>=xpNeed(r.lvl))r.xp=xpNeed(r.lvl)-1;
  if(ups&&!quiet){coin();setTimeout(coin,180);toast('⬆️ ¡Subiste a nivel '+r.lvl+'! +'+ups*3+' puntos de habilidad')}hud();scheduleSave();return n}
 function xpBar(){const el=$('#xpb');if(!el)return;const r=rp(),need=xpNeed(r.lvl),k=r.lvl>=MAXLV?1:r.xp/need;el.querySelector('i').style.width=Math.round(k*100)+'%';el.querySelector('b').textContent=r.lvl>=MAXLV?'Nv '+MAXLV+' MÁX':'Nv '+r.lvl;el.querySelector('span').textContent=r.lvl>=MAXLV?'¡Nivel máximo!':r.xp+' / '+need+' XP'}
@@ -2855,7 +2855,7 @@ fetch('events.json',{cache:'no-store'}).then(r=>r.json()).then(e=>{EVENT=e;if(mo
 auth.authStateReady().then(()=>{if(!auth.currentUser)return signInAnonymously(auth)}).catch(e=>{$('#load').textContent='No se pudo conectar. Revisa tu internet y recarga la página.'});
 $('#b-login').onclick=()=>{snd();openLogin()};
 onAuthStateChanged(auth,async u=>{if(!u)return;uid=u.uid;
- try{const d=await getDoc(doc(db,'players',uid));if(d.exists()){const v=d.data();registered=true;Object.assign(S,{pvp:v.pvp||null,name:v.name,look:v.look,barrio:v.barrio,coins:v.coins,owned:v.owned,pts:v.pts,best:v.best,stats:v.stats||{pot:0,pun:0,ref:0},energy:v.energy??5,eday:v.eday||'',furn:v.furn||[],pet:v.pet||null,fam:v.fam||'',rpg:v.rpg||null,loot:v.loot||{},cday:v.cday||0,cearn:v.cearn||0,cov:v.cov||0,paidSeen:v.paidSeen||0,prem:v.prem||[],st:v.st||{},tit:v.tit||'',veh:v.veh||[],vh:v.vh||'',rd:v.rd||{},pxp:v.pxp||0,pcl:v.pcl||[],cp:v.cp||[],cpo:v.cpo||'',cpo0:v.cpo||'',afk:v.afk||'',tr:v.tr||'',tr0:v.tr||'',job:v.job||'',jx:v.jx||{},pacc:v.pacc||[],bichos:v.bichos||[],buddy:v.buddy||'',nets:v.nets||0,dex:v.dex||[],plot:v.plot||''});pendRestore(v);if(S.look.sex===undefined)S.look.sex=0;prevPts=S.pts;watchPaid();if(isSaved())checkPayments();if(/[?&]pago=ok/.test(location.search)){setTimeout(()=>toast('⏳ Revisando tu pago… tus monedas llegan en unos segundos'),1200);history.replaceState(null,'',location.pathname)}else if(/[?&]pago=cancelado/.test(location.search)){setTimeout(()=>toast('Pago cancelado. No se cobró nada'),1200);history.replaceState(null,'',location.pathname)}
+ try{const d=await getDoc(doc(db,'players',uid));if(d.exists()){const v=d.data();registered=true;pgLoad(v.pg);Object.assign(S,{pvp:v.pvp||null,name:v.name,look:v.look,barrio:v.barrio,coins:v.coins,owned:v.owned,pts:v.pts,best:v.best,stats:v.stats||{pot:0,pun:0,ref:0},energy:v.energy??5,eday:v.eday||'',furn:v.furn||[],pet:v.pet||null,fam:v.fam||'',rpg:v.rpg||null,loot:v.loot||{},cday:v.cday||0,cearn:v.cearn||0,cov:v.cov||0,paidSeen:v.paidSeen||0,prem:v.prem||[],st:v.st||{},tit:v.tit||'',veh:v.veh||[],vh:v.vh||'',rd:v.rd||{},pxp:v.pxp||0,pcl:v.pcl||[],cp:v.cp||[],cpo:v.cpo||'',cpo0:v.cpo||'',afk:v.afk||'',tr:v.tr||'',tr0:v.tr||'',job:v.job||'',jx:v.jx||{},pacc:v.pacc||[],bichos:v.bichos||[],buddy:v.buddy||'',nets:v.nets||0,dex:v.dex||[],plot:v.plot||''});pendRestore(v);if(S.look.sex===undefined)S.look.sex=0;prevPts=S.pts;watchPaid();if(isSaved())checkPayments();if(/[?&]pago=ok/.test(location.search)){setTimeout(()=>toast('⏳ Revisando tu pago… tus monedas llegan en unos segundos'),1200);history.replaceState(null,'',location.pathname)}else if(/[?&]pago=cancelado/.test(location.search)){setTimeout(()=>toast('Pago cancelado. No se cobró nada'),1200);history.replaceState(null,'',location.pathname)}
    $('#b-cont').style.display='block';$('#b-cont').textContent='Seguir como '+v.name;$('#b-start').style.display='none'}}catch(e){console.warn(e)}
  $('#load').hidden=true;loadNeighbors()});
 
@@ -3356,7 +3356,7 @@ function luxMaybe(){if(houseOwner!==uid||!NORANK.includes(uid))return;let done=0
  if(!done){try{localStorage.setItem('oc_lux1','1')}catch(e){}luxApply()}
  setTimeout(()=>{const el=$('#hctl');if(el&&!$('#h-lux'))el.insertAdjacentHTML('beforeend','<button class="btn alt" id="h-lux" style="width:100%;margin-top:8px">✨ Poner decoración de lujo</button>');const b=$('#h-lux');if(b)b.onclick=luxApply},50)}
 // lo que te dieron en el servidor (skins, vehículos, mascota…) se junta con lo de tu celular en vez de borrarse
-function srvMerge(v){if(!v)return;const U=(a,b)=>{const r=(a||[]).slice();(b||[]).forEach(x=>{if(!r.includes(x))r.push(x)});return r};
+function srvMerge(v){if(!v)return;const U=(a,b)=>{const r=(a||[]).slice();(b||[]).forEach(x=>{if(!r.includes(x))r.push(x)});return r};if(v.pg&&v.pg.bz)S.bz=U(S.bz,v.pg.bz);
  ['owned','veh','cp','pacc','dex','pcl'].forEach(k=>{if(v[k])S[k]=U(S[k],v[k])});
  if(v.prem)S.prem=v.prem;if(v.pet&&!S.pet)S.pet=v.pet;
  if(v.rpg&&S.rpg){['weaps','armrs','sk'].forEach(k=>{if(v.rpg[k])S.rpg[k]=U(S.rpg[k],v.rpg[k])})}
@@ -3499,7 +3499,7 @@ function buffTick(dt){const d=DG;if(!d||!d.buffs)return;d.buffs.forEach(b=>{b.t-
  const el=$('#dg-buff');const txt=d.buffs.map(b=>b.ic+Math.ceil(b.t)).join(' ');if(!el){if(!txt)return;const e=document.createElement('div');e.id='dg-buff';e.style.cssText='position:absolute;top:40px;left:10px;font:800 13px Poppins;color:#fff;text-shadow:0 2px 4px #000;pointer-events:none';d.ov.append(e)}else el.textContent=txt}
 
 // ======================= GUÍA DEL JUEGO (se arma sola con los datos del juego) =======================
-function openGuide(tab){tab=tab||'inicio';const T=[['inicio','🏁 Empezar'],['mazmorras','⚔️ Mazmorras'],['materiales','⛏️ Materiales'],['taller','🔨 Taller'],['armas','🗡️ Armas'],['pociones','🧪 Pociones'],['ciudad','🏙️ Ciudad'],['eventos','📅 Eventos']];
+function openGuide(tab){tab=tab||'inicio';const T=[['inicio','🏁 Empezar'],['mazmorras','⚔️ Mazmorras'],['materiales','⛏️ Materiales'],['taller','🔨 Taller'],['armas','🗡️ Armas'],['pociones','🧪 Pociones'],['historias','💞 Historias'],['ciudad','🏙️ Ciudad'],['eventos','📅 Eventos']];
  open('<span class="tag">📖 GUÍA</span><h2 style="margin-top:8px">Cómo funciona todo</h2><div class="row" id="gu-t" style="flex-wrap:wrap">'+T.map(([k,n])=>'<button class="opt'+(k===tab?' sel':'')+'" data-t="'+k+'">'+n+'</button>').join('')+'</div><div id="gu-b"></div>');
  $('#gu-t').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openGuide(b.dataset.t)};
  const R=(a,b,c)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr);align-items:start"><span style="font-size:20px">'+a+'</span><span><b>'+b+'</b><div class="soft" style="font-size:12.5px">'+c+'</div></span></div>';
@@ -3511,6 +3511,7 @@ function openGuide(tab){tab=tab||'inicio';const T=[['inicio','🏁 Empezar'],['m
  if(tab==='armas')h=Object.entries(WEAP).map(([k,w])=>R(w[6]==='r'?'🏹':'⚔️',w[0]+' · daño '+w[2],(WPREM[k]?'Arma legendaria (dinero real) en la Armería.':CRAFT_W[k]?'Se craftea en el Taller.':'Se compra en la Armería por '+w[1].toLocaleString('es-MX')+' monedas.')+(w[7]&&WDESC[w[7]]?' '+WDESC[w[7]]+'.':''))).join('');
  if(tab==='pociones')h=Object.entries(POT).map(([k,v])=>R(v[0],LOOT[k][0],v[1]+'. Receta: '+Object.entries(v[2]).map(([m,n])=>n+' '+lootN(m)).join(', ')+' + '+v[3]+' monedas (Taller → Pociones).')).join('')+R('📌','Uso','En la mazmorra salen a la izquierda. Máximo 3 por partida.');
  if(tab==='ciudad')h=R('💼','Vocaciones','Trabajo: policía, ladrón, bombero, doctor, repartidor y más. Cada una con misiones y su propia experiencia.')+R('🐛','Bichos raros','Atrápalos con redes, súbelos de nivel y pelea en batallas o intercámbialos.')+R('🏠','Tu casa','Decórala con muebles de la Tienda. Las visitas te ven en vivo.')+R('🐶','Mascota o bebé','Adóptalo por 500 monedas. Cuídalo (comida, baño, sueño y juego) y sácalo a pasear. Sus muebles hacen que cada cuidado dure más.')+R('🎨','Arena de pintura','Shooter en vivo de 2 a 4 jugadores, o contra bots.')+R('⚽','Estadio','Penales y fútbol en vivo para ganar puntos para tu barrio.');
+ if(tab==='historias')h=R('💞','Personajes','Hosias, el Abuelo, Mika, David, Valentina, Doña Carmen, Nico, Fofo, Don Herman, Benito y Don Fortuano viven en la ciudad. Los de ❗ tienen un capítulo nuevo para ti.')+R('📜','Historias','8 historias con misiones: juntar cosas, perseguir sombras, llevar materiales o vencer jefes. Algunas solo avanzan de noche 🌙 y tienen giros inesperados.')+R('💬','Amistad','Platica una vez al día (+3) y da un regalo al día (+2 a +10; cada quien tiene cosas favoritas y odiadas). Niveles: Desconocido, Conocido, Amigo, Mejor amigo.')+R('💘','Citas y boda','Con Mika, David, Valentina, Nico o Benito: siendo Mejor amigo puedes tener 1 cita al día (elige lugar y contesta 3 preguntas según su personalidad). Al llegar a 100 de amor, pide matrimonio con un anillo de 2,500 monedas: tu pareja te da +5% de XP y un regalo diario.')+R('👻','Cuentos de terror','Al terminar historias se desbloquean cuentos en Más → Historias y amor → Libro.');
  if(tab==='eventos')h=R('🌍','Jefe Mundial','Tres veces al día en la plaza. Todos le pegan juntos.')+R('✨','Horas de bichos','Salen bichos raros o legendarios.')+R('⚡','Mini eventos','Cada hora: doble XP, lluvia de monedas o fiesta de bichos.')+R('🔌','Apagón','Algunas noches se va la luz: reparen los 4 generadores.')+'<button class="btn alt" id="gu-ev" style="width:100%;margin-top:8px">📅 Ver horarios de hoy</button>';
  $('#gu-b').innerHTML='<div class="rk">'+h+'</div>';if($('#gu-tuto'))$('#gu-tuto').onclick=()=>openTuto(0);if($('#gu-ev'))$('#gu-ev').onclick=openEvents}
 
@@ -3559,3 +3560,316 @@ function hardAura(g){const d=DG;if(!d||!d.D.hard)return;g.save();g.globalComposi
 // extras de pago de la Fase 2
 PREM1.llave_vacio=['🗝️','Llave del Vacío','Entra a las Mazmorras II sin tener que vencer antes a los 8 jefes.','2.49'];
 NEWS.unshift(['2026-11-29','💀 Mazmorras II y nivel 100',['El nivel máximo sube de 25 a 100, con títulos al llegar a 50, 75 y 100.','Nuevas habilidades: Suerte (más botín y monedas) y Recolección (más materiales).','Mazmorras II: versiones corruptas de las 8 mazmorras, con jefes 4 veces más fuertes, triple de XP y botín exclusivo (Esencia corrupta y Fragmento del vacío). Se desbloquean al vencer a los 8 jefes normales.','Equipo del Vacío en el Taller: Hoja del Vacío y Armadura del Vacío.']]);
+
+/* ======================= v43: FASE 3 — PERSONAJES, HISTORIAS, AMISTAD Y AMOR ======================= */
+// progreso extra en un solo campo "pg" (herramientas, mejoras, jefes vencidos, relaciones e historias)
+const PG=()=>{if(!S.pg||typeof S.pg!=='object')S.pg={};return S.pg};
+function pgLoad(v){if(!v||typeof v!=='object')return;S.pg=JSON.parse(JSON.stringify(v));if(v.tl)S.tl=v.tl;if(v.up)S.up=v.up;if(v.bz)S.bz=(S.bz||[]).concat(v.bz.filter(x=>!(S.bz||[]).includes(x)))}
+function pgOut(){const g=Object.assign({},S.pg||{});delete g.tl;delete g.up;delete g.bz;if(S.tl&&Object.keys(S.tl).length)g.tl=S.tl;if(S.up&&Object.keys(S.up).length)g.up=S.up;if(S.bz&&S.bz.length)g.bz=S.bz;return Object.keys(g).length?g:null}
+
+// ---------- personajes de los videos de @o_nlycrash ----------
+// rom: se puede llegar a pareja · tr: rasgos que le gustan (para las citas) · pl: lugar favorito para citas
+const VNPC=[
+ {id:'hosias',n:'Hosias',r:'El creador de la ciudad',dx:60,dy:230,rom:0,L:{skin:1,shirt:3,hair:0,hcol:0,acc:'lentes',sex:0,pants:1},
+  love:['diamante','gema','pastel'],like:['madera','engrane','cafe','libro'],hate:['baba','cola'],
+  chat:[['¡Qué onda! Soy Hosias. Yo hice esta ciudad… bueno, con ayuda de todos los vecinos.','¿Ya fuiste a las mazmorras? Las diseñé de noche, con mucho café.','Si ves algo raro en la ciudad, avísame. Últimamente pasan cosas.'],
+        ['Tú sí le echas ganas. Eso me gusta.','A veces grabo videos de lo que pasa aquí. Igual y sales en uno.','¿Sabías que el abuelo fue el primer vecino? Llegó antes que las calles.'],
+        ['Eres de las personas que hacen que valga la pena esta ciudad.','Te voy a contar un secreto: tengo ideas para mil cosas más. Tú las vas a probar primero.','Cuando la ciudad crezca, quiero una estatua tuya en la plaza. Bueno… una chiquita.']],
+  bio:['Hosias es el de la playera azul y los lentes. Un día dibujó un mapa en una servilleta y dijo: "aquí va a vivir gente". Así nació Ciudad OnlyCrash.','Tiene tatuajes de línea en los dos brazos: cada uno es un dibujo de algo que salió mal y le enseñó algo. Dice que el brazo izquierdo ya casi no tiene espacio.','Lo que casi nadie sabe: Hosias le teme a la oscuridad. Por eso puso faroles en toda la ciudad… y por eso el Apagón es el evento que más odia.']},
+ {id:'abuelo',n:'El Abuelo',r:'El vecino más antiguo',dx:-420,dy:110,rom:0,L:{skin:2,shirt:5,hair:1,hcol:3,acc:'sombrero',sex:0,pants:2},
+  love:['flor','baya','cafe'],like:['madera','hongo','pastel'],hate:['ecto','baba'],
+  chat:[['Buenas, mijo. ¿Ya comiste? Uno no pelea bien con la panza vacía.','Estas plantitas las sembré antes de que existiera la ciudad.','En mis tiempos las mazmorras se llamaban sótanos y daban más miedo.'],
+        ['Tú me recuerdas a mí de joven: igual de terco.','Riega tus plantas, cuida a tu gente y no le prestes dinero a Don Fortuano.','Si un día escuchas que alguien te llama desde el bosque… no contestes. Hazme caso.'],
+        ['Ya eres como de la familia. Tienes un lugar en mi mesa cuando quieras.','Te voy a heredar mi sombrero. Bueno, cuando me compre otro.','Cuídate mucho, mijo. Esta ciudad te necesita más de lo que crees.']],
+  bio:['Nadie sabe la edad del Abuelo. Él dice que 70, pero lleva diciendo 70 desde hace muchos años.','Llegó a esta tierra cuando era puro monte. Sembró el primer árbol de la ciudad, y dice que todavía le habla en las noches.','Tuvo un hermano gemelo que se perdió en un pozo cuando eran niños. Nunca lo encontraron. A veces, cuando llueve, el Abuelo se sienta junto al pozo y platica solo… o eso parece.']},
+ {id:'mika',n:'Mika',r:'Exploradora hiperactiva',dx:440,dy:90,rom:1,tr:['aventura','risa'],pl:'feria',L:{skin:1,shirt:0,hair:0,hcol:5,acc:'flor',sex:1,pants:6},
+  love:['gema','baya','peluche'],like:['hongo','flor','pastel'],hate:['libro','cafe'],
+  chat:[['¡Hola! ¡Soy Mika! ¿Te gustan las aventuras? ¡A mí me ENCANTAN!','Esta ranita en mi cabeza se llama Pepa. No la toques, muerde. Es broma. O no.','¿Ya fuiste a la cueva profunda? ¡Vamos! ¡Ahorita!'],
+        ['¡Tú y yo deberíamos explorar el mundo entero!','Una vez crucé un río con un remo y una sandía. No preguntes.','Pepa dice que le caes bien. Pepa casi nunca dice eso.'],
+        ['Contigo hasta las aventuras aburridas son divertidas… y eso que no existen aventuras aburridas.','¿Sabes qué es lo más emocionante? Que siempre regresas.','Si un día me pierdo en una cueva, sé que tú me vas a encontrar.']],
+  bio:['Mika tiene el pelo color turquesa y una flor detrás de la oreja. Siempre trae su chaqueta de lluvia, aunque haga sol.','Pepa, la ranita que vive en su cabeza, la encontró en una expedición. Desde entonces no se separan. Dice que Pepa le avisa cuando hay peligro croando dos veces.','Mika no le tiene miedo a nada… excepto a quedarse quieta. Cuando era niña la castigaban sin salir, y se escapaba por la ventana para ver las estrellas.']},
+ {id:'david',n:'David',r:'Inventor tranquilo',dx:280,dy:-440,rom:1,tr:['ciencia','tierno'],pl:'cine',L:{skin:1,shirt:1,hair:2,hcol:1,acc:'lentes',sex:0,pants:4},
+  love:['engrane','cuarzo','libro'],like:['hierro','diamante','cafe'],hate:['baba','flor'],
+  chat:[['Hola. Perdón, estaba pensando en tornillos.','¿Sabías que con un engrane y una liga puedes hacer casi cualquier cosa?','Tengo los lentes en la frente porque así pienso mejor.'],
+        ['Me caes bien. Eres de las pocas personas que no me interrumpe cuando hablo de inventos.','Estoy haciendo algo que va a cambiar la ciudad… o la va a hacer explotar. 50 y 50.','Si quieres te enseño a soldar. Con cuidado.'],
+        ['Contigo no tengo que fingir que soy normal. Gracias por eso.','Inventé muchas cosas… pero nunca pude inventar un amigo como tú.','Le puse tu nombre a mi mejor invento. Bueno, le puse “Proyecto 7”, pero en mi cabeza se llama como tú.']],
+  bio:['David trae un suéter mostaza con el bolsillo lleno de lápices y un cinturón de herramientas que nunca se quita.','Su primer invento fue un despertador que te lanzaba agua. Funcionó demasiado bien: inundó su cuarto.','Es muy callado porque de niño se burlaban de él por hablar de ciencia. Ahora habla poco… pero cuando confía en alguien, no para.']},
+ {id:'valentina',n:'Valentina',r:'Artista soñadora',dx:-320,dy:-220,rom:1,tr:['arte','tierno'],pl:'parque',L:{skin:0,shirt:5,hair:6,hcol:4,acc:'mono',sex:1,pants:6},
+  love:['flor','peluche','gema'],like:['pastel','baya','libro'],hate:['hueso','ecto'],
+  chat:[['Hola… perdón por las manos llenas de pintura.','Estoy pintando un mural de la ciudad. ¿Quieres salir en él?','De noche no salgo mucho. Tengo mis razones.'],
+        ['Me gusta platicar contigo. Siento que puedo pintar con tus colores.','A veces sueño con lugares que no existen y luego los pinto.','Si escuchas que tocan una puerta a las 3:07… no abras. Es un consejo.'],
+        ['Te pinté en mi mural. No te digo dónde, búscalo.','Contigo la noche ya no me da tanto miedo.','Eres mi color favorito. Y eso que tengo muchísimos.']],
+  bio:['Valentina tiene el pelo lavanda en una trenza de lado, un pincel detrás de la oreja y un overol blanco lleno de manchas de pintura.','Pinta desde que tiene memoria. Su mamá guardaba todos sus dibujos en una caja… hasta el día en que encontró un dibujo que Valentina juraba no haber hecho.','Vive sola desde hace poco. Su única vecina es Doña Carmen, una señora muy amable que siempre le dice lo mismo: “mija, de noche no abras la puerta”.']},
+ {id:'carmen',n:'Doña Carmen',r:'La vecina de Valentina',dx:-160,dy:-340,rom:0,L:{skin:2,shirt:4,hair:5,hcol:3,acc:'lentes',sex:1,pants:2},
+  love:['flor','cafe','pastel'],like:['baya','libro'],hate:['ala','ecto'],
+  chat:[['Buenas, mijo. ¿Has visto a mi niña Valentina? Cuídamela.','En esta calle se escuchan cosas de noche. No hagas caso.','Yo duermo temprano. A las 3 de la mañana uno debe estar dormido.'],
+        ['Qué muchacho tan educado. Ya no hay como tú.','Hace muchos años esta calle tenía más casas. Ya casi nadie se acuerda.','Si algún día no me ves… no te preocupes. Aquí sigo.'],
+        ['Te quiero como a un nieto. Gracias por visitar a esta vieja.','Hay puertas que nunca hay que abrir. Y hay otras que sí. Tú sabrás cuál es cuál.','Cuando ya no esté, sigue cuidando a mi niña.']],
+  bio:['Doña Carmen siempre trae un rebozo morado y unos lentes enormes. Huele a café de olla y a canela.','Conoce la historia de cada casa de la calle. Dice que la casa de Valentina tuvo muchos dueños… y que ninguno duró más de un año.','Nadie en la tienda de la esquina recuerda haberle vendido algo a Doña Carmen. Ni una sola vez.']},
+ {id:'nico',n:'Nico',r:'El que escucha voces',dx:540,dy:-160,rom:1,tr:['miedo','musica'],pl:'cine',L:{skin:1,shirt:6,hair:0,hcol:1,acc:'audif',sex:0,pants:0},
+  love:['ecto','ala','libro'],like:['hueso','cafe','resina'],hate:['flor','peluche'],
+  chat:[['Hola. Perdón si no te escucho bien, traigo los audífonos puestos. Siempre.','No es que me guste la música… es que así no escucho otras cosas.','¿Tú también escuchas que te llaman de noche? ¿No? Qué suerte.'],
+        ['Contigo me siento más tranquilo. Eres real, ¿verdad? Es broma. Creo.','Mi mamá dice que no salga al bosque. Pero mi mamá… bueno, ya te contaré.','Me gustan las historias de miedo. Las de verdad dan más miedo que las inventadas.'],
+        ['Cuando estoy contigo, me quito los audífonos. Eso significa mucho.','Si algún día te llamo con una voz rara… pregúntame algo que solo tú y yo sepamos.','Ya no tengo tanto miedo. Creo que es por ti.']],
+  bio:['Nico siempre trae audífonos y ropa oscura. Se sienta lejos de los árboles y nunca da la espalda al bosque.','Una noche escuchó a su mamá llamándolo desde el bosque. Su mamá estaba dormida en el cuarto de al lado. Desde ese día no se quita los audífonos.','Nico guarda una grabación en su celular: es la voz que lo llamó esa noche. La ha escuchado cientos de veces. Dice que cada vez suena un poquito más cerca.']},
+ {id:'fofo',n:'Fofo',r:'Vigilante nocturno',dx:-560,dy:400,rom:0,L:{skin:3,shirt:6,hair:1,hcol:0,acc:'gorra',sex:0,pants:0},
+  love:['cafe','pastel','resina'],like:['hierro','madera'],hate:['ecto','ala'],
+  chat:[['Buenas. Soy Fofo, el vigilante del centro comercial. Turno de noche.','No me preguntes por el maniquí del pasillo 3.','Llevo tres días sin dormir. Bueno, sin dormir bien.'],
+        ['Qué bueno que viniste. De día todo es más bonito.','Las reglas del turno son raras, pero funcionan. Casi siempre.','Una vez el radio me habló con mi propia voz. Lo aventé al bote de basura.'],
+        ['Eres el único que me cree. Gracias, de verdad.','Si me ves en el centro comercial pidiéndote ayuda… asegúrate de que soy yo.','Cuando junte para mi casa, te invito a la inauguración. De día.']],
+  bio:['Fofo es el vigilante nocturno del centro comercial. Trae su gorra, una linterna vieja y una lista de reglas que no le deja ver a nadie.','Consiguió el trabajo porque nadie más lo quería. El último vigilante renunció un martes a las 3 de la mañana y nunca regresó por su cheque.','Lo que más le asusta no es el maniquí ni las luces. Es que, a veces, cuando llega a su turno, encuentra su café ya servido y todavía caliente.']},
+ {id:'herman',n:'Don Herman',r:'Jefe del centro comercial',dx:-440,dy:540,rom:0,L:{skin:1,shirt:5,hair:1,hcol:0,acc:'lentes',sex:0,pants:0},
+  love:['oro','cafe','diamante'],like:['libro','engrane'],hate:['baba','hongo'],
+  chat:[['Buenas tardes. Don Herman, gerente. ¿Busca trabajo?','Las reglas son las reglas. No las inventé yo, ya estaban cuando llegué.','El centro comercial cierra a las 10. Lo que pase después… no es mi asunto.'],
+        ['Usted es responsable. Me cae bien.','Fofo es buen muchacho. Algo distraído, pero bueno.','Llevo 30 años de gerente. Nunca he entrado de noche. Nunca.'],
+        ['Si un día necesita trabajo, aquí tiene uno. De día, claro.','Le voy a confesar algo: yo tampoco sé quién escribió las reglas.','Gracias por cuidar a mi gente.']],
+  bio:['Don Herman siempre anda de camisa blanca planchada y lentes. Revisa todo dos veces y nunca llega tarde.','Heredó el centro comercial de su padre, junto con una carpeta que decía: "REGLAS DEL TURNO DE NOCHE. NO CAMBIAR NINGUNA".','En 30 años ha tenido 41 vigilantes nocturnos. Tiene sus fotos en una pared de su oficina. En todas las fotos, detrás de ellos, se ve el mismo maniquí.']},
+ {id:'benito',n:'Benito',r:'El que cruzó la piscina',dx:640,dy:330,rom:1,tr:['risa','comida'],pl:'restaurante',L:{skin:2,shirt:2,hair:0,hcol:0,acc:'gorra',sex:0,pants:1},
+  love:['pastel','choco','oro'],like:['baya','cafe','hueso'],hate:['libro','flor'],
+  chat:[['¿Tú no me empujaste, verdad? Perdón, es que todavía no sé quién fue.','Gané un millón de dólares cruzando una piscina con cocodrilos. Pregúntame cómo. No sé.','Ya no me meto ni a la regadera.'],
+        ['Tú me caes bien. Tienes cara de no empujar gente.','Me gasté la mitad del millón en tacos. La otra mitad también.','Si Don Fortuano te invita a un concurso, di que no. Créeme.'],
+        ['Si algún día gano otro millón, la mitad es tuya. Bueno, un cuarto.','Contigo me río tanto que se me olvidan los cocodrilos.','Eres mi persona favorita de esta ciudad. Y eso que conozco a un cocodrilo muy simpático.']],
+  bio:['Benito era un muchacho normal hasta el día del concurso de Don Fortuano: cruzar nadando una piscina con cocodrilos para ganar un millón.','Él no se iba a meter. Estaba viendo el agua cuando… ¡splash! Alguien lo empujó. Nadó por su vida y llegó al otro lado. Ganó.','Cuando Don Fortuano corrió a darle el dinero, Benito solo gritó una cosa: “¿¡QUIÉN ME EMPUJÓ!?”. Desde entonces busca al culpable.']},
+ {id:'fortuano',n:'Don Fortuano',r:'El millonario',dx:760,dy:120,rom:0,L:{skin:1,shirt:1,hair:1,hcol:3,acc:'corona',sex:0,pants:0},
+  love:['oro','diamante','gema'],like:['perfume','choco'],hate:['baba','cola','hongo'],
+  chat:[['¡Ajá! Un nuevo concursante. Bienvenido, bienvenido.','Tengo una piscina, tres cocodrilos y mucho tiempo libre.','El dinero no compra la felicidad… pero compra cocodrilos, que es casi lo mismo.'],
+        ['Usted tiene madera de millonario. Bueno, de madera sí tiene.','Estoy preparando un concurso nuevo. Ya verá.','Hosias no me quiso vender la ciudad. Hombre necio. Me cae bien.'],
+        ['Usted es de las pocas personas que me habla y no me pide dinero.','Le voy a confesar algo: los cocodrilos no muerden. Están jubilados.','Si algún día hago otro concurso, usted es el juez. Con sueldo.']],
+  bio:['Don Fortuano heredó una fortuna y decidió gastarla en lo más importante de la vida: concursos ridículos.','Su concurso más famoso fue el de la piscina con cocodrilos. Lo ganó Benito… aunque nadie sabe quién lo empujó.','Lo que nadie sabe es que Don Fortuano creció muy pobre. Hace los concursos para que alguien más tenga la suerte que él nunca tuvo.']}];
+const VN=id=>VNPC.find(v=>v.id===id);
+const VS={npcs:null,items:[],sh:null,hold:0,said:0};
+// regalos que se compran con monedas
+const CGIFT={cafe:['☕','Café',60],ramo:['💐','Ramo de flores',120],choco:['🍫','Chocolates',180],libro:['📚','Libro',200],pastel:['🎂','Pastel',250],peluche:['🧸','Peluche',350],perfume:['🌸','Perfume',600]};
+const giftName=k=>CGIFT[k]?CGIFT[k][0]+' '+CGIFT[k][1]:(LOOT[k]?LOOT[k][0]:k);
+
+// ---------- relaciones ----------
+const rel=id=>{const R=PG().rel||{};return R[id]||[0,0,0,0,0]};// [afinidad, día plática, día regalo, día cita, citas hoy]
+function relSet(id,a){const g=PG();g.rel=Object.assign({},g.rel||{});g.rel[id]=a;scheduleSave()}
+const aff=id=>rel(id)[0]|0;
+const spouse=()=>PG().sp||'';
+function affAdd(id,n){const v=VN(id),a=rel(id).slice(),cap=v.rom?100:80;const before=stage(id);a[0]=Math.max(0,Math.min(cap,(a[0]|0)+n));relSet(id,a);const af=stage(id);
+ if(af!==before&&n>0)setTimeout(()=>{toast('💞 '+v.n+' ahora es: '+af);snd(1046,.15);snd(1318,.2)},400);return a[0]}
+function stage(id){const v=VN(id),a=aff(id);if(spouse()===id)return v.L.sex?'Esposa 💍':'Esposo 💍';if(a<10)return 'Desconocido';if(a<30)return 'Conocido';if(a<55)return 'Amigo';if(a<80)return 'Mejor amigo';if(!v.rom)return 'Familia';return a<100?(v.L.sex?'Enamorada 💗':'Enamorado 💗'):'Pareja ❤️'}
+const stIdx=id=>{const a=aff(id);return a<30?0:a<55?1:2};
+function relXP(){return spouse()?(hasP('anillo_lux')?1.10:1.05):1}
+const datesMax=()=>hasP('cita_vip')?3:1;
+
+// ---------- historias (arcos con capítulos) ----------
+// obj.t: talk (habla con otro NPC) · find (junta cosas cerca) · mat (lleva materiales) · chase (atrapa algo que huye) · boss (vence un jefe) · none
+const ARCS={
+ hosias:{n:'La ciudad de Hosias',ic:'🏙️',npc:'hosias',tit:'s_hos',ch:[
+  {talk:['¡Hey! Necesito tu ayuda con algo raro.','Alguien está dejando notas por la ciudad que dicen: “ESTA CIUDAD ES MÍA”.','Encuentra las 3 notas antes de que las vea más gente.'],obj:{t:'find',n:3,e:'📜',txt:'Junta las 3 notas misteriosas'},end:['Mira la letra… es cursiva, con tinta dorada.','Solo conozco a una persona que escribe con pluma de oro… Don Fortuano.'],xp:90,c:100},
+  {talk:['Ve con Don Fortuano y pregúntale por las notas.','Pero con cuidado: si te ofrece un concurso, di que no.'],obj:{t:'talk',npc:'fortuano',txt:'Habla con Don Fortuano',lines:['¿Notas? ¿Yo? ¡Jajaja! Yo compro cosas, no rayo paredes.','Aunque… sí le ofrecí a Hosias un millón por su ciudad. Me dijo que no.','¿Quiere saber quién anda de noche por ahí? Pregúntele al Abuelo. Ese viejo lo ve todo desde su jardín.']},xp:90,c:100},
+  {by:'abuelo',night:1,talk:['Sí, mijo, anoche vi a alguien con gorra y una lata de pintura.','Caminaba rapidito… ¡mira, ahí va otra vez! ¡Atrápalo!'],obj:{t:'chase',e:'👤',txt:'Atrapa a la sombra con gorra',lines:['¡Es Beto, el de la gorra!','“¡Perdón, perdón! Yo solo pegaba las notas… Hosias me pagó para hacerlo.”','¿¡Hosias!?']},xp:120,c:120},
+  {talk:['…Ok. Me cachaste.','Yo le pagué a Beto para pegar las notas.','Quería saber si alguien en esta ciudad de verdad se preocupaba por ella. Y tú fuiste el único que hizo algo.','A partir de hoy eres el Guardián de la ciudad. Toma, te lo ganaste.'],obj:{t:'none'},xp:200,c:250,twist:1}]},
+ abuelo:{n:'Las plantas del Abuelo',ic:'🌿',npc:'abuelo',tit:'s_abu',tale:'pozo',ch:[
+  {talk:['Mijo, alguien se está comiendo mis plantitas.','Amanecen todas mordidas. Tráeme 5 flores del bosque para volver a sembrar.'],obj:{t:'mat',m:{flor:5},txt:'Lleva 5 flores al Abuelo (Bosque y Mina)'},end:['¡Qué bonitas! Ahora vamos a cachar al culpable.','Vuelve de noche, que de día no sale.'],xp:80,c:90},
+  {night:1,talk:['Shhh… ¿escuchas? Algo se mueve entre las macetas.','Busca huellas por aquí cerquita.'],obj:{t:'find',n:4,e:'👣',txt:'Busca las 4 huellas'},end:['Huellas chiquitas… con cuatro dedos.','No es un ratón, mijo. Esto camina parado.'],xp:100,c:100},
+  {night:1,talk:['¡Ahí está! ¡Ese arbusto se está moviendo solo! ¡Atrápalo!'],obj:{t:'chase',e:'🌿',txt:'Atrapa al arbusto que camina',lines:['¡Es Canelo, el perrito de Tomás, disfrazado de hojas!','Trae una maceta en el hocico… y detrás de él huye el ratón más gordo que has visto en tu vida.']},end:['Canelo no se comía mis plantas… ¡las estaba salvando del ratón!','Ese perro tiene más corazón que mucha gente.','Ven, siéntate. Te voy a contar algo que me pasó de joven, junto al pozo…'],xp:160,c:180,twist:1}]},
+ valentina:{n:'3:07 a. m.',ic:'🚪',npc:'valentina',tit:'s_val',tale:'307',horror:1,ch:[
+  {talk:['Hace una semana alguien toca mi puerta a las 3:07 de la madrugada.','Siempre a la misma hora. Cuando abro… no hay nadie.','¿Me ayudas? Pregúntale a Doña Carmen si vio algo.'],obj:{t:'talk',npc:'carmen',txt:'Pregúntale a Doña Carmen',lines:['Ay, mijo… yo duermo como piedra, no escucho nada.','Pero dile a mi niña una cosa: que no abra.','Nunca. A las 3:07. Nunca.']},xp:90,c:100},
+  {night:1,talk:['Ya casi son las 3… quédate conmigo.','Busca si dejaron algo afuera de la puerta.'],obj:{t:'find',n:3,e:'✉️',txt:'Busca las 3 cartas sin remitente'},end:['Las cartas están dirigidas a Doña Carmen…','Pero tienen fecha de hace 10 años.'],xp:110,c:110},
+  {night:1,talk:['Fui a devolverle las cartas a Doña Carmen.','Su casa está vacía. Llena de polvo. El de la tienda dice que se mudó hace 10 años.','Entonces… ¿con quién platicamos todos los días?','¡Mira! Una señora va caminando hacia esa casa. ¡Alcánzala!'],obj:{t:'chase',e:'👵',txt:'Alcanza a la señora del rebozo',lines:['La señora voltea. Es Doña Carmen. Sonríe.','“Gracias por cuidar a mi niña.”','“Yo era la que tocaba la puerta… para que nunca abriera a lo que viene a las 3:08.”','Y desaparece.']},end:['…Ya no voy a abrir la puerta. Nunca.','Gracias por quedarte conmigo. De verdad.'],xp:180,c:200,twist:1}]},
+ nico:{n:'La voz de mamá',ic:'🎧',npc:'nico',tit:'s_nic',tale:'voz',horror:1,ch:[
+  {night:1,talk:['Anoche escuché a mi mamá llamarme desde el bosque.','Pero mi mamá estaba dormida en el cuarto de al lado.','Ve a buscar de dónde vienen los susurros. Yo… yo te espero aquí.'],obj:{t:'find',n:3,e:'🔊',txt:'Sigue los 3 susurros'},end:['¿Lo escuchaste? Dicen mi nombre…','…con la voz de MI mamá. Algo la está copiando.'],xp:110,c:110},
+  {lvl:10,talk:['Dicen que esa cosa le teme a la luz.','Tráeme 4 resinas del bosque para hacer antorchas.'],obj:{t:'mat',m:{resina:4},txt:'Lleva 4 resinas a Nico'},end:['Listo. Esta noche la buscamos.'],xp:100,c:100},
+  {night:1,talk:['¡Ahí! ¡Dos ojos entre los árboles! ¡Ve con la antorcha!'],obj:{t:'chase',e:'👁️',txt:'Alcanza a los ojos del bosque',lines:['La criatura se encoge con la luz. Es flaca, altísima, sin cara.','Abre la boca… y habla con TU voz:','“Nico, ven. Soy yo. Tu amigo.”','Y se pierde entre los árboles.']},end:['…Espera.','Si ya aprendió tu voz…','¿cómo sé que el que me está hablando ahora eres tú?'],xp:200,c:200,twist:1}]},
+ fofo:{n:'Turno de noche',ic:'🔦',npc:'herman',tit:'s_fof',tale:'turno',horror:1,ch:[
+  {lvl:5,talk:['Necesito alguien que acompañe a Fofo en el turno de noche.','Las reglas son fáciles: no mires el maniquí del pasillo 3, apaga la luz del baño a las 2…','…y si escuchas tu nombre, no contestes. Ve con Fofo.'],obj:{t:'talk',npc:'fofo',txt:'Preséntate con Fofo',lines:['¿Te mandó Don Herman? Qué bueno… ya no quería estar solo.','Las reglas están pegadas en la puerta. Léelas bien.']},xp:80,c:90},
+  {by:'fofo',night:1,talk:['Primera ronda.','Alguien dejó linternas tiradas por todos lados. Júntalas antes de que se apaguen.'],obj:{t:'find',n:4,e:'🔦',txt:'Junta las 4 linternas'},end:['Bien… oye, ¿notaste que el maniquí se movió?','No lo mires. Regla número uno.'],xp:110,c:110},
+  {by:'fofo',night:1,talk:['Oye… hay una regla 7 en la hoja.','Está escrita con mi letra. Pero yo no la escribí.','Dice: “Si Fofo te pide ayuda, no es Fofo”.','…Ayúdame a preguntarle a Don Herman. Por favor.'],obj:{t:'talk',npc:'herman',txt:'Pregúntale a Don Herman por la regla 7',lines:['¿Regla 7? Solo hay 6 reglas. Siempre han sido 6.','¿Y cuál Fofo?','Fofo renunció ayer en la tarde.','Hoy entró usted solo al turno.']},xp:200,c:200,twist:1}]},
+ benito:{n:'¿Quién empujó a Benito?',ic:'🐊',npc:'benito',tit:'s_ben',ch:[
+  {talk:['Gané un millón cruzando la piscina con cocodrilos de Don Fortuano…','…¡pero alguien me empujó! ¡Y quiero saber quién!','Busca pistas por aquí.'],obj:{t:'find',n:3,e:'🔍',txt:'Busca 3 pistas del empujón'},end:['A ver… una chancla mojada, un bigote postizo y… ¿una dentadura?','¿Quién usa dentadura?'],xp:90,c:100},
+  {talk:['Don Fortuano estaba ahí ese día. Ve a preguntarle.'],obj:{t:'talk',npc:'fortuano',txt:'Interroga a Don Fortuano',lines:['¡Yo no fui! Yo estaba contando billetes.','Pero a mi lado había un viejito muy emocionado gritando “¡ese es mi muchacho!”.','Traía sombrero. Y le faltaban dientes.']},xp:90,c:100},
+  {talk:['Sombrero… sin dientes… ¡ya sé quién es!','Ve tú, que a mí me da pena.'],obj:{t:'talk',npc:'abuelo',txt:'Habla con el Abuelo',lines:['…Ok, sí fui yo.','Ese muchacho llevaba media hora viendo el agua. ¡Alguien tenía que darle un empujoncito!','Y mira: ganó un millón. De nada.','Ahora devuélveme mi dentadura.']},end:[],xp:180,c:220,twist:1}]},
+ mika:{n:'El mapa de Pepa',ic:'🐸',npc:'mika',tit:'s_mik',ch:[
+  {talk:['¡Ayuda! ¡Pepa, mi ranita, saltó de mi cabeza y se fue!','Es verde y salta rapidísimo. ¡Atrápala!'],obj:{t:'chase',e:'🐸',txt:'Atrapa a Pepa',lines:['¡La atrapaste!','Pepa trae algo en la boca… un papel viejo enrollado.']},end:['¡Es un mapa! ¡Tiene una X en la cueva profunda!','¡Esto es lo más emocionante que me ha pasado HOY!'],xp:90,c:100},
+  {lvl:8,talk:['Para una expedición de verdad necesitamos provisiones.','Tráeme 3 hongos y 3 bayas.'],obj:{t:'mat',m:{hongo:3,baya:3},txt:'Lleva 3 hongos y 3 bayas a Mika'},end:['¡Perfecto! ¡Vámonos de aventura!'],xp:100,c:100},
+  {talk:['Según el mapa, el tesoro está repartido en 4 lugares por aquí.','¡Sigue las X!'],obj:{t:'find',n:4,e:'💎',txt:'Encuentra los 4 tesoros del mapa'},end:['¡Son gemas de verdad!','Espera… atrás del mapa dice algo: “Para Mika, de tu mamá. Sabía que algún día lo ibas a encontrar.”','…Este mapa lo dibujó mi mamá cuando yo era bebé. Pepa lo guardó todo este tiempo.'],xp:180,c:250,twist:1}]},
+ david:{n:'El radar de David',ic:'📡',npc:'david',tit:'s_dav',ch:[
+  {talk:['Estoy armando un radar que detecta cosas bajo la ciudad.','Me faltan piezas: 5 de mineral de hierro y 3 engranes.'],obj:{t:'mat',m:{hierro:5,engrane:3},txt:'Lleva 5 hierros y 3 engranes a David'},end:['¡Funciona!','Y marca algo enorme moviéndose debajo de la ciudad… por la mina.'],xp:90,c:100},
+  {lvl:12,talk:['Necesito cuarzo para el cristal del radar. Así veré qué es.'],obj:{t:'mat',m:{cuarzo:3},txt:'Lleva 3 cuarzos a David'},end:['Ya se ve mejor… es grande, tiene muchas patas y está debajo de la Mina abandonada.'],xp:110,c:120},
+  {talk:['Ve a la Mina abandonada y vence a lo que vive ahí abajo.','Yo te sigo con el radar. Desde aquí. Bien lejos.'],obj:{t:'boss',d:'mina',txt:'Vence al jefe de la Mina abandonada'},end:['¡El radar ya no marca nada!','…Espera. Ahora marca algo justo detrás de ti.','Ah, no. Eres tú. Perdón, lo calibré con tu olor.'],xp:220,c:220,twist:1}]}};
+const ARCK=Object.keys(ARCS);
+const styI=a=>((PG().sty||{})[a])|0;// capítulos terminados
+const arcDone=a=>styI(a)>=ARCS[a].ch.length;
+const curQ=()=>PG().sq||null;// {a,i,p,ok}
+function chGiver(a,i){const C=ARCS[a].ch[i];return C.by||ARCS[a].npc}
+function chNeed(a,i){const C=ARCS[a].ch[i];if(!C)return 'fin';if(C.lvl&&rp().lvl<C.lvl)return 'Nivel '+C.lvl;if(C.night&&LIGHT>0)return 'De noche 🌙';return ''}
+function arcFor(id){// capítulo disponible (o en curso) que da este NPC
+ const q=curQ();if(q&&chGiver(q.a,q.i)===id)return q.a;
+ for(const a of ARCK){const i=styI(a);if(i<ARCS[a].ch.length&&chGiver(a,i)===id&&!(q&&q.a===a))return a}return null}
+
+// ---------- cuentos de terror (se desbloquean con las historias) ----------
+const TALES={
+ pozo:['🕳️','El pozo del Abuelo',['Cuando el Abuelo tenía 9 años, él y su hermano gemelo jugaban a gritar dentro de un pozo seco para escuchar el eco.','Un día, su hermano gritó su nombre dentro del pozo… y el eco no regresó con su voz. Regresó con la voz del Abuelo.','Su hermano se asomó para ver quién le contestaba. Y ya no salió.','El Abuelo lo esperó toda la noche junto al pozo. A las 3 de la mañana, escuchó desde abajo: “Ya voy, hermano. Ya casi aprendo a caminar como tú.”','Por eso el Abuelo tapó el pozo con una piedra. Y por eso, cuando llueve, se sienta encima. Para que no se mueva.']],
+ '307':['🚪','3:07 a. m.',['Doña Carmen vivió sola en esa calle muchos años. Cada noche, a las 3:08, algo tocaba la puerta de la casa de enfrente.','La familia que vivía ahí siempre abría. Siempre. Y cada año, la casa quedaba vacía.','Una noche, Doña Carmen cruzó la calle a las 3:07 y tocó primero. Cuando la familia abrió, les dijo: “No abran a lo que viene después de mí.”','Esa familia se salvó. Doña Carmen no regresó a su casa.','Dicen que por eso sigue tocando. Un minuto antes. Para que nadie abra a las 3:08.']],
+ voz:['🎧','La voz de mamá',['Las criaturas que imitan voces no tienen voz propia. Necesitan robarla.','Primero escuchan. Semanas, meses. Aprenden cómo dices “mamá”, cómo dices “ven”, cómo dices tu nombre.','Después llaman. Al principio desde lejos. Luego más cerca. Luego desde la ventana.','Nico aprendió la regla: si una voz conocida te llama de noche, pregúntale algo que solo esa persona sepa.','La última vez que lo hizo, la voz se quedó callada un rato… y luego contestó bien.']],
+ turno:['🔦','La regla número 7',['El centro comercial tiene 6 reglas para el turno de noche. Todos los vigilantes las memorizan.','Pero cada vigilante, tarde o temprano, encuentra una regla 7 escrita con su propia letra.','Nadie recuerda haberla escrito. Siempre dice algo distinto. Siempre tiene sentido demasiado tarde.','El último vigilante encontró esta: “Si lees esto, ya llevas tres noches en el turno. Tú solo empezaste uno.”','Don Herman jura que nunca ha contratado a nadie para más de una noche.']],
+ foto:['📷','La foto de la plaza',['Hosias tomó una foto de la plaza para un video. Salieron todos los vecinos sonriendo.','Al revisarla, contó las caras: 23. Pero en la plaza solo había 22 personas.','La cara de más estaba al fondo, junto al farol. Sonreía igual que todos.','Hosias amplió la foto. La cara no estaba mirando a la cámara.','Estaba mirando a la persona que veía la foto.']],
+ vecino:['🏚️','El vecino 0',['En el registro de la ciudad hay una lista con todos los vecinos que se han mudado aquí. Tú también estás.','Pero la lista no empieza en el número 1. Empieza en el 0.','El vecino 0 no tiene nombre, ni casa, ni barrio. Solo una fecha: el día en que se fundó la ciudad.','Hosias dice que es un error del sistema.','El Abuelo dice que no. Que el vecino 0 ya estaba aquí antes de que llegara nadie. Y que todavía elige quién se puede quedar.']]};
+const taleOpen=k=>{if(k==='foto')return ARCK.filter(arcDone).length>=3;if(k==='vecino')return ARCK.every(arcDone);const a=ARCK.find(x=>ARCS[x].tale===k);return a?arcDone(a):false};
+
+// historias cortas de los vecinos de las misiones (se desbloquean al ayudarlos)
+const QBIO={lupita:'Doña Lupita vende tamales desde que llegó a la ciudad. Michi, su gato, apareció un día en su puerta en plena tormenta… y desde entonces cada vez que llueve se escapa, como si buscara algo.',
+ pancho:'Don Pancho fue bombero 30 años. Su rodilla mala es de cuando sacó a tres niños de un incendio. Nunca lo cuenta; dice que se cayó de la bici.',
+ rosy:'Rosy tiene la florería más bonita del barrio. Lo que pocos saben es que Don Pancho le manda un pastel cada semana desde hace años… y ella nunca le ha dicho que es alérgica al betún.',
+ beto:'Beto es el hermano mayor de cinco. Defiende a todos los niños del barrio porque a él nadie lo defendió. Y sí: es el de la gorra que pegaba notas por la ciudad.',
+ tomas:'Don Tomás perdió la vista de un ojo hace años, por eso no ve bien dónde se mete Canelo. Canelo es, en realidad, el que lo cuida a él.'};
+
+// ---------- NPCs en la ciudad ----------
+function vnInit(){if(VS.npcs)return;VS.npcs=VNPC.map(v=>{let x=CX+v.dx,y=CY+v.dy;if(!okPos(x,y)){const p=freeNear(x,y,180);x=p[0];y=p[1]}return{id:v.id,x,y,t:Math.random()*9,x0:x,y0:y}})}
+const vnPos=id=>VS.npcs&&VS.npcs.find(n=>n.id===id);
+const vnShown=id=>!(id==='carmen'&&arcDone('valentina')&&LIGHT>0);// tras la historia, Doña Carmen solo sale de noche
+function vnSpawnFind(q){const C=ARCS[q.a].ch[q.i],g=vnPos(chGiver(q.a,q.i));VS.items=[];const left=C.obj.n-(q.p|0);for(let k=0;k<left;k++){const p=freeNear(g.x+(Math.random()-.5)*800,g.y+(Math.random()-.5)*800,220);VS.items.push({x:p[0],y:p[1],e:C.obj.e})}}
+function vnSpawnChase(q){const C=ARCS[q.a].ch[q.i],g=vnPos(chGiver(q.a,q.i));const p=freeNear(g.x+(Math.random()<.5?-1:1)*650,g.y+(Math.random()-.5)*500,250);VS.sh={x:p[0],y:p[1],e:C.obj.e,run:0,t:0}}
+function vnTick(dt){if(mode!=='city')return;vnInit();VS.npcs.forEach(n=>{n.t+=dt});const q=curQ();
+ if(q&&!q.ok){const C=ARCS[q.a].ch[q.i];
+  if(C.obj.t==='find'){if(!VS.items.length)vnSpawnFind(q);VS.items=VS.items.filter(it=>{if(Math.hypot(P.x-it.x,P.y-it.y)<42){q.p=(q.p|0)+1;coin();burst(it.x,it.y-20,'#ffc94d');const left=C.obj.n-q.p;toast(it.e+' '+(left>0?'¡Encontraste una! Faltan '+left:'¡Ya están todas! Regresa con '+VN(chGiver(q.a,q.i)).n));if(left<=0){q.ok=1;scheduleSave()}return false}return true})}
+  if(C.obj.t==='chase'){if(!VS.sh)vnSpawnChase(q);const s=VS.sh;s.t+=dt;const d=Math.hypot(P.x-s.x,P.y-s.y);
+   if(d<220&&d>40){const a=Math.atan2(s.y-P.y,s.x-P.x)+Math.sin(s.t*3)*.6,sp=(s.run<7?165:90),nx=s.x+Math.cos(a)*sp*dt,ny=s.y+Math.sin(a)*sp*dt;if(okPos(nx,ny)){s.x=nx;s.y=ny;s.run+=dt}else s.run+=dt*2}
+   if(d<46){VS.sh=null;q.ok=1;scheduleSave();snd(1200,.1);burst(s.x,s.y-30,'#b37bff');setTimeout(()=>vnLines(chGiver(q.a,q.i),C.obj.lines,()=>{if(!C.end||!C.end.length)chFinish();else toast('Regresa con '+VN(chGiver(q.a,q.i)).n)},s.e+' ¡LO ATRAPASTE!'),200)}}}
+ // frases sueltas cuando pasas cerca
+ VS.said-=dt;if(VS.said<=0&&!M.classList.contains('on')){VS.said=18+Math.random()*14;const n=VS.npcs.filter(n=>vnShown(n.id)&&Math.hypot(P.x-n.x,P.y-n.y)<260)[0];if(n){const v=VN(n.id),L=v.chat[stIdx(n.id)];SAY['vn_'+n.id]={m:L[Math.floor(Math.random()*L.length)],t:Date.now()}}}}
+function vnMark(id){const q=curQ(),a=arcFor(id);if(q&&a===q.a&&q.ok)return'✅';if(q&&q.a&&!q.ok){const C=ARCS[q.a].ch[q.i];if(C.obj.t==='talk'&&C.obj.npc===id)return'❓'}
+ if(a&&!(q&&q.a===a)&&!chNeed(a,styI(a)))return'❗';if(rel(id)[1]!==DAYN())return'💬';return''}
+function vnEnts(c,ents){if(mode!=='city'||!VS.npcs)return;VS.npcs.forEach(n=>{if(!vnShown(n.id)||!vis(n.x,n.y))return;const v=VN(n.id);
+  ents.push([n.y,()=>{const dir=P.x>=n.x?1:-1;drawChar(c,n.x,n.y,1,v.L,n.t,0,dir,v.n,0);sayDraw(c,n.x,n.y,'vn_'+n.id);
+   const mk=spouse()===n.id?'💍':vnMark(n.id);if(mk){c.font=(mk==='💬'?'16px':'22px')+' sans-serif';c.textAlign='center';c.globalAlpha=mk==='💬'?.75:1;c.fillText(mk,n.x,n.y-92+Math.sin(T*5)*4);c.globalAlpha=1}}])});
+ VS.items.forEach(it=>{if(!vis(it.x,it.y))return;ents.push([it.y,()=>{c.save();c.globalAlpha=.35+.25*Math.sin(T*4);c.fillStyle='#ffe27a';c.beginPath();c.ellipse(it.x,it.y,20,7,0,0,7);c.fill();c.restore();c.font='22px sans-serif';c.textAlign='center';c.fillText(it.e,it.x,it.y-8+Math.sin(T*4+it.x)*4)}])});
+ if(VS.sh&&vis(VS.sh.x,VS.sh.y)){const s=VS.sh;ents.push([s.y,()=>{c.save();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(s.x,s.y,16,5,0,0,7);c.fill();c.font='34px sans-serif';c.textAlign='center';c.fillText(s.e,s.x,s.y-10-Math.abs(Math.sin(s.t*10))*8);c.restore()}])}}
+function vnTargets(){const q=curQ();if(!q)return[];const C=ARCS[q.a].ch[q.i];if(q.ok||C.obj.t==='mat'||C.obj.t==='boss'){const g=vnPos(chGiver(q.a,q.i));return g?[[g.x,g.y]]:[]}
+ if(C.obj.t==='talk'){const g=vnPos(C.obj.npc);return g?[[g.x,g.y]]:[]}if(C.obj.t==='find')return VS.items.map(i=>[i.x,i.y]);if(C.obj.t==='chase'&&VS.sh)return[[VS.sh.x,VS.sh.y]];return[]}
+function vnArrow(c){if(mode!=='city'||MS)return;let best=null,bd=1e9;vnTargets().forEach(t=>{const d=Math.hypot(t[0]-P.x,t[1]-P.y);if(d<bd){bd=d;best=t}});if(!best)return;
+ const sx=W/2+(best[0]-cam.x)*zoom,sy=H/2+(best[1]-cam.y)*zoom;if(sx>30&&sx<W-30&&sy>120&&sy<H-110)return;
+ const a=Math.atan2(sy-H/2,sx-W/2),r=Math.min(W/2-36,(H/2-110));c.save();c.translate(W/2+Math.cos(a)*r,H/2+Math.sin(a)*Math.min(r,H/2-120));c.rotate(a);c.fillStyle='rgba(179,123,255,.95)';c.beginPath();c.moveTo(22,0);c.lineTo(-10,-14);c.lineTo(-4,0);c.lineTo(-10,14);c.fill();c.restore()}
+function vnAct(){if(mode!=='city'||!VS.npcs)return null;let n=null,bd=70;VS.npcs.forEach(x=>{if(!vnShown(x.id))return;const d=Math.hypot(P.x-x.x,P.y-x.y);if(d<bd){bd=d;n=x}});if(!n)return null;
+ return{id:'vn'+n.id,label:'💬 Hablar con '+VN(n.id).n,fn:()=>vnOpen(n.id)}}
+
+// ---------- diálogo tipo novela (con retrato) ----------
+function portrait(id,sel,mood){const c=$(sel);if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);drawChar(g,c.width/2,c.height-12,2.2,VN(id).L,mood?1:0,0,1,'',0)}
+function vnLines(id,lines,after,tag){const v=VN(id);let i=0;if(!lines||!lines.length){if(after)after();return}
+ const step=()=>{open('<span class="tag">'+esc(tag||'💬 '+v.n.toUpperCase())+'</span><canvas id="vn-c" width="200" height="220" style="width:100px;height:110px;display:block;margin:0 auto"></canvas><p style="text-align:center;font-weight:800;margin:0">'+esc(v.n)+'</p><p style="font-size:17px;min-height:52px">'+esc(lines[i])+'</p><button class="btn" id="vn-n" style="width:100%">'+(i<lines.length-1?'Siguiente ▸':'Listo')+'</button>');
+  portrait(id,'#vn-c',i%2);$('#vn-n').onclick=()=>{i++;if(i<lines.length)step();else{close();if(after)after()}}};step()}
+
+// ---------- panel del personaje ----------
+function heartBar(id){const a=aff(id),v=VN(id),cap=v.rom?100:80;return '<div style="height:12px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden"><div style="height:100%;width:'+Math.round(a/cap*100)+'%;background:linear-gradient(90deg,#ff7aa8,#ff4f6b)"></div></div><div class="soft" style="font-size:12px;text-align:center;margin-top:2px">'+stage(id)+' · '+a+'/'+cap+'</div>'}
+function vnOpen(id){const v=VN(id),r=rel(id),d=DAYN(),q=curQ(),a=arcFor(id);
+ // si vienes por una misión de "habla con…"
+ if(q&&!q.ok){const C=ARCS[q.a].ch[q.i];if(C.obj.t==='talk'&&C.obj.npc===id){q.ok=1;vnLines(id,C.obj.lines,()=>chFinish(),'❓ '+ARCS[q.a].n.toUpperCase());return}}
+ const can={talk:r[1]!==d,gift:r[2]!==d,date:v.rom&&aff(id)>=55&&(r[3]!==d||(r[4]|0)<datesMax()),prop:v.rom&&aff(id)>=100&&!spouse()};
+ let sb='';if(a){const i=q&&q.a===a?q.i:styI(a),need=chNeed(a,i),act=q&&q.a===a;sb='<button class="btn" id="vn-s" style="width:100%;margin-top:6px;'+(need&&!act?'opacity:.6':'background:linear-gradient(90deg,#b37bff,#ff4fd8)')+'">'+ARCS[a].ic+' Historia: '+esc(ARCS[a].n)+' · cap. '+(i+1)+(act?(q.ok?' ✅ Entregar':' (en curso)'):need?' · 🔒 '+need:' ❗')+'</button>'}
+ open('<span class="tag">💞 '+esc(v.r.toUpperCase())+'</span><canvas id="vn-c" width="200" height="220" style="width:100px;height:110px;display:block;margin:0 auto"></canvas><h2 style="margin:2px 0;text-align:center">'+esc(v.n)+'</h2>'+heartBar(id)+sb+
+  '<div class="row" style="margin-top:8px"><button class="btn alt" id="vn-t" '+(can.talk?'':'disabled')+'>💬 Platicar'+(can.talk?'':' ✓')+'</button><button class="btn alt" id="vn-g" '+(can.gift?'':'disabled')+'>🎁 Regalar'+(can.gift?'':' ✓')+'</button></div>'+
+  (v.rom?'<div class="row" style="margin-top:6px"><button class="btn alt" id="vn-d" '+(can.date?'':'disabled')+'>💘 Invitar a una cita'+(aff(id)<55?' (Mejor amigo)':can.date?'':' ✓')+'</button></div>':'')+
+  (can.prop?'<button class="btn" id="vn-p" style="width:100%;margin-top:6px;background:linear-gradient(90deg,#ffc94d,#ff7aa8)">💍 Pedir matrimonio</button>':'')+
+  (spouse()===id?'<p class="soft" style="text-align:center;font-size:12px">💍 Tu pareja te da +'+(hasP('anillo_lux')?10:5)+'% de XP en todo · <a href="#" id="vn-x" style="color:var(--soft)">separarse</a></p>':'')+
+  '<button class="btn alt" id="vn-b" style="width:100%;margin-top:6px">📖 Conocer su historia</button>');
+ portrait(id,'#vn-c');
+ if($('#vn-s'))$('#vn-s').onclick=()=>storyTalk(id,a);
+ $('#vn-t').onclick=()=>{const L=v.chat[stIdx(id)],x=rel(id).slice();x[1]=d;relSet(id,x);const before=aff(id);affAdd(id,3);
+  vnLines(id,[L[Math.floor(Math.random()*L.length)]],()=>{if(spouse()===id){const M2=['madera','flor','baya','piedra','hongo','hierro'],k=M2[Math.floor(Math.random()*M2.length)];S.loot=Object.assign({},S.loot||{});S.loot[k]=(S.loot[k]|0)+2;scheduleSave();toast('💍 '+v.n+' te regaló 2 '+LOOT[k][0])}else toast('💞 +3 amistad con '+v.n);vnOpen(id)})};
+ $('#vn-g').onclick=()=>giftOpen(id);if($('#vn-d'))$('#vn-d').onclick=()=>dateOpen(id);if($('#vn-p'))$('#vn-p').onclick=()=>propose(id);
+ if($('#vn-x'))$('#vn-x').onclick=e=>{e.preventDefault();if(!confirm('¿Seguro que quieres separarte de '+v.n+'? Su amor bajará a Mejor amigo.'))return;PG().sp='';const x=rel(id).slice();x[0]=60;relSet(id,x);toast('💔 Te separaste de '+v.n);vnOpen(id)};
+ $('#vn-b').onclick=()=>openBook('p',id)}
+function giftOpen(id){const v=VN(id),mats=Object.keys(S.loot||{}).filter(k=>(S.loot[k]|0)>0&&LOOT[k]&&!POT[k]);
+ const fav=k=>v.love.includes(k)?' ❤️':v.like.includes(k)?' 🙂':'';
+ open('<span class="tag">🎁 REGALO PARA '+esc(v.n.toUpperCase())+'</span><p class="soft" style="font-size:13px">Un regalo al día. A cada quien le gustan cosas distintas: descubre qué le encanta.</p><div class="lbl">Comprar y regalar</div><div class="grid" id="gf-c">'+
+  Object.entries(CGIFT).map(([k,g])=>'<button class="item" data-k="'+k+'" style="border:0;cursor:pointer;color:var(--ink)"><div style="font-size:28px">'+g[0]+'</div><b style="font-size:13px">'+g[1]+'</b><div class="soft" style="font-size:12px">🪙 '+g[2]+'</div></button>').join('')+
+  '</div><div class="lbl">De tus materiales</div><div class="grid" id="gf-m">'+(mats.length?mats.map(k=>'<button class="item" data-k="'+k+'" style="border:0;cursor:pointer;color:var(--ink)"><b style="font-size:13px">'+esc(LOOT[k][0])+'</b><div class="soft" style="font-size:12px">tienes '+S.loot[k]+'</div></button>').join(''):'<p class="soft">Aún no tienes materiales. Consíguelos en mazmorras o en Bosque y Mina.</p>')+'</div><button class="btn alt" id="gf-b" style="width:100%">Volver</button>');
+ const give=k=>{const x=rel(id).slice();x[2]=DAYN();relSet(id,x);const p=v.love.includes(k)?10:v.like.includes(k)?5:v.hate.includes(k)?-4:2;affAdd(id,p);
+  const said=p>=10?'¡¿Para mí?! ¡Me encanta! Es justo lo que quería.':p>=5?'¡Qué detalle! Gracias.':p<0?'Eh… gracias… supongo. No es lo mío.':'Gracias, muy amable.';
+  snd(p>0?988:220,.15);vnLines(id,[said],()=>{toast(p>0?'💞 +'+p+' amistad':'💔 '+p+' amistad');vnOpen(id)},'🎁 '+giftName(k))};
+ $('#gf-c').onclick=async e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;const ok=await buy(CGIFT[k][2],()=>{},'');if(ok)give(k)};
+ $('#gf-m').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;payMats({[k]:1});give(k)};$('#gf-b').onclick=()=>vnOpen(id)}
+
+// ---------- citas ----------
+const DPL={parque:['🌳','Parque','#7cc576'],cine:['🎬','Cine','#3a2b55'],restaurante:['🍝','Restaurante','#c0703a'],feria:['🎡','Feria','#ff7aa8']};
+const DQ=[['¿Qué plan te late para el sábado?',[['aventura','Explorar la cueva profunda'],['arte','Pintar un mural juntos'],['ciencia','Armar un robot'],['miedo','Maratón de pelis de terror'],['comida','Ir por tacos'],['risa','Hacer bromas en la plaza'],['musica','Ir a un concierto']]],
+ ['¿Qué regalo te gustaría recibir?',[['aventura','Una brújula'],['arte','Pinceles nuevos'],['ciencia','Una caja de herramientas'],['miedo','Un libro de leyendas'],['musica','Unos audífonos'],['comida','Una pizza gigante'],['tierno','Una carta escrita a mano']]],
+ ['Si fueras un animal, ¿cuál serías?',[['aventura','Un águila'],['tierno','Un gatito'],['ciencia','Un pulpo, son listísimos'],['miedo','Un búho de medianoche'],['risa','Un mono'],['comida','Un panda'],['arte','Un pavo real']]],
+ ['¿Qué canción ponemos?',[['musica','Rock a todo volumen'],['tierno','Una balada'],['risa','Una cumbia para bailar'],['arte','Algo tranquilo para dibujar'],['aventura','Música épica de película'],['miedo','Una de terror con eco']]],
+ ['¿Qué superpoder tendrías?',[['aventura','Volar'],['ciencia','Inventar cualquier cosa'],['tierno','Hacer feliz a la gente'],['miedo','Ver fantasmas'],['comida','Comer sin llenarte nunca'],['risa','Hacer reír a cualquiera'],['arte','Que lo que pintes cobre vida']]],
+ ['¿Qué haces en un día de lluvia?',[['arte','Pintar viendo la ventana'],['tierno','Cobija y chocolate caliente'],['aventura','¡Saltar en los charcos!'],['miedo','Contar historias de miedo'],['ciencia','Desarmar el tostador'],['comida','Cocinar algo rico'],['musica','Escuchar música bajo la lluvia']]]];
+function dateOpen(id){const v=VN(id);open('<span class="tag">💘 CITA CON '+esc(v.n.toUpperCase())+'</span><h2 style="margin-top:8px">¿A dónde la invitas?</h2><div class="grid" id="dt-p">'+Object.entries(DPL).map(([k,p])=>'<button class="item" data-k="'+k+'" style="border:0;cursor:pointer;color:var(--ink)"><div style="font-size:34px">'+p[0]+'</div><b>'+p[1]+'</b></button>').join('')+'</div><button class="btn alt" id="dt-b" style="width:100%">Volver</button>');
+ if(!v.L.sex)$('#modal h2').textContent='¿A dónde lo invitas?';
+ $('#dt-b').onclick=()=>vnOpen(id);$('#dt-p').onclick=e=>{const b=e.target.closest('[data-k]');if(b)dateRun(id,b.dataset.k)}}
+function dateRun(id,pl){const v=VN(id),P0=DPL[pl],fav=pl===v.pl||hasP('cita_vip');const x=rel(id).slice();const d=DAYN();x[4]=x[3]===d?(x[4]|0)+1:1;x[3]=d;relSet(id,x);
+ const qs=DQ.slice().sort(()=>Math.random()-.5).slice(0,3);let i=0,pts=fav?4:2,raf=0;
+ const scene=(mood)=>{const c=$('#dt-c');if(!c)return;const g=c.getContext('2d'),t0=performance.now();cancelAnimationFrame(raf);const fr=()=>{if(!$('#dt-c'))return;const t=(performance.now()-t0)/1000;g.clearRect(0,0,c.width,c.height);
+   const gr=g.createLinearGradient(0,0,0,c.height);gr.addColorStop(0,P0[2]);gr.addColorStop(1,'#1c1328');g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);g.font='60px sans-serif';g.textAlign='center';g.globalAlpha=.35;g.fillText(P0[0],c.width/2,80);g.globalAlpha=1;
+   drawChar(g,c.width/2-70,c.height-14,2,Object.assign({},S.look,{wp:''}),t,0,1,'',0);drawChar(g,c.width/2+70,c.height-14,2,v.L,t+1,0,-1,'',0);
+   if(mood>0)for(let k=0;k<5;k++){const hy=(t*60+k*40)%160;g.globalAlpha=Math.max(0,1-hy/160);g.font='20px sans-serif';g.fillText('💗',c.width/2+Math.sin(t*2+k)*40,c.height-120-hy)}
+   if(mood<0){g.font='26px sans-serif';g.fillText('💧',c.width/2+90,c.height-140+Math.sin(t*4)*3)}g.globalAlpha=1;raf=requestAnimationFrame(fr)};fr()};
+ const ask=()=>{const Q=qs[i],good=Q[1].filter(o=>v.tr.includes(o[0])),bad=Q[1].filter(o=>!v.tr.includes(o[0])).sort(()=>Math.random()-.5).slice(0,2),ops=[good[0]||Q[1][0]].concat(bad).sort(()=>Math.random()-.5);
+  open('<span class="tag">'+P0[0]+' CITA EN EL '+P0[1].toUpperCase()+' · '+(i+1)+'/3</span><canvas id="dt-c" width="420" height="230" style="width:100%;max-width:420px;border-radius:14px;display:block;margin:0 auto"></canvas><p style="font-size:17px;text-align:center"><b>'+esc(v.n)+':</b> '+esc(Q[0])+'</p><div id="dt-o">'+ops.map(o=>'<button class="btn alt" data-t="'+o[0]+'" style="width:100%;margin-top:6px">'+esc(o[1])+'</button>').join('')+'</div>');
+  scene(0);$('#dt-o').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const ok=v.tr.includes(b.dataset.t);pts+=ok?5:1;snd(ok?1046:330,.12);$('#dt-o').innerHTML='<p style="text-align:center;font-size:16px">'+(ok?'😍 ¡'+esc(v.n)+' sonríe mucho!':'🙂 '+esc(v.n)+' se ríe, pero no tanto.')+'</p>';scene(ok?1:-1);
+   setTimeout(()=>{i++;if(i<3)ask();else end()},1300)}};
+ const end=()=>{cancelAnimationFrame(raf);affAdd(id,pts);open('<span class="tag">💘 FIN DE LA CITA</span><canvas id="dt-c" width="420" height="230" style="width:100%;max-width:420px;border-radius:14px;display:block;margin:0 auto"></canvas><h2 style="text-align:center">'+(pts>=14?'¡Cita perfecta!':pts>=9?'¡Buena cita!':'Cita tranquila')+'</h2><p style="text-align:center">'+(fav?'¡Era su lugar favorito! ':'')+'+'+pts+' de amor con '+esc(v.n)+'</p><button class="btn" id="dt-ok" style="width:100%">Listo</button>');scene(1);addXP(40,1);$('#dt-ok').onclick=()=>{cancelAnimationFrame(raf);vnOpen(id)}};
+ ask()}
+async function propose(id){const v=VN(id),free=hasP('anillo_lux');if(!confirm('¿Quieres pedirle matrimonio a '+v.n+'?'+(free?'':' El anillo cuesta 2,500 monedas.')))return;
+ const ok=free?true:await buy(2500,()=>{},'');if(!ok)return;PG().sp=id;scheduleSave();snd(784,.2);setTimeout(()=>snd(1046,.3),200);setTimeout(()=>snd(1318,.4),400);
+ vnLines(id,['¿En serio? …¡SÍ! ¡Claro que sí!','Desde hoy vamos juntos en todo. 💍'],()=>{toast('💍 ¡Te casaste con '+v.n+'! +'+(free?10:5)+'% de XP en todo');vnOpen(id)},'💍 ¡BODA!')}
+
+// ---------- historias: iniciar, avanzar y terminar ----------
+function storyTalk(id,a){const q=curQ();
+ if(q&&q.a===a){const C=ARCS[a].ch[q.i];
+  if(C.obj.t==='mat'){if(canPay(C.obj.m)){payMats(C.obj.m);q.ok=1}else{toast('Te faltan: '+Object.entries(C.obj.m).map(([k,n])=>(n-Math.min(n,have(k)))+' '+LOOT[k][0]).filter(s=>!s.startsWith('0')).join(', '));return}}
+  if(C.obj.t==='boss'&&bzHas(C.obj.d))q.ok=1;
+  if(!q.ok){toast('📌 '+C.obj.txt);return}
+  chFinish();return}
+ if(q){toast('Termina primero la historia “'+ARCS[q.a].n+'”');return}
+ const i=styI(a),need=chNeed(a,i);if(need){toast('🔒 Este capítulo se desbloquea: '+need);return}
+ const C=ARCS[a].ch[i];vnLines(chGiver(a,i),C.talk,()=>{PG().sq={a,i,p:0,ok:C.obj.t==='none'?1:0};VS.items=[];VS.sh=null;scheduleSave();
+  if(C.obj.t==='none'){chFinish();return}if(C.obj.t==='boss'&&bzHas(C.obj.d)){PG().sq.ok=1;toast('Ya lo venciste antes: regresa con '+VN(chGiver(a,i)).n)}else toast('📌 '+C.obj.txt);snd(800,.1)},ARCS[a].ic+' '+ARCS[a].n.toUpperCase()+' · CAPÍTULO '+(i+1))}
+function chFinish(){const q=curQ();if(!q)return;const A=ARCS[q.a],C=A.ch[q.i],g=chGiver(q.a,q.i);const fin=()=>{const g2=PG();g2.sty=Object.assign({},g2.sty||{});g2.sty[q.a]=q.i+1;g2.sq=null;VS.items=[];VS.sh=null;
+  const c=earn(C.c);addXP(C.xp,1);hud();scheduleSave();coin();affAdd(A.npc,6);const last=q.i+1>=A.ch.length;
+  open('<span class="tag">'+(C.twist?'😱 GIRO EN LA HISTORIA':'✅ CAPÍTULO TERMINADO')+'</span><h2 style="margin-top:8px">'+A.ic+' '+esc(A.n)+'</h2><p style="text-align:center;font-weight:800">+'+C.xp+' XP · +'+c+' monedas · 💞 +6 con '+esc(VN(A.npc).n)+'</p>'+
+   (last?'<p style="text-align:center">🏆 ¡Historia completa! Nuevo título en Perfil y logros.'+(A.tale?'<br>📖 Nuevo cuento de terror en el Libro de historias.':'')+'</p>':'<p class="soft" style="text-align:center">El siguiente capítulo te espera con '+esc(VN(chGiver(q.a,q.i+1)).n)+(chNeed(q.a,q.i+1)?' ('+chNeed(q.a,q.i+1)+')':'')+'.</p>')+
+   '<div class="row"><button class="btn alt" id="sf-b">📖 Libro</button><button class="btn" id="sf-ok">Listo</button></div>');$('#sf-ok').onclick=close;$('#sf-b').onclick=()=>openBook(last&&A.tale?'t':'h');if(!c)setTimeout(capToast,800);achCheck()};
+ if(C.end&&C.end.length)vnLines(g,C.end,fin,A.ic+' '+A.n.toUpperCase());else fin()}
+
+// ---------- libro de historias ----------
+function openBook(tab,pid){tab=tab||'p';const T=[['p','💞 Personajes'],['h','📜 Historias'],['t','👻 Terror'],['v','🏘️ Vecinos']];
+ const R=(a,b,c)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr);align-items:start"><span style="font-size:20px">'+a+'</span><span><b>'+b+'</b><div class="soft" style="font-size:12.5px">'+c+'</div></span></div>';let h='';
+ if(tab==='p'){if(pid){const v=VN(pid),a=aff(pid),U=[0,30,55];h='<canvas id="bk-c" width="200" height="220" style="width:100px;height:110px;display:block;margin:0 auto"></canvas><h3 style="text-align:center;margin:0">'+esc(v.n)+'</h3><p class="soft" style="text-align:center;margin:0 0 6px">'+esc(v.r)+'</p>'+heartBar(pid)+
+   v.bio.map((b,i)=>a>=U[i]?'<p style="font-size:14px">'+esc(b)+'</p>':'<p class="soft" style="font-size:13px">🔒 Llega a <b>'+(U[i]>=55?'Mejor amigo':'Amigo')+'</b> para conocer más de su historia.</p>').join('')+
+   '<p class="soft" style="font-size:12px">Le encanta: '+v.love.map(giftName).join(', ')+(a>=30?'':' (pista)')+'</p><button class="btn alt" id="bk-back" style="width:100%">◂ Todos los personajes</button>'}
+  else h='<p class="soft" style="font-size:13px">Personajes de los videos de @o_nlycrash que viven en la ciudad. Platica con ellos cada día, dales regalos y descubre su historia. Con algunos puedes tener citas y hasta casarte.</p><div class="rk" id="bk-l">'+VNPC.map(v=>'<div class="rrow" data-p="'+v.id+'" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center;cursor:pointer"><span style="font-size:20px">'+(spouse()===v.id?'💍':v.rom?'💗':'🤝')+'</span><span><b>'+esc(v.n)+'</b><div class="soft" style="font-size:12px">'+esc(v.r)+' · '+stage(v.id)+'</div></span><span class="soft">'+aff(v.id)+'</span></div>').join('')+'</div>'}
+ if(tab==='h'){const q=curQ();h=(q?'<div class="rk" style="border:2px solid #b37bff"><div class="lbl">📌 En curso</div>'+R(ARCS[q.a].ic,ARCS[q.a].n+' · cap. '+(q.i+1),q.ok?'¡Listo! Regresa con '+VN(chGiver(q.a,q.i)).n+' (flecha morada).':ARCS[q.a].ch[q.i].obj.txt+(ARCS[q.a].ch[q.i].obj.t==='find'?' ('+(q.p|0)+'/'+ARCS[q.a].ch[q.i].obj.n+')':''))+'</div>':'')+
+  '<div class="rk">'+ARCK.map(a=>{const A=ARCS[a],i=styI(a),done=i>=A.ch.length;return R(A.ic,A.n+(A.horror?' 👻':''),(done?'✅ Completa':'Capítulo '+(i+1)+' de '+A.ch.length+' · con '+VN(chGiver(a,i)).n+(chNeed(a,i)?' · 🔒 '+chNeed(a,i):''))+' · '+A.ch.length+' capítulos')}).join('')+'</div><p class="soft" style="font-size:12px">Busca el ❗ sobre los personajes. Algunos capítulos solo pasan de noche 🌙.</p>'}
+ if(tab==='t')h='<p class="soft" style="font-size:13px">Cuentos de miedo de la ciudad. Se desbloquean al terminar historias.</p><div class="rk" id="bk-t">'+Object.entries(TALES).map(([k,t])=>taleOpen(k)?'<div class="rrow" data-t="'+k+'" style="grid-template-columns:auto minmax(0,1fr);cursor:pointer"><span style="font-size:20px">'+t[0]+'</span><span><b>'+t[1]+'</b><div class="soft" style="font-size:12px">Toca para leer</div></span></div>':R('🔒','???',k==='foto'?'Termina 3 historias':k==='vecino'?'Termina todas las historias':'Termina la historia “'+ARCS[ARCK.find(x=>ARCS[x].tale===k)].n+'”')).join('')+'</div>';
+ if(tab==='v')h='<div class="rk">'+QNPC.map(n=>{let ok=false;try{ok=!!localStorage.getItem(qKey(n.id))}catch(e){}return R('🏠',n.n,ok?QBIO[n.id]:'🔒 Ayúdale con su misión para conocer su historia.')}).join('')+'</div>';
+ open('<span class="tag">📖 LIBRO DE HISTORIAS</span><div class="row" id="bk-tb" style="flex-wrap:wrap;margin-top:8px">'+T.map(([k,n])=>'<button class="opt'+(k===tab?' sel':'')+'" data-t="'+k+'">'+n+'</button>').join('')+'</div><div id="bk-b">'+h+'</div>');
+ $('#bk-tb').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openBook(b.dataset.t)};
+ if(pid)portrait(pid,'#bk-c');if($('#bk-back'))$('#bk-back').onclick=()=>openBook('p');
+ if($('#bk-l'))$('#bk-l').onclick=e=>{const b=e.target.closest('[data-p]');if(b)openBook('p',b.dataset.p)};
+ if($('#bk-t'))$('#bk-t').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=TALES[b.dataset.t];open('<span class="tag">👻 CUENTO DE TERROR</span><h2 style="margin-top:8px">'+t[0]+' '+t[1]+'</h2>'+t[2].map(p=>'<p style="font-size:15px">'+esc(p)+'</p>').join('')+'<button class="btn alt" id="tl-b" style="width:100%">◂ Volver</button>');$('#tl-b').onclick=()=>openBook('t')}}
+
+// ---------- lista de jugadores (solo el creador) ----------
+async function openPlayers(){if(!NORANK.includes(uid)){toast('Solo el creador puede ver esto');return}
+ open('<span class="tag">👥 JUGADORES REGISTRADOS</span><h2 style="margin-top:8px">Todos los vecinos</h2><p class="soft" id="pl-n">Cargando…</p>');
+ try{const snap=await getDocs(query(collection(db,'players'),orderBy('created','desc'),limit(3000)));const L=[];snap.forEach(d=>{const v=d.data();if(!v.name)return;L.push({n:v.name,b:v.barrio||'',l:(v.rpg&&v.rpg.lvl)||1,c:v.created&&v.created.seconds?v.created.seconds*1000:0,u:v.updated&&v.updated.seconds?v.updated.seconds*1000:0})});
+  const F=ms=>ms?new Date(ms).toLocaleDateString('es-MX',{day:'2-digit',month:'short'}):'—';
+  const draw=f=>{const R=L.filter(p=>!f||p.n.toLowerCase().includes(f));$('#pl-l').innerHTML=R.map((p,i)=>'<div class="rrow" style="grid-template-columns:2.2em minmax(0,1fr) auto"><span class="soft">'+(i+1)+'</span><span><b>'+esc(p.n)+'</b><div class="soft" style="font-size:11.5px">'+esc(p.b)+' · nivel '+p.l+'</div></span><span class="soft" style="font-size:11px;text-align:right">entró '+F(p.c)+'<br>jugó '+F(p.u)+'</span></div>').join('')};
+  $('#pl-n').outerHTML='<p style="text-align:center;font-weight:800">'+L.length+' jugadores registrados</p><p class="soft" style="font-size:12px;text-align:center">La lista se actualiza sola cada vez que la abres (los más nuevos primero).</p><input id="pl-f" placeholder="Buscar nombre…" style="width:100%;margin-bottom:6px"><div class="row"><button class="btn" id="pl-cp">📋 Copiar nombres</button><button class="btn alt" id="pl-csv">⬇️ Descargar CSV</button></div><div class="rk" id="pl-l" style="max-height:52vh;overflow:auto"></div>';
+  draw('');$('#pl-f').oninput=e=>draw(e.target.value.trim().toLowerCase());
+  $('#pl-cp').onclick=()=>{navigator.clipboard.writeText(L.map(p=>p.n).join('\n')).then(()=>toast('📋 '+L.length+' nombres copiados')).catch(()=>toast('No se pudo copiar'))};
+  $('#pl-csv').onclick=()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"';const csv='nombre,barrio,nivel,registro,ultima_vez\n'+L.map(p=>[q(p.n),q(p.b),p.l,p.c?new Date(p.c).toISOString().slice(0,10):'',p.u?new Date(p.u).toISOString().slice(0,10):''].join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='jugadores-ciudad-onlycrash.csv';a.click()}}
+ catch(e){console.warn(e);$('#pl-n').textContent='No se pudo cargar la lista: '+(e.code||e.message)}}
+
+// ---------- extras de pago de la Fase 3 ----------
+PREM1.anillo_lux=['💎','Anillo de diamante','Cásate sin pagar las 2,500 monedas del anillo y tu pareja te da +10% de XP en vez de +5%.','1.99'];
+PREM1.cita_vip=['💘','Citas VIP','Hasta 3 citas al día y todos los lugares cuentan como el favorito de tu cita.','1.49'];
+ACH.push(['s_hos','Guardián de la ciudad','Termina “La ciudad de Hosias”',s=>arcDone('hosias'),'Guardián'],['s_abu','Amigo del jardín','Termina “Las plantas del Abuelo”',s=>arcDone('abuelo'),'Jardinero'],
+ ['s_val','Cazafantasmas','Termina “3:07 a. m.”',s=>arcDone('valentina'),'Cazafantasmas'],['s_nic','Sin miedo','Termina “La voz de mamá”',s=>arcDone('nico'),'Sin miedo'],['s_fof','Vigilante nocturno','Termina “Turno de noche”',s=>arcDone('fofo'),'Vigilante'],
+ ['s_ben','Detective','Descubre quién empujó a Benito',s=>arcDone('benito'),'Detective'],['s_mik','Aventurero','Termina “El mapa de Pepa”',s=>arcDone('mika'),'Aventurero'],['s_dav','Inventor','Termina “El radar de David”',s=>arcDone('david'),'Inventor'],
+ ['s_all','Leyenda de la ciudad','Termina todas las historias',s=>ARCK.every(arcDone),'Leyenda'],['s_wed','Recién casados','Cásate con alguien de la ciudad',s=>!!spouse(),'Recién casado 💍']);
+TUTO.splice(5,0,['💞','Personajes e historias','Los personajes con <b>❗</b> tienen historias con misiones, giros y hasta terror. Platica con ellos cada día, dales regalos, invítalos a citas… y quién sabe, igual y te casas.',null]);
+function openStoryHub(){const q=curQ();open('<span class="tag">💞 HISTORIAS Y AMOR</span><h2 style="margin-top:8px">Personajes de la ciudad</h2><p class="soft" style="font-size:13px">Busca a los personajes por la ciudad (los de ❗ tienen historia nueva). Platica una vez al día (+3), regala algo (+2 a +10) y, si es tu mejor amigo, invítalo a una cita.</p>'+
+ (q?'<div class="rk" style="border:2px solid #b37bff"><div class="lbl">📌 Historia en curso: '+esc(ARCS[q.a].n)+'</div><p style="margin:4px 0;font-size:14px">'+(q.ok?'¡Listo! Regresa con '+esc(VN(chGiver(q.a,q.i)).n):esc(ARCS[q.a].ch[q.i].obj.txt))+'</p></div>':'')+
+ '<div class="row"><button class="btn" id="sh-b">📖 Libro de historias</button><button class="btn alt" id="sh-m">🗺️ ¿Dónde están?</button></div><div class="lbl" style="margin-top:8px">Extras</div>'+premRow('anillo_lux')+premRow('cita_vip'));
+ $('#sh-b').onclick=()=>openBook('p');$('#sh-m').onclick=()=>{vnInit();const n=VS.npcs.map(n=>[n,Math.hypot(n.x-P.x,n.y-P.y)]).filter(x=>vnShown(x[0].id)).sort((a,b)=>a[1]-b[1]);
+  open('<span class="tag">🗺️ PERSONAJES CERCA</span><div class="rk">'+n.map(([x,d])=>{const ang=Math.atan2(x.y-P.y,x.x-P.x);const dirs=['➡️','↘️','⬇️','↙️','⬅️','↖️','⬆️','↗️'];return '<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto"><span>'+(vnMark(x.id)||'·')+'</span><span><b>'+esc(VN(x.id).n)+'</b></span><span>'+dirs[(Math.round(ang/(Math.PI/4))+8)%8]+' '+Math.round(d/10)+' m</span></div>'}).join('')+'</div><button class="btn alt" id="sm-b" style="width:100%">Volver</button>');$('#sm-b').onclick=openStoryHub};
+ document.querySelectorAll('#modal [data-pk]').forEach(b=>b.onclick=()=>{if(!b.disabled)buyPack(b.dataset.pk,b)})}
+NEWS.unshift(['2026-11-29','💞 Personajes, historias y amor',['Llegan a la ciudad los personajes de los videos de @o_nlycrash: Hosias, el Abuelo, Mika, David, Valentina, Doña Carmen, Nico, Fofo, Don Herman, Benito y Don Fortuano.','8 historias con misiones y giros inesperados (3 de terror que pasan de noche 🌙).','Amistad y amor: platica cada día, da regalos, ten citas con preguntas y cásate (+5% de XP).','📖 Libro de historias: la historia de cada personaje, cuentos de terror y los secretos de los vecinos.']]);
