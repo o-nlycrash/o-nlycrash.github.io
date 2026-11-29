@@ -48,7 +48,7 @@ service cloud.firestore {
     }
     // Monedas: lo ganado jugando tiene tope diario. Lo comprado con dinero llega en "paid"
     // (solo lo escribe el servidor) y el juego lo reclama subiendo "paidSeen".
-    function economyOk(n, o, nr, orr) {
+    function economyOk(n, o, nr, orr, ak) {
       let ms = request.time.toMillis();
       let oday = o.get('cday', 0);
       let nday = n.cday;
@@ -66,7 +66,8 @@ service cloud.firestore {
             || (nday != oday && gain > 0 && ne == gain)
             || (nday != oday && gain <= 0 && ne == 0))
         && (ne <= 820 || capOk(ne, nr.lvl, n.owned))
-        && purchasesOk(n, o, gain < 0 ? 0 - gain : 0, nr, orr, nday != oday);
+        && (!ak.hasAny(['owned','rpg','furn','pet','fam','pacc','nets'])
+            || purchasesOk(n, o, gain < 0 ? 0 - gain : 0, nr, orr, nday != oday));
     }
     // Compras: una sola por guardado (un objeto que no está en la lista de precios no se puede agregar)
     // y pagando al menos su precio real
@@ -103,41 +104,44 @@ service cloud.firestore {
       let nr = n.rpg;
       let orr = o.get('rpg', rpg0());
       let pts = n.pts - o.pts;
-      return n.diff(o).affectedKeys().hasOnly(['look','coins','pts','best','owned','updated','stats','energy','eday','furn','pet','fam','rpg','loot','cday','cearn','paidSeen','job','jx','pacc','bichos','buddy','nets','dex','plot'])
+      // solo se revisa a fondo lo que cambió en este guardado (límite de 1,000 operaciones por petición)
+      let ak = n.diff(o).affectedKeys();
+      return ak.hasOnly(['look','coins','pts','best','owned','updated','stats','energy','eday','furn','pet','fam','rpg','loot','cday','cearn','paidSeen','job','jx','pacc','bichos','buddy','nets','dex','plot'])
         && n.updated == request.time
         && request.time > o.updated + duration.value(3, 's')
         && n.coins is int && n.coins >= 0
         && n.pts is int && pts >= 0
         && (pts == 0 || (pts <= 150 && request.time > o.updated + duration.value(10, 's')))
         && n.best is int && n.best >= 0 && n.best <= 5
-        && n.owned.size() <= 40 && n.owned.hasAll(o.owned)
-        && n.look.size() >= 5 && n.look.size() <= 6 && n.look.keys().hasOnly(['skin','shirt','hair','hcol','acc','sex']) && n.look.acc in n.owned
-        && extrasOk(n, o)
-        && validStats(n.stats, o.get('stats', {'pot':0,'pun':0,'ref':0}))
+        && (!ak.hasAny(['look','owned']) || (n.owned.size() <= 40 && n.owned.hasAll(o.owned)
+            && n.look.size() >= 5 && n.look.size() <= 6 && n.look.keys().hasOnly(['skin','shirt','hair','hcol','acc','sex']) && n.look.acc in n.owned))
+        && (!ak.hasAny(['job','jx','pacc','bichos','buddy','nets','dex','plot','pet']) || extrasOk(n, o))
+        && (!ak.hasAny(['stats']) || validStats(n.stats, o.get('stats', {'pot':0,'pun':0,'ref':0})))
         && n.energy is int && n.energy >= 0 && n.energy <= 7
         && n.eday is string && n.eday.size() <= 10
         && n.furn is list && n.furn.size() <= 80
-        && validPet(n.pet)
-        && validRpg(nr, orr)
+        && (!ak.hasAny(['pet']) || validPet(n.pet))
+        && (!ak.hasAny(['rpg']) || validRpg(nr, orr))
         && n.loot is map && n.loot.size() <= 20
         && n.fam is string && n.fam.size() <= 40
-        && economyOk(n, o, nr, orr);
+        && economyOk(n, o, nr, orr, ak);
     }
     // vocaciones, bichos, redes, accesorios de mascota y lote de casa
     function extrasOk(n, o) {
       let nb = n.get('bichos', []);
       let pet = n.get('pet', null);
-      return n.get('job', '') is string && n.get('job', '').size() <= 12
-        && n.get('jx', {}) is map && n.get('jx', {}).size() <= 10
-        && n.get('pacc', []) is list && n.get('pacc', []).size() <= 10 && n.get('pacc', []).hasAll(o.get('pacc', []))
+      let pa = n.get('pacc', []);
+      let nets = n.get('nets', 0);
+      let plot = n.get('plot', '');
+      let oplot = o.get('plot', '');
+      return n.get('job', '') is string && n.get('jx', {}) is map && n.get('jx', {}).size() <= 10
+        && pa is list && pa.size() <= 10 && pa.hasAll(o.get('pacc', []))
         && nb is list && nb.size() <= 150 && nb.size() - o.get('bichos', []).size() <= 3
-        && n.get('dex', []) is list && n.get('dex', []).size() <= 40
-        && n.get('buddy', '') is string && n.get('buddy', '').size() <= 10
-        && n.get('nets', 0) is int && n.get('nets', 0) >= 0 && n.get('nets', 0) <= 999
-        && (pet == null || pet.get('acc', '') == '' || pet.get('acc', '') in n.get('pacc', []))
-        && (n.get('plot', '') == o.get('plot', '')
-            || (o.get('plot', '') == '' && n.plot is string
-                && get(/databases/$(database)/documents/plots/$(n.plot)).data.uid == request.auth.uid));
+        && n.get('dex', []).size() <= 40 && n.get('buddy', '').size() <= 10
+        && nets is int && nets >= 0 && nets <= 999
+        && (pet == null || pet.get('acc', '') == '' || pet.get('acc', '') in pa)
+        && (plot == oplot || (oplot == '' && plot is string
+            && get(/databases/$(database)/documents/plots/$(plot)).data.uid == request.auth.uid));
     }
     function cleanName(n) {
       return n is string && n.matches('^[A-Za-z0-9_.]{3,14}$')
