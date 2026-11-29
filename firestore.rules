@@ -181,7 +181,7 @@ service cloud.firestore {
             && (n.look.get('sk', '') == '' || n.look.sk in n.owned)))
         && (!ak.hasAny(['job','jx','pacc','bichos','buddy','nets','dex','plot','pet']) || extrasOk(n, o, ak))
         && (!('st' in ak) || stOk(n, o))
-        && (!ak.hasAny(['tit','veh','vh','rd','pxp','pcl','cp','cpo']) || extras2Ok(n, o, ak))
+        && (!ak.hasAny(['tit','veh','vh','rd','pxp','pcl','cp','cpo','afk','tr']) || extras2Ok(n, o, ak))
         && (!('stats' in ak) || n.stats == {'pot':0,'pun':0,'ref':0} || validStats(n.stats, o.get('stats', {'pot':0,'pun':0,'ref':0})))
         && (!ak.hasAny(['energy','eday']) || (n.energy is int && n.energy >= 0 && n.energy <= 7 && n.eday is string && n.eday.size() <= 10))
         && (!('furn' in ak) || (n.furn is list && n.furn.size() <= 80))
