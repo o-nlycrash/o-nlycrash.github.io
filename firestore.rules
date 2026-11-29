@@ -153,6 +153,21 @@ service cloud.firestore {
         && playerUpdOk(request.resource.data, resource.data);
     }
 
+    match /diag/{u} {
+      allow write: if signedIn() && request.auth.uid == u && diagOk(request.resource.data.t, request.resource.data.a, request.resource.data.b);
+    }
+    function diagOk(t, a, b) {
+      return (t == 1 && a == b)
+        || (t == 2 && a == ['cama','planta','silla'])
+        || (t == 3 && a == b.concat([a[a.size() - 1]]))
+        || (t == 4 && grewOne(a, b))
+        || (t == 5 && [true, false, false].removeAll([false]).size() <= 1)
+        || (t == 6 && a.toSet() == b.toSet())
+        || (t == 7 && a[a.size() - 1] == 'silla')
+        || (t == 8 && {'cama':120,'silla':30}[a[a.size() - 1]] == 30)
+        || (t == 9 && b.concat(['silla']).size() == 4);
+    }
+
     // Pagos con dinero real: solo los escribe el servidor (Cloud Functions); cada quien ve los suyos
     match /payments/{id} {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
