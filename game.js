@@ -322,7 +322,7 @@ function loop(now){if(typeof DG!=='undefined'&&DG){last=now;requestAnimationFram
   if(!b.home&&mode==='city'&&Math.hypot(b.x-P.x,b.y-P.y)>1300){const p=freeNear(P.x,P.y,650);b.x=b.tx=p[0];b.y=b.ty=p[1]}
   if(b.pet){const dx=b.x-b.dir*22-b.pet.fx,dy=b.y+6-b.pet.fy,d=Math.hypot(dx,dy);b.pet.mv=d>4;if(d>4){b.pet.fx+=dx*Math.min(1,dt*4);b.pet.fy+=dy*Math.min(1,dt*4)}}});
  if(mode==='city'){let kx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),ky=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
-  let mx=kx,my=ky;if(JOY){mx+=JOY.dx;my+=JOY.dy}const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
+  let mx=kx,my=ky;if(JOY){mx+=JOY.dx;my+=JOY.dy}if(M.classList.contains('on')){mx=0;my=0}const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
   P.mov=m>.12&&moveBy(P,mx,my,210*vehMult()*compSpd(),dt);
   cam.x+=(P.x-cam.x)*Math.min(1,dt*5);cam.y+=(P.y-cam.y)*Math.min(1,dt*5);
   apgTick(dt);jobTick(dt);bichoTick(dt);petTick(dt);liveTick(dt);if(!loop.h||T-loop.h>1){loop.h=T;const on=$('#h-on');if(on)on.textContent='🟢 '+Math.max(onCount,onlineN+1);hud();xpBar();achCheck();schedTick();const vg=$('.vig');if(vg)vg.style.opacity=(.3+.7*(1-LIGHT)).toFixed(2)}
@@ -1661,7 +1661,7 @@ const POW={onda:{n:'Onda expansiva',ic:'💥',p:800,cd:6,d:'Golpe en área que e
  cadena:{n:'Rayo en cadena',ic:'⚡',p:6000,cd:9,d:'Un rayo salta entre 6 enemigos'},
  torbellino:{n:'Torbellino',ic:'🌪️',p:9000,cd:15,d:'Giras 4 segundos golpeando todo alrededor'},
  dragon:{n:'Furia del Dragón',ic:'🐉',usd:'5.99',cd:22,prem:1,d:'Invocas un dragón 10 segundos: quema a todos con fuego y te va curando. El poder más fuerte del juego'}};
-const hasPow=k=>POW[k].prem?(S.prem||[]).includes(k):(rp().sk||[]).includes(k);
+const hasPow=k=>!!POW[k]&&(POW[k].prem?(S.prem||[]).includes(k):(rp().sk||[]).includes(k));
 function powCards(el,back){const r=rp(),eq=r.eq||[];
  el.innerHTML='<p class="soft">Equipa hasta 3 poderes. En la mazmorra salen como botones arriba de ATACAR (o teclas 1, 2 y 3).</p><div class="items">'+Object.entries(POW).map(([k,v])=>{const own=hasPow(k),on=eq.includes(k);
   return '<div class="item" style="'+(v.prem?'border:2px solid var(--gold);background:linear-gradient(160deg,#3a2a10,#1a1226)':'')+'"><div style="font-size:40px">'+v.ic+'</div>'+(v.prem?'<span class="tag" style="font-size:11px">PREMIUM</span>':'')+'<b>'+v.n+'</b><span class="soft" style="font-size:12px;display:block">'+v.d+' · recarga '+v.cd+' s</span>'
@@ -3366,3 +3366,5 @@ function srvMerge(v){if(!v)return;const U=(a,b)=>{const r=(a||[]).slice();(b||[]
  const check=async()=>{try{const h=await fetch('index.html?'+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/game\.js\?v=(\d+)/);const v=m?+m[1]:0;if(v>mine&&!asked){asked=1;
    const go=()=>{if(DG||M.classList.contains('on')||FUT){setTimeout(go,3000);return}toast('🔄 Hay una versión nueva del juego, actualizando…');setTimeout(()=>{try{doSave&&doSave().catch(()=>{})}catch(e){}setTimeout(()=>location.replace(location.pathname+'?v='+v),1200)},1500)};go()}}catch(e){}};
  setTimeout(check,8000);setInterval(check,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
+// en tu casa la ciudad de atrás queda tapada
+(()=>{const st=document.createElement('style');st.textContent='#modal:has(#room){background:rgba(10,5,18,.94)}';document.head.append(st)})();
