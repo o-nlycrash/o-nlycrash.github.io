@@ -68,7 +68,6 @@ exports.crearPago = onCall(opts, async (req) => {
       },
     }],
     client_reference_id: uid,
-    customer_email: req.auth.token.email || undefined,
     metadata: { uid, pack: packId },
     payment_intent_data: { metadata: { uid, pack: packId } },
     success_url: SITE + "?pago=ok",
