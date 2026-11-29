@@ -18,6 +18,8 @@ const PACKS = {
   p999:  { coins: 7000,  cents: 999,  name: "7,000 monedas" },
   p1999: { coins: 15500, cents: 1999, name: "15,500 monedas" },
   p4999: { coins: 42000, cents: 4999, name: "42,000 monedas" },
+  // poderes premium: se pagan una sola vez y quedan en players/{uid}.prem
+  dragon: { coins: 0, cents: 599, name: "Poder: Furia del Dragón", item: "dragon" },
 };
 const SITE = "https://o-nlycrash.github.io/";
 const MAX_COMPRAS_DIA = 3;          // protección para menores / compras por error
@@ -42,6 +44,8 @@ exports.crearPago = onCall(opts, async (req) => {
 
   const player = await db.doc("players/" + uid).get();
   if (!player.exists) throw new HttpsError("failed-precondition", "Primero crea tu personaje.");
+  if (pack.item && (player.data().prem || []).includes(pack.item))
+    throw new HttpsError("already-exists", "Ya tienes ese poder.");
 
   // límites diarios (pagos completados en las últimas 24 h)
   const since = Date.now() - 864e5;
@@ -61,7 +65,7 @@ exports.crearPago = onCall(opts, async (req) => {
         unit_amount: pack.cents,
         product_data: {
           name: "Ciudad OnlyCrash · " + pack.name,
-          description: "Monedas virtuales para usar dentro del juego",
+          description: pack.item ? "Poder virtual para usar dentro del juego" : "Monedas virtuales para usar dentro del juego",
           // Managed Payments (Stripe cobra y paga los impuestos): Video Games - streamed - non subscription - with limited rights
           tax_code: "txcd_10201003",
         },
@@ -76,7 +80,7 @@ exports.crearPago = onCall(opts, async (req) => {
   });
 
   await db.doc("payments/" + session.id).set({
-    uid, pack: packId, coins: pack.coins, cents: pack.cents, status: "pending",
+    uid, pack: packId, coins: pack.coins, cents: pack.cents, item: pack.item || null, status: "pending",
     created: FieldValue.serverTimestamp(),
   });
   return { url: session.url };
@@ -94,9 +98,10 @@ exports.revisarPagos = onCall(opts, async (req) => {
       const coins = await db.runTransaction(async (tx) => {
         const cur = await tx.get(d.ref);
         if (!cur.exists || cur.data().status !== "pending") return 0; // ya se entregó
-        const c = cur.data().coins;
+        const c = cur.data().coins || 0, item = cur.data().item || null;
         tx.update(d.ref, { status: "paid", paidAt: FieldValue.serverTimestamp(), amount: s.amount_total, payment_intent: s.payment_intent || null });
-        tx.update(db.doc("players/" + uid), { paid: FieldValue.increment(c) });
+        if (item) tx.update(db.doc("players/" + uid), { prem: FieldValue.arrayUnion(item) });
+        else tx.update(db.doc("players/" + uid), { paid: FieldValue.increment(c) });
         return c;
       });
       credited += coins;

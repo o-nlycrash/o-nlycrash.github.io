@@ -33,7 +33,8 @@ service cloud.firestore {
         && (r.fue + r.vel + r.def + r.vid + r.sp) <= (r.lvl - 1) * 3
         && r.weaps.size() <= 24 && r.armrs.size() <= 5
         && r.weap in r.weaps && r.armr in r.armrs
-        && r.weaps.hasAll(o.weaps) && r.armrs.hasAll(o.armrs);
+        && r.weaps.hasAll(o.weaps) && r.armrs.hasAll(o.armrs)
+        && r.get('sk', []).size() <= 12 && r.get('sk', []).hasAll(o.get('sk', [])) && r.get('eq', []).size() <= 3;
     }
     // ===== Economía =====
     // una lista creció exactamente en 1 elemento al final
@@ -75,25 +76,34 @@ service cloud.firestore {
       let nf = n.get('furn', []);
       let ofu = o.get('furn', []);
       let accBuy = n.owned.size() > o.owned.size();
-      let wBuy = nr.weaps.size() > orr.weaps.size();
-      let aBuy = nr.armrs.size() > orr.armrs.size();
+      let rBuy = nr.weaps.size() > orr.weaps.size() || nr.armrs.size() > orr.armrs.size() || nr.get('sk', []).size() > orr.get('sk', []).size();
       let fBuy = nf.size() > ofu.size();
       let petBuy = o.get('pet', null) == null && n.get('pet', null) != null;
       let famNew = n.get('fam', '') != o.get('fam', '') && n.get('fam', '') != '';
       let paccBuy = n.get('pacc', []).size() > o.get('pacc', []).size();
       // redes: cada día nuevo se regalan 3; lo demás se paga (los paquetes salen a 9+ monedas por red)
       let netBuy = n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0) > 0;
-      return [accBuy, wBuy, aBuy, fBuy, petBuy, famNew, paccBuy, netBuy].removeAll([false]).size() <= 1
+      return [accBuy, rBuy, fBuy, petBuy, famNew, paccBuy, netBuy].removeAll([false]).size() <= 1
         && (!accBuy || (grewOne(n.owned, o.owned) && spent >= {'gorra':100,'mono':90,'flor':110,'gorrolana':120,'bandana':140,'lentes':150,'audif':250,'chef':250,'sombrero':300,'gafasneon':350,'orejasgato':400,'mochila':500,'cuernos':600,'aureola':600,'mascara':700,'corona':800,'casco':900,'capa':2500,'alas':3500,'aura':4500,'diamante':9000}[n.owned[n.owned.size() - 1]]))
-        && (!wBuy || (grewOne(nr.weaps, orr.weaps) && spent >= {'daga':120,'bate':300,'espada':500,'nunchaku':900,'hacha':1200,'lanza':2000,'guadana':3200,'fuego':4500,'katana':9000,'martillo':15000,'honda':150,'bumeran':700,'arco':1000,'shuriken':2400,'ballesta':3800,'varita':6000,'confeti':11000,'trueno':18000}[nr.weaps[nr.weaps.size() - 1]]))
+        && (!rBuy || rpgBuyOk(nr, orr, spent))
         && (!paccBuy || paccOk(n.get('pacc', []), o.get('pacc', []), spent))
         && (!netBuy || netsOk(n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0), spent))
-        && (!aBuy || (grewOne(nr.armrs, orr.armrs) && spent >= {'cuero':300,'hierro':1500,'oro':5000,'diamante':14000}[nr.armrs[nr.armrs.size() - 1]]))
         && (!fBuy || (ofu.size() == 0 && nf == ['cama','planta','silla'])
             || (grewOne(nf, ofu) && spent >= {'cama':120,'sillon':90,'mesa':60,'silla':30,'tele':180,'planta':45,'alfombra':75,'lampara':60,'estante':105,'refri':150,'consola':400,'pecera':450,'neon':600,'dj':2000,'trofeo':1500,'jacuzzi':2800,'trono':5000}[nf[nf.size() - 1]]))
         && (!petBuy || spent >= 500)
         && (!famNew || spent >= 200
             || get(/databases/$(database)/documents/families/$(n.fam)).data.owner != request.auth.uid);
+    }
+    // armas, armaduras y poderes de mazmorra: solo uno por compra y pagando su precio
+    function rpgBuyOk(nr, orr, spent) {
+      let ns = nr.get('sk', []);
+      let os = orr.get('sk', []);
+      return (grewOne(nr.weaps, orr.weaps) && nr.armrs.size() == orr.armrs.size() && ns.size() == os.size()
+            && spent >= {'daga':120,'bate':300,'espada':500,'nunchaku':900,'hacha':1200,'lanza':2000,'guadana':3200,'fuego':4500,'katana':9000,'martillo':15000,'honda':150,'bumeran':700,'arco':1000,'shuriken':2400,'ballesta':3800,'varita':6000,'confeti':11000,'trueno':18000}[nr.weaps[nr.weaps.size() - 1]])
+        || (grewOne(nr.armrs, orr.armrs) && nr.weaps.size() == orr.weaps.size() && ns.size() == os.size()
+            && spent >= {'cuero':300,'hierro':1500,'oro':5000,'diamante':14000}[nr.armrs[nr.armrs.size() - 1]])
+        || (grewOne(ns, os) && nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size()
+            && spent >= {'onda':800,'cura':1200,'escudo':1500,'hielo':2500,'meteoros':4000,'cadena':6000,'torbellino':9000}[ns[ns.size() - 1]]);
     }
     function paccOk(np, op, spent) {
       return grewOne(np, op) && spent >= {'mono':80,'panuelo':100,'collar':120,'gorrito':150,'lentesp':200,'capita':400,'coronita':900,'alitas':1200}[np[np.size() - 1]];
