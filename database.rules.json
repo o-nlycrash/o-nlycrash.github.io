@@ -57,7 +57,7 @@
         ".read": "auth != null",
         "hp": {
           ".write": "auth != null",
-          ".validate": "newData.isNumber() && newData.val() >= 0 && ((!data.exists() && newData.val() === 250000) || (data.exists() && newData.val() < data.val() && data.val() - newData.val() <= 400))"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && ((!data.exists() && newData.val() === 80000) || (data.exists() && newData.val() < data.val() && data.val() - newData.val() <= 400))"
         },
         "d": {
           "$uid": {
@@ -78,6 +78,45 @@
         "$from": {
           ".write": "auth != null && (auth.uid === $from || auth.uid === $to)",
           ".validate": "!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length <= 14)"
+        }
+      }
+    },
+    "duel": {
+      "$id": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!data.exists() ? newData.child('a').val() === auth.uid : (data.child('a').val() === auth.uid || data.child('b').val() === auth.uid || (!data.child('b').exists() && newData.child('b').val() === auth.uid)))"
+      }
+    },
+    "coop": {
+      "$id": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!data.exists() ? newData.child('h').val() === auth.uid : (data.child('h').val() === auth.uid || data.child('gu').val() === auth.uid || (!data.child('gu').exists() && newData.child('gu').val() === auth.uid)))"
+      }
+    },
+    "chat": {
+      "global": {
+        ".read": "auth != null",
+        "$m": {
+          ".write": "auth != null && !data.exists() && newData.child('u').val() === auth.uid",
+          ".validate": "newData.hasChildren(['u','n','m','t']) && newData.child('m').isString() && newData.child('m').val().length <= 140 && newData.child('n').isString() && newData.child('n').val().length <= 14"
+        }
+      },
+      "dm": {
+        "$pair": {
+          ".read": "auth != null && ($pair.beginsWith(auth.uid + '_') || $pair.endsWith('_' + auth.uid))",
+          "$m": {
+            ".write": "auth != null && !data.exists() && newData.child('u').val() === auth.uid && ($pair.beginsWith(auth.uid + '_') || $pair.endsWith('_' + auth.uid))",
+            ".validate": "newData.hasChildren(['u','n','m','t']) && newData.child('m').isString() && newData.child('m').val().length <= 140 && newData.child('n').isString() && newData.child('n').val().length <= 14"
+          }
+        }
+      }
+    },
+    "inbox": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".write": "auth != null && (auth.uid === $from || auth.uid === $to)",
+          ".validate": "!newData.exists() || (newData.child('m').isString() && newData.child('m').val().length <= 140)"
         }
       }
     }

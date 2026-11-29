@@ -139,7 +139,7 @@ service cloud.firestore {
     // estadísticas de los rankings: solo suben y con un máximo por guardado
     function stOk(n, o) {
       let a = n.st;
-      return a is map && a.size() <= 12 && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d','ar']);
+      return a is map && a.size() <= 12 && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d','ar','pv']);
     }
 
 
