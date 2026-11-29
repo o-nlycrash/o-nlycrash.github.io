@@ -21,6 +21,9 @@ const PACKS = {
   // poderes premium: se pagan una sola vez y quedan en players/{uid}.prem
   dragon: { coins: 0, cents: 599, name: "Poder: Furia del Dragón", item: "dragon" },
   pase1: { coins: 0, cents: 499, name: "Pase de temporada 1 (Neón)", item: "pase1" },
+  pet_unicornio: { coins: 0, cents: 299, name: "Mascota rara: Unicornio", item: "pet_unicornio" },
+  pet_dragoncito: { coins: 0, cents: 399, name: "Mascota rara: Dragoncito", item: "pet_dragoncito" },
+  pet_fenix: { coins: 0, cents: 499, name: "Mascota rara: Fénix", item: "pet_fenix" },
 };
 const SITE = "https://o-nlycrash.github.io/";
 const MAX_COMPRAS_DIA = 3;          // protección para menores / compras por error

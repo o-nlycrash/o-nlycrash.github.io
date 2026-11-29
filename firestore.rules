@@ -67,7 +67,7 @@ service cloud.firestore {
             || (nday != oday && gain > 0 && ne == gain)
             || (nday != oday && gain <= 0 && ne == 0))
         && (ne <= 820 || capOk(ne, nr.lvl, n.owned))
-        && (!ak.hasAny(['owned','rpg','furn','pet','fam','pacc','nets','veh','rd'])
+        && (!ak.hasAny(['owned','rpg','furn','pet','fam','pacc','nets','veh','rd','cp'])
             || purchasesOk(n, o, gain < 0 ? 0 - gain : 0, nr, orr, nday != oday));
     }
     // Compras: una sola por guardado (un objeto que no está en la lista de precios no se puede agregar)
@@ -83,7 +83,7 @@ service cloud.firestore {
       let paccBuy = n.get('pacc', []).size() > o.get('pacc', []).size();
       // redes: cada día nuevo se regalan 3; lo demás se paga (los paquetes salen a 9+ monedas por red)
       let netBuy = n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0) > 0;
-      let xBuy = n.get('veh', []).size() > o.get('veh', []).size()
+      let xBuy = n.get('veh', []).size() > o.get('veh', []).size() || n.get('cp', []).size() > o.get('cp', []).size()
         || n.get('rd', {}).get('s', 0) > o.get('rd', {}).get('s', 0) || n.get('rd', {}).get('u', 0) > o.get('rd', {}).get('u', 0) || n.get('rd', {}).get('m', 0) > o.get('rd', {}).get('m', 0);
       return [accBuy, rBuy, fBuy, petBuy, famNew, paccBuy, netBuy, xBuy].removeAll([false]).size() <= 1
         && (!accBuy || accOk(n, o, spent))
@@ -92,7 +92,7 @@ service cloud.firestore {
         && (!paccBuy || paccOk(n.get('pacc', []), o.get('pacc', []), spent))
         && (!netBuy || netsOk(n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0), spent))
         && (!fBuy || (ofu.size() == 0 && nf == ['cama','planta','silla'])
-            || (grewOne(nf, ofu) && spent >= {'cama':120,'sillon':90,'mesa':60,'silla':30,'tele':180,'planta':45,'alfombra':75,'lampara':60,'estante':105,'refri':150,'consola':400,'pecera':450,'neon':600,'dj':2000,'trofeo':1500,'jacuzzi':2800,'trono':5000}[nf[nf.size() - 1]]))
+            || (grewOne(nf, ofu) && spent >= {'cama':120,'sillon':90,'mesa':60,'silla':30,'tele':180,'planta':45,'alfombra':75,'lampara':60,'estante':105,'refri':150,'consola':400,'pecera':450,'neon':600,'dj':2000,'trofeo':1500,'jacuzzi':2800,'trono':5000,'cactus':140,'cuadro':350,'reloj':650,'arbolito':800,'sofagrande':900,'tocadiscos':950,'hamaca':1200,'arcade':1800,'chimenea':2200,'billar':3000,'piano':3500,'cohete':4200}[nf[nf.size() - 1]]))
         && (!petBuy || spent >= 500)
         && (!famNew || spent >= 200
             || get(/databases/$(database)/documents/families/$(n.fam)).data.owner != request.auth.uid);
@@ -116,7 +116,7 @@ service cloud.firestore {
         ? exists(/databases/$(database)/documents/founders/$(request.auth.uid))
         : (it in ['pase_gafas','pase_capa','pase_alas','pase_aura','pase_corona']
           ? ('pase1' in n.get('prem', []) && n.get('pxp', 0) >= {'pase_gafas':250,'pase_capa':1250,'pase_alas':2250,'pase_aura':3250,'pase_corona':5000}[it])
-          : spent >= {'gorra':100,'mono':90,'flor':110,'gorrolana':120,'bandana':140,'lentes':150,'audif':250,'chef':250,'sombrero':300,'gafasneon':350,'orejasgato':400,'mochila':500,'cuernos':600,'aureola':600,'mascara':700,'corona':800,'casco':900,'capa':2500,'alas':3500,'aura':4500,'diamante':9000}[it]));
+          : spent >= {'gorra':100,'mono':90,'flor':110,'gorrolana':120,'bandana':140,'lentes':150,'audif':250,'chef':250,'sombrero':300,'gafasneon':350,'orejasgato':400,'mochila':500,'cuernos':600,'aureola':600,'mascara':700,'corona':800,'casco':900,'capa':2500,'alas':3500,'aura':4500,'diamante':9000,'gorrofiesta':300,'antenas':380,'gafascorazon':420,'bufanda':450,'ninja':650,'bruja':900,'gorrapirata':1100,'tiara':1200,'vikingo':1600}[it]));
     }
     // vehículos y redes mejores
     function xOk(n, o, spent) {
@@ -127,19 +127,25 @@ service cloud.firestore {
       let ds = a.get('s', 0) - b.get('s', 0);
       let du = a.get('u', 0) - b.get('u', 0);
       let dm = a.get('m', 0) - b.get('m', 0);
-      return (nv.size() > ov.size() && grewOne(nv, ov) && ds <= 0 && du <= 0 && dm <= 0
+      let nc = n.get('cp', []);
+      let oc = o.get('cp', []);
+      return (nc.size() == oc.size() && ((nv.size() > ov.size() && grewOne(nv, ov) && ds <= 0 && du <= 0 && dm <= 0
           && spent >= {'patineta':1500,'bici':4000,'moto':12000}[nv[nv.size() - 1]])
         || (nv.size() == ov.size() && ds >= 0 && du >= 0 && dm >= 0 && ds + du + dm <= 40
-          && spent >= ds * 22 + du * 54 + dm * 900);
+          && spent >= ds * 22 + du * 54 + dm * 900)))
+        || (nc.size() > oc.size() && grewOne(nc, oc) && nv.size() == ov.size() && ds <= 0 && du <= 0 && dm <= 0
+          && (nc[nc.size() - 1] == 'mariposa'
+            ? get(/databases/$(database)/documents/founders/$(request.auth.uid)).data.n <= 25
+            : spent >= {'conejo':8000,'perico':12000,'buho':15000,'zorro':20000,'lobo':45000}[nc[nc.size() - 1]]));
     }
     function inc(a, b, k, m) { return a.get(k, 0) is int && a.get(k, 0) - b.get(k, 0) >= 0 && a.get(k, 0) - b.get(k, 0) <= m; }
     // estadísticas de los rankings: solo suben y con un máximo por guardado
     function stOk(n, o) {
       let a = n.get('st', {});
       let b = o.get('st', {});
-      return a is map && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d'])
+      return a is map && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d','ar'])
         && inc(a, b, 'k', 3000) && inc(a, b, 'b', 30) && inc(a, b, 'w', 2) && inc(a, b, 'tw', 150) && inc(a, b, 'c', 5)
-        && inc(a, b, 'tr', 1) && inc(a, b, 'fw', 1) && inc(a, b, 'wb', 1) && inc(a, b, 'd', 2);
+        && inc(a, b, 'tr', 1) && inc(a, b, 'fw', 1) && inc(a, b, 'wb', 1) && inc(a, b, 'd', 2) && inc(a, b, 'ar', 3);
     }
     function extras2Ok(n, o) {
       let rd = n.get('rd', {});
@@ -149,7 +155,9 @@ service cloud.firestore {
         && rd is map && rd.keys().hasOnly(['s','u','m']) && rd.get('s', 0) is int && rd.get('u', 0) is int && rd.get('m', 0) is int
         && rd.get('s', 0) >= 0 && rd.get('u', 0) >= 0 && rd.get('m', 0) >= 0 && rd.get('s', 0) <= 999 && rd.get('u', 0) <= 999 && rd.get('m', 0) <= 99
         && n.get('pxp', 0) is int && n.get('pxp', 0) - o.get('pxp', 0) >= 0 && n.get('pxp', 0) - o.get('pxp', 0) <= 20000
-        && n.get('pcl', []) is list && n.get('pcl', []).size() <= 60;
+        && n.get('pcl', []) is list && n.get('pcl', []).size() <= 60
+        && n.get('cp', []) is list && n.get('cp', []).size() <= 12 && n.get('cp', []).hasAll(o.get('cp', []))
+        && n.get('cpo', '') is string && (n.get('cpo', '') == '' || n.get('cpo', '') in n.get('cp', []) || ('pet_' + n.get('cpo', '')) in n.get('prem', []));
     }
     function paccOk(np, op, spent) {
       return grewOne(np, op) && spent >= {'mono':80,'panuelo':100,'collar':120,'gorrito':150,'lentesp':200,'capita':400,'coronita':900,'alitas':1200}[np[np.size() - 1]];
@@ -162,7 +170,7 @@ service cloud.firestore {
       let pts = n.pts - o.pts;
       // solo se revisa a fondo lo que cambió en este guardado (límite de 1,000 operaciones por petición)
       let ak = n.diff(o).affectedKeys();
-      return ak.hasOnly(['look','coins','pts','best','owned','updated','stats','energy','eday','furn','pet','fam','rpg','loot','cday','cearn','paidSeen','job','jx','pacc','bichos','buddy','nets','dex','plot','st','tit','veh','vh','rd','pxp','pcl'])
+      return ak.hasOnly(['look','coins','pts','best','owned','updated','stats','energy','eday','furn','pet','fam','rpg','loot','cday','cearn','paidSeen','job','jx','pacc','bichos','buddy','nets','dex','plot','st','tit','veh','vh','rd','pxp','pcl','cp','cpo'])
         && n.updated == request.time
         && request.time > o.updated + duration.value(3, 's')
         && n.coins is int && n.coins >= 0
@@ -173,7 +181,7 @@ service cloud.firestore {
             && n.look.size() >= 5 && n.look.size() <= 6 && n.look.keys().hasOnly(['skin','shirt','hair','hcol','acc','sex']) && n.look.acc in n.owned))
         && (!ak.hasAny(['job','jx','pacc','bichos','buddy','nets','dex','plot','pet']) || extrasOk(n, o))
         && (!ak.hasAny(['st']) || stOk(n, o))
-        && (!ak.hasAny(['tit','veh','vh','rd','pxp','pcl']) || extras2Ok(n, o))
+        && (!ak.hasAny(['tit','veh','vh','rd','pxp','pcl','cp','cpo']) || extras2Ok(n, o))
         && (!ak.hasAny(['stats']) || n.stats == {'pot':0,'pun':0,'ref':0} || validStats(n.stats, o.get('stats', {'pot':0,'pun':0,'ref':0})))
         && n.energy is int && n.energy >= 0 && n.energy <= 7
         && n.eday is string && n.eday.size() <= 10

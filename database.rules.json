@@ -71,6 +71,15 @@
         ".read": "auth != null",
         ".write": "auth != null && (!data.exists() ? newData.child('a').val() === auth.uid : (data.child('a').val() === auth.uid || data.child('b').val() === auth.uid || (!data.child('b').exists() && newData.child('b').val() === auth.uid)))"
       }
+    },
+    "arr": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".write": "auth != null && (auth.uid === $from || auth.uid === $to)",
+          ".validate": "!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length <= 14)"
+        }
+      }
     }
   }
 }
