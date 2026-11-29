@@ -285,7 +285,7 @@ function draw(){
  for(let by=by0;by<=by1;by++)for(let bx=bx0;bx<=bx1;bx++){if(isCore(bx,by)||!BMAP.has(bx+','+by))continue;if(Math.max(Math.abs(bx-1.5),Math.abs(by-1.5))>RING+1.6)continue;fetchBlockPlots(bx,by);
   blockHouses(bx,by).forEach(h=>ents.push([h.y+h.h,()=>drawHouse(c,h)]));blockTrees(bx,by).forEach(t=>ents.push([t.y,()=>tree(c,t)]))}
  walkers.forEach(b=>{if(!vis(b.x,b.y))return;ents.push([b.y,()=>drawChar(c,b.x,b.y,1,b.L,T+b.x,b.mov,b.dir,b.n,0)]);if(b.pet)ents.push([b.pet.fy,()=>drawPetOut(c,b.pet,b.pet.fx,b.pet.fy,T,b.pet.mv)])});
- jobEnts(c,ents);bichoEnts(c,ents);liveEnts(c,ents);
+ jobEnts(c,ents);bichoEnts(c,ents);afkEnts(c,ents);liveEnts(c,ents);
  if(mode==='city'){const L2=Object.assign({},S.look,{wp:rp().weap},MS?{uni:MS.job}:{});ents.push([P.y,()=>{const vv=S.vh&&vehMult()>1&&P.mov;if(vv)drawVeh(c,S.vh,P.x,P.y,P.dir,T);drawWithEmote(c,P.x,P.y-(vv?6:0),1.1,L2,T,vv?0:P.mov,P.dir,S.name+(S.job&&JOBS[S.job]?' '+JOBS[S.job].ic:''),1,MYE.e,MYE.et,rp().lvl,S.tit);sayDraw(c,P.x,P.y,uid)}]);wbDraw(c,ents);coinRainDraw(c,ents);if(WBS.on&&(WBS.sw>0||(WBS.pr&&WBS.pr.length)||(WBS.nm&&WBS.nm.length)))ents.push([P.y+1,()=>wbFx(c)]);compEnts(c,ents);qEnts(c,ents);ents.push([1e9,()=>copMarks(c)]);petEnts(c,ents)}
  ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
  jobOver(c);
@@ -309,7 +309,7 @@ function draw(){
 
 /* ---------- bucle y controles ---------- */
 let last=performance.now(),near=null;const keys={};let JOY=null,ACT={down:false,cur:null};
-function computeAct(){let a=jobAct()||copAct()||wbAct()||qAct()||bichoAct()||liveAct();if(a)return a;
+function computeAct(){let a=jobAct()||copAct()||wbAct()||qAct()||bichoAct()||liveAct()||afkAct();if(a)return a;
  let n=null,bd=80;BLD.concat([{k:'stadium',n:'Estadio',door:STAD.door}]).forEach(b=>{const d=Math.hypot(P.x-b.door[0],P.y-b.door[1]);if(d<bd){bd=d;n=b}});
  if(n)return{id:'d'+n.k,label:'Entrar: '+n.n,fn:()=>go(n.k)};
  const bx=Math.floor(P.x/BS),by=Math.floor(P.y/BS);if(!isCore(bx,by))for(const h of blockHouses(bx,by)){if(Math.hypot(P.x-h.door[0],P.y-h.door[1])<60){const o=PL[h.id];
@@ -346,30 +346,40 @@ const gapNeeded=()=>Math.max(0,(S.pts>prevPts?11000:3500)-(Date.now()-lastWrite)
 function scheduleSave(){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),gapNeeded()+50)}
 async function doSave(){if(!registered||!uid)return;while(saving){try{await saving}catch(e){}}
  dayRoll();dirty=false;
- saving=updateDoc(doc(db,'players',uid),{look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,pet:S.pet,fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),updated:serverTimestamp()})
-  .then(()=>{lastWrite=Date.now();prevPts=S.pts}).catch(e=>{console.warn(e);dirty=true;toast('No se pudo guardar, reintentando…');setTimeout(scheduleSave,6000);throw e}).finally(()=>{saving=null});
+ const D={look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,pet:S.pet,fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),};
+ saving=updateDoc(doc(db,'players',uid),{...D,updated:serverTimestamp()})
+  .then(()=>{lastWrite=Date.now();prevPts=S.pts;try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}).catch(e=>{console.warn(e);dirty=true;try{localStorage.setItem('oc-pend-'+uid,JSON.stringify({t:Date.now(),d:D}))}catch(_){}toast('No se pudo guardar, reintentando…');setTimeout(scheduleSave,6000);throw e}).finally(()=>{saving=null});
  return saving}
 // guarda ya lo pendiente (respetando el tiempo mínimo entre guardados)
 async function flushSave(force){clearTimeout(saveTimer);while(saving){try{await saving}catch(e){}}if(!dirty&&!force)return;
  const w=gapNeeded();if(w>0)await new Promise(r=>setTimeout(r,w+80));await doSave()}
 
+// si un guardado falló (sin internet, recarga, actualización), lo que no se subió queda en este aparato y se vuelve a intentar al entrar
+function pendRestore(v){try{const p=JSON.parse(localStorage.getItem('oc-pend-'+uid)||'null');if(!p||!p.d)return;const srv=tms(v.updated);
+ if(p.t<=srv||Date.now()-p.t>3*86400000){localStorage.removeItem('oc-pend-'+uid);return}
+ const d=p.d;for(const k in d){if(k==='rpg')S.rpg=d.rpg;else S[k]=d[k]}setTimeout(()=>{scheduleSave();toast('💾 Recuperamos tu progreso que no se había guardado')},2500)}catch(e){}}
 /* ---------- economía: tope diario de monedas ganadas jugando ----------
    Las monedas compradas con dinero real NO cuentan para el tope. Las reglas de Firestore revisan lo mismo. */
 const DAYN=()=>Math.floor(Date.now()/864e5);
-function dayRoll(){const d=DAYN();if((S.cday||0)<d){S.cday=d;S.cearn=0;if((S.nets||0)<10){S.nets=Math.min(13,(S.nets||0)+3)}}}
+function dayRoll(){const d=DAYN();if((S.cday||0)<d){S.cday=d;S.cearn=0;S.cov=0;if((S.nets||0)<10){S.nets=Math.min(13,(S.nets||0)+3)}}}
 function dailyCap(){const l=Math.min(rp().lvl,60);return Math.floor((1500+80*l)*(10+(has('capa')?1:0)+(has('diamante')?2:0))/10)}
 function earnLeft(){dayRoll();return Math.max(0,dailyCap()-(S.cearn||0))}
 // suma monedas ganadas jugando (con bonificación) sin pasar el tope del día; devuelve lo que sí se cobró
-function earn(n,noMult){n=Math.round(n*(noMult?1:coinMult()));const g=Math.max(0,Math.min(n,earnLeft(),600));S.cearn=(S.cearn||0)+g;S.coins+=g;return g}
-const capLine=()=>'<p class="soft" style="font-size:13px">Hoy ganaste <b>'+(dailyCap()-earnLeft()).toLocaleString('es-MX')+' / '+dailyCap().toLocaleString('es-MX')+'</b> monedas jugando. El tope sube con tu nivel y se reinicia cada día.</p>';
-function capToast(){toast('🔒 Llegaste al tope de monedas de hoy. Tu botín se guarda: véndelo mañana')}
+const COVMAX=3000;// lo máximo que se gana al día después del tope (al 20%)
+// suma monedas ganadas jugando: hasta el tope del día al 100%; después, al 20% (tope suave)
+function earn(n,noMult){n=Math.round(n*(noMult?1:coinMult()));if(n<=0)return 0;const full=Math.max(0,Math.min(n,earnLeft(),600));let over=0;
+ if(n>full){over=Math.max(0,Math.min(Math.round((n-full)*.2),600-full,COVMAX-(S.cov||0)));if(!S.capW||S.capW!==S.cday){S.capW=S.cday;setTimeout(()=>toast('🔓 Llegaste al tope de hoy: desde ahora ganas el 20% de las monedas hasta las 7 pm'),900)}}
+ S.cearn=(S.cearn||0)+full;S.cov=(S.cov||0)+over;S.coins+=full+over;return full+over}
+const sellCap=()=>{const l=earnLeft();return l>0?Math.min(600,l):Math.min(3000,Math.max(0,(COVMAX-(S.cov||0))*5))};
+const capLine=()=>'<p class="soft" style="font-size:13px">Hoy ganaste <b>'+(dailyCap()-earnLeft()).toLocaleString('es-MX')+' / '+dailyCap().toLocaleString('es-MX')+'</b> monedas jugando'+((S.cov||0)?' + <b>'+S.cov.toLocaleString('es-MX')+'</b> después del tope (al 20%)':'')+'. '+(earnLeft()?'El tope sube con tu nivel y se reinicia cada día a las 7 pm (hora del Este).':'<b>Ya pasaste el tope:</b> lo que ganes ahora vale el 20%. Si puedes, guarda tu botín para venderlo mañana.')+'</p>';
+function capToast(){toast('🔒 Ya ganaste todo lo posible hoy. Tu botín se guarda: véndelo mañana')}
 // todas las compras pasan por aquí: primero guarda lo pendiente y luego la compra sola (así lo piden las reglas)
 let buying=false;
 async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu compra…');return false}
  if(S.coins<price){toast('Te faltan '+(price-S.coins).toLocaleString('es-MX')+' monedas');snd(200,.15,'sawtooth');return false}
  buying=true;const bak=JSON.stringify({coins:S.coins,owned:S.owned,furn:S.furn,pet:S.pet,fam:S.fam,rpg:S.rpg,look:S.look,pacc:S.pacc,nets:S.nets,energy:S.energy,veh:S.veh,vh:S.vh,rd:S.rd,pcl:S.pcl,cp:S.cp,cpo:S.cpo});
  try{if(dirty||Date.now()-lastWrite<3500)toast('Guardando…');await flushSave();S.coins-=price;apply();hud();await flushSave(true);coin();if(okMsg)toast(okMsg);return true}
- catch(e){Object.assign(S,JSON.parse(bak));hud();toast('No se pudo completar la compra. Intenta otra vez');return false}
+ catch(e){Object.assign(S,JSON.parse(bak));hud();try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}toast('No se pudo completar la compra. Intenta otra vez');return false}
  finally{buying=false}}
 const waitSaved=()=>new Promise(r=>{const ck=()=>{if(!saving&&S.pts===prevPts)r();else setTimeout(ck,300)};ck()});
 
@@ -425,7 +435,7 @@ function open(html){if(MUST.on&&!/PASO OBLIGATORIO|YA TENGO CUENTA/.test(html))s
 function close(force){if(MUST.on&&force!==true)return;M.classList.remove('on');pkStop();stopLive();JOY=null;roomLeave()}
 M.addEventListener('pointerdown',e=>{if(e.target===M)close()});
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
-function go(k){if(k==='lab'){openTrainers();return}if(JOBPLACE[k]){openJob(JOBPLACE[k]);return}const f=({vender:openSell,eventos:openEvents,inv:openInv,online:openOnline,pase:openPass,logros:openMe,jefe:openWorldBoss,entrenadores:openTrainers,vehiculos:()=>openShop('veh'),armory:openArmory,empleo:openEmpleo,trabajo:openTrabajo,joyeria:openSell,kiosko:()=>openShop('redes'),panaderia:openBakery,map:openMap,bichos:openBichos,dungeon:openDungeons,vote:openVote,stadium:openFutLobbies,emotes:()=>openEmotes(),shop:openShop,rank:()=>openRank2(),me:openMe,retos:openRetos,house:()=>openHouse(uid,S.name),visit:openVisit,pet:openPet,gym:openGym,family:openFamily,more:openMore,catch:openCatch,memory:openMemory})[k];if(f)f()}
+function go(k){if(k==='lab'){openTrainers();return}if(JOBPLACE[k]){openJob(JOBPLACE[k]);return}const f=({afk:openAfkSet,vender:openSell,eventos:openEvents,inv:openInv,online:openOnline,pase:openPass,logros:openMe,jefe:openWorldBoss,entrenadores:openTrainers,vehiculos:()=>openShop('veh'),armory:openArmory,empleo:openEmpleo,trabajo:openTrabajo,joyeria:openSell,kiosko:()=>openShop('redes'),panaderia:openBakery,map:openMap,bichos:openBichos,dungeon:openDungeons,vote:openVote,stadium:openFutLobbies,emotes:()=>openEmotes(),shop:openShop,rank:()=>openRank2(),me:openMe,retos:openRetos,house:()=>openHouse(uid,S.name),visit:openVisit,pet:openPet,gym:openGym,family:openFamily,more:openMore,catch:openCatch,memory:openMemory})[k];if(f)f()}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 async function openVote(){
@@ -724,7 +734,7 @@ function drawRoom(g,t){g.clearRect(0,0,RC*CELL,RR*CELL);
  if(houseSel){g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=2;for(let x=1;x<RC;x++){g.beginPath();g.moveTo(x*CELL,0);g.lineTo(x*CELL,RR*CELL);g.stroke()}for(let y=1;y<RR;y++){g.beginPath();g.moveTo(0,y*CELL);g.lineTo(RC*CELL,y*CELL);g.stroke()}}
  (house&&house.items||[]).forEach(i=>{const f=FURN[i.k];if(f)drawFurn(g,i.k,i.x,i.y,f[2],f[3],t)});
  const pet=houseOwner===uid?S.pet:(house&&house.pet);if(pet&&!pet.out)drawPet(g,pet,RC*CELL/2+Math.sin(t*.7)*120,RR*CELL*.55+Math.cos(t*.5)*60,t);
- drawRoomPeople(g,t);
+ houseAfkDraw(g,t);drawRoomPeople(g,t);
  if(HJOY){g.fillStyle='rgba(255,255,255,.15)';const r=g.canvas.getBoundingClientRect(),k=g.canvas.width/r.width;g.beginPath();g.arc(HJOY.x*k,HJOY.y*k,40*k,0,7);g.fill();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc((HJOY.x+HJOY.dx*40)*k,(HJOY.y+HJOY.dy*40)*k,18*k,0,7);g.fill()}
 }
 function fits(k,x,y,ignore){const f=FURN[k];if(x<0||y<0||x+f[2]>RC||y+f[3]>RR)return false;
@@ -738,6 +748,7 @@ async function openHouse(ownerId,ownerName){houseOwner=ownerId;houseSel=null;con
  if(!mine&&house.exists===false){$('#hs').textContent='Esta casa todavía está vacía.'}
  else if(!mine&&!house.open){$('#hs').textContent='La casa está cerrada. Vuelve otro día.';$('#room').style.display='none';return}
  else $('#hs').textContent=(house.likes||0)+' ❤️ de los vecinos';
+ houseAfkLoad(ownerId);
  const cv2=$('#room'),g=cv2.getContext('2d');let alive=true,lt=performance.now();houseMode='walk';roomEnter(ownerId);roomJoystick(cv2);const loopH=t=>{if(!alive||!$('#room'))return;const dt=Math.min(.05,(t-lt)/1000);lt=t;roomTick(dt);drawRoom(g,t/1000);requestAnimationFrame(loopH)};requestAnimationFrame(loopH);
  if(mine)houseControls(cv2);else visitControls(ownerId)}
 function houseControls(cv2){const el=$('#hctl');
@@ -896,7 +907,7 @@ function openMemory(){open('<span class="tag">MINIJUEGO</span><h2 style="margin-
 
 /* ================= MENÚ "MÁS" ================= */
 function openMore(){open('<h2>Más cosas que hacer</h2><div class="items" id="more"></div>');
- const L=[['vender','💰','Vender botín'],['eventos','📅','Eventos de hoy'],['inv','🎒','Mis cosas'],['pase','🎟️','Pase de temporada'],['logros','🏆','Perfil y logros'],['online','🟢','Conectados'],['jefe','🌍','Jefe mundial'],['entrenadores','🥊','Batallas de bichos'],['vehiculos','🛵','Vehículos'],['emotes','😀','Emotes'],['stadium','⚽','Fútbol en vivo'],['map','🗺️','Mapa'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones'],['bichos','🐛','Bichos'],['retos','🎮','Juegos'],['dungeon','⚔️','Mazmorras'],['armory','🗡️','Armería'],['stadium','⚽','Estadio'],['house','🏠','Mi casa'],['visit','🏘️','Visitar casas'],['pet',S.pet?'🐾':'🍼',S.pet?'Mi mascota':'Adoptar'],['gym','💪','Gimnasio'],['family','👨‍👩‍👧','Familia'],['rank','📊','Ranking'],['me','👤','Mi perfil'],['vote','🏛️','Votación'],['shop','🛍️','Tienda']];
+ const L=[['vender','💰','Vender botín'],['eventos','📅','Eventos de hoy'],['inv','🎒','Mis cosas'],['pase','🎟️','Pase de temporada'],['logros','🏆','Perfil y logros'],['online','🟢','Conectados'],['afk','💤','Mi modo AFK'],['jefe','🌍','Jefe mundial'],['entrenadores','🥊','Batallas de bichos'],['vehiculos','🛵','Vehículos'],['emotes','😀','Emotes'],['stadium','⚽','Fútbol en vivo'],['map','🗺️','Mapa'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones'],['bichos','🐛','Bichos'],['retos','🎮','Juegos'],['dungeon','⚔️','Mazmorras'],['armory','🗡️','Armería'],['stadium','⚽','Estadio'],['house','🏠','Mi casa'],['visit','🏘️','Visitar casas'],['pet',S.pet?'🐾':'🍼',S.pet?'Mi mascota':'Adoptar'],['gym','💪','Gimnasio'],['family','👨‍👩‍👧','Familia'],['rank','📊','Ranking'],['me','👤','Mi perfil'],['vote','🏛️','Votación'],['shop','🛍️','Tienda']];
  $('#more').innerHTML=L.map(x=>'<button class="item" data-k="'+x[0]+'" style="border:0;color:var(--ink);cursor:pointer;font:700 15px Poppins;min-height:96px"><div style="font-size:34px">'+x[1]+'</div>'+x[2]+'</button>').join('');
  $('#more').onclick=e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)}}
 
@@ -962,12 +973,12 @@ function weaponCards(el,back){const r=rp();
   if(w)r.weap=k;else r.armr=k;hud();scheduleSave();back()})}
 function openArmory(){open('<span class="tag">ARMERÍA</span><h2 style="margin-top:8px">Armas y armaduras</h2><p class="soft">Tienes <b>'+S.coins.toLocaleString('es-MX')+'</b> monedas.</p>'+capLine()+'<div id="wc"></div><button class="btn alt" id="ar-back" style="width:100%">Ir a las mazmorras</button>');
  weaponCards($('#wc'),openArmory);const pw=document.createElement('div');pw.innerHTML='<div class="lbl">⚡ Poderes</div><div id="pwc"></div>';$('#wc').prepend(pw);powCards($('#pwc'),openArmory);$('#ar-back').onclick=openDungeons}
-function openSell(){const L=S.loot||{},ks=Object.keys(L).filter(k=>L[k]>0&&LOOT[k]);const tot=ks.reduce((s,k)=>s+L[k]*LOOT[k][1],0);
- open('<span class="tag">COMPRADOR DE BOTÍN</span><h2 style="margin-top:8px">Vender botín</h2>'+capLine()+'<div class="rk" id="sl"></div><button class="btn" id="s-all" style="width:100%"'+(tot?'':' disabled')+'>Vender todo por '+tot.toLocaleString('es-MX')+' monedas</button><button class="btn alt" id="s-back" style="width:100%;margin-top:10px">Volver</button>');
- $('#sl').innerHTML=ks.length?ks.map(k=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto auto"><span>'+LOOT[k][0]+' ×'+L[k]+'</span><span class="soft">'+(L[k]*LOOT[k][1])+' 🪙</span><button class="btn alt" data-k="'+k+'" style="min-height:40px;padding:2px 12px">Vender</button></div>').join(''):'<p class="soft">No tienes botín. ¡Entra a una mazmorra!</p>';
- const sell=list=>{const left=Math.min(600,earnLeft());if(!left){capToast();return}if(list.reduce((a,k)=>a+S.loot[k]*LOOT[k][1],0)>left&&list.length===1){const k=list[0],n=Math.floor(left/LOOT[k][1]);if(!n){capToast();return}S.loot[k]-=n;const g=earn(n*LOOT[k][1],1);S.loot=Object.assign({},S.loot);hud();coin();toast('+'+g+' monedas · vendiste '+n+'. Lo demás, mañana');scheduleSave();openSell();return}let g=0;list.forEach(k=>{g+=S.loot[k]*LOOT[k][1];delete S.loot[k]});g=earn(g,1);S.loot=Object.assign({},S.loot);hud();coin();toast('+'+g.toLocaleString('es-MX')+' monedas');scheduleSave();openSell()};
+function openSell(){const L=S.loot||{},ks=Object.keys(L).filter(k=>L[k]>0&&LOOT[k]);const tot=ks.reduce((s,k)=>s+L[k]*LOOT[k][1],0),F=earnLeft()?1:.2,pr=v=>Math.round(v*F).toLocaleString('es-MX');
+ open('<span class="tag">COMPRADOR DE BOTÍN</span><h2 style="margin-top:8px">Vender botín</h2>'+capLine()+'<div class="rk" id="sl"></div><button class="btn" id="s-all" style="width:100%"'+(tot?'':' disabled')+'>Vender todo por '+pr(tot)+' monedas'+(F<1?' (al 20%)':'')+'</button><button class="btn alt" id="s-back" style="width:100%;margin-top:10px">Volver</button>');
+ $('#sl').innerHTML=ks.length?ks.map(k=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto auto"><span>'+LOOT[k][0]+' ×'+L[k]+'</span><span class="soft">'+pr(L[k]*LOOT[k][1])+' 🪙</span><button class="btn alt" data-k="'+k+'" style="min-height:40px;padding:2px 12px">Vender</button></div>').join(''):'<p class="soft">No tienes botín. ¡Entra a una mazmorra!</p>';
+ const sell=list=>{const left=sellCap();if(!left){capToast();return}if(list.reduce((a,k)=>a+S.loot[k]*LOOT[k][1],0)>left&&list.length===1){const k=list[0],n=Math.floor(left/LOOT[k][1]);if(!n){capToast();return}S.loot[k]-=n;const g=earn(n*LOOT[k][1],1);S.loot=Object.assign({},S.loot);hud();coin();toast('+'+g+' monedas · vendiste '+n+(sellCap()?'. Vende lo demás en un momento':'. Lo demás, mañana'));scheduleSave();openSell();return}let g=0;list.forEach(k=>{g+=S.loot[k]*LOOT[k][1];delete S.loot[k]});g=earn(g,1);S.loot=Object.assign({},S.loot);hud();coin();toast('+'+g.toLocaleString('es-MX')+' monedas');scheduleSave();openSell()};
  $('#sl').onclick=e=>{const b=e.target.closest('[data-k]');if(b)sell([b.dataset.k])};
- $('#s-all').onclick=()=>{const left=Math.min(600,earnLeft());let acc=0,list=[];for(const k of ks){if(acc+S.loot[k]*LOOT[k][1]>left)break;acc+=S.loot[k]*LOOT[k][1];list.push(k)}if(!list.length){sell([ks[0]]);return}sell(list);if(list.length<ks.length)setTimeout(()=>toast(earnLeft()?'Vende el resto en un momento':'Lo demás véndelo mañana'),900)};
+ $('#s-all').onclick=()=>{const left=sellCap();let acc=0,list=[];for(const k of ks){if(acc+S.loot[k]*LOOT[k][1]>left)break;acc+=S.loot[k]*LOOT[k][1];list.push(k)}if(!list.length){sell([ks[0]]);return}sell(list);if(list.length<ks.length)setTimeout(()=>toast(sellCap()?'Vende el resto en un momento':'Lo demás véndelo mañana'),900)};
  $('#s-back').onclick=openDungeons}
 
 /* ---------- partida ---------- */
@@ -1457,7 +1468,7 @@ function liveSubscribe(){if(!myZone)return;const [zx,zy]=myZone.split('_').map(N
  want.forEach(z=>{if(zoneSubs.has(z))return;const r=rRef(rdb,'live/'+z);const put=s=>{if(s.key===uid)return;const v=s.val();if(!v||!v.n)return;const o=OTH.get(s.key)||{rx:v.x,ry:v.y,uid:s.key};Object.assign(o,v,{z,seen:Date.now()});OTH.set(s.key,o)};
   zoneSubs.set(z,[rOnChildAdded(r,put),rOnChildChanged(r,put),rOnChildRemoved(r,s=>{const o=OTH.get(s.key);if(o&&o.z===z)OTH.delete(s.key)})])})}
 function liveStop(){if(!rdb||!uid)return;if(myZone)rRemove(rRef(rdb,'live/'+myZone+'/'+uid)).catch(()=>{});myZone=null;zoneSubs.forEach(un=>un.forEach(f=>f()));zoneSubs.clear();OTH.clear()}
-function liveTick(dt){compCity(dt);qTick(dt);thiefTick();coinRainTick(dt);OTH.forEach((o,k)=>{const k2=Math.min(1,dt*9),dx=o.x-o.rx,dy=o.y-o.ry;if(Math.hypot(dx,dy)>400){o.rx=o.x;o.ry=o.y}else{o.rx+=dx*k2;o.ry+=dy*k2}o.mv=o.m||Math.hypot(dx,dy)>3;
+function liveTick(dt){compCity(dt);qTick(dt);afkTick(dt);thiefTick();coinRainTick(dt);OTH.forEach((o,k)=>{const k2=Math.min(1,dt*9),dx=o.x-o.rx,dy=o.y-o.ry;if(Math.hypot(dx,dy)>400){o.rx=o.x;o.ry=o.y}else{o.rx+=dx*k2;o.ry+=dy*k2}o.mv=o.m||Math.hypot(dx,dy)>3;
   if(o.p){o.pfx=o.pfx??o.rx;o.pfy=o.pfy??o.ry;o.pfx+=(o.rx-o.d*24-o.pfx)*Math.min(1,dt*4);o.pfy+=(o.ry+6-o.pfy)*Math.min(1,dt*4)}
   const ts=o.t||0;if(Date.now()-o.seen>60000&&Date.now()-ts>60000)OTH.delete(k)});livePublish(false);onlineN=OTH.size}
 // dibujo con emote (baile, giro, etc.) y burbuja
@@ -2521,6 +2532,91 @@ function qEnts(c,ents){if(!QS.npcs)return;const q=QS.cur;
  if(QS.pet&&vis(QS.pet.x,QS.pet.y)){const p=QS.pet;ents.push([p.y,()=>{if(p.hole){c.fillStyle='#2b2236';c.beginPath();c.ellipse(p.x,p.y,26,10,0,0,7);c.fill();c.strokeStyle='#5a5f6e';c.lineWidth=3;c.stroke();c.font='18px sans-serif';c.textAlign='center';c.fillText('🐶',p.x,p.y-6+Math.sin(T*6)*3)}
   else{drawPetOut(c,{kind:'gato',name:'Michi'},p.x,p.y,T,p.run>0);c.font='14px sans-serif';c.textAlign='center';c.fillText('😾',p.x,p.y-40)}}])}
  QS.items.forEach(it=>{if(!vis(it.x,it.y))return;ents.push([it.y,()=>{const g=c.createRadialGradient(it.x,it.y-10,1,it.x,it.y-10,22);g.addColorStop(0,'rgba(255,240,160,.8)');g.addColorStop(1,'rgba(255,240,160,0)');c.fillStyle=g;c.beginPath();c.arc(it.x,it.y-10,22,0,7);c.fill();c.font='20px sans-serif';c.textAlign='center';c.fillText(it.e,it.x,it.y-4+Math.sin(T*4+it.x)*3)}])})}
+/* ======================= VECINOS AFK (personajes que se quedan en la ciudad cuando su dueño no está) ======================= */
+const AFKA={canta:['🎤','Cantando en la plaza'],baila:['💃','Bailando en la fiesta'],camina:['🚶','Paseando'],saluda:['👋','Saludando a todos'],protesta:['📢','En una protesta'],pesca:['🎣','Pescando en la fuente'],duerme:['🌳','Dormido bajo un árbol'],casa:['🏠','Descansando en su casa'],trabaja:['💼','Trabajando']};
+const AFKR=['canta','baila','camina','saluda','protesta','pesca','duerme'];// los que se eligen al azar
+const PROT=['¡Más tacos en la ciudad!','¡Queremos piscina!','¡Abajo los lunes!','¡Recreo de 3 horas!','¡Wifi gratis ya!','¡Más perritos en el parque!','¡Pizza los martes!','¡Que llueva helado!'];
+const AFKMAX=30,AFKDAYS=3;
+let AFK=[],afkAt=0,afkBusy=0,afkGreetChecked=0;
+const tms=u=>!u?0:u.toMillis?u.toMillis():u.seconds?u.seconds*1000:0;
+function hsh(s){let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h}
+function afkParse(v,id){const raw=String(v.afk||'');let [a,m]=raw.split('|');if(!AFKA[a])a=AFKR[hsh(id)%AFKR.length];if(a==='trabaja'&&!v.job)a='camina';return{a,m:cleanMsg(m||'').slice(0,60)}}
+function afkHours(ms){const h=Math.floor((Date.now()-ms)/3600000);return h<1?'hace un rato':h<24?'hace '+h+' h':'hace '+Math.floor(h/24)+(h<48?' día':' días')}
+// dónde se pone cada vecino según su actividad
+function afkSpot(o,i,cnt){const r=hsh(o.id),ang=(r%360)*Math.PI/180;
+ if(o.a==='canta'){const a=ang;return[CX+Math.cos(a)*150,CY+Math.sin(a)*120+20]}
+ if(o.a==='baila'){const k=cnt.baila++;return[CX+260+(k%4)*46-70,CY+230+Math.floor(k/4)*40]}
+ if(o.a==='pesca'){return[CX+Math.cos(ang)*98,CY+Math.sin(ang)*80+12]}
+ if(o.a==='protesta'){const b=BLD.find(x=>x.k==='vote')||BLD[0],k=cnt.prot++;return b?[b.door[0]-90+(k%5)*46,b.door[1]+150+Math.floor(k/5)*44]:[CX-260,CY+260]}
+ if(o.a==='duerme'&&TREES.length){const t=TREES[r%TREES.length];return[t.x+26,t.y+18]}
+ if(o.a==='saluda'){const P4=[[CX-200,CY],[CX+200,CY],[CX,CY-200],[CX,CY+200]],p=P4[r%4];return[p[0]+((r>>3)%60)-30,p[1]+((r>>5)%40)-20]}
+ return freeNear(CX+((r%900)-450),CY+((r>>4)%700)-350,250)}
+// que nadie quede encima de un edificio ni tapando una puerta
+function afkFix(p,soft){const bad=q=>!soft&&hit(q[0]-10,q[1]-10,20,20,6)||BLD.some(b=>b.door&&Math.hypot(q[0]-b.door[0],q[1]-b.door[1])<95)||Math.hypot(q[0]-STAD.door[0],q[1]-STAD.door[1])<95;
+ if(!bad(p))return p;for(let i=0;i<12;i++){const q=freeNear(p[0],p[1],90+i*25);if(!bad(q))return q}return p}
+async function afkLoad(){if(afkBusy||!db)return;afkBusy=1;try{
+ const q=await getDocs(query(collection(db,'players'),orderBy('updated','desc'),limit(80)));
+ const onl=new Set((await onRefresh()).map(x=>x[0])),cut=Date.now()-AFKDAYS*86400000,L=[];
+ q.forEach(d=>{if(d.id===uid||L.length>=AFKMAX)return;const v=d.data();if(!v||!v.name||!v.look)return;const t=tms(v.updated);if(!t)return;if(t<cut||onl.has(d.id)||Date.now()-t<120000)return;
+  const p=afkParse(v,d.id);if(p.a==='casa')return;L.push({id:d.id,n:v.name,L:Object.assign({},v.look,p.a==='trabaja'?{uni:v.job}:{}),lv:(v.rpg&&v.rpg.lvl)||1,tit:v.tit||'',job:v.job||'',t,a:p.a,m:p.m,b:v.barrio,ph:Math.random()*9,say:0,sayT:3+Math.random()*12})});
+ const cnt={baila:0,prot:0};L.forEach((o,i)=>{const s=afkFix(afkSpot(o,i,cnt),o.a==='duerme');o.x=o.hx=s[0];o.y=o.hy=s[1];o.tx=o.x;o.ty=o.y;o.wait=Math.random()*3;o.dir=(hsh(o.id)%2)?1:-1;o.mov=0;if(o.a==='pesca'||o.a==='canta'){o.dir=o.x<CX?1:-1}});
+ AFK=L;afkAt=Date.now()}catch(e){console.warn('afk',e)}afkBusy=0}
+function afkGreetText(){const h=cdmx().h;return h>=5&&h<12?'¡Buenos días a todos!':h<19?'¡Buenas tardes, vecinos!':'¡Buenas noches a todos!'}
+function afkTick(dt){if(mode!=='city')return;if(Date.now()-afkAt>180000)afkLoad();
+ if(!afkGreetChecked&&registered&&rdb&&uid){afkGreetChecked=1;setTimeout(afkWelcome,9000)}
+ AFK.forEach(o=>{if(OTH.has(o.id)){o.gone=1;return}o.ph+=dt;
+  if(o.a==='camina'||o.a==='trabaja'){if(o.wait>0){o.wait-=dt;o.mov=0}else if(step(o,o.a==='trabaja'?60:40,dt)){const p=freeNear(o.hx,o.hy,260);o.tx=p[0];o.ty=p[1];o.wait=2+Math.random()*5}if(o.tx!==o.x)o.dir=o.tx>o.x?1:-1}
+  if(o.a==='protesta'){o.x=o.hx+Math.sin(o.ph*.8)*30;o.dir=Math.cos(o.ph*.8)>0?1:-1;o.mov=1}
+  o.sayT-=dt;if(o.sayT<=0){o.sayT=9+Math.random()*14;if(AFK.some(b=>b!==o&&b.say>0&&Math.hypot(b.x-o.x,b.y-o.y)<170))return;o.say=4;o.txt=o.m||(o.a==='saluda'?afkGreetText():o.a==='protesta'?PROT[(hsh(o.id)+Math.floor(o.ph))%PROT.length]:o.a==='canta'?'♪ La la la ♪':o.a==='baila'?'¡Esta canción es mía!':o.a==='pesca'?'¿Pican o no pican?':o.a==='duerme'?'Zzz… cinco minutitos más…':o.a==='trabaja'?'¡A trabajar!':'¡Qué bonito día!')}
+  if(o.say>0)o.say-=dt});
+ if(AFK.some(o=>o.gone))AFK=AFK.filter(o=>!o.gone)}
+function afkBubble(c,x,y,txt,a){c.save();c.globalAlpha=Math.min(1,a*2)*.95;c.font='600 12px Poppins,sans-serif';const words=txt.split(' '),lines=[];let ln='';words.forEach(w=>{if(c.measureText(ln+' '+w).width>150&&ln){lines.push(ln);ln=w}else ln=ln?ln+' '+w:w});lines.push(ln);const L2=lines.slice(0,3);
+ const w=Math.max(...L2.map(l=>c.measureText(l).width))+16,h=L2.length*15+10,by=y-118-h;c.fillStyle='#e9e4f2';c.beginPath();c.roundRect(x-w/2,by,w,h,10);c.fill();c.beginPath();c.moveTo(x-6,by+h);c.lineTo(x,by+h+7);c.lineTo(x+6,by+h);c.fill();c.fillStyle='#3a2f4a';c.textAlign='center';L2.forEach((l,i)=>c.fillText(l,x,by+17+i*15));c.restore()}
+function afkSign(c,x,y,txt,k){c.save();c.translate(x+8,y-60+Math.sin(k*4)*3);c.fillStyle='#7a5434';c.fillRect(-2,-8,4,46);c.font='800 9px Poppins,sans-serif';const tw=Math.min(110,c.measureText(txt).width+12);c.fillStyle='#fffbe8';c.fillRect(-tw/2,-38,tw,30);c.strokeStyle='#c9a46a';c.lineWidth=2;c.strokeRect(-tw/2,-38,tw,30);c.fillStyle='#c0392b';c.textAlign='center';
+ const w2=txt.split(' ');let l1='',l2='';w2.forEach(w=>{if(c.measureText(l1+' '+w).width<tw-8&&!l2)l1=l1?l1+' '+w:w;else l2=l2?l2+' '+w:w});c.fillText(l1,0,l2?-26:-20);if(l2)c.fillText(l2.slice(0,22),0,-14);c.restore()}
+function afkDrawOne(c,o){const k=o.ph,x=o.x,y=o.y;c.save();c.globalAlpha=.62;
+ if(o.a==='baila'){c.save();c.translate(x+Math.sin(k*7)*5,y-Math.abs(Math.sin(k*7))*7);c.scale(Math.sin(k*3.5)>0?1:-1,1);drawChar(c,0,0,1,o.L,k*2,1,1,'',0);c.restore()}
+ else if(o.a==='duerme'){c.save();c.translate(x,y);c.rotate(-Math.PI/2);drawChar(c,0,0,1,o.L,0,0,o.dir,'',0);c.restore()}
+ else if(o.a==='canta'){c.save();c.translate(x,y-Math.abs(Math.sin(k*3))*2);drawChar(c,0,0,1,o.L,k,0,o.dir,'',0);c.restore()}
+ else if(o.a==='saluda'){drawChar(c,x,y,1,o.L,k,0,o.dir,'',0);c.fillStyle=SKIN[o.L.skin]||SKIN[0];c.beginPath();c.arc(x+o.dir*20,y-56+Math.sin(k*10)*4,5,0,7);c.fill()}
+ else drawChar(c,x,y,1,o.L,k+x,o.mov,o.dir,'',0);
+ c.globalAlpha=.8;
+ if(o.a==='canta'){c.font='16px sans-serif';c.textAlign='center';c.fillText('🎤',x+o.dir*16,y-44);c.fillText('🎵',x-20+Math.sin(k*2)*6,y-84-(k*12%18));c.fillText('🎶',x+22,y-78-((k*12+9)%18))}
+ if(o.a==='baila'&&Math.sin(k*1.3)>.6){c.font='15px sans-serif';c.textAlign='center';c.fillText('✨',x+18,y-70)}
+ if(o.a==='pesca'){const tx=x+o.dir*58,ty=y-8+Math.sin(k*2)*2;c.strokeStyle='#6b4a2e';c.lineWidth=3;c.beginPath();c.moveTo(x+o.dir*12,y-34);c.lineTo(x+o.dir*46,y-62);c.stroke();c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1;c.beginPath();c.moveTo(x+o.dir*46,y-62);c.lineTo(tx,ty);c.stroke();c.fillStyle='#ff5d5d';c.beginPath();c.arc(tx,ty,4,0,7);c.fill()}
+ if(o.a==='protesta')afkSign(c,x,y,o.m||PROT[hsh(o.id)%PROT.length],k);
+ c.restore();
+ // señal de AFK: nombre gris, etiqueta AFK y zzz
+ c.save();c.globalAlpha=.85;nameTag(c,o.n,x,y-(o.a==='duerme'?-22:0),1,0,o.lv,'');const ty=y-(o.a==='duerme'?48:70)-26;c.font='800 10px Poppins,sans-serif';c.textAlign='center';c.fillStyle='rgba(120,120,135,.9)';rr(c,x-24,ty-10,48,15,7);c.fill();c.fillStyle='#fff';c.fillText('💤 AFK',x,ty+1);c.restore();
+ if(o.say>0&&o.txt)afkBubble(c,x,y+(o.a==='duerme'?40:0),o.txt,o.say)}
+function afkEnts(c,ents){if(mode!=='city')return;AFK.forEach(o=>{if(vis(o.x,o.y))ents.push([o.y,()=>afkDrawOne(c,o)])})}
+function afkAct(){let n=null,bd=70;AFK.forEach(o=>{const d=Math.hypot(o.x-P.x,o.y-P.y);if(d<bd){bd=d;n=o}});return n?{id:'afk'+n.id,label:'💤 '+n.n+' (AFK)',fn:()=>openAfk(n)}:null}
+function openAfk(o){const A=AFKA[o.a]||AFKA.camina;
+ open('<span class="tag" style="background:#55506a">💤 AFK</span><h2 style="margin-top:8px" id="af-n"></h2><p class="soft" id="af-i"></p><canvas id="af-c" width="300" height="300" style="width:150px;height:150px;display:block;margin:0 auto;opacity:.75"></canvas><p class="soft" style="font-size:13px">No está conectado ahora: es su personaje paseando por la ciudad. Tu saludo y tus mensajes le llegan cuando vuelva.</p><div class="row"><button class="btn" id="af-s" style="flex:1">👋 Saludar</button><button class="btn alt" id="af-m" style="flex:1">💬 Dejar mensaje</button></div><div class="row"><button class="btn alt" id="af-h" style="flex:1">🏠 Ver su casa</button></div>');
+ $('#af-n').textContent=o.n;$('#af-i').textContent=A[0]+' '+A[1]+' · Nv '+o.lv+' · AFK '+afkHours(o.t);
+ drawChar($('#af-c').getContext('2d'),150,280,3,o.L,0,0,1,'',0);
+ const key='oc-afkg-'+o.id,day=DAYN();if(+localStorage.getItem(key)===day){$('#af-s').textContent='✅ Ya lo saludaste hoy';$('#af-s').disabled=true}
+ $('#af-s').onclick=async()=>{if(!rdb||!registered){toast('Guarda tu personaje para saludar');return}try{await rSet(rRef(rdb,'afkg/'+o.id+'/'+uid),{n:S.name.slice(0,20),t:rServerTime()});localStorage.setItem(key,day);o.say=4;o.txt='💤 (te saluda en sueños)';$('#af-s').textContent='✅ ¡Saludo enviado!';$('#af-s').disabled=true;snd(700,.06)}catch(e){toast('No se pudo enviar, intenta otra vez')}};
+ $('#af-m').onclick=()=>openChat('p',o.id,o.n);$('#af-h').onclick=()=>openHouse(o.id,o.n)}
+// al volver: cuántos te saludaron mientras no estabas
+async function afkWelcome(){try{const r=rRef(rdb,'afkg/'+uid),s=await rGet(r),v=s.val();if(!v)return;const L=Object.values(v).filter(x=>x&&x.n);if(!L.length)return;
+ const names=L.slice(0,3).map(x=>x.n).join(', ');toast('👋 Mientras no estabas, '+L.length+(L.length===1?' persona te saludó':' personas te saludaron')+': '+names+(L.length>3?' y más':''));rRemove(r).catch(()=>{})}catch(e){}}
+// elegir qué hace tu personaje cuando no estás
+function openAfkSet(){const [a0,m0]=String(S.afk||'').split('|');
+ open('<span class="tag">💤 MODO AFK</span><h2 style="margin-top:8px">¿Qué hace tu personaje cuando no juegas?</h2><p class="soft">Cuando cierres el juego, tu personaje se queda en la ciudad (hasta 3 días) haciendo esto. Los demás lo ven medio transparente y con la etiqueta 💤 AFK.</p><div class="items" id="afs">'
+  +[['',' 🎲','Sorpresa']].concat(Object.entries(AFKA).map(([k,v])=>[k,v[0],v[1]])).map(x=>'<button class="item" data-a="'+x[0]+'" style="border:'+(((a0||'')===x[0])?'2px solid #ffc94d':'0')+';color:var(--ink);cursor:pointer;font:700 13px Poppins;min-height:86px"><div style="font-size:30px">'+x[1]+'</div>'+x[2]+'</button>').join('')
+  +'</div><div class="lbl">Tu frase (opcional)</div><input id="afm" maxlength="60" placeholder="Ej: ¡Vuelvo en la noche, vecinos!" style="width:100%"><p class="soft" style="font-size:12px">🏠 "En su casa": te ven en tu casa cuando alguien la visita. 💼 "Trabajando" necesita que tengas vocación.</p><button class="btn" id="afok" style="width:100%">Guardar</button>');
+ let sel=a0||'';$('#afm').value=m0||'';
+ $('#afs').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;sel=b.dataset.a;$('#afs').querySelectorAll('[data-a]').forEach(x=>x.style.border=x===b?'2px solid #ffc94d':'0')};
+ $('#afok').onclick=()=>{if(sel==='trabaja'&&!S.job){toast('Primero elige una vocación para poder trabajar en AFK');return}const m=cleanMsg($('#afm').value).slice(0,60).replace(/\|/g,'/');S.afk=(sel||'')+'|'+m;if(S.afk==='|')S.afk='';scheduleSave();toast('💤 Listo: así te verán cuando no estés');close()}}
+// dueño AFK dentro de su casa (si eligió "En su casa")
+let HOUSEAFK=null;
+async function houseAfkLoad(ownerId){HOUSEAFK=null;if(ownerId===uid)return;try{const d=await getDoc(doc(db,'players',ownerId));const v=d.data();if(!v||!v.look)return;const t=tms(v.updated);if(!t)return;if(Date.now()-t>AFKDAYS*86400000||Date.now()-t<120000)return;
+ const onl=new Set((await onRefresh()).map(x=>x[0]));if(onl.has(ownerId)||houseOwner!==ownerId)return;const p=afkParse(v,ownerId);if(p.a!=='casa')return;
+ const it=(house&&house.items||[]).find(i=>/sofa|sillon|cama/.test(i.k));HOUSEAFK={n:v.name,L:v.look,t,m:p.m,x:it?(it.x+(FURN[it.k]?FURN[it.k][2]:2)/2)*CELL:RC*CELL/2,y:it?(it.y+(FURN[it.k]?FURN[it.k][3]:1))*CELL-6:RR*CELL*.45}}catch(e){}}
+function houseAfkDraw(g,t){const o=HOUSEAFK;if(!o||!roomOn&&houseOwner===uid)return;g.save();g.globalAlpha=.65;drawChar(g,o.x,o.y,1.7,o.L,0,0,1,'',0);g.restore();
+ g.save();g.font='800 18px Poppins,sans-serif';g.textAlign='center';g.fillStyle='rgba(85,80,106,.92)';rr(g,o.x-46,o.y-152,92,26,12);g.fill();g.fillStyle='#fff';g.fillText('💤 AFK',o.x,o.y-133);g.font='800 22px Poppins,sans-serif';g.fillStyle='#cfe7ff';g.fillText('z z z',o.x+52,o.y-120-((t*14)%14));
+ if(o.m){g.font='600 16px Poppins,sans-serif';const w=Math.min(300,g.measureText(o.m).width+20);g.fillStyle='rgba(233,228,242,.95)';rr(g,o.x-w/2,o.y-196,w,30,12);g.fill();g.fillStyle='#3a2f4a';g.fillText(o.m.slice(0,40),o.x,o.y-175)}g.restore()}
 /* ================= CUENTA (guardar personaje / iniciar sesión) ================= */
 const inApp=/FBAN|FBAV|Instagram|TikTok|musical_ly|Bytedance|Line\//i.test(navigator.userAgent);
 const AUTHMSG={'auth/credential-already-in-use':'Esa cuenta de Google ya tiene otro personaje. Usa "Iniciar sesión" para entrar con ella.','auth/email-already-in-use':'Ese correo ya tiene otro personaje. Usa "Iniciar sesión" para entrar con él.','auth/invalid-email':'El correo no es válido.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/wrong-password':'Contraseña incorrecta.','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/user-not-found':'No hay ninguna cuenta con ese correo.','auth/popup-blocked':'Tu navegador bloqueó la ventana. Ábrelo en Chrome o Safari.','auth/popup-closed-by-user':'Cerraste la ventana antes de terminar.','auth/too-many-requests':'Demasiados intentos. Espera un rato.','auth/operation-not-allowed':'Esta opción todavía no está activada.','auth/network-request-failed':'Sin conexión. Revisa tu internet.'};
@@ -2552,6 +2648,6 @@ fetch('events.json',{cache:'no-store'}).then(r=>r.json()).then(e=>{EVENT=e;if(mo
 auth.authStateReady().then(()=>{if(!auth.currentUser)return signInAnonymously(auth)}).catch(e=>{$('#load').textContent='No se pudo conectar. Revisa tu internet y recarga la página.'});
 $('#b-login').onclick=()=>{snd();openLogin()};
 onAuthStateChanged(auth,async u=>{if(!u)return;uid=u.uid;
- try{const d=await getDoc(doc(db,'players',uid));if(d.exists()){const v=d.data();registered=true;Object.assign(S,{name:v.name,look:v.look,barrio:v.barrio,coins:v.coins,owned:v.owned,pts:v.pts,best:v.best,stats:v.stats||{pot:0,pun:0,ref:0},energy:v.energy??5,eday:v.eday||'',furn:v.furn||[],pet:v.pet||null,fam:v.fam||'',rpg:v.rpg||null,loot:v.loot||{},cday:v.cday||0,cearn:v.cearn||0,paidSeen:v.paidSeen||0,prem:v.prem||[],st:v.st||{},tit:v.tit||'',veh:v.veh||[],vh:v.vh||'',rd:v.rd||{},pxp:v.pxp||0,pcl:v.pcl||[],cp:v.cp||[],cpo:v.cpo||'',cpo0:v.cpo||'',job:v.job||'',jx:v.jx||{},pacc:v.pacc||[],bichos:v.bichos||[],buddy:v.buddy||'',nets:v.nets||0,dex:v.dex||[],plot:v.plot||''});if(S.look.sex===undefined)S.look.sex=0;prevPts=S.pts;watchPaid();if(isSaved())checkPayments();if(/[?&]pago=ok/.test(location.search)){setTimeout(()=>toast('⏳ Revisando tu pago… tus monedas llegan en unos segundos'),1200);history.replaceState(null,'',location.pathname)}else if(/[?&]pago=cancelado/.test(location.search)){setTimeout(()=>toast('Pago cancelado. No se cobró nada'),1200);history.replaceState(null,'',location.pathname)}
+ try{const d=await getDoc(doc(db,'players',uid));if(d.exists()){const v=d.data();registered=true;Object.assign(S,{name:v.name,look:v.look,barrio:v.barrio,coins:v.coins,owned:v.owned,pts:v.pts,best:v.best,stats:v.stats||{pot:0,pun:0,ref:0},energy:v.energy??5,eday:v.eday||'',furn:v.furn||[],pet:v.pet||null,fam:v.fam||'',rpg:v.rpg||null,loot:v.loot||{},cday:v.cday||0,cearn:v.cearn||0,cov:v.cov||0,paidSeen:v.paidSeen||0,prem:v.prem||[],st:v.st||{},tit:v.tit||'',veh:v.veh||[],vh:v.vh||'',rd:v.rd||{},pxp:v.pxp||0,pcl:v.pcl||[],cp:v.cp||[],cpo:v.cpo||'',cpo0:v.cpo||'',afk:v.afk||'',job:v.job||'',jx:v.jx||{},pacc:v.pacc||[],bichos:v.bichos||[],buddy:v.buddy||'',nets:v.nets||0,dex:v.dex||[],plot:v.plot||''});pendRestore(v);if(S.look.sex===undefined)S.look.sex=0;prevPts=S.pts;watchPaid();if(isSaved())checkPayments();if(/[?&]pago=ok/.test(location.search)){setTimeout(()=>toast('⏳ Revisando tu pago… tus monedas llegan en unos segundos'),1200);history.replaceState(null,'',location.pathname)}else if(/[?&]pago=cancelado/.test(location.search)){setTimeout(()=>toast('Pago cancelado. No se cobró nada'),1200);history.replaceState(null,'',location.pathname)}
    $('#b-cont').style.display='block';$('#b-cont').textContent='Seguir como '+v.name;$('#b-start').style.display='none'}}catch(e){console.warn(e)}
  $('#load').hidden=true;loadNeighbors()});
