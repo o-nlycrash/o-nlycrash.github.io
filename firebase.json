@@ -1,4 +1,12 @@
 {
-  "firestore": { "rules": "firestore.rules" },
-  "functions": { "source": "functions", "runtime": "nodejs22" }
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs22"
+  },
+  "database": {
+    "rules": "database.rules.json"
+  }
 }

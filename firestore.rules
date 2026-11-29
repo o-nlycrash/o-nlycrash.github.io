@@ -116,12 +116,12 @@ service cloud.firestore {
         && (!ak.hasAny(['look','owned']) || (n.owned.size() <= 40 && n.owned.hasAll(o.owned)
             && n.look.size() >= 5 && n.look.size() <= 6 && n.look.keys().hasOnly(['skin','shirt','hair','hcol','acc','sex']) && n.look.acc in n.owned))
         && (!ak.hasAny(['job','jx','pacc','bichos','buddy','nets','dex','plot','pet']) || extrasOk(n, o))
-        && (!ak.hasAny(['stats']) || validStats(n.stats, o.get('stats', {'pot':0,'pun':0,'ref':0})))
+        && (!ak.hasAny(['stats']) || n.stats == {'pot':0,'pun':0,'ref':0} || validStats(n.stats, o.get('stats', {'pot':0,'pun':0,'ref':0})))
         && n.energy is int && n.energy >= 0 && n.energy <= 7
         && n.eday is string && n.eday.size() <= 10
         && n.furn is list && n.furn.size() <= 80
-        && (!ak.hasAny(['pet']) || validPet(n.pet))
-        && (!ak.hasAny(['rpg']) || validRpg(nr, orr))
+        && (!ak.hasAny(['pet']) || n.pet == null || validPet(n.pet))
+        && (!ak.hasAny(['rpg']) || nr == rpg0() || validRpg(nr, orr))
         && n.loot is map && n.loot.size() <= 20
         && n.fam is string && n.fam.size() <= 40
         && economyOk(n, o, nr, orr, ak);

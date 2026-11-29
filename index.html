@@ -53,6 +53,8 @@ input{width:100%;font:600 17px Poppins,sans-serif;padding:13px 14px;border-radiu
 #nav svg{width:22px;height:22px}
 #act{position:absolute;right:12px;bottom:92px;z-index:7;display:none;max-width:62%;white-space:normal;line-height:1.15;touch-action:none;user-select:none;-webkit-user-select:none}
 #act.hold{background:var(--gold);color:#1c1328;box-shadow:0 6px 0 #b8861f}
+
+.invb{position:absolute;left:12px;right:12px;top:110px;z-index:35;background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:up .25s ease-out}
 #mis{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:6;display:none;background:rgba(28,19,40,.9);border:2px solid var(--gold);border-radius:14px;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #modal{position:absolute;inset:0;z-index:20;display:none;align-items:flex-end;background:rgba(10,5,18,.55)}
 #modal.on{display:flex}
@@ -130,7 +132,8 @@ input{width:100%;font:600 17px Poppins,sans-serif;padding:13px 14px;border-radiu
 
   <div id="hud">
     <div class="pill" id="h-coins"></div>
-    <div class="pill" id="h-day">Día 1</div>
+    <div class="pill" id="h-on" title="Vecinos en línea cerca">🟢 1</div>
+    <button class="pill" id="h-emo" aria-label="Emotes" style="border:0;color:var(--ink);font:700 14px Poppins,sans-serif;cursor:pointer;min-height:34px">😀</button>
     <button class="pill" id="h-map" aria-label="Mapa" style="border:0;color:var(--ink);font:700 14px Poppins,sans-serif;cursor:pointer;min-height:34px">🗺️</button>
     <button class="pill" id="h-mus" aria-label="Música" style="border:0;color:var(--ink);font:700 14px Poppins,sans-serif;cursor:pointer;min-height:34px">♪ On</button>
     <div class="pill" id="h-bar"></div>
@@ -150,6 +153,6 @@ input{width:100%;font:600 17px Poppins,sans-serif;padding:13px 14px;border-radiu
   <div id="load">Entrando a la ciudad…</div>
 </div>
 
-<script type="module" src="game.js?v=13"></script>
+<script type="module" src="game.js?v=14"></script>
 </body>
 </html>
