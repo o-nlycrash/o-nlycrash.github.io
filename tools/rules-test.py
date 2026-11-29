@@ -76,6 +76,14 @@ N = json.loads(json.dumps(O)); N["loot"] = dict(N.get("loot", {})); N["loot"]["m
 N = json.loads(json.dumps(O)); N["rpg"]["xp"] = N["rpg"].get("xp", 0) + 50; cases.append(mk("solo-xp", N))
 N = json.loads(json.dumps(O)); N["coins"] = O["coins"] + 300; N["cearn"] = O.get("cearn", 0) + 300; cases.append(mk("monedas-o2", N, O2))
 print("DOC", {k: O.get(k) for k in ("coins","cday","cearn","cov","loot","paidSeen","paid")}, O.get("rpg"))
+Ow = json.loads(json.dumps(O2)); Ow["coins"] = max(O["coins"], 7000)
+N = json.loads(json.dumps(Ow)); N["coins"] = Ow["coins"] - 7000; N["rpg"]["weaps"] = Ow["rpg"]["weaps"] + ["hielosw"]; N["rpg"]["weap"] = "hielosw"; cases.append(mk("arma-hielo", N, Ow))
+Op = json.loads(json.dumps(O2)); Op["prem"] = list(O.get("prem", [])) + ["w_dragonsw", "tr_galaxia"]
+N = json.loads(json.dumps(Op)); N["rpg"]["weaps"] = Op["rpg"]["weaps"] + ["dragonsw"]; N["rpg"]["weap"] = "dragonsw"; cases.append(mk("arma-prem", N, Op))
+N = json.loads(json.dumps(O2)); N["rpg"]["weaps"] = O2["rpg"]["weaps"] + ["dragonsw"]; bad = mk("arma-prem-gratis", N); bad["expectation"] = "DENY"; cases.append(bad)
+N = json.loads(json.dumps(Op)); N["tr"] = "tr_galaxia"; cases.append(mk("estela", N, Op))
+N = json.loads(json.dumps(O2)); N["tr"] = "tr_galaxia"; bad = mk("estela-gratis", N); bad["expectation"] = "DENY"; cases.append(bad)
+N = json.loads(json.dumps(O2)); N["afk"] = "baila|hola"; cases.append(mk("afk", N))
 Oc = json.loads(json.dumps(O2)); Oc["cearn"] = 1900; Oc["cov"] = 0
 N = json.loads(json.dumps(Oc)); N["coins"] = Oc["coins"] + 60; N["cov"] = 60; cases.append(mk("tope-suave", N, Oc))
 N = json.loads(json.dumps(Oc)); N["coins"] = Oc["coins"] + 500; N["cov"] = 3500; bad = mk("tope-trampa", N, Oc); bad["expectation"] = "DENY"; cases.append(bad)

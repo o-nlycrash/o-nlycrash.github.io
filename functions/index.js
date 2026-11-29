@@ -24,6 +24,18 @@ const PACKS = {
   pet_unicornio: { coins: 0, cents: 299, name: "Mascota rara: Unicornio", item: "pet_unicornio" },
   pet_dragoncito: { coins: 0, cents: 399, name: "Mascota rara: Dragoncito", item: "pet_dragoncito" },
   pet_fenix: { coins: 0, cents: 499, name: "Mascota rara: Fénix", item: "pet_fenix" },
+  // armas legendarias (quedan en prem como w_*)
+  w_dragonsw: { coins: 0, cents: 399, name: "Arma: Espada del Dragón", item: "w_dragonsw" },
+  w_tormenta: { coins: 0, cents: 399, name: "Arma: Martillo de la Tormenta", item: "w_tormenta" },
+  w_invierno: { coins: 0, cents: 399, name: "Arma: Arco del Invierno Eterno", item: "w_invierno" },
+  w_galaxsw: { coins: 0, cents: 499, name: "Arma: Guadaña Galáctica", item: "w_galaxsw" },
+  // estelas y auras
+  tr_hielo: { coins: 0, cents: 199, name: "Aura de hielo", item: "tr_hielo" },
+  tr_arcoiris: { coins: 0, cents: 199, name: "Estela arcoíris", item: "tr_arcoiris" },
+  tr_corazones: { coins: 0, cents: 199, name: "Estela de corazones", item: "tr_corazones" },
+  tr_sakura: { coins: 0, cents: 199, name: "Pétalos de sakura", item: "tr_sakura" },
+  tr_rayos: { coins: 0, cents: 299, name: "Aura eléctrica", item: "tr_rayos" },
+  tr_galaxia: { coins: 0, cents: 299, name: "Aura galáctica", item: "tr_galaxia" },
 };
 const SITE = "https://o-nlycrash.github.io/";
 const MAX_COMPRAS_DIA = 3;          // protección para menores / compras por error
@@ -49,7 +61,7 @@ exports.crearPago = onCall(opts, async (req) => {
   const player = await db.doc("players/" + uid).get();
   if (!player.exists) throw new HttpsError("failed-precondition", "Primero crea tu personaje.");
   if (pack.item && (player.data().prem || []).includes(pack.item))
-    throw new HttpsError("already-exists", "Ya tienes ese poder.");
+    throw new HttpsError("already-exists", "Ya tienes eso.");
 
   // límites diarios (pagos completados en las últimas 24 h)
   const since = Date.now() - 864e5;
@@ -69,7 +81,7 @@ exports.crearPago = onCall(opts, async (req) => {
         unit_amount: pack.cents,
         product_data: {
           name: "Ciudad OnlyCrash · " + pack.name,
-          description: pack.item ? "Poder virtual para usar dentro del juego" : "Monedas virtuales para usar dentro del juego",
+          description: pack.item ? "Objeto virtual para usar dentro del juego" : "Monedas virtuales para usar dentro del juego",
           // Managed Payments (Stripe cobra y paga los impuestos): Video Games - streamed - non subscription - with limited rights
           tax_code: "txcd_10201003",
         },
