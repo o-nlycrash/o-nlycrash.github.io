@@ -170,6 +170,21 @@
           ".validate": "newData.isNumber() && newData.val() <= 100 && newData.val() > (data.exists() ? data.val() : 0) && newData.val() - (data.exists() ? data.val() : 0) <= 15"
         }
       }
+    },
+    "blg": {
+      "$wk": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.child('n').isString() || !newData.exists() || newData.child('p').exists()",
+          "p": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 300"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 14"
+          }
+        }
+      }
     }
   }
 }
