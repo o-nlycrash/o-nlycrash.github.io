@@ -2329,7 +2329,7 @@ function netSetup(mode,root,id,role){const d=DG;d.net={mode,root,id,role,o:null,
   if(role==='h'){endRun(d.en.length&&!d.doorOpen?'flee':'exit')}else{rUpdate(netRef(),{gleft:1}).catch(()=>{});netEndGuest('exit',null)}}}
 function netPub(dt){const d=DG,n=d.net,p=d.p;n.pubT-=dt;if(n.pubT>0)return;n.pubT=.05;
  const me={x:Math.round(p.x),y:Math.round(p.y),f:+p.face.toFixed(2),hp:Math.round(p.hp),max:Math.round(p.max),mv:p.mov?1:0,sw:p.swing>0?1:0,t:Date.now(),down:n.down?1:0};
- if(!n.sentL){n.sentL=1;me.l=Object.assign({},S.look,{wp:rp().weap});me.n=S.name}
+ if(!n.sentL){n.sentL=1;me.l=Object.assign({},S.look,{wp:rp().weap,tr:myTr()});me.n=S.name}
  rUpdate(netRef(n.mode==='duel'?'p/'+uid:n.mine==='h'?'hp':'g'),me).catch(()=>{});
  if(n.mode==='coop'&&n.role==='h'){const s={r:d.room,dr:d.doorOpen?1:0,en:d.en.map(e=>[e.id,e.k,Math.round(e.x),Math.round(e.y),Math.round(e.hp),Math.round(e.max),e.elite?1:0,Math.round(e.r)]),sh:d.shots.slice(0,40).map(s=>[Math.round(s.x),Math.round(s.y),Math.round(s.r),s.col]),t:Date.now()};rSet(netRef('s'),s).catch(()=>{})}}
 function netHurt(v){const d=DG,p=d.p,n=d.net;if(d.state!=='play'||n.down)return;if(p.inv>0&&n.mode!=='duel')return;v=v*(1-d.st.def);p.hp-=v;p.inv=n.mode==='duel'?.15:.5;d.shake=8;dmgNum(p.x,p.y-60,v,'#ff5d5d');snd(140,.15,'sawtooth',.08);
@@ -2892,7 +2892,7 @@ function gunFx(w){const d=DG,p=d.p;if(!GUNK[w[7]])return;const a=p.face,mx=p.x+M
  if(w[7]==='plasma'||w[7]==='esc')d.shake=Math.max(d.shake,5)}
 function gunSnd(k){if(k==='laser')snd(1400,.07,'sawtooth',.035);else if(k==='blast')snd(980,.04,'square',.025);else if(k==='esc'){snd(110,.16,'square',.07);snd(70,.2,'sawtooth',.05)}else if(k==='plasma'){snd(220,.3,'sawtooth',.06);snd(660,.25,'sine',.05)}else if(k==='pint')snd(520,.05,'triangle',.05)}
 function splatAdd(x,y,col){const d=DG;if(!d)return;if(!d.splat)d.splat=[];if(d.splat.length>140)d.splat.shift();const pts=[];for(let i=0;i<7;i++)pts.push([(Math.random()-.5)*30,(Math.random()-.5)*30,4+Math.random()*9]);d.splat.push({x,y,col,pts})}
-function splatDraw(g){const d=DG;if(!d||!d.splat)return;g.save();g.globalAlpha=.75;d.splat.forEach(s=>{g.fillStyle=s.col;g.beginPath();g.arc(s.x,s.y,12,0,7);g.fill();s.pts.forEach(q=>{g.beginPath();g.arc(s.x+q[0],s.y+q[1],q[2],0,7);g.fill()})});g.restore()}
+function splatDraw(g){const d=DG;if(!d)return;dgTrails(g);if(!d.splat)return;g.save();g.globalAlpha=.75;d.splat.forEach(s=>{g.fillStyle=s.col;g.beginPath();g.arc(s.x,s.y,12,0,7);g.fill();s.pts.forEach(q=>{g.beginPath();g.arc(s.x+q[0],s.y+q[1],q[2],0,7);g.fill()})});g.restore()}
 // apuntado: si arrastras el botón ATACAR, apuntas tú; si solo lo dejas presionado, apunta solo
 function aimSetup(atk){let st=null;
  atk.addEventListener('pointerdown',e=>{e.preventDefault();if(!DG)return;DG.atk=true;st={id:e.pointerId,x:e.clientX,y:e.clientY};try{atk.setPointerCapture(e.pointerId)}catch(_){}});
@@ -2993,11 +2993,11 @@ async function pbFind(){if(DG){toast('Sal de la mazmorra primero');return}pblLea
  pbLobbyUI('Buscando jugadores…');const id=await pbScan();if(id){if(!await pbJoin(id))pbCreate(true)}else pbCreate(true)}
 async function pbScan(not){let best=null;try{const s=await rGet(rRef(rdb,'palobby'));const now=Date.now();s.forEach(ch=>{const v=ch.val();if(!v||v.go||v.h===uid||ch.key===not||(v.c||1)>=4||now-(v.t||0)>45000)return;if(!best||ch.key<best)best=ch.key})}catch(e){}
  if(best){try{const r=await rGet(rRef(rdb,'pa/'+best));const v=r.val();if(!v||v.st!=='wait'||Object.keys(v.pl||{}).length>=4)best=null}catch(e){best=null}}return best}
-async function pbCreate(pub){const me={n:S.name,l:Object.assign({},S.look),t:Date.now()};
+async function pbCreate(pub){const me={n:S.name,l:Object.assign({},S.look,{tr:myTr()}),t:Date.now()};
  try{const r=rPush(rRef(rdb,'pa'));const id=r.key;await rSet(r,{h:uid,t:Date.now(),st:'wait',pl:{[uid]:me}});rOnDisconnect(r).remove().catch(()=>{});
   if(pub){await rSet(rRef(rdb,'palobby/'+id),{h:uid,n:S.name,c:1,t:Date.now()});rOnDisconnect(rRef(rdb,'palobby/'+id)).remove().catch(()=>{})}
   PBL={id,host:1,pub,subs:[],t0:Date.now()};pbWatch();return id}catch(e){toast('No se pudo conectar a la arena');close();return null}}
-async function pbJoin(id){const me={n:S.name,l:Object.assign({},S.look),t:Date.now()};
+async function pbJoin(id){const me={n:S.name,l:Object.assign({},S.look,{tr:myTr()}),t:Date.now()};
  try{const r=await rGet(rRef(rdb,'pa/'+id));const v=r.val();if(!v||v.st!=='wait'){toast('Esa sala ya empezó o se cerró');return false}if(Object.keys(v.pl||{}).length>=4){toast('Esa sala ya está llena');return false}
   await rSet(rRef(rdb,'pa/'+id+'/pl/'+uid),me);rOnDisconnect(rRef(rdb,'pa/'+id+'/pl/'+uid)).remove().catch(()=>{});
   PBL={id,host:0,subs:[],t0:Date.now()};if(!$('#pbl-l'))pbLobbyUI('Sala de la arena');pbWatch();return true}catch(e){toast('No se pudo entrar a la sala');return false}}
@@ -3329,3 +3329,17 @@ function npcEnts(c,ents){const dt=Math.min(.05,(performance.now()-(npcEnts.lt||p
 function petRename(){if(!S.pet)return;open('<span class="tag">✏️ NOMBRE</span><h2 style="margin-top:8px">¿Cómo se va a llamar?</h2><input id="pr-n" maxlength="12" placeholder="Nombre"><p class="err" id="pr-e"></p><button class="btn" id="pr-go" style="width:100%">Guardar</button><button class="btn alt" id="pr-x" style="width:100%;margin-top:8px">Cancelar</button>');
  $('#pr-n').value=S.pet.name||'';$('#pr-x').onclick=openPet;
  $('#pr-go').onclick=()=>{const n=$('#pr-n').value.trim();if(n.length<2||!/^[\p{L}0-9 ]+$/u.test(n)||isBad(n)){$('#pr-e').textContent='Ponle un nombre bonito (solo letras).';return}S.pet=Object.assign({},S.pet,{name:n});scheduleSave();if(house&&houseOwner===uid)saveHouse();toast('¡Ahora se llama '+n+'!');openPet()}}
+// ---------- estelas también en mazmorras, duelos y arena ----------
+const myTr=()=>S.tr&&hasTr(S.tr)?S.tr:'';
+function dgTrails(g){const d=DG,now=d.t;const dt=Math.min(.05,Math.max(0,now-(d.trT||now)));d.trT=now;d.trp=trailStep(d.trp||[],dt);
+ const L=[];const k=myTr();if(k&&!(d.pb&&!d.pb.E[d.pb.me].alive))L.push([k,d.p.x,d.p.y+24,d.p.mov,'me']);
+ if(d.net&&d.net.o&&d.net.o.l&&d.net.o.l.tr){const o=d.net.o,q=d.net.sm&&d.net.sm.x!==undefined?d.net.sm:o;L.push([o.l.tr,q.x,q.y+24,o.mv,'o'])}
+ if(d.pb)Object.values(d.pb.E).forEach(e=>{if(e.u!==d.pb.me&&e.alive&&e.l&&e.l.tr&&TRAIL[e.l.tr])L.push([e.l.tr,e.x,e.y+24,e.mv,e.u])});
+ L.forEach(([k,x,y,mv,key])=>{trailSpawn(k,x,y,mv,dt,'dg'+key,d.trp);if(!mv){g.save();g.translate(x,y);g.scale(1.6,1.6);trailAura(g,k,0,0);g.restore()}});
+ g.save();g.translate(0,0);trailDrawNoVis(g,d.trp);g.restore()}
+// ---------- botón rápido para subirte o bajarte del vehículo ----------
+(()=>{const b=document.createElement('button');b.id='vehq';b.setAttribute('aria-label','Subirme o bajarme del vehículo');
+ b.style.cssText='position:absolute;left:12px;bottom:96px;z-index:7;display:none;width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(28,19,40,.85);font-size:26px;cursor:pointer;touch-action:manipulation';
+ b.onclick=e=>{e.stopPropagation();const own=(S.veh||[]).filter(k=>VEH[k]);if(!own.length)return;if(S.vh&&own.includes(S.vh)){S.vhLast=S.vh;S.vh='';toast('🚶 Te bajaste')}else{S.vh=own.includes(S.vhLast)?S.vhLast:own[own.length-1];toast(VEH[S.vh][1]+' ¡A rodar!')}snd(700,.06);scheduleSave();livePublish(true)};
+ $('#app').append(b);
+ setInterval(()=>{const own=(S.veh||[]).filter(k=>VEH[k]),hd=$('#nav');const show=own.length&&mode==='city'&&!DG&&hd&&getComputedStyle(hd).display!=='none'&&!M.classList.contains('on');b.style.display=show?'block':'none';if(!show)return;const on=S.vh&&own.includes(S.vh);b.textContent=VEH[on?S.vh:(own.includes(S.vhLast)?S.vhLast:own[own.length-1])][1];b.style.opacity=on?'1':'.5';b.style.borderColor=on?'var(--mint)':'rgba(255,255,255,.25)'},400)})();
