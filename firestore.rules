@@ -65,19 +65,19 @@ service cloud.firestore {
       let nr = n.get('rpg', rpg0());
       let orr = o.get('rpg', rpg0());
       let nf = n.get('furn', []);
-      let of = o.get('furn', []);
+      let ofu = o.get('furn', []);
       let accBuy = n.owned.size() > o.owned.size();
       let wBuy = nr.weaps.size() > orr.weaps.size();
       let aBuy = nr.armrs.size() > orr.armrs.size();
-      let fBuy = nf.size() > of.size();
+      let fBuy = nf.size() > ofu.size();
       let petBuy = o.get('pet', null) == null && n.get('pet', null) != null;
       let famNew = n.get('fam', '') != o.get('fam', '') && n.get('fam', '') != '';
       return (accBuy ? 1 : 0) + (wBuy ? 1 : 0) + (aBuy ? 1 : 0) + (fBuy ? 1 : 0) + (petBuy ? 1 : 0) + (famNew ? 1 : 0) <= 1
         && (!accBuy || (grewOne(n.owned, o.owned) && spent >= accPrice()[n.owned[n.owned.size() - 1]]))
         && (!wBuy || (grewOne(nr.weaps, orr.weaps) && spent >= weapPrice()[nr.weaps[nr.weaps.size() - 1]]))
         && (!aBuy || (grewOne(nr.armrs, orr.armrs) && spent >= armrPrice()[nr.armrs[nr.armrs.size() - 1]]))
-        && (!fBuy || (of.size() == 0 && nf == ['cama','planta','silla'])
-            || (grewOne(nf, of) && spent >= furnPrice()[nf[nf.size() - 1]]))
+        && (!fBuy || (ofu.size() == 0 && nf == ['cama','planta','silla'])
+            || (grewOne(nf, ofu) && spent >= furnPrice()[nf[nf.size() - 1]]))
         && (!petBuy || spent >= 1200)
         && (!famNew || spent >= 200
             || (exists(/databases/$(database)/documents/families/$(n.fam))
