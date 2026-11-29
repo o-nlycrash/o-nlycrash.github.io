@@ -1,6 +1,12 @@
 # Ciudad OnlyCrash
 
-Juego web de la comunidad de [@o_nlycrash](https://www.tiktok.com/@o_nlycrash): crea tu personaje, únete a un barrio, vota lo que pasa en la ciudad y gana puntos en el estadio.
+Juego web de la comunidad de [@o_nlycrash](https://www.tiktok.com/@o_nlycrash): crea tu personaje (hombre o mujer), únete a un barrio, elige vocación, atrapa bichos raros, baja a las mazmorras y gana puntos en el estadio.
+
+## Cómo está hecha la ciudad
+- Centro de 2000×2000 con calles cada 500 px. Afuera hay colonias por barrio (6 casas por cuadra) que crecen en anillos.
+- Cada vecino reclama el siguiente lote libre de su barrio en `plots/{barrio}_{n}`; cuando se llenan, el juego dibuja el siguiente anillo solo.
+- Vocaciones (policía, ladrón, bombero, doctor, repartidor, granjero, pescador, cazabichos): cada una con su edificio y misiones con NPC. La experiencia se guarda en `jx`.
+- Bichos raros: 22 especies, se atrapan con redes (3 gratis al día) y se intercambian en `trades/` (el bicho ofrecido queda en depósito hasta que el otro acepta, rechaza o se cancela).
 
 - `index.html` + `game.js`: el juego.
 - `events.json`: la votación del día (se cambia cada día).
