@@ -349,7 +349,7 @@ async function doSave(){if(!registered||!uid)return;while(saving){try{await savi
  dayRoll();dirty=false;
  const D={look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),};
  saving=updateDoc(doc(db,'players',uid),{...D,updated:serverTimestamp()})
-  .then(()=>{lastWrite=Date.now();prevPts=S.pts;try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}).catch(e=>{console.warn(e);dirty=true;try{localStorage.setItem('oc-pend-'+uid,JSON.stringify({t:Date.now(),d:D}))}catch(_){}toast('No se pudo guardar, reintentando…');setTimeout(scheduleSave,6000);throw e}).finally(()=>{saving=null});
+  .then(()=>{lastWrite=Date.now();prevPts=S.pts;try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}).catch(e=>{console.warn(e);dirty=true;try{localStorage.setItem('oc-pend-'+uid,JSON.stringify({t:Date.now(),d:D}))}catch(_){}toast('No se pudo guardar, reintentando…');if(e&&e.code==='permission-denied')getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){srvMerge(x.data());try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}}).catch(()=>{});setTimeout(scheduleSave,6000);throw e}).finally(()=>{saving=null});
  return saving}
 // guarda ya lo pendiente (respetando el tiempo mínimo entre guardados)
 async function flushSave(force){clearTimeout(saveTimer);while(saving){try{await saving}catch(e){}}if(!dirty&&!force)return;
@@ -358,7 +358,7 @@ async function flushSave(force){clearTimeout(saveTimer);while(saving){try{await 
 // si un guardado falló (sin internet, recarga, actualización), lo que no se subió queda en este aparato y se vuelve a intentar al entrar
 function pendRestore(v){try{const p=JSON.parse(localStorage.getItem('oc-pend-'+uid)||'null');if(!p||!p.d)return;const srv=tms(v.updated);
  if(p.t<=srv||Date.now()-p.t>3*86400000){localStorage.removeItem('oc-pend-'+uid);return}
- const d=p.d;for(const k in d){if(k==='rpg')S.rpg=d.rpg;else S[k]=d[k]}setTimeout(()=>{scheduleSave();toast('💾 Recuperamos tu progreso que no se había guardado')},2500)}catch(e){}}
+ const d=p.d;for(const k in d){if(k==='rpg')S.rpg=d.rpg;else S[k]=d[k]}srvMerge(v);setTimeout(()=>{scheduleSave();toast('💾 Recuperamos tu progreso que no se había guardado')},2500)}catch(e){}}
 /* ---------- economía: tope diario de monedas ganadas jugando ----------
    Las monedas compradas con dinero real NO cuentan para el tope. Las reglas de Firestore revisan lo mismo. */
 const DAYN=()=>Math.floor(Date.now()/864e5);
@@ -3353,3 +3353,9 @@ function luxApply(){if(!house)return;house.items=LUX.filter(i=>FURN[i.k]).map(i=
 function luxMaybe(){if(houseOwner!==uid||!NORANK.includes(uid))return;let done=0;try{done=+localStorage.getItem('oc_lux1')||0}catch(e){}
  if(!done){try{localStorage.setItem('oc_lux1','1')}catch(e){}luxApply()}
  setTimeout(()=>{const el=$('#hctl');if(el&&!$('#h-lux'))el.insertAdjacentHTML('beforeend','<button class="btn alt" id="h-lux" style="width:100%;margin-top:8px">✨ Poner decoración de lujo</button>');const b=$('#h-lux');if(b)b.onclick=luxApply},50)}
+// lo que te dieron en el servidor (skins, vehículos, mascota…) se junta con lo de tu celular en vez de borrarse
+function srvMerge(v){if(!v)return;const U=(a,b)=>{const r=(a||[]).slice();(b||[]).forEach(x=>{if(!r.includes(x))r.push(x)});return r};
+ ['owned','veh','cp','pacc','dex','pcl'].forEach(k=>{if(v[k])S[k]=U(S[k],v[k])});
+ if(v.prem)S.prem=v.prem;if(v.pet&&!S.pet)S.pet=v.pet;
+ if(v.rpg&&S.rpg){['weaps','armrs','sk'].forEach(k=>{if(v.rpg[k])S.rpg[k]=U(S.rpg[k],v.rpg[k])})}
+ if(typeof hud==='function')hud()}
