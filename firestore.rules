@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function validLook(l) {
+      return l.keys().hasOnly(['skin','shirt','hair','hcol','acc'])
+        && l.skin is int && l.skin >= 0 && l.skin < 5
+        && l.shirt is int && l.shirt >= 0 && l.shirt < 7
+        && l.hair is int && l.hair >= 0 && l.hair < 5
+        && l.hcol is int && l.hcol >= 0 && l.hcol < 6
+        && l.acc in ['none','gorra','lentes','audif','corona'];
+    }
+    function cleanName(n) {
+      return n is string && n.matches('^[A-Za-z0-9_.]{3,14}$')
+        && !n.lower().matches('.*(puta|puto|mierda|verga|pendej|culo|pinga|chinga|marica|joto|nazi|hitler|sexo|porn|fuck|shit|bitch|nigg|idiota|estupid|imbecil|perra|zorra|pene|vagina|narco|violar|cabron|polla|kkk).*');
+    }
+
+    // Apodos únicos: nadie puede quitarle el apodo a otro
+    match /names/{n} {
+      allow read: if true;
+      allow create: if signedIn()
+        && n.matches('^[a-z0-9_.]{3,14}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+    // Personajes: todos los pueden ver, solo el dueño los cambia y con límites
+    match /players/{uid} {
+      allow read: if true;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','nameLower','barrio','look','coins','pts','best','owned','created','updated'])
+        && cleanName(request.resource.data.name)
+        && request.resource.data.nameLower == request.resource.data.name.lower()
+        && getAfter(/databases/$(database)/documents/names/$(request.resource.data.nameLower)).data.uid == uid
+        && request.resource.data.barrio in ['coral','neon','puerto','colina']
+        && validLook(request.resource.data.look)
+        && request.resource.data.look.acc == 'none'
+        && request.resource.data.coins == 20 && request.resource.data.pts == 0
+        && request.resource.data.best == 0 && request.resource.data.owned == ['none']
+        && request.resource.data.created == request.time && request.resource.data.updated == request.time;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['look','coins','pts','best','owned','updated'])
+        && validLook(request.resource.data.look)
+        && request.resource.data.updated == request.time
+        && request.time > resource.data.updated + duration.value(3, 's')
+        && request.resource.data.coins is int && request.resource.data.coins >= 0
+        && request.resource.data.coins - resource.data.coins <= 50
+        && request.resource.data.pts is int && request.resource.data.pts >= resource.data.pts
+        && (request.resource.data.pts == resource.data.pts
+            || (request.resource.data.pts - resource.data.pts <= 100
+                && request.time > resource.data.updated + duration.value(10, 's')))
+        && request.resource.data.best is int && request.resource.data.best >= 0 && request.resource.data.best <= 5
+        && request.resource.data.owned is list && request.resource.data.owned.size() <= 5
+        && request.resource.data.owned.hasOnly(['none','gorra','lentes','audif','corona'])
+        && request.resource.data.owned.hasAll(resource.data.owned)
+        && (request.resource.data.owned.size() == resource.data.owned.size()
+            || resource.data.coins - request.resource.data.coins >= 30)
+        && request.resource.data.look.acc in request.resource.data.owned;
+    }
+
+    // Votos: uno por vecino por día, no se pueden cambiar
+    match /events/{day}/votes/{voter} {
+      allow read: if true;
+      allow create: if signedIn() && request.auth.uid == voter
+        && request.resource.data.keys().hasOnly(['choice','at'])
+        && request.resource.data.choice in [0, 1]
+        && request.resource.data.at == request.time;
+    }
+  }
+}
