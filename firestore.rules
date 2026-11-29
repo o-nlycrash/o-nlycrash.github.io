@@ -20,6 +20,20 @@ service cloud.firestore {
       return p == null || (p is map && p.keys().hasOnly(['kind','name','fed','bath','sleep','play'])
         && p.kind in ['perro','gato','bebe'] && p.name is string && p.name.size() <= 12);
     }
+    function rpg0() { return {'lvl':1,'xp':0,'sp':0,'fue':0,'vel':0,'def':0,'vid':0,'weap':'escoba','armr':'ropa','weaps':['escoba'],'armrs':['ropa']}; }
+    function validRpg(r, o, coinsDrop) {
+      return r is map && r.keys().hasOnly(['lvl','xp','sp','fue','vel','def','vid','weap','armr','weaps','armrs'])
+        && r.lvl is int && r.lvl >= 1 && r.lvl <= 200 && r.lvl - o.lvl <= 3 && r.lvl >= o.lvl
+        && r.xp is int && r.xp >= 0 && r.sp is int && r.sp >= 0
+        && r.sp - o.sp <= (r.lvl - o.lvl) * 3
+        && r.fue is int && r.fue >= 0 && r.fue <= 50 && r.vel is int && r.vel >= 0 && r.vel <= 50
+        && r.def is int && r.def >= 0 && r.def <= 50 && r.vid is int && r.vid >= 0 && r.vid <= 50
+        && (r.fue + r.vel + r.def + r.vid + r.sp) <= (r.lvl - 1) * 3
+        && r.weaps is list && r.weaps.size() <= 8 && r.weaps.hasOnly(['escoba','daga','espada','hacha','lanza','fuego','katana','martillo'])
+        && r.armrs is list && r.armrs.size() <= 5 && r.armrs.hasOnly(['ropa','cuero','hierro','oro','diamante'])
+        && r.weap in r.weaps && r.armr in r.armrs
+        && ((r.weaps.size() <= o.weaps.size() && r.armrs.size() <= o.armrs.size()) || coinsDrop >= 40);
+    }
     function cleanName(n) {
       return n is string && n.matches('^[A-Za-z0-9_.]{3,14}$')
         && !n.lower().matches('.*(puta|puto|mierda|verga|pendej|culo|pinga|chinga|marica|joto|nazi|hitler|sexo|porn|fuck|shit|bitch|nigg|idiota|estupid|imbecil|perra|zorra|pene|vagina|narco|violar|cabron|polla|kkk).*');
@@ -51,12 +65,12 @@ service cloud.firestore {
         && request.resource.data.best == 0 && request.resource.data.owned == ['none']
         && request.resource.data.created == request.time && request.resource.data.updated == request.time;
       allow update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['look','coins','pts','best','owned','updated','stats','energy','eday','furn','pet','fam'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['look','coins','pts','best','owned','updated','stats','energy','eday','furn','pet','fam','rpg','loot'])
         && validLook(request.resource.data.look)
         && request.resource.data.updated == request.time
         && request.time > resource.data.updated + duration.value(3, 's')
         && request.resource.data.coins is int && request.resource.data.coins >= 0
-        && request.resource.data.coins - resource.data.coins <= 50
+        && request.resource.data.coins - resource.data.coins <= 600
         && request.resource.data.pts is int && request.resource.data.pts >= resource.data.pts
         && (request.resource.data.pts == resource.data.pts
             || (request.resource.data.pts - resource.data.pts <= 150
@@ -76,6 +90,10 @@ service cloud.firestore {
             || resource.data.coins - request.resource.data.coins >= 10
             || (resource.data.get('furn', []).size() == 0 && request.resource.data.get('furn', []).size() <= 3))
         && validPet(request.resource.data.get('pet', null))
+        && (resource.data.get('pet', null) != null || request.resource.data.get('pet', null) == null
+            || resource.data.coins - request.resource.data.coins >= 500)
+        && validRpg(request.resource.data.get('rpg', rpg0()), resource.data.get('rpg', rpg0()), resource.data.coins - request.resource.data.coins)
+        && request.resource.data.get('loot', {}) is map && request.resource.data.get('loot', {}).size() <= 20
         && request.resource.data.get('fam', '') is string && request.resource.data.get('fam', '').size() <= 40;
     }
 
