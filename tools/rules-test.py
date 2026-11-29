@@ -63,6 +63,9 @@ if r4: r4["lvl"] = r4.get("lvl", 1) + 1; r4["sp"] = r4.get("sp", 0) + 3; r4["xp"
 N["st"] = {"k": 40, "b": 1, "w": 1, "d": 1}; N["pxp"] = 900; N["loot"] = dict(N.get("loot", {})); N["loot"]["moco"] = 3
 N["coins"] = O["coins"] + 300; N["cearn"] = O.get("cearn", 0) + 300; cases.append(mk("mazmorra", N))
 N = json.loads(json.dumps(O)); N["coins"] = O["coins"] + 999; N["cearn"] = O.get("cearn", 0) + 999; bad = mk("trampa", N); bad["expectation"] = "DENY"; cases.append(bad)
+O4 = json.loads(json.dumps(O2)); O4["coins"] = max(O["coins"], 5500)
+N = json.loads(json.dumps(O4)); N["coins"] = O4["coins"] - 5500; N["owned"] = O["owned"] + ["sk_dino"]; N["look"] = dict(O["look"]); N["look"]["sk"] = "sk_dino"; N["look"]["pants"] = 2; cases.append(mk("skin", N, O4))
+N = json.loads(json.dumps(O)); N["look"] = dict(O["look"]); N["look"]["sk"] = "sk_robot"; bad = mk("skin-gratis", N); bad["expectation"] = "DENY"; cases.append(bad)
 for c0 in list(cases):
     for p in [200, 400, 600]:
         c = json.loads(json.dumps(c0)); c["name"] += "+%d" % p; c["request"]["resource"]["data"]["w"] = "p%d" % p; cases.append(c)
