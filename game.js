@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, linkWithPopup, signInWithPopup, EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, writeBatch, updateDoc, setDoc, serverTimestamp, collection, query, where, orderBy, limit, getDocs, getCountFromServer, getAggregateFromServer, sum, onSnapshot, runTransaction, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -213,7 +213,7 @@ $('#b-go').onclick=async()=>{const btn=$('#b-go');if(!uid){try{await signInAnony
  catch(e){console.warn(e);btn.disabled=false;btn.textContent='Entrar a la ciudad';show('s-create');buildCreator();$('#nerr').textContent=(e&&e.code==='permission-denied'?'Ese apodo ya lo tomó alguien o no se permite. Prueba otro.':'No se pudo crear tu vecino. Revisa tu internet e intenta de nuevo.')+' (código: '+((e&&(e.code||e.message))||'?')+(uid?'':' · sin sesión')+')'}};
 const bInfo=()=>BAR.find(b=>b.id===S.barrio)||BAR[0];
 function hud(){$('#h-coins').textContent=S.coins+' monedas';const b=bInfo(),h=$('#h-bar');h.innerHTML='<span class="dot" style="background:'+b.c+'"></span>';h.append(b.n);if(EVENT)$('#h-day').textContent='Día '+EVENT.day}
-function enterCity(){mode='city';near=null;show('');['#hud','#nav'].forEach(s=>$(s).style.display='flex');hud();P.x=P.tx=420;P.y=P.ty=640;cam.x=P.x;cam.y=P.y;loadNeighbors()}
+function enterCity(){if(!isSaved()&&(S.pts>0||S.coins>40||S.owned.length>1))setTimeout(()=>toast('⚠️ Guarda tu personaje en Más → Mi perfil'),2500);mode='city';near=null;show('');['#hud','#nav'].forEach(s=>$(s).style.display='flex');hud();P.x=P.tx=420;P.y=P.ty=640;cam.x=P.x;cam.y=P.y;loadNeighbors()}
 
 /* ---------- ventanas ---------- */
 const M=$('#modal'),SH=$('#sheet');
@@ -257,8 +257,8 @@ async function openRank(){open('<h2>Ranking</h2><p class="soft">El barrio ganado
   rb.innerHTML=sums.map((x,i)=>'<div class="rrow"><span>'+(i+1)+'</span><div><div>'+x[0].n+'</div><div class="track"><i style="width:'+(x[1]/mx*100)+'%;background:'+x[0].c+'"></i></div></div><span>'+Number(x[1]).toLocaleString('es')+'</span></div>').join('')}
  catch(e){const rb=$('#rb');if(rb)rb.innerHTML='<p class="soft">Los puntos de los barrios no cargaron. Intenta en un rato.</p>'}}
 
-function openMe(){open('<h2></h2><canvas id="mec" width="300" height="320" style="width:150px;height:160px;display:block;margin:0 auto"></canvas><p class="soft" id="meinfo" style="text-align:center"></p><div style="display:grid;gap:10px;margin-top:12px"><button class="btn" id="b-edit">Cambiar mi look</button><button class="btn alt" id="b-del" style="background:#3a1d28">Borrar mi personaje</button><a class="btn alt" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center" href="https://www.tiktok.com/@o_nlycrash" target="_blank" rel="noopener">Ver la historia en TikTok</a></div>');
- SH.querySelector('h2').textContent=S.name;const g=$('#mec').getContext('2d');drawChar(g,150,300,3.2,S.look,0,0,1,'',0);
+function openMe(){open('<h2></h2><canvas id="mec" width="300" height="320" style="width:150px;height:160px;display:block;margin:0 auto"></canvas><p class="soft" id="meinfo" style="text-align:center"></p><div style="display:grid;gap:10px;margin-top:12px"><button class="btn" id="b-edit">Cambiar mi look</button><button class="btn alt" id="b-del" style="background:#3a1d28">Borrar mi personaje</button><a class="btn alt" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center" href="https://www.tiktok.com/@o_nlycrash" target="_blank" rel="noopener">Ver la historia en TikTok</a></div><div id="acct"></div>');
+ SH.querySelector('h2').textContent=S.name;$('#acct').innerHTML=accountBox();bindAccount();const g=$('#mec').getContext('2d');drawChar(g,150,300,3.2,S.look,0,0,1,'',0);
  $('#meinfo').textContent=bInfo().n+' · '+S.pts+' puntos · '+S.coins+' monedas · récord en penales: '+S.best+'/5';
  $('#b-del').onclick=()=>{const b=$('#b-del');if(!b.dataset.c){b.dataset.c=1;b.textContent='¿Seguro? Se borra todo y no se puede recuperar. Toca otra vez';return}
   b.disabled=true;b.textContent='Borrando…';(async()=>{try{await deleteDoc(doc(db,'houses',uid)).catch(()=>{});await deleteDoc(doc(db,'players',uid));await deleteDoc(doc(db,'names',S.name.toLowerCase()));toast('Personaje borrado');setTimeout(()=>location.reload(),900)}catch(e){b.disabled=false;b.textContent='No se pudo borrar, intenta de nuevo'}})()};
@@ -633,9 +633,32 @@ function openMore(){open('<h2>Más cosas que hacer</h2><div class="items" id="mo
  $('#more').innerHTML=L.map(x=>'<button class="item" data-k="'+x[0]+'" style="border:0;color:var(--ink);cursor:pointer;font:700 15px Poppins;min-height:96px"><div style="font-size:34px">'+x[1]+'</div>'+x[2]+'</button>').join('');
  $('#more').onclick=e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)}}
 
+
+/* ================= CUENTA (guardar personaje / iniciar sesión) ================= */
+const inApp=/FBAN|FBAV|Instagram|TikTok|musical_ly|Bytedance|Line\//i.test(navigator.userAgent);
+const AUTHMSG={'auth/credential-already-in-use':'Esa cuenta de Google ya tiene otro personaje. Usa "Iniciar sesión" para entrar con ella.','auth/email-already-in-use':'Ese correo ya tiene otro personaje. Usa "Iniciar sesión" para entrar con él.','auth/invalid-email':'El correo no es válido.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/wrong-password':'Contraseña incorrecta.','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/user-not-found':'No hay ninguna cuenta con ese correo.','auth/popup-blocked':'Tu navegador bloqueó la ventana. Ábrelo en Chrome o Safari.','auth/popup-closed-by-user':'Cerraste la ventana antes de terminar.','auth/too-many-requests':'Demasiados intentos. Espera un rato.','auth/operation-not-allowed':'Esta opción todavía no está activada.','auth/network-request-failed':'Sin conexión. Revisa tu internet.'};
+const amsg=e=>AUTHMSG[e&&e.code]||'No se pudo. Intenta de nuevo.';
+const isSaved=()=>auth.currentUser&&!auth.currentUser.isAnonymous;
+function accountBox(){const u=auth.currentUser;
+ if(isSaved()){const em=u.email||'tu cuenta';return '<div class="lbl">Cuenta</div><p class="soft">✅ Tu personaje está guardado en <b id="acc-em"></b>. Puedes entrar desde cualquier celular con "Ya tengo cuenta".</p><button class="btn alt" id="acc-out" style="width:100%">Cerrar sesión en este celular</button>'}
+ return '<div class="lbl">⚠️ Tu personaje no está guardado</div><p class="soft">Si borras el navegador o cambias de celular, lo pierdes. Guárdalo para entrar desde cualquier lado.</p>'+(inApp?'<p class="err">Estás dentro de TikTok o Instagram: para usar Google abre el juego en Chrome o Safari (menú ··· → Abrir en navegador).</p>':'')
+  +'<button class="btn" id="acc-g" style="width:100%">Guardar con Google</button><div class="lbl">o con correo</div><input id="acc-e" type="email" autocomplete="email" placeholder="Correo"><input id="acc-p" type="password" autocomplete="new-password" placeholder="Contraseña (6+ caracteres)" style="margin-top:8px"><p class="err" id="acc-err"></p><button class="btn alt" id="acc-go" style="width:100%">Guardar con correo</button>'}
+function bindAccount(){const err=t=>{const e=$('#acc-err');if(e)e.textContent=t;else toast(t)};
+ if(isSaved()){$('#acc-em').textContent=auth.currentUser.email||'tu cuenta';$('#acc-out').onclick=async()=>{await signOut(auth);location.reload()};return}
+ $('#acc-g').onclick=async()=>{try{await linkWithPopup(auth.currentUser,new GoogleAuthProvider());toast('✅ Personaje guardado con Google');coin();openMe()}catch(e){err(amsg(e))}};
+ $('#acc-go').onclick=async()=>{const em=$('#acc-e').value.trim(),pw=$('#acc-p').value;if(!em||pw.length<6){err('Escribe tu correo y una contraseña de 6+ caracteres.');return}
+  try{await linkWithCredential(auth.currentUser,EmailAuthProvider.credential(em,pw));toast('✅ Personaje guardado');coin();openMe()}catch(e){err(amsg(e))}}}
+function openLogin(){open('<span class="tag">YA TENGO CUENTA</span><h2 style="margin-top:8px">Entrar con mi personaje</h2><p class="soft">Usa la misma cuenta con la que guardaste tu personaje.</p>'+(inApp?'<p class="err">Estás dentro de TikTok o Instagram: para usar Google abre el juego en Chrome o Safari.</p>':'')
+ +'<button class="btn" id="li-g" style="width:100%">Entrar con Google</button><div class="lbl">o con correo</div><input id="li-e" type="email" autocomplete="email" placeholder="Correo"><input id="li-p" type="password" autocomplete="current-password" placeholder="Contraseña" style="margin-top:8px"><p class="err" id="li-err"></p><button class="btn alt" id="li-go" style="width:100%">Entrar</button><button class="opt" id="li-fg" style="width:100%;margin-top:10px">Olvidé mi contraseña</button>');
+ const err=t=>{$('#li-err').textContent=t};
+ $('#li-g').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());location.reload()}catch(e){err(amsg(e))}};
+ $('#li-go').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('#li-e').value.trim(),$('#li-p').value);location.reload()}catch(e){err(amsg(e))}};
+ $('#li-fg').onclick=async()=>{const em=$('#li-e').value.trim();if(!em){err('Escribe tu correo arriba.');return}try{await sendPasswordResetEmail(auth,em);err('Te mandamos un correo para cambiar tu contraseña.')}catch(e){err(amsg(e))}}}
+
 /* ---------- arranque ---------- */
 fetch('events.json',{cache:'no-store'}).then(r=>r.json()).then(e=>{EVENT=e;if(mode==='city')hud()}).catch(()=>{});
-signInAnonymously(auth).catch(e=>{$('#load').textContent='No se pudo conectar. Revisa tu internet y recarga la página.'});
+auth.authStateReady().then(()=>{if(!auth.currentUser)return signInAnonymously(auth)}).catch(e=>{$('#load').textContent='No se pudo conectar. Revisa tu internet y recarga la página.'});
+$('#b-login').onclick=()=>{snd();openLogin()};
 onAuthStateChanged(auth,async u=>{if(!u)return;uid=u.uid;
  try{const d=await getDoc(doc(db,'players',uid));if(d.exists()){const v=d.data();registered=true;Object.assign(S,{name:v.name,look:v.look,barrio:v.barrio,coins:v.coins,owned:v.owned,pts:v.pts,best:v.best,stats:v.stats||{pot:0,pun:0,ref:0},energy:v.energy??5,eday:v.eday||'',furn:v.furn||[],pet:v.pet||null,fam:v.fam||''});prevPts=S.pts;
    $('#b-cont').style.display='block';$('#b-cont').textContent='Seguir como '+v.name;$('#b-start').style.display='none'}}catch(e){console.warn(e)}
