@@ -1,18 +1,19 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, linkWithPopup, signInWithPopup, EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, writeBatch, updateDoc, setDoc, serverTimestamp, collection, query, where, orderBy, limit, getDocs, getCountFromServer, getAggregateFromServer, sum, onSnapshot, runTransaction, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app), db = getFirestore(app);
+const auth = getAuth(app), db = getFirestore(app), fns = getFunctions(app, "us-central1");
 const $ = s => document.querySelector(s);
 const cv = $('#cv'), cx = cv.getContext('2d');
 const SKIN=['#ffd9b8','#f1b98a','#d39466','#a8693f','#6e4327'];
 const SHIRT=['#ff5d5d','#ffc94d','#5fe0b5','#59a7ff','#b37bff','#f4f0ea','#2b2b38'];
 const HCOL=['#2a1a12','#6b3f1f','#c98b3a','#f3d27a','#ff7aa8','#6fd0ff'];
 const HAIR=['Corto','Rapado','Rizos','Coleta','Largo'];
-const ACC=[['none','Nada',0,''],['gorra','Gorra',30,''],['lentes','Lentes',40,''],['audif','Audífonos',60,''],['corona','Corona',200,''],
- ['capa','Capa de héroe',350,'+10% monedas en todo'],['alas','Alas de neón',650,'+2 de energía en el gimnasio'],['aura','Aura de fuego',950,'+10% puntos por gol'],['diamante','Corona de diamante',1800,'+20% monedas en todo']];
+const ACC=[['none','Nada',0,''],['gorra','Gorra',100,''],['lentes','Lentes',150,''],['audif','Audífonos',250,''],['corona','Corona',800,''],
+ ['capa','Capa de héroe',2500,'+10% monedas y +10% de tope diario'],['alas','Alas de neón',3500,'+2 de energía en el gimnasio'],['aura','Aura de fuego',4500,'+10% puntos por gol'],['diamante','Corona de diamante',9000,'+20% monedas y +20% de tope diario']];
 const ACCK=ACC.map(a=>a[0]);
 const has=k=>S.owned.includes(k);
 const coinMult=()=>1+(has('capa')?.1:0)+(has('diamante')?.2:0);
@@ -25,7 +26,7 @@ const BAR=[
 const BAD=['puta','puto','mierda','verga','pendej','culo','cono','pinga','chinga','marica','joto','nazi','hitler','sexo','porn','fuck','shit','bitch','nigg','idiota','estupid','imbecil','perra','zorra','pene','vagina','droga','narco','matar','muerte','violar','cabron','mamada','polla','gilipo','retrasad','kkk'];
 
 let uid=null, registered=false, EVENT=null;
-let S={name:'',look:{skin:1,shirt:0,hair:0,hcol:0,acc:'none'},barrio:null,coins:20,owned:['none'],pts:0,best:0,stats:{pot:0,pun:0,ref:0},energy:5,eday:'',furn:[],pet:null,fam:'',rpg:null,loot:{}};
+let S={name:'',look:{skin:1,shirt:0,hair:0,hcol:0,acc:'none'},barrio:null,coins:20,owned:['none'],pts:0,best:0,stats:{pot:0,pun:0,ref:0},energy:5,eday:'',furn:[],pet:null,fam:'',rpg:null,loot:{},cday:0,cearn:0,paidSeen:0};
 let vote=null;
 
 /* ---------- sonido ---------- */
@@ -165,11 +166,36 @@ cv.addEventListener('pointerdown',e=>{if(mode!=='city')return;const r=cv.getBoun
 
 /* ---------- guardado en la nube ---------- */
 let lastWrite=0, saveTimer=null, saving=null, prevPts=0;
-function scheduleSave(){clearTimeout(saveTimer);const ptsUp=S.pts>prevPts;const wait=Math.max(0,(ptsUp?11000:3500)-(Date.now()-lastWrite));saveTimer=setTimeout(doSave,wait+50)}
-async function doSave(){if(!registered||!uid)return;if(saving){await saving;}
- saving=updateDoc(doc(db,'players',uid),{look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,pet:S.pet,fam:S.fam,rpg:rp(),loot:S.loot||{},updated:serverTimestamp()})
-  .then(()=>{lastWrite=Date.now();prevPts=S.pts}).catch(e=>{console.warn(e);toast('No se pudo guardar, reintentando…');setTimeout(scheduleSave,6000)}).finally(()=>{saving=null});
+let dirty=false;
+const gapNeeded=()=>Math.max(0,(S.pts>prevPts?11000:3500)-(Date.now()-lastWrite));
+function scheduleSave(){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),gapNeeded()+50)}
+async function doSave(){if(!registered||!uid)return;while(saving){try{await saving}catch(e){}}
+ dayRoll();dirty=false;
+ saving=updateDoc(doc(db,'players',uid),{look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,pet:S.pet,fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,paidSeen:S.paidSeen||0,updated:serverTimestamp()})
+  .then(()=>{lastWrite=Date.now();prevPts=S.pts}).catch(e=>{console.warn(e);dirty=true;toast('No se pudo guardar, reintentando…');setTimeout(scheduleSave,6000);throw e}).finally(()=>{saving=null});
  return saving}
+// guarda ya lo pendiente (respetando el tiempo mínimo entre guardados)
+async function flushSave(force){clearTimeout(saveTimer);while(saving){try{await saving}catch(e){}}if(!dirty&&!force)return;
+ const w=gapNeeded();if(w>0)await new Promise(r=>setTimeout(r,w+80));await doSave()}
+
+/* ---------- economía: tope diario de monedas ganadas jugando ----------
+   Las monedas compradas con dinero real NO cuentan para el tope. Las reglas de Firestore revisan lo mismo. */
+const DAYN=()=>Math.floor(Date.now()/864e5);
+function dayRoll(){const d=DAYN();if((S.cday||0)<d){S.cday=d;S.cearn=0}}
+function dailyCap(){const l=Math.min(rp().lvl,60);return Math.floor((800+20*l)*(10+(has('capa')?1:0)+(has('diamante')?2:0))/10)}
+function earnLeft(){dayRoll();return Math.max(0,dailyCap()-(S.cearn||0))}
+// suma monedas ganadas jugando (con bonificación) sin pasar el tope del día; devuelve lo que sí se cobró
+function earn(n,noMult){n=Math.round(n*(noMult?1:coinMult()));const g=Math.max(0,Math.min(n,earnLeft(),600));S.cearn=(S.cearn||0)+g;S.coins+=g;return g}
+const capLine=()=>'<p class="soft" style="font-size:13px">Hoy ganaste <b>'+(dailyCap()-earnLeft()).toLocaleString('es')+' / '+dailyCap().toLocaleString('es')+'</b> monedas jugando. El tope sube con tu nivel y se reinicia cada día.</p>';
+function capToast(){toast('🔒 Llegaste al tope de monedas de hoy. Tu botín se guarda: véndelo mañana')}
+// todas las compras pasan por aquí: primero guarda lo pendiente y luego la compra sola (así lo piden las reglas)
+let buying=false;
+async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu compra…');return false}
+ if(S.coins<price){toast('Te faltan '+(price-S.coins).toLocaleString('es')+' monedas');snd(200,.15,'sawtooth');return false}
+ buying=true;const bak=JSON.stringify({coins:S.coins,owned:S.owned,furn:S.furn,pet:S.pet,fam:S.fam,rpg:S.rpg,look:S.look});
+ try{if(dirty||Date.now()-lastWrite<3500)toast('Guardando…');await flushSave();S.coins-=price;apply();hud();await flushSave(true);coin();if(okMsg)toast(okMsg);return true}
+ catch(e){Object.assign(S,JSON.parse(bak));hud();toast('No se pudo completar la compra. Intenta otra vez');return false}
+ finally{buying=false}}
 const waitSaved=()=>new Promise(r=>{const ck=()=>{if(!saving&&S.pts===prevPts)r();else setTimeout(ck,300)};ck()});
 
 /* ---------- pantallas ---------- */
@@ -236,17 +262,33 @@ async function openVote(){
  if(vote===null){try{const v=await getDoc(doc(vcol,uid));if(v.exists())vote=v.data().choice}catch(e){}}
  if(vote!==null)showRes();
  SH.querySelector('.vote').onclick=async e=>{const b=e.target.closest('.vbtn');if(!b||vote!==null)return;const ch=+b.dataset.v;
-  try{await setDoc(doc(vcol,uid),{choice:ch,at:serverTimestamp()});vote=ch;S.coins+=15;hud();coin();toast('+15 monedas por votar');scheduleSave();showRes()}
+  try{await setDoc(doc(vcol,uid),{choice:ch,at:serverTimestamp()});vote=ch;const g=earn(15,1);hud();coin();toast(g?'+'+g+' monedas por votar':'¡Gracias por votar!');scheduleSave();showRes()}
   catch(err){toast('Ya habías votado o no hay conexión');try{const v=await getDoc(doc(vcol,uid));if(v.exists()){vote=v.data().choice;showRes()}}catch(e){}}}}
 
 function openShop(){open('<h2>Tienda</h2><p class="soft">Tienes <b>'+S.coins+'</b> monedas. Los objetos premium dan bonificaciones aunque no los traigas puestos.</p><div class="items" id="it"></div>'
  +'<div class="lbl">Muebles para tu casa</div><p class="soft">Se compran en <b>Mi casa → Muebles</b>.</p>'
- +'<div class="lbl">Comprar monedas</div><div class="items">'+[['500','$1 USD'],['1,500','$2.50 USD'],['4,000','$5 USD'],['10,000','$10 USD']].map(x=>'<div class="item"><b style="font-size:22px;color:var(--gold)">'+x[0]+'</b><span class="soft">monedas</span><button class="btn alt" disabled>Muy pronto</button></div>').join('')+'</div><p class="soft">Si eres menor de edad, pide permiso a tus papás antes de comprar.</p>');
+ +'<div class="lbl">Comprar monedas</div>'+capLine()+'<div class="items" id="packs">'+PACKS.map(x=>'<div class="item">'+(x.tag?'<span class="tag" style="font-size:11px">'+x.tag+'</span>':'')+'<b style="font-size:22px;color:var(--gold);display:block">'+x.coins.toLocaleString('es')+'</b><span class="soft">monedas'+(x.extra?' · <b style="color:var(--mint)">'+x.extra+'</b>':'')+'</span><button class="btn" data-pack="'+x.id+'">$'+x.usd+' USD</button></div>').join('')+'</div>'
+ +'<p class="soft" style="font-size:12px">Las monedas compradas no cuentan para el tope diario. Si eres menor de edad, pide permiso a tus papás antes de comprar. <a href="#" id="terms" style="color:var(--mint)">Términos y reembolsos</a></p>');
+ $('#packs').onclick=e=>{const b=e.target.closest('[data-pack]');if(b)buyPack(b.dataset.pack,b)};
+ $('#terms').onclick=e=>{e.preventDefault();openTerms()};
  const el=$('#it');el.innerHTML=ACC.slice(1).map(a=>'<div class="item"><canvas width="180" height="180" data-a="'+a[0]+'"></canvas><b>'+a[1]+'</b>'+(a[3]?'<span class="soft" style="display:block;font-size:12px;color:var(--mint)">'+a[3]+'</span>':'')+'<button class="btn'+(has(a[0])?' alt':'')+'" data-a="'+a[0]+'">'+(has(a[0])?(S.look.acc===a[0]?'Puesto':'Ponérmelo'):a[2].toLocaleString('es')+' monedas')+'</button></div>').join('');
  el.querySelectorAll('canvas').forEach(c=>{const g=c.getContext('2d');drawChar(g,90,165,2.6,Object.assign({},S.look,{acc:c.dataset.a}),0,0,1,'',0)});
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=ACC.find(x=>x[0]===b.dataset.a);
-  if(!has(a[0])){if(S.coins<a[2]){toast('Te faltan '+(a[2]-S.coins)+' monedas');snd(200,.15,'sawtooth');return}S.coins-=a[2];S.owned=S.owned.concat([a[0]]);coin();toast('¡Compraste '+a[1]+'!')}
+  if(!has(a[0])){buy(a[2],()=>{S.owned=S.owned.concat([a[0]]);S.look.acc=a[0]},'¡Compraste '+a[1]+'!').then(ok=>{if(ok)openShop()});return}
   S.look.acc=a[0];hud();scheduleSave();openShop()}}
+
+/* ---------- monedas con dinero real (Stripe Checkout + Cloud Functions) ---------- */
+const PACKS=[{id:'p399',coins:2500,usd:'3.99'},{id:'p999',coins:7000,usd:'9.99',extra:'+12%'},{id:'p1999',coins:15500,usd:'19.99',extra:'+24%',tag:'POPULAR'},{id:'p4999',coins:42000,usd:'49.99',extra:'+34%',tag:'MEJOR VALOR'}];
+async function buyPack(id,b){if(!isSaved()){toast('Primero guarda tu personaje con correo en Más → Mi perfil, así no pierdes lo que compres');return}
+ const t=b.textContent;b.disabled=true;b.textContent='Abriendo pago…';
+ try{const r=await httpsCallable(fns,'crearPago')({pack:id});location.href=r.data.url}
+ catch(e){console.warn(e);b.disabled=false;b.textContent=t;toast(e&&e.code==='functions/resource-exhausted'?e.message:e&&e.code==='functions/not-found'||e&&e.code==='functions/internal'?'La compra de monedas estará lista muy pronto':'No se pudo abrir el pago. Intenta otra vez')}}
+// las monedas pagadas las suma el servidor en "paid"; aquí solo se pasan a tu monedero
+let paidUnsub=null;
+function watchPaid(){if(paidUnsub||!uid)return;paidUnsub=onSnapshot(doc(db,'players',uid),d=>{const v=d.data();if(!v)return;const paid=v.paid||0,seen=S.paidSeen||0;
+ if(paid>seen){const add=paid-seen;S.paidSeen=paid;S.coins+=add;hud();coin();setTimeout(coin,250);toast('💎 ¡Llegaron tus '+add.toLocaleString('es')+' monedas! Gracias por apoyar la ciudad');scheduleSave()}},()=>{})}
+async function checkPayments(){try{await httpsCallable(fns,'revisarPagos')({})}catch(e){}}
+function openTerms(){open('<h2>Términos de las monedas</h2><p class="soft">Las monedas de Ciudad OnlyCrash son virtuales: solo sirven dentro del juego, no son dinero, no se pueden cambiar por dinero ni pasar a otros jugadores.</p><p class="soft">El pago lo procesa Stripe de forma segura; el juego nunca ve los datos de tu tarjeta. Si cobramos algo por error o no te llegaron las monedas, escríbenos por mensaje a @o_nlycrash en TikTok o Instagram dentro de los 14 días y lo revisamos para reembolsarte. Si un pago se reembolsa, se quitan las monedas de ese paquete.</p><p class="soft">Si eres menor de edad necesitas permiso de tu mamá, papá o tutor para comprar.</p><button class="btn alt" id="t-back" style="width:100%">Volver a la tienda</button>');$('#t-back').onclick=openShop}
 
 async function openRank(){open('<h2>Ranking</h2><p class="soft">El barrio ganador sale en los videos de @o_nlycrash.</p><div class="rk" id="rb"><p class="soft">Cargando…</p></div><div class="lbl">Mejores vecinos</div><div class="rk" id="rp"><p class="soft">Cargando…</p></div>');
  const pcol=collection(db,'players');
@@ -288,7 +330,7 @@ function pkLoop(){if(!pk||!pk.run)return;const p=pk,g=p.g,Wd=720,Hd=960;p.t+=1/6
  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(bx+4,by+bs*.8,bs,bs*.35,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(bx,by,bs,0,7);g.fill();g.fillStyle='#2b2236';g.beginPath();g.arc(bx-bs*.25,by-bs*.2,bs*.32,0,7);g.fill();
  if(p.phase==='res'||p.phase==='done'){g.font='800 78px Poppins,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(p.phase==='done'?p.goals+' de 5':p.res,360,560);if(p.phase==='done'&&!p.busy){g.font='700 34px Poppins,sans-serif';g.fillText('Toca para jugar otra vez',360,630)}}
  requestAnimationFrame(pkLoop)}
-function pkEnd(){const p=pk;p.phase='done';if(p.ch){p.busy=1;$('#pkm').textContent='Metiste '+p.goals+' de 5';const f=p.ch.done;p.ch=null;f(p.goals);return}const add=Math.round(p.goals*20*ptsMult()),cn=Math.round(p.goals*5*coinMult());S.pts+=add;S.coins+=cn;S.best=Math.max(S.best,p.goals);hud();$('#pkm').textContent='+'+add+' puntos para tu barrio · +'+cn+' monedas';if(cn)toast('+'+cn+' monedas');scheduleSave()}
+function pkEnd(){const p=pk;p.phase='done';if(p.ch){p.busy=1;$('#pkm').textContent='Metiste '+p.goals+' de 5';const f=p.ch.done;p.ch=null;f(p.goals);return}const add=Math.round(p.goals*20*ptsMult()),cn=earn(p.goals*5);S.pts+=add;S.best=Math.max(S.best,p.goals);hud();$('#pkm').textContent='+'+add+' puntos para tu barrio · +'+cn+' monedas';if(cn)toast('+'+cn+' monedas');scheduleSave()}
 
 /* ---------- música de fondo (sintetizada, sin archivos) ---------- */
 let musOn=true,musTimer=null,musGain=null,musStep=0,musNext=0;
@@ -339,7 +381,7 @@ const PRIZE={penales:20,trivia:20,gato:15,ppt:10};
 const claimedKey='oc-claimed';
 const claimedLocal=()=>{try{return JSON.parse(localStorage.getItem(claimedKey)||'[]')}catch(e){return[]}};
 const markClaimed=id=>{try{const a=claimedLocal();a.push(id);localStorage.setItem(claimedKey,JSON.stringify(a.slice(-200)))}catch(e){}};
-function prize(n,why){n=Math.round(n*coinMult());S.coins+=n;hud();coin();toast('+'+n+' monedas · '+why);scheduleSave()}
+function prize(n,why){n=earn(n);hud();if(n){coin();toast('+'+n+' monedas · '+why)}else capToast();scheduleSave()}
 let live=null; // partida en vivo abierta
 function stopLive(){if(live&&live.unsub)live.unsub();if(live&&live.waitId&&live.status==='waiting'){deleteDoc(doc(db,'matches',live.waitId)).catch(()=>{})}live=null}
 function openRetos(){stopLive();
@@ -450,10 +492,10 @@ async function abandonWin(L){try{await updateDoc(doc(db,'matches',L.id),{status:
 const isBad=v=>{const r=v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const n=r.replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s').replace(/7/g,'t').replace(/[^a-z]/g,'');return BAD.some(b=>n.includes(b)||r.includes(b))};
 /* ================= CASA PROPIA ================= */
 const FURN={
- cama:['Cama',40,2,3,'#7fb4ff'], sillon:['Sillón',30,2,1,'#ff7a6e'], mesa:['Mesa',20,2,2,'#c98b5a'], silla:['Silla',10,1,1,'#e0a36a'],
- tele:['Tele',60,2,1,'#2b2b38'], planta:['Planta',15,1,1,'#4caf6a'], alfombra:['Alfombra',25,3,2,'#b37bff'], lampara:['Lámpara',20,1,1,'#ffd77a'],
- estante:['Librero',35,2,1,'#8a5a3c'], refri:['Refri',50,1,1,'#e8f0ff'], consola:['Consola gamer',120,1,1,'#5fe0b5'], pecera:['Pecera',150,2,1,'#59a7ff'],
- neon:['Letrero neón',200,2,1,'#ff4fd8'], dj:['Mesa de DJ',700,2,1,'#c79bff'], trofeo:['Trofeo de oro',500,1,1,'#ffc94d'], jacuzzi:['Jacuzzi',900,3,2,'#7fe7ff'], trono:['Trono dorado',1500,2,2,'#ffb300']};
+ cama:['Cama',120,2,3,'#7fb4ff'], sillon:['Sillón',90,2,1,'#ff7a6e'], mesa:['Mesa',60,2,2,'#c98b5a'], silla:['Silla',30,1,1,'#e0a36a'],
+ tele:['Tele',180,2,1,'#2b2b38'], planta:['Planta',45,1,1,'#4caf6a'], alfombra:['Alfombra',75,3,2,'#b37bff'], lampara:['Lámpara',60,1,1,'#ffd77a'],
+ estante:['Librero',105,2,1,'#8a5a3c'], refri:['Refri',150,1,1,'#e8f0ff'], consola:['Consola gamer',400,1,1,'#5fe0b5'], pecera:['Pecera',450,2,1,'#59a7ff'],
+ neon:['Letrero neón',600,2,1,'#ff4fd8'], dj:['Mesa de DJ',2000,2,1,'#c79bff'], trofeo:['Trofeo de oro',1500,1,1,'#ffc94d'], jacuzzi:['Jacuzzi',2800,3,2,'#7fe7ff'], trono:['Trono dorado',5000,2,2,'#ffb300']};
 const RC=8,RR=10,CELL=80;
 let house=null, houseOwner=null, houseSel=null, houseTimer=null;
 const placedCount=k=>(house&&house.items||[]).filter(i=>i.k===k).length;
@@ -517,8 +559,7 @@ function openFurnShop(){open('<span class="tag">MUEBLERÍA</span><h2 style="marg
  const el=$('#fi');el.innerHTML=Object.entries(FURN).map(([k,f])=>'<div class="item"><canvas width="240" height="160" data-k="'+k+'" style="width:120px;height:80px"></canvas><b>'+f[0]+'</b><span class="soft" style="font-size:12px">Tienes '+ownCount(k)+'</span><button class="btn" data-k="'+k+'">'+f[1].toLocaleString('es')+' monedas</button></div>').join('');
  el.querySelectorAll('canvas').forEach(c=>{const g=c.getContext('2d'),f=FURN[c.dataset.k];const sc=Math.min(240/(f[2]*CELL),160/(f[3]*CELL),1.2);g.translate((240-f[2]*CELL*sc)/2,(160-f[3]*CELL*sc)/2);g.scale(sc,sc);drawFurn(g,c.dataset.k,0,0,f[2],f[3],0)});
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,f=FURN[k];if(S.furn.length>=80){toast('Ya no te caben más muebles');return}
-  if(S.coins<f[1]){toast('Te faltan '+(f[1]-S.coins)+' monedas');snd(200,.15,'sawtooth');return}
-  S.coins-=f[1];S.furn=S.furn.concat([k]);hud();coin();toast('¡Compraste '+f[0]+'! Ponlo en tu casa');scheduleSave();openFurnShop()};
+  buy(f[1],()=>{S.furn=S.furn.concat([k])},'¡Compraste '+f[0]+'! Ponlo en tu casa').then(ok=>{if(ok)openFurnShop()})};
  $('#f-back').onclick=()=>openHouse(uid,S.name)}
 function visitControls(ownerId){const el=$('#hctl');
  el.innerHTML='<button class="btn" id="h-like" style="width:100%">❤️ Me gusta esta casa</button>';
@@ -533,6 +574,7 @@ async function openVisit(){open('<span class="tag">VISITAS</span><h2 style="marg
   if(!i)el.innerHTML='<p class="soft">Todavía no hay casas decoradas.</p>'}catch(e){const el=$('#v-top');if(el)el.innerHTML='<p class="soft">No se pudo cargar.</p>'}}
 
 /* ================= MASCOTA / BEBÉ ================= */
+const PET_PRICE=1200, FAM_PRICE=200;
 const PETS={perro:['Perrito','#c98b5a'],gato:['Gatito','#f3a35c'],bebe:['Bebé','#ffd9b8']};
 const NEEDS=[['fed','Comida','🍼'],['bath','Baño','🛁'],['sleep','Sueño','😴'],['play','Jugar','⚽']];
 const needVal=(p,k)=>Math.max(0,Math.min(100,100-((Date.now()-(p[k]||0))/36e5)*6));
@@ -548,9 +590,9 @@ function drawPet(g,p,x,y,t){const col=(PETS[p.kind]||PETS.perro)[1],happy=NEEDS.
 function openPet(){if(!S.pet){open('<span class="tag">ADOPTAR</span><h2 style="margin-top:8px">¿A quién quieres cuidar?</h2><p class="soft">Vivirá en tu casa. Si lo cuidas te da monedas; si lo descuidas se pone triste.</p><div class="row" id="pk2">'+Object.entries(PETS).map(([k,v])=>'<button class="opt" data-k="'+k+'" style="flex:1;font-size:16px">'+v[0]+'</button>').join('')+'</div><input id="pet-n" maxlength="12" placeholder="Ponle nombre"><p class="err" id="pet-e"></p><button class="btn" id="pet-go" style="width:100%">Adoptar por 500 monedas</button>');
   let kind='perro';$('#pk2').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;kind=b.dataset.k;$('#pk2').querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b))};
   $('#pk2 .opt').classList.add('sel');
-  $('#pet-go').onclick=()=>{const n=$('#pet-n').value.trim();if(n.length<2||!/^[\p{L}0-9 ]+$/u.test(n)||isBad(n)){$('#pet-e').textContent='Ponle un nombre bonito (solo letras).';return}
-   if(S.coins<500){$('#pet-e').textContent='Adoptar cuesta 500 monedas. Te faltan '+(500-S.coins)+'.';return}
-   S.coins-=500;hud();const now=Date.now();S.pet={kind,name:n,fed:now,bath:now,sleep:now,play:now};scheduleSave();if(house&&houseOwner===uid)saveHouse();toast('¡Adoptaste a '+n+'!');coin();openPet()};return}
+  $('#pet-go').onclick=async()=>{const n=$('#pet-n').value.trim();if(n.length<2||!/^[\p{L}0-9 ]+$/u.test(n)||isBad(n)){$('#pet-e').textContent='Ponle un nombre bonito (solo letras).';return}
+   if(S.coins<PET_PRICE){$('#pet-e').textContent='Adoptar cuesta '+PET_PRICE.toLocaleString('es')+' monedas. Te faltan '+(PET_PRICE-S.coins).toLocaleString('es')+'.';return}
+   const now=Date.now();const ok=await buy(PET_PRICE,()=>{S.pet={kind,name:n,fed:now,bath:now,sleep:now,play:now}},'¡Bienvenido a casa, '+n+'!');if(!ok)return;if(house&&houseOwner===uid)saveHouse();toast('¡Adoptaste a '+n+'!');coin();openPet()};return}
  const p=S.pet;open('<span class="tag">'+(p.kind==='bebe'?'MI BEBÉ':'MI MASCOTA')+'</span><h2 style="margin-top:8px" id="pn"></h2><canvas id="petc" width="300" height="220" style="width:200px;display:block;margin:0 auto"></canvas><div class="rk" id="needs"></div><div class="row" id="acts">'+NEEDS.map(n=>'<button class="btn alt" data-k="'+n[0]+'" style="flex:1;min-width:120px">'+n[2]+' '+n[1]+'</button>').join('')+'</div><button class="btn" id="p-home" style="width:100%">Ver en mi casa</button>');
  $('#pn').textContent=p.name;const g=$('#petc').getContext('2d');let alive=true;const lp=t=>{if(!$('#petc'))return;g.clearRect(0,0,300,220);g.save();g.translate(150,150);g.scale(2.4,2.4);drawPet(g,p,0,0,t/1000);g.restore();requestAnimationFrame(lp)};requestAnimationFrame(lp);
  const rn=()=>{$('#needs').innerHTML=NEEDS.map(n=>{const v=Math.round(needVal(p,n[0]));return '<div class="rrow" style="grid-template-columns:90px minmax(0,1fr) 46px"><span>'+n[1]+'</span><div class="track"><i style="width:'+v+'%;background:'+(v>50?'var(--mint)':v>25?'var(--gold)':'var(--coral)')+'"></i></div><span>'+v+'%</span></div>'}).join('')};rn();
@@ -593,13 +635,13 @@ async function openFamily(){open('<span class="tag">FAMILIA</span><h2 style="mar
    $('#f-leave').onclick=async()=>{try{const i=f.members.indexOf(uid);await updateDoc(doc(db,'families',S.fam),{members:f.members.filter(x=>x!==uid),names:f.names.filter((x,k)=>k!==i)});S.fam='';scheduleSave();toast('Saliste de la familia');openFamily()}catch(e){toast('No se pudo')}};
    return}}
   const inv=await getDocs(query(collection(db,'families'),where('invited','array-contains',uid),limit(5)));
-  el.innerHTML='<p class="soft">Junta a 2–5 vecinos como familia: tendrán apellido, un total de puntos juntos y saldrán en los videos.</p><div class="lbl">Invitaciones</div><div class="rk" id="finv"></div><div class="lbl">Crear mi familia (50 monedas)</div><input id="fc-n" maxlength="14" placeholder="Apellido de la familia"><p class="err" id="fc-e"></p><button class="btn" id="fc-go" style="width:100%">Crear familia</button>';
+  el.innerHTML='<p class="soft">Junta a 2–5 vecinos como familia: tendrán apellido, un total de puntos juntos y saldrán en los videos.</p><div class="lbl">Invitaciones</div><div class="rk" id="finv"></div><div class="lbl">Crear mi familia ('+FAM_PRICE+' monedas)</div><input id="fc-n" maxlength="14" placeholder="Apellido de la familia"><p class="err" id="fc-e"></p><button class="btn" id="fc-go" style="width:100%">Crear familia</button>';
   const fi=$('#finv');if(!inv.size)fi.innerHTML='<p class="soft">No tienes invitaciones.</p>';
   inv.forEach(d=>{const f=d.data();const r=document.createElement('div');r.className='rrow';r.style.gridTemplateColumns='minmax(0,1fr) auto';const t=document.createElement('span');t.textContent='Familia '+f.name+' ('+f.members.length+'/5)';const b=document.createElement('button');b.className='btn';b.style.cssText='min-height:40px;padding:4px 12px;font-size:13px';b.textContent='Unirme';
    b.onclick=async()=>{try{await runTransaction(db,async tx=>{const s=await tx.get(d.ref);const x=s.data();if(!x||x.members.length>=5||!x.invited.includes(uid))throw 0;tx.update(d.ref,{members:x.members.concat([uid]),names:x.names.concat([S.name]),invited:x.invited.filter(y=>y!==uid)})});S.fam=d.id;scheduleSave();toast('¡Bienvenido a la familia '+f.name+'!');openFamily()}catch(e){toast('No se pudo unir')}};r.append(t,b);fi.append(r)});
   $('#fc-go').onclick=async()=>{const n=$('#fc-n').value.trim(),er=$('#fc-e');if(n.length<3||isBad(n)||!/^[\p{L}0-9 ]+$/u.test(n)){er.textContent='Elige otro apellido (3+ letras, sin groserías).';return}
-   if(S.coins<50){er.textContent='Necesitas 50 monedas.';return}
-   try{const r=await addDoc(collection(db,'families'),{name:n,owner:uid,members:[uid],names:[S.name],invited:[],created:serverTimestamp()});S.fam=r.id;S.coins-=50;hud();scheduleSave();toast('¡Familia '+n+' creada!');openFamily()}catch(e){er.textContent='No se pudo crear.'}}}
+   if(S.coins<FAM_PRICE){er.textContent='Necesitas '+FAM_PRICE+' monedas.';return}if(buying)return;
+   try{const r=await addDoc(collection(db,'families'),{name:n,owner:uid,members:[uid],names:[S.name],invited:[],created:serverTimestamp()});const fid=r.id;const ok=await buy(FAM_PRICE,()=>{S.fam=fid},'¡Familia '+n+' creada!');if(ok)openFamily();else er.textContent='No se pudo cobrar. Intenta otra vez.'}catch(e){er.textContent='No se pudo crear.'}}}
  catch(e){el.innerHTML='<p class="soft">No se pudo cargar.</p>'}}
 
 /* ================= MINIJUEGOS SOLOS ================= */
@@ -637,10 +679,10 @@ function openMore(){open('<h2>Más cosas que hacer</h2><div class="items" id="mo
 
 
 /* ======================= MAZMORRAS (PvE) ======================= */
-const WEAP={escoba:['Palo de escoba',0,8,.45,62,'#c98b5a'],daga:['Daga',40,11,.30,56,'#cfd8e3'],espada:['Espada de hierro',180,17,.45,78,'#dfe6ee'],
- hacha:['Hacha de minero',450,27,.70,82,'#a9b4c2'],lanza:['Lanza',750,21,.50,112,'#e0c070'],fuego:['Espada de fuego',1600,35,.45,88,'#ff7b3a'],
- katana:['Katana neón',4000,44,.30,88,'#ff4fd8'],martillo:['Martillo del Rey',6500,62,.85,96,'#ffc94d']};
-const ARMR={ropa:['Ropa normal',0,0,'#59a7ff'],cuero:['Armadura de cuero',120,4,'#a8693f'],hierro:['Armadura de hierro',650,9,'#b8c2cc'],oro:['Armadura de oro',2600,16,'#ffc94d'],diamante:['Armadura de diamante',8000,26,'#7fe7ff']};
+const WEAP={escoba:['Palo de escoba',0,8,.45,62,'#c98b5a'],daga:['Daga',120,11,.30,56,'#cfd8e3'],espada:['Espada de hierro',500,17,.45,78,'#dfe6ee'],
+ hacha:['Hacha de minero',1200,27,.70,82,'#a9b4c2'],lanza:['Lanza',2000,21,.50,112,'#e0c070'],fuego:['Espada de fuego',4500,35,.45,88,'#ff7b3a'],
+ katana:['Katana neón',9000,44,.30,88,'#ff4fd8'],martillo:['Martillo del Rey',15000,62,.85,96,'#ffc94d']};
+const ARMR={ropa:['Ropa normal',0,0,'#59a7ff'],cuero:['Armadura de cuero',300,4,'#a8693f'],hierro:['Armadura de hierro',1500,9,'#b8c2cc'],oro:['Armadura de oro',5000,16,'#ffc94d'],diamante:['Armadura de diamante',14000,26,'#7fe7ff']};
 const LOOT={cola:['Cola de rata',2],baba:['Baba verde',3],ala:['Ala de murciélago',5],hueso:['Hueso',6],hierro:['Mineral de hierro',10],engrane:['Engrane',15],oro:['Lingote de oro',25],ecto:['Ectoplasma',30],gema:['Gema',45],
  diente:['Diente de Rata Reina',80],nucleo:['Núcleo de gólem',160],maletin:['Maletín del Licenciado',320],craneo:['Cráneo del Rey Liche',600]};
 const EN={rata:{n:'Rata',hp:22,dmg:5,spd:115,r:18,col:'#8a7a8c',xp:6,drop:[['cola',.7]]},baba:{n:'Babosa',hp:38,dmg:7,spd:62,r:22,col:'#6fd06f',xp:8,drop:[['baba',.8]]},
@@ -673,17 +715,17 @@ function openDungeons(){const r=rp(),st=pStats(),need=xpNeed(r.lvl);
 function openArmory(){const r=rp();
  const card=(k,v,kind)=>{const own=(kind==='w'?r.weaps:r.armrs).includes(k),eq=(kind==='w'?r.weap:r.armr)===k;
   return '<div class="item"><div style="height:60px;display:flex;align-items:center;justify-content:center"><div style="width:'+(kind==='w'?18:44)+'px;height:'+(kind==='w'?56:44)+'px;border-radius:'+(kind==='w'?'6px':'12px')+';background:'+(kind==='w'?v[5]:v[3])+'"></div></div><b>'+v[0]+'</b><span class="soft" style="font-size:12px;display:block">'+(kind==='w'?'Daño '+v[2]+' · alcance '+v[4]:'Defensa +'+v[2]*2+'%')+'</span><button class="btn'+(own?' alt':'')+'" data-k="'+k+'" data-t="'+kind+'">'+(eq?'Equipado':own?'Equipar':v[1].toLocaleString('es')+' monedas')+'</button></div>'};
- open('<span class="tag">ARMERÍA</span><h2 style="margin-top:8px">Armas y armaduras</h2><p class="soft">Tienes <b>'+S.coins.toLocaleString('es')+'</b> monedas.</p><div class="lbl">Armas</div><div class="items">'+Object.entries(WEAP).map(([k,v])=>card(k,v,'w')).join('')+'</div><div class="lbl">Armaduras</div><div class="items">'+Object.entries(ARMR).map(([k,v])=>card(k,v,'a')).join('')+'</div><button class="btn alt" id="ar-back" style="width:100%">Volver</button>');
+ open('<span class="tag">ARMERÍA</span><h2 style="margin-top:8px">Armas y armaduras</h2><p class="soft">Tienes <b>'+S.coins.toLocaleString('es')+'</b> monedas.</p>'+capLine()+'<div class="lbl">Armas</div><div class="items">'+Object.entries(WEAP).map(([k,v])=>card(k,v,'w')).join('')+'</div><div class="lbl">Armaduras</div><div class="items">'+Object.entries(ARMR).map(([k,v])=>card(k,v,'a')).join('')+'</div><button class="btn alt" id="ar-back" style="width:100%">Volver</button>');
  SH.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,w=b.dataset.t==='w',v=(w?WEAP:ARMR)[k],list=w?'weaps':'armrs';
-  if(!r[list].includes(k)){if(S.coins<v[1]){toast('Te faltan '+(v[1]-S.coins).toLocaleString('es')+' monedas');snd(200,.15,'sawtooth');return}S.coins-=v[1];r[list]=r[list].concat([k]);coin();toast('¡Compraste '+v[0]+'!')}
+  if(!r[list].includes(k)){buy(v[1],()=>{const q=rp();q[list]=q[list].concat([k]);if(w)q.weap=k;else q.armr=k},'¡Compraste '+v[0]+'!').then(ok=>{if(ok)openArmory()});return}
   if(w)r.weap=k;else r.armr=k;hud();scheduleSave();openArmory()});
  $('#ar-back').onclick=openDungeons}
 function openSell(){const L=S.loot||{},ks=Object.keys(L).filter(k=>L[k]>0&&LOOT[k]);const tot=ks.reduce((s,k)=>s+L[k]*LOOT[k][1],0);
- open('<span class="tag">COMPRADOR DE BOTÍN</span><h2 style="margin-top:8px">Vender botín</h2><div class="rk" id="sl"></div><button class="btn" id="s-all" style="width:100%"'+(tot?'':' disabled')+'>Vender todo por '+tot.toLocaleString('es')+' monedas</button><button class="btn alt" id="s-back" style="width:100%;margin-top:10px">Volver</button>');
+ open('<span class="tag">COMPRADOR DE BOTÍN</span><h2 style="margin-top:8px">Vender botín</h2>'+capLine()+'<div class="rk" id="sl"></div><button class="btn" id="s-all" style="width:100%"'+(tot?'':' disabled')+'>Vender todo por '+tot.toLocaleString('es')+' monedas</button><button class="btn alt" id="s-back" style="width:100%;margin-top:10px">Volver</button>');
  $('#sl').innerHTML=ks.length?ks.map(k=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto auto"><span>'+LOOT[k][0]+' ×'+L[k]+'</span><span class="soft">'+(L[k]*LOOT[k][1])+' 🪙</span><button class="btn alt" data-k="'+k+'" style="min-height:40px;padding:2px 12px">Vender</button></div>').join(''):'<p class="soft">No tienes botín. ¡Entra a una mazmorra!</p>';
- const sell=list=>{let g=0;list.forEach(k=>{g+=S.loot[k]*LOOT[k][1];delete S.loot[k]});g=Math.min(g,600);S.coins+=g;S.loot=Object.assign({},S.loot);hud();coin();toast('+'+g.toLocaleString('es')+' monedas');scheduleSave();openSell()};
+ const sell=list=>{const left=Math.min(600,earnLeft());if(!left){capToast();return}if(list.reduce((a,k)=>a+S.loot[k]*LOOT[k][1],0)>left&&list.length===1){const k=list[0],n=Math.floor(left/LOOT[k][1]);if(!n){capToast();return}S.loot[k]-=n;const g=earn(n*LOOT[k][1],1);S.loot=Object.assign({},S.loot);hud();coin();toast('+'+g+' monedas · vendiste '+n+'. Lo demás, mañana');scheduleSave();openSell();return}let g=0;list.forEach(k=>{g+=S.loot[k]*LOOT[k][1];delete S.loot[k]});g=earn(g,1);S.loot=Object.assign({},S.loot);hud();coin();toast('+'+g.toLocaleString('es')+' monedas');scheduleSave();openSell()};
  $('#sl').onclick=e=>{const b=e.target.closest('[data-k]');if(b)sell([b.dataset.k])};
- $('#s-all').onclick=()=>{let acc=0,list=[];for(const k of ks){if(acc+S.loot[k]*LOOT[k][1]>600&&list.length)break;acc+=S.loot[k]*LOOT[k][1];list.push(k)}sell(list);if(list.length<ks.length)setTimeout(()=>toast('Vende el resto en un momento'),900)};
+ $('#s-all').onclick=()=>{const left=Math.min(600,earnLeft());let acc=0,list=[];for(const k of ks){if(acc+S.loot[k]*LOOT[k][1]>left)break;acc+=S.loot[k]*LOOT[k][1];list.push(k)}if(!list.length){sell([ks[0]]);return}sell(list);if(list.length<ks.length)setTimeout(()=>toast(earnLeft()?'Vende el resto en un momento':'Lo demás véndelo mañana'),900)};
  $('#s-back').onclick=openDungeons}
 
 /* ---------- partida ---------- */
@@ -809,7 +851,7 @@ function endRun(why){const d=DG;if(!d||d.state!=='play')return;d.state='end';
  const keep=why==='dead'||why==='flee'?.5:1;const loot={};Object.entries(d.loot).forEach(([k,v])=>{const n=Math.floor(v*keep);if(n)loot[k]=n});const coins=Math.floor(d.coins*keep);
  const r=rp();let xp=d.xp,ups=0;r.xp+=xp;while(r.xp>=xpNeed(r.lvl)&&ups<3){r.xp-=xpNeed(r.lvl);r.lvl++;r.sp+=3;ups++}if(r.xp>=xpNeed(r.lvl))r.xp=xpNeed(r.lvl)-1;
  Object.entries(loot).forEach(([k,v])=>S.loot[k]=Math.min(9999,(S.loot[k]||0)+v));S.loot=Object.assign({},S.loot);
- const cg=Math.min(600,Math.round(coins*coinMult()));S.coins+=cg;hud();scheduleSave();
+ const cg=earn(coins);const lostC=Math.round(coins*coinMult())-cg;hud();scheduleSave();if(lostC>0)setTimeout(capToast,1500);
  const t=why==='win'?'🏆 ¡Mazmorra completada!':why==='dead'?'💀 Caíste…':why==='flee'?'🏃 Huiste':'🚪 Saliste con tu botín';
  const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;align-items:flex-end;background:rgba(10,5,18,.6);z-index:2';
  box.innerHTML='<div class="sheet"><h2 id="er-t"></h2><p class="soft" id="er-s"></p><div class="rk" id="er-l"></div><button class="btn" id="er-go" style="width:100%">Volver a las mazmorras</button></div>';
@@ -844,6 +886,6 @@ fetch('events.json',{cache:'no-store'}).then(r=>r.json()).then(e=>{EVENT=e;if(mo
 auth.authStateReady().then(()=>{if(!auth.currentUser)return signInAnonymously(auth)}).catch(e=>{$('#load').textContent='No se pudo conectar. Revisa tu internet y recarga la página.'});
 $('#b-login').onclick=()=>{snd();openLogin()};
 onAuthStateChanged(auth,async u=>{if(!u)return;uid=u.uid;
- try{const d=await getDoc(doc(db,'players',uid));if(d.exists()){const v=d.data();registered=true;Object.assign(S,{name:v.name,look:v.look,barrio:v.barrio,coins:v.coins,owned:v.owned,pts:v.pts,best:v.best,stats:v.stats||{pot:0,pun:0,ref:0},energy:v.energy??5,eday:v.eday||'',furn:v.furn||[],pet:v.pet||null,fam:v.fam||'',rpg:v.rpg||null,loot:v.loot||{}});prevPts=S.pts;
+ try{const d=await getDoc(doc(db,'players',uid));if(d.exists()){const v=d.data();registered=true;Object.assign(S,{name:v.name,look:v.look,barrio:v.barrio,coins:v.coins,owned:v.owned,pts:v.pts,best:v.best,stats:v.stats||{pot:0,pun:0,ref:0},energy:v.energy??5,eday:v.eday||'',furn:v.furn||[],pet:v.pet||null,fam:v.fam||'',rpg:v.rpg||null,loot:v.loot||{},cday:v.cday||0,cearn:v.cearn||0,paidSeen:v.paidSeen||0});prevPts=S.pts;watchPaid();if(isSaved())checkPayments();if(/[?&]pago=ok/.test(location.search)){setTimeout(()=>toast('⏳ Revisando tu pago… tus monedas llegan en unos segundos'),1200);history.replaceState(null,'',location.pathname)}else if(/[?&]pago=cancelado/.test(location.search)){setTimeout(()=>toast('Pago cancelado. No se cobró nada'),1200);history.replaceState(null,'',location.pathname)}
    $('#b-cont').style.display='block';$('#b-cont').textContent='Seguir como '+v.name;$('#b-start').style.display='none'}}catch(e){console.warn(e)}
  $('#load').hidden=true;loadNeighbors()});

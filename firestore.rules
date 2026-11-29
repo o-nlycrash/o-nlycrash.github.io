@@ -32,7 +32,56 @@ service cloud.firestore {
         && r.weaps is list && r.weaps.size() <= 8 && r.weaps.hasOnly(['escoba','daga','espada','hacha','lanza','fuego','katana','martillo'])
         && r.armrs is list && r.armrs.size() <= 5 && r.armrs.hasOnly(['ropa','cuero','hierro','oro','diamante'])
         && r.weap in r.weaps && r.armr in r.armrs
-        && ((r.weaps.size() <= o.weaps.size() && r.armrs.size() <= o.armrs.size()) || coinsDrop >= 40);
+        && r.weaps.hasAll(o.weaps) && r.armrs.hasAll(o.armrs);
+    }
+    // ===== Economía =====
+    function accPrice() { return {'none':0,'gorra':100,'lentes':150,'audif':250,'corona':800,'capa':2500,'alas':3500,'aura':4500,'diamante':9000}; }
+    function weapPrice() { return {'escoba':0,'daga':120,'espada':500,'hacha':1200,'lanza':2000,'fuego':4500,'katana':9000,'martillo':15000}; }
+    function armrPrice() { return {'ropa':0,'cuero':300,'hierro':1500,'oro':5000,'diamante':14000}; }
+    function furnPrice() { return {'cama':120,'sillon':90,'mesa':60,'silla':30,'tele':180,'planta':45,'alfombra':75,'lampara':60,'estante':105,'refri':150,'consola':400,'pecera':450,'neon':600,'dj':2000,'trofeo':1500,'jacuzzi':2800,'trono':5000}; }
+    // una lista creció exactamente en 1 elemento al final
+    function grewOne(nl, ol) { return nl.size() == ol.size() + 1 && nl == ol.concat([nl[nl.size() - 1]]); }
+    // Monedas: lo ganado jugando tiene tope diario (sube con el nivel y con capa/corona de diamante).
+    // Lo comprado con dinero llega en "paid" (solo lo escribe el servidor) y se reclama con "paidSeen".
+    function economyOk(n, o) {
+      let day = int(request.time.toMillis() / 86400000);
+      let oday = o.get('cday', 0);
+      let nday = n.get('cday', 0);
+      let claim = n.get('paidSeen', 0) - o.get('paidSeen', 0);
+      let gain = n.coins - o.coins - claim;
+      let oearn = nday == oday ? o.get('cearn', 0) : 0;
+      let lvl = n.get('rpg', rpg0()).lvl;
+      let mult = 10 + ('capa' in n.owned ? 1 : 0) + ('diamante' in n.owned ? 2 : 0);
+      return nday is int && nday >= oday && (nday == day || nday == day - 1)
+        && n.get('paid', 0) == o.get('paid', 0)
+        && n.get('paidSeen', 0) is int && claim >= 0 && n.get('paidSeen', 0) <= o.get('paid', 0)
+        && gain <= 600
+        && n.get('cearn', 0) is int && n.get('cearn', 0) == oearn + (gain > 0 ? gain : 0)
+        && n.get('cearn', 0) * 10 <= (800 + 20 * (lvl > 60 ? 60 : lvl)) * mult
+        && purchasesOk(n, o, 0 - gain);
+    }
+    // Compras: una sola por guardado y pagando al menos su precio real
+    function purchasesOk(n, o, spent) {
+      let nr = n.get('rpg', rpg0());
+      let orr = o.get('rpg', rpg0());
+      let nf = n.get('furn', []);
+      let of = o.get('furn', []);
+      let accBuy = n.owned.size() > o.owned.size();
+      let wBuy = nr.weaps.size() > orr.weaps.size();
+      let aBuy = nr.armrs.size() > orr.armrs.size();
+      let fBuy = nf.size() > of.size();
+      let petBuy = o.get('pet', null) == null && n.get('pet', null) != null;
+      let famNew = n.get('fam', '') != o.get('fam', '') && n.get('fam', '') != '';
+      return (accBuy ? 1 : 0) + (wBuy ? 1 : 0) + (aBuy ? 1 : 0) + (fBuy ? 1 : 0) + (petBuy ? 1 : 0) + (famNew ? 1 : 0) <= 1
+        && (!accBuy || (grewOne(n.owned, o.owned) && spent >= accPrice()[n.owned[n.owned.size() - 1]]))
+        && (!wBuy || (grewOne(nr.weaps, orr.weaps) && spent >= weapPrice()[nr.weaps[nr.weaps.size() - 1]]))
+        && (!aBuy || (grewOne(nr.armrs, orr.armrs) && spent >= armrPrice()[nr.armrs[nr.armrs.size() - 1]]))
+        && (!fBuy || (of.size() == 0 && nf == ['cama','planta','silla'])
+            || (grewOne(nf, of) && spent >= furnPrice()[nf[nf.size() - 1]]))
+        && (!petBuy || spent >= 1200)
+        && (!famNew || spent >= 200
+            || (exists(/databases/$(database)/documents/families/$(n.fam))
+                && get(/databases/$(database)/documents/families/$(n.fam)).data.owner != request.auth.uid));
     }
     function cleanName(n) {
       return n is string && n.matches('^[A-Za-z0-9_.]{3,14}$')
@@ -65,12 +114,12 @@ service cloud.firestore {
         && request.resource.data.best == 0 && request.resource.data.owned == ['none']
         && request.resource.data.created == request.time && request.resource.data.updated == request.time;
       allow update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['look','coins','pts','best','owned','updated','stats','energy','eday','furn','pet','fam','rpg','loot'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['look','coins','pts','best','owned','updated','stats','energy','eday','furn','pet','fam','rpg','loot','cday','cearn','paidSeen'])
         && validLook(request.resource.data.look)
         && request.resource.data.updated == request.time
         && request.time > resource.data.updated + duration.value(3, 's')
         && request.resource.data.coins is int && request.resource.data.coins >= 0
-        && request.resource.data.coins - resource.data.coins <= 600
+        && economyOk(request.resource.data, resource.data)
         && request.resource.data.pts is int && request.resource.data.pts >= resource.data.pts
         && (request.resource.data.pts == resource.data.pts
             || (request.resource.data.pts - resource.data.pts <= 150
@@ -79,22 +128,20 @@ service cloud.firestore {
         && request.resource.data.owned is list && request.resource.data.owned.size() <= 12
         && request.resource.data.owned.hasOnly(['none','gorra','lentes','audif','corona','capa','alas','aura','diamante'])
         && request.resource.data.owned.hasAll(resource.data.owned)
-        && (request.resource.data.owned.size() == resource.data.owned.size()
-            || resource.data.coins - request.resource.data.coins >= 30)
         && request.resource.data.look.acc in request.resource.data.owned
         && validStats(request.resource.data.get('stats', {'pot':0,'pun':0,'ref':0}), resource.data.get('stats', {'pot':0,'pun':0,'ref':0}))
         && request.resource.data.get('energy', 5) is int && request.resource.data.get('energy', 5) >= 0 && request.resource.data.get('energy', 5) <= 7
         && request.resource.data.get('eday', '') is string && request.resource.data.get('eday', '').size() <= 10
         && request.resource.data.get('furn', []) is list && request.resource.data.get('furn', []).size() <= 80
-        && (request.resource.data.get('furn', []).size() <= resource.data.get('furn', []).size()
-            || resource.data.coins - request.resource.data.coins >= 10
-            || (resource.data.get('furn', []).size() == 0 && request.resource.data.get('furn', []).size() <= 3))
         && validPet(request.resource.data.get('pet', null))
-        && (resource.data.get('pet', null) != null || request.resource.data.get('pet', null) == null
-            || resource.data.coins - request.resource.data.coins >= 500)
         && validRpg(request.resource.data.get('rpg', rpg0()), resource.data.get('rpg', rpg0()), resource.data.coins - request.resource.data.coins)
         && request.resource.data.get('loot', {}) is map && request.resource.data.get('loot', {}).size() <= 20
         && request.resource.data.get('fam', '') is string && request.resource.data.get('fam', '').size() <= 40;
+    }
+
+    // Pagos con dinero real: solo los escribe el servidor (Cloud Functions); cada quien ve los suyos
+    match /payments/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // Casas: todos las pueden ver; solo el dueño decora; cualquiera da 1 like

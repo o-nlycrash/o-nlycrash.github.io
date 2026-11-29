@@ -1,0 +1,103 @@
+// Pagos reales de Ciudad OnlyCrash: Stripe Checkout + Firebase.
+// - crearPago: abre la página de pago de Stripe para un paquete de monedas.
+// - revisarPagos: pregunta a Stripe si los pagos del jugador ya se cobraron y le entrega las monedas
+//   (una sola vez por pago). No hace falta webhook.
+// Las monedas pagadas se suman en players/{uid}.paid; el juego las pasa al monedero.
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { defineSecret } = require("firebase-functions/params");
+const admin = require("firebase-admin");
+
+admin.initializeApp();
+const db = admin.firestore();
+const FieldValue = admin.firestore.FieldValue;
+const STRIPE_KEY = defineSecret("STRIPE_SECRET_KEY");
+
+// Mismos paquetes que en game.js (el precio real lo decide SIEMPRE el servidor)
+const PACKS = {
+  p399:  { coins: 2500,  cents: 399,  name: "2,500 monedas" },
+  p999:  { coins: 7000,  cents: 999,  name: "7,000 monedas" },
+  p1999: { coins: 15500, cents: 1999, name: "15,500 monedas" },
+  p4999: { coins: 42000, cents: 4999, name: "42,000 monedas" },
+};
+const SITE = "https://o-nlycrash.github.io/";
+const MAX_COMPRAS_DIA = 3;          // protección para menores / compras por error
+const MAX_CENTAVOS_DIA = 5000;      // máximo $50 USD al día por cuenta
+
+const opts = { region: "us-central1", secrets: [STRIPE_KEY], maxInstances: 5 };
+const stripeClient = () => require("stripe")(STRIPE_KEY.value());
+
+function needAccount(req) {
+  if (!req.auth) throw new HttpsError("unauthenticated", "Entra a tu cuenta.");
+  const prov = req.auth.token.firebase && req.auth.token.firebase.sign_in_provider;
+  if (prov === "anonymous") throw new HttpsError("failed-precondition", "Guarda tu personaje con correo antes de comprar.");
+  return req.auth.uid;
+}
+
+exports.crearPago = onCall(opts, async (req) => {
+  const uid = needAccount(req);
+  const packId = req.data && req.data.pack;
+  const pack = PACKS[packId];
+  if (!pack) throw new HttpsError("invalid-argument", "Paquete no válido.");
+
+  const player = await db.doc("players/" + uid).get();
+  if (!player.exists) throw new HttpsError("failed-precondition", "Primero crea tu personaje.");
+
+  // límites diarios (pagos completados en las últimas 24 h)
+  const since = Date.now() - 864e5;
+  const recent = await db.collection("payments").where("uid", "==", uid).where("status", "==", "paid").get();
+  let n = 0, cents = 0;
+  recent.forEach((d) => { const p = d.data(); const t = p.paidAt ? p.paidAt.toMillis() : 0; if (t >= since) { n++; cents += p.cents || 0; } });
+  if (n >= MAX_COMPRAS_DIA || cents + pack.cents > MAX_CENTAVOS_DIA)
+    throw new HttpsError("resource-exhausted", "Llegaste al límite de compras de hoy. Vuelve mañana.");
+
+  const stripe = stripeClient();
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    line_items: [{
+      quantity: 1,
+      price_data: {
+        currency: "usd",
+        unit_amount: pack.cents,
+        product_data: { name: "Ciudad OnlyCrash · " + pack.name, description: "Monedas virtuales para usar dentro del juego" },
+      },
+    }],
+    client_reference_id: uid,
+    customer_email: req.auth.token.email || undefined,
+    metadata: { uid, pack: packId },
+    payment_intent_data: { metadata: { uid, pack: packId } },
+    success_url: SITE + "?pago=ok",
+    cancel_url: SITE + "?pago=cancelado",
+    expires_at: Math.floor(Date.now() / 1000) + 3600, // la página de pago dura 1 hora
+  });
+
+  await db.doc("payments/" + session.id).set({
+    uid, pack: packId, coins: pack.coins, cents: pack.cents, status: "pending",
+    created: FieldValue.serverTimestamp(),
+  });
+  return { url: session.url };
+});
+
+exports.revisarPagos = onCall(opts, async (req) => {
+  const uid = needAccount(req);
+  const pend = await db.collection("payments").where("uid", "==", uid).where("status", "==", "pending").limit(10).get();
+  if (pend.empty) return { credited: 0 };
+  const stripe = stripeClient();
+  let credited = 0;
+  for (const d of pend.docs) {
+    const s = await stripe.checkout.sessions.retrieve(d.id);
+    if (s.payment_status === "paid" && s.metadata && s.metadata.uid === uid) {
+      const coins = await db.runTransaction(async (tx) => {
+        const cur = await tx.get(d.ref);
+        if (!cur.exists || cur.data().status !== "pending") return 0; // ya se entregó
+        const c = cur.data().coins;
+        tx.update(d.ref, { status: "paid", paidAt: FieldValue.serverTimestamp(), amount: s.amount_total, payment_intent: s.payment_intent || null });
+        tx.update(db.doc("players/" + uid), { paid: FieldValue.increment(c) });
+        return c;
+      });
+      credited += coins;
+    } else if (s.status === "expired") {
+      await d.ref.update({ status: "expired" });
+    }
+  }
+  return { credited };
+});

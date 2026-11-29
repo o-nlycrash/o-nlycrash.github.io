@@ -2,6 +2,12 @@
   "day": 1,
   "title": "El Licenciado quiere el estadio",
   "text": "Llegó a la ciudad un millonario que se hace llamar \"El Licenciado\". Quiere comprar el estadio y promete 50 monedas para cada vecino… pero dicen que después va a cobrar la entrada a los partidos.",
-  "a": ["Venderle el estadio", "Todos ganan 50 monedas, pero el estadio deja de ser gratis"],
-  "b": ["No vender nada", "El estadio sigue siendo de todos, pero El Licenciado se va jurando venganza"]
+  "a": [
+    "Venderle el estadio",
+    "Todos ganan 50 monedas, pero el estadio deja de ser gratis"
+  ],
+  "b": [
+    "Echarlo de la ciudad",
+    "El estadio sigue siendo de todos, pero El Licenciado se va jurando venganza"
+  ]
 }
