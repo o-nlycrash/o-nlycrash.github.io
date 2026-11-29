@@ -59,10 +59,11 @@ function drawChar(c,x,y,s,L,t,mov,dir,name,me){
  if(acc==='capa'){c.fillStyle='#d6283c';c.beginPath();c.moveTo(-11,-32);c.lineTo(11,-32);c.lineTo(15+Math.sin(t*5)*2,-4);c.lineTo(-15,-4);c.closePath();c.fill()}
  if(acc==='mochila'){c.fillStyle='#e0703c';rr(c,-dir*10-8,-34,16,20,6);c.fill()}
  const bob=mov?Math.abs(Math.sin(t*11))*2.2:Math.sin(t*2.2)*.7, sw=mov?Math.sin(t*11)*4:0;
- const lw=fem?5:6;c.fillStyle=fem?SKIN[L.skin]||SKIN[0]:'#2b2236';
+ const lw=fem?5:6,PC=L.sk&&SKM[L.sk]?SKM[L.sk][4]:PANTS[L.pants|0];c.fillStyle=fem?SKIN[L.skin]||SKIN[0]:PC;
  rr(c,-7.5,-15+Math.max(0,sw)*.5,lw,15-Math.max(0,sw)*.5,3);c.fill();rr(c,2.5,-15+Math.max(0,-sw)*.5,lw,15-Math.max(0,-sw)*.5,3);c.fill();
  if(fem){c.fillStyle='#2b2236';rr(c,-8.5,-3,7,3.5,2);c.fill();rr(c,1.5,-3,7,3.5,2);c.fill()}
  const by=-bob, hc=HCOL[L.hcol]||HCOL[0], hy=-46+by, H=L.hair|0;
+ if(L.sk)skinBack(c,L.sk,t,by,dir);
  // pelo de atrás
  c.fillStyle=hc;
  if(H===4){rr(c,-14,hy-4,28,fem?30:26,9);c.fill()}
@@ -70,7 +71,7 @@ function drawChar(c,x,y,s,L,t,mov,dir,name,me){
  if(H===6){for(const sg of[-1,1]){rr(c,sg*13-3,hy-2,6,24,3);c.fill();c.beginPath();c.arc(sg*13,hy+23,3.5,0,7);c.fill()}}
  if(H===7){c.beginPath();c.arc(0,hy-3,20,0,7);c.fill()}
  // cuerpo (mujer: vestido con falda)
- const shc=uni==='policia'?'#2f5fb8':uni==='bombero'?'#e0442e':uni==='doctor'?'#f4f0ea':uni==='ladron'?'#2b2b38':SHIRT[L.shirt]||SHIRT[0];
+ const shc=uni==='policia'?'#2f5fb8':uni==='bombero'?'#e0442e':uni==='doctor'?'#f4f0ea':uni==='ladron'?'#2b2b38':L.sk&&SKM[L.sk]?SKM[L.sk][3]:SHIRT[L.shirt]||SHIRT[0];
  c.fillStyle=shc;
  if(fem){c.beginPath();c.moveTo(-10,-34+by);c.lineTo(10,-34+by);c.quadraticCurveTo(12,-30+by,11,-24+by);c.lineTo(15,-10+by);c.quadraticCurveTo(0,-6+by,-15,-10+by);c.lineTo(-11,-24+by);c.quadraticCurveTo(-12,-30+by,-10,-34+by);c.fill()}
  else{rr(c,-12,-34+by,24,22,9);c.fill()}
@@ -79,7 +80,9 @@ function drawChar(c,x,y,s,L,t,mov,dir,name,me){
  if(uni==='policia'){c.fillStyle='#ffc94d';c.beginPath();c.arc(-5,-27+by,2.6,0,7);c.fill()}
  if(uni==='doctor'){c.fillStyle='#ff5d5d';c.fillRect(3,-29+by,6,2);c.fillRect(5,-31+by,2,6)}
  c.restore();
+ if(fem&&(L.pants!==undefined||L.sk)){c.fillStyle=PC;c.beginPath();c.moveTo(-11.3,-21+by);c.lineTo(11.3,-21+by);c.lineTo(15,-10+by);c.quadraticCurveTo(0,-6+by,-15,-10+by);c.closePath();c.fill()}
  if(fem){c.fillStyle='rgba(255,255,255,.25)';c.fillRect(-11,-24+by,22,2.5)}
+ drawArms(c,L,t,mov,dir,by,shc,SKIN[L.skin]||SKIN[0]);
  // cabeza
  c.fillStyle=SKIN[L.skin]||SKIN[0];c.beginPath();c.arc(0,hy,13.5,0,7);c.fill();
  c.save();c.clip();c.fillStyle='rgba(60,20,30,.16)';c.beginPath();c.arc(-9,hy,15,0,7);c.rect(30,-80,-60,100);c.fill('evenodd');c.restore();
@@ -124,7 +127,7 @@ function drawChar(c,x,y,s,L,t,mov,dir,name,me){
  if(A==='casco'){c.fillStyle='#9aa6b8';c.beginPath();c.arc(0,hy-3,15,Math.PI,0);c.fill();c.fillRect(-15,hy-5,30,4);c.fillStyle='#f4ecd8';for(const sg of[-1,1]){c.beginPath();c.moveTo(sg*12,hy-8);c.quadraticCurveTo(sg*24,hy-14,sg*22,hy-26);c.quadraticCurveTo(sg*18,hy-16,sg*10,hy-13);c.fill()}}
  if(A==='gbombero'){c.fillStyle='#e0442e';c.beginPath();c.arc(0,hy-3,15.5,Math.PI,0);c.fill();c.beginPath();c.ellipse(0,hy-4,20,4,0,0,7);c.fill();c.fillStyle='#ffc94d';c.beginPath();c.arc(0,hy-11,3,0,7);c.fill()}
  if(A==='gdoctor'){c.fillStyle='#f4f0ea';c.fillRect(-14,hy-8,28,4);c.fillStyle='#cfe7ff';c.beginPath();c.arc(-dir*2,hy-10,4.5,0,7);c.fill()}
- drawAccX(c,A,hy,ex,dir,t,hc);
+ if(L.sk)skinFront(c,L.sk,t,by,hy,dir,ex);drawAccX(c,A,hy,ex,dir,t,hc);
  c.restore();
  if(name)nameTag(c,name,x,y,s,me)
 }
@@ -282,7 +285,7 @@ function draw(){
   blockHouses(bx,by).forEach(h=>ents.push([h.y+h.h,()=>drawHouse(c,h)]));blockTrees(bx,by).forEach(t=>ents.push([t.y,()=>tree(c,t)]))}
  walkers.forEach(b=>{if(!vis(b.x,b.y))return;ents.push([b.y,()=>drawChar(c,b.x,b.y,1,b.L,T+b.x,b.mov,b.dir,b.n,0)]);if(b.pet)ents.push([b.pet.fy,()=>drawPetOut(c,b.pet,b.pet.fx,b.pet.fy,T,b.pet.mv)])});
  jobEnts(c,ents);bichoEnts(c,ents);liveEnts(c,ents);
- if(mode==='city'){const L2=Object.assign({},S.look,MS?{uni:MS.job}:{});ents.push([P.y,()=>{const vv=S.vh&&vehMult()>1&&P.mov;if(vv)drawVeh(c,S.vh,P.x,P.y,P.dir,T);drawWithEmote(c,P.x,P.y-(vv?6:0),1.1,L2,T,vv?0:P.mov,P.dir,S.name+(S.job&&JOBS[S.job]?' '+JOBS[S.job].ic:''),1,MYE.e,MYE.et,rp().lvl,S.tit)}]);wbDraw(c,ents);if(WBS.on&&(WBS.sw>0||(WBS.pr&&WBS.pr.length)||(WBS.nm&&WBS.nm.length)))ents.push([P.y+1,()=>wbFx(c)]);compEnts(c,ents);ents.push([1e9,()=>copMarks(c)]);petEnts(c,ents)}
+ if(mode==='city'){const L2=Object.assign({},S.look,{wp:rp().weap},MS?{uni:MS.job}:{});ents.push([P.y,()=>{const vv=S.vh&&vehMult()>1&&P.mov;if(vv)drawVeh(c,S.vh,P.x,P.y,P.dir,T);drawWithEmote(c,P.x,P.y-(vv?6:0),1.1,L2,T,vv?0:P.mov,P.dir,S.name+(S.job&&JOBS[S.job]?' '+JOBS[S.job].ic:''),1,MYE.e,MYE.et,rp().lvl,S.tit)}]);wbDraw(c,ents);if(WBS.on&&(WBS.sw>0||(WBS.pr&&WBS.pr.length)||(WBS.nm&&WBS.nm.length)))ents.push([P.y+1,()=>wbFx(c)]);compEnts(c,ents);ents.push([1e9,()=>copMarks(c)]);petEnts(c,ents)}
  ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
  jobOver(c);
  // nubes de día, oscuridad de noche y luces
@@ -385,7 +388,7 @@ function opts(el,arr,cur,set,lock){el.innerHTML=arr.map((o,i)=>'<button class="o
  el.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;set(+b.dataset.i);snd(700);upd()}}
 function buildCreator(){mode='create';const n=$('#nick');n.value=S.name;n.disabled=registered;$('#nwarn').textContent=registered?'Tu apodo ya quedó registrado.':'No uses tu nombre real. El apodo no se puede cambiar después.';
  $('#b-nick').textContent=registered?'Guardar y volver':'Elegir mi barrio';
- swatches($('#o-skin'),SKIN,'skin');swatches($('#o-shirt'),SHIRT,'shirt');swatches($('#o-hcol'),HCOL,'hcol');
+ swatches($('#o-skin'),SKIN,'skin');swatches($('#o-shirt'),SHIRT,'shirt');swatches($('#o-pants'),PANTS,'pants');swatches($('#o-hcol'),HCOL,'hcol');
  opts($('#o-sex'),['🙋‍♂️ Hombre','🙋‍♀️ Mujer'],()=>S.look.sex|0,i=>{S.look.sex=i});
  opts($('#o-hair'),HAIR,()=>S.look.hair,i=>S.look.hair=i);
  opts($('#o-acc'),ACC.map(a=>S.owned.includes(a[0])?a[1]:a[1]+' · '+a[2]+' monedas'),()=>ACC.findIndex(a=>a[0]===S.look.acc),i=>S.look.acc=ACC[i][0],i=>!S.owned.includes(ACC[i][0]));
@@ -421,7 +424,7 @@ function open(html){JOY=null;ACT.down=false;if(!html.includes('id="room"'))roomL
 function close(){M.classList.remove('on');pkStop();stopLive();JOY=null;roomLeave()}
 M.addEventListener('pointerdown',e=>{if(e.target===M)close()});
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
-function go(k){if(k==='lab'){openTrainers();return}if(JOBPLACE[k]){openJob(JOBPLACE[k]);return}const f=({online:openOnline,pase:openPass,logros:openMe,jefe:openWorldBoss,entrenadores:openTrainers,vehiculos:()=>openShop('veh'),armory:openArmory,empleo:openEmpleo,trabajo:openTrabajo,joyeria:()=>openShop('acc'),kiosko:()=>openShop('redes'),panaderia:openBakery,map:openMap,bichos:openBichos,dungeon:openDungeons,vote:openVote,stadium:openFutLobbies,emotes:()=>openEmotes(),shop:openShop,rank:()=>openRank2(),me:openMe,retos:openRetos,house:()=>openHouse(uid,S.name),visit:openVisit,pet:openPet,gym:openGym,family:openFamily,more:openMore,catch:openCatch,memory:openMemory})[k];if(f)f()}
+function go(k){if(k==='lab'){openTrainers();return}if(JOBPLACE[k]){openJob(JOBPLACE[k]);return}const f=({inv:openInv,online:openOnline,pase:openPass,logros:openMe,jefe:openWorldBoss,entrenadores:openTrainers,vehiculos:()=>openShop('veh'),armory:openArmory,empleo:openEmpleo,trabajo:openTrabajo,joyeria:()=>openShop('acc'),kiosko:()=>openShop('redes'),panaderia:openBakery,map:openMap,bichos:openBichos,dungeon:openDungeons,vote:openVote,stadium:openFutLobbies,emotes:()=>openEmotes(),shop:openShop,rank:()=>openRank2(),me:openMe,retos:openRetos,house:()=>openHouse(uid,S.name),visit:openVisit,pet:openPet,gym:openGym,family:openFamily,more:openMore,catch:openCatch,memory:openMemory})[k];if(f)f()}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 async function openVote(){
@@ -439,7 +442,7 @@ async function openVote(){
 
 const NETP=[[5,50],[15,140],[40,350]];
 function openShop(tab){tab=typeof tab==='string'?tab:'acc';
- const T=[['acc','🎩 Accesorios'],['armas','🗡️ Armas'],['poderes','⚡ Poderes'],['comp','🐾 Mascotas'],['veh','🛵 Vehículos'],['mascota','🎀 Para tu mascota'],['redes','🕸️ Redes'],['monedas','💎 Monedas']];
+ const T=[['acc','🎩 Accesorios'],['armas','🗡️ Armas'],['poderes','⚡ Poderes'],['skins','🧥 Skins'],['comp','🐾 Mascotas'],['veh','🛵 Vehículos'],['mascota','🎀 Para tu mascota'],['redes','🕸️ Redes'],['monedas','💎 Monedas']];
  open('<h2>Tienda</h2><p class="soft">Tienes <b>'+S.coins.toLocaleString('es-MX')+'</b> monedas.</p><div class="row" id="stab">'+T.map(t=>'<button class="opt'+(t[0]===tab?' sel':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div id="sbody"></div>');
  $('#stab').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openShop(b.dataset.t)};
  const el=$('#sbody');
@@ -451,6 +454,7 @@ function openShop(tab){tab=typeof tab==='string'?tab:'acc';
    S.look.acc=S.look.acc===a[0]?'none':a[0];hud();scheduleSave();openShop('acc')}}
  if(tab==='veh'){el.append(openVeh(()=>openShop('veh')))}
  if(tab==='comp'){el.append(openComp(()=>openShop('comp')))}
+ if(tab==='skins'){el.append(openSkins(()=>openShop('skins')))}
  if(tab==='poderes'){el.innerHTML='<div id="pwc"></div>';powCards($('#pwc'),()=>openShop('poderes'))}
  if(tab==='armas'){el.innerHTML=capLine()+'<div id="wc"></div>';weaponCards($('#wc'),()=>openShop('armas'))}
  if(tab==='mascota'){el.innerHTML='<p class="soft">'+(S.pet?'Accesorios para '+esc(S.pet.name)+'. Sácalo a pasear desde <b>Mi mascota</b> y todos lo verán en la ciudad.':'Primero adopta un perrito, gatito o bebé ('+PET_PRICE+' monedas).')+'</p><div class="items" id="pa"></div><button class="btn" id="sp-pet" style="width:100%">'+(S.pet?'Ir a mi mascota':'Adoptar')+'</button>';
@@ -890,7 +894,7 @@ function openMemory(){open('<span class="tag">MINIJUEGO</span><h2 style="margin-
 
 /* ================= MENÚ "MÁS" ================= */
 function openMore(){open('<h2>Más cosas que hacer</h2><div class="items" id="more"></div>');
- const L=[['pase','🎟️','Pase de temporada'],['logros','🏆','Perfil y logros'],['online','🟢','Conectados'],['jefe','🌍','Jefe mundial'],['entrenadores','🥊','Batallas de bichos'],['vehiculos','🛵','Vehículos'],['emotes','😀','Emotes'],['stadium','⚽','Fútbol en vivo'],['map','🗺️','Mapa'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones'],['bichos','🐛','Bichos'],['retos','🎮','Juegos'],['dungeon','⚔️','Mazmorras'],['armory','🗡️','Armería'],['stadium','⚽','Estadio'],['house','🏠','Mi casa'],['visit','🏘️','Visitar casas'],['pet',S.pet?'🐾':'🍼',S.pet?'Mi mascota':'Adoptar'],['gym','💪','Gimnasio'],['family','👨‍👩‍👧','Familia'],['rank','📊','Ranking'],['me','👤','Mi perfil'],['vote','🏛️','Votación'],['shop','🛍️','Tienda']];
+ const L=[['inv','🎒','Mis cosas'],['pase','🎟️','Pase de temporada'],['logros','🏆','Perfil y logros'],['online','🟢','Conectados'],['jefe','🌍','Jefe mundial'],['entrenadores','🥊','Batallas de bichos'],['vehiculos','🛵','Vehículos'],['emotes','😀','Emotes'],['stadium','⚽','Fútbol en vivo'],['map','🗺️','Mapa'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones'],['bichos','🐛','Bichos'],['retos','🎮','Juegos'],['dungeon','⚔️','Mazmorras'],['armory','🗡️','Armería'],['stadium','⚽','Estadio'],['house','🏠','Mi casa'],['visit','🏘️','Visitar casas'],['pet',S.pet?'🐾':'🍼',S.pet?'Mi mascota':'Adoptar'],['gym','💪','Gimnasio'],['family','👨‍👩‍👧','Familia'],['rank','📊','Ranking'],['me','👤','Mi perfil'],['vote','🏛️','Votación'],['shop','🛍️','Tienda']];
  $('#more').innerHTML=L.map(x=>'<button class="item" data-k="'+x[0]+'" style="border:0;color:var(--ink);cursor:pointer;font:700 15px Poppins;min-height:96px"><div style="font-size:34px">'+x[1]+'</div>'+x[2]+'</button>').join('');
  $('#more').onclick=e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)}}
 
@@ -1437,7 +1441,7 @@ const EMOTES=[['wave','👋','Saludar',3],['dance','💃','Bailar',6],['spin','�
 const EMO=Object.fromEntries(EMOTES.map(e=>[e[0],e]));
 const emoActive=(e,et)=>e&&EMO[e]&&Date.now()-et<EMO[e][3]*1000;
 function liveData(full){const d={x:Math.round(P.x),y:Math.round(P.y),d:P.dir,m:P.mov?1:0,t:rServerTime()};
- if(full){Object.assign(d,{n:S.name,l:S.look,e:MYE.e||'',et:MYE.et||0,jb:S.job||'',jl:S.job?jlvl(S.job):0,c:compCur()?compCur()[0]:'',lv:rp().lvl,ti:S.tit||'',vh:vehMult()>1?S.vh:'',j:MS?MS.job:'',p:S.pet&&S.pet.out?{k:S.pet.kind,a:S.pet.acc||'',n:S.pet.name}:null,b:buddy()?{s:buddy().s,sh:buddy().sh|0}:null})}return d}
+ if(full){Object.assign(d,{n:S.name,l:Object.assign({},S.look,{wp:rp().weap}),e:MYE.e||'',et:MYE.et||0,jb:S.job||'',jl:S.job?jlvl(S.job):0,c:compCur()?compCur()[0]:'',lv:rp().lvl,ti:S.tit||'',vh:vehMult()>1?S.vh:'',j:MS?MS.job:'',p:S.pet&&S.pet.out?{k:S.pet.kind,a:S.pet.acc||'',n:S.pet.name}:null,b:buddy()?{s:buddy().s,sh:buddy().sh|0}:null})}return d}
 function livePublish(force){if(!rdb||!uid||!registered||mode!=='city'||document.hidden)return;const now=Date.now();
  const z=zoneOf(P.x,P.y);
  if(z!==myZone){const old=myZone;myZone=z;if(old)rRemove(rRef(rdb,'live/'+old+'/'+uid)).catch(()=>{});const r=rRef(rdb,'live/'+z+'/'+uid);rOnDisconnect(r).remove().catch(()=>{});rSet(r,liveData(true)).catch(()=>{});lastPub=lastFull=now;liveSubscribe();return}
@@ -2187,6 +2191,90 @@ function drawFurnX(g,k,px,py,pw,ph,t){const R=(x,y,w,h,r,col)=>{g.fillStyle=col;
   g.fillStyle=Math.sin(t*20)>0?'#ffd84d':'#ff9a3c';g.beginPath();g.moveTo(px+34,py+63);g.quadraticCurveTo(px+40,py+78+Math.sin(t*20)*3,px+46,py+63);g.fill();return true;
  }
  return false}
+
+/* ======================= PANTALONES, SKINS COMPLETAS, BRAZOS Y ARMAS EN MANO ======================= */
+const PANTS=['#2b2236','#3b5bdb','#6b4a36','#5a5f6e','#2f7d4a','#c93a3a','#f4f0ea','#ff7aa8'];
+// [id, nombre, precio, camisa, pantalón, descripción]
+const SKINS=[
+ ['sk_zombie','Zombie',2500,'#6f8f5a','#4a3b2e','Ropa rota y piel verdosa'],
+ ['sk_ninja','Ninja',3000,'#22202e','#22202e','Traje negro con cinta roja'],
+ ['sk_pirata','Pirata',3200,'#f4f0ea','#6b4a36','Camisa a rayas, faja y sombrero'],
+ ['sk_princesa','Princesa',3500,'#ff9bd2','#ff6fb8','Vestido rosa con tiara'],
+ ['sk_astronauta','Astronauta',4500,'#eef2f8','#d9dee8','Traje espacial con casco'],
+ ['sk_dino','Dinosaurio',5500,'#4caf6a','#3f9a5a','Disfraz completo con cola'],
+ ['sk_robot','Robot',6500,'#9aa6b8','#7d8798','Armadura metálica con luces'],
+ ['sk_heroe','Superhéroe',8000,'#2f6fd8','#2f6fd8','Traje con capa y emblema']];
+const SKM=Object.fromEntries(SKINS.map(s=>[s[0],s]));
+function skinBack(c,sk,t,by,dir){
+ if(sk==='sk_heroe'){c.fillStyle='#d6283c';c.beginPath();c.moveTo(-11,-33+by);c.lineTo(11,-33+by);c.lineTo(16+Math.sin(t*5)*2,-1);c.lineTo(-16,-1);c.closePath();c.fill()}
+ if(sk==='sk_astronauta'){c.fillStyle='#c8d0dc';rr(c,-dir*8-9,-36+by,18,22,5);c.fill();c.fillStyle='#ff5d5d';c.beginPath();c.arc(-dir*8,-30+by,2,0,7);c.fill()}
+ if(sk==='sk_dino'){c.fillStyle='#3f9a5a';c.beginPath();c.moveTo(-dir*6,-14+by);c.quadraticCurveTo(-dir*26,-10+Math.sin(t*4)*3,-dir*30,-2);c.quadraticCurveTo(-dir*18,-4,-dir*4,-8+by);c.fill();
+  c.fillStyle='#ffe066';for(let i=0;i<3;i++){c.beginPath();c.moveTo(-dir*(12+i*6),-11+i*2);c.lineTo(-dir*(14+i*6),-16+i*2);c.lineTo(-dir*(16+i*6),-10+i*2);c.fill()}}
+}
+function skinFront(c,sk,t,by,hy,dir,ex){
+ if(sk==='sk_ninja'){c.fillStyle='#22202e';c.beginPath();c.arc(0,hy,14.2,Math.PI*1.02,Math.PI*1.98);c.fill();rr(c,-14.2,hy+2,28.4,12,5);c.fill();c.fillStyle='#d6283c';c.fillRect(-14.5,hy-6,29,3.4);c.fillRect(-12,-22+by,24,3);
+  c.beginPath();c.moveTo(-dir*13,hy-5);c.quadraticCurveTo(-dir*22,hy-2+Math.sin(t*6)*2,-dir*25,hy+6);c.lineTo(-dir*21,hy-1);c.closePath();c.fill();c.fillStyle='#231a2a';c.beginPath();c.arc(-4.5+ex,hy+1,1.9,0,7);c.arc(4.5+ex,hy+1,1.9,0,7);c.fill()}
+ if(sk==='sk_pirata'){c.fillStyle='#d6283c';c.fillRect(-12,-22+by,24,4);c.fillStyle='#1e1a24';c.beginPath();c.moveTo(-20,hy-9);c.quadraticCurveTo(0,hy-3,20,hy-9);c.quadraticCurveTo(14,hy-30,0,hy-26);c.quadraticCurveTo(-14,hy-30,-20,hy-9);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(0,hy-17,3,0,7);c.fill()}
+ if(sk==='sk_princesa'){const pts=[[-8,-14],[-4,-18],[0,-21],[4,-18],[8,-14]];c.fillStyle='#ffe9a8';c.fillRect(-9,hy-12,18,3);pts.forEach(([x,y])=>{c.beginPath();c.moveTo(x,hy+y-3);c.lineTo(x+2.4,hy+y+2);c.lineTo(x-2.4,hy+y+2);c.fill()});c.fillStyle='#ff4fd8';c.beginPath();c.arc(0,hy-19,1.8,0,7);c.fill()}
+ if(sk==='sk_astronauta'){c.strokeStyle='rgba(200,225,255,.95)';c.lineWidth=2.5;c.fillStyle='rgba(170,215,255,.22)';c.beginPath();c.arc(0,hy,18,0,7);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.ellipse(-7,hy-8,4,2,-.6,0,7);c.fill();
+  c.fillStyle='#59a7ff';c.fillRect(-6,-30+by,5,4);c.fillStyle='#ff5d5d';c.fillRect(1,-30+by,5,4)}
+ if(sk==='sk_dino'){c.fillStyle='#4caf6a';c.beginPath();c.arc(0,hy-2,16,Math.PI*1.05,Math.PI*1.95);c.fill();c.fillStyle='#fff';for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(i*4-2,hy-6);c.lineTo(i*4,hy-1.5);c.lineTo(i*4+2,hy-6);c.fill()}
+  c.fillStyle='#ffe066';for(let i=0;i<3;i++){c.beginPath();c.moveTo(-6+i*6,hy-16);c.lineTo(-4+i*6,hy-23);c.lineTo(-2+i*6,hy-16);c.fill()}c.fillStyle='#fff';c.beginPath();c.arc(-6,hy-12,2.5,0,7);c.arc(6,hy-12,2.5,0,7);c.fill();c.fillStyle='#1c1328';c.beginPath();c.arc(-6,hy-12,1.2,0,7);c.arc(6,hy-12,1.2,0,7);c.fill()}
+ if(sk==='sk_robot'){c.fillStyle='#9aa6b8';c.beginPath();c.arc(0,hy-2,15,Math.PI,0);c.fill();c.fillStyle='#1c1328';rr(c,-11+ex,hy-2,22,7,3);c.fill();c.fillStyle='rgba(127,231,255,'+(.6+.4*Math.sin(t*6))+')';rr(c,-9+ex,hy,18,3,1.5);c.fill();
+  c.strokeStyle='#5a5f6e';c.lineWidth=1.5;c.beginPath();c.moveTo(0,hy-17);c.lineTo(0,hy-25);c.stroke();c.fillStyle=Math.sin(t*4)>0?'#ff5d5d':'#ffc94d';c.beginPath();c.arc(0,hy-26,2.5,0,7);c.fill();
+  c.fillStyle='rgba(127,231,255,.9)';c.beginPath();c.arc(0,-26+by,3,0,7);c.fill()}
+ if(sk==='sk_heroe'){c.fillStyle='#ffe066';c.beginPath();c.moveTo(0,-31+by);c.lineTo(5,-27+by);c.lineTo(0,-22+by);c.lineTo(-5,-27+by);c.closePath();c.fill();c.fillStyle='#d6283c';c.font='800 6px Poppins,sans-serif';c.textAlign='center';c.fillText('C',0,-25+by);
+  c.fillStyle='#2f6fd8';rr(c,-12+ex,hy-3,24,6,3);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(-4.5+ex,hy,1.6,0,7);c.arc(4.5+ex,hy,1.6,0,7);c.fill()}
+ if(sk==='sk_zombie'){c.fillStyle='rgba(120,160,90,.45)';c.beginPath();c.arc(0,hy,13.6,0,7);c.fill();c.fillStyle='#4a3b2e';c.fillRect(-9,-18+by,4,3);c.fillRect(4,-26+by,4,3);c.strokeStyle='#8a2b2b';c.lineWidth=1;c.beginPath();c.moveTo(4,hy+4);c.lineTo(8,hy+8);c.stroke()}
+}
+// brazos con manga y mano; el arma comprada va en la mano del frente
+function drawArms(c,L,t,mov,dir,by,shc,skc){const sw=mov?Math.sin(t*11)*.5:Math.sin(t*2.2)*.06;
+ for(const sg of[-1,1]){c.save();c.translate(sg*11.5,-31+by);c.rotate(sg*.12+(sg===dir?sw:-sw));c.fillStyle=shc;rr(c,-3,0,6,12,3);c.fill();c.fillStyle='rgba(0,0,0,.12)';rr(c,sg>0?0:-3,0,3,12,2);c.fill();c.fillStyle=skc;c.beginPath();c.arc(0,13,3.1,0,7);c.fill();
+  if(sg===dir&&L.wp&&L.wp!=='escoba'&&WEAP[L.wp]){c.translate(0,13);c.rotate(sg*.9);drawWIcon(c,L.wp,sg*6,-2,.42)}c.restore()}}
+
+/* ======================= MIS COSAS (inventario) ======================= */
+function openInv(){const r=rp(),own=k=>S.owned.includes(k);
+ const row=(ic,name,on,act,lbl)=>'<div class="rrow" style="grid-template-columns:30px minmax(0,1fr) auto;align-items:center"><span style="font-size:20px">'+ic+'</span><span><b>'+esc(name)+'</b>'+(on?' <span style="color:#5fe0b5;font-size:12px;font-weight:800">✅ Equipado</span>':'')+'</span>'+(act?'<button class="btn'+(on?' alt':'')+'" style="min-height:38px;padding:4px 12px" data-a="'+act+'">'+(lbl||(on?'Quitar':'Equipar'))+'</button>':'<span></span>')+'</div>';
+ const sec=(t,rows,empty)=>'<div class="lbl">'+t+'</div><div class="rk">'+(rows.length?rows.join(''):'<p class="soft" style="margin:4px 0">'+empty+'</p>')+'</div>';
+ const skins=SKINS.filter(s=>own(s[0])).map(s=>row('🧥',s[1],S.look.sk===s[0],'sk:'+s[0]));
+ const accs=ACC.slice(1).filter(a=>own(a[0])).map(a=>row('🎩',a[1],S.look.acc===a[0],'acc:'+a[0]));
+ const weaps=(r.weaps||[]).map(k=>row(WEAP[k]&&WEAP[k][6]==='r'?'🏹':'🗡️',(WEAP[k]||[k])[0],r.weap===k,r.weap===k?'':'w:'+k));
+ const armrs=(r.armrs||[]).map(k=>row('🛡️',(ARMR[k]||[k])[0],r.armr===k,r.armr===k?'':'a:'+k));
+ const pows=Object.keys(POW).filter(k=>hasPow(k)).map(k=>row(POW[k].ic,POW[k].n,(r.eq||[]).includes(k),'p:'+k));
+ const comps=COMP.filter(c=>compOwned(c[0])).map(c=>row(c[4],c[1],S.cpo===c[0],'c:'+c[0],S.cpo===c[0]?'Guardar':'Llevar'));
+ const vehs=(S.veh||[]).map(k=>{const v=VEH[k]||[k,'🛵'];return row(v[1],v[0],S.vh===k,'v:'+k,S.vh===k?'Bajarme':'Usar')});
+ const paccs=(S.pacc||[]).map(k=>{const p=PACC.find(x=>x[0]===k)||[k,k];return row('🎀',p[1],S.pet&&S.pet.acc===k,S.pet?'pa:'+k:'')});
+ const fc={};S.furn.forEach(k=>fc[k]=(fc[k]||0)+1);const furn=Object.entries(fc).map(([k,n])=>row('🛋️',(FURN[k]||[k])[0]+' ×'+n,false,''));
+ const nets='<div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>'+NETS.map(n=>n[2]+' '+n[1]+' ×'+netCount(n[0])).join(' · ')+'</span></div>';
+ open('<span class="tag">🎒 MIS COSAS</span><h2 style="margin-top:8px">Todo lo que tienes</h2><p class="soft">Lo que dice ✅ es lo que traes puesto. Toca para equipar o quitar.</p><div id="inv">'
+  +sec('Skins completas',skins,'Aún no tienes skins. Están en la Tienda → Skins.')
+  +sec('Accesorios',accs,'Aún no tienes accesorios.')
+  +sec('Armas',weaps,'—')+sec('Armaduras',armrs,'—')
+  +sec('Poderes (máximo 3 equipados)',pows,'Aún no tienes poderes. Cómpralos en la Armería.')
+  +sec('Mascotas compañeras',comps,'Aún no tienes. Están en la Tienda → Mascotas.')
+  +sec('Vehículos',vehs,'Aún no tienes vehículos.')
+  +sec('Accesorios de tu mascota',paccs,'—')
+  +sec('Muebles',furn,'Aún no tienes muebles.')
+  +'<div class="lbl">Redes</div><div class="rk">'+nets+'</div></div>');
+ $('#inv').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const [k,v]=b.dataset.a.split(':');
+  if(k==='sk')S.look.sk=S.look.sk===v?'':v;
+  if(k==='acc')S.look.acc=S.look.acc===v?'none':v;
+  if(k==='w')r.weap=v;
+  if(k==='a')r.armr=v;
+  if(k==='p'){r.eq=r.eq||[];if(r.eq.includes(v))r.eq=r.eq.filter(x=>x!==v);else{if(r.eq.length>=3){toast('Solo puedes llevar 3 poderes. Quita uno primero');return}r.eq=r.eq.concat([v])}}
+  if(k==='c')S.cpo=S.cpo===v?'':v;
+  if(k==='v')S.vh=S.vh===v?'':v;
+  if(k==='pa'&&S.pet)S.pet.acc=S.pet.acc===v?'':v;
+  snd(700);scheduleSave();livePublish(true);const st=$('.sheet')?$('.sheet').scrollTop:0;openInv();if($('.sheet'))$('.sheet').scrollTop=st}}
+
+function openSkins(back){const el=document.createElement('div');
+ el.innerHTML='<p class="soft">Una skin cambia todo tu atuendo. Puedes quitártela cuando quieras en Más → Mis cosas.</p><div class="items">'+SKINS.map(s=>{const own=S.owned.includes(s[0]),on=S.look.sk===s[0];
+  return '<div class="item"><canvas data-sk="'+s[0]+'" width="160" height="200" style="width:80px;height:100px;display:block;margin:0 auto"></canvas><b>'+s[1]+'</b><div class="soft" style="font-size:11px;min-height:28px">'+s[5]+'</div>'+(own?'<button class="btn'+(on?' alt':'')+'" data-use="'+s[0]+'">'+(on?'Quitar':'Ponerme')+'</button>':'<button class="btn" data-buy="'+s[0]+'">'+s[2].toLocaleString('es-MX')+' monedas</button>')+'</div>'}).join('')+'</div>';
+ setTimeout(()=>el.querySelectorAll('[data-sk]').forEach(cv=>{const g=cv.getContext('2d');drawChar(g,80,190,2.1,Object.assign({},S.look,{sk:cv.dataset.sk,acc:'none'}),1,0,1,'',0)}),0);
+ el.onclick=e=>{const u=e.target.closest('[data-use]'),b=e.target.closest('[data-buy]');
+  if(u){S.look.sk=S.look.sk===u.dataset.use?'':u.dataset.use;scheduleSave();livePublish(true);back();return}
+  if(b){const s=SKM[b.dataset.buy];buy(s[2],()=>{S.owned=S.owned.concat([s[0]]);S.look.sk=s[0]},'🧥 ¡Ya tienes la skin '+s[1]+'!').then(ok=>{if(ok){livePublish(true);back()}})}};
+ return el}
 /* ================= CUENTA (guardar personaje / iniciar sesión) ================= */
 const inApp=/FBAN|FBAV|Instagram|TikTok|musical_ly|Bytedance|Line\//i.test(navigator.userAgent);
 const AUTHMSG={'auth/credential-already-in-use':'Esa cuenta de Google ya tiene otro personaje. Usa "Iniciar sesión" para entrar con ella.','auth/email-already-in-use':'Ese correo ya tiene otro personaje. Usa "Iniciar sesión" para entrar con él.','auth/invalid-email':'El correo no es válido.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/wrong-password':'Contraseña incorrecta.','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/user-not-found':'No hay ninguna cuenta con ese correo.','auth/popup-blocked':'Tu navegador bloqueó la ventana. Ábrelo en Chrome o Safari.','auth/popup-closed-by-user':'Cerraste la ventana antes de terminar.','auth/too-many-requests':'Demasiados intentos. Espera un rato.','auth/operation-not-allowed':'Esta opción todavía no está activada.','auth/network-request-failed':'Sin conexión. Revisa tu internet.'};
