@@ -754,7 +754,7 @@ async function openHouse(ownerId,ownerName){houseOwner=ownerId;houseSel=null;con
  houseAfkLoad(ownerId);
  const cv2=$('#room'),g=cv2.getContext('2d');let alive=true,lt=performance.now();houseMode='walk';roomEnter(ownerId);roomJoystick(cv2);const loopH=t=>{if(!alive||!$('#room'))return;const dt=Math.min(.05,(t-lt)/1000);lt=t;roomTick(dt);drawRoom(g,t/1000);requestAnimationFrame(loopH)};requestAnimationFrame(loopH);
  if(mine)houseControls(cv2);else visitControls(ownerId)}
-function houseControls(cv2){const el=$('#hctl');
+function houseControls(cv2){const el=$('#hctl');luxMaybe();
  const inv=Object.keys(FURN).filter(k=>ownCount(k)>placedCount(k));
  el.innerHTML='<div class="row"><button class="btn" id="h-furn" style="flex:1">Muebles</button><button class="btn alt" id="h-pet" style="flex:1">'+(S.pet?'Mi '+(S.pet.kind==='bebe'?'bebé':S.pet.kind):'Adoptar')+'</button></div>'
   +'<div class="row"><button class="opt'+(houseMode==='walk'?' sel':'')+'" id="h-walk" style="flex:1">🚶 Caminar</button><button class="opt'+(houseMode==='deco'?' sel':'')+'" id="h-deco" style="flex:1">🛋️ Decorar</button><button class="opt" id="hs-emo">😀</button></div>'
@@ -818,7 +818,7 @@ function drawPet(g,p,x,y,t){const col=(PETS[p.kind]||PETS.perro)[1],happy=NEEDS.
  if(A==='coronita'){g.fillStyle='#ffc94d';g.save();g.translate(x,y-36);crownPath(g,0,10,12);g.fill();g.restore()}
  if(A==='alitas'){g.fillStyle='rgba(255,255,255,.85)';for(const sg of[-1,1]){g.beginPath();g.ellipse(x+sg*28,y-2+Math.sin(t*9)*3,14,7,sg*.5,0,7);g.fill()}}}
 // mascota afuera: el bebé va en carriola
-function drawPetOut(g,p,x,y,t,mv){g.save();g.translate(x,y);g.scale(.55,.55);const hop=mv?Math.abs(Math.sin(t*10))*6:0;
+function drawPetOut(g,p,x,y,t,mv,dir){g.save();g.translate(x,y);g.scale(.55,.55);if(p.kind==='bebe'&&dir>0)g.scale(-1,1);const hop=mv?Math.abs(Math.sin(t*10))*6:0;
  if(p.kind==='bebe'){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(0,28,34,8,0,0,7);g.fill();g.fillStyle='#ff7aa8';g.beginPath();g.roundRect(-34,-6,68,30,12);g.fill();g.fillStyle='#2b2236';g.beginPath();g.arc(-22,28,7,0,7);g.arc(22,28,7,0,7);g.fill();g.strokeStyle='#2b2236';g.lineWidth=4;g.beginPath();g.moveTo(30,-4);g.lineTo(44,-26);g.stroke();drawPet(g,p,0,-14,t)}
  else drawPet(g,p,0,-hop,t);g.restore();
  if(p.name){g.save();g.font='700 10px Poppins,sans-serif';g.textAlign='center';g.fillStyle='rgba(255,255,255,.85)';g.fillText(p.name,x,y+20);g.restore()}}
@@ -1322,9 +1322,9 @@ function openBakery(){const mx=maxEnergy();refillEnergy();const IT=[['cafe','☕
 /* ======================= MASCOTA Y BICHO QUE TE SIGUEN ======================= */
 const PETF={x:0,y:0,mv:0,walk:0},BUDF={x:0,y:0,mv:0};
 function follow(f,tx,ty,dt){const dx=tx-f.x,dy=ty-f.y,d=Math.hypot(dx,dy);if(d>400){f.x=tx;f.y=ty}f.mv=d>6;if(d>6){f.x+=dx*Math.min(1,dt*4);f.y+=dy*Math.min(1,dt*4)}}
-function petTick(dt){if(S.pet&&S.pet.out){follow(PETF,P.x-P.dir*28,P.y+8,dt);if(P.mov){PETF.walk+=dt;if(PETF.walk>30){PETF.walk=0;S.pet=Object.assign({},S.pet,{play:Date.now()});scheduleSave();toast('🐾 A '+S.pet.name+' le encantó el paseo')}}}
+function petTick(dt){if(S.pet&&S.pet.out){follow(PETF,S.pet.kind==='bebe'?P.x+P.dir*34:P.x-P.dir*28,S.pet.kind==='bebe'?P.y+4:P.y+8,dt);if(P.mov){PETF.walk+=dt;if(PETF.walk>30){PETF.walk=0;S.pet=Object.assign({},S.pet,{play:Date.now()});scheduleSave();toast('🐾 A '+S.pet.name+' le encantó el paseo')}}}
  const bd=buddy();if(bd)follow(BUDF,P.x+P.dir*30,P.y+12,dt)}
-function petEnts(c,ents){if(S.pet&&S.pet.out)ents.push([PETF.y,()=>drawPetOut(c,S.pet,PETF.x,PETF.y,T,PETF.mv)]);const bd=buddy();if(bd)ents.push([BUDF.y,()=>drawBicho(c,BSP[bd.s],BUDF.x,BUDF.y-(BUDF.mv?Math.abs(Math.sin(T*9))*6:0),.5,T,bd.sh)])}
+function petEnts(c,ents){if(S.pet&&S.pet.out)ents.push([PETF.y,()=>drawPetOut(c,S.pet,PETF.x,PETF.y,T,PETF.mv,P.dir)]);const bd=buddy();if(bd)ents.push([BUDF.y,()=>drawBicho(c,BSP[bd.s],BUDF.x,BUDF.y-(BUDF.mv?Math.abs(Math.sin(T*9))*6:0),.5,T,bd.sh)])}
 
 /* ======================= BICHOS RAROS ======================= */
 // [id, nombre, elemento, color, color2, forma, rareza 0-3]
@@ -1474,7 +1474,7 @@ function liveSubscribe(){if(!myZone)return;const [zx,zy]=myZone.split('_').map(N
   zoneSubs.set(z,[rOnChildAdded(r,put),rOnChildChanged(r,put),rOnChildRemoved(r,s=>{const o=OTH.get(s.key);if(o&&o.z===z)OTH.delete(s.key)})])})}
 function liveStop(busy){if(!rdb||!uid)return;if(myZone){const r=rRef(rdb,'live/'+myZone+'/'+uid);if(busy){liveStop.bz=myZone;rSet(r,{busy:1,n:S.name,x:-9999,y:-9999,t:rServerTime()}).catch(()=>{})}else rRemove(r).catch(()=>{})}myZone=null;zoneSubs.forEach(un=>un.forEach(f=>f()));zoneSubs.clear();OTH.clear()}
 function liveTick(dt){compCity(dt);qTick(dt);afkTick(dt);trailCity(dt);thiefTick();coinRainTick(dt);OTH.forEach((o,k)=>{const k2=Math.min(1,dt*9),dx=o.x-o.rx,dy=o.y-o.ry;if(Math.hypot(dx,dy)>400){o.rx=o.x;o.ry=o.y}else{o.rx+=dx*k2;o.ry+=dy*k2}o.mv=o.m||Math.hypot(dx,dy)>3;
-  if(o.p){o.pfx=o.pfx??o.rx;o.pfy=o.pfy??o.ry;o.pfx+=(o.rx-o.d*24-o.pfx)*Math.min(1,dt*4);o.pfy+=(o.ry+6-o.pfy)*Math.min(1,dt*4)}
+  if(o.p){o.pfx=o.pfx??o.rx;o.pfy=o.pfy??o.ry;const bb=o.p.k==='bebe';o.pfx+=(o.rx+(bb?o.d*34:-o.d*24)-o.pfx)*Math.min(1,dt*4);o.pfy+=(o.ry+(bb?4:6)-o.pfy)*Math.min(1,dt*4)}
   const ts=o.t||0;if(Date.now()-o.seen>40000&&Date.now()-ts>40000)OTH.delete(k)});livePublish(false);onlineN=OTH.size}
 // dibujo con emote (baile, giro, etc.) y burbuja
 function drawWithEmote(c,x,y,s,L,t,mov,dir,name,me,e,et,lv,tit){const on=emoActive(e,et),k=(Date.now()-et)/1000;c.save();
@@ -1493,7 +1493,7 @@ function drawWithEmote(c,x,y,s,L,t,mov,dir,name,me,e,et,lv,tit){const on=emoActi
   if(e==='dance'||e==='spin'){c.font='16px sans-serif';c.fillText('🎵',x-26,by+4+Math.sin(k*6)*4);c.fillText('🎶',x+26,by-4-Math.sin(k*6)*4)}}}
 function liveEnts(c,ents){npcEnts(c,ents);OTH.forEach(o=>{if(!vis(o.rx,o.ry))return;const L=Object.assign({},o.l||{},o.j?{uni:o.j}:{});
  ents.push([o.ry,()=>{if(o.vh&&o.mv)drawVeh(c,o.vh,o.rx,o.ry,o.d||1,T);drawWithEmote(c,o.rx,o.ry-(o.vh&&o.mv?6:0),1,L,T+o.rx,o.vh?0:o.mv,o.d||1,o.n+(o.jb&&JOBS[o.jb]?' '+JOBS[o.jb].ic:''),0,o.e,o.et,o.lv,o.ti);sayDraw(c,o.rx,o.ry,o.uid)}]);
- if(o.p)ents.push([o.pfy,()=>drawPetOut(c,{kind:o.p.k,acc:o.p.a,name:o.p.n,fed:Date.now(),bath:Date.now(),sleep:Date.now(),play:Date.now()},o.pfx,o.pfy,T,o.mv)]);
+ if(o.p)ents.push([o.pfy,()=>drawPetOut(c,{kind:o.p.k,acc:o.p.a,name:o.p.n,fed:Date.now(),bath:Date.now(),sleep:Date.now(),play:Date.now()},o.pfx,o.pfy,T,o.mv,o.d||1)]);
  if(o.b&&BSP[o.b.s])ents.push([o.ry+10,()=>drawBicho(c,BSP[o.b.s],o.rx+(o.d||1)*30,o.ry+12,.5,T,o.b.sh)])})}
 function liveAct(){let n=null,bd=70;OTH.forEach(o=>{const d=Math.hypot(o.rx-P.x,o.ry-P.y);if(d<bd){bd=d;n=o}});if(!n)return null;return{id:'p'+n.uid,label:'👋 '+n.n,fn:()=>openPlayerMenu(n.uid)}}
 function doEmote(e){MYE={e,et:Date.now()};snd(700,.06);if(roomOn)roomPublish(true);else livePublish(true);close()}
@@ -3343,3 +3343,13 @@ function dgTrails(g){const d=DG,now=d.t;const dt=Math.min(.05,Math.max(0,now-(d.
  b.onclick=e=>{e.stopPropagation();const own=(S.veh||[]).filter(k=>VEH[k]);if(!own.length)return;if(S.vh&&own.includes(S.vh)){S.vhLast=S.vh;S.vh='';toast('🚶 Te bajaste')}else{S.vh=own.includes(S.vhLast)?S.vhLast:own[own.length-1];toast(VEH[S.vh][1]+' ¡A rodar!')}snd(700,.06);scheduleSave();livePublish(true)};
  $('#app').append(b);
  setInterval(()=>{const own=(S.veh||[]).filter(k=>VEH[k]),hd=$('#nav');const show=own.length&&mode==='city'&&!DG&&hd&&getComputedStyle(hd).display!=='none'&&!M.classList.contains('on');b.style.display=show?'block':'none';if(!show)return;const on=S.vh&&own.includes(S.vh);b.textContent=VEH[on?S.vh:(own.includes(S.vhLast)?S.vhLast:own[own.length-1])][1];b.style.opacity=on?'1':'.5';b.style.borderColor=on?'var(--mint)':'rgba(255,255,255,.25)'},400)})();
+// ---------- decoración de lujo (solo la cuenta del creador) ----------
+const LUX=[['chimenea',0,0],['planta',2,0],['neon',3,0],['planta',5,0],['estante',6,0],
+ ['cama',0,1],['trofeo',2,1],['trono',3,1],['trofeo',5,1],['piano',6,1],['lampara',2,2],['lampara',5,2],
+ ['alfombra',2,3],['refri',5,3],['tele',6,3],['lampara',0,4],['cactus',1,4],['juguetes',5,4],['consola',6,4],['arcade',7,4],
+ ['cuadro',0,5],['camamasc',1,5],['sofagrande',2,5],['billar',5,5],['jacuzzi',0,6],['arbolito',5,7],['comedero',6,7],['reloj',7,7],
+ ['dj',0,8],['tocadiscos',2,8],['pecera',5,8],['cohete',7,8],['cactus',0,9],['tina',6,9],['arbolito',7,9]].map(([k,x,y])=>({k,x,y}));
+function luxApply(){if(!house)return;house.items=LUX.filter(i=>FURN[i.k]).map(i=>Object.assign({},i));house.open=true;saveHouse();toast('✨ ¡Casa decorada de lujo!');coin();setTimeout(coin,200)}
+function luxMaybe(){if(houseOwner!==uid||!NORANK.includes(uid))return;let done=0;try{done=+localStorage.getItem('oc_lux1')||0}catch(e){}
+ if(!done){try{localStorage.setItem('oc_lux1','1')}catch(e){}luxApply()}
+ setTimeout(()=>{const el=$('#hctl');if(el&&!$('#h-lux'))el.insertAdjacentHTML('beforeend','<button class="btn alt" id="h-lux" style="width:100%;margin-top:8px">✨ Poner decoración de lujo</button>');const b=$('#h-lux');if(b)b.onclick=luxApply},50)}
