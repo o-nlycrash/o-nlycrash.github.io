@@ -63,7 +63,7 @@ service cloud.firestore {
         && gain <= 600
         && co is int && co >= oco && co <= 3000 && ne >= (nday == oday ? o.get('cearn', 0) : 0)
         && ne + co == (nday == oday ? o.get('cearn', 0) : 0) + oco + (gain > 0 ? gain : 0)
-        && (ne <= 1580 || capOk(ne, nr.lvl, n.owned))
+        && (ne <= 1580 || ne == (nday == oday ? o.get('cearn', 0) : 0) || capOk(ne, nr.lvl, n.owned))
         && ((gain >= 0 && !ak.hasAny(['owned','furn','pet','fam','pacc','veh','cp','rd'])
               && (!('nets' in ak) || n.get('nets', 0) <= o.get('nets', 0) + (nday != oday ? 3 : 0))
               && (!('rpg' in ak) || (nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size() && nr.get('sk', []).size() == orr.get('sk', []).size())))
