@@ -180,7 +180,7 @@ service cloud.firestore {
       let pts = n.pts - o.pts;
       // solo se revisa a fondo lo que cambió en este guardado (límite de 1,000 operaciones por petición)
       let ak = n.diff(o).affectedKeys();
-      return ak.hasOnly(['look','coins','pts','best','owned','updated','stats','energy','eday','furn','pet','fam','rpg','loot','cday','cearn','paidSeen','job','jx','pacc','bichos','buddy','nets','dex','plot','st','tit','veh','vh','rd','pxp','pcl','cp','cpo'])
+      return !ak.hasAny(['paid','prem','name','nameLower','barrio','created']) && n.size() <= 48
         && n.updated == request.time
         && request.time > o.updated + duration.value(3, 's')
         && n.coins is int && n.coins >= 0

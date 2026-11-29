@@ -68,13 +68,18 @@ N4 = json.loads(json.dumps(O)); N4["updated"] = TS; r4 = N4.get("rpg")
 if r4: r4["lvl"] = r4.get("lvl", 1) + 1; r4["sp"] = r4.get("sp", 0) + 3; r4["xp"] = 3
 N4["st"] = {"k": 40, "b": 1, "w": 1, "d": 1}; N4["pxp"] = 900; N4["loot"] = dict(N4.get("loot", {})); N4["loot"]["moco"] = 3
 cases.append({"expectation": "ALLOW", "functionMocks": mocks, "request": {"auth": {"uid": UID}, "path": "/databases/(default)/documents/__t/full4", "method": "create", "time": TS, "resource": {"data": {"n": N4, "o": O2, "w": "full"}}}})
+for c in cases: c["expressionReportLevel"] = "FULL"
 r = call("https://firebaserules.googleapis.com/v1/projects/%s:test" % P,
          {"source": {"files": [{"name": "firestore.rules", "content": rules}]}, "testSuite": {"testCases": cases}})
 for c, t in zip(cases, r.get("testResults", [])):
     print("==", c["request"]["path"].split("/")[-1], t.get("state"), json.dumps(t.get("debugMessages", []))[:600])
+    L = {}
+    for e in t.get("expressionReports", []):
+        ln = e.get("sourcePosition", {}).get("line"); L[ln] = L.get(ln, 0) + sum(int(v.get("count", 1)) for v in e.get("values", []))
+    print("   total", sum(L.values()), "top", sorted(L.items(), key=lambda x: -x[1])[:14])
     if t.get("state") != "SUCCESS":
         print(json.dumps(t.get("errorPosition")))
         for e in t.get("expressionReports", []):
             vs = json.dumps(e.get("values", []))
-            if "false" in vs or "rror" in vs: print(" L%s:%s %s" % (e.get("sourcePosition", {}).get("line"), e.get("sourcePosition", {}).get("column"), vs[:200]))
+            if False: print(" L%s:%s %s" % (e.get("sourcePosition", {}).get("line"), e.get("sourcePosition", {}).get("column"), vs[:200]))
 if "issues" in r: print(json.dumps(r["issues"])[:2000])
