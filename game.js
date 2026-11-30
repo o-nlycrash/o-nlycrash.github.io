@@ -4932,7 +4932,7 @@ function vnTalk(o){if(!o.lines||!o.lines.length){if(o.after)o.after();return}try
  const app=$('#app')||document.body,ov=document.createElement('div');ov.id='vn-ov';
  ov.style.cssText='position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,rgba(10,5,18,0) 35%,rgba(10,5,18,.65) 100%);touch-action:manipulation;user-select:none';
  ov.innerHTML='<div style="position:relative;width:100%;max-width:720px;margin:0 auto;padding:0 10px 12px;box-sizing:border-box">'
-  +'<canvas id="vn-cv" width="360" height="400" style="position:absolute;left:8px;bottom:118px;width:180px;height:200px;transform:translateX(-40px);opacity:0;transition:transform .28s ease-out,opacity .28s"></canvas>'
+  +'<canvas id="vn-cv" width="440" height="500" style="position:absolute;left:4px;bottom:112px;width:220px;height:250px;transform:translateX(-40px);opacity:0;transition:transform .28s ease-out,opacity .28s"></canvas>'
   +'<div style="position:relative;background:rgba(24,16,36,.94);border:2px solid rgba(255,201,77,.55);border-radius:18px;padding:14px 14px 12px;min-height:96px;box-shadow:0 8px 30px rgba(0,0,0,.5)">'
   +'<div style="position:absolute;top:-15px;left:16px;background:var(--gold,#ffc94d);color:#1c1328;font:800 13px Poppins,sans-serif;padding:3px 12px;border-radius:10px" id="vn-nm"></div>'
   +'<button id="vn-sk" style="position:absolute;top:-14px;right:12px;border:0;border-radius:10px;padding:3px 10px;font:700 11px Poppins;background:#3a2b55;color:#fff;cursor:pointer">Saltar ⏭</button>'
@@ -4956,7 +4956,6 @@ function vnTalk(o){if(!o.lines||!o.lines.length){if(o.after)o.after();return}try
   S0.blink-=dt;if(S0.blink<-2.6-Math.random()*2)S0.blink=.12;
   const talking=!S0.done;CFX={bl:S0.blink>0,m:talking?Math.abs(Math.sin(tt*17))*(.5+.5*Math.abs(Math.sin(tt*5))):0,md:S0.md};
   g.clearRect(0,0,cv.width,cv.height);const bob=Math.sin(tt*2)*3,lean=S0.md==='sorpresa'&&talking?Math.sin(tt*30)*1.2:0;
-  try{drawChar(g,cv.width/2+lean,cv.height-16+bob*.3,5.4,o.L||{},tt,0,1,'',0)}catch(e){}CFX=null;requestAnimationFrame(loop)};
+  try{drawChar(g,cv.width/2+lean,cv.height-16+bob*.3,6.6,o.L||{},tt,0,1,'',0)}catch(e){}CFX=null;requestAnimationFrame(loop)};
  show();requestAnimationFrame(loop)}
 function vnEnd(silent){const ov=document.getElementById('vn-ov');if(ov){ov.dataset.dead=1;ov.remove()}VNON=false;CFX=null}
-window.__ocVnTest=()=>vnLines('abuelo',['Mijo, alguien se está comiendo mis plantitas.','¿¡Qué!? ¡No puede ser!','Gracias, mijo. ¡Qué bueno que viniste! jaja'],()=>toast('fin de la prueba'),'🧪 PRUEBA');
