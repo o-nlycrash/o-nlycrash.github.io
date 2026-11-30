@@ -21,6 +21,17 @@ const PACKS = {
   // poderes premium: se pagan una sola vez y quedan en players/{uid}.prem
   dragon: { coins: 0, cents: 599, name: "Poder: Furia del Dragón", item: "dragon" },
   pase1: { coins: 0, cents: 499, name: "Pase de temporada 1 (Neón)", item: "pase1" },
+  // pase+: pase premium y 10 niveles del pase de una vez; "salto" es solo los 10 niveles para quien ya tiene el pase
+  pase1p: { coins: 0, cents: 999, name: "Pase+ de temporada 1 (pase + 10 niveles)", item: "pase1p" },
+  pase1s: { coins: 0, cents: 499, name: "Salto de 10 niveles del pase", item: "pase1s", needs: ["pase1"] },
+  // paquete de inicio: una sola vez por cuenta (monedas + guadaña + objetos)
+  starter: { coins: 2000, cents: 199, name: "Paquete de inicio", item: "starter", items: ["starter", "w_guadana"] },
+  // impulsos de XP: se pueden comprar varias veces (cada compra queda con su fecha)
+  bx1: { coins: 0, cents: 149, name: "Impulso de XP doble (1 día)", item: "bx1", repeat: true },
+  bx7: { coins: 0, cents: 499, name: "Impulso de XP doble (7 días)", item: "bx7", repeat: true },
+  // expansión Turno de Noche (20% menos si tienes el pase)
+  dlc_noche: { coins: 0, cents: 499, name: "Expansión: Turno de Noche", item: "dlc_noche" },
+  dlc_noche_p: { coins: 0, cents: 399, name: "Expansión: Turno de Noche (precio con pase)", item: "dlc_noche", needs: ["pase1", "pase1p"] },
   pet_unicornio: { coins: 0, cents: 299, name: "Mascota rara: Unicornio", item: "pet_unicornio" },
   pet_dragoncito: { coins: 0, cents: 399, name: "Mascota rara: Dragoncito", item: "pet_dragoncito" },
   pet_fenix: { coins: 0, cents: 499, name: "Mascota rara: Fénix", item: "pet_fenix" },
@@ -72,8 +83,11 @@ exports.crearPago = onCall(opts, async (req) => {
 
   const player = await db.doc("players/" + uid).get();
   if (!player.exists) throw new HttpsError("failed-precondition", "Primero crea tu personaje.");
-  if (pack.item && (player.data().prem || []).includes(pack.item))
+  const prem = player.data().prem || [];
+  if (pack.item && !pack.repeat && prem.includes(pack.item))
     throw new HttpsError("already-exists", "Ya tienes eso.");
+  if (pack.needs && !pack.needs.some((k) => prem.includes(k)))
+    throw new HttpsError("failed-precondition", "Para este precio necesitas el pase de temporada.");
 
   // límites diarios (pagos completados en las últimas 24 h)
   const since = Date.now() - 864e5;
@@ -108,7 +122,7 @@ exports.crearPago = onCall(opts, async (req) => {
   });
 
   await db.doc("payments/" + session.id).set({
-    uid, pack: packId, coins: pack.coins, cents: pack.cents, item: pack.item || null, status: "pending",
+    uid, pack: packId, coins: pack.coins, cents: pack.cents, item: pack.item || null, items: pack.items || null, rep: !!pack.repeat, status: "pending",
     created: FieldValue.serverTimestamp(),
   });
   return { url: session.url };
@@ -126,10 +140,15 @@ exports.revisarPagos = onCall(opts, async (req) => {
       const coins = await db.runTransaction(async (tx) => {
         const cur = await tx.get(d.ref);
         if (!cur.exists || cur.data().status !== "pending") return 0; // ya se entregó
-        const c = cur.data().coins || 0, item = cur.data().item || null;
+        const P = cur.data(), c = P.coins || 0;
+        // los impulsos se guardan con la hora de compra (ej. bx7_1764500000000) para saber cuándo vencen
+        let items = P.items || (P.item ? [P.item] : []);
+        if (P.rep) items = items.map((k) => k + "_" + Date.now());
         tx.update(d.ref, { status: "paid", paidAt: FieldValue.serverTimestamp(), amount: s.amount_total, payment_intent: s.payment_intent || null });
-        if (item) tx.update(db.doc("players/" + uid), { prem: FieldValue.arrayUnion(item) });
-        else tx.update(db.doc("players/" + uid), { paid: FieldValue.increment(c) });
+        const upd = {};
+        if (items.length) upd.prem = FieldValue.arrayUnion(...items);
+        if (c) upd.paid = FieldValue.increment(c);
+        if (Object.keys(upd).length) tx.update(db.doc("players/" + uid), upd);
         return c;
       });
       credited += coins;

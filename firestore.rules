@@ -104,9 +104,9 @@ service cloud.firestore {
       let os = orr.get('sk', []);
       let lw = nr.weaps[nr.weaps.size() - 1];
       return (grewOne(nr.weaps, orr.weaps) && nr.armrs.size() == orr.armrs.size() && ns.size() == os.size()
-            && (('w_' + lw) in pr || spent >= {'daga':120,'bate':300,'espada':500,'nunchaku':900,'hacha':1200,'lanza':2000,'guadana':3200,'fuego':4500,'katana':9000,'martillo':15000,'honda':150,'bumeran':700,'arco':1000,'shuriken':2400,'ballesta':3800,'varita':6000,'confeti':11000,'trueno':18000,'viento':6500,'hielosw':7000,'bfuego':8000,'ahielo':9500,'lava':10000,'relampago':12000,'ppintura':1800,'plaser':3000,'escopeta':5200,'blaster':7800,'plasma':12500,'c_hacharoble':300,'c_arcoroble':600,'c_lanzacuarzo':1500,'c_hachamagma':2500,'c_baston':3000,'c_espadiamante':4000,'c_vacio':12000,'c_savia':3500,'c_cimitarra':6500,'c_escarcha':10000,'c_sable':14000,'c_corazon':20000,'c_arcoambar':3000,'c_espadaplata':4500,'c_varitamatista':6000,'c_hachancestral':9000,'c_lanzamithril':13000}[lw]))
+            && ((lw in ['n_linterna','n_bisturi'] && 'dlc_noche' in pr) || ('w_' + lw) in pr || spent >= {'daga':120,'bate':300,'espada':500,'nunchaku':900,'hacha':1200,'lanza':2000,'guadana':3200,'fuego':4500,'katana':9000,'martillo':15000,'honda':150,'bumeran':700,'arco':1000,'shuriken':2400,'ballesta':3800,'varita':6000,'confeti':11000,'trueno':18000,'viento':6500,'hielosw':7000,'bfuego':8000,'ahielo':9500,'lava':10000,'relampago':12000,'ppintura':1800,'plaser':3000,'escopeta':5200,'blaster':7800,'plasma':12500,'c_hacharoble':300,'c_arcoroble':600,'c_lanzacuarzo':1500,'c_hachamagma':2500,'c_baston':3000,'c_espadiamante':4000,'c_vacio':12000,'c_savia':3500,'c_cimitarra':6500,'c_escarcha':10000,'c_sable':14000,'c_corazon':20000,'c_arcoambar':3000,'c_espadaplata':4500,'c_varitamatista':6000,'c_hachancestral':9000,'c_lanzamithril':13000}[lw]))
         || (grewOne(nr.armrs, orr.armrs) && nr.weaps.size() == orr.weaps.size() && ns.size() == os.size()
-            && spent >= {'cuero':300,'hierro':1500,'oro':5000,'diamante':14000,'c_roble':300,'c_cuarzo':2000,'c_obsidiana':6000,'c_vacioarm':15000,'c_plata':4000,'c_mithril':12000}[nr.armrs[nr.armrs.size() - 1]])
+            && ((nr.armrs[nr.armrs.size() - 1] == 'n_uniforme' && 'dlc_noche' in pr) || spent >= {'cuero':300,'hierro':1500,'oro':5000,'diamante':14000,'c_roble':300,'c_cuarzo':2000,'c_obsidiana':6000,'c_vacioarm':15000,'c_plata':4000,'c_mithril':12000}[nr.armrs[nr.armrs.size() - 1]]))
         || (grewOne(ns, os) && nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size()
             && spent >= {'onda':800,'cura':1200,'escudo':1500,'hielo':2500,'meteoros':4000,'cadena':6000,'torbellino':9000}[ns[ns.size() - 1]]);
     }
@@ -117,7 +117,8 @@ service cloud.firestore {
       return grewOne(n.owned, o.owned) && (it == 'fundador'
         ? exists(/databases/$(database)/documents/founders/$(request.auth.uid))
         : (it in ['pase_gafas','pase_capa','pase_alas','pase_aura','pase_corona','pase_estela','pase_llamas']
-          ? ('pase1' in n.get('prem', []) && n.get('pxp', 0) >= {'pase_gafas':250,'pase_capa':1250,'pase_alas':2250,'pase_aura':3250,'pase_corona':5000,'pase_estela':1750,'pase_llamas':3750}[it])
+          ? (n.get('prem', []).hasAny(['pase1','pase1p'])
+              && n.get('pxp', 0) + (n.get('prem', []).hasAny(['pase1p','pase1s']) ? 18000 : 0) >= {'pase_gafas':1800,'pase_capa':9000,'pase_alas':16200,'pase_aura':23400,'pase_corona':36000,'pase_estela':12600,'pase_llamas':27000}[it])
           : spent >= {'gorra':100,'mono':90,'flor':110,'gorrolana':120,'bandana':140,'lentes':150,'audif':250,'chef':250,'sombrero':300,'gafasneon':350,'orejasgato':400,'mochila':500,'cuernos':600,'aureola':600,'mascara':700,'corona':800,'casco':900,'capa':2500,'alas':3500,'aura':4500,'diamante':9000,'gorrofiesta':300,'antenas':380,'gafascorazon':420,'bufanda':450,'ninja':650,'bruja':900,'gorrapirata':1100,'tiara':1200,'vikingo':1600,'sk_zombie':2500,'sk_ninja':3000,'sk_pirata':3200,'sk_princesa':3500,'sk_astronauta':4500,'sk_dino':5500,'sk_robot':6500,'sk_heroe':8000,'coronahojas':900,'capuchav':1500,'coronahielo':2000,'tocadofar':2200,'loro':2500,'halov0':3500}[it]));
     }
     // vehículos y redes mejores
@@ -154,7 +155,7 @@ service cloud.firestore {
     // estadísticas de los rankings: solo suben y con un máximo por guardado
     function stOk(n, o) {
       let a = n.st;
-      return a is map && a.size() <= 16 && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d','ar','pv','zi','pa','ap']);
+      return a is map && a.size() <= 16 && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d','ar','pv','zi','pa','ap','inv']);
     }
 
 
@@ -323,6 +324,28 @@ service cloud.firestore {
     match /ciudad/{id} {
       allow read: if true;
       allow write: if signedIn() && request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03';
+    }
+    // Invitaciones de amigos: el invitado la crea; la marca lista al llegar a nivel 5; el que invitó la cobra una vez
+    match /invites/{id} {
+      allow read: if signedIn() && (request.auth.uid == id || resource.data.r == request.auth.uid);
+      allow create: if signedIn() && request.auth.uid == id
+        && request.resource.data.keys().hasOnly(['r','rn','n','ok','cl','t'])
+        && request.resource.data.r is string && request.resource.data.r != id
+        && exists(/databases/$(database)/documents/players/$(request.resource.data.r))
+        && request.resource.data.rn is string && request.resource.data.rn.size() <= 14
+        && request.resource.data.n is string && request.resource.data.n.size() <= 14
+        && request.resource.data.ok == false && request.resource.data.cl == false
+        && request.resource.data.t == request.time;
+      allow update: if signedIn() && (
+        (request.auth.uid == id && resource.data.ok == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']) && request.resource.data.ok == true
+          && get(/databases/$(database)/documents/players/$(id)).data.rpg.lvl >= 5)
+        || (request.auth.uid == resource.data.r && resource.data.ok == true && resource.data.cl == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cl']) && request.resource.data.cl == true));
+    }
+    // Premios por bugs: solo el creador los anota (máximo 3 por semana por jugador, lo revisa el panel)
+    match /bugpagos/{id} {
+      allow read, create: if signedIn() && request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03';
     }
     match /reportes/{id} {
       allow create: if signedIn() && request.resource.data.u == request.auth.uid
