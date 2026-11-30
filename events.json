@@ -1,13 +1,15 @@
 {
-  "day": 1,
-  "title": "El Licenciado quiere el estadio",
-  "text": "Llegó a la ciudad un millonario que se hace llamar \"El Licenciado\". Quiere comprar el estadio y promete 50 monedas para cada vecino… pero dicen que después va a cobrar la entrada a los partidos.",
+  "day": 2,
+  "video": "PARTE 2: El Apagón",
+  "recap": "Ganó ECHARLO y sacamos al Licenciado de la ciudad… pero esa misma noche peter_sancz, su espía, apagó Ciudad OnlyCrash. Lo acorralaron en la plaza, pero el Licenciado bajó del cielo por él y los dos escaparon hacia El Vacío.",
+  "title": "¿Los perseguimos al Vacío o blindamos la ciudad?",
+  "text": "El Licenciado y peter_sancz están dentro de El Vacío. Tu voto decide lo que pasa en la PARTE 3… y los vecinos más activos pueden salir en el video.",
   "a": [
-    "Venderle el estadio",
-    "Todos ganan 50 monedas, pero el estadio deja de ser gratis"
+    "PERSEGUIR",
+    "Vamos por el mejor botín del Vacío… pero la ciudad se queda sola"
   ],
   "b": [
-    "Echarlo de la ciudad",
-    "El estadio sigue siendo de todos, pero El Licenciado se va jurando venganza"
+    "BLINDAR",
+    "La ciudad queda a salvo… pero ellos se hacen más fuertes allá dentro"
   ]
 }
