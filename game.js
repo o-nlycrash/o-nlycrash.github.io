@@ -1762,7 +1762,7 @@ function musTickDungeon(boss){const spb=60/(boss?118:72)/2;while(musNext<ac.curr
 
 /* ======================= NIVEL (hasta 100) Y XP ======================= */
 const MAXLV=100;
-function addXP(n,quiet){n=Math.round(n*(evOn('doblexp')?2:1)*compXP()*wXP()*relXP());if(n<=0)return 0;S.pxp=Math.min(99999,(S.pxp||0)+n);const r=rp();if(r.lvl>=MAXLV){r.xp=0;hud();return n}
+function addXP(n,quiet){n=Math.round(n*(evOn('doblexp')?2:1)*compXP()*wXP()*relXP());if(n<=0)return 0;{const pt0=passTier();S.pxp=Math.min(99999,(S.pxp||0)+n);const pt1=passTier();if(pt1>pt0)setTimeout(()=>{try{passTierFx(pt1)}catch(e){}},2400)}const r=rp();if(r.lvl>=MAXLV){r.xp=0;hud();return n}
  r.xp+=n;let ups=0;while(r.lvl<MAXLV&&r.xp>=xpNeed(r.lvl)&&ups<1){r.xp-=xpNeed(r.lvl);r.lvl++;r.sp+=3;ups++}if(r.lvl>=MAXLV)r.xp=0;else if(r.xp>=xpNeed(r.lvl)*.3&&ups)r.xp=Math.floor(xpNeed(r.lvl)*.3);else if(r.xp>=xpNeed(r.lvl))r.xp=xpNeed(r.lvl)-1;
  if(ups){try{lvlFx(r.lvl)}catch(e){}if(!quiet){coin();setTimeout(coin,180);toast('⬆️ ¡Subiste a nivel '+r.lvl+'! +'+ups*3+' puntos de habilidad')}}hud();scheduleSave();return n}
 function xpBar(){const el=$('#xpb');if(!el)return;const r=rp(),need=xpNeed(r.lvl),k=r.lvl>=MAXLV?1:r.xp/need;el.querySelector('i').style.width=Math.round(k*100)+'%';el.querySelector('b').textContent=r.lvl>=MAXLV?'Nv '+MAXLV+' MÁX':'Nv '+r.lvl;el.querySelector('span').textContent=r.lvl>=MAXLV?'¡Nivel máximo!':r.xp+' / '+need+' XP'}
@@ -1860,17 +1860,67 @@ const PASSACC={pase_gafas:['Gafas de temporada',1],pase_capa:['Capa galáctica',
 PASSACC&&Object.entries(PASSACC).forEach(([k,v])=>ACC.push([k,v[0]+' (pase)',0,'Exclusivo del pase de temporada']));
 const passTier=()=>Math.min(PASS_T,Math.floor((S.pxp||0)/PASS_XP));
 const hasPass=()=>(S.prem||[]).includes('pase1');
-function openPass(){const t=passTier(),cl=S.pcl||[];const k=((S.pxp||0)%PASS_XP)/PASS_XP;
- open('<span class="tag" style="background:linear-gradient(90deg,#ff4fd8,#59a7ff);color:#fff">TEMPORADA 1 · NEÓN</span><h2 style="margin-top:8px">Pase de temporada</h2><p class="soft">Ganas puntos del pase con todo lo que da XP (mazmorras, misiones, bichos, fútbol). Nivel del pase: <b>'+t+'/'+PASS_T+'</b></p><div class="track"><i style="width:'+(t>=PASS_T?100:k*100)+'%;background:linear-gradient(90deg,#ff4fd8,#59a7ff)"></i></div>'
-  +(hasPass()?'<p style="color:var(--gold);font-weight:800">✅ Tienes el pase premium</p>':'<button class="btn" id="ps-buy" style="width:100%;margin:10px 0;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">Desbloquear premium · US$4.99</button><p class="soft" style="font-size:12px">Premium: 5 accesorios y 2 estelas exclusivas que no se venden en ningún otro lado + más monedas. Se paga una vez por temporada.</p>')
-  +'<div class="rk" id="ps-l"></div>');
- const L=$('#ps-l');for(let i=1;i<=PASS_T;i++){const f=PASS.f[i],p=PASS.p[i];if(!f&&!p)continue;const r=document.createElement('div');r.className='rrow';r.style.gridTemplateColumns='34px minmax(0,1fr) minmax(0,1fr)';
-  const cell=(v,tr)=>{if(v===undefined)return'<span></span>';const id=tr+i,done=cl.includes(id),ok=i<=t&&(tr==='f'||hasPass());const lbl=typeof v==='number'?v+' 🪙':'🎁 '+(PASSACC[v]||TRAIL[v])[0];return '<button class="opt'+(done?' sel':'')+'" data-c="'+id+'" '+(done||!ok?'disabled':'')+' style="font-size:12px;'+(tr==='p'?'border-color:#ff4fd8':'')+'">'+(done?'✓ ':ok?'':'🔒 ')+lbl+'</button>'};
-  r.innerHTML='<b>'+i+'</b>'+cell(f,'f')+cell(p,'p');L.append(r)}
- L.onclick=e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled)return;const id=b.dataset.c,tr=id[0],i=+id.slice(1),v=PASS[tr][i];
-  if(typeof v==='number'){S.pcl=(S.pcl||[]).concat([id]);prize(v,'pase de temporada');openPass()}
-  else buy(0,()=>{S.pcl=(S.pcl||[]).concat([id]);if(!has(v))S.owned=S.owned.concat([v]);if(TRAIL[v])S.tr=v;else S.look.acc=v},'🎁 ¡'+(PASSACC[v]||TRAIL[v])[0]+' desbloqueado!').then(()=>openPass())};
+function openPass(){const t=passTier(),cl=S.pcl||[],k=t>=PASS_T?1:((S.pxp||0)%PASS_XP)/PASS_XP,left=t>=PASS_T?0:PASS_XP-((S.pxp||0)%PASS_XP),prem=hasPass();
+ const nxt=(()=>{for(let i=t+1;i<=PASS_T;i++){const v=PASS.p[i]!==undefined&&typeof PASS.p[i]!=='number'?PASS.p[i]:null;if(v)return[i,v]}return null})();
+ const canClaim=(tr,i)=>{const v=PASS[tr][i];return v!==undefined&&i<=t&&(tr==='f'||prem)&&!cl.includes(tr+i)};const pend=[...Array(PASS_T)].reduce((a,_,i)=>a+(canClaim('f',i+1)?1:0)+(canClaim('p',i+1)?1:0),0);
+ const nm=v=>typeof v==='number'?v+' monedas':(PASSACC[v]||TRAIL[v]||[v])[0];
+ const card=(tr,i)=>{const v=PASS[tr][i];if(v===undefined)return '<div class="pz-c pz-e"></div>';const id=tr+i,done=cl.includes(id),ok=canClaim(tr,i),lock=!done&&!ok;
+  const big=typeof v!=='number';const inner=typeof v==='number'?'<div class="pz-ic">🪙</div><div class="pz-v">'+v+'</div>':(TRAIL[v]?'<canvas class="pz-cv" data-tr="'+v+'" width="120" height="120"></canvas>':'<canvas class="pz-cv" data-acc="'+v+'" width="120" height="120"></canvas>')+'<div class="pz-n">'+esc(nm(v))+'</div>';
+  return '<button class="pz-c'+(tr==='p'?' pz-p':'')+(big?' pz-big':'')+(done?' pz-done':ok?' pz-ok':' pz-lock')+'" data-c="'+id+'" '+(lock||done?'data-x="1"':'')+'>'+inner+(done?'<div class="pz-st">✓</div>':ok?'<div class="pz-st pz-go">¡Reclamar!</div>':tr==='p'&&!prem?'<div class="pz-st">💎</div>':'<div class="pz-st">🔒</div>')+'</button>'};
+ let cols='';for(let i=1;i<=PASS_T;i++)cols+='<div class="pz-col'+(i===t+1?' pz-now':'')+'" data-i="'+i+'"><div class="pz-lv'+(i<=t?' pz-lvok':'')+'">'+i+'</div>'+card('f',i)+card('p',i)+'</div>';
+ open('<span class="tag" style="background:linear-gradient(90deg,#ff4fd8,#59a7ff);color:#fff">🎟️ TEMPORADA 1 · NEÓN</span>'
+  +'<div class="pz-hero"><div class="pz-big-n"><span>NIVEL</span><b>'+t+'</b><span>de '+PASS_T+'</span></div><div style="flex:1;min-width:0"><div style="font:800 17px Poppins">Pase de temporada</div><div class="soft" style="font-size:12px;margin:2px 0 6px">Subes con todo lo que da XP: mazmorras, misiones, bichos, fútbol…</div>'
+  +'<div class="pz-bar"><i style="width:'+Math.round(k*100)+'%"></i></div><div style="font-size:12px;margin-top:4px">'+(t>=PASS_T?'🏆 ¡Pase completo!':'Faltan <b>'+left+'</b> puntos para el nivel '+(t+1))+'</div></div>'
+  +(nxt?'<div class="pz-next"><canvas class="pz-cv" '+(TRAIL[nxt[1]]?'data-tr':'data-acc')+'="'+nxt[1]+'" width="120" height="120"></canvas><div style="font-size:10px">Nivel '+nxt[0]+'</div></div>':'')+'</div>'
+  +(pend?'<div class="pz-pend">🎁 Tienes <b>'+pend+'</b> premio'+(pend>1?'s':'')+' por reclamar</div>':'')
+  +(prem?'<p style="color:var(--gold);font-weight:800;text-align:center;margin:6px 0">💎 Tienes el pase premium</p>':'<div class="pz-buy"><div style="font:800 14px Poppins">💎 Pase premium</div><div style="display:flex;gap:4px;justify-content:center;margin:6px 0">'+Object.keys(PASSACC).concat(['pase_estela','pase_llamas']).map(a=>'<canvas class="pz-cv" '+(TRAIL[a]?'data-tr':'data-acc')+'="'+a+'" width="96" height="96" style="width:44px;height:44px"></canvas>').join('')+'</div><div class="soft" style="font-size:12px">5 accesorios y 2 estelas exclusivas que no se venden en otro lado + más monedas. Se paga una vez por temporada.</div><button class="btn" id="ps-buy" style="width:100%;margin-top:8px;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">Desbloquear premium · US$4.99</button></div>')
+  +'<div class="pz-rows"><span>Gratis</span><span>💎 Premium</span></div><div class="pz-track" id="ps-l">'+cols+'</div>');
+ const L=$('#ps-l');{const now=L.querySelector('.pz-now');if(now)L.scrollLeft=Math.max(0,now.offsetLeft-60)}
+ passPreviews();
+ L.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const id=b.dataset.c,tr=id[0],i=+id.slice(1),v=PASS[tr][i];
+  if(b.dataset.x){if(cl.includes(id))return;toast(tr==='p'&&!prem?'💎 Es del pase premium':'🔒 Se desbloquea en el nivel '+i+' del pase');return}
+  if(typeof v==='number'){S.pcl=(S.pcl||[]).concat([id]);prize(v,'pase de temporada');passClaimFx(v,()=>openPass())}
+  else buy(0,()=>{S.pcl=(S.pcl||[]).concat([id]);if(!has(v))S.owned=S.owned.concat([v]);if(TRAIL[v])S.tr=v;else S.look.acc=v},'').then(ok=>{if(ok)passClaimFx(v,()=>openPass());else openPass()})};
  const bb=$('#ps-buy');if(bb)bb.onclick=()=>buyPack('pase1',bb)}
+// dibuja los premios del pase (personaje con el accesorio o con la estela) y los anima mientras la ventana esté abierta
+function passPreviews(){const L=[...document.querySelectorAll('.pz-cv')];if(!L.length)return;const base=Object.assign({},S.look||{},{sk:''});
+ const lp=now=>{if(!L.some(c=>c.isConnected))return;const t=now/1000;L.forEach(c=>{if(!c.isConnected)return;const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+  const gl=g.createRadialGradient(W/2,H*.55,4,W/2,H*.55,W*.5);gl.addColorStop(0,'rgba(255,79,216,.35)');gl.addColorStop(1,'rgba(89,167,255,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
+  if(c.dataset.tr){const e=(TRAIL[c.dataset.tr]||['','✨'])[1];g.font=Math.round(W*.16)+'px sans-serif';g.textAlign='center';for(let i=0;i<6;i++){const a=t*1.6+i*1.05,r=W*.34;g.globalAlpha=.5+.5*Math.sin(t*3+i);g.fillText(e,W/2+Math.cos(a)*r,H*.6+Math.sin(a)*r*.5)}g.globalAlpha=1}
+  try{drawChar(g,W/2,H-8,W/52,Object.assign({},base,c.dataset.acc?{acc:c.dataset.acc}:{}),t+0.001,0,1,'',0)}catch(e){}})
+  requestAnimationFrame(lp)};requestAnimationFrame(lp)}
+// animación al reclamar un premio del pase
+function passClaimFx(v,after){const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:9200;background:rgba(10,5,18,.75);display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer';
+ const isC=typeof v==='number',nm=isC?v+' monedas':(PASSACC[v]||TRAIL[v]||[v])[0];
+ w.innerHTML='<div style="position:relative;width:240px;height:240px"><div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,79,216,.0),rgba(255,79,216,.55),rgba(89,167,255,0),rgba(255,201,77,.55),rgba(255,79,216,0));animation:pzSpin 3s linear infinite"></div>'
+  +(isC?'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;animation:pzPop .6s cubic-bezier(.2,1.6,.4,1)">🪙</div>':'<canvas id="pz-fx" width="240" height="240" style="position:absolute;inset:0;animation:pzPop .6s cubic-bezier(.2,1.6,.4,1)"></canvas>')+'</div>'
+  +'<div style="font:900 14px Poppins;letter-spacing:3px;color:#ff9ff0;margin-top:6px">¡PREMIO DEL PASE!</div><div style="font:900 26px Poppins;color:#ffc94d;text-shadow:0 0 18px rgba(255,201,77,.7)">'+esc(nm)+'</div><div style="font:600 12px Poppins;color:#fff;opacity:.7;margin-top:10px">Toca para seguir</div>';
+ document.body.append(w);[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>snd(f,.15,'triangle',.06),i*90));
+ if(!isC){const c=w.querySelector('#pz-fx'),g=c.getContext('2d');const base=Object.assign({},S.look||{},{sk:''});const lp=now=>{if(!c.isConnected)return;const t=now/1000;g.clearRect(0,0,240,240);if(TRAIL[v]){g.font='26px sans-serif';g.textAlign='center';for(let i=0;i<8;i++){const a=t*1.8+i*.8;g.fillText(TRAIL[v][1],120+Math.cos(a)*80,150+Math.sin(a)*40)}}try{drawChar(g,120,226,3.4,Object.assign({},base,TRAIL[v]?{}:{acc:v}),t+.001,0,1,'',0)}catch(e){}requestAnimationFrame(lp)};requestAnimationFrame(lp)}
+ const done=()=>{w.remove();if(after)after()};w.onclick=done;setTimeout(()=>{if(w.isConnected)done()},4000)}
+// aviso cuando subes de nivel en el pase
+function passTierFx(t){const v=PASS.p[t],f=PASS.f[t];const items=[f!==undefined?(typeof f==='number'?'🪙 '+f:'🎁 '+(PASSACC[f]||TRAIL[f]||[f])[0]):'',v!==undefined?'💎 '+(typeof v==='number'?v+' monedas':(PASSACC[v]||TRAIL[v]||[v])[0]):''].filter(Boolean).join(' · ');
+ const w=document.createElement('div');w.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9100;background:linear-gradient(90deg,#ff4fd8,#8a5cff,#59a7ff);color:#fff;border-radius:16px;padding:10px 16px;font:800 14px Poppins,sans-serif;box-shadow:0 6px 24px rgba(255,79,216,.5);text-align:center;cursor:pointer;animation:pzDrop .5s cubic-bezier(.2,1.5,.4,1);max-width:92vw';
+ w.innerHTML='🎟️ ¡Nivel '+t+' del pase!'+(items?'<div style="font-weight:600;font-size:12px;margin-top:2px">'+esc(items)+' · toca para reclamar</div>':'');document.body.append(w);snd(880,.12,'triangle',.05);setTimeout(()=>snd(1320,.18,'triangle',.05),120);
+ w.onclick=()=>{w.remove();openPass()};setTimeout(()=>{w.style.transition='opacity .5s';w.style.opacity='0';setTimeout(()=>w.remove(),600)},5000)}
+(()=>{const st=document.createElement('style');st.textContent=
+ '@keyframes pzSpin{to{transform:rotate(360deg)}}@keyframes pzPop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes pzDrop{0%{transform:translate(-50%,-40px);opacity:0}100%{transform:translate(-50%,0);opacity:1}}'
+ +'@keyframes pzGlow{0%,100%{box-shadow:0 0 0 2px #ffc94d,0 0 10px rgba(255,201,77,.6)}50%{box-shadow:0 0 0 2px #ffc94d,0 0 22px rgba(255,201,77,1)}}@keyframes pzShine{0%{background-position:-200px 0}100%{background-position:400px 0}}'
+ +'.pz-hero{display:flex;gap:10px;align-items:center;margin:10px 0;padding:12px;border-radius:18px;background:linear-gradient(135deg,rgba(255,79,216,.25),rgba(89,167,255,.2));border:1px solid rgba(255,255,255,.12)}'
+ +'.pz-big-n{width:70px;height:70px;border-radius:50%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#3a2266,#1c1328);border:3px solid #ff4fd8;box-shadow:0 0 16px rgba(255,79,216,.6);font:700 9px Poppins;letter-spacing:1px}.pz-big-n b{font:900 28px/1 Poppins;color:#ffc94d}'
+ +'.pz-bar{height:12px;border-radius:8px;background:rgba(0,0,0,.35);overflow:hidden}.pz-bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#ff4fd8,#59a7ff),linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);background-blend-mode:screen;background-size:100% 100%,200px 100%;background-repeat:no-repeat;animation:pzShine 2s linear infinite}'
+ +'.pz-next{width:64px;text-align:center;flex:none}.pz-next canvas{width:60px;height:60px;border-radius:12px;background:rgba(0,0,0,.25)}'
+ +'.pz-pend{text-align:center;background:rgba(255,201,77,.15);border:1px solid rgba(255,201,77,.6);border-radius:12px;padding:6px;font-size:13px;margin-bottom:6px;animation:pzGlow 1.6s ease-in-out infinite}'
+ +'.pz-buy{text-align:center;padding:12px;border-radius:16px;margin:8px 0;background:linear-gradient(135deg,rgba(255,79,216,.18),rgba(138,92,255,.18));border:1px dashed rgba(255,79,216,.6)}'
+ +'.pz-rows{display:flex;justify-content:space-between;font-size:11px;font-weight:800;opacity:.75;margin:6px 2px 2px}'
+ +'.pz-track{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}'
+ +'.pz-col{flex:none;width:92px;display:flex;flex-direction:column;gap:6px;align-items:center}.pz-now .pz-lv{background:#ff4fd8;color:#fff;transform:scale(1.15)}'
+ +'.pz-lv{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 13px Poppins;background:rgba(255,255,255,.1)}.pz-lvok{background:#ffc94d;color:#1c1328}'
+ +'.pz-c{position:relative;width:92px;height:104px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;cursor:pointer;font-family:Poppins,sans-serif}'
+ +'.pz-p{background:linear-gradient(160deg,rgba(255,79,216,.22),rgba(89,167,255,.16));border-color:rgba(255,79,216,.5)}.pz-e{background:transparent;border:1px dashed rgba(255,255,255,.08);cursor:default}'
+ +'.pz-ic{font-size:30px}.pz-v{font:800 14px Poppins;color:#ffc94d}.pz-cv{width:62px;height:62px}.pz-n{font:700 10px/1.1 Poppins;text-align:center;margin-top:2px}'
+ +'.pz-st{position:absolute;top:4px;right:6px;font-size:12px}.pz-go{position:absolute;left:0;right:0;top:auto;bottom:-9px;margin:auto;width:max-content;background:#ffc94d;color:#1c1328;border-radius:8px;padding:1px 6px;font:800 10px Poppins}'
+ +'.pz-ok{animation:pzGlow 1.4s ease-in-out infinite}.pz-done{opacity:.45}.pz-lock{filter:grayscale(.6);opacity:.75}';document.head.append(st)})();
 
 /* ======================= BATALLAS DE BICHOS ======================= */
 const BEAT={fuego:['planta','aire'],planta:['agua','roca'],agua:['fuego','roca'],rayo:['agua','aire'],roca:['rayo','fuego'],sombra:['cosmos','planta'],cosmos:['sombra','rayo'],aire:['planta','sombra']};
