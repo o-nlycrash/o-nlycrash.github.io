@@ -328,7 +328,7 @@ function loop(now){if(typeof DG!=='undefined'&&DG){last=now;requestAnimationFram
   if(b.pet){const dx=b.x-b.dir*22-b.pet.fx,dy=b.y+6-b.pet.fy,d=Math.hypot(dx,dy);b.pet.mv=d>4;if(d>4){b.pet.fx+=dx*Math.min(1,dt*4);b.pet.fy+=dy*Math.min(1,dt*4)}}});
  if(mode==='city'){let kx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),ky=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
   let mx=kx,my=ky;if(JOY){mx+=JOY.dx;my+=JOY.dy}if(M.classList.contains('on')){mx=0;my=0}const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
-  P.mov=m>.12&&moveBy(P,mx,my,210*vehMult()*compSpd()*(1+.25*jobPerk('repartidor'))*(1+bBon('spd')),dt);
+  P.mov=m>.12&&moveBy(P,mx,my,210*vehMult()*compSpd()*(1+.25*jobPerk('repartidor'))*(1+bBon('spd'))*bagSpd(),dt);
   cam.x+=(P.x-cam.x)*Math.min(1,dt*5);cam.y+=(P.y-cam.y)*Math.min(1,dt*5);
   apgTick(dt);jobTick(dt);bichoTick(dt);petTick(dt);liveTick(dt);if(!loop.h||T-loop.h>1){loop.h=T;const on=$('#h-on');if(on)on.textContent='🟢 '+Math.max(onCount,onlineN+1);hud();xpBar();achCheck();schedTick();const vg=$('.vig');if(vg)vg.style.opacity=(.18+.32*(1-LIGHT)).toFixed(2)}
   const a=computeAct(),el=$('#act');
@@ -949,7 +949,8 @@ function openMore(){const R0=(()=>{try{return JSON.parse(localStorage.getItem('o
  const SEC=[['⭐ Hoy',[...(tutOn()?[['novato','🧭','Camino del novato']]:[]),['diario','🎁','Diario'],['misiones','📋','Mis misiones'],['mundos','🌀','Mundos del Vacío'],['temporada','🏆','Temporada '+SEAS().n],['news','📰','Novedades'+(newsUnseen()?' 🔴':'')],['eventos','📅','Próximos eventos'],['jefe','🌍','Jefe mundial'],...(isXmas()?[['navidad','🎄','Navidad']]:[])]],
   ['👤 Yo',[['me','👤','Mi perfil y logros'],['raza','🧬','Mi raza'],['mochila','🎒','Mochila'],['inv','👕','Mis cosas'],['house','🏠','Mi casa'],['pet',S.pet?'🐾':'🍼',S.pet?'Mi mascota':'Adoptar'],['family','👨‍👩‍👧','Familia'],['comp','🦋','Compañeros'],['vehiculos','🛵','Vehículos'],['emotes','😀','Emotes'],['pase','🎟️','Pase de temporada']]],
   ['🎮 Actividades',[['dungeon','⚔️','Mazmorras'],['bosque','⛏️','Bosque y Mina'],['taller','🔨','Taller'],['cocina','🍳','Cocina'],['huerto','🌱','Mi huerto'],['pesca','🎣','Pesca'],['carreras','🏁','Carreras'],['gym','💪','Gimnasio'],['retos','🎮','Juegos'],['stadium','⚽','Fútbol'],['bichos','🐛','Bichos'],['entrenadores','🥊','Batallas de bichos'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones']]],
-  ['🏙️ Ciudad',[['historias','💞','Historias y amor'],['online','🟢','Conectados'],['mibarrio','🏘️','Mi barrio'],['amigos','⭐','Amigos'],['clan','🛡️','Clan'],['mercado','💰','Mercado'],['torneo','🏆','Torneo de la Torre'],['visit','🏘️','Visitar casas'],['guerra','⚔️','Guerra de barrios'],['rank','📊','Ranking'],['vote','🏛️','Votación del barrio'],['map','🗺️','Mapa'],['shop','🛍️','Tienda']]],
+  ['👥 Social',[['online','🟢','Conectados'],['amigos','⭐','Amigos'],['clan','🛡️','Clan'],['mercado','💰','Mercado'],['visit','🏡','Visitar casas']]],
+  ['🏙️ Ciudad y barrios',[['historias','💞','Historias y amor'],['mibarrio','🏘️','Mi barrio'],['guerra','⚔️','Guerra de barrios'],['torneo','🏆','Torneo semanal'],['rank','📊','Ranking'],['vote','🏛️','Votación'],['map','🗺️','Mapa'],['shop','🛍️','Tienda']]],
   ['💛 Apoya la ciudad',[['videos','📺','Mis videos'],['vip','👑','VIP'+(vipOn()?' ✓':'')],['apoyo','💛','Apoya al creador'],['anuncio','📢','Anúnciate en la ciudad'],['invitar','🤝','Invita a tus amigos']]],
   ['⚙️ Ayuda y ajustes',[['guia','📖','Guía'],['tuto','❓','Cómo jugar'],['pantalla','🧹','Pantalla'],['reporte','🐞','Reportar un problema'],['afk','💤','Mi modo AFK'],['privacidad','📜','Privacidad y términos'],['social','📱','Síguenos'+(!(PG().ck|0)?' 🔴':'')],...(NORANK.includes(uid)?[['creador','🎬','Panel del creador']]:[])]]];
  const ALL={};SEC.forEach(s=>s[1].forEach(x=>ALL[x[0]]=x));const rec=R0.filter(k=>ALL[k]).slice(0,4);
@@ -1135,7 +1136,7 @@ function dgLoop(now){const d=DG;if(!d)return;const dt=Math.min(.033,(now-d.last)
 function dgUpdate(dt){const d=DG,p=d.p,st=d.st;
  let mx=0,my=0;if(d.joy){mx=d.joy.dx;my=d.joy.dy}const K=d.keys;mx+=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0);my+=(K.s||K.arrowdown?1:0)-(K.w||K.arrowup?1:0);
  const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
- const sp=st.spd*(p.dash>0?3.2:1)*(p.slow>0?.55:1)*compSpd();if(m>.1&&p.swing<=0)p.face=Math.atan2(my,mx);
+ const sp=st.spd*(p.dash>0?3.2:1)*(p.slow>0?.55:1)*compSpd()*bagSpd();if(m>.1&&p.swing<=0)p.face=Math.atan2(my,mx);
  p.x=Math.max(50,Math.min(d.AW-50,p.x+mx*sp*dt));p.y=Math.max(70,Math.min(d.AH-50,p.y+my*sp*dt));p.mov=m>.1;
  p.cd-=dt;p.dash-=dt;p.dcd-=dt;p.inv-=dt;p.swing-=dt;if(d.atk)swing();shotsUpdate(dt);powUpdate(dt);enemyFxUpdate(dt);compDgUpdate(dt);if(netTick(dt))return;if(xPre(dt))return;
  d.en.forEach(e=>{const E=EN[e.k];e.t+=dt;e.hit-=dt;if(e.sl)return;if(e.burn>0){e.burn-=dt;e.hp-=12*dt;if(Math.random()<dt*6)d.fx.push({x:e.x,y:e.y-10,vx:(Math.random()-.5)*60,vy:-120,t:0,col:'#ff7b3a'})}
@@ -5223,6 +5224,7 @@ function chatTime(t){try{const d=new Date(t),n=new Date(),hm=d.toLocaleTimeStrin
 
 /* ======================= GUÍA: SECCIONES NUEVAS (mantener al día con cada novedad) ======================= */
 function guideExtra(tab,R,lootN){let h='';
+ if(tab==='inicio')h+=R('🎒','Mochila con límite','Tu mochila tiene 50 espacios (cada tipo de objeto ocupa 1 por cada 99). Si te pasas caminas 25% más lento, en la ciudad y en las mazmorras. Guarda lo que no uses en el 📦 Baúl de tu casa (200 espacios) o véndelo. Puedes agrandar la mochila en Más → Mochila (+20, +20 y +30 espacios).');
  if(tab==='mazmorras')h+=R('✨','Equipo raro de jefes','A veces los jefes (y muy rara vez los enemigos élite) sueltan equipo: raro 🔵, épico 🟣 o legendario 🟡. Sale más en mazmorras difíciles. Puedes equipártelo en la Armería (queda ligado a ti para siempre), venderlo a otros jugadores en Más → Mercado (vale mucho más ahí) o, si nadie lo compra, al Comprador de botín (Mazmorras → Vender botín), que paga poco. “Vender todo” nunca vende tu equipo raro por error.');
  if(tab==='inicio')h+=R('⬆️','Subir de nivel','Todo da XP: mazmorras, misiones diarias y semanales, historias, vocaciones, bichos, pesca y minijuegos. Cada nivel te da 3 puntos para repartir en Más → Mi perfil. Al subir de nivel solo subes 1 a la vez: lo que sobra se guarda un poco para el siguiente. Hasta el nivel 10 se sube rápido; después cada nivel pide más XP, así que el nivel 100 es la meta de toda la temporada.')
   +R('🛒','Comprar seguro','Antes de gastar monedas siempre te pregunta “¿Seguro que quieres comprarlo?”, para que no compres nada por error.')
@@ -6274,4 +6276,31 @@ function gearCards(){const wc=$('#wc');if(!wc)return;const r=rp(),L=S.loot||{},k
  wc.prepend(box);box.onclick=async e=>{const b=e.target.closest('[data-ge]');if(!b)return;const k=b.dataset.ge,w=!!WEAP[k],v=w?WEAP[k]:ARMR[k],list=w?'weaps':'armrs';if(!confirm('¿Equipar '+v[0]+'? Queda ligado a ti y ya no podrás venderlo.'))return;b.disabled=true;
   const ok=await buy(0,()=>{const q=rp();q[list]=q[list].concat([k]);if(w)q.weap=k;else q.armr=k;const Lo=Object.assign({},S.loot);Lo[k]=(Lo[k]|0)-1;if(Lo[k]<=0)delete Lo[k];S.loot=Lo},'✨ ¡Equipaste '+v[0]+'!');if(ok)openArmory();else b.disabled=false}}
 {const _oa=openArmory;openArmory=function(){_oa.apply(this,arguments);try{gearCards()}catch(e){}}}
-if(/[?&]dbg/.test(location.search))window.__ocT={openXArc,openMyBarrio,openRace,openClan,openMarket,openTorneo,openFriends,drawChar,bandDraw,warFlagDraw,PG,S:()=>S,setW:b=>{WARWIN=b},RSTORY,BSTORY,GEAR,go:k=>go(k),openArmory};
+
+// ================= MOCHILA CON LÍMITE Y BAÚL EN LA CASA =================
+const BAG_STACK=99,BAG_BASE=50,BAG_UP=[[2000,20],[6000,20],[15000,30]],CHEST_CAP=200;
+const bagLvl=()=>((PG().x3||{}).bag|0);
+const bagCap=()=>BAG_BASE+BAG_UP.slice(0,bagLvl()).reduce((a,x)=>a+x[1],0);
+function slotsOf(L){let n=0;for(const k in L){const q=L[k]|0;if(q>0)n+=Math.ceil(q/BAG_STACK)}return n}
+function bagUsed(){const L=Object.assign({},S.loot||{});try{if(DG&&DG.loot)for(const k in DG.loot)L[k]=(L[k]|0)+(DG.loot[k]|0)}catch(e){}return slotsOf(L)}
+let BAGOVER=false,BAGT=0;
+function bagSpd(){const t=Date.now();if(t-BAGT>1000){BAGT=t;const o=bagUsed()>bagCap();if(o&&!BAGOVER)toast('🎒 ¡Mochila llena! Caminas más lento. Guarda cosas en el baúl de tu casa o véndelas.');BAGOVER=o}return BAGOVER?.75:1}
+const chest=()=>{const g=PG();g.x3=g.x3||{};return g.x3.baul||(g.x3.baul={})};
+function bagBar(){const u=bagUsed(),c=bagCap(),p=Math.min(1,u/c);return '<div style="margin:6px 0 10px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>🎒 Espacio: '+u+' / '+c+'</span>'+(u>c?'<span style="color:#ff6b6b">¡Muy llena! Caminas más lento</span>':'')+'</div><div style="height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:4px"><div style="height:100%;width:'+Math.round(p*100)+'%;background:'+(u>c?'#ff6b6b':p>.85?'#ffc94d':'#5fe0b5')+'"></div></div><div class="soft" style="font-size:11.5px;margin-top:3px">Cada tipo de objeto ocupa 1 espacio por cada '+BAG_STACK+' unidades.</div></div>'}
+function bagUpBtn(){const l=bagLvl();if(l>=BAG_UP.length)return '<p class="soft" style="font-size:12px;text-align:center">🎒 Tienes la mochila más grande.</p>';const u=BAG_UP[l];return '<button class="btn alt" id="bag-up" style="width:100%;margin-top:6px">🎒 Mochila más grande (+'+u[1]+' espacios) · '+u[0].toLocaleString('es-MX')+' monedas</button>'}
+function bagUpBind(back){const b=$('#bag-up');if(!b)return;b.onclick=async()=>{const l=bagLvl(),u=BAG_UP[l];if(!u)return;const ok=await buy(u[0],()=>{const g=PG();g.x3=g.x3||{};g.x3.bag=l+1},'🎒 ¡Mochila mejorada! Ahora caben '+(bagCap()+u[1])+' espacios');if(ok)back()}}
+{const _ob=openBag;openBag=function(){_ob.apply(this,arguments);try{const h=SH.querySelector('h2');if(h)h.insertAdjacentHTML('afterend',bagBar()+'<p class="soft" style="font-size:12px;margin:0 0 6px">📦 Lo que no uses guárdalo en el <b>baúl de tu casa</b> (Mi casa → 📦 Baúl).</p>');SH.insertAdjacentHTML('beforeend',bagUpBtn());bagUpBind(openBag)}catch(e){}}}
+function openChest(){const L=S.loot||{},C=chest(),nm=k=>LOOT[k]?LOOT[k][0]:k;const used=slotsOf(C);
+ const row=(k,q,side)=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span>'+(GEAR[k]?'✨ ':'')+esc(nm(k))+' <b>×'+q+'</b></span><span style="display:flex;gap:4px"><button class="btn alt" data-'+side+'="'+k+'" data-n="1" style="padding:6px 10px">1</button><button class="btn" data-'+side+'="'+k+'" data-n="'+q+'" style="padding:6px 10px">Todo</button></span></div>';
+ const bk=Object.keys(L).filter(k=>(L[k]|0)>0&&LOOT[k]&&!POT[k]),ck=Object.keys(C).filter(k=>(C[k]|0)>0&&LOOT[k]);
+ open('<span class="tag">📦 BAÚL</span><h2 style="margin-top:8px">Baúl de mi casa</h2>'+bagBar()+'<p class="soft" style="font-size:13px">Baúl: '+used+' / '+CHEST_CAP+' espacios. Lo que está en el baúl no cuenta en tu mochila, pero para craftear o vender tienes que sacarlo.</p>'
+  +'<div class="lbl">🎒 En tu mochila → guardar</div><div class="rk" id="ch-b">'+(bk.length?bk.map(k=>row(k,L[k],'put')).join(''):'<p class="soft">Nada que guardar.</p>')+'</div>'
+  +'<div class="lbl">📦 En el baúl → sacar</div><div class="rk" id="ch-c">'+(ck.length?ck.map(k=>row(k,C[k],'get')).join(''):'<p class="soft">El baúl está vacío.</p>')+'</div><button class="btn alt" id="ch-back" style="width:100%;margin-top:10px">🏠 Volver a mi casa</button>');
+ $('#ch-back').onclick=()=>openHouse(uid,S.name);
+ const H=e=>{const b=e.target.closest('[data-put],[data-get]');if(!b)return;const put=!!b.dataset.put,k=put?b.dataset.put:b.dataset.get,n=Math.max(1,+b.dataset.n||1);const Lo=Object.assign({},S.loot||{}),Co=Object.assign({},chest());
+  const from=put?Lo:Co,to=put?Co:Lo,q=Math.min(n,from[k]|0);if(!q)return;
+  if(put&&slotsOf(Object.assign({},Co,{[k]:(Co[k]|0)+q}))>CHEST_CAP){toast('📦 El baúl está lleno');return}
+  from[k]-=q;if(from[k]<=0)delete from[k];to[k]=(to[k]|0)+q;S.loot=Lo;PG().x3.baul=Co;scheduleSave();snd(put?520:760,.05,'triangle',.03);openChest()};$('#ch-b').onclick=H;$('#ch-c').onclick=H}
+{const _hc=houseControls;houseControls=function(cv2){_hc.apply(this,arguments);try{const el=$('#hctl');if(el){const b=document.createElement('button');b.className='btn';b.style.cssText='width:100%;margin-top:8px';b.textContent='📦 Baúl ('+bagUsed()+'/'+bagCap()+' en tu mochila)';b.onclick=openChest;el.append(b)}}catch(e){}}}
+setTimeout(function bagHi(){if(uid&&S&&S.name&&mode==='city'){try{if(!localStorage.getItem('oc_bag1')&&bagUsed()>bagCap()*.8){localStorage.setItem('oc_bag1','1');toast('🎒 Nuevo: la mochila tiene límite. Si se llena caminas más lento: guarda cosas en el baúl de tu casa.')}}catch(e){}}else setTimeout(bagHi,5000)},12000);
+if(/[?&]dbg/.test(location.search))window.__ocT={openXArc,openMyBarrio,openRace,openClan,openMarket,openTorneo,openFriends,drawChar,bandDraw,warFlagDraw,PG,S:()=>S,setW:b=>{WARWIN=b},RSTORY,BSTORY,GEAR,go:k=>go(k),openArmory,openChest,openBag};
