@@ -3782,10 +3782,10 @@ function qSet(L){PG().sq=L.length?L:null;scheduleSave()}
 function qTrack(a){const L=qList(),q=L.find(x=>x.a===a);if(!q)return;qSet([q].concat(L.filter(x=>x!==q)));VS.items=[];VS.sh=null}
 function qDrop(a){qSet(qList().filter(x=>x.a!==a));VS.items=[];VS.sh=null}
 function chGiver(a,i){const C=ARCS[a].ch[i];return C.by||ARCS[a].npc}
-function chNeed(a,i){const C=ARCS[a].ch[i];if(!C)return 'fin';if(C.wo&&!wdOpen(WN(C.wo))&&!wdSt(C.wo))return 'Abre el '+WN(C.wo).n;if(C.lvl&&rp().lvl<C.lvl)return 'Nivel '+C.lvl;if(C.night&&LIGHT>0)return 'De noche 🌙';return ''}
+function chNeed(a,i){const C=ARCS[a].ch[i];if(!C)return 'fin';if(C.wo&&!wdOpen(WN(C.wo))&&!wdSt(C.wo))return wdWhy(C.wo);if(C.lvl&&rp().lvl<C.lvl)return 'Nivel '+C.lvl;if(C.night&&LIGHT>0)return 'De noche 🌙';return ''}
 function arcFor(id){// capítulo disponible (o en curso) que da este NPC
- const L=qList(),mine=L.filter(q=>chGiver(q.a,q.i)===id);const ok=mine.find(q=>q.ok);if(ok)return ok.a;if(mine[0])return mine[0].a;
- for(const a of ARCK){const i=styI(a);if(i<ARCS[a].ch.length&&chGiver(a,i)===id&&!qOf(a))return a}return null}
+ const L=qList(),mine=L.filter(q=>chGiver(q.a,q.i)===id);const ok=mine.find(q=>q.ok);if(ok)return ok.a;const run=mine.find(q=>!chNeed(q.a,q.i));if(run)return run.a;
+ let lock=mine[0]?mine[0].a:null;for(const a of ARCK){const i=styI(a);if(i<ARCS[a].ch.length&&chGiver(a,i)===id&&!qOf(a)){if(!chNeed(a,i))return a;if(!lock)lock=a}}return lock}
 
 // ---------- cuentos de terror (se desbloquean con las historias) ----------
 const TALES={
@@ -3827,7 +3827,7 @@ function vnEnts(c,ents){if(mode!=='city'||!VS.npcs)return;VS.npcs.forEach(n=>{if
    const mk=spouse()===n.id?'💍':vnMark(n.id);if(mk){c.font=(mk==='💬'?'16px':'22px')+' sans-serif';c.textAlign='center';c.globalAlpha=mk==='💬'?.75:1;c.fillText(mk,n.x,n.y-92+Math.sin(T*5)*4);c.globalAlpha=1}}])});
  VS.items.forEach(it=>{if(!vis(it.x,it.y))return;ents.push([it.y,()=>{c.save();c.globalAlpha=.35+.25*Math.sin(T*4);c.fillStyle='#ffe27a';c.beginPath();c.ellipse(it.x,it.y,20,7,0,0,7);c.fill();c.restore();c.font='22px sans-serif';c.textAlign='center';c.fillText(it.e,it.x,it.y-8+Math.sin(T*4+it.x)*4)}])});
  if(VS.sh&&vis(VS.sh.x,VS.sh.y)){const s=VS.sh;ents.push([s.y,()=>{c.save();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(s.x,s.y,16,5,0,0,7);c.fill();c.font='34px sans-serif';c.textAlign='center';c.fillText(s.e,s.x,s.y-10-Math.abs(Math.sin(s.t*10))*8);c.restore()}])}}
-function vnTargets(){const q=curQ();if(!q)return[];const C=ARCS[q.a].ch[q.i];if((C.obj.t==='world'||C.obj.t==='zone')&&!q.ok&&!objDone(C.obj)){const p=ptPos();return[[p.x,p.y]]}if(q.ok||C.obj.t==='mat'||C.obj.t==='boss'){const g=vnPos(chGiver(q.a,q.i));return g?[[g.x,g.y]]:[]}
+function vnTargets(){const q=curQ();if(!q)return[];const C=ARCS[q.a].ch[q.i];if(!q.ok&&chNeed(q.a,q.i)){if(C.wo){const p=ptPos();return[[p.x,p.y]]}return[]}if((C.obj.t==='world'||C.obj.t==='zone')&&!q.ok&&!objDone(C.obj)){const p=ptPos();return[[p.x,p.y]]}if(q.ok||C.obj.t==='mat'||C.obj.t==='boss'){const g=vnPos(chGiver(q.a,q.i));return g?[[g.x,g.y]]:[]}
  if(C.obj.t==='talk'){const g=vnPos(C.obj.npc);return g?[[g.x,g.y]]:[]}if(C.obj.t==='find')return VS.items.map(i=>[i.x,i.y]);if(C.obj.t==='chase'&&VS.sh)return[[VS.sh.x,VS.sh.y]];return[]}
 function vnArrow(c){if(mode!=='city'||MS)return;let best=null,bd=1e9;vnTargets().forEach(t=>{const d=Math.hypot(t[0]-P.x,t[1]-P.y);if(d<bd){bd=d;best=t}});if(!best)return;
  const sx=W/2+(best[0]-cam.x)*zoom,sy=H/2+(best[1]-cam.y)*zoom;if(sx>30&&sx<W-30&&sy>120&&sy<H-110)return;
@@ -4416,7 +4416,7 @@ function mapPaint(g,sc,tx,L,R,t){const W2=680;g.clearRect(0,0,W2,W2);
  const px=tx(P.x),py=tx(P.y);g.fillStyle='rgba(255,93,93,'+(.35-.3*((t*1.5)%1))+')';g.beginPath();g.arc(px,py,8+((t*1.5)%1)*16,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(px,py,7.5,0,7);g.fill();g.fillStyle='#ff5d5d';g.beginPath();g.arc(px,py,5,0,7);g.fill();g.font='800 10px Poppins,sans-serif';g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=2.5;g.strokeText('TÚ',px,py-11);g.fillText('TÚ',px,py-11);
  g.save();g.translate(W2-26,26);g.fillStyle='rgba(20,14,30,.7)';g.beginPath();g.arc(0,0,18,0,7);g.fill();g.fillStyle='#ff5d5d';g.beginPath();g.moveTo(0,-13);g.lineTo(5,0);g.lineTo(-5,0);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(0,13);g.lineTo(5,0);g.lineTo(-5,0);g.fill();g.font='800 9px Poppins';g.fillText('N',0,-14+0);g.restore()}
 /* ======================= v55: MIS MISIONES (lista de pendientes) Y MAPA NUEVO ======================= */
-function msObj(q){const C=ARCS[q.a].ch[q.i],o=C.obj,g=VN(chGiver(q.a,q.i)).n;if(q.ok)return '✅ ¡Listo! Regresa con '+g;
+function msObj(q){const C=ARCS[q.a].ch[q.i],o=C.obj,g=VN(chGiver(q.a,q.i)).n;if(q.ok)return '✅ ¡Listo! Regresa con '+g;{const nd=chNeed(q.a,q.i);if(nd)return '🔒 '+esc(nd)}
  if(o.t==='mat')return '🎒 Lleva a '+g+': '+Object.entries(o.m).map(([k,n])=>(have(k)>=n?'✅ ':'')+Math.min(have(k),n)+'/'+n+' '+LOOT[k][0]).join(' · ')+Object.entries(o.m).filter(([k,n])=>have(k)<n).map(([k])=>{const w=whereTxt(k);return w?'<br>📍 '+esc(LOOT[k][0])+': '+esc(w):''}).join('');
  if(o.t==='find')return '🔎 '+o.txt+' ('+(q.p|0)+'/'+o.n+')'+(curQ()===q?'':' — toca 📍 Seguir para que aparezcan');
  if(o.t==='chase')return '🏃 '+o.txt+(C.night&&LIGHT>0?' (de noche 🌙)':'')+(curQ()===q?'':' — toca 📍 Seguir');
@@ -4570,7 +4570,7 @@ const TUTS=[
  {id:'reina',ic:'⚔️',t:'Vence a la Rata Reina',h:'Toca ⚔️ Mazmorras (abajo) → Aventura → Cloacas de la ciudad.',chk:()=>bzHas('cloaca'),xp:400,c:200},
  {id:'puntos',ic:'📈',t:'Reparte tus puntos de habilidad',h:'Mazmorras → ⭐ Puntos. Sube Fuerza, Vida o lo que quieras.',chk:()=>rp().lvl>=2&&!rp().sp,xp:250,c:100},
  {id:'vecino',ic:'🏘️',t:'Ayuda a un vecino',h:'Los vecinos con ❗ amarillo necesitan ayuda (Doña Lupita, Rosy, Beto…).',chk:()=>QNPC.some(n=>{try{return!!localStorage.getItem(qKey(n.id))}catch(e){return false}}),xp:300,c:150},
- {id:'fragmentos',ic:'🌀',t:'Junta los fragmentos del Vacío con David',h:'Sigue la historia ⭐ (llega a nivel 5).',chk:()=>styI('vacio')>=3,tg:()=>{const n=vnPos('david');return n&&[n.x,n.y]},xp:500,c:200},
+ {id:'fragmentos',ic:'🌀',t:'Junta los fragmentos del Vacío con David',h:'Sigue la historia ⭐ (llega a nivel 5).',chk:()=>styI('vacio')>=3,tg:()=>{const q=qOf('vacio');if(q&&!q.ok){const C=ARCS.vacio.ch[q.i];if(C.obj.t==='boss'){const b=BK.dungeon;return[b.door[0],b.door[1]+30]}}const i=q?q.i:styI('vacio'),n=vnPos(chGiver('vacio',i));return n&&[n.x,n.y]},xp:500,c:200},
  {id:'trabajo',ic:'💼',t:'Consigue un trabajo y haz un turno',h:'Más → Vocaciones. Cada trabajo da monedas y experiencia.',chk:()=>Object.values(S.jx||{}).some(v=>v>0),tg:()=>bdoor('empleo'),xp:400,c:150},
  {id:'portal',ic:'🌀',t:'Abre el Portal del Vacío',h:'Lleva a David madera, piedra y hierro (Más → Bosque y Mina). Llega a nivel 8.',chk:()=>styI('vacio')>=4,tg:()=>{const p=ptPos();return[p.x,p.y]},xp:800,c:300},
  {id:'mundo',ic:'🌲',t:'Llega a nivel 10 y entra al Bosque Encantado',h:'Toca el Portal del Vacío en la plaza.',chk:()=>wdSt('bosque')>=1,tg:()=>{const p=ptPos();return[p.x,p.y]},xp:1000,c:500}];
@@ -5014,3 +5014,9 @@ window.__ocAccPreview=()=>{const cv=document.createElement('canvas');cv.width=90
  ACCV.forEach((a,i)=>{drawChar(g,80+i*150,230,2.6,{skin:i%5,shirt:i%6,hair:i%8,hcol:i%5,acc:a[0],sex:i%2,pants:i%5},1.3,0,1,'',0);g.fillStyle='#fff';g.font='700 13px Poppins';g.textAlign='center';g.fillText(a[1],80+i*150,22)});return cv.toDataURL()};
 window.__ocFx={lvlFx,swirlFx};
 window.__ocGo=k=>go(k);
+
+// qué le falta al jugador para abrir un mundo del Portal del Vacío (texto corto y claro)
+function wdWhy(id){const w=WN(id);if(!w)return 'Abre ese mundo';const i=WORLDS.indexOf(w),pv=WORLDS[i-1];
+ if(styI('vacio')<4)return 'Abre el '+w.n+': primero avanza la historia ⭐ El Vacío hasta abrir el Portal (con Hosias y David)';
+ if(pv&&!wdDone(pv.id))return 'Abre el '+w.n+': primero libera '+pv.ic+' '+pv.n+' en el Portal del Vacío (plaza)';
+ if(rp().lvl<w.lvl)return 'Abre el '+w.n+': llega a nivel '+w.lvl+' (vas en '+rp().lvl+')';return 'Entra al '+w.n+' por el Portal del Vacío en la plaza'}
