@@ -2603,7 +2603,7 @@ function openChat(tab,dm,dmName){CHAT.tab=tab||CHAT.tab||'g';if(dm!==undefined)C
  SH.querySelector('.x').addEventListener('click',()=>{CHAT.open=0;chatStopDm()});chatRender();chatBadge()}
 function chatInput(to,toName){const el=$('#ch-in');if(!el)return;el.innerHTML='<div class="row" style="margin:0;flex-wrap:nowrap"><input id="ch-m" maxlength="140" autocomplete="off" placeholder="'+(to?'Mensaje para '+esc(toName||''):'Escribe a todos…')+'" style="flex:1"><button class="btn" id="ch-s" style="min-height:44px;padding:4px 16px">➤</button></div>';
  const send=async()=>{const i=$('#ch-m');if(!i||!i.value.trim())return;const v=i.value;i.value='';if(!await chatSend(v,to,toName))i.value=v;i.focus()};$('#ch-s').onclick=send;$('#ch-m').onkeydown=e=>{if(e.key==='Enter')send()}}
-const bubble=(v,mine,pv)=>'<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin:4px 0"><div style="max-width:80%;background:'+(pv?(mine?'#7a5cff':'#1c2740'):(mine?'var(--coral,#ff5d5d)':'#1a1226'))+';border-radius:14px;padding:6px 10px'+(pv&&!mine?';border:1px solid rgba(127,231,255,.35)':'')+'"><div style="font-size:11px;font-weight:800;color:'+(mine?'#fff':pv?'#7fe7ff':'var(--gold)')+';cursor:pointer" data-u="'+v.u+'" data-n="'+esc(v.n)+'">'+(v.lv?'Nv'+v.lv+' · ':'')+esc(v.n)+(v.t?'<span style="opacity:.6;font-weight:600;margin-left:6px">'+chatTime(v.t)+'</span>':'')+'</div><div style="font-size:14px;word-break:break-word">'+esc(v.m)+'</div></div></div>';
+const bubble=(v,mine,pv)=>'<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin:4px 0"><div style="max-width:80%;background:'+(pv?(mine?'#7a5cff':'#1c2740'):(mine?'var(--coral,#ff5d5d)':'#1a1226'))+';border-radius:14px;padding:6px 10px'+(pv&&!mine?';border:1px solid rgba(127,231,255,.35)':'')+'"><div style="font-size:11px;font-weight:800;color:'+(mine?'#fff':pv?'#7fe7ff':'var(--gold)')+';cursor:pointer" data-u="'+v.u+'" data-n="'+esc(v.n)+'">'+(v.lv?'Nv'+v.lv+' · ':'')+esc(v.n)+(v.t?'<span style="opacity:.6;font-weight:600;margin-left:6px">'+chatTime(v.t)+'</span>':'')+'</div><div class="cm" data-notr data-m="'+esc(v.m)+'" style="font-size:14px;word-break:break-word">'+esc(v.m)+'</div></div></div>';
 function chatRender(){const b=$('#ch-b');if(!b)return;chatTheme(CHAT.tab!=='g');
  if(CHAT.tab==='g'){const GG=CHAT.g.filter(v=>!muted(v.u)&&(!v.t||Date.now()-v.t<864e5));b.innerHTML=GG.length?GG.map(v=>bubble(v,v.u===uid)).join(''):'<p class="soft">Nadie ha escrito todavía. ¡Saluda!</p>';b.scrollTop=b.scrollHeight;chatInput();
   b.onclick=e=>{const n=e.target.closest('[data-u]');if(n&&n.dataset.u!==uid)openChat('p',n.dataset.u,n.dataset.n)};return}
@@ -5396,6 +5396,7 @@ function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g
  if(tab==='inicio')h+=R('🎯','Tu primera misión','Al crear tu personaje te mandamos directo a las Cloacas: vence a la Reina y ganas 150 monedas para tu primera arma (la Daga, en la Armería). Después de esa primera victoria (o al llegar a nivel 3) te pedimos guardar tu cuenta con Google o correo, para que nunca pierdas lo que ganes.')
   +R('⚡','Tu poder','En Mazmorras ves "Tu poder" y cada mazmorra muestra el poder que recomienda. Sube con mejor arma, armadura, nivel y puntos. Si sale en rojo, mejora tu equipo antes de entrar: los niveles solos ya no alcanzan.')
   +R('🤝','Invita a tus amigos','En Más → Invita a tus amigos tienes tu link. Cuando tu amigo llegue a nivel 5: tú ganas 500 monedas + XP y él 300 monedas + un huevo. Con 5 amigos ganas el título Reclutador y con 10, Leyenda del barrio.')
+  +R('🌐','Idiomas','El juego está en español, inglés y portugués: cámbialo en la pantalla de inicio o en Más → Pantalla. En el chat, cada quien lee los mensajes en su idioma; toca "ver original" para ver lo que escribió la otra persona.')
   +R('🐞','Reporta problemas','Toca el 🐞 (abajo a la izquierda) o Más → Reportar un problema. Si @o_nlycrash confirma el bug, te llega un premio: 150, 300 o 600 monedas según qué tan grave sea (máximo 3 por semana). El primero que reporta un bug es el que cobra.')
  if(tab==='mazmorras')h+=R('🎟️','Entradas difíciles','Las Mazmorras II y el modo Pesadilla tienen 3 entradas gratis al día. Para entrar otra vez usas 1 💎 Gema (salen de enemigos élite, del Jefe Mundial y de la tienda del día).')
   +R('🔦','Expansión: Turno de Noche','Expansión de pago (US$4.99, o US$3.99 si tienes el pase). 5 pisos del Sanatorio, cada uno con una regla: no corras, no te veas en los espejos, no contestes si oyes tu nombre, quédate quieto cuando se apague la luz. Arriba está La Enfermera Sin Rostro. Premios que solo existen ahí: Linterna sagrada (piso 1), Bisturí maldito (piso 3), Uniforme de vigilante (piso 4), el bicho Sombrita y el título "Sobreviví al Turno" (piso 5). Las armas sirven en todo el juego; en los duelos sus efectos se debilitan.')
@@ -5403,4 +5404,71 @@ function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g
   +R('🎟️','Pase+ y salto','El Pase+ (US$9.99) trae el pase premium y 10 niveles desbloqueados de una vez. Si ya tienes el pase, el Salto de 10 niveles cuesta US$4.99.')
  if(tab==='ciudad')h+=R('🔥','Ofertas','En Tienda → Monedas: Paquete de inicio (US$1.99, una sola vez: 2,000 monedas, Guadaña, 2 huevos, 5 pociones y 3 súper golosinas), XP doble por 1 día (US$1.49) o 7 días (US$4.99), y el Pase+. Si eres menor de edad, pide permiso a un adulto.')
  return h}}
-NEWS.unshift(['2026-12-01','⚖️ Gran actualización',['Primera misión al entrar: directo a las Cloacas.','Subir de nivel después del 10 ahora pide más XP: el nivel 100 es la meta de la temporada.','Tu poder y el poder recomendado de cada mazmorra: el equipo importa más que nunca.','3 entradas al día a Mazmorras II y Pesadilla (más con gemas).','El pase avanza con misiones, mazmorras y el Jefe Mundial.','Invita a tus amigos, premios por reportar bugs y ofertas nuevas en la tienda.']]);
+NEWS.unshift(['2026-12-01','⚖️ Gran actualización',['Primera misión al entrar: directo a las Cloacas.','Subir de nivel después del 10 ahora pide más XP: el nivel 100 es la meta de la temporada.','Tu poder y el poder recomendado de cada mazmorra: el equipo importa más que nunca.','3 entradas al día a Mazmorras II y Pesadilla (más con gemas).','El pase avanza con misiones, mazmorras y el Jefe Mundial.','Invita a tus amigos, premios por reportar bugs y ofertas nuevas en la tienda.','🌐 El juego ahora está en inglés y portugués, y el chat se traduce solo al idioma de cada quien.']]);
+
+/* ======================= v92: IDIOMAS (español, inglés, portugués) Y CHAT TRADUCIDO ======================= */
+// Todo el juego se escribe en español. Para inglés y portugués, cada texto que aparece en pantalla se traduce
+// una sola vez (servidor "traducir", que lo guarda para todos) y queda guardado también en este aparato.
+const LANGS={es:'Español',en:'English',pt:'Português'},LANGN={es:'español',en:'inglés',pt:'portugués',fr:'francés',it:'italiano',de:'alemán'};
+let LANG=(()=>{try{const v=localStorage.getItem('oc_lang');if(v&&LANGS[v])return v}catch(e){}const n=String(navigator.language||'es').slice(0,2).toLowerCase();return LANGS[n]?n:'en'})();
+try{document.documentElement.lang=LANG}catch(e){}
+function setLang(l){if(!LANGS[l])return;try{localStorage.setItem('oc_lang',l)}catch(e){}location.reload()}
+const TRC=(()=>{try{return JSON.parse(localStorage.getItem('oc_tr_'+LANG)||'{}')}catch(e){return{}}})();
+let trSaveT=0;const trSave=()=>{clearTimeout(trSaveT);trSaveT=setTimeout(()=>{try{localStorage.setItem('oc_tr_'+LANG,JSON.stringify(TRC))}catch(e){}},1500)};
+// los números se cambian por marcas (7310, 7311…) para que "Tienes 500 monedas" y "Tienes 80 monedas" sean el mismo texto
+const trNorm=t=>{const nums=[];const k=t.replace(/\d[\d,.]*/g,m=>{nums.push(m);return String(7310+nums.length-1)});return{k,nums}};
+const trDenorm=(t,nums)=>{let o=String(t);nums.forEach((n,i)=>{o=o.split(String(7310+i)).join(n)});return o};
+const ES_RX=/[a-záéíóúñ]{3}/i;let NOTR=0;
+const trQ=new Map();let trBusy=false,trFail=0;
+function trAsk(k,node){if(!trQ.has(k))trQ.set(k,new Set());if(node)trQ.get(k).add(node);trKick()}
+function trKick(){if(trBusy||!trQ.size||trFail>4)return;trBusy=true;setTimeout(trFlush,500)}
+async function trFlush(){const keys=[...trQ.keys()].slice(0,100);const waiting=keys.map(k=>[k,trQ.get(k)]);keys.forEach(k=>trQ.delete(k));
+ try{const r=await httpsCallable(fns,'traducir')({t:keys,to:LANG});(r.data||[]).forEach((o,i)=>{if(o&&o.t!=null)TRC[keys[i]]=o.t});trSave();trFail=0;
+  waiting.forEach(([k,set])=>set&&set.forEach(n=>{try{if(n.isConnected&&n.__trk===k)trNode(n,1)}catch(e){}}))}
+ catch(e){trFail++}finally{trBusy=false;if(trQ.size)setTimeout(trKick,trFail?4000*trFail:300)}}
+function trSkip(n){const el=n.nodeType===1?n:n.parentElement;return !el||!!el.closest('[data-notr],[data-trh],script,style,textarea,#dbgbox')}
+// párrafos con negritas, etc.: se traducen completos (con sus etiquetas) para que la frase quede bien
+const INL=new Set(['B','I','EM','STRONG','BR','SPAN','SMALL','U']);
+function trRichOk(el){if(!el.children.length||el.id||el.closest('[data-notr],[data-trh]'))return false;const h=el.innerHTML;if(h.length>700||!ES_RX.test(el.textContent))return false;
+ for(const c of el.querySelectorAll('*')){if(!INL.has(c.tagName)||c.id||[...c.attributes].some(a=>a.name!=='style'&&a.name!=='class'))return false}return true}
+const TRH=(()=>{try{return JSON.parse(localStorage.getItem('oc_trh_'+LANG)||'{}')}catch(e){return{}}})();let trhT=0;const trhQ=new Map();let trhBusy=false;
+function trRich(el){const h=el.innerHTML,{k,nums}=trNorm(h);if(el.__trhOut===h)return;el.setAttribute('data-trh','1');const hit=TRH[k];if(hit!=null){const o=trDenorm(hit,nums);el.__trhOut=o;el.innerHTML=o;return}
+ if(!trhQ.has(k))trhQ.set(k,[]);trhQ.get(k).push([el,h,nums]);if(!trhBusy){trhBusy=true;setTimeout(trhFlush,450)}}
+async function trhFlush(){const ks=[...trhQ.keys()].slice(0,60),W=ks.map(k=>trhQ.get(k));ks.forEach(k=>trhQ.delete(k));
+ try{const r=await httpsCallable(fns,'traducir')({t:ks,to:LANG,html:true});(r.data||[]).forEach((o,i)=>{if(!o)return;TRH[ks[i]]=o.t;W[i].forEach(([el,h,nums])=>{if(el.isConnected&&el.innerHTML===h){const out=trDenorm(o.t,nums);el.__trhOut=out;el.innerHTML=out}})});clearTimeout(trhT);trhT=setTimeout(()=>{try{localStorage.setItem('oc_trh_'+LANG,JSON.stringify(TRH))}catch(e){}},1500)}
+ catch(e){W.forEach(w=>w.forEach(([el])=>el.removeAttribute('data-trh')))}finally{trhBusy=false;if(trhQ.size)setTimeout(trhFlush,800)}}
+function trNode(n,again){if(LANG==='es')return;const raw=n.nodeValue;if(!raw||n.__trOut===raw||!ES_RX.test(raw)||trSkip(n))return;
+ const core=raw.trim();if(core.length>600)return;const{k,nums}=trNorm(core);n.__trk=k;const hit=TRC[k];
+ if(hit!=null){const out=raw.replace(core,trDenorm(hit,nums));n.__trOut=out;if(out!==raw)n.nodeValue=out}else if(!again)trAsk(k,n)}
+function trAttr(el){if(LANG==='es'||trSkip(el))return;['placeholder','title'].forEach(a=>{const v=el.getAttribute&&el.getAttribute(a);if(!v||!ES_RX.test(v)||el['__tr_'+a]===v)return;const{k,nums}=trNorm(v.trim());const hit=TRC[k];if(hit!=null){const o=trDenorm(hit,nums);el['__tr_'+a]=o;el.setAttribute(a,o)}else trAsk(k,null)})}
+function trWalk(root){if(!root)return;if(root.nodeType===3){trNode(root);return}if(root.nodeType!==1)return;
+ if(root.matches&&root.matches('.cm'))chatTrEl(root);root.querySelectorAll&&root.querySelectorAll('.cm').forEach(chatTrEl);
+ if(trSkip(root))return;if(LANG!=='es'){if(trRichOk(root))trRich(root);root.querySelectorAll&&root.querySelectorAll('p,h1,h2,h3,li,label,button,div,span').forEach(e=>{if(trRichOk(e))trRich(e)})}trAttr(root);root.querySelectorAll&&root.querySelectorAll('[placeholder],[title]').forEach(trAttr);
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode()))trNode(t)}
+new MutationObserver(ms=>{ms.forEach(m=>{if(m.type==='characterData'){if(LANG!=='es')trNode(m.target)}else m.addedNodes.forEach(n=>{if(LANG!=='es')trWalk(n);else if(n.nodeType===1){if(n.matches&&n.matches('.cm'))chatTrEl(n);n.querySelectorAll&&n.querySelectorAll('.cm').forEach(chatTrEl)}})})}).observe(document.body,{subtree:true,childList:true,characterData:true});
+if(LANG!=='es'){setTimeout(()=>trWalk(document.body),300);
+ // textos dibujados (letreros de edificios, números, globos de NPC): se usan los ya traducidos y los que faltan se piden
+ const cvCache=new Map();const cvTr=t=>{if(NOTR||typeof t!=='string'||!ES_RX.test(t))return t;let o=cvCache.get(t);if(o!==undefined)return o;const{k,nums}=trNorm(t.trim());const hit=TRC[k];if(hit!=null){o=t.replace(t.trim(),trDenorm(hit,nums));cvCache.set(t,o);return o}if(t.length<80)trAsk(k,null);return t};
+ setInterval(()=>cvCache.clear(),15000);
+ const P=CanvasRenderingContext2D.prototype,_f=P.fillText,_s=P.strokeText,_m=P.measureText;P.fillText=function(t,...a){return _f.call(this,cvTr(t),...a)};P.strokeText=function(t,...a){return _s.call(this,cvTr(t),...a)};P.measureText=function(t){return _m.call(this,cvTr(t))};
+ {const _sd=sayDraw;sayDraw=function(c,x,y,u){const pl=!/^v[nm]/.test(String(u));if(pl)NOTR++;try{return _sd(c,x,y,u)}finally{if(pl)NOTR--}}}}
+// ---------- chat: cada quien lee los mensajes en su idioma (con "ver original") ----------
+const SW={es:'el la de que y en los se no por con para una es mi te qué como hola yo tu pero ya si más muy bien gracias jaja vamos quien donde soy estoy eres alguien quiero tengo hay'.split(' '),
+ en:'the and you is are to of in it i my what how hello hi yes please thanks lol we this that with for do can who where im dont want have there anyone'.split(' '),
+ pt:'você voce não nao eu é um obrigado oi olá sim muito tudo bem está meu minha kkk kkkk tá ta quero tenho alguém cadê'.split(' ')};
+function looksLang(t){const w=String(t).toLowerCase().replace(/[^a-záéíóúñãõçêâô\s]/g,' ').split(/\s+/).filter(Boolean);if(!w.length)return'?';const sc={es:0,en:0,pt:0};w.forEach(x=>{for(const l in SW)if(SW[l].includes(x))sc[l]++});const best=Object.entries(sc).sort((a,b)=>b[1]-a[1]);if(!best[0][1])return'';return best[0][1]>best[1][1]?best[0][0]:''}
+const CTR=(()=>{try{return JSON.parse(localStorage.getItem('oc_ctr_'+LANG)||'{}')}catch(e){return{}}})();let ctrT=0;
+const chatQ=new Map();let chatBusy=false;
+function chatTrEl(el){if(!el||el.__ct)return;el.__ct=1;const m=el.dataset.m||'';if(!m||!/[a-záéíóúñ]{2}/i.test(m))return;const g=looksLang(m);if(g===LANG||g==='?')return;if(g===''&&LANG==='es')return;
+ const c=CTR[m];if(c){chatShow(el,c);return}if(!chatQ.has(m))chatQ.set(m,[]);chatQ.get(m).push(el);if(!chatBusy){chatBusy=true;setTimeout(chatFlush,400)}}
+async function chatFlush(){const ms=[...chatQ.keys()].slice(0,40),els=ms.map(m=>chatQ.get(m));ms.forEach(m=>chatQ.delete(m));
+ try{const r=await httpsCallable(fns,'traducir')({t:ms,to:LANG});(r.data||[]).forEach((o,i)=>{if(!o)return;CTR[ms[i]]=o;els[i].forEach(el=>chatShow(el,o))});clearTimeout(ctrT);ctrT=setTimeout(()=>{try{const ks=Object.keys(CTR);if(ks.length>400)ks.slice(0,ks.length-400).forEach(k=>delete CTR[k]);localStorage.setItem('oc_ctr_'+LANG,JSON.stringify(CTR))}catch(e){}},1500)}catch(e){}
+ finally{chatBusy=false;if(chatQ.size)setTimeout(chatFlush,1500)}}
+function chatShow(el,o){if(!o||!o.t||o.l===LANG||o.t.trim().toLowerCase()===String(el.dataset.m).trim().toLowerCase()||!el.isConnected)return;const orig=el.dataset.m,ln=LANGN[o.l]||o.l||'';
+ const lab={es:['traducido del ','ver original','ver traducción'],en:['translated from ','see original','see translation'],pt:['traduzido do ','ver original','ver tradução']}[LANG];
+ const draw=tr=>{el.innerHTML='';el.append(document.createTextNode(tr?o.t:orig));const s=document.createElement('div');s.style.cssText='font-size:10px;opacity:.65;cursor:pointer;margin-top:2px';s.textContent='🌐 '+(tr?lab[0]+(LANG==='es'?ln:(o.l||'?').toUpperCase())+' · '+lab[1]:lab[2]);s.onclick=ev=>{ev.stopPropagation();draw(!tr)};el.append(s)};draw(true)}
+// selector de idioma: en la pantalla de inicio y en Más → Pantalla
+function langPicker(){return '<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px" data-notr>'+Object.entries(LANGS).map(([k,v])=>'<button class="opt'+(k===LANG?' sel':'')+'" data-lang="'+k+'">'+({es:'🇲🇽',en:'🇺🇸',pt:'🇧🇷'}[k])+' '+v+'</button>').join('')+'</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lang]');if(b&&b.dataset.lang!==LANG)setLang(b.dataset.lang)});
+(()=>{const intro=$('#s-intro');if(intro){const d=document.createElement('div');d.innerHTML=langPicker();d.style.marginTop='10px';(intro.querySelector('.card')||intro.firstElementChild||intro).append(d)}})();
+{const _os=openScreen;openScreen=function(){_os();try{const h=document.createElement('div');h.innerHTML='<div class="lbl">🌐 Idioma / Language / Idioma</div>'+langPicker()+'<p class="soft" style="font-size:11px;text-align:center" data-notr>English and Português are translated automatically · Inglês e português são traduzidos automaticamente</p>';const sh=$('#sheet');(sh.querySelector('.sheet-body')||sh).append(h)}catch(e){}}}

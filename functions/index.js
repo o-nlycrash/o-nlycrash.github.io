@@ -158,3 +158,46 @@ exports.revisarPagos = onCall(opts, async (req) => {
   }
   return { credited };
 });
+
+// ===== Traducción (chat y textos del juego) =====
+// traducir({t:[textos], to:'en'|'pt'|'es'}) → [{t: traducción, l: idioma original}]
+// Cada texto se traduce UNA sola vez por idioma y se guarda en "tr/" (así no se paga dos veces lo mismo).
+// Límite por jugador: 40,000 caracteres nuevos al día (los que ya están guardados no cuentan).
+const crypto = require("crypto");
+const TR_LANGS = ["es", "en", "pt"];
+let trClient = null;
+const trApi = () => { if (!trClient) { const { Translate } = require("@google-cloud/translate").v2; trClient = new Translate(); } return trClient; };
+exports.traducir = onCall({ region: "us-central1", maxInstances: 5 }, async (req) => {
+  if (!req.auth) throw new HttpsError("unauthenticated", "Entra a tu cuenta.");
+  const to = req.data && req.data.to;
+  let T = (req.data && req.data.t) || [];
+  if (!TR_LANGS.includes(to) || !Array.isArray(T)) throw new HttpsError("invalid-argument", "Datos no válidos.");
+  T = T.slice(0, 120).map((x) => String(x || "").slice(0, 600));
+  const html = !!(req.data && req.data.html);
+  const ids = T.map((x) => to + (html ? "h_" : "_") + crypto.createHash("sha1").update(x).digest("hex"));
+  const refs = ids.map((id) => db.doc("tr/" + id));
+  const snaps = refs.length ? await db.getAll(...refs) : [];
+  const out = snaps.map((s) => (s.exists ? { t: s.data().t, l: s.data().l || "" } : null));
+  const miss = [];
+  out.forEach((o, i) => { if (!o && T[i].trim()) miss.push(i); else if (!o) out[i] = { t: T[i], l: "" }; });
+  if (miss.length) {
+    const chars = miss.reduce((a, i) => a + T[i].length, 0);
+    const day = Math.floor(Date.now() / 864e5), qref = db.doc("trq/" + req.auth.uid + "_" + day);
+    const used = await db.runTransaction(async (tx) => {
+      const q = await tx.get(qref); const c = (q.exists ? q.data().c : 0) + chars;
+      if (c > 40000) return -1;
+      tx.set(qref, { c, d: day }); return c;
+    });
+    if (used < 0) { miss.forEach((i) => { out[i] = { t: T[i], l: "" }; }); return out; }
+    const [res, meta] = await trApi().translate(miss.map((i) => T[i]), { to, format: html ? "html" : "text" });
+    const det = ((meta && meta.data && meta.data.translations) || []).map((x) => x.detectedSourceLanguage || "");
+    const batch = db.batch();
+    miss.forEach((i, k) => {
+      const t = Array.isArray(res) ? res[k] : res;
+      out[i] = { t, l: det[k] || "" };
+      batch.set(refs[i], { s: T[i], t, l: det[k] || "", to, at: FieldValue.serverTimestamp() });
+    });
+    await batch.commit();
+  }
+  return out;
+});
