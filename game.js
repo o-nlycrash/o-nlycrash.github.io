@@ -38,6 +38,7 @@ let uid=null, registered=false, EVENT=null;
 let S={name:'',look:{skin:1,shirt:0,hair:0,hcol:0,acc:'none',sex:0},barrio:null,coins:20,owned:['none'],pts:0,best:0,stats:{pot:0,pun:0,ref:0},energy:5,eday:'',furn:[],pet:null,fam:'',rpg:null,loot:{},cday:0,cearn:0,paidSeen:0,
  job:'',jx:{},pacc:[],bichos:[],buddy:'',nets:0,dex:[],plot:''};
 let vote=null;
+const SID=Math.random().toString(36).slice(2,10);let SESPAUSE=false;
 
 /* ---------- sonido ---------- */
 let ac=null;
@@ -372,12 +373,12 @@ function splitD(D){if(!SV)return false;let more=false;const same=D.cday===SV.cda
  return more}
 function saveReport(e,D){if(saveRep>=1||!uid)return;saveRep++;try{const ks=SV?Object.keys(D).filter(k=>['coins','cearn','cov','cday','paidSeen','pts'].includes(k)).map(k=>k+':'+(SV[k]??'-')+'→'+D[k]).join(' '):'sinSV';
  addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'guardado',txt:('Error al guardar ('+(e&&e.code||'')+'): '+String(e&&e.message||e)).slice(0,600),img:'',info:('v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' · '+ks+' · nivel '+(rp().lvl)+' · fallos '+saveFails).slice(0,300),obj:'',on:'',msgs:'',t:serverTimestamp()}).catch(()=>{})}catch(_){}}
-async function doSave(){if(!registered||!uid)return;if(rescOn){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),5000);return}while(saving){try{await saving}catch(e){}}
+async function doSave(){if(!registered||!uid||SESPAUSE)return;if(rescOn){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),5000);return}while(saving){try{await saving}catch(e){}}
  dayRoll();dirty=false;
  const D=buildD(),more=splitD(D);
  saving=updateDoc(doc(db,'players',uid),{...D,updated:serverTimestamp()})
-  .then(()=>{lastWrite=Date.now();prevPts=D.pts;svSet(D);saveFails=0;window.__saveErr='';if(more){dirty=true;scheduleSave()}else if(!dirty){try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}})
-  .catch(e=>{console.warn(e);dirty=true;saveFails++;backupNow();window.__saveErr=String(e&&e.code||e).slice(0,200);
+  .then(()=>{lastWrite=Date.now();prevPts=D.pts;svSet(D);saveFails=0;try{saveBadge(1)}catch(_){}window.__saveErr='';if(more){dirty=true;scheduleSave()}else if(!dirty){try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}})
+  .catch(e=>{console.warn(e);dirty=true;saveFails++;backupNow();try{if(saveFails>=2)saveBadge(0)}catch(_){}window.__saveErr=String(e&&e.code||e).slice(0,200);
    if(saveFails===2)toast('No se pudo guardar, reintentando…');
    if(e&&e.code==='permission-denied'){if(saveFails>=3)saveReport(e,D);if(saveFails>=2)setTimeout(()=>rescueSave().catch(()=>{}),600);getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),Math.max(lastWrite,tms(v.updated)));srvMerge(v)}}).catch(()=>{})}
    setTimeout(scheduleSave,Math.min(30000,6000*saveFails));throw e}).finally(()=>{saving=null});
@@ -386,7 +387,7 @@ async function doSave(){if(!registered||!uid)return;if(rescOn){dirty=true;clearT
 let rescT=0,rescOn=false;
 const ECOK=['coins','cday','cearn','cov','paidSeen','owned','furn','pet','fam','pacc','nets','veh','vh','rd','cp','cpo','rpg','loot','look','tr','pcl','energy'];
 // sube solo algunas partes del personaje (las demás se quedan pendientes); devuelve true si el servidor las aceptó
-async function saveKeys(ks,bad){if(!registered||!uid)return true;while(saving){try{await saving}catch(_){}}dayRoll();const D=buildD();splitD(D);const o={};ks.forEach(k=>{if(k in D)o[k]=D[k]});if(!Object.keys(o).length)return true;
+async function saveKeys(ks,bad){if(!registered||!uid)return true;if(SESPAUSE)return false;while(saving){try{await saving}catch(_){}}dayRoll();const D=buildD();splitD(D);const o={};ks.forEach(k=>{if(k in D)o[k]=D[k]});if(!Object.keys(o).length)return true;
  const ptsCh='pts' in o&&SV&&o.pts!==SV.pts,w=Math.max(0,(ptsCh?11000:3600)-(Date.now()-lastWrite));if(w)await new Promise(r=>setTimeout(r,w));
  const put=()=>updateDoc(doc(db,'players',uid),{...o,updated:serverTimestamp()});
  try{try{await put()}catch(e1){if(!(e1&&e1.code==='permission-denied'))throw e1;await new Promise(r=>setTimeout(r,11000));await put()}lastWrite=Date.now();if('pts' in o)prevPts=o.pts;if('coins' in o){const p=SV?SV.pts:0;svSet(Object.assign({},SV||{},o));SV.pts='pts' in o?o.pts:p}else if('pts' in o&&SV)SV.pts=o.pts;return true}
@@ -1161,11 +1162,12 @@ function shotsUpdate(dt){const d=DG,p=d.p;
   s.x+=s.vx*dt;s.y+=s.vy*dt;s.left-=Math.hypot(s.vx,s.vy)*dt;
   if(s.left<=0){if(s.k==='bumeran'&&!s.back){s.back=1;s.hitL=[]}else if(s.k==='bomba'){boom(s)}else if(s.k!=='bumeran')s.dead=1}
   if(s.x<30||s.x>d.AW-30||s.y<46||s.y>d.AH-30){if(s.k==='bomba')boom(s);else if(s.k==='bumeran'){s.back=1;s.x=Math.max(31,Math.min(d.AW-31,s.x));s.y=Math.max(47,Math.min(d.AH-31,s.y))}else s.dead=1}
+  if(!s.dead&&d.path&&pathHitR(s.x,s.y,4)){if(s.k==='bomba')boom(s);else if(s.k==='bumeran'&&!s.back){s.back=1;s.hitL=[]}else if(s.k!=='bumeran')s.dead=1}
   if(s.dead)return;
-  for(const e of d.en){if(s.hitL.includes(e))continue;if(Math.hypot(e.x-s.x,e.y-s.y)<e.r+10){if(s.k==='bomba'){boom(s);break}shotHit(s,e);s.hitL.push(e);if(--s.pierce<=0){s.dead=1;break}}}});
+  for(const e of d.en){if(s.hitL.includes(e))continue;if(Math.hypot(e.x-s.x,e.y-s.y)<e.r+10){if(d.path&&wallBetween(s,{x:e.x,y:e.y+10}))continue;if(s.k==='bomba'){boom(s);break}shotHit(s,e);s.hitL.push(e);if(--s.pierce<=0){s.dead=1;break}}}});
  d.pshots=d.pshots.filter(s=>!s.dead)}
 function boom(s){if(s.dead)return;s.dead=1;const d=DG;d.shake=9;snd(120,.25,'square',.07);for(let i=0;i<24;i++)d.fx.push({x:s.x,y:s.y,vx:(Math.random()-.5)*600,vy:(Math.random()-.5)*600,t:0,col:['#ff4fd8','#ffc94d','#5fe0b5','#59a7ff'][i%4]});
- d.en.forEach(e=>{if(Math.hypot(e.x-s.x,e.y-s.y)<110+e.r)shotHit(s,e)})}
+ d.en.forEach(e=>{if(Math.hypot(e.x-s.x,e.y-s.y)<110+e.r&&!(d.path&&wallBetween({x:s.x,y:s.y+10},e)))shotHit(s,e)})}
 function dgLoop(now){const d=DG;if(!d)return;const dt=Math.min(.033,(now-d.last)/1000);d.last=now;d.t+=dt;
  if(d.state==='play'){if(d.hs>0)d.hs-=dt;else dgUpdate(dt)}dgDraw();requestAnimationFrame(dgLoop)}
 function dgUpdate(dt){const d=DG,p=d.p,st=d.st;
@@ -1185,12 +1187,12 @@ function dgUpdate(dt){const d=DG,p=d.p,st=d.st;
    e.cd-=dt;
    if(E.ranged&&e.cd<=0){e.cd=1.6+Math.random();d.shots.push({x:e.x,y:e.y,vx:dx/dist*300,vy:dy/dist*300,dmg:e.dmg,r:9,col:E.col})}
    if(E.boss&&e.cd<=0){e.cd=2.4;const n=e.k==='reina'?8:14;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+e.t;d.shots.push({x:e.x,y:e.y,vx:Math.cos(a)*240,vy:Math.sin(a)*240,dmg:e.dmg*.6,r:11,col:EN[e.k].col})}if(Math.random()<.5)e.charge=.6}
-   enemySpecial(e,dt,dist,dx,dy);if(dist<e.r+26&&!E.boom){if(TG===p)hurtPlayer(e.dmg);else netHitGuest(e,e.dmg)}}
+   enemySpecial(e,dt,dist,dx,dy);if(dist<e.r+26&&!E.boom&&!(d.path&&wallBetween({x:e.x,y:e.y+10},TG))){if(TG===p)hurtPlayer(e.dmg);else netHitGuest(e,e.dmg)}}
   if(E.shield){if(e.shOn&&e.lastHp!==undefined&&e.hp<e.lastHp&&e.hp>0)e.hp+=(e.lastHp-e.hp)*.65;e.lastHp=e.hp}
   e.x=Math.max(40,Math.min(d.AW-40,e.x));e.y=Math.max(60,Math.min(d.AH-40,e.y))});
  for(let i=0;i<d.en.length;i++)for(let j=i+1;j<d.en.length;j++){const a=d.en[i],b=d.en[j],dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||1,mn=a.r+b.r;if(dd<mn){const push=(mn-dd)/2;a.x-=dx/dd*push;a.y-=dy/dd*push;b.x+=dx/dd*push;b.y+=dy/dd*push}}
  d.en=d.en.filter(e=>{if(e.hp<=0){killEnemy(e);return false}return true});
- d.shots.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;if(Math.hypot(s.x-p.x,s.y-p.y)<s.r+20){hurtPlayer(s.dmg);s.dead=1}});
+ d.shots.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;if(d.path&&pathHitR(s.x,s.y,4)){s.dead=1;return}if(Math.hypot(s.x-p.x,s.y-p.y)<s.r+20){hurtPlayer(s.dmg);s.dead=1}});
  d.shots=d.shots.filter(s=>!s.dead&&s.x>0&&s.x<d.AW&&s.y>0&&s.y<d.AH);
  d.drops.forEach(o=>{const dx=p.x-o.x,dy=p.y-o.y,dd=Math.hypot(dx,dy);if(dd<140){o.x+=dx/dd*420*dt;o.y+=dy/dd*420*dt}
   if(dd<28){o.got=1;if(o.k==='coin'){d.coins+=o.v;snd(1200,.04,'square',.03)}else{d.loot[o.k]=(d.loot[o.k]||0)+1;dmgNum(p.x,p.y-80,'+'+LOOT[o.k][0],'#5fe0b5');snd(900,.08)}}});
@@ -1854,7 +1856,7 @@ function stMax(k,v){const s=Object.assign({},ST());if(v>(s[k]||0)){s[k]=v;S.st=s
 
 /* ======================= CONECTADOS (lista desplegable) ======================= */
 let onTimer=null,onCount=1;
-function onPublish(){if(!rdb||!uid||!registered)return;const r=rRef(rdb,'on/'+uid);rOnDisconnect(r).remove().catch(()=>{});rSet(r,{n:S.name,lv:rp().lvl,...(vipOn()?{v:1}:{}),b:S.barrio,jb:S.job||'',jl:S.job?jlvl(S.job):0,z:myZone||'',t:rServerTime()}).catch(()=>{})}
+function onPublish(){if(!rdb||!uid||!registered||SESPAUSE)return;const r=rRef(rdb,'on/'+uid);rOnDisconnect(r).remove().catch(()=>{});rSet(r,{s:SID,n:S.name,lv:rp().lvl,...(vipOn()?{v:1}:{}),b:S.barrio,jb:S.job||'',jl:S.job?jlvl(S.job):0,z:myZone||'',t:rServerTime()}).catch(()=>{})}
 async function onRefresh(){if(!rdb)return[];try{const s=await rGet(rRef(rdb,'on'));const now=Date.now()+(onSkew|0);const L=Object.entries(s.val()||{}).filter(([k,v])=>v&&v.n&&now-(v.t||0)<95000);onCount=Math.max(1,L.length);return L}catch(e){return[]}}
 // hora del servidor (si el reloj del celular está mal, ya no cuenta como conectados a quienes ya se fueron)
 let onSkew=0;try{setTimeout(()=>{try{rOnValue(rRef(rdb,'.info/serverTimeOffset'),x=>{onSkew=x.val()||0})}catch(e){}},3000)}catch(e){}
@@ -2129,7 +2131,7 @@ DUNG.push({id:'glaciar',n:'Glaciar eterno',lvl:22,en:['yeti','mago','escudo'],bo
 const TOWER={id:'torre',n:'Torre infinita',lvl:5,tower:1,en:Object.keys(EN).filter(k=>!EN[k].boss&&k!=='minislime'),boss:'reina',floor:['#2a2238','#30283f'],wall:'#120c1a',light:'255,201,77',coins:[6,14]};
 // habilidades de los monstruos (se llama cada cuadro por enemigo)
 function enemySpecial(e,dt,dist,dx,dy){const d=DG,E=EN[e.k],p=d.p;
- if(E.boom&&dist<e.r+40&&!e.dead2){e.dead2=1;e.hp=0;d.fx.push({ring:1,x:e.x,y:e.y,t:0,col:'#ff5d5d'});d.shake=10;snd(100,.3,'square',.08);if(Math.hypot(p.x-e.x,p.y-e.y)<110)hurtPlayer(e.dmg)}
+ if(E.boom&&dist<e.r+40&&!e.dead2){e.dead2=1;e.hp=0;d.fx.push({ring:1,x:e.x,y:e.y,t:0,col:'#ff5d5d'});d.shake=10;snd(100,.3,'square',.08);if(Math.hypot(p.x-e.x,p.y-e.y)<110&&!(DG&&DG.path&&wallBetween({x:e.x,y:e.y+10},p)))hurtPlayer(e.dmg)}
  if(E.tele){e.tt=(e.tt||3+Math.random()*2)-dt;if(e.tt<=0){e.tt=3+Math.random()*2;for(let i=0;i<8;i++)d.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,t:0,col:'#b37bff'});e.x=60+Math.random()*(d.AW-120);e.y=100+Math.random()*(d.AH*.5)}}
  if(E.heal){e.ht=(e.ht||2)-dt;if(e.ht<=0){e.ht=2.5;d.en.forEach(o=>{if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<220){o.hp=Math.min(o.max,o.hp+o.max*.12);dmgNum(o.x,o.y-o.r-10,'+','#5fe0b5')}})}}
  if(E.shield){e.sht=(e.sht||0)+dt;e.shOn=(e.sht%5)<2.5}
@@ -3353,7 +3355,7 @@ const TUTO=[
  ['🕹️','Muévete','Pon el dedo en cualquier parte de la pantalla y arrástralo. En computadora usa las flechas o W A S D. Cuando estés junto a un edificio aparece un botón para entrar.',null],
  ['⚔️','Lo principal: las mazmorras','Toca <b>Mazmorras</b> abajo. Peleas contra monstruos por caminos largos y salas, juntas botín y lo vendes por monedas. Con la experiencia subes de nivel y te haces más fuerte.','dungeon'],
  ['🔫','Shooter y terror','En la Armería hay pistolas: <b>arrastra el botón ATACAR</b> para apuntar tú. Prueba la <b>Arena de pintura</b> contra otros jugadores, la <b>Zona infectada</b> con oleadas y el <b>Hospital abandonado</b>… solo con linterna 👻.','dungeon'],
- ['🎒','Tu Equipación','Toca <b>🎒</b> (columna izquierda) para ver a tu personaje con sus espacios: <b>cabeza, armadura, botas, 2 armas, escudo, 2 anillos y accesorio</b>. Toca un espacio para equipar o quitar. Todo lo que te pones se ve en tu personaje. Con 2 armas, en la mazmorra cambias al instante con 🔁. Los <b>anillos</b> los sueltan los jefes (y a veces los cofres) en 5 rangos: Común, Raro, Épico, Legendario y Mítico; dan más daño, vida, defensa, XP, velocidad o crítico. Los que no uses se funden por monedas.','dungeon'],
+ ['🎒','Tu Equipación','Toca <b>🎒</b> (columna izquierda) para ver a tu personaje con sus espacios: <b>cabeza, armadura, botas, 2 armas, escudo, 2 anillos y accesorio</b>. Toca un espacio para equipar o quitar. Todo lo que te pones se ve en tu personaje. Con 2 armas, en la mazmorra cambias al instante con 🔁. Los <b>anillos</b> los sueltan los jefes (y a veces los cofres) en 5 rangos: Común, Raro, Épico, Legendario y Mítico; dan más daño, vida, defensa, XP, velocidad o crítico. También puedes <b>forjarlos</b> con el botín de bichos y jefes, o <b>fusionar 3 iguales</b> en uno de mejor rango (en el espacio de anillo → ⚒️ Forjar). Los que no uses se funden por monedas. El botín que te sobre lo puedes vender a otros jugadores en el <b>Mercado</b> (Más → Social). Botón <b>⛶</b>: pantalla completa (en iPhone te explica cómo instalar el juego como app).','dungeon'],
  ['🛍️','Gasta tus monedas','En la <b>Tienda</b> compras ropa y accesorios para tu personaje. En la Armería, armas, armaduras y poderes. También puedes adoptar una mascota y decorar tu casa.','shop'],
  ['🏘️','Tu barrio y la ciudad','Eres de un barrio-equipo. Gana puntos para él en el Estadio (penales y fútbol en vivo) y vota cada día en el Ayuntamiento. Elige una vocación en <b>Trabajo</b> y atrapa bichos raros.','trabajo'],
  ['🔌','Ojo con el Apagón','Algunas noches se va la luz en toda la ciudad. Repara los 4 generadores ⚡ con los demás vecinos y no dejes que te atrape La Sombra.',null],
@@ -6387,6 +6389,7 @@ setTimeout(async()=>{try{if(!rdb||!uid||Math.random()>.35)return;const lim=Date.
   const bo=document.getElementById('h-bonos');if(bo){bo.style.top=(y+6)+'px';if(vis(bo))y=bo.getBoundingClientRect().bottom-app.top}
   const bu=document.getElementById('h-bug');if(bu){bu.style.bottom='auto';bu.style.top=(y+6)+'px';bu.style.width=bu.style.height='34px';bu.style.fontSize='16px';if(vis(bu))y=bu.getBoundingClientRect().bottom-app.top}
   const he=document.getElementById('h-eq');if(he){he.style.top=(y+6)+'px';if(vis(he))y=he.getBoundingClientRect().bottom-app.top}
+  const hf=document.getElementById('h-fs');if(hf){hf.style.top=(y+6)+'px';if(vis(hf))y=hf.getBoundingClientRect().bottom-app.top}
   const vq=document.getElementById('vehq');if(vq&&vis(vq)){vq.style.bottom='auto';vq.style.left='8px';vq.style.top=(y+6)+'px'}}catch(e){}};
  setInterval(lay,400);addEventListener('resize',lay)})();
 
@@ -6415,8 +6418,9 @@ const myRings=()=>{const r=rp();return (r.re||[]).map(id=>(r.rg||[]).find(x=>x.i
 // bonos de anillos y piezas extra (casco, botas y escudo dan el 15% de su defensa)
 function eqB(){const o={hp:0,dmg:0,def:0,spd:0,crit:0};try{const r=rp();
  myRings().forEach(g=>{const v=RGRK[g.r][2]/100;if(g.t==='fue')o.dmg+=v;else if(g.t==='vid')o.hp+=v;else if(g.t==='esc')o.def+=v*.5;else if(g.t==='vel')o.spd+=v*.6;else if(g.t==='cri')o.crit+=v*.5});
- ['hd','bt','sh'].forEach(s=>{const k=r[s];if(k&&ARMR[k])o.def+=ARMR[k][2]*.022*.15})}catch(e){}return o}
-function eqXP(){let v=0;try{myRings().forEach(g=>{if(g.t==='sab')v+=RGRK[g.r][2]/100})}catch(e){}return 1+v}
+ o.dmg=Math.min(o.dmg,.25);o.hp=Math.min(o.hp,.25);o.def=Math.min(o.def,.08);o.spd=Math.min(o.spd,.15);o.crit=Math.min(o.crit,.1);
+ let sd=0;['hd','bt','sh'].forEach(s=>{const k=r[s];if(k&&ARMR[k])sd+=ARMR[k][2]*.022*.15});o.def+=Math.min(sd,.12)}catch(e){}return o}
+function eqXP(){let v=0;try{myRings().forEach(g=>{if(g.t==='sab')v+=RGRK[g.r][2]/100})}catch(e){}return 1+Math.min(v,.25)}
 function eqArmor(k){const r=rp();if(ASLOT[k])r[ASLOT[k]]=k;else r.armr=k}
 const eqHasA=k=>{const r=rp();return r.armr===k||r.hd===k||r.bt===k||r.sh===k};
 function eqLook(){try{const r=rp();return{ar:r.armr&&r.armr!=='ropa'?r.armr:'',hd:r.hd||'',bt:r.bt||'',sh:r.sh||''}}catch(e){return{}}}
@@ -6425,13 +6429,15 @@ function eqLook(){try{const r=rp();return{ar:r.armr&&r.armr!=='ropa'?r.armr:'',h
 
 // ----- dibujo de armaduras en el personaje -----
 function armCol(k){return (ARMR[k]||ARMR.ropa)[3]}
-function ashade(h,f){const n=parseInt(h.slice(1),16);let r=n>>16&255,g=n>>8&255,b=n&255;const m=f<0?0:255,a=Math.abs(f);r=Math.round(r+(m-r)*a);g=Math.round(g+(m-g)*a);b=Math.round(b+(m-b)*a);return'rgb('+r+','+g+','+b+')'}
+const ASHC=new Map();function ashade(h,f){const ck=h+f;const cv=ASHC.get(ck);if(cv)return cv;const out=ashade0(h,f);ASHC.set(ck,out);return out}
+function ashade0(h,f){const n=parseInt(h.slice(1),16);let r=n>>16&255,g=n>>8&255,b=n&255;const m=f<0?0:255,a=Math.abs(f);r=Math.round(r+(m-r)*a);g=Math.round(g+(m-g)*a);b=Math.round(b+(m-b)*a);return'rgb('+r+','+g+','+b+')'}
 const ASHINE={oro:1,diamante:1,c_plata:1,c_mithril:1,c_cuarzo:1,g_corona:1,g_armadura:1,c_vacioarm:1};
 function drawArmorBody(c,L,t,dir,by,fem){const k=L.ar;if(!k||!ARMR[k])return;const col=armCol(k);c.save();
  if(k==='n_uniforme'){c.fillStyle='#2f3e56';rr(c,-12,-34+by,24,21,8);c.fill();c.fillStyle='#ffd23a';c.fillRect(-12,-24+by,24,3);c.fillStyle='#e8eef6';c.fillRect(-12,-20+by,24,2);c.fillStyle='#ffc94d';c.beginPath();c.arc(-5,-29+by,2,0,7);c.fill();c.restore();return}
  // peto
- const g=c.createLinearGradient(-12,-34+by,12,-12+by);g.addColorStop(0,ashade(col,.25));g.addColorStop(1,ashade(col,-.25));c.fillStyle=g;
+ c.fillStyle=ashade(col,.12);
  c.beginPath();c.moveTo(-12,-33+by);c.lineTo(12,-33+by);c.lineTo(11,-17+by);c.quadraticCurveTo(0,-11+by,-11,-17+by);c.closePath();c.fill();
+ c.fillStyle=ashade(col,-.22);c.beginPath();c.moveTo(3,-33+by);c.lineTo(12,-33+by);c.lineTo(11,-17+by);c.quadraticCurveTo(6,-13.5+by,3,-12.5+by);c.closePath();c.fill();c.beginPath();c.moveTo(-12,-33+by);c.lineTo(12,-33+by);c.lineTo(11,-17+by);c.quadraticCurveTo(0,-11+by,-11,-17+by);c.closePath();
  c.strokeStyle=ashade(col,-.45);c.lineWidth=1.2;c.stroke();
  if(k==='cuero'||k==='c_roble'){c.strokeStyle='rgba(60,30,10,.6)';c.setLineDash([2,2]);c.beginPath();c.moveTo(0,-32+by);c.lineTo(0,-14+by);c.stroke();c.setLineDash([])}
  else{c.strokeStyle='rgba(0,0,0,.22)';c.beginPath();c.moveTo(-10,-25+by);c.lineTo(10,-25+by);c.moveTo(-9,-20+by);c.lineTo(9,-20+by);c.stroke();
@@ -6513,7 +6519,7 @@ function eqList(s){const r=rp(),el=$('#eq-l');if(!el)return;let h='<div class="l
   h+='<p class="soft" style="font-size:12px;margin:4px 0">Los anillos los sueltan los jefes (y a veces los cofres). Rangos: '+RGRK.map(R=>'<b style="color:'+R[1]+'">'+R[0]+'</b>').join(' → ')+'. Puedes llevar 2.</p>';
   if(!rg.length)h+='<p class="soft" style="font-size:13px">Todavía no tienes anillos. ¡Vence jefes en las mazmorras!</p>';
   h+='<div class="eql2" data-notr>'+(cur?'<button data-k="-">✖<span>Quitar</span></button>':'')+rg.map(g=>{const on=(r.re||[]).includes(g.i);return '<button class="'+(cur===g.i?'on':'')+'" data-k="'+g.i+'"'+(on&&cur!==g.i?' style="opacity:.5"':'')+'><canvas width="80" height="80" data-lr="'+g.i+'"></canvas><span style="font-size:10px">'+ringTxt(g)+'</span><span style="color:var(--mint);font-size:10px">'+(cur===g.i?'Equipado':on?'En el otro espacio':'Equipar')+'</span></button>'}).join('')+'</div>'
-   +(rg.length?'<button class="btn alt" id="eq-melt" style="width:100%;margin-top:8px">🔥 Fundir anillos que no uses (por monedas)</button>':'')}
+   +'<button class="btn" id="eq-forge" style="width:100%;margin-top:8px">⚒️ Forjar o fusionar anillos (con botín de mazmorras)</button>'+(rg.length?'<button class="btn alt" id="eq-melt" style="width:100%;margin-top:8px">🔥 Fundir anillos que no uses (por monedas)</button>':'')}
  else if(s==='ac'){h+='<p class="soft" style="font-size:13px">Tus accesorios (gorras, lentes, coronas, alas…) se cambian en tu clóset.</p><button class="btn" id="eq-acc" style="width:100%">🎩 Abrir mis accesorios</button>'}
  el.innerHTML=h;
  el.querySelectorAll('canvas[data-lw]').forEach(c=>drawWIcon(c.getContext('2d'),c.dataset.lw,40,44,1.27));
@@ -6528,6 +6534,7 @@ function eqList(s){const r=rp(),el=$('#eq-l');if(!el)return;let h='<div class="l
   eqFix();hud();scheduleSave();snd(660,.08);openEquip(s)});
  const sh=$('#eq-shop');if(sh)sh.onclick=()=>openArmory();
  const ac=$('#eq-acc');if(ac)ac.onclick=()=>{try{openShop('acc')}catch(e){openShop()}};
+ const fg=$('#eq-forge');if(fg)fg.onclick=()=>openRingForge();
  const ml=$('#eq-melt');if(ml)ml.onclick=()=>{const eq=r.re||[],sel=(r.rg||[]).filter(g=>!eq.includes(g.i));if(!sel.length){toast('Solo tienes los anillos que llevas puestos');return}
   const tot=sel.reduce((a,g)=>a+RGRK[g.r][3],0);open('<span class="tag">🔥 FUNDIR</span><h2 style="margin-top:8px">¿Fundir '+sel.length+' anillo'+(sel.length>1?'s':'')+'?</h2><p class="soft">Se funden los que no llevas puestos y te dan hasta <b>'+tot.toLocaleString('es-MX')+'</b> monedas.</p><button class="btn" id="ml-ok" style="width:100%">Fundir</button><button class="btn alt" id="ml-no" style="width:100%;margin-top:8px">Cancelar</button>');
   $('#ml-no').onclick=()=>openEquip('r0');$('#ml-ok').onclick=()=>{r.rg=(r.rg||[]).filter(g=>eq.includes(g.i));const got=earn(tot,1);eqFix();hud();coin();scheduleSave();toast('🔥 +'+got.toLocaleString('es-MX')+' monedas');openEquip('r0')}}}
@@ -6537,11 +6544,55 @@ function eqList(s){const r=rp(),el=$('#eq-l');if(!el)return;let h='<div class="l
   b.style.cssText='position:absolute;left:10px;top:200px;z-index:6;width:34px;height:34px;border-radius:50%;border:0;background:rgba(28,19,40,.75);color:#fff;font-size:16px;cursor:pointer;display:none';
   b.onclick=e=>{e.stopPropagation();openEquip()};bug.parentElement.append(b)};
  setInterval(()=>{const b=$('#h-eq');if(!b)return add();const bug=document.getElementById('h-bug');const show=registered&&mode==='city'&&!DG&&!FUT&&bug&&getComputedStyle(bug).display!=='none';b.style.display=show?'block':'none'},700)})();
-{const _sr=startRun;startRun=function(){const r=_sr.apply(this,arguments);try{setTimeout(()=>{const d=DG,ov=$('#dg-dash')&&$('#dg-dash').parentElement;if(!d||!ov||$('#dg-sw'))return;const q=rp();if(!q.w2||!WEAP[q.w2])return;
+function addSwapBtn(){const d=DG,ov=$('#dg-dash')&&$('#dg-dash').parentElement;if(!d||!ov||$('#dg-sw'))return;const q=rp();if(!q.w2||!WEAP[q.w2]){const o=(q.weaps||[]).filter(k=>k!==q.weap&&WEAP[k]).sort((a,b)=>WEAP[b][2]-WEAP[a][2])[0];if(!o)return;q.w2=o}
   const b=document.createElement('button');b.id='dg-sw';b.style.cssText='position:absolute;right:206px;bottom:36px;width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.45);background:rgba(42,29,59,.92);color:#fff;font:800 20px Poppins,sans-serif;touch-action:none';b.textContent='🔁';
-  b.addEventListener('pointerdown',e=>{e.preventDefault();const q=rp();if(!q.w2||!WEAP[q.w2])return;const a=q.weap;q.weap=q.w2;q.w2=a;snd(520,.08);try{msg('🔁 '+WEAP[q.weap][0])}catch(_){toast('🔁 '+WEAP[q.weap][0])}scheduleSave()});ov.append(b)},60)}catch(e){}return r}}
+  b.addEventListener('pointerdown',e=>{e.preventDefault();const q=rp();if(!q.w2||!WEAP[q.w2])return;const a=q.weap;q.weap=q.w2;q.w2=a;snd(520,.08);try{msg('🔁 '+WEAP[q.weap][0])}catch(_){toast('🔁 '+WEAP[q.weap][0])}scheduleSave()});ov.append(b)}
+{const _sr=startRun;startRun=function(){const r=_sr.apply(this,arguments);try{setTimeout(addSwapBtn,60)}catch(e){}return r}}
+{const _cs2=coopStart;coopStart=function(){const r=_cs2.apply(this,arguments);try{setTimeout(addSwapBtn,120)}catch(e){}return r}}
 // regalo de bienvenida del Capítulo 1: un anillo raro para que todos prueben la Equipación
 setTimeout(function rw(){try{if(!registered||!uid){setTimeout(rw,4000);return}const g=PG();if((g.x3||{}).rw)return;g.x3=Object.assign({},g.x3||{},{rw:1});ringGive(1,'🎁 Regalo de la Equipación:');setTimeout(()=>{if(!DG&&!FUT)toast('🎒 Nuevo: toca 🎒 para ver tu Equipación')},2600)}catch(e){}},9000);
 
 window.__openEquip=()=>openEquip();
 NEWS.unshift(['2026-11-30','🎒 Equipación y anillos',['Nueva ventana de Equipación (botón 🎒): tu personaje al centro y espacios para cabeza, armadura, botas, 2 armas, escudo, 2 anillos y accesorio.','Las armaduras ahora se ven en tu personaje (peto, hombreras, casco, botas y escudo) y tienen dibujo propio en la tienda.','Segunda arma: cámbiala al instante en la mazmorra con 🔁.','Anillos con rangos (Común → Mítico) que sueltan los jefes y a veces los cofres. ¡Todos reciben un anillo Raro de regalo!','Arreglos: el piso quebradizo se vuelve a armar, compras y guardados más seguros.']]);
+
+// ---------- v100: forjar anillos con el botín de bichos y jefes, y fusionar 3 iguales en uno mejor ----------
+const RFORGE=[[{cola:4,baba:4,ala:2},40],[{hueso:5,ecto:3,veneno:3},150],[{gema:3,esencia:3,cristal:3,diente:1},500],[{nucleo:1,maletin:1,esencia_x:2,gema:5},1500],[{fragmento:2,craneo:1,escama:1,gema:8},4000]];
+const RFUSE=[100,300,900,2500];
+function openRingForge(tp){tp=tp&&RTYP[tp]?tp:'fue';const L=S.loot||{},r=rp(),hv=k=>L[k]|0;
+ const req=o=>Object.entries(o).map(([k,n])=>'<span style="color:'+(hv(k)>=n?'var(--mint)':'#ff7b7b')+'">'+esc(lootNm(k))+' '+hv(k)+'/'+n+'</span>').join(' · ');
+ const okR=i=>Object.entries(RFORGE[i][0]).every(([k,n])=>hv(k)>=n)&&S.coins>=RFORGE[i][1];
+ const cnt=i=>(r.rg||[]).filter(g=>g.r===i&&!(r.re||[]).includes(g.i)).length;
+ open('<span class="tag">⚒️ FORJA DE ANILLOS</span><h2 style="margin-top:8px">Forjar anillos</h2><p class="soft" style="font-size:13px">Usa el botín que sueltan los bichos y jefes. Elige qué tipo de anillo quieres:</p>'
+  +'<div class="row" id="rf-t" style="flex-wrap:wrap;gap:6px">'+Object.entries(RTYP).map(([k,v])=>'<button class="opt'+(k===tp?' sel':'')+'" data-t="'+k+'">'+v[1]+' '+v[2]+'</button>').join('')+'</div>'
+  +'<div class="rk" style="margin-top:8px" data-notr>'+RFORGE.map((f,i)=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><div><b style="color:'+RGRK[i][1]+'">'+RGRK[i][0]+'</b> · +'+RGRK[i][2]+'%<div style="font-size:11px">'+req(f[0])+' · <span style="color:'+(S.coins>=f[1]?'var(--mint)':'#ff7b7b')+'">'+f[1].toLocaleString('es-MX')+' 🪙</span></div></div><button class="btn" data-f="'+i+'" style="min-height:38px;padding:4px 12px"'+(okR(i)?'':' disabled')+'>Forjar</button></div>').join('')+'</div>'
+  +'<div class="lbl" style="margin-top:10px">🔀 Fusionar</div><p class="soft" style="font-size:12px;margin:2px 0 6px">Junta 3 anillos del mismo rango (que no lleves puestos) y sale 1 del rango siguiente, del tipo que elegiste arriba.</p><div class="rk" data-notr>'+RFUSE.map((c,i)=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span>3 × <b style="color:'+RGRK[i][1]+'">'+RGRK[i][0]+'</b> ('+cnt(i)+') → 1 <b style="color:'+RGRK[i+1][1]+'">'+RGRK[i+1][0]+'</b> · '+c.toLocaleString('es-MX')+' 🪙</span><button class="btn alt" data-u="'+i+'" style="min-height:38px;padding:4px 12px"'+(cnt(i)>=3&&S.coins>=c?'':' disabled')+'>Fusionar</button></div>').join('')+'</div>'
+  +'<p class="soft" style="font-size:12px;margin-top:8px">💰 ¿Te sobra botín? También lo puedes vender a otros jugadores en el <b>Mercado</b> (Más → Social).</p>'
+  +'<button class="btn alt" id="rf-x" style="width:100%;margin-top:8px">Volver a la Equipación</button>');
+ $('#rf-t').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openRingForge(b.dataset.t)};
+ $('#rf-x').onclick=()=>openEquip('r0');
+ const mk=rank=>{const q=rp();eqFix();if(!q.rg)q.rg=[];const g={i:rgId(),t:tp,r:rank};q.rg=q.rg.concat([g]);if(!q.re)q.re=[];if(q.re.length<2)q.re=q.re.concat([g.i]);return g};
+ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.f;if(!okR(i))return;if(((rp().rg)||[]).length>=RGMAX){toast('Tienes muchos anillos: funde o fusiona algunos primero');return}b.disabled=true;
+  const ok=await buy(RFORGE[i][1],()=>{const Lo=Object.assign({},S.loot);for(const[k,n]of Object.entries(RFORGE[i][0])){Lo[k]=(Lo[k]|0)-n;if(Lo[k]<=0)delete Lo[k]}S.loot=Lo;mk(i)},'💍 ¡Forjaste un '+RTYP[tp][0]+' '+RGRK[i][0]+'!');openRingForge(tp)});
+ document.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.u;const q=rp(),eq=q.re||[],use=(q.rg||[]).filter(g=>g.r===i&&!eq.includes(g.i)).slice(0,3);if(use.length<3)return;b.disabled=true;
+  const ids=use.map(g=>g.i);const ok=await buy(RFUSE[i],()=>{const q2=rp();q2.rg=(q2.rg||[]).filter(g=>!ids.includes(g.i));mk(i+1)},'🔀 ¡Fusionaste un '+RTYP[tp][0]+' '+RGRK[i+1][0]+'!');openRingForge(tp)})}
+window.__openRingForge=openRingForge;
+
+// ---------- v100: una sola sesión activa por cuenta (si la abres en otro aparato, aquí se pausa para no mezclar el progreso) ----------
+(()=>{let armed=false,on=false;const start=()=>{if(on)return;if(!rdb||!uid||!registered){setTimeout(start,3000);return}on=true;
+ try{rOnValue(rRef(rdb,'on/'+uid+'/s'),x=>{const v=x.val();if(v===SID){armed=true;return}if(armed&&v&&v!==SID&&!SESPAUSE){SESPAUSE=true;clearTimeout(saveTimer);
+  const o=document.createElement('div');o.id='ses-ov';o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(12,8,20,.88);display:flex;align-items:center;justify-content:center;padding:20px';
+  o.innerHTML='<div style="background:#2a1d3b;border-radius:20px;padding:22px;max-width:360px;text-align:center;color:#fff;font-family:Poppins,sans-serif"><div style="font-size:46px">📱</div><h2 style="margin:6px 0">Abriste tu cuenta en otro lado</h2><p style="opacity:.85;font-size:14px">Para que no se mezcle ni se pierda tu progreso, aquí se pausó. Tu personaje sigue guardado.</p><button class="btn" id="ses-go" style="width:100%">Jugar aquí</button></div>';
+  document.body.append(o);$('#ses-go').onclick=()=>location.reload()}})}catch(e){}};setTimeout(start,4000)})();
+// ---------- v100: indicador de guardado ----------
+function saveBadge(ok){let b=$('#sv-b');if(!b){b=document.createElement('div');b.id='sv-b';b.style.cssText='position:fixed;left:50%;top:104px;transform:translateX(-50%);z-index:40;pointer-events:none;background:rgba(20,12,32,.6);color:#fff;border-radius:10px;padding:3px 9px;font:700 11px Poppins,sans-serif;opacity:0;transition:opacity .4s';document.body.append(b)}
+ b.textContent=ok?'☁️ Guardado':'☁️ Guardando…';b.style.color=ok?'#bff5df':'#ffd27a';b.style.opacity='1';clearTimeout(saveBadge.t);if(ok)saveBadge.t=setTimeout(()=>{b.style.opacity='0'},1600)}
+// ---------- v100: pantalla completa (Android y PC) y app en iPhone ----------
+(()=>{const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+ const can=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)&&!iOS;
+ const add=()=>{const bug=document.getElementById('h-bug');if($('#h-fs')||!bug||!bug.parentElement)return;if(!can&&!(iOS&&!standalone))return;const b=document.createElement('button');b.id='h-fs';b.textContent='⛶';b.title='Pantalla completa';
+  b.style.cssText='position:absolute;left:10px;top:240px;z-index:6;width:34px;height:34px;border-radius:50%;border:0;background:rgba(28,19,40,.75);color:#fff;font-size:17px;cursor:pointer;display:none';
+  b.onclick=e=>{e.stopPropagation();if(can){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const el=d.documentElement;const pr=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});if(pr&&pr.then)pr.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait').catch(()=>{})}catch(_){}}).catch(()=>toast('Tu navegador no dejó poner pantalla completa'))}}
+   else open('<span class="tag">📱 IPHONE</span><h2 style="margin-top:8px">Juega en pantalla completa</h2><p>En iPhone se hace instalando el juego como app:</p><ol style="text-align:left;line-height:1.7"><li>Abre el juego en <b>Safari</b>.</li><li>Toca el botón de <b>compartir</b> (el cuadrito con flecha ⬆️).</li><li>Elige <b>“Agregar a pantalla de inicio”</b>.</li><li>Abre el juego desde el ícono nuevo: ¡sin barra del navegador!</li></ol>')};
+  bug.parentElement.append(b)};
+ setInterval(()=>{const b=$('#h-fs');if(!b)return add();const bug=document.getElementById('h-bug');b.style.display=registered&&mode==='city'&&!DG&&!FUT&&bug&&getComputedStyle(bug).display!=='none'?'block':'none'},800)})();
+NEWS.unshift(['2026-11-30','⛶ Pantalla completa, anillos forjados y más',['Botón ⛶ para jugar en pantalla completa (Android y PC). En iPhone te explica cómo instalar el juego como app.','Forja de anillos: usa el botín de bichos y jefes para forjar el anillo que quieras, o fusiona 3 iguales en uno de mejor rango.','Ya no se puede pegar ni recibir golpes a través de las paredes de las mazmorras.','Botón 🔁 para cambiar de arma en todas las mazmorras (también en cooperativo).','Si abres tu cuenta en otro aparato, el anterior se pausa para no mezclar tu progreso.','Nuevo indicador ☁️ Guardado.']]);
