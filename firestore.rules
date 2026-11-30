@@ -24,12 +24,12 @@ service cloud.firestore {
     }
     function rpg0() { return {'lvl':1,'xp':0,'sp':0,'fue':0,'vel':0,'def':0,'vid':0,'weap':'escoba','armr':'ropa','weaps':['escoba'],'armrs':['ropa']}; }
     function validRpg(r, o) {
-      return r.lvl >= o.lvl && r.lvl - o.lvl <= 3 && r.lvl <= 200 && r.xp >= 0
+      return r.lvl >= o.lvl && r.lvl - o.lvl <= 40 && r.lvl <= 200 && r.xp >= 0
         && r.sp >= 0 && r.fue >= 0 && r.vel >= 0 && r.def >= 0 && r.vid >= 0
         && r.get('sue', 0) >= 0 && r.get('rec', 0) >= 0
         && r.fue + r.vel + r.def + r.vid + r.get('sue', 0) + r.get('rec', 0) + r.sp <= (r.lvl - 1) * 3
-        && (r.weaps == o.weaps || (r.weaps.size() <= 60 && r.weaps.hasAll(o.weaps)))
-        && (r.armrs == o.armrs || (r.armrs.size() <= 12 && r.armrs.hasAll(o.armrs)))
+        && (r.weaps == o.weaps || (r.weaps.size() <= 150 && r.weaps.hasAll(o.weaps)))
+        && (r.armrs == o.armrs || (r.armrs.size() <= 60 && r.armrs.hasAll(o.armrs)))
         && r.weap in r.weaps && r.armr in r.armrs
         && (r.get('sk', []) == o.get('sk', []) || (r.get('sk', []).size() <= 12 && r.get('sk', []).hasAll(o.get('sk', []))))
         && r.get('eq', []).size() <= 3;
@@ -57,18 +57,22 @@ service cloud.firestore {
       let ne = n.cearn;
       let co = n.get('cov', 0);
       let oco = nday == oday ? o.get('cov', 0) : 0;
+      let base = nday == oday ? o.get('cearn', 0) : 0;
+      // lo ganado jugando en este guardado y lo gastado (puede haber las dos cosas en un mismo guardado)
+      let earned = ne + co - base - oco;
+      let spent = earned - gain;
       return n.coins is int && n.coins >= 0 && nday is int && ne is int && nday >= oday
         && request.time.toMillis() < (nday + 2) * 86400000
         && (nday == oday || nday * 86400000 <= request.time.toMillis())
         && (!('paidSeen' in ak) || (seen is int && seen >= o.get('paidSeen', 0) && seen <= o.get('paid', 0)))
         && gain <= 600
         && co is int && co >= oco && co <= 3000 && ne >= (nday == oday ? o.get('cearn', 0) : 0)
-        && ne + co == (nday == oday ? o.get('cearn', 0) : 0) + oco + (gain > 0 ? gain : 0)
+        && earned >= 0 && spent >= 0
         && (ne <= 1580 || ne == (nday == oday ? o.get('cearn', 0) : 0) || capOk(ne, nr.lvl, n.owned))
         && ((gain >= 0 && !ak.hasAny(['owned','furn','pet','fam','pacc','veh','cp','rd'])
               && (!('nets' in ak) || n.get('nets', 0) <= o.get('nets', 0) + (nday != oday ? 3 : 0))
               && (!('rpg' in ak) || (nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size() && nr.get('sk', []).size() == orr.get('sk', []).size())))
-            || purchasesOk(n, o, gain < 0 ? 0 - gain : 0, nr, orr, nday != oday, ak));
+            || purchasesOk(n, o, spent, nr, orr, nday != oday, ak));
     }
 
     // Compras: una sola por guardado (un objeto que no está en la lista de precios no se puede agregar)
@@ -163,14 +167,14 @@ service cloud.firestore {
 
     function extras2Ok(n, o, ak) {
       return (!('tit' in ak) || n.tit.size() <= 12)
-        && (!('veh' in ak) || (n.veh.size() <= 5 && n.veh.hasAll(o.get('veh', []))))
+        && (!('veh' in ak) || (n.veh.size() <= 10 && n.veh.hasAll(o.get('veh', []))))
         && (!('vh' in ak) || n.vh.size() <= 12)
         && (!('rd' in ak) || (n.rd.keys().hasOnly(['s','u','m']) && n.rd.get('s', 0) >= 0 && n.rd.get('u', 0) >= 0 && n.rd.get('m', 0) >= 0 && n.rd.get('m', 0) <= 99))
-        && (!('pxp' in ak) || (n.pxp >= o.get('pxp', 0) && n.pxp - o.get('pxp', 0) <= 20000))
-        && (!('pcl' in ak) || n.pcl.size() <= 60)
+        && (!('pxp' in ak) || (n.pxp >= o.get('pxp', 0) && n.pxp - o.get('pxp', 0) <= 100000))
+        && (!('pcl' in ak) || n.pcl.size() <= 150)
         && (!('afk' in ak) || (n.afk is string && n.afk.size() <= 80))
         && (!('tr' in ak) || n.tr == '' || n.tr in n.get('prem', []) || n.tr in n.owned)
-        && (!('cp' in ak) || (n.cp.size() <= 12 && n.cp.hasAll(o.get('cp', []))))
+        && (!('cp' in ak) || (n.cp.size() <= 30 && n.cp.hasAll(o.get('cp', []))))
         && (!('cpo' in ak) || n.cpo == '' || n.cpo in n.get('cp', []) || ('pet_' + n.cpo) in n.get('prem', []));
     }
 
@@ -185,12 +189,12 @@ service cloud.firestore {
       let orr = o.get('rpg', rpg0());
       // solo se revisa a fondo lo que cambió en este guardado (límite de 1,000 operaciones por petición)
       let ak = n.diff(o).affectedKeys();
-      return !ak.hasAny(['paid','prem','name','nameLower','barrio','created']) && n.size() <= 56
+      return !ak.hasAny(['paid','prem','name','nameLower','barrio','created']) && n.size() <= 64
         && n.updated == request.time
         && request.time > o.updated + duration.value(3, 's')
         && (!('pts' in ak) || (n.pts is int && n.pts > o.pts && n.pts - o.pts <= 150 && request.time > o.updated + duration.value(10, 's')))
         && (!('best' in ak) || (n.best is int && n.best >= 0 && n.best <= 5))
-        && (!ak.hasAny(['look','owned']) || (n.owned.size() <= 80 && n.owned.hasAll(o.owned)
+        && (!ak.hasAny(['look','owned']) || (n.owned.size() <= 200 && n.owned.hasAll(o.owned)
             && n.look.size() <= 8 && n.look.keys().hasOnly(['skin','shirt','hair','hcol','acc','sex','pants','sk']) && n.look.acc in n.owned
             && (n.look.get('sk', '') == '' || n.look.sk in n.owned)))
         && (!ak.hasAny(['job','jx','pacc','bichos','buddy','nets','dex','plot','pet']) || extrasOk(n, o, ak))
@@ -202,9 +206,9 @@ service cloud.firestore {
         && (!('furn' in ak) || (n.furn is list && n.furn.size() <= 80))
         && (!('pet' in ak) || n.pet == null || validPet(n.pet))
         && (!('rpg' in ak) || nr == rpg0() || validRpg(nr, orr))
-        && (!('loot' in ak) || (n.loot is map && n.loot.size() <= 120))
+        && (!('loot' in ak) || (n.loot is map && n.loot.size() <= 400))
         && (!('fam' in ak) || (n.fam is string && n.fam.size() <= 40))
-        && (!('pg' in ak) || (n.pg is map && n.pg.size() <= 32 && n.pg.keys().hasOnly(['tl','up','bz','rel','sp','sty','sq','rz','rs','twc','dly','rch','shp','nav','btd','blg','egg','fsh','frm','car','vt','bcp','ck','bwk','wd','tut','x1','x2','x3','tmp']) && n.pg.get('rel', {}).size() <= 24 && n.pg.get('bz', []).size() <= 40))
+        && (!('pg' in ak) || (n.pg is map && n.pg.size() <= 32 && n.pg.keys().hasOnly(['tl','up','bz','rel','sp','sty','sq','rz','rs','twc','dly','rch','shp','nav','btd','blg','egg','fsh','frm','car','vt','bcp','ck','bwk','wd','tut','x1','x2','x3','tmp']) && n.pg.get('rel', {}).size() <= 24 && n.pg.get('bz', []).size() <= 200))
         && (!ak.hasAny(['coins','cday','cearn','cov','paidSeen','owned','furn','pet','fam','pacc','nets','veh','rd','cp','rpg']) || economyOk(n, o, nr, orr, ak));
     }
 
@@ -216,8 +220,8 @@ service cloud.firestore {
       let oplot = o.get('plot', '');
       return (!ak.hasAny(['job','jx']) || (n.get('job', '') is string && n.get('jx', {}) is map && n.get('jx', {}).size() <= 10))
         && (!('pacc' in ak) || (pa is list && pa.size() <= 10 && pa.hasAll(o.get('pacc', []))))
-        && (!('bichos' in ak) || (n.bichos is list && n.bichos.size() <= 150 && n.bichos.size() - o.get('bichos', []).size() <= 3))
-        && (!ak.hasAny(['dex','buddy']) || (n.get('dex', []).size() <= 40 && n.get('buddy', '').size() <= 10))
+        && (!('bichos' in ak) || (n.bichos is list && n.bichos.size() <= 150 && n.bichos.size() - o.get('bichos', []).size() <= 30))
+        && (!ak.hasAny(['dex','buddy']) || (n.get('dex', []).size() <= 120 && n.get('buddy', '').size() <= 10))
         && (!('nets' in ak) || (n.nets is int && n.nets >= 0 && n.nets <= 999))
         && (!ak.hasAny(['pet','pacc']) || pet == null || pet.get('acc', '') == '' || pet.get('acc', '') in pa)
         && (!('plot' in ak) || plot == oplot || (oplot == '' && plot is string

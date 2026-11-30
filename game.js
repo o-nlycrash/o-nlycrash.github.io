@@ -350,7 +350,7 @@ let lastWrite=0, saveTimer=null, saving=null, prevPts=0;
 let dirty=false;
 // SV = lo último que el servidor ya aceptó (para no mandar más de lo que permiten las reglas en un solo guardado)
 let SV=null,saveFails=0,saveRep=0;
-function svSet(v){SV={coins:v.coins|0,paidSeen:v.paidSeen||0,cearn:v.cearn||0,cov:v.cov||0,cday:v.cday||0,pts:v.pts||0}}
+function svSet(v){SV={coins:v.coins|0,paidSeen:v.paidSeen||0,cearn:v.cearn||0,cov:v.cov||0,cday:v.cday||0,pts:v.pts||0,bl:Array.isArray(v.bichos)?v.bichos.length:(SV&&SV.bl!=null?SV.bl:null)}}
 const gapNeeded=()=>Math.max(0,(S.pts>prevPts?12000:4500)-(Date.now()-lastWrite));
 function buildD(){return {look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),...(pgOut()?{pg:pgOut()}:{}),}}
 // copia de seguridad en este aparato: si el juego se cierra o el celular lo mata antes de guardar, se recupera al volver a entrar
@@ -358,9 +358,15 @@ let bakT=0;
 function backupNow(){if(!registered||!uid)return;try{dayRoll();localStorage.setItem('oc-pend-'+uid,JSON.stringify({t:Date.now(),d:buildD()}));bakT=Date.now()}catch(_){}}
 function scheduleSave(){dirty=true;if(Date.now()-bakT>4000)backupNow();clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(e=>{window.__saveErr=String(e&&e.stack||e).slice(0,600);console.warn('save',e)}),gapNeeded()+50)}
 // las reglas solo aceptan hasta 600 monedas ganadas y 150 puntos por guardado: si juntaste más, se sube en partes
-function splitD(D){if(!SV)return false;let more=false;const same=D.cday===SV.cday,bE=same?SV.cearn:0,bC=same?SV.cov:0,paidD=(D.paidSeen||0)-SV.paidSeen,gain=D.coins-SV.coins-paidD;
- if(gain>600){const dE=D.cearn-bE,dC=(D.cov||0)-bC;if(dE>=0&&dC>=0&&dE+dC===gain){const e=Math.min(dE,600),c=Math.min(dC,600-e);D.cearn=bE+e;D.cov=bC+c;D.coins=SV.coins+paidD+e+c;more=true}}
+function splitD(D){if(!SV)return false;let more=false;const same=D.cday===SV.cday,bE=same?SV.cearn:0,bC=same?SV.cov:0,paidD=(D.paidSeen||0)-SV.paidSeen;
+ // si este aparato quedó desfasado del servidor (contadores del día por debajo o monedas de más), se corrige para que el guardado no se rechace
+ if(D.cday<SV.cday){D.cday=S.cday=SV.cday;D.cearn=S.cearn=SV.cearn;D.cov=S.cov=SV.cov}
+ else{if(D.cearn<bE)D.cearn=S.cearn=bE;if((D.cov||0)<bC)D.cov=S.cov=bC}
+ {const ern=(D.cearn-(D.cday===SV.cday?SV.cearn:0))+((D.cov||0)-(D.cday===SV.cday?SV.cov:0));if(D.coins-SV.coins-paidD>ern){D.coins=S.coins=Math.max(0,SV.coins+paidD+ern);try{hud()}catch(_){}}}
+ const gain=D.coins-SV.coins-paidD;
+ if(gain>600){const dE=D.cearn-bE,dC=(D.cov||0)-bC,sp=dE+dC-gain;if(dE>=0&&dC>=0&&sp>=0){const e=Math.min(dE,600+sp),c=Math.min(dC,600+sp-e);D.cearn=bE+e;D.cov=bC+c;D.coins=SV.coins+paidD+e+c-sp;more=true}}
  if(D.pts-SV.pts>150){D.pts=SV.pts+150;more=true}
+ if(SV.bl!=null&&Array.isArray(D.bichos)&&D.bichos.length>SV.bl+25){D.bichos=D.bichos.slice(0,SV.bl+25);more=true}
  return more}
 function saveReport(e,D){if(saveRep>=1||!uid)return;saveRep++;try{const ks=SV?Object.keys(D).filter(k=>['coins','cearn','cov','cday','paidSeen','pts'].includes(k)).map(k=>k+':'+(SV[k]??'-')+'→'+D[k]).join(' '):'sinSV';
  addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'guardado',txt:('Error al guardar ('+(e&&e.code||'')+'): '+String(e&&e.message||e)).slice(0,600),img:'',info:('v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' · '+ks+' · nivel '+(rp().lvl)+' · fallos '+saveFails).slice(0,300),obj:'',on:'',msgs:'',t:serverTimestamp()}).catch(()=>{})}catch(_){}}
@@ -371,9 +377,28 @@ async function doSave(){if(!registered||!uid)return;while(saving){try{await savi
   .then(()=>{lastWrite=Date.now();prevPts=D.pts;svSet(D);saveFails=0;window.__saveErr='';if(more){dirty=true;scheduleSave()}else if(!dirty){try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}})
   .catch(e=>{console.warn(e);dirty=true;saveFails++;backupNow();window.__saveErr=String(e&&e.code||e).slice(0,200);
    if(saveFails===2)toast('No se pudo guardar, reintentando…');
-   if(e&&e.code==='permission-denied'){if(saveFails>=3)saveReport(e,D);getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),Math.max(lastWrite,tms(v.updated)));srvMerge(v)}}).catch(()=>{})}
+   if(e&&e.code==='permission-denied'){if(saveFails>=3)saveReport(e,D);if(saveFails>=2)setTimeout(()=>rescueSave().catch(()=>{}),600);getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),Math.max(lastWrite,tms(v.updated)));srvMerge(v)}}).catch(()=>{})}
    setTimeout(scheduleSave,Math.min(30000,6000*saveFails));throw e}).finally(()=>{saving=null});
  return saving}
+// rescate: si el guardado completo se rechaza, se sube por partes (lo que sí pasa queda guardado) y se avisa qué parte falló
+let rescT=0,rescOn=false;
+const ECOK=['coins','cday','cearn','cov','paidSeen','owned','furn','pet','fam','pacc','nets','veh','vh','rd','cp','cpo','rpg','loot','look','tr','pcl','energy'];
+// sube solo algunas partes del personaje (las demás se quedan pendientes); devuelve true si el servidor las aceptó
+async function saveKeys(ks,bad){if(!registered||!uid)return true;while(saving){try{await saving}catch(_){}}dayRoll();const D=buildD();splitD(D);const o={};ks.forEach(k=>{if(k in D)o[k]=D[k]});if(!Object.keys(o).length)return true;
+ const w=Math.max(0,3600-(Date.now()-lastWrite));if(w)await new Promise(r=>setTimeout(r,w));
+ try{await updateDoc(doc(db,'players',uid),{...o,updated:serverTimestamp()});lastWrite=Date.now();if('pts' in o)prevPts=o.pts;if('coins' in o){const p=SV?SV.pts:0;svSet(Object.assign({},SV||{},o));SV.pts='pts' in o?o.pts:p}else if('pts' in o&&SV)SV.pts=o.pts;return true}
+ catch(e){lastWrite=Date.now();if(bad)bad.push({ks,o});return false}}
+async function rescueSave(force){if(rescOn||!registered||!uid||(!force&&Date.now()-rescT<90000))return;rescOn=true;rescT=Date.now();const bad=[];
+ try{while(saving){try{await saving}catch(_){}}
+  const ref=doc(db,'players',uid),G=[ECOK,['pts','best','st','pvp','tit','pxp','afk'],['pg'],['bichos','dex','buddy','job','jx','plot'],['stats','eday']];
+  const one=ks=>saveKeys(ks,bad);
+  for(const g of G){const ok=await one(g);if(!ok&&g[0]==='coins'){bad.pop();// separa nivel/arma del resto de la economía
+    const ok2=await one(g.filter(k=>k!=='rpg'&&k!=='loot'));const ok3=await one(['rpg','loot']);if(ok2&&ok3)continue}}
+  const x=await getDoc(ref);let v=null;if(x.exists()){v=x.data();svSet(v);srvMerge(v)}
+  if(!bad.length){saveFails=0;dirty=false;try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}scheduleSave();return}
+  for(const b of bad.slice(0,3)){const sv={};b.ks.forEach(k=>{if(v&&k in v)sv[k]=v[k]});
+   addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'guardado2',txt:('Parte rechazada: '+b.ks.join(',')).slice(0,600),img:'',info:'v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' nivel '+rp().lvl,obj:('enviado '+JSON.stringify(b.o)).slice(0,20000),on:('servidor '+JSON.stringify(sv,(k,val)=>val&&val.seconds!==undefined&&val.nanoseconds!==undefined?'ts':val)).slice(0,20000),msgs:'',t:serverTimestamp()}).catch(()=>{})}
+ }finally{rescOn=false}}
 // guarda ya todo lo pendiente (respetando el tiempo mínimo entre guardados; si hay que subirlo en partes, sigue hasta terminar)
 async function flushSave(force){clearTimeout(saveTimer);while(saving){try{await saving}catch(e){}}if(!dirty&&!force)return;
  let n=0;do{clearTimeout(saveTimer);const w=gapNeeded();if(w>0)await new Promise(r=>setTimeout(r,w+80));await doSave()}while(dirty&&++n<8)}
@@ -406,8 +431,10 @@ async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu com
  if(S.coins<price){toast('Te faltan '+(price-S.coins).toLocaleString('es-MX')+' monedas');snd(200,.15,'sawtooth');return false}
  if(price>0&&!(await buyConfirm(price,okMsg)))return false;
  buying=true;const bak=JSON.stringify({coins:S.coins,owned:S.owned,furn:S.furn,pet:S.pet,fam:S.fam,rpg:S.rpg,look:S.look,pacc:S.pacc,nets:S.nets,energy:S.energy,veh:S.veh,vh:S.vh,rd:S.rd,pcl:S.pcl,cp:S.cp,cpo:S.cpo});
- try{if(dirty||Date.now()-lastWrite<3500)toast('Guardando…');await flushSave();S.coins-=price;apply();hud();await flushSave(true);coin();if(okMsg)toast(okMsg);return true}
- catch(e){Object.assign(S,JSON.parse(bak));hud();try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}toast('No se pudo completar la compra. Intenta otra vez');return false}
+ try{if(dirty||Date.now()-lastWrite<3500)toast('Guardando…');let pre=true;try{await flushSave()}catch(_){pre=false}
+  if(!pre&&!(await saveKeys(ECOK)))throw new Error('eco');
+  S.coins-=price;apply();hud();if(!(await saveKeys(ECOK)))throw new Error('compra');scheduleSave();coin();if(okMsg)toast(okMsg);return true}
+ catch(e){window.__buyErr=String(e&&e.stack||e).slice(0,300);Object.assign(S,JSON.parse(bak));hud();try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}toast('No se pudo completar la compra. Intenta otra vez');return false}
  finally{buying=false}}
 const waitSaved=()=>new Promise(r=>{const ck=()=>{if(!saving&&S.pts===prevPts)r();else setTimeout(ck,300)};ck()});
 
@@ -1108,10 +1135,10 @@ function swing(){const d=DG,p=d.p,st=d.st;if(d.pb){pbFire();return}if(p.cd>0)ret
  const w=WEAP[rp().weap]||WEAP.escoba;
  if(w[6]==='r'){if(d.aim!=null)p.face=d.aim;else if(tgt)p.face=Math.atan2(tgt.y-p.y,tgt.x-p.x);fire(w);return}
  if(d.aim!=null)p.face=d.aim;else if(tgt&&best<st.range+tgt.r+90)p.face=Math.atan2(tgt.y-p.y,tgt.x-p.x);
- if(w[7]==='stun'){snd(160,.2,'square',.07);d.shake=8;d.fx.push({ring:1,x:p.x,y:p.y-10,t:0,col:w[5]});d.en.forEach(e=>{const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;if(dist>st.range+e.r+20)return;const crit=Math.random()<st.crit,v=st.dmg*(crit?2:1)*(.9+Math.random()*.2);e.hp-=v;e.hit=.12;e.stun=.8;e.kb=.1;e.vx=dx/dist*300;e.vy=dy/dist*300;dmgNum(e.x,e.y-e.r-10,v,crit?'#ffc94d':'#fff');elemHit(e,w,v)});return}
+ if(w[7]==='stun'){snd(160,.2,'square',.07);d.shake=8;d.fx.push({ring:1,x:p.x,y:p.y-10,t:0,col:w[5]});d.en.forEach(e=>{const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;if(dist>st.range+e.r+20)return;if(d.path&&wallBetween(p,e))return;const crit=Math.random()<st.crit,v=st.dmg*(crit?2:1)*(.9+Math.random()*.2);e.hp-=v;e.hit=.12;e.stun=.8;e.kb=.1;e.vx=dx/dist*300;e.vy=dy/dist*300;dmgNum(e.x,e.y-e.r-10,v,crit?'#ffc94d':'#fff');elemHit(e,w,v)});return}
  const arc=w[7]==='wide'||w[7]==='wind'?1.9:1.15,kbv=w[7]==='kb'?820:w[7]==='wind'?1150:420;if(w[7]==='wind')for(let i=0;i<10;i++){const a=p.face+(Math.random()-.5)*2.4;d.fx.push({x:p.x,y:p.y-10,vx:Math.cos(a)*520,vy:Math.sin(a)*520,t:0,col:'#c8ffe4'})}
  snd(420,.06,'triangle',.05);
- d.en.forEach(e=>{const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy);if(dist>st.range+e.r)return;let da=Math.atan2(dy,dx)-p.face;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>arc&&dist>e.r+10)return;
+ d.en.forEach(e=>{const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy);if(dist>st.range+e.r)return;if(d.path&&wallBetween(p,e))return;let da=Math.atan2(dy,dx)-p.face;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>arc&&dist>e.r+10)return;
   const crit=Math.random()<st.crit,v=st.dmg*(crit?2:1)*(.9+Math.random()*.2);e.hp-=v;e.hit=.12;e.kb=.12;e.vx=dx/dist*kbv;e.vy=dy/dist*kbv;dmgNum(e.x,e.y-e.r-10,crit?v:v,crit?'#ffc94d':'#fff');
   DG.p.weapon=rp().weap;elemHit(e,w,v)})}
 function fire(w){const d=DG,p=d.p,st=d.st,a=p.face,sp={piedra:620,bumeran:460,flecha:760,shuriken:560,virote:860,magia:420,bomba:430,rayo:1100,pint:700,laser:1300,esc:760,blast:900,plasma:1500}[w[7]]||600;
@@ -6351,3 +6378,9 @@ setTimeout(async()=>{try{if(!rdb||!uid||Math.random()>.35)return;const lim=Date.
   const bu=document.getElementById('h-bug');if(bu){bu.style.bottom='auto';bu.style.top=(y+6)+'px';bu.style.width=bu.style.height='34px';bu.style.fontSize='16px';if(vis(bu))y=bu.getBoundingClientRect().bottom-app.top}
   const vq=document.getElementById('vehq');if(vq&&vis(vq)){vq.style.bottom='auto';vq.style.left='8px';vq.style.top=(y+6)+'px'}}catch(e){}};
  setInterval(lay,400);addEventListener('resize',lay)})();
+
+// ---------- no se puede pegar a través de las paredes de las mazmorras tipo camino ----------
+function wallBetween(a,b){const P=DG&&DG.path;if(!P)return false;const L=P.solid||pathSolid(P);for(const R of L){if(segRect(a.x,a.y-10,b.x,b.y,R))return true}return false}
+// ---------- armas de la expansión: en la Armería no salen "a 0 monedas", llevan a la expansión ----------
+{const _oa2=openArmory;openArmory=function(){const r=_oa2.apply(this,arguments);try{const own=k=>(rp().weaps||[]).includes(k)||(rp().armrs||[]).includes(k);
+ document.querySelectorAll('#wc button[data-k^="n_"]').forEach(b=>{if(own(b.dataset.k))return;const nb=document.createElement('button');nb.className='btn';nb.style.cssText='background:linear-gradient(90deg,#ff4fd8,#8a5cff)';nb.textContent='🔦 Solo en la expansión';nb.onclick=e=>{e.stopPropagation();try{__openNoche()}catch(_){}};b.replaceWith(nb)})}catch(e){}return r}}
