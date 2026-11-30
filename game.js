@@ -2561,9 +2561,9 @@ function openChat(tab,dm,dmName){CHAT.tab=tab||CHAT.tab||'g';if(dm!==undefined)C
  SH.querySelector('.x').addEventListener('click',()=>{CHAT.open=0;chatStopDm()});chatRender();chatBadge()}
 function chatInput(to,toName){const el=$('#ch-in');if(!el)return;el.innerHTML='<div class="row" style="margin:0;flex-wrap:nowrap"><input id="ch-m" maxlength="140" autocomplete="off" placeholder="'+(to?'Mensaje para '+esc(toName||''):'Escribe a todos…')+'" style="flex:1"><button class="btn" id="ch-s" style="min-height:44px;padding:4px 16px">➤</button></div>';
  const send=async()=>{const i=$('#ch-m');if(!i||!i.value.trim())return;const v=i.value;i.value='';if(!await chatSend(v,to,toName))i.value=v;i.focus()};$('#ch-s').onclick=send;$('#ch-m').onkeydown=e=>{if(e.key==='Enter')send()}}
-const bubble=(v,mine,pv)=>'<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin:4px 0"><div style="max-width:80%;background:'+(pv?(mine?'#7a5cff':'#1c2740'):(mine?'var(--coral,#ff5d5d)':'#1a1226'))+';border-radius:14px;padding:6px 10px'+(pv&&!mine?';border:1px solid rgba(127,231,255,.35)':'')+'"><div style="font-size:11px;font-weight:800;color:'+(mine?'#fff':pv?'#7fe7ff':'var(--gold)')+';cursor:pointer" data-u="'+v.u+'" data-n="'+esc(v.n)+'">'+(v.lv?'Nv'+v.lv+' · ':'')+esc(v.n)+'</div><div style="font-size:14px;word-break:break-word">'+esc(v.m)+'</div></div></div>';
+const bubble=(v,mine,pv)=>'<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin:4px 0"><div style="max-width:80%;background:'+(pv?(mine?'#7a5cff':'#1c2740'):(mine?'var(--coral,#ff5d5d)':'#1a1226'))+';border-radius:14px;padding:6px 10px'+(pv&&!mine?';border:1px solid rgba(127,231,255,.35)':'')+'"><div style="font-size:11px;font-weight:800;color:'+(mine?'#fff':pv?'#7fe7ff':'var(--gold)')+';cursor:pointer" data-u="'+v.u+'" data-n="'+esc(v.n)+'">'+(v.lv?'Nv'+v.lv+' · ':'')+esc(v.n)+(v.t?'<span style="opacity:.6;font-weight:600;margin-left:6px">'+chatTime(v.t)+'</span>':'')+'</div>'<div style="font-size:14px;word-break:break-word">'+esc(v.m)+'</div></div></div>';
 function chatRender(){const b=$('#ch-b');if(!b)return;chatTheme(CHAT.tab!=='g');
- if(CHAT.tab==='g'){const GG=CHAT.g.filter(v=>!muted(v.u));b.innerHTML=GG.length?GG.map(v=>bubble(v,v.u===uid)).join(''):'<p class="soft">Nadie ha escrito todavía. ¡Saluda!</p>';b.scrollTop=b.scrollHeight;chatInput();
+ if(CHAT.tab==='g'){const GG=CHAT.g.filter(v=>!muted(v.u)&&(!v.t||Date.now()-v.t<864e5));b.innerHTML=GG.length?GG.map(v=>bubble(v,v.u===uid)).join(''):'<p class="soft">Nadie ha escrito todavía. ¡Saluda!</p>';b.scrollTop=b.scrollHeight;chatInput();
   b.onclick=e=>{const n=e.target.closest('[data-u]');if(n&&n.dataset.u!==uid)openChat('p',n.dataset.u,n.dataset.n)};return}
  if(CHAT.dm){chatDm();return}
  const L=Object.entries(CHAT.ib||{}).filter(([k,x])=>x&&x.t).sort((a,b)=>b[1].t-a[1].t);
@@ -3628,7 +3628,7 @@ function buffTick(dt){const d=DG;if(!d||!d.buffs)return;d.buffs.forEach(b=>{b.t-
  const el=$('#dg-buff');const txt=d.buffs.map(b=>b.ic+Math.ceil(b.t)).join(' ');if(!el){if(!txt)return;const e=document.createElement('div');e.id='dg-buff';e.style.cssText='position:absolute;top:40px;left:10px;font:800 13px Poppins;color:#fff;text-shadow:0 2px 4px #000;pointer-events:none';d.ov.append(e)}else el.textContent=txt}
 
 // ======================= GUÍA DEL JUEGO (se arma sola con los datos del juego) =======================
-function openGuide(tab){tab=tab||'inicio';const T=[['inicio','🏁 Empezar'],['mazmorras','⚔️ Mazmorras'],['materiales','⛏️ Materiales'],['taller','🔨 Taller'],['armas','🗡️ Armas'],['pociones','🧪 Pociones'],['vacio','🌀 El Vacío'],['historias','💞 Historias'],['razas','🧬 Razas'],['ciudad','🏙️ Ciudad'],['eventos','📅 Eventos']];
+function openGuide(tab){tab=tab||'inicio';const T=[['inicio','🏁 Empezar'],['mazmorras','⚔️ Mazmorras'],['materiales','⛏️ Materiales'],['taller','🔨 Taller'],['armas','🗡️ Armas'],['pociones','🧪 Pociones'],['vacio','🌀 El Vacío'],['historias','💞 Historias'],['razas','🧬 Razas'],['ciudad','🏙️ Ciudad'],['vocaciones','💼 Vocaciones'],['bichos','🐛 Bichos'],['pase','🎟️ Pase'],['secretos','🔍 Secretos'],['eventos','📅 Eventos']];
  open('<span class="tag">📖 GUÍA</span><h2 style="margin-top:8px">Cómo funciona todo</h2><div class="row" id="gu-t" style="flex-wrap:wrap">'+T.map(([k,n])=>'<button class="opt'+(k===tab?' sel':'')+'" data-t="'+k+'">'+n+'</button>').join('')+'</div><div id="gu-b"></div>');
  $('#gu-t').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openGuide(b.dataset.t)};
  const R=(a,b,c)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr);align-items:start"><span style="font-size:20px">'+a+'</span><span><b>'+b+'</b><div class="soft" style="font-size:12.5px">'+c+'</div></span></div>';
@@ -3644,6 +3644,7 @@ function openGuide(tab){tab=tab||'inicio';const T=[['inicio','🏁 Empezar'],['m
  if(tab==='razas')h=Object.values(RACES).map(r=>R(r.ic,r.n+' · '+r.bn,r.d+' Bono por etapa (nivel 1, 15, 35, 60): '+r.b.map(v=>'+'+Math.round(v*100)+'%').join(', ')+'. Subrazas al nivel 35: '+Object.values(r.subs).map(v=>v[0]+' (+'+Math.round(v[3]*100)+'% '+v[4]+')').join(' o ')+'.')).join('')+R('🔄','Cambiar de raza','Cuesta 5,000 monedas y pierdes tu subraza. Lo ves en Más → Mi raza.');
  if(tab==='historias')h=R('💞','Personajes','Hosias, el Abuelo, Mika, David, Valentina, Doña Carmen, Nico, Fofo, Don Herman, Benito y Don Fortuano viven en la ciudad. Los de ❗ tienen un capítulo nuevo para ti.')+R('📜','Historias','8 historias con misiones: juntar cosas, perseguir sombras, llevar materiales o vencer jefes. Algunas solo avanzan de noche 🌙 y tienen giros inesperados.')+R('💬','Amistad','Platica una vez al día (+3) y da un regalo al día (+2 a +10; cada quien tiene cosas favoritas y odiadas). Niveles: Desconocido, Conocido, Amigo, Mejor amigo.')+R('💘','Citas y boda','Con Mika, David, Valentina, Nico o Benito: siendo Mejor amigo puedes tener 1 cita al día (elige lugar y contesta 3 preguntas según su personalidad). Al llegar a 100 de amor, pide matrimonio con un anillo de 2,500 monedas: tu pareja te da +5% de XP y un regalo diario.')+R('👻','Cuentos de terror','Al terminar historias se desbloquean cuentos en Más → Historias y amor → Libro.');
  if(tab==='eventos')h=R('🌍','Jefe Mundial','Tres veces al día en la plaza. Todos le pegan juntos.')+R('✨','Horas de bichos','Salen bichos raros o legendarios.')+R('⚡','Mini eventos','Cada hora: doble XP, lluvia de monedas o fiesta de bichos.')+R('🔌','Apagón','Algunas noches se va la luz: reparen los 4 generadores.')+'<button class="btn alt" id="gu-ev" style="width:100%;margin-top:8px">📅 Ver horarios de hoy</button>';
+ h+=guideExtra(tab,R,lootN);
  $('#gu-b').innerHTML='<div class="rk">'+h+'</div>';if($('#gu-tuto'))$('#gu-tuto').onclick=()=>openTuto(0);if($('#gu-ev'))$('#gu-ev').onclick=openEvents}
 
 // ======================= NOVEDADES =======================
@@ -5144,3 +5145,39 @@ function passGrant(v){const a=String(v).split(':');
  else if(a[0]==='e'){try{eggGive(+a[1]||1,'del pase')}catch(e){}}
  else if(a[0]==='b'){const b={id:rid(),s:a[1],lv:a[2]==='sh'?20:10,sh:a[2]==='sh'?1:0};S.bichos=(S.bichos||[]).concat([b]);if(!(S.dex||[]).includes(a[1]))S.dex=(S.dex||[]).concat([a[1]])}
  else if(a[0]==='t'){S.tit=a[1];try{achCheck()}catch(e){}}}
+
+// hora del mensaje en la hora del celular de cada quien: "11:42 pm", "ayer 9:10 pm" o "28 nov 3:05 pm"
+function chatTime(t){try{const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit',hour12:true}).replace(/\s?a\.?\s?m\.?/i,' am').replace(/\s?p\.?\s?m\.?/i,' pm');
+ const day=x=>Math.floor((x.getTime()-x.getTimezoneOffset()*6e4)/864e5),dd=day(n)-day(d);return dd<=0?hm:dd===1?'ayer '+hm:d.toLocaleDateString('es-MX',{day:'numeric',month:'short'}).replace('.','')+' '+hm}catch(e){return ''}}
+
+/* ======================= GUÍA: SECCIONES NUEVAS (mantener al día con cada novedad) ======================= */
+function guideExtra(tab,R,lootN){let h='';
+ if(tab==='inicio')h+=R('⬆️','Subir de nivel','Todo da XP: mazmorras, misiones diarias y semanales, historias, vocaciones, bichos, pesca y minijuegos. Cada nivel te da 3 puntos para repartir en Más → Mi perfil. Al subir de nivel solo subes 1 a la vez: lo que sobra se guarda un poco para el siguiente.')
+  +R('🛒','Comprar seguro','Antes de gastar monedas siempre te pregunta “¿Seguro que quieres comprarlo?”, para que no compres nada por error.')
+  +R('📋','Mis misiones','En Más → Mis misiones ves lo que sigues, qué te falta y 📍 dónde se consigue cada cosa. Si algo está 🔒 te dice exactamente qué te falta.');
+ if(tab==='materiales')h+=R('🪜','Pisos de abajo','Bosque, Mina y Cueva tienen 3 pisos. Arriba de la zona eliges el piso. Más abajo = mejores materiales y monstruos que no dejan de salir (si te tumban pierdes la mitad de lo juntado).')
+  +Object.entries(GZ).filter(([k,z])=>z.base).map(([k,z])=>R('⬇️',z.n+' · nivel '+z.lvl,'Monstruos: '+[...new Set(z.en)].map(e=>EN[e]?EN[e].n:e).join(', ')+'. Materiales: '+[...new Set(z.nodes.map(n=>n[0]))].map(t=>NODE[t]?NODE[t][0]:t).join(', ')+'.')).join('');
+ if(tab==='vocaciones')h+=R('💼','Cómo funciona','Elige tu vocación en la Bolsa de Trabajo (o en su lugar de la ciudad) y haz turnos: cada turno da monedas, XP y experiencia de esa vocación (sube hasta nivel 30).')
+  +R('⭐','Bono de tu vocación','Solo la que tienes activa, y crece con su nivel (10% en nivel 1, 100% en nivel 30):')
+  +Object.keys(JOBS).map(k=>R(JOBS[k].ic,JOBS[k].n,(JPERK[k]?JPERK[k][1]+' (al máximo: '+JPERK[k][2](1)+').':'')+' Se hace en '+(BK[JOBS[k].place]?BK[JOBS[k].place].n:'la ciudad')+'.')).join('')
+  +R('📋','Misiones de vocación','Si tienes vocación, una de tus 3 misiones diarias siempre es hacer turnos de tu trabajo. También hay una semanal.')
+  +R('🏆','Títulos','Nivel 15 de una vocación: título “Maestro”. Nivel 22: “Leyenda”.');
+ if(tab==='bichos')h+=R('🕸️','Atraparlos','Camina por la ciudad: cada bicho vive en un lugar (parques, agua, calles, lugares oscuros). Acércate y lanza una red. Las súper, ultra y maestras atrapan más fácil.')
+  +R('🍀','Suerte al atrapar','A veces un bicho ya viene entrenado: nivel 5, 10, 15, 20… y muy rara vez con nivel máximo. 1 de cada 64 es ✨ brillante.')
+  +R('⬆️','Subirlos de nivel','1) Ponlo de compañero (que te siga o llévalo a mazmorras): gana XP con todo lo que haces. 2) 🍬 Golosina = +1 nivel y 🍭 súper golosina = +5 (caen de monstruos y jefes, y a veces en la Tienda del día). 3) Gana batallas en el Lab. de Bichos (+1 nivel).')
+  +R('✨','Evolución','Nivel 20: Mega. Nivel 40: Ultra. Se hace desde el bicho con monedas.')
+  +R('🌟','Bichos especiales','Solo salen en cierto lugar, clima u hora, y como compañero dan bonos (más XP, daño, vida…). Las pistas están en Bichos → Bichodex:')
+  +BSPECIAL.map(b=>R(b[6]>=4?'🌟':b[6]===3?'💛':'💜',b[1]+' · '+RARN[b[6]],b[7]+'. Bono: '+bBonTxt(b[0])+'.')).join('')
+  +R('🥚','Huevos','Nacen solos mientras caminas. Salen del entrenador del día, la liga, las misiones, la racha, la tienda del día, el pase y eventos.');
+ if(tab==='pase')h+=R('🎟️','Qué es','Cada temporada tiene un pase de 20 niveles. Subes con todo lo que da XP. Los premios se reclaman en Más → Pase de temporada (brillan cuando están listos).')
+  +R('🆓','Gratis','Monedas y golosinas en casi todos los niveles.')
+  +R('💎','Premium (una vez por temporada)','Lo único de esa temporada: un bicho exclusivo (normal y ✨ brillante), un título, accesorios y estelas que no se venden + golosinas, huevos y monedas.')
+  +R('🔔','Aviso','Cuando subes de nivel del pase te sale un aviso: tócalo para ir a reclamar.');
+ if(tab==='secretos')h+=R('🔍','Secretos de la ciudad','Hay '+EGGS.length+' secretos escondidos por la ciudad: busca una ✦ chiquita que brilla. Cada uno da monedas; si encuentras todos ganas el título “Cazasecretos 🔍”.')
+  +R('💬','Jefes que hablan','Los jefes dicen frases sobre la historia… pon atención, algunas dan pistas.')
+  +R('🕒','Horas raras','Hay cosas que solo pasan a ciertas horas o con cierto clima. Dicen que a las 3:07 de la madrugada pasa algo en la plaza…');
+ if(tab==='ciudad')h+=R('🛍️','Set del Vacío','Accesorios nuevos en Tienda → Accesorios: Corona de hojas, Capucha del Vacío, Corona de hielo, Tocado del faraón, Loro en el hombro y Aro del Vecino 0.')
+  +R('🎭','Emotes con cara','Tu personaje cambia la cara con los emotes: sonríe al bailar, llora, se enoja… y todos parpadean.')
+  +R('🐾','Mascotas','Si te quedas quieto te dan corazones y al rato se duermen.')
+  +R('💬','Chat','Global (todos, se ve lo de las últimas 24 horas) y Privado (morado). Cada mensaje muestra la hora en que se mandó.');
+ return h}
