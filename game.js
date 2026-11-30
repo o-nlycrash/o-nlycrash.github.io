@@ -437,7 +437,7 @@ let buying=false;
 async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu compra…');return false}
  if(S.coins<price){toast('Te faltan '+(price-S.coins).toLocaleString('es-MX')+' monedas');snd(200,.15,'sawtooth');return false}
  if(price>0&&!(await buyConfirm(price,okMsg)))return false;
- buying=true;const bak=JSON.stringify({coins:S.coins,owned:S.owned,furn:S.furn,pet:S.pet,fam:S.fam,rpg:S.rpg,look:S.look,pacc:S.pacc,nets:S.nets,energy:S.energy,veh:S.veh,vh:S.vh,rd:S.rd,pcl:S.pcl,cp:S.cp,cpo:S.cpo});
+ buying=true;const bak=JSON.stringify({loot:S.loot,coins:S.coins,owned:S.owned,furn:S.furn,pet:S.pet,fam:S.fam,rpg:S.rpg,look:S.look,pacc:S.pacc,nets:S.nets,energy:S.energy,veh:S.veh,vh:S.vh,rd:S.rd,pcl:S.pcl,cp:S.cp,cpo:S.cpo});
  try{if(dirty||Date.now()-lastWrite<3500)toast('Guardando…');let pre=true;try{await flushSave()}catch(_){pre=false}
   if(!pre&&!(await saveKeys(ECOK)))throw new Error('eco');
   S.coins-=price;apply();hud();if(!(await saveKeys(ECOK)))throw new Error('compra');scheduleSave();coin();if(okMsg)toast(okMsg);return true}
@@ -4524,7 +4524,7 @@ NEWS.unshift(['2026-11-29','📱 Síguenos',['Nuevo botón 📱 arriba a la dere
  b.onclick=()=>openWar();document.body.append(b);setInterval(()=>{const B=BAR.find(x=>x.id===S.barrio);const on=B&&registered&&mode==='city'&&!DG&&!FUT;b.style.display=on?'block':'none';if(on&&b.dataset.k!==B.id){b.dataset.k=B.id;b.textContent='🏘️ '+B.n;b.style.background=B.c}},1000)})();
 // regalos que manda el creador (bichos y monedas) — se reclaman solos al entrar
 async function giftsClaim(){if(!registered||!uid)return;try{const s=await getDocs(query(collection(db,'regalos'),where('to','==',uid),limit(10)));if(s.empty)return;
- for(const d of s.docs){const v=d.data();await deleteDoc(d.ref);if(v.c||v.x||v.e||v.tb){giftOther(v);continue}if(v.b&&BSP[v.b.s]){const b={id:rid(),s:v.b.s,lv:Math.max(1,Math.min(50,v.b.lv|0)),sh:v.b.sh?1:0};S.bichos=(S.bichos||[]).concat([b]);if(!(S.dex||[]).includes(b.s))S.dex=(S.dex||[]).concat([b.s]);
+ for(const d of s.docs){const v=d.data();await deleteDoc(d.ref);if(v.c||v.x||v.e||v.tb||v.g){giftOther(v);continue}if(v.b&&BSP[v.b.s]){const b={id:rid(),s:v.b.s,lv:Math.max(1,Math.min(50,v.b.lv|0)),sh:v.b.sh?1:0};S.bichos=(S.bichos||[]).concat([b]);if(!(S.dex||[]).includes(b.s))S.dex=(S.dex||[]).concat([b.s]);
    open('<span class="tag" style="background:'+RARC[Math.min(3,BSP[b.s].rar)]+'">🎁 REGALO DE @o_nlycrash</span><canvas id="gf-cv" width="400" height="300" style="width:200px;display:block;margin:0 auto"></canvas><h2 style="text-align:center">'+(b.sh?'✨ ':'')+BSP[b.s].n+'</h2><p style="text-align:center">'+esc(v.m||'¡Un regalo para ti!')+'</p><button class="btn" id="gf-ok" style="width:100%">¡Gracias!</button>');
    const g=$('#gf-cv').getContext('2d');const lp=t=>{if(!$('#gf-cv'))return;g.clearRect(0,0,400,300);drawBicho(g,BSP[b.s],200,270,3,t/1000,b.sh);requestAnimationFrame(lp)};requestAnimationFrame(lp);$('#gf-ok').onclick=close}}
  scheduleSave()}catch(e){console.warn(e)}}
@@ -5405,7 +5405,7 @@ async function bugPay(j,to,name,rid_){if(!isMe()||!to)return;const B=BUGPAY[j],w
   await addDoc(collection(db,'bugpagos'),{to,w:wk,k:j,t:serverTimestamp()});
   await addDoc(collection(db,'regalos'),Object.assign({to,m:'¡Gracias por reportar un bug '+B[1].toLowerCase()+'! Nos ayudas a mejorar la ciudad 💛',t:serverTimestamp()},B[2]));
   await deleteDoc(doc(db,'reportes',rid_)).catch(()=>{});toast(B[0]+' Premio enviado a '+name);openReports()}catch(e){toast('Error: '+(e.code||e.message))}}
-function giftOther(v){const parts=[];if(v.c){const g=earn(Math.min(600,v.c|0),1);parts.push('🪙 +'+g+' monedas')}if(v.x){const x=lvX(v.x|0);addXP(x,1);parts.push('⭐ +'+x+' XP')}if(v.e){if(eggGive(1))parts.push('🥚 Huevo raro')}
+function giftOther(v){const parts=[];if(v.g&&typeof GEAR!=='undefined'&&GEAR[v.g]){const L=Object.assign({},S.loot||{});L[v.g]=(L[v.g]|0)+1;S.loot=L;parts.push('✨ '+((WEAP[v.g]||ARMR[v.g]||[v.g])[0]))}if(v.c){const g=earn(Math.min(600,v.c|0),1);parts.push('🪙 +'+g+' monedas')}if(v.x){const x=lvX(v.x|0);addXP(x,1);parts.push('⭐ +'+x+' XP')}if(v.e){if(eggGive(1))parts.push('🥚 Huevo raro')}
  if(v.tb){const g=PG();g.x2=Object.assign({},g.x2||{},{cb:1});parts.push('🏷️ Título "Cazabugs"')}scheduleSave();coin();
  open('<span class="tag">🎁 REGALO DE @o_nlycrash</span><h2 style="margin-top:8px;text-align:center">¡Tienes un regalo!</h2><p style="text-align:center">'+esc(v.m||'')+'</p><div class="rk">'+parts.map(t=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>'+t+'</span></div>').join('')+'</div><button class="btn" id="go-ok" style="width:100%">¡Gracias!</button>');$('#go-ok').onclick=close}
 ACH.push(['cazabugs','Cazabugs','Reporta un bug grave que te premie @o_nlycrash',s=>!!((PG().x2||{}).cb),'🐞 Cazabugs']);
@@ -6320,7 +6320,9 @@ function gearCards(){const wc=$('#wc');if(!wc)return;const r=rp(),L=S.loot||{},k
  box.innerHTML='<div class="lbl">✨ Equipo de jefes en tu mochila</div><div class="rk">'+ks.map(k=>{const w=!!WEAP[k],v=w?WEAP[k]:ARMR[k],own=(w?r.weaps:r.armrs).includes(k),t=GRAR[GEAR[k][2]];
   return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center;border:1px solid '+t[1]+';border-radius:12px"><span><b style="color:'+t[1]+'">'+esc(v[0])+'</b> <span class="soft" style="font-size:12px">('+t[0]+' ×'+L[k]+')</span><br><span class="soft" style="font-size:12px">'+(w?(v[6]==='r'?'A distancia · ':'Cuerpo a cuerpo · ')+'Daño '+v[2]+(v[7]&&WDESC[v[7]]?' · '+WDESC[v[7]]:''):'Armadura · Defensa +'+v[2]*2+'%')+'</span></span>'+(own?'<span class="soft" style="font-size:12px">Ya la tienes · véndela</span>':'<button class="btn" data-ge="'+k+'" style="padding:8px 12px">Equipar</button>')+'</div>'}).join('')+'</div><p class="soft" style="font-size:12px">Al equiparlo queda ligado a ti y ya no se puede vender.</p>';
  wc.prepend(box);box.onclick=async e=>{const b=e.target.closest('[data-ge]');if(!b)return;const k=b.dataset.ge,w=!!WEAP[k],v=w?WEAP[k]:ARMR[k],list=w?'weaps':'armrs';if(!confirm('¿Equipar '+v[0]+'? Queda ligado a ti y ya no podrás venderlo.'))return;b.disabled=true;
-  const ok=await buy(0,()=>{const q=rp();q[list]=q[list].concat([k]);if(w)q.weap=k;else eqArmor(k);const Lo=Object.assign({},S.loot);Lo[k]=(Lo[k]|0)-1;if(Lo[k]<=0)delete Lo[k];S.loot=Lo},'✨ ¡Equipaste '+v[0]+'!');if(ok)openArmory();else b.disabled=false}}
+  const ok=await gearEquip(k);if(ok)openArmory();else b.disabled=false}}
+async function gearEquip(k){const w=!!WEAP[k],v=w?WEAP[k]:ARMR[k],list=w?'weaps':'armrs';if(!((S.loot||{})[k]>0))return false;for(let i=0;i<60&&buying;i++)await new Promise(r=>setTimeout(r,500));
+ return buy(0,()=>{const q=rp();q[list]=q[list].concat([k]);if(w)q.weap=k;else eqArmor(k);const Lo=Object.assign({},S.loot);Lo[k]=(Lo[k]|0)-1;if(Lo[k]<=0)delete Lo[k];S.loot=Lo},'✨ ¡Equipaste '+v[0]+'!')}
 {const _oa=openArmory;openArmory=function(){_oa.apply(this,arguments);try{gearCards()}catch(e){}}}
 
 // ================= MOCHILA CON LÍMITE Y BAÚL EN LA CASA =================
@@ -6524,6 +6526,8 @@ function eqList(s){const r=rp(),el=$('#eq-l');if(!el)return;let h='<div class="l
   h+='<div class="eql2" data-notr>'+(cur?'<button data-k="-">✖<span>Quitar</span></button>':'')+rg.map(g=>{const on=(r.re||[]).includes(g.i);return '<button class="'+(cur===g.i?'on':'')+'" data-k="'+g.i+'"'+(on&&cur!==g.i?' style="opacity:.5"':'')+'><canvas width="80" height="80" data-lr="'+g.i+'"></canvas><span style="font-size:10px">'+ringTxt(g)+'</span><span style="color:var(--mint);font-size:10px">'+(cur===g.i?'Equipado':on?'En el otro espacio':'Equipar')+'</span></button>'}).join('')+'</div>'
    +'<button class="btn" id="eq-forge" style="width:100%;margin-top:8px">⚒️ Forjar o fusionar anillos (con botín de mazmorras)</button>'+(rg.length?'<button class="btn alt" id="eq-melt" style="width:100%;margin-top:8px">🔥 Fundir anillos que no uses (por monedas)</button>':'')}
  else if(s==='ac'){h+='<p class="soft" style="font-size:13px">Tus accesorios (gorras, lentes, coronas, alas…) se cambian en tu clóset.</p><button class="btn" id="eq-acc" style="width:100%">🎩 Abrir mis accesorios</button>'}
+ try{const bag=Object.keys(S.loot||{}).filter(k=>(S.loot[k]|0)>0&&typeof GEAR!=='undefined'&&GEAR[k]&&!((WEAP[k]?r.weaps:r.armrs)||[]).includes(k)).filter(k=>(s==='w1'||s==='w2')?!!WEAP[k]:(ARMR[k]&&(s==='ar'?!ASLOT[k]:ASLOT[k]===s)));
+  if(bag.length)h+='<div class="lbl" style="margin-top:8px">🎒 En tu mochila (de jefes)</div><p class="soft" style="font-size:11px;margin:0 0 4px">Al equiparlo queda ligado a ti y ya no se puede vender.</p><div class="eql2" data-notr>'+bag.map(k=>'<button data-gb="'+k+'">'+(WEAP[k]?'<canvas width="80" height="80" data-lw="'+k+'"></canvas>':'<canvas width="80" height="80" data-la="'+k+'"></canvas>')+'<span>'+(WEAP[k]||ARMR[k])[0]+'</span><span style="color:var(--gold,#ffc94d);font-size:10px">✨ Equipar</span></button>').join('')+'</div>'}catch(e){}
  el.innerHTML=h;
  el.querySelectorAll('canvas[data-lw]').forEach(c=>drawWIcon(c.getContext('2d'),c.dataset.lw,40,44,1.27));
  el.querySelectorAll('canvas[data-la]').forEach(c=>drawAIcon(c.getContext('2d'),c.dataset.la,40,42,1.8));
@@ -6535,6 +6539,7 @@ function eqList(s){const r=rp(),el=$('#eq-l');if(!el)return;let h='<div class="l
   else if(s==='hd'||s==='bt'||s==='sh'){if(k==='-')delete r[s];else r[s]=k}
   else if(s==='r0'||s==='r1'){const i=+s[1];let re=(r.re||[]).slice();if(k==='-')re.splice(i,1);else{const j=re.indexOf(k);if(j>=0&&j!==i){re[j]=re[i];}re[i]=k;re=re.filter(Boolean)}r.re=re}
   eqFix();hud();scheduleSave();snd(660,.08);openEquip(s)});
+ el.querySelectorAll('[data-gb]').forEach(b=>b.onclick=async()=>{const k=b.dataset.gb;b.disabled=true;const prevW=r.weap;const ok=await gearEquip(k);if(ok&&s==='w2'&&WEAP[k]){const q=rp();q.weap=prevW;q.w2=k;eqFix();scheduleSave()}if(!ok)b.disabled=false;openEquip(s)});
  const sh=$('#eq-shop');if(sh)sh.onclick=()=>openArmory();
  const ac=$('#eq-acc');if(ac)ac.onclick=()=>{try{openShop('acc')}catch(e){openShop()}};
  const fg=$('#eq-forge');if(fg)fg.onclick=()=>openRingForge();
@@ -6628,3 +6633,4 @@ NEWS.unshift(['2026-11-30','🔊 Panel de sonido',['Toca 🔊 arriba: puedes sil
  if(t==='mazmorras')h=R('🧪','Pociones','Están arriba a la izquierda durante la mazmorra (en PC: teclas 4, 5 y 6).')+R('🧱','Paredes','Nadie pega a través de las paredes: ni tú, ni los monstruos, ni tus bichos. El piso quebradizo se rompe al pisarlo y se vuelve a armar a los 5 segundos.');
  if(t==='inicio')h=R('🔊','Sonido','Toca 🔊 arriba: silencia todo o ajusta por separado la música, los efectos, el ambiente y las voces de los jefes.')+R('⛶','Pantalla completa','Botón ⛶ en la columna izquierda (Android y PC). En iPhone te explica cómo instalar el juego como app.')+R('☁️','Guardado','Tu progreso se guarda solo; arriba sale ☁️ Guardado. Si abres tu cuenta en otro aparato, el anterior se pausa.');
  if(h)b.insertAdjacentHTML('beforeend',h)}catch(e){}return r}}
+NEWS.unshift(['2026-11-30','✨ Equipo de jefes arreglado',['Ya se puede equipar el equipo de jefes que es armadura (casco, peto, botas, escudo, corona y armadura del Coloso).','El equipo de jefes de tu mochila ahora también sale en la Equipación 🎒, en su espacio, listo para equipar.','Si una compra falla, ya no se pierde lo que tenías en la mochila.']]);

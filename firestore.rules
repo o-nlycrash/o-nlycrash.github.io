@@ -107,14 +107,18 @@ service cloud.firestore {
       let ns = nr.get('sk', []);
       let os = orr.get('sk', []);
       let lw = nr.weaps[nr.weaps.size() - 1];
-      return (grewOne(nr.weaps, orr.weaps) && nr.armrs.size() == orr.armrs.size() && ns.size() == os.size()
+      let la = nr.armrs[nr.armrs.size() - 1];
+      // primero se ve qué creció (más barato de revisar: así no se pasa del límite de operaciones de Firebase)
+      return nr.weaps.size() > orr.weaps.size()
+        ? (nr.armrs.size() == orr.armrs.size() && ns.size() == os.size() && grewOne(nr.weaps, orr.weaps)
             && ((lw in ['n_linterna','n_bisturi'] && 'dlc_noche' in pr) || ('w_' + lw) in pr
               || (lw in ['g_daga','g_arco','g_hacha','g_baculo','g_guadana'] && ol.get(lw, 0) >= 1 && nl.get(lw, 0) == ol.get(lw, 0) - 1) || spent >= {'daga':120,'bate':300,'espada':500,'nunchaku':900,'hacha':1200,'lanza':2000,'guadana':3200,'fuego':4500,'katana':9000,'martillo':15000,'honda':150,'bumeran':700,'arco':1000,'shuriken':2400,'ballesta':3800,'varita':6000,'confeti':11000,'trueno':18000,'viento':6500,'hielosw':7000,'bfuego':8000,'ahielo':9500,'lava':10000,'relampago':12000,'ppintura':1800,'plaser':3000,'escopeta':5200,'blaster':7800,'plasma':12500,'c_hacharoble':300,'c_arcoroble':600,'c_lanzacuarzo':1500,'c_hachamagma':2500,'c_baston':3000,'c_espadiamante':4000,'c_vacio':12000,'c_savia':3500,'c_cimitarra':6500,'c_escarcha':10000,'c_sable':14000,'c_corazon':20000,'c_arcoambar':3000,'c_espadaplata':4500,'c_varitamatista':6000,'c_hachancestral':9000,'c_lanzamithril':13000}[lw]))
-        || (grewOne(nr.armrs, orr.armrs) && nr.weaps.size() == orr.weaps.size() && ns.size() == os.size()
-            && ((nr.armrs[nr.armrs.size() - 1] == 'n_uniforme' && 'dlc_noche' in pr)
-              || (nr.armrs[nr.armrs.size() - 1] in ['g_casco','g_escudo','g_peto','g_botas','g_corona','g_armadura'] && ol.get(nr.armrs[nr.armrs.size() - 1], 0) >= 1 && nl.get(nr.armrs[nr.armrs.size() - 1], 0) == ol.get(nr.armrs[nr.armrs.size() - 1], 0) - 1) || spent >= {'cuero':300,'hierro':1500,'oro':5000,'diamante':14000,'c_roble':300,'c_cuarzo':2000,'c_obsidiana':6000,'c_vacioarm':15000,'c_plata':4000,'c_mithril':12000}[nr.armrs[nr.armrs.size() - 1]]))
-        || (grewOne(ns, os) && nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size()
-            && spent >= {'onda':800,'cura':1200,'escudo':1500,'hielo':2500,'meteoros':4000,'cadena':6000,'torbellino':9000}[ns[ns.size() - 1]]);
+        : (nr.armrs.size() > orr.armrs.size()
+          ? (nr.weaps.size() == orr.weaps.size() && ns.size() == os.size() && grewOne(nr.armrs, orr.armrs)
+              && ((la == 'n_uniforme' && 'dlc_noche' in pr)
+                || (la in ['g_casco','g_escudo','g_peto','g_botas','g_corona','g_armadura'] && ol.get(la, 0) >= 1 && nl.get(la, 0) == ol.get(la, 0) - 1) || spent >= {'cuero':300,'hierro':1500,'oro':5000,'diamante':14000,'c_roble':300,'c_cuarzo':2000,'c_obsidiana':6000,'c_vacioarm':15000,'c_plata':4000,'c_mithril':12000}[la]))
+          : (nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size() && grewOne(ns, os)
+              && spent >= {'onda':800,'cura':1200,'escudo':1500,'hielo':2500,'meteoros':4000,'cadena':6000,'torbellino':9000}[ns[ns.size() - 1]]));
     }
     // accesorios: los normales se pagan; la Corona Fundadora solo si eres de los primeros 50;
     // los del pase solo si tienes el pase premium y llegaste a ese nivel del pase
