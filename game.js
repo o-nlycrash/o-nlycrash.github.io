@@ -4217,7 +4217,7 @@ function bxEvolve(b){const e=b.ev|0;if(e>=2)return;if(b.lv<EVLV[e]){toast('Neces
   $('#ev-ok').onclick=()=>openBicho(b.id)})}
 function bxBichoExtras(b){const e=b.ev|0,box=document.createElement('div');box.style.cssText='display:grid;gap:10px;margin-bottom:10px';
  box.innerHTML=(e<2?'<button class="btn" id="bb-ev" style="background:linear-gradient(90deg,#b37bff,#ff4fd8)">✨ Evolucionar a '+(e?'Ultra':'Mega')+' · '+(b.lv>=EVLV[e]?EVC[e].toLocaleString('es-MX')+' 🪙':'nivel '+EVLV[e])+'</button>':'<p style="text-align:center;margin:0">👑 Evolución máxima</p>')+
-  (b.lv<50?'<button class="btn alt" id="bb-gl">🍬 Dar golosina (+1 nivel) · tienes '+have('golosina')+(have('golosina_x')?' · 🍭 Súper (+5): '+have('golosina_x'):'')+'</button>':'<p style="text-align:center;margin:0">⭐ Nivel máximo</p>')+(BBON[b.s]?'<p style="text-align:center;margin:0;color:var(--gold);font-size:13px">✨ Bono de compañero: '+bBonTxt(b.s)+'</p>':'')+'<button class="btn alt" id="bb-cp">'+(PG().bcp===b.id?'⚔️ Ya es tu compañero de mazmorra (quitar)':'⚔️ Llevarlo a las mazmorras')+'</button><p class="soft" style="font-size:12px;margin:0;text-align:center">Fuerza '+Math.round(bstats(b).atk)+' · Vida '+bstats(b).hp+(e?' · +'+(15*e)+'% por evolución':'')+'</p>';
+  (b.lv<50?'<button class="btn alt" id="bb-gl">🍬 Dar golosina (+1 nivel) · tienes '+have('golosina')+(have('golosina_x')?' · 🍭 Súper (+5): '+have('golosina_x'):'')+'</button>':'<p style="text-align:center;margin:0">⭐ Nivel máximo</p>')+(BBON[b.s]?'<p style="text-align:center;margin:0;color:var(--gold);font-size:13px">✨ Bono de compañero: '+bBonTxt(b.s)+'</p>':'')+(typeof ELP!=='undefined'&&ELP[(BSP[b.s]||{}).el]?'<p style="font-size:13px;margin:4px 0">'+ELP[BSP[b.s].el][0]+' <b>Poder en mazmorra:</b> '+ELP[BSP[b.s].el][1]+' <span class="soft">(fuerza '+Math.round(bxPw(b)*100)+'%: sube con su nivel y cada evolución)</span></p>'+(!BBON[b.s]&&ELB[BSP[b.s].el]?'<p class="soft" style="font-size:12px;margin:0 0 6px">Bono pequeño: +'+Math.round((ELB[BSP[b.s].el][1]+.01*(BSP[b.s].rar|0))*100)+'% '+BBN[ELB[BSP[b.s].el][0]]+'</p>':''):'')+'<button class="btn alt" id="bb-cp">'+(PG().bcp===b.id?'⚔️ Ya es tu compañero de mazmorra (quitar)':'⚔️ Llevarlo a las mazmorras')+'</button><p class="soft" style="font-size:12px;margin:0;text-align:center">Fuerza '+Math.round(bstats(b).atk)+' · Vida '+bstats(b).hp+(e?' · +'+(15*e)+'% por evolución':'')+'</p>';
  const grid=$('#bb-bud').parentElement;grid.parentElement.insertBefore(box,grid);
  if($('#bb-ev'))$('#bb-ev').onclick=()=>bxEvolve(b);if($('#bb-gl'))$('#bb-gl').onclick=()=>bxFeed(b);$('#bb-cp').onclick=()=>{PG().bcp=PG().bcp===b.id?'':b.id;scheduleSave();toast(PG().bcp?'⚔️ '+bxName(b)+' pelea contigo en las mazmorras':'Listo');openBicho(b.id)}}
 
@@ -4227,7 +4227,7 @@ function bxDgUpdate(dt){const d=DG,b=bxComp();if(!d||!b||d.D.duel||d.pb||d.D.gat
  q.x+=(p.x+(p.dir||1)*44-q.x)*Math.min(1,dt*4);q.y+=(p.y-6-q.y)*Math.min(1,dt*4);if(d.state!=='play')return;q.cd-=dt;
  if(q.cd<=0){let best=null,bd=460;d.en.forEach(e=>{if(e.hp<=0)return;const dd=Math.hypot(e.x-q.x,e.y-q.y);if(dd<bd){bd=dd;best=e}});
   if(best){q.cd=1.4;q.sh.push({x:q.x,y:q.y-18,tx:best,t:0,dmg:bstats(b).atk*.9*(1+rp().lvl*.02),col:BSP[b.s].c1})}else q.cd=.3}
- q.sh=q.sh.filter(s=>{s.t+=dt;const e=s.tx,dx=e.x-s.x,dy=e.y-s.y,dd=Math.hypot(dx,dy)||1;s.x+=dx/dd*480*dt;s.y+=dy/dd*480*dt;if(dd<18||e.hp<=0){if(e.hp>0){e.hp-=s.dmg;e.hit=.15;dmgNum(e.x,e.y-e.r,s.dmg,s.col)}return false}return s.t<2})}
+ q.sh=q.sh.filter(s=>{s.t+=dt;const e=s.tx,dx=e.x-s.x,dy=e.y-s.y,dd=Math.hypot(dx,dy)||1;s.x+=dx/dd*480*dt;s.y+=dy/dd*480*dt;if(dd<18||e.hp<=0){if(e.hp>0){e.hp-=s.dmg;e.hit=.15;dmgNum(e.x,e.y-e.r,s.dmg,s.col);try{bxPower(b,e,s.dmg)}catch(x){}}return false}return s.t<2})}
 function bxDgDraw(g){const d=DG,q=d&&d.bx,b=bxComp();if(!q||!b)return;drawBichoE(g,b,q.x,q.y+14,.75,T,b.sh);q.sh.forEach(s=>{g.fillStyle=s.col;g.beginPath();g.arc(s.x,s.y,6,0,7);g.fill();g.globalAlpha=.4;g.beginPath();g.arc(s.x,s.y,11,0,7);g.fill();g.globalAlpha=1})}
 
 // ---------- huevos (nacen caminando) ----------
@@ -5182,7 +5182,7 @@ function budXP(n){const ids=[S.buddy,PG().bcp].filter(Boolean);if(!ids.length)re
 const BBON={gatoluna:{xp:.08},tsunamin:{hp:.08},voltigre:{dmg:.08},sakurin:{xp:.05,spd:.04},fantasmin:{flee:.15},nevadito:{spd:.06},dragoro:{dmg:.12,xp:.05},onlyx:{xp:.10,coin:.10}};
 const BBN={xp:'XP',hp:'vida en mazmorras',dmg:'daño',spd:'velocidad',flee:'menos escapes de bichos',coin:'monedas en mazmorras'};
 const bBonTxt=k=>Object.entries(BBON[k]||{}).map(([t,v])=>'+'+Math.round(v*100)+'% '+BBN[t]).join(' · ');
-function bBon(t){try{let v=0;const seen=new Set();[S.buddy,PG().bcp].forEach(id=>{if(!id||seen.has(id))return;seen.add(id);const b=(S.bichos||[]).find(x=>x.id===id);if(!b)return;v+=((BBON[b.s]||{})[t]||0);if(b.sh&&t==='xp')v+=.03});return Math.min(.3,v)}catch(e){return 0}}
+function bBon(t){try{let v=0;const seen=new Set();[S.buddy,PG().bcp].forEach(id=>{if(!id||seen.has(id))return;seen.add(id);const b=(S.bichos||[]).find(x=>x.id===id);if(!b)return;v+=((BBON[b.s]||{})[t]||0);if(!BBON[b.s]&&typeof ELB!=='undefined'){const sp=BSP[b.s]||{},eb=ELB[sp.el];if(eb&&eb[0]===t)v+=eb[1]+.01*(sp.rar|0)}if(b.sh&&t==='xp')v+=.03});return Math.min(.3,v)}catch(e){return 0}}
 // bichos especiales: solo salen en cierto lugar, clima u hora (hora del centro de México)
 const BSPECIAL=[
  ['sakurin','Sakurín','planta','#ffb7d5','#7bd36a','mariposa',2,'🌸 Solo al amanecer (6 a 8 am) en los parques',(z)=>z==='parque'&&cdmx().h>=6&&cdmx().h<8,.14],
@@ -5224,6 +5224,8 @@ function chatTime(t){try{const d=new Date(t),n=new Date(),hm=d.toLocaleTimeStrin
 
 /* ======================= GUÍA: SECCIONES NUEVAS (mantener al día con cada novedad) ======================= */
 function guideExtra(tab,R,lootN){let h='';
+ if(tab==='bichos')h+=R('⚔️','Poderes de bichos','El bicho que llevas a la mazmorra tiene un poder según su elemento: 🔥 quema, 💧 congela, ⚡ salta a otros enemigos, 🌿 te cura, 🪨 aturde, 🌑 roba vida, 🌪️ empuja y 🌌 da críticos. El poder se hace más fuerte con su nivel y con cada evolución. Además, todos los bichos dan un bono pequeño según su elemento (los 8 especiales dan uno más grande). Puedes llevar 1 bicho y 1 compañero a la vez.');
+ if(tab==='ciudad')h+=R('🐾','Mascota feliz','Las mascotas no pelean, pero si la cuidas y está feliz te da +5% de monedas y un ánimo de +5% de XP la primera hora que juegas cada día.');
  if(tab==='inicio')h+=R('🎒','Mochila con límite','Tu mochila tiene 50 espacios (cada tipo de objeto ocupa 1 por cada 99). Si te pasas caminas 25% más lento, en la ciudad y en las mazmorras. Guarda lo que no uses en el 📦 Baúl de tu casa (200 espacios) o véndelo. Puedes agrandar la mochila en Más → Mochila (+20, +20 y +30 espacios).');
  if(tab==='mazmorras')h+=R('✨','Equipo raro de jefes','A veces los jefes (y muy rara vez los enemigos élite) sueltan equipo: raro 🔵, épico 🟣 o legendario 🟡. Sale más en mazmorras difíciles. Puedes equipártelo en la Armería (queda ligado a ti para siempre), venderlo a otros jugadores en Más → Mercado (vale mucho más ahí) o, si nadie lo compra, al Comprador de botín (Mazmorras → Vender botín), que paga poco. “Vender todo” nunca vende tu equipo raro por error.');
  if(tab==='inicio')h+=R('⬆️','Subir de nivel','Todo da XP: mazmorras, misiones diarias y semanales, historias, vocaciones, bichos, pesca y minijuegos. Cada nivel te da 3 puntos para repartir en Más → Mi perfil. Al subir de nivel solo subes 1 a la vez: lo que sobra se guarda un poco para el siguiente. Hasta el nivel 10 se sube rápido; después cada nivel pide más XP, así que el nivel 100 es la meta de toda la temporada.')
@@ -6144,7 +6146,8 @@ const BARB={coral:['💰','+5% de monedas en todo lo que ganas'],neon:['🌙','+
 const isNightNow=()=>typeof LIGHT!=='undefined'&&LIGHT<=0;
 function barXP(){return 1+(S.barrio==='neon'&&isNightNow()?.1:0)+(WARWIN&&WARWIN===S.barrio?.05:0)}
 // los bonos sociales de XP (clan + barrio + guerra) juntos nunca pasan de +10%, para no romper el ritmo de subida
-function socXP(){return Math.min(1.1,barXP()+(CLAN&&CLAN.id?.05:0))}
+function petXP(){try{if(typeof petHappy!=='function'||!petHappy())return 0;const g=PG();g.x3=g.x3||{};if(g.x3.pd!==DAYN()){g.x3.pd=DAYN();g.x3.pt=Date.now()}return Date.now()-(g.x3.pt||0)<3600000?.05:0}catch(e){return 0}}
+function socXP(){return Math.min(1.1,barXP()+(CLAN&&CLAN.id?.05:0)+petXP())}
 async function warWinLoad(){try{const s=await rGet(rRef(rdb,'war/'+(WKN()-1)));const x=s.val()||{};const w=BAR.map(b=>[b.id,x[b.id]|0]).sort((a,b)=>b[1]-a[1])[0];WARWIN=w&&w[1]?w[0]:''}catch(e){}}
 // bandera del barrio ganador en la plaza
 function warFlagDraw(c){const B=BAR.find(b=>b.id===WARWIN);if(!B)return;const x=VSPOT[0]-135,y=VSPOT[1]+5,t=Date.now()/400;c.save();c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+2,16,5,0,0,7);c.fill();c.fillStyle='#d9d2c4';c.fillRect(x-2,y-120,4,120);c.fillStyle='#ffc94d';c.beginPath();c.arc(x,y-122,4,0,7);c.fill();
@@ -6303,4 +6306,17 @@ function openChest(){const L=S.loot||{},C=chest(),nm=k=>LOOT[k]?LOOT[k][0]:k;con
   from[k]-=q;if(from[k]<=0)delete from[k];to[k]=(to[k]|0)+q;S.loot=Lo;PG().x3.baul=Co;scheduleSave();snd(put?520:760,.05,'triangle',.03);openChest()};$('#ch-b').onclick=H;$('#ch-c').onclick=H}
 {const _hc=houseControls;houseControls=function(cv2){_hc.apply(this,arguments);try{const el=$('#hctl');if(el){const b=document.createElement('button');b.className='btn';b.style.cssText='width:100%;margin-top:8px';b.textContent='📦 Baúl ('+bagUsed()+'/'+bagCap()+' en tu mochila)';b.onclick=openChest;el.append(b)}}catch(e){}}}
 setTimeout(function bagHi(){if(uid&&S&&S.name&&mode==='city'){try{if(!localStorage.getItem('oc_bag1')&&bagUsed()>bagCap()*.8){localStorage.setItem('oc_bag1','1');toast('🎒 Nuevo: la mochila tiene límite. Si se llena caminas más lento: guarda cosas en el baúl de tu casa.')}}catch(e){}}else setTimeout(bagHi,5000)},12000);
-if(/[?&]dbg/.test(location.search))window.__ocT={openXArc,openMyBarrio,openRace,openClan,openMarket,openTorneo,openFriends,drawChar,bandDraw,warFlagDraw,PG,S:()=>S,setW:b=>{WARWIN=b},RSTORY,BSTORY,GEAR,go:k=>go(k),openArmory,openChest,openBag};
+
+// ---------- poderes de los bichos por elemento (en la mazmorra) ----------
+const ELP={fuego:['🔥','quema al enemigo'],agua:['💧','congela un momento al enemigo'],rayo:['⚡','el ataque salta a otros enemigos cercanos'],planta:['🌿','te cura un poquito con cada golpe'],roca:['🪨','a veces aturde al enemigo'],sombra:['🌑','te roba vida del enemigo'],aire:['🌪️','empuja lejos al enemigo'],cosmos:['🌌','a veces da golpe crítico (doble)']};
+const ELB={fuego:['dmg',.02],agua:['hp',.03],rayo:['spd',.02],planta:['hp',.02],roca:['hp',.03],sombra:['dmg',.02],aire:['spd',.03],cosmos:['xp',.03]};
+const bxPw=b=>1+(b.lv|0)*.01+((b.ev|0)*.25);
+function bxPower(b,e,dmg){const d=DG,el=(BSP[b.s]||{}).el,pw=bxPw(b),p=d&&d.p;if(!d||!p||!el)return;
+ if(el==='fuego')e.burn=Math.max(e.burn||0,1.5*pw);
+ else if(el==='agua')e.frz=Math.max(e.frz||0,.35*pw);
+ else if(el==='rayo'){d.en.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<150).slice(0,1+Math.min(2,b.ev|0)).forEach(o=>{const v=dmg*.5;o.hp-=v;o.hit=.12;dmgNum(o.x,o.y-o.r,v,'#fff06a');for(let i=0;i<5;i++)d.fx.push({x:(e.x+o.x)/2,y:(e.y+o.y)/2-15,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,t:0,col:'#fff06a'})})}
+ else if(el==='planta'||el==='sombra'){if(p.max&&p.hp<p.max){const h=Math.min(p.max*.02,dmg*(el==='sombra'?.2:.15)*pw);p.hp=Math.min(p.max,p.hp+h);if(h>=1&&Math.random()<.4)dmgNum(p.x,p.y-70,'+'+Math.round(h),el==='sombra'?'#b98aff':'#7dffb0')}}
+ else if(el==='roca'){if(Math.random()<.25)e.stun=Math.max(e.stun||0,.6*pw)}
+ else if(el==='aire'){const dx=e.x-p.x,dy=e.y-p.y,dd=Math.hypot(dx,dy)||1;e.kb=.12;e.vx=dx/dd*260*Math.min(1.6,pw);e.vy=dy/dd*260*Math.min(1.6,pw)}
+ else if(el==='cosmos'){if(Math.random()<.2+.05*(b.ev|0)){e.hp-=dmg;dmgNum(e.x,e.y-e.r-14,dmg,'#ffc94d')}}}
+if(/[?&]dbg/.test(location.search))window.__ocT={openXArc,openMyBarrio,openRace,openClan,openMarket,openTorneo,openFriends,drawChar,bandDraw,warFlagDraw,PG,S:()=>S,setW:b=>{WARWIN=b},RSTORY,BSTORY,GEAR,go:k=>go(k),openArmory,openChest,openBag,openBicho:id=>openBicho(id)};
