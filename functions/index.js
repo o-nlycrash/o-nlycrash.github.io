@@ -29,6 +29,17 @@ const PACKS = {
   // impulsos de XP: se pueden comprar varias veces (cada compra queda con su fecha)
   bx1: { coins: 0, cents: 149, name: "Impulso de XP doble (1 día)", item: "bx1", repeat: true },
   bx7: { coins: 0, cents: 499, name: "Impulso de XP doble (7 días)", item: "bx7", repeat: true },
+  // VIP 30 días (se puede renovar; cada compra suma 30 días) + Aura VIP para siempre
+  vip: { coins: 0, cents: 299, name: "VIP 30 días", item: "vip", repeat: true, extra: ["tr_vip"] },
+  // apoyo al creador: queda en el Muro de apoyo de la plaza
+  apoyo1: { coins: 0, cents: 199, name: "Apoyo al creador (pequeño)", item: "apoyo", repeat: true, muro: 199 },
+  apoyo5: { coins: 0, cents: 499, name: "Apoyo al creador (mediano)", item: "apoyo", repeat: true, muro: 499 },
+  apoyo10: { coins: 0, cents: 999, name: "Apoyo al creador (grande)", item: "apoyo", repeat: true, muro: 999 },
+  // estelas de temporada: cada semana se vende una distinta (lim = semana % 4)
+  tr_nieve: { coins: 0, cents: 199, name: "Estela de nieve (temporada)", item: "tr_nieve", lim: 0 },
+  tr_regalo: { coins: 0, cents: 199, name: "Estela de regalos (temporada)", item: "tr_regalo", lim: 1 },
+  tr_dorado: { coins: 0, cents: 199, name: "Estela dorada (temporada)", item: "tr_dorado", lim: 2 },
+  tr_fantasma: { coins: 0, cents: 199, name: "Estela fantasma (temporada)", item: "tr_fantasma", lim: 3 },
   // expansión Turno de Noche (20% menos si tienes el pase)
   dlc_noche: { coins: 0, cents: 499, name: "Expansión: Turno de Noche", item: "dlc_noche" },
   dlc_noche_p: { coins: 0, cents: 399, name: "Expansión: Turno de Noche (precio con pase)", item: "dlc_noche", needs: ["pase1", "pase1p"] },
@@ -86,6 +97,8 @@ exports.crearPago = onCall(opts, async (req) => {
   const prem = player.data().prem || [];
   if (pack.item && !pack.repeat && prem.includes(pack.item))
     throw new HttpsError("already-exists", "Ya tienes eso.");
+  if (pack.lim !== undefined && Math.floor(Date.now() / 6048e5) % 4 !== pack.lim)
+    throw new HttpsError("failed-precondition", "Esa estela ya no está a la venta esta semana.");
   if (pack.needs && !pack.needs.some((k) => prem.includes(k)))
     throw new HttpsError("failed-precondition", "Para este precio necesitas el pase de temporada.");
 
@@ -122,7 +135,7 @@ exports.crearPago = onCall(opts, async (req) => {
   });
 
   await db.doc("payments/" + session.id).set({
-    uid, pack: packId, coins: pack.coins, cents: pack.cents, item: pack.item || null, items: pack.items || null, rep: !!pack.repeat, status: "pending",
+    uid, pack: packId, coins: pack.coins, cents: pack.cents, item: pack.item || null, items: pack.items || null, rep: !!pack.repeat, extra: pack.extra || null, muro: pack.muro || 0, status: "pending",
     created: FieldValue.serverTimestamp(),
   });
   return { url: session.url };
@@ -144,6 +157,11 @@ exports.revisarPagos = onCall(opts, async (req) => {
         // los impulsos se guardan con la hora de compra (ej. bx7_1764500000000) para saber cuándo vencen
         let items = P.items || (P.item ? [P.item] : []);
         if (P.rep) items = items.map((k) => k + "_" + Date.now());
+        if (P.extra) items = items.concat(P.extra);
+        if (P.muro) {
+          const pl = await tx.get(db.doc("players/" + uid));
+          tx.set(db.doc("muro/" + uid), { n: (pl.exists && pl.data().name) || "?", c: FieldValue.increment(P.muro), t: FieldValue.serverTimestamp() }, { merge: true });
+        }
         tx.update(d.ref, { status: "paid", paidAt: FieldValue.serverTimestamp(), amount: s.amount_total, payment_intent: s.payment_intent || null });
         const upd = {};
         if (items.length) upd.prem = FieldValue.arrayUnion(...items);

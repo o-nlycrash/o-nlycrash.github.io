@@ -343,6 +343,22 @@ service cloud.firestore {
         || (request.auth.uid == resource.data.r && resource.data.ok == true && resource.data.cl == false
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cl']) && request.resource.data.cl == true));
     }
+    // Muro de apoyo al creador: lo escribe solo el servidor de pagos; todos lo pueden ver
+    match /muro/{id} {
+      allow read: if true;
+    }
+    // Solicitudes de patrocinio (negocios que quieren anunciarse en la ciudad): una por jugador al día; solo el creador las lee
+    match /patrocinios/{id} {
+      allow create: if signedIn() && id == request.auth.uid + '_' + string(math.floor(request.time.toMillis() / 86400000))
+        && request.resource.data.keys().hasOnly(['u','n','neg','que','plan','contacto','t'])
+        && request.resource.data.u == request.auth.uid
+        && request.resource.data.neg is string && request.resource.data.neg.size() <= 60
+        && request.resource.data.que is string && request.resource.data.que.size() <= 400
+        && request.resource.data.contacto is string && request.resource.data.contacto.size() <= 120
+        && request.resource.data.plan in ['cartel7','cartel30','evento']
+        && request.resource.data.t == request.time;
+      allow read, delete: if signedIn() && request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03';
+    }
     // Premios por bugs: solo el creador los anota (máximo 3 por semana por jugador, lo revisa el panel)
     match /bugpagos/{id} {
       allow read, create: if signedIn() && request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03';
