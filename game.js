@@ -4974,13 +4974,13 @@ function vnEnd(silent){const ov=document.getElementById('vn-ov');if(ov){ov.datas
  +'@keyframes ocLvP{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}'
  +'@keyframes ocSwirl{0%{transform:translate(-50%,-50%) rotate(0) scale(.05);opacity:0}35%{opacity:1}55%{transform:translate(-50%,-50%) rotate(540deg) scale(3.2);opacity:1}100%{transform:translate(-50%,-50%) rotate(900deg) scale(3.6);opacity:0}}';
  document.head.append(st)})();
-function lvlFx(lv){const app=$('#app')||document.body,w=document.createElement('div');w.style.cssText='position:absolute;inset:0;z-index:45;pointer-events:none;overflow:hidden';
+function lvlFx(lv){const app=document.body,w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden';
  w.innerHTML='<div style="position:absolute;left:50%;top:0;bottom:0;width:140px;margin-left:-70px;background:linear-gradient(90deg,rgba(255,201,77,0),rgba(255,240,180,.85),rgba(255,201,77,0));animation:ocLvBeam 1.9s ease-out forwards"></div>'
   +'<div style="position:absolute;left:50%;top:42%;text-align:center;animation:ocLvTxt 2.2s ease-out forwards;white-space:nowrap"><div style="font:900 15px Poppins,sans-serif;color:#fff;letter-spacing:3px;text-shadow:0 2px 8px #000">⬆️ SUBISTE DE NIVEL</div><div style="font:900 64px/1 Poppins,sans-serif;color:#ffc94d;text-shadow:0 0 24px rgba(255,201,77,.9),0 4px 0 #7a4a00">'+lv+'</div><div style="font:700 13px Poppins,sans-serif;color:#fff;text-shadow:0 2px 6px #000">+3 puntos de habilidad</div></div>'
   +Array.from({length:LITE()?10:26},(_,i)=>{const a=Math.random()*6.28,d=140+Math.random()*220;return '<i style="position:absolute;left:50%;top:45%;width:8px;height:8px;border-radius:50%;background:'+(['#ffc94d','#fff','#ff9f1c','#b37bff'][i%4])+';--dx:'+Math.cos(a)*d+'px;--dy:'+Math.sin(a)*d+'px;animation:ocLvP '+(0.9+Math.random()*.8)+'s ease-out '+(Math.random()*.3)+'s forwards"></i>'}).join('');
  app.append(w);[523,659,784,1046].forEach((f,i)=>setTimeout(()=>snd(f,.18,'triangle',.06),i*110));setTimeout(()=>w.remove(),2400)}
-function swirlFx(D){const app=$('#app')||document.body,w=document.createElement('div');const vac=D&&(D.world||D.pes||/^x_/.test(D.id||''));const col=vac?'#b37bff':D&&D.gather?'#5fe0b5':'#ff5d5d';
- w.style.cssText='position:absolute;inset:0;z-index:60;pointer-events:none;overflow:hidden';
+function swirlFx(D){const app=document.body,w=document.createElement('div');const vac=D&&(D.world||D.pes||/^x_/.test(D.id||''));const col=vac?'#b37bff':D&&D.gather?'#5fe0b5':'#ff5d5d';
+ w.style.cssText='position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden';
  w.innerHTML='<div style="position:absolute;left:50%;top:50%;width:70vmax;height:70vmax;border-radius:50%;background:conic-gradient(from 0deg,#0b0810,'+col+',#0b0810,'+col+',#0b0810,'+col+',#0b0810);box-shadow:0 0 0 200vmax #0b0810;animation:ocSwirl .9s ease-in-out forwards"></div>';
  app.append(w);snd(vac?120:200,.5,'sawtooth',.04);setTimeout(()=>w.remove(),950)}
 
