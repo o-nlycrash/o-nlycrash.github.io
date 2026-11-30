@@ -399,6 +399,9 @@ async function rescueSave(force){if(rescOn||!registered||!uid||(!force&&Date.now
     const ok2=await one(g.filter(k=>k!=='rpg'&&k!=='loot'));const ok3=await one(['rpg','loot']);if(ok2&&ok3)continue}}
   const x=await getDoc(ref);let v=null;if(x.exists()){v=x.data();svSet(v);srvMerge(v)}
   if(!bad.length){saveFails=0;dirty=false;try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}scheduleSave();return}
+  // lo que el servidor sigue rechazando (por ejemplo, otra sesión abierta en otro aparato cambió tu personaje): se toma lo del servidor para no quedarse trabado
+  if(v){let ad=0;bad.forEach(b=>b.ks.forEach(k=>{if(!(k in v))return;ad=1;if(k==='rpg')S.rpg=JSON.parse(JSON.stringify(v.rpg));else if(k==='pg'){try{pgLoad(v.pg)}catch(_){}}else S[k]=JSON.parse(JSON.stringify(v[k]))}));
+   if(ad){svSet(v);try{eqFix()}catch(_){}hud();toast('🔄 Sincronizamos tu personaje con lo guardado (¿lo tienes abierto en otro aparato?)');try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}dirty=true;setTimeout(scheduleSave,4000)}}
   for(const b of bad.slice(0,3)){const sv={};b.ks.forEach(k=>{if(v&&k in v)sv[k]=v[k]});
    addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'guardado2',txt:('Parte rechazada: '+b.ks.join(',')).slice(0,600),img:'',info:'v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' nivel '+rp().lvl,obj:('enviado '+JSON.stringify(b.o)).slice(0,20000),on:('servidor '+JSON.stringify(sv,(k,val)=>val&&val.seconds!==undefined&&val.nanoseconds!==undefined?'ts':val)).slice(0,20000),msgs:'',t:serverTimestamp()}).catch(()=>{})}
  }finally{rescOn=false}}
