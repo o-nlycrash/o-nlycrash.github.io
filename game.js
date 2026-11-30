@@ -5247,7 +5247,7 @@ function guideExtra(tab,R,lootN){let h='';
  if(tab==='secretos')h+=R('🔍','Secretos de la ciudad','Hay '+EGGS.length+' secretos escondidos por la ciudad: busca una ✦ chiquita que brilla. Cada uno da monedas; si encuentras todos ganas el título “Cazasecretos 🔍”.')
   +R('💬','Jefes que hablan','Los jefes dicen frases sobre la historia… pon atención, algunas dan pistas.')
   +R('🕒','Horas raras','Hay cosas que solo pasan a ciertas horas o con cierto clima. Dicen que a las 3:07 de la madrugada pasa algo en la plaza…');
- if(tab==='ciudad')h+=R('🛡️','Clanes','Más → Clan: crea uno (1,000 monedas) o únete a uno con lugar. Hasta 10 jugadores, chat del clan, invitarse a mazmorras y +5% de XP para todos.')+R('⭐','Amigos','Más → Amigos: agrégalos por apodo o desde Conectados. Ves quién está en línea y puedes invitarlo a jugar, mandarle mensaje o visitar su casa.')+R('💰','Mercado','Más → Mercado: vende tus materiales y botín a otros jugadores (máx. 600 monedas por venta, 10% de comisión) o compra lo que te falta para craftear. Lo que cobras cuenta para tu tope del día.')+R('🏆','Torneo de la Torre','Cada semana gana quien llegue al piso más alto de la Torre infinita. Premios para el top 10 y el título Campeón de la Torre para el 1.º. Se cobra solo el lunes al entrar.')+R('🛍️','Set del Vacío','Accesorios nuevos en Tienda → Accesorios: Corona de hojas, Capucha del Vacío, Corona de hielo, Tocado del faraón, Loro en el hombro y Aro del Vecino 0.')
+ if(tab==='ciudad')h+=R('🛡️','Clanes','Más → Clan: fundar uno cuesta 15,000 monedas y pide nivel 15; unirte a uno con lugar es gratis. Únete a uno con lugar. Hasta 10 jugadores, chat del clan, invitarse a mazmorras y +5% de XP para todos.')+R('⭐','Amigos','Más → Amigos: agrégalos por apodo o desde Conectados. Ves quién está en línea y puedes invitarlo a jugar, mandarle mensaje o visitar su casa.')+R('💰','Mercado','Más → Mercado: vende tus materiales y botín a otros jugadores (máx. 600 monedas por venta, 10% de comisión) o compra lo que te falta para craftear. Lo que cobras cuenta para tu tope del día.')+R('🏆','Torneo de la Torre','Cada semana gana quien llegue al piso más alto de la Torre infinita. Premios para el top 10 y el título Campeón de la Torre para el 1.º. Se cobra solo el lunes al entrar.')+R('🛍️','Set del Vacío','Accesorios nuevos en Tienda → Accesorios: Corona de hojas, Capucha del Vacío, Corona de hielo, Tocado del faraón, Loro en el hombro y Aro del Vecino 0.')
   +R('🎭','Emotes con cara','Tu personaje cambia la cara con los emotes: sonríe al bailar, llora, se enoja… y todos parpadean.')
   +R('🐾','Mascotas','Si te quedas quieto te dan corazones y al rato se duermen.')
   +R('💬','Chat','Global (todos, se ve lo de las últimas 24 horas) y Privado (morado). Cada mensaje muestra la hora en que se mandó.');
@@ -6027,14 +6027,14 @@ let RUNOK=null,COOPING=0;
 // ================= SOCIAL: clanes, amigos, mercado y torneo de la torre =================
 var CLAN=null,CLANSUB=null,FRIENDS=null;
 const CLEMB=['🛡️','🐉','🔥','⚡','🌙','💀','👑','🦊','🐺','🌸','💎','🍀'];
-const CLAN_COST=1000;
+const CLAN_COST=15000,CLAN_LV=15;
 function lootNm(k){const L=LOOT[k];return L?L[0]:k}
 function lootVal(k){const L=LOOT[k];return L&&L[1]?L[1]:5}
 async function clanInit(){if(!uid||!db)return;try{const o=await getDoc(doc(db,'clanOf',uid));if(!o.exists()){CLAN=null;return}const c=o.data().c,d=await getDoc(doc(db,'clans',c));
  if(!d.exists()||!(d.data().members||[]).includes(uid)){try{await deleteDoc(doc(db,'clanOf',uid))}catch(e){}CLAN=null;return}CLAN=Object.assign({id:c},d.data())}catch(e){}}
 async function openClan(){open('<span class="tag">🛡️ CLAN</span><h2 style="margin-top:8px">Clanes</h2><div id="cl-b"><p class="soft">Cargando…</p></div>');await clanInit();if(!$('#cl-b'))return;CLAN?clanHome():clanList()}
 async function clanList(){const b=$('#cl-b');if(!b)return;
- b.innerHTML='<p class="soft" style="font-size:13px">Un clan es tu grupo de hasta <b>10 jugadores</b>: chat propio, ver quién está conectado, invitarse a mazmorras juntos y <b>+5% de XP</b> para todos sus miembros.</p><button class="btn" id="cl-new" style="width:100%">➕ Crear mi clan ('+CLAN_COST.toLocaleString('es-MX')+' monedas)</button><div class="lbl">Clanes con lugar</div><div class="rk" id="cl-l"><p class="soft">Cargando…</p></div>';
+ b.innerHTML='<p class="soft" style="font-size:13px">Un clan es tu grupo de hasta <b>10 jugadores</b>: chat propio, ver quién está conectado, invitarse a mazmorras juntos y <b>+5% de XP</b> para todos sus miembros.</p><button class="btn" id="cl-new" style="width:100%">➕ Fundar mi clan ('+CLAN_COST.toLocaleString('es-MX')+' monedas · nivel '+CLAN_LV+'+)</button><div class="lbl">Clanes con lugar</div><div class="rk" id="cl-l"><p class="soft">Cargando…</p></div>';
  $('#cl-new').onclick=clanCreate;
  try{const q=await getDocs(query(collection(db,'clans'),limit(60)));const L=[];q.forEach(d=>{const v=d.data();if((v.members||[]).length<10)L.push([d.id,v])});L.sort((a,b)=>b[1].members.length-a[1].members.length);const el=$('#cl-l');if(!el)return;
   el.innerHTML=L.length?L.map(([id,v])=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span style="font-size:26px">'+esc(v.emb||'🛡️')+'</span><span><b>['+esc(v.tag)+'] '+esc(v.name)+'</b><br><span class="soft" style="font-size:12px">'+v.members.length+'/10 · '+esc(v.desc||'')+'</span></span><button class="btn" data-j="'+id+'" style="padding:8px 12px">Unirme</button></div>').join(''):'<p class="soft">Todavía no hay clanes. ¡Crea el primero!</p>';
@@ -6044,6 +6044,7 @@ function clanCreate(){open('<span class="tag">🛡️ NUEVO CLAN</span><h2 style
  $('#cn-go').onclick=async()=>{const n=$('#cn-n').value.trim(),t=$('#cn-t').value.trim().toUpperCase(),d=$('#cn-d').value.trim(),er=$('#cn-err');
   if(n.length<3)return er.textContent='El nombre necesita al menos 3 letras';if(!/^[A-Z0-9]{2,4}$/.test(t))return er.textContent='La etiqueta: 2 a 4 letras o números';
   if(cleanMsg(n)!==n||cleanMsg(d)!==d||cleanMsg(t)!==t)return er.textContent='Ese nombre o descripción no se puede usar';
+  if((rp().lvl||1)<CLAN_LV)return er.textContent='Necesitas nivel '+CLAN_LV+' para fundar un clan';
   if(S.coins<CLAN_COST)return er.textContent='Te faltan '+(CLAN_COST-S.coins)+' monedas';
   await clanInit();if(CLAN)return er.textContent='Ya estás en un clan';
   if(!(await buyConfirm(CLAN_COST,'Crear el clan '+n)))return;const ref=doc(collection(db,'clans'));let made=false;$('#cn-go').disabled=true;
