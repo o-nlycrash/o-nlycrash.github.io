@@ -426,11 +426,12 @@ function earnLeft(){dayRoll();return Math.max(0,dailyCap()-(S.cearn||0))}
 // suma monedas ganadas jugando (con bonificación) sin pasar el tope del día; devuelve lo que sí se cobró
 const COVMAX=3000;// lo máximo que se gana al día después del tope (al 20%)
 // suma monedas ganadas jugando: hasta el tope del día al 100%; después, al 20% (tope suave)
-function earn(n,noMult){n=Math.round(n*(noMult?1:coinMult()));if(n<=0)return 0;const full=Math.max(0,Math.min(n,earnLeft(),600));let over=0;
- if(n>full){over=Math.max(0,Math.min(Math.round((n-full)*.2),600-full,COVMAX-(S.cov||0)));if(!S.capW||S.capW!==S.cday){S.capW=S.cday;setTimeout(()=>toast('🔓 Llegaste al tope de hoy: desde ahora ganas el 20% de las monedas hasta las 7 pm'),900)}}
+function earn(n,noMult){n=Math.round(n*(noMult?1:coinMult()));if(n<=0)return 0;const full=Math.max(0,Math.min(n,earnLeft()));let over=0;
+ // (los guardados de más de 600 se suben en partes solos, así que aquí no se recorta nada)
+ if(n>full){over=Math.max(0,Math.min(Math.round((n-full)*.2),COVMAX-(S.cov||0)));if(!S.capW||S.capW!==S.cday){S.capW=S.cday;setTimeout(()=>toast('🔓 Llegaste al tope de hoy: desde ahora ganas el 20% de las monedas hasta las 7 pm'),900)}}
  S.cearn=(S.cearn||0)+full;S.cov=(S.cov||0)+over;S.coins+=full+over;return full+over}
 const sellCap=()=>{const l=earnLeft();return l>0?Math.min(600,l):Math.min(3000,Math.max(0,(COVMAX-(S.cov||0))*5))};
-const capLine=()=>'<p class="soft" style="font-size:13px">Hoy ganaste <b>'+(dailyCap()-earnLeft()).toLocaleString('es-MX')+' / '+dailyCap().toLocaleString('es-MX')+'</b> monedas jugando'+((S.cov||0)?' + <b>'+S.cov.toLocaleString('es-MX')+'</b> después del tope (al 20%)':'')+'. '+(earnLeft()?'El tope sube con tu nivel y se reinicia en <b>'+hms((resetAt()-Date.now())/1000)+'</b> (a las '+usT(resetAt())+' hora de EE. UU.).':'<b>Ya pasaste el tope:</b> lo que ganes ahora vale el 20%. Si puedes, guarda tu botín para venderlo mañana.')+'</p>';
+const capLine=()=>'<p class="soft" style="font-size:13px">Hoy ganaste <b>'+(dailyCap()-earnLeft()).toLocaleString('es-MX')+' / '+dailyCap().toLocaleString('es-MX')+'</b> monedas jugando'+((S.cov||0)?' + <b>'+S.cov.toLocaleString('es-MX')+'</b> después del tope (al 20%)':'')+'. '+(earnLeft()?'El tope sube con tu nivel.':'<b>Ya pasaste el tope:</b> lo que ganes ahora vale el 20%. Si puedes, guarda tu botín para venderlo mañana.')+' ⏳ Se reinicia en <b>'+hms((resetAt()-Date.now())/1000)+'</b> (a las '+usT(resetAt())+' hora de EE. UU.).'+'</p>';
 function capToast(){toast('🔒 Llegaste al tope de hoy. Se reinicia en '+hms((resetAt()-Date.now())/1000)+' · tu botín se guarda')}
 // todas las compras pasan por aquí: primero guarda lo pendiente y luego la compra sola (así lo piden las reglas)
 let buying=false;
@@ -817,7 +818,7 @@ async function openHouse(ownerId,ownerName){houseOwner=ownerId;houseSel=null;con
  else if(!mine&&!house.open){$('#hs').textContent='La casa está cerrada. Vuelve otro día.';$('#room').style.display='none';return}
  else $('#hs').textContent=(house.likes||0)+' ❤️ de los vecinos';
  houseAfkLoad(ownerId);
- const cv2=$('#room'),g=cv2.getContext('2d');let alive=true,lt=performance.now();houseMode='walk';roomEnter(ownerId);roomJoystick(cv2);const loopH=t=>{if(!alive||!$('#room'))return;const dt=Math.min(.05,(t-lt)/1000);lt=t;roomTick(dt);drawRoom(g,t/1000);requestAnimationFrame(loopH)};requestAnimationFrame(loopH);
+ const cv2=$('#room'),g=cv2.getContext('2d');let alive=true,lt=performance.now();const hg=(window.__hGen=(window.__hGen||0)+1);houseMode='walk';roomEnter(ownerId);roomJoystick(cv2);const loopH=t=>{if(!alive||!$('#room')||window.__hGen!==hg||$('#room')!==cv2)return;const dt=Math.min(.05,(t-lt)/1000);lt=t;roomTick(dt);drawRoom(g,t/1000);requestAnimationFrame(loopH)};requestAnimationFrame(loopH);
  if(mine)houseControls(cv2);else visitControls(ownerId)}
 function houseControls(cv2){const el=$('#hctl');luxMaybe();
  const inv=Object.keys(FURN).filter(k=>ownCount(k)>placedCount(k));
@@ -6641,7 +6642,7 @@ NEWS.unshift(['2026-11-30','🔊 Panel de sonido',['Toca 🔊 arriba: puedes sil
   +R('💰','Vender botín a otros jugadores','Más → Social → Mercado: pon tu botín a la venta y otros vecinos lo compran.');
  if(t==='pase')h=R('💎','Equipo exclusivo del pase premium','Solo con el pase premium: 🪖 Casco Neón (nivel 6), ⚔️ Filo Neón (nivel 10), 🏹 Arco Galáctico (nivel 14) y 🛡️ Armadura Neón (nivel 17). No se venden en la tienda. Se reclaman en el pase y se equipan en 🎒.');
  if(t==='mazmorras')h=R('🧪','Pociones','Están arriba a la izquierda durante la mazmorra (en PC: teclas 4, 5 y 6).')+R('🧱','Paredes','Nadie pega a través de las paredes: ni tú, ni los monstruos, ni tus bichos. El piso quebradizo se rompe al pisarlo y se vuelve a armar a los 5 segundos.');
- if(t==='inicio')h=R('🔊','Sonido','Toca 🔊 arriba: silencia todo o ajusta por separado la música, los efectos, el ambiente y las voces de los jefes.')+R('⛶','Pantalla completa','Botón ⛶ en la columna izquierda (Android y PC). En iPhone te explica cómo instalar el juego como app.')+R('☁️','Guardado','Tu progreso se guarda solo; arriba sale ☁️ Guardado. Si abres tu cuenta en otro aparato, el anterior se pausa.');
+ if(t==='inicio')h=R('🔊','Sonido','Toca 🔊 arriba: silencia todo o ajusta por separado la música, los efectos, el ambiente y las voces de los jefes.')+R('⛶','Pantalla completa','Botón ⛶ en la columna izquierda (Android y PC). En iPhone te explica cómo instalar el juego como app.')+R('⏳','Reloj del tope de monedas','Toca tus monedas arriba a la izquierda: ves cuánto llevas hoy, cuánto te falta y en cuánto tiempo se reinicia el tope.')+R('☁️','Guardado','Tu progreso se guarda solo; arriba sale ☁️ Guardado. Si abres tu cuenta en otro aparato, el anterior se pausa.');
  if(h)b.insertAdjacentHTML('beforeend',h)}catch(e){}return r}}
 NEWS.unshift(['2026-11-30','✨ Equipo de jefes arreglado',['Ya se puede equipar el equipo de jefes que es armadura (casco, peto, botas, escudo, corona y armadura del Coloso).','El equipo de jefes de tu mochila ahora también sale en la Equipación 🎒, en su espacio, listo para equipar.','Si una compra falla, ya no se pierde lo que tenías en la mochila.']]);
 // ---------- votación del Ayuntamiento: ventana al entrar (1 vez al día hasta que votes) ----------
@@ -6682,3 +6683,18 @@ NEWS.unshift(['2026-11-30','💎 Pase de temporada mejorado',['El pase premium a
 // si el chat se cerró de otra forma (tocando afuera, abriendo otra ventana…), se marca cerrado para que vuelvan a salir los avisos en rojo de mensajes nuevos
 setInterval(()=>{try{if(CHAT.open&&!(document.getElementById('ch-b')&&M.classList.contains('on'))){CHAT.open=0;try{chatStopDm()}catch(e){}chatBadge()}}catch(e){}},700);
 NEWS.unshift(['2026-11-30','💬 Avisos del chat',['El botón 💬 vuelve a ponerse rojo con el número de mensajes nuevos (global y privados), aunque hayas cerrado el chat tocando afuera.']]);
+
+// ---------- v104: tocar tus monedas (arriba) muestra cuánto llevas hoy y cuánto falta para que se reinicie el tope ----------
+function openCoinsToday(){const cap=dailyCap(),got=Math.min(cap,cap-earnLeft()),ov=S.cov||0,pc=Math.round(got/cap*100),op=Math.round(ov/COVMAX*100);
+ open('<span class="tag">🪙 MONEDAS DE HOY</span><h2 style="margin-top:8px">'+S.coins.toLocaleString('es-MX')+' monedas</h2>'
+  +'<div class="lbl">Ganado jugando hoy</div><div style="height:12px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden"><i style="display:block;height:100%;width:'+pc+'%;background:linear-gradient(90deg,#ffc94d,#ff9f3a)"></i></div><p style="margin:4px 0 8px;font-size:13px"><b>'+got.toLocaleString('es-MX')+' / '+cap.toLocaleString('es-MX')+'</b> (tope de tu nivel)</p>'
+  +'<div class="lbl">Después del tope (vale el 20%)</div><div style="height:10px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden"><i style="display:block;height:100%;width:'+op+'%;background:#b06bff"></i></div><p style="margin:4px 0 8px;font-size:13px"><b>'+ov.toLocaleString('es-MX')+' / '+COVMAX.toLocaleString('es-MX')+'</b></p>'
+  +'<div style="text-align:center;margin:10px 0;padding:10px;border-radius:14px;background:rgba(255,201,77,.1)"><div style="font-size:12px;opacity:.8">⏳ El tope se reinicia en</div><div id="ct-t" style="font:900 26px Poppins">'+hms((resetAt()-Date.now())/1000)+'</div><div style="font-size:12px;opacity:.8">a las '+usT(resetAt())+' (hora de EE. UU.)</div></div>'
+  +'<p class="soft" style="font-size:12px">Las monedas compradas con dinero real no cuentan para el tope. Tu botín no se pierde: si llegaste al tope, guárdalo y véndelo mañana.</p>');
+ const tk=setInterval(()=>{const e=$('#ct-t');if(!e){clearInterval(tk);return}e.textContent=hms(Math.max(0,(resetAt()-Date.now())/1000))},1000)}
+{const hc=$('#h-coins');if(hc){hc.style.cursor='pointer';hc.title='Monedas de hoy';hc.addEventListener('click',()=>{if(typeof mode!=='undefined'&&mode==='city'&&!DG)openCoinsToday()})}}
+NEWS.unshift(['2026-11-30','⏳ Tope de monedas a la vista',['Toca tus monedas (arriba a la izquierda) para ver cuánto llevas hoy, cuánto te falta y el reloj de cuándo se reinicia el tope.']]);
+
+// la barra espaciadora / Enter ya no "vuelven a tocar" el último botón presionado (en PC reabría la casa y aceleraba al personaje)
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&document.activeElement&&document.activeElement.tagName==='BUTTON'&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){if(e.key===' '||!M.classList.contains('on')){e.preventDefault();document.activeElement.blur()}}},true);
+NEWS.unshift(['2026-11-30','🏠 Casa en PC',['La barra espaciadora ya no cierra y vuelve a abrir tu casa, y tu personaje ya no se acelera dentro.']]);
