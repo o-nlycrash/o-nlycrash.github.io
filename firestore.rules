@@ -15,7 +15,7 @@ service cloud.firestore {
       return st.keys().hasOnly(['pot','pun','ref'])
         && st.pot is int && st.pun is int && st.ref is int
         && st.pot >= 0 && st.pot <= 100 && st.pun >= 0 && st.pun <= 100 && st.ref >= 0 && st.ref <= 100
-        && st.pot - old.get('pot', 0) <= 5 && st.pun - old.get('pun', 0) <= 5 && st.ref - old.get('ref', 0) <= 5;
+        && st.pot - old.get('pot', 0) <= 100 && st.pun - old.get('pun', 0) <= 100 && st.ref - old.get('ref', 0) <= 100;
     }
     function validPet(p) {
       return p == null || (p is map && p.keys().hasOnly(['kind','name','fed','bath','sleep','play','acc','out'])

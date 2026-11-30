@@ -370,7 +370,7 @@ function splitD(D){if(!SV)return false;let more=false;const same=D.cday===SV.cda
  return more}
 function saveReport(e,D){if(saveRep>=1||!uid)return;saveRep++;try{const ks=SV?Object.keys(D).filter(k=>['coins','cearn','cov','cday','paidSeen','pts'].includes(k)).map(k=>k+':'+(SV[k]??'-')+'→'+D[k]).join(' '):'sinSV';
  addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'guardado',txt:('Error al guardar ('+(e&&e.code||'')+'): '+String(e&&e.message||e)).slice(0,600),img:'',info:('v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' · '+ks+' · nivel '+(rp().lvl)+' · fallos '+saveFails).slice(0,300),obj:'',on:'',msgs:'',t:serverTimestamp()}).catch(()=>{})}catch(_){}}
-async function doSave(){if(!registered||!uid)return;while(saving){try{await saving}catch(e){}}
+async function doSave(){if(!registered||!uid)return;if(rescOn){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),5000);return}while(saving){try{await saving}catch(e){}}
  dayRoll();dirty=false;
  const D=buildD(),more=splitD(D);
  saving=updateDoc(doc(db,'players',uid),{...D,updated:serverTimestamp()})
@@ -385,8 +385,9 @@ let rescT=0,rescOn=false;
 const ECOK=['coins','cday','cearn','cov','paidSeen','owned','furn','pet','fam','pacc','nets','veh','vh','rd','cp','cpo','rpg','loot','look','tr','pcl','energy'];
 // sube solo algunas partes del personaje (las demás se quedan pendientes); devuelve true si el servidor las aceptó
 async function saveKeys(ks,bad){if(!registered||!uid)return true;while(saving){try{await saving}catch(_){}}dayRoll();const D=buildD();splitD(D);const o={};ks.forEach(k=>{if(k in D)o[k]=D[k]});if(!Object.keys(o).length)return true;
- const w=Math.max(0,3600-(Date.now()-lastWrite));if(w)await new Promise(r=>setTimeout(r,w));
- try{await updateDoc(doc(db,'players',uid),{...o,updated:serverTimestamp()});lastWrite=Date.now();if('pts' in o)prevPts=o.pts;if('coins' in o){const p=SV?SV.pts:0;svSet(Object.assign({},SV||{},o));SV.pts='pts' in o?o.pts:p}else if('pts' in o&&SV)SV.pts=o.pts;return true}
+ const ptsCh='pts' in o&&SV&&o.pts!==SV.pts,w=Math.max(0,(ptsCh?11000:3600)-(Date.now()-lastWrite));if(w)await new Promise(r=>setTimeout(r,w));
+ const put=()=>updateDoc(doc(db,'players',uid),{...o,updated:serverTimestamp()});
+ try{try{await put()}catch(e1){if(!(e1&&e1.code==='permission-denied'))throw e1;await new Promise(r=>setTimeout(r,11000));await put()}lastWrite=Date.now();if('pts' in o)prevPts=o.pts;if('coins' in o){const p=SV?SV.pts:0;svSet(Object.assign({},SV||{},o));SV.pts='pts' in o?o.pts:p}else if('pts' in o&&SV)SV.pts=o.pts;return true}
  catch(e){lastWrite=Date.now();if(bad)bad.push({ks,o});return false}}
 async function rescueSave(force){if(rescOn||!registered||!uid||(!force&&Date.now()-rescT<90000))return;rescOn=true;rescT=Date.now();const bad=[];
  try{while(saving){try{await saving}catch(_){}}
@@ -5906,7 +5907,8 @@ function pathPre(dt){const d=DG,P=d.path,p=d.p,D=d.D;if(!P)return;P.solid=pathSo
   else if(t.k==='agua'){if(rectHit(t,p.x,p.y,4)){const V=AGUA[t.v]||AGUA.toxic;p.slow=Math.max(p.slow||0,V.s);P.ag=(P.ag||0)+dt;if(P.ag>1.1){P.ag=0;pathHurt(t.dm*V.d)}}}
   else if(t.k==='laser'){if(!near(t.y))return;const c=(T+t.ph)%3;t.on=c>1.8;t.warn=!t.on&&c>1.45;if(t.on&&Math.abs(p.y-(t.y+5))<16&&p.x>t.x&&p.x<t.x+t.w)pathHurt(t.dm)}
   else if(t.k==='dart'){if(!near(t.y,520))return;t.cd-=dt;if(t.cd<=0){t.cd=2.2;d.shots.push({x:t.x,y:t.y,vx:t.dir*430,vy:0,dmg:t.dm,r:7,col:'#d8c08a',dart:1});snd(900,.05,'triangle',.03)}}
-  else if(t.k==='fall'){if(!near(t.y))return;const on=rectHit(t,p.x,p.y,6);
+  else if(t.k==='fall'){if(t.st===2){t.t2=(t.t2==null?5:t.t2)-dt;if(t.t2<=0&&!rectHit(t,p.x,p.y,6)&&!(O&&rectHit(t,O.x,O.y,6))){t.st=0;t.t2=null;P.solid=pathSolid(P);if(near(t.y))msg('🧱 El piso se volvió a armar')}return}
+   if(!near(t.y))return;const on=rectHit(t,p.x,p.y,6);
    const onO=O&&rectHit(t,O.x,O.y,6);if(t.st===0&&(on||onO)){t.st=1;t.t=.75;snd(140,.3,'sawtooth',.04);msg('😱 ¡El piso se rompe!')}
    else if(t.st===1){t.t-=dt;if(t.t<=0){t.st=2;d.shake=10;snd(80,.4,'sawtooth',.07);if(rectHit(t,p.x,p.y,6)){pathHurt(t.dm);p.y=t.y+t.h+26}P.solid=pathSolid(P)}}}
   else if(t.k==='roca'){if(p.y<t.y0||p.y>t.y1)return;t.cd-=dt;if(t.cd<=0){t.cd=2+Math.random()*1.4;P.rocks.push({x:Math.max(60,Math.min(d.AW-60,p.x+(Math.random()-.5)*130)),y:p.y+(Math.random()-.5)*90,t:.95,dm:t.dm})}}});
@@ -6006,7 +6008,7 @@ function pathGuest(dt){const d=DG,P=d.path,p=d.p,s=d.net.s;
  if(s&&s.bp){d.path=null;d.AH=VIEWH;d.cy=0;d.splatC=null;p.x=d.AW/2+60;p.y=VIEWH-230;setMusic('boss');msg('¡JEFE!');return}
  if(s&&s.pd)P.doors.forEach((o,i)=>{if(s.pd[i]==='1'&&!o.open){o.open=1;snd(300,.15,'square',.04)}});
  if(s&&s.pc)P.chests.forEach((c,i)=>{if(s.pc[i]==='1')c.open=1});
- if(s&&s.pf){const F=P.traps.filter(t=>t.k==='fall');F.forEach((t,i)=>{const v=+s.pf[i]||0;if(v===2&&t.st!==2&&rectHit(t,p.x,p.y,6)){netHurt(t.dm);p.y=t.y+t.h+26}if(v===1&&t.st===0)snd(140,.3,'sawtooth',.04);t.st=v})}
+ if(s&&s.pf){const F=P.traps.filter(t=>t.k==='fall');F.forEach((t,i)=>{const v=+s.pf[i]||0;if(v===2&&t.st!==2&&rectHit(t,p.x,p.y,6)){netHurt(t.dm);p.y=t.y+t.h+26}if(v===1&&t.st===0)snd(140,.3,'sawtooth',.04);if((v===2)!==(t.st===2))P.solid=null;t.st=v})}
  P.solid=pathSolid(P);
  if(pathHitR(p.x,p.y,18)){if(p.ly!==undefined&&!pathHitR(p.x,p.ly,18))p.y=p.ly;else if(p.lx!==undefined&&!pathHitR(p.lx,p.y,18))p.x=p.lx;else{p.x=p.lx;p.y=p.ly}}
  const ty=Math.max(0,Math.min(P.H-VIEWH,p.y-VIEWH*.62));d.cy+=(ty-d.cy)*Math.min(1,dt*7);
