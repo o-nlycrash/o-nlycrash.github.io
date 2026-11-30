@@ -4794,3 +4794,5 @@ window.__ocAudit=()=>{const R={};
  R.matsSinLoot=[...Object.values(CRAFT_W),...Object.values(CRAFT_A)].flatMap(o=>Object.keys(o)).filter(k=>!LOOT[k]);
  R.jefes=Object.keys(EN).filter(k=>EN[k].boss).map(k=>k+':'+EN[k].n+' r'+EN[k].r+' hp'+EN[k].hp+' xp'+EN[k].xp+(MONX[k]?'':' (sin dibujo)'));
  return R};
+// guardianes de los mundos: nunca más chicos que un jefe (el Capitán copiaba el tamaño del Caballero normal)
+WORLDS.forEach(w=>{const gk=w.g[0];[[gk,52],[gk+'_p',52],[gk+'_m',44],[gk+'_mp',44]].forEach(([k,r])=>{if(EN[k]&&EN[k].r<r)EN[k].r=r})});
