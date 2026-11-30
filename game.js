@@ -4717,14 +4717,15 @@ const WF_CACHE={};
 function whereFrom(k){if(WF_CACHE[k])return WF_CACHE[k];const L=[];
  // recolección: bosque, mina y cueva
  try{Object.entries(NODE).forEach(([nt,N])=>{if(!(N[5]||[]).some(x=>x[0]===k))return;const zs=Object.values(GZ).filter(Z=>Z.nodes.some(n=>n[0]===nt)).map(Z=>Z.n);if(!zs.length)return;
-  const lv=N[3]|0,tool=TOOLS[N[2]];L.push(zs.join(' / ')+' · Más → Bosque y Mina'+(lv>1&&tool&&TLV[lv-1]?' (necesitas '+tool[0].toLowerCase()+' '+TLV[lv-1][0].toLowerCase()+' o mejor, se hace en el Taller)':''))})}catch(e){}
+  const lv=N[3]|0,tool=TOOLS[N[2]];if(!L.some(x=>x.startsWith(zs.join(' / '))))L.push(zs.join(' / ')+' · Más → Bosque y Mina'+(lv>1&&tool&&TLV[lv-1]?' (necesitas '+tool[0].toLowerCase()+' '+TLV[lv-1][0].toLowerCase()+' o mejor, se hace en el Taller)':''))})}catch(e){}
  // monstruos de mazmorras y mundos
  try{const ens=Object.keys(EN).filter(e=>(EN[e].drop||[]).some(d=>d[0]===k));if(ens.length){
-  const ds=DUNG.filter(D=>D.n&&!D.tower&&!D.duel&&!D.gather&&!D.waves&&!D.pes&&!String(D.id).startsWith('x_')&&(ens.includes(D.boss)||(D.en||[]).some(e=>ens.includes(e)))).sort((a,b)=>(a.lvl||0)-(b.lvl||0)).slice(0,2);
+  const ds=DUNG.filter(D=>D.n&&!D.tower&&!D.duel&&!D.gather&&!D.pes&&!String(D.id).startsWith('x_')&&(ens.includes(D.boss)||(D.en||[]).some(e=>ens.includes(e)))).sort((a,b)=>(a.lvl||0)-(b.lvl||0)).slice(0,2);
   ds.forEach(D=>L.push('⚔️ '+D.n+' · '+(D.world?'Portal del Vacío':'Mazmorras')+' (nivel '+(D.lvl||1)+')'))}}catch(e){}
  if(typeof POT!=='undefined'&&POT[k])L.push('🧪 Se hace en el Taller → Pociones');
  if(/^(pez_|carpa|trucha|salmon)/.test(k))L.push('🎣 Pesca en el lago (Más → Pesca)');
  if(/^(maiz|tomate|calabaza|fresa)/.test(k))L.push('🌱 Siémbralo en Más → Mi huerto');
+ if(/^f_/.test(k))L.push('🍳 Se cocina en Más → Cocina');
  try{if(SHPOOL.some(x=>x[0]===k))L.push('🛒 A veces en la Tienda del día (Más → Diario)')}catch(e){}
  return WF_CACHE[k]=L}
 const whereTxt=(k,max)=>{const L=whereFrom(k);return L.length?L.slice(0,max||2).join(' · o '):''};
