@@ -39,13 +39,13 @@ service cloud.firestore {
     // ===== Economía =====
     // una lista creció exactamente en 1 elemento al final
     function grewOne(nl, ol) { return nl.size() == ol.size() + 1 && nl == ol.concat([nl[nl.size() - 1]]); }
-    // tope diario: (1500 + 80 x nivel, máx. nivel 60) x bonificación (capa +10%, corona de diamante +20%)
+    // tope diario: (2000 + 100 x nivel, máx. nivel 60) x bonificación (capa +10%, corona de diamante +20%)
     function capOk(e, lvl, owned) {
-      let b = 1500 + 80 * lvl;
-      return (e * 10 <= b * 10 && e <= 6300)
-        || ('capa' in owned && e * 10 <= b * 11 && e * 10 <= 69300)
-        || ('diamante' in owned && e * 10 <= b * 12 && e * 10 <= 75600)
-        || ('capa' in owned && 'diamante' in owned && e * 10 <= b * 13 && e * 10 <= 81900);
+      let b = 2000 + 100 * lvl;
+      return (e * 10 <= b * 10 && e <= 8000)
+        || ('capa' in owned && e * 10 <= b * 11 && e * 10 <= 88000)
+        || ('diamante' in owned && e * 10 <= b * 12 && e * 10 <= 96000)
+        || ('capa' in owned && 'diamante' in owned && e * 10 <= b * 13 && e * 10 <= 104000);
     }
     // Monedas: lo ganado jugando tiene tope diario. Lo comprado con dinero llega en "paid"
     // (solo lo escribe el servidor) y el juego lo reclama subiendo "paidSeen".
