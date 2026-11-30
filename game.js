@@ -6679,3 +6679,6 @@ Object.assign(ARMR,{ps_casco:['Casco Neón',0,16,'#ff4fd8'],ps_armadura:['Armadu
 ASLOT.ps_casco='hd';ASHINE.ps_armadura=1;ASHINE.ps_casco=1;
 Object.assign(PASS.p,{6:'a:ps_casco',10:'w:ps_espada',14:'w:ps_arco',17:'a:ps_armadura'});
 NEWS.unshift(['2026-11-30','💎 Pase de temporada mejorado',['El pase premium ahora trae equipo exclusivo que no se vende en la tienda: ⚔️ Filo Neón (nivel 10), 🏹 Arco Galáctico (nivel 14), 🪖 Casco Neón (nivel 6) y 🛡️ Armadura Neón (nivel 17).','Los premios del pase ya se ven completos (antes se cortaba la cabeza del personaje).']]);
+// si el chat se cerró de otra forma (tocando afuera, abriendo otra ventana…), se marca cerrado para que vuelvan a salir los avisos en rojo de mensajes nuevos
+setInterval(()=>{try{if(CHAT.open&&!(document.getElementById('ch-b')&&M.classList.contains('on'))){CHAT.open=0;try{chatStopDm()}catch(e){}chatBadge()}}catch(e){}},700);
+NEWS.unshift(['2026-11-30','💬 Avisos del chat',['El botón 💬 vuelve a ponerse rojo con el número de mensajes nuevos (global y privados), aunque hayas cerrado el chat tocando afuera.']]);
