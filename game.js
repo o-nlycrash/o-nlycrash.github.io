@@ -617,14 +617,14 @@ function musTick(){if(!ac||!musGain)return;if(typeof mus2Tick==='function'){try{
   if([0,3,5,6].includes(st)&&Math.random()<.75)musNote(hz(ch[(st+musStep)%4]+12),t,spb*1.6,'sine',.045);
   musNext+=spb;musStep++}}
 function musicStart(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
- if(!musGain){musGain=ac.createGain();musGain.gain.value=musOn?.36*(typeof VOL!=='undefined'?VOL.m:1):0;musGain.connect(ac.destination);musNext=ac.currentTime+.1;musTimer=setInterval(musTick,150)}}catch(e){}musLbl()}
-function musLbl(){const b=$('#h-mus');if(b){const on=musOn||(window.__sfxV??1)>0;b.textContent=on?'🔊 On':'🔇 Off';b.title=on?'Apagar todo el sonido':'Prender el sonido'}}
+ if(!musGain){musGain=ac.createGain();musGain.gain.value=musOn&&!window.__ocMute?.36*(typeof VOL!=='undefined'?VOL.m:1):0;musGain.connect(ac.destination);musNext=ac.currentTime+.1;musTimer=setInterval(musTick,150)}}catch(e){}musLbl()}
+function musLbl(){const b=$('#h-mus');if(b){const on=!window.__ocMute;b.textContent=on?'🔊 On':'🔇 Off';b.title='Sonido'}}
 $('#h-map').onclick=()=>{if(mode==='city')openMap()};
 $('#h-emo').onclick=()=>{if(mode==='city')openEmotes()};
 $('#h-on').onclick=()=>{if(mode==='city')openOnline()};
 $('#h-chat').onclick=()=>{if(mode==='city')openChat('g')};
-// un solo botón para todo el sonido: música, efectos y ambiente (lluvia, viento…)
-$('#h-mus').onclick=()=>{const on=musOn||(window.__sfxV??1)>0;if(on){try{localStorage.setItem('oc_vol_prev',String(window.__sfxV??1))}catch(e){}musOn=false;volSet('s',0)}else{let pv=1;try{pv=+localStorage.getItem('oc_vol_prev')||1}catch(e){}musOn=true;volSet('s',pv)}try{localStorage.setItem('oc-music',musOn?'on':'off')}catch(e){}musicStart();if(musGain&&ac)musGain.gain.setTargetAtTime(musOn?.36*VOL.m:0,ac.currentTime,.2);musLbl();if(!on)toast('🔊 Sonido prendido');else toast('🔇 Todo el sonido apagado (música, efectos y lluvia)')};
+// el botón de sonido abre el panel: silenciar todo y volumen de cada tipo de sonido
+$('#h-mus').onclick=()=>openSound();
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(musOn)ac.resume()});
 
 /* ---------- Salón de Juegos: retos y partidas entre vecinos ---------- */
@@ -3357,7 +3357,6 @@ const TUTO=[
  ['🕹️','Muévete','Pon el dedo en cualquier parte de la pantalla y arrástralo. En computadora usa las flechas o W A S D. Cuando estés junto a un edificio aparece un botón para entrar.',null],
  ['⚔️','Lo principal: las mazmorras','Toca <b>Mazmorras</b> abajo. Peleas contra monstruos por caminos largos y salas, juntas botín y lo vendes por monedas. Con la experiencia subes de nivel y te haces más fuerte.','dungeon'],
  ['🔫','Shooter y terror','En la Armería hay pistolas: <b>arrastra el botón ATACAR</b> para apuntar tú. Prueba la <b>Arena de pintura</b> contra otros jugadores, la <b>Zona infectada</b> con oleadas y el <b>Hospital abandonado</b>… solo con linterna 👻.','dungeon'],
- ['🎒','Tu Equipación','Toca <b>🎒</b> (columna izquierda) para ver a tu personaje con sus espacios: <b>cabeza, armadura, botas, 2 armas, escudo, 2 anillos y accesorio</b>. Toca un espacio para equipar o quitar. Todo lo que te pones se ve en tu personaje. Con 2 armas, en la mazmorra cambias al instante con 🔁 (en PC con la tecla Q). Las pociones están arriba a la izquierda en la mazmorra (en PC: teclas 4, 5 y 6). Los <b>anillos</b> los sueltan los jefes (y a veces los cofres) en 5 rangos: Común, Raro, Épico, Legendario y Mítico; dan más daño, vida, defensa, XP, velocidad o crítico. También puedes <b>forjarlos</b> con el botín de bichos y jefes, o <b>fusionar 3 iguales</b> en uno de mejor rango (en el espacio de anillo → ⚒️ Forjar). Los que no uses se funden por monedas. El botín que te sobre lo puedes vender a otros jugadores en el <b>Mercado</b> (Más → Social). Botón <b>⛶</b>: pantalla completa (en iPhone te explica cómo instalar el juego como app).','dungeon'],
  ['🛍️','Gasta tus monedas','En la <b>Tienda</b> compras ropa y accesorios para tu personaje. En la Armería, armas, armaduras y poderes. También puedes adoptar una mascota y decorar tu casa.','shop'],
  ['🏘️','Tu barrio y la ciudad','Eres de un barrio-equipo. Gana puntos para él en el Estadio (penales y fútbol en vivo) y vota cada día en el Ayuntamiento. Elige una vocación en <b>Trabajo</b> y atrapa bichos raros.','trabajo'],
  ['🔌','Ojo con el Apagón','Algunas noches se va la luz en toda la ciudad. Repara los 4 generadores ⚡ con los demás vecinos y no dejes que te atrape La Sombra.',null],
@@ -5557,9 +5556,12 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ======================= v92: MÚSICA Y SONIDOS POR LUGAR (todo sintetizado con código, sin archivos ni costo) ======================= */
 // Un "director" mira dónde estás (ciudad de día/noche, lluvia, casa, estadio, cada mazmorra, cada mundo, terror, jefes, apagón, Navidad)
 // y elige el tema musical y los sonidos de ambiente. Los jefes rugen, ríen, chillan o susurran según quiénes son.
-const VOL=(()=>{let v={m:1,s:1};try{v=Object.assign(v,JSON.parse(localStorage.getItem('oc_vol')||'{}'))}catch(e){}return v})();
-window.__sfxV=VOL.s;
-function volSet(k,x){VOL[k]=Math.max(0,Math.min(1,x));try{localStorage.setItem('oc_vol',JSON.stringify(VOL))}catch(e){}window.__sfxV=VOL.s;if(musGain&&ac)musGain.gain.setTargetAtTime(musOn?.36*VOL.m:0,ac.currentTime,.2);if(AMB.g&&ac)AMB.g.gain.setTargetAtTime(.55*VOL.s,ac.currentTime,.2)}
+const VOL=(()=>{let v={m:1,s:1,a:1,v:1,mute:0};try{v=Object.assign(v,JSON.parse(localStorage.getItem('oc_vol')||'{}'))}catch(e){}
+ // quien apagó todo con el botón anterior (v100) queda en silencio, pero con sus volúmenes de antes
+ try{const pv=localStorage.getItem('oc_vol_prev');if(pv!==null&&v.s===0&&localStorage.getItem('oc-music')==='off'){v.s=+pv||1;v.mute=1;musOn=true;localStorage.removeItem('oc_vol_prev')}}catch(e){}return v})();
+window.__ocMute=!!VOL.mute;window.__sfxV=VOL.mute?0:VOL.s;
+function volSet(k,x){if(k==='mute')VOL.mute=x?1:0;else VOL[k]=Math.max(0,Math.min(1,x));try{localStorage.setItem('oc_vol',JSON.stringify(VOL))}catch(e){}volApply()}
+function volApply(){const mu=!!VOL.mute;window.__ocMute=mu;window.__sfxV=mu?0:VOL.s;if(musGain&&ac)musGain.gain.setTargetAtTime(musOn&&!mu?.36*VOL.m:0,ac.currentTime,.2);if(AMB.g&&ac)AMB.g.gain.setTargetAtTime(mu?0:.55*VOL.a,ac.currentTime,.2);try{musLbl()}catch(e){}}
 // escalas (semitonos desde la raíz)
 const SC={may:[0,2,4,5,7,9,11],men:[0,2,3,5,7,8,10],dor:[0,2,3,5,7,9,10],fri:[0,1,3,5,7,8,10],frd:[0,1,4,5,7,8,10],pen:[0,2,4,7,9],penm:[0,3,5,7,10],cro:[0,1,2,3,4,5,6,7,8,9,10,11]};
 // temas: bpm, raíz MIDI, escala, progresión (grados), pad, bajo, melodía, batería (k=bombo, s=caja, h=platillo, c=metal), extras
@@ -5630,12 +5632,12 @@ function stinger(k){if(!ac||!musGain||!musOn)return;const t=ac.currentTime+.02;
 // ---------- ambiente: lluvia, viento, goteras, burbujas, fuego, pájaros, olas, vacío, hospital, multitud ----------
 const AMB={k:'',g:null,src:null,f:null,lfo:null,t:0};
 function noiseBuf(sec){const n=ac.sampleRate*sec,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=w*.5+l*3}return b}
-function ambSet(k){if(!ac)return;if(!AMB.g){AMB.g=ac.createGain();AMB.g.gain.value=.55*VOL.s;AMB.g.connect(ac.destination);AMB.nb=noiseBuf(3);setInterval(ambTick,250)}
+function ambSet(k){if(!ac)return;if(!AMB.g){AMB.g=ac.createGain();AMB.g.gain.value=VOL.mute?0:.55*VOL.a;AMB.g.connect(ac.destination);AMB.nb=noiseBuf(3);setInterval(ambTick,250)}
  if(k===AMB.k)return;AMB.k=k;if(AMB.src){try{AMB.vg.gain.setTargetAtTime(0,ac.currentTime,.4);const s=AMB.src;setTimeout(()=>{try{s.stop()}catch(e){}},1500)}catch(e){}AMB.src=null}
  const cfg={rain:['bandpass',1400,.5,.04],wind:['lowpass',500,1,.08],void:['lowpass',180,1,.1],hosp:['lowpass',260,1,.05],crowd:['bandpass',900,1.2,.05],waves:['lowpass',700,1,.07],fire:['bandpass',3000,.8,.02],night:['highpass',5000,1,.012]}[k];if(!cfg)return;
  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),vg=ac.createGain();s.buffer=AMB.nb;s.loop=true;f.type=cfg[0];f.frequency.value=cfg[1];f.Q.value=cfg[2];vg.gain.value=0;vg.gain.setTargetAtTime(cfg[3],ac.currentTime,.8);s.connect(f).connect(vg).connect(AMB.g);s.start();AMB.src=s;AMB.f=f;AMB.vg=vg}
 function ambPing(f0,f1,d,type,v){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AMB.g);o.start(t);o.stop(t+d+.05)}
-function ambTick(){if(!ac||document.hidden||VOL.s<=0)return;const k=AMB.k,r=Math.random(),t=ac.currentTime;
+function ambTick(){if(!ac||document.hidden||VOL.mute||VOL.a<=0)return;const k=AMB.k,r=Math.random(),t=ac.currentTime;
  if(AMB.f&&(k==='wind'||k==='waves'||k==='void'))AMB.f.frequency.setTargetAtTime((k==='void'?140:k==='waves'?500:350)+Math.sin(t*(k==='waves'?.5:.3))*(k==='void'?60:250),t,.5);
  if(k==='drip'&&r<.12)ambPing(1200+Math.random()*800,500,.18,'sine',.05);
  if(k==='bubble'&&r<.18)ambPing(200+Math.random()*200,700+Math.random()*300,.15,'sine',.04);
@@ -5645,7 +5647,7 @@ function ambTick(){if(!ac||document.hidden||VOL.s<=0)return;const k=AMB.k,r=Math
  if(k==='crowd'&&r<.02)ambPing(500,900,.7,'sawtooth',.012)}
 // ---------- voces de los jefes: rugido, risa, chillido, gruñido o susurro (sin créditos) ----------
 function bossKind(k){const E=EN[k]||{};if(/n_|acechador|enfermera/.test(k)||E.stalk)return'whisper';if(/lic|liche|mago|croupier|bruj|reina|novia/.test(k))return'laugh';if(/n_novia|harpia|sirena|fenix|grito/.test(k)||E.erratic)return'screech';if((E.r||40)>=56||/devorador|golem|yeti|coloso|hidra|magmor/.test(k))return'roar';return'growl'}
-function bossVoice(k,big){if(!ac)return;const v=Math.min(1,VOL.s)*(big?1.2:1);if(v<=0)return;const out=ac.destination,t=ac.currentTime+.02,E=EN[k]||{},p=Math.max(.6,Math.min(1.6,55/(E.r||50)));const kind=bossKind(k);
+function bossVoice(k,big){if(!ac)return;const v=(VOL.mute?0:Math.min(1,VOL.v))*(big?1.2:1);if(v<=0)return;const out=ac.destination,t=ac.currentTime+.02,E=EN[k]||{},p=Math.max(.6,Math.min(1.6,55/(E.r||50)));const kind=bossKind(k);
  const nz=(d)=>{const s=ac.createBufferSource();s.buffer=AMB.nb||(AMB.nb=noiseBuf(3));return s};
  if(kind==='roar'||kind==='growl'){const o=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();const f0=(kind==='roar'?110:80)*p,d=kind==='roar'?1.4:1.1;
   o.type='sawtooth';o2.type='square';o.frequency.setValueAtTime(f0*1.4,t);o.frequency.exponentialRampToValueAtTime(f0*.6,t+d);o2.frequency.setValueAtTime(f0*.7,t);o2.frequency.exponentialRampToValueAtTime(f0*.35,t+d);
@@ -5663,9 +5665,8 @@ function bossVoice(k,big){if(!ac)return;const v=Math.min(1,VOL.s)*(big?1.2:1);if
 // ganar / perder
 {const _er=endRun;endRun=function(why){const d=DG;const r=_er(why);try{if(d&&d.state==='end')stinger(why==='win'?'win':why==='dead'?'lose':'')}catch(e){}return r}}
 // volumen de música y efectos (Más → Pantalla)
-{const _os2=openScreen;openScreen=function(){_os2();try{const h=document.createElement('div');h.innerHTML='<div class="lbl">🔊 Sonido</div><div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span>🎵 Música</span><input type="range" min="0" max="100" value="'+Math.round(VOL.m*100)+'" id="vo-m"><span id="vo-mv">'+Math.round(VOL.m*100)+'%</span></div><div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span>💥 Efectos</span><input type="range" min="0" max="100" value="'+Math.round(VOL.s*100)+'" id="vo-s"><span id="vo-sv">'+Math.round(VOL.s*100)+'%</span></div>';const sh=$('#sheet');(sh.querySelector('.sheet-body')||sh).append(h);
- $('#vo-m').oninput=e=>{volSet('m',e.target.value/100);$('#vo-mv').textContent=e.target.value+'%';musicStart()};$('#vo-s').oninput=e=>{volSet('s',e.target.value/100);$('#vo-sv').textContent=e.target.value+'%';snd(700,.05)}}catch(e){}}}
-setTimeout(()=>{try{if(musGain&&ac)musGain.gain.value=musOn?.36*VOL.m:0}catch(e){}},2000);
+{const _os2=openScreen;openScreen=function(){_os2();try{const h=document.createElement('div');h.innerHTML='<button class="btn alt" id="vo-open" style="width:100%;margin-top:8px">🔊 Sonido y volumen</button>';const sh=$('#sheet');(sh.querySelector('.sheet-body')||sh).append(h);$('#vo-open').onclick=()=>openSound()}catch(e){}}}
+setTimeout(()=>{try{if(musGain&&ac)musGain.gain.value=musOn&&!VOL.mute?.36*VOL.m:0}catch(e){}},2000);
 
 /* ======================= v92: VIP 30 DÍAS ======================= */
 // cada compra queda en prem como vip_<hora>; los días se suman. Da comodidad y estilo, no poder para ganar duelos.
@@ -6604,3 +6605,26 @@ addEventListener('keydown',e=>{if(!DG||DG.state!=='play'||(e.target&&e.target.ta
  if(k==='q'){const b=$('#dg-sw');if(b)b.dispatchEvent(new PointerEvent('pointerdown'))}});
 setTimeout(()=>{try{musLbl()}catch(e){}},800);
 NEWS.unshift(['2026-11-30','🐾 Bichos y compañeros sin atravesar paredes',['Tu bicho y tu mascota compañera ya no atacan a los monstruos que están del otro lado de una pared o de una puerta cerrada en las mazmorras.']]);
+
+// ---------- v102: panel de sonido (silenciar todo + volumen de cada tipo) ----------
+const SNDK=[['m','🎵','Música'],['s','💥','Efectos (golpes, monedas, botones)'],['a','🌧️','Ambiente (lluvia, viento, agua…)'],['v','👹','Voces de jefes y monstruos']];
+function openSound(){const row=([k,ic,n])=>{const v=Math.round(VOL[k]*100);return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px"><div><div style="font-weight:700;font-size:13px">'+ic+' '+n+'</div><div style="display:flex;align-items:center;gap:8px"><input type="range" min="0" max="100" value="'+v+'" data-vk="'+k+'" style="flex:1;accent-color:#ff5d5d"><span data-vv="'+k+'" style="width:38px;text-align:right;font-size:12px">'+v+'%</span></div></div><button class="btn'+(v?' alt':'')+'" data-vt="'+k+'" style="min-height:36px;padding:2px 12px">'+(v?'On':'Off')+'</button></div>'};
+ open('<span class="tag">🔊 SONIDO</span><h2 style="margin-top:8px">Sonido y volumen</h2><button class="btn'+(VOL.mute?'':' alt')+'" id="vo-mute" style="width:100%">'+(VOL.mute?'🔇 Todo silenciado · tocar para prender':'🔇 Silenciar todo')+'</button><div class="rk" style="margin-top:10px'+(VOL.mute?';opacity:.5':'')+'" data-notr>'+SNDK.map(row).join('')+'</div><p class="soft" style="font-size:12px">Se guarda en este aparato.</p>');
+ $('#vo-mute').onclick=()=>{volSet('mute',!VOL.mute);if(!VOL.mute){if(VOL.m>0){musOn=true;try{localStorage.setItem('oc-music','on')}catch(e){}}musicStart();volApply();snd(700,.05)}openSound()};
+ document.querySelectorAll('[data-vk]').forEach(r=>r.oninput=()=>{const k=r.dataset.vk,v=+r.value;volSet(k,v/100);const t=document.querySelector('[data-vv="'+k+'"]');if(t)t.textContent=v+'%';if(k==='m'&&v>0){musOn=true;try{localStorage.setItem('oc-music','on')}catch(e){}musicStart();volApply()}if(k==='s')snd(700,.05)});
+ document.querySelectorAll('[data-vk]').forEach(r=>r.onchange=()=>openSound());
+ document.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{const k=b.dataset.vt;if(VOL[k]>0){try{localStorage.setItem('oc_vp_'+k,String(VOL[k]))}catch(e){}volSet(k,0)}else{let pv=1;try{pv=+localStorage.getItem('oc_vp_'+k)||1}catch(e){}volSet(k,pv);if(VOL.mute)volSet('mute',0);if(k==='m'){musOn=true;try{localStorage.setItem('oc-music','on')}catch(e){}musicStart();volApply()}}openSound()})}
+setTimeout(()=>{try{volApply()}catch(e){}},1500);
+NEWS.unshift(['2026-11-30','🔊 Panel de sonido',['Toca 🔊 arriba: puedes silenciar todo o subir y bajar por separado la música, los efectos, el ambiente (lluvia, viento…) y las voces de jefes y monstruos.']]);
+
+// ---------- Guía: Equipación, anillos, sonido y pantalla completa ----------
+{const _og=openGuide;openGuide=function(tab){const r=_og.apply(this,arguments);try{const b=$('#gu-b');if(!b)return r;const R=(a,t,c)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr);align-items:start"><span style="font-size:20px">'+a+'</span><span><b>'+t+'</b><div class="soft" style="font-size:12.5px">'+c+'</div></span></div>';const t=tab||'inicio';let h='';
+ if(t==='armas')h=R('🎒','Equipación','Toca 🎒 (columna izquierda) o Más cosas → Abrir Equipación. Tu personaje al centro con espacios: cabeza, armadura, botas, 2 armas, escudo, 2 anillos y accesorio. Todo lo que te pones se ve en tu personaje.')
+  +R('🔁','Segunda arma','Pon una en el espacio Arma 2 y en la mazmorra cámbiala al instante con 🔁 (en PC: tecla Q). Si tienes 2 armas o más, el botón aparece solo.')
+  +R('🪖','Casco, botas y escudo','Los sueltan los jefes de las Mazmorras II. Van en su propio espacio y suman un poco de defensa extra.')
+  +R('💍','Anillos','Los sueltan los jefes (35%, o 50% en las difíciles) y a veces los cofres. Rangos: Común, Raro, Épico, Legendario y Mítico. Dan daño, vida, defensa, XP, velocidad o crítico (con un tope). Llevas 2.')
+  +R('⚒️','Forjar y fusionar anillos','En un espacio de anillo → ⚒️ Forjar: usa el botín de bichos y jefes para hacer el anillo que quieras, o junta 3 del mismo rango para sacar 1 del siguiente. Los que no uses se funden por monedas.')
+  +R('💰','Vender botín a otros jugadores','Más → Social → Mercado: pon tu botín a la venta y otros vecinos lo compran.');
+ if(t==='mazmorras')h=R('🧪','Pociones','Están arriba a la izquierda durante la mazmorra (en PC: teclas 4, 5 y 6).')+R('🧱','Paredes','Nadie pega a través de las paredes: ni tú, ni los monstruos, ni tus bichos. El piso quebradizo se rompe al pisarlo y se vuelve a armar a los 5 segundos.');
+ if(t==='inicio')h=R('🔊','Sonido','Toca 🔊 arriba: silencia todo o ajusta por separado la música, los efectos, el ambiente y las voces de los jefes.')+R('⛶','Pantalla completa','Botón ⛶ en la columna izquierda (Android y PC). En iPhone te explica cómo instalar el juego como app.')+R('☁️','Guardado','Tu progreso se guarda solo; arriba sale ☁️ Guardado. Si abres tu cuenta en otro aparato, el anterior se pausa.');
+ if(h)b.insertAdjacentHTML('beforeend',h)}catch(e){}return r}}
