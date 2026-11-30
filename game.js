@@ -328,7 +328,7 @@ function loop(now){if(typeof DG!=='undefined'&&DG){last=now;requestAnimationFram
   if(b.pet){const dx=b.x-b.dir*22-b.pet.fx,dy=b.y+6-b.pet.fy,d=Math.hypot(dx,dy);b.pet.mv=d>4;if(d>4){b.pet.fx+=dx*Math.min(1,dt*4);b.pet.fy+=dy*Math.min(1,dt*4)}}});
  if(mode==='city'){let kx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),ky=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
   let mx=kx,my=ky;if(JOY){mx+=JOY.dx;my+=JOY.dy}if(M.classList.contains('on')){mx=0;my=0}const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
-  P.mov=m>.12&&moveBy(P,mx,my,210*vehMult()*compSpd()*(1+.25*jobPerk('repartidor')),dt);
+  P.mov=m>.12&&moveBy(P,mx,my,210*vehMult()*compSpd()*(1+.25*jobPerk('repartidor'))*(1+bBon('spd')),dt);
   cam.x+=(P.x-cam.x)*Math.min(1,dt*5);cam.y+=(P.y-cam.y)*Math.min(1,dt*5);
   apgTick(dt);jobTick(dt);bichoTick(dt);petTick(dt);liveTick(dt);if(!loop.h||T-loop.h>1){loop.h=T;const on=$('#h-on');if(on)on.textContent='🟢 '+Math.max(onCount,onlineN+1);hud();xpBar();achCheck();schedTick();const vg=$('.vig');if(vg)vg.style.opacity=(.3+.7*(1-LIGHT)).toFixed(2)}
   const a=computeAct(),el=$('#act');
@@ -961,7 +961,7 @@ const RPG0={lvl:1,xp:0,sp:0,fue:0,vel:0,def:0,vid:0,weap:'escoba',armr:'ropa',we
 const rp=()=>{if(!S.rpg)S.rpg=JSON.parse(JSON.stringify(RPG0));if(!S.loot)S.loot={};return S.rpg};
 const xpNeed=l=>Math.round(60*Math.pow(l,1.55));
 const dimS=x=>x<=40?x:40+(x-40)*.4;// después de 40 puntos, cada punto vale 40%
-const pStats=()=>{const r=rp(),w=WEAP[r.weap]||WEAP.escoba,fu=dimS(r.fue|0),ve=dimS(r.vel|0),de=dimS(r.def|0),vi=dimS(r.vid|0),rb=(()=>{const a=raceB(),m=mealB();for(const k in m)a[k]=(a[k]||0)+m[k];return a})();return{hp:Math.round((100+vi*12+r.lvl*6)*(1+rb.hp)*(1+.25*jobPerk('bombero'))),dmg:w[2]*(1+fu*.06)*(1+.08*upLv(r.weap))*(1+rb.dmg)*(1+.15*jobPerk('policia')),cd:w[3]*Math.max(.55,1-ve*.012)*(1-rb.cd),range:w[4],spd:190*(1+Math.min(40,ve)*.025)*(1+rb.spd),def:Math.min(.7,(ARMR[r.armr]||ARMR.ropa)[2]*.02+de*.015+rb.def),crit:Math.min(.5,.05+fu*.004+rb.crit)}};
+const pStats=()=>{const r=rp(),w=WEAP[r.weap]||WEAP.escoba,fu=dimS(r.fue|0),ve=dimS(r.vel|0),de=dimS(r.def|0),vi=dimS(r.vid|0),rb=(()=>{const a=raceB(),m=mealB();for(const k in m)a[k]=(a[k]||0)+m[k];return a})();return{hp:Math.round((100+vi*12+r.lvl*6)*(1+rb.hp)*(1+.25*jobPerk('bombero'))*(1+bBon('hp'))),dmg:w[2]*(1+fu*.06)*(1+.08*upLv(r.weap))*(1+rb.dmg)*(1+.15*jobPerk('policia'))*(1+bBon('dmg')),cd:w[3]*Math.max(.55,1-ve*.012)*(1-rb.cd),range:w[4],spd:190*(1+Math.min(40,ve)*.025)*(1+rb.spd),def:Math.min(.7,(ARMR[r.armr]||ARMR.ropa)[2]*.02+de*.015+rb.def),crit:Math.min(.5,.05+fu*.004+rb.crit)}};
 
 /* ---------- hub ---------- */
 function openDungeons(tab){const r=rp(),st=pStats(),need=xpNeed(r.lvl);tab=typeof tab==='string'?tab:(openDungeons.t||'av');openDungeons.t=tab;
@@ -1058,8 +1058,8 @@ function hurtPlayer(v){const p=DG.p;if(p.inv>0||DG.state!=='play')return;v=v*(1-
 function killEnemy(e){const E=EN[e.k];DG.kills++;if(E.boss)DG.bossK++;if(E.split)for(let i=0;i<2;i++)addEnemy('minislime',e.x+(i?30:-30),e.y,1);DG.xp+=Math.round(E.xp*Math.min(2.5,1+DG.room*.1)*(e.elite?3:1)*(DG.D.tower?1.2:1)*(DG.D.hard?1.5:1));if(e.elite)DG.drops.push({x:e.x,y:e.y,k:'gema'});snd(260,.12,'square',.05);
  for(let i=0;i<(E.boss?36:14);i++){const a=Math.random()*6.28,sp=150+Math.random()*(E.boss?520:320);DG.fx.push({x:e.x,y:e.y-e.r*.3,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,col:i%3?E.col:'#ffffff'})}DG.fx.push({ring:1,x:e.x,y:e.y,t:0,col:E.boss?'#ffc94d':'rgba(255,255,255,.8)'});
  if(E.boss){DG.hs=.32;DG.shake=16;DG.flash=.5;snd(90,.5,'sawtooth',.08);setTimeout(()=>snd(660,.25),250)}
- const c=DG.D.coins;DG.drops.push({x:e.x,y:e.y,k:'coin',v:Math.round((c[0]+Math.random()*(c[1]-c[0]))*(E.boss?12:1)*(1+.4*jobPerk('ladron')))});
- E.drop.forEach(([k,p])=>{if(Math.random()<p*(DG.luck?1.5:1)*(1+.015*(rp().sue|0)))DG.drops.push({x:e.x+(Math.random()-.5)*40,y:e.y+(Math.random()-.5)*40,k})});hardDrops(e)}
+ const c=DG.D.coins;DG.drops.push({x:e.x,y:e.y,k:'coin',v:Math.round((c[0]+Math.random()*(c[1]-c[0]))*(E.boss?12:1)*(1+.4*jobPerk('ladron'))*(1+bBon('coin')))});
+ E.drop.forEach(([k,p])=>{if(Math.random()<p*(DG.luck?1.5:1)*(1+.015*(rp().sue|0)))DG.drops.push({x:e.x+(Math.random()-.5)*40,y:e.y+(Math.random()-.5)*40,k})});hardDrops(e);{const gr=E.boss?.35:.03;if(Math.random()<gr)DG.drops.push({x:e.x+20,y:e.y,k:'golosina'});if(E.boss&&Math.random()<.08)DG.drops.push({x:e.x-20,y:e.y,k:'golosina_x'})}}
 function swing(){const d=DG,p=d.p,st=d.st;if(d.pb){pbFire();return}if(p.cd>0)return;if(d.gt&&gatherSwing())return;p.cd=st.cd;p.swing=.18;
  let tgt=null,best=1e9;d.en.forEach(e=>{const dd=Math.hypot(e.x-p.x,e.y-p.y);if(dd<best){best=dd;tgt=e}});
  const w=WEAP[rp().weap]||WEAP.escoba;
@@ -1391,7 +1391,7 @@ function bichoTick(dt){wildT-=dt;const shift=MS&&MS.job==='cientifico',mx=shift?
  WILD.forEach(w=>{w.t+=dt;w.life-=dt;if(w.wait>0)w.wait-=dt;else{w.tx=w.tx||w.x;if(Math.hypot(w.tx-w.x,w.ty-w.y)<4){w.tx=w.x+(Math.random()-.5)*120;w.ty=w.y+(Math.random()-.5)*120;w.wait=1+Math.random()*3}else{const d=Math.hypot(w.tx-w.x,w.ty-w.y);const nx=w.x+(w.tx-w.x)/d*40*dt,ny=w.y+(w.ty-w.y)/d*40*dt;if(okPos(nx,ny)){w.x=nx;w.y=ny}else{w.tx=w.x;w.ty=w.y}}}});
  WILD=WILD.filter(w=>w.life>0&&Math.hypot(w.x-P.x,w.y-P.y)<1100);
  if(wildT<=0){wildT=shift?1.2:2.5;if(WILD.length<mx){const p=freeNear(P.x,P.y,480);if(Math.hypot(p[0]-P.x,p[1]-P.y)<140)return;const z=zoneAt(p[0],p[1]);
-  if(Math.random()<({parque:.9,agua:.7,oscuro:.6,ciudad:.3}[z])*(shift?1.5:1)){const wz=weatherNow()[0],wb=WBOOST[wz]||{},mythOk=LIGHT<.3||wz==='tormenta'||evOn('legendarios');const pool=BSPEC.filter(b=>HAB[b[2]].includes(z)&&(b[6]<4||mythOk));const RB=(bichoHour()&&bichoHour()[3]==='rare')||evOn('bichos')?3:1;const wt=[60,28*(RB>1?1.5:1),10*RB,2*RB*(evOn('legendarios')?8:1),.6*(wb._myth||1)*(evOn('legendarios')?4:1)];const wf=b=>wt[b[6]]*(wb[b[2]]||1);let tot=pool.reduce((s,b)=>s+wf(b),0),r=Math.random()*tot,sp=pool[0];for(const b of pool){r-=wf(b);if(r<=0){sp=b;break}}
+  if(Math.random()<({parque:.9,agua:.7,oscuro:.6,ciudad:.3}[z])*(shift?1.5:1)){const wz=weatherNow()[0],wb=WBOOST[wz]||{},mythOk=LIGHT<.3||wz==='tormenta'||evOn('legendarios');if(bxSpecialTry(p,z))return;const pool=BSPEC.filter(b=>HAB[b[2]].includes(z)&&(b[6]<4||mythOk)&&!BSPC[b[0]]);const RB=(bichoHour()&&bichoHour()[3]==='rare')||evOn('bichos')?3:1;const wt=[60,28*(RB>1?1.5:1),10*RB,2*RB*(evOn('legendarios')?8:1),.6*(wb._myth||1)*(evOn('legendarios')?4:1)];const wf=b=>wt[b[6]]*(wb[b[2]]||1);let tot=pool.reduce((s,b)=>s+wf(b),0),r=Math.random()*tot,sp=pool[0];for(const b of pool){r-=wf(b);if(r<=0){sp=b;break}}
    WILD.push({id:rid(),s:sp[0],x:p[0],y:p[1],tx:p[0],ty:p[1],t:Math.random()*6,life:70+Math.random()*30,wait:Math.random()*2});
    if(sp[6]>=2){toast((sp[6]>=4?'🌟 ¡Apareció un bicho MÍTICO':sp[6]===3?'💛 ¡Apareció un bicho LEGENDARIO':'💜 ¡Apareció un bicho ÉPICO')+' cerca de ti: '+BSP[sp[0]].n+'!');snd(1200,.1);setTimeout(()=>snd(1500,.12),120)}}}}}
 function bichoAct(){let n=null,bd=62;WILD.forEach(w=>{const d=Math.hypot(w.x-P.x,w.y-P.y);if(d<bd){bd=d;n=w}});if(!n)return null;return{id:'w'+n.id,label:'🕸️ Atrapar a '+BSP[n.s].n,fn:()=>openCapture(n)}}
@@ -1412,10 +1412,10 @@ function openCapture(w){const sp=BSP[w.s];
   if(st==='throw'){const k=Math.min(1,(t-t0)/.45);g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(320,640-k*280,20+k*30,0,7);g.fill();if(k>=1){st='shake';t0=t;
     const nm=NETS.find(n=>n[0]===NT)[3];let ch=Math.min(.97,base*nm*compCap()*(1+(1-net)*.9)*(S.job==='cientifico'?1.15:1)*(MS&&MS.job==='cientifico'?1.25:1));if(NT==='m')ch=sp.rar===4?.5:.99;res=Math.random()<ch}}
   if(st==='shake'){g.save();g.translate(320,380);g.rotate(Math.sin((t-t0)*14)*.25*(t-t0<1.5?1:0));g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=4;for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(i*30,-120);g.lineTo(i*30,110);g.stroke();g.beginPath();g.moveTo(-110,i*32);g.lineTo(110,i*32);g.stroke()}g.restore();
-   if(t-t0>1.6){if(res){st='got';caught(w,sp)}else{const flee=Math.random()<[.15,.25,.35,.5,.6][sp.rar]*(1-.5*jobPerk('cientifico'));st=flee?'fled':'aim';$('#cmsg').textContent=flee?'¡'+sp.n+' se escapó!':'¡Casi! Se soltó de la red…';snd(220,.2,'sawtooth');if(flee){WILD=WILD.filter(x=>x!==w);setTimeout(()=>{if($('#cap'))close()},1100)}}}}
+   if(t-t0>1.6){if(res){st='got';caught(w,sp)}else{const flee=Math.random()<[.15,.25,.35,.5,.6][sp.rar]*(1-.5*jobPerk('cientifico'))*(1-bBon('flee'));st=flee?'fled':'aim';$('#cmsg').textContent=flee?'¡'+sp.n+' se escapó!':'¡Casi! Se soltó de la red…';snd(220,.2,'sawtooth');if(flee){WILD=WILD.filter(x=>x!==w);setTimeout(()=>{if($('#cap'))close()},1100)}}}}
   if(st==='got'){g.font='800 60px Poppins,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText('¡Atrapado!',320,300);drawBicho(g,sp,320,470,2.2,t,res&&res.sh)}
   requestAnimationFrame(lp)};requestAnimationFrame(lp)}
-function caught(w,sp){const b={id:rid(),s:sp.id,lv:1+sp.rar*6+Math.floor(Math.random()*6),sh:Math.random()<1/64?1:0};
+function caught(w,sp){const b={id:rid(),s:sp.id,lv:1+sp.rar*6+Math.floor(Math.random()*6),sh:Math.random()<1/64?1:0};{const r=Math.random(),bump=r<.0005?50:r<.003?20:r<.013?15:r<.043?10:r<.123?5:0;if(bump>b.lv){b.lv=bump;setTimeout(()=>toast(bump>=50?'🔥🔥 ¡INCREÍBLE! Venía con NIVEL MÁXIMO':'🔥 ¡Este bicho ya venía entrenado: nivel '+bump+'!'),600)}}
  S.bichos=(S.bichos||[]).concat([b]);const nw=!(S.dex||[]).includes(sp.id);if(nw)S.dex=(S.dex||[]).concat([sp.id]);WILD=WILD.filter(x=>x!==w);scheduleSave();coin();setTimeout(coin,200);
  $('#cmsg').textContent=(b.sh?'✨ ¡ES BRILLANTE! ':'')+sp.n+' nivel '+b.lv+(nw?' · ¡Nuevo en tu bichodex!':'');
  stAdd('c',1);addXP(sp.rar===4?150:12+sp.rar*15,1);if(MS&&MS.job==='cientifico'){MS.got++;toast('🧪 '+MS.got+'/'+MS.need)}
@@ -1428,7 +1428,7 @@ function openBichos(tab){tab=typeof tab==='string'?tab:'mis';const L=S.bichos||[
   el.innerHTML='<div class="items" id="bl">'+sorted.map(b=>{const sp=BSP[b.s];return '<button class="item" data-id="'+b.id+'" style="border:2px solid '+RARC[sp.rar]+'55;color:var(--ink);cursor:pointer;font:inherit"><canvas width="180" height="150" data-s="'+b.s+'" data-sh="'+b.sh+'" data-ev="'+(b.ev|0)+'" style="width:90px;height:75px"></canvas><b>'+(b.sh?'✨ ':'')+bxName(b)+(S.buddy===b.id?' 👣':'')+'</b><span class="soft" style="font-size:12px">Nv '+b.lv+' · '+RARN[sp.rar]+'</span></button>'}).join('')+'</div>';
   el.querySelectorAll('canvas').forEach(c=>drawBichoE(c.getContext('2d'),{s:c.dataset.s,ev:+c.dataset.ev},90,135,1.6,0,+c.dataset.sh));
   $('#bl').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openBicho(b.dataset.id)}}
- if(tab==='dex'){el.innerHTML='<div class="items">'+BSPEC.map(b=>{const sp=BSP[b[0]],got=(S.dex||[]).includes(sp.id);return '<div class="item" style="border:2px solid '+RARC[sp.rar]+'44"><canvas width="160" height="130" data-s="'+sp.id+'" data-g="'+(got?1:0)+'" style="width:80px;height:65px"></canvas><b>'+(got?sp.n:'???')+'</b><span class="soft" style="font-size:11px;display:block">'+RARN[sp.rar]+' · '+(got?sp.el:'vive '+HABN[HAB[sp.el][0]])+'</span></div>'}).join('')+'</div>';
+ if(tab==='dex'){el.innerHTML='<div class="items">'+BSPEC.map(b=>{const sp=BSP[b[0]],got=(S.dex||[]).includes(sp.id);return '<div class="item" style="border:2px solid '+RARC[sp.rar]+'44"><canvas width="160" height="130" data-s="'+sp.id+'" data-g="'+(got?1:0)+'" style="width:80px;height:65px"></canvas><b>'+(got?sp.n:'???')+'</b><span class="soft" style="font-size:11px;display:block">'+RARN[sp.rar]+' · '+(got?sp.el:(BSPC[sp.id]?'':'vive '+HABN[HAB[sp.el][0]]))+'</span>'+(BSPC[sp.id]?'<span style="font-size:10px;display:block;color:var(--gold)">'+esc(BSPC[sp.id][7])+'</span>':'')+(BBON[sp.id]?'<span style="font-size:10px;display:block;color:#5fe0b5">✨ '+esc(bBonTxt(sp.id))+'</span>':'')+'</div>'}).join('')+'</div>';
   el.querySelectorAll('canvas').forEach(c=>{const g=c.getContext('2d');drawBicho(g,BSP[c.dataset.s],80,120,1.4,0,0);if(c.dataset.g==='0'){g.globalCompositeOperation='source-atop';g.fillStyle='#4a3866';g.fillRect(0,0,160,130)}})}
  if(tab==='cambios')tradesTab(el);if(tab==='huevos')el.innerHTML='<p class="soft" style="font-size:13px">Los huevos nacen solos mientras caminas por la ciudad. Se ganan con el entrenador del día, la liga semanal, las misiones diarias, la racha, la tienda del día y eventos (máximo 3 a la vez).</p><div class="rk">'+eggsHtml()+'</div>'}
 function openBicho(id){const b=(S.bichos||[]).find(x=>x.id===id);if(!b){openBichos();return}const sp=BSP[b.s];
@@ -1762,7 +1762,7 @@ function musTickDungeon(boss){const spb=60/(boss?118:72)/2;while(musNext<ac.curr
 
 /* ======================= NIVEL (hasta 100) Y XP ======================= */
 const MAXLV=100;
-function addXP(n,quiet){n=Math.round(n*(evOn('doblexp')?2:1)*compXP()*wXP()*relXP());if(n<=0)return 0;{const pt0=passTier();S.pxp=Math.min(99999,(S.pxp||0)+n);const pt1=passTier();if(pt1>pt0)setTimeout(()=>{try{passTierFx(pt1)}catch(e){}},2400)}const r=rp();if(r.lvl>=MAXLV){r.xp=0;hud();return n}
+function addXP(n,quiet){n=Math.round(n*(evOn('doblexp')?2:1)*compXP()*wXP()*relXP()*(1+bBon('xp')));if(n<=0)return 0;try{budXP(n)}catch(e){}{const pt0=passTier();S.pxp=Math.min(99999,(S.pxp||0)+n);const pt1=passTier();if(pt1>pt0)setTimeout(()=>{try{passTierFx(pt1)}catch(e){}},2400)}const r=rp();if(r.lvl>=MAXLV){r.xp=0;hud();return n}
  r.xp+=n;let ups=0;while(r.lvl<MAXLV&&r.xp>=xpNeed(r.lvl)&&ups<1){r.xp-=xpNeed(r.lvl);r.lvl++;r.sp+=3;ups++}if(r.lvl>=MAXLV)r.xp=0;else if(r.xp>=xpNeed(r.lvl)*.3&&ups)r.xp=Math.floor(xpNeed(r.lvl)*.3);else if(r.xp>=xpNeed(r.lvl))r.xp=xpNeed(r.lvl)-1;
  if(ups){try{lvlFx(r.lvl)}catch(e){}if(!quiet){coin();setTimeout(coin,180);toast('⬆️ ¡Subiste a nivel '+r.lvl+'! +'+ups*3+' puntos de habilidad')}}hud();scheduleSave();return n}
 function xpBar(){const el=$('#xpb');if(!el)return;const r=rp(),need=xpNeed(r.lvl),k=r.lvl>=MAXLV?1:r.xp/need;el.querySelector('i').style.width=Math.round(k*100)+'%';el.querySelector('b').textContent=r.lvl>=MAXLV?'Nv '+MAXLV+' MÁX':'Nv '+r.lvl;el.querySelector('span').textContent=r.lvl>=MAXLV?'¡Nivel máximo!':r.xp+' / '+need+' XP'}
@@ -4151,9 +4151,9 @@ function bxEvolve(b){const e=b.ev|0;if(e>=2)return;if(b.lv<EVLV[e]){toast('Neces
   $('#ev-ok').onclick=()=>openBicho(b.id)})}
 function bxBichoExtras(b){const e=b.ev|0,box=document.createElement('div');box.style.cssText='display:grid;gap:10px;margin-bottom:10px';
  box.innerHTML=(e<2?'<button class="btn" id="bb-ev" style="background:linear-gradient(90deg,#b37bff,#ff4fd8)">✨ Evolucionar a '+(e?'Ultra':'Mega')+' · '+(b.lv>=EVLV[e]?EVC[e].toLocaleString('es-MX')+' 🪙':'nivel '+EVLV[e])+'</button>':'<p style="text-align:center;margin:0">👑 Evolución máxima</p>')+
-  '<button class="btn alt" id="bb-cp">'+(PG().bcp===b.id?'⚔️ Ya es tu compañero de mazmorra (quitar)':'⚔️ Llevarlo a las mazmorras')+'</button><p class="soft" style="font-size:12px;margin:0;text-align:center">Fuerza '+Math.round(bstats(b).atk)+' · Vida '+bstats(b).hp+(e?' · +'+(15*e)+'% por evolución':'')+'</p>';
+  (b.lv<50?'<button class="btn alt" id="bb-gl">🍬 Dar golosina (+1 nivel) · tienes '+have('golosina')+(have('golosina_x')?' · 🍭 Súper (+5): '+have('golosina_x'):'')+'</button>':'<p style="text-align:center;margin:0">⭐ Nivel máximo</p>')+(BBON[b.s]?'<p style="text-align:center;margin:0;color:var(--gold);font-size:13px">✨ Bono de compañero: '+bBonTxt(b.s)+'</p>':'')+'<button class="btn alt" id="bb-cp">'+(PG().bcp===b.id?'⚔️ Ya es tu compañero de mazmorra (quitar)':'⚔️ Llevarlo a las mazmorras')+'</button><p class="soft" style="font-size:12px;margin:0;text-align:center">Fuerza '+Math.round(bstats(b).atk)+' · Vida '+bstats(b).hp+(e?' · +'+(15*e)+'% por evolución':'')+'</p>';
  const grid=$('#bb-bud').parentElement;grid.parentElement.insertBefore(box,grid);
- if($('#bb-ev'))$('#bb-ev').onclick=()=>bxEvolve(b);$('#bb-cp').onclick=()=>{PG().bcp=PG().bcp===b.id?'':b.id;scheduleSave();toast(PG().bcp?'⚔️ '+bxName(b)+' pelea contigo en las mazmorras':'Listo');openBicho(b.id)}}
+ if($('#bb-ev'))$('#bb-ev').onclick=()=>bxEvolve(b);if($('#bb-gl'))$('#bb-gl').onclick=()=>bxFeed(b);$('#bb-cp').onclick=()=>{PG().bcp=PG().bcp===b.id?'':b.id;scheduleSave();toast(PG().bcp?'⚔️ '+bxName(b)+' pelea contigo en las mazmorras':'Listo');openBicho(b.id)}}
 
 // ---------- compañero de mazmorra ----------
 function bxComp(){const id=PG().bcp;return id?(S.bichos||[]).find(b=>b.id===id):null}
@@ -4232,7 +4232,7 @@ function dlyClaim(i){const D=dlyGen();const q=i==='w'?D.w.q:D.q[i];if(!q||q[3]||
  if(i!=='w'&&!D.all&&D.q.every(y=>y[3])){D.all=1;eggGive(Math.random()<.25?1:0,'por completar las 3 misiones del día')}
  PG().dly=D;warAdd(2);tpAdd(5);scheduleSave();coin();toast('✅ +'+c+' monedas · +'+x+' XP');openDaily()}
 // ---------- tienda del día ----------
-const SHPOOL=[['diamante',3,600],['cuarzo',5,500],['oro',8,450],['p_vida',3,120],['p_fuerza',2,160],['p_escudo',2,200],['p_suerte',2,260],['resina',8,120],['hongo',6,200],['esencia_x',3,900,30],['fragmento',1,1200,30],['egg1',1,900],['egg2',1,2500,20]];
+const SHPOOL=[['golosina',3,450],['golosina_x',1,1500,20],['diamante',3,600],['cuarzo',5,500],['oro',8,450],['p_vida',3,120],['p_fuerza',2,160],['p_escudo',2,200],['p_suerte',2,260],['resina',8,120],['hongo',6,200],['esencia_x',3,900,30],['fragmento',1,1200,30],['egg1',1,900],['egg2',1,2500,20]];
 function shopToday(){const r=srand(DAYN()*13+7),pool=SHPOOL.filter(x=>!x[3]||rp().lvl>=x[3]).slice(),L=[];while(L.length<4&&pool.length)L.push(pool.splice(Math.floor(r()*pool.length),1)[0]);return L}
 function shopBuy(i){const it=shopToday()[i],g=PG(),sh=g.shp&&g.shp.d===DAYN()?g.shp:{d:DAYN(),b:[]};if(sh.b.includes(i))return;
  buy(it[2],()=>{if(it[0].startsWith('egg')){}else{const L=Object.assign({},S.loot||{});L[it[0]]=(L[it[0]]|0)+it[1];S.loot=L}PG().shp={d:DAYN(),b:sh.b.concat([i])}},'').then(ok=>{if(!ok)return;if(it[0].startsWith('egg'))eggGive(+it[0][3]);toast('🛒 ¡Comprado!');openDaily('t')})}
@@ -5093,3 +5093,34 @@ const JPERK={bombero:['❤️','Más vida en mazmorras',f=>'+'+Math.round(25*f)+
 const jPerkTxt=j=>{const P0=JPERK[j];if(!P0)return '';const f=.1+.9*(Math.min(30,jlvl(j))-1)/29;return P0[0]+' '+P0[1]+' ('+P0[2](f)+')'};
 // títulos por rango de vocación (Maestro nv 15, Leyenda nv 22)
 Object.entries(JOBS).forEach(([k,j])=>{ACH.push(['jm_'+k.slice(0,6),'Maestro '+j.n.toLowerCase(),'Llega a nivel 15 de '+j.n,s=>jlvl(k)>=15,j.ic+' Maestro'],['jl_'+k.slice(0,6),'Leyenda '+j.n.toLowerCase(),'Llega a nivel 22 de '+j.n,s=>jlvl(k)>=22,j.ic+' Leyenda'])});
+
+/* ======================= BICHOS: GOLOSINAS, XP DE COMPAÑERO Y BICHOS ESPECIALES ======================= */
+Object.assign(LOOT,{golosina:['Golosina de bicho',30],golosina_x:['Súper golosina',150]});
+// golosina: +1 nivel (la súper da +5); se usa la súper primero si la tienes y le faltan 5+
+function bxFeed(b){const big=have('golosina_x')>0&&b.lv<=45,k=big?'golosina_x':'golosina';if(have(k)<=0){toast('🍬 No tienes golosinas: caen de monstruos y jefes, y a veces salen en la Tienda del día');return}
+ const L=Object.assign({},S.loot);L[k]--;if(L[k]<=0)delete L[k];S.loot=L;const up=big?5:1;S.bichos=(S.bichos||[]).map(x=>x.id===b.id?Object.assign({},x,{lv:Math.min(50,x.lv+up)}):x);scheduleSave();snd(880,.1);setTimeout(()=>snd(1320,.12),100);
+ toast((big?'🍭':'🍬')+' ¡'+bxName(b)+' subió a nivel '+Math.min(50,b.lv+up)+'!');openBicho(b.id)}
+// tu bicho compañero (el que te sigue o el que llevas a mazmorras) gana XP con todo lo que haces
+const budNeed=l=>Math.round(25*Math.pow(l,1.6));
+function budXP(n){const ids=[S.buddy,PG().bcp].filter(Boolean);if(!ids.length)return;let msg='';
+ S.bichos=(S.bichos||[]).map(b=>{if(!ids.includes(b.id)||b.lv>=50)return b;let x=Object.assign({},b),gx=(x.bx||0)+Math.round(n*.4);while(x.lv<50&&gx>=budNeed(x.lv)){gx-=budNeed(x.lv);x.lv++;msg='🐛 ¡'+bxName(x)+' subió a nivel '+x.lv+'!'}x.bx=x.lv>=50?0:gx;return x});if(msg)toast(msg)}
+// bonos de los bichos especiales cuando son tu compañero (y un poquito por ser brillante)
+const BBON={gatoluna:{xp:.08},tsunamin:{hp:.08},voltigre:{dmg:.08},sakurin:{xp:.05,spd:.04},fantasmin:{flee:.15},nevadito:{spd:.06},dragoro:{dmg:.12,xp:.05},onlyx:{xp:.10,coin:.10}};
+const BBN={xp:'XP',hp:'vida en mazmorras',dmg:'daño',spd:'velocidad',flee:'menos escapes de bichos',coin:'monedas en mazmorras'};
+const bBonTxt=k=>Object.entries(BBON[k]||{}).map(([t,v])=>'+'+Math.round(v*100)+'% '+BBN[t]).join(' · ');
+function bBon(t){try{let v=0;const seen=new Set();[S.buddy,PG().bcp].forEach(id=>{if(!id||seen.has(id))return;seen.add(id);const b=(S.bichos||[]).find(x=>x.id===id);if(!b)return;v+=((BBON[b.s]||{})[t]||0);if(b.sh&&t==='xp')v+=.03});return Math.min(.3,v)}catch(e){return 0}}
+// bichos especiales: solo salen en cierto lugar, clima u hora (hora del centro de México)
+const BSPECIAL=[
+ ['sakurin','Sakurín','planta','#ffb7d5','#7bd36a','mariposa',2,'🌸 Solo al amanecer (6 a 8 am) en los parques',(z)=>z==='parque'&&cdmx().h>=6&&cdmx().h<8,.14],
+ ['fantasmin','Fantasmín','sombra','#e8e0ff','#8a6ac8','medusa',2,'🌫️ Solo de noche con niebla, en zonas oscuras',(z)=>z==='oscuro'&&LIGHT<.35&&weatherNow()[0]==='niebla',.14],
+ ['nevadito','Nevadito','aire','#ffffff','#9fd8ff','buho',2,'❄️ Solo cuando está nevando',(z)=>weatherNow()[0]==='nieve',.12],
+ ['gatoluna','Gato Lunar','cosmos','#2a2a55','#ffe680','zorro',3,'🌙 Solo de noche en los parques',(z)=>z==='parque'&&LIGHT<.3,.05],
+ ['tsunamin','Tsunamín','agua','#1f6fff','#e0f6ff','medusa',3,'🌧️ Solo con lluvia, cerca del lago',(z)=>z==='agua'&&weatherNow()[0]==='lluvia',.06],
+ ['voltigre','Voltigre','rayo','#ffe14d','#2a2a3a','zorro',3,'⛈️ Solo durante una tormenta',(z)=>weatherNow()[0]==='tormenta',.05],
+ ['dragoro','Dragoro','fuego','#ffc94d','#b8752a','dragon',4,'🌟 Solo en la Hora legendaria (8 pm), en la ciudad',(z)=>z==='ciudad'&&bichoHour()&&bichoHour()[3]==='myth',.04],
+ ['onlyx','Onlyx','cosmos','#ff5d5d','#1c1328','estrella',4,'❓ Nadie sabe… dicen que a las 3:07 de la madrugada, en la plaza',(z,p)=>{const c=cdmx();return c.h===3&&c.m>=7&&c.m<17&&Math.hypot(p[0]-CX,p[1]-CY)<450},.25]];
+const BSPC={};BSPECIAL.forEach(b=>{const e=b.slice(0,7);BSPEC.push(e);BSP[b[0]]={id:b[0],n:b[1],el:b[2],c1:b[3],c2:b[4],sh:b[5],rar:b[6]};BSPC[b[0]]=b});
+function bxSpecialTry(p,z){for(const b of BSPECIAL){let ok=false;try{ok=b[8](z,p)}catch(e){}if(!ok||Math.random()>=b[9])continue;if(WILD.some(w=>w.s===b[0]))continue;
+  WILD.push({id:rid(),s:b[0],x:p[0],y:p[1],tx:p[0],ty:p[1],t:Math.random()*6,life:55+Math.random()*20,wait:Math.random()*2});
+  toast((b[6]>=4?'🌟 ¡Apareció un bicho MÍTICO':b[6]===3?'💛 ¡Apareció un bicho LEGENDARIO':'💜 ¡Apareció un bicho ESPECIAL')+' cerca de ti: '+b[1]+'!');snd(1200,.1);setTimeout(()=>snd(1600,.14),120);return true}return false}
+window.__ocBx=()=>({n:BSPEC.length,esp:BSPECIAL.map(b=>b[0])});
