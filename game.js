@@ -3571,8 +3571,9 @@ NEWS.unshift(['2026-11-29','💀 Mazmorras II y nivel 100',['El nivel máximo su
 /* ======================= v43: FASE 3 — PERSONAJES, HISTORIAS, AMISTAD Y AMOR ======================= */
 // progreso extra en un solo campo "pg" (herramientas, mejoras, jefes vencidos, relaciones e historias)
 const PG=()=>{if(!S.pg||typeof S.pg!=='object')S.pg={};return S.pg};
-function pgLoad(v){if(!v||typeof v!=='object')return;S.pg=JSON.parse(JSON.stringify(v));if(v.tl)S.tl=v.tl;if(v.up)S.up=v.up;if(v.bz)S.bz=(S.bz||[]).concat(v.bz.filter(x=>!(S.bz||[]).includes(x)))}
-function pgOut(){const g=Object.assign({},S.pg||{});delete g.tl;delete g.up;delete g.bz;if(S.tl&&Object.keys(S.tl).length)g.tl=S.tl;if(S.up&&Object.keys(S.up).length)g.up=S.up;if(S.bz&&S.bz.length)g.bz=S.bz;return Object.keys(g).length?g:null}
+const PGJ=['dly','egg','frm'];// tienen listas dentro de listas (Firestore no las acepta): se guardan como texto
+function pgLoad(v){if(!v||typeof v!=='object')return;S.pg=JSON.parse(JSON.stringify(v));PGJ.forEach(k=>{if(typeof S.pg[k]==='string'){try{S.pg[k]=JSON.parse(S.pg[k])}catch(e){delete S.pg[k]}}});if(v.tl)S.tl=v.tl;if(v.up)S.up=v.up;if(v.bz)S.bz=(S.bz||[]).concat(v.bz.filter(x=>!(S.bz||[]).includes(x)))}
+function pgOut(){const g=Object.assign({},S.pg||{});delete g.tl;delete g.up;delete g.bz;if(S.tl&&Object.keys(S.tl).length)g.tl=S.tl;if(S.up&&Object.keys(S.up).length)g.up=S.up;if(S.bz&&S.bz.length)g.bz=S.bz;PGJ.forEach(k=>{if(g[k]&&typeof g[k]!=='string')g[k]=JSON.stringify(g[k])});return Object.keys(g).length?g:null}
 
 // ---------- personajes de los videos de @o_nlycrash ----------
 // rom: se puede llegar a pareja · tr: rasgos que le gustan (para las citas) · pl: lugar favorito para citas
