@@ -4749,25 +4749,25 @@ Object.assign(NODE,{ambar:['Árbol de ámbar',7,'h',2,10,[['ambar',1,2],['resina
 // cada piso: base (zona), fl (piso), lvl (nivel para bajar), en (monstruos), enN (cuántos a la vez), sc (fuerza), rsp (segundos para que salga otro)
 Object.assign(GZ,{
  bosque2:{base:'bosque',fl:2,lvl:12,n:'🌲 Bosque · Piso 2: Bosque profundo',sub:'Bosque profundo',warn:'arañas y babosas',floor:['#2f5f2c','#35652f'],wall:'#1a3016',light:'220,255,170',dark:.35,tint:'rgba(10,30,10,.28)',
-  en:['arana','baba','arana'],enN:4,sc:1.5,rsp:25,
+  en:['arana','baba','arana'],enN:4,sc:1.2,rsp:28,
   nodes:[['roble',100,190],['ambar',270,160],['arbusto',440,200],['ambar',150,400],['roble',420,410],['ambar',300,330],['arbusto',90,630],['ambar',460,560],['roble',290,640],['arbusto',440,740],['ambar',170,760]]},
  bosque3:{base:'bosque',fl:3,lvl:26,n:'🌲 Bosque · Piso 3: Bosque ancestral',sub:'Bosque ancestral',warn:'lobos sombra y arañas de bruma',floor:['#1f3a3a','#24413f'],wall:'#0f1f1f',light:'150,255,220',dark:.55,tint:'rgba(10,20,40,.35)',
   en:['lobo_s','arana_b','lobo_s'],enN:5,sc:2.4,rsp:20,
   nodes:[['ancestral',110,190],['ambar',280,150],['ancestral',440,220],['ambar',130,410],['ancestral',300,360],['roble',450,450],['ancestral',120,640],['ambar',320,620],['ancestral',450,740],['arbusto',230,780]]},
  mina2:{base:'mina',fl:2,lvl:14,n:'⛏️ Mina · Piso 2: Galerías hondas',sub:'Galerías hondas',warn:'esqueletos y murciélagos',floor:['#4a3a30','#503f34'],wall:'#1e1611',light:'255,180,110',dark:.45,tint:'rgba(20,10,0,.25)',
-  en:['esqueleto','murcielago','esqueleto'],enN:5,sc:1.6,rsp:25,
+  en:['esqueleto','murcielago','murcielago'],enN:4,sc:1.3,rsp:28,
   nodes:[['plata',100,180],['hierro',260,160],['plata',440,190],['oro',180,320],['carbon',400,330],['plata',100,480],['hierro',300,470],['oro',460,500],['plata',200,640],['hierro',420,660],['carbon',120,760],['plata',330,770]]},
  mina3:{base:'mina',fl:3,lvl:28,n:'⛏️ Mina · Piso 3: Corazón de magma',sub:'Corazón de magma',warn:'elementales de lava y escuderos',floor:['#4a2418','#55291b'],wall:'#1a0a06',light:'255,120,60',dark:.5,tint:'rgba(90,20,0,.22)',
   en:['lava','escudo','lava'],enN:5,sc:2.6,rsp:20,
   nodes:[['obsidiana',110,190],['oro',270,160],['obsidiana',440,210],['carbon',160,330],['plata',400,330],['obsidiana',110,500],['oro',300,470],['obsidiana',460,540],['carbon',200,660],['obsidiana',420,690],['plata',130,770]]},
  cueva2:{base:'cueva',fl:2,lvl:18,n:'🦇 Cueva · Piso 2: Grutas de cristal',sub:'Grutas de cristal',warn:'fantasmas y arañas',floor:['#2a2240','#30274a'],wall:'#100a1e',light:'200,150,255',dark:.9,tint:'rgba(60,20,90,.2)',
-  en:['fantasma','arana','fantasma'],enN:5,sc:1.8,rsp:22,
+  en:['fantasma','arana','fantasma'],enN:4,sc:1.5,rsp:25,
   nodes:[['amatista',110,190],['cuarzo',270,240],['amatista',440,170],['hongo',140,420],['amatista',300,360],['cuarzo',450,460],['diamante',380,620],['amatista',150,640],['cuarzo',300,760],['hongo',470,760]]},
  cueva3:{base:'cueva',fl:3,lvl:34,n:'🦇 Cueva · Piso 3: Abismo helado',sub:'Abismo helado',warn:'yetis y espíritus helados',floor:['#24364a','#2a3d52'],wall:'#0c1420',light:'170,230,255',dark:.92,tint:'rgba(120,200,255,.08)',
   en:['yeti','espiritu','yeti'],enN:5,sc:2.8,rsp:20,
   nodes:[['mithril',110,190],['amatista',280,240],['diamante',440,170],['mithril',140,420],['cuarzo',300,360],['amatista',450,460],['mithril',380,620],['diamante',150,640],['amatista',300,760],['mithril',470,760]]}});
 // sale un monstruo del piso (algunos pueden ser élite)
-function gSpawn(Z,x,y){try{const k=Z.en[Math.floor(Math.random()*Z.en.length)];if(!EN[k])return;addEnemy(k,x,y,Z.sc+rp().lvl*.03,1)}catch(e){}}
+function gSpawn(Z,x,y){try{const k=Z.en[Math.floor(Math.random()*Z.en.length)];if(!EN[k])return;addEnemy(k,x,y,Z.sc+rp().lvl*.02,1)}catch(e){}}
 
 // ---------- armas y armaduras con los materiales de los pisos ----------
 Object.assign(WEAP,{c_arcoambar:['Arco de ámbar',3000,0,.5,540,'#f0a83a','r','flecha','fuego','burn'],c_espadaplata:['Espada de plata',4500,0,.4,95,'#e6eef6','m','wide','',''],
