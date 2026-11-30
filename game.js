@@ -5013,3 +5013,4 @@ function drawAccV(c,A,hy,ex,dir,t,hc){
 window.__ocAccPreview=()=>{const cv=document.createElement('canvas');cv.width=900;cv.height=260;const g=cv.getContext('2d');g.fillStyle='#2a2238';g.fillRect(0,0,900,260);
  ACCV.forEach((a,i)=>{drawChar(g,80+i*150,230,2.6,{skin:i%5,shirt:i%6,hair:i%8,hcol:i%5,acc:a[0],sex:i%2,pants:i%5},1.3,0,1,'',0);g.fillStyle='#fff';g.font='700 13px Poppins';g.textAlign='center';g.fillText(a[1],80+i*150,22)});return cv.toDataURL()};
 window.__ocFx={lvlFx,swirlFx};
+window.__ocGo=k=>go(k);
