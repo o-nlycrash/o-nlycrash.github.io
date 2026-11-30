@@ -2,7 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, linkWithPopup, signInWithPopup, EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, writeBatch, updateDoc, setDoc, serverTimestamp, collection, query, where, orderBy, limit, getDocs, getCountFromServer, getAggregateFromServer, sum, onSnapshot, runTransaction, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
-import { getDatabase, ref as rRef, set as rSet, update as rUpdate, remove as rRemove, get as rGet, push as rPush, onValue as rOnValue, onChildAdded as rOnChildAdded, onChildChanged as rOnChildChanged, onChildRemoved as rOnChildRemoved, onDisconnect as rOnDisconnect, serverTimestamp as rServerTime, runTransaction as rTx, query as rQuery, limitToLast as rLimitLast } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { getDatabase, ref as rRef, set as rSet, update as rUpdate, remove as rRemove, get as rGet, push as rPush, onValue as rOnValue, onChildAdded as rOnChildAdded, onChildChanged as rOnChildChanged, onChildRemoved as rOnChildRemoved, onDisconnect as rOnDisconnect, serverTimestamp as rServerTime, runTransaction as rTx, query as rQuery, limitToLast as rLimitLast, limitToFirst as rLimitFirst } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 // iPhone: evita el zoom por doble toque o pellizco al tocar rápido
@@ -6320,3 +6320,8 @@ function bxPower(b,e,dmg){const d=DG,el=(BSP[b.s]||{}).el,pw=bxPw(b),p=d&&d.p;if
  else if(el==='aire'){const dx=e.x-p.x,dy=e.y-p.y,dd=Math.hypot(dx,dy)||1;e.kb=.12;e.vx=dx/dd*260*Math.min(1.6,pw);e.vy=dy/dd*260*Math.min(1.6,pw)}
  else if(el==='cosmos'){if(Math.random()<.2+.05*(b.ev|0)){e.hp-=dmg;dmgNum(e.x,e.y-e.r-14,dmg,'#ffc94d')}}}
 if(/[?&]dbg/.test(location.search))window.__ocT={openXArc,openMyBarrio,openRace,openClan,openMarket,openTorneo,openFriends,drawChar,bandDraw,warFlagDraw,PG,S:()=>S,setW:b=>{WARWIN=b},RSTORY,BSTORY,GEAR,go:k=>go(k),openArmory,openChest,openBag,openBicho:id=>openBicho(id),dg:()=>DG,run:i=>startRun(DUNG[i]),rzSkTick,bxPower,gearDrop,killEnemy:e=>killEnemy(e)};
+
+// ---------- limpieza del chat global: borra mensajes de más de 2 días (cada quien ayuda un poco) ----------
+setTimeout(async()=>{try{if(!rdb||!uid||Math.random()>.35)return;const lim=Date.now()-2*864e5;
+ const sn=await rGet(rQuery(rRef(rdb,'chat/global'),rLimitFirst(40)));const v=sn.val()||{};let n=0;
+ for(const [k,m] of Object.entries(v)){if(m&&(m.t||0)<lim&&n<40){n++;rRemove(rRef(rdb,'chat/global/'+k)).catch(()=>{})}}}catch(e){}},45000);
