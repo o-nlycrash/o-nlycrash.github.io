@@ -383,6 +383,7 @@ function capToast(){toast('🔒 Llegaste al tope de hoy. Se reinicia en '+hms((r
 let buying=false;
 async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu compra…');return false}
  if(S.coins<price){toast('Te faltan '+(price-S.coins).toLocaleString('es-MX')+' monedas');snd(200,.15,'sawtooth');return false}
+ if(price>0&&!(await buyConfirm(price,okMsg)))return false;
  buying=true;const bak=JSON.stringify({coins:S.coins,owned:S.owned,furn:S.furn,pet:S.pet,fam:S.fam,rpg:S.rpg,look:S.look,pacc:S.pacc,nets:S.nets,energy:S.energy,veh:S.veh,vh:S.vh,rd:S.rd,pcl:S.pcl,cp:S.cp,cpo:S.cpo});
  try{if(dirty||Date.now()-lastWrite<3500)toast('Guardando…');await flushSave();S.coins-=price;apply();hud();await flushSave(true);coin();if(okMsg)toast(okMsg);return true}
  catch(e){Object.assign(S,JSON.parse(bak));hud();try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}toast('No se pudo completar la compra. Intenta otra vez');return false}
@@ -5020,3 +5021,13 @@ function wdWhy(id){const w=WN(id);if(!w)return 'Abre ese mundo';const i=WORLDS.i
  if(styI('vacio')<4)return 'Abre el '+w.n+': primero avanza la historia ⭐ El Vacío hasta abrir el Portal (con Hosias y David)';
  if(pv&&!wdDone(pv.id))return 'Abre el '+w.n+': primero libera '+pv.ic+' '+pv.n+' en el Portal del Vacío (plaza)';
  if(rp().lvl<w.lvl)return 'Abre el '+w.n+': llega a nivel '+w.lvl+' (vas en '+rp().lvl+')';return 'Entra al '+w.n+' por el Portal del Vacío en la plaza'}
+
+/* ======================= CONFIRMAR ANTES DE GASTAR MONEDAS ======================= */
+// ventanita encima de todo; no cierra la ventana de la tienda que está abajo
+function buyConfirm(price,msg){return new Promise(res=>{const what=String(msg||'').replace(/^[^A-Za-zÁÉÍÓÚáéíóúÑñ¿¡0-9]+/,'').replace(/^¡?(Compraste|Crafteaste|Adoptaste|Ya tienes|Listo[:,]?)\s*/i,'').replace(/[!¡]+$/,'').trim();
+ const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:9500;background:rgba(10,5,18,.6);display:flex;align-items:center;justify-content:center;padding:20px';
+ w.innerHTML='<div style="background:var(--card,#241a35);border:2px solid rgba(255,201,77,.6);border-radius:20px;padding:18px;max-width:340px;width:100%;text-align:center;font-family:Poppins,sans-serif;color:#fff"><div style="font-size:40px">🪙</div><div style="font:800 18px Poppins,sans-serif;margin:4px 0">¿Seguro que quieres comprarlo?</div>'
+  +(what?'<div style="font-size:14px;opacity:.85;margin-bottom:4px">'+esc(what)+'</div>':'')
+  +'<div style="font:900 22px Poppins,sans-serif;color:#ffc94d;margin:6px 0 12px">'+price.toLocaleString('es-MX')+' monedas</div><div style="font-size:12px;opacity:.7;margin-bottom:12px">Te quedarían '+Math.max(0,S.coins-price).toLocaleString('es-MX')+'</div>'
+  +'<div style="display:flex;gap:8px"><button class="btn alt" data-r="0" style="flex:1">Cancelar</button><button class="btn" data-r="1" style="flex:1">Sí, comprar</button></div></div>';
+ const done=v=>{w.remove();res(v)};w.addEventListener('pointerdown',e=>{if(e.target===w)done(false)});w.querySelectorAll('[data-r]').forEach(b=>b.onclick=e=>{e.stopPropagation();done(b.dataset.r==='1')});document.body.append(w)})}
