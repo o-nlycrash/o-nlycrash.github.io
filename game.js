@@ -5423,7 +5423,7 @@ function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g
   +R('💛','Apoya al creador','En Más → Apoya al creador puedes dejar un aporte voluntario (US$1.99, 4.99 o 9.99). Tu nombre sale en el Muro de apoyo y ganas el título 💛 Apoya la ciudad.')
   +R('📢','Anúnciate','¿Tienes un negocio? En Más → Anúnciate en la ciudad mandas tu solicitud para salir en los carteles de la plaza. No pagas nada hasta que @o_nlycrash te contacte.')
   +R('⏳','Estelas de temporada','Cada semana se vende una estela distinta (nieve, regalos, dorada o fantasma) y solo esa semana. Búscala en Tienda → Estelas.')
-  +R('🗺️','Mazmorras tipo camino (Capítulo 1)','Las Cloacas, la Mina y la Bóveda (y sus versiones II) ahora son caminos largos por zonas. Los bichos duermen: si te acercas despiertan y te persiguen. Puedes limpiar zona por zona o correr directo al jefe ⬆️, pero los bichos despiertos te siguen hasta su sala. Hay cuartos con cofres detrás de puertas o de paredes agrietadas (pégales para abrir un pasadizo) y trampas: picos, agua tóxica, dardos, rocas que caen, piso que se rompe y láseres. También se juega en equipo con un amigo; en equipo los bichos tienen más vida, y si uno es mucho más fuerte que la mazmorra, todo se ajusta a su nivel y el más bajo gana menos XP (para que nadie suba solo porque lo cargan). Si sales mientras queden bichos (aunque estén dormidos), pierdes la mitad del botín: hay que pelear o vencer al jefe.')
+  +R('🗺️','Mazmorras tipo camino (Capítulo 1)','Todas las mazmorras (también las versiones II y los mundos del Portal del Vacío) ahora son caminos largos por zonas, cada una con su estilo y sus trampas. El Hospital, la Zona infectada, la Torre y Turno de Noche siguen con su modo especial. Los bichos duermen: si te acercas despiertan y te persiguen. Puedes limpiar zona por zona o correr directo al jefe ⬆️, pero los bichos despiertos te siguen hasta su sala. Hay cuartos con cofres detrás de puertas o de paredes agrietadas (pégales para abrir un pasadizo) y trampas: picos, agua tóxica, lava, hielo que te frena, dardos, rocas que caen, piso que se rompe y láseres. También se juega en equipo con un amigo; en equipo los bichos tienen más vida, y si uno es mucho más fuerte que la mazmorra, todo se ajusta a su nivel y el más bajo gana menos XP (para que nadie suba solo porque lo cargan). Si sales mientras queden bichos (aunque estén dormidos), pierdes la mitad del botín: hay que pelear o vencer al jefe.')
   +R('⚔️','Duelos parejos','En los duelos contra otros jugadores el daño de las armas y la armadura se empareja: gana el que juega mejor, no el que pagó más.')
   +R('📺','Videos de @o_nlycrash','En la plaza hay un cartel rosa: acércate y toca para ver los últimos videos de TikTok e Instagram sin salir del juego (también en Más → Mis videos). Para dar like o comentar, ábrelos en la app.')
   +R('📰','Novedades','En Más → Novedades ves lo reciente y, en la pestaña Próximamente, lo que viene en las siguientes actualizaciones.')
@@ -5772,7 +5772,7 @@ function vidSignDraw(c){const[x,y]=VSPOT;c.save();c.fillStyle='#4a3a2a';c.fillRe
 {const _ca=computeAct;computeAct=function(){const a=_ca();if(a)return a;if(Math.hypot(P.x-VSPOT[0],P.y-(VSPOT[1]+10))<90)return{id:'vids',label:'📺 Ver videos de @o_nlycrash',fn:openVids};return a}}
 {const _cl2=cfgLoad;cfgLoad=async function(){await _cl2();try{const d=await getDoc(doc(db,'ciudad','config'));const v=d.exists()?d.data():{};CFG.vids=v.vids||[];CFG.next=v.next||null}catch(e){}}}
 // novedades: pestañas "Recientes" y "Próximamente"
-const NEXT0=['🗺️ Capítulo 2: Mundo abierto — pueblo nuevo gratis, isla de pago con su propia historia y todas las mazmorras tipo camino','🌐 Mejores traducciones de las historias','🏠 Compartir casa con amigos','📱 App de Android en Google Play','🎰 Nueva expansión: El Golpe (casino)','🎁 Ruleta diaria'];
+const NEXT0=['🗺️ Capítulo 2: Mundo abierto — pueblo nuevo gratis e isla de pago con su propia historia','🌐 Mejores traducciones de las historias','🏠 Compartir casa con amigos','📱 App de Android en Google Play','🎰 Nueva expansión: El Golpe (casino)','🎁 Ruleta diaria'];
 {const _on=openNews;openNews=function(tab){_on();try{const sh=$('#sheet');const nx=(CFG.next&&CFG.next.length?CFG.next:NEXT0);const box=document.createElement('div');box.innerHTML='<div class="row" style="gap:6px;margin:6px 0" id="nw-t"><button class="opt sel" data-nt="r">🆕 Recientes</button><button class="opt" data-nt="p">🔜 Próximamente</button></div><div id="nw-p" style="display:none"><div class="rk">'+nx.map(x=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span>⏳</span><span style="font-size:13px">'+esc(x)+'</span></div>').join('')+'</div><p class="soft" style="font-size:12px">Lo que viene puede cambiar. Te avisamos 5 minutos antes de cada actualización.</p></div>';
  const h2=sh.querySelector('h2');h2&&h2.after(box);const rec=[...sh.querySelectorAll('.rk')].filter(e=>!box.contains(e));
  box.querySelector('#nw-t').onclick=e=>{const b=e.target.closest('[data-nt]');if(!b)return;box.querySelectorAll('[data-nt]').forEach(x=>x.classList.toggle('sel',x===b));const p=b.dataset.nt==='p';box.querySelector('#nw-p').style.display=p?'block':'none';rec.forEach(r=>r.style.display=p?'none':'')}}catch(e){}}}
@@ -5787,15 +5787,18 @@ const NEXT0=['🗺️ Capítulo 2: Mundo abierto — pueblo nuevo gratis, isla d
 // Un camino largo por zonas: puertas, pasadizos secretos, cofres, trampas y bichos dormidos que despiertan y te persiguen.
 // Puedes limpiar zona por zona o correr directo al jefe… pero los bichos despiertos te siguen hasta su sala.
 let NOPATH=0;
-const PATHD={cloaca:{z:3},mina:{z:4},boveda:{z:4}};
+const PATHD={cloaca:{z:3,tr:['agua:toxic','spike','dart'],th:'cloaca'},mina:{z:4,tr:['roca','fall','spike'],th:'mina'},boveda:{z:4,tr:['laser','dart','fall'],th:'boveda'},
+ cripta:{z:4,tr:['spike','dart','fall'],th:'tomb'},pantano:{z:4,tr:['agua:toxic','spike','dart'],th:'reed'},volcan:{z:4,tr:['agua:lava','roca','fall'],th:'lava'},glaciar:{z:5,tr:['agua:hielo','roca','dart'],th:'ice'},abismo:{z:5,tr:['laser','fall','roca'],th:'orb'}};
+const PATHW={bosque:{tr:['agua:toxic','spike','dart'],th:'reed'},desierto:{tr:['roca','fall','dart'],th:'sand'},hielo:{tr:['agua:hielo','roca','spike'],th:'ice'},isla:{tr:['agua:mar','dart','fall'],th:'wave'},corazon:{tr:['laser','fall','roca'],th:'orb'}};
+function pathDef(D){if(!D)return null;const b=PATHD[D.base||D.id];if(b)return b;if(D.world&&PATHW[D.world])return Object.assign({z:D.wz>=4?2:3},PATHW[D.world]);return null}
 const ZH=900,PTOP=260,VIEWH=860;
-const pathOK=D=>!NOPATH&&!!D&&!D.tower&&!D.waves&&!D.duel&&!D.gather&&!D.dlc&&!D.pb&&!!PATHD[D.base||D.id];
+const pathOK=D=>!NOPATH&&!!D&&!D.tower&&!D.waves&&!D.duel&&!D.gather&&!D.dlc&&!D.pb&&!D.dark&&!!pathDef(D);
 function pRand(seed){let s=(seed>>>0)||1;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
 function rectHit(R,x,y,r){const nx=Math.max(R.x,Math.min(x,R.x+R.w)),ny=Math.max(R.y,Math.min(y,R.y+R.h));return (x-nx)*(x-nx)+(y-ny)*(y-ny)<r*r}
 function pathSolid(P){return P.walls.concat(P.doors.filter(o=>!o.open),P.traps.filter(t=>t.k==='fall'&&t.st===2))}
 function pathHitR(x,y,r){const P=DG&&DG.path;if(!P)return null;const L=P.solid||pathSolid(P);for(const R of L)if(rectHit(R,x,y,r))return R;return null}
-function pathSetup(){const d=DG,D=d.D,id=D.base||D.id,N=PATHD[id].z,AW=d.AW,H=PTOP+N*ZH+200,hard=D.hard?1.5:1;
- const P={id,N,H,walls:[],doors:[],traps:[],chests:[],torch:[],deco:[],rocks:[],zone:N-1,info:0,hint:{}};d.path=P;
+function pathSetup(){const d=DG,D=d.D,id=D.base||D.id,DEF=pathDef(D),N=DEF.z,AW=d.AW,H=PTOP+N*ZH+200,hard=D.hard?1.5:1;
+ const P={id,th:DEF.th,N,H,walls:[],doors:[],traps:[],chests:[],torch:[],deco:[],rocks:[],zone:N-1,info:0,hint:{}};d.path=P;
  d.AH=H;d.rooms=N+1;d.room=0;d.en=[];d.shots=[];d.pud=[];d.splatC=null;d.p.x=AW/2;d.p.y=H-130;d.p.lx=d.p.x;d.p.ly=d.p.y;d.cy=H-VIEWH;
  const R=pRand(id.length*7919+N*31+(D.hard?7:0));
  const wall=(x,y,w,h,hx,hy)=>P.walls.push({x,y,w,h,hx,hy});
@@ -5813,16 +5816,17 @@ function pathSetup(){const d=DG,D=d.D,id=D.base||D.id,N=PATHD[id].z,AW=d.AW,H=PT
   P.chests.push({x:L?125:435,y:Y0+250,open:0,z:k});
   // pilares para cubrirse
   P.walls.push({x:L?110:390,y:Y0+600,w:46,h:46,pil:1});P.walls.push({x:L?360:150,y:Y0+760,w:46,h:46,pil:1});
-  // trampas según la mazmorra
-  const gx0=L?380:30;
-  if(id==='cloaca'){P.traps.push({k:'agua',x:30,y:Y0+520,w:AW-60,h:56,dm});P.traps.push({k:'spike',x:gx0,y:wy+50,w:150,h:60,ph:R()*2.4,dm:dm*1.2});
-   if(k>=1)P.traps.push({k:'dart',x:L?AW-36:36,y:Y0+690,dir:L?-1:1,cd:1+R()*2,dm})}
-  if(id==='mina'){P.traps.push({k:'roca',y0:Y0,y1:Y0+ZH,cd:2+R()*2,dm:dm*1.3});P.traps.push({k:'fall',x:gx0,y:wy+50,w:150,h:70,st:0,t:0,dm:dm*1.4});
-   if(k>=2)P.traps.push({k:'spike',x:L?150:260,y:Y0+690,w:150,h:56,ph:R()*2.4,dm:dm*1.2})}
-  if(id==='boveda'){P.traps.push({k:'laser',x:30,y:Y0+700,w:AW-60,h:10,ph:R()*3,dm:dm*1.3});P.traps.push({k:'dart',x:L?AW-36:36,y:Y0+560,dir:L?-1:1,cd:1+R()*2,dm});
-   if(k>=1)P.traps.push({k:'fall',x:gx0,y:wy+50,w:150,h:70,st:0,t:0,dm:dm*1.4})}
+  // trampas según la mazmorra (2 siempre; la 3ª desde la segunda zona)
+  const gx0=L?380:30,TR=DEF.tr.slice(0,k>=1?3:2),hasF=TR.includes('fall');
+  TR.forEach(q=>{const [kk,v]=q.split(':');
+   if(kk==='agua')P.traps.push({k:'agua',v:v||'toxic',x:30,y:Y0+620,w:AW-60,h:56,dm});
+   else if(kk==='spike')P.traps.push(hasF?{k:'spike',x:L?150:260,y:Y0+700,w:150,h:56,ph:R()*2.4,dm:dm*1.2}:{k:'spike',x:gx0,y:wy+50,w:150,h:60,ph:R()*2.4,dm:dm*1.2});
+   else if(kk==='fall')P.traps.push({k:'fall',x:gx0,y:wy+50,w:150,h:70,st:0,t:0,dm:dm*1.4});
+   else if(kk==='dart')P.traps.push({k:'dart',x:L?AW-36:36,y:Y0+740,dir:L?-1:1,cd:1+R()*2,dm});
+   else if(kk==='laser')P.traps.push({k:'laser',x:30,y:Y0+790,w:AW-60,h:10,ph:R()*3,dm:dm*1.3});
+   else if(kk==='roca')P.traps.push({k:'roca',y0:Y0,y1:Y0+ZH,cd:2+R()*2,dm:dm*1.3})});
   // bichos dormidos por la zona
-  const n=5+k*3,free=(x,y)=>y<H-480&&!P.walls.some(w=>rectHit(w,x,y,34))&&!(x>rx-10&&x<rx+rw+30&&y>Y0+90&&y<wy+10);
+  const n=5+k*(N>=5?2:3),free=(x,y)=>y<H-480&&!P.walls.some(w=>rectHit(w,x,y,34))&&!(x>rx-10&&x<rx+rw+30&&y>Y0+90&&y<wy+10);
   for(let j=0;j<n;j++){let x=0,y=0,t=0;do{x=70+R()*(AW-140);y=Y0+60+R()*(ZH-120);t++}while(!free(x,y)&&t<20);
    addEnemy(D.en[j%D.en.length],x,y,sc,1);const e=d.en[d.en.length-1];e.sl=1;e.wk=290;e.lx=x;e.ly=y}
   // guardianes del cofre
@@ -5864,7 +5868,7 @@ function pathPre(dt){const d=DG,P=d.path,p=d.p,D=d.D;if(!P)return;P.solid=pathSo
  // trampas (solo las cercanas)
  P.traps.forEach(t=>{const T=d.t;const near=(y,m)=>Math.abs(y-p.y)<(m||700)||(O&&Math.abs(y-O.y)<(m||700));
   if(t.k==='spike'){if(!near(t.y))return;t.on=((T+t.ph)%2.4)>1.5;t.warn=!t.on&&((T+t.ph)%2.4)>1.15;if(t.on&&rectHit(t,p.x,p.y,10))pathHurt(t.dm)}
-  else if(t.k==='agua'){if(rectHit(t,p.x,p.y,4)){p.slow=Math.max(p.slow||0,.15);P.ag=(P.ag||0)+dt;if(P.ag>1.1){P.ag=0;pathHurt(t.dm*.45)}}}
+  else if(t.k==='agua'){if(rectHit(t,p.x,p.y,4)){const V=AGUA[t.v]||AGUA.toxic;p.slow=Math.max(p.slow||0,V.s);P.ag=(P.ag||0)+dt;if(P.ag>1.1){P.ag=0;pathHurt(t.dm*V.d)}}}
   else if(t.k==='laser'){if(!near(t.y))return;const c=(T+t.ph)%3;t.on=c>1.8;t.warn=!t.on&&c>1.45;if(t.on&&Math.abs(p.y-(t.y+5))<16&&p.x>t.x&&p.x<t.x+t.w)pathHurt(t.dm)}
   else if(t.k==='dart'){if(!near(t.y,520))return;t.cd-=dt;if(t.cd<=0){t.cd=2.2;d.shots.push({x:t.x,y:t.y,vx:t.dir*430,vy:0,dmg:t.dm,r:7,col:'#d8c08a',dart:1});snd(900,.05,'triangle',.03)}}
   else if(t.k==='fall'){if(!near(t.y))return;const on=rectHit(t,p.x,p.y,6);
@@ -5901,17 +5905,26 @@ function pathBoss(){const d=DG,D=d.D,p=d.p;if(!d.path)return;const awake=d.en.fi
  msg('¡JEFE: '+EN[D.boss].n+'!');setMusic('boss');const el=$('#dg-info');if(el)el.textContent='Jefe';
  if(awake.length)setTimeout(()=>{if(DG===d&&d.state==='play')toast('👹 ¡'+awake.length+' bichos te siguieron hasta el jefe!')},1600)}
 const PGLOW={};function pathGlow(l){if(PGLOW[l])return PGLOW[l];const c=document.createElement('canvas');c.width=c.height=170;const k=c.getContext('2d'),gr=k.createRadialGradient(85,85,4,85,85,85);gr.addColorStop(0,'rgba('+l+',.34)');gr.addColorStop(1,'rgba('+l+',0)');k.fillStyle=gr;k.fillRect(0,0,170,170);return PGLOW[l]=c}
+const AGUA={toxic:{c:'rgba(90,200,80,.33)',h:'rgba(200,255,150,.25)',d:.45,s:.15},lava:{c:'rgba(255,90,20,.42)',h:'rgba(255,220,120,.4)',d:.9,s:.1},hielo:{c:'rgba(170,225,255,.38)',h:'rgba(255,255,255,.45)',d:.2,s:.35},mar:{c:'rgba(40,120,220,.38)',h:'rgba(190,230,255,.35)',d:.25,s:.3}};
 function pathDraw(g){const d=DG,P=d.path;if(!P)return;const D=d.D,t=d.t,AW=d.AW,y0=d.cy-80,y1=d.cy+VIEWH+80,vis=(y,h)=>y+(h||0)>y0&&y<y1;
  // estilo de cada mazmorra
- if(P.id==='cloaca'){[[30,44],[AW-74,44]].forEach(([x,w])=>{g.fillStyle='rgba(60,170,110,.32)';g.fillRect(x,y0,w,y1-y0);g.fillStyle='rgba(190,255,210,.18)';for(let y=Math.floor(y0/40)*40;y<y1;y+=40)g.fillRect(x+6,y+((t*60)%40),w-12,4)});
+ if(P.th==='cloaca'){[[30,44],[AW-74,44]].forEach(([x,w])=>{g.fillStyle='rgba(60,170,110,.32)';g.fillRect(x,y0,w,y1-y0);g.fillStyle='rgba(190,255,210,.18)';for(let y=Math.floor(y0/40)*40;y<y1;y+=40)g.fillRect(x+6,y+((t*60)%40),w-12,4)});
   P.deco.forEach(o=>{if(!vis(o.y,30))return;g.fillStyle='rgba(20,30,26,.55)';g.beginPath();g.roundRect(o.x-18,o.y-12,36,24,6);g.fill();g.strokeStyle='rgba(120,160,140,.35)';g.lineWidth=2;for(let i=-12;i<=12;i+=8){g.beginPath();g.moveTo(o.x+i,o.y-10);g.lineTo(o.x+i,o.y+10);g.stroke()}})}
- if(P.id==='mina'){g.strokeStyle='rgba(150,130,110,.55)';g.lineWidth=4;[AW/2-16,AW/2+16].forEach(x=>{g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke()});g.fillStyle='rgba(90,60,35,.6)';for(let y=Math.floor(y0/26)*26;y<y1;y+=26)g.fillRect(AW/2-24,y,48,6);
+ if(P.th==='mina'){g.strokeStyle='rgba(150,130,110,.55)';g.lineWidth=4;[AW/2-16,AW/2+16].forEach(x=>{g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke()});g.fillStyle='rgba(90,60,35,.6)';for(let y=Math.floor(y0/26)*26;y<y1;y+=26)g.fillRect(AW/2-24,y,48,6);
   P.deco.forEach(o=>{if(!vis(o.y,30))return;const a=.5+.4*Math.sin(t*2+o.r*9);g.fillStyle='rgba(120,220,255,'+a+')';g.beginPath();g.moveTo(o.x,o.y-16);g.lineTo(o.x+8,o.y);g.lineTo(o.x,o.y+8);g.lineTo(o.x-8,o.y);g.fill()})}
- if(P.id==='boveda'){g.fillStyle='rgba(150,20,40,.38)';g.fillRect(AW/2-46,y0,92,y1-y0);g.fillStyle='rgba(255,201,77,.35)';g.fillRect(AW/2-50,y0,4,y1-y0);g.fillRect(AW/2+46,y0,4,y1-y0);
+ if(P.th==='boveda'){g.fillStyle='rgba(150,20,40,.38)';g.fillRect(AW/2-46,y0,92,y1-y0);g.fillStyle='rgba(255,201,77,.35)';g.fillRect(AW/2-50,y0,4,y1-y0);g.fillRect(AW/2+46,y0,4,y1-y0);
   P.deco.forEach(o=>{if(!vis(o.y,30))return;g.fillStyle='#e0a830';for(let i=0;i<5;i++){g.beginPath();g.ellipse(o.x+(i%3-1)*9,o.y-Math.floor(i/3)*6,8,4,0,0,7);g.fill()}g.fillStyle='rgba(255,240,180,.6)';g.fillRect(o.x-2,o.y-12,3,3)})}
+ const dd=(f)=>P.deco.forEach(o=>{if(vis(o.y-30,60))f(o)});
+ if(P.th==='tomb')dd(o=>{g.fillStyle='rgba(120,125,140,.75)';g.beginPath();g.roundRect(o.x-14,o.y-24,28,34,[12,12,2,2]);g.fill();g.fillStyle='rgba(40,40,50,.6)';g.fillRect(o.x-2,o.y-18,4,16);g.fillRect(o.x-7,o.y-13,14,4)});
+ if(P.th==='reed')dd(o=>{g.fillStyle='rgba(80,170,90,.55)';g.beginPath();g.ellipse(o.x,o.y,22,12,0,0,7);g.fill();g.strokeStyle='rgba(60,120,50,.8)';g.lineWidth=3;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(o.x+i*6,o.y);g.lineTo(o.x+i*9+Math.sin(t*2+o.r*6)*3,o.y-28);g.stroke()}});
+ if(P.th==='lava')dd(o=>{g.strokeStyle='rgba(255,'+(110+Math.round(60*Math.sin(t*3+o.r*9)))+',40,.8)';g.lineWidth=4;g.beginPath();g.moveTo(o.x-26,o.y-6);g.lineTo(o.x-8,o.y+4);g.lineTo(o.x+6,o.y-8);g.lineTo(o.x+26,o.y+6);g.stroke()});
+ if(P.th==='ice')dd(o=>{g.fillStyle='rgba(220,245,255,'+(.55+.3*Math.sin(t*2+o.r*9))+')';g.beginPath();g.moveTo(o.x,o.y-20);g.lineTo(o.x+8,o.y);g.lineTo(o.x,o.y+8);g.lineTo(o.x-8,o.y);g.fill();g.fillStyle='rgba(255,255,255,.5)';g.fillRect(o.x+14,o.y-10,3,3)});
+ if(P.th==='orb')dd(o=>{const y=o.y+Math.sin(t*1.5+o.r*9)*8;g.fillStyle='rgba('+D.light+',.25)';g.beginPath();g.arc(o.x,y,16,0,7);g.fill();g.fillStyle='rgba('+D.light+',.8)';g.beginPath();g.arc(o.x,y,6,0,7);g.fill()});
+ if(P.th==='sand')dd(o=>{g.fillStyle='rgba(120,90,50,.45)';g.beginPath();g.ellipse(o.x,o.y,30,10,0,0,7);g.fill();g.fillStyle='rgba(230,200,140,.5)';g.beginPath();g.ellipse(o.x-6,o.y-3,16,5,0,0,7);g.fill()});
+ if(P.th==='wave')dd(o=>{g.strokeStyle='rgba(190,230,255,.45)';g.lineWidth=3;g.beginPath();for(let i=0;i<4;i++){g.moveTo(o.x-24,o.y+i*7);g.quadraticCurveTo(o.x-12,o.y-6+i*7+Math.sin(t*2)*2,o.x,o.y+i*7);g.quadraticCurveTo(o.x+12,o.y+6+i*7,o.x+24,o.y+i*7)}g.stroke()});
  // trampas
  P.traps.forEach(tr=>{
-  if(tr.k==='agua'){if(!vis(tr.y,tr.h))return;g.fillStyle='rgba(90,200,80,.33)';g.fillRect(tr.x,tr.y,tr.w,tr.h);g.fillStyle='rgba(200,255,150,.25)';for(let x=tr.x;x<tr.x+tr.w;x+=34){g.beginPath();g.arc(x+((t*30)%34),tr.y+tr.h/2+Math.sin(t*3+x)*8,4,0,7);g.fill()}}
+  if(tr.k==='agua'){if(!vis(tr.y,tr.h))return;const V=AGUA[tr.v]||AGUA.toxic;g.fillStyle=V.c;g.fillRect(tr.x,tr.y,tr.w,tr.h);g.fillStyle=V.h;for(let x=tr.x;x<tr.x+tr.w;x+=34){g.beginPath();g.arc(x+((t*30)%34),tr.y+tr.h/2+Math.sin(t*3+x)*8,4,0,7);g.fill()}}
   else if(tr.k==='spike'){if(!vis(tr.y,tr.h))return;g.fillStyle='rgba(0,0,0,.35)';g.fillRect(tr.x,tr.y,tr.w,tr.h);for(let x=tr.x+10;x<tr.x+tr.w;x+=22)for(let y=tr.y+12;y<tr.y+tr.h;y+=20){if(tr.on){g.fillStyle='#d8dde6';g.beginPath();g.moveTo(x-7,y+6);g.lineTo(x,y-12);g.lineTo(x+7,y+6);g.fill()}else{g.fillStyle=tr.warn?'rgba(255,90,90,.8)':'rgba(10,10,14,.7)';g.beginPath();g.arc(x,y,3.5,0,7);g.fill()}}}
   else if(tr.k==='laser'){if(!vis(tr.y,20))return;g.fillStyle='#3a3445';g.fillRect(tr.x-4,tr.y-8,14,26);g.fillRect(tr.x+tr.w-10,tr.y-8,14,26);if(tr.on){g.fillStyle='rgba(255,40,60,.9)';g.fillRect(tr.x,tr.y+2,tr.w,6);g.fillStyle='rgba(255,80,100,.3)';g.fillRect(tr.x,tr.y-6,tr.w,22)}else if(tr.warn){g.fillStyle='rgba(255,60,80,'+(.25+.25*Math.sin(t*40))+')';g.fillRect(tr.x,tr.y+4,tr.w,2)}}
   else if(tr.k==='dart'){if(!vis(tr.y-20,40))return;g.fillStyle='#5a4a3a';g.beginPath();g.roundRect(tr.x-12,tr.y-14,24,28,6);g.fill();g.fillStyle='#111';g.beginPath();g.arc(tr.x+tr.dir*8,tr.y,5,0,7);g.fill()}
@@ -5943,12 +5956,12 @@ function pathLate(g){const d=DG,P=d.path;if(!P)return;g.font='800 18px Poppins';
 function cap1Welcome(){try{if(localStorage.getItem('oc_cap1'))return true;if(!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||(typeof MUST!=='undefined'&&MUST.on))return false;
  let seen=0;try{seen=+localStorage.getItem('oc_tuto')||0}catch(e){}if(!seen&&rp().lvl<=3)return false;
  localStorage.setItem('oc_cap1','1');
- open('<div style="text-align:center"><div style="font-size:54px">🌀</div><span class="tag">ACTUALIZACIÓN · BETA</span><h2 style="margin-top:8px">Capítulo 1: El Vacío</h2><p style="font-size:15px">Algo se abrió debajo de la ciudad, '+esc(S.name||'vecino')+'. Las <b>Cloacas</b>, la <b>Mina</b> y la <b>Bóveda</b> ahora son caminos largos con trampas, cuartos secretos y bichos que despiertan y te persiguen. Al final de todo te espera el <b>Portal del Vacío</b>.</p></div>'
+ open('<div style="text-align:center"><div style="font-size:54px">🌀</div><span class="tag">ACTUALIZACIÓN · BETA</span><h2 style="margin-top:8px">Capítulo 1: El Vacío</h2><p style="font-size:15px">Algo se abrió debajo de la ciudad, '+esc(S.name||'vecino')+'. <b>Todas las mazmorras</b> ahora son caminos largos con trampas, cuartos secretos y bichos que despiertan y te persiguen. Al final de todo te espera el <b>Portal del Vacío</b>.</p></div>'
   +'<div class="rk" style="text-align:left;font-size:14px;margin:8px 0">'+['🗺️ Mazmorras tipo camino: limpia por zonas o corre al jefe','🌐 Español, inglés y portugués, y el chat se traduce solo','🎵 Música, sonidos y volumen en Más → Pantalla','🏠 Casas que te ayudan, forja de armaduras y fiestas','🐾 Cuida a tu mascota: dale de comer cada día','👑 VIP, ofertas y estelas de temporada','🐞 Reporta bugs y gana premios (botón 🐞)'].map(x=>'<div style="padding:4px 0">'+x+'</div>').join('')+'</div>'
   +'<p class="soft" style="font-size:13px;text-align:center">🔜 Próximamente: <b>Capítulo 2: Mundo abierto</b></p><button class="btn" id="c1-go" style="width:100%;font-size:18px;min-height:52px">🌀 ¡A jugar!</button><button class="btn alt" id="c1-nw" style="width:100%;margin-top:8px">Ver todas las novedades</button>');
  $('#c1-go').onclick=()=>close();$('#c1-nw').onclick=()=>{close();try{openNews()}catch(e){}};return true}catch(e){return false}}
 const cap1T=setInterval(()=>{if(cap1Welcome())clearInterval(cap1T)},4000);
-NEWS.unshift(['2026-12-01','🌀 Capítulo 1: El Vacío (BETA)',['Las Cloacas, la Mina y la Bóveda ahora son caminos largos por zonas, cada una con su propio estilo.','Los bichos duermen: si te ven, despiertan y te persiguen. Limpia por zonas o corre directo al jefe… pero te seguirán.','Cuartos con cofres detrás de puertas y pasadizos secretos (pégale a las paredes agrietadas).','Trampas nuevas: picos, agua tóxica, dardos, rocas que caen, piso que se rompe y láseres.','Casa Grande por 30 días con monedas o Mansión para siempre; Taller permanente.','🔜 Próximamente: Capítulo 2: Mundo abierto.']]);
+NEWS.unshift(['2026-12-01','🌀 Capítulo 1: El Vacío (BETA)',['Todas las mazmorras (y los mundos del Portal del Vacío) ahora son caminos largos por zonas, cada una con su propio estilo.','Los bichos duermen: si te ven, despiertan y te persiguen. Limpia por zonas o corre directo al jefe… pero te seguirán.','Cuartos con cofres detrás de puertas y pasadizos secretos (pégale a las paredes agrietadas).','Trampas nuevas: picos, agua tóxica, lava, hielo, dardos, rocas que caen, piso que se rompe y láseres.','Se puede jugar en equipo; si uno es mucho más fuerte, la mazmorra se ajusta a su nivel.','Si sales con bichos vivos pierdes la mitad del botín.','Casa Grande por 30 días con monedas o Mansión para siempre; Taller permanente.','🔜 Próximamente: Capítulo 2: Mundo abierto.']]);
 
 // ---------- camino en equipo ----------
 function pathMate(){const d=DG,n=d&&d.net;if(!n||n.mode!=='coop'||n.role!=='h')return null;const o=n.o;if(!o||o.down||n.gleft||Date.now()-(o.t||0)>4000)return null;return o}
@@ -5964,7 +5977,7 @@ function pathGuest(dt){const d=DG,P=d.path,p=d.p,s=d.net.s;
  const ty=Math.max(0,Math.min(P.H-VIEWH,p.y-VIEWH*.62));d.cy+=(ty-d.cy)*Math.min(1,dt*7);
  P.traps.forEach(t=>{const T=d.t;if(Math.abs(t.y-p.y)>700&&t.k!=='roca')return;
   if(t.k==='spike'){t.on=((T+t.ph)%2.4)>1.5;t.warn=!t.on&&((T+t.ph)%2.4)>1.15;if(t.on&&rectHit(t,p.x,p.y,10))netHurt(t.dm)}
-  else if(t.k==='agua'){if(rectHit(t,p.x,p.y,4)){p.slow=Math.max(p.slow||0,.15);P.ag=(P.ag||0)+dt;if(P.ag>1.1){P.ag=0;netHurt(t.dm*.45)}}}
+  else if(t.k==='agua'){if(rectHit(t,p.x,p.y,4)){const V=AGUA[t.v]||AGUA.toxic;p.slow=Math.max(p.slow||0,V.s);P.ag=(P.ag||0)+dt;if(P.ag>1.1){P.ag=0;netHurt(t.dm*V.d)}}}
   else if(t.k==='laser'){const c=(T+t.ph)%3;t.on=c>1.8;t.warn=!t.on&&c>1.45;if(t.on&&Math.abs(p.y-(t.y+5))<16&&p.x>t.x&&p.x<t.x+t.w)netHurt(t.dm)}
   else if(t.k==='roca'){if(p.y<t.y0||p.y>t.y1)return;t.cd-=dt;if(t.cd<=0){t.cd=2+Math.random()*1.4;P.rocks.push({x:Math.max(60,Math.min(d.AW-60,p.x+(Math.random()-.5)*130)),y:p.y+(Math.random()-.5)*90,t:.95,dm:t.dm})}}});
  P.rocks.forEach(r=>{r.t-=dt;if(r.t<=0&&!r.done){r.done=1;d.shake=Math.max(d.shake,9);snd(90,.3,'square',.06);if(Math.hypot(r.x-p.x,r.y-p.y)<56)netHurt(r.dm)}});P.rocks=P.rocks.filter(r=>r.t>-.25);
