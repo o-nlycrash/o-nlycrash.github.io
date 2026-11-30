@@ -41,7 +41,7 @@ let vote=null;
 
 /* ---------- sonido ---------- */
 let ac=null;
-function snd(f=600,d=.08,type='sine',v=.08){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*1.5,ac.currentTime+d);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function snd(f=600,d=.08,type='sine',v=.08){v*=(window.__sfxV??1);if(v<=.0002)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*1.5,ac.currentTime+d);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const coin=()=>{snd(880,.07,'square',.04);setTimeout(()=>snd(1320,.12,'square',.04),70)};
 
 /* ---------- personaje vectorial ---------- */
@@ -576,20 +576,20 @@ const CH=[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]];
 const hz=m=>440*Math.pow(2,(m-69)/12);
 function musNote(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.08,d/3));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(musGain);o.start(t);o.stop(t+d+.05)}
 function musHat(t,v){const n=ac.sampleRate*.05,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=7000;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(musGain);s.start(t)}
-function musTick(){if(!ac||!musGain)return;if(musMode!=='city'){musTickDungeon(musMode==='boss');return}const spb=60/84/2;while(musNext<ac.currentTime+.4){const t=musNext,bar=Math.floor(musStep/8)%4,st=musStep%8,ch=CH[bar];
+function musTick(){if(!ac||!musGain)return;if(typeof mus2Tick==='function'){try{mus2Tick();return}catch(e){}}if(musMode!=='city'){musTickDungeon(musMode==='boss');return}const spb=60/84/2;while(musNext<ac.currentTime+.4){const t=musNext,bar=Math.floor(musStep/8)%4,st=musStep%8,ch=CH[bar];
   if(st===0){ch.forEach(m=>musNote(hz(m),t,spb*8,'triangle',.05));musNote(hz(ch[0]-24),t,spb*3,'sine',.16)}
   if(st===4)musNote(hz(ch[0]-24),t,spb*3,'sine',.12);
   if(st%2===1)musHat(t,.05);
   if([0,3,5,6].includes(st)&&Math.random()<.75)musNote(hz(ch[(st+musStep)%4]+12),t,spb*1.6,'sine',.045);
   musNext+=spb;musStep++}}
 function musicStart(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
- if(!musGain){musGain=ac.createGain();musGain.gain.value=musOn?.55:0;musGain.connect(ac.destination);musNext=ac.currentTime+.1;musTimer=setInterval(musTick,150)}}catch(e){}musLbl()}
+ if(!musGain){musGain=ac.createGain();musGain.gain.value=musOn?.36*(typeof VOL!=='undefined'?VOL.m:1):0;musGain.connect(ac.destination);musNext=ac.currentTime+.1;musTimer=setInterval(musTick,150)}}catch(e){}musLbl()}
 function musLbl(){const b=$('#h-mus');if(b)b.textContent=musOn?'♪ On':'♪ Off'}
 $('#h-map').onclick=()=>{if(mode==='city')openMap()};
 $('#h-emo').onclick=()=>{if(mode==='city')openEmotes()};
 $('#h-on').onclick=()=>{if(mode==='city')openOnline()};
 $('#h-chat').onclick=()=>{if(mode==='city')openChat('g')};
-$('#h-mus').onclick=()=>{musOn=!musOn;try{localStorage.setItem('oc-music',musOn?'on':'off')}catch(e){}musicStart();if(musGain)musGain.gain.setTargetAtTime(musOn?.55:0,ac.currentTime,.2);musLbl()};
+$('#h-mus').onclick=()=>{musOn=!musOn;try{localStorage.setItem('oc-music',musOn?'on':'off')}catch(e){}musicStart();if(musGain)musGain.gain.setTargetAtTime(musOn?.36*(typeof VOL!=='undefined'?VOL.m:1):0,ac.currentTime,.2);musLbl()};
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(musOn)ac.resume()});
 
 /* ---------- Salón de Juegos: retos y partidas entre vecinos ---------- */
@@ -5396,6 +5396,7 @@ function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g
  if(tab==='inicio')h+=R('🎯','Tu primera misión','Al crear tu personaje te mandamos directo a las Cloacas: vence a la Reina y ganas 150 monedas para tu primera arma (la Daga, en la Armería). Después de esa primera victoria (o al llegar a nivel 3) te pedimos guardar tu cuenta con Google o correo, para que nunca pierdas lo que ganes.')
   +R('⚡','Tu poder','En Mazmorras ves "Tu poder" y cada mazmorra muestra el poder que recomienda. Sube con mejor arma, armadura, nivel y puntos. Si sale en rojo, mejora tu equipo antes de entrar: los niveles solos ya no alcanzan.')
   +R('🤝','Invita a tus amigos','En Más → Invita a tus amigos tienes tu link. Cuando tu amigo llegue a nivel 5: tú ganas 500 monedas + XP y él 300 monedas + un huevo. Con 5 amigos ganas el título Reclutador y con 10, Leyenda del barrio.')
+  +R('🎵','Música y sonidos','Cada lugar tiene su música y sus sonidos de ambiente: la ciudad de día y de noche, la lluvia, tu casa, el estadio, cada mazmorra y cada mundo. Los jefes rugen, se ríen o susurran. Ajusta el volumen de la música y de los efectos por separado en Más → Pantalla.')
   +R('🌐','Idiomas','El juego está en español, inglés y portugués: cámbialo en la pantalla de inicio o en Más → Pantalla. En el chat, cada quien lee los mensajes en su idioma; toca "ver original" para ver lo que escribió la otra persona.')
   +R('🐞','Reporta problemas','Toca el 🐞 (abajo a la izquierda) o Más → Reportar un problema. Si @o_nlycrash confirma el bug, te llega un premio: 150, 300 o 600 monedas según qué tan grave sea (máximo 3 por semana). El primero que reporta un bug es el que cobra.')
  if(tab==='mazmorras')h+=R('🎟️','Entradas difíciles','Las Mazmorras II y el modo Pesadilla tienen 3 entradas gratis al día. Para entrar otra vez usas 1 💎 Gema (salen de enemigos élite, del Jefe Mundial y de la tienda del día).')
@@ -5404,7 +5405,7 @@ function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g
   +R('🎟️','Pase+ y salto','El Pase+ (US$9.99) trae el pase premium y 10 niveles desbloqueados de una vez. Si ya tienes el pase, el Salto de 10 niveles cuesta US$4.99.')
  if(tab==='ciudad')h+=R('🔥','Ofertas','En Tienda → Monedas: Paquete de inicio (US$1.99, una sola vez: 2,000 monedas, Guadaña, 2 huevos, 5 pociones y 3 súper golosinas), XP doble por 1 día (US$1.49) o 7 días (US$4.99), y el Pase+. Si eres menor de edad, pide permiso a un adulto.')
  return h}}
-NEWS.unshift(['2026-12-01','⚖️ Gran actualización',['Primera misión al entrar: directo a las Cloacas.','Subir de nivel después del 10 ahora pide más XP: el nivel 100 es la meta de la temporada.','Tu poder y el poder recomendado de cada mazmorra: el equipo importa más que nunca.','3 entradas al día a Mazmorras II y Pesadilla (más con gemas).','El pase avanza con misiones, mazmorras y el Jefe Mundial.','Invita a tus amigos, premios por reportar bugs y ofertas nuevas en la tienda.','🌐 El juego ahora está en inglés y portugués, y el chat se traduce solo al idioma de cada quien.']]);
+NEWS.unshift(['2026-12-01','⚖️ Gran actualización',['Primera misión al entrar: directo a las Cloacas.','Subir de nivel después del 10 ahora pide más XP: el nivel 100 es la meta de la temporada.','Tu poder y el poder recomendado de cada mazmorra: el equipo importa más que nunca.','3 entradas al día a Mazmorras II y Pesadilla (más con gemas).','El pase avanza con misiones, mazmorras y el Jefe Mundial.','Invita a tus amigos, premios por reportar bugs y ofertas nuevas en la tienda.','🌐 El juego ahora está en inglés y portugués, y el chat se traduce solo al idioma de cada quien.','🎵 Música y sonidos de ambiente para cada lugar, voces de los jefes y volumen de música y efectos por separado (Más → Pantalla).']]);
 
 /* ======================= v92: IDIOMAS (español, inglés, portugués) Y CHAT TRADUCIDO ======================= */
 // Todo el juego se escribe en español. Para inglés y portugués, cada texto que aparece en pantalla se traduce
@@ -5472,3 +5473,116 @@ function langPicker(){return '<div class="row" style="gap:6px;flex-wrap:wrap;jus
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lang]');if(b&&b.dataset.lang!==LANG)setLang(b.dataset.lang)});
 (()=>{const intro=$('#s-intro');if(intro){const d=document.createElement('div');d.innerHTML=langPicker();d.style.marginTop='10px';(intro.querySelector('.card')||intro.firstElementChild||intro).append(d)}})();
 {const _os=openScreen;openScreen=function(){_os();try{const h=document.createElement('div');h.innerHTML='<div class="lbl">🌐 Idioma / Language / Idioma</div>'+langPicker()+'<p class="soft" style="font-size:11px;text-align:center" data-notr>English and Português are translated automatically · Inglês e português são traduzidos automaticamente</p>';const sh=$('#sheet');(sh.querySelector('.sheet-body')||sh).append(h)}catch(e){}}}
+
+/* ======================= v92: MÚSICA Y SONIDOS POR LUGAR (todo sintetizado con código, sin archivos ni costo) ======================= */
+// Un "director" mira dónde estás (ciudad de día/noche, lluvia, casa, estadio, cada mazmorra, cada mundo, terror, jefes, apagón, Navidad)
+// y elige el tema musical y los sonidos de ambiente. Los jefes rugen, ríen, chillan o susurran según quiénes son.
+const VOL=(()=>{let v={m:1,s:1};try{v=Object.assign(v,JSON.parse(localStorage.getItem('oc_vol')||'{}'))}catch(e){}return v})();
+window.__sfxV=VOL.s;
+function volSet(k,x){VOL[k]=Math.max(0,Math.min(1,x));try{localStorage.setItem('oc_vol',JSON.stringify(VOL))}catch(e){}window.__sfxV=VOL.s;if(musGain&&ac)musGain.gain.setTargetAtTime(musOn?.36*VOL.m:0,ac.currentTime,.2);if(AMB.g&&ac)AMB.g.gain.setTargetAtTime(.55*VOL.s,ac.currentTime,.2)}
+// escalas (semitonos desde la raíz)
+const SC={may:[0,2,4,5,7,9,11],men:[0,2,3,5,7,8,10],dor:[0,2,3,5,7,9,10],fri:[0,1,3,5,7,8,10],frd:[0,1,4,5,7,8,10],pen:[0,2,4,7,9],penm:[0,3,5,7,10],cro:[0,1,2,3,4,5,6,7,8,9,10,11]};
+// temas: bpm, raíz MIDI, escala, progresión (grados), pad, bajo, melodía, batería (k=bombo, s=caja, h=platillo, c=metal), extras
+const TH={
+ dia:{bpm:84,r:60,sc:'may',pr:[0,5,3,4],pad:['triangle',.045],bass:['sine',.15,[0,4]],lead:['sine',.045,.7],dr:{h:[1,3,5,7]}},
+ noche:{bpm:66,r:57,sc:'men',pr:[0,5,3,6],pad:['triangle',.04],bass:['sine',.12,[0]],lead:['sine',.035,.4],bell:.03,dr:{}},
+ lluvia:{bpm:72,r:57,sc:'dor',pr:[0,3,4,0],pad:['triangle',.04],bass:['sine',.12,[0,6]],lead:['triangle',.03,.45],dr:{h:[2,6]}},
+ navidad:{bpm:100,r:62,sc:'may',pr:[0,3,4,0],pad:['triangle',.04],bass:['sine',.13,[0,4]],lead:['square',.022,.9],bell:.045,dr:{h:[0,2,4,6]},jingle:1},
+ casa:{bpm:76,r:63,sc:'may',pr:[0,5,1,4],pad:['sine',.05],bass:['sine',.14,[0,3,5]],lead:['triangle',.035,.5],dr:{k:[0,5],h:[2,6]},seventh:1},
+ estadio:{bpm:128,r:62,sc:'may',pr:[0,4,5,3],pad:['sawtooth',.015],bass:['square',.06,[0,2,4,6]],lead:['square',.025,.8],dr:{k:[0,4],s:[2,6],h:[0,1,2,3,4,5,6,7]}},
+ apagon:{bpm:58,r:45,sc:'cro',pr:[0,1,0,6],pad:['sawtooth',.012],bass:['sine',.18,[0]],lead:null,dr:{},heart:1},
+ cloaca:{bpm:72,r:45,sc:'men',pr:[0,5,6,4],pad:['sawtooth',.012],bass:['triangle',.08,[0,4]],lead:['sine',.03,.35],dr:{k:[0,4]}},
+ mina:{bpm:80,r:47,sc:'dor',pr:[0,3,0,6],pad:['triangle',.03],bass:['square',.05,[0,3,4]],lead:['triangle',.03,.4],dr:{k:[0,4],c:[2,6]}},
+ boveda:{bpm:96,r:50,sc:'dor',pr:[1,4,0,5],pad:['triangle',.035],bass:['triangle',.11,[0,2,4,6]],lead:['sine',.04,.6],dr:{h:[1,3,5,7],s:[4]},swing:.18,seventh:1},
+ pantano:{bpm:66,r:43,sc:'fri',pr:[0,1,0,6],pad:['sawtooth',.012],bass:['sine',.12,[0,5]],lead:['triangle',.03,.3],dr:{k:[0]}},
+ volcan:{bpm:104,r:40,sc:'frd',pr:[0,1,0,5],pad:['sawtooth',.02],bass:['sawtooth',.06,[0,1,2,4,5,6]],lead:['square',.02,.4],dr:{k:[0,3,4],s:[2,6]}},
+ cripta:{bpm:60,r:48,sc:'men',pr:[0,3,4,0],pad:['square',.02],bass:['sine',.13,[0]],lead:['square',.018,.35],dr:{},organ:1},
+ glaciar:{bpm:64,r:62,sc:'pen',pr:[0,3,4,1],pad:['sine',.04],bass:['sine',.1,[0]],lead:['sine',.04,.5],bell:.05,dr:{}},
+ abismo:{bpm:56,r:41,sc:'cro',pr:[0,6,1,5],pad:['sawtooth',.016],bass:['sine',.15,[0]],lead:['sine',.03,.25],dr:{k:[0]},detune:1},
+ torre:{bpm:112,r:52,sc:'men',pr:[0,5,3,4],pad:['triangle',.03],bass:['square',.05,[0,2,4,6]],lead:['square',.022,.85],dr:{k:[0,4],h:[2,6]},arp:1},
+ bosque:{bpm:90,r:62,sc:'pen',pr:[0,3,4,0],pad:['triangle',.035],bass:['sine',.12,[0,4]],lead:['sine',.045,.6],dr:{h:[2,6]}},
+ desierto:{bpm:92,r:52,sc:'frd',pr:[0,1,0,6],pad:['triangle',.03],bass:['triangle',.1,[0,3,5]],lead:['sawtooth',.018,.55],dr:{k:[0,3],s:[5]}},
+ hielo:{bpm:70,r:64,sc:'pen',pr:[0,4,3,1],pad:['sine',.04],bass:['sine',.1,[0]],lead:['sine',.04,.5],bell:.05,dr:{}},
+ isla:{bpm:112,r:55,sc:'may',pr:[0,4,0,4],pad:['square',.015],bass:['triangle',.11,[0,3,6]],lead:['square',.025,.75],dr:{k:[0,3,6],h:[1,4,7]},six:1},
+ corazon:{bpm:62,r:43,sc:'cro',pr:[0,1,6,5],pad:['sawtooth',.018],bass:['sine',.15,[0]],lead:['sine',.03,.3],dr:{k:[0,4]},detune:1},
+ terror:{bpm:52,r:57,sc:'cro',pr:[0,6,1,0],pad:['sine',.02],bass:['sine',.14,[0]],lead:['sine',.03,.22],dr:{},musicbox:1,heart:1},
+ zona:{bpm:120,r:45,sc:'men',pr:[0,0,5,6],pad:['sawtooth',.014],bass:['sawtooth',.05,[0,1,2,3,4,5,6,7]],lead:null,dr:{k:[0,4],s:[2,6]}},
+ arena:{bpm:124,r:57,sc:'men',pr:[0,5,3,4],pad:['sawtooth',.016],bass:['square',.06,[0,2,4,6]],lead:['square',.025,.8],dr:{k:[0,2,4,6],s:[2,6],h:[1,3,5,7]}},
+ mundial:{bpm:120,r:45,sc:'men',pr:[0,5,6,4],pad:['sawtooth',.022],bass:['sawtooth',.06,[0,1,2,3,4,5,6,7]],lead:['square',.03,.9],dr:{k:[0,2,4,6],s:[2,6]},choir:1}};
+// dónde estás → tema y ambiente
+function musWhere(){const d=DG;
+ if(typeof FUT!=='undefined'&&FUT)return['estadio','crowd'];
+ if(typeof pk!=='undefined'&&pk)return['estadio','crowd'];
+ if(d){const D=d.D,boss=d.en&&d.en.some(e=>(EN[e.k]||{}).boss&&e.hp>0);let t='cloaca',a='';
+  if(D.dlc||D.horror){t='terror';a='hosp'}else if(d.pb||D.duel){t='arena'}else if(D.waves){t='zona';a='wind'}else if(D.tower){t='torre'}else if(d.gt){t=({bosque:'bosque',mina:'mina',cueva:'cloaca'})[D.gt&&D.gt.z]||'mina';a=t==='bosque'?'birds':'drip'}
+  else if(D.world){t=D.world;a=({bosque:'birds',desierto:'wind',hielo:'wind',isla:'waves',corazon:'void'})[D.world]||''}
+  else{const id=String(D.id||'').replace(/^x_/,'');t=TH[id]?id:'cloaca';a=({cloaca:'drip',mina:'drip',pantano:'bubble',volcan:'fire',cripta:'wind',glaciar:'wind',abismo:'void'})[id]||''}
+  return[t,a,boss]}
+ if($('#room')&&M.classList.contains('on'))return['casa','fire'];
+ if(typeof APG!=='undefined'&&APG.on)return['apagon','wind'];
+ if(typeof wbActive==='function'&&wbActive())return['mundial',''];
+ const w=(typeof weatherNow==='function'?weatherNow()[0]:'sol');
+ if(typeof isXmas==='function'&&isXmas()&&LIGHT>.35)return['navidad',w==='nieve'?'wind':''];
+ if(w==='lluvia'||w==='tormenta')return['lluvia','rain'];
+ return[LIGHT<.45?'noche':'dia',LIGHT<.45?'night':'birds']}
+let M2={t:'',boss:false,step:0,since:0};
+function mus2Tick(){const[w,amb,boss]=musWhere();ambSet(amb);if(w!==M2.t||!!boss!==M2.boss){if(boss&&!M2.boss)stinger('boss');M2.t=w;M2.boss=!!boss;M2.step=0;musNext=Math.max(musNext,ac.currentTime+.08)}
+ const T=TH[w]||TH.dia,bpm=T.bpm*(boss?1.12:1),spb=60/bpm/2,n=T.six?6:8;const deg=(i)=>{const sc=SC[T.sc];const o=Math.floor(i/sc.length);return T.r+sc[((i%sc.length)+sc.length)%sc.length]+12*o};
+ while(musNext<ac.currentTime+.4){let t=musNext;const st=M2.step%n,bar=Math.floor(M2.step/n)%4,root=T.pr[bar];if(T.swing&&st%2)t+=spb*T.swing;
+  if(st===0&&T.pad){const ch=[deg(root),deg(root+2),deg(root+4)].concat(T.seventh?[deg(root+6)]:[]);ch.forEach(m=>{musNote(hz(m),t,spb*n,T.pad[0],T.pad[1]*(boss?1.2:1));if(T.detune)musNote(hz(m)*1.007,t,spb*n,T.pad[0],T.pad[1]*.7)});if(T.organ)musNote(hz(deg(root)-12),t,spb*n,'square',.02);if(T.choir||boss)musNote(hz(deg(root+4)+12),t,spb*n,'sine',.02)}
+  if(T.bass&&T.bass[2].includes(st))musNote(hz(deg(root)-24+(T.bass[2].length>4&&st%4===2?7:0)),t,spb*1.6,T.bass[0],T.bass[1]);
+  if(T.lead&&(T.arp?true:[0,3,5,6].includes(st))&&Math.random()<T.lead[2]*.7){const i=T.arp?root+[0,2,4,7][st%4]:root+[0,2,4,5,7][(st+M2.step)%5];musNote(hz(deg(i)+12),t,spb*(T.arp?.9:1.6),T.lead[0],T.lead[1])}
+  if(T.bell&&st===0&&Math.random()<.6)musNote(hz(deg(root+7)+24),t+spb*2,spb*6,'sine',T.bell);
+  if(T.musicbox&&(st===0||st===3||st===5)&&Math.random()<.8)musNote(hz(deg(root+[4,7,9][st%3])+24)*(1+(Math.random()-.5)*.02),t,spb*3,'sine',.035);
+  if(T.jingle&&st%2===0)musJingle(t);
+  const D=T.dr||{},bd=boss?{k:[0,4],s:[2,6],h:[1,3,5,7]}:D;
+  if((bd.k||[]).includes(st))musKick(t,boss?.2:.15);if((bd.s||[]).includes(st))musSnare(t,.05);if((bd.h||[]).includes(st))musHat(t,.025);if((D.c||[]).includes(st))musNote(1800+Math.random()*600,t,.06,'square',.02);
+  if(T.heart&&st===0){musKick(t,.2);musKick(t+.22,.14)}
+  musNext+=spb;M2.step++}}
+function musKick(t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(musGain);o.start(t);o.stop(t+.22)}
+function musSnare(t,v){const n=ac.sampleRate*.12,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=1800;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(musGain);s.start(t)}
+function musJingle(t){for(let i=0;i<3;i++)musHat(t+i*.03,.03)}
+// golpes de música para momentos: jefe aparece, ganaste, perdiste
+function stinger(k){if(!ac||!musGain||!musOn)return;const t=ac.currentTime+.02;
+ if(k==='boss'){[0,3,6].forEach((x,i)=>musNote(hz(45+x),t+i*.09,1.2,'sawtooth',.05));musKick(t,.4);musSnare(t+.27,.15)}
+ if(k==='win'){[0,4,7,12,16].forEach((x,i)=>musNote(hz(72+x),t+i*.09,.5,'triangle',.07))}
+ if(k==='lose'){[7,6,5,0].forEach((x,i)=>musNote(hz(55+x),t+i*.22,.6,'sawtooth',.03))}}
+// ---------- ambiente: lluvia, viento, goteras, burbujas, fuego, pájaros, olas, vacío, hospital, multitud ----------
+const AMB={k:'',g:null,src:null,f:null,lfo:null,t:0};
+function noiseBuf(sec){const n=ac.sampleRate*sec,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=w*.5+l*3}return b}
+function ambSet(k){if(!ac)return;if(!AMB.g){AMB.g=ac.createGain();AMB.g.gain.value=.55*VOL.s;AMB.g.connect(ac.destination);AMB.nb=noiseBuf(3);setInterval(ambTick,250)}
+ if(k===AMB.k)return;AMB.k=k;if(AMB.src){try{AMB.vg.gain.setTargetAtTime(0,ac.currentTime,.4);const s=AMB.src;setTimeout(()=>{try{s.stop()}catch(e){}},1500)}catch(e){}AMB.src=null}
+ const cfg={rain:['bandpass',1400,.5,.09],wind:['lowpass',500,1,.08],void:['lowpass',180,1,.1],hosp:['lowpass',260,1,.05],crowd:['bandpass',900,1.2,.05],waves:['lowpass',700,1,.07],fire:['bandpass',3000,.8,.02],night:['highpass',5000,1,.012]}[k];if(!cfg)return;
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),vg=ac.createGain();s.buffer=AMB.nb;s.loop=true;f.type=cfg[0];f.frequency.value=cfg[1];f.Q.value=cfg[2];vg.gain.value=0;vg.gain.setTargetAtTime(cfg[3],ac.currentTime,.8);s.connect(f).connect(vg).connect(AMB.g);s.start();AMB.src=s;AMB.f=f;AMB.vg=vg}
+function ambPing(f0,f1,d,type,v){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AMB.g);o.start(t);o.stop(t+d+.05)}
+function ambTick(){if(!ac||document.hidden||VOL.s<=0)return;const k=AMB.k,r=Math.random(),t=ac.currentTime;
+ if(AMB.f&&(k==='wind'||k==='waves'||k==='void'))AMB.f.frequency.setTargetAtTime((k==='void'?140:k==='waves'?500:350)+Math.sin(t*(k==='waves'?.5:.3))*(k==='void'?60:250),t,.5);
+ if(k==='drip'&&r<.12)ambPing(1200+Math.random()*800,500,.18,'sine',.05);
+ if(k==='bubble'&&r<.18)ambPing(200+Math.random()*200,700+Math.random()*300,.15,'sine',.04);
+ if(k==='fire'&&r<.35)ambPing(2500+Math.random()*2000,800,.03,'square',.012);
+ if((k==='birds'||k==='night')&&r<(k==='birds'?.08:.04)){const b=k==='birds'?2400+Math.random()*1500:4200;for(let i=0;i<(k==='birds'?3:2);i++)setTimeout(()=>ambPing(b,b*1.3,.08,'sine',.02),i*110)}
+ if(k==='hosp'&&r<.03)ambPing(90,60,1.4,'sine',.05);
+ if(k==='crowd'&&r<.02)ambPing(500,900,.7,'sawtooth',.012)}
+// ---------- voces de los jefes: rugido, risa, chillido, gruñido o susurro (sin créditos) ----------
+function bossKind(k){const E=EN[k]||{};if(/n_|acechador|enfermera/.test(k)||E.stalk)return'whisper';if(/lic|liche|mago|croupier|bruj|reina|novia/.test(k))return'laugh';if(/n_novia|harpia|sirena|fenix|grito/.test(k)||E.erratic)return'screech';if((E.r||40)>=56||/devorador|golem|yeti|coloso|hidra|magmor/.test(k))return'roar';return'growl'}
+function bossVoice(k,big){if(!ac)return;const v=Math.min(1,VOL.s)*(big?1.2:1);if(v<=0)return;const out=ac.destination,t=ac.currentTime+.02,E=EN[k]||{},p=Math.max(.6,Math.min(1.6,55/(E.r||50)));const kind=bossKind(k);
+ const nz=(d)=>{const s=ac.createBufferSource();s.buffer=AMB.nb||(AMB.nb=noiseBuf(3));return s};
+ if(kind==='roar'||kind==='growl'){const o=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();const f0=(kind==='roar'?110:80)*p,d=kind==='roar'?1.4:1.1;
+  o.type='sawtooth';o2.type='square';o.frequency.setValueAtTime(f0*1.4,t);o.frequency.exponentialRampToValueAtTime(f0*.6,t+d);o2.frequency.setValueAtTime(f0*.7,t);o2.frequency.exponentialRampToValueAtTime(f0*.35,t+d);
+  lfo.frequency.value=kind==='roar'?24:32;lg.gain.value=f0*.15;lfo.connect(lg).connect(o.frequency);f.type='lowpass';f.frequency.setValueAtTime(1400,t);f.frequency.exponentialRampToValueAtTime(300,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16*v,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(f);o2.connect(f);f.connect(g).connect(out);
+  const s=nz(),nf=ac.createBiquadFilter(),ng=ac.createGain();nf.type='bandpass';nf.frequency.value=600*p;ng.gain.setValueAtTime(.12*v,t);ng.gain.exponentialRampToValueAtTime(.0001,t+d*.9);s.connect(nf).connect(ng).connect(out);
+  [o,o2,lfo,s].forEach(x=>{x.start(t);x.stop(t+d+.1)});try{navigator.vibrate&&navigator.vibrate(kind==='roar'?[80,40,120]:60)}catch(e){}}
+ else if(kind==='laugh'){for(let i=0;i<5;i++){const tt=t+i*.16,o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(210*p*(1-i*.05),tt);o.frequency.exponentialRampToValueAtTime(160*p*(1-i*.05),tt+.12);f.type='bandpass';f.frequency.value=800;f.Q.value=3;g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.18*v,tt+.02);g.gain.exponentialRampToValueAtTime(.0001,tt+.13);o.connect(f).connect(g).connect(out);o.start(tt);o.stop(tt+.15)}}
+ else if(kind==='screech'){const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(1900*p,t);o.frequency.exponentialRampToValueAtTime(700*p,t+.8);g.gain.setValueAtTime(.06*v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.85);o.connect(g).connect(out);o.start(t);o.stop(t+.9);
+  const s=nz(),nf=ac.createBiquadFilter(),ng=ac.createGain();nf.type='highpass';nf.frequency.value=3000;ng.gain.setValueAtTime(.08*v,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.6);s.connect(nf).connect(ng).connect(out);s.start(t);s.stop(t+.7)}
+ else{const s=nz(),f=ac.createBiquadFilter(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();f.type='bandpass';f.frequency.value=2400;f.Q.value=4;lfo.frequency.value=6;lg.gain.value=.05*v;lfo.connect(lg).connect(g.gain);g.gain.setValueAtTime(.07*v,t);g.gain.linearRampToValueAtTime(.0001,t+1.8);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+1.9);lfo.start(t);lfo.stop(t+1.9);
+  const o=ac.createOscillator(),og=ac.createGain();o.frequency.setValueAtTime(70,t);og.gain.setValueAtTime(.08*v,t);og.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.connect(og).connect(out);o.start(t);o.stop(t+1.7)}}
+// cada vez que un jefe dice su frase (al aparecer, a la mitad y casi muerto) suena su voz
+{const _bs=bossSay;bossSay=function(g,e,t){const s0=e.sst|0;_bs(g,e,t);if((e.sst|0)>s0)try{bossVoice(e.k,(e.sst|0)===1)}catch(x){}}}
+// ganar / perder
+{const _er=endRun;endRun=function(why){const d=DG;const r=_er(why);try{if(d&&d.state==='end')stinger(why==='win'?'win':why==='dead'?'lose':'')}catch(e){}return r}}
+// volumen de música y efectos (Más → Pantalla)
+{const _os2=openScreen;openScreen=function(){_os2();try{const h=document.createElement('div');h.innerHTML='<div class="lbl">🔊 Sonido</div><div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span>🎵 Música</span><input type="range" min="0" max="100" value="'+Math.round(VOL.m*100)+'" id="vo-m"><span id="vo-mv">'+Math.round(VOL.m*100)+'%</span></div><div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span>💥 Efectos</span><input type="range" min="0" max="100" value="'+Math.round(VOL.s*100)+'" id="vo-s"><span id="vo-sv">'+Math.round(VOL.s*100)+'%</span></div>';const sh=$('#sheet');(sh.querySelector('.sheet-body')||sh).append(h);
+ $('#vo-m').oninput=e=>{volSet('m',e.target.value/100);$('#vo-mv').textContent=e.target.value+'%';musicStart()};$('#vo-s').oninput=e=>{volSet('s',e.target.value/100);$('#vo-sv').textContent=e.target.value+'%';snd(700,.05)}}catch(e){}}}
+setTimeout(()=>{try{if(musGain&&ac)musGain.gain.value=musOn?.36*VOL.m:0}catch(e){}},2000);
