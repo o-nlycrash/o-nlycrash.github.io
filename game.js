@@ -4780,3 +4780,17 @@ Object.assign(CRAFT_W,{c_arcoambar:{ambar:10,roble:10,resina:6},c_espadaplata:{p
 Object.assign(WALIAS,{c_arcoambar:'arco',c_espadaplata:'espada',c_varitamatista:'varita',c_hachancestral:'hacha',c_lanzamithril:'lanza'});
 Object.assign(ARMR,{c_plata:['Armadura de plata',4000,17,'#e6eef6'],c_mithril:['Armadura de mithril',12000,27,'#9fffe0']});
 Object.assign(CRAFT_A,{c_plata:{plata:14,hierro:10,carbon:8},c_mithril:{mithril:12,obsidiana:6,amatista:6}});
+// revisión interna (solo lectura) de monstruos, jefes, mazmorras y bichos
+window.__ocAudit=()=>{const R={};
+ R.sinDibujo=Object.keys(EN).filter(k=>!MONX[k]&&!['murcielago','lic','golem','caballero','mago','chaman','bomba','arana','rival'].includes(k)).map(k=>k+'('+EN[k].r+')');
+ R.jefesChicos=Object.keys(EN).filter(k=>EN[k].boss&&EN[k].r<40).map(k=>k+' r'+EN[k].r+' '+EN[k].n);
+ R.faltanEnMazmorra=[];DUNG.forEach(D=>{(D.en||[]).concat(D.boss?[D.boss]:[]).forEach(k=>{if(!EN[k])R.faltanEnMazmorra.push(D.id+':'+k)})});
+ R.faltanPisos=[];Object.entries(GZ).forEach(([z,Z])=>(Z.en||[]).forEach(k=>{if(!EN[k])R.faltanPisos.push(z+':'+k)}));
+ R.dropsSinLoot=[];Object.entries(EN).forEach(([k,E])=>(E.drop||[]).forEach(d=>{if(!LOOT[d[0]]&&!['gema','llave'].includes(d[0]))R.dropsSinLoot.push(k+':'+d[0])}));
+ R.xpCero=Object.keys(EN).filter(k=>k!=='rival'&&!(EN[k].xp>0));
+ R.hpRaro=Object.keys(EN).filter(k=>!(EN[k].hp>0)||!(EN[k].dmg>=0));
+ R.bichosForma=BSPEC.filter(b=>!['bola','blob','alado','cuernos','pinchos','gusano'].includes(b[5])&&!(typeof BX!=='undefined'&&BX[b[5]])).map(b=>b[0]+':'+b[5]);
+ R.armasSinAlias=Object.keys(CRAFT_W).filter(k=>!WALIAS[k]);R.armasSinDato=Object.keys(CRAFT_W).filter(k=>!WEAP[k]);R.armadurasSinDato=Object.keys(CRAFT_A).filter(k=>!ARMR[k]);
+ R.matsSinLoot=[...Object.values(CRAFT_W),...Object.values(CRAFT_A)].flatMap(o=>Object.keys(o)).filter(k=>!LOOT[k]);
+ R.jefes=Object.keys(EN).filter(k=>EN[k].boss).map(k=>k+':'+EN[k].n+' r'+EN[k].r+' hp'+EN[k].hp+' xp'+EN[k].xp+(MONX[k]?'':' (sin dibujo)'));
+ return R};
