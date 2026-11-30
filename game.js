@@ -3476,21 +3476,24 @@ const NODE={arbol:['Árbol',4,'h',1,4,[['madera',3,5],['resina',0,1]]],roble:['R
  cuarzo:['Cristal de cuarzo',6,'p',3,12,[['cuarzo',1,2]]],diamante:['Veta de diamante',9,'p',4,25,[['diamante',1,1]]],hongo:['Hongos brillantes',1,'h',1,5,[['hongo',1,3]]]};
 const gKey=(z,i)=>'oc_gn_'+uid+'_'+z+'_'+i;
 const gReady=(z,i)=>{let t=0;try{t=+localStorage.getItem(gKey(z,i))||0}catch(e){}return Date.now()>=t};
-function openGather(){const tH=tl('h'),tP=tl('p');
- open('<span class="tag">⛏️ RECOLECCIÓN</span><h2 style="margin-top:8px">Bosque, mina y cueva</h2><p class="soft">Junta materiales para craftear armas, armaduras y pociones en el Taller. Lo que talas o minas vuelve a salir en unos minutos.</p>'
+function openGather(){const tH=tl('h'),tP=tl('p'),lv=rp().lvl;
+ const DESC={bosque:'madera, roble, flores, bayas, ámbar y madera ancestral',mina:'piedra, carbón, hierro, oro, plata y obsidiana',cueva:'cuarzo, diamantes, hongos, amatista y mithril'};
+ open('<span class="tag">⛏️ RECOLECCIÓN</span><h2 style="margin-top:8px">Bosque, mina y cueva</h2><p class="soft">Junta materiales para craftear armas, armaduras y pociones en el Taller. Lo que talas o minas vuelve a salir en unos minutos. Los pisos de abajo tienen materiales mejores… y monstruos más duros.</p>'
  +'<div class="rk"><div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span>🪓</span><span>Hacha '+TLV[tH-1][0].toLowerCase()+'</span></div><div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span>⛏️</span><span>Pico '+TLV[tP-1][0].toLowerCase()+'</span></div></div>'
- +Object.entries(GZ).map(([k,z])=>'<button class="btn'+(k==='cueva'?' alt':'')+'" data-z="'+k+'" style="width:100%;margin-top:8px">'+z.n+(k==='bosque'?' · madera, roble, flores y bayas':k==='mina'?' · piedra, carbón, hierro y oro':' · cuarzo, diamantes y hongos (¡hay murciélagos!)')+'</button>').join('')
+ +['bosque','mina','cueva'].map(b=>'<div class="lbl" style="margin-top:10px">'+GZ[b].n+' · <span class="soft" style="font-weight:600">'+DESC[b]+'</span></div>'+gFloors(b).map(([k,z])=>{const lock=lv<(z.lvl||1);return '<button class="btn'+(z.fl>1?' alt':'')+'" data-z="'+k+'" style="width:100%;margin-top:6px'+(lock?';opacity:.55':'')+'">'+(lock?'🔒 ':'')+'Piso '+(z.fl||1)+(z.fl>1?' · '+z.sub:'')+(lock?' · nivel '+z.lvl:'')+(z.en&&!lock?' · ⚠️ '+z.warn:'')+'</button>'}).join('')).join('')
  +'<button class="btn alt" id="g-taller" style="width:100%;margin-top:10px">🔨 Ir al Taller</button>');
- SH.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>gatherStart(b.dataset.z));$('#g-taller').onclick=()=>openCraft('t')}
+ SH.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const z=GZ[b.dataset.z];if(rp().lvl<(z.lvl||1)){toast('🔒 Necesitas nivel '+z.lvl+' para bajar a este piso');return}gatherStart(b.dataset.z)});$('#g-taller').onclick=()=>openCraft('t')}
+const gFloors=b=>Object.entries(GZ).filter(([k,z])=>(z.base||k)===b).sort((a,c)=>(a[1].fl||1)-(c[1].fl||1));
 function gatherD(z){const Z=GZ[z];return{id:'g_'+z,n:Z.n,gather:z,duel:1,en:[],boss:null,lvl:1,floor:Z.floor,wall:Z.wall,light:Z.light,coins:[1,3],dark:Z.dark}}
 function gatherStart(z){startRun(gatherD(z));const d=DG;d.doorOpen=true;d.rooms=1;d.gt={z};gatherZone(z)}
 function gatherZone(z){const d=DG;d.D=gatherD(z);d.gt.z=z;d.en=[];d.shots=[];d.dk=null;
  d.gt.nodes=GZ[z].nodes.map(([t,x,y],i)=>({t,x,y,i,hp:NODE[t][1],ok:gReady(z,i)}));
- if(z==='cueva'){for(let i=0;i<4;i++)addEnemy(i%2?'murcielago':'arana',80+Math.random()*400,120+Math.random()*500,1+rp().lvl*.05,0)}
- setMusic(z==='cueva'?'dungeon':'city');msg(GZ[z].n);$('#dg-info').textContent=GZ[z].n;
+ const Zg=GZ[z];d.gt.rsp=Zg.rsp||25;if(z==='cueva'){for(let i=0;i<4;i++)addEnemy(i%2?'murcielago':'arana',80+Math.random()*400,120+Math.random()*500,1+rp().lvl*.05,0)}
+ if(Zg.en){for(let i=0;i<Zg.enN;i++)gSpawn(Zg,80+Math.random()*400,120+Math.random()*420)}
+ setMusic(z==='cueva'||Zg.en?'dungeon':'city');msg(GZ[z].n);$('#dg-info').textContent=GZ[z].n;
  let bar=$('#g-zones');if(!bar){bar=document.createElement('div');bar.id='g-zones';bar.style.cssText='position:absolute;top:40px;left:0;right:0;display:flex;gap:6px;justify-content:center';d.ov.append(bar)}
- bar.innerHTML=Object.entries(GZ).map(([k,v])=>'<button class="pill" data-gz="'+k+'" style="border:0;font:700 12px Poppins;color:var(--ink);cursor:pointer;'+(k===z?'background:var(--gold);color:#1c1328':'')+'">'+v.n+'</button>').join('');
- bar.onclick=e=>{const b=e.target.closest('[data-gz]');if(b&&b.dataset.gz!==d.gt.z){d.p.x=d.AW/2;d.p.y=d.AH-140;gatherZone(b.dataset.gz)}}}
+ const zb=GZ[z].base||z;bar.style.flexWrap='wrap';bar.innerHTML=['bosque','mina','cueva'].map(k=>'<button class="pill" data-gz="'+k+'" style="border:0;font:700 12px Poppins;color:var(--ink);cursor:pointer;'+(k===zb?'background:var(--gold);color:#1c1328':'')+'">'+GZ[k].n+'</button>').join('')+'<span style="flex-basis:100%;height:0"></span>'+gFloors(zb).map(([k,v])=>'<button class="pill" data-gz="'+k+'" style="border:0;font:700 11px Poppins;color:var(--ink);cursor:pointer;'+(k===z?'background:#b37bff;color:#fff':'')+(rp().lvl<(v.lvl||1)?';opacity:.5':'')+'">'+(rp().lvl<(v.lvl||1)?'🔒 ':'')+'Piso '+(v.fl||1)+'</button>').join('');
+ bar.onclick=e=>{const b=e.target.closest('[data-gz]');if(b&&rp().lvl<(GZ[b.dataset.gz].lvl||1)){toast('🔒 Necesitas nivel '+GZ[b.dataset.gz].lvl+' para ese piso');return}if(b&&b.dataset.gz!==d.gt.z){d.p.x=d.AW/2;d.p.y=d.AH-140;gatherZone(b.dataset.gz)}}}
 function gatherNear(){const d=DG,p=d.p;let best=null,bd=86;d.gt.nodes.forEach(n=>{if(!n.ok)return;const q=Math.hypot(n.x-p.x,n.y-(p.y+10));if(q<bd){bd=q;best=n}});return best}
 function gatherSwing(){const d=DG,p=d.p,n=gatherNear();if(!n)return false;const N=NODE[n.t],lv=tl(N[2]);
  p.cd=.42;p.swing=.18;p.face=Math.atan2(n.y-p.y,n.x-p.x);d.tool=N[2]==='h'?'hacha':'martillo';
@@ -3502,25 +3505,26 @@ function gatherSwing(){const d=DG,p=d.p,n=gatherNear();if(!n)return false;const 
   const extra=(lv>N[3]?1:0)+(Math.random()<.02*(rp().rec|0)?1:0);N[5].forEach(([k,a,b])=>{let q=a+Math.floor(Math.random()*(b-a+1));if(q>0)q+=extra*(Math.random()<.5?1:0);if(q>0){d.loot[k]=(d.loot[k]||0)+q;dmgNum(n.x,n.y-50-(Math.random()*20),'+'+q+' '+LOOT[k][0],'#5fe0b5')}});
   d.xp+=N[1]*2;coin();for(let i=0;i<12;i++)d.fx.push({x:n.x,y:n.y-20,vx:(Math.random()-.5)*400,vy:(Math.random()-.5)*400,t:0,col})}
  return true}
-function gatherTick(dt){const d=DG;d.gt.nodes.forEach(n=>{n.shk=Math.max(0,(n.shk||0)-dt);if(!n.ok&&gReady(d.gt.z,n.i)){n.ok=true;n.hp=NODE[n.t][1]}});
+function gatherTick(dt){const d=DG;{const Zg=GZ[d.gt.z];if(Zg&&Zg.en&&d.state==='play'){d.gt.rsp-=dt;if(d.gt.rsp<=0){d.gt.rsp=Zg.rsp||25;if(d.en.length<Zg.enN){const p=d.p,x=p.x<d.AW/2?d.AW-90:90;gSpawn(Zg,x,120+Math.random()*300)}}}}d.gt.nodes.forEach(n=>{n.shk=Math.max(0,(n.shk||0)-dt);if(!n.ok&&gReady(d.gt.z,n.i)){n.ok=true;n.hp=NODE[n.t][1]}});
  const n=gatherNear(),b=$('#dg-atk');if(b){const want=n?(NODE[n.t][2]==='h'?(n.t==='arbusto'||n.t==='hongo'?'JUNTAR':'TALAR'):'MINAR'):'ATACAR';if(b.textContent!==want)b.textContent=want}
  d.tool=n?(NODE[n.t][2]==='h'?'hacha':'martillo'):null}
-function gatherBg(g){const d=DG,z=d.gt.z,t=d.t;
+function gatherBg(g){const d=DG,zr=d.gt.z,z=(GZ[zr]&&GZ[zr].base)||zr,t=d.t;
  if(z==='bosque'){g.fillStyle='#4a8a42';g.fillRect(0,0,d.AW,d.AH);g.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<60;i++){const x=(i*97)%d.AW,y=(i*173)%d.AH;g.beginPath();g.ellipse(x,y,14,6,0,0,7);g.fill()}
   g.fillStyle='#7a5a3a';g.beginPath();g.moveTo(d.AW/2-40,d.AH);g.quadraticCurveTo(d.AW/2+60,d.AH*.6,d.AW/2-20,0);g.lineTo(d.AW/2+30,0);g.quadraticCurveTo(d.AW/2+110,d.AH*.6,d.AW/2+40,d.AH);g.fill()}
  else if(z==='mina'){g.fillStyle='#5b4a3c';g.fillRect(0,0,d.AW,d.AH);g.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<50;i++){const x=(i*131)%d.AW,y=(i*211)%d.AH;g.beginPath();g.arc(x,y,6+(i%4)*3,0,7);g.fill()}
   g.strokeStyle='#8a6a4a';g.lineWidth=4;g.beginPath();g.moveTo(d.AW/2-14,d.AH);g.lineTo(d.AW/2-14,0);g.moveTo(d.AW/2+14,d.AH);g.lineTo(d.AW/2+14,0);g.stroke();g.fillStyle='#6b4a2a';for(let y=10;y<d.AH;y+=24)g.fillRect(d.AW/2-20,y,40,6)}
  else{g.fillStyle='#231c30';g.fillRect(0,0,d.AW,d.AH);g.fillStyle='rgba(255,255,255,.04)';for(let i=0;i<40;i++){const x=(i*151)%d.AW,y=(i*97)%d.AH;g.beginPath();g.moveTo(x,y);g.lineTo(x+10,y+20);g.lineTo(x-8,y+18);g.fill()}}
+ {const Zg=GZ[zr];if(Zg&&Zg.tint){g.fillStyle=Zg.tint;g.fillRect(0,0,d.AW,d.AH)}}
  d.gt.nodes.slice().sort((a,b)=>a.y-b.y).forEach(n=>{const sx=n.shk>0?Math.sin(t*90)*3:0;gNodeDraw(g,n,n.x+sx,n.y,t)});
  const n=gatherNear();if(n){const N=NODE[n.t];g.font='700 13px Poppins';g.textAlign='center';g.fillStyle='rgba(20,12,30,.75)';const txt=N[0]+(tl(N[2])<N[3]?' · necesitas '+(N[2]==='h'?'hacha':'pico')+' '+TLV[N[3]-1][0].toLowerCase():'');const w=g.measureText(txt).width+16;g.beginPath();g.roundRect(n.x-w/2,n.y-112,w,22,10);g.fill();g.fillStyle='#fff';g.fillText(txt,n.x,n.y-96);
   g.fillStyle='rgba(0,0,0,.5)';g.fillRect(n.x-24,n.y-84,48,6);g.fillStyle='#5fe0b5';g.fillRect(n.x-24,n.y-84,48*Math.max(0,n.hp/N[1]),6)}}
 function gNodeDraw(g,n,x,y,t){const ok=n.ok;g.save();g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x,y+6,26,8,0,0,7);g.fill();
- if(n.t==='arbol'||n.t==='roble'){g.fillStyle='#6b4a2a';g.fillRect(x-7,y-30,14,36);if(ok){const c=n.t==='roble'?['#2f6b2a','#3d8a35']:['#3f9a3a','#5bbf4e'];g.fillStyle=c[0];g.beginPath();g.arc(x,y-58,30,0,7);g.arc(x-20,y-44,20,0,7);g.arc(x+20,y-44,20,0,7);g.fill();g.fillStyle=c[1];g.beginPath();g.arc(x-8,y-66,14,0,7);g.fill();if(n.t==='roble'){g.fillStyle='#c98b3a';g.beginPath();g.arc(x+12,y-50,3,0,7);g.arc(x-14,y-40,3,0,7);g.fill()}}else{g.fillStyle='#8a6a4a';g.beginPath();g.ellipse(x,y-30,9,4,0,0,7);g.fill()}}
+ if(n.t==='arbol'||n.t==='roble'||n.t==='ambar'||n.t==='ancestral'){g.fillStyle=n.t==='ancestral'?'#4a3a5a':'#6b4a2a';g.fillRect(x-7,y-30,14,36);if(ok){const c=n.t==='roble'?['#2f6b2a','#3d8a35']:n.t==='ambar'?['#b8752a','#f0a83a']:n.t==='ancestral'?['#2a5a6a','#5fd0c0']:['#3f9a3a','#5bbf4e'];g.fillStyle=c[0];g.beginPath();g.arc(x,y-58,30,0,7);g.arc(x-20,y-44,20,0,7);g.arc(x+20,y-44,20,0,7);g.fill();g.fillStyle=c[1];g.beginPath();g.arc(x-8,y-66,14,0,7);g.fill();if(n.t==='roble'){g.fillStyle='#c98b3a';g.beginPath();g.arc(x+12,y-50,3,0,7);g.arc(x-14,y-40,3,0,7);g.fill()}if(n.t==='ambar'){g.fillStyle='rgba(255,200,80,'+(.6+.3*Math.sin(t*3))+')';g.beginPath();g.ellipse(x+5,y-18,4,6,0,0,7);g.fill()}if(n.t==='ancestral'){g.fillStyle='rgba(150,255,230,'+(.5+.4*Math.sin(t*2+x))+')';[[-14,-60],[12,-48],[2,-74]].forEach(([a,b])=>{g.beginPath();g.arc(x+a,y+b,2.5,0,7);g.fill()})}}else{g.fillStyle='#8a6a4a';g.beginPath();g.ellipse(x,y-30,9,4,0,0,7);g.fill()}}
  else if(n.t==='arbusto'||n.t==='hongo'){if(ok){if(n.t==='arbusto'){g.fillStyle='#3f8a3a';g.beginPath();g.arc(x,y-12,18,0,7);g.arc(x-14,y-6,12,0,7);g.arc(x+14,y-6,12,0,7);g.fill();g.fillStyle='#ff5d8a';[[-8,-16],[6,-20],[12,-8]].forEach(([a,b])=>{g.beginPath();g.arc(x+a,y+b,3.5,0,7);g.fill()});g.fillStyle='#7a5cff';g.beginPath();g.arc(x-12,y-4,3,0,7);g.fill()}
    else{[[-10,0,1],[6,-4,1.3],[14,4,.8]].forEach(([a,b,s])=>{g.fillStyle='#e8e0d0';g.fillRect(x+a-2*s,y+b-10*s,4*s,10*s);g.fillStyle='rgba(120,255,220,'+(.7+.3*Math.sin(t*3+a))+')';g.beginPath();g.ellipse(x+a,y+b-10*s,9*s,6*s,0,Math.PI,0);g.fill()})}}else{g.fillStyle='rgba(255,255,255,.15)';g.beginPath();g.arc(x,y-4,6,0,7);g.fill()}}
- else{const C={roca:['#8a8a8a','#a5a5a5'],carbon:['#4a4a4a','#2b2b2b'],hierro:['#8a7a6a','#d9a080'],oro:['#8a7a6a','#ffc94d'],cuarzo:['#5b4a7a','#e8d8ff'],diamante:['#3a3a4a','#9ff6ff']}[n.t]||['#888','#aaa'];
+ else{const C={roca:['#8a8a8a','#a5a5a5'],carbon:['#4a4a4a','#2b2b2b'],hierro:['#8a7a6a','#d9a080'],oro:['#8a7a6a','#ffc94d'],cuarzo:['#5b4a7a','#e8d8ff'],diamante:['#3a3a4a','#9ff6ff'],plata:['#6a6a76','#e6eef6'],obsidiana:['#1c1424','#7a4aa8'],amatista:['#4a3a6a','#c47bff'],mithril:['#2f3a4a','#9fffe0']}[n.t]||['#888','#aaa'];
   if(ok){g.fillStyle=C[0];g.beginPath();g.moveTo(x-28,y+4);g.lineTo(x-20,y-24);g.lineTo(x+2,y-34);g.lineTo(x+26,y-20);g.lineTo(x+28,y+4);g.closePath();g.fill();
-   if(n.t==='cuarzo'||n.t==='diamante'){g.fillStyle=C[1];[[-12,-10,8,22],[4,-16,9,28],[16,-6,6,16]].forEach(([a,b,w,h])=>{g.beginPath();g.moveTo(x+a-w/2,y+b+h/2);g.lineTo(x+a,y+b-h/2);g.lineTo(x+a+w/2,y+b+h/2);g.fill()});g.globalCompositeOperation='lighter';g.fillStyle='rgba(200,240,255,'+(.2+.15*Math.sin(t*4))+')';g.beginPath();g.arc(x,y-14,30,0,7);g.fill();g.globalCompositeOperation='source-over'}
+   if(n.t==='cuarzo'||n.t==='diamante'||n.t==='amatista'||n.t==='mithril'||n.t==='obsidiana'){g.fillStyle=C[1];[[-12,-10,8,22],[4,-16,9,28],[16,-6,6,16]].forEach(([a,b,w,h])=>{g.beginPath();g.moveTo(x+a-w/2,y+b+h/2);g.lineTo(x+a,y+b-h/2);g.lineTo(x+a+w/2,y+b+h/2);g.fill()});g.globalCompositeOperation='lighter';g.fillStyle='rgba(200,240,255,'+(.2+.15*Math.sin(t*4))+')';g.beginPath();g.arc(x,y-14,30,0,7);g.fill();g.globalCompositeOperation='source-over'}
    else if(n.t!=='roca'){g.fillStyle=C[1];[[-10,-14],[6,-22],[12,-8],[-2,-4]].forEach(([a,b])=>{g.beginPath();g.arc(x+a,y+b,4,0,7);g.fill()})}
    else{g.fillStyle='rgba(255,255,255,.15)';g.beginPath();g.moveTo(x-16,y-18);g.lineTo(x+2,y-28);g.lineTo(x-2,y-14);g.fill()}}
   else{g.fillStyle='rgba(120,110,100,.6)';[[-10,0],[4,-4],[12,2]].forEach(([a,b])=>{g.beginPath();g.arc(x+a,y+b,5,0,7);g.fill()})}}
@@ -4375,7 +4379,7 @@ function sorryGift(){try{const g=PG();if(!registered||mode!=='city'||DG||M.class
   ['🪙 +'+c+' monedas','⭐ +'+x+' XP','🥚 Huevo raro'+(egg?'':' (no cupo: ya tienes 3 huevos)'),'💎 2 diamantes y 3 gemas','🧪 3 pociones de vida'].map(t=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>'+t+'</span></div>').join('')+'</div><p class="soft" style="text-align:center">¡Gracias por jugar y por tu paciencia! 💛</p><button class="btn" id="sr-ok" style="width:100%">¡Gracias!</button>');$('#sr-ok').onclick=close;return true}catch(e){return false}}
 const sorryT=setInterval(()=>{if(sorryGift())clearInterval(sorryT)},6000);
 /* ---------- mochila: todo lo que tienes (pociones, comida, materiales, peces, botín, huevos) ---------- */
-function openBag(){const L=S.loot||{},ks=Object.keys(L).filter(k=>(L[k]|0)>0&&LOOT[k]);const grp=[['🧪 Pociones (se usan dentro de la mazmorra: botones a la izquierda, máx. 3 por partida)',k=>!!POT[k]],['🍽️ Comida (elígela en Más → Cocina antes de entrar a una mazmorra)',k=>!!FOOD[k]],['🎣 Peces y cosechas',k=>/^(pez_|carpa|trucha|salmon|maiz|tomate|calabaza|fresa)/.test(k)],['⛏️ Materiales',k=>['madera','roble','resina','flor','baya','piedra','carbon','cuarzo','diamante','hongo','hierro','oro','gema','esencia_x','fragmento'].includes(k)],['💰 Botín de monstruos (se vende)',k=>true]];const used=new Set();
+function openBag(){const L=S.loot||{},ks=Object.keys(L).filter(k=>(L[k]|0)>0&&LOOT[k]);const grp=[['🧪 Pociones (se usan dentro de la mazmorra: botones a la izquierda, máx. 3 por partida)',k=>!!POT[k]],['🍽️ Comida (elígela en Más → Cocina antes de entrar a una mazmorra)',k=>!!FOOD[k]],['🎣 Peces y cosechas',k=>/^(pez_|carpa|trucha|salmon|maiz|tomate|calabaza|fresa)/.test(k)],['⛏️ Materiales',k=>['madera','roble','resina','flor','baya','piedra','carbon','cuarzo','diamante','hongo','hierro','oro','gema','esencia_x','fragmento','ambar','madera_a','plata','obsidiana','amatista','mithril'].includes(k)],['💰 Botín de monstruos (se vende)',k=>true]];const used=new Set();
  open('<span class="tag">🎒 MOCHILA</span><h2 style="margin-top:8px">Mi mochila</h2>'+(eggs().length?'<div class="lbl">🥚 Huevos (nacen caminando)</div><div class="rk">'+eggsHtml()+'</div>':'')+grp.map(([t,f])=>{const g=ks.filter(k=>!used.has(k)&&f(k));g.forEach(k=>used.add(k));return g.length?'<div class="lbl">'+t+'</div><div class="rk">'+g.map(k=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto"><span>'+(POT[k]?POT[k][0]:FOOD[k]?FOOD[k][0]:'•')+'</span><span>'+esc(LOOT[k][0])+(POT[k]?'<div class="soft" style="font-size:11.5px">'+POT[k][1]+'</div>':FOOD[k]?'<div class="soft" style="font-size:11.5px">'+FOOD[k][1]+'</div>':'')+'</span><b>×'+L[k]+'</b></div>').join('')+'</div>':''}).join('')+(ks.length||eggs().length?'':'<p class="soft">Tu mochila está vacía. Juega mazmorras, recolecta, pesca o siembra.</p>'))}
 NEWS.unshift(['2026-11-29','🎒 Mochila',['Nuevo en Más → Mochila: ve tus huevos, pociones, comida, peces, materiales y botín en un solo lugar.','En Bichos hay una pestaña nueva de 🥚 Huevos.']]);
 // mapa bonito: calles redondeadas, parques con árboles, lago con muelle, edificios con techo e ícono, personajes con historia y tu marcador
@@ -4716,7 +4720,7 @@ NEWS.unshift(['2026-11-29','🏆 ¡Empieza la Temporada 1: El Despertar del Vac�
 const WF_CACHE={};
 function whereFrom(k){if(WF_CACHE[k])return WF_CACHE[k];const L=[];
  // recolección: bosque, mina y cueva
- try{Object.entries(NODE).forEach(([nt,N])=>{if(!(N[5]||[]).some(x=>x[0]===k))return;const zs=Object.values(GZ).filter(Z=>Z.nodes.some(n=>n[0]===nt)).map(Z=>Z.n);if(!zs.length)return;
+ try{Object.entries(NODE).forEach(([nt,N])=>{if(!(N[5]||[]).some(x=>x[0]===k))return;const zs=Object.values(GZ).filter(Z=>Z.nodes.some(n=>n[0]===nt)).map(Z=>Z.n+((Z.lvl||1)>1?' (nivel '+Z.lvl+')':''));if(!zs.length)return;
   const lv=N[3]|0,tool=TOOLS[N[2]];if(!L.some(x=>x.startsWith(zs.join(' / '))))L.push(zs.join(' / ')+' · Más → Bosque y Mina'+(lv>1&&tool&&TLV[lv-1]?' (necesitas '+tool[0].toLowerCase()+' '+TLV[lv-1][0].toLowerCase()+' o mejor, se hace en el Taller)':''))})}catch(e){}
  // monstruos de mazmorras y mundos
  try{const ens=Object.keys(EN).filter(e=>(EN[e].drop||[]).some(d=>d[0]===k));if(ens.length){
@@ -4734,3 +4738,45 @@ function matHelp(m){return Object.entries(m).filter(([k,n])=>have(k)<n).map(([k,
 
 function objHint(o){try{if(o.t==='mat'){const k=Object.keys(o.m).find(k=>have(k)<o.m[k]);const w=k&&whereFrom(k)[0];return w?' · 📍 '+LOOT[k][0]+': '+w:''}if(o.t==='boss'){const D=DUNG.find(x=>x.id===o.d);return D?' · 📍 Mazmorras → '+D.n:''}}catch(e){}return ''}
 window.__ocWhere=k=>k?whereFrom(k):Object.keys(LOOT).map(k=>[k,whereFrom(k)]);
+
+/* ======================= PISOS DEL BOSQUE, LA MINA Y LA CUEVA ======================= */
+Object.assign(LOOT,{ambar:['Ámbar',40],madera_a:['Madera ancestral',70],plata:['Mineral de plata',35],obsidiana:['Obsidiana',80],amatista:['Amatista',60],mithril:['Mithril',150]});
+MATS.push('ambar','madera_a','plata','obsidiana','amatista','mithril');
+// tipo: [nombre, golpes, herramienta, nivel de herramienta, minutos para volver, botín]
+Object.assign(NODE,{ambar:['Árbol de ámbar',7,'h',2,10,[['ambar',1,2],['resina',1,2]]],ancestral:['Árbol ancestral',9,'h',3,15,[['madera_a',1,2],['ambar',0,1]]],
+ plata:['Veta de plata',6,'p',2,10,[['plata',1,3]]],obsidiana:['Roca de obsidiana',10,'p',4,20,[['obsidiana',1,2],['magma',0,1]]],
+ amatista:['Geoda de amatista',8,'p',3,15,[['amatista',1,2]]],mithril:['Veta de mithril',12,'p',4,30,[['mithril',1,1]]]});
+// cada piso: base (zona), fl (piso), lvl (nivel para bajar), en (monstruos), enN (cuántos a la vez), sc (fuerza), rsp (segundos para que salga otro)
+Object.assign(GZ,{
+ bosque2:{base:'bosque',fl:2,lvl:12,n:'🌲 Bosque · Piso 2: Bosque profundo',sub:'Bosque profundo',warn:'arañas y babosas',floor:['#2f5f2c','#35652f'],wall:'#1a3016',light:'220,255,170',dark:.35,tint:'rgba(10,30,10,.28)',
+  en:['arana','baba','arana'],enN:4,sc:1.5,rsp:25,
+  nodes:[['roble',100,190],['ambar',270,160],['arbusto',440,200],['ambar',150,400],['roble',420,410],['ambar',300,330],['arbusto',90,630],['ambar',460,560],['roble',290,640],['arbusto',440,740],['ambar',170,760]]},
+ bosque3:{base:'bosque',fl:3,lvl:26,n:'🌲 Bosque · Piso 3: Bosque ancestral',sub:'Bosque ancestral',warn:'lobos sombra y arañas de bruma',floor:['#1f3a3a','#24413f'],wall:'#0f1f1f',light:'150,255,220',dark:.55,tint:'rgba(10,20,40,.35)',
+  en:['lobo_s','arana_b','lobo_s'],enN:5,sc:2.4,rsp:20,
+  nodes:[['ancestral',110,190],['ambar',280,150],['ancestral',440,220],['ambar',130,410],['ancestral',300,360],['roble',450,450],['ancestral',120,640],['ambar',320,620],['ancestral',450,740],['arbusto',230,780]]},
+ mina2:{base:'mina',fl:2,lvl:14,n:'⛏️ Mina · Piso 2: Galerías hondas',sub:'Galerías hondas',warn:'esqueletos y murciélagos',floor:['#4a3a30','#503f34'],wall:'#1e1611',light:'255,180,110',dark:.45,tint:'rgba(20,10,0,.25)',
+  en:['esqueleto','murcielago','esqueleto'],enN:5,sc:1.6,rsp:25,
+  nodes:[['plata',100,180],['hierro',260,160],['plata',440,190],['oro',180,320],['carbon',400,330],['plata',100,480],['hierro',300,470],['oro',460,500],['plata',200,640],['hierro',420,660],['carbon',120,760],['plata',330,770]]},
+ mina3:{base:'mina',fl:3,lvl:28,n:'⛏️ Mina · Piso 3: Corazón de magma',sub:'Corazón de magma',warn:'elementales de lava y escuderos',floor:['#4a2418','#55291b'],wall:'#1a0a06',light:'255,120,60',dark:.5,tint:'rgba(90,20,0,.22)',
+  en:['lava','escudo','lava'],enN:5,sc:2.6,rsp:20,
+  nodes:[['obsidiana',110,190],['oro',270,160],['obsidiana',440,210],['carbon',160,330],['plata',400,330],['obsidiana',110,500],['oro',300,470],['obsidiana',460,540],['carbon',200,660],['obsidiana',420,690],['plata',130,770]]},
+ cueva2:{base:'cueva',fl:2,lvl:18,n:'🦇 Cueva · Piso 2: Grutas de cristal',sub:'Grutas de cristal',warn:'fantasmas y arañas',floor:['#2a2240','#30274a'],wall:'#100a1e',light:'200,150,255',dark:.9,tint:'rgba(60,20,90,.2)',
+  en:['fantasma','arana','fantasma'],enN:5,sc:1.8,rsp:22,
+  nodes:[['amatista',110,190],['cuarzo',270,240],['amatista',440,170],['hongo',140,420],['amatista',300,360],['cuarzo',450,460],['diamante',380,620],['amatista',150,640],['cuarzo',300,760],['hongo',470,760]]},
+ cueva3:{base:'cueva',fl:3,lvl:34,n:'🦇 Cueva · Piso 3: Abismo helado',sub:'Abismo helado',warn:'yetis y espíritus helados',floor:['#24364a','#2a3d52'],wall:'#0c1420',light:'170,230,255',dark:.92,tint:'rgba(120,200,255,.08)',
+  en:['yeti','espiritu','yeti'],enN:5,sc:2.8,rsp:20,
+  nodes:[['mithril',110,190],['amatista',280,240],['diamante',440,170],['mithril',140,420],['cuarzo',300,360],['amatista',450,460],['mithril',380,620],['diamante',150,640],['amatista',300,760],['mithril',470,760]]}});
+// sale un monstruo del piso (algunos pueden ser élite)
+function gSpawn(Z,x,y){try{const k=Z.en[Math.floor(Math.random()*Z.en.length)];if(!EN[k])return;addEnemy(k,x,y,Z.sc+rp().lvl*.03,1)}catch(e){}}
+
+// ---------- armas y armaduras con los materiales de los pisos ----------
+Object.assign(WEAP,{c_arcoambar:['Arco de ámbar',3000,0,.5,540,'#f0a83a','r','flecha','fuego','burn'],c_espadaplata:['Espada de plata',4500,0,.4,95,'#e6eef6','m','wide','',''],
+ c_varitamatista:['Varita de amatista',6000,0,.5,520,'#c47bff','r','magia','galaxia','zap'],c_hachancestral:['Hacha ancestral',9000,0,.6,92,'#5fd0c0','m','kb','viento',''],
+ c_lanzamithril:['Lanza de mithril',13000,0,.45,122,'#9fffe0','m','kb','hielo','frz']});
+{const SPM={wide:1.3,kb:1.05,virote:1.6},FX={burn:1.1,frz:1.1,zap:1.1},TT={c_arcoambar:100,c_espadaplata:108,c_varitamatista:118,c_hachancestral:130,c_lanzamithril:145};
+ for(const k in TT){const w=WEAP[k],m=(SPM[w[7]]||1)*(FX[w[9]]||1)*(w[6]==='r'?.85:1);w[2]=Math.max(4,Math.round(TT[k]/m*w[3]))}}
+Object.assign(CRAFT_W,{c_arcoambar:{ambar:10,roble:10,resina:6},c_espadaplata:{plata:12,hierro:10,carbon:8},c_varitamatista:{amatista:10,cuarzo:6,ambar:4},
+ c_hachancestral:{madera_a:12,ambar:6,plata:6},c_lanzamithril:{mithril:8,obsidiana:6,amatista:6}});
+Object.assign(WALIAS,{c_arcoambar:'arco',c_espadaplata:'espada',c_varitamatista:'varita',c_hachancestral:'hacha',c_lanzamithril:'lanza'});
+Object.assign(ARMR,{c_plata:['Armadura de plata',4000,17,'#e6eef6'],c_mithril:['Armadura de mithril',12000,27,'#9fffe0']});
+Object.assign(CRAFT_A,{c_plata:{plata:14,hierro:10,carbon:8},c_mithril:{mithril:12,obsidiana:6,amatista:6}});
