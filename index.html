@@ -55,6 +55,9 @@ input{width:100%;font:600 17px Poppins,sans-serif;padding:13px 14px;border-radiu
 .opt.sel{border-color:var(--coral);background:#3a2140}
 .opt[disabled]{opacity:.4}
 #prev{width:150px;height:170px;align-self:center;display:block;margin:4px auto}
+/* al crear tu personaje, la vista previa se queda fija arriba mientras eliges colores y cosas */
+#s-create #prev{position:sticky;top:-22px;z-index:3;flex-shrink:0;background:var(--bg);width:100%;max-width:none;height:170px;object-fit:contain;padding:6px 0 4px;margin:0 -18px;width:calc(100% + 36px);box-shadow:0 10px 14px -10px rgba(0,0,0,.6)}
+@media (max-height:700px){#s-create #prev{height:130px}}
 .barrios{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .bar{border-radius:18px;padding:14px;min-height:110px;cursor:pointer;border:3px solid transparent;color:#1c1328;text-align:left;font:inherit}
 .bar b{display:block;font-size:18px;font-weight:800}.bar span{font-size:13px;font-weight:600;opacity:.8}
@@ -154,7 +157,7 @@ input{width:100%;font:600 17px Poppins,sans-serif;padding:13px 14px;border-radiu
     <button class="pill" id="h-chat" aria-label="Chat" style="border:0;color:var(--ink);font:700 14px Poppins,sans-serif;cursor:pointer;min-height:34px">💬</button>
     <button class="pill" id="h-emo" aria-label="Emotes" style="border:0;color:var(--ink);font:700 14px Poppins,sans-serif;cursor:pointer;min-height:34px">😀</button>
     <button class="pill" id="h-map" aria-label="Mapa" style="border:0;color:var(--ink);font:700 14px Poppins,sans-serif;cursor:pointer;min-height:34px">🗺️</button>
-    <button class="pill" id="h-mus" aria-label="Música" style="border:0;color:var(--ink);font:700 14px Poppins,sans-serif;cursor:pointer;min-height:34px">♪ On</button>
+    <button class="pill" id="h-mus" aria-label="Sonido" style="border:0;color:var(--ink);font:700 14px Poppins,sans-serif;cursor:pointer;min-height:34px">🔊 On</button>
     <div class="pill" id="h-bar"></div>
   </div>
   <div id="xpb"><b>Nv 1</b><div class="xt"><i></i></div><span></span></div>

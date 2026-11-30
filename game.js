@@ -292,7 +292,7 @@ function draw(){
  const bx0=Math.floor(x0/BS),bx1=Math.floor(x1/BS),by0=Math.floor(y0/BS),by1=Math.floor(y1/BS);
  for(let by=by0;by<=by1;by++)for(let bx=bx0;bx<=bx1;bx++){if(isCore(bx,by)||!BMAP.has(bx+','+by))continue;if(Math.max(Math.abs(bx-1.5),Math.abs(by-1.5))>RING+1.6)continue;fetchBlockPlots(bx,by);
   blockHouses(bx,by).forEach(h=>ents.push([h.y+h.h,()=>drawHouse(c,h)]));blockTrees(bx,by).forEach(t=>ents.push([t.y,()=>tree(c,t)]))}
- walkers.forEach(b=>{if(!vis(b.x,b.y))return;ents.push([b.y,()=>drawChar(c,b.x,b.y,1,b.L,T+b.x,b.mov,b.dir,b.n,0)]);if(b.pet)ents.push([b.pet.fy,()=>drawPetOut(c,b.pet,b.pet.fx,b.pet.fy,T,b.pet.mv)])});
+ walkers.forEach(b=>{if(!vis(b.x,b.y))return;ents.push([b.y,()=>drawChar(c,b.x,b.y,1,b.L,T*.8+(b.ao??(b.ao=Math.random()*9)),b.mov,b.dir,b.n,0)]);if(b.pet)ents.push([b.pet.fy,()=>drawPetOut(c,b.pet,b.pet.fx,b.pet.fy,T,b.pet.mv)])});
  apgEnts(c,ents);vnEnts(c,ents);ptEnts(c,ents);eggEnts(c,ents);{const xt=xmTree(c);if(xt)ents.push(xt)}vmEnts(c,ents);plEnts(c,ents);jobEnts(c,ents);bichoEnts(c,ents);afkEnts(c,ents);liveEnts(c,ents);if(mode==='city')trailEnts(c,ents);
  if(mode==='city'){const L2=Object.assign({},S.look,raceL(),{wp:rp().weap},MS?{uni:MS.job}:{});ents.push([P.y,()=>{const vv=S.vh&&vehMult()>1&&P.mov;if(vv)drawVeh(c,S.vh,P.x,P.y,P.dir,T);drawWithEmote(c,P.x,P.y-(vv?6:0),1.1,L2,T,vv?0:P.mov,P.dir,S.name+(S.job&&JOBS[S.job]?' '+JOBS[S.job].ic:''),1,MYE.e,MYE.et,rp().lvl,S.tit);sayDraw(c,P.x,P.y,uid)}]);wbDraw(c,ents);coinRainDraw(c,ents);if(WBS.on&&(WBS.sw>0||(WBS.pr&&WBS.pr.length)||(WBS.nm&&WBS.nm.length)))ents.push([P.y+1,()=>wbFx(c)]);compEnts(c,ents);qEnts(c,ents);ents.push([1e9,()=>copMarks(c)]);petEnts(c,ents)}
  ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
@@ -618,12 +618,13 @@ function musTick(){if(!ac||!musGain)return;if(typeof mus2Tick==='function'){try{
   musNext+=spb;musStep++}}
 function musicStart(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
  if(!musGain){musGain=ac.createGain();musGain.gain.value=musOn?.36*(typeof VOL!=='undefined'?VOL.m:1):0;musGain.connect(ac.destination);musNext=ac.currentTime+.1;musTimer=setInterval(musTick,150)}}catch(e){}musLbl()}
-function musLbl(){const b=$('#h-mus');if(b)b.textContent=musOn?'♪ On':'♪ Off'}
+function musLbl(){const b=$('#h-mus');if(b){const on=musOn||(window.__sfxV??1)>0;b.textContent=on?'🔊 On':'🔇 Off';b.title=on?'Apagar todo el sonido':'Prender el sonido'}}
 $('#h-map').onclick=()=>{if(mode==='city')openMap()};
 $('#h-emo').onclick=()=>{if(mode==='city')openEmotes()};
 $('#h-on').onclick=()=>{if(mode==='city')openOnline()};
 $('#h-chat').onclick=()=>{if(mode==='city')openChat('g')};
-$('#h-mus').onclick=()=>{musOn=!musOn;try{localStorage.setItem('oc-music',musOn?'on':'off')}catch(e){}musicStart();if(musGain)musGain.gain.setTargetAtTime(musOn?.36*(typeof VOL!=='undefined'?VOL.m:1):0,ac.currentTime,.2);musLbl()};
+// un solo botón para todo el sonido: música, efectos y ambiente (lluvia, viento…)
+$('#h-mus').onclick=()=>{const on=musOn||(window.__sfxV??1)>0;if(on){try{localStorage.setItem('oc_vol_prev',String(window.__sfxV??1))}catch(e){}musOn=false;volSet('s',0)}else{let pv=1;try{pv=+localStorage.getItem('oc_vol_prev')||1}catch(e){}musOn=true;volSet('s',pv)}try{localStorage.setItem('oc-music',musOn?'on':'off')}catch(e){}musicStart();if(musGain&&ac)musGain.gain.setTargetAtTime(musOn?.36*VOL.m:0,ac.currentTime,.2);musLbl();if(!on)toast('🔊 Sonido prendido');else toast('🔇 Todo el sonido apagado (música, efectos y lluvia)')};
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(musOn)ac.resume()});
 
 /* ---------- Salón de Juegos: retos y partidas entre vecinos ---------- */
@@ -1369,8 +1370,8 @@ function jobTargets(){const m=MS;if(!m)return[];
 function jobEnts(c,ents){const m=MS;
  SPARK.forEach(s=>ents.push([s.y+2000,()=>{c.globalAlpha=Math.max(0,1-s.t);c.fillStyle=s.col;c.beginPath();c.arc(s.x,s.y,4,0,7);c.fill();c.globalAlpha=1}]));
  if(!m)return;
- if(m.job==='policia')m.npc.forEach(n=>{if(!vis(n.x,n.y))return;ents.push([n.y,()=>{drawChar(c,n.x,n.y,1,n.L,T+n.x,n.mov,n.dir,'',0);c.font='20px sans-serif';c.textAlign='center';c.fillText(n.st==='rob'?'💰':'💨',n.x,n.y-64+Math.sin(T*6)*3)}])});
- if(m.job==='ladron')m.npc.forEach(n=>{if(!vis(n.x,n.y))return;ents.push([n.y,()=>{drawChar(c,n.x,n.y,1,n.L,T+n.x,n.mov,n.dir,'',0);if(n.chase){c.font='20px sans-serif';c.textAlign='center';c.fillText('🚨',n.x,n.y-64)}}])});
+ if(m.job==='policia')m.npc.forEach(n=>{if(!vis(n.x,n.y))return;ents.push([n.y,()=>{drawChar(c,n.x,n.y,1,n.L,T*.8+(n.ao??(n.ao=Math.random()*9)),n.mov,n.dir,'',0);c.font='20px sans-serif';c.textAlign='center';c.fillText(n.st==='rob'?'💰':'💨',n.x,n.y-64+Math.sin(T*6)*3)}])});
+ if(m.job==='ladron')m.npc.forEach(n=>{if(!vis(n.x,n.y))return;ents.push([n.y,()=>{drawChar(c,n.x,n.y,1,n.L,T*.8+(n.ao??(n.ao=Math.random()*9)),n.mov,n.dir,'',0);if(n.chase){c.font='20px sans-serif';c.textAlign='center';c.fillText('🚨',n.x,n.y-64)}}])});
  if(m.job==='doctor')m.npc.forEach(n=>{if(!vis(n.x,n.y))return;ents.push([n.y,()=>{drawChar(c,n.x+(n.sick?Math.sin(n.ph*3)*1.5:0),n.y,1,n.L,n.ph,0,1,'',0);c.font='20px sans-serif';c.textAlign='center';c.fillText(n.sick?'🤒':'😊',n.x,n.y-64)}])});
  if(m.job==='bombero')m.fires.forEach(f=>{if(f.hp<=0&&!f.lost)return;const h=f.h;ents.push([h.y+h.h+1,()=>{if(f.lost){c.fillStyle='rgba(30,20,20,.75)';rr(c,h.x,h.y-6,h.w,h.h+6,10);c.fill();return}
   c.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const fx=h.x+12+i*(h.w-24)/5,fh=(26+Math.sin(T*9+i*1.7)*10)*(.4+.6*f.hp);c.fillStyle='rgba(255,'+(110+i*15)+',40,.75)';c.beginPath();c.moveTo(fx-10,h.y+10);c.quadraticCurveTo(fx,h.y-fh*1.6,fx+10,h.y+10);c.fill()}c.globalCompositeOperation='source-over';
@@ -1600,7 +1601,7 @@ function drawWithEmote(c,x,y,s,L,t,mov,dir,name,me,e,et,lv,tit){const on=emoActi
   if(e==='sleep'){c.font='800 14px Poppins,sans-serif';c.fillStyle='#cfe7ff';c.fillText('z z z',x+24,by-14-((k*10)%10))}
   if(e==='dance'||e==='spin'){c.font='16px sans-serif';c.fillText('🎵',x-26,by+4+Math.sin(k*6)*4);c.fillText('🎶',x+26,by-4-Math.sin(k*6)*4)}}}
 function liveEnts(c,ents){npcEnts(c,ents);OTH.forEach(o=>{if(!vis(o.rx,o.ry))return;const L=Object.assign({},o.l||{},o.j?{uni:o.j}:{});
- ents.push([o.ry,()=>{if(o.vh&&o.mv)drawVeh(c,o.vh,o.rx,o.ry,o.d||1,T);drawWithEmote(c,o.rx,o.ry-(o.vh&&o.mv?6:0),1,L,T+o.rx,o.vh?0:o.mv,o.d||1,o.n+(o.jb&&JOBS[o.jb]?' '+JOBS[o.jb].ic:''),0,o.e,o.et,o.lv,o.ti);sayDraw(c,o.rx,o.ry,o.uid)}]);
+ ents.push([o.ry,()=>{if(o.vh&&o.mv)drawVeh(c,o.vh,o.rx,o.ry,o.d||1,T);drawWithEmote(c,o.rx,o.ry-(o.vh&&o.mv?6:0),1,L,T+(o.ao??(o.ao=Math.random()*9)),o.vh?0:o.mv,o.d||1,o.n+(o.jb&&JOBS[o.jb]?' '+JOBS[o.jb].ic:''),0,o.e,o.et,o.lv,o.ti);sayDraw(c,o.rx,o.ry,o.uid)}]);
  if(o.p)ents.push([o.pfy,()=>drawPetOut(c,{kind:o.p.k,acc:o.p.a,name:o.p.n,fed:Date.now(),bath:Date.now(),sleep:Date.now(),play:Date.now()},o.pfx,o.pfy,T,o.mv,o.d||1)]);
  if(o.b&&BSP[o.b.s])ents.push([o.ry+10,()=>drawBicho(c,BSP[o.b.s],o.rx+(o.d||1)*30,o.ry+12,.5,T,o.b.sh)])})}
 function liveAct(){let n=null,bd=70;OTH.forEach(o=>{const d=Math.hypot(o.rx-P.x,o.ry-P.y);if(d<bd){bd=d;n=o}});if(!n)return null;return{id:'p'+n.uid,label:'👋 '+n.n,fn:()=>openPlayerMenu(n.uid)}}
@@ -1652,7 +1653,7 @@ function roomTick(dt){if(!roomOn)return;let mx=0,my=0;if(HJOY){mx=HJOY.dx;my=HJO
  if((HP.mov&&Date.now()-roomLast>180)||(!HP.mov&&HP.was)){roomPublish(false)}HP.was=HP.mov;
  ROOM.forEach(o=>{o.rx+=(o.x-o.rx)*Math.min(1,dt*9);o.ry+=(o.y-o.ry)*Math.min(1,dt*9);o.mv=o.m})}
 function drawRoomPeople(g,t){const L=[];if(roomOn)L.push([HP.y,()=>drawWithEmote(g,HP.x,HP.y,1.7,Object.assign({},S.look,raceL()),t,HP.mov,HP.dir,S.name,1,MYE.e,MYE.et)]);
- ROOM.forEach(o=>L.push([o.ry,()=>drawWithEmote(g,o.rx,o.ry,1.7,o.l||{},t+o.rx,o.mv,o.d||1,o.n,0,o.e,o.et)]));L.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]())}
+ ROOM.forEach(o=>L.push([o.ry,()=>drawWithEmote(g,o.rx,o.ry,1.7,o.l||{},t+(o.ao??(o.ao=Math.random()*9)),o.mv,o.d||1,o.n,0,o.e,o.et)]));L.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]())}
 function roomJoystick(cv2){const pos=e=>{const r=cv2.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  cv2.addEventListener('pointerdown',e=>{if(houseMode!=='walk'||HJOY)return;const p=pos(e);HJOY={id:e.pointerId,x:p[0],y:p[1],dx:0,dy:0};try{cv2.setPointerCapture(e.pointerId)}catch(_){}});
  cv2.addEventListener('pointermove',e=>{if(!HJOY||HJOY.id!==e.pointerId)return;const p=pos(e);let dx=p[0]-HJOY.x,dy=p[1]-HJOY.y;const m=Math.hypot(dx,dy),mx=40;if(m>mx){dx=dx/m*mx;dy=dy/m*mx}HJOY.dx=dx/mx;HJOY.dy=dy/mx});
@@ -2999,7 +3000,7 @@ function afkDrawOne(c,o){const k=o.ph,x=o.x,y=o.y;c.save();c.globalAlpha=.62;
  else if(o.a==='duerme'){c.save();c.translate(x,y);c.rotate(-Math.PI/2);drawChar(c,0,0,1,o.L,0,0,o.dir,'',0);c.restore()}
  else if(o.a==='canta'){c.save();c.translate(x,y-Math.abs(Math.sin(k*3))*2);drawChar(c,0,0,1,o.L,k,0,o.dir,'',0);c.restore()}
  else if(o.a==='saluda'){drawChar(c,x,y,1,o.L,k,0,o.dir,'',0);c.fillStyle=SKIN[o.L.skin]||SKIN[0];c.beginPath();c.arc(x+o.dir*20,y-56+Math.sin(k*10)*4,5,0,7);c.fill()}
- else drawChar(c,x,y,1,o.L,k+x,o.mov,o.dir,'',0);
+ else drawChar(c,x,y,1,o.L,k*.75+(o.ao??(o.ao=Math.random()*9)),o.mov,o.dir,'',0);
  c.globalAlpha=.8;
  if(o.a==='canta'){c.font='16px sans-serif';c.textAlign='center';c.fillText('🎤',x+o.dir*16,y-44);c.fillText('🎵',x-20+Math.sin(k*2)*6,y-84-(k*12%18));c.fillText('🎶',x+22,y-78-((k*12+9)%18))}
  if(o.a==='baila'&&Math.sin(k*1.3)>.6){c.font='15px sans-serif';c.textAlign='center';c.fillText('✨',x+18,y-70)}
@@ -3543,7 +3544,7 @@ function npcEnts(c,ents){const dt=Math.min(.05,(performance.now()-(npcEnts.lt||p
  OTH.forEach(o=>{const np=o.np;if(!np||!np.a){o.npr=null;return}if(!o.npr||o.npr.length!==np.a.length)o.npr=np.a.map(a=>({x:a[0],y:a[1]}));
   np.a.forEach((a,i)=>{const r=o.npr[i];const k=Math.min(1,dt*8);if(Math.hypot(a[0]-r.x,a[1]-r.y)>300){r.x=a[0];r.y=a[1]}else{r.x+=(a[0]-r.x)*k;r.y+=(a[1]-r.y)*k}if(!vis(r.x,r.y))return;
    const thief=np.k==='l',L={skin:(i*2)%5,shirt:6,hair:i%5,hcol:i%4,acc:'none',sex:0,uni:thief?'ladron':'policia'};
-   ents.push([r.y,()=>{drawChar(c,r.x,r.y,1,L,T+r.x,a[3],a[2],'',0);c.font='18px sans-serif';c.textAlign='center';c.fillText(thief?(a[4]?'💰':'🦹'):'🚨',r.x,r.y-64+Math.sin(T*6)*3);
+   ents.push([r.y,()=>{drawChar(c,r.x,r.y,1,L,T*.8+(r.ao??(r.ao=Math.random()*9)),a[3],a[2],'',0);c.font='18px sans-serif';c.textAlign='center';c.fillText(thief?(a[4]?'💰':'🦹'):'🚨',r.x,r.y-64+Math.sin(T*6)*3);
     c.font='700 10px Poppins,sans-serif';c.fillStyle='rgba(255,255,255,.75)';c.fillText(thief?'Ladrón de '+(o.n||'?'):'Policía de '+(o.n||'?'),r.x,r.y+14)}])})})}
 // ---------- cambiar el nombre de la mascota o el bebé ----------
 function petRename(){if(!S.pet)return;open('<span class="tag">✏️ NOMBRE</span><h2 style="margin-top:8px">¿Cómo se va a llamar?</h2><input id="pr-n" maxlength="12" placeholder="Nombre"><p class="err" id="pr-e"></p><button class="btn" id="pr-go" style="width:100%">Guardar</button><button class="btn alt" id="pr-x" style="width:100%;margin-top:8px">Cancelar</button>');
@@ -5631,7 +5632,7 @@ const AMB={k:'',g:null,src:null,f:null,lfo:null,t:0};
 function noiseBuf(sec){const n=ac.sampleRate*sec,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=w*.5+l*3}return b}
 function ambSet(k){if(!ac)return;if(!AMB.g){AMB.g=ac.createGain();AMB.g.gain.value=.55*VOL.s;AMB.g.connect(ac.destination);AMB.nb=noiseBuf(3);setInterval(ambTick,250)}
  if(k===AMB.k)return;AMB.k=k;if(AMB.src){try{AMB.vg.gain.setTargetAtTime(0,ac.currentTime,.4);const s=AMB.src;setTimeout(()=>{try{s.stop()}catch(e){}},1500)}catch(e){}AMB.src=null}
- const cfg={rain:['bandpass',1400,.5,.09],wind:['lowpass',500,1,.08],void:['lowpass',180,1,.1],hosp:['lowpass',260,1,.05],crowd:['bandpass',900,1.2,.05],waves:['lowpass',700,1,.07],fire:['bandpass',3000,.8,.02],night:['highpass',5000,1,.012]}[k];if(!cfg)return;
+ const cfg={rain:['bandpass',1400,.5,.04],wind:['lowpass',500,1,.08],void:['lowpass',180,1,.1],hosp:['lowpass',260,1,.05],crowd:['bandpass',900,1.2,.05],waves:['lowpass',700,1,.07],fire:['bandpass',3000,.8,.02],night:['highpass',5000,1,.012]}[k];if(!cfg)return;
  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),vg=ac.createGain();s.buffer=AMB.nb;s.loop=true;f.type=cfg[0];f.frequency.value=cfg[1];f.Q.value=cfg[2];vg.gain.value=0;vg.gain.setTargetAtTime(cfg[3],ac.currentTime,.8);s.connect(f).connect(vg).connect(AMB.g);s.start();AMB.src=s;AMB.f=f;AMB.vg=vg}
 function ambPing(f0,f1,d,type,v){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AMB.g);o.start(t);o.stop(t+d+.05)}
 function ambTick(){if(!ac||document.hidden||VOL.s<=0)return;const k=AMB.k,r=Math.random(),t=ac.currentTime;
@@ -6596,8 +6597,9 @@ function saveBadge(ok){let b=$('#sv-b');if(!b){b=document.createElement('div');b
    else open('<span class="tag">📱 IPHONE</span><h2 style="margin-top:8px">Juega en pantalla completa</h2><p>En iPhone se hace instalando el juego como app:</p><ol style="text-align:left;line-height:1.7"><li>Abre el juego en <b>Safari</b>.</li><li>Toca el botón de <b>compartir</b> (el cuadrito con flecha ⬆️).</li><li>Elige <b>“Agregar a pantalla de inicio”</b>.</li><li>Abre el juego desde el ícono nuevo: ¡sin barra del navegador!</li></ol>')};
   bug.parentElement.append(b)};
  setInterval(()=>{const b=$('#h-fs');if(!b)return add();const bug=document.getElementById('h-bug');b.style.display=registered&&mode==='city'&&!DG&&!FUT&&bug&&getComputedStyle(bug).display!=='none'?'block':'none'},800)})();
-NEWS.unshift(['2026-11-30','⛶ Pantalla completa, anillos forjados y más',['Botón ⛶ para jugar en pantalla completa (Android y PC). En iPhone te explica cómo instalar el juego como app.','Forja de anillos: usa el botín de bichos y jefes para forjar el anillo que quieras, o fusiona 3 iguales en uno de mejor rango.','Ya no se puede pegar ni recibir golpes a través de las paredes de las mazmorras.','Botón 🔁 para cambiar de arma en todas las mazmorras (también en cooperativo).','Si abres tu cuenta en otro aparato, el anterior se pausa para no mezclar tu progreso.','Nuevo indicador ☁️ Guardado.']]);
+NEWS.unshift(['2026-11-30','⛶ Pantalla completa, anillos forjados y más',['Botón ⛶ para jugar en pantalla completa (Android y PC). En iPhone te explica cómo instalar el juego como app.','Forja de anillos: usa el botín de bichos y jefes para forjar el anillo que quieras, o fusiona 3 iguales en uno de mejor rango.','Ya no se puede pegar ni recibir golpes a través de las paredes de las mazmorras.','Botón 🔁 para cambiar de arma en todas las mazmorras (también en cooperativo).','Si abres tu cuenta en otro aparato, el anterior se pausa para no mezclar tu progreso.','Nuevo indicador ☁️ Guardado.','El botón 🔊 de arriba ahora apaga TODO el sonido (música, efectos y lluvia), y la lluvia suena más suave.','Las pociones de la mazmorra ahora están arriba a la izquierda para no presionarlas por error.']]);
 // PC: 4, 5 y 6 usan pociones; Q cambia de arma (en la mazmorra)
 addEventListener('keydown',e=>{if(!DG||DG.state!=='play'||(e.target&&e.target.tagName==='INPUT')||e.repeat)return;const k=e.key.toLowerCase();
  if(k==='4'||k==='5'||k==='6'){const b=document.querySelectorAll('#dg-pot [data-pt]')[+k-4];if(b)usePot(b.dataset.pt,b)}
  if(k==='q'){const b=$('#dg-sw');if(b)b.dispatchEvent(new PointerEvent('pointerdown'))}});
+setTimeout(()=>{try{musLbl()}catch(e){}},800);
