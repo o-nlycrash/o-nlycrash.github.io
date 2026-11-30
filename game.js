@@ -99,11 +99,12 @@ function drawChar(c,x,y,s,L,t,mov,dir,name,me){
  if(H===8){rr(c,-3.5,hy-24,7,18,3);c.fill();c.globalAlpha=.4;c.beginPath();c.arc(0,hy,13.6,Math.PI*1.1,Math.PI*1.9);c.fill();c.globalAlpha=1}
  if(fem&&(H===0||H===1||H===2||H===8)){c.beginPath();c.ellipse(dir*-11,hy+6,4,9,0,0,7);c.ellipse(dir*11,hy+6,4,9,0,0,7);c.fill()}
  // cara
- const ex=dir*2;c.fillStyle='#231a2a';c.beginPath();c.arc(-4.5+ex,hy+1,1.9,0,7);c.arc(4.5+ex,hy+1,1.9,0,7);c.fill();
+ const ex=dir*2;c.fillStyle='#231a2a';if(CFX&&CFX.bl){c.strokeStyle='#231a2a';c.lineWidth=1.2;c.beginPath();c.moveTo(-6.3+ex,hy+1);c.lineTo(-2.7+ex,hy+1);c.moveTo(2.7+ex,hy+1);c.lineTo(6.3+ex,hy+1);c.stroke()}else{c.beginPath();c.arc(-4.5+ex,hy+1,CFX&&CFX.md==='sorpresa'?2.4:1.9,0,7);c.arc(4.5+ex,hy+1,CFX&&CFX.md==='sorpresa'?2.4:1.9,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(-4+ex,hy+.3,.6,0,7);c.arc(5+ex,hy+.3,.6,0,7);c.fill()}
  if(fem){c.strokeStyle='#231a2a';c.lineWidth=1.2;c.beginPath();c.moveTo(-6.3+ex,hy-.6);c.lineTo(-7.6+ex,hy-2.2);c.moveTo(6.3+ex,hy-.6);c.lineTo(7.6+ex,hy-2.2);c.stroke();
   c.fillStyle='#e0566e';c.beginPath();c.ellipse(ex,hy+6.3,2.2,1.2,0,0,7);c.fill()}
  else{c.strokeStyle=hc;c.lineWidth=1.6;c.beginPath();c.moveTo(-6.5+ex,hy-3.4);c.lineTo(-2.6+ex,hy-3.8);c.moveTo(2.6+ex,hy-3.8);c.lineTo(6.5+ex,hy-3.4);c.stroke()}
  c.fillStyle='rgba(255,110,110,.35)';c.beginPath();c.arc(-8+ex,hy+5,2.4,0,7);c.arc(8+ex,hy+5,2.4,0,7);c.fill();
+ if(CFX)cfxFace(c,ex,hy,fem,hc);
  // accesorios
  const A=uni?{policia:'gpoli',bombero:'gbombero',doctor:'gdoctor',repartidor:'gpizza',granjero:'gpaja',pescador:'gpesca',cientifico:'gciencia',ladron:'antifaz'}[uni]||acc:acc;
  if(A==='gorra'||A==='gpizza'||A==='gpoli'){c.fillStyle=A==='gpoli'?'#1f3f80':'#ff5d5d';c.beginPath();c.arc(0,hy-2,14.5,Math.PI,0);c.fill();rr(c,dir>=0?0:-20,hy-5,20,5,3);c.fill();
@@ -2541,10 +2542,11 @@ const qReady=id=>{try{return Date.now()-(+localStorage.getItem(qKey(id))||0)>QCD
 function qInit(){if(QS.npcs)return;QS.npcs=QNPC.map(q=>{let x=CX+q.dx,y=CY+q.dy;if(!okPos(x,y)){const p=freeNear(x,y,160);x=p[0];y=p[1]}return Object.assign({},q,{x,y,t:Math.random()*9})})}
 const qNpc=id=>QS.npcs.find(n=>n.id===id);
 function qTalk(n){const q=QS.cur;
- if(q&&q.id===n.id){if(q.ready){qFinish(n);return}open('<span class="tag">💬 '+esc(n.n).toUpperCase()+'</span><h2 style="margin-top:8px">'+esc(n.n)+'</h2><p>'+({pet:'¿Ya encontraste a Michi? Sigue la flecha amarilla.',deliver:'¡Apúrale con el pastel! Rosy está por la florería.',find:'Faltan cosas por juntar: '+(QS.items.length)+'. Sigue las flechas.',bully:'¡Siguen ahí! Sigue la flecha y dales su merecido.',help:'Canelo sigue en la alcantarilla. Mantén apretado para sacarlo.'}[q.kind])+'</p><button class="btn alt" id="q-x" style="width:100%">Abandonar misión</button>');$('#q-x').onclick=()=>{QS.cur=null;QS.bad=[];QS.items=[];QS.pet=null;close();toast('Misión abandonada')};return}
+ if(q&&q.id===n.id){if(q.ready){qFinish(n);return}vnTalk({name:n.n,L:n.L,tag:'🏘️ MISIÓN EN CURSO',lines:[({pet:'¿Ya encontraste a Michi? Sigue la flecha amarilla.',deliver:'¡Apúrale con el pastel! Rosy está por la florería.',find:'Faltan cosas por juntar: '+(QS.items.length)+'. Sigue las flechas.',bully:'¡Siguen ahí! Sigue la flecha y dales su merecido.',help:'Canelo sigue en la alcantarilla. Mantén apretado para sacarlo.'}[q.kind])||'¿Cómo vas?'],choices:[{t:'¡Voy!'},{t:'Abandonar misión',alt:1,fn:()=>{QS.cur=null;QS.bad=[];QS.items=[];QS.pet=null;toast('Misión abandonada')}}]});return;open('<span class="tag">💬 '+esc(n.n).toUpperCase()+'</span><h2 style="margin-top:8px">'+esc(n.n)+'</h2><p>'+({pet:'¿Ya encontraste a Michi? Sigue la flecha amarilla.',deliver:'¡Apúrale con el pastel! Rosy está por la florería.',find:'Faltan cosas por juntar: '+(QS.items.length)+'. Sigue las flechas.',bully:'¡Siguen ahí! Sigue la flecha y dales su merecido.',help:'Canelo sigue en la alcantarilla. Mantén apretado para sacarlo.'}[q.kind])+'</p><button class="btn alt" id="q-x" style="width:100%">Abandonar misión</button>');$('#q-x').onclick=()=>{QS.cur=null;QS.bad=[];QS.items=[];QS.pet=null;close();toast('Misión abandonada')};return}
  if(q&&q.kind==='deliver'&&q.to===n.id){qFinish(qNpc(q.id),n);return}
  if(q){toast('Termina primero la misión de '+qNpc(q.id).n);return}
  if(!qReady(n.id)){toast(n.n+': ¡Gracias otra vez! Vuelve más tarde, a lo mejor necesito algo.');return}
+ vnTalk({name:n.n,L:n.L,lines:n.talk,tag:'🏘️ MISIÓN DE VECINO',foot:'Recompensa: +'+n.xp+' XP · +'+n.c+' monedas',choices:[{t:'¡Va, te ayudo!',fn:()=>qStart(n)},{t:'Ahorita no',alt:1}]});return;
  let i=0;const step=()=>{open('<span class="tag">💬 '+esc(n.n).toUpperCase()+'</span><canvas id="q-c" width="200" height="220" style="width:100px;height:110px;display:block;margin:0 auto"></canvas><p style="font-size:17px;min-height:52px">'+esc(n.talk[i])+'</p>'+(i<n.talk.length-1?'<button class="btn" id="q-n" style="width:100%">Siguiente ▸</button>':'<div class="row"><button class="btn" id="q-ok" style="flex:1">¡Va, te ayudo!</button><button class="btn alt" id="q-no" style="flex:1">Ahorita no</button></div><p class="soft" style="text-align:center;margin:6px 0 0">Recompensa: +'+n.xp+' XP · +'+n.c+' monedas</p>'));
   drawChar($('#q-c').getContext('2d'),100,205,2.2,n.L,0,0,1,'',0);
   if($('#q-n'))$('#q-n').onclick=()=>{i++;step()};if($('#q-no'))$('#q-no').onclick=close;if($('#q-ok'))$('#q-ok').onclick=()=>{close();qStart(n)}};step()}
@@ -2559,6 +2561,7 @@ function qBullies(x0,y0,forQuest){const p=freeNear(x0,y0,250);QS.bad=[[-58,8],[5
  toast(forQuest?'👊 Encuentra a los bravucones y defiende a la víctima':'🚨 ¡Unos bravucones están molestando a alguien cerca! Ve a defenderlo (+XP)')}
 function qFinish(n,via){const q=QS.cur;QS.cur=null;QS.bad=[];QS.items=[];QS.pet=null;try{localStorage.setItem(qKey(n.id),Date.now())}catch(e){}
  const g=earn(lvC(n.c));addXP(lvX(n.xp),1);hud();scheduleSave();coin();setTimeout(coin,200);
+ {const W=via||n;vnTalk({name:W.n,L:W.L,tag:'✅ MISIÓN CUMPLIDA',lines:[(via&&via.id==='rosy'&&q&&q.kind==='deliver')?'¡Ay, un pastel de Don Pancho! Dile que gracias. 💐':n.done],foot:'+'+lvX(n.xp)+' XP · +'+g+' monedas',choices:[{t:'¡De nada!'}]});if(!g)setTimeout(capToast,800);return}
  open('<span class="tag">✅ MISIÓN CUMPLIDA</span><canvas id="q-c" width="200" height="220" style="width:100px;height:110px;display:block;margin:0 auto"></canvas><p style="font-size:17px">'+esc((via&&via.id==='rosy'&&q&&q.kind==='deliver')?'Rosy: ¡Ay, un pastel de Don Pancho! Dile que gracias. 💐':n.done)+'</p><p style="font-weight:800;text-align:center">+'+lvX(n.xp)+' XP · +'+g+' monedas</p><button class="btn" id="q-ok" style="width:100%">¡De nada!</button>');
  drawChar($('#q-c').getContext('2d'),100,205,2.2,(via||n).L,1,0,1,'',0);$('#q-ok').onclick=close;if(!g)setTimeout(capToast,800)}
 function qTick(dt){if(mode!=='city')return;qInit();QS.npcs.forEach(n=>n.t+=dt);const q=QS.cur;
@@ -3827,9 +3830,7 @@ function vnAct(){if(mode!=='city'||!VS.npcs)return null;let n=null,bd=70;VS.npcs
 
 // ---------- diálogo tipo novela (con retrato) ----------
 function portrait(id,sel,mood){const c=$(sel);if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);drawChar(g,c.width/2,c.height-12,2.2,VN(id).L,mood?1:0,0,1,'',0)}
-function vnLines(id,lines,after,tag){const v=VN(id);let i=0;if(!lines||!lines.length){if(after)after();return}
- const step=()=>{open('<span class="tag">'+esc(tag||'💬 '+v.n.toUpperCase())+'</span><canvas id="vn-c" width="200" height="220" style="width:100px;height:110px;display:block;margin:0 auto"></canvas><p style="text-align:center;font-weight:800;margin:0">'+esc(v.n)+'</p><p style="font-size:17px;min-height:52px">'+esc(lines[i])+'</p><button class="btn" id="vn-n" style="width:100%">'+(i<lines.length-1?'Siguiente ▸':'Listo')+'</button>');
-  portrait(id,'#vn-c',i%2);$('#vn-n').onclick=()=>{i++;if(i<lines.length)step();else{close();if(after)after()}}};step()}
+function vnLines(id,lines,after,tag){const v=VN(id);vnTalk({name:v.n,L:v.L,lines,after,tag:tag||''})}
 
 // ---------- panel del personaje ----------
 function heartBar(id){const a=aff(id),v=VN(id),cap=v.rom?100:80;return '<div style="height:12px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden"><div style="height:100%;width:'+Math.round(a/cap*100)+'%;background:linear-gradient(90deg,#ff7aa8,#ff4f6b)"></div></div><div class="soft" style="font-size:12px;text-align:center;margin-top:2px">'+stage(id)+' · '+a+'/'+cap+'</div>'}
@@ -4848,7 +4849,7 @@ const eggFound=()=>{try{return JSON.parse(localStorage.getItem(eggKey())||'[]')}
 function eggPos(){if(EGGP)return EGGP;EGGP=EGGS.map(([x,y])=>{for(let r=0;r<260;r+=12)for(let a=0;a<6.28;a+=.7){const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;try{if(!hit(px-10,py-10,20,20,6))return[px,py]}catch(e){return[x,y]}}return[x,y]});return EGGP}
 function eggEnts(c,ents){if(mode!=='city'||!registered)return;const P0=eggPos(),F=eggFound();P0.forEach(([x,y],i)=>{if(F.includes(i)||!vis(x,y,40))return;
  ents.push([y,()=>{const a=.35+.35*Math.sin(T*3+i);c.save();c.globalAlpha=a;c.fillStyle='#fff6c8';c.font='700 14px sans-serif';c.textAlign='center';c.fillText('✦',x,y-6+Math.sin(T*2+i)*3);c.restore()}])})}
-setInterval(()=>{try{if(mode!=='city'||!registered||DG||M.classList.contains('on'))return;const P0=eggPos(),F=eggFound();P0.forEach(([x,y],i)=>{if(F.includes(i)||Math.hypot(P.x-x,P.y-y)>46)return;F.push(i);
+setInterval(()=>{try{if(mode!=='city'||!registered||DG||VNON||M.classList.contains('on'))return;const P0=eggPos(),F=eggFound();P0.forEach(([x,y],i)=>{if(F.includes(i)||Math.hypot(P.x-x,P.y-y)>46)return;F.push(i);
   try{localStorage.setItem(eggKey(),JSON.stringify(F))}catch(e){}const c=earn(30);snd(880,.08);setTimeout(()=>snd(1320,.12),120);
   open('<span class="tag">🔍 SECRETO '+F.length+'/'+EGGS.length+'</span><div style="font-size:48px;text-align:center">'+EGGS[i][2]+'</div><p style="text-align:center;font-size:15px">'+esc(EGGS[i][3])+'</p><p class="soft" style="text-align:center">+'+c+' monedas'+(F.length>=EGGS.length?' · 🏆 ¡Encontraste todos los secretos!':'')+'</p><button class="btn" id="egg-ok" style="width:100%">Seguir buscando</button>');$('#egg-ok').onclick=close;hud();scheduleSave();achCheck()})}catch(e){}},400);
 ACH.push(['eggs','Cazasecretos','Encuentra todos los secretos escondidos en la ciudad',s=>eggFound().length>=EGGS.length,'Cazasecretos 🔍']);
@@ -4913,3 +4914,49 @@ window.__ocGuardPreview=()=>{const cv=document.createElement('canvas');cv.width=
 function chatTheme(pv){const b=$('#ch-b'),t=$('#ch-t');if(b){b.style.background=pv?'rgba(122,92,255,.10)':'';b.style.border=pv?'1px solid rgba(122,92,255,.45)':'';b.style.borderRadius='14px';b.style.padding=pv?'8px':'0'}
  if(t)t.querySelectorAll('[data-t]').forEach(x=>{const on=x.classList.contains('sel');x.style.background=on?(x.dataset.t==='p'?'#7a5cff':''):'';x.style.color=on&&x.dataset.t==='p'?'#fff':''});
  setTimeout(()=>{const s2=$('#ch-s');if(s2)s2.style.background=pv?'#7a5cff':''},0)}
+
+/* ======================= DIÁLOGOS ESTILO NOVELA VISUAL ======================= */
+var CFX=null,VNON=false;
+// boca, cejas y gestos del retrato (solo en diálogos)
+function cfxFace(c,ex,hy,fem,hc){const m=CFX.m||0,md=CFX.md;
+ c.strokeStyle=fem?'#231a2a':hc;c.lineWidth=1.5;c.beginPath();
+ if(md==='enojo'){c.moveTo(-7+ex,hy-4.5);c.lineTo(-2.5+ex,hy-2.6);c.moveTo(2.5+ex,hy-2.6);c.lineTo(7+ex,hy-4.5)}
+ else if(md==='triste'){c.moveTo(-7+ex,hy-2.6);c.lineTo(-2.5+ex,hy-4.4);c.moveTo(2.5+ex,hy-4.4);c.lineTo(7+ex,hy-2.6)}
+ else if(md==='sorpresa'){c.moveTo(-7+ex,hy-5.5);c.quadraticCurveTo(-4.5+ex,hy-7,-2.5+ex,hy-5.5);c.moveTo(2.5+ex,hy-5.5);c.quadraticCurveTo(4.5+ex,hy-7,7+ex,hy-5.5)}
+ c.stroke();
+ c.fillStyle='#5a1f2a';if(m>.08){c.beginPath();c.ellipse(ex,hy+6.6,md==='sorpresa'?2.2:2.8,.6+m*2.4,0,0,7);c.fill();c.fillStyle='#ff8fa8';c.beginPath();c.ellipse(ex,hy+7.4+m*1.2,1.6,.5+m*.6,0,0,7);c.fill()}
+ else{c.strokeStyle='#5a1f2a';c.lineWidth=1.1;c.beginPath();if(md==='triste'){c.moveTo(ex-2.6,hy+7.4);c.quadraticCurveTo(ex,hy+5.8,ex+2.6,hy+7.4)}else if(md==='sorpresa'){c.arc(ex,hy+6.8,1.2,0,7)}else{c.moveTo(ex-2.8,hy+6);c.quadraticCurveTo(ex,hy+(md==='feliz'?8.6:7.2),ex+2.8,hy+6)}c.stroke()}}
+const vnMood=t=>/jaj|jej|😂|🤣|gracias|qué bueno|perfecto|bien hecho|lo lograste|¡sí/i.test(t)?'feliz':/\?!|!\?|¡¿|¿¡|😱|qué\?|cómo\?|no puede ser/i.test(t)?'sorpresa':/…|perd[oó]n|solo|triste|olvid|extra[ñn]/i.test(t)?'triste':/¡[^!]{0,40}!|grr|ya basta|maldit|odio/i.test(t)?'enojo':'';
+// o = {name, L, lines, after, tag, choices:[{t,fn,alt}], foot}
+function vnTalk(o){if(!o.lines||!o.lines.length){if(o.after)o.after();return}try{close()}catch(e){}vnEnd(true);VNON=true;
+ const app=$('#app')||document.body,ov=document.createElement('div');ov.id='vn-ov';
+ ov.style.cssText='position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,rgba(10,5,18,0) 35%,rgba(10,5,18,.65) 100%);touch-action:manipulation;user-select:none';
+ ov.innerHTML='<div style="position:relative;width:100%;max-width:720px;margin:0 auto;padding:0 10px 12px;box-sizing:border-box">'
+  +'<canvas id="vn-cv" width="360" height="400" style="position:absolute;left:8px;bottom:118px;width:180px;height:200px;transform:translateX(-40px);opacity:0;transition:transform .28s ease-out,opacity .28s"></canvas>'
+  +'<div style="position:relative;background:rgba(24,16,36,.94);border:2px solid rgba(255,201,77,.55);border-radius:18px;padding:14px 14px 12px;min-height:96px;box-shadow:0 8px 30px rgba(0,0,0,.5)">'
+  +'<div style="position:absolute;top:-15px;left:16px;background:var(--gold,#ffc94d);color:#1c1328;font:800 13px Poppins,sans-serif;padding:3px 12px;border-radius:10px" id="vn-nm"></div>'
+  +'<button id="vn-sk" style="position:absolute;top:-14px;right:12px;border:0;border-radius:10px;padding:3px 10px;font:700 11px Poppins;background:#3a2b55;color:#fff;cursor:pointer">Saltar ⏭</button>'
+  +'<div id="vn-tag" class="soft" style="font-size:11px;margin:2px 0 4px"></div><div id="vn-tx" style="font:600 16px/1.35 Poppins,sans-serif;color:#fff;min-height:44px"></div>'
+  +'<div id="vn-ch" style="display:none;gap:6px;margin-top:10px;flex-wrap:wrap"></div><div id="vn-ft" class="soft" style="font-size:12px;text-align:center;margin-top:6px"></div>'
+  +'<div id="vn-nx" style="position:absolute;right:16px;bottom:8px;font-size:13px;color:var(--gold,#ffc94d)">▸</div></div></div>';
+ app.append(ov);const cv=ov.querySelector('#vn-cv'),g=cv.getContext('2d'),tx=ov.querySelector('#vn-tx');ov.querySelector('#vn-nm').textContent=o.name||'';ov.querySelector('#vn-tag').textContent=o.tag||'';
+ requestAnimationFrame(()=>{cv.style.transform='translateX(0)';cv.style.opacity='1'});
+ const S0={i:0,ch:0,done:false,t0:performance.now(),blink:0,end:false};
+ const show=()=>{S0.ch=0;S0.done=false;S0.md=vnMood(o.lines[S0.i]);tx.textContent='';ov.querySelector('#vn-ch').style.display='none';ov.querySelector('#vn-ft').textContent='';ov.querySelector('#vn-nx').style.display='none'};
+ const finishLine=()=>{const L=o.lines[S0.i];S0.ch=L.length;tx.textContent=L;S0.done=true;const last=S0.i>=o.lines.length-1;
+  if(last&&o.choices&&o.choices.length){const box=ov.querySelector('#vn-ch');box.style.display='flex';box.innerHTML=o.choices.map((c,k)=>'<button class="btn'+(c.alt?' alt':'')+'" data-k="'+k+'" style="flex:1;min-width:120px">'+esc(c.t)+'</button>').join('');
+   box.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;e.stopPropagation();const c=o.choices[+b.dataset.k];vnEnd();if(c.fn)c.fn()}}
+  else ov.querySelector('#vn-nx').style.display='block';if(last&&o.foot)ov.querySelector('#vn-ft').textContent=o.foot};
+ const next=()=>{if(!S0.done){finishLine();return}if(S0.i>=o.lines.length-1){if(o.choices&&o.choices.length)return;vnEnd();if(o.after)o.after();return}S0.i++;show();snd(700,.03,'triangle',.02)};
+ ov.addEventListener('pointerdown',e=>{if(e.target.closest('#vn-ch button')||e.target.id==='vn-sk')return;e.preventDefault();next()});
+ ov.querySelector('#vn-sk').onclick=e=>{e.stopPropagation();S0.i=o.lines.length-1;show();finishLine()};
+ const key=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();next()}};addEventListener('keydown',key);
+ let last=performance.now();const loop=now=>{if(!document.getElementById('vn-ov')||ov.dataset.dead){removeEventListener('keydown',key);return}const dt=Math.min(.05,(now-last)/1000);last=now;const tt=(now-S0.t0)/1000;
+  if(!S0.done){const L=o.lines[S0.i],prev=Math.floor(S0.ch);S0.ch+=dt*40;const n=Math.floor(S0.ch);if(n>prev){tx.textContent=L.slice(0,n);if(n%2===0&&/\S/.test(L[n-1]||''))snd(420+Math.random()*160,.025,'square',.012)}if(n>=L.length)finishLine()}
+  S0.blink-=dt;if(S0.blink<-2.6-Math.random()*2)S0.blink=.12;
+  const talking=!S0.done;CFX={bl:S0.blink>0,m:talking?Math.abs(Math.sin(tt*17))*(.5+.5*Math.abs(Math.sin(tt*5))):0,md:S0.md};
+  g.clearRect(0,0,cv.width,cv.height);const bob=Math.sin(tt*2)*3,lean=S0.md==='sorpresa'&&talking?Math.sin(tt*30)*1.2:0;
+  try{drawChar(g,cv.width/2+lean,cv.height-16+bob*.3,5.4,o.L||{},tt,0,1,'',0)}catch(e){}CFX=null;requestAnimationFrame(loop)};
+ show();requestAnimationFrame(loop)}
+function vnEnd(silent){const ov=document.getElementById('vn-ov');if(ov){ov.dataset.dead=1;ov.remove()}VNON=false;CFX=null}
+window.__ocVnTest=()=>vnLines('abuelo',['Mijo, alguien se está comiendo mis plantitas.','¿¡Qué!? ¡No puede ser!','Gracias, mijo. ¡Qué bueno que viniste! jaja'],()=>toast('fin de la prueba'),'🧪 PRUEBA');
