@@ -2271,11 +2271,11 @@ function compEnts(c,ents){const cc=compCur();if(cc&&CPF.ok)ents.push([CPF.y,()=>
 // en mazmorras: los que pelean atacan al enemigo más cercano
 function compDgUpdate(dt){const c=compCur(),d=DG;if(!c||!d)return;const p=d.p;d.cp=d.cp||{x:p.x-40,y:p.y+10,cd:1,sh:[]};const q=d.cp;
  q.x+=(p.x-(p.dir||1)*44-q.x)*Math.min(1,dt*5);q.y+=(p.y+10-q.y)*Math.min(1,dt*5);const f=c[5].f;if(!f||d.state!=='play')return;q.cd-=dt;
- if(q.cd<=0){let best=null,bd=c[0]==='lobo'?220:420;d.en.forEach(e=>{if(e.hp<=0)return;const dd=Math.hypot(e.x-q.x,e.y-q.y);if(dd<bd){bd=dd;best=e}});
+ if(q.cd<=0){let best=null,bd=c[0]==='lobo'?220:420;d.en.forEach(e=>{if(e.hp<=0)return;if(d.path&&wallBetween({x:q.x,y:q.y+10},e))return;const dd=Math.hypot(e.x-q.x,e.y-q.y);if(dd<bd){bd=dd;best=e}});
   if(best){const dmg=f*(1+rp().lvl*.08);q.cd=c[0]==='lobo'?.8:1.25;
    if(c[0]==='lobo'){q.x+=(best.x-q.x)*.6;q.y+=(best.y-q.y)*.6;best.hp-=dmg;best.hit=.15;dmgNum(best.x,best.y-best.r,dmg,'#c8d0dc');snd(220,.06,'square',.04)}
    else q.sh.push({x:q.x,y:q.y-20,tx:best,t:0,dmg,col:c[0]==='fenix'?'#ffd84d':'#ff8a3c'})}else q.cd=.3}
- q.sh=q.sh.filter(s=>{s.t+=dt;const e=s.tx,dx=e.x-s.x,dy=e.y-s.y,dd=Math.hypot(dx,dy)||1;s.x+=dx/dd*520*dt;s.y+=dy/dd*520*dt;
+ q.sh=q.sh.filter(s=>{s.t+=dt;const e=s.tx,dx=e.x-s.x,dy=e.y-s.y,dd=Math.hypot(dx,dy)||1;s.x+=dx/dd*520*dt;s.y+=dy/dd*520*dt;if(d.path&&pathHitR(s.x,s.y,3))return false;
   if(dd<e.r+6||e.hp<=0){if(e.hp>0){e.hp-=s.dmg;e.hit=.15;dmgNum(e.x,e.y-e.r,s.dmg,s.col);burst&&burst(e.x,e.y,s.col)}return false}return s.t<2})}
 function compDgDraw(g){const c=compCur(),d=DG;if(!c||!d||!d.cp)return;const q=d.cp;
  q.sh.forEach(s=>{const gr=g.createRadialGradient(s.x,s.y,1,s.x,s.y,12);gr.addColorStop(0,'#fff6c8');gr.addColorStop(.4,s.col);gr.addColorStop(1,'rgba(255,90,30,0)');g.fillStyle=gr;g.beginPath();g.arc(s.x,s.y,12,0,7);g.fill()});
@@ -4265,9 +4265,9 @@ function bxBichoExtras(b){const e=b.ev|0,box=document.createElement('div');box.s
 function bxComp(){const id=PG().bcp;return id?(S.bichos||[]).find(b=>b.id===id):null}
 function bxDgUpdate(dt){const d=DG,b=bxComp();if(!d||!b||d.D.duel||d.pb||d.D.gather)return;const p=d.p;d.bx=d.bx||{x:p.x+40,y:p.y+10,cd:1.5,sh:[]};const q=d.bx;
  q.x+=(p.x+(p.dir||1)*44-q.x)*Math.min(1,dt*4);q.y+=(p.y-6-q.y)*Math.min(1,dt*4);if(d.state!=='play')return;q.cd-=dt;
- if(q.cd<=0){let best=null,bd=460;d.en.forEach(e=>{if(e.hp<=0)return;const dd=Math.hypot(e.x-q.x,e.y-q.y);if(dd<bd){bd=dd;best=e}});
+ if(q.cd<=0){let best=null,bd=460;d.en.forEach(e=>{if(e.hp<=0)return;if(d.path&&wallBetween({x:q.x,y:q.y+10},e))return;const dd=Math.hypot(e.x-q.x,e.y-q.y);if(dd<bd){bd=dd;best=e}});
   if(best){q.cd=1.4;q.sh.push({x:q.x,y:q.y-18,tx:best,t:0,dmg:bstats(b).atk*.9*(1+rp().lvl*.02),col:BSP[b.s].c1})}else q.cd=.3}
- q.sh=q.sh.filter(s=>{s.t+=dt;const e=s.tx,dx=e.x-s.x,dy=e.y-s.y,dd=Math.hypot(dx,dy)||1;s.x+=dx/dd*480*dt;s.y+=dy/dd*480*dt;if(dd<18||e.hp<=0){if(e.hp>0){e.hp-=s.dmg;e.hit=.15;dmgNum(e.x,e.y-e.r,s.dmg,s.col);try{bxPower(b,e,s.dmg)}catch(x){}}return false}return s.t<2})}
+ q.sh=q.sh.filter(s=>{s.t+=dt;const e=s.tx,dx=e.x-s.x,dy=e.y-s.y,dd=Math.hypot(dx,dy)||1;s.x+=dx/dd*480*dt;s.y+=dy/dd*480*dt;if(d.path&&pathHitR(s.x,s.y,3))return false;if(dd<18||e.hp<=0){if(e.hp>0){e.hp-=s.dmg;e.hit=.15;dmgNum(e.x,e.y-e.r,s.dmg,s.col);try{bxPower(b,e,s.dmg)}catch(x){}}return false}return s.t<2})}
 function bxDgDraw(g){const d=DG,q=d&&d.bx,b=bxComp();if(!q||!b)return;drawBichoE(g,b,q.x,q.y+14,.75,T,b.sh);q.sh.forEach(s=>{g.fillStyle=s.col;g.beginPath();g.arc(s.x,s.y,6,0,7);g.fill();g.globalAlpha=.4;g.beginPath();g.arc(s.x,s.y,11,0,7);g.fill();g.globalAlpha=1})}
 
 // ---------- huevos (nacen caminando) ----------
@@ -6356,7 +6356,7 @@ const bxPw=b=>1+(b.lv|0)*.01+((b.ev|0)*.25);
 function bxPower(b,e,dmg){const d=DG,el=(BSP[b.s]||{}).el,pw=bxPw(b),p=d&&d.p;if(!d||!p||!el)return;
  if(el==='fuego')e.burn=Math.max(e.burn||0,1.5*pw);
  else if(el==='agua')e.frz=Math.max(e.frz||0,.35*pw);
- else if(el==='rayo'){d.en.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<150).slice(0,1+Math.min(2,b.ev|0)).forEach(o=>{const v=dmg*.5;o.hp-=v;o.hit=.12;dmgNum(o.x,o.y-o.r,v,'#fff06a');for(let i=0;i<5;i++)d.fx.push({x:(e.x+o.x)/2,y:(e.y+o.y)/2-15,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,t:0,col:'#fff06a'})})}
+ else if(el==='rayo'){d.en.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<150&&!(d.path&&wallBetween({x:e.x,y:e.y+10},o))).slice(0,1+Math.min(2,b.ev|0)).forEach(o=>{const v=dmg*.5;o.hp-=v;o.hit=.12;dmgNum(o.x,o.y-o.r,v,'#fff06a');for(let i=0;i<5;i++)d.fx.push({x:(e.x+o.x)/2,y:(e.y+o.y)/2-15,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,t:0,col:'#fff06a'})})}
  else if(el==='planta'||el==='sombra'){if(p.max&&p.hp<p.max){const h=Math.min(p.max*.02,dmg*(el==='sombra'?.2:.15)*pw);p.hp=Math.min(p.max,p.hp+h);if(h>=1&&Math.random()<.4)dmgNum(p.x,p.y-70,'+'+Math.round(h),el==='sombra'?'#b98aff':'#7dffb0')}}
  else if(el==='roca'){if(Math.random()<.25)e.stun=Math.max(e.stun||0,.6*pw)}
  else if(el==='aire'){const dx=e.x-p.x,dy=e.y-p.y,dd=Math.hypot(dx,dy)||1;e.kb=.12;e.vx=dx/dd*260*Math.min(1.6,pw);e.vy=dy/dd*260*Math.min(1.6,pw)}
@@ -6603,3 +6603,4 @@ addEventListener('keydown',e=>{if(!DG||DG.state!=='play'||(e.target&&e.target.ta
  if(k==='4'||k==='5'||k==='6'){const b=document.querySelectorAll('#dg-pot [data-pt]')[+k-4];if(b)usePot(b.dataset.pt,b)}
  if(k==='q'){const b=$('#dg-sw');if(b)b.dispatchEvent(new PointerEvent('pointerdown'))}});
 setTimeout(()=>{try{musLbl()}catch(e){}},800);
+NEWS.unshift(['2026-11-30','🐾 Bichos y compañeros sin atravesar paredes',['Tu bicho y tu mascota compañera ya no atacan a los monstruos que están del otro lado de una pared o de una puerta cerrada en las mazmorras.']]);
