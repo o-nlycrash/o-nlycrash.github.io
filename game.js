@@ -1811,8 +1811,12 @@ function stMax(k,v){const s=Object.assign({},ST());if(v>(s[k]||0)){s[k]=v;S.st=s
 /* ======================= CONECTADOS (lista desplegable) ======================= */
 let onTimer=null,onCount=1;
 function onPublish(){if(!rdb||!uid||!registered)return;const r=rRef(rdb,'on/'+uid);rOnDisconnect(r).remove().catch(()=>{});rSet(r,{n:S.name,lv:rp().lvl,b:S.barrio,jb:S.job||'',jl:S.job?jlvl(S.job):0,z:myZone||'',t:rServerTime()}).catch(()=>{})}
-async function onRefresh(){if(!rdb)return[];try{const s=await rGet(rRef(rdb,'on'));const L=Object.entries(s.val()||{}).filter(([k,v])=>v&&v.n&&Date.now()-(v.t||0)<150000);onCount=Math.max(1,L.length);return L}catch(e){return[]}}
-function onStart(){if(onTimer)return;onPublish();onRefresh();onTimer=setInterval(()=>{if(document.hidden)return;onPublish();onRefresh()},60000)}
+async function onRefresh(){if(!rdb)return[];try{const s=await rGet(rRef(rdb,'on'));const now=Date.now()+(onSkew|0);const L=Object.entries(s.val()||{}).filter(([k,v])=>v&&v.n&&now-(v.t||0)<95000);onCount=Math.max(1,L.length);return L}catch(e){return[]}}
+// hora del servidor (si el reloj del celular está mal, ya no cuenta como conectados a quienes ya se fueron)
+let onSkew=0;try{setTimeout(()=>{try{rOnValue(rRef(rdb,'.info/serverTimeOffset'),x=>{onSkew=x.val()||0})}catch(e){}},3000)}catch(e){}
+// si cambias de app o apagas la pantalla, sales de la lista; al volver, entras otra vez
+document.addEventListener('visibilitychange',()=>{try{if(!rdb||!uid||!registered)return;if(document.hidden)rRemove(rRef(rdb,'on/'+uid)).catch(()=>{});else{onPublish();onRefresh()}}catch(e){}});
+function onStart(){if(onTimer)return;onPublish();onRefresh();onTimer=setInterval(()=>{if(document.hidden)return;onPublish();onRefresh()},40000)}
 async function openOnline(){open('<span class="tag">🟢 EN LÍNEA</span><h2 style="margin-top:8px">Vecinos conectados</h2><div class="rk" id="onl"><p class="soft">Cargando…</p></div>');
  const L=await onRefresh();const el=$('#onl');if(!el)return;L.sort((a,b)=>(a[0]===uid?-1:b[0]===uid?1:0)||(b[1].lv||1)-(a[1].lv||1));
  el.innerHTML='';L.forEach(([k,v])=>{const r=document.createElement('button');r.className='rrow';r.style.cssText='grid-template-columns:16px minmax(0,1fr) auto;border:0;background:#1a1226;border-radius:12px;padding:10px;color:var(--ink);font:600 14px Poppins;cursor:pointer;text-align:left';
