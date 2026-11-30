@@ -1136,7 +1136,7 @@ function dgDraw(){const d=DG,g=d.g,D=d.D,p=d.p,t=d.t;
  // botín
  splatDraw(g);d.drops.forEach(o=>{const b=Math.sin(t*6+o.x)*3;if(o.k==='coin'){g.fillStyle='#ffc94d';g.beginPath();g.arc(o.x,o.y+b,10,0,7);g.fill()}else{g.fillStyle='#5fe0b5';g.beginPath();g.roundRect(o.x-9,o.y-9+b,18,18,5);g.fill();g.fillStyle='rgba(95,224,181,.25)';g.beginPath();g.arc(o.x,o.y+b,20,0,7);g.fill()}});
  // enemigos
- d.en.forEach(e=>{if(e.pl){const n=DG.net;drawOther(g,Object.assign({},n&&n.o||{},{x:e.x,y:e.y,n:n&&n.oName||'Rival'}),t);return}const E=EN[e.k],bob=Math.sin(e.t*8)*3,HP=e.shp!==undefined?e.shp:e.hp;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(e.x,e.y+e.r*.8,e.r,e.r*.35,0,0,7);g.fill();
+ d.en.forEach(e=>{if(e.pl){const n=DG.net;drawOther(g,Object.assign({},n&&n.o||{},{x:e.x,y:e.y,n:n&&n.oName||'Rival'}),t);return}const E=EN[e.k],bob=Math.sin(e.t*8)*3,HP=e.shp!==undefined?e.shp:e.hp;if(!/^capitan/.test(e.k)){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(e.x,e.y+e.r*.8,e.r,e.r*.35,0,0,7);g.fill()}
   const drawn=monDraw(g,e,E,t,bob);if(E&&E.boss)DG.saysQ=(DG.saysQ||[]).concat([e]);if(!drawn){g.fillStyle=e.hit>0?'#ffffff':E.col;g.globalAlpha=e.k==='fantasma'?.75:1;g.beginPath();g.ellipse(e.x,e.y+bob,e.r,e.r*(E.erratic?.8:1),0,0,7);g.fill()}g.globalAlpha=1;
   if(!drawn&&e.k==='murcielago'){g.beginPath();g.ellipse(e.x-e.r*1.2,e.y-4+bob+Math.sin(e.t*30)*6,e.r*.9,e.r*.35,0,0,7);g.ellipse(e.x+e.r*1.2,e.y-4+bob+Math.sin(e.t*30)*6,e.r*.9,e.r*.35,0,0,7);g.fill()}
   if(!drawn&&e.k==='lic'){g.fillStyle='#1b1422';g.fillRect(e.x-e.r*.6,e.y-e.r*.35+bob,e.r*1.2,e.r*.3);g.fillStyle='#c8283c';g.fillRect(e.x-5,e.y+e.r*.1+bob,10,e.r*.6)}
@@ -4820,6 +4820,7 @@ function bossLines(k){if(BOSSL[k])return BOSSL[k];const b=k.replace(/_(mp|m|p|x)
  if(/_x$/.test(k)&&BOSSL[b])return BOSSL[b].map(l=>l.replace(/[aeiou]/g,(c,i)=>i%7===3?'█':c));return BOSSL[b]||null}
 function bossSay(g,e,t){const E=EN[e.k];if(!E||!E.boss||!DG)return;const L=bossLines(e.k);if(!L)return;const hp=(e.shp!==undefined?e.shp:e.hp)/(e.max||1);
  let st=e.sst|0;if(st===0){e.sst=1;e.say=L[0];e.sayE=t+3.2}else if(st===1&&hp<.5){e.sst=2;e.say=L[1];e.sayE=t+3}else if(st===2&&hp<.15&&hp>0){e.sst=3;e.say=L[2];e.sayE=t+3}
+ if(/_x$/.test(e.k)){g.save();g.strokeStyle='rgba(179,123,255,'+(.4+.3*Math.sin(t*9))+')';g.lineWidth=3;g.beginPath();g.arc(e.x,e.y,e.r+10+Math.sin(t*5)*3,0,7);g.stroke();if(Math.sin(t*13+e.x)>.85){g.fillStyle='rgba(179,123,255,.5)';g.fillRect(e.x-e.r,e.y-e.r*.3+Math.sin(t*40)*e.r*.6,e.r*2,4)}g.restore()}
  if(!(e.sayE>t))return;const a=Math.min(1,(e.sayE-t)/.4);g.save();g.globalAlpha=a;g.font='700 13px Poppins,sans-serif';g.textAlign='center';
  const tx=e.say,w=Math.min(260,g.measureText(tx).width+18),y=e.y-e.r*1.35-30;g.fillStyle='rgba(20,12,30,.85)';g.beginPath();g.roundRect(e.x-w/2,y-16,w,24,10);g.fill();
  g.beginPath();g.moveTo(e.x-6,y+8);g.lineTo(e.x,y+15);g.lineTo(e.x+6,y+8);g.fill();g.fillStyle=/_x$/.test(e.k)?'#c79bff':'#fff';g.fillText(tx,e.x,y+1,w-12);g.restore()}
@@ -4852,3 +4853,58 @@ setInterval(()=>{try{if(mode!=='city'||!registered||DG||M.classList.contains('on
   open('<span class="tag">🔍 SECRETO '+F.length+'/'+EGGS.length+'</span><div style="font-size:48px;text-align:center">'+EGGS[i][2]+'</div><p style="text-align:center;font-size:15px">'+esc(EGGS[i][3])+'</p><p class="soft" style="text-align:center">+'+c+' monedas'+(F.length>=EGGS.length?' · 🏆 ¡Encontraste todos los secretos!':'')+'</p><button class="btn" id="egg-ok" style="width:100%">Seguir buscando</button>');$('#egg-ok').onclick=close;hud();scheduleSave();achCheck()})}catch(e){}},400);
 ACH.push(['eggs','Cazasecretos','Encuentra todos los secretos escondidos en la ciudad',s=>eggFound().length>=EGGS.length,'Cazasecretos 🔍']);
 window.__ocEggs=()=>eggPos();
+
+/* ======================= GUARDIANES CON DISEÑO Y PODERES PROPIOS ======================= */
+const GUARD_DRAW={
+ // Ent Corrompido: árbol que camina, ramas secas, raíces por piernas y un corazón morado
+ ent_v(g,c,d,t){const w=Math.sin(t*3)*2;g.strokeStyle='#3a2a1e';g.lineWidth=5;g.lineCap='round';
+  [[-10,1],[0,-1],[10,1]].forEach(([x,s],i)=>{g.beginPath();g.moveTo(x,12);g.quadraticCurveTo(x+s*8+Math.sin(t*4+i)*3,20,x+s*14,26);g.stroke()});
+  g.fillStyle='#4a3626';g.beginPath();g.moveTo(-16,14);g.lineTo(-13,-24);g.lineTo(13,-24);g.lineTo(16,14);g.closePath();g.fill();
+  g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=2;g.beginPath();g.moveTo(-6,10);g.lineTo(-4,-18);g.moveTo(7,12);g.lineTo(5,-14);g.stroke();
+  g.strokeStyle='#4a3626';g.lineWidth=4;[[-1,1],[1,-1]].forEach(([s])=>{g.beginPath();g.moveTo(s*12,-14);g.quadraticCurveTo(s*30,-20+w*s,s*34,-38);g.moveTo(s*26,-24);g.lineTo(s*38,-22+w);g.stroke()});
+  g.fillStyle=c;[[-20,-40,13],[0,-46,16],[20,-40,13],[-10,-54,10],[12,-54,10]].forEach(([x,y,r])=>ell(g,x,y+w*.5,r,r*.85));
+  g.fillStyle='rgba(150,150,160,.35)';ell(g,-6,-50,8,5);
+  g.fillStyle='#1a1020';ell(g,-6,-10,5,6);ell(g,6,-10,5,6);mEyes(g,0,-10,2.2,6,'#c79bff',1);
+  g.fillStyle='#1a1020';g.beginPath();g.ellipse(0,2,7,3+Math.abs(w),0,0,7);g.fill();
+  g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(180,90,255,'+(.35+.25*Math.sin(t*5))+')';ell(g,0,-2,4,4);g.restore()},
+ // Faraón del Vacío: tocado de rayas, máscara dorada, vendas y báculo con el ojo del Vacío
+ faraon(g,c,d,t){const f=Math.sin(t*2)*3;g.translate(0,f*.5);
+  g.fillStyle='#d8c8a0';g.beginPath();g.moveTo(-15,20);g.lineTo(-11,-10);g.lineTo(11,-10);g.lineTo(15,20);g.closePath();g.fill();
+  g.strokeStyle='rgba(120,100,70,.5)';g.lineWidth=1.5;for(let y=-6;y<20;y+=5){g.beginPath();g.moveTo(-13,y);g.lineTo(13,y+2);g.stroke()}
+  g.fillStyle='#ffc94d';g.fillRect(-12,-10,24,5);
+  for(const s of[-1,1]){g.fillStyle='#2a5aa8';g.beginPath();g.moveTo(s*9,-34);g.lineTo(s*20,-18);g.lineTo(s*15,-4);g.lineTo(s*8,-12);g.fill();g.fillStyle='#ffc94d';for(let i=0;i<3;i++){g.beginPath();g.moveTo(s*(10+i*3),-30+i*8);g.lineTo(s*(13+i*3),-28+i*8);g.lineTo(s*(12+i*3),-25+i*8);g.fill()}}
+  g.fillStyle='#ffc94d';ell(g,0,-22,10,13);g.fillStyle='#2a5aa8';g.fillRect(-10,-34,20,4);
+  g.fillStyle='#1c1328';ell(g,-4,-23,3,2);ell(g,4,-23,3,2);mEyes(g,0,-23,1.3,4,'#7fe7ff',1);g.fillStyle='#2a5aa8';g.fillRect(-1.5,-14,3,7);
+  g.strokeStyle='#8a6a3a';g.lineWidth=3;g.beginPath();g.moveTo(20,20);g.lineTo(22,-30);g.stroke();
+  g.fillStyle='#ffc94d';ell(g,22,-34,7,7);g.fillStyle='#1c1328';ell(g,22,-34,4,3);mEyes(g,22,-34,1.6,0,'#b37bff',1)},
+ // Reina de la Ventisca: corona de carámbanos, vestido de hielo y copos girando
+ reina_h(g,c,d,t){g.fillStyle='#bfe6ff';g.beginPath();g.moveTo(-20,22);g.quadraticCurveTo(-14,-4,-8,-12);g.lineTo(8,-12);g.quadraticCurveTo(14,-4,20,22);g.closePath();g.fill();
+  g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.moveTo(-4,-10);g.lineTo(0,20);g.lineTo(4,-10);g.fill();
+  g.fillStyle='#e8f6ff';ell(g,0,-22,9,10);g.fillStyle='#9fd8ff';g.beginPath();g.moveTo(-10,-20);g.quadraticCurveTo(-16,0,-12,8);g.lineTo(-8,-14);g.fill();g.beginPath();g.moveTo(10,-20);g.quadraticCurveTo(16,0,12,8);g.lineTo(8,-14);g.fill();
+  mEyes(g,0,-22,1.8,3.8,'#2a8ad6',1);g.fillStyle='#7fb0d0';g.fillRect(-3,-16,6,1.6);
+  g.fillStyle='#ffffff';[-8,-4,0,4,8].forEach((x,i)=>{g.beginPath();g.moveTo(x-2.5,-30);g.lineTo(x,-40-(i===2?7:i%2?2:4));g.lineTo(x+2.5,-30);g.fill()});
+  for(let i=0;i<6;i++){const a=t*1.5+i*1.05,x=Math.cos(a)*30,y=-6+Math.sin(a)*12;g.strokeStyle='rgba(230,248,255,.85)';g.lineWidth=1.5;g.beginPath();for(let j=0;j<3;j++){const b=j*Math.PI/3;g.moveTo(x-Math.cos(b)*3,y-Math.sin(b)*3);g.lineTo(x+Math.cos(b)*3,y+Math.sin(b)*3)}g.stroke()}},
+ // Capitán Sin Sombra: sombrero de tres picos, abrigo largo, garfio… y sin sombra
+ capitan(g,c,d,t){const w=Math.sin(t*6)*2;g.fillStyle='#1c1328';g.fillRect(-9,10,7,12+w);g.fillRect(2,10,7,12-w);
+  g.fillStyle='#7a1f2a';g.beginPath();g.moveTo(-16,18);g.lineTo(-13,-12);g.lineTo(13,-12);g.lineTo(16,18);g.lineTo(5,14);g.lineTo(0,-2);g.lineTo(-5,14);g.closePath();g.fill();
+  g.fillStyle='#ffc94d';[-6,0,6].forEach(y=>{ell(g,-6,y-4,1.6,1.6);ell(g,6,y-4,1.6,1.6)});g.fillStyle='#3a2416';g.fillRect(-14,-1,28,4);g.fillStyle='#ffc94d';g.fillRect(-2,-1.5,4,5);
+  g.fillStyle='#c9a080';ell(g,0,-22,10,10);g.fillStyle='#2a1a14';g.beginPath();g.moveTo(-8,-18);g.quadraticCurveTo(0,-6,8,-18);g.quadraticCurveTo(0,-12,-8,-18);g.fill();
+  g.fillStyle='#1c1328';g.beginPath();g.moveTo(-10,-27);g.lineTo(10,-23);g.lineTo(10,-21);g.lineTo(-10,-25);g.fill();ell(g,4,-23,3.5,3);mEyes(g,-4,-23,1.6,0,'#7fe7ff',1);
+  g.fillStyle='#1c1328';g.beginPath();g.moveTo(-20,-30);g.quadraticCurveTo(0,-40,20,-30);g.lineTo(12,-44);g.quadraticCurveTo(0,-36,-12,-44);g.closePath();g.fill();g.fillStyle='#ffc94d';g.fillRect(-12,-32,24,2);
+  g.fillStyle='#fff';ell(g,0,-37,3,3);g.fillStyle='#1c1328';ell(g,-1,-37.5,.9,.9);ell(g,1,-37.5,.9,.9);
+  g.strokeStyle='#c0c8d0';g.lineWidth=2.5;g.beginPath();g.arc(20,2,5,-.5,3);g.stroke();g.fillStyle='#7a1f2a';ell(g,17,-6,4,6)},
+ // El Vecino 0: un niño gigante hecho de Vacío, con capucha, ojos vacíos y su casa gris en pedazos girando
+ vecino0(g,c,d,t){for(let i=0;i<5;i++){const a=t*.8+i*1.26,x=Math.cos(a)*36,y=-14+Math.sin(a)*16,s=4+(i%2)*2;g.fillStyle='rgba(150,150,160,.85)';g.fillRect(x-s,y-s*.6,s*2,s*1.4);g.fillStyle='rgba(110,110,120,.9)';g.beginPath();g.moveTo(x-s-1,y-s*.6);g.lineTo(x,y-s*1.6);g.lineTo(x+s+1,y-s*.6);g.fill()}
+  g.fillStyle='rgba(120,40,200,.25)';ell(g,0,-4,30,32);
+  g.fillStyle='#3a3344';g.beginPath();g.moveTo(-17,22);g.quadraticCurveTo(-20,-6,-12,-12);g.lineTo(12,-12);g.quadraticCurveTo(20,-6,17,22);g.closePath();g.fill();
+  g.fillStyle='#2a2333';ell(g,0,-24,15,15);g.fillStyle='#14101c';ell(g,0,-22,10,10);
+  g.fillStyle='#fff';ell(g,-4,-23,2.6,3.2+Math.sin(t*2)*.4);ell(g,4,-23,2.6,3.2+Math.sin(t*2)*.4);
+  g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1.2;g.beginPath();g.moveTo(-4,-19);g.lineTo(-4,-14-Math.abs(Math.sin(t))*3);g.stroke();
+  g.fillStyle='#ffffff';g.font='700 7px Poppins,sans-serif';g.textAlign='center';g.fillText('V0',0,4);
+  for(let i=0;i<4;i++){const y=10+((t*14+i*7)%14);g.fillStyle='rgba(60,40,90,'+(1-(y-10)/14)+')';ell(g,-10+i*7,y+10,3,3)}}};
+// poderes propios (además del ataque en círculo que tienen todos los jefes)
+const GUARD_POW={ent_v:{summon:'hongo_v',web:1,meteor:1},faraon:{tele:1,summon:'momia',trail:1},reina_h:{ice:1,summon:'lobo_h',meteor:1},capitan:{ranged:1,meteor:1,summon:'pirata_z'},vecino0:{tele:1,meteor:1,summon:'eco'}};
+WORLDS.forEach(w=>{const gk=w.g[0];if(!GUARD_DRAW[gk])return;[gk,gk+'_p',gk+'_m',gk+'_mp'].forEach(k=>{if(!EN[k])return;MONX[k]=GUARD_DRAW[gk];Object.assign(EN[k],GUARD_POW[gk]||{});
+ if(/_mp?$/.test(k)&&EN[k].summon)delete EN[k].summon})});// los heraldos no invocan
+window.__ocGuardPreview=()=>{const cv=document.createElement('canvas');cv.width=1000;cv.height=300;const g=cv.getContext('2d');g.fillStyle='#2a2238';g.fillRect(0,0,1000,300);
+ ['ent_v','faraon','reina_h','capitan','vecino0'].forEach((k,i)=>{const E=EN[k];g.save();g.translate(100+i*200,200);g.scale(2.4,2.4);MONX[k](g,E.col,shade(E.col,.6),performance.now()/1000);g.restore()});return cv.toDataURL()};
