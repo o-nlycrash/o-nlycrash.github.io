@@ -6319,4 +6319,4 @@ function bxPower(b,e,dmg){const d=DG,el=(BSP[b.s]||{}).el,pw=bxPw(b),p=d&&d.p;if
  else if(el==='roca'){if(Math.random()<.25)e.stun=Math.max(e.stun||0,.6*pw)}
  else if(el==='aire'){const dx=e.x-p.x,dy=e.y-p.y,dd=Math.hypot(dx,dy)||1;e.kb=.12;e.vx=dx/dd*260*Math.min(1.6,pw);e.vy=dy/dd*260*Math.min(1.6,pw)}
  else if(el==='cosmos'){if(Math.random()<.2+.05*(b.ev|0)){e.hp-=dmg;dmgNum(e.x,e.y-e.r-14,dmg,'#ffc94d')}}}
-if(/[?&]dbg/.test(location.search))window.__ocT={openXArc,openMyBarrio,openRace,openClan,openMarket,openTorneo,openFriends,drawChar,bandDraw,warFlagDraw,PG,S:()=>S,setW:b=>{WARWIN=b},RSTORY,BSTORY,GEAR,go:k=>go(k),openArmory,openChest,openBag,openBicho:id=>openBicho(id)};
+if(/[?&]dbg/.test(location.search))window.__ocT={openXArc,openMyBarrio,openRace,openClan,openMarket,openTorneo,openFriends,drawChar,bandDraw,warFlagDraw,PG,S:()=>S,setW:b=>{WARWIN=b},RSTORY,BSTORY,GEAR,go:k=>go(k),openArmory,openChest,openBag,openBicho:id=>openBicho(id),dg:()=>DG,run:i=>startRun(DUNG[i]),rzSkTick,bxPower,gearDrop,killEnemy:e=>killEnemy(e)};
