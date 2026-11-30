@@ -348,19 +348,40 @@ const joyUp=e=>{if(JOY&&JOY.id===e.pointerId)JOY=null};cv.addEventListener('poin
 /* ---------- guardado en la nube ---------- */
 let lastWrite=0, saveTimer=null, saving=null, prevPts=0;
 let dirty=false;
+// SV = lo último que el servidor ya aceptó (para no mandar más de lo que permiten las reglas en un solo guardado)
+let SV=null,saveFails=0,saveRep=0;
+function svSet(v){SV={coins:v.coins|0,paidSeen:v.paidSeen||0,cearn:v.cearn||0,cov:v.cov||0,cday:v.cday||0,pts:v.pts||0}}
 const gapNeeded=()=>Math.max(0,(S.pts>prevPts?11000:3500)-(Date.now()-lastWrite));
-function scheduleSave(){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(e=>{window.__saveErr=String(e&&e.stack||e).slice(0,600);console.warn('save',e)}),gapNeeded()+50)}
+function buildD(){return {look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),...(pgOut()?{pg:pgOut()}:{}),}}
+// copia de seguridad en este aparato: si el juego se cierra o el celular lo mata antes de guardar, se recupera al volver a entrar
+let bakT=0;
+function backupNow(){if(!registered||!uid)return;try{dayRoll();localStorage.setItem('oc-pend-'+uid,JSON.stringify({t:Date.now(),d:buildD()}));bakT=Date.now()}catch(_){}}
+function scheduleSave(){dirty=true;if(Date.now()-bakT>4000)backupNow();clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(e=>{window.__saveErr=String(e&&e.stack||e).slice(0,600);console.warn('save',e)}),gapNeeded()+50)}
+// las reglas solo aceptan hasta 600 monedas ganadas y 150 puntos por guardado: si juntaste más, se sube en partes
+function splitD(D){if(!SV)return false;let more=false;const same=D.cday===SV.cday,bE=same?SV.cearn:0,bC=same?SV.cov:0,paidD=(D.paidSeen||0)-SV.paidSeen,gain=D.coins-SV.coins-paidD;
+ if(gain>600){const dE=D.cearn-bE,dC=(D.cov||0)-bC;if(dE>=0&&dC>=0&&dE+dC===gain){const e=Math.min(dE,600),c=Math.min(dC,600-e);D.cearn=bE+e;D.cov=bC+c;D.coins=SV.coins+paidD+e+c;more=true}}
+ if(D.pts-SV.pts>150){D.pts=SV.pts+150;more=true}
+ return more}
+function saveReport(e,D){if(saveRep>=1||!uid)return;saveRep++;try{const ks=SV?Object.keys(D).filter(k=>['coins','cearn','cov','cday','paidSeen','pts'].includes(k)).map(k=>k+':'+(SV[k]??'-')+'→'+D[k]).join(' '):'sinSV';
+ addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'guardado',txt:('Error al guardar ('+(e&&e.code||'')+'): '+String(e&&e.message||e)).slice(0,600),img:'',info:('v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' · '+ks+' · nivel '+(rp().lvl)+' · fallos '+saveFails).slice(0,300),obj:'',on:'',msgs:'',t:serverTimestamp()}).catch(()=>{})}catch(_){}}
 async function doSave(){if(!registered||!uid)return;while(saving){try{await saving}catch(e){}}
  dayRoll();dirty=false;
- const D={look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),...(pgOut()?{pg:pgOut()}:{}),};
+ const D=buildD(),more=splitD(D);
  saving=updateDoc(doc(db,'players',uid),{...D,updated:serverTimestamp()})
-  .then(()=>{lastWrite=Date.now();prevPts=S.pts;try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}).catch(e=>{console.warn(e);dirty=true;try{localStorage.setItem('oc-pend-'+uid,JSON.stringify({t:Date.now(),d:D}))}catch(_){}toast('No se pudo guardar, reintentando…');if(e&&e.code==='permission-denied')getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){srvMerge(x.data());try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}}).catch(()=>{});setTimeout(scheduleSave,6000);throw e}).finally(()=>{saving=null});
+  .then(()=>{lastWrite=Date.now();prevPts=D.pts;svSet(D);saveFails=0;window.__saveErr='';if(more){dirty=true;scheduleSave()}else if(!dirty){try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}})
+  .catch(e=>{console.warn(e);dirty=true;saveFails++;backupNow();window.__saveErr=String(e&&e.code||e).slice(0,200);
+   if(saveFails===1)toast('No se pudo guardar, reintentando…');
+   if(e&&e.code==='permission-denied'){if(saveFails>=3)saveReport(e,D);getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),Math.max(lastWrite,tms(v.updated)));srvMerge(v)}}).catch(()=>{})}
+   setTimeout(scheduleSave,Math.min(30000,6000*saveFails));throw e}).finally(()=>{saving=null});
  return saving}
-// guarda ya lo pendiente (respetando el tiempo mínimo entre guardados)
+// guarda ya todo lo pendiente (respetando el tiempo mínimo entre guardados; si hay que subirlo en partes, sigue hasta terminar)
 async function flushSave(force){clearTimeout(saveTimer);while(saving){try{await saving}catch(e){}}if(!dirty&&!force)return;
- const w=gapNeeded();if(w>0)await new Promise(r=>setTimeout(r,w+80));await doSave()}
+ let n=0;do{clearTimeout(saveTimer);const w=gapNeeded();if(w>0)await new Promise(r=>setTimeout(r,w+80));await doSave()}while(dirty&&++n<8)}
+// al salir del juego, cambiar de app o apagar la pantalla: copia en el aparato + intento de guardar
+function onLeave(){if(!registered||!uid)return;if(dirty||saving)backupNow();if(dirty&&!saving){clearTimeout(saveTimer);if(gapNeeded()<=0)doSave().catch(()=>{});else scheduleSave()}}
+addEventListener('pagehide',onLeave);document.addEventListener('visibilitychange',()=>{if(document.hidden)onLeave()});
 
-// si un guardado falló (sin internet, recarga, actualización), lo que no se subió queda en este aparato y se vuelve a intentar al entrar
+// si un guardado falló o el juego se cerró antes de guardar, lo que no se subió queda en este aparato y se vuelve a intentar al entrar
 function pendRestore(v){try{const p=JSON.parse(localStorage.getItem('oc-pend-'+uid)||'null');if(!p||!p.d)return;const srv=tms(v.updated);
  if(p.t<=srv||Date.now()-p.t>3*86400000){localStorage.removeItem('oc-pend-'+uid);return}
  const d=p.d;for(const k in d){if(k==='rpg')S.rpg=d.rpg;else S[k]=d[k]}if(d.pg)pgLoad(d.pg);srvMerge(v);setTimeout(()=>{scheduleSave();toast('💾 Recuperamos tu progreso que no se había guardado')},2500)}catch(e){}}
@@ -2979,7 +3000,7 @@ fetch('events.json',{cache:'no-store'}).then(r=>r.json()).then(e=>{EVENT=e;if(mo
 auth.authStateReady().then(()=>{if(!auth.currentUser)return signInAnonymously(auth)}).catch(e=>{$('#load').textContent='No se pudo conectar. Revisa tu internet y recarga la página.'});
 $('#b-login').onclick=()=>{snd();openLogin()};
 onAuthStateChanged(auth,async u=>{if(!u)return;uid=u.uid;
- try{const d=await getDoc(doc(db,'players',uid));if(d.exists()){const v=d.data();registered=true;pgLoad(v.pg);sorryCreated=v.created&&v.created.seconds?v.created.seconds*1000:0;Object.assign(S,{pvp:v.pvp||null,name:v.name,look:v.look,barrio:v.barrio,coins:v.coins,owned:v.owned,pts:v.pts,best:v.best,stats:v.stats||{pot:0,pun:0,ref:0},energy:v.energy??5,eday:v.eday||'',furn:v.furn||[],pet:v.pet||null,fam:v.fam||'',rpg:v.rpg||null,loot:v.loot||{},cday:v.cday||0,cearn:v.cearn||0,cov:v.cov||0,paidSeen:v.paidSeen||0,prem:v.prem||[],st:v.st||{},tit:v.tit||'',veh:v.veh||[],vh:v.vh||'',rd:v.rd||{},pxp:v.pxp||0,pcl:v.pcl||[],cp:v.cp||[],cpo:v.cpo||'',cpo0:v.cpo||'',afk:v.afk||'',tr:v.tr||'',tr0:v.tr||'',job:v.job||'',jx:v.jx||{},pacc:v.pacc||[],bichos:v.bichos||[],buddy:v.buddy||'',nets:v.nets||0,dex:v.dex||[],plot:v.plot||''});pendRestore(v);if(S.look.sex===undefined)S.look.sex=0;prevPts=S.pts;watchPaid();if(isSaved())checkPayments();if(/[?&]pago=ok/.test(location.search)){setTimeout(()=>toast('⏳ Revisando tu pago… tus monedas llegan en unos segundos'),1200);history.replaceState(null,'',location.pathname)}else if(/[?&]pago=cancelado/.test(location.search)){setTimeout(()=>toast('Pago cancelado. No se cobró nada'),1200);history.replaceState(null,'',location.pathname)}
+ try{const d=await getDoc(doc(db,'players',uid));if(d.exists()){const v=d.data();registered=true;pgLoad(v.pg);sorryCreated=v.created&&v.created.seconds?v.created.seconds*1000:0;Object.assign(S,{pvp:v.pvp||null,name:v.name,look:v.look,barrio:v.barrio,coins:v.coins,owned:v.owned,pts:v.pts,best:v.best,stats:v.stats||{pot:0,pun:0,ref:0},energy:v.energy??5,eday:v.eday||'',furn:v.furn||[],pet:v.pet||null,fam:v.fam||'',rpg:v.rpg||null,loot:v.loot||{},cday:v.cday||0,cearn:v.cearn||0,cov:v.cov||0,paidSeen:v.paidSeen||0,prem:v.prem||[],st:v.st||{},tit:v.tit||'',veh:v.veh||[],vh:v.vh||'',rd:v.rd||{},pxp:v.pxp||0,pcl:v.pcl||[],cp:v.cp||[],cpo:v.cpo||'',cpo0:v.cpo||'',afk:v.afk||'',tr:v.tr||'',tr0:v.tr||'',job:v.job||'',jx:v.jx||{},pacc:v.pacc||[],bichos:v.bichos||[],buddy:v.buddy||'',nets:v.nets||0,dex:v.dex||[],plot:v.plot||''});svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),tms(v.updated));pendRestore(v);if(S.look.sex===undefined)S.look.sex=0;prevPts=S.pts;watchPaid();if(isSaved())checkPayments();if(/[?&]pago=ok/.test(location.search)){setTimeout(()=>toast('⏳ Revisando tu pago… tus monedas llegan en unos segundos'),1200);history.replaceState(null,'',location.pathname)}else if(/[?&]pago=cancelado/.test(location.search)){setTimeout(()=>toast('Pago cancelado. No se cobró nada'),1200);history.replaceState(null,'',location.pathname)}
    $('#b-cont').style.display='block';$('#b-cont').textContent='Seguir como '+v.name;$('#b-start').style.display='none'}}catch(e){console.warn(e)}
  $('#load').hidden=true;loadNeighbors()});
 
@@ -3489,7 +3510,7 @@ function srvMerge(v){if(!v)return;const U=(a,b)=>{const r=(a||[]).slice();(b||[]
 // ---------- si sale una versión nueva del juego, se actualiza sola (evita jugar con una versión vieja guardada en caché) ----------
 (()=>{let mine=0;try{mine=+new URL(import.meta.url).searchParams.get('v')||0}catch(e){}if(!mine)return;let asked=0;
  const check=async()=>{try{const h=await fetch('index.html?'+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/game\.js\?v=(\d+)/);const v=m?+m[1]:0;if(v>mine&&!asked){asked=1;
-   const go=()=>{if(DG||M.classList.contains('on')||FUT){setTimeout(go,3000);return}toast('🔄 Hay una versión nueva del juego, actualizando…');setTimeout(()=>{try{doSave&&doSave().catch(()=>{})}catch(e){}setTimeout(()=>location.replace(location.pathname+'?v='+v),1200)},1500)};go()}}catch(e){}};
+   const go=()=>{if(DG||M.classList.contains('on')||FUT){setTimeout(go,3000);return}toast('🔄 Hay una versión nueva del juego, guardando y actualizando…');(async()=>{backupNow();try{await Promise.race([flushSave(),new Promise(r=>setTimeout(r,25000))])}catch(e){}backupNow();setTimeout(()=>location.replace(location.pathname+'?v='+v),600)})()};go()}}catch(e){}};
  setTimeout(check,8000);setInterval(check,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
 // en tu casa la ciudad de atrás queda tapada
 (()=>{const st=document.createElement('style');st.textContent='#modal:has(#room){background:rgba(10,5,18,.94)}';document.head.append(st)})();
