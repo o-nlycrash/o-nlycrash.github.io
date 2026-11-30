@@ -6171,27 +6171,27 @@ const BSTORY={
   {talk:['Se comen las raíces y dejan la tierra gris, sin vida.','Hay que sacarlos a todos. Uno por uno, sin prisa pero sin pausa.'],task:['k',60],done:['La tierra ya huele a tierra otra vez. Eso es buena señal.']},
   {talk:['Los que mandan a esos bichos son sus jefes. Siempre es así.','Ve por ellos. Aquí te espero con un cafecito.'],task:['b',2],done:['¡Ah, qué gusto! La Colina vuelve a estar en paz.','Te tejí esta bufanda verde con lana de la colina.','Tranquilos… hasta que pierden. Y hoy no perdimos. 🌱']}]}};
 const RSTORY={
- soul:{npc:'Seráfica',L:{skin:0,shirt:0,hair:7,hcol:4,acc:'none',sex:1},ch:[
+ soul:{npc:'Seráfica',L:{skin:0,shirt:0,hair:7,hcol:4,acc:'none',sex:1,rz:'soul',rst:3},ch:[
   {talk:['Tu luz es pequeña todavía, pequeño Soul.','Los Soul nacimos del primer amanecer de la ciudad. El Vacío nos teme… y nos busca.','Demuestra que tu luz no se apaga: gana dos mazmorras.'],task:['w',2],done:['Brillaste. Poquito, pero brillaste.']},
   {talk:['Ahora aprende a proteger. Cada monstruo que cae es una sombra menos.'],task:['k',60],done:['Tus alas crecen cuando proteges a otros. ¿Lo sentiste?']},
   {talk:['Último paso: enfrenta a los que mandan a las sombras.'],task:['b',2],done:['Ya eres un Soul de verdad.','Elige tu camino: la Luz que protege… o la Sombra que pelea.']}]},
- demonio:{npc:'Azmodín',L:{skin:4,shirt:5,hair:2,hcol:3,acc:'none',sex:0},ch:[
+ demonio:{npc:'Azmodín',L:{skin:4,shirt:5,hair:2,hcol:3,acc:'none',sex:0,rz:'demonio',rst:3},ch:[
   {talk:['Je. Otro diablillo que cree que con dos cuernitos ya asusta.','Los Demonios fuimos los primeros en entrar al Vacío… y los únicos que salimos.','Gana dos mazmorras y hablamos.'],task:['w',2],done:['Nada mal. Huele a azufre del bueno.']},
   {talk:['El fuego se alimenta de pelea. Mucha pelea.'],task:['k',60],done:['¡Ja! Tu cola ya se mueve sola. Eso es instinto.']},
   {talk:['Ahora los jefes. Un Demonio no le tiene miedo a nada… ni al Vecino 0.'],task:['b',2],done:['Respeto ganado, hermano.','Elige: Infernal, puro fuego, o Abismal, rápido como la sombra.']}]},
- elfo:{npc:'Lirael',L:{skin:0,shirt:4,hair:6,hcol:5,acc:'flor',sex:1},ch:[
+ elfo:{npc:'Lirael',L:{skin:0,shirt:4,hair:6,hcol:5,acc:'flor',sex:1,rz:'elfo',rst:3},ch:[
   {talk:['Los árboles me hablaron de ti.','Los Elfos cuidamos el bosque desde antes de que existiera la ciudad. Y el Vacío lo está secando.','Gana dos mazmorras. Rápido, como el viento.'],task:['w',2],done:['Tus orejas ya escuchan mejor, ¿verdad?']},
   {talk:['Cada criatura del Vacío que cae devuelve un poco de vida al bosque.'],task:['k',60],done:['Mira: un brote nuevo, justo donde peleaste.']},
   {talk:['Los jefes guardan las raíces robadas. Recupéralas.'],task:['b',2],done:['El bosque te reconoce como uno de los suyos.','Elige tu rama: el camino que más se parezca a ti.']}]},
- bestia:{npc:'Grakk',L:{skin:3,shirt:2,hair:1,hcol:0,acc:'none',sex:0},ch:[
+ bestia:{npc:'Grakk',L:{skin:3,shirt:2,hair:1,hcol:0,acc:'none',sex:0,rz:'bestia',rst:3},ch:[
   {talk:['GRRR. Tú. Bestia nueva.','Bestias no hablan mucho. Bestias pelean.','Gana dos mazmorras.'],task:['w',2],done:['Bien. Hueles a pelea.']},
   {talk:['Manada fuerte cuando caza mucho. Caza.'],task:['k',60],done:['GRRR. Bien. Muy bien.']},
   {talk:['Jefes. Ve. Muerde.'],task:['b',2],done:['Ahora eres manada.','Elige tu instinto.']}]},
- cyborg:{npc:'Unidad K-7',L:{skin:5,shirt:6,hair:0,hcol:1,acc:'lentes',sex:0},ch:[
+ cyborg:{npc:'Unidad K-7',L:{skin:5,shirt:6,hair:0,hcol:1,acc:'lentes',sex:0,rz:'cyborg',rst:3},ch:[
   {talk:['ESCANEANDO… Cyborg detectado. Versión: principiante.','Los Cyborg fuimos construidos para medir el Vacío. Nadie esperaba que también tuviéramos que pelearlo.','Instrucción: completar 2 mazmorras.'],task:['w',2],done:['Datos recibidos. Rendimiento: aceptable.']},
   {talk:['Recolectar más datos de combate. Muestra requerida: 60 enemigos.'],task:['k',60],done:['Actualización instalada. Tu blindaje es 12% más bonito.']},
   {talk:['Objetivo final: unidades jefe. Cantidad: 2.'],task:['b',2],done:['Protocolo de origen completo.','Selecciona tu modelo final.']}]},
- draco:{npc:'Ignara',L:{skin:2,shirt:1,hair:3,hcol:2,acc:'none',sex:1},ch:[
+ draco:{npc:'Ignara',L:{skin:2,shirt:1,hair:3,hcol:2,acc:'none',sex:1,rz:'draco',rst:3},ch:[
   {talk:['Escamas nuevas… qué tierno.','Los Dracónidos venimos de los dragones que cuidaban la ciudad antes que nadie.','Gana dos mazmorras y te cuento el resto.'],task:['w',2],done:['Tus ojos ya brillan como los nuestros.']},
   {talk:['Un dragón no duda. Pega donde duele.'],task:['k',60],done:['¿Sientes el calor en el pecho? Es tu aliento de dragón despertando.']},
   {talk:['Los jefes del Vacío robaron nuestro último huevo. Recupera el honor.'],task:['b',2],done:['Ahora sí eres un Dracónido.','Elige tu linaje.']}]}};
@@ -6245,3 +6245,4 @@ function rzSkTick(dt){const d=DG;if(!d||d.state!=='play'||!d.p||d.pb||(d.D&&d.D.
  if(fired){d.rzc=K[3];dmgNum(p.x,p.y-95,K[0]+' '+K[1],'#ffe27a');snd(rz==='cyborg'?900:rz==='soul'?1040:320,.12,rz==='demonio'||rz==='draco'?'sawtooth':'triangle',.05)}else d.rzc=.5}
 {const _du=dgUpdate;dgUpdate=function(dt){_du(dt);try{rzSkTick(dt)}catch(e){}}}
 setTimeout(function bInit(){if(uid&&rdb&&S&&S.name){warWinLoad();setInterval(warWinLoad,3600000)}else setTimeout(bInit,4000)},5000);
+if(/[?&]dbg/.test(location.search))window.__ocT={openXArc,openMyBarrio,openRace,openClan,openMarket,openTorneo,openFriends,drawChar,bandDraw,warFlagDraw,PG,S:()=>S,setW:b=>{WARWIN=b},RSTORY,BSTORY};
