@@ -5420,6 +5420,7 @@ function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g
  if(tab==='inicio')h+=R('🎯','Tu primera misión','Al crear tu personaje te mandamos directo a las Cloacas: vence a la Reina y ganas 150 monedas para tu primera arma (la Daga, en la Armería). Después de esa primera victoria (o al llegar a nivel 3) te pedimos guardar tu cuenta con Google o correo, para que nunca pierdas lo que ganes.')
   +R('⚡','Tu poder','En Mazmorras ves "Tu poder" y cada mazmorra muestra el poder que recomienda. Sube con mejor arma, armadura, nivel y puntos. Si sale en rojo, mejora tu equipo antes de entrar: los niveles solos ya no alcanzan.')
   +R('🤝','Invita a tus amigos','En Más → Invita a tus amigos tienes tu link. Cuando tu amigo llegue a nivel 5: tú ganas 500 monedas + XP y él 300 monedas + un huevo. Con 5 amigos ganas el título Reclutador y con 10, Leyenda del barrio.')
+  +R('✨','Tus bonificaciones','Arriba a la izquierda de la ciudad ves, en transparente, los bonos que tienes activos: XP doble, VIP, entrenamiento, cama, fiesta y mascota feliz, con el tiempo que les queda. Tócalo para ver qué hace cada uno.')
   +R('🏠','Tu casa te ayuda','En tu casa toca "Usar mi casa": 🛏️ dormir en tu cama (+15% de vida en mazmorras por 30 min), 🎯 entrenar con el Muñeco (+8% de daño por 30 min), 🧪 la Mesa de alquimia (2 pociones gratis al día) y 🔨 el Yunque para mejorar tus armaduras hasta +5. Cada uno se usa cada 8 horas (la alquimia, una vez al día). El Muñeco, el Yunque y la Mesa de alquimia duran 30 días si los compras con monedas (se renuevan en Muebles), o para siempre con el Taller permanente (US$4.99).')
   +R('🏡','Casa más grande','Agranda tu casa a Grande (10×12) por 8,000 monedas, por 30 días (se renueva con monedas), o a Mansión (12×14) para siempre por US$5.99, para meter hasta 80 muebles. Si la Grande vence, los muebles que no caben vuelven a tu inventario.')
   +R('🎉','Fiestas','Haz una fiesta en tu casa (300 monedas): se avisa en el chat y quien te visite gana +5% de XP por 1 hora, igual que tú.')
@@ -6325,3 +6326,18 @@ if(/[?&]dbg/.test(location.search))window.__ocT={openXArc,openMyBarrio,openRace,
 setTimeout(async()=>{try{if(!rdb||!uid||Math.random()>.35)return;const lim=Date.now()-2*864e5;
  const sn=await rGet(rQuery(rRef(rdb,'chat/global'),rLimitFirst(40)));const v=sn.val()||{};let n=0;
  for(const [k,m] of Object.entries(v)){if(m&&(m.t||0)<lim&&n<40){n++;rRemove(rRef(rdb,'chat/global/'+k)).catch(()=>{})}}}catch(e){}},45000);
+
+/* ======================= v93: PANEL DE BONIFICACIONES ACTIVAS ======================= */
+(()=>{const el=document.createElement('div');el.id='h-bonos';
+ el.style.cssText='position:absolute;left:10px;top:calc(max(10px,env(safe-area-inset-top)) + 96px);z-index:5;display:none;flex-direction:column;gap:3px;pointer-events:auto;cursor:pointer;max-width:46vw';
+ const app=$('#app')||document.body;app.append(el);let big=0;el.onclick=()=>{big=!big;draw()};
+ const list=()=>{const n=Date.now(),L=[];
+  try{if(boostOn())L.push(['⚡','XP x2',hms((boostEnd()-n)/1000),'Toda la XP cuenta doble y el pase avanza 50% más rápido']) }catch(e){}
+  try{if(vipOn())L.push(['👑','VIP',Math.ceil((vipEnd()-n)/864e5)+' días','+10% XP, 1 entrada difícil extra y 3 gemas diarias'])}catch(e){}
+  try{const x=XH();if(n-(x.tb||0)<BUFT)L.push(['🎯','+8% daño',Math.ceil((BUFT-(n-x.tb))/60e3)+' min','Entrenaste con el muñeco de tu casa']);
+   if(n-(x.sb||0)<BUFT)L.push(['🛏️','+15% vida',Math.ceil((BUFT-(n-x.sb))/60e3)+' min','Dormiste en tu cama']);
+   if(n<(x.pb||0))L.push(['🎉','+5% XP',Math.ceil(((x.pb||0)-n)/60e3)+' min','Bono de fiesta'])}catch(e){}
+  try{if(petHappy())L.push(['🐾','+5% monedas','','Tu mascota está feliz y bien alimentada'])}catch(e){}
+  return L};
+ function draw(){const L=list();el.innerHTML=L.map(([ic,t,tm,d])=>'<div style="background:rgba(20,12,32,.5);color:rgba(255,255,255,.88);border-radius:10px;padding:3px 8px;font:700 11px Poppins,sans-serif;white-space:'+(big?'normal':'nowrap')+';backdrop-filter:blur(2px)">'+ic+' '+t+(tm?' <span style="opacity:.7;font-weight:600">· '+tm+'</span>':'')+(big?'<div style="font-weight:500;opacity:.75;font-size:10px">'+d+'</div>':'')+'</div>').join('');return L.length}
+ setInterval(()=>{const ok=registered&&mode==='city'&&!DG&&!M.classList.contains('on')&&uiPref('bonos');if(!ok){el.style.display='none';return}el.style.display=draw()?'flex':'none'},1000)})();
