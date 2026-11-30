@@ -93,7 +93,7 @@ service cloud.firestore {
         && (!paccBuy || paccOk(n.get('pacc', []), o.get('pacc', []), spent))
         && (!netBuy || netsOk(n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0), spent))
         && (!fBuy || (ofu.size() == 0 && nf == ['cama','planta','silla'])
-            || (grewOne(nf, ofu) && spent >= {'cama':120,'sillon':90,'mesa':60,'silla':30,'tele':180,'planta':45,'alfombra':75,'lampara':60,'estante':105,'refri':150,'consola':400,'pecera':450,'neon':600,'dj':2000,'trofeo':1500,'jacuzzi':2800,'trono':5000,'cactus':140,'cuadro':350,'reloj':650,'arbolito':800,'sofagrande':900,'tocadiscos':950,'hamaca':1200,'arcade':1800,'chimenea':2200,'billar':3000,'piano':3500,'cohete':4200,'comedero':150,'camamasc':250,'tina':300,'juguetes':200}[nf[nf.size() - 1]]))
+            || (grewOne(nf, ofu) && spent >= {'cama':120,'sillon':90,'mesa':60,'silla':30,'tele':180,'planta':45,'alfombra':75,'lampara':60,'estante':105,'refri':150,'consola':400,'pecera':450,'neon':600,'dj':2000,'trofeo':1500,'jacuzzi':2800,'trono':5000,'cactus':140,'cuadro':350,'reloj':650,'arbolito':800,'sofagrande':900,'tocadiscos':950,'hamaca':1200,'arcade':1800,'chimenea':2200,'billar':3000,'piano':3500,'cohete':4200,'comedero':150,'camamasc':250,'tina':300,'juguetes':200,'muneco':3000,'yunque':6000,'alquimia':4000}[nf[nf.size() - 1]]))
         && (!petBuy || spent >= 500)
         && (!famNew || spent >= 200
             || get(/databases/$(database)/documents/families/$(n.fam)).data.owner != request.auth.uid);
@@ -405,15 +405,18 @@ service cloud.firestore {
       allow read: if true;
       allow delete: if signedIn() && request.auth.uid == owner;
       allow create: if signedIn() && request.auth.uid == owner
-        && request.resource.data.keys().hasOnly(['owner','name','items','open','likes','pet','updated'])
+        && request.resource.data.keys().hasOnly(['owner','name','items','open','likes','pet','updated','sz','party'])
         && request.resource.data.owner == owner && request.resource.data.likes == 0
-        && request.resource.data.items is list && request.resource.data.items.size() <= 40
+        && request.resource.data.items is list && request.resource.data.items.size() <= 80
         && request.resource.data.open is bool && validPet(request.resource.data.get('pet', null))
         && request.resource.data.name is string && request.resource.data.name.size() <= 14;
       allow update: if signedIn() && (
         (request.auth.uid == owner
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items','open','pet','updated'])
-          && request.resource.data.items is list && request.resource.data.items.size() <= 40
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items','open','pet','updated','sz','party'])
+          && request.resource.data.get('sz', 1) in [1, 2, 3] && request.resource.data.get('sz', 1) >= resource.data.get('sz', 1)
+          && (request.resource.data.get('sz', 1) < 3 || 'casa_xl' in get(/databases/$(database)/documents/players/$(owner)).data.get('prem', []))
+          && (request.resource.data.get('party', 0) is int)
+          && request.resource.data.items is list && request.resource.data.items.size() <= 80
           && request.resource.data.open is bool && validPet(request.resource.data.get('pet', null)))
         || (request.auth.uid != owner
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])

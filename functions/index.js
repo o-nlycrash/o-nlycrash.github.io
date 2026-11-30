@@ -35,6 +35,8 @@ const PACKS = {
   apoyo1: { coins: 0, cents: 199, name: "Apoyo al creador (pequeño)", item: "apoyo", repeat: true, muro: 199 },
   apoyo5: { coins: 0, cents: 499, name: "Apoyo al creador (mediano)", item: "apoyo", repeat: true, muro: 499 },
   apoyo10: { coins: 0, cents: 999, name: "Apoyo al creador (grande)", item: "apoyo", repeat: true, muro: 999 },
+  // casa: tamaño mansión (12×14)
+  casa_xl: { coins: 0, cents: 199, name: "Mansión (casa más grande)", item: "casa_xl" },
   // estelas de temporada: cada semana se vende una distinta (lim = semana % 4)
   tr_nieve: { coins: 0, cents: 199, name: "Estela de nieve (temporada)", item: "tr_nieve", lim: 0 },
   tr_regalo: { coins: 0, cents: 199, name: "Estela de regalos (temporada)", item: "tr_regalo", lim: 1 },
