@@ -4995,7 +4995,7 @@ function batFx(g,h,t){const q=Math.min(1,(t-h.t)/450),C=ELFX[h.el]||['#ffffff','
 
 /* ======================= SET DEL VACÍO (apariencias nuevas) ======================= */
 // se activan cuando estén publicadas las reglas de Firebase que permiten guardarlas
-const ACCV_ON=false;
+const ACCV_ON=true;
 const ACCV=[['coronahojas','Corona de hojas',900,''],['capuchav','Capucha del Vacío',1500,''],['coronahielo','Corona de hielo',2000,''],['tocadofar','Tocado del faraón',2200,''],['loro','Loro en el hombro',2500,''],['halov0','Aro del Vecino 0',3500,'']];
 if(ACCV_ON)ACC.push(...ACCV);
 function drawAccV(c,A,hy,ex,dir,t,hc){
