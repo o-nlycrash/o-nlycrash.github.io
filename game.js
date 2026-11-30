@@ -1863,9 +1863,9 @@ const hasPass=()=>(S.prem||[]).includes('pase1');
 function openPass(){const t=passTier(),cl=S.pcl||[],k=t>=PASS_T?1:((S.pxp||0)%PASS_XP)/PASS_XP,left=t>=PASS_T?0:PASS_XP-((S.pxp||0)%PASS_XP),prem=hasPass();
  const nxt=(()=>{for(let i=t+1;i<=PASS_T;i++){const v=PASS.p[i]!==undefined&&typeof PASS.p[i]!=='number'?PASS.p[i]:null;if(v)return[i,v]}return null})();
  const canClaim=(tr,i)=>{const v=PASS[tr][i];return v!==undefined&&i<=t&&(tr==='f'||prem)&&!cl.includes(tr+i)};const pend=[...Array(PASS_T)].reduce((a,_,i)=>a+(canClaim('f',i+1)?1:0)+(canClaim('p',i+1)?1:0),0);
- const nm=v=>typeof v==='number'?v+' monedas':(PASSACC[v]||TRAIL[v]||[v])[0];
+ const nm=v=>passInfo(v).n;
  const card=(tr,i)=>{const v=PASS[tr][i];if(v===undefined)return '<div class="pz-c pz-e"></div>';const id=tr+i,done=cl.includes(id),ok=canClaim(tr,i),lock=!done&&!ok;
-  const big=typeof v!=='number';const inner=typeof v==='number'?'<div class="pz-ic">🪙</div><div class="pz-v">'+v+'</div>':(TRAIL[v]?'<canvas class="pz-cv" data-tr="'+v+'" width="120" height="120"></canvas>':'<canvas class="pz-cv" data-acc="'+v+'" width="120" height="120"></canvas>')+'<div class="pz-n">'+esc(nm(v))+'</div>';
+  const PI=passInfo(v),big=PI.k!=='c';const inner=PI.k==='c'?'<div class="pz-ic">🪙</div><div class="pz-v">'+v+'</div>':PI.k==='b'?'<canvas class="pz-cv" data-bx="'+PI.id+'" data-sh="'+(PI.sh?1:0)+'" width="120" height="120"></canvas><div class="pz-n">'+esc(PI.n)+'</div>':PI.e?'<div class="pz-ic">'+PI.e+'</div><div class="pz-n">'+esc(PI.n)+'</div>':(TRAIL[v]?'<canvas class="pz-cv" data-tr="'+v+'" width="120" height="120"></canvas>':'<canvas class="pz-cv" data-acc="'+v+'" width="120" height="120"></canvas>')+'<div class="pz-n">'+esc(nm(v))+'</div>';
   return '<button class="pz-c'+(tr==='p'?' pz-p':'')+(big?' pz-big':'')+(done?' pz-done':ok?' pz-ok':' pz-lock')+'" data-c="'+id+'" '+(lock||done?'data-x="1"':'')+'>'+inner+(done?'<div class="pz-st">✓</div>':ok?'<div class="pz-st pz-go">¡Reclamar!</div>':tr==='p'&&!prem?'<div class="pz-st">💎</div>':'<div class="pz-st">🔒</div>')+'</button>'};
  let cols='';for(let i=1;i<=PASS_T;i++)cols+='<div class="pz-col'+(i===t+1?' pz-now':'')+'" data-i="'+i+'"><div class="pz-lv'+(i<=t?' pz-lvok':'')+'">'+i+'</div>'+card('f',i)+card('p',i)+'</div>';
  open('<span class="tag" style="background:linear-gradient(90deg,#ff4fd8,#59a7ff);color:#fff">🎟️ TEMPORADA 1 · NEÓN</span>'
@@ -1873,33 +1873,34 @@ function openPass(){const t=passTier(),cl=S.pcl||[],k=t>=PASS_T?1:((S.pxp||0)%PA
   +'<div class="pz-bar"><i style="width:'+Math.round(k*100)+'%"></i></div><div style="font-size:12px;margin-top:4px">'+(t>=PASS_T?'🏆 ¡Pase completo!':'Faltan <b>'+left+'</b> puntos para el nivel '+(t+1))+'</div></div>'
   +(nxt?'<div class="pz-next"><canvas class="pz-cv" '+(TRAIL[nxt[1]]?'data-tr':'data-acc')+'="'+nxt[1]+'" width="120" height="120"></canvas><div style="font-size:10px">Nivel '+nxt[0]+'</div></div>':'')+'</div>'
   +(pend?'<div class="pz-pend">🎁 Tienes <b>'+pend+'</b> premio'+(pend>1?'s':'')+' por reclamar</div>':'')
-  +(prem?'<p style="color:var(--gold);font-weight:800;text-align:center;margin:6px 0">💎 Tienes el pase premium</p>':'<div class="pz-buy"><div style="font:800 14px Poppins">💎 Pase premium</div><div style="display:flex;gap:4px;justify-content:center;margin:6px 0">'+Object.keys(PASSACC).concat(['pase_estela','pase_llamas']).map(a=>'<canvas class="pz-cv" '+(TRAIL[a]?'data-tr':'data-acc')+'="'+a+'" width="96" height="96" style="width:44px;height:44px"></canvas>').join('')+'</div><div class="soft" style="font-size:12px">5 accesorios y 2 estelas exclusivas que no se venden en otro lado + más monedas. Se paga una vez por temporada.</div><button class="btn" id="ps-buy" style="width:100%;margin-top:8px;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">Desbloquear premium · US$4.99</button></div>')
+  +(prem?'<p style="color:var(--gold);font-weight:800;text-align:center;margin:6px 0">💎 Tienes el pase premium</p>':'<div class="pz-buy"><div style="font:800 14px Poppins">💎 Pase premium</div><div style="display:flex;gap:4px;justify-content:center;margin:6px 0">'+'<canvas class="pz-cv" data-bx="neoncito" data-sh="1" width="96" height="96" style="width:44px;height:44px"></canvas>'+Object.keys(PASSACC).concat(['pase_estela','pase_llamas']).map(a=>'<canvas class="pz-cv" '+(TRAIL[a]?'data-tr':'data-acc')+'="'+a+'" width="96" height="96" style="width:44px;height:44px"></canvas>').join('')+'</div><div class="soft" style="font-size:12px">Exclusivo de la Temporada 1: <b>Neoncito</b> (bicho que no sale en ningún otro lado, también en versión ✨ brillante), el título <b>💎 Neón T1</b>, 5 accesorios y 2 estelas que no se venden + golosinas, huevos y 1,000 monedas. Se paga una vez por temporada.</div><button class="btn" id="ps-buy" style="width:100%;margin-top:8px;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">Desbloquear premium · US$4.99</button></div>')
   +'<div class="pz-rows"><span>Gratis</span><span>💎 Premium</span></div><div class="pz-track" id="ps-l">'+cols+'</div>');
  const L=$('#ps-l');{const now=L.querySelector('.pz-now');if(now)L.scrollLeft=Math.max(0,now.offsetLeft-60)}
  passPreviews();
  L.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const id=b.dataset.c,tr=id[0],i=+id.slice(1),v=PASS[tr][i];
   if(b.dataset.x){if(cl.includes(id))return;toast(tr==='p'&&!prem?'💎 Es del pase premium':'🔒 Se desbloquea en el nivel '+i+' del pase');return}
   if(typeof v==='number'){S.pcl=(S.pcl||[]).concat([id]);prize(v,'pase de temporada');passClaimFx(v,()=>openPass())}
+  else if(/^[gbet]:/.test(v)){S.pcl=(S.pcl||[]).concat([id]);passGrant(v);scheduleSave();passClaimFx(v,()=>openPass())}
   else buy(0,()=>{S.pcl=(S.pcl||[]).concat([id]);if(!has(v))S.owned=S.owned.concat([v]);if(TRAIL[v])S.tr=v;else S.look.acc=v},'').then(ok=>{if(ok)passClaimFx(v,()=>openPass());else openPass()})};
  const bb=$('#ps-buy');if(bb)bb.onclick=()=>buyPack('pase1',bb)}
 // dibuja los premios del pase (personaje con el accesorio o con la estela) y los anima mientras la ventana esté abierta
 function passPreviews(){const L=[...document.querySelectorAll('.pz-cv')];if(!L.length)return;const base=Object.assign({},S.look||{},{sk:''});
  const lp=now=>{if(!L.some(c=>c.isConnected))return;const t=now/1000;L.forEach(c=>{if(!c.isConnected)return;const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
   const gl=g.createRadialGradient(W/2,H*.55,4,W/2,H*.55,W*.5);gl.addColorStop(0,'rgba(255,79,216,.35)');gl.addColorStop(1,'rgba(89,167,255,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
-  if(c.dataset.tr){const e=(TRAIL[c.dataset.tr]||['','✨'])[1];g.font=Math.round(W*.16)+'px sans-serif';g.textAlign='center';for(let i=0;i<6;i++){const a=t*1.6+i*1.05,r=W*.34;g.globalAlpha=.5+.5*Math.sin(t*3+i);g.fillText(e,W/2+Math.cos(a)*r,H*.6+Math.sin(a)*r*.5)}g.globalAlpha=1}
+  if(c.dataset.bx){try{drawBicho(g,BSP[c.dataset.bx],W/2,H-14,W/90,t,c.dataset.sh==='1')}catch(e){}return}if(c.dataset.tr){const e=(TRAIL[c.dataset.tr]||['','✨'])[1];g.font=Math.round(W*.16)+'px sans-serif';g.textAlign='center';for(let i=0;i<6;i++){const a=t*1.6+i*1.05,r=W*.34;g.globalAlpha=.5+.5*Math.sin(t*3+i);g.fillText(e,W/2+Math.cos(a)*r,H*.6+Math.sin(a)*r*.5)}g.globalAlpha=1}
   try{drawChar(g,W/2,H-8,W/52,Object.assign({},base,c.dataset.acc?{acc:c.dataset.acc}:{}),t+0.001,0,1,'',0)}catch(e){}})
   requestAnimationFrame(lp)};requestAnimationFrame(lp)}
 // animación al reclamar un premio del pase
 function passClaimFx(v,after){const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:9200;background:rgba(10,5,18,.75);display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer';
- const isC=typeof v==='number',nm=isC?v+' monedas':(PASSACC[v]||TRAIL[v]||[v])[0];
+ const PI=passInfo(v),isC=PI.k==='c'||!!PI.e,nm=PI.n;
  w.innerHTML='<div style="position:relative;width:240px;height:240px"><div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,79,216,.0),rgba(255,79,216,.55),rgba(89,167,255,0),rgba(255,201,77,.55),rgba(255,79,216,0));animation:pzSpin 3s linear infinite"></div>'
-  +(isC?'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;animation:pzPop .6s cubic-bezier(.2,1.6,.4,1)">🪙</div>':'<canvas id="pz-fx" width="240" height="240" style="position:absolute;inset:0;animation:pzPop .6s cubic-bezier(.2,1.6,.4,1)"></canvas>')+'</div>'
+  +(isC?'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;animation:pzPop .6s cubic-bezier(.2,1.6,.4,1)">'+(PI.e||'🪙')+'</div>':'<canvas id="pz-fx" width="240" height="240" style="position:absolute;inset:0;animation:pzPop .6s cubic-bezier(.2,1.6,.4,1)"></canvas>')+'</div>'
   +'<div style="font:900 14px Poppins;letter-spacing:3px;color:#ff9ff0;margin-top:6px">¡PREMIO DEL PASE!</div><div style="font:900 26px Poppins;color:#ffc94d;text-shadow:0 0 18px rgba(255,201,77,.7)">'+esc(nm)+'</div><div style="font:600 12px Poppins;color:#fff;opacity:.7;margin-top:10px">Toca para seguir</div>';
  document.body.append(w);[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>snd(f,.15,'triangle',.06),i*90));
- if(!isC){const c=w.querySelector('#pz-fx'),g=c.getContext('2d');const base=Object.assign({},S.look||{},{sk:''});const lp=now=>{if(!c.isConnected)return;const t=now/1000;g.clearRect(0,0,240,240);if(TRAIL[v]){g.font='26px sans-serif';g.textAlign='center';for(let i=0;i<8;i++){const a=t*1.8+i*.8;g.fillText(TRAIL[v][1],120+Math.cos(a)*80,150+Math.sin(a)*40)}}try{drawChar(g,120,226,3.4,Object.assign({},base,TRAIL[v]?{}:{acc:v}),t+.001,0,1,'',0)}catch(e){}requestAnimationFrame(lp)};requestAnimationFrame(lp)}
+ if(!isC){const c=w.querySelector('#pz-fx'),g=c.getContext('2d');const base=Object.assign({},S.look||{},{sk:''});const lp=now=>{if(!c.isConnected)return;const t=now/1000;g.clearRect(0,0,240,240);if(PI.k==='b'){try{drawBicho(g,BSP[PI.id],120,210,3,t,PI.sh)}catch(e){}requestAnimationFrame(lp);return}if(TRAIL[v]){g.font='26px sans-serif';g.textAlign='center';for(let i=0;i<8;i++){const a=t*1.8+i*.8;g.fillText(TRAIL[v][1],120+Math.cos(a)*80,150+Math.sin(a)*40)}}try{drawChar(g,120,226,3.4,Object.assign({},base,TRAIL[v]?{}:{acc:v}),t+.001,0,1,'',0)}catch(e){}requestAnimationFrame(lp)};requestAnimationFrame(lp)}
  const done=()=>{w.remove();if(after)after()};w.onclick=done;setTimeout(()=>{if(w.isConnected)done()},4000)}
 // aviso cuando subes de nivel en el pase
-function passTierFx(t){const v=PASS.p[t],f=PASS.f[t];const items=[f!==undefined?(typeof f==='number'?'🪙 '+f:'🎁 '+(PASSACC[f]||TRAIL[f]||[f])[0]):'',v!==undefined?'💎 '+(typeof v==='number'?v+' monedas':(PASSACC[v]||TRAIL[v]||[v])[0]):''].filter(Boolean).join(' · ');
+function passTierFx(t){const v=PASS.p[t],f=PASS.f[t];const items=[f!==undefined?(typeof f==='number'?'🪙 '+f:'🎁 '+passInfo(f).n):'',v!==undefined?'💎 '+passInfo(v).n:''].filter(Boolean).join(' · ');
  const w=document.createElement('div');w.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9100;background:linear-gradient(90deg,#ff4fd8,#8a5cff,#59a7ff);color:#fff;border-radius:16px;padding:10px 16px;font:800 14px Poppins,sans-serif;box-shadow:0 6px 24px rgba(255,79,216,.5);text-align:center;cursor:pointer;animation:pzDrop .5s cubic-bezier(.2,1.5,.4,1);max-width:92vw';
  w.innerHTML='🎟️ ¡Nivel '+t+' del pase!'+(items?'<div style="font-weight:600;font-size:12px;margin-top:2px">'+esc(items)+' · toca para reclamar</div>':'');document.body.append(w);snd(880,.12,'triangle',.05);setTimeout(()=>snd(1320,.18,'triangle',.05),120);
  w.onclick=()=>{w.remove();openPass()};setTimeout(()=>{w.style.transition='opacity .5s';w.style.opacity='0';setTimeout(()=>w.remove(),600)},5000)}
@@ -5124,3 +5125,22 @@ function bxSpecialTry(p,z){for(const b of BSPECIAL){let ok=false;try{ok=b[8](z,p
   WILD.push({id:rid(),s:b[0],x:p[0],y:p[1],tx:p[0],ty:p[1],t:Math.random()*6,life:55+Math.random()*20,wait:Math.random()*2});
   toast((b[6]>=4?'🌟 ¡Apareció un bicho MÍTICO':b[6]===3?'💛 ¡Apareció un bicho LEGENDARIO':'💜 ¡Apareció un bicho ESPECIAL')+' cerca de ti: '+b[1]+'!');snd(1200,.1);setTimeout(()=>snd(1600,.14),120);return true}return false}
 window.__ocBx=()=>({n:BSPEC.length,esp:BSPECIAL.map(b=>b[0])});
+
+/* ======================= PASE T1: PREMIOS ÚNICOS (bicho exclusivo, título, golosinas y huevos) ======================= */
+// g:objeto:cantidad · e:huevos · b:bicho[:sh] · t:título
+Object.assign(PASS.p,{2:'g:golosina:3',4:'e:1',6:'g:golosina_x:1',8:'b:neoncito',10:'g:golosina:5',12:'e:1',14:'g:golosina_x:2',16:'b:neoncito:sh',18:'t:neon1'});
+Object.assign(PASS.f,{5:'g:golosina:2',11:'g:golosina:2',15:'g:golosina:3'});
+BSPECIAL.push(['neoncito','Neoncito','cosmos','#ff4fd8','#59a7ff','estrella',3,'🎟️ Solo en el Pase de Temporada 1 (premium)',()=>false,0]);
+{const b=BSPECIAL[BSPECIAL.length-1];BSPEC.push(b.slice(0,7));BSP[b[0]]={id:b[0],n:b[1],el:b[2],c1:b[3],c2:b[4],sh:b[5],rar:b[6]};BSPC[b[0]]=b}
+BBON.neoncito={xp:.06,coin:.05};
+ACH.push(['neon1','Neón Temporada 1','Premio exclusivo del Pase de Temporada 1',s=>(S.pcl||[]).includes('p18'),'💎 Neón T1']);
+function passInfo(v){if(typeof v==='number')return{k:'c',n:v+' monedas'};const a=String(v).split(':');
+ if(a[0]==='g')return{k:'g',e:a[1]==='golosina_x'?'🍭':'🍬',n:a[2]+' '+(a[1]==='golosina_x'?'súper golosina'+(a[2]>1?'s':''):'golosina'+(a[2]>1?'s':''))};
+ if(a[0]==='e')return{k:'e',e:'🥚',n:'Huevo de bicho'};if(a[0]==='t')return{k:'t',e:'🏷️',n:'Título 💎 Neón T1'};
+ if(a[0]==='b')return{k:'b',id:a[1],sh:a[2]==='sh',n:(a[2]==='sh'?'✨ ':'')+((BSP[a[1]]||{}).n||a[1])+' (bicho exclusivo)'};
+ return{k:'a',n:(PASSACC[v]||TRAIL[v]||[v])[0]}}
+function passGrant(v){const a=String(v).split(':');
+ if(a[0]==='g'){const L=Object.assign({},S.loot||{});L[a[1]]=(L[a[1]]|0)+(+a[2]||1);S.loot=L}
+ else if(a[0]==='e'){try{eggGive(+a[1]||1,'del pase')}catch(e){}}
+ else if(a[0]==='b'){const b={id:rid(),s:a[1],lv:a[2]==='sh'?20:10,sh:a[2]==='sh'?1:0};S.bichos=(S.bichos||[]).concat([b]);if(!(S.dex||[]).includes(a[1]))S.dex=(S.dex||[]).concat([a[1]])}
+ else if(a[0]==='t'){S.tit=a[1];try{achCheck()}catch(e){}}}
