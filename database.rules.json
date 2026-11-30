@@ -194,6 +194,20 @@
           ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() - (data.exists() ? data.val() : 0) <= 20"
         }
       }
+    },
+    "temp": {
+      "$s": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          "p": {
+            ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() - (data.exists() ? data.val() : 0) <= 200"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 14"
+          }
+        }
+      }
     }
   }
 }
