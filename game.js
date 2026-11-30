@@ -1076,7 +1076,7 @@ function startRun(D){if(hardGate(D))return;try{swirlFx(D)}catch(e){}ACT.cur=null
  const up=e=>{if(DG.joy&&DG.joy.id===e.pointerId)DG.joy=null};cv3.addEventListener('pointerup',up);cv3.addEventListener('pointercancel',up);
  const atk=$('#dg-atk');aimSetup(atk);
  $('#dg-dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});powButtons(ov);setTimeout(()=>potButtons(ov),0);mealStart(DG);setMusic('dungeon');
- $('#dg-exit').onclick=()=>{if(DG.state!=='play')return;if(DG.en.some(e=>!e.sl)&&!DG.doorOpen){toast('Termina la sala para salir con el botín, o pierde la mitad');DG.exitConfirm=(DG.exitConfirm||0)+1;if(DG.exitConfirm<2)return;endRun('flee')}else endRun('exit')};
+ $('#dg-exit').onclick=()=>{if(DG.state!=='play')return;if(DG.en.length&&!DG.doorOpen){toast('⚠️ Aún quedan bichos: si sales pierdes la mitad del botín. Toca Salir otra vez para confirmar');DG.exitConfirm=(DG.exitConfirm||0)+1;if(DG.exitConfirm<2)return;endRun('flee')}else endRun('exit')};
  DG.kd=e=>{const k=e.key.toLowerCase();DG.keys[k]=1;if(k==='1'||k==='2'||k==='3')castPow(+k-1);if(k===' '||k==='j')DG.atk=true;if(k==='shift'||k==='k')dash()};DG.ku=e=>{const k=e.key.toLowerCase();DG.keys[k]=0;if(k===' '||k==='j')DG.atk=false};
  addEventListener('keydown',DG.kd);addEventListener('keyup',DG.ku);
  spawnRoom();requestAnimationFrame(dgLoop)}
@@ -2500,7 +2500,7 @@ function netPub(dt){const d=DG,n=d.net,p=d.p;n.pubT-=dt;if(n.pubT>0)return;n.pub
  const me={x:Math.round(p.x),y:Math.round(p.y),f:+p.face.toFixed(2),hp:Math.round(p.hp),max:Math.round(p.max),mv:p.mov?1:0,sw:p.swing>0?1:0,t:Date.now(),down:n.down?1:0};
  if(!n.sentL){n.sentL=1;me.l=Object.assign({},S.look,raceL(),{wp:rp().weap,tr:myTr()});me.n=S.name}
  rUpdate(netRef(n.mode==='duel'?'p/'+uid:n.mine==='h'?'hp':'g'),me).catch(()=>{});
- if(n.mode==='coop'&&n.role==='h'){const s={r:d.room,dr:d.doorOpen?1:0,en:d.en.map(e=>[e.id,e.k,Math.round(e.x),Math.round(e.y),Math.round(e.hp),Math.round(e.max),e.elite?1:0,Math.round(e.r)]),sh:d.shots.slice(0,40).map(s=>[Math.round(s.x),Math.round(s.y),Math.round(s.r),s.col]),t:Date.now()};rSet(netRef('s'),s).catch(()=>{})}}
+ if(n.mode==='coop'&&n.role==='h'){const s={r:d.room,dr:d.doorOpen?1:0,en:(d.path?d.en.filter(pathNetE):d.en).map(e=>[e.id,e.k,Math.round(e.x),Math.round(e.y),Math.round(e.hp),Math.round(e.max),e.elite?1:0,Math.round(e.r),e.sl?1:0]),...pathNetS(),sh:d.shots.slice(0,40).map(s=>[Math.round(s.x),Math.round(s.y),Math.round(s.r),s.col]),t:Date.now()};rSet(netRef('s'),s).catch(()=>{})}}
 function netHurt(v){const d=DG,p=d.p,n=d.net;if(d.state!=='play'||n.down)return;if(p.inv>0&&n.mode!=='duel')return;v=v*(1-d.st.def);p.hp-=v;p.inv=n.mode==='duel'?.15:.5;d.shake=8;dmgNum(p.x,p.y-60,v,'#ff5d5d');snd(140,.15,'sawtooth',.08);
  if(p.hp<=0){p.hp=0;if(n.mode==='duel'){rSet(netRef('w'),n.other).catch(()=>{})}else{n.down=1;msg('💀 Caíste… te reviven en la siguiente sala')}}}
 function drawOther(g,o,t){if(!o||!o.l)return;const L=o.l;g.save();if(o.down)g.globalAlpha=.4;drawChar(g,o.x,o.y+24,1.9,Object.assign({},L,{wp:'',hold:L.wp&&WEAP[L.wp]?L.wp:'',aim:o.f||0,sw:o.sw?.6:0}),t,o.mv,Math.cos(o.f||0)>=0?1:-1,'',0);g.restore();
@@ -2547,7 +2547,7 @@ function duelEnd(won){const d=DG;if(!d||d.state!=='play')return;d.state='end';ne
 function coopStart(id,role,c){const D=DUNG[c.d];startRun(D);const d=DG;netSetup('coop','coop',id,role);const n=d.net;n.other=role==='h'?c.gu:c.h;
  if(role==='g'){d.en=[];d.p.x=d.AW/2+60;
   n.subs.push(rOnValue(rRef(rdb,'coop/'+id+'/s'),x=>{const s=x.val();if(!s)return;n.s=s;const old={};d.en.forEach(e=>old[e.id]=e);
-   d.en=(s.en||[]).map(a=>{const e=old[a[0]]||{t:Math.random()*9,hit:0,vx:0,vy:0,kb:0,cd:9};const nw=!old[a[0]];return Object.assign(e,{id:a[0],k:a[1],tx:a[2],ty:a[3],x:nw?a[2]:e.x,y:nw?a[3]:e.y,shp:a[4],max:a[5],elite:!!a[6],r:a[7],hp:SENT,dmg:0,spd:0})});
+   d.en=(s.en||[]).map(a=>{const e=old[a[0]]||{t:Math.random()*9,hit:0,vx:0,vy:0,kb:0,cd:9};const nw=!old[a[0]];return Object.assign(e,{id:a[0],k:a[1],tx:a[2],ty:a[3],x:nw?a[2]:e.x,y:nw?a[3]:e.y,shp:a[4],max:a[5],elite:!!a[6],r:a[7],sl:a[8]?1:0,hp:SENT,dmg:0,spd:0})});
    d.shots=(s.sh||[]).map(a=>({x:a[0],y:a[1],r:a[2],col:a[3],vx:0,vy:0,dmg:0}))}));
   n.subs.push(rOnValue(rRef(rdb,'coop/'+id+'/hp'),x=>{const o=x.val();if(o)n.o=Object.assign(n.o||{},o)}));
   n.subs.push(rOnChildAdded(rRef(rdb,'coop/'+id+'/gh'),x=>{const h=x.val()||{};rRemove(x.ref).catch(()=>{});netHurt(h.d||0)}));
@@ -5423,7 +5423,7 @@ function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g
   +R('💛','Apoya al creador','En Más → Apoya al creador puedes dejar un aporte voluntario (US$1.99, 4.99 o 9.99). Tu nombre sale en el Muro de apoyo y ganas el título 💛 Apoya la ciudad.')
   +R('📢','Anúnciate','¿Tienes un negocio? En Más → Anúnciate en la ciudad mandas tu solicitud para salir en los carteles de la plaza. No pagas nada hasta que @o_nlycrash te contacte.')
   +R('⏳','Estelas de temporada','Cada semana se vende una estela distinta (nieve, regalos, dorada o fantasma) y solo esa semana. Búscala en Tienda → Estelas.')
-  +R('🗺️','Mazmorras tipo camino (Capítulo 1)','Las Cloacas, la Mina y la Bóveda (y sus versiones II) ahora son caminos largos por zonas. Los bichos duermen: si te acercas despiertan y te persiguen. Puedes limpiar zona por zona o correr directo al jefe ⬆️, pero los bichos despiertos te siguen hasta su sala. Hay cuartos con cofres detrás de puertas o de paredes agrietadas (pégales para abrir un pasadizo) y trampas: picos, agua tóxica, dardos, rocas que caen, piso que se rompe y láseres. Si sales sin bichos persiguiéndote, te llevas todo tu botín.')
+  +R('🗺️','Mazmorras tipo camino (Capítulo 1)','Las Cloacas, la Mina y la Bóveda (y sus versiones II) ahora son caminos largos por zonas. Los bichos duermen: si te acercas despiertan y te persiguen. Puedes limpiar zona por zona o correr directo al jefe ⬆️, pero los bichos despiertos te siguen hasta su sala. Hay cuartos con cofres detrás de puertas o de paredes agrietadas (pégales para abrir un pasadizo) y trampas: picos, agua tóxica, dardos, rocas que caen, piso que se rompe y láseres. También se juega en equipo con un amigo. Si sales mientras queden bichos (aunque estén dormidos), pierdes la mitad del botín: hay que pelear o vencer al jefe.')
   +R('⚔️','Duelos parejos','En los duelos contra otros jugadores el daño de las armas y la armadura se empareja: gana el que juega mejor, no el que pagó más.')
   +R('📺','Videos de @o_nlycrash','En la plaza hay un cartel rosa: acércate y toca para ver los últimos videos de TikTok e Instagram sin salir del juego (también en Más → Mis videos). Para dar like o comentar, ábrelos en la app.')
   +R('📰','Novedades','En Más → Novedades ves lo reciente y, en la pestaña Próximamente, lo que viene en las siguientes actualizaciones.')
@@ -5846,36 +5846,38 @@ function pathPre(dt){const d=DG,P=d.path,p=d.p,D=d.D;if(!P)return;P.solid=pathSo
  const ty=Math.max(0,Math.min(P.H-VIEWH,p.y-VIEWH*.62));d.cy+=(ty-d.cy)*Math.min(1,dt*7);
  const near=(y,m)=>Math.abs(y-p.y)<(m||700);
  // puertas y pasadizos
- P.doors.forEach(o=>{if(o.open)return;const cx=o.x+o.w/2,cy=o.y+o.h/2,dd=Math.hypot(cx-p.x,cy-p.y);
-  if(o.k==='door'){if(dd<85){o.open=1;snd(300,.18,'square',.05);setTimeout(()=>snd(220,.2,'square',.04),120);d.en.forEach(e=>{if(e.sl&&Math.hypot(e.x-cx,e.y-cy)<260)pathWake(e)})}}
+ const O=pathMate();P.doors.forEach(o=>{if(o.open)return;const cx=o.x+o.w/2,cy=o.y+o.h/2,dd=Math.hypot(cx-p.x,cy-p.y);
+  const dO=O?Math.hypot(cx-O.x,cy-O.y):1e9;
+  if(o.k==='door'){if(dd<85||dO<85){o.open=1;snd(300,.18,'square',.05);setTimeout(()=>snd(220,.2,'square',.04),120);d.en.forEach(e=>{if(e.sl&&Math.hypot(e.x-cx,e.y-cy)<260)pathWake(e)})}}
   else{if(dd<170&&!o.hinted){o.hinted=1;msg('🤔 Esa pared está agrietada… pégale')}
-   const sw=p.swing>0;if(sw&&!P.sw&&dd<(d.st.range||80)+60){o.hp--;d.shake=6;snd(160,.12,'square',.06);for(let i=0;i<8;i++)d.fx.push({x:cx,y:cy,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,t:0,col:'#a89a88'})}
+   const sw=p.swing>0;if((sw&&!P.sw&&dd<(d.st.range||80)+60)||(O&&O.sw&&!P.osw&&dO<140)){o.hp--;d.shake=6;snd(160,.12,'square',.06);for(let i=0;i<8;i++)d.fx.push({x:cx,y:cy,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,t:0,col:'#a89a88'})}
    d.pshots.forEach(s=>{if(!s.dead&&rectHit(o,s.x,s.y,8)){o.hp--;s.dead=1;d.shake=5}});
    if(o.hp<=0){o.open=1;d.shake=12;snd(110,.4,'sawtooth',.07);for(let i=0;i<18;i++)d.fx.push({x:cx,y:cy,vx:(Math.random()-.5)*500,vy:(Math.random()-.5)*500,t:0,col:'#8d806f'});msg('🕳️ ¡Pasadizo secreto!')}}});
- P.sw=p.swing>0;
+ P.sw=p.swing>0;P.osw=!!(O&&O.sw);
  // cofres
- P.chests.forEach(c=>{if(c.open||Math.hypot(c.x-p.x,c.y-p.y)>46)return;c.open=1;snd(880,.1);setTimeout(()=>snd(1320,.12),110);d.flash=.25;
-  const cc=D.coins,v=Math.round((cc[0]+cc[1])/2*(12+c.z*5));d.drops.push({x:c.x,y:c.y+30,k:'coin',v});
-  const pool=[];D.en.forEach(k=>(EN[k].drop||[]).forEach(([q])=>pool.push(q)));if(pool.length)for(let i=0;i<2+c.z;i++)d.drops.push({x:c.x+(Math.random()-.5)*60,y:c.y+40+Math.random()*20,k:pick(pool)});
-  if(c.z>=P.N-1&&Math.random()<.3)d.drops.push({x:c.x+30,y:c.y+40,k:'gema'});
-  if(Math.random()<.5)d.drops.push({x:c.x-30,y:c.y+40,k:'golosina'});msg('📦 ¡Cofre abierto!')});
+ P.chests.forEach(c=>{if(c.open)return;const byP=Math.hypot(c.x-p.x,c.y-p.y)<46,byO=O&&Math.hypot(c.x-O.x,c.y-O.y)<46;if(!byP&&!byO)return;c.open=1;snd(880,.1);setTimeout(()=>snd(1320,.12),110);d.flash=.25;
+  const cc=D.coins,v=Math.round((cc[0]+cc[1])/2*(12+c.z*5)),got=[];
+  const pool=[];D.en.forEach(k=>(EN[k].drop||[]).forEach(([q])=>pool.push(q)));if(pool.length)for(let i=0;i<2+c.z;i++)got.push(pick(pool));
+  if(c.z>=P.N-1&&Math.random()<.3)got.push('gema');if(Math.random()<.5)got.push('golosina');
+  if(byP){d.drops.push({x:c.x,y:c.y+30,k:'coin',v});got.forEach((k,i)=>d.drops.push({x:c.x+(Math.random()-.5)*60,y:c.y+40+Math.random()*20,k}))}
+  else{d.coins+=v;got.forEach(k=>d.loot[k]=(d.loot[k]||0)+1)}msg(byP?'📦 ¡Cofre abierto!':'📦 ¡Tu compañero abrió un cofre!')});
  // trampas (solo las cercanas)
- P.traps.forEach(t=>{const T=d.t;
+ P.traps.forEach(t=>{const T=d.t;const near=(y,m)=>Math.abs(y-p.y)<(m||700)||(O&&Math.abs(y-O.y)<(m||700));
   if(t.k==='spike'){if(!near(t.y))return;t.on=((T+t.ph)%2.4)>1.5;t.warn=!t.on&&((T+t.ph)%2.4)>1.15;if(t.on&&rectHit(t,p.x,p.y,10))pathHurt(t.dm)}
   else if(t.k==='agua'){if(rectHit(t,p.x,p.y,4)){p.slow=Math.max(p.slow||0,.15);P.ag=(P.ag||0)+dt;if(P.ag>1.1){P.ag=0;pathHurt(t.dm*.45)}}}
   else if(t.k==='laser'){if(!near(t.y))return;const c=(T+t.ph)%3;t.on=c>1.8;t.warn=!t.on&&c>1.45;if(t.on&&Math.abs(p.y-(t.y+5))<16&&p.x>t.x&&p.x<t.x+t.w)pathHurt(t.dm)}
   else if(t.k==='dart'){if(!near(t.y,520))return;t.cd-=dt;if(t.cd<=0){t.cd=2.2;d.shots.push({x:t.x,y:t.y,vx:t.dir*430,vy:0,dmg:t.dm,r:7,col:'#d8c08a',dart:1});snd(900,.05,'triangle',.03)}}
   else if(t.k==='fall'){if(!near(t.y))return;const on=rectHit(t,p.x,p.y,6);
-   if(t.st===0&&on){t.st=1;t.t=.75;snd(140,.3,'sawtooth',.04);msg('😱 ¡El piso se rompe!')}
+   const onO=O&&rectHit(t,O.x,O.y,6);if(t.st===0&&(on||onO)){t.st=1;t.t=.75;snd(140,.3,'sawtooth',.04);msg('😱 ¡El piso se rompe!')}
    else if(t.st===1){t.t-=dt;if(t.t<=0){t.st=2;d.shake=10;snd(80,.4,'sawtooth',.07);if(rectHit(t,p.x,p.y,6)){pathHurt(t.dm);p.y=t.y+t.h+26}P.solid=pathSolid(P)}}}
   else if(t.k==='roca'){if(p.y<t.y0||p.y>t.y1)return;t.cd-=dt;if(t.cd<=0){t.cd=2+Math.random()*1.4;P.rocks.push({x:Math.max(60,Math.min(d.AW-60,p.x+(Math.random()-.5)*130)),y:p.y+(Math.random()-.5)*90,t:.95,dm:t.dm})}}});
  P.rocks.forEach(r=>{r.t-=dt;if(r.t<=0&&!r.done){r.done=1;d.shake=Math.max(d.shake,9);snd(90,.3,'square',.06);for(let i=0;i<10;i++)d.fx.push({x:r.x,y:r.y,vx:(Math.random()-.5)*320,vy:(Math.random()-.5)*320,t:0,col:'#7a6a58'});
   if(Math.hypot(r.x-p.x,r.y-p.y)<56)pathHurt(r.dm);d.en.forEach(e=>{if(Math.hypot(r.x-e.x,r.y-e.y)<56){e.hp-=r.dm*2;e.hit=.12}})}});
  P.rocks=P.rocks.filter(r=>r.t>-.25);
  // despertar bichos
- d.en.forEach(e=>{if(e.sl&&(Math.hypot(e.x-p.x,e.y-p.y)<e.wk||e.hp<e.max))pathWake(e)});
+ d.en.forEach(e=>{if(e.sl&&(Math.hypot(e.x-p.x,e.y-p.y)<e.wk||(O&&Math.hypot(e.x-O.x,e.y-O.y)<e.wk)||e.hp<e.max))pathWake(e)});
  // entrar a la sala del jefe
- if(p.y<150&&Math.abs(p.x-d.AW/2)<90)pathBoss();
+ if((p.y<150&&Math.abs(p.x-d.AW/2)<90)||(O&&O.y<150&&Math.abs(O.x-d.AW/2)<90))pathBoss();
  pathInfo()}
 function segRect(x1,y1,x2,y2,R){let t0=0,t1=1;const dx=x2-x1,dy=y2-y1,P=[-dx,dx,-dy,dy],Q=[x1-R.x,R.x+R.w-x1,y1-R.y,R.y+R.h-y1];for(let i=0;i<4;i++){if(P[i]===0){if(Q[i]<0)return false}else{const t=Q[i]/P[i];if(P[i]<0){if(t>t1)return false;if(t>t0)t0=t}else{if(t<t0)return false;if(t<t1)t1=t}}}return true}
 function pathPost(dt){const d=DG;if(!d)return;const P=d.path,p=d.p;
@@ -5883,7 +5885,7 @@ function pathPost(dt){const d=DG;if(!d)return;const P=d.path,p=d.p;
  // los bichos chocan con muros y buscan el hueco para seguirte
  d.en.forEach(e=>{if(e.sl||e.lx===undefined){e.lx=e.x;e.ly=e.y;if(e.sl)return}const r=Math.max(12,e.r*.7);let w=pathHitR(e.x,e.y,r);
   // si un muro tapa el camino hacia ti, va hacia el hueco o la puerta de ese muro
-  if(!(e.kb>0)&&!(e.stun>0)&&!(e.frz>0)){let bw=null,bd=1e9;for(const R of P.walls){if(R.hx===undefined||!segRect(e.lx,e.ly,p.x,p.y,R))continue;const q=Math.hypot(Math.max(R.x,Math.min(e.lx,R.x+R.w))-e.lx,Math.max(R.y,Math.min(e.ly,R.y+R.h))-e.ly);if(q<bd){bd=q;bw=R}}
+  if(!(e.kb>0)&&!(e.stun>0)&&!(e.frz>0)){let bw=null,bd=1e9;const T=e.tg||p;for(const R of P.walls){if(R.hx===undefined||!segRect(e.lx,e.ly,T.x,T.y,R))continue;const q=Math.hypot(Math.max(R.x,Math.min(e.lx,R.x+R.w))-e.lx,Math.max(R.y,Math.min(e.ly,R.y+R.h))-e.ly);if(q<bd){bd=q;bw=R}}
    if(bw&&bd<260){const sp=(EN[e.k]?EN[e.k].spd:90)*dt,tx=bw.hx,ty=bw.hy,dd=Math.hypot(tx-e.lx,ty-e.ly)||1;e.x=e.lx+(tx-e.lx)/dd*sp;e.y=e.ly+(ty-e.ly)/dd*sp;w=pathHitR(e.x,e.y,r)}}
   if(w){if(!pathHitR(e.x,e.ly,r))e.y=e.ly;else if(!pathHitR(e.lx,e.y,r))e.x=e.lx;else{e.x=e.lx;e.y=e.ly}}
   e.lx=e.x;e.ly=e.y});
@@ -5936,7 +5938,6 @@ function pathLate(g){const d=DG,P=d.path;if(!P)return;g.font='800 18px Poppins';
 {const _xpost=xPost;xPost=function(dt){const r=_xpost.apply(this,arguments);try{pathPost(dt)}catch(e){console.warn(e)}return r}}
 {const _xd=xDraw;xDraw=function(g){const r=_xd.apply(this,arguments);try{pathLate(g)}catch(e){}return r}}
 {const _sr=startRun;startRun=function(D){const r=_sr.apply(this,arguments);try{if(DG&&DG.D===D&&pathOK(D))pathSetup()}catch(e){console.warn(e)}return r}}
-{const _cs=coopStart;coopStart=function(){NOPATH=1;try{return _cs.apply(this,arguments)}finally{NOPATH=0}}}
 
 // ---------- bienvenida al Capítulo 1 (una vez por dispositivo, después de la actualización) ----------
 function cap1Welcome(){try{if(localStorage.getItem('oc_cap1'))return true;if(!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||(typeof MUST!=='undefined'&&MUST.on))return false;
@@ -5948,3 +5949,24 @@ function cap1Welcome(){try{if(localStorage.getItem('oc_cap1'))return true;if(!re
  $('#c1-go').onclick=()=>close();$('#c1-nw').onclick=()=>{close();try{openNews()}catch(e){}};return true}catch(e){return false}}
 const cap1T=setInterval(()=>{if(cap1Welcome())clearInterval(cap1T)},4000);
 NEWS.unshift(['2026-12-01','🌀 Capítulo 1: El Vacío (BETA)',['Las Cloacas, la Mina y la Bóveda ahora son caminos largos por zonas, cada una con su propio estilo.','Los bichos duermen: si te ven, despiertan y te persiguen. Limpia por zonas o corre directo al jefe… pero te seguirán.','Cuartos con cofres detrás de puertas y pasadizos secretos (pégale a las paredes agrietadas).','Trampas nuevas: picos, agua tóxica, dardos, rocas que caen, piso que se rompe y láseres.','Casa Grande por 30 días con monedas o Mansión para siempre; Taller permanente.','🔜 Próximamente: Capítulo 2: Mundo abierto.']]);
+
+// ---------- camino en equipo ----------
+function pathMate(){const d=DG,n=d&&d.net;if(!n||n.mode!=='coop'||n.role!=='h')return null;const o=n.o;if(!o||o.down||n.gleft||Date.now()-(o.t||0)>4000)return null;return o}
+function pathNetE(e){const d=DG,o=pathMate();return Math.abs(e.y-d.p.y)<1300||(o&&Math.abs(e.y-o.y)<1300)}
+function pathNetS(){const d=DG,P=d.path;if(!P)return d.bossPh?{bp:1}:{};return{pd:P.doors.map(o=>o.open?1:0).join(''),pc:P.chests.map(c=>c.open?1:0).join(''),pf:P.traps.filter(t=>t.k==='fall').map(t=>t.st).join('')}}
+function pathGuest(dt){const d=DG,P=d.path,p=d.p,s=d.net.s;
+ if(s&&s.bp){d.path=null;d.AH=VIEWH;d.cy=0;d.splatC=null;p.x=d.AW/2+60;p.y=VIEWH-230;setMusic('boss');msg('¡JEFE!');return}
+ if(s&&s.pd)P.doors.forEach((o,i)=>{if(s.pd[i]==='1'&&!o.open){o.open=1;snd(300,.15,'square',.04)}});
+ if(s&&s.pc)P.chests.forEach((c,i)=>{if(s.pc[i]==='1')c.open=1});
+ if(s&&s.pf){const F=P.traps.filter(t=>t.k==='fall');F.forEach((t,i)=>{const v=+s.pf[i]||0;if(v===2&&t.st!==2&&rectHit(t,p.x,p.y,6)){netHurt(t.dm);p.y=t.y+t.h+26}if(v===1&&t.st===0)snd(140,.3,'sawtooth',.04);t.st=v})}
+ P.solid=pathSolid(P);
+ if(pathHitR(p.x,p.y,18)){if(p.ly!==undefined&&!pathHitR(p.x,p.ly,18))p.y=p.ly;else if(p.lx!==undefined&&!pathHitR(p.lx,p.y,18))p.x=p.lx;else{p.x=p.lx;p.y=p.ly}}
+ const ty=Math.max(0,Math.min(P.H-VIEWH,p.y-VIEWH*.62));d.cy+=(ty-d.cy)*Math.min(1,dt*7);
+ P.traps.forEach(t=>{const T=d.t;if(Math.abs(t.y-p.y)>700&&t.k!=='roca')return;
+  if(t.k==='spike'){t.on=((T+t.ph)%2.4)>1.5;t.warn=!t.on&&((T+t.ph)%2.4)>1.15;if(t.on&&rectHit(t,p.x,p.y,10))netHurt(t.dm)}
+  else if(t.k==='agua'){if(rectHit(t,p.x,p.y,4)){p.slow=Math.max(p.slow||0,.15);P.ag=(P.ag||0)+dt;if(P.ag>1.1){P.ag=0;netHurt(t.dm*.45)}}}
+  else if(t.k==='laser'){const c=(T+t.ph)%3;t.on=c>1.8;t.warn=!t.on&&c>1.45;if(t.on&&Math.abs(p.y-(t.y+5))<16&&p.x>t.x&&p.x<t.x+t.w)netHurt(t.dm)}
+  else if(t.k==='roca'){if(p.y<t.y0||p.y>t.y1)return;t.cd-=dt;if(t.cd<=0){t.cd=2+Math.random()*1.4;P.rocks.push({x:Math.max(60,Math.min(d.AW-60,p.x+(Math.random()-.5)*130)),y:p.y+(Math.random()-.5)*90,t:.95,dm:t.dm})}}});
+ P.rocks.forEach(r=>{r.t-=dt;if(r.t<=0&&!r.done){r.done=1;d.shake=Math.max(d.shake,9);snd(90,.3,'square',.06);if(Math.hypot(r.x-p.x,r.y-p.y)<56)netHurt(r.dm)}});P.rocks=P.rocks.filter(r=>r.t>-.25);
+ p.lx=p.x;p.ly=p.y;pathInfo()}
+{const _nt=netTick;netTick=function(dt){const d=DG,n=d&&d.net;if(n&&n.mode==='coop'&&n.role==='g'&&d.path){try{pathGuest(dt)}catch(e){console.warn(e)}}return _nt.apply(this,arguments)}}
