@@ -351,7 +351,7 @@ let dirty=false;
 // SV = lo último que el servidor ya aceptó (para no mandar más de lo que permiten las reglas en un solo guardado)
 let SV=null,saveFails=0,saveRep=0;
 function svSet(v){SV={coins:v.coins|0,paidSeen:v.paidSeen||0,cearn:v.cearn||0,cov:v.cov||0,cday:v.cday||0,pts:v.pts||0}}
-const gapNeeded=()=>Math.max(0,(S.pts>prevPts?11000:3500)-(Date.now()-lastWrite));
+const gapNeeded=()=>Math.max(0,(S.pts>prevPts?12000:4500)-(Date.now()-lastWrite));
 function buildD(){return {look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),...(pgOut()?{pg:pgOut()}:{}),}}
 // copia de seguridad en este aparato: si el juego se cierra o el celular lo mata antes de guardar, se recupera al volver a entrar
 let bakT=0;
@@ -370,7 +370,7 @@ async function doSave(){if(!registered||!uid)return;while(saving){try{await savi
  saving=updateDoc(doc(db,'players',uid),{...D,updated:serverTimestamp()})
   .then(()=>{lastWrite=Date.now();prevPts=D.pts;svSet(D);saveFails=0;window.__saveErr='';if(more){dirty=true;scheduleSave()}else if(!dirty){try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}})
   .catch(e=>{console.warn(e);dirty=true;saveFails++;backupNow();window.__saveErr=String(e&&e.code||e).slice(0,200);
-   if(saveFails===1)toast('No se pudo guardar, reintentando…');
+   if(saveFails===2)toast('No se pudo guardar, reintentando…');
    if(e&&e.code==='permission-denied'){if(saveFails>=3)saveReport(e,D);getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),Math.max(lastWrite,tms(v.updated)));srvMerge(v)}}).catch(()=>{})}
    setTimeout(scheduleSave,Math.min(30000,6000*saveFails));throw e}).finally(()=>{saving=null});
  return saving}
