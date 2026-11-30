@@ -437,7 +437,7 @@ function enterCity(){setTimeout(premSync,3000);setTimeout(()=>{if(tutoMaybe())re
 
 /* ---------- ventanas ---------- */
 const M=$('#modal'),SH=$('#sheet');
-function open(html){if(MUST.on&&!/PASO OBLIGATORIO|YA TENGO CUENTA/.test(html))setTimeout(()=>{if(MUST.on)mustSave()},0);JOY=null;ACT.down=false;if(!html.includes('id="room"'))roomLeave();if(typeof live!=='undefined'&&live&&!html.includes('id="lv"'))stopLive();SH.innerHTML='<button class="x" aria-label="Cerrar">×</button>'+html;M.classList.add('on');SH.querySelector('.x').onclick=close;snd(520)}
+function open(html){if(MUST.on&&!/PASO OBLIGATORIO|YA TENGO CUENTA/.test(html))setTimeout(()=>{if(MUST.on)mustSave()},0);JOY=null;ACT.down=false;if(!html.includes('id="room"'))roomLeave();if(typeof live!=='undefined'&&live&&!html.includes('id="lv"'))stopLive();SH.scrollTop=0;SH.innerHTML='<button class="x" aria-label="Cerrar">×</button>'+html;SH.scrollTop=0;M.classList.add('on');requestAnimationFrame(()=>{SH.scrollTop=0});SH.querySelector('.x').onclick=close;snd(520)}
 function close(force){if(MUST.on&&force!==true)return;M.classList.remove('on');pkStop();stopLive();JOY=null;roomLeave()}
 M.addEventListener('pointerdown',e=>{if(e.target===M)close()});
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
