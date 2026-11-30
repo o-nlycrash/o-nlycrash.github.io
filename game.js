@@ -289,7 +289,7 @@ function draw(){
  for(let by=by0;by<=by1;by++)for(let bx=bx0;bx<=bx1;bx++){if(isCore(bx,by)||!BMAP.has(bx+','+by))continue;if(Math.max(Math.abs(bx-1.5),Math.abs(by-1.5))>RING+1.6)continue;fetchBlockPlots(bx,by);
   blockHouses(bx,by).forEach(h=>ents.push([h.y+h.h,()=>drawHouse(c,h)]));blockTrees(bx,by).forEach(t=>ents.push([t.y,()=>tree(c,t)]))}
  walkers.forEach(b=>{if(!vis(b.x,b.y))return;ents.push([b.y,()=>drawChar(c,b.x,b.y,1,b.L,T+b.x,b.mov,b.dir,b.n,0)]);if(b.pet)ents.push([b.pet.fy,()=>drawPetOut(c,b.pet,b.pet.fx,b.pet.fy,T,b.pet.mv)])});
- apgEnts(c,ents);vnEnts(c,ents);ptEnts(c,ents);{const xt=xmTree(c);if(xt)ents.push(xt)}vmEnts(c,ents);plEnts(c,ents);jobEnts(c,ents);bichoEnts(c,ents);afkEnts(c,ents);liveEnts(c,ents);if(mode==='city')trailEnts(c,ents);
+ apgEnts(c,ents);vnEnts(c,ents);ptEnts(c,ents);eggEnts(c,ents);{const xt=xmTree(c);if(xt)ents.push(xt)}vmEnts(c,ents);plEnts(c,ents);jobEnts(c,ents);bichoEnts(c,ents);afkEnts(c,ents);liveEnts(c,ents);if(mode==='city')trailEnts(c,ents);
  if(mode==='city'){const L2=Object.assign({},S.look,raceL(),{wp:rp().weap},MS?{uni:MS.job}:{});ents.push([P.y,()=>{const vv=S.vh&&vehMult()>1&&P.mov;if(vv)drawVeh(c,S.vh,P.x,P.y,P.dir,T);drawWithEmote(c,P.x,P.y-(vv?6:0),1.1,L2,T,vv?0:P.mov,P.dir,S.name+(S.job&&JOBS[S.job]?' '+JOBS[S.job].ic:''),1,MYE.e,MYE.et,rp().lvl,S.tit);sayDraw(c,P.x,P.y,uid)}]);wbDraw(c,ents);coinRainDraw(c,ents);if(WBS.on&&(WBS.sw>0||(WBS.pr&&WBS.pr.length)||(WBS.nm&&WBS.nm.length)))ents.push([P.y+1,()=>wbFx(c)]);compEnts(c,ents);qEnts(c,ents);ents.push([1e9,()=>copMarks(c)]);petEnts(c,ents)}
  ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
  jobOver(c);
@@ -1051,7 +1051,7 @@ function msg(t){DG.msgT=1.8;const m=$('#dg-msg');if(m)m.textContent=t}
 function dmgNum(x,y,v,col){DG.nums.push({x,y,v:typeof v==='number'?Math.round(v):v,t:0,col})}
 function hurtPlayer(v){const p=DG.p;if(p.inv>0||DG.state!=='play')return;v=v*(1-DG.st.def);p.hp-=v;p.inv=.6;DG.shake=10;dmgNum(p.x,p.y-60,v,'#ff5d5d');snd(140,.15,'sawtooth',.08);
  if(p.hp<=0){if(compRevive())return;p.hp=0;endRun('dead')}}
-function killEnemy(e){const E=EN[e.k];DG.kills++;if(E.boss)DG.bossK++;if(E.split)for(let i=0;i<2;i++)addEnemy('minislime',e.x+(i?30:-30),e.y,1);DG.xp+=Math.round(E.xp*(1+DG.room*.1)*(e.elite?3:1)*(DG.D.tower?1.2:1)*(DG.D.hard?1.5:1));if(e.elite)DG.drops.push({x:e.x,y:e.y,k:'gema'});snd(260,.12,'square',.05);
+function killEnemy(e){const E=EN[e.k];DG.kills++;if(E.boss)DG.bossK++;if(E.split)for(let i=0;i<2;i++)addEnemy('minislime',e.x+(i?30:-30),e.y,1);DG.xp+=Math.round(E.xp*Math.min(2.5,1+DG.room*.1)*(e.elite?3:1)*(DG.D.tower?1.2:1)*(DG.D.hard?1.5:1));if(e.elite)DG.drops.push({x:e.x,y:e.y,k:'gema'});snd(260,.12,'square',.05);
  for(let i=0;i<10;i++)DG.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*400,vy:(Math.random()-.5)*400,t:0,col:E.col});
  const c=DG.D.coins;DG.drops.push({x:e.x,y:e.y,k:'coin',v:Math.round((c[0]+Math.random()*(c[1]-c[0]))*(E.boss?12:1))});
  E.drop.forEach(([k,p])=>{if(Math.random()<p*(DG.luck?1.5:1)*(1+.015*(rp().sue|0)))DG.drops.push({x:e.x+(Math.random()-.5)*40,y:e.y+(Math.random()-.5)*40,k})});hardDrops(e)}
@@ -1137,7 +1137,7 @@ function dgDraw(){const d=DG,g=d.g,D=d.D,p=d.p,t=d.t;
  splatDraw(g);d.drops.forEach(o=>{const b=Math.sin(t*6+o.x)*3;if(o.k==='coin'){g.fillStyle='#ffc94d';g.beginPath();g.arc(o.x,o.y+b,10,0,7);g.fill()}else{g.fillStyle='#5fe0b5';g.beginPath();g.roundRect(o.x-9,o.y-9+b,18,18,5);g.fill();g.fillStyle='rgba(95,224,181,.25)';g.beginPath();g.arc(o.x,o.y+b,20,0,7);g.fill()}});
  // enemigos
  d.en.forEach(e=>{if(e.pl){const n=DG.net;drawOther(g,Object.assign({},n&&n.o||{},{x:e.x,y:e.y,n:n&&n.oName||'Rival'}),t);return}const E=EN[e.k],bob=Math.sin(e.t*8)*3,HP=e.shp!==undefined?e.shp:e.hp;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(e.x,e.y+e.r*.8,e.r,e.r*.35,0,0,7);g.fill();
-  const drawn=monDraw(g,e,E,t,bob);if(!drawn){g.fillStyle=e.hit>0?'#ffffff':E.col;g.globalAlpha=e.k==='fantasma'?.75:1;g.beginPath();g.ellipse(e.x,e.y+bob,e.r,e.r*(E.erratic?.8:1),0,0,7);g.fill()}g.globalAlpha=1;
+  const drawn=monDraw(g,e,E,t,bob);if(E&&E.boss)DG.saysQ=(DG.saysQ||[]).concat([e]);if(!drawn){g.fillStyle=e.hit>0?'#ffffff':E.col;g.globalAlpha=e.k==='fantasma'?.75:1;g.beginPath();g.ellipse(e.x,e.y+bob,e.r,e.r*(E.erratic?.8:1),0,0,7);g.fill()}g.globalAlpha=1;
   if(!drawn&&e.k==='murcielago'){g.beginPath();g.ellipse(e.x-e.r*1.2,e.y-4+bob+Math.sin(e.t*30)*6,e.r*.9,e.r*.35,0,0,7);g.ellipse(e.x+e.r*1.2,e.y-4+bob+Math.sin(e.t*30)*6,e.r*.9,e.r*.35,0,0,7);g.fill()}
   if(!drawn&&e.k==='lic'){g.fillStyle='#1b1422';g.fillRect(e.x-e.r*.6,e.y-e.r*.35+bob,e.r*1.2,e.r*.3);g.fillStyle='#c8283c';g.fillRect(e.x-5,e.y+e.r*.1+bob,10,e.r*.6)}
   if(!drawn&&e.k==='golem'||e.k==='caballero'){g.fillStyle='rgba(0,0,0,.2)';g.fillRect(e.x-e.r*.7,e.y-e.r*.1+bob,e.r*1.4,6)}
@@ -1150,6 +1150,7 @@ function dgDraw(){const d=DG,g=d.g,D=d.D,p=d.p,t=d.t;
   if(e.frz>0){g.fillStyle='rgba(159,224,255,.55)';g.beginPath();g.arc(e.x,e.y+bob,e.r+5,0,7);g.fill()}
   g.globalAlpha=1;if(!drawn){g.fillStyle=E.boss?'#ff3b3b':'#231a2a';const ey=e.y-e.r*.2+bob,ex=e.r*.35,er=Math.max(3,e.r*.13);g.beginPath();g.arc(e.x-ex,ey,er,0,7);g.arc(e.x+ex,ey,er,0,7);g.fill()}
   if(HP<e.max){const hy=drawn?e.y+bob-e.r*1.95-8:e.y-e.r-16;g.fillStyle='rgba(0,0,0,.5)';g.fillRect(e.x-e.r,hy,e.r*2,6);g.fillStyle=E.boss?'#ff5d5d':'#5fe0b5';g.fillRect(e.x-e.r,hy,e.r*2*Math.max(0,HP/e.max),6)}});
+ if(DG.saysQ){DG.saysQ.forEach(e=>bossSay(g,e,t));DG.saysQ=null}
  powDraw(g);enemyFxDraw(g);compDgDraw(g);if(d.net&&d.net.mode==='coop'&&d.net.o)drawOther(g,d.net.sm&&d.net.sm.x!==undefined?Object.assign({},d.net.o,{x:d.net.sm.x,y:d.net.sm.y}):d.net.o,t);
  // jugador
  const blink=p.inv>0&&Math.floor(t*20)%2;if(!blink){const wk=d.pb?'ppintura':(d.gt&&d.tool)||rp().weap,w=WEAP[wk]||WEAP.escoba,sw=p.swing>0?(1-p.swing/.18):0;g.save();drawChar(g,p.x,p.y+24,1.9,Object.assign({},S.look,raceL(),{hold:WEAP[wk]?wk:'escoba',aim:p.face,sw}),t,p.mov,Math.cos(p.face)>=0?1:-1,'',0);g.restore();
@@ -3618,7 +3619,7 @@ Object.assign(CRAFT_W,{c_vacio:{fragmento:5,esencia_x:10,diamante:3}});Object.as
 const BASE8=['cloaca','mina','boveda','pantano','volcan','cripta','glaciar','abismo'];
 BASE8.forEach(id=>{const D=DUNG.find(x=>x.id===id);if(!D||!EN[D.boss])return;const B=EN[D.boss],bk=D.boss+'_x';
  const xl=Math.max(30,D.lvl+25),avg=D.en.reduce((a,k)=>a+(EN[k]?EN[k].hp:100),0)/D.en.length;
- EN[bk]=Object.assign({},B,{n:B.n+' corrupto',hp:Math.round(Math.max(B.hp*4,15000*(1+(xl-30)*.06))),dmg:Math.round(Math.max(B.dmg*2,50+(xl-30)*2)),xp:B.xp*4,col:shade(B.col,.55),drop:(B.drop||[]).concat([['fragmento',1]])});if(MONX[D.boss])MONX[bk]=MONX[D.boss];
+ EN[bk]=Object.assign({},B,{n:B.n+' corrupto',hp:Math.round(Math.max(B.hp*4,15000*(1+(xl-30)*.06))),dmg:Math.round(Math.max(B.dmg*2,50+(xl-30)*2)),xp:Math.round(B.xp*1.5),col:shade(B.col,.55),drop:(B.drop||[]).concat([['fragmento',1]])});if(MONX[D.boss])MONX[bk]=MONX[D.boss];
  DUNG.push({id:'x_'+id,n:'💀 '+D.n+' II',lvl:Math.max(30,D.lvl+25),en:D.en,boss:bk,floor:D.floor.map(c=>shade(c,.6)),wall:shade(D.wall,.5),light:'190,80,255',coins:[D.coins[0]*3,D.coins[1]*3],hard:+(2.4*Math.min(5,Math.max(1,150/avg))).toFixed(2),base:id})});
 const bzHas=id=>(S.bz||[]).includes(id);
 const hardUnlocked=()=>BASE8.every(bzHas)||(S.prem||[]).includes('llave_vacio');
@@ -3961,7 +3962,7 @@ const lvX=x=>Math.round(x*Math.max(1,Math.pow(rp().lvl/5,1.2)));
 const lvC=c=>Math.round(c*(1+.05*(rp().lvl-1)));
 // Torre infinita: premio la primera vez que llegas a cada piso múltiplo de 10
 function towerMile(fl){if(fl%10||fl<10)return;const g=PG(),got=g.twc|0;if(fl<=got)return;tpAdd(15,'Torre');g.twc=fl;const n=fl/10;
- const c=earn(300*n,1),xp=lvX(150*n);addXP(xp,1);const L=Object.assign({},S.loot||{}),add=(k,q)=>{L[k]=(L[k]|0)+q};add('gema',n);if(fl>=30){add('esencia_x',Math.min(10,n));add('fragmento',Math.floor(n/3))}if(fl>=50)add('diamante',2);S.loot=L;scheduleSave();coin();
+ const c=earn(300*n,1),xp=lvX(150+30*n);addXP(xp,1);const L=Object.assign({},S.loot||{}),add=(k,q)=>{L[k]=(L[k]|0)+q};add('gema',n);if(fl>=30){add('esencia_x',Math.min(10,n));add('fragmento',Math.floor(n/3))}if(fl>=50)add('diamante',2);S.loot=L;scheduleSave();coin();
  msg('🗼 ¡Piso '+fl+'! +'+c+' monedas, +'+xp+' XP, '+n+' gemas'+(fl>=30?' y materiales del Vacío':''));toast('🗼 Premio del piso '+fl)}
 
 /* ======================= v45: RAZAS QUE EVOLUCIONAN ======================= */
@@ -4521,14 +4522,14 @@ Object.assign(WALIAS,{c_savia:'arco',c_cimitarra:'espada',c_escarcha:'lanza',c_s
 // ---------- historia principal: El Vacío ----------
 ARCS.vacio={n:'El Vacío',ic:'🌀',npc:'hosias',main:1,tit:'s_vac',ch:[
  {talk:['Hey… qué bueno que llegaste. Te tengo que contar algo y necesito que me creas.','Afuera de esta ciudad no queda casi nada. Algo llamado el Vacío se está tragando el mundo: bosques, pueblos, islas…','Construí Ciudad OnlyCrash para que la gente tuviera un lugar seguro. Pero el Vacío ya nos encontró.','Ve con el Abuelo. Él vio la primera grieta.'],obj:{t:'talk',npc:'abuelo',txt:'Habla con el Abuelo',lines:['Sí, mijo. Una grieta morada, en las Cloacas, debajo de la ciudad.','Desde que apareció, las ratas se volvieron locas. Y hay una enorme… la Rata Reina.','Si la vences, la grieta se cierra. Entra por el botón ⚔️ Mazmorras.']},xp:100,c:100},
- {by:'abuelo',talk:['Las Cloacas están en Mazmorras → Aventura. Ve preparado.'],obj:{t:'boss',d:'cloaca',txt:'Vence a la Rata Reina en las Cloacas'},end:['¡Lo lograste! La grieta se cerró…','Pero mira esto: dejó un pedazo de cristal morado. Llévaselo a David, él sabrá qué es.'],xp:250,c:200},
- {by:'david',lvl:5,talk:['¿Un cristal del Vacío? Esto es… fascinante. Y aterrador.','Mi radar detecta más fragmentos por la ciudad. Si los juntamos, sabremos de dónde viene.'],obj:{t:'find',n:3,e:'🌀',txt:'Junta 3 fragmentos del Vacío'},end:['Los fragmentos apuntan a un solo lugar: la plaza.','El Vacío quiere abrir un portal ahí. Si lo abrimos nosotros primero, podremos entrar y pelear del otro lado.'],xp:400,c:250},
- {by:'david',lvl:8,talk:['Para controlar el portal necesito un ancla: 5 de madera, 5 de piedra y 3 de mineral de hierro.','Los consigues en Más → Bosque y Mina.'],obj:{t:'mat',m:{madera:5,piedra:5,hierro:3},txt:'Lleva a David 5 madera, 5 piedra y 3 hierro'},end:['¡Listo! El ancla funciona.','El Portal del Vacío está abierto en la plaza. Desde ahí puedes viajar a los mundos que se tragó el Vacío.','Cada mundo tiene 3 zonas y un Guardián. Si vences al Guardián, sellas el portal de ese mundo y el Vacío retrocede.'],xp:600,c:300},
- {lvl:10,talk:['El primer mundo es el Bosque Encantado. Sus árboles se volvieron grises y caminan de noche.','Entra por el Portal del Vacío en la plaza y libéralo.'],obj:{t:'world',w:'bosque',txt:'Libera el Bosque Encantado (Portal del Vacío)'},end:['¡Lo hiciste! El bosque volvió a tener color.','Pero el Vacío no se detiene. Ya se ve el siguiente mundo: un desierto.'],xp:1200,c:500},
- {lvl:18,talk:['Una pirámide apareció en el desierto. Dentro hay un faraón que nadie recuerda.','Si los recuerdos desaparecen, el Vacío gana. No dejes que olvide a nadie.'],obj:{t:'world',w:'desierto',txt:'Libera el Desierto de los Faraones'},end:['Otro portal sellado. El faraón susurró algo antes de desaparecer: “el Vecino 0 te está esperando”.','¿Vecino 0? Nunca hubo un vecino 0… ¿o sí?'],xp:2000,c:600},
- {by:'carmen',night:1,lvl:26,talk:['Mijo… escuché que buscas al Vecino 0.','Yo lo conocí. Fue el primero que llegó a esta tierra, antes que el Abuelo, antes que Hosias.','Un día dejó de venir. Y su casa… se volvió gris. Así empezó el Vacío.','Libera el Pueblo Helado. Ahí vivía su familia.'],obj:{t:'world',w:'hielo',txt:'Libera el Pueblo Helado'},end:['El pueblo despertó. En la plaza congelada había una foto: un niño sonriendo, solo… con un letrero que decía “Vecino 0”.'],xp:3000,c:700},
- {lvl:34,talk:['Hosias aquí. Ya lo entendí todo.','El Vacío nace cuando un lugar se queda solo y la gente lo olvida. El Vecino 0 se quedó solo… y se volvió el Vacío.','Por eso esta ciudad está llena de vecinos: mientras ustedes jueguen aquí, el Vacío no puede entrar.','Falta la Isla Pirata. Después, el Corazón del Vacío.'],obj:{t:'world',w:'isla',txt:'Libera la Isla Pirata'},end:['El Capitán recuperó su sombra y señaló al horizonte: un remolino morado. El Corazón del Vacío.'],xp:4500,c:800},
- {lvl:45,talk:['Es la última pelea. El Vecino 0 te espera en el Corazón del Vacío.','No lo odies. Solo estaba solo.','Ve… y regresa. La ciudad te necesita.'],obj:{t:'world',w:'corazon',txt:'Entra al Corazón del Vacío y enfrenta al Vecino 0'},end:['El Vecino 0 dejó de pelear. Miró la ciudad a lo lejos, llena de luces y de gente.','“Nunca pensé que alguien vendría por mí.”','El Vacío se apagó. Y en el registro de la ciudad, el Vecino 0 por fin tiene un nombre: el tuyo, junto al suyo.','Gracias por salvar Ciudad OnlyCrash. 💜'],xp:8000,c:1500,twist:1}]};
+ {by:'abuelo',talk:['Las Cloacas están en Mazmorras → Aventura. Ve preparado.'],obj:{t:'boss',d:'cloaca',txt:'Vence a la Rata Reina en las Cloacas'},end:['¡Lo lograste! La grieta se cerró…','Pero mira esto: dejó un pedazo de cristal morado. Llévaselo a David, él sabrá qué es.'],xp:200,c:200},
+ {by:'david',lvl:5,talk:['¿Un cristal del Vacío? Esto es… fascinante. Y aterrador.','Mi radar detecta más fragmentos por la ciudad. Si los juntamos, sabremos de dónde viene.'],obj:{t:'find',n:3,e:'🌀',txt:'Junta 3 fragmentos del Vacío'},end:['Los fragmentos apuntan a un solo lugar: la plaza.','El Vacío quiere abrir un portal ahí. Si lo abrimos nosotros primero, podremos entrar y pelear del otro lado.'],xp:300,c:250},
+ {by:'david',lvl:8,talk:['Para controlar el portal necesito un ancla: 5 de madera, 5 de piedra y 3 de mineral de hierro.','Los consigues en Más → Bosque y Mina.'],obj:{t:'mat',m:{madera:5,piedra:5,hierro:3},txt:'Lleva a David 5 madera, 5 piedra y 3 hierro'},end:['¡Listo! El ancla funciona.','El Portal del Vacío está abierto en la plaza. Desde ahí puedes viajar a los mundos que se tragó el Vacío.','Cada mundo tiene 3 zonas y un Guardián. Si vences al Guardián, sellas el portal de ese mundo y el Vacío retrocede.'],xp:400,c:300},
+ {lvl:10,talk:['El primer mundo es el Bosque Encantado. Sus árboles se volvieron grises y caminan de noche.','Entra por el Portal del Vacío en la plaza y libéralo.'],obj:{t:'world',w:'bosque',txt:'Libera el Bosque Encantado (Portal del Vacío)'},end:['¡Lo hiciste! El bosque volvió a tener color.','Pero el Vacío no se detiene. Ya se ve el siguiente mundo: un desierto.'],xp:500,c:500},
+ {lvl:18,talk:['Una pirámide apareció en el desierto. Dentro hay un faraón que nadie recuerda.','Si los recuerdos desaparecen, el Vacío gana. No dejes que olvide a nadie.'],obj:{t:'world',w:'desierto',txt:'Libera el Desierto de los Faraones'},end:['Otro portal sellado. El faraón susurró algo antes de desaparecer: “el Vecino 0 te está esperando”.','¿Vecino 0? Nunca hubo un vecino 0… ¿o sí?'],xp:600,c:600},
+ {by:'carmen',night:1,lvl:26,talk:['Mijo… escuché que buscas al Vecino 0.','Yo lo conocí. Fue el primero que llegó a esta tierra, antes que el Abuelo, antes que Hosias.','Un día dejó de venir. Y su casa… se volvió gris. Así empezó el Vacío.','Libera el Pueblo Helado. Ahí vivía su familia.'],obj:{t:'world',w:'hielo',txt:'Libera el Pueblo Helado'},end:['El pueblo despertó. En la plaza congelada había una foto: un niño sonriendo, solo… con un letrero que decía “Vecino 0”.'],xp:700,c:700},
+ {lvl:34,talk:['Hosias aquí. Ya lo entendí todo.','El Vacío nace cuando un lugar se queda solo y la gente lo olvida. El Vecino 0 se quedó solo… y se volvió el Vacío.','Por eso esta ciudad está llena de vecinos: mientras ustedes jueguen aquí, el Vacío no puede entrar.','Falta la Isla Pirata. Después, el Corazón del Vacío.'],obj:{t:'world',w:'isla',txt:'Libera la Isla Pirata'},end:['El Capitán recuperó su sombra y señaló al horizonte: un remolino morado. El Corazón del Vacío.'],xp:800,c:800},
+ {lvl:45,talk:['Es la última pelea. El Vecino 0 te espera en el Corazón del Vacío.','No lo odies. Solo estaba solo.','Ve… y regresa. La ciudad te necesita.'],obj:{t:'world',w:'corazon',txt:'Entra al Corazón del Vacío y enfrenta al Vecino 0'},end:['El Vecino 0 dejó de pelear. Miró la ciudad a lo lejos, llena de luces y de gente.','“Nunca pensé que alguien vendría por mí.”','El Vacío se apagó. Y en el registro de la ciudad, el Vecino 0 por fin tiene un nombre: el tuyo, junto al suyo.','Gracias por salvar Ciudad OnlyCrash. 💜'],xp:1000,c:1500,twist:1}]};
 ARCK.unshift('vacio');
 ACH.push(['s_vac','Salvador de la ciudad','Termina la historia de El Vacío',s=>arcDone('vacio'),'Salvador'],...WORLDS.map(w=>['w_'+w.id,'Libertador: '+w.n,'Sella el portal del '+w.n,s=>wdDone(w.id),'Libertador']));
 // ---------- Portal del Vacío en la plaza ----------
@@ -4796,3 +4797,58 @@ window.__ocAudit=()=>{const R={};
  return R};
 // guardianes de los mundos: nunca más chicos que un jefe (el Capitán copiaba el tamaño del Caballero normal)
 WORLDS.forEach(w=>{const gk=w.g[0];[[gk,52],[gk+'_p',52],[gk+'_m',44],[gk+'_mp',44]].forEach(([k,r])=>{if(EN[k]&&EN[k].r<r)EN[k].r=r})});
+
+/* ======================= FRASES DE LOS JEFES (globito corto: al aparecer, a media vida y casi muertos) ======================= */
+const BOSSL={
+ reina:['¡¿Quién pisó mi alcantarilla?!','Mis hijos ya vienen…','Hosias me debe la renta…'],
+ golem:['…piedra… sobre… piedra…','Yo era la primera casa de esta ciudad.','…me… desarmo…'],
+ lic:['¿Cuánto por tu personaje? Te pago bien.','El estadio iba a ser MÍO.','¡Esto no se queda así! ¡Tengo abogados!'],
+ hidra:['Tres cabezas piensan mejor que una.','Dos cabezas… también sirven.','…una cabeza… mala idea.'],
+ magmor:['¡El volcán es mi casa y no invité a nadie!','¡Más calor, más calor!','…me estoy… enfriando…'],
+ liche:['Nadie recuerda mi nombre. Por eso no muero.','El Vacío me prometió que no me olvidarían…','Recuérdame… aunque sea tú…'],
+ yetirey:['¿Ya cerraste la puerta? Hace frío.','Mi pueblo sigue congelado sonriendo.','…qué calientito… se siente… perder…'],
+ devorador:['Soy el general del Vacío. Tu ciudad será la última.','Cada vecino que se va… me hace más fuerte.','Él… nos va a extrañar…'],
+ acechador:['Shhh. No hagas ruido.','Ya te vi… desde hace rato.','Regla número uno: nunca voltees.'],
+ coloso:['¡¿Quién tiene vacuna?!','Yo solo quería un taco…','…el suero… dáselo a otro…'],
+ ent_v:['¿Por qué ya nadie camina en mi bosque?','Mis hojas se volvieron grises de tanto esperar.','Gracias… por pisar mis raíces otra vez.'],
+ faraon:['¿Quién eres? ¿Quién soy yo?','Si nadie me recuerda, nunca existí.','El Vecino 0… te está esperando.'],
+ reina_h:['La fiesta no termina mientras nadie se vaya.','¡Quédense! ¡Todos quietos!','…ya pueden irse… a casa…'],
+ capitan:['¿Has visto mi sombra? Se fue con el Vacío.','Un pirata sin sombra no puede zarpar.','Ahí está… al fin… mi sombra.'],
+ vecino0:['Llegué antes que todos. Y todos se fueron.','¿Por qué ustedes sí tienen vecinos?','Nunca pensé que alguien vendría por mí.']};
+const HERALDL=['El Guardián sabe que vienes.','No pasarás de esta zona.','…avísenle… al Guardián…'];
+function bossLines(k){if(BOSSL[k])return BOSSL[k];const b=k.replace(/_(mp|m|p|x)$/,'');if(/_mp?$/.test(k))return HERALDL;
+ if(/_x$/.test(k)&&BOSSL[b])return BOSSL[b].map(l=>l.replace(/[aeiou]/g,(c,i)=>i%7===3?'█':c));return BOSSL[b]||null}
+function bossSay(g,e,t){const E=EN[e.k];if(!E||!E.boss||!DG)return;const L=bossLines(e.k);if(!L)return;const hp=(e.shp!==undefined?e.shp:e.hp)/(e.max||1);
+ let st=e.sst|0;if(st===0){e.sst=1;e.say=L[0];e.sayE=t+3.2}else if(st===1&&hp<.5){e.sst=2;e.say=L[1];e.sayE=t+3}else if(st===2&&hp<.15&&hp>0){e.sst=3;e.say=L[2];e.sayE=t+3}
+ if(!(e.sayE>t))return;const a=Math.min(1,(e.sayE-t)/.4);g.save();g.globalAlpha=a;g.font='700 13px Poppins,sans-serif';g.textAlign='center';
+ const tx=e.say,w=Math.min(260,g.measureText(tx).width+18),y=e.y-e.r*1.35-30;g.fillStyle='rgba(20,12,30,.85)';g.beginPath();g.roundRect(e.x-w/2,y-16,w,24,10);g.fill();
+ g.beginPath();g.moveTo(e.x-6,y+8);g.lineTo(e.x,y+15);g.lineTo(e.x+6,y+8);g.fill();g.fillStyle=/_x$/.test(e.k)?'#c79bff':'#fff';g.fillText(tx,e.x,y+1,w-12);g.restore()}
+
+/* ======================= SECRETOS DE LA CIUDAD (easter eggs) ======================= */
+const EGGS=[
+ [CX+8,CY+70,'⛲','Tiras una moneda a la fuente… y desde abajo alguien dice “gracias”.'],
+ [1770,950,'🗺️','Un plano de un casino con una X roja. Alguien está planeando El Golpe…'],
+ [1990,1700,'🐊','Letrero: “Prohibido nadar. Concurso de la piscina del millón: CANCELADO”. — Don Fortuano'],
+ [1360,1470,'📻','Una radio de vigilante: “Regla #4: si alguien te saluda a las 3:07, no contestes.”'],
+ [40,40,'🧱','El borde del mundo. En la pared alguien escribió: “V0 estuvo aquí”.'],
+ [90,300,'🐀','Un huequito con bigotes… la Rata Reina tuvo hijos.'],
+ [1830,290,'🧪','Un frasco: “Bicho #000 — NO ABRIR”. Está vacío. Y la tapa, abierta.'],
+ [600,1420,'📜','Hasta abajo del ranking, a lápiz: “Vecino 0 — 1 punto”.'],
+ [990,1780,'⚽','Un balón firmado: “Para el primer gol de la ciudad”. Firma: @o_nlycrash.'],
+ [950,1330,'🥐','Un pan con forma de calavera. El panadero jura que así salió del horno.'],
+ [870,760,'📄','Un contrato roto: “El Licenciado compra el estadio”. Alguien lo partió en dos.'],
+ [300,1230,'🌽','Un espantapájaros con gorra… ¿no era Beto el de la gorra?'],
+ [1960,1960,'🍾','Una botella en la orilla: “Si lees esto, ya me olvidaron. — V0”.'],
+ [580,300,'🗂️','Expediente de la comisaría: “Robo al casino: sin resolver”. Encima dice: “todavía”.'],
+ [CX-300,CY-40,'🎤','Alguien dejó un micrófono. Si lo acercas al oído se oye: “¿Ya me siguieron en TikTok?”'],
+ [1500,980,'🕳️','Una piedra tapa un pozo viejo. Está tibia… mejor no la muevas.']];
+let EGGP=null;const eggKey=()=>'oc_eggs_'+(uid||'x');
+const eggFound=()=>{try{return JSON.parse(localStorage.getItem(eggKey())||'[]')}catch(e){return[]}};
+function eggPos(){if(EGGP)return EGGP;EGGP=EGGS.map(([x,y])=>{for(let r=0;r<260;r+=12)for(let a=0;a<6.28;a+=.7){const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;try{if(!hit(px-10,py-10,20,20,6))return[px,py]}catch(e){return[x,y]}}return[x,y]});return EGGP}
+function eggEnts(c,ents){if(mode!=='city'||!registered)return;const P0=eggPos(),F=eggFound();P0.forEach(([x,y],i)=>{if(F.includes(i)||!vis(x,y,40))return;
+ ents.push([y,()=>{const a=.35+.35*Math.sin(T*3+i);c.save();c.globalAlpha=a;c.fillStyle='#fff6c8';c.font='700 14px sans-serif';c.textAlign='center';c.fillText('✦',x,y-6+Math.sin(T*2+i)*3);c.restore()}])})}
+setInterval(()=>{try{if(mode!=='city'||!registered||DG||M.classList.contains('on'))return;const P0=eggPos(),F=eggFound();P0.forEach(([x,y],i)=>{if(F.includes(i)||Math.hypot(P.x-x,P.y-y)>46)return;F.push(i);
+  try{localStorage.setItem(eggKey(),JSON.stringify(F))}catch(e){}const c=earn(30);snd(880,.08);setTimeout(()=>snd(1320,.12),120);
+  open('<span class="tag">🔍 SECRETO '+F.length+'/'+EGGS.length+'</span><div style="font-size:48px;text-align:center">'+EGGS[i][2]+'</div><p style="text-align:center;font-size:15px">'+esc(EGGS[i][3])+'</p><p class="soft" style="text-align:center">+'+c+' monedas'+(F.length>=EGGS.length?' · 🏆 ¡Encontraste todos los secretos!':'')+'</p><button class="btn" id="egg-ok" style="width:100%">Seguir buscando</button>');$('#egg-ok').onclick=close;hud();scheduleSave();achCheck()})}catch(e){}},400);
+ACH.push(['eggs','Cazasecretos','Encuentra todos los secretos escondidos en la ciudad',s=>eggFound().length>=EGGS.length,'Cazasecretos 🔍']);
+window.__ocEggs=()=>eggPos();
