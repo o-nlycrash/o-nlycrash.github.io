@@ -588,11 +588,11 @@ function openStadium(ch){open('<span class="tag">'+(ch?'RETO':'ESTADIO')+'</span
   else if(pk.phase==='done'&&!pk.busy){pk.busy=1;$('#pkm').textContent='Guardando tus puntos…';await waitSaved();if(pk){pk.busy=0;pkStart()}}});pkStart();requestAnimationFrame(pkLoop)}
 function pkStart(){Object.assign(pk,{shot:0,goals:0,phase:'aim',t:0,res:''});$('#pkm').textContent='Tiro 1 de 5'}
 function pkStop(){if(pk)pk.run=0;pk=null}
-function pkLoop(){if(!pk||!pk.run)return;const p=pk,g=p.g,Wd=720,Hd=960;p.t+=1/60;
+function pkLoop(){if(!pk||!pk.run)return;const p=pk,g=p.g,Wd=720,Hd=960;const nw=performance.now(),dtk=Math.min(.05,(nw-(p.lt||nw))/1000)||1/60;p.lt=nw;p.t+=dtk;
  for(let i=0;i<8;i++){g.fillStyle=i%2?'#2f7d50':'#368a59';g.fillRect(0,i*120,Wd,120)}
  const gl=120,gr=600,gt=150,gb=330;g.fillStyle='rgba(255,255,255,.12)';g.fillRect(gl,gt,gr-gl,gb-gt);g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=2;for(let x=gl;x<gr;x+=24){g.beginPath();g.moveTo(x,gt);g.lineTo(x,gb);g.stroke()}for(let y=gt;y<gb;y+=24){g.beginPath();g.moveTo(gl,y);g.lineTo(gr,y);g.stroke()}
  g.strokeStyle='#fff';g.lineWidth=12;g.beginPath();g.moveTo(gl,gb);g.lineTo(gl,gt);g.lineTo(gr,gt);g.lineTo(gr,gb);g.stroke();g.lineWidth=4;g.strokeRect(60,gb,600,180);
- if(p.phase==='aim'){p.aim=Math.sin(p.t*2.6*(1-S.stats.pun/250));p.kx+=p.kdir*.012;if(Math.abs(p.kx)>.55)p.kdir*=-1}
+ if(p.phase==='aim'){p.aim=Math.sin(p.t*2.6*(1-S.stats.pun/250));p.kx+=p.kdir*.72*dtk;if(Math.abs(p.kx)>.55)p.kdir*=-1}
  let kx=p.kx;if(p.phase==='fly'||p.phase==='res'){const k=Math.min(1,p.t*2.2);kx=p.kx+(p.kt-p.kx)*k}
  const kcx=360+kx*220;drawChar(g,kcx,gb-2,2.6,{skin:2,shirt:1,hair:1,hcol:0,acc:'gorra'},p.t,0,1,'',0);
  const bx0=360,by0=820;let bx=bx0,by=by0,bs=26;
@@ -6705,3 +6705,4 @@ NEWS.unshift(['2026-11-30','⏳ Tope de monedas a la vista',['Toca tus monedas (
 addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&document.activeElement&&document.activeElement.tagName==='BUTTON'&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){if(e.key===' '||!M.classList.contains('on')){e.preventDefault();document.activeElement.blur()}}},true);
 NEWS.unshift(['2026-11-30','🏠 Casa en PC',['La barra espaciadora ya no cierra y vuelve a abrir tu casa, y tu personaje ya no se acelera dentro.']]);
 NEWS.unshift(['2026-11-30','🎣 Pesca más fácil',['La pesca del muelle (vocación de pescador) ahora es más justa: zona verde más grande, el pez se mueve menos brusco, la barra baja más lento y en PC se siente igual que en el celular. Subir de nivel de pescador agranda todavía más la zona verde.']]);
+NEWS.unshift(['2026-11-30','⚽ Penales',['Los penales del estadio ahora van a la misma velocidad en cualquier pantalla (en PC y celulares rápidos iban demasiado rápido).']]);
