@@ -3534,7 +3534,17 @@ function srvMerge(v){if(!v)return;const U=(a,b)=>{const r=(a||[]).slice();(b||[]
 // ---------- si sale una versión nueva del juego, se actualiza sola (evita jugar con una versión vieja guardada en caché) ----------
 (()=>{let mine=0;try{mine=+new URL(import.meta.url).searchParams.get('v')||0}catch(e){}if(!mine)return;let asked=0;
  const check=async()=>{try{const h=await fetch('index.html?'+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/game\.js\?v=(\d+)/);const v=m?+m[1]:0;if(v>mine&&!asked){asked=1;
-   const go=()=>{if(DG||M.classList.contains('on')||FUT){setTimeout(go,3000);return}toast('🔄 Hay una versión nueva del juego, guardando y actualizando…');(async()=>{backupNow();try{await Promise.race([flushSave(),new Promise(r=>setTimeout(r,25000))])}catch(e){}backupNow();setTimeout(()=>location.replace(location.pathname+'?v='+v),600)})()};go()}}catch(e){}};
+   const go=()=>{
+   // aviso con cuenta regresiva de 5 minutos: nadie pierde lo que está haciendo; si estás en una mazmorra o partido, espera a que termines
+   const doIt=()=>{toast('🔄 Actualizando… guardando tu progreso');(async()=>{backupNow();try{await Promise.race([flushSave(),new Promise(r=>setTimeout(r,25000))])}catch(e){}backupNow();setTimeout(()=>location.replace(location.pathname+'?v='+v),600)})()};
+   const end=Date.now()+5*60000;const bar=document.createElement('div');bar.id='upd-bar';bar.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 54px);transform:translateX(-50%);z-index:9998;background:rgba(28,19,40,.95);border:2px solid var(--gold,#ffc94d);color:#fff;border-radius:14px;padding:8px 12px;font:700 13px Poppins,sans-serif;display:flex;gap:10px;align-items:center;max-width:94vw;box-shadow:0 6px 20px rgba(0,0,0,.4)';
+   bar.innerHTML='<span id="upd-t"></span><button id="upd-now" style="border:0;border-radius:10px;padding:6px 10px;background:var(--gold,#ffc94d);color:#1c1328;font:800 12px Poppins,sans-serif;cursor:pointer">Actualizar ya</button>';document.body.append(bar);
+   let waiting=false;bar.querySelector('#upd-now').onclick=()=>{if(DG||FUT){toast('Termina tu partida y se actualiza solo');return}bar.remove();doIt()};
+   const tick=()=>{const left=Math.max(0,end-Date.now()),busy=DG||FUT;const T=bar.querySelector('#upd-t');if(!T)return;
+    if(left>0){T.textContent='🔄 ¡Nueva actualización! El juego se actualiza en '+Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0')+' · termina lo que estás haciendo';setTimeout(tick,1000);return}
+    if(busy){T.textContent='🔄 Actualización lista: se aplica en cuanto termines tu partida';setTimeout(tick,2000);return}
+    bar.remove();doIt()};
+   toast('🔄 ¡Nueva actualización! El juego se actualiza en 5 minutos');snd(880,.12);setTimeout(()=>snd(1320,.14),150);tick()};go()}}catch(e){}};
  setTimeout(check,8000);setInterval(check,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
 // en tu casa la ciudad de atrás queda tapada
 (()=>{const st=document.createElement('style');st.textContent='#modal:has(#room){background:rgba(10,5,18,.94)}';document.head.append(st)})();
@@ -5396,6 +5406,7 @@ function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g
  if(tab==='inicio')h+=R('🎯','Tu primera misión','Al crear tu personaje te mandamos directo a las Cloacas: vence a la Reina y ganas 150 monedas para tu primera arma (la Daga, en la Armería). Después de esa primera victoria (o al llegar a nivel 3) te pedimos guardar tu cuenta con Google o correo, para que nunca pierdas lo que ganes.')
   +R('⚡','Tu poder','En Mazmorras ves "Tu poder" y cada mazmorra muestra el poder que recomienda. Sube con mejor arma, armadura, nivel y puntos. Si sale en rojo, mejora tu equipo antes de entrar: los niveles solos ya no alcanzan.')
   +R('🤝','Invita a tus amigos','En Más → Invita a tus amigos tienes tu link. Cuando tu amigo llegue a nivel 5: tú ganas 500 monedas + XP y él 300 monedas + un huevo. Con 5 amigos ganas el título Reclutador y con 10, Leyenda del barrio.')
+  +R('🔄','Actualizaciones','Cuando sale una versión nueva del juego te aparece un aviso arriba con 5 minutos de cuenta regresiva para que termines lo que estás haciendo. Si estás en una mazmorra o un partido, espera a que termines. Tu progreso se guarda antes de actualizar.')
   +R('🎵','Música y sonidos','Cada lugar tiene su música y sus sonidos de ambiente: la ciudad de día y de noche, la lluvia, tu casa, el estadio, cada mazmorra y cada mundo. Los jefes rugen, se ríen o susurran. Ajusta el volumen de la música y de los efectos por separado en Más → Pantalla.')
   +R('🌐','Idiomas','El juego está en español, inglés y portugués: cámbialo en la pantalla de inicio o en Más → Pantalla. En el chat, cada quien lee los mensajes en su idioma; toca "ver original" para ver lo que escribió la otra persona.')
   +R('🐞','Reporta problemas','Toca el 🐞 (abajo a la izquierda) o Más → Reportar un problema. Si @o_nlycrash confirma el bug, te llega un premio: 150, 300 o 600 monedas según qué tan grave sea (máximo 3 por semana). El primero que reporta un bug es el que cobra.')
