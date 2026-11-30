@@ -118,7 +118,7 @@ service cloud.firestore {
         ? exists(/databases/$(database)/documents/founders/$(request.auth.uid))
         : (it in ['pase_gafas','pase_capa','pase_alas','pase_aura','pase_corona','pase_estela','pase_llamas']
           ? ('pase1' in n.get('prem', []) && n.get('pxp', 0) >= {'pase_gafas':250,'pase_capa':1250,'pase_alas':2250,'pase_aura':3250,'pase_corona':5000,'pase_estela':1750,'pase_llamas':3750}[it])
-          : spent >= {'gorra':100,'mono':90,'flor':110,'gorrolana':120,'bandana':140,'lentes':150,'audif':250,'chef':250,'sombrero':300,'gafasneon':350,'orejasgato':400,'mochila':500,'cuernos':600,'aureola':600,'mascara':700,'corona':800,'casco':900,'capa':2500,'alas':3500,'aura':4500,'diamante':9000,'gorrofiesta':300,'antenas':380,'gafascorazon':420,'bufanda':450,'ninja':650,'bruja':900,'gorrapirata':1100,'tiara':1200,'vikingo':1600,'sk_zombie':2500,'sk_ninja':3000,'sk_pirata':3200,'sk_princesa':3500,'sk_astronauta':4500,'sk_dino':5500,'sk_robot':6500,'sk_heroe':8000}[it]));
+          : spent >= {'gorra':100,'mono':90,'flor':110,'gorrolana':120,'bandana':140,'lentes':150,'audif':250,'chef':250,'sombrero':300,'gafasneon':350,'orejasgato':400,'mochila':500,'cuernos':600,'aureola':600,'mascara':700,'corona':800,'casco':900,'capa':2500,'alas':3500,'aura':4500,'diamante':9000,'gorrofiesta':300,'antenas':380,'gafascorazon':420,'bufanda':450,'ninja':650,'bruja':900,'gorrapirata':1100,'tiara':1200,'vikingo':1600,'sk_zombie':2500,'sk_ninja':3000,'sk_pirata':3200,'sk_princesa':3500,'sk_astronauta':4500,'sk_dino':5500,'sk_robot':6500,'sk_heroe':8000,'coronahojas':900,'capuchav':1500,'coronahielo':2000,'tocadofar':2200,'loro':2500,'halov0':3500}[it]));
     }
     // vehículos y redes mejores
     function xOk(n, o, spent) {
