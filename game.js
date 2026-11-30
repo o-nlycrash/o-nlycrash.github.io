@@ -479,7 +479,7 @@ async function openVote(){
   try{await setDoc(doc(vcol,uid),{choice:ch,at:serverTimestamp()});vote=ch;const g=earn(15,1);hud();coin();toast(g?'+'+g+' monedas por votar':'¡Gracias por votar!');scheduleSave();showRes()}
   catch(err){toast('Ya habías votado o no hay conexión');try{const v=await getDoc(doc(vcol,uid));if(v.exists()){vote=v.data().choice;showRes()}}catch(e){}}}}
 
-const NETP=[[5,50],[15,140],[40,350]];
+const NETP=[[5,50],[15,140],[40,360]];
 function openShop(tab){tutFlag('shop');tab=typeof tab==='string'?tab:'acc';
  const T=[['acc','🎩 Accesorios'],['armas','🗡️ Armas'],['poderes','⚡ Poderes'],['skins','🧥 Skins'],['estelas','✨ Estelas'],['comp','🐾 Mascotas'],['veh','🛵 Vehículos'],['mascota','🎀 Para tu mascota'],['redes','🕸️ Redes'],['monedas','💎 Monedas']];
  const G=[['👕 Ropa',['acc','skins']],['✨ Estilo',['estelas','veh']],['⚔️ Combate',['armas','poderes']],['🐾 Mascotas',['comp','mascota']],['🕸️ Redes',['redes']],['💎 Monedas',['monedas']]],cg=G.find(g=>g[1].includes(tab))||G[0];
@@ -6341,3 +6341,13 @@ setTimeout(async()=>{try{if(!rdb||!uid||Math.random()>.35)return;const lim=Date.
   return L};
  function draw(){const L=list();el.innerHTML=L.map(([ic,t,tm,d])=>'<div style="background:rgba(20,12,32,.5);color:rgba(255,255,255,.88);border-radius:10px;padding:3px 8px;font:700 11px Poppins,sans-serif;white-space:'+(big?'normal':'nowrap')+';backdrop-filter:blur(2px)">'+ic+' '+t+(tm?' <span style="opacity:.7;font-weight:600">· '+tm+'</span>':'')+(big?'<div style="font-weight:500;opacity:.75;font-size:10px">'+d+'</div>':'')+'</div>').join('');return L.length}
  setInterval(()=>{const ok=registered&&mode==='city'&&!DG&&!M.classList.contains('on')&&uiPref('bonos');if(!ok){el.style.display='none';return}el.style.display=draw()?'flex':'none'},1000)})();
+
+/* ======================= v94: columna izquierda ordenada (barrio, misión, bonos y 🐞 sin encimarse) ======================= */
+(()=>{const vis=e=>e&&e.style.display!=='none'&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0;
+ const lay=()=>{try{const app=($('#app')||document.body).getBoundingClientRect();let y=0;
+  ['bar-chip','ms-hud'].forEach(id=>{const e=document.getElementById(id);if(vis(e)){const r=e.getBoundingClientRect();if(r.left-app.left<window.innerWidth*.5&&r.top-app.top<window.innerHeight*.5)y=Math.max(y,r.bottom-app.top)}});
+  const xb=document.getElementById('xpb');if(!y&&vis(xb))y=xb.getBoundingClientRect().bottom-app.top+40;if(!y)y=96;
+  const bo=document.getElementById('h-bonos');if(bo){bo.style.top=(y+6)+'px';if(vis(bo))y=bo.getBoundingClientRect().bottom-app.top}
+  const bu=document.getElementById('h-bug');if(bu){bu.style.bottom='auto';bu.style.top=(y+6)+'px';bu.style.width=bu.style.height='34px';bu.style.fontSize='16px';if(vis(bu))y=bu.getBoundingClientRect().bottom-app.top}
+  const vq=document.getElementById('vehq');if(vq&&vis(vq)){vq.style.bottom='auto';vq.style.left='8px';vq.style.top=(y+6)+'px'}}catch(e){}};
+ setInterval(lay,400);addEventListener('resize',lay)})();
