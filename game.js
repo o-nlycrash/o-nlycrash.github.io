@@ -1227,7 +1227,7 @@ function dgDraw(){const d=DG,g=d.g,D=d.D,p=d.p,t=d.t;
 function endRun(why){const d=DG;if(!d||d.state!=='play')return;if(d.net&&d.net.mode==='duel')return;d.state='end';
  if(d.net&&d.net.mode==='coop'&&d.net.role==='h'){rSet(netRef('end'),{why,xp:d.xp,coins:d.coins,kills:d.kills,loot:d.loot,b:d.bossK||0}).catch(()=>{});netCleanup()}
  const keep=why==='dead'||why==='flee'?.5:1;const loot={};Object.entries(d.loot).forEach(([k,v])=>{const n=Math.floor(v*keep);if(n)loot[k]=n});const coins=Math.floor(d.coins*keep);
- const r=rp(),lv0=r.lvl;let xp=d.xp;addXP(xp,1);const ups=r.lvl-lv0;stAdd('k',d.kills);if(d.bossK){stAdd('b',Math.min(3,d.bossK));warAdd(3*Math.min(3,d.bossK))}if(why==='dead')stAdd('d',1);if(why==='win'){stAdd('w',1);bzMark(d.D);if(d.D.id==='cloaca')try{firstWin()}catch(e){}if(d.D.dlc)try{nocheWin(d.D)}catch(e){}if(d.D.pes)pesAdvance(d.D);else if(d.D.world)wdAdvance(d.D);if(!d.D.duel&&!d.D.gather&&!d.pb)warAdd(5)}if(d.D.tower)stMax('tw',Math.max(0,(d.floor||1)-(d.doorOpen?0:1)));if(d.D.waves)stMax('zi',d.room+(d.doorOpen?1:0));
+ const r=rp(),lv0=r.lvl;let xp=Math.round(d.xp*(d.xpMul||1));addXP(xp,1);const ups=r.lvl-lv0;stAdd('k',d.kills);if(d.bossK){stAdd('b',Math.min(3,d.bossK));warAdd(3*Math.min(3,d.bossK))}if(why==='dead')stAdd('d',1);if(why==='win'){stAdd('w',1);bzMark(d.D);if(d.D.id==='cloaca')try{firstWin()}catch(e){}if(d.D.dlc)try{nocheWin(d.D)}catch(e){}if(d.D.pes)pesAdvance(d.D);else if(d.D.world)wdAdvance(d.D);if(!d.D.duel&&!d.D.gather&&!d.pb)warAdd(5)}if(d.D.tower)stMax('tw',Math.max(0,(d.floor||1)-(d.doorOpen?0:1)));if(d.D.waves)stMax('zi',d.room+(d.doorOpen?1:0));
  Object.entries(loot).forEach(([k,v])=>S.loot[k]=Math.min(9999,(S.loot[k]||0)+v));S.loot=Object.assign({},S.loot);
  const cg=earn(coins);const lostC=Math.round(coins*coinMult())-cg;hud();scheduleSave();if(lostC>0)setTimeout(capToast,1500);
  const t=d.D.gather?'🎒 Regresaste con tus materiales':why==='win'?'🏆 ¡Mazmorra completada!':why==='dead'?'💀 Caíste…':why==='flee'?'🏃 Huiste':'🚪 Saliste con tu botín';
@@ -2479,7 +2479,7 @@ async function netInvite(kind,to,toName){if(!rdb)return;if(DG){toast('Sal de la 
  await rSet(rRef(rdb,'inv/'+to+'/'+uid),{n:S.name,g:'duelo',id:r.key,t:Date.now()});netWait('duel',r.key,toName,'⚔️ Duelo')}
 function openCoopPick(to,toName){const lv=rp().lvl;open('<span class="tag">🏰 MAZMORRA EN EQUIPO</span><h2 style="margin-top:8px">¿A cuál van?</h2><p class="soft">Tú eres el líder. Entran juntos, pelean juntos y los dos se llevan la experiencia y las monedas.</p><div class="rk" id="cp-l">'
   +DUNG.map((D,i)=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto"><span><b>'+D.n+'</b> <span class="soft" style="font-size:12px">nivel '+D.lvl+'+</span></span><button class="btn" data-i="'+i+'" style="min-height:40px;padding:4px 14px"'+(lv<D.lvl?' disabled':'')+'>Ir</button></div>').join('')+'</div>');
- $('#cp-l').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b||b.disabled)return;const r=rPush(rRef(rdb,'coop'));await rSet(r,{h:uid,hn:S.name,d:+b.dataset.i,t:Date.now()});rOnDisconnect(r).remove().catch(()=>{});
+ $('#cp-l').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b||b.disabled)return;const r=rPush(rRef(rdb,'coop'));await rSet(r,{h:uid,hn:S.name,hl:rp().lvl,d:+b.dataset.i,t:Date.now()});rOnDisconnect(r).remove().catch(()=>{});
   await rSet(rRef(rdb,'inv/'+to+'/'+uid),{n:S.name,g:'coop',id:r.key,t:Date.now()});netWait('coop',r.key,toName,'🏰 '+DUNG[+b.dataset.i].n)}}
 function netWait(root,id,toName,title){open('<span class="tag">EN VIVO</span><h2 style="margin-top:8px">'+title+'</h2><p class="soft">Esperando a que '+esc(toName)+' acepte…</p><button class="btn alt" id="nw-x" style="width:100%">Cancelar</button>');
  const ref=rRef(rdb,root+'/'+id+'/'+(root==='duel'?'b':'gu'));let un=null;const stop=()=>{if(un)un();clearTimeout(tm)};
@@ -2489,7 +2489,7 @@ function netWait(root,id,toName,title){open('<span class="tag">EN VIVO</span><h2
 async function netAccept(v){if(DG){toast('Sal de la mazmorra primero');return}
  if(v.g==='duelo'){try{const s=await rGet(rRef(rdb,'duel/'+v.id));if(!s.val()||s.val().b){toast('Ese duelo ya no está');return}await rUpdate(rRef(rdb,'duel/'+v.id),{b:uid,bn:S.name});duelStart(v.id,'b')}catch(e){toast('Ese duelo ya no está')}}
  if(v.g==='coop'){try{const s=await rGet(rRef(rdb,'coop/'+v.id));const c=s.val();if(!c||c.gu){toast('Esa mazmorra ya no está');return}if(rp().lvl<DUNG[c.d].lvl){toast('Necesitas nivel '+DUNG[c.d].lvl+' para esa mazmorra');return}
-  await rUpdate(rRef(rdb,'coop/'+v.id),{gu:uid,gn:S.name});coopStart(v.id,'g',c)}catch(e){toast('Esa mazmorra ya no está')}}}
+  await rUpdate(rRef(rdb,'coop/'+v.id),{gu:uid,gn:S.name,gl:rp().lvl});coopStart(v.id,'g',c)}catch(e){toast('Esa mazmorra ya no está')}}}
 
 // ---------- común ----------
 function netSetup(mode,root,id,role){const d=DG;d.net={mode,root,id,role,o:null,subs:[],pubT:0,t0:Date.now(),hitQ:0};
@@ -5970,3 +5970,12 @@ function pathGuest(dt){const d=DG,P=d.path,p=d.p,s=d.net.s;
  P.rocks.forEach(r=>{r.t-=dt;if(r.t<=0&&!r.done){r.done=1;d.shake=Math.max(d.shake,9);snd(90,.3,'square',.06);if(Math.hypot(r.x-p.x,r.y-p.y)<56)netHurt(r.dm)}});P.rocks=P.rocks.filter(r=>r.t>-.25);
  p.lx=p.x;p.ly=p.y;pathInfo()}
 {const _nt=netTick;netTick=function(dt){const d=DG,n=d&&d.net;if(n&&n.mode==='coop'&&n.role==='g'&&d.path){try{pathGuest(dt)}catch(e){console.warn(e)}}return _nt.apply(this,arguments)}}
+
+// ---------- equipo parejo: la mazmorra se ajusta al más fuerte y el que es cargado gana menos XP ----------
+{const _cs=coopStart;coopStart=function(id,role,c){const r=_cs.apply(this,arguments);try{const d=DG;if(!d||!d.net)return r;const D=d.D,hl=+c.hl||rp().lvl,gl=+c.gl||rp().lvl,top=Math.max(hl,gl),low=Math.min(hl,gl),gap=top-low,me=rp().lvl;
+ // dos jugadores: +60% de vida; y si el más fuerte supera por mucho a la mazmorra, sube más
+ const over=Math.max(0,top-(D.lvl+10));d.coopHp=1.6*(1+over*.045);d.coopDmg=1+over*.035;
+ if(role==='h')d.en.forEach(e=>{e.hp*=d.coopHp;e.max*=d.coopHp;e.dmg*=d.coopDmg});
+ if(gap>10&&me===low){d.xpMul=Math.max(.3,1-(gap-10)*.05);setTimeout(()=>{if(DG===d)toast('⚖️ Tu compañero es '+gap+' niveles más fuerte: ganas '+Math.round(d.xpMul*100)+'% de XP')},2600)}
+ if(over>0)setTimeout(()=>{if(DG===d)msg('⚖️ Mazmorra ajustada al Nv '+top)},3400)}catch(e){console.warn(e)}return r}}
+{const _ae=addEnemy;addEnemy=function(){const r=_ae.apply(this,arguments);try{const d=DG;if(d&&d.coopHp&&d.net&&d.net.role==='h'){const e=d.en[d.en.length-1];if(e&&!e.cm){e.cm=1;e.hp*=d.coopHp;e.max*=d.coopHp;e.dmg*=d.coopDmg}}}catch(e){}return r}}
