@@ -324,6 +324,18 @@ service cloud.firestore {
       allow read: if true;
       allow write: if signedIn() && request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03';
     }
+    match /reportes/{id} {
+      allow create: if signedIn() && request.resource.data.u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['u','n','tipo','txt','img','info','obj','on','msgs','t'])
+        && request.resource.data.txt is string && request.resource.data.txt.size() <= 700
+        && request.resource.data.img is string && request.resource.data.img.size() <= 300000
+        && request.resource.data.msgs is string && request.resource.data.msgs.size() <= 600;
+      allow read, delete: if signedIn() && request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03';
+    }
+    match /baneados/{id} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03';
+    }
     match /regalos/{id} {
       allow read: if signedIn() && (resource.data.to == request.auth.uid || request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03');
       allow create: if signedIn() && request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03';
