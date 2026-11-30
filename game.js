@@ -3888,14 +3888,14 @@ async function propose(id){const v=VN(id),free=hasP('anillo_lux');if(!confirm('�
 // ---------- historias: iniciar, avanzar y terminar ----------
 function storyTalk(id,a){const q=qOf(a);
  if(q){const C=ARCS[a].ch[q.i];
-  if(C.obj.t==='mat'){if(canPay(C.obj.m)){payMats(C.obj.m);q.ok=1}else{toast('Te faltan: '+Object.entries(C.obj.m).map(([k,n])=>(n-Math.min(n,have(k)))+' '+LOOT[k][0]).filter(s=>!s.startsWith('0')).join(', '));return}}
+  if(C.obj.t==='mat'){if(canPay(C.obj.m)){payMats(C.obj.m);q.ok=1}else{open('<span class="tag">🎒 TE FALTA</span><h2 style="margin-top:8px">'+esc(C.obj.txt||'Materiales')+'</h2><div class="rk">'+matHelp(C.obj.m)+'</div><button class="btn" id="mh-ok" style="width:100%">Entendido</button>');$('#mh-ok').onclick=close;return}}
   if(C.obj.t==='boss'&&bzHas(C.obj.d))q.ok=1;if(objDone(C.obj))q.ok=1;
-  if(!q.ok){qTrack(a);toast('📌 '+C.obj.txt);return}
+  if(!q.ok){qTrack(a);toast('📌 '+C.obj.txt+objHint(C.obj));return}
   chFinish(q);return}
  if(a!=='vacio'&&_qLen()>=QMAX){toast('📋 Ya tienes '+QMAX+' historias pendientes. Termina o abandona una en Más → Mis misiones');return}
  const i=styI(a),need=chNeed(a,i);if(need){toast('🔒 Este capítulo se desbloquea: '+need);return}
  const C=ARCS[a].ch[i];vnLines(chGiver(a,i),C.talk,()=>{const nq={a,i,p:0,ok:C.obj.t==='none'?1:0};qSet([nq].concat(qList().filter(x=>x.a!==a)));VS.items=[];VS.sh=null;
-  if(C.obj.t==='none'){chFinish(nq);return}if(objDone(C.obj)||(C.obj.t==='boss'&&bzHas(C.obj.d))){nq.ok=1;scheduleSave();toast('Ya lo venciste antes: regresa con '+VN(chGiver(a,i)).n)}else toast('📌 '+C.obj.txt);snd(800,.1)},ARCS[a].ic+' '+ARCS[a].n.toUpperCase()+' · CAPÍTULO '+(i+1))}
+  if(C.obj.t==='none'){chFinish(nq);return}if(objDone(C.obj)||(C.obj.t==='boss'&&bzHas(C.obj.d))){nq.ok=1;scheduleSave();toast('Ya lo venciste antes: regresa con '+VN(chGiver(a,i)).n)}else toast('📌 '+C.obj.txt+objHint(C.obj));snd(800,.1)},ARCS[a].ic+' '+ARCS[a].n.toUpperCase()+' · CAPÍTULO '+(i+1))}
 function chFinish(q0){const q=q0||curQ();if(!q)return;const A=ARCS[q.a],C=A.ch[q.i],g=chGiver(q.a,q.i);const fin=()=>{const g2=PG();g2.sty=Object.assign({},g2.sty||{});g2.sty[q.a]=q.i+1;const rest=qList().filter(x=>x.a!==q.a);g2.sq=rest.length?rest:null;if(q===curQ()||!rest.length){VS.items=[];VS.sh=null}
   const c=earn(lvC(C.c));addXP(lvX(C.xp),1);tpAdd(A.main?30:15,'historia');hud();scheduleSave();coin();affAdd(A.npc,6);const last=q.i+1>=A.ch.length;
   open('<span class="tag">'+(C.twist?'😱 GIRO EN LA HISTORIA':'✅ CAPÍTULO TERMINADO')+'</span><h2 style="margin-top:8px">'+A.ic+' '+esc(A.n)+'</h2><p style="text-align:center;font-weight:800">+'+lvX(C.xp)+' XP · +'+c+' monedas · 💞 +6 con '+esc(VN(A.npc).n)+'</p>'+
@@ -4404,10 +4404,10 @@ function mapPaint(g,sc,tx,L,R,t){const W2=680;g.clearRect(0,0,W2,W2);
  g.save();g.translate(W2-26,26);g.fillStyle='rgba(20,14,30,.7)';g.beginPath();g.arc(0,0,18,0,7);g.fill();g.fillStyle='#ff5d5d';g.beginPath();g.moveTo(0,-13);g.lineTo(5,0);g.lineTo(-5,0);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(0,13);g.lineTo(5,0);g.lineTo(-5,0);g.fill();g.font='800 9px Poppins';g.fillText('N',0,-14+0);g.restore()}
 /* ======================= v55: MIS MISIONES (lista de pendientes) Y MAPA NUEVO ======================= */
 function msObj(q){const C=ARCS[q.a].ch[q.i],o=C.obj,g=VN(chGiver(q.a,q.i)).n;if(q.ok)return '✅ ¡Listo! Regresa con '+g;
- if(o.t==='mat')return '🎒 Lleva a '+g+': '+Object.entries(o.m).map(([k,n])=>(have(k)>=n?'✅ ':'')+Math.min(have(k),n)+'/'+n+' '+LOOT[k][0]).join(' · ');
+ if(o.t==='mat')return '🎒 Lleva a '+g+': '+Object.entries(o.m).map(([k,n])=>(have(k)>=n?'✅ ':'')+Math.min(have(k),n)+'/'+n+' '+LOOT[k][0]).join(' · ')+Object.entries(o.m).filter(([k,n])=>have(k)<n).map(([k])=>{const w=whereTxt(k);return w?'<br>📍 '+esc(LOOT[k][0])+': '+esc(w):''}).join('');
  if(o.t==='find')return '🔎 '+o.txt+' ('+(q.p|0)+'/'+o.n+')'+(curQ()===q?'':' — toca 📍 Seguir para que aparezcan');
  if(o.t==='chase')return '🏃 '+o.txt+(C.night&&LIGHT>0?' (de noche 🌙)':'')+(curQ()===q?'':' — toca 📍 Seguir');
- if(o.t==='zone')return '🌀 '+o.txt+(objDone(o)?' ✅ — regresa con '+g:' ('+Math.min(wdSt(o.w),o.z)+'/'+o.z+' · Portal del Vacío)');if(o.t==='world')return '🌀 '+o.txt+(wdDone(o.w)?' ✅ — regresa con '+g:' ('+wdSt(o.w)+'/4 · Portal del Vacío)');if(o.t==='talk')return '💬 Habla con '+VN(o.npc).n;if(o.t==='boss')return '⚔️ '+o.txt+(bzHas(o.d)?' ✅ — regresa con '+g:'');return o.txt||''}
+ if(o.t==='zone')return '🌀 '+o.txt+(objDone(o)?' ✅ — regresa con '+g:' ('+Math.min(wdSt(o.w),o.z)+'/'+o.z+' · Portal del Vacío)');if(o.t==='world')return '🌀 '+o.txt+(wdDone(o.w)?' ✅ — regresa con '+g:' ('+wdSt(o.w)+'/4 · Portal del Vacío)');if(o.t==='talk')return '💬 Habla con '+VN(o.npc).n;if(o.t==='boss'){const D=DUNG.find(x=>x.id===o.d);return '⚔️ '+o.txt+(bzHas(o.d)?' ✅ — regresa con '+g:(D?'<br>📍 Más → Mazmorras → '+esc(D.n)+' (nivel '+(D.lvl||1)+')':''))}return o.txt||''}
 function msHtml(big){const L=qList();return '<div class="rk" style="border:2px solid #b37bff"><div class="lbl">📜 Historias pendientes ('+L.length+'/'+QMAX+')</div>'+(L.length?L.map((q,i)=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span><b>'+ARCS[q.a].ic+' '+esc(ARCS[q.a].n)+' · cap. '+(q.i+1)+(i===0?' 📍':'')+'</b><div class="soft" style="font-size:12.5px">'+msObj(q)+'</div></span>'+(big?'<span style="display:grid;gap:4px">'+(i?'<button class="btn" data-tk="'+q.a+'" style="min-height:34px;padding:2px 10px">📍 Seguir</button>':'')+'<button class="btn alt" data-dr="'+q.a+'" style="min-height:34px;padding:2px 10px">Abandonar</button></span>':'')+'</div>').join(''):'<p class="soft" style="margin:4px 0">No tienes historias pendientes. Busca a los personajes con ❗.</p>')+'</div>'}
 function msBind(re){document.querySelectorAll('#modal [data-tk]').forEach(b=>b.onclick=()=>{qTrack(b.dataset.tk);toast('📍 Ahora sigues esta historia (flecha morada)');re()});
  document.querySelectorAll('#modal [data-dr]').forEach(b=>b.onclick=()=>{if(!confirm('¿Abandonar este capítulo? Podrás volver a tomarlo con el personaje (empezarás de nuevo este capítulo).'))return;qDrop(b.dataset.dr);toast('Capítulo abandonado');re()})}
@@ -4711,3 +4711,25 @@ Object.assign(ARCS,{
   {wo:'corazon',talk:['Necesito probarlo en la Zona 3 del Corazón del Vacío.'],obj:{t:'zone',w:'corazon',z:3,txt:'Despeja la Zona 3 del Corazón del Vacío'},end:['Funcionó… pero no como esperaba.','El Recordador no apaga el Vacío. Te muestra a todos los que olvidaste.','Y en la pantalla sale un nombre que no conozco… y un mar. El Mar de los Olvidados.'],xp:3200,c:1200,twist:1}]}});
 ['w_bosque','w_desierto','w_hielo','w_isla','w_corazon'].forEach(k=>ARCK.push(k));
 NEWS.unshift(['2026-11-29','🏆 ¡Empieza la Temporada 1: El Despertar del Vacío!',['Temporadas: cada una tiene su historia, su ranking y premios exclusivos. Gana puntos de temporada liberando mundos, en incursiones, en la Torre, contra el Devorador y con misiones.','Premios por puntos: monedas, huevos, sellos, una insignia junto a tu nombre y un Aura de temporada que solo existe ahora.','💀 Modo Pesadilla: repite los mundos liberados mucho más difíciles, con el triple de puntos y premios.','Cada mundo tiene ahora su propia historia secundaria con personajes de la ciudad (y giros 👀).','La temporada termina el 17 de enero. Después: Temporada 2 · 🌊 El Mar de los Olvidados.']]);
+
+/* ======================= ¿DÓNDE SE CONSIGUE? (pistas en las misiones) ======================= */
+const WF_CACHE={};
+function whereFrom(k){if(WF_CACHE[k])return WF_CACHE[k];const L=[];
+ // recolección: bosque, mina y cueva
+ try{Object.entries(NODE).forEach(([nt,N])=>{if(!(N[5]||[]).some(x=>x[0]===k))return;const zs=Object.values(GZ).filter(Z=>Z.nodes.some(n=>n[0]===nt)).map(Z=>Z.n);if(!zs.length)return;
+  const lv=N[3]|0,tool=TOOLS[N[2]];L.push(zs.join(' / ')+' · Más → Bosque y Mina'+(lv>1&&tool&&TLV[lv-1]?' (necesitas '+tool[0].toLowerCase()+' '+TLV[lv-1][0].toLowerCase()+' o mejor, se hace en el Taller)':''))})}catch(e){}
+ // monstruos de mazmorras y mundos
+ try{const ens=Object.keys(EN).filter(e=>(EN[e].drop||[]).some(d=>d[0]===k));if(ens.length){
+  const ds=DUNG.filter(D=>D.n&&!D.tower&&!D.duel&&!D.gather&&!D.waves&&!D.pes&&!String(D.id).startsWith('x_')&&(ens.includes(D.boss)||(D.en||[]).some(e=>ens.includes(e)))).sort((a,b)=>(a.lvl||0)-(b.lvl||0)).slice(0,2);
+  ds.forEach(D=>L.push('⚔️ '+D.n+' · '+(D.world?'Portal del Vacío':'Mazmorras')+' (nivel '+(D.lvl||1)+')'))}}catch(e){}
+ if(typeof POT!=='undefined'&&POT[k])L.push('🧪 Se hace en el Taller → Pociones');
+ if(/^(pez_|carpa|trucha|salmon)/.test(k))L.push('🎣 Pesca en el lago (Más → Pesca)');
+ if(/^(maiz|tomate|calabaza|fresa)/.test(k))L.push('🌱 Siémbralo en Más → Mi huerto');
+ try{if(SHPOOL.some(x=>x[0]===k))L.push('🛒 A veces en la Tienda del día (Más → Diario)')}catch(e){}
+ return WF_CACHE[k]=L}
+const whereTxt=(k,max)=>{const L=whereFrom(k);return L.length?L.slice(0,max||2).join(' · o '):''};
+// detalle de lo que falta para una misión de materiales
+function matHelp(m){return Object.entries(m).filter(([k,n])=>have(k)<n).map(([k,n])=>{const w=whereTxt(k,3);return '<div class="rrow" style="grid-template-columns:minmax(0,1fr);text-align:left"><span><b>'+(LOOT[k]?LOOT[k][0]:k)+'</b> — tienes '+have(k)+'/'+n+(w?'<div class="soft" style="font-size:12.5px">📍 '+esc(w)+'</div>':'')+'</span></div>'}).join('')}
+
+function objHint(o){try{if(o.t==='mat'){const k=Object.keys(o.m).find(k=>have(k)<o.m[k]);const w=k&&whereFrom(k)[0];return w?' · 📍 '+LOOT[k][0]+': '+w:''}if(o.t==='boss'){const D=DUNG.find(x=>x.id===o.d);return D?' · 📍 Mazmorras → '+D.n:''}}catch(e){}return ''}
+window.__ocWhere=k=>k?whereFrom(k):Object.keys(LOOT).map(k=>[k,whereFrom(k)]);
