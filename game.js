@@ -1142,7 +1142,8 @@ function killEnemy(e){const E=EN[e.k];DG.kills++;if(E.boss)DG.bossK++;if(E.split
  const c=DG.D.coins;DG.drops.push({x:e.x,y:e.y,k:'coin',v:Math.round((c[0]+Math.random()*(c[1]-c[0]))*(E.boss?12:1)*(1+.4*jobPerk('ladron'))*(1+bBon('coin')))});
  E.drop.forEach(([k,p])=>{if(Math.random()<p*(DG.luck?1.5:1)*(1+.015*(rp().sue|0)))DG.drops.push({x:e.x+(Math.random()-.5)*40,y:e.y+(Math.random()-.5)*40,k})});hardDrops(e);{const gr=E.boss?.35:.03;if(Math.random()<gr)DG.drops.push({x:e.x+20,y:e.y,k:'golosina'});if(E.boss&&Math.random()<.08)DG.drops.push({x:e.x-20,y:e.y,k:'golosina_x'})}}
 function swing(){const d=DG,p=d.p,st=d.st;if(d.pb){pbFire();return}if(p.cd>0)return;if(d.gt&&gatherSwing())return;p.cd=st.cd;p.swing=.18;
- let tgt=null,best=1e9;d.en.forEach(e=>{const dd=Math.hypot(e.x-p.x,e.y-p.y);if(dd<best){best=dd;tgt=e}});
+ // apunta al enemigo más cercano que se pueda ver (no a uno dormido detrás de una pared)
+ let tgt=null,best=1e9;d.en.forEach(e=>{if(e.hp<=0)return;const dd=Math.hypot(e.x-p.x,e.y-p.y);if(dd>=best)return;if(d.path&&(e.sl&&dd>260||wallBetween(p,e)))return;best=dd;tgt=e});
  const w=WEAP[rp().weap]||WEAP.escoba;
  if(w[6]==='r'){if(d.aim!=null)p.face=d.aim;else if(tgt)p.face=Math.atan2(tgt.y-p.y,tgt.x-p.x);fire(w);return}
  if(d.aim!=null)p.face=d.aim;else if(tgt&&best<st.range+tgt.r+90)p.face=Math.atan2(tgt.y-p.y,tgt.x-p.x);
@@ -6660,3 +6661,4 @@ async function wbExtra(){const ex=[];try{let rank=0;try{const sn=await rGet(rRef
  if(Math.random()<.1&&typeof GEAR!=='undefined'){const ks=Object.keys(GEAR),k=ks[Math.floor(Math.random()*ks.length)],L=Object.assign({},S.loot||{});L[k]=(L[k]|0)+1;S.loot=L;ex.push('✨ '+(WEAP[k]||ARMR[k])[0]+' (equipo de jefe, en tu mochila)')}
  if(ex.length){scheduleSave();try{const o=JSON.parse(localStorage.getItem('oc-wb-last')||'{}');o.ex=ex;localStorage.setItem('oc-wb-last',JSON.stringify(o))}catch(e){}}}catch(e){}return ex}
 NEWS.unshift(['2026-11-30','🌍 Jefe Mundial y tope de monedas',['El tope de monedas del día sube a 2,000 + 100 por nivel (hasta 8,000 a nivel 60).','Jefe Mundial: ahora todos tienen 30% de anillo y 10% de equipo de jefe; los 3 que más daño hacen se llevan un anillo Épico o mejor y el #1 el Ojo del Devorador.','Forja de anillos: nueva receta Mítica con el Ojo del Devorador.','El regalo del Jefe Mundial ahora muestra la XP real que ganaste.']]);
+NEWS.unshift(['2026-11-30','🏹 Armas a distancia arregladas',['Las armas a distancia (arcos, hondas, varitas, pistolas…) ya no apuntan a monstruos escondidos detrás de una pared: ahora disparan al que sí puedes ver.']]);
