@@ -59,7 +59,7 @@ function drawChar(c,x,y,s,L,t,mov,dir,name,me){
  if(acc==='pase_aura'){for(let i=0;i<6;i++){c.strokeStyle='hsla('+((t*120+i*60)%360)+',90%,65%,.6)';c.lineWidth=3;c.beginPath();c.arc(0,-30,30+i*2+Math.sin(t*4+i)*2,i,i+2.2);c.stroke()}}
  if(acc==='capa'){c.fillStyle='#d6283c';c.beginPath();c.moveTo(-11,-32);c.lineTo(11,-32);c.lineTo(15+Math.sin(t*5)*2,-4);c.lineTo(-15,-4);c.closePath();c.fill()}
  if(acc==='mochila'){c.fillStyle='#e0703c';rr(c,-dir*10-8,-34,16,20,6);c.fill()}
- if(L.rz)raceBack(c,L,t,dir,mov);
+ if(L.va){for(let i=0;i<3;i++){c.strokeStyle='rgba(180,80,255,'+(.35+.2*Math.sin(t*3+i))+')';c.lineWidth=2;c.beginPath();c.ellipse(0,-30,22+i*5,40+i*6,t*(i%2?1:-1)*.8,0,5.2);c.stroke()}}if(L.rz)raceBack(c,L,t,dir,mov);
  const bob=mov?Math.abs(Math.sin(t*11))*2.2:Math.sin(t*2.2)*.7, sw=mov?Math.sin(t*11)*4:0;
  const lw=fem?5:6,PC=L.sk&&SKM[L.sk]?SKM[L.sk][4]:PANTS[L.pants|0];c.fillStyle=fem?SKIN[L.skin]||SKIN[0]:PC;
  rr(c,-7.5,-15+Math.max(0,sw)*.5,lw,15-Math.max(0,sw)*.5,3);c.fill();rr(c,2.5,-15+Math.max(0,-sw)*.5,lw,15-Math.max(0,-sw)*.5,3);c.fill();
@@ -305,7 +305,7 @@ function draw(){
  c.restore();
  apgDark(c);
  // flecha a lo que sigue en la misión + joystick (en pantalla)
- weatherDraw(c);jobArrow(c);qArrow(c);vnArrow(c);tutArrow(c);
+ weatherDraw(c);wbOverlay(c);jobArrow(c);qArrow(c);vnArrow(c);tutArrow(c);
  if(mode==='city'){const j=JOY;c.save();if(j){c.fillStyle='rgba(255,255,255,.13)';c.beginPath();c.arc(j.x,j.y,58,0,7);c.fill();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.arc(j.x+j.dx*58,j.y+j.dy*58,26,0,7);c.fill()}
   else if(!M.classList.contains('on')){const gx=86,gy=H-170;c.globalAlpha=.35+.1*Math.sin(T*3);c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(gx,gy,48,0,7);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(gx,gy,20,0,7);c.fill();c.globalAlpha=.6;c.font='700 12px Poppins,sans-serif';c.textAlign='center';c.fillText('Arrastra para moverte',gx+30,gy+70)}c.restore()}}
 
@@ -2009,15 +2009,12 @@ function wbFx(c){const dt=1/60,wk=rp().weap,w=WEAP[wk]||WEAP.escoba;WBS.sw=Math.
  WBS.pr=(WBS.pr||[]).filter(p=>{p.t+=dt;const dx=WB.x-p.x,dy=WB.y-40-p.y,d=Math.hypot(dx,dy)||1;p.x+=dx/d*700*dt;p.y+=dy/d*700*dt;c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,6,0,7);c.fill();c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(p.x,p.y,2.5,0,7);c.fill();return d>40&&p.t<1.5});
  WBS.nm=(WBS.nm||[]).filter(n=>{n.t+=dt;c.save();c.globalAlpha=Math.max(0,1-n.t);c.font='900 '+(n.c?26:20)+'px Poppins,sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#1c1328';const tx=(n.c?'¡'+n.v+'!':''+n.v);c.strokeText(tx,n.x,n.y-n.t*50);c.fillStyle=n.c?'#ff5d5d':'#ffc94d';c.fillText(tx,n.x,n.y-n.t*50);c.restore();return n.t<1})}
 function wbDraw(c,ents){if(!WBS.on||!vis(WB.x,WB.y,300))return;ents.push([WB.y+61,()=>xmWB(c)]);ents.push([WB.y+60,()=>{const t=T,dead=WBS.hp<=0;c.save();c.translate(WB.x,WB.y);if(dead)c.globalAlpha=.3;
- c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(0,70,120,24,0,0,7);c.fill();const b=Math.sin(t*2)*6;
- c.fillStyle='#3a1d4a';c.beginPath();c.ellipse(0,-10+b,110,90,0,0,7);c.fill();c.fillStyle='#5a2a6a';c.beginPath();c.ellipse(-30,-40+b,60,40,0,0,7);c.fill();
- c.fillStyle='#ffc94d';for(const sg of[-1,1]){c.beginPath();c.moveTo(sg*40,-80+b);c.quadraticCurveTo(sg*80,-150+b,sg*100,-120+b);c.quadraticCurveTo(sg*70,-110+b,sg*60,-70+b);c.fill()}
- c.fillStyle='#ff3b3b';c.beginPath();c.arc(-32,-20+b,12,0,7);c.arc(32,-20+b,12,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(-40,30+b);for(let i=0;i<8;i++)c.lineTo(-40+i*10+5,(i%2?30:44)+b);c.lineTo(40,30+b);c.fill();
- c.restore();label(c,'🌍 JEFE MUNDIAL · '+Math.max(0,WBS.hp).toLocaleString('es-MX')+' ❤️'+(wbLeft()!==null&&WBS.hp>0?' · ⏱ '+Math.floor(wbLeft()/60)+':'+String(wbLeft()%60).padStart(2,'0'):''),WB.x,WB.y-160,14,'rgba(150,30,60,.95)');
- c.fillStyle='rgba(0,0,0,.5)';c.fillRect(WB.x-110,WB.y-150,220,8);c.fillStyle='#ff5d5d';c.fillRect(WB.x-110,WB.y-150,220*Math.max(0,WBS.hp)/WB.max,8)}])}
+ wbMonster(c,t,dead,Math.max(0,WBS.hp)/WB.max);
+ c.restore();label(c,'🌀 EL DEVORADOR · '+Math.max(0,WBS.hp).toLocaleString('es-MX')+' ❤️'+(wbLeft()!==null&&WBS.hp>0?' · ⏱ '+Math.floor(wbLeft()/60)+':'+String(wbLeft()%60).padStart(2,'0'):''),WB.x,WB.y-265,14,'rgba(120,10,40,.95)');
+ c.fillStyle='rgba(0,0,0,.5)';c.fillRect(WB.x-110,WB.y-255,220,8);c.fillStyle='#ff2a4a';c.fillRect(WB.x-110,WB.y-255,220*Math.max(0,WBS.hp)/WB.max,8)}])}
 async function wbReward(){if(WBS.claim||!WBS.dmg)return;WBS.claim=true;const k='oc-wb-'+WBS.win;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}
  wbGift()}
-async function openWorldBoss(){open('<span class="tag">🌍 JEFE MUNDIAL</span><h2 style="margin-top:8px">El Devorador de Ciudades</h2><p class="soft">'+(wbActive()?'¡Está en la plaza ahorita! Todos le pegan a la misma vida en vivo y solo hay 20 minutos. Si lo derrotan, cada uno que ayudó recibe un regalo: monedas, XP, gemas y puntos para su barrio.':'Aparece todos los días a la 1 pm, 5 pm y 9 pm (hora del centro de México) y solo se queda 20 minutos. Si lo derrotan a tiempo, cada uno que ayudó recibe un regalo.')+'</p>'+(()=>{let L=null;try{L=JSON.parse(localStorage.getItem('oc-wb-last')||'null')}catch(e){}return L?'<div class="lbl">🎁 Tu último regalo ('+new Date(L.t).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+')</div><div class="rk"><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🪙 +'+L.g+' monedas · ⭐ +300 XP · 💎 2 Gemas · 🏆 +30 puntos para tu barrio</span></div></div>':''})()+'<div class="lbl">Barrios que más daño hicieron</div><div class="rk" id="wbr"><p class="soft">Cargando…</p></div>'+(wbActive()?'<button class="btn" id="wb-go" style="width:100%">🚕 Ir a la plaza</button>':''));
+async function openWorldBoss(){open('<span class="tag">🌍 JEFE MUNDIAL</span><h2 style="margin-top:8px">El Devorador, General del Vacío</h2><p class="soft">'+(wbActive()?'¡Está en la plaza ahorita! Todos le pegan a la misma vida en vivo y solo hay 20 minutos. Si lo derrotan, cada uno que ayudó recibe un regalo: monedas, XP, gemas y puntos para su barrio.':'Aparece todos los días a la 1 pm, 5 pm y 9 pm (hora del centro de México) y solo se queda 20 minutos. Si lo derrotan a tiempo, cada uno que ayudó recibe un regalo.')+'</p>'+(()=>{let L=null;try{L=JSON.parse(localStorage.getItem('oc-wb-last')||'null')}catch(e){}return L?'<div class="lbl">🎁 Tu último regalo ('+new Date(L.t).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+')</div><div class="rk"><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🪙 +'+L.g+' monedas · ⭐ +300 XP · 💎 2 Gemas · 🏆 +30 puntos para tu barrio</span></div></div>':''})()+'<div class="lbl">Barrios que más daño hicieron</div><div class="rk" id="wbr"><p class="soft">Cargando…</p></div>'+(wbActive()?'<button class="btn" id="wb-go" style="width:100%">🚕 Ir a la plaza</button>':''));
  const g=$('#wb-go');if(g)g.onclick=()=>{close();taxi([WB.x,WB.y+120])};
  try{const s=await rGet(rRef(rdb,'wb/'+(WBS.win||wbWin())+'/d'));const sums={};Object.values(s.val()||{}).forEach(x=>{sums[x.b]=(sums[x.b]||0)+(x.v||0)});const el=$('#wbr');if(!el)return;const L=BAR.map(b=>[b,sums[b.id]||0]).sort((a,b)=>b[1]-a[1]);
   el.innerHTML=L.map(([b,v],i)=>'<div class="rrow"><span>'+(i+1)+'</span><span><span class="dot" style="background:'+b.c+'"></span> '+b.n+'</span><span>'+v.toLocaleString('es-MX')+'</span></div>').join('')}catch(e){}}
@@ -3975,7 +3972,7 @@ const RLV=[1,15,35,60];// niveles en que evoluciona
 const rStage=lv=>lv>=60?3:lv>=35?2:lv>=15?1:0;
 const myRace=()=>PG().rz||'';
 function raceB(){const o={hp:0,dmg:0,cd:0,spd:0,def:0,crit:0},R=RACES[myRace()];if(!R)return o;const st=rStage(rp().lvl);o[R.k]+=R.b[st];const sb=R.subs[PG().rs];if(sb&&st>=2)o[sb[2]]+=sb[3];return o}
-function raceL(){const R=RACES[myRace()],xh=PG().nav&&PG().nav.on&&isXmas()?1:0;if(!R)return xh?{xh}:{};return{xh,rz:myRace(),rst:rStage(rp().lvl),rs:PG().rs||'',ra:hasP('raza_aura')?1:0}}
+function raceL(){const R=RACES[myRace()],xh=PG().nav&&PG().nav.on&&isXmas()?1:0,va=arcDone('vacio')&&!(PG().x3&&PG().x3.off)?1:0;if(!R)return Object.assign(xh?{xh}:{},va?{va}:{});return{xh,va,rz:myRace(),rst:rStage(rp().lvl),rs:PG().rs||'',ra:hasP('raza_aura')?1:0}}
 const pct=v=>Math.round(v*100)+'%';
 function rCol(L){const R=RACES[L.rz];if(!R)return'#fff';const sb=R.subs[L.rs];return sb&&L.rst>=2?sb[1]:R.col}
 function raceBack(c,L,t,dir,mov){const R=RACES[L.rz];if(!R)return;const st=L.rst|0,col=rCol(L);c.save();
@@ -4198,7 +4195,7 @@ function xmTree(c){if(!isXmas()||mode!=='city')return null;const x=CX+135,y=CY+2
  const cols=['#ff4f4f','#ffc94d','#59a7ff','#ff4fd8','#5fe0b5'];for(let i=0;i<18;i++){const ty=-180+i*9,tw=10+i*3.6;c.fillStyle=cols[(i+Math.floor(T*3))%5];c.beginPath();c.arc(Math.sin(i*2.3)*tw*.8,ty+14,3.4,0,7);c.fill()}
  c.fillStyle='#ffe14d';c.save();c.translate(0,-204);c.rotate(T*.6);c.beginPath();for(let i=0;i<10;i++){const r=i%2?6:14,a=i*Math.PI/5;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.fill();c.restore();
  [[-40,-6,'#d6283c'],[34,-4,'#59a7ff'],[6,6,'#ffc94d']].forEach(([gx,gy,gc])=>{c.fillStyle=gc;c.fillRect(gx-10,gy-14,20,16);c.fillStyle='#fff';c.fillRect(gx-2,gy-14,4,16)});c.restore()}]}
-function xmWB(c){if(!isXmas())return;c.save();c.translate(WB.x,WB.y);const b=Math.sin(T*2)*6;c.fillStyle='#d6283c';c.beginPath();c.moveTo(-70,-80+b);c.quadraticCurveTo(10,-210+b,90,-150+b);c.lineTo(70,-80+b);c.closePath();c.fill();c.fillStyle='#fff';rr(c,-80,-92+b,160,22,11);c.fill();c.beginPath();c.arc(92,-150+b,16,0,7);c.fill();
+function xmWB(c){if(!isXmas())return;c.save();c.translate(WB.x,WB.y-135);const b=Math.sin(T*2)*6;c.fillStyle='#d6283c';c.beginPath();c.moveTo(-70,-80+b);c.quadraticCurveTo(10,-210+b,90,-150+b);c.lineTo(70,-80+b);c.closePath();c.fill();c.fillStyle='#fff';rr(c,-80,-92+b,160,22,11);c.fill();c.beginPath();c.arc(92,-150+b,16,0,7);c.fill();
  c.beginPath();c.ellipse(0,40+b,70,36,0,0,Math.PI);c.fill();c.restore()}
 NEWS.unshift(['2026-11-29','🎁 Diario y Navidad',['Racha diaria: entra cada día por monedas; el día 7 da huevo raro.','3 misiones diarias y 1 semanal con monedas, XP y huevos (Más → Diario).','Tienda del día con ofertas que cambian cada día.','🎄 En diciembre: nieve, árbol en la plaza, Jefe Mundial vestido de Santa y calendario de regalos del 1 al 25 (el día 1 te da un gorro navideño para siempre).']]);
 
@@ -4499,7 +4496,7 @@ LOOT.sello=['Sello de portal',500];
 const wdSt=id=>((PG().wd||{})[id])|0;// zonas completadas (4 = mundo liberado)
 const wdDone=id=>wdSt(id)>=4;
 const wdOpen=w=>{const i=WORLDS.indexOf(w);return styI('vacio')>=4&&rp().lvl>=w.lvl&&(i===0||wdDone(WORLDS[i-1].id))};
-function wdAdvance(D){const w=WN(D.world);if(!w)return;const g=PG();g.wd=Object.assign({},g.wd||{});const cur=g.wd[w.id]|0;if(D.wz<=cur)return;g.wd[w.id]=D.wz;
+function wdAdvance(D){const w=WN(D.world);if(!w)return;incChest(D);const g=PG();g.wd=Object.assign({},g.wd||{});const cur=g.wd[w.id]|0;if(D.wz<=cur)return;g.wd[w.id]=D.wz;
  const c=earn(lvC(200*D.wz),1);scheduleSave();warAdd(5*D.wz);
  if(D.wz>=4)setTimeout(()=>{snd(660,.2);setTimeout(()=>snd(990,.3),200);setTimeout(()=>snd(1320,.4),400);open('<span class="tag">🌀 PORTAL SELLADO</span><div style="font-size:60px;text-align:center">'+w.ic+'</div><h2 style="text-align:center">¡Liberaste el '+w.n+'!</h2><p style="text-align:center">El Vacío retrocede. +'+c+' monedas · 🔖 Sello de portal'+(WORLDS[WORLDS.indexOf(w)+1]?'<br>Se abre el siguiente mundo: <b>'+WORLDS[WORLDS.indexOf(w)+1].n+'</b> (nivel '+WORLDS[WORLDS.indexOf(w)+1].lvl+')':'<br>🏆 ¡Salvaste la ciudad!')+'</p><button class="btn" id="wd-ok" style="width:100%">¡Vamos!</button>');$('#wd-ok').onclick=close;achCheck()},1800);
  else setTimeout(()=>toast(w.ic+' Zona '+D.wz+' de '+w.n+' despejada · +'+c+' monedas'),1500)}
@@ -4533,7 +4530,7 @@ function ptEnts(c,ents){if(mode!=='city')return;const p=ptPos();if(!vis(p.x,p.y,
  c.font='800 11px Poppins,sans-serif';c.textAlign='center';c.fillStyle='#fff';c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=3;const t=on?'PORTAL DEL VACÍO':'GRIETA SELLADA';c.strokeText(t,0,-76);c.fillText(t,0,-76);c.restore()}])}
 function ptAct(){if(mode!=='city')return null;const p=ptPos();if(Math.hypot(P.x-p.x,P.y-p.y)>80)return null;return{id:'pt',label:'🌀 Portal del Vacío',fn:openWorlds}}
 function openWorlds(){const open0=styI('vacio')>=4;
- open('<span class="tag">🌀 PORTAL DEL VACÍO</span><h2 style="margin-top:8px">Mundos tragados por el Vacío</h2>'+(open0?'<p class="soft" style="font-size:13px">Cada mundo tiene 3 zonas y un Guardián. Vence al Guardián para sellar el portal y abrir el siguiente mundo.</p>':'<p class="soft" style="font-size:13px">🔒 El portal todavía no se abre. Sigue la historia principal ⭐ de Hosias (Más → Mis misiones).</p>')+
+ open('<span class="tag">🌀 PORTAL DEL VACÍO</span><h2 style="margin-top:8px">Mundos tragados por el Vacío</h2>'+(incW()?'<div class="rk" style="border:2px solid #ff2a4a"><b>⚠️ Incursión de esta semana: '+incW().ic+' '+incW().n+'</b><div class="soft" style="font-size:12.5px">El Vacío volvió a atacar. Vence otra vez a su Guardián para ganar el Cofre de incursión ('+((PG().x1||{}).w===WKN()?'✅ ya lo ganaste esta semana':'disponible')+').</div></div>':'')+(open0?'<p class="soft" style="font-size:13px">Cada mundo tiene 3 zonas y un Guardián. Vence al Guardián para sellar el portal y abrir el siguiente mundo.</p>':'<p class="soft" style="font-size:13px">🔒 El portal todavía no se abre. Sigue la historia principal ⭐ de Hosias (Más → Mis misiones).</p>')+
   WORLDS.map((w,i)=>{const ok=wdOpen(w),st=wdSt(w.id);return '<div class="rk" style="border:2px solid '+(wdDone(w.id)?'#5fe0b5':ok?'#b37bff':'rgba(255,255,255,.1)')+';opacity:'+(ok||wdDone(w.id)?1:.6)+'"><div style="display:flex;gap:10px;align-items:center"><div style="font-size:38px">'+w.ic+'</div><div style="flex:1"><b>'+w.n+'</b> <span class="soft" style="font-size:12px">Nivel '+w.lvl+'+</span><div class="soft" style="font-size:12px">'+(ok||wdDone(w.id)?esc(w.story):'🔒 '+(styI('vacio')<4?'Sigue la historia principal':rp().lvl<w.lvl?'Necesitas nivel '+w.lvl:'Libera primero el '+WORLDS[i-1].n))+'</div>'+
    '<div style="display:flex;gap:4px;margin-top:4px">'+[1,2,3,4].map(z=>'<span class="tag" style="font-size:10px;background:'+(st>=z?'#5fe0b5':'rgba(255,255,255,.1)')+';color:'+(st>=z?'#1c1328':'var(--ink)')+'">'+(z<4?'Zona '+z:'👑 Guardián')+'</span>').join('')+'</div></div>'+
    (ok?'<button class="btn" data-w="'+w.id+'" style="min-height:44px;padding:4px 14px">'+(wdDone(w.id)?'Volver':'Entrar')+'</button>':'')+'</div></div>'}).join(''));
@@ -4575,3 +4572,42 @@ function openTutPath(){const i=tutI();open('<span class="tag">🧭 CAMINO DEL NO
 const _qLen=()=>qList().filter(q=>q.a!=='vacio').length;
 // ---------- guía ----------
 NEWS.unshift(['2026-11-29','🌀 EL VACÍO: la historia principal',['¡El juego ya tiene una meta! El Vacío se está tragando el mundo y Ciudad OnlyCrash es el último lugar a salvo. Habla con Hosias (⭐) para empezar.','Portal del Vacío en la plaza: viaja a 5 mundos (Bosque Encantado, Desierto de los Faraones, Pueblo Helado, Isla Pirata y el Corazón del Vacío). Cada uno tiene 3 zonas, un Guardián, monstruos y materiales nuevos.','Con los materiales de cada mundo haces armas nuevas en el Taller.','Nuevos jugadores: Camino del novato con flecha dorada, paso a paso hasta el nivel 10.']]);
+// ---------- Jefe Mundial terrorífico: El Devorador, General del Vacío ----------
+function wbMonster(c,t,dead,hpR){const b=Math.sin(t*1.6)*5,rage=hpR<.35,px=P.x-WB.x,py=P.y-WB.y,pd=Math.hypot(px,py)||1;
+ // charco y grietas
+ c.save();const pg=c.createRadialGradient(0,60,10,0,60,190);pg.addColorStop(0,'rgba(10,0,18,.95)');pg.addColorStop(.6,'rgba(40,0,60,.6)');pg.addColorStop(1,'rgba(40,0,60,0)');c.fillStyle=pg;c.beginPath();c.ellipse(0,60,190,52,0,0,7);c.fill();
+ c.strokeStyle='rgba('+(rage?'255,60,90':'180,80,255')+','+(.5+.4*Math.sin(t*4))+')';c.lineWidth=2;for(let i=0;i<9;i++){const a=i*.7+.3;c.beginPath();c.moveTo(0,60);let x=0,y=60;for(let k=1;k<5;k++){x+=Math.cos(a)*38+Math.sin(i*k)*10;y+=Math.sin(a)*10+Math.cos(i+k)*5;c.lineTo(x,y)}c.stroke()}
+ // tentáculos
+ for(let i=0;i<7;i++){const side=i%2?1:-1,base=-40+i*12,ph=t*1.8+i;c.strokeStyle=i%3?'#1a0a24':'#2a1238';c.lineWidth=16-i;c.lineCap='round';c.beginPath();c.moveTo(side*30,base+b);
+  const ex=side*(130+Math.sin(ph)*40+i*6),ey=base-40+Math.cos(ph*1.3)*50;c.bezierCurveTo(side*80,base-60+b,side*100+Math.sin(ph)*30,ey+40,ex,ey);c.stroke();c.fillStyle='#ff3b5b';c.beginPath();c.arc(ex,ey,3,0,7);c.fill()}
+ // cuerpo
+ const bg=c.createRadialGradient(0,-60+b,20,0,-40+b,170);bg.addColorStop(0,'#2a1238');bg.addColorStop(.7,'#12061c');bg.addColorStop(1,'rgba(8,0,14,.0)');c.fillStyle=bg;c.beginPath();c.moveTo(-110,60);c.bezierCurveTo(-150,-80+b,-80,-220+b,0,-230+b);c.bezierCurveTo(80,-220+b,150,-80+b,110,60);c.closePath();c.fill();
+ // gotas que escurren
+ c.fillStyle='#12061c';for(let i=0;i<8;i++){const x=-90+i*26,l=20+((t*30+i*17)%40);c.beginPath();c.ellipse(x,48+l*.5,5,l*.5,0,0,7);c.fill()}
+ // ojos que te siguen
+ const EY=[[-55,-150,13],[50,-160,15],[0,-190,10],[-85,-95,9],[88,-100,10],[-25,-120,7],[30,-125,8]];
+ EY.forEach(([ex,ey,r],i)=>{const blink=Math.sin(t*1.3+i*2.1)>.97;const gy=ey+b;c.fillStyle='rgba(255,40,70,.25)';c.beginPath();c.arc(ex,gy,r*2,0,7);c.fill();
+  if(blink){c.strokeStyle='#ff3b5b';c.lineWidth=2;c.beginPath();c.moveTo(ex-r,gy);c.lineTo(ex+r,gy);c.stroke();return}
+  c.fillStyle=rage?'#ff2a4a':'#ffd1d8';c.beginPath();c.ellipse(ex,gy,r,r*.8,0,0,7);c.fill();c.fillStyle='#0a0008';c.beginPath();c.ellipse(ex+px/pd*r*.45,gy+py/pd*r*.35,r*.35,r*.6,0,0,7);c.fill()});
+ // boca vertical con dientes
+ const open=.5+.5*Math.sin(t*(rage?5:2.4)),mh=40+open*50;c.fillStyle='#050003';c.beginPath();c.ellipse(0,-40+b,32+open*10,mh,0,0,7);c.fill();c.fillStyle='rgba(255,40,70,.35)';c.beginPath();c.ellipse(0,-40+b,14,mh*.6,0,0,7);c.fill();
+ c.fillStyle='#e8dcc8';for(let i=0;i<9;i++){const yy=-40+b-mh+12+i*(mh*2-24)/8;for(const sg of[-1,1]){const w=32+open*10,xx=sg*Math.sqrt(Math.max(0,1-((yy-(-40+b))/mh)**2))*w;c.beginPath();c.moveTo(xx,yy-5);c.lineTo(xx-sg*(10+open*6),yy);c.lineTo(xx,yy+5);c.fill()}}
+ // humo y brasas
+ for(let i=0;i<12;i++){const k=(t*.4+i/12)%1,x=Math.sin(i*3.1+t)*90*(1-k*.5),y=-60-k*220;c.fillStyle='rgba('+(i%3?'60,20,80':'255,60,90')+','+(.45*(1-k))+')';c.beginPath();c.arc(x,y,(i%3?14:3)*(1-k*.4),0,7);c.fill()}
+ c.restore()}
+let wbNext=0,wbWhs=[];
+function wbOverlay(c){if(!WBS.on||WBS.hp<=0||mode!=='city'||DG)return;const d=Math.hypot(P.x-WB.x,P.y-WB.y);if(d>1100)return;const k=Math.max(0,1-d/1100),t=T;
+ const g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(40,0,20,'+(.75*k)+')');c.fillStyle=g;c.fillRect(0,0,W,H);
+ if(k>.5&&Math.sin(t*7)>.985){c.fillStyle='rgba(255,0,40,.12)';c.fillRect(0,0,W,H)}
+ if(Date.now()>wbNext){wbNext=Date.now()+4000+Math.random()*4000;snd(48+Math.random()*12,.7);if(k>.35){const M0=['…ya te vi…','no estás solo','…tengo hambre…','¿por qué dejaste de venir?','…uno menos…','te recuerdo'];wbWhs.push({m:M0[Math.floor(Math.random()*M0.length)],x:40+Math.random()*(W-80),y:140+Math.random()*(H-300),t:Date.now()})}}
+ wbWhs=wbWhs.filter(w=>Date.now()-w.t<2600);wbWhs.forEach(w=>{const a=1-(Date.now()-w.t)/2600;c.save();c.globalAlpha=a*.7*k;c.font='italic 700 16px Poppins,sans-serif';c.fillStyle='#ff8aa0';c.textAlign='center';c.fillText(w.m,w.x+Math.sin(t*20)*1.5,w.y);c.restore()})}
+/* ---------- para los que ya tenían nivel: aviso de la historia, incursión semanal y Aura del Vacío ---------- */
+setInterval(()=>{try{const g=PG();if(!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||!myRace()||tutOn()||(g.x2&&g.x2.v))return;if(arcDone('vacio')||styI('vacio')>0||qOf('vacio')){g.x2={v:1};scheduleSave();return}
+ g.x2={v:1};scheduleSave();snd(60,.8);
+ open('<span class="tag" style="background:#8a5cff">🌀 ¡LLEGÓ EL VACÍO!</span><div style="font-size:54px;text-align:center">🌀</div><h2 style="text-align:center;margin:4px 0">La ciudad está en peligro</h2><p style="font-size:15px">Algo llamado <b>el Vacío</b> se está tragando el mundo y Ciudad OnlyCrash es el último lugar a salvo. Hosias necesita a los vecinos más fuertes… o sea, a ti.</p><div class="rk"><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>⭐ Historia principal de 9 capítulos, con mucha XP (crece con tu nivel)</span></div><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🌍 5 mundos nuevos con monstruos, guardianes y materiales</span></div><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🗡️ Las mejores armas que se pueden ganar jugando</span></div><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🌀 Premio final exclusivo: el Aura del Vacío y el título Salvador</span></div></div><button class="btn" id="vx-go" style="width:100%">🚕 Ir con Hosias</button>');
+ $('#vx-go').onclick=()=>{close();const n=vnPos('hosias');if(n)taxi([n.x,n.y-40])}}catch(e){}},5000);
+const incW=()=>{const F=WORLDS.filter(w=>wdDone(w.id));if(!F.length)return null;return F[WKN()%F.length]};
+function incChest(D){const w=incW();if(!w||D.world!==w.id||D.wz!==4)return;const g=PG(),x=g.x1||{};if(x.w===WKN())return;g.x1={w:WKN()};
+ const L=Object.assign({},S.loot||{});L[w.mat[0]]=(L[w.mat[0]]|0)+8;L.sello=(L.sello|0)+1;L.diamante=(L.diamante|0)+2;S.loot=L;const c=earn(lvC(1200),1),xp=lvX(800);addXP(xp,1);eggGive(Math.random()<.3?2:1,'del cofre de incursión');scheduleSave();
+ setTimeout(()=>{open('<span class="tag" style="background:#ff2a4a">⚠️ INCURSIÓN REPELIDA</span><div style="font-size:54px;text-align:center">🧰</div><h2 style="text-align:center">Cofre de incursión</h2><p style="text-align:center">+'+c+' monedas · +'+xp+' XP · 8 '+w.mat[1]+' · 🔖 Sello · 💎 2 diamantes · 🥚 huevo</p><p class="soft" style="text-align:center">Cada semana el Vacío vuelve a atacar uno de tus mundos liberados.</p><button class="btn" id="ic-ok" style="width:100%">¡Bien!</button>');$('#ic-ok').onclick=close},2600)}
+NEWS.unshift(['2026-11-29','👁️ El Devorador despertó',['El Jefe Mundial ahora es El Devorador, General del Vacío: tentáculos, muchos ojos que te siguen, una boca enorme… y cuando estás cerca, la pantalla se oscurece y se escuchan susurros.','Si ya tenías nivel alto: la historia de El Vacío da muchísima XP (crece con tu nivel) y el premio final es el Aura del Vacío.','Incursión semanal: cada semana el Vacío vuelve a atacar uno de tus mundos liberados. Vence otra vez a su Guardián y gana el Cofre de incursión.']]);
