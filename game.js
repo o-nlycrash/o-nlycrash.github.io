@@ -741,7 +741,7 @@ const FURN={
 let RC=8,RR=10;const CELL=80;
 let house=null, houseOwner=null, houseSel=null, houseTimer=null;
 const placedCount=k=>(house&&house.items||[]).filter(i=>i.k===k).length;
-const ownCount=k=>S.furn.filter(x=>x===k).length;
+const ownCount=k=>S.furn.filter(x=>x===k).length||((typeof TOOLF!=='undefined'&&TOOLF.includes(k)&&(S.prem||[]).includes('taller'))?1:0);
 function drawFurn(g,k,x,y,w,h,t){const f=FURN[k];if(!f)return;const px=x*CELL,py=y*CELL,pw=w*CELL,ph=h*CELL,col=f[4];if(FURNX2[k]){FURNX2[k](g,px,py,pw,ph,t);return}if(drawFurnX(g,k,px,py,pw,ph,t))return;
  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.roundRect(px+10,py+12,pw-12,ph-12,14);g.fill();
  g.fillStyle=col;g.beginPath();g.roundRect(px+6,py+6,pw-12,ph-12,14);g.fill();
@@ -776,7 +776,7 @@ async function openHouse(ownerId,ownerName){houseOwner=ownerId;houseSel=null;con
  open('<span class="tag">'+(mine?'MI CASA':'DE VISITA')+'</span><h2 style="margin-top:8px" id="hh"></h2><p class="soft" id="hs">Cargando…</p><canvas id="room" width="640" height="800" style="width:100%;max-width:380px;display:block;margin:8px auto;border-radius:18px;touch-action:none"></canvas><div id="hctl"></div>');
  $('#hh').textContent=mine?'Casa de '+S.name:'Casa de '+(ownerName||'…');
  try{const d=await getDoc(doc(db,'houses',ownerId));house=d.exists()?d.data():{owner:ownerId,name:mine?S.name:ownerName,items:[],open:true,likes:0};house.exists=d.exists()}catch(e){house={items:[],open:true,likes:0}}
- houseSize(house.sz|0);{const cvR=$('#room');if(cvR){cvR.width=RC*CELL;cvR.height=RR*CELL}}if(!mine&&house.name)$('#hh').textContent='Casa de '+house.name;
+ houseExpire(mine);houseSize(house.sz|0);{const cvR=$('#room');if(cvR){cvR.width=RC*CELL;cvR.height=RR*CELL}}if(!mine&&house.name)$('#hh').textContent='Casa de '+house.name;
  if(!mine&&house.exists===false){$('#hs').textContent='Esta casa todavía está vacía.'}
  else if(!mine&&!house.open){$('#hs').textContent='La casa está cerrada. Vuelve otro día.';$('#room').style.display='none';return}
  else $('#hs').textContent=(house.likes||0)+' ❤️ de los vecinos';
@@ -803,9 +803,13 @@ function saveHouse(){clearTimeout(houseTimer);houseTimer=setTimeout(async()=>{tr
  if(!house.exists){await setDoc(ref,{owner:uid,name:S.name,items:house.items||[],open:!!house.open,likes:0,pet:S.pet||null,updated:serverTimestamp()});house.exists=true}
  else await updateDoc(ref,{items:house.items||[],open:!!house.open,pet:S.pet||null,updated:serverTimestamp()})}catch(e){toast('No se pudo guardar la casa')}},1200)}
 function openFurnShop(){open('<span class="tag">MUEBLERÍA</span><h2 style="margin-top:8px">Muebles</h2><p class="soft">Tienes <b>'+S.coins+'</b> monedas.</p><div class="items" id="fi"></div><button class="btn alt" id="f-back" style="width:100%">Volver a mi casa</button>');
- const el=$('#fi');el.innerHTML=Object.entries(FURN).map(([k,f])=>'<div class="item"><canvas width="240" height="160" data-k="'+k+'" style="width:120px;height:80px"></canvas><b>'+f[0]+'</b><span class="soft" style="font-size:12px">Tienes '+ownCount(k)+'</span><button class="btn" data-k="'+k+'">'+f[1].toLocaleString('es-MX')+' monedas</button></div>').join('');
+ const el=$('#fi');el.innerHTML=Object.entries(FURN).map(([k,f])=>'<div class="item"><canvas width="240" height="160" data-k="'+k+'" style="width:120px;height:80px"></canvas><b>'+f[0]+'</b><span class="soft" style="font-size:12px">'+(TOOLF.includes(k)?toolTxt(k):'Tienes '+ownCount(k))+'</span>'+(TOOLF.includes(k)&&tlPerm()?'<button class="btn alt" disabled>♾️ Para siempre</button>':'<button class="btn" data-k="'+k+'">'+f[1].toLocaleString('es-MX')+' monedas'+(TOOLF.includes(k)?' · 30 días':'')+'</button>')+'</div>').join('');
+ el.insertAdjacentHTML('beforebegin',tlPerm()?'':'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center;border:2px solid #8a5cff;border-radius:12px;padding:8px;margin-bottom:8px"><span style="font-size:28px">🛠️</span><span><b>Taller permanente</b><div class="soft" style="font-size:12px">Muñeco, Yunque y Mesa de alquimia para siempre. Con monedas duran 30 días.</div></span><button class="btn" id="f-taller" style="min-height:44px;padding:4px 12px;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">US$4.99</button></div>');if($('#f-taller'))$('#f-taller').onclick=e=>buyPack('taller',e.target);
  el.querySelectorAll('canvas').forEach(c=>{const g=c.getContext('2d'),f=FURN[c.dataset.k];const sc=Math.min(240/(f[2]*CELL),160/(f[3]*CELL),1.2);g.translate((240-f[2]*CELL*sc)/2,(160-f[3]*CELL*sc)/2);g.scale(sc,sc);drawFurn(g,c.dataset.k,0,0,f[2],f[3],0)});
- el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,f=FURN[k];if(S.furn.length>=80){toast('Ya no te caben más muebles');return}
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,f=FURN[k];
+  if(TOOLF.includes(k)){const has=(S.furn||[]).includes(k);if(!has&&S.furn.length>=80){toast('Ya no te caben más muebles');return}
+   buy(f[1],()=>{if(!has)S.furn=S.furn.concat([k]);const fu=Object.assign({},XH().fu||{});fu[k]=Math.max(Date.now(),fu[k]||0)+30*864e5;setXH({fu})},has?'🔁 ¡'+f[0]+' renovado 30 días más!':'¡Compraste '+f[0]+' por 30 días! Ponlo en tu casa').then(ok=>{if(ok)openFurnShop()});return}
+  if(S.furn.length>=80){toast('Ya no te caben más muebles');return}
   buy(f[1],()=>{S.furn=S.furn.concat([k])},'¡Compraste '+f[0]+'! Ponlo en tu casa').then(ok=>{if(ok)openFurnShop()})};
  $('#f-back').onclick=()=>openHouse(uid,S.name)}
 function visitControls(ownerId){const el=$('#hctl');
@@ -1724,7 +1728,7 @@ const POW={onda:{n:'Onda expansiva',ic:'💥',p:800,cd:6,d:'Golpe en área que e
  meteoros:{n:'Lluvia de meteoros',ic:'☄️',p:4000,cd:14,d:'8 meteoros caen sobre los enemigos'},
  cadena:{n:'Rayo en cadena',ic:'⚡',p:6000,cd:9,d:'Un rayo salta entre 6 enemigos'},
  torbellino:{n:'Torbellino',ic:'🌪️',p:9000,cd:15,d:'Giras 4 segundos golpeando todo alrededor'},
- dragon:{n:'Furia del Dragón',ic:'🐉',usd:'5.99',cd:22,prem:1,d:'Invocas un dragón 10 segundos: quema a todos con fuego y te va curando. El poder más fuerte del juego'}};
+ dragon:{n:'Furia del Dragón',ic:'🐉',usd:'6.99',cd:22,prem:1,d:'Invocas un dragón 10 segundos: quema a todos con fuego y te va curando. El poder más fuerte del juego'}};
 const hasPow=k=>!!POW[k]&&(POW[k].prem?(S.prem||[]).includes(k):(rp().sk||[]).includes(k));
 function powCards(el,back){const r=rp(),eq=r.eq||[];
  el.innerHTML='<p class="soft">Equipa hasta 3 poderes. En la mazmorra salen como botones arriba de ATACAR (o teclas 1, 2 y 3).</p><div class="items">'+Object.entries(POW).map(([k,v])=>{const own=hasPow(k),on=eq.includes(k);
@@ -2155,7 +2159,7 @@ const COMP=[
  ['dragoncito','Dragoncito',0,'p','🐉',{f:34,xp:.15},'Raro · lanza fuego en las mazmorras · +15% experiencia'],
  ['fenix','Fénix',0,'p','🔥',{f:28,rev:1,coin:.05},'Raro · pelea, te revive una vez por mazmorra · +5% monedas']];
 const COMPM=Object.fromEntries(COMP.map(c=>[c[0],c]));
-const COMP_PRICE={unicornio:'$2.99',dragoncito:'$3.99',fenix:'$4.99'};
+const COMP_PRICE={unicornio:'$3.99',dragoncito:'$4.99',fenix:'$6.99'};
 const compOwned=k=>{const c=COMPM[k];if(!c)return false;return c[3]==='p'?(S.prem||[]).includes('pet_'+k):(S.cp||[]).includes(k)};
 const compCur=()=>S.cpo&&compOwned(S.cpo)?COMPM[S.cpo]:null;
 const compB=k=>{const c=compCur();return c?(c[5][k]||0):0};
@@ -2713,7 +2717,7 @@ Object.assign(WEAP,{
  galaxsw:['Guadaña Galáctica',0,68,.55,112,'#b37bff','m','wide','galaxia','zap']});
 Object.assign(WDESC,{wind:'ráfaga que empuja a todos'});
 const EFD={burn:'🔥 quema',frz:'❄️ congela',zap:'⚡ rebota a 2 enemigos'};
-const WPREM={dragonsw:['3.99','+10% XP'],tormenta:['3.99','+10% XP'],invierno:['3.99','+10% XP'],galaxsw:['4.99','+15% XP']};
+const WPREM={dragonsw:['4.99','+10% XP'],tormenta:['4.99','+10% XP'],invierno:['4.99','+10% XP'],galaxsw:['5.99','+15% XP']};
 const ELC={fuego:['#ff7b3a','#ffd84d'],hielo:['#9fe8ff','#ffffff'],viento:['#9ff0c8','#e8fff4'],rayo:['#ffe14d','#7fe7ff'],galaxia:['#b37bff','#ff4fd8']};
 const wXP=()=>{const w=WPREM[rp().weap];return w?(w[1].includes('15')?1.15:1.1):1};
 // brillo y partículas del arma según su elemento (en la mano, en la mazmorra y en la tienda)
@@ -3719,7 +3723,7 @@ setTimeout(()=>{try{if(mode==='city'&&!DG&&!M.classList.contains('on')&&localSto
 // ---------- extras de pago (dinero real) de la Fase 1 ----------
 TLV.push(['Celestial ✨',0,{}]);
 Object.assign(WEAP,{almasw:['Espada del Alma',0,70,.40,98,'#c99bff','m','wide','rayo','zap']});
-Object.assign(WPREM,{almasw:['3.99','+15% XP']});
+Object.assign(WPREM,{almasw:['4.99','+15% XP']});
 const PREM1={tl_cel:['🌟','Herramientas celestiales','Hacha y pico al máximo nivel (más que diamante): talas y minas de un golpe y sacan +1 material extra. Se pagan una sola vez.','2.99'],alq_maestro:['⚗️','Maestro alquimista','Puedes usar 5 pociones por partida en vez de 3.','1.99']};
 const hasP=k=>(S.prem||[]).includes(k);
 TUTO.splice(4,0,['⛏️','Recolecta y craftea','En Más → <b>Bosque y Mina</b> talas, minas y juntas materiales. En el <b>Taller</b> creas herramientas, armas, armaduras y pociones que no se venden en ninguna tienda.',null]);
@@ -3732,7 +3736,7 @@ ACH.push(['lv50','Héroe de la ciudad','Llega a nivel 50',s=>rp().lvl>=50,'Héro
 Object.assign(LOOT,{esencia_x:['Esencia corrupta',150],fragmento:['Fragmento del vacío',300]});
 // equipo del Vacío (Taller)
 Object.assign(WEAP,{c_vacio:['Hoja del Vacío',12000,82,.42,100,'#8a3cff','m','wide','galaxia','zap'],vaciosw:['Guadaña del Rey del Vacío',0,95,.45,110,'#b066ff','m','wide','galaxia','zap']});
-WALIAS.c_vacio='espada';Object.assign(WPREM,{vaciosw:['4.99','+15% XP']});
+WALIAS.c_vacio='espada';Object.assign(WPREM,{vaciosw:['5.99','+15% XP']});
 Object.assign(ARMR,{c_vacioarm:['Armadura del Vacío',15000,30,'#6a2cff']});
 Object.assign(CRAFT_W,{c_vacio:{fragmento:5,esencia_x:10,diamante:3}});Object.assign(CRAFT_A,{c_vacioarm:{fragmento:6,esencia_x:12,c_obs_req:0}});delete CRAFT_A.c_vacioarm.c_obs_req;
 // las 8 mazmorras normales tienen su versión corrupta
@@ -4057,7 +4061,7 @@ async function openPlayers(){if(!NORANK.includes(uid)){toast('Solo el creador pu
 
 // ---------- extras de pago de la Fase 3 ----------
 PREM1.anillo_lux=['💎','Anillo de diamante','Cásate sin pagar las 2,500 monedas del anillo y tu pareja te da +10% de XP en vez de +5%.','1.99'];
-PREM1.cita_vip=['💘','Citas VIP','Hasta 3 citas al día y todos los lugares cuentan como el favorito de tu cita.','1.49'];
+PREM1.cita_vip=['💘','Citas VIP','Hasta 3 citas al día y todos los lugares cuentan como el favorito de tu cita.','1.99'];
 ACH.push(['s_hos','Guardián de la ciudad','Termina “La ciudad de Hosias”',s=>arcDone('hosias'),'Guardián'],['s_abu','Amigo del jardín','Termina “Las plantas del Abuelo”',s=>arcDone('abuelo'),'Jardinero'],
  ['s_val','Cazafantasmas','Termina “3:07 a. m.”',s=>arcDone('valentina'),'Cazafantasmas'],['s_nic','Sin miedo','Termina “La voz de mamá”',s=>arcDone('nico'),'Sin miedo'],['s_fof','Vigilante nocturno','Termina “Turno de noche”',s=>arcDone('fofo'),'Vigilante'],
  ['s_ben','Detective','Descubre quién empujó a Benito',s=>arcDone('benito'),'Detective'],['s_mik','Aventurero','Termina “El mapa de Pepa”',s=>arcDone('mika'),'Aventurero'],['s_dav','Inventor','Termina “El radar de David”',s=>arcDone('david'),'Inventor'],
@@ -4457,7 +4461,7 @@ function raceRun(){const W0=420,H0=560,cxT=210,cyT=280,RX=150,RY=210;const vm=ve
   raf=requestAnimationFrame(lp)};lp();
  const raceEnd=()=>{removeEventListener('keydown',kd);removeEventListener('keyup',ku);cancelAnimationFrame(raf);const pl=fin.indexOf(me)+1;const prize0=[250,150,80,30][pl-1];const g=earn(lvC(prize0));addXP(lvX(30),1);const C=PG().car||{};const nb=!C.b||tEnd<C.b;PG().car={b:nb?Math.round(tEnd):C.b,w:(C.w|0)+(pl===1?1:0)};scheduleSave();coin();
   open('<span class="tag">🏁 META</span><h2 style="text-align:center;margin-top:8px">'+['🥇 ¡Primer lugar!','🥈 Segundo lugar','🥉 Tercer lugar','Cuarto lugar'][pl-1]+'</h2><p style="text-align:center">⏱️ '+(tEnd/1000).toFixed(2)+' s'+(nb?' · ¡nuevo récord!':'')+'<br>+'+g+' monedas</p><div class="row"><button class="btn" id="rc-a">Otra vez</button><button class="btn alt" id="rc-x">Salir</button></div>');$('#rc-a').onclick=raceRun;$('#rc-x').onclick=close}}
-PREM1.huerto_xl=['🌻','Huerto grande','8 parcelas en vez de 4 para sembrar más.','1.49'];
+PREM1.huerto_xl=['🌻','Huerto grande','8 parcelas en vez de 4 para sembrar más.','1.99'];
 NEWS.unshift(['2026-11-29','🎣 Pesca, huerto, cocina y carreras',['Pesca libre en la orilla del lago: 7 peces (de noche sale el pez del abismo; con lluvia pican más).','Mi huerto: siembra maíz, tomate, calabaza y fresa y cosecha en minutos.','Cocina: platillos que te dan un bono durante toda tu siguiente mazmorra.','Carreras de vehículos: 3 vueltas contra 3 corredores, con turbos y premio.']]);
 /* ======================= v49: REDES SOCIALES Y APOYO ======================= */
 const SOC={tt:'https://www.tiktok.com/@o_nlycrash',ig:'https://www.instagram.com/o_nlycrash'};
@@ -5255,10 +5259,10 @@ function boostOn(){return boostEnd()>Date.now()}
 function starterSync(){const g=PG();if(!(S.prem||[]).includes('starter')||(g.x2||{}).st)return;g.x2=Object.assign({},g.x2||{},{st:1});const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+5;L.golosina_x=(L.golosina_x|0)+3;S.loot=L;eggGive(1);setTimeout(()=>{try{eggGive(1)}catch(e){}},2600);scheduleSave();setTimeout(()=>toast('🎁 ¡Llegó tu Paquete de inicio! Guadaña equipada, 2 huevos, 5 pociones y 3 súper golosinas'),1500)}
 function offersHtml(){const pr=S.prem||[],card=(ic,t,d,usd,id,tag,dis)=>'<div class="item" style="text-align:left">'+(tag?'<span class="tag" style="font-size:11px">'+tag+'</span>':'')+'<div style="font-size:34px">'+ic+'</div><b>'+t+'</b><span class="soft" style="display:block;font-size:12px;margin:4px 0">'+d+'</span><button class="btn" data-op="'+id+'" style="width:100%;background:linear-gradient(90deg,#ff4fd8,#8a5cff)"'+(dis?' disabled':'')+'>'+(dis||'US$'+usd)+'</button></div>';
  let h='<div class="lbl">🔥 Ofertas</div><div class="items" id="offers">';
- h+=card('👑','VIP · 30 días','+10% XP, 1 entrada difícil extra al día, 3 gemas diarias, Aura VIP para siempre y 👑 junto a tu nombre. Cada compra suma 30 días.','2.99','vip',vipOn()?'ACTIVO · '+Math.ceil((vipEnd()-Date.now())/864e5)+' días':'NUEVO');
+ h+=card('👑','VIP · 30 días','+10% XP, 1 entrada difícil extra al día, 3 gemas diarias, Aura VIP para siempre y 👑 junto a tu nombre. Cada compra suma 30 días.','4.99','vip',vipOn()?'ACTIVO · '+Math.ceil((vipEnd()-Date.now())/864e5)+' días':'NUEVO');
  if(!pr.includes('starter'))h+=card('🎁','Paquete de inicio','2,000 monedas + Guadaña (arma) + 2 huevos raros + 5 pociones de vida + 3 súper golosinas. Solo se puede comprar una vez.','1.99','starter','¡OFERTA ÚNICA!');
  const be=boostEnd(),on=be>Date.now();
- h+=card('⚡','XP doble · 1 día','Todo lo que te da XP vale el doble por 24 horas y el pase avanza 50% más rápido. Se suma si ya tienes uno activo.','1.49','bx1',on?'ACTIVO · '+hms((be-Date.now())/1000):'');
+ h+=card('⚡','XP doble · 1 día','Todo lo que te da XP vale el doble por 24 horas y el pase avanza 50% más rápido. Se suma si ya tienes uno activo.','1.99','bx1',on?'ACTIVO · '+hms((be-Date.now())/1000):'');
  h+=card('⚡','XP doble · 7 días','Una semana completa con XP doble y el pase 50% más rápido.','4.99','bx7','MEJOR VALOR');
  if(!hasPass())h+=card('🎟️','Pase+ de temporada','El pase premium con todos sus premios y además 10 niveles del pase desbloqueados de una vez.','9.99','pase1p','POPULAR');
  else if(!passSkip())h+=card('⏩','Salto de 10 niveles','Ya tienes el pase: desbloquea 10 niveles de una vez.','4.99','pase1s');
@@ -5337,7 +5341,7 @@ function openNoche(){const own=nocheOwn(),pas=hasPass();
  open('<span class="tag" style="background:#3a1020">🔦 EXPANSIÓN</span><h2 style="margin-top:8px">Turno de Noche: El Sanatorio</h2><p>Te contratan como vigilante nocturno de un sanatorio abandonado. Cinco pisos, cada uno con una regla. Si la rompes, algo te castiga. Arriba te espera <b>La Enfermera Sin Rostro</b>.</p>'
  +'<div class="lbl">Solo aquí</div><div class="rk">'+[['🔦','Linterna sagrada','Arma a distancia: paraliza y hace daño doble a fantasmas. Sirve en todo el juego. (Piso 1)'],['🩸','Bisturí maldito','Arma rapidísima que hace sangrar; aquí dentro te cura un poco con cada golpe. (Piso 3)'],['🦺','Uniforme de vigilante','Armadura fuerte; aquí dentro los castigos te quitan la mitad. (Piso 4)'],['👤','Sombrita','Bicho exclusivo: de compañero ilumina a los enemigos escondidos en la oscuridad. (Piso 5)'],['🏷️','Título "Sobreviví al Turno"','Para presumir en la ciudad y en el ranking. (Piso 5)']].map(x=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span style="font-size:22px">'+x[0]+'</span><span><b>'+x[1]+'</b><div class="soft" style="font-size:12px">'+x[2]+'</div></span></div>').join('')+'</div>'
  +(own?'<div class="lbl">Pisos</div><div class="rk">'+NFL.map((f,i)=>{const D=DUNG.find(x=>x.id===f[0]),done=(S.bz||[]).includes(f[0]),open_=i===0||(S.bz||[]).includes(NFL[i-1][0]),low=rp().lvl<f[2];return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto"><div><b>'+f[1]+(done?' ✅':'')+'</b><div class="soft" style="font-size:12px">Nivel '+f[2]+'+ · '+f[6]+powTag(D)+'</div></div><button class="btn'+(open_&&!low?'':' alt')+'" data-nf="'+i+'" style="min-height:44px;padding:4px 14px"'+(open_?'':' disabled')+'>'+(!open_?'🔒':low?'⚠️ Nv '+f[2]:'Entrar')+'</button></div>'}).join('')+'</div>'
- :'<p class="soft" style="font-size:12.5px;border-left:3px solid var(--gold);padding-left:8px">Se paga una sola vez y es tuya para siempre. Si eres menor de edad, pide permiso a un adulto antes de comprar.</p><button class="btn" id="nc-buy" style="width:100%;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">'+(pas?'Comprar por US$3.99 (20% menos por tener el pase)':'Comprar por US$4.99')+'</button>'+(pas?'':'<p class="soft" style="font-size:12px;text-align:center">Con el pase de temporada te sale en US$3.99.</p>'))
+ :'<p class="soft" style="font-size:12.5px;border-left:3px solid var(--gold);padding-left:8px">Se paga una sola vez y es tuya para siempre. Si eres menor de edad, pide permiso a un adulto antes de comprar.</p><button class="btn" id="nc-buy" style="width:100%;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">'+(pas?'Comprar por US$5.99 (25% menos por tener el pase)':'Comprar por US$7.99')+'</button>'+(pas?'':'<p class="soft" style="font-size:12px;text-align:center">Con el pase de temporada te sale en US$5.99.</p>'))
  +'<button class="btn alt" id="nc-bk" style="width:100%;margin-top:8px">Volver</button>');
  $('#nc-bk').onclick=()=>openDungeons('es');
  if($('#nc-buy'))$('#nc-buy').onclick=e=>buyPack(pas?'dlc_noche_p':'dlc_noche',e.target);
@@ -5409,11 +5413,11 @@ function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g
  if(tab==='inicio')h+=R('🎯','Tu primera misión','Al crear tu personaje te mandamos directo a las Cloacas: vence a la Reina y ganas 150 monedas para tu primera arma (la Daga, en la Armería). Después de esa primera victoria (o al llegar a nivel 3) te pedimos guardar tu cuenta con Google o correo, para que nunca pierdas lo que ganes.')
   +R('⚡','Tu poder','En Mazmorras ves "Tu poder" y cada mazmorra muestra el poder que recomienda. Sube con mejor arma, armadura, nivel y puntos. Si sale en rojo, mejora tu equipo antes de entrar: los niveles solos ya no alcanzan.')
   +R('🤝','Invita a tus amigos','En Más → Invita a tus amigos tienes tu link. Cuando tu amigo llegue a nivel 5: tú ganas 500 monedas + XP y él 300 monedas + un huevo. Con 5 amigos ganas el título Reclutador y con 10, Leyenda del barrio.')
-  +R('🏠','Tu casa te ayuda','En tu casa toca "Usar mi casa": 🛏️ dormir en tu cama (+15% de vida en mazmorras por 30 min), 🎯 entrenar con el Muñeco (+8% de daño por 30 min), 🧪 la Mesa de alquimia (2 pociones gratis al día) y 🔨 el Yunque para mejorar tus armaduras hasta +5. Cada uno se usa cada 8 horas (la alquimia, una vez al día). Los muebles se compran en Casa → Muebles.')
-  +R('🏡','Casa más grande','Agranda tu casa a Grande (10×12) por 8,000 monedas, o a Mansión (12×14) por US$1.99, para meter hasta 80 muebles.')
+  +R('🏠','Tu casa te ayuda','En tu casa toca "Usar mi casa": 🛏️ dormir en tu cama (+15% de vida en mazmorras por 30 min), 🎯 entrenar con el Muñeco (+8% de daño por 30 min), 🧪 la Mesa de alquimia (2 pociones gratis al día) y 🔨 el Yunque para mejorar tus armaduras hasta +5. Cada uno se usa cada 8 horas (la alquimia, una vez al día). El Muñeco, el Yunque y la Mesa de alquimia duran 30 días si los compras con monedas (se renuevan en Muebles), o para siempre con el Taller permanente (US$4.99).')
+  +R('🏡','Casa más grande','Agranda tu casa a Grande (10×12) por 8,000 monedas, por 30 días (se renueva con monedas), o a Mansión (12×14) para siempre por US$5.99, para meter hasta 80 muebles. Si la Grande vence, los muebles que no caben vuelven a tu inventario.')
   +R('🎉','Fiestas','Haz una fiesta en tu casa (300 monedas): se avisa en el chat y quien te visite gana +5% de XP por 1 hora, igual que tú.')
   +R('🐾','Cuida a tu mascota','Dale de comer al menos una vez al día. Si está bien alimentada y juegas con ella, te da +5% de monedas. Si pasan 3 días sin comer, se va (el perro y el gato se escapan; al bebé se lo lleva la abuela) y hay que adoptar otra vez.')
-  +R('👑','VIP','VIP de 30 días (US$2.99): +10% XP, 1 entrada difícil extra al día, 3 gemas diarias, Aura VIP para siempre y 👑 junto a tu nombre. No da más daño ni ayuda en duelos. No se renueva solo: cada compra suma 30 días. Está en Más → VIP.')
+  +R('👑','VIP','VIP de 30 días (US$4.99): +10% XP, 1 entrada difícil extra al día, 3 gemas diarias, Aura VIP para siempre y 👑 junto a tu nombre. No da más daño ni ayuda en duelos. No se renueva solo: cada compra suma 30 días. Está en Más → VIP.')
   +R('💛','Apoya al creador','En Más → Apoya al creador puedes dejar un aporte voluntario (US$1.99, 4.99 o 9.99). Tu nombre sale en el Muro de apoyo y ganas el título 💛 Apoya la ciudad.')
   +R('📢','Anúnciate','¿Tienes un negocio? En Más → Anúnciate en la ciudad mandas tu solicitud para salir en los carteles de la plaza. No pagas nada hasta que @o_nlycrash te contacte.')
   +R('⏳','Estelas de temporada','Cada semana se vende una estela distinta (nieve, regalos, dorada o fantasma) y solo esa semana. Búscala en Tienda → Estelas.')
@@ -5425,12 +5429,12 @@ function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g
   +R('🌐','Idiomas','El juego está en español, inglés y portugués: cámbialo en la pantalla de inicio o en Más → Pantalla. En el chat, cada quien lee los mensajes en su idioma; toca "ver original" para ver lo que escribió la otra persona.')
   +R('🐞','Reporta problemas','Toca el 🐞 (abajo a la izquierda) o Más → Reportar un problema. Si @o_nlycrash confirma el bug, te llega un premio: 150, 300 o 600 monedas según qué tan grave sea (máximo 3 por semana). El primero que reporta un bug es el que cobra.')
  if(tab==='mazmorras')h+=R('🎟️','Entradas difíciles','Las Mazmorras II y el modo Pesadilla tienen 3 entradas gratis al día. Para entrar otra vez usas 1 💎 Gema (salen de enemigos élite, del Jefe Mundial y de la tienda del día).')
-  +R('🔦','Expansión: Turno de Noche','Expansión de pago (US$4.99, o US$3.99 si tienes el pase). 5 pisos del Sanatorio, cada uno con una regla: no corras, no te veas en los espejos, no contestes si oyes tu nombre, quédate quieto cuando se apague la luz. Arriba está La Enfermera Sin Rostro. Premios que solo existen ahí: Linterna sagrada (piso 1), Bisturí maldito (piso 3), Uniforme de vigilante (piso 4), el bicho Sombrita y el título "Sobreviví al Turno" (piso 5). Las armas sirven en todo el juego; en los duelos sus efectos se debilitan.')
+  +R('🔦','Expansión: Turno de Noche','Expansión de pago (US$7.99, o US$5.99 si tienes el pase). 5 pisos del Sanatorio, cada uno con una regla: no corras, no te veas en los espejos, no contestes si oyes tu nombre, quédate quieto cuando se apague la luz. Arriba está La Enfermera Sin Rostro. Premios que solo existen ahí: Linterna sagrada (piso 1), Bisturí maldito (piso 3), Uniforme de vigilante (piso 4), el bicho Sombrita y el título "Sobreviví al Turno" (piso 5). Las armas sirven en todo el juego; en los duelos sus efectos se debilitan.')
  if(tab==='pase')h+=R('📈','Cómo avanza','Puntos del pase: misión diaria +120, las 3 del día +150 extra, misión semanal +600, entrar cada día +60, cada mazmorra completada +20 y ayudar contra el Jefe Mundial +100. Cada nivel del pase pide 1,800 puntos.')
   +R('🎟️','Pase+ y salto','El Pase+ (US$9.99) trae el pase premium y 10 niveles desbloqueados de una vez. Si ya tienes el pase, el Salto de 10 niveles cuesta US$4.99.')
- if(tab==='ciudad')h+=R('🔥','Ofertas','En Tienda → Monedas: Paquete de inicio (US$1.99, una sola vez: 2,000 monedas, Guadaña, 2 huevos, 5 pociones y 3 súper golosinas), XP doble por 1 día (US$1.49) o 7 días (US$4.99), y el Pase+. Si eres menor de edad, pide permiso a un adulto.')
+ if(tab==='ciudad')h+=R('🔥','Ofertas','En Tienda → Monedas: Paquete de inicio (US$1.99, una sola vez: 2,000 monedas, Guadaña, 2 huevos, 5 pociones y 3 súper golosinas), XP doble por 1 día (US$1.99) o 7 días (US$4.99), y el Pase+. Si eres menor de edad, pide permiso a un adulto.')
  return h}}
-NEWS.unshift(['2026-12-01','⚖️ Gran actualización',['Primera misión al entrar: directo a las Cloacas.','Subir de nivel después del 10 ahora pide más XP: el nivel 100 es la meta de la temporada.','Tu poder y el poder recomendado de cada mazmorra: el equipo importa más que nunca.','3 entradas al día a Mazmorras II y Pesadilla (más con gemas).','El pase avanza con misiones, mazmorras y el Jefe Mundial.','Invita a tus amigos, premios por reportar bugs y ofertas nuevas en la tienda.','🌐 El juego ahora está en inglés y portugués, y el chat se traduce solo al idioma de cada quien.','🎵 Música y sonidos de ambiente para cada lugar, voces de los jefes y volumen de música y efectos por separado (Más → Pantalla).','👑 VIP, Muro de apoyo, carteles de negocios en la plaza y estelas de temporada.','🏠 Casas útiles: dormir, entrenar, alquimia y forja de armaduras (+1 a +5), casas más grandes y fiestas.','🐾 Las mascotas necesitan comer: si las cuidas te dan +5% de monedas; si pasan 3 días sin comer, se van.','⚔️ Duelos parejos: en los duelos el equipo se empareja.']]);
+NEWS.unshift(['2026-12-01','⚖️ Gran actualización',['Primera misión al entrar: directo a las Cloacas.','Subir de nivel después del 10 ahora pide más XP: el nivel 100 es la meta de la temporada.','Tu poder y el poder recomendado de cada mazmorra: el equipo importa más que nunca.','3 entradas al día a Mazmorras II y Pesadilla (más con gemas).','El pase avanza con misiones, mazmorras y el Jefe Mundial.','Invita a tus amigos, premios por reportar bugs y ofertas nuevas en la tienda.','🌐 El juego ahora está en inglés y portugués, y el chat se traduce solo al idioma de cada quien.','🎵 Música y sonidos de ambiente para cada lugar, voces de los jefes y volumen de música y efectos por separado (Más → Pantalla).','👑 VIP, Muro de apoyo, carteles de negocios en la plaza y estelas de temporada.','🏠 Casas útiles: dormir, entrenar, alquimia y forja de armaduras (+1 a +5) y fiestas. Casa Grande por 30 días con monedas o Mansión para siempre; muñeco, yunque y alquimia por 30 días con monedas o para siempre con el Taller permanente.','🐾 Las mascotas necesitan comer: si las cuidas te dan +5% de monedas; si pasan 3 días sin comer, se van.','⚔️ Duelos parejos: en los duelos el equipo se empareja.']]);
 
 /* ======================= v92: IDIOMAS (español, inglés, portugués) Y CHAT TRADUCIDO ======================= */
 // Todo el juego se escribe en español. Para inglés y portugués, cada texto que aparece en pantalla se traduce
@@ -5624,7 +5628,7 @@ setTimeout(vipDaily,9000);setInterval(vipDaily,10*60000);
 function openVip(){const on=vipOn(),end=vipEnd();
  open('<span class="tag" style="background:linear-gradient(90deg,#ffc94d,#ff9f1c);color:#1c1328">👑 VIP</span><h2 style="margin-top:8px">Hazte VIP de la ciudad</h2>'+(on?'<p style="color:var(--mint);font-weight:800">✅ Tu VIP está activo · quedan '+Math.ceil((end-Date.now())/864e5)+' días</p>':'')
  +'<div class="rk">'+[['⭐','+10% de XP','En todo lo que da experiencia.'],['🎟️','1 entrada difícil extra al día','Mazmorras II y Pesadilla: 4 en vez de 3.'],['💎','3 gemas cada día','Llegan solas al entrar.'],['✨','Aura VIP','Una estela dorada que es tuya para siempre, aunque se acabe el VIP.'],['👑','Corona junto a tu nombre','En el chat y en la lista de conectados.']].map(x=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span style="font-size:22px">'+x[0]+'</span><span><b>'+x[1]+'</b><div class="soft" style="font-size:12px">'+x[2]+'</div></span></div>').join('')+'</div>'
- +'<p class="soft" style="font-size:12px">El VIP no te da más daño ni te hace ganar duelos: es comodidad y estilo. No se renueva solo: cuando quieras, compras otros 30 días y se suman. Si eres menor de edad, pide permiso a un adulto.</p><button class="btn" id="vp-b" style="width:100%;background:linear-gradient(90deg,#ffc94d,#ff9f1c);color:#1c1328">'+(on?'Sumar 30 días · US$2.99':'Hacerme VIP · US$2.99 por 30 días')+'</button>');
+ +'<p class="soft" style="font-size:12px">El VIP no te da más daño ni te hace ganar duelos: es comodidad y estilo. No se renueva solo: cuando quieras, compras otros 30 días y se suman. Si eres menor de edad, pide permiso a un adulto.</p><button class="btn" id="vp-b" style="width:100%;background:linear-gradient(90deg,#ffc94d,#ff9f1c);color:#1c1328">'+(on?'Sumar 30 días · US$4.99':'Hacerme VIP · US$4.99 por 30 días')+'</button>');
  $('#vp-b').onclick=e=>buyPack('vip',e.target)}
 
 /* ======================= v92: ESTELAS DE TEMPORADA (una distinta cada semana) ======================= */
@@ -5674,31 +5678,47 @@ async function openSponsorAdmin(){if(!isMe())return;const A=adsNow();open('<span
 {const _oc=openCreator;openCreator=function(){_oc();try{const b=document.createElement('button');b.className='btn alt';b.style.cssText='width:100%;margin-top:6px';b.textContent='📢 Patrocinios y carteles';b.onclick=openSponsorAdmin;const r=$('#cr-rp');if(r)r.after(b)}catch(e){}}}
 
 /* ======================= v92: CASAS ÚTILES, MASCOTAS QUE NECESITAN CUIDADO Y ARMADURAS QUE EVOLUCIONAN ======================= */
-// ---------- tamaño de la casa: Normal 8×10 · Grande 10×12 (8,000 monedas) · Mansión 12×14 (US$1.99) ----------
+// ---------- tamaño de la casa: Normal 8×10 · Grande 10×12 (8,000 monedas) · Mansión 12×14 (US$5.99) ----------
 const HSZ=[[8,10,'Normal'],[10,12,'Grande'],[12,14,'Mansión']];
 function houseSize(n){const z=HSZ[Math.max(0,Math.min(2,(n||1)-1))];RC=z[0];RR=z[1]}
-async function houseGrow(){if(!house||(house.owner&&house.owner!==uid)){toast('Abre tu casa primero');return}const sz=house.sz||1;
- if(sz===1){const ok=await buy(8000,()=>{},'🏠 ¡Tu casa ahora es Grande (10×12)!');if(!ok)return;house.sz=2;saveHouseNow();openHouse(uid,S.name);return}
- if(sz===2){if((S.prem||[]).includes('casa_xl')){house.sz=3;saveHouseNow();toast('🏰 ¡Tu casa ahora es una Mansión (12×14)!');openHouse(uid,S.name)}else open('<span class="tag">🏰 MANSIÓN</span><h2 style="margin-top:8px">Convierte tu casa en Mansión</h2><p>12×14 cuadros (casi el doble que la normal) para poner todos tus muebles, el muñeco, la forja y lo que quieras. Hasta 80 muebles.</p><button class="btn" id="mx-b" style="width:100%;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">US$1.99</button><button class="btn alt" id="mx-n" style="width:100%;margin-top:6px">Volver</button>'),$('#mx-b')&&($('#mx-b').onclick=e=>buyPack('casa_xl',e.target)),$('#mx-n')&&($('#mx-n').onclick=()=>openHouse(uid,S.name))}}
-async function saveHouseNow(){try{const ref=doc(db,'houses',uid);if(!house.exists){await setDoc(ref,{owner:uid,name:S.name,items:house.items||[],open:!!house.open,likes:0,pet:S.pet||null,sz:house.sz||1,updated:serverTimestamp()});house.exists=true}else await updateDoc(ref,{sz:house.sz||1,party:house.party|0,updated:serverTimestamp()})}catch(e){toast('No se pudo guardar la casa')}}
+const GR_DAYS=30*864e5;
+function houseExpire(mine){if(!house)return;const xl=mine?(S.prem||[]).includes('casa_xl'):false;
+ if((house.sz|0)===2&&!house.szU&&mine){house.szU=Date.now()+GR_DAYS;saveHouseNow()}
+ if((house.sz|0)===2&&house.szU&&Date.now()>house.szU){if(mine&&xl){house.sz=3;saveHouseNow();return}
+  house.sz=1;houseSize(1);const back=(house.items||[]).filter(i=>{const f=FURN[i.k];return !f||i.x+f[2]>RC||i.y+f[3]>RR});house.items=(house.items||[]).filter(i=>!back.includes(i));
+  if(mine){house.szU=0;(async()=>{try{await updateDoc(doc(db,'houses',uid),{sz:1,szU:0,items:house.items,updated:serverTimestamp()})}catch(e){}})();
+   setTimeout(()=>toast('🏠 Tu casa Grande venció'+(back.length?': '+back.length+' muebles volvieron a tu inventario':'')+'. Renuévala en "Usar mi casa".'),700)}}}
+function grLeft(){return house&&house.szU?Math.max(0,Math.ceil((house.szU-Date.now())/864e5)):0}
+async function houseGrow(){if(!house||(house.owner&&house.owner!==uid)){toast('Abre tu casa primero');return}const sz=house.sz||1;if(sz>=3)return;
+ const ok=await buy(8000,()=>{},sz===2?'🔁 ¡Tu casa Grande se renovó 30 días!':'🏠 ¡Tu casa ahora es Grande (10×12) por 30 días!');if(!ok)return;
+ house.szU=Math.max(Date.now(),house.szU||0)+GR_DAYS;house.sz=2;saveHouseNow();openHouse(uid,S.name)}
+function houseMansion(){if(!house||(house.owner&&house.owner!==uid)){toast('Abre tu casa primero');return}
+ if((S.prem||[]).includes('casa_xl')){house.sz=3;saveHouseNow();toast('🏰 ¡Tu casa ahora es una Mansión (12×14)!');openHouse(uid,S.name);return}
+ open('<span class="tag">🏰 MANSIÓN</span><h2 style="margin-top:8px">Convierte tu casa en Mansión</h2><p>12×14 cuadros (casi el doble que la normal) <b>para siempre</b>: no vence nunca. Hasta 80 muebles.</p><button class="btn" id="mx-b" style="width:100%;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">US$5.99 · para siempre</button><button class="btn alt" id="mx-n" style="width:100%;margin-top:6px">Volver</button>');$('#mx-b').onclick=e=>buyPack('casa_xl',e.target);$('#mx-n').onclick=()=>openHouse(uid,S.name)}
+async function saveHouseNow(){try{const ref=doc(db,'houses',uid);if(!house.exists){await setDoc(ref,{owner:uid,name:S.name,items:house.items||[],open:!!house.open,likes:0,pet:S.pet||null,sz:house.sz||1,szU:house.szU||0,updated:serverTimestamp()});house.exists=true}else await updateDoc(ref,{sz:house.sz||1,szU:house.szU||0,party:house.party|0,updated:serverTimestamp()})}catch(e){toast('No se pudo guardar la casa')}}
 // cuando el servidor confirma la Mansión, se aplica sola
-setInterval(()=>{try{if(house&&houseOwner===uid&&(house.sz||1)===2&&(S.prem||[]).includes('casa_xl')&&!house.xlDone){house.xlDone=1;house.sz=3;saveHouseNow();toast('🏰 ¡Tu casa ahora es una Mansión!')}}catch(e){}},5000);
+setInterval(()=>{try{if(house&&houseOwner===uid&&(house.sz||1)<3&&(S.prem||[]).includes('casa_xl')&&!house.xlDone){house.xlDone=1;house.sz=3;saveHouseNow();toast('🏰 ¡Tu casa ahora es una Mansión!')}}catch(e){}},5000);
 // ---------- muebles que sirven ----------
 const XH=()=>PG().x2||{};const setXH=o=>{const g=PG();g.x2=Object.assign({},g.x2||{},o);scheduleSave()};
-const hasFurn=k=>(S.furn||[]).includes(k);
+const TOOLF=['muneco','yunque','alquimia'];
+const tlPerm=()=>(S.prem||[]).includes('taller');
+const tlEnd=k=>+((XH().fu||{})[k])||0;
+const hasFurn=k=>TOOLF.includes(k)?(tlPerm()||((S.furn||[]).includes(k)&&Date.now()<tlEnd(k))):(S.furn||[]).includes(k);
+function toolTxt(k){if(tlPerm())return '♾️ Permanente';if(!(S.furn||[]).includes(k))return 'Dura 30 días';const l=tlEnd(k)-Date.now();return l>0?'⏳ Le quedan '+Math.ceil(l/864e5)+' días':'⛔ Vencido · renuévalo'}
+
 const H8=8*3600e3,BUFT=30*60e3;
 function houseBuffApply(st){const x=XH(),n=Date.now();if(n-(x.tb||0)<BUFT)st.dmg*=1.08;if(n-(x.sb||0)<BUFT)st.hp=Math.round(st.hp*1.15)}
 function houseBuffTxt(){const x=XH(),n=Date.now(),L=[];if(n-(x.tb||0)<BUFT)L.push('🎯 +8% daño ('+Math.ceil((BUFT-(n-x.tb))/60e3)+' min)');if(n-(x.sb||0)<BUFT)L.push('🛏️ +15% vida ('+Math.ceil((BUFT-(n-x.sb))/60e3)+' min)');if(typeof petHappy==='function'&&petHappy())L.push('🐾 +5% monedas');if(n<(x.pb||0))L.push('🎉 +5% XP de fiesta');return L.join(' · ')}
 function houseUse(){const x=XH(),n=Date.now(),cd=t=>n-(t||0)<H8?'⏳ '+Math.ceil((H8-(n-t))/36e5)+' h':'';
- const R=(id,ic,t,d,has,c,btn)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span style="font-size:24px">'+ic+'</span><span><b>'+t+'</b><div class="soft" style="font-size:12px">'+d+'</div></span>'+(has?'<button class="btn'+(c?' alt':'')+'" data-hu="'+id+'" style="min-height:40px;padding:2px 12px"'+(c?' disabled':'')+'>'+(c||btn)+'</button>':'<span class="soft" style="font-size:11px">Cómpralo en Muebles</span>')+'</div>';
+ const R=(id,ic,t,d,has,c,btn)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span style="font-size:24px">'+ic+'</span><span><b>'+t+'</b><div class="soft" style="font-size:12px">'+d+'</div></span>'+(has?'<button class="btn'+(c?' alt':'')+'" data-hu="'+id+'" style="min-height:40px;padding:2px 12px"'+(c?' disabled':'')+'>'+(c||btn)+'</button>':'<span class="soft" style="font-size:11px">'+(({train:'muneco',alq:'alquimia',forge:'yunque'})[id]&&(S.furn||[]).includes(({train:'muneco',alq:'alquimia',forge:'yunque'})[id])?'Vencido: renuévalo en Muebles':'Cómpralo en Muebles')+'</span>')+'</div>';
  open('<span class="tag">🏠 TU CASA TE AYUDA</span><h2 style="margin-top:8px">Prepárate para las mazmorras</h2>'+(houseBuffTxt()?'<p style="color:var(--mint);font-weight:800">Activo: '+houseBuffTxt()+'</p>':'')+'<div class="rk">'
   +R('sleep','🛏️','Dormir en tu cama','+15% de vida en mazmorras por 30 min. Cada 8 h.',hasFurn('cama'),cd(x.sb),'Dormir')
   +R('train','🎯','Entrenar con el muñeco','+8% de daño por 30 min y un poco de XP. Cada 8 h.',hasFurn('muneco'),cd(x.tb),'Entrenar')
   +R('alq','🧪','Mesa de alquimia','2 pociones de vida gratis cada día.',hasFurn('alquimia'),(x.ad|0)===DAYN()?'✅ Hoy':'','Preparar')
   +R('forge','🔨','Forja de armaduras','Mejora tu armadura hasta +5 (+6% de defensa cada nivel).',hasFurn('yunque'),'','Forjar')
-  +'</div><div class="lbl">🏡 Tamaño de tu casa: '+HSZ[(house&&house.sz||1)-1][2]+' ('+RC+'×'+RR+')</div>'+((house&&house.sz||1)<3?'<button class="btn alt" id="hu-grow" style="width:100%">'+((house&&house.sz||1)===1?'Agrandar a Grande (10×12) · 8,000 🪙':'Convertir en Mansión (12×14) · US$1.99')+'</button>':'<p class="soft">¡Ya tienes la casa más grande!</p>')
+  +'</div><div class="lbl">🏡 Tamaño de tu casa: '+HSZ[(house&&house.sz||1)-1][2]+' ('+RC+'×'+RR+')</div>'+((house&&house.sz||1)<3?((house&&house.sz||1)===2?'<p class="soft" style="font-size:12px">⏳ Tu casa Grande vence en '+grLeft()+' días. Si vence, los muebles que no caben vuelven a tu inventario.</p>':'')+'<button class="btn alt" id="hu-grow" style="width:100%">'+((house&&house.sz||1)===1?'Grande (10×12) por 30 días · 8,000 🪙':'Renovar Grande +30 días · 8,000 🪙')+'</button><button class="btn" id="hu-xl" style="width:100%;margin-top:6px;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">🏰 Mansión (12×14) para siempre · US$5.99</button>':'<p class="soft">¡Ya tienes la casa más grande, para siempre!</p>')
   +'<div class="lbl">🎉 Fiesta en tu casa</div><p class="soft" style="font-size:12px">Abres tu casa 1 hora y se avisa en el chat. Quien te visite gana +5% de XP por 1 hora, y tú también.</p><button class="btn" id="hu-party" style="width:100%"'+(n<(house&&house.party||0)?' disabled':'')+'>'+(n<(house&&house.party||0)?'🎉 Fiesta en curso':'Hacer fiesta · 300 🪙')+'</button><button class="btn alt" id="hu-bk" style="width:100%;margin-top:6px">Volver a mi casa</button>');
- $('#hu-bk').onclick=()=>openHouse(uid,S.name);if($('#hu-grow'))$('#hu-grow').onclick=houseGrow;
+ $('#hu-bk').onclick=()=>openHouse(uid,S.name);if($('#hu-grow'))$('#hu-grow').onclick=houseGrow;if($('#hu-xl'))$('#hu-xl').onclick=houseMansion;
  $('#hu-party').onclick=async()=>{if(!house)return;const ok=await buy(300,()=>{},'🎉 ¡Empezó tu fiesta!');if(!ok)return;house.party=Date.now()+36e5;house.open=true;setXH({pb:Date.now()+36e5});await saveHouseNow();try{await updateDoc(doc(db,'houses',uid),{open:true})}catch(e){}try{chatSend('🎉 ¡Hay fiesta en mi casa! Ven a visitarme (Conectados → mi nombre → Visitar casa)')}catch(e){}houseUse()};
  document.querySelectorAll('[data-hu]').forEach(b=>b.onclick=()=>{const k=b.dataset.hu;
   if(k==='sleep'){setXH({sb:Date.now()});toast('🛏️ Dormiste bien: +15% de vida por 30 min');houseUse()}

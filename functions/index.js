@@ -19,7 +19,7 @@ const PACKS = {
   p1999: { coins: 15500, cents: 1999, name: "15,500 monedas" },
   p4999: { coins: 42000, cents: 4999, name: "42,000 monedas" },
   // poderes premium: se pagan una sola vez y quedan en players/{uid}.prem
-  dragon: { coins: 0, cents: 599, name: "Poder: Furia del Dragón", item: "dragon" },
+  dragon: { coins: 0, cents: 699, name: "Poder: Furia del Dragón", item: "dragon" },
   pase1: { coins: 0, cents: 499, name: "Pase de temporada 1 (Neón)", item: "pase1" },
   // pase+: pase premium y 10 niveles del pase de una vez; "salto" es solo los 10 niveles para quien ya tiene el pase
   pase1p: { coins: 0, cents: 999, name: "Pase+ de temporada 1 (pase + 10 niveles)", item: "pase1p" },
@@ -27,44 +27,45 @@ const PACKS = {
   // paquete de inicio: una sola vez por cuenta (monedas + guadaña + objetos)
   starter: { coins: 2000, cents: 199, name: "Paquete de inicio", item: "starter", items: ["starter", "w_guadana"] },
   // impulsos de XP: se pueden comprar varias veces (cada compra queda con su fecha)
-  bx1: { coins: 0, cents: 149, name: "Impulso de XP doble (1 día)", item: "bx1", repeat: true },
+  bx1: { coins: 0, cents: 199, name: "Impulso de XP doble (1 día)", item: "bx1", repeat: true },
   bx7: { coins: 0, cents: 499, name: "Impulso de XP doble (7 días)", item: "bx7", repeat: true },
   // VIP 30 días (se puede renovar; cada compra suma 30 días) + Aura VIP para siempre
-  vip: { coins: 0, cents: 299, name: "VIP 30 días", item: "vip", repeat: true, extra: ["tr_vip"] },
+  vip: { coins: 0, cents: 499, name: "VIP 30 días", item: "vip", repeat: true, extra: ["tr_vip"] },
   // apoyo al creador: queda en el Muro de apoyo de la plaza
   apoyo1: { coins: 0, cents: 199, name: "Apoyo al creador (pequeño)", item: "apoyo", repeat: true, muro: 199 },
   apoyo5: { coins: 0, cents: 499, name: "Apoyo al creador (mediano)", item: "apoyo", repeat: true, muro: 499 },
   apoyo10: { coins: 0, cents: 999, name: "Apoyo al creador (grande)", item: "apoyo", repeat: true, muro: 999 },
   // casa: tamaño mansión (12×14)
-  casa_xl: { coins: 0, cents: 199, name: "Mansión (casa más grande)", item: "casa_xl" },
+  casa_xl: { coins: 0, cents: 599, name: "Mansión permanente (casa más grande)", item: "casa_xl" },
+  taller: { coins: 0, cents: 499, name: "Taller permanente (muñeco, yunque y alquimia)", item: "taller" },
   // estelas de temporada: cada semana se vende una distinta (lim = semana % 4)
   tr_nieve: { coins: 0, cents: 199, name: "Estela de nieve (temporada)", item: "tr_nieve", lim: 0 },
   tr_regalo: { coins: 0, cents: 199, name: "Estela de regalos (temporada)", item: "tr_regalo", lim: 1 },
   tr_dorado: { coins: 0, cents: 199, name: "Estela dorada (temporada)", item: "tr_dorado", lim: 2 },
   tr_fantasma: { coins: 0, cents: 199, name: "Estela fantasma (temporada)", item: "tr_fantasma", lim: 3 },
   // expansión Turno de Noche (20% menos si tienes el pase)
-  dlc_noche: { coins: 0, cents: 499, name: "Expansión: Turno de Noche", item: "dlc_noche" },
-  dlc_noche_p: { coins: 0, cents: 399, name: "Expansión: Turno de Noche (precio con pase)", item: "dlc_noche", needs: ["pase1", "pase1p"] },
-  pet_unicornio: { coins: 0, cents: 299, name: "Mascota rara: Unicornio", item: "pet_unicornio" },
-  pet_dragoncito: { coins: 0, cents: 399, name: "Mascota rara: Dragoncito", item: "pet_dragoncito" },
-  pet_fenix: { coins: 0, cents: 499, name: "Mascota rara: Fénix", item: "pet_fenix" },
+  dlc_noche: { coins: 0, cents: 799, name: "Expansión: Turno de Noche", item: "dlc_noche" },
+  dlc_noche_p: { coins: 0, cents: 599, name: "Expansión: Turno de Noche (precio con pase)", item: "dlc_noche", needs: ["pase1", "pase1p"] },
+  pet_unicornio: { coins: 0, cents: 399, name: "Mascota rara: Unicornio", item: "pet_unicornio" },
+  pet_dragoncito: { coins: 0, cents: 499, name: "Mascota rara: Dragoncito", item: "pet_dragoncito" },
+  pet_fenix: { coins: 0, cents: 699, name: "Mascota rara: Fénix", item: "pet_fenix" },
   // armas legendarias (quedan en prem como w_*)
-  w_dragonsw: { coins: 0, cents: 399, name: "Arma: Espada del Dragón", item: "w_dragonsw" },
-  w_tormenta: { coins: 0, cents: 399, name: "Arma: Martillo de la Tormenta", item: "w_tormenta" },
-  w_invierno: { coins: 0, cents: 399, name: "Arma: Arco del Invierno Eterno", item: "w_invierno" },
-  w_galaxsw: { coins: 0, cents: 499, name: "Arma: Guadaña Galáctica", item: "w_galaxsw" },
-  w_almasw: { coins: 0, cents: 399, name: "Arma: Espada del Alma", item: "w_almasw" },
+  w_dragonsw: { coins: 0, cents: 499, name: "Arma: Espada del Dragón", item: "w_dragonsw" },
+  w_tormenta: { coins: 0, cents: 499, name: "Arma: Martillo de la Tormenta", item: "w_tormenta" },
+  w_invierno: { coins: 0, cents: 499, name: "Arma: Arco del Invierno Eterno", item: "w_invierno" },
+  w_galaxsw: { coins: 0, cents: 599, name: "Arma: Guadaña Galáctica", item: "w_galaxsw" },
+  w_almasw: { coins: 0, cents: 499, name: "Arma: Espada del Alma", item: "w_almasw" },
   // recolección y taller
   tl_cel: { coins: 0, cents: 299, name: "Herramientas celestiales", item: "tl_cel" },
   alq_maestro: { coins: 0, cents: 199, name: "Maestro alquimista", item: "alq_maestro" },
   // mazmorras II
   llave_vacio: { coins: 0, cents: 249, name: "Llave del Vacío", item: "llave_vacio" },
-  w_vaciosw: { coins: 0, cents: 499, name: "Arma: Guadaña del Rey del Vacío", item: "w_vaciosw" },
+  w_vaciosw: { coins: 0, cents: 599, name: "Arma: Guadaña del Rey del Vacío", item: "w_vaciosw" },
   // historias y amor
   anillo_lux: { coins: 0, cents: 199, name: "Anillo de diamante", item: "anillo_lux" },
-  cita_vip: { coins: 0, cents: 149, name: "Citas VIP", item: "cita_vip" },
+  cita_vip: { coins: 0, cents: 199, name: "Citas VIP", item: "cita_vip" },
   raza_aura: { coins: 0, cents: 199, name: "Aura de raza", item: "raza_aura" },
-  huerto_xl: { coins: 0, cents: 149, name: "Huerto grande", item: "huerto_xl" },
+  huerto_xl: { coins: 0, cents: 199, name: "Huerto grande", item: "huerto_xl" },
   // estelas y auras
   tr_hielo: { coins: 0, cents: 199, name: "Aura de hielo", item: "tr_hielo" },
   tr_arcoiris: { coins: 0, cents: 199, name: "Estela arcoíris", item: "tr_arcoiris" },
