@@ -1826,6 +1826,9 @@ const ACH=[['k100','Cazador','Derrota 100 monstruos',s=>(s.st.k||0)>=100,'Cazado
  ['tr6','Campeón bicho','Vence a los 6 entrenadores',s=>(s.st.tr||0)>=6,'Campeón'],['fw10','Goleador','Gana 10 partidos de fútbol',s=>(s.st.fw||0)>=10,'Goleador'],['wb1','Matagigantes','Ayuda a derrotar al Jefe Mundial',s=>(s.st.wb||0)>=1,'Matagigantes'],
  ['lv10','Veterano','Llega a nivel 10',s=>rp().lvl>=10,'Veterano'],['lv25','Leyenda','Llega a nivel 25',s=>rp().lvl>=25,'Leyenda'],['rich','Millonario','Junta 10,000 monedas',s=>s.coins>=10000,'Millonario'],
  ['fund','Fundador','Uno de los primeros 50 vecinos',s=>has('fundador'),'Fundador 🏅']];
+// títulos exclusivos que regala @o_nlycrash (solo se ven en la cuenta a la que se le dieron)
+const TIT_X={leyenda1:'BvNUts2DVtZlHc2tBfFDSrNNlDi1'};
+ACH.push(['leyenda1','Primer Leyenda','Regalo de @o_nlycrash al jugador que más le metió en el día 1',s=>uid===TIT_X.leyenda1,'🏆 Primer Leyenda']);
 const achDone=()=>ACH.filter(a=>{try{return a[3](Object.assign({st:{}},S))}catch(e){return false}});
 let achSeen=null;function achCheck(){const d=achDone().map(a=>a[0]);if(!achSeen){achSeen=new Set(d);return}d.forEach(id=>{if(!achSeen.has(id)){achSeen.add(id);const a=ACH.find(x=>x[0]===id);toast('🏆 Logro: '+a[1]+' · nuevo título');coin()}})}
 const titleOf=id=>{const a=ACH.find(x=>x[0]===id);return a?a[4]:''};
