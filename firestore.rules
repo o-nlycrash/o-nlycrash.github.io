@@ -460,6 +460,105 @@ service cloud.firestore {
       );
     }
 
+    // Clanes: hasta 10 jugadores; cada jugador en un solo clan (candado en clanOf)
+    match /clans/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name','tag','emb','desc','owner','members','names','created'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.names is list && request.resource.data.names.size() == 1
+        && request.resource.data.name is string && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 16
+        && request.resource.data.tag is string && request.resource.data.tag.matches('^[A-Z0-9]{2,4}$')
+        && request.resource.data.emb is string && request.resource.data.emb.size() <= 8
+        && request.resource.data.desc is string && request.resource.data.desc.size() <= 80
+        && request.resource.data.created == request.time
+        && !exists(/databases/$(database)/documents/clanOf/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/clanOf/$(request.auth.uid)).data.c == id;
+      allow update: if signedIn() && request.resource.data.names is list
+        && request.resource.data.names.size() == request.resource.data.members.size() && (
+        (!(request.auth.uid in resource.data.members) && resource.data.members.size() < 10
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','names'])
+          && request.resource.data.members == resource.data.members.concat([request.auth.uid])
+          && !exists(/databases/$(database)/documents/clanOf/$(request.auth.uid))
+          && getAfter(/databases/$(database)/documents/clanOf/$(request.auth.uid)).data.c == id)
+        || (request.auth.uid in resource.data.members && request.auth.uid != resource.data.owner
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','names'])
+          && request.resource.data.members == resource.data.members.removeAll([request.auth.uid]))
+        || (request.auth.uid == resource.data.owner
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','names','desc','emb'])
+          && request.auth.uid in request.resource.data.members
+          && resource.data.members.hasAll(request.resource.data.members)
+          && request.resource.data.desc is string && request.resource.data.desc.size() <= 80
+          && request.resource.data.emb is string && request.resource.data.emb.size() <= 8)
+        || (request.auth.uid == resource.data.owner
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['owner','members','names'])
+          && request.resource.data.owner in resource.data.members && request.resource.data.owner != request.auth.uid
+          && request.resource.data.members == resource.data.members.removeAll([request.auth.uid]))
+      );
+      allow delete: if signedIn() && request.auth.uid == resource.data.owner && resource.data.members.size() == 1;
+      match /msgs/{m} {
+        allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/clans/$(id)).data.members;
+        allow create: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/clans/$(id)).data.members
+          && request.resource.data.keys().hasOnly(['u','n','m','t'])
+          && request.resource.data.u == request.auth.uid
+          && request.resource.data.n is string && request.resource.data.n.size() <= 14
+          && request.resource.data.m is string && request.resource.data.m.size() >= 1 && request.resource.data.m.size() <= 200
+          && request.resource.data.t == request.time;
+      }
+    }
+    match /clanOf/{u} {
+      allow read: if true;
+      allow create: if signedIn() && u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['c']) && request.resource.data.c is string
+        && request.auth.uid in getAfter(/databases/$(database)/documents/clans/$(request.resource.data.c)).data.members;
+      allow delete: if signedIn() && u == request.auth.uid;
+    }
+    // Lista de amigos: solo el dueño la ve y la cambia
+    match /amigos/{u} {
+      allow read, delete: if signedIn() && u == request.auth.uid;
+      allow create, update: if signedIn() && u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['l']) && request.resource.data.l is list && request.resource.data.l.size() <= 100;
+    }
+    // Mercado entre jugadores: precio máximo 600 por venta; el vendedor cobra dentro de su tope diario
+    match /mercado/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['s','sn','k','q','p','st','b','bn','cl','t'])
+        && request.resource.data.s == request.auth.uid
+        && request.resource.data.sn is string && request.resource.data.sn.size() <= 14
+        && request.resource.data.k is string && request.resource.data.k.matches('^[a-z0-9_]{1,24}$')
+        && request.resource.data.q is int && request.resource.data.q >= 1 && request.resource.data.q <= 99
+        && request.resource.data.p is int && request.resource.data.p >= 1 && request.resource.data.p <= 600
+        && request.resource.data.st == 'open' && request.resource.data.b == '' && request.resource.data.bn == ''
+        && request.resource.data.cl == false && request.resource.data.t == request.time;
+      allow update: if signedIn() && (
+        (resource.data.st == 'open' && request.auth.uid != resource.data.s
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st','b','bn'])
+          && request.resource.data.st == 'sold' && request.resource.data.b == request.auth.uid
+          && request.resource.data.bn is string && request.resource.data.bn.size() <= 14)
+        || (request.auth.uid == resource.data.s && resource.data.st == 'open'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']) && request.resource.data.st == 'cancel')
+        || (request.auth.uid == resource.data.s && resource.data.st in ['sold','cancel'] && resource.data.cl == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cl']) && request.resource.data.cl == true)
+      );
+      allow delete: if signedIn() && request.auth.uid == resource.data.s && resource.data.cl == true;
+    }
+    // Torneo semanal de la Torre: cada quien guarda su piso más alto de la semana (solo puede subir)
+    match /torneo/{w}/p/{u} {
+      allow read: if true;
+      allow create: if signedIn() && u == request.auth.uid && w.matches('^[0-9]{3,6}$')
+        && request.resource.data.keys().hasOnly(['n','f','lv','t'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 14
+        && request.resource.data.f is int && request.resource.data.f >= 1 && request.resource.data.f <= 1000
+        && request.resource.data.lv is int && request.resource.data.t == request.time;
+      allow update: if signedIn() && u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['n','f','lv','t'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 14
+        && request.resource.data.f is int && request.resource.data.f > resource.data.f && request.resource.data.f <= 1000
+        && request.resource.data.lv is int && request.resource.data.t == request.time;
+    }
+
     // Votos: uno por vecino por día, no se pueden cambiar
     match /events/{day}/votes/{voter} {
       allow read: if true;
