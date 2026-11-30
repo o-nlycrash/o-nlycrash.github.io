@@ -85,6 +85,7 @@ function drawChar(c,x,y,s,L,t,mov,dir,name,me){
  c.restore();
  if(fem&&(L.pants!==undefined||L.sk)){c.fillStyle=PC;c.beginPath();c.moveTo(-11.3,-21+by);c.lineTo(11.3,-21+by);c.lineTo(15,-10+by);c.quadraticCurveTo(0,-6+by,-15,-10+by);c.closePath();c.fill()}
  if(fem){c.fillStyle='rgba(255,255,255,.25)';c.fillRect(-11,-24+by,22,2.5)}
+ if(L.ar)drawArmorBody(c,L,t,dir,by,fem);
  drawArms(c,L,t,mov,dir,by,shc,SKIN[L.skin]||SKIN[0]);
  // cabeza
  c.fillStyle=SKIN[L.skin]||SKIN[0];c.beginPath();c.arc(0,hy,13.5,0,7);c.fill();
@@ -132,6 +133,7 @@ function drawChar(c,x,y,s,L,t,mov,dir,name,me){
  if(A==='gbombero'){c.fillStyle='#e0442e';c.beginPath();c.arc(0,hy-3,15.5,Math.PI,0);c.fill();c.beginPath();c.ellipse(0,hy-4,20,4,0,0,7);c.fill();c.fillStyle='#ffc94d';c.beginPath();c.arc(0,hy-11,3,0,7);c.fill()}
  if(A==='gdoctor'){c.fillStyle='#f4f0ea';c.fillRect(-14,hy-8,28,4);c.fillStyle='#cfe7ff';c.beginPath();c.arc(-dir*2,hy-10,4.5,0,7);c.fill()}
  if(L.sk)skinFront(c,L.sk,t,by,hy,dir,ex);drawAccX(c,A,hy,ex,dir,t,hc);drawAccV(c,A,hy,ex,dir,t,hc);if(L.bb)bandDraw(c,L.bb,hy,dir);if(L.rz)raceFront(c,L,t,dir,hy,ex);if(L.xh&&isXmas())xmHat(c,hy,dir);
+ if(L.ar||L.hd||L.bt||L.sh)drawArmorTop(c,L,t,dir,by,hy);
  c.restore();
  if(name){nameTag(c,name,x,y,s,me);if(L.rz)raceBadge(c,L,x,y,s);if(L.ts){c.save();c.font=Math.round(13*Math.max(1,s))+'px sans-serif';c.textAlign='center';c.fillText('🏅',x+(L.rz?18:0)*Math.max(1,s),y-70*s-12*Math.max(1,s));c.restore()}}
 }
@@ -1016,7 +1018,7 @@ const RPG0={lvl:1,xp:0,sp:0,fue:0,vel:0,def:0,vid:0,weap:'escoba',armr:'ropa',we
 const rp=()=>{if(!S.rpg)S.rpg=JSON.parse(JSON.stringify(RPG0));if(!S.loot)S.loot={};return S.rpg};
 const xpNeed=l=>Math.round(60*Math.pow(l,1.55)*(1+Math.max(0,l-10)*.06));
 const dimS=x=>x<=40?x:40+(x-40)*.4;// después de 40 puntos, cada punto vale 40%
-const pStats=()=>{const r=rp(),w=WEAP[r.weap]||WEAP.escoba,fu=dimS(r.fue|0),ve=dimS(r.vel|0),de=dimS(r.def|0),vi=dimS(r.vid|0),rb=(()=>{const a=raceB(),m=mealB();for(const k in m)a[k]=(a[k]||0)+m[k];return a})();return{hp:Math.round((100+vi*10+r.lvl*4)*(1+rb.hp)*(1+.25*jobPerk('bombero'))*(1+bBon('hp'))),dmg:w[2]*wLvlMul(r.weap,r.lvl)*(1+fu*.04)*(1+.08*upLv(r.weap))*(1+rb.dmg)*(1+.15*jobPerk('policia'))*(1+bBon('dmg')),cd:w[3]*Math.max(.55,1-ve*.012)*(1-rb.cd),range:w[4],spd:190*(1+Math.min(40,ve)*.025)*(1+rb.spd),def:Math.min(.7,(ARMR[r.armr]||ARMR.ropa)[2]*.022*(1+.06*armUp(r.armr))+de*.009+rb.def),crit:Math.min(.5,.05+fu*.004+rb.crit)}};
+const pStats=()=>{const r=rp(),w=WEAP[r.weap]||WEAP.escoba,fu=dimS(r.fue|0),ve=dimS(r.vel|0),de=dimS(r.def|0),vi=dimS(r.vid|0),rb=(()=>{const a=raceB(),m=mealB(),q=eqB();for(const k in m)a[k]=(a[k]||0)+m[k];for(const k in q)a[k]=(a[k]||0)+q[k];return a})();return{hp:Math.round((100+vi*10+r.lvl*4)*(1+rb.hp)*(1+.25*jobPerk('bombero'))*(1+bBon('hp'))),dmg:w[2]*wLvlMul(r.weap,r.lvl)*(1+fu*.04)*(1+.08*upLv(r.weap))*(1+rb.dmg)*(1+.15*jobPerk('policia'))*(1+bBon('dmg')),cd:w[3]*Math.max(.55,1-ve*.012)*(1-rb.cd),range:w[4],spd:190*(1+Math.min(40,ve)*.025)*(1+rb.spd),def:Math.min(.7,(ARMR[r.armr]||ARMR.ropa)[2]*.022*(1+.06*armUp(r.armr))+de*.009+rb.def),crit:Math.min(.5,.05+fu*.004+rb.crit)}};
 
 /* ---------- hub ---------- */
 // poder: resume arma, armadura, vida y puntos en un número; cada mazmorra pide un poder recomendado
@@ -1054,16 +1056,17 @@ function drawWIcon(g,k,x,y,sc){const w=WEAP[k];k=WALIAS[k]||k;g.save();g.transla
   else{g.fillRect(-3,-18,6,44);g.fillStyle=k==='confeti'?'#ffc94d':'#fff';g.beginPath();g.arc(0,-22,8,0,7);g.fill()}}
  g.restore()}
 function weaponCards(el,back){const r=rp();
- const card=(k,v,kind)=>{const own=(kind==='w'?r.weaps:r.armrs).includes(k),eq=(kind==='w'?r.weap:r.armr)===k;
-  return '<div class="item">'+(kind==='w'?'<canvas width="120" height="120" data-w="'+k+'" style="width:60px;height:60px"></canvas>':'<div style="height:60px;display:flex;align-items:center;justify-content:center"><div style="width:44px;height:44px;border-radius:12px;background:'+v[3]+'"></div></div>')
+ const card=(k,v,kind)=>{const own=(kind==='w'?r.weaps:r.armrs).includes(k),eq=kind==='w'?r.weap===k:eqHasA(k);
+  return '<div class="item">'+(kind==='w'?'<canvas width="120" height="120" data-w="'+k+'" style="width:60px;height:60px"></canvas>':'<canvas width="120" height="120" data-ai="'+k+'" style="width:60px;height:60px"></canvas>')
    +'<b>'+v[0]+'</b><span class="soft" style="font-size:12px;display:block">'+(kind==='w'?'Daño '+v[2]+(v[7]&&WDESC[v[7]]?' · '+WDESC[v[7]]:'')+(v[9]?' · '+EFD[v[9]]:''):'Defensa +'+v[2]*2+'%')+'</span>'+(!own&&k.startsWith('n_')?'<button class="btn" data-nx="1" style="background:linear-gradient(90deg,#ff4fd8,#8a5cff)">🔦 Solo en la expansión</button>':'<button class="btn'+(own?' alt':'')+'" data-k="'+k+'" data-t="'+kind+'">'+(eq?'Equipado':own?'Equipar':v[1].toLocaleString('es-MX')+' monedas')+'</button>')+'</div>'};
  const W=Object.entries(WEAP).filter(x=>!WPREM[x[0]]&&!(x[0].startsWith('g_')&&!r.weaps.includes(x[0])));
  el.innerHTML='<div class="lbl">🗡️ Cuerpo a cuerpo</div><div class="items">'+W.filter(x=>x[1][6]==='m').map(([k,v])=>card(k,v,'w')).join('')+'</div><div class="lbl">🔫 Pistolas · NUEVO (arrastra ATACAR para apuntar tú)</div><div class="items">'+W.filter(x=>GUNS[x[0]]).map(([k,v])=>card(k,v,'w')).join('')+'</div><div class="lbl">🏹 A distancia (apuntan solas al enemigo más cercano)</div><div class="items">'+W.filter(x=>x[1][6]==='r'&&!GUNS[x[0]]).map(([k,v])=>card(k,v,'w')).join('')+'</div><div class="lbl">🛡️ Armaduras</div><div class="items">'+Object.entries(ARMR).filter(x=>!(x[0].startsWith('g_')&&!r.armrs.includes(x[0]))).map(([k,v])=>card(k,v,'a')).join('')+'</div>';
  el.querySelectorAll('canvas[data-w]').forEach(c=>drawWIcon(c.getContext('2d'),c.dataset.w,60,64,1.9));
+ el.querySelectorAll('canvas[data-ai]').forEach(c=>drawAIcon(c.getContext('2d'),c.dataset.ai,60,62,2.2));
  el.querySelectorAll('[data-nx]').forEach(b=>b.onclick=e=>{e.stopPropagation();toast('🔦 Se gana pasando los pisos de la expansión Turno de noche');try{__openNoche()}catch(_){}});
  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,w=b.dataset.t==='w',v=(w?WEAP:ARMR)[k],list=w?'weaps':'armrs';
-  if(!r[list].includes(k)){buy(v[1],()=>{const q=rp();q[list]=q[list].concat([k]);if(w)q.weap=k;else q.armr=k},'¡Compraste '+v[0]+'!').then(ok=>{if(ok)back()});return}
-  if(w)r.weap=k;else r.armr=k;hud();scheduleSave();back()})}
+  if(!r[list].includes(k)){buy(v[1],()=>{const q=rp();q[list]=q[list].concat([k]);if(w)q.weap=k;else eqArmor(k)},'¡Compraste '+v[0]+'!').then(ok=>{if(ok)back()});return}
+  if(w)r.weap=k;else eqArmor(k);hud();scheduleSave();back()})}
 function openArmory(){open('<span class="tag">ARMERÍA</span><h2 style="margin-top:8px">Armas y armaduras</h2><p class="soft">Tienes <b>'+S.coins.toLocaleString('es-MX')+'</b> monedas.</p>'+capLine()+'<div id="wc"></div><button class="btn alt" id="ar-back" style="width:100%">Ir a las mazmorras</button>');
  weaponCards($('#wc'),openArmory);wCards2($('#wc'),openArmory);const pw=document.createElement('div');pw.innerHTML='<div class="lbl">⚡ Poderes</div><div id="pwc"></div>';$('#wc').prepend(pw);powCards($('#pwc'),openArmory);$('#ar-back').onclick=openDungeons}
 function openSell(){const L=S.loot||{},ks=Object.keys(L).filter(k=>L[k]>0&&LOOT[k]);const tot=ks.reduce((s,k)=>s+L[k]*LOOT[k][1],0),F=earnLeft()?1:.2,pr=v=>Math.round(v*F).toLocaleString('es-MX');
@@ -1836,7 +1839,7 @@ function musTickDungeon(boss){const spb=60/(boss?118:72)/2;while(musNext<ac.curr
 
 /* ======================= NIVEL (hasta 100) Y XP ======================= */
 const MAXLV=100;
-function addXP(n,quiet){n=Math.round(n*(evOn('doblexp')?2:1)*(boostOn()?2:1)*(vipOn()?1.1:1)*compXP()*wXP()*relXP()*(1+bBon('xp'))*socXP());if(n<=0)return 0;try{budXP(n)}catch(e){}const r=rp();if(r.lvl>=MAXLV){r.xp=0;hud();return n}
+function addXP(n,quiet){n=Math.round(n*(evOn('doblexp')?2:1)*(boostOn()?2:1)*(vipOn()?1.1:1)*compXP()*wXP()*relXP()*(1+bBon('xp'))*socXP()*eqXP());if(n<=0)return 0;try{budXP(n)}catch(e){}const r=rp();if(r.lvl>=MAXLV){r.xp=0;hud();return n}
  r.xp+=n;let ups=0;while(r.lvl<MAXLV&&r.xp>=xpNeed(r.lvl)&&ups<1){r.xp-=xpNeed(r.lvl);r.lvl++;r.sp+=3;ups++}if(r.lvl>=MAXLV)r.xp=0;else if(r.xp>=xpNeed(r.lvl)*.3&&ups)r.xp=Math.floor(xpNeed(r.lvl)*.3);else if(r.xp>=xpNeed(r.lvl))r.xp=xpNeed(r.lvl)-1;
  if(ups){try{lvlFx(r.lvl)}catch(e){}if(!quiet){coin();setTimeout(coin,180);toast('⬆️ ¡Subiste a nivel '+r.lvl+'! +'+ups*3+' puntos de habilidad')}}hud();scheduleSave();return n}
 function xpBar(){const el=$('#xpb');if(!el)return;const r=rp(),need=xpNeed(r.lvl),k=r.lvl>=MAXLV?1:r.xp/need;el.querySelector('i').style.width=Math.round(k*100)+'%';el.querySelector('b').textContent=r.lvl>=MAXLV?'Nv '+MAXLV+' MÁX':'Nv '+r.lvl;el.querySelector('span').textContent=r.lvl>=MAXLV?'¡Nivel máximo!':r.xp+' / '+need+' XP'}
@@ -2457,14 +2460,14 @@ function openInv(){const r=rp(),own=k=>S.owned.includes(k);
  const accs=ACC.slice(1).filter(a=>own(a[0])).map(a=>row('🎩',a[1],S.look.acc===a[0],'acc:'+a[0]));
  const trs=Object.entries(TRAIL).filter(([k])=>hasTr(k)).map(([k,v])=>row(v[1],v[0],S.tr===k,'tr:'+k));
  const weaps=(r.weaps||[]).map(k=>row(WEAP[k]&&WEAP[k][6]==='r'?'🏹':'🗡️',(WEAP[k]||[k])[0],r.weap===k,r.weap===k?'':'w:'+k));
- const armrs=(r.armrs||[]).map(k=>row('🛡️',(ARMR[k]||[k])[0],r.armr===k,r.armr===k?'':'a:'+k));
+ const armrs=(r.armrs||[]).map(k=>row('🛡️',(ARMR[k]||[k])[0],eqHasA(k),eqHasA(k)?'':'a:'+k));
  const pows=Object.keys(POW).filter(k=>hasPow(k)).map(k=>row(POW[k].ic,POW[k].n,(r.eq||[]).includes(k),'p:'+k));
  const comps=COMP.filter(c=>compOwned(c[0])).map(c=>row(c[4],c[1],S.cpo===c[0],'c:'+c[0],S.cpo===c[0]?'Guardar':'Llevar'));
  const vehs=(S.veh||[]).map(k=>{const v=VEH[k]||[k,'🛵'];return row(v[1],v[0],S.vh===k,'v:'+k,S.vh===k?'Bajarme':'Usar')});
  const paccs=(S.pacc||[]).map(k=>{const p=PACC.find(x=>x[0]===k)||[k,k];return row('🎀',p[1],S.pet&&S.pet.acc===k,S.pet?'pa:'+k:'')});
  const fc={};S.furn.forEach(k=>fc[k]=(fc[k]||0)+1);const furn=Object.entries(fc).map(([k,n])=>row('🛋️',(FURN[k]||[k])[0]+' ×'+n,false,''));
  const nets='<div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>'+NETS.map(n=>n[2]+' '+n[1]+' ×'+netCount(n[0])).join(' · ')+'</span></div>';
- open('<span class="tag">🎒 MIS COSAS</span><h2 style="margin-top:8px">Todo lo que tienes</h2><p class="soft">Lo que dice ✅ es lo que traes puesto. Toca para equipar o quitar.</p><div id="inv">'
+ open('<span class="tag">🎒 MIS COSAS</span><h2 style="margin-top:8px">Todo lo que tienes</h2><p class="soft">Lo que dice ✅ es lo que traes puesto. Toca para equipar o quitar.</p><button class="btn" onclick="window.__openEquip&&__openEquip()" style="width:100%;margin-bottom:8px">🎒 Abrir Equipación (personaje y espacios)</button><div id="inv">'
   +sec('Skins completas',skins,'Aún no tienes skins. Están en la Tienda → Skins.')
   +sec('Accesorios',accs,'Aún no tienes accesorios.')
   +sec('Estelas y auras',trs,'Aún no tienes estelas (Tienda → Estelas).')
@@ -2481,7 +2484,7 @@ function openInv(){const r=rp(),own=k=>S.owned.includes(k);
   if(k==='acc')S.look.acc=S.look.acc===v?'none':v;
   if(k==='tr'){S.tr=S.tr===v?'':v;livePublish(true)}
   if(k==='w')r.weap=v;
-  if(k==='a')r.armr=v;
+  if(k==='a')eqArmor(v);
   if(k==='p'){r.eq=r.eq||[];if(r.eq.includes(v))r.eq=r.eq.filter(x=>x!==v);else{if(r.eq.length>=3){toast('Solo puedes llevar 3 poderes. Quita uno primero');return}r.eq=r.eq.concat([v])}}
   if(k==='c')S.cpo=S.cpo===v?'':v;
   if(k==='v')S.vh=S.vh===v?'':v;
@@ -3347,6 +3350,7 @@ const TUTO=[
  ['🕹️','Muévete','Pon el dedo en cualquier parte de la pantalla y arrástralo. En computadora usa las flechas o W A S D. Cuando estés junto a un edificio aparece un botón para entrar.',null],
  ['⚔️','Lo principal: las mazmorras','Toca <b>Mazmorras</b> abajo. Peleas contra monstruos por caminos largos y salas, juntas botín y lo vendes por monedas. Con la experiencia subes de nivel y te haces más fuerte.','dungeon'],
  ['🔫','Shooter y terror','En la Armería hay pistolas: <b>arrastra el botón ATACAR</b> para apuntar tú. Prueba la <b>Arena de pintura</b> contra otros jugadores, la <b>Zona infectada</b> con oleadas y el <b>Hospital abandonado</b>… solo con linterna 👻.','dungeon'],
+ ['🎒','Tu Equipación','Toca <b>🎒</b> (columna izquierda) para ver a tu personaje con sus espacios: <b>cabeza, armadura, botas, 2 armas, escudo, 2 anillos y accesorio</b>. Toca un espacio para equipar o quitar. Todo lo que te pones se ve en tu personaje. Con 2 armas, en la mazmorra cambias al instante con 🔁. Los <b>anillos</b> los sueltan los jefes (y a veces los cofres) en 5 rangos: Común, Raro, Épico, Legendario y Mítico; dan más daño, vida, defensa, XP, velocidad o crítico. Los que no uses se funden por monedas.','dungeon'],
  ['🛍️','Gasta tus monedas','En la <b>Tienda</b> compras ropa y accesorios para tu personaje. En la Armería, armas, armaduras y poderes. También puedes adoptar una mascota y decorar tu casa.','shop'],
  ['🏘️','Tu barrio y la ciudad','Eres de un barrio-equipo. Gana puntos para él en el Estadio (penales y fútbol en vivo) y vota cada día en el Ayuntamiento. Elige una vocación en <b>Trabajo</b> y atrapa bichos raros.','trabajo'],
  ['🔌','Ojo con el Apagón','Algunas noches se va la luz en toda la ciudad. Repara los 4 generadores ⚡ con los demás vecinos y no dejes que te atrape La Sombra.',null],
@@ -3693,7 +3697,7 @@ function openCraft(tab){tab=tab||'t';const T=[['t','🪓 Herramientas'],['w','�
  const L=$('#cr-l'),row=(icon,title,sub,req,coins,btn,id,dis)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span style="font-size:24px">'+icon+'</span><span><b>'+title+'</b><div class="soft" style="font-size:12px">'+sub+'</div><div style="font-size:12px">'+(req?reqHtml(req):'')+(coins?' · <span style="color:'+(S.coins>=coins?'var(--gold)':'var(--coral)')+'">'+coins.toLocaleString('es-MX')+' 🪙</span>':'')+'</div></span><button class="btn" data-c="'+id+'" style="min-height:40px;padding:2px 12px"'+(dis?' disabled':'')+'>'+btn+'</button></div>';
  if(tab==='t')L.innerHTML=premRow('tl_cel')+Object.entries(TOOLS).map(([k,v])=>{const lv=tl(k);if(lv>=4)return row(v[1],v[0]+' '+TLV[lv-1][0].toLowerCase(),'¡Ya tienes la mejor!',null,0,'Máximo','x',1);const nx=TLV[lv];return row(v[1],v[0]+' '+nx[0].toLowerCase(),(k==='h'?'Talas más rápido y puedes cortar robles':'Minas más rápido y puedes sacar oro, cuarzo y diamantes')+' (ahora: '+TLV[lv-1][0].toLowerCase()+')',nx[2],nx[1],'Craftear','t:'+k,!canPay(nx[2])||S.coins<nx[1])}).join('');
  if(tab==='w')L.innerHTML=Object.entries(CRAFT_W).map(([k,req])=>{const w=WEAP[k],own=rp().weaps.includes(k);return row(w[6]==='r'?'🏹':'⚔️',w[0],'Daño '+w[2]+(w[7]&&WDESC[w[7]]?' · '+WDESC[w[7]]:'')+(w[9]?' · '+EFD[w[9]]:''),own?null:req,own?0:w[1],own?(rp().weap===k?'Equipada':'Equipar'):'Craftear','w:'+k,own?rp().weap===k:(!canPay(req)||S.coins<w[1]))}).join('');
- if(tab==='a')L.innerHTML=Object.entries(CRAFT_A).map(([k,req])=>{const a=ARMR[k],own=rp().armrs.includes(k);return row('🛡️',a[0],'Defensa +'+a[2]*2+'%',own?null:req,own?0:a[1],own?(rp().armr===k?'Puesta':'Ponérmela'):'Craftear','a:'+k,own?rp().armr===k:(!canPay(req)||S.coins<a[1]))}).join('');
+ if(tab==='a')L.innerHTML=Object.entries(CRAFT_A).map(([k,req])=>{const a=ARMR[k],own=rp().armrs.includes(k);return row('🛡️',a[0],'Defensa +'+a[2]*2+'%',own?null:req,own?0:a[1],own?(eqHasA(k)?'Puesta':'Ponérmela'):'Craftear','a:'+k,own?rp().armr===k:(!canPay(req)||S.coins<a[1]))}).join('');
  if(tab==='u'){const ws=rp().weaps.filter(k=>WEAP[k]);L.innerHTML='<p class="soft">Cada mejora da +8% de daño a esa arma (hasta +5).</p>'+ws.map(k=>{const lv=upLv(k),w=WEAP[k];if(lv>=5)return row('✨',w[0]+' +5','¡Al máximo!',null,0,'Máx','x',1);const req=lv<2?{hierro:4*(lv+1),piedra:6}:lv<4?{oro:3*(lv),hierro:6}:{cuarzo:4,oro:6},c=200*(lv+1)*(lv+1);return row('✨',w[0]+(lv?' +'+lv:'')+' → +'+(lv+1),'Daño '+Math.round(w[2]*(1+.08*lv))+' → '+Math.round(w[2]*(1+.08*(lv+1))),req,c,'Mejorar','u:'+k,!canPay(req)||S.coins<c)}).join('')}
  if(tab==='p')L.innerHTML=premRow('alq_maestro')+'<p class="soft">En las mazmorras salen como botones a la izquierda. Puedes usar hasta '+(hasP('alq_maestro')?5:3)+' por partida.</p>'+Object.entries(POT).map(([k,v])=>row(v[0],LOOT[k][0]+' (tienes '+have(k)+')',v[1],v[2],v[3],'Preparar','p:'+k,!canPay(v[2])||S.coins<v[3])).join('');
  L.onclick=async e=>{const pb=e.target.closest('[data-pk]');if(pb&&!pb.disabled){buyPack(pb.dataset.pk,pb);return}const b=e.target.closest('[data-c]');if(!b||b.disabled)return;const [ty,k]=b.dataset.c.split(':');if(ty==='x')return;
@@ -5347,7 +5351,7 @@ ACH.push(['noche1','Sobreviví al Turno','Vence a la Enfermera Sin Rostro (expan
 const NREW={n_1:['w','n_linterna','🔦 ¡Conseguiste la Linterna sagrada!'],n_3:['w','n_bisturi','🩸 ¡Conseguiste el Bisturí maldito!'],n_4:['a','n_uniforme','🦺 ¡Conseguiste el Uniforme de vigilante!'],n_5:['b','sombrita','👤 ¡Sombrita se unió a ti! Y ganaste el título "Sobreviví al Turno"']};
 function nocheWin(D){const rw=NREW[D.id];if(!rw)return;const r=rp();
  if(rw[0]==='w'&&!r.weaps.includes(rw[1])){r.weaps=r.weaps.concat([rw[1]]);r.weap=rw[1]}
- else if(rw[0]==='a'&&!r.armrs.includes(rw[1])){r.armrs=r.armrs.concat([rw[1]]);r.armr=rw[1]}
+ else if(rw[0]==='a'&&!r.armrs.includes(rw[1])){r.armrs=r.armrs.concat([rw[1]]);eqArmor(rw[1])}
  else if(rw[0]==='b'&&!(S.bichos||[]).some(b=>b.s==='sombrita')){passGrant('b:sombrita');S.tit='noche1'}
  else return;scheduleSave();setTimeout(()=>{toast(rw[2]);coin();setTimeout(coin,200)},1600)}
 // efectos de las armas nuevas
@@ -5896,7 +5900,7 @@ function pathPre(dt){const d=DG,P=d.path,p=d.p,D=d.D;if(!P)return;P.solid=pathSo
    if(o.hp<=0){o.open=1;d.shake=12;snd(110,.4,'sawtooth',.07);for(let i=0;i<18;i++)d.fx.push({x:cx,y:cy,vx:(Math.random()-.5)*500,vy:(Math.random()-.5)*500,t:0,col:'#8d806f'});msg('🕳️ ¡Pasadizo secreto!')}}});
  P.sw=p.swing>0;P.osw=!!(O&&O.sw);
  // cofres
- P.chests.forEach(c=>{if(c.open)return;const byP=Math.hypot(c.x-p.x,c.y-p.y)<46,byO=O&&Math.hypot(c.x-O.x,c.y-O.y)<46;if(!byP&&!byO)return;c.open=1;snd(880,.1);setTimeout(()=>snd(1320,.12),110);d.flash=.25;
+ P.chests.forEach(c=>{if(c.open)return;const byP=Math.hypot(c.x-p.x,c.y-p.y)<46,byO=O&&Math.hypot(c.x-O.x,c.y-O.y)<46;if(!byP&&!byO)return;c.open=1;snd(880,.1);setTimeout(()=>snd(1320,.12),110);d.flash=.25;if(byP&&Math.random()<.1)try{ringGive(ringRoll(D.lvl,!!D.hard),'¡Había un anillo en el cofre!')}catch(_){}
   const cc=D.coins,v=Math.round((cc[0]+cc[1])/2*(12+c.z*5)),got=[];
   const pool=[];D.en.forEach(k=>(EN[k].drop||[]).forEach(([q])=>pool.push(q)));if(pool.length)for(let i=0;i<2+c.z;i++)got.push(pick(pool));
   if(c.z>=P.N-1&&Math.random()<.3)got.push('gema');if(Math.random()<.5)got.push('golosina');
@@ -6308,7 +6312,7 @@ function gearCards(){const wc=$('#wc');if(!wc)return;const r=rp(),L=S.loot||{},k
  box.innerHTML='<div class="lbl">✨ Equipo de jefes en tu mochila</div><div class="rk">'+ks.map(k=>{const w=!!WEAP[k],v=w?WEAP[k]:ARMR[k],own=(w?r.weaps:r.armrs).includes(k),t=GRAR[GEAR[k][2]];
   return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center;border:1px solid '+t[1]+';border-radius:12px"><span><b style="color:'+t[1]+'">'+esc(v[0])+'</b> <span class="soft" style="font-size:12px">('+t[0]+' ×'+L[k]+')</span><br><span class="soft" style="font-size:12px">'+(w?(v[6]==='r'?'A distancia · ':'Cuerpo a cuerpo · ')+'Daño '+v[2]+(v[7]&&WDESC[v[7]]?' · '+WDESC[v[7]]:''):'Armadura · Defensa +'+v[2]*2+'%')+'</span></span>'+(own?'<span class="soft" style="font-size:12px">Ya la tienes · véndela</span>':'<button class="btn" data-ge="'+k+'" style="padding:8px 12px">Equipar</button>')+'</div>'}).join('')+'</div><p class="soft" style="font-size:12px">Al equiparlo queda ligado a ti y ya no se puede vender.</p>';
  wc.prepend(box);box.onclick=async e=>{const b=e.target.closest('[data-ge]');if(!b)return;const k=b.dataset.ge,w=!!WEAP[k],v=w?WEAP[k]:ARMR[k],list=w?'weaps':'armrs';if(!confirm('¿Equipar '+v[0]+'? Queda ligado a ti y ya no podrás venderlo.'))return;b.disabled=true;
-  const ok=await buy(0,()=>{const q=rp();q[list]=q[list].concat([k]);if(w)q.weap=k;else q.armr=k;const Lo=Object.assign({},S.loot);Lo[k]=(Lo[k]|0)-1;if(Lo[k]<=0)delete Lo[k];S.loot=Lo},'✨ ¡Equipaste '+v[0]+'!');if(ok)openArmory();else b.disabled=false}}
+  const ok=await buy(0,()=>{const q=rp();q[list]=q[list].concat([k]);if(w)q.weap=k;else eqArmor(k);const Lo=Object.assign({},S.loot);Lo[k]=(Lo[k]|0)-1;if(Lo[k]<=0)delete Lo[k];S.loot=Lo},'✨ ¡Equipaste '+v[0]+'!');if(ok)openArmory();else b.disabled=false}}
 {const _oa=openArmory;openArmory=function(){_oa.apply(this,arguments);try{gearCards()}catch(e){}}}
 
 // ================= MOCHILA CON LÍMITE Y BAÚL EN LA CASA =================
@@ -6379,6 +6383,7 @@ setTimeout(async()=>{try{if(!rdb||!uid||Math.random()>.35)return;const lim=Date.
   const xb=document.getElementById('xpb');if(!y&&vis(xb))y=xb.getBoundingClientRect().bottom-app.top+40;if(!y)y=96;
   const bo=document.getElementById('h-bonos');if(bo){bo.style.top=(y+6)+'px';if(vis(bo))y=bo.getBoundingClientRect().bottom-app.top}
   const bu=document.getElementById('h-bug');if(bu){bu.style.bottom='auto';bu.style.top=(y+6)+'px';bu.style.width=bu.style.height='34px';bu.style.fontSize='16px';if(vis(bu))y=bu.getBoundingClientRect().bottom-app.top}
+  const he=document.getElementById('h-eq');if(he){he.style.top=(y+6)+'px';if(vis(he))y=he.getBoundingClientRect().bottom-app.top}
   const vq=document.getElementById('vehq');if(vq&&vis(vq)){vq.style.bottom='auto';vq.style.left='8px';vq.style.top=(y+6)+'px'}}catch(e){}};
  setInterval(lay,400);addEventListener('resize',lay)})();
 
@@ -6387,3 +6392,153 @@ function wallBetween(a,b){const P=DG&&DG.path;if(!P)return false;const L=P.solid
 // ---------- armas de la expansión: en la Armería no salen "a 0 monedas", llevan a la expansión ----------
 {const _oa2=openArmory;openArmory=function(){const r=_oa2.apply(this,arguments);try{const own=k=>(rp().weaps||[]).includes(k)||(rp().armrs||[]).includes(k);
  document.querySelectorAll('#wc button[data-k^="n_"]').forEach(b=>{if(own(b.dataset.k))return;const nb=document.createElement('button');nb.className='btn';nb.style.cssText='background:linear-gradient(90deg,#ff4fd8,#8a5cff)';nb.textContent='🔦 Solo en la expansión';nb.onclick=e=>{e.stopPropagation();try{__openNoche()}catch(_){}};b.replaceWith(nb)})}catch(e){}return r}}
+
+/* ---------- v99: Equipación (personaje al centro, espacios por pieza, 2 armas, anillos con rangos) ---------- */
+// piezas de armadura que van en su propio espacio (las demás son armadura de cuerpo)
+const ASLOT={g_casco:'hd',g_corona:'hd',g_botas:'bt',g_escudo:'sh'};
+const SLOTN={hd:['🪖','Cabeza'],ar:['🛡️','Armadura'],bt:['👢','Botas'],w1:['⚔️','Arma 1'],w2:['🗡️','Arma 2'],sh:['🔰','Escudo'],r0:['💍','Anillo 1'],r1:['💍','Anillo 2'],ac:['🎩','Accesorio']};
+const RTYP={fue:['Anillo de fuerza','💪','daño'],vid:['Anillo de vida','❤️','vida'],esc:['Anillo de escudo','🛡️','defensa'],sab:['Anillo sabio','📘','XP'],vel:['Anillo veloz','⚡','velocidad'],cri:['Anillo certero','🎯','crítico']};
+const RGRK=[['Común','#b8c2cc',3,30],['Raro','#59a7ff',5,80],['Épico','#b06bff',8,200],['Legendario','#ffc94d',12,500],['Mítico','#ff4f6d',18,1200]];
+const RGMAX=30;
+const rgId=()=>Math.random().toString(36).slice(2,7);
+function eqFix(){const r=rp();if(!r)return;const has=k=>(r.armrs||[]).includes(k),def=k=>(ARMR[k]||ARMR.ropa)[2];
+ if(ASLOT[r.armr]){const s=ASLOT[r.armr];if(!r[s])r[s]=r.armr;const body=(r.armrs||[]).filter(k=>!ASLOT[k]&&ARMR[k]).sort((a,b)=>def(b)-def(a))[0]||'ropa';if(!r.armrs.includes(body))r.armrs=r.armrs.concat([body]);r.armr=body}
+ ['hd','bt','sh'].forEach(s=>{if(r[s]&&(!has(r[s])||ASLOT[r[s]]!==s))r[s]=''});
+ if(r.w2&&(!(r.weaps||[]).includes(r.w2)||r.w2===r.weap))r.w2='';
+ if(!Array.isArray(r.rg))r.rg=[];if(r.rg.length>RGMAX)r.rg=r.rg.slice(-RGMAX);
+ const ids=r.rg.map(x=>x.i);r.re=(Array.isArray(r.re)?r.re:[]).filter((x,i,a)=>ids.includes(x)&&a.indexOf(x)===i).slice(0,2);
+ ['hd','bt','sh','w2'].forEach(k=>{if(r[k]==='')delete r[k]});if(!r.rg.length)delete r.rg;if(!r.re.length)delete r.re}
+const myRings=()=>{const r=rp();return (r.re||[]).map(id=>(r.rg||[]).find(x=>x.i===id)).filter(Boolean)};
+// bonos de anillos y piezas extra (casco, botas y escudo dan el 15% de su defensa)
+function eqB(){const o={hp:0,dmg:0,def:0,spd:0,crit:0};try{const r=rp();
+ myRings().forEach(g=>{const v=RGRK[g.r][2]/100;if(g.t==='fue')o.dmg+=v;else if(g.t==='vid')o.hp+=v;else if(g.t==='esc')o.def+=v*.5;else if(g.t==='vel')o.spd+=v*.6;else if(g.t==='cri')o.crit+=v*.5});
+ ['hd','bt','sh'].forEach(s=>{const k=r[s];if(k&&ARMR[k])o.def+=ARMR[k][2]*.022*.15})}catch(e){}return o}
+function eqXP(){let v=0;try{myRings().forEach(g=>{if(g.t==='sab')v+=RGRK[g.r][2]/100})}catch(e){}return 1+v}
+function eqArmor(k){const r=rp();if(ASLOT[k])r[ASLOT[k]]=k;else r.armr=k}
+const eqHasA=k=>{const r=rp();return r.armr===k||r.hd===k||r.bt===k||r.sh===k};
+function eqLook(){try{const r=rp();return{ar:r.armr&&r.armr!=='ropa'?r.armr:'',hd:r.hd||'',bt:r.bt||'',sh:r.sh||''}}catch(e){return{}}}
+{const _rl=raceL;raceL=function(){return Object.assign(_rl.apply(this,arguments),eqLook())}}
+{const _bd=buildD;buildD=function(){try{eqFix()}catch(e){}return _bd.apply(this,arguments)}}
+
+// ----- dibujo de armaduras en el personaje -----
+function armCol(k){return (ARMR[k]||ARMR.ropa)[3]}
+function ashade(h,f){const n=parseInt(h.slice(1),16);let r=n>>16&255,g=n>>8&255,b=n&255;const m=f<0?0:255,a=Math.abs(f);r=Math.round(r+(m-r)*a);g=Math.round(g+(m-g)*a);b=Math.round(b+(m-b)*a);return'rgb('+r+','+g+','+b+')'}
+const ASHINE={oro:1,diamante:1,c_plata:1,c_mithril:1,c_cuarzo:1,g_corona:1,g_armadura:1,c_vacioarm:1};
+function drawArmorBody(c,L,t,dir,by,fem){const k=L.ar;if(!k||!ARMR[k])return;const col=armCol(k);c.save();
+ if(k==='n_uniforme'){c.fillStyle='#2f3e56';rr(c,-12,-34+by,24,21,8);c.fill();c.fillStyle='#ffd23a';c.fillRect(-12,-24+by,24,3);c.fillStyle='#e8eef6';c.fillRect(-12,-20+by,24,2);c.fillStyle='#ffc94d';c.beginPath();c.arc(-5,-29+by,2,0,7);c.fill();c.restore();return}
+ // peto
+ const g=c.createLinearGradient(-12,-34+by,12,-12+by);g.addColorStop(0,ashade(col,.25));g.addColorStop(1,ashade(col,-.25));c.fillStyle=g;
+ c.beginPath();c.moveTo(-12,-33+by);c.lineTo(12,-33+by);c.lineTo(11,-17+by);c.quadraticCurveTo(0,-11+by,-11,-17+by);c.closePath();c.fill();
+ c.strokeStyle=ashade(col,-.45);c.lineWidth=1.2;c.stroke();
+ if(k==='cuero'||k==='c_roble'){c.strokeStyle='rgba(60,30,10,.6)';c.setLineDash([2,2]);c.beginPath();c.moveTo(0,-32+by);c.lineTo(0,-14+by);c.stroke();c.setLineDash([])}
+ else{c.strokeStyle='rgba(0,0,0,.22)';c.beginPath();c.moveTo(-10,-25+by);c.lineTo(10,-25+by);c.moveTo(-9,-20+by);c.lineTo(9,-20+by);c.stroke();
+  c.fillStyle=ashade(col,-.35);for(const sx of[-8,8]){c.beginPath();c.arc(sx,-30+by,1.1,0,7);c.fill()}}
+ if(k==='c_vacioarm'||k==='g_peto'){c.fillStyle=k==='g_peto'?'#ff7bf0':'#c9a0ff';c.beginPath();c.arc(0,-27+by,2.6+Math.sin(t*4)*.6,0,7);c.fill()}
+ if(ASHINE[k]){c.globalAlpha=.35+.25*Math.sin(t*3);c.fillStyle='#fff';c.beginPath();c.moveTo(-8,-32+by);c.lineTo(-4,-32+by);c.lineTo(-9,-19+by);c.lineTo(-11,-21+by);c.closePath();c.fill();c.globalAlpha=1}
+ // cinturón
+ c.fillStyle=ashade(col,-.5);c.fillRect(-11,-16+by,22,2.6);c.fillStyle='#ffc94d';c.fillRect(-2,-16.4+by,4,3.4);
+ c.restore()}
+function drawArmorTop(c,L,t,dir,by,hy){const k=L.ar;c.save();
+ if(k&&ARMR[k]&&k!=='n_uniforme'){const col=armCol(k);for(const sg of[-1,1]){c.fillStyle=ashade(col,.1);c.beginPath();c.ellipse(sg*11,-31+by,6.5,4.6,sg*.3,0,7);c.fill();c.strokeStyle=ashade(col,-.45);c.lineWidth=1;c.stroke();
+   if(k==='g_armadura'||k==='c_obsidiana'||k==='diamante'){c.fillStyle=ashade(col,.35);c.beginPath();c.moveTo(sg*9,-34+by);c.lineTo(sg*14,-40+by);c.lineTo(sg*15,-32+by);c.fill()}}}
+ if(L.bt&&ARMR[L.bt]){const col=armCol(L.bt);c.fillStyle=col;rr(c,-8.5,-6,8,7,2.5);c.fill();rr(c,1.5,-6,8,7,2.5);c.fill();c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-8,-5.5,7,1.5);c.fillRect(2,-5.5,7,1.5)}
+ if(L.sh&&ARMR[L.sh]){const sx=-dir*15;c.fillStyle='#e9e2cf';c.beginPath();c.moveTo(sx-7,-33+by);c.lineTo(sx+7,-33+by);c.lineTo(sx+7,-22+by);c.quadraticCurveTo(sx,-13+by,sx-7,-22+by);c.closePath();c.fill();c.strokeStyle='#8f8670';c.lineWidth=1.5;c.stroke();c.fillStyle='#bfb59b';c.beginPath();c.arc(sx,-25+by,2.4,0,7);c.fill()}
+ if(L.hd&&ARMR[L.hd]){if(L.hd==='g_corona'){c.shadowColor='#b06bff';c.shadowBlur=8;c.fillStyle='#ffc94d';crownPath(c,hy-9,12,16);c.fill();c.shadowBlur=0;c.fillStyle='#8a5cff';c.beginPath();c.arc(0,hy-15,2.6,0,7);c.fill()}
+  else{const col=armCol(L.hd);c.fillStyle=col;c.beginPath();c.arc(0,hy-1,15.2,Math.PI*1.02,Math.PI*1.98);c.fill();c.fillRect(-15.2,hy-3,30.4,4);c.fillStyle=ashade(col,-.35);c.fillRect(-2,hy-16,4,13);c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.arc(-6,hy-9,3,0,7);c.fill()}}
+ c.restore()}
+
+// ----- iconos de armaduras para tienda y equipación -----
+function drawAIcon(g,k,x,y,s){const v=ARMR[k];if(!v)return;const col=v[3];g.save();g.translate(x,y);g.scale(s,s);const sl=ASLOT[k];
+ const gr=g.createLinearGradient(-16,-16,16,16);gr.addColorStop(0,ashade(col,.3));gr.addColorStop(1,ashade(col,-.3));g.fillStyle=gr;g.strokeStyle=ashade(col,-.5);g.lineWidth=1.6;
+ if(sl==='hd'){if(k==='g_corona'){crownPath(g,4,15,20);g.fill();g.stroke()}else{g.beginPath();g.arc(0,4,15,Math.PI,0);g.lineTo(15,8);g.lineTo(-15,8);g.closePath();g.fill();g.stroke();g.fillStyle=ashade(col,-.4);g.fillRect(-2.5,-11,5,15)}}
+ else if(sl==='bt'){for(const sx of[-9,5]){g.beginPath();g.moveTo(sx-4,-12);g.lineTo(sx+4,-12);g.lineTo(sx+4,6);g.lineTo(sx+10,6);g.lineTo(sx+10,12);g.lineTo(sx-4,12);g.closePath();g.fill();g.stroke()}}
+ else if(sl==='sh'){g.beginPath();g.moveTo(-14,-14);g.lineTo(14,-14);g.lineTo(14,2);g.quadraticCurveTo(0,18,-14,2);g.closePath();g.fill();g.stroke();g.fillStyle=ashade(col,.5);g.beginPath();g.arc(0,-2,4,0,7);g.fill()}
+ else if(k==='ropa'){g.fillStyle=col;g.beginPath();g.moveTo(-10,-14);g.lineTo(-4,-14);g.lineTo(0,-10);g.lineTo(4,-14);g.lineTo(10,-14);g.lineTo(17,-6);g.lineTo(12,-2);g.lineTo(10,-5);g.lineTo(10,14);g.lineTo(-10,14);g.lineTo(-10,-5);g.lineTo(-12,-2);g.lineTo(-17,-6);g.closePath();g.fill()}
+ else{g.beginPath();g.moveTo(-9,-15);g.lineTo(9,-15);g.lineTo(13,-11);g.lineTo(18,-10);g.lineTo(18,-2);g.lineTo(13,-3);g.lineTo(12,12);g.quadraticCurveTo(0,17,-12,12);g.lineTo(-13,-3);g.lineTo(-18,-2);g.lineTo(-18,-10);g.lineTo(-13,-11);g.closePath();g.fill();g.stroke();
+  g.strokeStyle='rgba(0,0,0,.25)';g.beginPath();g.moveTo(-10,0);g.lineTo(10,0);g.moveTo(0,-14);g.lineTo(0,12);g.stroke();
+  if(k==='n_uniforme'){g.fillStyle='#ffd23a';g.fillRect(-12,-2,24,3)}
+  if(ASHINE[k]){g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.moveTo(-7,-13);g.lineTo(-3,-13);g.lineTo(-8,6);g.lineTo(-11,4);g.closePath();g.fill()}}
+ g.restore()}
+function drawRIcon(g,ring,x,y,s){const R=RGRK[ring.r]||RGRK[0];g.save();g.translate(x,y);g.scale(s,s);g.shadowColor=R[1];g.shadowBlur=ring.r>=3?10:0;
+ g.strokeStyle=R[1];g.lineWidth=5;g.beginPath();g.arc(0,4,11,0,7);g.stroke();g.shadowBlur=0;g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1.5;g.beginPath();g.arc(0,4,11,3.6,5.2);g.stroke();
+ g.fillStyle=R[1];g.beginPath();g.moveTo(0,-15);g.lineTo(6,-9);g.lineTo(0,-3);g.lineTo(-6,-9);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.moveTo(0,-14);g.lineTo(3,-9);g.lineTo(0,-8);g.closePath();g.fill();g.restore()}
+function ringTxt(g){const T=RTYP[g.t]||RTYP.fue,R=RGRK[g.r]||RGRK[0],v=g.t==='esc'?R[2]/2:g.t==='vel'?Math.round(R[2]*.6):g.t==='cri'?R[2]/2:R[2];return T[1]+' '+T[0]+' · <b style="color:'+R[1]+'">'+R[0]+'</b> · +'+v+'% '+T[2]}
+
+// ----- anillos: se consiguen en jefes y cofres -----
+function ringRoll(lvl,hard){const sh=Math.min(1.6,(lvl||1)/45)+(hard?.8:0),x=Math.random();
+ if(x<.012*(1+sh))return 4;if(x<.05*(1+sh))return 3;if(x<.16*(1+sh*.6))return 2;if(x<.45)return 1;return 0}
+function ringGive(rank,src){const r=rp();eqFix();if(!r.rg)r.rg=[];const ks=Object.keys(RTYP),g={i:rgId(),t:ks[Math.floor(Math.random()*ks.length)],r:rank};
+ if(r.rg.length>=RGMAX){const eq=r.re||[];const worst=r.rg.filter(x=>!eq.includes(x.i)).sort((a,b)=>a.r-b.r)[0];if(worst&&worst.r<=rank){r.rg=r.rg.filter(x=>x!==worst);earn(RGRK[worst.r][3],1)}else return null}
+ r.rg=r.rg.concat([g]);if(!r.re)r.re=[];if(r.re.length<2)r.re=r.re.concat([g.i]);scheduleSave();
+ setTimeout(()=>{toast('💍 '+(src||'¡Encontraste un anillo!')+' '+RTYP[g.t][0]+' '+RGRK[g.r][0]);snd(RGRK[g.r][2]>8?1320:990,.15)},src==='jefe'?2200:200);return g}
+{const _er3=endRun;endRun=function(why){const d=DG;const r=_er3.apply(this,arguments);try{if(d&&why==='win'&&d.bossK&&d.D&&!d.D.duel){const hard=!!d.D.hard||String(d.D.id||'').startsWith('x_');if(Math.random()<(hard?.5:.35))ringGive(ringRoll(d.D.lvl,hard),'jefe')}}catch(e){}return r}}
+
+// ----- ventana de Equipación -----
+let EQSEL='';
+function openEquip(sel){eqFix();EQSEL=sel||'';const r=rp(),st=pStats();
+ const slot=(id,html,lbl)=>'<button class="eqs'+(EQSEL===id?' on':'')+'" data-s="'+id+'"><span class="eqi">'+html+'</span><span class="eql">'+lbl+'</span></button>';
+ const wI=k=>k&&WEAP[k]?'<canvas width="80" height="80" data-ew="'+k+'"></canvas>':'<span class="eqe">'+SLOTN.w1[0]+'</span>';
+ const aI=(k,s)=>k&&ARMR[k]?'<canvas width="80" height="80" data-ea="'+k+'"></canvas>':'<span class="eqe">'+SLOTN[s][0]+'</span>';
+ const rI=i=>{const g=myRings()[i];return g?'<canvas width="80" height="80" data-er="'+i+'"></canvas>':'<span class="eqe">💍</span>'};
+ const rgs=myRings(),acc=S.look.acc&&S.look.acc!=='none'?S.look.acc:'';
+ open('<span class="tag">🎒 EQUIPACIÓN</span><h2 style="margin-top:8px">Tu equipo</h2>'
+  +'<style>.eqw{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;align-items:center}.eqc{display:flex;flex-direction:column;gap:8px}.eqs{display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 2px;color:#fff;font:700 11px Poppins,sans-serif;cursor:pointer}.eqs.on{border-color:var(--gold,#ffc94d);background:rgba(255,201,77,.12)}.eqs canvas{width:54px;height:54px}.eqe{font-size:28px;opacity:.35;height:54px;line-height:54px}.eql{opacity:.8}.eqb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.eqst{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 4px}.eqst span{background:rgba(255,255,255,.08);border-radius:10px;padding:3px 8px;font-size:12px}.eql2{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}.eql2 button{display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);border-radius:12px;padding:6px 4px;color:#fff;font:600 11px Poppins,sans-serif;cursor:pointer}.eql2 button.on{border-color:var(--mint,#5fe0b5)}.eql2 canvas{width:50px;height:50px}</style>'
+  +'<div class="eqw" data-notr><div class="eqc">'+slot('hd',aI(r.hd,'hd'),'Cabeza')+slot('ar',aI(r.armr,'ar'),'Armadura')+slot('bt',aI(r.bt,'bt'),'Botas')+'</div>'
+  +'<canvas id="eq-pj" width="300" height="360" style="width:100%;max-width:190px;margin:0 auto;display:block"></canvas>'
+  +'<div class="eqc">'+slot('w1',wI(r.weap),'Arma 1')+slot('w2',wI(r.w2),'Arma 2')+slot('sh',aI(r.sh,'sh'),'Escudo')+'</div></div>'
+  +'<div class="eqb" data-notr>'+slot('r0',rI(0),'Anillo 1')+slot('ac',acc?'<span class="eqe" style="opacity:1">🎩</span>':'<span class="eqe">🎩</span>','Accesorio')+slot('r1',rI(1),'Anillo 2')+'</div>'
+  +'<div class="eqst"><span>⚔️ Daño '+Math.round(st.dmg)+'</span><span>❤️ Vida '+st.hp+'</span><span>🛡️ Defensa '+Math.round(st.def*100)+'%</span><span>🎯 Crítico '+Math.round(st.crit*100)+'%</span>'+(eqXP()>1?'<span>📘 XP +'+Math.round((eqXP()-1)*100)+'%</span>':'')+'<span>⚡ Poder '+myPow().toLocaleString('es-MX')+'</span></div>'
+  +'<div id="eq-l"></div><button class="btn alt" id="eq-x" style="width:100%;margin-top:10px">Listo</button>');
+ const M2=document.querySelector('#m')||document;
+ M2.querySelectorAll('canvas[data-ew]').forEach(c=>drawWIcon(c.getContext('2d'),c.dataset.ew,40,44,1.27));
+ M2.querySelectorAll('canvas[data-ea]').forEach(c=>drawAIcon(c.getContext('2d'),c.dataset.ea,40,42,1.9));
+ M2.querySelectorAll('canvas[data-er]').forEach(c=>drawRIcon(c.getContext('2d'),rgs[+c.dataset.er],40,44,2));
+ const pc=$('#eq-pj');let alive=true;const loop=()=>{if(!alive||!pc.isConnected)return;const g=pc.getContext('2d'),t=performance.now()/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,360);
+  const gr=g.createRadialGradient(150,230,10,150,230,150);gr.addColorStop(0,'rgba(255,201,77,.22)');gr.addColorStop(1,'rgba(255,201,77,0)');g.fillStyle=gr;g.fillRect(0,0,300,360);
+  drawChar(g,150,320,3.6,Object.assign({},S.look,raceL(),{hold:WEAP[r.weap]?r.weap:'escoba',aim:0,sw:0}),t,0,1,'',0);requestAnimationFrame(loop)};loop();
+ $('#eq-x').onclick=()=>{alive=false;close()};
+ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{openEquip(EQSEL===b.dataset.s?'':b.dataset.s)});
+ if(EQSEL)eqList(EQSEL)}
+function eqList(s){const r=rp(),el=$('#eq-l');if(!el)return;let h='<div class="lbl" style="margin-top:10px">'+SLOTN[s][0]+' '+SLOTN[s][1]+'</div>',items=[];
+ const opt=(on,key,ic,txt)=>'<button class="'+(on?'on':'')+'" data-k="'+key+'">'+ic+'<span>'+txt+'</span><span style="color:var(--mint);font-size:10px">'+(on?'Equipado':'Equipar')+'</span></button>';
+ if(s==='w1'||s==='w2'){items=(r.weaps||[]).filter(k=>WEAP[k]&&(s==='w1'||k!==r.weap));
+  h+=(s==='w2'?'<p class="soft" style="font-size:12px;margin:4px 0">Tu arma de repuesto: en la mazmorra cámbiala al instante con el botón 🔁.</p>':'')+'<div class="eql2" data-notr>'+(s==='w2'&&r.w2?'<button data-k="-">✖<span>Quitar</span></button>':'')+items.map(k=>opt((s==='w1'?r.weap:r.w2)===k,k,'<canvas width="80" height="80" data-lw="'+k+'"></canvas>',WEAP[k][0])).join('')+'</div>'}
+ else if(s==='ar'||s==='hd'||s==='bt'||s==='sh'){items=(r.armrs||[]).filter(k=>ARMR[k]&&(s==='ar'?!ASLOT[k]:ASLOT[k]===s));const cur=s==='ar'?r.armr:r[s];
+  if(!items.length)h+='<p class="soft" style="font-size:13px">'+(s==='hd'?'Los cascos y coronas los sueltan los jefes de las Mazmorras II.':s==='bt'?'Las botas las suelta el Acechador.':'El escudo lo sueltan los jefes de las Mazmorras II.')+' Equípalos aquí cuando los tengas.</p>';
+  h+='<div class="eql2" data-notr>'+(s!=='ar'&&cur?'<button data-k="-">✖<span>Quitar</span></button>':'')+items.map(k=>opt(cur===k,k,'<canvas width="80" height="80" data-la="'+k+'"></canvas>',ARMR[k][0]+' · +'+Math.round(ARMR[k][2]*2*(s==='ar'?1:.15))+'%')).join('')+'</div>'+(s==='ar'?'<button class="btn alt" id="eq-shop" style="width:100%;margin-top:8px">🛒 Ver más armaduras en la Armería</button>':'')}
+ else if(s==='r0'||s==='r1'){const i=+s[1],rg=(r.rg||[]).slice().sort((a,b)=>b.r-a.r),cur=(r.re||[])[i];
+  h+='<p class="soft" style="font-size:12px;margin:4px 0">Los anillos los sueltan los jefes (y a veces los cofres). Rangos: '+RGRK.map(R=>'<b style="color:'+R[1]+'">'+R[0]+'</b>').join(' → ')+'. Puedes llevar 2.</p>';
+  if(!rg.length)h+='<p class="soft" style="font-size:13px">Todavía no tienes anillos. ¡Vence jefes en las mazmorras!</p>';
+  h+='<div class="eql2" data-notr>'+(cur?'<button data-k="-">✖<span>Quitar</span></button>':'')+rg.map(g=>{const on=(r.re||[]).includes(g.i);return '<button class="'+(cur===g.i?'on':'')+'" data-k="'+g.i+'"'+(on&&cur!==g.i?' style="opacity:.5"':'')+'><canvas width="80" height="80" data-lr="'+g.i+'"></canvas><span style="font-size:10px">'+ringTxt(g)+'</span><span style="color:var(--mint);font-size:10px">'+(cur===g.i?'Equipado':on?'En el otro espacio':'Equipar')+'</span></button>'}).join('')+'</div>'
+   +(rg.length?'<button class="btn alt" id="eq-melt" style="width:100%;margin-top:8px">🔥 Fundir anillos que no uses (por monedas)</button>':'')}
+ else if(s==='ac'){h+='<p class="soft" style="font-size:13px">Tus accesorios (gorras, lentes, coronas, alas…) se cambian en tu clóset.</p><button class="btn" id="eq-acc" style="width:100%">🎩 Abrir mis accesorios</button>'}
+ el.innerHTML=h;
+ el.querySelectorAll('canvas[data-lw]').forEach(c=>drawWIcon(c.getContext('2d'),c.dataset.lw,40,44,1.27));
+ el.querySelectorAll('canvas[data-la]').forEach(c=>drawAIcon(c.getContext('2d'),c.dataset.la,40,42,1.8));
+ el.querySelectorAll('canvas[data-lr]').forEach(c=>{const g=(r.rg||[]).find(x=>x.i===c.dataset.lr);if(g)drawRIcon(c.getContext('2d'),g,40,44,1.9)});
+ el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+  if(s==='w1'){if(k!=='-'){if(r.w2===k)r.w2=r.weap;r.weap=k}}
+  else if(s==='w2'){if(k==='-')delete r.w2;else r.w2=k}
+  else if(s==='ar'){if(k!=='-')r.armr=k}
+  else if(s==='hd'||s==='bt'||s==='sh'){if(k==='-')delete r[s];else r[s]=k}
+  else if(s==='r0'||s==='r1'){const i=+s[1];let re=(r.re||[]).slice();if(k==='-')re.splice(i,1);else{const j=re.indexOf(k);if(j>=0&&j!==i){re[j]=re[i];}re[i]=k;re=re.filter(Boolean)}r.re=re}
+  eqFix();hud();scheduleSave();snd(660,.08);openEquip(s)});
+ const sh=$('#eq-shop');if(sh)sh.onclick=()=>openArmory();
+ const ac=$('#eq-acc');if(ac)ac.onclick=()=>{try{openShop('acc')}catch(e){openShop()}};
+ const ml=$('#eq-melt');if(ml)ml.onclick=()=>{const eq=r.re||[],sel=(r.rg||[]).filter(g=>!eq.includes(g.i));if(!sel.length){toast('Solo tienes los anillos que llevas puestos');return}
+  const tot=sel.reduce((a,g)=>a+RGRK[g.r][3],0);open('<span class="tag">🔥 FUNDIR</span><h2 style="margin-top:8px">¿Fundir '+sel.length+' anillo'+(sel.length>1?'s':'')+'?</h2><p class="soft">Se funden los que no llevas puestos y te dan hasta <b>'+tot.toLocaleString('es-MX')+'</b> monedas.</p><button class="btn" id="ml-ok" style="width:100%">Fundir</button><button class="btn alt" id="ml-no" style="width:100%;margin-top:8px">Cancelar</button>');
+  $('#ml-no').onclick=()=>openEquip('r0');$('#ml-ok').onclick=()=>{r.rg=(r.rg||[]).filter(g=>eq.includes(g.i));const got=earn(tot,1);eqFix();hud();coin();scheduleSave();toast('🔥 +'+got.toLocaleString('es-MX')+' monedas');openEquip('r0')}}}
+
+// botón 🎒 siempre a la mano (columna izquierda) y 🔁 en la mazmorra para cambiar de arma
+(()=>{const add=()=>{const bug=document.getElementById('h-bug');if($('#h-eq')||!bug||!bug.parentElement)return;const b=document.createElement('button');b.id='h-eq';b.textContent='🎒';b.title='Equipación';
+  b.style.cssText='position:absolute;left:10px;top:200px;z-index:6;width:34px;height:34px;border-radius:50%;border:0;background:rgba(28,19,40,.75);color:#fff;font-size:16px;cursor:pointer;display:none';
+  b.onclick=e=>{e.stopPropagation();openEquip()};bug.parentElement.append(b)};
+ setInterval(()=>{const b=$('#h-eq');if(!b)return add();const bug=document.getElementById('h-bug');const show=registered&&mode==='city'&&!DG&&!FUT&&bug&&getComputedStyle(bug).display!=='none';b.style.display=show?'block':'none'},700)})();
+{const _sr=startRun;startRun=function(){const r=_sr.apply(this,arguments);try{setTimeout(()=>{const d=DG,ov=$('#dg-dash')&&$('#dg-dash').parentElement;if(!d||!ov||$('#dg-sw'))return;const q=rp();if(!q.w2||!WEAP[q.w2])return;
+  const b=document.createElement('button');b.id='dg-sw';b.style.cssText='position:absolute;right:206px;bottom:36px;width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.45);background:rgba(42,29,59,.92);color:#fff;font:800 20px Poppins,sans-serif;touch-action:none';b.textContent='🔁';
+  b.addEventListener('pointerdown',e=>{e.preventDefault();const q=rp();if(!q.w2||!WEAP[q.w2])return;const a=q.weap;q.weap=q.w2;q.w2=a;snd(520,.08);try{msg('🔁 '+WEAP[q.weap][0])}catch(_){toast('🔁 '+WEAP[q.weap][0])}scheduleSave()});ov.append(b)},60)}catch(e){}return r}}
+// regalo de bienvenida del Capítulo 1: un anillo raro para que todos prueben la Equipación
+setTimeout(function rw(){try{if(!registered||!uid){setTimeout(rw,4000);return}const g=PG();if((g.x3||{}).rw)return;g.x3=Object.assign({},g.x3||{},{rw:1});ringGive(1,'🎁 Regalo de la Equipación:');setTimeout(()=>{if(!DG&&!FUT)toast('🎒 Nuevo: toca 🎒 para ver tu Equipación')},2600)}catch(e){}},9000);
+
+window.__openEquip=()=>openEquip();
+NEWS.unshift(['2026-11-30','🎒 Equipación y anillos',['Nueva ventana de Equipación (botón 🎒): tu personaje al centro y espacios para cabeza, armadura, botas, 2 armas, escudo, 2 anillos y accesorio.','Las armaduras ahora se ven en tu personaje (peto, hombreras, casco, botas y escudo) y tienen dibujo propio en la tienda.','Segunda arma: cámbiala al instante en la mazmorra con 🔁.','Anillos con rangos (Común → Mítico) que sueltan los jefes y a veces los cofres. ¡Todos reciben un anillo Raro de regalo!','Arreglos: el piso quebradizo se vuelve a armar, compras y guardados más seguros.']]);
