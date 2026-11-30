@@ -2501,8 +2501,8 @@ function openChat(tab,dm,dmName){CHAT.tab=tab||CHAT.tab||'g';if(dm!==undefined)C
  SH.querySelector('.x').addEventListener('click',()=>{CHAT.open=0;chatStopDm()});chatRender();chatBadge()}
 function chatInput(to,toName){const el=$('#ch-in');if(!el)return;el.innerHTML='<div class="row" style="margin:0;flex-wrap:nowrap"><input id="ch-m" maxlength="140" autocomplete="off" placeholder="'+(to?'Mensaje para '+esc(toName||''):'Escribe a todos…')+'" style="flex:1"><button class="btn" id="ch-s" style="min-height:44px;padding:4px 16px">➤</button></div>';
  const send=async()=>{const i=$('#ch-m');if(!i||!i.value.trim())return;const v=i.value;i.value='';if(!await chatSend(v,to,toName))i.value=v;i.focus()};$('#ch-s').onclick=send;$('#ch-m').onkeydown=e=>{if(e.key==='Enter')send()}}
-const bubble=(v,mine)=>'<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin:4px 0"><div style="max-width:80%;background:'+(mine?'var(--coral,#ff5d5d)':'#1a1226')+';border-radius:14px;padding:6px 10px"><div style="font-size:11px;font-weight:800;color:'+(mine?'#fff':'var(--gold)')+';cursor:pointer" data-u="'+v.u+'" data-n="'+esc(v.n)+'">'+(v.lv?'Nv'+v.lv+' · ':'')+esc(v.n)+'</div><div style="font-size:14px;word-break:break-word">'+esc(v.m)+'</div></div></div>';
-function chatRender(){const b=$('#ch-b');if(!b)return;
+const bubble=(v,mine,pv)=>'<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin:4px 0"><div style="max-width:80%;background:'+(pv?(mine?'#7a5cff':'#1c2740'):(mine?'var(--coral,#ff5d5d)':'#1a1226'))+';border-radius:14px;padding:6px 10px'+(pv&&!mine?';border:1px solid rgba(127,231,255,.35)':'')+'"><div style="font-size:11px;font-weight:800;color:'+(mine?'#fff':pv?'#7fe7ff':'var(--gold)')+';cursor:pointer" data-u="'+v.u+'" data-n="'+esc(v.n)+'">'+(v.lv?'Nv'+v.lv+' · ':'')+esc(v.n)+'</div><div style="font-size:14px;word-break:break-word">'+esc(v.m)+'</div></div></div>';
+function chatRender(){const b=$('#ch-b');if(!b)return;chatTheme(CHAT.tab!=='g');
  if(CHAT.tab==='g'){const GG=CHAT.g.filter(v=>!muted(v.u));b.innerHTML=GG.length?GG.map(v=>bubble(v,v.u===uid)).join(''):'<p class="soft">Nadie ha escrito todavía. ¡Saluda!</p>';b.scrollTop=b.scrollHeight;chatInput();
   b.onclick=e=>{const n=e.target.closest('[data-u]');if(n&&n.dataset.u!==uid)openChat('p',n.dataset.u,n.dataset.n)};return}
  if(CHAT.dm){chatDm();return}
@@ -2512,8 +2512,8 @@ function chatRender(){const b=$('#ch-b');if(!b)return;
 function chatStopDm(){if(CHAT.dmSub){CHAT.dmSub();CHAT.dmSub=null}}
 function chatDm(){const b=$('#ch-b'),to=CHAT.dm,nm=CHAT.dmName||(CHAT.ib[to]&&CHAT.ib[to].n)||'';chatStopDm();CHAT.dmMsgs=[];CHAT.dseen=new Set();
  if(CHAT.ib[to]&&CHAT.ib[to].new)rUpdate(rRef(rdb,'inbox/'+uid+'/'+to),{new:0}).catch(()=>{});
- b.innerHTML='<button class="opt" id="ch-back" style="margin-bottom:6px">← Privados</button><b style="margin-left:6px">'+esc(nm)+'</b><div id="ch-dm"></div>';$('#ch-back').onclick=()=>{CHAT.dm=null;chatStopDm();chatRender()};
- CHAT.dmSub=rOnChildAdded(rQuery(rRef(rdb,'chat/dm/'+pairId(uid,to)),rLimitLast(50)),s=>{const v=s.val();if(!v||CHAT.dseen.has(s.key))return;CHAT.dseen.add(s.key);CHAT.dmMsgs.push(v);const d=$('#ch-dm');if(d){d.innerHTML=CHAT.dmMsgs.map(x=>bubble(x,x.u===uid)).join('');b.scrollTop=b.scrollHeight}
+ b.innerHTML='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><button class="opt" id="ch-back">← Privados</button><span style="background:#7a5cff;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:800">🔒 Privado con '+esc(nm)+'</span></div><div id="ch-dm"></div>';$('#ch-back').onclick=()=>{CHAT.dm=null;chatStopDm();chatRender()};
+ CHAT.dmSub=rOnChildAdded(rQuery(rRef(rdb,'chat/dm/'+pairId(uid,to)),rLimitLast(50)),s=>{const v=s.val();if(!v||CHAT.dseen.has(s.key))return;CHAT.dseen.add(s.key);CHAT.dmMsgs.push(v);const d=$('#ch-dm');if(d){d.innerHTML=CHAT.dmMsgs.map(x=>bubble(x,x.u===uid,1)).join('');b.scrollTop=b.scrollHeight}
   if(v.u!==uid)setTimeout(()=>rUpdate(rRef(rdb,'inbox/'+uid+'/'+to),{new:0}).catch(()=>{}),0)});
  chatInput(to,nm)}
 // globo de texto sobre la cabeza (5 s)
@@ -4908,3 +4908,8 @@ WORLDS.forEach(w=>{const gk=w.g[0];if(!GUARD_DRAW[gk])return;[gk,gk+'_p',gk+'_m'
  if(/_mp?$/.test(k)&&EN[k].summon)delete EN[k].summon})});// los heraldos no invocan
 window.__ocGuardPreview=()=>{const cv=document.createElement('canvas');cv.width=1000;cv.height=300;const g=cv.getContext('2d');g.fillStyle='#2a2238';g.fillRect(0,0,1000,300);
  ['ent_v','faraon','reina_h','capitan','vecino0'].forEach((k,i)=>{const E=EN[k];g.save();g.translate(100+i*200,200);g.scale(2.4,2.4);MONX[k](g,E.col,shade(E.col,.6),performance.now()/1000);g.restore()});return cv.toDataURL()};
+
+// el chat privado se ve morado/azul y el global queda como siempre, para no confundirlos
+function chatTheme(pv){const b=$('#ch-b'),t=$('#ch-t');if(b){b.style.background=pv?'rgba(122,92,255,.10)':'';b.style.border=pv?'1px solid rgba(122,92,255,.45)':'';b.style.borderRadius='14px';b.style.padding=pv?'8px':'0'}
+ if(t)t.querySelectorAll('[data-t]').forEach(x=>{const on=x.classList.contains('sel');x.style.background=on?(x.dataset.t==='p'?'#7a5cff':''):'';x.style.color=on&&x.dataset.t==='p'?'#fff':''});
+ setTimeout(()=>{const s2=$('#ch-s');if(s2)s2.style.background=pv?'#7a5cff':''},0)}
