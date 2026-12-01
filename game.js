@@ -1246,7 +1246,7 @@ function dgUpdate(dt){const d=DG,p=d.p,st=d.st;
  d.nums.forEach(n=>{n.t+=dt;n.y-=(n.t<.15?160:40)*dt;n.x+=(n.vx||0)*dt});d.nums=d.nums.filter(n=>n.t<.9);
  d.msgT-=dt;if(d.msgT<=0){const m=$('#dg-msg');if(m&&m.textContent)m.textContent=''}
  d.shake*=.85;
- if(!d.path&&!d.en.length&&!d.doorOpen){d.doorOpen=true;if(d.room===d.rooms-1){setTimeout(()=>{if(DG&&DG.state==='play')endRun('win')},1400);msg('¡Derrotaste al jefe!')}else msg('¡Sala limpia! Sube por la puerta ⬆️')}
+ if(!d.path&&!d.en.length&&!d.doorOpen){d.doorOpen=true;if(d.room===d.rooms-1){setTimeout(()=>{if(DG&&DG.state==='play')endRun('win')},1400);msg(d.D.field?'¡Ganaste la pelea!':'¡Derrotaste al jefe!')}else msg('¡Sala limpia! Sube por la puerta ⬆️')}
  if(d.doorOpen&&d.room<d.rooms-1&&p.y<110&&Math.abs(p.x-d.AW/2)<70){if(d.D.tower){stMax('tw',d.floor);towerMile(d.floor)}d.room++;p.y=d.AH-110;p.hp=Math.min(p.max,p.hp+p.max*.15);spawnRoom()}
  xPost(dt);
  const hb=$('#dg-hp');if(hb)hb.style.width=(p.hp/p.max*100)+'%'}
@@ -1313,14 +1313,14 @@ function endRun(why){const d=DG;if(!d||d.state!=='play')return;if(d.net&&d.net.m
  const r=rp(),lv0=r.lvl;let xp=Math.round(d.xp*(d.xpMul||1));addXP(xp,1);const ups=r.lvl-lv0;stAdd('k',d.kills);if(d.bossK){stAdd('b',Math.min(3,d.bossK));warAdd(3*Math.min(3,d.bossK))}if(why==='dead')stAdd('d',1);if(why==='win'){stAdd('w',1);bzMark(d.D);if(d.D.id==='cloaca')try{firstWin()}catch(e){}if(d.D.dlc)try{nocheWin(d.D)}catch(e){}if(d.D.pes)pesAdvance(d.D);else if(d.D.world)wdAdvance(d.D);if(!d.D.duel&&!d.D.gather&&!d.pb)warAdd(5)}if(d.D.tower)stMax('tw',Math.max(0,(d.floor||1)-(d.doorOpen?0:1)));if(d.D.waves)stMax('zi',d.room+(d.doorOpen?1:0));
  Object.entries(loot).forEach(([k,v])=>S.loot[k]=Math.min(9999,(S.loot[k]||0)+v));S.loot=Object.assign({},S.loot);
  const cg=earn(coins);const lostC=Math.round(coins*coinMult())-cg;hud();scheduleSave();if(lostC>0)setTimeout(capToast,1500);
- const t=d.D.gather?'🎒 Regresaste con tus materiales':why==='win'?'🏆 ¡Mazmorra completada!':why==='dead'?'💀 Caíste…':why==='flee'?'🏃 Huiste':'🚪 Saliste con tu botín';
+ const t=d.D.gather?'🎒 Regresaste con tus materiales':why==='win'?(d.D.field?'🏆 ¡Ganaste la pelea!':'🏆 ¡Mazmorra completada!'):why==='dead'?'💀 Caíste…':why==='flee'?'🏃 Huiste':'🚪 Saliste con tu botín';
  const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;align-items:flex-end;background:rgba(10,5,18,.6);z-index:2';
  box.innerHTML='<div class="sheet"><h2 id="er-t"></h2><p class="soft" id="er-s"></p><div class="rk" id="er-l"></div><button class="btn" id="er-go" style="width:100%">Volver a las mazmorras</button><button class="btn alt" id="er-sell" style="width:100%;margin-top:8px">💰 Vender mi botín</button></div>';
  d.ov.append(box);$('#er-t').textContent=t;$('#er-s').textContent=(d.D.waves?'🧟 Aguantaste '+(d.room+(d.doorOpen?1:0))+' oleadas · ':'')+(keep<1?'Perdiste la mitad del botín. ':'')+'+'+xp+' XP · +'+cg+' monedas · '+d.kills+' enemigos'+(ups?' · ⬆️ ¡Subiste a nivel '+r.lvl+'! (+'+ups*3+' puntos)':'');
  $('#er-l').innerHTML=Object.keys(loot).length?Object.entries(loot).map(([k,v])=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto"><span>'+LOOT[k][0]+'</span><span>×'+v+'</span></div>').join(''):'<p class="soft">Sin botín esta vez.</p>';
  if(why==='win'){coin();setTimeout(coin,200)}else snd(180,.4,'sawtooth',.06);
  const leave=()=>{removeEventListener('keydown',d.kd);removeEventListener('keyup',d.ku);d.ro.disconnect();d.ov.remove();DG=null;setMusic('city');myZone=null;livePublish(true)};
- if(d.D.gather)$('#er-go').textContent='⛏️ Seguir recolectando';$('#er-go').onclick=()=>{leave();(d.D.gather?openGather:openDungeons)()};$('#er-sell').onclick=()=>{leave();openSell()}}
+ if(d.D.gather)$('#er-go').textContent='⛏️ Seguir recolectando';{const tw=twnCur();if(tw)$('#er-go').textContent=d.D.field?'🗺️ Seguir explorando':'🚶 Volver a '+tw.n}$('#er-go').onclick=()=>{leave();if(twnCur())return;(d.D.gather?openGather:openDungeons)()};$('#er-sell').onclick=()=>{leave();openSell()}}
 
 /* ======================= VOCACIONES Y MISIONES ======================= */
 const JOBS={
@@ -6988,7 +6988,7 @@ const enFree=()=>rp().lvl<5;
 const enFrenzy=()=>enG().fr>Date.now();
 const enTotal=()=>{const e=enNow();return e.c+e.b};
 const enNext=()=>{const e=enNow();return e.c>=EMAXF()?0:Math.max(0,ERGF()-(Date.now()-e.t))};
-const enCounts=D=>D&&!D.gather&&!D.duel&&!D.tut;
+const enCounts=D=>D&&!D.gather&&!D.duel&&!D.tut&&!D.field;
 // al entrar a una mazmorra se usa 1 carga (las de recarga primero, luego las compradas)
 {const _sr=startRun;startRun=function(D){const r=_sr.apply(this,arguments);try{if(DG&&DG.D===D&&enCounts(D)&&!DG.enChk){DG.enChk=1;
   if(enFree()||enFrenzy()){if(enFrenzy())setTimeout(()=>toast('🔥 Modo sin límite: botín completo sin gastar energía'),900)}
@@ -7372,15 +7372,15 @@ const TLINES={rosa:['¡Mijo! Ayúdame con los encargos del día y te pago bien.'
  al3:['Yo no me acerco al Portal del Trono. Hace un ruido como de corona.','¿Ya viste el granero? Las Afueras están llenas de bichos del valle.'],al4:['En la posada se duerme rico. Despiertas con ganas de pelear.','Tomás el herrero es buena gente, pero no le toques el martillo.'],
  ines:['Bienvenido al sanatorio. Aquí nadie se va hasta que lo den de alta… y nadie lo da de alta.','Si vas a entrar, que sea con luz. Y no contestes si oyes tu nombre.'],
  fofo_i:['¡Vecino! Me vine en la lancha. Esta isla da más miedo que mi turno de noche.','Te cuido la lancha. Tú ve y termina el turno del Director.'],pac1:['Je je. ¿Tú también eres paciente?','Las luces nunca se apagan aquí. Nunca.']};
-const twnOf=x=>x>=110000?TOWNS.isla:x>=50000?TOWNS.pueblo:null;
+const twnOf=x=>x>=170000?TOWNS.valle:x>=110000?TOWNS.isla:x>=50000?TOWNS.pueblo:null;
 const twnCur=()=>(typeof P!=='undefined'&&P&&mode==='city')?twnOf(P.x):null;
 function twnSolid(t){if(!t.sol){t.sol=t.bld.map(b=>[b.x+t.OX,b.y+t.OY,b.w,b.h]).concat((TDECO[t.id]||[]).filter(d=>d.so).map(d=>[d.x+t.OX-d.so[0]/2,d.y+t.OY-d.so[1],d.so[0],d.so[1]]));t.bld.forEach(b=>{b.x0=b.x;b.y0=b.y;b.door=[b.x+t.OX+b.w/2,b.y+t.OY+b.h+6]});
- t.tr=[];let s=t.W*7+t.H;const R=()=>{s=(s*1103515245+12345)>>>0;return s/4294967296};for(let i=0;i<(t.water?26:60);i++){const x=40+R()*(t.W-80),y=40+R()*(t.H-80);if(twnFree(t,x,y,70))t.tr.push({x:x+t.OX,y:y+t.OY,s:.8+R()*.6,palm:!!t.water})}
+ t.tr=[];let s=t.W*7+t.H;const R=()=>{s=(s*1103515245+12345)>>>0;return s/4294967296};for(let i=0;i<(t.trees||(t.water?26:60));i++){const x=40+R()*(t.W-80),y=40+R()*(t.H-80);if(twnFree(t,x,y,70))t.tr.push({x:x+t.OX,y:y+t.OY,s:.8+R()*.6,palm:!!t.water})}
  t.ex=t.exits.map(e=>Object.assign({},e,{X:e.x+t.OX,Y:e.y+t.OY}));t.np=t.npcs.map(n=>Object.assign({},n,{X:n.x+t.OX,Y:n.y+t.OY,hx:n.x+t.OX,hy:n.y+t.OY,tx:n.x+t.OX,ty:n.y+t.OY,dir:1,mov:0,w:0}))}return t.sol}
 function twnFree(t,x,y,m){if(t.roads.some(r=>x>r[0]-m&&x<r[0]+r[2]+m&&y>r[1]-m&&y<r[1]+r[3]+m))return false;if(t.plaza&&Math.hypot(x-t.plaza[0],y-t.plaza[1])<t.plaza[2]+m)return false;
- if(t.bld.some(b=>x>b.x-m&&x<b.x+b.w+m&&y>b.y-m&&y<b.y+b.h+m+40))return false;if(t.exits.some(e=>Math.hypot(x-e.x,y-e.y)<m+40))return false;if(t.water&&!inIsle(t,x,y,40))return false;return true}
+ if(t.bld.some(b=>x>b.x-m&&x<b.x+b.w+m&&y>b.y-m&&y<b.y+b.h+m+40))return false;if(t.exits.some(e=>Math.hypot(x-e.x,y-e.y)<m+40))return false;if(t.water&&!inIsle(t,x,y,40))return false;if(t.blk&&t.blk(x,y,m))return false;return true}
 const inIsle=(t,x,y,m)=>{const dx=(x-t.W/2)/(t.W/2-60-m),dy=(y-t.H/2)/(t.H/2-60-m);return dx*dx+dy*dy<1};
-function twnOk(x,y){const t=twnOf(x);if(!t)return false;twnSolid(t);const lx=x-t.OX,ly=y-t.OY;if(lx<30||ly<40||lx>t.W-30||ly>t.H-20)return false;if(t.water&&!inIsle(t,lx,ly,0))return false;
+function twnOk(x,y){const t=twnOf(x);if(!t)return false;twnSolid(t);const lx=x-t.OX,ly=y-t.OY;if(lx<30||ly<40||lx>t.W-30||ly>t.H-20)return false;if(t.water&&!inIsle(t,lx,ly,0))return false;if(t.blk&&t.blk(lx,ly,0))return false;
  return !t.sol.some(s=>x-9<s[0]+s[2]&&x+9>s[0]&&y-6<s[1]+s[3]&&y+2>s[1])}
 // dibujo
 function twnDraw(t){twnSolid(t);LIGHT=lightAt(gameHour());const Lk=.38+.62*LIGHT;const c=cx;c.setTransform(DPR,0,0,DPR,0,0);
@@ -7443,9 +7443,9 @@ function openRosa(m){const done=rosaDone(),R=rosaToday();open('<span class="tag"
  document.querySelectorAll('#modal [data-ro]').forEach(b=>b.onclick=()=>{if(b.disabled)return;rosaGive(+b.dataset.ro);openRosa('¡Gracias, mijo!')})}
 function openTomas(m){open('<span class="tag">🔨 TOMÁS EL HERRERO</span><p style="font-size:15px">“'+esc(m)+'”</p><div class="rk">'+['c_eco','c_coral','c_celeste'].map(k=>'<div style="margin:3px 0"><b>⚔️ '+WEAP[k][0]+'</b> <span class="soft" style="font-size:12px">nivel '+WEAP[k].lvl+'</span><div class="soft" style="font-size:12px">'+Object.entries(CRAFT_W[k]).map(([mm,n])=>(have(mm)>=n?'✅ ':'')+n+' '+esc(LOOT[mm][0])).join(', ')+' + '+WEAP[k][1].toLocaleString('es-MX')+' 🪙</div></div>').join('')+'</div><button class="btn" id="tm-t" style="width:100%">🔨 Forjar en el Taller</button>');$('#tm-t').onclick=()=>{try{openCraft('w')}catch(_){go('taller')}}}
 // viajar y regresar
-function twnGo(id){const t=TOWNS[id];if(!t)return;if(MS){toast('Termina tu turno de trabajo antes de viajar');return}if(id==='pueblo'&&!peOpen()){toast('🔒 Pueblo Esperanza se abre en el Capítulo 2');return}if(id==='isla'&&!nocheOwn()){openIsla();return}
+function twnGo(id,at){const t=TOWNS[id];if(!t)return;if(MS){toast('Termina tu turno de trabajo antes de viajar');return}if(id==='pueblo'&&!peOpen()){toast('🔒 Pueblo Esperanza se abre en el Capítulo 2');return}if(id==='isla'&&!nocheOwn()){openIsla();return}if(id==='valle'&&!(wdOpen(WN('valle'))||wdSt('valle')>0)){toast('🔒 '+c2Why(WN('valle')));return}
  close(true);twnSolid(t);const g=x3();if(id==='pueblo'&&!g.pv){g.pv=1;scheduleSave()}if(id==='isla'&&!g.iv){g.iv=1;scheduleSave()}
- P.x=t.OX+t.spawn[0];P.y=t.OY+t.spawn[1];cam.x=P.x;cam.y=P.y-60;P.mov=0;twnDraw.t=Date.now();snd(523,.1);setTimeout(()=>snd(784,.15),150);try{livePublish(true)}catch(_){}}
+ const sp=at||t.spawn;P.x=t.OX+sp[0];P.y=t.OY+sp[1];cam.x=P.x;cam.y=P.y-60;P.mov=0;twnDraw.t=Date.now();snd(523,.1);setTimeout(()=>snd(784,.15),150);try{livePublish(true)}catch(_){}}
 function twnLeave(){const b=busPos();close(true);P.x=b[0]+40;P.y=b[1]+80;cam.x=P.x;cam.y=P.y;P.mov=0;toast('🏙️ De vuelta en la ciudad');try{livePublish(true)}catch(_){}}
 // el camión ahora te lleva caminando al pueblo / isla
 openPueblo=function(){if(!peOpen()){toast('🔒 Pueblo Esperanza se abre en el Capítulo 2 (termina El Vacío y llega a nivel 45)');return}twnGo('pueblo')};
@@ -7541,3 +7541,150 @@ function twnTop(t,c,nk){const OX=t.OX,OY=t.OY;c.save();
  c.restore()}
 // campanario: suena cada hora del juego estando en el pueblo
 setInterval(()=>{try{const t=twnCur();if(!t||t.id!=='pueblo'||DG)return;const h=Math.floor(gameHour());if(twnTop.h!==undefined&&h!==twnTop.h){[0,500,1000].forEach(ms=>setTimeout(()=>snd(523,.25),ms))}twnTop.h=h}catch(_){}},2000);
+/* =====================================================================
+   🏞️ VALLE DE LOS ECOS · MUNDO ABIERTO ESTILO RPG
+   Un mapa enorme que se camina (x = 180000): monstruos paseando que te persiguen, peleas ahí mismo,
+   cuevas y ruinas (las 4 zonas de la historia), cofres escondidos, rocas para picar, pescar en el lago,
+   gente perdida con misiones, un acertijo de piedras, un jefe errante, fogatas para viajar rápido
+   y un mapa con niebla que se descubre (100% = título).
+   ===================================================================== */
+const VL={W:4200,H:3600,OX:180000,OY:0};
+const vX=x=>x+VL.OX,vY=y=>y+VL.OY;
+// río (con dos puentes) y lago
+const VRIV=[1700,1820],VBR=[[900,1050],[3000,3150]],VLAKE={x:3400,y:2700,rx:380,ry:240};
+const vInRiver=(x,y,m)=>y>VRIV[0]-m&&y<VRIV[1]+m&&!VBR.some(b=>x>b[0]+10&&x<b[1]-10);
+const vInLake=(x,y,m)=>{const dx=(x-VLAKE.x)/(VLAKE.rx+m),dy=(y-VLAKE.y)/(VLAKE.ry+m);return dx*dx+dy*dy<1};
+// lugares fijos
+const VPOI={
+ cave:[{z:1,x:700,y:2700,n:'Cueva del Eco'},{z:2,x:3600,y:1300,n:'Ruinas cantoras'},{z:3,x:600,y:900,n:'Gruta profunda'},{z:4,x:2100,y:200,n:'Trono del Rey Sin Voz'}],
+ fire:[{i:0,x:2100,y:3150,n:'Fogata de la entrada'},{i:1,x:2000,y:1420,n:'Fogata del puente'},{i:2,x:2250,y:520,n:'Fogata de la cima'}],
+ chest:[[300,3300],[1500,2300],[3900,3300],[3900,2000],[1200,1200],[2800,800],[400,300],[3800,300]],
+ rock:[[1000,3000],[1800,2600],[2600,2250],[3300,1500],[1500,700],[2900,420]],
+ pillar:[{s:'⭐',x:1500,y:1100},{s:'🔺',x:1650,y:1020},{s:'🔵',x:1800,y:1100}],
+ fish:{x:2960,y:2700},boss:{x:2100,y:1050},exit:{x:2100,y:3480}};
+const VORD=['⭐','🔺','🔵'];// orden correcto del acertijo
+const VLNPC=[{id:'beto',n:'Beto el pastor',x:2500,y:2900,L:{skin:3,shirt:2,hair:1,hcol:1,acc:'gorra',sex:0,pants:2}},{id:'lila',n:'Lila',x:900,y:1500,L:{skin:1,shirt:4,hair:4,hcol:3,acc:'none',sex:1,pants:3}},{id:'ermi',n:'El Ermitaño',x:3300,y:520,L:{skin:2,shirt:6,hair:5,hcol:5,acc:'lentes',sex:0,pants:0}}];
+const VSHEEP=[[3700,3050],[420,2050],[2650,1300]];
+TOWNS.valle={id:'valle',n:'Valle de los Ecos',ic:'🏞️',OX:VL.OX,OY:0,W:VL.W,H:VL.H,spawn:[2100,3380],ground:['#1f3a2a','#78b86a'],road:['#4a3a2a','#b89a68'],trees:420,wild:1,
+ roads:[[2060,2000,80,1450],[2060,300,80,1400],[300,3000,1800,60],[2140,2350,1300,60]],plaza:null,bld:[],npcs:[],exits:[],
+ blk:(x,y,m)=>vInRiver(x,y,m)||vInLake(x,y,m)||VROCKS().some(r=>Math.hypot(x-r[0],y-r[1])<r[2]+m)};
+let VRK=null;function VROCKS(){if(!VRK){VRK=[];let s=4242;const R=()=>{s=(s*1103515245+12345)>>>0;return s/4294967296};const busy=(x,y)=>[...VPOI.cave,...VPOI.fire,...VLNPC,VPOI.fish,VPOI.boss,VPOI.exit].some(p=>Math.hypot(x-p.x,y-p.y)<160)||VPOI.chest.concat(VPOI.rock).some(p=>Math.hypot(x-p[0],y-p[1])<100)||VPOI.pillar.some(p=>Math.hypot(x-p.x,y-p.y)<120)||vInRiver(x,y,40)||vInLake(x,y,60)||TOWNS.valle.roads.some(r=>x>r[0]-40&&x<r[0]+r[2]+40&&y>r[1]-40&&y<r[1]+r[3]+40);
+ for(let i=0;i<70;i++){const x=150+R()*(VL.W-300),y=150+R()*(VL.H-300);if(!busy(x,y))VRK.push([x,y,16+R()*14])}}return VRK}
+// estado guardado (x3.vl)
+const vlS=()=>{const g=x3();if(!g.vl)g.vl={};return g.vl};
+const vlSave=()=>scheduleSave();
+// ---------- monstruos en el mapa ----------
+const VEN=['eco_lobo','eco_gota','eco_mago'];
+let VG=null;function vGroups(){if(!VG){VG=[];let s=777;const R=()=>{s=(s*1103515245+12345)>>>0;return s/4294967296};
+ for(let i=0;i<26;i++){let x,y,k=0;do{x=200+R()*(VL.W-400);y=200+R()*(VL.H-500);k++}while(k<40&&(!TOWNS.valle.blk(x,y,40)===false||Math.hypot(x-VPOI.exit.x,y-VPOI.exit.y)<500||VPOI.fire.some(f=>Math.hypot(x-f.x,y-f.y)<260)));
+  const n=1+Math.floor(R()*3),ty=[];for(let j=0;j<n;j++)ty.push(VEN[Math.floor(R()*VEN.length)]);VG.push({i,x,y,hx:x,hy:y,tx:x,ty:y,ks:ty,ag:R()<.45,night:R()<.2,dead:0,w:0,dir:1,mov:0})}}return VG}
+const vgOn=g=>!g.dead||Date.now()>g.dead;
+function vgVisible(g){return vgOn(g)&&(!g.night||LIGHT<.45)}
+let VFIGHT=null;
+function vFight(g){if(DG||M.classList.contains('on'))return;VFIGHT=g;const lv=rp().lvl,boss=g.boss;
+ const D={id:'vf_'+(boss?'boss':g.i),n:boss?'🔊 El Eco Errante':'🏞️ Pelea en el valle',lvl:boss?52:48,en:boss?['eco_lobo']:g.ks,boss:boss?'eco_errante':null,field:1,fe:boss?['eco_errante']:g.ks.concat(g.ks.length<3&&lv>55?[g.ks[0]]:[]),
+  floor:['#2f4a3e','#355245'],wall:'#13231c',light:'170,255,220',coins:[20,40],noRewardDung:1};
+ snd(330,.12);setTimeout(()=>snd(220,.15),120);startRun(D)}
+{const _sp=spawnRoom;spawnRoom=function(){const d=DG,D=d&&d.D;if(!D||!D.field)return _sp.apply(this,arguments);d.rooms=1;d.room=0;d.doorOpen=false;d.exitConfirm=0;d.shots=[];d.pud=[];d.emet=[];
+ const L=D.fe;L.forEach((k,i)=>addEnemy(k,d.AW*(.25+.5*(i+1)/(L.length+1)),160+Math.random()*120,1,D.boss?0:1));msg(D.boss?'🔊 ¡El Eco Errante!':'⚔️ ¡Te atacaron!');try{setMusic(D.boss?'boss':'dungeon')}catch(_){}$('#dg-info').textContent=D.boss?'Jefe errante':'Pelea en el valle'}}
+// al ganar: el grupo desaparece un rato
+{const _er2=endRun;endRun=function(why){const d=DG;const r=_er2.apply(this,arguments);try{if(d&&d.D&&d.D.field&&VFIGHT){if(why==='win'){VFIGHT.dead=Date.now()+(VFIGHT.boss?25*60e3:150e3);if(VFIGHT.boss){const v=vlS();v.bk=(v.bk|0)+1;vlSave()}}else VFIGHT.dead=Date.now()+8000;VFIGHT=null}}catch(_){}return r}}
+// jefe errante: aparece 10 de cada 30 minutos
+const VBOSS={boss:1,x:VPOI.boss.x,y:VPOI.boss.y,dead:0};
+const vBossUp=()=>(Date.now()/60e3)%30<10&&vgOn(VBOSS);
+if(EN.rey_eco&&!EN.eco_errante){EN.eco_errante=Object.assign({},EN.rey_eco,{n:'El Eco Errante',hp:Math.round(EN.rey_eco.hp*.45),xp:Math.round(EN.rey_eco.xp*.5),drop:[['eco_v',3],['sello',.5],['gema',1]]});if(MONX.rey_eco)MONX.eco_errante=MONX.rey_eco}
+// ---------- niebla del mapa (celdas de 300) ----------
+const VC=300,VCOLS=Math.ceil(VL.W/VC),VROWS=Math.ceil(VL.H/VC);
+function vfog(){const v=vlS();if(!v.f||v.f.length!==VCOLS*VROWS)v.f='0'.repeat(VCOLS*VROWS);return v.f}
+function vfogMark(lx,ly){const f=vfog();let a=f.split(''),ch=0;const cx=Math.floor(lx/VC),cy=Math.floor(ly/VC);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const x=cx+i,y=cy+j;if(x<0||y<0||x>=VCOLS||y>=VROWS)continue;const k=y*VCOLS+x;if(a[k]==='0'){a[k]='1';ch=1}}
+ if(ch){vlS().f=a.join('');vlSave();const p=vPct();if(p>=100&&!vlS().fr){vlS().fr=1;const c=earnR(lvC(1500),1);addXP(lvX(2000),1);vlSave();setTimeout(()=>{open('<div style="text-align:center"><div style="font-size:56px">🗺️</div><h2>¡Exploraste todo el Valle!</h2><p>+'+c+' monedas · +'+lvX(2000)+' XP · 🏷️ Título “Explorador del Valle”</p></div>');achCheck()},400)}}}
+const vPct=()=>{const f=vfog();return Math.round(100*(f.split('1').length-1)/f.length)};
+ACH.push(['expl_valle','Explorador del Valle','Descubre el 100% del mapa del Valle de los Ecos',s=>!!((PG().x3||{}).vl||{}).fr,'🗺️ Explorador del Valle']);
+// ---------- dibujo ----------
+function vlUnder(c,Lk){const OX=VL.OX;// río, puentes y lago
+ c.fillStyle=mixC('#123a5a','#4fa8e8',Lk);c.fillRect(OX,VRIV[0],VL.W,VRIV[1]-VRIV[0]);c.fillStyle='rgba(255,255,255,.16)';for(let i=0;i<30;i++){const x=OX+((i*157+T*40)%VL.W);c.fillRect(x,VRIV[0]+20+(i%4)*24,26,3)}
+ VBR.forEach(b=>{c.fillStyle=mixC('#4a3020','#a07850',Lk);c.fillRect(OX+b[0],VRIV[0]-14,b[1]-b[0],VRIV[1]-VRIV[0]+28);c.fillStyle='rgba(0,0,0,.18)';for(let y=VRIV[0]-14;y<VRIV[1]+14;y+=16)c.fillRect(OX+b[0],y,b[1]-b[0],3);c.fillStyle='#6b4a3a';c.fillRect(OX+b[0],VRIV[0]-14,6,VRIV[1]-VRIV[0]+28);c.fillRect(OX+b[1]-6,VRIV[0]-14,6,VRIV[1]-VRIV[0]+28)});
+ c.fillStyle=mixC('#123a5a','#4fa8e8',Lk);c.beginPath();c.ellipse(OX+VLAKE.x,VLAKE.y,VLAKE.rx,VLAKE.ry,0,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=3;c.beginPath();c.ellipse(OX+VLAKE.x,VLAKE.y,VLAKE.rx-6,VLAKE.ry-6,0,0,7);c.stroke();
+ // parches de pasto oscuro
+ c.fillStyle='rgba(20,60,30,.18)';for(let i=0;i<40;i++){const x=OX+((i*733)%VL.W),y=(i*491)%VL.H;if(vis(x,y,300)){c.beginPath();c.ellipse(x,y,160,90,i,0,7);c.fill()}}
+ for(let i=0;i<900;i++){const x=OX+((i*977)%VL.W),y=(i*613)%VL.H;if(!vis(x,y,40)||vInRiver(x-OX,y,10)||vInLake(x-OX,y,10))continue;if(i%3){c.strokeStyle=mixC('#2a4a2a','#5a9a4a',Lk);c.lineWidth=2;c.beginPath();const sw=Math.sin(T*2+i)*2;c.moveTo(x,y);c.lineTo(x-4+sw,y-10);c.moveTo(x,y);c.lineTo(x+sw,y-13);c.moveTo(x,y);c.lineTo(x+4+sw,y-9);c.stroke()}else{c.fillStyle=['#ff7ad8','#ffd84d','#fff','#9fd8ff'][i%4];c.beginPath();c.arc(x,y-4,3,0,7);c.fill()}}}
+function vlEnts(c,ents){const OX=VL.OX,v=vlS(),q=curQ(),qo=q&&!q.ok&&ARCS[q.a].ch[q.i].obj,nextZ=wdSt('valle')+1;
+ VROCKS().forEach(r=>{const x=OX+r[0];if(vis(x,r[1]))ents.push([r[1],()=>{c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x+4,r[1]+4,r[2]+4,r[2]*.5,0,0,7);c.fill();c.fillStyle='#8a8a9a';c.beginPath();c.ellipse(x,r[1]-r[2]*.4,r[2],r[2]*.8,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.ellipse(x-r[2]*.3,r[1]-r[2]*.7,r[2]*.4,r[2]*.25,0,0,7);c.fill()}])});
+ VPOI.cave.forEach(p=>{const x=OX+p.x;if(!vis(x,p.y,200))return;const open_=(wdOpen(WN('valle'))||wdSt('valle')>0)&&p.z<=wdSt('valle')+1,done=wdSt('valle')>=p.z;ents.push([p.y,()=>{c.save();c.fillStyle='#4a4058';c.beginPath();c.ellipse(x,p.y-30,80,60,0,Math.PI,0);c.fill();c.fillStyle='#1a1424';c.beginPath();c.ellipse(x,p.y-24,42,36,0,Math.PI,0);c.fill();
+  c.font='800 12px Poppins,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.7)';const t=(p.z<4?'🕳️ ':'👑 ')+p.n+(done?' ✅':open_?'':' 🔒');c.strokeText(t,x,p.y-100);c.fillStyle='#fff';c.fillText(t,x,p.y-100);
+  if(qo&&qo.w==='valle'&&p.z===nextZ){c.font='28px sans-serif';c.fillText('📍',x,p.y-122+Math.sin(T*5)*5)}c.restore()}])});
+ VPOI.fire.forEach(f=>{const x=OX+f.x;if(!vis(x,f.y,200))return;const on=(v.cf||[]).includes(f.i);ents.push([f.y,()=>{c.save();c.fillStyle='#5a3a2a';c.fillRect(x-18,f.y-6,36,8);c.fillRect(x-6,f.y-14,12,22);if(on){for(let i=0;i<3;i++){c.fillStyle=['#ff4f1f','#ff9f1c','#ffe14d'][i];c.beginPath();c.ellipse(x,f.y-14-i*6,12-i*3,18-i*4+Math.sin(T*9+i)*3,0,0,7);c.fill()}c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,f.y-16,4,x,f.y-16,120);g.addColorStop(0,'rgba(255,160,60,.35)');g.addColorStop(1,'rgba(255,160,60,0)');c.fillStyle=g;c.fillRect(x-120,f.y-136,240,240);c.globalCompositeOperation='source-over'}
+  c.font='800 11px Poppins,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.7)';const t='🔥 '+f.n+(on?'':' (apagada)');c.strokeText(t,x,f.y-46);c.fillStyle='#fff';c.fillText(t,x,f.y-46);c.restore()}])});
+ VPOI.chest.forEach((p,i)=>{if((v.ch||[]).includes(i))return;const x=OX+p[0];if(vis(x,p[1]))ents.push([p[1],()=>{c.fillStyle='#8a5a2a';c.fillRect(x-14,p[1]-18,28,18);c.fillStyle='#c9a227';c.fillRect(x-14,p[1]-20,28,5);c.fillRect(x-3,p[1]-14,6,6);c.globalAlpha=.6+.4*Math.sin(T*4+i);c.fillStyle='#fff';c.beginPath();c.arc(x+10,p[1]-26,2,0,7);c.fill();c.globalAlpha=1}])});
+ const gd=(v.gr&&v.gr.d===DAYN())?v.gr.k:[];VPOI.rock.forEach((p,i)=>{const x=OX+p[0];if(!vis(x,p[1]))return;const used=gd.includes(i);ents.push([p[1],()=>{c.fillStyle=used?'#6a6a7a':'#5fe0b5';c.beginPath();c.ellipse(x,p[1]-12,22,18,0,0,7);c.fill();c.fillStyle=used?'#4a4a5a':'#3aa080';[[-8,-16],[6,-8],[2,-20]].forEach(([a,b])=>{c.beginPath();c.arc(x+a,p[1]+b,4,0,7);c.fill()})}])});
+ VPOI.pillar.forEach((p,i)=>{const x=OX+p.x;if(!vis(x,p.y))return;ents.push([p.y,()=>{c.fillStyle='#9a92a8';c.fillRect(x-14,p.y-60,28,60);c.fillStyle='#b8b0c8';c.fillRect(x-18,p.y-66,36,8);c.font='20px sans-serif';c.textAlign='center';c.fillText(p.s,x,p.y-30);if((VPZ.s||[]).includes(p.s)){c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,p.y-30,2,x,p.y-30,50);g.addColorStop(0,'rgba(180,255,220,.6)');g.addColorStop(1,'rgba(180,255,220,0)');c.fillStyle=g;c.fillRect(x-50,p.y-80,100,100);c.globalCompositeOperation='source-over'}}])});
+ if(v.pz===1&&!v.pzc){const x=OX+1650;ents.push([1120,()=>{c.fillStyle='#b37bff';c.fillRect(x-16,1098,32,22);c.fillStyle='#ffd84d';c.fillRect(x-16,1096,32,5);c.globalCompositeOperation='lighter';c.fillStyle='rgba(200,150,255,.3)';c.beginPath();c.arc(x,1108,40+Math.sin(T*4)*5,0,7);c.fill();c.globalCompositeOperation='source-over'}])}
+ {const x=OX+VPOI.fish.x;if(vis(x,VPOI.fish.y))ents.push([VPOI.fish.y,()=>{c.fillStyle='#8a6448';c.fillRect(x-10,VPOI.fish.y-20,60,14);c.font='800 11px Poppins,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText('🎣 Lago del Eco',x+20,VPOI.fish.y-30);c.fillStyle='#fff';c.fillText('🎣 Lago del Eco',x+20,VPOI.fish.y-30)}])}
+ {const e=VPOI.exit,x=OX+e.x;if(vis(x,e.y))ents.push([e.y,()=>twnSign(c,{X:x,Y:e.y,n:'🏘️ A Pueblo Esperanza',bus:1,k:'x'},TOWNS.pueblo,false)])}
+ VLNPC.forEach(n=>{const x=OX+n.x;if(!vis(x,n.y))return;ents.push([n.y,()=>{drawChar(c,x,n.y,1,n.L,T*.8+n.x,0,1,n.n,0);const m=vNpcMark(n.id);if(m){c.font='24px sans-serif';c.textAlign='center';c.fillText(m,x,n.y-96+Math.sin(T*4)*4)}if(n.say&&Date.now()-n.say.t<4000)twnBubble(c,x,n.y-84,n.say.m)}])});
+ if((v.sh|0)===1)VSHEEP.forEach((p,i)=>{if((v.shg||[]).includes(i))return;const x=OX+p[0];if(vis(x,p[1]))ents.push([p[1],()=>{c.fillStyle='#f4f4f4';c.beginPath();c.ellipse(x,p[1]-12,18,12,0,0,7);c.fill();c.fillStyle='#2a2a2a';c.beginPath();c.ellipse(x+14,p[1]-16,7,6,0,0,7);c.fill();c.fillRect(x-10,p[1]-4,3,6);c.fillRect(x+6,p[1]-4,3,6);c.font='16px sans-serif';c.textAlign='center';c.fillText('❓',x,p[1]-34+Math.sin(T*4+i)*3)}])});
+ vGroups().forEach(g=>{if(!vgVisible(g))return;const x=OX+g.x;if(!vis(x,g.y))return;ents.push([g.y,()=>vgDraw(c,g,x)])});
+ if(vBossUp()){const x=OX+VBOSS.x;if(vis(x,VBOSS.y,250))ents.push([VBOSS.y,()=>{vgDraw(c,{ks:['eco_errante'],y:VBOSS.y,dir:1,boss:1},x);c.font='800 13px Poppins,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText('🔊 El Eco Errante',x,VBOSS.y-96);c.fillStyle='#ffd84d';c.fillText('🔊 El Eco Errante',x,VBOSS.y-96)}])}}
+function vgDraw(c,g,x){g.ks.forEach((k,j)=>{const E=EN[k];if(!E)return;const ox=(j-(g.ty.length-1)/2)*34,e={k,x:x+ox,y:g.y-(E.r||20),r:(E.r||20)*(g.boss?1.4:.9),hit:0},bob=Math.sin(T*4+j+g.y)*2;c.save();c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(e.x,g.y,e.r,e.r*.35,0,0,7);c.fill();
+ let ok=false;try{ok=monDraw(c,e,E,T,bob)}catch(_){ok=false}if(!ok){c.fillStyle=E.col||'#8a5cff';c.beginPath();c.ellipse(e.x,e.y+bob,e.r,e.r,0,0,7);c.fill()}c.restore()});
+ if(g.ag&&!g.boss&&Math.hypot(P.x-x,P.y-g.y)<260){c.font='18px sans-serif';c.textAlign='center';c.fillText('❗',x,g.y-62)}}
+// ---------- movimiento de monstruos, peleas por contacto, niebla ----------
+function vlTick(dt){const lx=P.x-VL.OX,ly=P.y;vfogMark(lx,ly);if(DG||M.classList.contains('on'))return;
+ for(const g of vGroups()){if(!vgVisible(g))continue;const d=Math.hypot(lx-g.x,ly-g.y);
+  if(d<44){vFight(g);return}
+  if(g.ag&&d<260){const sp=95*dt,nx=g.x+(lx-g.x)/d*sp,ny=g.y+(ly-g.y)/d*sp;if(!TOWNS.valle.blk(nx,ny,10)){g.x=nx;g.y=ny}g.dir=lx>g.x?1:-1;continue}
+  if(g.w>0){g.w-=dt;continue}const dx=g.tx-g.x,dy=g.ty-g.y,dd=Math.hypot(dx,dy);if(dd<4){g.w=1+Math.random()*3;const a=Math.random()*7,r=Math.random()*160;const tx=g.hx+Math.cos(a)*r,ty=g.hy+Math.sin(a)*r;if(!TOWNS.valle.blk(tx,ty,20)){g.tx=tx;g.ty=ty}continue}
+  const sp=38*dt,nx=g.x+dx/dd*sp,ny=g.y+dy/dd*sp;if(!TOWNS.valle.blk(nx,ny,10)){g.x=nx;g.y=ny}else{g.tx=g.x;g.ty=g.y}}
+ if(vBossUp()&&Math.hypot(lx-VBOSS.x,ly-VBOSS.y)<60){VFIGHT=VBOSS;vFight(VBOSS)}
+ // frases de la gente del valle
+ vlTick.s=(vlTick.s||0)-dt;if(vlTick.s<=0){vlTick.s=8;const n=VLNPC.find(n=>Math.hypot(lx-n.x,ly-n.y)<300);if(n){const L=VTL[n.id];n.say={m:L[Math.floor(Math.random()*L.length)],t:Date.now()}}}}
+const VTL={beto:['¡Ay, mis borregas! Se me escaparon con los ecos…','Si ves una borrega con cara de perdida, es mía.'],lila:['Mi voz se quedó atrapada en el valle… solo me sale cuando hay piedras eco cerca.','¿Me traes 5 Piedras eco? Así puedo volver a cantar.'],
+ ermi:['Las tres piedras cantan en orden: primero la estrella, luego el triángulo y al final el círculo.','El Eco Errante sale cada media hora. Dicen que suelta sellos.','Las fogatas recuerdan a quien las prende. Úsalas para viajar.']};
+function vNpcMark(id){const v=vlS();if(id==='beto'){if(!v.sh)return'❗';if(v.sh===1&&(v.shg||[]).length>=3)return'✅';return''}if(id==='lila'){if(!v.li)return have('eco_v')>=5?'✅':'❗';return''}if(id==='ermi')return v.er?'':'💬';return''}
+// ---------- acciones ----------
+const VPZ={s:[]};
+function vlAct(){const lx=P.x-VL.OX,ly=P.y,v=vlS();let best=null,bd=90;const tryA=(d,a)=>{if(d<bd){bd=d;best=a}};
+ VPOI.cave.forEach(p=>tryA(Math.hypot(lx-p.x,ly-(p.y-10))-25,{id:'vc'+p.z,label:(p.z<4?'🕳️ Entrar: ':'👑 Entrar: ')+p.n,fn:()=>vCave(p)}));
+ VPOI.fire.forEach(f=>tryA(Math.hypot(lx-f.x,ly-f.y),{id:'vf'+f.i,label:(v.cf||[]).includes(f.i)?'🔥 Fogata: viajar':'🔥 Prender la fogata',fn:()=>vFire(f)}));
+ VPOI.chest.forEach((p,i)=>{if(!(v.ch||[]).includes(i))tryA(Math.hypot(lx-p[0],ly-p[1]),{id:'vch'+i,label:'🎁 Abrir cofre',fn:()=>vChest(i)})});
+ VPOI.rock.forEach((p,i)=>tryA(Math.hypot(lx-p[0],ly-p[1]),{id:'vr'+i,label:'⛏️ Picar Piedra eco',fn:()=>vRock(i)}));
+ VPOI.pillar.forEach(p=>tryA(Math.hypot(lx-p.x,ly-p.y),{id:'vp'+p.s,label:'🗿 Tocar la piedra '+p.s,fn:()=>vPillar(p)}));
+ if(v.pz===1&&!v.pzc)tryA(Math.hypot(lx-1650,ly-1110),{id:'vpz',label:'✨ Abrir el cofre secreto',fn:vSecret});
+ tryA(Math.hypot(lx-VPOI.fish.x,ly-VPOI.fish.y),{id:'vfish',label:'🎣 Pescar en el lago',fn:()=>{try{go('pesca')}catch(_){toast('🎣 Pesca en Más → Pesca')}}});
+ tryA(Math.hypot(lx-VPOI.exit.x,ly-VPOI.exit.y),{id:'vexit',label:'🏘️ Volver a Pueblo Esperanza',fn:()=>twnGo('pueblo',[900,170])});
+ VLNPC.forEach(n=>tryA(Math.hypot(lx-n.x,ly-(n.y+10)),{id:'vn'+n.id,label:'💬 Hablar con '+n.n,fn:()=>vTalk(n)}));
+ if(v.sh===1)VSHEEP.forEach((p,i)=>{if(!(v.shg||[]).includes(i))tryA(Math.hypot(lx-p[0],ly-p[1]),{id:'vs'+i,label:'🐑 Agarrar a la borrega',fn:()=>{v.shg=(v.shg||[]).concat([i]);vlSave();snd(880,.1);toast('🐑 ¡Borrega encontrada! ('+v.shg.length+'/3)')}})});
+ return best||liveAct()}
+function vCave(p){const w=WN('valle'),st=wdSt('valle');if(!(wdOpen(w)||st>0)){toast('🔒 '+c2Why(w));return}if(p.z>st+1){toast('🔒 Primero termina: '+VPOI.cave[st].n);return}const D=DUNG.find(d=>d.id==='w_valle_'+p.z);
+ open('<span class="tag">'+(p.z<4?'🕳️':'👑')+' '+esc(p.n).toUpperCase()+'</span><p style="font-size:14px">'+(p.z===4?'El Rey Sin Voz te espera en su trono de piedra.':'Un pasadizo largo con trampas y monstruos dormidos. Al fondo te espera un heraldo del Rey.')+'</p><div class="rk"><b>Nivel recomendado: '+D.lvl+'+</b>'+(st>=p.z?'<div class="soft" style="font-size:12px">✅ Ya la terminaste. Puedes volver por botín.</div>':'')+'</div><button class="btn" id="vc-go" style="width:100%">⚔️ Entrar</button>');$('#vc-go').onclick=()=>startRun(D)}
+function vFire(f){const v=vlS();if(!(v.cf||[]).includes(f.i)){v.cf=(v.cf||[]).concat([f.i]);vlSave();snd(660,.15);toast('🔥 Prendiste la '+f.n+'. Ya puedes viajar aquí desde cualquier fogata.');return}
+ open('<span class="tag">🔥 FOGATA</span><h2 style="margin-top:6px">¿A dónde viajas?</h2><div class="rk">'+VPOI.fire.map(x=>{const on=(v.cf||[]).includes(x.i);return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center;opacity:'+(on?1:.5)+'"><span><b>'+x.n+'</b>'+(x.i===f.i?' <span class="soft">(aquí)</span>':'')+'</span>'+(on&&x.i!==f.i?'<button class="btn" data-vf="'+x.i+'" style="min-height:36px;padding:2px 12px">Ir</button>':on?'':'<span class="soft" style="font-size:12px">🔒 Apagada</span>')+'</div>'}).join('')+'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span><b>🏘️ Pueblo Esperanza</b></span><button class="btn alt" id="vf-pe" style="min-height:36px;padding:2px 12px">Ir</button></div></div><p class="soft" style="font-size:12px">🗺️ Explorado: '+vPct()+'% del valle</p><button class="btn alt" id="vf-map" style="width:100%">🗺️ Ver mapa del valle</button>');
+ document.querySelectorAll('#modal [data-vf]').forEach(b=>b.onclick=()=>{const x=VPOI.fire[+b.dataset.vf];close(true);P.x=VL.OX+x.x;P.y=x.y+40;cam.x=P.x;cam.y=P.y;snd(700,.1)});$('#vf-pe').onclick=()=>twnGo('pueblo',[900,170]);$('#vf-map').onclick=vMap}
+function vChest(i){const v=vlS();if((v.ch||[]).includes(i))return;v.ch=(v.ch||[]).concat([i]);const c=earnR(lvC(180),1);const L=Object.assign({},S.loot||{});L.eco_v=(L.eco_v|0)+3;if(Math.random()<.4)L.gema=(L.gema|0)+1;S.loot=L;vlSave();coin();snd(990,.12);toast('🎁 ¡Cofre! +'+c+' monedas · +3 Piedra eco'+(v.ch.length===VPOI.chest.length?' · ¡Encontraste todos los cofres!':' ('+v.ch.length+'/'+VPOI.chest.length+')'))}
+function vRock(i){const v=vlS();const g=v.gr&&v.gr.d===DAYN()?v.gr:{d:DAYN(),k:[]};if(g.k.includes(i)){toast('⛏️ Esta roca ya está picada. Mañana vuelve a crecer.');return}g.k=g.k.concat([i]);v.gr=g;const L=Object.assign({},S.loot||{});L.eco_v=(L.eco_v|0)+2;S.loot=L;vlSave();snd(300,.08);toast('⛏️ +2 Piedra eco')}
+function vPillar(p){const v=vlS();if(v.pz){toast('🗿 Las piedras ya cantaron su canción.');return}VPZ.s=VPZ.s.concat([p.s]);const k=VPZ.s.length-1;snd(440+k*220,.18);
+ if(VPZ.s[k]!==VORD[k]){setTimeout(()=>{VPZ.s=[];snd(200,.2);toast('🗿 Las piedras se callaron… ese no era el orden.')},300);return}
+ if(VPZ.s.length===3){v.pz=1;vlSave();VPZ.s=[];setTimeout(()=>{snd(1046,.3);toast('✨ ¡Las piedras cantaron! Apareció un cofre secreto entre ellas.')},400)}}
+function vSecret(){const v=vlS();if(v.pzc)return;v.pzc=1;const c=earnR(lvC(800),1);addXP(lvX(1200),1);const L=Object.assign({},S.loot||{});L.sello=(L.sello|0)+1;L.eco_v=(L.eco_v|0)+8;S.loot=L;vlSave();coin();setTimeout(coin,200);open('<div style="text-align:center"><div style="font-size:54px">✨</div><h2>Cofre secreto de las piedras</h2><p>+'+c+' monedas · +'+lvX(1200)+' XP · 🔖 Sello de portal · +8 Piedra eco</p></div>')}
+function vTalk(n){const v=vlS(),L=VTL[n.id];
+ if(n.id==='beto'){if(!v.sh){v.sh=1;vlSave();open('<span class="tag">🐑 BETO EL PASTOR</span><p style="font-size:15px">“¡Ayúdame! Se me perdieron tres borregas en el valle. Una se fue cerca del lago, otra al oeste del río y otra por las ruinas del norte.”</p><button class="btn" id="vb-ok" style="width:100%">Las busco</button>');$('#vb-ok').onclick=close;return}
+  if(v.sh===1&&(v.shg||[]).length>=3){v.sh=2;const c=earnR(lvC(600),1);addXP(lvX(900),1);vlSave();coin();open('<span class="tag">🐑 BETO EL PASTOR</span><p style="font-size:15px">“¡Mis borregas! Gracias, de verdad. Toma, no es mucho pero es de corazón.”</p><p style="text-align:center;font-weight:800">+'+c+' monedas · +'+lvX(900)+' XP</p>');return}
+  if(v.sh===1){toast('🐑 Beto: “Llevas '+(v.shg||[]).length+' de 3 borregas”');return}}
+ if(n.id==='lila'&&!v.li){if(have('eco_v')>=5){payMats({eco_v:5});v.li=1;const c=earnR(lvC(400),1);addXP(lvX(700),1);vlSave();open('<span class="tag">🎤 LILA</span><p style="font-size:15px">“♪ ¡Mi voz volvió! ♪ Gracias… te voy a cantar cada vez que pases.”</p><p style="text-align:center;font-weight:800">+'+c+' monedas · +'+lvX(700)+' XP</p>');return}}
+ if(n.id==='ermi'&&!v.er){v.er=1;vlSave()}
+ n.say={m:L[Math.floor(Math.random()*L.length)],t:Date.now()};snd(700,.05)}
+function vMap(){const v=vlS(),f=vfog();open('<span class="tag">🗺️ MAPA DEL VALLE</span><canvas id="vm-c" width="420" height="360" style="width:100%;border-radius:12px;display:block"></canvas><p class="soft" style="font-size:12.5px;text-align:center">Explorado: <b>'+vPct()+'%</b> · Cofres '+(v.ch||[]).length+'/'+VPOI.chest.length+' · Fogatas '+(v.cf||[]).length+'/3</p>');
+ const cv2=$('#vm-c'),g=cv2.getContext('2d'),sx=420/VL.W,sy=360/VL.H;g.fillStyle='#78b86a';g.fillRect(0,0,420,360);g.fillStyle='#4fa8e8';g.fillRect(0,VRIV[0]*sy,420,(VRIV[1]-VRIV[0])*sy);g.beginPath();g.ellipse(VLAKE.x*sx,VLAKE.y*sy,VLAKE.rx*sx,VLAKE.ry*sy,0,0,7);g.fill();
+ g.font='14px sans-serif';g.textAlign='center';VPOI.cave.forEach(p=>g.fillText(p.z<4?'🕳️':'👑',p.x*sx,p.y*sy));VPOI.fire.forEach(p=>g.fillText('🔥',p.x*sx,p.y*sy));VLNPC.forEach(p=>g.fillText('🙂',p.x*sx,p.y*sy));
+ for(let y=0;y<VROWS;y++)for(let x=0;x<VCOLS;x++)if(f[y*VCOLS+x]==='0'){g.fillStyle='rgba(20,14,30,.92)';g.fillRect(x*VC*sx,y*VC*sy,VC*sx+1,VC*sy+1)}
+ g.fillStyle='#ff4f8a';g.beginPath();g.arc((P.x-VL.OX)*sx,P.y*sy,6,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+// ---------- enganches con el motor de pueblos ----------
+{const _td=twnDeco;twnDeco=function(t,c,ents,Lk){if(t.id==='valle'){vlUnder(c,Lk);vlEnts(c,ents);return}return _td(t,c,ents,Lk)}}
+{const _tt=twnTick;twnTick=function(t,dt){if(t.id==='valle'){try{vlTick(dt)}catch(_){}return}return _tt(t,dt)}}
+{const _ta=twnAct;twnAct=function(t){if(t.id==='valle')return vlAct();return _ta(t)}}
+{const _tx=twnExit;twnExit=function(t,e){if(e&&e.w==='valle'&&t.id==='pueblo'){twnGo('valle');return}return _tx(t,e)}}
+{const _tt2=twnTop;twnTop=function(t,c,nk){if(t.id==='valle'){c.save();c.textAlign='center';c.font='800 12px Poppins,sans-serif';c.restore();return}return _tt2(t,c,nk)}}
+{const _mw2=musWhere;musWhere=function(){const t=(!DG)&&twnCur();if(t&&t.id==='valle')return['valle','birds'];return _mw2.apply(this,arguments)}}
+// botón de mapa mientras estás en el valle
+setInterval(()=>{try{const t=twnCur(),on=t&&t.id==='valle'&&!DG;let b=$('#vl-map');if(on&&!b){b=document.createElement('button');b.id='vl-map';b.style.cssText='position:fixed;right:12px;top:calc(var(--sat,0px) + 150px);z-index:55;border:0;border-radius:14px;padding:6px 10px;font:800 12px Poppins,sans-serif;background:rgba(43,31,61,.9);color:#fff;border:1px solid rgba(255,255,255,.2)';b.onclick=vMap;document.body.append(b)}if(b){b.style.display=on&&!M.classList.contains('on')?'':'none';if(on)b.textContent='🗺️ '+vPct()+'%'}}catch(_){}},1000);
+{const _ge12=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge12(tab,R,lootN);if(tab==='vacio')h+=R('🏞️','Valle de los Ecos (mundo abierto)','Sales por el camino norte de Pueblo Esperanza. Es un mapa enorme: los monstruos pasean (los ❗ te persiguen) y si te tocan, peleas ahí mismo. Hay 4 cuevas y ruinas (las zonas de la historia), 8 cofres escondidos, rocas de Piedra eco que crecen cada día, un lago para pescar, gente con misiones, un acertijo de piedras, el Eco Errante (sale 10 de cada 30 minutos) y fogatas para viajar rápido. Descubre el 100% del mapa para el título Explorador del Valle.');return h}}
