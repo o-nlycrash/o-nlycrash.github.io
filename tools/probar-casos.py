@@ -97,3 +97,18 @@ for nm, t in zip(names, r.get("testResults", [])):
         walk(t.get("expressionReports"))
         for ln in sorted(F)[:14]: print("      L%d: %s" % (ln, F[ln]))
 print("OK %d / %d" % (ok, len(tests)))
+# PERFIL=1: cuántas evaluaciones hubo por línea en los que fallaron (para ver qué se come el límite de 1000)
+import os
+if os.environ.get("PERFIL"):
+    for nm, t in zip(names, r.get("testResults", [])):
+        if t.get("state") == "SUCCESS": continue
+        C = {}
+        def cnt(rs):
+            for e in rs or []:
+                if not isinstance(e, dict): continue
+                ln = e.get("sourcePosition", {}).get("line")
+                if ln: C[ln] = C.get(ln, 0) + max(1, len(e.get("values") or []))
+                cnt(e.get("children") if isinstance(e.get("children"), list) else [])
+        cnt(t.get("expressionReports"))
+        print("PERFIL", nm, "total", sum(C.values()))
+        for ln, c in sorted(C.items(), key=lambda x: -x[1])[:25]: print("   %4d  L%d: %s" % (c, ln, RL[ln - 1].strip()[:110]))
