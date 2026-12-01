@@ -7147,7 +7147,7 @@ const gVec=()=>{try{return !!(QS&&QS.cur)&&qTargets().length>0}catch(_){return f
    ===================================================================== */
 const C2DEF=Date.UTC(2026,11,1,12);// inicio por defecto; el creador lo cambia en Ajustes en vivo
 const c2Start=()=>{const v=+(LV().c2s||0);return v>0?v:C2DEF};
-const c2Week=()=>Math.max(0,Math.floor((Date.now()-c2Start())/(7*864e5)));
+const c2Week=()=>PRV()?9:Math.max(0,Math.floor((Date.now()-c2Start())/(7*864e5)));
 const c2WeekAt=w=>c2Start()+w*7*864e5;
 // ---------- mundos nuevos ----------
 const C2W=[
@@ -7181,7 +7181,7 @@ const C2F={c2_afueras:{n:'🌾 Afueras de Esperanza',lvl:48,en:['eco_lobo','eco_
 for(const id in C2F){const f=C2F[id],w=C2W.find(x=>x.id===f.w);if(!w||!EN[f.boss])continue;DUNG.push({id,n:f.n,lvl:f.lvl,en:f.en,boss:f.boss,floor:w.floor,wall:w.wall,light:w.light,coins:[Math.round(f.lvl*.5),Math.round(f.lvl)],c2:1,farm:1,isla:f.isla});PATHD[id]=Object.assign({z:3},PATHW[f.w])}
 const farmN=id=>{const o=x3().fm||{};return o.d===DAYN()?(o[id]|0):0};
 function farmAdd(id){const g=x3();const o=g.fm&&g.fm.d===DAYN()?Object.assign({},g.fm):{d:DAYN()};o[id]=(o[id]|0)+1;g.fm=o;scheduleSave()}
-{const _sr=startRun;startRun=function(D){if(D&&D.isla&&!nocheOwn()){toast('🏝️ La Isla del Sanatorio es parte de la expansión Turno de Noche');try{openNoche()}catch(_){}return}
+{const _sr=startRun;startRun=function(D){if(D&&D.isla&&!islaOK()){toast('🏝️ La Isla del Sanatorio es parte de la expansión Turno de Noche');try{openNoche()}catch(_){}return}
  if(D&&D.c2&&D.world&&!D.isla&&!wdOpen(WN(D.world))&&!wdSt(D.world)){toast('🔒 '+c2Why(WN(D.world)));return}
  const r=_sr.apply(this,arguments);try{if(DG&&DG.D===D&&D.farm&&!DG.fmChk){DG.fmChk=1;const f=C2F[D.id];farmAdd(D.id);if(farmN(D.id)>f.lim){DG.eLow=1;setTimeout(()=>toast('🌾 Ya farmeaste '+f.lim+' veces hoy aquí: ahora ganas el '+Math.round(ELOWF()*100)+'% del botín. Mañana se reinicia.'),1600)}}}catch(_){}return r}}
 // ---------- armas nuevas (Taller) ----------
@@ -7234,12 +7234,12 @@ ARCK.push('islasan');
 ACH.push(['s_c2','Leyenda de la temporada','Termina el Capítulo 2: Mundo abierto',s=>arcDone('cap2'),'👑 Leyenda de la temporada'],
  ['s_isla','Guardián de la isla','Termina la historia de la Isla del Sanatorio',s=>arcDone('islasan'),'🏝️ Guardián de la isla'],
  ...C2W.map(w=>['w_'+w.id,'Libertador: '+w.n,'Libera '+w.n,s=>wdDone(w.id),'Libertador']));
-{const _cn=chNeed;chNeed=function(a,i){const r=_cn(a,i);if(r)return r;const C=ARCS[a]&&ARCS[a].ch[i];if(!C)return r;
- if(C.dlc&&!nocheOwn())return 'Necesitas la expansión Turno de Noche';
+{const _cn=chNeed;chNeed=function(a,i){if(PRV()&&(a==='cap2'||a==='islasan'))return '';const r=_cn(a,i);if(r)return r;const C=ARCS[a]&&ARCS[a].ch[i];if(!C)return r;
+ if(C.dlc&&!islaOK())return 'Necesitas la expansión Turno de Noche';
  if(C.wk&&c2Week()<C.wk){const d=Math.max(1,Math.ceil((c2WeekAt(C.wk)-Date.now())/864e5));return 'Se abre en '+d+(d===1?' día':' días')}return ''}}
 const cap2Pos=()=>{const q=qOf('cap2');return q?q.i:styI('cap2')};
-function c2Open(w){if(w.isla)return nocheOwn()&&rp().lvl>=w.lvl;return cap2Pos()>=w.ch&&rp().lvl>=w.lvl&&c2Week()>=w.wk}
-function c2Why(w){if(!w)return '';if(w.isla&&!nocheOwn())return 'Necesitas la expansión Turno de Noche';if(!w.isla&&cap2Pos()<w.ch)return 'Avanza en la historia Mundo abierto (capítulo '+(w.ch+1)+')';if(c2Week()<(w.wk||0)){const d=Math.max(1,Math.ceil((c2WeekAt(w.wk)-Date.now())/864e5));return 'Se abre en '+d+(d===1?' día':' días')}if(rp().lvl<w.lvl)return 'Nivel '+w.lvl;return ''}
+function c2Open(w){if(PRV())return true;if(w.isla)return islaOK()&&rp().lvl>=w.lvl;return cap2Pos()>=w.ch&&rp().lvl>=w.lvl&&c2Week()>=w.wk}
+function c2Why(w){if(!w)return '';if(w.isla&&!islaOK())return 'Necesitas la expansión Turno de Noche';if(!w.isla&&cap2Pos()<w.ch)return 'Avanza en la historia Mundo abierto (capítulo '+(w.ch+1)+')';if(c2Week()<(w.wk||0)){const d=Math.max(1,Math.ceil((c2WeekAt(w.wk)-Date.now())/864e5));return 'Se abre en '+d+(d===1?' día':' días')}if(rp().lvl<w.lvl)return 'Nivel '+w.lvl;return ''}
 function wNext(w){const L=WORLDS.filter(x=>!!x.c2===!!w.c2&&!x.isla&&!w.isla);const i=L.indexOf(w);return i>=0?L[i+1]||null:null}
 // textos de las misiones y flecha
 {const _ms=msObj;msObj=function(q){const C=ARCS[q.a].ch[q.i],o=C.obj;
@@ -7251,8 +7251,8 @@ function wNext(w){const L=WORLDS.filter(x=>!!x.c2===!!w.c2&&!x.isla&&!w.isla);co
  if((o.t==='world'||o.t==='zone')&&WN(o.w)&&WN(o.w).c2&&!objDone(o))return[busPos()]}catch(_){}return r}}
 // ---------- 🚌 parada en la plaza ----------
 let BUSP=null;function busPos(){if(!BUSP){let x=CX-330,y=CY+140;if(!okPos(x,y)){const p=freeNear(x,y,160);x=p[0];y=p[1]}BUSP=[x,y]}return BUSP}
-const peOpen=()=>cap2Pos()>=1||rp().lvl>=48&&arcDone('vacio');
-function busDraw(c){const[x,y]=busPos(),on=peOpen()||nocheOwn();c.save();
+const peOpen=()=>PRV()||cap2Pos()>=1||rp().lvl>=48&&arcDone('vacio');
+function busDraw(c){const[x,y]=busPos(),on=peOpen()||islaOK();c.save();
  c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x+40,y+4,90,12,0,0,7);c.fill();
  // camión
  c.fillStyle=on?'#ffb02e':'#8a8296';c.beginPath();c.roundRect(x-10,y-64,120,62,12);c.fill();c.fillStyle='rgba(0,0,0,.15)';c.fillRect(x-10,y-22,120,10);
@@ -7265,7 +7265,7 @@ function busDraw(c){const[x,y]=busPos(),on=peOpen()||nocheOwn();c.save();
 {const _ca3=computeAct;computeAct=function(){const a=_ca3();if(a)return a;if(mode!=='city')return a;const p=busPos();if(Math.hypot(P.x-(p[0]+30),P.y-(p[1]+10))<110)return{id:'bus',label:'🚌 Parada del camión',fn:openBus};return a}}
 function openBus(){open('<span class="tag">🚌 PARADA DEL CAMIÓN</span><h2 style="margin-top:8px">¿A dónde vas?</h2>'
  +'<button class="btn" id="bs-pe" style="width:100%;margin-top:6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;align-items:center"><span style="font-size:30px">🏘️</span><span><b>Pueblo Esperanza</b><div style="font-size:12px;font-weight:500">'+(peOpen()?'Mundos nuevos, encargos y farmeo · gratis':'🔒 Se abre en el Capítulo 2 (termina El Vacío y llega a nivel 45)')+'</div></span></button>'
- +'<button class="btn alt" id="bs-is" style="width:100%;margin-top:8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;align-items:center"><span style="font-size:30px">🏝️</span><span><b>Isla del Sanatorio</b><div class="soft" style="font-size:12px;font-weight:500">'+(nocheOwn()?'Tu expansión Turno de Noche: historia de Fofo, mundo y arma exclusiva':'💎 Parte de la expansión Turno de Noche')+'</div></span></button>');
+ +'<button class="btn alt" id="bs-is" style="width:100%;margin-top:8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;align-items:center"><span style="font-size:30px">🏝️</span><span><b>Isla del Sanatorio</b><div class="soft" style="font-size:12px;font-weight:500">'+(islaOK()?'Tu expansión Turno de Noche: historia de Fofo, mundo y arma exclusiva':'💎 Parte de la expansión Turno de Noche')+'</div></span></button>');
  $('#bs-pe').onclick=openPueblo;$('#bs-is').onclick=openIsla}
 // ---------- 🏘️ Pueblo Esperanza ----------
 function zoneRows(w){const st=wdSt(w.id),ok=wdOpen(w)||st>0;return [1,2,3,4].map(z=>{const D=DUNG.find(d=>d.id==='w_'+w.id+'_'+z),can=ok&&z<=st+1;return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center;opacity:'+(can?1:.5)+'"><span><b>'+(z<4?'Zona '+z:w.fin?'👑 La Reina':'👑 Guardián')+'</b> <span class="soft" style="font-size:12px">nivel '+D.lvl+'+'+(st>=z?' · ✅':'')+'</span></span><button class="btn" data-c2z="'+D.id+'" style="min-height:38px;padding:4px 14px"'+(can?'':' disabled')+'>Entrar</button></div>'}).join('')}
@@ -7289,7 +7289,7 @@ function openPueblo(){if(!peOpen()){toast('🔒 Pueblo Esperanza se abre en el C
  bindZones();$('#pe-x').onclick=close;$('#pe-is').onclick=openIsla;
  document.querySelectorAll('#modal [data-ro]').forEach(b=>b.onclick=()=>{if(!b.disabled)rosaGive(+b.dataset.ro)})}
 // ---------- 🏝️ Isla del Sanatorio (expansión) ----------
-function openIsla(){const own=nocheOwn(),w=C2W.find(x=>x.id==='sanatorio');
+function openIsla(){const own=islaOK(),w=C2W.find(x=>x.id==='sanatorio');
  if(!own){open('<span class="tag">🏝️ ISLA DEL SANATORIO</span><div style="font-size:44px;text-align:center">🏝️🏥🌙</div><h2 style="margin-top:6px;text-align:center">Una isla que no sale en los mapas</h2><p style="font-size:14px">'+esc(w.story)+'</p><div class="rk"><b>Viene con la expansión Turno de Noche:</b><div class="soft" style="font-size:13px;line-height:1.5">🏝️ Historia nueva con Fofo (3 capítulos)<br>🏥 Mundo propio con 4 zonas y El Director<br>🧪 Pabellón de cuarentena para farmear<br>💉 Jeringa gigante: arma exclusiva<br>🏷️ Título “Guardián de la isla”<br>…y todo lo del Turno de Noche (Sanatorio de 5 pisos, Linterna sagrada, Bisturí maldito…)</div></div><button class="btn" id="is-b" style="width:100%">🔦 Ver la expansión</button><button class="btn alt" id="is-x" style="width:100%;margin-top:6px">Volver</button>');$('#is-b').onclick=()=>openNoche();$('#is-x').onclick=openBus;return}
  const g=x3();if(!g.iv){g.iv=1;scheduleSave()}const q=qOf('islasan');
  open('<span class="tag">🏝️ ISLA DEL SANATORIO</span><div style="font-size:34px;text-align:center">🌊🏝️🏥🌙</div><h2 style="margin-top:4px;text-align:center">La isla de la expansión</h2>'
@@ -7443,13 +7443,13 @@ function openRosa(m){const done=rosaDone(),R=rosaToday();open('<span class="tag"
  document.querySelectorAll('#modal [data-ro]').forEach(b=>b.onclick=()=>{if(b.disabled)return;rosaGive(+b.dataset.ro);openRosa('¡Gracias, mijo!')})}
 function openTomas(m){open('<span class="tag">🔨 TOMÁS EL HERRERO</span><p style="font-size:15px">“'+esc(m)+'”</p><div class="rk">'+['c_eco','c_coral','c_celeste'].map(k=>'<div style="margin:3px 0"><b>⚔️ '+WEAP[k][0]+'</b> <span class="soft" style="font-size:12px">nivel '+WEAP[k].lvl+'</span><div class="soft" style="font-size:12px">'+Object.entries(CRAFT_W[k]).map(([mm,n])=>(have(mm)>=n?'✅ ':'')+n+' '+esc(LOOT[mm][0])).join(', ')+' + '+WEAP[k][1].toLocaleString('es-MX')+' 🪙</div></div>').join('')+'</div><button class="btn" id="tm-t" style="width:100%">🔨 Forjar en el Taller</button>');$('#tm-t').onclick=()=>{try{openCraft('w')}catch(_){go('taller')}}}
 // viajar y regresar
-function twnGo(id,at){const t=TOWNS[id];if(!t)return;if(MS){toast('Termina tu turno de trabajo antes de viajar');return}if(id==='pueblo'&&!peOpen()){toast('🔒 Pueblo Esperanza se abre en el Capítulo 2');return}if(id==='isla'&&!nocheOwn()){openIsla();return}if(id==='valle'&&!(wdOpen(WN('valle'))||wdSt('valle')>0)){toast('🔒 '+c2Why(WN('valle')));return}
+function twnGo(id,at){const t=TOWNS[id];if(!t)return;if(MS){toast('Termina tu turno de trabajo antes de viajar');return}if(id==='pueblo'&&!peOpen()){toast('🔒 Pueblo Esperanza se abre en el Capítulo 2');return}if(id==='isla'&&!islaOK()){openIsla();return}if(id==='valle'&&!(wdOpen(WN('valle'))||wdSt('valle')>0)){toast('🔒 '+c2Why(WN('valle')));return}
  close(true);twnSolid(t);const g=x3();if(id==='pueblo'&&!g.pv){g.pv=1;scheduleSave()}if(id==='isla'&&!g.iv){g.iv=1;scheduleSave()}
  const sp=at||t.spawn;P.x=t.OX+sp[0];P.y=t.OY+sp[1];cam.x=P.x;cam.y=P.y-60;P.mov=0;twnDraw.t=Date.now();snd(523,.1);setTimeout(()=>snd(784,.15),150);try{livePublish(true)}catch(_){}}
 function twnLeave(){const b=busPos();close(true);P.x=b[0]+40;P.y=b[1]+80;cam.x=P.x;cam.y=P.y;P.mov=0;toast('🏙️ De vuelta en la ciudad');try{livePublish(true)}catch(_){}}
 // el camión ahora te lleva caminando al pueblo / isla
 openPueblo=function(){if(!peOpen()){toast('🔒 Pueblo Esperanza se abre en el Capítulo 2 (termina El Vacío y llega a nivel 45)');return}twnGo('pueblo')};
-{const _oi=openIsla;openIsla=function(){if(nocheOwn()){twnGo('isla');return}return _oi.apply(this,arguments)}}
+{const _oi=openIsla;openIsla=function(){if(islaOK()){twnGo('isla');return}return _oi.apply(this,arguments)}}
 // enganches con el juego
 {const _dr=draw;draw=function(){const t=twnCur();if(t){const mi=$('#mini');if(mi&&mi.style.display!=='none'){mi.dataset.tw=1;mi.style.display='none'}twnDraw(t);return}const mi=$('#mini');if(mi&&mi.dataset.tw){delete mi.dataset.tw;mi.style.display=''}return _dr()}}
 {const _ca5=computeAct;computeAct=function(){const t=twnCur();if(t)return twnAct(t);return _ca5()}}
@@ -7688,3 +7688,61 @@ function vMap(){const v=vlS(),f=vfog();open('<span class="tag">🗺️ MAPA DEL 
 // botón de mapa mientras estás en el valle
 setInterval(()=>{try{const t=twnCur(),on=t&&t.id==='valle'&&!DG;let b=$('#vl-map');if(on&&!b){b=document.createElement('button');b.id='vl-map';b.style.cssText='position:fixed;right:12px;top:calc(var(--sat,0px) + 150px);z-index:55;border:0;border-radius:14px;padding:6px 10px;font:800 12px Poppins,sans-serif;background:rgba(43,31,61,.9);color:#fff;border:1px solid rgba(255,255,255,.2)';b.onclick=vMap;document.body.append(b)}if(b){b.style.display=on&&!M.classList.contains('on')?'':'none';if(on)b.textContent='🗺️ '+vPct()+'%'}}catch(_){}},1000);
 {const _ge12=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge12(tab,R,lootN);if(tab==='vacio')h+=R('🏞️','Valle de los Ecos (mundo abierto)','Sales por el camino norte de Pueblo Esperanza. Es un mapa enorme: los monstruos pasean (los ❗ te persiguen) y si te tocan, peleas ahí mismo. Hay 4 cuevas y ruinas (las zonas de la historia), 8 cofres escondidos, rocas de Piedra eco que crecen cada día, un lago para pescar, gente con misiones, un acertijo de piedras, el Eco Errante (sale 10 de cada 30 minutos) y fogatas para viajar rápido. Descubre el 100% del mapa para el título Explorador del Valle.');return h}}
+/* ---------- PRUEBA: casas y tiendas con más detalle (mismo estilo plano) ---------- */
+var HDV=window.__hdv??1;
+function shd(c,x,y,w,h,r){c.fillStyle='rgba(0,0,0,.26)';rr(c,x+8,y+10,w,h,r);c.fill()}
+function hdHouse(c,h){const own=PL[h.id],mine=S.plot===h.id,b=h.bar|0,L=LIGHT,night=L<=.55;
+ const wall=own?['#ffe0d2','#efe0ff','#d8ecff','#f2e2cc'][b]:'#d6cfe0',roof=own?['#c8473a','#2b2340','#3a6a9a','#8a4a2a'][b]:'#7a7088';
+ shd(c,h.x,h.y,h.w,h.h,8);
+ // pared con textura por barrio
+ c.fillStyle=wall;rr(c,h.x,h.y,h.w,h.h,8);c.fill();c.save();c.beginPath();rr(c,h.x,h.y,h.w,h.h,8);c.clip();
+ if(b===2){c.fillStyle='rgba(0,0,0,.07)';for(let y=h.y+h.h*.4;y<h.y+h.h;y+=9)c.fillRect(h.x,y,h.w,2)}// madera
+ else if(b===3){c.fillStyle='rgba(120,40,20,.12)';for(let y=h.y+h.h*.4,r=0;y<h.y+h.h;y+=8,r++)for(let x=h.x+(r%2?0:9);x<h.x+h.w;x+=18)c.fillRect(x,y,16,6)}// ladrillo
+ c.fillStyle='rgba(0,0,0,.1)';c.fillRect(h.x+h.w*.64,h.y,h.w*.36,h.h);c.restore();
+ // techo
+ c.fillStyle=roof;rr(c,h.x-5,h.y-8,h.w+10,h.h*.44,8);c.fill();
+ if(b===1){c.fillStyle=own?'#ff4fd8':'#9a92a8';c.fillRect(h.x-5,h.y+h.h*.44-12,h.w+10,4);c.globalAlpha=night?.9:.5;c.fillStyle='#4ff0ff';c.fillRect(h.x-5,h.y-8,h.w+10,3);c.globalAlpha=1}
+ else{c.fillStyle='rgba(0,0,0,.16)';for(let y=h.y-2;y<h.y+h.h*.44-12;y+=8)for(let x=h.x-2+((y/8|0)%2?6:0);x<h.x+h.w;x+=12){c.beginPath();c.arc(x+6,y+6,5,0,Math.PI);c.fill()}}
+ c.fillStyle='rgba(255,255,255,.2)';rr(c,h.x-5,h.y-8,h.w+10,4,3);c.fill();
+ // chimenea con humo
+ if(b!==1){const cx2=h.x+h.w*.78,cy2=h.y-18;c.fillStyle=own?'#7a4a3a':'#6a6078';c.fillRect(cx2,cy2,12,18);c.fillStyle='rgba(0,0,0,.2)';c.fillRect(cx2,cy2,12,3);if(own){c.fillStyle='rgba(220,220,230,.5)';for(let i=0;i<3;i++){const k=(T*.6+i/3+(h.x%7)/7)%1;c.beginPath();c.arc(cx2+6+Math.sin(k*6)*4,cy2-6-k*30,4+k*6,0,7);c.globalAlpha=.6*(1-k);c.fill()}c.globalAlpha=1}}
+ // ventanas con marco y cortinas
+ const nw=h.win||2,ww=(h.w-24)/nw-8,wy=h.y+h.h*.52,wh=h.h*.24;
+ for(let i=0;i<nw;i++){const wx=h.x+12+i*((h.w-24)/nw);const lit=own&&night&&(i+Math.floor(T*.15+h.x))%4;c.fillStyle='#f4f0ea';rr(c,wx-2,wy-2,ww+4,wh+4,3);c.fill();c.fillStyle=lit?'#ffd77a':night?'#3a3050':'#bfe0ff';rr(c,wx,wy,ww,wh,2);c.fill();
+  c.fillStyle=own?['#ff8a7a','#b37bff','#59a7ff','#5fbf6a'][b]:'#9a92a8';c.globalAlpha=.85;c.beginPath();c.moveTo(wx,wy);c.lineTo(wx+ww*.32,wy);c.lineTo(wx,wy+wh*.8);c.fill();c.beginPath();c.moveTo(wx+ww,wy);c.lineTo(wx+ww*.68,wy);c.lineTo(wx+ww,wy+wh*.8);c.fill();c.globalAlpha=1;
+  c.fillStyle='rgba(255,255,255,.9)';c.fillRect(wx+ww/2-1,wy,2,wh);c.fillStyle='#8a5a3a';c.fillRect(wx-3,wy+wh+2,ww+6,4)}
+ // puerta con escalón, foco y manija
+ const dx=h.door[0];c.fillStyle='#bfb6c8';c.fillRect(dx-16,h.y+h.h-3,32,5);c.fillStyle=own?['#7a3a2a','#3a2a5a','#2a4a6a','#5a3a1a'][b]:'#4a2a3a';rr(c,dx-11,h.y+h.h-27,22,25,5);c.fill();c.fillStyle='#ffd84d';c.beginPath();c.arc(dx+6,h.y+h.h-14,1.8,0,7);c.fill();
+ c.fillStyle=night?'#ffe9a0':'#e8e0d0';c.beginPath();c.arc(dx,h.y+h.h-33,3,0,7);c.fill();if(night){c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,220,140,.25)';c.beginPath();c.arc(dx,h.y+h.h-30,20,0,7);c.fill();c.globalCompositeOperation='source-over'}
+ // buzón y macetas
+ if(own){c.fillStyle='#6b4a3a';c.fillRect(h.x+6,h.y+h.h-12,3,14);c.fillStyle=['#d4202a','#4ff0ff','#2b6bff','#2f8a4a'][b];rr(c,h.x+1,h.y+h.h-20,13,9,3);c.fill();
+  [[dx-22,0],[dx+22,1]].forEach(([px,k])=>{c.fillStyle='#b5562a';c.fillRect(px-5,h.y+h.h-8,10,8);c.fillStyle='#3f8a5c';c.beginPath();c.arc(px,h.y+h.h-11,6,0,7);c.fill();c.fillStyle=k?'#ffd84d':'#ff5d8a';c.beginPath();c.arc(px+2,h.y+h.h-13,2.2,0,7);c.fill()})}
+ if(typeof fires!=='undefined'&&fires&&fires.some(f=>f.h===h&&f.hp>0))return;
+ if(mine)label(c,'🏠 TU CASA',h.x+h.w/2,h.y-20,13,'rgba(255,93,93,.95)');else if(own)label(c,own.name,h.x+h.w/2,h.y-20,12);
+ else{c.fillStyle='#fff6d0';rr(c,h.x+h.w-34,h.y+h.h-2,32,16,4);c.fill();c.fillStyle='#1c1328';c.font='800 9px Poppins,sans-serif';c.textAlign='center';c.fillText('LIBRE',h.x+h.w-18,h.y+h.h+9)}}
+const SHOPX={panaderia:['🥖','🥐','🍞'],gym:['🏋️','🥊','🏃'],pizzeria:['🍕','🥤','🍕'],kiosko:['📰','🍬','🧃'],shop:['👕','🎩','👟'],joyeria:['💍','💎','👑'],armory:['🗡️','🛡️','🏹'],retos:['🕹️','🎮','👾'],hospital:['💊','🩺','❤️'],lab:['🧪','⚗️','🔬'],comisaria:['🚓','👮','📋'],bomberos:['🚒','🧯','🔥'],empleo:['💼','📋','✏️'],dungeon:['⚔️','💀','🗝️'],vote:['🗳️','📢','⭐']};
+function hdBld(c,b){if(b.board||b.k==='guarida')return false;const night=LIGHT<=.55;shd(c,b.x,b.y,b.w,b.h,10);
+ c.fillStyle=b.c;rr(c,b.x,b.y,b.w,b.h,10);c.fill();c.save();c.beginPath();rr(c,b.x,b.y,b.w,b.h,10);c.clip();c.fillStyle='rgba(255,255,255,.07)';for(let x=b.x+8;x<b.x+b.w;x+=16)c.fillRect(x,b.y+30,2,b.h);c.fillStyle='rgba(0,0,0,.1)';c.fillRect(b.x+b.w*.68,b.y,b.w*.32,b.h);c.restore();
+ // cornisa y techo
+ c.fillStyle=b.r;rr(c,b.x-7,b.y-12,b.w+14,30,8);c.fill();c.fillStyle='rgba(255,255,255,.2)';c.fillRect(b.x-7,b.y-12,b.w+14,4);c.fillStyle='rgba(0,0,0,.15)';for(let x=b.x;x<b.x+b.w;x+=14)c.fillRect(x,b.y+14,8,5);
+ // aparadores
+ const wy=b.y+34,wh=Math.min(36,b.h*.3),items=SHOPX[b.k]||[b.ic||'⭐'];[[b.x+12,b.door[0]-24-(b.x+12)],[b.door[0]+24,b.x+b.w-12-(b.door[0]+24)]].forEach(([wx,ww],j)=>{if(ww<20)return;c.fillStyle='#f4f0ea';rr(c,wx-2,wy-2,ww+4,wh+4,4);c.fill();c.fillStyle=night?'#ffd77a':'#cfe8ff';rr(c,wx,wy,ww,wh,3);c.fill();c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.moveTo(wx+4,wy+wh);c.lineTo(wx+ww*.4,wy);c.lineTo(wx+ww*.55,wy);c.lineTo(wx+14,wy+wh);c.fill();
+  c.font='16px sans-serif';c.textAlign='center';for(let i=0;i<Math.max(1,Math.floor(ww/28));i++)c.fillText(items[(i+j)%items.length],wx+14+i*28,wy+wh-6)});
+ // toldo de rayas sobre la puerta
+ const aw=Math.min(b.w-20,120),ax=b.door[0]-aw/2,ay=b.y+b.h-62;for(let i=0;i<8;i++){c.fillStyle=i%2?'#fff':b.r;c.fillRect(ax+i*aw/8,ay,aw/8+.5,14)}for(let i=0;i<8;i++){c.fillStyle=i%2?'#fff':b.r;c.beginPath();c.arc(ax+i*aw/8+aw/16,ay+14,aw/16,0,Math.PI);c.fill()}
+ // puerta de vidrio
+ c.fillStyle='#4a2a3a';rr(c,b.door[0]-16,b.y+b.h-40,32,40,5);c.fill();c.fillStyle=night?'rgba(255,215,120,.85)':'rgba(190,225,255,.8)';rr(c,b.door[0]-12,b.y+b.h-36,24,22,3);c.fill();c.fillStyle='#ffd84d';c.fillRect(b.door[0]+8,b.y+b.h-14,3,3);
+ // letrero colgante con el ícono
+ if(b.ic){const sx=b.x+b.w-22,sy=b.y+30;c.strokeStyle='#3a3048';c.lineWidth=2;c.beginPath();c.moveTo(sx,sy-6);c.lineTo(sx+16,sy-6);c.stroke();c.fillStyle='#fff6d0';rr(c,sx+4,sy-2,26,24,5);c.fill();c.font='15px sans-serif';c.textAlign='center';c.fillText(b.ic,sx+17,sy+16)}
+ // macetas y banca
+ [[b.x+8],[b.x+b.w-18]].forEach(([px])=>{c.fillStyle='#b5562a';c.fillRect(px,b.y+b.h-10,10,10);c.fillStyle='#3f8a5c';c.beginPath();c.arc(px+5,b.y+b.h-13,7,0,7);c.fill()});
+ const jb=JOBS&&Object.entries(JOBS).find(j=>j[1].place===b.k);label(c,b.n,b.x+b.w/2,b.y-23,15,jb&&S.job===jb[0]?'rgba(255,93,93,.95)':null);return true}
+{const _dh2=drawHouse;drawHouse=function(c,h){if(!HDV)return _dh2(c,h);hdHouse(c,h);if(xmOn()&&PL[h.id]){try{xmSnowCap(c,h.x-5,h.y-12,h.w+10);xmLights(c,h.x,h.x+h.w,h.y+h.h*.44-4,h.x|0)}catch(_){}}}}
+{const _bd2=bld;bld=function(c,b){if(!HDV||twnCur())return _bd2(c,b);if(!hdBld(c,b))return _bd2(c,b);if(xmOn()){try{xmSnowCap(c,b.x-7,b.y-16,b.w+14);xmLights(c,b.x-4,b.x+b.w+4,b.y+18,b.x|0);if(b.door)xmWreath(c,b.door[0],b.y+b.h-52)}catch(_){}}}}
+
+/* ---------- versión de prueba (o-nlycrash.github.io/prueba/) ----------
+   Solo el creador puede jugarla. Para probar todo sin esperar, ahí se abren todos los capítulos y lugares del Capítulo 2. */
+function PRV(){try{return !!window.__preview&&typeof isMe==='function'&&isMe()}catch(_){return false}}
+function islaOK(){return PRV()||nocheOwn()}
+if(window.__preview){const iv=setInterval(()=>{try{if(!uid)return;if(!isMe()){clearInterval(iv);document.body.innerHTML='<div style="font:700 18px Poppins,sans-serif;color:#fff;text-align:center;padding:40px">🔧 Esta es la versión de prueba del creador.<br><br><a href="../" style="color:#ffc94d">Ir a Ciudad OnlyCrash</a></div>';setTimeout(()=>location.href='../',2500);return}
+ clearInterval(iv);setTimeout(()=>toast('🔧 VERSIÓN DE PRUEBA: Capítulo 2 abierto completo para ti'),2500);const b=document.createElement('div');b.style.cssText='position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);z-index:60;background:#ff4f8a;color:#fff;font:800 11px Poppins,sans-serif;border-radius:10px;padding:4px 8px;pointer-events:none';b.textContent='🔧 PRUEBA';document.body.append(b)}catch(_){}},1000)}
