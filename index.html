@@ -11,7 +11,8 @@
 <title>Ciudad OnlyCrash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
-<style>
+<style>:root{--sat:env(safe-area-inset-top,0px)}
+
 /* VOICE: juego de barrio, divertido, nocturno y cálido como los videos de @o_nlycrash
    IDEA: una ciudad de juguete vista desde arriba, con faroles que brillan al atardecer
    PICTURE: el mapa vivo de la ciudad llena toda la pantalla; los menús flotan encima
@@ -27,7 +28,7 @@ html,body{margin:0;height:100%;-webkit-text-size-adjust:100%;text-size-adjust:10
 @media (min-width:700px){#app{max-width:none}
  .sheet{max-width:560px;margin:0 auto;border-radius:24px 24px 0 0}
  #nav{margin:0 auto;max-width:680px;border-radius:18px 18px 0 0}
- #xpb{margin:0 auto;max-width:640px;top:56px}
+ #xpb{margin:0 auto;max-width:640px;top:calc(56px + var(--sat,0px))}
  .scr>*{width:100%;max-width:560px;margin-left:auto;margin-right:auto}
  #act{max-width:340px}}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -71,9 +72,9 @@ input{width:100%;font:600 17px Poppins,sans-serif;padding:13px 14px;border-radiu
 #act{position:absolute;right:12px;bottom:92px;z-index:7;display:none;max-width:62%;white-space:normal;line-height:1.15;touch-action:none;user-select:none;-webkit-user-select:none}
 #act.hold{background:var(--gold);color:#1c1328;box-shadow:0 6px 0 #b8861f}
 
-#xpb{position:absolute;top:50px;left:12px;right:12px;z-index:6;display:none;align-items:center;gap:8px;pointer-events:none}#xpb b{background:var(--gold);color:#1c1328;font-size:11px;border-radius:8px;padding:1px 7px;white-space:nowrap}#xpb .xt{flex:1;height:7px;border-radius:4px;background:rgba(20,12,30,.75);overflow:hidden}#xpb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc94d,#ff7a6e)}#xpb span{font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}
+#xpb{position:absolute;top:calc(50px + var(--sat,0px));left:12px;right:12px;z-index:6;display:none;align-items:center;gap:8px;pointer-events:none}#xpb b{background:var(--gold);color:#1c1328;font-size:11px;border-radius:8px;padding:1px 7px;white-space:nowrap}#xpb .xt{flex:1;height:7px;border-radius:4px;background:rgba(20,12,30,.75);overflow:hidden}#xpb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc94d,#ff7a6e)}#xpb span{font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}
 .invb{position:absolute;left:12px;right:12px;top:110px;z-index:35;background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:up .25s ease-out}
-#mis{position:absolute;top:72px;left:50%;transform:translateX(-50%);z-index:6;display:none;background:rgba(28,19,40,.9);border:2px solid var(--gold);border-radius:14px;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#mis{position:absolute;top:calc(72px + var(--sat,0px));left:50%;transform:translateX(-50%);z-index:6;display:none;background:rgba(28,19,40,.9);border:2px solid var(--gold);border-radius:14px;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #modal{position:absolute;inset:0;z-index:20;display:none;align-items:flex-end;background:rgba(10,5,18,.55)}
 #modal.on{display:flex}
 .sheet{width:100%;max-height:92%;overflow-y:auto;background:var(--card);border-radius:24px 24px 0 0;padding:20px 18px 26px;animation:up .25s ease-out}
@@ -99,7 +100,7 @@ input{width:100%;font:600 17px Poppins,sans-serif;padding:13px 14px;border-radiu
 .item b{display:block;font-size:15px}
 .item .btn{min-height:44px;font-size:14px;padding:8px 10px;width:100%;margin-top:6px}
 #pk{width:100%;max-width:360px;aspect-ratio:3/4;display:block;margin:8px auto;border-radius:16px;touch-action:none}
-.toast{position:absolute;top:100px;max-width:94%;white-space:normal;text-align:center;left:50%;transform:translateX(-50%);z-index:30;background:var(--gold);color:#1c1328;font-weight:800;padding:10px 16px;border-radius:14px;display:none;width:max-content}
+.toast{position:absolute;top:calc(100px + var(--sat,0px));max-width:94%;white-space:normal;text-align:center;left:50%;transform:translateX(-50%);z-index:30;background:var(--gold);color:#1c1328;font-weight:800;padding:10px 16px;border-radius:14px;display:none;width:max-content}
 .demo{font-size:12px;color:var(--soft);text-align:center;margin-top:10px}
 #load{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(20,12,30,.7);font-weight:700}
 #load[hidden]{display:none}
@@ -180,6 +181,6 @@ input{width:100%;font:600 17px Poppins,sans-serif;padding:13px 14px;border-radiu
 
 <script>if(/[?&]dbg/.test(location.search)){window.__dbgQ=[];window.__dbgLog=m=>window.__dbgQ.push(m);addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.id='dbgbox';b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:rgba(120,0,0,.9);color:#fff;font:12px monospace;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.append(b);window.__dbgLog=m=>{b.textContent+=m+'\n'};window.__dbgQ.forEach(m=>window.__dbgLog(m))});addEventListener('error',e=>{(window.__dbgLog||console.log)('ERR '+e.message+' @'+(e.filename||'')+' '+(e.lineno||'')+':'+(e.colno||''))},true);addEventListener('unhandledrejection',e=>{(window.__dbgLog||console.log)('REJ '+(e.reason&&e.reason.message||e.reason))});
  setTimeout(()=>{const q=location.search;try{if(/dbg=fx/.test(q))window.__ocFx.lvlFx(42);if(/dbg=sw/.test(q))window.__ocFx.swirlFx({world:1});{const m=q.match(/dbg=go:(\w+)/);if(m)window.__ocGo(m[1])}const im=u=>{const i=document.createElement('img');i.src=u;i.style.cssText='position:fixed;left:0;top:40vh;width:100%;z-index:99998';document.body.append(i)};if(/dbg=acc/.test(q))im(window.__ocAccPreview());if(/dbg=gp/.test(q))im(window.__ocGuardPreview());(window.__dbgLog||console.log)('OK cargado v'+(document.querySelector('script[src*=game]')||{}).src)}catch(e){(window.__dbgLog||console.log)('DBG '+e.message)}},4000)}</script>
-<script type="module" src="game.js?v=122"></script>
+<script type="module" src="game.js?v=124"></script>
 </body>
 </html>
