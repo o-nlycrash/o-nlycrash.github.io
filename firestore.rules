@@ -60,14 +60,14 @@ service cloud.firestore {
       let base = nday == oday ? o.get('cearn', 0) : 0;
       // lo ganado jugando en este guardado y lo gastado (puede haber las dos cosas en un mismo guardado)
       // + premios reclamados (crew: pase, logros, misiones, regalos), bolsa diaria aparte del tope
-      let earned = ne + co + n.get('crew', 0) - base - oco - (nday == oday ? o.get('crew', 0) : 0);
+      let earned = ne + co - base - oco + ('crew' in ak ? n.crew - (nday == oday ? o.get('crew', 0) : 0) : 0);
       let spent = earned - gain;
       return n.coins is int && n.coins >= 0 && nday is int && ne is int && nday >= oday
         // si el día no cambia no hace falta revisar la fecha (así los guardados por partes de los nuevos sí pasan)
         && (nday == oday || (nday * 86400000 <= request.time.toMillis() && request.time.toMillis() < (nday + 2) * 86400000))
         && (!('paidSeen' in ak) || (seen is int && seen >= o.get('paidSeen', 0) && seen <= o.get('paid', 0)))
         && gain <= 600
-        && co is int && co >= oco && co <= 3000 && n.get('crew', 0) is int && n.get('crew', 0) >= (nday == oday ? o.get('crew', 0) : 0) && n.get('crew', 0) <= 8000 && ne >= (nday == oday ? o.get('cearn', 0) : 0)
+        && co is int && co >= oco && co <= 3000 && (!('crew' in ak) || (n.crew is int && n.crew >= (nday == oday ? o.get('crew', 0) : 0) && n.crew <= 8000)) && ne >= (nday == oday ? o.get('cearn', 0) : 0)
         && earned >= 0 && spent >= 0
         && (ne <= 1580 || ne == (nday == oday ? o.get('cearn', 0) : 0) || capOk(ne, nr.lvl, n.owned))
         && ((gain >= 0 && !ak.hasAny(['owned','furn','pet','fam','pacc','veh','cp','rd'])
