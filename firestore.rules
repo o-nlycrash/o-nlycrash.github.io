@@ -379,6 +379,16 @@ service cloud.firestore {
     match /muro/{id} {
       allow read: if true;
     }
+    // Cartel de agradecimiento: cada quien que haya pagado algo con dinero real pone su apodo (lo revisa el servidor)
+    match /gracias/{u} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == u
+        && request.resource.data.keys().hasOnly(['n','t'])
+        && request.resource.data.t == request.time
+        && request.resource.data.n == get(/databases/$(database)/documents/players/$(u)).data.name
+        && (get(/databases/$(database)/documents/players/$(u)).data.get('paid', 0) > 0
+            || get(/databases/$(database)/documents/players/$(u)).data.get('prem', []).size() > 0);
+    }
     // Solicitudes de patrocinio (negocios que quieren anunciarse en la ciudad): una por jugador al día; solo el creador las lee
     match /patrocinios/{id} {
       allow create: if signedIn() && id == request.auth.uid + '_' + string(math.floor(request.time.toMillis() / 86400000))
