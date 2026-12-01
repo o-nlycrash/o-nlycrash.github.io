@@ -7726,19 +7726,19 @@ function hdBld(c,b){if(b.board||b.k==='guarida')return false;const night=LIGHT<=
  // cornisa y techo
  c.fillStyle=b.r;rr(c,b.x-7,b.y-12,b.w+14,30,8);c.fill();c.fillStyle='rgba(255,255,255,.2)';c.fillRect(b.x-7,b.y-12,b.w+14,4);c.fillStyle='rgba(0,0,0,.15)';for(let x=b.x;x<b.x+b.w;x+=14)c.fillRect(x,b.y+14,8,5);
  // aparadores
- const wy=b.y+34,wh=Math.min(36,b.h*.3),items=SHOPX[b.k]||[b.ic||'⭐'];[[b.x+12,b.door[0]-24-(b.x+12)],[b.door[0]+24,b.x+b.w-12-(b.door[0]+24)]].forEach(([wx,ww],j)=>{if(ww<20)return;c.fillStyle='#f4f0ea';rr(c,wx-2,wy-2,ww+4,wh+4,4);c.fill();c.fillStyle=night?'#ffd77a':'#cfe8ff';rr(c,wx,wy,ww,wh,3);c.fill();c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.moveTo(wx+4,wy+wh);c.lineTo(wx+ww*.4,wy);c.lineTo(wx+ww*.55,wy);c.lineTo(wx+14,wy+wh);c.fill();
-  c.font='16px sans-serif';c.textAlign='center';for(let i=0;i<Math.max(1,Math.floor(ww/28));i++)c.fillText(items[(i+j)%items.length],wx+14+i*28,wy+wh-6)});
+ const cp=b.h<100||b.w<150,wy=cp?b.y+b.h-40:b.y+34,wh=cp?24:Math.min(36,b.h*.3),items=SHOPX[b.k]||[b.ic||'⭐'];[[b.x+12,b.door[0]-24-(b.x+12)],[b.door[0]+24,b.x+b.w-12-(b.door[0]+24)]].forEach(([wx,ww],j)=>{if(ww<20)return;c.fillStyle='#f4f0ea';rr(c,wx-2,wy-2,ww+4,wh+4,4);c.fill();c.fillStyle=night?'#ffd77a':'#cfe8ff';rr(c,wx,wy,ww,wh,3);c.fill();c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.moveTo(wx+4,wy+wh);c.lineTo(wx+ww*.4,wy);c.lineTo(wx+ww*.55,wy);c.lineTo(wx+14,wy+wh);c.fill();
+  c.font='16px sans-serif';c.textAlign='center';{const n=Math.max(1,Math.floor(ww/26)),st=ww/n;c.font=(cp?13:16)+'px sans-serif';for(let i=0;i<n;i++)c.fillText(items[(i+j)%items.length],wx+st*(i+.5),wy+wh-(cp?5:6))}});
  // toldo de rayas sobre la puerta
- const aw=Math.min(b.w-20,120),ax=b.door[0]-aw/2,ay=b.y+b.h-62;for(let i=0;i<8;i++){c.fillStyle=i%2?'#fff':b.r;c.fillRect(ax+i*aw/8,ay,aw/8+.5,14)}for(let i=0;i<8;i++){c.fillStyle=i%2?'#fff':b.r;c.beginPath();c.arc(ax+i*aw/8+aw/16,ay+14,aw/16,0,Math.PI);c.fill()}
+ const aw=cp?b.w-8:Math.min(b.w-20,120),ax=cp?b.x+4:b.door[0]-aw/2,ay=cp?b.y+27:b.y+b.h-62,ah=cp?8:14,an=cp?12:8;if(!cp||b.h>=80){for(let i=0;i<an;i++){c.fillStyle=i%2?'#fff':b.r;c.fillRect(ax+i*aw/an,ay,aw/an+.5,ah)}for(let i=0;i<an;i++){c.fillStyle=i%2?'#fff':b.r;c.beginPath();c.arc(ax+i*aw/an+aw/an/2,ay+ah,aw/an/2,0,Math.PI);c.fill()}}
  // puerta de vidrio
  c.fillStyle='#4a2a3a';rr(c,b.door[0]-16,b.y+b.h-40,32,40,5);c.fill();c.fillStyle=night?'rgba(255,215,120,.85)':'rgba(190,225,255,.8)';rr(c,b.door[0]-12,b.y+b.h-36,24,22,3);c.fill();c.fillStyle='#ffd84d';c.fillRect(b.door[0]+8,b.y+b.h-14,3,3);
  // letrero colgante con el ícono
- if(b.ic){const sx=b.x+b.w-22,sy=b.y+30;c.strokeStyle='#3a3048';c.lineWidth=2;c.beginPath();c.moveTo(sx,sy-6);c.lineTo(sx+16,sy-6);c.stroke();c.fillStyle='#fff6d0';rr(c,sx+4,sy-2,26,24,5);c.fill();c.font='15px sans-serif';c.textAlign='center';c.fillText(b.ic,sx+17,sy+16)}
+ if(b.ic&&!cp){const sx=b.x+b.w-22,sy=b.y+30;c.strokeStyle='#3a3048';c.lineWidth=2;c.beginPath();c.moveTo(sx,sy-6);c.lineTo(sx+16,sy-6);c.stroke();c.fillStyle='#fff6d0';rr(c,sx+4,sy-2,26,24,5);c.fill();c.font='15px sans-serif';c.textAlign='center';c.fillText(b.ic,sx+17,sy+16)}
  // macetas y banca
  [[b.x+8],[b.x+b.w-18]].forEach(([px])=>{c.fillStyle='#b5562a';c.fillRect(px,b.y+b.h-10,10,10);c.fillStyle='#3f8a5c';c.beginPath();c.arc(px+5,b.y+b.h-13,7,0,7);c.fill()});
  const jb=JOBS&&Object.entries(JOBS).find(j=>j[1].place===b.k);label(c,b.n,b.x+b.w/2,b.y-23,15,jb&&S.job===jb[0]?'rgba(255,93,93,.95)':null);return true}
 {const _dh2=drawHouse;drawHouse=function(c,h){if(!HDV)return _dh2(c,h);hdHouse(c,h);if(xmOn()&&PL[h.id]){try{xmSnowCap(c,h.x-5,h.y-12,h.w+10);xmLights(c,h.x,h.x+h.w,h.y+h.h*.44-4,h.x|0)}catch(_){}}}}
-{const _bd2=bld;bld=function(c,b){if(!HDV||twnCur())return _bd2(c,b);if(!hdBld(c,b))return _bd2(c,b);if(xmOn()){try{xmSnowCap(c,b.x-7,b.y-16,b.w+14);xmLights(c,b.x-4,b.x+b.w+4,b.y+18,b.x|0);if(b.door)xmWreath(c,b.door[0],b.y+b.h-52)}catch(_){}}}}
+{const _bd2=bld;bld=function(c,b){if(!HDV||twnCur())return _bd2(c,b);if(!hdBld(c,b))return _bd2(c,b);if(xmOn()){try{xmSnowCap(c,b.x-7,b.y-16,b.w+14);xmLights(c,b.x-4,b.x+b.w+4,b.y+18,b.x|0);if(b.door)xmWreath(c,b.door[0],b.y+b.h-(b.h<100||b.w<150?26:52))}catch(_){}}}}
 
 /* ---------- versión de prueba (o-nlycrash.github.io/prueba/) ----------
    Solo el creador puede jugarla. Para probar todo sin esperar, ahí se abren todos los capítulos y lugares del Capítulo 2. */
