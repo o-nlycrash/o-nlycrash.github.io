@@ -71,12 +71,13 @@ for nm, t in zip(names, r.get("testResults", [])):
         F = {}
         def walk(rs):
             for e in rs or []:
-                vals = [v.get("value") for v in e.get("values", [])]
-                vals = [v if isinstance(v, bool) else (v or {}).get("boolValue") for v in vals]
+                if not isinstance(e, dict): continue
+                vals = [v.get("value") if isinstance(v, dict) else v for v in (e.get("values") or [])]
+                vals = [v if isinstance(v, bool) else (v.get("boolValue") if isinstance(v, dict) else None) for v in vals]
                 if vals and all(v is False for v in vals):
                     ln = e.get("sourcePosition", {}).get("line")
                     if ln: F[ln] = RL[ln - 1].strip()[:150] if ln - 1 < len(RL) else ""
-                walk(e.get("children"))
+                walk(e.get("children") if isinstance(e.get("children"), list) else [])
         walk(t.get("expressionReports"))
         for ln in sorted(F)[:14]: print("      L%d: %s" % (ln, F[ln]))
 print("OK %d / %d" % (ok, len(tests)))
