@@ -1873,7 +1873,10 @@ let onSkew=0;try{setTimeout(()=>{try{rOnValue(rRef(rdb,'.info/serverTimeOffset')
 document.addEventListener('visibilitychange',()=>{try{if(!rdb||!uid||!registered)return;if(document.hidden)rRemove(rRef(rdb,'on/'+uid)).catch(()=>{});else{onPublish();onRefresh()}}catch(e){}});
 function onStart(){if(onTimer)return;onPublish();onRefresh();onTimer=setInterval(()=>{if(document.hidden)return;onPublish();onRefresh()},40000)}
 async function openOnline(){open('<span class="tag">🟢 EN LÍNEA</span><h2 style="margin-top:8px">Vecinos conectados</h2><div class="rk" id="onl"><p class="soft">Cargando…</p></div>');
- const L=await onRefresh();const el=$('#onl');if(!el)return;L.sort((a,b)=>(a[0]===uid?-1:b[0]===uid?1:0)||(b[1].lv||1)-(a[1].lv||1));
+ const L=await onRefresh();const el=$('#onl');if(!el)return;
+ // los que ves caminando cerca también salen aunque su aviso de conectado aún no llegue
+ try{const ids=new Set(L.map(x=>x[0]));OTH.forEach((o,k)=>{if(!ids.has(k)&&o.n&&Date.now()-(o.seen||0)<60000)L.push([k,{n:o.n,lv:o.lv||1,b:o.b||'',v:0}])})}catch(e){}
+ L.sort((a,b)=>(a[0]===uid?-1:b[0]===uid?1:0)||(b[1].lv||1)-(a[1].lv||1));
  el.innerHTML='';L.forEach(([k,v])=>{const r=document.createElement('button');r.className='rrow';r.style.cssText='grid-template-columns:16px minmax(0,1fr) auto;border:0;background:#1a1226;border-radius:12px;padding:10px;color:var(--ink);font:600 14px Poppins;cursor:pointer;text-align:left';
   const b=BAR.find(x=>x.id===v.b)||BAR[0],near=OTH.has(k);r.innerHTML='<span class="dot" style="background:'+b.c+'"></span><span></span><span class="soft" style="font-size:12px">'+(k===uid?'tú':near?'cerca 📍':'')+'</span>';r.children[1].textContent='Nv '+(v.lv||1)+' · '+(v.v?'👑 ':'')+v.n;
   if(k!==uid)r.onclick=()=>openOnlineUser(k,v);el.append(r)});
@@ -6706,3 +6709,9 @@ addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&document.activ
 NEWS.unshift(['2026-11-30','🏠 Casa en PC',['La barra espaciadora ya no cierra y vuelve a abrir tu casa, y tu personaje ya no se acelera dentro.']]);
 NEWS.unshift(['2026-11-30','🎣 Pesca más fácil',['La pesca del muelle (vocación de pescador) ahora es más justa: zona verde más grande, el pez se mueve menos brusco, la barra baja más lento y en PC se siente igual que en el celular. Subir de nivel de pescador agranda todavía más la zona verde.']]);
 NEWS.unshift(['2026-11-30','⚽ Penales',['Los penales del estadio ahora van a la misma velocidad en cualquier pantalla (en PC y celulares rápidos iban demasiado rápido).']]);
+
+// ---------- v107: la lista y el número de 🟢 conectados se actualizan al instante ----------
+(()=>{let on=false;const go=()=>{if(on)return;if(!rdb||!uid||!registered){setTimeout(go,3000);return}on=true;
+ try{rOnValue(rRef(rdb,'on'),x=>{const now=Date.now()+(onSkew|0);const L=Object.entries(x.val()||{}).filter(([k,v])=>v&&v.n&&now-(v.t||0)<95000);onCount=Math.max(1,L.length);const b=$('#h-on');if(b)b.textContent='🟢 '+Math.max(onCount,onlineN+1);
+  if($('#onl')&&!openOnline.busy){openOnline.busy=1;setTimeout(()=>{openOnline.busy=0;if($('#onl'))openOnline()},1500)}})}catch(e){}};setTimeout(go,5000)})();
+NEWS.unshift(['2026-11-30','🟢 Conectados al instante',['La lista de vecinos conectados y su número se actualizan al momento, y también salen los que ves caminando cerca.']]);
