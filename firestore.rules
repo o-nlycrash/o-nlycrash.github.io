@@ -427,9 +427,9 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/players/$(request.auth.uid)).data.created >= timestamp.date(2026, 11, 29);
     }
 
-    // Pagos con dinero real: solo los escribe el servidor (Cloud Functions); cada quien ve los suyos
+    // Pagos con dinero real: solo los escribe el servidor (Cloud Functions); cada quien ve los suyos y el creador ve todos (panel de Compras)
     match /payments/{id} {
-      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03');
     }
 
     // Casas: todos las pueden ver; solo el dueño decora; cualquiera da 1 like

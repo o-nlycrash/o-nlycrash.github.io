@@ -98,6 +98,7 @@ exports.crearPago = onCall(opts, async (req) => {
   const player = await db.doc("players/" + uid).get();
   if (!player.exists) throw new HttpsError("failed-precondition", "Primero crea tu personaje.");
   const prem = player.data().prem || [];
+  const nick = String(player.data().name || "?").slice(0, 20); // apodo en el juego: sale en Stripe y en el panel de Compras
   if (pack.item && !pack.repeat && prem.includes(pack.item))
     throw new HttpsError("already-exists", "Ya tienes eso.");
   if (pack.lim !== undefined && Math.floor(Date.now() / 6048e5) % 4 !== pack.lim)
@@ -130,15 +131,15 @@ exports.crearPago = onCall(opts, async (req) => {
       },
     }],
     client_reference_id: uid,
-    metadata: { uid, pack: packId },
-    payment_intent_data: { metadata: { uid, pack: packId } },
+    metadata: { uid, nick, pack: packId },
+    payment_intent_data: { metadata: { uid, nick, pack: packId } },
     success_url: SITE + "?pago=ok",
     cancel_url: SITE + "?pago=cancelado",
     expires_at: Math.floor(Date.now() / 1000) + 3600, // la página de pago dura 1 hora
   });
 
   await db.doc("payments/" + session.id).set({
-    uid, pack: packId, coins: pack.coins, cents: pack.cents, item: pack.item || null, items: pack.items || null, rep: !!pack.repeat, extra: pack.extra || null, muro: pack.muro || 0, status: "pending",
+    uid, nick, name: pack.name, pack: packId, coins: pack.coins, cents: pack.cents, item: pack.item || null, items: pack.items || null, rep: !!pack.repeat, extra: pack.extra || null, muro: pack.muro || 0, status: "pending",
     created: FieldValue.serverTimestamp(),
   });
   return { url: session.url };
@@ -165,7 +166,7 @@ exports.revisarPagos = onCall(opts, async (req) => {
           const pl = await tx.get(db.doc("players/" + uid));
           tx.set(db.doc("muro/" + uid), { n: (pl.exists && pl.data().name) || "?", c: FieldValue.increment(P.muro), t: FieldValue.serverTimestamp() }, { merge: true });
         }
-        tx.update(d.ref, { status: "paid", paidAt: FieldValue.serverTimestamp(), amount: s.amount_total, payment_intent: s.payment_intent || null });
+        tx.update(d.ref, { status: "paid", paidAt: FieldValue.serverTimestamp(), amount: s.amount_total, payment_intent: s.payment_intent || null, customer: s.customer || null });
         const upd = {};
         if (items.length) upd.prem = FieldValue.arrayUnion(...items);
         if (c) upd.paid = FieldValue.increment(c);
