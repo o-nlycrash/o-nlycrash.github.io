@@ -379,6 +379,8 @@ async function doSave(){if(!registered||!uid||SESPAUSE)return;if(rescOn){dirty=t
  dayRoll();dirty=false;
  if(SV&&SV.fresh)return freshSave();
  const D=buildD(),more=splitD(D);
+ // las reglas piden 3 s entre guardados (10 s si cambian los puntos): si otro guardado (una compra) se adelantó, se espera en vez de mandarlo y que lo rechacen
+ {const gw=Math.max(0,(SV&&D.pts!==SV.pts?10500:3300)-(Date.now()-lastWrite));if(gw>0){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),gw+80);return}}
  saving=updateDoc(doc(db,'players',uid),{...D,updated:serverTimestamp()})
   .then(()=>{lastWrite=Date.now();prevPts=D.pts;svSet(D);saveFails=0;try{saveBadge(1)}catch(_){}window.__saveErr='';if(more){dirty=true;scheduleSave()}else if(!dirty){try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}})
   .catch(e=>{console.warn(e);dirty=true;saveFails++;backupNow();try{if(saveFails>=2)saveBadge(0)}catch(_){}window.__saveErr=String(e&&e.code||e).slice(0,200);
@@ -403,8 +405,9 @@ let rescT=0,rescOn=false;
 const ECOK=['coins','cday','cearn','cov','paidSeen','owned','furn','pet','fam','pacc','nets','veh','vh','rd','cp','cpo','rpg','loot','look','tr','pcl','energy'];
 // sube solo algunas partes del personaje (las demás se quedan pendientes); devuelve true si el servidor las aceptó
 async function saveKeys(ks,bad){if(!registered||!uid)return true;if(SESPAUSE)return false;while(saving){try{await saving}catch(_){}}dayRoll();const D=buildD();splitD(D);const o={};ks.forEach(k=>{if(k in D)o[k]=D[k]});if(!Object.keys(o).length)return true;
- const ptsCh='pts' in o&&SV&&o.pts!==SV.pts,w=Math.max(0,(ptsCh?11000:3600)-(Date.now()-lastWrite));if(w)await new Promise(r=>setTimeout(r,w));
- const put=()=>updateDoc(doc(db,'players',uid),{...o,updated:serverTimestamp()});
+ const ptsCh='pts' in o&&SV&&o.pts!==SV.pts;
+ for(let k=0;k<20;k++){if(saving){try{await saving}catch(_){}continue}const w=Math.max(0,(ptsCh?11000:3600)-(Date.now()-lastWrite));if(!w)break;await new Promise(r=>setTimeout(r,w))}
+ const put=async()=>{const pr=updateDoc(doc(db,'players',uid),{...o,updated:serverTimestamp()});saving=pr;try{return await pr}finally{if(saving===pr)saving=null}};
  try{try{await put()}catch(e1){if(!(e1&&e1.code==='permission-denied'))throw e1;await new Promise(r=>setTimeout(r,11000));await put()}lastWrite=Date.now();if('pts' in o)prevPts=o.pts;if('coins' in o){const p=SV?SV.pts:0;svSet(Object.assign({},SV||{},o));SV.pts='pts' in o?o.pts:p}else if('pts' in o&&SV)SV.pts=o.pts;return true}
  catch(e){lastWrite=Date.now();if(bad)bad.push({ks,o,c:String(e&&(e.code||e.message)||e).slice(0,120)});return false}}
 async function rescueSave(force){if(SV&&SV.fresh)return freshSave();if(rescOn||!registered||!uid||(!force&&Date.now()-rescT<90000))return;rescOn=true;rescT=Date.now();const bad=[];
@@ -697,7 +700,7 @@ function openRetos(){stopLive();
  +'<p class="soft">Tú juegas primero y tu rival tiene que superar tu marcador. El que gane se lleva monedas.</p>'
  +'<div class="lbl">Mis retos</div><div class="rk" id="r-list"><p class="soft">Cargando…</p></div>');
  $('#q-gato').onclick=()=>quickMatch('gato');$('#q-catch').onclick=openCatch;$('#q-mem').onclick=openMemory;$('#q-ppt').onclick=()=>quickMatch('ppt');
- const send=async type=>{const v=$('#r-nick').value.trim(),er=$('#r-err');er.textContent='';if(v.length<3){er.textContent='Escribe el apodo de tu rival.';return}
+ const send=async type=>{const v=(($('#r-nick')||{}).value||'').trim(),er=$('#r-err')||{};er.textContent='';if(v.length<3){er.textContent='Escribe el apodo de tu rival.';return}
   if(v.toLowerCase()===S.name.toLowerCase()){er.textContent='No te puedes retar a ti mismo 😅';return}
   try{const n=await getDoc(doc(db,'names',v.toLowerCase()));if(!n.exists()){er.textContent='No existe ningún vecino con ese apodo.';return}
    const to=n.data().uid,p=await getDoc(doc(db,'players',to)),toName=p.exists()?p.data().name:v;
@@ -5459,11 +5462,12 @@ ACH.push(['cazabugs','Cazabugs','Reporta un bug grave que te premie @o_nlycrash'
   addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'auto',txt:m.slice(0,600),img:'',info:('v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' · '+(isPhone()?'celular':'PC')+' · nivel '+rp().lvl+' · '+(DG?'en '+DG.D.id:mode)+' · '+String(src||'').slice(-80)+' · '+navigator.userAgent.slice(0,90)).slice(0,300),obj:String(stk||'').slice(0,3000),on:'',msgs:'',t:serverTimestamp()}).catch(()=>{})}catch(e){}};
  addEventListener('error',e=>rep(e.message,(e.filename||'')+':'+(e.lineno||'')+':'+(e.colno||''),e.error&&e.error.stack));addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&r.code&&/permission|unavailable|network|deadline|cancel/i.test(r.code))return;rep('promesa: '+(r&&(r.message||r)||''),'',r&&r.stack)});
  // v111: pantalla trabada = el juego dejó de dibujar más de 8 s con la pestaña visible
- let lf=performance.now(),hung=0;const tk=()=>{lf=performance.now();requestAnimationFrame(tk)};requestAnimationFrame(tk);
+ let lf=performance.now(),hung=0,wdSus=0;const tk=()=>{lf=performance.now();requestAnimationFrame(tk)};requestAnimationFrame(tk);
  document.addEventListener('visibilitychange',()=>{lf=performance.now()});
  setInterval(()=>{const now=performance.now(),g=now-lf;if(document.visibilityState!=='visible'){lf=now;return}if(g>8000&&!hung){hung=1;rep('Pantalla trabada '+Math.round(g/1000)+' s','',(new Error('freeze')).stack)}else if(g<1000)hung=0;
   // si el ciclo principal murió (por un error) pero la pantalla sigue viva: se reporta y se reinicia solo
-  if(g<1000&&now-last>6000){rep('El juego se congeló y se reinició solo ('+(DG?'mazmorra':mode)+')','',window.__lastErrStk||'');last=now;requestAnimationFrame(loop)}},4000);
+  // (se revisa 2 veces seguidas: al volver de segundo plano el ciclo tarda un momento en arrancar y antes se lanzaba un segundo ciclo que duplicaba el trabajo y daba lag)
+  if(g<1000&&now-last>6000){if(!wdSus){wdSus=1}else{wdSus=0;rep('El juego se congeló y se reinició solo ('+(DG?'mazmorra':mode)+')','',window.__lastErrStk||'');last=now;requestAnimationFrame(loop)}}else wdSus=0},4000);
  addEventListener('error',e=>{window.__lastErrStk=(e.error&&e.error.stack)||e.message});
  window.__repErr=rep})();
 
@@ -5490,7 +5494,7 @@ async function openInvite(){const n=ST().inv||0;open('<span class="tag">🤝 INV
  +'<input id="iv-l" readonly value="'+esc(invLink())+'" style="margin-top:8px"><div class="row" style="gap:6px;margin-top:6px"><button class="btn" id="iv-s" style="flex:1">📤 Compartir</button><button class="btn alt" id="iv-c" style="flex:1">📋 Copiar</button></div><p class="soft" style="text-align:center">Amigos que ya llegaron: <b>'+n+'</b> (máximo '+INV_MAX+' premios)</p><div class="lbl">🏆 Mejores reclutadores</div><div class="rk" id="iv-r"><p class="soft">Cargando…</p></div>');
  const txt='¡Únete a mi barrio en Ciudad OnlyCrash! Crea tu personaje gratis y juguemos juntos 👉 '+invLink();
  $('#iv-c').onclick=()=>{try{navigator.clipboard.writeText(invLink());toast('📋 Link copiado')}catch(e){$('#iv-l').select()}};
- $('#iv-s').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Ciudad OnlyCrash',text:txt,url:invLink()})}else{location.href='https://wa.me/?text='+encodeURIComponent(txt)}}catch(e){}};
+ $('#iv-s').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Ciudad OnlyCrash',text:txt,url:invLink()})}else{window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}}catch(e){}};
  try{const q=await getDocs(query(collection(db,'players'),orderBy('st.inv','desc'),limit(10)));const el=$('#iv-r');if(!el)return;let i=0;el.innerHTML='';q.forEach(d=>{const v=d.data();if(!v.st||!v.st.inv)return;i++;const r=document.createElement('div');r.className='rrow'+(d.id===uid?' me':'');r.innerHTML='<span>'+i+'</span><span></span><span>'+v.st.inv+' 🤝</span>';r.children[1].textContent=v.name||'?';el.append(r)});if(!i)el.innerHTML='<p class="soft">Nadie ha invitado todavía. ¡Sé el primero!</p>'}catch(e){const el=$('#iv-r');if(el)el.innerHTML='<p class="soft">El ranking se activa en unos minutos.</p>'}}
 ACH.push(['inv5','Reclutador','Invita a 5 amigos que lleguen a nivel 5',s=>(ST().inv||0)>=5,'🤝 Reclutador'],['inv10','Leyenda del barrio','Invita a 10 amigos que lleguen a nivel 5',s=>(ST().inv||0)>=10,'🏘️ Leyenda del barrio']);
 window.__openInvite=()=>openInvite();
