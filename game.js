@@ -1806,7 +1806,7 @@ const POW={onda:{n:'Onda expansiva',ic:'💥',p:800,cd:6,d:'Golpe en área que e
  meteoros:{n:'Lluvia de meteoros',ic:'☄️',p:4000,cd:14,d:'8 meteoros caen sobre los enemigos'},
  cadena:{n:'Rayo en cadena',ic:'⚡',p:6000,cd:9,d:'Un rayo salta entre 6 enemigos'},
  torbellino:{n:'Torbellino',ic:'🌪️',p:9000,cd:15,d:'Giras 4 segundos golpeando todo alrededor'},
- dragon:{n:'Furia del Dragón',ic:'🐉',usd:'6.99',cd:22,prem:1,d:'Invocas un dragón 10 segundos: quema a todos con fuego y te va curando. El poder más fuerte del juego'}};
+ dragon:{n:'Furia del Dragón',ic:'🐉',usd:'6.99',cd:22,prem:1,d:'Invocas un dragón 8 segundos: quema a todos con fuego y te va curando. El poder más fuerte del juego'}};
 const hasPow=k=>!!POW[k]&&(POW[k].prem?(S.prem||[]).includes(k):(rp().sk||[]).includes(k));
 function powCards(el,back){const r=rp(),eq=r.eq||[];
  el.innerHTML='<p class="soft">Equipa hasta 3 poderes. En la mazmorra salen como botones arriba de ATACAR (o teclas 1, 2 y 3).</p><div class="items">'+Object.entries(POW).map(([k,v])=>{const own=hasPow(k),on=eq.includes(k);
@@ -1827,7 +1827,7 @@ function castPow(i){const d=DG;if(!d||d.state!=='play')return;const k=(rp().eq||
  if(k==='meteoros'){const T0=d.t;for(let i=0;i<8;i++){const tg=d.en[i%Math.max(1,d.en.length)];const x=tg?tg.x+(Math.random()-.5)*50:60+Math.random()*(d.AW-120),y=tg?tg.y+(Math.random()-.5)*50:120+Math.random()*(d.AH-240);d.met.push({x,y,at:T0+.5+i*.18})}snd(90,.5,'sawtooth',.05)}
  if(k==='cadena'){let cur={x:p.x,y:p.y-20},used=[];for(let i=0;i<6;i++){let best=null,bd=i?240:420;d.en.forEach(e=>{if(used.includes(e))return;const q=Math.hypot(e.x-cur.x,e.y-cur.y);if(q<bd){bd=q;best=e}});if(!best)break;d.zap.push({x1:cur.x,y1:cur.y,x2:best.x,y2:best.y,t:.35});hit(best,2,'#7fe7ff');used.push(best);cur=best}snd(1800,.15,'sawtooth',.05)}
  if(k==='torbellino'){p.whirl=4;p.wt=0;snd(300,.6,'triangle',.05)}
- if(k==='dragon'){d.drag={t:10,a:0,x:p.x,y:p.y-80,ft:0,fire:[]};snd(80,.8,'sawtooth',.09);setTimeout(()=>snd(60,.6,'sawtooth',.08),300);d.shake=14}}
+ if(k==='dragon'){d.drag={t:8,a:0,x:p.x,y:p.y-80,ft:0,fire:[]};snd(80,.8,'sawtooth',.09);setTimeout(()=>snd(60,.6,'sawtooth',.08),300);d.shake=14}}
 function powUpdate(dt){const d=DG,p=d.p,st=d.st;Object.keys(d.skcd).forEach(k=>d.skcd[k]=Math.max(0,d.skcd[k]-dt));
  if(p.shield>0)p.shield-=dt;
  d.met=d.met.filter(m=>{if(d.t<m.at)return true;d.fx.push({ring:1,x:m.x,y:m.y,t:.25,col:'#ff7b3a'});for(let i=0;i<10;i++)d.fx.push({x:m.x,y:m.y,vx:(Math.random()-.5)*420,vy:(Math.random()-.5)*420,t:0,col:i%2?'#ff7b3a':'#ffc94d'});d.shake=Math.max(d.shake,7);snd(120,.18,'square',.05);
@@ -1836,7 +1836,7 @@ function powUpdate(dt){const d=DG,p=d.p,st=d.st;Object.keys(d.skcd).forEach(k=>d
  if(p.whirl>0){p.whirl-=dt;p.wt-=dt;if(p.wt<=0){p.wt=.22;d.en.forEach(e=>{if(Math.hypot(e.x-p.x,e.y-p.y)<130+e.r){const v=st.dmg*.8;e.hp-=v;e.hit=.1;dmgNum(e.x,e.y-e.r-10,v,'#cfd8e3');const dx=e.x-p.x,dy=e.y-p.y,q=Math.hypot(dx,dy)||1;e.kb=.08;e.vx=dx/q*300;e.vy=dy/q*300}})}}
  const g=d.drag;if(g){g.t-=dt;g.a+=dt*1.6;g.x+=(p.x+Math.cos(g.a)*110-g.x)*Math.min(1,dt*3);g.y+=(p.y-90+Math.sin(g.a)*50-g.y)*Math.min(1,dt*3);p.hp=Math.min(p.max,p.hp+p.max*.025*dt);
   let tg=null,bd=360;d.en.forEach(e=>{const q=Math.hypot(e.x-g.x,e.y-g.y);if(q<bd){bd=q;tg=e}});g.tg=tg;g.ft-=dt;
-  if(tg&&g.ft<=0){g.ft=.12;const a=Math.atan2(tg.y-g.y,tg.x-g.x);for(let i=0;i<3;i++){const s=a+(Math.random()-.5)*.35;g.fire.push({x:g.x,y:g.y,vx:Math.cos(s)*520,vy:Math.sin(s)*520,t:0})}
+  if(tg&&g.ft<=0){g.ft=.16;const a=Math.atan2(tg.y-g.y,tg.x-g.x);for(let i=0;i<3;i++){const s=a+(Math.random()-.5)*.35;g.fire.push({x:g.x,y:g.y,vx:Math.cos(s)*520,vy:Math.sin(s)*520,t:0})}
    d.en.forEach(e=>{const dx=e.x-g.x,dy=e.y-g.y,q=Math.hypot(dx,dy);if(q>380)return;let da=Math.atan2(dy,dx)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<.45){const v=st.dmg*.55;e.hp-=v;e.hit=.08;e.burn=Math.max(e.burn||0,2);if(Math.random()<.4)dmgNum(e.x,e.y-e.r-10,v,'#ff7b3a')}})}
   g.fire.forEach(f=>{f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt});g.fire=g.fire.filter(f=>f.t<.6);if(g.t<=0)d.drag=null}
  // botones con recarga
@@ -6824,3 +6824,23 @@ setTimeout(()=>{try{grLoad(1)}catch(e){}},6000);
  return h}}
 NEWS.unshift(['2026-12-01','🧭 Ya no te pierdes',['Si no sigues ninguna historia, arriba a la izquierda te dice qué sigue: con quién hablar o qué nivel te falta para seguir El Vacío (y dónde ganar XP). La flecha morada te lleva.','Camino del novato: ahora la flecha te lleva a las Cloacas y, para abrir el portal, primero con David.','💛 Nuevo cartel de agradecimiento en la plaza con los vecinos que apoyan la ciudad. Ellos ganan el título único 💎 Benefactor.']]);
 NEWS.unshift(['2026-12-01','💾 Arreglo importante de guardado',['A algunos vecinos nuevos no se les guardaba nada desde que creaban su personaje. Ya está arreglado: si te pasó, entra otra vez desde el mismo celular y se recupera lo que jugaste (si fue en los últimos 3 días).','Si una compra falla, ya no se borra lo que jugaste mientras se guardaba.']]);
+// ---------- v117: EQUILIBRIO DE LO QUE SE COMPRA CON DINERO REAL ----------
+// Regla: lo de pago es un poco mejor que lo mejor que se consigue gratis de su mismo tipo (~10-15% más) y además tiene
+// algo único (efecto, look, bono), pero nunca tanto que gane solo. En duelos el daño sigue con su tope.
+// Armas (daño por golpe; el daño por segundo = daño / recarga):
+//  · Espadas anchas de pago ≈ 125/seg (la mejor gratis, Sable pirata, ≈ 114/seg); Guadaña del Rey del Vacío ≈ 131/seg
+//  · Martillo de la Tormenta ≈ 114/seg (único martillo gratis ≈ 99/seg) · Arco del Invierno ≈ 117/seg (mejor arco gratis ≈ 106/seg)
+//  · Linterna sagrada ≈ 95/seg + doble contra fantasmas · Bisturí maldito ≈ 136/seg (antes 191/seg: era el doble que todo lo demás)
+{const SETW={dragonsw:52,galaxsw:69,almasw:50,vaciosw:59,tormenta:91,invierno:53,n_linterna:40,n_bisturi:30,ps_espada:50,ps_arco:58};
+ for(const k in SETW)if(WEAP[k])WEAP[k][2]=SETW[k]}
+// Armaduras: la mejor gratis (Armadura del Vacío, crafteada) da 30 de defensa
+if(ARMR.n_uniforme)ARMR.n_uniforme[2]=33;if(ARMR.ps_armadura)ARMR.ps_armadura[2]=32;
+// el Casco Neón del pase va en la cabeza (antes ocupaba el lugar de la armadura del cuerpo)
+if(ARMR.ps_casco){ARMR.ps_casco[2]=20;ASLOT.ps_casco='hd'}
+// Furia del Dragón: era ~2 veces más fuerte que el mejor poder gratis (Torbellino); ahora ~1.3 veces, y sigue curando y quemando
+// Compañeros de pago: el Unicornio corría 2.5 veces más que el Conejo; ahora el doble (+20%) y sigue dando +10% XP
+{const u=COMPM.unicornio;if(u){u[5]={spd:.20,xp:.10};u[6]='Raro · +20% velocidad y +10% experiencia'}}
+NEWS.unshift(['2026-12-01','⚖️ Equilibrio de lo especial',['Las armas, armaduras y poderes especiales ahora son un poco mejores que lo mejor que consigues jugando, con su efecto único, pero ya no tanto como para ganar solos.','Suben: Espada del Dragón, Guadaña Galáctica, Espada del Alma, Guadaña del Rey del Vacío, Martillo de la Tormenta, Arco del Invierno, Linterna sagrada, Filo Neón y Arco Galáctico (el del pase pegaba menos que un arco de tienda).','Baja: el Bisturí maldito (pegaba el doble que cualquier arma) y un poco la Furia del Dragón.','El Casco Neón del pase ahora va en la cabeza, junto con tu armadura.','Uniforme de vigilante y Armadura Neón ahora protegen más que la mejor armadura que se craftea.']]);
+{const _ge3=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge3(tab,R,lootN);
+ if(tab==='armas')h=R('⚖️','¿Lo de pago es mejor?','Las armas y armaduras especiales (dinero real, pase o expansión) son un poco mejores que lo mejor que consigues jugando de su mismo tipo y traen algo único, pero piden nivel alto para rendir al 100%. En los duelos todos tienen el mismo tope de daño, así que gana quien juega mejor.')+h;
+ return h}}
