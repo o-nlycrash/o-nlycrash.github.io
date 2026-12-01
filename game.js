@@ -355,7 +355,7 @@ let lastWrite=0, saveTimer=null, saving=null, prevPts=0;
 let dirty=false;
 // SV = lo último que el servidor ya aceptó (para no mandar más de lo que permiten las reglas en un solo guardado)
 let SV=null,saveFails=0,saveRep=0;
-function svSet(v){SV={coins:v.coins|0,paidSeen:v.paidSeen||0,cearn:v.cearn||0,cov:v.cov||0,cday:v.cday||0,pts:v.pts||0,bl:Array.isArray(v.bichos)?v.bichos.length:(SV&&SV.bl!=null?SV.bl:null)}}
+function svSet(v){SV={fresh:v.rpg===undefined&&(v.fresh!==undefined?!!v.fresh:true),coins:v.coins|0,paidSeen:v.paidSeen||0,cearn:v.cearn||0,cov:v.cov||0,cday:v.cday||0,pts:v.pts||0,bl:Array.isArray(v.bichos)?v.bichos.length:(SV&&SV.bl!=null?SV.bl:null)}}
 const gapNeeded=()=>Math.max(0,(S.pts>prevPts?12000:4500)-(Date.now()-lastWrite));
 function buildD(){return {look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),...(pgOut()?{pg:pgOut()}:{}),}}
 // copia de seguridad en este aparato: si el juego se cierra o el celular lo mata antes de guardar, se recupera al volver a entrar
@@ -377,6 +377,7 @@ function saveReport(e,D){if(saveRep>=1||!uid)return;saveRep++;try{const ks=SV?Ob
  addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'guardado',txt:('Error al guardar ('+(e&&e.code||'')+'): '+String(e&&e.message||e)).slice(0,600),img:'',info:('v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' · '+ks+' · nivel '+(rp().lvl)+' · fallos '+saveFails).slice(0,300),obj:'',on:'',msgs:'',t:serverTimestamp()}).catch(()=>{})}catch(_){}}
 async function doSave(){if(!registered||!uid||SESPAUSE)return;if(rescOn){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),5000);return}while(saving){try{await saving}catch(e){}}
  dayRoll();dirty=false;
+ if(SV&&SV.fresh)return freshSave();
  const D=buildD(),more=splitD(D);
  saving=updateDoc(doc(db,'players',uid),{...D,updated:serverTimestamp()})
   .then(()=>{lastWrite=Date.now();prevPts=D.pts;svSet(D);saveFails=0;try{saveBadge(1)}catch(_){}window.__saveErr='';if(more){dirty=true;scheduleSave()}else if(!dirty){try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}})
@@ -385,6 +386,18 @@ async function doSave(){if(!registered||!uid||SESPAUSE)return;if(rescOn){dirty=t
    if(e&&e.code==='permission-denied'){if(saveFails>=3)saveReport(e,D);if(saveFails>=2)setTimeout(()=>rescueSave().catch(()=>{}),600);getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),Math.max(lastWrite,tms(v.updated)));srvMerge(v)}}).catch(()=>{})}
    setTimeout(scheduleSave,Math.min(30000,6000*saveFails));throw e}).finally(()=>{saving=null});
  return saving}
+// primer guardado de un personaje nuevo: el documento del servidor casi no tiene campos, así que un guardado completo
+// cambia tantas cosas que las reglas se pasan de su límite de 1,000 operaciones y lo rechazan (y el personaje nunca se guardaba).
+// Por eso la primera vez se sube por partes: primero lo que no es dinero/equipo y luego la economía, poco a poco.
+let freshOn=false,freshP=null;
+function freshSave(){if(freshP){dirty=true;return freshP}freshP=freshRun().finally(()=>{freshP=null});return freshP}
+async function freshRun(){freshOn=true;let ok=true;
+ try{const D=buildD();const ECO=['coins','cday','cearn','cov','paidSeen','owned','furn','pet','fam','pacc','nets','veh','vh','rd','cp','cpo','rpg','loot','tr','pcl'];
+  const steps=[Object.keys(D).filter(k=>!ECO.includes(k)),['cday','cearn','cov','paidSeen','coins','loot','nets'],['rpg'],['furn'],['owned','pet','fam','pacc','veh','vh','rd','cp','cpo','tr','pcl']];
+  for(const ks of steps){const bad=[];if(!(await saveKeys(ks,bad))){ok=false;try{addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'guardado2',txt:('Primer guardado rechazado: '+ks.join(',')+' · '+((bad[0]&&bad[0].c)||'')).slice(0,600),img:'',info:('v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' nivel '+rp().lvl).slice(0,300),obj:'',on:'',msgs:'',t:serverTimestamp()}).catch(()=>{})}catch(_){}break}}
+  if(ok){try{const x=await getDoc(doc(db,'players',uid));if(x.exists())svSet(x.data())}catch(_){}if(SV)SV.fresh=false;saveFails=0;try{saveBadge(1)}catch(_){}}
+ }finally{freshOn=false}
+ if(!ok){dirty=true;saveFails++;clearTimeout(saveTimer);saveTimer=setTimeout(scheduleSave,Math.min(30000,8000*saveFails))}else if(dirty)scheduleSave();else{try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}}
 // rescate: si el guardado completo se rechaza, se sube por partes (lo que sí pasa queda guardado) y se avisa qué parte falló
 let rescT=0,rescOn=false;
 const ECOK=['coins','cday','cearn','cov','paidSeen','owned','furn','pet','fam','pacc','nets','veh','vh','rd','cp','cpo','rpg','loot','look','tr','pcl','energy'];
@@ -394,7 +407,7 @@ async function saveKeys(ks,bad){if(!registered||!uid)return true;if(SESPAUSE)ret
  const put=()=>updateDoc(doc(db,'players',uid),{...o,updated:serverTimestamp()});
  try{try{await put()}catch(e1){if(!(e1&&e1.code==='permission-denied'))throw e1;await new Promise(r=>setTimeout(r,11000));await put()}lastWrite=Date.now();if('pts' in o)prevPts=o.pts;if('coins' in o){const p=SV?SV.pts:0;svSet(Object.assign({},SV||{},o));SV.pts='pts' in o?o.pts:p}else if('pts' in o&&SV)SV.pts=o.pts;return true}
  catch(e){lastWrite=Date.now();if(bad)bad.push({ks,o,c:String(e&&(e.code||e.message)||e).slice(0,120)});return false}}
-async function rescueSave(force){if(rescOn||!registered||!uid||(!force&&Date.now()-rescT<90000))return;rescOn=true;rescT=Date.now();const bad=[];
+async function rescueSave(force){if(SV&&SV.fresh)return freshSave();if(rescOn||!registered||!uid||(!force&&Date.now()-rescT<90000))return;rescOn=true;rescT=Date.now();const bad=[];
  try{while(saving){try{await saving}catch(_){}}
   const ref=doc(db,'players',uid),G=[ECOK,['pts','best','st','pvp','tit','pxp','afk'],['pg'],['bichos','dex','buddy','job','jx','plot'],['stats','eday']];
   const one=ks=>saveKeys(ks,bad);
@@ -440,17 +453,22 @@ let buying=false;
 async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu compra…');for(let i=0;i<40&&buying;i++)await new Promise(r=>setTimeout(r,500));if(buying)return false}
  if(S.coins<price){toast('Te faltan '+(price-S.coins).toLocaleString('es-MX')+' monedas');snd(200,.15,'sawtooth');return false}
  if(price>0&&!(await buyConfirm(price,okMsg)))return false;
- buying=true;const bak=JSON.stringify({loot:S.loot,coins:S.coins,owned:S.owned,furn:S.furn,pet:S.pet,fam:S.fam,rpg:S.rpg,look:S.look,pacc:S.pacc,nets:S.nets,energy:S.energy,veh:S.veh,vh:S.vh,rd:S.rd,pcl:S.pcl,cp:S.cp,cpo:S.cpo});
+ buying=true;let bak=null;
  try{if(dirty||Date.now()-lastWrite<3500)toast('Guardando…');let pre=true;try{await flushSave()}catch(_){pre=false}
+  if(freshP)try{await freshP}catch(_){}
+  if(SV&&SV.fresh)throw new Error('eco');
   if(!pre&&!(await saveKeys(ECOK)))throw new Error('eco');
+  if(S.coins<price){toast('Te faltan '+(price-S.coins).toLocaleString('es-MX')+' monedas');return false}
+  // la copia para deshacer se toma justo antes de comprar (si se tomaba antes de esperar el guardado, al fallar se borraba lo que jugaste mientras)
+  bak=JSON.stringify({loot:S.loot,coins:S.coins,owned:S.owned,furn:S.furn,pet:S.pet,fam:S.fam,rpg:S.rpg,look:S.look,pacc:S.pacc,nets:S.nets,energy:S.energy,veh:S.veh,vh:S.vh,rd:S.rd,pcl:S.pcl,cp:S.cp,cpo:S.cpo});
   S.coins-=price;apply();hud();const badB=[];buy.bad=badB;if(!(await saveKeys(ECOK,badB)))throw new Error('compra');scheduleSave();coin();if(okMsg)toast(okMsg);return true}
- catch(e){window.__buyErr=String(e&&e.stack||e).slice(0,300);Object.assign(S,JSON.parse(bak));
+ catch(e){window.__buyErr=String(e&&e.stack||e).slice(0,300);if(bak)Object.assign(S,JSON.parse(bak));
   // si el servidor la rechazó, se trae lo guardado (por si este aparato quedó desfasado) para que el siguiente intento sí pase
   try{getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);srvMerge(v);try{eqFix()}catch(_){}}}).catch(()=>{})}catch(_){}
   // y se revisa por partes qué rechazó el servidor (llega un reporte con el detalle)
   if(String(e&&e.message)==='compra'&&buy.bad&&buy.bad[0])try{const o=buy.bad[0].o;getDoc(doc(db,'players',uid)).then(x=>{const v=x.exists()?x.data():{};const sv={};Object.keys(o).forEach(k=>{if(k in v)sv[k]=v[k]});
    addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'compra',txt:('Compra rechazada · precio '+price+' · '+(buy.bad[0].c||'')).slice(0,600),img:'',info:'v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' nivel '+rp().lvl,obj:('enviado '+JSON.stringify(o)).slice(0,20000),on:('servidor '+JSON.stringify(sv,(k,val)=>val&&val.seconds!==undefined&&val.nanoseconds!==undefined?'ts':val)).slice(0,20000),msgs:'',t:serverTimestamp()}).catch(()=>{})}).catch(()=>{})}catch(_){}
-  else if(String(e&&e.message)==='eco')setTimeout(()=>{try{rescueSave(true)}catch(_){}},1500);hud();try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}toast('No se pudo completar la compra. Intenta otra vez');return false}
+  else if(String(e&&e.message)==='eco')setTimeout(()=>{try{rescueSave(true)}catch(_){}},1500);hud();try{backupNow()}catch(_){}toast('No se pudo completar la compra. Intenta otra vez');return false}
  finally{buying=false}}
 const waitSaved=()=>new Promise(r=>{const ck=()=>{if(!saving&&S.pts===prevPts)r();else setTimeout(ck,300)};ck()});
 
@@ -6801,3 +6819,4 @@ setTimeout(()=>{try{grLoad(1)}catch(e){}},6000);
   +R('💛','Cartel de agradecimiento','En la plaza hay un cartel con los vecinos que apoyaron la ciudad con una compra o aporte. Salen ahí y ganan el título único 💎 Benefactor.');
  return h}}
 NEWS.unshift(['2026-12-01','🧭 Ya no te pierdes',['Si no sigues ninguna historia, arriba a la izquierda te dice qué sigue: con quién hablar o qué nivel te falta para seguir El Vacío (y dónde ganar XP). La flecha morada te lleva.','Camino del novato: ahora la flecha te lleva a las Cloacas y, para abrir el portal, primero con David.','💛 Nuevo cartel de agradecimiento en la plaza con los vecinos que apoyan la ciudad. Ellos ganan el título único 💎 Benefactor.']]);
+NEWS.unshift(['2026-12-01','💾 Arreglo importante de guardado',['A algunos vecinos nuevos no se les guardaba nada desde que creaban su personaje. Ya está arreglado: si te pasó, entra otra vez desde el mismo celular y se recupera lo que jugaste (si fue en los últimos 3 días).','Si una compra falla, ya no se borra lo que jugaste mientras se guardaba.']]);
