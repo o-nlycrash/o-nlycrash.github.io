@@ -55,8 +55,12 @@ for i, c in enumerate(CASES):
     ak = sorted(k for k in set(n) | set(o) if n.get(k) != o.get(k) and k != "updated")
     names.append("%d %s [%s]" % (i, c.get("name", ""), ",".join(ak)[:160]))
 
-r = call("https://firebaserules.googleapis.com/v1/projects/%s:test" % P,
-         {"source": {"files": [{"name": "firestore.rules", "content": RULES}]}, "testSuite": {"testCases": tests}})
+r = {"testResults": []}
+for i0 in range(0, len(tests), 15):
+    rr = call("https://firebaserules.googleapis.com/v1/projects/%s:test" % P,
+              {"source": {"files": [{"name": "firestore.rules", "content": RULES}]}, "testSuite": {"testCases": tests[i0:i0 + 15]}})
+    if "issues" in rr: r["issues"] = rr["issues"]
+    r["testResults"] += rr.get("testResults", [])
 if "issues" in r:
     bad = [i for i in r["issues"] if i.get("severity") != "WARNING"]
     if bad: print("ERRORES EN LAS REGLAS:", json.dumps(bad)[:1500])
