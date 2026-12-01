@@ -441,10 +441,14 @@ async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu com
  buying=true;const bak=JSON.stringify({loot:S.loot,coins:S.coins,owned:S.owned,furn:S.furn,pet:S.pet,fam:S.fam,rpg:S.rpg,look:S.look,pacc:S.pacc,nets:S.nets,energy:S.energy,veh:S.veh,vh:S.vh,rd:S.rd,pcl:S.pcl,cp:S.cp,cpo:S.cpo});
  try{if(dirty||Date.now()-lastWrite<3500)toast('Guardando…');let pre=true;try{await flushSave()}catch(_){pre=false}
   if(!pre&&!(await saveKeys(ECOK)))throw new Error('eco');
-  S.coins-=price;apply();hud();if(!(await saveKeys(ECOK)))throw new Error('compra');scheduleSave();coin();if(okMsg)toast(okMsg);return true}
+  S.coins-=price;apply();hud();const badB=[];buy.bad=badB;if(!(await saveKeys(ECOK,badB)))throw new Error('compra');scheduleSave();coin();if(okMsg)toast(okMsg);return true}
  catch(e){window.__buyErr=String(e&&e.stack||e).slice(0,300);Object.assign(S,JSON.parse(bak));
   // si el servidor la rechazó, se trae lo guardado (por si este aparato quedó desfasado) para que el siguiente intento sí pase
-  try{getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);srvMerge(v);try{eqFix()}catch(_){}}}).catch(()=>{})}catch(_){}hud();try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}toast('No se pudo completar la compra. Intenta otra vez');return false}
+  try{getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);srvMerge(v);try{eqFix()}catch(_){}}}).catch(()=>{})}catch(_){}
+  // y se revisa por partes qué rechazó el servidor (llega un reporte con el detalle)
+  if(String(e&&e.message)==='compra'&&buy.bad&&buy.bad[0])try{const o=buy.bad[0].o;getDoc(doc(db,'players',uid)).then(x=>{const v=x.exists()?x.data():{};const sv={};Object.keys(o).forEach(k=>{if(k in v)sv[k]=v[k]});
+   addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'compra',txt:('Compra rechazada · precio '+price).slice(0,600),img:'',info:'v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' nivel '+rp().lvl,obj:('enviado '+JSON.stringify(o)).slice(0,20000),on:('servidor '+JSON.stringify(sv,(k,val)=>val&&val.seconds!==undefined&&val.nanoseconds!==undefined?'ts':val)).slice(0,20000),msgs:'',t:serverTimestamp()}).catch(()=>{})}).catch(()=>{})}catch(_){}
+  else if(String(e&&e.message)==='eco')setTimeout(()=>{try{rescueSave(true)}catch(_){}},1500);hud();try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}toast('No se pudo completar la compra. Intenta otra vez');return false}
  finally{buying=false}}
 const waitSaved=()=>new Promise(r=>{const ck=()=>{if(!saving&&S.pts===prevPts)r();else setTimeout(ck,300)};ck()});
 
