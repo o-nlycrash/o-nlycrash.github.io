@@ -6831,7 +6831,7 @@ async function openGracias(){open('<span class="tag">💛 CARTEL DE AGRADECIMIEN
  $('#gr-x').onclick=close;$('#gr-s').onclick=()=>openShop('monedas');await grLoad(1);const el=$('#gr-l');if(!el)return;el.innerHTML=GR.L.length?'':'<p class="soft">Todavía nadie. ¡Sé el primero en el cartel!</p>';GR.L.forEach(n=>{const r=document.createElement('div');r.className='rrow';r.style.gridTemplateColumns='auto minmax(0,1fr)';r.innerHTML='<span>💎</span><span></span>';r.children[1].textContent=n;el.append(r)})}
 setTimeout(()=>{try{grLoad(1)}catch(e){}},6000);
 {const _ge2=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge2(tab,R,lootN);
- if(tab==='inicio')h+=R('🧭','¿Qué sigo?','Arriba a la izquierda siempre ves qué sigue: el paso del Camino del novato, la historia que sigues o, si no tienes ninguna, el personaje que tiene un capítulo nuevo (⭐ historia principal, ❗ historias de personajes). Si un capítulo pide más nivel, te dice cuánto te falta y dónde ganar XP. La flecha morada te lleva.')
+ if(tab==='inicio')h+=R('🧭','¿Qué sigo?','Arriba a la izquierda siempre ves qué sigue: el paso del Camino del novato, la historia que sigues o, si no tienes ninguna, el personaje que tiene un capítulo nuevo (⭐ historia principal, ❗ historias de personajes). Si un capítulo pide más nivel, te dice cuánto te falta y dónde ganar XP. Siempre sale una sola flecha: primero la dorada del Camino del novato, luego la de tu misión de vecino y luego la morada de la historia. En 📋 Misiones ves arriba tu paso de ahora.')
   +R('💛','Cartel de agradecimiento','En la plaza hay un cartel con los vecinos que apoyaron la ciudad con una compra o aporte. Salen ahí y ganan el título único 💎 Benefactor.');
  return h}}
 NEWS.unshift(['2026-12-01','🧭 Ya no te pierdes',['Si no sigues ninguna historia, arriba a la izquierda te dice qué sigue: con quién hablar o qué nivel te falta para seguir El Vacío (y dónde ganar XP). La flecha morada te lleva.','Camino del novato: ahora la flecha te lleva a las Cloacas y, para abrir el portal, primero con David.','💛 Nuevo cartel de agradecimiento en la plaza con los vecinos que apoyan la ciudad. Ellos ganan el título único 💎 Benefactor.']]);
@@ -7128,3 +7128,12 @@ function openLive(){if(!isMe())return;const L=LV(),en=L.en||{},ev=L.ev||{},m=L.m
  $('#lv-mx').onclick=()=>put({msg:null},'Aviso quitado');
  document.querySelectorAll('#modal [data-up]').forEach(b=>b.onclick=()=>{const m=+b.dataset.up;put({upd:m?Date.now()+m*60e3:null},m?'🔧 Aviso de actualización en '+m+' min':'Aviso quitado')})}
 {const _oc9=openCreator;openCreator=function(){_oc9();try{const b=document.createElement('button');b.className='btn alt';b.style.cssText='width:100%;margin-top:6px';b.textContent='⚙️ Ajustes en vivo (energía, eventos, avisos)';b.onclick=openLive;const k=$('#cr-cm');if(k)k.after(b)}catch(e){}}}
+/* ---------- cap2: una sola guía de "qué sigue" ----------
+   Antes podían salir hasta 3 flechas a la vez (dorada del novato, morada de la historia y la del vecino).
+   Ahora sale UNA: primero el Camino del novato, luego la misión de vecino que aceptaste, luego la historia. */
+const gTut=()=>{try{return tutOn()&&!!tutTarget()}catch(_){return false}};
+const gVec=()=>{try{return !!(QS&&QS.cur)&&qTargets().length>0}catch(_){return false}};
+{const _va=vnArrow;vnArrow=function(c){if(gTut()||gVec())return;return _va(c)}}
+{const _qa=qArrow;qArrow=function(c){if(gTut())return;return _qa(c)}}
+{const _om=openMissions;openMissions=function(){const r=_om.apply(this,arguments);try{if(tutOn()){const st=TUTS[tutI()],h=$('#modal h2');if(st&&h&&!$('#ms-now')){const d=document.createElement('div');d.id='ms-now';d.className='rk';d.style.cssText='border:2px solid #ffc94d;cursor:pointer';
+ d.innerHTML='<b>🧭 Tu paso ahora ('+(tutI()+1)+'/'+TUTS.length+')</b><div style="font-size:15px;margin-top:2px">'+st.ic+' '+esc(st.t)+'</div><div class="soft" style="font-size:12px">'+esc(st.h||'Sigue la flecha.')+(st.need&&st.need()?' · '+esc(st.need()):'')+'</div><div class="soft" style="font-size:11.5px;margin-top:3px">Toca para ver todo el Camino del novato ›</div>';d.onclick=openTutPath;h.after(d)}}}catch(_){}return r}}
