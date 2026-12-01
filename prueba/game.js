@@ -234,11 +234,11 @@ function step(o,sp,dt){const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d<3)
  const m=Math.min(d,sp*dt)/(sp*dt||1);o.mov=1;if(!moveBy(o,dx/d*m,dy/d*m,sp,dt)){o.tx=o.x;o.ty=o.y;o.mov=0;return true}return false}
 
 /* ---------- dibujar ---------- */
-let W=0,H=0,DPR=1,cam={x:CX,y:CY},zoom=1,T=0,mode='intro';
+let W=0,H=0,DPR=1,cam={x:CX,y:CY},zoom=1,T=0,mode='intro',AQL=0;
 // rendimiento: tope de partículas y, en modo ligero, sin sombras difuminadas (muy caras en celulares)
 const FXMAX=LITE()?80:220;if(LITE()){try{Object.defineProperty(CanvasRenderingContext2D.prototype,'shadowBlur',{set(){},get(){return 0},configurable:true})}catch(e){}}
 function ZML(){let i=1;try{i=+(localStorage.getItem('oc_zoom')??1)}catch(e){}i=[0,1,2].includes(i)?i:1;return (window.innerWidth>=700?[1.15,1,.85]:[1.25,1,.8])[i]}
-function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(LITE()?1:r.width>=900?1.5:2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;zoom=(W>=700?Math.max(1,Math.min(1.3,H/640)):Math.max(.8,Math.min(1.4,W/420))*.8)*ZML()}
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(LITE()||AQL>=2?1:r.width>=900?1.5:2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;zoom=(W>=700?Math.max(1,Math.min(1.3,H/640)):Math.max(.8,Math.min(1.4,W/420))*.8)*ZML()}
 new ResizeObserver(resize).observe(cv);resize();
 function drawHouse(c,h){const own=PL[h.id],mine=S.plot===h.id,col=['#ffd9cc','#e9d2ff','#cfe7ff','#dff3d2'][h.bar];
  c.fillStyle='rgba(0,0,0,.28)';rr(c,h.x+8,h.y+10,h.w,h.h,10);c.fill();
@@ -1246,7 +1246,7 @@ function dgUpdate(dt){const d=DG,p=d.p,st=d.st;
  d.drops.forEach(o=>{const dx=p.x-o.x,dy=p.y-o.y,dd=Math.hypot(dx,dy);if(dd<140){o.x+=dx/dd*420*dt;o.y+=dy/dd*420*dt}
   if(dd<28){o.got=1;if(o.k==='coin'){d.coins+=o.v;snd(1200,.04,'square',.03)}else{d.loot[o.k]=(d.loot[o.k]||0)+1;dmgNum(p.x,p.y-80,'+'+LOOT[o.k][0],'#5fe0b5');snd(900,.08)}}});
  d.drops=d.drops.filter(o=>!o.got);
- d.fx.forEach(f=>{f.t+=dt;if(!f.ring){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}});d.fx=d.fx.filter(f=>f.t<.6);if(d.fx.length>FXMAX)d.fx.splice(0,d.fx.length-FXMAX);
+ d.fx.forEach(f=>{f.t+=dt;if(!f.ring){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}});d.fx=d.fx.filter(f=>f.t<.6);if(d.fx.length>fxMax())d.fx.splice(0,d.fx.length-fxMax());
  d.nums.forEach(n=>{n.t+=dt;n.y-=(n.t<.15?160:40)*dt;n.x+=(n.vx||0)*dt});d.nums=d.nums.filter(n=>n.t<.9);
  d.msgT-=dt;if(d.msgT<=0){const m=$('#dg-msg');if(m&&m.textContent)m.textContent=''}
  d.shake*=.85;
@@ -1652,10 +1652,10 @@ function drawWithEmote(c,x,y,s,L,t,mov,dir,name,me,e,et,lv,tit){NSX=me?nsCur():(
  if(on){const by=y-(name?92:76)*s-Math.min(1,k*4)*6;c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(x,by,17,0,7);c.fill();c.beginPath();c.moveTo(x-6,by+13);c.lineTo(x,by+22);c.lineTo(x+6,by+13);c.fill();c.font='20px sans-serif';c.textAlign='center';c.fillText(EMO[e][1],x,by+7);
   if(e==='sleep'){c.font='800 14px Poppins,sans-serif';c.fillStyle='#cfe7ff';c.fillText('z z z',x+24,by-14-((k*10)%10))}
   if(e==='dance'||e==='spin'){c.font='16px sans-serif';c.fillText('🎵',x-26,by+4+Math.sin(k*6)*4);c.fillText('🎶',x+26,by-4-Math.sin(k*6)*4)}}}
-function liveEnts(c,ents){npcEnts(c,ents);OTH.forEach(o=>{if(!vis(o.rx,o.ry))return;const L=Object.assign({},o.l||{},o.j?{uni:o.j}:{});
- ents.push([o.ry,()=>{if(o.vh&&o.mv)drawVeh(c,o.vh,o.rx,o.ry,o.d||1,T);drawWithEmote(c,o.rx,o.ry-(o.vh&&o.mv?6:0),1,L,T+(o.ao??(o.ao=Math.random()*9)),o.vh?0:o.mv,o.d||1,o.n+(o.jb&&JOBS[o.jb]?' '+JOBS[o.jb].ic:''),0,o.e,o.et,o.lv,o.ti);sayDraw(c,o.rx,o.ry,o.uid)}]);
- if(o.p)ents.push([o.pfy,()=>drawPetOut(c,{kind:o.p.k,acc:o.p.a,name:o.p.n,fed:Date.now(),bath:Date.now(),sleep:Date.now(),play:Date.now()},o.pfx,o.pfy,T,o.mv,o.d||1)]);
- if(o.b&&BSP[o.b.s])ents.push([o.ry+10,()=>drawBicho(c,BSP[o.b.s],o.rx+(o.d||1)*30,o.ry+12,.5,T,o.b.sh)])})}
+function liveEnts(c,ents){npcEnts(c,ents);const NR=liveNear();OTH.forEach(o=>{if(!vis(o.rx,o.ry)||!NR.has(o))return;const far=o._far;const L=Object.assign({},o.l||{},o.j?{uni:o.j}:{});
+ ents.push([o.ry,()=>{if(o.vh&&o.mv)drawVeh(c,o.vh,o.rx,o.ry,o.d||1,T);drawWithEmote(c,o.rx,o.ry-(o.vh&&o.mv?6:0),1,L,T+(o.ao??(o.ao=Math.random()*9)),o.vh||far?0:o.mv,o.d||1,o.n+(o.jb&&JOBS[o.jb]?' '+JOBS[o.jb].ic:''),0,o.e,o.et,o.lv,o.ti);sayDraw(c,o.rx,o.ry,o.uid)}]);
+  if(o.p&&!far)ents.push([o.pfy,()=>drawPetOut(c,{kind:o.p.k,acc:o.p.a,name:o.p.n,fed:Date.now(),bath:Date.now(),sleep:Date.now(),play:Date.now()},o.pfx,o.pfy,T,o.mv,o.d||1)]);
+ if(o.b&&BSP[o.b.s]&&!far)ents.push([o.ry+10,()=>drawBicho(c,BSP[o.b.s],o.rx+(o.d||1)*30,o.ry+12,.5,T,o.b.sh)])})}
 function liveAct(){let n=null,bd=70;OTH.forEach(o=>{const d=Math.hypot(o.rx-P.x,o.ry-P.y);if(d<bd){bd=d;n=o}});if(!n)return null;return{id:'p'+n.uid,label:'👋 '+n.n,fn:()=>openPlayerMenu(n.uid)}}
 function doEmote(e){MYE={e,et:Date.now()};snd(700,.06);if(roomOn)roomPublish(true);else livePublish(true);close()}
 function openEmotes(back){open('<span class="tag">EMOTES</span><h2 style="margin-top:8px">¿Qué quieres hacer?</h2><p class="soft">Todos los que estén cerca te ven en vivo.</p><div class="items" id="emo">'+EMOTES.map(e=>'<button class="item" data-e="'+e[0]+'" style="border:0;color:var(--ink);cursor:pointer;font:700 15px Poppins;min-height:86px"><div style="font-size:34px">'+e[1]+'</div>'+e[2]+'</button>').join('')+'</div>');
@@ -2595,13 +2595,13 @@ function netPub(dt){const d=DG,n=d.net,p=d.p;n.pubT-=dt;if(n.pubT>0)return;n.pub
  const me={x:Math.round(p.x),y:Math.round(p.y),f:+p.face.toFixed(2),hp:Math.round(p.hp),max:Math.round(p.max),mv:p.mov?1:0,sw:p.swing>0?1:0,t:Date.now(),down:n.down?1:0};
  if(!n.sentL){n.sentL=1;me.l=Object.assign({},S.look,raceL(),{wp:wpShow(),tr:myTr()});me.n=S.name}
  rUpdate(netRef(n.mode==='duel'?'p/'+uid:n.mine==='h'?'hp':'g'),me).catch(()=>{});
- if(n.mode==='coop'&&n.role==='h'){const s={r:d.room,dr:d.doorOpen?1:0,en:(d.path?d.en.filter(pathNetE):d.en).map(e=>[e.id,e.k,Math.round(e.x),Math.round(e.y),Math.round(e.hp),Math.round(e.max),e.elite?1:0,Math.round(e.r),e.sl?1:0]),...pathNetS(),sh:d.shots.slice(0,40).map(s=>[Math.round(s.x),Math.round(s.y),Math.round(s.r),s.col]),t:Date.now()};rSet(netRef('s'),s).catch(()=>{})}}
+ if(n.mode==='coop'&&n.role==='h'){const s={r:d.room,dr:d.doorOpen?1:0,en:(d.path?d.en.filter(pathNetE):d.en).map(e=>[e.id,e.k,Math.round(e.x),Math.round(e.y),Math.round(e.hp),Math.round(e.max),e.elite?1:0,Math.round(e.r),e.sl?1:0]),...pathNetS(),sh:d.shots.slice(0,40).map(s=>[Math.round(s.x),Math.round(s.y),Math.round(s.r),s.col,s.sh||0,Math.round(Math.atan2(s.vy||0,s.vx||1)*100)]),bt:bossNetS(),t:Date.now()};rSet(netRef('s'),s).catch(()=>{})}}
 function netHurt(v){const d=DG,p=d.p,n=d.net;if(d.state!=='play'||n.down)return;if(p.inv>0&&n.mode!=='duel')return;v=v*(1-d.st.def);p.hp-=v;p.inv=n.mode==='duel'?.15:.5;d.shake=8;dmgNum(p.x,p.y-60,v,'#ff5d5d');snd(140,.15,'sawtooth',.08);
  if(p.hp<=0){p.hp=0;if(n.mode==='duel'){rSet(netRef('w'),n.other).catch(()=>{})}else{n.down=1;msg('💀 Caíste… te reviven en la siguiente sala')}}}
 function drawOther(g,o,t){if(!o||!o.l)return;const L=o.l;g.save();if(o.down)g.globalAlpha=.4;drawChar(g,o.x,o.y+24,1.9,Object.assign({},L,{wp:'',hold:L.wp&&WEAP[L.wp]?L.wp:'',aim:o.f||0,sw:o.sw?.6:0}),t,o.mv,Math.cos(o.f||0)>=0?1:-1,'',0);g.restore();
  g.font='800 16px Poppins';g.textAlign='center';g.fillStyle='rgba(20,12,30,.8)';const nm=o.n||'';const tw=g.measureText(nm).width+14;g.beginPath();g.roundRect(o.x-tw/2,o.y-112,tw,22,10);g.fill();g.fillStyle='#fff';g.fillText(nm,o.x,o.y-95);
  g.fillStyle='rgba(0,0,0,.5)';g.fillRect(o.x-34,o.y-86,68,8);g.fillStyle='#5fe0b5';g.fillRect(o.x-34,o.y-86,68*Math.max(0,(o.hp||0)/(o.max||1)),8)}
-function netLocalFx(dt){const d=DG,p=d.p;d.fx.forEach(f=>{f.t+=dt;if(!f.ring){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}});d.fx=d.fx.filter(f=>f.t<.6);if(d.fx.length>FXMAX)d.fx.splice(0,d.fx.length-FXMAX);
+function netLocalFx(dt){const d=DG,p=d.p;d.fx.forEach(f=>{f.t+=dt;if(!f.ring){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}});d.fx=d.fx.filter(f=>f.t<.6);if(d.fx.length>fxMax())d.fx.splice(0,d.fx.length-fxMax());
  d.nums.forEach(n=>{n.t+=dt;n.y-=50*dt});d.nums=d.nums.filter(n=>n.t<.9);d.msgT-=dt;if(d.msgT<=0){const m=$('#dg-msg');if(m&&m.textContent)m.textContent=''}d.shake*=.85;
  const hb=$('#dg-hp');if(hb)hb.style.width=(p.hp/p.max*100)+'%'}
 // se llama desde dgUpdate; devuelve true si ya no hay que correr la lógica normal de enemigos
@@ -2643,7 +2643,7 @@ function coopStart(id,role,c){const D=DUNG[c.d];startRun(D);const d=DG;netSetup(
  if(role==='g'){d.en=[];d.p.x=d.AW/2+60;
   n.subs.push(rOnValue(rRef(rdb,'coop/'+id+'/s'),x=>{const s=x.val();if(!s)return;n.s=s;const old={};d.en.forEach(e=>old[e.id]=e);
    d.en=(s.en||[]).map(a=>{const e=old[a[0]]||{t:Math.random()*9,hit:0,vx:0,vy:0,kb:0,cd:9};const nw=!old[a[0]];return Object.assign(e,{id:a[0],k:a[1],tx:a[2],ty:a[3],x:nw?a[2]:e.x,y:nw?a[3]:e.y,shp:a[4],max:a[5],elite:!!a[6],r:a[7],sl:a[8]?1:0,hp:SENT,dmg:0,spd:0})});
-   d.shots=(s.sh||[]).map(a=>({x:a[0],y:a[1],r:a[2],col:a[3],vx:0,vy:0,dmg:0}))}));
+   d.shots=(s.sh||[]).map(a=>({x:a[0],y:a[1],r:a[2],col:a[3],sh:a[4]||undefined,vx:Math.cos((a[5]||0)/100)*.01,vy:Math.sin((a[5]||0)/100)*.01,dmg:0}));try{bossNetApply(s.bt)}catch(_){}}));
   n.subs.push(rOnValue(rRef(rdb,'coop/'+id+'/hp'),x=>{const o=x.val();if(o)n.o=Object.assign(n.o||{},o)}));
   n.subs.push(rOnChildAdded(rRef(rdb,'coop/'+id+'/gh'),x=>{const h=x.val()||{};rRemove(x.ref).catch(()=>{});netHurt(h.d||0)}));
   n.subs.push(rOnValue(rRef(rdb,'coop/'+id+'/end'),x=>{const e=x.val();if(e)netEndGuest(e.why,e)}));
@@ -2862,8 +2862,8 @@ function trailAura(c,k,x,y){const t=Date.now()/1000,C={pase_estela:'255,225,120'
  c.restore()}
 function trailDraw(c){trailDrawNoVis(c,TRP.filter(p=>vis(p.x,p.y)))}
 function star(c,x,y,R,r){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.fill()}
-function trailCity(dt){trailTick(dt);if(mode!=='city')return;if(S.tr&&hasTr(S.tr))trailSpawn(S.tr,P.x,P.y,P.mov,dt,'me');OTH.forEach(o=>{if(o.tr&&TRAIL[o.tr]&&vis(o.rx,o.ry))trailSpawn(o.tr,o.rx,o.ry,o.mv,dt,o.uid)})}
-function trailEnts(c,ents){ents.push([-1e9,()=>trailDraw(c)]);if(S.tr&&hasTr(S.tr)&&!P.mov)ents.push([P.y-1,()=>trailAura(c,S.tr,P.x,P.y)]);OTH.forEach(o=>{if(o.tr&&TRAIL[o.tr]&&!o.mv&&vis(o.rx,o.ry))ents.push([o.ry-1,()=>trailAura(c,o.tr,o.rx,o.ry)])})}
+function trailCity(dt){trailTick(dt);if(mode!=='city')return;if(S.tr&&hasTr(S.tr))trailSpawn(S.tr,P.x,P.y,P.mov,dt,'me');OTH.forEach(o=>{if(o.tr&&TRAIL[o.tr]&&!o._far&&vis(o.rx,o.ry))trailSpawn(o.tr,o.rx,o.ry,o.mv,dt,o.uid)})}
+function trailEnts(c,ents){ents.push([-1e9,()=>trailDraw(c)]);if(S.tr&&hasTr(S.tr)&&!P.mov)ents.push([P.y-1,()=>trailAura(c,S.tr,P.x,P.y)]);OTH.forEach(o=>{if(o.tr&&TRAIL[o.tr]&&!o.mv&&!o._far&&vis(o.rx,o.ry))ents.push([o.ry-1,()=>trailAura(c,o.tr,o.rx,o.ry)])})}
 function openTrails(back){const d=document.createElement('div');
  d.innerHTML='<p class="soft">Se ven detrás de ti cuando caminas y como aura cuando estás quieto. Todos los que están cerca la ven. Solo se consiguen en el pase, con VIP o con dinero real. ⏳ Cada semana hay una estela de temporada distinta.</p><div class="items" id="trl">'+Object.entries(TRAIL).filter(([k,v])=>(v[2]!=='lim'&&v[2]!=='vip')||hasTr(k)||(v[2]==='lim'&&limNow()===k)||v[2]==='vip').map(([k,v])=>{const own=hasTr(k),on=S.tr===k;
   return '<div class="item"><canvas width="240" height="200" data-tr="'+k+'" style="width:120px;height:100px"></canvas><b>'+v[1]+' '+v[0]+'</b><button class="btn'+(own?' alt':'')+'" data-k="'+k+'"'+(own||v[2]==='pase'?'':' style="background:linear-gradient(90deg,#ff4fd8,#8a5cff)"')+'>'+(on?'Puesta ✓':own?'Ponérmela':v[2]==='pase'?'🎟️ En el pase':v[2]==='vip'?'👑 Con VIP':v[2]==='lim'?'⏳ US$'+v[3]+' · '+limLeft():'US$'+v[3])+'</button></div>'}).join('')+'</div>';
@@ -7905,13 +7905,13 @@ function bossTick(e,E,dt,TG,dist){const d=DG;if(!d)return false;
  // acción en curso
  const p=B.p,dm=e.dmg;
  if(p==='slam'){const k=Math.min(1,B.t/.38);e.x=B.sx+(B.tx-B.sx)*k;e.y=B.sy+(B.ty-B.sy)*k;e.jz=Math.sin(k*Math.PI)*90;if(k>=1){e.jz=0;d.shake=16;d.fx.push({ring:1,x:e.x,y:e.y,t:0,col:'#fff'});for(let i=0;i<12;i++)d.fx.push({x:e.x,y:e.y,vx:Math.cos(i*.52)*300,vy:Math.sin(i*.52)*200-80,t:0,col:col});(d.bdec=d.bdec||[]).push({x:e.x,y:e.y,t:d.t+4});
-   if(Math.hypot(TG.x-e.x,TG.y-e.y)<120)hurtPlayer(dm*1.15);snd(70,.3,'square',.05);if(ph2){for(let i=0;i<10;i++)bSh(d,e.x,e.y,i/10*6.283,230,dm*.5,B.th,col)}bossEnd(e,B,ph2)}}
+   bossHurtAt(q=>Math.hypot(q.x-e.x,q.y-e.y)<120,dm*1.15,'sl'+e.id);snd(70,.3,'square',.05);if(ph2){for(let i=0;i<10;i++)bSh(d,e.x,e.y,i/10*6.283,230,dm*.5,B.th,col)}bossEnd(e,B,ph2)}}
  else if(p==='charge'){const v=ph2?980:840;const nx=e.x+Math.cos(B.a)*v*dt,ny=e.y+Math.sin(B.a)*v*dt;if(Math.random()<.6)d.fx.push({x:e.x,y:e.y,vx:0,vy:0,t:.1,col:col});
   const wall=nx<45||nx>d.AW-45||ny<65||ny>d.AH-45||(d.path&&typeof pathHitR==='function'&&pathHitR(nx,ny,e.r));
   if(wall||B.t>1.3){if(wall){e.bst=ph2?1.0:1.5;d.shake=14;d.fx.push({ring:1,x:e.x,y:e.y,t:0,col:'#ffe14d'});snd(110,.25,'square',.05);msg('💫 ¡Se mareó! ¡Pégale!')}bossEnd(e,B,ph2)}else{e.x=nx;e.y=ny}}
  else if(p==='spiral'){B.e=(B.e||0)-dt;if(B.e<=0){B.e=ph2?.075:.095;const arms=ph2?3:2;for(let i=0;i<arms;i++)bSh(d,e.x,e.y-10,B.t*4.2*(B.dir||1)+i*6.283/arms,210,dm*.55,B.th,col)}if(B.t>(ph2?2.2:1.7))bossEnd(e,B,ph2)}
  else if(p==='fan'){B.e=(B.e||0)-dt;B.n=B.n||0;if(B.e<=0&&B.n<(ph2?3:2)){B.e=.28;B.n++;const n=ph2?7:5;for(let i=0;i<n;i++)bSh(d,e.x,e.y-10,B.a+(i-(n-1)/2)*.2,340,dm*.6,B.th,col,12)}if(B.t>.9)bossEnd(e,B,ph2)}
- else if(p==='beam'){const a=B.a+B.dir*Math.min(1,B.t/1.6)*1.7;B.ba=a;const px=TG.x-e.x,py=TG.y-e.y,al=px*Math.cos(a)+py*Math.sin(a),pe=Math.abs(-px*Math.sin(a)+py*Math.cos(a));if(al>0&&pe<26)hurtPlayer(dm*.45);if(Math.random()<.5)d.fx.push({x:e.x+Math.cos(a)*(80+Math.random()*500),y:e.y+Math.sin(a)*(80+Math.random()*500),vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,t:0,col:col});if(B.t>1.6){B.ba=null;bossEnd(e,B,ph2)}}
+ else if(p==='beam'){const a=B.a+B.dir*Math.min(1,B.t/1.6)*1.7;B.ba=a;bossHurtAt(q=>{const px=q.x-e.x,py=q.y-e.y,al=px*Math.cos(a)+py*Math.sin(a),pe=Math.abs(-px*Math.sin(a)+py*Math.cos(a));return al>0&&pe<26},dm*.45,'bm'+e.id);if(Math.random()<.5)d.fx.push({x:e.x+Math.cos(a)*(80+Math.random()*500),y:e.y+Math.sin(a)*(80+Math.random()*500),vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,t:0,col:col});if(B.t>1.6){B.ba=null;bossEnd(e,B,ph2)}}
  else bossEnd(e,B,ph2);
  return true}
 function bossGo(e,E,B,col,ph2){const d=DG,dm=e.dmg;
@@ -7923,8 +7923,8 @@ function bossGo(e,E,B,col,ph2){const d=DG,dm=e.dmg;
 function bossEnd(e,B,ph2){B.st='walk';B.t=0;B.e=0;B.n=0;e.jz=0;B.cd=(ph2?1.0:1.6)+Math.random()*.6;if(B.p==='spiral')B.dir=-(B.dir||1)}
 function bossFxUpd(dt){const d=DG;if(d.bfT===d.t)return;d.bfT=d.t;const p=d.p;if(!d.bev||!d.bev.length)return;
  d.bev=d.bev.filter(v=>{if(d.t<v.at)return true;
-  if(v.k==='drop'){d.fx.push({ring:1,x:v.x,y:v.y,t:.25,col:v.col||'#ff5d5d'});for(let i=0;i<6;i++)d.fx.push({x:v.x,y:v.y,vx:(Math.random()-.5)*260,vy:-Math.random()*200,t:0,col:v.col||'#ff9f1c'});d.shake=Math.max(d.shake,6);if(Math.hypot(p.x-v.x,p.y-v.y)<60)hurtPlayer(v.dmg)}
-  else if(v.k==='mine'){d.fx.push({ring:1,x:v.x,y:v.y,t:.2,col:v.col||'#ff5d5d'});const dx=Math.abs(p.x-v.x),dy=Math.abs(p.y-v.y);if((dx<24&&dy<170)||(dy<24&&dx<170))hurtPlayer(v.dmg);snd(120,.12,'square',.03)}
+  if(v.k==='drop'){d.fx.push({ring:1,x:v.x,y:v.y,t:.25,col:v.col||'#ff5d5d'});for(let i=0;i<6;i++)d.fx.push({x:v.x,y:v.y,vx:(Math.random()-.5)*260,vy:-Math.random()*200,t:0,col:v.col||'#ff9f1c'});d.shake=Math.max(d.shake,6);bossHurtAt(q=>Math.hypot(q.x-v.x,q.y-v.y)<60,v.dmg,'dr'+v.at)}
+  else if(v.k==='mine'){d.fx.push({ring:1,x:v.x,y:v.y,t:.2,col:v.col||'#ff5d5d'});const dx=Math.abs(p.x-v.x),dy=Math.abs(p.y-v.y);bossHurtAt(q=>{const dx=Math.abs(q.x-v.x),dy=Math.abs(q.y-v.y);return (dx<24&&dy<170)||(dy<24&&dx<170)},v.dmg,'mi'+v.at);snd(120,.12,'square',.03)}
   else if(v.fn){try{v.fn()}catch(_){}}return false})}
 // avisos en el piso (se dibujan debajo de todo)
 function bossTelDraw(g,fl){const d=DG;if(!d)return;const t=d.t;if(!fl){bossTop(g);return}
@@ -8735,3 +8735,46 @@ Object.assign(MONX,{
   g.fillStyle='#d8d0c8';ell(g,0,-36,11,11);g.fillStyle='#2a2a3a';g.fillRect(-13,-48,26,6);g.fillRect(-9,-54,18,7);g.fillStyle='#ffc94d';g.fillRect(-3,-52,6,3);g.fillStyle='#1c1328';g.fillRect(-7,-38,14,3);
   g.strokeStyle='#c9a227';g.lineWidth=3;g.beginPath();g.arc(22,-6,8,0,7);g.stroke();for(let i=0;i<4;i++){g.fillStyle='#c9a227';g.fillRect(20+i*2.5,-2+Math.sin(t*5+i)*2,2,10)}}});
 NEWS.unshift(['2026-12-01','👾 Monstruos con diseño propio',['Los monstruos que compartían dibujo ahora tienen el suyo: Loro maldito, Momia, Lobo sombra, Lobo de hielo, Espíritu helado, El Olvidado, Pirata zombi, Djinn, Gólem de escarcha, Cangrejo gigante, Hongo del Vacío, Devorito, Araña de bruma, Escarabajo de obsidiana y más.','Los jefes del Turno de Noche también: El Niño del Cunero, La Novia del Espejo, El Cirujano y El Celador.']]);
+
+/* ===== Calidad automática + personajes lejanos simples + tope de jugadores dibujados + avisos del jefe en equipo ===== */
+function fxMax(){return AQL>=2?Math.min(FXMAX,60):AQL>=1?Math.min(FXMAX,120):FXMAX}
+// calidad automática: 0 = completa, 1 = sin brillos y menos partículas/nieve, 2 = además menos resolución
+(function(){let aqOff=false;try{aqOff=localStorage.getItem('oc_aq')==='off'}catch(_){}if(LITE()){AQL=2;return}if(aqOff)return;
+ const D=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');
+ if(D&&D.set){try{Object.defineProperty(CanvasRenderingContext2D.prototype,'shadowBlur',{get(){return D.get.call(this)},set(v){D.set.call(this,AQL>=1?0:v)},configurable:true})}catch(_){}}
+ let n=0,t0=performance.now(),good=0,lastCh=0;
+ const set=v=>{if(v===AQL)return;const was=AQL;AQL=v;lastCh=performance.now();window.AQL=v;if((was>=2)!==(v>=2)){try{resize()}catch(_){}}};
+ const fr=now=>{n++;const el=now-t0;if(el>=2000){const fps=n*1000/el;n=0;t0=now;
+   if(!document.hidden&&el<2600){// ventanas con pestaña oculta no cuentan
+    if(fps<46&&now-lastCh>4000){good=0;set(Math.min(2,AQL+1))}
+    else if(fps>57){good++;if(AQL>0&&good>=8&&now-lastCh>20000){good=0;set(AQL-1)}}else good=0}}
+  requestAnimationFrame(fr)};requestAnimationFrame(fr)})();
+// menos nieve/lluvia cuando el equipo va justo
+{const _wd=weatherDraw;weatherDraw=function(c){if(AQL<1)return _wd(c);const st=AQL>=2?4:2;const f0=RAIN.forEach;RAIN.forEach=function(f){for(let i=0;i<this.length;i+=st)f(this[i],i)};try{_wd(c)}finally{delete RAIN.forEach;if(RAIN.forEach!==f0)RAIN.forEach=f0}}}
+{const _ts=trailSpawn;trailSpawn=function(){if(AQL>=1&&Math.random()<(AQL>=2?.75:.45))return;return _ts.apply(this,arguments)}}
+// jugadores: solo los 25 más cercanos; los de la orilla (o si hay muchos) se dibujan simples (sin animar pasos, sin mascota ni bicho)
+let LNF=-1,LNS=new Set();
+function liveNear(){if(LNF===T)return LNS;LNF=T;const L=[];OTH.forEach(o=>{o._far=0;if(vis(o.rx,o.ry))L.push([Math.hypot(o.rx-P.x,o.ry-P.y),o])});
+ L.sort((a,b)=>a[0]-b[0]);const cap=AQL>=2?15:25,many=L.length>12||AQL>=1;const R=Math.min(W,H)/zoom*.42;
+ LNS=new Set();L.forEach(([dd,o],i)=>{if(i>=cap)return;LNS.add(o);if(many&&(dd>R||i>=10))o._far=1});return LNS}
+// el jefe también le pega al compañero con golpes de área (y no al que no está en la zona)
+function bossHurtAt(test,dmg,key){const d=DG;if(!d)return;if(test(d.p))hurtPlayer(dmg);const n=d.net;if(!n||n.mode!=='coop'||n.role!=='h')return;const o=n.o;if(!o||o.down||n.gleft||Date.now()-(o.t||0)>4000)return;
+ if(!test(o))return;n.bh=n.bh||{};const now=Date.now();if((n.bh[key]||0)>now)return;n.bh[key]=now+600;Promise.resolve(rPush(netRef('gh'),{d:Math.round(dmg)})).catch(()=>{})}
+// el líder manda los avisos del jefe; el compañero los dibuja igual que él
+function bossNetS(){const d=DG,r=[];d.en.forEach(e=>{const B=e.bk;if(!B)return;const w={i:e.id,s:B.st==='wind'?1:B.st==='act'?2:0,p:B.p||'',k:B.st==='wind'?+Math.min(1,B.t/(B.w||1)).toFixed(2):0,th:B.th,h2:e.ph2?1:0,st:e.bst>0?1:0};
+  if(w.s===1){w.tx=Math.round(B.tx);w.ty=Math.round(B.ty);w.a=+(B.a||0).toFixed(2);if(B.p==='charge'){w.ex=Math.round(B.ex);w.ey=Math.round(B.ey)}if(B.p==='ringgap')w.g=B.gap;if(B.pts)w.q=B.pts.map(q=>[Math.round(q[0]),Math.round(q[1])])}
+  if(w.s===2&&B.p==='beam'&&B.ba!=null)w.ba=+B.ba.toFixed(3);if(w.s===2&&B.p==='slam')w.jz=Math.round(e.jz||0);r.push(w)});
+ const ev=(d.bev||[]).filter(v=>v.k==='drop'||v.k==='mine').slice(0,16).map(v=>[v.k==='drop'?0:1,Math.round(v.x),Math.round(v.y),+(v.at-d.t).toFixed(2),+((v.t0??d.t)-d.t).toFixed(2),v.col||'',v.th||'']);
+ const dc=(d.bdec||[]).slice(-6).map(c=>[Math.round(c.x),Math.round(c.y),+(c.t-d.t).toFixed(2)]);
+ return r.length||ev.length||dc.length?JSON.parse(JSON.stringify({b:r,v:ev,c:dc})):0}
+function bossNetApply(bt){const d=DG;if(!d)return;const t=d.t;if(!bt){d.en.forEach(e=>{if(e.bk&&e.bk.net)e.bk=null});d.bev=[];return}
+ const by={};(bt.b||[]).forEach(w=>by[w.i]=w);
+ d.en.forEach(e=>{const w=by[e.id];if(!w){if(e.bk&&e.bk.net)e.bk=null;return}
+  const B=e.bk&&e.bk.net?e.bk:(e.bk={net:1});B.st=w.s===1?'wind':w.s===2?'act':'walk';B.p=w.p;B.t=w.k;B.w=1;B.th=w.th;B.tx=w.tx;B.ty=w.ty;B.a=w.a;B.ex=w.ex;B.ey=w.ey;B.gap=w.g;B.pts=w.q||B.pts;B.ba=w.ba??null;
+  e.ph2=w.h2;e.bst=w.st?.5:0;e.jz=w.jz||0});
+ const old=d.bev||[];d.bev=(bt.v||[]).map(a=>({k:a[0]?'mine':'drop',x:a[1],y:a[2],at:t+a[3],t0:t+a[4],col:a[5]||undefined,th:a[6]||undefined,net:1}));
+ // explosión visual cuando una marca desaparece (ya cayó)
+ old.forEach(v=>{if(!v.net)return;if(v.at-t<.15&&!d.bev.some(u=>Math.abs(u.x-v.x)<3&&Math.abs(u.y-v.y)<3)){d.fx.push({ring:1,x:v.x,y:v.y,t:.2,col:v.col||'#ff5d5d'});for(let i=0;i<5;i++)d.fx.push({x:v.x,y:v.y,vx:(Math.random()-.5)*240,vy:-Math.random()*180,t:0,col:v.col||'#ff9f1c'})}});
+ d.bdec=(bt.c||[]).map(a=>({x:a[0],y:a[1],t:t+a[2]}))}
+{const _geQ=guideExtra;guideExtra=function(tab,R,lootN){let h=_geQ(tab,R,lootN);if(tab==='inicio')h+=R('⚡','El juego se ajusta solo a tu celular','Si tu celular o compu va lento, el juego baja solito los brillos, la nieve y las partículas (y si hace falta, un poco la resolución) para que todo vaya fluido. Cuando hay muchos vecinos en la plaza, los que están más lejos se ven más simples y se dibujan los más cercanos a ti. Cuando tu equipo vuelve a ir bien, la calidad sube sola.');if(tab==='mazmorras')h+=R('🤝','Jefes en equipo','En la mazmorra en equipo tu compañero también ve todos los avisos del jefe (zonas rojas, embestidas, lluvia, minas y rayos), y los golpes de área del jefe les pegan a los dos si están en la zona: ¡muévanse juntos y esquiven!');return h}}
+NEWS.unshift(['2026-12-01','⚡ Menos lag y jefes en equipo',['Calidad automática: si tu celular va lento, el juego quita solo brillos, nieve y partículas (y baja un poco la resolución si hace falta); cuando vuelve a ir bien, la calidad regresa.','En la plaza llena: los vecinos lejanos se dibujan más simples y solo se muestran los 25 más cercanos, para que no se trabe.','Mazmorras en equipo: tu compañero ya ve los avisos de los ataques del jefe igual que tú, con sus proyectiles con forma, y los golpes de área del jefe pegan a quien esté en la zona.']]);
