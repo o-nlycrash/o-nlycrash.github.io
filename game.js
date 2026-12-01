@@ -4030,7 +4030,7 @@ function vnTick(dt){if(mode!=='city')return;vnInit();VS.npcs.forEach(n=>{n.t+=dt
 function vnMark(id){const L=qList(),a=arcFor(id);if(L.some(q=>q.ok&&chGiver(q.a,q.i)===id))return'✅';if(L.some(q=>!q.ok&&ARCS[q.a].ch[q.i].obj.t==='talk'&&ARCS[q.a].ch[q.i].obj.npc===id))return'❓';
  if(L.some(q=>!q.ok&&chGiver(q.a,q.i)===id&&['mat','boss'].includes(ARCS[q.a].ch[q.i].obj.t)&&(ARCS[q.a].ch[q.i].obj.t==='mat'?canPay(ARCS[q.a].ch[q.i].obj.m):bzHas(ARCS[q.a].ch[q.i].obj.d))))return'✅';
  if(L.some(q=>!q.ok&&chGiver(q.a,q.i)===id&&objDone(ARCS[q.a].ch[q.i].obj)))return'✅';
- if(a&&!qOf(a)&&!chNeed(a,styI(a))&&(a==='vacio'||_qLen()<QMAX))return a==='vacio'?'⭐':'❗';if(rel(id)[1]!==DAYN())return'💬';return''}
+ if(a&&!qOf(a)&&!chNeed(a,styI(a))&&(ARCS[a].main||_qLen()<QMAX))return ARCS[a].main?'⭐':'❗';if(rel(id)[1]!==DAYN())return'💬';return''}
 function vnEnts(c,ents){if(mode!=='city'||!VS.npcs)return;VS.npcs.forEach(n=>{if(!vnShown(n.id)||!vis(n.x,n.y))return;const v=VN(n.id);
   ents.push([n.y,()=>{const dir=P.x>=n.x?1:-1;drawChar(c,n.x,n.y,1,v.L,n.t,0,dir,v.n,0);sayDraw(c,n.x,n.y,'vn_'+n.id);
    const mk=spouse()===n.id?'💍':vnMark(n.id);if(mk){c.font=(mk==='💬'?'16px':'22px')+' sans-serif';c.textAlign='center';c.globalAlpha=mk==='💬'?.75:1;c.fillText(mk,n.x,n.y-92+Math.sin(T*5)*4);c.globalAlpha=1}}])});
@@ -4114,7 +4114,7 @@ function storyTalk(id,a){const q=qOf(a);
   if(C.obj.t==='boss'&&bzHas(C.obj.d))q.ok=1;if(objDone(C.obj))q.ok=1;
   if(!q.ok){qTrack(a);toast('📌 '+C.obj.txt+objHint(C.obj));return}
   chFinish(q);return}
- if(a!=='vacio'&&_qLen()>=QMAX){toast('📋 Ya tienes '+QMAX+' historias pendientes. Termina o abandona una en Más → Mis misiones');return}
+ if(!ARCS[a].main&&_qLen()>=QMAX){toast('📋 Ya tienes '+QMAX+' historias pendientes. Termina o abandona una en Más → Mis misiones');return}
  const i=styI(a),need=chNeed(a,i);if(need){toast('🔒 Este capítulo se desbloquea: '+need);return}
  const C=ARCS[a].ch[i];vnLines(chGiver(a,i),C.talk,()=>{const nq={a,i,p:0,ok:C.obj.t==='none'?1:0};qSet([nq].concat(qList().filter(x=>x.a!==a)));VS.items=[];VS.sh=null;
   if(C.obj.t==='none'){chFinish(nq);return}if(objDone(C.obj)||(C.obj.t==='boss'&&bzHas(C.obj.d))){nq.ok=1;scheduleSave();toast('Ya lo venciste antes: regresa con '+VN(chGiver(a,i)).n)}else toast('📌 '+C.obj.txt+objHint(C.obj));snd(800,.1)},ARCS[a].ic+' '+ARCS[a].n.toUpperCase()+' · CAPÍTULO '+(i+1))}
@@ -4733,10 +4733,10 @@ WORLDS.forEach(w=>{LOOT[w.mat[0]]=[w.mat[1],w.mat[2]];
 LOOT.sello=['Sello de portal',500];
 const wdSt=id=>((PG().wd||{})[id])|0;// zonas completadas (4 = mundo liberado)
 const wdDone=id=>wdSt(id)>=4;
-const wdOpen=w=>{const i=WORLDS.indexOf(w);return styI('vacio')>=4&&rp().lvl>=w.lvl&&(i===0||wdDone(WORLDS[i-1].id))};
+const wdOpen=w=>{if(w.c2)return c2Open(w);const i=WORLDS.indexOf(w);return styI('vacio')>=4&&rp().lvl>=w.lvl&&(i===0||wdDone(WORLDS[i-1].id))};
 function wdAdvance(D){const w=WN(D.world);if(!w)return;incChest(D);tpAdd(D.wz===4?30:10,'mundo');const g=PG();g.wd=Object.assign({},g.wd||{});const cur=g.wd[w.id]|0;if(D.wz<=cur)return;g.wd[w.id]=D.wz;
  const c=earnR(lvC(200*D.wz),1);scheduleSave();warAdd(5*D.wz);
- if(D.wz>=4)setTimeout(()=>{snd(660,.2);setTimeout(()=>snd(990,.3),200);setTimeout(()=>snd(1320,.4),400);open('<span class="tag">🌀 PORTAL SELLADO</span><div style="font-size:60px;text-align:center">'+w.ic+'</div><h2 style="text-align:center">¡Liberaste el '+w.n+'!</h2><p style="text-align:center">El Vacío retrocede. +'+c+' monedas · 🔖 Sello de portal'+(WORLDS[WORLDS.indexOf(w)+1]?'<br>Se abre el siguiente mundo: <b>'+WORLDS[WORLDS.indexOf(w)+1].n+'</b> (nivel '+WORLDS[WORLDS.indexOf(w)+1].lvl+')':'<br>🏆 ¡Salvaste la ciudad!')+'</p><button class="btn" id="wd-ok" style="width:100%">¡Vamos!</button>');$('#wd-ok').onclick=close;achCheck()},1800);
+ if(D.wz>=4)setTimeout(()=>{snd(660,.2);setTimeout(()=>snd(990,.3),200);setTimeout(()=>snd(1320,.4),400);open('<span class="tag">🌀 PORTAL SELLADO</span><div style="font-size:60px;text-align:center">'+w.ic+'</div><h2 style="text-align:center">¡Liberaste el '+w.n+'!</h2><p style="text-align:center">El Vacío retrocede. +'+c+' monedas · 🔖 Sello de portal'+(wNext(w)?'<br>Se abre el siguiente mundo: <b>'+wNext(w).n+'</b> (nivel '+wNext(w).lvl+')':w.c2?'<br>🗺️ Regresa con quien te dio la misión':'<br>🏆 ¡Salvaste la ciudad!')+'</p><button class="btn" id="wd-ok" style="width:100%">¡Vamos!</button>');$('#wd-ok').onclick=close;achCheck()},1800);
  else setTimeout(()=>toast(w.ic+' Zona '+D.wz+' de '+w.n+' despejada · +'+c+' monedas'),1500)}
 // ---------- armas de cada mundo (Taller) ----------
 Object.assign(WEAP,{c_savia:['Arco de savia',3500,0,.5,330,'#7cd67c','r','virote','viento',''],c_cimitarra:['Cimitarra del desierto',6500,0,.4,95,'#ffc94d','m','wide','fuego','burn'],
@@ -4769,7 +4769,7 @@ function ptEnts(c,ents){if(mode!=='city')return;const p=ptPos();if(!vis(p.x,p.y,
 function ptAct(){if(mode!=='city')return null;const p=ptPos();if(Math.hypot(P.x-p.x,P.y-p.y)>80)return null;return{id:'pt',label:'🌀 Portal del Vacío',fn:openWorlds}}
 function openWorlds(){const open0=styI('vacio')>=4;
  open('<span class="tag">🌀 PORTAL DEL VACÍO</span><h2 style="margin-top:8px">Mundos tragados por el Vacío</h2>'+(incW()?'<div class="rk" style="border:2px solid #ff2a4a"><b>⚠️ Incursión de esta semana: '+incW().ic+' '+incW().n+'</b><div class="soft" style="font-size:12.5px">El Vacío volvió a atacar. Vence otra vez a su Guardián para ganar el Cofre de incursión ('+((PG().x1||{}).w===WKN()?'✅ ya lo ganaste esta semana':'disponible')+').</div></div>':'')+(open0?'<p class="soft" style="font-size:13px">Cada mundo tiene 3 zonas y un Guardián. Vence al Guardián para sellar el portal y abrir el siguiente mundo.</p>':'<p class="soft" style="font-size:13px">🔒 El portal todavía no se abre. Sigue la historia principal ⭐ de Hosias (Más → Mis misiones).</p>')+
-  WORLDS.map((w,i)=>{const ok=wdOpen(w),st=wdSt(w.id);return '<div class="rk" style="border:2px solid '+(wdDone(w.id)?'#5fe0b5':ok?'#b37bff':'rgba(255,255,255,.1)')+';opacity:'+(ok||wdDone(w.id)?1:.6)+'"><div style="display:flex;gap:10px;align-items:center"><div style="font-size:38px">'+w.ic+'</div><div style="flex:1"><b>'+w.n+'</b> <span class="soft" style="font-size:12px">Nivel '+w.lvl+'+</span><div class="soft" style="font-size:12px">'+(ok||wdDone(w.id)?esc(w.story):'🔒 '+(styI('vacio')<4?'Sigue la historia principal':rp().lvl<w.lvl?'Necesitas nivel '+w.lvl:'Libera primero el '+WORLDS[i-1].n))+'</div>'+
+  WORLDS.filter(w=>!w.c2).map((w,i)=>{const ok=wdOpen(w),st=wdSt(w.id);return '<div class="rk" style="border:2px solid '+(wdDone(w.id)?'#5fe0b5':ok?'#b37bff':'rgba(255,255,255,.1)')+';opacity:'+(ok||wdDone(w.id)?1:.6)+'"><div style="display:flex;gap:10px;align-items:center"><div style="font-size:38px">'+w.ic+'</div><div style="flex:1"><b>'+w.n+'</b> <span class="soft" style="font-size:12px">Nivel '+w.lvl+'+</span><div class="soft" style="font-size:12px">'+(ok||wdDone(w.id)?esc(w.story):'🔒 '+(styI('vacio')<4?'Sigue la historia principal':rp().lvl<w.lvl?'Necesitas nivel '+w.lvl:'Libera primero el '+WORLDS[i-1].n))+'</div>'+
    '<div style="display:flex;gap:4px;margin-top:4px">'+[1,2,3,4].map(z=>'<span class="tag" style="font-size:10px;background:'+(st>=z?'#5fe0b5':'rgba(255,255,255,.1)')+';color:'+(st>=z?'#1c1328':'var(--ink)')+'">'+(z<4?'Zona '+z:'👑 Guardián')+'</span>').join('')+'</div></div>'+
    (ok?'<button class="btn" data-w="'+w.id+'" style="min-height:44px;padding:4px 14px">'+(wdDone(w.id)?'Volver':'Entrar')+'</button>':'')+'</div></div>'}).join(''));
  document.querySelectorAll('#modal [data-w]').forEach(b=>b.onclick=()=>{const w=WN(b.dataset.w),st=wdSt(w.id);
@@ -4807,7 +4807,7 @@ function tutArrow(c){if(mode!=='city'||MS||!tutOn())return;const t=tutTarget();i
  const a=Math.atan2(sy-H/2,sx-W/2),r=Math.min(W/2-40,(H/2-120));c.save();c.translate(W/2+Math.cos(a)*r,H/2+Math.sin(a)*Math.min(r,H/2-130));c.rotate(a);c.fillStyle='#ffc94d';c.strokeStyle='#1c1328';c.lineWidth=3;c.beginPath();c.moveTo(26,0);c.lineTo(-12,-17);c.lineTo(-5,0);c.lineTo(-12,17);c.closePath();c.fill();c.stroke();c.restore()}
 function openTutPath(){const i=tutI();open('<span class="tag">🧭 CAMINO DEL NOVATO</span><h2 style="margin-top:8px">Tus primeros pasos</h2><p class="soft" style="font-size:13px">Sigue la flecha dorada. Cada paso te da experiencia y monedas.</p><div class="rk">'+TUTS.map((s,k)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr);opacity:'+(k<=i?1:.5)+'"><span style="font-size:20px">'+(k<i?'✅':k===i?s.ic:'🔒')+'</span><span><b>'+esc(s.t)+'</b>'+(k===i?'<div class="soft" style="font-size:12.5px">'+esc(s.h)+'</div>':'')+'</span></div>').join('')+'</div>'+(i>=TUTS.length?'<p style="text-align:center">🎉 ¡Completado!</p>':''))}
 // la historia principal no cuenta para el límite de 3 y se marca con ⭐
-const _qLen=()=>qList().filter(q=>q.a!=='vacio').length;
+const _qLen=()=>qList().filter(q=>!ARCS[q.a].main).length;
 // ---------- guía ----------
 NEWS.unshift(['2026-11-29','🌀 EL VACÍO: la historia principal',['¡El juego ya tiene una meta! El Vacío se está tragando el mundo y Ciudad OnlyCrash es el último lugar a salvo. Habla con Hosias (⭐) para empezar.','Portal del Vacío en la plaza: viaja a 5 mundos (Bosque Encantado, Desierto de los Faraones, Pueblo Helado, Isla Pirata y el Corazón del Vacío). Cada uno tiene 3 zonas, un Guardián, monstruos y materiales nuevos.','Con los materiales de cada mundo haces armas nuevas en el Taller.','Nuevos jugadores: Camino del novato con flecha dorada, paso a paso hasta el nivel 10.']]);
 // ---------- Jefe Mundial terrorífico: El Devorador, General del Vacío ----------
@@ -4844,7 +4844,7 @@ setInterval(()=>{try{const g=PG();if(!registered||mode!=='city'||DG||FUT||M.clas
  g.x2={v:1};scheduleSave();snd(60,.8);
  open('<span class="tag" style="background:#8a5cff">🌀 ¡LLEGÓ EL VACÍO!</span><div style="font-size:54px;text-align:center">🌀</div><h2 style="text-align:center;margin:4px 0">La ciudad está en peligro</h2><p style="font-size:15px">Algo llamado <b>el Vacío</b> se está tragando el mundo y Ciudad OnlyCrash es el último lugar a salvo. Hosias necesita a los vecinos más fuertes… o sea, a ti.</p><div class="rk"><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>⭐ Historia principal de 9 capítulos, con mucha XP (crece con tu nivel)</span></div><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🌍 5 mundos nuevos con monstruos, guardianes y materiales</span></div><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🗡️ Las mejores armas que se pueden ganar jugando</span></div><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🌀 Premio final exclusivo: el Aura del Vacío y el título Salvador</span></div></div><button class="btn" id="vx-go" style="width:100%">🚕 Ir con Hosias</button>');
  $('#vx-go').onclick=()=>{close();const n=vnPos('hosias');if(n)taxi([n.x,n.y-40])}}catch(e){}},5000);
-const incW=()=>{const F=WORLDS.filter(w=>wdDone(w.id));if(!F.length)return null;return F[WKN()%F.length]};
+const incW=()=>{const F=WORLDS.filter(w=>!w.c2&&wdDone(w.id));if(!F.length)return null;return F[WKN()%F.length]};
 function incChest(D){const w=incW();if(!w||D.world!==w.id||D.wz!==4)return;const g=PG(),x=g.x1||{};if(x.w===WKN())return;g.x1={w:WKN()};
  const L=Object.assign({},S.loot||{});L[w.mat[0]]=(L[w.mat[0]]|0)+8;L.sello=(L.sello|0)+1;L.diamante=(L.diamante|0)+2;S.loot=L;tpAdd(60,'incursión');const c=earnR(lvC(1200),1),xp=lvX(800);addXP(xp,1);eggGive(Math.random()<.3?2:1,'del cofre de incursión');scheduleSave();
  setTimeout(()=>{open('<span class="tag" style="background:#ff2a4a">⚠️ INCURSIÓN REPELIDA</span><div style="font-size:54px;text-align:center">🧰</div><h2 style="text-align:center">Cofre de incursión</h2><p style="text-align:center">+'+c+' monedas · +'+xp+' XP · 8 '+w.mat[1]+' · 🔖 Sello · 💎 2 diamantes · 🥚 huevo</p><p class="soft" style="text-align:center">Cada semana el Vacío vuelve a atacar uno de tus mundos liberados.</p><button class="btn" id="ic-ok" style="width:100%">¡Bien!</button>');$('#ic-ok').onclick=close},2600)}
@@ -4893,7 +4893,7 @@ const LEGAL='<p class="soft" style="font-size:12px;text-align:center;margin-top:
 NEWS.unshift(['2026-11-29','🛡️ Ciudad más segura',['🐞 Más → Ayuda → Reportar un problema: cuéntanos qué falló y manda una foto de tu pantalla.','🔇 Ahora puedes silenciar o 🚩 reportar a otro jugador desde su perfil.','El chat bloquea más groserías, números de teléfono, correos y enlaces (para cuidar a todos).','🐢 Modo ligero en Más → Pantalla si tu celular va lento.','Nuevas páginas de Privacidad y Términos.']]);
 
 /* ======================= v62: TEMPORADAS, MODO PESADILLA Y MISIONES DE CADA MUNDO ======================= */
-const objDone=o=>o.t==='world'?wdDone(o.w):o.t==='zone'?wdSt(o.w)>=o.z:false;
+const objDone=o=>o.t==='world'?wdDone(o.w):o.t==='zone'?wdSt(o.w)>=o.z:objX(o);
 // ---------- temporadas ----------
 const SEASONS=[{n:1,name:'El Despertar del Vacío',ic:'🌀',start:'2026-11-29',end:'2027-01-17',story:'vacio',col:'#b37bff',
   next:{n:2,name:'El Mar de los Olvidados',ic:'🌊',txt:'El Vecino 0 no estaba solo. Bajo el mar duermen los que la ciudad olvidó… y están despertando.'}}];
@@ -6793,8 +6793,8 @@ async function openPurchases(){if(!isMe())return;open('<span class="tag">💳 CO
 // te dicen qué sigue: el personaje que tiene un capítulo nuevo, o qué nivel te falta para seguir El Vacío.
 function recDung(){const L=rp().lvl,N=DUNG.filter(d=>!d.hard&&!d.waves&&!d.horror&&!d.gather&&!d.duel&&!d.world&&!d.dlc&&(d.lvl||1)<=L).sort((a,b)=>(a.lvl||1)-(b.lvl||1));return N.find(d=>!bzHas(d.id))||N[N.length-1]||null}
 function nextStep(){if(!registered||!VS.npcs)return null;
- for(const a of ARCK){if(qOf(a))continue;const A=ARCS[a],i=styI(a);if(i>=A.ch.length||(a!=='vacio'&&_qLen()>=QMAX)||chNeed(a,i))continue;const g=chGiver(a,i);if(!vnShown(g))continue;const n=vnPos(g);if(!n)continue;
-  return{t:(a==='vacio'?'⭐':'❗')+' Habla con '+VN(g).n+': '+A.n+' (cap. '+(i+1)+')',h:'Tiene un capítulo nuevo para ti. Sigue la flecha morada.',tg:[n.x,n.y]}}
+ for(const a of ARCK){if(qOf(a))continue;const A=ARCS[a],i=styI(a);if(i>=A.ch.length||(!A.main&&_qLen()>=QMAX)||chNeed(a,i))continue;const g=chGiver(a,i);if(!vnShown(g))continue;const n=vnPos(g);if(!n)continue;
+  return{t:(A.main?'⭐':'❗')+' Habla con '+VN(g).n+': '+A.n+' (cap. '+(i+1)+')',h:'Tiene un capítulo nuevo para ti. Sigue la flecha morada.',tg:[n.x,n.y]}}
  const i=styI('vacio'),C=ARCS.vacio.ch[i];if(!C)return null;const gn=VN(chGiver('vacio',i)).n,dr=BK.dungeon&&BK.dungeon.door;
  if(C.lvl&&rp().lvl<C.lvl){const D=recDung();return{t:'🔒 Llega a nivel '+C.lvl+' (vas en '+rp().lvl+') para seguir El Vacío con '+gn,h:'Gana XP en ⚔️ Mazmorras'+(D?' (te recomendamos: '+D.n+')':'')+', ayudando a los vecinos con ❗, en tu trabajo y con las misiones del día.',tg:dr?[dr[0],dr[1]+30]:null}}
  if(C.night&&LIGHT>0)return{t:'🌙 Cuando sea de noche, '+gn+' te espera para seguir El Vacío',h:'Este capítulo solo pasa de noche. Mientras, sube de nivel o ayuda a los vecinos.',tg:null};
@@ -6908,8 +6908,8 @@ const TBM=[
  ['m2','🐾','Mascota','Cuida a tu mascota 25 veces',()=>actN('p')>=25],
  ['b1','🐛','Bichos','Registra 10 especies en tu bichodex',()=>(S.dex||[]).length>=10],
  ['b2','🐛','Bichos','Registra 25 especies en tu bichodex',()=>(S.dex||[]).length>=25],
- ['h1','💞','Historias','Termina 3 historias de personajes',()=>ARCK.filter(a=>a!=='vacio'&&!a.startsWith('w_')&&arcDone(a)).length>=3],
- ['h2','💞','Historias','Termina 6 historias de personajes',()=>ARCK.filter(a=>a!=='vacio'&&!a.startsWith('w_')&&arcDone(a)).length>=6],
+ ['h1','💞','Historias','Termina 3 historias de personajes',()=>ARCK.filter(a=>!ARCS[a].main&&!a.startsWith('w_')&&arcDone(a)).length>=3],
+ ['h2','💞','Historias','Termina 6 historias de personajes',()=>ARCK.filter(a=>!ARCS[a].main&&!a.startsWith('w_')&&arcDone(a)).length>=6],
  ['k1','🍳','Cocina','Cocina 10 platillos',()=>actN('ck')>=10],
  ['f1','🌱','Huerto','Cosecha 10 veces',()=>actN('hv')>=10],
  ['p1','🎣','Pesca','Pesca 15 peces',()=>actN('fs')>=15],
@@ -7137,3 +7137,175 @@ const gVec=()=>{try{return !!(QS&&QS.cur)&&qTargets().length>0}catch(_){return f
 {const _qa=qArrow;qArrow=function(c){if(gTut())return;return _qa(c)}}
 {const _om=openMissions;openMissions=function(){const r=_om.apply(this,arguments);try{if(tutOn()){const st=TUTS[tutI()],h=$('#modal h2');if(st&&h&&!$('#ms-now')){const d=document.createElement('div');d.id='ms-now';d.className='rk';d.style.cssText='border:2px solid #ffc94d;cursor:pointer';
  d.innerHTML='<b>🧭 Tu paso ahora ('+(tutI()+1)+'/'+TUTS.length+')</b><div style="font-size:15px;margin-top:2px">'+st.ic+' '+esc(st.t)+'</div><div class="soft" style="font-size:12px">'+esc(st.h||'Sigue la flecha.')+(st.need&&st.need()?' · '+esc(st.need()):'')+'</div><div class="soft" style="font-size:11.5px;margin-top:3px">Toca para ver todo el Camino del novato ›</div>';d.onclick=openTutPath;h.after(d)}}}catch(_){}return r}}
+/* =====================================================================
+   CAPÍTULO 2: MUNDO ABIERTO (nivel 45 → 75)
+   - Historia principal nueva con Mika, 10 capítulos que se abren por semana.
+   - 🚌 Pueblo Esperanza (gratis): mundos nuevos, encargos de Doña Rosa, Afueras para farmear (con límite) y armas nuevas.
+   - 🏝️ Isla del Sanatorio (expansión Turno de Noche): mundo propio, historia de Fofo, farmeo propio y arma exclusiva.
+   - Algunos capítulos piden cocinar, pescar, atrapar bichos, trabajar o cuidar a tu mascota.
+   - Final de temporada: el Trono del Vacío (jefe para ir en equipo).
+   ===================================================================== */
+const C2DEF=Date.UTC(2026,11,1,12);// inicio por defecto; el creador lo cambia en Ajustes en vivo
+const c2Start=()=>{const v=+(LV().c2s||0);return v>0?v:C2DEF};
+const c2Week=()=>Math.max(0,Math.floor((Date.now()-c2Start())/(7*864e5)));
+const c2WeekAt=w=>c2Start()+w*7*864e5;
+// ---------- mundos nuevos ----------
+const C2W=[
+ {id:'valle',n:'Valle de los Ecos',ic:'🏞️',lvl:50,ch:2,wk:0,mat:['eco_v','Piedra eco',300],floor:['#2f4a3e','#355245'],wall:'#13231c',light:'170,255,220',
+  en:[['eco_lobo','perrobot','Lobo de eco',850,54,'#7fb3a0'],['eco_gota','slime','Gota resonante',1000,50,'#5fe0b5'],['eco_mago','mago','Susurrador',780,58,'#a0d0ff']],g:['rey_eco','golem','El Rey Sin Voz',40000,72,'#5a8a7a'],
+  story:'Un valle donde todo lo que gritas regresa… pero con otra voz. Alguien se quedó con las palabras de la gente.'},
+ {id:'hundida',n:'Ciudad Hundida',ic:'🌊',lvl:58,ch:4,wk:1,mat:['coral_n','Coral negro',360],floor:['#1f3f55','#244760'],wall:'#0a1a26',light:'110,200,255',
+  en:[['ahogado','esqueleto','Ahogado',1100,60,'#7aa6b8'],['cangrejo_h','escudo','Cangrejo de hierro',1400,56,'#c06040'],['medusa','fantasma','Medusa fantasma',950,64,'#ff9ff0']],g:['alcaldesa','liche','La Alcaldesa del Fondo',52000,80,'#2a6a8a'],
+  story:'Una ciudad entera se hundió con sus vecinos dentro. Su alcaldesa todavía da discursos… a nadie.'},
+ {id:'montana',n:'Montaña Rota',ic:'⛰️',lvl:66,ch:7,wk:2,mat:['roca_c','Roca celeste',420],floor:['#4a4560','#524c6a'],wall:'#1c1828',light:'200,190,255',
+  en:[['guardia_p','caballero','Guardián de piedra',1500,68,'#8a8aa0'],['halcon','murcielago','Halcón tormenta',1000,72,'#ffe14d'],['golem_f','escudo','Gólem fisurado',1800,64,'#7a6a9a']],g:['titan','yetirey','El Titán Dormido',66000,88,'#6a5a9a'],
+  story:'La montaña se partió en dos. Dentro duerme algo tan grande que su respiración mueve las nubes.'},
+ {id:'trono',n:'Trono del Vacío',ic:'👑',lvl:72,ch:9,wk:4,fin:1,mat:['corona_v','Astilla de corona',600],floor:['#1a0f22','#22132c'],wall:'#07030b',light:'255,90,160',
+  en:[['eco_t','sombra','Eco coronado',2000,74,'#8a5cff'],['heraldo_v','caballero','Heraldo coronado',2400,78,'#ff5aa0'],['olvidado_t','fantasma','Olvidado del trono',1700,80,'#b0a0c0']],g:['reina_v','devorador','La Reina del Vacío',150000,96,'#ff2a8a'],
+  story:'El Vacío tenía una reina. Ahora que el Vecino 0 está en paz, ella quiere el trono… y la ciudad. Mejor ve con amigos.'},
+ {id:'sanatorio',n:'Sanatorio de la Isla',ic:'🏝️',lvl:55,isla:1,mat:['suero_n','Suero negro',380],floor:['#22302c','#283733'],wall:'#0b1210',light:'190,255,220',dark:0,
+  en:[['paciente_i','maniqui','Paciente cero',1050,58,'#cfe8d8'],['camillero','enfermera','Camillero',1250,60,'#e8e8e8'],['sombra_i','sombra','Sombra de la isla',900,64,'#2a3a34']],g:['director','acechador','El Director',48000,82,'#3a5a4a'],
+  story:'En una isla que no sale en los mapas hay un sanatorio con las luces prendidas. Lo dirige alguien que nunca dejó de trabajar.'}];
+C2W.forEach(w=>{w.c2=1;if(!EN[w.en[0][1]])return;LOOT[w.mat[0]]=[w.mat[1],w.mat[2]];
+ w.en.forEach(([k,src,n,hp,dmg,col])=>{EN[k]=Object.assign({},EN[src],{n,hp,dmg,col,xp:Math.round(hp/10),drop:[[w.mat[0],.35]],boss:0});if(MONX[src])MONX[k]=MONX[src]});
+ const [gk,gs,gn,ghp,gd,gc]=w.g;EN[gk]=Object.assign({},EN[gs],{n:gn,hp:ghp,dmg:gd,col:gc,xp:Math.round(ghp/8),drop:[[w.mat[0],1],['sello',1]],boss:1});if(MONX[gs])MONX[gk]=MONX[gs];
+ EN[gk+'_m']=Object.assign({},EN[gk],{n:'Heraldo: '+gn,hp:Math.round(ghp*(w.fin?.2:.3)),dmg:Math.round(gd*.8),xp:Math.round(ghp/24),drop:[[w.mat[0],1]]});if(MONX[gs])MONX[gk+'_m']=MONX[gs];
+ for(let z=1;z<=4;z++)DUNG.push({id:'w_'+w.id+'_'+z,n:w.ic+' '+w.n+(z<4?' · Zona '+z:w.fin?' · 👑 La Reina':' · Guardián'),lvl:w.lvl+(z-1)*2,en:w.en.map(e=>e[0]),boss:z<4?gk+'_m':gk,floor:w.floor,wall:w.wall,light:w.light,coins:[Math.round(w.lvl*.6),Math.round(w.lvl*1.2)],world:w.id,wz:z,c2:1,isla:w.isla?1:0});
+ WORLDS.push(w)});
+Object.assign(PATHW,{valle:{tr:['agua:toxic','spike','dart'],th:'reed'},hundida:{tr:['agua:mar','dart','fall'],th:'wave'},montana:{tr:['roca','fall','spike'],th:'ice'},trono:{tr:['laser','fall','roca'],th:'orb'},sanatorio:{tr:['spike','dart','fall'],th:'tomb'}});
+// el jefe final pega duro y es enorme: mejor en equipo (en equipo se reparte su vida)
+if(EN.reina_v)EN.reina_v.r=Math.max(EN.reina_v.r||40,60);
+// ---------- zonas para farmear (con límite diario de botín completo) ----------
+const C2F={c2_afueras:{n:'🌾 Afueras de Esperanza',lvl:48,en:['eco_lobo','eco_gota','eco_mago'],boss:'rey_eco_m',w:'valle',lim:6,isla:0},
+ c2_cuarentena:{n:'🧪 Pabellón de cuarentena',lvl:55,en:['paciente_i','camillero','sombra_i'],boss:'director_m',w:'sanatorio',lim:6,isla:1}};
+for(const id in C2F){const f=C2F[id],w=C2W.find(x=>x.id===f.w);if(!w||!EN[f.boss])continue;DUNG.push({id,n:f.n,lvl:f.lvl,en:f.en,boss:f.boss,floor:w.floor,wall:w.wall,light:w.light,coins:[Math.round(f.lvl*.5),Math.round(f.lvl)],c2:1,farm:1,isla:f.isla});PATHD[id]=Object.assign({z:3},PATHW[f.w])}
+const farmN=id=>{const o=x3().fm||{};return o.d===DAYN()?(o[id]|0):0};
+function farmAdd(id){const g=x3();const o=g.fm&&g.fm.d===DAYN()?Object.assign({},g.fm):{d:DAYN()};o[id]=(o[id]|0)+1;g.fm=o;scheduleSave()}
+{const _sr=startRun;startRun=function(D){if(D&&D.isla&&!nocheOwn()){toast('🏝️ La Isla del Sanatorio es parte de la expansión Turno de Noche');try{openNoche()}catch(_){}return}
+ if(D&&D.c2&&D.world&&!D.isla&&!wdOpen(WN(D.world))&&!wdSt(D.world)){toast('🔒 '+c2Why(WN(D.world)));return}
+ const r=_sr.apply(this,arguments);try{if(DG&&DG.D===D&&D.farm&&!DG.fmChk){DG.fmChk=1;const f=C2F[D.id];farmAdd(D.id);if(farmN(D.id)>f.lim){DG.eLow=1;setTimeout(()=>toast('🌾 Ya farmeaste '+f.lim+' veces hoy aquí: ahora ganas el '+Math.round(ELOWF()*100)+'% del botín. Mañana se reinicia.'),1600)}}}catch(_){}return r}}
+// ---------- armas nuevas (Taller) ----------
+Object.assign(WEAP,{c_eco:['Lanza resonante',26000,0,.42,125,'#5fe0b5','m','kb','viento',''],c_coral:['Tridente de coral',32000,0,.4,115,'#ff6a8a','m','wide','hielo','frz'],
+ c_celeste:['Arco celeste',40000,0,.46,360,'#9fd8ff','r','virote','rayo',''],c_cuarentena:['Jeringa gigante',36000,0,.3,85,'#b0ffb0','m','','sangre','sangre']});
+{const SPM={wide:1.3,kb:1.05,virote:1.6},FX={burn:1.1,frz:1.1,zap:1.1,sangre:1.1},TT={c_eco:174,c_coral:188,c_celeste:202,c_cuarentena:206};
+ for(const k in TT){const w=WEAP[k],m=(SPM[w[7]]||1)*(FX[w[9]]||1)*(w[6]==='r'?.85:1);w[2]=Math.max(4,Math.round(TT[k]/m*w[3]))}}
+Object.assign(CRAFT_W,{c_eco:{eco_v:18,nucleo:6,hierro:16},c_coral:{coral_n:18,perla:8,diamante:5},c_celeste:{roca_c:20,cristal_h:10,sello:3},c_cuarentena:{suero_n:18,sello:2,diamante:4}});
+Object.assign(WALIAS,{c_eco:'lanza',c_coral:'lanza',c_celeste:'arco',c_cuarentena:'espada'});
+WEAP.c_eco.lvl=50;WEAP.c_coral.lvl=58;WEAP.c_celeste.lvl=66;WEAP.c_cuarentena.lvl=55;
+// ---------- objetivos nuevos de historia ----------
+const SYSK={ck:['🍳','Más → Cocina'],fs:['🎣','el muelle de la ciudad'],c:['🐛','la red: atrapa bichos en la ciudad'],js:['💼','tu trabajo (abajo: Trabajo)'],p:['🐾','Más → Mascota (si no tienes, adopta una)']};
+const sysVal=k=>k==='js'?(x3().js|0):ACTK[k]?actN(k):(ST()[k]|0);
+function objX(o){if(!o)return false;
+ if(o.t==='sys'){const g=x3(),bk='b_'+o.id;if(g[bk]==null){g[bk]=sysVal(o.k);scheduleSave()}return sysVal(o.k)-(g[bk]|0)>=o.n}
+ if(o.t==='pueblo')return !!x3().pv;if(o.t==='isla')return !!x3().iv;return false}
+const sysProg=o=>{const g=x3();return Math.max(0,Math.min(o.n,sysVal(o.k)-(g['b_'+o.id]|0)))};
+// ---------- la historia ----------
+ARCS.cap2={n:'Mundo abierto',ic:'🗺️',npc:'mika',main:1,tit:'s_c2',ch:[
+ {after:9,lvl:45,wk:0,talk:['¡¿Viste eso?! El Vecino 0 se fue en paz… y el Vacío se hizo chiquito.','Pero mira lo que encontré en su casa gris: un mapa. ¡Hay gente viva afuera de la ciudad!','Un pueblo que se llama Esperanza. Yo voy. Tú vienes. Pero el camino es largo…','Primero comida para el viaje: cocina 3 platillos.'],
+  obj:{t:'sys',k:'ck',n:3,id:'c2a',txt:'Cocina 3 platillos para el viaje'},end:['¡Huele delicioso! Con esto aguantamos.','El camión sale de la 🚌 parada junto a la plaza. Pero antes, el Abuelo quiere hablar contigo.'],xp:600,c:400},
+ {by:'abuelo',lvl:46,wk:0,talk:['Así que te vas a Esperanza… Yo nací ahí, ¿sabías?','Pregunta por Doña Rosa. Si sigue viva, ella sabe todo lo que pasa en el pueblo.','Toma el camión en la 🚌 parada de la plaza.'],
+  obj:{t:'pueblo',txt:'Viaja a Pueblo Esperanza (🚌 parada de la plaza)'},end:['¿Rosa sigue igual de enojona? Je. Me alegra.','Si ella te pidió ayuda, ayúdala. Ese pueblo me cuidó cuando era niño.'],xp:600,c:400},
+ {lvl:50,wk:0,talk:['¡Llegamos! Doña Rosa dice que nadie en el pueblo puede hablar desde hace un mes.','Sus voces se fueron al Valle de los Ecos. Algo se las robó.','Entra desde la 🚌 parada → Pueblo Esperanza → Valle de los Ecos.'],
+  obj:{t:'world',w:'valle',txt:'Libera el Valle de los Ecos'},end:['¡Volvieron las voces! Ahora el pueblo no se calla… literal.','Pero el Rey Sin Voz dijo algo antes de caer: “mi reina ya despertó”.'],xp:900,c:700},
+ {by:'carmen',lvl:53,wk:1,talk:['Mijo… desde que volviste, los peces del muelle traen cosas raras en la panza.','Papelitos mojados. Mensajes. Alguien los manda desde abajo del agua.','Pesca 5 y tráeme lo que encuentres.'],
+  obj:{t:'sys',k:'fs',n:5,id:'c2b',txt:'Pesca 5 peces en el muelle'},end:['“Ayuda. Seguimos aquí. Ciudad Hundida.” …Ay, Dios.','Hay gente atrapada bajo el agua. Dile a Mika.'],xp:800,c:600},
+ {lvl:58,wk:1,talk:['¿Una ciudad bajo el agua con gente viva? ¡Obvio vamos!','Dicen que su alcaldesa no deja que nadie salga. Sigue dando discursos.'],
+  obj:{t:'world',w:'hundida',txt:'Libera la Ciudad Hundida'},end:['Salieron todos. Ahora viven en Esperanza. ¡El pueblo crece!','La Alcaldesa dijo lo mismo: “la reina ya despertó”. Esto me da escalofríos.'],xp:1100,c:900},
+ {by:'david',lvl:61,wk:2,talk:['Si hay una reina, necesito encontrarla. Mi radar necesita energía de bichos.','Atrapa 5 bichos y les leo la frecuencia. Prometo devolverlos… casi todos.'],
+  obj:{t:'sys',k:'c',n:5,id:'c2c',txt:'Atrapa 5 bichos'},end:['¡La señal sale de la Montaña Rota!','Pero el radar se fundió. Necesito piezas… y no son gratis.'],xp:1000,c:700},
+ {by:'herman',lvl:63,wk:2,talk:['¿David quiere piezas? En mi centro comercial hay, pero aquí todo se paga trabajando.','Haz 3 turnos de tu vocación y te las regalo.'],
+  obj:{t:'sys',k:'js',n:3,id:'c2d',txt:'Haz 3 turnos de tu vocación'},end:['Buen trabajo. Toma las piezas.','Y dile a David que me debe una.'],xp:1000,c:900},
+ {lvl:66,wk:2,talk:['¡Radar arreglado! La señal viene de dentro de la Montaña Rota.','Algo duerme ahí. Algo ENORME. No lo despiertes… bueno, sí. Hay que pasar.'],
+  obj:{t:'world',w:'montana',txt:'Cruza la Montaña Rota'},end:['El Titán se despertó… y se puso de nuestro lado.','Detrás de la montaña hay un trono. Y alguien sentado en él.'],xp:1300,c:1100},
+ {by:'hosias',lvl:69,wk:3,talk:['Aprendí algo: el Vacío odia los lugares donde alguien cuida a otro.','Antes de la última pelea, quiero que la ciudad esté llena de cariño. Empieza por tu mascota.','Cuídala 3 veces.'],
+  obj:{t:'sys',k:'p',n:3,id:'c2e',txt:'Cuida a tu mascota 3 veces'},end:['¿Lo sientes? La ciudad brilla más.','Ahora sí. La Reina del Vacío nos espera. Ve con amigos: sola no se puede.'],xp:1100,c:900},
+ {lvl:72,wk:4,talk:['Esta es la pelea final de la temporada.','La Reina del Vacío es mucho más fuerte que todo lo que has visto. Invita amigos: en su perfil → 🏰 Mazmorra en equipo.','¡Por Esperanza, por la ciudad y por el Vecino 0!'],
+  obj:{t:'world',w:'trono',txt:'Derrota a la Reina del Vacío en el Trono'},end:['…Lo logramos. La Reina se deshizo en luz.','Por primera vez en años, el mapa se ve completo. Ciudad OnlyCrash, Esperanza y todo lo de afuera.','Gracias, vecino. Esta temporada es tuya.'],xp:2500,c:2000}]};
+ARCK.splice(ARCK.indexOf('vacio')+1,0,'cap2');
+// historia de la isla (expansión Turno de Noche) con Fofo
+ARCS.islasan={n:'La Isla del Sanatorio',ic:'🏝️',npc:'fofo',tit:'s_isla',ch:[
+ {lvl:50,dlc:1,talk:['Vecino… en mi turno de noche vi una luz en el mar. Una isla que no sale en los mapas.','Tiene un sanatorio con las luces prendidas. Igualito al del Turno de Noche.','Ve a verla: 🚌 parada de la plaza → Isla del Sanatorio.'],
+  obj:{t:'isla',txt:'Visita la Isla del Sanatorio (🚌 parada de la plaza)'},end:['¿La viste? Entonces no estoy loco.','Ahí adentro alguien sigue “atendiendo pacientes”.'],xp:700,c:500},
+ {lvl:55,dlc:1,talk:['El que manda ahí se hace llamar el Director.','Dicen que nunca terminó su turno. Ve y termínaselo tú.'],
+  obj:{t:'world',w:'sanatorio',txt:'Libera el Sanatorio de la Isla'},end:['El Director por fin se fue a descansar.','Pero dejó su laboratorio abierto…'],xp:1200,c:1000},
+ {lvl:58,dlc:1,talk:['En su laboratorio había suero negro. Si junto suficiente, hago una vacuna contra el miedo.','Tráeme 20. Los sacas en el Pabellón de cuarentena de la isla.'],
+  obj:{t:'mat',m:{suero_n:20},txt:'Lleva a Fofo 20 de Suero negro'},end:['¡Listo! Ya no le tengo miedo a nada… bueno, a los payasos sí.','Te ganaste un título que solo tienen los de la isla.'],xp:1400,c:1200}]};
+ARCK.push('islasan');
+ACH.push(['s_c2','Leyenda de la temporada','Termina el Capítulo 2: Mundo abierto',s=>arcDone('cap2'),'👑 Leyenda de la temporada'],
+ ['s_isla','Guardián de la isla','Termina la historia de la Isla del Sanatorio',s=>arcDone('islasan'),'🏝️ Guardián de la isla'],
+ ...C2W.map(w=>['w_'+w.id,'Libertador: '+w.n,'Libera '+w.n,s=>wdDone(w.id),'Libertador']));
+{const _cn=chNeed;chNeed=function(a,i){const r=_cn(a,i);if(r)return r;const C=ARCS[a]&&ARCS[a].ch[i];if(!C)return r;
+ if(C.dlc&&!nocheOwn())return 'Necesitas la expansión Turno de Noche';
+ if(C.wk&&c2Week()<C.wk){const d=Math.max(1,Math.ceil((c2WeekAt(C.wk)-Date.now())/864e5));return 'Se abre en '+d+(d===1?' día':' días')}return ''}}
+const cap2Pos=()=>{const q=qOf('cap2');return q?q.i:styI('cap2')};
+function c2Open(w){if(w.isla)return nocheOwn()&&rp().lvl>=w.lvl;return cap2Pos()>=w.ch&&rp().lvl>=w.lvl&&c2Week()>=w.wk}
+function c2Why(w){if(!w)return '';if(w.isla&&!nocheOwn())return 'Necesitas la expansión Turno de Noche';if(!w.isla&&cap2Pos()<w.ch)return 'Avanza en la historia Mundo abierto (capítulo '+(w.ch+1)+')';if(c2Week()<(w.wk||0)){const d=Math.max(1,Math.ceil((c2WeekAt(w.wk)-Date.now())/864e5));return 'Se abre en '+d+(d===1?' día':' días')}if(rp().lvl<w.lvl)return 'Nivel '+w.lvl;return ''}
+function wNext(w){const L=WORLDS.filter(x=>!!x.c2===!!w.c2&&!x.isla&&!w.isla);const i=L.indexOf(w);return i>=0?L[i+1]||null:null}
+// textos de las misiones y flecha
+{const _ms=msObj;msObj=function(q){const C=ARCS[q.a].ch[q.i],o=C.obj;
+ if(!q.ok&&!chNeed(q.a,q.i)){if(o.t==='sys'){const k=SYSK[o.k]||['📋',''];return k[0]+' '+o.txt+' ('+sysProg(o)+'/'+o.n+')'+(objDone(o)?' ✅ — regresa con '+VN(chGiver(q.a,q.i)).n:'<br>📍 '+k[1])}
+  if(o.t==='pueblo'||o.t==='isla')return '🚌 '+o.txt+(objDone(o)?' ✅ — regresa con '+VN(chGiver(q.a,q.i)).n:'')}
+ let r=_ms(q);if((o.t==='world'||o.t==='zone')&&WN(o.w)&&WN(o.w).c2)r=r.replace('Portal del Vacío','🚌 '+(WN(o.w).isla?'Isla del Sanatorio':'Pueblo Esperanza'));return r}}
+{const _vt2=vnTargets;vnTargets=function(){const r=_vt2();try{const q=curQ();if(!q)return r;const C=ARCS[q.a].ch[q.i],o=C.obj;if(q.ok||chNeed(q.a,q.i))return r;
+ if(o.t==='sys')return[];if(o.t==='pueblo'||o.t==='isla')return objDone(o)?r:[busPos()];
+ if((o.t==='world'||o.t==='zone')&&WN(o.w)&&WN(o.w).c2&&!objDone(o))return[busPos()]}catch(_){}return r}}
+// ---------- 🚌 parada en la plaza ----------
+let BUSP=null;function busPos(){if(!BUSP){let x=CX-330,y=CY+140;if(!okPos(x,y)){const p=freeNear(x,y,160);x=p[0];y=p[1]}BUSP=[x,y]}return BUSP}
+const peOpen=()=>cap2Pos()>=1||rp().lvl>=48&&arcDone('vacio');
+function busDraw(c){const[x,y]=busPos(),on=peOpen()||nocheOwn();c.save();
+ c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x+40,y+4,90,12,0,0,7);c.fill();
+ // camión
+ c.fillStyle=on?'#ffb02e':'#8a8296';c.beginPath();c.roundRect(x-10,y-64,120,62,12);c.fill();c.fillStyle='rgba(0,0,0,.15)';c.fillRect(x-10,y-22,120,10);
+ c.fillStyle='#cfe8ff';for(let i=0;i<4;i++){c.beginPath();c.roundRect(x+2+i*26,y-56,20,18,4);c.fill()}
+ c.fillStyle='#2a2036';[x+14,x+88].forEach(cx0=>{c.beginPath();c.arc(cx0,y-2,11,0,7);c.fill()});c.fillStyle='#9a92a8';[x+14,x+88].forEach(cx0=>{c.beginPath();c.arc(cx0,y-2,4,0,7);c.fill()});
+ // poste
+ c.fillStyle='#5a5070';c.fillRect(x-40,y-84,6,84);c.fillStyle='#2b6bff';c.beginPath();c.arc(x-37,y-90,15,0,7);c.fill();c.fillStyle='#fff';c.font='16px sans-serif';c.textAlign='center';c.fillText('🚌',x-37,y-84);
+ c.font='800 11px Poppins,sans-serif';c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=3;const t=on?'PARADA · PUEBLO ESPERANZA':'PARADA (CAPÍTULO 2)';c.strokeText(t,x+40,y-78);c.fillStyle='#fff';c.fillText(t,x+40,y-78);c.restore()}
+{const _te4=trailEnts;trailEnts=function(c,ents){_te4(c,ents);if(mode!=='city')return;const p=busPos();if(vis(p[0]+40,p[1]-40,200))ents.push([p[1],()=>busDraw(c)])}}
+{const _ca3=computeAct;computeAct=function(){const a=_ca3();if(a)return a;if(mode!=='city')return a;const p=busPos();if(Math.hypot(P.x-(p[0]+30),P.y-(p[1]+10))<110)return{id:'bus',label:'🚌 Parada del camión',fn:openBus};return a}}
+function openBus(){open('<span class="tag">🚌 PARADA DEL CAMIÓN</span><h2 style="margin-top:8px">¿A dónde vas?</h2>'
+ +'<button class="btn" id="bs-pe" style="width:100%;margin-top:6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;align-items:center"><span style="font-size:30px">🏘️</span><span><b>Pueblo Esperanza</b><div style="font-size:12px;font-weight:500">'+(peOpen()?'Mundos nuevos, encargos y farmeo · gratis':'🔒 Se abre en el Capítulo 2 (termina El Vacío y llega a nivel 45)')+'</div></span></button>'
+ +'<button class="btn alt" id="bs-is" style="width:100%;margin-top:8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;align-items:center"><span style="font-size:30px">🏝️</span><span><b>Isla del Sanatorio</b><div class="soft" style="font-size:12px;font-weight:500">'+(nocheOwn()?'Tu expansión Turno de Noche: historia de Fofo, mundo y arma exclusiva':'💎 Parte de la expansión Turno de Noche')+'</div></span></button>');
+ $('#bs-pe').onclick=openPueblo;$('#bs-is').onclick=openIsla}
+// ---------- 🏘️ Pueblo Esperanza ----------
+function zoneRows(w){const st=wdSt(w.id),ok=wdOpen(w)||st>0;return [1,2,3,4].map(z=>{const D=DUNG.find(d=>d.id==='w_'+w.id+'_'+z),can=ok&&z<=st+1;return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center;opacity:'+(can?1:.5)+'"><span><b>'+(z<4?'Zona '+z:w.fin?'👑 La Reina':'👑 Guardián')+'</b> <span class="soft" style="font-size:12px">nivel '+D.lvl+'+'+(st>=z?' · ✅':'')+'</span></span><button class="btn" data-c2z="'+D.id+'" style="min-height:38px;padding:4px 14px"'+(can?'':' disabled')+'>Entrar</button></div>'}).join('')}
+function worldCard(w){const st=wdSt(w.id),ok=wdOpen(w)||st>0,why=ok?'':c2Why(w);return '<div class="rk" style="border:2px solid '+(wdDone(w.id)?'#5fe0b5':ok?'#b37bff':'rgba(255,255,255,.1)')+'"><div style="display:flex;gap:10px;align-items:center"><div style="font-size:34px">'+w.ic+'</div><div style="flex:1"><b>'+w.n+'</b> <span class="soft" style="font-size:12px">nivel '+w.lvl+'+</span><div class="soft" style="font-size:12px">'+(ok?esc(w.story):'🔒 '+esc(why))+'</div></div></div>'+(ok?'<div style="margin-top:6px">'+zoneRows(w)+'</div>':'')+(w.fin&&ok?'<p class="soft" style="font-size:12px;margin:6px 0 0">👥 Mejor con amigos: abre su perfil → 🏰 Mazmorra en equipo y elige el Trono.</p>':'')+'</div>'}
+function bindZones(re){document.querySelectorAll('#modal [data-c2z]').forEach(b=>b.onclick=()=>{if(b.disabled)return;const D=DUNG.find(d=>d.id===b.dataset.c2z);if(D)startRun(D)})}
+const ROSA=[['madera',25,'🪵 Leña para la panadería'],['piedra',25,'🪨 Piedras para arreglar el puente'],['hierro',14,'⚙️ Clavos para las casas nuevas'],['eco_v',10,'🔊 Piedras eco para la campana'],['coral_n',8,'🪸 Coral para el mercado'],['roca_c',6,'✨ Roca celeste para el faro'],['nucleo',4,'🌀 Núcleos para la luz del pueblo'],['cristal_h',8,'❄️ Cristales para la nevera del pueblo']];
+function rosaToday(){const d=DAYN(),av=ROSA.map((r,i)=>i).filter(i=>{const k=ROSA[i][0];const w=WORLDS.find(x=>x.mat[0]===k);return !w||wdSt(w.id)>0});const out=[];let s=d*7919;while(out.length<3&&av.length){s=(s*1103515245+12345)>>>0;out.push(av.splice(s%av.length,1)[0])}return out}
+const rosaDone=()=>{const o=x3().ro||{};return o.d===DAYN()?(o.k||[]):[]};
+function rosaGive(i){if(rosaDone().includes(i))return;const[k,n,t]=ROSA[i];if(!canPay({[k]:n})){toast('🎒 Te faltan '+(n-have(k))+' de '+LOOT[k][0]);return}payMats({[k]:n});const g=x3();g.ro={d:DAYN(),k:rosaDone().concat([i])};
+ const c=earnR(lvC(260),1);addXP(lvX(450),1);coin();scheduleSave();toast('👵 ¡Gracias, mijo! +'+c+' monedas · +'+lvX(450)+' XP');if(rosaDone().length>=3)setTimeout(()=>toast('👵 Doña Rosa: “¡Terminaste todos mis encargos de hoy! Mañana te tengo más.”'),2300);openPueblo()}
+function openPueblo(){if(!peOpen()){toast('🔒 Pueblo Esperanza se abre en el Capítulo 2 (termina El Vacío y llega a nivel 45)');return}
+ const g=x3();if(!g.pv){g.pv=1;scheduleSave()}
+ const q=qOf('cap2'),wk=c2Week(),nx=ARCS.cap2.ch.find((C,i)=>i>=cap2Pos()&&C.wk>wk),done=rosaDone(),R=rosaToday();
+ open('<span class="tag">🏘️ PUEBLO ESPERANZA</span><div style="font-size:34px;text-align:center;letter-spacing:4px">🏡⛪🌳🏪🏡</div><h2 style="margin-top:4px;text-align:center">Bienvenido a Esperanza</h2><p class="soft" style="font-size:13px;text-align:center">El primer pueblo que el Vacío no se tragó. Cada vez llega más gente.</p>'
+  +'<div class="rk" style="border:2px solid #ffc94d"><b>🗺️ Mundo abierto · semana '+(wk+1)+'</b><div style="font-size:13px;margin-top:2px">'+(q?msObj(q):arcDone('cap2')?'✅ ¡Terminaste la historia de la temporada!':'Habla con '+esc(VN(chGiver('cap2',styI('cap2'))).n)+' en la ciudad para seguir.')+'</div>'+(nx?'<div class="soft" style="font-size:12px;margin-top:3px">📅 Nuevo capítulo en '+Math.max(1,Math.ceil((c2WeekAt(nx.wk)-Date.now())/864e5))+' días</div>':'')+'</div>'
+  +'<div class="lbl">🌍 Mundos de afuera</div>'+C2W.filter(w=>!w.isla).map(worldCard).join('')
+  +'<div class="lbl">👵 Encargos de Doña Rosa ('+done.length+'/3 hoy)</div><div class="rk">'+R.map(i=>{const[k,n,t]=ROSA[i],ok=done.includes(i);return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span><b>'+t+'</b><div class="soft" style="font-size:12px">'+n+' de '+esc(LOOT[k][0])+' · tienes '+have(k)+'</div></span>'+(ok?'<span>✅</span>':'<button class="btn" data-ro="'+i+'" style="min-height:36px;padding:4px 12px"'+(have(k)>=n?'':' disabled')+'>Entregar</button>')+'</div>'}).join('')+'<p class="soft" style="font-size:12px;margin:4px 0 0">Cada encargo da monedas y XP. Cambian cada día.</p></div>'
+  +'<div class="lbl">🌾 Para farmear</div><div class="rk"><div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span><b>🌾 Afueras de Esperanza</b><div class="soft" style="font-size:12px">nivel 48+ · Piedra eco y monstruos del valle · botín completo '+Math.min(farmN('c2_afueras'),6)+'/6 hoy</div></span><button class="btn" data-c2z="c2_afueras" style="min-height:38px;padding:4px 14px"'+(rp().lvl>=48?'':' disabled')+'>Entrar</button></div></div>'
+  +'<div class="lbl">🔨 Tomás el herrero</div><div class="rk"><p style="font-size:13px;margin:0 0 4px">“Con lo que traigas de afuera te hago armas que en la ciudad nadie tiene. Se forjan en el Taller.”</p>'+['c_eco','c_coral','c_celeste'].map(k=>'<div class="soft" style="font-size:12px">⚔️ <b>'+WEAP[k][0]+'</b> (nivel '+WEAP[k].lvl+') · '+Object.entries(CRAFT_W[k]).map(([m,n])=>n+' '+esc(LOOT[m][0])).join(', ')+' + '+WEAP[k][1].toLocaleString('es-MX')+' 🪙</div>').join('')+'</div>'
+  +'<button class="btn alt" id="pe-is" style="width:100%">🏝️ Isla del Sanatorio</button><button class="btn alt" id="pe-x" style="width:100%;margin-top:6px">🚌 Volver a la ciudad</button>');
+ bindZones();$('#pe-x').onclick=close;$('#pe-is').onclick=openIsla;
+ document.querySelectorAll('#modal [data-ro]').forEach(b=>b.onclick=()=>{if(!b.disabled)rosaGive(+b.dataset.ro)})}
+// ---------- 🏝️ Isla del Sanatorio (expansión) ----------
+function openIsla(){const own=nocheOwn(),w=C2W.find(x=>x.id==='sanatorio');
+ if(!own){open('<span class="tag">🏝️ ISLA DEL SANATORIO</span><div style="font-size:44px;text-align:center">🏝️🏥🌙</div><h2 style="margin-top:6px;text-align:center">Una isla que no sale en los mapas</h2><p style="font-size:14px">'+esc(w.story)+'</p><div class="rk"><b>Viene con la expansión Turno de Noche:</b><div class="soft" style="font-size:13px;line-height:1.5">🏝️ Historia nueva con Fofo (3 capítulos)<br>🏥 Mundo propio con 4 zonas y El Director<br>🧪 Pabellón de cuarentena para farmear<br>💉 Jeringa gigante: arma exclusiva<br>🏷️ Título “Guardián de la isla”<br>…y todo lo del Turno de Noche (Sanatorio de 5 pisos, Linterna sagrada, Bisturí maldito…)</div></div><button class="btn" id="is-b" style="width:100%">🔦 Ver la expansión</button><button class="btn alt" id="is-x" style="width:100%;margin-top:6px">Volver</button>');$('#is-b').onclick=()=>openNoche();$('#is-x').onclick=openBus;return}
+ const g=x3();if(!g.iv){g.iv=1;scheduleSave()}const q=qOf('islasan');
+ open('<span class="tag">🏝️ ISLA DEL SANATORIO</span><div style="font-size:34px;text-align:center">🌊🏝️🏥🌙</div><h2 style="margin-top:4px;text-align:center">La isla de la expansión</h2>'
+  +'<div class="rk" style="border:2px solid #5fe0b5"><b>🏝️ Historia de Fofo</b><div style="font-size:13px;margin-top:2px">'+(q?msObj(q):arcDone('islasan')?'✅ ¡Terminaste la historia de la isla!':'Habla con Fofo en la ciudad para empezar.')+'</div></div>'
+  +'<div class="lbl">🏥 El sanatorio</div>'+worldCard(w)
+  +'<div class="lbl">🧪 Para farmear</div><div class="rk"><div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span><b>🧪 Pabellón de cuarentena</b><div class="soft" style="font-size:12px">nivel 55+ · Suero negro y monstruos únicos · botín completo '+Math.min(farmN('c2_cuarentena'),6)+'/6 hoy</div></span><button class="btn" data-c2z="c2_cuarentena" style="min-height:38px;padding:4px 14px"'+(rp().lvl>=55?'':' disabled')+'>Entrar</button></div></div>'
+  +'<div class="rk"><b>💉 '+WEAP.c_cuarentena[0]+'</b> <span class="soft" style="font-size:12px">(solo con la expansión · nivel 55)</span><div class="soft" style="font-size:12px">Se forja en el Taller: '+Object.entries(CRAFT_W.c_cuarentena).map(([m,n])=>n+' '+esc(LOOT[m][0])).join(', ')+' + '+WEAP.c_cuarentena[1].toLocaleString('es-MX')+' 🪙</div></div>'
+  +'<button class="btn alt" id="is-x" style="width:100%">🚌 Volver a la ciudad</button>');
+ bindZones();$('#is-x').onclick=close}
+// ---------- guía ----------
+{const _ge9=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge9(tab,R,lootN);
+ if(tab==='vacio')h+=R('🗺️','Capítulo 2: Mundo abierto','Al terminar El Vacío (nivel 45+) Mika te cuenta que hay gente viva afuera. Sigue su historia: cada semana se abren capítulos nuevos y algunos te piden cocinar, pescar, atrapar bichos, trabajar o cuidar a tu mascota. El final de temporada es el Trono del Vacío: ve con amigos.')
+  +R('🚌','Pueblo Esperanza','En la 🚌 parada junto a la plaza. Ahí están los mundos nuevos (Valle de los Ecos, Ciudad Hundida, Montaña Rota y el Trono), los encargos diarios de Doña Rosa (monedas y XP), las Afueras para farmear (botín completo 6 veces al día) y las armas nuevas de Tomás el herrero.')
+  +R('🏝️','Isla del Sanatorio','Con la expansión Turno de Noche: historia de Fofo, el Sanatorio de la Isla (4 zonas), el Pabellón de cuarentena para farmear y la Jeringa gigante, que solo se forja ahí.');
+ return h}}
+// Ajustes en vivo: el creador decide cuándo empieza la semana 1 del Capítulo 2
+{const _ol=openLive;openLive=function(){_ol();try{const k=$('#lv-sv');if(!k)return;const d=document.createElement('div');d.className='rk';
+ d.innerHTML='<b>🗺️ Capítulo 2</b><div class="soft" style="font-size:12px">Semana actual: '+(c2Week()+1)+' · empezó el '+new Date(c2Start()).toLocaleDateString('es-MX')+'. Los capítulos se abren uno por semana desde ese día.</div><button class="btn alt" id="lv-c2" style="width:100%;margin-top:6px">Empezar la semana 1 hoy</button>';k.before(d);
+ $('#lv-c2').onclick=async()=>{if(!confirm('¿Empezar la semana 1 del Capítulo 2 hoy? Los capítulos se abrirán una semana a la vez desde hoy.'))return;try{const live=Object.assign({},LV(),{c2s:Date.now()});await setDoc(doc(db,'ciudad','config'),{live},{merge:true});CFG.live=live;toast('🗺️ Capítulo 2: semana 1 desde hoy');openLive()}catch(e){toast('Error: '+(e.code||e.message))}}}catch(_){}}}
