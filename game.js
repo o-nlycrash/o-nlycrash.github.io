@@ -1194,7 +1194,7 @@ function swing(){const d=DG,p=d.p,st=d.st;if(d.pb){pbFire();return}if(p.cd>0)ret
   const crit=Math.random()<st.crit,v=st.dmg*(crit?2:1)*(.9+Math.random()*.2);e.hp-=v;e.hit=.12;e.kb=.12;e.vx=dx/dist*kbv;e.vy=dy/dist*kbv;dmgNum(e.x,e.y-e.r-10,crit?v:v,crit?'#ffc94d':'#fff');
   DG.p.weapon=rp().weap;elemHit(e,w,v)})}
 function fire(w){const d=DG,p=d.p,st=d.st,a=p.face,sp={piedra:620,bumeran:460,flecha:760,shuriken:560,virote:860,magia:420,bomba:430,rayo:1100,pint:700,laser:1300,esc:760,blast:900,plasma:1500}[w[7]]||600;
- const mk=ang=>d.pshots.push({x:p.x+Math.cos(ang)*20,y:p.y-14+Math.sin(ang)*20,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,k:w[7],col:w[5],dmg:st.dmg,left:st.range,pierce:w[7]==='plasma'?5:w[7]==='virote'?3:w[7]==='rayo'?99:w[7]==='bumeran'?99:1,hitL:[],t:0,back:0});
+ const mk=ang=>d.pshots.push({x:p.x+Math.cos(ang)*20,y:p.y-14+Math.sin(ang)*20,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,k:w[7],col:w[5],dmg:st.dmg,left:Math.max(st.range,(w[4]||0)*.9),pierce:w[7]==='plasma'?5:w[7]==='virote'?3:w[7]==='rayo'?99:w[7]==='bumeran'?99:1,hitL:[],t:0,back:0});
  if(w[7]==='shuriken'){[-.22,0,.22].forEach(o=>mk(a+o))}else if(w[7]==='esc'){[-.32,-.16,0,.16,.32].forEach(o=>mk(a+o))}else if(w[7]==='blast')mk(a+(Math.random()-.5)*.12);else mk(a);if(GUNK[w[7]]){gunFx(w);gunSnd(w[7]);return}
  snd(w[7]==='bomba'?140:w[7]==='magia'?900:640,.07,w[7]==='rayo'?'sawtooth':'triangle',.05)}
 function shotHit(s,e){const crit=Math.random()<DG.st.crit,v=s.dmg*(crit?2:1)*(.9+Math.random()*.2);e.hp-=v;e.hit=.12;e.kb=.08;const dd=Math.hypot(s.vx,s.vy)||1;e.vx=s.vx/dd*260;e.vy=s.vy/dd*260;dmgNum(e.x,e.y-e.r-10,v,crit?'#ffc94d':'#fff');if(s.k==='pint')splatAdd(e.x,e.y+10,s.col);elemHit(e,WEAP[rp().weap],v)}
@@ -6619,7 +6619,7 @@ function eqList(s){const r=rp(),el=$('#eq-l');if(!el)return;let h='<div class="l
  setInterval(()=>{const b=$('#h-eq');if(!b)return add();const bug=document.getElementById('h-bug');const show=registered&&mode==='city'&&!DG&&!FUT&&bug&&getComputedStyle(bug).display!=='none';b.style.display=show?'block':'none'},700)})();
 function addSwapBtn(){const d=DG,ov=$('#dg-dash')&&$('#dg-dash').parentElement;if(!d||!ov||$('#dg-sw'))return;const q=rp();if(!q.w2||!WEAP[q.w2]){const o=(q.weaps||[]).filter(k=>k!==q.weap&&WEAP[k]).sort((a,b)=>WEAP[b][2]-WEAP[a][2])[0];if(!o)return;q.w2=o}
   const b=document.createElement('button');b.id='dg-sw';b.style.cssText='position:absolute;right:206px;bottom:36px;width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.45);background:rgba(42,29,59,.92);color:#fff;font:800 20px Poppins,sans-serif;touch-action:none';b.textContent='🔁';
-  b.addEventListener('pointerdown',e=>{e.preventDefault();const q=rp();if(!q.w2||!WEAP[q.w2])return;const a=q.weap;q.weap=q.w2;q.w2=a;snd(520,.08);try{msg('🔁 '+WEAP[q.weap][0])}catch(_){toast('🔁 '+WEAP[q.weap][0])}scheduleSave()});ov.append(b)}
+  b.addEventListener('pointerdown',e=>{e.preventDefault();const q=rp();if(!q.w2||!WEAP[q.w2])return;const a=q.weap;const b0=pStats();q.weap=q.w2;q.w2=a;try{dgReW(b0)}catch(_){}snd(520,.08);try{msg('🔁 '+WEAP[q.weap][0])}catch(_){toast('🔁 '+WEAP[q.weap][0])}scheduleSave()});ov.append(b)}
 {const _sr=startRun;startRun=function(){const r=_sr.apply(this,arguments);try{setTimeout(addSwapBtn,60)}catch(e){}return r}}
 {const _cs2=coopStart;coopStart=function(){const r=_cs2.apply(this,arguments);try{setTimeout(addSwapBtn,120)}catch(e){}return r}}
 // regalo de bienvenida del Capítulo 1: un anillo raro para que todos prueben la Equipación
@@ -7063,3 +7063,12 @@ setInterval(()=>{try{['dg','fut'].forEach(id=>{const ov=document.getElementById(
  b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();repInRun()};ov.append(b)})}catch(e){}},700);
 NEWS.unshift(['2026-12-01','🐞 Reporta desde cualquier lugar',['Ahora puedes reportar un problema desde las mazmorras y el fútbol (botón 🐞 arriba a la izquierda; la mazmorra se pausa mientras escribes) y desde cualquier menú (🐞 junto a la ×). Se manda una foto de la pantalla y en qué parte del juego estabas.']]);
 {const _ge8=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge8(tab,R,lootN);if(tab==='inicio')h+=R('🐞','Reportar un problema','Toca 🐞 en cualquier lugar: en la ciudad (izquierda), en mazmorras y fútbol (arriba a la izquierda, la mazmorra se pausa) o en cualquier menú (junto a la ×). Se manda una foto de la pantalla y dónde estabas.');return h}}
+
+/* v132: al cambiar de arma en la mazmorra se recalculan daño, velocidad y alcance del arma nueva
+   (antes se quedaban los del arma con la que entraste: la de larga disparaba con alcance de corta y el proyectil moría en la punta) */
+function dgReW(b0){const d=DG;if(!d||!d.st||!b0)return;const b1=pStats(),st=d.st;
+ if(b0.dmg>0)st.dmg=st.dmg*(b1.dmg/b0.dmg);if(b0.cd>0)st.cd=st.cd*(b1.cd/b0.cd);st.range=b0.range>0?st.range*(b1.range/b0.range):b1.range;if(d.p)d.p.weapon=rp().weap;d.stW=rp().weap}
+/* v132: red de seguridad: si el arma cambia en la mazmorra por cualquier camino, se recalculan sus stats */
+function dgSync(){const d=DG;if(!d||!d.st)return;const r=rp(),cur=r.weap;if(!d.stW){d.stW=cur;return}if(d.stW===cur||!WEAP[d.stW])return;const o=d.stW;r.weap=o;let b0;try{b0=pStats()}finally{r.weap=cur}dgReW(b0)}
+setInterval(()=>{try{dgSync()}catch(_){}},400);
+NEWS.unshift(['2026-12-01','🏹 Arreglo al cambiar de arma en mazmorra',['Si cambiabas de arma dentro de la mazmorra (botón 🔁 o tecla Q), el arma nueva se quedaba con el alcance, daño y velocidad de la anterior: los proyectiles de las armas de larga distancia desaparecían en la punta y el golpe de las cortas no empujaba bien. Ya se recalcula todo al instante con el arma que tengas en la mano.']]);
