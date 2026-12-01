@@ -6711,5 +6711,5 @@ NEWS.unshift(['2026-11-30','⚽ Penales',['Los penales del estadio ahora van a l
 // ---------- v107: la lista y el número de 🟢 conectados se actualizan al instante ----------
 (()=>{let on=false;const go=()=>{if(on)return;if(!rdb||!uid||!registered){setTimeout(go,3000);return}on=true;
  try{rOnValue(rRef(rdb,'on'),x=>{const now=Date.now()+(onSkew|0);const L=Object.entries(x.val()||{}).filter(([k,v])=>v&&v.n&&now-(v.t||0)<95000);onCount=Math.max(1,L.length);const b=$('#h-on');if(b)b.textContent='🟢 '+Math.max(onCount,onlineN+1);
-  if($('#onl')&&!openOnline.busy){openOnline.busy=1;setTimeout(()=>{openOnline.busy=0;if($('#onl'))openOnline()},1500)}})}catch(e){}};setTimeout(go,5000)})();
+  const vis=()=>$('#onl')&&M.classList.contains('on');if(vis()&&!openOnline.busy){openOnline.busy=1;setTimeout(()=>{openOnline.busy=0;if(vis())openOnline()},1500)}})}catch(e){}};setTimeout(go,5000)})();
 NEWS.unshift(['2026-11-30','🟢 Conectados al instante',['La lista de vecinos conectados y su número se actualizan al momento.']]);
