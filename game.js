@@ -5821,7 +5821,7 @@ const XH=()=>PG().x2||{};const setXH=o=>{const g=PG();g.x2=Object.assign({},g.x2
 const TOOLF=['muneco','yunque','alquimia'];
 const tlPerm=()=>(S.prem||[]).includes('taller');
 const tlEnd=k=>+((XH().fu||{})[k])||0;
-const hasFurn=k=>TOOLF.includes(k)?(tlPerm()||((S.furn||[]).includes(k)&&Date.now()<tlEnd(k))):(S.furn||[]).includes(k);
+const hasFurn=k=>mateHas(k)||(TOOLF.includes(k)?(tlPerm()||((S.furn||[]).includes(k)&&Date.now()<tlEnd(k))):(S.furn||[]).includes(k));
 function toolTxt(k){if(tlPerm())return '♾️ Permanente';if(!(S.furn||[]).includes(k))return 'Dura 30 días';const l=tlEnd(k)-Date.now();return l>0?'⏳ Le quedan '+Math.ceil(l/864e5)+' días':'⛔ Vencido · renuévalo'}
 
 const H8=8*3600e3,BUFT=30*60e3;
@@ -5907,7 +5907,7 @@ const PATHD={cloaca:{z:3,tr:['agua:toxic','spike','dart'],th:'cloaca'},mina:{z:4
 const PATHW={bosque:{tr:['agua:toxic','spike','dart'],th:'reed'},desierto:{tr:['roca','fall','dart'],th:'sand'},hielo:{tr:['agua:hielo','roca','spike'],th:'ice'},isla:{tr:['agua:mar','dart','fall'],th:'wave'},corazon:{tr:['laser','fall','roca'],th:'orb'}};
 function pathDef(D){if(!D)return null;const b=PATHD[D.base||D.id];if(b)return b;if(D.world&&PATHW[D.world])return Object.assign({z:D.wz>=4?2:3},PATHW[D.world]);return null}
 const ZH=900,PTOP=260,VIEWH=860;
-const pathOK=D=>!NOPATH&&!!D&&!D.tower&&!D.waves&&!D.duel&&!D.gather&&!D.dlc&&!D.pb&&!D.dark&&!!pathDef(D);
+const pathOK=D=>!NOPATH&&!!D&&!D.tower&&!D.waves&&!D.duel&&!D.gather&&!D.dlc&&!D.pb&&(!D.dark||D.pathDark)&&!!pathDef(D);
 function pRand(seed){let s=(seed>>>0)||1;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
 function rectHit(R,x,y,r){const nx=Math.max(R.x,Math.min(x,R.x+R.w)),ny=Math.max(R.y,Math.min(y,R.y+R.h));return (x-nx)*(x-nx)+(y-ny)*(y-ny)<r*r}
 function pathSolid(P){return P.walls.concat(P.doors.filter(o=>!o.open),P.traps.filter(t=>t.k==='fall'&&t.st===2))}
@@ -7309,3 +7309,31 @@ function openIsla(){const own=nocheOwn(),w=C2W.find(x=>x.id==='sanatorio');
 {const _ol=openLive;openLive=function(){_ol();try{const k=$('#lv-sv');if(!k)return;const d=document.createElement('div');d.className='rk';
  d.innerHTML='<b>🗺️ Capítulo 2</b><div class="soft" style="font-size:12px">Semana actual: '+(c2Week()+1)+' · empezó el '+new Date(c2Start()).toLocaleDateString('es-MX')+'. Los capítulos se abren uno por semana desde ese día.</div><button class="btn alt" id="lv-c2" style="width:100%;margin-top:6px">Empezar la semana 1 hoy</button>';k.before(d);
  $('#lv-c2').onclick=async()=>{if(!confirm('¿Empezar la semana 1 del Capítulo 2 hoy? Los capítulos se abrirán una semana a la vez desde hoy.'))return;try{const live=Object.assign({},LV(),{c2s:Date.now()});await setDoc(doc(db,'ciudad','config'),{live},{merge:true});CFG.live=live;toast('🗺️ Capítulo 2: semana 1 desde hoy');openLive()}catch(e){toast('Error: '+(e.code||e.message))}}}catch(_){}}}
+
+/* cap2: el Hospital abandonado también es tipo camino (con su oscuridad). La Torre (pisos infinitos), la Zona infectada (oleadas)
+   y el Turno de Noche (reglas por piso) se quedan con su forma de jugar, porque es lo que las hace distintas. */
+{const H=DUNG.find(d=>d.id==='hospital');if(H){H.pathDark=1;PATHD.hospital={z:3,tr:['spike','dart','fall'],th:'tomb'}}}
+
+/* ---------- cap2: compañeros de casa ----------
+   El dueño agrega hasta 3 amigos. Ellos pueden entrar cuando quieran y usar la cama, el muñeco, la alquimia y el yunque de esa casa
+   (los bonos son para cada quien). Decorar, agrandar y hacer fiesta sigue siendo solo del dueño. */
+const mateMode=()=>{try{return !!house&&houseOwner!==uid&&(house.mu||[]).includes(uid)}catch(_){return false}};
+function mateHas(k){try{return mateMode()&&(house.items||[]).some(i=>i.k===k)}catch(_){return false}}
+{const _hu=houseUse;houseUse=function(){const r=_hu.apply(this,arguments);try{
+ if(mateMode()){['#hu-grow','#hu-xl','#hu-party'].forEach(s=>{const e=$(s);if(e)e.remove()});document.querySelectorAll('#modal .lbl').forEach(l=>{if(/Tamaño|Fiesta/.test(l.textContent)){let n=l.nextElementSibling;while(n&&n.tagName==='P'){const x=n;n=n.nextElementSibling;x.remove()}l.remove()}});
+  const t=$('#modal .tag');if(t)t.textContent='🏠 CASA DE '+String(house.name||'').toUpperCase()+' · VIVES AQUÍ';const bk=$('#hu-bk');if(bk){bk.textContent='Volver a la casa';bk.onclick=()=>openHouse(houseOwner,house.name)}return r}
+ if(houseOwner===uid&&house){const bk=$('#hu-bk');if(!bk)return r;const mu=house.mu||[],mn=house.mn||[];const d=document.createElement('div');
+  d.innerHTML='<div class="lbl">👥 Compañeros de casa ('+mu.length+'/3)</div><p class="soft" style="font-size:12px">Pueden entrar cuando quieran y usar tu cama, muñeco, alquimia y yunque. No pueden decorar ni mover nada.</p><div class="rk">'+(mu.length?mu.map((u,i)=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span>🏡 <b>'+esc(mn[i]||'?')+'</b></span><button class="btn alt" data-mx="'+i+'" style="min-height:34px;padding:2px 10px">Quitar</button></div>').join(''):'<p class="soft" style="margin:0">Todavía vives solo.</p>')+'</div>'
+   +(mu.length<3?'<div class="row"><input id="hm-n" maxlength="14" placeholder="Apodo de tu amigo" style="flex:1"><button class="btn" id="hm-a">Agregar</button></div><p class="err" id="hm-e"></p>':'');
+  bk.before(d);
+  const save=async(mu2,mn2)=>{try{await updateDoc(doc(db,'houses',uid),{mu:mu2,mn:mn2});house.mu=mu2;house.mn=mn2;houseUse()}catch(e){toast('No se pudo guardar: '+(e.code||e.message))}};
+  document.querySelectorAll('#modal [data-mx]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mx;save(mu.filter((_,j)=>j!==i),mn.filter((_,j)=>j!==i))});
+  if($('#hm-a'))$('#hm-a').onclick=async()=>{const v=$('#hm-n').value.trim(),e=$('#hm-e');if(v.length<3){e.textContent='Escribe su apodo';return}e.textContent='Buscando…';
+   try{const n=await getDoc(doc(db,'names',v.toLowerCase()));if(!n.exists()){e.textContent='No existe ese vecino';return}const u2=n.data().uid;if(u2===uid){e.textContent='Esa eres tú 😅';return}if(mu.includes(u2)){e.textContent='Ya vive contigo';return}
+    await save(mu.concat([u2]),mn.concat([v.slice(0,14)]));toast('🏡 '+v+' ahora vive contigo')}catch(x){e.textContent='Sin conexión'}}}}catch(_){}return r}}
+// el compañero ve un botón para usar la casa cuando entra
+{const _vc2=visitControls;visitControls=function(id){_vc2(id);try{if(mateMode()){const el=$('#hctl');if(el&&!$('#hm-use')){const b=document.createElement('button');b.id='hm-use';b.className='btn';b.style.cssText='width:100%;margin-top:8px;background:linear-gradient(90deg,#5fe0b5,#59a7ff);color:#1c1328';b.textContent='🏠 Vives aquí: dormir, entrenar, alquimia, forjar';b.onclick=houseUse;el.prepend(b)}}}catch(e){}}}
+// Visitar casas → casas donde vives
+{const _ov=openVisit;openVisit=async function(){const r=_ov.apply(this,arguments);try{const q=await getDocs(query(collection(db,'houses'),where('mu','array-contains',uid),limit(5)));const L=[];q.forEach(d=>L.push([d.id,d.data().name||'?']));
+ if(L.length&&$('#v-top')&&!$('#v-mine')){const d=document.createElement('div');d.id='v-mine';d.innerHTML='<div class="lbl">🏡 Casas donde vives</div><div class="rk">'+L.map(([id,n])=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span><b>'+esc(n)+'</b></span><button class="btn" data-vm="'+id+'" data-vn="'+esc(n)+'" style="min-height:38px;padding:2px 12px">Entrar</button></div>').join('')+'</div>';
+  const lb=[...document.querySelectorAll('#modal .lbl')].find(l=>l.textContent.includes('populares'));if(lb)lb.before(d);d.querySelectorAll('[data-vm]').forEach(b=>b.onclick=()=>openHouse(b.dataset.vm,b.dataset.vn))}}catch(_){}return r}}
