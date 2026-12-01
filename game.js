@@ -295,7 +295,7 @@ function draw(){
   blockHouses(bx,by).forEach(h=>ents.push([h.y+h.h,()=>drawHouse(c,h)]));blockTrees(bx,by).forEach(t=>ents.push([t.y,()=>tree(c,t)]))}
  walkers.forEach(b=>{if(!vis(b.x,b.y))return;ents.push([b.y,()=>drawChar(c,b.x,b.y,1,b.L,T*.8+(b.ao??(b.ao=Math.random()*9)),b.mov,b.dir,b.n,0)]);if(b.pet)ents.push([b.pet.fy,()=>drawPetOut(c,b.pet,b.pet.fx,b.pet.fy,T,b.pet.mv)])});
  apgEnts(c,ents);vnEnts(c,ents);ptEnts(c,ents);eggEnts(c,ents);{const xt=xmTree(c);if(xt)ents.push(xt)}vmEnts(c,ents);plEnts(c,ents);jobEnts(c,ents);bichoEnts(c,ents);afkEnts(c,ents);liveEnts(c,ents);if(mode==='city')trailEnts(c,ents);
- if(mode==='city'){const L2=Object.assign({},S.look,raceL(),{wp:rp().weap,ns:nsCur()},MS?{uni:MS.job}:{});ents.push([P.y,()=>{const vv=S.vh&&vehMult()>1&&P.mov;if(vv)drawVeh(c,S.vh,P.x,P.y,P.dir,T);drawWithEmote(c,P.x,P.y-(vv?6:0),1.1,L2,T,vv?0:P.mov,P.dir,S.name+(S.job&&JOBS[S.job]?' '+JOBS[S.job].ic:''),1,MYE.e,MYE.et,rp().lvl,S.tit);sayDraw(c,P.x,P.y,uid)}]);wbDraw(c,ents);coinRainDraw(c,ents);if(WBS.on&&(WBS.sw>0||(WBS.pr&&WBS.pr.length)||(WBS.nm&&WBS.nm.length)))ents.push([P.y+1,()=>wbFx(c)]);compEnts(c,ents);qEnts(c,ents);ents.push([1e9,()=>copMarks(c)]);petEnts(c,ents)}
+ if(mode==='city'){const L2=Object.assign({},S.look,raceL(),{wp:wpShow(),ns:nsCur()},MS?{uni:MS.job}:{});ents.push([P.y,()=>{const vv=S.vh&&vehMult()>1&&P.mov;if(vv)drawVeh(c,S.vh,P.x,P.y,P.dir,T);drawWithEmote(c,P.x,P.y-(vv?6:0),1.1,L2,T,vv?0:P.mov,P.dir,S.name+(S.job&&JOBS[S.job]?' '+JOBS[S.job].ic:''),1,MYE.e,MYE.et,rp().lvl,S.tit);sayDraw(c,P.x,P.y,uid)}]);wbDraw(c,ents);coinRainDraw(c,ents);if(WBS.on&&(WBS.sw>0||(WBS.pr&&WBS.pr.length)||(WBS.nm&&WBS.nm.length)))ents.push([P.y+1,()=>wbFx(c)]);compEnts(c,ents);qEnts(c,ents);ents.push([1e9,()=>copMarks(c)]);petEnts(c,ents)}
  ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
  jobOver(c);
  // nubes de día, oscuridad de noche y luces
@@ -1618,7 +1618,7 @@ const EMOTES=[['wave','👋','Saludar',3],['dance','💃','Bailar',6],['spin','�
 const EMO=Object.fromEntries(EMOTES.map(e=>[e[0],e]));
 const emoActive=(e,et)=>e&&EMO[e]&&Date.now()-et<EMO[e][3]*1000;
 function liveData(full){const d={x:Math.round(P.x),y:Math.round(P.y),d:P.dir,m:P.mov?1:0,t:rServerTime()};const np=npcShare();if(np){d.np=np;liveData.np=1}else if(liveData.np){d.np=null;liveData.np=0}
- if(full){Object.assign(d,{n:S.name,l:Object.assign({},S.look,raceL(),{wp:rp().weap,ns:nsCur()}),e:MYE.e||'',et:MYE.et||0,jb:S.job||'',jl:S.job?jlvl(S.job):0,c:compCur()?compCur()[0]:'',lv:rp().lvl,ti:S.tit||'',tr:S.tr&&hasTr(S.tr)?S.tr:'',vh:vehMult()>1?S.vh:'',j:MS?MS.job:'',p:S.pet&&S.pet.out?{k:S.pet.kind,a:S.pet.acc||'',n:S.pet.name}:null,b:buddy()?{s:buddy().s,sh:buddy().sh|0}:null})}return d}
+ if(full){Object.assign(d,{n:S.name,l:Object.assign({},S.look,raceL(),{wp:wpShow(),ns:nsCur()}),e:MYE.e||'',et:MYE.et||0,jb:S.job||'',jl:S.job?jlvl(S.job):0,c:compCur()?compCur()[0]:'',lv:rp().lvl,ti:S.tit||'',tr:S.tr&&hasTr(S.tr)?S.tr:'',vh:vehMult()>1?S.vh:'',j:MS?MS.job:'',p:S.pet&&S.pet.out?{k:S.pet.kind,a:S.pet.acc||'',n:S.pet.name}:null,b:buddy()?{s:buddy().s,sh:buddy().sh|0}:null})}return d}
 function livePublish(force){if(!rdb||!uid||!registered||mode!=='city'||document.hidden||DG||FUT||inRoom())return;const now=Date.now();
  const z=zoneOf(P.x,P.y);
  if(z!==myZone){const old=myZone;myZone=z;if(liveStop.bz&&liveStop.bz!==z)rRemove(rRef(rdb,'live/'+liveStop.bz+'/'+uid)).catch(()=>{});liveStop.bz=null;if(old)rRemove(rRef(rdb,'live/'+old+'/'+uid)).catch(()=>{});const r=rRef(rdb,'live/'+z+'/'+uid);rOnDisconnect(r).remove().catch(()=>{});rSet(r,liveData(true)).catch(()=>{});lastPub=lastFull=now;liveSubscribe();return}
@@ -2589,7 +2589,7 @@ function netSetup(mode,root,id,role){const d=DG;d.net={mode,root,id,role,o:null,
   if(role==='h'){endRun(d.en.length&&!d.doorOpen?'flee':'exit')}else{rUpdate(netRef(),{gleft:1}).catch(()=>{});netEndGuest('exit',null)}}}
 function netPub(dt){const d=DG,n=d.net,p=d.p;n.pubT-=dt;if(n.pubT>0)return;n.pubT=.05;
  const me={x:Math.round(p.x),y:Math.round(p.y),f:+p.face.toFixed(2),hp:Math.round(p.hp),max:Math.round(p.max),mv:p.mov?1:0,sw:p.swing>0?1:0,t:Date.now(),down:n.down?1:0};
- if(!n.sentL){n.sentL=1;me.l=Object.assign({},S.look,raceL(),{wp:rp().weap,tr:myTr()});me.n=S.name}
+ if(!n.sentL){n.sentL=1;me.l=Object.assign({},S.look,raceL(),{wp:wpShow(),tr:myTr()});me.n=S.name}
  rUpdate(netRef(n.mode==='duel'?'p/'+uid:n.mine==='h'?'hp':'g'),me).catch(()=>{});
  if(n.mode==='coop'&&n.role==='h'){const s={r:d.room,dr:d.doorOpen?1:0,en:(d.path?d.en.filter(pathNetE):d.en).map(e=>[e.id,e.k,Math.round(e.x),Math.round(e.y),Math.round(e.hp),Math.round(e.max),e.elite?1:0,Math.round(e.r),e.sl?1:0]),...pathNetS(),sh:d.shots.slice(0,40).map(s=>[Math.round(s.x),Math.round(s.y),Math.round(s.r),s.col]),t:Date.now()};rSet(netRef('s'),s).catch(()=>{})}}
 function netHurt(v){const d=DG,p=d.p,n=d.net;if(d.state!=='play'||n.down)return;if(p.inv>0&&n.mode!=='duel')return;v=v*(1-d.st.def);p.hp-=v;p.inv=n.mode==='duel'?.15:.5;d.shake=8;dmgNum(p.x,p.y-60,v,'#ff5d5d');snd(140,.15,'sawtooth',.08);
@@ -7020,7 +7020,7 @@ function openEnergy(){const e=enNow(),M=EMAXF(),nx=enNext(),fr=enFrenzy();
 // ---------- nombres con diseño (dinero real) ----------
 var NSX='';
 const NSTY={nm_oro:['Dorado','$2.99','🥇'],nm_neon:['Neón','$2.99','💡'],nm_hielo:['Hielo','$3.99','❄️'],nm_fuego:['Fuego','$3.99','🔥'],nm_arcoiris:['Arcoíris','$4.99','🌈'],nm_galaxia:['Galaxia','$5.99','🌌'],nm_corona:['Realeza','$7.99','👑']};
-const nsCur=()=>{const k=PG().x2&&PG().x2.ns;return k&&(S.prem||[]).includes(k)&&NSTY[k]?k:''};
+const nsCur=()=>{if(hidL().includes('ns'))return '';const k=PG().x2&&PG().x2.ns;return k&&(S.prem||[]).includes(k)&&NSTY[k]?k:''};
 function nameTagFx(c,name,x,y,s,lv,tit,ns,me){const t=Date.now()/1000;c.save();const fs=Math.round(11*Math.max(1,s));c.font='800 '+fs+'px Poppins,sans-serif';c.textAlign='center';
  const w=c.measureText(name).width+16+(lv?20:0),ty=y-70*s,bx=x-w/2,by=ty-13,bh=19;let txt='#fff',bg;
  if(ns==='nm_oro'){bg=c.createLinearGradient(bx,by,bx,by+bh);bg.addColorStop(0,'#fff1a8');bg.addColorStop(.5,'#ffc94d');bg.addColorStop(1,'#d18a14');txt='#3a2300'}
@@ -7397,7 +7397,7 @@ function twnDraw(t){twnSolid(t);LIGHT=lightAt(gameHour());const Lk=.38+.62*LIGHT
  t.ex.forEach(e=>{if(!vis(e.X,e.Y,200))return;ents.push([e.Y,()=>twnSign(c,e,t,qo&&e.w&&qo.w===e.w)])});
  t.np.forEach(n=>{if(vis(n.X,n.Y))ents.push([n.Y,()=>{drawChar(c,n.X,n.Y,n.kid?.85:1,n.L,T*.8+n.x,n.mov,n.dir,n.n,0);if(n.say&&Date.now()-n.say.t<4000)twnBubble(c,n.X,n.Y-(n.kid?70:84),n.say.m)}])});
  liveEnts(c,ents);
- const L2=Object.assign({},S.look,raceL(),{wp:rp().weap,ns:nsCur()});ents.push([P.y,()=>{drawWithEmote(c,P.x,P.y,1.1,L2,T,P.mov,P.dir,S.name,1,MYE.e,MYE.et,rp().lvl,S.tit);sayDraw(c,P.x,P.y,uid)}]);petEnts(c,ents);
+ const L2=Object.assign({},S.look,raceL(),{wp:wpShow(),ns:nsCur()});ents.push([P.y,()=>{drawWithEmote(c,P.x,P.y,1.1,L2,T,P.mov,P.dir,S.name,1,MYE.e,MYE.et,rp().lvl,S.tit);sayDraw(c,P.x,P.y,uid)}]);petEnts(c,ents);
  ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
  const nk=1-Lk;if(nk>0){c.fillStyle='rgba(14,8,40,'+(.45*nk)+')';c.fillRect(cam.x-W/zoom,cam.y-H/zoom,2*W/zoom,2*H/zoom);c.globalCompositeOperation='lighter';
   t.bld.forEach(b=>{const x=b.x0+OX+b.w/2,y=b.y0+OY+b.h;const g=c.createRadialGradient(x,y,10,x,y,b.w*.9);g.addColorStop(0,'rgba(255,200,110,'+(.35*nk)+')');g.addColorStop(1,'rgba(255,200,110,0)');c.fillStyle=g;c.fillRect(x-b.w,y-b.w,b.w*2,b.w*2)});
@@ -7459,3 +7459,16 @@ openPueblo=function(){if(!peOpen()){toast('🔒 Pueblo Esperanza se abre en el C
 setInterval(()=>{try{const t=twnCur();if(!t)return;const g=x3();if(t.id==='pueblo'&&!g.pv){g.pv=1;scheduleSave()}if(t.id==='isla'&&!g.iv){g.iv=1;scheduleSave()}}catch(_){}},2000);
 // guía
 {const _ge10=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge10(tab,R,lootN);if(tab==='vacio')h+=R('🚶','Pueblos que se caminan','Pueblo Esperanza y la Isla del Sanatorio se recorren igual que la ciudad y ahí ves a los demás jugadores que están en el mismo lugar. Los caminos y muelles de las orillas te llevan a cada mundo; para regresar usa la parada 🚌 (o la lancha ⛵ en la isla).');return h}}
+
+/* ---------- Mostrar u ocultar lo que llevas puesto ----------
+   Cada quien elige qué se ve en su personaje (casco, armadura, botas, escudo, arma, sombrero, diseño del nombre).
+   Lo que ocultes no se ve ni para ti ni para los demás, pero sigue dando sus estadísticas. */
+const HIDK=[['acc','🎩','Sombrero o accesorio'],['hd','⛑️','Casco'],['ar','🦺','Armadura'],['bt','👢','Botas'],['sh','🛡️','Escudo'],['wp','⚔️','Arma'],['ns','🏷️','Diseño del nombre']];
+function hidL(){try{return (PG().x3||{}).hid||[]}catch(_){return[]}}
+function wpShow(){return hidL().includes('wp')?'':rp().weap}
+{const _rl2=raceL;raceL=function(){const o=_rl2.apply(this,arguments),h=hidL();if(!h.length)return o;const r=Object.assign({},o);h.forEach(k=>{if(k==='acc')r.acc='none';else if(k!=='wp'&&k!=='ns')r[k]=''});return r}}
+function hidToggle(k){const g=PG();g.x3=Object.assign({},g.x3||{});const h=(g.x3.hid||[]).slice(),i=h.indexOf(k);if(i>=0)h.splice(i,1);else h.push(k);g.x3.hid=h;scheduleSave();try{livePublish(true)}catch(_){}}
+function hidHtml(){const h=hidL();return '<div class="lbl">👁️ Qué se ve en tu personaje</div><p class="soft" style="font-size:12px;margin:0 0 4px">Ocultar algo no le quita sus estadísticas: solo deja de verse, para ti y para todos.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+HIDK.map(([k,ic,n])=>{const on=!h.includes(k);return '<button class="opt'+(on?' sel':'')+'" data-hid="'+k+'" style="text-align:left">'+ic+' '+n+'<br><span style="font-size:11px;opacity:.8">'+(on?'👁️ Se ve':'🙈 Oculto')+'</span></button>'}).join('')+'</div>'}
+{const _oe=openEquip;openEquip=function(sel){const r=_oe.apply(this,arguments);try{const sh=$('#sheet');if(sh&&!$('#hid-box')){const d=document.createElement('div');d.id='hid-box';d.innerHTML=hidHtml();sh.append(d);
+ d.onclick=e=>{const b=e.target.closest('[data-hid]');if(!b)return;hidToggle(b.dataset.hid);d.innerHTML=hidHtml()}}}catch(_){}return r}}
+{const _ge11=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge11(tab,R,lootN);if(tab==='inicio')h+=R('👁️','Mostrar u ocultar tu equipo','En 🎒 Equipación, abajo, eliges qué se ve en tu personaje: sombrero, casco, armadura, botas, escudo, arma y diseño del nombre. Lo oculto sigue dando sus estadísticas.');return h}}
