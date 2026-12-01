@@ -7477,7 +7477,7 @@ setInterval(()=>{try{const t=twnCur();if(!t)return;const g=x3();if(t.id==='puebl
 /* ---------- Mostrar u ocultar lo que llevas puesto ----------
    Cada quien elige qué se ve en su personaje (casco, armadura, botas, escudo, arma, sombrero, diseño del nombre).
    Lo que ocultes no se ve ni para ti ni para los demás, pero sigue dando sus estadísticas. */
-const HIDK=[['acc','🎩','Sombrero o accesorio'],['hd','⛑️','Casco'],['ar','🦺','Armadura'],['bt','👢','Botas'],['sh','🛡️','Escudo'],['wp','⚔️','Arma'],['ns','🏷️','Diseño del nombre']];
+const HIDK=[['acc','🎩','Sombrero o accesorio'],['hd','⛑️','Casco'],['ar','🦺','Armadura'],['bt','👢','Botas'],['sh','🛡️','Escudo'],['wp','⚔️','Arma'],['ns','🏷️','Diseño del nombre'],['xh','🎅','Gorro navideño'],['bb','🧣','Bufanda del barrio']];
 function hidL(){try{return (PG().x3||{}).hid||[]}catch(_){return[]}}
 function wpShow(){return hidL().includes('wp')?'':rp().weap}
 {const _rl2=raceL;raceL=function(){const o=_rl2.apply(this,arguments),h=hidL();if(!h.length)return o;const r=Object.assign({},o);h.forEach(k=>{if(k==='acc')r.acc='none';else if(k!=='wp'&&k!=='ns')r[k]=''});return r}}
@@ -7485,7 +7485,7 @@ function hidToggle(k){const g=PG();g.x3=Object.assign({},g.x3||{});const h=(g.x3
 function hidHtml(){const h=hidL();return '<div class="lbl">👁️ Qué se ve en tu personaje</div><p class="soft" style="font-size:12px;margin:0 0 4px">Ocultar algo no le quita sus estadísticas: solo deja de verse, para ti y para todos.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+HIDK.map(([k,ic,n])=>{const on=!h.includes(k);return '<button class="opt'+(on?' sel':'')+'" data-hid="'+k+'" style="text-align:left">'+ic+' '+n+'<br><span style="font-size:11px;opacity:.8">'+(on?'👁️ Se ve':'🙈 Oculto')+'</span></button>'}).join('')+'</div>'}
 {const _oe=openEquip;openEquip=function(sel){const r=_oe.apply(this,arguments);try{const sh=$('#sheet');if(sh&&!$('#hid-box')){const d=document.createElement('div');d.id='hid-box';d.innerHTML=hidHtml();sh.append(d);
  d.onclick=e=>{const b=e.target.closest('[data-hid]');if(!b)return;hidToggle(b.dataset.hid);d.innerHTML=hidHtml()}}}catch(_){}return r}}
-{const _ge11=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge11(tab,R,lootN);if(tab==='inicio')h+=R('👁️','Mostrar u ocultar tu equipo','En 🎒 Equipación, abajo, eliges qué se ve en tu personaje: sombrero, casco, armadura, botas, escudo, arma y diseño del nombre. Lo oculto sigue dando sus estadísticas.');return h}}
+{const _ge11=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge11(tab,R,lootN);if(tab==='inicio')h+=R('👁️','Mostrar u ocultar tu equipo','En 🎒 Equipación, abajo, eliges qué se ve en tu personaje: sombrero, casco, armadura, botas, escudo, arma, diseño del nombre, gorro navideño y bufanda del barrio. Lo oculto sigue dando sus estadísticas.');return h}}
 /* ---------- Navidad en la ciudad (todo diciembre) ----------
    Nieve sobre techos y árboles, series de foquitos que parpadean, coronas en las puertas, muñecos de nieve y bastones en la plaza. */
 const XMC=['#ff3b3b','#ffd84d','#3bff7a','#4fb4ff','#ff7ad8'];
@@ -7646,8 +7646,8 @@ function vgDraw(c,g,x){g.ks.forEach((k,j)=>{const E=EN[k];if(!E)return;const ox=
 // ---------- movimiento de monstruos, peleas por contacto, niebla ----------
 function vlTick(dt){const lx=P.x-VL.OX,ly=P.y;vfogMark(lx,ly);if(DG||M.classList.contains('on'))return;
  for(const g of vGroups()){if(!vgVisible(g))continue;const d=Math.hypot(lx-g.x,ly-g.y);
-  if(d<44&&!(g.cool>Date.now())){g.cool=Date.now()+6000;vFight(g);return}
-  if(g.ag&&d<260){const sp=95*dt,nx=g.x+(lx-g.x)/d*sp,ny=g.y+(ly-g.y)/d*sp;if(!TOWNS.valle.blk(nx,ny,10)){g.x=nx;g.y=ny}g.dir=lx>g.x?1:-1;continue}
+  if(d<44&&!(g.cool>Date.now())&&!pfHold()){g.cool=Date.now()+6000;vFight(g);return}
+  if(g.ag&&d<260&&!pfHold()&&!(g.cool>Date.now())){const sp=95*dt,nx=g.x+(lx-g.x)/d*sp,ny=g.y+(ly-g.y)/d*sp;if(!TOWNS.valle.blk(nx,ny,10)){g.x=nx;g.y=ny}g.dir=lx>g.x?1:-1;continue}
   if(g.w>0){g.w-=dt;continue}const dx=g.tx-g.x,dy=g.ty-g.y,dd=Math.hypot(dx,dy);if(dd<4){g.w=1+Math.random()*3;const a=Math.random()*7,r=Math.random()*160;const tx=g.hx+Math.cos(a)*r,ty=g.hy+Math.sin(a)*r;if(!TOWNS.valle.blk(tx,ty,20)){g.tx=tx;g.ty=ty}continue}
   const sp=38*dt,nx=g.x+dx/dd*sp,ny=g.y+dy/dd*sp;if(!TOWNS.valle.blk(nx,ny,10)){g.x=nx;g.y=ny}else{g.tx=g.x;g.ty=g.y}}
  if(vBossUp()&&Math.hypot(lx-VBOSS.x,ly-VBOSS.y)<60&&!(VBOSS.cool>Date.now())){VBOSS.cool=Date.now()+6000;VFIGHT=VBOSS;vFight(VBOSS)}
@@ -8121,8 +8121,8 @@ function owDoor(id){const w=WN(id),st=wdSt(id),s=owS(id),D0=DUNG.find(d=>d.id===
   if(F.door&&why==='win'){s.k=0;s.kg=Math.floor(Math.random()*owGroups(F.id).length);scheduleSave()}}OWF=null}catch(_){OWF=null}return r}}
 // movimiento de monstruos y peleas por contacto
 function owTick(t,dt){const D=OWD[t.id],lx=P.x-D.OX,ly=P.y;if(DG||M.classList.contains('on'))return;
- for(const g of owGroups(t.id)){if(g.dead&&Date.now()<g.dead)continue;const d=Math.hypot(lx-g.x,ly-g.y);if(d<46&&!(g.cool>Date.now())){g.cool=Date.now()+6000;owFight(t.id,g);return}
-  if(g.ag&&d<240){const sp=100*dt,nx=g.x+(lx-g.x)/d*sp,ny=g.y+(ly-g.y)/d*sp;if(!t.blk(nx,ny,10)){g.x=nx;g.y=ny}g.dir=lx>g.x?1:-1;continue}
+ for(const g of owGroups(t.id)){if(g.dead&&Date.now()<g.dead)continue;const d=Math.hypot(lx-g.x,ly-g.y);if(d<46&&!(g.cool>Date.now())&&!pfHold()){g.cool=Date.now()+6000;owFight(t.id,g);return}
+  if(g.ag&&d<240&&!pfHold()&&!(g.cool>Date.now())){const sp=100*dt,nx=g.x+(lx-g.x)/d*sp,ny=g.y+(ly-g.y)/d*sp;if(!t.blk(nx,ny,10)){g.x=nx;g.y=ny}g.dir=lx>g.x?1:-1;continue}
   if(g.w>0){g.w-=dt;continue}const dx=g.tx-g.x,dy=g.ty-g.y,dd=Math.hypot(dx,dy);if(dd<4){g.w=1+Math.random()*3;const a=Math.random()*7,r=Math.random()*170,tx=g.hx+Math.cos(a)*r,ty=g.hy+Math.sin(a)*r;if(!t.blk(tx,ty,20)){g.tx=tx;g.ty=ty}continue}
   const sp=40*dt,nx=g.x+dx/dd*sp,ny=g.y+dy/dd*sp;if(!t.blk(nx,ny,10)){g.x=nx;g.y=ny}else{g.tx=g.x;g.ty=g.y}}
  owTick.s=(owTick.s||0)-dt;if(owTick.s<=0){owTick.s=8;const n=t.np.find(n=>Math.hypot(P.x-n.X,P.y-n.Y)<320);if(n&&TLINES[n.id]){const L=TLINES[n.id];n.say={m:L[Math.floor(Math.random()*L.length)],t:Date.now()}}}}
@@ -8625,9 +8625,9 @@ function preFight(name,g,lvl,onFight,onRun){const rec=grpRec(g.ks,lvl),me=myPow(
   +'<div class="rk" style="font-size:13.5px">⚡ Poder recomendado: <b style="color:'+col+'">'+rec.toLocaleString('es-MX')+'</b> · tu poder: <b>'+me.toLocaleString('es-MX')+'</b><br>🎁 Botín extra si ganas: <b>'+'⭐'.repeat(tier)+'</b></div>'
   +'<div class="row" style="gap:8px"><button class="btn alt" id="pf-run" style="flex:1">🏃 Huir</button><button class="btn" id="pf-go" style="flex:1">⚔️ Pelear</button></div>');
  document.querySelectorAll('#modal canvas[data-mk]').forEach(cv=>{const k=cv.dataset.mk,E=EN[k],c=cv.getContext('2d');if(!E)return;try{monDraw(c,{k,x:48,y:58,r:22,t:1,hit:0},E,1,0)}catch(_){}});
- $('#pf-go').onclick=()=>{close(true);onFight()};$('#pf-run').onclick=()=>{close(true);onRun()};M._pfRun=onRun}
+ $('#pf-go').onclick=()=>{close(true);onFight()};$('#pf-run').onclick=()=>{close(true);onRun()};M._pfRun=onRun;{const x=SH.querySelector('.x');if(x)x.onclick=()=>{close(true);onRun()}}}
 // el monstruo se queda quieto un rato si huyes (y tú te alejas un poco)
-function fleeFrom(g,ox){g.cool=Date.now()+9000;const gx=ox+g.x,dx=P.x-gx,dy=P.y-g.y,d=Math.hypot(dx,dy)||1;for(let s=90;s>=20;s-=10){const nx=P.x+dx/d*s,ny=P.y+dy/d*s;if(okPos(nx,ny)){P.x=nx;P.y=ny;break}}toast('🏃 Te alejaste de los monstruos')}
+function fleeFrom(g,ox){g.cool=Date.now()+15000;PFCALM=Date.now()+10000;const gx=ox+g.x,dx=P.x-gx,dy=P.y-g.y,d=Math.hypot(dx,dy)||1;for(let s=90;s>=20;s-=10){const nx=P.x+dx/d*s,ny=P.y+dy/d*s;if(okPos(nx,ny)){P.x=nx;P.y=ny;break}}toast(PASV?'🏃 Te alejaste de los monstruos':'🏃 Te alejaste · 10 s sin que te busquen pelea')}
 // botín extra al ganar (más si eran más o más fuertes)
 function grpBonus(g,lvl,mat){const tier=grpLootTier(g,lvl),c=earnR(lvC(40*tier),1),q=tier+(g.rare?2:0);const L=Object.assign({},S.loot||{});if(mat&&LOOT[mat]){L[mat]=(L[mat]|0)+q;S.loot=L}scheduleSave();setTimeout(()=>toast('🎁 Botín extra '+'⭐'.repeat(tier)+': +'+c+' monedas'+(mat&&LOOT[mat]?' · +'+q+' '+LOOT[mat][0]:'')),1800)}
 {const _of=owFight;owFight=function(id,g){if(DG||M.classList.contains('on'))return;const w=WN(id);preFight('Monstruos de '+w.n,g,w.lvl,()=>{RUNOK='__';_of(id,g)},()=>fleeFrom(g,OWD[id].OX))}}
@@ -8778,3 +8778,15 @@ function bossNetApply(bt){const d=DG;if(!d)return;const t=d.t;if(!bt){d.en.forEa
  d.bdec=(bt.c||[]).map(a=>({x:a[0],y:a[1],t:t+a[2]}))}
 {const _geQ=guideExtra;guideExtra=function(tab,R,lootN){let h=_geQ(tab,R,lootN);if(tab==='inicio')h+=R('⚡','El juego se ajusta solo a tu celular','Si tu celular o compu va lento, el juego baja solito los brillos, la nieve y las partículas (y si hace falta, un poco la resolución) para que todo vaya fluido. Cuando hay muchos vecinos en la plaza, los que están más lejos se ven más simples y se dibujan los más cercanos a ti. Cuando tu equipo vuelve a ir bien, la calidad sube sola.');if(tab==='mazmorras')h+=R('🤝','Jefes en equipo','En la mazmorra en equipo tu compañero también ve todos los avisos del jefe (zonas rojas, embestidas, lluvia, minas y rayos), y los golpes de área del jefe les pegan a los dos si están en la zona: ¡muévanse juntos y esquiven!');return h}}
 NEWS.unshift(['2026-12-01','⚡ Menos lag y jefes en equipo',['Calidad automática: si tu celular va lento, el juego quita solo brillos, nieve y partículas (y baja un poco la resolución si hace falta); cuando vuelve a ir bien, la calidad regresa.','En la plaza llena: los vecinos lejanos se dibujan más simples y solo se muestran los 25 más cercanos, para que no se trabe.','Mazmorras en equipo: tu compañero ya ve los avisos de los ataques del jefe igual que tú, con sus proyectiles con forma, y los golpes de área del jefe pegan a quien esté en la zona.']]);
+
+/* ===== Modo pasivo y respiro al huir (mundos abiertos y Valle) ===== */
+let PFCALM=0,PASV=(()=>{try{return localStorage.getItem('oc_pasivo')==='1'}catch(_){return false}})();
+function pfHold(){return PASV||Date.now()<PFCALM}
+function pfZone(t){return t&&(t.ow||t.id==='valle')}
+function pfNear(t){const ox=t.id==='valle'?VL.OX:OWD[t.id].OX,L=t.id==='valle'?vGroups().filter(g=>vgVisible(g)):owGroups(t.id).filter(g=>!(g.dead&&Date.now()<g.dead));let b=null,bd=75;L.forEach(g=>{const d=Math.hypot(P.x-ox-g.x,P.y-g.y);if(d<bd){bd=d;b=g}});return b?[b,bd]:null}
+{const _ta=twnAct;twnAct=function(t){const r=_ta(t);if(!PASV||!pfZone(t)||DG)return r;try{const n=pfNear(t);if(n&&(!r||n[1]<55)){const g=n[0],nm=g.ks.map(k=>(EN[k]||{}).n||k);return{id:'pf'+(g.id??g.x|0),label:'⚔️ Pelear: '+nm[0]+(nm.length>1?' y '+(nm.length-1)+' más':''),fn:()=>{g.cool=0;if(t.id==='valle')vFight(g);else owFight(t.id,g)}}}}catch(_){}return r}}
+setInterval(()=>{try{const t=twnCur(),on=pfZone(t)&&!DG;let b=$('#pf-mode');if(on&&!b){b=document.createElement('button');b.id='pf-mode';b.style.cssText='position:fixed;right:12px;top:calc(var(--sat,0px) + 186px);z-index:55;border-radius:14px;padding:6px 10px;font:800 12px Poppins,sans-serif;background:rgba(43,31,61,.9);color:#fff;border:1px solid rgba(255,255,255,.2)';
+  b.onclick=()=>{PASV=!PASV;try{localStorage.setItem('oc_pasivo',PASV?'1':'0')}catch(_){}toast(PASV?'🕊️ Modo pasivo: los monstruos no te buscan pelea. Acércate y toca ⚔️ para pelear cuando quieras':'⚔️ Modo normal: los monstruos te persiguen y te retan');b.textContent=PASV?'🕊️ Pasivo':'⚔️ Normal'};document.body.append(b)}
+ if(b){b.style.display=on&&!M.classList.contains('on')?'':'none';b.textContent=PASV?'🕊️ Pasivo':'⚔️ Normal'}}catch(_){}},800);
+{const _geP=guideExtra;guideExtra=function(tab,R,lootN){let h=_geP(tab,R,lootN);if(tab==='vacio')h+=R('🕊️','Modo pasivo en los mapas abiertos','En el Valle y en los mundos del Capítulo 2 hay un botón arriba a la derecha: ⚔️ Normal (los monstruos te persiguen y te retan) o 🕊️ Pasivo (no te buscan pelea; acércate a un grupo y toca ⚔️ Pelear cuando tú quieras). Si huyes de una pelea o cierras la tarjeta, nadie te reta durante 10 segundos.');return h}}
+NEWS.unshift(['2026-12-01','🕊️ Modo pasivo',['En el Valle y los mundos abiertos: botón 🕊️ Pasivo para que los monstruos no te busquen pelea; tú eliges a quién retar con ⚔️ Pelear.','Si huyes (o cierras la tarjeta), ningún grupo te reta durante 10 segundos y el grupo del que huiste deja de perseguirte un rato. Se acabó el spam de “Muy difícil”.','En 🎒 Equipación ahora también puedes ocultar el 🎅 gorro navideño y la 🧣 bufanda del barrio.']]);
