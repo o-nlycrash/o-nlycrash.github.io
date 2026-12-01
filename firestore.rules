@@ -58,15 +58,18 @@ service cloud.firestore {
       let co = n.get('cov', 0);
       let oco = nday == oday ? o.get('cov', 0) : 0;
       let base = nday == oday ? o.get('cearn', 0) : 0;
+      // premios reclamados (pase, logros, misiones, regalos): bolsa diaria aparte del tope
+      let cr = n.get('crew', 0);
+      let ocr = nday == oday ? o.get('crew', 0) : 0;
       // lo ganado jugando en este guardado y lo gastado (puede haber las dos cosas en un mismo guardado)
-      let earned = ne + co - base - oco;
+      let earned = ne + co + cr - base - oco - ocr;
       let spent = earned - gain;
       return n.coins is int && n.coins >= 0 && nday is int && ne is int && nday >= oday
         // si el día no cambia no hace falta revisar la fecha (así los guardados por partes de los nuevos sí pasan)
         && (nday == oday || (nday * 86400000 <= request.time.toMillis() && request.time.toMillis() < (nday + 2) * 86400000))
         && (!('paidSeen' in ak) || (seen is int && seen >= o.get('paidSeen', 0) && seen <= o.get('paid', 0)))
         && gain <= 600
-        && co is int && co >= oco && co <= 3000 && ne >= (nday == oday ? o.get('cearn', 0) : 0)
+        && co is int && co >= oco && co <= 3000 && cr is int && cr >= ocr && cr <= 8000 && ne >= (nday == oday ? o.get('cearn', 0) : 0)
         && earned >= 0 && spent >= 0
         && (ne <= 1580 || ne == (nday == oday ? o.get('cearn', 0) : 0) || capOk(ne, nr.lvl, n.owned))
         && ((gain >= 0 && !ak.hasAny(['owned','furn','pet','fam','pacc','veh','cp','rd'])
@@ -217,13 +220,13 @@ service cloud.firestore {
         && (!('loot' in ak) || (n.loot is map && n.loot.size() <= 400))
         && (!('fam' in ak) || (n.fam is string && n.fam.size() <= 40))
         && (!('pg' in ak) || (n.pg is map && n.pg.size() <= 32 && n.pg.keys().hasOnly(['tl','up','bz','rel','sp','sty','sq','rz','rs','twc','dly','rch','shp','nav','btd','blg','egg','fsh','frm','car','vt','bcp','ck','bwk','wd','tut','x1','x2','x3','tmp']) && n.pg.get('rel', {}).size() <= 24 && n.pg.get('bz', []).size() <= 200))
-        && (!ak.hasAny(['coins','cday','cearn','cov','paidSeen','owned','furn','pet','fam','pacc','nets','veh','rd','cp','rpg']) || gearOk(n, o, nr, orr, ak) || economyOk(n, o, nr, orr, ak));
+        && (!ak.hasAny(['coins','cday','cearn','cov','crew','paidSeen','owned','furn','pet','fam','pacc','nets','veh','rd','cp','rpg']) || gearOk(n, o, nr, orr, ak) || economyOk(n, o, nr, orr, ak));
     }
 
     // equipar equipo de jefe (de la mochila): camino corto, sin pasar por la revisión de compras
     // (con personajes muy grandes la revisión larga se pasaba del límite de operaciones de Firebase)
     function gearOk(n, o, nr, orr, ak) {
-      return !ak.hasAny(['coins','cday','cearn','cov','paidSeen','owned','furn','pet','fam','pacc','nets','veh','rd','cp'])
+      return !ak.hasAny(['coins','cday','cearn','cov','crew','paidSeen','owned','furn','pet','fam','pacc','nets','veh','rd','cp'])
         && (nr.armrs.size() > orr.armrs.size() || nr.weaps.size() > orr.weaps.size())
         && nr.get('sk', []).size() == orr.get('sk', []).size()
         && gearOne(nr.armrs.size() > orr.armrs.size() ? nr.armrs : nr.weaps,
