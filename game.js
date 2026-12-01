@@ -6844,3 +6844,13 @@ NEWS.unshift(['2026-12-01','⚖️ Equilibrio de lo especial',['Las armas, armad
 {const _ge3=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge3(tab,R,lootN);
  if(tab==='armas')h=R('⚖️','¿Lo de pago es mejor?','Las armas y armaduras especiales (dinero real, pase o expansión) son un poco mejores que lo mejor que consigues jugando de su mismo tipo y traen algo único, pero piden nivel alto para rendir al 100%. En los duelos todos tienen el mismo tope de daño, así que gana quien juega mejor.')+h;
  return h}}
+/* ======================= v118: REGALO DE DISCULPAS 3 (a los nuevos no se les guardaba nada, 29 nov - 1 dic) ======================= */
+function sorryGift3(){try{const g=PG();if(!registered||mode!=='city'||DG||FUT||M.classList.contains('on'))return false;if((g.vt||{}).s3)return true;if(Date.now()>Date.parse('2026-12-09T05:00:00Z'))return true;
+ // solo para quien creó su personaje antes del arreglo (1 dic, 9 am hora del este)
+ if(!sorryCreated||sorryCreated<Date.parse('2026-11-29T00:00:00Z')||sorryCreated>Date.parse('2026-12-01T14:00:00Z'))return true;
+ if(freshP||(SV&&SV.fresh))return false;// primero que termine de subir su personaje
+ g.vt=Object.assign({},g.vt||{},{s3:1});const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+5;L.gema=(L.gema|0)+8;L.diamante=(L.diamante|0)+3;L.golosina_x=(L.golosina_x|0)+3;S.loot=L;
+ const egg=eggGive(1);const c=earn(600,1);const x=lvX(800);addXP(x,1);scheduleSave();coin();setTimeout(coin,200);setTimeout(coin,400);
+ open('<span class="tag">💛 PERDÓN, VECINO</span><h2 style="margin-top:8px;text-align:center">Una disculpa de @o_nlycrash</h2><p style="font-size:15px">Hasta hoy, a varios vecinos nuevos no se les guardaba lo que jugaban. Fue un error nuestro y lo sentimos mucho. 🙏</p><p style="font-size:15px">Ya está arreglado: tu progreso se guarda y, si jugaste desde este mismo celular, recuperamos lo que se había quedado sin guardar. Para compensarte, aquí va un regalo:</p><div class="rk">'+
+  ['🪙 +'+c+' monedas','⭐ +'+x+' XP','🥚 Huevo raro'+(egg?'':' (no cupo: ya tienes 3 huevos)'),'💎 3 diamantes y 8 gemas','🧪 5 pociones de vida','🍭 3 súper golosinas para tus bichos'].map(t=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>'+t+'</span></div>').join('')+'</div><p class="soft" style="text-align:center">¡Gracias por quedarte y por tu paciencia! 💛</p><button class="btn" id="sr3-ok" style="width:100%">¡Gracias!</button>');$('#sr3-ok').onclick=close;return true}catch(e){return false}}
+const sorryT3=setInterval(()=>{if(sorryGift3())clearInterval(sorryT3)},8000);
