@@ -393,7 +393,7 @@ async function saveKeys(ks,bad){if(!registered||!uid)return true;if(SESPAUSE)ret
  const ptsCh='pts' in o&&SV&&o.pts!==SV.pts,w=Math.max(0,(ptsCh?11000:3600)-(Date.now()-lastWrite));if(w)await new Promise(r=>setTimeout(r,w));
  const put=()=>updateDoc(doc(db,'players',uid),{...o,updated:serverTimestamp()});
  try{try{await put()}catch(e1){if(!(e1&&e1.code==='permission-denied'))throw e1;await new Promise(r=>setTimeout(r,11000));await put()}lastWrite=Date.now();if('pts' in o)prevPts=o.pts;if('coins' in o){const p=SV?SV.pts:0;svSet(Object.assign({},SV||{},o));SV.pts='pts' in o?o.pts:p}else if('pts' in o&&SV)SV.pts=o.pts;return true}
- catch(e){lastWrite=Date.now();if(bad)bad.push({ks,o});return false}}
+ catch(e){lastWrite=Date.now();if(bad)bad.push({ks,o,c:String(e&&(e.code||e.message)||e).slice(0,120)});return false}}
 async function rescueSave(force){if(rescOn||!registered||!uid||(!force&&Date.now()-rescT<90000))return;rescOn=true;rescT=Date.now();const bad=[];
  try{while(saving){try{await saving}catch(_){}}
   const ref=doc(db,'players',uid),G=[ECOK,['pts','best','st','pvp','tit','pxp','afk'],['pg'],['bichos','dex','buddy','job','jx','plot'],['stats','eday']];
@@ -406,7 +406,7 @@ async function rescueSave(force){if(rescOn||!registered||!uid||(!force&&Date.now
   if(v){let ad=0;bad.forEach(b=>b.ks.forEach(k=>{if(!(k in v))return;ad=1;if(k==='rpg')S.rpg=JSON.parse(JSON.stringify(v.rpg));else if(k==='pg'){try{pgLoad(v.pg)}catch(_){}}else S[k]=JSON.parse(JSON.stringify(v[k]))}));
    if(ad){svSet(v);try{eqFix()}catch(_){}hud();toast('🔄 Sincronizamos tu personaje con lo guardado (¿lo tienes abierto en otro aparato?)');try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}dirty=true;setTimeout(scheduleSave,4000)}}
   for(const b of bad.slice(0,3)){const sv={};b.ks.forEach(k=>{if(v&&k in v)sv[k]=v[k]});
-   addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'guardado2',txt:('Parte rechazada: '+b.ks.join(',')).slice(0,600),img:'',info:'v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' nivel '+rp().lvl,obj:('enviado '+JSON.stringify(b.o)).slice(0,20000),on:('servidor '+JSON.stringify(sv,(k,val)=>val&&val.seconds!==undefined&&val.nanoseconds!==undefined?'ts':val)).slice(0,20000),msgs:'',t:serverTimestamp()}).catch(()=>{})}
+   addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'guardado2',txt:('Parte rechazada: '+b.ks.join(',')+' · '+(b.c||'')).slice(0,600),img:'',info:'v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' nivel '+rp().lvl,obj:('enviado '+JSON.stringify(b.o)).slice(0,20000),on:('servidor '+JSON.stringify(sv,(k,val)=>val&&val.seconds!==undefined&&val.nanoseconds!==undefined?'ts':val)).slice(0,20000),msgs:'',t:serverTimestamp()}).catch(()=>{})}
  }finally{rescOn=false}}
 // guarda ya todo lo pendiente (respetando el tiempo mínimo entre guardados; si hay que subirlo en partes, sigue hasta terminar)
 async function flushSave(force){clearTimeout(saveTimer);while(saving){try{await saving}catch(e){}}if(!dirty&&!force)return;
@@ -449,7 +449,7 @@ async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu com
   try{getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);srvMerge(v);try{eqFix()}catch(_){}}}).catch(()=>{})}catch(_){}
   // y se revisa por partes qué rechazó el servidor (llega un reporte con el detalle)
   if(String(e&&e.message)==='compra'&&buy.bad&&buy.bad[0])try{const o=buy.bad[0].o;getDoc(doc(db,'players',uid)).then(x=>{const v=x.exists()?x.data():{};const sv={};Object.keys(o).forEach(k=>{if(k in v)sv[k]=v[k]});
-   addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'compra',txt:('Compra rechazada · precio '+price).slice(0,600),img:'',info:'v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' nivel '+rp().lvl,obj:('enviado '+JSON.stringify(o)).slice(0,20000),on:('servidor '+JSON.stringify(sv,(k,val)=>val&&val.seconds!==undefined&&val.nanoseconds!==undefined?'ts':val)).slice(0,20000),msgs:'',t:serverTimestamp()}).catch(()=>{})}).catch(()=>{})}catch(_){}
+   addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'compra',txt:('Compra rechazada · precio '+price+' · '+(buy.bad[0].c||'')).slice(0,600),img:'',info:'v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' nivel '+rp().lvl,obj:('enviado '+JSON.stringify(o)).slice(0,20000),on:('servidor '+JSON.stringify(sv,(k,val)=>val&&val.seconds!==undefined&&val.nanoseconds!==undefined?'ts':val)).slice(0,20000),msgs:'',t:serverTimestamp()}).catch(()=>{})}).catch(()=>{})}catch(_){}
   else if(String(e&&e.message)==='eco')setTimeout(()=>{try{rescueSave(true)}catch(_){}},1500);hud();try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}toast('No se pudo completar la compra. Intenta otra vez');return false}
  finally{buying=false}}
 const waitSaved=()=>new Promise(r=>{const ck=()=>{if(!saving&&S.pts===prevPts)r();else setTimeout(ck,300)};ck()});

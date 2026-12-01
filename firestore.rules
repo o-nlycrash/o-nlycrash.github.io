@@ -51,10 +51,10 @@ service cloud.firestore {
     // (solo lo escribe el servidor) y el juego lo reclama subiendo "paidSeen".
     function economyOk(n, o, nr, orr, ak) {
       let oday = o.get('cday', 0);
-      let nday = n.cday;
+      let nday = n.get('cday', 0);
       let seen = n.get('paidSeen', 0);
       let gain = n.coins - o.coins - (seen - o.get('paidSeen', 0));
-      let ne = n.cearn;
+      let ne = n.get('cearn', 0);
       let co = n.get('cov', 0);
       let oco = nday == oday ? o.get('cov', 0) : 0;
       let base = nday == oday ? o.get('cearn', 0) : 0;
@@ -62,8 +62,8 @@ service cloud.firestore {
       let earned = ne + co - base - oco;
       let spent = earned - gain;
       return n.coins is int && n.coins >= 0 && nday is int && ne is int && nday >= oday
-        && request.time.toMillis() < (nday + 2) * 86400000
-        && (nday == oday || nday * 86400000 <= request.time.toMillis())
+        // si el día no cambia no hace falta revisar la fecha (así los guardados por partes de los nuevos sí pasan)
+        && (nday == oday || (nday * 86400000 <= request.time.toMillis() && request.time.toMillis() < (nday + 2) * 86400000))
         && (!('paidSeen' in ak) || (seen is int && seen >= o.get('paidSeen', 0) && seen <= o.get('paid', 0)))
         && gain <= 600
         && co is int && co >= oco && co <= 3000 && ne >= (nday == oday ? o.get('cearn', 0) : 0)
@@ -120,9 +120,9 @@ service cloud.firestore {
           ? (nr.weaps.size() == orr.weaps.size() && ns.size() == os.size() && grewOne(nr.armrs, orr.armrs)
               && ((la == 'n_uniforme' && 'dlc_noche' in pr)
                 || (la in ['g_casco','g_escudo','g_peto','g_botas','g_corona','g_armadura'] && ol.get(la, 0) >= 1 && nl.get(la, 0) == ol.get(la, 0) - 1)
-                || (la in ['ps_casco','ps_armadura'] && pp && pt >= {'ps_casco':10800,'ps_armadura':30600}[la]) || spent >= {'cuero':300,'hierro':1500,'oro':5000,'diamante':14000,'c_roble':300,'c_cuarzo':2000,'c_obsidiana':6000,'c_vacioarm':15000,'c_plata':4000,'c_mithril':12000}[la]))
+                || (la in ['ps_casco','ps_armadura'] && pp && pt >= {'ps_casco':10800,'ps_armadura':30600}[la]) || spent >= get(/databases/$(database)/documents/ciudad/precios).data.a[la]))
           : (nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size() && grewOne(ns, os)
-              && spent >= {'onda':800,'cura':1200,'escudo':1500,'hielo':2500,'meteoros':4000,'cadena':6000,'torbellino':9000}[ns[ns.size() - 1]]));
+              && spent >= get(/databases/$(database)/documents/ciudad/precios).data.s[ns[ns.size() - 1]]));
     }
     // accesorios: los normales se pagan; la Corona Fundadora solo si eres de los primeros 50;
     // los del pase solo si tienes el pase premium y llegaste a ese nivel del pase
@@ -210,7 +210,7 @@ service cloud.firestore {
         && (!('pvp' in ak) || pvpRuleOk(n, o))
         && (!ak.hasAny(['tit','veh','vh','rd','pxp','pcl','cp','cpo','afk','tr']) || extras2Ok(n, o, ak))
         && (!('stats' in ak) || n.stats == {'pot':0,'pun':0,'ref':0} || validStats(n.stats, o.get('stats', {'pot':0,'pun':0,'ref':0})))
-        && (!ak.hasAny(['energy','eday']) || (n.energy is int && n.energy >= 0 && n.energy <= 7 && n.eday is string && n.eday.size() <= 10))
+        && (!ak.hasAny(['energy','eday']) || (n.get('energy', 0) is int && n.get('energy', 0) >= 0 && n.get('energy', 0) <= 7 && n.get('eday', '') is string && n.get('eday', '').size() <= 10))
         && (!('furn' in ak) || (n.furn is list && n.furn.size() <= 80))
         && (!('pet' in ak) || n.pet == null || validPet(n.pet))
         && (!('rpg' in ak) || nr == rpg0() || validRpg(nr, orr))
