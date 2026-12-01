@@ -386,7 +386,7 @@ async function doSave(){if(!registered||!uid||SESPAUSE)return;if(BUYH){dirty=tru
   .then(()=>{lastWrite=Date.now();prevPts=D.pts;svSet(D);saveFails=0;try{saveBadge(1)}catch(_){}window.__saveErr='';if(more){dirty=true;scheduleSave()}else if(!dirty){try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}})
   .catch(e=>{console.warn(e);dirty=true;saveFails++;backupNow();try{if(saveFails>=2)saveBadge(0)}catch(_){}window.__saveErr=String(e&&e.code||e).slice(0,200);
    if(saveFails===2)toast('No se pudo guardar, reintentando…');
-   if(e&&e.code==='permission-denied'){if(saveFails>=3)saveReport(e,D);if(saveFails>=2)setTimeout(()=>rescueSave().catch(()=>{}),600);getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),Math.max(lastWrite,tms(v.updated)));srvMerge(v)}}).catch(()=>{})}
+   if(saveFails===2&&!(e&&e.code==='permission-denied'))try{saveReport(e,D)}catch(_){}if(e&&e.code==='permission-denied'){if(saveFails>=2)saveReport(e,D);if(saveFails>=2)setTimeout(()=>rescueSave().catch(()=>{}),600);getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),Math.max(lastWrite,tms(v.updated)));srvMerge(v)}}).catch(()=>{})}
    setTimeout(scheduleSave,Math.min(30000,6000*saveFails));throw e}).finally(()=>{saving=null});
  return saving}
 // primer guardado de un personaje nuevo: el documento del servidor casi no tiene campos, así que un guardado completo
