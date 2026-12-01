@@ -449,7 +449,7 @@ const COVMAX=3000;// lo máximo que se gana al día después del tope (al 20%)
 const REWMAX=8000;let REW=0;const rewLeft=()=>{dayRoll();return Math.max(0,REWMAX-(S.crew||0))};
 function earnR(n,noMult){n=Math.round(n*(noMult?1:coinMult()));if(n<=0)return 0;const r=Math.min(n,rewLeft());S.crew=(S.crew||0)+r;S.coins+=r;return r+(n>r?earn(n-r,1):0)}
 function prizeR(n,why){n=earnR(n);hud();if(n){coin();toast('+'+n+' monedas · '+why)}else capToast();scheduleSave()}
-function earn(n,noMult){n=Math.round(n*(noMult?1:coinMult()));if(n<=0)return 0;const full=Math.max(0,Math.min(n,earnLeft()));let over=0;
+function earn(n,noMult){n=Math.round(n*(noMult?1:coinMult()*liveMul('co')));if(n<=0)return 0;const full=Math.max(0,Math.min(n,earnLeft()));let over=0;
  // (los guardados de más de 600 se suben en partes solos, así que aquí no se recorta nada)
  if(n>full){over=Math.max(0,Math.min(Math.round((n-full)*.2),COVMAX-(S.cov||0)));if(!S.capW||S.capW!==S.cday){S.capW=S.cday;setTimeout(()=>toast('🔓 Llegaste al tope de hoy: desde ahora ganas el 20% de las monedas hasta las 7 pm'),900)}}
  S.cearn=(S.cearn||0)+full;S.cov=(S.cov||0)+over;S.coins+=full+over;return full+over}
@@ -1893,7 +1893,7 @@ function musTickDungeon(boss){const spb=60/(boss?118:72)/2;while(musNext<ac.curr
 
 /* ======================= NIVEL (hasta 100) Y XP ======================= */
 const MAXLV=100;
-function addXP(n,quiet){n=Math.round(n*(evOn('doblexp')?2:1)*(boostOn()?2:1)*(vipOn()?1.1:1)*compXP()*wXP()*relXP()*(1+bBon('xp'))*socXP()*eqXP());if(n<=0)return 0;try{budXP(n)}catch(e){}const r=rp();if(r.lvl>=MAXLV){r.xp=0;hud();return n}
+function addXP(n,quiet){n=Math.round(n*(evOn('doblexp')?2:1)*liveMul('xp')*(boostOn()?2:1)*(vipOn()?1.1:1)*compXP()*wXP()*relXP()*(1+bBon('xp'))*socXP()*eqXP());if(n<=0)return 0;try{budXP(n)}catch(e){}const r=rp();if(r.lvl>=MAXLV){r.xp=0;hud();return n}
  r.xp+=n;let ups=0;while(r.lvl<MAXLV&&r.xp>=xpNeed(r.lvl)&&ups<1){r.xp-=xpNeed(r.lvl);r.lvl++;r.sp+=3;ups++}if(r.lvl>=MAXLV)r.xp=0;else if(r.xp>=xpNeed(r.lvl)*.3&&ups)r.xp=Math.floor(xpNeed(r.lvl)*.3);else if(r.xp>=xpNeed(r.lvl))r.xp=xpNeed(r.lvl)-1;
  if(ups){try{lvlFx(r.lvl)}catch(e){}if(!quiet){coin();setTimeout(coin,180);toast('⬆️ ¡Subiste a nivel '+r.lvl+'! +'+ups*3+' puntos de habilidad')}}hud();scheduleSave();return n}
 function xpBar(){const el=$('#xpb');if(!el)return;const r=rp(),need=xpNeed(r.lvl),k=r.lvl>=MAXLV?1:r.xp/need;el.querySelector('i').style.width=Math.round(k*100)+'%';el.querySelector('b').textContent=r.lvl>=MAXLV?'Nv '+MAXLV+' MÁX':'Nv '+r.lvl;el.querySelector('span').textContent=r.lvl>=MAXLV?'¡Nivel máximo!':r.xp+' / '+need+' XP'}
@@ -6976,34 +6976,35 @@ let CLQ=0;
 /* ======================= v127: ENERGÍA DE MAZMORRAS + NOMBRES CON DISEÑO ======================= */
 // Energía suave: 5 cargas (7 con VIP), +1 cada 30 min. Con carga: botín y XP completos. Sin carga: puedes entrar igual, pero ganas el 30%.
 // Se guarda en PG().x2 (en: c=cargas, t=última recarga, b=cargas compradas, u=compras de dinero real ya cobradas, fm=minutos sin límite guardados, fr=fin del modo sin límite)
-const EREG=15*60e3,ELOW=.5,EMAXF=()=>10+(vipOn()?5:0);
+const LV=()=>(typeof CFG!=='undefined'&&CFG.live)||{};
+const ERGF=()=>Math.max(1,Math.min(120,+(LV().en||{}).min||15))*60e3,ELOWF=()=>Math.max(0,Math.min(1,(LV().en||{}).low!=null?+(LV().en||{}).low:.5)),EMAXF=()=>Math.max(1,Math.min(50,+(LV().en||{}).max||10))+(vipOn()?5:0);
 const enG=()=>{const x=XH().en;return Object.assign({c:10,t:Date.now(),b:0,u:[],fm:0,fr:0},x||{})};
 const enSet=o=>setXH({en:o});
-function enNow(){const e=enG(),M=EMAXF(),n=Date.now();if(e.c>=M){e.t=n}else{const k=Math.floor((n-e.t)/EREG);if(k>0){e.c=Math.min(M,e.c+k);e.t=e.c>=M?n:e.t+k*EREG}}
+function enNow(){const e=enG(),M=EMAXF(),n=Date.now();if(e.c>=M){e.t=n}else{const k=Math.floor((n-e.t)/ERGF());if(k>0){e.c=Math.min(M,e.c+k);e.t=e.c>=M?n:e.t+k*ERGF()}}
  // compras con dinero real: en20 = 20 cargas, en25 = 40 cargas, en60 = 100 cargas (los ids viejos se quedan igual), dg30 = 30 min sin límite
  const nw=(S.prem||[]).filter(k=>/^(en20|en25|en60|dg30)_/.test(k)&&!e.u.includes(k));if(nw.length){nw.forEach(k=>{if(k.startsWith('en20'))e.b+=20;else if(k.startsWith('en25'))e.b+=40;else if(k.startsWith('en60'))e.b+=100;else e.fm+=30});e.u=e.u.concat(nw).slice(-40);enSet(e);setTimeout(()=>toast('⚡ ¡Recibiste tu compra de energía! Míralo en ⚡ Energía'),800)}
  return e}
 const enFree=()=>rp().lvl<5;
 const enFrenzy=()=>enG().fr>Date.now();
 const enTotal=()=>{const e=enNow();return e.c+e.b};
-const enNext=()=>{const e=enNow();return e.c>=EMAXF()?0:Math.max(0,EREG-(Date.now()-e.t))};
+const enNext=()=>{const e=enNow();return e.c>=EMAXF()?0:Math.max(0,ERGF()-(Date.now()-e.t))};
 const enCounts=D=>D&&!D.gather&&!D.duel&&!D.tut;
 // al entrar a una mazmorra se usa 1 carga (las de recarga primero, luego las compradas)
 {const _sr=startRun;startRun=function(D){const r=_sr.apply(this,arguments);try{if(DG&&DG.D===D&&enCounts(D)&&!DG.enChk){DG.enChk=1;
   if(enFree()||enFrenzy()){if(enFrenzy())setTimeout(()=>toast('🔥 Modo sin límite: botín completo sin gastar energía'),900)}
   else{const e=enNow();if(e.c>0){if(e.c>=EMAXF())e.t=Date.now();e.c--;enSet(e);setTimeout(()=>toast('⚡ Usaste 1 carga · te quedan '+(e.c+e.b)),900)}
    else if(e.b>0){e.b--;enSet(e);setTimeout(()=>toast('⚡ Usaste 1 carga comprada · te quedan '+e.b),900)}
-   else{DG.eLow=1;setTimeout(()=>toast('🪫 Sin energía: esta mazmorra da 50% de botín y XP. Recargas en '+hms(enNext()/1000)),900)}}}}catch(e){}return r}}
-{const _er=endRun;endRun=function(why){try{const d=DG;if(d&&d.eLow&&!d.eDone&&d.state==='play'){d.eDone=1;d.xp=Math.round((d.xp||0)*ELOW);d.coins=Math.floor((d.coins||0)*ELOW);const L={};Object.entries(d.loot||{}).forEach(([k,v])=>{const n=Math.floor(v*ELOW);if(n)L[k]=n});d.loot=L}}catch(e){}return _er.apply(this,arguments)}}
+   else{DG.eLow=1;setTimeout(()=>toast('🪫 Sin energía: esta mazmorra da '+Math.round(ELOWF()*100)+'% de botín y XP. Recargas en '+hms(enNext()/1000)),900)}}}}catch(e){}return r}}
+{const _er=endRun;endRun=function(why){try{const d=DG;if(d&&d.eLow&&!d.eDone&&d.state==='play'){d.eDone=1;d.xp=Math.round((d.xp||0)*ELOWF());d.coins=Math.floor((d.coins||0)*ELOWF());const L={};Object.entries(d.loot||{}).forEach(([k,v])=>{const n=Math.floor(v*ELOWF());if(n)L[k]=n});d.loot=L}}catch(e){}return _er.apply(this,arguments)}}
 function enBuy(n){const p=n===1?lvC(200):lvC(900);buy(p,()=>{const e=enNow();e.b+=n;enSet(e)},'⚡ Compraste '+n+(n>1?' cargas':' carga')+' de energía').then(ok=>{if(ok)openEnergy()})}
 function enActivate(){const e=enNow();if(e.fm<=0)return;e.fr=Math.max(Date.now(),e.fr||0)+e.fm*60e3;e.fm=0;enSet(e);toast('🔥 ¡Modo sin límite activado!');openEnergy()}
 function enBar(){const e=enNow(),M=EMAXF();return '<div style="display:flex;gap:4px;margin:6px 0">'+Array.from({length:M},(_,i)=>'<i style="flex:1;height:14px;border-radius:6px;background:'+(i<e.c?'linear-gradient(90deg,#ffe066,#ffb02e)':'rgba(255,255,255,.12)')+'"></i>').join('')+'</div>'}
 function openEnergy(){const e=enNow(),M=EMAXF(),nx=enNext(),fr=enFrenzy();
  open('<span class="tag">⚡ ENERGÍA DE MAZMORRAS</span><h2 style="margin-top:8px">'+e.c+' / '+M+(e.b?' <span style="font-size:15px;color:#5fe0b5">+ '+e.b+' compradas</span>':'')+'</h2>'+enBar()
-  +'<p class="soft" style="font-size:13px;margin:4px 0">'+(enFree()?'🆓 Hasta nivel 5 no gastas energía.':e.c>=M?'Cargas llenas.':'⏳ +1 carga en <b id="en-t">'+hms(nx/1000)+'</b> (una cada 15 min).')+'</p>'
+  +'<p class="soft" style="font-size:13px;margin:4px 0">'+(enFree()?'🆓 Hasta nivel 5 no gastas energía.':e.c>=M?'Cargas llenas.':'⏳ +1 carga en <b id="en-t">'+hms(nx/1000)+'</b> (una cada '+Math.round(ERGF()/60e3)+' min).')+'</p>'
   +(fr?'<div class="rk" style="border:2px solid #ff7a2e"><b>🔥 Modo sin límite activo</b> · quedan <b id="en-f">'+hms((e.fr-Date.now())/1000)+'</b><div class="soft" style="font-size:12px">Entras a todas las mazmorras con botín completo sin gastar energía.</div></div>':'')
   +(e.fm>0?'<button class="btn" id="en-act" style="width:100%;margin:6px 0">🔥 Activar '+e.fm+' min sin límite</button>':'')
-  +'<div class="rk"><b>¿Cómo funciona?</b><div class="soft" style="font-size:12.5px;line-height:1.5">Cada mazmorra usa 1 carga y te da el botín y la XP completos. Sin cargas puedes entrar igual a jugar con tus amigos, pero ganas el 50%. Al subir de nivel se rellenan todas tus cargas. El bosque, la mina, la cueva y los duelos no gastan energía. VIP: 15 cargas.</div></div>'
+  +'<div class="rk"><b>¿Cómo funciona?</b><div class="soft" style="font-size:12.5px;line-height:1.5">Cada mazmorra usa 1 carga y te da el botín y la XP completos. Sin cargas puedes entrar igual a jugar con tus amigos, pero ganas el '+Math.round(ELOWF()*100)+'%. Al subir de nivel se rellenan todas tus cargas. El bosque, la mina, la cueva y los duelos no gastan energía. VIP: +5 cargas.</div></div>'
   +'<div class="lbl">🪙 Con monedas</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn alt" id="en-b1">⚡ 1 carga<br><b>'+lvC(200).toLocaleString('es-MX')+' 🪙</b></button><button class="btn alt" id="en-b5">⚡ 5 cargas<br><b>'+lvC(900).toLocaleString('es-MX')+' 🪙</b></button></div>'
   +'<div class="lbl" style="margin-top:10px">💎 Paquetes</div><div style="display:grid;gap:8px">'
   +[['en20','⚡ 20 cargas','Para un buen rato de farmeo','$3.99'],['en25','⚡ 40 cargas','Ahorras 25% por carga','$5.99'],['en60','⚡ 100 cargas','El mejor precio: ahorras 40% por carga','$11.99'],['dg30','🔥 30 min sin límite','Entra a todas las mazmorras seguidas con botín completo. Lo activas cuando quieras','$3.99']].map(x=>'<button class="btn" data-pk="'+x[0]+'" style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;background:linear-gradient(135deg,#3a2560,#251640)"><span><b>'+x[1]+'</b><div class="soft" style="font-size:12px;font-weight:500">'+x[2]+'</div></span><b style="color:#ffc94d">'+x[3]+'</b></button>').join('')+'</div>');
@@ -7012,7 +7013,7 @@ function openEnergy(){const e=enNow(),M=EMAXF(),nx=enNext(),fr=enFrenzy();
  clearInterval(openEnergy.i);openEnergy.i=setInterval(()=>{const t=$('#en-t'),f=$('#en-f');if(!t&&!f){clearInterval(openEnergy.i);return}if(t){const v=enNext();if(v<=0){openEnergy();return}t.textContent=hms(v/1000)}if(f){const v=enG().fr-Date.now();if(v<=0){openEnergy();return}f.textContent=hms(v/1000)}},1000)}
 // en la lista de mazmorras: barra de energía arriba
 {const _od=openDungeons;openDungeons=function(){const r=_od.apply(this,arguments);try{const sh=$('#sheet');if(sh&&!$('#en-row')){const e=enNow(),fr=enFrenzy(),d=document.createElement('button');d.id='en-row';d.style.cssText='width:100%;border:1px solid rgba(255,201,77,.35);border-radius:14px;padding:8px 10px;background:rgba(255,201,77,.08);gap:10px;cursor:pointer;color:var(--ink);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;margin:4px 0 8px;font:600 13px Poppins';
-  d.innerHTML='<span style="font-size:20px">'+(fr?'🔥':e.c+e.b>0?'⚡':'🪫')+'</span><span style="text-align:left"><b>'+(enFree()?'Energía: gratis hasta nivel 5':fr?'Modo sin límite activo':'Energía '+e.c+'/'+EMAXF()+(e.b?' + '+e.b:''))+'</b><div class="soft" style="font-size:11.5px">'+(enFree()||fr?'Botín completo en cada mazmorra':e.c+e.b>0?'Cada mazmorra usa 1 carga':'Sin cargas: botín y XP al 50% · +1 en '+hms(enNext()/1000))+'</div></span><span class="soft">Ver ›</span>';
+  d.innerHTML='<span style="font-size:20px">'+(fr?'🔥':e.c+e.b>0?'⚡':'🪫')+'</span><span style="text-align:left"><b>'+(enFree()?'Energía: gratis hasta nivel 5':fr?'Modo sin límite activo':'Energía '+e.c+'/'+EMAXF()+(e.b?' + '+e.b:''))+'</b><div class="soft" style="font-size:11.5px">'+(enFree()||fr?'Botín completo en cada mazmorra':e.c+e.b>0?'Cada mazmorra usa 1 carga':'Sin cargas: botín y XP al '+Math.round(ELOWF()*100)+'% · +1 en '+hms(enNext()/1000))+'</div></span><span class="soft">Ver ›</span>';
   d.onclick=openEnergy;const tg=sh.querySelector('.tag');if(tg)tg.before(d);else sh.prepend(d)}}catch(e){}return r}}
 {const _go2=go;go=function(k){if(k==='energia'){openEnergy();return}return _go2(k)}}
 
@@ -7094,3 +7095,36 @@ setInterval(()=>{try{const b=$('#ver-up');if(b)b.style.display=verBusy()?'none':
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verChk()});
 ['pointerdown','keydown'].forEach(k=>addEventListener(k,()=>{window.__lastInput=Date.now()},{passive:true}));
 setTimeout(verChk,20e3);
+/* ---------- cap2: ajustes en vivo (sin refrescar) ----------
+   El creador cambia desde su panel: energía, XP/monedas extra por tiempo, aviso para todos y aviso de actualización.
+   Todo vive en ciudad/config → live y llega a todos al instante. */
+function liveMul(k){const v=(LV().ev||{});return v.h>Date.now()&&+v[k]>1?Math.min(3,+v[k]):1}
+let LIVEU=null;
+function liveListen(){if(LIVEU)return;try{LIVEU=onSnapshot(doc(db,'ciudad','config'),d=>{const v=d.exists()?d.data():{};const old=JSON.stringify(CFG.live||{});CFG.live=v.live||{};if(JSON.stringify(CFG.live)!==old)liveApply()},()=>{LIVEU=null})}catch(_){LIVEU=null}}
+setTimeout(liveListen,3000);setInterval(()=>{if(!LIVEU)liveListen()},60e3);
+function liveApply(){liveBar();try{if($('#en-row'))$('#en-row').remove()}catch(_){}}
+function liveBar(){const L=LV(),now=Date.now(),parts=[];
+ if(L.upd&&L.upd>now)parts.push('🔧 El juego se actualiza en <b id="lv-u">'+hms((L.upd-now)/1000)+'</b>: termina lo que estás haciendo');
+ if(L.msg&&L.msg.t&&(!L.msg.h||L.msg.h>now))parts.push('📢 '+esc(L.msg.t));
+ const ev=L.ev||{};if(ev.h>now&&(+ev.xp>1||+ev.co>1))parts.push('🎉 '+[+ev.xp>1?'XP x'+(+ev.xp):'',+ev.co>1?'monedas x'+(+ev.co):''].filter(Boolean).join(' y ')+' por <b id="lv-e">'+hms((ev.h-now)/1000)+'</b>');
+ let b=$('#live-b');if(!parts.length){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='live-b';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--sat,0px) + 112px);z-index:60;max-width:92vw;border-radius:14px;padding:7px 12px;font:700 12px/1.35 Poppins,sans-serif;color:#fff;background:rgba(43,31,61,.92);border:1px solid rgba(255,201,77,.5);box-shadow:0 4px 14px rgba(0,0,0,.35);text-align:center;pointer-events:none';document.body.append(b)}
+ b.innerHTML=parts.join('<br>');const mo=typeof M!=='undefined'&&M&&M.classList.contains('on');b.style.display=((DG||mo)&&!(L.upd>now))?'none':''}
+setInterval(()=>{try{const L=LV();if(L.upd||L.msg||L.ev)liveBar()}catch(_){}},1000);
+// panel del creador → ⚙️ Ajustes en vivo
+function openLive(){if(!isMe())return;const L=LV(),en=L.en||{},ev=L.ev||{},m=L.msg||{};
+ open('<span class="tag">⚙️ AJUSTES EN VIVO</span><h2 style="margin-top:8px">Cambia cosas sin actualizar</h2><p class="soft" style="font-size:12.5px">Lo que guardes aquí les llega a todos los jugadores al instante, sin que refresquen.</p>'
+  +'<div class="lbl">⚡ Energía</div><div class="rk"><label class="soft" style="font-size:12px">Cargas máximas (VIP tiene +5)</label><input id="lv-max" type="number" min="1" max="50" value="'+(en.max||10)+'"><label class="soft" style="font-size:12px">Minutos por carga</label><input id="lv-min" type="number" min="1" max="120" value="'+(en.min||15)+'"><label class="soft" style="font-size:12px">% que ganas sin energía</label><input id="lv-low" type="number" min="0" max="100" value="'+Math.round((en.low!=null?en.low:.5)*100)+'"></div>'
+  +'<div class="lbl">🎉 Evento de XP / monedas</div><div class="rk"><div class="row"><select id="lv-xp"><option value="1">XP normal</option><option value="1.5">XP x1.5</option><option value="2">XP x2</option><option value="3">XP x3</option></select><select id="lv-co"><option value="1">Monedas normal</option><option value="1.5">Monedas x1.5</option><option value="2">Monedas x2</option></select></div><label class="soft" style="font-size:12px">Duración (horas)</label><input id="lv-eh" type="number" min="1" max="72" value="2"><p class="soft" style="font-size:12px">'+(ev.h>Date.now()?'Activo ahora: XP x'+(ev.xp||1)+' · monedas x'+(ev.co||1)+' · quedan '+hms((ev.h-Date.now())/1000):'Sin evento activo')+'</p><div class="row"><button class="btn" id="lv-es">Activar evento</button><button class="btn alt" id="lv-ex">Quitar</button></div></div>'
+  +'<div class="lbl">📢 Aviso para todos</div><div class="rk"><input id="lv-mt" maxlength="90" placeholder="Ej. ¡Hoy a las 8 pm jefe mundial!" value="'+esc(m.t||'')+'"><label class="soft" style="font-size:12px">Horas visible</label><input id="lv-mh" type="number" min="1" max="168" value="6"><div class="row"><button class="btn" id="lv-ms">Poner aviso</button><button class="btn alt" id="lv-mx">Quitar</button></div></div>'
+  +'<div class="lbl">🔧 Aviso de actualización</div><div class="rk"><p class="soft" style="font-size:12px">Sale una cuenta atrás para que nadie pierda lo que hace. Cuando publiques, a todos les sale "toca para actualizar".</p><div class="row"><button class="btn alt" data-up="5">En 5 min</button><button class="btn alt" data-up="10">En 10 min</button><button class="btn alt" data-up="0">Quitar</button></div></div>'
+  +'<button class="btn" id="lv-sv" style="width:100%">Guardar energía</button><button class="btn alt" id="lv-bk" style="width:100%;margin-top:6px">◂ Panel del creador</button>');
+ $('#lv-bk').onclick=openCreator;
+ const put=async(patch,ok)=>{try{const live=Object.assign({},LV(),patch);await setDoc(doc(db,'ciudad','config'),{live},{merge:true});CFG.live=live;liveApply();toast(ok);openLive()}catch(e){toast('Error: '+(e.code||e.message))}};
+ $('#lv-sv').onclick=()=>put({en:{max:Math.max(1,Math.min(50,+$('#lv-max').value||10)),min:Math.max(1,Math.min(120,+$('#lv-min').value||15)),low:Math.max(0,Math.min(100,+$('#lv-low').value||50))/100}},'⚡ Energía guardada para todos');
+ $('#lv-es').onclick=()=>put({ev:{xp:+$('#lv-xp').value,co:+$('#lv-co').value,h:Date.now()+Math.max(1,Math.min(72,+$('#lv-eh').value||2))*36e5}},'🎉 Evento activado');
+ $('#lv-ex').onclick=()=>put({ev:null},'Evento quitado');
+ $('#lv-ms').onclick=()=>{const t=cleanMsg($('#lv-mt').value).slice(0,90);if(!t){toast('Escribe el aviso');return}put({msg:{t,h:Date.now()+Math.max(1,Math.min(168,+$('#lv-mh').value||6))*36e5}},'📢 Aviso publicado')};
+ $('#lv-mx').onclick=()=>put({msg:null},'Aviso quitado');
+ document.querySelectorAll('#modal [data-up]').forEach(b=>b.onclick=()=>{const m=+b.dataset.up;put({upd:m?Date.now()+m*60e3:null},m?'🔧 Aviso de actualización en '+m+' min':'Aviso quitado')})}
+{const _oc9=openCreator;openCreator=function(){_oc9();try{const b=document.createElement('button');b.className='btn alt';b.style.cssText='width:100%;margin-top:6px';b.textContent='⚙️ Ajustes en vivo (energía, eventos, avisos)';b.onclick=openLive;const k=$('#cr-cm');if(k)k.after(b)}catch(e){}}}
