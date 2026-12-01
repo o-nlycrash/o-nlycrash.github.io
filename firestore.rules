@@ -97,7 +97,7 @@ service cloud.firestore {
         && (!paccBuy || paccOk(n.get('pacc', []), o.get('pacc', []), spent))
         && (!netBuy || netsOk(n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0), spent))
         && (!fBuy || (ofu.size() == 0 && nf == ['cama','planta','silla'])
-            || (grewOne(nf, ofu) && spent >= {'cama':120,'sillon':90,'mesa':60,'silla':30,'tele':180,'planta':45,'alfombra':75,'lampara':60,'estante':105,'refri':150,'consola':400,'pecera':450,'neon':600,'dj':2000,'trofeo':1500,'jacuzzi':2800,'trono':5000,'cactus':140,'cuadro':350,'reloj':650,'arbolito':800,'sofagrande':900,'tocadiscos':950,'hamaca':1200,'arcade':1800,'chimenea':2200,'billar':3000,'piano':3500,'cohete':4200,'comedero':150,'camamasc':250,'tina':300,'juguetes':200,'muneco':3000,'yunque':6000,'alquimia':4000}[nf[nf.size() - 1]]))
+            || (grewOne(nf, ofu) && spent >= get(/databases/$(database)/documents/ciudad/precios).data.f[nf[nf.size() - 1]]))
         && (!petBuy || spent >= 500)
         && (!famNew || spent >= 200
             || get(/databases/$(database)/documents/families/$(n.fam)).data.owner != request.auth.uid);
@@ -115,7 +115,7 @@ service cloud.firestore {
         ? (nr.armrs.size() == orr.armrs.size() && ns.size() == os.size() && grewOne(nr.weaps, orr.weaps)
             && ((lw in ['n_linterna','n_bisturi'] && 'dlc_noche' in pr) || ('w_' + lw) in pr
               || (lw in ['g_daga','g_arco','g_hacha','g_baculo','g_guadana'] && ol.get(lw, 0) >= 1 && nl.get(lw, 0) == ol.get(lw, 0) - 1)
-              || (lw in ['ps_espada','ps_arco'] && pp && pt >= {'ps_espada':18000,'ps_arco':25200}[lw]) || spent >= {'daga':120,'bate':300,'espada':500,'nunchaku':900,'hacha':1200,'lanza':2000,'guadana':3200,'fuego':4500,'katana':9000,'martillo':15000,'honda':150,'bumeran':700,'arco':1000,'shuriken':2400,'ballesta':3800,'varita':6000,'confeti':11000,'trueno':18000,'viento':6500,'hielosw':7000,'bfuego':8000,'ahielo':9500,'lava':10000,'relampago':12000,'ppintura':1800,'plaser':3000,'escopeta':5200,'blaster':7800,'plasma':12500,'c_hacharoble':300,'c_arcoroble':600,'c_lanzacuarzo':1500,'c_hachamagma':2500,'c_baston':3000,'c_espadiamante':4000,'c_vacio':12000,'c_savia':3500,'c_cimitarra':6500,'c_escarcha':10000,'c_sable':14000,'c_corazon':20000,'c_arcoambar':3000,'c_espadaplata':4500,'c_varitamatista':6000,'c_hachancestral':9000,'c_lanzamithril':13000}[lw]))
+              || (lw in ['ps_espada','ps_arco'] && pp && pt >= {'ps_espada':18000,'ps_arco':25200}[lw]) || spent >= get(/databases/$(database)/documents/ciudad/precios).data.w[lw]))
         : (nr.armrs.size() > orr.armrs.size()
           ? (nr.weaps.size() == orr.weaps.size() && ns.size() == os.size() && grewOne(nr.armrs, orr.armrs)
               && ((la == 'n_uniforme' && 'dlc_noche' in pr)
@@ -133,7 +133,7 @@ service cloud.firestore {
         : (it in ['pase_gafas','pase_capa','pase_alas','pase_aura','pase_corona','pase_estela','pase_llamas']
           ? (n.get('prem', []).hasAny(['pase1','pase1p'])
               && n.get('pxp', 0) + (n.get('prem', []).hasAny(['pase1p','pase1s']) ? 18000 : 0) >= {'pase_gafas':1800,'pase_capa':9000,'pase_alas':16200,'pase_aura':23400,'pase_corona':36000,'pase_estela':12600,'pase_llamas':27000}[it])
-          : spent >= {'gorra':100,'mono':90,'flor':110,'gorrolana':120,'bandana':140,'lentes':150,'audif':250,'chef':250,'sombrero':300,'gafasneon':350,'orejasgato':400,'mochila':500,'cuernos':600,'aureola':600,'mascara':700,'corona':800,'casco':900,'capa':2500,'alas':3500,'aura':4500,'diamante':9000,'gorrofiesta':300,'antenas':380,'gafascorazon':420,'bufanda':450,'ninja':650,'bruja':900,'gorrapirata':1100,'tiara':1200,'vikingo':1600,'sk_zombie':2500,'sk_ninja':3000,'sk_pirata':3200,'sk_princesa':3500,'sk_astronauta':4500,'sk_dino':5500,'sk_robot':6500,'sk_heroe':8000,'coronahojas':900,'capuchav':1500,'coronahielo':2000,'tocadofar':2200,'loro':2500,'halov0':3500}[it]));
+          : spent >= get(/databases/$(database)/documents/ciudad/precios).data.acc[it]));
     }
     // vehículos y redes mejores
     function xOk(n, o, spent) {
