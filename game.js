@@ -34,7 +34,7 @@ const BAR=[
  {id:'colina',n:'La Colina',d:'Tranquilos… hasta que pierden',c:'#9be38a',g:'#22301f'}];
 const BAD=['puta','puto','mierda','verga','pendej','culo','cono','pinga','chinga','marica','joto','nazi','hitler','sexo','porn','fuck','shit','bitch','nigg','idiota','estupid','imbecil','perra','zorra','pene','vagina','droga','narco','matar','muerte','violar','cabron','mamada','polla','gilipo','retrasad','kkk'];
 
-let uid=null, registered=false, EVENT=null;
+let uid=null, registered=false, EVENT=null, BUYH=0;
 let S={name:'',look:{skin:1,shirt:0,hair:0,hcol:0,acc:'none',sex:0},barrio:null,coins:20,owned:['none'],pts:0,best:0,stats:{pot:0,pun:0,ref:0},energy:5,eday:'',furn:[],pet:null,fam:'',rpg:null,loot:{},cday:0,cearn:0,paidSeen:0,
  job:'',jx:{},pacc:[],bichos:[],buddy:'',nets:0,dex:[],plot:''};
 let vote=null;
@@ -376,7 +376,7 @@ function splitD(D){if(!SV)return false;let more=false;const same=D.cday===SV.cda
  return more}
 function saveReport(e,D){if(saveRep>=1||!uid)return;saveRep++;try{const ks=SV?Object.keys(D).filter(k=>['coins','cearn','cov','crew','cday','paidSeen','pts'].includes(k)).map(k=>k+':'+(SV[k]??'-')+'→'+D[k]).join(' '):'sinSV';
  addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'guardado',txt:('Error al guardar ('+(e&&e.code||'')+'): '+String(e&&e.message||e)).slice(0,600),img:'',info:('v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' · '+ks+' · nivel '+(rp().lvl)+' · fallos '+saveFails).slice(0,300),obj:'',on:'',msgs:'',t:serverTimestamp()}).catch(()=>{})}catch(_){}}
-async function doSave(){if(!registered||!uid||SESPAUSE)return;if(rescOn){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),5000);return}while(saving){try{await saving}catch(e){}}
+async function doSave(){if(!registered||!uid||SESPAUSE)return;if(BUYH){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),2500);return}if(rescOn){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),5000);return}while(saving){try{await saving}catch(e){}}
  dayRoll();dirty=false;
  if(SV&&SV.fresh)return freshSave();
  const D=buildD(),more=splitD(D);
@@ -411,12 +411,12 @@ async function saveKeys(ks,bad){if(!registered||!uid)return true;if(SESPAUSE)ret
  const put=async()=>{const pr=updateDoc(doc(db,'players',uid),{...o,updated:serverTimestamp()});saving=pr;try{return await pr}finally{if(saving===pr)saving=null}};
  try{try{await put()}catch(e1){if(!(e1&&e1.code==='permission-denied'))throw e1;await new Promise(r=>setTimeout(r,11000));await put()}lastWrite=Date.now();if('pts' in o)prevPts=o.pts;if('coins' in o){const p=SV?SV.pts:0;svSet(Object.assign({},SV||{},o));SV.pts='pts' in o?o.pts:p}else if('pts' in o&&SV)SV.pts=o.pts;return true}
  catch(e){lastWrite=Date.now();if(bad)bad.push({ks,o,c:String(e&&(e.code||e.message)||e).slice(0,120)});return false}}
-async function rescueSave(force){if(SV&&SV.fresh)return freshSave();if(rescOn||!registered||!uid||(!force&&Date.now()-rescT<90000))return;rescOn=true;rescT=Date.now();const bad=[];
+async function rescueSave(force){if(SV&&SV.fresh)return freshSave();if(BUYH&&!force){setTimeout(()=>rescueSave(),3000);return}if(rescOn||!registered||!uid||(!force&&Date.now()-rescT<90000))return;rescOn=true;rescT=Date.now();const bad=[];
  try{while(saving){try{await saving}catch(_){}}
   const ref=doc(db,'players',uid),G=[ECOK,['pts','best','st','pvp','tit','pxp','afk'],['pg'],['bichos','dex','buddy','job','jx','plot'],['stats','eday']];
   const one=ks=>saveKeys(ks,bad);
   for(const g of G){const ok=await one(g);if(!ok&&g[0]==='coins'){bad.pop();// separa nivel/arma del resto de la economía
-    const ok2=await one(g.filter(k=>k!=='rpg'&&k!=='loot'));const ok3=await one(['rpg','loot']);if(ok2&&ok3)continue}}
+    const ok2=(SV&&S.coins<SV.coins)?false:await one(g.filter(k=>k!=='rpg'&&k!=='loot'));const ok3=await one(['rpg','loot']);if(ok2&&ok3)continue}}
   const x=await getDoc(ref);let v=null;if(x.exists()){v=x.data();svSet(v);srvMerge(v)}
   if(!bad.length){saveFails=0;dirty=false;try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}scheduleSave();return}
   // lo que el servidor sigue rechazando (por ejemplo, otra sesión abierta en otro aparato cambió tu personaje): se toma lo del servidor para no quedarse trabado
@@ -469,7 +469,7 @@ async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu com
   if(S.coins<price){toast('Te faltan '+(price-S.coins).toLocaleString('es-MX')+' monedas');return false}
   // la copia para deshacer se toma justo antes de comprar (si se tomaba antes de esperar el guardado, al fallar se borraba lo que jugaste mientras)
   bak=JSON.stringify({loot:S.loot,coins:S.coins,owned:S.owned,furn:S.furn,pet:S.pet,fam:S.fam,rpg:S.rpg,look:S.look,pacc:S.pacc,nets:S.nets,energy:S.energy,veh:S.veh,vh:S.vh,rd:S.rd,pcl:S.pcl,cp:S.cp,cpo:S.cpo});
-  S.coins-=price;apply();hud();const badB=[];buy.bad=badB;if(!(await saveKeys(ECOK,badB)))throw new Error('compra');scheduleSave();coin();if(okMsg)toast(okMsg);return true}
+  S.coins-=price;apply();BUYH=1;hud();const badB=[];buy.bad=badB;if(!(await saveKeys(ECOK,badB)))throw new Error('compra');scheduleSave();coin();if(okMsg)toast(okMsg);return true}
  catch(e){window.__buyErr=String(e&&e.stack||e).slice(0,300);if(bak)Object.assign(S,JSON.parse(bak));
   // si el servidor la rechazó, se trae lo guardado (por si este aparato quedó desfasado) para que el siguiente intento sí pase
   try{getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);srvMerge(v);try{eqFix()}catch(_){}}}).catch(()=>{})}catch(_){}
@@ -477,7 +477,7 @@ async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu com
   if(String(e&&e.message)==='compra'&&buy.bad&&buy.bad[0])try{const o=buy.bad[0].o;getDoc(doc(db,'players',uid)).then(x=>{const v=x.exists()?x.data():{};const sv={};Object.keys(o).forEach(k=>{if(k in v)sv[k]=v[k]});
    addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'compra',txt:('Compra rechazada · precio '+price+' · '+(buy.bad[0].c||'')).slice(0,600),img:'',info:'v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' nivel '+rp().lvl,obj:('enviado '+JSON.stringify(o)).slice(0,20000),on:('servidor '+JSON.stringify(sv,(k,val)=>val&&val.seconds!==undefined&&val.nanoseconds!==undefined?'ts':val)).slice(0,20000),msgs:'',t:serverTimestamp()}).catch(()=>{})}).catch(()=>{})}catch(_){}
   else if(String(e&&e.message)==='eco')setTimeout(()=>{try{rescueSave(true)}catch(_){}},1500);hud();try{backupNow()}catch(_){}toast('No se pudo completar la compra. Intenta otra vez');return false}
- finally{buying=false}}
+ finally{buying=false;BUYH=0}}
 const waitSaved=()=>new Promise(r=>{const ck=()=>{if(!saving&&S.pts===prevPts)r();else setTimeout(ck,300)};ck()});
 
 /* ---------- pantallas ---------- */

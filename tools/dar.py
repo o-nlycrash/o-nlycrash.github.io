@@ -1,0 +1,19 @@
+# Le da a un jugador un arma/armadura/poder (o suma monedas) directo en el servidor.
+# Uso: python3 tools/dar.py UID weaps c_varitamatista   |   python3 tools/dar.py UID armrs c_obsidiana   |   python3 tools/dar.py UID coins 500
+import json, subprocess, sys, urllib.request, datetime
+P = "ciudad-onlycrash"; uid, fld, val = sys.argv[1], sys.argv[2], sys.argv[3]
+TOK = subprocess.check_output(["gcloud", "auth", "print-access-token"]).decode().strip()
+H = {"Authorization": "Bearer " + TOK, "Content-Type": "application/json", "X-Goog-User-Project": P}
+U = "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents/players/%s" % (P, uid)
+doc = json.load(urllib.request.urlopen(urllib.request.Request(U, headers=H)))
+F = doc["fields"]
+now = {"timestampValue": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")}
+if fld == "coins":
+    c = int(F["coins"]["integerValue"]) + int(val); fields = {"coins": {"integerValue": str(c)}, "updated": now}; mask = ["coins", "updated"]
+else:
+    rpg = F["rpg"]["mapValue"]["fields"]; arr = rpg.setdefault(fld, {"arrayValue": {"values": []}})["arrayValue"].setdefault("values", [])
+    if any(v.get("stringValue") == val for v in arr): print("ya lo tiene"); sys.exit()
+    arr.append({"stringValue": val}); fields = {"rpg": F["rpg"], "updated": now}; mask = ["rpg", "updated"]
+q = "&".join("updateMask.fieldPaths=" + m for m in mask)
+urllib.request.urlopen(urllib.request.Request(U + "?" + q, data=json.dumps({"fields": fields}).encode(), headers=H, method="PATCH"))
+print("listo:", fld, val)
