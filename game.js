@@ -6807,7 +6807,7 @@ const GR={L:[],t:0};
 async function grLoad(force){if(!force&&Date.now()-GR.t<15*60000)return;GR.t=Date.now();try{const q=await getDocs(query(collection(db,'gracias'),orderBy('t','desc'),limit(60)));GR.L=[];q.forEach(d=>{if(!NORANK.includes(d.id))GR.L.push(d.data().n||'?')})}catch(e){}}
 let grSent=0;async function grMine(){if(grSent||!registered||!uid||!isBuyer()||!S.name)return;grSent=1;const lk='oc_gr_'+uid;try{if(localStorage.getItem(lk)===S.name)return}catch(e){}try{await setDoc(doc(db,'gracias',uid),{n:S.name,t:serverTimestamp()});try{localStorage.setItem(lk,S.name)}catch(e){}grLoad(1)}catch(e){grSent=e&&e.code==='permission-denied'?1:0}}
 setInterval(()=>{try{grMine();if(mode==='city')grLoad()}catch(e){}},20000);
-let GSP=null;function gsPos(){if(!GSP){let x=CX-120,y=CY+150;if(!okPos(x,y)){const p=freeNear(x,y,120);x=p[0];y=p[1]}GSP=[x,y]}return GSP}
+let GSP=null;function gsPos(){if(!GSP){let x=CX+310,y=CY+55;if(!okPos(x,y)){const p=freeNear(x,y,120);x=p[0];y=p[1]}GSP=[x,y]}return GSP}
 function grSignDraw(c){const[x,y]=gsPos();c.save();c.fillStyle='#4a3a2a';c.fillRect(x-4,y-70,8,70);c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+2,44,8,0,0,7);c.fill();
  c.fillStyle='#2a1f12';c.strokeStyle='#ffc94d';c.lineWidth=4;c.beginPath();c.roundRect(x-90,y-168,180,100,10);c.fill();c.stroke();
  c.fillStyle='#ffc94d';c.textAlign='center';c.font='800 13px Poppins,sans-serif';c.fillText('💛 GRACIAS POR APOYAR',x,y-148,170);c.fillText('LA CIUDAD',x,y-132,170);
