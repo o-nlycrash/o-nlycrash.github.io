@@ -1012,7 +1012,7 @@ function openMemory(){open('<span class="tag">MINIJUEGO</span><h2 style="margin-
 
 /* ================= MENÚ "MÁS" ================= */
 function openMore(){const R0=(()=>{try{return JSON.parse(localStorage.getItem('oc_recent')||'[]')}catch(e){return[]}})();
- const SEC=[['⭐ Hoy',[...(tutOn()?[['novato','🧭','Camino del novato']]:[]),['diario','🎁','Diario'],['misiones','📋','Mis misiones'],['mundos','🌀','Mundos del Vacío'],['temporada','🏆','Temporada '+SEAS().n],['news','📰','Novedades'+(newsUnseen()?' 🔴':'')],['eventos','📅','Próximos eventos'],['jefe','🌍','Jefe mundial'],...(isXmas()?[['navidad','🎄','Navidad']]:[])]],
+ const SEC=[['⭐ Hoy',[...(tutOn()?[['novato','🧭','Camino del novato']]:[]),['diario','🎁','Diario'],['tablero','🏙️','Mi progreso'],['misiones','📋','Mis misiones'],['mundos','🌀','Mundos del Vacío'],['temporada','🏆','Temporada '+SEAS().n],['news','📰','Novedades'+(newsUnseen()?' 🔴':'')],['eventos','📅','Próximos eventos'],['jefe','🌍','Jefe mundial'],...(isXmas()?[['navidad','🎄','Navidad']]:[])]],
   ['👤 Yo',[['me','👤','Mi perfil y logros'],['raza','🧬','Mi raza'],['mochila','🎒','Mochila'],['inv','👕','Mis cosas'],['house','🏠','Mi casa'],['pet',S.pet?'🐾':'🍼',S.pet?'Mi mascota':'Adoptar'],['family','👨‍👩‍👧','Familia'],['comp','🦋','Compañeros'],['vehiculos','🛵','Vehículos'],['emotes','😀','Emotes'],['pase','🎟️','Pase de temporada']]],
   ['🎮 Actividades',[['dungeon','⚔️','Mazmorras'],['bosque','⛏️','Bosque y Mina'],['taller','🔨','Taller'],['cocina','🍳','Cocina'],['huerto','🌱','Mi huerto'],['pesca','🎣','Pesca'],['carreras','🏁','Carreras'],['gym','💪','Gimnasio'],['retos','🎮','Juegos'],['stadium','⚽','Fútbol'],['bichos','🐛','Bichos'],['entrenadores','🥊','Batallas de bichos'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones']]],
   ['👥 Social',[['online','🟢','Conectados'],['amigos','⭐','Amigos'],['clan','🛡️','Clan'],['mercado','💰','Mercado'],['visit','🏡','Visitar casas']]],
@@ -4366,7 +4366,7 @@ function rchCheck(){const g=PG(),d=DAYN(),r=g.rch||{d:0,n:0};if(r.d===d)return n
 // ---------- misiones diarias y semanales (usan tus estadísticas) ----------
 const DQP=[['js',[2,2,3],'Completa {n} turnos de tu vocación','💼'],['k',[30,50,70],'Derrota {n} monstruos','👹'],['b',[1,2,3],'Vence {n} jefes','💀'],['w',[2,3,4],'Completa {n} mazmorras','🏰'],['c',[2,3,5],'Atrapa {n} bichos','🐛'],['ar',[1,2,3],'Arresta {n} ladrones (policía)','🚓'],['wb',[1,1,1],'Ayuda contra el Jefe Mundial','🌍']];
 const WQP=[['js',[5,7,10],'Completa {n} turnos de tu vocación esta semana','💼'],['k',[300,450,600],'Derrota {n} monstruos esta semana','👹'],['b',[10,15,20],'Vence {n} jefes esta semana','💀'],['w',[12,18,25],'Completa {n} mazmorras esta semana','🏰'],['c',[12,18,25],'Atrapa {n} bichos esta semana','🐛']];
-const stv=k=>k==='js'?(((PG().x3||{}).js)|0):(ST()[k]|0);
+let stv=k=>k==='js'?(((PG().x3||{}).js)|0):(ST()[k]|0);
 function dlyGen(){const g=PG(),d=DAYN(),w=WKN();let D=g.dly||{};let ch=false;
  if(D.d!==d){const r=srand(d*31+(uid||'x').length*7),pool=DQP.filter(x=>(x[0]!=='ar'||S.job==='policia')&&x[0]!=='js').slice();const q=[];if(S.job&&JOBS[S.job]){const x=DQP.find(y=>y[0]==='js'),tier=Math.min(2,Math.floor(rp().lvl/20));q.push([x[0],x[1][tier],stv(x[0]),0])}while(q.length<3&&pool.length){const i=Math.floor(r()*pool.length),x=pool.splice(i,1)[0];const tier=Math.min(2,Math.floor(rp().lvl/20));q.push([x[0],x[1][tier],stv(x[0]),0])}D=Object.assign({},D,{d,q,all:0});ch=true}
  if(!D.w||D.w.w!==w){const r=srand(w*53+11),WP=WQP.filter(y=>y[0]!=='js'||S.job),x=WP[Math.floor(r()*WP.length)],tier=Math.min(2,Math.floor(rp().lvl/20));D=Object.assign({},D,{w:{w,q:[x[0],x[1][tier],stv(x[0]),0]}});ch=true}
@@ -6854,3 +6854,81 @@ function sorryGift3(){try{const g=PG();if(!registered||mode!=='city'||DG||FUT||M
  open('<span class="tag">💛 PERDÓN, VECINO</span><h2 style="margin-top:8px;text-align:center">Una disculpa de @o_nlycrash</h2><p style="font-size:15px">Hasta hoy, a varios vecinos nuevos no se les guardaba lo que jugaban. Fue un error nuestro y lo sentimos mucho. 🙏</p><p style="font-size:15px">Ya está arreglado: tu progreso se guarda y, si jugaste desde este mismo celular, recuperamos lo que se había quedado sin guardar. Para compensarte, aquí va un regalo:</p><div class="rk">'+
   ['🪙 +'+c+' monedas','⭐ +'+x+' XP','🥚 Huevo raro'+(egg?'':' (no cupo: ya tienes 3 huevos)'),'💎 3 diamantes y 8 gemas','🧪 5 pociones de vida','🍭 3 súper golosinas para tus bichos'].map(t=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>'+t+'</span></div>').join('')+'</div><p class="soft" style="text-align:center">¡Gracias por quedarte y por tu paciencia! 💛</p><button class="btn" id="sr3-ok" style="width:100%">¡Gracias!</button>');$('#sr3-ok').onclick=close;return true}catch(e){return false}}
 const sorryT3=setInterval(()=>{if(sorryGift3())clearInterval(sorryT3)},8000);
+/* ======================= v119: QUE NADA SE QUEDE ATRÁS ======================= */
+// Contadores de actividades de la ciudad (se guardan en PG().x3): mascota, cocina, huerto, pesca, pláticas, casa, minijuegos.
+// Se detectan solos comparando el estado cada pocos segundos (así no hay que tocar cada función).
+const ACTK={p:'cuidar mascota',ck:'cocinar',hv:'cosechar',fs:'pescar',nt:'platicar',hu:'usar la casa',mg:'minijuegos'};
+const x3=()=>{const g=PG();g.x3=g.x3||{};return g.x3};
+const actN=k=>(x3()[k]|0);
+function actAdd(k,n){if(!n)return;const o=x3();o[k]=(o[k]|0)+n;if(k==='ck'||k==='hv'||k==='fs'||k==='hu'||k==='p')o['l'+k]=DAYN();scheduleSave()}
+const FISHK=k=>/^(pez_|carpa|trucha|salmon)/.test(k),CROPK=['maiz','tomate','calabaza','fresa'];
+let ACTS=null;function actSnap(){const L=S.loot||{},p=S.pet||{},h=XH(),d=DAYN();let food=0,fish=0,crop=0;for(const k in L){if(FOOD[k])food+=L[k]|0;else if(FISHK(k))fish+=L[k]|0;else if(CROPK.includes(k))crop+=L[k]|0}
+ let talk=0;try{const R=PG().rel||{};for(const id in R)if(R[id]&&R[id][1]===d)talk++}catch(e){}
+ return{food,fish,crop,talk,d,pet:NEEDS.reduce((a,n)=>a+(p[n[0]]||0),0),house:[h.sb,h.tb,h.pf,h.ad].map(v=>v|0)}}
+setInterval(()=>{try{if(!registered||!S.name)return;const s=actSnap();if(ACTS&&ACTS.d===s.d){
+  if(s.food>ACTS.food)actAdd('ck',1);if(s.fish>ACTS.fish)actAdd('fs',s.fish-ACTS.fish);if(s.crop>ACTS.crop&&!DG)actAdd('hv',1);if(s.talk>ACTS.talk)actAdd('nt',s.talk-ACTS.talk);
+  if(S.pet&&ACTS.pet>0&&s.pet>ACTS.pet+1000)actAdd('p',1);if(s.house.some((v,i)=>v>ACTS.house[i]))actAdd('hu',1)}
+ ACTS=s}catch(e){}},3000);
+{const _pz=prize;prize=function(n,why){if(!DG&&!/^(lo cuidaste|pase de|batalla|ganaste la batalla|venciste|pescaste)/.test(String(why||'')))actAdd('mg',1);return _pz(n,why)}}
+// el contador de las misiones del día entiende estas actividades
+{const _stv=stv;stv=function(k){return ACTK[k]?actN(k):_stv(k)}}
+// ---------- 3) misiones del día variadas: siempre 1 de combate y 1 de la ciudad ----------
+const CITYQ=[['p',[1,2,2],'Cuida a tu mascota {n} veces','🐾',()=>!!S.pet],['ck',[1,2,3],'Cocina {n} platillos (Más → Cocina)','🍳'],['hv',[1,2,3],'Cosecha {n} veces en tu huerto','🌱'],['fs',[2,3,4],'Pesca {n} peces en el muelle','🎣'],
+ ['nt',[2,3,4],'Platica con {n} personajes de la ciudad','💬'],['hu',[1,1,2],'Usa tu casa {n} vez/veces (cama, muñeco, yunque o alquimia)','🏠'],['mg',[1,1,1],'Juega un minijuego (solo o con un amigo)','🎮']];
+CITYQ.forEach(x=>DQP.push(x.slice(0,4)));
+dlyGen=function(){const g=PG(),d=DAYN(),w=WKN();let D=g.dly||{};let ch=false;const tier=Math.min(2,Math.floor(rp().lvl/20));
+ if(D.d!==d){const r=srand(d*31+(uid||'x').length*7),q=[];
+  if(S.job&&JOBS[S.job]){const x=DQP.find(y=>y[0]==='js');q.push([x[0],x[1][tier],stv(x[0]),0])}
+  const FIGHT=['k','b','w','c','ar','wb'].map(k=>DQP.find(y=>y[0]===k)).filter(x=>x&&(x[0]!=='ar'||S.job==='policia'));
+  const CITY=CITYQ.filter(x=>!x[4]||x[4]());
+  const pick=P=>{const x=P.splice(Math.floor(r()*P.length),1)[0];if(x)q.push([x[0],x[1][tier],stv(x[0]),0])};
+  pick(FIGHT);pick(CITY);while(q.length<3&&(FIGHT.length||CITY.length))pick(r()<.5&&CITY.length?CITY:FIGHT.length?FIGHT:CITY);
+  D=Object.assign({},D,{d,q,all:0});ch=true}
+ if(!D.w||D.w.w!==w){const r=srand(w*53+11),WP=WQP.filter(y=>y[0]!=='js'||S.job),x=WP[Math.floor(r()*WP.length)];D=Object.assign({},D,{w:{w,q:[x[0],x[1][tier],stv(x[0]),0]}});ch=true}
+ if(ch){g.dly=D;scheduleSave()}return D};
+// ---------- 4) Tablero de la ciudad: progreso en todo y premios por no dejar nada atrás ----------
+const TBM=[
+ ['v1','💼','Vocaciones','Sube una vocación a nivel 3',()=>Object.keys(JOBS).filter(j=>jlvl(j)>=3).length>=1],
+ ['v2','💼','Vocaciones','Sube 3 vocaciones a nivel 3',()=>Object.keys(JOBS).filter(j=>jlvl(j)>=3).length>=3],
+ ['c1','🏠','Tu casa','Ten 8 muebles en tu casa',()=>(S.furn||[]).length>=8],
+ ['c2','🏠','Tu casa','Usa tu casa 10 veces (cama, muñeco, yunque, alquimia)',()=>actN('hu')>=10],
+ ['m1','🐾','Mascota','Adopta una mascota o un bebé',()=>!!S.pet],
+ ['m2','🐾','Mascota','Cuida a tu mascota 25 veces',()=>actN('p')>=25],
+ ['b1','🐛','Bichos','Registra 10 especies en tu bichodex',()=>(S.dex||[]).length>=10],
+ ['b2','🐛','Bichos','Registra 25 especies en tu bichodex',()=>(S.dex||[]).length>=25],
+ ['h1','💞','Historias','Termina 3 historias de personajes',()=>ARCK.filter(a=>a!=='vacio'&&!a.startsWith('w_')&&arcDone(a)).length>=3],
+ ['h2','💞','Historias','Termina 6 historias de personajes',()=>ARCK.filter(a=>a!=='vacio'&&!a.startsWith('w_')&&arcDone(a)).length>=6],
+ ['k1','🍳','Cocina','Cocina 10 platillos',()=>actN('ck')>=10],
+ ['f1','🌱','Huerto','Cosecha 10 veces',()=>actN('hv')>=10],
+ ['p1','🎣','Pesca','Pesca 15 peces',()=>actN('fs')>=15],
+ ['n1','💬','Vecinos','Platica 20 veces con personajes de la ciudad',()=>actN('nt')>=20],
+ ['w1','🌀','El Vacío','Libera 2 mundos del Vacío',()=>WORLDS.filter(w=>wdDone(w.id)).length>=2],
+ ['g1','🎮','Minijuegos','Juega 5 minijuegos',()=>actN('mg')>=5]];
+const tbGot=()=>x3().tb||[];
+ACH.push(['vecino_c','Vecino completo','Completa todo el Tablero de la ciudad',s=>TBM.every(m=>tbGot().includes(m[0])),'🏙️ Vecino completo']);
+function tbClaim(id){const m=TBM.find(x=>x[0]===id);if(!m||tbGot().includes(id)||!m[4]())return;const o=x3();o.tb=tbGot().concat([id]);const c=earn(lvC(200),1),x=lvX(150);addXP(x,1);scheduleSave();coin();
+ toast('🏙️ ¡'+m[3]+'! +'+c+' monedas · +'+x+' XP'+(TBM.every(q=>o.tb.includes(q[0]))?' · 🏆 ¡Vecino completo!':''));try{achCheck()}catch(e){}openBoard()}
+function openBoard(){const got=tbGot(),done=TBM.filter(m=>got.includes(m[0])).length;
+ open('<span class="tag">🏙️ TABLERO DE LA CIUDAD</span><h2 style="margin-top:8px">Mi progreso en la ciudad</h2><p class="soft" style="font-size:13px">La ciudad no es solo mazmorras: cada cosa te da premios. Completa todo y ganas el título <b>🏙️ Vecino completo</b>.</p><div style="height:10px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin:6px 0"><div style="height:100%;width:'+Math.round(done/TBM.length*100)+'%;background:linear-gradient(90deg,#5fe0b5,#ffc94d)"></div></div><p class="soft" style="text-align:center;font-size:12px">'+done+' de '+TBM.length+'</p><div class="rk">'+
+  TBM.map(m=>{const g=got.includes(m[0]),ok=!g&&m[4]();return '<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center;opacity:'+(g?.55:1)+'"><span style="font-size:20px">'+m[1]+'</span><span><b>'+m[2]+'</b><div class="soft" style="font-size:12.5px">'+m[3]+'</div></span>'+(g?'<span>✅</span>':ok?'<button class="btn" data-tb="'+m[0]+'" style="min-height:36px;padding:2px 12px">Cobrar</button>':'<span class="soft">🔒</span>')+'</div>'}).join('')+'</div>');
+ document.querySelectorAll('#modal [data-tb]').forEach(b=>b.onclick=()=>tbClaim(b.dataset.tb))}
+{const _go=go;go=function(k){if(k==='tablero'){openBoard();return}return _go(k)}}
+// (Mi progreso ya está en el menú Más; el punto rojo sale en el texto del tablero)
+// ---------- 5) los vecinos te recuerdan lo que tienes abandonado ----------
+let RMT=Date.now()+4*60e3;
+setInterval(()=>{try{if(!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||Date.now()<RMT)return;const g=x3(),d=DAYN();if((g.rmd|0)===d&&(g.rmn|0)>=3)return;
+ const T=[];
+ if(S.pet&&NEEDS.some(n=>needVal(S.pet,n[0])<35))T.push(['abuelo','🐾 Oye, mijo… tu '+(S.pet.kind==='bebe'?'bebé':'mascota')+' '+esc(S.pet.name)+' te necesita. Ve a Más → '+(S.pet.kind==='bebe'?'Mi mascota':'Mi mascota')+' a cuidarla.']);
+ if(S.job&&JOBS[S.job]&&(g.ljs|0)<d-2)T.push(['hosias','💼 ¡Hace días que no trabajas de '+JOBS[S.job].n+'! Un turno da monedas, XP y cuenta para tus misiones.']);
+ if(!S.job)T.push(['hosias','💼 ¿Ya tienes vocación? Ve a la Bolsa de Trabajo: policía, doctor, pescador… cada una da premios.']);
+ if((g.lhu|0)<d-1)T.push(['abuelo','🏠 Tu casa tiene cama, muñeco y alquimia para darte ventaja en las mazmorras. ¡Úsala antes de salir!']);
+ if((g.lhv|0)<d-2)T.push(['valentina','🌱 Tu huerto te está esperando: siembra, cosecha y cocina comida que te da bonos en las mazmorras.']);
+ if(!T.length){RMT=Date.now()+15*60e3;return}
+ const t=T[Math.floor(Math.random()*T.length)],v=VN(t[0]);toast('💬 '+(v?v.n:'')+': '+t[1].replace(/<[^>]+>/g,''));try{SAY['vn_'+t[0]]={m:t[1].replace(/<[^>]+>/g,'').slice(0,90),t:Date.now()}}catch(e){}
+ g.rmn=((g.rmd|0)===d?(g.rmn|0):0)+1;g.rmd=d;RMT=Date.now()+12*60e3}catch(e){}},20000);
+// la última vez que trabajaste (para el recordatorio)
+setInterval(()=>{try{const o=x3(),v=stv('js');if(o._js!==undefined&&v>o._js)o.ljs=DAYN();o._js=v}catch(e){}},5000);
+{const _ge4=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge4(tab,R,lootN);
+ if(tab==='inicio')h+=R('🏙️','Mi progreso (Tablero de la ciudad)','Más → Mi progreso: metas de vocaciones, casa, mascota, bichos, historias, cocina, huerto, pesca, pláticas, El Vacío y minijuegos. Cada meta da monedas y XP, y si las completas todas ganas el título 🏙️ Vecino completo. Las misiones del día también te piden cosas de la ciudad, no solo mazmorras.');
+ return h}}
+NEWS.unshift(['2026-12-01','🏙️ La ciudad cuenta',['Nuevo Tablero de la ciudad en Más → Mi progreso: metas de vocaciones, casa, mascota, bichos, historias, cocina, huerto, pesca y más, con premios y el título 🏙️ Vecino completo.','Las misiones del día ahora siempre traen una de combate y una de la ciudad (cuidar tu mascota, cocinar, cosechar, pescar, platicar, usar tu casa o un minijuego).','Los vecinos te avisan si dejaste algo abandonado: tu mascota con hambre, tu vocación, tu casa o tu huerto.']]);
