@@ -356,25 +356,25 @@ let lastWrite=0, saveTimer=null, saving=null, prevPts=0;
 let dirty=false;
 // SV = lo último que el servidor ya aceptó (para no mandar más de lo que permiten las reglas en un solo guardado)
 let SV=null,saveFails=0,saveRep=0;
-function svSet(v){SV={fresh:v.rpg===undefined&&(v.fresh!==undefined?!!v.fresh:true),coins:v.coins|0,paidSeen:v.paidSeen||0,cearn:v.cearn||0,cov:v.cov||0,cday:v.cday||0,pts:v.pts||0,bl:Array.isArray(v.bichos)?v.bichos.length:(SV&&SV.bl!=null?SV.bl:null)}}
+function svSet(v){SV={fresh:v.rpg===undefined&&(v.fresh!==undefined?!!v.fresh:true),coins:v.coins|0,paidSeen:v.paidSeen||0,cearn:v.cearn||0,cov:v.cov||0,crew:v.crew||0,cday:v.cday||0,pts:v.pts||0,bl:Array.isArray(v.bichos)?v.bichos.length:(SV&&SV.bl!=null?SV.bl:null)}}
 const gapNeeded=()=>Math.max(0,(S.pts>prevPts?12000:4500)-(Date.now()-lastWrite));
-function buildD(){return {look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),...(pgOut()?{pg:pgOut()}:{}),}}
+function buildD(){return {look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,crew:S.crew||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),...(pgOut()?{pg:pgOut()}:{}),}}
 // copia de seguridad en este aparato: si el juego se cierra o el celular lo mata antes de guardar, se recupera al volver a entrar
 let bakT=0;
 function backupNow(){if(!registered||!uid)return;try{dayRoll();localStorage.setItem('oc-pend-'+uid,JSON.stringify({t:Date.now(),d:buildD()}));bakT=Date.now()}catch(_){}}
 function scheduleSave(){dirty=true;if(Date.now()-bakT>4000)backupNow();clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(e=>{window.__saveErr=String(e&&e.stack||e).slice(0,600);console.warn('save',e)}),gapNeeded()+50)}
 // las reglas solo aceptan hasta 600 monedas ganadas y 150 puntos por guardado: si juntaste más, se sube en partes
-function splitD(D){if(!SV)return false;let more=false;const same=D.cday===SV.cday,bE=same?SV.cearn:0,bC=same?SV.cov:0,paidD=(D.paidSeen||0)-SV.paidSeen;
+function splitD(D){if(!SV)return false;let more=false;const same=D.cday===SV.cday,bE=same?SV.cearn:0,bC=same?SV.cov:0,bR=same?(SV.crew||0):0,paidD=(D.paidSeen||0)-SV.paidSeen;
  // si este aparato quedó desfasado del servidor (contadores del día por debajo o monedas de más), se corrige para que el guardado no se rechace
- if(D.cday<SV.cday){D.cday=S.cday=SV.cday;D.cearn=S.cearn=SV.cearn;D.cov=S.cov=SV.cov}
- else{if(D.cearn<bE)D.cearn=S.cearn=bE;if((D.cov||0)<bC)D.cov=S.cov=bC}
- {const ern=(D.cearn-(D.cday===SV.cday?SV.cearn:0))+((D.cov||0)-(D.cday===SV.cday?SV.cov:0));if(D.coins-SV.coins-paidD>ern){D.coins=S.coins=Math.max(0,SV.coins+paidD+ern);try{hud()}catch(_){}}}
+ if(D.cday<SV.cday){D.cday=S.cday=SV.cday;D.cearn=S.cearn=SV.cearn;D.cov=S.cov=SV.cov;D.crew=S.crew=SV.crew||0}
+ else{if(D.cearn<bE)D.cearn=S.cearn=bE;if((D.cov||0)<bC)D.cov=S.cov=bC;if((D.crew||0)<bR)D.crew=S.crew=bR}
+ {const ern=(D.cearn-(D.cday===SV.cday?SV.cearn:0))+((D.cov||0)-(D.cday===SV.cday?SV.cov:0))+((D.crew||0)-bR);if(D.coins-SV.coins-paidD>ern){D.coins=S.coins=Math.max(0,SV.coins+paidD+ern);try{hud()}catch(_){}}}
  const gain=D.coins-SV.coins-paidD;
- if(gain>600){const dE=D.cearn-bE,dC=(D.cov||0)-bC,sp=dE+dC-gain;if(dE>=0&&dC>=0&&sp>=0){const e=Math.min(dE,600+sp),c=Math.min(dC,600+sp-e);D.cearn=bE+e;D.cov=bC+c;D.coins=SV.coins+paidD+e+c-sp;more=true}}
+ if(gain>600){const dE=D.cearn-bE,dC=(D.cov||0)-bC,dR=(D.crew||0)-bR,sp=dE+dC+dR-gain;if(dE>=0&&dC>=0&&dR>=0&&sp>=0){const e=Math.min(dE,600+sp),c=Math.min(dC,600+sp-e),r=Math.min(dR,600+sp-e-c);D.cearn=bE+e;D.cov=bC+c;D.crew=bR+r;D.coins=SV.coins+paidD+e+c+r-sp;more=true}}
  if(D.pts-SV.pts>150){D.pts=SV.pts+150;more=true}
  if(SV.bl!=null&&Array.isArray(D.bichos)&&D.bichos.length>SV.bl+25){D.bichos=D.bichos.slice(0,SV.bl+25);more=true}
  return more}
-function saveReport(e,D){if(saveRep>=1||!uid)return;saveRep++;try{const ks=SV?Object.keys(D).filter(k=>['coins','cearn','cov','cday','paidSeen','pts'].includes(k)).map(k=>k+':'+(SV[k]??'-')+'→'+D[k]).join(' '):'sinSV';
+function saveReport(e,D){if(saveRep>=1||!uid)return;saveRep++;try{const ks=SV?Object.keys(D).filter(k=>['coins','cearn','cov','crew','cday','paidSeen','pts'].includes(k)).map(k=>k+':'+(SV[k]??'-')+'→'+D[k]).join(' '):'sinSV';
  addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'guardado',txt:('Error al guardar ('+(e&&e.code||'')+'): '+String(e&&e.message||e)).slice(0,600),img:'',info:('v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' · '+ks+' · nivel '+(rp().lvl)+' · fallos '+saveFails).slice(0,300),obj:'',on:'',msgs:'',t:serverTimestamp()}).catch(()=>{})}catch(_){}}
 async function doSave(){if(!registered||!uid||SESPAUSE)return;if(rescOn){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),5000);return}while(saving){try{await saving}catch(e){}}
  dayRoll();dirty=false;
@@ -395,15 +395,15 @@ async function doSave(){if(!registered||!uid||SESPAUSE)return;if(rescOn){dirty=t
 let freshOn=false,freshP=null;
 function freshSave(){if(freshP){dirty=true;return freshP}freshP=freshRun().finally(()=>{freshP=null});return freshP}
 async function freshRun(){freshOn=true;let ok=true;
- try{const D=buildD();const ECO=['coins','cday','cearn','cov','paidSeen','owned','furn','pet','fam','pacc','nets','veh','vh','rd','cp','cpo','rpg','loot','tr','pcl'];
-  const steps=[Object.keys(D).filter(k=>!ECO.includes(k)),['cday','cearn','cov','paidSeen','coins','loot','nets'],['rpg'],['furn'],['owned','pet','fam','pacc','veh','vh','rd','cp','cpo','tr','pcl']];
+ try{const D=buildD();const ECO=['coins','cday','cearn','cov','crew','paidSeen','owned','furn','pet','fam','pacc','nets','veh','vh','rd','cp','cpo','rpg','loot','tr','pcl'];
+  const steps=[Object.keys(D).filter(k=>!ECO.includes(k)),['cday','cearn','cov','crew','paidSeen','coins','loot','nets'],['rpg'],['furn'],['owned','pet','fam','pacc','veh','vh','rd','cp','cpo','tr','pcl']];
   for(const ks of steps){const bad=[];if(!(await saveKeys(ks,bad))){ok=false;try{addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'guardado2',txt:('Primer guardado rechazado: '+ks.join(',')+' · '+((bad[0]&&bad[0].c)||'')).slice(0,600),img:'',info:('v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' nivel '+rp().lvl).slice(0,300),obj:'',on:'',msgs:'',t:serverTimestamp()}).catch(()=>{})}catch(_){}break}}
   if(ok){try{const x=await getDoc(doc(db,'players',uid));if(x.exists())svSet(x.data())}catch(_){}if(SV)SV.fresh=false;saveFails=0;try{saveBadge(1)}catch(_){}}
  }finally{freshOn=false}
  if(!ok){dirty=true;saveFails++;clearTimeout(saveTimer);saveTimer=setTimeout(scheduleSave,Math.min(30000,8000*saveFails))}else if(dirty)scheduleSave();else{try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}}
 // rescate: si el guardado completo se rechaza, se sube por partes (lo que sí pasa queda guardado) y se avisa qué parte falló
 let rescT=0,rescOn=false;
-const ECOK=['coins','cday','cearn','cov','paidSeen','owned','furn','pet','fam','pacc','nets','veh','vh','rd','cp','cpo','rpg','loot','look','tr','pcl','energy'];
+const ECOK=['coins','cday','cearn','cov','crew','paidSeen','owned','furn','pet','fam','pacc','nets','veh','vh','rd','cp','cpo','rpg','loot','look','tr','pcl','energy'];
 // sube solo algunas partes del personaje (las demás se quedan pendientes); devuelve true si el servidor las aceptó
 async function saveKeys(ks,bad){if(!registered||!uid)return true;if(SESPAUSE)return false;while(saving){try{await saving}catch(_){}}dayRoll();const D=buildD();splitD(D);const o={};ks.forEach(k=>{if(k in D)o[k]=D[k]});if(!Object.keys(o).length)return true;
  const ptsCh='pts' in o&&SV&&o.pts!==SV.pts;
@@ -439,12 +439,16 @@ function pendRestore(v){try{const p=JSON.parse(localStorage.getItem('oc-pend-'+u
 /* ---------- economía: tope diario de monedas ganadas jugando ----------
    Las monedas compradas con dinero real NO cuentan para el tope. Las reglas de Firestore revisan lo mismo. */
 const DAYN=()=>Math.floor(Date.now()/864e5);
-function dayRoll(){const d=DAYN();if((S.cday||0)<d){S.cday=d;S.cearn=0;S.cov=0;if((S.nets||0)<10){S.nets=Math.min(13,(S.nets||0)+3)}}}
+function dayRoll(){const d=DAYN();if((S.cday||0)<d){S.cday=d;S.cearn=0;S.cov=0;S.crew=0;if((S.nets||0)<10){S.nets=Math.min(13,(S.nets||0)+3)}}}
 function dailyCap(){const l=Math.min(rp().lvl,60);return Math.floor((2000+100*l)*(10+(has('capa')?1:0)+(has('diamante')?2:0))/10)}
 function earnLeft(){dayRoll();return Math.max(0,dailyCap()-(S.cearn||0))}
 // suma monedas ganadas jugando (con bonificación) sin pasar el tope del día; devuelve lo que sí se cobró
 const COVMAX=3000;// lo máximo que se gana al día después del tope (al 20%)
 // suma monedas ganadas jugando: hasta el tope del día al 100%; después, al 20% (tope suave)
+// premios que se reclaman (pase, logros, misiones, regalos, historia…): tienen su propia bolsa diaria y no gastan el tope de lo que farmeas
+const REWMAX=8000;let REW=0;const rewLeft=()=>{dayRoll();return Math.max(0,REWMAX-(S.crew||0))};
+function earnR(n,noMult){n=Math.round(n*(noMult?1:coinMult()));if(n<=0)return 0;const r=Math.min(n,rewLeft());S.crew=(S.crew||0)+r;S.coins+=r;return r+(n>r?earn(n-r,1):0)}
+function prizeR(n,why){n=earnR(n);hud();if(n){coin();toast('+'+n+' monedas · '+why)}else capToast();scheduleSave()}
 function earn(n,noMult){n=Math.round(n*(noMult?1:coinMult()));if(n<=0)return 0;const full=Math.max(0,Math.min(n,earnLeft()));let over=0;
  // (los guardados de más de 600 se suben en partes solos, así que aquí no se recorta nada)
  if(n>full){over=Math.max(0,Math.min(Math.round((n-full)*.2),COVMAX-(S.cov||0)));if(!S.capW||S.capW!==S.cday){S.capW=S.cday;setTimeout(()=>toast('🔓 Llegaste al tope de hoy: desde ahora ganas el 20% de las monedas hasta las 7 pm'),900)}}
@@ -515,7 +519,7 @@ $('#b-go').onclick=async()=>{const btn=$('#b-go');if(!uid){try{await signInAnony
  try{const bt=writeBatch(db),lower=S.name.toLowerCase();
   bt.set(doc(db,'names',lower),{uid});
   bt.set(doc(db,'players',uid),{name:S.name,nameLower:lower,barrio:S.barrio,look:Object.assign({},S.look,{acc:'none',sex:S.look.sex|0}),coins:20,pts:0,best:0,owned:['none'],created:serverTimestamp(),updated:serverTimestamp()});
-  await bt.commit();registered=true;lastWrite=Date.now();S.coins=20;S.pts=0;prevPts=0;svSet({coins:20,pts:0,cday:0,cearn:0,cov:0,paidSeen:0});sorryCreated=Date.now();enterCity();setTimeout(invRegister,4000);toast('+20 monedas de bienvenida');coin()}
+  await bt.commit();registered=true;lastWrite=Date.now();S.coins=20;S.pts=0;prevPts=0;svSet({coins:20,pts:0,cday:0,cearn:0,cov:0,crew:0,paidSeen:0});sorryCreated=Date.now();enterCity();setTimeout(invRegister,4000);toast('+20 monedas de bienvenida');coin()}
  catch(e){console.warn(e);btn.disabled=false;btn.textContent='Entrar a la ciudad';show('s-create');buildCreator();$('#nerr').textContent=(e&&e.code==='permission-denied'?'Ese apodo ya lo tomó alguien o no se permite. Prueba otro.':'No se pudo crear tu vecino. Revisa tu internet e intenta de nuevo.')+' (código: '+((e&&(e.code||e.message))||'?')+(uid?'':' · sin sesión')+')'}};
 const bInfo=()=>BAR.find(b=>b.id===S.barrio)||BAR[0];
 function hud(){$('#h-coins').textContent=S.coins.toLocaleString('es-MX')+' 🪙';const b=bInfo(),h=$('#h-bar');h.innerHTML='<span class="dot" style="background:'+b.c+'"></span>';h.append(clockTxt()+' '+(weatherNow()[1]==='☀️'&&LIGHT<.5?'':weatherNow()[1])+(evNow()?' 🎉':'')+(miniNow()?' '+miniNow()[1].split(' ')[0]:'')+(bichoHour()?' '+bichoHour()[4].split(' ')[0]:''));}
@@ -542,7 +546,7 @@ async function openVote(nudge){
  if(vote===null){try{const v=await getDoc(doc(vcol,uid));if(v.exists())vote=v.data().choice}catch(e){}}
  if(vote!==null)showRes();
  SH.querySelector('.vote').onclick=async e=>{const b=e.target.closest('.vbtn');if(!b||vote!==null)return;const ch=+b.dataset.v;
-  try{await setDoc(doc(vcol,uid),{choice:ch,at:serverTimestamp()});vote=ch;const g=earn(15,1);hud();coin();toast(g?'+'+g+' monedas por votar':'¡Gracias por votar!');scheduleSave();showRes();const lb=$('#v-later');if(lb){lb.textContent='Listo';lb.className='btn'}}
+  try{await setDoc(doc(vcol,uid),{choice:ch,at:serverTimestamp()});vote=ch;const g=earnR(15,1);hud();coin();toast(g?'+'+g+' monedas por votar':'¡Gracias por votar!');scheduleSave();showRes();const lb=$('#v-later');if(lb){lb.textContent='Listo';lb.className='btn'}}
   catch(err){toast('Ya habías votado o no hay conexión');try{const v=await getDoc(doc(vcol,uid));if(v.exists()){vote=v.data().choice;showRes()}}catch(e){}}}}
 
 const NETP=[[5,50],[15,140],[40,360]];
@@ -2011,7 +2015,7 @@ function openPass(){const t=passTier(),cl=S.pcl||[],k=t>=PASS_T?1:((S.pxp||0)%PA
  passPreviews();
  L.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const id=b.dataset.c,tr=id[0],i=+id.slice(1),v=PASS[tr][i];
   if(b.dataset.x){if(cl.includes(id))return;toast(tr==='p'&&!prem?'💎 Es del pase premium':'🔒 Se desbloquea en el nivel '+i+' del pase');return}
-  if(typeof v==='number'){S.pcl=(S.pcl||[]).concat([id]);prize(v,'pase de temporada');passClaimFx(v,()=>openPass())}
+  if(typeof v==='number'){S.pcl=(S.pcl||[]).concat([id]);prizeR(v,'pase de temporada');passClaimFx(v,()=>openPass())}
   else if(/^[gbet]:/.test(v)){S.pcl=(S.pcl||[]).concat([id]);passGrant(v);scheduleSave();passClaimFx(v,()=>openPass())}
   else if(/^[wa]:/.test(v))buy(0,()=>{S.pcl=(S.pcl||[]).concat([id]);passGrant(v)},'').then(ok=>{if(ok)passClaimFx(v,()=>openPass());else openPass()})
   else buy(0,()=>{S.pcl=(S.pcl||[]).concat([id]);if(!has(v))S.owned=S.owned.concat([v]);if(TRAIL[v])S.tr=v;else S.look.acc=v},'').then(ok=>{if(ok)passClaimFx(v,()=>openPass());else openPass()})};
@@ -2670,7 +2674,7 @@ function coinRainTick(dt){const m=miniNow();if(!m||m[0]!=='monedas'||mode!=='cit
  CRAIN.forEach(o=>o.t+=dt);CRAIN=CRAIN.filter(o=>{if(Math.hypot(o.x-P.x,o.y-P.y)<34){const g=earn(6);if(g){coin();burst(o.x,o.y-20,'#ffc94d')}else capToast();scheduleSave();return false}return o.t<40})}
 function coinRainDraw(c,ents){CRAIN.forEach(o=>{if(!vis(o.x,o.y))return;ents.push([o.y,()=>{const b=Math.sin(T*5+o.x)*4,fall=Math.max(0,1-o.t*2)*200;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(o.x,o.y+6,9,3,0,0,7);c.fill();
  c.fillStyle='#ffc94d';c.beginPath();c.arc(o.x,o.y-10+b-fall,9,0,7);c.fill();c.fillStyle='#fff3b0';c.beginPath();c.arc(o.x-3,o.y-13+b-fall,3,0,7);c.fill()}])})}
-async function wbGift(){const g=earn(400,1);warAdd(10);tpAdd(20,'Devorador');const wx=addXP(lvX(300),1)||lvX(300);try{localStorage.setItem('oc-wb-xp',String(wx))}catch(e){}S.loot=Object.assign({},S.loot,{gema:(S.loot.gema||0)+2});stAdd('wb',1);S.pts+=30;hud();scheduleSave();coin();setTimeout(coin,200);setTimeout(coin,400);
+async function wbGift(){const g=earnR(400,1);warAdd(10);tpAdd(20,'Devorador');const wx=addXP(lvX(300),1)||lvX(300);try{localStorage.setItem('oc-wb-xp',String(wx))}catch(e){}S.loot=Object.assign({},S.loot,{gema:(S.loot.gema||0)+2});stAdd('wb',1);S.pts+=30;hud();scheduleSave();coin();setTimeout(coin,200);setTimeout(coin,400);
  try{localStorage.setItem('oc-wb-last',JSON.stringify({t:Date.now(),g}))}catch(e){}toast('🎁 ¡Derrotaron al Jefe Mundial! +'+g+' monedas, +'+wx.toLocaleString('es-MX')+' XP, 2 gemas y +30 puntos');
  wbExtra().then(ex=>{const show=()=>{if(M.classList.contains('on')||DG){setTimeout(show,1500);return}wbGiftShow(g,ex)};setTimeout(show,DG?0:600)})}
 function wbGiftShow(g,ex){ex=ex||[];
@@ -2754,7 +2758,7 @@ function qStart(n){QS.cur={id:n.id,kind:n.kind,to:n.to,ready:false};QS.prog=0;
 function qBullies(x0,y0,forQuest){const p=freeNear(x0,y0,250);QS.bad=[[-58,8],[58,8],[96,-34]].map((o,k)=>({x:p[0]+o[0],y:p[1]+o[1],hp:3,max:3,L:Object.assign(rl(),{shirt:6,acc:k===1?'bandana':'gorra'}),t:Math.random()*9,hit:0}));QS.victim={x:p[0],y:p[1],L:rl(),t:0};QS.badQuest=forQuest;
  toast(forQuest?'👊 Encuentra a los bravucones y defiende a la víctima':'🚨 ¡Unos bravucones están molestando a alguien cerca! Ve a defenderlo (+XP)')}
 function qFinish(n,via){const q=QS.cur;QS.cur=null;QS.bad=[];QS.items=[];QS.pet=null;try{localStorage.setItem(qKey(n.id),Date.now())}catch(e){}
- const g=earn(lvC(n.c));addXP(lvX(n.xp),1);hud();scheduleSave();coin();setTimeout(coin,200);
+ const g=earnR(lvC(n.c));addXP(lvX(n.xp),1);hud();scheduleSave();coin();setTimeout(coin,200);
  {const W=via||n;vnTalk({name:W.n,L:W.L,tag:'✅ MISIÓN CUMPLIDA',lines:[(via&&via.id==='rosy'&&q&&q.kind==='deliver')?'¡Ay, un pastel de Don Pancho! Dile que gracias. 💐':n.done],foot:'+'+lvX(n.xp)+' XP · +'+g+' monedas',choices:[{t:'¡De nada!'}]});if(!g)setTimeout(capToast,800);return}
  open('<span class="tag">✅ MISIÓN CUMPLIDA</span><canvas id="q-c" width="200" height="220" style="width:100px;height:110px;display:block;margin:0 auto"></canvas><p style="font-size:17px">'+esc((via&&via.id==='rosy'&&q&&q.kind==='deliver')?'Rosy: ¡Ay, un pastel de Don Pancho! Dile que gracias. 💐':n.done)+'</p><p style="font-weight:800;text-align:center">+'+lvX(n.xp)+' XP · +'+g+' monedas</p><button class="btn" id="q-ok" style="width:100%">¡De nada!</button>');
  drawChar($('#q-c').getContext('2d'),100,205,2.2,(via||n).L,1,0,1,'',0);$('#q-ok').onclick=close;if(!g)setTimeout(capToast,800)}
@@ -3117,7 +3121,7 @@ fetch('events.json',{cache:'no-store'}).then(r=>r.json()).then(e=>{EVENT=e;if(mo
 auth.authStateReady().then(()=>{if(!auth.currentUser)return signInAnonymously(auth)}).catch(e=>{$('#load').textContent='No se pudo conectar. Revisa tu internet y recarga la página.'});
 $('#b-login').onclick=()=>{snd();openLogin()};
 onAuthStateChanged(auth,async u=>{if(!u)return;uid=u.uid;
- try{const d=await getDoc(doc(db,'players',uid));if(d.exists()){const v=d.data();registered=true;pgLoad(v.pg);sorryCreated=v.created&&v.created.seconds?v.created.seconds*1000:0;Object.assign(S,{pvp:v.pvp||null,name:v.name,look:v.look,barrio:v.barrio,coins:v.coins,owned:v.owned,pts:v.pts,best:v.best,stats:v.stats||{pot:0,pun:0,ref:0},energy:v.energy??5,eday:v.eday||'',furn:v.furn||[],pet:v.pet||null,fam:v.fam||'',rpg:v.rpg||null,loot:v.loot||{},cday:v.cday||0,cearn:v.cearn||0,cov:v.cov||0,paidSeen:v.paidSeen||0,prem:v.prem||[],st:v.st||{},tit:v.tit||'',veh:v.veh||[],vh:v.vh||'',rd:v.rd||{},pxp:v.pxp||0,pcl:v.pcl||[],cp:v.cp||[],cpo:v.cpo||'',cpo0:v.cpo||'',afk:v.afk||'',tr:v.tr||'',tr0:v.tr||'',job:v.job||'',jx:v.jx||{},pacc:v.pacc||[],bichos:v.bichos||[],buddy:v.buddy||'',nets:v.nets||0,dex:v.dex||[],plot:v.plot||''});svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),tms(v.updated));pendRestore(v);if(S.look.sex===undefined)S.look.sex=0;prevPts=S.pts;watchPaid();setTimeout(()=>{try{premSync()}catch(e){}},3000);if(isSaved())checkPayments();if(/[?&]pago=ok/.test(location.search)){setTimeout(()=>toast('⏳ Revisando tu pago… tus monedas llegan en unos segundos'),1200);history.replaceState(null,'',location.pathname)}else if(/[?&]pago=cancelado/.test(location.search)){setTimeout(()=>toast('Pago cancelado. No se cobró nada'),1200);history.replaceState(null,'',location.pathname)}
+ try{const d=await getDoc(doc(db,'players',uid));if(d.exists()){const v=d.data();registered=true;pgLoad(v.pg);sorryCreated=v.created&&v.created.seconds?v.created.seconds*1000:0;Object.assign(S,{pvp:v.pvp||null,name:v.name,look:v.look,barrio:v.barrio,coins:v.coins,owned:v.owned,pts:v.pts,best:v.best,stats:v.stats||{pot:0,pun:0,ref:0},energy:v.energy??5,eday:v.eday||'',furn:v.furn||[],pet:v.pet||null,fam:v.fam||'',rpg:v.rpg||null,loot:v.loot||{},cday:v.cday||0,cearn:v.cearn||0,cov:v.cov||0,crew:v.crew||0,paidSeen:v.paidSeen||0,prem:v.prem||[],st:v.st||{},tit:v.tit||'',veh:v.veh||[],vh:v.vh||'',rd:v.rd||{},pxp:v.pxp||0,pcl:v.pcl||[],cp:v.cp||[],cpo:v.cpo||'',cpo0:v.cpo||'',afk:v.afk||'',tr:v.tr||'',tr0:v.tr||'',job:v.job||'',jx:v.jx||{},pacc:v.pacc||[],bichos:v.bichos||[],buddy:v.buddy||'',nets:v.nets||0,dex:v.dex||[],plot:v.plot||''});svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),tms(v.updated));pendRestore(v);if(S.look.sex===undefined)S.look.sex=0;prevPts=S.pts;watchPaid();setTimeout(()=>{try{premSync()}catch(e){}},3000);if(isSaved())checkPayments();if(/[?&]pago=ok/.test(location.search)){setTimeout(()=>toast('⏳ Revisando tu pago… tus monedas llegan en unos segundos'),1200);history.replaceState(null,'',location.pathname)}else if(/[?&]pago=cancelado/.test(location.search)){setTimeout(()=>toast('Pago cancelado. No se cobró nada'),1200);history.replaceState(null,'',location.pathname)}
    $('#b-cont').style.display='block';$('#b-cont').textContent='Seguir como '+v.name;$('#b-start').style.display='none'}}catch(e){console.warn(e)}
  $('#load').hidden=true;loadNeighbors()});
 
@@ -3422,7 +3426,7 @@ function openTuto(i){i=i||0;try{localStorage.setItem('oc_tuto','1')}catch(e){}co
  $('#tu-n').onclick=()=>{if(last){done();tutoCheck();const b=document.querySelector('#nav button[data-go="dungeon"]');if(b&&!(ST().k>0)){b.classList.add('tuto-hi');b.addEventListener('click',()=>b.classList.remove('tuto-hi'),{once:true})}}else openTuto(i+1)}}
 // recompensa de primeros pasos y recordatorio suave
 function tutoCheck(){let st='';try{st=localStorage.getItem('oc_tuto_ok')||''}catch(e){}if(st)return;const S2=tutoSteps(),n=S2.filter(x=>x[1]).length;
- if(n===4){try{localStorage.setItem('oc_tuto_ok','1')}catch(e){}const g=earn(100,1);hud();scheduleSave();coin();setTimeout(coin,200);toast('🎯 ¡Completaste tus primeros pasos! +'+g+' monedas');return}
+ if(n===4){try{localStorage.setItem('oc_tuto_ok','1')}catch(e){}const g=earnR(100,1);hud();scheduleSave();coin();setTimeout(coin,200);toast('🎯 ¡Completaste tus primeros pasos! +'+g+' monedas');return}
  if(!tutoCheck.k||tutoCheck.k!==n){if(tutoCheck.k!==undefined&&n>tutoCheck.k)toast('🎯 Primeros pasos: '+n+'/4 · '+(S2.find(x=>!x[1])||[''])[0]);tutoCheck.k=n}}
 setInterval(()=>{try{if(mode==='city'&&!DG&&localStorage.getItem('oc_tuto'))tutoCheck()}catch(e){}},5000);
 (()=>{const st=document.createElement('style');st.textContent='@keyframes tutoPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1)}}@keyframes tutoHi{0%,100%{box-shadow:0 0 0 0 rgba(255,201,77,.9)}50%{box-shadow:0 0 0 8px rgba(255,201,77,0)}}#nav button.tuto-hi{animation:tutoHi 1s infinite;outline:3px solid #ffc94d}';document.head.append(st)})();
@@ -4113,7 +4117,7 @@ function storyTalk(id,a){const q=qOf(a);
  const C=ARCS[a].ch[i];vnLines(chGiver(a,i),C.talk,()=>{const nq={a,i,p:0,ok:C.obj.t==='none'?1:0};qSet([nq].concat(qList().filter(x=>x.a!==a)));VS.items=[];VS.sh=null;
   if(C.obj.t==='none'){chFinish(nq);return}if(objDone(C.obj)||(C.obj.t==='boss'&&bzHas(C.obj.d))){nq.ok=1;scheduleSave();toast('Ya lo venciste antes: regresa con '+VN(chGiver(a,i)).n)}else toast('📌 '+C.obj.txt+objHint(C.obj));snd(800,.1)},ARCS[a].ic+' '+ARCS[a].n.toUpperCase()+' · CAPÍTULO '+(i+1))}
 function chFinish(q0){const q=q0||curQ();if(!q)return;const A=ARCS[q.a],C=A.ch[q.i],g=chGiver(q.a,q.i);const fin=()=>{const g2=PG();g2.sty=Object.assign({},g2.sty||{});g2.sty[q.a]=q.i+1;const rest=qList().filter(x=>x.a!==q.a);g2.sq=rest.length?rest:null;if(q===curQ()||!rest.length){VS.items=[];VS.sh=null}
-  const c=earn(lvC(C.c));addXP(lvX(C.xp),1);tpAdd(A.main?30:15,'historia');hud();scheduleSave();coin();affAdd(A.npc,6);const last=q.i+1>=A.ch.length;
+  const c=earnR(lvC(C.c));addXP(lvX(C.xp),1);tpAdd(A.main?30:15,'historia');hud();scheduleSave();coin();affAdd(A.npc,6);const last=q.i+1>=A.ch.length;
   open('<span class="tag">'+(C.twist?'😱 GIRO EN LA HISTORIA':'✅ CAPÍTULO TERMINADO')+'</span><h2 style="margin-top:8px">'+A.ic+' '+esc(A.n)+'</h2><p style="text-align:center;font-weight:800">+'+lvX(C.xp)+' XP · +'+c+' monedas · 💞 +6 con '+esc(VN(A.npc).n)+'</p>'+
    (last?'<p style="text-align:center">🏆 ¡Historia completa! Nuevo título en Perfil y logros.'+(A.tale?'<br>📖 Nuevo cuento de terror en el Libro de historias.':'')+'</p>':'<p class="soft" style="text-align:center">El siguiente capítulo te espera con '+esc(VN(chGiver(q.a,q.i+1)).n)+(chNeed(q.a,q.i+1)?' ('+chNeed(q.a,q.i+1)+')':'')+'.</p>')+
    '<div class="row"><button class="btn alt" id="sf-b">📖 Libro</button><button class="btn" id="sf-ok">Listo</button></div>');$('#sf-ok').onclick=close;$('#sf-b').onclick=()=>openBook(last&&A.tale?'t':'h');if(!c)setTimeout(capToast,800);achCheck()};
@@ -4173,7 +4177,7 @@ const lvX=x=>Math.round(x*Math.max(1,Math.pow(rp().lvl/5,.9)));
 const lvC=c=>Math.round(c*(1+.05*(rp().lvl-1)));
 // Torre infinita: premio la primera vez que llegas a cada piso múltiplo de 10
 function towerMile(fl){try{torneoFloor(fl)}catch(e){}if(fl%10||fl<10)return;const g=PG(),got=g.twc|0;if(fl<=got)return;tpAdd(15,'Torre');g.twc=fl;const n=fl/10;
- const c=earn(300*n,1),xp=lvX(150+30*n);addXP(xp,1);const L=Object.assign({},S.loot||{}),add=(k,q)=>{L[k]=(L[k]|0)+q};add('gema',n);if(fl>=30){add('esencia_x',Math.min(10,n));add('fragmento',Math.floor(n/3))}if(fl>=50)add('diamante',2);S.loot=L;scheduleSave();coin();
+ const c=earnR(300*n,1),xp=lvX(150+30*n);addXP(xp,1);const L=Object.assign({},S.loot||{}),add=(k,q)=>{L[k]=(L[k]|0)+q};add('gema',n);if(fl>=30){add('esencia_x',Math.min(10,n));add('fragmento',Math.floor(n/3))}if(fl>=50)add('diamante',2);S.loot=L;scheduleSave();coin();
  msg('🗼 ¡Piso '+fl+'! +'+c+' monedas, +'+xp+' XP, '+n+' gemas'+(fl>=30?' y materiales del Vacío':''));toast('🗼 Premio del piso '+fl)}
 
 /* ======================= v45: RAZAS QUE EVOLUCIONAN ======================= */
@@ -4352,7 +4356,7 @@ async function lgFight(){if(!lgFightsLeft()){toast('Ya hiciste tus 5 peleas de h
   batStart(team,foe,{name:fn,bx:'lg'})})}
 async function lgClaim(){const w=WKN(),last=w-1,got=PG().blg|0;if(got>=last)return;PG().blg=last;scheduleSave();
  try{const s=await rGet(lgRef(last));const v=s.val()||{};const L=Object.entries(v).sort((a,b)=>(b[1].p|0)-(a[1].p|0));const i=L.findIndex(([u])=>u===uid);if(i<0||!(L[i][1].p>0))return;
-  const [c,r]=i===0?[3000,3]:i<3?[1500,2]:i<10?[500,1]:[150,0];const g=earn(c,1);eggGive(r);open('<span class="tag">🏆 PREMIO DE LA LIGA</span><h2 style="margin-top:8px">¡Quedaste en el lugar '+(i+1)+'!</h2><p style="text-align:center">+'+g+' monedas · 🥚 '+EGGN[r][1]+'</p><button class="btn" id="lc-ok" style="width:100%">¡Genial!</button>');$('#lc-ok').onclick=lgOpen}catch(e){}}
+  const [c,r]=i===0?[3000,3]:i<3?[1500,2]:i<10?[500,1]:[150,0];const g=earnR(c,1);eggGive(r);open('<span class="tag">🏆 PREMIO DE LA LIGA</span><h2 style="margin-top:8px">¡Quedaste en el lugar '+(i+1)+'!</h2><p style="text-align:center">+'+g+' monedas · 🥚 '+EGGN[r][1]+'</p><button class="btn" id="lc-ok" style="width:100%">¡Genial!</button>');$('#lc-ok').onclick=lgOpen}catch(e){}}
 function bxEnd(B,win){if(B.bx==='lg'&&win){const w=WKN();rTx(rRef(rdb,'blg/'+w+'/'+uid+'/p'),p=>Math.min(300,(p|0)+3)).catch(()=>{});setTimeout(()=>toast('🏆 +3 puntos de liga'),600)}
  if(B.bx==='dly'&&win){PG().btd=DAYN();scheduleSave();const g=earn(lvC(150));addXP(lvX(80),1);const egg=Math.random()<.5;if(egg)eggGive(eggRoll(),'del entrenador del día');
   setTimeout(()=>toast('🌟 Entrenador del día vencido: +'+g+' monedas'+(egg?' y un huevo':'')),700)}}
@@ -4367,7 +4371,7 @@ NEWS.unshift(['2026-11-29','🐛 Bichos al siguiente nivel',['Evoluciones: tus b
 /* ======================= v47: RACHA, MISIONES DIARIAS/SEMANALES, TIENDA DEL DÍA Y NAVIDAD ======================= */
 // ---------- racha de días seguidos ----------
 const RCHP=[100,150,200,250,300,400,600];
-function rchCheck(){const g=PG(),d=DAYN(),r=g.rch||{d:0,n:0};if(r.d===d)return null;const n=r.d===d-1?(r.n|0)+1:1;g.rch={d,n};const day=((n-1)%7)+1;const c=earn(lvC(RCHP[day-1]),1);passAdd(60);let egg='';if(day===7&&eggGive(1))egg=' y un 🥚 huevo raro';scheduleSave();return{n,day,c,egg}}
+function rchCheck(){const g=PG(),d=DAYN(),r=g.rch||{d:0,n:0};if(r.d===d)return null;const n=r.d===d-1?(r.n|0)+1:1;g.rch={d,n};const day=((n-1)%7)+1;const c=earnR(lvC(RCHP[day-1]),1);passAdd(60);let egg='';if(day===7&&eggGive(1))egg=' y un 🥚 huevo raro';scheduleSave();return{n,day,c,egg}}
 // ---------- misiones diarias y semanales (usan tus estadísticas) ----------
 const DQP=[['js',[2,2,3],'Completa {n} turnos de tu vocación','💼'],['k',[30,50,70],'Derrota {n} monstruos','👹'],['b',[1,2,3],'Vence {n} jefes','💀'],['w',[2,3,4],'Completa {n} mazmorras','🏰'],['c',[2,3,5],'Atrapa {n} bichos','🐛'],['ar',[1,2,3],'Arresta {n} ladrones (policía)','🚓'],['wb',[1,1,1],'Ayuda contra el Jefe Mundial','🌍']];
 const WQP=[['js',[5,7,10],'Completa {n} turnos de tu vocación esta semana','💼'],['k',[300,450,600],'Derrota {n} monstruos esta semana','👹'],['b',[10,15,20],'Vence {n} jefes esta semana','💀'],['w',[12,18,25],'Completa {n} mazmorras esta semana','🏰'],['c',[12,18,25],'Atrapa {n} bichos esta semana','🐛']];
@@ -4380,7 +4384,7 @@ function dlyGen(){const g=PG(),d=DAYN(),w=WKN();let D=g.dly||{};let ch=false;
 const qProg=q=>Math.min(q[1],stv(q[0])-q[2]);
 const qTxt=(P0,q)=>{const x=P0.find(y=>y[0]===q[0]);if(q[0]==='js'&&S.job&&JOBS[S.job])return JOBS[S.job].ic+' '+x[2].replace('{n}',q[1]).replace('tu vocación',JOBS[S.job].n);return x?x[3]+' '+x[2].replace('{n}',q[1]):q[0]};
 function dlyClaim(i){const D=dlyGen();const q=i==='w'?D.w.q:D.q[i];if(!q||q[3]||qProg(q)<q[1])return;q[3]=1;let c,x;
- if(i==='w'){c=earn(lvC(800),1);x=lvX(500);addXP(x,1);passAdd(600);eggGive(Math.random()<.3?2:1,'de la misión semanal')}else{c=earn(lvC(150),1);x=lvX(100);addXP(x,1);passAdd(120)}
+ if(i==='w'){c=earnR(lvC(800),1);x=lvX(500);addXP(x,1);passAdd(600);eggGive(Math.random()<.3?2:1,'de la misión semanal')}else{c=earnR(lvC(150),1);x=lvX(100);addXP(x,1);passAdd(120)}
  if(i!=='w'&&!D.all&&D.q.every(y=>y[3])){D.all=1;passAdd(150);eggGive(Math.random()<.25?1:0,'por completar las 3 misiones del día')}
  PG().dly=D;warAdd(2);tpAdd(5);scheduleSave();coin();toast('✅ +'+c+' monedas · +'+x+' XP');openDaily()}
 // ---------- tienda del día ----------
@@ -4407,7 +4411,7 @@ const xmDay=()=>window.__xday??new Date().getDate();
 const XREW=d=>d===25?['🎁 Huevo legendario + 3,000 monedas','egg',3,3000]:d===1?['🎅 Gorro navideño (para siempre)','hat',0,200]:d%7===0?['🥚 Huevo épico','egg',2,300]:d%5===0?['💎 2 diamantes','mat','diamante',2]:d%3===0?['🥚 Huevo raro','egg',1,150]:d%2===0?['🧪 3 pociones de vida','mat','p_vida',3]:['🪙 Monedas',null,0,250+d*20];
 function xmClaim(d){const g=PG(),N=Object.assign({d:[]},g.nav||{});if(N.d.includes(d)||d!==xmDay())return;const r=XREW(d);N.d=N.d.concat([d]);
  if(r[1]==='hat'){N.g=1;N.on=1}if(r[1]==='egg')eggGive(r[2]);if(r[1]==='mat'){const L=Object.assign({},S.loot||{});L[r[2]]=(L[r[2]]|0)+r[3];S.loot=L}
- const c=r[1]==='mat'?0:earn(r[3],1);g.nav=N;scheduleSave();livePublish(true);snd(1046,.15);setTimeout(()=>snd(1568,.2),150);toast('🎄 '+r[0]+(c?' · +'+c+' monedas':''));openXmas()}
+ const c=r[1]==='mat'?0:earnR(r[3],1);g.nav=N;scheduleSave();livePublish(true);snd(1046,.15);setTimeout(()=>snd(1568,.2),150);toast('🎄 '+r[0]+(c?' · +'+c+' monedas':''));openXmas()}
 function openXmas(){if(!isXmas()){toast('🎄 El calendario navideño abre en diciembre');return}const N=PG().nav||{d:[]},today=xmDay();
  open('<span class="tag">🎄 NAVIDAD EN LA CIUDAD</span><h2 style="margin-top:8px">Calendario de regalos</h2><p class="soft" style="font-size:13px">Del 1 al 25 de diciembre abre una casilla cada día. Nieva en la ciudad y el Jefe Mundial viene vestido de Santa (y de malas).</p><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px" id="xm-g">'+
   Array.from({length:25},(_,i)=>{const d=i+1,got=(N.d||[]).includes(d),can=d===today&&!got;return '<button class="item" data-d="'+d+'" style="border:0;padding:6px 2px;cursor:'+(can?'pointer':'default')+';color:var(--ink);background:'+(got?'rgba(95,224,181,.25)':can?'linear-gradient(135deg,#d6283c,#2f7d4a)':'rgba(255,255,255,.06)')+'"><b>'+d+'</b><div style="font-size:16px">'+(got?'✅':can?'🎁':d<today?'❌':'🔒')+'</div></button>'}).join('')+'</div>'+
@@ -4451,7 +4455,7 @@ async function openPoll(){const P0=CFG.poll;if(!P0){toast('No hay votación abie
  const render=async()=>{const n=mv||!P0.open?await pollCounts(P0.id):null;const tot=n?n[0]+n[1]:0;
   $('#pl-o').innerHTML=['a','b'].map((k,i)=>{const pc=n&&tot?Math.round(n[i]/tot*100):0;return '<button class="btn'+(mv===k?'':' alt')+'" data-c="'+k+'" style="width:100%;margin-top:6px;position:relative;overflow:hidden" '+(mv||!P0.open?'disabled':'')+'>'+(n?'<span style="position:absolute;left:0;top:0;bottom:0;width:'+pc+'%;background:rgba(255,255,255,.18)"></span>':'')+'<span style="position:relative">'+k.toUpperCase()+') '+esc(P0[k])+(n?' · '+pc+'%':'')+(mv===k?' ✓':'')+'</span></button>'}).join('')+(n?'<p class="soft" style="text-align:center;font-size:12px">'+tot+' votos</p>':'');
   document.querySelectorAll('#pl-o [data-c]').forEach(b=>b.onclick=()=>vote(b.dataset.c))};
- const vote=async c=>{try{await setDoc(doc(db,'votos',P0.id+'_'+uid),{p:P0.id,c,t:serverTimestamp()});PG().vt=Object.assign({},PG().vt||{},{p:P0.id,c});const g=earn(lvC(100),1);scheduleSave();coin();toast('🗳️ ¡Votaste! +'+g+' monedas');openPoll()}catch(e){toast('Ya votaste en esta o no se pudo votar')}};
+ const vote=async c=>{try{await setDoc(doc(db,'votos',P0.id+'_'+uid),{p:P0.id,c,t:serverTimestamp()});PG().vt=Object.assign({},PG().vt||{},{p:P0.id,c});const g=earnR(lvC(100),1);scheduleSave();coin();toast('🗳️ ¡Votaste! +'+g+' monedas');openPoll()}catch(e){toast('Ya votaste en esta o no se pudo votar')}};
  render()}
 let plSeen='';setInterval(()=>{try{if(pollOn()&&!myVote()&&plSeen!==CFG.poll.id&&registered&&mode==='city'&&!DG&&!M.classList.contains('on')){plSeen=CFG.poll.id;toast('🗳️ ¡Nueva votación en la plaza! Tu voto decide el próximo video')}}catch(e){}},15000);
 // ---------- panel del creador: vecino del mes y votaciones ----------
@@ -4478,7 +4482,7 @@ async function openWar(){open('<span class="tag">⚔️ GUERRA DE BARRIOS</span>
   $('#wr-l').innerHTML=L.map(([b,n],i)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto"><span>'+(['🥇','🥈','🥉'][i]||'4')+'</span><span><b style="color:'+b.c+'">'+b.n+(b.id===S.barrio?' (tú)':'')+'</b><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden"><div style="height:100%;width:'+n/mx*100+'%;background:'+b.c+'"></div></div></span><span>'+n.toLocaleString('es-MX')+'</span></div>').join('');
   const pw=BAR.map(b=>[b,pv[b.id]|0]).sort((a,b)=>b[1]-a[1])[0];if(pw&&pw[1])$('#wr-p').textContent='🏆 Ganador de la semana pasada: '+pw[0].n}catch(e){$('#wr-l').innerHTML='<p class="soft">No se pudo cargar.</p>'}}
 async function warClaim(){const g=PG(),last=WKN()-1,v=g.vt||{};if((v.w|0)>=last||!S.barrio)return;g.vt=Object.assign({},v,{w:last});scheduleSave();
- try{const s=await rGet(warRef(last));const x=s.val()||{};const win=BAR.map(b=>[b.id,x[b.id]|0]).sort((a,b)=>b[1]-a[1])[0];if(!win||!win[1]||win[0]!==S.barrio)return;const c=earn(lvC(500),1);eggGive(1,'por ganar la guerra de barrios');toast('⚔️ ¡Tu barrio ganó la guerra! +'+c+' monedas')}catch(e){}}
+ try{const s=await rGet(warRef(last));const x=s.val()||{};const win=BAR.map(b=>[b.id,x[b.id]|0]).sort((a,b)=>b[1]-a[1])[0];if(!win||!win[1]||win[0]!==S.barrio)return;const c=earnR(lvC(500),1);eggGive(1,'por ganar la guerra de barrios');toast('⚔️ ¡Tu barrio ganó la guerra! +'+c+' monedas')}catch(e){}}
 setTimeout(()=>{try{if(registered)warClaim()}catch(e){}},12000);
 NEWS.unshift(['2026-11-29','⭐ Vecino del mes y votaciones',['Vecino del mes: cada mes un jugador aparece en la plaza (y en los videos de @o_nlycrash).','Votaciones en la plaza 🗳️: tu voto decide lo que pasa en el próximo video y te da monedas.','Guerra semanal de barrios: mazmorras, jefes, Jefe Mundial y misiones suman puntos para tu barrio. El barrio ganador se lleva premio.']]);
 
@@ -4559,7 +4563,7 @@ function openSocial(){open('<span class="tag">📱 SÍGUENOS</span><h2 style="ma
  '<a class="btn" href="'+SOC.tt+'" target="_blank" rel="noopener" id="so-tt" style="display:block;text-align:center;text-decoration:none;background:linear-gradient(90deg,#25f4ee,#000 50%,#fe2c55);color:#fff;margin-top:8px">🎵 Ver en TikTok</a>'+
  '<a class="btn" href="'+SOC.ig+'" target="_blank" rel="noopener" id="so-ig" style="display:block;text-align:center;text-decoration:none;background:linear-gradient(90deg,#feda75,#d62976,#4f5bd5);color:#fff;margin-top:8px">📸 Ver en Instagram</a>'+
  '<div class="rk" style="margin-top:12px;border:2px solid var(--gold)"><p style="margin:4px 0;font-size:14px">💛 <b>¿Te gusta la ciudad?</b> Cada compra de monedas o extras ayuda a que el juego siga creciendo: más mazmorras, más historias, más eventos y nuevos personajes.</p><button class="btn" id="so-c" style="width:100%">💎 Apoyar comprando monedas</button></div>');
- const seen=()=>{const g=PG();if(!(g.ck|0)){g.ck=1;const c=earn(100,1);scheduleSave();if(c)setTimeout(()=>toast('📱 ¡Gracias por seguirnos! +'+c+' monedas'),400)}};$('#so-tt').onclick=seen;$('#so-ig').onclick=seen;$('#so-c').onclick=()=>openShop('monedas')}
+ const seen=()=>{const g=PG();if(!(g.ck|0)){g.ck=1;const c=earnR(100,1);scheduleSave();if(c)setTimeout(()=>toast('📱 ¡Gracias por seguirnos! +'+c+' monedas'),400)}};$('#so-tt').onclick=seen;$('#so-ig').onclick=seen;$('#so-c').onclick=()=>openShop('monedas')}
 // botón fijo de redes (arriba a la derecha, debajo del reloj)
 (()=>{const b=document.createElement('button');b.id='soc-b';b.textContent='📱';b.title='Síguenos en TikTok e Instagram';b.style.cssText='position:fixed;right:10px;top:calc(124px + var(--sat,0px));z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(135deg,#fe2c55,#d62976,#4f5bd5);color:#fff;font-size:19px;box-shadow:0 3px 10px rgba(0,0,0,.4);cursor:pointer';b.onclick=()=>openSocial();document.body.append(b);
  setInterval(()=>{b.style.display=(mode==='city'&&!DG&&!FUT&&registered&&!isPhone())?'block':'none'},1000)})();
@@ -4588,14 +4592,14 @@ window.__ocDbg=()=>({saving:!!saving,lastWrite,dirty,registered,uid:(uid||'').sl
 let sorryCreated=0;
 function sorryGift(){try{const g=PG();if(!registered||mode!=='city'||DG||M.classList.contains('on'))return false;if((g.vt||{}).s)return true;if(Date.now()>Date.parse('2026-12-01T05:00:00Z'))return true;
  if(sorryCreated&&sorryCreated>Date.parse('2026-11-30T00:05:00Z'))return true;
- g.vt=Object.assign({},g.vt||{},{s:1});const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+3;L.diamante=(L.diamante|0)+2;L.gema=(L.gema|0)+3;S.loot=L;const egg=eggGive(1);const c=earn(500,1);const x=lvX(300);addXP(x,1);scheduleSave();coin();setTimeout(coin,200);
+ g.vt=Object.assign({},g.vt||{},{s:1});const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+3;L.diamante=(L.diamante|0)+2;L.gema=(L.gema|0)+3;S.loot=L;const egg=eggGive(1);const c=earnR(500,1);const x=lvX(300);addXP(x,1);scheduleSave();coin();setTimeout(coin,200);
  open('<span class="tag">💛 PERDÓN, VECINO</span><h2 style="margin-top:8px;text-align:center">Una disculpa de @o_nlycrash</h2><p style="font-size:15px">El 29 de noviembre, de 6:45 a 7:05 pm (hora del este de EE. UU.), el juego tuvo una falla y no guardó el progreso de algunos vecinos. Ya está arreglado. Para compensarte, aquí va un regalo:</p><div class="rk">'+
   ['🪙 +'+c+' monedas','⭐ +'+x+' XP','🥚 Huevo raro'+(egg?'':' (no cupo: ya tienes 3 huevos)'),'💎 2 diamantes y 3 gemas','🧪 3 pociones de vida'].map(t=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>'+t+'</span></div>').join('')+'</div><p class="soft" style="text-align:center">¡Gracias por jugar y por tu paciencia! 💛</p><button class="btn" id="sr-ok" style="width:100%">¡Gracias!</button>');$('#sr-ok').onclick=close;return true}catch(e){return false}}
 const sorryT=setInterval(()=>{if(sorryGift())clearInterval(sorryT)},6000);
 /* ======================= v91: REGALO DE DISCULPAS 2 (cierres y progreso sin guardar, 29-30 de nov) ======================= */
 function sorryGift2(){try{const g=PG();if(!registered||mode!=='city'||DG||FUT||M.classList.contains('on'))return false;if((g.vt||{}).s2)return true;if(Date.now()>Date.parse('2026-12-07T05:00:00Z'))return true;
  if(sorryCreated&&sorryCreated>Date.parse('2026-11-30T11:30:00Z'))return true;
- g.vt=Object.assign({},g.vt||{},{s2:1});const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+5;L.diamante=(L.diamante|0)+3;L.gema=(L.gema|0)+5;L.golosina_x=(L.golosina_x|0)+2;S.loot=L;const egg=eggGive(1);const c=earn(600,1);const x=lvX(500);addXP(x,1);scheduleSave();coin();setTimeout(coin,200);setTimeout(coin,400);
+ g.vt=Object.assign({},g.vt||{},{s2:1});const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+5;L.diamante=(L.diamante|0)+3;L.gema=(L.gema|0)+5;L.golosina_x=(L.golosina_x|0)+2;S.loot=L;const egg=eggGive(1);const c=earnR(600,1);const x=lvX(500);addXP(x,1);scheduleSave();coin();setTimeout(coin,200);setTimeout(coin,400);
  open('<span class="tag">💛 PERDÓN, VECINO</span><h2 style="margin-top:8px;text-align:center">Una disculpa de @o_nlycrash</h2><p style="font-size:15px">Estos días a varios se les cerraba el juego y no se les guardaba el progreso. Fue culpa nuestra y lo sentimos mucho. 🙏</p><p style="font-size:15px">Ya lo arreglamos: ahora el juego guarda una copia en tu celular por si se cierra, guarda cuando sales y ya no se actualiza a media partida sin guardar. Gracias por tenernos paciencia; aquí va un regalo para ti:</p><div class="rk">'+
   ['🪙 +'+c+' monedas','⭐ +'+x+' XP','🥚 Huevo raro'+(egg?'':' (no cupo: ya tienes 3 huevos)'),'💎 3 diamantes y 5 gemas','🧪 5 pociones de vida','🍭 2 súper golosinas para tus bichos'].map(t=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>'+t+'</span></div>').join('')+'</div><p class="soft" style="text-align:center">Si algo vuelve a fallar, avísanos en Más → Reportar un problema. ¡Gracias por jugar! 💛</p><button class="btn" id="sr2-ok" style="width:100%">¡Gracias!</button>');$('#sr2-ok').onclick=close;return true}catch(e){return false}}
 const sorryT2=setInterval(()=>{if(sorryGift2())clearInterval(sorryT2)},7000);
@@ -4729,7 +4733,7 @@ const wdSt=id=>((PG().wd||{})[id])|0;// zonas completadas (4 = mundo liberado)
 const wdDone=id=>wdSt(id)>=4;
 const wdOpen=w=>{const i=WORLDS.indexOf(w);return styI('vacio')>=4&&rp().lvl>=w.lvl&&(i===0||wdDone(WORLDS[i-1].id))};
 function wdAdvance(D){const w=WN(D.world);if(!w)return;incChest(D);tpAdd(D.wz===4?30:10,'mundo');const g=PG();g.wd=Object.assign({},g.wd||{});const cur=g.wd[w.id]|0;if(D.wz<=cur)return;g.wd[w.id]=D.wz;
- const c=earn(lvC(200*D.wz),1);scheduleSave();warAdd(5*D.wz);
+ const c=earnR(lvC(200*D.wz),1);scheduleSave();warAdd(5*D.wz);
  if(D.wz>=4)setTimeout(()=>{snd(660,.2);setTimeout(()=>snd(990,.3),200);setTimeout(()=>snd(1320,.4),400);open('<span class="tag">🌀 PORTAL SELLADO</span><div style="font-size:60px;text-align:center">'+w.ic+'</div><h2 style="text-align:center">¡Liberaste el '+w.n+'!</h2><p style="text-align:center">El Vacío retrocede. +'+c+' monedas · 🔖 Sello de portal'+(WORLDS[WORLDS.indexOf(w)+1]?'<br>Se abre el siguiente mundo: <b>'+WORLDS[WORLDS.indexOf(w)+1].n+'</b> (nivel '+WORLDS[WORLDS.indexOf(w)+1].lvl+')':'<br>🏆 ¡Salvaste la ciudad!')+'</p><button class="btn" id="wd-ok" style="width:100%">¡Vamos!</button>');$('#wd-ok').onclick=close;achCheck()},1800);
  else setTimeout(()=>toast(w.ic+' Zona '+D.wz+' de '+w.n+' despejada · +'+c+' monedas'),1500)}
 // ---------- armas de cada mundo (Taller) ----------
@@ -4793,7 +4797,7 @@ function tutFlag(k){TUTX.f[k]=1}
 function tutStart(){const g=PG();if(g.tut)return;if(rp().lvl>=12){g.tut={done:1}}else if(rp().lvl>=3){TUTX.walk=9999;let i=0;while(i<TUTS.length&&TUTS[i].chk())i++;g.tut=i>=TUTS.length?{done:1}:{s:i}}else g.tut={s:0};scheduleSave()}
 setInterval(()=>{try{if(!registered||!myRace())return;tutStart();if(!tutOn()||DG||FUT)return;
  if(mode==='city'){if(TUTX.lp){const d=Math.hypot(P.x-TUTX.lp[0],P.y-TUTX.lp[1]);if(d<150)TUTX.walk+=d}TUTX.lp=[P.x,P.y]}
- const i=tutI(),st=TUTS[i];if(st&&st.chk()&&!M.classList.contains('on')){const c=earn(lvC(st.c),1),x=st.xp;addXP(x,1);const g=PG();g.tut=i+1>=TUTS.length?{done:1}:{s:i+1};scheduleSave();snd(880,.1);setTimeout(()=>snd(1320,.15),120);
+ const i=tutI(),st=TUTS[i];if(st&&st.chk()&&!M.classList.contains('on')){const c=earnR(lvC(st.c),1),x=st.xp;addXP(x,1);const g=PG();g.tut=i+1>=TUTS.length?{done:1}:{s:i+1};scheduleSave();snd(880,.1);setTimeout(()=>snd(1320,.15),120);
   const nx=TUTS[i+1];open('<span class="tag">🧭 CAMINO DEL NOVATO · '+(i+1)+'/'+TUTS.length+'</span><div style="font-size:46px;text-align:center">'+st.ic+'</div><h2 style="text-align:center;margin:4px 0">¡Listo: '+esc(st.t)+'!</h2><p style="text-align:center;font-weight:800">+'+x+' XP · +'+c+' monedas</p>'+(nx?'<div class="rk" style="border:2px solid var(--gold)"><div class="lbl">Siguiente</div><p style="margin:4px 0"><b>'+nx.ic+' '+esc(nx.t)+'</b><br><span class="soft" style="font-size:13px">'+esc(nx.h)+'</span></p></div>':'<p style="text-align:center">🎉 ¡Terminaste el Camino del novato! Ya sabes todo lo básico. Sigue la historia ⭐ de El Vacío.</p>')+'<button class="btn" id="tu-ok" style="width:100%">¡Vamos!</button>');$('#tu-ok').onclick=close}}catch(e){}},1200);
 function tutTarget(){if(!tutOn())return null;const st=TUTS[tutI()];return st&&st.tg?st.tg():null}
 function tutArrow(c){if(mode!=='city'||MS||!tutOn())return;const t=tutTarget();if(!t)return;const sx=W/2+(t[0]-cam.x)*zoom,sy=H/2+(t[1]-cam.y)*zoom;
@@ -4840,7 +4844,7 @@ setInterval(()=>{try{const g=PG();if(!registered||mode!=='city'||DG||FUT||M.clas
  $('#vx-go').onclick=()=>{close();const n=vnPos('hosias');if(n)taxi([n.x,n.y-40])}}catch(e){}},5000);
 const incW=()=>{const F=WORLDS.filter(w=>wdDone(w.id));if(!F.length)return null;return F[WKN()%F.length]};
 function incChest(D){const w=incW();if(!w||D.world!==w.id||D.wz!==4)return;const g=PG(),x=g.x1||{};if(x.w===WKN())return;g.x1={w:WKN()};
- const L=Object.assign({},S.loot||{});L[w.mat[0]]=(L[w.mat[0]]|0)+8;L.sello=(L.sello|0)+1;L.diamante=(L.diamante|0)+2;S.loot=L;tpAdd(60,'incursión');const c=earn(lvC(1200),1),xp=lvX(800);addXP(xp,1);eggGive(Math.random()<.3?2:1,'del cofre de incursión');scheduleSave();
+ const L=Object.assign({},S.loot||{});L[w.mat[0]]=(L[w.mat[0]]|0)+8;L.sello=(L.sello|0)+1;L.diamante=(L.diamante|0)+2;S.loot=L;tpAdd(60,'incursión');const c=earnR(lvC(1200),1),xp=lvX(800);addXP(xp,1);eggGive(Math.random()<.3?2:1,'del cofre de incursión');scheduleSave();
  setTimeout(()=>{open('<span class="tag" style="background:#ff2a4a">⚠️ INCURSIÓN REPELIDA</span><div style="font-size:54px;text-align:center">🧰</div><h2 style="text-align:center">Cofre de incursión</h2><p style="text-align:center">+'+c+' monedas · +'+xp+' XP · 8 '+w.mat[1]+' · 🔖 Sello · 💎 2 diamantes · 🥚 huevo</p><p class="soft" style="text-align:center">Cada semana el Vacío vuelve a atacar uno de tus mundos liberados.</p><button class="btn" id="ic-ok" style="width:100%">¡Bien!</button>');$('#ic-ok').onclick=close},2600)}
 NEWS.unshift(['2026-11-29','👁️ El Devorador despertó',['El Jefe Mundial ahora es El Devorador, General del Vacío: tentáculos, muchos ojos que te siguen, una boca enorme… y cuando estás cerca, la pantalla se oscurece y se escuchan susurros.','Si ya tenías nivel alto: la historia de El Vacío da muchísima XP (crece con tu nivel) y el premio final es el Aura del Vacío.','Incursión semanal: cada semana el Vacío vuelve a atacar uno de tus mundos liberados. Vence otra vez a su Guardián y gana el Cofre de incursión.']]);
 /* ======================= v61: REPORTES, MODERACIÓN, MODO LIGERO Y AVISOS LEGALES ======================= */
@@ -4893,7 +4897,7 @@ const SEASONS=[{n:1,name:'El Despertar del Vacío',ic:'🌀',start:'2026-11-29',
   next:{n:2,name:'El Mar de los Olvidados',ic:'🌊',txt:'El Vecino 0 no estaba solo. Bajo el mar duermen los que la ciudad olvidó… y están despertando.'}}];
 const SEAS=()=>{const now=Date.now();return SEASONS.find(s=>now>=Date.parse(s.start+'T00:00:00-05:00')&&now<Date.parse(s.end+'T23:59:59-05:00'))||SEASONS[SEASONS.length-1]};
 const seasLeft=()=>Math.max(0,Math.ceil((Date.parse(SEAS().end+'T23:59:59-05:00')-Date.now())/864e5));
-const TIERS=[[50,'🪙 1,500 monedas',g=>earn(1500,1)],[150,'🥚 Huevo épico',g=>eggGive(2)],[300,'🔖 3 Sellos + 💎 3 diamantes',g=>{const L=Object.assign({},S.loot||{});L.sello=(L.sello|0)+3;L.diamante=(L.diamante|0)+3;S.loot=L}],[500,'🏅 Insignia de temporada (junto a tu nombre)',g=>{}],[800,'🥚 Huevo legendario',g=>eggGive(3)],[1200,'✨ Aura de temporada (exclusiva, solo esta temporada)',g=>{}]];
+const TIERS=[[50,'🪙 1,500 monedas',g=>earnR(1500,1)],[150,'🥚 Huevo épico',g=>eggGive(2)],[300,'🔖 3 Sellos + 💎 3 diamantes',g=>{const L=Object.assign({},S.loot||{});L.sello=(L.sello|0)+3;L.diamante=(L.diamante|0)+3;S.loot=L}],[500,'🏅 Insignia de temporada (junto a tu nombre)',g=>{}],[800,'🥚 Huevo legendario',g=>eggGive(3)],[1200,'✨ Aura de temporada (exclusiva, solo esta temporada)',g=>{}]];
 function tmp(){const g=PG(),s=SEAS().n;let t=g.tmp;if(!t||t.s!==s){t={s,p:0,c:[]};g.tmp=t}return t}
 function tpAdd(n,why){if(!registered||!n)return;const t=tmp();t.p=(t.p|0)+n;PG().tmp=t;scheduleSave();try{rTx(rRef(rdb,'temp/'+t.s+'/'+uid+'/p'),v=>Math.min(99999,(v|0)+n)).catch(()=>{});rUpdate(rRef(rdb,'temp/'+t.s+'/'+uid),{n:S.name}).catch(()=>{})}catch(e){}
  const nx=TIERS.find(x=>x[0]>t.p-n&&x[0]<=t.p);setTimeout(()=>toast('🏆 +'+n+' puntos de temporada'+(why?' ('+why+')':'')+(nx?' · ¡Premio desbloqueado!':'')),900)}
@@ -4916,7 +4920,7 @@ WORLDS.forEach(w=>{const [gk]=w.g;EN[gk+'_p']=Object.assign({},EN[gk],{n:EN[gk].
  for(let z=1;z<=4;z++){const D=DUNG.find(d=>d.id==='w_'+w.id+'_'+z);DUNG.push(Object.assign({},D,{id:D.id+'p',n:'💀 '+D.n+' (Pesadilla)',lvl:D.lvl+15,boss:z<4?gk+'_mp':gk+'_p',hard:2.2,pes:1,light:'255,60,90',floor:[D.floor[0],D.floor[1]],coins:[D.coins[0]*3,D.coins[1]*3]}))}});
 const pesSt=id=>((PG().wd||{})[id+'p'])|0;
 function pesAdvance(D){const g=PG();g.wd=Object.assign({},g.wd||{});const k=D.world+'p',cur=g.wd[k]|0;tpAdd(D.wz===4?90:30,'Pesadilla');if(D.wz<=cur)return;g.wd[k]=D.wz;scheduleSave();
- if(D.wz===4){const c=earn(lvC(2000),1);eggGive(2,'por vencer al Guardián de Pesadilla');setTimeout(()=>{open('<span class="tag" style="background:#ff2a4a">💀 PESADILLA SUPERADA</span><h2 style="text-align:center">'+WN(D.world).ic+' '+WN(D.world).n+'</h2><p style="text-align:center">Venciste al Guardián en su forma más terrible.<br>+'+c+' monedas · 🥚 huevo épico · título “Pesadilla”</p><button class="btn" id="ps-ok" style="width:100%">¡Brutal!</button>');$('#ps-ok').onclick=close;achCheck()},1800)}}
+ if(D.wz===4){const c=earnR(lvC(2000),1);eggGive(2,'por vencer al Guardián de Pesadilla');setTimeout(()=>{open('<span class="tag" style="background:#ff2a4a">💀 PESADILLA SUPERADA</span><h2 style="text-align:center">'+WN(D.world).ic+' '+WN(D.world).n+'</h2><p style="text-align:center">Venciste al Guardián en su forma más terrible.<br>+'+c+' monedas · 🥚 huevo épico · título “Pesadilla”</p><button class="btn" id="ps-ok" style="width:100%">¡Brutal!</button>');$('#ps-ok').onclick=close;achCheck()},1800)}}
 ACH.push(['pes','Pesadilla','Vence a un Guardián en Modo Pesadilla',s=>WORLDS.some(w=>pesSt(w.id)>=4),'Pesadilla'],['tchamp','Campeón de temporada','Termina en el top 10 de una temporada',s=>!!(PG().tmp&&PG().tmp.champ),'Campeón']);
 // ---------- misiones secundarias de cada mundo ----------
 Object.assign(ARCS,{
@@ -5490,10 +5494,10 @@ async function invRegister(){try{const n=localStorage.getItem('oc_ref');if(!n||!
  const r=await getDoc(doc(db,'names',n.toLowerCase()));if(!r.exists()||r.data().uid===uid)return;await setDoc(doc(db,'invites',uid),{r:r.data().uid,rn:n,n:S.name,ok:false,cl:false,t:serverTimestamp()});toast('🤝 ¡Te invitó '+n+'! Llega a nivel '+INV_LV+' y los dos reciben un regalo')}catch(e){}}
 // el invitado: al llegar a nivel 5 marca la invitación y recibe su regalo
 async function invCheckMine(){try{if(!registered||!uid||rp().lvl<INV_LV)return;const g=PG();if((g.x2||{}).iv)return;const d=await getDoc(doc(db,'invites',uid));if(!d.exists()){g.x2=Object.assign({},g.x2||{},{iv:1});scheduleSave();return}
- if(!d.data().ok)await updateDoc(doc(db,'invites',uid),{ok:true});g.x2=Object.assign({},g.x2||{},{iv:1});const c=earn(300,1);eggGive(1);scheduleSave();coin();toast('🤝 ¡Llegaste a nivel '+INV_LV+'! Tú y '+d.data().rn+' recibieron regalo · +'+c+' monedas y un huevo')}catch(e){}}
+ if(!d.data().ok)await updateDoc(doc(db,'invites',uid),{ok:true});g.x2=Object.assign({},g.x2||{},{iv:1});const c=earnR(300,1);eggGive(1);scheduleSave();coin();toast('🤝 ¡Llegaste a nivel '+INV_LV+'! Tú y '+d.data().rn+' recibieron regalo · +'+c+' monedas y un huevo')}catch(e){}}
 // el que invitó: cobra por cada amigo que ya llegó a nivel 5
 async function invClaim(){try{if(!registered||!uid)return;const q=await getDocs(query(collection(db,'invites'),where('r','==',uid),where('ok','==',true),where('cl','==',false),limit(5)));
- for(const d of q.docs){if((ST().inv||0)>=INV_MAX)break;await updateDoc(d.ref,{cl:true});stAdd('inv',1);const c=earn(500,1),x=lvX(300);addXP(x,1);coin();toast('🤝 ¡'+d.data().n+' llegó a nivel '+INV_LV+'! +'+c+' monedas y +'+x+' XP por invitarlo')}if(!q.empty)scheduleSave()}catch(e){}}
+ for(const d of q.docs){if((ST().inv||0)>=INV_MAX)break;await updateDoc(d.ref,{cl:true});stAdd('inv',1);const c=earnR(500,1),x=lvX(300);addXP(x,1);coin();toast('🤝 ¡'+d.data().n+' llegó a nivel '+INV_LV+'! +'+c+' monedas y +'+x+' XP por invitarlo')}if(!q.empty)scheduleSave()}catch(e){}}
 setTimeout(()=>{invCheckMine();invClaim()},12000);setInterval(()=>{invCheckMine();invClaim()},4*60000);
 async function openInvite(){const n=ST().inv||0;open('<span class="tag">🤝 INVITA A TUS AMIGOS</span><h2 style="margin-top:8px">Trae a tus amigos a la ciudad</h2><p>Comparte tu link. Cuando tu amigo cree su personaje y llegue a <b>nivel '+INV_LV+'</b>:</p><div class="rk"><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🎁 <b>Tú:</b> 500 monedas + 300 XP (que suben con tu nivel)</span></div><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🎁 <b>Tu amigo:</b> 300 monedas + un huevo raro</span></div><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🏷️ Con 5 amigos: título <b>Reclutador</b> · con 10: <b>Leyenda del barrio</b></span></div></div>'
  +'<input id="iv-l" readonly value="'+esc(invLink())+'" style="margin-top:8px"><div class="row" style="gap:6px;margin-top:6px"><button class="btn" id="iv-s" style="flex:1">📤 Compartir</button><button class="btn alt" id="iv-c" style="flex:1">📋 Copiar</button></div><p class="soft" style="text-align:center">Amigos que ya llegaron: <b>'+n+'</b> (máximo '+INV_MAX+' premios)</p><div class="lbl">🏆 Mejores reclutadores</div><div class="rk" id="iv-r"><p class="soft">Cargando…</p></div>');
@@ -5509,7 +5513,7 @@ window.__openInvite=()=>openInvite();
 function openWelcome(){try{localStorage.setItem('oc_tuto','1');localStorage.setItem('oc_cap1','1')}catch(e){}
  open('<div style="text-align:center"><div style="font-size:54px">⚔️</div><span class="tag">CAPÍTULO 1: EL VACÍO · BETA</span><h2 style="margin-top:8px">¡Bienvenido a la ciudad, '+esc(S.name||'vecino')+'!</h2><p style="font-size:16px">Algo vive en las <b>Cloacas</b> y está asustando a los vecinos. Baja, derrota a <b>la Reina</b> y gana <b>150 monedas</b> para tu primera arma.</p><p class="soft" style="font-size:13px">🕹️ Arrastra el dedo para moverte · toca <b>ATACAR</b> para pegar</p></div><button class="btn" id="wl-go" style="width:100%;font-size:18px;min-height:56px">⚔️ ¡Vamos!</button><button class="btn alt" id="wl-sk" style="width:100%;margin-top:8px">Prefiero explorar la ciudad</button>');
  $('#wl-go').onclick=()=>{close();const D=DUNG.find(x=>x.id==='cloaca');if(D)startRun(D)};$('#wl-sk').onclick=()=>{close();toast('🎯 Cuando quieras, toca Mazmorras abajo. La guía está en Más → Cómo jugar')}}
-function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g.x2||{},{fw:1});const c=earn(150,1);scheduleSave();
+function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g.x2||{},{fw:1});const c=earnR(150,1);scheduleSave();
  setTimeout(()=>{if(DG)return setTimeout(firstWinPop,2500);firstWinPop()},2500);function firstWinPop(){if(DG||M.classList.contains('on')){setTimeout(firstWinPop,2500);return}if(!isSaved()){mustSave(true);setTimeout(firstWinPop,4000);return}
   open('<div style="text-align:center"><div style="font-size:54px">🏆</div><h2>¡Venciste a la Reina!</h2><p style="font-size:16px">+'+c+' monedas. Ya te alcanza para tu primera arma de verdad: la <b>Daga</b> (120 monedas). Pega más rápido que la escoba.</p></div><button class="btn" id="fw-go" style="width:100%;font-size:17px;min-height:54px">🗡️ Ir a la Armería</button><button class="btn alt" id="fw-n" style="width:100%;margin-top:8px">Después</button><p class="soft" style="text-align:center;font-size:12px">Siguiente meta: la Mina abandonada (nivel 5). Tus misiones del día están en Más → Diario.</p>');
   $('#fw-go').onclick=()=>{close();openArmory()};$('#fw-n').onclick=close}}
@@ -6238,7 +6242,7 @@ async function openTorneo(){const w=WKN(),dl=7-((DAYN()+3)%7);open('<span class=
   el.innerHTML=L.length?L.map(([u,v],i)=>'<div class="rrow" style="grid-template-columns:34px minmax(0,1fr) auto;'+(u===uid?'background:#3a2a10;':'')+'"><b>'+(['🥇','🥈','🥉'][i]||(i+1)+'.')+'</b><span>'+esc(v.n)+' <span class="soft" style="font-size:12px">Nv '+(v.lv||1)+'</span></span><b>Piso '+v.f+'</b></div>').join(''):'<p class="soft">Nadie ha subido esta semana. ¡Sé el primero!</p>'}catch(e){const el=$('#tr-l');if(el)el.innerHTML='<p class="soft">No se pudo cargar.</p>'}}
 async function torneoClaim(){if(!uid||!db)return;const w=WKN()-1,g=PG();g.x3=g.x3||{};if((g.x3.tw|0)>=w)return;
  try{const q=await getDocs(query(collection(db,'torneo',String(w),'p'),orderBy('f','desc'),limit(10)));const L=[];q.forEach(d=>L.push(d.id));const i=L.indexOf(uid);g.x3.tw=w;
-  if(i<0){scheduleSave();return}const P=[[600,10],[400,6],[250,3]][i]||[0,2];const c=P[0]?earn(P[0],1):0;const Lo=Object.assign({},S.loot||{});Lo.gema=(Lo.gema|0)+P[1];S.loot=Lo;if(i===0)g.x3.tc=(g.x3.tc|0)+1;hud();scheduleSave();
+  if(i<0){scheduleSave();return}const P=[[600,10],[400,6],[250,3]][i]||[0,2];const c=P[0]?earnR(P[0],1):0;const Lo=Object.assign({},S.loot||{});Lo.gema=(Lo.gema|0)+P[1];S.loot=Lo;if(i===0)g.x3.tc=(g.x3.tc|0)+1;hud();scheduleSave();
   setTimeout(()=>{if(mode!=='city'||DG)return;open('<span class="tag">🏆 TORNEO DE LA TORRE</span><h2 style="margin-top:8px">¡Quedaste '+(i+1)+'.º la semana pasada!</h2><p>Tu premio: '+(c?'<b>'+c+' monedas</b>, ':'')+'<b>'+P[1]+' gemas</b>'+(i===0?' y el título <b>🗼 Campeón de la Torre</b>':'')+'.</p><button class="btn" id="tr-ok" style="width:100%">¡Genial!</button>');$('#tr-ok').onclick=()=>close()},1500)}catch(e){}}
 try{ACH.push(['torre1','Campeón de la Torre','Gana el 1.er lugar del Torneo semanal de la Torre',s=>((PG().x3||{}).tc|0)>0,'🗼 Campeón de la Torre'])}catch(e){}
 setTimeout(function socInit(){if(uid&&db&&S&&S.name){clanInit();setTimeout(()=>mkClaimAll(),4000);setTimeout(torneoClaim,8000);setInterval(()=>{if(mode==='city'&&!DG)mkClaimAll()},300000)}else setTimeout(socInit,4000)},6000);
@@ -6315,7 +6319,7 @@ function openXArc(kind){const D=kind==='bar'?BSTORY[S.barrio]:RSTORY[myRace()];i
  if(!v.on){vnTalk({name:D.npc,L:D.L,tag,lines:C.talk,foot:'Misión: '+n+' '+XT[t][0]+' · Premio: XP y monedas',choices:[{t:'¡Va, cuenta conmigo!',fn:()=>{v.on=1;v.b=xStat(t);scheduleSave();toast('📜 Misión aceptada: '+n+' '+XT[t][0])}},{t:'Ahorita no',alt:1}]});return}
  const got=Math.max(0,xStat(t)-(v.b|0));
  if(got<n){vnTalk({name:D.npc,L:D.L,tag,lines:['Llevas '+got+' de '+n+' '+XT[t][0]+'. ¡Tú puedes!'],choices:[{t:'⚔️ Ir a mazmorras',fn:()=>go('dungeon')},{t:'Luego',alt:1}]});return}
- v.c++;v.on=0;const xp=lvX(120+60*v.c);addXP(xp);const c=earn(150+50*v.c,1),fin=v.c>=3;const Lo=Object.assign({},S.loot||{});Lo.gema=(Lo.gema|0)+(kind==='rz'?2:1);S.loot=Lo;hud();scheduleSave();
+ v.c++;v.on=0;const xp=lvX(120+60*v.c);addXP(xp);const c=earnR(150+50*v.c,1),fin=v.c>=3;const Lo=Object.assign({},S.loot||{});Lo.gema=(Lo.gema|0)+(kind==='rz'?2:1);S.loot=Lo;hud();scheduleSave();
  vnTalk({name:D.npc,L:D.L,tag,lines:C.done,foot:'+'+xp+' XP · +'+c+' monedas · +'+(kind==='rz'?2:1)+' gema'+(kind==='rz'?'s':'')+(fin?(kind==='bar'?' · 🧣 Bufanda del barrio':' · 🔀 Subraza desbloqueada'):''),choices:[{t:fin?'¡Gracias!':'¡Sigamos!',fn:()=>{if(fin&&kind==='rz')openRace();else if(fin){livePublish&&livePublish(true);toast('🧣 ¡Ya llevas la bufanda de tu barrio! Todos la ven.')}}}]})}
 try{ACH.push(['barrio3','Orgullo del barrio','Termina la historia de tu barrio',s=>(((PG().x3||{}).bs||{}).c|0)>=3,'🏘️ Orgullo del barrio']);ACH.push(['raza3','Heredero de su raza','Termina tu historia de origen',s=>rzStoryDone(),'🧬 Heredero'])}catch(e){}
 function openMyBarrio(){const B=bInfo(),bo=BARB[B.id]||['',''],v=xState('bar');
@@ -6741,7 +6745,7 @@ function openCoinsToday(){const cap=dailyCap(),got=Math.min(cap,cap-earnLeft()),
  open('<span class="tag">🪙 MONEDAS DE HOY</span><h2 style="margin-top:8px">'+S.coins.toLocaleString('es-MX')+' monedas</h2>'
   +'<div class="lbl">Ganado jugando hoy</div><div style="height:12px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden"><i style="display:block;height:100%;width:'+pc+'%;background:linear-gradient(90deg,#ffc94d,#ff9f3a)"></i></div><p style="margin:4px 0 8px;font-size:13px"><b>'+got.toLocaleString('es-MX')+' / '+cap.toLocaleString('es-MX')+'</b> (tope de tu nivel)</p>'
   +'<div class="lbl">Después del tope (vale el 20%)</div><div style="height:10px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden"><i style="display:block;height:100%;width:'+op+'%;background:#b06bff"></i></div><p style="margin:4px 0 8px;font-size:13px"><b>'+ov.toLocaleString('es-MX')+' / '+COVMAX.toLocaleString('es-MX')+'</b></p>'
-  +'<div style="text-align:center;margin:10px 0;padding:10px;border-radius:14px;background:rgba(255,201,77,.1)"><div style="font-size:12px;opacity:.8">⏳ El tope se reinicia en</div><div id="ct-t" style="font:900 26px Poppins">'+hms((resetAt()-Date.now())/1000)+'</div><div style="font-size:12px;opacity:.8">a las '+usT(resetAt())+' (hora de EE. UU.)</div></div>'
+  +'<div class="lbl">🎁 Premios reclamados hoy (no gastan tu tope)</div><div style="height:10px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden"><i style="display:block;height:100%;width:'+Math.round((S.crew||0)/REWMAX*100)+'%;background:#5fe0b5"></i></div><p style="margin:4px 0 8px;font-size:13px"><b>'+(S.crew||0).toLocaleString('es-MX')+' / '+REWMAX.toLocaleString('es-MX')+'</b> <span class="soft">pase, logros, misiones, historia y regalos</span></p>'+'<div style="text-align:center;margin:10px 0;padding:10px;border-radius:14px;background:rgba(255,201,77,.1)"><div style="font-size:12px;opacity:.8">⏳ El tope se reinicia en</div><div id="ct-t" style="font:900 26px Poppins">'+hms((resetAt()-Date.now())/1000)+'</div><div style="font-size:12px;opacity:.8">a las '+usT(resetAt())+' (hora de EE. UU.)</div></div>'
   +'<p class="soft" style="font-size:12px">Las monedas compradas con dinero real no cuentan para el tope. Tu botín no se pierde: si llegaste al tope, guárdalo y véndelo mañana.</p>');
  const tk=setInterval(()=>{const e=$('#ct-t');if(!e){clearInterval(tk);return}e.textContent=hms(Math.max(0,(resetAt()-Date.now())/1000))},1000)}
 {const hc=$('#h-coins');if(hc){hc.style.cursor='pointer';hc.title='Monedas de hoy';hc.addEventListener('click',()=>{if(typeof mode!=='undefined'&&mode==='city'&&!DG)openCoinsToday()})}}
@@ -6856,7 +6860,7 @@ function sorryGift3(){try{const g=PG();if(!registered||mode!=='city'||DG||FUT||M
  if(!sorryCreated||sorryCreated<Date.parse('2026-11-29T00:00:00Z')||sorryCreated>Date.parse('2026-12-01T14:00:00Z'))return true;
  if(freshP||(SV&&SV.fresh))return false;// primero que termine de subir su personaje
  g.vt=Object.assign({},g.vt||{},{s3:1});const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+5;L.gema=(L.gema|0)+8;L.diamante=(L.diamante|0)+3;L.golosina_x=(L.golosina_x|0)+3;S.loot=L;
- const egg=eggGive(1);const c=earn(600,1);const x=lvX(800);addXP(x,1);scheduleSave();coin();setTimeout(coin,200);setTimeout(coin,400);
+ const egg=eggGive(1);const c=earnR(600,1);const x=lvX(800);addXP(x,1);scheduleSave();coin();setTimeout(coin,200);setTimeout(coin,400);
  open('<span class="tag">💛 PERDÓN, VECINO</span><h2 style="margin-top:8px;text-align:center">Una disculpa de @o_nlycrash</h2><p style="font-size:15px">Hasta hoy, a varios vecinos nuevos no se les guardaba lo que jugaban. Fue un error nuestro y lo sentimos mucho. 🙏</p><p style="font-size:15px">Ya está arreglado: tu progreso se guarda y, si jugaste desde este mismo celular, recuperamos lo que se había quedado sin guardar. Para compensarte, aquí va un regalo:</p><div class="rk">'+
   ['🪙 +'+c+' monedas','⭐ +'+x+' XP','🥚 Huevo raro'+(egg?'':' (no cupo: ya tienes 3 huevos)'),'💎 3 diamantes y 8 gemas','🧪 5 pociones de vida','🍭 3 súper golosinas para tus bichos'].map(t=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>'+t+'</span></div>').join('')+'</div><p class="soft" style="text-align:center">¡Gracias por quedarte y por tu paciencia! 💛</p><button class="btn" id="sr3-ok" style="width:100%">¡Gracias!</button>');$('#sr3-ok').onclick=close;return true}catch(e){return false}}
 const sorryT3=setInterval(()=>{if(sorryGift3())clearInterval(sorryT3)},8000);
@@ -6912,7 +6916,7 @@ const TBM=[
  ['g1','🎮','Minijuegos','Juega 5 minijuegos',()=>actN('mg')>=5]];
 const tbGot=()=>x3().tb||[];
 ACH.push(['vecino_c','Vecino completo','Completa todo el Tablero de la ciudad',s=>TBM.every(m=>tbGot().includes(m[0])),'🏙️ Vecino completo']);
-function tbClaim(id){const m=TBM.find(x=>x[0]===id);if(!m||tbGot().includes(id)||!m[4]())return;const o=x3();o.tb=tbGot().concat([id]);const c=earn(lvC(200),1),x=lvX(150);addXP(x,1);scheduleSave();coin();
+function tbClaim(id){const m=TBM.find(x=>x[0]===id);if(!m||tbGot().includes(id)||!m[4]())return;const o=x3();o.tb=tbGot().concat([id]);const c=earnR(lvC(200),1),x=lvX(150);addXP(x,1);scheduleSave();coin();
  toast('🏙️ ¡'+m[3]+'! +'+c+' monedas · +'+x+' XP'+(TBM.every(q=>o.tb.includes(q[0]))?' · 🏆 ¡Vecino completo!':''));try{achCheck()}catch(e){}openBoard()}
 function openBoard(){const got=tbGot(),done=TBM.filter(m=>got.includes(m[0])).length;
  open('<span class="tag">🏙️ TABLERO DE LA CIUDAD</span><h2 style="margin-top:8px">Mi progreso en la ciudad</h2><p class="soft" style="font-size:13px">La ciudad no es solo mazmorras: cada cosa te da premios. Completa todo y ganas el título <b>🏙️ Vecino completo</b>.</p><div style="height:10px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin:6px 0"><div style="height:100%;width:'+Math.round(done/TBM.length*100)+'%;background:linear-gradient(90deg,#5fe0b5,#ffc94d)"></div></div><p class="soft" style="text-align:center;font-size:12px">'+done+' de '+TBM.length+'</p><div class="rk">'+
@@ -6955,3 +6959,15 @@ NEWS.unshift(['2026-12-01','📋 Botón de Misiones',['Abajo ahora está 📋 Mi
 
 NEWS.unshift(['2026-12-01','📱 Arreglo para iPhone',['Si instalaste el juego en la pantalla de inicio del iPhone, ahora en las mazmorras y el fútbol se ven los botones de arriba (Salir) sin que los tape la barra del reloj, y los botones de abajo ya no quedan pegados a la rayita de inicio.']]);
 NEWS.unshift(['2026-12-01','📱 Pantalla más estable',['En iPhone con el juego en pantalla de inicio, lo de arriba de la ciudad (monedas, XP, eventos, misión, mapa) ya no queda tapado por el reloj.','Los botones y bonos de la izquierda ya no parpadean ni brincan de lugar: la misión solo se hace transparente mientras caminas.']]);
+
+{const _ge6=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge6(tab,R,lootN);if(tab==='inicio')h+=R('🎁','Premios que no gastan tu tope','Los premios que reclamas (pase, logros, misiones del día y semanales, racha, historia, Mi progreso, mundos, torneo y regalos) tienen su propia bolsa de hasta 8,000 monedas al día y ya no llenan tu tope diario. El tope es solo para lo que farmeas (mazmorras, vender botín, trabajos, minijuegos).');return h}}
+NEWS.unshift(['2026-12-01','🎁 Los premios ya no gastan tu tope',['Las monedas de premios que reclamas (pase, logros, misiones, racha, historia, Mi progreso, mundos, torneo y regalos) ya no llenan tu tope diario: tienen su propia bolsa de 8,000 al día.','El tope diario queda solo para lo que farmeas. Toca tus monedas arriba para ver las tres barras.']]);
+/* v126: historial de monedas (en este aparato) para saber en qué se ganan y se gastan */
+const CLOG=()=>{try{return JSON.parse(localStorage.getItem('oc_clog_'+uid)||'[]')}catch(e){return[]}};
+function clogAdd(n,w){if(!n||!uid)return;try{const L=CLOG();const t=Date.now(),last=L[0];if(last&&last.w===w&&Math.sign(last.n)===Math.sign(n)&&t-last.t<60e3){last.n+=n;last.t=t}else L.unshift({t,n,w:String(w||'').slice(0,40)});localStorage.setItem('oc_clog_'+uid,JSON.stringify(L.slice(0,80)))}catch(e){}}
+const clogCtx=()=>{try{if(DG)return'⚔️ Mazmorra';const tg=document.querySelector('#modal.on .tag');if(tg)return tg.textContent.trim();return'🏙️ Ciudad'}catch(e){return''}};
+let CLQ=0;
+{const _e=earn;earn=function(n,nm){const r=_e(n,nm);if(!CLQ)clogAdd(r,clogCtx());return r}}
+{const _r=earnR;earnR=function(n,nm){CLQ++;let r;try{r=_r(n,nm)}finally{CLQ--}clogAdd(r,'🎁 '+clogCtx());return r}}
+{const _b=buy;buy=async function(price,apply,okMsg){const w=String(okMsg||'').replace(/<[^>]+>/g,'').trim()||clogCtx();const ok=await _b(price,apply,okMsg);if(ok&&price>0)clogAdd(-price,'🛒 '+w);return ok}}
+{const _oc=openCoinsToday;openCoinsToday=function(){const r=_oc.apply(this,arguments);try{const L=CLOG().slice(0,25),sh=$('#sheet');if(sh&&L.length){const d=document.createElement('div');d.innerHTML='<div class="lbl" style="margin-top:10px">📜 Últimos movimientos (en este aparato)</div><div class="rk">'+L.map(x=>{const dt=new Date(x.t);return '<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;font-size:12.5px"><span class="soft">'+dt.toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit'})+' '+dt.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+'</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.w)+'</span><b style="color:'+(x.n>0?'#5fe0b5':'#ff7b8a')+'">'+(x.n>0?'+':'')+x.n.toLocaleString('es-MX')+'</b></div>'}).join('')+'</div>';sh.append(d)}}catch(e){}return r}}
