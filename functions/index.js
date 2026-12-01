@@ -74,17 +74,17 @@ const PACKS = {
   tr_rayos: { coins: 0, cents: 299, name: "Aura eléctrica", item: "tr_rayos" },
   tr_galaxia: { coins: 0, cents: 299, name: "Aura galáctica", item: "tr_galaxia" },
   // energía de mazmorras (se pueden comprar varias veces; el juego cobra cada compra una sola vez)
-  en25: { coins: 0, cents: 199, name: "25 cargas de energía", item: "en25", repeat: true },
-  en60: { coins: 0, cents: 399, name: "60 cargas de energía", item: "en60", repeat: true },
-  dg30: { coins: 0, cents: 299, name: "30 min de mazmorras sin límite", item: "dg30", repeat: true },
+  en25: { coins: 0, cents: 299, name: "25 cargas de energía", item: "en25", repeat: true },
+  en60: { coins: 0, cents: 599, name: "60 cargas de energía", item: "en60", repeat: true },
+  dg30: { coins: 0, cents: 399, name: "30 min de mazmorras sin límite", item: "dg30", repeat: true },
   // nombres con diseño (para siempre)
-  nm_oro: { coins: 0, cents: 199, name: "Nombre Dorado", item: "nm_oro" },
-  nm_neon: { coins: 0, cents: 199, name: "Nombre Neón", item: "nm_neon" },
-  nm_hielo: { coins: 0, cents: 299, name: "Nombre de Hielo", item: "nm_hielo" },
-  nm_fuego: { coins: 0, cents: 299, name: "Nombre de Fuego", item: "nm_fuego" },
-  nm_arcoiris: { coins: 0, cents: 399, name: "Nombre Arcoíris", item: "nm_arcoiris" },
-  nm_galaxia: { coins: 0, cents: 499, name: "Nombre Galaxia", item: "nm_galaxia" },
-  nm_corona: { coins: 0, cents: 599, name: "Nombre de Realeza", item: "nm_corona" },
+  nm_oro: { coins: 0, cents: 299, name: "Nombre Dorado", item: "nm_oro" },
+  nm_neon: { coins: 0, cents: 299, name: "Nombre Neón", item: "nm_neon" },
+  nm_hielo: { coins: 0, cents: 399, name: "Nombre de Hielo", item: "nm_hielo" },
+  nm_fuego: { coins: 0, cents: 399, name: "Nombre de Fuego", item: "nm_fuego" },
+  nm_arcoiris: { coins: 0, cents: 499, name: "Nombre Arcoíris", item: "nm_arcoiris" },
+  nm_galaxia: { coins: 0, cents: 599, name: "Nombre Galaxia", item: "nm_galaxia" },
+  nm_corona: { coins: 0, cents: 799, name: "Nombre de Realeza", item: "nm_corona" },
 };
 const SITE = "https://o-nlycrash.github.io/";
 const MAX_COMPRAS_DIA = 3;          // protección para menores / compras por error
