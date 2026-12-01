@@ -482,7 +482,9 @@ const waitSaved=()=>new Promise(r=>{const ck=()=>{if(!saving&&S.pts===prevPts)r(
 
 /* ---------- pantallas ---------- */
 const show=id=>document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
-function toast(t){const e=$('#toast');e.textContent=t;const mo=typeof M!=='undefined'&&M&&M.classList.contains('on');e.style.top=mo?'auto':'';e.style.bottom=mo?'calc(18px + env(safe-area-inset-bottom))':'';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2000)}
+function toast(t){if(toastQ(t))return;const e=$('#toast');e.textContent=t;const mo=typeof M!=='undefined'&&M&&M.classList.contains('on');e.style.top=mo?'auto':'';e.style.bottom=mo?'calc(18px + env(safe-area-inset-bottom))':'';e.style.display='block';clearTimeout(toast.t);toast.on=Date.now();toast.cur=t;toast.t=setTimeout(()=>{const n=(toast.q||[]).shift();if(n){toast.on=0;toast(n)}else{e.style.display='none';toast.on=0}},toast.q&&toast.q.length?2200:2000)}
+// v135: si ya hay un aviso en pantalla, el nuevo espera su turno (máx. 3 en fila, sin repetidos)
+function toastQ(t){if(!toast.on||Date.now()-toast.on>2500)return false;if(t===toast.cur)return true;const q=toast.q=toast.q||[];if(q.includes(t))return true;q.push(t);if(q.length>3)q.shift();return true}
 $('#b-start').onclick=()=>{snd();musicStart();show('s-create');buildCreator()};
 $('#b-cont').onclick=()=>{snd();musicStart();enterCity()};
 
@@ -3427,7 +3429,7 @@ function openTuto(i){i=i||0;try{localStorage.setItem('oc_tuto','1')}catch(e){}co
 // recompensa de primeros pasos y recordatorio suave
 function tutoCheck(){let st='';try{st=localStorage.getItem('oc_tuto_ok')||''}catch(e){}if(st)return;const S2=tutoSteps(),n=S2.filter(x=>x[1]).length;
  if(n===4){try{localStorage.setItem('oc_tuto_ok','1')}catch(e){}const g=earnR(100,1);hud();scheduleSave();coin();setTimeout(coin,200);toast('🎯 ¡Completaste tus primeros pasos! +'+g+' monedas');return}
- if(!tutoCheck.k||tutoCheck.k!==n){if(tutoCheck.k!==undefined&&n>tutoCheck.k)toast('🎯 Primeros pasos: '+n+'/4 · '+(S2.find(x=>!x[1])||[''])[0]);tutoCheck.k=n}}
+ if(!tutoCheck.k||tutoCheck.k!==n){tutoCheck.k=n}}
 setInterval(()=>{try{if(mode==='city'&&!DG&&localStorage.getItem('oc_tuto'))tutoCheck()}catch(e){}},5000);
 (()=>{const st=document.createElement('style');st.textContent='@keyframes tutoPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1)}}@keyframes tutoHi{0%,100%{box-shadow:0 0 0 0 rgba(255,201,77,.9)}50%{box-shadow:0 0 0 8px rgba(255,201,77,0)}}#nav button.tuto-hi{animation:tutoHi 1s infinite;outline:3px solid #ffc94d}';document.head.append(st)})();
 
@@ -4382,7 +4384,7 @@ function dlyGen(){const g=PG(),d=DAYN(),w=WKN();let D=g.dly||{};let ch=false;
  if(S.job&&JOBS[S.job]&&D.q&&D.q.length===3&&!D.q.some(x=>x[0]==='js')&&!D.q[2][3]){const tier=Math.min(2,Math.floor(rp().lvl/20));D=Object.assign({},D,{q:D.q.slice(0,2).concat([['js',[2,2,3][tier],stv('js'),0]])});ch=true}
  if(ch){g.dly=D;scheduleSave()}return D}
 const qProg=q=>Math.min(q[1],stv(q[0])-q[2]);
-const qTxt=(P0,q)=>{const x=P0.find(y=>y[0]===q[0]);if(q[0]==='js'&&S.job&&JOBS[S.job])return JOBS[S.job].ic+' '+x[2].replace('{n}',q[1]).replace('tu vocación',JOBS[S.job].n);return x?x[3]+' '+x[2].replace('{n}',q[1]):q[0]};
+const qTxt=(P0,q)=>{const x=P0.find(y=>y[0]===q[0]);if(q[0]==='js'&&S.job&&JOBS[S.job])return JOBS[S.job].ic+' '+x[2].replace('{n}',q[1]).replace(/\b(\d*[02-9]|\d{2,}) vez\b/,'$1 veces').replace('tu vocación',JOBS[S.job].n);return x?x[3]+' '+x[2].replace('{n}',q[1]).replace(/\b(\d*[02-9]|\d{2,}) vez\b/,'$1 veces'):q[0]};
 function dlyClaim(i){const D=dlyGen();const q=i==='w'?D.w.q:D.q[i];if(!q||q[3]||qProg(q)<q[1])return;q[3]=1;let c,x;
  if(i==='w'){c=earnR(lvC(800),1);x=lvX(500);addXP(x,1);passAdd(600);eggGive(Math.random()<.3?2:1,'de la misión semanal')}else{c=earnR(lvC(150),1);x=lvX(100);addXP(x,1);passAdd(120)}
  if(i!=='w'&&!D.all&&D.q.every(y=>y[3])){D.all=1;passAdd(150);eggGive(Math.random()<.25?1:0,'por completar las 3 misiones del día')}
@@ -4956,7 +4958,7 @@ function whereFrom(k){if(WF_CACHE[k])return WF_CACHE[k];const L=[];
  if(/^(pez_|carpa|trucha|salmon)/.test(k))L.push('🎣 Pesca en el lago (Más → Pesca)');
  if(/^(maiz|tomate|calabaza|fresa)/.test(k))L.push('🌱 Siémbralo en Más → Mi huerto');
  if(/^f_/.test(k))L.push('🍳 Se cocina en Más → Cocina');
- try{if(SHPOOL.some(x=>x[0]===k))L.push('🛒 A veces en la Tienda del día (Más → Diario)')}catch(e){}
+ try{if(SHPOOL.some(x=>x[0]===k))L.push('🛒 A veces en la Tienda del día (📋 Misiones → Diario)')}catch(e){}
  return WF_CACHE[k]=L}
 const whereTxt=(k,max)=>{const L=whereFrom(k);return L.length?L.slice(0,max||2).join(' · o '):''};
 // detalle de lo que falta para una misión de materiales
@@ -5191,7 +5193,7 @@ function vnEnd(silent){const ov=document.getElementById('vn-ov');if(ov){ov.datas
  +'@keyframes ocLvP{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}'
  +'@keyframes ocSwirl{0%{transform:translate(-50%,-50%) rotate(0) scale(.05);opacity:0}35%{opacity:1}55%{transform:translate(-50%,-50%) rotate(540deg) scale(3.2);opacity:1}100%{transform:translate(-50%,-50%) rotate(900deg) scale(3.6);opacity:0}}';
  document.head.append(st)})();
-function lvlFx(lv){const app=document.body,w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden';
+function lvlFx(lv){try{if(DG){DG.msgT=0;const m=$('#dg-msg');if(m)m.textContent=''}}catch(_){}const app=document.body,w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden';
  w.innerHTML='<div style="position:absolute;left:50%;top:0;bottom:0;width:140px;margin-left:-70px;background:linear-gradient(90deg,rgba(255,201,77,0),rgba(255,240,180,.85),rgba(255,201,77,0));animation:ocLvBeam 1.9s ease-out forwards"></div>'
   +'<div style="position:absolute;left:50%;top:42%;text-align:center;animation:ocLvTxt 2.2s ease-out forwards;white-space:nowrap"><div style="font:900 15px Poppins,sans-serif;color:#fff;letter-spacing:3px;text-shadow:0 2px 8px #000">⬆️ SUBISTE DE NIVEL</div><div style="font:900 64px/1 Poppins,sans-serif;color:#ffc94d;text-shadow:0 0 24px rgba(255,201,77,.9),0 4px 0 #7a4a00">'+lv+'</div><div style="font:700 13px Poppins,sans-serif;color:#fff;text-shadow:0 2px 6px #000">+3 puntos de habilidad</div></div>'
   +Array.from({length:LITE()?10:26},(_,i)=>{const a=Math.random()*6.28,d=140+Math.random()*220;return '<i style="position:absolute;left:50%;top:45%;width:8px;height:8px;border-radius:50%;background:'+(['#ffc94d','#fff','#ff9f1c','#b37bff'][i%4])+';--dx:'+Math.cos(a)*d+'px;--dy:'+Math.sin(a)*d+'px;animation:ocLvP '+(0.9+Math.random()*.8)+'s ease-out '+(Math.random()*.3)+'s forwards"></i>'}).join('');
@@ -5515,7 +5517,7 @@ function openWelcome(){try{localStorage.setItem('oc_tuto','1');localStorage.setI
  $('#wl-go').onclick=()=>{close();const D=DUNG.find(x=>x.id==='cloaca');if(D)startRun(D)};$('#wl-sk').onclick=()=>{close();toast('🎯 Cuando quieras, toca Mazmorras abajo. La guía está en Más → Cómo jugar')}}
 function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g.x2||{},{fw:1});const c=earnR(150,1);scheduleSave();
  setTimeout(()=>{if(DG)return setTimeout(firstWinPop,2500);firstWinPop()},2500);function firstWinPop(){if(DG||M.classList.contains('on')){setTimeout(firstWinPop,2500);return}if(!isSaved()){mustSave(true);setTimeout(firstWinPop,4000);return}
-  open('<div style="text-align:center"><div style="font-size:54px">🏆</div><h2>¡Venciste a la Reina!</h2><p style="font-size:16px">+'+c+' monedas. Ya te alcanza para tu primera arma de verdad: la <b>Daga</b> (120 monedas). Pega más rápido que la escoba.</p></div><button class="btn" id="fw-go" style="width:100%;font-size:17px;min-height:54px">🗡️ Ir a la Armería</button><button class="btn alt" id="fw-n" style="width:100%;margin-top:8px">Después</button><p class="soft" style="text-align:center;font-size:12px">Siguiente meta: la Mina abandonada (nivel 5). Tus misiones del día están en Más → Diario.</p>');
+  open('<div style="text-align:center"><div style="font-size:54px">🏆</div><h2>¡Venciste a la Reina!</h2><p style="font-size:16px">+'+c+' monedas. Ya te alcanza para tu primera arma de verdad: la <b>Daga</b> (120 monedas). Pega más rápido que la escoba.</p></div><button class="btn" id="fw-go" style="width:100%;font-size:17px;min-height:54px">🗡️ Ir a la Armería</button><button class="btn alt" id="fw-n" style="width:100%;margin-top:8px">Después</button><p class="soft" style="text-align:center;font-size:12px">Siguiente meta: la Mina abandonada (nivel 5). Tus misiones del día están en 📋 Misiones (abajo).</p>');
   $('#fw-go').onclick=()=>{close();openArmory()};$('#fw-n').onclick=close}}
 
 /* ======================= GUÍA: NOVEDADES DE LA ACTUALIZACIÓN GRANDE (v92) ======================= */
@@ -6884,7 +6886,7 @@ setInterval(()=>{try{if(!registered||!S.name)return;const s=actSnap();if(ACTS&&A
 {const _stv=stv;stv=function(k){return ACTK[k]?actN(k):_stv(k)}}
 // ---------- 3) misiones del día variadas: siempre 1 de combate y 1 de la ciudad ----------
 const CITYQ=[['p',[1,2,2],'Cuida a tu mascota {n} veces','🐾',()=>!!S.pet],['ck',[1,2,3],'Cocina {n} platillos (Más → Cocina)','🍳'],['hv',[1,2,3],'Cosecha {n} veces en tu huerto','🌱'],['fs',[2,3,4],'Pesca {n} peces en el muelle','🎣'],
- ['nt',[2,3,4],'Platica con {n} personajes de la ciudad','💬'],['hu',[1,1,2],'Usa tu casa {n} vez/veces (cama, muñeco, yunque o alquimia)','🏠'],['mg',[1,1,1],'Juega un minijuego (solo o con un amigo)','🎮']];
+ ['nt',[2,3,4],'Platica con {n} personajes de la ciudad','💬'],['hu',[1,1,2],'Usa tu casa {n} vez (cama, muñeco, yunque o alquimia)','🏠'],['mg',[1,1,1],'Juega un minijuego (solo o con un amigo)','🎮']];
 CITYQ.forEach(x=>DQP.push(x.slice(0,4)));
 dlyGen=function(){const g=PG(),d=DAYN(),w=WKN();let D=g.dly||{};let ch=false;const tier=Math.min(2,Math.floor(rp().lvl/20));
  if(D.d!==d){const r=srand(d*31+(uid||'x').length*7),q=[];
@@ -7074,3 +7076,4 @@ NEWS.unshift(['2026-12-01','🏹 Arreglo al cambiar de arma en mazmorra',['Si ca
 /* v132: energía más generosa para quien farmea: 10 cargas (12 VIP), +1 cada 15 min, 50% sin carga y relleno al subir de nivel */
 {const _ax=addXP;addXP=function(){const r=rp(),l0=r.lvl;const v=_ax.apply(this,arguments);try{if(rp().lvl>l0&&!enFree()){const e=enNow(),M=EMAXF();if(e.c<M){e.c=M;e.t=Date.now();enSet(e);setTimeout(()=>toast('⚡ ¡Subiste de nivel! Energía al máximo ('+M+')'),1400)}}}catch(_){}return v}}
 NEWS.unshift(['2026-12-01','⚡ Más energía para farmear',['Ahora tienes 10 cargas (15 con VIP) en vez de 5, y se recarga 1 cada 15 min en vez de 30.','Cada vez que subes de nivel se rellenan todas tus cargas.','Sin cargas ya no ganas solo el 30%: ahora ganas el 50% del botín y la XP.','Paquetes: 20 cargas por $3.99, 40 por $5.99 y 100 por $11.99. Con monedas: 1 carga 200 🪙 y 5 cargas 900 🪙.']]);
+NEWS.unshift(['2026-12-01','✨ Mejoras para los nuevos',['Los avisos ya no se tapan entre sí: si salen varios juntos, aparecen uno tras otro.','El aviso de "Subiste de nivel" ya no se encima con el texto grande de la mazmorra.','Se quitó un aviso viejo de "Primeros pasos" que confundía con el 🧭 Camino del novato.','Textos corregidos: tus misiones del día están en 📋 Misiones (abajo).']]);
