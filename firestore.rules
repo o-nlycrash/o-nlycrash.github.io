@@ -73,7 +73,11 @@ service cloud.firestore {
         && ((gain >= 0 && !ak.hasAny(['owned','furn','pet','fam','pacc','veh','cp','rd'])
               && (!('nets' in ak) || n.get('nets', 0) <= o.get('nets', 0) + (nday != oday ? 3 : 0))
               && (!('rpg' in ak) || (nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size() && nr.get('sk', []).size() == orr.get('sk', []).size())))
-            || purchasesOk(n, o, spent, nr, orr, nday != oday, ak));
+            // camino corto: comprar/craftear arma, armadura o poder (solo cambian monedas, rpg y botín)
+            || (ak.hasOnly(['coins','cday','cearn','cov','crew','paidSeen','rpg','loot','updated','energy','eday','cpo','tr','vh','pcl','look'])
+                && (nr.weaps.size() > orr.weaps.size() || nr.armrs.size() > orr.armrs.size() || nr.get('sk', []).size() > orr.get('sk', []).size())
+                ? rpgBuyOk(nr, orr, spent, n.get('prem', []), n.get('loot', {}), o.get('loot', {}), n.get('pxp', 0))
+                : purchasesOk(n, o, spent, nr, orr, nday != oday, ak)));
     }
 
     // Compras: una sola por guardado (un objeto que no está en la lista de precios no se puede agregar)
