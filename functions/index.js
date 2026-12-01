@@ -74,8 +74,9 @@ const PACKS = {
   tr_rayos: { coins: 0, cents: 299, name: "Aura eléctrica", item: "tr_rayos" },
   tr_galaxia: { coins: 0, cents: 299, name: "Aura galáctica", item: "tr_galaxia" },
   // energía de mazmorras (se pueden comprar varias veces; el juego cobra cada compra una sola vez)
-  en25: { coins: 0, cents: 399, name: "40 cargas de energía", item: "en25", repeat: true },
-  en60: { coins: 0, cents: 799, name: "100 cargas de energía", item: "en60", repeat: true },
+  en20: { coins: 0, cents: 399, name: "20 cargas de energía", item: "en20", repeat: true },
+  en25: { coins: 0, cents: 599, name: "40 cargas de energía", item: "en25", repeat: true },
+  en60: { coins: 0, cents: 1199, name: "100 cargas de energía", item: "en60", repeat: true },
   dg30: { coins: 0, cents: 399, name: "30 min de mazmorras sin límite", item: "dg30", repeat: true },
   // nombres con diseño (para siempre)
   nm_oro: { coins: 0, cents: 299, name: "Nombre Dorado", item: "nm_oro" },
