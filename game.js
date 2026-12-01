@@ -7077,3 +7077,20 @@ NEWS.unshift(['2026-12-01','🏹 Arreglo al cambiar de arma en mazmorra',['Si ca
 {const _ax=addXP;addXP=function(){const r=rp(),l0=r.lvl;const v=_ax.apply(this,arguments);try{if(rp().lvl>l0&&!enFree()){const e=enNow(),M=EMAXF();if(e.c<M){e.c=M;e.t=Date.now();enSet(e);setTimeout(()=>toast('⚡ ¡Subiste de nivel! Energía al máximo ('+M+')'),1400)}}}catch(_){}return v}}
 NEWS.unshift(['2026-12-01','⚡ Más energía para farmear',['Ahora tienes 10 cargas (15 con VIP) en vez de 5, y se recarga 1 cada 15 min en vez de 30.','Cada vez que subes de nivel se rellenan todas tus cargas.','Sin cargas ya no ganas solo el 30%: ahora ganas el 50% del botín y la XP.','Paquetes: 20 cargas por $3.99, 40 por $5.99 y 100 por $11.99. Con monedas: 1 carga 200 🪙 y 5 cargas 900 🪙.']]);
 NEWS.unshift(['2026-12-01','✨ Mejoras para los nuevos',['Los avisos ya no se tapan entre sí: si salen varios juntos, aparecen uno tras otro.','El aviso de "Subiste de nivel" ya no se encima con el texto grande de la mazmorra.','Se quitó un aviso viejo de "Primeros pasos" que confundía con el 🧭 Camino del novato.','Textos corregidos: tus misiones del día están en 📋 Misiones (abajo).']]);
+/* ---------- cap2: aviso de versión nueva ----------
+   Cada 3 min (y al volver a la pestaña) revisa qué versión publica index.html.
+   Si hay una más nueva, muestra un botón para actualizar. Nunca recarga a mitad de una mazmorra o partido;
+   si el jugador está quieto en la ciudad más de 10 min con el aviso, se actualiza solo. */
+const MYV=(()=>{try{return +(new URL(import.meta.url).searchParams.get('v'))||0}catch(_){return 0}})();
+let NEWV=0,NEWVt=0;
+async function verChk(){if(!MYV||NEWV)return;try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/game\.js\?v=(\d+)/);const v=m?+m[1]:0;if(v>MYV){NEWV=v;NEWVt=Date.now();verShow()}}catch(_){}}
+const verBusy=()=>!!DG||mode!=='city';
+function verShow(){if(!NEWV||$('#ver-up'))return;const b=document.createElement('button');b.id='ver-up';
+ b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:8500;border:0;border-radius:16px;padding:9px 16px;font:800 13px Poppins,sans-serif;color:#1c1328;background:linear-gradient(90deg,#ffc94d,#ff9f1c);box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap';
+ b.innerHTML='✨ ¡Hay una versión nueva! <u>Toca para actualizar</u>';b.onclick=verGo;document.body.append(b)}
+async function verGo(){if(verBusy()){toast('Termina lo que estás haciendo y vuelve a tocar el aviso para actualizar');return}const b=$('#ver-up');if(b)b.textContent='⏳ Guardando y actualizando…';try{await Promise.race([doSave(),new Promise(r=>setTimeout(r,3000))])}catch(_){}location.reload()}
+setInterval(verChk,180e3);
+setInterval(()=>{try{const b=$('#ver-up');if(b)b.style.display=verBusy()?'none':'';if(NEWV&&!verBusy()&&Date.now()-NEWVt>10*60e3&&Date.now()-(window.__lastInput||0)>60e3)verGo()}catch(_){}},2000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verChk()});
+['pointerdown','keydown'].forEach(k=>addEventListener(k,()=>{window.__lastInput=Date.now()},{passive:true}));
+setTimeout(verChk,20e3);
