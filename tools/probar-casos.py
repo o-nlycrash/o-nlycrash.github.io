@@ -48,19 +48,31 @@ for i, c in enumerate(CASES):
     mocks = [gm("ciudad/precios", PRECIOS), gm("founders/" + uid, {"n": 1}), em("founders/" + uid, True), gm("players/" + uid, o)]
     if n.get("plot"): mocks.append(gm("plots/" + n["plot"], {"uid": uid}))
     if n.get("fam"): mocks.append(gm("families/" + n["fam"], {"owner": uid}))
-    tests.append({"expectation": "ALLOW", "functionMocks": mocks, "expressionReportLevel": "FULL",
+    tests.append({"expectation": "ALLOW", "functionMocks": mocks,
                   "request": {"auth": {"uid": uid}, "path": "/databases/(default)/documents/players/" + uid, "method": "update", "time": t,
                               "resource": {"data": n}},
                   "resource": {"data": o}})
     ak = sorted(k for k in set(n) | set(o) if n.get(k) != o.get(k) and k != "updated")
     names.append("%d %s [%s]" % (i, c.get("name", ""), ",".join(ak)[:160]))
 
-r = {"testResults": []}
-for i0 in range(0, len(tests), 15):
-    rr = call("https://firebaserules.googleapis.com/v1/projects/%s:test" % P,
-              {"source": {"files": [{"name": "firestore.rules", "content": RULES}]}, "testSuite": {"testCases": tests[i0:i0 + 15]}})
-    if "issues" in rr: r["issues"] = rr["issues"]
-    r["testResults"] += rr.get("testResults", [])
+def run(ts):
+    out = {"testResults": []}
+    for i0 in range(0, len(ts), 15):
+        rr = call("https://firebaserules.googleapis.com/v1/projects/%s:test" % P,
+                  {"source": {"files": [{"name": "firestore.rules", "content": RULES}]}, "testSuite": {"testCases": ts[i0:i0 + 15]}})
+        if "issues" in rr: out["issues"] = rr["issues"]
+        out["testResults"] += rr.get("testResults", [])
+    return out
+r = run(tests)
+# segunda pasada solo con los que fallaron, con el detalle de qué expresión dio falso
+bad = [i for i, t in enumerate(r.get("testResults", [])) if t.get("state") != "SUCCESS"]
+if bad:
+    det = []
+    for i in bad:
+        t = dict(tests[i]); t["expressionReportLevel"] = "FULL"; det.append(t)
+    rd = []
+    for t in det: rd += run([t]).get("testResults", [])
+    for i, t in zip(bad, rd): r["testResults"][i] = t
 if "issues" in r:
     bad = [i for i in r["issues"] if i.get("severity") != "WARNING"]
     if bad: print("ERRORES EN LAS REGLAS:", json.dumps(bad)[:1500])
