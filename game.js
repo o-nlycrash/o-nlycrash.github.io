@@ -136,9 +136,9 @@ function drawChar(c,x,y,s,L,t,mov,dir,name,me){
  if(L.sk)skinFront(c,L.sk,t,by,hy,dir,ex);drawAccX(c,A,hy,ex,dir,t,hc);drawAccV(c,A,hy,ex,dir,t,hc);if(L.bb)bandDraw(c,L.bb,hy,dir);if(L.rz)raceFront(c,L,t,dir,hy,ex);if(L.xh&&isXmas())xmHat(c,hy,dir);
  if(L.ar||L.hd||L.bt||L.sh)drawArmorTop(c,L,t,dir,by,hy);
  c.restore();
- if(name){nameTag(c,name,x,y,s,me);if(L.rz)raceBadge(c,L,x,y,s);if(L.ts){c.save();c.font=Math.round(13*Math.max(1,s))+'px sans-serif';c.textAlign='center';c.fillText('🏅',x+(L.rz?18:0)*Math.max(1,s),y-70*s-12*Math.max(1,s));c.restore()}}
+ if(name){NSX=me?nsCur():(L.ns||'');nameTag(c,name,x,y,s,me);if(L.rz)raceBadge(c,L,x,y,s);if(L.ts){c.save();c.font=Math.round(13*Math.max(1,s))+'px sans-serif';c.textAlign='center';c.fillText('🏅',x+(L.rz?18:0)*Math.max(1,s),y-70*s-12*Math.max(1,s));c.restore()}}
 }
-function nameTag(c,name,x,y,s,me,lv,tit){c.save();const fs=Math.round(11*Math.max(1,s));c.font='700 '+fs+'px Poppins,sans-serif';c.textAlign='center';const w=c.measureText(name).width+12+(lv?20:0),ty=y-70*s;
+function nameTag(c,name,x,y,s,me,lv,tit){const ns=NSX;NSX='';if(ns&&NSTY[ns]){nameTagFx(c,name,x,y,s,lv,tit,ns,me);return}c.save();const fs=Math.round(11*Math.max(1,s));c.font='700 '+fs+'px Poppins,sans-serif';c.textAlign='center';const w=c.measureText(name).width+12+(lv?20:0),ty=y-70*s;
   c.fillStyle=me?'rgba(255,93,93,.92)':'rgba(20,12,30,.7)';rr(c,x-w/2,ty-12,w,17,8);c.fill();c.fillStyle='#fff';c.fillText(name,x+(lv?10:0),ty+1);
   if(lv){c.fillStyle='#ffc94d';c.beginPath();c.arc(x-w/2+9,ty-3.5,8,0,7);c.fill();c.fillStyle='#1c1328';c.font='800 9px Poppins,sans-serif';c.fillText(lv,x-w/2+9,ty-.5)}
   if(tit){const tt=titleOf(tit);if(tt){c.font='700 9px Poppins,sans-serif';const tw=c.measureText(tt).width+10;c.fillStyle='rgba(20,12,30,.75)';rr(c,x-tw/2,ty-27,tw,13,6);c.fill();c.fillStyle='#ffc94d';c.fillText(tt,x,ty-17)}}c.restore()}
@@ -295,7 +295,7 @@ function draw(){
   blockHouses(bx,by).forEach(h=>ents.push([h.y+h.h,()=>drawHouse(c,h)]));blockTrees(bx,by).forEach(t=>ents.push([t.y,()=>tree(c,t)]))}
  walkers.forEach(b=>{if(!vis(b.x,b.y))return;ents.push([b.y,()=>drawChar(c,b.x,b.y,1,b.L,T*.8+(b.ao??(b.ao=Math.random()*9)),b.mov,b.dir,b.n,0)]);if(b.pet)ents.push([b.pet.fy,()=>drawPetOut(c,b.pet,b.pet.fx,b.pet.fy,T,b.pet.mv)])});
  apgEnts(c,ents);vnEnts(c,ents);ptEnts(c,ents);eggEnts(c,ents);{const xt=xmTree(c);if(xt)ents.push(xt)}vmEnts(c,ents);plEnts(c,ents);jobEnts(c,ents);bichoEnts(c,ents);afkEnts(c,ents);liveEnts(c,ents);if(mode==='city')trailEnts(c,ents);
- if(mode==='city'){const L2=Object.assign({},S.look,raceL(),{wp:rp().weap},MS?{uni:MS.job}:{});ents.push([P.y,()=>{const vv=S.vh&&vehMult()>1&&P.mov;if(vv)drawVeh(c,S.vh,P.x,P.y,P.dir,T);drawWithEmote(c,P.x,P.y-(vv?6:0),1.1,L2,T,vv?0:P.mov,P.dir,S.name+(S.job&&JOBS[S.job]?' '+JOBS[S.job].ic:''),1,MYE.e,MYE.et,rp().lvl,S.tit);sayDraw(c,P.x,P.y,uid)}]);wbDraw(c,ents);coinRainDraw(c,ents);if(WBS.on&&(WBS.sw>0||(WBS.pr&&WBS.pr.length)||(WBS.nm&&WBS.nm.length)))ents.push([P.y+1,()=>wbFx(c)]);compEnts(c,ents);qEnts(c,ents);ents.push([1e9,()=>copMarks(c)]);petEnts(c,ents)}
+ if(mode==='city'){const L2=Object.assign({},S.look,raceL(),{wp:rp().weap,ns:nsCur()},MS?{uni:MS.job}:{});ents.push([P.y,()=>{const vv=S.vh&&vehMult()>1&&P.mov;if(vv)drawVeh(c,S.vh,P.x,P.y,P.dir,T);drawWithEmote(c,P.x,P.y-(vv?6:0),1.1,L2,T,vv?0:P.mov,P.dir,S.name+(S.job&&JOBS[S.job]?' '+JOBS[S.job].ic:''),1,MYE.e,MYE.et,rp().lvl,S.tit);sayDraw(c,P.x,P.y,uid)}]);wbDraw(c,ents);coinRainDraw(c,ents);if(WBS.on&&(WBS.sw>0||(WBS.pr&&WBS.pr.length)||(WBS.nm&&WBS.nm.length)))ents.push([P.y+1,()=>wbFx(c)]);compEnts(c,ents);qEnts(c,ents);ents.push([1e9,()=>copMarks(c)]);petEnts(c,ents)}
  ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
  jobOver(c);
  // nubes de día, oscuridad de noche y luces
@@ -551,8 +551,8 @@ async function openVote(nudge){
 
 const NETP=[[5,50],[15,140],[40,360]];
 function openShop(tab){tutFlag('shop');tab=typeof tab==='string'?tab:'acc';
- const T=[['acc','🎩 Accesorios'],['armas','🗡️ Armas'],['poderes','⚡ Poderes'],['skins','🧥 Skins'],['estelas','✨ Estelas'],['comp','🐾 Mascotas'],['veh','🛵 Vehículos'],['mascota','🎀 Para tu mascota'],['redes','🕸️ Redes'],['monedas','💎 Monedas']];
- const G=[['👕 Ropa',['acc','skins']],['✨ Estilo',['estelas','veh']],['⚔️ Combate',['armas','poderes']],['🐾 Mascotas',['comp','mascota']],['🕸️ Redes',['redes']],['💎 Monedas',['monedas']]],cg=G.find(g=>g[1].includes(tab))||G[0];
+ const T=[['acc','🎩 Accesorios'],['armas','🗡️ Armas'],['poderes','⚡ Poderes'],['skins','🧥 Skins'],['estelas','✨ Estelas'],['comp','🐾 Mascotas'],['veh','🛵 Vehículos'],['mascota','🎀 Para tu mascota'],['redes','🕸️ Redes'],['nombres','🏷️ Nombres'],['energia','⚡ Energía'],['monedas','💎 Monedas']];
+ const G=[['👕 Ropa',['acc','skins']],['✨ Estilo',['estelas','nombres','veh']],['⚔️ Combate',['armas','poderes']],['🐾 Mascotas',['comp','mascota']],['🕸️ Redes',['redes']],['⚡ Energía',['energia']],['💎 Monedas',['monedas']]],cg=G.find(g=>g[1].includes(tab))||G[0];
  open('<h2>Tienda</h2><p class="soft">Tienes <b>'+S.coins.toLocaleString('es-MX')+'</b> monedas.</p><div class="row" id="stab" style="flex-wrap:wrap">'+G.map(g=>'<button class="opt'+(g===cg?' sel':'')+'" data-t="'+g[1][0]+'"'+(g[0].includes('Monedas')?' style="border-color:var(--gold)"':'')+'>'+g[0]+'</button>').join('')+'</div>'+(cg[1].length>1?'<div class="row" style="margin-top:2px;gap:6px">'+cg[1].map(k=>{const t=T.find(x=>x[0]===k);return '<button class="opt'+(k===tab?' sel':'')+'" data-t="'+k+'" style="font-size:12px;padding:4px 10px;min-height:32px">'+t[1]+'</button>'}).join('')+'</div>':'')+'<div id="sbody"></div>');
  document.querySelectorAll('#modal .row [data-t]').forEach(b=>b.onclick=()=>openShop(b.dataset.t));
  $('#stab').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openShop(b.dataset.t)};
@@ -1616,7 +1616,7 @@ const EMOTES=[['wave','👋','Saludar',3],['dance','💃','Bailar',6],['spin','�
 const EMO=Object.fromEntries(EMOTES.map(e=>[e[0],e]));
 const emoActive=(e,et)=>e&&EMO[e]&&Date.now()-et<EMO[e][3]*1000;
 function liveData(full){const d={x:Math.round(P.x),y:Math.round(P.y),d:P.dir,m:P.mov?1:0,t:rServerTime()};const np=npcShare();if(np){d.np=np;liveData.np=1}else if(liveData.np){d.np=null;liveData.np=0}
- if(full){Object.assign(d,{n:S.name,l:Object.assign({},S.look,raceL(),{wp:rp().weap}),e:MYE.e||'',et:MYE.et||0,jb:S.job||'',jl:S.job?jlvl(S.job):0,c:compCur()?compCur()[0]:'',lv:rp().lvl,ti:S.tit||'',tr:S.tr&&hasTr(S.tr)?S.tr:'',vh:vehMult()>1?S.vh:'',j:MS?MS.job:'',p:S.pet&&S.pet.out?{k:S.pet.kind,a:S.pet.acc||'',n:S.pet.name}:null,b:buddy()?{s:buddy().s,sh:buddy().sh|0}:null})}return d}
+ if(full){Object.assign(d,{n:S.name,l:Object.assign({},S.look,raceL(),{wp:rp().weap,ns:nsCur()}),e:MYE.e||'',et:MYE.et||0,jb:S.job||'',jl:S.job?jlvl(S.job):0,c:compCur()?compCur()[0]:'',lv:rp().lvl,ti:S.tit||'',tr:S.tr&&hasTr(S.tr)?S.tr:'',vh:vehMult()>1?S.vh:'',j:MS?MS.job:'',p:S.pet&&S.pet.out?{k:S.pet.kind,a:S.pet.acc||'',n:S.pet.name}:null,b:buddy()?{s:buddy().s,sh:buddy().sh|0}:null})}return d}
 function livePublish(force){if(!rdb||!uid||!registered||mode!=='city'||document.hidden||DG||FUT||inRoom())return;const now=Date.now();
  const z=zoneOf(P.x,P.y);
  if(z!==myZone){const old=myZone;myZone=z;if(liveStop.bz&&liveStop.bz!==z)rRemove(rRef(rdb,'live/'+liveStop.bz+'/'+uid)).catch(()=>{});liveStop.bz=null;if(old)rRemove(rRef(rdb,'live/'+old+'/'+uid)).catch(()=>{});const r=rRef(rdb,'live/'+z+'/'+uid);rOnDisconnect(r).remove().catch(()=>{});rSet(r,liveData(true)).catch(()=>{});lastPub=lastFull=now;liveSubscribe();return}
@@ -1631,7 +1631,7 @@ function liveTick(dt){compCity(dt);qTick(dt);vnTick(dt);eggTick();afkTick(dt);tr
   if(o.p){o.pfx=o.pfx??o.rx;o.pfy=o.pfy??o.ry;const bb=o.p.k==='bebe';o.pfx+=(o.rx+(bb?o.d*34:-o.d*24)-o.pfx)*Math.min(1,dt*4);o.pfy+=(o.ry+(bb?4:6)-o.pfy)*Math.min(1,dt*4)}
   const ts=o.t||0;if(Date.now()-o.seen>40000&&Date.now()-ts>40000)OTH.delete(k)});livePublish(false);onlineN=OTH.size}
 // dibujo con emote (baile, giro, etc.) y burbuja
-function drawWithEmote(c,x,y,s,L,t,mov,dir,name,me,e,et,lv,tit){const on=emoActive(e,et),k=(Date.now()-et)/1000;c.save();
+function drawWithEmote(c,x,y,s,L,t,mov,dir,name,me,e,et,lv,tit){NSX=me?nsCur():(L&&L.ns)||'';const on=emoActive(e,et),k=(Date.now()-et)/1000;c.save();
  if(on){const W=Math.abs(Math.sin(k*14));CFX={dance:{md:'feliz',m:.4*W},spin:{md:'sorpresa',m:.6},laugh:{md:'feliz',m:Math.abs(Math.sin(k*22))},heart:{md:'feliz'},clap:{md:'feliz',m:.5*W},flex:{md:'enojo'},cry:{md:'triste',m:.3*W,tear:1,k},angry:{md:'enojo',m:.5*W},sleep:{bl:1},wave:{md:'feliz',m:.35*W}}[e]||null}
  if(on&&e==='dance'){c.translate(x+Math.sin(k*9)*6,y-Math.abs(Math.sin(k*9))*8);c.scale(Math.sin(k*4.5)>0?1:-1,1);drawChar(c,0,0,s,L,k*2,1,1,'',0)}
  else if(on&&e==='spin'){c.translate(x,y-20*s);c.rotate(Math.sin(k*3)*Math.PI*(k<4?2:0));c.translate(0,20*s);drawChar(c,0,0,s,L,k,1,dir,'',0)}
@@ -6971,3 +6971,84 @@ let CLQ=0;
 {const _r=earnR;earnR=function(n,nm){CLQ++;let r;try{r=_r(n,nm)}finally{CLQ--}clogAdd(r,'🎁 '+clogCtx());return r}}
 {const _b=buy;buy=async function(price,apply,okMsg){const w=String(okMsg||'').replace(/<[^>]+>/g,'').trim()||clogCtx();const ok=await _b(price,apply,okMsg);if(ok&&price>0)clogAdd(-price,'🛒 '+w);return ok}}
 {const _oc=openCoinsToday;openCoinsToday=function(){const r=_oc.apply(this,arguments);try{const L=CLOG().slice(0,25),sh=$('#sheet');if(sh&&L.length){const d=document.createElement('div');d.innerHTML='<div class="lbl" style="margin-top:10px">📜 Últimos movimientos (en este aparato)</div><div class="rk">'+L.map(x=>{const dt=new Date(x.t);return '<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;font-size:12.5px"><span class="soft">'+dt.toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit'})+' '+dt.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+'</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.w)+'</span><b style="color:'+(x.n>0?'#5fe0b5':'#ff7b8a')+'">'+(x.n>0?'+':'')+x.n.toLocaleString('es-MX')+'</b></div>'}).join('')+'</div>';sh.append(d)}}catch(e){}return r}}
+/* ======================= v127: ENERGÍA DE MAZMORRAS + NOMBRES CON DISEÑO ======================= */
+// Energía suave: 5 cargas (7 con VIP), +1 cada 30 min. Con carga: botín y XP completos. Sin carga: puedes entrar igual, pero ganas el 30%.
+// Se guarda en PG().x2 (en: c=cargas, t=última recarga, b=cargas compradas, u=compras de dinero real ya cobradas, fm=minutos sin límite guardados, fr=fin del modo sin límite)
+const EREG=30*60e3,ELOW=.3,EMAXF=()=>5+(vipOn()?2:0);
+const enG=()=>{const x=XH().en;return Object.assign({c:5,t:Date.now(),b:0,u:[],fm:0,fr:0},x||{})};
+const enSet=o=>setXH({en:o});
+function enNow(){const e=enG(),M=EMAXF(),n=Date.now();if(e.c>=M){e.t=n}else{const k=Math.floor((n-e.t)/EREG);if(k>0){e.c=Math.min(M,e.c+k);e.t=e.c>=M?n:e.t+k*EREG}}
+ // compras con dinero real: en25/en60 = cargas, dg30 = 30 min sin límite
+ const nw=(S.prem||[]).filter(k=>/^(en25|en60|dg30)_/.test(k)&&!e.u.includes(k));if(nw.length){nw.forEach(k=>{if(k.startsWith('en25'))e.b+=25;else if(k.startsWith('en60'))e.b+=60;else e.fm+=30});e.u=e.u.concat(nw).slice(-40);enSet(e);setTimeout(()=>toast('⚡ ¡Recibiste tu compra de energía! Míralo en ⚡ Energía'),800)}
+ return e}
+const enFree=()=>rp().lvl<5;
+const enFrenzy=()=>enG().fr>Date.now();
+const enTotal=()=>{const e=enNow();return e.c+e.b};
+const enNext=()=>{const e=enNow();return e.c>=EMAXF()?0:Math.max(0,EREG-(Date.now()-e.t))};
+const enCounts=D=>D&&!D.gather&&!D.duel&&!D.tut;
+// al entrar a una mazmorra se usa 1 carga (las de recarga primero, luego las compradas)
+{const _sr=startRun;startRun=function(D){const r=_sr.apply(this,arguments);try{if(DG&&DG.D===D&&enCounts(D)&&!DG.enChk){DG.enChk=1;
+  if(enFree()||enFrenzy()){if(enFrenzy())setTimeout(()=>toast('🔥 Modo sin límite: botín completo sin gastar energía'),900)}
+  else{const e=enNow();if(e.c>0){if(e.c>=EMAXF())e.t=Date.now();e.c--;enSet(e);setTimeout(()=>toast('⚡ Usaste 1 carga · te quedan '+(e.c+e.b)),900)}
+   else if(e.b>0){e.b--;enSet(e);setTimeout(()=>toast('⚡ Usaste 1 carga comprada · te quedan '+e.b),900)}
+   else{DG.eLow=1;setTimeout(()=>toast('🪫 Sin energía: esta mazmorra da 30% de botín y XP. Recargas en '+hms(enNext()/1000)),900)}}}}catch(e){}return r}}
+{const _er=endRun;endRun=function(why){try{const d=DG;if(d&&d.eLow&&!d.eDone&&d.state==='play'){d.eDone=1;d.xp=Math.round((d.xp||0)*ELOW);d.coins=Math.floor((d.coins||0)*ELOW);const L={};Object.entries(d.loot||{}).forEach(([k,v])=>{const n=Math.floor(v*ELOW);if(n)L[k]=n});d.loot=L}}catch(e){}return _er.apply(this,arguments)}}
+function enBuy(n){const p=n===1?lvC(150):lvC(650);buy(p,()=>{const e=enNow();e.b+=n;enSet(e)},'⚡ Compraste '+n+(n>1?' cargas':' carga')+' de energía').then(ok=>{if(ok)openEnergy()})}
+function enActivate(){const e=enNow();if(e.fm<=0)return;e.fr=Math.max(Date.now(),e.fr||0)+e.fm*60e3;e.fm=0;enSet(e);toast('🔥 ¡Modo sin límite activado!');openEnergy()}
+function enBar(){const e=enNow(),M=EMAXF();return '<div style="display:flex;gap:4px;margin:6px 0">'+Array.from({length:M},(_,i)=>'<i style="flex:1;height:14px;border-radius:6px;background:'+(i<e.c?'linear-gradient(90deg,#ffe066,#ffb02e)':'rgba(255,255,255,.12)')+'"></i>').join('')+'</div>'}
+function openEnergy(){const e=enNow(),M=EMAXF(),nx=enNext(),fr=enFrenzy();
+ open('<span class="tag">⚡ ENERGÍA DE MAZMORRAS</span><h2 style="margin-top:8px">'+e.c+' / '+M+(e.b?' <span style="font-size:15px;color:#5fe0b5">+ '+e.b+' compradas</span>':'')+'</h2>'+enBar()
+  +'<p class="soft" style="font-size:13px;margin:4px 0">'+(enFree()?'🆓 Hasta nivel 5 no gastas energía.':e.c>=M?'Cargas llenas.':'⏳ +1 carga en <b id="en-t">'+hms(nx/1000)+'</b> (una cada 30 min).')+'</p>'
+  +(fr?'<div class="rk" style="border:2px solid #ff7a2e"><b>🔥 Modo sin límite activo</b> · quedan <b id="en-f">'+hms((e.fr-Date.now())/1000)+'</b><div class="soft" style="font-size:12px">Entras a todas las mazmorras con botín completo sin gastar energía.</div></div>':'')
+  +(e.fm>0?'<button class="btn" id="en-act" style="width:100%;margin:6px 0">🔥 Activar '+e.fm+' min sin límite</button>':'')
+  +'<div class="rk"><b>¿Cómo funciona?</b><div class="soft" style="font-size:12.5px;line-height:1.5">Cada mazmorra usa 1 carga y te da el botín y la XP completos. Sin cargas puedes entrar igual a jugar con tus amigos, pero ganas solo el 30%. El bosque, la mina, la cueva y los duelos no gastan energía. VIP: 7 cargas.</div></div>'
+  +'<div class="lbl">🪙 Con monedas</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn alt" id="en-b1">⚡ 1 carga<br><b>'+lvC(150).toLocaleString('es-MX')+' 🪙</b></button><button class="btn alt" id="en-b5">⚡ 5 cargas<br><b>'+lvC(650).toLocaleString('es-MX')+' 🪙</b></button></div>'
+  +'<div class="lbl" style="margin-top:10px">💎 Paquetes</div><div style="display:grid;gap:8px">'
+  +[['en25','⚡ 25 cargas','Para toda la semana','$1.99'],['en60','⚡ 60 cargas','El mejor precio por carga','$3.99'],['dg30','🔥 30 min sin límite','Entra a todas las mazmorras seguidas con botín completo. Lo activas cuando quieras','$2.99']].map(x=>'<button class="btn" data-pk="'+x[0]+'" style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;background:linear-gradient(135deg,#3a2560,#251640)"><span><b>'+x[1]+'</b><div class="soft" style="font-size:12px;font-weight:500">'+x[2]+'</div></span><b style="color:#ffc94d">'+x[3]+'</b></button>').join('')+'</div>');
+ $('#en-b1').onclick=()=>enBuy(1);$('#en-b5').onclick=()=>enBuy(5);if($('#en-act'))$('#en-act').onclick=enActivate;
+ document.querySelectorAll('#modal [data-pk]').forEach(b=>b.onclick=()=>buyPack(b.dataset.pk,b));
+ clearInterval(openEnergy.i);openEnergy.i=setInterval(()=>{const t=$('#en-t'),f=$('#en-f');if(!t&&!f){clearInterval(openEnergy.i);return}if(t){const v=enNext();if(v<=0){openEnergy();return}t.textContent=hms(v/1000)}if(f){const v=enG().fr-Date.now();if(v<=0){openEnergy();return}f.textContent=hms(v/1000)}},1000)}
+// en la lista de mazmorras: barra de energía arriba
+{const _od=openDungeons;openDungeons=function(){const r=_od.apply(this,arguments);try{const sh=$('#sheet');if(sh&&!$('#en-row')){const e=enNow(),fr=enFrenzy(),d=document.createElement('button');d.id='en-row';d.style.cssText='width:100%;border:1px solid rgba(255,201,77,.35);border-radius:14px;padding:8px 10px;background:rgba(255,201,77,.08);gap:10px;cursor:pointer;color:var(--ink);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;margin:4px 0 8px;font:600 13px Poppins';
+  d.innerHTML='<span style="font-size:20px">'+(fr?'🔥':e.c+e.b>0?'⚡':'🪫')+'</span><span style="text-align:left"><b>'+(enFree()?'Energía: gratis hasta nivel 5':fr?'Modo sin límite activo':'Energía '+e.c+'/'+EMAXF()+(e.b?' + '+e.b:''))+'</b><div class="soft" style="font-size:11.5px">'+(enFree()||fr?'Botín completo en cada mazmorra':e.c+e.b>0?'Cada mazmorra usa 1 carga':'Sin cargas: botín y XP al 30% · +1 en '+hms(enNext()/1000))+'</div></span><span class="soft">Ver ›</span>';
+  d.onclick=openEnergy;const tg=sh.querySelector('.tag');if(tg)tg.before(d);else sh.prepend(d)}}catch(e){}return r}}
+{const _go2=go;go=function(k){if(k==='energia'){openEnergy();return}return _go2(k)}}
+
+// ---------- nombres con diseño (dinero real) ----------
+var NSX='';
+const NSTY={nm_oro:['Dorado','$1.99','🥇'],nm_neon:['Neón','$1.99','💡'],nm_hielo:['Hielo','$2.99','❄️'],nm_fuego:['Fuego','$2.99','🔥'],nm_arcoiris:['Arcoíris','$3.99','🌈'],nm_galaxia:['Galaxia','$4.99','🌌'],nm_corona:['Realeza','$5.99','👑']};
+const nsCur=()=>{const k=PG().x2&&PG().x2.ns;return k&&(S.prem||[]).includes(k)&&NSTY[k]?k:''};
+function nameTagFx(c,name,x,y,s,lv,tit,ns,me){const t=Date.now()/1000;c.save();const fs=Math.round(11*Math.max(1,s));c.font='800 '+fs+'px Poppins,sans-serif';c.textAlign='center';
+ const w=c.measureText(name).width+16+(lv?20:0),ty=y-70*s,bx=x-w/2,by=ty-13,bh=19;let txt='#fff',bg;
+ if(ns==='nm_oro'){bg=c.createLinearGradient(bx,by,bx,by+bh);bg.addColorStop(0,'#fff1a8');bg.addColorStop(.5,'#ffc94d');bg.addColorStop(1,'#d18a14');txt='#3a2300'}
+ else if(ns==='nm_neon'){bg='rgba(10,6,24,.9)';txt='#7ff6ff'}
+ else if(ns==='nm_hielo'){bg=c.createLinearGradient(bx,by,bx+w,by);bg.addColorStop(0,'#bfefff');bg.addColorStop(1,'#5bb8ff');txt='#06304f'}
+ else if(ns==='nm_fuego'){bg=c.createLinearGradient(bx,by+bh,bx,by);bg.addColorStop(0,'#c21d00');bg.addColorStop(1,'#ff9a2e');txt='#fff6d0'}
+ else if(ns==='nm_arcoiris'){bg=c.createLinearGradient(bx,by,bx+w,by);for(let i=0;i<=5;i++)bg.addColorStop(i/5,'hsl('+((t*90+i*60)%360)+',90%,58%)');txt='#fff'}
+ else if(ns==='nm_galaxia'){bg=c.createLinearGradient(bx,by,bx+w,by+bh);bg.addColorStop(0,'#1a0838');bg.addColorStop(.5,'#4b1a8a');bg.addColorStop(1,'#12052a');txt='#f3e6ff'}
+ else if(ns==='nm_corona'){bg=c.createLinearGradient(bx,by,bx,by+bh);bg.addColorStop(0,'#5a1d8a');bg.addColorStop(1,'#2a0d45');txt='#ffd86b'}
+ // brillo/halo
+ if(ns==='nm_neon'||ns==='nm_corona'||ns==='nm_fuego'){c.shadowColor=ns==='nm_neon'?'#3ff0ff':ns==='nm_fuego'?'#ff6a00':'#ffc94d';c.shadowBlur=8+Math.sin(t*4)*3}
+ c.fillStyle=bg;rr(c,bx,by,w,bh,9);c.fill();c.shadowBlur=0;
+ if(ns==='nm_neon'){c.strokeStyle='rgba(127,246,255,'+(.7+Math.sin(t*5)*.3)+')';c.lineWidth=1.5;rr(c,bx,by,w,bh,9);c.stroke()}
+ if(ns==='nm_corona'){c.strokeStyle='#ffc94d';c.lineWidth=1.5;rr(c,bx,by,w,bh,9);c.stroke();c.font=Math.round(12*Math.max(1,s))+'px sans-serif';c.fillText('👑',x,by-2+Math.sin(t*2)*1.5);c.font='800 '+fs+'px Poppins,sans-serif'}
+ if(ns==='nm_galaxia'){for(let i=0;i<5;i++){const a=(t*.7+i*.37)%1;c.fillStyle='rgba(255,255,255,'+(Math.sin(t*3+i*2)*.4+.6)+')';c.beginPath();c.arc(bx+6+((i*37)%Math.max(8,w-12)),by+3+((i*7)%(bh-6)),1.1,0,7);c.fill()}}
+ if(ns==='nm_fuego'){for(let i=0;i<3;i++){const k=(t*1.4+i/3)%1;c.fillStyle='rgba(255,'+Math.round(160-k*120)+',40,'+(1-k)+')';c.beginPath();c.arc(bx+w*(.25+i*.25)+Math.sin(t*6+i)*2,by-k*9,2.4*(1-k)+.6,0,7);c.fill()}}
+ if(ns==='nm_hielo'){c.font=Math.round(9*Math.max(1,s))+'px sans-serif';c.fillText('❄',bx+5,by+bh-5);c.fillText('❄',bx+w-6,by+bh-5);c.font='800 '+fs+'px Poppins,sans-serif'}
+ if(ns==='nm_neon'){c.shadowColor='#3ff0ff';c.shadowBlur=6}
+ c.fillStyle=txt;c.fillText(name,x+(lv?10:0),ty+1);c.shadowBlur=0;
+ if(lv){c.fillStyle=ns==='nm_oro'?'#3a2300':'#ffc94d';c.beginPath();c.arc(bx+10,ty-3.5,8,0,7);c.fill();c.fillStyle=ns==='nm_oro'?'#ffc94d':'#1c1328';c.font='800 9px Poppins,sans-serif';c.fillText(lv,bx+10,ty-.5)}
+ if(tit){const tt=titleOf(tit);if(tt){c.font='700 9px Poppins,sans-serif';const tw=c.measureText(tt).width+10;c.fillStyle='rgba(20,12,30,.75)';rr(c,x-tw/2,by-(ns==='nm_corona'?28:16),tw,13,6);c.fill();c.fillStyle='#ffc94d';c.fillText(tt,x,by-(ns==='nm_corona'?18:6))}}
+ c.restore()}
+function nsSet(k){setXH({ns:k});try{livePublish(true)}catch(e){}toast(k?'🏷️ Nombre '+NSTY[k][0]+' puesto':'🏷️ Nombre normal');openShop('nombres')}
+function nsPreview(k){return '<canvas data-nsp="'+k+'" width="300" height="70" style="width:150px;height:35px"></canvas>'}
+function nsDrawPrev(){document.querySelectorAll('#modal canvas[data-nsp]').forEach(cv=>{const g=cv.getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,150,35);const k=cv.dataset.nsp;if(k){nameTagFx(g,S.name||'Tu nombre',75,95,1,rp().lvl,'',k)}else{NSX='';nameTag(g,S.name||'Tu nombre',75,95,1,1,rp().lvl,'')}})}
+{const _os=openShop;openShop=function(tab){const r=_os.apply(this,arguments);try{const el=$('#sbody');
+ if(tab==='energia'&&el){el.innerHTML='<p class="soft">La energía se usa al entrar a mazmorras: con carga ganas el botín completo.</p><button class="btn" id="sh-en" style="width:100%">⚡ Ver mi energía y paquetes</button>';$('#sh-en').onclick=openEnergy}
+ if(tab==='nombres'&&el){const cur=nsCur();el.innerHTML='<p class="soft">Un diseño para tu nombre: todos los vecinos lo ven arriba de tu personaje. Se paga una vez y es tuyo para siempre.</p><div style="display:grid;gap:8px">'
+   +'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center">'+nsPreview('')+'<span><b>Normal</b></span>'+(cur?'<button class="opt" data-nss="">Usar</button>':'<span>✅</span>')+'</div>'
+   +Object.entries(NSTY).map(([k,v])=>{const own=(S.prem||[]).includes(k);return '<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center">'+nsPreview(k)+'<span><b>'+v[2]+' '+v[0]+'</b></span>'+(own?(cur===k?'<span>✅</span>':'<button class="opt" data-nss="'+k+'">Usar</button>'):'<button class="btn" data-pk="'+k+'" style="min-height:36px;padding:4px 12px">'+v[1]+'</button>')+'</div>'}).join('')+'</div>';
+   el.querySelectorAll('[data-nss]').forEach(b=>b.onclick=()=>nsSet(b.dataset.nss));el.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>buyPack(b.dataset.pk,b));
+   clearInterval(openShop.ni);nsDrawPrev();openShop.ni=setInterval(()=>{if(!document.querySelector('#modal canvas[data-nsp]')){clearInterval(openShop.ni);return}nsDrawPrev()},120)}}catch(e){}return r}}
+{const _ge7=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge7(tab,R,lootN);if(tab==='inicio')h+=R('⚡','Energía de mazmorras','Tienes 5 cargas (7 con VIP) y se recarga 1 cada 30 min. Cada mazmorra usa 1 y te da botín y XP completos; sin cargas puedes entrar igual pero ganas el 30%. Bosque, mina, cueva y duelos no gastan. Hasta nivel 5 es gratis. Compra cargas con monedas o paquetes en Tienda → ⚡ Energía (también 30 min sin límite).')+R('🏷️','Nombres con diseño','En Tienda → ✨ Estilo → 🏷️ Nombres: diseños para tu nombre (Dorado, Neón, Hielo, Fuego, Arcoíris, Galaxia y Realeza) que todos ven en la ciudad.');return h}}
+NEWS.unshift(['2026-12-01','⚡ Energía de mazmorras y 🏷️ nombres con diseño',['Ahora tienes 5 cargas de energía (7 con VIP) que se recargan solas, 1 cada 30 min. Cada mazmorra usa 1 y da botín y XP completos; sin cargas puedes entrar igual a jugar con tus amigos, pero ganas el 30%.','Bosque, mina, cueva y duelos no gastan energía, y hasta nivel 5 es gratis.','Cargas con monedas o paquetes en Tienda → ⚡ Energía, y el modo 🔥 30 min sin límite.','Nuevo: nombres con diseño (Dorado, Neón, Hielo, Fuego, Arcoíris, Galaxia y Realeza) en Tienda → ✨ Estilo → 🏷️ Nombres.']]);
