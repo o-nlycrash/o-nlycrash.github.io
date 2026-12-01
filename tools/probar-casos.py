@@ -29,7 +29,7 @@ def plain(v):
 pr = call("https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents/ciudad/precios" % P)
 PRECIOS = {a: plain(b) for a, b in pr["fields"].items()}
 
-def iso(ms): return datetime.datetime.utcfromtimestamp(ms / 1000).strftime("%Y-%m-%dT%H:%M:%S.") + "%03dZ" % (ms % 1000)
+def iso(ms): return datetime.datetime.fromtimestamp(ms / 1000, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.") + "%03dZ" % (ms % 1000)
 def conv(v):
     if isinstance(v, dict):
         if set(v.keys()) == {"__ts"}: return iso(v["__ts"])
@@ -71,8 +71,9 @@ for nm, t in zip(names, r.get("testResults", [])):
         F = {}
         def walk(rs):
             for e in rs or []:
-                vals = [v.get("value", {}) for v in e.get("values", [])]
-                if vals and all(v.get("boolValue") is False for v in vals):
+                vals = [v.get("value") for v in e.get("values", [])]
+                vals = [v if isinstance(v, bool) else (v or {}).get("boolValue") for v in vals]
+                if vals and all(v is False for v in vals):
                     ln = e.get("sourcePosition", {}).get("line")
                     if ln: F[ln] = RL[ln - 1].strip()[:150] if ln - 1 < len(RL) else ""
                 walk(e.get("children"))
