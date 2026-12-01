@@ -1,0 +1,15 @@
+{
+  "day": 2,
+  "video": "PARTE 2: El Apagón",
+  "recap": "Ganó ECHARLO y sacamos al Licenciado de la ciudad… pero esa misma noche peter_sancz, su espía, apagó Ciudad OnlyCrash. Lo acorralaron en la plaza, pero el Licenciado bajó del cielo por él y los dos escaparon hacia El Vacío.",
+  "title": "¿Los perseguimos al Vacío o blindamos la ciudad?",
+  "text": "El Licenciado y peter_sancz están dentro de El Vacío. Tu voto decide lo que pasa en la PARTE 3… y los vecinos más activos pueden salir en el video.",
+  "a": [
+    "PERSEGUIR",
+    "Vamos por el mejor botín del Vacío… pero la ciudad se queda sola"
+  ],
+  "b": [
+    "BLINDAR",
+    "La ciudad queda a salvo… pero ellos se hacen más fuertes allá dentro"
+  ]
+}
