@@ -193,7 +193,7 @@ service cloud.firestore {
     function netsOk(paid, spent) { return paid <= 50 && spent >= paid * 9; }
     // Guardado del personaje (con variables para no pasar el límite de 1,000 operaciones de Firebase)
     function playerUpdOk(n, o) {
-      let nr = n.rpg;
+      let nr = n.get('rpg', rpg0());
       let orr = o.get('rpg', rpg0());
       // solo se revisa a fondo lo que cambió en este guardado (límite de 1,000 operaciones por petición)
       let ak = n.diff(o).affectedKeys();
