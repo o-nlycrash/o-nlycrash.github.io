@@ -237,7 +237,8 @@ function step(o,sp,dt){const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d<3)
 let W=0,H=0,DPR=1,cam={x:CX,y:CY},zoom=1,T=0,mode='intro';
 // rendimiento: tope de partículas y, en modo ligero, sin sombras difuminadas (muy caras en celulares)
 const FXMAX=LITE()?80:220;if(LITE()){try{Object.defineProperty(CanvasRenderingContext2D.prototype,'shadowBlur',{set(){},get(){return 0},configurable:true})}catch(e){}}
-function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(LITE()?1:2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;zoom=W>=700?Math.max(1,Math.min(1.3,H/640)):Math.max(.8,Math.min(1.4,W/420))}
+function ZML(){let i=1;try{i=+(localStorage.getItem('oc_zoom')??1)}catch(e){}i=[0,1,2].includes(i)?i:1;return (window.innerWidth>=700?[1.15,1,.85]:[1.25,1,.8])[i]}
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(LITE()?1:2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;zoom=(W>=700?Math.max(1,Math.min(1.3,H/640)):Math.max(.8,Math.min(1.4,W/420))*.8)*ZML()}
 new ResizeObserver(resize).observe(cv);resize();
 function drawHouse(c,h){const own=PL[h.id],mine=S.plot===h.id,col=['#ffd9cc','#e9d2ff','#cfe7ff','#dff3d2'][h.bar];
  c.fillStyle='rgba(0,0,0,.28)';rr(c,h.x+8,h.y+10,h.w,h.h,10);c.fill();
@@ -477,7 +478,7 @@ const waitSaved=()=>new Promise(r=>{const ck=()=>{if(!saving&&S.pts===prevPts)r(
 
 /* ---------- pantallas ---------- */
 const show=id=>document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
-function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2000)}
+function toast(t){const e=$('#toast');e.textContent=t;const mo=typeof M!=='undefined'&&M&&M.classList.contains('on');e.style.top=mo?'auto':'';e.style.bottom=mo?'calc(18px + env(safe-area-inset-bottom))':'';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2000)}
 $('#b-start').onclick=()=>{snd();musicStart();show('s-create');buildCreator()};
 $('#b-cont').onclick=()=>{snd();musicStart();enterCity()};
 
@@ -1021,8 +1022,12 @@ function openMore(){const R0=(()=>{try{return JSON.parse(localStorage.getItem('o
   ['⚙️ Ayuda y ajustes',[['guia','📖','Guía'],['tuto','❓','Cómo jugar'],['pantalla','🧹','Pantalla'],['reporte','🐞','Reportar un problema'],['afk','💤','Mi modo AFK'],['privacidad','📜','Privacidad y términos'],['social','📱','Síguenos'+(!(PG().ck|0)?' 🔴':'')],...(NORANK.includes(uid)?[['creador','🎬','Panel del creador']]:[])]]];
  const ALL={};SEC.forEach(s=>s[1].forEach(x=>ALL[x[0]]=x));const rec=R0.filter(k=>ALL[k]).slice(0,4);
  const btn=x=>'<button class="item" data-k="'+x[0]+'" style="border:0;color:var(--ink);cursor:pointer;font:700 13px Poppins;min-height:78px;padding:8px 4px"><div style="font-size:27px">'+x[1]+'</div>'+x[2]+'</button>';
- open('<h2 style="margin-bottom:4px">Más cosas que hacer</h2><div id="more">'+(rec.length?'<div class="lbl">🕘 Usados hace poco</div><div class="items" style="grid-template-columns:repeat(4,1fr)">'+rec.map(k=>btn(ALL[k])).join('')+'</div>':'')+
-  SEC.map(s=>'<div class="lbl" style="margin-top:10px">'+s[0]+'</div><div class="items" style="grid-template-columns:repeat(auto-fill,minmax(92px,1fr))">'+s[1].map(btn).join('')+'</div>').join('')+'</div>');
+ let OP;try{OP=JSON.parse(localStorage.getItem('oc_secopen')||'null')}catch(e){}if(!Array.isArray(OP))OP=[0];
+ const dot=L=>L.some(x=>/🔴/.test(x[2]))?' 🔴':'';
+ open('<h2 style="margin-bottom:6px">Más cosas que hacer</h2><input id="more-q" type="search" placeholder="🔎 Buscar (cocina, clan, mascota…)" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:var(--ink);font:600 14px Poppins;margin-bottom:6px"><div id="more">'+(rec.length?'<div class="lbl">🕘 Usados hace poco</div><div class="items" style="grid-template-columns:repeat(4,1fr)">'+rec.map(k=>btn(ALL[k])).join('')+'</div>':'')+
+  SEC.map((s,i)=>'<details class="msec" data-i="'+i+'"'+(OP.includes(i)?' open':'')+' style="margin-top:8px"><summary class="lbl" style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.05)"><span>'+s[0]+dot(s[1])+' <span class="soft" style="font-weight:600">('+s[1].length+')</span></span><span class="soft">▾</span></summary><div class="items" style="grid-template-columns:repeat(auto-fill,minmax(84px,1fr));margin-top:6px">'+s[1].map(btn).join('')+'</div></details>').join('')+'<p id="more-none" class="soft" style="display:none;text-align:center">No encontré nada con ese nombre</p></div>');
+ document.querySelectorAll('#more details.msec').forEach(d=>d.ontoggle=()=>{if($('#more-q').value)return;const o=[...document.querySelectorAll('#more details.msec')].filter(x=>x.open).map(x=>+x.dataset.i);try{localStorage.setItem('oc_secopen',JSON.stringify(o))}catch(e){}});
+ $('#more-q').oninput=()=>{const q=$('#more-q').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');let n=0;document.querySelectorAll('#more details.msec').forEach(d=>{let v=0;d.querySelectorAll('[data-k]').forEach(b=>{const t=(b.textContent+' '+b.dataset.k).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),ok=!q||t.includes(q);b.style.display=ok?'':'none';if(ok)v++});d.style.display=v?'':'none';if(q)d.open=true;else d.open=OP.includes(+d.dataset.i);n+=v});$('#more-none').style.display=n?'none':'block';document.querySelectorAll('#more > .lbl, #more > .items').forEach(x=>x.style.display=q?'none':'')};
  $('#more').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;try{const r=[k].concat(R0.filter(x=>x!==k)).slice(0,8);localStorage.setItem('oc_recent',JSON.stringify(r))}catch(x){}go(k)}}
 
 
@@ -4643,7 +4648,7 @@ function openMissions(){const D=dlyGen(),qn=QS.cur?qNpc(QS.cur.id):null;
  setInterval(()=>{try{const q=curQ(),tu=tutOn()&&TUTS[tutI()],ns=!q&&!tu&&nsGet(),on=(q||tu||ns)&&registered&&mode==='city'&&!DG&&!FUT&&!M.classList.contains('on')&&uiPref('mis')&&!(isPhone()&&(P.mov||Date.now()-msLastMove<700));b.style.display=on?'block':'none';if(on&&!isPhone()){const t=tu?'<b>🧭 Camino del novato '+(tutI()+1)+'/'+TUTS.length+'</b><br>'+tu.ic+' '+esc(tu.t)+(tu.need&&tu.need()?'<br><span style="opacity:.8">'+esc(tu.need())+'</span>':''):!q?'<b>🧭 Siguiente paso</b><br>'+esc(ns.t):'<b>📍 '+esc(ARCS[q.a].n)+'</b><br>'+msObj(q).replace(/ — toca 📍 Seguir.*$/,'')+(qList().length>1?'<br><span style="opacity:.7">+'+(qList().length-1)+' más · toca para ver</span>':'');if(b.dataset.t!==t){b.dataset.t=t;b.innerHTML=t}}}catch(e){}},700)})();
 NEWS.unshift(['2026-11-29','📋 Mis misiones y mapa nuevo',['Nuevo en Más → Mis misiones: tus historias pendientes (hasta 3 a la vez), qué te falta, la misión de vecino y las misiones del día.','Arriba a la izquierda verás siempre la misión que estás siguiendo (tócala para ver todas). Puedes cambiar cuál seguir o abandonar una.','El mapa ahora se ve mucho más bonito: calles, parques con árboles, lago, estadio, edificios con nombre y los personajes con historia.']]);
 /* ---------- minimapa (brújula) ---------- */
-(()=>{const sz=window.innerWidth<700?112:150,c=document.createElement('canvas');c.id='mini';c.width=sz*2;c.height=sz*2;c.style.cssText='position:fixed;right:10px;top:172px;z-index:5;width:'+sz+'px;height:'+sz+'px;border-radius:50%;box-shadow:0 3px 12px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.55);cursor:pointer;display:none;opacity:.92';
+(()=>{const sz=window.innerWidth<700?92:150,c=document.createElement('canvas');c.id='mini';c.width=sz*2;c.height=sz*2;c.style.cssText='position:fixed;right:10px;top:172px;z-index:5;width:'+sz+'px;height:'+sz+'px;border-radius:50%;box-shadow:0 3px 12px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.55);cursor:pointer;display:none;opacity:.92';
  c.onclick=()=>openMap();document.body.append(c);const g=c.getContext('2d'),S2=sz*2,RW=1100,k=S2/(RW*2);
  const draw=()=>{const on=registered&&mode==='city'&&!DG&&!FUT&&!M.classList.contains('on')&&uiPref('mini');c.style.display=on?'block':'none';if(!on)return;const t=performance.now()/1000,X=x=>S2/2+(x-P.x)*k,Y=y=>S2/2+(y-P.y)*k;
   g.save();g.clearRect(0,0,S2,S2);g.beginPath();g.arc(S2/2,S2/2,S2/2,0,7);g.clip();g.fillStyle='rgba(30,22,44,.92)';g.fillRect(0,0,S2,S2);
@@ -6450,6 +6455,7 @@ setTimeout(async()=>{try{if(!rdb||!uid||Math.random()>.35)return;const lim=Date.
   const bu=document.getElementById('h-bug');if(bu){bu.style.bottom='auto';bu.style.top=(y+6)+'px';bu.style.width=bu.style.height='34px';bu.style.fontSize='16px';if(vis(bu))y=bu.getBoundingClientRect().bottom-app.top}
   const he=document.getElementById('h-eq');if(he){he.style.top=(y+6)+'px';if(vis(he))y=he.getBoundingClientRect().bottom-app.top}
   const hf=document.getElementById('h-fs');if(hf){hf.style.top=(y+6)+'px';if(vis(hf))y=hf.getBoundingClientRect().bottom-app.top}
+  const hz=document.getElementById('h-zm');if(hz){hz.style.top=(y+6)+'px';if(vis(hz))y=hz.getBoundingClientRect().bottom-app.top}
   const vq=document.getElementById('vehq');if(vq&&vis(vq)){vq.style.bottom='auto';vq.style.left='8px';vq.style.top=(y+6)+'px'}}catch(e){}};
  setInterval(lay,400);addEventListener('resize',lay)})();
 
@@ -6932,3 +6938,13 @@ setInterval(()=>{try{const o=x3(),v=stv('js');if(o._js!==undefined&&v>o._js)o.lj
  if(tab==='inicio')h+=R('🏙️','Mi progreso (Tablero de la ciudad)','Más → Mi progreso: metas de vocaciones, casa, mascota, bichos, historias, cocina, huerto, pesca, pláticas, El Vacío y minijuegos. Cada meta da monedas y XP, y si las completas todas ganas el título 🏙️ Vecino completo. Las misiones del día también te piden cosas de la ciudad, no solo mazmorras.');
  return h}}
 NEWS.unshift(['2026-12-01','🏙️ La ciudad cuenta',['Nuevo Tablero de la ciudad en Más → Mi progreso: metas de vocaciones, casa, mascota, bichos, historias, cocina, huerto, pesca y más, con premios y el título 🏙️ Vecino completo.','Las misiones del día ahora siempre traen una de combate y una de la ciudad (cuidar tu mascota, cocinar, cosechar, pescar, platicar, usar tu casa o un minijuego).','Los vecinos te avisan si dejaste algo abandonado: tu mascota con hambre, tu vocación, tu casa o tu huerto.']]);
+
+/* v120: zoom de la ciudad (cerca / normal / lejos) */
+(()=>{const add=()=>{const bug=document.getElementById('h-bug');if($('#h-zm')||!bug||!bug.parentElement)return;const b=document.createElement('button');b.id='h-zm';b.title='Zoom de la vista';
+ b.style.cssText='position:absolute;left:10px;top:282px;z-index:6;width:34px;height:34px;border-radius:50%;border:0;background:rgba(28,19,40,.75);color:#fff;font:800 11px Poppins,sans-serif;white-space:nowrap;letter-spacing:-1px;padding:0;cursor:pointer;display:none';
+ const lab=()=>{let i=1;try{i=+(localStorage.getItem('oc_zoom')??1)}catch(e){}b.textContent=['🔍+','🔍','🔍−'][i]||'🔍'};lab();
+ b.onclick=e=>{e.stopPropagation();let i=1;try{i=+(localStorage.getItem('oc_zoom')??1)}catch(x){}i=[1,2,0].indexOf(i|0)>=0?[2,0,1][[1,2,0].indexOf(i|0)]:1;try{localStorage.setItem('oc_zoom',i)}catch(x){}resize();lab();toast(['🔍 Vista cerca','🔍 Vista normal','🔍 Vista lejos: ves más ciudad'][i])};
+ bug.parentElement.append(b)};
+ setInterval(()=>{const b=$('#h-zm');if(!b)return add();const bug=document.getElementById('h-bug');b.style.display=registered&&(mode==='city'||DG)&&!FUT&&bug&&getComputedStyle(bug).display!=='none'?'block':'none'},800)})();
+{const _ge5=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge5(tab,R,lootN);if(tab==='inicio')h+=R('🔍','Zoom de la vista','El botón 🔍 de la izquierda cambia entre vista cerca, normal y lejos (ves más ciudad). En Más hay un buscador 🔎 y las secciones se abren y cierran tocando su nombre.');return h}}
+NEWS.unshift(['2026-12-01','📱 Mejor vista en el celular',['En celular ahora se ve más ciudad, y con el botón 🔍 eliges vista cerca, normal o lejos (también en PC).','El menú Más tiene buscador 🔎 y secciones que se abren y cierran (recuerda cuáles dejaste abiertas).','Los avisos amarillos ya no tapan el título ni la X de los menús, y el minimapa es más chico en celular.']]);
