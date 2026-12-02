@@ -3219,7 +3219,7 @@ function xPre(dt){const d=DG,p=d.p,D=d.D;if(d.gt)gatherTick(dt);buffTick(dt);if(
   if(E.still){if(L){e.stun=Math.max(e.stun||0,.06);e.seen=1}else if(!e.sc&&Math.hypot(e.x-p.x,e.y-p.y)<80){e.sc=1;scareFlash()}}
   if(E.behind){e.bt=(e.bt===undefined?2+Math.random()*3:e.bt)-dt;if(e.bt<=0){e.bt=4+Math.random()*3;for(let i=0;i<8;i++)d.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,t:0,col:'#cfe3de'});e.x=Math.max(50,Math.min(d.AW-50,p.x-Math.cos(p.face)*130));e.y=Math.max(70,Math.min(d.AH-50,p.y-Math.sin(p.face)*130));snd(1600,.15,'sine',.03)}}
   if(E.stalk){if(!e.hint){e.hint=1;setTimeout(()=>{if(DG===d)msg('🔦 Solo le haces daño si lo alumbras')},2000)}if(e.lastHp!==undefined&&e.hp<e.lastHp&&!e.litNow){e.hp+=(e.lastHp-e.hp)*.75;if(Math.random()<.08)dmgNum(e.x,e.y-e.r-20,'¡ALÚMBRALO!','#ffe14d')}e.lastHp=e.hp;e.litNow=L;e.px=e.x;e.py=e.y;
-   e.bk=(e.bk===undefined?7:e.bk)-dt;if(e.bk<=0){e.bk=9+Math.random()*4;d.blk=1.6;scream(0);msg('🔦 ¡Se apagó tu linterna!')}}});
+   e.bkL=(e.bkL===undefined?7:e.bkL)-dt;if(e.bkL<=0){e.bkL=9+Math.random()*4;d.blk=1.6;scream(0);msg('🔦 ¡Se apagó tu linterna!')}}});
  return false}
 // se llama al final de cada cuadro de mazmorra
 function xPost(dt){const d=DG,p=d.p,D=d.D;bxDgUpdate(dt);
@@ -9385,3 +9385,4 @@ NEWS.unshift(['2026-12-01','⚔️ Peleas más retadoras (nivel 10+)',['Desde ni
 setTimeout(()=>{try{const r=rp();const e=(r.eq||[]).filter(k=>POW[k]);if(e.length!==(r.eq||[]).length){r.eq=e;scheduleSave()}}catch(_){}},8000);
 NEWS.unshift(['2026-12-01','🛠️ Arreglado: 3 poderes',['Algunas compras (estelas, impulsos de XP) ocupaban un espacio de poder y no te dejaban equipar los 3. Ya puedes llevar 3 poderes.']]);
 NEWS.unshift(['2026-12-01','🧪 Arreglado: pociones',['En la mazmorra los botones de pociones quedaban encima del 🐞 de reportar. Ahora van a su lado.']]);
+NEWS.unshift(['2026-12-01','🛠️ Arreglado: jefes que se trababan',['El Acechador (Hospital abandonado) y el jefe de la Noche 5 hacían que la pelea se congelara. Ya se puede pelear con ellos normal.']]);
