@@ -19,6 +19,11 @@ def plain(v):
     if k == "nullValue": return None
     return x
 B = "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents/" % P
+if len(UID) < 20:
+    q = {"structuredQuery": {"from": [{"collectionId": "players"}], "select": {"fields": [{"fieldPath": "nameLower"}]}, "limit": 3000}}
+    for r in call(B[:-1] + ":runQuery", q):
+        d = r.get("document")
+        if d and plain(d["fields"].get("nameLower", {"stringValue": ""})) == UID.lower(): UID = d["name"].split("/")[-1]; break
 old = {k: plain(v) for k, v in call(B + "players/" + UID)["fields"].items()}
 pre = {k: plain(v) for k, v in call(B + "ciudad/precios")["fields"].items()}
 new = json.loads(json.dumps(old))
@@ -26,6 +31,8 @@ if MODE == "arco":
     new["rpg"]["weaps"].append("ps_arco"); new["rpg"]["weap"] = "ps_arco"; new["pcl"].append("p14")
 elif MODE == "armadura":
     new["rpg"]["armrs"].append("ps_armadura"); new["rpg"]["armr"] = "ps_armadura"; new["pcl"].append("p17")
+elif MODE.startswith("c:"):
+    _,dc,de=MODE.split(":"); new["coins"]+=int(dc); new["cearn"]=new.get("cearn",0)+int(de)
 elif MODE == "coins":
     new["coins"] += 62; new["cov"] = new.get("cov", 0) + 62
 new["updated"] = "T"; old["updated"] = "T0"
@@ -51,7 +58,7 @@ def walk(reps):
             if val.get("boolValue") is False or "error" in json.dumps(val).lower():
                 bad[ln] = bad.get(ln, 0) + 1
         walk(e.get("children"))
-walk(t.get("expressionReports"))
+
 for ln in sorted(k for k in bad if k):
     print("L%d %s" % (ln, lines[ln - 1].strip()[:150]))
 for e in r.get("issues", [])[:5]: print("ISSUE", e)
