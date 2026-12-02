@@ -591,7 +591,7 @@ function openShop(tab){tutFlag('shop');tab=typeof tab==='string'?tab:'acc';
   $('#packs').onclick=e=>{const b=e.target.closest('[data-pack]');if(b)buyPack(b.dataset.pack,b)};offersBind();$('#terms').onclick=e=>{e.preventDefault();openTerms()}}}
 
 /* ---------- monedas con dinero real (Stripe Checkout + Cloud Functions) ---------- */
-const PACKS_ALL={dragon:1};const PACKS=[{id:'p399',coins:2500,usd:'3.99'},{id:'p999',coins:7000,usd:'9.99',extra:'+12%'},{id:'p1999',coins:15500,usd:'19.99',extra:'+24%',tag:'POPULAR'},{id:'p4999',coins:42000,usd:'49.99',extra:'+34%',tag:'MEJOR VALOR'}];
+const PACKS_ALL={dragon:1};const PACKS=[{id:'p399',coins:4000,usd:'3.99'},{id:'p999',coins:12000,usd:'9.99',extra:'+20%'},{id:'p1999',coins:26000,usd:'19.99',extra:'+30%',tag:'POPULAR'},{id:'p4999',coins:70000,usd:'49.99',extra:'+40%',tag:'MEJOR VALOR'}];
 async function buyPack(id,b){if(!isSaved()){toast('Primero guarda tu personaje con correo en Más → Mi perfil, así no pierdes lo que compres');return}
  const t=b.textContent;b.disabled=true;b.textContent='Abriendo pago…';
  try{const r=await httpsCallable(fns,'crearPago')({pack:id});location.href=r.data.url}
@@ -6809,7 +6809,7 @@ function puCv(key,fn){if(PUIMG[key]===undefined){let u='';try{const c=document.c
 // devuelve [dibujo, qué es / para qué sirve]
 function puInfo(v){const k=v.pack||'',it=v.item||k;let pic='',ic='🛒',d='';
  try{
-  if(PUD[k]){ic=PUD[k][0];d=PUD[k][1]}
+  if(PUD[k]){ic=PUD[k][0];d=PUD[k][1];if(/^p\d+$/.test(k)&&v.coins)d='Paquete de monedas: le llegaron '+(v.coins|0).toLocaleString('en-US')+' monedas para gastar dentro del juego.'}
   else if(k==='dragon'){ic='🐉';d='Poder Furia del Dragón: invoca un dragón 8 segundos que quema a todos y lo va curando. El poder más fuerte del juego.'}
   else if(typeof PREM1!=='undefined'&&PREM1[k]){ic=k==='tl_cel'?'🪓⛏️':PREM1[k][0];d=PREM1[k][2]}
   else if(it.startsWith('w_')&&WEAP[it.slice(2)]){const w=it.slice(2),b=(typeof WPREM!=='undefined'&&WPREM[w])?WPREM[w][1]:'';d='Arma de pago: '+WEAP[w][0]+' · daño '+WEAP[w][2]+(b?' · '+b:'')+'. Va directo a su armería.';wIco(w,52);pic=WICO[w]||''}
@@ -9953,3 +9953,10 @@ function dgHpT(h,m){try{const t='❤️ '+Math.max(0,Math.ceil(h))+' / '+Math.ce
 async function tlCelChk(){try{if(TLG||!(S.prem||[]).includes('tl_cel')||!uid)return;const q=await getDocs(query(collection(db,'payments'),where('uid','==',uid),where('pack','==','tl_cel'),limit(5)));q.forEach(d=>{const v=d.data();if(v.status==='paid'&&(v.cents|0)<599)TLG=1})}catch(e){}}
 setTimeout(tlCelChk,6000);setInterval(()=>{if(!TLG&&(S.prem||[]).includes('tl_cel')&&rp().lvl<20)tlCelChk()},600000);
 NEWS.unshift(['2026-12-02','🌟 Herramientas celestiales',['Corregimos su descripción: son mejores que las de diamante (1 golpe menos en diamante y obsidiana, y a veces +1 diamante, obsidiana o mithril), pero no recolectan todo de un golpe.','Ahora cuestan US$5.99 y se activan desde nivel 20. Quien ya las tenía las conserva igual, sin límite de nivel.']]);
+
+// ---- v167: revisión de precios (aprobada por el creador el 2 dic) ----
+// armas de pago ~10% arriba de las mejores gratis de su nivel; armas viejas de la tienda que valían menos que su precio
+{const NW={dragonsw:58,tormenta:110,invierno:62,galaxsw:80,almasw:57,vaciosw:65,martillo:98,trueno:62,plasma:95,confeti:88};for(const k in NW)if(WEAP[k])WEAP[k][2]=NW[k]}
+// la parte gratis del pase ahora trae un huevo raro (nivel 17)
+if(!PASS.f[17])PASS.f[17]='e:1';
+NEWS.unshift(['2026-12-02','💰 Precios revisados',['Los paquetes de monedas ahora dan mucho más por el mismo precio: 4,000 / 12,000 / 26,000 / 70,000.','Armas de pago más fuertes: Espada del Dragón, Martillo de la Tormenta, Arco del Invierno Eterno, Guadaña Galáctica, Espada del Alma y Guadaña del Rey del Vacío.','Mejoradas las armas de la tienda que valían menos que su precio: Martillo del Rey, Bastón del trueno, Rifle de plasma y Cañón de confeti.','Pase de temporada: la parte gratis ahora trae un 🥚 huevo raro en el nivel 17.']]);
