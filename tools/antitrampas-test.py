@@ -1,6 +1,6 @@
 # Prueba las reglas antitrampas (sin publicarlas) con los datos REALES de varios jugadores.
 # Uso en Cloud Shell (dentro de la carpeta del repo, en la rama antitrampas):  python3 tools/antitrampas-test.py [cuantos]
-import json, subprocess, sys, time, urllib.request, datetime
+import json, subprocess, sys, time, urllib.request, datetime, os
 
 P = "ciudad-onlycrash"
 N_PLAYERS = int(sys.argv[1]) if len(sys.argv) > 1 else 40
@@ -28,7 +28,8 @@ def plain(v):
 q = {"structuredQuery": {"from": [{"collectionId": "players"}], "orderBy": [{"field": {"fieldPath": "updated"}, "direction": "DESCENDING"}], "limit": N_PLAYERS}}
 docs = [r["document"] for r in call(B + ":runQuery", q) if "document" in r]
 
-rules = open("firestore.rules").read()
+import os
+rules = open(os.environ.get("REGLAS", "firestore.rules")).read()
 harness = """
     match /__t/{x} {
       allow create: if playerUpdOk(request.resource.data.n, request.resource.data.o);
