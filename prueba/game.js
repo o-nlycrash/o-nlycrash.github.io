@@ -3775,7 +3775,7 @@ function openCraft(tab){tab=tab||'t';const T=[['t','🪓 Herramientas'],['w','�
 
 // ======================= POCIONES EN LA MAZMORRA =======================
 function potButtons(ov){const d=DG;if(!d||d.pb||(d.D&&d.D.duel&&!d.D.gather))return;const ks=Object.keys(POT).filter(k=>have(k)>0);if(!ks.length)return;d.potUsed=0;
- const box=document.createElement('div');box.id='dg-pot';box.style.cssText='position:absolute;left:10px;top:52px;display:flex;flex-direction:row;gap:8px;z-index:3';
+ const box=document.createElement('div');box.id='dg-pot';box.style.cssText='position:absolute;left:50px;top:40px;display:flex;flex-direction:row;gap:8px;z-index:3';
  box.innerHTML=ks.map(k=>'<button data-pt="'+k+'" style="width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(42,29,59,.9);color:#fff;font:800 20px Poppins;position:relative">'+POT[k][0]+'<span style="position:absolute;right:-4px;bottom:-4px;background:var(--gold);color:#1c1328;border-radius:8px;font-size:11px;padding:0 5px">'+have(k)+'</span></button>').join('');
  box.addEventListener('pointerdown',e=>{if(e.target.closest('[data-pt]'))e.stopPropagation()});box.addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;e.preventDefault();e.stopPropagation();usePot(b.dataset.pt,b)});ov.append(box)}
 function usePot(k,b){const d=DG;if(!d||d.state!=='play')return;const mx=hasP('alq_maestro')?5:3;if(d.potUsed>=mx){toast('Máximo '+mx+' pociones por partida');return}if(have(k)<=0)return;
@@ -9766,7 +9766,7 @@ NEWS.unshift(['2026-12-01','📋 Panel de efectos en las peleas',['Arriba a la i
 /* ===================== AVISOS MÁS DISCRETOS + INTERFAZ DE PELEA ORDENADA ===================== */
 (()=>{const st=document.createElement('style');st.textContent=`
 .toast{font-size:13.5px!important;padding:7px 13px!important;background:rgba(28,19,40,.9)!important;color:#ffe9a8!important;border:1px solid rgba(255,201,77,.55);box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;max-width:min(92vw,460px)!important;line-height:1.25}
-body.infight .toast{left:auto!important;right:8px!important;transform:none!important;top:calc(52px + var(--sat,0px))!important;bottom:auto!important;max-width:min(58vw,380px)!important;text-align:right;font-size:12.5px!important;opacity:.95}
+body.infight .toast{left:auto!important;right:8px!important;transform:none!important;top:calc(var(--tTop,52px) + var(--sat,0px))!important;bottom:auto!important;max-width:min(58vw,380px)!important;text-align:right;font-size:12.5px!important;opacity:.95}
 body.infight #dg-msg{font-size:clamp(18px,4.6vw,26px)!important;top:30%!important;opacity:.92}
 #dg .dgb{transition:transform .08s}#dg .dgb:active{transform:scale(.92)}
 #dg .dgk{position:absolute;bottom:-3px;right:-3px;font:800 10px Poppins;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:0 4px}
@@ -9795,14 +9795,55 @@ const CMPHP={roco:1.3,mecaton:1,dvacio:.9,ixara:.7,sombra:.65,aurora:.6,nieve:.6
    if(dc<e.r+22&&!e.stun&&!e.frz)c.hp-=(e.dmg||10)*.9*dt*(tank?.6:1)});
   d.shots.forEach(s=>{if(!s.dead&&Math.hypot(s.x-c.x,s.y-(c.y-20))<s.r+16){c.hp-=s.dmg*(tank?.6:1);s.dead=1}});
   if(c.k==='lumi'&&c.atk>.5)c.hp=Math.min(c.max,c.hp+c.max*.01);
-  if(c.hp<=0){c.hp=0;c.ko=20;d.en.forEach(e=>{if(e._ctg){e.tg=null;e._ctg=0}});msgS('💤 '+CMP[c.k].n.split(',')[0]+' cayó · vuelve en 20 s');d.fx.push({ring:1,x:c.x,y:c.y,t:0,col:'#888'})}}catch(_){}return r}}
+  if(c.hp<=0){c.hp=0;c.ko=1e9;try{cmpHurtSet(c.k)}catch(_){}d.en.forEach(e=>{if(e._ctg){e.tg=null;e._ctg=0}});msgS('🤕 '+CMP[c.k].n.split(',')[0]+' cayó · queda herido');d.fx.push({ring:1,x:c.x,y:c.y,t:0,col:'#888'})}}catch(_){}return r}}
 {const _dd7=dgDraw;dgDraw=function(){const d=DG,c=d&&d.cmp;if(c&&c.ko>0){d.cmp=null;try{_dd7.apply(this,arguments)}finally{d.cmp=c}
-  try{const g=d.g;g.save();g.setTransform(d.sc,0,0,d.sc,d.ox,d.oy);if(d.path)g.translate(0,-d.cy);g.globalAlpha=.45;g.filter='grayscale(1)';g.translate(c.x,c.y);g.rotate(-1.3);cmpDraw(g,c.k,0,0,1.1,0,1,0);g.restore();g.save();g.setTransform(d.sc,0,0,d.sc,d.ox,d.oy);if(d.path)g.translate(0,-d.cy);g.font='700 12px Poppins';g.textAlign='center';g.fillStyle='#ccc';g.fillText('💤 '+Math.ceil(c.ko)+'s',c.x,c.y-30);g.restore()}catch(_){}return}
+  try{const g=d.g;g.save();g.setTransform(d.sc,0,0,d.sc,d.ox,d.oy);if(d.path)g.translate(0,-d.cy);g.globalAlpha=.45;g.filter='grayscale(1)';g.translate(c.x,c.y);g.rotate(-1.3);cmpDraw(g,c.k,0,0,1.1,0,1,0);g.restore();g.save();g.setTransform(d.sc,0,0,d.sc,d.ox,d.oy);if(d.path)g.translate(0,-d.cy);g.font='700 12px Poppins';g.textAlign='center';g.fillStyle='#ccc';g.fillText('🤕 herido',c.x,c.y-30);g.restore()}catch(_){}return}
  _dd7.apply(this,arguments);try{if(!c||!c.max)return;const g=d.g;g.save();g.setTransform(d.sc,0,0,d.sc,d.ox,d.oy);if(d.path)g.translate(0,-d.cy);const w=40,y=c.y+18;g.fillStyle='rgba(0,0,0,.55)';g.fillRect(c.x-w/2,y,w,5);g.fillStyle=c.hp/c.max>.4?'#5fe0b5':'#ff5d5d';g.fillRect(c.x-w/2,y,w*Math.max(0,c.hp/c.max),5);g.restore()}catch(_){}}}
 // el panel de efectos también muestra la vida del acompañante
-{const _bl=bfList;bfList=function(){const o=_bl.apply(this,arguments);try{const d=DG,c=d&&d.cmp;if(c&&c.max){const i=o.findIndex(b=>b[2]==='pelea contigo');const txt=c.ko>0?'💤 cae · vuelve en '+Math.ceil(c.ko)+'s':'❤️ '+Math.round(c.hp)+'/'+c.max;if(i>=0){o[i]=[o[i][0],o[i][1],txt,c.ko>0?0:1]}}}catch(_){}return o}}
-NEWS.unshift(['2026-12-01','🧩 Pelea más clara',['Los avisos ahora son más chicos y discretos; en las peleas salen arriba a la derecha sin tapar el centro.','Los botones de pelea se acomodan solos al tamaño de tu pantalla (en compu con las teclas: Espacio, Shift, 1-2-3, Q).','Arreglado: no te dejaba equipar 3 poderes (algunas compras ocupaban un espacio sin ser poder).','Los acompañantes ahora tienen vida: los monstruos también los atacan (Roco los atrae). Si cae, vuelve en 20 s.']]);
+{const _bl=bfList;bfList=function(){const o=_bl.apply(this,arguments);try{const d=DG,c=d&&d.cmp;if(c&&c.max){const i=o.findIndex(b=>b[2]==='pelea contigo');const txt=c.ko>0?'🤕 herido · fuera de esta pelea':'❤️ '+Math.round(c.hp)+'/'+c.max;if(i>=0){o[i]=[o[i][0],o[i][1],txt,c.ko>0?0:1]}}}catch(_){}return o}}
+NEWS.unshift(['2026-12-01','🧩 Pelea más clara',['Los avisos ahora son más chicos y discretos; en las peleas salen arriba a la derecha sin tapar el centro.','Los botones de pelea se acomodan solos al tamaño de tu pantalla (en compu con las teclas: Espacio, Shift, 1-2-3, Q).','Arreglado: no te dejaba equipar 3 poderes (algunas compras ocupaban un espacio sin ser poder).','Los acompañantes ahora tienen vida: los monstruos también los atacan (Roco los atrae). Si cae, queda herido.']]);
 // arreglo: algunas compras (estelas, impulsos) se metían en los espacios de poderes y no dejaban equipar 3
 {const _srE=startRun;startRun=function(D){try{const r=rp();r.eq=(r.eq||[]).filter(k=>POW[k]&&hasPow(k)).slice(0,3)}catch(_){}return _srE.apply(this,arguments)}}
 setTimeout(()=>{try{const r=rp();const e=(r.eq||[]).filter(k=>POW[k]);if(e.length!==(r.eq||[]).length){r.eq=e;scheduleSave()}}catch(_){}},8000);
 NEWS.unshift(['2026-12-01','🛠️ Arreglado: 3 poderes',['Algunas compras (estelas, impulsos de XP) ocupaban un espacio de poder y no te dejaban equipar los 3. Ya puedes llevar 3 poderes.']]);
+NEWS.unshift(['2026-12-01','🧪 Arreglado: pociones',['En la mazmorra los botones de pociones quedaban encima del 🐞 de reportar. Ahora van a su lado.']]);
+/* ===================== ENERGÍA DE ACOMPAÑANTES Y HOSPITAL (prueba) ===================== */
+const CMPE_MAX=5,CMPE_REG=30*60e3,CMPH_T={roco:12*60e3,lumi:12*60e3};
+function cmpEn(k){const c=cmpS();c.en=Object.assign({},c.en||{});const now=Date.now();let o=Object.assign({n:CMPE_MAX,t:now},c.en[k]||{});
+ if(o.n<CMPE_MAX){const g=Math.floor((now-o.t)/CMPE_REG);if(g>0){o.n=Math.min(CMPE_MAX,o.n+g);o.t=o.n>=CMPE_MAX?now:o.t+g*CMPE_REG}}else o.t=now;c.en[k]=o;return o}
+function cmpEnNext(k){const o=cmpEn(k);return o.n>=CMPE_MAX?0:Math.max(0,CMPE_REG-(Date.now()-o.t))}
+function cmpHurt(k){const h=+((cmpS().hu||{})[k])||0;return Math.max(0,h-Date.now())}
+function cmpHurtSet(k){const c=cmpS();c.hu=Object.assign({},c.hu||{},{[k]:Date.now()+(CMPH_T[k]||20*60e3)});scheduleSave()}
+const hospCost=()=>{const L=(rp().lvl|0)||1;return Math.max(100,Math.round((27*L-120)/10)*10)};
+const hospEnCost=n=>Math.max(50,Math.round(hospCost()*.15*n/10)*10);
+const mmss=ms=>{const m=Math.ceil(ms/60e3);return m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'};
+const cmpEnBar=n=>'⚡'.repeat(n)+'<span style="opacity:.25">'+'⚡'.repeat(CMPE_MAX-n)+'</span>';
+function cmpStat(k,inH){const h=cmpHurt(k),o=cmpEn(k);return '<div style="font-size:12px;margin:2px 0">'+(h?'🤕 <b>Herido</b> · se cura solo en '+mmss(h)+(inH?'':' (o en el 🏥 Hospital)'):cmpEnBar(o.n)+(o.n<CMPE_MAX?' <span class="soft">+1 en '+mmss(cmpEnNext(k))+'</span>':''))+'</div>'}
+// al entrar a pelear: si está herido o sin energía no sale; si sale, gasta 1 ⚡
+{const _srH=startRun;startRun=function(D){const r=_srH.apply(this,arguments);try{const d=DG;if(d&&d.cmp&&d.D===D){const k=d.cmp.k,C=CMP[k],nm=C.ic+' '+C.n.split(',')[0];const h=cmpHurt(k),o=cmpEn(k);
+  if(h){d.cmp=null;d.cmpOff=[C.ic,C.n.split(',')[0],'🤕 herido · '+mmss(h)];setTimeout(()=>toast(nm+' está herido: se cura en '+mmss(h)+' o al instante en el 🏥 Hospital'),600)}
+  else if(o.n<=0){d.cmp=null;d.cmpOff=[C.ic,C.n.split(',')[0],'⚡ sin energía · '+mmss(cmpEnNext(k))];setTimeout(()=>toast(nm+' no tiene energía: +1 ⚡ en '+mmss(cmpEnNext(k))+' (o recárgala en el 🏥 Hospital)'),600)}
+  else{const c=cmpS();if(o.n>=CMPE_MAX)o.t=Date.now();o.n--;c.en[k]=o;scheduleSave()}}}catch(_){}return r}}
+{const _blH=bfList;bfList=function(){const o=_blH.apply(this,arguments);try{const d=DG;if(d&&!d.cmp&&d.cmpOff)o.push([d.cmpOff[0],d.cmpOff[1],d.cmpOff[2],0]);else if(d&&d.cmp&&!(d.cmp.ko>0)){const i=o.findIndex(b=>b[0]===CMP[d.cmp.k].ic&&/❤️/.test(b[2]));if(i>=0)o[i][2]+=' · '+'⚡'+cmpEn(d.cmp.k).n}}catch(_){}return o}}
+// 🏥 Hospital: clínica de acompañantes
+function openHospital(){const S0=cmpS(),own=Object.keys(CMP).filter(cmpHas);const hc=hospCost();
+ open('<span class="tag">🏥 HOSPITAL</span><h2 style="margin-top:8px">Clínica de acompañantes</h2><p class="soft" style="font-size:13px">Cada acompañante tiene '+CMPE_MAX+' ⚡: cada mazmorra o pelea gasta 1 y se recarga sola (+1 cada 30 min). Si cae en una pelea queda 🤕 herido: se cura solo esperando (Roco y Lumi más rápido) o aquí al instante.</p><div id="hp-l">'
+  +(own.length?own.map(k=>{const C=CMP[k],h=cmpHurt(k),o=cmpEn(k),miss=CMPE_MAX-o.n;
+   return '<div class="rk" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center'+(S0.eq===k?';border:2px solid var(--gold)':'')+'"><div><b>'+C.ic+' '+C.n.split(',')[0]+'</b>'+cmpStat(k,1)+'</div><div style="display:flex;flex-direction:column;gap:4px">'
+    +(h?'<button class="btn" data-hh="'+k+'" style="min-height:38px;font-size:13px">💉 Curar · '+hc.toLocaleString('es-MX')+' 🪙</button>':'')
+    +(miss>0?'<button class="btn alt" data-he="'+k+'" style="min-height:38px;font-size:13px">⚡ Recargar · '+hospEnCost(miss).toLocaleString('es-MX')+' 🪙</button>':'')
+    +(!h&&!miss?'<span class="soft" style="font-size:12px">✅ Listo</span>':'')+'</div></div>'}).join(''):'<p class="soft">Aún no tienes acompañantes. Consíguelos en Mazmorras → 🛡️ Acompañantes.</p>')
+  +'</div><button class="btn alt" id="hp-doc" style="width:100%;margin-top:8px">🩺 Vocación de doctor</button>');
+ $('#hp-doc').onclick=()=>{window.__hospDoc=1;go('hospital')};
+ $('#hp-l').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.hh){const k=b.dataset.hh;const ok=await buy(hospCost(),()=>{const c=cmpS();c.hu=Object.assign({},c.hu||{});delete c.hu[k]},'💚 '+CMP[k].n.split(',')[0]+' está como nuevo');if(ok)openHospital();return}
+  if(b.dataset.he){const k=b.dataset.he,miss=CMPE_MAX-cmpEn(k).n;const ok=await buy(hospEnCost(miss),()=>{const c=cmpS();c.en=Object.assign({},c.en||{},{[k]:{n:CMPE_MAX,t:Date.now()}})},'⚡ '+CMP[k].n.split(',')[0]+' con energía llena');if(ok)openHospital()}}}
+{const _goH=go;go=function(k){if(k==='hospital'&&!window.__hospDoc&&Object.keys(CMP).some(cmpHas)){openHospital();return}window.__hospDoc=0;return _goH(k)}}
+// tienda de acompañantes: energía/estado de cada uno y atajo al hospital
+{const _ocH=openCmp;openCmp=function(){const r=_ocH.apply(this,arguments);try{const l=$('#cm-l');if(!l)return r;l.querySelectorAll('.rk').forEach(rk=>{const cv=rk.querySelector('canvas[data-cv]');const k=cv&&cv.dataset.cv;if(!k||!cmpHas(k))return;const b=rk.querySelector('b');if(b)b.insertAdjacentHTML('afterend',cmpStat(k))});
+ const w=document.createElement('div');w.style.cssText='display:flex;gap:8px;align-items:center;margin:6px 0';w.innerHTML='<span class="soft" style="font-size:12px;flex:1">Cada pelea gasta 1 ⚡. Si cae queda 🤕 herido.</span><button class="btn alt" id="cm-hosp" style="min-height:36px;font-size:12.5px">🏥 Hospital</button>';l.before(w);$('#cm-hosp').onclick=()=>{close(true);setTimeout(openHospital,60)}}catch(_){}return r}}
+{const _geH=guideExtra;guideExtra=function(tab,R,lootN){let h=_geH(tab,R,lootN);if(tab==='inicio'||tab==='mazmorras'||tab==='ciudad')h+=R('🏥','Energía y Hospital de acompañantes','Cada acompañante tiene 5 ⚡: cada mazmorra o pelea gasta 1 y se recarga sola (+1 cada 30 min). Tienen vida: si cae en una pelea, queda fuera hasta el final y sale 🤕 herido (se cura solo en 20 min; Roco y Lumi en 12). En el 🏥 Hospital de la ciudad lo curas al instante o le recargas la energía con monedas (más caro a más nivel). Nunca se pierde.');return h}}
+NEWS.unshift(['2026-12-01','🏥 Energía y Hospital de acompañantes',['Cada acompañante tiene 5 ⚡: cada pelea gasta 1 y se recarga sola (+1 cada 30 min).','Si cae en la pelea ya no revive: queda fuera hasta el final y sale 🤕 herido.','Se cura solo esperando 20 min (Roco y Lumi 12), o al instante en el 🏥 Hospital de la ciudad con monedas. Ahí también recargas su energía.']]);
+// avisos en pelea: si las pociones no dejan espacio arriba, bajan bajo el panel de efectos
+setInterval(()=>{try{const d=DG;if(!d||!d.ov)return;const W=innerWidth,pt=d.ov.querySelector('#dg-pot'),bf=d.ov.querySelector('#dg-bf');const pr=pt?pt.getBoundingClientRect().right:50;let top=52;
+ if(W-pr-16<Math.min(.58*W,230)){const b=bf?bf.getBoundingClientRect():null;top=Math.round((b&&b.height?b.bottom:96)+6)}document.body.style.setProperty('--tTop',top+'px')}catch(_){}},800);
