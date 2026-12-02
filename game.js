@@ -953,7 +953,7 @@ function openPet(){if(!S.pet){open('<span class="tag">ADOPTAR</span><h2 style="m
  $('#p-home').onclick=()=>openHouse(uid,S.name)}
 
 /* ================= GIMNASIO ================= */
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>new Date(Date.now()).toISOString().slice(0,10);
 const maxEnergy=()=>5+(has('alas')?2:0);
 function refillEnergy(){if(S.eday!==today()){S.eday=today();S.energy=maxEnergy()}}
 function openGym(){refillEnergy();open('<span class="tag">GIMNASIO</span><h2 style="margin-top:8px">Entrena tus habilidades</h2><p class="soft">Energía de hoy: <b>'+S.energy+'/'+maxEnergy()+'</b>. Se recarga cada día. Tus habilidades te ayudan en los penales.</p><div class="rk" id="gs"></div>'
@@ -1903,8 +1903,8 @@ function musTickDungeon(boss){const spb=60/(boss?118:72)/2;while(musNext<ac.curr
 /* ======================= NIVEL (hasta 100) Y XP ======================= */
 const MAXLV=100;
 function addXP(n,quiet){n=Math.round(n*(evOn('doblexp')?2:1)*liveMul('xp')*(boostOn()?2:1)*(vipOn()?1.1:1)*compXP()*wXP()*relXP()*(1+bBon('xp'))*socXP()*eqXP());if(n<=0)return 0;try{budXP(n)}catch(e){}const r=rp();if(r.lvl>=MAXLV){r.xp=0;hud();return n}
- r.xp+=n;let ups=0;while(r.lvl<MAXLV&&r.xp>=xpNeed(r.lvl)&&ups<1){r.xp-=xpNeed(r.lvl);r.lvl++;r.sp+=3;ups++}if(r.lvl>=MAXLV)r.xp=0;else if(r.xp>=xpNeed(r.lvl)*.3&&ups)r.xp=Math.floor(xpNeed(r.lvl)*.3);else if(r.xp>=xpNeed(r.lvl))r.xp=xpNeed(r.lvl)-1;
- if(ups){try{lvlFx(r.lvl)}catch(e){}if(!quiet){coin();setTimeout(coin,180);toast('⬆️ ¡Subiste a nivel '+r.lvl+'! +'+ups*3+' puntos de habilidad')}}hud();scheduleSave();return n}
+ r.xp+=n;let ups=0,capd=0;while(r.lvl<MAXLV&&r.xp>=xpNeed(r.lvl)&&ups<1){const dy=DAYN(),lc=(r.ld===dy?(r.lc|0):0)+1;if(lc>(r.lvl+1<=40?40:12)){capd=1;break}r.xp-=xpNeed(r.lvl);r.lvl++;r.sp+=3;ups++;r.ld=dy;r.lc=lc}if(r.lvl>=MAXLV)r.xp=0;else if(r.xp>=xpNeed(r.lvl)*.3&&ups)r.xp=Math.floor(xpNeed(r.lvl)*.3);else if(r.xp>=xpNeed(r.lvl))r.xp=xpNeed(r.lvl)-1;
+ if(capd){r.xp=Math.min(r.xp,xpNeed(r.lvl)-1);if(!addXP._cap||addXP._cap!==DAYN()){addXP._cap=DAYN();toast('⏳ Llegaste al tope de niveles de hoy. Mañana sigues subiendo (tu XP se queda guardada en la barra).')}}if(ups){try{lvlFx(r.lvl)}catch(e){}if(!quiet){coin();setTimeout(coin,180);toast('⬆️ ¡Subiste a nivel '+r.lvl+'! +'+ups*3+' puntos de habilidad')}}hud();scheduleSave();return n}
 function xpBar(){const el=$('#xpb');if(!el)return;const r=rp(),need=xpNeed(r.lvl),k=r.lvl>=MAXLV?1:r.xp/need;el.querySelector('i').style.width=Math.round(k*100)+'%';el.querySelector('b').textContent=r.lvl>=MAXLV?'Nv '+MAXLV+' MÁX':'Nv '+r.lvl;el.querySelector('span').textContent=r.lvl>=MAXLV?'¡Nivel máximo!':r.xp+' / '+need+' XP'}
 const ST=()=>S.st||(S.st={});
 function stAdd(k,v){const s=Object.assign({},ST());s[k]=(s[k]||0)+v;S.st=s;if(k==='w')passAdd(20*v);else if(k==='wb')passAdd(100*v)}
@@ -4419,8 +4419,8 @@ setInterval(()=>{try{if(!registered||mode!=='city'||DG||FUT||M.classList.contain
  $('#rc-d').onclick=()=>openDaily();if($('#rc-x'))$('#rc-x').onclick=openXmas}catch(e){}},5000);
 
 // ---------- NAVIDAD (todo diciembre) ----------
-const isXmas=()=>window.__xmas??(new Date().getMonth()===11);
-const xmDay=()=>window.__xday??new Date().getDate();
+const isXmas=()=>window.__xmas??(new Date(Date.now()).getMonth()===11);
+const xmDay=()=>window.__xday??new Date(Date.now()).getDate();
 const XREW=d=>d===25?['🎁 Huevo legendario + 3,000 monedas','egg',3,3000]:d===1?['🎅 Gorro navideño (para siempre)','hat',0,200]:d%7===0?['🥚 Huevo épico','egg',2,300]:d%5===0?['💎 2 diamantes','mat','diamante',2]:d%3===0?['🥚 Huevo raro','egg',1,150]:d%2===0?['🧪 3 pociones de vida','mat','p_vida',3]:['🪙 Monedas',null,0,250+d*20];
 function xmClaim(d){const g=PG(),N=Object.assign({d:[]},g.nav||{});if(N.d.includes(d)||d!==xmDay())return;const r=XREW(d);N.d=N.d.concat([d]);
  if(r[1]==='hat'){N.g=1;N.on=1}if(r[1]==='egg')eggGive(r[2]);if(r[1]==='mat'){const L=Object.assign({},S.loot||{});L[r[2]]=(L[r[2]]|0)+r[3];S.loot=L}
@@ -6726,7 +6726,7 @@ async function voteCheck(){const E=EVENT;if(!E||!uid||!registered)return null;if
 function voteNudge(){if(VNUD.done)return;const E=EVENT;if(!E||!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||MUST.on)return;
  let tuto=0,cap1=0;try{tuto=+localStorage.getItem('oc_tuto')||0;cap1=localStorage.getItem('oc_cap1')?1:0}catch(e){}
  if((!tuto&&rp().lvl<=3)||!cap1)return;// primero el tutorial y la bienvenida del Capítulo 1
- const key='oc_vn_d'+E.day,today=new Date().toDateString();let last='';try{last=localStorage.getItem(key)||''}catch(e){}
+ const key='oc_vn_d'+E.day,today=new Date(Date.now()).toDateString();let last='';try{last=localStorage.getItem(key)||''}catch(e){}
  if(Date.now()-VNUD.chk<20000)return;VNUD.chk=Date.now();
  voteCheck().then(ok=>{if(ok!==false){if(ok)VNUD.done=true;return}
   if(last===today){VNUD.done=true;return}// ya se la mostramos hoy: solo queda el ❗ en el Ayuntamiento
