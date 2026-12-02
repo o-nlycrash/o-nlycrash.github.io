@@ -14,10 +14,10 @@ const STRIPE_KEY = defineSecret("STRIPE_SECRET_KEY");
 
 // Mismos paquetes que en game.js (el precio real lo decide SIEMPRE el servidor)
 const PACKS = {
-  p399:  { coins: 2500,  cents: 399,  name: "2,500 monedas" },
-  p999:  { coins: 7000,  cents: 999,  name: "7,000 monedas" },
-  p1999: { coins: 15500, cents: 1999, name: "15,500 monedas" },
-  p4999: { coins: 42000, cents: 4999, name: "42,000 monedas" },
+  p399:  { coins: 4000,  cents: 399,  name: "4,000 monedas" },
+  p999:  { coins: 12000, cents: 999,  name: "12,000 monedas" },
+  p1999: { coins: 26000, cents: 1999, name: "26,000 monedas" },
+  p4999: { coins: 70000, cents: 4999, name: "70,000 monedas" },
   // poderes premium: se pagan una sola vez y quedan en players/{uid}.prem
   dragon: { coins: 0, cents: 699, name: "Poder: Furia del Dragón", item: "dragon" },
   pase1: { coins: 0, cents: 499, name: "Pase de temporada 1 (Neón)", item: "pase1" },
