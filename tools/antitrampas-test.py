@@ -64,6 +64,16 @@ for d in docs:
     N = cp(O); st = dict(N.get("st", {})); st["k"] = int(st.get("k", 0)) + 45; st["b"] = int(st.get("b", 0)) + 1; st["d"] = int(st.get("d", 0)) + 1
     N["st"] = st; N["pxp"] = min(99999, int(O.get("pxp", 0)) + 900); N["rpg"]["xp"] = r.get("xp", 0) + 30
     add(nm + " partida", uid, N, O, "ALLOW")
+    # 1b) partida completa: monstruos, jefe, pase, botín, monedas y sube de nivel, todo en un guardado
+    if lv < 100:
+        N = cp(O); st = dict(N.get("st", {})); st["k"] = int(st.get("k", 0)) + 45; st["b"] = int(st.get("b", 0)) + 3; N["st"] = st
+        N["pxp"] = min(99999, int(O.get("pxp", 0)) + 900); N["loot"] = dict(N.get("loot", {})); N["loot"]["moco"] = int(N["loot"].get("moco", 0)) + 3
+        N["rpg"]["lvl"] = lv + 1; N["rpg"]["sp"] = r.get("sp", 0) + 3; N["rpg"]["xp"] = 5
+        N["rpg"]["ld"] = TODAY; N["rpg"]["lc"] = (r.get("lc", 0) if r.get("ld") == TODAY else 0) + 1
+        if N["rpg"]["lc"] <= (40 if lv + 1 <= 40 else 12):
+            N["coins"] = O.get("coins", 0) + 50; N["cearn"] = O.get("cearn", 0) + 50 if O.get("cday") == TODAY else 50; N["cday"] = TODAY
+            if O.get("cday") != TODAY: N["cov"] = 0; N["crew"] = 0
+            add(nm + " todo-junto", uid, N, O, "ALLOW")
     # 2) sube 1 nivel con el juego nuevo (día y contador)
     if lv < 100:
         N = cp(O); N["rpg"]["lvl"] = lv + 1; N["rpg"]["sp"] = r.get("sp", 0) + 3; N["rpg"]["xp"] = 5

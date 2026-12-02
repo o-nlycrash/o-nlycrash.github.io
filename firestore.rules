@@ -191,14 +191,12 @@ service cloud.firestore {
     function stOk(n, o) {
       let a = n.st;
       let b = o.get('st', {});
-      let el = request.time.toMillis() - o.updated.toMillis();
+      let m = (request.time.toMillis() - o.updated.toMillis()) / 250 + 80;
       return a is map && a.size() <= 16 && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d','ar','pv','zi','pa','ap','inv'])
-        && inc(a, b, 'k', 80 + el / 250) && inc(a, b, 'b', 4 + el / 60000) && inc(a, b, 'wb', 3 + el / 60000)
-        && inc(a, b, 'w', 10 + el / 20000) && inc(a, b, 'c', 10 + el / 20000) && inc(a, b, 'fw', 10 + el / 20000)
-        && inc(a, b, 'd', 10 + el / 20000) && inc(a, b, 'ar', 10 + el / 20000) && inc(a, b, 'pv', 10 + el / 20000)
-        && inc(a, b, 'pa', 10 + el / 20000) && inc(a, b, 'ap', 10 + el / 20000) && inc(a, b, 'inv', 4 + el / 300000)
-        && inc(a, b, 'tw', 30 + el / 5000) && inc(a, b, 'tr', 10 + el / 30000) && inc(a, b, 'zi', 20 + el / 10000);
+        && stK(a.get('k', 0) - b.get('k', 0), m) && stK(a.get('b', 0) - b.get('b', 0), m / 30) && stK(a.get('w', 0) - b.get('w', 0), m / 20)
+        && stK(a.get('tw', 0) - b.get('tw', 0), m / 4) && stK(a.get('wb', 0) - b.get('wb', 0), m / 60);
     }
+    function stK(d, m) { return d >= 0 && d <= m; }
 
 
     function extras2Ok(n, o, ak) {
