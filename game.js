@@ -9372,3 +9372,10 @@ function dRecPick(NORM,L){const ok=NORM.filter(([d])=>(d.lvl||1)<=L).sort((a,b)=
  return pend.pop()||fit.filter(([d])=>(d.lvl||1)>=L-8).pop()||ok.find(([d])=>!bzHas(d.id))||ok[0]}
 {const _rd=recDung;recDung=function(){try{const L=rp().lvl,N=DUNG.filter(d=>!d.raid&&!d.hard&&!d.waves&&!d.horror&&!d.gather&&!d.duel&&!d.world&&!d.dlc).map(d=>[d,0]);const r=dRecPick(N,L);if(r)return r[0]}catch(_){}return _rd()}}
 NEWS.unshift(['2026-12-01','⭐ Mazmorra recomendada más lista',['La ⭐ RECOMENDADA ahora va con tu nivel y tu poder: la más alta que aguantas y que todavía no has vencido (antes te mandaba a la más baja pendiente).']]);
+
+/* ===== Dificultad +35% desde nivel 10 (monstruos, jefes y poder recomendado suben juntos) ===== */
+const DIF10=1.35;
+{const _rp=recPow;recPow=function(L,hard){const v=_rp(L,hard);return (L|0)>=10?Math.round(v*DIF10):v}}
+{const _ae2=addEnemy;addEnemy=function(k,x,y,sc,ce){const r=_ae2(k,x,y,sc,ce);try{const D=DG&&DG.D;if(D&&(D.lvl|0)>=10&&!D.duel&&!DG.pb&&!D.gather){const e=DG.en[DG.en.length-1];if(e&&!e._d10){e._d10=1;e.hp*=DIF10;e.max*=DIF10;e.dmg*=DIF10}}}catch(_){}return r}}
+NEWS.unshift(['2026-12-01','⚔️ Peleas más retadoras (nivel 10+)',['Desde nivel 10, los monstruos y jefes de mazmorras, mundos, historia y raid tienen 35% más vida y daño, y el ⚡ poder recomendado sube igual (por ejemplo, nivel 20: 144 → 195).','Si vas en verde, puedes con ellos; en amarillo o rojo, mejora tu arma y armadura o ve en grupo. Los niveles 1 a 9 siguen igual para aprender tranquilo.']]);
+{const _ge20=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge20(tab,R,lootN);if(tab==='inicio'||tab==='mazmorras')h+=R('⚡','Poder recomendado','Cada mazmorra, zona y jefe dice el ⚡ poder que necesitas. Verde: puedes con ellos. Amarillo/naranja: difícil. Rojo: casi imposible (te pegan más fuerte y les haces menos daño). Sube tu poder con mejor arma y armadura, mejorándolas en el Taller y la Forja, con tus puntos de habilidad, o ve en grupo (en grupo se suma el poder).');return h}}
