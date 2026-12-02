@@ -30,3 +30,14 @@ for u, L in seen.items():
         print("PAGÓ:", u[:8], L, "| nick:", plain(p.get("name", {"stringValue": "?"})), "| paid:", plain(p.get("paid", {"integerValue": "0"})), "| paidSeen:", plain(p.get("paidSeen", {"integerValue": "0"})), "| prem:", plain(p.get("prem", {"arrayValue": {}})), "| updated:", p.get("updated", {}).get("timestampValue"))
     except Exception as e:
         print("PAGÓ:", u, L, "(no se pudo leer el jugador)", e)
+# --add: pone en el cartel a los que pagaron y todavía no salen (menos el creador)
+import sys, datetime
+if "--add" in sys.argv:
+    ya = {d["name"].split("/")[-1] for d in g}
+    for u in seen:
+        if not u or u in ya or u.startswith("BqVlkuZv"): continue
+        p = call(B + "/players/" + u)["fields"]; n = plain(p.get("name", {"stringValue": ""}))
+        if not n: continue
+        body = {"fields": {"n": {"stringValue": n}, "t": {"timestampValue": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")}}}
+        urllib.request.urlopen(urllib.request.Request(B + "/gracias/" + u, data=json.dumps(body).encode(), headers=H, method="PATCH"))
+        print("AGREGADO AL CARTEL:", n)
