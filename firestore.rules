@@ -433,6 +433,14 @@ service cloud.firestore {
     match /bugpagos/{id} {
       allow read, create: if signedIn() && request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03';
     }
+    // embudo de nuevos: solo pasos y minutos (sin datos personales); lo lee solo el creador desde el servidor
+    match /embudo/{u} {
+      allow read: if false;
+      allow create, update: if request.auth != null && request.auth.uid == u
+        && request.resource.data.keys().hasOnly(['t0','v','s'])
+        && request.resource.data.s is map && request.resource.data.s.size() <= 60
+        && request.resource.data.t0 is int && request.resource.data.v is int;
+    }
     match /reportes/{id} {
       allow create: if signedIn() && request.resource.data.u == request.auth.uid
         && request.resource.data.keys().hasOnly(['u','n','tipo','txt','img','info','obj','on','msgs','t'])
