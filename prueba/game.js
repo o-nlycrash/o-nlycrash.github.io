@@ -2377,7 +2377,7 @@ const jlvlOf=(jx,j)=>Math.min(30,Math.floor(Math.sqrt(((jx||{})[j]||0)/40))+1);
 
 /* ======================= MÁS ACCESORIOS ======================= */
 ACC.push(['gorrofiesta','Gorro de fiesta',300,''],['antenas','Antenas brillantes',380,''],['gafascorazon','Lentes de corazón',420,''],['bufanda','Bufanda',450,''],
- ['ninja','Máscara ninja',650,''],['bruja','Sombrero de bruja',900,''],['gorrapirata','Sombrero pirata',1100,''],['tiara','Tiara de cristal',1200,''],['vikingo','Casco vikingo',1600,'']);
+ ['ninja','Máscara ninja',650,''],['bruja','Sombrero de bruja',900,''],['gorrapirata','Sombrero pirata',1100,''],['tiara','Tiara de cristal',1200,''],['vikingo','Casco de jarl vikingo',1600,'']);
 function drawAccX(c,A,hy,ex,dir,t,hc){
  const shine=(x,y,r)=>{c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(x,y,r,r*.45,-.5,0,7);c.fill()};
  if(A==='gorrofiesta'){const g=c.createLinearGradient(-9,hy-12,9,hy-34);g.addColorStop(0,'#ff4fd8');g.addColorStop(1,'#59a7ff');c.fillStyle=g;c.beginPath();c.moveTo(-9,hy-10);c.lineTo(9,hy-10);c.lineTo(2,hy-34);c.closePath();c.fill();
