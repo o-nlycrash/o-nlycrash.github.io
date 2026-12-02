@@ -2480,14 +2480,14 @@ function drawFurnX(g,k,px,py,pw,ph,t){const R=(x,y,w,h,r,col)=>{g.fillStyle=col;
 const PANTS=['#2b2236','#3b5bdb','#6b4a36','#5a5f6e','#2f7d4a','#c93a3a','#f4f0ea','#ff7aa8'];
 // [id, nombre, precio, camisa, pantalón, descripción]
 const SKINS=[
- ['sk_zombie','Zombie',2500,'#6f8f5a','#4a3b2e','Ropa rota y piel verdosa'],
- ['sk_ninja','Ninja',3000,'#22202e','#22202e','Traje negro con cinta roja'],
- ['sk_pirata','Pirata',3200,'#f4f0ea','#6b4a36','Camisa a rayas, faja y sombrero'],
- ['sk_princesa','Princesa',3500,'#ff9bd2','#ff6fb8','Vestido rosa con tiara'],
- ['sk_astronauta','Astronauta',4500,'#eef2f8','#d9dee8','Traje espacial con casco'],
- ['sk_dino','Dinosaurio',5500,'#4caf6a','#3f9a5a','Disfraz completo con cola'],
- ['sk_robot','Robot',6500,'#9aa6b8','#7d8798','Armadura metálica con luces'],
- ['sk_heroe','Superhéroe',8000,'#2f6fd8','#2f6fd8','Traje con capa y emblema']];
+ ['sk_zombie','Zombie',15000,'#6f8f5a','#4a3b2e','Ropa rota y piel verdosa'],
+ ['sk_ninja','Ninja',18000,'#22202e','#22202e','Traje negro con cinta roja'],
+ ['sk_pirata','Pirata',20000,'#f4f0ea','#6b4a36','Camisa a rayas, faja y sombrero'],
+ ['sk_princesa','Princesa',22000,'#ff9bd2','#ff6fb8','Vestido rosa con tiara'],
+ ['sk_astronauta','Astronauta',28000,'#eef2f8','#d9dee8','Traje espacial con casco'],
+ ['sk_dino','Dinosaurio',35000,'#4caf6a','#3f9a5a','Disfraz completo con cola'],
+ ['sk_robot','Robot',42000,'#9aa6b8','#7d8798','Armadura metálica con luces'],
+ ['sk_heroe','Superhéroe',50000,'#2f6fd8','#2f6fd8','Traje con capa y emblema']];
 const SKM=Object.fromEntries(SKINS.map(s=>[s[0],s]));
 function skinBack(c,sk,t,by,dir){
  if(sk==='sk_heroe'){c.fillStyle='#d6283c';c.beginPath();c.moveTo(-11,-33+by);c.lineTo(11,-33+by);c.lineTo(16+Math.sin(t*5)*2,-1);c.lineTo(-16,-1);c.closePath();c.fill()}
@@ -4780,7 +4780,7 @@ function openWorlds(){const open0=styI('vacio')>=4;
    '<div style="display:flex;gap:4px;margin-top:4px">'+[1,2,3,4].map(z=>'<span class="tag" style="font-size:10px;background:'+(st>=z?'#5fe0b5':'rgba(255,255,255,.1)')+';color:'+(st>=z?'#1c1328':'var(--ink)')+'">'+(z<4?'Zona '+z:'👑 Guardián')+'</span>').join('')+'</div></div>'+
    (ok?'<button class="btn" data-w="'+w.id+'" style="min-height:44px;padding:4px 14px">'+(wdDone(w.id)?'Volver':'Entrar')+'</button>':'')+'</div></div>'}).join(''));
  document.querySelectorAll('#modal [data-w]').forEach(b=>b.onclick=()=>{const w=WN(b.dataset.w),st=wdSt(w.id);
-  open('<span class="tag">'+w.ic+' '+w.n.toUpperCase()+'</span><p style="font-size:14px">'+esc(w.story)+'</p><div class="rk">'+[1,2,3,4].map(z=>{const D=DUNG.find(d=>d.id==='w_'+w.id+'_'+z),can=z<=st+1;return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center;opacity:'+(can?1:.5)+'"><span><b>'+(z<4?'Zona '+z:'👑 Guardián: '+EN[w.g[0]].n)+(st>=z?' ✅':'')+'</b><div class="soft" style="font-size:12px">Nivel '+D.lvl+'+ · suelta '+w.mat[1]+(z===4?' y el Sello del portal':'')+'</div></span><button class="btn" data-z="'+z+'" '+(can?'':'disabled')+' style="min-height:42px;padding:4px 14px">'+(can?'Entrar':'🔒')+'</button></div>'}).join('')+'</div>'+(wdDone(w.id)?'<div class="lbl" style="color:#ff5d7a">💀 Modo Pesadilla</div><div class="rk" style="border:2px solid #ff2a4a">'+[1,2,3,4].map(z=>{const D=DUNG.find(d=>d.id==='w_'+w.id+'_'+z+'p'),can=z<=pesSt(w.id)+1;return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center;opacity:'+(can?1:.5)+'"><span><b>'+(z<4?'Zona '+z:'👑 Guardián')+(pesSt(w.id)>=z?' ✅':'')+'</b><div class="soft" style="font-size:12px">Nivel '+D.lvl+'+ · ×3 puntos de temporada</div></span><button class="btn" data-pz="'+z+'" '+(can?'':'disabled')+' style="min-height:42px;padding:4px 14px;background:#ff2a4a">'+(can?'Entrar':'🔒')+'</button></div>'}).join('')+'</div>':'')+'<p class="soft" style="font-size:12px">Con '+w.mat[1]+' haces un arma nueva en el Taller.</p><button class="btn alt" id="wd-b" style="width:100%">◂ Mundos</button>');
+  open('<span class="tag">'+w.ic+' '+w.n.toUpperCase()+'</span><p style="font-size:14px">'+esc(w.story)+'</p><div class="rk">'+[1,2,3,4].map(z=>{const D=DUNG.find(d=>d.id==='w_'+w.id+'_'+z),can=z<=st+1;return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center;opacity:'+(can?1:.5)+'"><span><b>'+(z<4?'Zona '+z:'👑 Guardián: '+EN[w.g[0]].n)+(st>=z?' ✅':'')+'</b><div class="soft" style="font-size:12px">Nivel '+D.lvl+'+ · suelta '+w.mat[1]+(z===4?' y el Sello del portal':'')+'</div></span><button class="btn" data-z="'+z+'" '+(can?'':'disabled')+' style="min-height:42px;padding:4px 14px">'+(can?'Entrar':'🔒')+'</button></div>'}).join('')+'</div>'+(wdDone(w.id)?'<div class="lbl" style="color:#ff5d7a">💀 Modo Pesadilla</div><div class="rk" style="border:2px solid #ff2a4a">'+[1,2,3,4].map(z=>{const D=DUNG.find(d=>d.id==='w_'+w.id+'_'+z+'p'),can=z<=pesSt(w.id)+1;return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center;opacity:'+(can?1:.5)+'"><span><b>'+(z<4?'Zona '+z:'👑 Guardián')+(pesSt(w.id)>=z?' ✅':'')+'</b><div class="soft" style="font-size:12px">Nivel '+D.lvl+'+ · ×3 puntos de temporada</div></span><button class="btn" data-pz="'+z+'" '+(can?'':'disabled')+' style="min-height:42px;padding:4px 14px;background:#ff2a4a">'+(can?'Entrar':'🔒')+'</button></div>'}).join('')+'</div>':'')+'<p class="soft" style="font-size:12px">Con '+w.mat[1]+' forjas su arma única aquí abajo.</p><button class="btn alt" id="wd-b" style="width:100%">◂ Mundos</button>');
   $('#wd-b').onclick=openWorlds;document.querySelectorAll('#modal [data-z]').forEach(x=>x.onclick=()=>{if(x.disabled)return;startRun(DUNG.find(d=>d.id==='w_'+w.id+'_'+x.dataset.z))});document.querySelectorAll('#modal [data-pz]').forEach(x=>x.onclick=()=>{if(x.disabled)return;startRun(DUNG.find(d=>d.id==='w_'+w.id+'_'+x.dataset.pz+'p'))})})}
 
 // ---------- camino del novato (tutorial guiado hasta nivel ~10) ----------
@@ -5883,7 +5883,8 @@ setTimeout(petCheck,15000);setInterval(petCheck,10*60e3);
 // Un cartel en la plaza abre los últimos videos de TikTok/Instagram (los pone el creador en su panel).
 // Los videos se cargan solo al tocarlos, para no hacer lento el juego.
 const VSPOT=[1120,1135];
-const vidsNow=()=>(CFG.vids||[]).filter(Boolean).slice(0,4);
+const DEFVIDS=['https://www.tiktok.com/@o_nlycrash/video/7713245425167289631','https://www.tiktok.com/@o_nlycrash/video/7712986893549407519','https://www.tiktok.com/@o_nlycrash/video/7712946588624096543','https://www.tiktok.com/@o_nlycrash/video/7712679921801334047'];
+const vidsNow=()=>{const L=(CFG.vids||[]).filter(Boolean);return (L.length?L:DEFVIDS).slice(0,6)};
 function vidEmbed(u){u=String(u||'');let m=u.match(/tiktok\.com\/.*\/video\/(\d+)/);if(m)return{src:'https://www.tiktok.com/embed/v2/'+m[1],net:'TikTok',url:u};m=u.match(/instagram\.com\/(?:reel|p)\/([A-Za-z0-9_-]+)/);if(m)return{src:'https://www.instagram.com/reel/'+m[1]+'/embed',net:'Instagram',url:u};return{src:'',net:'',url:u}}
 function openVids(){const L=vidsNow().map(vidEmbed);
  open('<span class="tag">📺 VIDEOS DE @o_nlycrash</span><h2 style="margin-top:8px">Lo último de la ciudad</h2><p class="soft" style="font-size:12px">Toca un video para verlo aquí. Para darle like, comentar o seguir, ábrelo en la app.</p>'+(L.length?L.map((v,i)=>'<div class="rk"><div data-vi="'+i+'" style="aspect-ratio:9/16;max-height:62vh;margin:0 auto;border-radius:14px;background:#1a1226;display:flex;align-items:center;justify-content:center;cursor:pointer;font:800 18px Poppins">▶ Ver video '+(i+1)+'</div><a class="btn alt" href="'+esc(v.url)+'" target="_blank" rel="noopener" style="display:flex;justify-content:center;align-items:center;text-decoration:none;margin-top:6px">❤️ Like y 💬 comentar en '+(v.net||'la app')+'</a></div>').join(''):'<p class="soft">Pronto habrá videos aquí.</p>')
@@ -7270,7 +7271,7 @@ function busDraw(c){const[x,y]=busPos(),on=peOpen()||islaOK();c.save();
  c.fillStyle='#2a2036';[x+14,x+88].forEach(cx0=>{c.beginPath();c.arc(cx0,y-2,11,0,7);c.fill()});c.fillStyle='#9a92a8';[x+14,x+88].forEach(cx0=>{c.beginPath();c.arc(cx0,y-2,4,0,7);c.fill()});
  // poste
  c.fillStyle='#5a5070';c.fillRect(x-40,y-84,6,84);c.fillStyle='#2b6bff';c.beginPath();c.arc(x-37,y-90,15,0,7);c.fill();c.fillStyle='#fff';c.font='16px sans-serif';c.textAlign='center';c.fillText('🚌',x-37,y-84);
- c.font='800 11px Poppins,sans-serif';c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=3;const t=on?'PARADA · PUEBLO ESPERANZA':'PARADA (NIVEL 45)';c.strokeText(t,x+40,y-78);c.fillStyle='#fff';c.fillText(t,x+40,y-78);c.restore()}
+ c.font='800 11px Poppins,sans-serif';c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=3;const t=on?'PARADA · PUEBLO ESPERANZA':'PARADA (NIVEL 50)';c.strokeText(t,x+40,y-78);c.fillStyle='#fff';c.fillText(t,x+40,y-78);c.restore()}
 {const _te4=trailEnts;trailEnts=function(c,ents){_te4(c,ents);if(mode!=='city')return;const p=busPos();if(vis(p[0]+40,p[1]-40,200))ents.push([p[1],()=>busDraw(c)])}}
 {const _ca3=computeAct;computeAct=function(){const a=_ca3();if(a)return a;if(mode!=='city')return a;const p=busPos();if(Math.hypot(P.x-(p[0]+30),P.y-(p[1]+10))<110)return{id:'bus',label:'🚌 Parada del camión',fn:openBus};return a}}
 function openBus(){open('<span class="tag">🚌 PARADA DEL CAMIÓN</span><h2 style="margin-top:8px">¿A dónde vas?</h2>'
@@ -9072,3 +9073,57 @@ function itemDetail(v,claim){const PI=passInfo(v);let body='';if(PI.k==='w')body
  $('#wd-bk').onclick=()=>openPass();if(claim)$('#wd-ok').onclick=claim}
 {const _op=openPass;openPass=function(){const r=_op.apply(this,arguments);try{const L=$('#ps-l');if(!L)return r;const orig=L.onclick;L.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return orig(e);const id=b.dataset.c,tr=id[0],i=+id.slice(1),v=PASS[tr][i],PI=passInfo(v);
   if(e.__ok||!['w','ar','sk'].includes(PI.k))return orig(e);const can=!b.dataset.x;itemDetail(v,can?()=>{openPass();const nb=document.querySelector('#ps-l [data-c="'+id+'"]');if(nb){const L2=$('#ps-l');L2.onclick({target:nb,__ok:1})}}:null)}}catch(_){}return r}}
+
+/* ===== Letreros rediseñados (dic 2026) =====
+   - 📺 Pantalla vertical de @o_nlycrash: poste delgado (no tapa el paso). Al acercarte, tus videos de TikTok se reproducen solos y sin sonido
+     dentro de la pantalla (uno a la vez, se cambian cada ~70 s). Al tocar se abren con sonido. Lejos solo se dibuja la pantalla (cero lag).
+   - 📢 La publicidad ya no son dos postes: corre abajo de la pantalla, va pintada en el costado del camión y hay un cartel a la entrada de Pueblo Esperanza.
+   - 💛 El agradecimiento es una placa dorada chica. */
+ADSPOT.length=0;
+function adText(i){const A=adsNow();const a=A.length?A[i%A.length]:{t:'📢 ¡Anúnciate aquí!',s:'Más → Anúnciate en la ciudad'};return String(a.t||'')+(a.s?' · '+a.s:'')}
+const VSCR={w:92,h:164};// tamaño de la pantalla (9:16)
+let VPL={el:null,i:0,t0:0,id:''};
+function vidIds(){return vidsNow().map(u=>{const m=String(u).match(/tiktok\.com\/.*\/video\/(\d+)/);return m?m[1]:null}).filter(Boolean)}
+function vidScreenRect(){const[x,y]=VSPOT;return{x:x-VSCR.w/2,y:y-60-VSCR.h,w:VSCR.w,h:VSCR.h}}
+vidSignDraw=function(c){const[x,y]=VSPOT,R=vidScreenRect(),t=Date.now()/1000;c.save();
+ c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+2,30,7,0,0,7);c.fill();c.fillStyle='#3a3046';c.fillRect(x-4,R.y+R.h,8,y-(R.y+R.h));
+ c.fillStyle='#14101c';c.beginPath();c.roundRect(R.x-7,R.y-18,R.w+14,R.h+40,10);c.fill();c.strokeStyle='#ff4fd8';c.lineWidth=3;c.stroke();
+ c.fillStyle='#fff';c.font='800 10px Poppins,sans-serif';c.textAlign='center';c.fillText('📺 @o_nlycrash',x,R.y-6);
+ if(!VPL.el){const g=c.createLinearGradient(R.x,R.y,R.x,R.y+R.h);g.addColorStop(0,'#2a1238');g.addColorStop(1,'#120a1c');c.fillStyle=g;c.fillRect(R.x,R.y,R.w,R.h);
+  c.fillStyle='rgba(255,79,216,'+(.25+.15*Math.sin(t*2))+')';c.beginPath();c.arc(x,R.y+R.h/2,22,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(x-7,R.y+R.h/2-11);c.lineTo(x+11,R.y+R.h/2);c.lineTo(x-7,R.y+R.h/2+11);c.closePath();c.fill();
+  c.font='700 8.5px Poppins,sans-serif';c.fillStyle='rgba(255,255,255,.85)';c.fillText('acércate: se',x,R.y+R.h-22);c.fillText('reproduce solo',x,R.y+R.h-11)}
+ // cinta de publicidad
+ c.save();c.beginPath();c.rect(R.x-5,R.y+R.h+4,R.w+10,14);c.clip();c.fillStyle='#ffc94d';c.fillRect(R.x-5,R.y+R.h+4,R.w+10,14);c.fillStyle='#1c1328';c.font='800 9px Poppins,sans-serif';c.textAlign='left';
+ const tx=adText(Math.floor(t/12))+'   ★   ',tw=c.measureText(tx).width,off=(t*28)%tw;for(let k=-1;k<3;k++)c.fillText(tx,R.x-5-off+k*tw,R.y+R.h+14);c.restore();c.restore()};
+function vidPlayerTick(){try{const R=vidScreenRect(),[x,y]=VSPOT,near=mode==='city'&&!DG&&!twnCur()&&!M.classList.contains('on')&&!VNON&&Math.hypot(P.x-x,P.y-y)<330&&document.visibilityState==='visible';const ids=vidIds();
+  if(!near||!ids.length){if(VPL.el){VPL.el.remove();VPL.el=null;VPL.id=''}return}
+  if(!VPL.el||Date.now()-VPL.t0>70000){if(VPL.el&&Date.now()-VPL.t0>70000)VPL.i=(VPL.i+1)%ids.length;const id=ids[VPL.i%ids.length];
+   if(!VPL.el){VPL.el=document.createElement('iframe');VPL.el.setAttribute('allow','autoplay; encrypted-media');VPL.el.setAttribute('title','Video de @o_nlycrash');VPL.el.style.cssText='position:fixed;border:0;z-index:4;pointer-events:none;border-radius:6px;background:#000';document.body.append(VPL.el)}
+   if(VPL.id!==id){VPL.id=id;VPL.el.src='https://www.tiktok.com/player/v1/'+id+'?autoplay=1&muted=1&loop=1&controls=0&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0&timestamp=0&music_info=0&description=0&rel=0&native_context_menu=0&closed_caption=0'}VPL.t0=Date.now()}
+  const r=cv.getBoundingClientRect(),sx=(R.x-cam.x)*zoom+W/2+r.left,sy=(R.y-cam.y)*zoom+H/2+r.top,sw=R.w*zoom,sh=R.h*zoom;
+  Object.assign(VPL.el.style,{left:sx+'px',top:sy+'px',width:sw+'px',height:sh+'px',display:sy+sh<0||sy>innerHeight?'none':'block'})}catch(_){}}
+(function vpl(){vidPlayerTick();requestAnimationFrame(vpl)})();
+// tocar la pantalla abre el video que está pasando, con sonido
+{const _ca=computeAct;computeAct=function(){const a=_ca();if(a&&a.id==='vids')return{id:'vids',label:'📺 Ver con sonido / más videos',fn:()=>{try{const ids=vidIds();const id=VPL.id||ids[0];openVids();setTimeout(()=>{const i=ids.indexOf(id);const el=document.querySelector('[data-vi="'+Math.max(0,i)+'"]');if(el)el.click()},50)}catch(_){openVids()}}};return a}}
+// placa de agradecimiento (chica, dorada)
+grSignDraw=function(c){const[x,y]=gsPos(),L=GR.L;c.save();c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(x,y+2,34,7,0,0,7);c.fill();
+ c.fillStyle='#6b4a2a';c.fillRect(x-24,y-26,6,26);c.fillRect(x+18,y-26,6,26);
+ const g=c.createLinearGradient(0,y-74,0,y-24);g.addColorStop(0,'#ffe08a');g.addColorStop(1,'#d8a23a');c.fillStyle=g;c.strokeStyle='#8a5a1a';c.lineWidth=2.5;c.beginPath();c.roundRect(x-56,y-74,112,50,8);c.fill();c.stroke();
+ c.fillStyle='#4a2a0a';c.textAlign='center';c.font='800 10px Poppins,sans-serif';c.fillText('💛 GRACIAS POR APOYAR',x,y-60,104);
+ if(!L.length){c.font='700 9.5px Poppins,sans-serif';c.fillText('¡Tu nombre aquí!',x,y-44,104)}else{c.font='800 10px Poppins,sans-serif';c.fillStyle='#7a1f5a';c.fillText('🆕 '+String(L[0]).slice(0,14),x,y-46,104);if(L.length>1){c.fillStyle='#4a2a0a';c.font='700 9px Poppins,sans-serif';const k=Math.floor(Date.now()/2500)%(L.length-1);c.fillText('💎 '+String(L[1+k]).slice(0,14),x,y-32,104)}}c.restore()};
+// publicidad en el costado del camión
+{const _bd=busDraw;busDraw=function(c){_bd(c);try{const[x,y]=busPos();c.save();c.beginPath();c.rect(x-6,y-35,112,12);c.clip();c.fillStyle='#1c1328';c.fillRect(x-6,y-35,112,12);c.fillStyle='#ffc94d';c.font='800 8.5px Poppins,sans-serif';c.textAlign='left';const t=Date.now()/1000,tx=adText(1+Math.floor(t/12))+'   ★   ',tw=c.measureText(tx).width,off=(t*22)%tw;for(let k=-1;k<3;k++)c.fillText(tx,x-6-off+k*tw,y-26);c.restore()}catch(_){}}}
+// cartel de publicidad a la entrada de Pueblo Esperanza
+{const _te=trailEnts;trailEnts=function(c,ents){_te(c,ents);try{const t=twnCur();if(!t||t.id!=='pueblo')return;const T0=TOWNS.pueblo,sx=T0.OX+(T0.spawn?T0.spawn[0]:600)-150,sy=(T0.spawn?T0.spawn[1]:1200)-40;if(!vis(sx,sy-60))return;
+ ents.push([sy,()=>{c.save();c.fillStyle='#5a3a24';c.fillRect(sx-30,sy-60,5,60);c.fillRect(sx+25,sy-60,5,60);c.fillStyle='#2b1f3d';c.strokeStyle='#ffc94d';c.lineWidth=3;c.beginPath();c.roundRect(sx-48,sy-108,96,52,8);c.fill();c.stroke();
+  const A=adsNow(),a=A.length?A[Math.floor(Date.now()/9000)%A.length]:{t:'📢 ¡Anúnciate aquí!',s:'Más → Anúnciate'};c.fillStyle='#fff';c.textAlign='center';c.font='800 11px Poppins,sans-serif';c.fillText(String(a.t).slice(0,20),sx,sy-86,88);c.font='600 8.5px Poppins,sans-serif';c.fillStyle='rgba(255,255,255,.8)';c.fillText(String(a.s||'').slice(0,28),sx,sy-70,88);c.restore()}])}catch(_){}}}
+
+/* ===== Armas únicas del Capítulo 1: cada una se forja en el portal de su mundo (después de vencer a su Guardián) ===== */
+const C1W={bosque:['c_savia'],desierto:['c_cimitarra'],hielo:['c_escarcha'],isla:['c_sable'],corazon:['c_corazon','c_vacio']};
+Object.entries(C1W).forEach(([wid,ks])=>{const w=WN(wid);ks.forEach(k=>{if(WEAP[k]&&CRAFT_W[k])WLOC[k]='Portal del Vacío → '+(w?w.n:wid)+' (al vencer a su Guardián)'})});
+function c1ForgeHtml(wid){const ks=(C1W[wid]||[]).filter(k=>WEAP[k]&&CRAFT_W[k]);if(!ks.length)return '';const done=wdDone(wid);
+ return '<div class="lbl" style="margin:8px 4px 4px">⚒️ Forja de este mundo</div><div class="rk">'+ks.map(k=>{const w=WEAP[k],own=rp().weaps.includes(k);return '<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center">'+wIco(k,40)+'<span><b>'+w[0]+'</b><div class="soft" style="font-size:11.5px">Daño '+w[2]+' · ⚡ '+Math.round(w[2]/w[3])+'/seg · solo se forja aquí</div></span><button class="btn" data-c1f="'+k+'" style="min-height:38px;padding:4px 12px"'+(done||own?'':' disabled')+'>'+(own?'✅':done?'Forjar':'🔒 Guardián')+'</button></div>'}).join('')+'</div>'}
+{const _ow=openWorlds;openWorlds=function(){const r=_ow.apply(this,arguments);try{document.querySelectorAll('#modal [data-w]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{const wid=b.dataset.w;if(!$('#wd-b')||$('#c1f-box'))return;const h=c1ForgeHtml(wid);if(!h)return;const d=document.createElement('div');d.id='c1f-box';d.innerHTML=h;$('#wd-b').before(d);
+  d.onclick=e=>{const x=e.target.closest('[data-c1f]');if(!x||x.disabled)return;const w=WN(wid);openLocForge(x.dataset.c1f,'⚒️ Forja de '+(w?w.n:wid))}},0)))}catch(_){}return r}}
+{const _geF=guideExtra;guideExtra=function(tab,R,lootN){let h=_geF(tab,R,lootN);if(tab==='vacio')h+=R('⚒️','Armas únicas de los mundos','Cada mundo del Portal del Vacío tiene su arma única (Arco de savia, Cimitarra del desierto, Lanza de escarcha, Sable pirata, Hoja del Corazón y la del Vacío). Ya no se forjan en el Taller: se forjan en el portal de su mundo (Más → 🌀 Mundos → el mundo), después de vencer a su Guardián.');if(tab==='ciudad')h+=R('📺','Pantalla de videos','En la plaza hay una pantalla con los videos de @o_nlycrash: acércate y se reproducen solos sin sonido; toca para verlos con sonido, darles like o comentar.');return h}}
+NEWS.unshift(['2026-12-02','📺 Letreros nuevos y forjas de los mundos',['La pantalla de la plaza reproduce sola los videos de @o_nlycrash cuando te acercas (sin sonido; toca para oírlos).','La publicidad ahora corre en la pantalla, en el camión y a la entrada de Pueblo Esperanza: menos postes estorbando.','El cartel de agradecimiento es una placa dorada más chica, con el último que apoyó la ciudad.','Las armas únicas de los mundos del Vacío se forjan en el portal de su mundo, después de vencer a su Guardián.','🧥 Las skins de la tienda ahora son mucho más exclusivas (y caras).']]);
