@@ -1,0 +1,716 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function validLook(l) {
+      return l.keys().hasOnly(['skin','shirt','hair','hcol','acc','sex','pants','sk']) && l.get('sk', '') == ''
+        && l.get('sex', 0) in [0, 1]
+        && l.skin is int && l.skin >= 0 && l.skin < 5
+        && l.shirt is int && l.shirt >= 0 && l.shirt < 7
+        && l.hair is int && l.hair >= 0 && l.hair < 9
+        && l.hcol is int && l.hcol >= 0 && l.hcol < 6
+        && l.acc in ['none','gorra','lentes','audif','corona','capa','alas','aura','diamante'];
+    }
+    function validStats(st, old) {
+      return st.keys().hasOnly(['pot','pun','ref'])
+        && st.pot is int && st.pun is int && st.ref is int
+        && st.pot >= 0 && st.pot <= 100 && st.pun >= 0 && st.pun <= 100 && st.ref >= 0 && st.ref <= 100
+        && st.pot - old.get('pot', 0) <= 100 && st.pun - old.get('pun', 0) <= 100 && st.ref - old.get('ref', 0) <= 100;
+    }
+    function validPet(p) {
+      return p == null || (p is map && p.keys().hasOnly(['kind','name','fed','bath','sleep','play','acc','out'])
+        && p.kind in ['perro','gato','bebe'] && p.name is string && p.name.size() <= 12
+        && p.get('acc', '') is string && p.get('acc', '').size() <= 10 && p.get('out', false) is bool);
+    }
+    function rpg0() { return {'lvl':1,'xp':0,'sp':0,'fue':0,'vel':0,'def':0,'vid':0,'weap':'escoba','armr':'ropa','weaps':['escoba'],'armrs':['ropa']}; }
+    function validRpg(r, o) {
+      return r.lvl >= o.lvl && r.lvl <= 100 && r.xp >= 0 && lvRateOk(r, o)
+        && r.sp >= 0 && r.fue >= 0 && r.vel >= 0 && r.def >= 0 && r.vid >= 0
+        && r.get('sue', 0) >= 0 && r.get('rec', 0) >= 0
+        && r.fue + r.vel + r.def + r.vid + r.get('sue', 0) + r.get('rec', 0) + r.sp <= (r.lvl - 1) * 3
+        && (r.weaps == o.weaps || (r.weaps.size() <= 150 && r.weaps.hasAll(o.weaps)))
+        && (r.armrs == o.armrs || (r.armrs.size() <= 60 && r.armrs.hasAll(o.armrs)))
+        && r.weap in r.weaps && r.armr in r.armrs
+        && (r.get('sk', []) == o.get('sk', []) || (r.get('sk', []).size() <= 12 && r.get('sk', []).hasAll(o.get('sk', []))))
+        && r.get('eq', []).size() <= 3;
+    }
+
+
+    // niveles: ld = día (del servidor) y lc = niveles subidos ese día
+    // tope diario: 40 niveles mientras el nivel nuevo sea 40 o menos; después 12 por día
+    function lvRateOk(r, o) {
+      let dl = r.lvl - o.lvl;
+      let today = math.floor(request.time.toMillis() / 86400000.0);
+      return dl == 0
+        ? (r.get('ld', 0) == o.get('ld', 0) && r.get('lc', 0) == o.get('lc', 0))
+        : (r.get('ld', -1) is int && r.get('lc', -1) is int
+            && r.ld <= today && r.ld >= today - 1 && r.ld >= o.get('ld', 0)
+            && (r.ld == o.get('ld', -5) ? r.lc == o.get('lc', 0) + dl : (r.lc >= 1 && r.lc <= dl))
+            && r.lc <= (r.lvl <= 40 ? 40 : 12));
+    }
+
+    // ===== Economía =====
+    // una lista creció exactamente en 1 elemento al final
+    function grewOne(nl, ol) { return nl.size() == ol.size() + 1 && nl == ol.concat([nl[nl.size() - 1]]); }
+    // tope diario: (2000 + 100 x nivel, máx. nivel 60) x bonificación (capa +10%, corona de diamante +20%)
+    function capOk(e, lvl, owned) {
+      let b = 2000 + 100 * lvl;
+      return (e * 10 <= b * 10 && e <= 8000)
+        || ('capa' in owned && e * 10 <= b * 11 && e * 10 <= 88000)
+        || ('diamante' in owned && e * 10 <= b * 12 && e * 10 <= 96000)
+        || ('capa' in owned && 'diamante' in owned && e * 10 <= b * 13 && e * 10 <= 104000);
+    }
+    // Monedas: lo ganado jugando tiene tope diario. Lo comprado con dinero llega en "paid"
+    // (solo lo escribe el servidor) y el juego lo reclama subiendo "paidSeen".
+    function economyOk(n, o, nr, orr, ak) {
+      let oday = o.get('cday', 0);
+      let nday = n.get('cday', 0);
+      let seen = n.get('paidSeen', 0);
+      let gain = n.coins - o.coins - (seen - o.get('paidSeen', 0));
+      let ne = n.get('cearn', 0);
+      let co = n.get('cov', 0);
+      let oco = nday == oday ? o.get('cov', 0) : 0;
+      let base = nday == oday ? o.get('cearn', 0) : 0;
+      // lo ganado jugando en este guardado y lo gastado (puede haber las dos cosas en un mismo guardado)
+      // + premios reclamados (crew: pase, logros, misiones, regalos), bolsa diaria aparte del tope
+      let earned = ne + co - base - oco + ('crew' in ak ? n.crew - (nday == oday ? o.get('crew', 0) : 0) : 0);
+      let spent = earned - gain;
+      return n.coins is int && n.coins >= 0 && nday is int && ne is int && nday >= oday
+        // si el día no cambia no hace falta revisar la fecha (así los guardados por partes de los nuevos sí pasan)
+        && (nday == oday || (nday * 86400000 <= request.time.toMillis() && request.time.toMillis() < (nday + 2) * 86400000))
+        && (!('paidSeen' in ak) || (seen is int && seen >= o.get('paidSeen', 0) && seen <= o.get('paid', 0)))
+        && gain <= 600
+        && co is int && co >= oco && co <= 3000 && (!('crew' in ak) || (n.crew is int && n.crew >= (nday == oday ? o.get('crew', 0) : 0) && n.crew <= 8000)) && ne >= (nday == oday ? o.get('cearn', 0) : 0)
+        && earned >= 0 && spent >= 0
+        && (ne <= 1580 || ne == (nday == oday ? o.get('cearn', 0) : 0) || capOk(ne, nr.lvl, n.owned))
+        && ((gain >= 0 && !ak.hasAny(['owned','furn','pet','fam','pacc','veh','cp','rd'])
+              && (!('nets' in ak) || n.get('nets', 0) <= o.get('nets', 0) + (nday != oday ? 3 : 0))
+              && (!('rpg' in ak) || (nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size() && nr.get('sk', []).size() == orr.get('sk', []).size())))
+            // camino corto: comprar/craftear arma, armadura o poder (solo cambian monedas, rpg y botín)
+            || (ak.hasOnly(['coins','cday','cearn','cov','crew','paidSeen','rpg','loot','updated','energy','eday','cpo','tr','vh','pcl','look'])
+                && (nr.weaps.size() > orr.weaps.size() || nr.armrs.size() > orr.armrs.size() || nr.get('sk', []).size() > orr.get('sk', []).size())
+                ? rpgBuyOk(nr, orr, spent, n.get('prem', []), n.get('loot', {}), o.get('loot', {}), n.get('pxp', 0))
+                : purchasesOk(n, o, spent, nr, orr, nday != oday, ak)));
+    }
+
+    // Compras: una sola por guardado (un objeto que no está en la lista de precios no se puede agregar)
+    // y pagando al menos su precio real
+    function purchasesOk(n, o, spent, nr, orr, newDay, ak) {
+      let nf = n.get('furn', []);
+      let ofu = o.get('furn', []);
+      let accBuy = 'owned' in ak && n.owned.size() > o.owned.size();
+      let rBuy = 'rpg' in ak && (nr.weaps.size() > orr.weaps.size() || nr.armrs.size() > orr.armrs.size() || nr.get('sk', []).size() > orr.get('sk', []).size());
+      let fBuy = 'furn' in ak && nf.size() > ofu.size();
+      let petBuy = 'pet' in ak && o.get('pet', null) == null && n.get('pet', null) != null;
+      let famNew = 'fam' in ak && n.get('fam', '') != o.get('fam', '') && n.get('fam', '') != '';
+      let paccBuy = 'pacc' in ak && n.get('pacc', []).size() > o.get('pacc', []).size();
+      // redes: cada día nuevo se regalan 3; lo demás se paga (los paquetes salen a 9+ monedas por red)
+      let netBuy = 'nets' in ak && n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0) > 0;
+      let xBuy = ak.hasAny(['veh','cp','rd']) && (n.get('veh', []).size() > o.get('veh', []).size() || n.get('cp', []).size() > o.get('cp', []).size()
+        || n.get('rd', {}).get('s', 0) > o.get('rd', {}).get('s', 0) || n.get('rd', {}).get('u', 0) > o.get('rd', {}).get('u', 0) || n.get('rd', {}).get('m', 0) > o.get('rd', {}).get('m', 0));
+      return [accBuy, rBuy, fBuy, petBuy, famNew, paccBuy, netBuy, xBuy].removeAll([false]).size() <= 1
+        && (!accBuy || accOk(n, o, spent))
+        && (!xBuy || xOk(n, o, spent))
+        && (!rBuy || rpgBuyOk(nr, orr, spent, n.get('prem', []), n.get('loot', {}), o.get('loot', {}), n.get('pxp', 0)))
+        && (!paccBuy || paccOk(n.get('pacc', []), o.get('pacc', []), spent))
+        && (!netBuy || netsOk(n.get('nets', 0) - o.get('nets', 0) - (newDay ? 3 : 0), spent))
+        && (!fBuy || (ofu.size() == 0 && nf == ['cama','planta','silla'])
+            || (grewOne(nf, ofu) && spent >= get(/databases/$(database)/documents/ciudad/precios).data.f[nf[nf.size() - 1]]))
+        && (!petBuy || spent >= 500)
+        && (!famNew || spent >= 200
+            || get(/databases/$(database)/documents/families/$(n.fam)).data.owner != request.auth.uid);
+    }
+    // armas, armaduras y poderes de mazmorra: solo uno por compra y pagando su precio
+    function rpgBuyOk(nr, orr, spent, pr, nl, ol, px) {
+      let pt = px + (pr.hasAny(['pase1p','pase1s']) ? 18000 : 0);
+      let pp = pr.hasAny(['pase1','pase1p']);
+      let ns = nr.get('sk', []);
+      let os = orr.get('sk', []);
+      let lw = nr.weaps[nr.weaps.size() - 1];
+      let la = nr.armrs[nr.armrs.size() - 1];
+      // primero se ve qué creció (más barato de revisar: así no se pasa del límite de operaciones de Firebase)
+      return nr.weaps.size() > orr.weaps.size()
+        ? (nr.armrs.size() == orr.armrs.size() && ns.size() == os.size() && grewOne(nr.weaps, orr.weaps)
+            && ((lw in ['n_linterna','n_bisturi'] && 'dlc_noche' in pr) || ('w_' + lw) in pr
+              || (lw in ['g_daga','g_arco','g_hacha','g_baculo','g_guadana'] && ol.get(lw, 0) >= 1 && nl.get(lw, 0) == ol.get(lw, 0) - 1)
+              || (lw in ['ps_espada','ps_arco'] && pp && pt >= {'ps_espada':18000,'ps_arco':25200}[lw]) || spent >= get(/databases/$(database)/documents/ciudad/precios).data.w[lw]))
+        : (nr.armrs.size() > orr.armrs.size()
+          ? (nr.weaps.size() == orr.weaps.size() && ns.size() == os.size() && grewOne(nr.armrs, orr.armrs)
+              && ((la == 'n_uniforme' && 'dlc_noche' in pr)
+                || (la in ['g_casco','g_escudo','g_peto','g_botas','g_corona','g_armadura'] && ol.get(la, 0) >= 1 && nl.get(la, 0) == ol.get(la, 0) - 1)
+                || (la in ['ps_casco','ps_armadura'] && pp && pt >= {'ps_casco':10800,'ps_armadura':30600}[la]) || spent >= get(/databases/$(database)/documents/ciudad/precios).data.a[la]))
+          : (nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size() && grewOne(ns, os)
+              && spent >= get(/databases/$(database)/documents/ciudad/precios).data.s[ns[ns.size() - 1]]));
+    }
+    // accesorios: los normales se pagan; la Corona Fundadora solo si eres de los primeros 50;
+    // los del pase solo si tienes el pase premium y llegaste a ese nivel del pase
+    function accOk(n, o, spent) {
+      let it = n.owned[n.owned.size() - 1];
+      return grewOne(n.owned, o.owned) && (it == 'fundador'
+        ? exists(/databases/$(database)/documents/founders/$(request.auth.uid))
+        : it in ['farol_p','gorro_duende'] ? true
+        : it == 'sk_neon'
+        ? (n.get('prem', []).hasAny(['pase1','pase1p']) && n.get('pxp', 0) + (n.get('prem', []).hasAny(['pase1p','pase1s']) ? 18000 : 0) >= 34200)
+        : (it in ['pase_gafas','pase_capa','pase_alas','pase_aura','pase_corona','pase_estela','pase_llamas']
+          ? (n.get('prem', []).hasAny(['pase1','pase1p'])
+              && n.get('pxp', 0) + (n.get('prem', []).hasAny(['pase1p','pase1s']) ? 18000 : 0) >= {'pase_gafas':1800,'pase_capa':9000,'pase_alas':16200,'pase_aura':23400,'pase_corona':36000,'pase_estela':12600,'pase_llamas':27000}[it])
+          : spent >= get(/databases/$(database)/documents/ciudad/precios).data.acc[it]));
+    }
+    // vehículos y redes mejores
+    function xOk(n, o, spent) {
+      let nv = n.get('veh', []);
+      let ov = o.get('veh', []);
+      let a = n.get('rd', {});
+      let b = o.get('rd', {});
+      let ds = a.get('s', 0) - b.get('s', 0);
+      let du = a.get('u', 0) - b.get('u', 0);
+      let dm = a.get('m', 0) - b.get('m', 0);
+      let nc = n.get('cp', []);
+      let oc = o.get('cp', []);
+      return (nc.size() == oc.size() && ((nv.size() > ov.size() && grewOne(nv, ov) && ds <= 0 && du <= 0 && dm <= 0
+          && spent >= {'patineta':1500,'bici':4000,'moto':12000}[nv[nv.size() - 1]])
+        || (nv.size() == ov.size() && ds >= 0 && du >= 0 && dm >= 0 && ds + du + dm <= 40
+          && spent >= ds * 22 + du * 54 + dm * 900)))
+        || (nc.size() > oc.size() && grewOne(nc, oc) && nv.size() == ov.size() && ds <= 0 && du <= 0 && dm <= 0
+          && (nc[nc.size() - 1] == 'mariposa'
+            ? get(/databases/$(database)/documents/founders/$(request.auth.uid)).data.n <= 25
+            : spent >= {'conejo':8000,'perico':12000,'buho':15000,'zorro':20000,'lobo':45000}[nc[nc.size() - 1]]));
+    }
+    // premios de duelos y arena del día: no se pueden borrar ni bajar el mismo día, máximo 10 al día
+    function pvpRuleOk(n, o) {
+      let a = n.pvp;
+      let b = o.get('pvp', {'d': 0, 'n': 0, 'r': {}});
+      let today = math.floor(request.time.toMillis() / 86400000.0);
+      return a is map && a.keys().hasOnly(['d','n','r']) && a.d is int && a.n is int && a.r is map
+        && a.r.size() <= 20 && a.n >= 0 && a.n <= 10
+        && a.d >= b.d && a.d <= today && a.d >= today - 1
+        && (a.d != b.d || (a.n >= b.n && a.r.keys().hasAll(b.r.keys())));
+    }
+    function inc(a, b, k, m) { return a.get(k, 0) is int && a.get(k, 0) - b.get(k, 0) >= 0 && a.get(k, 0) - b.get(k, 0) <= m; }
+    // estadísticas de los rankings: solo suben y con un máximo según el tiempo desde el último guardado
+    function stOk(n, o) {
+      let a = n.st;
+      return a is map && a.size() <= 16 && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d','ar','pv','zi','pa','ap','inv']);
+    }
+    function stK(d, m) { return d >= 0 && d <= m; }
+
+
+    function extras2Ok(n, o, ak) {
+      return (!('tit' in ak) || n.tit.size() <= 12)
+        && (!('veh' in ak) || (n.veh.size() <= 10 && n.veh.hasAll(o.get('veh', []))))
+        && (!('vh' in ak) || n.vh.size() <= 12)
+        && (!('rd' in ak) || (n.rd.keys().hasOnly(['s','u','m']) && n.rd.get('s', 0) >= 0 && n.rd.get('u', 0) >= 0 && n.rd.get('m', 0) >= 0 && n.rd.get('m', 0) <= 99))
+        && (!('pxp' in ak) || (n.pxp >= o.get('pxp', 0) && n.pxp - o.get('pxp', 0) <= 100000))
+        && (!('pcl' in ak) || n.pcl.size() <= 150)
+        && (!('afk' in ak) || (n.afk is string && n.afk.size() <= 80))
+        && (!('tr' in ak) || n.tr == '' || n.tr in n.get('prem', []) || n.tr in n.owned)
+        && (!('cp' in ak) || (n.cp.size() <= 30 && n.cp.hasAll(o.get('cp', []))))
+        && (!('cpo' in ak) || n.cpo == '' || n.cpo in n.get('cp', []) || ('pet_' + n.cpo) in n.get('prem', []));
+    }
+
+
+    function paccOk(np, op, spent) {
+      return grewOne(np, op) && spent >= {'mono':80,'panuelo':100,'collar':120,'gorrito':150,'lentesp':200,'capita':400,'coronita':900,'alitas':1200}[np[np.size() - 1]];
+    }
+    function netsOk(paid, spent) { return paid <= 50 && spent >= paid * 9; }
+    // Guardado del personaje (con variables para no pasar el límite de 1,000 operaciones de Firebase)
+    function playerUpdOk(n, o) {
+      let nr = n.get('rpg', rpg0());
+      let orr = o.get('rpg', rpg0());
+      // solo se revisa a fondo lo que cambió en este guardado (límite de 1,000 operaciones por petición)
+      let ak = n.diff(o).affectedKeys();
+      return !ak.hasAny(['paid','prem','name','nameLower','barrio','created']) && n.size() <= 64
+        && n.updated == request.time
+        && request.time > o.updated + duration.value(3, 's')
+        // caminos cortos (personajes muy grandes pasaban el límite de 1,000 operaciones): solo monedas, o reclamar equipo del pase
+        && (quickOk(n, o, nr, orr, ak) || (true
+        && (!('pts' in ak) || (n.pts is int && n.pts > o.pts && n.pts - o.pts <= 150 && request.time > o.updated + duration.value(10, 's')))
+        && (!('best' in ak) || (n.best is int && n.best >= 0 && n.best <= 5))
+        && (!ak.hasAny(['look','owned']) || (n.owned.size() <= 200 && n.owned.hasAll(o.owned)
+            && n.look.size() <= 8 && n.look.keys().hasOnly(['skin','shirt','hair','hcol','acc','sex','pants','sk']) && n.look.acc in n.owned
+            && (n.look.get('sk', '') == '' || n.look.sk in n.owned)))
+        && (!ak.hasAny(['job','jx','pacc','bichos','buddy','nets','dex','plot','pet']) || extrasOk(n, o, ak))
+        && (!('st' in ak) || stOk(n, o))
+        && (!('pvp' in ak) || pvpRuleOk(n, o))
+        && (!ak.hasAny(['tit','veh','vh','rd','pxp','pcl','cp','cpo','afk','tr']) || extras2Ok(n, o, ak))
+        && (!('stats' in ak) || n.stats == {'pot':0,'pun':0,'ref':0} || validStats(n.stats, o.get('stats', {'pot':0,'pun':0,'ref':0})))
+        && (!ak.hasAny(['energy','eday']) || (n.get('energy', 0) is int && n.get('energy', 0) >= 0 && n.get('energy', 0) <= 7 && n.get('eday', '') is string && n.get('eday', '').size() <= 10))
+        && (!('furn' in ak) || (n.furn is list && n.furn.size() <= 80))
+        && (!('pet' in ak) || n.pet == null || validPet(n.pet))
+        && (!('rpg' in ak) || nr == rpg0() || validRpg(nr, orr))
+        && (!('loot' in ak) || (n.loot is map && n.loot.size() <= 400))
+        && (!('fam' in ak) || (n.fam is string && n.fam.size() <= 40))
+        && (!('pg' in ak) || (n.pg is map && n.pg.size() <= 32 && n.pg.keys().hasOnly(['tl','up','bz','rel','sp','sty','sq','rz','rs','twc','dly','rch','shp','nav','btd','blg','egg','fsh','frm','car','vt','bcp','ck','bwk','wd','tut','x1','x2','x3','tmp']) && n.pg.get('rel', {}).size() <= 24 && n.pg.get('bz', []).size() <= 200))
+        && (!ak.hasAny(['coins','cday','cearn','cov','crew','paidSeen','owned','furn','pet','fam','pacc','nets','veh','rd','cp','rpg']) || gearOk(n, o, nr, orr, ak) || economyOk(n, o, nr, orr, ak))));
+    }
+    function quickOk(n, o, nr, orr, ak) {
+      return (ak.hasOnly(['coins','cday','cearn','cov','crew','paidSeen','updated']) && economyOk(n, o, nr, nr, ak))
+        || passGearOk(n, o, nr, orr, ak);
+    }
+    // reclamar casco, espada, arco o armadura del pase premium (solo cambian rpg y los premios reclamados)
+    function passGearOk(n, o, nr, orr, ak) {
+      let pt = n.get('pxp', 0) + (n.get('prem', []).hasAny(['pase1p','pase1s']) ? 18000 : 0);
+      return ak.hasOnly(['rpg','pcl','updated']) && n.get('prem', []).hasAny(['pase1','pase1p']) && n.pcl.size() <= 150
+        && nr.lvl == orr.lvl && nr.xp == orr.xp && nr.sp == orr.sp && nr.fue == orr.fue && nr.vel == orr.vel && nr.def == orr.def && nr.vid == orr.vid
+        && nr.get('sue', 0) == orr.get('sue', 0) && nr.get('rec', 0) == orr.get('rec', 0) && nr.get('sk', []) == orr.get('sk', [])
+        && nr.get('ld', 0) == orr.get('ld', 0) && nr.get('lc', 0) == orr.get('lc', 0)
+        && nr.weap in nr.weaps && nr.armr in nr.armrs && nr.get('eq', []).size() <= 3
+        && (nr.weaps.size() == orr.weaps.size() + 1
+          ? (nr.armrs == orr.armrs && grewOne(nr.weaps, orr.weaps) && nr.weaps[nr.weaps.size() - 1] in ['ps_espada','ps_arco']
+              && pt >= {'ps_espada':18000,'ps_arco':25200}[nr.weaps[nr.weaps.size() - 1]])
+          : (nr.weaps == orr.weaps && grewOne(nr.armrs, orr.armrs) && nr.armrs[nr.armrs.size() - 1] in ['ps_casco','ps_armadura']
+              && pt >= {'ps_casco':10800,'ps_armadura':30600}[nr.armrs[nr.armrs.size() - 1]]));
+    }
+
+    // equipar equipo de jefe (de la mochila): camino corto, sin pasar por la revisión de compras
+    // (con personajes muy grandes la revisión larga se pasaba del límite de operaciones de Firebase)
+    function gearOk(n, o, nr, orr, ak) {
+      return !ak.hasAny(['coins','cday','cearn','cov','crew','paidSeen','owned','furn','pet','fam','pacc','nets','veh','rd','cp'])
+        && (nr.armrs.size() > orr.armrs.size() || nr.weaps.size() > orr.weaps.size())
+        && nr.get('sk', []).size() == orr.get('sk', []).size()
+        && gearOne(nr.armrs.size() > orr.armrs.size() ? nr.armrs : nr.weaps,
+                   nr.armrs.size() > orr.armrs.size() ? orr.armrs : orr.weaps,
+                   nr.armrs.size() > orr.armrs.size() ? nr.weaps.size() == orr.weaps.size() : nr.armrs.size() == orr.armrs.size(),
+                   n.get('loot', {}), o.get('loot', {}),
+                   nr.armrs.size() > orr.armrs.size() ? ['g_casco','g_escudo','g_peto','g_botas','g_corona','g_armadura'] : ['g_daga','g_arco','g_hacha','g_baculo','g_guadana']);
+    }
+    function gearOne(nl, ol, otherSame, nb, ob, ok) {
+      return otherSame && grewOne(nl, ol)
+        && nl[nl.size() - 1] in ok
+        && ob.get(nl[nl.size() - 1], 0) >= 1 && nb.get(nl[nl.size() - 1], 0) == ob.get(nl[nl.size() - 1], 0) - 1;
+    }
+
+    // vocaciones, bichos, redes, accesorios de mascota y lote de casa
+    function extrasOk(n, o, ak) {
+      let pa = n.get('pacc', []);
+      let pet = n.get('pet', null);
+      let plot = n.get('plot', '');
+      let oplot = o.get('plot', '');
+      return (!ak.hasAny(['job','jx']) || (n.get('job', '') is string && n.get('jx', {}) is map && n.get('jx', {}).size() <= 10))
+        && (!('pacc' in ak) || (pa is list && pa.size() <= 10 && pa.hasAll(o.get('pacc', []))))
+        && (!('bichos' in ak) || (n.bichos is list && n.bichos.size() <= 150 && n.bichos.size() - o.get('bichos', []).size() <= 30))
+        && (!ak.hasAny(['dex','buddy']) || (n.get('dex', []).size() <= 120 && n.get('buddy', '').size() <= 10))
+        && (!('nets' in ak) || (n.nets is int && n.nets >= 0 && n.nets <= 999))
+        && (!ak.hasAny(['pet','pacc']) || pet == null || pet.get('acc', '') == '' || pet.get('acc', '') in pa)
+        && (!('plot' in ak) || plot == oplot || (oplot == '' && plot is string
+            && get(/databases/$(database)/documents/plots/$(plot)).data.uid == request.auth.uid));
+    }
+
+    function cleanName(n) {
+      return n is string && n.matches('^[A-Za-z0-9_.]{3,14}$')
+        && !n.lower().matches('.*(puta|puto|mierda|verga|pendej|culo|pinga|chinga|marica|joto|nazi|hitler|sexo|porn|fuck|shit|bitch|nigg|idiota|estupid|imbecil|perra|zorra|pene|vagina|narco|violar|cabron|polla|kkk).*');
+    }
+
+    // Apodos únicos: nadie puede quitarle el apodo a otro
+    match /names/{n} {
+      allow read: if true;
+      allow create: if signedIn()
+        && n.matches('^[a-z0-9_.]{3,14}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Personajes: todos los pueden ver, solo el dueño los cambia y con límites
+    match /players/{uid} {
+      allow read: if true;
+      allow delete: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','nameLower','barrio','look','coins','pts','best','owned','created','updated'])
+        && cleanName(request.resource.data.name)
+        && request.resource.data.nameLower == request.resource.data.name.lower()
+        && getAfter(/databases/$(database)/documents/names/$(request.resource.data.nameLower)).data.uid == uid
+        && request.resource.data.barrio in ['coral','neon','puerto','colina']
+        && validLook(request.resource.data.look)
+        && request.resource.data.look.acc == 'none'
+        && request.resource.data.coins == 20 && request.resource.data.pts == 0
+        && request.resource.data.best == 0 && request.resource.data.owned == ['none']
+        && request.resource.data.created == request.time && request.resource.data.updated == request.time;
+      allow update: if signedIn() && request.auth.uid == uid
+        && playerUpdOk(request.resource.data, resource.data);
+    }
+
+    // Lotes de casa: cada vecino reclama el siguiente lote libre de su barrio (la ciudad crece sola)
+    match /plots/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && id.matches('^(coral|neon|puerto|colina)_[0-9]{1,5}$')
+        && request.resource.data.keys().hasOnly(['uid','name','barrio','n'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.barrio == id.split('_')[0]
+        && request.resource.data.n is int && request.resource.data.n == int(id.split('_')[1])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 14
+        && (request.resource.data.n == 0
+            || exists(/databases/$(database)/documents/plots/$(request.resource.data.barrio + '_' + string(request.resource.data.n - 1))))
+        && get(/databases/$(database)/documents/players/$(request.auth.uid)).data.barrio == request.resource.data.barrio
+        && get(/databases/$(database)/documents/players/$(request.auth.uid)).data.get('plot', '') == ''
+        && !exists(/databases/$(database)/documents/plotOwners/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/plotOwners/$(request.auth.uid)).data.plot == id;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    // candado: cada jugador puede tener una sola casa
+    match /plotOwners/{u} {
+      allow read: if true;
+      allow create: if signedIn() && u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['plot']) && request.resource.data.plot is string
+        && getAfter(/databases/$(database)/documents/plots/$(request.resource.data.plot)).data.uid == u;
+    }
+
+    // Intercambios de bichos: el que ofrece deja su bicho en depósito; el otro acepta (da uno) o rechaza
+    match /trades/{id} {
+      allow read: if signedIn() && (request.auth.uid == resource.data.from || request.auth.uid == resource.data.to);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['from','fromName','to','toName','give','back','status','claimedFrom','created'])
+        && request.resource.data.from == request.auth.uid && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 14
+        && request.resource.data.toName is string && request.resource.data.toName.size() <= 14
+        && request.resource.data.give is map && request.resource.data.give.keys().hasOnly(['id','s','lv','sh'])
+        && request.resource.data.back == null && request.resource.data.status == 'open'
+        && request.resource.data.claimedFrom == false && request.resource.data.created == request.time;
+      allow update: if signedIn() && (
+        (request.auth.uid == resource.data.to && resource.data.status == 'open'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','back'])
+          && ((request.resource.data.status == 'done' && request.resource.data.back is map
+                && request.resource.data.back.keys().hasOnly(['id','s','lv','sh']))
+              || (request.resource.data.status == 'no' && request.resource.data.back == null)))
+        || (request.auth.uid == resource.data.from && resource.data.status == 'open'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status == 'cancel')
+        || (request.auth.uid == resource.data.from && resource.data.status in ['done','no','cancel']
+          && resource.data.claimedFrom == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimedFrom'])
+          && request.resource.data.claimedFrom == true)
+      );
+    }
+
+    // Fundadores: los primeros 50 vecinos que lo reclamen (contador en meta/founders)
+    match /meta/{id} {
+      allow read: if true;
+      allow create: if signedIn() && id == 'founders'
+        && request.resource.data.keys().hasOnly(['count']) && request.resource.data.count == 1
+        && existsAfter(/databases/$(database)/documents/founders/$(request.auth.uid));
+      allow update: if signedIn() && id == 'founders'
+        && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == resource.data.count + 1 && request.resource.data.count <= 50
+        && !exists(/databases/$(database)/documents/founders/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/founders/$(request.auth.uid));
+    }
+    match /ciudad/{id} {
+      allow read: if true;
+      allow write: if signedIn() && request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03';
+    }
+    // Invitaciones de amigos: el invitado la crea; la marca lista al llegar a nivel 5; el que invitó la cobra una vez
+    match /invites/{id} {
+      allow read: if signedIn() && (request.auth.uid == id || resource.data.r == request.auth.uid);
+      allow create: if signedIn() && request.auth.uid == id
+        && request.resource.data.keys().hasOnly(['r','rn','n','ok','cl','t'])
+        && request.resource.data.r is string && request.resource.data.r != id
+        && exists(/databases/$(database)/documents/players/$(request.resource.data.r))
+        && request.resource.data.rn is string && request.resource.data.rn.size() <= 14
+        && request.resource.data.n is string && request.resource.data.n.size() <= 14
+        && request.resource.data.ok == false && request.resource.data.cl == false
+        && request.resource.data.t == request.time;
+      allow update: if signedIn() && (
+        (request.auth.uid == id && resource.data.ok == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']) && request.resource.data.ok == true
+          && get(/databases/$(database)/documents/players/$(id)).data.rpg.lvl >= 5
+          && request.time > get(/databases/$(database)/documents/players/$(id)).data.created + duration.value(3, 'h'))
+        || (request.auth.uid == resource.data.r && resource.data.ok == true && resource.data.cl == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cl']) && request.resource.data.cl == true));
+    }
+    // Muro de apoyo al creador: lo escribe solo el servidor de pagos; todos lo pueden ver
+    match /muro/{id} {
+      allow read: if true;
+    }
+    // Cartel de agradecimiento: cada quien que haya pagado algo con dinero real pone su apodo (lo revisa el servidor)
+    match /gracias/{u} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == u
+        && request.resource.data.keys().hasOnly(['n','t'])
+        && request.resource.data.t == request.time
+        && request.resource.data.n == get(/databases/$(database)/documents/players/$(u)).data.name
+        && (get(/databases/$(database)/documents/players/$(u)).data.get('paid', 0) > 0
+            || get(/databases/$(database)/documents/players/$(u)).data.get('prem', []).size() > 0);
+    }
+    // Solicitudes de patrocinio (negocios que quieren anunciarse en la ciudad): una por jugador al día; solo el creador las lee
+    match /patrocinios/{id} {
+      allow create: if signedIn() && id == request.auth.uid + '_' + string(math.floor(request.time.toMillis() / 86400000))
+        && request.resource.data.keys().hasOnly(['u','n','neg','que','plan','contacto','t'])
+        && request.resource.data.u == request.auth.uid
+        && request.resource.data.neg is string && request.resource.data.neg.size() <= 60
+        && request.resource.data.que is string && request.resource.data.que.size() <= 400
+        && request.resource.data.contacto is string && request.resource.data.contacto.size() <= 120
+        && request.resource.data.plan in ['cartel7','cartel30','evento']
+        && request.resource.data.t == request.time;
+      allow read, delete: if signedIn() && request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03';
+    }
+    // Premios por bugs: solo el creador los anota (máximo 3 por semana por jugador, lo revisa el panel)
+    match /bugpagos/{id} {
+      allow read, create: if signedIn() && request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03';
+    }
+    match /reportes/{id} {
+      allow create: if signedIn() && request.resource.data.u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['u','n','tipo','txt','img','info','obj','on','msgs','t'])
+        && request.resource.data.txt is string && request.resource.data.txt.size() <= 700
+        && request.resource.data.img is string && request.resource.data.img.size() <= 300000
+        && request.resource.data.msgs is string && request.resource.data.msgs.size() <= 600;
+      allow read, delete: if signedIn() && request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03';
+    }
+    match /baneados/{id} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03';
+    }
+    match /regalos/{id} {
+      allow read: if signedIn() && (resource.data.to == request.auth.uid || request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03');
+      allow create: if signedIn() && request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03';
+      allow delete: if signedIn() && (resource.data.to == request.auth.uid || request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03');
+    }
+    match /votos/{id} {
+      allow read: if true;
+      allow create: if signedIn() && id == request.resource.data.p + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['p','c','t']) && request.resource.data.c in ['a','b']
+        && request.resource.data.p is string && request.resource.data.p.size() <= 20;
+    }
+    match /founders/{u} {
+      allow read: if true;
+      allow create: if signedIn() && u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['n','name'])
+        && request.resource.data.n == getAfter(/databases/$(database)/documents/meta/founders).data.count
+        && request.resource.data.name is string && request.resource.data.name.size() <= 14
+        && get(/databases/$(database)/documents/players/$(request.auth.uid)).data.created >= timestamp.date(2026, 11, 29);
+    }
+
+    // Pagos con dinero real: solo los escribe el servidor (Cloud Functions); cada quien ve los suyos y el creador ve todos (panel de Compras)
+    match /payments/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || request.auth.uid == 'BqVlkuZvBNOIuGkfzPxVlv9NnN03');
+    }
+
+    // Casas: todos las pueden ver; solo el dueño decora; cualquiera da 1 like
+    match /houses/{owner} {
+      allow read: if true;
+      allow delete: if signedIn() && request.auth.uid == owner;
+      allow create: if signedIn() && request.auth.uid == owner
+        && request.resource.data.keys().hasOnly(['owner','name','items','open','likes','pet','updated','sz','szU','party','mu','mn'])
+        && request.resource.data.owner == owner && request.resource.data.likes == 0
+        && request.resource.data.items is list && request.resource.data.items.size() <= 80
+        && request.resource.data.open is bool && validPet(request.resource.data.get('pet', null))
+        && request.resource.data.name is string && request.resource.data.name.size() <= 14
+        && request.resource.data.get('sz', 1) in [1, 2, 3] && request.resource.data.get('szU', 0) is number
+        && (request.resource.data.get('sz', 1) < 3 || 'casa_xl' in get(/databases/$(database)/documents/players/$(owner)).data.get('prem', []));
+      allow update: if signedIn() && (
+        (request.auth.uid == owner
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items','open','pet','updated','sz','szU','party','mu','mn'])
+          && (request.resource.data.get('mu', []) is list && request.resource.data.get('mu', []).size() <= 3 && request.resource.data.get('mn', []) is list && request.resource.data.get('mn', []).size() <= 3)
+          && request.resource.data.get('sz', 1) in [1, 2, 3] && (request.resource.data.get('sz', 1) >= resource.data.get('sz', 1) || request.resource.data.get('sz', 1) == 1)
+          && request.resource.data.get('szU', 0) is number
+          && (request.resource.data.get('sz', 1) < 3 || 'casa_xl' in get(/databases/$(database)/documents/players/$(owner)).data.get('prem', []))
+          && (request.resource.data.get('party', 0) is int)
+          && request.resource.data.items is list && request.resource.data.items.size() <= 80
+          && request.resource.data.open is bool && validPet(request.resource.data.get('pet', null)))
+        || (request.auth.uid != owner
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+          && request.resource.data.likes == resource.data.likes + 1
+          && !exists(/databases/$(database)/documents/houses/$(owner)/likes/$(request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/houses/$(owner)/likes/$(request.auth.uid)))
+      );
+      match /likes/{voter} {
+        allow read: if true;
+        allow create: if signedIn() && request.auth.uid == voter && voter != owner
+          && request.resource.data.keys().hasOnly(['at']);
+      }
+    }
+
+    // Familias: hasta 5 vecinos, se entra solo por invitación
+    match /families/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name','owner','members','names','invited','created'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members == [request.auth.uid] && request.resource.data.names.size() == 1
+        && request.resource.data.invited == []
+        && request.resource.data.name is string && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 14;
+      allow update: if signedIn() && (
+        (request.auth.uid == resource.data.owner
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invited'])
+          && request.resource.data.invited is list && request.resource.data.invited.size() <= 10)
+        || (request.auth.uid in resource.data.invited && !(request.auth.uid in resource.data.members)
+          && resource.data.members.size() < 5
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','names','invited'])
+          && request.resource.data.members == resource.data.members.concat([request.auth.uid])
+          && request.resource.data.names.size() == request.resource.data.members.size()
+          && request.resource.data.invited == resource.data.invited.removeAll([request.auth.uid]))
+        || (request.auth.uid in resource.data.members
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','names'])
+          && request.resource.data.members == resource.data.members.removeAll([request.auth.uid])
+          && request.resource.data.names.size() == request.resource.data.members.size())
+      );
+    }
+
+    // Clanes: hasta 10 jugadores; cada jugador en un solo clan (candado en clanOf)
+    match /clans/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name','tag','emb','desc','owner','members','names','created'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.names is list && request.resource.data.names.size() == 1
+        && request.resource.data.name is string && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 16
+        && request.resource.data.tag is string && request.resource.data.tag.matches('^[A-Z0-9]{2,4}$')
+        && request.resource.data.emb is string && request.resource.data.emb.size() <= 8
+        && request.resource.data.desc is string && request.resource.data.desc.size() <= 80
+        && request.resource.data.created == request.time
+        && !exists(/databases/$(database)/documents/clanOf/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/clanOf/$(request.auth.uid)).data.c == id;
+      allow update: if signedIn() && request.resource.data.names is list
+        && request.resource.data.names.size() == request.resource.data.members.size() && (
+        (!(request.auth.uid in resource.data.members) && resource.data.members.size() < 10
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','names'])
+          && request.resource.data.members == resource.data.members.concat([request.auth.uid])
+          && !exists(/databases/$(database)/documents/clanOf/$(request.auth.uid))
+          && getAfter(/databases/$(database)/documents/clanOf/$(request.auth.uid)).data.c == id)
+        || (request.auth.uid in resource.data.members && request.auth.uid != resource.data.owner
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','names'])
+          && request.resource.data.members == resource.data.members.removeAll([request.auth.uid]))
+        || (request.auth.uid == resource.data.owner
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','names','desc','emb'])
+          && request.auth.uid in request.resource.data.members
+          && resource.data.members.hasAll(request.resource.data.members)
+          && request.resource.data.desc is string && request.resource.data.desc.size() <= 80
+          && request.resource.data.emb is string && request.resource.data.emb.size() <= 8)
+        || (request.auth.uid == resource.data.owner
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['owner','members','names'])
+          && request.resource.data.owner in resource.data.members && request.resource.data.owner != request.auth.uid
+          && request.resource.data.members == resource.data.members.removeAll([request.auth.uid]))
+      );
+      allow delete: if signedIn() && request.auth.uid == resource.data.owner && resource.data.members.size() == 1;
+      match /msgs/{m} {
+        allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/clans/$(id)).data.members;
+        allow create: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/clans/$(id)).data.members
+          && request.resource.data.keys().hasOnly(['u','n','m','t'])
+          && request.resource.data.u == request.auth.uid
+          && request.resource.data.n is string && request.resource.data.n.size() <= 14
+          && request.resource.data.m is string && request.resource.data.m.size() >= 1 && request.resource.data.m.size() <= 200
+          && request.resource.data.t == request.time;
+      }
+    }
+    match /clanOf/{u} {
+      allow read: if true;
+      allow create: if signedIn() && u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['c']) && request.resource.data.c is string
+        && request.auth.uid in getAfter(/databases/$(database)/documents/clans/$(request.resource.data.c)).data.members;
+      allow delete: if signedIn() && u == request.auth.uid;
+    }
+    // Lista de amigos: solo el dueño la ve y la cambia
+    match /amigos/{u} {
+      allow read, delete: if signedIn() && u == request.auth.uid;
+      allow create, update: if signedIn() && u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['l']) && request.resource.data.l is list && request.resource.data.l.size() <= 100;
+    }
+    // Mercado entre jugadores: precio máximo 600 por venta; el vendedor cobra dentro de su tope diario
+    match /mercado/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['s','sn','k','q','p','st','b','bn','cl','t'])
+        && request.resource.data.s == request.auth.uid
+        && request.resource.data.sn is string && request.resource.data.sn.size() <= 14
+        && request.resource.data.k is string && request.resource.data.k.matches('^[a-z0-9_]{1,24}$')
+        && request.resource.data.q is int && request.resource.data.q >= 1 && request.resource.data.q <= 99
+        && request.resource.data.p is int && request.resource.data.p >= 1 && request.resource.data.p <= 600
+        && request.resource.data.st == 'open' && request.resource.data.b == '' && request.resource.data.bn == ''
+        && request.resource.data.cl == false && request.resource.data.t == request.time;
+      allow update: if signedIn() && (
+        (resource.data.st == 'open' && request.auth.uid != resource.data.s
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st','b','bn'])
+          && request.resource.data.st == 'sold' && request.resource.data.b == request.auth.uid
+          && request.resource.data.bn is string && request.resource.data.bn.size() <= 14)
+        || (request.auth.uid == resource.data.s && resource.data.st == 'open'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']) && request.resource.data.st == 'cancel')
+        || (request.auth.uid == resource.data.s && resource.data.st in ['sold','cancel'] && resource.data.cl == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cl']) && request.resource.data.cl == true)
+      );
+      allow delete: if signedIn() && request.auth.uid == resource.data.s && resource.data.cl == true;
+    }
+    // Torneo semanal de la Torre: cada quien guarda su piso más alto de la semana (solo puede subir)
+    match /torneo/{w}/p/{u} {
+      allow read: if true;
+      allow create: if signedIn() && u == request.auth.uid && w.matches('^[0-9]{3,6}$')
+        && request.resource.data.keys().hasOnly(['n','f','lv','t'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 14
+        && request.resource.data.f is int && request.resource.data.f >= 1 && request.resource.data.f <= 1000
+        && request.resource.data.f <= 15
+        && request.resource.data.t == request.time;
+      allow update: if signedIn() && u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['n','f','lv','t'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 14
+        && request.resource.data.f is int && request.resource.data.f > resource.data.f && request.resource.data.f <= 1000
+        && (request.resource.data.f - resource.data.f) * 8000 <= 16000 + request.time.toMillis() - resource.data.t.toMillis()
+        && request.resource.data.lv is int && request.resource.data.t == request.time;
+    }
+
+    // Votos: uno por vecino por día, no se pueden cambiar
+    match /events/{day}/votes/{voter} {
+      allow read: if true;
+      allow create: if signedIn() && request.auth.uid == voter
+        && request.resource.data.keys().hasOnly(['choice','at'])
+        && request.resource.data.choice in [0, 1]
+        && request.resource.data.at == request.time;
+    }
+
+    // Retos asíncronos (penales y trivia): solo los dos rivales los ven
+    match /challenges/{id} {
+      allow read: if signedIn() && (request.auth.uid == resource.data.from || request.auth.uid == resource.data.to);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['type','from','fromName','to','toName','fromScore','toScore','status','seed','claimedFrom','claimedTo','created'])
+        && request.resource.data.from == request.auth.uid && request.resource.data.to != request.auth.uid
+        && request.resource.data.to is string && request.resource.data.toName is string && request.resource.data.fromName is string
+        && request.resource.data.fromName.size() <= 14 && request.resource.data.toName.size() <= 14
+        && request.resource.data.type in ['penales','trivia']
+        && request.resource.data.fromScore is int && request.resource.data.fromScore >= 0 && request.resource.data.fromScore <= 5
+        && request.resource.data.toScore == null && request.resource.data.status == 'open'
+        && request.resource.data.seed is int
+        && request.resource.data.claimedFrom == false && request.resource.data.claimedTo == false
+        && request.resource.data.created == request.time;
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','toScore','claimedFrom','claimedTo'])
+        && (
+          (request.auth.uid == resource.data.to && resource.data.status == 'open'
+            && request.resource.data.status == 'done'
+            && request.resource.data.toScore is int && request.resource.data.toScore >= 0 && request.resource.data.toScore <= 5
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','toScore']))
+          || (resource.data.status == 'done' && request.auth.uid == resource.data.from
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimedFrom'])
+            && request.resource.data.claimedFrom == true)
+          || (resource.data.status == 'done' && request.auth.uid == resource.data.to
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimedTo'])
+            && request.resource.data.claimedTo == true)
+        );
+    }
+
+    // Partidas en vivo (gato y piedra, papel o tijera)
+    match /matches/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.a == request.auth.uid && request.resource.data.b == null
+        && request.resource.data.status == 'waiting' && request.resource.data.type in ['gato','ppt']
+        && request.resource.data.aName is string && request.resource.data.aName.size() <= 14
+        && request.resource.data.keys().hasOnly(['type','a','aName','b','bName','status','turn','winner','created','updated','board','ca','cb','sa','sb','last'])
+        && request.resource.data.updated == request.time;
+      allow update: if signedIn()
+        && request.resource.data.a == resource.data.a && request.resource.data.type == resource.data.type
+        && request.resource.data.updated == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['b','bName','status','turn','winner','updated','board','ca','cb','sa','sb','last'])
+        && (
+          (resource.data.status == 'waiting' && resource.data.b == null
+            && request.resource.data.b == request.auth.uid && request.auth.uid != resource.data.a
+            && request.resource.data.bName is string && request.resource.data.bName.size() <= 14
+            && request.resource.data.status == 'playing')
+          || (resource.data.status == 'waiting' && request.auth.uid == resource.data.a
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updated']))
+          || (resource.data.status == 'playing'
+            && (request.auth.uid == resource.data.a || request.auth.uid == resource.data.b)
+            && request.resource.data.b == resource.data.b && request.resource.data.bName == resource.data.bName)
+        );
+      allow delete: if signedIn() && resource.data.a == request.auth.uid && resource.data.status == 'waiting';
+    }
+  }
+}
