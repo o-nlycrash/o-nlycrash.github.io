@@ -9534,11 +9534,11 @@ function cmpDraw(g,k,x,y,s,t,dir,atk){const C=CMP[k];if(!C)return;g.save();g.tra
 {const _sr3=startRun;startRun=function(D){const r=_sr3.apply(this,arguments);try{const d=DG,k=cmpS().eq;if(d&&d.D===D&&k&&CMP[k]&&cmpHas(k)&&!D.duel&&!D.pb&&!D.gather){d.cmp={k,x:d.p.x-40,y:d.p.y+20,cd:1,sp:3,t:0,atk:0,dir:1,el:0}}}catch(_){}return r}}
 function cmpHit(e,v,col){if(!e||e.hp<=0)return;e.hp-=v;e.hit=.12;dmgNum(e.x,e.y-e.r-10,Math.round(v),col||'#9fe8ff')}
 {const _du2=dgUpdate;dgUpdate=function(dt){const r=_du2.apply(this,arguments);try{const d=DG;if(!d||!d.cmp||d.state!=='play')return r;const c=d.cmp,p=d.p,C=CMP[c.k],st=d.st,m=cmpMul(c.k);c.t+=dt;c.atk=Math.max(0,c.atk-dt);
- const live=d.en.filter(e=>e.hp>0&&!e.sl&&!e.pl);let tg=null,bd=1e9;live.forEach(e=>{const q=Math.hypot(e.x-p.x,e.y-p.y);if(q<bd&&q<520){bd=q;tg=e}});
+ const live=d.en.filter(e=>e.hp>0&&!e.sl&&!e.pl&&!(d.path&&(wallBetween(p,e)||wallBetween(c,e))));let tg=null,bd=1e9;live.forEach(e=>{const q=Math.hypot(e.x-p.x,e.y-p.y);if(q<bd&&q<520){bd=q;tg=e}});
  // moverse: si es de cerca va al objetivo; si no, se queda junto a ti
  let tx=p.x-40*(p.x>d.AW/2?-1:1),ty=p.y+20;if(tg&&C.rng<120){tx=tg.x-(tg.x>c.x?1:-1)*(tg.r+18);ty=tg.y}
- const dx=tx-c.x,dy=ty-c.y,dd=Math.hypot(dx,dy);if(dd>6){const v=Math.min(dd,(C.rng<120?260:210)*dt);c.x+=dx/dd*v;c.y+=dy/dd*v;c.dir=dx>0?1:-1}
- if(Math.hypot(c.x-p.x,c.y-p.y)>420){c.x=p.x-30;c.y=p.y+20}
+ const dx=tx-c.x,dy=ty-c.y,dd=Math.hypot(dx,dy);if(dd>6){const v=Math.min(dd,(C.rng<120?260:210)*dt),nx=c.x+dx/dd*v,ny=c.y+dy/dd*v;if(!d.path||!pathHitR(nx,ny,14)){c.x=nx;c.y=ny}else if(!pathHitR(nx,c.y,14))c.x=nx;else if(!pathHitR(c.x,ny,14))c.y=ny;c.dir=dx>0?1:-1}
+ if(Math.hypot(c.x-p.x,c.y-p.y)>420||(d.path&&wallBetween(p,c)&&Math.hypot(c.x-p.x,c.y-p.y)>120)){c.x=p.x-30;c.y=p.y+20;if(d.path&&pathHitR(c.x,c.y,14)){c.x=p.x;c.y=p.y+10}}
  // ataque normal
  c.cd-=dt;if(tg&&c.cd<=0&&Math.hypot(tg.x-c.x,tg.y-c.y)<C.rng+tg.r){c.cd=1.1;c.atk=.25;const v=st.dmg*.35*m;if(C.rng>=120){(d.cshot=d.cshot||[]).push({x:c.x,y:c.y-24,e:tg,v,col:C.c2,t:0})}else cmpHit(tg,v,C.c2)}
  // poder especial
@@ -9609,3 +9609,42 @@ ACH.push(['cazajefes','Cazajefes','Vence a todos los jefes del Bestiario',s=>{tr
 {const _od=openDungeons;openDungeons=function(tab){const r=_od.apply(this,arguments);try{const sh=$('#sheet')||$('#modal');if(sh&&!sh.querySelector('#dg-cmpb')){const w=document.createElement('div');w.id='dg-cmpb';w.style.cssText='display:flex;gap:6px;margin:6px 0';w.innerHTML='<button class="btn" id="dg-cmp" style="flex:1;min-height:40px;font-size:13px">🛡️ Acompañantes'+(cmpS().eq&&CMP[cmpS().eq]?' · '+CMP[cmpS().eq].ic:'')+'</button><button class="btn alt" id="dg-bst" style="flex:1;min-height:40px;font-size:13px">📖 Bestiario</button>';const h2=sh.querySelector('h2');(h2&&h2.parentNode===sh?h2:sh.firstElementChild).after(w);$('#dg-cmp').onclick=openCmp;$('#dg-bst').onclick=openBestiary}}catch(_){}return r}}
 NEWS.unshift(['2026-12-01','🛡️ Acompañantes, escudos y Bestiario',['Tienda de acompañantes (Mazmorras → 🛡️ Acompañantes): Aurora (luz), Nieve (hielo), Kage (sombras), Brasa (fuego), Ixara (elementos), Mecatón (gancho que rompe escudos), Roco (tanque) y Lumi (sanadora). Pelean contigo, lanzan su poder ⚡ y suben de nivel.','Los jefes y algunos monstruos ahora tienen 🔷 escudo y defensa. Rompe el escudo pegándole o con el gancho de Mecatón.','📖 Bestiario de jefes: cada jefe con su dibujo y estadísticas. Véncelos a todos para el título 🏆 Cazajefes.']]);
 {const _ge23=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge23(tab,R,lootN);if(tab==='inicio'||tab==='mazmorras')h+=R('🛡️','Acompañantes','En Mazmorras → 🛡️ Acompañantes eliges 1 que pelea contigo: ataca solo y lanza su poder ⚡. Súbelo de nivel con monedas (hasta Nv10). Los de 💎 se compran con dinero real; Roco y Lumi con muchas monedas.')+R('🔷','Escudos y defensa','Los jefes (y algunos monstruos desde nivel 15) tienen un escudo azul que se gasta antes que su vida, y defensa que baja tu daño. En fase 2 el jefe se vuelve a cubrir. El gancho de Mecatón rompe el escudo y les baja la defensa 6 s.')+R('📖','Bestiario','En Mazmorras → 📖 Bestiario ves todos los jefes, su vida, daño, velocidad y defensa, y cuáles ya venciste. Véncelos a todos para el título 🏆 Cazajefes.');return h}}
+// los poderes de área no pegan a través de paredes
+{const _cs=cmpSpecial;cmpSpecial=function(d,c,C,tg,live,base){try{if(d.path){const from=(c.k==='nieve'||c.k==='brasa')&&tg?tg:c;live=live.filter(e=>!wallBetween(from,e)&&!wallBetween(d.p,e))}}catch(_){}return _cs.call(this,d,c,C,tg,live,base)}}
+
+/* ===================== COMBOS (UN BOTÓN) + ANIMACIÓN POR TIPO DE ARMA + FLUIDEZ ===================== */
+function wType(k){const w=WEAP[k]||WEAP.escoba,n=(w[0]||'').toLowerCase();if(w[6]==='r')return 'tiro';if(/lanza|tridente|pica|alabarda|jeringa/.test(n))return 'estoc';if(/hacha|martillo|maza|mazo|guadaña|guadana|garrote/.test(n))return 'pesado';if(/daga|bistur|cuchill|garra|navaja|kunai/.test(n))return 'rapido';return 'corte'}
+{const _sw=swing;swing=function(){const d=DG;if(!d||d.pb||d.p.cd>0||(d.gt))return _sw.apply(this,arguments);const p=d.p,st=d.st,now=d.t;const wk=rp().weap,ty=wType(wk);
+ const lim=(ty==='rapido'?.55:ty==='pesado'?.95:.75)+st.cd;d.cmbI=(now-(d.cmbT||-9)<lim)?((d.cmbI|0)+1)%3:0;d.cmbT=now;const fin=d.cmbI===2,m=fin?(ty==='pesado'?2.1:1.8):d.cmbI===1?1.15:1;
+ const dm0=st.dmg;st.dmg*=m;let r;try{r=_sw.apply(this,arguments)}finally{st.dmg=dm0}
+ const w=WEAP[wk]||WEAP.escoba;d.slash={t:ty==='pesado'?.3:.22,T:ty==='pesado'?.3:.22,ty,a:p.face,step:d.cmbI,col:w[5]||'#fff'};
+ if(fin){d.shake=Math.max(d.shake||0,ty==='pesado'?12:8);d.hs=Math.max(d.hs||0,.06);d.fx.push({ring:1,x:p.x+Math.cos(p.face)*30,y:p.y-10+Math.sin(p.face)*30,t:0,col:w[5]||'#fff'});
+  if(ty!=='tiro')d.en.forEach(e=>{if(e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<st.range+e.r+10&&!(d.path&&wallBetween(p,e))){const dd=Math.hypot(e.x-p.x,e.y-p.y)||1;e.kb=.2;e.vx=(e.x-p.x)/dd*900;e.vy=(e.y-p.y)/dd*900}});
+  if(ty==='tiro'){const a=p.face;p.x-=Math.cos(a)*10;p.y-=Math.sin(a)*10}
+  if(ty==='estoc'){p.x+=Math.cos(p.face)*22;p.y+=Math.sin(p.face)*22;if(d.path&&pathHitR(p.x,p.y,18)){p.x-=Math.cos(p.face)*22;p.y-=Math.sin(p.face)*22}}
+  snd(ty==='pesado'?120:300,.12,'sawtooth',.06)}
+ return r}}
+// estela al esquivar
+{const _da=dash;dash=function(){const d=DG,ok=d&&d.p&&d.p.dcd<=0;const r=_da.apply(this,arguments);if(ok&&d.p.dash>0)d.ghost=[];return r}}
+{const _du4=dgUpdate;dgUpdate=function(dt){const r=_du4.apply(this,arguments);try{const d=DG;if(!d)return r;const p=d.p;if(d.slash)d.slash.t-=dt;if(p.dash>0&&d.ghost){d.ghostN=(d.ghostN||0)-dt;if(d.ghostN<=0){d.ghostN=.03;d.ghost.push({x:p.x,y:p.y,t:.25})}}if(d.ghost)d.ghost=d.ghost.filter(g=>(g.t-=dt)>0);
+ // combos de los jefes: 3 golpes seguidos con aviso
+ if(dgSolo())d.en.forEach(e=>{const E=EN[e.k];if(!E||(!E.boss&&!e.mini)||e.sl||e.hp<=0)return;e.bct=(e.bct==null?4+Math.random()*2:e.bct)-dt;if(e.bct>0)return;e.bct=e.p2?5:7;const a0=Math.atan2(p.y-e.y,p.x-e.x);for(let i=0;i<3;i++)(d.bco=d.bco||[]).push({e,a:a0+(i===1?.5:i===2?-.5:0)*(i?1:0),t:.75+i*.45,T:.75+i*.45,r:e.r+70+(i===2?40:0),dm:e.dmg*(i===2?1.5:.8)})});
+ d.bco=(d.bco||[]).filter(b=>{b.t-=dt;if(b.t>0)return true;const e=b.e;if(e.hp>0){const dx=p.x-e.x,dy=p.y-e.y,q=Math.hypot(dx,dy);let da=Math.atan2(dy,dx)-b.a;da=Math.atan2(Math.sin(da),Math.cos(da));if(q<b.r&&Math.abs(da)<.75)hurtPlayer(b.dm);d.shake=Math.max(d.shake||0,5)}return false})}catch(_){}return r}}
+{const _dd4=dgDraw;dgDraw=function(){_dd4.apply(this,arguments);try{const d=DG;if(!d)return;const g=d.g,p=d.p;g.save();g.setTransform(d.sc,0,0,d.sc,d.ox,d.oy);if(d.path)g.translate(0,-d.cy);
+ // estela de esquivar
+ (d.ghost||[]).forEach(q=>{g.globalAlpha=q.t*2;g.fillStyle='#9fe8ff';g.beginPath();g.ellipse(q.x,q.y-22,11,22,0,0,7);g.fill()});g.globalAlpha=1;
+ // animación del golpe según el arma
+ const s=d.slash;if(s&&s.t>0){const k=1-s.t/s.T,a=s.a,x=p.x,y=p.y-14,col=s.col,fin=s.step===2;g.save();g.translate(x,y);g.rotate(a);g.globalAlpha=Math.max(0,1-k);g.strokeStyle=col;g.fillStyle=col;g.lineCap='round';
+  if(s.ty==='corte'){const R=48+(fin?18:0),dir=s.step===1?-1:1;g.lineWidth=fin?10:7;g.beginPath();g.arc(0,0,R,dir*(-1.1+k*.4),dir*(-1.1+k*2.4),dir<0);g.stroke();g.globalAlpha*=.5;g.lineWidth=3;g.strokeStyle='#fff';g.beginPath();g.arc(0,0,R+6,dir*(-1+k*.4),dir*(-1+k*2.2),dir<0);g.stroke()}
+  else if(s.ty==='rapido'){for(let i=0;i<(fin?3:2);i++){g.lineWidth=3;g.beginPath();const o=(i-.5)*14;g.moveTo(10+k*20,o-16);g.lineTo(46+k*24,o+16);g.stroke()}}
+  else if(s.ty==='estoc'){g.lineWidth=fin?9:6;g.beginPath();g.moveTo(10,0);g.lineTo(40+k*(fin?90:60),0);g.stroke();g.beginPath();g.moveTo(40+k*(fin?90:60),-7);g.lineTo(52+k*(fin?90:60),0);g.lineTo(40+k*(fin?90:60),7);g.fill()}
+  else if(s.ty==='pesado'){g.lineWidth=fin?14:10;g.beginPath();g.arc(0,0,56+(fin?14:0),-1.4+k*1.2,-1.4+k*3.2);g.stroke();if(k>.5){g.rotate(-a);g.globalAlpha=(1-k)*1.6;g.lineWidth=4;g.beginPath();g.ellipse(Math.cos(a)*50,Math.sin(a)*50+14,26+k*40,9+k*12,0,0,7);g.stroke()}}
+  else{g.globalCompositeOperation='lighter';g.globalAlpha=(1-k);g.beginPath();g.arc(22,0,10+(fin?8:0)-k*6,0,7);g.fill();g.beginPath();g.moveTo(22,-12);g.lineTo(40,0);g.lineTo(22,12);g.fill()}
+  g.restore()}
+ // número de combo
+ if((d.cmbI|0)>0&&d.t-(d.cmbT||0)<.6){g.font='900 15px Poppins';g.textAlign='center';g.fillStyle=d.cmbI===2?'#ffc94d':'#fff';g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=3;const tx=d.cmbI===2?'¡GOLPE FINAL!':'x'+(d.cmbI+1);g.strokeText(tx,p.x,p.y-74);g.fillText(tx,p.x,p.y-74)}
+ // aviso de combo de jefe
+ (d.bco||[]).forEach(b=>{const e=b.e;if(e.hp<=0)return;const k=1-b.t/b.T;g.save();g.translate(e.x,e.y);g.rotate(b.a);g.fillStyle='rgba(255,50,50,'+(.12+.3*k)+')';g.strokeStyle='rgba(255,60,60,.8)';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.arc(0,0,b.r,-.75,.75);g.closePath();g.fill();g.stroke();g.restore()});
+ g.restore()}catch(_){}}}
+NEWS.unshift(['2026-12-01','🥊 Combos y animaciones',['Combo con un solo botón: si atacas seguido haces golpe 1, golpe 2 y un ¡GOLPE FINAL! más fuerte que empuja a los monstruos.','Cada tipo de arma se ve distinto: espadas cortan en arco, lanzas dan estocada, hachas y martillos golpean pesado con onda, dagas cortan rápido y las de disparo tienen fogonazo y retroceso.','Al esquivar dejas una estela. Los jefes y mini-jefes hacen combos de 3 golpes con aviso en rojo: ¡quítate del cono!']]);
+{const _ge24=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge24(tab,R,lootN);if(tab==='inicio'||tab==='mazmorras')h+=R('🥊','Combos','Ataca seguido para hacer el combo: golpe 1, golpe 2 y GOLPE FINAL (hace casi el doble de daño y empuja). Si esperas mucho entre golpes, el combo empieza de nuevo. Los jefes también hacen combos de 3 golpes: cuando veas conos rojos, esquiva.');return h}}
