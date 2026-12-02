@@ -4962,7 +4962,7 @@ function whereFrom(k){if(WF_CACHE[k])return WF_CACHE[k];const L=[];
   const ds=DUNG.filter(D=>D.n&&!D.tower&&!D.duel&&!D.gather&&!D.pes&&!String(D.id).startsWith('x_')&&(ens.includes(D.boss)||(D.en||[]).some(e=>ens.includes(e)))).sort((a,b)=>(a.lvl||0)-(b.lvl||0)).slice(0,2);
   ds.forEach(D=>L.push('⚔️ '+D.n+' · '+(D.world?'Portal del Vacío':'Mazmorras')+' (nivel '+(D.lvl||1)+')'))}}catch(e){}
  if(typeof POT!=='undefined'&&POT[k])L.push('🧪 Se hace en el Taller → Pociones');
- if(/^(pez_|carpa|trucha|salmon)/.test(k)){const city=FSHT.some(f=>f[0]===k&&f[1]>0),valle=typeof VFSHT!=='undefined'&&VFSHT.some(f=>f[0]===k);if(valle&&!city)L.push('🎣 Pesca en el Lago del Eco del Valle de los Ecos (🚌 Pueblo Esperanza → Valle, nivel 50)');else{L.push('🎣 Pesca en el muelle de la ciudad (Más → Pesca)'+(k==='trucha'?': sale 1 de cada 6 peces aprox.':''));if(valle)L.push('🎣 Lago del Eco del Valle (sale más seguido, nivel 50)')}}
+ if(/^(pez_|carpa|trucha|salmon)/.test(k)){const city=FSHT.some(f=>f[0]===k&&f[1]>0),valle=typeof VFSHT!=='undefined'&&VFSHT.some(f=>f[0]===k);if(valle&&!city)L.push('🎣 Pesca en el Lago del Eco del Valle de los Ecos (🚌 Pueblo Esperanza → Valle, nivel 50)');else{L.push('🎣 Pesca libre en la orilla del lago de la ciudad (párate junto al agua, sin necesitar vocación, y toca 🎣 Pesca libre)'+(k==='trucha'?': sale 1 de cada 6 peces aprox.':''));if(valle)L.push('🎣 Lago del Eco del Valle (sale más seguido, nivel 50)')}}
  if(/^(maiz|tomate|calabaza|fresa)/.test(k))L.push('🌱 Siémbralo en Más → Mi huerto');
  if(/^f_/.test(k))L.push('🍳 Se cocina en Más → Cocina');
  try{if(SHPOOL.some(x=>x[0]===k))L.push('🛒 A veces en la Tienda del día (📋 Misiones → Diario)')}catch(e){}
@@ -9150,3 +9150,6 @@ if(!LOOT.perla_n)LOOT.perla_n=['Perla negra',220];
 ['ahogado','cangrejo_h','medusa'].forEach(k=>{if(EN[k]){EN[k].drop=(EN[k].drop||[]).filter(d=>d[0]!=='perla_n').concat([['perla_n',.12]])}});
 ['alcaldesa','alcaldesa_m'].forEach(k=>{if(EN[k])EN[k].drop=(EN[k].drop||[]).concat([['perla_n',1]])});
 {const _wf2=whereFrom;whereFrom=function(k){const L=_wf2(k);try{return L.map(x=>{const w=C2W.find(q=>x.includes(q.n));return w?x.replace('Portal del Vacío',w.isla?'🚌 Isla del Sanatorio':'🚌 Pueblo Esperanza'):x})}catch(_){return L}}}
+
+NEWS.unshift(['2026-12-01','📍 Las misiones dicen dónde ir',['Cada encargo (NPC de Pueblo Esperanza, Doña Rosa e historia) ahora dice 📍 dónde se consigue cada cosa que te falta.','🐠 Truchas: Pesca libre en la orilla del lago de la ciudad (no necesitas ser pescador) o en el Lago del Eco del Valle, donde salen más.','⚫ La Perla negra ahora la sueltan los monstruos de la Ciudad Hundida.']]);
+{const _ge14=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge14(tab,R,lootN);if(tab==='vocaciones')h+=R('🐠','Pesca libre (truchas y más)','No necesitas vocación: párate en la orilla del lago de la ciudad y toca 🎣 Pesca libre. Salen pez sol, carpa, trucha, pez globo, salmón y pez dorado. En el Lago del Eco del Valle (nivel 50) salen más truchas y peces raros.');return h}}
