@@ -9802,3 +9802,7 @@ const CMPHP={roco:1.3,mecaton:1,dvacio:.9,ixara:.7,sombra:.65,aurora:.6,nieve:.6
 // el panel de efectos también muestra la vida del acompañante
 {const _bl=bfList;bfList=function(){const o=_bl.apply(this,arguments);try{const d=DG,c=d&&d.cmp;if(c&&c.max){const i=o.findIndex(b=>b[2]==='pelea contigo');const txt=c.ko>0?'💤 cae · vuelve en '+Math.ceil(c.ko)+'s':'❤️ '+Math.round(c.hp)+'/'+c.max;if(i>=0){o[i]=[o[i][0],o[i][1],txt,c.ko>0?0:1]}}}catch(_){}return o}}
 NEWS.unshift(['2026-12-01','🧩 Pelea más clara',['Los avisos ahora son más chicos y discretos; en las peleas salen arriba a la derecha sin tapar el centro.','Los botones de pelea se acomodan solos al tamaño de tu pantalla (en compu con las teclas: Espacio, Shift, 1-2-3, Q).','Arreglado: no te dejaba equipar 3 poderes (algunas compras ocupaban un espacio sin ser poder).','Los acompañantes ahora tienen vida: los monstruos también los atacan (Roco los atrae). Si cae, vuelve en 20 s.']]);
+// arreglo: algunas compras (estelas, impulsos) se metían en los espacios de poderes y no dejaban equipar 3
+{const _srE=startRun;startRun=function(D){try{const r=rp();r.eq=(r.eq||[]).filter(k=>POW[k]&&hasPow(k)).slice(0,3)}catch(_){}return _srE.apply(this,arguments)}}
+setTimeout(()=>{try{const r=rp();const e=(r.eq||[]).filter(k=>POW[k]);if(e.length!==(r.eq||[]).length){r.eq=e;scheduleSave()}}catch(_){}},8000);
+NEWS.unshift(['2026-12-01','🛠️ Arreglado: 3 poderes',['Algunas compras (estelas, impulsos de XP) ocupaban un espacio de poder y no te dejaban equipar los 3. Ya puedes llevar 3 poderes.']]);
