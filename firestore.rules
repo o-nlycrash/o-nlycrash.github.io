@@ -208,6 +208,8 @@ service cloud.firestore {
       return !ak.hasAny(['paid','prem','name','nameLower','barrio','created']) && n.size() <= 64
         && n.updated == request.time
         && request.time > o.updated + duration.value(3, 's')
+        // caminos cortos (personajes muy grandes pasaban el límite de 1,000 operaciones): solo monedas, o reclamar equipo del pase
+        && (quickOk(n, o, nr, orr, ak) || (true
         && (!('pts' in ak) || (n.pts is int && n.pts > o.pts && n.pts - o.pts <= 150 && request.time > o.updated + duration.value(10, 's')))
         && (!('best' in ak) || (n.best is int && n.best >= 0 && n.best <= 5))
         && (!ak.hasAny(['look','owned']) || (n.owned.size() <= 200 && n.owned.hasAll(o.owned)
@@ -225,7 +227,24 @@ service cloud.firestore {
         && (!('loot' in ak) || (n.loot is map && n.loot.size() <= 400))
         && (!('fam' in ak) || (n.fam is string && n.fam.size() <= 40))
         && (!('pg' in ak) || (n.pg is map && n.pg.size() <= 32 && n.pg.keys().hasOnly(['tl','up','bz','rel','sp','sty','sq','rz','rs','twc','dly','rch','shp','nav','btd','blg','egg','fsh','frm','car','vt','bcp','ck','bwk','wd','tut','x1','x2','x3','tmp']) && n.pg.get('rel', {}).size() <= 24 && n.pg.get('bz', []).size() <= 200))
-        && (!ak.hasAny(['coins','cday','cearn','cov','crew','paidSeen','owned','furn','pet','fam','pacc','nets','veh','rd','cp','rpg']) || gearOk(n, o, nr, orr, ak) || economyOk(n, o, nr, orr, ak));
+        && (!ak.hasAny(['coins','cday','cearn','cov','crew','paidSeen','owned','furn','pet','fam','pacc','nets','veh','rd','cp','rpg']) || gearOk(n, o, nr, orr, ak) || economyOk(n, o, nr, orr, ak))));
+    }
+    function quickOk(n, o, nr, orr, ak) {
+      return (ak.hasOnly(['coins','cday','cearn','cov','crew','paidSeen','updated']) && economyOk(n, o, nr, nr, ak))
+        || passGearOk(n, o, nr, orr, ak);
+    }
+    // reclamar casco, espada, arco o armadura del pase premium (solo cambian rpg y los premios reclamados)
+    function passGearOk(n, o, nr, orr, ak) {
+      let pt = n.get('pxp', 0) + (n.get('prem', []).hasAny(['pase1p','pase1s']) ? 18000 : 0);
+      return ak.hasOnly(['rpg','pcl','updated']) && n.get('prem', []).hasAny(['pase1','pase1p']) && n.pcl.size() <= 150
+        && nr.lvl == orr.lvl && nr.xp == orr.xp && nr.sp == orr.sp && nr.fue == orr.fue && nr.vel == orr.vel && nr.def == orr.def && nr.vid == orr.vid
+        && nr.get('sue', 0) == orr.get('sue', 0) && nr.get('rec', 0) == orr.get('rec', 0) && nr.get('sk', []) == orr.get('sk', [])
+        && nr.weap in nr.weaps && nr.armr in nr.armrs && nr.get('eq', []).size() <= 3
+        && (nr.weaps.size() == orr.weaps.size() + 1
+          ? (nr.armrs == orr.armrs && grewOne(nr.weaps, orr.weaps) && nr.weaps[nr.weaps.size() - 1] in ['ps_espada','ps_arco']
+              && pt >= {'ps_espada':18000,'ps_arco':25200}[nr.weaps[nr.weaps.size() - 1]])
+          : (nr.weaps == orr.weaps && grewOne(nr.armrs, orr.armrs) && nr.armrs[nr.armrs.size() - 1] in ['ps_casco','ps_armadura']
+              && pt >= {'ps_casco':10800,'ps_armadura':30600}[nr.armrs[nr.armrs.size() - 1]]));
     }
 
     // equipar equipo de jefe (de la mochila): camino corto, sin pasar por la revisión de compras
