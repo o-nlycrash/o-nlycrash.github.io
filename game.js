@@ -4028,7 +4028,7 @@ function vnSpawnFind(q){const C=ARCS[q.a].ch[q.i],g=vnPos(chGiver(q.a,q.i));VS.i
 function vnSpawnChase(q){const C=ARCS[q.a].ch[q.i],g=vnPos(chGiver(q.a,q.i));const p=freeNear(g.x+(Math.random()<.5?-1:1)*650,g.y+(Math.random()-.5)*500,250);VS.sh={x:p[0],y:p[1],e:C.obj.e,run:0,t:0}}
 function vnTick(dt){if(mode!=='city')return;vnInit();VS.npcs.forEach(n=>{n.t+=dt});const q=curQ();
  if(q&&!q.ok){const C=ARCS[q.a].ch[q.i];
-  if(C.obj.t==='find'){if(!VS.items.length)vnSpawnFind(q);VS.items=VS.items.filter(it=>{if(Math.hypot(P.x-it.x,P.y-it.y)<42){q.p=(q.p|0)+1;coin();burst(it.x,it.y-20,'#ffc94d');const left=C.obj.n-q.p;toast(it.e+' '+(left>0?'¡Encontraste una! Faltan '+left:'¡Ya están todas! Regresa con '+VN(chGiver(q.a,q.i)).n));if(left<=0){q.ok=1;scheduleSave()}return false}return true})}
+  if(C.obj.t==='find'){if(!VS.items.length)vnSpawnFind(q);VS.items=VS.items.filter(it=>{if(it.got){q.p=(q.p|0)+1;coin();burst(it.x,it.y-20,'#ffc94d');const left=C.obj.n-q.p;toast(it.e+' '+(left>0?'¡Encontraste una! Faltan '+left:'¡Ya están todas! Regresa con '+VN(chGiver(q.a,q.i)).n));if(left<=0){q.ok=1;VS.items=[];scheduleSave()}return false}return true});if(q.ok)VS.items=[]}
   if(C.obj.t==='chase'){if(!VS.sh)vnSpawnChase(q);const s=VS.sh;s.t+=dt;const d=Math.hypot(P.x-s.x,P.y-s.y);
    if(d<220&&d>40){const a=Math.atan2(s.y-P.y,s.x-P.x)+Math.sin(s.t*3)*.6,sp=(s.run<7?165:90),nx=s.x+Math.cos(a)*sp*dt,ny=s.y+Math.sin(a)*sp*dt;if(okPos(nx,ny)){s.x=nx;s.y=ny;s.run+=dt}else s.run+=dt*2}
    if(d<46){VS.sh=null;q.ok=1;scheduleSave();snd(1200,.1);burst(s.x,s.y-30,'#b37bff');setTimeout(()=>vnLines(chGiver(q.a,q.i),C.obj.lines,()=>{if(!C.end||!C.end.length)chFinish();else toast('Regresa con '+VN(chGiver(q.a,q.i)).n)},s.e+' ¡LO ATRAPASTE!'),200)}}}
@@ -4041,10 +4041,10 @@ function vnMark(id){const L=qList(),a=arcFor(id);if(L.some(q=>q.ok&&chGiver(q.a,
 function vnEnts(c,ents){if(mode!=='city'||!VS.npcs)return;VS.npcs.forEach(n=>{if(!vnShown(n.id)||!vis(n.x,n.y))return;const v=VN(n.id);
   ents.push([n.y,()=>{const dir=P.x>=n.x?1:-1;drawChar(c,n.x,n.y,1,v.L,n.t,0,dir,v.n,0);sayDraw(c,n.x,n.y,'vn_'+n.id);
    const mk=spouse()===n.id?'💍':vnMark(n.id);if(mk){c.font=(mk==='💬'?'16px':'22px')+' sans-serif';c.textAlign='center';c.globalAlpha=mk==='💬'?.75:1;c.fillText(mk,n.x,n.y-92+Math.sin(T*5)*4);c.globalAlpha=1}}])});
- VS.items.forEach(it=>{if(!vis(it.x,it.y))return;ents.push([it.y,()=>{c.save();c.globalAlpha=.35+.25*Math.sin(T*4);c.fillStyle='#ffe27a';c.beginPath();c.ellipse(it.x,it.y,20,7,0,0,7);c.fill();c.restore();c.font='22px sans-serif';c.textAlign='center';c.fillText(it.e,it.x,it.y-8+Math.sin(T*4+it.x)*4)}])});
+ VS.items.forEach(it=>{if(!vis(it.x,it.y))return;ents.push([it.y,()=>srchDraw(c,it)])});srchRadar(c,ents);
  if(VS.sh&&vis(VS.sh.x,VS.sh.y)){const s=VS.sh;ents.push([s.y,()=>{c.save();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(s.x,s.y,16,5,0,0,7);c.fill();c.font='34px sans-serif';c.textAlign='center';c.fillText(s.e,s.x,s.y-10-Math.abs(Math.sin(s.t*10))*8);c.restore()}])}}
 function vnTargets(){const q=curQ();if(!q)return[];const C=ARCS[q.a].ch[q.i];if(!q.ok&&chNeed(q.a,q.i)){if(C.wo){const p=ptPos();return[[p.x,p.y]]}return[]}if((C.obj.t==='world'||C.obj.t==='zone')&&!q.ok&&!objDone(C.obj)){const p=ptPos();return[[p.x,p.y]]}if(q.ok||C.obj.t==='mat'||C.obj.t==='boss'){const g=vnPos(chGiver(q.a,q.i));return g?[[g.x,g.y]]:[]}
- if(C.obj.t==='talk'){const g=vnPos(C.obj.npc);return g?[[g.x,g.y]]:[]}if(C.obj.t==='find')return VS.items.map(i=>[i.x,i.y]);if(C.obj.t==='chase'&&VS.sh)return[[VS.sh.x,VS.sh.y]];return[]}
+ if(C.obj.t==='talk'){const g=vnPos(C.obj.npc);return g?[[g.x,g.y]]:[]}if(C.obj.t==='find')return Date.now()-(VS.ft||Date.now())>SRCH_HELP?VS.items.filter(i=>i.has&&!i.s).map(i=>[i.x,i.y]):[];if(C.obj.t==='chase'&&VS.sh)return[[VS.sh.x,VS.sh.y]];return[]}
 function vnArrow(c){if(mode!=='city'||MS)return;let best=null,bd=1e9;vnTargets().forEach(t=>{const d=Math.hypot(t[0]-P.x,t[1]-P.y);if(d<bd){bd=d;best=t}});if(!best)return;
  const sx=W/2+(best[0]-cam.x)*zoom,sy=H/2+(best[1]-cam.y)*zoom;if(sx>30&&sx<W-30&&sy>120&&sy<H-110)return;
  const a=Math.atan2(sy-H/2,sx-W/2),r=Math.min(W/2-36,(H/2-110));c.save();c.translate(W/2+Math.cos(a)*r,H/2+Math.sin(a)*Math.min(r,H/2-120));c.rotate(a);c.fillStyle='rgba(179,123,255,.95)';c.beginPath();c.moveTo(22,0);c.lineTo(-10,-14);c.lineTo(-4,0);c.lineTo(-10,14);c.fill();c.restore()}
@@ -9324,6 +9324,36 @@ NEWS.unshift(['2026-12-01','🕯️ Encargos del Pueblo',['El Padre Anselmo (den
 
 NEWS.unshift(['2026-12-01','🛠️ Arreglos',['En compu: si apretabas espacio mientras leías lo que dice un personaje, se volvía a abrir la plática. Ya no pasa.','Misiones de juntar cosas (las 3 notas de Hosias, cartas, linternas…): ahora dicen dónde están: a pocas cuadras del personaje que te la dio, con flecha morada y en el minimapa.','La bolsa diaria de premios ahora depende de tu nivel (3,100 en nivel 1 hasta 8,000 en nivel 50+), igual que el tope de monedas.']]);
 
+
+/* ===== Misiones de buscar: escondites + radar frío/caliente (en vez de cosas tiradas a la vista) ===== */
+const SRCH_HELP=180000;// a los 3 minutos vuelve la flecha para que nadie se atore
+const SRK=[['bote','el bote de basura'],['arbusto','el arbusto'],['banca','la banca'],['buzon','el buzón'],['maceta','la maceta']];
+vnSpawnFind=function(q){const C=ARCS[q.a].ch[q.i],g=vnPos(chGiver(q.a,q.i));VS.items=[];VS.ft=Date.now();const left=Math.max(1,C.obj.n-(q.p|0)),tot=Math.max(8,left+5);
+ for(let k=0;k<tot;k++){let p=null;for(let t=0;t<12;t++){const c=freeNear(g.x+(Math.random()-.5)*1300,g.y+(Math.random()-.5)*1300,260);if(VS.items.every(o=>Math.hypot(o.x-c[0],o.y-c[1])>150)){p=c;break}p=c}
+  VS.items.push({x:p[0],y:p[1],e:C.obj.e,k:SRK[k%SRK.length][0],has:0,s:0,h:0})}
+ const idx=VS.items.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,left);idx.forEach(i=>VS.items[i].has=1)};
+function srchDraw(c,it){const x=it.x,y=it.y,dim=it.s?.45:1;c.save();c.globalAlpha=dim;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y,20,6,0,0,7);c.fill();
+ if(it.k==='bote'){c.fillStyle='#5a6a78';c.fillRect(x-12,y-30,24,30);c.fillStyle='#46535e';c.fillRect(x-14,y-34,28,6);for(let i=-1;i<=1;i++){c.fillStyle='#4a5864';c.fillRect(x+i*7-1,y-26,2,22)}if(it.s){c.fillStyle='#46535e';c.save();c.translate(x+16,y-30);c.rotate(.8);c.fillRect(-14,-3,28,6);c.restore()}}
+ else if(it.k==='arbusto'){c.fillStyle='#3f8a46';[[-12,-14,13],[10,-14,13],[0,-24,15]].forEach(b=>{c.beginPath();c.arc(x+b[0],y+b[1],b[2],0,7);c.fill()});c.fillStyle='#5fae5f';c.beginPath();c.arc(x-4,y-26,6,0,7);c.fill();if(it.s){c.fillStyle='#3f8a46';c.beginPath();c.arc(x+20,y-6,4,0,7);c.arc(x-20,y-4,3,0,7);c.fill()}}
+ else if(it.k==='banca'){c.fillStyle='#8a5a32';c.fillRect(x-22,y-18,44,6);c.fillRect(x-22,y-30,44,5);c.fillStyle='#3a2b22';c.fillRect(x-20,y-12,4,12);c.fillRect(x+16,y-12,4,12)}
+ else if(it.k==='buzon'){c.fillStyle='#3a3a44';c.fillRect(x-2,y-22,4,22);c.fillStyle='#3a6ad6';c.beginPath();c.roundRect(x-12,y-38,24,18,[9,9,2,2]);c.fill();c.fillStyle='#ff5d5d';c.fillRect(x+10,y-38,3,10);if(it.s){c.fillStyle='#1c1328';c.fillRect(x-10,y-30,20,4)}}
+ else{c.fillStyle='#c0603a';c.beginPath();c.moveTo(x-12,y-18);c.lineTo(x+12,y-18);c.lineTo(x+9,y);c.lineTo(x-9,y);c.fill();c.fillStyle='#5fae5f';c.beginPath();c.arc(x-5,y-24,6,0,7);c.arc(x+5,y-24,6,0,7);c.arc(x,y-30,6,0,7);c.fill();c.fillStyle='#ff8fb1';c.beginPath();c.arc(x,y-31,2.5,0,7);c.fill()}
+ c.restore();
+ if(!it.s&&Math.hypot(P.x-x,P.y-y)<170){c.save();c.globalAlpha=.55+.35*Math.sin(T*5+x);c.font='14px sans-serif';c.textAlign='center';c.fillText('❔',x,y-46);c.restore()}
+ if(it.s&&!it.has){c.save();c.globalAlpha=.5;c.font='11px Poppins,sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText('vacío',x,y-44);c.restore()}}
+function srchRadar(c,ents){const q=curQ();if(!q||q.ok)return;const C=ARCS[q.a].ch[q.i];if(C.obj.t!=='find'||!VS.items.length)return;let d=1e9;VS.items.forEach(it=>{if(it.has&&!it.s)d=Math.min(d,Math.hypot(P.x-it.x,P.y-it.y))});if(d>=1e9)return;
+ const L=d<130?['🔥 ¡Caliente!','#ff7a3a']:d<320?['🌤️ Tibio','#ffc94d']:d<650?['🧊 Frío','#7fe7ff']:['❄️ Muy frío','#9fb8ff'];
+ ents.push([P.y+3,()=>{c.save();c.font='800 13px Poppins,sans-serif';c.textAlign='center';const w=c.measureText(L[0]).width+16;c.fillStyle='rgba(20,14,30,.72)';c.beginPath();c.roundRect(P.x-w/2,P.y-118,w,22,11);c.fill();c.fillStyle=L[1];c.fillText(L[0],P.x,P.y-102);c.restore()}])}
+function srchAct(){if(mode!=='city'||DG)return null;try{if(twnCur())return null}catch(_){}const q=curQ();if(!q||q.ok)return null;const C=ARCS[q.a].ch[q.i];if(C.obj.t!=='find')return null;
+ let it=null,bd=58;VS.items.forEach(o=>{if(o.s)return;const d=Math.hypot(P.x-o.x,P.y-o.y);if(d<bd){bd=d;it=o}});if(!it)return null;const nm=(SRK.find(k=>k[0]===it.k)||[0,'ahí'])[1];
+ return{id:'srch'+VS.items.indexOf(it),label:it.h>0?'🔍 Buscando… '+Math.min(99,Math.round(it.h/1.2*100))+'%':'🔍 Mantén: buscar en '+nm,hold:dt=>{it.h+=dt;if(it.h<1.2)return;it.s=1;
+  if(it.has){it.got=1;snd(880,.12)}else{const r=Math.random();if(r<.3){const g=earnR(lvC(8),1);coin();toast('🪙 Solo había '+g+' monedas tiradas')}else if(r<.45)toast('🐛 ¡Un bicho salió corriendo de '+nm+'!');else toast('🔍 Nada en '+nm+'. Sigue el radar 🔥🧊');snd(300,.08)}}}}
+{const _ca=computeAct;computeAct=function(){const s=srchAct();if(s)return s;return _ca()}}
+// el texto de la misión explica cómo buscar
+{const _mo=msObj;msObj=function(q){const r=_mo(q);try{const C=ARCS[q.a].ch[q.i];if(C.obj.t==='find'&&!q.ok&&!chNeed(q.a,q.i)){const gn=VN(chGiver(q.a,q.i)).n,o=C.obj,ex=VS.items.filter(i=>i.s).length;
+ return '🔎 '+o.txt+' ('+(q.p|0)+'/'+o.n+')'+(curQ()===q?'<br>📍 Están escondidas en botes, arbustos, bancas, buzones o macetas cerca de '+gn+'. Acércate a los que tienen ❔ y mantén Buscar. Guíate con el radar: 🧊 frío · 🌤️ tibio · 🔥 caliente.'+(ex?' (revisaste '+ex+')':''):'<br>📍 Toca 📍 Seguir en esta misión para empezar a buscar cerca de '+gn+'.')}}catch(_){}return r}}
+NEWS.unshift(['2026-12-01','🔍 Misiones de buscar renovadas',['Las cosas de las misiones de buscar (notas, cartas, linternas…) ya no están tiradas a la vista: están escondidas en botes, arbustos, bancas, buzones y macetas.','Acércate a los escondites con ❔ y mantén Buscar. Un radar arriba de tu personaje te dice si vas 🧊 frío, 🌤️ tibio o 🔥 caliente.','Si en 3 minutos no las encuentras, vuelve la flecha morada para ayudarte.']]);
+{const _ge19=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge19(tab,R,lootN);if(tab==='inicio'||tab==='historias')h+=R('🔍','Misiones de buscar','Las cosas están escondidas en botes, arbustos, bancas, buzones y macetas cerca del personaje que te dio la misión. Acércate a los que tienen ❔ y mantén Buscar. El radar arriba de ti dice 🧊 frío, 🌤️ tibio o 🔥 caliente. A los 3 minutos aparece la flecha morada para ayudarte.');return h}}
 /* ===== Jefes de la historia a la altura del capítulo =====
    Si un capítulo pide un jefe de una mazmorra de menor nivel (p. ej. la Hidra del Pantano, nivel 13, en un capítulo de nivel 20),
    mientras tengas ese capítulo la mazmorra sale en "versión de la historia": más fuerte, al nivel del capítulo. Hay que vencerla así. */
