@@ -953,7 +953,7 @@ function openPet(){if(!S.pet){open('<span class="tag">ADOPTAR</span><h2 style="m
  $('#p-home').onclick=()=>openHouse(uid,S.name)}
 
 /* ================= GIMNASIO ================= */
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>new Date(Date.now()).toISOString().slice(0,10);
 const maxEnergy=()=>5+(has('alas')?2:0);
 function refillEnergy(){if(S.eday!==today()){S.eday=today();S.energy=maxEnergy()}}
 function openGym(){refillEnergy();open('<span class="tag">GIMNASIO</span><h2 style="margin-top:8px">Entrena tus habilidades</h2><p class="soft">Energía de hoy: <b>'+S.energy+'/'+maxEnergy()+'</b>. Se recarga cada día. Tus habilidades te ayudan en los penales.</p><div class="rk" id="gs"></div>'
@@ -1903,8 +1903,8 @@ function musTickDungeon(boss){const spb=60/(boss?118:72)/2;while(musNext<ac.curr
 /* ======================= NIVEL (hasta 100) Y XP ======================= */
 const MAXLV=100;
 function addXP(n,quiet){n=Math.round(n*(evOn('doblexp')?2:1)*liveMul('xp')*(boostOn()?2:1)*(vipOn()?1.1:1)*compXP()*wXP()*relXP()*(1+bBon('xp'))*socXP()*eqXP());if(n<=0)return 0;try{budXP(n)}catch(e){}const r=rp();if(r.lvl>=MAXLV){r.xp=0;hud();return n}
- r.xp+=n;let ups=0;while(r.lvl<MAXLV&&r.xp>=xpNeed(r.lvl)&&ups<1){r.xp-=xpNeed(r.lvl);r.lvl++;r.sp+=3;ups++}if(r.lvl>=MAXLV)r.xp=0;else if(r.xp>=xpNeed(r.lvl)*.3&&ups)r.xp=Math.floor(xpNeed(r.lvl)*.3);else if(r.xp>=xpNeed(r.lvl))r.xp=xpNeed(r.lvl)-1;
- if(ups){try{lvlFx(r.lvl)}catch(e){}if(!quiet){coin();setTimeout(coin,180);toast('⬆️ ¡Subiste a nivel '+r.lvl+'! +'+ups*3+' puntos de habilidad')}}hud();scheduleSave();return n}
+ r.xp+=n;let ups=0,capd=0;while(r.lvl<MAXLV&&r.xp>=xpNeed(r.lvl)&&ups<1){const dy=DAYN(),lc=(r.ld===dy?(r.lc|0):0)+1;if(lc>(r.lvl+1<=40?40:12)){capd=1;break}r.xp-=xpNeed(r.lvl);r.lvl++;r.sp+=3;ups++;r.ld=dy;r.lc=lc}if(r.lvl>=MAXLV)r.xp=0;else if(r.xp>=xpNeed(r.lvl)*.3&&ups)r.xp=Math.floor(xpNeed(r.lvl)*.3);else if(r.xp>=xpNeed(r.lvl))r.xp=xpNeed(r.lvl)-1;
+ if(capd){r.xp=Math.min(r.xp,xpNeed(r.lvl)-1);if(!addXP._cap||addXP._cap!==DAYN()){addXP._cap=DAYN();toast('⏳ Llegaste al tope de niveles de hoy. Mañana sigues subiendo (tu XP se queda guardada en la barra).')}}if(ups){try{lvlFx(r.lvl)}catch(e){}if(!quiet){coin();setTimeout(coin,180);toast('⬆️ ¡Subiste a nivel '+r.lvl+'! +'+ups*3+' puntos de habilidad')}}hud();scheduleSave();return n}
 function xpBar(){const el=$('#xpb');if(!el)return;const r=rp(),need=xpNeed(r.lvl),k=r.lvl>=MAXLV?1:r.xp/need;el.querySelector('i').style.width=Math.round(k*100)+'%';el.querySelector('b').textContent=r.lvl>=MAXLV?'Nv '+MAXLV+' MÁX':'Nv '+r.lvl;el.querySelector('span').textContent=r.lvl>=MAXLV?'¡Nivel máximo!':r.xp+' / '+need+' XP'}
 const ST=()=>S.st||(S.st={});
 function stAdd(k,v){const s=Object.assign({},ST());s[k]=(s[k]||0)+v;S.st=s;if(k==='w')passAdd(20*v);else if(k==='wb')passAdd(100*v)}
@@ -4419,8 +4419,8 @@ setInterval(()=>{try{if(!registered||mode!=='city'||DG||FUT||M.classList.contain
  $('#rc-d').onclick=()=>openDaily();if($('#rc-x'))$('#rc-x').onclick=openXmas}catch(e){}},5000);
 
 // ---------- NAVIDAD (todo diciembre) ----------
-const isXmas=()=>window.__xmas??(new Date().getMonth()===11);
-const xmDay=()=>window.__xday??new Date().getDate();
+const isXmas=()=>window.__xmas??(new Date(Date.now()).getMonth()===11);
+const xmDay=()=>window.__xday??new Date(Date.now()).getDate();
 const XREW=d=>d===25?['🎁 Huevo legendario + 3,000 monedas','egg',3,3000]:d===1?['🎅 Gorro navideño (para siempre)','hat',0,200]:d%7===0?['🥚 Huevo épico','egg',2,300]:d%5===0?['💎 2 diamantes','mat','diamante',2]:d%3===0?['🥚 Huevo raro','egg',1,150]:d%2===0?['🧪 3 pociones de vida','mat','p_vida',3]:['🪙 Monedas',null,0,250+d*20];
 function xmClaim(d){const g=PG(),N=Object.assign({d:[]},g.nav||{});if(N.d.includes(d)||d!==xmDay())return;const r=XREW(d);N.d=N.d.concat([d]);
  if(r[1]==='hat'){N.g=1;N.on=1}if(r[1]==='egg')eggGive(r[2]);if(r[1]==='mat'){const L=Object.assign({},S.loot||{});L[r[2]]=(L[r[2]]|0)+r[3];S.loot=L}
@@ -5337,7 +5337,7 @@ function guideExtra(tab,R,lootN){let h='';
  if(tab==='ciudad')h+=R('🐾','Mascota feliz','Las mascotas no pelean, pero si la cuidas y está feliz te da +5% de monedas y un ánimo de +5% de XP la primera hora que juegas cada día.');
  if(tab==='inicio')h+=R('🎒','Mochila con límite','Tu mochila tiene 50 espacios (cada tipo de objeto ocupa 1 por cada 99). Si te pasas caminas 25% más lento, en la ciudad y en las mazmorras. Guarda lo que no uses en el 📦 Baúl de tu casa (200 espacios) o véndelo. Puedes agrandar la mochila en Más → Mochila (+20, +20 y +30 espacios).');
  if(tab==='mazmorras')h+=R('✨','Equipo raro de jefes','A veces los jefes (y muy rara vez los enemigos élite) sueltan equipo: raro 🔵, épico 🟣 o legendario 🟡. Sale más en mazmorras difíciles. Puedes equipártelo en la Armería (queda ligado a ti para siempre), venderlo a otros jugadores en Más → Mercado (vale mucho más ahí) o, si nadie lo compra, al Comprador de botín (Mazmorras → Vender botín), que paga poco. “Vender todo” nunca vende tu equipo raro por error.');
- if(tab==='inicio')h+=R('⬆️','Subir de nivel','Todo da XP: mazmorras, misiones diarias y semanales, historias, vocaciones, bichos, pesca y minijuegos. Cada nivel te da 3 puntos para repartir en Más → Mi perfil. Al subir de nivel solo subes 1 a la vez: lo que sobra se guarda un poco para el siguiente. Hasta el nivel 10 se sube rápido; después cada nivel pide más XP, así que el nivel 100 es la meta de toda la temporada.')
+ if(tab==='inicio')h+=R('⬆️','Subir de nivel','Todo da XP: mazmorras, misiones diarias y semanales, historias, vocaciones, bichos, pesca y minijuegos. Cada nivel te da 3 puntos para repartir en Más → Mi perfil. Al subir de nivel solo subes 1 a la vez: lo que sobra se guarda un poco para el siguiente. Hasta el nivel 10 se sube rápido; después cada nivel pide más XP, así que el nivel 100 es la meta de toda la temporada. Para que sea justo para todos hay un tope de niveles por día: hasta 40 niveles al día mientras estés en nivel 40 o menos, y después 12 por día (se reinicia a las 6 pm hora del centro de EE. UU.). Si llegas al tope, tu XP se queda guardada en la barra y mañana sigues.')
   +R('🛒','Comprar seguro','Antes de gastar monedas siempre te pregunta “¿Seguro que quieres comprarlo?”, para que no compres nada por error.')
   +R('📋','Mis misiones','En Más → Mis misiones ves lo que sigues, qué te falta y 📍 dónde se consigue cada cosa. Si algo está 🔒 te dice exactamente qué te falta.');
  if(tab==='materiales')h+=R('🪜','Pisos de abajo','Bosque, Mina y Cueva tienen 3 pisos. Arriba de la zona eliges el piso. Más abajo = mejores materiales y monstruos que no dejan de salir (si te tumban pierdes la mitad de lo juntado).')
@@ -5563,7 +5563,7 @@ function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g
   +R('🎟️','Pase+ y salto','El Pase+ (US$9.99) trae el pase premium y 10 niveles desbloqueados de una vez. Si ya tienes el pase, el Salto de 10 niveles cuesta US$4.99.')
  if(tab==='ciudad')h+=R('🔥','Ofertas','En Tienda → Monedas: Paquete de inicio (US$1.99, una sola vez: 2,000 monedas, Guadaña, 2 huevos, 5 pociones y 3 súper golosinas), XP doble por 1 día (US$1.99) o 7 días (US$4.99), y el Pase+. Si eres menor de edad, pide permiso a un adulto.')
  return h}}
-NEWS.unshift(['2026-12-01','⚖️ Gran actualización',['Primera misión al entrar: directo a las Cloacas.','Subir de nivel después del 10 ahora pide más XP: el nivel 100 es la meta de la temporada.','Tu poder y el poder recomendado de cada mazmorra: el equipo importa más que nunca.','3 entradas al día a Mazmorras II y Pesadilla (más con gemas).','El pase avanza con misiones, mazmorras y el Jefe Mundial.','Invita a tus amigos, premios por reportar bugs y ofertas nuevas en la tienda.','🌐 El juego ahora está en inglés y portugués, y el chat se traduce solo al idioma de cada quien.','🎵 Música y sonidos de ambiente para cada lugar, voces de los jefes y volumen de música y efectos por separado (Más → Pantalla).','👑 VIP, Muro de apoyo, carteles de negocios en la plaza y estelas de temporada.','🏠 Casas útiles: dormir, entrenar, alquimia y forja de armaduras (+1 a +5) y fiestas. Casa Grande por 30 días con monedas o Mansión para siempre; muñeco, yunque y alquimia por 30 días con monedas o para siempre con el Taller permanente.','🐾 Las mascotas necesitan comer: si las cuidas te dan +5% de monedas; si pasan 3 días sin comer, se van.','⚔️ Duelos parejos: en los duelos el equipo se empareja.']]);
+NEWS.unshift(['2026-12-02','🛡️ Juego limpio',['El juego ahora usa la hora del servidor: cambiar la hora del celular ya no sirve para rellenar energía ni saltar esperas.','Tope de niveles por día (40 hasta nivel 40, luego 12 por día) para que nadie suba 100 niveles de golpe.','Un vigilante en el servidor revisa cada guardado y regresa las trampas (niveles, pase y rankings inflados).','La Torre y las invitaciones ahora también se revisan para que el torneo sea justo.']]);NEWS.unshift(['2026-12-01','⚖️ Gran actualización',['Primera misión al entrar: directo a las Cloacas.','Subir de nivel después del 10 ahora pide más XP: el nivel 100 es la meta de la temporada.','Tu poder y el poder recomendado de cada mazmorra: el equipo importa más que nunca.','3 entradas al día a Mazmorras II y Pesadilla (más con gemas).','El pase avanza con misiones, mazmorras y el Jefe Mundial.','Invita a tus amigos, premios por reportar bugs y ofertas nuevas en la tienda.','🌐 El juego ahora está en inglés y portugués, y el chat se traduce solo al idioma de cada quien.','🎵 Música y sonidos de ambiente para cada lugar, voces de los jefes y volumen de música y efectos por separado (Más → Pantalla).','👑 VIP, Muro de apoyo, carteles de negocios en la plaza y estelas de temporada.','🏠 Casas útiles: dormir, entrenar, alquimia y forja de armaduras (+1 a +5) y fiestas. Casa Grande por 30 días con monedas o Mansión para siempre; muñeco, yunque y alquimia por 30 días con monedas o para siempre con el Taller permanente.','🐾 Las mascotas necesitan comer: si las cuidas te dan +5% de monedas; si pasan 3 días sin comer, se van.','⚔️ Duelos parejos: en los duelos el equipo se empareja.']]);
 
 /* ======================= v92: IDIOMAS (español, inglés, portugués) Y CHAT TRADUCIDO ======================= */
 // Todo el juego se escribe en español. Para inglés y portugués, cada texto que aparece en pantalla se traduce
@@ -6726,7 +6726,7 @@ async function voteCheck(){const E=EVENT;if(!E||!uid||!registered)return null;if
 function voteNudge(){if(VNUD.done)return;const E=EVENT;if(!E||!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||MUST.on)return;
  let tuto=0,cap1=0;try{tuto=+localStorage.getItem('oc_tuto')||0;cap1=localStorage.getItem('oc_cap1')?1:0}catch(e){}
  if((!tuto&&rp().lvl<=3)||!cap1)return;// primero el tutorial y la bienvenida del Capítulo 1
- const key='oc_vn_d'+E.day,today=new Date().toDateString();let last='';try{last=localStorage.getItem(key)||''}catch(e){}
+ const key='oc_vn_d'+E.day,today=new Date(Date.now()).toDateString();let last='';try{last=localStorage.getItem(key)||''}catch(e){}
  if(Date.now()-VNUD.chk<20000)return;VNUD.chk=Date.now();
  voteCheck().then(ok=>{if(ok!==false){if(ok)VNUD.done=true;return}
   if(last===today){VNUD.done=true;return}// ya se la mostramos hoy: solo queda el ❗ en el Ayuntamiento

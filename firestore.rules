@@ -398,7 +398,8 @@ service cloud.firestore {
       allow update: if signedIn() && (
         (request.auth.uid == id && resource.data.ok == false
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']) && request.resource.data.ok == true
-          && get(/databases/$(database)/documents/players/$(id)).data.rpg.lvl >= 5)
+          && get(/databases/$(database)/documents/players/$(id)).data.rpg.lvl >= 5
+          && request.time > get(/databases/$(database)/documents/players/$(id)).data.created + duration.value(3, 'h'))
         || (request.auth.uid == resource.data.r && resource.data.ok == true && resource.data.cl == false
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cl']) && request.resource.data.cl == true));
     }
@@ -620,12 +621,13 @@ service cloud.firestore {
       allow create: if signedIn() && u == request.auth.uid && w.matches('^[0-9]{3,6}$')
         && request.resource.data.keys().hasOnly(['n','f','lv','t'])
         && request.resource.data.n is string && request.resource.data.n.size() <= 14
-        && request.resource.data.f is int && request.resource.data.f >= 1 && request.resource.data.f <= 1000
+        && request.resource.data.f is int && request.resource.data.f >= 1 && request.resource.data.f <= 15
         && request.resource.data.lv is int && request.resource.data.t == request.time;
       allow update: if signedIn() && u == request.auth.uid
         && request.resource.data.keys().hasOnly(['n','f','lv','t'])
         && request.resource.data.n is string && request.resource.data.n.size() <= 14
         && request.resource.data.f is int && request.resource.data.f > resource.data.f && request.resource.data.f <= 1000
+        && (request.resource.data.f - resource.data.f) * 8000 <= 16000 + request.time.toMillis() - resource.data.t.toMillis()
         && request.resource.data.lv is int && request.resource.data.t == request.time;
     }
 
