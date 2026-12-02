@@ -53,6 +53,7 @@ const PACKS = {
   cp_brasa: { coins: 0, cents: 999, name: "Acompañante: Brasa, hechicera de fuego", item: "cp_brasa" },
   cp_ixara: { coins: 0, cents: 999, name: "Acompañante: Ixara, emperatriz elemental", item: "cp_ixara" },
   cp_mecaton: { coins: 0, cents: 999, name: "Acompañante: Mecatón, robot de vapor", item: "cp_mecaton" },
+  cp_dvacio: { coins: 0, cents: 1999, name: "Acompañante legendario: Dragón del Vacío", item: "cp_dvacio" },
   pet_unicornio: { coins: 0, cents: 399, name: "Mascota rara: Unicornio", item: "pet_unicornio" },
   pet_dragoncito: { coins: 0, cents: 499, name: "Mascota rara: Dragoncito", item: "pet_dragoncito" },
   pet_fenix: { coins: 0, cents: 699, name: "Mascota rara: Fénix", item: "pet_fenix" },

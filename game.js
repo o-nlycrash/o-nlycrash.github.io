@@ -9494,17 +9494,17 @@ NEWS.unshift(['2026-12-01','💥 Mazmorras con sorpresas',['Eventos al azar al e
 const CMP={
  aurora:{n:'Aurora, maga de luz',ic:'✨',tipo:'Distancia',usd:'9.99',col:'#ffe680',c2:'#8fd0ff',rng:340,sp:10,d:'Lanza esferas de luz. Poder: Rayo de luz que atraviesa a todos en línea y te pone un escudo de luz.'},
  nieve:{n:'Nieve, arquera de hielo',ic:'❄️',tipo:'Distancia',usd:'9.99',col:'#bfefff',c2:'#3a7ac8',rng:360,sp:11,d:'Dispara flechas heladas. Poder: Lluvia de flechas que congela 2 segundos.'},
- sombra:{n:'Kage, ninja de las sombras',ic:'🌑',tipo:'Asesino',usd:'9.99',col:'#3a2f5a',c2:'#ff3b5c',rng:70,sp:9,d:'Ataca rápido de cerca. Poder: se teletransporta detrás del más débil, deja un clon de sombra y corta 3 veces.'},
+ sombra:{n:'Kage, ninja de las sombras',ic:'🌑',tipo:'Asesino',usd:'9.99',col:'#3a0d12',c2:'#ff2a3a',rng:70,sp:9,d:'Ataca rápido de cerca. Poder: se teletransporta detrás del más débil y corta 3 veces; su clon de sombra se queda y gira cortando todo alrededor.'},
  brasa:{n:'Brasa, hechicera de fuego',ic:'🔥',tipo:'Área',usd:'9.99',col:'#ff7a3a',c2:'#ffd84d',rng:320,sp:10,d:'Lanza chispas. Poder: bola de fuego que explota y quema a todos alrededor.'},
- ixara:{n:'Ixara, emperatriz elemental',ic:'👑',tipo:'Asesina',usd:'9.99',col:'#7fd06a',c2:'#ffc94d',rng:75,sp:9,d:'Corta de cerca. Poder: cambia de elemento: 🪨 tierra aturde, 🌊 agua congela, 🌿 hierba te hace intocable 2 s.'},
+ ixara:{n:'Ixara, emperatriz elemental',ic:'👑',tipo:'Asesina',usd:'9.99',col:'#7fd06a',c2:'#ffc94d',rng:75,sp:9,d:'Corta de cerca. Poder: lanza una bola según su elemento: ❄️ bola que congela, 🪨 bola de roca que hace mucho daño, 🌿 una franja de hierba donde te vuelves invisible para los monstruos.'},
  mecaton:{n:'Mecatón, robot de vapor',ic:'🤖',tipo:'Tanque · rompe escudos',usd:'9.99',col:'#e0b030',c2:'#5a6a78',rng:80,sp:12,d:'Puñetazos de vapor. Poder: lanza su gancho, jala al monstruo más fuerte hacia ti, le ROMPE el escudo y le baja la defensa 6 segundos.'},
- roco:{n:'Roco, gólem guardián',ic:'🪨',tipo:'Tanque',coins:120000,col:'#9a8a78',c2:'#5fe0b5',rng:75,sp:8,d:'Golpes pesados. Mientras está cerca recibes 25% menos daño. Poder: pisotón que aturde.'},
+ roco:{n:'Roco, gólem guardián',ic:'🪨',tipo:'Tanque',coins:120000,col:'#9a8a78',c2:'#5fe0b5',rng:75,sp:8,d:'Golpes pesados. Mientras está cerca recibes 18% menos daño. Poder: pisotón que aturde.'},
  lumi:{n:'Lumi, hada sanadora',ic:'🌿',tipo:'Apoyo',coins:150000,col:'#9fffc8',c2:'#ff9fd8',rng:300,sp:12,d:'Lanza polvo de hada. Poder: te cura 15% de tu vida.'},
- dvacio:{n:'Dragón del Vacío',ic:'🐉',tipo:'Legendario',pase:1,col:'#2a1d4a',c2:'#ff4fd8',rng:260,sp:9,d:'Muerde y escupe fuego. Poder: aliento del Vacío en cono que quema. Solo en el próximo pase premium.'}};
+ dvacio:{n:'Dragón del Vacío',ic:'🐉',tipo:'Legendario',usd:'19.99',col:'#2a1d4a',c2:'#ff4fd8',rng:300,sp:9,bm:.3,sm:1,d:'Escupe bolas de fuego del Vacío. Poder: aliento del Vacío en cono que quema a todo lo que toca durante 1 segundo.'}};
 const cmpS=()=>{const g=x3();g.cmp=g.cmp||{own:[],eq:'',lv:{}};return g.cmp};
 const cmpHas=k=>(S.prem||[]).includes('cp_'+k)||cmpS().own.includes(k)||(PRV()&&cmpS().try===k);
 const cmpLv=k=>Math.max(1,cmpS().lv[k]|0);
-const cmpMul=k=>1+.07*(cmpLv(k)-1);
+const cmpMul=k=>1+.04*(cmpLv(k)-1);
 const cmpUpCost=lv=>Math.round(3000*Math.pow(1.55,lv-1));
 // ---- dibujo propio de cada uno ----
 function cmpDraw(g,k,x,y,s,t,dir,atk){const C=CMP[k];if(!C)return;g.save();g.translate(x,y);g.scale(s*(dir||1),s);const b=Math.sin(t*6)*1.5,a=atk>0?Math.sin(atk*20)*.5:0;
@@ -9515,7 +9515,7 @@ function cmpDraw(g,k,x,y,s,t,dir,atk){const C=CMP[k];if(!C)return;g.save();g.tra
   g.strokeStyle='#c9a040';g.lineWidth=2.5;g.beginPath();g.moveTo(11,-2);g.lineTo(13,-40+a*10);g.stroke();g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(13,-42,1,13,-42,12);gr.addColorStop(0,'rgba(255,250,200,1)');gr.addColorStop(1,'rgba(255,230,120,0)');g.fillStyle=gr;g.beginPath();g.arc(13,-42,12+Math.sin(t*5)*2,0,7);g.fill();g.restore()}
  else if(k==='nieve'){body('#3a7ac8',26);g.fillStyle='#bfefff';g.beginPath();g.moveTo(-8,-26);g.lineTo(8,-26);g.lineTo(0,-16);g.fill();head(-32+b,'#f4e0d0','#eef8ff');g.fillStyle='#eef8ff';g.fillRect(-10,-34+b,4,18);
   g.strokeStyle='#8ac8ff';g.lineWidth=2.5;g.beginPath();g.arc(12,-20,14,-1.3,1.3);g.stroke();g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1;g.beginPath();g.moveTo(15,-33);g.lineTo(15-a*6,-20);g.lineTo(15,-7);g.stroke()}
- else if(k==='sombra'){g.save();g.globalAlpha=.35;g.fillStyle='#6a3aff';g.beginPath();g.ellipse(0,-18,16,24,0,0,7);g.fill();g.restore();body('#1c1328',26);head(-32+b,'#c9b8a8',null);g.fillStyle='#1c1328';g.fillRect(-9,-33+b,18,7);g.fillStyle='#ff3b5c';g.fillRect(-9,-30+b,18,2);g.beginPath();g.moveTo(-8,-30+b);g.lineTo(-20,-26+b+Math.sin(t*8)*2);g.lineTo(-8,-27+b);g.fill();
+ else if(k==='sombra'){g.save();g.globalAlpha=.35;g.fillStyle='#ff2a3a';g.beginPath();g.ellipse(0,-18,16,24,0,0,7);g.fill();g.restore();body('#1c1328',26);head(-32+b,'#c9b8a8',null);g.fillStyle='#1c1328';g.fillRect(-9,-33+b,18,7);g.fillStyle='#ff3b5c';g.fillRect(-9,-30+b,18,2);g.beginPath();g.moveTo(-8,-30+b);g.lineTo(-20,-26+b+Math.sin(t*8)*2);g.lineTo(-8,-27+b);g.fill();
   g.strokeStyle='#d0d0e0';g.lineWidth=2;for(const s2 of[-1,1]){g.beginPath();g.moveTo(s2*9,-16);g.lineTo(s2*18,-24-a*8);g.stroke()}}
  else if(k==='brasa'){body('#a8202c',26);g.fillStyle='#ffd84d';g.fillRect(-8,-10,16,3);head(-32+b,'#e8b890','#ff7a3a');for(let i=0;i<3;i++){g.fillStyle=['#ff7a3a','#ffd84d','#ff3b3b'][i];g.beginPath();g.moveTo(-9+i*6,-38+b);g.lineTo(-6+i*6,-48+b-Math.sin(t*9+i)*3);g.lineTo(-3+i*6,-38+b);g.fill()}
   g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,140,40,.8)';g.beginPath();g.arc(13,-16,5+Math.sin(t*10)*1.5+a*3,0,7);g.fill();g.restore()}
@@ -9531,7 +9531,7 @@ function cmpDraw(g,k,x,y,s,t,dir,atk){const C=CMP[k];if(!C)return;g.save();g.tra
  else if(k==='dvacio'){g.restore();g.save();g.translate(x,y);try{drawBicho(g,{sh:'dragon',c1:C.col,c2:C.c2,rar:4,id:'dvacio',el:'cosmos'},0,0,s*.9,t,0)}catch(_){}}
  g.restore()}
 // ---- en la pelea ----
-{const _sr3=startRun;startRun=function(D){const r=_sr3.apply(this,arguments);try{const d=DG,k=cmpS().eq;if(d&&d.D===D&&k&&CMP[k]&&cmpHas(k)&&!D.duel&&!D.pb&&!D.gather){d.cmp={k,x:d.p.x-40,y:d.p.y+20,cd:1,sp:3,t:0,atk:0,dir:1,el:0}}}catch(_){}return r}}
+{const _sr3=startRun;startRun=function(D){const r=_sr3.apply(this,arguments);try{const d=DG,k=cmpS().eq;if(d&&d.D===D&&k&&CMP[k]&&cmpHas(k)&&!D.duel&&!D.pb){d.cmp={k,x:d.p.x-40,y:d.p.y+20,cd:1,sp:3,t:0,atk:0,dir:1,el:0}}}catch(_){}return r}}
 function cmpHit(e,v,col){if(!e||e.hp<=0)return;e.hp-=v;e.hit=.12;dmgNum(e.x,e.y-e.r-10,Math.round(v),col||'#9fe8ff')}
 {const _du2=dgUpdate;dgUpdate=function(dt){const r=_du2.apply(this,arguments);try{const d=DG;if(!d||!d.cmp||d.state!=='play')return r;const c=d.cmp,p=d.p,C=CMP[c.k],st=d.st,m=cmpMul(c.k);c.t+=dt;c.atk=Math.max(0,c.atk-dt);
  const live=d.en.filter(e=>e.hp>0&&!e.sl&&!e.pl&&!(d.path&&(wallBetween(p,e)||wallBetween(c,e))));let tg=null,bd=1e9;live.forEach(e=>{const q=Math.hypot(e.x-p.x,e.y-p.y);if(q<bd&&q<520){bd=q;tg=e}});
@@ -9540,17 +9540,17 @@ function cmpHit(e,v,col){if(!e||e.hp<=0)return;e.hp-=v;e.hit=.12;dmgNum(e.x,e.y-
  const dx=tx-c.x,dy=ty-c.y,dd=Math.hypot(dx,dy);if(dd>6){const v=Math.min(dd,(C.rng<120?260:210)*dt),nx=c.x+dx/dd*v,ny=c.y+dy/dd*v;if(!d.path||!pathHitR(nx,ny,14)){c.x=nx;c.y=ny}else if(!pathHitR(nx,c.y,14))c.x=nx;else if(!pathHitR(c.x,ny,14))c.y=ny;c.dir=dx>0?1:-1}
  if(Math.hypot(c.x-p.x,c.y-p.y)>420||(d.path&&wallBetween(p,c)&&Math.hypot(c.x-p.x,c.y-p.y)>120)){c.x=p.x-30;c.y=p.y+20;if(d.path&&pathHitR(c.x,c.y,14)){c.x=p.x;c.y=p.y+10}}
  // ataque normal
- c.cd-=dt;if(tg&&c.cd<=0&&Math.hypot(tg.x-c.x,tg.y-c.y)<C.rng+tg.r){c.cd=1.1;c.atk=.25;const v=st.dmg*.35*m;if(C.rng>=120){(d.cshot=d.cshot||[]).push({x:c.x,y:c.y-24,e:tg,v,col:C.c2,t:0})}else cmpHit(tg,v,C.c2)}
+ c.cd-=dt;if(tg&&c.cd<=0&&Math.hypot(tg.x-c.x,tg.y-c.y)<C.rng+tg.r){c.cd=1.1;c.atk=.25;const v=st.dmg*(C.bm||.22)*m;if(C.rng>=120){(d.cshot=d.cshot||[]).push({x:c.x,y:c.y-24,e:tg,v,col:C.c2,t:0})}else cmpHit(tg,v,C.c2)}
  // poder especial
- c.sp-=dt;if(c.sp<=0&&((tg&&Math.hypot(tg.x-c.x,tg.y-c.y)<Math.max(220,C.rng+120))||(c.k==='lumi'&&p.hp<p.max*.9))){c.sp=C.sp;cmpSpecial(d,c,C,tg,live,st.dmg*m)}
+ c.sp-=dt;if(c.sp<=0&&((tg&&Math.hypot(tg.x-c.x,tg.y-c.y)<Math.max(220,C.rng+120))||(c.k==='lumi'&&p.hp<p.max*.9))){c.sp=C.sp;cmpSpecial(d,c,C,tg,live,st.dmg*m*(C.sm||.7))}
  // proyectiles
  d.cshot=(d.cshot||[]).filter(s=>{s.t+=dt;const e=s.e,ex=e.x-s.x,ey=e.y-s.y,q=Math.hypot(ex,ey)||1;s.x+=ex/q*520*dt;s.y+=ey/q*520*dt;if(q<e.r+6||e.hp<=0){cmpHit(e,s.v,s.col);return false}return s.t<2});
  // Roco: menos daño mientras está cerca
  d.rocoNear=c.k==='roco'&&Math.hypot(c.x-p.x,c.y-p.y)<160}catch(_){}return r}}
 function cmpSpecial(d,c,C,tg,live,base){const p=d.p,fx=(x,y,col,n)=>{for(let i=0;i<(n||10);i++)d.fx.push({x,y,vx:(Math.random()-.5)*240,vy:(Math.random()-.5)*240,t:0,col})};c.atk=.6;
- if(c.k==='aurora'&&tg){const a=Math.atan2(tg.y-c.y,tg.x-c.x);live.forEach(e=>{const rx=e.x-c.x,ry=e.y-c.y,along=rx*Math.cos(a)+ry*Math.sin(a),perp=Math.abs(-rx*Math.sin(a)+ry*Math.cos(a));if(along>0&&along<600&&perp<34+e.r)cmpHit(e,base*2.2,'#ffe680')});d.beam={x:c.x,y:c.y-24,a,t:.35};p.shA=(p.shA||0)+p.max*.2;msgS('✨ ¡Rayo de luz! +escudo')}
+ if(c.k==='aurora'&&tg){const a=Math.atan2(tg.y-c.y,tg.x-c.x);live.forEach(e=>{const rx=e.x-c.x,ry=e.y-c.y,along=rx*Math.cos(a)+ry*Math.sin(a),perp=Math.abs(-rx*Math.sin(a)+ry*Math.cos(a));if(along>0&&along<600&&perp<34+e.r)cmpHit(e,base*2.2,'#ffe680')});d.beam={x:c.x,y:c.y-24,a,t:.35};p.shA=Math.min(p.max*.25,(p.shA||0)+p.max*.12);msgS('✨ ¡Rayo de luz! +escudo')}
  else if(c.k==='nieve'&&tg){live.forEach(e=>{if(Math.hypot(e.x-tg.x,e.y-tg.y)<110+e.r){cmpHit(e,base*1.4,'#bfefff');e.frz=Math.max(e.frz||0,2)}});d.fx.push({ring:1,x:tg.x,y:tg.y,t:0,col:'#bfefff'});fx(tg.x,tg.y,'#bfefff',14)}
- else if(c.k==='sombra'&&live.length){const w=live.reduce((a,b)=>b.hp<a.hp?b:a);d.clone={x:c.x,y:c.y,t:1};c.x=w.x+(w.x>p.x?24:-24);c.y=w.y;for(let i=0;i<3;i++)setTimeout(()=>{if(DG===d&&w.hp>0){cmpHit(w,base*1.1*(Math.random()<.4?2:1),'#ff3b5c');fx(w.x,w.y-10,'#6a3aff',5)}},i*120)}
+ else if(c.k==='sombra'&&live.length){const w=live.reduce((a,b)=>b.hp<a.hp?b:a);d.clone={x:c.x,y:c.y,t:1};c.x=w.x+(w.x>p.x?24:-24);c.y=w.y;for(let i=0;i<3;i++)setTimeout(()=>{if(DG===d&&w.hp>0){cmpHit(w,base*1.1*(Math.random()<.4?2:1),'#ff2a3a');fx(w.x,w.y-10,'#7a0010',5)}},i*120)}
  else if(c.k==='brasa'&&tg){live.forEach(e=>{if(Math.hypot(e.x-tg.x,e.y-tg.y)<100+e.r){cmpHit(e,base*2,'#ff7a3a');e.burn=Math.max(e.burn||0,3)}});d.fx.push({ring:1,x:tg.x,y:tg.y,t:0,col:'#ff7a3a'});fx(tg.x,tg.y,'#ff9f1c',18);d.shake=Math.max(d.shake||0,6)}
  else if(c.k==='ixara'){c.el=(c.el+1)%3;const col=['#a87b4a','#4fa8e8','#5fbf5f'][c.el];if(c.el===2){p.inv=Math.max(p.inv||0,2);msgS('🌿 ¡Intocable!')}live.forEach(e=>{if(Math.hypot(e.x-c.x,e.y-c.y)<130+e.r){cmpHit(e,base*(c.el===2?1.2:1.6),col);if(c.el===0)e.stun=Math.max(e.stun||0,1.2);if(c.el===1)e.frz=Math.max(e.frz||0,1)}});d.fx.push({ring:1,x:c.x,y:c.y,t:0,col});msgS(['🪨 ¡Tierra!','🌊 ¡Agua!','🌿 ¡Hierba!'][c.el])}
  else if(c.k==='mecaton'&&live.length){const w=live.reduce((a,b)=>(b.max>a.max?b:a));d.hook={x:c.x,y:c.y-20,tx:w.x,ty:w.y,t:.4};const ang=Math.atan2(p.y-w.y,p.x-w.x);if(!(EN[w.k]||{}).boss||Math.hypot(w.x-p.x,w.y-p.y)>120){const q=Math.max(0,Math.hypot(w.x-p.x,w.y-p.y)-70);w.x+=Math.cos(ang)*q*.85;w.y+=Math.sin(ang)*q*.85}
@@ -9559,7 +9559,7 @@ function cmpSpecial(d,c,C,tg,live,base){const p=d.p,fx=(x,y,col,n)=>{for(let i=0
  else if(c.k==='lumi'){const h=p.max*.15;p.hp=Math.min(p.max,p.hp+h);dmgNum(p.x,p.y-50,'+'+Math.round(h),'#5fe0b5');fx(p.x,p.y-20,'#9fffc8',12)}
  else if(c.k==='dvacio'&&tg){const a=Math.atan2(tg.y-c.y,tg.x-c.x);live.forEach(e=>{const ang=Math.atan2(e.y-c.y,e.x-c.x);let da=Math.abs(Math.atan2(Math.sin(ang-a),Math.cos(ang-a)));if(da<.5&&Math.hypot(e.x-c.x,e.y-c.y)<280){cmpHit(e,base*1.8,'#ff4fd8');e.burn=Math.max(e.burn||0,3)}});for(let i=0;i<16;i++)d.fx.push({x:c.x,y:c.y-20,vx:Math.cos(a+(Math.random()-.5)*.8)*320,vy:Math.sin(a+(Math.random()-.5)*.8)*320,t:0,col:i%2?'#ff4fd8':'#7a3aff'})}}
 // escudo de Aurora y menos daño con Roco
-{const _hp2=hurtPlayer;hurtPlayer=function(v){const d=DG;try{if(d){if(d.rocoNear)v*=.75;const p=d.p;if(p.shA>0&&p.inv<=0){const ab=Math.min(p.shA,v);p.shA-=ab;v-=ab;if(v<=0)return}}}catch(_){}return _hp2.call(this,v)}}
+{const _hp2=hurtPlayer;hurtPlayer=function(v){const d=DG;try{if(d){if(d.rocoNear)v*=.82;const p=d.p;if(p.shA>0&&p.inv<=0){const ab=Math.min(p.shA,v);p.shA-=ab;v-=ab;if(v<=0)return}}}catch(_){}return _hp2.call(this,v)}}
 // dibujar acompañante, rayo, gancho y clon
 {const _dd2=dgDraw;dgDraw=function(){_dd2.apply(this,arguments);try{const d=DG;if(!d||!d.cmp)return;const g=d.g,c=d.cmp,C=CMP[c.k];g.save();g.setTransform(d.sc,0,0,d.sc,d.ox,d.oy);if(d.path)g.translate(0,-d.cy);
  if(d.clone&&d.clone.t>0){d.clone.t-=1/60;g.globalAlpha=d.clone.t*.6;cmpDraw(g,'sombra',d.clone.x,d.clone.y,1.15,d.t,c.dir,0);g.globalAlpha=1}
@@ -9666,22 +9666,99 @@ NEWS.unshift(['2026-12-01','🥊 Combos y animaciones',['Combo con un solo botó
   else if(f.k==='fb'){const x=f.x0+(f.x1-f.x0)*k,y=f.y0+(f.y1-f.y0)*k-Math.sin(k*Math.PI)*60;g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(x,y,2,x,y,18);gr.addColorStop(0,'#fff3a0');gr.addColorStop(.5,'#ff7a3a');gr.addColorStop(1,'rgba(255,60,20,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,18,0,7);g.fill();d.fx.push({x,y,vx:(Math.random()-.5)*40,vy:-30,t:.3,col:'#ff9f1c'})}
   else if(f.k==='rain'){g.strokeStyle='rgba(191,239,255,.9)';g.lineWidth=2;for(let i=0;i<10;i++){const ox=Math.sin(i*7.1)*90,oy=Math.cos(i*3.7)*60,yy=f.y+oy-160*(1-k)-((i*37)%60);g.beginPath();g.moveTo(f.x+ox,yy);g.lineTo(f.x+ox-6,yy-22);g.stroke()}g.strokeStyle='rgba(191,239,255,'+(.3+.4*k)+')';g.beginPath();g.ellipse(f.x,f.y,110,40,0,0,7);g.stroke()}
   else if(f.k==='hookOut'){const c=f.c,e=f.e,x=c.x+(e.x-c.x)*k,y=c.y-20+(e.y-c.y+20)*k;g.strokeStyle='#5a6a78';g.lineWidth=4;g.setLineDash([6,4]);g.beginPath();g.moveTo(c.x,c.y-20);g.lineTo(x,y);g.stroke();g.setLineDash([]);g.fillStyle='#e0b030';g.beginPath();g.arc(x,y,9,0,7);g.fill();g.fillStyle='#fff';g.globalAlpha=.6;g.beginPath();g.arc(c.x,c.y-48,5+k*4,0,7);g.fill()}
-  else if(f.k==='cut'){if(k>0){g.translate(f.x,f.y-14);g.rotate(f.a);g.strokeStyle='rgba(255,59,92,'+(1-k)+')';g.lineWidth=4;g.beginPath();g.moveTo(-38,-10);g.lineTo(38,10);g.stroke();g.strokeStyle='rgba(122,58,255,'+(1-k)+')';g.lineWidth=2;g.beginPath();g.moveTo(-34,-4);g.lineTo(34,16);g.stroke()}}
+  else if(f.k==='cut'){if(k>0){g.translate(f.x,f.y-14);g.rotate(f.a);g.strokeStyle='rgba(255,59,92,'+(1-k)+')';g.lineWidth=4;g.beginPath();g.moveTo(-38,-10);g.lineTo(38,10);g.stroke();g.strokeStyle='rgba(120,0,10,'+(1-k)+')';g.lineWidth=2;g.beginPath();g.moveTo(-34,-4);g.lineTo(34,16);g.stroke()}}
   else if(f.k==='ground'){g.globalAlpha=(1-k)*.7;g.fillStyle=f.col;g.beginPath();g.ellipse(f.x,f.y,40+k*110,16+k*44,0,0,7);g.fill();g.globalAlpha=1-k;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.ellipse(f.x,f.y,40+k*110,16+k*44,0,0,7);g.stroke()}
   else if(f.k==='heal'){g.globalCompositeOperation='lighter';for(let i=0;i<8;i++){const a=i*.8+k*7,R=30*(1-k)+10;g.fillStyle='rgba(160,255,200,'+(1-k)+')';g.beginPath();g.arc(p.x+Math.cos(a)*R,p.y-24-k*50+Math.sin(a)*R*.5,3,0,7);g.fill()}}
   g.restore();return f.t>0});g.restore()}catch(_){}}}
 // apariencia: accesorios propios encima de cada uno (capas, capuchas, tiaras, caldera, gemas)
 {const _cd=cmpDraw;cmpDraw=function(g,k,x,y,s,t,dir,atk){g.save();g.translate(x,y);g.scale(s*(dir||1),s);const b=Math.sin(t*6)*1.5;
  if(k==='aurora'){g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.moveTo(-8,-26);g.quadraticCurveTo(-16,-10,-12+Math.sin(t*4)*2,2);g.lineTo(8,2);g.quadraticCurveTo(14,-10,8,-26);g.fill()}
- if(k==='sombra'){g.fillStyle='rgba(40,20,70,.85)';g.beginPath();g.moveTo(-9,-24);g.lineTo(-16+Math.sin(t*5)*3,0);g.lineTo(-2,-4);g.fill()}
+ if(k==='sombra'){g.fillStyle='rgba(90,10,20,.9)';g.beginPath();g.moveTo(-9,-24);g.lineTo(-16+Math.sin(t*5)*3,0);g.lineTo(-2,-4);g.fill()}
  if(k==='nieve'){g.fillStyle='#e8f4ff';g.beginPath();g.moveTo(-9,-26);g.quadraticCurveTo(-12,-2,-4,0);g.lineTo(9,0);g.quadraticCurveTo(12,-14,9,-26);g.fill()}
  if(k==='brasa'){g.fillStyle='#5a1018';g.beginPath();g.moveTo(-9,-26);g.lineTo(-13+Math.sin(t*5)*2,2);g.lineTo(13+Math.sin(t*5+1)*2,2);g.lineTo(9,-26);g.fill()}
  g.restore();_cd.apply(this,arguments);g.save();g.translate(x,y);g.scale(s*(dir||1),s);
  if(k==='aurora'){g.fillStyle='#ffd84d';g.beginPath();for(let i=0;i<5;i++){const a=-Math.PI/2+i*1.2566,r=i%2?2:4.5;g.lineTo(Math.cos(a)*5,-44+b+Math.sin(a)*5)}g.fill();g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,240,170,.5)';g.beginPath();g.arc(0,-44+b,7+Math.sin(t*4),0,7);g.fill();g.restore()}
- if(k==='sombra'){g.fillStyle='#2a1d4a';g.beginPath();g.arc(0,-34+b,11,Math.PI*1.05,-.05);g.lineTo(9,-28+b);g.lineTo(-9,-28+b);g.fill();g.fillStyle='#ff3b5c';g.beginPath();g.arc(3,-31+b,1.6,0,7);g.arc(-2,-31+b,1.6,0,7);g.fill();if(Math.random()<.3){g.fillStyle='rgba(122,58,255,.5)';g.beginPath();g.arc((Math.random()-.5)*20,-10-Math.random()*30,2+Math.random()*3,0,7);g.fill()}}
+ if(k==='sombra'){g.fillStyle='#3a0d12';g.beginPath();g.arc(0,-34+b,11,Math.PI*1.05,-.05);g.lineTo(9,-28+b);g.lineTo(-9,-28+b);g.fill();g.fillStyle='#ff3b5c';g.beginPath();g.arc(3,-31+b,1.6,0,7);g.arc(-2,-31+b,1.6,0,7);g.fill();if(Math.random()<.3){g.fillStyle='rgba(255,40,60,.45)';g.beginPath();g.arc((Math.random()-.5)*20,-10-Math.random()*30,2+Math.random()*3,0,7);g.fill()}}
  if(k==='nieve'){g.fillStyle='#f4fbff';g.beginPath();g.arc(0,-34+b,11,Math.PI,0);g.fill();g.fillStyle='#bfefff';for(let i=-1;i<=1;i++){g.beginPath();g.arc(i*7,-43+b,2.5,0,7);g.fill()}}
  if(k==='brasa'){g.fillStyle='#3a0a10';for(const s2 of[-1,1]){g.beginPath();g.moveTo(s2*5,-38+b);g.quadraticCurveTo(s2*14,-46+b,s2*12,-54+b);g.lineTo(s2*8,-40+b);g.fill()}}
  if(k==='ixara'){for(let i=0;i<3;i++){const a=t*2+i*2.094,col=['#a87b4a','#4fa8e8','#5fbf5f'][i];g.fillStyle=col;g.beginPath();g.moveTo(Math.cos(a)*18,-22+Math.sin(a)*7-4);g.lineTo(Math.cos(a)*18+3,-22+Math.sin(a)*7);g.lineTo(Math.cos(a)*18,-22+Math.sin(a)*7+4);g.lineTo(Math.cos(a)*18-3,-22+Math.sin(a)*7);g.fill()}g.fillStyle='#4fd8a0';g.beginPath();g.arc(0,-43+b,2.5,0,7);g.fill()}
  if(k==='mecaton'){g.fillStyle='#fff';g.beginPath();g.arc(0,-8,5,0,7);g.fill();g.strokeStyle='#ff4f4f';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-8);g.lineTo(Math.cos(t*3)*4,-8+Math.sin(t*3)*4);g.stroke();g.fillStyle='#5a6a78';g.fillRect(-16,-36,32,3)}
  if(k==='roco'){g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(95,224,181,.5)';g.beginPath();g.arc(0,-22,5+Math.sin(t*3),0,7);g.fill();g.restore()}
  g.restore()}}
+
+/* ===== Kage: el clon gira cortando · Ixara: bolas de elemento y franja de hierba invisible · Dragón con ataques visibles ===== */
+{const _cs3=cmpSpecial;cmpSpecial=function(d,c,C,tg,live,base){
+ if(c.k==='sombra'&&tg){const ox=c.x,oy=c.y;const r=_cs3.apply(this,arguments);d.clone={x:ox,y:oy,t:1.6,spin:0};setTimeout(()=>{if(DG!==d||d.state!=='play')return;d.clone.spin=.45;d.en.forEach(e=>{if(e.hp>0&&!e.sl&&Math.hypot(e.x-ox,e.y-oy)<95+e.r&&!(d.path&&wallBetween({x:ox,y:oy},e))){cmpHit(e,base*1.2,'#ff2a3a');e.kb=.1;const q=Math.hypot(e.x-ox,e.y-oy)||1;e.vx=(e.x-ox)/q*300;e.vy=(e.y-oy)/q*300}});d.fx.push({ring:1,x:ox,y:oy-10,t:0,col:'#ff2a3a'});snd(260,.1,'sawtooth',.05)},450);return r}
+ if(c.k==='ixara'&&tg){c.el=((c.el|0)+1)%3;const el=c.el,col=['#9fe8ff','#a87b4a','#5fbf5f'][el];c.atk=.6;
+  if(el===2){const a=Math.atan2(tg.y-c.y,tg.x-c.x);d.grass={x:c.x,y:c.y,a,len:320,w:70,t:4};msgS('🌿 ¡Franja de hierba! Párate ahí: los monstruos no te ven');return}
+  d.cfx=d.cfx||[];d.cfx.push({k:'ball',t:.4,T:.4,x0:c.x,y0:c.y-24,x1:tg.x,y1:tg.y,col});const tx=tg.x,ty=tg.y;
+  setTimeout(()=>{if(DG!==d||d.state!=='play')return;d.en.forEach(e=>{if(e.hp<=0||e.sl)return;if(Math.hypot(e.x-tx,e.y-ty)>(el===0?95:80)+e.r)return;if(d.path&&wallBetween({x:tx,y:ty},e))return;if(el===0){cmpHit(e,base*1,'#9fe8ff');e.frz=Math.max(e.frz||0,2)}else{cmpHit(e,base*1.9,'#a87b4a');e.stun=Math.max(e.stun||0,.5)}});d.fx.push({ring:1,x:tx,y:ty,t:0,col});for(let i=0;i<10;i++)d.fx.push({x:tx,y:ty,vx:(Math.random()-.5)*260,vy:(Math.random()-.5)*260,t:0,col})},400);msgS(['❄️ ¡Bola de hielo!','🪨 ¡Bola de roca!'][el]);return}
+ if(c.k==='dvacio'&&tg){const a=Math.atan2(tg.y-c.y,tg.x-c.x);d.cfx=d.cfx||[];d.cfx.push({k:'breath',t:1,T:1,c,a});c.atk=1;for(let i=0;i<4;i++)setTimeout(()=>{if(DG!==d||d.state!=='play')return;d.en.forEach(e=>{if(e.hp<=0||e.sl)return;const ang=Math.atan2(e.y-c.y,e.x-c.x),da=Math.abs(Math.atan2(Math.sin(ang-a),Math.cos(ang-a)));if(da<.55&&Math.hypot(e.x-c.x,e.y-c.y)<300+e.r&&!(d.path&&wallBetween(c,e))){cmpHit(e,base*.6,'#ff4fd8');e.burn=Math.max(e.burn||0,3)}})},i*250);d.shake=Math.max(d.shake||0,6);msgS('🐉 ¡Aliento del Vacío!');return}
+ return _cs3.apply(this,arguments)}}
+// franja de hierba: invisible para los monstruos mientras estás dentro
+{const _du5=dgUpdate;dgUpdate=function(dt){const r=_du5.apply(this,arguments);try{const d=DG;if(!d)return r;const p=d.p,G=d.grass;let hid=false;
+ if(G){G.t-=dt;if(G.t<=0)d.grass=null;else{const rx=p.x-G.x,ry=p.y-G.y,al=rx*Math.cos(G.a)+ry*Math.sin(G.a),pe=Math.abs(-rx*Math.sin(G.a)+ry*Math.cos(G.a));hid=al>-20&&al<G.len&&pe<G.w/2}}
+ if(hid){p.hide=1;p.inv=Math.max(p.inv||0,.12);d.en.forEach(e=>{if(e.sl)return;if(!e._htg||Math.hypot(e._htg.x-e.x,e._htg.y-e.y)<20)e._htg={x:e.x+(Math.random()-.5)*220,y:e.y+(Math.random()-.5)*220};e.tg=e._htg})}
+ else if(p.hide){p.hide=0;d.en.forEach(e=>{if(e._htg){if(e.tg===e._htg)e.tg=null;e._htg=null}})}}catch(_){}return r}}
+{const _dd6=dgDraw;dgDraw=function(){_dd6.apply(this,arguments);try{const d=DG;if(!d)return;const g=d.g;g.save();g.setTransform(d.sc,0,0,d.sc,d.ox,d.oy);if(d.path)g.translate(0,-d.cy);
+ const G=d.grass;if(G){g.save();g.translate(G.x,G.y);g.rotate(G.a);g.globalAlpha=Math.min(1,G.t)*.55;g.fillStyle='#3f9a52';g.fillRect(-20,-G.w/2,G.len+20,G.w);g.fillStyle='#7bd36a';for(let i=0;i<24;i++){const x=(i*29)%(G.len+10)-10,y=((i*17)%G.w)-G.w/2;g.beginPath();g.moveTo(x,y+6);g.lineTo(x+3,y-8-Math.sin(d.t*4+i)*3);g.lineTo(x+6,y+6);g.fill()}g.restore()}
+ if(d.p.hide){g.font='700 12px Poppins';g.textAlign='center';g.fillStyle='#7bd36a';g.fillText('🌿 invisible',d.p.x,d.p.y-70);g.globalAlpha=1}
+ if(d.clone&&d.clone.spin>0){d.clone.spin-=1/60;const c=d.clone,k=1-c.spin/.45;g.save();g.translate(c.x,c.y-14);g.rotate(k*12);g.strokeStyle='rgba(255,42,58,'+(1-k)+')';g.lineWidth=5;g.beginPath();g.arc(0,0,70,0,4.4);g.stroke();g.strokeStyle='rgba(255,255,255,'+(1-k)*.6+')';g.lineWidth=2;g.beginPath();g.arc(0,0,80,1,5);g.stroke();g.restore()}
+ (d.cfx||[]).forEach(f=>{const k=1-f.t/f.T;if(f.k==='ball'){const x=f.x0+(f.x1-f.x0)*k,y=f.y0+(f.y1-f.y0)*k-Math.sin(k*Math.PI)*40;g.fillStyle=f.col;g.beginPath();g.arc(x,y,11,0,7);g.fill();g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(x-3,y-3,4,0,7);g.fill()}
+  if(f.k==='breath'){const c=f.c;g.save();g.globalCompositeOperation='lighter';g.translate(c.x,c.y-30);g.rotate(f.a);for(let i=0;i<14;i++){const L=40+((i*53+d.t*600)%260),w2=L*.5;g.fillStyle=i%2?'rgba(255,79,216,.35)':'rgba(122,58,255,.35)';g.beginPath();g.arc(L,Math.sin(i*2.3+d.t*9)*w2*.35,10+L*.08,0,7);g.fill()}g.restore()}});
+ g.restore()}catch(_){}}}
+// Dragón del Vacío: dibujo propio grande con alas, cuernos y ojos que brillan
+{const _cd2=cmpDraw;cmpDraw=function(g,k,x,y,s,t,dir,atk){if(k!=='dvacio')return _cd2.apply(this,arguments);g.save();g.translate(x,y);g.scale(s*(dir||1),s);const f=Math.sin(t*7),b=Math.sin(t*3)*3-14,C=CMP.dvacio;
+ g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,2,22,6,0,0,7);g.fill();
+ for(const s2 of[-1,1]){g.fillStyle='rgba(122,58,255,.85)';g.beginPath();g.moveTo(s2*6,b-18);g.quadraticCurveTo(s2*30,b-46-f*10,s2*44,b-24-f*6);g.lineTo(s2*32,b-16);g.lineTo(s2*22,b-10);g.closePath();g.fill();g.strokeStyle='#ff4fd8';g.lineWidth=1.5;g.stroke()}
+ g.strokeStyle=C.col;g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(-8,b);g.quadraticCurveTo(-26,b+6,-30,b-8+Math.sin(t*4)*4);g.stroke();g.fillStyle='#ff4fd8';g.beginPath();g.moveTo(-30,b-14);g.lineTo(-36,b-8);g.lineTo(-28,b-4);g.fill();
+ g.fillStyle=C.col;g.beginPath();g.ellipse(0,b-8,15,13,0,0,7);g.fill();g.fillStyle='#4a2f7a';g.beginPath();g.ellipse(2,b-4,9,7,0,0,7);g.fill();
+ g.fillStyle=C.col;g.beginPath();g.ellipse(13,b-24,11,9,.2,0,7);g.fill();g.beginPath();g.ellipse(22,b-21+(atk>0?3:0),7,4,.3,0,7);g.fill();
+ g.fillStyle='#e0d0ff';for(const s2 of[0,1]){g.beginPath();g.moveTo(8+s2*6,b-31);g.lineTo(4+s2*7,b-44);g.lineTo(12+s2*6,b-32);g.fill()}
+ g.save();g.globalCompositeOperation='lighter';g.fillStyle='#ff4fd8';g.beginPath();g.arc(16,b-26,2.6,0,7);g.fill();if(atk>0){const gr=g.createRadialGradient(28,b-20,1,28,b-20,14);gr.addColorStop(0,'rgba(255,120,240,.9)');gr.addColorStop(1,'rgba(122,58,255,0)');g.fillStyle=gr;g.beginPath();g.arc(28,b-20,14,0,7);g.fill()}g.restore();
+ g.restore()}}
+/* ===== Tu acompañante también te sigue por la ciudad y los pueblos ===== */
+const CF={x:0,y:0,t:0,dir:1,on:0};
+{const _pt=petTick;petTick=function(dt){const r=_pt.apply(this,arguments);try{const k=cmpS().eq;if(!k||!CMP[k]||!cmpHas(k)||mode!=='city'){CF.on=0;return r}if(!CF.on||Math.hypot(CF.x-P.x,CF.y-P.y)>500){CF.x=P.x-40;CF.y=P.y+16;CF.on=1}CF.t+=dt;const tx=P.x-(P.dir||1)*42,ty=P.y+14,dx=tx-CF.x,dy=ty-CF.y,dd=Math.hypot(dx,dy);if(dd>8){const v=Math.min(dd,dt*Math.max(120,dd*4));CF.x+=dx/dd*v;CF.y+=dy/dd*v;CF.dir=dx>0?1:-1}}catch(_){}return r}}
+{const _pe=petEnts;petEnts=function(c,ents){const r=_pe.apply(this,arguments);try{const k=cmpS().eq;if(CF.on&&k&&CMP[k]&&vis(CF.x,CF.y))ents.push([CF.y,()=>cmpDraw(c,k,CF.x,CF.y,1,CF.t,CF.dir,0)])}catch(_){}return r}}
+NEWS.unshift(['2026-12-01','🛡️ Acompañantes mejorados',['Kage ahora es rojo y su clon gira cortando todo alrededor. Ixara lanza bolas de hielo (congela) y de roca (mucho daño), o crea una franja de hierba donde los monstruos no te ven.','🐉 Dragón del Vacío: escupe bolas de fuego y su aliento quema en cono.','Tu acompañante pelea contigo en todas partes (mazmorras, peleas del mapa, raid, torre, bosque y mina) y te sigue por la ciudad y los pueblos.']]);
+
+/* ===================== PANEL DE BUFFS Y DEBUFFS + ESTADOS QUE PONEN LOS MONSTRUOS ===================== */
+// estados negativos: veneno, defensa rota, aturdido, lento
+const DBF={ven:['☠️','Veneno','Pierdes vida cada segundo','#7cff5a'],def:['🛡️','Defensa rota','Recibes +30% de daño','#ff9f1c'],stun:['💫','Aturdido','No te puedes mover ni atacar','#ffd84d'],slow:['🐌','Lento','Te mueves 45% más lento','#7fe7ff']};
+function dbfPick(e){const E=EN[e.k]||{},n=((E.n||'')+' '+e.k).toLowerCase();if(/venen|slime|baba|araña|arana|toxic|pantano|hidra|serp|escorp|zombi|infect/.test(n))return 'ven';if(/golem|gólem|yeti|roca|titan|titán|ogro|toro|mamut/.test(n))return 'stun';if(/fantasm|liche|sombra|espectro|vacío|vacio|bruja|maldi/.test(n))return 'def';if(/hielo|nieve|escarcha|glaciar|helad|reina_h|medusa|ahogad/.test(n))return 'slow';return E.boss?['ven','def','stun','slow'][Math.floor(Math.random()*4)]:null}
+function dbfAdd(k,t){const d=DG;if(!d)return;d.dbf=d.dbf||{};d.dbcd=d.dbcd||{};if((d.dbcd[k]||0)>d.t)return;d.dbf[k]=Math.max(d.dbf[k]||0,t);d.dbcd[k]=d.t+t+4;const D=DBF[k];try{const n=Object.keys(d.dbf).length;d.nums.push({x:d.p.x,y:d.p.y-80-n*18,v:D[0]+' '+D[1],t:0})}catch(_){}}
+{const _hp3=hurtPlayer;hurtPlayer=function(v){const d=DG;if(!d)return _hp3.call(this,v);if(d.dbf&&d.dbf.def>0)v*=1.3;const h0=d.p.hp;const r=_hp3.call(this,v);try{if(d.p.hp<h0&&d.D&&!d.D.duel&&!d.D.pb){let src=null,bd=110;d.en.forEach(e=>{const q=Math.hypot(e.x-d.p.x,e.y-d.p.y);if(q<bd+e.r){bd=q;src=e}});if(src){const E=EN[src.k]||{},ch=E.boss?.3:src.mini||src.elite?.22:.1;if(Math.random()<ch){const k=dbfPick(src);if(k)dbfAdd(k,k==='stun'?.8:k==='ven'?4:k==='def'?5:3)}}}}catch(_){}return r}}
+{const _du6=dgUpdate;dgUpdate=function(dt){const d=DG;let px,py;if(d&&d.dbf&&d.dbf.stun>0){px=d.p.x;py=d.p.y;d.atk=false}const r=_du6.apply(this,arguments);try{if(!d||!d.dbf)return r;const p=d.p;
+ if(d.dbf.stun>0&&px!=null){p.x=px;p.y=py}
+ if(d.dbf.ven>0&&p.hp>1)p.hp=Math.max(1,p.hp-p.max*.015*dt);
+ if(d.dbf.slow>0)p.slow=Math.max(p.slow||0,.1);
+ for(const k in d.dbf){d.dbf[k]-=dt;if(d.dbf[k]<=0)delete d.dbf[k]}}catch(_){}return r}}
+{const _sw2=swing;swing=function(){const d=DG;if(d&&d.dbf&&d.dbf.stun>0)return;return _sw2.apply(this,arguments)}}
+{const _cp=castPow;castPow=function(i){const d=DG;if(d&&d.dbf&&d.dbf.stun>0){toast('💫 Estás aturdido');return}return _cp.apply(this,arguments)}}
+// lista de lo que te ayuda y lo que te afecta ahora mismo
+function bfList(){const d=DG,o=[];if(!d)return o;const r=rp(),st=d.st||{};const pct=v=>(v>0?'+':'')+Math.round(v*100)+'%';
+ try{const u=upLv(r.weap);if(u)o.push(['🗡️','Arma +'+u,pct(upMulW(u)-1)+' daño',1])}catch(_){}
+ try{const df=Math.round((st.def||0)*100);if(df)o.push(['🛡️','Defensa',df+'% menos daño',1])}catch(_){}
+ try{const R=RACES[myRace()];if(R){const rb=raceB();const k=Object.keys(rb).find(x=>rb[x]);if(k)o.push([R.ic,R.n,pct(rb[k])+' '+({hp:'vida',dmg:'daño',cd:'vel. ataque',spd:'velocidad',def:'defensa',crit:'críticos'}[k]||k),1])}}catch(_){}
+ try{const q=eqB();const L=[['dmg','daño'],['hp','vida'],['def','defensa'],['spd','velocidad'],['crit','críticos']].filter(([k])=>q[k]>0).map(([k,n])=>pct(q[k])+' '+n);if(L.length)o.push(['💍','Anillos y equipo',L.join(' · '),1])}catch(_){}
+ try{if(d.meal){const F=FOOD[d.meal];o.push([F[0],F[1]||'Comida',F[3]==='all'?'+10% daño y vida':'+'+Math.round((F[4]||0)*100)+'% '+F[3],1])}}catch(_){}
+ try{const x=XH(),n=Date.now();if(n-(x.tb||0)<BUFT)o.push(['🏋️','Entrenaste en casa','+8% daño',1]);if(n-(x.sb||0)<BUFT)o.push(['😴','Dormiste bien','+15% vida',1])}catch(_){}
+ try{const a=bBon('dmg'),b=bBon('hp');if(a||b)o.push(['🐛','Tu bicho',(a?pct(a)+' daño ':'')+(b?pct(b)+' vida':''),1])}catch(_){}
+ try{if(d.cmp){const C=CMP[d.cmp.k];o.push([C.ic,C.n.split(',')[0]+' Nv'+cmpLv(d.cmp.k),'pelea contigo',1])}}catch(_){}
+ if((d.combo|0)>=3)o.push(['🔥','Racha x'+d.combo,'+'+Math.round(Math.min(.4,d.combo*.015)*100)+'% premio',1]);
+ if(d.mod)o.push(['🎲','Regla del día',d.mod[1],1]);
+ if(d.p.shA>0)o.push(['✨','Escudo de luz',Math.round(d.p.shA)+' de escudo',1]);
+ if(d.p.hide)o.push(['🌿','Invisible','los monstruos no te ven',1]);
+ if(d.rocoNear)o.push(['🪨','Roco te cubre','-18% daño recibido',1]);
+ try{if(d.pen&&d.pen.dm<1)o.push(['⚠️','Poder bajo','-'+Math.round((1-d.pen.dm)*100)+'% daño · recibes más',0])}catch(_){}
+ Object.keys(d.dbf||{}).forEach(k=>{const D=DBF[k];o.push([D[0],D[1]+' '+d.dbf[k].toFixed(1)+'s',D[2],0])});
+ return o}
+{const _sr4=startRun;startRun=function(D){const r=_sr4.apply(this,arguments);try{const d=DG;if(d&&d.ov&&!d.ov.querySelector('#dg-bf')){const el=document.createElement('div');el.id='dg-bf';
+  el.style.cssText='position:absolute;left:8px;top:112px;max-width:'+(window.innerWidth>=900?'300px':'46vw')+';display:flex;flex-wrap:wrap;gap:4px;z-index:2;pointer-events:auto;cursor:pointer';
+  el.onclick=e=>{e.stopPropagation();d.bfOpen=!d.bfOpen;bfRender()};el.addEventListener('pointerdown',e=>e.stopPropagation());d.ov.append(el);bfRender();d.bfI=setInterval(()=>{if(DG!==d){clearInterval(d.bfI);return}bfRender()},400)}}catch(_){}return r}}
+function bfRender(){const d=DG,el=d&&d.ov&&d.ov.querySelector('#dg-bf');if(!el)return;const L=bfList(),pc=window.innerWidth>=900,big=d.bfOpen||pc;
+ const h=L.map(b=>'<div title="'+esc(b[1]+': '+b[2])+'" style="display:flex;align-items:center;gap:5px;background:'+(b[3]?'rgba(20,14,32,.55)':'rgba(90,10,20,.65)')+';border:1px solid '+(b[3]?'rgba(255,255,255,.18)':'rgba(255,80,90,.6)')+';border-radius:10px;padding:'+(big?'3px 7px':'2px 5px')+';font:600 '+(big?'11.5px':'12px')+' Poppins,sans-serif;color:#fff;backdrop-filter:blur(2px);'+(big?'width:100%':'')+'"><span style="font-size:'+(big?14:15)+'px">'+b[0]+'</span>'+(big?'<span><b>'+esc(b[1])+'</b> <span style="opacity:.8">'+esc(b[2])+'</span></span>':'')+'</div>').join('');
+ const k=L.map(b=>b[0]+b[1]).join('|')+big;if(el.dataset.k===k)return;el.dataset.k=k;el.innerHTML=h+(L.length&&!pc?'<div style="font:600 10px Poppins;color:#fff;opacity:.6;padding:2px 4px">'+(d.bfOpen?'▲ cerrar':'▼ ver')+'</div>':'')}
+NEWS.unshift(['2026-12-01','📋 Panel de efectos en las peleas',['Arriba a la izquierda ves todo lo que te ayuda (arma mejorada, defensa, raza, anillos, comida, casa, bicho, acompañante, racha, regla del día) y lo que te afecta.','Los monstruos ahora pueden ponerte estados: ☠️ veneno, 🛡️ defensa rota, 💫 aturdido o 🐌 lento. Salen en rojo con el tiempo que les queda. En celular toca el panel para ver los detalles.']]);
+{const _ge25=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge25(tab,R,lootN);if(tab==='inicio'||tab==='mazmorras')h+=R('📋','Efectos en la pelea','Arriba a la izquierda salen tus mejoras (verde) y los estados malos (rojo). Los monstruos venenosos te envenenan, los de piedra te aturden, los fantasmas te rompen la defensa y los de hielo te alentan. Los jefes pueden ponerte cualquiera. Los estados duran pocos segundos.');return h}}
