@@ -3219,7 +3219,7 @@ function xPre(dt){const d=DG,p=d.p,D=d.D;if(d.gt)gatherTick(dt);buffTick(dt);if(
   if(E.still){if(L){e.stun=Math.max(e.stun||0,.06);e.seen=1}else if(!e.sc&&Math.hypot(e.x-p.x,e.y-p.y)<80){e.sc=1;scareFlash()}}
   if(E.behind){e.bt=(e.bt===undefined?2+Math.random()*3:e.bt)-dt;if(e.bt<=0){e.bt=4+Math.random()*3;for(let i=0;i<8;i++)d.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,t:0,col:'#cfe3de'});e.x=Math.max(50,Math.min(d.AW-50,p.x-Math.cos(p.face)*130));e.y=Math.max(70,Math.min(d.AH-50,p.y-Math.sin(p.face)*130));snd(1600,.15,'sine',.03)}}
   if(E.stalk){if(!e.hint){e.hint=1;setTimeout(()=>{if(DG===d)msg('🔦 Solo le haces daño si lo alumbras')},2000)}if(e.lastHp!==undefined&&e.hp<e.lastHp&&!e.litNow){e.hp+=(e.lastHp-e.hp)*.75;if(Math.random()<.08)dmgNum(e.x,e.y-e.r-20,'¡ALÚMBRALO!','#ffe14d')}e.lastHp=e.hp;e.litNow=L;e.px=e.x;e.py=e.y;
-   e.bk=(e.bk===undefined?7:e.bk)-dt;if(e.bk<=0){e.bk=9+Math.random()*4;d.blk=1.6;scream(0);msg('🔦 ¡Se apagó tu linterna!')}}});
+   e.bkL=(e.bkL===undefined?7:e.bkL)-dt;if(e.bkL<=0){e.bkL=9+Math.random()*4;d.blk=1.6;scream(0);msg('🔦 ¡Se apagó tu linterna!')}}});
  return false}
 // se llama al final de cada cuadro de mazmorra
 function xPost(dt){const d=DG,p=d.p,D=d.D;bxDgUpdate(dt);
@@ -9892,3 +9892,4 @@ function cmpStatsHtml(k,full,noFx){const a=cmpStats(k),L=cmpLv(k),b=L<10?cmpStat
 {const _oeS=openEquip;openEquip=function(sel){const r=_oeS.apply(this,arguments);try{const w=$('#eq-cmp'),k=cmpS().eq;if(w&&k&&CMP[k]&&cmpHas(k)&&!w.querySelector('.cmp-st'))w.insertAdjacentHTML('beforeend','<div style="font-size:12.5px;margin-top:4px"><b>'+CMP[k].ic+' '+CMP[k].n+' · Nv'+cmpLv(k)+'</b> <span class="soft">· '+CMP[k].tipo+'</span></div>'+cmpStatsHtml(k))}catch(_){}return r}}
 {const _geS=guideExtra;guideExtra=function(tab,R,lootN){let h=_geS(tab,R,lootN);if(tab==='inicio'||tab==='mazmorras')h+=R('📊','Estadísticas de acompañantes','Su vida y su daño salen de los tuyos: si mejoras tu arma o armadura, tu acompañante también pega y aguanta más. En la tienda, en el selector rápido y en 🎒 Tu equipo ves su vida, su golpe, su poder ⚡ y lo que ganaría al subir de nivel.');return h}}
 NEWS.unshift(['2026-12-01','📊 Estadísticas de acompañantes',['Ahora ves la vida, el golpe, el poder ⚡ (y qué hace) y el alcance de cada acompañante, con tus números reales.','También cuánto ganaría al subir de nivel. Está en la tienda, en el selector rápido de Mazmorras y en 🎒 Tu equipo.']]);
+NEWS.unshift(['2026-12-01','🛠️ Arreglado: jefes que se trababan',['El Acechador (Hospital abandonado) y el jefe de la Noche 5 hacían que la pelea se congelara. Ya se puede pelear con ellos normal.']]);
