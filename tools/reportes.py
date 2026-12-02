@@ -17,4 +17,4 @@ for r in rows:
     d = r.get("document")
     if not d: continue
     f = {k: plain(v) for k, v in d.get("fields", {}).items()}
-    print("|".join([str(f.get("t", ""))[5:16], f.get("tipo", ""), f.get("n", ""), str(f.get("txt", "")).replace("\n", " ")[:160], str(f.get("info", ""))[:60]]))
+    print("|".join([d["name"].split("/")[-1][:20], str(f.get("t", ""))[5:16], f.get("tipo", ""), f.get("n", ""), str(f.get("txt", "")).replace("\n", " ")[:160], str(f.get("info", ""))[:60]]))

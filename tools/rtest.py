@@ -27,6 +27,15 @@ if len(UID) < 20:
 old = {k: plain(v) for k, v in call(B + "players/" + UID)["fields"].items()}
 pre = {k: plain(v) for k, v in call(B + "ciudad/precios")["fields"].items()}
 new = json.loads(json.dumps(old))
+if MODE.startswith("rep:"):
+    rp = {k: plain(v) for k, v in call(B + "reportes/" + MODE[4:])["fields"].items()}
+    sent = json.loads(rp["obj"].replace("enviado ", "", 1)); srv = json.loads(rp["on"].replace("servidor ", "", 1))
+    for k, v in srv.items():
+        if v != "ts": old[k] = v
+    new = json.loads(json.dumps(old))
+    for k, v in sent.items():
+        if k != "updated": new[k] = v
+    print("claves:", ",".join(k for k in sent if json.dumps(sent[k], sort_keys=True) != json.dumps(old.get(k), sort_keys=True)))
 if MODE == "arco":
     new["rpg"]["weaps"].append("ps_arco"); new["rpg"]["weap"] = "ps_arco"; new["pcl"].append("p14")
 elif MODE == "armadura":
