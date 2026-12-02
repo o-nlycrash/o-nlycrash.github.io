@@ -551,7 +551,7 @@ async function openVote(nudge){
   const m=$('#vmsg');if(m)m.textContent='Ya votaste. '+((na+nb)===1?'Va 1 voto.':'Van '+(na+nb).toLocaleString('es-MX')+' votos.')+' El resultado sale en el próximo video de @o_nlycrash.'}catch(e){}};
  if(vote===null){try{const v=await getDoc(doc(vcol,uid));if(v.exists())vote=v.data().choice}catch(e){}}
  if(vote!==null)showRes();
- SH.querySelector('.vote').onclick=async e=>{const b=e.target.closest('.vbtn');if(!b||vote!==null)return;const ch=+b.dataset.v;
+ if(!SH.querySelector('.vote'))return;SH.querySelector('.vote').onclick=async e=>{const b=e.target.closest('.vbtn');if(!b||vote!==null)return;const ch=+b.dataset.v;
   try{await setDoc(doc(vcol,uid),{choice:ch,at:serverTimestamp()});vote=ch;const g=earnR(15,1);hud();coin();toast(g?'+'+g+' monedas por votar':'¡Gracias por votar!');scheduleSave();showRes();const lb=$('#v-later');if(lb){lb.textContent='Listo';lb.className='btn'}}
   catch(err){toast('Ya habías votado o no hay conexión');try{const v=await getDoc(doc(vcol,uid));if(v.exists()){vote=v.data().choice;showRes()}}catch(e){}}}}
 
@@ -4355,7 +4355,7 @@ function lgFightsLeft(){const k=PG().bwk||{};return k.d===DAYN()?Math.max(0,5-(k
 async function lgOpen(){open('<span class="tag">🏆 LIGA SEMANAL DE BICHOS</span><h2 style="margin-top:8px">Liga de la semana</h2><p class="soft" style="font-size:13px">Pelea contra los equipos de otros vecinos. Gana = +3 puntos. Tienes 5 peleas al día. El lunes se reparten premios: 🥇 3,000 monedas + huevo legendario, 🥈🥉 1,500 + huevo épico, top 10: 500 + huevo raro.</p><div class="rk" id="lg-l"><p class="soft">Cargando…</p></div><button class="btn" id="lg-go" style="width:100%">⚔️ Buscar rival ('+lgFightsLeft()+' hoy)</button><button class="btn alt" id="lg-b" style="width:100%;margin-top:6px">Volver</button>');
  $('#lg-b').onclick=openTrainers;$('#lg-go').onclick=lgFight;
  try{await lgClaim();const s=await rGet(lgRef(WKN()));const v=s.val()||{};const L=Object.entries(v).map(([u,x])=>[u,x]).sort((a,b)=>(b[1].p|0)-(a[1].p|0)).slice(0,20);
-  $('#lg-l').innerHTML=L.length?L.map(([u,x],i)=>'<div class="rrow'+(u===uid?' me':'')+'"><span>'+(['🥇','🥈','🥉'][i]||i+1)+'</span><span>'+esc(x.n||'?')+'</span><span>'+(x.p|0)+' pts</span></div>').join(''):'<p class="soft">Nadie ha peleado esta semana. ¡Sé el primero!</p>'}catch(e){$('#lg-l').innerHTML='<p class="soft">No se pudo cargar la liga.</p>'}}
+  if(!$('#lg-l'))return;$('#lg-l').innerHTML=L.length?L.map(([u,x],i)=>'<div class="rrow'+(u===uid?' me':'')+'"><span>'+(['🥇','🥈','🥉'][i]||i+1)+'</span><span>'+esc(x.n||'?')+'</span><span>'+(x.p|0)+' pts</span></div>').join(''):'<p class="soft">Nadie ha peleado esta semana. ¡Sé el primero!</p>'}catch(e){const el=$('#lg-l');if(el)el.innerHTML='<p class="soft">No se pudo cargar la liga.</p>'}}
 async function lgFight(){if(!lgFightsLeft()){toast('Ya hiciste tus 5 peleas de hoy. Vuelve mañana');return}
  pickTeam(async team=>{const w=WKN();const mine=team.map(b=>({s:b.s,lv:b.lv,ev:b.ev|0,sh:b.sh|0}));let foe=null,fn='';
   try{const s=await rGet(lgRef(w));const v=s.val()||{};const L=Object.entries(v).filter(([u,x])=>u!==uid&&x.b&&x.b.length);if(L.length){const [u,x]=L[Math.floor(Math.random()*L.length)];foe=x.b.map((b,i)=>Object.assign({id:'lg'+i},b));fn=x.n}}catch(e){}
@@ -9913,3 +9913,4 @@ const CITYEZ={hp:.62,dmg:.72,xs:.1};
 NEWS.unshift(['2026-12-02','💬 Arreglado: el teclado tapaba el chat',['En iPhone ya puedes ver lo que escribes en el chat (y en cualquier ventana con texto): la ventana sube arriba del teclado.']]);
 {const _geE=guideExtra;guideExtra=function(tab,R,lootN){let h=_geE(tab,R,lootN);if(tab==='inicio')h+=R('🆓','Energía gratis para los nuevos','Mientras seas nivel 20 o menos, las mazmorras no gastan energía. Desde el nivel 21 cada mazmorra usa 1 carga.');return h}}
 NEWS.unshift(['2026-12-02','🆓 Energía gratis hasta nivel 20',['Mientras seas nivel 20 o menos, las mazmorras no gastan energía (antes era hasta nivel 5). Idea de la comunidad 💛']]);
+NEWS.unshift(['2026-12-02','🛠️ Arreglos',['Arreglado un error al abrir y cerrar rápido la Liga de bichos o la votación del Ayuntamiento.']]);
