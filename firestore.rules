@@ -135,6 +135,9 @@ service cloud.firestore {
       let it = n.owned[n.owned.size() - 1];
       return grewOne(n.owned, o.owned) && (it == 'fundador'
         ? exists(/databases/$(database)/documents/founders/$(request.auth.uid))
+        : it in ['farol_p','gorro_duende'] ? true
+        : it == 'sk_neon'
+        ? (n.get('prem', []).hasAny(['pase1','pase1p']) && n.get('pxp', 0) + (n.get('prem', []).hasAny(['pase1p','pase1s']) ? 18000 : 0) >= 34200)
         : (it in ['pase_gafas','pase_capa','pase_alas','pase_aura','pase_corona','pase_estela','pase_llamas']
           ? (n.get('prem', []).hasAny(['pase1','pase1p'])
               && n.get('pxp', 0) + (n.get('prem', []).hasAny(['pase1p','pase1s']) ? 18000 : 0) >= {'pase_gafas':1800,'pase_capa':9000,'pase_alas':16200,'pase_aura':23400,'pase_corona':36000,'pase_estela':12600,'pase_llamas':27000}[it])
