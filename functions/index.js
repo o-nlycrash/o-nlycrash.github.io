@@ -251,14 +251,32 @@ exports.traducir = onCall({ region: "us-central1", maxInstances: 5 }, async (req
 // - Nivel: máximo 40 niveles al día mientras el nivel sea 40 o menos; después 12 por día (igual que el juego).
 // - XP del pase y estadísticas de ranking: no pueden subir más rápido de lo que se puede jugando.
 // - Botín: solo se anota si sube muchísimo (no se regresa, para no quitarle nada a nadie por error).
-const { onDocumentUpdated } = require("firebase-functions/v2/firestore");
-const tsMs = (t) => (t && t.toMillis ? t.toMillis() : 0);
-exports.vigilante = onDocumentUpdated({ document: "players/{uid}", region: "us-central1", maxInstances: 10, memory: "256MiB" }, async (ev) => {
-  const uid = ev.params.uid;
-  const b = (ev.data && ev.data.before && ev.data.before.data()) || {};
-  const a = (ev.data && ev.data.after && ev.data.after.data()) || {};
+const ff = require("@google-cloud/functions-framework");
+const FSP = require(require("path").join(__dirname, "node_modules/firebase-functions/protos/compiledFirestore.js")).google.events.cloud.firestore.v1;
+const tsMs = (t) => (t && t.seconds != null ? Number(t.seconds) * 1000 + Math.floor((t.nanos || 0) / 1e6) : 0);
+function fval(v) {
+  if (!v) return null;
+  switch (v.valueType) {
+    case "integerValue": return Number(v.integerValue);
+    case "doubleValue": return v.doubleValue;
+    case "stringValue": return v.stringValue;
+    case "booleanValue": return v.booleanValue;
+    case "timestampValue": return v.timestampValue;
+    case "mapValue": return ffields(v.mapValue.fields);
+    case "arrayValue": return (v.arrayValue.values || []).map(fval);
+    default: return null;
+  }
+}
+function ffields(f) { const o = {}; for (const k in f || {}) o[k] = fval(f[k]); return o; }
+const vigilante = async (ce) => {
+  const m0 = /players\/([^/]+)$/.exec(String(ce.document || ce.subject || ""));
+  if (!m0) return;
+  const uid = m0[1];
+  const de = FSP.DocumentEventData.decode(ce.data);
+  const b = de.oldValue ? ffields(de.oldValue.fields) : {};
+  const a = de.value ? ffields(de.value.fields) : {};
   const el = Math.max(0, (tsMs(a.updated) - tsMs(b.updated)) / 1000);
-  if (!uid || String(uid).startsWith("zz_")) console.log("vigilante prueba", JSON.stringify({ keys: Object.keys(ev || {}), type: ev && ev.type, doc: ev && ev.document, sub: ev && ev.subject, dt: ev && ev.datacontenttype, d: typeof (ev && ev.data), bk: Object.keys(b).length, ak: Object.keys(a).length }));
+  if (uid.startsWith("zz_")) console.log("vigilante prueba", JSON.stringify({ lb: b.rpg && b.rpg.lvl, la: a.rpg && a.rpg.lvl, el }));
   const fix = {}, why = [], note = [];
   // nivel
   const lb = (b.rpg && b.rpg.lvl) || 1, la = (a.rpg && a.rpg.lvl) || 1;
@@ -293,4 +311,6 @@ exports.vigilante = onDocumentUpdated({ document: "players/{uid}", region: "us-c
     await ref.set({ lr: Date.now() }, { merge: true });
     await db.collection("reportes").add({ u: uid, n: a.name || "?", tipo: "trampa", txt: "🚨 Vigilante: " + (why.length ? "se regresó: " + why.join(" · ") : "") + (note.length ? " | revisar: " + note.join(" · ") : ""), img: "", info: "vigilante", obj: "", on: "", msgs: "", t: FieldValue.serverTimestamp() });
   }
-});
+};
+ff.cloudEvent("vigilante", vigilante);
+exports.vigilante = vigilante;
