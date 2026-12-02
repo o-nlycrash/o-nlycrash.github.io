@@ -276,7 +276,6 @@ const vigilante = async (ce) => {
   const b = de.oldValue ? ffields(de.oldValue.fields) : {};
   const a = de.value ? ffields(de.value.fields) : {};
   const el = Math.max(0, (tsMs(a.updated) - tsMs(b.updated)) / 1000);
-  if (uid.startsWith("zz_")) console.log("vigilante prueba", JSON.stringify({ lb: b.rpg && b.rpg.lvl, la: a.rpg && a.rpg.lvl, el }));
   const fix = {}, why = [], note = [];
   // nivel
   const lb = (b.rpg && b.rpg.lvl) || 1, la = (a.rpg && a.rpg.lvl) || 1;
