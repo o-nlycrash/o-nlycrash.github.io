@@ -9192,3 +9192,5 @@ NEWS.unshift(['2026-12-01','👀 Mis cosas con dibujos y vista previa',['En Más
 {const _ge15=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge15(tab,R,lootN);if(tab==='inicio'||tab==='basico')h+=R('👀','Probarte cosas antes de ponértelas','En Más → Mis cosas toca el dibujo de cualquier skin, accesorio, estela, arma o armadura para ver cómo te quedaría antes de equipártela.');return h}}
 
 NEWS.unshift(['2026-12-01','⚡ Nivel y poder en todos lados',['Cada mazmorra, zona, mundo, guardián, raid y pelea ahora dice el nivel y el ⚡ poder recomendado. En verde si te alcanza, en rojo si te falta (mejora tu arma o armadura).']]);
+// Bug: en los lugares del camión (pueblo, isla, valle, mundos) el aviso de "apareció un bicho" salía pero el bicho nacía en la ciudad y no se veía. Ahí no salen bichos (todavía).
+{const _bt=bichoTick;bichoTick=function(dt){try{if(twnOf(P.x)){if(WILD.length)WILD=[];return}}catch(_){}return _bt(dt)}}
