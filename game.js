@@ -4023,7 +4023,7 @@ const QBIO={lupita:'Doña Lupita vende tamales desde que llegó a la ciudad. Mic
 // ---------- NPCs en la ciudad ----------
 function vnInit(){if(VS.npcs)return;VS.npcs=VNPC.map(v=>{let x=CX+v.dx,y=CY+v.dy;if(!okPos(x,y)){const p=freeNear(x,y,180);x=p[0];y=p[1]}return{id:v.id,x,y,t:Math.random()*9,x0:x,y0:y}})}
 const vnPos=id=>VS.npcs&&VS.npcs.find(n=>n.id===id);
-const vnShown=id=>!(id==='carmen'&&arcDone('valentina')&&LIGHT>0);// tras la historia, Doña Carmen solo sale de noche
+const vnShown=id=>!(id==='carmen'&&arcDone('valentina')&&LIGHT>0&&!carmenNeeded());// tras la historia, Doña Carmen solo sale de noche
 function vnSpawnFind(q){const C=ARCS[q.a].ch[q.i],g=vnPos(chGiver(q.a,q.i));VS.items=[];const left=C.obj.n-(q.p|0);for(let k=0;k<left;k++){const p=freeNear(g.x+(Math.random()-.5)*800,g.y+(Math.random()-.5)*800,220);VS.items.push({x:p[0],y:p[1],e:C.obj.e})}}
 function vnSpawnChase(q){const C=ARCS[q.a].ch[q.i],g=vnPos(chGiver(q.a,q.i));const p=freeNear(g.x+(Math.random()<.5?-1:1)*650,g.y+(Math.random()-.5)*500,250);VS.sh={x:p[0],y:p[1],e:C.obj.e,run:0,t:0}}
 function vnTick(dt){if(mode!=='city')return;vnInit();VS.npcs.forEach(n=>{n.t+=dt});const q=curQ();
@@ -9287,3 +9287,8 @@ NEWS.unshift(['2026-12-01','🐛 Bichos en los lugares del camión',['14 bichos 
 NEWS.unshift(['2026-12-01','✨ Auras arregladas',['Tu estela o aura otra vez se mueve cuando estás quieto (en celulares con calidad automática se veía casi quieta).','Ahora también se ven en Pueblo Esperanza, la Isla, el Valle y los mundos del camión.']]);
 // en los lugares del camión también sale el botón de atrapar bichos
 {const _ta=twnAct;twnAct=function(t){try{const b=bichoAct();if(b)return b}catch(_){}return _ta(t)}}
+
+// Doña Carmen sale de día si la historia la necesita (antes solo salía de noche y no se podía seguir la historia)
+function carmenNeeded(){try{const L=qList();if(L.some(q=>chGiver(q.a,q.i)==='carmen'||(ARCS[q.a].ch[q.i].obj||{}).npc==='carmen'))return true;
+ for(const a of ARCK){const A=ARCS[a],i=styI(a);if(i>=A.ch.length||qOf(a))continue;if(chGiver(a,i)==='carmen'&&!A.ch[i].night&&!chNeed(a,i))return true}}catch(_){}return false}
+NEWS.unshift(['2026-12-01','🛠️ Doña Carmen',['Arreglado: después de terminar la historia de Valentina, Doña Carmen solo salía de noche y no dejaba seguir La Estrella Robada. Ahora sale también de día cuando la historia la necesita (junto al Ayuntamiento).']]);
