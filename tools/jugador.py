@@ -33,6 +33,7 @@ for r in rows:
             except Exception: pass
         print(n, "lvl", (rpg or {}).get("lvl") if isinstance(rpg, dict) else "?")
         if isinstance(rpg, dict): print(n, "eq", json.dumps({k: rpg.get(k) for k in ("weap","armr","hd","bt","sh","fue","vel","def","vid","eq","rg","rings")}, ensure_ascii=False)[:400])
+        print(n, "coins", {k: f.get(k) for k in ("coins","cday","cearn","crew","cov","paid","paidSeen","pts")})
         up = pg.get("up")
         print(n, "up", json.dumps(up, ensure_ascii=False)[:200], "rz", pg.get("rz"))
         x3 = pg.get("x3")
