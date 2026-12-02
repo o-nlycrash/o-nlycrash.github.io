@@ -1,0 +1,57 @@
+# Solo lectura: prueba las reglas de Firestore con los datos reales de un jugador (no escribe nada).
+# Uso en Cloud Shell: python3 rtest.py <uid> <arco|armadura|coins> <archivo.rules>
+import json, subprocess, sys, urllib.request
+P = "ciudad-onlycrash"
+UID, MODE, RF = sys.argv[1], sys.argv[2], sys.argv[3]
+TOK = subprocess.check_output(["gcloud", "auth", "print-access-token"]).decode().strip()
+H = {"Authorization": "Bearer " + TOK, "Content-Type": "application/json", "X-Goog-User-Project": P}
+def call(u, b=None):
+    try:
+        return json.load(urllib.request.urlopen(urllib.request.Request(u, data=json.dumps(b).encode() if b is not None else None, headers=H)))
+    except urllib.error.HTTPError as e:
+        print("HTTP", e.code, e.read().decode()[:2000]); sys.exit(1)
+def plain(v):
+    k, x = next(iter(v.items()))
+    if k == "mapValue": return {a: plain(b) for a, b in x.get("fields", {}).items()}
+    if k == "arrayValue": return [plain(b) for b in x.get("values", [])]
+    if k == "integerValue": return int(x)
+    if k == "doubleValue": return float(x)
+    if k == "nullValue": return None
+    return x
+B = "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents/" % P
+old = {k: plain(v) for k, v in call(B + "players/" + UID)["fields"].items()}
+pre = {k: plain(v) for k, v in call(B + "ciudad/precios")["fields"].items()}
+new = json.loads(json.dumps(old))
+if MODE == "arco":
+    new["rpg"]["weaps"].append("ps_arco"); new["rpg"]["weap"] = "ps_arco"; new["pcl"].append("p14")
+elif MODE == "armadura":
+    new["rpg"]["armrs"].append("ps_armadura"); new["rpg"]["armr"] = "ps_armadura"; new["pcl"].append("p17")
+elif MODE == "coins":
+    new["coins"] += 62; new["cov"] = new.get("cov", 0) + 62
+new["updated"] = "T"; old["updated"] = "T0"
+src = open(RF).read()
+src = src.replace("n.updated == request.time", "true").replace("request.time > o.updated + duration.value(3, 's')", "true")
+src = src.replace("request.time > o.updated + duration.value(10, 's')", "true").replace(" is int", " is number")
+body = {"source": {"files": [{"name": "firestore.rules", "content": src}]}, "testSuite": {"testCases": [{
+    "expectation": "ALLOW", "expressionReportLevel": "FULL",
+    "request": {"auth": {"uid": UID}, "path": "/databases/(default)/documents/players/" + UID, "method": "update", "resource": {"data": new}},
+    "resource": {"data": old},
+    "functionMocks": [{"function": "get", "args": [{"anyValue": {}}], "result": {"value": {"data": pre}}},
+                      {"function": "exists", "args": [{"anyValue": {}}], "result": {"value": False}}]}]}}
+r = call("https://firebaserules.googleapis.com/v1/projects/%s:test" % P, body)
+t = r.get("testResults", [{}])[0]
+print("RESULTADO:", t.get("state"), "|", " ".join(t.get("debugMessages", []))[:600])
+lines = src.split("\n")
+bad = {}
+def walk(reps):
+    for e in reps or []:
+        ln = e.get("sourcePosition", {}).get("line")
+        for v in e.get("values", []):
+            val = v.get("value", {})
+            if val.get("boolValue") is False or "error" in json.dumps(val).lower():
+                bad[ln] = bad.get(ln, 0) + 1
+        walk(e.get("children"))
+walk(t.get("expressionReports"))
+for ln in sorted(k for k in bad if k):
+    print("L%d %s" % (ln, lines[ln - 1].strip()[:150]))
+for e in r.get("issues", [])[:5]: print("ISSUE", e)
