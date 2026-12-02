@@ -1152,7 +1152,7 @@ function startRun(D){if(hardGate(D))return;try{swirlFx(D)}catch(e){}ACT.cur=null
   +'<button id="dg-dash" style="position:absolute;right:130px;bottom:30px;width:66px;height:66px;border-radius:50%;border:0;background:rgba(95,224,181,.9);color:#1c1328;font:800 12px Poppins">ESQUIVAR</button>'
   +'<div id="dg-msg" style="position:absolute;left:0;right:0;top:38%;text-align:center;font:800 34px Poppins;color:#fff;text-shadow:0 4px 12px #000;pointer-events:none"></div>';
  $('#app').append(ov);
- const cv3=$('#dgc'),g=cv3.getContext('2d');const AW=560,AH=860;
+ const cv3=$('#dgc'),g=cv3.getContext('2d');const AW=dgAW(D),AH=860;
  DG={pshots:[],skcd:{},met:[],zap:[],drag:null,pud:[],emet:[],bossK:0,D,g,cv:cv3,ov,AW,AH,room:0,rooms:D.tower||D.waves?9999:6,p:{x:AW/2,y:AH-140,hp:st.hp,max:st.hp,dir:0,cd:0,dash:0,dcd:0,inv:0,swing:0,face:-Math.PI/2},st,en:[],shots:[],drops:[],fx:[],nums:[],
   loot:{},coins:0,xp:0,kills:0,joy:null,atk:false,keys:{},t:0,last:performance.now(),state:'play',msgT:0,shake:0,doorOpen:false};
  const fit=()=>{const r=cv3.getBoundingClientRect(),d=Math.min(LITE()?1:1.5,devicePixelRatio||1);cv3.width=r.width*d;cv3.height=r.height*d;DG.sc=Math.min(cv3.width/AW,cv3.height/(AH+40));DG.ox=(cv3.width-AW*DG.sc)/2;DG.oy=(cv3.height-AH*DG.sc)/2+10*d};
@@ -1260,7 +1260,7 @@ function dgUpdate(dt){const d=DG,p=d.p,st=d.st;
 function dgDraw(){const d=DG,g=d.g,D=d.D,p=d.p,t=d.t;
  g.setTransform(1,0,0,1,0,0);g.fillStyle=D.dark?'#0b0810':(D.wall||'#0b0810');g.fillRect(0,0,d.cv.width,d.cv.height);if(!D.dark){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,d.cv.width,d.cv.height)}
  const sx=d.shake?(Math.random()-.5)*d.shake:0,sy=d.shake?(Math.random()-.5)*d.shake:0;
- g.setTransform(d.sc,0,0,d.sc,d.ox+sx,d.oy+sy);const CY=d.path?d.cy:0;if(CY)g.translate(0,-CY);
+ dgCam(d);g.setTransform(d.sc,0,0,d.sc,d.ox+sx,d.oy+sy);const CY=d.path?d.cy:0;if(CY)g.translate(0,-CY);
  if(D.pb||D.duel||D.gather)for(let y=CY?Math.floor(CY/60)*60:0;y<(CY?Math.min(d.AH,CY+VIEWH+60):d.AH);y+=60)for(let x=0;x<d.AW;x+=60){g.fillStyle=D.floor[((x+y)/60)%2];g.fillRect(x,y,60,60)}else dgFloor(g,d,D,CY);
  if(!D.dark){g.fillStyle='rgba(255,245,230,.06)';g.fillRect(0,0,d.AW,d.AH)}g.fillStyle='rgba(0,0,0,.18)';for(let i=0;i<40;i++){const x=(i*137)%d.AW,y=(i*251)%d.AH;g.fillRect(x,y,14,6)}
  g.fillStyle=D.wall;g.fillRect(0,0,d.AW,46);g.fillRect(0,d.AH-30,d.AW,30);g.fillRect(0,0,30,d.AH);g.fillRect(d.AW-30,0,30,d.AH);
@@ -1276,7 +1276,7 @@ function dgDraw(){const d=DG,g=d.g,D=d.D,p=d.p,t=d.t;
   if(val>=25){g.save();g.globalAlpha=.35+.2*Math.sin(t*5+o.x);g.fillStyle='rgba('+rc+',.5)';g.beginPath();g.moveTo(o.x-6,o.y+b+jy);g.lineTo(o.x-2,o.y-70+b+jy);g.lineTo(o.x+2,o.y-70+b+jy);g.lineTo(o.x+6,o.y+b+jy);g.fill();g.restore()}
   g.fillStyle='rgb('+rc+')';g.beginPath();g.roundRect(o.x-9,o.y-9+b+jy,18,18,5);g.fill();g.fillStyle='rgba('+rc+',.28)';g.beginPath();g.arc(o.x,o.y+b+jy,val>=60?26:20,0,7);g.fill();if(val>=60){g.fillStyle='#fff';g.globalAlpha=.6+.4*Math.sin(t*8+o.y);g.fillText('✦',o.x+12,o.y-12+b+jy);g.globalAlpha=1}}});
  // enemigos
- bossTelDraw(g,1);d.en.forEach(e=>{if(d.path&&(e.y<d.cy-140||e.y>d.cy+VIEWH+140))return;if(e.pl){const n=DG.net;drawOther(g,Object.assign({},n&&n.o||{},{x:e.x,y:e.y,n:n&&n.oName||'Rival'}),t);return}const E=EN[e.k],bob=Math.sin(e.t*8)*3,HP=e.shp!==undefined?e.shp:e.hp;if(!/^capitan/.test(e.k)){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(e.x,e.y+e.r*.8,e.r,e.r*.35,0,0,7);g.fill()}
+ bossTelDraw(g,1);d.en.forEach(e=>{if(d.path&&(e.y<d.cy-140||e.y>d.cy+DVH+140))return;if(e.pl){const n=DG.net;drawOther(g,Object.assign({},n&&n.o||{},{x:e.x,y:e.y,n:n&&n.oName||'Rival'}),t);return}const E=EN[e.k],bob=Math.sin(e.t*8)*3,HP=e.shp!==undefined?e.shp:e.hp;if(!/^capitan/.test(e.k)){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(e.x,e.y+e.r*.8,e.r,e.r*.35,0,0,7);g.fill()}
   if(e.jz)g.translate(0,-e.jz);const drawn=monDraw(g,e,E,t,bob);if(e.jz)g.translate(0,e.jz);if(E&&E.boss)DG.saysQ=(DG.saysQ||[]).concat([e]);if(!drawn){g.fillStyle=e.hit>0?'#ffffff':E.col;g.globalAlpha=e.k==='fantasma'?.75:1;g.beginPath();g.ellipse(e.x,e.y+bob,e.r,e.r*(E.erratic?.8:1),0,0,7);g.fill()}g.globalAlpha=1;
   if(!drawn&&e.k==='murcielago'){g.beginPath();g.ellipse(e.x-e.r*1.2,e.y-4+bob+Math.sin(e.t*30)*6,e.r*.9,e.r*.35,0,0,7);g.ellipse(e.x+e.r*1.2,e.y-4+bob+Math.sin(e.t*30)*6,e.r*.9,e.r*.35,0,0,7);g.fill()}
   if(!drawn&&e.k==='lic'){g.fillStyle='#1b1422';g.fillRect(e.x-e.r*.6,e.y-e.r*.35+bob,e.r*1.2,e.r*.3);g.fillStyle='#c8283c';g.fillRect(e.x-5,e.y+e.r*.1+bob,10,e.r*.6)}
@@ -1308,10 +1308,10 @@ function dgDraw(){const d=DG,g=d.g,D=d.D,p=d.p,t=d.t;
  d.fx.forEach(f=>{g.globalAlpha=1-f.t/.6;if(f.ring){g.strokeStyle=f.col;g.lineWidth=8;g.beginPath();g.arc(f.x,f.y,40+f.t*260,0,7);g.stroke()}else{g.fillStyle=f.col;g.beginPath();g.arc(f.x,f.y,5,0,7);g.fill()}});g.globalAlpha=1;
  xDraw(g);
  d.nums.forEach(n=>{g.globalAlpha=Math.min(1,(1-n.t/.9)*1.6);const pop=n.t<.14?1+(.14-n.t)*(n.cr?6:3.5):1,fs=(typeof n.v==='number'&&n.cr?34:26)*pop;g.font='900 '+fs+'px Poppins';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(20,10,30,.9)';const tx=n.cr&&typeof n.v==='number'?n.v+'!':n.v;g.strokeText(tx,n.x,n.y);g.fillStyle=n.col;g.fillText(tx,n.x,n.y)});g.globalAlpha=1;
- if(CY)g.translate(0,CY);const VH=d.path?VIEWH:d.AH;
- if(d.flash>0){g.fillStyle='rgba(255,255,255,'+d.flash+')';g.fillRect(0,0,d.AW,VH);d.flash*=.82;if(d.flash<.01)d.flash=0}
+ g.setTransform(1,0,0,1,0,0);const VH=d.cv.height,AWs=d.cv.width;
+ if(d.flash>0){g.fillStyle='rgba(255,255,255,'+d.flash+')';g.fillRect(0,0,AWs,VH);d.flash*=.82;if(d.flash<.01)d.flash=0}
  // viñeta
- const vg=g.createRadialGradient(d.AW/2,VH/2,VH*.3,d.AW/2,VH/2,VH*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+(D.dark||D.horror?.6:.32)+')');g.fillStyle=vg;g.fillRect(0,0,d.AW,VH);
+ const vg=g.createRadialGradient(AWs/2,VH/2,VH*.3,AWs/2,VH/2,VH*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+(D.dark||D.horror?.6:.32)+')');g.fillStyle=vg;g.fillRect(0,0,AWs,VH);
  // joystick
  if(d.joy){g.setTransform(1,0,0,1,0,0);const r=d.cv.getBoundingClientRect(),k=d.cv.width/r.width,jx=(d.joy.x-r.left)*k,jy=(d.joy.y-r.top)*k;g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(jx,jy,60*k,0,7);g.fill();g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(jx+d.joy.dx*60*k,jy+d.joy.dy*60*k,26*k,0,7);g.fill()}}
 function endRun(why){const d=DG;if(!d||d.state!=='play')return;if(d.net&&d.net.mode==='duel')return;d.state='end';
@@ -3168,7 +3168,7 @@ function gunFx(w){const d=DG,p=d.p;if(!GUNK[w[7]])return;const a=p.face,mx=p.x+M
 function gunSnd(k){if(k==='laser')snd(1400,.07,'sawtooth',.035);else if(k==='blast')snd(980,.04,'square',.025);else if(k==='esc'){snd(110,.16,'square',.07);snd(70,.2,'sawtooth',.05)}else if(k==='plasma'){snd(220,.3,'sawtooth',.06);snd(660,.25,'sine',.05)}else if(k==='pint')snd(520,.05,'triangle',.05)}
 function splatLayer(){const d=DG;if(!d)return null;if(!d.splatC){const c=document.createElement('canvas');c.width=Math.ceil(d.AW||1400);c.height=Math.ceil(d.AH||900);d.splatC=c;d.splatG=c.getContext('2d');d.splatG.globalAlpha=.75}return d.splatG}
 function splatAdd(x,y,col){const g=splatLayer();if(!g)return;g.fillStyle=col;g.beginPath();g.arc(x,y,12,0,7);for(let i=0;i<7;i++){const ax=x+(Math.random()-.5)*30,ay=y+(Math.random()-.5)*30,r=4+Math.random()*9;g.moveTo(ax+r,ay);g.arc(ax,ay,r,0,7)}g.fill()}
-function splatDraw(g){const d=DG;if(!d)return;if(d.gt)gatherBg(g);dgTrails(g);if(d.splatC){if(d.path){const y=Math.max(0,Math.floor(d.cy)),h=Math.min(VIEWH+2,d.splatC.height-y);if(h>0)g.drawImage(d.splatC,0,y,d.splatC.width,h,0,y,d.splatC.width,h)}else g.drawImage(d.splatC,0,0)}}
+function splatDraw(g){const d=DG;if(!d)return;if(d.gt)gatherBg(g);dgTrails(g);if(d.splatC){if(d.path){const y=Math.max(0,Math.floor(d.cy)),h=Math.min(DVH+2,d.splatC.height-y);if(h>0)g.drawImage(d.splatC,0,y,d.splatC.width,h,0,y,d.splatC.width,h)}else g.drawImage(d.splatC,0,0)}}
 // apuntado: si arrastras el botón ATACAR, apuntas tú; si solo lo dejas presionado, apunta solo
 function aimSetup(atk){let st=null;
  atk.addEventListener('pointerdown',e=>{e.preventDefault();if(!DG)return;DG.atk=true;st={id:e.pointerId,x:e.clientX,y:e.clientY};try{atk.setPointerCapture(e.pointerId)}catch(_){}});
@@ -5918,7 +5918,7 @@ const PATHD={cloaca:{z:3,tr:['agua:toxic','spike','dart'],th:'cloaca'},mina:{z:4
  cripta:{z:4,tr:['spike','dart','fall'],th:'tomb'},pantano:{z:4,tr:['agua:toxic','spike','dart'],th:'reed'},volcan:{z:4,tr:['agua:lava','roca','fall'],th:'lava'},glaciar:{z:5,tr:['agua:hielo','roca','dart'],th:'ice'},abismo:{z:5,tr:['laser','fall','roca'],th:'orb'}};
 const PATHW={bosque:{tr:['agua:toxic','spike','dart'],th:'reed'},desierto:{tr:['roca','fall','dart'],th:'sand'},hielo:{tr:['agua:hielo','roca','spike'],th:'ice'},isla:{tr:['agua:mar','dart','fall'],th:'wave'},corazon:{tr:['laser','fall','roca'],th:'orb'}};
 function pathDef(D){if(!D)return null;const b=PATHD[D.base||D.id];if(b)return b;if(D.world&&PATHW[D.world])return Object.assign({z:D.wz>=4?2:3},PATHW[D.world]);return null}
-const ZH=900,PTOP=260,VIEWH=860;
+const ZH=900,PTOP=260,VIEWH=860;let DVH=860;
 const pathOK=D=>!NOPATH&&!!D&&!D.field&&!D.tower&&!D.waves&&!D.duel&&!D.gather&&!D.dlc&&!D.pb&&(!D.dark||D.pathDark)&&!!pathDef(D);
 function pRand(seed){let s=(seed>>>0)||1;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
 function rectHit(R,x,y,r){const nx=Math.max(R.x,Math.min(x,R.x+R.w)),ny=Math.max(R.y,Math.min(y,R.y+R.h));return (x-nx)*(x-nx)+(y-ny)*(y-ny)<r*r}
@@ -5926,7 +5926,7 @@ function pathSolid(P){return P.walls.concat(P.doors.filter(o=>!o.open),P.traps.f
 function pathHitR(x,y,r){const P=DG&&DG.path;if(!P)return null;const L=P.solid||pathSolid(P);for(const R of L)if(rectHit(R,x,y,r))return R;return null}
 function pathSetup(){const d=DG,D=d.D,id=D.base||D.id,DEF=pathDef(D),N=DEF.z,AW=d.AW,H=PTOP+N*ZH+200,hard=D.hard?1.5:1;
  const P={id,th:DEF.th,N,H,walls:[],doors:[],traps:[],chests:[],torch:[],deco:[],rocks:[],zone:N-1,info:0,hint:{}};d.path=P;
- d.AH=H;d.rooms=N+1;d.room=0;d.en=[];d.shots=[];d.pud=[];d.splatC=null;d.p.x=AW/2;d.p.y=H-130;d.p.lx=d.p.x;d.p.ly=d.p.y;d.cy=H-VIEWH;
+ d.AH=H;d.rooms=N+1;d.room=0;d.en=[];d.shots=[];d.pud=[];d.splatC=null;d.p.x=AW/2;d.p.y=H-130;d.p.lx=d.p.x;d.p.ly=d.p.y;d.cy=Math.max(0,H-DVH);
  const R=pRand(id.length*7919+N*31+(D.hard?7:0));
  const wall=(x,y,w,h,hx,hy)=>P.walls.push({x,y,w,h,hx,hy});
  const tdmg=(8+D.lvl*1.4)*hard;
@@ -5974,7 +5974,7 @@ function pathHurt(v){hurtPlayer(v)}
 function pathPre(dt){const d=DG,P=d.path,p=d.p,D=d.D;if(!P)return;P.solid=pathSolid(P);
  // el jugador choca con muros y puertas (separado por ejes para deslizarse)
  if(pathHitR(p.x,p.y,18)){if(p.ly!==undefined&&!pathHitR(p.x,p.ly,18))p.y=p.ly;else if(p.lx!==undefined&&!pathHitR(p.lx,p.y,18))p.x=p.lx;else{p.x=p.lx;p.y=p.ly}}
- const ty=Math.max(0,Math.min(P.H-VIEWH,p.y-VIEWH*.62));d.cy+=(ty-d.cy)*Math.min(1,dt*7);
+ const ty=Math.max(0,Math.min(P.H-DVH,p.y-DVH*.62));d.cy+=(ty-d.cy)*Math.min(1,dt*7);
  const near=(y,m)=>Math.abs(y-p.y)<(m||700);
  // puertas y pasadizos
  const O=pathMate();P.doors.forEach(o=>{if(o.open)return;const cx=o.x+o.w/2,cy=o.y+o.h/2,dd=Math.hypot(cx-p.x,cy-p.y);
@@ -5986,7 +5986,7 @@ function pathPre(dt){const d=DG,P=d.path,p=d.p,D=d.D;if(!P)return;P.solid=pathSo
    if(o.hp<=0){o.open=1;d.shake=12;snd(110,.4,'sawtooth',.07);for(let i=0;i<18;i++)d.fx.push({x:cx,y:cy,vx:(Math.random()-.5)*500,vy:(Math.random()-.5)*500,t:0,col:'#8d806f'});msg('🕳️ ¡Pasadizo secreto!')}}});
  P.sw=p.swing>0;pmSwUpd();
  // cofres
- P.chests.forEach(c=>{if(c.open)return;const byP=Math.hypot(c.x-p.x,c.y-p.y)<46,byO=O&&Math.hypot(c.x-O.x,c.y-O.y)<46;if(!byP&&!byO)return;c.open=1;snd(880,.1);setTimeout(()=>snd(1320,.12),110);d.flash=.25;if(byP&&Math.random()<.1)try{ringGive(ringRoll(D.lvl,!!D.hard),'¡Había un anillo en el cofre!')}catch(_){}
+ P.chests.forEach(c=>{if(c.open||c.lock)return;const byP=Math.hypot(c.x-p.x,c.y-p.y)<46,byO=O&&Math.hypot(c.x-O.x,c.y-O.y)<46;if(!byP&&!byO)return;c.open=1;snd(880,.1);setTimeout(()=>snd(1320,.12),110);d.flash=.25;if(byP&&Math.random()<.1)try{ringGive(ringRoll(D.lvl,!!D.hard),'¡Había un anillo en el cofre!')}catch(_){}
   const cc=D.coins,v=Math.round((cc[0]+cc[1])/2*(12+c.z*5)),got=[];
   const pool=[];D.en.forEach(k=>(EN[k].drop||[]).forEach(([q])=>pool.push(q)));if(pool.length)for(let i=0;i<2+c.z;i++)got.push(pick(pool));
   if(c.z>=P.N-1&&Math.random()<.3)got.push('gema');if(Math.random()<.5)got.push('golosina');
@@ -6034,7 +6034,7 @@ function pathBoss(){const d=DG,D=d.D,p=d.p;if(!d.path)return;const awake=d.en.fi
  if(awake.length)setTimeout(()=>{if(DG===d&&d.state==='play')toast('👹 ¡'+awake.length+' bichos te siguieron hasta el jefe!')},1600)}
 const PGLOW={};function pathGlow(l){if(PGLOW[l])return PGLOW[l];const c=document.createElement('canvas');c.width=c.height=170;const k=c.getContext('2d'),gr=k.createRadialGradient(85,85,4,85,85,85);gr.addColorStop(0,'rgba('+l+',.34)');gr.addColorStop(1,'rgba('+l+',0)');k.fillStyle=gr;k.fillRect(0,0,170,170);return PGLOW[l]=c}
 const AGUA={toxic:{c:'rgba(90,200,80,.33)',h:'rgba(200,255,150,.25)',d:.45,s:.15},lava:{c:'rgba(255,90,20,.42)',h:'rgba(255,220,120,.4)',d:.9,s:.1},hielo:{c:'rgba(170,225,255,.38)',h:'rgba(255,255,255,.45)',d:.2,s:.35},mar:{c:'rgba(40,120,220,.38)',h:'rgba(190,230,255,.35)',d:.25,s:.3}};
-function pathDraw(g){const d=DG,P=d.path;if(!P)return;const D=d.D,t=d.t,AW=d.AW,y0=d.cy-80,y1=d.cy+VIEWH+80,vis=(y,h)=>y+(h||0)>y0&&y<y1;
+function pathDraw(g){const d=DG,P=d.path;if(!P)return;const D=d.D,t=d.t,AW=d.AW,y0=d.cy-80,y1=d.cy+DVH+80,vis=(y,h)=>y+(h||0)>y0&&y<y1;
  // estilo de cada mazmorra
  if(P.th==='cloaca'){[[30,44],[AW-74,44]].forEach(([x,w])=>{g.fillStyle='rgba(60,170,110,.32)';g.fillRect(x,y0,w,y1-y0);g.fillStyle='rgba(190,255,210,.18)';for(let y=Math.floor(y0/40)*40;y<y1;y+=40)g.fillRect(x+6,y+((t*60)%40),w-12,4)});
   P.deco.forEach(o=>{if(!vis(o.y,30))return;g.fillStyle='rgba(20,30,26,.55)';g.beginPath();g.roundRect(o.x-18,o.y-12,36,24,6);g.fill();g.strokeStyle='rgba(120,160,140,.35)';g.lineWidth=2;for(let i=-12;i<=12;i+=8){g.beginPath();g.moveTo(o.x+i,o.y-10);g.lineTo(o.x+i,o.y+10);g.stroke()}})}
@@ -6072,7 +6072,7 @@ function pathDraw(g){const d=DG,P=d.path;if(!P)return;const D=d.D,t=d.t,AW=d.AW,
  if(vis(0,PTOP)){const x=AW/2;g.fillStyle='rgba(0,0,0,.4)';g.fillRect(x-80,46,160,PTOP-86);g.fillStyle='#2a1a22';g.beginPath();g.roundRect(x-70,40,140,110,[60,60,0,0]);g.fill();g.fillStyle='rgba(255,60,80,'+(.25+.2*Math.sin(t*3))+')';g.beginPath();g.arc(x,100,95,0,7);g.fill();
   g.font='900 30px Poppins';g.textAlign='center';g.fillStyle='#fff';g.fillText('💀',x,108);g.font='800 16px Poppins';g.fillText('JEFE',x,140)}}
 function pathLate(g){const d=DG,P=d.path;if(!P)return;g.font='800 18px Poppins';g.textAlign='center';
- d.en.forEach(e=>{if(!e.sl||e.y<d.cy-60||e.y>d.cy+VIEWH+60)return;const b=(d.t*1.3+e.id*.37)%1;g.globalAlpha=1-b;g.fillStyle='#cfe3ff';g.fillText('z',e.x+e.r*.6+b*10,e.y-e.r-8-b*22);g.globalAlpha=1});
+ d.en.forEach(e=>{if(!e.sl||e.y<d.cy-60||e.y>d.cy+DVH+60)return;const b=(d.t*1.3+e.id*.37)%1;g.globalAlpha=1-b;g.fillStyle='#cfe3ff';g.fillText('z',e.x+e.r*.6+b*10,e.y-e.r-8-b*22);g.globalAlpha=1});
  // flecha hacia el jefe si estás lejos
  if(d.p.y>PTOP+300){const a=.5+.3*Math.sin(d.t*4);g.globalAlpha=a;g.fillStyle='#ffd77a';g.font='900 26px Poppins';g.fillText('⬆️',d.AW/2,d.cy+70);g.globalAlpha=1}}
 {const _xpre=xPre;xPre=function(dt){try{if(DG&&DG.path)pathPre(dt)}catch(e){console.warn(e)}return _xpre.apply(this,arguments)}}
@@ -6102,7 +6102,7 @@ function pathGuest(dt){const d=DG,P=d.path,p=d.p,s=d.net.s;
  if(s&&s.pf){const F=P.traps.filter(t=>t.k==='fall');F.forEach((t,i)=>{const v=+s.pf[i]||0;if(v===2&&t.st!==2&&rectHit(t,p.x,p.y,6)){netHurt(t.dm);p.y=t.y+t.h+26}if(v===1&&t.st===0)snd(140,.3,'sawtooth',.04);if((v===2)!==(t.st===2))P.solid=null;t.st=v})}
  P.solid=pathSolid(P);
  if(pathHitR(p.x,p.y,18)){if(p.ly!==undefined&&!pathHitR(p.x,p.ly,18))p.y=p.ly;else if(p.lx!==undefined&&!pathHitR(p.lx,p.y,18))p.x=p.lx;else{p.x=p.lx;p.y=p.ly}}
- const ty=Math.max(0,Math.min(P.H-VIEWH,p.y-VIEWH*.62));d.cy+=(ty-d.cy)*Math.min(1,dt*7);
+ const ty=Math.max(0,Math.min(P.H-DVH,p.y-DVH*.62));d.cy+=(ty-d.cy)*Math.min(1,dt*7);
  P.traps.forEach(t=>{const T=d.t;if(Math.abs(t.y-p.y)>700&&t.k!=='roca')return;
   if(t.k==='spike'){t.on=((T+t.ph)%2.4)>1.5;t.warn=!t.on&&((T+t.ph)%2.4)>1.15;if(t.on&&rectHit(t,p.x,p.y,10))netHurt(t.dm)}
   else if(t.k==='agua'){if(rectHit(t,p.x,p.y,4)){const V=AGUA[t.v]||AGUA.toxic;p.slow=Math.max(p.slow||0,V.s);P.ag=(P.ag||0)+dt;if(P.ag>1.1){P.ag=0;netHurt(t.dm*V.d)}}}
@@ -8252,7 +8252,7 @@ function dfBoss(g,AW,y0,h,st){const cx=AW/2,cy=y0+h*.42,R0=Math.min(AW*.42,240);
  [[60,y0+120],[AW-60,y0+120],[60,y0+h-160],[AW-60,y0+h-160]].forEach(([x,y])=>{g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x+4,y+6,26,9,0,0,7);g.fill();g.fillStyle='#6a6276';g.fillRect(x-16,y-70,32,74);g.fillStyle='#8a8494';g.fillRect(x-20,y-78,40,10);g.fillRect(x-20,y-2,40,8);g.fillStyle='#4a2a1a';g.fillRect(x-14,y-96,28,18);g.fillStyle=ring;g.beginPath();g.ellipse(x,y-100,11,15,0,0,7);g.fill();g.fillStyle='#ffe14d';g.beginPath();g.ellipse(x,y-96,5,8,0,0,7);g.fill()});
  g.fillStyle='rgba(150,30,50,.55)';g.fillRect(cx-40,y0+h-150,80,150);g.strokeStyle='#c9a227';g.lineWidth=3;g.strokeRect(cx-40,y0+h-150,80,150);g.restore()}
 const DFC=new Map();
-function dgFloor(g,d,D,CY){const CH=d.path?600:d.AH,AW=d.AW,y0=CY?Math.max(0,Math.floor(CY/600)*600):0,y1=CY?Math.min(d.AH,CY+VIEWH+60):d.AH,S=dfStyles(D),sc=Math.min(1.5,Math.max(.5,d.sc||1));
+function dgFloor(g,d,D,CY){const CH=d.path?600:d.AH,AW=d.AW,y0=CY?Math.max(0,Math.floor(CY/600)*600):0,y1=CY?Math.min(d.AH,CY+DVH+60):d.AH,S=dfStyles(D),sc=Math.min(1.5,Math.max(.5,d.sc||1));
  const boss=!d.path&&!!D.boss&&(D.bossArena||(d.room===d.rooms-1&&!D.field&&!D.tower&&!D.waves));
  for(let y=y0;y<y1;y+=CH){const zi=d.path?Math.max(0,Math.floor((y-PTOP)/ZH)):(d.room|0)+(D.fseed|0),st=S[zi%S.length],key=(D.id||'')+'|'+(D.fseed|0)+'|'+st+'|'+y+'|'+AW+'|'+CH+'|'+(boss?1:0)+'|'+sc;let cv=DFC.get(key);
   if(!cv){cv=document.createElement('canvas');cv.width=Math.ceil(AW*sc);cv.height=Math.ceil(CH*sc);const c2=cv.getContext('2d');c2.setTransform(sc,0,0,sc,0,-y*sc);let sd=y*7+AW;for(const ch of key)sd=(sd*31+ch.charCodeAt(0))>>>0;try{dfPaint(c2,st,AW,y,CH,sd);if(boss)dfBoss(c2,AW,y,CH,st)}catch(_){}DFC.set(key,cv);while(DFC.size>24)DFC.delete(DFC.keys().next().value)}
@@ -9379,3 +9379,112 @@ const DIF10=1.35;
 {const _ae2=addEnemy;addEnemy=function(k,x,y,sc,ce){const r=_ae2(k,x,y,sc,ce);try{const D=DG&&DG.D;if(D&&(D.lvl|0)>=10&&!D.duel&&!DG.pb&&!D.gather){const e=DG.en[DG.en.length-1];if(e&&!e._d10){e._d10=1;e.hp*=DIF10;e.max*=DIF10;e.dmg*=DIF10}}}catch(_){}return r}}
 NEWS.unshift(['2026-12-01','⚔️ Peleas más retadoras (nivel 10+)',['Desde nivel 10, los monstruos y jefes de mazmorras, mundos, historia y raid tienen 35% más vida y daño, y el ⚡ poder recomendado sube igual (por ejemplo, nivel 20: 144 → 195).','Si vas en verde, puedes con ellos; en amarillo o rojo, mejora tu arma y armadura o ve en grupo. Los niveles 1 a 9 siguen igual para aprender tranquilo.']]);
 {const _ge20=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge20(tab,R,lootN);if(tab==='inicio'||tab==='mazmorras')h+=R('⚡','Poder recomendado','Cada mazmorra, zona y jefe dice el ⚡ poder que necesitas. Verde: puedes con ellos. Amarillo/naranja: difícil. Rojo: casi imposible (te pegan más fuerte y les haces menos daño). Sube tu poder con mejor arma y armadura, mejorándolas en el Taller y la Forja, con tus puntos de habilidad, o ve en grupo (en grupo se suma el poder).');return h}}
+
+
+/* ===== Mazmorras más grandes + 3 vistas (cerca / media / lejos) en todas las peleas ===== */
+const DGBIG=840;
+function dgAW(D){return D&&(D.duel||D.pb||D.gather)?560:DGBIG}
+function dgZoomI(){let i=1;try{i=+(localStorage.getItem('oc_zoom')??1)}catch(e){}return [0,1,2].includes(i)?i:1}
+const DGZ=[1.25,1,.78];
+function dgCam(d){try{const cw=d.cv.width,ch=d.cv.height,dp=cw/Math.max(1,d.cv.getBoundingClientRect().width||cw);const z=DGZ[dgZoomI()];
+ const s=Math.min(cw/600,ch/(860+40))*z,vw=cw/s,vh=ch/s;d.sc=s;DVH=Math.max(300,vh-14*dp/s);
+ const p=d.p,AW=d.AW;let cx=AW/2;if(vw<AW){const tx=Math.max(vw/2,Math.min(AW-vw/2,p.x));d.camX=d.camX==null?tx:d.camX+(tx-d.camX)*.18;cx=d.camX}else d.camX=null;
+ d.ox=cw/2-cx*s;
+ if(d.path){d.oy=10*dp;if(d.cy>d.path.H-DVH)d.cy=Math.max(0,d.path.H-DVH)}
+ else{const H=d.AH+40;if(vh>=H){d.oy=(ch-d.AH*s)/2+10*dp;d.camY=null}else{const ty=Math.max(vh/2-20,Math.min(d.AH+20-vh/2,p.y));d.camY=d.camY==null?ty:d.camY+(ty-d.camY)*.18;d.oy=ch/2-d.camY*s}}}catch(_){}}
+// los caminos se generan con su diseño de siempre y luego se ensanchan (y se agregan más bichos dormidos en el espacio nuevo)
+{const _ps=pathSetup;pathSetup=function(){const d=DG,AWr=d.AW;if(AWr===560)return _ps.apply(this,arguments);d.AW=560;let r;try{r=_ps.apply(this,arguments)}finally{d.AW=AWr}
+ const P=d.path;if(!P)return r;const K=(AWr-60)/500,X=x=>30+(x-30)*K,big=w=>w>=60;
+ const sc2=o=>{if(o.w!=null&&big(o.w)){o.x=X(o.x);o.w*=K}else if(o.w!=null){o.x=X(o.x+o.w/2)-o.w/2}else if(o.x!=null)o.x=X(o.x);if(o.hx!=null)o.hx=X(o.hx)};
+ P.walls.forEach(sc2);P.doors.forEach(sc2);P.traps.forEach(sc2);P.chests.forEach(sc2);P.deco.forEach(sc2);P.torch=P.torch.map(t=>[X(t[0]),t[1]]);
+ d.en.forEach(e=>{e.x=X(e.x);e.lx=e.x});d.p.x=AWr/2;d.p.lx=d.p.x;P.solid=pathSolid(P);
+ const sleep=d.en.filter(e=>e.sl),extra=Math.round(sleep.length*.4);for(let i=0;i<extra;i++){const b=sleep[i%sleep.length];for(let t=0;t<8;t++){const x=70+Math.random()*(AWr-140),y=b.y+(Math.random()-.5)*300;if(y<PTOP+40||y>P.H-480)continue;if(P.solid.some(w=>rectHit(w,x,y,34)))continue;d.en.push(Object.assign({},b,{id:++ENID,x,y,lx:x,ly:y}));break}}
+ return r}}
+// botón de vista dentro de la mazmorra
+{const _sr=startRun;startRun=function(D){const r=_sr.apply(this,arguments);try{const ov=DG&&DG.ov;if(ov&&!ov.querySelector('#dg-zoom')){const info=ov.querySelector('#dg-info');const b=document.createElement('button');b.id='dg-zoom';b.className='pill';b.style.cssText='border:0;color:var(--ink);font:700 13px Poppins;pointer-events:auto;cursor:pointer';
+ const lbl=()=>b.textContent=['🔍 Cerca','🔍 Media','🔭 Lejos'][dgZoomI()];lbl();b.onclick=e=>{e.stopPropagation();const i=(dgZoomI()+1)%3;try{localStorage.setItem('oc_zoom',i)}catch(_){}lbl();try{resize()}catch(_){}toast('Vista: '+['cerca','media','lejos'][i])};if(info)info.parentNode.insertBefore(b,info)}}catch(_){}return r}}
+NEWS.unshift(['2026-12-01','🔭 Mazmorras más grandes y 3 vistas',['Las mazmorras, caminos y cuartos de pelea ahora son 50% más anchos, con más bichos repartidos por el espacio nuevo.','Dentro de la pelea toca 🔍 arriba para cambiar la vista: cerca, media o lejos (la misma opción que en la ciudad). La cámara te sigue.']]);
+{const _ge21=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge21(tab,R,lootN);if(tab==='inicio'||tab==='mazmorras')h+=R('🔭','Vistas en las peleas','Dentro de una mazmorra o pelea, toca el botón 🔍 de arriba para cambiar entre vista cerca, media o lejos. En "lejos" ves más del mapa y los ataques que vienen.');return h}}
+
+
+/* ===================== MAZMORRAS CON MÁS COSAS =====================
+   1) eventos al azar por zona · 2) mini-jefe a mitad del camino · 3) placas de presión con cofre grande
+   4) modificadores del día · 5) retos con estrellas · 6) jefes con 2 fases · 7) cofre escondido · 8) racha de combos */
+const dgSolo=()=>{const d=DG;return !(d&&d.net&&d.net.role==='g')};
+const dgNormal=D=>!!D&&!D.duel&&!D.pb&&!D.gather&&!D.tower&&!D.waves&&!D.field&&!D.raid;
+// ---- 4) modificadores del día ----
+const DMODS=[['rapidos','⚡ Monstruos rápidos',1.5],['oro','🪙 Lluvia de oro (monstruos más duros)',1.7],['sinpot','🚫 Sin pociones',1.5],['doble','👑👑 Jefe doble',1.8]];
+function dMods(){const day=DAYN();if(dMods.d===day)return dMods.m;const L=DUNG.filter(D=>dgNormal(D)&&!D.dlc&&!D.pes&&(D.lvl|0)>=1).map(D=>D.id);const R=pRand(day*7919+13),m={};for(let i=0;i<2&&L.length;i++){const k=Math.floor(R()*L.length),id=L.splice(k,1)[0];m[id]=DMODS[Math.floor(R()*DMODS.length)]}dMods.d=day;dMods.m=m;return m}
+const dModOf=D=>D&&dMods()[D.id]||null;
+// ---- 5) estrellas ----
+const st3=()=>{const g=x3();g.s3=g.s3||{};return g.s3};
+const stars=id=>{const v=st3()[id]|0;return (v&1?1:0)+(v&2?1:0)+(v&4?1:0)};
+{const _pt2=powTag;powTag=function(d){let r=_pt2(d);try{if(d&&d.id&&dgNormal(d)){const n=stars(d.id);r+=' · '+'⭐'.repeat(n)+'☆'.repeat(3-n);const m=dModOf(d);if(m)r+=' · <span style="color:#ffc94d">🎲 Hoy: '+m[1]+' (premio ×'+m[2]+')</span>'}}catch(_){}return r}}
+// ---- inicio de cada partida ----
+{const _sr2=startRun;startRun=function(D){const r=_sr2.apply(this,arguments);try{const d=DG;if(d&&d.D===D){d.hitN=0;d.potN=0;d.combo=0;d.comboMax=0;d.rk=[];d.mod=dModOf(D);d.t0=d.t;if(d.mod)setTimeout(()=>{try{msg('🎲 '+d.mod[1])}catch(_){}},1500)}}catch(_){}return r}}
+{const _hp=hurtPlayer;hurtPlayer=function(v){const d=DG,h0=d&&d.p.hp;const r=_hp.apply(this,arguments);try{if(d&&d.p.hp<h0){d.hitN=(d.hitN|0)+1;if(d.combo>=5)msgS('💔 Se rompió tu racha x'+d.combo);d.combo=0}}catch(_){}return r}}
+function msgS(t){try{const el=$('#dg-msg');if(el){el.style.fontSize='22px';msg(t);setTimeout(()=>{if(el)el.style.fontSize=''},1600)}}catch(_){}}
+{const _up=usePot;usePot=function(k,b){const d=DG;if(d&&d.mod&&d.mod[0]==='sinpot'){toast('🚫 Hoy esta mazmorra no deja usar pociones');return}const r=_up.apply(this,arguments);try{if(d)d.potN=(d.potN|0)+1}catch(_){}return r}}
+// ---- 8) racha de combos + recompensas al matar ----
+{const _ke=killEnemy;killEnemy=function(e){const d=DG;const r=_ke.apply(this,arguments);try{if(!d)return r;d.combo=(d.combo|0)+1;d.comboMax=Math.max(d.comboMax|0,d.combo);if(d.combo===10||d.combo===25||d.combo===50)msgS('🔥 ¡Racha x'+d.combo+'!');
+ const E=EN[e.k]||{};if(e.mini){d.coins+=lvC(60);d.xp+=(E.xp|0)*4;d.loot.gema=(d.loot.gema|0)+1;d.loot.piedra_f=(d.loot.piedra_f|0)+(Math.random()<.35?1:0);msg('👑 ¡Mini-jefe vencido!')}
+ if(e.gold){d.coins+=lvC(45);d.loot.gema=(d.loot.gema|0)+1;msg('✨ ¡Atrapaste al bicho dorado!')}}catch(_){}return r}}
+// ---- modificadores al crear monstruos + jefe doble ----
+{const _ae3=addEnemy;addEnemy=function(k,x,y,sc,ce){const r=_ae3(k,x,y,sc,ce);try{const d=DG;if(d&&d.mod){const e=d.en[d.en.length-1];if(e&&!e._m){e._m=1;if(d.mod[0]==='rapidos')e.spd*=1.3;if(d.mod[0]==='oro'){e.hp*=1.25;e.max*=1.25}
+ if(d.mod[0]==='doble'&&EN[k]&&EN[k].boss&&!d.dbl&&!e.mini){d.dbl=1;setTimeout(()=>{try{if(DG===d&&d.state==='play'){addEnemy(k,Math.min(d.AW-80,x+160),y+40,sc||1);msg('👑👑 ¡Son dos jefes!')}}catch(_){}},1200)}}}}catch(_){}return r}}
+// ---- al ganar: premio por modificador, racha y estrellas ----
+{const _er4=endRun;endRun=function(why){const d=DG;try{if(d&&d.state==='play'&&why==='win'&&dgNormal(d.D)){let m=1;if(d.mod)m*=d.mod[2];const cb=1+Math.min(.4,(d.comboMax|0)*.015);m*=cb;d.coins=Math.round(d.coins*m);d.xp=Math.round(d.xp*m);
+  const D=d.D,secs=d.t-(d.t0||0),lim=d.path?d.path.N*75+60:240;let b=0;if(!d.hitN)b|=1;if(secs<=lim)b|=2;if(!d.potN)b|=4;const S3=st3(),old=S3[D.id]|0,nw=old|b;S3[D.id]=nw;
+  const got=[b&1?'⭐ Sin daño':'',b&2?'⭐ Rápido ('+Math.round(secs)+'s/'+lim+'s)':'',b&4?'⭐ Sin pociones':''].filter(Boolean);
+  setTimeout(()=>{try{toast((got.length?got.join(' · '):'Sin estrellas esta vez')+(cb>1.01?' · 🔥 Racha máx x'+d.comboMax+' (+'+Math.round((cb-1)*100)+'%)':'')+(d.mod?' · 🎲 Premio ×'+d.mod[2]:''))}catch(_){}},2200);
+  if(nw===7&&old!==7){const c=earnR(lvC(300),1);const L=Object.assign({},S.loot||{});L.diamante=(L.diamante|0)+1;S.loot=L;setTimeout(()=>toast('🌟 ¡3 estrellas en '+D.n+'! +'+c+' monedas y 1 Diamante'),4200)}scheduleSave()}}catch(_){}return _er4.apply(this,arguments)}}
+// ---- 2) 3) 7) en los caminos: mini-jefe, placas de presión con cofre grande y cofre escondido ----
+{const _ps2=pathSetup;pathSetup=function(){const r=_ps2.apply(this,arguments);try{const d=DG,P=d.path,D=d.D;if(!P)return r;const R=pRand(P.id.length*104729+P.N*17),AW=d.AW;
+ const freeAt=(y0,y1)=>{for(let t=0;t<30;t++){const x=80+R()*(AW-160),y=y0+R()*(y1-y0);if(!P.solid.some(w=>rectHit(w,x,y,40)))return[x,y]}return null};
+ const zi=Math.floor(P.N/2),Y0=PTOP+zi*ZH,k=P.N-1-zi,sc=(1+k*.22)*(D.hard||1);
+ // mini-jefe
+ const mp=freeAt(Y0+120,Y0+380);if(mp&&D.en&&D.en.length){const kk=D.en.reduce((a,b)=>((EN[b]||{}).hp|0)>((EN[a]||{}).hp|0)?b:a,D.en[0]);addEnemy(kk,mp[0],mp[1],sc,0);const e=d.en[d.en.length-1];Object.assign(e,{mini:1,sl:1,wk:330,lx:mp[0],ly:mp[1]});e.hp*=5;e.max*=5;e.dmg*=1.4;e.r*=1.35}
+ // placas de presión (zona de abajo, cerca de donde empiezas)
+ const zp=P.N-1,Yp=PTOP+zp*ZH;P.plates=[];for(let i=0;i<3;i++){const q=freeAt(Yp+140,Yp+ZH-520);if(q)P.plates.push({x:q[0],y:q[1],lit:0})}
+ const vq=freeAt(Yp+60,Yp+200);if(P.plates.length===3&&vq){P.chests.push({x:vq[0],y:vq[1],open:0,z:0,big:1,lock:1});}
+ // cofre escondido (invisible hasta que te acercas)
+ const zh=Math.max(0,P.N-2),Yh=PTOP+zh*ZH,hq=freeAt(Yh+60,Yh+ZH-80);if(hq)P.hid={x:hq[0],y:hq[1],found:0};
+ d.lastZ=-1}catch(_){}return r}}
+// ---- 1) eventos por zona + lógica de placas, cofres especiales, bicho dorado y derrumbes ----
+const DGEV=['emboscada','dorado','oscuro','derrumbe'];
+{const _pp=pathPre;pathPre=function(dt){const r=_pp.apply(this,arguments);try{const d=DG,P=d.path,p=d.p,D=d.D;if(!P)return r;
+ const z=Math.max(0,Math.min(P.N-1,Math.floor((p.y-PTOP)/ZH)));if(d.lastZ===-1)d.lastZ=z;
+ if(z!==d.lastZ){d.lastZ=z;if(dgSolo()&&z<P.N-1&&Math.random()<.45){const ev=DGEV[Math.floor(Math.random()*DGEV.length)],k=P.N-1-z,sc=(1+k*.22)*(D.hard||1);
+  if(ev==='emboscada'){d.en.forEach(e=>{if(e.sl&&Math.hypot(e.x-p.x,e.y-p.y)<450)pathWake(e,1)});for(let i=0;i<2;i++){const x=Math.max(60,Math.min(d.AW-60,p.x+(i?220:-220)));addEnemy(D.en[i%D.en.length],x,p.y-80,sc,1)}msg('⚠️ ¡Emboscada!')}
+  else if(ev==='dorado'){addEnemy(D.en[0],Math.max(60,Math.min(d.AW-60,p.x+(Math.random()<.5?-1:1)*180)),p.y-220,sc,0);const e=d.en[d.en.length-1];Object.assign(e,{gold:1,life:13,sl:0});e.dmg=0;e.cd=999;msg('✨ ¡Un bicho dorado! Atrápalo antes de que escape')}
+  else if(ev==='oscuro'){d.darkT=20;msg('🌑 Se fue la luz…')}
+  else{d.rockQ=8;msg('🪨 ¡Derrumbe! Esquiva las rocas')}}}
+ // placas
+ if(P.plates&&P.plates.length){let all=1;P.plates.forEach(q=>{if(Math.hypot(q.x-p.x,q.y-p.y)<34){if(!q.lit)snd(660,.08);q.lit=12}else if(q.lit>0)q.lit=Math.max(0,q.lit-dt);if(!(q.lit>0))all=0});const v=P.chests.find(c=>c.big);if(v&&v.lock&&all){v.lock=0;msg('🔓 ¡Se abrió el cofre grande!');snd(1046,.2)}}
+ // cofre escondido
+ if(P.hid&&!P.hid.found&&Math.hypot(P.hid.x-p.x,P.hid.y-p.y)<80){P.hid.found=1;P.chests.push({x:P.hid.x,y:P.hid.y,open:0,z:0,hid:1});msg('🗝️ ¡Un cofre escondido!')}
+ // premios extra de los cofres especiales
+ P.chests.forEach(c=>{if(c.open&&(c.big||c.hid)&&!c.paid){c.paid=1;d.coins+=lvC(c.big?120:80);const L=d.loot;L.gema=(L.gema|0)+1;if(c.big)L.piedra_f=(L.piedra_f|0)+1;if(c.hid&&Math.random()<.5)L.diamante=(L.diamante|0)+1;msg(c.big?'💰 ¡Cofre grande!':'🗝️ ¡Botín escondido!')}})}catch(_){}return r}}
+// ---- 6) jefes con 2 fases + cosas que pasan cada frame ----
+{const _du=dgUpdate;dgUpdate=function(dt){const r=_du.apply(this,arguments);try{const d=DG;if(!d||d.state!=='play')return r;const p=d.p,D=d.D;
+ if(!D.duel&&!D.pb){d.en.forEach(e=>{const E=EN[e.k];if(!E||!E.boss||e.p2||e.hp>e.max*.5)return;e.p2=1;e.spd*=1.25;e.dmg*=1.2;if(dgSolo()){for(let i=0;i<2;i++){const kk=(D.en&&D.en.length)?D.en[i%D.en.length]:null;if(kk&&EN[kk]&&!EN[kk].boss)addEnemy(kk,Math.max(60,Math.min(d.AW-60,e.x+(i?120:-120))),e.y+60,1,0)}}d.rockT=2.5;msg('💢 ¡'+E.n+' entra en FASE 2!');d.shake=10})
+  if(d.en.some(e=>e.p2)){d.rockT=(d.rockT||3)-dt;if(d.rockT<=0){d.rockT=3.2;for(let i=0;i<2;i++)d.rk.push({x:p.x+(Math.random()-.5)*160,y:p.y+(Math.random()-.5)*120,t:1.1,dm:Math.max(8,(d.en.find(e=>e.p2)||{dmg:20}).dmg*.8)})}}}
+ if(d.rockQ>0){d.rockQ-=dt;d.rockN=(d.rockN||0)-dt;if(d.rockN<=0){d.rockN=.9;const D2=d.D;d.rk.push({x:p.x+(Math.random()-.5)*140,y:p.y+(Math.random()-.5)*100,t:1.1,dm:(8+(D2.lvl|0)*1.2)})}}
+ d.rk=(d.rk||[]).filter(k=>{k.t-=dt;if(k.t<=0){if(Math.hypot(k.x-p.x,k.y-p.y)<46)hurtPlayer(k.dm);d.fx&&d.fx.push({x:k.x,y:k.y,vx:0,vy:-40,t:0,col:'#9a8a7a'});d.shake=Math.max(d.shake||0,5);return false}return true});
+ if(d.darkT>0)d.darkT-=dt;
+ d.en=d.en.filter(e=>{if(!e.gold)return true;e.life-=dt;const a=Math.atan2(e.y-p.y,e.x-p.x),v=e.spd*1.5*dt;e.x=Math.max(50,Math.min(d.AW-50,e.x+Math.cos(a)*v));e.y=Math.max(60,Math.min(d.AH-60,e.y+Math.sin(a)*v));if(d.path&&pathHitR(e.x,e.y,e.r)){e.x=e.lx??e.x;e.y=e.ly??e.y}e.lx=e.x;e.ly=e.y;e.cd=999;if(e.life<=0){msg('💨 El bicho dorado escapó');return false}return true})}catch(_){}return r}}
+// ---- dibujo: placas, candado, mini-jefe, dorado, rocas, oscuridad y racha ----
+{const _pd=pathDraw;pathDraw=function(g){_pd.apply(this,arguments);try{const d=DG,P=d.path;if(!P)return;(P.plates||[]).forEach(q=>{g.save();g.fillStyle=q.lit>0?'#ffd84d':'#6a5a4a';g.strokeStyle='#2a1f1a';g.lineWidth=3;g.beginPath();g.roundRect(q.x-22,q.y-14,44,28,6);g.fill();g.stroke();if(q.lit>0){g.globalAlpha=.35;g.fillStyle='#fff3a0';g.beginPath();g.arc(q.x,q.y,30,0,7);g.fill()}g.restore()});
+ const v=P.chests.find(c=>c.big);if(v&&v.lock){g.save();g.font='22px sans-serif';g.textAlign='center';g.fillText('🔒',v.x,v.y-30);g.font='700 11px Poppins';g.fillStyle='#ffd84d';g.fillText('Pisa las 3 placas',v.x,v.y+40);g.restore()}
+ if(P.hid&&!P.hid.found&&Math.hypot(P.hid.x-d.p.x,P.hid.y-d.p.y)<220){g.save();g.globalAlpha=.35+.25*Math.sin(d.t*5);g.font='16px sans-serif';g.textAlign='center';g.fillText('✨',P.hid.x,P.hid.y-10);g.restore()}}catch(_){}}}
+{const _dd=dgDraw;dgDraw=function(){_dd.apply(this,arguments);try{const d=DG;if(!d)return;const g=d.g;g.save();g.setTransform(d.sc,0,0,d.sc,d.ox,d.oy);if(d.path)g.translate(0,-d.cy);
+ (d.rk||[]).forEach(k=>{const a=1-k.t/1.1;g.strokeStyle='rgba(255,60,60,.9)';g.lineWidth=3;g.beginPath();g.arc(k.x,k.y,46,0,7);g.stroke();g.fillStyle='rgba(255,60,60,'+(.15+.35*a)+')';g.beginPath();g.arc(k.x,k.y,46*a,0,7);g.fill();g.font='20px sans-serif';g.textAlign='center';g.fillText('🪨',k.x,k.y-60*(1-a)-10)});
+ d.en.forEach(e=>{if(e.mini){const y=e.y-e.r*2.2-14;g.font='18px sans-serif';g.textAlign='center';g.fillText('👑',e.x,y-8);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(e.x-34,y,68,7);g.fillStyle='#ff9f1c';g.fillRect(e.x-34,y,68*Math.max(0,e.hp/e.max),7)}
+  if(e.gold){g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(e.x,e.y-10,4,e.x,e.y-10,44);gr.addColorStop(0,'rgba(255,215,80,.7)');gr.addColorStop(1,'rgba(255,215,80,0)');g.fillStyle=gr;g.beginPath();g.arc(e.x,e.y-10,44,0,7);g.fill();g.restore();g.font='14px sans-serif';g.textAlign='center';g.fillText('✨',e.x+18,e.y-30)}
+  if(e.p2){g.save();g.globalAlpha=.25+.15*Math.sin(d.t*8);g.fillStyle='#ff2a2a';g.beginPath();g.arc(e.x,e.y,e.r*1.4,0,7);g.fill();g.restore()}});
+ g.setTransform(1,0,0,1,0,0);const W=d.cv.width,H=d.cv.height;
+ if(d.darkT>0){const sx=d.ox+d.p.x*d.sc,sy=d.oy+(d.p.y-(d.path?d.cy:0))*d.sc,R0=150*d.sc,gr=g.createRadialGradient(sx,sy,R0*.4,sx,sy,R0*1.6);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,'+Math.min(.95,d.darkT*.2)+')');g.fillStyle=gr;g.fillRect(0,0,W,H)}
+ if((d.combo|0)>=5){const k=W/Math.max(1,d.cv.getBoundingClientRect().width||W);g.font='900 '+Math.round(18*k)+'px Poppins';g.textAlign='center';g.fillStyle='#ffc94d';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=4*k;const tx='🔥 Racha x'+d.combo;g.strokeText(tx,W/2,62*k);g.fillText(tx,W/2,62*k)}
+ g.restore()}catch(_){}}}
+NEWS.unshift(['2026-12-01','💥 Mazmorras con sorpresas',['Eventos al azar al entrar a cada zona: emboscadas, un bicho dorado que huye con botín, apagones y derrumbes.','👑 Un mini-jefe a mitad de cada camino, 🔒 placas de presión que abren un cofre grande y 🗝️ un cofre escondido que solo aparece si pasas cerca.','💢 Los jefes entran en FASE 2 a la mitad de su vida: más rápidos, llaman ayuda y caen rocas.','⭐ Retos por mazmorra: sin daño, rápido y sin pociones. Con las 3 estrellas ganas monedas y un Diamante.','🔥 Racha: mata seguido sin que te peguen y ganas hasta +40% de XP y monedas.','🎲 Cada día 2 mazmorras tienen una regla especial (monstruos rápidos, lluvia de oro, sin pociones o jefe doble) con premio extra.']]);
+{const _ge22=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge22(tab,R,lootN);if(tab==='inicio'||tab==='mazmorras')h+=R('💥','Sorpresas en las mazmorras','Al entrar a cada zona puede pasar algo: emboscada, bicho dorado (atrápalo, da botín), apagón o derrumbe (esquiva los círculos rojos). Cada camino tiene un mini-jefe 👑, 3 placas de presión que abren un cofre grande (písalas casi juntas) y un cofre escondido ✨. Los jefes entran en fase 2 a la mitad de su vida.')+R('⭐','Estrellas y racha','Cada mazmorra tiene 3 estrellas: ganar sin recibir daño, ganar rápido y ganar sin pociones. Con las 3 ganas monedas y un Diamante. Si matas seguido sin que te peguen, tu racha 🔥 da hasta +40% de XP y monedas. Mira en la lista qué mazmorras tienen 🎲 regla del día con premio extra.');return h}}
