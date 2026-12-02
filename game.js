@@ -1082,7 +1082,7 @@ function lvPow(l){return powTag({lvl:l})}
 function powTag(d){if(!d||d.duel||d.gather)return'';const rq=d.recP||recPow(d.lvl||1,!!d.hard),me=myPow(),ok=me>=rq*.85;return ' · <span style="color:'+(ok?'var(--mint)':'var(--coral)')+'">⚡ Poder '+rq.toLocaleString('es-MX')+(ok?'':' (te falta: mejora tu arma o armadura)')+'</span>'}
 function openDungeons(tab){const r=rp(),st=pStats(),need=xpNeed(r.lvl);tab=typeof tab==='string'?tab:(openDungeons.t||'av');openDungeons.t=tab;
  const NORM=DUNG.map((d,i)=>[d,i]).filter(([d])=>!d.raid&&!d.hard&&!d.waves&&!d.horror&&!d.gather&&!d.duel&&!d.world),HARD=DUNG.map((d,i)=>[d,i]).filter(([d])=>d.hard&&!d.world),SPEC=DUNG.map((d,i)=>[d,i]).filter(([d])=>(d.waves||d.horror)&&!d.dlc);
- const rec=NORM.filter(([d])=>d.lvl<=r.lvl).sort((a,b)=>a[0].lvl-b[0].lvl).find(([d])=>!bzHas(d.id))||NORM.filter(([d])=>d.lvl<=r.lvl).pop();
+ const rec=dRecPick(NORM,r.lvl);
  const T=[['av','⚔️ Aventura'],['mu','🌀 Mundos'],['x','💀 Mazmorras II'],['es','👻 Especiales'],['ar','🎨 Arena']];
  const row=(d,i,extra,style)=>{const low=r.lvl<d.lvl;return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;'+(style||'')+(low&&!d.hard?'opacity:.6;':'')+'"><div><b>'+d.n+(bzHas(d.id)?' ✅':'')+'</b>'+(rec&&rec[1]===i?' <span class="tag" style="font-size:10px;background:var(--gold);color:#1c1328">⭐ RECOMENDADA</span>':'')+'<div class="soft" style="font-size:12px">'+extra+powTag(d)+'</div></div><button class="btn'+(low?' alt':'')+'" data-d="'+i+'" style="min-height:44px;padding:4px 16px">'+(low?'⚠️ Nv '+d.lvl:'Entrar')+'</button></div>'};
  let h='';
@@ -9335,3 +9335,10 @@ function stoMul(D){try{if(!D)return 1;for(const q of qList()){if(q.ok)continue;c
 // en la lista de mazmorras, la que pide tu historia dice su poder real
 {const _pt=powTag;powTag=function(d){const m=stoMul(d);if(m>1){const o=(()=>{for(const q of qList()){const x=ARCS[q.a].ch[q.i].obj;if(x&&x.d===d.id)return x}})();return powTag({lvl:o.sl})+' · 📜 versión de la historia'}return _pt(d)}}
 NEWS.unshift(['2026-12-01','📜 Jefes de la historia a tu altura',['Algunos capítulos (como la Hidra del Pantano del diario del Vecino 0) te mandaban a mazmorras de mucho menos nivel. Ahora, mientras tienes ese capítulo, la mazmorra sale en versión de la historia: más fuerte, al nivel del capítulo, y la misión te dice el poder que necesitas.']]);
+
+// ⭐ RECOMENDADA: la mazmorra que va con tu nivel y tu poder (la más alta que aguantas y que no has vencido), no la más baja pendiente
+function dRecPick(NORM,L){const ok=NORM.filter(([d])=>(d.lvl||1)<=L).sort((a,b)=>(a[0].lvl||1)-(b[0].lvl||1));if(!ok.length)return null;const me=myPow();
+ const fit=ok.filter(([d])=>(d.recP||recPow(d.lvl||1,!!d.hard))<=me*1.05);const pend=fit.filter(([d])=>!bzHas(d.id));
+ return pend.pop()||fit.filter(([d])=>(d.lvl||1)>=L-8).pop()||ok.find(([d])=>!bzHas(d.id))||ok[0]}
+{const _rd=recDung;recDung=function(){try{const L=rp().lvl,N=DUNG.filter(d=>!d.raid&&!d.hard&&!d.waves&&!d.horror&&!d.gather&&!d.duel&&!d.world&&!d.dlc).map(d=>[d,0]);const r=dRecPick(N,L);if(r)return r[0]}catch(_){}return _rd()}}
+NEWS.unshift(['2026-12-01','⭐ Mazmorra recomendada más lista',['La ⭐ RECOMENDADA ahora va con tu nivel y tu poder: la más alta que aguantas y que todavía no has vencido (antes te mandaba a la más baja pendiente).']]);
