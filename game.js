@@ -597,7 +597,7 @@ async function buyPack(id,b){if(!isSaved()){toast('Primero guarda tu personaje c
 // las monedas pagadas las suma el servidor en "paid"; aquí solo se pasan a tu monedero
 let paidUnsub=null;
 function watchPaid(){if(paidUnsub||!uid)return;paidUnsub=onSnapshot(doc(db,'players',uid),d=>{const v=d.data();if(!v)return;const paid=v.paid||0,seen=S.paidSeen||0;
- if(v.prem&&JSON.stringify(v.prem)!==JSON.stringify(S.prem||[])){const nw=(v.prem||[]).filter(k=>!(S.prem||[]).includes(k));S.prem=v.prem;if(nw.length){coin();setTimeout(coin,250);const nk=nw[0],nm=POW[nk]?POW[nk].n:TRAIL[nk]?TRAIL[nk][0]:WEAP[nk.slice(2)]&&nk.startsWith('w_')?WEAP[nk.slice(2)][0]:nk;toast('💎 ¡Ya tienes '+nm+'!'+(TRAIL[nk]?' Póntela en Tienda → Estelas':' Equípalo en la Armería'));buyThanks(nm);if(TRAIL[nk]){S.tr=nk;scheduleSave()}premSync();const q=rp();if((q.eq||[]).length<3&&!(q.eq||[]).includes(nw[0])){q.eq=(q.eq||[]).concat([nw[0]]);scheduleSave()}}}
+ if(v.prem&&JSON.stringify(v.prem)!==JSON.stringify(S.prem||[])){const nw=(v.prem||[]).filter(k=>!(S.prem||[]).includes(k));S.prem=v.prem;if(nw.length){coin();setTimeout(coin,250);const nk=nw[0],nm=POW[nk]?POW[nk].n:TRAIL[nk]?TRAIL[nk][0]:WEAP[nk.slice(2)]&&nk.startsWith('w_')?WEAP[nk.slice(2)][0]:nk;toast('💎 ¡Ya tienes '+nm+'!'+(TRAIL[nk]?' Póntela en Tienda → Estelas':' Equípalo en la Armería'));buyThanks(nm);if(TRAIL[nk]){S.tr=nk;scheduleSave()}premSync();const q=rp();if(POW[nw[0]]&&(q.eq||[]).filter(x=>POW[x]).length<3&&!(q.eq||[]).includes(nw[0])){q.eq=(q.eq||[]).concat([nw[0]]);scheduleSave()}}}
  if(paid>seen){const add=paid-seen;S.paidSeen=paid;S.coins+=add;hud();coin();setTimeout(coin,250);toast('💎 ¡Llegaron tus '+add.toLocaleString('es-MX')+' monedas! Gracias por apoyar la ciudad');buyThanks(add.toLocaleString('es-MX')+' monedas');scheduleSave()}},()=>{})}
 async function checkPayments(){try{await httpsCallable(fns,'revisarPagos')({})}catch(e){}}
 function openTerms(){open('<h2>Términos de las monedas</h2><p class="soft">Las monedas de Ciudad OnlyCrash son virtuales: solo sirven dentro del juego, no son dinero, no se pueden cambiar por dinero ni pasar a otros jugadores.</p><p class="soft">El pago lo procesa Stripe de forma segura; el juego nunca ve los datos de tu tarjeta. Si cobramos algo por error o no te llegaron las monedas, escríbenos por mensaje a @o_nlycrash en TikTok o Instagram dentro de los 14 días y lo revisamos para reembolsarte. Si un pago se reembolsa, se quitan las monedas de ese paquete.</p><p class="soft">Si eres menor de edad necesitas permiso de tu mamá, papá o tutor para comprar.</p><button class="btn alt" id="t-back" style="width:100%">Volver a la tienda</button>');$('#t-back').onclick=()=>openShop('monedas')}
@@ -1833,7 +1833,7 @@ function powCards(el,back){const r=rp(),eq=r.eq||[];
    +'<p class="soft" style="font-size:12px">La Furia del Dragón se paga una sola vez con dinero real (Stripe) y es tuya para siempre. Si eres menor de edad, pide permiso a tus papás.</p>';
  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p,v=POW[k];
   if(!hasPow(k)){if(v.prem){buyPack('dragon',b);return}buy(v.p,()=>{const q=rp();q.sk=(q.sk||[]).concat([k]);if((q.eq||[]).length<3)q.eq=(q.eq||[]).concat([k])},'¡Aprendiste '+v.n+'!').then(ok=>{if(ok)back()});return}
-  const q=rp();let e=(q.eq||[]).slice();if(e.includes(k))e=e.filter(x=>x!==k);else{if(e.length>=3){toast('Solo puedes equipar 3. Quita uno primero');return}e.push(k)}q.eq=e;scheduleSave();back()})}
+  const q=rp();let e=(q.eq||[]).filter(x=>POW[x]);if(e.includes(k))e=e.filter(x=>x!==k);else{if(e.length>=3){toast('Solo puedes equipar 3. Quita uno primero');return}e.push(k)}q.eq=e;scheduleSave();back()})}
 function castPow(i){const d=DG;if(!d||d.state!=='play')return;const k=(rp().eq||[])[i];if(!k||!hasPow(k))return;if((d.skcd[k]||0)>0){snd(200,.06,'sawtooth',.03);return}
  const v=POW[k],p=d.p,st=d.st;d.skcd[k]=v.cd;msg(v.ic+' '+v.n);
  const near=r=>d.en.filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<r+e.r);
@@ -2550,7 +2550,7 @@ function openInv(){const r=rp(),own=k=>S.owned.includes(k);
   if(k==='tr'){S.tr=S.tr===v?'':v;livePublish(true)}
   if(k==='w')r.weap=v;
   if(k==='a')eqArmor(v);
-  if(k==='p'){r.eq=r.eq||[];if(r.eq.includes(v))r.eq=r.eq.filter(x=>x!==v);else{if(r.eq.length>=3){toast('Solo puedes llevar 3 poderes. Quita uno primero');return}r.eq=r.eq.concat([v])}}
+  if(k==='p'){r.eq=(r.eq||[]).filter(x=>POW[x]);if(r.eq.includes(v))r.eq=r.eq.filter(x=>x!==v);else{if(r.eq.length>=3){toast('Solo puedes llevar 3 poderes. Quita uno primero');return}r.eq=r.eq.concat([v])}}
   if(k==='c')S.cpo=S.cpo===v?'':v;
   if(k==='v')S.vh=S.vh===v?'':v;
   if(k==='pa'&&S.pet)S.pet.acc=S.pet.acc===v?'':v;
@@ -9379,3 +9379,8 @@ const DIF10=1.35;
 {const _ae2=addEnemy;addEnemy=function(k,x,y,sc,ce){const r=_ae2(k,x,y,sc,ce);try{const D=DG&&DG.D;if(D&&(D.lvl|0)>=10&&!D.duel&&!DG.pb&&!D.gather){const e=DG.en[DG.en.length-1];if(e&&!e._d10){e._d10=1;e.hp*=DIF10;e.max*=DIF10;e.dmg*=DIF10}}}catch(_){}return r}}
 NEWS.unshift(['2026-12-01','⚔️ Peleas más retadoras (nivel 10+)',['Desde nivel 10, los monstruos y jefes de mazmorras, mundos, historia y raid tienen 35% más vida y daño, y el ⚡ poder recomendado sube igual (por ejemplo, nivel 20: 144 → 195).','Si vas en verde, puedes con ellos; en amarillo o rojo, mejora tu arma y armadura o ve en grupo. Los niveles 1 a 9 siguen igual para aprender tranquilo.']]);
 {const _ge20=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge20(tab,R,lootN);if(tab==='inicio'||tab==='mazmorras')h+=R('⚡','Poder recomendado','Cada mazmorra, zona y jefe dice el ⚡ poder que necesitas. Verde: puedes con ellos. Amarillo/naranja: difícil. Rojo: casi imposible (te pegan más fuerte y les haces menos daño). Sube tu poder con mejor arma y armadura, mejorándolas en el Taller y la Forja, con tus puntos de habilidad, o ve en grupo (en grupo se suma el poder).');return h}}
+
+// arreglo: algunas compras (estelas, impulsos) se metían en los espacios de poderes y no dejaban equipar 3
+{const _srE=startRun;startRun=function(D){try{const r=rp();r.eq=(r.eq||[]).filter(k=>POW[k]&&hasPow(k)).slice(0,3)}catch(_){}return _srE.apply(this,arguments)}}
+setTimeout(()=>{try{const r=rp();const e=(r.eq||[]).filter(k=>POW[k]);if(e.length!==(r.eq||[]).length){r.eq=e;scheduleSave()}}catch(_){}},8000);
+NEWS.unshift(['2026-12-01','🛠️ Arreglado: 3 poderes',['Algunas compras (estelas, impulsos de XP) ocupaban un espacio de poder y no te dejaban equipar los 3. Ya puedes llevar 3 poderes.']]);
