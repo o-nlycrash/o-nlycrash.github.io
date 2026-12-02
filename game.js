@@ -9901,7 +9901,7 @@ function repDiff(v){try{const A=JSON.parse(String(v.obj||'').replace(/^enviado /
  return '<details style="margin:4px 0"><summary class="soft" style="font-size:12px;cursor:pointer">🔍 Qué cambió (servidor → jugador)</summary><div style="font:11px monospace;white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto;background:rgba(0,0,0,.25);border-radius:8px;padding:6px">'+esc(out.join('\n')||'(sin diferencias)')+'</div></details>'}catch(e){return ''}}
 NEWS.unshift(['2026-12-02','🧹 Pantalla más limpia',['La misión de arriba a la izquierda ahora es más pequeña (2 líneas) y ya no tapa los botones. Tócala para ver todo el detalle.']]);
 /* equilibrio (simulado con jugadores automáticos): las 8 mazmorras de la ciudad + Hospital quedaban ~50% más difíciles que el resto con la misma relación poder/recomendado */
-const CITYEZ={hp:.7,dmg:.8,xs:.1};
+const CITYEZ={hp:.62,dmg:.72,xs:.1};
 {const _aeC=addEnemy;addEnemy=function(){const r=_aeC.apply(this,arguments);try{const d=DG,D=d&&d.D;if(D&&!D.hard&&!D.duel&&!D.pb&&(BASE8.includes(D.id)||D.id==='hospital')){const e=d.en[d.en.length-1];if(e&&!e._cz){e._cz=1;e.hp*=CITYEZ.hp;e.max*=CITYEZ.hp;e.dmg*=CITYEZ.dmg}}}catch(_){}return r}}
 /* v159: en iPhone el teclado tapaba lo que escribes (chat y cualquier ventana): la ventana se ajusta al espacio que deja el teclado */
 (()=>{const vv=window.visualViewport;if(!vv)return;let on=false;
