@@ -292,11 +292,13 @@ const vigilante = async (ce) => {
   const dp = (a.pxp || 0) - (b.pxp || 0);
   if (dp > 3000 + el * 50) { fix.pxp = b.pxp || 0; why.push("XP del pase +" + dp + " en " + Math.round(el) + " s"); }
   // estadísticas de los rankings
-  const sa = a.st || {}, sb = b.st || {}, m = 80 + el * 4;
-  const lim = { k: m, b: m / 30, w: m / 20, tw: m / 4, wb: m / 60 };
+  // con poderes de área y en grupo se matan muchísimos monstruos rápido: solo se regresa lo absurdo; lo raro solo se anota
+  const sa = a.st || {}, sb = b.st || {};
+  const lim = { k: [400 + el * 20, 5000 + el * 60], b: [6 + el / 20, 60 + el], w: [10 + el / 10, 100 + el], tw: [40 + el, 400 + el * 5], wb: [4 + el / 30, 40 + el] };
   for (const k in lim) {
     const d = (sa[k] || 0) - (sb[k] || 0);
-    if (d > lim[k]) { fix.st = sb; why.push("ranking " + k + " +" + d + " en " + Math.round(el) + " s"); break; }
+    if (d > lim[k][1]) { fix.st = sb; why.push("ranking " + k + " +" + d + " en " + Math.round(el) + " s"); break; }
+    if (d > lim[k][0]) { note.push("ranking " + k + " +" + d + " en " + Math.round(el) + " s"); break; }
   }
   // botín: solo se anota
   const la2 = a.loot || {}, lb2 = b.loot || {};
