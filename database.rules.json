@@ -90,7 +90,7 @@
     "coop": {
       "$id": {
         ".read": "auth != null",
-        ".write": "auth != null && (!data.exists() ? newData.child('h').val() === auth.uid : (data.child('h').val() === auth.uid || data.child('gu').val() === auth.uid || (!data.child('gu').exists() && newData.child('gu').val() === auth.uid)))"
+        ".write": "auth != null && (!data.exists() ? newData.child('h').val() === auth.uid : (data.child('h').val() === auth.uid || data.child('gu').val() === auth.uid || data.child('g2u').val() === auth.uid || data.child('g3u').val() === auth.uid || (!data.child('gu').exists() && newData.child('gu').val() === auth.uid) || (!data.child('g2u').exists() && newData.child('g2u').val() === auth.uid) || (!data.child('g3u').exists() && newData.child('g3u').val() === auth.uid)))"
       }
     },
     "chat": {
