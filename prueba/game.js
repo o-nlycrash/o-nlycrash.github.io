@@ -1067,7 +1067,9 @@ const DUNG=[{id:'cloaca',n:'Cloacas de la ciudad',lvl:1,en:['rata','baba'],boss:
  {id:'cripta',n:'Cripta eterna',lvl:20,en:['fantasma','caballero'],boss:'liche',floor:['#1f2433','#252b3d'],wall:'#0d1018',light:'150,200,255',coins:[12,24]}];
 const RPG0={lvl:1,xp:0,sp:0,fue:0,vel:0,def:0,vid:0,weap:'escoba',armr:'ropa',weaps:['escoba'],armrs:['ropa']};
 const rp=()=>{if(!S.rpg)S.rpg=JSON.parse(JSON.stringify(RPG0));if(!S.loot)S.loot={};return S.rpg};
-const xpNeed=l=>Math.round(60*Math.pow(l,1.55)*(1+Math.max(0,l-10)*.06));
+// ritmo (dic 2026): la ciudad (1-50) un poco más lenta desde el 25; lo de camión (50+) bastante más lento para que dure meses
+const xpSlow=l=>l<25?1:l<50?1+.5*(l-25)/25:l<58?1.5+1.1*(l-50)/8:2.6;
+const xpNeed=l=>Math.round(60*Math.pow(l,1.55)*(1+Math.max(0,l-10)*.06)*xpSlow(l));
 const dimS=x=>x<=40?x:40+(x-40)*.4;// después de 40 puntos, cada punto vale 40%
 const pStats=()=>{const r=rp(),w=WEAP[r.weap]||WEAP.escoba,fu=dimS(r.fue|0),ve=dimS(r.vel|0),de=dimS(r.def|0),vi=dimS(r.vid|0),rb=(()=>{const a=raceB(),m=mealB(),q=eqB();for(const k in m)a[k]=(a[k]||0)+m[k];for(const k in q)a[k]=(a[k]||0)+q[k];return a})();return{hp:Math.round((100+vi*10+r.lvl*4)*(1+rb.hp)*(1+.25*jobPerk('bombero'))*(1+bBon('hp'))),dmg:w[2]*wLvlMul(r.weap,r.lvl)*(1+fu*.04)*(1+.08*upLv(r.weap))*(1+rb.dmg)*(1+.15*jobPerk('policia'))*(1+bBon('dmg')),cd:w[3]*Math.max(.55,1-ve*.012)*(1-rb.cd),range:w[4],spd:190*(1+Math.min(40,ve)*.025)*(1+rb.spd),def:Math.min(.7,(ARMR[r.armr]||ARMR.ropa)[2]*.022*(1+.06*armUp(r.armr))+de*.009+rb.def),crit:Math.min(.5,.05+fu*.004+rb.crit)}};
 
@@ -1078,7 +1080,7 @@ function myPow(){return powOf(pStats())}
 function recPow(L,hard){L=Math.max(1,L);const k=dimS((L-1)*.75),dps=18*Math.pow(1.06,L);const st={dmg:dps*(1+k*.04)*.45,cd:Math.max(.55,1-k*.012)*.45,crit:Math.min(.5,.05+k*.004),hp:100+k*10+L*4,def:Math.min(.7,Math.min(26,L*.6)*.022+k*.009)};return Math.round(powOf(st)*(hard?1.6:1))}
 function powTag(d){if(d.duel||d.gather)return'';const rq=recPow(d.lvl||1,!!d.hard),me=myPow(),ok=me>=rq*.85;return ' · <span style="color:'+(ok?'var(--mint)':'var(--coral)')+'">⚡ Poder '+rq.toLocaleString('es-MX')+(ok?'':' (te falta: mejora tu arma o armadura)')+'</span>'}
 function openDungeons(tab){const r=rp(),st=pStats(),need=xpNeed(r.lvl);tab=typeof tab==='string'?tab:(openDungeons.t||'av');openDungeons.t=tab;
- const NORM=DUNG.map((d,i)=>[d,i]).filter(([d])=>!d.hard&&!d.waves&&!d.horror&&!d.gather&&!d.duel&&!d.world),HARD=DUNG.map((d,i)=>[d,i]).filter(([d])=>d.hard&&!d.world),SPEC=DUNG.map((d,i)=>[d,i]).filter(([d])=>(d.waves||d.horror)&&!d.dlc);
+ const NORM=DUNG.map((d,i)=>[d,i]).filter(([d])=>!d.raid&&!d.hard&&!d.waves&&!d.horror&&!d.gather&&!d.duel&&!d.world),HARD=DUNG.map((d,i)=>[d,i]).filter(([d])=>d.hard&&!d.world),SPEC=DUNG.map((d,i)=>[d,i]).filter(([d])=>(d.waves||d.horror)&&!d.dlc);
  const rec=NORM.filter(([d])=>d.lvl<=r.lvl).sort((a,b)=>a[0].lvl-b[0].lvl).find(([d])=>!bzHas(d.id))||NORM.filter(([d])=>d.lvl<=r.lvl).pop();
  const T=[['av','⚔️ Aventura'],['mu','🌀 Mundos'],['x','💀 Mazmorras II'],['es','👻 Especiales'],['ar','🎨 Arena']];
  const row=(d,i,extra,style)=>{const low=r.lvl<d.lvl;return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;'+(style||'')+(low&&!d.hard?'opacity:.6;':'')+'"><div><b>'+d.n+(bzHas(d.id)?' ✅':'')+'</b>'+(rec&&rec[1]===i?' <span class="tag" style="font-size:10px;background:var(--gold);color:#1c1328">⭐ RECOMENDADA</span>':'')+'<div class="soft" style="font-size:12px">'+extra+powTag(d)+'</div></div><button class="btn'+(low?' alt':'')+'" data-d="'+i+'" style="min-height:44px;padding:4px 16px">'+(low?'⚠️ Nv '+d.lvl:'Entrar')+'</button></div>'};
@@ -1288,7 +1290,7 @@ function dgDraw(){const d=DG,g=d.g,D=d.D,p=d.p,t=d.t;
   g.globalAlpha=1;if(!drawn){g.fillStyle=E.boss?'#ff3b3b':'#231a2a';const ey=e.y-e.r*.2+bob,ex=e.r*.35,er=Math.max(3,e.r*.13);g.beginPath();g.arc(e.x-ex,ey,er,0,7);g.arc(e.x+ex,ey,er,0,7);g.fill()}
   if(HP<e.max){const hy=drawn?e.y+bob-e.r*1.95-8:e.y-e.r-16;g.fillStyle='rgba(0,0,0,.5)';g.fillRect(e.x-e.r,hy,e.r*2,6);g.fillStyle=E.boss?'#ff5d5d':'#5fe0b5';g.fillRect(e.x-e.r,hy,e.r*2*Math.max(0,HP/e.max),6)}});
  if(DG.saysQ){DG.saysQ.forEach(e=>bossSay(g,e,t));DG.saysQ=null}
- powDraw(g);enemyFxDraw(g);bossTelDraw(g,0);compDgDraw(g);if(d.net&&d.net.mode==='coop'&&d.net.o)drawOther(g,d.net.sm&&d.net.sm.x!==undefined?Object.assign({},d.net.o,{x:d.net.sm.x,y:d.net.sm.y}):d.net.o,t);
+ powDraw(g);enemyFxDraw(g);bossTelDraw(g,0);compDgDraw(g);try{coopDrawX(g,t)}catch(_){}if(d.net&&d.net.mode==='coop'&&d.net.o)drawOther(g,d.net.sm&&d.net.sm.x!==undefined?Object.assign({},d.net.o,{x:d.net.sm.x,y:d.net.sm.y}):d.net.o,t);
  // jugador
  const blink=p.inv>0&&Math.floor(t*20)%2;if(!blink){const wk=d.pb?'ppintura':(d.gt&&d.tool)||rp().weap,w=WEAP[wk]||WEAP.escoba,sw=p.swing>0?(1-p.swing/.18):0;g.save();drawChar(g,p.x,p.y+24,1.9,Object.assign({},S.look,raceL(),{hold:WEAP[wk]?wk:'escoba',aim:p.face,sw}),t,p.mov,Math.cos(p.face)>=0?1:-1,'',0);g.restore();
   if(p.swing>0&&w[6]==='m'&&w[7]!=='stun'){const k=1-p.swing/.18,R0=d.st.range*.9,a0=p.face-1.25,a1=a0+2.5*Math.min(1,k*1.5);g.save();g.globalAlpha=.6*(1-k*.5);g.fillStyle=w[5]||'#fff';g.beginPath();g.arc(p.x,p.y-10,R0,a0,a1);g.arc(p.x,p.y-10,R0*.6,a1,a0,true);g.closePath();g.fill();g.globalAlpha=.95*(1-k*.7);g.strokeStyle='#fff';g.lineWidth=4;g.lineCap='round';g.beginPath();g.arc(p.x,p.y-10,R0,a0,a1);g.stroke();g.restore()}
@@ -2022,7 +2024,7 @@ function openPass(){const t=passTier(),cl=S.pcl||[],k=t>=PASS_T?1:((S.pxp||0)%PA
  L.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const id=b.dataset.c,tr=id[0],i=+id.slice(1),v=PASS[tr][i];
   if(b.dataset.x){if(cl.includes(id))return;toast(tr==='p'&&!prem?'💎 Es del pase premium':'🔒 Se desbloquea en el nivel '+i+' del pase');return}
   if(typeof v==='number'){S.pcl=(S.pcl||[]).concat([id]);prizeR(v,'pase de temporada');passClaimFx(v,()=>openPass())}
-  else if(/^[gbet]:/.test(v)){S.pcl=(S.pcl||[]).concat([id]);passGrant(v);scheduleSave();passClaimFx(v,()=>openPass())}
+  else if(/^[gbets]:/.test(v)){S.pcl=(S.pcl||[]).concat([id]);passGrant(v);scheduleSave();passClaimFx(v,()=>openPass())}
   else if(/^[wa]:/.test(v))buy(0,()=>{S.pcl=(S.pcl||[]).concat([id]);passGrant(v)},'').then(ok=>{if(ok)passClaimFx(v,()=>openPass());else openPass()})
   else buy(0,()=>{S.pcl=(S.pcl||[]).concat([id]);if(!has(v))S.owned=S.owned.concat([v]);if(TRAIL[v])S.tr=v;else S.look.acc=v},'').then(ok=>{if(ok)passClaimFx(v,()=>openPass());else openPass()})};
  const bb=$('#ps-buy');if(bb)bb.onclick=()=>buyPack('pase1',bb)}
@@ -2033,7 +2035,7 @@ function passPreviews(){const L=[...document.querySelectorAll('.pz-cv')];if(!L.l
   if(c.dataset.bx){try{drawBicho(g,BSP[c.dataset.bx],W/2,H-14,W/90,t,c.dataset.sh==='1')}catch(e){}return}
   if(c.dataset.pw){try{drawWIcon(g,c.dataset.pw,W/2,H*.53,W/63)}catch(e){}return}if(c.dataset.pa){try{drawAIcon(g,c.dataset.pa,W/2,H*.52,W/50)}catch(e){}return}if(c.dataset.tr){const e=(TRAIL[c.dataset.tr]||['','✨'])[1];g.font=Math.round(W*.16)+'px sans-serif';g.textAlign='center';for(let i=0;i<6;i++){const a=t*1.6+i*1.05,r=W*.34;g.globalAlpha=.5+.5*Math.sin(t*3+i);g.fillText(e,W/2+Math.cos(a)*r,H*.6+Math.sin(a)*r*.5)}g.globalAlpha=1}
   // los accesorios de cabeza se ven de cerca (la cabeza completa); los de cuerpo (capa, alas, aura) de cuerpo entero
-  try{const a=c.dataset.acc||'',body=!a||/capa|alas|aura|llamas|mochila|estela/.test(a)||c.dataset.tr,sc=body?W/84:W/46;drawChar(g,W/2,body?H-6:H*.5+46*sc,sc,Object.assign({},base,a?{acc:a}:{}),t+0.001,0,1,'',0)}catch(e){}})
+  try{const a=c.dataset.acc||'',body=!a||/capa|alas|aura|llamas|mochila|estela/.test(a)||c.dataset.tr,sc=body?W/84:W/46;drawChar(g,W/2,body||a.startsWith('s:')?H-6:H*.5+46*sc,body||a.startsWith('s:')?W/84:sc,Object.assign({},base,a?(a.startsWith('s:')?{sk:a.slice(2)}:{acc:a}):{}),t+0.001,0,1,'',0)}catch(e){}})
   requestAnimationFrame(lp)};requestAnimationFrame(lp)}
 // animación al reclamar un premio del pase
 function passClaimFx(v,after){const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:9200;background:rgba(10,5,18,.75);display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer';
@@ -2042,7 +2044,7 @@ function passClaimFx(v,after){const w=document.createElement('div');w.style.cssT
   +(isC?'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;animation:pzPop .6s cubic-bezier(.2,1.6,.4,1)">'+(PI.e||'🪙')+'</div>':'<canvas id="pz-fx" width="240" height="240" style="position:absolute;inset:0;animation:pzPop .6s cubic-bezier(.2,1.6,.4,1)"></canvas>')+'</div>'
   +'<div style="font:900 14px Poppins;letter-spacing:3px;color:#ff9ff0;margin-top:6px">¡PREMIO DEL PASE!</div><div style="font:900 26px Poppins;color:#ffc94d;text-shadow:0 0 18px rgba(255,201,77,.7)">'+esc(nm)+'</div><div style="font:600 12px Poppins;color:#fff;opacity:.7;margin-top:10px">Toca para seguir</div>';
  document.body.append(w);[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>snd(f,.15,'triangle',.06),i*90));
- if(!isC){const c=w.querySelector('#pz-fx'),g=c.getContext('2d');const base=Object.assign({},S.look||{},{sk:''});const lp=now=>{if(!c.isConnected)return;const t=now/1000;g.clearRect(0,0,240,240);if(PI.k==='b'){try{drawBicho(g,BSP[PI.id],120,210,3,t,PI.sh)}catch(e){}requestAnimationFrame(lp);return}if(isG){try{if(PI.k==='w')drawWIcon(g,PI.id,120,128,3.6);else drawAIcon(g,PI.id,120,124,4.4)}catch(e){}requestAnimationFrame(lp);return}if(TRAIL[v]){g.font='26px sans-serif';g.textAlign='center';for(let i=0;i<8;i++){const a=t*1.8+i*.8;g.fillText(TRAIL[v][1],120+Math.cos(a)*80,150+Math.sin(a)*40)}}try{drawChar(g,120,226,3.4,Object.assign({},base,TRAIL[v]?{}:{acc:v}),t+.001,0,1,'',0)}catch(e){}requestAnimationFrame(lp)};requestAnimationFrame(lp)}
+ if(!isC){const c=w.querySelector('#pz-fx'),g=c.getContext('2d');const base=Object.assign({},S.look||{},{sk:''});const lp=now=>{if(!c.isConnected)return;const t=now/1000;g.clearRect(0,0,240,240);if(PI.k==='b'){try{drawBicho(g,BSP[PI.id],120,210,3,t,PI.sh)}catch(e){}requestAnimationFrame(lp);return}if(isG){try{if(PI.k==='w')drawWIcon(g,PI.id,120,128,3.6);else drawAIcon(g,PI.id,120,124,4.4)}catch(e){}requestAnimationFrame(lp);return}if(TRAIL[v]){g.font='26px sans-serif';g.textAlign='center';for(let i=0;i<8;i++){const a=t*1.8+i*.8;g.fillText(TRAIL[v][1],120+Math.cos(a)*80,150+Math.sin(a)*40)}}try{drawChar(g,120,226,3.4,Object.assign({},base,TRAIL[v]?{}:String(v).startsWith('s:')?{sk:String(v).slice(2)}:{acc:v}),t+.001,0,1,'',0)}catch(e){}requestAnimationFrame(lp)};requestAnimationFrame(lp)}
  const done=()=>{w.remove();if(after)after()};w.onclick=done;setTimeout(()=>{if(w.isConnected)done()},4000)}
 // aviso cuando subes de nivel en el pase
 function passTierFx(t){const v=PASS.p[t],f=PASS.f[t];const items=[f!==undefined?(typeof f==='number'?'🪙 '+f:'🎁 '+passInfo(f).n):'',v!==undefined?'💎 '+passInfo(v).n:''].filter(Boolean).join(' · ');
@@ -2554,7 +2556,7 @@ function openInv(){const r=rp(),own=k=>S.owned.includes(k);
   snd(700);scheduleSave();livePublish(true);const st=$('.sheet')?$('.sheet').scrollTop:0;openInv();if($('.sheet'))$('.sheet').scrollTop=st}}
 
 function openSkins(back){const el=document.createElement('div');
- el.innerHTML='<p class="soft">Una skin cambia todo tu atuendo. Puedes quitártela cuando quieras en Más → Mis cosas.</p><div class="items">'+SKINS.map(s=>{const own=S.owned.includes(s[0]),on=S.look.sk===s[0];
+ el.innerHTML='<p class="soft">Una skin cambia todo tu atuendo. Puedes quitártela cuando quieras en Más → Mis cosas.</p><div class="items">'+SKINS.filter(s=>s[2]>0||S.owned.includes(s[0])).map(s=>{const own=S.owned.includes(s[0]),on=S.look.sk===s[0];
   return '<div class="item"><canvas data-sk="'+s[0]+'" width="160" height="200" style="width:80px;height:100px;display:block;margin:0 auto"></canvas><b>'+s[1]+'</b><div class="soft" style="font-size:11px;min-height:28px">'+s[5]+'</div>'+(own?'<button class="btn'+(on?' alt':'')+'" data-use="'+s[0]+'">'+(on?'Quitar':'Ponerme')+'</button>':'<button class="btn" data-buy="'+s[0]+'">'+s[2].toLocaleString('es-MX')+' monedas</button>')+'</div>'}).join('')+'</div>';
  setTimeout(()=>el.querySelectorAll('[data-sk]').forEach(cv=>{const g=cv.getContext('2d');drawChar(g,80,190,2.1,Object.assign({},S.look,{sk:cv.dataset.sk,acc:'none'}),1,0,1,'',0)}),0);
  el.onclick=e=>{const u=e.target.closest('[data-use]'),b=e.target.closest('[data-buy]');
@@ -2590,11 +2592,11 @@ async function netAccept(v){if(DG){toast('Sal de la mazmorra primero');return}
 function netSetup(mode,root,id,role){const d=DG;d.net={mode,root,id,role,o:null,subs:[],pubT:0,t0:Date.now(),hitQ:0};
  const mine=(role==='a'||role==='h')?'h':'g';d.net.mine=mine;
  $('#dg-exit').onclick=()=>{if(d.state!=='play')return;if(mode==='duel'){if(!d.net.ex){d.net.ex=1;toast('Si sales pierdes el duelo. Toca otra vez para salir');return}rSet(netRef('w'),d.net.other).catch(()=>{});return}
-  if(role==='h'){endRun(d.en.length&&!d.doorOpen?'flee':'exit')}else{rUpdate(netRef(),{gleft:1}).catch(()=>{});netEndGuest('exit',null)}}}
+  if(role==='h'){endRun(d.en.length&&!d.doorOpen?'flee':'exit')}else{rUpdate(netRef(),{['gleft'+coopK(d.net.k)]:1}).catch(()=>{});netEndGuest('exit',null)}}}
 function netPub(dt){const d=DG,n=d.net,p=d.p;n.pubT-=dt;if(n.pubT>0)return;n.pubT=.05;
  const me={x:Math.round(p.x),y:Math.round(p.y),f:+p.face.toFixed(2),hp:Math.round(p.hp),max:Math.round(p.max),mv:p.mov?1:0,sw:p.swing>0?1:0,t:Date.now(),down:n.down?1:0};
  if(!n.sentL){n.sentL=1;me.l=Object.assign({},S.look,raceL(),{wp:wpShow(),tr:myTr()});me.n=S.name}
- rUpdate(netRef(n.mode==='duel'?'p/'+uid:n.mine==='h'?'hp':'g'),me).catch(()=>{});
+ rUpdate(netRef(n.mode==='duel'?'p/'+uid:n.mine==='h'?'hp':'g'+coopK(n.k)),me).catch(()=>{});
  if(n.mode==='coop'&&n.role==='h'){const s={r:d.room,dr:d.doorOpen?1:0,en:(d.path?d.en.filter(pathNetE):d.en).map(e=>[e.id,e.k,Math.round(e.x),Math.round(e.y),Math.round(e.hp),Math.round(e.max),e.elite?1:0,Math.round(e.r),e.sl?1:0]),...pathNetS(),sh:d.shots.slice(0,40).map(s=>[Math.round(s.x),Math.round(s.y),Math.round(s.r),s.col,s.sh||0,Math.round(Math.atan2(s.vy||0,s.vx||1)*100)]),bt:bossNetS(),t:Date.now()};rSet(netRef('s'),s).catch(()=>{})}}
 function netHurt(v){const d=DG,p=d.p,n=d.net;if(d.state!=='play'||n.down)return;if(p.inv>0&&n.mode!=='duel')return;v=v*(1-d.st.def);p.hp-=v;p.inv=n.mode==='duel'?.15:.5;d.shake=8;dmgNum(p.x,p.y-60,v,'#ff5d5d');snd(140,.15,'sawtooth',.08);
  if(p.hp<=0){p.hp=0;if(n.mode==='duel'){rSet(netRef('w'),n.other).catch(()=>{})}else{n.down=1;msg('💀 Caíste… te reviven en la siguiente sala')}}}
@@ -2619,7 +2621,7 @@ function netTick(dt){const d=DG,n=d.net;if(!n)return false;netPub(dt);if(n.o&&n.
  d.en.forEach(e=>{e.tg=d.p;if(alive){const a=Math.hypot(e.x-d.p.x,e.y-d.p.y),b=Math.hypot(e.x-o.x,e.y-o.y);if(b<a)e.tg=o}e.gcd=(e.gcd||0)-dt});
  if(alive)d.shots.forEach(s=>{if(!s.dead&&Math.hypot(s.x-o.x,s.y-o.y)<s.r+20){s.dead=1;Promise.resolve(rPush(netRef('gh'),{d:Math.round(s.dmg)})).catch(()=>{})}});
  return false}
-function netHitGuest(e,v){if(e.gcd>0)return;e.gcd=.7;Promise.resolve(rPush(netRef('gh'),{d:Math.round(v)})).catch(()=>{})}
+function netHitGuest(e,v){if(e.gcd>0)return;e.gcd=.7;const k=(e.tg&&e.tg.k)||1;Promise.resolve(rPush(netRef('gh'+coopK(k)),{d:Math.round(v)})).catch(()=>{})}
 function netCleanup(){const d=DG;if(!d||!d.net)return;d.net.subs.forEach(f=>{try{f()}catch(e){}});d.net.subs=[]}
 
 // ---------- duelo ----------
@@ -2639,13 +2641,13 @@ function duelEnd(won){const d=DG;if(!d||d.state!=='play')return;d.state='end';ne
  $('#du-go').onclick=()=>{removeEventListener('keydown',d.kd);removeEventListener('keyup',d.ku);d.ro.disconnect();d.ov.remove();DG=null;setMusic('city');myZone=null;livePublish(true);if(d.net.role==='a')rRemove(rRef(rdb,'duel/'+d.net.id)).catch(()=>{})}}
 
 // ---------- mazmorra en equipo ----------
-function coopStart(id,role,c){const D=DUNG[c.d];startRun(D);const d=DG;netSetup('coop','coop',id,role);const n=d.net;n.other=role==='h'?c.gu:c.h;
+function coopStart(id,role,c){const D=DUNG[c.d];startRun(D);const d=DG;if(!d)return;netSetup('coop','coop',id,role);const n=d.net;n.k=role==='h'?0:(c._k||1);n.other=role==='h'?c.gu:c.h;
  if(role==='g'){d.en=[];d.p.x=d.AW/2+60;
   n.subs.push(rOnValue(rRef(rdb,'coop/'+id+'/s'),x=>{const s=x.val();if(!s)return;n.s=s;const old={};d.en.forEach(e=>old[e.id]=e);
    d.en=(s.en||[]).map(a=>{const e=old[a[0]]||{t:Math.random()*9,hit:0,vx:0,vy:0,kb:0,cd:9};const nw=!old[a[0]];return Object.assign(e,{id:a[0],k:a[1],tx:a[2],ty:a[3],x:nw?a[2]:e.x,y:nw?a[3]:e.y,shp:a[4],max:a[5],elite:!!a[6],r:a[7],sl:a[8]?1:0,hp:SENT,dmg:0,spd:0})});
    d.shots=(s.sh||[]).map(a=>({x:a[0],y:a[1],r:a[2],col:a[3],sh:a[4]||undefined,vx:Math.cos((a[5]||0)/100)*.01,vy:Math.sin((a[5]||0)/100)*.01,dmg:0}));try{bossNetApply(s.bt)}catch(_){}}));
   n.subs.push(rOnValue(rRef(rdb,'coop/'+id+'/hp'),x=>{const o=x.val();if(o)n.o=Object.assign(n.o||{},o)}));
-  n.subs.push(rOnChildAdded(rRef(rdb,'coop/'+id+'/gh'),x=>{const h=x.val()||{};rRemove(x.ref).catch(()=>{});netHurt(h.d||0)}));
+  n.subs.push(rOnChildAdded(rRef(rdb,'coop/'+id+'/gh'+coopK(c._k)),x=>{const h=x.val()||{};rRemove(x.ref).catch(()=>{});netHurt(h.d||0)}));
   n.subs.push(rOnValue(rRef(rdb,'coop/'+id+'/end'),x=>{const e=x.val();if(e)netEndGuest(e.why,e)}));
   msg('🏰 Mazmorra en equipo con '+(c.hn||'tu amigo'))}
  else{n.subs.push(rOnValue(rRef(rdb,'coop/'+id+'/g'),x=>{const o=x.val();if(o)n.o=Object.assign(n.o||{},o)}));
@@ -2778,7 +2780,7 @@ function qTick(dt){if(mode!=='city')return;qInit();QS.npcs.forEach(n=>n.t+=dt);c
 function qAct(){if(mode!=='city'||!QS.npcs)return null;
  // pegarle a los bravucones (usa tu arma)
  const b=QS.bad.find(x=>x.hp>0&&Math.hypot(P.x-x.x,P.y-x.y)<90);
- if(b)return{id:'bully',label:'👊 Mantén: pelear con los bravucones',hold:dt=>{QS.hold-=dt;if(QS.hold>0)return;const st=pStats();QS.hold=Math.max(.35,st.cd);b.hp-=1;b.hit=.25;P.dir=b.x>=P.x?1:-1;burst(b.x,b.y-40,'#ffc94d');snd(300,.08,'square',.05);
+ if(b)return{id:'bully',label:'👊 Mantén: pelear con los bravucones',hold:dt=>{QS.hold-=dt;if(QS.hold>0)return;const st=pStats();QS.hold=Math.max(.35,st.cd);b.hp-=1;b.hit=.25;P.dir=b.x>=P.x?1:-1;CSW={t:.22,x:b.x,y:b.y-30};burst(b.x,b.y-40,'#ffc94d');snd(300,.08,'square',.05);
   if(b.hp<=0){toast('💥 ¡Uno menos!');if(QS.bad.every(x=>x.hp<=0)){const was=QS.badQuest;QS.bad=[];QS.victim=null;if(was&&QS.cur&&QS.cur.kind==='bully'){QS.cur.ready=true;toast('🦸 ¡Los hiciste correr! Regresa con Beto')}else{const g=earn(lvC(50));addXP(lvX(50),1);scheduleSave();coin();toast('🦸 ¡Salvaste al vecino! +'+lvX(50)+' XP · +'+g+' monedas')}}}}};
  if(QS.pet&&QS.pet.hole&&Math.hypot(P.x-QS.pet.x,P.y-QS.pet.y)<70)return{id:'hole',label:'🐶 Mantén: sacar a Canelo'+(QS.prog>0?' '+Math.round(QS.prog*100)+'%':''),hold:dt=>{QS.prog+=dt/2.5;if(QS.prog>=1){QS.prog=0;QS.pet=null;QS.cur.ready=true;snd(1200,.1);toast('🐶 ¡Sacaste a Canelo! Llévale la buena noticia a Tomás')}}};
  let n=null,bd=70;QS.npcs.forEach(x=>{const d=Math.hypot(P.x-x.x,P.y-x.y);if(d<bd){bd=d;n=x}});if(!n)return null;
@@ -3237,7 +3239,7 @@ function darkDraw(g){const d=DG,D=d.D,p=d.p;if(!D.dark)return;if(!d.dk){d.dk=doc
  const on=!(d.blk>0)&&!(d.flick>0);hole(p.x,p.y-10,on?120:60,on?1:.7);
  if(on){const R=430,gr=k.createRadialGradient(p.x,p.y-10,20,p.x,p.y-10,R);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.7,'rgba(0,0,0,.85)');gr.addColorStop(1,'rgba(0,0,0,0)');k.fillStyle=gr;k.beginPath();k.moveTo(p.x,p.y-10);k.arc(p.x,p.y-10,R,p.face-.55,p.face+.55);k.closePath();k.fill()}
  try{if(buddySp()==='sombrita')d.en.forEach(e=>{if(Math.hypot(e.x-p.x,e.y-p.y)<320)hole(e.x,e.y-8,48,.8)})}catch(_){}
- if(d.net&&d.net.o&&!d.net.o.down)hole(d.net.o.x,d.net.o.y-10,150,.9);
+ coopAll().forEach(o=>{if(!o.down)hole(o.x,o.y-10,150,.9)});
  d.shots.forEach(s=>hole(s.x,s.y,40,.9));d.pshots.forEach(s=>hole(s.x,s.y,50,.8));d.fx.forEach(f=>{if(f.ring)hole(f.x,f.y,120,.6)});
  if(d.doorOpen)hole(d.AW/2,30,140,.9);
  g.drawImage(d.dk,0,0);
@@ -4427,7 +4429,7 @@ function xmHat(c,hy,dir){c.fillStyle='#d6283c';c.beginPath();c.moveTo(-14,hy-6);
 function xmTree(c){if(!isXmas()||mode!=='city')return null;const x=XPZ.x,y=XPZ.ty;if(!vis(x,y,420))return null;return[y,()=>{c.save();c.translate(x,y);c.scale(1.45,1.45);c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(0,0,50,12,0,0,7);c.fill();c.fillStyle='#6b3f1f';c.fillRect(-8,-24,16,24);
  [[0,-150,40],[0,-110,56],[0,-66,72]].forEach(([tx,ty,w])=>{c.fillStyle='#1f7a3f';c.beginPath();c.moveTo(tx,ty-50);c.lineTo(tx+w,ty+30);c.lineTo(tx-w,ty+30);c.closePath();c.fill()});
  const cols=['#ff4f4f','#ffc94d','#59a7ff','#ff4fd8','#5fe0b5'];for(let i=0;i<18;i++){const ty=-180+i*9,tw=10+i*3.6;c.fillStyle=cols[(i+Math.floor(T*3))%5];c.beginPath();c.arc(Math.sin(i*2.3)*tw*.8,ty+14,3.4,0,7);c.fill()}
- c.fillStyle='#ffe14d';c.save();c.translate(0,-204);c.rotate(T*.6);c.beginPath();for(let i=0;i<10;i++){const r=i%2?6:14,a=i*Math.PI/5;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.fill();c.restore();
+ if(starBack()){c.fillStyle='#ffe14d';c.save();c.translate(0,-204);c.rotate(T*.6);c.beginPath();for(let i=0;i<10;i++){const r=i%2?6:14,a=i*Math.PI/5;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.fill();c.restore()}else{c.save();c.translate(0,-204);c.strokeStyle='rgba(255,255,255,'+(.35+.25*Math.sin(T*3))+')';c.setLineDash([3,3]);c.lineWidth=1.6;c.beginPath();for(let i=0;i<10;i++){const r=i%2?6:14,a=i*Math.PI/5-Math.PI/2;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.stroke();c.setLineDash([]);c.restore()}
  [[-40,-6,'#d6283c'],[34,-4,'#59a7ff'],[6,6,'#ffc94d']].forEach(([gx,gy,gc])=>{c.fillStyle=gc;c.fillRect(gx-10,gy-14,20,16);c.fillStyle='#fff';c.fillRect(gx-2,gy-14,4,16)});c.restore()}]}
 function xmWB(c){if(!isXmas())return;c.save();c.translate(WB.x,WB.y-135);const b=Math.sin(T*2)*6;c.fillStyle='#d6283c';c.beginPath();c.moveTo(-70,-80+b);c.quadraticCurveTo(10,-210+b,90,-150+b);c.lineTo(70,-80+b);c.closePath();c.fill();c.fillStyle='#fff';rr(c,-80,-92+b,160,22,11);c.fill();c.beginPath();c.arc(92,-150+b,16,0,7);c.fill();
  c.beginPath();c.ellipse(0,40+b,70,36,0,0,Math.PI);c.fill();c.restore()}
@@ -5308,7 +5310,7 @@ ACH.push(['neon1','Neón Temporada 1','Premio exclusivo del Pase de Temporada 1'
 function passInfo(v){if(typeof v==='number')return{k:'c',n:v+' monedas'};const a=String(v).split(':');
  if(a[0]==='w'&&WEAP[a[1]])return{k:'w',id:a[1],n:WEAP[a[1]][0]+' (exclusiva)'};if(a[0]==='a'&&ARMR[a[1]])return{k:'ar',id:a[1],n:ARMR[a[1]][0]+' (exclusiva)'};
  if(a[0]==='g')return{k:'g',e:a[1]==='golosina_x'?'🍭':'🍬',n:a[2]+' '+(a[1]==='golosina_x'?'súper golosina'+(a[2]>1?'s':''):'golosina'+(a[2]>1?'s':''))};
- if(a[0]==='e')return{k:'e',e:'🥚',n:'Huevo de bicho'};if(a[0]==='t')return{k:'t',e:'🏷️',n:'Título 💎 Neón T1'};
+ if(a[0]==='e')return{k:'e',e:'🥚',n:'Huevo de bicho'};if(a[0]==='s'&&SKM[a[1]])return{k:'sk',id:a[1],n:SKM[a[1]][1]+' (skin exclusiva)'};if(a[0]==='t')return{k:'t',e:'🏷️',n:'Título 💎 Neón T1'};
  if(a[0]==='b')return{k:'b',id:a[1],sh:a[2]==='sh',n:(a[2]==='sh'?'✨ ':'')+((BSP[a[1]]||{}).n||a[1])+' (bicho exclusivo)'};
  return{k:'a',n:(PASSACC[v]||TRAIL[v]||[v])[0]}}
 function passGrant(v){const a=String(v).split(':');
@@ -5317,7 +5319,8 @@ function passGrant(v){const a=String(v).split(':');
  if(a[0]==='g'){const L=Object.assign({},S.loot||{});L[a[1]]=(L[a[1]]|0)+(+a[2]||1);S.loot=L}
  else if(a[0]==='e'){try{eggGive(+a[1]||1,'del pase')}catch(e){}}
  else if(a[0]==='b'){const b={id:rid(),s:a[1],lv:a[2]==='sh'?20:10,sh:a[2]==='sh'?1:0};S.bichos=(S.bichos||[]).concat([b]);if(!(S.dex||[]).includes(a[1]))S.dex=(S.dex||[]).concat([a[1]])}
- else if(a[0]==='t'){S.tit=a[1];try{achCheck()}catch(e){}}}
+ else if(a[0]==='t'){S.tit=a[1];try{achCheck()}catch(e){}}
+ else if(a[0]==='s'){if(!S.owned.includes(a[1]))S.owned=S.owned.concat([a[1]]);S.look.sk=a[1];try{livePublish(true)}catch(e){}}}
 
 // hora del mensaje en la hora del celular de cada quien: "11:42 pm", "ayer 9:10 pm" o "28 nov 3:05 pm"
 function chatTime(t){try{const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit',hour12:true}).replace(/\s?a\.?\s?m\.?/i,' am').replace(/\s?p\.?\s?m\.?/i,' pm');
@@ -5894,7 +5897,7 @@ function vidSignDraw(c){const[x,y]=VSPOT;c.save();c.fillStyle='#4a3a2a';c.fillRe
 {const _ca=computeAct;computeAct=function(){const a=_ca();if(a)return a;if(Math.hypot(P.x-VSPOT[0],P.y-(VSPOT[1]+10))<90)return{id:'vids',label:'📺 Ver videos de @o_nlycrash',fn:openVids};return a}}
 {const _cl2=cfgLoad;cfgLoad=async function(){await _cl2();try{const d=await getDoc(doc(db,'ciudad','config'));const v=d.exists()?d.data():{};CFG.vids=v.vids||[];CFG.next=v.next||null}catch(e){}}}
 // novedades: pestañas "Recientes" y "Próximamente"
-const NEXT0=['🗺️ Capítulo 2: Mundo abierto — pueblo nuevo gratis e isla de pago con su propia historia','🌐 Mejores traducciones de las historias','🏠 Compartir casa con amigos','📱 App de Android en Google Play','🎰 Nueva expansión: El Golpe (casino)','🎁 Ruleta diaria'];
+const NEXT0=['🔜 Capítulo 2 (enero): nueva historia, más mundos y sorpresas','🌐 Mejores traducciones de las historias','🏠 Compartir casa con amigos','📱 App de Android en Google Play','🎰 Nueva expansión: El Golpe (casino)','🎁 Ruleta diaria'];
 {const _on=openNews;openNews=function(tab){_on();try{const sh=$('#sheet');const nx=(CFG.next&&CFG.next.length?CFG.next:NEXT0);const box=document.createElement('div');box.innerHTML='<div class="row" style="gap:6px;margin:6px 0" id="nw-t"><button class="opt sel" data-nt="r">🆕 Recientes</button><button class="opt" data-nt="p">🔜 Próximamente</button></div><div id="nw-p" style="display:none"><div class="rk">'+nx.map(x=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span>⏳</span><span style="font-size:13px">'+esc(x)+'</span></div>').join('')+'</div><p class="soft" style="font-size:12px">Lo que viene puede cambiar. Te avisamos 5 minutos antes de cada actualización.</p></div>';
  const h2=sh.querySelector('h2');h2&&h2.after(box);const rec=[...sh.querySelectorAll('.rk')].filter(e=>!box.contains(e));
  box.querySelector('#nw-t').onclick=e=>{const b=e.target.closest('[data-nt]');if(!b)return;box.querySelectorAll('[data-nt]').forEach(x=>x.classList.toggle('sel',x===b));const p=b.dataset.nt==='p';box.querySelector('#nw-p').style.display=p?'block':'none';rec.forEach(r=>r.style.display=p?'none':'')}}catch(e){}}}
@@ -5973,13 +5976,13 @@ function pathPre(dt){const d=DG,P=d.path,p=d.p,D=d.D;if(!P)return;P.solid=pathSo
  const near=(y,m)=>Math.abs(y-p.y)<(m||700);
  // puertas y pasadizos
  const O=pathMate();P.doors.forEach(o=>{if(o.open)return;const cx=o.x+o.w/2,cy=o.y+o.h/2,dd=Math.hypot(cx-p.x,cy-p.y);
-  const dO=O?Math.hypot(cx-O.x,cy-O.y):1e9;
+  const dO=pmMinD(cx,cy);
   if(o.k==='door'){if(dd<85||dO<85){o.open=1;snd(300,.18,'square',.05);setTimeout(()=>snd(220,.2,'square',.04),120);d.en.forEach(e=>{if(e.sl&&Math.hypot(e.x-cx,e.y-cy)<260)pathWake(e)})}}
   else{if(dd<170&&!o.hinted){o.hinted=1;msg('🤔 Esa pared está agrietada… pégale')}
-   const sw=p.swing>0;if((sw&&!P.sw&&dd<(d.st.range||80)+60)||(O&&O.sw&&!P.osw&&dO<140)){o.hp--;d.shake=6;snd(160,.12,'square',.06);for(let i=0;i<8;i++)d.fx.push({x:cx,y:cy,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,t:0,col:'#a89a88'})}
+   const sw=p.swing>0;if((sw&&!P.sw&&dd<(d.st.range||80)+60)||pmSw(cx,cy)){o.hp--;d.shake=6;snd(160,.12,'square',.06);for(let i=0;i<8;i++)d.fx.push({x:cx,y:cy,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,t:0,col:'#a89a88'})}
    d.pshots.forEach(s=>{if(!s.dead&&rectHit(o,s.x,s.y,8)){o.hp--;s.dead=1;d.shake=5}});
    if(o.hp<=0){o.open=1;d.shake=12;snd(110,.4,'sawtooth',.07);for(let i=0;i<18;i++)d.fx.push({x:cx,y:cy,vx:(Math.random()-.5)*500,vy:(Math.random()-.5)*500,t:0,col:'#8d806f'});msg('🕳️ ¡Pasadizo secreto!')}}});
- P.sw=p.swing>0;P.osw=!!(O&&O.sw);
+ P.sw=p.swing>0;pmSwUpd();
  // cofres
  P.chests.forEach(c=>{if(c.open)return;const byP=Math.hypot(c.x-p.x,c.y-p.y)<46,byO=O&&Math.hypot(c.x-O.x,c.y-O.y)<46;if(!byP&&!byO)return;c.open=1;snd(880,.1);setTimeout(()=>snd(1320,.12),110);d.flash=.25;if(byP&&Math.random()<.1)try{ringGive(ringRoll(D.lvl,!!D.hard),'¡Había un anillo en el cofre!')}catch(_){}
   const cc=D.coins,v=Math.round((cc[0]+cc[1])/2*(12+c.z*5)),got=[];
@@ -6081,14 +6084,14 @@ function cap1Welcome(){try{if(localStorage.getItem('oc_cap1'))return true;if(!re
  localStorage.setItem('oc_cap1','1');
  open('<div style="text-align:center"><div style="font-size:54px">🌀</div><span class="tag">ACTUALIZACIÓN · BETA</span><h2 style="margin-top:8px">Capítulo 1: El Vacío</h2><p style="font-size:15px">Algo se abrió debajo de la ciudad, '+esc(S.name||'vecino')+'. <b>Todas las mazmorras</b> ahora son caminos largos con trampas, cuartos secretos y bichos que despiertan y te persiguen. Al final de todo te espera el <b>Portal del Vacío</b>.</p></div>'
   +'<div class="rk" style="text-align:left;font-size:14px;margin:8px 0">'+['🗺️ Mazmorras tipo camino: limpia por zonas o corre al jefe','🌐 Español, inglés y portugués, y el chat se traduce solo','🎵 Música, sonidos y volumen en Más → Pantalla','🏠 Casas que te ayudan, forja de armaduras y fiestas','🐾 Cuida a tu mascota: dale de comer cada día','👑 VIP, ofertas y estelas de temporada','🐞 Reporta bugs y gana premios (botón 🐞)'].map(x=>'<div style="padding:4px 0">'+x+'</div>').join('')+'</div>'
-  +'<p class="soft" style="font-size:13px;text-align:center">🔜 Próximamente: <b>Capítulo 2: Mundo abierto</b></p><button class="btn" id="c1-go" style="width:100%;font-size:18px;min-height:52px">🌀 ¡A jugar!</button><button class="btn alt" id="c1-nw" style="width:100%;margin-top:8px">Ver todas las novedades</button>');
+  +'<p class="soft" style="font-size:13px;text-align:center">⭐ Sigue con Mika: <b>Las Posadas del Vacío: La Estrella Robada</b></p><button class="btn" id="c1-go" style="width:100%;font-size:18px;min-height:52px">🌀 ¡A jugar!</button><button class="btn alt" id="c1-nw" style="width:100%;margin-top:8px">Ver todas las novedades</button>');
  $('#c1-go').onclick=()=>close();$('#c1-nw').onclick=()=>{close();try{openNews()}catch(e){}};return true}catch(e){return false}}
 const cap1T=setInterval(()=>{if(cap1Welcome())clearInterval(cap1T)},4000);
 NEWS.unshift(['2026-12-01','🌀 Capítulo 1: El Vacío (BETA)',['Todas las mazmorras (y los mundos del Portal del Vacío) ahora son caminos largos por zonas, cada una con su propio estilo.','Los bichos duermen: si te ven, despiertan y te persiguen. Limpia por zonas o corre directo al jefe… pero te seguirán.','Cuartos con cofres detrás de puertas y pasadizos secretos (pégale a las paredes agrietadas).','Trampas nuevas: picos, agua tóxica, lava, hielo, dardos, rocas que caen, piso que se rompe y láseres.','📓 Nueva historia: El diario del Vecino 0 (desde nivel 20), llena los huecos entre los mundos.','🎚️ El nivel importa: nivel mínimo por mazmorra, aviso de poder y armas con nivel recomendado.','Se puede jugar en equipo; si uno es mucho más fuerte, la mazmorra se ajusta a su nivel.','Si sales con bichos vivos pierdes la mitad del botín.','Casa Grande por 30 días con monedas o Mansión para siempre; Taller permanente.','🔜 Próximamente: Capítulo 2: Mundo abierto.']]);
 
 // ---------- camino en equipo ----------
 function pathMate(){const d=DG,n=d&&d.net;if(!n||n.mode!=='coop'||n.role!=='h')return null;const o=n.o;if(!o||o.down||n.gleft||Date.now()-(o.t||0)>4000)return null;return o}
-function pathNetE(e){const d=DG,o=pathMate();return Math.abs(e.y-d.p.y)<1300||(o&&Math.abs(e.y-o.y)<1300)}
+function pathNetE(e){const d=DG;return Math.abs(e.y-d.p.y)<1300||coopMates().some(o=>Math.abs(e.y-o.y)<1300)}
 function pathNetS(){const d=DG,P=d.path;if(!P)return d.bossPh?{bp:1}:{};return{pd:P.doors.map(o=>o.open?1:0).join(''),pc:P.chests.map(c=>c.open?1:0).join(''),pf:P.traps.filter(t=>t.k==='fall').map(t=>t.st).join('')}}
 function pathGuest(dt){const d=DG,P=d.path,p=d.p,s=d.net.s;
  if(s&&s.bp){d.path=null;d.AH=VIEWH;d.cy=0;d.splatC=null;p.x=d.AW/2+60;p.y=VIEWH-230;setMusic('boss');msg('¡JEFE!');return}
@@ -6125,7 +6128,7 @@ ARCS.vecino0={n:'El diario del Vecino 0',ic:'📓',npc:'abuelo',main:1,ch:[
  {by:'abuelo',lvl:31,talk:['Déjame arreglar esa caja. Necesito material del bueno.'],obj:{t:'mat',m:{madera:8,hierro:6},txt:'Lleva al Abuelo 8 madera y 6 hierro'},end:['Ya suena completa. Cuando la abrimos… el cielo se puso morado un segundo.','El Vacío la escuchó. Es como si la reconociera.'],xp:560,c:470},
  {by:'hosias',lvl:36,after:8,talk:['El capitán de la Isla Pirata perdió su sombra. ¿Y si fue el Vecino 0 quien se la quitó para no estar solo?','Las sombras robadas se esconden donde hace más frío: el Glaciar eterno.'],obj:{t:'boss',d:'glaciar',txt:'Vence al Rey Yeti en el Glaciar eterno'},end:['Detrás del Rey Yeti había cientos de sombras congeladas. Sombras de vecinos que nunca llegaron.','El Vecino 0 las coleccionaba… para tener compañía.'],xp:650,c:540,twist:1},
  {by:'david',lvl:40,talk:['La última página del diario está en el fondo del Abismo. El radar casi se derrite al medirla.','Ve con todo. Esto ya no es una historia de miedo: es una historia triste.'],obj:{t:'boss',d:'abismo',txt:'Vence a El Devorador en El Abismo'},end:['La última página dice: “Si alguien lee esto: no dejen que nadie se quede solo. Ni siquiera yo”.','Ahora sabes dónde está: en el Corazón del Vacío. Te está esperando.'],xp:760,c:620},
- {by:'abuelo',lvl:42,talk:['Mijo… el Vecino 0 no es un monstruo. Es un niño que esperó demasiado.','En los mapas viejos aparece una isla que no está en ningún otro lado, y un pueblo envuelto en bruma.','Algo me dice que ahí empieza el próximo capítulo.'],obj:{t:'none',txt:'Escucha al Abuelo'},end:['🔜 Capítulo 2: Mundo abierto — muy pronto.'],xp:300,c:300}]};
+ {by:'abuelo',lvl:42,talk:['Mijo… el Vecino 0 no es un monstruo. Es un niño que esperó demasiado.','En los mapas viejos aparece una isla que no está en ningún otro lado, y un pueblo envuelto en bruma.','Algo me dice que ahí empieza el próximo capítulo.'],obj:{t:'none',txt:'Escucha al Abuelo'},end:['⭐ Sigue con Mika: alguien se robó la estrella del árbol de la Plaza Navideña… (historia La Estrella Robada, desde nivel 45)'],xp:300,c:300}]};
 ARCK.splice(1,0,'vecino0');
 
 // ---------- el nivel importa: armas con nivel recomendado, entrada por nivel y aviso de poder ----------
@@ -6798,7 +6801,7 @@ async function openPurchases(){if(!isMe())return;open('<span class="tag">💳 CO
 // ---------- v113: SIEMPRE SABER QUÉ SIGUE ----------
 // Si no sigues ninguna historia y ya terminaste el Camino del novato, el recuadro de arriba y la flecha morada
 // te dicen qué sigue: el personaje que tiene un capítulo nuevo, o qué nivel te falta para seguir El Vacío.
-function recDung(){const L=rp().lvl,N=DUNG.filter(d=>!d.hard&&!d.waves&&!d.horror&&!d.gather&&!d.duel&&!d.world&&!d.dlc&&(d.lvl||1)<=L).sort((a,b)=>(a.lvl||1)-(b.lvl||1));return N.find(d=>!bzHas(d.id))||N[N.length-1]||null}
+function recDung(){const L=rp().lvl,N=DUNG.filter(d=>!d.raid&&!d.hard&&!d.waves&&!d.horror&&!d.gather&&!d.duel&&!d.world&&!d.dlc&&(d.lvl||1)<=L).sort((a,b)=>(a.lvl||1)-(b.lvl||1));return N.find(d=>!bzHas(d.id))||N[N.length-1]||null}
 function nextStep(){if(!registered||!VS.npcs)return null;
  for(const a of ARCK){if(qOf(a))continue;const A=ARCS[a],i=styI(a);if(i>=A.ch.length||(!A.main&&_qLen()>=QMAX)||chNeed(a,i))continue;const g=chGiver(a,i);if(!vnShown(g))continue;const n=vnPos(g);if(!n)continue;
   return{t:(A.main?'⭐':'❗')+' Habla con '+VN(g).n+': '+A.n+' (cap. '+(i+1)+')',h:'Tiene un capítulo nuevo para ti. Sigue la flecha morada.',tg:[n.x,n.y]}}
@@ -6830,12 +6833,12 @@ let GSP=null;function gsPos(){if(!GSP){let x=CX+500,y=CY+165;if(!okPos(x,y)){con
 function grSignDraw(c){const[x,y]=gsPos();c.save();c.fillStyle='#4a3a2a';c.fillRect(x-4,y-70,8,70);c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+2,44,8,0,0,7);c.fill();
  c.fillStyle='#2a1f12';c.strokeStyle='#ffc94d';c.lineWidth=4;c.beginPath();c.roundRect(x-90,y-168,180,100,10);c.fill();c.stroke();
  c.fillStyle='#ffc94d';c.textAlign='center';c.font='800 13px Poppins,sans-serif';c.fillText('💛 GRACIAS POR APOYAR',x,y-148,170);c.fillText('LA CIUDAD',x,y-132,170);
- const L=GR.L;c.fillStyle='#fff';c.font='700 12px Poppins,sans-serif';if(!L.length){c.fillText('¡Tu nombre puede ir aquí!',x,y-106,170)}else{const k=Math.floor(Date.now()/2500)%Math.ceil(L.length/2);L.slice(k*2,k*2+2).forEach((n,j)=>c.fillText('💎 '+String(n).slice(0,14),x,y-112+j*16,170))}
+ const L=GR.L;c.fillStyle='#fff';c.font='700 12px Poppins,sans-serif';if(!L.length){c.fillText('¡Tu nombre puede ir aquí!',x,y-106,170)}else{c.fillStyle='#7fe7ff';c.font='800 11.5px Poppins,sans-serif';c.fillText('🆕 Último: '+String(L[0]).slice(0,14),x,y-114,170);c.fillStyle='#fff';c.font='700 11.5px Poppins,sans-serif';const R=L.slice(1);if(R.length){const k=Math.floor(Date.now()/2500)%R.length;c.fillText('💎 '+String(R[k]).slice(0,14),x,y-97,170)}}
  c.font='600 9.5px Poppins,sans-serif';c.fillStyle='rgba(255,255,255,.75)';c.fillText('acércate y toca',x,y-74,170);c.restore()}
 {const _te3=trailEnts;trailEnts=function(c,ents){_te3(c,ents);const p=gsPos();if(vis(p[0],p[1]-90))ents.push([p[1],()=>grSignDraw(c)])}}
 {const _ca2=computeAct;computeAct=function(){const a=_ca2();if(a)return a;if(mode!=='city')return a;const p=gsPos();if(Math.hypot(P.x-p[0],P.y-(p[1]+10))<90)return{id:'gracias',label:'💛 Cartel de agradecimiento',fn:openGracias};return a}}
 async function openGracias(){open('<span class="tag">💛 CARTEL DE AGRADECIMIENTO</span><h2 style="margin-top:8px">Gracias por mantener viva la ciudad</h2><p style="font-size:14px">Cada compra o aporte paga el servidor y las cosas nuevas que @o_nlycrash le pone a la ciudad. Estos vecinos la apoyaron. ¡Gracias de corazón! 💛</p><div class="rk" id="gr-l"><p class="soft">Cargando…</p></div><p class="soft" style="font-size:12.5px">Quien apoya con cualquier compra o aporte sale aquí y gana el título único <b>💎 Benefactor</b>. Ningún pago da ventaja en duelos.</p><div class="row" style="gap:6px"><button class="btn" id="gr-s" style="flex:1">💛 Apoyar</button><button class="btn alt" id="gr-x" style="flex:1">Cerrar</button></div>');
- $('#gr-x').onclick=close;$('#gr-s').onclick=()=>openShop('monedas');await grLoad(1);const el=$('#gr-l');if(!el)return;el.innerHTML=GR.L.length?'':'<p class="soft">Todavía nadie. ¡Sé el primero en el cartel!</p>';GR.L.forEach(n=>{const r=document.createElement('div');r.className='rrow';r.style.gridTemplateColumns='auto minmax(0,1fr)';r.innerHTML='<span>💎</span><span></span>';r.children[1].textContent=n;el.append(r)})}
+ $('#gr-x').onclick=close;$('#gr-s').onclick=()=>openShop('monedas');await grLoad(1);const el=$('#gr-l');if(!el)return;el.innerHTML=GR.L.length?'':'<p class="soft">Todavía nadie. ¡Sé el primero en el cartel!</p>';GR.L.forEach(n=>{const r=document.createElement('div');r.className='rrow';r.style.gridTemplateColumns='auto minmax(0,1fr)';r.innerHTML='<span>💎</span><span></span>';r.children[1].textContent=n+(el.children.length===0?'  🆕 el más reciente':'');el.append(r)})}
 setTimeout(()=>{try{grLoad(1)}catch(e){}},6000);
 {const _ge2=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge2(tab,R,lootN);
  if(tab==='inicio')h+=R('🧭','¿Qué sigo?','Arriba a la izquierda siempre ves qué sigue: el paso del Camino del novato, la historia que sigues o, si no tienes ninguna, el personaje que tiene un capítulo nuevo (⭐ historia principal, ❗ historias de personajes). Si un capítulo pide más nivel, te dice cuánto te falta y dónde ganar XP. Siempre sale una sola flecha: primero la dorada del Camino del novato, luego la de tu misión de vecino y luego la morada de la historia. En 📋 Misiones ves arriba tu paso de ahora.')
@@ -7238,7 +7241,7 @@ ARCS.islasan={n:'La Isla del Sanatorio',ic:'🏝️',npc:'fofo',tit:'s_isla',ch:
  {lvl:58,dlc:1,talk:['En su laboratorio había suero negro. Si junto suficiente, hago una vacuna contra el miedo.','Tráeme 20. Los sacas en el Pabellón de cuarentena de la isla.'],
   obj:{t:'mat',m:{suero_n:20},txt:'Lleva a Fofo 20 de Suero negro'},end:['¡Listo! Ya no le tengo miedo a nada… bueno, a los payasos sí.','Te ganaste un título que solo tienen los de la isla.'],xp:1400,c:1200}]};
 ARCK.push('islasan');
-ACH.push(['s_c2','Leyenda de la temporada','Termina el Capítulo 2: Mundo abierto',s=>arcDone('cap2'),'👑 Leyenda de la temporada'],
+ACH.push(['s_c2','Leyenda de la temporada','Termina la historia La Estrella Robada',s=>arcDone('cap2'),'👑 Leyenda de la temporada'],
  ['s_isla','Guardián de la isla','Termina la historia de la Isla del Sanatorio',s=>arcDone('islasan'),'🏝️ Guardián de la isla'],
  ...C2W.map(w=>['w_'+w.id,'Libertador: '+w.n,'Libera '+w.n,s=>wdDone(w.id),'Libertador']));
 {const _cn=chNeed;chNeed=function(a,i){if(PRV()&&(a==='cap2'||a==='islasan'))return '';const r=_cn(a,i);if(r)return r;const C=ARCS[a]&&ARCS[a].ch[i];if(!C)return r;
@@ -7258,7 +7261,7 @@ function wNext(w){const L=WORLDS.filter(x=>!!x.c2===!!w.c2&&!x.isla&&!w.isla);co
  if((o.t==='world'||o.t==='zone')&&WN(o.w)&&WN(o.w).c2&&!objDone(o))return[busPos()]}catch(_){}return r}}
 // ---------- 🚌 parada en la plaza ----------
 let BUSP=null;function busPos(){if(!BUSP){let x=CX-400,y=CY+42;if(!okPos(x,y)){const p=freeNear(x,y,160);x=p[0];y=p[1]}BUSP=[x,y]}return BUSP}
-const peOpen=()=>PRV()||cap2Pos()>=1||rp().lvl>=48&&arcDone('vacio');
+const BUSLV=50;const peOpen=()=>PRV()||(cap2Pos()>=1&&rp().lvl>=BUSLV);
 function busDraw(c){const[x,y]=busPos(),on=peOpen()||islaOK();c.save();
  c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x+40,y+4,90,12,0,0,7);c.fill();
  // camión
@@ -7267,11 +7270,11 @@ function busDraw(c){const[x,y]=busPos(),on=peOpen()||islaOK();c.save();
  c.fillStyle='#2a2036';[x+14,x+88].forEach(cx0=>{c.beginPath();c.arc(cx0,y-2,11,0,7);c.fill()});c.fillStyle='#9a92a8';[x+14,x+88].forEach(cx0=>{c.beginPath();c.arc(cx0,y-2,4,0,7);c.fill()});
  // poste
  c.fillStyle='#5a5070';c.fillRect(x-40,y-84,6,84);c.fillStyle='#2b6bff';c.beginPath();c.arc(x-37,y-90,15,0,7);c.fill();c.fillStyle='#fff';c.font='16px sans-serif';c.textAlign='center';c.fillText('🚌',x-37,y-84);
- c.font='800 11px Poppins,sans-serif';c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=3;const t=on?'PARADA · PUEBLO ESPERANZA':'PARADA (CAPÍTULO 2)';c.strokeText(t,x+40,y-78);c.fillStyle='#fff';c.fillText(t,x+40,y-78);c.restore()}
+ c.font='800 11px Poppins,sans-serif';c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=3;const t=on?'PARADA · PUEBLO ESPERANZA':'PARADA (NIVEL 45)';c.strokeText(t,x+40,y-78);c.fillStyle='#fff';c.fillText(t,x+40,y-78);c.restore()}
 {const _te4=trailEnts;trailEnts=function(c,ents){_te4(c,ents);if(mode!=='city')return;const p=busPos();if(vis(p[0]+40,p[1]-40,200))ents.push([p[1],()=>busDraw(c)])}}
 {const _ca3=computeAct;computeAct=function(){const a=_ca3();if(a)return a;if(mode!=='city')return a;const p=busPos();if(Math.hypot(P.x-(p[0]+30),P.y-(p[1]+10))<110)return{id:'bus',label:'🚌 Parada del camión',fn:openBus};return a}}
 function openBus(){open('<span class="tag">🚌 PARADA DEL CAMIÓN</span><h2 style="margin-top:8px">¿A dónde vas?</h2>'
- +'<button class="btn" id="bs-pe" style="width:100%;margin-top:6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;align-items:center"><span style="font-size:30px">🏘️</span><span><b>Pueblo Esperanza</b><div style="font-size:12px;font-weight:500">'+(peOpen()?'Mundos nuevos, encargos y farmeo · gratis':'🔒 Se abre en el Capítulo 2 (termina El Vacío y llega a nivel 45)')+'</div></span></button>'
+ +'<button class="btn" id="bs-pe" style="width:100%;margin-top:6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;align-items:center"><span style="font-size:30px">🏘️</span><span><b>Pueblo Esperanza</b><div style="font-size:12px;font-weight:500">'+(peOpen()?'Mundos nuevos, encargos y farmeo · gratis':'🔒 Se abre con La Estrella Robada (termina la historia de la ciudad y llega a nivel 50)')+'</div></span></button>'
  +'<button class="btn alt" id="bs-is" style="width:100%;margin-top:8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;align-items:center"><span style="font-size:30px">🏝️</span><span><b>Isla del Sanatorio</b><div class="soft" style="font-size:12px;font-weight:500">'+(islaOK()?'Tu expansión Turno de Noche: historia de Fofo, mundo y arma exclusiva':'💎 Parte de la expansión Turno de Noche')+'</div></span></button>');
  $('#bs-pe').onclick=openPueblo;$('#bs-is').onclick=openIsla}
 // ---------- 🏘️ Pueblo Esperanza ----------
@@ -7283,7 +7286,7 @@ function rosaToday(){const d=DAYN(),av=ROSA.map((r,i)=>i).filter(i=>{const k=ROS
 const rosaDone=()=>{const o=x3().ro||{};return o.d===DAYN()?(o.k||[]):[]};
 function rosaGive(i){if(rosaDone().includes(i))return;const[k,n,t]=ROSA[i];if(!canPay({[k]:n})){toast('🎒 Te faltan '+(n-have(k))+' de '+LOOT[k][0]);return}payMats({[k]:n});const g=x3();g.ro={d:DAYN(),k:rosaDone().concat([i])};
  const c=earnR(lvC(260),1);addXP(lvX(450),1);coin();scheduleSave();toast('👵 ¡Gracias, mijo! +'+c+' monedas · +'+lvX(450)+' XP');if(rosaDone().length>=3)setTimeout(()=>toast('👵 Doña Rosa: “¡Terminaste todos mis encargos de hoy! Mañana te tengo más.”'),2300);openPueblo()}
-function openPueblo(){if(!peOpen()){toast('🔒 Pueblo Esperanza se abre en el Capítulo 2 (termina El Vacío y llega a nivel 45)');return}
+function openPueblo(){if(!peOpen()){toast('🔒 Pueblo Esperanza se abre con la historia La Estrella Robada (termina la historia de la ciudad y llega a nivel 50)');return}
  const g=x3();if(!g.pv){g.pv=1;scheduleSave()}
  const q=qOf('cap2'),wk=c2Week(),nx=ARCS.cap2.ch.find((C,i)=>i>=cap2Pos()&&C.wk>wk),done=rosaDone(),R=rosaToday();
  open('<span class="tag">🏘️ PUEBLO ESPERANZA</span><div style="font-size:34px;text-align:center;letter-spacing:4px">🏡⛪🌳🏪🏡</div><h2 style="margin-top:4px;text-align:center">Bienvenido a Esperanza</h2><p class="soft" style="font-size:13px;text-align:center">El primer pueblo que el Vacío no se tragó. Cada vez llega más gente.</p>'
@@ -7308,14 +7311,14 @@ function openIsla(){const own=islaOK(),w=C2W.find(x=>x.id==='sanatorio');
  bindZones();$('#is-x').onclick=close}
 // ---------- guía ----------
 {const _ge9=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge9(tab,R,lootN);
- if(tab==='vacio')h+=R('🗺️','Capítulo 2: Mundo abierto','Al terminar El Vacío (nivel 45+) Mika te cuenta que hay gente viva afuera. Sigue su historia: cada semana se abren capítulos nuevos y algunos te piden cocinar, pescar, atrapar bichos, trabajar o cuidar a tu mascota. El final de temporada es el Trono del Vacío: ve con amigos.')
+ if(tab==='vacio')h+=R('⭐','La Estrella Robada (Pueblo Esperanza y mundos)','Al terminar El Vacío (nivel 45+) Mika te cuenta que se robaron la estrella y que hay gente viva afuera. Sigue su historia: cada semana se abren capítulos nuevos y algunos te piden cocinar, pescar, atrapar bichos, trabajar o cuidar a tu mascota. El final de temporada es el Trono del Vacío: ve con amigos.')
   +R('🚌','Pueblo Esperanza','En la 🚌 parada junto a la plaza. Ahí están los mundos nuevos (Valle de los Ecos, Ciudad Hundida, Montaña Rota y el Trono), los encargos diarios de Doña Rosa (monedas y XP), las Afueras para farmear (botín completo 6 veces al día) y las armas nuevas de Tomás el herrero.')
   +R('🏝️','Isla del Sanatorio','Con la expansión Turno de Noche: historia de Fofo, el Sanatorio de la Isla (4 zonas), el Pabellón de cuarentena para farmear y la Jeringa gigante, que solo se forja ahí.');
  return h}}
 // Ajustes en vivo: el creador decide cuándo empieza la semana 1 del Capítulo 2
 {const _ol=openLive;openLive=function(){_ol();try{const k=$('#lv-sv');if(!k)return;const d=document.createElement('div');d.className='rk';
- d.innerHTML='<b>🗺️ Capítulo 2</b><div class="soft" style="font-size:12px">Semana actual: '+(c2Week()+1)+' · empezó el '+new Date(c2Start()).toLocaleDateString('es-MX')+'. Los capítulos se abren uno por semana desde ese día.</div><button class="btn alt" id="lv-c2" style="width:100%;margin-top:6px">Empezar la semana 1 hoy</button>';k.before(d);
- $('#lv-c2').onclick=async()=>{if(!confirm('¿Empezar la semana 1 del Capítulo 2 hoy? Los capítulos se abrirán una semana a la vez desde hoy.'))return;try{const live=Object.assign({},LV(),{c2s:Date.now()});await setDoc(doc(db,'ciudad','config'),{live},{merge:true});CFG.live=live;toast('🗺️ Capítulo 2: semana 1 desde hoy');openLive()}catch(e){toast('Error: '+(e.code||e.message))}}}catch(_){}}}
+ d.innerHTML='<b>⭐ La Estrella Robada (capítulos por semana)</b><div class="soft" style="font-size:12px">Semana actual: '+(c2Week()+1)+' · empezó el '+new Date(c2Start()).toLocaleDateString('es-MX')+'. Los capítulos se abren uno por semana desde ese día.</div><button class="btn alt" id="lv-c2" style="width:100%;margin-top:6px">Empezar la semana 1 hoy</button>';k.before(d);
+ $('#lv-c2').onclick=async()=>{if(!confirm('¿Empezar la semana 1 de La Estrella Robada hoy? Los capítulos se abrirán una semana a la vez desde hoy.'))return;try{const live=Object.assign({},LV(),{c2s:Date.now()});await setDoc(doc(db,'ciudad','config'),{live},{merge:true});CFG.live=live;toast('⭐ La Estrella Robada: semana 1 desde hoy');openLive()}catch(e){toast('Error: '+(e.code||e.message))}}}catch(_){}}}
 
 /* cap2: el Hospital abandonado también es tipo camino (con su oscuridad). La Torre (pisos infinitos), la Zona infectada (oleadas)
    y el Turno de Noche (reglas por piso) se quedan con su forma de jugar, porque es lo que las hace distintas. */
@@ -7344,7 +7347,7 @@ function mateHas(k){try{return mateMode()&&(house.items||[]).some(i=>i.k===k)}ca
 {const _ov=openVisit;openVisit=async function(){const r=_ov.apply(this,arguments);try{const q=await getDocs(query(collection(db,'houses'),where('mu','array-contains',uid),limit(5)));const L=[];q.forEach(d=>L.push([d.id,d.data().name||'?']));
  if(L.length&&$('#v-top')&&!$('#v-mine')){const d=document.createElement('div');d.id='v-mine';d.innerHTML='<div class="lbl">🏡 Casas donde vives</div><div class="rk">'+L.map(([id,n])=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span><b>'+esc(n)+'</b></span><button class="btn" data-vm="'+id+'" data-vn="'+esc(n)+'" style="min-height:38px;padding:2px 12px">Entrar</button></div>').join('')+'</div>';
   const lb=[...document.querySelectorAll('#modal .lbl')].find(l=>l.textContent.includes('populares'));if(lb)lb.before(d);d.querySelectorAll('[data-vm]').forEach(b=>b.onclick=()=>openHouse(b.dataset.vm,b.dataset.vn))}}catch(_){}return r}}
-NEWS.unshift(['2026-12-01','🗺️ CAPÍTULO 2: MUNDO ABIERTO',['Al terminar El Vacío (nivel 45+), Mika descubre que hay gente viva afuera. ¡Nueva historia principal hasta el nivel 75, con un capítulo nuevo cada semana!','🚌 Nueva parada junto a la plaza: viaja a Pueblo Esperanza, un pueblo que se camina igual que la ciudad (y ves a los demás jugadores que están ahí), con 4 mundos nuevos (Valle de los Ecos, Ciudad Hundida, Montaña Rota y el Trono del Vacío), encargos diarios de Doña Rosa, las Afueras para farmear y 3 armas nuevas.','👑 Final de temporada: la Reina del Vacío en el Trono. ¡Ve con amigos!','🏝️ Con la expansión Turno de Noche: la Isla del Sanatorio, otra zona que se camina, con historia de Fofo, mundo propio, zona de farmeo y la Jeringa gigante.','👥 Compañeros de casa: agrega hasta 3 amigos a tu casa para que usen tu cama, muñeco, alquimia y yunque.','👻 El Hospital abandonado ahora es tipo camino.','🧭 Una sola flecha de guía y tu paso de ahora arriba en 📋 Misiones.','✨ Cuando haya una versión nueva te sale un aviso para actualizar, sin perder lo que haces.']]);
+NEWS.unshift(['2026-12-01','⭐ LA ESTRELLA ROBADA: PUEBLO ESPERANZA',['Al terminar El Vacío (nivel 45+), Mika descubre quién se robó la estrella del árbol y sigue sus huellas hasta Pueblo Esperanza. ¡Nueva historia principal hasta el nivel 75, con un capítulo nuevo cada semana!','🚌 Nueva parada junto a la plaza: viaja a Pueblo Esperanza, un pueblo que se camina igual que la ciudad (y ves a los demás jugadores que están ahí), con 4 mundos nuevos (Valle de los Ecos, Ciudad Hundida, Montaña Rota y el Trono del Vacío), encargos diarios de Doña Rosa, las Afueras para farmear y 3 armas nuevas.','👑 Final de temporada: la Reina del Vacío en el Trono. ¡Ve con amigos!','🏝️ Con la expansión Turno de Noche: la Isla del Sanatorio, otra zona que se camina, con historia de Fofo, mundo propio, zona de farmeo y la Jeringa gigante.','👥 Compañeros de casa: agrega hasta 3 amigos a tu casa para que usen tu cama, muñeco, alquimia y yunque.','👻 El Hospital abandonado ahora es tipo camino.','🧭 Una sola flecha de guía y tu paso de ahora arriba en 📋 Misiones.','✨ Cuando haya una versión nueva te sale un aviso para actualizar, sin perder lo que haces.']]);
 
 /* =====================================================================
    CIUDADES CAMINABLES: 🏘️ Pueblo Esperanza (gratis) y 🏝️ Isla del Sanatorio (expansión)
@@ -7457,12 +7460,12 @@ function openRosa(m){const done=rosaDone(),R=rosaToday();open('<span class="tag"
  document.querySelectorAll('#modal [data-ro]').forEach(b=>b.onclick=()=>{if(b.disabled)return;rosaGive(+b.dataset.ro);openRosa('¡Gracias, mijo!')})}
 function openTomas(m){open('<span class="tag">🔨 TOMÁS EL HERRERO</span><p style="font-size:15px">“'+esc(m)+'”</p><div class="rk">'+['c_eco','c_coral','c_celeste'].map(k=>'<div style="margin:3px 0"><b>⚔️ '+WEAP[k][0]+'</b> <span class="soft" style="font-size:12px">nivel '+WEAP[k].lvl+'</span><div class="soft" style="font-size:12px">'+Object.entries(CRAFT_W[k]).map(([mm,n])=>(have(mm)>=n?'✅ ':'')+n+' '+esc(LOOT[mm][0])).join(', ')+' + '+WEAP[k][1].toLocaleString('es-MX')+' 🪙</div></div>').join('')+'</div><button class="btn" id="tm-t" style="width:100%">🔨 Forjar en el Taller</button>');$('#tm-t').onclick=()=>{try{openCraft('w')}catch(_){go('taller')}}}
 // viajar y regresar
-function twnGo(id,at){const t=TOWNS[id];if(!t)return;if(MS){toast('Termina tu turno de trabajo antes de viajar');return}if(id==='pueblo'&&!peOpen()){toast('🔒 Pueblo Esperanza se abre en el Capítulo 2');return}if(id==='isla'&&!islaOK()){openIsla();return}if(id==='valle'&&!(wdOpen(WN('valle'))||wdSt('valle')>0)){toast('🔒 '+c2Why(WN('valle')));return}
+function twnGo(id,at){const t=TOWNS[id];if(!t)return;if(MS){toast('Termina tu turno de trabajo antes de viajar');return}if(id==='pueblo'&&!peOpen()){toast('🔒 Pueblo Esperanza: termina la historia de la ciudad y llega a nivel 50');return}if(id==='isla'&&!islaOK()){openIsla();return}if(id==='isla'&&!PRV()&&!(cap2Pos()>=1&&rp().lvl>=BUSLV)){toast('🔒 Para tomar el camión: termina la historia de la ciudad (El Vacío) y llega a nivel '+BUSLV);return}if(id==='valle'&&!(wdOpen(WN('valle'))||wdSt('valle')>0)){toast('🔒 '+c2Why(WN('valle')));return}
  close(true);twnSolid(t);const g=x3();if(id==='pueblo'&&!g.pv){g.pv=1;scheduleSave()}if(id==='isla'&&!g.iv){g.iv=1;scheduleSave()}
  const sp=at||t.spawn;P.x=t.OX+sp[0];P.y=t.OY+sp[1];cam.x=P.x;cam.y=P.y-60;P.mov=0;twnDraw.t=Date.now();snd(523,.1);setTimeout(()=>snd(784,.15),150);try{livePublish(true)}catch(_){}}
 function twnLeave(){const b=busPos();close(true);let px=b[0]-80,py=b[1]-14;if(!okPos(px,py)){const q=freeNear(px,py,120);px=q[0];py=q[1]}P.x=px;P.y=py;cam.x=P.x;cam.y=P.y;P.mov=0;toast('🏙️ De vuelta en la ciudad');try{livePublish(true)}catch(_){}}
 // el camión ahora te lleva caminando al pueblo / isla
-openPueblo=function(){if(!peOpen()){toast('🔒 Pueblo Esperanza se abre en el Capítulo 2 (termina El Vacío y llega a nivel 45)');return}twnGo('pueblo')};
+openPueblo=function(){if(!peOpen()){toast('🔒 Pueblo Esperanza se abre con la historia La Estrella Robada (termina la historia de la ciudad y llega a nivel 50)');return}twnGo('pueblo')};
 {const _oi=openIsla;openIsla=function(){if(islaOK()){twnGo('isla');return}return _oi.apply(this,arguments)}}
 // enganches con el juego
 {const _dr=draw;draw=function(){const t=twnCur();if(t){const mi=$('#mini');if(mi&&mi.style.display!=='none'){mi.dataset.tw=1;mi.style.display='none'}twnDraw(t);return}const mi=$('#mini');if(mi&&mi.dataset.tw){delete mi.dataset.tw;mi.style.display=''}return _dr()}}
@@ -7761,7 +7764,7 @@ function PRVF(){try{return PRV()&&localStorage.getItem('oc_prvf')==='1'}catch(_)
 function PRV(){try{return !!window.__preview&&typeof isMe==='function'&&isMe()}catch(_){return false}}
 function islaOK(){return PRV()||nocheOwn()}
 if(window.__preview){const iv=setInterval(()=>{try{if(!uid||!registered)return;if(!isMe()){clearInterval(iv);document.body.innerHTML='<div style="font:700 18px Poppins,sans-serif;color:#fff;text-align:center;padding:40px">🔧 Esta es la versión de prueba del creador.<br><br><a href="../" style="color:#ffc94d">Ir a Ciudad OnlyCrash</a></div>';setTimeout(()=>location.href='../',2500);return}
- clearInterval(iv);setTimeout(()=>toast('🔧 VERSIÓN DE PRUEBA: Capítulo 2 abierto completo para ti'),2500);const b=document.createElement('div');b.style.cssText='position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);z-index:60;background:#ff4f8a;color:#fff;font:800 11px Poppins,sans-serif;border-radius:10px;padding:4px 8px;cursor:pointer;border:0';const lab=()=>{b.textContent='🔧 PRUEBA · '+(PRVF()?'💪 modo creador':'🎮 normal')};lab();b.onclick=()=>{try{localStorage.setItem('oc_prvf',PRVF()?'0':'1')}catch(_){}lab();toast(PRVF()?'💪 Modo creador: entras a todo sin nivel, sin llave y con fuerza de tu nivel':'🎮 Modo normal: como lo vive un jugador (nivel, llave y poder reales)')};document.body.append(b)}catch(_){}},1000)}
+ clearInterval(iv);setTimeout(()=>toast('🔧 VERSIÓN DE PRUEBA: Las Posadas del Vacío abierto completo para ti'),2500);const b=document.createElement('div');b.style.cssText='position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);z-index:60;background:#ff4f8a;color:#fff;font:800 11px Poppins,sans-serif;border-radius:10px;padding:4px 8px;cursor:pointer;border:0';const lab=()=>{b.textContent='🔧 PRUEBA · '+(PRVF()?'💪 modo creador':'🎮 normal')};lab();b.onclick=()=>{try{localStorage.setItem('oc_prvf',PRVF()?'0':'1')}catch(_){}lab();toast(PRVF()?'💪 Modo creador: entras a todo sin nivel, sin llave y con fuerza de tu nivel':'🎮 Modo normal: como lo vive un jugador (nivel, llave y poder reales)')};document.body.append(b)}catch(_){}},1000)}
 
 /* ---------- menos lag: casas, tiendas y árboles se dibujan una vez y se reusan como imagen ----------
    Antes cada cuadro se redibujaban ~1,700 figuras; ahora solo lo que se mueve (foquitos, humo, personajes). */
@@ -7973,7 +7976,7 @@ function bossTop(g){const d=DG,t=d.t;d.en.forEach(e=>{const B=e.bk;if(!B)return;
  if(B.st==='act'&&B.p==='beam'&&B.ba!=null){g.save();g.translate(e.x,e.y-10);g.rotate(B.ba);g.globalCompositeOperation='lighter';const cc=BTHC[B.th]||'#ff5d5d';g.fillStyle=cc;g.globalAlpha=.35;g.fillRect(20,-26,900,52);g.globalAlpha=.9;g.fillRect(20,-11,900,22);g.fillStyle='#fff';g.fillRect(20,-4,900,8);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.restore()}})}
 // los monstruos se desarman en pedacitos al morir (más grande si es jefe)
 {const _ke=killEnemy;killEnemy=function(e){try{const E=EN[e.k],d=DG;if(d&&E){const n=E.boss?26:9;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=120+Math.random()*(E.boss?380:240);d.fx.push({x:e.x,y:e.y-e.r*.4,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,t:0,col:i%3?E.col:'#ffffff'})}d.fx.push({ring:1,x:e.x,y:e.y,t:.15,col:E.col});if(E.boss){d.shake=20;d.flash=.4}}}catch(_){}return _ke(e)}}
-NEWS.unshift(['2026-12-01','👑 Jefes nuevos, valle con colores y menos lag',['Cada jefe ahora tiene sus propios ataques según su tema y TODOS se avisan antes (zona roja, línea de embestida, círculos donde va a caer algo): salto aplastante, embestida (si choca con la pared se queda mareado: ¡pégale!), espiral, abanico, lluvia, anillo con hueco, rayo que gira, refuerzos y minas en cruz.','A la mitad de su vida entran en FASE 2: tiembla la pantalla, dicen algo y atacan más rápido.','Lo que lanzan tiene forma: huesos, burbujas, notas, jeringas, billetes, fuego, cristales…','Los monstruos se desarman en pedacitos al morir y el golpe de espada ahora se ve como un corte de color.','El Valle de los Ecos tiene zonas: pradera con flores, bosque de pinos, bosque de otoño, ciénaga con hongos gigantes y tierras altas con cristales, con caminos a cada cueva.','Pueblo Esperanza: calles empedradas, plaza, campo de milpa y casas que puedes visitar (una ayuda al día en cada una, también en el Granero).','La ciudad tiene más espacio en la plaza y el camión del Capítulo 2 ya se ve en la avenida.','Menos lag: casas, tiendas y árboles se dibujan una vez y se reusan.']]);
+NEWS.unshift(['2026-12-01','👑 Jefes nuevos, valle con colores y menos lag',['Cada jefe ahora tiene sus propios ataques según su tema y TODOS se avisan antes (zona roja, línea de embestida, círculos donde va a caer algo): salto aplastante, embestida (si choca con la pared se queda mareado: ¡pégale!), espiral, abanico, lluvia, anillo con hueco, rayo que gira, refuerzos y minas en cruz.','A la mitad de su vida entran en FASE 2: tiembla la pantalla, dicen algo y atacan más rápido.','Lo que lanzan tiene forma: huesos, burbujas, notas, jeringas, billetes, fuego, cristales…','Los monstruos se desarman en pedacitos al morir y el golpe de espada ahora se ve como un corte de color.','El Valle de los Ecos tiene zonas: pradera con flores, bosque de pinos, bosque de otoño, ciénaga con hongos gigantes y tierras altas con cristales, con caminos a cada cueva.','Pueblo Esperanza: calles empedradas, plaza, campo de milpa y casas que puedes visitar (una ayuda al día en cada una, también en el Granero).','La ciudad tiene más espacio en la plaza y el camión a Pueblo Esperanza ya se ve en la avenida.','Menos lag: casas, tiendas y árboles se dibujan una vez y se reusan.']]);
 {const _ge13=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge13(tab,R,lootN);if(tab==='vacio')h+=R('👑','Cómo pelear con los jefes','Cada jefe avisa antes de atacar con un ❗ y marcas rojas en el piso: sal del círculo rojo, quítate de la línea de embestida, busca el hueco verde del anillo y no te pares en la cruz de las minas. Si el jefe choca contra la pared al embestir se queda mareado (⭐): es tu momento para pegarle. A la mitad de su vida se enoja y ataca más rápido.')+R('🏡','Casas de Pueblo Esperanza','Las casas de los Pérez, de Mía, del pescador y el Granero se pueden visitar: cada una te pide una ayuda al día y te da monedas y XP. Desde el Granero vas directo a las Afueras.');return h}}
 
 /* ---------- 🎄 PLAZA NAVIDEÑA (todo diciembre, en el parque del sur junto al lago) ----------
@@ -8193,7 +8196,7 @@ function owMap(){const t=twnCur();if(!t||!t.ow)return;const D=OWD[t.id],id=t.id,
  g.fillStyle='#ff4f8a';g.beginPath();g.arc((P.x-D.OX)*sx,P.y*sy,6,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
 setInterval(()=>{try{const t=twnCur(),on=t&&t.ow&&!DG;let b=$('#ow-map');if(on&&!b){b=document.createElement('button');b.id='ow-map';b.style.cssText='position:fixed;right:12px;top:calc(var(--sat,0px) + 150px);z-index:55;border-radius:14px;padding:6px 10px;font:800 12px Poppins,sans-serif;background:rgba(43,31,61,.9);color:#fff;border:1px solid rgba(255,255,255,.2)';b.onclick=pMapOpen;document.body.append(b)}if(b){b.style.display=on&&!M.classList.contains('on')?'':'none';if(on)b.textContent='🗺️ Mapa'+(owS(t.id).k?' · 🔑':'')}}catch(_){}},1000);
 {const _ge15=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge15(tab,R,lootN);if(tab==='vacio')h+=R('🗺️','Mundos abiertos','Montaña Rota, Ciudad Hundida, Sanatorio de la Isla y Trono del Vacío ahora se caminan como el Valle. Al entrar hay un pueblito con gente. Los monstruos pasean y te atacan si te acercas mucho. Las Zonas 1, 2 y 3 son campamentos (⛺) que asaltas. Uno solo de los monstruos del mapa trae la 🔑 llave (nadie sabe cuál): con ella abres la puerta del jefe en la esquina de arriba. Toca 🗺️ Mapa para ver dónde está todo.');return h}}
-NEWS.unshift(['2026-12-01','🗺️ Mundos abiertos del Capítulo 2',['Montaña Rota, Ciudad Hundida, Sanatorio de la Isla y Trono del Vacío ya no son pasillos: son mapas abiertos como el Valle, cada uno con su estilo (pueblito minero con nieve y carritos, calles inundadas con barcas, jardines del sanatorio de noche con niebla, islas flotando en el Vacío con puentes de luz).','Las Zonas 1, 2 y 3 ahora son campamentos que asaltas.','Uno solo de los monstruos trae la 🔑 llave de la puerta del jefe. ¡Nadie sabe cuál!']]);
+NEWS.unshift(['2026-12-01','🗺️ Mundos abiertos',['Montaña Rota, Ciudad Hundida, Sanatorio de la Isla y Trono del Vacío ya no son pasillos: son mapas abiertos como el Valle, cada uno con su estilo (pueblito minero con nieve y carritos, calles inundadas con barcas, jardines del sanatorio de noche con niebla, islas flotando en el Vacío con puentes de luz).','Las Zonas 1, 2 y 3 ahora son campamentos que asaltas.','Uno solo de los monstruos trae la 🔑 llave de la puerta del jefe. ¡Nadie sabe cuál!']]);
 
 /* ---------- 🧱 pisos distintos en cada mazmorra, cada piso y cada zona ----------
    Antes todo era el mismo piso de cuadros. Ahora hay estilos (piedra, madera, tierra, hielo, lava, cripta,
@@ -8405,12 +8408,12 @@ const NPCX={
 delete NPCX.rufo.q;
 const nqS=()=>{const g=x3();g.nq=g.nq||{};return g.nq};
 function npcDlg(id,name){const X=NPCX[id];if(!X){toast('💬 '+name+': “…”');return}const S0=nqS(),i=(S0['i_'+id]|0)%X.life.length;S0['i_'+id]=i+1;const q=X.q,done=q&&S0[id]===2,act=q&&S0[id]===1,can=q&&act&&canPay(q.need);
- open('<div style="display:flex;gap:12px;align-items:center"><div style="font-size:46px;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center">'+X.ic+'</div><div><span class="tag">💬 '+esc(name).toUpperCase()+'</span></div></div>'
+ open('<div style="display:flex;gap:12px;align-items:center"><div style="width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.08);overflow:hidden;flex:none">'+npcFaceHtml(id,name,X.ic)+'</div><div><span class="tag">💬 '+esc(name).toUpperCase()+'</span></div></div>'
   +'<p style="font-size:15.5px;line-height:1.45">“'+X.life[i]+'”</p>'
   +(q&&!done?'<div class="rk"><b>📜 '+(act?'Misión en curso':'Te pide un favor')+'</b><div style="font-size:13px">'+q.t+'</div><div style="font-size:12px;margin-top:4px">'+reqHtml(q.need)+'</div><div class="soft" style="font-size:12px">Premio: '+lvC(q.c).toLocaleString('es-MX')+' 🪙 · '+lvX(q.x).toLocaleString('es-MX')+' XP</div></div>':'')
   +(done?'<p class="soft" style="font-size:12px">✅ Ya le ayudaste. Te saluda con cariño.</p>':'')
   +'<div class="row" style="gap:8px;margin-top:6px"><button class="btn alt" id="nd-m" style="flex:1">💬 Platicar más</button>'+(q&&!done?(act?'<button class="btn" id="nd-q" style="flex:1"'+(can?'':' disabled')+'>🎁 Entregar</button>':'<button class="btn" id="nd-q" style="flex:1">🤝 Acepto</button>'):'')+'</div>');
- $('#nd-m').onclick=()=>npcDlg(id,name);const b=$('#nd-q');if(b)b.onclick=()=>{const s=nqS();if(!act){s[id]=1;scheduleSave();toast('📜 Misión aceptada: '+q.t);npcDlg(id,name);return}if(!canPay(q.need))return;payMats(q.need);s[id]=2;const c=earnR(lvC(q.c),1);addXP(lvX(q.x),1);coin();scheduleSave();open('<div style="text-align:center"><div style="font-size:56px">'+X.ic+'</div><p style="font-size:16px">“'+q.ok+'”</p><p style="font-weight:800">+'+c+' monedas · +'+lvX(q.x)+' XP</p></div>')}}
+ $('#nd-m').onclick=()=>npcDlg(id,name);const b=$('#nd-q');if(b)b.onclick=()=>{const s=nqS();if(!act){s[id]=1;scheduleSave();toast('📜 Misión aceptada: '+q.t);npcDlg(id,name);return}if(!canPay(q.need))return;payMats(q.need);s[id]=2;const c=earnR(lvC(q.c),1);addXP(lvX(q.x),1);coin();scheduleSave();open('<div style="text-align:center"><div style="width:96px;height:96px;margin:0 auto;border-radius:50%;background:rgba(255,255,255,.08);overflow:hidden">'+npcFaceHtml(id,name,X.ic)+'</div><p style="font-size:16px">“'+q.ok+'”</p><p style="font-weight:800">+'+c+' monedas · +'+lvX(q.x)+' XP</p></div>')}}
 // las de la ciudad/pueblos con historia usan la nueva plática
 {const _tk=twnTalk;twnTalk=function(t,n){if(NPCX[n.id]&&!['rosa','tomas','mia'].includes(n.id)){npcDlg(n.id,n.n);return}return _tk(t,n)}}
 // el valle: después de su misión, Beto/Lila/Ermitaño siguen platicando
@@ -8625,7 +8628,7 @@ function preFight(name,g,lvl,onFight,onRun){const rec=grpRec(g.ks,lvl),me=myPow(
   +'<div class="rk" style="font-size:13.5px">⚡ Poder recomendado: <b style="color:'+col+'">'+rec.toLocaleString('es-MX')+'</b> · tu poder: <b>'+me.toLocaleString('es-MX')+'</b><br>🎁 Botín extra si ganas: <b>'+'⭐'.repeat(tier)+'</b></div>'
   +'<div class="row" style="gap:8px"><button class="btn alt" id="pf-run" style="flex:1">🏃 Huir</button><button class="btn" id="pf-go" style="flex:1">⚔️ Pelear</button></div>');
  document.querySelectorAll('#modal canvas[data-mk]').forEach(cv=>{const k=cv.dataset.mk,E=EN[k],c=cv.getContext('2d');if(!E)return;try{monDraw(c,{k,x:48,y:58,r:22,t:1,hit:0},E,1,0)}catch(_){}});
- $('#pf-go').onclick=()=>{close(true);onFight()};$('#pf-run').onclick=()=>{close(true);onRun()};M._pfRun=onRun;{const x=SH.querySelector('.x');if(x)x.onclick=()=>{close(true);onRun()}}}
+ $('#pf-go').onclick=()=>{close(true);PFREC=rec;onFight()};$('#pf-run').onclick=()=>{close(true);onRun()};M._pfRun=onRun;{const x=SH.querySelector('.x');if(x)x.onclick=()=>{close(true);onRun()}}}
 // el monstruo se queda quieto un rato si huyes (y tú te alejas un poco)
 function fleeFrom(g,ox){g.cool=Date.now()+15000;PFCALM=Date.now()+10000;const gx=ox+g.x,dx=P.x-gx,dy=P.y-g.y,d=Math.hypot(dx,dy)||1;for(let s=90;s>=20;s-=10){const nx=P.x+dx/d*s,ny=P.y+dy/d*s;if(okPos(nx,ny)){P.x=nx;P.y=ny;break}}toast(PASV?'🏃 Te alejaste de los monstruos':'🏃 Te alejaste · 10 s sin que te busquen pelea')}
 // botín extra al ganar (más si eran más o más fuertes)
@@ -8758,8 +8761,8 @@ function liveNear(){if(LNF===T)return LNS;LNF=T;const L=[];OTH.forEach(o=>{o._fa
  L.sort((a,b)=>a[0]-b[0]);const cap=AQL>=2?15:25,many=L.length>12||AQL>=1;const R=Math.min(W,H)/zoom*.42;
  LNS=new Set();L.forEach(([dd,o],i)=>{if(i>=cap)return;LNS.add(o);if(many&&(dd>R||i>=10))o._far=1});return LNS}
 // el jefe también le pega al compañero con golpes de área (y no al que no está en la zona)
-function bossHurtAt(test,dmg,key){const d=DG;if(!d)return;if(test(d.p))hurtPlayer(dmg);const n=d.net;if(!n||n.mode!=='coop'||n.role!=='h')return;const o=n.o;if(!o||o.down||n.gleft||Date.now()-(o.t||0)>4000)return;
- if(!test(o))return;n.bh=n.bh||{};const now=Date.now();if((n.bh[key]||0)>now)return;n.bh[key]=now+600;Promise.resolve(rPush(netRef('gh'),{d:Math.round(dmg)})).catch(()=>{})}
+function bossHurtAt(test,dmg,key){const d=DG;if(!d)return;if(test(d.p))hurtPlayer(dmg);const n=d.net;if(!n||n.mode!=='coop'||n.role!=='h')return;
+ coopMates().forEach(o=>{if(!test(o))return;n.bh=n.bh||{};const now=Date.now(),kk=key+'_'+o.k;if((n.bh[kk]||0)>now)return;n.bh[kk]=now+600;Promise.resolve(rPush(netRef('gh'+coopK(o.k)),{d:Math.round(dmg)})).catch(()=>{})})}
 // el líder manda los avisos del jefe; el compañero los dibuja igual que él
 function bossNetS(){const d=DG,r=[];d.en.forEach(e=>{const B=e.bk;if(!B)return;const w={i:e.id,s:B.st==='wind'?1:B.st==='act'?2:0,p:B.p||'',k:B.st==='wind'?+Math.min(1,B.t/(B.w||1)).toFixed(2):0,th:B.th,h2:e.ph2?1:0,st:e.bst>0?1:0};
   if(w.s===1){w.tx=Math.round(B.tx);w.ty=Math.round(B.ty);w.a=+(B.a||0).toFixed(2);if(B.p==='charge'){w.ex=Math.round(B.ex);w.ey=Math.round(B.ey)}if(B.p==='ringgap')w.g=B.gap;if(B.pts)w.q=B.pts.map(q=>[Math.round(q[0]),Math.round(q[1])])}
@@ -8788,5 +8791,284 @@ function pfNear(t){const ox=t.id==='valle'?VL.OX:OWD[t.id].OX,L=t.id==='valle'?v
 setInterval(()=>{try{const t=twnCur(),on=pfZone(t)&&!DG;let b=$('#pf-mode');if(on&&!b){b=document.createElement('button');b.id='pf-mode';b.style.cssText='position:fixed;right:12px;top:calc(var(--sat,0px) + 186px);z-index:55;border-radius:14px;padding:6px 10px;font:800 12px Poppins,sans-serif;background:rgba(43,31,61,.9);color:#fff;border:1px solid rgba(255,255,255,.2)';
   b.onclick=()=>{PASV=!PASV;try{localStorage.setItem('oc_pasivo',PASV?'1':'0')}catch(_){}toast(PASV?'🕊️ Modo pasivo: los monstruos no te buscan pelea. Acércate y toca ⚔️ para pelear cuando quieras':'⚔️ Modo normal: los monstruos te persiguen y te retan');b.textContent=PASV?'🕊️ Pasivo':'⚔️ Normal'};document.body.append(b)}
  if(b){b.style.display=on&&!M.classList.contains('on')?'':'none';b.textContent=PASV?'🕊️ Pasivo':'⚔️ Normal'}}catch(_){}},800);
-{const _geP=guideExtra;guideExtra=function(tab,R,lootN){let h=_geP(tab,R,lootN);if(tab==='vacio')h+=R('🕊️','Modo pasivo en los mapas abiertos','En el Valle y en los mundos del Capítulo 2 hay un botón arriba a la derecha: ⚔️ Normal (los monstruos te persiguen y te retan) o 🕊️ Pasivo (no te buscan pelea; acércate a un grupo y toca ⚔️ Pelear cuando tú quieras). Si huyes de una pelea o cierras la tarjeta, nadie te reta durante 10 segundos.');return h}}
+{const _geP=guideExtra;guideExtra=function(tab,R,lootN){let h=_geP(tab,R,lootN);if(tab==='vacio')h+=R('🕊️','Modo pasivo en los mapas abiertos','En el Valle y en los mundos abiertos hay un botón arriba a la derecha: ⚔️ Normal (los monstruos te persiguen y te retan) o 🕊️ Pasivo (no te buscan pelea; acércate a un grupo y toca ⚔️ Pelear cuando tú quieras). Si huyes de una pelea o cierras la tarjeta, nadie te reta durante 10 segundos.');return h}}
 NEWS.unshift(['2026-12-01','🕊️ Modo pasivo',['En el Valle y los mundos abiertos: botón 🕊️ Pasivo para que los monstruos no te busquen pelea; tú eliges a quién retar con ⚔️ Pelear.','Si huyes (o cierras la tarjeta), ningún grupo te reta durante 10 segundos y el grupo del que huiste deja de perseguirte un rato. Se acabó el spam de “Muy difícil”.','En 🎒 Equipación ahora también puedes ocultar el 🎅 gorro navideño y la 🧣 bufanda del barrio.']]);
+
+/* ===== Retrato real de cada NPC al platicar (ya no sale un sujeto neutro) ===== */
+function npcAll(){const L=[];const add=a=>{(a||[]).forEach(n=>{if(n&&n.L)L.push(n)})};try{add(VNPC);add(typeof VLNPC!=='undefined'?VLNPC:[]);for(const k in TOWNS)add(TOWNS[k].npcs);for(const k in INTD)add(INTD[k].npc);for(const k in OWD)add(OWD[k].npcs)}catch(_){}return L}
+function npcLook(id,name){const L=npcAll();let n=id&&L.find(x=>x.id===id);if(!n&&name)n=L.find(x=>x.n===name);if(!n&&id){const b=String(id).replace(/_(i|s|x|v|p)$/,'');n=L.find(x=>x.id===b)}if(n)return n.L;
+ if(!name&&!id)return null;let h=0;for(const ch of String(id||name))h=(h*31+ch.charCodeAt(0))>>>0;return{skin:h%5,shirt:(h>>3)%8,hair:(h>>6)%6,hcol:(h>>9)%6,acc:['none','gorra','lentes','none'][(h>>12)%4],sex:(h>>14)%2,pants:(h>>15)%8}}
+function npcFaceHtml(id,name,ic){const L=npcLook(id,name);if(!L)return '<div style="font-size:46px;display:grid;place-items:center;height:100%">'+ic+'</div>';const cid='nf'+Math.random().toString(36).slice(2,8);
+ setTimeout(()=>{const cv=document.getElementById(cid);if(!cv)return;const g=cv.getContext('2d');const t0=performance.now();const f=()=>{if(!cv.isConnected)return;g.clearRect(0,0,160,160);try{drawChar(g,80,226,3.6,L,(performance.now()-t0)/1000,0,1,'',0)}catch(_){}requestAnimationFrame(f)};f()},0);
+ return '<canvas id="'+cid+'" width="160" height="160" style="width:100%;height:100%"></canvas>'}
+{const _vt=vnTalk;vnTalk=function(o){try{if(o&&(!o.L||!Object.keys(o.L).length)&&o.name){const L=npcLook(o.id,o.name);if(L)o=Object.assign({},o,{L})}}catch(_){}return _vt(o)}}
+
+// cada compra nueva sube al comprador al primer lugar del cartel (“🆕 Último”)
+{const _bt=buyThanks;buyThanks=function(what){_bt.apply(this,arguments);try{if(isMe()||!registered||!uid||!S.name)return;setTimeout(async()=>{try{await setDoc(doc(db,'gracias',uid),{n:S.name,t:serverTimestamp()});try{localStorage.setItem('oc_gr_'+uid,S.name)}catch(_){}grLoad(1)}catch(_){}},4000)}catch(_){}}}
+
+/* ===== Mazmorras en GRUPO (hasta 4): el líder invita a varios, sala de espera y todos entran juntos ===== */
+const COOPMAX=4;
+function coopK(k){return (!k||k===1)?'':String(k)}
+const coopUK=k=>k===1?'gu':'g'+k+'u',coopNK=k=>k===1?'gn':'g'+k+'n',coopLK=k=>k===1?'gl':'g'+k+'l';
+function coopAliveO(o,left){return o&&o.x!==undefined&&!o.down&&!left&&Date.now()-(o.t||0)<4000}
+// compañeros vivos (solo el líder los usa para la lógica)
+function coopMates(){const d=DG,n=d&&d.net;if(!n||n.mode!=='coop'||n.role!=='h')return[];const L=[];if(n.o){n.o.k=1;if(coopAliveO(n.o,n.gleft))L.push(n.o)}[2,3].forEach(k=>{const o=n['m'+k];if(o){o.k=k;if(coopAliveO(o,n['gl'+k]))L.push(o)}});return L}
+// todos los demás jugadores de la sala (para dibujarlos y alumbrarlos)
+function coopAll(){const d=DG,n=d&&d.net;if(!n||n.mode!=='coop')return[];const L=[];if(n.o&&n.o.x!==undefined)L.push(n.o);if(n.role==='h'){[2,3].forEach(k=>{const o=n['m'+k];if(o&&o.x!==undefined&&!n['gl'+k])L.push(o)})}else Object.values(n.peers||{}).forEach(o=>{if(o&&o.x!==undefined&&Date.now()-(o.t||0)<5000)L.push(o)});return L}
+function pmMinD(x,y){let b=1e9;coopMates().forEach(o=>{b=Math.min(b,Math.hypot(x-o.x,y-o.y))});return b}
+function pmSw(x,y){return coopMates().some(o=>o.sw&&!o._psw&&Math.hypot(x-o.x,y-o.y)<140)}
+function pmSwUpd(){coopMates().forEach(o=>{o._psw=!!o.sw})}
+// dibujar a los compañeros extra (el 1º ya lo dibuja el juego)
+function coopDrawX(g,t){const d=DG,n=d&&d.net;if(!n||n.mode!=='coop')return;const L=n.role==='h'?[2,3].map(k=>!n['gl'+k]&&n['m'+k]).filter(Boolean):Object.values(n.peers||{});
+ L.forEach(o=>{if(!o||o.x===undefined||Date.now()-(o.t||0)>5000)return;const q=o.sm&&o.sm.x!==undefined?o.sm:o;drawOther(g,Object.assign({},o,{x:q.x,y:q.y}),t)})}
+{const _nt=netTick;netTick=function(dt){const r=_nt.apply(this,arguments);try{const d=DG,n=d&&d.net;if(!n||n.mode!=='coop')return r;
+ if(n.role==='h'){[2,3].forEach(k=>{const o=n['m'+k];if(o)smoothRemote(o,dt,o.sm||(o.sm={}))});const M=coopMates();if(M.length>1||M.some(o=>o.k!==1)){
+   d.en.forEach(e=>{let b=d.p,bd=Math.hypot(e.x-d.p.x,e.y-d.p.y);M.forEach(o=>{const q=Math.hypot(e.x-o.x,e.y-o.y);if(q<bd){bd=q;b=o}});e.tg=b});
+   M.forEach(o=>{if(o.k===1)return;d.shots.forEach(s=>{if(!s.dead&&Math.hypot(s.x-o.x,s.y-o.y)<s.r+20){s.dead=1;Promise.resolve(rPush(netRef('gh'+coopK(o.k)),{d:Math.round(s.dmg)})).catch(()=>{})}})})}}
+ else Object.values(n.peers||{}).forEach(o=>smoothRemote(o,dt,o.sm||(o.sm={})))}catch(e){console.warn(e)}return r}}
+{const _cs=coopStart;coopStart=function(id,role,c){const r=_cs.apply(this,arguments);try{const d=DG,n=d&&d.net;if(!n||n.mode!=='coop')return r;
+ const N=1+[1,2,3].filter(k=>c[coopUK(k)]).length;n.N=N;
+ if(role==='h'){[2,3].forEach(k=>{n.subs.push(rOnValue(rRef(rdb,'coop/'+id+'/g'+k),x=>{const o=x.val();if(o)n['m'+k]=Object.assign(n['m'+k]||{k},o)}));
+   n.subs.push(rOnValue(rRef(rdb,'coop/'+id+'/gleft'+k),x=>{if(x.val()&&!n['gl'+k]){n['gl'+k]=1;toast((c[coopNK(k)]||'Un compañero')+' salió de la mazmorra')}}))});
+  // más jugadores = más vida para los monstruos (2: +60%, 3: +120%, 4: +180%)
+  if(N>2&&d.coopHp){const f=(1+.6*(N-1))/1.6;d.en.forEach(e=>{e.hp*=f;e.max*=f});d.coopHp*=f}
+  const names=[1,2,3].map(k=>c[coopNK(k)]).filter(Boolean);setTimeout(()=>{if(DG===d)msg('🏰 Grupo de '+N+': '+names.join(', '))},900)}
+ else{n.peers={};[1,2,3].forEach(k=>{if(k===n.k||!c[coopUK(k)])return;n.subs.push(rOnValue(rRef(rdb,'coop/'+id+'/g'+coopK(k)),x=>{const o=x.val();if(o)n.peers[k]=Object.assign(n.peers[k]||{k},o)}))})}}catch(e){console.warn(e)}return r}}
+// ---------- sala de espera ----------
+let CLOB=null;
+function coopLobbyClose(){if(CLOB){CLOB.un&&CLOB.un();clearTimeout(CLOB.tm);CLOB=null}}
+function coopRows(c){const row=(ic,nm,lv,me)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto"><span>'+ic+'</span><span><b>'+esc(nm||'?')+'</b>'+(me?' <span class="soft">(tú)</span>':'')+'</span><span class="soft" style="font-size:12px">Nv '+(lv||'?')+'</span></div>';
+ let h=row('👑',c.hn,c.hl,c.h===uid);[1,2,3].forEach(k=>{h+=c[coopUK(k)]?row('⚔️',c[coopNK(k)],c[coopLK(k)],c[coopUK(k)]===uid):'<div class="rrow soft" style="grid-template-columns:auto minmax(0,1fr)"><span>⬜</span><span>Lugar libre</span></div>'});return h}
+function coopHostLobby(id){coopLobbyClose();const D0={};CLOB={id,role:'h',c:null};
+ open('<span class="tag">🏰 MAZMORRA EN GRUPO · HASTA 4</span><h2 style="margin-top:8px" id="cl-t">Sala de espera</h2><p class="soft" style="font-size:13px">Tú eres el líder. Invita hasta 3 vecinos y entren juntos. El botín, la XP y las monedas se reparten <b>igual para todos</b>.</p><div class="rk" id="cl-m"><p class="soft">Cargando…</p></div>'
+  +'<div class="lbl" style="margin:6px 4px">➕ Invitar a vecinos cerca de ti</div><div class="rk" id="cl-i"></div><div class="row" style="gap:8px"><button class="btn alt" id="cl-x" style="flex:1">Cancelar</button><button class="btn" id="cl-go" style="flex:1" disabled>⚔️ ¡Entrar!</button></div>');
+ const inv=()=>{const el=$('#cl-i');if(!el)return;const L=[];OTH.forEach(o=>{if(o.uid&&o.uid!==uid)L.push(o)});L.sort((a,b)=>Math.hypot(a.rx-P.x,a.ry-P.y)-Math.hypot(b.rx-P.x,b.ry-P.y));
+  el.innerHTML=L.length?L.slice(0,8).map(o=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto"><span>'+esc(o.n||'Vecino')+' <span class="soft" style="font-size:12px">Nv '+(o.lv||'?')+'</span></span><button class="btn alt" data-u="'+o.uid+'" data-n="'+esc(o.n||'')+'" style="min-height:34px;padding:2px 12px"'+(D0[o.uid]?' disabled':'')+'>'+(D0[o.uid]?'Invitado':'Invitar')+'</button></div>').join(''):'<p class="soft" style="font-size:12.5px">No hay vecinos cerca. También puedes invitar desde el perfil de un amigo → 🏰 Mazmorra en equipo.</p>';
+  el.onclick=async e=>{const b=e.target.closest('[data-u]');if(!b||b.disabled)return;D0[b.dataset.u]=1;b.disabled=true;b.textContent='Invitado';try{await rSet(rRef(rdb,'inv/'+b.dataset.u+'/'+uid),{n:S.name,g:'coop',id,t:Date.now()});toast('🏰 Invitaste a '+b.dataset.n)}catch(_){}}};
+ inv();
+ CLOB.un=rOnValue(rRef(rdb,'coop/'+id),x=>{const c=x.val();if(!CLOB||CLOB.id!==id)return;if(!c){coopLobbyClose();return}CLOB.c=c;const m=$('#cl-m');if(m)m.innerHTML=coopRows(c);const n=[1,2,3].filter(k=>c[coopUK(k)]).length,b=$('#cl-go');if(b){b.disabled=!n;b.textContent='⚔️ ¡Entrar! ('+(n+1)+'/'+COOPMAX+')'}const t=$('#cl-t');if(t)t.textContent='🏰 '+(DUNG[c.d]?DUNG[c.d].n:'Mazmorra')});
+ CLOB.tm=setTimeout(()=>{if(CLOB&&CLOB.id===id&&CLOB.c&&![1,2,3].some(k=>CLOB.c[coopUK(k)])){rRemove(rRef(rdb,'coop/'+id)).catch(()=>{});coopLobbyClose();if($('#cl-m'))close();toast('Nadie entró a tu grupo')}},180000);
+ const cancel=()=>{rRemove(rRef(rdb,'coop/'+id)).catch(()=>{});coopLobbyClose();close()};$('#cl-x').onclick=cancel;{const x=SH.querySelector('.x');if(x)x.onclick=cancel}
+ $('#cl-go').onclick=async()=>{const c=CLOB&&CLOB.c;if(!c)return;{const D=DUNG[c.d],N=1+[1,2,3].filter(k=>c[coopUK(k)]).length;if(D&&D.raid&&N<raidMin()){toast('🌟 La raid necesita al menos '+raidMin()+' jugadores (van '+N+')');return}}coopLobbyClose();try{await rUpdate(rRef(rdb,'coop/'+id),{go:1})}catch(_){}close();coopStart(id,'h',c)}}
+function coopGuestLobby(id,k){coopLobbyClose();CLOB={id,role:'g',k};
+ open('<span class="tag">🏰 MAZMORRA EN GRUPO</span><h2 style="margin-top:8px" id="cl-t">Sala de espera</h2><p class="soft" style="font-size:13px">Esperando a que el líder empiece. El botín se reparte igual para todos.</p><div class="rk" id="cl-m"><p class="soft">Cargando…</p></div><button class="btn alt" id="cl-x" style="width:100%">Salir del grupo</button>');
+ const leave=()=>{rUpdate(rRef(rdb,'coop/'+id),{[coopUK(k)]:null,[coopNK(k)]:null,[coopLK(k)]:null,[(k===1?'g':'g'+k)+'pw']:null}).catch(()=>{});coopLobbyClose();close()};$('#cl-x').onclick=leave;{const x=SH.querySelector('.x');if(x)x.onclick=leave}
+ CLOB.un=rOnValue(rRef(rdb,'coop/'+id),x=>{const c=x.val();if(!CLOB||CLOB.id!==id)return;if(!c){coopLobbyClose();close();toast('El líder canceló el grupo');return}const m=$('#cl-m');if(m)m.innerHTML=coopRows(c);const t=$('#cl-t');if(t)t.textContent='🏰 '+(DUNG[c.d]?DUNG[c.d].n:'Mazmorra');
+  if(c.go){coopLobbyClose();close();coopStart(id,'g',Object.assign({},c,{_k:k}))}})}
+async function coopJoin(v){try{const s=await rGet(rRef(rdb,'coop/'+v.id));const c=s.val();if(!c||c.go){toast('Ese grupo ya entró o ya no está');return}const D=DUNG[c.d];if(D&&rp().lvl<D.lvl){toast('Necesitas nivel '+D.lvl+' para '+D.n);return}
+ for(const k of [1,2,3]){if(c[coopUK(k)]===uid){coopGuestLobby(v.id,k);return}}
+ for(const k of [1,2,3]){if(c[coopUK(k)])continue;try{await rUpdate(rRef(rdb,'coop/'+v.id),{[coopUK(k)]:uid,[coopNK(k)]:S.name,[coopLK(k)]:rp().lvl,[(k===1?'g':'g'+k)+'pw']:myPow()});coopGuestLobby(v.id,k);return}catch(_){}}
+ toast('Ese grupo ya está lleno (4 de 4)')}catch(e){toast('Ese grupo ya no está')}}
+{const _na=netAccept;netAccept=async function(v){if(v&&v.g==='coop'){if(DG){toast('Sal de la mazmorra primero');return}return coopJoin(v)}return _na.apply(this,arguments)}}
+openCoopPick=function(to,toName,only){const lv=rp().lvl;const L=DUNG.map((D,i)=>[D,i]).filter(([D])=>!D.duel&&(only?only(D):!D.field&&!D.raid));
+ open('<span class="tag">🏰 MAZMORRA EN GRUPO · HASTA 4</span><h2 style="margin-top:8px">¿A cuál van?</h2><p class="soft">Tú eres el líder. Después de elegir, invita hasta 3 vecinos. Entran juntos y el botín se reparte igual.</p><div class="rk" id="cp-l">'
+  +L.map(([D,i])=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto"><span><b>'+D.n+'</b> <span class="soft" style="font-size:12px">nivel '+D.lvl+'+ · ⚡ '+recPow(D.lvl||1,!!D.hard).toLocaleString('es-MX')+'</span></span><button class="btn" data-i="'+i+'" style="min-height:40px;padding:4px 14px"'+(lv<D.lvl?' disabled':'')+'>Ir</button></div>').join('')+'</div>');
+ $('#cp-l').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b||b.disabled)return;const D=DUNG[+b.dataset.i];if(D&&D.isla&&!islaOK()){toast('🏝️ Necesitas la expansión Turno de Noche');return}
+  const r=rPush(rRef(rdb,'coop'));await rSet(r,{h:uid,hn:S.name,hl:rp().lvl,pw:myPow(),d:+b.dataset.i,t:Date.now(),mx:COOPMAX});rOnDisconnect(r).remove().catch(()=>{});
+  if(to)try{await rSet(rRef(rdb,'inv/'+to+'/'+uid),{n:S.name,g:'coop',id:r.key,t:Date.now()});toast('🏰 Invitaste a '+toName)}catch(_){}
+  coopHostLobby(r.key)}};
+
+/* ===== El PODER decide: si tu poder (o el de tu grupo sumado) está muy por debajo del recomendado, pegas mucho menos y te pegan más.
+   Con 10% del poder recomendado es imposible ganar: hay que subir de nivel y equipo, o ir en grupo (el poder del grupo se suma). ===== */
+let PFREC=0;
+function powPen(R){if(!(R<1))return{dm:1,tk:1};return{dm:Math.max(.03,Math.pow(R,1.6)),tk:Math.min(6,Math.pow(Math.max(.05,R),-.9))}}
+function powPenApply(d,team,rec){if(!d||!d.st||!rec)return;const R=team/rec,P=powPen(R);d.pen={R,team,rec,dm:P.dm,tk:P.tk};if(P.dm>=1)return;d.st.dmg*=P.dm;
+ setTimeout(()=>{if(DG===d)toast(R<.35?'⛔ Poder '+Math.round(team).toLocaleString('es-MX')+' de '+Math.round(rec).toLocaleString('es-MX')+': aquí casi no les haces daño. Sube de nivel y equipo, o ven en grupo':'⚠️ Tu poder es '+Math.round(R*100)+'% del recomendado: pegas '+Math.round(P.dm*100)+'% y te pegan +'+Math.round((P.tk-1)*100)+'%')},2200)}
+function dRec(D){if(!D)return 0;if(D.field&&PFREC)return PFREC;if(D.recP)return D.recP;return D.lvl?recPow(D.lvl,!!D.hard):0}
+{const _sr=startRun;startRun=function(D){const pf=PFREC;const r=_sr.apply(this,arguments);try{const d=DG;if(d&&d.D===D&&!d.pen&&D&&!D.duel&&!D.pb&&!D.gather&&!D.tower&&!D.waves&&!COOPING){const rec=D.field&&pf?pf:dRec(D);if(rec)powPenApply(d,myPow(),rec)}}catch(e){console.warn(e)}PFREC=0;return r}}
+{const _cs=coopStart;coopStart=function(id,role,c){const r=_cs.apply(this,arguments);try{const d=DG;if(d&&!d.pen){const team=(+c.pw||0)+[1,2,3].reduce((a,k)=>a+(+c[(k===1?'g':'g'+k)+'pw']||0),0)||myPow();const rec=dRec(d.D);if(rec)powPenApply(d,team,rec)}}catch(e){console.warn(e)}return r}}
+{const _hp=hurtPlayer;hurtPlayer=function(v){const d=DG;if(d&&d.pen&&d.pen.tk>1)v*=d.pen.tk;return _hp.call(this,v)}}
+{const _nh=netHurt;netHurt=function(v){const d=DG;if(d&&d.pen&&d.pen.tk>1&&d.net&&d.net.mode==='coop')v*=d.pen.tk;return _nh.call(this,v)}}
+
+/* ===== Golpe visible contra los bravucones de la ciudad ===== */
+let CSW=null;
+function cswDraw(c){if(!CSW||mode!=='city')return;CSW.t-=1/60;if(CSW.t<=0){CSW=null;return}const wk=rp().weap,w=WEAP[wk]||WEAP.escoba,face=Math.atan2(CSW.y-(P.y-30),CSW.x-P.x),k=1-CSW.t/.22;
+ c.save();c.translate(P.x,P.y-30);if(w[6]==='r'){c.translate(Math.cos(face)*22,Math.sin(face)*22);try{drawWIcon(c,wk,0,0,.8)}catch(_){}}else{c.rotate(face-1+k*2.2);c.fillStyle=w[5];c.beginPath();c.roundRect(12,-4,Math.min(70,w[4]*.5),8,4);c.fill();c.fillStyle='#5a3a2a';c.fillRect(4,-5,12,10)}c.restore();
+ c.strokeStyle='rgba(255,255,255,'+(CSW.t/.22*.75)+')';c.lineWidth=8;c.beginPath();c.arc(P.x,P.y-30,Math.min(80,(w[4]||60)*.6),face-1.1,face+1.1);c.stroke();
+ if(k<.4){c.fillStyle='rgba(255,230,120,'+(1-k*2.5)+')';c.beginPath();c.arc(CSW.x,CSW.y,14+k*30,0,7);c.fill()}}
+{const _te=trailEnts;trailEnts=function(c,ents){_te(c,ents);if(CSW&&mode==='city')ents.push([P.y+2,()=>cswDraw(c)])}}
+
+/* =====================================================================
+   🕯️ LAS POSADAS DEL VACÍO: LA ESTRELLA ROBADA (actualización de diciembre)
+   - La noche en que el Vecino 0 se fue en paz, alguien se robó la estrella del árbol de la Plaza Navideña.
+   - La historia "La Estrella Robada" (Mika) lleva a Pueblo Esperanza y a los mundos: cada jefe guarda un pedazo (4).
+   - El ladrón, El Apagador, guarda el corazón de la estrella: RAID en grupo (2 a 4) desde la Plaza Navideña.
+   - Del 16 al 24 de diciembre: 9 posadas en la plaza con Doña Rosa (piñata, aguinaldo y una vela por noche).
+   - Todo diciembre: misiones de nieve con Copito el duende.
+   - El Capítulo 2 llega en enero (se anuncia al final).
+   ===================================================================== */
+const UPN='Las Posadas del Vacío',UPN2='La Estrella Robada';
+function starBack(){try{return !!x3().rd}catch(_){return false}}
+function starPieces(){return ['valle','hundida','montana','trono'].filter(w=>{try{return wdDone(w)}catch(_){return false}}).length}
+// ---------- la historia con la estrella ----------
+(()=>{const A=ARCS.cap2;if(!A)return;A.n=UPN2;A.ic='⭐';const C=A.ch;
+ C[0].talk=['¡¿Viste eso?! El Vecino 0 se fue en paz… pero esa misma noche pasó algo feo.','Alguien se robó la ESTRELLA del árbol de la 🎄 Plaza Navideña. Sin ella el árbol no prende… y la Navidad se apaga.','Dejó huellas moradas que salen de la ciudad, rumbo a un pueblo que se llama Esperanza. Yo voy. Tú vienes.','Primero comida para el viaje: cocina 3 platillos.'];
+ C[1].talk=['Así que te vas a Esperanza… Yo nací ahí, ¿sabías? Cada diciembre hacían nueve posadas, con piñata y ponche.','Pregunta por Doña Rosa. Si alguien vio pasar al ladrón de la estrella, es ella.','Toma el camión en la 🚌 parada de la plaza.'];
+ C[1].end=['¿Rosa sigue igual de enojona? Je. Me alegra.','¿Dice que el ladrón pasó por el pueblo con un costal brillante? Entonces vas bien. Ayúdala: ese pueblo me cuidó cuando era niño.'];
+ C[2].talk=['¡Llegamos! Doña Rosa dice que el ladrón se llama El Apagador: apaga todo lo que brilla.','Rompió la estrella en pedazos y se los dio a sus jefes para esconderlos. El primero está en el Valle de los Ecos.','Entra desde la 🚌 parada → Pueblo Esperanza → Valle de los Ecos.'];
+ C[2].end=['¡Volvieron las voces al pueblo… y mira! El Rey Sin Voz tenía el primer ⭐ pedazo de la estrella (1/4).','Antes de caer dijo algo: “mi reina ya despertó”.'];
+ C[3].talk=['Mijo… desde que volviste, los peces del muelle traen cosas raras en la panza.','Papelitos mojados. Mensajes. Y uno trae brillitos dorados… como de estrella.','Pesca 5 y tráeme lo que encuentres.'];
+ C[3].end=['“Ayuda. Seguimos aquí. Ciudad Hundida. Un pedazo de luz cayó al agua.” …Ay, Dios.','Hay gente atrapada bajo el agua, y otro pedazo de la estrella. Dile a Mika.'];
+ C[4].end=['Salieron todos y ahora viven en Esperanza. Y la Alcaldesa soltó el segundo ⭐ pedazo (2/4).','Dijo lo mismo que el Rey: “la reina ya despertó”. Esto me da escalofríos.'];
+ C[5].end=['¡El radar marca dos señales! Un pedazo de estrella en la Montaña Rota… y algo enorme junto a él.','Pero el radar se fundió. Necesito piezas… y no son gratis.'];
+ C[7].end=['El Titán se despertó, se puso de nuestro lado y te dio el tercer ⭐ pedazo (3/4).','Detrás de la montaña hay un trono. Y alguien sentado en él tiene el último pedazo.'];
+ C[8].talk=['Aprendí algo: el Vacío odia los lugares donde alguien cuida a otro. Por eso la estrella brillaba tanto: la prendíamos entre todos.','Antes de la última pelea, quiero que la ciudad esté llena de cariño. Empieza por tu mascota.','Cuídala 3 veces.'];
+ C[9].talk=['La Reina del Vacío tiene el último pedazo. Ella mandó a El Apagador a robar la estrella.','Es mucho más fuerte que todo lo que has visto. Ve en grupo: invita amigos desde su perfil → 🏰 Mazmorra en equipo (hasta 4).','¡Por Esperanza, por la ciudad y por la Navidad!'];
+ C[9].end=['…Lo logramos. La Reina se deshizo en luz y soltó el cuarto ⭐ pedazo (4/4).','Pero los pedazos no prenden solos: les falta el CORAZÓN de la estrella. Lo tiene El Apagador…','Y lo vieron escondido junto al árbol de la 🎄 Plaza Navideña. Solo no se puede: junta a tu grupo.'];
+ C.push({lvl:74,wk:4,talk:['El Apagador está junto al árbol de la plaza, apagando los foquitos uno por uno.','Es una RAID: se pelea en grupo de 2 a 4 vecinos y el botín se reparte igual para todos.','Junta tu grupo en la 🎄 Plaza Navideña (o en Más → 🌀 Mundos) y devuélvanle su corazón a la estrella.'],
+  obj:{t:'raid',txt:'Derrota a El Apagador en grupo (raid de la 🎄 Plaza Navideña)'},
+  end:['¡LA ESTRELLA VOLVIÓ AL ÁRBOL! Mira cómo brilla la plaza.','Gracias, vecino. Esta Navidad es tuya.','…Oye. Entre los pedazos venía una carta. Dice: “Esto apenas empieza. Nos vemos en enero. — V0”.','🔜 Capítulo 2: llega en enero.'],xp:3200,c:2600})})();
+{const _ox=objX;objX=function(o){if(o&&o.t==='raid')return starBack();return _ox(o)}}
+{const _vt3=vnTargets;vnTargets=function(){const r=_vt3();try{const q=curQ();if(q&&!q.ok&&!chNeed(q.a,q.i)){const o=ARCS[q.a].ch[q.i].obj;if(o.t==='raid'&&!objDone(o))return[[XPZ.x,XPZ.y+40]]}}catch(_){}return r}}
+{const _ms2=msObj;msObj=function(q){const o=ARCS[q.a].ch[q.i].obj;if(o&&o.t==='raid'&&!q.ok&&!chNeed(q.a,q.i))return '🌟 '+o.txt+(objDone(o)?' ✅ — regresa con '+VN(chGiver(q.a,q.i)).n:'<br>📍 '+(isXmas()?'🎄 Plaza Navideña':'Más → 🌀 Mundos')+' · grupo de 2 a 4');return _ms2(q)}}
+ACH.forEach(a=>{if(a[0]==='s_c2'){a[1]='Leyenda de la Navidad';a[2]='Termina la historia '+UPN2+' (devuelve la estrella al árbol)';a[4]='👑 Leyenda de la Navidad'}});
+// ---------- 🌟 RAID: EL APAGADOR ----------
+function raidMin(){const v=+(LV().raidMin||0);return v>=1&&v<=4?v:2}
+if(EN.devorador){EN.apagador=Object.assign({},EN.devorador,{n:'El Apagador',hp:260000,dmg:105,col:'#3a2f4a',xp:26000,drop:[['corona_v',2],['sello',2],['gema',2]],boss:1,r:64,minion:'eco_t'});}
+MONX.apagador=function(g,c,d,t){const fl=Math.sin(t*9)>.2;
+ g.fillStyle='#1c1426';g.beginPath();g.moveTo(-26,22);g.quadraticCurveTo(-30,-6,-14,-22);g.lineTo(14,-22);g.quadraticCurveTo(30,-6,26,22);g.closePath();g.fill();// capa
+ g.fillStyle='#2a2036';g.beginPath();g.moveTo(-12,-22);g.lineTo(12,-22);g.lineTo(8,-8);g.lineTo(-8,-8);g.closePath();g.fill();
+ // cabeza: pantalla de lámpara vieja con un solo ojo
+ g.fillStyle='#4a3a2a';g.fillRect(-1.5,-30,3,8);g.fillStyle='#b89a6a';g.beginPath();g.moveTo(-10,-30);g.lineTo(10,-30);g.lineTo(16,-46);g.lineTo(-16,-46);g.closePath();g.fill();g.strokeStyle='#7a6440';g.lineWidth=1.2;for(let i=-12;i<=12;i+=6){g.beginPath();g.moveTo(i*.7,-30);g.lineTo(i,-46);g.stroke()}
+ g.fillStyle='#0a0710';g.beginPath();g.ellipse(0,-34,7,4,0,0,7);g.fill();g.save();g.shadowColor='#ffd84d';g.shadowBlur=10;g.fillStyle=fl?'#ffd84d':'#7a6420';g.beginPath();g.arc(0,-34,2.6,0,7);g.fill();g.restore();
+ // foquitos navideños enredados (algunos apagados)
+ const cols=['#ff4f4f','#5fe0b5','#59a7ff','#ffc94d','#ff4fd8'];g.strokeStyle='#2f3a2f';g.lineWidth=1.4;g.beginPath();for(let i=0;i<=8;i++){const x=-24+i*6,y=-4+Math.sin(i*1.3)*6+i*1.2;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+ for(let i=0;i<8;i++){const x=-21+i*6,y=-1+Math.sin((i+.5)*1.3)*6+i*1.2,on=((i+Math.floor(t*3))%3)!==0;g.fillStyle=on?cols[i%5]:'#3a3a3a';g.beginPath();g.ellipse(x,y+3,2,3,0,0,7);g.fill()}
+ // costal con la luz de la estrella
+ g.fillStyle='#6a4a2a';g.beginPath();g.ellipse(22,8,10,12,.3,0,7);g.fill();g.save();g.globalAlpha=.6+.3*Math.sin(t*4);g.fillStyle='#ffe98a';g.beginPath();g.arc(22,-3,5,0,7);g.fill();g.restore();
+ g.strokeStyle='#1c1426';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(-16,-12);g.lineTo(-30,2+Math.sin(t*5)*3);g.moveTo(16,-12);g.lineTo(20,-2);g.stroke();g.lineCap='butt'};
+const RAIDD={id:'raid_apagador',n:'🌟 Raid: El Apagador',lvl:70,en:['eco_t','olvidado_t'],boss:'apagador',field:1,bossArena:1,raid:1,fe:['apagador','eco_t','eco_t'],arena:'trono',floor:['#1a1a2e','#20203a'],wall:'#0a0a18',light:'255,220,120',coins:[300,600],noRewardDung:1,
+ get recP(){return Math.round(recPow(70)*2)}};
+if(EN.apagador)DUNG.push(RAIDD);
+{const _sr=startRun;startRun=function(D){if(D&&D.raid){if(!COOPING&&!PRVF()){openRaid();return}try{OWF=null}catch(_){}}return _sr.apply(this,arguments)}}
+function openRaid(){const lv=rp().lvl,ok=lv>=RAIDD.lvl||PRV(),rd=x3(),today=rd.rdd===DAYN(),n=rd.rdn|0;
+ open('<span class="tag" style="background:#ffd84d;color:#1c1328">🌟 RAID · GRUPO DE '+raidMin()+' A 4</span><h2 style="margin-top:8px">El Apagador</h2><canvas id="rd-c" width="200" height="170" style="display:block;margin:0 auto;width:150px;height:128px"></canvas>'
+  +'<p style="font-size:14px">Robó la estrella del árbol y apaga todo lo que brilla. Guarda el <b>corazón de la estrella</b>. Solo un grupo puede vencerlo.</p>'
+  +'<div class="rk" style="font-size:13.5px">🔒 Nivel '+RAIDD.lvl+'+ · ⚡ Poder del grupo recomendado: <b>'+RAIDD.recP.toLocaleString('es-MX')+'</b> (se suma el de todos)<br>🎁 Botín repartido <b>igual para todos</b> · premio completo 1 vez al día'+(today?' (✅ ya lo ganaste hoy)':'')+'<br>🏆 Primera vez: título <b>🌟 Guardián de la Estrella</b> y la estrella vuelve a tu árbol'+(n?'<br>Raids ganadas: '+n:'')+'</div>'
+  +'<button class="btn" id="rd-go" style="width:100%"'+(ok?'':' disabled')+'>'+(ok?'🏰 Armar grupo e invitar':'🔒 Necesitas nivel '+RAIDD.lvl)+'</button>');
+ try{const g=$('#rd-c').getContext('2d');monDraw(g,{k:'apagador',x:100,y:120,r:40,t:1,hit:0},EN.apagador,1,0)}catch(_){}
+ $('#rd-go').onclick=()=>{if(!ok)return;openCoopPick(null,'',D=>D.raid)}}
+{const _er=endRun;endRun=function(why){const d=DG;const r=_er.apply(this,arguments);try{if(d&&d.D&&d.D.raid&&why==='win'){const g=x3(),first=!g.rd,full=g.rdd!==DAYN();g.rd=1;g.rdn=(g.rdn|0)+1;
+  if(full){g.rdd=DAYN();const c=earnR(2500,1);addXP(40000,1);S.loot=Object.assign({},S.loot||{});S.loot.gema=(S.loot.gema|0)+3;S.loot.corona_v=(S.loot.corona_v|0)+3;scheduleSave();
+   setTimeout(()=>open('<div style="text-align:center"><div style="font-size:60px">🌟</div><h2>¡Vencieron a El Apagador!</h2><p>'+(first?'¡La estrella volvió a tu árbol de la plaza! Ganaste el título <b>🌟 Guardián de la Estrella</b>.<br>':'')+'Premio de la raid (igual para todo el grupo):<br><b>+'+c.toLocaleString('es-MX')+' monedas · +40,000 XP · +3 gemas · +3 Astillas de corona</b></p><p class="soft" style="font-size:12px">El premio completo se gana 1 vez al día.</p></div>'),1800)}
+  else{scheduleSave();setTimeout(()=>toast('🌟 ¡Raid ganada! El premio completo ya lo ganaste hoy; mañana otra vez'),1800)}}}catch(e){console.warn(e)}return r}}
+ACH.push(['raid1','Guardián de la Estrella','Gana la raid de El Apagador en grupo',s=>starBack(),'🌟 Guardián de la Estrella']);
+// la raid también se ve en los mundos
+{const _ow=openWorlds;openWorlds=function(){const r=_ow.apply(this,arguments);try{const m=$('#sheet');if(m&&!$('#rd-card')){const d=document.createElement('div');d.id='rd-card';d.className='rk';d.style.cssText='border:2px solid #ffd84d;cursor:pointer';d.innerHTML='<b>🌟 Raid: El Apagador</b> <span class="soft" style="font-size:12px">Nivel '+RAIDD.lvl+'+ · grupo de '+raidMin()+' a 4</span><div class="soft" style="font-size:12.5px">El ladrón de la estrella. Botín repartido igual para todos. Toca para armar tu grupo.</div>';d.onclick=openRaid;m.append(d)}}catch(_){}return r}}
+// ---------- la plaza navideña: El Apagador (raid), Doña Rosa (posadas) y Copito (misiones de nieve) ----------
+const XRD={x:()=>XPZ.x+120,y:()=>XPZ.ty-20},XRS={x:()=>XPZ.x+150,y:()=>XPZ.y+40},XCP={x:()=>XPZ.x-150,y:()=>XPZ.y+40},XPN={x:()=>XPZ.x+150,y:()=>XPZ.y-25};
+const ROSA_L={skin:2,shirt:5,hair:5,hcol:4,acc:'lentes',sex:1,pants:2},COPI_L={skin:1,shirt:6,hair:0,hcol:0,acc:'gorro_duende',sex:0,pants:6};
+function posDay(){if(window.__posDay!==undefined)return window.__posDay;const d=new Date(Date.now()-6*3600e3);return d.getUTCMonth()===11?d.getUTCDate():0}
+function posN(){const d=posDay();return d>=16&&d<=24?d-15:0}// 1..9
+const PSL=['Primera posada: ¡pidamos posada! Cada vela que prendemos le marca el camino de regreso a los pedazos de la estrella.','Segunda noche. Dicen que El Apagador odia los villancicos. Canten fuerte.','Tercera. En Esperanza nadie se quedaba sin aguinaldo, y aquí tampoco.','Cuarta. Mi abuela decía: una piñata rota es un mal que se va.','Quinta posada. Ya casi se ve el camino de luz desde el pueblo hasta la plaza.','Sexta. El ponche lleva tejocote, guayaba y caña. Y cariño, mucho cariño.','Séptima. Los niños ya se saben la letanía de memoria. ¡Ni yo!','Octava. Mañana es la última… y la más bonita.','¡Nochebuena! La última vela. Que esta luz llegue hasta el corazón de la estrella. ¡Feliz Navidad, vecino!'];
+function posLeft(){const g=x3();return g.pnd===DAYN()?0:1}
+function posDraw(c){if(!posN()&&!(posDay()>=1&&posDay()<16))return;const x=XRS.x(),y=XRS.y();drawChar(c,x,y,1,ROSA_L,T,0,-1,'Doña Rosa',0);
+ if(posN()&&posLeft()){const px=XPN.x(),py=XPN.y(),sw=Math.sin(T*2)*.15+(PNY.hit>0?Math.sin(T*60)*.3:0);c.save();c.strokeStyle='#ddd';c.lineWidth=1.5;c.beginPath();c.moveTo(px,py-70);c.lineTo(px,py-40);c.stroke();c.translate(px,py-24);c.rotate(sw);
+  const cols=['#ff4f4f','#ffc94d','#59a7ff','#ff4fd8','#5fe0b5','#ff9f1c','#b37bff'];c.fillStyle='#ffd84d';c.beginPath();c.arc(0,0,14,0,7);c.fill();for(let i=0;i<7;i++){const a=i/7*6.283-1.57;c.fillStyle=cols[i];c.beginPath();c.moveTo(Math.cos(a-.25)*12,Math.sin(a-.25)*12);c.lineTo(Math.cos(a)*34,Math.sin(a)*34);c.lineTo(Math.cos(a+.25)*12,Math.sin(a+.25)*12);c.closePath();c.fill();c.fillStyle='#fff';c.beginPath();c.arc(Math.cos(a)*34,Math.sin(a)*34,2.4,0,7);c.fill()}
+  c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(-4,-4,5,0,7);c.fill();c.restore();
+  const k=PNY.h/12;if(k>0){c.fillStyle='rgba(0,0,0,.5)';c.fillRect(px-30,py+20,60,7);c.fillStyle='#ffc94d';c.fillRect(px-30,py+20,60*k,7)}}
+ c.font='15px sans-serif';c.textAlign='center';c.fillText(posN()?(posLeft()?'🕯️':'✅'):'📅',x,y-92+Math.sin(T*3)*3)}
+const PNY={h:0,cd:0,hit:0};
+function posAct(){const n=posN(),x=XRS.x(),y=XRS.y();if(!n){if(posDay()>=1&&posDay()<16&&Math.hypot(P.x-x,P.y-y)<80)return{id:'pos0',label:'💬 Doña Rosa: posadas del 16 al 24',fn:()=>vnTalk({name:'Doña Rosa',L:ROSA_L,tag:'🕯️ '+UPN.toUpperCase(),lines:['¡Vecino! Del 16 al 24 de diciembre haremos aquí las nueve posadas, como en Esperanza.','Cada noche: piñata, aguinaldo y una vela. Junta las 9 velas y te regalo mi Farol de posada.','Faltan '+(16-posDay())+' días. ¡No me falles!']})};return null}
+ if(!posLeft()){if(Math.hypot(P.x-x,P.y-y)<80)return{id:'pos1',label:'💬 Doña Rosa',fn:()=>vnTalk({name:'Doña Rosa',L:ROSA_L,tag:'🕯️ POSADA '+n+' DE 9',lines:['Ya rompiste la piñata de hoy. Mañana hay otra posada.','Llevas '+(x3().pv9|0)+' de 9 velas.']})};return null}
+ const px=XPN.x(),py=XPN.y();if(Math.hypot(P.x-px,P.y-py)<95)return{id:'pny',label:'🪅 Mantén: ¡dale a la piñata! (posada '+n+'/9)',hold:dt=>{PNY.cd-=dt;PNY.hit=Math.max(0,PNY.hit-dt);if(PNY.cd>0)return;PNY.cd=.28;PNY.h++;PNY.hit=.15;CSW={t:.22,x:px,y:py-24};snd(240+Math.random()*120,.06,'square',.04);burst(px,py-24,['#ff4f4f','#ffc94d','#59a7ff'][PNY.h%3]);
+  if(PNY.h>=12){PNY.h=0;posWin(n)}}};
+ if(Math.hypot(P.x-x,P.y-y)<80)return{id:'pos2',label:'💬 Doña Rosa: posada de hoy',fn:()=>vnTalk({name:'Doña Rosa',L:ROSA_L,tag:'🕯️ POSADA '+n+' DE 9',lines:[PSL[n-1],'Ándale, rómpeme esa piñata (está colgada aquí junto). ¡Dale, dale, dale!']})};return null}
+function posWin(n){const g=x3();if(g.pnd===DAYN())return;g.pnd=DAYN();g.pv9=Math.min(9,(g.pv9|0)+1);S.loot=Object.assign({},S.loot||{});S.loot.golosina=(S.loot.golosina|0)+5;const c=earnR(lvC(180),1),xp=lvX(300);addXP(xp,1);
+ for(let i=0;i<30;i++)burst(XPN.x()+(Math.random()-.5)*60,XPN.y()-20,['#ff4f4f','#ffc94d','#59a7ff','#ff4fd8','#5fe0b5'][i%5]);snd(660,.15);setTimeout(()=>snd(880,.2),150);
+ let ex='';if(g.pv9>=9&&!has('farol_p')){S.owned=S.owned.concat(['farol_p']);ex='<br>🏮 ¡Juntaste las 9 velas! Te ganaste el <b>Farol de posada</b> (accesorio exclusivo) y el título <b>🕯️ Peregrino</b>.'}scheduleSave();
+ vnTalk({name:'Doña Rosa',L:ROSA_L,tag:'🕯️ POSADA '+n+' DE 9',lines:['¡Eso! ¡Se rompió! Llueven dulces.',PSL[n-1]],foot:'Aguinaldo: +'+c+' monedas · +'+xp.toLocaleString('es-MX')+' XP · 5 golosinas · 🕯️ vela '+g.pv9+'/9',after:()=>{if(ex)open('<div style="text-align:center"><div style="font-size:60px">🏮</div><p style="font-size:15px">'+ex+'</p></div>')}})}
+ACH.push(['posadas9','Peregrino','Junta las 9 velas de las posadas (16 al 24 de diciembre)',s=>(x3().pv9|0)>=9,'🕯️ Peregrino']);
+// ---------- ❄️ misiones de nieve con Copito el duende ----------
+let SNP=null;function snPiles(){if(SNP)return SNP;SNP=[];let s=91;const R=()=>{s=(s*1103515245+12345)>>>0;return s/4294967296};for(let i=0;i<60&&SNP.length<14;i++){const a=R()*6.283,r=350+R()*1100;let x=CX+Math.cos(a)*r,y=CY+Math.sin(a)*r*.8;if(!okPos(x,y))continue;if(SNP.some(p=>Math.hypot(p[0]-x,p[1]-y)<220))continue;if(Math.hypot(x-XPZ.x,y-XPZ.y)<260)continue;SNP.push([x,y])}return SNP}
+const SNK=[['regalos','🎁 Regalos perdidos en la nieve','El Apagador tiró regalos al pasar y la nieve los tapó. Hay 5 escondidos en los montones de nieve de la ciudad: escarba hasta encontrarlos.'],
+ ['muneco','⛄ Muñeco para la plaza','Los niños quieren un muñeco de nieve nuevo. Junta 3 bolas de nieve de los montones de la ciudad y ármalo en la plaza (marca ⛄).'],
+ ['choco','☕ Chocolate para los niños','¡Hace mucho frío! Te doy 3 chocolates calientes: dáselos a los niños que juegan en la plaza.']];
+function snS(){const g=x3();if(!g.sn||g.sn.d!==DAYN())g.sn={d:DAYN(),k:SNK[DAYN()%3][0],on:0,got:[],n:0,done:0};return g.sn}
+function snMission(){return SNK.find(k=>k[0]===snS().k)}
+function snGiftAt(i){const n=snPiles().length,d=DAYN();const idx=[...Array(n).keys()].sort((a,b)=>(((a+1)*2654435761+d*40503)>>>0)%1009-(((b+1)*2654435761+d*40503)>>>0)%1009).slice(0,5);return idx.includes(i)}
+function snPileOn(i){const s=snS();return s.on&&!s.done&&(s.k==='regalos'||s.k==='muneco')&&!s.got.includes(i)}
+const SNM={x:()=>XPZ.x-40,y:()=>XPZ.y+150};
+function snDraw(c,ents){if(!isXmas()||mode!=='city'||twnCur())return;const s=snS();
+ snPiles().forEach(([x,y],i)=>{if(!snPileOn(i)||!vis(x,y))return;ents.push([y,()=>{c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.ellipse(x,y+3,30,8,0,0,7);c.fill();c.fillStyle='#f2f7ff';c.beginPath();c.ellipse(x,y-6,28,14,0,Math.PI,0);c.fill();c.beginPath();c.arc(x-10,y-14,12,0,7);c.arc(x+8,y-16,14,0,7);c.fill();c.fillStyle='rgba(180,200,230,.6)';c.beginPath();c.arc(x+12,y-12,5,0,7);c.fill();
+  const tw=(Math.sin(T*4+i)+1)/2;c.fillStyle='rgba(255,255,255,'+tw+')';c.font='12px sans-serif';c.textAlign='center';c.fillText('✨',x+16,y-30)}])});
+ if(s.on&&!s.done&&s.k==='muneco'){const x=SNM.x(),y=SNM.y();if(vis(x,y))ents.push([y,()=>{c.strokeStyle='#ffc94d';c.lineWidth=3;c.setLineDash([6,5]);c.beginPath();c.ellipse(x,y,26,10,0,0,7);c.stroke();c.setLineDash([]);c.font='22px sans-serif';c.textAlign='center';c.fillText('⛄',x,y-14+Math.sin(T*3)*3)}])}
+ if(s.mn){const x=SNM.x(),y=SNM.y();if(vis(x,y))ents.push([y,()=>xmSnowman(c,x,y)])}
+ const x=XCP.x(),y=XCP.y();if(vis(x,y))ents.push([y,()=>{drawChar(c,x,y,.85,COPI_L,T,0,1,'Copito',0);c.font='15px sans-serif';c.textAlign='center';c.fillText(s.done?'✅':s.on?'❄️':'❗',x,y-82+Math.sin(T*3)*3)}])}
+function snAct(){if(!isXmas()||mode!=='city'||twnCur())return null;const s=snS(),M=snMission();const x=XCP.x(),y=XCP.y();
+ if(Math.hypot(P.x-x,P.y-y)<80)return{id:'copito',label:'💬 Copito el duende',fn:()=>{
+  if(s.done)return vnTalk({name:'Copito',L:COPI_L,tag:'❄️ MISIONES DE NIEVE',lines:['¡Gracias por lo de hoy! Mañana tengo otra misión.','Llevas '+(x3().cp|0)+' copos ❄️. Con 10 te tejo mi gorro de duende.']});
+  if(s.on)return vnTalk({name:'Copito',L:COPI_L,tag:'❄️ '+M[1].toUpperCase(),lines:[M[2],'Vas '+s.n+' de '+(s.k==='regalos'?5:3)+'.']});
+  vnTalk({name:'Copito',L:COPI_L,tag:'❄️ MISIÓN DE NIEVE DE HOY',lines:['¡Hola! Soy Copito. Cuidaba la luz de la estrella hasta que El Apagador se la llevó.',M[2]],foot:'Premio: monedas, XP y un copo ❄️ (10 copos = Gorro de duende)',choices:[{t:'¡Va!',fn:()=>{s.on=1;if(s.k==='choco')s.ch=3;scheduleSave();toast('❄️ '+M[1])}},{t:'Luego',alt:1}]})}};
+ if(!s.on||s.done)return null;
+ if(s.k==='regalos'||s.k==='muneco'){let b=-1,bd=70;snPiles().forEach(([px,py],i)=>{if(!snPileOn(i))return;const d=Math.hypot(P.x-px,P.y-py);if(d<bd){bd=d;b=i}});
+  if(b>=0)return{id:'pile'+b,label:'❄️ Escarbar la nieve',fn:()=>{s.got.push(b);const[px,py]=snPiles()[b];for(let i=0;i<14;i++)burst(px+(Math.random()-.5)*40,py-10,'#ffffff');snd(500,.06,'triangle',.03);
+   if(s.k==='regalos'){if(snGiftAt(b)){s.n++;toast('🎁 ¡Un regalo! '+s.n+'/5')}else toast('Solo nieve… sigue buscando')}else{s.n++;toast('⚪ Bola de nieve '+s.n+'/3')}
+   if((s.k==='regalos'&&s.n>=5))snWin();scheduleSave()}};
+  if(s.k==='muneco'&&s.n>=3&&Math.hypot(P.x-SNM.x(),P.y-SNM.y())<80)return{id:'snm',label:'⛄ Armar el muñeco de nieve',fn:()=>{s.mn=1;snWin()}}}
+ if(s.k==='choco'&&s.ch>0){let kb=-1,bd=70;XKIDS.forEach((k,i)=>{if((s.kd||[]).includes(i))return;const a=T*.7+k.o,kx=XPZ.x+Math.cos(a)*150,ky=XPZ.y+20+Math.sin(a)*110,d=Math.hypot(P.x-kx,P.y-ky);if(d<bd){bd=d;kb=i}});
+  if(kb>=0)return{id:'kid'+kb,label:'☕ Darle chocolate',fn:()=>{s.kd=(s.kd||[]).concat([kb]);s.ch--;s.n++;toast('☕ ¡Gracias! '+s.n+'/3');snd(700,.08);if(s.n>=3)snWin();scheduleSave()}}}
+ return null}
+function snWin(){const s=snS();if(s.done)return;s.done=1;const g=x3();g.cp=(g.cp|0)+1;const c=earnR(lvC(150),1),xp=lvX(220);addXP(xp,1);let ex='';if(g.cp>=10&&!has('gorro_duende')){S.owned=S.owned.concat(['gorro_duende']);ex=' · 🧝 ¡Gorro de duende desbloqueado!'}scheduleSave();
+ vnTalk({name:'Copito',L:COPI_L,tag:'❄️ MISIÓN CUMPLIDA',lines:['¡Lo lograste! Así sí da gusto la Navidad.','Toma un copo ❄️. Ya llevas '+g.cp+'.'],foot:'+'+c+' monedas · +'+xp.toLocaleString('es-MX')+' XP · ❄️ copo '+g.cp+'/10'+ex})}
+ACH.push(['copos10','Duende de la nieve','Junta 10 copos con las misiones de nieve de Copito',s=>(x3().cp|0)>=10,'❄️ Duende de la nieve']);
+// accesorios exclusivos (no se venden)
+ACC.push(['farol_p','Farol de posada',0,'Exclusivo: 9 velas de las posadas'],['gorro_duende','Gorro de duende',0,'Exclusivo: 10 copos de Copito']);
+{const _dx=drawAccX;drawAccX=function(c,A,hy,ex,dir,t,hc){if(A==='gorro_duende'){c.fillStyle='#2f9a4a';c.beginPath();c.moveTo(-14,hy-6);c.quadraticCurveTo(2,hy-26,dir*-22,hy-30);c.lineTo(14,hy-6);c.closePath();c.fill();c.fillStyle='#d6283c';rr(c,-15,hy-9,30,6,3);c.fill();c.fillStyle='#ffd84d';c.beginPath();c.arc(dir*-22,hy-30,3.4,0,7);c.fill();return}
+ if(A==='farol_p'){const sw=Math.sin(t*3)*.15;c.save();c.translate(dir*16,hy+30);c.rotate(sw);c.strokeStyle='#5a3a2a';c.lineWidth=1.5;c.beginPath();c.moveTo(0,-14);c.lineTo(0,-6);c.stroke();c.fillStyle='#d6283c';c.beginPath();c.ellipse(0,2,7,9,0,0,7);c.fill();c.fillStyle='rgba(255,220,120,'+(.6+.3*Math.sin(t*6))+')';c.beginPath();c.ellipse(0,2,4,6,0,0,7);c.fill();c.fillStyle='#ffd84d';c.fillRect(-5,-8,10,2.5);c.fillRect(-4,10,8,2);c.restore();return}
+ return _dx.apply(this,arguments)}}
+// dibujar y actuar en la plaza
+{const _te=trailEnts;trailEnts=function(c,ents){_te(c,ents);try{if(!isXmas()||mode!=='city'||twnCur())return;snDraw(c,ents);if(vis(XPZ.x,XPZ.y,420)){ents.push([XRS.y(),()=>posDraw(c)]);
+  {const x=XRD.x(),y=XRD.y();ents.push([y,()=>{if(!starBack()){c.save();c.globalAlpha=.85+.15*Math.sin(T*3);try{monDraw(c,{k:'apagador',x,y:y-38,r:34,t:T,hit:0},EN.apagador,T,Math.sin(T*2)*2)}catch(_){}c.restore();c.font='800 12px Poppins,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.75)';const t='🌟 El Apagador · RAID';c.strokeText(t,x,y-100);c.fillStyle='#ffd84d';c.fillText(t,x,y-100)}else{c.font='800 12px Poppins,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.75)';c.strokeText('🌟 Raid',x,y-20);c.fillStyle='#ffd84d';c.fillText('🌟 Raid',x,y-20)}}]);
+   if(!starBack()){const x=XPZ.x,y=XPZ.ty;ents.push([y+300,()=>{c.font='800 12px Poppins,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.75)';const t='⭐ ¡Se robaron la estrella!';c.strokeText(t,x,y-300);c.fillStyle='#ffd84d';c.fillText(t,x,y-300)}])}}}}catch(e){}}}
+{const _ca=computeAct;computeAct=function(){const a=_ca();if(a)return a;try{if(!isXmas()||mode!=='city'||twnCur())return a;const p=posAct();if(p)return p;const s=snAct();if(s)return s;
+  if(Math.hypot(P.x-XRD.x(),P.y-XRD.y())<85)return{id:'raid',label:starBack()?'🌟 Raid: El Apagador (grupo)':'🌟 ¡El Apagador anda cerca! Raid en grupo',fn:openRaid}}catch(_){}return a}}
+// ---------- guía y novedades ----------
+{const _geX=guideExtra;guideExtra=function(tab,R,lootN){let h=_geX(tab,R,lootN);
+ if(tab==='inicio')h+=R('🕯️',UPN,'La actualización de diciembre. Alguien se robó la estrella del árbol de la Plaza Navideña. A partir de nivel 45 (al terminar El Vacío), Mika te lleva por la historia ⭐ '+UPN2+': Pueblo Esperanza, los mundos abiertos y los 4 pedazos de la estrella. El final es una raid en grupo contra El Apagador. El Capítulo 2 llega en enero.')
+  +R('🪅','Posadas (16 al 24 de diciembre)','Cada día, en la 🎄 Plaza Navideña, Doña Rosa hace una posada: rompe la piñata y gana aguinaldo (monedas, XP y golosinas) y una vela. Con las 9 velas ganas el Farol de posada (exclusivo) y el título 🕯️ Peregrino. Para todos los niveles.')
+  +R('❄️','Misiones de nieve de Copito','Todo diciembre, en la Plaza Navideña: una misión al día (regalos escondidos en la nieve, muñeco de nieve o chocolate para los niños). Cada una da un copo; con 10 copos ganas el Gorro de duende (exclusivo) y el título ❄️ Duende de la nieve.');
+ if(tab==='mazmorras')h+=R('👥','Mazmorras en grupo (hasta 4)','Desde el perfil de un amigo → 🏰 Mazmorra en equipo. Eliges la mazmorra, invitas hasta 3 vecinos (también a los que están cerca de ti) y entran juntos cuando el líder toca ¡Entrar!. Más jugadores = monstruos con más vida, y el botín se reparte igual para todos.')
+  +R('⚡','El poder importa','Si tu poder está muy por debajo del recomendado, pegas mucho menos y te pegan más: con poder muy bajo es imposible ganar. En grupo se SUMA el poder de todos. El nivel mínimo de cada lugar es obligatorio.')
+  +R('🌟','Raid: El Apagador','Nivel 70+. Se pelea en grupo de '+raidMin()+' a 4 desde la 🎄 Plaza Navideña o Más → 🌀 Mundos. Botín repartido igual; premio completo 1 vez al día. La primera vez devuelve la estrella a tu árbol y da el título 🌟 Guardián de la Estrella.');
+ return h}}
+NEWS.unshift(['2026-12-02','🕯️ '+UPN+': '+UPN2,['¡Se robaron la estrella del árbol de la Plaza Navideña! Nueva historia ⭐ '+UPN2+' (desde nivel 45): Pueblo Esperanza, la Isla del Sanatorio, los mundos abiertos y los 4 pedazos de la estrella.','🌟 Raid: El Apagador — el ladrón de la estrella. Se pelea en grupo de 2 a 4 y el botín se reparte igual.','👥 Mazmorras en grupo de hasta 4 vecinos, con sala de espera.','🪅 Posadas del 16 al 24 de diciembre: piñata, aguinaldo y 9 velas (Farol de posada exclusivo).','❄️ Misiones de nieve diarias con Copito el duende (Gorro de duende exclusivo).','⚡ El poder ahora sí decide: con poder muy bajo no se puede ganar; en grupo se suma el poder de todos.','🔜 El Capítulo 2 llega en enero.']]);
+// ---------- bienvenida a Las Posadas del Vacío (una vez por dispositivo, después de la actualización) ----------
+function posWelcome(){try{if(localStorage.getItem('oc_posadas'))return true;if(!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||(typeof MUST!=='undefined'&&MUST.on)||VNON)return false;if(!localStorage.getItem('oc_cap1'))return false;
+ localStorage.setItem('oc_posadas','1');const lv=rp().lvl;
+ open('<div style="text-align:center"><div style="font-size:54px">🕯️</div><span class="tag">ACTUALIZACIÓN DE NAVIDAD</span><h2 style="margin-top:8px">'+UPN+':<br>'+UPN2+'</h2><p style="font-size:15px">'+esc(S.name||'Vecino')+', ¡se robaron la <b>estrella</b> del árbol de la 🎄 Plaza Navideña! Sin ella, la Navidad de la ciudad se apaga.</p></div>'
+  +'<div class="rk" style="text-align:left;font-size:14px;margin:8px 0">'+['⭐ Historia nueva desde nivel 45'+(lv<45?' (tú vas en '+lv+': sigue El Vacío)':'')+': Pueblo Esperanza, mundos abiertos y 4 pedazos de la estrella','🌟 Raid en grupo contra El Apagador (2 a 4 vecinos, botín igual para todos)','👥 Mazmorras en grupo de hasta 4','🪅 Posadas del 16 al 24 de diciembre en la plaza: piñata, aguinaldo y velas','❄️ Misiones de nieve diarias con Copito el duende','⚡ El poder ahora sí importa: con muy poco no se gana; en grupo se suma','🔜 Capítulo 2 en enero'].map(x=>'<div style="padding:4px 0">'+x+'</div>').join('')+'</div>'
+  +'<button class="btn" id="pw-go" style="width:100%;font-size:18px;min-height:52px">🎄 Ir a la Plaza Navideña</button><button class="btn alt" id="pw-x" style="width:100%;margin-top:8px">Luego</button>');
+ $('#pw-go').onclick=()=>{close();try{if(isXmas()){const p=freeNear(XPZ.x,XPZ.y+120,120);P.x=p[0];P.y=p[1];cam.x=P.x;cam.y=P.y}}catch(_){}};$('#pw-x').onclick=close;return true}catch(e){return false}}
+const posWT=setInterval(()=>{if(posWelcome())clearInterval(posWT)},5000);
+
+/* ===== Niveles por zona: la CIUDAD es del 1 al 50 y lo que está en camión es de 50 en adelante =====
+   - Nada en la ciudad pide más de nivel 50 (Pesadilla y Mazmorras II se acomodaron).
+   - La última misión de la historia de la ciudad es subirse al camión (nivel 50). */
+DUNG.forEach(D=>{if(D.hard&&D.world&&/p$/.test(D.id)&&D.lvl>24)D.lvl=Math.round(24+(D.lvl-25)*26/41);if(D.id==='w_corazon_4')D.lvl=50;if(D.id==='c2_afueras')D.lvl=50});
+(()=>{const C=ARCS.cap2&&ARCS.cap2.ch;if(!C)return;C[0].lvl=48;C[1].lvl=50;
+ C[1].talk=C[1].talk.concat(['Esta es tu última misión en la ciudad, mijo: súbete al camión. De aquí en adelante, lo que sigue está allá afuera (nivel 50 en adelante).']);
+ const I=ARCS.islasan&&ARCS.islasan.ch;if(I&&I[0])I[0].lvl=Math.max(I[0].lvl||0,BUSLV)})();
+
+/* ===== Skin exclusiva del pase (Temporada 1 · Neón): set completo con Casco y Armadura Neón; no se vende en ningún otro lado ===== */
+SKINS.push(['sk_neon','Traje Neón T1',0,'#2a1f4a','#1c1530','Exclusiva del pase de temporada 1']);SKM.sk_neon=SKINS[SKINS.length-1];
+{const _sb=skinBack;skinBack=function(c,sk,t,by,dir){if(sk==='sk_neon'){const g=c.createLinearGradient(0,-33+by,0,-2);g.addColorStop(0,'rgba(255,79,216,.85)');g.addColorStop(1,'rgba(89,167,255,.15)');c.fillStyle=g;c.beginPath();c.moveTo(-10,-33+by);c.lineTo(10,-33+by);c.lineTo(14+Math.sin(t*5)*2,-4);c.lineTo(-14,-4);c.closePath();c.fill();return}return _sb.apply(this,arguments)}}
+{const _sf=skinFront;skinFront=function(c,sk,t,by,hy,dir,ex){if(sk==='sk_neon'){const pl=.6+.4*Math.sin(t*4);c.save();c.shadowColor='#3ff0ff';c.shadowBlur=6;c.fillStyle='rgba(63,240,255,'+pl+')';rr(c,-12+ex,hy-2,24,5,2.5);c.fill();c.restore();
+  c.strokeStyle='rgba(255,79,216,'+(.7+.3*Math.sin(t*3))+')';c.lineWidth=1.6;c.beginPath();c.moveTo(-9,-30+by);c.lineTo(0,-22+by);c.lineTo(9,-30+by);c.moveTo(0,-22+by);c.lineTo(0,-12+by);c.stroke();c.fillStyle='#3ff0ff';c.beginPath();c.arc(0,-22+by,2,0,7);c.fill();return}return _sf.apply(this,arguments)}}
+PASS.f[19]=PASS.f[19]||200;PASS.p[19]='s:sk_neon';
+/* ===== Detalles de cada arma, armadura y skin (en el pase y donde se toque) ===== */
+function wDetailHtml(k){const w=WEAP[k];if(!w)return '';const dps=Math.round(w[2]/w[3]),cur=WEAP[rp().weap]||WEAP.escoba,cdps=Math.round(cur[2]/cur[3]),pct=cdps?Math.round((dps/cdps-1)*100):0;
+ const rng=w[4]>=300?'largo':w[4]>=110?'medio':'corto',row=(a,b)=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto"><span>'+a+'</span><b>'+b+'</b></div>';
+ return '<canvas id="wd-c" width="160" height="160" style="display:block;margin:0 auto;width:110px;height:110px"></canvas><div class="rk">'
+  +row('💥 Daño por golpe',w[2].toLocaleString('es-MX'))+row('⏱️ Velocidad',(1/w[3]).toFixed(1)+' golpes/seg')+row('⚡ Daño por segundo',dps.toLocaleString('es-MX')+'/seg')+row('📏 Alcance',rng+' ('+w[4]+')')+row('🎯 Tipo',w[6]==='r'?'a distancia':'cuerpo a cuerpo')
+  +(w[7]&&WDESC[w[7]]?row('✨ Especial',WDESC[w[7]]):'')+(w[9]&&EFD[w[9]]?row('🧪 Efecto',EFD[w[9]]):w[9]==='sangre'?row('🧪 Efecto','🩸 sangrado'):'')+(w[8]?row('🌈 Elemento',w[8]):'')+row('🔒 Nivel recomendado',String(Math.max(wReq(k),w.lvl||0)))
+  +'</div><p style="text-align:center;font-size:13.5px">Comparada con tu <b>'+esc(cur[0])+'</b> ('+cdps+'/seg): <b style="color:'+(pct>=0?'#5fe0b5':'#ff5d5d')+'">'+(pct>=0?'+':'')+pct+'%</b> de daño por segundo</p>'}
+function aDetailHtml(k){const a=ARMR[k];if(!a)return '';const sl=(typeof ASLOT!=='undefined'&&ASLOT[k])||'ar',sn={hd:'Casco',bt:'Botas',sh:'Escudo',ar:'Armadura'}[sl]||'Armadura';const cur=ARMR[rp().armr]||ARMR.ropa;
+ return '<canvas id="wd-c" width="160" height="160" style="display:block;margin:0 auto;width:110px;height:110px"></canvas><div class="rk"><div class="rrow" style="grid-template-columns:minmax(0,1fr) auto"><span>🛡️ Defensa</span><b>+'+(a[2]*2)+'% menos daño</b></div><div class="rrow" style="grid-template-columns:minmax(0,1fr) auto"><span>🎽 Espacio</span><b>'+sn+'</b></div></div>'
+  +(sl==='ar'?'<p style="text-align:center;font-size:13.5px">Tu armadura actual: <b>'+esc(cur[0])+'</b> (+'+(cur[2]*2)+'%)</p>':'<p class="soft" style="text-align:center;font-size:12.5px">Se suma a tu armadura (va en otro espacio).</p>')}
+function itemDetail(v,claim){const PI=passInfo(v);let body='';if(PI.k==='w')body=wDetailHtml(PI.id);else if(PI.k==='ar')body=aDetailHtml(PI.id);else if(PI.k==='sk')body='<canvas id="wd-c" width="200" height="240" style="display:block;margin:0 auto;width:150px;height:180px"></canvas><p style="text-align:center;font-size:14px">Cambia todo tu atuendo. <b>Solo se consigue en el pase</b>: no se vende en ninguna tienda. Combina con el Casco y la Armadura Neón.</p>';
+ open('<span class="tag" style="background:linear-gradient(90deg,#ff4fd8,#59a7ff);color:#fff">💎 PREMIO DEL PASE</span><h2 style="margin:6px 0">'+esc(PI.n)+'</h2>'+body+(claim?'<button class="btn" id="wd-ok" style="width:100%">🎁 Reclamar</button>':'')+'<button class="btn alt" id="wd-bk" style="width:100%;margin-top:6px">◂ Volver al pase</button>');
+ const cv=$('#wd-c');if(cv){const g=cv.getContext('2d');const t0=performance.now();const f=()=>{if(!cv.isConnected)return;const t=(performance.now()-t0)/1000;g.clearRect(0,0,cv.width,cv.height);try{if(PI.k==='w')drawWIcon(g,PI.id,80,84,2.4);else if(PI.k==='ar')drawAIcon(g,PI.id,80,82,3);else drawChar(g,100,232,2.7,Object.assign({},S.look,{sk:PI.id}),t,0,1,'',0)}catch(_){}requestAnimationFrame(f)};f()}
+ $('#wd-bk').onclick=()=>openPass();if(claim)$('#wd-ok').onclick=claim}
+{const _op=openPass;openPass=function(){const r=_op.apply(this,arguments);try{const L=$('#ps-l');if(!L)return r;const orig=L.onclick;L.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return orig(e);const id=b.dataset.c,tr=id[0],i=+id.slice(1),v=PASS[tr][i],PI=passInfo(v);
+  if(e.__ok||!['w','ar','sk'].includes(PI.k))return orig(e);const can=!b.dataset.x;itemDetail(v,can?()=>{openPass();const nb=document.querySelector('#ps-l [data-c="'+id+'"]');if(nb){const L2=$('#ps-l');L2.onclick({target:nb,__ok:1})}}:null)}}catch(_){}return r}}
