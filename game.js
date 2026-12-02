@@ -9285,3 +9285,5 @@ NEWS.unshift(['2026-12-01','🐛 Bichos en los lugares del camión',['14 bichos 
 {const _ge16=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge16(tab,R,lootN);if(tab==='inicio')h+=R('🐛','Bichos de los lugares del camión','Pueblo Esperanza, Valle de los Ecos, Isla del Sanatorio, Ciudad Hundida y Montaña Rota tienen sus propios bichos, más fuertes que los de la ciudad (nivel 25 a 48). Son más difíciles de atrapar: usa Súper o Ultra red. Lucerito, Jeringón y Farol Abisal solo salen de noche; Resonix de noche o con lluvia; Aludín de noche o con nieve. En Mis bichos → Bichodex ves dónde vive cada uno.');return h}}
 
 NEWS.unshift(['2026-12-01','✨ Auras arregladas',['Tu estela o aura otra vez se mueve cuando estás quieto (en celulares con calidad automática se veía casi quieta).','Ahora también se ven en Pueblo Esperanza, la Isla, el Valle y los mundos del camión.']]);
+// en los lugares del camión también sale el botón de atrapar bichos
+{const _ta=twnAct;twnAct=function(t){try{const b=bichoAct();if(b)return b}catch(_){}return _ta(t)}}
