@@ -258,7 +258,7 @@ exports.vigilante = onDocumentUpdated({ document: "players/{uid}", region: "us-c
   const b = (ev.data && ev.data.before && ev.data.before.data()) || {};
   const a = (ev.data && ev.data.after && ev.data.after.data()) || {};
   const el = Math.max(0, (tsMs(a.updated) - tsMs(b.updated)) / 1000);
-  if (uid.startsWith("zz_")) console.log("vigilante prueba", JSON.stringify({ d: !!ev.data, bk: Object.keys(b).length, ak: Object.keys(a).length, lb: b.rpg && b.rpg.lvl, la: a.rpg && a.rpg.lvl, el }));
+  if (!uid || String(uid).startsWith("zz_")) console.log("vigilante prueba", JSON.stringify({ keys: Object.keys(ev || {}), type: ev && ev.type, doc: ev && ev.document, sub: ev && ev.subject, dt: ev && ev.datacontenttype, d: typeof (ev && ev.data), bk: Object.keys(b).length, ak: Object.keys(a).length }));
   const fix = {}, why = [], note = [];
   // nivel
   const lb = (b.rpg && b.rpg.lvl) || 1, la = (a.rpg && a.rpg.lvl) || 1;
