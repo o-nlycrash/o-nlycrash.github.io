@@ -64,7 +64,7 @@ const PACKS = {
   w_galaxsw: { coins: 0, cents: 599, name: "Arma: Guadaña Galáctica", item: "w_galaxsw" },
   w_almasw: { coins: 0, cents: 499, name: "Arma: Espada del Alma", item: "w_almasw" },
   // recolección y taller
-  tl_cel: { coins: 0, cents: 299, name: "Herramientas celestiales", item: "tl_cel" },
+  tl_cel: { coins: 0, cents: 599, name: "Herramientas celestiales", item: "tl_cel" },
   alq_maestro: { coins: 0, cents: 199, name: "Maestro alquimista", item: "alq_maestro" },
   // mazmorras II
   llave_vacio: { coins: 0, cents: 249, name: "Llave del Vacío", item: "llave_vacio" },
