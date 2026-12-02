@@ -3775,7 +3775,7 @@ function openCraft(tab){tab=tab||'t';const T=[['t','🪓 Herramientas'],['w','�
 
 // ======================= POCIONES EN LA MAZMORRA =======================
 function potButtons(ov){const d=DG;if(!d||d.pb||(d.D&&d.D.duel&&!d.D.gather))return;const ks=Object.keys(POT).filter(k=>have(k)>0);if(!ks.length)return;d.potUsed=0;
- const box=document.createElement('div');box.id='dg-pot';box.style.cssText='position:absolute;left:10px;top:52px;display:flex;flex-direction:row;gap:8px;z-index:3';
+ const box=document.createElement('div');box.id='dg-pot';box.style.cssText='position:absolute;left:50px;top:40px;display:flex;flex-direction:row;gap:8px;z-index:3';
  box.innerHTML=ks.map(k=>'<button data-pt="'+k+'" style="width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(42,29,59,.9);color:#fff;font:800 20px Poppins;position:relative">'+POT[k][0]+'<span style="position:absolute;right:-4px;bottom:-4px;background:var(--gold);color:#1c1328;border-radius:8px;font-size:11px;padding:0 5px">'+have(k)+'</span></button>').join('');
  box.addEventListener('pointerdown',e=>{if(e.target.closest('[data-pt]'))e.stopPropagation()});box.addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;e.preventDefault();e.stopPropagation();usePot(b.dataset.pt,b)});ov.append(box)}
 function usePot(k,b){const d=DG;if(!d||d.state!=='play')return;const mx=hasP('alq_maestro')?5:3;if(d.potUsed>=mx){toast('Máximo '+mx+' pociones por partida');return}if(have(k)<=0)return;
@@ -9806,3 +9806,4 @@ NEWS.unshift(['2026-12-01','🧩 Pelea más clara',['Los avisos ahora son más c
 {const _srE=startRun;startRun=function(D){try{const r=rp();r.eq=(r.eq||[]).filter(k=>POW[k]&&hasPow(k)).slice(0,3)}catch(_){}return _srE.apply(this,arguments)}}
 setTimeout(()=>{try{const r=rp();const e=(r.eq||[]).filter(k=>POW[k]);if(e.length!==(r.eq||[]).length){r.eq=e;scheduleSave()}}catch(_){}},8000);
 NEWS.unshift(['2026-12-01','🛠️ Arreglado: 3 poderes',['Algunas compras (estelas, impulsos de XP) ocupaban un espacio de poder y no te dejaban equipar los 3. Ya puedes llevar 3 poderes.']]);
+NEWS.unshift(['2026-12-01','🧪 Arreglado: pociones',['En la mazmorra los botones de pociones quedaban encima del 🐞 de reportar. Ahora van a su lado.']]);
