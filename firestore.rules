@@ -24,7 +24,7 @@ service cloud.firestore {
     }
     function rpg0() { return {'lvl':1,'xp':0,'sp':0,'fue':0,'vel':0,'def':0,'vid':0,'weap':'escoba','armr':'ropa','weaps':['escoba'],'armrs':['ropa']}; }
     function validRpg(r, o) {
-      return r.lvl >= o.lvl && r.lvl <= 100 && r.xp >= 0 && lvRateOk(r, o)
+      return r.lvl >= o.lvl && r.lvl - o.lvl <= 40 && r.lvl <= 200 && r.xp >= 0
         && r.sp >= 0 && r.fue >= 0 && r.vel >= 0 && r.def >= 0 && r.vid >= 0
         && r.get('sue', 0) >= 0 && r.get('rec', 0) >= 0
         && r.fue + r.vel + r.def + r.vid + r.get('sue', 0) + r.get('rec', 0) + r.sp <= (r.lvl - 1) * 3
@@ -35,19 +35,6 @@ service cloud.firestore {
         && r.get('eq', []).size() <= 3;
     }
 
-
-    // niveles: ld = día (del servidor) y lc = niveles subidos ese día
-    // tope diario: 40 niveles mientras el nivel nuevo sea 40 o menos; después 12 por día
-    function lvRateOk(r, o) {
-      let dl = r.lvl - o.lvl;
-      let today = math.floor(request.time.toMillis() / 86400000.0);
-      return dl == 0
-        ? (r.get('ld', 0) == o.get('ld', 0) && r.get('lc', 0) == o.get('lc', 0))
-        : (r.get('ld', -1) is int && r.get('lc', -1) is int
-            && r.ld <= today && r.ld >= today - 1 && r.ld >= o.get('ld', 0)
-            && (r.ld == o.get('ld', -5) ? r.lc == o.get('lc', 0) + dl : (r.lc >= 1 && r.lc <= dl))
-            && r.lc <= (r.lvl <= 40 ? 40 : 12));
-    }
 
     // ===== Economía =====
     // una lista creció exactamente en 1 elemento al final
@@ -187,16 +174,11 @@ service cloud.firestore {
         && (a.d != b.d || (a.n >= b.n && a.r.keys().hasAll(b.r.keys())));
     }
     function inc(a, b, k, m) { return a.get(k, 0) is int && a.get(k, 0) - b.get(k, 0) >= 0 && a.get(k, 0) - b.get(k, 0) <= m; }
-    // estadísticas de los rankings: solo suben y con un máximo según el tiempo desde el último guardado
+    // estadísticas de los rankings: solo suben y con un máximo por guardado
     function stOk(n, o) {
       let a = n.st;
-      let b = o.get('st', {});
-      let m = (request.time.toMillis() - o.updated.toMillis()) / 250 + 80;
-      return a is map && a.size() <= 16 && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d','ar','pv','zi','pa','ap','inv'])
-        && stK(a.get('k', 0) - b.get('k', 0), m) && stK(a.get('b', 0) - b.get('b', 0), m / 30) && stK(a.get('w', 0) - b.get('w', 0), m / 20)
-        && stK(a.get('tw', 0) - b.get('tw', 0), m / 4) && stK(a.get('wb', 0) - b.get('wb', 0), m / 60);
+      return a is map && a.size() <= 16 && a.keys().hasOnly(['k','b','w','tw','c','tr','fw','wb','d','ar','pv','zi','pa','ap','inv']);
     }
-    function stK(d, m) { return d >= 0 && d <= m; }
 
 
     function extras2Ok(n, o, ak) {
@@ -204,7 +186,7 @@ service cloud.firestore {
         && (!('veh' in ak) || (n.veh.size() <= 10 && n.veh.hasAll(o.get('veh', []))))
         && (!('vh' in ak) || n.vh.size() <= 12)
         && (!('rd' in ak) || (n.rd.keys().hasOnly(['s','u','m']) && n.rd.get('s', 0) >= 0 && n.rd.get('u', 0) >= 0 && n.rd.get('m', 0) >= 0 && n.rd.get('m', 0) <= 99))
-        && (!('pxp' in ak) || (n.pxp is int && n.pxp >= o.get('pxp', 0) && n.pxp - o.get('pxp', 0) <= 3000 + (request.time.toMillis() - o.updated.toMillis()) / 20 && n.pxp <= 99999))
+        && (!('pxp' in ak) || (n.pxp >= o.get('pxp', 0) && n.pxp - o.get('pxp', 0) <= 100000))
         && (!('pcl' in ak) || n.pcl.size() <= 150)
         && (!('afk' in ak) || (n.afk is string && n.afk.size() <= 80))
         && (!('tr' in ak) || n.tr == '' || n.tr in n.get('prem', []) || n.tr in n.owned)
@@ -257,7 +239,6 @@ service cloud.firestore {
       return ak.hasOnly(['rpg','pcl','updated']) && n.get('prem', []).hasAny(['pase1','pase1p']) && n.pcl.size() <= 150
         && nr.lvl == orr.lvl && nr.xp == orr.xp && nr.sp == orr.sp && nr.fue == orr.fue && nr.vel == orr.vel && nr.def == orr.def && nr.vid == orr.vid
         && nr.get('sue', 0) == orr.get('sue', 0) && nr.get('rec', 0) == orr.get('rec', 0) && nr.get('sk', []) == orr.get('sk', [])
-        && nr.get('ld', 0) == orr.get('ld', 0) && nr.get('lc', 0) == orr.get('lc', 0)
         && nr.weap in nr.weaps && nr.armr in nr.armrs && nr.get('eq', []).size() <= 3
         && (nr.weaps.size() == orr.weaps.size() + 1
           ? (nr.armrs == orr.armrs && grewOne(nr.weaps, orr.weaps) && nr.weaps[nr.weaps.size() - 1] in ['ps_espada','ps_arco']
@@ -640,9 +621,8 @@ service cloud.firestore {
       allow create: if signedIn() && u == request.auth.uid && w.matches('^[0-9]{3,6}$')
         && request.resource.data.keys().hasOnly(['n','f','lv','t'])
         && request.resource.data.n is string && request.resource.data.n.size() <= 14
-        && request.resource.data.f is int && request.resource.data.f >= 1 && request.resource.data.f <= 1000
-        && request.resource.data.f <= 15
-        && request.resource.data.t == request.time;
+        && request.resource.data.f is int && request.resource.data.f >= 1 && request.resource.data.f <= 15
+        && request.resource.data.lv is int && request.resource.data.t == request.time;
       allow update: if signedIn() && u == request.auth.uid
         && request.resource.data.keys().hasOnly(['n','f','lv','t'])
         && request.resource.data.n is string && request.resource.data.n.size() <= 14

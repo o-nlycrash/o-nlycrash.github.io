@@ -244,3 +244,52 @@ exports.traducir = onCall({ region: "us-central1", maxInstances: 5 }, async (req
   }
   return out;
 });
+
+// ===================== VIGILANTE ANTITRAMPAS =====================
+// Revisa cada guardado de un jugador DESPUÉS de que se guarda (no frena ni rechaza guardados normales).
+// Si ve algo imposible jugando limpio, regresa ese dato a como estaba y deja un reporte para el creador.
+// - Nivel: máximo 40 niveles al día mientras el nivel sea 40 o menos; después 12 por día (igual que el juego).
+// - XP del pase y estadísticas de ranking: no pueden subir más rápido de lo que se puede jugando.
+// - Botín: solo se anota si sube muchísimo (no se regresa, para no quitarle nada a nadie por error).
+const { onDocumentUpdated } = require("firebase-functions/v2/firestore");
+const tsMs = (t) => (t && t.toMillis ? t.toMillis() : 0);
+exports.vigilante = onDocumentUpdated({ document: "players/{uid}", region: "us-central1", maxInstances: 10, memory: "256MiB" }, async (ev) => {
+  const uid = ev.params.uid;
+  const b = (ev.data && ev.data.before && ev.data.before.data()) || {};
+  const a = (ev.data && ev.data.after && ev.data.after.data()) || {};
+  const el = Math.max(0, (tsMs(a.updated) - tsMs(b.updated)) / 1000);
+  const fix = {}, why = [], note = [];
+  // nivel
+  const lb = (b.rpg && b.rpg.lvl) || 1, la = (a.rpg && a.rpg.lvl) || 1;
+  if (la > lb && b.rpg) {
+    const day = Math.floor(Date.now() / 864e5), ref = db.doc("vigil/" + uid);
+    await db.runTransaction(async (t) => {
+      const v = (await t.get(ref)).data() || {};
+      let n = (v.d === day ? v.n || 0 : 0) + (la - lb);
+      if (n > (la <= 40 ? 40 : 12)) { fix.rpg = b.rpg; why.push("nivel " + lb + "→" + la + " (" + n + " niveles hoy)"); n -= la - lb; }
+      t.set(ref, { d: day, n }, { merge: true });
+    });
+  }
+  // XP del pase
+  const dp = (a.pxp || 0) - (b.pxp || 0);
+  if (dp > 3000 + el * 50) { fix.pxp = b.pxp || 0; why.push("XP del pase +" + dp + " en " + Math.round(el) + " s"); }
+  // estadísticas de los rankings
+  const sa = a.st || {}, sb = b.st || {}, m = 80 + el * 4;
+  const lim = { k: m, b: m / 30, w: m / 20, tw: m / 4, wb: m / 60 };
+  for (const k in lim) {
+    const d = (sa[k] || 0) - (sb[k] || 0);
+    if (d > lim[k]) { fix.st = sb; why.push("ranking " + k + " +" + d + " en " + Math.round(el) + " s"); break; }
+  }
+  // botín: solo se anota
+  const la2 = a.loot || {}, lb2 = b.loot || {};
+  for (const k in la2) { const d = (la2[k] || 0) - (lb2[k] || 0); if (d > 300 + el * 3 || (/^g_/.test(k) && d > 3)) { note.push("botín " + k + " +" + d); break; } }
+  if (!why.length && !note.length) return;
+  if (why.length) await db.doc("players/" + uid).update(fix);
+  const ref = db.doc("vigil/" + uid);
+  const v = (await ref.get()).data() || {};
+  await ref.set({ log: FieldValue.arrayUnion(new Date().toISOString() + " " + why.concat(note).join(" · ")), cnt: FieldValue.increment(1) }, { merge: true });
+  if (Date.now() - (v.lr || 0) > 3600e3) {   // máximo un reporte por hora por jugador
+    await ref.set({ lr: Date.now() }, { merge: true });
+    await db.collection("reportes").add({ u: uid, n: a.name || "?", tipo: "trampa", txt: "🚨 Vigilante: " + (why.length ? "se regresó: " + why.join(" · ") : "") + (note.length ? " | revisar: " + note.join(" · ") : ""), img: "", info: "vigilante", obj: "", on: "", msgs: "", t: FieldValue.serverTimestamp() });
+  }
+});
