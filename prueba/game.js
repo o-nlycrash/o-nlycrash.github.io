@@ -597,7 +597,7 @@ async function buyPack(id,b){if(!isSaved()){toast('Primero guarda tu personaje c
 // las monedas pagadas las suma el servidor en "paid"; aquí solo se pasan a tu monedero
 let paidUnsub=null;
 function watchPaid(){if(paidUnsub||!uid)return;paidUnsub=onSnapshot(doc(db,'players',uid),d=>{const v=d.data();if(!v)return;const paid=v.paid||0,seen=S.paidSeen||0;
- if(v.prem&&JSON.stringify(v.prem)!==JSON.stringify(S.prem||[])){const nw=(v.prem||[]).filter(k=>!(S.prem||[]).includes(k));S.prem=v.prem;if(nw.length){coin();setTimeout(coin,250);const nk=nw[0],nm=nk.startsWith('cp_')&&typeof CMP!=='undefined'&&CMP[nk.slice(3)]?CMP[nk.slice(3)].n:POW[nk]?POW[nk].n:TRAIL[nk]?TRAIL[nk][0]:WEAP[nk.slice(2)]&&nk.startsWith('w_')?WEAP[nk.slice(2)][0]:nk;toast('💎 ¡Ya tienes '+nm+'!'+(TRAIL[nk]?' Póntela en Tienda → Estelas':' Equípalo en la Armería'));buyThanks(nm);if(TRAIL[nk]){S.tr=nk;scheduleSave()}premSync();const q=rp();if((q.eq||[]).length<3&&!(q.eq||[]).includes(nw[0])){q.eq=(q.eq||[]).concat([nw[0]]);scheduleSave()}}}
+ if(v.prem&&JSON.stringify(v.prem)!==JSON.stringify(S.prem||[])){const nw=(v.prem||[]).filter(k=>!(S.prem||[]).includes(k));S.prem=v.prem;if(nw.length){coin();setTimeout(coin,250);const nk=nw[0],nm=nk.startsWith('cp_')&&typeof CMP!=='undefined'&&CMP[nk.slice(3)]?CMP[nk.slice(3)].n:POW[nk]?POW[nk].n:TRAIL[nk]?TRAIL[nk][0]:WEAP[nk.slice(2)]&&nk.startsWith('w_')?WEAP[nk.slice(2)][0]:nk;toast('💎 ¡Ya tienes '+nm+'!'+(TRAIL[nk]?' Póntela en Tienda → Estelas':' Equípalo en la Armería'));buyThanks(nm);if(TRAIL[nk]){S.tr=nk;scheduleSave()}premSync();const q=rp();if(POW[nw[0]]&&(q.eq||[]).filter(x=>POW[x]).length<3&&!(q.eq||[]).includes(nw[0])){q.eq=(q.eq||[]).concat([nw[0]]);scheduleSave()}}}
  if(paid>seen){const add=paid-seen;S.paidSeen=paid;S.coins+=add;hud();coin();setTimeout(coin,250);toast('💎 ¡Llegaron tus '+add.toLocaleString('es-MX')+' monedas! Gracias por apoyar la ciudad');buyThanks(add.toLocaleString('es-MX')+' monedas');scheduleSave()}},()=>{})}
 async function checkPayments(){try{await httpsCallable(fns,'revisarPagos')({})}catch(e){}}
 function openTerms(){open('<h2>Términos de las monedas</h2><p class="soft">Las monedas de Ciudad OnlyCrash son virtuales: solo sirven dentro del juego, no son dinero, no se pueden cambiar por dinero ni pasar a otros jugadores.</p><p class="soft">El pago lo procesa Stripe de forma segura; el juego nunca ve los datos de tu tarjeta. Si cobramos algo por error o no te llegaron las monedas, escríbenos por mensaje a @o_nlycrash en TikTok o Instagram dentro de los 14 días y lo revisamos para reembolsarte. Si un pago se reembolsa, se quitan las monedas de ese paquete.</p><p class="soft">Si eres menor de edad necesitas permiso de tu mamá, papá o tutor para comprar.</p><button class="btn alt" id="t-back" style="width:100%">Volver a la tienda</button>');$('#t-back').onclick=()=>openShop('monedas')}
@@ -1239,7 +1239,7 @@ function dgUpdate(dt){const d=DG,p=d.p,st=d.st;
    e.cd-=dt;
    if(E.ranged&&e.cd<=0){e.cd=1.6+Math.random();d.shots.push({x:e.x,y:e.y,vx:dx/dist*300,vy:dy/dist*300,dmg:e.dmg,r:9,col:E.col})}
    if(E.boss&&e.cd<=0){e.cd=2.4;const n=e.k==='reina'?8:14;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+e.t;d.shots.push({x:e.x,y:e.y,vx:Math.cos(a)*240,vy:Math.sin(a)*240,dmg:e.dmg*.6,r:11,col:EN[e.k].col})}if(Math.random()<.5)e.charge=.6}}
-   enemySpecial(e,dt,dist,dx,dy);if(dist<e.r+26&&!E.boom&&!(d.path&&wallBetween({x:e.x,y:e.y+10},TG))){if(TG===p)hurtPlayer(e.dmg);else netHitGuest(e,e.dmg)}}
+   enemySpecial(e,dt,dist,dx,dy);if(dist<e.r+26&&!E.boom&&!(d.path&&wallBetween({x:e.x,y:e.y+10},TG))){if(TG===p)hurtPlayer(e.dmg);else if(d.net&&!TG._noNet)netHitGuest(e,e.dmg)}}
   if(E.shield||e.pw==='shield'){if(e.shOn&&e.lastHp!==undefined&&e.hp<e.lastHp&&e.hp>0)e.hp+=(e.lastHp-e.hp)*.65;e.lastHp=e.hp}
   e.x=Math.max(40,Math.min(d.AW-40,e.x));e.y=Math.max(60,Math.min(d.AH-40,e.y))});
  for(let i=0;i<d.en.length;i++)for(let j=i+1;j<d.en.length;j++){const a=d.en[i],b=d.en[j],dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||1,mn=a.r+b.r;if(dd<mn){const push=(mn-dd)/2;a.x-=dx/dd*push;a.y-=dy/dd*push;b.x+=dx/dd*push;b.y+=dy/dd*push}}
@@ -1833,7 +1833,7 @@ function powCards(el,back){const r=rp(),eq=r.eq||[];
    +'<p class="soft" style="font-size:12px">La Furia del Dragón se paga una sola vez con dinero real (Stripe) y es tuya para siempre. Si eres menor de edad, pide permiso a tus papás.</p>';
  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p,v=POW[k];
   if(!hasPow(k)){if(v.prem){buyPack('dragon',b);return}buy(v.p,()=>{const q=rp();q.sk=(q.sk||[]).concat([k]);if((q.eq||[]).length<3)q.eq=(q.eq||[]).concat([k])},'¡Aprendiste '+v.n+'!').then(ok=>{if(ok)back()});return}
-  const q=rp();let e=(q.eq||[]).slice();if(e.includes(k))e=e.filter(x=>x!==k);else{if(e.length>=3){toast('Solo puedes equipar 3. Quita uno primero');return}e.push(k)}q.eq=e;scheduleSave();back()})}
+  const q=rp();let e=(q.eq||[]).filter(x=>POW[x]);if(e.includes(k))e=e.filter(x=>x!==k);else{if(e.length>=3){toast('Solo puedes equipar 3. Quita uno primero');return}e.push(k)}q.eq=e;scheduleSave();back()})}
 function castPow(i){const d=DG;if(!d||d.state!=='play')return;const k=(rp().eq||[])[i];if(!k||!hasPow(k))return;if((d.skcd[k]||0)>0){snd(200,.06,'sawtooth',.03);return}
  const v=POW[k],p=d.p,st=d.st;d.skcd[k]=v.cd;msg(v.ic+' '+v.n);
  const near=r=>d.en.filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<r+e.r);
@@ -2550,7 +2550,7 @@ function openInv(){const r=rp(),own=k=>S.owned.includes(k);
   if(k==='tr'){S.tr=S.tr===v?'':v;livePublish(true)}
   if(k==='w')r.weap=v;
   if(k==='a')eqArmor(v);
-  if(k==='p'){r.eq=r.eq||[];if(r.eq.includes(v))r.eq=r.eq.filter(x=>x!==v);else{if(r.eq.length>=3){toast('Solo puedes llevar 3 poderes. Quita uno primero');return}r.eq=r.eq.concat([v])}}
+  if(k==='p'){r.eq=(r.eq||[]).filter(x=>POW[x]);if(r.eq.includes(v))r.eq=r.eq.filter(x=>x!==v);else{if(r.eq.length>=3){toast('Solo puedes llevar 3 poderes. Quita uno primero');return}r.eq=r.eq.concat([v])}}
   if(k==='c')S.cpo=S.cpo===v?'':v;
   if(k==='v')S.vh=S.vh===v?'':v;
   if(k==='pa'&&S.pet)S.pet.acc=S.pet.acc===v?'':v;
@@ -9698,7 +9698,7 @@ NEWS.unshift(['2026-12-01','🥊 Combos y animaciones',['Combo con un solo botó
 // franja de hierba: invisible para los monstruos mientras estás dentro
 {const _du5=dgUpdate;dgUpdate=function(dt){const r=_du5.apply(this,arguments);try{const d=DG;if(!d)return r;const p=d.p,G=d.grass;let hid=false;
  if(G){G.t-=dt;if(G.t<=0)d.grass=null;else{const rx=p.x-G.x,ry=p.y-G.y,al=rx*Math.cos(G.a)+ry*Math.sin(G.a),pe=Math.abs(-rx*Math.sin(G.a)+ry*Math.cos(G.a));hid=al>-20&&al<G.len&&pe<G.w/2}}
- if(hid){p.hide=1;p.inv=Math.max(p.inv||0,.12);d.en.forEach(e=>{if(e.sl)return;if(!e._htg||Math.hypot(e._htg.x-e.x,e._htg.y-e.y)<20)e._htg={x:e.x+(Math.random()-.5)*220,y:e.y+(Math.random()-.5)*220};e.tg=e._htg})}
+ if(hid){p.hide=1;p.inv=Math.max(p.inv||0,.12);d.en.forEach(e=>{if(e.sl)return;if(!e._htg||Math.hypot(e._htg.x-e.x,e._htg.y-e.y)<20)e._htg={x:e.x+(Math.random()-.5)*220,y:e.y+(Math.random()-.5)*220,_noNet:1};e.tg=e._htg})}
  else if(p.hide){p.hide=0;d.en.forEach(e=>{if(e._htg){if(e.tg===e._htg)e.tg=null;e._htg=null}})}}catch(_){}return r}}
 {const _dd6=dgDraw;dgDraw=function(){_dd6.apply(this,arguments);try{const d=DG;if(!d)return;const g=d.g;g.save();g.setTransform(d.sc,0,0,d.sc,d.ox,d.oy);if(d.path)g.translate(0,-d.cy);
  const G=d.grass;if(G){g.save();g.translate(G.x,G.y);g.rotate(G.a);g.globalAlpha=Math.min(1,G.t)*.55;g.fillStyle='#3f9a52';g.fillRect(-20,-G.w/2,G.len+20,G.w);g.fillStyle='#7bd36a';for(let i=0;i<24;i++){const x=(i*29)%(G.len+10)-10,y=((i*17)%G.w)-G.w/2;g.beginPath();g.moveTo(x,y+6);g.lineTo(x+3,y-8-Math.sin(d.t*4+i)*3);g.lineTo(x+6,y+6);g.fill()}g.restore()}
@@ -9762,3 +9762,47 @@ function bfRender(){const d=DG,el=d&&d.ov&&d.ov.querySelector('#dg-bf');if(!el)r
  const k=L.map(b=>b[0]+b[1]).join('|')+big;if(el.dataset.k===k)return;el.dataset.k=k;el.innerHTML=h+(L.length&&!pc?'<div style="font:600 10px Poppins;color:#fff;opacity:.6;padding:2px 4px">'+(d.bfOpen?'▲ cerrar':'▼ ver')+'</div>':'')}
 NEWS.unshift(['2026-12-01','📋 Panel de efectos en las peleas',['Arriba a la izquierda ves todo lo que te ayuda (arma mejorada, defensa, raza, anillos, comida, casa, bicho, acompañante, racha, regla del día) y lo que te afecta.','Los monstruos ahora pueden ponerte estados: ☠️ veneno, 🛡️ defensa rota, 💫 aturdido o 🐌 lento. Salen en rojo con el tiempo que les queda. En celular toca el panel para ver los detalles.']]);
 {const _ge25=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge25(tab,R,lootN);if(tab==='inicio'||tab==='mazmorras')h+=R('📋','Efectos en la pelea','Arriba a la izquierda salen tus mejoras (verde) y los estados malos (rojo). Los monstruos venenosos te envenenan, los de piedra te aturden, los fantasmas te rompen la defensa y los de hielo te alentan. Los jefes pueden ponerte cualquiera. Los estados duran pocos segundos.');return h}}
+
+/* ===================== AVISOS MÁS DISCRETOS + INTERFAZ DE PELEA ORDENADA ===================== */
+(()=>{const st=document.createElement('style');st.textContent=`
+.toast{font-size:13.5px!important;padding:7px 13px!important;background:rgba(28,19,40,.9)!important;color:#ffe9a8!important;border:1px solid rgba(255,201,77,.55);box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;max-width:min(92vw,460px)!important;line-height:1.25}
+body.infight .toast{left:auto!important;right:8px!important;transform:none!important;top:calc(52px + var(--sat,0px))!important;bottom:auto!important;max-width:min(58vw,380px)!important;text-align:right;font-size:12.5px!important;opacity:.95}
+body.infight #dg-msg{font-size:clamp(18px,4.6vw,26px)!important;top:30%!important;opacity:.92}
+#dg .dgb{transition:transform .08s}#dg .dgb:active{transform:scale(.92)}
+#dg .dgk{position:absolute;bottom:-3px;right:-3px;font:800 10px Poppins;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:0 4px}
+`;document.head.append(st);setInterval(()=>{document.body.classList.toggle('infight',!!(typeof DG!=='undefined'&&DG))},300)})();
+// limpia los poderes equipados (quitaba espacio con cosas que no eran poderes) y acomoda los botones de pelea
+{const _sr5=startRun;startRun=function(D){try{const r=rp();r.eq=(r.eq||[]).filter(k=>POW[k]&&hasPow(k)).slice(0,3)}catch(_){}const r=_sr5.apply(this,arguments);try{dgLayout()}catch(_){}return r}}
+function dgLayout(){const d=DG;if(!d||!d.ov)return;const ov=d.ov,W=innerWidth,pc=W>=900,S=pc?1.05:Math.max(.78,Math.min(1,W/420)),sab='env(safe-area-inset-bottom,0px)';
+ const set=(el,r,b,sz,key)=>{if(!el)return;el.classList.add('dgb');Object.assign(el.style,{right:r+'px',bottom:'calc('+b+'px + '+sab+')',width:sz+'px',height:sz+'px',left:'auto',top:'auto'});if(pc&&key&&!el.querySelector('.dgk')){const k=document.createElement('span');k.className='dgk';k.textContent=key;el.style.position='absolute';el.append(k)}};
+ const A=Math.round(92*S),Dh=Math.round(62*S),P=Math.round(56*S),Sw=Math.round(50*S);
+ const atk=ov.querySelector('#dg-atk');set(atk,16,22,A,'Espacio');if(atk)atk.style.fontSize=Math.round(15*S)+'px';
+ const cx=16+A/2,cy=22+A/2;
+ set(ov.querySelector('#dg-dash'),16+A+10,18,Dh,'Shift');const dsh=ov.querySelector('#dg-dash');if(dsh)dsh.style.fontSize=Math.round(11*S)+'px';
+ [0,1,2].forEach(i=>{const el=ov.querySelector('#dg-s'+i);if(!el)return;const a=[86,118,150][i]*Math.PI/180,R=A/2+P/2+16;set(el,Math.round(cx-Math.cos(a)*R-P/2),Math.round(cy+Math.sin(a)*R-P/2),P,''+(i+1));el.style.fontSize=Math.round(22*S)+'px'});
+ set(ov.querySelector('#dg-sw'),16+A+10+Dh+10,22,Sw,'Q')}
+addEventListener('resize',()=>{try{dgLayout()}catch(_){}});
+// los botones de poder salen un poquito después: se acomodan cuando aparecen
+{const _pb=powButtons;powButtons=function(ov){const r=_pb.apply(this,arguments);[30,400,1200].forEach(t=>setTimeout(()=>{try{dgLayout()}catch(_){}},t));return r}}
+
+/* ===================== LOS ACOMPAÑANTES TIENEN VIDA (y caen si los dejas solos) ===================== */
+const CMPHP={roco:1.3,mecaton:1,dvacio:.9,ixara:.7,sombra:.65,aurora:.6,nieve:.6,brasa:.6,lumi:.55};
+{const _sr6=startRun;startRun=function(D){const r=_sr6.apply(this,arguments);try{const d=DG;if(d&&d.cmp){const c=d.cmp;c.max=Math.round(d.p.max*(CMPHP[c.k]||.6)*(1+.05*(cmpLv(c.k)-1)));c.hp=c.max;c.ko=0;c._noNet=1}}catch(_){}return r}}
+{const _du7=dgUpdate;dgUpdate=function(dt){const d=DG,c=d&&d.cmp;let hold=null;if(c&&c.ko>0){c.ko-=dt;hold=c;d.cmp=null;if(c.ko<=0){c.hp=Math.round(c.max*.6);msgS('💚 '+CMP[c.k].n.split(',')[0]+' volvió a pelear')}}
+ let r;try{r=_du7.apply(this,arguments)}finally{if(hold)d.cmp=hold}
+ try{if(!d||!d.cmp||d.cmp.ko>0||d.state!=='play')return r;const p=d.p,tank=c.k==='roco',ag=tank?260:150;
+  d.en.forEach(e=>{if(e.sl||e.hp<=0||e._htg)return;const dc=Math.hypot(e.x-c.x,e.y-c.y),dp=Math.hypot(e.x-p.x,e.y-p.y);if(dc<ag&&(tank||dc<dp*.8)){e.tg=c;e._ctg=1}else if(e._ctg){e.tg=null;e._ctg=0}
+   if(dc<e.r+22&&!e.stun&&!e.frz)c.hp-=(e.dmg||10)*.9*dt*(tank?.6:1)});
+  d.shots.forEach(s=>{if(!s.dead&&Math.hypot(s.x-c.x,s.y-(c.y-20))<s.r+16){c.hp-=s.dmg*(tank?.6:1);s.dead=1}});
+  if(c.k==='lumi'&&c.atk>.5)c.hp=Math.min(c.max,c.hp+c.max*.01);
+  if(c.hp<=0){c.hp=0;c.ko=20;d.en.forEach(e=>{if(e._ctg){e.tg=null;e._ctg=0}});msgS('💤 '+CMP[c.k].n.split(',')[0]+' cayó · vuelve en 20 s');d.fx.push({ring:1,x:c.x,y:c.y,t:0,col:'#888'})}}catch(_){}return r}}
+{const _dd7=dgDraw;dgDraw=function(){const d=DG,c=d&&d.cmp;if(c&&c.ko>0){d.cmp=null;try{_dd7.apply(this,arguments)}finally{d.cmp=c}
+  try{const g=d.g;g.save();g.setTransform(d.sc,0,0,d.sc,d.ox,d.oy);if(d.path)g.translate(0,-d.cy);g.globalAlpha=.45;g.filter='grayscale(1)';g.translate(c.x,c.y);g.rotate(-1.3);cmpDraw(g,c.k,0,0,1.1,0,1,0);g.restore();g.save();g.setTransform(d.sc,0,0,d.sc,d.ox,d.oy);if(d.path)g.translate(0,-d.cy);g.font='700 12px Poppins';g.textAlign='center';g.fillStyle='#ccc';g.fillText('💤 '+Math.ceil(c.ko)+'s',c.x,c.y-30);g.restore()}catch(_){}return}
+ _dd7.apply(this,arguments);try{if(!c||!c.max)return;const g=d.g;g.save();g.setTransform(d.sc,0,0,d.sc,d.ox,d.oy);if(d.path)g.translate(0,-d.cy);const w=40,y=c.y+18;g.fillStyle='rgba(0,0,0,.55)';g.fillRect(c.x-w/2,y,w,5);g.fillStyle=c.hp/c.max>.4?'#5fe0b5':'#ff5d5d';g.fillRect(c.x-w/2,y,w*Math.max(0,c.hp/c.max),5);g.restore()}catch(_){}}}
+// el panel de efectos también muestra la vida del acompañante
+{const _bl=bfList;bfList=function(){const o=_bl.apply(this,arguments);try{const d=DG,c=d&&d.cmp;if(c&&c.max){const i=o.findIndex(b=>b[2]==='pelea contigo');const txt=c.ko>0?'💤 cae · vuelve en '+Math.ceil(c.ko)+'s':'❤️ '+Math.round(c.hp)+'/'+c.max;if(i>=0){o[i]=[o[i][0],o[i][1],txt,c.ko>0?0:1]}}}catch(_){}return o}}
+NEWS.unshift(['2026-12-01','🧩 Pelea más clara',['Los avisos ahora son más chicos y discretos; en las peleas salen arriba a la derecha sin tapar el centro.','Los botones de pelea se acomodan solos al tamaño de tu pantalla (en compu con las teclas: Espacio, Shift, 1-2-3, Q).','Arreglado: no te dejaba equipar 3 poderes (algunas compras ocupaban un espacio sin ser poder).','Los acompañantes ahora tienen vida: los monstruos también los atacan (Roco los atrae). Si cae, vuelve en 20 s.']]);
+// arreglo: algunas compras (estelas, impulsos) se metían en los espacios de poderes y no dejaban equipar 3
+{const _srE=startRun;startRun=function(D){try{const r=rp();r.eq=(r.eq||[]).filter(k=>POW[k]&&hasPow(k)).slice(0,3)}catch(_){}return _srE.apply(this,arguments)}}
+setTimeout(()=>{try{const r=rp();const e=(r.eq||[]).filter(k=>POW[k]);if(e.length!==(r.eq||[]).length){r.eq=e;scheduleSave()}}catch(_){}},8000);
+NEWS.unshift(['2026-12-01','🛠️ Arreglado: 3 poderes',['Algunas compras (estelas, impulsos de XP) ocupaban un espacio de poder y no te dejaban equipar los 3. Ya puedes llevar 3 poderes.']]);
