@@ -4733,9 +4733,9 @@ let msLastMove=0;
 setInterval(()=>{try{const ph=isPhone(),city=registered&&mode==='city'&&!DG&&!FUT&&!M.classList.contains('on');
  const bc=$('#bar-chip'),sb=$('#soc-b'),mh=$('#ms-hud'),mm=$('#mini');
  if(ph){if(bc)bc.style.display='none';if(sb)sb.style.display='none'}
- if(mm){if(!uiPref('mini'))mm.style.display='none';else if(ph){mm.style.top='calc(124px + var(--sat,0px))';mm.style.width=mm.style.height='96px';mm.style.opacity='.8'}}
+ if(mm){if(!uiPref('mini'))mm.style.display='none';else if(ph){mm.style.top=stackTop(124);mm.style.width=mm.style.height='96px';mm.style.opacity='.8'}}
  if(mh){if(P.mov)msLastMove=Date.now();if(!uiPref('mis'))mh.style.display='none';const mv=ph&&Date.now()-msLastMove<700;mh.style.opacity=mv?'.3':'1';mh.style.pointerEvents=mv?'none':'';mh.style.transition='opacity .25s';
-  if(ph&&mh.style.display!=='none'){mh.style.top='calc(126px + var(--sat,0px))';mh.style.maxWidth='calc(100vw - 130px)';mh.style.whiteSpace='nowrap';mh.style.overflow='hidden';mh.style.textOverflow='ellipsis';mh.style.padding='5px 9px';const q=curQ(),tu=tutOn()&&TUTS[tutI()],ns=!q&&!tu&&nsGet();if(q||tu||ns){const t=tu?'🧭 '+tu.ic+' '+tu.t+(tu.need&&tu.need()?' · '+tu.need():''):!q?'🧭 '+ns.t:'📍 '+msObj(q).replace(/ — toca 📍 Seguir.*$/,'').replace(/<[^>]+>/g,'');if(mh.dataset.p!==t){mh.dataset.p=t;mh.textContent=t}}}}}catch(e){}},150);
+  if(ph&&mh.style.display!=='none'){mh.style.top=stackTop(126);mh.style.maxWidth='calc(100vw - 130px)';mh.style.whiteSpace='nowrap';mh.style.overflow='hidden';mh.style.textOverflow='ellipsis';mh.style.padding='5px 9px';const q=curQ(),tu=tutOn()&&TUTS[tutI()],ns=!q&&!tu&&nsGet();if(q||tu||ns){const t=tu?'🧭 '+tu.ic+' '+tu.t+(tu.need&&tu.need()?' · '+tu.need():''):!q?'🧭 '+ns.t:'📍 '+msObj(q).replace(/ — toca 📍 Seguir.*$/,'').replace(/<[^>]+>/g,'');if(mh.dataset.p!==t){mh.dataset.p=t;mh.textContent=t}}}}}catch(e){}},150);
 function openScreen(){open('<span class="tag">🧹 PANTALLA</span><h2 style="margin-top:8px">¿Qué quieres ver en pantalla?</h2><p class="soft" style="font-size:13px">Esto se guarda solo en este dispositivo.</p>'+
  [['mini','🧭 Mapa chiquito (brújula)'],['mis','📍 La misión que estás siguiendo']].map(([k,n])=>'<label class="rrow" style="grid-template-columns:auto minmax(0,1fr);align-items:center;cursor:pointer"><input type="checkbox" data-u="'+k+'" '+(uiPref(k)?'checked':'')+' style="width:22px;height:22px"><span>'+n+'</span></label>').join('')+
  '<button class="btn alt" id="sc-clean" style="width:100%;margin-top:8px">✨ Pantalla limpia (quitar todo)</button>');
@@ -10778,3 +10778,17 @@ function openVisions(){const lv=rp().lvl,L=VZ.filter(v=>v[0]<=lv);open('<span cl
 NEWS.unshift(['2026-12-03','🌀 Visiones, Torre y un inicio más limpio',['Cada pocos niveles alguien te habla desde el Vacío: son las Visiones del Vecino 0 (y después, de la Reina del Vacío). Las vuelves a ver en Misiones → 🌀 Visiones.','🗼 Torre infinita: cada semana hay una regla distinta desde el piso 11 (Prisa, Blindados, Furia, Multitud o Jefes gigantes) y después del piso 40 los jefes rotan entre los guardianes de los mundos.','Los nuevos ven solo lo básico hasta el nivel 5; después se abre toda la ciudad.']]);
 {const _ge192=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge192(tab,R,lootN);try{if(tab==='armas'||tab==='mazmorras')h=R('🗼','Torre infinita y torneo semanal','Desde el nivel 5. Pisos sin fin, jefe cada 5 pisos y premio cada 10 pisos nuevos. El que suba más alto en la semana gana 600 monedas, 10 gemas y el título Campeón de la Torre. Desde el piso 11 hay una regla de la semana que cambia cada lunes. Después del piso 40 los jefes son los guardianes de los mundos.')+h;
  if(tab==='vacio'||tab==='inicio')h=R('🌀','Visiones del Vacío','Al llegar a ciertos niveles (5, 8, 10, 12, 15, 20… hasta 70) el villano te habla y te dice qué sigue. Vuelve a verlas en Misiones → 🌀 Visiones.')+h}catch(e){}return h}}
+
+/* ---------- v192b: pantalla más limpia en celular y PC ---------- */
+// los avisos de arriba se apilan en orden (eventos → aviso del juego → misión y minimapa) y ya no se tapan entre ellos
+function stackTop(base){try{const b=$('#live-b');if(b&&b.style.display!=='none'){const r=b.getBoundingClientRect();if(r.height)return Math.round(Math.max(base,r.bottom+6))+'px'}}catch(e){}return 'calc('+base+'px + var(--sat,0px))'}
+setInterval(()=>{try{const b=$('#live-b');if(b){const e=$('#evb');let t=null;if(e&&getComputedStyle(e).display!=='none'){const r=e.getBoundingClientRect();if(r.height)t=Math.round(r.bottom+5)+'px'}b.style.top=t||'calc(var(--sat,0px) + 100px)';b.style.maxWidth=isPhone()?'calc(100vw - 24px)':'560px'}
+ if(!isPhone()){const mh=$('#ms-hud'),mm=$('#mini');if(mh)mh.style.top=stackTop(162);if(mm)mm.style.top=stackTop(172)}}catch(e){}},400);
+(()=>{const st=document.createElement('style');st.textContent=
+ // botón de acción (Entrar, Visitar, Mantén…): más chico y redondeado en celular, sin tapar el mapa
+ '@media (max-width:699px){#act{min-height:42px;padding:8px 14px;font-size:14px;border-radius:14px;box-shadow:0 4px 0 #b83a3a;max-width:58%;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));text-align:center}}'+
+ '@media (min-width:700px){#act{min-height:46px;padding:9px 18px;font-size:15px}}'+
+ // aviso del juego más delgado
+ '#live-b{padding:5px 12px!important;font-size:11.5px!important;line-height:1.3!important;border-radius:12px!important}'+
+ 
+ '';document.head.append(st)})();
