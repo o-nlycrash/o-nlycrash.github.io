@@ -10481,3 +10481,24 @@ NEWS.unshift(['2026-12-03','🧭 Hosias te enseña a jugar',['Si eres nuevo, Hos
 {const _ge188=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge188(tab,R,lootN);if(tab==='inicio')h=R('🧭','Hosias te guía','Al empezar, Hosias te dice arriba qué hacer y lo que hay que tocar brilla con una manita. Si te estorba, toca – y queda su carita a un lado; tócala para volver a verlo.')+h;return h}}
 // mientras la manita señala un botón, no se dibujan flechas en el mapa (confunden)
 {const w=f=>function(c){try{if(G188.cur&&coachNew())return}catch(e){}return f.apply(this,arguments)};tutArrow=w(tutArrow);qArrow=w(qArrow);vnArrow=w(vnArrow);jobArrow=w(jobArrow)}
+
+/* ======================= v188b: GUARDAR CUENTA YA NO ES OBLIGATORIO ======================= */
+// Se juega solo con el apodo (queda guardado en ese celular). Guardar con Google o correo es opcional y desbloquea:
+// tu casa, el Mercado, los clanes y las compras. Nadie pierde nada: quien ya tenía casa la conserva.
+const SAVEPERKS='🏠 tu casa propia · 💰 el Mercado · 🛡️ los clanes · 📱 entrar desde cualquier celular';
+let SAVEASK=0;
+mustSave=function(force){try{MUST.on=0;if(isSaved()||!registered)return;if(DG||M.classList.contains('on')){if(force)setTimeout(()=>mustSave(force),3000);return}
+  const k='oc_sv_ask_'+uid,last=+localStorage.getItem(k)||0;if(!force&&Date.now()-last<20*3600e3)return;if(force&&SAVEASK)return;SAVEASK=1;localStorage.setItem(k,String(Date.now()));
+  openSaveAsk()}catch(e){}};
+function openSaveAsk(why){open('<span class="tag">💾 GUARDA TU CUENTA</span><h2 style="margin-top:8px">'+(why?esc(why):'¡Desbloquea más cosas!')+'</h2><p style="font-size:14.5px">Ya puedes jugar sin cuenta: tu personaje queda guardado en este celular. Si lo guardas con Google o correo (toma 10 segundos) se abren:</p><div class="rk" style="font-size:14px;line-height:1.7">'+SAVEPERKS.split(' · ').join('<br>')+'</div><p class="soft" style="font-size:12.5px">Sin cuenta, si borras el navegador o cambias de celular pierdes tu personaje.</p>'+accountBox()+'<button class="btn alt" id="sv-no" style="width:100%;margin-top:8px">Ahora no, quiero seguir jugando</button>');
+ bindAccount();$('#sv-no').onclick=()=>close()}
+const needSave=(what)=>{if(isSaved())return false;openSaveAsk('Guarda tu cuenta para abrir '+what);return true};
+// la casa se asigna al guardar la cuenta (así no quedan casas vacías de gente que solo vino a ver)
+{const _cp=claimPlot;claimPlot=async function(){if(!isSaved())return;return _cp.apply(this,arguments)}}
+{const _as=afterSaved;afterSaved=function(m){const had=!!S.plot;const r=_as.apply(this,arguments);try{if(!had)setTimeout(async()=>{try{await claimPlot();if(S.plot)toast('🏠 ¡Ya tienes tu casa! Búscala en el mapa')}catch(_){}},1200)}catch(e){}return r}}
+{const _oh=openHouse;openHouse=function(o){if(o===uid&&!S.plot&&needSave('tu casa'))return;return _oh.apply(this,arguments)}}
+{const _om=openMarket;openMarket=function(){if(needSave('el Mercado'))return;return _om.apply(this,arguments)}}
+{const _oc=openClan;openClan=function(){if(needSave('los clanes'))return;return _oc.apply(this,arguments)}}
+NEWS.unshift(['2026-12-03','💾 Juega sin cuenta',['Ya no es obligatorio guardar con Google o correo: juegas solo con tu apodo y se queda en tu celular.','Guardar tu cuenta es opcional y te abre tu casa, el Mercado y los clanes (y entras desde cualquier celular).']]);
+{const _ge188b=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge188b(tab,R,lootN);if(tab==='inicio')h=R('💾','Guardar tu cuenta','No es obligatorio. Juegas con tu apodo y queda guardado en ese celular. Si lo guardas con Google o correo (Más → Mi perfil) se abren tu casa, el Mercado y los clanes, y no lo pierdes si cambias de celular.')+h;return h}}
+try{const t=TUTS.find(x=>x.id==='casa');if(t){const c=t.chk;t.chk=()=>c()||(!isSaved()&&!S.plot)}}catch(e){}
