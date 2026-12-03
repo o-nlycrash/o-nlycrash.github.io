@@ -40,6 +40,12 @@ if MODE == "arco":
     new["rpg"]["weaps"].append("ps_arco"); new["rpg"]["weap"] = "ps_arco"; new["pcl"].append("p14")
 elif MODE == "armadura":
     new["rpg"]["armrs"].append("ps_armadura"); new["rpg"]["armr"] = "ps_armadura"; new["pcl"].append("p17")
+elif MODE == "novato":
+    if "g_novato" not in new["rpg"]["weaps"]: new["rpg"]["weaps"].append("g_novato")
+    new["rpg"]["weap"] = "g_novato"
+elif MODE == "npeto":
+    if "g_npeto" not in new["rpg"]["armrs"]: new["rpg"]["armrs"].append("g_npeto")
+    new["rpg"]["armr"] = "g_npeto"
 elif MODE.startswith("c:"):
     _,dc,de=MODE.split(":"); new["coins"]+=int(dc); new["cearn"]=new.get("cearn",0)+int(de)
 elif MODE == "coins":
