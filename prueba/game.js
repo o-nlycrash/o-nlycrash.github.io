@@ -10345,13 +10345,21 @@ $('#b-nick').onclick=async()=>{
  btn.textContent='Creando tu vecino…';
  const go=$('#b-go');go.disabled=false;
  try{await go.onclick()}catch(_){}
- if(registered){fnlMark('c2');setTimeout(()=>{try{toast('🏘️ Vives en '+bInfo().n)}catch(_){}},6000)}else{btn.disabled=false;nickPlay()}};
+ if(registered)fnlMark('c2');else{btn.disabled=false;nickPlay()}};
 
 // 3) primera mazmorra corta: hasta que vences a la Rata Reina, las Cloacas son 1 zona con 1 trampa (solo jugando solo)
 const novFirst=D=>{try{return!COOPING&&registered&&!!D&&D.id==='cloaca'&&!D.hard&&!bzHas('cloaca')&&rp().lvl<6}catch(e){return false}};
 {const _pd=pathDef;pathDef=function(D){const b=_pd.apply(this,arguments);try{if(b&&novFirst(D))return Object.assign({},b,{z:1,tr:['spike']})}catch(e){}return b}}
 {const _sr=startRun;startRun=function(D){const nf=novFirst(D);const r=_sr.apply(this,arguments);try{if(registered&&DG&&!bzHas('cloaca'))fnlMark('d0');if(nf&&DG&&DG.path)setTimeout(()=>{try{if(DG&&DG.path)msg('🐀 Camino corto: llega hasta la Rata Reina ⬆️')}catch(_){}},5600)}catch(e){}return r}}
-{const _er=endRun;endRun=function(why){try{if(registered&&DG&&DG.D&&DG.D.id==='cloaca'&&!bzHas('cloaca')&&DG.state==='play'){if(why==='dead')fnlMark('dd');else if(why==='flee'||why==='exit')fnlMark('dx')}}catch(e){}return _er.apply(this,arguments)}}
+{const _er=endRun;endRun=function(why){let first=0;try{if(registered&&DG&&DG.D&&DG.D.id==='cloaca'&&!DG.D.hard&&!bzHas('cloaca')&&DG.state==='play'&&!DG.net){first=1;if(why==='dead')fnlMark('dd');else if(why==='flee'||why==='exit')fnlMark('dx')}}catch(e){}
+ const r=_er.apply(this,arguments);
+ // si cae en su primera visita: el botón grande es "intentar otra vez", directo a las Cloacas
+ try{if(first&&why==='dead'){const b=$('#er-go');if(b){const og=b.onclick;b.textContent='🔁 Intentar otra vez';b.onclick=()=>{try{og&&og()}catch(_){}setTimeout(()=>{try{const D=DUNG.find(x=>x.id==='cloaca');if(D&&!DG)startRun(D)}catch(_){}},200)};const s=$('#er-s');if(s)s.textContent+=' · Tip: toca ESQUIVAR cuando un bicho te ataque.'}}}catch(e){}
+ return r}}
+// sin mini-jefe, sin modificador del día y con una 2ª poción de novato en esa primera visita
+{const _ps=pathSetup;pathSetup=function(){const r=_ps.apply(this,arguments);try{if(DG&&novFirst(DG.D))DG.en=DG.en.filter(e=>!e.mini)}catch(e){}return r}}
+{const _dm=dMods;dMods=function(){const m=_dm.apply(this,arguments);try{if(m&&m.cloaca&&registered&&!bzHas('cloaca')&&rp().lvl<6){const c=Object.assign({},m);delete c.cloaca;return c}}catch(e){}return m}}
+{const _hp=hurtPlayer;hurtPlayer=function(v){try{const d=DG;if(d&&d.path&&!d.net&&novFirst(d.D)){v*=.7;const p=d.p;if(d.nvPot&&!d.nvPot2&&p.inv<=0&&p.hp-v<p.max*.3){d.nvPot2=1;p.hp=Math.min(p.max,p.hp+p.max*.6);p.inv=1.2;try{msg('🧪 ¡Otra poción de novato!')}catch(_){}return}}}catch(e){}return _hp.apply(this,arguments)}}
 
 // 4) bienvenida: anotar si la vieron y qué eligieron
 {const _ow=openWelcome;openWelcome=function(){const r=_ow.apply(this,arguments);try{fnlMark('wv');const g=$('#wl-go'),s=$('#wl-sk');if(g)g.addEventListener('click',()=>fnlMark('wg'),{capture:true});if(s)s.addEventListener('click',()=>fnlMark('ws'),{capture:true})}catch(e){}return r}}
