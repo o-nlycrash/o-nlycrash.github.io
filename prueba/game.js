@@ -6121,6 +6121,8 @@ function pathLate(g){const d=DG,P=d.path;if(!P)return;g.font='800 18px Poppins';
 // ---------- bienvenida al Capítulo 1 (una vez por dispositivo, después de la actualización) ----------
 function cap1Welcome(){try{if(localStorage.getItem('oc_cap1'))return true;if(!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||(typeof MUST!=='undefined'&&MUST.on))return false;
  let seen=0;try{seen=+localStorage.getItem('oc_tuto')||0}catch(e){}if(!seen&&rp().lvl<=3)return false;
+ // v190: quien empezó con el tutorial de Hosias es jugador nuevo: no le sale el aviso de "actualización" (es para los veteranos)
+ if(((PG().x3||{}).to2)){localStorage.setItem('oc_cap1','1');return true}
  localStorage.setItem('oc_cap1','1');
  open('<div style="text-align:center"><div style="font-size:54px">🌀</div><span class="tag">ACTUALIZACIÓN · BETA</span><h2 style="margin-top:8px">Capítulo 1: El Vacío</h2><p style="font-size:15px">Algo se abrió debajo de la ciudad, '+esc(S.name||'vecino')+'. <b>Todas las mazmorras</b> ahora son caminos largos con trampas, cuartos secretos y bichos que despiertan y te persiguen. Al final de todo te espera el <b>Portal del Vacío</b>.</p></div>'
   +'<div class="rk" style="text-align:left;font-size:14px;margin:8px 0">'+['🗺️ Mazmorras tipo camino: limpia por zonas o corre al jefe','🌐 Español, inglés y portugués, y el chat se traduce solo','🎵 Música, sonidos y volumen en Más → Pantalla','🏠 Casas que te ayudan, forja de armaduras y fiestas','🐾 Cuida a tu mascota: dale de comer cada día','👑 VIP, ofertas y estelas de temporada','🐞 Reporta bugs y gana premios (botón 🐞)'].map(x=>'<div style="padding:4px 0">'+x+'</div>').join('')+'</div>'
