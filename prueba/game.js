@@ -10431,7 +10431,7 @@ const vis188=el=>{if(!el)return false;const r=el.getBoundingClientRect();if(r.wi
  +'.coach-hi{outline:3px solid #ffc94d!important;outline-offset:2px;animation:coachPulse 1s infinite!important}'
  +'@keyframes coachPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,201,77,.95)}50%{box-shadow:0 0 0 12px rgba(255,201,77,0)}}@keyframes coachBob{from{transform:translate(-50%,-6px)}to{transform:translate(-50%,6px)}}'
  +'body.coach-on #mis,body.coach-on #ms-hud{display:none!important}';document.head.append(st)})();
-function hosiasFace(cv){try{const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);const L=(VNPC.find(n=>n.id==='hosias')||{}).L||{};drawChar(g,cv.width/2,cv.height*1.62,2.05,L,0,0,1,'',0)}catch(e){}}
+function hosiasFace(cv){try{const g=cv.getContext('2d'),w=cv.width;g.clearRect(0,0,w,w);const L=(VNPC.find(n=>n.id==='hosias')||{}).L||{};const k=w/104;drawChar(g,w/2,w*1.62,2.05*k,L,0,0,1,'',0)}catch(e){}}
 function coachBuild(){if(G188.el)return;const app=$('#app')||document.body;
  const c=document.createElement('div');c.id='coach';c.innerHTML='<canvas width="104" height="104"></canvas><div class="ct"></div><button class="cx" aria-label="Ocultar">–</button>';app.append(c);
  const m=document.createElement('button');m.id='coachMin';m.setAttribute('aria-label','Hosias');m.innerHTML='<canvas width="96" height="96" style="width:44px;height:44px;border-radius:50%"></canvas>';app.append(m);
@@ -10448,11 +10448,11 @@ function coachTick(){try{coachBuild();const c=G188.el,h=G188.hand,m=G188.mini;le
  if(registered&&inCity&&!DG)s=coachStep();
  document.body.classList.toggle('coach-on',!!s);
  // texto de Hosias
- const show=!!s&&!G188.min;c.style.display=show?'flex':'none';m.style.display=s&&G188.min?'block':'none';
+ const show=!!s&&!G188.min&&!(M.classList.contains('on')&&/Lo hiciste|Qué raza|PASO OBLIGATORIO/.test(SH.textContent||''));c.style.display=show?'flex':'none';m.style.display=s&&G188.min?'block':'none';
  if(s){const txt=s.say;if(G188.lastT!==txt){G188.lastT=txt;c.querySelector('.ct').innerHTML='<b>Hosias:</b> '+esc(txt).replace(/→/g,'<b>→</b>')}}
- // primera pelea: parpadea ATACAR hasta el primer golpe que mata
  let target=null;
- if(DG&&DG.D&&DG.D.id==='cloaca'&&coachNew()&&!bzHas('cloaca')&&(DG.kills|0)<1)target=$('#dg-atk');
+ if(DG&&DG.state==='end'&&coachNew()&&$('#er-go')&&$('#er-go').offsetParent)target=$('#er-go');
+ else if(DG&&DG.D&&DG.D.id==='cloaca'&&coachNew()&&!bzHas('cloaca')&&(DG.kills|0)<1)target=$('#dg-atk');
  else if(s&&!(G188.min&&!M.classList.contains('on'))){for(const q of hi188(s.id)){const el=document.querySelector(q);if(vis188(el)){target=el;break}}}
  if(G188.cur&&G188.cur!==target)G188.cur.classList.remove('coach-hi');
  if(target){target.classList.add('coach-hi');if(G188.cur!==target&&SH&&SH.contains(target)){try{target.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
