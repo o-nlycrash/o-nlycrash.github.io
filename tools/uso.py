@@ -1,47 +1,52 @@
-# Solo lectura: qué tanto usan los jugadores cada parte del juego.
-# Mira a los jugadores activos (guardaron en los últimos N días, nivel >= 3) y cuenta,
-# para cada campo de su guardado (hasta 3 niveles), cuántos lo tienen "usado" (no vacío / no cero).
-# Uso: python3 tools/uso.py [dias]   -> imprime líneas "ruta  usados  %"
-import json, subprocess, sys, urllib.request, datetime, collections
-P = "ciudad-onlycrash"; D = float(sys.argv[1]) if len(sys.argv) > 1 else 14
+# Cuántos jugadores usan cada cosa (solo cuenta, no muestra datos de nadie).
+# Uso: python3 tools/uso.py
+import json, subprocess, urllib.request, datetime, collections
+P = "ciudad-onlycrash"
 TOK = subprocess.check_output(["gcloud", "auth", "print-access-token"]).decode().strip()
 H = {"Authorization": "Bearer " + TOK, "Content-Type": "application/json", "X-Goog-User-Project": P}
-B = "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents" % P
-desde = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=D)).strftime("%Y-%m-%dT%H:%M:%SZ")
-q = {"structuredQuery": {"from": [{"collectionId": "players"}],
-     "where": {"fieldFilter": {"field": {"fieldPath": "updated"}, "op": "GREATER_THAN_OR_EQUAL", "value": {"timestampValue": desde}}},
-     "limit": 5000}}
-rows = json.load(urllib.request.urlopen(urllib.request.Request(B + ":runQuery", data=json.dumps(q).encode(), headers=H)))
-def plain(v):
-    k, x = next(iter(v.items()))
-    if k == "mapValue": return {a: plain(b) for a, b in x.get("fields", {}).items()}
-    if k == "arrayValue": return [plain(b) for b in x.get("values", [])]
-    if k in ("integerValue", "doubleValue"): return float(x)
-    if k == "booleanValue": return bool(x)
-    if k == "nullValue": return None
-    return x
-def used(v):
-    if v is None or v is False or v == "" or v == 0: return False
+U = "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents/players?pageSize=300" % P
+def val(v):
+    for k in ("stringValue", "integerValue", "doubleValue", "booleanValue", "timestampValue"):
+        if k in v: return v[k]
+    if "arrayValue" in v: return [val(x) for x in v["arrayValue"].get("values", [])]
+    if "mapValue" in v: return {k: val(x) for k, x in v["mapValue"].get("fields", {}).items()}
+    return None
+docs, tok = [], ""
+while True:
+    r = json.load(urllib.request.urlopen(urllib.request.Request(U + ("&pageToken=" + tok if tok else ""), headers=H)))
+    docs += r.get("documents", []); tok = r.get("nextPageToken")
+    if not tok: break
+now = datetime.datetime.now(datetime.timezone.utc)
+def full(v):
+    if v in (None, "", 0, "0", False): return False
     if isinstance(v, (list, dict)) and not v: return False
     return True
-cnt = collections.Counter(); N = 0; lv = []
-def walk(v, path, depth):
-    if depth > 3: return
-    if isinstance(v, dict):
-        for k, x in v.items():
-            p = path + "." + k if path else k
-            if used(x): cnt[p] += 1
-            walk(x, p, depth + 1)
-for r in rows:
-    d = r.get("document")
-    if not d: continue
-    f = {k: plain(v) for k, v in d.get("fields", {}).items()}
-    l = int(((f.get("rpg") or {}).get("lvl")) or 0)
-    if l < 3: continue
-    N += 1; lv.append(l); seen = set()
-    walk(f, "", 1)
-lv.sort()
-print("jugadores activos (nivel>=3, %g dias): %d  nivel mediano %s" % (D, N, lv[len(lv)//2] if lv else "-"))
-for p, c in sorted(cnt.items(), key=lambda x: -x[1]):
-    if p.count(".") <= 2: print("%-40s %4d %5.1f%%" % (p, c, 100.0 * c / max(N, 1)))
-print("FINU")
+tot = act = 0; top = collections.Counter(); pg = collections.Counter(); st = collections.Counter(); x2 = collections.Counter(); lv = collections.Counter(); gym = 0
+for d in docs:
+    f = {k: val(v) for k, v in d.get("fields", {}).items()}
+    if str(f.get("name", "")).startswith("zzprueba"): continue
+    tot += 1
+    up = d.get("updateTime", "")
+    try:
+        if (now - datetime.datetime.fromisoformat(up.replace("Z", "+00:00"))).days <= 7: act += 1
+    except Exception: pass
+    L = int((f.get("rpg") or {}).get("lvl", 1) or 1); lv["1-4" if L < 5 else "5-9" if L < 10 else "10-19" if L < 20 else "20+"] += 1
+    for k, v in f.items():
+        if full(v): top[k] += 1
+    s = f.get("stats") or {}
+    if any(int(s.get(k, 0) or 0) > 0 for k in ("pot", "pun", "ref")): gym += 1
+    g = f.get("pg")
+    if isinstance(g, str):
+        try: g = json.loads(g)
+        except Exception: g = {}
+    if isinstance(g, dict):
+        for k, v in g.items():
+            if full(v): pg[k] += 1
+        for k, v in (g.get("x2") or {}).items():
+            if full(v): x2[k] += 1
+    for k, v in (f.get("st") or {}).items():
+        if full(v): st[k] += 1
+print("jugadores", tot, "activos7d", act, "niveles", dict(lv), "gym_usado", gym)
+for nm, c in (("TOP", top), ("PG", pg), ("X2", x2), ("ST", st)):
+    print(nm, " ".join("%s=%d" % kv for kv in c.most_common()))
+print("FINUSO")
