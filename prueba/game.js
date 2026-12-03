@@ -10721,7 +10721,7 @@ const twAfx=()=>TWAFX[((WKN()%TWAFX.length)+TWAFX.length)%TWAFX.length];
 const TWBX=['ent_v','faraon','reina_h','capitan','vecino0','rey_eco','alcaldesa','titan','reina_v'];
 {const _sp=spawnRoom;spawnRoom=function(){const d=DG;const r=_sp.apply(this,arguments);try{if(d&&d.D&&d.D.tower){const fl=d.floor,A=twAfx(),boss=fl%5===0;
    // después del piso 40 los jefes rotan entre los guardianes de los mundos (con la vida que tocaría al Devorador en ese piso)
-   if(boss&&fl>40){const L=TWBX.filter(k=>EN[k]&&MONX[k]);if(L.length){const bk=L[(fl/5-9)%L.length],sc=(1+(fl-5)*.05)*EN.devorador.hp/EN[bk].hp;d.en=d.en.filter(e=>!(EN[e.k]&&EN[e.k].boss));addEnemy(bk,d.AW/2,220,sc);msg('🗼 Piso '+fl+' · ¡JEFE: '+EN[bk].n+'!')}}
+   if(boss&&fl>40){const L=TWBX.filter(k=>EN[k]&&MONX[k]);if(L.length){const bk=L[(fl/5-9)%L.length],sc=(1+(fl-5)*.05)*EN.devorador.hp/EN[bk].hp;d.en=d.en.filter(e=>!(EN[e.k]&&EN[e.k].boss));addEnemy(bk,d.AW/2,220,sc);try{const e=d.en[d.en.length-1],s0=1+(fl-5)*.05;e.dmg=EN.devorador.dmg*(1+(s0-1)*.6)}catch(_){}msg('🗼 Piso '+fl+' · ¡JEFE: '+EN[bk].n+'!')}}
    if(fl>10){if(A[1]==='Multitud'&&!boss)for(let i=0;i<3;i++)addEnemy(pick(d.D.en),70+Math.random()*(d.AW-140),110+Math.random()*(d.AH*.45),1+fl*.18,1);
     if(A[3])d.en.forEach(e=>{if(!e.afx){e.afx=1;A[3](e)}});
     if(fl===11)setTimeout(()=>{try{if(DG===d)msg(A[0]+' Regla de la semana: '+A[1]+' ('+A[2]+')')}catch(e){}},1900)}}}catch(e){}return r}}
