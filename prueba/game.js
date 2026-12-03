@@ -10477,7 +10477,7 @@ function coachTick(){try{coachBuild();const c=G188.el,h=G188.hand,m=G188.mini;le
  // si hay una ventana abierta que no tiene lo que sigue, se señala la ✕ para cerrarla
  if(!target&&M.classList.contains('on')&&coachNew()){for(const q of ['#fw-ok','#hv-go','#wl-go','#tu-ok',(!myRace()?'#rc-ok':'')].filter(Boolean)){const el=document.querySelector(q);if(vis188(el)){target=el;break}}}
  if(!target&&s&&M.classList.contains('on')&&!G188.min){const x=SH.querySelector('.x');if(vis188(x)&&!MUST.on)target=x}
- c.style.top=M.classList.contains('on')?'auto':'';c.style.bottom=M.classList.contains('on')?'calc(10px + var(--sab,0px))':'';
+ try{const pb=(show&&M.classList.contains('on'))?(c.offsetHeight+24)+'px':'';if(SH.style.paddingBottom!==pb)SH.style.paddingBottom=pb}catch(e){}c.style.top=M.classList.contains('on')?'auto':'';c.style.bottom=M.classList.contains('on')?'calc(10px + var(--sab,0px))':'';
  if(G188.cur&&G188.cur!==target)G188.cur.classList.remove('coach-hi');
  if(target){target.classList.add('coach-hi');if(G188.cur!==target&&SH&&SH.contains(target)){try{target.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
   const r=target.getBoundingClientRect(),up=r.top<90;h.textContent=up?'👆':'👇';h.style.left=(r.left+r.width/2)+'px';h.style.top=(up?r.bottom+4:r.top-44)+'px';h.style.display='block'}
