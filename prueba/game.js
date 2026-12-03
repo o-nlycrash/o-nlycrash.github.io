@@ -10901,10 +10901,11 @@ setInterval(()=>{try{
  if(!registered||typeof PG!=='function')return;const g=PG();const x=x3();
  // bicho fácil asegurado en el parque mientras el paso es atrapar
  const st=tutOn()&&TUTS[tutI()];
- if(st&&st.id==='bicho'&&mode==='city'&&!MS&&PARKS[0]&&!WILD.some(w=>w.tut)){const P0=PARKS[0];let px=P0[0]+P0[2]/2,py=P0[1]+P0[3]/2;if(!okPos(px,py)){const q=freeNear(px,py,200);px=q[0];py=q[1]}WILD.push({id:rid(),s:'chispin',x:px,y:py,tx:px,ty:py,t:0,life:9999,wait:99,tut:1})}
+ if(!(st&&st.id==='bicho')||(S.bichos||[]).length){if(WILD.some(w=>w.tut))WILD=WILD.filter(w=>!w.tut)}
+ else if(mode==='city'&&!MS&&!M.classList.contains('on')&&PARKS[0]&&!WILD.some(w=>w.tut)){const P0=PARKS[0];let px=P0[0]+P0[2]/2,py=P0[1]+P0[3]/2;if(!okPos(px,py)){const q=freeNear(px,py,200);px=q[0];py=q[1]}WILD.push({id:rid(),s:'chispin',x:px,y:py,tx:px,ty:py,t:0,life:9999,wait:99,tut:1})}
  // explicación después del primer bicho
- const n=(S.bichos||[]).length;if(bxPrev198===null){bxPrev198=n;if(n>0&&!x.bx){x.bx=1;scheduleSave()}return}
- if(!x.bx&&n>0&&bxPrev198===0&&!M.classList.contains('on')&&!DG){x.bx=1;bxPrev198=n;scheduleSave();
+ const n=(S.bichos||[]).length;if(!x.bx&&n>0&&!isNewAcct()){x.bx=1;bxPrev198=n;scheduleSave();return}if(bxPrev198===null)bxPrev198=0;
+ if(!x.bx&&n>0&&bxPrev198===0){if(M.classList.contains('on')||DG||mode!=='city')return;x.bx=1;bxPrev198=n;scheduleSave();
   open('<span class="tag">🐛 TU PRIMER BICHO</span><h2 style="margin-top:8px">¡Ya es tuyo!</h2><p class="soft" style="font-size:13.5px"><b>Hosias:</b> Los bichos son tu equipo. Esto es lo que puedes hacer con ellos:</p><div class="rk">'+
   [['🧪','Pelea en el Lab. de Bichos','Vence a los entrenadores. Cada victoria sube de nivel a tus bichos.'],['🍬','Dales golosinas','Caen de monstruos y jefes. Cada golosina = +1 nivel.'],['✨','Evoluciónalos','Nivel 20: Mega. Nivel 40: Ultra. Se ven más fuertes y pegan más.'],['👣','Llévalo contigo','En 🐛 Bichos puedes llevar uno caminando por la ciudad.'],['🗺️','Atrapa más','Hay bichos raros, épicos y legendarios. Busca en parques y otros lugares.']].map(r=>'<div class="rrow" style="grid-template-columns:30px minmax(0,1fr)"><span style="font-size:22px">'+r[0]+'</span><span><b>'+r[1]+'</b><div class="soft" style="font-size:12.5px">'+r[2]+'</div></span></div>').join('')+
   '</div><button class="btn" id="bx1-ok" style="width:100%">🧪 ¡Vamos al Lab!</button>');
