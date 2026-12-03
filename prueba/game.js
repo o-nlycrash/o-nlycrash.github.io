@@ -10466,7 +10466,7 @@ const T188={id:'daga',ic:'🗡️',t:'Compra tu primera arma: la Daga',h:'Ve a l
   if(!x3.to2&&!t.done&&(t.s|0)<=1&&!bzHas('cloaca')&&rp().lvl<3){g.x3=Object.assign({},x3,{to2:1,to:1});scheduleSave()}
   if((g.x3||{}).to2){const want=['reina','t_arm','t_herr','t_bot','t_shop','puntos','bicho','bpelea','t_nv5'];const by=id=>T189[id]||TUTS.find(x=>x.id===id);
    const head=want.map(by).filter(Boolean),rest=[];const cur=TUTS[(t.s|0)];TUTS.splice(0,TUTS.length,...head,...rest);
-   if(cur&&!t.done){const i=TUTS.findIndex(x=>x.id===cur.id);if(i>=0&&i!==(t.s|0)){g.tut={s:i};scheduleSave()}}}
+   /* v198: ya no se re-mapea el paso (el orden lo pone tutOrd190 antes de cada revisión) */}
   done=1}catch(e){}};
  const iv=setInterval(()=>{if(done){clearInterval(iv);return}if(registered&&typeof S!=='undefined'&&S&&S.pg)ap()},1200)})();
 // v190: el orden del Camino del novato se aplica JUSTO antes de cada revisión (antes se aplicaba ~1 s después de cargar
