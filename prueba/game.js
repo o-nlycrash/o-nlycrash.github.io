@@ -10365,7 +10365,7 @@ const novFirst=D=>{try{return!COOPING&&registered&&!!D&&D.id==='cloaca'&&!D.hard
 {const _ow=openWelcome;openWelcome=function(){const r=_ow.apply(this,arguments);try{fnlMark('wv');const g=$('#wl-go'),s=$('#wl-sk');if(g)g.addEventListener('click',()=>fnlMark('wg'),{capture:true});if(s)s.addEventListener('click',()=>fnlMark('ws'),{capture:true})}catch(e){}return r}}
 
 // 5) primeros minutos sin ruido: avisos que no son de la pelea esperan a que gane su primera mazmorra
-{const _t=toast;toast=function(m){try{if(typeof m==='string'&&registered&&isNewAcct()&&!((PG().x2||{}).fw)&&/^🎒 Nuevo: toca 🎒/.test(m))return}catch(e){}return _t.apply(this,arguments)}}
+{const _t=toast;toast=function(m){try{if(typeof m==='string'&&registered&&isNewAcct()&&!((PG().x2||{}).fw)&&/^(🎒 Nuevo: toca 🎒|💍 🎁 Regalo de la Equipación)/.test(m))return}catch(e){}return _t.apply(this,arguments)}}
 
 NEWS.unshift(['2026-12-03','⚔️ Empezar es más rápido',['Crear tu personaje ahora es un solo paso: eliges tu apodo y tocas ¡A jugar! (tu barrio se elige solo).','Tu primera visita a las Cloacas es un camino corto hasta la Rata Reina, para que ganes tu primera pelea rápido.']]);
 // primera visita: la Rata Reina sin refuerzos ni lluvia de rocas de la fase 2, y pega un poco menos
@@ -10401,7 +10401,7 @@ try{G188.min=localStorage.getItem('oc_coach_min')==='1'}catch(e){}
 const coachNew=()=>{try{return registered&&isNewAcct()&&!!((PG().x3||{}).to2)}catch(e){return false}};
 // orden nuevo del Camino del novato (solo para quien aún no vence a la Reina)
 const T188={id:'daga',ic:'🗡️',t:'Compra tu primera arma: la Daga',h:'Toca 🛡️ Equipo → 🛒 Comprar → Daga. Pega más rápido que la escoba.',chk:()=>(rp().weaps||[]).length>1,xp:150,c:60};
-(()=>{let done=0;const ap=()=>{try{if(done||!registered||!S||!S.pg)return;const g=PG(),t=g.tut;if(!t)return;const x3=g.x3||{};
+(()=>{let done=0;const ap=()=>{try{if(done||!registered||!S||!S.pg)return;const g=PG();if(!g.tut)tutStart();const t=g.tut;if(!t)return;const x3=g.x3||{};
   if(!x3.to2&&!t.done&&(t.s|0)<=1&&!bzHas('cloaca')&&rp().lvl<3){g.x3=Object.assign({},x3,{to2:1,to:1});scheduleSave()}
   if((g.x3||{}).to2){const want=['mover','reina','daga','puntos','hosias','abuelo'];const by=id=>id==='daga'?T188:TUTS.find(x=>x.id===id);
    const head=want.map(by).filter(Boolean),rest=TUTS.filter(x=>!want.includes(x.id));const cur=TUTS[(t.s|0)];TUTS.splice(0,TUTS.length,...head,...rest);
@@ -10442,7 +10442,7 @@ function coachBuild(){if(G188.el)return;const app=$('#app')||document.body;
  G188.el=c;G188.mini=m;G188.hand=h}
 function coachStep(){if(!coachNew())return null;const fw=!!((PG().x2||{}).fw);
  if(fw&&!myRace())return{id:'raza',say:'¡Antes de seguir, elige tu raza! Cada una te da un bono distinto y cambia tu aspecto al subir de nivel.'};
- if(!tutOn())return null;const st=TUTS[tutI()];if(!st)return null;if(rp().lvl>=12)return null;
+ if(!tutOn())return null;let i=tutI();while(TUTS[i]&&(()=>{try{return TUTS[i].chk()}catch(e){return false}})())i++;const st=TUTS[i];if(!st)return null;if(rp().lvl>=12)return null;
  return{id:st.id,say:SAY188[st.id]||st.h||st.t,ic:st.ic,t:st.t}}
 function coachTick(){try{coachBuild();const c=G188.el,h=G188.hand,m=G188.mini;let s=null,inCity=mode==='city'&&!FUT;
  if(registered&&inCity&&!DG)s=coachStep();
