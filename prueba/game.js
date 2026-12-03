@@ -10042,4 +10042,5 @@ function novatoOn(){try{return!!(DG&&DG.D&&DG.D.id==='cloaca'&&!DG.D.hard&&!bzHa
    if((g.x3||{}).to){TUTS.splice(0,TUTS.length,...NEW)}done=1}catch(e){}};
  const iv=setInterval(()=>{if(registered&&typeof S!=='undefined'&&S&&S.pg){ap();if(done)clearInterval(iv)}},1000)})();
 NEWS.unshift(['2026-12-02','🛡️ Modo novato',['En tu primera visita a las Cloacas los bichos pegan la mitad, la Rata Reina tiene menos vida y una poción de novato te cura una vez.','Se quita solito cuando vences a la Reina por primera vez.','El Camino del novato ahora te manda primero a las Cloacas: un solo objetivo a la vez.']]);
-
+// v173: un círculo con radio negativo (por un instante de animación) tiraba error y podía trabar la pantalla
+try{for(const C of [window.CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D]){if(!C)continue;const P=C.prototype,_a=P.arc,_e=P.ellipse;P.arc=function(x,y,r,a,b,c){return _a.call(this,x,y,r>0?r:0,a,b,c)};if(_e)P.ellipse=function(x,y,rx,ry,ro,a,b,c){return _e.call(this,x,y,rx>0?rx:0,ry>0?ry:0,ro,a,b,c)}}}catch(e){}
