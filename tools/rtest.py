@@ -46,6 +46,8 @@ elif MODE == "novato":
 elif MODE == "npeto":
     if "g_npeto" not in new["rpg"]["armrs"]: new["rpg"]["armrs"].append("g_npeto")
     new["rpg"]["armr"] = "g_npeto"
+elif MODE.startswith("w:"):
+    _, wid, pz = MODE.split(":"); new["rpg"]["weaps"].append(wid); new["rpg"]["weap"] = wid; new["coins"] -= int(pz)
 elif MODE.startswith("c:"):
     _,dc,de=MODE.split(":"); new["coins"]+=int(dc); new["cearn"]=new.get("cearn",0)+int(de)
 elif MODE == "coins":
@@ -55,7 +57,7 @@ src = open(RF).read()
 src = src.replace("n.updated == request.time", "true").replace("request.time > o.updated + duration.value(3, 's')", "true")
 src = src.replace("request.time > o.updated + duration.value(10, 's')", "true").replace(" is int", " is number")
 body = {"source": {"files": [{"name": "firestore.rules", "content": src}]}, "testSuite": {"testCases": [{
-    "expectation": "ALLOW", "expressionReportLevel": "FULL",
+    "expectation": "ALLOW", "expressionReportLevel": ("FULL" if "--full" in sys.argv else "NONE"),
     "request": {"auth": {"uid": UID}, "path": "/databases/(default)/documents/players/" + UID, "method": "update", "resource": {"data": new}},
     "resource": {"data": old},
     "functionMocks": [{"function": "get", "args": [{"anyValue": {}}], "result": {"value": {"data": pre}}},
