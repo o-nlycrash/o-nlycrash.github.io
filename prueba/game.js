@@ -1578,7 +1578,7 @@ function openCapture(w){const sp=BSP[w.s];
   if(st!=='got')drawBicho(g,sp,320,430+(st==='shake'?0:Math.sin(t*3)*8),3,t,0);
   if(st==='aim'){const col=ringR<.45?'#5fe0b5':ringR<.7?'#ffc94d':'#ff5d5d';g.strokeStyle=col;g.lineWidth=8;g.beginPath();g.arc(320,360,40+ringR*170,0,7);g.stroke()}
   if(st==='throw'){const k=Math.min(1,(t-t0)/.45);g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(320,640-k*280,20+k*30,0,7);g.fill();if(k>=1){st='shake';t0=t;
-    const nm=NETS.find(n=>n[0]===NT)[3];let ch=Math.min(.97,base*nm*compCap()*(1+(1-net)*.9)*(S.job==='cientifico'?1.15:1)*(MS&&MS.job==='cientifico'?1.25:1));if(NT==='m')ch=sp.rar===4?.5:.99;res=Math.random()<ch}}
+    const nm=NETS.find(n=>n[0]===NT)[3];let ch=Math.min(.97,base*nm*compCap()*(1+(1-net)*.9)*(S.job==='cientifico'?1.15:1)*(MS&&MS.job==='cientifico'?1.25:1));if(NT==='m')ch=sp.rar===4?.5:.99;if(w&&w.tut)ch=1;res=Math.random()<ch}}
   if(st==='shake'){g.save();g.translate(320,380);g.rotate(Math.sin((t-t0)*14)*.25*(t-t0<1.5?1:0));g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=4;for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(i*30,-120);g.lineTo(i*30,110);g.stroke();g.beginPath();g.moveTo(-110,i*32);g.lineTo(110,i*32);g.stroke()}g.restore();
    if(t-t0>1.6){if(res){st='got';caught(w,sp)}else{const flee=Math.random()<[.15,.25,.35,.5,.6][sp.rar]*(1-.5*jobPerk('cientifico'))*(1-bBon('flee'));st=flee?'fled':'aim';$('#cmsg').textContent=flee?'¡'+sp.n+' se escapó!':'¡Casi! Se soltó de la red…';snd(220,.2,'sawtooth');if(flee){WILD=WILD.filter(x=>x!==w);setTimeout(()=>{if($('#cap'))close()},1100)}}}}
   if(st==='got'){g.font='800 60px Poppins,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText('¡Atrapado!',320,300);drawBicho(g,sp,320,470,2.2,t,res&&res.sh)}
