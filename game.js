@@ -157,7 +157,9 @@ const BLD=[
  mkB('pizzeria','Pizzería',110,620,170,100,'#fff0d6','#e0703c','🍕',{store:1}),
  mkB('kiosko','Kiosko',300,820,110,70,'#e6f7ff','#59a7ff','🗞️',{store:1}),
  mkB('vote','Ayuntamiento',600,600,220,140,'#f4e3c9','#ff5d5d','🏛️'),
- mkB('shop','Tienda',1090,590,150,100,'#ffe1a8','#b37bff','🛍️',{store:1}),
+ mkB('shop','Tienda de ropa',1090,590,150,100,'#ffe1a8','#b37bff','👕',{store:1}),
+ mkB('botica','Botica',1040,830,120,85,'#e6fff3','#2fae7f','⚗️',{store:1}),
+ mkB('herreria','Herrería',1345,795,118,92,'#efe3d4','#8a5a3c','🔨',{store:1}),
  mkB('joyeria','Joyería',1290,580,130,90,'#fff6d0','#ffc94d','💎',{store:1}),
  mkB('armory','Armería',1180,790,150,95,'#e4e4ee','#6a6a80','🗡️',{store:1}),
  mkB('empleo','Bolsa de Trabajo',1600,600,190,110,'#f0e6ff','#8a5cff','💼'),
@@ -347,11 +349,16 @@ const joyUp=e=>{if(JOY&&JOY.id===e.pointerId)JOY=null};cv.addEventListener('poin
 (()=>{const a=$('#act');a.addEventListener('pointerdown',e=>{e.preventDefault();const c=ACT.cur;if(!c||DG)return;if(c.hold)ACT.down=true;else c.fn()});['pointerup','pointerleave','pointercancel'].forEach(ev=>a.addEventListener(ev,()=>ACT.down=false))})();
 
 /* ---------- guardado en la nube ---------- */
-let lastWrite=0, saveTimer=null, saving=null, prevPts=0;
+let lastWrite=0, saveTimer=null, saving=null, prevPts=0;const LSJ={},BIGSAVE=7;
+// v191: guardado grande por partes chicas (cada una pasa fácil las reglas): primero monedas, luego nivel y botín, luego el avance y al final lo demás
+let bigOn=0;async function bigSplit(ch){if(bigOn)return;bigOn=1;try{const E=['coins','cday','cearn','cov','crew','paidSeen','energy','eday'],R=['rpg','loot'],G=['pg'];
+ const rest=ch.filter(k=>!E.includes(k)&&!R.includes(k)&&!G.includes(k));const groups=[E.filter(k=>ch.includes(k)),R.filter(k=>ch.includes(k)),G.filter(k=>ch.includes(k))];for(let i=0;i<rest.length;i+=4)groups.push(rest.slice(i,i+4));
+ let bad=0;for(const g of groups){if(!g.length)continue;const b=[];if(!(await saveKeys(g.indexOf('coins')>=0?g.concat(['cday','cearn','cov','crew','paidSeen']).filter((x,i,a)=>a.indexOf(x)===i):g,b))){bad++;try{(window.__dbgLog||(()=>{}))('RECHAZO parte '+g.join(','))}catch(_){}}}
+ if(bad){setTimeout(()=>rescueSave(true,1).catch(()=>{}),500)}else{dirty=false;scheduleSave()}}finally{bigOn=0}}
 let dirty=false;
 // SV = lo último que el servidor ya aceptó (para no mandar más de lo que permiten las reglas en un solo guardado)
 let SV=null,saveFails=0,saveRep=0;
-function svSet(v){SV={fresh:v.rpg===undefined&&(v.fresh!==undefined?!!v.fresh:true),coins:v.coins|0,paidSeen:v.paidSeen||0,cearn:v.cearn||0,cov:v.cov||0,crew:v.crew||0,cday:v.cday||0,pts:v.pts||0,bl:Array.isArray(v.bichos)?v.bichos.length:(SV&&SV.bl!=null?SV.bl:null)}}
+function svSet(v){try{if(v&&v.rpg!==undefined)Object.keys(v).forEach(k=>{if(k!=='updated'&&k!=='created')LSJ[k]=JSON.stringify(v[k])})}catch(_){}SV={fresh:v.rpg===undefined&&(v.fresh!==undefined?!!v.fresh:true),coins:v.coins|0,paidSeen:v.paidSeen||0,cearn:v.cearn||0,cov:v.cov||0,crew:v.crew||0,cday:v.cday||0,pts:v.pts||0,bl:Array.isArray(v.bichos)?v.bichos.length:(SV&&SV.bl!=null?SV.bl:null)}}
 const gapNeeded=()=>Math.max(0,(S.pts>prevPts?12000:4500)-(Date.now()-lastWrite));
 function buildD(){return {look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,crew:S.crew||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),...(pgOut()?{pg:pgOut()}:{}),}}
 // copia de seguridad en este aparato: si el juego se cierra o el celular lo mata antes de guardar, se recupera al volver a entrar
@@ -375,15 +382,19 @@ async function doSave(){if(!registered||!uid||SESPAUSE)return;if(BUYH){dirty=tru
  dayRoll();dirty=false;
  if(SV&&SV.fresh)return freshSave();
  const D=buildD(),more=splitD(D);
+ // v191: un guardado que cambia muchas partes a la vez se pasa del límite de revisiones del servidor y lo rechaza.
+ // En vez de mandarlo completo (y que falle una vez), se manda por partes desde el inicio.
+ {const ch=Object.keys(D).filter(k=>k!=='updated'&&LSJ[k]!==JSON.stringify(D[k]));window.__lastCh=ch.join(',');
+  if(Object.keys(LSJ).length>3&&ch.length>=BIGSAVE&&!rescOn){dirty=true;try{(window.__dbgLog||(()=>{}))('POR PARTES '+ch.length+': '+window.__lastCh)}catch(_){}setTimeout(()=>bigSplit(ch).catch(()=>{}),50);return}}
  // las reglas piden 3 s entre guardados (10 s si cambian los puntos): si otro guardado (una compra) se adelantó, se espera en vez de mandarlo y que lo rechacen
  {const gw=Math.max(0,(SV&&D.pts!==SV.pts?10500:3300)-(Date.now()-lastWrite));if(gw>0){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),gw+80);return}}
  saving=updateDoc(doc(db,'players',uid),{...D,updated:serverTimestamp()})
-  .then(()=>{lastWrite=Date.now();prevPts=D.pts;svSet(D);saveFails=0;try{saveBadge(1)}catch(_){}window.__saveErr='';if(more){dirty=true;scheduleSave()}else if(!dirty){try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}})
+  .then(()=>{lastWrite=Date.now();prevPts=D.pts;svSet(D);try{Object.keys(D).forEach(k=>{LSJ[k]=JSON.stringify(D[k])})}catch(_){}saveFails=0;try{saveBadge(1)}catch(_){}window.__saveErr='';if(more){dirty=true;scheduleSave()}else if(!dirty){try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}})
   .catch(e=>{console.warn(e);dirty=true;saveFails++;backupNow();try{if(saveFails>=2)saveBadge(0)}catch(_){}window.__saveErr=String(e&&e.code||e).slice(0,200);
    const pd=e&&e.code==='permission-denied';
    if(saveFails===2&&!pd)toast('No se pudo guardar, reintentando…');
    // permiso negado: casi siempre es un guardado muy grande de golpe. Se sube por partes YA (sin avisar); solo si una parte sigue rechazada se reporta (guardado2)
-   if(saveFails===2&&!pd)try{saveReport(e,D)}catch(_){}if(pd){if(saveFails>=4)saveReport(e,D);setTimeout(()=>rescueSave(false,1).catch(()=>{}),400);getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),Math.max(lastWrite,tms(v.updated)));srvMerge(v)}}).catch(()=>{})}
+   if(saveFails===2&&!pd)try{saveReport(e,D)}catch(_){}if(pd){if(saveFails>=4)saveReport(e,D);setTimeout(()=>rescueSave(false,1).catch(()=>{}),400);getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();try{if(window.__dbgLog&&/[?&]dbg=1/.test(location.search)){const dk=Object.keys(D).filter(k=>k!=='updated'&&JSON.stringify(D[k])!==JSON.stringify(v[k]));window.__dbgLog('RECHAZO doSave: '+dk.join(',')+' · servidor guardó hace '+(Date.now()-tms(v.updated))+' ms · pts '+v.pts+'→'+D.pts)}}catch(_){}svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),Math.max(lastWrite,tms(v.updated)));srvMerge(v)}}).catch(()=>{})}
    setTimeout(scheduleSave,Math.min(30000,6000*saveFails));throw e}).finally(()=>{saving=null});
  return saving}
 // primer guardado de un personaje nuevo: el documento del servidor casi no tiene campos, así que un guardado completo
@@ -406,7 +417,7 @@ async function saveKeys(ks,bad){if(!registered||!uid)return true;if(SESPAUSE)ret
  const ptsCh='pts' in o&&SV&&o.pts!==SV.pts;
  for(let k=0;k<20;k++){if(saving){try{await saving}catch(_){}continue}const w=Math.max(0,(ptsCh?11000:3600)-(Date.now()-lastWrite));if(!w)break;await new Promise(r=>setTimeout(r,w))}
  const put=async()=>{const pr=updateDoc(doc(db,'players',uid),{...o,updated:serverTimestamp()});saving=pr;try{return await pr}finally{if(saving===pr)saving=null}};
- try{try{await put()}catch(e1){if(!(e1&&e1.code==='permission-denied'))throw e1;await new Promise(r=>setTimeout(r,11000));await put()}lastWrite=Date.now();if('pts' in o)prevPts=o.pts;if('coins' in o){const p=SV?SV.pts:0;svSet(Object.assign({},SV||{},o));SV.pts='pts' in o?o.pts:p}else if('pts' in o&&SV)SV.pts=o.pts;return true}
+ try{try{await put()}catch(e1){if(!(e1&&e1.code==='permission-denied'))throw e1;await new Promise(r=>setTimeout(r,11000));await put()}lastWrite=Date.now();try{Object.keys(o).forEach(k=>{LSJ[k]=JSON.stringify(o[k])})}catch(_){}if('pts' in o)prevPts=o.pts;if('coins' in o){const p=SV?SV.pts:0;svSet(Object.assign({},SV||{},o));SV.pts='pts' in o?o.pts:p}else if('pts' in o&&SV)SV.pts=o.pts;return true}
  catch(e){lastWrite=Date.now();if(bad)bad.push({ks,o,c:String(e&&(e.code||e.message)||e).slice(0,120)});return false}}
 async function rescueSave(force,quick){if(SV&&SV.fresh)return freshSave();if(BUYH&&!force){setTimeout(()=>rescueSave(false,quick),3000);return}if(rescOn||!registered||!uid||(!force&&Date.now()-rescT<(quick?15000:90000)))return;rescOn=true;rescT=Date.now();const bad=[];
  try{while(saving){try{await saving}catch(_){}}
@@ -832,7 +843,7 @@ const FURN={
  cama:['Cama',120,2,3,'#7fb4ff'], sillon:['Sillón',90,2,1,'#ff7a6e'], mesa:['Mesa',60,2,2,'#c98b5a'], silla:['Silla',30,1,1,'#e0a36a'],
  tele:['Tele',180,2,1,'#2b2b38'], planta:['Planta',45,1,1,'#4caf6a'], alfombra:['Alfombra',75,3,2,'#b37bff'], lampara:['Lámpara',60,1,1,'#ffd77a'],
  estante:['Librero',105,2,1,'#8a5a3c'], refri:['Refri',150,1,1,'#e8f0ff'], consola:['Consola gamer',400,1,1,'#5fe0b5'], pecera:['Pecera',450,2,1,'#59a7ff'],
- neon:['Letrero neón',600,2,1,'#ff4fd8'], muneco:['🎯 Muñeco de entrenamiento',3000,1,2,'#c98b5a'], yunque:['🔨 Yunque de forja',6000,1,1,'#5a5f6b'], alquimia:['🧪 Mesa de alquimia',4000,2,1,'#6a4fb3'], dj:['Mesa de DJ',2000,2,1,'#c79bff'], trofeo:['Trofeo de oro',1500,1,1,'#ffc94d'], jacuzzi:['Jacuzzi',2800,3,2,'#7fe7ff'], trono:['Trono dorado',5000,2,2,'#ffb300']};
+ neon:['Letrero neón',600,2,1,'#ff4fd8'], muneco:['🎯 Muñeco de entrenamiento',3000,1,2,'#c98b5a'], yunque:['🔨 Yunque de forja',6000,1,1,'#5a5f6b'], vitrina:['🗡️ Vitrina de armas',5000,2,1,'#7a8aa0'], estpoc:['⚗️ Estante de pociones',4000,1,1,'#2fae7f'], alquimia:['🧪 Mesa de alquimia',4000,2,1,'#6a4fb3'], dj:['Mesa de DJ',2000,2,1,'#c79bff'], trofeo:['Trofeo de oro',1500,1,1,'#ffc94d'], jacuzzi:['Jacuzzi',2800,3,2,'#7fe7ff'], trono:['Trono dorado',5000,2,2,'#ffb300']};
 let RC=8,RR=10;const CELL=80;
 let house=null, houseOwner=null, houseSel=null, houseTimer=null;
 const placedCount=k=>(house&&house.items||[]).filter(i=>i.k===k).length;
@@ -899,7 +910,7 @@ function saveHouse(){clearTimeout(houseTimer);houseTimer=setTimeout(async()=>{tr
  else await updateDoc(ref,{items:house.items||[],open:!!house.open,pet:S.pet||null,updated:serverTimestamp()})}catch(e){toast('No se pudo guardar la casa')}},1200)}
 function openFurnShop(){open('<span class="tag">MUEBLERÍA</span><h2 style="margin-top:8px">Muebles</h2><p class="soft">Tienes <b>'+S.coins+'</b> monedas.</p><div class="items" id="fi"></div><button class="btn alt" id="f-back" style="width:100%">Volver a mi casa</button>');
  const el=$('#fi');el.innerHTML=Object.entries(FURN).filter(([k])=>!['comedero','camamasc','juguetes'].includes(k)||ownCount(k)>0).map(([k,f])=>'<div class="item"><canvas width="240" height="160" data-k="'+k+'" style="width:120px;height:80px"></canvas><b>'+f[0]+'</b><span class="soft" style="font-size:12px">'+(TOOLF.includes(k)?toolTxt(k):'Tienes '+ownCount(k))+'</span>'+(TOOLF.includes(k)&&tlPerm()?'<button class="btn alt" disabled>♾️ Para siempre</button>':'<button class="btn" data-k="'+k+'">'+f[1].toLocaleString('es-MX')+' monedas'+(TOOLF.includes(k)?' · 30 días':'')+'</button>')+'</div>').join('');
- el.insertAdjacentHTML('beforebegin',tlPerm()?'':'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center;border:2px solid #8a5cff;border-radius:12px;padding:8px;margin-bottom:8px"><span style="font-size:28px">🛠️</span><span><b>Taller permanente</b><div class="soft" style="font-size:12px">Muñeco, Yunque y Mesa de alquimia para siempre. Con monedas duran 30 días.</div></span><button class="btn" id="f-taller" style="min-height:44px;padding:4px 12px;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">US$4.99</button></div>');if($('#f-taller'))$('#f-taller').onclick=e=>buyPack('taller',e.target);
+ el.insertAdjacentHTML('beforebegin',tlPerm()?'':'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center;border:2px solid #8a5cff;border-radius:12px;padding:8px;margin-bottom:8px"><span style="font-size:28px">🛠️</span><span><b>Taller permanente</b><div class="soft" style="font-size:12px">Muñeco, Yunque, Alquimia, Vitrina de armas y Estante de pociones para siempre. Con monedas duran 30 días.</div></span><button class="btn" id="f-taller" style="min-height:44px;padding:4px 12px;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">US$4.99</button></div>');if($('#f-taller'))$('#f-taller').onclick=e=>buyPack('taller',e.target);
  el.querySelectorAll('canvas').forEach(c=>{const g=c.getContext('2d'),f=FURN[c.dataset.k];const sc=Math.min(240/(f[2]*CELL),160/(f[3]*CELL),1.2);g.translate((240-f[2]*CELL*sc)/2,(160-f[3]*CELL*sc)/2);g.scale(sc,sc);drawFurn(g,c.dataset.k,0,0,f[2],f[3],0)});
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,f=FURN[k];
   if(TOOLF.includes(k)){const has=(S.furn||[]).includes(k);if(!has&&S.furn.length>=80){toast('Ya no te caben más muebles');return}
@@ -3163,7 +3174,7 @@ fetch('events.json',{cache:'no-store'}).then(r=>r.json()).then(e=>{EVENT=e;if(mo
 auth.authStateReady().then(()=>{if(!auth.currentUser)return signInAnonymously(auth)}).catch(e=>{$('#load').textContent='No se pudo conectar. Revisa tu internet y recarga la página.'});
 $('#b-login').onclick=()=>{snd();openLogin()};
 onAuthStateChanged(auth,async u=>{if(!u)return;uid=u.uid;
- try{const d=await getDoc(doc(db,'players',uid));if(d.exists()){const v=d.data();registered=true;pgLoad(v.pg);sorryCreated=v.created&&v.created.seconds?v.created.seconds*1000:0;Object.assign(S,{pvp:v.pvp||null,name:v.name,look:v.look,barrio:v.barrio,coins:v.coins,owned:v.owned,pts:v.pts,best:v.best,stats:v.stats||{pot:0,pun:0,ref:0},energy:v.energy??5,eday:v.eday||'',furn:v.furn||[],pet:v.pet||null,fam:v.fam||'',rpg:v.rpg||null,loot:v.loot||{},cday:v.cday||0,cearn:v.cearn||0,cov:v.cov||0,crew:v.crew||0,paidSeen:v.paidSeen||0,prem:v.prem||[],st:v.st||{},tit:v.tit||'',veh:v.veh||[],vh:v.vh||'',rd:v.rd||{},pxp:v.pxp||0,pcl:v.pcl||[],cp:v.cp||[],cpo:v.cpo||'',cpo0:v.cpo||'',afk:v.afk||'',tr:v.tr||'',tr0:v.tr||'',job:v.job||'',jx:v.jx||{},pacc:v.pacc||[],bichos:v.bichos||[],buddy:v.buddy||'',nets:v.nets||0,dex:v.dex||[],plot:v.plot||''});svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),tms(v.updated));pendRestore(v);if(S.look.sex===undefined)S.look.sex=0;prevPts=S.pts;watchPaid();setTimeout(()=>{try{premSync()}catch(e){}},3000);if(isSaved())checkPayments();if(/[?&]pago=ok/.test(location.search)){setTimeout(()=>toast('⏳ Revisando tu pago… tus monedas llegan en unos segundos'),1200);history.replaceState(null,'',location.pathname)}else if(/[?&]pago=cancelado/.test(location.search)){setTimeout(()=>toast('Pago cancelado. No se cobró nada'),1200);history.replaceState(null,'',location.pathname)}
+ try{const d=await getDoc(doc(db,'players',uid));if(d.exists()){const v=d.data();registered=true;try{Object.keys(v).forEach(k=>{if(k!=='updated'&&k!=='created')LSJ[k]=JSON.stringify(v[k])})}catch(_){}pgLoad(v.pg);sorryCreated=v.created&&v.created.seconds?v.created.seconds*1000:0;Object.assign(S,{pvp:v.pvp||null,name:v.name,look:v.look,barrio:v.barrio,coins:v.coins,owned:v.owned,pts:v.pts,best:v.best,stats:v.stats||{pot:0,pun:0,ref:0},energy:v.energy??5,eday:v.eday||'',furn:v.furn||[],pet:v.pet||null,fam:v.fam||'',rpg:v.rpg||null,loot:v.loot||{},cday:v.cday||0,cearn:v.cearn||0,cov:v.cov||0,crew:v.crew||0,paidSeen:v.paidSeen||0,prem:v.prem||[],st:v.st||{},tit:v.tit||'',veh:v.veh||[],vh:v.vh||'',rd:v.rd||{},pxp:v.pxp||0,pcl:v.pcl||[],cp:v.cp||[],cpo:v.cpo||'',cpo0:v.cpo||'',afk:v.afk||'',tr:v.tr||'',tr0:v.tr||'',job:v.job||'',jx:v.jx||{},pacc:v.pacc||[],bichos:v.bichos||[],buddy:v.buddy||'',nets:v.nets||0,dex:v.dex||[],plot:v.plot||''});svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),tms(v.updated));pendRestore(v);if(S.look.sex===undefined)S.look.sex=0;prevPts=S.pts;watchPaid();setTimeout(()=>{try{premSync()}catch(e){}},3000);if(isSaved())checkPayments();if(/[?&]pago=ok/.test(location.search)){setTimeout(()=>toast('⏳ Revisando tu pago… tus monedas llegan en unos segundos'),1200);history.replaceState(null,'',location.pathname)}else if(/[?&]pago=cancelado/.test(location.search)){setTimeout(()=>toast('Pago cancelado. No se cobró nada'),1200);history.replaceState(null,'',location.pathname)}
    $('#b-cont').style.display='block';$('#b-cont').textContent='Seguir como '+v.name;$('#b-start').style.display='none'}}catch(e){console.warn(e)}
  $('#load').hidden=true;loadNeighbors()});
 
@@ -4326,7 +4337,7 @@ function openRace(force){const cur=myRace(),lv=rp().lvl;
   $('#rc-ok').onclick=async()=>{if(cur===sel)return;if(cur){if(!confirm('¿Cambiar a '+RACES[sel].n+' por 5,000 monedas? Pierdes tu subraza.'))return;buy.sp='raza';const ok=await buy(5000,()=>{},'');if(!ok)return}
    PG().rz=sel;PG().rs='';scheduleSave();livePublish(true);snd(784,.15);setTimeout(()=>snd(1175,.25),150);toast(RACES[sel].ic+' ¡Ahora eres '+RACES[sel].n+'!');close();setTimeout(()=>openRace(),300)}};draw()}
 // a los que no tienen raza les sale el menú (nuevos y los que ya jugaban)
-setInterval(()=>{try{if(registered&&mode==='city'&&!DG&&!FUT&&!M.classList.contains('on')&&!myRace()&&!calmStart()&&(localStorage.getItem('oc_tuto')||rp().lvl>3))openRace()}catch(e){}},4000);
+setInterval(()=>{try{if(registered&&mode==='city'&&!DG&&!FUT&&!M.classList.contains('on')&&!myRace()&&!calmStart()&&!(typeof coachNew==='function'&&coachNew())&&(localStorage.getItem('oc_tuto')||rp().lvl>3))openRace()}catch(e){}},4000);
 PREM1.raza_aura=['✨','Aura de raza','Chispas animadas del color de tu raza alrededor de tu personaje. Solo se ve bonito, no da poder.','1.99'];
 ACH.push(['rz1','Elegido','Elige tu raza',s=>!!(s.pg&&s.pg.rz),'Elegido'],['rz4','Evolución final','Llega a la última etapa de tu raza (nivel 60)',s=>!!(s.pg&&s.pg.rz)&&rp().lvl>=60,'Evolucionado']);
 TUTO.splice(1,0,['🧬','Tu raza','Eres Soul, Demonio, Elfo, Bestia, Cyborg o Dracónido. Tu raza <b>evoluciona</b> al subir de nivel (1, 15, 35 y 60): cambia tu aspecto y crece su bono. La ves en Más → Mi raza.',null]);
@@ -4828,7 +4839,7 @@ const TUTS=[
  {id:'casa',ic:'🏠',t:'Entra a tu casa',h:'Es la que dice TU CASA. Puedes decorarla con muebles.',chk:()=>!!TUTX.f.house,tg:()=>{const h=myHouse();return h&&[h.x+h.w/2,h.y+h.h]},xp:150,c:100},
  {id:'bicho',ic:'🐛',t:'Atrapa tu primer bicho',h:'Los bichos andan sueltos por los parques. Acércate y toca Atrapar.',chk:()=>(S.bichos||[]).length>0,tg:()=>PARKS[0]&&[PARKS[0][0]+PARKS[0][2]/2,PARKS[0][1]+PARKS[0][3]/2],xp:200,c:100},
  {id:'reina',ic:'⚔️',t:'Vence a la Rata Reina',h:'Toca ▶️ Jugar (abajo) → ⚔️ Mazmorras → Cloacas de la ciudad.',chk:()=>bzHas('cloaca'),xp:400,c:200},
- {id:'puntos',ic:'📈',t:'Reparte tus puntos de habilidad',h:'Mazmorras → ⭐ Puntos. Sube Fuerza, Vida o lo que quieras.',chk:()=>rp().lvl>=2&&!rp().sp,xp:250,c:100},
+ {id:'puntos',ic:'📈',t:'Reparte tus puntos de habilidad',h:'Mazmorras → ⭐ Puntos. Pon al menos 3 puntos en Fuerza, Vida o lo que quieras.',chk:()=>{const r=rp();return r.lvl>=2&&(!r.sp||((r.fue|0)+(r.vel|0)+(r.def|0)+(r.vid|0)+(r.sue|0)+(r.rec|0))>=3)},xp:250,c:100},
  {id:'vecino',ic:'🏘️',t:'Ayuda a un vecino',h:'Los vecinos con ❗ amarillo necesitan ayuda (Doña Lupita, Rosy, Beto…).',chk:()=>QNPC.some(n=>{try{return!!localStorage.getItem(qKey(n.id))}catch(e){return false}}),xp:300,c:150},
  {id:'fragmentos',ic:'🌀',t:'Junta los fragmentos del Vacío con David',h:'Sigue la historia ⭐ (llega a nivel 5).',chk:()=>styI('vacio')>=3,tg:()=>{const q=qOf('vacio');if(q&&!q.ok){const C=ARCS.vacio.ch[q.i];if(C.obj.t==='boss'){const b=BK.dungeon;return[b.door[0],b.door[1]+30]}}const i=q?q.i:styI('vacio'),n=vnPos(chGiver('vacio',i));return n&&[n.x,n.y]},xp:500,c:200},
  {id:'trabajo',ic:'💼',t:'Consigue un trabajo y haz un turno',h:'Toca ▶️ Jugar → 💼 Trabajo. Cada trabajo da monedas y experiencia.',chk:()=>Object.values(S.jx||{}).some(v=>v>0),tg:()=>bdoor('empleo'),xp:400,c:150},
@@ -4842,7 +4853,7 @@ function tutStart(){const g=PG();if(g.tut)return;if(rp().lvl>=12){g.tut={done:1}
 setInterval(()=>{try{if(!registered||!myRace())return;tutStart();if(!tutOn()||DG||FUT)return;
  if(mode==='city'){if(TUTX.lp){const d=Math.hypot(P.x-TUTX.lp[0],P.y-TUTX.lp[1]);if(d<150)TUTX.walk+=d}TUTX.lp=[P.x,P.y]}
  const i=tutI(),st=TUTS[i];if(st&&st.chk()&&!M.classList.contains('on')){const c=earnR(lvC(st.c),1),x=st.xp;addXP(x,1);const g=PG();g.tut=i+1>=TUTS.length?{done:1}:{s:i+1};scheduleSave();snd(880,.1);setTimeout(()=>snd(1320,.15),120);
-  const nx=TUTS[i+1];open('<span class="tag">🧭 CAMINO DEL NOVATO · '+(i+1)+'/'+TUTS.length+'</span><div style="font-size:46px;text-align:center">'+st.ic+'</div><h2 style="text-align:center;margin:4px 0">¡Listo: '+esc(st.t)+'!</h2><p style="text-align:center;font-weight:800">+'+x+' XP · +'+c+' monedas</p>'+(nx?'<div class="rk" style="border:2px solid var(--gold)"><div class="lbl">Siguiente</div><p style="margin:4px 0"><b>'+nx.ic+' '+esc(nx.t)+'</b><br><span class="soft" style="font-size:13px">'+esc(nx.h)+'</span></p></div>':'<p style="text-align:center">🎉 ¡Terminaste el Camino del novato! Ya sabes todo lo básico. Sigue la historia ⭐ de El Vacío.</p>')+'<button class="btn" id="tu-ok" style="width:100%">¡Vamos!</button>');$('#tu-ok').onclick=close}}catch(e){}},1200);
+  const nx=TUTS[i+1];open('<span class="tag">🧭 CAMINO DEL NOVATO · '+(i+1)+'/'+TUTS.length+'</span><div style="font-size:46px;text-align:center">'+st.ic+'</div><h2 style="text-align:center;margin:4px 0">¡Listo: '+esc(st.t)+'!</h2><p style="text-align:center;font-weight:800">+'+x+' XP'+(c>0?' · +'+c+' monedas':'')+'</p>'+(nx?'<div class="rk" style="border:2px solid var(--gold)"><div class="lbl">Siguiente</div><p style="margin:4px 0"><b>'+nx.ic+' '+esc(nx.t)+'</b><br><span class="soft" style="font-size:13px">'+esc(nx.h)+'</span></p></div>':'<p style="text-align:center">🎉 ¡Terminaste el Camino del novato! Ya sabes todo lo básico. Sigue la historia ⭐ de El Vacío.</p>')+'<button class="btn" id="tu-ok" style="width:100%">¡Vamos!</button>');$('#tu-ok').onclick=close}}catch(e){}},1200);
 function tutTarget(){if(!tutOn())return null;const st=TUTS[tutI()];return st&&st.tg?st.tg():null}
 function tutArrow(c){if(mode!=='city'||MS||!tutOn())return;const t=tutTarget();if(!t)return;const sx=W/2+(t[0]-cam.x)*zoom,sy=H/2+(t[1]-cam.y)*zoom;
  if(sx>30&&sx<W-30&&sy>120&&sy<H-110){c.save();c.translate(sx,sy-90+Math.sin(T*5)*8);c.fillStyle='#ffc94d';c.strokeStyle='#1c1328';c.lineWidth=3;c.beginPath();c.moveTo(0,16);c.lineTo(-14,-4);c.lineTo(-6,-4);c.lineTo(-6,-20);c.lineTo(6,-20);c.lineTo(6,-4);c.lineTo(14,-4);c.closePath();c.fill();c.stroke();c.restore();return}
@@ -4882,8 +4893,8 @@ function wbOverlay(c){if(!WBS.on||WBS.hp<=0||mode!=='city'||DG)return;const d=Ma
  if(Date.now()>wbNext){wbNext=Date.now()+4000+Math.random()*4000;snd(48+Math.random()*12,.7);if(k>.35){const M0=['…ya te vi…','no estás solo','…tengo hambre…','¿por qué dejaste de venir?','…uno menos…','te recuerdo'];wbWhs.push({m:M0[Math.floor(Math.random()*M0.length)],x:40+Math.random()*(W-80),y:140+Math.random()*(H-300),t:Date.now()})}}
  wbWhs=wbWhs.filter(w=>Date.now()-w.t<2600);wbWhs.forEach(w=>{const a=1-(Date.now()-w.t)/2600;c.save();c.globalAlpha=a*.7*k;c.font='italic 700 16px Poppins,sans-serif';c.fillStyle='#ff8aa0';c.textAlign='center';c.fillText(w.m,w.x+Math.sin(t*20)*1.5,w.y);c.restore()})}
 /* ---------- para los que ya tenían nivel: aviso de la historia, incursión semanal y Aura del Vacío ---------- */
-setInterval(()=>{try{const g=PG();if(!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||!myRace()||tutOn()||(g.x2&&g.x2.v))return;if(arcDone('vacio')||styI('vacio')>0||qOf('vacio')){g.x2={v:1};scheduleSave();return}
- g.x2={v:1};scheduleSave();snd(60,.8);
+setInterval(()=>{try{const g=PG();if(!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||!myRace()||tutOn()||(g.x2&&g.x2.v))return;if(arcDone('vacio')||styI('vacio')>0||qOf('vacio')||(typeof coachNew==='function'&&coachNew())){g.x2=Object.assign({},g.x2||{},{v:1});scheduleSave();return}
+ g.x2=Object.assign({},g.x2||{},{v:1});scheduleSave();snd(60,.8);
  open('<span class="tag" style="background:#8a5cff">🌀 ¡LLEGÓ EL VACÍO!</span><div style="font-size:54px;text-align:center">🌀</div><h2 style="text-align:center;margin:4px 0">La ciudad está en peligro</h2><p style="font-size:15px">Algo llamado <b>el Vacío</b> se está tragando el mundo y Ciudad OnlyCrash es el último lugar a salvo. Hosias necesita a los vecinos más fuertes… o sea, a ti.</p><div class="rk"><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>⭐ Historia principal de 9 capítulos, con mucha XP (crece con tu nivel)</span></div><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🌍 5 mundos nuevos con monstruos, guardianes y materiales</span></div><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🗡️ Las mejores armas que se pueden ganar jugando</span></div><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🌀 Premio final exclusivo: el Aura del Vacío y el título Salvador</span></div></div><button class="btn" id="vx-go" style="width:100%">🚕 Ir con Hosias</button>');
  $('#vx-go').onclick=()=>{close();const n=vnPos('hosias');if(n)taxi([n.x,n.y-40])}}catch(e){}},5000);
 const incW=()=>{const F=WORLDS.filter(w=>!w.c2&&wdDone(w.id));if(!F.length)return null;return F[WKN()%F.length]};
@@ -5565,7 +5576,7 @@ function openWelcome(){try{localStorage.setItem('oc_tuto','1');localStorage.setI
 function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g.x2||{},{fw:1});const c=earnR(150,1);scheduleSave();
  setTimeout(()=>{if(DG)return setTimeout(firstWinPop,2500);firstWinPop()},2500);function firstWinPop(){if(DG||M.classList.contains('on')){setTimeout(firstWinPop,2500);return}if(!isSaved()){mustSave(true);setTimeout(firstWinPop,4000);return}
   open('<div style="text-align:center"><div style="font-size:54px">🏆</div><h2>¡Venciste a la Reina!</h2><p style="font-size:16px">+'+c+' monedas. Ya te alcanza para tu primera arma de verdad: la <b>Daga</b> (120 monedas). Pega más rápido que la escoba.</p></div><button class="btn" id="fw-go" style="width:100%;font-size:17px;min-height:54px">🗡️ Ir a la Armería</button><button class="btn alt" id="fw-n" style="width:100%;margin-top:8px">Después</button><p class="soft" style="text-align:center;font-size:12px">Siguiente meta: la Mina abandonada (nivel 5). Tus misiones del día están en ▶️ Jugar → Misiones.</p>');
-  $('#fw-go').onclick=()=>{close();openArmory()};$('#fw-n').onclick=close}}
+  $('#fw-go').onclick=()=>{close();whereGo('buy')};$('#fw-n').onclick=close}}
 
 /* ======================= GUÍA: NOVEDADES DE LA ACTUALIZACIÓN GRANDE (v92) ======================= */
 {const _ge=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge(tab,R,lootN);
@@ -5603,7 +5614,7 @@ NEWS.unshift(['2026-12-02','🧭 Inicio más claro',['Los nuevos empiezan pelean
 // Todo el juego se escribe en español. Para inglés y portugués, cada texto que aparece en pantalla se traduce
 // una sola vez (servidor "traducir", que lo guarda para todos) y queda guardado también en este aparato.
 const LANGS={es:'Español',en:'English',pt:'Português'},LANGN={es:'español',en:'inglés',pt:'portugués',fr:'francés',it:'italiano',de:'alemán'};
-let LANG=(()=>{try{const v=localStorage.getItem('oc_lang');if(v&&LANGS[v])return v}catch(e){}const n=String(navigator.language||'es').slice(0,2).toLowerCase();return LANGS[n]?n:'en'})();
+let LANG=(()=>{try{const v=localStorage.getItem('oc_lang');if(v&&LANGS[v])return v}catch(e){}/* v188: por defecto en español (la traducción automática quedaba a medias); cada quien puede elegir otro idioma en la portada o en Ajustes */return 'es'})();
 try{document.documentElement.lang=LANG}catch(e){}
 function setLang(l){if(!LANGS[l])return;try{localStorage.setItem('oc_lang',l)}catch(e){}location.reload()}
 const TRC=(()=>{try{return JSON.parse(localStorage.getItem('oc_tr_'+LANG)||'{}')}catch(e){return{}}})();
@@ -5867,7 +5878,7 @@ async function saveHouseNow(){try{const ref=doc(db,'houses',uid);if(!house.exist
 setInterval(()=>{try{if(house&&houseOwner===uid&&(house.sz||1)<3&&(S.prem||[]).includes('casa_xl')&&!house.xlDone){house.xlDone=1;house.sz=3;saveHouseNow();toast('🏰 ¡Tu casa ahora es una Mansión!')}}catch(e){}},5000);
 // ---------- muebles que sirven ----------
 const XH=()=>PG().x2||{};const setXH=o=>{const g=PG();g.x2=Object.assign({},g.x2||{},o);scheduleSave()};
-const TOOLF=['muneco','yunque','alquimia'];
+const TOOLF=['muneco','yunque','alquimia','vitrina','estpoc'];
 const tlPerm=()=>(S.prem||[]).includes('taller');
 const tlEnd=k=>+((XH().fu||{})[k])||0;
 const hasFurn=k=>mateHas(k)||(TOOLF.includes(k)?(tlPerm()||((S.furn||[]).includes(k)&&Date.now()<tlEnd(k))):(S.furn||[]).includes(k));
@@ -5875,23 +5886,24 @@ function toolTxt(k){if(tlPerm())return '♾️ Permanente';if(!(S.furn||[]).incl
 
 const H8=8*3600e3,BUFT=30*60e3;
 function houseBuffApply(st){const x=XH(),n=Date.now();if(n-(x.tb||0)<BUFT)st.dmg*=1.08;if(n-(x.sb||0)<BUFT)st.hp=Math.round(st.hp*1.15)}
-function houseBuffTxt(){const x=XH(),n=Date.now(),L=[];if(n-(x.tb||0)<BUFT)L.push('🎯 +8% daño ('+Math.ceil((BUFT-(n-x.tb))/60e3)+' min)');if(n-(x.sb||0)<BUFT)L.push('🛏️ +15% vida ('+Math.ceil((BUFT-(n-x.sb))/60e3)+' min)');if(typeof petHappy==='function'&&petHappy())L.push('🐾 +5% monedas');if(n<(x.pb||0))L.push('🎉 +5% XP de fiesta');return L.join(' · ')}
+function houseBuffTxt(){const x=XH(),n=Date.now(),L=[];if(n-(x.tb||0)<BUFT)L.push('🎯 +8% daño ('+Math.ceil((BUFT-(n-x.tb))/60e3)+' min)');if(n-(x.sb||0)<BUFT)L.push('🛏️ +15% vida y +10% XP ('+Math.ceil((BUFT-(n-x.sb))/60e3)+' min)');if(typeof petHappy==='function'&&petHappy())L.push('🐾 +5% monedas');if(n<(x.pb||0))L.push('🎉 +5% XP de fiesta');return L.join(' · ')}
 function houseUse(){const x=XH(),n=Date.now(),cd=t=>n-(t||0)<H8?'⏳ '+Math.ceil((H8-(n-t))/36e5)+' h':'';
  const R=(id,ic,t,d,has,c,btn)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span style="font-size:24px">'+ic+'</span><span><b>'+t+'</b><div class="soft" style="font-size:12px">'+d+'</div></span>'+(has?'<button class="btn'+(c?' alt':'')+'" data-hu="'+id+'" style="min-height:40px;padding:2px 12px"'+(c?' disabled':'')+'>'+(c||btn)+'</button>':'<span class="soft" style="font-size:11px">'+(({train:'muneco',alq:'alquimia',forge:'yunque'})[id]&&(S.furn||[]).includes(({train:'muneco',alq:'alquimia',forge:'yunque'})[id])?'Vencido: renuévalo en Muebles':'Cómpralo en Muebles')+'</span>')+'</div>';
  open('<span class="tag">🏠 TU CASA TE AYUDA</span><h2 style="margin-top:8px">Prepárate para las mazmorras</h2>'+(houseBuffTxt()?'<p style="color:var(--mint);font-weight:800">Activo: '+houseBuffTxt()+'</p>':'')+'<div class="rk">'
-  +R('sleep','🛏️','Dormir en tu cama','+15% de vida en mazmorras por 30 min. Cada 8 h.',hasFurn('cama'),cd(x.sb),'Dormir')
+  +R('sleep','🛏️','Dormir en tu cama','+15% de vida y +10% de XP en mazmorras por 30 min. Cada 8 h.',hasFurn('cama'),cd(x.sb),'Dormir')
   +R('train','🎯','Entrenar con el muñeco','+8% de daño por 30 min y un poco de XP. Cada 8 h.',hasFurn('muneco'),cd(x.tb),'Entrenar')
   +R('alq','🧪','Mesa de alquimia','2 pociones de vida gratis cada día.',hasFurn('alquimia'),(x.ad|0)===DAYN()?'✅ Hoy':'','Preparar')
-  +R('forge','🔨','Forja de armaduras','Mejora tu armadura hasta +5 (+6% de defensa cada nivel).',hasFurn('yunque'),'','Forjar')
+  +R('forge','🔨','Yunque de forja','Mejora y craftea aquí mismo, sin ir a la Herrería (armaduras 33% más baratas).',hasFurn('yunque'),'','Usar')+R('vit','🗡️','Vitrina de armas','Compra en la Armería desde tu casa.',hasFurn('vitrina'),'','Abrir')+R('pot','⚗️','Estante de pociones','Compra pociones de la Botica desde tu casa.',hasFurn('estpoc'),'','Abrir')
   +'</div><div class="lbl">🏡 Tamaño de tu casa: '+HSZ[(house&&house.sz||1)-1][2]+' ('+RC+'×'+RR+')</div>'+((house&&house.sz||1)<3?((house&&house.sz||1)===2?'<p class="soft" style="font-size:12px">⏳ Tu casa Grande vence en '+grLeft()+' días. Si vence, los muebles que no caben vuelven a tu inventario.</p>':'')+'<button class="btn alt" id="hu-grow" style="width:100%">'+((house&&house.sz||1)===1?'Grande (10×12) por 30 días · 8,000 🪙':'Renovar Grande +30 días · 8,000 🪙')+'</button><button class="btn" id="hu-xl" style="width:100%;margin-top:6px;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">🏰 Mansión (12×14) para siempre · US$5.99</button>':'<p class="soft">¡Ya tienes la casa más grande, para siempre!</p>')
   +'<div class="lbl">🎉 Fiesta en tu casa</div><p class="soft" style="font-size:12px">Abres tu casa 1 hora y se avisa en el chat. Quien te visite gana +5% de XP por 1 hora, y tú también.</p><button class="btn" id="hu-party" style="width:100%"'+(n<(house&&house.party||0)?' disabled':'')+'>'+(n<(house&&house.party||0)?'🎉 Fiesta en curso':'Hacer fiesta · 300 🪙')+'</button><button class="btn alt" id="hu-bk" style="width:100%;margin-top:6px">Volver a mi casa</button>');
  $('#hu-bk').onclick=()=>openHouse(uid,S.name);if($('#hu-grow'))$('#hu-grow').onclick=houseGrow;if($('#hu-xl'))$('#hu-xl').onclick=houseMansion;
  $('#hu-party').onclick=async()=>{if(!house)return;buy.sp='fiesta';const ok=await buy(300,()=>{},'🎉 ¡Empezó tu fiesta!');if(!ok)return;house.party=Date.now()+36e5;house.open=true;setXH({pb:Date.now()+36e5});await saveHouseNow();try{await updateDoc(doc(db,'houses',uid),{open:true})}catch(e){}try{chatSend('🎉 ¡Hay fiesta en mi casa! Ven a visitarme (Conectados → mi nombre → Visitar casa)')}catch(e){}houseUse()};
  document.querySelectorAll('[data-hu]').forEach(b=>b.onclick=()=>{const k=b.dataset.hu;
-  if(k==='sleep'){setXH({sb:Date.now()});toast('🛏️ Dormiste bien: +15% de vida por 30 min');houseUse()}
+  if(k==='sleep'){setXH({sb:Date.now()});toast('🛏️ Dormiste bien: +15% de vida y +10% de XP por 30 min');houseUse()}
+  if(k==='vit')openArmory();if(k==='pot')openBotica();
   if(k==='train'){setXH({tb:Date.now()});const xp=lvX(120);addXP(xp,1);toast('🎯 ¡Buen entrenamiento! +8% de daño por 30 min · +'+xp+' XP');houseUse()}
   if(k==='alq'){const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+2;S.loot=L;setXH({ad:DAYN()});toast('🧪 Preparaste 2 pociones de vida');houseUse()}
-  if(k==='forge')openForge()})}
+  if(k==='forge')openHerreria('casa')})}
 // visitar una fiesta da el bono
 {const _vc=visitControls;visitControls=function(id){_vc(id);try{if(house&&Date.now()<(house.party||0)){setXH({pb:Math.max(XH().pb||0,Date.now()+36e5)});toast('🎉 ¡Llegaste a una fiesta! +5% de XP por 1 hora')}}catch(e){}}}
 {const _ax=addXP;addXP=function(n,quiet){if(Date.now()<(XH().pb||0))n=Math.round(n*1.05);return _ax(n,quiet)}}
@@ -6121,6 +6133,8 @@ function pathLate(g){const d=DG,P=d.path;if(!P)return;g.font='800 18px Poppins';
 // ---------- bienvenida al Capítulo 1 (una vez por dispositivo, después de la actualización) ----------
 function cap1Welcome(){try{if(localStorage.getItem('oc_cap1'))return true;if(!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||(typeof MUST!=='undefined'&&MUST.on))return false;
  let seen=0;try{seen=+localStorage.getItem('oc_tuto')||0}catch(e){}if(!seen&&rp().lvl<=3)return false;
+ // v190: quien empezó con el tutorial de Hosias es jugador nuevo: no le sale el aviso de "actualización" (es para los veteranos)
+ if(((PG().x3||{}).to2)){localStorage.setItem('oc_cap1','1');return true}
  localStorage.setItem('oc_cap1','1');
  open('<div style="text-align:center"><div style="font-size:54px">🌀</div><span class="tag">ACTUALIZACIÓN · BETA</span><h2 style="margin-top:8px">Capítulo 1: El Vacío</h2><p style="font-size:15px">Algo se abrió debajo de la ciudad, '+esc(S.name||'vecino')+'. <b>Todas las mazmorras</b> ahora son caminos largos con trampas, cuartos secretos y bichos que despiertan y te persiguen. Al final de todo te espera el <b>Portal del Vacío</b>.</p></div>'
   +'<div class="rk" style="text-align:left;font-size:14px;margin:8px 0">'+['🗺️ Mazmorras tipo camino: limpia por zonas o corre al jefe','🌐 Español, inglés y portugués, y el chat se traduce solo','🎵 Música, sonidos y volumen en Más → Pantalla','🏠 Casas que te ayudan, forja de armaduras y fiestas','🐾 Cuida a tu mascota: dale de comer cada día','👑 VIP, ofertas y estelas de temporada','🐞 Reporta bugs y gana premios (botón 🐞)'].map(x=>'<div style="padding:4px 0">'+x+'</div>').join('')+'</div>'
@@ -6183,7 +6197,7 @@ let RUNOK=null,COOPING=0;
   if(RUNOK!==D&&!D.tower&&!D.waves){const rec=recPow(D.lvl||1,!!D.hard),me=myPow();
    if(me<rec*.75){const w=rp().weap,ar=rp().armr,tips=[];if(ar==='ropa')tips.push('🛡️ No llevas armadura: compra una en la Armería');if(wLvlMul(w,r.lvl)<1)tips.push('🗡️ Tu arma es de nivel '+wReq(w)+': a tu nivel pega menos');if(r.sp)tips.push('⭐ Tienes '+r.sp+' puntos de habilidad sin usar');if(!tips.length)tips.push('🗡️ Mejora tu arma o tu armadura en la Armería, o sube de nivel en mazmorras más fáciles');
     open('<span class="tag" style="background:#ff5d5d">⚠️ MUY DIFÍCIL PARA TI</span><h2 style="margin-top:8px">'+esc(D.n)+'</h2><p>Tu poder: <b>'+me.toLocaleString('es-MX')+'</b> · recomendado: <b>'+Math.round(rec).toLocaleString('es-MX')+'</b></p><div class="rk" style="font-size:14px">'+tips.map(t=>'<div style="padding:4px 0">'+t+'</div>').join('')+'</div><button class="btn alt" id="rw-no" style="width:100%">Mejor me preparo</button><button class="btn" id="rw-go" style="width:100%;margin-top:6px;background:#ff5d5d">Entrar igual</button>');
-    $('#rw-no').onclick=()=>{close();openArmory()};$('#rw-go').onclick=()=>{close();RUNOK=D;startRun(D)};return}}}
+    $('#rw-no').onclick=()=>{close();whereGo('buy')};$('#rw-go').onclick=()=>{close();RUNOK=D;startRun(D)};return}}}
  RUNOK=null;const res=_sr2.apply(this,arguments);
  // si eres de mucho más nivel que la mazmorra, ganas menos XP (no conviene farmear mazmorras fáciles)
  try{const d=DG;if(d&&d.D===D&&D.lvl&&!D.duel){const over=rp().lvl-(D.lvl+12);if(over>0){d.xpMul=(d.xpMul||1)*Math.max(.25,1-over*.05);setTimeout(()=>{if(DG===d)toast('📉 Esta mazmorra ya es fácil para ti: ganas '+Math.round(d.xpMul*100)+'% de XP')},3000)}}}catch(e){}
@@ -6441,7 +6455,7 @@ async function gearEquip(k){const w=!!WEAP[k],v=w?WEAP[k]:ARMR[k],list=w?'weaps'
 {const _oa=openArmory;openArmory=function(){_oa.apply(this,arguments);try{gearCards()}catch(e){}}}
 
 // ================= MOCHILA CON LÍMITE Y BAÚL EN LA CASA =================
-const BAG_STACK=99,BAG_BASE=50,BAG_UP=[[2000,20],[6000,20],[15000,30]],CHEST_CAP=200;
+const BAG_STACK=99,BAG_BASE=50,BAG_UP=[[2000,20],[6000,20],[15000,30]],CHEST_CAP0=200;const chestCap=()=>CHEST_CAP0+(((PG().x3||{}).bg)?200:0);
 const bagLvl=()=>((PG().x3||{}).bag|0);
 const bagCap=()=>BAG_BASE+BAG_UP.slice(0,bagLvl()).reduce((a,x)=>a+x[1],0);
 function slotsOf(L){let n=0;for(const k in L){const q=L[k]|0;if(q>0)n+=Math.ceil(q/BAG_STACK)}return n}
@@ -6456,13 +6470,13 @@ function bagUpBind(back){const b=$('#bag-up');if(!b)return;b.onclick=async()=>{c
 function openChest(){const L=S.loot||{},C=chest(),nm=k=>LOOT[k]?LOOT[k][0]:k;const used=slotsOf(C);
  const row=(k,q,side)=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span style="display:flex;align-items:center;gap:8px">'+itIcon(k,28)+'<span>'+(GEAR[k]?'✨ ':'')+esc(nm(k))+' <b>×'+q+'</b></span></span><span style="display:flex;gap:4px"><button class="btn alt" data-'+side+'="'+k+'" data-n="1" style="padding:6px 10px">1</button><button class="btn" data-'+side+'="'+k+'" data-n="'+q+'" style="padding:6px 10px">Todo</button></span></div>';
  const bk=Object.keys(L).filter(k=>(L[k]|0)>0&&LOOT[k]&&!POT[k]),ck=Object.keys(C).filter(k=>(C[k]|0)>0&&LOOT[k]);
- open('<span class="tag">📦 BAÚL</span><h2 style="margin-top:8px">Baúl de mi casa</h2>'+bagBar()+'<p class="soft" style="font-size:13px">Baúl: '+used+' / '+CHEST_CAP+' espacios. Lo que está en el baúl no cuenta en tu mochila, pero para craftear o vender tienes que sacarlo.</p>'
+ open('<span class="tag">📦 BAÚL</span><h2 style="margin-top:8px">Baúl de mi casa</h2>'+bagBar()+'<p class="soft" style="font-size:13px">Baúl: '+used+' / '+chestCap()+' espacios. Lo que está en el baúl no cuenta en tu mochila, pero para craftear o vender tienes que sacarlo.</p>'
   +'<div class="lbl">🎒 En tu mochila → guardar</div><div class="rk" id="ch-b">'+(bk.length?bk.map(k=>row(k,L[k],'put')).join(''):'<p class="soft">Nada que guardar.</p>')+'</div>'
   +'<div class="lbl">📦 En el baúl → sacar</div><div class="rk" id="ch-c">'+(ck.length?ck.map(k=>row(k,C[k],'get')).join(''):'<p class="soft">El baúl está vacío.</p>')+'</div><button class="btn alt" id="ch-back" style="width:100%;margin-top:10px">🏠 Volver a mi casa</button>');
  $('#ch-back').onclick=()=>openHouse(uid,S.name);
  const H=e=>{const b=e.target.closest('[data-put],[data-get]');if(!b)return;const put=!!b.dataset.put,k=put?b.dataset.put:b.dataset.get,n=Math.max(1,+b.dataset.n||1);const Lo=Object.assign({},S.loot||{}),Co=Object.assign({},chest());
   const from=put?Lo:Co,to=put?Co:Lo,q=Math.min(n,from[k]|0);if(!q)return;
-  if(put&&slotsOf(Object.assign({},Co,{[k]:(Co[k]|0)+q}))>CHEST_CAP){toast('📦 El baúl está lleno');return}
+  if(put&&slotsOf(Object.assign({},Co,{[k]:(Co[k]|0)+q}))>chestCap()){toast('📦 El baúl está lleno');return}
   from[k]-=q;if(from[k]<=0)delete from[k];to[k]=(to[k]|0)+q;S.loot=Lo;PG().x3.baul=Co;scheduleSave();snd(put?520:760,.05,'triangle',.03);openChest()};$('#ch-b').onclick=H;$('#ch-c').onclick=H}
 {const _hc=houseControls;houseControls=function(cv2){_hc.apply(this,arguments);try{const el=$('#hctl');if(el){const b=document.createElement('button');b.className='btn';b.style.cssText='width:100%;margin-top:8px';b.textContent='📦 Baúl ('+bagUsed()+'/'+bagCap()+' en tu mochila)';b.onclick=openChest;el.append(b)}}catch(e){}}}
 setTimeout(function bagHi(){if(uid&&S&&S.name&&mode==='city'){try{if(!localStorage.getItem('oc_bag1')&&bagUsed()>bagCap()*.8){localStorage.setItem('oc_bag1','1');toast('🎒 Nuevo: la mochila tiene límite. Si se llena caminas más lento: guarda cosas en el baúl de tu casa.')}}catch(e){}}else setTimeout(bagHi,5000)},12000);
@@ -6494,7 +6508,7 @@ setTimeout(async()=>{try{if(!rdb||!uid||Math.random()>.35)return;const lim=Date.
   try{if(boostOn())L.push(['⚡','XP x2',hms((boostEnd()-n)/1000),'Toda la XP cuenta doble y el pase avanza 50% más rápido']) }catch(e){}
   try{if(vipOn())L.push(['👑','VIP',Math.ceil((vipEnd()-n)/864e5)+' días','+10% XP, 1 entrada difícil extra y 3 gemas diarias'])}catch(e){}
   try{const x=XH();if(n-(x.tb||0)<BUFT)L.push(['🎯','+8% daño',Math.ceil((BUFT-(n-x.tb))/60e3)+' min','Entrenaste con el muñeco de tu casa']);
-   if(n-(x.sb||0)<BUFT)L.push(['🛏️','+15% vida',Math.ceil((BUFT-(n-x.sb))/60e3)+' min','Dormiste en tu cama']);
+   if(n-(x.sb||0)<BUFT)L.push(['🛏️','+15% vida y +10% XP',Math.ceil((BUFT-(n-x.sb))/60e3)+' min','Dormiste en tu cama']);
    if(n<(x.pb||0))L.push(['🎉','+5% XP',Math.ceil(((x.pb||0)-n)/60e3)+' min','Bono de fiesta'])}catch(e){}
   try{if(petHappy())L.push(['🐾','+5% monedas','','Tu mascota está feliz y bien alimentada'])}catch(e){}
   return L};
@@ -6656,7 +6670,7 @@ function eqList(s){const r=rp(),el=$('#eq-l');if(!el)return;let h='<div class="l
   else if(s==='r0'||s==='r1'){const i=+s[1];let re=(r.re||[]).slice();if(k==='-')re.splice(i,1);else{const j=re.indexOf(k);if(j>=0&&j!==i){re[j]=re[i];}re[i]=k;re=re.filter(Boolean)}r.re=re}
   eqFix();hud();scheduleSave();snd(660,.08);openEquip(s)});
  el.querySelectorAll('[data-gb]').forEach(b=>b.onclick=async()=>{const k=b.dataset.gb;b.disabled=true;const prevW=r.weap;const ok=await gearEquip(k);if(ok&&s==='w2'&&WEAP[k]){const q=rp();q.weap=prevW;q.w2=k;eqFix();scheduleSave()}if(!ok)b.disabled=false;openEquip(s)});
- const sh=$('#eq-shop');if(sh)sh.onclick=()=>openArmory();
+ const sh=$('#eq-shop');if(sh)sh.onclick=()=>whereGo('buy');
  const ac=$('#eq-acc');if(ac)ac.onclick=()=>{try{openShop('acc')}catch(e){openShop()}};
  const fg=$('#eq-forge');if(fg)fg.onclick=()=>openRingForge();
  const ml=$('#eq-melt');if(ml)ml.onclick=()=>{const eq=r.re||[],sel=(r.rg||[]).filter(g=>!eq.includes(g.i));if(!sel.length){toast('Solo tienes los anillos que llevas puestos');return}
@@ -6740,7 +6754,7 @@ NEWS.unshift(['2026-11-30','🔊 Panel de sonido',['Toca 🔊 arriba: puedes sil
 
 // ---------- Guía: Equipación, anillos, sonido y pantalla completa ----------
 {const _og=openGuide;openGuide=function(tab){const r=_og.apply(this,arguments);try{const b=$('#gu-b');if(!b)return r;const R=(a,t,c)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr);align-items:start"><span style="font-size:20px">'+a+'</span><span><b>'+t+'</b><div class="soft" style="font-size:12.5px">'+c+'</div></span></div>';const t=tab||'inicio';let h='';
- if(t==='armas')h=R('🛡️','Mi equipo','Toca 🛡️ Equipo (abajo) o 🎒 (columna izquierda). Tiene 4 pestañas: 🎽 Equipar, ✨ Mejorar (armas y armaduras juntas, con su dibujo), ⚒️ Craftear y 🛒 Comprar. Las armaduras cuestan 33% menos de mejorar si tienes el Yunque de forja en tu casa.')+R('🎽','Equipar','En Mi equipo → Equipar: Tu personaje al centro con espacios: cabeza, armadura, botas, 2 armas, escudo, 2 anillos y accesorio. Todo lo que te pones se ve en tu personaje.')
+ if(t==='armas')h=R('🛡️','Mi equipo','Toca 🛡️ Equipo (abajo) o 🎒 (columna izquierda). Ahí equipas lo que tienes. Para comprar ve a la 🗡️ Armería, para mejorar y craftear a la 🔨 Herrería y por pociones a la ⚗️ Botica (o usa los muebles de tu casa). Las armaduras cuestan 33% menos de mejorar si tienes el Yunque de forja en tu casa.')+R('🎽','Equipar','En Mi equipo → Equipar: Tu personaje al centro con espacios: cabeza, armadura, botas, 2 armas, escudo, 2 anillos y accesorio. Todo lo que te pones se ve en tu personaje.')
   +R('🔁','Segunda arma','Pon una en el espacio Arma 2 y en la mazmorra cámbiala al instante con 🔁 (en PC: tecla Q). Si tienes 2 armas o más, el botón aparece solo.')
   +R('🪖','Casco, botas y escudo','Los sueltan los jefes de las Mazmorras II. Van en su propio espacio y suman un poco de defensa extra.')
   +R('💍','Anillos','Los sueltan los jefes (35%, o 50% en las difíciles) y a veces los cofres. Rangos: Común, Raro, Épico, Legendario y Mítico. Dan daño, vida, defensa, XP, velocidad o crítico (con un tope). Llevas 2.')
@@ -6758,6 +6772,7 @@ async function voteCheck(){const E=EVENT;if(!E||!uid||!registered)return null;if
  try{const v=await getDoc(doc(db,'events','d'+E.day,'votes',uid));if(v.exists()){vote=v.data().choice;VNUD.need=false;return true}VNUD.need=true;return false}catch(e){return null}}
 function voteNudge(){if(VNUD.done||calmStart())return;const E=EVENT;if(!E||!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||MUST.on)return;
  let tuto=0,cap1=0;try{tuto=+localStorage.getItem('oc_tuto')||0;cap1=localStorage.getItem('oc_cap1')?1:0}catch(e){}
+ try{if(typeof coachNew==='function'&&coachNew()&&(tutOn()||rp().lvl<5))return}catch(e){}
  if((!tuto&&rp().lvl<=3)||!cap1)return;// primero el tutorial y la bienvenida del Capítulo 1
  const key='oc_vn_d'+E.day,today=new Date(Date.now()).toDateString();let last='';try{last=localStorage.getItem(key)||''}catch(e){}
  if(Date.now()-VNUD.chk<20000)return;VNUD.chk=Date.now();
@@ -6834,7 +6849,7 @@ const PUD={p399:['🪙','Paquete de monedas: le llegaron 2,500 monedas para gast
  bx1:['📈','Impulso de XP: gana el doble de experiencia durante 1 día.'],bx7:['📈','Impulso de XP: gana el doble de experiencia durante 7 días.'],
  vip:['👑','VIP por 30 días: comodidad y estilo (más energía, estela VIP, etc.). No le da más daño.'],
  apoyo1:['💛','Apoyo al creador (donación chica): sale en el cartel de Benefactores de la plaza con el título 💎 Benefactor.'],apoyo5:['💛','Apoyo al creador (donación mediana): sale en el cartel de Benefactores de la plaza con el título 💎 Benefactor.'],apoyo10:['💛','Apoyo al creador (donación grande): sale en el cartel de Benefactores de la plaza con el título 💎 Benefactor.'],
- casa_xl:['🏰','Mansión permanente: su casa pasa a 12×14 cuadros (casi el doble) para siempre, hasta 80 muebles.'],taller:['🔨','Taller permanente: Muñeco de entrenamiento, Yunque y Mesa de alquimia en su casa para siempre (con monedas solo duran 30 días).'],
+ casa_xl:['🏰','Mansión permanente: su casa pasa a 12×14 cuadros (casi el doble) para siempre, hasta 80 muebles.'],taller:['🔨','Taller permanente: Muñeco de entrenamiento, Yunque, Mesa de alquimia, Vitrina de armas y Estante de pociones en su casa para siempre (con monedas solo duran 30 días).'],
  dlc_noche:['🌙','Expansión de terror Turno de Noche: zona extra con sus armas exclusivas (Linterna sagrada, Bisturí maldito…), que sirven en todo el juego.'],dlc_noche_p:['🌙','Expansión Turno de Noche con precio de pase: zona de terror extra con armas exclusivas que sirven en todo el juego.'],
  en20:['⚡','20 cargas de energía extra para entrar a mazmorras.'],en25:['⚡','40 cargas de energía extra para entrar a mazmorras.'],en60:['⚡','100 cargas de energía extra para entrar a mazmorras.'],dg30:['⏱️','30 minutos de mazmorras sin gastar energía.']};
 const PUIMG={};
@@ -7399,7 +7414,7 @@ function mateHas(k){try{return mateMode()&&(house.items||[]).some(i=>i.k===k)}ca
  if(mateMode()){['#hu-grow','#hu-xl','#hu-party'].forEach(s=>{const e=$(s);if(e)e.remove()});document.querySelectorAll('#modal .lbl').forEach(l=>{if(/Tamaño|Fiesta/.test(l.textContent)){let n=l.nextElementSibling;while(n&&n.tagName==='P'){const x=n;n=n.nextElementSibling;x.remove()}l.remove()}});
   const t=$('#modal .tag');if(t)t.textContent='🏠 CASA DE '+String(house.name||'').toUpperCase()+' · VIVES AQUÍ';const bk=$('#hu-bk');if(bk){bk.textContent='Volver a la casa';bk.onclick=()=>openHouse(houseOwner,house.name)}return r}
  if(houseOwner===uid&&house){const bk=$('#hu-bk');if(!bk)return r;const mu=house.mu||[],mn=house.mn||[];const d=document.createElement('div');
-  d.innerHTML='<div class="lbl">👥 Compañeros de casa ('+mu.length+'/3)</div><p class="soft" style="font-size:12px">Pueden entrar cuando quieran y usar tu cama, muñeco, alquimia y yunque. No pueden decorar ni mover nada.</p><div class="rk">'+(mu.length?mu.map((u,i)=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span>🏡 <b>'+esc(mn[i]||'?')+'</b></span><button class="btn alt" data-mx="'+i+'" style="min-height:34px;padding:2px 10px">Quitar</button></div>').join(''):'<p class="soft" style="margin:0">Todavía vives solo.</p>')+'</div>'
+  d.innerHTML='<div class="lbl">👥 Compañeros de casa ('+mu.length+'/3)</div><p class="soft" style="font-size:12px">Pueden entrar cuando quieran y usar tu cama, muñeco, alquimia, yunque, vitrina y estante. No pueden decorar ni mover nada.</p><div class="rk">'+(mu.length?mu.map((u,i)=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span>🏡 <b>'+esc(mn[i]||'?')+'</b></span><button class="btn alt" data-mx="'+i+'" style="min-height:34px;padding:2px 10px">Quitar</button></div>').join(''):'<p class="soft" style="margin:0">Todavía vives solo.</p>')+'</div>'
    +(mu.length<3?'<div class="row"><input id="hm-n" maxlength="14" placeholder="Apodo de tu amigo" style="flex:1"><button class="btn" id="hm-a">Agregar</button></div><p class="err" id="hm-e"></p>':'');
   bk.before(d);
   const save=async(mu2,mn2)=>{try{await updateDoc(doc(db,'houses',uid),{mu:mu2,mn:mn2});house.mu=mu2;house.mn=mn2;houseUse()}catch(e){toast('No se pudo guardar: '+(e.code||e.message))}};
@@ -7804,7 +7819,7 @@ function hdHouse(c,h){const own=PL[h.id],mine=S.plot===h.id,b=h.bar|0,L=LIGHT,ni
  if(typeof fires!=='undefined'&&fires&&fires.some(f=>f.h===h&&f.hp>0))return;
  if(mine)label(c,'🏠 TU CASA',h.x+h.w/2,h.y-20,13,'rgba(255,93,93,.95)');else if(own)label(c,own.name,h.x+h.w/2,h.y-20,12);
  else{c.fillStyle='#fff6d0';rr(c,h.x+h.w-34,h.y+h.h-2,32,16,4);c.fill();c.fillStyle='#1c1328';c.font='800 9px Poppins,sans-serif';c.textAlign='center';c.fillText('LIBRE',h.x+h.w-18,h.y+h.h+9)}}
-const SHOPX={panaderia:['🥖','🥐','🍞'],gym:['🏋️','🥊','🏃'],pizzeria:['🍕','🥤','🍕'],kiosko:['📰','🍬','🧃'],shop:['👕','🎩','👟'],joyeria:['💍','💎','👑'],armory:['🗡️','🛡️','🏹'],retos:['🕹️','🎮','👾'],hospital:['💊','🩺','❤️'],lab:['🧪','⚗️','🔬'],comisaria:['🚓','👮','📋'],bomberos:['🚒','🧯','🔥'],empleo:['💼','📋','✏️'],dungeon:['⚔️','💀','🗝️'],vote:['🗳️','📢','⭐']};
+const SHOPX={panaderia:['🥖','🥐','🍞'],gym:['🏋️','🥊','🏃'],pizzeria:['🍕','🥤','🍕'],kiosko:['📰','🍬','🧃'],shop:['👕','🎩','👟'],botica:['❤️','🧪','⚗️'],herreria:['🔨','⚒️','🛡️'],joyeria:['💍','💎','👑'],armory:['🗡️','🛡️','🏹'],retos:['🕹️','🎮','👾'],hospital:['💊','🩺','❤️'],lab:['🧪','⚗️','🔬'],comisaria:['🚓','👮','📋'],bomberos:['🚒','🧯','🔥'],empleo:['💼','📋','✏️'],dungeon:['⚔️','💀','🗝️'],vote:['🗳️','📢','⭐']};
 function hdBld(c,b){if(b.board||b.k==='guarida')return false;const night=LIGHT<=.55;shd(c,b.x,b.y,b.w,b.h,10);
  c.fillStyle=b.c;rr(c,b.x,b.y,b.w,b.h,10);c.fill();c.save();c.beginPath();rr(c,b.x,b.y,b.w,b.h,10);c.clip();c.fillStyle='rgba(255,255,255,.07)';for(let x=b.x+8;x<b.x+b.w;x+=16)c.fillRect(x,b.y+30,2,b.h);c.fillStyle='rgba(0,0,0,.1)';c.fillRect(b.x+b.w*.68,b.y,b.w*.32,b.h);c.restore();
  // cornisa y techo
@@ -9808,7 +9823,7 @@ function bfList(){const d=DG,o=[];if(!d)return o;const r=rp(),st=d.st||{};const 
  try{const R=RACES[myRace()];if(R){const rb=raceB();const k=Object.keys(rb).find(x=>rb[x]);if(k)o.push([R.ic,R.n,pct(rb[k])+' '+({hp:'vida',dmg:'daño',cd:'vel. ataque',spd:'velocidad',def:'defensa',crit:'críticos'}[k]||k),1])}}catch(_){}
  try{const q=eqB();const L=[['dmg','daño'],['hp','vida'],['def','defensa'],['spd','velocidad'],['crit','críticos']].filter(([k])=>q[k]>0).map(([k,n])=>pct(q[k])+' '+n);if(L.length)o.push(['💍','Anillos y equipo',L.join(' · '),1])}catch(_){}
  try{if(d.meal){const F=FOOD[d.meal];o.push([F[0],F[1]||'Comida',F[3]==='all'?'+10% daño y vida':'+'+Math.round((F[4]||0)*100)+'% '+F[3],1])}}catch(_){}
- try{const x=XH(),n=Date.now();if(n-(x.tb||0)<BUFT)o.push(['🏋️','Entrenaste en casa','+8% daño',1]);if(n-(x.sb||0)<BUFT)o.push(['😴','Dormiste bien','+15% vida',1])}catch(_){}
+ try{const x=XH(),n=Date.now();if(n-(x.tb||0)<BUFT)o.push(['🏋️','Entrenaste en casa','+8% daño',1]);if(n-(x.sb||0)<BUFT)o.push(['😴','Dormiste bien','+15% vida y +10% XP',1])}catch(_){}
  try{const a=bBon('dmg'),b=bBon('hp');if(a||b)o.push(['🐛','Tu bicho',(a?pct(a)+' daño ':'')+(b?pct(b)+' vida':''),1])}catch(_){}
  try{if(d.cmp){const C=CMP[d.cmp.k];o.push([C.ic,C.n.split(',')[0]+' Nv'+cmpLv(d.cmp.k),'pelea contigo',1])}}catch(_){}
  if((d.combo|0)>=3)o.push(['🔥','Racha x'+d.combo,'+'+Math.round(Math.min(.4,d.combo*.015)*100)+'% premio',1]);
@@ -10073,7 +10088,7 @@ function novatoOn(){try{return!!(DG&&DG.D&&DG.D.id==='cloaca'&&!DG.D.hard&&!bzHa
 (()=>{const iR=TUTS.findIndex(t=>t.id==='reina');const NEW=TUTS.slice();if(iR>1){const [r]=NEW.splice(iR,1);NEW.splice(1,0,r)}
  let done=0;const ap=()=>{try{if(done||!registered)return;const g=PG();const t=g.tut;if(!t)return;const x3=g.x3||{};
    if(!x3.to&&t&&!t.done&&(t.s|0)<=1&&!bzHas('cloaca')&&rp().lvl<3){g.x3=Object.assign({},x3,{to:1});scheduleSave()}
-   if((g.x3||{}).to){TUTS.splice(0,TUTS.length,...NEW)}done=1}catch(e){}};
+   if((g.x3||{}).to&&!(g.x3||{}).to2&&TUTS[0]&&TUTS[0].id==='mover'){TUTS.splice(0,TUTS.length,...NEW)}done=1}catch(e){}};
  const iv=setInterval(()=>{if(registered&&typeof S!=='undefined'&&S&&S.pg){ap();if(done)clearInterval(iv)}},1000)})();
 NEWS.unshift(['2026-12-02','🛡️ Modo novato',['En tu primera visita a las Cloacas los bichos pegan la mitad, la Rata Reina tiene menos vida y una poción de novato te cura una vez.','Se quita solito cuando vences a la Reina por primera vez.','El Camino del novato ahora te manda primero a las Cloacas: un solo objetivo a la vez.']]);
 // v173: un círculo con radio negativo (por un instante de animación) tiraba error y podía trabar la pantalla
@@ -10193,7 +10208,8 @@ NEWS.unshift(['2026-12-03','🧹 Ciudad más simple (parte 2)',['Para que el jue
 // ---------- pantallas con pestañas (Mi equipo, Misiones, Mochila, Gente, Temporada, Recolectar) ----------
 // cada pestaña abre la pantalla de siempre y arriba se le pone una fila de pestañas; si la pantalla se vuelve a dibujar sola, la fila vuelve a salir
 const TGS={
- equipo:()=>[['eq','🎽 Equipar',()=>openEquip()],['up','✨ Mejorar',()=>openUpgrades()],['cr','⚒️ Craftear',()=>{if(!lockGo('taller'))openCraft('w')}],['buy','🛒 Comprar',()=>openArmory()]],
+ equipo:()=>[['eq','🎽 Equipar',()=>openEquip()],['up','✨ Mejorar',()=>whereGo('up')],['cr','⚒️ Craftear',()=>whereGo('cr')],['buy','🛒 Comprar',()=>whereGo('buy')]],
+ herr:()=>[['up','✨ Mejorar',()=>openUpgrades()],['cr','⚒️ Craftear',()=>{if(!lockGo('taller'))openCraft('w')}]],
  mis:()=>[...(tutOn()?[['novato','🧭 Novato',()=>openTutPath()]]:[]),['misiones','📋 Misiones',()=>openMissions()],['diario','🎁 Diario',()=>openDaily()]],
  bag:()=>[['mochila','🎒 Mochila',()=>openBag()],['inv','👕 Mis cosas',()=>openInv()]],
  gente:()=>[['online','🟢 Conectados',()=>openOnline()],['amigos','⭐ Amigos',()=>openFriends()]],
@@ -10221,8 +10237,8 @@ function openUpgrades(){const r=rp(),ws=(r.weaps||[]).filter(k=>WEAP[k]),as=(r.a
  const wr=ws.map(k=>{const lv=upLv(k),w=WEAP[k];if(lv>=10)return row('w',k,'',w[0],10,'¡Al máximo!',null,0,0,1);const U=upCostW(lv),lk=r.lvl<U.lv?U.lv:0;return row('w',k,'',w[0],lv,'⚔️ Daño '+Math.round(w[2]*upMulW(lv))+' → '+Math.round(w[2]*upMulW(lv+1)),U.req,U.c,lk,0)}).join('');
  const ar=as.map(k=>{const lv=armUp(k),a=ARMR[k];if(lv>=10)return row('a',k,'',a[0],10,'¡Al máximo!',null,0,0,1);const U=upCostA(k,lv),c=Math.round(U.c*(hy?1:YUNQ_X)),lk=r.lvl<U.lv?U.lv:0;return row('a',k,'',a[0],lv,'🛡️ Defensa '+Math.round(a[2]*2.2*upMulA(lv))+'% → '+Math.round(a[2]*2.2*upMulA(lv+1))+'%',U.req,c,lk,0)}).join('');
  open('<span class="tag">🛡️ MI EQUIPO</span><h2 style="margin-top:8px">Mejorar</h2><p class="soft">Tienes <b>'+S.coins.toLocaleString('es-MX')+'</b> monedas. De +1 a +5 sube mucho; de +6 a +10 (mejora maestra) pide nivel alto y 🔶 Piedra de forja.</p>'
-  +'<div class="lbl">⚔️ Armas</div><div class="rk">'+(wr||'<p class="soft">No tienes armas todavía. Cómpralas en 🛒 Comprar o hazlas en ⚒️ Craftear.</p>')+'</div>'
-  +'<div class="lbl">🛡️ Armaduras</div>'+(as.length?'<p class="soft" style="font-size:12px">'+(hy?'🔨 Tienes Yunque: precio normal.':'🔨 Con el Yunque de forja en tu casa (Mi casa → Muebles) cuestan 33% menos monedas.')+'</p>':'')+'<div class="rk">'+(ar||'<p class="soft">No tienes armaduras todavía. Cómpralas en 🛒 Comprar o hazlas en ⚒️ Craftear.</p>')+'</div>');
+  +'<div class="lbl">⚔️ Armas</div><div class="rk">'+(wr||'<p class="soft">No tienes armas todavía. Cómpralas en la 🗡️ Armería o hazlas en ⚒️ Craftear.</p>')+'</div>'
+  +'<div class="lbl">🛡️ Armaduras</div>'+(as.length?'<p class="soft" style="font-size:12px">'+(hy?'🔨 Tienes Yunque: precio normal.':'🔨 Con el Yunque de forja en tu casa (Mi casa → Muebles) cuestan 33% menos monedas.')+'</p>':'')+'<div class="rk">'+(ar||'<p class="soft">No tienes armaduras todavía. Cómpralas en la 🗡️ Armería o hazlas en ⚒️ Craftear.</p>')+'</div>');
  SH.querySelectorAll('canvas[data-uw]').forEach(c=>drawWIcon(c.getContext('2d'),c.dataset.uw,40,44,1.27));
  SH.querySelectorAll('canvas[data-ua]').forEach(c=>drawAIcon(c.getContext('2d'),c.dataset.ua,40,42,1.9));
  SH.querySelectorAll('[data-up]').forEach(b=>b.onclick=async()=>{if(b.disabled)return;b.disabled=true;const [kind,k]=b.dataset.up.split(':');
@@ -10239,7 +10255,7 @@ function openPlay(){const done=Math.min(styI('vacio'),ARCS.vacio.ch.length),tot=
   +'<div class="rk" style="border:2px solid #b37bff"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px"><span>🌀 Historia del Vacío</span><span>'+(done>=tot?'✅ ¡Terminada!':'cap. '+Math.min(done+1,tot)+' de '+tot)+'</span></div><div style="height:10px;border-radius:6px;background:rgba(255,255,255,.12);margin:6px 0 8px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(done/tot*100)+'%;background:linear-gradient(90deg,#8a5cff,#ff4fd8)"></i></div>'
   +'<div class="lbl" style="margin:0 0 4px">👉 Siguiente paso</div><div style="font-size:14px">'+step+'</div><button class="btn" id="pl-go" style="width:100%;margin-top:8px">Ir ahora</button></div>'
   +'<div class="items">'+B('dungeon','⚔️','Mazmorras','sube de nivel')+B('mis','📋','Misiones',dly?'🔴 '+dly+' para cobrar':'del día e historias')+B('trabajo','💼','Trabajo',S.job&&JOBS[S.job]?JOBS[S.job].n:'elige uno')+B('house','🏠','Mi casa','')+B('mundos','🌀','Mundos del Vacío','')+B('historias','💞','Historias','')+'</div>');
- $('#pl-go').onclick=()=>{close();try{if(tu){toast('🧭 '+tu.h);return}if(q){qTrack(q.a);toast('📍 Sigue la flecha morada');return}if(ns&&!/nivel/.test(ns.t)){toast('🧭 Sigue la flecha morada');return}}catch(e){}go('dungeon')};
+ $('#pl-go').onclick=()=>{close();try{if(tu){if(['puntos','t_nv5','reina','daga'].includes(tu.id)){go(tu.id==='daga'?'armory':'dungeon');return}if(tu.tg&&inMainCity()){const d=tu.tg();if(d){taxi(d);toast('🧭 '+tu.t);return}}toast('🧭 '+tu.h);return}if(q){qTrack(q.a);toast('📍 Sigue la flecha morada');return}if(ns&&!/nivel/.test(ns.t)){toast('🧭 Sigue la flecha morada');return}}catch(e){}go('dungeon')};
  SH.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const k=b.dataset.pl;if(k==='mis')openGroup('mis',tgLast('mis')||'misiones');else go(k)})}
 
 // ---------- barra de abajo: Jugar · Equipo · Bichos · Tienda · Más ----------
@@ -10365,7 +10381,7 @@ const novFirst=D=>{try{return!COOPING&&registered&&!!D&&D.id==='cloaca'&&!D.hard
 {const _ow=openWelcome;openWelcome=function(){const r=_ow.apply(this,arguments);try{fnlMark('wv');const g=$('#wl-go'),s=$('#wl-sk');if(g)g.addEventListener('click',()=>fnlMark('wg'),{capture:true});if(s)s.addEventListener('click',()=>fnlMark('ws'),{capture:true})}catch(e){}return r}}
 
 // 5) primeros minutos sin ruido: avisos que no son de la pelea esperan a que gane su primera mazmorra
-{const _t=toast;toast=function(m){try{if(typeof m==='string'&&registered&&isNewAcct()&&!((PG().x2||{}).fw)&&/^🎒 Nuevo: toca 🎒/.test(m))return}catch(e){}return _t.apply(this,arguments)}}
+{const _t=toast;toast=function(m){try{if(typeof m==='string'&&registered&&isNewAcct()&&!((PG().x2||{}).fw)&&/^(🎒 Nuevo: toca 🎒|💍 🎁 Regalo de la Equipación)/.test(m))return}catch(e){}return _t.apply(this,arguments)}}
 
 NEWS.unshift(['2026-12-03','⚔️ Empezar es más rápido',['Crear tu personaje ahora es un solo paso: eliges tu apodo y tocas ¡A jugar! (tu barrio se elige solo).','Tu primera visita a las Cloacas es un camino corto hasta la Rata Reina, para que ganes tu primera pelea rápido.']]);
 // primera visita: la Rata Reina sin refuerzos ni lluvia de rocas de la fase 2, y pega un poco menos
@@ -10392,3 +10408,279 @@ try{const t=TUTS.find(x=>x.id==='mover');if(t){const c=t.chk;t.chk=()=>c()||((ST
  return r}}
 // primera visita: sin rocas que caen en la sala de la Reina
 {const _du187=dgUpdate;dgUpdate=function(dt){const r=_du187.apply(this,arguments);try{const d=DG;if(d&&!d.net&&novFirst(d.D)){d.rockT=99;if(d.rk&&d.rk.length)d.rk.length=0;d.rockQ=0}}catch(_){}return r}}
+
+/* ======================= v188: TUTORIAL CON HOSIAS ======================= */
+// Solo para cuentas nuevas que empiezan desde cero: Hosias aparece arriba diciendo qué hacer y lo que hay que tocar parpadea con una manita.
+// Los que ya jugaban no ven nada distinto.
+const G188={on:0,el:null,hand:null,cur:null,min:0,saved:0,lastT:''};
+try{G188.min=localStorage.getItem('oc_coach_min')==='1'}catch(e){}
+const coachNew=()=>{try{return registered&&isNewAcct()&&!!((PG().x3||{}).to2)}catch(e){return false}};
+// orden nuevo del Camino del novato (solo para quien aún no vence a la Reina)
+// v189: recorrido por la ciudad con regalos (solo cuentas nuevas)
+Object.assign(WEAP,{g_novato:['Espada de novato',0,10,.40,64,'#9fb3c8','m']});Object.assign(ARMR,{g_npeto:['Pechera de novato',0,2,'#8aa0b8']});
+const near189=k=>{try{const d=bdoor(k);return mode==='city'&&!DG&&d&&Math.hypot(P.x-d[0],P.y-d[1])<120}catch(e){return false}};
+const G189=()=>{const g=PG();return (g.x3||{}).gf||{}};
+function gift189(k){try{const g=PG(),x3=Object.assign({},g.x3||{}),gf=Object.assign({},x3.gf||{});if(gf[k])return true;gf[k]=1;x3.gf=gf;g.x3=x3;const r=rp();
+ if(k==='arm'){
+  // v191: cada regalo se guarda SOLO (únicamente el rpg con el objeto nuevo), por el camino corto de las reglas (giftOk):
+  // antes iba junto con monedas/nivel y se pasaba del límite de 1,000 revisiones del servidor.
+  (async()=>{const zz=ms=>new Promise(r=>setTimeout(r,ms));
+   const one=async(add)=>{for(let i=0;i<8;i++){try{await flushSave(true)}catch(_){}for(let j=0;j<60&&(rescOn||saving);j++)await zz(500);try{await flushSave()}catch(_){}add();hud();if(await saveKeys(['rpg']))return true;await zz(4000)}return false};
+   try{await one(()=>{const q=rp();if(!(q.weaps||[]).includes('g_novato')){q.weaps=(q.weaps||[]).concat(['g_novato']);if(q.weap==='escoba')q.weap='g_novato'}});
+    await one(()=>{const w=rp();if(!(w.armrs||[]).includes('g_npeto')){w.armrs=(w.armrs||[]).concat(['g_npeto']);if(w.armr==='ropa')eqArmor('g_npeto')}})}catch(_){}scheduleSave()})();
+  setTimeout(()=>toast('🎁 Hosias te regaló: 🗡️ Espada de novato y 🛡️ Pechera de novato (ya las traes puestas)'),1200)}
+ else if(k==='shop'){earnR(100,1);hud();coin();scheduleSave();setTimeout(()=>toast('🎁 Hosias te regaló 100 monedas para tu primera skin o accesorio'),1200)}
+ else if(k==='hosp'||k==='bot'){const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+3;S.loot=L;scheduleSave();setTimeout(()=>toast('🎁 Hosias te regaló 3 ❤️ Pociones de vida (úsalas dentro de la mazmorra con el botón 🧪)'),1200)}
+ else if(k==='herr'){const q=rp(),w=(q.weaps||[]).includes('g_novato')?'g_novato':q.weap;if(w&&WEAP[w]&&!upLv(w)){S.up=Object.assign({},S.up||{},{[w]:1})}scheduleSave();setTimeout(()=>toast('🎁 Hosias te pagó tu primera mejora: '+(WEAP[w]?WEAP[w][0]:'tu arma')+' +1 ✨'),1200)}
+ return true}catch(e){return false}}
+const T189={
+ t_arm:{id:'t_arm',ic:'🗡️',t:'Visita la Armería',h:'Sigue la flecha dorada hasta la Armería. Hosias te tiene un regalo.',chk:()=>!!G189().arm||(near189('armory')&&gift189('arm')),tg:()=>bdoor('armory'),xp:120,c:0},
+ t_herr:{id:'t_herr',ic:'🔨',t:'Visita la Herrería',h:'Sigue la flecha dorada hasta la Herrería: ahí mejoras y crafteas.',chk:()=>!!G189().herr||(near189('herreria')&&gift189('herr')),tg:()=>bdoor('herreria'),xp:120,c:0},
+ t_bot:{id:'t_bot',ic:'⚗️',t:'Visita la Botica',h:'Sigue la flecha dorada hasta la Botica: ahí compras pociones.',chk:()=>!!G189().bot||(near189('botica')&&gift189('bot')),tg:()=>bdoor('botica'),xp:120,c:0},
+ t_shop:{id:'t_shop',ic:'👕',t:'Visita la Tienda de ropa',h:'Sigue la flecha dorada hasta la Tienda de ropa (accesorios y skins).',chk:()=>!!G189().shop||(near189('shop')&&gift189('shop')),tg:()=>bdoor('shop'),xp:120,c:0},
+ t_hosp:{id:'t_hosp',ic:'🏥',t:'Visita el Hospital',h:'Sigue la flecha dorada hasta el Hospital.',chk:()=>!!G189().hosp||(near189('hospital')&&gift189('hosp')),tg:()=>bdoor('hospital'),xp:150,c:0},
+ t_nv5:{id:'t_nv5',ic:'⭐',t:'Llega a nivel 5',h:'Juega las Cloacas otra vez: ▶️ Jugar → Mazmorras. Cada pelea te da experiencia.',chk:()=>rp().lvl>=5,xp:300,c:150}};
+const T188={id:'daga',ic:'🗡️',t:'Compra tu primera arma: la Daga',h:'Ve a la 🗡️ Armería (sigue la flecha) y compra la Daga. Pega más rápido que la escoba.',chk:()=>(rp().weaps||[]).length>1,xp:150,c:60};
+(()=>{let done=0;const ap=()=>{try{if(done||!registered||!S||!S.pg)return;const g=PG();if(!g.tut)tutStart();const t=g.tut;if(!t)return;const x3=g.x3||{};
+  if(!x3.to2&&!t.done&&(t.s|0)<=1&&!bzHas('cloaca')&&rp().lvl<3){g.x3=Object.assign({},x3,{to2:1,to:1});scheduleSave()}
+  if((g.x3||{}).to2){const want=['reina','t_arm','t_herr','t_bot','t_shop','puntos','t_nv5'];const by=id=>T189[id]||TUTS.find(x=>x.id===id);
+   const head=want.map(by).filter(Boolean),rest=[];const cur=TUTS[(t.s|0)];TUTS.splice(0,TUTS.length,...head,...rest);
+   if(cur&&!t.done){const i=TUTS.findIndex(x=>x.id===cur.id);if(i>=0&&i!==(t.s|0)){g.tut={s:i};scheduleSave()}}}
+  done=1}catch(e){}};
+ const iv=setInterval(()=>{if(done){clearInterval(iv);return}if(registered&&typeof S!=='undefined'&&S&&S.pg)ap()},1200)})();
+// v190: el orden del Camino del novato se aplica JUSTO antes de cada revisión (antes se aplicaba ~1 s después de cargar
+// y, mientras, el juego revisaba el paso guardado con la lista vieja: al recargar regalaba "Entra a tu casa" y se saltaba pasos)
+function tutOrd190(){try{if(!registered||!S||!S.pg)return;const g=PG(),t=g.tut;if(!t||t.done)return;const x3=g.x3||{};
+ if(x3.to2){const want=['reina','t_arm','t_herr','t_bot','t_shop','puntos','t_nv5'];
+  if(TUTS.length!==want.length||TUTS.some((x,i)=>x.id!==want[i])){const by=id=>T189[id]||TUTS.find(x=>x.id===id);const L=want.map(by).filter(Boolean);if(L.length===want.length)TUTS.splice(0,TUTS.length,...L)}}
+ else if(x3.to){const iR=TUTS.findIndex(x=>x.id==='reina');if(iR>1&&TUTS[0]&&TUTS[0].id==='mover'){const [r]=TUTS.splice(iR,1);TUTS.splice(1,0,r)}}}catch(e){}}
+{const _ts=tutStart;tutStart=function(){const r=_ts.apply(this,arguments);tutOrd190();return r}}
+// v190: el avance del Camino del novato se guarda SOLO y al momento (un guardado chiquito de 'pg'), sin esperar al guardado grande.
+// Antes iba junto con monedas/nivel/regalos y, si ese guardado se atoraba o se rechazaba, al recargar el tutorial volvía
+// atrás y hasta repetía el premio de la Reina.
+{let sent='',busy=0;const key=()=>{const g=PG();return JSON.stringify([g.tut||null,(g.x2||{}).fw||0,((g.x3||{}).gf)||{},(g.x3||{}).to2||0,(g.x3||{}).hv||0])};
+ setInterval(async()=>{try{if(busy||!registered||!uid||!S||!S.pg||(SV&&SV.fresh))return;const g=PG();if(!g.tut)return;const k=key();
+  if(!sent){sent=k;return}if(k===sent)return;busy=1;try{if(await saveKeys(['pg']))sent=k}finally{busy=0}}catch(e){busy=0}},2500)}
+// lo que dice Hosias en cada paso
+const SAY189={t_arm:'Te enseño la ciudad. Primero la 🗡️ Armería: ahí compras armas y armaduras. ¡Sigue la flecha dorada, te tengo un regalo!',t_herr:'Ahora la 🔨 Herrería, aquí al lado: ahí mejoras tu espada y crafteas. Te pago tu primera mejora.',t_bot:'Esta es la ⚗️ Botica: pociones para no morir en las peleas. Te regalo 3.',t_shop:'Último lugar: la 👕 Tienda de ropa, para que tu personaje se vea único. Ahí te doy 100 monedas.',t_hosp:'Último lugar: el 🏥 Hospital. Ahí revives a tus acompañantes. Te voy a dar pociones para las peleas.',t_nv5:'¡Ya conoces lo importante! Ahora hazte fuerte: juega las Cloacas hasta llegar a nivel 5 (▶️ Jugar → Mazmorras).'};
+const SAY188={mover:'¡Bienvenido! Arrastra el dedo para caminar.',reina:'Algo vive en las Cloacas y asusta a todos. Toca ▶️ Jugar → Mazmorras → Cloacas y vence a la Rata Reina.',
+ daga:'¡Ya tienes monedas! Cómprate una Daga en la 🗡️ Armería. Sigue la flecha.',puntos:'Subiste de nivel 💪 Reparte tus puntos ⭐ para ser más fuerte: ▶️ Jugar → Mazmorras → ⭐ Puntos.',
+ hosias:'Ven a la plaza, quiero contarte algo importante. Sigue la flecha dorada.',abuelo:'Habla con el Abuelo, él sabe qué es el Vacío. Sigue la flecha dorada.'};
+const cIdx=()=>DUNG.findIndex(d=>d.id==='cloaca');
+// qué hay que tocar en cada paso (lo primero que se vea en pantalla)
+function hi188(id){const mo=M.classList.contains('on');const L=[];
+ if(id==='reina'){L.push('#wl-go','#dlist [data-d="'+cIdx()+'"]','[data-pl="dungeon"]');if(!mo)L.push('#nav [data-go="jugar"]')}
+ else if(id==='daga'){L.push('#wc [data-k="daga"]','#tgb [data-tg="buy"]');if(!mo)L.push('#nav [data-go="equipo"]')}
+ else if(id==='puntos'){L.push('[data-s="fue"]','#d-sk','[data-pl="dungeon"]');if(!mo)L.push('#nav [data-go="jugar"]')}
+ else if(id==='trabajo'){L.push('[data-pl="trabajo"]');if(!mo)L.push('#nav [data-go="jugar"]')}
+ else if(id==='raza'){L.push('#rc-ch')}
+ else if(id==='t_nv5'){L.push('#dlist [data-d="'+cIdx()+'"]','[data-pl="dungeon"]');if(!mo)L.push('#nav [data-go="jugar"]')}
+ else if(id==='historia'){L.push('#hv-go')}
+ return L}
+const vis188=el=>{if(!el)return false;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return false;const st=getComputedStyle(el);return st.visibility!=='hidden'&&st.display!=='none'&&r.bottom>0&&r.top<innerHeight};
+(()=>{const st=document.createElement('style');st.textContent=
+ '#coach{position:absolute;left:50%;transform:translateX(-50%);top:calc(64px + var(--sat,0px));z-index:9998;width:min(94vw,470px);display:none;align-items:center;gap:10px;background:rgba(28,19,40,.96);border:2px solid #ffc94d;border-radius:18px;padding:8px 10px 8px 8px;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:auto}'
+ +'#coach canvas{width:52px;height:52px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a2a55,#1c1328)}'
+ +'#coach .ct{flex:1;font:600 13.5px/1.35 Poppins,sans-serif;color:#fff}#coach .ct b{color:#ffc94d}#coach .cx{flex:none;border:0;background:rgba(255,255,255,.1);color:#fff;width:28px;height:28px;border-radius:50%;font:700 14px Poppins;cursor:pointer}'
+ +'#coachMin{position:absolute;left:10px;top:calc(120px + var(--sat,0px));z-index:60;display:none;width:48px;height:48px;border-radius:50%;border:2px solid #ffc94d;padding:0;background:#1c1328;cursor:pointer;animation:coachPulse 1.4s infinite}'
+ +'#coachHand{position:fixed;z-index:9999;pointer-events:none;font-size:34px;display:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));animation:coachBob .7s ease-in-out infinite alternate}'
+ +'.coach-hi{outline:3px solid #ffc94d!important;outline-offset:2px;animation:coachPulse 1s infinite!important}'
+ +'@keyframes coachPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,201,77,.95)}50%{box-shadow:0 0 0 12px rgba(255,201,77,0)}}@keyframes coachBob{from{transform:translate(-50%,-6px)}to{transform:translate(-50%,6px)}}'
+ +'body.coach-on #mis,body.coach-on #ms-hud{display:none!important}';document.head.append(st)})();
+function hosiasFace(cv){try{const g=cv.getContext('2d'),w=cv.width;g.clearRect(0,0,w,w);const L=(VNPC.find(n=>n.id==='hosias')||{}).L||{};const k=w/104;drawChar(g,w/2,w*1.62,2.05*k,L,0,0,1,'',0)}catch(e){}}
+function coachBuild(){if(G188.el)return;const app=$('#app')||document.body;
+ const c=document.createElement('div');c.id='coach';c.innerHTML='<canvas width="104" height="104"></canvas><div class="ct"></div><button class="cx" aria-label="Ocultar">–</button>';app.append(c);
+ const m=document.createElement('button');m.id='coachMin';m.setAttribute('aria-label','Hosias');m.innerHTML='<canvas width="96" height="96" style="width:44px;height:44px;border-radius:50%"></canvas>';app.append(m);
+ const h=document.createElement('div');h.id='coachHand';h.textContent='👇';document.body.append(h);
+ hosiasFace(c.querySelector('canvas'));hosiasFace(m.querySelector('canvas'));
+ c.querySelector('.cx').onclick=()=>{G188.min=1;try{localStorage.setItem('oc_coach_min','1')}catch(e){}coachTick()};
+ m.onclick=()=>{G188.min=0;try{localStorage.setItem('oc_coach_min','0')}catch(e){}coachTick()};
+ G188.el=c;G188.mini=m;G188.hand=h}
+function coachStep(){if(!coachNew())return null;const fw=!!((PG().x2||{}).fw);
+ if(fw&&myRace()&&!tutOn()&&styI('vacio')<1&&!qOf('vacio'))return{id:'historia',say:'¡Terminaste el tutorial! 🎉 Ahora empieza la historia de verdad: ven a hablar conmigo a la plaza (la ⭐ sobre mi cabeza). Sigue la flecha.'};
+ if(fw&&!myRace())return{id:'raza',say:'¡Antes de seguir, elige tu raza! Cada una te da un bono distinto y cambia tu aspecto al subir de nivel.'};
+ if(!tutOn())return null;let i=tutI();while(TUTS[i]&&(()=>{try{return TUTS[i].chk()}catch(e){return false}})())i++;const st=TUTS[i];if(!st)return null;if(rp().lvl>=12)return null;
+ return{id:st.id,say:SAY189[st.id]||SAY188[st.id]||st.h||st.t,ic:st.ic,t:st.t}}
+function coachTick(){try{coachBuild();const c=G188.el,h=G188.hand,m=G188.mini;let s=null,inCity=mode==='city'&&!FUT;
+ if(registered&&inCity&&!DG)s=coachStep();
+ document.body.classList.toggle('coach-on',!!s);
+ // texto de Hosias
+ const show=!!s&&!G188.min&&!(M.classList.contains('on')&&/Lo hiciste|Qué raza|PASO OBLIGATORIO/.test(SH.textContent||''));c.style.display=show?'flex':'none';m.style.display=s&&G188.min?'block':'none';
+ if(s){const txt=s.say;if(G188.lastT!==txt){G188.lastT=txt;c.querySelector('.ct').innerHTML='<b>Hosias:</b> '+esc(txt).replace(/→/g,'<b>→</b>')}}
+ let target=null;
+ if(DG&&DG.state==='end'&&coachNew()&&$('#er-go')&&$('#er-go').offsetParent)target=$('#er-go');
+ else if(DG&&DG.D&&DG.D.id==='cloaca'&&coachNew()&&!bzHas('cloaca')&&(DG.kills|0)<1)target=$('#dg-atk');
+ else if(s&&!(G188.min&&!M.classList.contains('on'))){for(const q of hi188(s.id)){const el=document.querySelector(q);if(vis188(el)){target=el;break}}}
+ // si hay una ventana abierta que no tiene lo que sigue, se señala la ✕ para cerrarla
+ if(!target&&M.classList.contains('on')&&coachNew()){for(const q of ['#fw-ok','#hv-go','#wl-go','#tu-ok',(!myRace()?'#rc-ok':'')].filter(Boolean)){const el=document.querySelector(q);if(vis188(el)){target=el;break}}}
+ if(!target&&s&&M.classList.contains('on')&&!G188.min){const x=SH.querySelector('.x');if(vis188(x)&&!MUST.on)target=x}
+ try{const pb=(show&&M.classList.contains('on'))?(c.offsetHeight+24)+'px':'';if(SH.style.paddingBottom!==pb)SH.style.paddingBottom=pb}catch(e){}c.style.top=M.classList.contains('on')?'auto':'';c.style.bottom=M.classList.contains('on')?'calc(10px + var(--sab,0px))':'';
+ if(G188.cur&&G188.cur!==target)G188.cur.classList.remove('coach-hi');
+ if(target){target.classList.add('coach-hi');if(G188.cur!==target&&SH&&SH.contains(target)){try{target.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
+  const r=target.getBoundingClientRect(),up=r.top<90;h.textContent=up?'👆':'👇';h.style.left=(r.left+r.width/2)+'px';h.style.top=(up?r.bottom+4:r.top-44)+'px';h.style.display='block'}
+ else h.style.display='none';G188.cur=target}catch(e){}}
+setInterval(coachTick,350);
+
+// al ganar por primera vez: Hosias te felicita → eliges raza → guardas tu cuenta (en ese orden, una ventana a la vez)
+firstWin=function(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g.x2||{},{fw:1});const c=earnR(150,1);scheduleSave();
+ const pop=()=>{if(DG||M.classList.contains('on')||mode!=='city'){setTimeout(pop,1200);return}
+  open('<div style="text-align:center"><canvas id="fw-h" width="200" height="200" style="width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a2a55,#1c1328)"></canvas><h2 style="margin:6px 0">¡Lo hiciste, '+esc(S.name||'vecino')+'! 🏆</h2><p style="font-size:15px"><b>Hosias:</b> La Rata Reina ya no va a asustar a nadie. Toma <b>+'+c+' monedas</b>. Ahora te enseño la ciudad: en cada lugar importante te tengo un <b>regalo</b> 🎁</p><p class="soft" style="font-size:13px">Yo te voy a ir diciendo qué sigue. Lo que tienes que tocar va a brillar 👇</p></div><button class="btn" id="fw-ok" style="width:100%;font-size:17px;min-height:54px">¡Va!</button>');
+  try{hosiasFace($('#fw-h'))}catch(e){}G188.fwShown=1;$('#fw-ok').onclick=()=>{close();setTimeout(()=>{try{if(!myRace())openRace()}catch(_){}},400)}};
+ setTimeout(pop,1800)};
+setInterval(()=>{try{if(!coachNew()||G188.saved||mode!=='city'||DG||M.classList.contains('on')||MUST.on)return;const fw=!!((PG().x2||{}).fw);if(!fw)return;
+  if(!myRace()){if(G188.fwShown||Date.now()-(G188.fwT||(G188.fwT=Date.now()))>15000)openRace();return}if(!isSaved()&&rp().lvl>=5&&!tutOn()&&(PG().x3||{}).hv){G188.saved=1;mustSave(true)}}catch(e){}},2500);
+
+// lista de mazmorras: solo lo que está cerca de tu nivel; lo demás dice "más adelante"
+{const _od=openDungeons;openDungeons=function(tab){const r=_od.apply(this,arguments);try{const lv=rp().lvl;if(lv>=45)return r;const L=$('#dlist');if(!L)return r;let n=0;
+  L.querySelectorAll(':scope>.rrow').forEach(row=>{const b=row.querySelector('button');const m=b&&/Nv\s*(\d+)/.exec(b.textContent);if(m&&+m[1]>lv+8){row.style.display='none';n++}});
+  if(n){const p=document.createElement('p');p.className='soft';p.style.cssText='text-align:center;font-size:12.5px;margin:6px 0 0';p.textContent='🔒 '+n+' mazmorras más se abren al subir de nivel';L.append(p)}}catch(e){}return r}}
+
+NEWS.unshift(['2026-12-03','🧭 Hosias te enseña a jugar',['Si eres nuevo, Hosias aparece arriba y te dice qué hacer en cada paso. Lo que tienes que tocar brilla y tiene una manita 👇.','Al ganar tu primera pelea: Hosias te felicita, eliges tu raza y guardas tu cuenta, una cosa a la vez.','La lista de mazmorras ahora muestra solo las de tu nivel; las demás se abren al subir.','El juego empieza en español; puedes cambiar a inglés o portugués en la portada.']]);
+{const _ge188=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge188(tab,R,lootN);if(tab==='inicio')h=R('🧭','Hosias te guía','Al empezar, Hosias te dice arriba qué hacer y lo que hay que tocar brilla con una manita. Si te estorba, toca – y queda su carita a un lado; tócala para volver a verlo.')+h;return h}}
+// mientras la manita señala un botón, no se dibujan flechas en el mapa (confunden)
+{const w=f=>function(c){try{if(G188.cur&&coachNew())return}catch(e){}return f.apply(this,arguments)};tutArrow=w(tutArrow);qArrow=w(qArrow);vnArrow=w(vnArrow);jobArrow=w(jobArrow)}
+
+/* ======================= v188b: GUARDAR CUENTA YA NO ES OBLIGATORIO ======================= */
+// Se juega solo con el apodo (queda guardado en ese celular). Guardar con Google o correo es opcional y desbloquea:
+// tu casa, el Mercado, los clanes y las compras. Nadie pierde nada: quien ya tenía casa la conserva.
+const SAVEPERKS='🏠 tu casa propia (desde nivel 5) · 💰 el Mercado · 🛡️ los clanes · 📱 entrar desde cualquier celular';
+let SAVEASK=0;
+mustSave=function(force){try{MUST.on=0;if(isSaved()||!registered)return;if(rp().lvl<5&&!force)return;try{if(coachNew()&&(tutOn()||!((PG().x3||{}).hv)))return}catch(_){}if(force&&rp().lvl<5&&!((PG().x2||{}).fw))return;if(DG||M.classList.contains('on')){if(force)setTimeout(()=>mustSave(force),3000);return}
+  const k='oc_sv_ask_'+uid,last=+localStorage.getItem(k)||0;if(!force&&Date.now()-last<20*3600e3)return;if(force&&SAVEASK)return;SAVEASK=1;localStorage.setItem(k,String(Date.now()));
+  openSaveAsk()}catch(e){}};
+function openSaveAsk(why){open('<span class="tag">💾 GUARDA TU CUENTA</span><h2 style="margin-top:8px">'+(why?esc(why):'¡Desbloquea más cosas!')+'</h2><p style="font-size:14.5px">Ya puedes jugar sin cuenta: tu personaje queda guardado en este celular. Si lo guardas con Google o correo (toma 10 segundos) se abren:</p><div class="rk" style="font-size:14px;line-height:1.7">'+SAVEPERKS.split(' · ').join('<br>')+'</div><p class="soft" style="font-size:12.5px">Sin cuenta, si borras el navegador o cambias de celular pierdes tu personaje.</p>'+accountBox()+'<button class="btn alt" id="sv-no" style="width:100%;margin-top:8px">Ahora no, quiero seguir jugando</button>');
+ bindAccount();$('#sv-no').onclick=()=>close()}
+const needSave=(what)=>{if(isSaved())return false;openSaveAsk('Guarda tu cuenta para abrir '+what);return true};
+// la casa se asigna al guardar la cuenta (así no quedan casas vacías de gente que solo vino a ver)
+const HOUSELV=5;const houseOk=()=>isSaved()&&rp().lvl>=HOUSELV;
+{const _cp=claimPlot;claimPlot=async function(){if(!houseOk())return;return _cp.apply(this,arguments)}}
+// cuando cumple las dos cosas (cuenta guardada + nivel 5) se le da su casa sola
+setInterval(async()=>{try{if(!registered||S.plot||!houseOk()||claimPlot.busy||mode!=='city')return;await claimPlot();if(S.plot)toast('🏠 ¡Ya tienes tu casa propia! Búscala en el mapa')}catch(e){}},8000);
+{const _as=afterSaved;afterSaved=function(m){const had=!!S.plot;const r=_as.apply(this,arguments);try{if(!had)setTimeout(async()=>{try{await claimPlot();if(S.plot)toast('🏠 ¡Ya tienes tu casa! Búscala en el mapa')}catch(_){}},1200)}catch(e){}return r}}
+{const _oh=openHouse;openHouse=function(o){if(o===uid&&!S.plot&&!window.__hb){if(needSave('tu casa'))return;if(rp().lvl<HOUSELV){toast('🏠 Tu casa se abre al llegar a nivel '+HOUSELV);return}}return _oh.apply(this,arguments)}}
+{const _om=openMarket;openMarket=function(){if(needSave('el Mercado'))return;return _om.apply(this,arguments)}}
+{const _oc=openClan;openClan=function(){if(needSave('los clanes'))return;return _oc.apply(this,arguments)}}
+NEWS.unshift(['2026-12-03','💾 Juega sin cuenta',['Ya no es obligatorio guardar con Google o correo: juegas solo con tu apodo y se queda en tu celular.','Guardar tu cuenta es opcional y te abre tu casa (desde nivel 5), el Mercado y los clanes (y entras desde cualquier celular).']]);
+{const _ge188b=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge188b(tab,R,lootN);if(tab==='inicio')h=R('💾','Guardar tu cuenta','No es obligatorio. Juegas con tu apodo y queda guardado en ese celular. Si lo guardas con Google o correo (Más → Mi perfil) se abren tu casa (desde nivel 5), el Mercado y los clanes, y no lo pierdes si cambias de celular.')+h;return h}}
+try{const t=TUTS.find(x=>x.id==='casa');if(t){const c=t.chk;t.chk=()=>c()||(!isSaved()&&!S.plot)}}catch(e){}
+// al terminar el tutorial (nivel 5): aviso grande y Hosias te espera en la plaza para empezar la historia
+setInterval(()=>{try{if(!coachNew()||tutOn()||mode!=='city'||DG||M.classList.contains('on'))return;const g=PG();if((g.x3||{}).hv)return;if(styI('vacio')>=1||qOf('vacio')){g.x3=Object.assign({},g.x3||{},{hv:1});scheduleSave();return}
+ g.x3=Object.assign({},g.x3||{},{hv:1});scheduleSave();
+ open('<div style="text-align:center"><canvas id="hv-h" width="200" height="200" style="width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a2a55,#1c1328)"></canvas><h2 style="margin:6px 0">¡Ya eres nivel '+rp().lvl+'! 🎉</h2><p style="font-size:15px"><b>Hosias:</b> Ya sabes pelear y ya conoces la ciudad. Ahora viene lo importante: algo llamado <b>el Vacío</b> se está tragando el mundo… y necesito tu ayuda.</p><p class="soft" style="font-size:13px">En la historia habrá jefes difíciles. Si uno te gana, junta poder: mejora tu arma en la Herrería, compra armadura en la Armería y sube de nivel en las mazmorras.</p></div><button class="btn" id="hv-go" style="width:100%;font-size:17px;min-height:54px">🌀 Empezar la historia</button>');
+ try{hosiasFace($('#hv-h'))}catch(e){}$('#hv-go').onclick=()=>{close();try{const n=vnPos('hosias');if(n)taxi([n.x,n.y-40])}catch(_){}}}catch(e){}},3000);
+NEWS.unshift(['2026-12-03','🎁 Recorrido con regalos',['Los nuevos recorren la ciudad con Hosias: en la Armería les regala una Espada y una Pechera de novato, en la Tienda 100 monedas y en el Hospital 3 pociones.','El tutorial termina al llegar a nivel 5 y te manda directo a la historia del Vacío.']]);
+{const _ge189=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge189(tab,R,lootN);if(tab==='inicio')h=R('🗺️','Recorrido con Hosias','Después de tu primera pelea, Hosias te lleva a la Armería (regalo: Espada y Pechera de novato), la Herrería (tu primera mejora gratis), la Botica (3 pociones) y la Tienda de ropa (100 monedas). Al llegar a nivel 5 empieza la historia del Vacío.')+h;return h}}
+// Atajos SOLO para pruebas (carpeta /prueba/, ?dbg=1 y apodo zzprueba…): Shift+K mata bichos, Shift+X da 300 XP, Shift+A/T/H te lleva a la puerta de Armería/Tienda/Hospital
+try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search))addEventListener('keydown',ev=>{try{if(!ev.shiftKey||!/^zzprueba/.test((S&&S.name)||''))return;const k=(ev.key||'').toLowerCase();
+ if(k==='k'&&typeof DG!=='undefined'&&DG&&DG.en){DG.en.forEach(e=>{e.hp=0})}
+ if(k==='x'){addXP(300)}
+ if(mode==='city'&&!DG){const D={a:'armory',t:'shop',h:'hospital'}[k];if(D){const d=bdoor(D);if(d){P.x=d[0];P.y=d[1]+40}}}}catch(e){}})}catch(e){}
+try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search)){const L=m=>{try{(window.__dbgLog||console.log)(m)}catch(e){}};
+ const _sk=saveKeys;saveKeys=async function(ks,bad){const b=bad||[];const r=await _sk(ks,b);if(!r)L('RECHAZO '+ks.join(',')+' '+((b[b.length-1]||{}).c||''));else if(ks.includes('rpg'))L('ok rpg nv'+rp().lvl);return r};
+ let le='';setInterval(()=>{try{const e=window.__saveErr||'';if(e&&e!==le){le=e;L('SAVE ERR '+e+' nv'+rp().lvl+' cambios: '+(window.__lastCh||'?'))}}catch(_){}},2000)
+ // v190: más detalle para pruebas: qué paso del tutorial vino del servidor, cada guardado completo que entra y cada rescate
+ {let lw=0,ld=0,n=0;setInterval(()=>{try{if(!registered)return;if(!ld){ld=1;L('srv tut '+JSON.stringify(PG().tut||null)+' fw'+(((PG().x2||{}).fw)|0)+' gf'+JSON.stringify(((PG().x3||{}).gf)||{}))}
+  if(lastWrite&&lastWrite!==lw){lw=lastWrite;n++;L('guardado#'+n+' tut '+JSON.stringify(PG().tut||null))}}catch(_){}},1000)}
+ {const _rs=rescueSave;rescueSave=async function(f,q){L('rescate…');const r=await _rs.apply(this,arguments);L('rescate fin err='+(window.__saveErr||'-'));return r}}
+}}catch(e){}
+// ===================== v191: edificios de la ciudad y la casa como base (estilo Tibia) =====================
+// Armería = comprar armas, armaduras y poderes · Herrería = mejorar y craftear · Botica = pociones · Tienda de ropa = ropa y skins.
+// Mi equipo se queda para EQUIPAR; lo demás te lleva al edificio (o lo abres desde tu casa si tienes el mueble).
+const BOT=[['p_vida',50,1],['p_vel',90,3],['p_fuerza',100,5],['p_escudo',120,8],['p_suerte',160,10]];
+const BOTMAX=30;
+function openBotica(from){const L=S.loot||{},lv=rp().lvl;
+ const rows=BOT.map(([k,c,ml])=>{const P0=POT[k],nm=LOOT[k]?LOOT[k][0]:k,hv=L[k]|0,lk=lv<ml,full=hv>=BOTMAX;
+  return '<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span style="font-size:26px">'+P0[0]+'</span><span><b>'+esc(nm)+'</b><div class="soft" style="font-size:12px">'+P0[1]+' · tienes '+hv+'</div><div style="font-size:12px;color:'+(S.coins>=c?'var(--gold)':'var(--coral)')+'">'+c+' 🪙 c/u</div></span>'
+   +(lk?'<span class="soft" style="font-size:12px">Nivel '+ml+'</span>':'<span style="display:flex;gap:4px"><button class="btn alt" data-bp="'+k+'" data-n="1" style="padding:6px 10px"'+(full||S.coins<c?' disabled':'')+'>×1</button><button class="btn" data-bp="'+k+'" data-n="5" style="padding:6px 10px"'+(hv+5>BOTMAX||S.coins<c*5?' disabled':'')+'>×5</button></span>')+'</div>'}).join('');
+ open('<span class="tag">⚗️ BOTICA'+(from==='casa'?' · DESDE TU CASA':'')+'</span><h2 style="margin-top:8px">Pociones</h2><p class="soft">Tienes <b>'+S.coins.toLocaleString('es-MX')+'</b> monedas. Las pociones se usan dentro de la mazmorra con el botón 🧪. Máximo '+BOTMAX+' de cada una.</p><div class="rk">'+rows+'</div>'
+  +'<p class="soft" style="font-size:12px">💡 También puedes prepararlas con materiales en la 🔨 Herrería (⚒️ Craftear → 🧪 Pociones) o con la Mesa de alquimia de tu casa.</p>'+(from==='casa'?'<button class="btn alt" id="bt-bk" style="width:100%">🏠 Volver a mi casa</button>':''));
+ if($('#bt-bk'))$('#bt-bk').onclick=()=>openHouse(uid,S.name);
+ SH.querySelectorAll('[data-bp]').forEach(b=>b.onclick=async()=>{if(b.disabled)return;b.disabled=true;const k=b.dataset.bp,n=+b.dataset.n||1,it=BOT.find(x=>x[0]===k);if(!it)return;
+  if(((S.loot||{})[k]|0)+n>BOTMAX){toast('Ya tienes muchas de esa poción');return}
+  buy.sp='botica';const ok=await buy(it[1]*n,()=>{const Lo=Object.assign({},S.loot||{});Lo[k]=(Lo[k]|0)+n;S.loot=Lo},'⚗️ ¡Compraste '+n+' '+(LOOT[k]?LOOT[k][0]:k)+'!');openBotica(from)})}
+function openHerreria(from){openGroup('herr',tgLast('herr')||'up');try{const t=SH.querySelector('.tag');if(t&&from==='casa')t.textContent='🔨 YUNQUE DE TU CASA';else if(t)t.textContent='🔨 HERRERÍA'}catch(e){}}
+// a dónde ir para cada cosa
+const WHERE={up:['herreria','🔨','Herrería','Mejorar armas y armaduras (+1 a +10)','yunque',()=>openHerreria(),()=>openHerreria('casa')],
+ cr:['herreria','🔨','Herrería','Craftear armas, armaduras y pociones','yunque',()=>{openHerreria();openGroup('herr','cr')},()=>{openHerreria('casa');openGroup('herr','cr')}],
+ buy:['armory','🗡️','Armería','Comprar armas, armaduras y poderes','vitrina',()=>openArmory(),()=>openArmory()],
+ pot:['botica','⚗️','Botica','Comprar pociones','estpoc',()=>openBotica(),()=>openBotica('casa')],
+ ropa:['shop','👕','Tienda de ropa','Ropa, accesorios, skins y estelas',null,()=>openShop('acc'),null]};
+const inMainCity=()=>mode==='city'&&!DG&&P.x<50000;
+const nearB=k=>{try{const d=bdoor(k);return inMainCity()&&d&&Math.hypot(P.x-d[0],P.y-d[1])<170}catch(e){return false}};
+function whereTaxi(t){const w=WHERE[t];if(!w)return;if(!inMainCity()){toast('🚌 Primero regresa a la ciudad');return}close();const d=bdoor(w[0]);if(d)taxi(d);setTimeout(()=>{try{w[5]()}catch(e){}},350)}
+function whereGo(t){const w=WHERE[t];if(!w)return;
+ if(nearB(w[0])){w[5]();return}
+ if(w[4]&&hasFurn(w[4])&&houseOwner===uid&&M.classList.contains('on')&&SH.querySelector('#room,#hu-bk,#ch-back')){w[6]();return}
+ openWhere(t)}
+function openWhere(t){const L=['buy','up','pot','ropa'];const hv=k=>WHERE[k][4]&&hasFurn(WHERE[k][4]);
+ open('<span class="tag">🏙️ TIENDAS DE LA CIUDAD</span><h2 style="margin-top:8px">¿A dónde vas?</h2><p class="soft">Cada cosa se compra en su edificio. Toca 🚕 y llegas al momento.</p><div class="rk">'
+  +L.map(k=>{const w=WHERE[k];return '<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center'+(k===t?';border:2px solid var(--gold);border-radius:12px':'')+'"><span style="font-size:26px">'+w[1]+'</span><span><b>'+w[2]+'</b><div class="soft" style="font-size:12px">'+w[3]+'</div>'+(hv(k)?'<div style="font-size:12px;color:var(--mint)">🏠 También desde tu casa</div>':'')+'</span><button class="btn" data-wh="'+k+'" style="min-height:40px;padding:2px 12px">🚕 Ir</button></div>'}).join('')
+  +'</div><div class="lbl">🏠 Tu casa como base</div><p class="soft" style="font-size:13px">Con el 🔨 Yunque, la 🗡️ Vitrina de armas y el ⚗️ Estante de pociones (Mi casa → Muebles) haces todo eso sin salir de casa.</p>'
+  +'<button class="btn" id="wh-m" style="width:100%;background:linear-gradient(90deg,#ffc94d,#ff8a3d);color:#1c1328">💎 Monedas, energía y paquetes</button>');
+ SH.querySelectorAll('[data-wh]').forEach(b=>b.onclick=()=>whereTaxi(b.dataset.wh));$('#wh-m').onclick=()=>openShop('monedas')}
+// barra de abajo: "Tienda" ahora abre el directorio de tiendas (monedas y paquetes a un toque)
+setInterval(()=>{try{const b=document.querySelector('#nav button[data-go="shop"]');if(b){b.dataset.go='tiendas';const tn=[...b.childNodes].find(n=>n.nodeType===3);if(tn)tn.textContent='Tiendas'}}catch(e){}},700);
+{const _g191=go;go=function(k){if(k==='tiendas'){if(nearB('shop')){openShop('acc');return}openWhere(null);return}if(k==='botica'){openBotica();return}if(k==='herreria'){openHerreria();return}
+ if(k==='shop'){openShop('acc');return}return _g191(k)}}
+// la Tienda de ropa abre en ropa; sus pestañas de combate te mandan a la Armería
+{const _os191=openShop;openShop=function(tab){if(tab==='armas'||tab==='poderes'){whereGo('buy');return}const r=_os191.apply(this,arguments);try{const h=SH.querySelector('h2');if(h&&h.textContent==='Tienda')h.textContent='👕 Tienda de ropa';SH.querySelectorAll('#stab [data-t="armas"]').forEach(x=>x.remove())}catch(e){}return r}}
+// la cama ahora también da +10% de XP por 30 min
+{const _ax191=addXP;addXP=function(n,quiet){try{if(Date.now()-(XH().sb||0)<BUFT)n=Math.round(n*1.10)}catch(e){}return _ax191(n,quiet)}}
+// dibujo de los muebles nuevos
+Object.assign(FURNX2,{
+ vitrina:(g,x,y,w,h,t)=>{g.fillStyle='#4a3a2a';rr(g,x+6,y+10,w-12,h-14,8);g.fill();g.fillStyle='rgba(170,220,255,.35)';rr(g,x+12,y+16,w-24,h-28,5);g.fill();
+  const sw=[['#c8d0dc',0],['#ffc94d',1],['#9fb3c8',2]];sw.forEach(([c,i])=>{const cx=x+28+i*(w-56)/2;g.strokeStyle=c;g.lineWidth=5;g.beginPath();g.moveTo(cx,y+h-20);g.lineTo(cx,y+24);g.stroke();g.fillStyle='#6b4a3a';g.fillRect(cx-8,y+h-30,16,4)});
+  g.fillStyle='rgba(255,255,255,.4)';g.fillRect(x+16,y+18,6,h-34)},
+ estpoc:(g,x,y,w,h,t)=>{g.fillStyle='#6b4a3a';rr(g,x+8,y+6,w-16,h-10,6);g.fill();g.fillStyle='#3a2a20';for(let i=0;i<3;i++)g.fillRect(x+12,y+22+i*18,w-24,3);
+  const cs=['#ff5d5d','#59a7ff','#5fe0b5','#ffc94d','#b37bff','#ff8a3d'];for(let i=0;i<6;i++){const cx=x+20+(i%3)*((w-40)/2),cy=y+19+Math.floor(i/3)*18;g.fillStyle=cs[i];g.beginPath();g.arc(cx,cy-5,5,0,7);g.fill();g.fillRect(cx-2,cy-13,4,4)}}});
+// baúl grande: +200 espacios para siempre (monedas)
+const BAULG=12000;
+{const _oc191=openChest;openChest=function(){_oc191.apply(this,arguments);try{if(!((PG().x3||{}).bg)){const b=document.createElement('button');b.className='btn alt';b.style.cssText='width:100%;margin-top:6px';b.textContent='📦 Baúl grande: +200 espacios para siempre · '+BAULG.toLocaleString('es-MX')+' 🪙';
+  b.onclick=async()=>{buy.sp='baulg';const ok=await buy(BAULG,()=>{const g=PG();g.x3=Object.assign({},g.x3||{},{bg:1})},'📦 ¡Tu baúl ahora tiene 400 espacios!');if(ok)openChest()};const bk=$('#ch-back');if(bk)bk.before(b)}}catch(e){}}}
+{const _ge191=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge191(tab,R,lootN);if(tab==='inicio'||tab==='armas')h=R('🏙️','Las tiendas de la ciudad','🗡️ Armería: armas, armaduras y poderes. 🔨 Herrería: mejorar (+1 a +10) y craftear. ⚗️ Botica: pociones. 👕 Tienda de ropa: accesorios y skins. Toca 🏙️ Tiendas (abajo) y con 🚕 llegas al momento. En 🛡️ Equipo solo equipas lo que ya tienes.')+R('🏠','Tu casa como base','Con muebles en tu casa ya no tienes que ir a la ciudad: 🔨 Yunque (mejorar y craftear, armaduras 33% más baratas), 🗡️ Vitrina de armas (comprar en la Armería), ⚗️ Estante de pociones (comprar en la Botica), 🛏️ Cama (+15% de vida y +10% de XP por 30 min, cada 8 h) y 📦 Baúl grande (+200 espacios). Con monedas duran 30 días; con el Taller permanente son para siempre. Se usan en Mi casa → 🏠 Tu casa te ayuda. La casa se abre al guardar tu cuenta y llegar a nivel 5.')+h;return h}}
+NEWS.unshift(['2026-12-03','🏙️ Tiendas en la ciudad y tu casa como base',['La Tienda del menú ahora son edificios: 🗡️ Armería (armas, armaduras y poderes), 🔨 Herrería nueva (mejorar y craftear), ⚗️ Botica nueva (pociones) y 👕 Tienda de ropa.','El botón 🏙️ Tiendas de abajo te lleva en taxi a cada una, y 💎 Monedas sigue a un toque.','Muebles nuevos para tu casa: 🗡️ Vitrina de armas y ⚗️ Estante de pociones. El 🔨 Yunque ahora abre toda la Herrería, la 🛏️ Cama también da +10% de XP y hay 📦 Baúl grande (+200 espacios).','Si tienes el Taller permanente, la Vitrina y el Estante también son tuyos para siempre. Nadie pierde nada de lo que ya tenía.','Los nuevos recorren las tiendas con Hosias y reciben un regalo en cada una.']]);
+
+// solo pruebas (/prueba/ + ?dbg=1 + apodo zzprueba…): Shift+C abre la casa propia sin guardar cuenta, para revisar los muebles
+try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search))addEventListener('keydown',ev=>{try{if(!ev.shiftKey||!/^zzprueba/.test((S&&S.name)||''))return;if((ev.key||'').toLowerCase()==='c'){window.__hb=1;openHouse(uid,S.name)}}catch(e){}})}catch(e){}
+
+// v191: el botón 🗡️ Armería de la lista de mazmorras también te lleva al edificio (o a tu vitrina)
+setInterval(()=>{try{const b=document.getElementById('d-arm');if(b&&!b.dataset.v191){b.dataset.v191=1;b.onclick=e=>{e.stopPropagation();whereGo('buy')}}}catch(e){}},600);
+// ===================== v191: ⓘ detalles de cada objeto en todos los menús =====================
+// Cada arma, armadura, casco, botas, escudo y anillo lleva una ⓘ en la esquina; al tocarla salen sus estadísticas exactas.
+const IIS=document.createElement('style');IIS.textContent='.ii-b{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(89,167,255,.9);color:#fff;font:800 13px/22px Poppins,sans-serif;text-align:center;cursor:pointer;z-index:3;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.4)}.ii-l{display:block;font-size:10.5px;color:#cfe3ff;font-weight:700;line-height:1.25;margin-top:1px}#ii-ov{position:fixed;inset:0;z-index:99990;background:rgba(10,6,20,.72);display:flex;align-items:center;justify-content:center;padding:14px}#ii-ov .ii-c{background:#241a35;border:2px solid #59a7ff;border-radius:18px;max-width:380px;width:100%;max-height:86vh;overflow:auto;padding:14px 14px 10px;color:#fff;font-family:Poppins,sans-serif}#ii-ov .rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13.5px}';document.head.appendChild(IIS);
+const pct1=v=>(Math.round(v*10)/10).toLocaleString('es-MX');
+function iiWeap(k){const w=WEAP[k];if(!w)return null;const lv=upLv(k),m=upMulW(lv),q=Math.max(wReq(k),w.lvl||0),G=typeof GEAR!=='undefined'&&GEAR[k];
+ const hit=Math.round(w[2]*m),sp=1/w[3],rng=w[4]>=300?'largo':w[4]>=110?'medio':'corto';
+ return{n:w[0]+(lv?' +'+lv:''),ic:'🗡️',line:'⚔️ '+hit+' · ⏱️ '+sp.toFixed(1)+'/s · 📏 '+rng,
+  rows:[['💥 Daño por golpe',hit+(lv?' (base '+w[2]+' · +'+Math.round((m-1)*100)+'% por la mejora)':'')],['⏱️ Velocidad',sp.toFixed(1)+' golpes por segundo'],['⚡ Daño por segundo',Math.round(hit*sp)+' /seg'],['📏 Alcance',rng+' ('+w[4]+')'],['🎯 Tipo',w[6]==='r'?'a distancia':'cuerpo a cuerpo'],
+   ...(w[7]&&WDESC[w[7]]?[['✨ Especial',WDESC[w[7]]]]:[]),...(w[9]&&EFD[w[9]]?[['🧪 Efecto',EFD[w[9]]]]:[]),...(w[8]?[['🌈 Elemento',w[8]]]:[]),
+   ['🔒 Nivel recomendado',q+(rp().lvl<q?' (tú eres nivel '+rp().lvl+': pega '+Math.round((1-wLvlMul(k,rp().lvl))*100)+'% menos)':'')],['✨ Mejora','+'+lv+' de +10'],...(G?[['💎 Rareza',GRAR[G[2]][0]+' · de jefe']]:[]),...(w[1]?[['🪙 Precio en tienda',w[1].toLocaleString('es-MX')]]:[])]}}
+function iiArm(k){const a=ARMR[k];if(!a)return null;const sl=(typeof ASLOT!=='undefined'&&ASLOT[k])||'ar',lv=armUp(k),m=upMulA(lv),G=typeof GEAR!=='undefined'&&GEAR[k];
+ const sn={hd:'🪖 Cabeza',bt:'🥾 Botas',sh:'🛡️ Escudo',ar:'🦺 Armadura (cuerpo)'}[sl];const d=sl==='ar'?a[2]*2.2*m:a[2]*2.2*.15*m;
+ return{n:a[0]+(lv?' +'+lv:''),ic:'🛡️',line:d>0?'🛡️ −'+pct1(d)+'% de daño recibido':'🛡️ Sin defensa (ropa normal)',
+  rows:[['🛡️ Defensa','recibes '+pct1(d)+'% menos daño'+(lv?' (con la mejora +'+lv+')':'')],['🎽 Espacio',sn],...(sl==='ar'?[]:[['➕ Cómo cuenta','se suma a tu armadura; cabeza, botas y escudo juntos dan máximo 12%']]),['✨ Mejora','+'+lv+' de +10'],...(G?[['💎 Rareza',GRAR[G[2]][0]+' · de jefe']]:[]),...(a[1]?[['🪙 Precio en tienda',a[1].toLocaleString('es-MX')]]:[]),['📊 Defensa total ahora',Math.round(pStats().def*100)+'% (máximo 70%)']]}}
+function iiRing(g){if(!g)return null;const T=RTYP[g.t]||RTYP.fue,R=RGRK[g.r]||RGRK[0],v=g.t==='esc'?R[2]/2:g.t==='vel'?Math.round(R[2]*.6):g.t==='cri'?R[2]/2:R[2];
+ const cap={fue:25,vid:25,esc:8,vel:15,cri:10,sab:25}[g.t];
+ return{n:T[0],ic:'💍',line:'+'+v+'% '+T[2],rows:[['✨ Bono','+'+v+'% '+T[2]],['💎 Rango',R[0]],...(cap?[['📏 Tope con 2 anillos','+'+cap+'% en total']]:[]),['🪙 Al fundirlo',(R[3]||0).toLocaleString('es-MX')+' monedas']]}}
+function iiShow(I,drawFn){if(!I)return;const o=document.createElement('div');o.id='ii-ov';
+ o.innerHTML='<div class="ii-c"><div style="display:flex;align-items:center;gap:10px"><canvas width="80" height="80" style="width:56px;height:56px;flex:none"></canvas><h3 style="margin:0;font-size:17px">'+esc(I.n)+'</h3></div><div style="margin-top:8px">'+I.rows.map(r=>'<div class="rrow"><span>'+r[0]+'</span><b style="text-align:right">'+r[1]+'</b></div>').join('')+'</div><button class="btn" style="width:100%;margin-top:10px">Entendido</button></div>';
+ document.body.appendChild(o);try{if(drawFn)drawFn(o.querySelector('canvas').getContext('2d'))}catch(e){}
+ o.onclick=e=>{if(e.target===o||e.target.closest('.btn'))o.remove()}}
+function iiOpen(kind,k){if(kind==='w')iiShow(iiWeap(k),g=>drawWIcon(g,k,40,44,1.27));else if(kind==='a')iiShow(iiArm(k),g=>drawAIcon(g,k,40,42,1.9));
+ else if(kind==='r'){const g=(rp().rg||[]).find(x=>x.i===k)||myRings()[+k];iiShow(iiRing(g),c=>drawRIcon(c,g,40,44,2))}}
+// pone la ⓘ y la línea corta en cada objeto que se vea en pantalla (equipo, armería, mejorar, mochila…)
+const IISEL=[['w','canvas[data-ew],canvas[data-lw],canvas[data-uw],canvas[data-w],canvas[data-pw]'],['a','canvas[data-ea],canvas[data-la],canvas[data-ua],canvas[data-a],canvas[data-ai],canvas[data-pa]'],['r','canvas[data-lr],canvas[data-er]']];
+function iiScan(){try{if(!M.classList.contains('on'))return;IISEL.forEach(([kind,sel])=>SH.querySelectorAll(sel).forEach(c=>{if(c.dataset.ii)return;c.dataset.ii=1;
+  let key=c.dataset.ew||c.dataset.lw||c.dataset.uw||c.dataset.w||c.dataset.pw||c.dataset.ea||c.dataset.la||c.dataset.ua||c.dataset.a||c.dataset.ai||c.dataset.pa||c.dataset.lr;
+  if(kind==='r'&&c.dataset.er!==undefined){const g=myRings()[+c.dataset.er];key=g&&g.i}
+  if(!key||(kind==='w'&&!WEAP[key])||(kind==='a'&&!ARMR[key]))return;
+  const host=c.closest('button,.item,.rrow,.wcard,.card')||c.parentElement;if(!host)return;if(getComputedStyle(host).position==='static')host.style.position='relative';
+  const b=document.createElement('span');b.className='ii-b';b.textContent='i';b.setAttribute('role','button');b.setAttribute('aria-label','Ver detalles');
+  b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();iiOpen(kind,key)},true);b.addEventListener('pointerdown',e=>e.stopPropagation(),true);host.appendChild(b);
+  // línea corta debajo del nombre en las listas de Mi equipo
+  if(host.closest('.eql2')){const I=kind==='w'?iiWeap(key):kind==='a'?iiArm(key):iiRing(c.dataset.er!==undefined?myRings()[+c.dataset.er]:(rp().rg||[]).find(x=>x.i===key));if(I&&!host.querySelector('.ii-l')){const s=document.createElement('span');s.className='ii-l';s.textContent=I.line;const nm=host.querySelector('span');if(nm)nm.after(s)}}
+  // en los espacios del muñeco (cabeza, armas…) también
+  if(host.classList.contains('eqs')){const I=kind==='w'?iiWeap(key):kind==='a'?iiArm(key):iiRing(c.dataset.er!==undefined?myRings()[+c.dataset.er]:(rp().rg||[]).find(x=>x.i===key));if(I&&!host.querySelector('.ii-l')){const s=document.createElement('span');s.className='ii-l';s.textContent=I.line;host.appendChild(s)}}}))}catch(e){}}
+new MutationObserver(()=>{clearTimeout(iiScan.t);iiScan.t=setTimeout(iiScan,60)}).observe(SH,{childList:true,subtree:true});
+{const _ge191b=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge191b(tab,R,lootN);if(tab==='armas')h=R('ℹ️','Detalles de cada objeto','Toca la ⓘ azul en la esquina de cualquier arma, armadura, casco, botas, escudo o anillo: te dice el daño por golpe, la velocidad, el alcance, cuánto daño te quita, su mejora y su nivel recomendado.')+h;return h}}
+NEWS.unshift(['2026-12-03','ℹ️ Detalles de todo',['Cada arma, armadura, casco, botas, escudo y anillo tiene una ⓘ: tócala y ves su daño, velocidad, alcance o defensa exacta.','En Mi equipo cada objeto muestra abajo su dato principal (por ejemplo ⚔️ 42 · ⏱️ 2.0/s).']]);
