@@ -65,8 +65,9 @@ def run(ts):
     return out
 r = run(tests)
 # segunda pasada solo con los que fallaron, con el detalle de qué expresión dio falso
+import os as _os
 bad = [i for i, t in enumerate(r.get("testResults", [])) if t.get("state") != "SUCCESS"]
-if bad:
+if bad and not _os.environ.get("NODET"):
     det = []
     for i in bad:
         t = dict(tests[i]); t["expressionReportLevel"] = "FULL"; det.append(t)
