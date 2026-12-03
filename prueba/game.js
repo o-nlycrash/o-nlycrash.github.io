@@ -349,7 +349,7 @@ const joyUp=e=>{if(JOY&&JOY.id===e.pointerId)JOY=null};cv.addEventListener('poin
 (()=>{const a=$('#act');a.addEventListener('pointerdown',e=>{e.preventDefault();const c=ACT.cur;if(!c||DG)return;if(c.hold)ACT.down=true;else c.fn()});['pointerup','pointerleave','pointercancel'].forEach(ev=>a.addEventListener(ev,()=>ACT.down=false))})();
 
 /* ---------- guardado en la nube ---------- */
-let lastWrite=0, saveTimer=null, saving=null, prevPts=0;
+let lastWrite=0, saveTimer=null, saving=null, prevPts=0;const LSJ={},BIGSAVE=9;
 let dirty=false;
 // SV = lo último que el servidor ya aceptó (para no mandar más de lo que permiten las reglas en un solo guardado)
 let SV=null,saveFails=0,saveRep=0;
@@ -377,10 +377,14 @@ async function doSave(){if(!registered||!uid||SESPAUSE)return;if(BUYH){dirty=tru
  dayRoll();dirty=false;
  if(SV&&SV.fresh)return freshSave();
  const D=buildD(),more=splitD(D);
+ // v191: un guardado que cambia muchas partes a la vez se pasa del límite de revisiones del servidor y lo rechaza.
+ // En vez de mandarlo completo (y que falle una vez), se manda por partes desde el inicio.
+ {const ch=Object.keys(D).filter(k=>k!=='updated'&&LSJ[k]!==undefined&&LSJ[k]!==JSON.stringify(D[k]));window.__lastCh=ch.join(',');
+  if(LSJ.coins!==undefined&&ch.length>=BIGSAVE&&!rescOn){dirty=true;try{(window.__dbgLog||(()=>{}))('POR PARTES '+ch.length+': '+window.__lastCh)}catch(_){}setTimeout(()=>rescueSave(true,1).catch(()=>{}),50);return}}
  // las reglas piden 3 s entre guardados (10 s si cambian los puntos): si otro guardado (una compra) se adelantó, se espera en vez de mandarlo y que lo rechacen
  {const gw=Math.max(0,(SV&&D.pts!==SV.pts?10500:3300)-(Date.now()-lastWrite));if(gw>0){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),gw+80);return}}
  saving=updateDoc(doc(db,'players',uid),{...D,updated:serverTimestamp()})
-  .then(()=>{lastWrite=Date.now();prevPts=D.pts;svSet(D);saveFails=0;try{saveBadge(1)}catch(_){}window.__saveErr='';if(more){dirty=true;scheduleSave()}else if(!dirty){try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}})
+  .then(()=>{lastWrite=Date.now();prevPts=D.pts;svSet(D);try{Object.keys(D).forEach(k=>{LSJ[k]=JSON.stringify(D[k])})}catch(_){}saveFails=0;try{saveBadge(1)}catch(_){}window.__saveErr='';if(more){dirty=true;scheduleSave()}else if(!dirty){try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}}})
   .catch(e=>{console.warn(e);dirty=true;saveFails++;backupNow();try{if(saveFails>=2)saveBadge(0)}catch(_){}window.__saveErr=String(e&&e.code||e).slice(0,200);
    const pd=e&&e.code==='permission-denied';
    if(saveFails===2&&!pd)toast('No se pudo guardar, reintentando…');
@@ -408,7 +412,7 @@ async function saveKeys(ks,bad){if(!registered||!uid)return true;if(SESPAUSE)ret
  const ptsCh='pts' in o&&SV&&o.pts!==SV.pts;
  for(let k=0;k<20;k++){if(saving){try{await saving}catch(_){}continue}const w=Math.max(0,(ptsCh?11000:3600)-(Date.now()-lastWrite));if(!w)break;await new Promise(r=>setTimeout(r,w))}
  const put=async()=>{const pr=updateDoc(doc(db,'players',uid),{...o,updated:serverTimestamp()});saving=pr;try{return await pr}finally{if(saving===pr)saving=null}};
- try{try{await put()}catch(e1){if(!(e1&&e1.code==='permission-denied'))throw e1;await new Promise(r=>setTimeout(r,11000));await put()}lastWrite=Date.now();if('pts' in o)prevPts=o.pts;if('coins' in o){const p=SV?SV.pts:0;svSet(Object.assign({},SV||{},o));SV.pts='pts' in o?o.pts:p}else if('pts' in o&&SV)SV.pts=o.pts;return true}
+ try{try{await put()}catch(e1){if(!(e1&&e1.code==='permission-denied'))throw e1;await new Promise(r=>setTimeout(r,11000));await put()}lastWrite=Date.now();try{Object.keys(o).forEach(k=>{LSJ[k]=JSON.stringify(o[k])})}catch(_){}if('pts' in o)prevPts=o.pts;if('coins' in o){const p=SV?SV.pts:0;svSet(Object.assign({},SV||{},o));SV.pts='pts' in o?o.pts:p}else if('pts' in o&&SV)SV.pts=o.pts;return true}
  catch(e){lastWrite=Date.now();if(bad)bad.push({ks,o,c:String(e&&(e.code||e.message)||e).slice(0,120)});return false}}
 async function rescueSave(force,quick){if(SV&&SV.fresh)return freshSave();if(BUYH&&!force){setTimeout(()=>rescueSave(false,quick),3000);return}if(rescOn||!registered||!uid||(!force&&Date.now()-rescT<(quick?15000:90000)))return;rescOn=true;rescT=Date.now();const bad=[];
  try{while(saving){try{await saving}catch(_){}}
@@ -10570,7 +10574,7 @@ try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.searc
  if(mode==='city'&&!DG){const D={a:'armory',t:'shop',h:'hospital'}[k];if(D){const d=bdoor(D);if(d){P.x=d[0];P.y=d[1]+40}}}}catch(e){}})}catch(e){}
 try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search)){const L=m=>{try{(window.__dbgLog||console.log)(m)}catch(e){}};
  const _sk=saveKeys;saveKeys=async function(ks,bad){const b=bad||[];const r=await _sk(ks,b);if(!r)L('RECHAZO '+ks.join(',')+' '+((b[b.length-1]||{}).c||''));else if(ks.includes('rpg'))L('ok rpg nv'+rp().lvl);return r};
- let le='';setInterval(()=>{try{const e=window.__saveErr||'';if(e&&e!==le){le=e;L('SAVE ERR '+e+' nv'+rp().lvl)}}catch(_){}},2000)
+ let le='';setInterval(()=>{try{const e=window.__saveErr||'';if(e&&e!==le){le=e;L('SAVE ERR '+e+' nv'+rp().lvl+' cambios: '+(window.__lastCh||'?'))}}catch(_){}},2000)
  // v190: más detalle para pruebas: qué paso del tutorial vino del servidor, cada guardado completo que entra y cada rescate
  {let lw=0,ld=0,n=0;setInterval(()=>{try{if(!registered)return;if(!ld){ld=1;L('srv tut '+JSON.stringify(PG().tut||null)+' fw'+(((PG().x2||{}).fw)|0)+' gf'+JSON.stringify(((PG().x3||{}).gf)||{}))}
   if(lastWrite&&lastWrite!==lw){lw=lastWrite;n++;L('guardado#'+n+' tut '+JSON.stringify(PG().tut||null))}}catch(_){}},1000)}
