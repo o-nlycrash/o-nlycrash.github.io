@@ -6758,6 +6758,7 @@ async function voteCheck(){const E=EVENT;if(!E||!uid||!registered)return null;if
  try{const v=await getDoc(doc(db,'events','d'+E.day,'votes',uid));if(v.exists()){vote=v.data().choice;VNUD.need=false;return true}VNUD.need=true;return false}catch(e){return null}}
 function voteNudge(){if(VNUD.done||calmStart())return;const E=EVENT;if(!E||!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||MUST.on)return;
  let tuto=0,cap1=0;try{tuto=+localStorage.getItem('oc_tuto')||0;cap1=localStorage.getItem('oc_cap1')?1:0}catch(e){}
+ try{if(typeof coachNew==='function'&&coachNew()&&(tutOn()||rp().lvl<5))return}catch(e){}
  if((!tuto&&rp().lvl<=3)||!cap1)return;// primero el tutorial y la bienvenida del Capítulo 1
  const key='oc_vn_d'+E.day,today=new Date(Date.now()).toDateString();let last='';try{last=localStorage.getItem(key)||''}catch(e){}
  if(Date.now()-VNUD.chk<20000)return;VNUD.chk=Date.now();
@@ -10537,3 +10538,6 @@ NEWS.unshift(['2026-12-03','🎁 Recorrido con regalos',['Los nuevos recorren la
 try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search))addEventListener('keydown',ev=>{try{if(!ev.shiftKey||!/^zzprueba/.test((S&&S.name)||''))return;const k=(ev.key||'').toLowerCase();
  if(k==='k'&&typeof DG!=='undefined'&&DG&&DG.en){DG.en.forEach(e=>{e.hp=0})}
  if(k==='x'){addXP(300)}}catch(e){}})}catch(e){}
+try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search)){const L=m=>{try{(window.__dbgLog||console.log)(m)}catch(e){}};
+ const _sk=saveKeys;saveKeys=async function(ks,bad){const b=bad||[];const r=await _sk(ks,b);if(!r)L('RECHAZO '+ks.join(',')+' '+((b[b.length-1]||{}).c||''));else if(ks.includes('rpg'))L('ok rpg nv'+rp().lvl);return r};
+ let le='';setInterval(()=>{try{const e=window.__saveErr||'';if(e&&e!==le){le=e;L('SAVE ERR '+e+' nv'+rp().lvl)}}catch(_){}},2000)}}catch(e){}
