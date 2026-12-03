@@ -10304,6 +10304,7 @@ NEWS.unshift(['2026-12-03','🛡️ Mi equipo, barra nueva y menú ordenado',['N
 petFedAt=()=>Date.now();petHappy=()=>false;
 function petCalm(){try{const p=S.pet;if(!p)return;const n=Date.now(),old=['fed','bath','sleep','play'].some(k=>n-(p[k]||0)>4*36e5);if(old){S.pet=Object.assign({},p,{fed:n,bath:n,sleep:n,play:n});scheduleSave()}}catch(e){}}
 setTimeout(petCalm,8000);setInterval(petCalm,10*60e3);
+{const _ll=lockLv;lockLv=function(k){try{if(S.pet&&lockKey(k)==='pet')return 0}catch(e){}return _ll(k)}}
 {const _gp=go;go=function(k){if(k==='pet'){if(!S.pet){toast('🐾 Las mascotas ya no se adoptan. Mira Más → Novedades');return}openPet();return}return _gp(k)}}
 openPet=function(){const p=S.pet;if(!p){toast('🐾 Las mascotas ya no se adoptan');return}petCalm();
  const own=PACC.filter(a=>(S.pacc||[]).includes(a[0]));
