@@ -49,6 +49,8 @@ for MODE in MODE.split("+"):
       new["rpg"]["armr"] = "g_npeto"
   elif MODE.startswith("w:"):
       _, wid, pz = MODE.split(":"); new["rpg"]["weaps"].append(wid); new["rpg"]["weap"] = wid; new["coins"] -= int(pz)
+  elif MODE.startswith("f:"):
+      _, fk, pz = MODE.split(":"); new["furn"] = list(new.get("furn", [])) + [fk]; new["coins"] = new.get("coins", 0) - int(pz)
   elif MODE.startswith("c:"):
       _,dc,de=MODE.split(":"); new["coins"]+=int(dc); new["cearn"]=new.get("cearn",0)+int(de)
   elif MODE == "coins":
