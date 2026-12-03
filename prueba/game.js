@@ -10890,7 +10890,8 @@ NEWS.unshift(['2026-12-03','🧭 Flechas por color y tu propia marca',['🔴 Roj
 {const _ge197=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge197(tab,R,lootN);try{if(tab==='inicio'||tab==='ciudad')h=R('🧭','Colores de las flechas','🔴 Roja: misión principal · 🟣 Morada: misiones secundarias · 🟡 Amarilla: trabajo y del día · 🔵 Azul: tu marca (toca el 🗺️ Mapa para ponerla).')+h}catch(e){}return h}}
 
 /* ---------- v198: bichos en el tutorial ---------- */
-try{T189.bicho=TUTS.find(x=>x.id==='bicho');T189.bpelea={id:'bpelea',ic:'🧪',t:'Gana tu primera pelea de bichos',h:'Ve al 🧪 Lab. de Bichos y toca 🐣 Práctica. Si gana, tu bicho sube de nivel.',chk:()=>!!x3().bw||(ST().tr|0)>0,tg:()=>bdoor('lab'),xp:200,c:100};}catch(e){}
+{const _bt198=bichoTick;bichoTick=function(dt){try{WILD.forEach(w=>{if(w.tut)w.wait=99})}catch(e){}return _bt198.apply(this,arguments)}}
+try{T189.bicho=TUTS.find(x=>x.id==='bicho');T189.bicho=Object.assign({},T189.bicho,{h:'Sigue la flecha roja: hay un bicho esperándote en el parque. Acércate y toca Atrapar.',tg:()=>{const w=WILD.find(x=>x.tut);if(w)return[w.x,w.y];const P0=PARKS[0];return P0&&[P0[0]+P0[2]/2,P0[1]+P0[3]/2]}});{const i=TUTS.findIndex(x=>x.id==='bicho');if(i>=0)TUTS[i]=T189.bicho}T189.bpelea={id:'bpelea',ic:'🧪',t:'Gana tu primera pelea de bichos',h:'Ve al 🧪 Lab. de Bichos y toca 🐣 Práctica. Si gana, tu bicho sube de nivel.',chk:()=>!!x3().bw||(ST().tr|0)>0,tg:()=>bdoor('lab'),xp:200,c:100};}catch(e){}
 {const _be198=batEnd;batEnd=function(win,txt){try{const B=BAT;if(win&&B&&!B.pvp){const x=x3();if(!x.bw){x.bw=1;scheduleSave()}}}catch(e){}return _be198.apply(this,arguments)}}
 {const _ot198=openTrainers;openTrainers=function(){_ot198.apply(this,arguments);try{if(x3().bw||(ST().tr|0)>0)return;const box=$('#trl');if(!box)return;const d=document.createElement('div');d.className='rrow';d.style.cssText='grid-template-columns:minmax(0,1fr) auto;border:2px solid #ffc94d';d.innerHTML='<div><b>🐣 Práctica</b><div class="soft" style="font-size:12px">Una pelea fácil para aprender. Toca un ataque y gana.</div></div><button class="btn" style="min-height:42px;padding:4px 14px">Pelear</button>';d.querySelector('button').onclick=()=>pickTeam(t=>{batStart(t,[{id:'npcprac',s:'chispin',lv:1,sh:0}],{name:'Práctica'});try{const f=BAT.B[0];f.max=f.hp=Math.max(1,Math.round(f.hp*.5))}catch(e){}});box.prepend(d)}catch(e){}}}
 let bxPrev198=null;
@@ -10898,7 +10899,7 @@ setInterval(()=>{try{
  if(!registered||typeof PG!=='function')return;const g=PG();const x=x3();
  // bicho fácil asegurado en el parque mientras el paso es atrapar
  const st=tutOn()&&TUTS[tutI()];
- if(st&&st.id==='bicho'&&mode==='city'&&!MS&&PARKS[0]&&!WILD.some(w=>w.tut)){const P0=PARKS[0];let px=P0[0]+P0[2]/2,py=P0[1]+P0[3]/2;if(!okPos(px,py)){const q=freeNear(px,py,200);px=q[0];py=q[1]}WILD.push({id:rid(),s:'chispin',x:px,y:py,tx:px,ty:py,t:0,life:9999,wait:1,tut:1})}
+ if(st&&st.id==='bicho'&&mode==='city'&&!MS&&PARKS[0]&&!WILD.some(w=>w.tut)){const P0=PARKS[0];let px=P0[0]+P0[2]/2,py=P0[1]+P0[3]/2;if(!okPos(px,py)){const q=freeNear(px,py,200);px=q[0];py=q[1]}WILD.push({id:rid(),s:'chispin',x:px,y:py,tx:px,ty:py,t:0,life:9999,wait:99,tut:1})}
  // explicación después del primer bicho
  const n=(S.bichos||[]).length;if(bxPrev198===null){bxPrev198=n;if(n>0&&!x.bx){x.bx=1;scheduleSave()}return}
  if(!x.bx&&n>0&&bxPrev198===0&&!M.classList.contains('on')&&!DG){x.bx=1;bxPrev198=n;scheduleSave();
