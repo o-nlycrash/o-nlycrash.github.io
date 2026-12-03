@@ -10996,7 +10996,8 @@ setInterval(()=>{try{if(!registered||!S)return;const B=S.bichos||[],L=rp().lvl|0
 (()=>{const st=document.createElement('style');st.textContent='#hzf{position:absolute;left:50%;top:calc(108px + var(--sat,0px));transform:translateX(-50%) translateY(-6px);z-index:5;max-width:min(86vw,420px);padding:5px 12px;border-radius:999px;background:rgba(28,19,40,.78);border:1px solid rgba(255,201,77,.35);font:700 12px Poppins,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none}#hzf.on{opacity:1;transform:translateX(-50%) translateY(0)}@media (min-width:700px){#hzf{top:calc(84px + var(--sat,0px))}}';document.head.append(st)})();
 (()=>{let started=false,Q=[],busy=false;const seen=new Set();
  const show=()=>{if(busy||!Q.length)return;const el=document.getElementById('hzf')||(()=>{const d=document.createElement('div');d.id='hzf';$('#app').append(d);return d})();
-  if(mode!=='city'||DG||FUT||M.classList.contains('on')||document.body.classList.contains('coach-on')){setTimeout(show,3000);return}
+  if(mode!=='city'||DG||FUT||M.classList.contains('on')){setTimeout(show,3000);return}
+  try{const co=document.getElementById('coach'),ar=$('#app').getBoundingClientRect();el.style.top='';if(co&&getComputedStyle(co).display!=='none'){const r=co.getBoundingClientRect();if(r.height)el.style.top=Math.round(r.bottom-ar.top+8)+'px'}}catch(e){}
   busy=true;el.textContent=Q.shift();el.classList.add('on');setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{busy=false;setTimeout(show,6000)},400)},5000)};
  const go=()=>{if(started)return;if(!rdb||!uid||!registered){setTimeout(go,4000);return}started=true;const t0=Date.now();
   try{rOnValue(rRef(rdb,'on'),x=>{try{const now=Date.now()+(onSkew|0);Object.entries(x.val()||{}).forEach(([k,v])=>{const h=v&&v.h;if(!h||!h.x||k===uid)return;const id=k+':'+h.t;if(seen.has(id))return;seen.add(id);
