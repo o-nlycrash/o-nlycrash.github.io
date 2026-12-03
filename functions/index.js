@@ -260,7 +260,7 @@ exports.comprar = onCall({ region: "us-central1", maxInstances: 20 }, async (req
   const p = Math.floor(Number(req.data && req.data.p));
   const d = (req.data && req.data.d) || {};
   const ks = Object.keys(d);
-  const OK = ["cp", "cpo", "rd", "nets", "owned", "look", "furn", "veh", "vh"];
+  const OK = ["cp", "cpo", "rd", "nets", "owned", "look", "furn", "veh", "vh", "g"];
   if (!(p > 0) || p > 200000 || !ks.length || ks.some((k) => !OK.includes(k))) throw new HttpsError("invalid-argument", "compra no válida");
   const precios = (await db.doc("ciudad/precios").get()).data() || {};
   const ref = db.doc("players/" + uid);
@@ -270,7 +270,28 @@ exports.comprar = onCall({ region: "us-central1", maxInstances: 20 }, async (req
     const o = snap.data();
     let need = 0, kind = "";
     const set = {};
-    if ("cp" in d) {
+    if ("g" in d) {
+      // armas, armaduras y poderes (comprados o crafteados con materiales): el servidor agrega lo comprado a SU copia,
+      // quita los materiales y equipa; lo demás del personaje no se toca (así nunca choca con lo que el juego guardó)
+      const g = d.g || {}, L = String(g.l || ""), k = String(g.k || "");
+      const tab = { weaps: precios.w, armrs: precios.a, sk: precios.s }[L];
+      if (!tab || !/^[a-z0-9_]{1,30}$/.test(k)) throw new HttpsError("invalid-argument", "equipo");
+      if (!(tab[k] > 0)) throw new HttpsError("unimplemented", "sin precio");
+      const rpg = Object.assign({}, o.rpg || {}), cur = isArr(rpg[L]) ? rpg[L] : [];
+      if (cur.includes(k)) throw new HttpsError("failed-precondition", "ya lo tienes");
+      rpg[L] = cur.concat([k]);
+      const loot = Object.assign({}, o.loot || {}), M = g.mats || {};
+      for (const m of Object.keys(M)) {
+        const n = Math.floor(Number(M[m]));
+        if (!/^[a-z0-9_]{1,30}$/.test(m) || !(n >= 1 && n <= 999) || (loot[m] | 0) < n) throw new HttpsError("failed-precondition", "materiales");
+        loot[m] = (loot[m] | 0) - n; if (loot[m] <= 0) delete loot[m];
+      }
+      const E = g.eq || {}, W = rpg.weaps || [], A = (rpg.armrs || []).concat(["ropa"]);
+      if (typeof E.weap === "string" && W.includes(E.weap)) rpg.weap = E.weap;
+      for (const sl of ["armr", "hd", "bt", "sh"]) if (sl in E && (E[sl] === "" || E[sl] === null || A.includes(E[sl]))) rpg[sl] = E[sl] || "";
+      if (isArr(E.eq) && E.eq.length <= 3 && E.eq.every((x) => (rpg.sk || []).includes(x))) rpg.eq = E.eq;
+      need = tab[k]; kind = L; set.rpg = rpg; if (Object.keys(M).length) set.loot = loot;
+    } else if ("cp" in d) {
       const n = d.cp, it = isArr(n) ? n[n.length - 1] : null;
       if (!grewOne(n, o.cp || []) || !(it in CP_PRICE) || n.length > 30) throw new HttpsError("failed-precondition", "compañero");
       need = CP_PRICE[it]; kind = "cp"; set.cp = n;

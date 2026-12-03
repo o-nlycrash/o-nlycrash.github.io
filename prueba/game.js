@@ -482,7 +482,12 @@ async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu com
   // v176: puerta única: compañeros, redes, accesorios, muebles y vehículos los cobra y entrega el servidor en un solo paso
   const SRVK=['cp','cpo','rd','nets','owned','look','furn','veh','vh'],dk=ks.filter(k=>k!=='coins');
   let viaSrv=false;
-  if(price>0&&dk.length&&dk.every(k=>SRVK.includes(k))&&!buy.noSrv){const dd={};dk.forEach(k=>dd[k]=post0[k]);
+  // v181: armas, armaduras y poderes (también los crafteados con materiales) se cobran y entregan en el servidor
+  let gd=null;if(price>0&&dk.includes('rpg')&&dk.every(k=>k==='rpg'||k==='loot'))try{gd=buyGearDelta(JSON.parse(preJ.rpg||'{}'),post0.rpg,JSON.parse(preJ.loot||'{}'),post0.loot||{})}catch(_){gd=null}
+  if(gd&&!buy.noSrv){try{while(saving){try{await saving}catch(_){}}const r=await httpsCallable(fns,'comprar')({p:price,d:{g:gd}});const c=r&&r.data&&r.data.coins;if(typeof c!=='number')throw new Error('srv');
+    S.coins=c;const p0=SV?SV.pts:0;svSet(Object.assign({},SV||{},{coins:c}));if(SV)SV.pts=p0;viaSrv=true}
+   catch(e){const cd=String(e&&e.code||'');if(/failed-precondition|invalid-argument|unauthenticated/.test(cd)){badB.push({ks:dk,o:gd,c:'srv '+cd+' '+String(e&&e.message||'').slice(0,60)});throw new Error('compra')}if(/not-found/.test(cd))buy.noSrv=true}}
+  if(!viaSrv&&price>0&&dk.length&&dk.every(k=>SRVK.includes(k))&&!buy.noSrv){const dd={};dk.forEach(k=>dd[k]=post0[k]);
    try{while(saving){try{await saving}catch(_){}}const r=await httpsCallable(fns,'comprar')({p:price,d:dd});const c=r&&r.data&&r.data.coins;if(typeof c!=='number')throw new Error('srv');
     S.coins=c;const p0=SV?SV.pts:0;svSet(Object.assign({},SV||{},{coins:c}));if(SV)SV.pts=p0;viaSrv=true}
    catch(e){const cd=String(e&&e.code||'');
@@ -10146,3 +10151,14 @@ function mkbSellForm(b){const sp=BSP[b.s],min=bSellVal(b);
  $('#mkb-back').onclick=()=>openBicho(b.id);
  $('#mkb-go').onclick=async()=>{const p=Math.floor(+$('#mkb-p').value);if(!(p>=min&&p<=MKB_MAX)){toast('El precio va de '+min+' a '+MKB_MAX);return}const x=$('#mkb-go');x.disabled=true;x.textContent='Publicando…';
   const r=await mkbRun(()=>mkbCall({a:'poner',id:b.id,p}));if(r){toast('🏪 '+sp.n+' está a la venta por '+p+' monedas');openBichos()}else if($('#mkb-go')){x.disabled=false;x.textContent='Poner a la venta'}}}
+
+/* ======================= v181: ARMAS, ARMADURAS Y PODERES POR EL SERVIDOR ======================= */
+// Mira qué cambió en la compra: tiene que ser UNA cosa nueva en armas, armaduras o poderes (+ equiparla) y,
+// si es crafteo, materiales que solo bajan. Si cambió otra cosa, la compra usa el camino de siempre.
+function buyGearDelta(a,b,la,lb){if(!a||!b)return null;const LS=['weaps','armrs','sk'],EQ=['weap','armr','hd','bt','sh','eq'];let g=null;
+ for(const k of new Set(Object.keys(a).concat(Object.keys(b)))){if(JSON.stringify(a[k])===JSON.stringify(b[k]))continue;
+  if(LS.includes(k)){const A=a[k]||[],B=b[k]||[];if(g||B.length!==A.length+1||!A.every((x,i)=>B[i]===x))return null;g={l:k,k:B[B.length-1]}}
+  else if(!EQ.includes(k))return null}
+ if(!g)return null;g.eq={};EQ.forEach(k=>{if(JSON.stringify(a[k])!==JSON.stringify(b[k]))g.eq[k]=b[k]===undefined?'':b[k]});
+ const m={};for(const k of new Set(Object.keys(la).concat(Object.keys(lb)))){const d=(la[k]|0)-(lb[k]|0);if(d<0)return null;if(d>0)m[k]=d}
+ g.mats=m;return g}

@@ -12,7 +12,12 @@ U = "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documen
 doc = json.load(urllib.request.urlopen(urllib.request.Request(U, headers=H)))
 F = doc["fields"]
 now = {"timestampValue": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")}
-if fld == "coins":
+if fld == "loot":  # materiales: python3 tools/dar.py @apodo loot roble=20,resina=10
+    L = F.get("loot", {"mapValue": {"fields": {}}})["mapValue"].setdefault("fields", {})
+    for kv in val.split(","):
+        k, n = kv.split("="); L[k] = {"integerValue": str(int(L.get(k, {}).get("integerValue", 0)) + int(n))}
+    fields = {"loot": {"mapValue": {"fields": L}}, "updated": now}; mask = ["loot", "updated"]
+elif fld == "coins":
     c = int(F["coins"]["integerValue"]) + int(val); fields = {"coins": {"integerValue": str(c)}, "updated": now}; mask = ["coins", "updated"]
 else:
     rpg = F["rpg"]["mapValue"]["fields"]; arr = rpg.setdefault(fld, {"arrayValue": {"values": []}})["arrayValue"].setdefault("values", [])
