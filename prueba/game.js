@@ -10939,7 +10939,7 @@ NEWS.unshift(['2026-12-03','📅 Eventos nuevos: un tema por día',['Cada día t
  setInterval(fix,700);addEventListener('resize',fix)})();
 
 /* v200: en PC la pantalla de crear personaje se veía chueca (filas pegadas a la izquierda y títulos al centro) */
-(()=>{const st=document.createElement('style');st.textContent='.scr>*:not(#prev){margin-left:auto!important;margin-right:auto!important}';document.head.append(st)})();
+(()=>{const st=document.createElement('style');st.textContent='#s-create>*:not(#prev){margin-left:auto!important;margin-right:auto!important;width:100%;max-width:560px}';document.head.append(st)})();
 
 /* ---------- v201: crear personaje más rápido (apodo + jugar; el look es opcional) ---------- */
 // Datos (3 dic): de ~595 visitas solo ~118 crearon personaje. Ahora la pantalla pide solo el apodo; el look sale al azar y se puede cambiar.
