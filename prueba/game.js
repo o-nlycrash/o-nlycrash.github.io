@@ -10403,8 +10403,8 @@ const coachNew=()=>{try{return registered&&isNewAcct()&&!!((PG().x3||{}).to2)}ca
 const T188={id:'daga',ic:'🗡️',t:'Compra tu primera arma: la Daga',h:'Toca 🛡️ Equipo → 🛒 Comprar → Daga. Pega más rápido que la escoba.',chk:()=>(rp().weaps||[]).length>1,xp:150,c:60};
 (()=>{let done=0;const ap=()=>{try{if(done||!registered||!S||!S.pg)return;const g=PG();if(!g.tut)tutStart();const t=g.tut;if(!t)return;const x3=g.x3||{};
   if(!x3.to2&&!t.done&&(t.s|0)<=1&&!bzHas('cloaca')&&rp().lvl<3){g.x3=Object.assign({},x3,{to2:1,to:1});scheduleSave()}
-  if((g.x3||{}).to2){const want=['mover','reina','daga','puntos','hosias','abuelo'];const by=id=>id==='daga'?T188:TUTS.find(x=>x.id===id);
-   const head=want.map(by).filter(Boolean),rest=TUTS.filter(x=>!want.includes(x.id));const cur=TUTS[(t.s|0)];TUTS.splice(0,TUTS.length,...head,...rest);
+  if((g.x3||{}).to2){const want=['reina','daga','puntos','hosias','abuelo'];const by=id=>id==='daga'?T188:TUTS.find(x=>x.id===id);
+   const head=want.map(by).filter(Boolean),rest=TUTS.filter(x=>!want.includes(x.id)&&x.id!=='mover');const cur=TUTS[(t.s|0)];TUTS.splice(0,TUTS.length,...head,...rest);
    if(cur&&!t.done){const i=TUTS.findIndex(x=>x.id===cur.id);if(i>=0&&i!==(t.s|0)){g.tut={s:i};scheduleSave()}}}
   done=1}catch(e){}};
  const iv=setInterval(()=>{if(registered&&typeof S!=='undefined'&&S&&S.pg){setTimeout(ap,1500);clearInterval(iv)}},800)})();
@@ -10430,7 +10430,7 @@ const vis188=el=>{if(!el)return false;const r=el.getBoundingClientRect();if(r.wi
  +'#coachHand{position:fixed;z-index:9999;pointer-events:none;font-size:34px;display:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));animation:coachBob .7s ease-in-out infinite alternate}'
  +'.coach-hi{outline:3px solid #ffc94d!important;outline-offset:2px;animation:coachPulse 1s infinite!important}'
  +'@keyframes coachPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,201,77,.95)}50%{box-shadow:0 0 0 12px rgba(255,201,77,0)}}@keyframes coachBob{from{transform:translate(-50%,-6px)}to{transform:translate(-50%,6px)}}'
- +'body.coach-on #mis{display:none!important}';document.head.append(st)})();
+ +'body.coach-on #mis,body.coach-on #ms-hud{display:none!important}';document.head.append(st)})();
 function hosiasFace(cv){try{const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);const L=(VNPC.find(n=>n.id==='hosias')||{}).L||{};drawChar(g,cv.width/2,cv.height*1.62,2.05,L,0,0,1,'',0)}catch(e){}}
 function coachBuild(){if(G188.el)return;const app=$('#app')||document.body;
  const c=document.createElement('div');c.id='coach';c.innerHTML='<canvas width="104" height="104"></canvas><div class="ct"></div><button class="cx" aria-label="Ocultar">–</button>';app.append(c);
