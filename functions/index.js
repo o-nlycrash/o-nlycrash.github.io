@@ -316,6 +316,43 @@ exports.comprar = onCall({ region: "us-central1", maxInstances: 20 }, async (req
   });
 });
 
+
+// ===================== VENDER BICHOS AL NPC (puerta única) =====================
+// El servidor quita el bicho y paga según su rareza (brillante x2). Lo cobrado cuenta para el tope diario,
+// igual que en el juego: hasta el tope completo, después al 20 por ciento (máx. 3000 extra al día).
+const BRAR = {"chispin":0,"burbujo":0,"hojarin":0,"tizon":0,"piedrolo":0,"sombrito":0,"gusanin":0,"charquin":0,"nubeco":0,"volteon":1,"coralito":1,"brasilla":1,"musguin":1,"cristalo":1,"murcillo":1,"dracocho":2,"tifonchu":2,"neonix":2,"golemcin":2,"crashon":3,"lunarix":3,"solaris":3,"fenixo":4,"abismor":4,"krakenito":4,"titanix":4,"glitchy":4,"pulpito":1,"aleteo":1,"tortugon":1,"escarabot":1,"zorrillama":2,"medusin":2,"serpentin":2,"buholuna":2,"cometin":3,"escarchon":3,"sakurin":2,"fantasmin":2,"nevadito":2,"gatoluna":3,"tsunamin":3,"voltigre":3,"dragoro":4,"onlyx":4};
+const BPAY = [5, 15, 50, 200, 600];
+exports.venderBicho = onCall({ region: "us-central1", maxInstances: 20 }, async (req) => {
+  const uid = req.auth && req.auth.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "Inicia sesión");
+  const id = String((req.data && req.data.id) || "");
+  if (!id || id.length > 40) throw new HttpsError("invalid-argument", "bicho");
+  const ref = db.doc("players/" + uid);
+  return db.runTransaction(async (t) => {
+    const snap = await t.get(ref);
+    if (!snap.exists) throw new HttpsError("not-found", "sin personaje");
+    const o = snap.data(), L = isArr(o.bichos) ? o.bichos : [];
+    const b = L.find((x) => x && x.id === id);
+    if (!b) throw new HttpsError("failed-precondition", "ya no lo tienes");
+    const r = BRAR[b.s];
+    if (r === undefined) throw new HttpsError("failed-precondition", "especie");
+    const val = BPAY[r] * (b.sh ? 2 : 1);
+    const day = Math.floor(Date.now() / 864e5);
+    let cday = o.cday | 0, cearn = o.cearn | 0, cov = o.cov | 0, crew = o.crew | 0, nets = o.nets | 0;
+    if (cday < day) { cday = day; cearn = 0; cov = 0; crew = 0; if (nets < 10) nets = Math.min(13, nets + 3); }
+    const ow = isArr(o.owned) ? o.owned : [], lvl = Math.min(60, ((o.rpg && o.rpg.lvl) | 0) || 1);
+    const cap = Math.floor((2000 + 100 * lvl) * (10 + (ow.includes("capa") ? 1 : 0) + (ow.includes("diamante") ? 2 : 0)) / 10);
+    const full = Math.max(0, Math.min(val, cap - cearn));
+    const over = val > full ? Math.max(0, Math.min(Math.round((val - full) * 0.2), 3000 - cov)) : 0;
+    const paid = full + over;
+    const set = { bichos: L.filter((x) => x !== b), coins: (o.coins | 0) + paid, cday, cearn: cearn + full, cov: cov + over, crew, nets };
+    if (o.buddy === id) set.buddy = "";
+    t.update(ref, set);
+    t.set(db.collection("comprasMon").doc(), { u: uid, k: "venta-bicho", s: b.s, p: -paid, at: FieldValue.serverTimestamp() });
+    return { ok: true, paid, coins: set.coins, cday, cearn: set.cearn, cov: set.cov, crew, nets };
+  });
+});
+
 // ===================== VIGILANTE ANTITRAMPAS =====================
 // Revisa cada guardado de un jugador DESPUÉS de que se guarda (no frena ni rechaza guardados normales).
 // Si ve algo imposible jugando limpio, regresa ese dato a como estaba y deja un reporte para el creador.
