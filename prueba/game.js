@@ -11073,3 +11073,14 @@ NEWS.unshift(['2026-12-03','🗺️ Tu camino y más',['En ▶️ Jugar ahora ve
 // Novedades ahora también en la 🔔 campanita (arriba de los avisos)
 {const _ob204=openBell;openBell=function(){const r=_ob204.apply(this,arguments);try{const t=document.querySelector('#modal h2');if(t&&!$('#bl-news')){const b=document.createElement('button');b.id='bl-news';b.className='btn alt';b.style.cssText='width:100%;margin:8px 0';b.textContent='📰 Novedades del juego'+(newsUnseen()?' 🔴':'');b.onclick=()=>go('news');t.after(b)}}catch(e){}return r}}
 NEWS.unshift(['2026-12-03','🧹 Menú Más más corto',['El menú ➕ Más ahora tiene 4 grupos y ya no repite cosas que tienen su propio botón.','Bichos y Batallas: botón 🐛 de abajo · Mazmorras, Misiones y Mi casa: ▶️ Jugar · Tienda: botón de abajo · Mochila: 🎒 · Mapa: 🗺️ arriba · Jefe mundial: 📅 Eventos · Novedades: 🔔 campanita.','Lo que todavía está bloqueado ya no sale con candado: aparece cuando lo desbloqueas. Y el 🔎 buscador sigue encontrando todo.']]);
+
+/* ---------- v205: portada más clara: texto corto, cuántos juegan ahora y un solo botón grande ---------- */
+try{document.title='Ciudad OnlyCrash · Mazmorras, bichos y amigos'}catch(e){}
+(()=>{const st=document.createElement('style');st.textContent='#s-intro #b-login{background:transparent!important;box-shadow:none!important;border:0!important;min-height:0!important;padding:6px!important;font-size:14px!important;text-decoration:underline;opacity:.85}#ldon{display:none;justify-self:center;margin-top:10px;padding:5px 12px;border-radius:999px;background:rgba(95,224,181,.14);border:1px solid rgba(95,224,181,.4);font:700 13px Poppins,sans-serif;color:#5fe0b5}';document.head.append(st)})();
+(()=>{try{const sec=document.getElementById('s-intro');if(!sec)return;
+ const p=[...sec.querySelectorAll('p')].find(x=>/Pelea contra monstruos/.test(x.textContent));if(p)p.innerHTML='⚔️ Pelea, atrapa bichos y juega con amigos de la comunidad de <b>@o_nlycrash</b>. Gratis, sin descargar.';
+ const d=sec.querySelector('.demo');if(d&&/Solo eliges un apodo/.test(d.textContent))d.textContent='Solo eliges un apodo y en segundos ya estás jugando.';
+ const pill=document.createElement('div');pill.id='ldon';const g=document.getElementById('b-start');if(g&&g.parentElement)g.parentElement.before(pill);
+ let tries=0;const look=async()=>{try{if(registered||!sec.classList.contains('on')){return}if(!rdb||!auth||!auth.currentUser){if(++tries<15)setTimeout(look,2000);return}
+  const x=await rGet(rRef(rdb,'on'));const now=Date.now()+(typeof onSkew!=='undefined'?(onSkew|0):0);const n=Object.values(x.val()||{}).filter(v=>v&&v.n&&now-(v.t||0)<95000&&!/^zzprueba/i.test(v.n)).length;
+  if(n>=2){pill.textContent='🟢 '+n+' vecinos jugando ahora';pill.style.display='block'}setTimeout(look,30000)}catch(e){}};setTimeout(look,1500)}catch(e){}})();
