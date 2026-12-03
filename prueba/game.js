@@ -10782,7 +10782,7 @@ NEWS.unshift(['2026-12-03','🌀 Visiones, Torre y un inicio más limpio',['Cada
 /* ---------- v192b: pantalla más limpia en celular y PC ---------- */
 // los avisos de arriba se apilan en orden (eventos → aviso del juego → misión y minimapa) y ya no se tapan entre ellos
 function stackTop(base){try{const b=$('#live-b');if(b&&b.style.display!=='none'){const r=b.getBoundingClientRect();if(r.height)return Math.round(Math.max(base,r.bottom+6))+'px'}}catch(e){}return 'calc('+base+'px + var(--sat,0px))'}
-setInterval(()=>{try{const b=$('#live-b');if(b){const e=$('#evb');let t=null;if(e&&getComputedStyle(e).display!=='none'){const r=e.getBoundingClientRect();if(r.height)t=Math.round(r.bottom+5)+'px'}b.style.top=t||'calc(var(--sat,0px) + 100px)';b.style.maxWidth=isPhone()?'calc(100vw - 24px)':'560px'}
+setInterval(()=>{try{const b=$('#live-b');if(b){const e=$('#evb');let t=null;if(e&&getComputedStyle(e).display!=='none'){const r=e.getBoundingClientRect();if(r.height)t=Math.round(r.bottom+5)+'px'}const co=$('#coach');if(co&&getComputedStyle(co).display!=='none'){const r=co.getBoundingClientRect();if(r.height&&r.top<window.innerHeight/2){const y=Math.round(r.bottom+5);if(!t||y>parseInt(t))t=y+'px'}}b.style.top=t||'calc(var(--sat,0px) + 100px)';b.style.maxWidth=isPhone()?'calc(100vw - 24px)':'560px'}
  if(!isPhone()){const mh=$('#ms-hud'),mm=$('#mini');if(mh)mh.style.top=stackTop(162);if(mm)mm.style.top=stackTop(172)}}catch(e){}},400);
 (()=>{const st=document.createElement('style');st.textContent=
  // botón de acción (Entrar, Visitar, Mantén…): más chico y redondeado en celular, sin tapar el mapa
