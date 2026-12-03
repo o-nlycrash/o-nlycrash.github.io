@@ -21,7 +21,7 @@ def full(v):
     if v in (None, "", 0, "0", False): return False
     if isinstance(v, (list, dict)) and not v: return False
     return True
-tot = act = 0; top = collections.Counter(); pg = collections.Counter(); st = collections.Counter(); x2 = collections.Counter(); lv = collections.Counter(); gym = 0
+jobs = collections.Counter(); jxc = collections.Counter(); pets = collections.Counter(); tot = act = 0; top = collections.Counter(); pg = collections.Counter(); st = collections.Counter(); x2 = collections.Counter(); lv = collections.Counter(); gym = 0
 for d in docs:
     f = {k: val(v) for k, v in d.get("fields", {}).items()}
     if str(f.get("name", "")).startswith("zzprueba"): continue
@@ -33,6 +33,10 @@ for d in docs:
     L = int((f.get("rpg") or {}).get("lvl", 1) or 1); lv["1-4" if L < 5 else "5-9" if L < 10 else "10-19" if L < 20 else "20+"] += 1
     for k, v in f.items():
         if full(v): top[k] += 1
+    if f.get("job"): jobs[f["job"]] += 1
+    for k, v in (f.get("jx") or {}).items():
+        if int(v or 0) > 0: jxc[k] += 1
+    if f.get("pet"): pets[(f["pet"] or {}).get("kind", "?")] += 1
     s = f.get("stats") or {}
     if any(int(s.get(k, 0) or 0) > 0 for k in ("pot", "pun", "ref")): gym += 1
     g = f.get("pg")
@@ -49,4 +53,5 @@ for d in docs:
 print("jugadores", tot, "activos7d", act, "niveles", dict(lv), "gym_usado", gym)
 for nm, c in (("TOP", top), ("PG", pg), ("X2", x2), ("ST", st)):
     print(nm, " ".join("%s=%d" % kv for kv in c.most_common()))
+print("TRABAJO", dict(jobs), "JUGARON", dict(jxc), "MASCOTAS", dict(pets))
 print("FINUSO")
