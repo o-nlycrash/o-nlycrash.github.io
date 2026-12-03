@@ -10285,6 +10285,11 @@ function openBell(){BELL.L.forEach(x=>x.seen=true);bellDraw();
  box.innerHTML=L.map(([t,its],i)=>'<details data-sec="'+i+'"'+(OP.includes(i)?' open':'')+' style="margin:6px 0"><summary style="cursor:pointer;font:800 15px Poppins;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.06);list-style:none;display:flex;justify-content:space-between">'+t+(its.some(x=>/🔴/.test(x[2]))?' 🔴':'')+' <span class="soft">('+its.length+') ▾</span></summary><div class="items" style="margin-top:6px">'+its.map(btn).join('')+'</div></details>').join('');
  box.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{const o=[...box.querySelectorAll('details')].filter(x=>x.open).map(x=>+x.dataset.sec);try{localStorage.setItem('oc_secopen3',JSON.stringify(o))}catch(e){}}));
  box.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;e.stopPropagation();go(b.dataset.k)};
+ // lo mismo que antes: sin cosas de pago para los nuevos, eventos callados al principio, conteos al día
+ const np=noPay(),eq=(()=>{try{return evQuiet()}catch(e){return false}})(),EQK=(typeof EVQKEYS!=='undefined'?EVQKEYS:[]).concat(['g_temp']);
+ box.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;if((np&&(PAYKEYS.includes(k)||k==='g_temp'))||(eq&&EQK.includes(k)))b.remove()});
+ box.querySelectorAll('details').forEach(d=>{const n=d.querySelectorAll('[data-k]').length;if(!n){d.remove();return}const sp=d.querySelector('summary span.soft');if(sp)sp.textContent='('+n+') ▾'});
+ if(np)box.insertAdjacentHTML('beforeend','<p class="soft lkn" style="font-size:11.5px;text-align:center;margin:8px 0 0">🔒 Lo demás se va desbloqueando al subir de nivel.</p>');
  const q=$('#more-q');if(q)q.oninput=()=>{const v=q.value.trim().toLowerCase();box.querySelectorAll('details').forEach(d=>{let any=false;d.querySelectorAll('[data-k]').forEach(b=>{const m=!v||b.textContent.toLowerCase().includes(v);b.style.display=m?'':'none';if(m)any=true});d.style.display=any?'':'none';if(v&&any)d.open=true})};
  }catch(e){}return r}}
 
