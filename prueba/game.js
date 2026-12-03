@@ -4839,7 +4839,6 @@ const TUTS=[
  {id:'tienda',ic:'🛍️',t:'Visita la Tienda',h:'Ahí compras ropa, accesorios, vehículos y más. Entra por la puerta.',chk:()=>!!TUTX.f.shop,tg:()=>bdoor('shop'),xp:150,c:150},
  {id:'casa',ic:'🏠',t:'Entra a tu casa',h:'Es la que dice TU CASA. Puedes decorarla con muebles.',chk:()=>!!TUTX.f.house,tg:()=>{const h=myHouse();return h&&[h.x+h.w/2,h.y+h.h]},xp:150,c:100},
  {id:'bicho',ic:'🐛',t:'Atrapa tu primer bicho',h:'Los bichos andan sueltos por los parques. Acércate y toca Atrapar.',chk:()=>(S.bichos||[]).length>0,tg:()=>PARKS[0]&&[PARKS[0][0]+PARKS[0][2]/2,PARKS[0][1]+PARKS[0][3]/2],xp:200,c:100},
- {id:'bpelea',ic:'🧪',t:'Gana tu primera pelea de bichos',h:'Ve al 🧪 Lab. de Bichos y toca 🐣 Práctica. Si gana, tu bicho sube de nivel.',chk:()=>!!x3().bw||(ST().tr|0)>0,tg:()=>bdoor('lab'),xp:200,c:100},
  {id:'reina',ic:'⚔️',t:'Vence a la Rata Reina',h:'Toca ▶️ Jugar (abajo) → ⚔️ Mazmorras → Cloacas de la ciudad.',chk:()=>bzHas('cloaca'),xp:400,c:200},
  {id:'puntos',ic:'📈',t:'Reparte tus puntos de habilidad',h:'Mazmorras → ⭐ Puntos. Pon al menos 3 puntos en Fuerza, Vida o lo que quieras.',chk:()=>{const r=rp();return r.lvl>=2&&(!r.sp||((r.fue|0)+(r.vel|0)+(r.def|0)+(r.vid|0)+(r.sue|0)+(r.rec|0))>=3)},xp:250,c:100},
  {id:'vecino',ic:'🏘️',t:'Ayuda a un vecino',h:'Los vecinos con ❗ amarillo necesitan ayuda (Doña Lupita, Rosy, Beto…).',chk:()=>QNPC.some(n=>{try{return!!localStorage.getItem(qKey(n.id))}catch(e){return false}}),xp:300,c:150},
@@ -10465,7 +10464,7 @@ const T189={
 const T188={id:'daga',ic:'🗡️',t:'Compra tu primera arma: la Daga',h:'Ve a la 🗡️ Armería (sigue la flecha) y compra la Daga. Pega más rápido que la escoba.',chk:()=>(rp().weaps||[]).length>1,xp:150,c:60};
 (()=>{let done=0;const ap=()=>{try{if(done||!registered||!S||!S.pg)return;const g=PG();if(!g.tut)tutStart();const t=g.tut;if(!t)return;const x3=g.x3||{};
   if(!x3.to2&&!t.done&&(t.s|0)<=1&&!bzHas('cloaca')&&rp().lvl<3){g.x3=Object.assign({},x3,{to2:1,to:1});scheduleSave()}
-  if((g.x3||{}).to2){const want=['reina','t_arm','t_herr','t_bot','t_shop','puntos','t_nv5'];const by=id=>T189[id]||TUTS.find(x=>x.id===id);
+  if((g.x3||{}).to2){const want=['reina','t_arm','t_herr','t_bot','t_shop','puntos','bicho','bpelea','t_nv5'];const by=id=>T189[id]||TUTS.find(x=>x.id===id);
    const head=want.map(by).filter(Boolean),rest=[];const cur=TUTS[(t.s|0)];TUTS.splice(0,TUTS.length,...head,...rest);
    if(cur&&!t.done){const i=TUTS.findIndex(x=>x.id===cur.id);if(i>=0&&i!==(t.s|0)){g.tut={s:i};scheduleSave()}}}
   done=1}catch(e){}};
@@ -10473,7 +10472,7 @@ const T188={id:'daga',ic:'🗡️',t:'Compra tu primera arma: la Daga',h:'Ve a l
 // v190: el orden del Camino del novato se aplica JUSTO antes de cada revisión (antes se aplicaba ~1 s después de cargar
 // y, mientras, el juego revisaba el paso guardado con la lista vieja: al recargar regalaba "Entra a tu casa" y se saltaba pasos)
 function tutOrd190(){try{if(!registered||!S||!S.pg)return;const g=PG(),t=g.tut;if(!t||t.done)return;const x3=g.x3||{};
- if(x3.to2){const want=['reina','t_arm','t_herr','t_bot','t_shop','puntos','t_nv5'];
+ if(x3.to2){const want=['reina','t_arm','t_herr','t_bot','t_shop','puntos','bicho','bpelea','t_nv5'];
   if(TUTS.length!==want.length||TUTS.some((x,i)=>x.id!==want[i])){const by=id=>T189[id]||TUTS.find(x=>x.id===id);const L=want.map(by).filter(Boolean);if(L.length===want.length)TUTS.splice(0,TUTS.length,...L)}}
  else if(x3.to){const iR=TUTS.findIndex(x=>x.id==='reina');if(iR>1&&TUTS[0]&&TUTS[0].id==='mover'){const [r]=TUTS.splice(iR,1);TUTS.splice(1,0,r)}}}catch(e){}}
 {const _ts=tutStart;tutStart=function(){const r=_ts.apply(this,arguments);tutOrd190();return r}}
@@ -10891,13 +10890,12 @@ NEWS.unshift(['2026-12-03','🧭 Flechas por color y tu propia marca',['🔴 Roj
 {const _ge197=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge197(tab,R,lootN);try{if(tab==='inicio'||tab==='ciudad')h=R('🧭','Colores de las flechas','🔴 Roja: misión principal · 🟣 Morada: misiones secundarias · 🟡 Amarilla: trabajo y del día · 🔵 Azul: tu marca (toca el 🗺️ Mapa para ponerla).')+h}catch(e){}return h}}
 
 /* ---------- v198: bichos en el tutorial ---------- */
+try{T189.bicho=TUTS.find(x=>x.id==='bicho');T189.bpelea={id:'bpelea',ic:'🧪',t:'Gana tu primera pelea de bichos',h:'Ve al 🧪 Lab. de Bichos y toca 🐣 Práctica. Si gana, tu bicho sube de nivel.',chk:()=>!!x3().bw||(ST().tr|0)>0,tg:()=>bdoor('lab'),xp:200,c:100};}catch(e){}
 {const _be198=batEnd;batEnd=function(win,txt){try{const B=BAT;if(win&&B&&!B.pvp){const x=x3();if(!x.bw){x.bw=1;scheduleSave()}}}catch(e){}return _be198.apply(this,arguments)}}
 {const _ot198=openTrainers;openTrainers=function(){_ot198.apply(this,arguments);try{if(x3().bw||(ST().tr|0)>0)return;const box=$('#trl');if(!box)return;const d=document.createElement('div');d.className='rrow';d.style.cssText='grid-template-columns:minmax(0,1fr) auto;border:2px solid #ffc94d';d.innerHTML='<div><b>🐣 Práctica</b><div class="soft" style="font-size:12px">Una pelea fácil para aprender. Toca un ataque y gana.</div></div><button class="btn" style="min-height:42px;padding:4px 14px">Pelear</button>';d.querySelector('button').onclick=()=>pickTeam(t=>{batStart(t,[{id:'npcprac',s:'chispin',lv:1,sh:0}],{name:'Práctica'});try{const f=BAT.B[0];f.max=f.hp=Math.max(1,Math.round(f.hp*.5))}catch(e){}});box.prepend(d)}catch(e){}}}
 let bxPrev198=null;
 setInterval(()=>{try{
  if(!registered||typeof PG!=='function')return;const g=PG();const x=x3();
- // mover el avance del tutorial por el paso nuevo
- if(!x.tv){if(g.tut&&!g.tut.done&&(g.tut.s|0)>=6)g.tut={s:(g.tut.s|0)+1};x.tv=1;scheduleSave()}
  // bicho fácil asegurado en el parque mientras el paso es atrapar
  const st=tutOn()&&TUTS[tutI()];
  if(st&&st.id==='bicho'&&mode==='city'&&!MS&&PARKS[0]&&!WILD.some(w=>w.tut)){const P0=PARKS[0];let px=P0[0]+P0[2]/2,py=P0[1]+P0[3]/2;if(!okPos(px,py)){const q=freeNear(px,py,200);px=q[0];py=q[1]}WILD.push({id:rid(),s:'chispin',x:px,y:py,tx:px,ty:py,t:0,life:9999,wait:1,tut:1})}
