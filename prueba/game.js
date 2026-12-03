@@ -1101,7 +1101,7 @@ function powTag(d){if(!d||d.duel||d.gather)return'';const rq=d.recP||recPow(d.lv
 function openDungeons(tab){const r=rp(),st=pStats(),need=xpNeed(r.lvl);tab=typeof tab==='string'?tab:(openDungeons.t||'av');openDungeons.t=tab;
  const NORM=DUNG.map((d,i)=>[d,i]).filter(([d])=>!d.raid&&!d.hard&&!d.waves&&!d.horror&&!d.gather&&!d.duel&&!d.world),HARD=DUNG.map((d,i)=>[d,i]).filter(([d])=>d.hard&&!d.world),SPEC=DUNG.map((d,i)=>[d,i]).filter(([d])=>(d.waves||d.horror)&&!d.dlc);
  const rec=dRecPick(NORM,r.lvl);
- const T=[['av','⚔️ Aventura'],['mu','🌀 Mundos'],['x','💀 Mazmorras II'],['es','👻 Especiales'],['ar','🎨 Arena']];
+ const T=[['av','⚔️ Aventura'],['mu','🌀 Mundos'],['x','💀 Mazmorras II'],['es','👻 Especiales']];
  const row=(d,i,extra,style)=>{const low=r.lvl<d.lvl;return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;'+(style||'')+(low&&!d.hard?'opacity:.6;':'')+'"><div><b>'+d.n+(bzHas(d.id)?' ✅':'')+'</b>'+(rec&&rec[1]===i?' <span class="tag" style="font-size:10px;background:var(--gold);color:#1c1328">⭐ RECOMENDADA</span>':'')+'<div class="soft" style="font-size:12px">'+extra+powTag(d)+'</div></div><button class="btn'+(low?' alt':'')+'" data-d="'+i+'" style="min-height:44px;padding:4px 16px">'+(low?'⚠️ Nv '+d.lvl:'Entrar')+'</button></div>'};
  let h='';
  h='<p style="margin:2px 0 6px;font-weight:800">⚡ Tu poder: '+myPow().toLocaleString('es-MX')+' <span class="soft" style="font-weight:400;font-size:12px">(sube con mejor arma, armadura, nivel y puntos)</span></p>'+(tab==='x'||tab==='mu'?'<p class="soft" style="font-size:12px;margin:0 0 6px">🎟️ Entradas difíciles hoy (Mazmorras II y Pesadilla): <b>'+hardLeft()+' / '+hardMax()+'</b>'+(vipOn()?' 👑':'')+'</p>':'');
