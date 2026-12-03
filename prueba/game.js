@@ -10657,7 +10657,7 @@ function iiWeap(k){const w=WEAP[k];if(!w)return null;const lv=upLv(k),m=upMulW(l
    ['🔒 Nivel recomendado',q+(rp().lvl<q?' (tú eres nivel '+rp().lvl+': pega '+Math.round((1-wLvlMul(k,rp().lvl))*100)+'% menos)':'')],['✨ Mejora','+'+lv+' de +10'],...(G?[['💎 Rareza',GRAR[G[2]][0]+' · de jefe']]:[]),...(w[1]?[['🪙 Precio en tienda',w[1].toLocaleString('es-MX')]]:[])]}}
 function iiArm(k){const a=ARMR[k];if(!a)return null;const sl=(typeof ASLOT!=='undefined'&&ASLOT[k])||'ar',lv=armUp(k),m=upMulA(lv),G=typeof GEAR!=='undefined'&&GEAR[k];
  const sn={hd:'🪖 Cabeza',bt:'🥾 Botas',sh:'🛡️ Escudo',ar:'🦺 Armadura (cuerpo)'}[sl];const d=sl==='ar'?a[2]*2.2*m:a[2]*2.2*.15*m;
- return{n:a[0]+(lv?' +'+lv:''),ic:'🛡️',line:'🛡️ −'+pct1(d)+'% de daño recibido',
+ return{n:a[0]+(lv?' +'+lv:''),ic:'🛡️',line:d>0?'🛡️ −'+pct1(d)+'% de daño recibido':'🛡️ Sin defensa (ropa normal)',
   rows:[['🛡️ Defensa','recibes '+pct1(d)+'% menos daño'+(lv?' (con la mejora +'+lv+')':'')],['🎽 Espacio',sn],...(sl==='ar'?[]:[['➕ Cómo cuenta','se suma a tu armadura; cabeza, botas y escudo juntos dan máximo 12%']]),['✨ Mejora','+'+lv+' de +10'],...(G?[['💎 Rareza',GRAR[G[2]][0]+' · de jefe']]:[]),...(a[1]?[['🪙 Precio en tienda',a[1].toLocaleString('es-MX')]]:[]),['📊 Defensa total ahora',Math.round(pStats().def*100)+'% (máximo 70%)']]}}
 function iiRing(g){if(!g)return null;const T=RTYP[g.t]||RTYP.fue,R=RGRK[g.r]||RGRK[0],v=g.t==='esc'?R[2]/2:g.t==='vel'?Math.round(R[2]*.6):g.t==='cri'?R[2]/2:R[2];
  const cap={fue:25,vid:25,esc:8,vel:15,cri:10,sab:25}[g.t];
@@ -10678,9 +10678,9 @@ function iiScan(){try{if(!M.classList.contains('on'))return;IISEL.forEach(([kind
   const b=document.createElement('span');b.className='ii-b';b.textContent='i';b.setAttribute('role','button');b.setAttribute('aria-label','Ver detalles');
   b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();iiOpen(kind,key)},true);b.addEventListener('pointerdown',e=>e.stopPropagation(),true);host.appendChild(b);
   // línea corta debajo del nombre en las listas de Mi equipo
-  if(host.closest('.eql2')&&kind!=='r'){const I=kind==='w'?iiWeap(key):iiArm(key);if(I&&!host.querySelector('.ii-l')){const s=document.createElement('span');s.className='ii-l';s.textContent=I.line;const nm=host.querySelector('span');if(nm)nm.after(s)}}
+  if(host.closest('.eql2')){const I=kind==='w'?iiWeap(key):kind==='a'?iiArm(key):iiRing(c.dataset.er!==undefined?myRings()[+c.dataset.er]:(rp().rg||[]).find(x=>x.i===key));if(I&&!host.querySelector('.ii-l')){const s=document.createElement('span');s.className='ii-l';s.textContent=I.line;const nm=host.querySelector('span');if(nm)nm.after(s)}}
   // en los espacios del muñeco (cabeza, armas…) también
-  if(host.classList.contains('eqs')&&kind!=='r'){const I=kind==='w'?iiWeap(key):iiArm(key);if(I&&!host.querySelector('.ii-l')){const s=document.createElement('span');s.className='ii-l';s.textContent=I.line;host.appendChild(s)}}}))}catch(e){}}
+  if(host.classList.contains('eqs')){const I=kind==='w'?iiWeap(key):kind==='a'?iiArm(key):iiRing(c.dataset.er!==undefined?myRings()[+c.dataset.er]:(rp().rg||[]).find(x=>x.i===key));if(I&&!host.querySelector('.ii-l')){const s=document.createElement('span');s.className='ii-l';s.textContent=I.line;host.appendChild(s)}}}))}catch(e){}}
 new MutationObserver(()=>{clearTimeout(iiScan.t);iiScan.t=setTimeout(iiScan,60)}).observe(SH,{childList:true,subtree:true});
 {const _ge191b=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge191b(tab,R,lootN);if(tab==='armas')h=R('ℹ️','Detalles de cada objeto','Toca la ⓘ azul en la esquina de cualquier arma, armadura, casco, botas, escudo o anillo: te dice el daño por golpe, la velocidad, el alcance, cuánto daño te quita, su mejora y su nivel recomendado.')+h;return h}}
 NEWS.unshift(['2026-12-03','ℹ️ Detalles de todo',['Cada arma, armadura, casco, botas, escudo y anillo tiene una ⓘ: tócala y ves su daño, velocidad, alcance o defensa exacta.','En Mi equipo cada objeto muestra abajo su dato principal (por ejemplo ⚔️ 42 · ⏱️ 2.0/s).']]);
