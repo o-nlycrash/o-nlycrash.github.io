@@ -1578,7 +1578,7 @@ function openCapture(w){const sp=BSP[w.s];
   if(st!=='got')drawBicho(g,sp,320,430+(st==='shake'?0:Math.sin(t*3)*8),3,t,0);
   if(st==='aim'){const col=ringR<.45?'#5fe0b5':ringR<.7?'#ffc94d':'#ff5d5d';g.strokeStyle=col;g.lineWidth=8;g.beginPath();g.arc(320,360,40+ringR*170,0,7);g.stroke()}
   if(st==='throw'){const k=Math.min(1,(t-t0)/.45);g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(320,640-k*280,20+k*30,0,7);g.fill();if(k>=1){st='shake';t0=t;
-    const nm=NETS.find(n=>n[0]===NT)[3];let ch=Math.min(.97,base*nm*compCap()*(1+(1-net)*.9)*(S.job==='cientifico'?1.15:1)*(MS&&MS.job==='cientifico'?1.25:1));if(NT==='m')ch=sp.rar===4?.5:.99;res=Math.random()<ch}}
+    const nm=NETS.find(n=>n[0]===NT)[3];let ch=Math.min(.97,base*nm*compCap()*(1+(1-net)*.9)*(S.job==='cientifico'?1.15:1)*(MS&&MS.job==='cientifico'?1.25:1));if(NT==='m')ch=sp.rar===4?.5:.99;if(w&&w.tut)ch=1;res=Math.random()<ch}}
   if(st==='shake'){g.save();g.translate(320,380);g.rotate(Math.sin((t-t0)*14)*.25*(t-t0<1.5?1:0));g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=4;for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(i*30,-120);g.lineTo(i*30,110);g.stroke();g.beginPath();g.moveTo(-110,i*32);g.lineTo(110,i*32);g.stroke()}g.restore();
    if(t-t0>1.6){if(res){st='got';caught(w,sp)}else{const flee=Math.random()<[.15,.25,.35,.5,.6][sp.rar]*(1-.5*jobPerk('cientifico'))*(1-bBon('flee'));st=flee?'fled':'aim';$('#cmsg').textContent=flee?'¡'+sp.n+' se escapó!':'¡Casi! Se soltó de la red…';snd(220,.2,'sawtooth');if(flee){WILD=WILD.filter(x=>x!==w);setTimeout(()=>{if($('#cap'))close()},1100)}}}}
   if(st==='got'){g.font='800 60px Poppins,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText('¡Atrapado!',320,300);drawBicho(g,sp,320,470,2.2,t,res&&res.sh)}
@@ -10464,15 +10464,15 @@ const T189={
 const T188={id:'daga',ic:'🗡️',t:'Compra tu primera arma: la Daga',h:'Ve a la 🗡️ Armería (sigue la flecha) y compra la Daga. Pega más rápido que la escoba.',chk:()=>(rp().weaps||[]).length>1,xp:150,c:60};
 (()=>{let done=0;const ap=()=>{try{if(done||!registered||!S||!S.pg)return;const g=PG();if(!g.tut)tutStart();const t=g.tut;if(!t)return;const x3=g.x3||{};
   if(!x3.to2&&!t.done&&(t.s|0)<=1&&!bzHas('cloaca')&&rp().lvl<3){g.x3=Object.assign({},x3,{to2:1,to:1});scheduleSave()}
-  if((g.x3||{}).to2){const want=['reina','t_arm','t_herr','t_bot','t_shop','puntos','t_nv5'];const by=id=>T189[id]||TUTS.find(x=>x.id===id);
+  if((g.x3||{}).to2){const want=['reina','t_arm','t_herr','t_bot','t_shop','puntos','bicho','bpelea','t_nv5'];const by=id=>T189[id]||TUTS.find(x=>x.id===id);
    const head=want.map(by).filter(Boolean),rest=[];const cur=TUTS[(t.s|0)];TUTS.splice(0,TUTS.length,...head,...rest);
-   if(cur&&!t.done){const i=TUTS.findIndex(x=>x.id===cur.id);if(i>=0&&i!==(t.s|0)){g.tut={s:i};scheduleSave()}}}
+   /* v198: ya no se re-mapea el paso (el orden lo pone tutOrd190 antes de cada revisión) */}
   done=1}catch(e){}};
  const iv=setInterval(()=>{if(done){clearInterval(iv);return}if(registered&&typeof S!=='undefined'&&S&&S.pg)ap()},1200)})();
 // v190: el orden del Camino del novato se aplica JUSTO antes de cada revisión (antes se aplicaba ~1 s después de cargar
 // y, mientras, el juego revisaba el paso guardado con la lista vieja: al recargar regalaba "Entra a tu casa" y se saltaba pasos)
 function tutOrd190(){try{if(!registered||!S||!S.pg)return;const g=PG(),t=g.tut;if(!t||t.done)return;const x3=g.x3||{};
- if(x3.to2){const want=['reina','t_arm','t_herr','t_bot','t_shop','puntos','t_nv5'];
+ if(x3.to2){const want=['reina','t_arm','t_herr','t_bot','t_shop','puntos','bicho','bpelea','t_nv5'];
   if(TUTS.length!==want.length||TUTS.some((x,i)=>x.id!==want[i])){const by=id=>T189[id]||TUTS.find(x=>x.id===id);const L=want.map(by).filter(Boolean);if(L.length===want.length)TUTS.splice(0,TUTS.length,...L)}}
  else if(x3.to){const iR=TUTS.findIndex(x=>x.id==='reina');if(iR>1&&TUTS[0]&&TUTS[0].id==='mover'){const [r]=TUTS.splice(iR,1);TUTS.splice(1,0,r)}}}catch(e){}}
 {const _ts=tutStart;tutStart=function(){const r=_ts.apply(this,arguments);tutOrd190();return r}}
@@ -10497,6 +10497,8 @@ function hi188(id){const mo=M.classList.contains('on');const L=[];
  else if(id==='raza'){L.push('#rc-ch')}
  else if(id==='t_nv5'){L.push('#dlist [data-d="'+cIdx()+'"]','[data-pl="dungeon"]');if(!mo)L.push('#nav [data-go="jugar"]')}
  else if(id==='historia'){L.push('#hv-go')}
+ else if(id==='bicho'){L.push('#cap','#act')}
+ else if(id==='bpelea'){L.push('#bmv [data-m]','#pt-go','#trl .tut-prac button','#be-ok','#bx1-ok');if(!mo)L.push('#act')}
  return L}
 const vis188=el=>{if(!el)return false;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return false;const st=getComputedStyle(el);return st.visibility!=='hidden'&&st.display!=='none'&&r.bottom>0&&r.top<innerHeight};
 (()=>{const st=document.createElement('style');st.textContent=
@@ -10534,7 +10536,7 @@ function coachTick(){try{coachBuild();const c=G188.el,h=G188.hand,m=G188.mini;le
  else if(s&&!(G188.min&&!M.classList.contains('on'))){for(const q of hi188(s.id)){const el=document.querySelector(q);if(vis188(el)){target=el;break}}}
  // si hay una ventana abierta que no tiene lo que sigue, se señala la ✕ para cerrarla
  if(!target&&M.classList.contains('on')&&coachNew()){for(const q of ['#fw-ok','#hv-go','#wl-go','#tu-ok',(!myRace()?'#rc-ok':'')].filter(Boolean)){const el=document.querySelector(q);if(vis188(el)){target=el;break}}}
- if(!target&&s&&M.classList.contains('on')&&!G188.min){const x=SH.querySelector('.x');if(vis188(x)&&!MUST.on)target=x}
+ if(!target&&s&&M.classList.contains('on')&&!G188.min&&!$('#cap')&&!$('#bmv')&&!$('#pt-go')){const x=SH.querySelector('.x');if(vis188(x)&&!MUST.on)target=x}
  try{const pb=(show&&M.classList.contains('on'))?(c.offsetHeight+24)+'px':'';if(SH.style.paddingBottom!==pb)SH.style.paddingBottom=pb}catch(e){}c.style.top=M.classList.contains('on')?'auto':'';c.style.bottom=M.classList.contains('on')?'calc(10px + var(--sab,0px))':'';
  if(G188.cur&&G188.cur!==target)G188.cur.classList.remove('coach-hi');
  if(target){target.classList.add('coach-hi');if(G188.cur!==target&&SH&&SH.contains(target)){try{target.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
@@ -10888,3 +10890,34 @@ function pinArrow(c){if(!PIN||mode!=='city'||DG)return;const d=Math.hypot(PIN.x-
  const a=Math.atan2(sy-H/2,sx-W/2),r=Math.min(W/2-48,(H/2-128));c.save();c.translate(W/2+Math.cos(a)*r,H/2+Math.sin(a)*Math.min(r,H/2-138));c.rotate(a);c.fillStyle='#3fd0ff';c.strokeStyle='#0b2a3a';c.lineWidth=2;c.beginPath();c.moveTo(20,0);c.lineTo(-9,-12);c.lineTo(-4,0);c.lineTo(-9,12);c.closePath();c.fill();c.stroke();c.restore()}
 NEWS.unshift(['2026-12-03','🧭 Flechas por color y tu propia marca',['🔴 Roja: misión principal (historia y Camino del novato). 🟣 Morada: misiones secundarias de vecinos. 🟡 Amarilla: trabajo y cosas del día.','🔵 Abre el 🗺️ Mapa y toca cualquier lugar: aparece tu marca azul y una flecha te lleva caminando. Si quieres llegar rápido, en la lista sigue el 🚕 taxi.','“Ir ahora” en la historia ahora te prende la flecha en vez de teletransportarte (a mazmorras y mundos sigue entrando directo).']]);
 {const _ge197=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge197(tab,R,lootN);try{if(tab==='inicio'||tab==='ciudad')h=R('🧭','Colores de las flechas','🔴 Roja: misión principal · 🟣 Morada: misiones secundarias · 🟡 Amarilla: trabajo y del día · 🔵 Azul: tu marca (toca el 🗺️ Mapa para ponerla).')+h}catch(e){}return h}}
+
+/* ---------- v198: bichos en el tutorial ---------- */
+{const _ll198=lockLv;lockLv=function(k){try{if(k==='lab'||k==='entrenadores'||false){const st=tutOn()&&TUTS[tutI()];if((st&&(st.id==='bpelea'||st.id==='bicho'&&(S.bichos||[]).length))||x3().bw)return 0}}catch(e){}return _ll198.apply(this,arguments)}}
+{const _bt198=bichoTick;bichoTick=function(dt){try{WILD.forEach(w=>{if(w.tut)w.wait=99})}catch(e){}return _bt198.apply(this,arguments)}}
+try{T189.bicho=TUTS.find(x=>x.id==='bicho');T189.bicho=Object.assign({},T189.bicho,{h:'Sigue la flecha roja: hay un bicho esperándote en el parque. Acércate y toca Atrapar.',tg:()=>{const w=WILD.find(x=>x.tut);if(w)return[w.x,w.y];const P0=PARKS[0];return P0&&[P0[0]+P0[2]/2,P0[1]+P0[3]/2]}});{const i=TUTS.findIndex(x=>x.id==='bicho');if(i>=0)TUTS[i]=T189.bicho}T189.bpelea={id:'bpelea',ic:'🧪',t:'Gana tu primera pelea de bichos',h:'Ve al 🧪 Lab. de Bichos y toca 🐣 Práctica. Si gana, tu bicho sube de nivel.',chk:()=>!!x3().bw||(ST().tr|0)>0,tg:()=>bdoor('lab'),xp:200,c:100};}catch(e){}
+{const _be198=batEnd;batEnd=function(win,txt){try{const B=BAT;if(win&&B&&!B.pvp){const x=x3();if(!x.bw){x.bw=1;scheduleSave()}}}catch(e){}return _be198.apply(this,arguments)}}
+{const _ot198=openTrainers;openTrainers=function(){_ot198.apply(this,arguments);try{if(x3().bw||(ST().tr|0)>0)return;const box=$('#trl');if(!box)return;const d=document.createElement('div');d.className='rrow tut-prac';d.style.cssText='grid-template-columns:minmax(0,1fr) auto;border:2px solid #ffc94d';d.innerHTML='<div><b>🐣 Práctica</b><div class="soft" style="font-size:12px">Una pelea fácil para aprender. Toca un ataque y gana.</div></div><button class="btn" style="min-height:42px;padding:4px 14px">Pelear</button>';d.querySelector('button').onclick=()=>pickTeam(t=>{batStart(t,[{id:'npcprac',s:'chispin',lv:1,sh:0}],{name:'Práctica'});try{const f=BAT.B[0];f.max=f.hp=Math.max(1,Math.round(f.hp*.5))}catch(e){}});box.prepend(d)}catch(e){}}}
+let bxPrev198=null;
+setInterval(()=>{try{
+ if(!registered||typeof PG!=='function')return;const g=PG();const x=x3();
+ // bicho fácil asegurado en el parque mientras el paso es atrapar
+ const st=tutOn()&&TUTS[tutI()];
+ if(!(st&&st.id==='bicho')||(S.bichos||[]).length){if(WILD.some(w=>w.tut))WILD=WILD.filter(w=>!w.tut)}
+ else if(mode==='city'&&!MS&&!M.classList.contains('on')&&PARKS[0]&&!WILD.some(w=>w.tut)){const P0=PARKS[0];let px=P0[0]+P0[2]/2,py=P0[1]+P0[3]/2;if(!okPos(px,py)){const q=freeNear(px,py,200);px=q[0];py=q[1]}WILD.push({id:rid(),s:'chispin',x:px,y:py,tx:px,ty:py,t:0,life:9999,wait:99,tut:1})}
+ // explicación después del primer bicho
+ const n=(S.bichos||[]).length;if(!x.bx&&n>0&&!isNewAcct()){x.bx=1;bxPrev198=n;scheduleSave();return}if(bxPrev198===null)bxPrev198=0;
+ if(!x.bx&&n>0&&bxPrev198===0){if(M.classList.contains('on')||DG||mode!=='city')return;x.bx=1;bxPrev198=n;scheduleSave();
+  open('<span class="tag">🐛 TU PRIMER BICHO</span><h2 style="margin-top:8px">¡Ya es tuyo!</h2><p class="soft" style="font-size:13.5px"><b>Hosias:</b> Los bichos son tu equipo. Esto es lo que puedes hacer con ellos:</p><div class="rk">'+
+  [['🧪','Pelea en el Lab. de Bichos','Vence a los entrenadores. Cada victoria sube de nivel a tus bichos.'],['🍬','Dales golosinas','Caen de monstruos y jefes. Cada golosina = +1 nivel.'],['✨','Evoluciónalos','Nivel 20: Mega. Nivel 40: Ultra. Se ven más fuertes y pegan más.'],['👣','Llévalo contigo','En 🐛 Bichos puedes llevar uno caminando por la ciudad.'],['🗺️','Atrapa más','Hay bichos raros, épicos y legendarios. Busca en parques y otros lugares.']].map(r=>'<div class="rrow" style="grid-template-columns:30px minmax(0,1fr)"><span style="font-size:22px">'+r[0]+'</span><span><b>'+r[1]+'</b><div class="soft" style="font-size:12.5px">'+r[2]+'</div></span></div>').join('')+
+  '</div><button class="btn" id="bx1-ok" style="width:100%">🧪 ¡Vamos al Lab!</button>');
+  $('#bx1-ok').onclick=()=>{close();toast('🔴 Sigue la flecha roja hasta el Lab. de Bichos')}}
+ else bxPrev198=n;
+}catch(e){}},2000);
+NEWS.unshift(['2026-12-03','🐛 Bichos para los nuevos',['El Camino del novato ahora te enseña los bichos: siempre hay uno fácil en el parque para tu primera captura, Hosias te explica qué hacer con él, y hay una 🐣 Práctica en el Lab. de Bichos para ganar tu primera pelea.']]);
+{const _ge198=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge198(tab,R,lootN);try{if(tab==='inicio')h=R('🐛','Tu primer bicho','En el Camino del novato atrapas uno en el parque y luego ganas una 🐣 Práctica en el Lab. de Bichos. Después: golosinas (+1 nivel), batallas, y evolución a nivel 20 y 40.')+h}catch(e){}return h}}
+// solo pruebas (/prueba/ + ?dbg=1 + zzprueba…): Shift+N salta un paso del tutorial, Shift+P al parque, Shift+L al Lab, Shift+B tira la red
+try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search))addEventListener('keydown',ev=>{try{if(!ev.shiftKey||!/^zzprueba/.test((S&&S.name)||''))return;const k=(ev.key||'').toLowerCase();
+ if(k==='n'){const g=PG();g.tut={s:tutI()+1};toast('paso '+(tutI()+1)+': '+(TUTS[tutI()]||{}).t)}
+ if(k==='p'&&PARKS[0]){const P0=PARKS[0];taxi([P0[0]+P0[2]/2,P0[1]+P0[3]/2+60])}
+ if(k==='l'){const d=bdoor('lab');if(d)taxi(d)}
+ if(k==='b'){const c=$('#cap');if(c)c.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))}}catch(e){}})}catch(e){}
