@@ -233,7 +233,18 @@ service cloud.firestore {
       return (ak.hasOnly(['coins','cday','cearn','cov','crew','paidSeen','updated']) && economyOk(n, o, nr, nr, ak))
         || passGearOk(n, o, nr, orr, ak)
         || (ak.hasOnly(['coins','cp','cpo','updated']) && compBuyOk(n, o, ak))
-        || (ak.hasOnly(['coins','rd','nets','updated']) && redBuyOk(n, o, ak));
+        || (ak.hasOnly(['coins','rd','nets','updated']) && redBuyOk(n, o, ak))
+        || (ak.hasOnly(['rpg','updated']) && giftOk(nr, orr));
+    }
+    // regalos del recorrido de Hosias (Espada y Pechera de novato, gratis): camino corto para que el guardado
+    // no se pase del límite de 1,000 revisiones. Solo cambia la lista de armas o la de armaduras; lo demás del rpg queda igual.
+    function giftOk(nr, orr) {
+      return nr.diff(orr).affectedKeys().hasOnly(['weaps','weap','armrs','armr'])
+        && nr.weap in nr.weaps && nr.armr in nr.armrs
+        && (nr.weaps.size() == orr.weaps.size() + 1
+          ? (nr.armrs == orr.armrs && grewOne(nr.weaps, orr.weaps) && nr.weaps[nr.weaps.size() - 1] == 'g_novato' && !('g_novato' in orr.weaps))
+          : (nr.weaps == orr.weaps && nr.armrs.size() == orr.armrs.size() + 1 && grewOne(nr.armrs, orr.armrs)
+              && nr.armrs[nr.armrs.size() - 1] == 'g_npeto' && !('g_npeto' in orr.armrs)));
     }
     // comprar redes (normales, súper, ultra o maestra) con monedas: camino corto, mismo motivo que los compañeros
     function redBuyOk(n, o, ak) {

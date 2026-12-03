@@ -10417,14 +10417,12 @@ const near189=k=>{try{const d=bdoor(k);return mode==='city'&&!DG&&d&&Math.hypot(
 const G189=()=>{const g=PG();return (g.x3||{}).gf||{}};
 function gift189(k){try{const g=PG(),x3=Object.assign({},g.x3||{}),gf=Object.assign({},x3.gf||{});if(gf[k])return true;gf[k]=1;x3.gf=gf;g.x3=x3;const r=rp();
  if(k==='arm'){
-  // el servidor acepta un solo objeto nuevo por guardado y lo trata como compra: cada regalo se guarda aparte
-  // y cuesta 1 moneda simbólica (así pasa la regla de compras sin abrir huecos)
-  const KS=['coins','cday','cearn','cov','crew','paidSeen','rpg'];
-  (async()=>{const zz=ms=>new Promise(r=>setTimeout(r,ms));try{
-   const q=rp();if(!(q.weaps||[]).includes('g_novato')){q.weaps=(q.weaps||[]).concat(['g_novato']);if(q.weap==='escoba')q.weap='g_novato';S.coins=Math.max(0,(S.coins|0)-1);hud()
-    for(let i=0;i<6;i++){if(await saveKeys(KS))break;await zz(5000)}}
-   const w=rp();if(!(w.armrs||[]).includes('g_npeto')){w.armrs=(w.armrs||[]).concat(['g_npeto']);if(w.armr==='ropa')eqArmor('g_npeto');S.coins=Math.max(0,(S.coins|0)-1);hud()
-    for(let i=0;i<6;i++){if(await saveKeys(KS))break;await zz(5000)}}}catch(_){}scheduleSave()})();
+  // v191: cada regalo se guarda SOLO (únicamente el rpg con el objeto nuevo), por el camino corto de las reglas (giftOk):
+  // antes iba junto con monedas/nivel y se pasaba del límite de 1,000 revisiones del servidor.
+  (async()=>{const zz=ms=>new Promise(r=>setTimeout(r,ms));
+   const one=async(add)=>{for(let i=0;i<8;i++){try{await flushSave(true)}catch(_){}for(let j=0;j<60&&(rescOn||saving);j++)await zz(500);try{await flushSave()}catch(_){}add();hud();if(await saveKeys(['rpg']))return true;await zz(4000)}return false};
+   try{await one(()=>{const q=rp();if(!(q.weaps||[]).includes('g_novato')){q.weaps=(q.weaps||[]).concat(['g_novato']);if(q.weap==='escoba')q.weap='g_novato'}});
+    await one(()=>{const w=rp();if(!(w.armrs||[]).includes('g_npeto')){w.armrs=(w.armrs||[]).concat(['g_npeto']);if(w.armr==='ropa')eqArmor('g_npeto')}})}catch(_){}scheduleSave()})();
   setTimeout(()=>toast('🎁 Hosias te regaló: 🗡️ Espada de novato y 🛡️ Pechera de novato (ya las traes puestas)'),1200)}
  else if(k==='shop'){earnR(100,1);hud();coin();scheduleSave();setTimeout(()=>toast('🎁 Hosias te regaló 100 monedas para tu primera skin o accesorio'),1200)}
  else if(k==='hosp'||k==='bot'){const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+3;S.loot=L;scheduleSave();setTimeout(()=>toast('🎁 Hosias te regaló 3 ❤️ Pociones de vida (úsalas dentro de la mazmorra con el botón 🧪)'),1200)}
