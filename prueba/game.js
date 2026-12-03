@@ -464,7 +464,7 @@ const capLine=()=>'<p class="soft" style="font-size:13px">Hoy ganaste <b>'+(dail
 function capToast(){toast('🔒 Llegaste al tope de hoy. Se reinicia en '+hms((resetAt()-Date.now())/1000)+' · tu botín se guarda')}
 // todas las compras pasan por aquí: primero guarda lo pendiente y luego la compra sola (así lo piden las reglas)
 let buying=false;
-async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu compra…');for(let i=0;i<40&&buying;i++)await new Promise(r=>setTimeout(r,500));if(buying)return false}
+async function buy(price,apply,okMsg){const sp=buy.sp;buy.sp=null;if(buying){toast('Espera, guardando tu compra…');for(let i=0;i<40&&buying;i++)await new Promise(r=>setTimeout(r,500));if(buying)return false}
  if(S.coins<price){toast('Te faltan '+(price-S.coins).toLocaleString('es-MX')+' monedas');snd(200,.15,'sawtooth');return false}
  if(price>0&&!(await buyConfirm(price,okMsg)))return false;
  buying=true;let bak=null;
@@ -480,13 +480,17 @@ async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu com
   // solo se sube lo que la compra cambió (monedas + lo comprado): así el servidor usa sus caminos cortos y no choca con su límite
   const post0=buildD();let ks=ECOK.filter(k=>JSON.stringify(post0[k])!==preJ[k]);if(!ks.includes('coins')&&price>0)ks.push('coins');if(!ks.length)ks=ECOK;
   // v176: puerta única: compañeros, redes, accesorios, muebles y vehículos los cobra y entrega el servidor en un solo paso
-  const SRVK=['cp','cpo','rd','nets','owned','look','furn','veh','vh'],dk=ks.filter(k=>k!=='coins');
+  const SRVK=['cp','cpo','rd','nets','owned','look','furn','veh','vh','pet','pacc','energy','fam'],dk=ks.filter(k=>k!=='coins');
   let viaSrv=false;
   // v181: armas, armaduras y poderes (también los crafteados con materiales) se cobran y entregan en el servidor
   let gd=null;if(price>0&&dk.includes('rpg')&&dk.every(k=>k==='rpg'||k==='loot'))try{gd=buyGearDelta(JSON.parse(preJ.rpg||'{}'),post0.rpg,JSON.parse(preJ.loot||'{}'),post0.loot||{})}catch(_){gd=null}
   if(gd&&!buy.noSrv){try{while(saving){try{await saving}catch(_){}}const r=await httpsCallable(fns,'comprar')({p:price,d:{g:gd}});const c=r&&r.data&&r.data.coins;if(typeof c!=='number')throw new Error('srv');
     S.coins=c;const p0=SV?SV.pts:0;svSet(Object.assign({},SV||{},{coins:c}));if(SV)SV.pts=p0;viaSrv=true}
    catch(e){const cd=String(e&&e.code||'');if(/failed-precondition|invalid-argument|unauthenticated/.test(cd)){badB.push({ks:dk,o:gd,c:'srv '+cd+' '+String(e&&e.message||'').slice(0,60)});throw new Error('compra')}if(/not-found/.test(cd))buy.noSrv=true}}
+  // v182: gastos que no cambian nada guardado en el personaje (casa grande, fiesta, raza, energía, renovar muebles) también los cobra el servidor
+  if(!viaSrv&&sp&&price>0&&!dk.length&&!buy.noSrv){try{while(saving){try{await saving}catch(_){}}const r=await httpsCallable(fns,'comprar')({p:price,d:{sp}});const c=r&&r.data&&r.data.coins;if(typeof c!=='number')throw new Error('srv');
+    S.coins=c;const p0=SV?SV.pts:0;svSet(Object.assign({},SV||{},{coins:c}));if(SV)SV.pts=p0;viaSrv=true}
+   catch(e){const cd=String(e&&e.code||'');if(/failed-precondition|invalid-argument|unauthenticated/.test(cd)){badB.push({ks:['coins'],o:{sp},c:'srv '+cd+' '+String(e&&e.message||'').slice(0,60)});throw new Error('compra')}if(/not-found/.test(cd))buy.noSrv=true}}
   if(!viaSrv&&price>0&&dk.length&&dk.every(k=>SRVK.includes(k))&&!buy.noSrv){const dd={};dk.forEach(k=>dd[k]=post0[k]);
    try{while(saving){try{await saving}catch(_){}}const r=await httpsCallable(fns,'comprar')({p:price,d:dd});const c=r&&r.data&&r.data.coins;if(typeof c!=='number')throw new Error('srv');
     S.coins=c;const p0=SV?SV.pts:0;svSet(Object.assign({},SV||{},{coins:c}));if(SV)SV.pts=p0;viaSrv=true}
@@ -908,7 +912,7 @@ function openFurnShop(){open('<span class="tag">MUEBLERÍA</span><h2 style="marg
  el.querySelectorAll('canvas').forEach(c=>{const g=c.getContext('2d'),f=FURN[c.dataset.k];const sc=Math.min(240/(f[2]*CELL),160/(f[3]*CELL),1.2);g.translate((240-f[2]*CELL*sc)/2,(160-f[3]*CELL*sc)/2);g.scale(sc,sc);drawFurn(g,c.dataset.k,0,0,f[2],f[3],0)});
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,f=FURN[k];
   if(TOOLF.includes(k)){const has=(S.furn||[]).includes(k);if(!has&&S.furn.length>=80){toast('Ya no te caben más muebles');return}
-   buy(f[1],()=>{if(!has)S.furn=S.furn.concat([k]);const fu=Object.assign({},XH().fu||{});fu[k]=Math.max(Date.now(),fu[k]||0)+30*864e5;setXH({fu})},has?'🔁 ¡'+f[0]+' renovado 30 días más!':'¡Compraste '+f[0]+' por 30 días! Ponlo en tu casa').then(ok=>{if(ok)openFurnShop()});return}
+   buy.sp='fu:'+k;buy(f[1],()=>{if(!has)S.furn=S.furn.concat([k]);const fu=Object.assign({},XH().fu||{});fu[k]=Math.max(Date.now(),fu[k]||0)+30*864e5;setXH({fu})},has?'🔁 ¡'+f[0]+' renovado 30 días más!':'¡Compraste '+f[0]+' por 30 días! Ponlo en tu casa').then(ok=>{if(ok)openFurnShop()});return}
   if(S.furn.length>=80){toast('Ya no te caben más muebles');return}
   buy(f[1],()=>{S.furn=S.furn.concat([k])},'¡Compraste '+f[0]+'! Ponlo en tu casa').then(ok=>{if(ok)openFurnShop()})};
  $('#f-back').onclick=()=>openHouse(uid,S.name)}
@@ -4328,7 +4332,7 @@ function openRace(force){const cur=myRace(),lv=rp().lvl;
    '<button class="btn" id="rc-ok" style="width:100%">'+(cur?(cur===sel?'Es tu raza actual':'Cambiar a '+R.n+' · 5,000 🪙'):'¡Soy '+R.n+'!')+'</button>'+(cur?'<button class="btn alt" id="rc-b" style="width:100%;margin-top:6px">Volver</button>':''));
   document.querySelectorAll('#modal canvas[data-st]').forEach(cv=>drawChar(cv.getContext('2d'),55,124,1.55,Object.assign({},S.look,{rz:sel,rst:+cv.dataset.st,rs:''}),1,0,1,'',0));
   $('#rc-l').onclick=e=>{const b=e.target.closest('[data-r]');if(b){sel=b.dataset.r;draw()}};if($('#rc-b'))$('#rc-b').onclick=()=>openRace();
-  $('#rc-ok').onclick=async()=>{if(cur===sel)return;if(cur){if(!confirm('¿Cambiar a '+RACES[sel].n+' por 5,000 monedas? Pierdes tu subraza.'))return;const ok=await buy(5000,()=>{},'');if(!ok)return}
+  $('#rc-ok').onclick=async()=>{if(cur===sel)return;if(cur){if(!confirm('¿Cambiar a '+RACES[sel].n+' por 5,000 monedas? Pierdes tu subraza.'))return;buy.sp='raza';const ok=await buy(5000,()=>{},'');if(!ok)return}
    PG().rz=sel;PG().rs='';scheduleSave();livePublish(true);snd(784,.15);setTimeout(()=>snd(1175,.25),150);toast(RACES[sel].ic+' ¡Ahora eres '+RACES[sel].n+'!');close();setTimeout(()=>openRace(),300)}};draw()}
 // a los que no tienen raza les sale el menú (nuevos y los que ya jugaban)
 setInterval(()=>{try{if(registered&&mode==='city'&&!DG&&!FUT&&!M.classList.contains('on')&&!myRace()&&!calmStart()&&(localStorage.getItem('oc_tuto')||rp().lvl>3))openRace()}catch(e){}},4000);
@@ -5864,7 +5868,7 @@ function houseExpire(mine){if(!house)return;const xl=mine?(S.prem||[]).includes(
    setTimeout(()=>toast('🏠 Tu casa Grande venció'+(back.length?': '+back.length+' muebles volvieron a tu inventario':'')+'. Renuévala en "Usar mi casa".'),700)}}}
 function grLeft(){return house&&house.szU?Math.max(0,Math.ceil((house.szU-Date.now())/864e5)):0}
 async function houseGrow(){if(!house||(house.owner&&house.owner!==uid)){toast('Abre tu casa primero');return}const sz=house.sz||1;if(sz>=3)return;
- const ok=await buy(8000,()=>{},sz===2?'🔁 ¡Tu casa Grande se renovó 30 días!':'🏠 ¡Tu casa ahora es Grande (10×12) por 30 días!');if(!ok)return;
+ buy.sp='casagrande';const ok=await buy(8000,()=>{},sz===2?'🔁 ¡Tu casa Grande se renovó 30 días!':'🏠 ¡Tu casa ahora es Grande (10×12) por 30 días!');if(!ok)return;
  house.szU=Math.max(Date.now(),house.szU||0)+GR_DAYS;house.sz=2;saveHouseNow();openHouse(uid,S.name)}
 function houseMansion(){if(!house||(house.owner&&house.owner!==uid)){toast('Abre tu casa primero');return}
  if((S.prem||[]).includes('casa_xl')){house.sz=3;saveHouseNow();toast('🏰 ¡Tu casa ahora es una Mansión (12×14)!');openHouse(uid,S.name);return}
@@ -5893,7 +5897,7 @@ function houseUse(){const x=XH(),n=Date.now(),cd=t=>n-(t||0)<H8?'⏳ '+Math.ceil
   +'</div><div class="lbl">🏡 Tamaño de tu casa: '+HSZ[(house&&house.sz||1)-1][2]+' ('+RC+'×'+RR+')</div>'+((house&&house.sz||1)<3?((house&&house.sz||1)===2?'<p class="soft" style="font-size:12px">⏳ Tu casa Grande vence en '+grLeft()+' días. Si vence, los muebles que no caben vuelven a tu inventario.</p>':'')+'<button class="btn alt" id="hu-grow" style="width:100%">'+((house&&house.sz||1)===1?'Grande (10×12) por 30 días · 8,000 🪙':'Renovar Grande +30 días · 8,000 🪙')+'</button><button class="btn" id="hu-xl" style="width:100%;margin-top:6px;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">🏰 Mansión (12×14) para siempre · US$5.99</button>':'<p class="soft">¡Ya tienes la casa más grande, para siempre!</p>')
   +'<div class="lbl">🎉 Fiesta en tu casa</div><p class="soft" style="font-size:12px">Abres tu casa 1 hora y se avisa en el chat. Quien te visite gana +5% de XP por 1 hora, y tú también.</p><button class="btn" id="hu-party" style="width:100%"'+(n<(house&&house.party||0)?' disabled':'')+'>'+(n<(house&&house.party||0)?'🎉 Fiesta en curso':'Hacer fiesta · 300 🪙')+'</button><button class="btn alt" id="hu-bk" style="width:100%;margin-top:6px">Volver a mi casa</button>');
  $('#hu-bk').onclick=()=>openHouse(uid,S.name);if($('#hu-grow'))$('#hu-grow').onclick=houseGrow;if($('#hu-xl'))$('#hu-xl').onclick=houseMansion;
- $('#hu-party').onclick=async()=>{if(!house)return;const ok=await buy(300,()=>{},'🎉 ¡Empezó tu fiesta!');if(!ok)return;house.party=Date.now()+36e5;house.open=true;setXH({pb:Date.now()+36e5});await saveHouseNow();try{await updateDoc(doc(db,'houses',uid),{open:true})}catch(e){}try{chatSend('🎉 ¡Hay fiesta en mi casa! Ven a visitarme (Conectados → mi nombre → Visitar casa)')}catch(e){}houseUse()};
+ $('#hu-party').onclick=async()=>{if(!house)return;buy.sp='fiesta';const ok=await buy(300,()=>{},'🎉 ¡Empezó tu fiesta!');if(!ok)return;house.party=Date.now()+36e5;house.open=true;setXH({pb:Date.now()+36e5});await saveHouseNow();try{await updateDoc(doc(db,'houses',uid),{open:true})}catch(e){}try{chatSend('🎉 ¡Hay fiesta en mi casa! Ven a visitarme (Conectados → mi nombre → Visitar casa)')}catch(e){}houseUse()};
  document.querySelectorAll('[data-hu]').forEach(b=>b.onclick=()=>{const k=b.dataset.hu;
   if(k==='sleep'){setXH({sb:Date.now()});toast('🛏️ Dormiste bien: +15% de vida por 30 min');houseUse()}
   if(k==='train'){setXH({tb:Date.now()});const xp=lvX(120);addXP(xp,1);toast('🎯 ¡Buen entrenamiento! +8% de daño por 30 min · +'+xp+' XP');houseUse()}
@@ -7079,7 +7083,7 @@ const enCounts=D=>D&&!D.gather&&!D.duel&&!D.tut&&!D.field;
    else if(e.b>0){e.b--;enSet(e);setTimeout(()=>toast('⚡ Usaste 1 carga comprada · te quedan '+e.b),900)}
    else{DG.eLow=1;setTimeout(()=>toast('🪫 Sin energía: esta mazmorra da '+Math.round(ELOWF()*100)+'% de botín y XP. Recargas en '+hms(enNext()/1000)),900)}}}}catch(e){}return r}}
 {const _er=endRun;endRun=function(why){try{const d=DG;if(d&&d.eLow&&!d.eDone&&d.state==='play'){d.eDone=1;d.xp=Math.round((d.xp||0)*ELOWF());d.coins=Math.floor((d.coins||0)*ELOWF());const L={};Object.entries(d.loot||{}).forEach(([k,v])=>{const n=Math.floor(v*ELOWF());if(n)L[k]=n});d.loot=L}}catch(e){}return _er.apply(this,arguments)}}
-function enBuy(n){const p=n===1?lvC(200):lvC(900);buy(p,()=>{const e=enNow();e.b+=n;enSet(e)},'⚡ Compraste '+n+(n>1?' cargas':' carga')+' de energía').then(ok=>{if(ok)openEnergy()})}
+function enBuy(n){const p=n===1?lvC(200):lvC(900);buy.sp=n===1?'en1':'en5';buy(p,()=>{const e=enNow();e.b+=n;enSet(e)},'⚡ Compraste '+n+(n>1?' cargas':' carga')+' de energía').then(ok=>{if(ok)openEnergy()})}
 function enActivate(){const e=enNow();if(e.fm<=0)return;e.fr=Math.max(Date.now(),e.fr||0)+e.fm*60e3;e.fm=0;enSet(e);toast('🔥 ¡Modo sin límite activado!');openEnergy()}
 function enBar(){const e=enNow(),M=EMAXF();return '<div style="display:flex;gap:4px;margin:6px 0">'+Array.from({length:M},(_,i)=>'<i style="flex:1;height:14px;border-radius:6px;background:'+(i<e.c?'linear-gradient(90deg,#ffe066,#ffb02e)':'rgba(255,255,255,.12)')+'"></i>').join('')+'</div>'}
 function openEnergy(){const e=enNow(),M=EMAXF(),nx=enNext(),fr=enFrenzy();

@@ -252,6 +252,8 @@ exports.traducir = onCall({ region: "us-central1", maxInstances: 5 }, async (req
 // Solo se aceptan cambios de UNA compra: monedas + lo comprado (y lo que se equipa al comprarlo).
 const CP_PRICE = { conejo: 8000, perico: 12000, buho: 15000, zorro: 20000, lobo: 45000 };
 const VEH_PRICE = { patineta: 1500, bici: 4000, moto: 12000 };
+const PACC_PRICE = { mono: 80, panuelo: 100, collar: 120, gorrito: 150, lentesp: 200, capita: 400, coronita: 900, alitas: 1200 };
+const PETK = ["perro", "gato", "bebe"];
 const isArr = Array.isArray;
 const grewOne = (n, o) => isArr(n) && isArr(o) && n.length === o.length + 1 && o.every((x, i) => n[i] === x);
 exports.comprar = onCall({ region: "us-central1", maxInstances: 20 }, async (req) => {
@@ -260,7 +262,7 @@ exports.comprar = onCall({ region: "us-central1", maxInstances: 20 }, async (req
   const p = Math.floor(Number(req.data && req.data.p));
   const d = (req.data && req.data.d) || {};
   const ks = Object.keys(d);
-  const OK = ["cp", "cpo", "rd", "nets", "owned", "look", "furn", "veh", "vh", "g"];
+  const OK = ["cp", "cpo", "rd", "nets", "owned", "look", "furn", "veh", "vh", "g", "pet", "pacc", "energy", "fam", "sp"];
   if (!(p > 0) || p > 200000 || !ks.length || ks.some((k) => !OK.includes(k))) throw new HttpsError("invalid-argument", "compra no válida");
   const precios = (await db.doc("ciudad/precios").get()).data() || {};
   const ref = db.doc("players/" + uid);
@@ -291,6 +293,44 @@ exports.comprar = onCall({ region: "us-central1", maxInstances: 20 }, async (req
       for (const sl of ["armr", "hd", "bt", "sh"]) if (sl in E && (E[sl] === "" || E[sl] === null || A.includes(E[sl]))) rpg[sl] = E[sl] || "";
       if (isArr(E.eq) && E.eq.length <= 3 && E.eq.every((x) => (rpg.sk || []).includes(x))) rpg.eq = E.eq;
       need = tab[k]; kind = L; set.rpg = rpg; if (Object.keys(M).length) set.loot = loot;
+    } else if ("pacc" in d) {
+      // accesorio de mascota (y se lo pone)
+      const n = d.pacc, it = isArr(n) ? n[n.length - 1] : null;
+      if (!o.pet || !grewOne(n, o.pacc || []) || !(it in PACC_PRICE)) throw new HttpsError("failed-precondition", "accesorio de mascota");
+      need = PACC_PRICE[it]; kind = "pacc"; set.pacc = n;
+      if ("pet" in d) {
+        const P = d.pet || {}, O = o.pet || {};
+        for (const k of new Set(Object.keys(P).concat(Object.keys(O)))) if (k !== "acc" && JSON.stringify(P[k]) !== JSON.stringify(O[k])) throw new HttpsError("failed-precondition", "mascota");
+        if (P.acc !== it) throw new HttpsError("failed-precondition", "mascota");
+        set.pet = P;
+      }
+    } else if ("pet" in d) {
+      // adoptar (solo si no tienes)
+      const P = d.pet || {};
+      if (o.pet) throw new HttpsError("failed-precondition", "ya tienes mascota");
+      const nm = String(P.name || "");
+      if (!PETK.includes(P.kind) || nm.length < 2 || nm.length > 12 || P.acc !== "" || P.out !== false) throw new HttpsError("failed-precondition", "mascota");
+      need = 500; kind = "pet"; set.pet = { kind: P.kind, name: nm, fed: +P.fed || 0, bath: +P.bath || 0, sleep: +P.sleep || 0, play: +P.play || 0, acc: "", out: false };
+    } else if ("energy" in d) {
+      // panadería: +1 (60) o hasta +3 (160), máximo 7
+      const ne = d.energy | 0, de = ne - (o.energy | 0);
+      if (de < 1 || de > 3 || ne > 7) throw new HttpsError("failed-precondition", "energía");
+      need = de === 1 ? 60 : 160; kind = "energy"; set.energy = ne;
+    } else if ("fam" in d) {
+      // crear familia (la familia ya existe y es tuya)
+      const fid = String(d.fam || "");
+      if (o.fam || !/^[A-Za-z0-9]{10,40}$/.test(fid)) throw new HttpsError("failed-precondition", "familia");
+      const fs = await t.get(db.doc("families/" + fid));
+      if (!fs.exists || fs.data().owner !== uid) throw new HttpsError("failed-precondition", "familia");
+      need = 200; kind = "fam"; set.fam = fid;
+    } else if ("sp" in d) {
+      // gastos que no guardan nada en tu personaje (casa grande, fiesta, raza, energía de mazmorra, renovar muebles de 30 días)
+      const tg = String(d.sp || ""), lv = Math.max(1, Math.min(100, (o.rpg && o.rpg.lvl) | 0 || 1)), lvC = (c) => Math.round(c * (1 + 0.05 * (lv - 1)));
+      const SP = { casagrande: 8000, fiesta: 300, raza: 5000, en1: lvC(200), en5: lvC(900) };
+      if (tg in SP) need = SP[tg];
+      else if (/^fu:(muneco|yunque|alquimia)$/.test(tg) && (precios.f || {})[tg.slice(3)] > 0) need = precios.f[tg.slice(3)];
+      else throw new HttpsError("unimplemented", "sin precio");
+      kind = "sp-" + tg;
     } else if ("cp" in d) {
       const n = d.cp, it = isArr(n) ? n[n.length - 1] : null;
       if (!grewOne(n, o.cp || []) || !(it in CP_PRICE) || n.length > 30) throw new HttpsError("failed-precondition", "compañero");
