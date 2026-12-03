@@ -10940,3 +10940,31 @@ NEWS.unshift(['2026-12-03','📅 Eventos nuevos: un tema por día',['Cada día t
 
 /* v200: en PC la pantalla de crear personaje se veía chueca (filas pegadas a la izquierda y títulos al centro) */
 (()=>{const st=document.createElement('style');st.textContent='.scr>*:not(#prev){margin-left:auto!important;margin-right:auto!important}';document.head.append(st)})();
+
+/* ---------- v201: crear personaje más rápido (apodo + jugar; el look es opcional) ---------- */
+// Datos (3 dic): de ~595 visitas solo ~118 crearon personaje. Ahora la pantalla pide solo el apodo; el look sale al azar y se puede cambiar.
+{const NK1=['Rayo','Tigre','Pixel','Lobo','Nova','Chispa','Turbo','Fénix','Dragon','Ninja','Cometa','Zorro','Rocket','Lince','Volcan','Trueno','Halcon','Neon','Cobra','Mango'],
+  NK2=['Loco','Pro','Max','Rex','Dark','Gamer','King','Star','Boss','Crack','Veloz','Bravo'];
+ const rnd=a=>a[Math.floor(Math.random()*a.length)];
+ const nickIdea=()=>{for(let i=0;i<20;i++){const v=(rnd(NK1)+(Math.random()<.5?'_'+rnd(NK2):'')+(Math.floor(Math.random()*90)+10)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,14);if(!checkNick(v))return v}return 'Vecino'+Math.floor(Math.random()*9000+1000)};
+ const _bc201=buildCreator;buildCreator=function(){const r=_bc201.apply(this,arguments);try{if(registered)return r;const sc=$('#s-create');if(!sc)return r;
+  // look al azar la primera vez (se ve distinto cada quien sin tener que elegir nada)
+  if(!sc.dataset.rl){sc.dataset.rl=1;try{S.look=Object.assign({},S.look,{sex:Math.random()<.5?0:1,skin:Math.floor(Math.random()*SKIN.length),shirt:Math.floor(Math.random()*SHIRT.length),pants:Math.floor(Math.random()*PANTS.length),hair:Math.floor(Math.random()*HAIR.length),hcol:Math.floor(Math.random()*HCOL.length)});_bc201.apply(this,arguments);nickPlay()}catch(e){}}
+  // botón 🎲 junto al apodo
+  const n=$('#nick');if(n&&!$('#nk-r')){const w=document.createElement('div');w.style.cssText='display:flex;gap:8px;align-items:center';n.parentNode.insertBefore(w,n);w.append(n);n.style.flex='1';
+   const b=document.createElement('button');b.id='nk-r';b.type='button';b.className='btn alt';b.textContent='🎲';b.title='Darme una idea de apodo';b.style.cssText='width:56px;min-width:56px;padding:0;font-size:22px;margin:0';
+   b.onclick=()=>{n.value=nickIdea();$('#nerr').textContent='';snd(800,.05)};w.append(b)}
+  // lo de la apariencia queda escondido detrás de un botón (opcional)
+  if(!$('#lk-t')){const kids=[...sc.children];const a=kids.findIndex(e=>e.classList&&e.classList.contains('lbl')&&/Apariencia/.test(e.textContent)),z=kids.indexOf($('#b-nick'));
+   if(a>0&&z>a){const box=document.createElement('div');box.id='lk-box';box.style.display='none';sc.insertBefore(box,kids[a]);kids.slice(a,z).forEach(e=>box.append(e));
+    const t=document.createElement('button');t.id='lk-t';t.type='button';t.className='btn alt';t.style.cssText='margin-top:10px';t.textContent='🎨 Cambiar mi look (opcional)';
+    t.onclick=()=>{const on=box.style.display==='none';box.style.display=on?'block':'none';t.textContent=on?'🎨 Ocultar opciones de look':'🎨 Cambiar mi look (opcional)'};sc.insertBefore(t,box);
+    const h=document.createElement('p');h.className='soft';h.style.cssText='font-size:12px;text-align:center;margin-top:6px';h.textContent='Tu look lo puedes cambiar después cuando quieras.';sc.insertBefore(h,box)}}
+ }catch(e){}return r}}
+/* ---------- v201: al terminar el primer jefe, decirle al nuevo qué le espera mañana ---------- */
+setInterval(()=>{try{if(!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||!isNewAcct()||calmStart())return;const k='oc_mn201_'+uid;if(localStorage.getItem(k))return;localStorage.setItem(k,'1');
+ open('<div style="text-align:center"><div style="font-size:54px">🔥</div><h2>¡Vas muy bien!</h2><p class="soft">Cada día que entras sube tu racha y te espera un regalo:</p></div><div class="rk">'
+  +'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span style="font-size:22px">📅</span><span><b>Mañana (día 2):</b> +'+lvC(RCHP[1])+' monedas y 3 misiones nuevas</span></div>'
+  +'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span style="font-size:22px">🥚</span><span><b>Día 7:</b> un huevo raro + '+lvC(RCHP[6])+' monedas</span></div>'
+  +'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span style="font-size:22px">🌍</span><span><b>Todos los días a las 9 pm (CDMX):</b> Jefe Mundial con regalo para todos los que ayudan</span></div></div>'
+  +'<button class="btn" id="mn-ok" style="width:100%;margin-top:10px">¡Aquí estaré!</button>');$('#mn-ok').onclick=()=>{close();coin()}}catch(e){}},4000);
