@@ -10962,7 +10962,7 @@ NEWS.unshift(['2026-12-03','📅 Eventos nuevos: un tema por día',['Cada día t
     const h=document.createElement('p');h.className='soft';h.style.cssText='font-size:12px;text-align:center;margin-top:6px';h.textContent='Tu look lo puedes cambiar después cuando quieras.';sc.insertBefore(h,box)}}
  }catch(e){}return r}}
 /* ---------- v201: al terminar el primer jefe, decirle al nuevo qué le espera mañana ---------- */
-setInterval(()=>{try{if(!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||!isNewAcct()||calmStart())return;const k='oc_mn201_'+uid;if(localStorage.getItem(k))return;localStorage.setItem(k,'1');
+setInterval(()=>{try{if(!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||!isNewAcct()||calmStart()||rp().lvl>10)return;const k='oc_mn201_'+uid;if(localStorage.getItem(k))return;localStorage.setItem(k,'1');
  open('<div style="text-align:center"><div style="font-size:54px">🔥</div><h2>¡Vas muy bien!</h2><p class="soft">Cada día que entras sube tu racha y te espera un regalo:</p></div><div class="rk">'
   +'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span style="font-size:22px">📅</span><span><b>Mañana (día 2):</b> +'+lvC(RCHP[1])+' monedas y 3 misiones nuevas</span></div>'
   +'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span style="font-size:22px">🥚</span><span><b>Día 7:</b> un huevo raro + '+lvC(RCHP[6])+' monedas</span></div>'
@@ -10976,3 +10976,5 @@ setInterval(()=>{try{if(!registered||mode!=='city'||DG||FUT||M.classList.contain
 setInterval(()=>{try{const cm=document.getElementById('coachMin'),mi=document.getElementById('mini'),a=$('#app');if(!cm||!a||cm.style.display==='none'&&getComputedStyle(cm).display==='none')return;
  const ar=a.getBoundingClientRect();let top=120;const right=10;if(mi&&getComputedStyle(mi).display!=='none'){const r=mi.getBoundingClientRect();if(r.height)top=Math.round(r.bottom-ar.top+10)}
  cm.style.left='auto';cm.style.right=right+'px';cm.style.top=top+'px'}catch(e){}},800);
+
+NEWS.unshift(['2026-12-03','✨ Más fácil empezar y mejor en PC',['Crear tu personaje ahora es rápido: escribe tu apodo (o toca 🎲 para una idea) y a jugar. Tu look sale al azar y lo cambias cuando quieras.','En computadora los menús salen centrados, el mapa se ve más grande y la portada ya no se ve chueca.','Hosias (cuando lo minimizas) ahora está debajo del minimapa y ya no tapa los botones de la izquierda.','🎁 Jefe Mundial: 500 monedas y 3 💎 para cada uno que ayude. Apagón: 350 monedas, XP y 1 💎 si reparan los generadores.']]);
