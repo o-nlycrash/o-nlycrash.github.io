@@ -3433,7 +3433,7 @@ function apgTick(dt){const cur=window.__apg!==undefined?'test':apgDay(),act=apgA
   const a=Math.random()*7;m.x=CX+Math.cos(a)*900;m.y=CY+Math.sin(a)*900;m.cd=8}}
 function apgStart(){APG.on=true;APG.cyc=window.__apg!==undefined?'test':apgDay();APG.gen=[0,0,0,0];APG.helped=0;APG.caught=0;const a=Math.random()*7;APG.m={x:P.x+Math.cos(a)*700,y:P.y+Math.sin(a)*700,cd:4,mv:0};
  if(rdb&&uid){try{APG.un=rOnValue(rRef(rdb,'apg/'+APG.cyc),s=>{const v=s.val()||{};for(let i=0;i<4;i++)APG.gen[i]=Math.max(APG.gen[i],v['g'+i]||0)})}catch(e){}}
- const b=document.createElement('div');b.style.cssText='position:absolute;top:100px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(20,8,20,.85);color:#ffe14d;font:800 13px Poppins;padding:6px 14px;border-radius:999px;border:2px solid #ff3b5c;pointer-events:none;white-space:nowrap';$('#app').append(b);APG.banner=b;
+ const b=document.createElement('div');b.className='apg-bn';b.style.cssText='position:absolute;top:100px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(20,8,20,.85);color:#ffe14d;font:800 13px Poppins;padding:6px 14px;border-radius:999px;border:2px solid #ff3b5c;pointer-events:none;white-space:nowrap';$('#app').append(b);APG.banner=b;
  scream(0);setMusic('dungeon');toast('🔌 ¡APAGÓN! Repara los 4 generadores ⚡ y no dejes que te atrape La Sombra')}
 function apgEnd(won){if(APG.un){try{APG.un()}catch(e){}APG.un=null}if(APG.banner){APG.banner.remove();APG.banner=null}APG.on=false;APG.m=null;if(!DG)setMusic('city');
  if(won){const g=APG.helped?earn(150):0;if(APG.helped)stAdd('ap',1);hud();scheduleSave();coin();setTimeout(coin,200);toast(APG.helped?'💡 ¡Volvió la luz! +'+g+' monedas por ayudar':'💡 ¡Los vecinos repararon los generadores y volvió la luz!')}
@@ -10684,3 +10684,77 @@ function iiScan(){try{if(!M.classList.contains('on'))return;IISEL.forEach(([kind
 new MutationObserver(()=>{clearTimeout(iiScan.t);iiScan.t=setTimeout(iiScan,60)}).observe(SH,{childList:true,subtree:true});
 {const _ge191b=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge191b(tab,R,lootN);if(tab==='armas')h=R('ℹ️','Detalles de cada objeto','Toca la ⓘ azul en la esquina de cualquier arma, armadura, casco, botas, escudo o anillo: te dice el daño por golpe, la velocidad, el alcance, cuánto daño te quita, su mejora y su nivel recomendado.')+h;return h}}
 NEWS.unshift(['2026-12-03','ℹ️ Detalles de todo',['Cada arma, armadura, casco, botas, escudo y anillo tiene una ⓘ: tócala y ves su daño, velocidad, alcance o defensa exacta.','En Mi equipo cada objeto muestra abajo su dato principal (por ejemplo ⚔️ 42 · ⏱️ 2.0/s).']]);
+
+/* =================== v192 =================== */
+// ---------- 1) modo foco para los nuevos: hasta el nivel 5 solo se ve lo básico ----------
+function focusNew(){try{return !!(registered&&isNewAcct()&&!PRV()&&rp().lvl<5)}catch(e){return false}}
+(()=>{try{const st=document.createElement('style');st.textContent='body.fnew #evb,body.fnew #h-emo,body.fnew #h-on,body.fnew #h-bell,body.fnew .apg-bn{display:none!important}';document.head.appendChild(st)}catch(e){}
+ let was=null;setInterval(()=>{try{const f=focusNew();document.body.classList.toggle('fnew',f);
+  if(was===true&&!f&&registered&&isNewAcct()){const g=PG();g.x3=Object.assign({},g.x3||{});if(!g.x3.fo){g.x3.fo=1;scheduleSave();setTimeout(()=>{try{toast('🔓 ¡Se abrió toda la ciudad! Ya ves eventos, vecinos en línea, emotes y avisos')}catch(e){}},2500)}}
+  was=f}catch(e){}},1500)})();
+// saludar a otros jugadores tapa el botón de entrar a los edificios: los nuevos no lo ven hasta el nivel 5
+{const _la=liveAct;liveAct=function(){if(focusNew())return null;return _la.apply(this,arguments)}}
+
+// ---------- 2) errores: un radio negativo en un dibujo ya no rompe el juego ----------
+try{const P=CanvasRenderingContext2D.prototype,A=P.arc,E=P.ellipse;P.arc=function(x,y,r,a,b,c){return A.call(this,x,y,r>0?r:0,a,b,c)};if(E)P.ellipse=function(x,y,rx,ry,ro,a,b,c){return E.call(this,x,y,rx>0?rx:0,ry>0?ry:0,ro,a,b,c)}}catch(e){}
+
+// ---------- 3) Torre infinita para tryhards: regla de la semana y jefes que rotan ----------
+const TWAFX=[['⚡','Prisa','los monstruos son 25% más rápidos',e=>{e.spd*=1.25}],['🛡️','Blindados','los monstruos tienen 35% más vida',e=>{e.hp*=1.35;e.max*=1.35}],['🔥','Furia','los monstruos pegan 25% más',e=>{e.dmg*=1.25}],['👥','Multitud','salen 3 monstruos más por piso',null],['💀','Jefes gigantes','los jefes tienen 50% más vida',e=>{if(EN[e.k]&&EN[e.k].boss){e.hp*=1.5;e.max*=1.5;e.r*=1.15}}]];
+const twAfx=()=>TWAFX[((WKN()%TWAFX.length)+TWAFX.length)%TWAFX.length];
+const TWBX=['ent_v','faraon','reina_h','capitan','vecino0','rey_eco','alcaldesa','titan','reina_v'];
+{const _sp=spawnRoom;spawnRoom=function(){const d=DG;const r=_sp.apply(this,arguments);try{if(d&&d.D&&d.D.tower){const fl=d.floor,A=twAfx(),boss=fl%5===0;
+   // después del piso 40 los jefes rotan entre los guardianes de los mundos (con la vida que tocaría al Devorador en ese piso)
+   if(boss&&fl>40){const L=TWBX.filter(k=>EN[k]&&MONX[k]);if(L.length){const bk=L[(fl/5-9)%L.length],sc=(1+(fl-5)*.05)*EN.devorador.hp/EN[bk].hp;d.en=d.en.filter(e=>!(EN[e.k]&&EN[e.k].boss));addEnemy(bk,d.AW/2,220,sc);msg('🗼 Piso '+fl+' · ¡JEFE: '+EN[bk].n+'!')}}
+   if(fl>10){if(A[1]==='Multitud'&&!boss)for(let i=0;i<3;i++)addEnemy(pick(d.D.en),70+Math.random()*(d.AW-140),110+Math.random()*(d.AH*.45),1+fl*.18,1);
+    if(A[3])d.en.forEach(e=>{if(!e.afx){e.afx=1;A[3](e)}});
+    if(fl===11)setTimeout(()=>{try{if(DG===d)msg(A[0]+' Regla de la semana: '+A[1]+' ('+A[2]+')')}catch(e){}},1900)}}}catch(e){}return r}}
+// la regla de la semana sale en el torneo
+{const _ot=openTorneo;openTorneo=async function(){const r=_ot.apply(this,arguments);try{const A=twAfx(),h=$('#modal h2');if(h&&!$('#tw-afx')){const p=document.createElement('p');p.id='tw-afx';p.className='rk';p.style.cssText='margin:8px 0;font-size:13px';p.innerHTML='<b>'+A[0]+' Regla de esta semana: '+A[1]+'</b><br><span class="soft">Desde el piso 11 '+A[2]+'. Cambia cada lunes: cada semana hay que pensar otra estrategia.</span>';h.after(p)}}catch(e){}return r}}
+// a los que ya tienen nivel 10 y nunca entraron a la Torre se les presenta una vez
+setInterval(()=>{try{if(!registered||mode!=='city'||DG||M.classList.contains('on')||rp().lvl<10||(ST().tw|0)>0)return;const g=PG();g.x3=Object.assign({},g.x3||{});if(g.x3.twi)return;g.x3.twi=1;scheduleSave();
+ open('<span class="tag">🗼 PARA LOS MÁS FUERTES</span><h2 style="margin-top:8px">Torre infinita</h2><p>Pisos sin fin: cada piso es más difícil y cada 5 hay un jefe. Después del piso 40 aparecen los guardianes de los mundos.</p><p>🏆 <b>Torneo semanal:</b> el que suba más alto en la semana gana 600 monedas, 10 gemas y el título <b>Campeón de la Torre</b>. Cada semana hay una <b>regla distinta</b> ('+twAfx()[0]+' '+twAfx()[1]+' esta semana).</p><p class="soft" style="font-size:12.5px">Cada 10 pisos nuevos te dan un premio.</p><button class="btn" id="twi-go" style="width:100%">🏆 Ver el torneo</button><button class="btn alt" id="twi-no" style="width:100%;margin-top:6px">Luego</button>');
+ $('#twi-go').onclick=()=>openTorneo();$('#twi-no').onclick=()=>close()}catch(e){}},9000);
+
+// ---------- 4) historia: visiones del Vecino 0 (y luego de la Reina del Vacío) cada pocos niveles ----------
+const VZ=[[5,'v0','???','Te vi pelear contra la Rata Reina.','Todos los que llegan a esta ciudad son fuertes al principio… y luego se van.','¿Tú también te vas a ir?','Sigue a Hosias y a la flecha morada: alguien te está observando.'],
+ [8,'v0','???','Una de las calles de la ciudad se apagó anoche.','Yo no la apagué. La olvidaron. Cuando algo se olvida, se vuelve mío.','Ve a las mazmorras. Ahí se esconde lo que esta ciudad dejó atrás.'],
+ [10,'v0','???','¿Viste el ranking viejo de la plaza? Hasta abajo, escrito a lápiz…','Ese soy yo. Un punto. Nadie más me dio otro.','Ya puedes subir a la 🗼 Torre infinita: cada piso que subes me acerca a ti.'],
+ [12,'v0','El niño de la capucha','Los monstruos de las mazmorras no son malos.','Son cosas que alguien abandonó. Yo los cuido. Tú los rompes.','Sigue subiendo de nivel. Cuando la gente te recuerde, el Vacío se hace chiquito.'],
+ [15,'v0','El niño de la capucha','Abrí una puerta en el desierto.','Ahí vive alguien que tampoco recuerda su nombre. Es un faraón. Pregúntale por mí.','Al nivel 18 se abre el 🏜️ Desierto en el Portal del Vacío.'],
+ [20,'v0','Vecino 0','Ya sabes mi nombre. El faraón te lo dijo.','Encontraste mi diario, ¿verdad? Nadie lo ha leído nunca. Léelo… o no.','📓 Empieza “El diario del Vecino 0” con el Abuelo.'],
+ [25,'v0','Vecino 0','Doña Carmen dice que me conoció.','Yo llegué antes que todos. Antes que el Abuelo. Antes que las luces.','Habla con Doña Carmen de noche.'],
+ [30,'v0','Vecino 0','Cada jefe que vences era alguien que se quedó solo.','Yo los junté para que no lo estuvieran. ¿Por qué los deshaces?','Sigue el diario: cada mundo que liberas me debilita.'],
+ [35,'v0','Vecino 0','Hosias ya entendió quién soy.','Si me ganas… ¿quién se va a acordar de mí?','Hosias tiene algo que decirte.'],
+ [40,'v0','Vecino 0','Ya casi llegas a mi casa gris.','Te dejo la puerta abierta. Nadie la ha abierto en cien años.','Prepárate: al nivel 45 te espero en el Corazón del Vacío.'],
+ [45,'v0','Vecino 0','Aquí estoy.','Si vienes… ven con todo. Y si ganas… dime mi nombre una vez.','⚔️ La pelea final del Vecino 0 te espera en el Portal del Vacío.'],
+ [50,'rv','La Reina del Vacío','Él se fue en paz. Qué tierno.','Yo no soy él. Yo no estoy sola: tengo a todos los que esta ciudad olvidó.','Toma el camión: los lugares de nivel 50+ son mi territorio.'],
+ [60,'rv','La Reina del Vacío','Te robé algo y ni te diste cuenta.','Mira el árbol de la Plaza. ¿Dónde quedó su estrella?','La Estrella Robada: sigue la historia de Las Posadas.'],
+ [70,'rv','La Reina del Vacío','Mi trono está casi listo.','Trae amigos. Sola no te tengo miedo… pero me gustaría que lo intentaras.','La pelea final de la temporada es en grupo.']];
+function vzDraw(cv,who){const g=cv.getContext('2d');let t0=performance.now();const f=MONX[who==='rv'?'reina_v':'vecino0'];
+ const fr=()=>{if(!cv.isConnected)return;const t=(performance.now()-t0)/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
+  const gr=g.createRadialGradient(110,120,10,110,120,110);gr.addColorStop(0,who==='rv'?'rgba(255,90,160,.35)':'rgba(140,60,255,.4)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,220,220);
+  const fl=Math.random()<.04?.4:1;g.globalAlpha=fl;g.translate(110+Math.sin(t*7)*(Math.random()<.05?4:0),135);g.scale(2.6,2.6);
+  try{if(f)f(g,who==='rv'?'#ff5aa0':'#3a3344',who==='rv'?'#8a2a5a':'#2a2333',t);else{g.fillStyle='#2a2333';g.beginPath();g.arc(0,-10,22,0,7);g.fill()}}catch(e){}
+  g.globalAlpha=1;requestAnimationFrame(fr)};fr()}
+function vzShow(V,re){const[lv,who,nm,...L]=V,goal=L.pop();
+ open('<div style="text-align:center"><span class="tag" style="background:'+(who==='rv'?'#ff5aa0':'#7a4cff')+'">🌀 VISIÓN · NIVEL '+lv+'</span><canvas id="vz-cv" width="220" height="220" style="width:180px;height:180px;display:block;margin:6px auto 0"></canvas><h2 style="margin:2px 0 6px">'+esc(nm)+'</h2><div id="vz-t" style="min-height:96px;font-size:15px;line-height:1.45;text-align:left"></div><p class="soft" id="vz-g" style="font-size:13px;margin-top:8px;opacity:0;transition:opacity .4s">➡️ '+goal+'</p><button class="btn" id="vz-ok" style="width:100%;margin-top:8px">'+(re?'Cerrar':'…')+'</button></div>');
+ const cv=$('#vz-cv');if(cv)vzDraw(cv,who);try{const sh=$('#modal');if(sh&&!re){sh.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:320,iterations:2})}}catch(e){}
+ try{if(!re){snd(55,.9,'sawtooth',.05);setTimeout(()=>snd(41,1.1,'sine',.07),300)}}catch(e){}
+ const el=$('#vz-t');let i=0,c=0;const lines=L.map(s=>'“'+s+'”');let done=false;
+ const tick=()=>{if(!el||!el.isConnected)return;if(i>=lines.length){done=true;$('#vz-g').style.opacity=1;$('#vz-ok').textContent='Entendido';return}
+  c++;el.innerHTML=lines.slice(0,i).map(s=>'<p style="margin:0 0 6px">'+esc(s)+'</p>').join('')+'<p style="margin:0 0 6px">'+esc(lines[i].slice(0,c))+'</p>';if(c>=lines[i].length){i++;c=0;setTimeout(tick,420)}else setTimeout(tick,22)};
+ if(re){i=lines.length;el.innerHTML=lines.map(s=>'<p style="margin:0 0 6px">'+esc(s)+'</p>').join('');$('#vz-g').style.opacity=1}else tick();
+ $('#vz-ok').onclick=()=>{if(!done&&!re){i=lines.length;el.innerHTML=lines.map(s=>'<p style="margin:0 0 6px">'+esc(s)+'</p>').join('');done=true;$('#vz-g').style.opacity=1;$('#vz-ok').textContent='Entendido';return}close()}}
+// se muestra al cruzar el nivel (después de la pelea, en la ciudad, sin tapar al tutorial de Hosias)
+{const _ax=addXP;addXP=function(){const l0=rp().lvl;const v=_ax.apply(this,arguments);try{const l1=rp().lvl;if(l1>l0){const V=VZ.filter(x=>x[0]>l0&&x[0]<=l1).pop();if(V){const g=PG();g.x3=Object.assign({},g.x3||{});if((g.x3.vq|0)<V[0]){g.x3.vq=V[0];scheduleSave()}}}}catch(e){}return v}}
+setInterval(()=>{try{if(!registered||mode!=='city'||DG||M.classList.contains('on'))return;const x=(PG().x3||{});if(!(x.vq>(x.vs|0)))return;if(coachNew()&&!x.hv)return;if(typeof MUST!=='undefined'&&MUST.on)return;
+ const V=VZ.find(v=>v[0]===x.vq);const g=PG();g.x3=Object.assign({},g.x3||{},{vs:x.vq});scheduleSave();if(V)vzShow(V)}catch(e){}},2500);
+function openVisions(){const lv=rp().lvl,L=VZ.filter(v=>v[0]<=lv);open('<span class="tag">🌀 VISIONES</span><h2 style="margin-top:8px">Lo que el Vacío te ha dicho</h2><p class="soft" style="font-size:13px">Cada pocos niveles alguien te habla desde el Vacío. Aquí puedes volver a verlas.</p>'+
+ VZ.map(v=>{const ok=v[0]<=lv;return '<button class="item" data-vz="'+v[0]+'" style="width:100%;text-align:left;border:0;color:var(--ink);margin-top:6px;padding:10px;'+(ok?'':'opacity:.45')+'"><b>Nivel '+v[0]+' · '+(ok?esc(v[2]):'🔒 ???')+'</b>'+(ok?'<br><span class="soft" style="font-size:12.5px">“'+esc(v[3])+'”</span>':'')+'</button>'}).join(''));
+ document.querySelectorAll('#modal [data-vz]').forEach(b=>b.onclick=()=>{const V=VZ.find(v=>v[0]===+b.dataset.vz);if(V&&V[0]<=rp().lvl)vzShow(V,1);else toast('🔒 Se revela al llegar al nivel '+b.dataset.vz)})}
+// los jefes de las mazmorras a veces escuchan al Vecino 0
+{const _ke=killEnemy;killEnemy=function(e){const r=_ke.apply(this,arguments);try{const E=EN[e.k];if(E&&E.boss&&DG&&!DG.vzB&&rp().lvl>=5&&rp().lvl<45&&Math.random()<.5){DG.vzB=1;const T=['¿Por qué lo deshaces? Solo quería compañía…','Uno menos. Ya casi me quedo solo otra vez.','Tú sí tienes quién te recuerde. Qué suerte.','Sigue así… y vas a llegar hasta mi casa gris.'];setTimeout(()=>{try{if(DG)msg('🌀 '+(rp().lvl>=20?'Vecino 0':'???')+': “'+T[Math.floor(Math.random()*T.length)]+'”')}catch(_){}},1300)}}catch(_){}return r}}
+{const _m=TGS.mis;TGS.mis=()=>{const a=_m();try{if(rp().lvl>=5)a.push(['vis','🌀 Visiones',()=>openVisions()])}catch(e){}return a}}
+NEWS.unshift(['2026-12-03','🌀 Visiones, Torre y un inicio más limpio',['Cada pocos niveles alguien te habla desde el Vacío: son las Visiones del Vecino 0 (y después, de la Reina del Vacío). Las vuelves a ver en Misiones → 🌀 Visiones.','🗼 Torre infinita: cada semana hay una regla distinta desde el piso 11 (Prisa, Blindados, Furia, Multitud o Jefes gigantes) y después del piso 40 los jefes rotan entre los guardianes de los mundos.','Los nuevos ven solo lo básico hasta el nivel 5; después se abre toda la ciudad.']]);
+{const _ge192=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge192(tab,R,lootN);try{if(tab==='armas'||tab==='mazmorras')h=R('🗼','Torre infinita y torneo semanal','Desde el nivel 5. Pisos sin fin, jefe cada 5 pisos y premio cada 10 pisos nuevos. El que suba más alto en la semana gana 600 monedas, 10 gemas y el título Campeón de la Torre. Desde el piso 11 hay una regla de la semana que cambia cada lunes. Después del piso 40 los jefes son los guardianes de los mundos.')+h;
+ if(tab==='vacio'||tab==='inicio')h=R('🌀','Visiones del Vacío','Al llegar a ciertos niveles (5, 8, 10, 12, 15, 20… hasta 70) el villano te habla y te dice qué sigue. Vuelve a verlas en Misiones → 🌀 Visiones.')+h}catch(e){}return h}}
