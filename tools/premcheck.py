@@ -20,7 +20,7 @@ for d in listar("players"):
     pr=set(f.get("prem") or [])&OFF
     if pr: print("PREM",f.get("name"),sorted(pr))
 try:
-    for d in listar("pagos"):
+    for d in listar("payments"):
         f={k:val(v) for k,v in d.get("fields",{}).items()}
         s=json.dumps(f)
         if any(k in s for k in OFF): print("PAGO",s[:200])

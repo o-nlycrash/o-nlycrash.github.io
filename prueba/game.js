@@ -4600,7 +4600,7 @@ function raceRun(){const W0=420,H0=560,cxT=210,cyT=280,RX=150,RY=210;const vm=ve
  const raceEnd=()=>{removeEventListener('keydown',kd);removeEventListener('keyup',ku);cancelAnimationFrame(raf);const pl=fin.indexOf(me)+1;const prize0=[250,150,80,30][pl-1];const g=earn(lvC(prize0));addXP(lvX(30),1);const C=PG().car||{};const nb=!C.b||tEnd<C.b;PG().car={b:nb?Math.round(tEnd):C.b,w:(C.w|0)+(pl===1?1:0)};scheduleSave();coin();
   open('<span class="tag">🏁 META</span><h2 style="text-align:center;margin-top:8px">'+['🥇 ¡Primer lugar!','🥈 Segundo lugar','🥉 Tercer lugar','Cuarto lugar'][pl-1]+'</h2><p style="text-align:center">⏱️ '+(tEnd/1000).toFixed(2)+' s'+(nb?' · ¡nuevo récord!':'')+'<br>+'+g+' monedas</p><div class="row"><button class="btn" id="rc-a">Otra vez</button><button class="btn alt" id="rc-x">Salir</button></div>');$('#rc-a').onclick=raceRun;$('#rc-x').onclick=close}}
 PREM1.huerto_xl=['🌻','Huerto grande','8 parcelas en vez de 4 para sembrar más.','1.99'];
-NEWS.unshift(['2026-11-29','🎣 Pesca, huerto, cocina y carreras',['Pesca libre en la orilla del lago: 7 peces (de noche sale el pez del abismo; con lluvia pican más).','Mi huerto: siembra maíz, tomate, calabaza y fresa y cosecha en minutos.','Cocina: platillos que te dan un bono durante toda tu siguiente mazmorra.','Carreras de vehículos: 3 vueltas contra 3 corredores, con turbos y premio.']]);
+NEWS.unshift(['2026-11-29','🎣 Pesca y cocina',['Pesca libre en la orilla del lago: 7 peces (de noche sale el pez del abismo; con lluvia pican más).','Mi huerto: siembra maíz, tomate, calabaza y fresa y cosecha en minutos.','Cocina: platillos que te dan un bono durante toda tu siguiente mazmorra.','Carreras de vehículos: 3 vueltas contra 3 corredores, con turbos y premio.']]);
 /* ======================= v49: REDES SOCIALES Y APOYO ======================= */
 const SOC={tt:'https://www.tiktok.com/@o_nlycrash',ig:'https://www.instagram.com/o_nlycrash'};
 function openSocial(){open('<span class="tag">📱 SÍGUENOS</span><h2 style="margin-top:8px;text-align:center">@o_nlycrash</h2><p style="text-align:center;font-size:15px">Ahí salen los videos, las historias de los personajes de la ciudad, los avances del juego… y a veces los jugadores. 👀</p>'+
@@ -5576,7 +5576,7 @@ function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g
   +R('🏠','Tu casa te ayuda','En tu casa toca "Usar mi casa": 🛏️ dormir en tu cama (+15% de vida en mazmorras por 30 min), 🎯 entrenar con el Muñeco (+8% de daño por 30 min), 🧪 la Mesa de alquimia (2 pociones gratis al día) y 🔨 el Yunque para mejorar tus armaduras hasta +5. Cada uno se usa cada 8 horas (la alquimia, una vez al día). El Muñeco, el Yunque y la Mesa de alquimia duran 30 días si los compras con monedas (se renuevan en Muebles), o para siempre con el Taller permanente (US$4.99).')
   +R('🏡','Casa más grande','Agranda tu casa a Grande (10×12) por 8,000 monedas, por 30 días (se renueva con monedas), o a Mansión (12×14) para siempre por US$5.99, para meter hasta 80 muebles. Si la Grande vence, los muebles que no caben vuelven a tu inventario.')
   +R('🎉','Fiestas','Haz una fiesta en tu casa (300 monedas): se avisa en el chat y quien te visite gana +5% de XP por 1 hora, igual que tú.')
-  +R('🐾','Cuida a tu mascota','Dale de comer al menos una vez al día. Si está bien alimentada y juegas con ella, te da +5% de monedas. Si pasan 3 días sin comer, se va (el perro y el gato se escapan; al bebé se lo lleva la abuela) y hay que adoptar otra vez.')
+
   +R('👑','VIP','VIP de 30 días (US$4.99): +10% XP, 1 entrada difícil extra al día, 3 gemas diarias, Aura VIP para siempre y 👑 junto a tu nombre. No da más daño ni ayuda en duelos. No se renueva solo: cada compra suma 30 días. Está en Más → VIP.')
   +R('💛','Apoya al creador','En Más → Apoya al creador puedes dejar un aporte voluntario (US$1.99, 4.99 o 9.99). Tu nombre sale en el Muro de apoyo y ganas el título 💛 Apoya la ciudad.')
   +R('📢','Anúnciate','¿Tienes un negocio? En Más → Anúnciate en la ciudad mandas tu solicitud para salir en los carteles de la plaza. No pagas nada hasta que @o_nlycrash te contacte.')
@@ -6960,8 +6960,10 @@ setInterval(()=>{try{if(!registered||!S.name)return;const s=actSnap();if(ACTS&&A
 // el contador de las misiones del día entiende estas actividades
 {const _stv=stv;stv=function(k){return ACTK[k]?actN(k):_stv(k)}}
 // ---------- 3) misiones del día variadas: siempre 1 de combate y 1 de la ciudad ----------
-const CITYQ=[['p',[1,2,2],'Cuida a tu mascota {n} veces','🐾',()=>!!S.pet],['ck',[1,2,3],'Cocina {n} platillos (Más → Cocina)','🍳'],['hv',[1,2,3],'Cosecha {n} veces en tu huerto','🌱'],['fs',[2,3,4],'Pesca {n} peces en el muelle','🎣'],
- ['nt',[2,3,4],'Platica con {n} personajes de la ciudad','💬'],['hu',[1,1,2],'Usa tu casa {n} vez (cama, muñeco, yunque o alquimia)','🏠'],['mg',[1,1,1],'Juega un minijuego (solo o con un amigo)','🎮']];
+const CITYQ=[['ck',[1,2,3],'Cocina {n} platillos (Más → Cocina)','🍳'],['fs',[2,3,4],'Pesca {n} peces en el lago','🎣'],
+ ['nt',[2,3,4],'Platica con {n} personajes de la ciudad','💬'],['hu',[1,1,2],'Usa tu casa {n} vez (cama, muñeco, yunque o alquimia)','🏠']];
+// v185: las misiones viejas de mascota, huerto y minijuegos se quedan solo para leer las que alguien ya tenía
+[['p',[1,2,2],'Cuida a tu mascota {n} veces','🐾'],['hv',[1,2,3],'Cosecha {n} veces en tu huerto','🌱'],['mg',[1,1,1],'Juega un minijuego (solo o con un amigo)','🎮']].forEach(x=>DQP.push(x));
 CITYQ.forEach(x=>DQP.push(x.slice(0,4)));
 dlyGen=function(){const g=PG(),d=DAYN(),w=WKN();let D=g.dly||{};let ch=false;const tier=Math.min(2,Math.floor(rp().lvl/20));
  if(D.d!==d){const r=srand(d*31+(uid||'x').length*7),q=[];
@@ -7009,7 +7011,6 @@ setInterval(()=>{try{if(!registered||mode!=='city'||DG||FUT||M.classList.contain
  if(S.job&&JOBS[S.job]&&(g.ljs|0)<d-2)T.push(['hosias','💼 ¡Hace días que no trabajas de '+JOBS[S.job].n+'! Un turno da monedas, XP y cuenta para tus misiones.']);
  if(!S.job)T.push(['hosias','💼 ¿Ya tienes trabajo? Toca 💼 Trabajo (abajo): policía, ladrón, repartidor o cazabichos. Cada uno da premios.']);
  if((g.lhu|0)<d-1)T.push(['abuelo','🏠 Tu casa tiene cama, muñeco y alquimia para darte ventaja en las mazmorras. ¡Úsala antes de salir!']);
- if((g.lhv|0)<d-2)T.push(['valentina','🌱 Tu huerto te está esperando: siembra, cosecha y cocina comida que te da bonos en las mazmorras.']);
  if(!T.length){RMT=Date.now()+15*60e3;return}
  const t=T[Math.floor(Math.random()*T.length)],v=VN(t[0]);toast('💬 '+(v?v.n:'')+': '+t[1].replace(/<[^>]+>/g,''));try{SAY['vn_'+t[0]]={m:t[1].replace(/<[^>]+>/g,'').slice(0,90),t:Date.now()}}catch(e){}
  g.rmn=((g.rmd|0)===d?(g.rmn|0):0)+1;g.rmd=d;RMT=Date.now()+12*60e3}catch(e){}},20000);
@@ -10288,3 +10289,7 @@ function openBell(){BELL.L.forEach(x=>x.seen=true);bellDraw();
  }catch(e){}return r}}
 
 NEWS.unshift(['2026-12-03','🛡️ Mi equipo, barra nueva y menú ordenado',['Nueva barra de abajo: ▶️ Jugar · 🛡️ Equipo · 🐛 Bichos · 🛍️ Tienda · Más.','▶️ Jugar te muestra tu meta (salvar la ciudad del Vacío), tu siguiente paso con un botón para ir, y Mazmorras, Misiones, Trabajo y tu casa a un toque.','🛡️ Mi equipo junta todo: Equipar, Mejorar (armas y armaduras con su dibujo), Craftear y Comprar. Las armaduras ya se mejoran aquí; con el Yunque de forja salen más baratas.','🔔 La campanita de arriba junta los avisos (racha diaria, novedades) para que no te salgan ventanas encima.','Más ahora tiene 8 secciones y sin repetidos: Misiones, Mochila, Conectados, Temporada y Recolectar tienen sus pestañas adentro.']]);
+// misiones del día que ya no se pueden hacer (mascota, huerto, minijuegos): se cambian por una que sí
+{const _dg5=dlyGen;dlyGen=function(){const D=_dg5.apply(this,arguments);try{if(D&&Array.isArray(D.q)){const OFF=['p','hv','mg'];let ch=false;const tier=Math.min(2,Math.floor(rp().lvl/20));
+ const alt=['nt','ck','hu','fs','k','c'].map(k=>DQP.find(y=>y[0]===k)).filter(x=>x&&!D.q.some(q=>q[0]===x[0]));
+ D.q=D.q.map(q=>{if(!OFF.includes(q[0])||q[3])return q;const x=alt.shift();if(!x)return q;ch=true;return[x[0],x[1][tier],stv(x[0]),0]});if(ch){PG().dly=D;scheduleSave()}}}catch(e){}return D}}
