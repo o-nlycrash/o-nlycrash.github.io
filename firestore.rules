@@ -231,7 +231,18 @@ service cloud.firestore {
     }
     function quickOk(n, o, nr, orr, ak) {
       return (ak.hasOnly(['coins','cday','cearn','cov','crew','paidSeen','updated']) && economyOk(n, o, nr, nr, ak))
-        || passGearOk(n, o, nr, orr, ak);
+        || passGearOk(n, o, nr, orr, ak) || compBuyOk(n, o, ak);
+    }
+    // comprar un compañero con monedas: camino corto (los personajes muy grandes pasaban el límite de 1,000 operaciones)
+    // solo cambian monedas, la lista de compañeros y el que traes; el mismo día y sin ganar nada en el mismo guardado
+    function compBuyOk(n, o, ak) {
+      let nc = n.get('cp', []);
+      let oc = o.get('cp', []);
+      return ak.hasOnly(['coins','cp','cpo','updated']) && 'cp' in ak && 'coins' in ak
+        && nc.size() <= 30 && grewOne(nc, oc) && n.coins is int && n.coins >= 0
+        && nc[nc.size() - 1] in ['conejo','perico','buho','zorro','lobo']
+        && o.coins - n.coins >= {'conejo':8000,'perico':12000,'buho':15000,'zorro':20000,'lobo':45000}[nc[nc.size() - 1]]
+        && (!('cpo' in ak) || n.cpo == '' || n.cpo in nc);
     }
     // reclamar casco, espada, arco o armadura del pase premium (solo cambian rpg y los premios reclamados)
     function passGearOk(n, o, nr, orr, ak) {
