@@ -10557,4 +10557,9 @@ try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.searc
  if(mode==='city'&&!DG){const D={a:'armory',t:'shop',h:'hospital'}[k];if(D){const d=bdoor(D);if(d){P.x=d[0];P.y=d[1]+40}}}}catch(e){}})}catch(e){}
 try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search)){const L=m=>{try{(window.__dbgLog||console.log)(m)}catch(e){}};
  const _sk=saveKeys;saveKeys=async function(ks,bad){const b=bad||[];const r=await _sk(ks,b);if(!r)L('RECHAZO '+ks.join(',')+' '+((b[b.length-1]||{}).c||''));else if(ks.includes('rpg'))L('ok rpg nv'+rp().lvl);return r};
- let le='';setInterval(()=>{try{const e=window.__saveErr||'';if(e&&e!==le){le=e;L('SAVE ERR '+e+' nv'+rp().lvl)}}catch(_){}},2000)}}catch(e){}
+ let le='';setInterval(()=>{try{const e=window.__saveErr||'';if(e&&e!==le){le=e;L('SAVE ERR '+e+' nv'+rp().lvl)}}catch(_){}},2000)
+ // v190: más detalle para pruebas: qué paso del tutorial vino del servidor, cada guardado completo que entra y cada rescate
+ {let lw=0,ld=0,n=0;setInterval(()=>{try{if(!registered)return;if(!ld){ld=1;L('srv tut '+JSON.stringify(PG().tut||null)+' fw'+(((PG().x2||{}).fw)|0)+' gf'+JSON.stringify(((PG().x3||{}).gf)||{}))}
+  if(lastWrite&&lastWrite!==lw){lw=lastWrite;n++;L('guardado#'+n+' tut '+JSON.stringify(PG().tut||null))}}catch(_){}},1000)}
+ {const _rs=rescueSave;rescueSave=async function(f,q){L('rescate…');const r=await _rs.apply(this,arguments);L('rescate fin err='+(window.__saveErr||'-'));return r}}
+}}catch(e){}
