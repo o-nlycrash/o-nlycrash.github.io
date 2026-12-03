@@ -4,6 +4,10 @@ import json, subprocess, sys, urllib.request, datetime
 P = "ciudad-onlycrash"; uid, fld, val = sys.argv[1], sys.argv[2], sys.argv[3]
 TOK = subprocess.check_output(["gcloud", "auth", "print-access-token"]).decode().strip()
 H = {"Authorization": "Bearer " + TOK, "Content-Type": "application/json", "X-Goog-User-Project": P}
+if uid.startswith("@"):  # también acepta @apodo
+    q = {"structuredQuery": {"from": [{"collectionId": "players"}], "where": {"fieldFilter": {"field": {"fieldPath": "nameLower"}, "op": "EQUAL", "value": {"stringValue": uid[1:].lower()}}}, "limit": 1}}
+    rr = json.load(urllib.request.urlopen(urllib.request.Request("https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents:runQuery" % P, data=json.dumps(q).encode(), headers=H)))
+    uid = [x for x in rr if "document" in x][0]["document"]["name"].split("/")[-1]
 U = "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents/players/%s" % (P, uid)
 doc = json.load(urllib.request.urlopen(urllib.request.Request(U, headers=H)))
 F = doc["fields"]
