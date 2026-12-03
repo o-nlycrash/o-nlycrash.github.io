@@ -22,7 +22,7 @@ const HAIR=['Corto','Rapado','Rizos','Coleta','Largo','Chongo','Trenzas','Afro',
 const ACC=[['none','Nada',0,''],['gorra','Gorra',100,''],['mono','Moño',90,''],['flor','Flor en el pelo',110,''],['gorrolana','Gorro de lana',120,''],['bandana','Bandana',140,''],['lentes','Lentes',150,''],
  ['audif','Audífonos',250,''],['chef','Gorro de chef',250,''],['sombrero','Sombrero vaquero',300,''],['gafasneon','Gafas neón',350,''],['orejasgato','Orejas de gato',400,''],['mochila','Mochila',500,''],
  ['cuernos','Cuernos de diablito',600,''],['aureola','Aureola de ángel',600,''],['mascara','Máscara de luchador',700,''],['corona','Corona',800,''],['casco','Casco vikingo',900,''],
- ['fundador','Corona Fundadora',0,'Exclusiva de los primeros 50 vecinos'],['capa','Capa de héroe',2500,'+10% monedas y +10% de tope diario'],['alas','Alas de neón',3500,'+2 de energía en el gimnasio'],['aura','Aura de fuego',4500,'+10% puntos por gol'],['diamante','Corona de diamante',9000,'+20% monedas y +20% de tope diario']];
+ ['fundador','Corona Fundadora',0,'Exclusiva de los primeros 50 vecinos'],['capa','Capa de héroe',2500,'+10% monedas y +10% de tope diario'],['alas','Alas de neón',3500,'+2 cargas máximas de energía para mazmorras'],['aura','Aura de fuego',4500,'+10% puntos por gol'],['diamante','Corona de diamante',9000,'+20% monedas y +20% de tope diario']];
 const ACCK=ACC.map(a=>a[0]);
 const has=k=>S.owned.includes(k);
 const coinMult=()=>1+(S.barrio==='coral'?.05:0)+(has('capa')?.1:0)+(has('diamante')?.2:0)+compCoin()+(typeof petHappy==='function'&&petHappy()?.05:0);
@@ -164,9 +164,7 @@ const BLD=[
  mkB('empleo','Bolsa de Trabajo',1600,600,190,110,'#f0e6ff','#8a5cff','💼'),
  mkB('guarida','Guarida',1700,820,140,95,'#3a3344','#1b1422','🦹'),
  mkB('retos','Salón de Juegos',560,1110,180,100,'#d9f2ff','#5fe0b5','🎮'),
- mkB('panaderia','Panadería',790,1260,130,85,'#ffe9d0','#c98b5a','🥐',{store:1}),
  mkB('rank','Ranking',600,1320,120,75,'#1f1830','#ffc94d','',{board:1}),
- mkB('gym','Gimnasio',1120,1180,160,100,'#ffe0e0','#ff5d5d','💪'),
  mkB('hospital','Hospital',1280,1320,170,120,'#f4fbff','#ff5d5d','🏥'),
  mkB('granja','Granja',80,1100,180,110,'#f6e3c8','#b8442e','🌽'),
  mkB('muelle','Muelle',1640,1600,140,80,'#d8eefc','#3f7fbf','🎣')];
@@ -1051,7 +1049,7 @@ function openMemory(){open('<span class="tag">MINIJUEGO</span><h2 style="margin-
 /* ================= MENÚ "MÁS" ================= */
 function openMore(){const R0=(()=>{try{return JSON.parse(localStorage.getItem('oc_recent')||'[]')}catch(e){return[]}})();
  const SEC=[['⭐ Hoy',[...(tutOn()?[['novato','🧭','Camino del novato']]:[]),['diario','🎁','Diario'],['tablero','🏙️','Mi progreso'],['misiones','📋','Mis misiones'],['mundos','🌀','Mundos del Vacío'],['temporada','🏆','Temporada '+SEAS().n],['news','📰','Novedades'+(newsUnseen()?' 🔴':'')],['eventos','📅','Próximos eventos'],['jefe','🌍','Jefe mundial'],...(isXmas()?[['navidad','🎄','Navidad']]:[])]],
-  ['🎮 Actividades',[['bichos','🐛','Bichos'],['entrenadores','🥊','Batallas de bichos'],['dungeon','⚔️','Mazmorras'],['bosque','⛏️','Bosque y Mina'],['taller','🔨','Taller'],['cocina','🍳','Cocina'],['huerto','🌱','Mi huerto'],['pesca','🎣','Pesca'],['carreras','🏁','Carreras'],['gym','💪','Gimnasio'],['retos','🎮','Juegos'],['stadium','⚽','Fútbol'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones']]],
+  ['🎮 Actividades',[['bichos','🐛','Bichos'],['entrenadores','🥊','Batallas de bichos'],['dungeon','⚔️','Mazmorras'],['bosque','⛏️','Bosque y Mina'],['taller','🔨','Taller'],['cocina','🍳','Cocina'],['huerto','🌱','Mi huerto'],['pesca','🎣','Pesca'],['carreras','🏁','Carreras'],['retos','🎮','Juegos'],['stadium','⚽','Fútbol'],['trabajo','💼','Mi trabajo'],['empleo','📋','Vocaciones']]],
   ['👤 Yo',[['me','👤','Mi perfil y logros'],['raza','🧬','Mi raza'],['mochila','🎒','Mochila'],['inv','👕','Mis cosas'],['house','🏠','Mi casa'],['pet',S.pet?'🐾':'🍼',S.pet?'Mi mascota':'Adoptar'],['family','👨‍👩‍👧','Familia'],['comp','🦋','Compañeros'],['vehiculos','🛵','Vehículos'],['emotes','😀','Emotes'],['pase','🎟️','Pase de temporada']]],
   ['👥 Social',[['online','🟢','Conectados'],['amigos','⭐','Amigos'],['clan','🛡️','Clan'],['mercado','💰','Mercado'],['visit','🏡','Visitar casas']]],
   ['🏙️ Ciudad y barrios',[['historias','💞','Historias y amor'],['mibarrio','🏘️','Mi barrio'],['guerra','⚔️','Guerra de barrios'],['torneo','🏆','Torneo semanal'],['rank','📊','Ranking'],['vote','🏛️','Votación'],['map','🗺️','Mapa'],['shop','🛍️','Tienda']]],
@@ -7064,7 +7062,7 @@ let CLQ=0;
 // Energía suave: 5 cargas (7 con VIP), +1 cada 30 min. Con carga: botín y XP completos. Sin carga: puedes entrar igual, pero ganas el 30%.
 // Se guarda en PG().x2 (en: c=cargas, t=última recarga, b=cargas compradas, u=compras de dinero real ya cobradas, fm=minutos sin límite guardados, fr=fin del modo sin límite)
 const LV=()=>(typeof CFG!=='undefined'&&CFG.live)||{};
-const ERGF=()=>Math.max(1,Math.min(120,+(LV().en||{}).min||15))*60e3,ELOWF=()=>Math.max(0,Math.min(1,(LV().en||{}).low!=null?+(LV().en||{}).low:.5)),EMAXF=()=>Math.max(1,Math.min(50,+(LV().en||{}).max||10))+(vipOn()?5:0);
+const ERGF=()=>Math.max(1,Math.min(120,+(LV().en||{}).min||15))*60e3,ELOWF=()=>Math.max(0,Math.min(1,(LV().en||{}).low!=null?+(LV().en||{}).low:.5)),EMAXF=()=>Math.max(1,Math.min(50,+(LV().en||{}).max||10))+(vipOn()?5:0)+(has('alas')?2:0);
 const enG=()=>{const x=XH().en;return Object.assign({c:10,t:Date.now(),b:0,u:[],fm:0,fr:0},x||{})};
 const enSet=o=>setXH({en:o});
 function enNow(){const e=enG(),M=EMAXF(),n=Date.now();if(e.c>=M){e.t=n}else{const k=Math.floor((n-e.t)/ERGF());if(k>0){e.c=Math.min(M,e.c+k);e.t=e.c>=M?n:e.t+k*ERGF()}}
@@ -7091,7 +7089,7 @@ function openEnergy(){const e=enNow(),M=EMAXF(),nx=enNext(),fr=enFrenzy();
   +'<p class="soft" style="font-size:13px;margin:4px 0">'+(enFree()?'🆓 Hasta nivel 5 no gastas energía.':e.c>=M?'Cargas llenas.':'⏳ +1 carga en <b id="en-t">'+hms(nx/1000)+'</b> (una cada '+Math.round(ERGF()/60e3)+' min).')+'</p>'
   +(fr?'<div class="rk" style="border:2px solid #ff7a2e"><b>🔥 Modo sin límite activo</b> · quedan <b id="en-f">'+hms((e.fr-Date.now())/1000)+'</b><div class="soft" style="font-size:12px">Entras a todas las mazmorras con botín completo sin gastar energía.</div></div>':'')
   +(e.fm>0?'<button class="btn" id="en-act" style="width:100%;margin:6px 0">🔥 Activar '+e.fm+' min sin límite</button>':'')
-  +'<div class="rk"><b>¿Cómo funciona?</b><div class="soft" style="font-size:12.5px;line-height:1.5">Cada mazmorra usa 1 carga y te da el botín y la XP completos. Sin cargas puedes entrar igual a jugar con tus amigos, pero ganas el '+Math.round(ELOWF()*100)+'%. Al subir de nivel se rellenan todas tus cargas. El bosque, la mina, la cueva y los duelos no gastan energía. VIP: +5 cargas.</div></div>'
+  +'<div class="rk"><b>¿Cómo funciona?</b><div class="soft" style="font-size:12.5px;line-height:1.5">Cada mazmorra usa 1 carga y te da el botín y la XP completos. Sin cargas puedes entrar igual a jugar con tus amigos, pero ganas el '+Math.round(ELOWF()*100)+'%. Al subir de nivel se rellenan todas tus cargas. El bosque, la mina, la cueva y los duelos no gastan energía. VIP: +5 cargas. Alas de neón: +2 cargas.</div></div>'
   +'<div class="lbl">🪙 Con monedas</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn alt" id="en-b1">⚡ 1 carga<br><b>'+lvC(200).toLocaleString('es-MX')+' 🪙</b></button><button class="btn alt" id="en-b5">⚡ 5 cargas<br><b>'+lvC(900).toLocaleString('es-MX')+' 🪙</b></button></div>'
   +'<div class="lbl" style="margin-top:10px">💎 Paquetes</div><div style="display:grid;gap:8px">'
   +[['en20','⚡ 20 cargas','Para un buen rato de farmeo','$3.99'],['en25','⚡ 40 cargas','Ahorras 25% por carga','$5.99'],['en60','⚡ 100 cargas','El mejor precio: ahorras 40% por carga','$11.99'],['dg30','🔥 30 min sin límite','Entra a todas las mazmorras seguidas con botín completo. Lo activas cuando quieras','$3.99']].map(x=>'<button class="btn" data-pk="'+x[0]+'" style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;background:linear-gradient(135deg,#3a2560,#251640)"><span><b>'+x[1]+'</b><div class="soft" style="font-size:12px;font-weight:500">'+x[2]+'</div></span><b style="color:#ffc94d">'+x[3]+'</b></button>').join('')+'</div>');
@@ -10166,3 +10164,4 @@ function buyGearDelta(a,b,la,lb){if(!a||!b)return null;const LS=['weaps','armrs'
  if(!g)return null;g.eq={};EQ.forEach(k=>{if(JSON.stringify(a[k])!==JSON.stringify(b[k]))g.eq[k]=b[k]===undefined?'':b[k]});
  const m={};for(const k of new Set(Object.keys(la).concat(Object.keys(lb)))){const d=(la[k]|0)-(lb[k]|0);if(d<0)return null;if(d>0)m[k]=d}
  g.mats=m;return g}
+NEWS.unshift(['2026-12-03','🧹 Ciudad más simple',['Quitamos el Gimnasio y la Panadería: casi nadie los usaba y solo servían para los penales. Lo que ya habías entrenado se queda y sigue ayudándote en el fútbol.','Las Alas de neón ahora dan +2 cargas máximas de energía para mazmorras.']]);
