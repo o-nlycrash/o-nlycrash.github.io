@@ -10937,3 +10937,6 @@ NEWS.unshift(['2026-12-03','📅 Eventos nuevos: un tema por día',['Cada día t
   let right=r.left+10;document.querySelectorAll('#app > button').forEach(e=>{const q=e.getBoundingClientRect();if(q.width&&q.width<60&&q.left-r.left<60&&getComputedStyle(e).display!=='none')right=Math.max(right,q.right)});
   const L=Math.round(right+10)+'px',W='min('+Math.round(r.right-right-190)+'px,340px)';if(b.style.left!==L)b.style.left=L;b.style.setProperty('max-width',W,'important')}catch(e){}};
  setInterval(fix,700);addEventListener('resize',fix)})();
+
+/* v200: en PC la pantalla de crear personaje se veía chueca (filas pegadas a la izquierda y títulos al centro) */
+(()=>{const st=document.createElement('style');st.textContent='.scr>*:not(#prev){margin-left:auto!important;margin-right:auto!important}';document.head.append(st)})();
