@@ -10409,7 +10409,7 @@ try{const t=TUTS.find(x=>x.id==='mover');if(t){const c=t.chk;t.chk=()=>c()||((ST
   const toCity=()=>{quiet(og)};
   if(D.gather||twnCur())return r;// recolectar y pueblos/mundos abiertos ya funcionaban bien
   if(firstW){b.textContent='🏙️ Volver a la ciudad';b.onclick=toCity;return r}
-  if(D.world&&!D.field){b.textContent='🌀 Volver a los mundos';b.onclick=()=>{quiet(og);setTimeout(()=>{try{openWorlds()}catch(_){}},60)}}
+  if(D.world&&!D.field){b.textContent='🌀 Volver a los mundos';b.onclick=()=>{quiet(og);setTimeout(()=>{try{D.c3?openMar():D.c2?(D.isla?openIsla():openPueblo()):openWorlds()}catch(_){}},60)}}
   else if(!inMenu){b.textContent='🏙️ Volver a la ciudad';b.onclick=toCity;return r}
   // mazmorras normales: además del botón de siempre, uno para volver a la ciudad
   const c=document.createElement('button');c.className='btn alt';c.style.cssText='width:100%;margin-top:8px';c.textContent='🏙️ Volver a la ciudad';c.onclick=toCity;
@@ -11203,3 +11203,5 @@ NEWS.unshift(['2026-12-03','🌊 Capítulo 3, historias más claras y emotes de 
 // atajo de prueba: Shift+3 abre el Capítulo 3 para esta cuenta de prueba (sin esperar al 1 de enero) y pone sus misiones en la lista
 try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search))addEventListener('keydown',ev=>{try{if(!ev.shiftKey||!/^zzprueba/.test((S&&S.name)||''))return;if(ev.code!=='Digit3')return;window.__c3t=1;qSet([{a:'cap3',i:2},{a:'cartas',i:0},{a:'cap3x',i:0}].filter(q=>ARCS[q.a]));VS.items=[];VS.sh=null;toast('🧪 Capítulo 3 abierto (prueba)')}catch(e){console.warn(e)}})}catch(e){}
 {const _srT=startRun;startRun=function(D){if(window.__c3t&&D&&D.c3&&/^zzprueba/.test(S.name||'')){const r=rp(),l=r.lvl;r.lvl=Math.max(l,D.lvl);try{return _srT.apply(this,arguments)}finally{r.lvl=l}}return _srT.apply(this,arguments)}}
+// atajo de prueba: Shift+4 da por liberado el mundo que pide la misión que sigues (para probar el final de cada capítulo)
+try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search))addEventListener('keydown',ev=>{try{if(!ev.shiftKey||!/^zzprueba/.test((S&&S.name)||''))return;if(ev.code!=='Digit4')return;const q=curQ();if(!q)return;const o=ARCS[q.a].ch[q.i].obj;if(!o||!o.w)return;const g=PG();g.wd=Object.assign({},g.wd||{});g.wd[o.w]=4;scheduleSave();toast('🧪 '+o.w+' liberado (prueba)')}catch(e){console.warn(e)}})}catch(e){}
