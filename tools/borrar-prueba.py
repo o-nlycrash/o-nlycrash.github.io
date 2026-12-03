@@ -17,7 +17,7 @@ r = [x for x in call(B + ":runQuery", q, "POST") if "document" in x]
 if not r: print("no existe", nick); sys.exit()
 d = r[0]["document"]; uid = d["name"].split("/")[-1]; F = d["fields"]
 plot = F.get("plot", {}).get("stringValue", "")
-paths = ["players/" + uid, "names/" + nick, "plotOwners/" + uid, "houses/" + uid, "embudo/" + uid, "founders/" + uid, "invites/" + uid, "amigos/" + uid, "clanOf/" + uid]
+paths = ["players/" + uid, "names/" + nick, "plotOwners/" + uid, "houses/" + uid, "embudo/" + uid, "founders/" + uid, "invites/" + uid, "amigos/" + uid, "clanOf/" + uid, "vigil/" + uid]
 if plot:
     pd = call(B + "/plots/" + plot)
     if pd and pd.get("fields", {}).get("uid", {}).get("stringValue") == uid: paths.append("plots/" + plot)
