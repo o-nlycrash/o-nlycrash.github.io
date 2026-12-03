@@ -157,7 +157,9 @@ const BLD=[
  mkB('pizzeria','Pizzería',110,620,170,100,'#fff0d6','#e0703c','🍕',{store:1}),
  mkB('kiosko','Kiosko',300,820,110,70,'#e6f7ff','#59a7ff','🗞️',{store:1}),
  mkB('vote','Ayuntamiento',600,600,220,140,'#f4e3c9','#ff5d5d','🏛️'),
- mkB('shop','Tienda',1090,590,150,100,'#ffe1a8','#b37bff','🛍️',{store:1}),
+ mkB('shop','Tienda de ropa',1090,590,150,100,'#ffe1a8','#b37bff','👕',{store:1}),
+ mkB('botica','Botica',1040,830,120,85,'#e6fff3','#2fae7f','⚗️',{store:1}),
+ mkB('herreria','Herrería',1345,795,118,92,'#efe3d4','#8a5a3c','🔨',{store:1}),
  mkB('joyeria','Joyería',1290,580,130,90,'#fff6d0','#ffc94d','💎',{store:1}),
  mkB('armory','Armería',1180,790,150,95,'#e4e4ee','#6a6a80','🗡️',{store:1}),
  mkB('empleo','Bolsa de Trabajo',1600,600,190,110,'#f0e6ff','#8a5cff','💼'),
@@ -832,7 +834,7 @@ const FURN={
  cama:['Cama',120,2,3,'#7fb4ff'], sillon:['Sillón',90,2,1,'#ff7a6e'], mesa:['Mesa',60,2,2,'#c98b5a'], silla:['Silla',30,1,1,'#e0a36a'],
  tele:['Tele',180,2,1,'#2b2b38'], planta:['Planta',45,1,1,'#4caf6a'], alfombra:['Alfombra',75,3,2,'#b37bff'], lampara:['Lámpara',60,1,1,'#ffd77a'],
  estante:['Librero',105,2,1,'#8a5a3c'], refri:['Refri',150,1,1,'#e8f0ff'], consola:['Consola gamer',400,1,1,'#5fe0b5'], pecera:['Pecera',450,2,1,'#59a7ff'],
- neon:['Letrero neón',600,2,1,'#ff4fd8'], muneco:['🎯 Muñeco de entrenamiento',3000,1,2,'#c98b5a'], yunque:['🔨 Yunque de forja',6000,1,1,'#5a5f6b'], alquimia:['🧪 Mesa de alquimia',4000,2,1,'#6a4fb3'], dj:['Mesa de DJ',2000,2,1,'#c79bff'], trofeo:['Trofeo de oro',1500,1,1,'#ffc94d'], jacuzzi:['Jacuzzi',2800,3,2,'#7fe7ff'], trono:['Trono dorado',5000,2,2,'#ffb300']};
+ neon:['Letrero neón',600,2,1,'#ff4fd8'], muneco:['🎯 Muñeco de entrenamiento',3000,1,2,'#c98b5a'], yunque:['🔨 Yunque de forja',6000,1,1,'#5a5f6b'], vitrina:['🗡️ Vitrina de armas',5000,2,1,'#7a8aa0'], estpoc:['⚗️ Estante de pociones',4000,1,1,'#2fae7f'], alquimia:['🧪 Mesa de alquimia',4000,2,1,'#6a4fb3'], dj:['Mesa de DJ',2000,2,1,'#c79bff'], trofeo:['Trofeo de oro',1500,1,1,'#ffc94d'], jacuzzi:['Jacuzzi',2800,3,2,'#7fe7ff'], trono:['Trono dorado',5000,2,2,'#ffb300']};
 let RC=8,RR=10;const CELL=80;
 let house=null, houseOwner=null, houseSel=null, houseTimer=null;
 const placedCount=k=>(house&&house.items||[]).filter(i=>i.k===k).length;
@@ -899,7 +901,7 @@ function saveHouse(){clearTimeout(houseTimer);houseTimer=setTimeout(async()=>{tr
  else await updateDoc(ref,{items:house.items||[],open:!!house.open,pet:S.pet||null,updated:serverTimestamp()})}catch(e){toast('No se pudo guardar la casa')}},1200)}
 function openFurnShop(){open('<span class="tag">MUEBLERÍA</span><h2 style="margin-top:8px">Muebles</h2><p class="soft">Tienes <b>'+S.coins+'</b> monedas.</p><div class="items" id="fi"></div><button class="btn alt" id="f-back" style="width:100%">Volver a mi casa</button>');
  const el=$('#fi');el.innerHTML=Object.entries(FURN).filter(([k])=>!['comedero','camamasc','juguetes'].includes(k)||ownCount(k)>0).map(([k,f])=>'<div class="item"><canvas width="240" height="160" data-k="'+k+'" style="width:120px;height:80px"></canvas><b>'+f[0]+'</b><span class="soft" style="font-size:12px">'+(TOOLF.includes(k)?toolTxt(k):'Tienes '+ownCount(k))+'</span>'+(TOOLF.includes(k)&&tlPerm()?'<button class="btn alt" disabled>♾️ Para siempre</button>':'<button class="btn" data-k="'+k+'">'+f[1].toLocaleString('es-MX')+' monedas'+(TOOLF.includes(k)?' · 30 días':'')+'</button>')+'</div>').join('');
- el.insertAdjacentHTML('beforebegin',tlPerm()?'':'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center;border:2px solid #8a5cff;border-radius:12px;padding:8px;margin-bottom:8px"><span style="font-size:28px">🛠️</span><span><b>Taller permanente</b><div class="soft" style="font-size:12px">Muñeco, Yunque y Mesa de alquimia para siempre. Con monedas duran 30 días.</div></span><button class="btn" id="f-taller" style="min-height:44px;padding:4px 12px;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">US$4.99</button></div>');if($('#f-taller'))$('#f-taller').onclick=e=>buyPack('taller',e.target);
+ el.insertAdjacentHTML('beforebegin',tlPerm()?'':'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center;border:2px solid #8a5cff;border-radius:12px;padding:8px;margin-bottom:8px"><span style="font-size:28px">🛠️</span><span><b>Taller permanente</b><div class="soft" style="font-size:12px">Muñeco, Yunque, Alquimia, Vitrina de armas y Estante de pociones para siempre. Con monedas duran 30 días.</div></span><button class="btn" id="f-taller" style="min-height:44px;padding:4px 12px;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">US$4.99</button></div>');if($('#f-taller'))$('#f-taller').onclick=e=>buyPack('taller',e.target);
  el.querySelectorAll('canvas').forEach(c=>{const g=c.getContext('2d'),f=FURN[c.dataset.k];const sc=Math.min(240/(f[2]*CELL),160/(f[3]*CELL),1.2);g.translate((240-f[2]*CELL*sc)/2,(160-f[3]*CELL*sc)/2);g.scale(sc,sc);drawFurn(g,c.dataset.k,0,0,f[2],f[3],0)});
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,f=FURN[k];
   if(TOOLF.includes(k)){const has=(S.furn||[]).includes(k);if(!has&&S.furn.length>=80){toast('Ya no te caben más muebles');return}
@@ -5867,7 +5869,7 @@ async function saveHouseNow(){try{const ref=doc(db,'houses',uid);if(!house.exist
 setInterval(()=>{try{if(house&&houseOwner===uid&&(house.sz||1)<3&&(S.prem||[]).includes('casa_xl')&&!house.xlDone){house.xlDone=1;house.sz=3;saveHouseNow();toast('🏰 ¡Tu casa ahora es una Mansión!')}}catch(e){}},5000);
 // ---------- muebles que sirven ----------
 const XH=()=>PG().x2||{};const setXH=o=>{const g=PG();g.x2=Object.assign({},g.x2||{},o);scheduleSave()};
-const TOOLF=['muneco','yunque','alquimia'];
+const TOOLF=['muneco','yunque','alquimia','vitrina','estpoc'];
 const tlPerm=()=>(S.prem||[]).includes('taller');
 const tlEnd=k=>+((XH().fu||{})[k])||0;
 const hasFurn=k=>mateHas(k)||(TOOLF.includes(k)?(tlPerm()||((S.furn||[]).includes(k)&&Date.now()<tlEnd(k))):(S.furn||[]).includes(k));
@@ -5875,23 +5877,24 @@ function toolTxt(k){if(tlPerm())return '♾️ Permanente';if(!(S.furn||[]).incl
 
 const H8=8*3600e3,BUFT=30*60e3;
 function houseBuffApply(st){const x=XH(),n=Date.now();if(n-(x.tb||0)<BUFT)st.dmg*=1.08;if(n-(x.sb||0)<BUFT)st.hp=Math.round(st.hp*1.15)}
-function houseBuffTxt(){const x=XH(),n=Date.now(),L=[];if(n-(x.tb||0)<BUFT)L.push('🎯 +8% daño ('+Math.ceil((BUFT-(n-x.tb))/60e3)+' min)');if(n-(x.sb||0)<BUFT)L.push('🛏️ +15% vida ('+Math.ceil((BUFT-(n-x.sb))/60e3)+' min)');if(typeof petHappy==='function'&&petHappy())L.push('🐾 +5% monedas');if(n<(x.pb||0))L.push('🎉 +5% XP de fiesta');return L.join(' · ')}
+function houseBuffTxt(){const x=XH(),n=Date.now(),L=[];if(n-(x.tb||0)<BUFT)L.push('🎯 +8% daño ('+Math.ceil((BUFT-(n-x.tb))/60e3)+' min)');if(n-(x.sb||0)<BUFT)L.push('🛏️ +15% vida y +10% XP ('+Math.ceil((BUFT-(n-x.sb))/60e3)+' min)');if(typeof petHappy==='function'&&petHappy())L.push('🐾 +5% monedas');if(n<(x.pb||0))L.push('🎉 +5% XP de fiesta');return L.join(' · ')}
 function houseUse(){const x=XH(),n=Date.now(),cd=t=>n-(t||0)<H8?'⏳ '+Math.ceil((H8-(n-t))/36e5)+' h':'';
  const R=(id,ic,t,d,has,c,btn)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span style="font-size:24px">'+ic+'</span><span><b>'+t+'</b><div class="soft" style="font-size:12px">'+d+'</div></span>'+(has?'<button class="btn'+(c?' alt':'')+'" data-hu="'+id+'" style="min-height:40px;padding:2px 12px"'+(c?' disabled':'')+'>'+(c||btn)+'</button>':'<span class="soft" style="font-size:11px">'+(({train:'muneco',alq:'alquimia',forge:'yunque'})[id]&&(S.furn||[]).includes(({train:'muneco',alq:'alquimia',forge:'yunque'})[id])?'Vencido: renuévalo en Muebles':'Cómpralo en Muebles')+'</span>')+'</div>';
  open('<span class="tag">🏠 TU CASA TE AYUDA</span><h2 style="margin-top:8px">Prepárate para las mazmorras</h2>'+(houseBuffTxt()?'<p style="color:var(--mint);font-weight:800">Activo: '+houseBuffTxt()+'</p>':'')+'<div class="rk">'
-  +R('sleep','🛏️','Dormir en tu cama','+15% de vida en mazmorras por 30 min. Cada 8 h.',hasFurn('cama'),cd(x.sb),'Dormir')
+  +R('sleep','🛏️','Dormir en tu cama','+15% de vida y +10% de XP en mazmorras por 30 min. Cada 8 h.',hasFurn('cama'),cd(x.sb),'Dormir')
   +R('train','🎯','Entrenar con el muñeco','+8% de daño por 30 min y un poco de XP. Cada 8 h.',hasFurn('muneco'),cd(x.tb),'Entrenar')
   +R('alq','🧪','Mesa de alquimia','2 pociones de vida gratis cada día.',hasFurn('alquimia'),(x.ad|0)===DAYN()?'✅ Hoy':'','Preparar')
-  +R('forge','🔨','Forja de armaduras','Mejora tu armadura hasta +5 (+6% de defensa cada nivel).',hasFurn('yunque'),'','Forjar')
+  +R('forge','🔨','Yunque de forja','Mejora y craftea aquí mismo, sin ir a la Herrería (armaduras 33% más baratas).',hasFurn('yunque'),'','Usar')+R('vit','🗡️','Vitrina de armas','Compra en la Armería desde tu casa.',hasFurn('vitrina'),'','Abrir')+R('pot','⚗️','Estante de pociones','Compra pociones de la Botica desde tu casa.',hasFurn('estpoc'),'','Abrir')
   +'</div><div class="lbl">🏡 Tamaño de tu casa: '+HSZ[(house&&house.sz||1)-1][2]+' ('+RC+'×'+RR+')</div>'+((house&&house.sz||1)<3?((house&&house.sz||1)===2?'<p class="soft" style="font-size:12px">⏳ Tu casa Grande vence en '+grLeft()+' días. Si vence, los muebles que no caben vuelven a tu inventario.</p>':'')+'<button class="btn alt" id="hu-grow" style="width:100%">'+((house&&house.sz||1)===1?'Grande (10×12) por 30 días · 8,000 🪙':'Renovar Grande +30 días · 8,000 🪙')+'</button><button class="btn" id="hu-xl" style="width:100%;margin-top:6px;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">🏰 Mansión (12×14) para siempre · US$5.99</button>':'<p class="soft">¡Ya tienes la casa más grande, para siempre!</p>')
   +'<div class="lbl">🎉 Fiesta en tu casa</div><p class="soft" style="font-size:12px">Abres tu casa 1 hora y se avisa en el chat. Quien te visite gana +5% de XP por 1 hora, y tú también.</p><button class="btn" id="hu-party" style="width:100%"'+(n<(house&&house.party||0)?' disabled':'')+'>'+(n<(house&&house.party||0)?'🎉 Fiesta en curso':'Hacer fiesta · 300 🪙')+'</button><button class="btn alt" id="hu-bk" style="width:100%;margin-top:6px">Volver a mi casa</button>');
  $('#hu-bk').onclick=()=>openHouse(uid,S.name);if($('#hu-grow'))$('#hu-grow').onclick=houseGrow;if($('#hu-xl'))$('#hu-xl').onclick=houseMansion;
  $('#hu-party').onclick=async()=>{if(!house)return;buy.sp='fiesta';const ok=await buy(300,()=>{},'🎉 ¡Empezó tu fiesta!');if(!ok)return;house.party=Date.now()+36e5;house.open=true;setXH({pb:Date.now()+36e5});await saveHouseNow();try{await updateDoc(doc(db,'houses',uid),{open:true})}catch(e){}try{chatSend('🎉 ¡Hay fiesta en mi casa! Ven a visitarme (Conectados → mi nombre → Visitar casa)')}catch(e){}houseUse()};
  document.querySelectorAll('[data-hu]').forEach(b=>b.onclick=()=>{const k=b.dataset.hu;
-  if(k==='sleep'){setXH({sb:Date.now()});toast('🛏️ Dormiste bien: +15% de vida por 30 min');houseUse()}
+  if(k==='sleep'){setXH({sb:Date.now()});toast('🛏️ Dormiste bien: +15% de vida y +10% de XP por 30 min');houseUse()}
+  if(k==='vit')openArmory();if(k==='pot')openBotica();
   if(k==='train'){setXH({tb:Date.now()});const xp=lvX(120);addXP(xp,1);toast('🎯 ¡Buen entrenamiento! +8% de daño por 30 min · +'+xp+' XP');houseUse()}
   if(k==='alq'){const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+2;S.loot=L;setXH({ad:DAYN()});toast('🧪 Preparaste 2 pociones de vida');houseUse()}
-  if(k==='forge')openForge()})}
+  if(k==='forge')openHerreria('casa')})}
 // visitar una fiesta da el bono
 {const _vc=visitControls;visitControls=function(id){_vc(id);try{if(house&&Date.now()<(house.party||0)){setXH({pb:Math.max(XH().pb||0,Date.now()+36e5)});toast('🎉 ¡Llegaste a una fiesta! +5% de XP por 1 hora')}}catch(e){}}}
 {const _ax=addXP;addXP=function(n,quiet){if(Date.now()<(XH().pb||0))n=Math.round(n*1.05);return _ax(n,quiet)}}
@@ -6443,7 +6446,7 @@ async function gearEquip(k){const w=!!WEAP[k],v=w?WEAP[k]:ARMR[k],list=w?'weaps'
 {const _oa=openArmory;openArmory=function(){_oa.apply(this,arguments);try{gearCards()}catch(e){}}}
 
 // ================= MOCHILA CON LÍMITE Y BAÚL EN LA CASA =================
-const BAG_STACK=99,BAG_BASE=50,BAG_UP=[[2000,20],[6000,20],[15000,30]],CHEST_CAP=200;
+const BAG_STACK=99,BAG_BASE=50,BAG_UP=[[2000,20],[6000,20],[15000,30]],CHEST_CAP0=200;const chestCap=()=>CHEST_CAP0+(((PG().x3||{}).bg)?200:0);
 const bagLvl=()=>((PG().x3||{}).bag|0);
 const bagCap=()=>BAG_BASE+BAG_UP.slice(0,bagLvl()).reduce((a,x)=>a+x[1],0);
 function slotsOf(L){let n=0;for(const k in L){const q=L[k]|0;if(q>0)n+=Math.ceil(q/BAG_STACK)}return n}
@@ -6458,13 +6461,13 @@ function bagUpBind(back){const b=$('#bag-up');if(!b)return;b.onclick=async()=>{c
 function openChest(){const L=S.loot||{},C=chest(),nm=k=>LOOT[k]?LOOT[k][0]:k;const used=slotsOf(C);
  const row=(k,q,side)=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span style="display:flex;align-items:center;gap:8px">'+itIcon(k,28)+'<span>'+(GEAR[k]?'✨ ':'')+esc(nm(k))+' <b>×'+q+'</b></span></span><span style="display:flex;gap:4px"><button class="btn alt" data-'+side+'="'+k+'" data-n="1" style="padding:6px 10px">1</button><button class="btn" data-'+side+'="'+k+'" data-n="'+q+'" style="padding:6px 10px">Todo</button></span></div>';
  const bk=Object.keys(L).filter(k=>(L[k]|0)>0&&LOOT[k]&&!POT[k]),ck=Object.keys(C).filter(k=>(C[k]|0)>0&&LOOT[k]);
- open('<span class="tag">📦 BAÚL</span><h2 style="margin-top:8px">Baúl de mi casa</h2>'+bagBar()+'<p class="soft" style="font-size:13px">Baúl: '+used+' / '+CHEST_CAP+' espacios. Lo que está en el baúl no cuenta en tu mochila, pero para craftear o vender tienes que sacarlo.</p>'
+ open('<span class="tag">📦 BAÚL</span><h2 style="margin-top:8px">Baúl de mi casa</h2>'+bagBar()+'<p class="soft" style="font-size:13px">Baúl: '+used+' / '+chestCap()+' espacios. Lo que está en el baúl no cuenta en tu mochila, pero para craftear o vender tienes que sacarlo.</p>'
   +'<div class="lbl">🎒 En tu mochila → guardar</div><div class="rk" id="ch-b">'+(bk.length?bk.map(k=>row(k,L[k],'put')).join(''):'<p class="soft">Nada que guardar.</p>')+'</div>'
   +'<div class="lbl">📦 En el baúl → sacar</div><div class="rk" id="ch-c">'+(ck.length?ck.map(k=>row(k,C[k],'get')).join(''):'<p class="soft">El baúl está vacío.</p>')+'</div><button class="btn alt" id="ch-back" style="width:100%;margin-top:10px">🏠 Volver a mi casa</button>');
  $('#ch-back').onclick=()=>openHouse(uid,S.name);
  const H=e=>{const b=e.target.closest('[data-put],[data-get]');if(!b)return;const put=!!b.dataset.put,k=put?b.dataset.put:b.dataset.get,n=Math.max(1,+b.dataset.n||1);const Lo=Object.assign({},S.loot||{}),Co=Object.assign({},chest());
   const from=put?Lo:Co,to=put?Co:Lo,q=Math.min(n,from[k]|0);if(!q)return;
-  if(put&&slotsOf(Object.assign({},Co,{[k]:(Co[k]|0)+q}))>CHEST_CAP){toast('📦 El baúl está lleno');return}
+  if(put&&slotsOf(Object.assign({},Co,{[k]:(Co[k]|0)+q}))>chestCap()){toast('📦 El baúl está lleno');return}
   from[k]-=q;if(from[k]<=0)delete from[k];to[k]=(to[k]|0)+q;S.loot=Lo;PG().x3.baul=Co;scheduleSave();snd(put?520:760,.05,'triangle',.03);openChest()};$('#ch-b').onclick=H;$('#ch-c').onclick=H}
 {const _hc=houseControls;houseControls=function(cv2){_hc.apply(this,arguments);try{const el=$('#hctl');if(el){const b=document.createElement('button');b.className='btn';b.style.cssText='width:100%;margin-top:8px';b.textContent='📦 Baúl ('+bagUsed()+'/'+bagCap()+' en tu mochila)';b.onclick=openChest;el.append(b)}}catch(e){}}}
 setTimeout(function bagHi(){if(uid&&S&&S.name&&mode==='city'){try{if(!localStorage.getItem('oc_bag1')&&bagUsed()>bagCap()*.8){localStorage.setItem('oc_bag1','1');toast('🎒 Nuevo: la mochila tiene límite. Si se llena caminas más lento: guarda cosas en el baúl de tu casa.')}}catch(e){}}else setTimeout(bagHi,5000)},12000);
@@ -6742,7 +6745,7 @@ NEWS.unshift(['2026-11-30','🔊 Panel de sonido',['Toca 🔊 arriba: puedes sil
 
 // ---------- Guía: Equipación, anillos, sonido y pantalla completa ----------
 {const _og=openGuide;openGuide=function(tab){const r=_og.apply(this,arguments);try{const b=$('#gu-b');if(!b)return r;const R=(a,t,c)=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr);align-items:start"><span style="font-size:20px">'+a+'</span><span><b>'+t+'</b><div class="soft" style="font-size:12.5px">'+c+'</div></span></div>';const t=tab||'inicio';let h='';
- if(t==='armas')h=R('🛡️','Mi equipo','Toca 🛡️ Equipo (abajo) o 🎒 (columna izquierda). Tiene 4 pestañas: 🎽 Equipar, ✨ Mejorar (armas y armaduras juntas, con su dibujo), ⚒️ Craftear y 🛒 Comprar. Las armaduras cuestan 33% menos de mejorar si tienes el Yunque de forja en tu casa.')+R('🎽','Equipar','En Mi equipo → Equipar: Tu personaje al centro con espacios: cabeza, armadura, botas, 2 armas, escudo, 2 anillos y accesorio. Todo lo que te pones se ve en tu personaje.')
+ if(t==='armas')h=R('🛡️','Mi equipo','Toca 🛡️ Equipo (abajo) o 🎒 (columna izquierda). Ahí equipas lo que tienes. Para comprar ve a la 🗡️ Armería, para mejorar y craftear a la 🔨 Herrería y por pociones a la ⚗️ Botica (o usa los muebles de tu casa). Las armaduras cuestan 33% menos de mejorar si tienes el Yunque de forja en tu casa.')+R('🎽','Equipar','En Mi equipo → Equipar: Tu personaje al centro con espacios: cabeza, armadura, botas, 2 armas, escudo, 2 anillos y accesorio. Todo lo que te pones se ve en tu personaje.')
   +R('🔁','Segunda arma','Pon una en el espacio Arma 2 y en la mazmorra cámbiala al instante con 🔁 (en PC: tecla Q). Si tienes 2 armas o más, el botón aparece solo.')
   +R('🪖','Casco, botas y escudo','Los sueltan los jefes de las Mazmorras II. Van en su propio espacio y suman un poco de defensa extra.')
   +R('💍','Anillos','Los sueltan los jefes (35%, o 50% en las difíciles) y a veces los cofres. Rangos: Común, Raro, Épico, Legendario y Mítico. Dan daño, vida, defensa, XP, velocidad o crítico (con un tope). Llevas 2.')
@@ -6837,7 +6840,7 @@ const PUD={p399:['🪙','Paquete de monedas: le llegaron 2,500 monedas para gast
  bx1:['📈','Impulso de XP: gana el doble de experiencia durante 1 día.'],bx7:['📈','Impulso de XP: gana el doble de experiencia durante 7 días.'],
  vip:['👑','VIP por 30 días: comodidad y estilo (más energía, estela VIP, etc.). No le da más daño.'],
  apoyo1:['💛','Apoyo al creador (donación chica): sale en el cartel de Benefactores de la plaza con el título 💎 Benefactor.'],apoyo5:['💛','Apoyo al creador (donación mediana): sale en el cartel de Benefactores de la plaza con el título 💎 Benefactor.'],apoyo10:['💛','Apoyo al creador (donación grande): sale en el cartel de Benefactores de la plaza con el título 💎 Benefactor.'],
- casa_xl:['🏰','Mansión permanente: su casa pasa a 12×14 cuadros (casi el doble) para siempre, hasta 80 muebles.'],taller:['🔨','Taller permanente: Muñeco de entrenamiento, Yunque y Mesa de alquimia en su casa para siempre (con monedas solo duran 30 días).'],
+ casa_xl:['🏰','Mansión permanente: su casa pasa a 12×14 cuadros (casi el doble) para siempre, hasta 80 muebles.'],taller:['🔨','Taller permanente: Muñeco de entrenamiento, Yunque, Mesa de alquimia, Vitrina de armas y Estante de pociones en su casa para siempre (con monedas solo duran 30 días).'],
  dlc_noche:['🌙','Expansión de terror Turno de Noche: zona extra con sus armas exclusivas (Linterna sagrada, Bisturí maldito…), que sirven en todo el juego.'],dlc_noche_p:['🌙','Expansión Turno de Noche con precio de pase: zona de terror extra con armas exclusivas que sirven en todo el juego.'],
  en20:['⚡','20 cargas de energía extra para entrar a mazmorras.'],en25:['⚡','40 cargas de energía extra para entrar a mazmorras.'],en60:['⚡','100 cargas de energía extra para entrar a mazmorras.'],dg30:['⏱️','30 minutos de mazmorras sin gastar energía.']};
 const PUIMG={};
@@ -7807,7 +7810,7 @@ function hdHouse(c,h){const own=PL[h.id],mine=S.plot===h.id,b=h.bar|0,L=LIGHT,ni
  if(typeof fires!=='undefined'&&fires&&fires.some(f=>f.h===h&&f.hp>0))return;
  if(mine)label(c,'🏠 TU CASA',h.x+h.w/2,h.y-20,13,'rgba(255,93,93,.95)');else if(own)label(c,own.name,h.x+h.w/2,h.y-20,12);
  else{c.fillStyle='#fff6d0';rr(c,h.x+h.w-34,h.y+h.h-2,32,16,4);c.fill();c.fillStyle='#1c1328';c.font='800 9px Poppins,sans-serif';c.textAlign='center';c.fillText('LIBRE',h.x+h.w-18,h.y+h.h+9)}}
-const SHOPX={panaderia:['🥖','🥐','🍞'],gym:['🏋️','🥊','🏃'],pizzeria:['🍕','🥤','🍕'],kiosko:['📰','🍬','🧃'],shop:['👕','🎩','👟'],joyeria:['💍','💎','👑'],armory:['🗡️','🛡️','🏹'],retos:['🕹️','🎮','👾'],hospital:['💊','🩺','❤️'],lab:['🧪','⚗️','🔬'],comisaria:['🚓','👮','📋'],bomberos:['🚒','🧯','🔥'],empleo:['💼','📋','✏️'],dungeon:['⚔️','💀','🗝️'],vote:['🗳️','📢','⭐']};
+const SHOPX={panaderia:['🥖','🥐','🍞'],gym:['🏋️','🥊','🏃'],pizzeria:['🍕','🥤','🍕'],kiosko:['📰','🍬','🧃'],shop:['👕','🎩','👟'],botica:['❤️','🧪','⚗️'],herreria:['🔨','⚒️','🛡️'],joyeria:['💍','💎','👑'],armory:['🗡️','🛡️','🏹'],retos:['🕹️','🎮','👾'],hospital:['💊','🩺','❤️'],lab:['🧪','⚗️','🔬'],comisaria:['🚓','👮','📋'],bomberos:['🚒','🧯','🔥'],empleo:['💼','📋','✏️'],dungeon:['⚔️','💀','🗝️'],vote:['🗳️','📢','⭐']};
 function hdBld(c,b){if(b.board||b.k==='guarida')return false;const night=LIGHT<=.55;shd(c,b.x,b.y,b.w,b.h,10);
  c.fillStyle=b.c;rr(c,b.x,b.y,b.w,b.h,10);c.fill();c.save();c.beginPath();rr(c,b.x,b.y,b.w,b.h,10);c.clip();c.fillStyle='rgba(255,255,255,.07)';for(let x=b.x+8;x<b.x+b.w;x+=16)c.fillRect(x,b.y+30,2,b.h);c.fillStyle='rgba(0,0,0,.1)';c.fillRect(b.x+b.w*.68,b.y,b.w*.32,b.h);c.restore();
  // cornisa y techo
@@ -10196,7 +10199,8 @@ NEWS.unshift(['2026-12-03','🧹 Ciudad más simple (parte 2)',['Para que el jue
 // ---------- pantallas con pestañas (Mi equipo, Misiones, Mochila, Gente, Temporada, Recolectar) ----------
 // cada pestaña abre la pantalla de siempre y arriba se le pone una fila de pestañas; si la pantalla se vuelve a dibujar sola, la fila vuelve a salir
 const TGS={
- equipo:()=>[['eq','🎽 Equipar',()=>openEquip()],['up','✨ Mejorar',()=>openUpgrades()],['cr','⚒️ Craftear',()=>{if(!lockGo('taller'))openCraft('w')}],['buy','🛒 Comprar',()=>openArmory()]],
+ equipo:()=>[['eq','🎽 Equipar',()=>openEquip()],['up','✨ Mejorar',()=>whereGo('up')],['cr','⚒️ Craftear',()=>whereGo('cr')],['buy','🛒 Comprar',()=>whereGo('buy')]],
+ herr:()=>[['up','✨ Mejorar',()=>openUpgrades()],['cr','⚒️ Craftear',()=>{if(!lockGo('taller'))openCraft('w')}]],
  mis:()=>[...(tutOn()?[['novato','🧭 Novato',()=>openTutPath()]]:[]),['misiones','📋 Misiones',()=>openMissions()],['diario','🎁 Diario',()=>openDaily()]],
  bag:()=>[['mochila','🎒 Mochila',()=>openBag()],['inv','👕 Mis cosas',()=>openInv()]],
  gente:()=>[['online','🟢 Conectados',()=>openOnline()],['amigos','⭐ Amigos',()=>openFriends()]],
@@ -10224,8 +10228,8 @@ function openUpgrades(){const r=rp(),ws=(r.weaps||[]).filter(k=>WEAP[k]),as=(r.a
  const wr=ws.map(k=>{const lv=upLv(k),w=WEAP[k];if(lv>=10)return row('w',k,'',w[0],10,'¡Al máximo!',null,0,0,1);const U=upCostW(lv),lk=r.lvl<U.lv?U.lv:0;return row('w',k,'',w[0],lv,'⚔️ Daño '+Math.round(w[2]*upMulW(lv))+' → '+Math.round(w[2]*upMulW(lv+1)),U.req,U.c,lk,0)}).join('');
  const ar=as.map(k=>{const lv=armUp(k),a=ARMR[k];if(lv>=10)return row('a',k,'',a[0],10,'¡Al máximo!',null,0,0,1);const U=upCostA(k,lv),c=Math.round(U.c*(hy?1:YUNQ_X)),lk=r.lvl<U.lv?U.lv:0;return row('a',k,'',a[0],lv,'🛡️ Defensa '+Math.round(a[2]*2.2*upMulA(lv))+'% → '+Math.round(a[2]*2.2*upMulA(lv+1))+'%',U.req,c,lk,0)}).join('');
  open('<span class="tag">🛡️ MI EQUIPO</span><h2 style="margin-top:8px">Mejorar</h2><p class="soft">Tienes <b>'+S.coins.toLocaleString('es-MX')+'</b> monedas. De +1 a +5 sube mucho; de +6 a +10 (mejora maestra) pide nivel alto y 🔶 Piedra de forja.</p>'
-  +'<div class="lbl">⚔️ Armas</div><div class="rk">'+(wr||'<p class="soft">No tienes armas todavía. Cómpralas en 🛒 Comprar o hazlas en ⚒️ Craftear.</p>')+'</div>'
-  +'<div class="lbl">🛡️ Armaduras</div>'+(as.length?'<p class="soft" style="font-size:12px">'+(hy?'🔨 Tienes Yunque: precio normal.':'🔨 Con el Yunque de forja en tu casa (Mi casa → Muebles) cuestan 33% menos monedas.')+'</p>':'')+'<div class="rk">'+(ar||'<p class="soft">No tienes armaduras todavía. Cómpralas en 🛒 Comprar o hazlas en ⚒️ Craftear.</p>')+'</div>');
+  +'<div class="lbl">⚔️ Armas</div><div class="rk">'+(wr||'<p class="soft">No tienes armas todavía. Cómpralas en la 🗡️ Armería o hazlas en ⚒️ Craftear.</p>')+'</div>'
+  +'<div class="lbl">🛡️ Armaduras</div>'+(as.length?'<p class="soft" style="font-size:12px">'+(hy?'🔨 Tienes Yunque: precio normal.':'🔨 Con el Yunque de forja en tu casa (Mi casa → Muebles) cuestan 33% menos monedas.')+'</p>':'')+'<div class="rk">'+(ar||'<p class="soft">No tienes armaduras todavía. Cómpralas en la 🗡️ Armería o hazlas en ⚒️ Craftear.</p>')+'</div>');
  SH.querySelectorAll('canvas[data-uw]').forEach(c=>drawWIcon(c.getContext('2d'),c.dataset.uw,40,44,1.27));
  SH.querySelectorAll('canvas[data-ua]').forEach(c=>drawAIcon(c.getContext('2d'),c.dataset.ua,40,42,1.9));
  SH.querySelectorAll('[data-up]').forEach(b=>b.onclick=async()=>{if(b.disabled)return;b.disabled=true;const [kind,k]=b.dataset.up.split(':');
@@ -10419,17 +10423,20 @@ function gift189(k){try{const g=PG(),x3=Object.assign({},g.x3||{}),gf=Object.ass
     for(let i=0;i<6;i++){if(await saveKeys(KS))break;await zz(5000)}}}catch(_){}scheduleSave()})();
   setTimeout(()=>toast('🎁 Hosias te regaló: 🗡️ Espada de novato y 🛡️ Pechera de novato (ya las traes puestas)'),1200)}
  else if(k==='shop'){earnR(100,1);hud();coin();scheduleSave();setTimeout(()=>toast('🎁 Hosias te regaló 100 monedas para tu primera skin o accesorio'),1200)}
- else if(k==='hosp'){const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+3;S.loot=L;scheduleSave();setTimeout(()=>toast('🎁 Hosias te regaló 3 ❤️ Pociones de vida (úsalas dentro de la mazmorra)'),1200)}
+ else if(k==='hosp'||k==='bot'){const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+3;S.loot=L;scheduleSave();setTimeout(()=>toast('🎁 Hosias te regaló 3 ❤️ Pociones de vida (úsalas dentro de la mazmorra con el botón 🧪)'),1200)}
+ else if(k==='herr'){const q=rp(),w=(q.weaps||[]).includes('g_novato')?'g_novato':q.weap;if(w&&WEAP[w]&&!upLv(w)){S.up=Object.assign({},S.up||{},{[w]:1})}scheduleSave();setTimeout(()=>toast('🎁 Hosias te pagó tu primera mejora: '+(WEAP[w]?WEAP[w][0]:'tu arma')+' +1 ✨'),1200)}
  return true}catch(e){return false}}
 const T189={
  t_arm:{id:'t_arm',ic:'🗡️',t:'Visita la Armería',h:'Sigue la flecha dorada hasta la Armería. Hosias te tiene un regalo.',chk:()=>!!G189().arm||(near189('armory')&&gift189('arm')),tg:()=>bdoor('armory'),xp:120,c:0},
- t_shop:{id:'t_shop',ic:'🛍️',t:'Visita la Tienda',h:'Sigue la flecha dorada hasta la Tienda (ropa, accesorios y skins).',chk:()=>!!G189().shop||(near189('shop')&&gift189('shop')),tg:()=>bdoor('shop'),xp:120,c:0},
+ t_herr:{id:'t_herr',ic:'🔨',t:'Visita la Herrería',h:'Sigue la flecha dorada hasta la Herrería: ahí mejoras y crafteas.',chk:()=>!!G189().herr||(near189('herreria')&&gift189('herr')),tg:()=>bdoor('herreria'),xp:120,c:0},
+ t_bot:{id:'t_bot',ic:'⚗️',t:'Visita la Botica',h:'Sigue la flecha dorada hasta la Botica: ahí compras pociones.',chk:()=>!!G189().bot||(near189('botica')&&gift189('bot')),tg:()=>bdoor('botica'),xp:120,c:0},
+ t_shop:{id:'t_shop',ic:'👕',t:'Visita la Tienda de ropa',h:'Sigue la flecha dorada hasta la Tienda de ropa (accesorios y skins).',chk:()=>!!G189().shop||(near189('shop')&&gift189('shop')),tg:()=>bdoor('shop'),xp:120,c:0},
  t_hosp:{id:'t_hosp',ic:'🏥',t:'Visita el Hospital',h:'Sigue la flecha dorada hasta el Hospital.',chk:()=>!!G189().hosp||(near189('hospital')&&gift189('hosp')),tg:()=>bdoor('hospital'),xp:150,c:0},
  t_nv5:{id:'t_nv5',ic:'⭐',t:'Llega a nivel 5',h:'Juega las Cloacas otra vez: ▶️ Jugar → Mazmorras. Cada pelea te da experiencia.',chk:()=>rp().lvl>=5,xp:300,c:150}};
-const T188={id:'daga',ic:'🗡️',t:'Compra tu primera arma: la Daga',h:'Toca 🛡️ Equipo → 🛒 Comprar → Daga. Pega más rápido que la escoba.',chk:()=>(rp().weaps||[]).length>1,xp:150,c:60};
+const T188={id:'daga',ic:'🗡️',t:'Compra tu primera arma: la Daga',h:'Ve a la 🗡️ Armería (sigue la flecha) y compra la Daga. Pega más rápido que la escoba.',chk:()=>(rp().weaps||[]).length>1,xp:150,c:60};
 (()=>{let done=0;const ap=()=>{try{if(done||!registered||!S||!S.pg)return;const g=PG();if(!g.tut)tutStart();const t=g.tut;if(!t)return;const x3=g.x3||{};
   if(!x3.to2&&!t.done&&(t.s|0)<=1&&!bzHas('cloaca')&&rp().lvl<3){g.x3=Object.assign({},x3,{to2:1,to:1});scheduleSave()}
-  if((g.x3||{}).to2){const want=['reina','t_arm','t_shop','t_hosp','puntos','t_nv5'];const by=id=>T189[id]||TUTS.find(x=>x.id===id);
+  if((g.x3||{}).to2){const want=['reina','t_arm','t_herr','t_bot','t_shop','puntos','t_nv5'];const by=id=>T189[id]||TUTS.find(x=>x.id===id);
    const head=want.map(by).filter(Boolean),rest=[];const cur=TUTS[(t.s|0)];TUTS.splice(0,TUTS.length,...head,...rest);
    if(cur&&!t.done){const i=TUTS.findIndex(x=>x.id===cur.id);if(i>=0&&i!==(t.s|0)){g.tut={s:i};scheduleSave()}}}
   done=1}catch(e){}};
@@ -10437,7 +10444,7 @@ const T188={id:'daga',ic:'🗡️',t:'Compra tu primera arma: la Daga',h:'Toca �
 // v190: el orden del Camino del novato se aplica JUSTO antes de cada revisión (antes se aplicaba ~1 s después de cargar
 // y, mientras, el juego revisaba el paso guardado con la lista vieja: al recargar regalaba "Entra a tu casa" y se saltaba pasos)
 function tutOrd190(){try{if(!registered||!S||!S.pg)return;const g=PG(),t=g.tut;if(!t||t.done)return;const x3=g.x3||{};
- if(x3.to2){const want=['reina','t_arm','t_shop','t_hosp','puntos','t_nv5'];
+ if(x3.to2){const want=['reina','t_arm','t_herr','t_bot','t_shop','puntos','t_nv5'];
   if(TUTS.length!==want.length||TUTS.some((x,i)=>x.id!==want[i])){const by=id=>T189[id]||TUTS.find(x=>x.id===id);const L=want.map(by).filter(Boolean);if(L.length===want.length)TUTS.splice(0,TUTS.length,...L)}}
  else if(x3.to){const iR=TUTS.findIndex(x=>x.id==='reina');if(iR>1&&TUTS[0]&&TUTS[0].id==='mover'){const [r]=TUTS.splice(iR,1);TUTS.splice(1,0,r)}}}catch(e){}}
 {const _ts=tutStart;tutStart=function(){const r=_ts.apply(this,arguments);tutOrd190();return r}}
@@ -10448,9 +10455,9 @@ function tutOrd190(){try{if(!registered||!S||!S.pg)return;const g=PG(),t=g.tut;i
  setInterval(async()=>{try{if(busy||!registered||!uid||!S||!S.pg||(SV&&SV.fresh))return;const g=PG();if(!g.tut)return;const k=key();
   if(!sent){sent=k;return}if(k===sent)return;busy=1;try{if(await saveKeys(['pg']))sent=k}finally{busy=0}}catch(e){busy=0}},2500)}
 // lo que dice Hosias en cada paso
-const SAY189={t_arm:'Te enseño la ciudad. Primero la 🗡️ Armería: ahí compras armas y armaduras. ¡Sigue la flecha dorada, te tengo un regalo!',t_shop:'Ahora la 🛍️ Tienda: ropa, accesorios y skins para tu personaje. Sigue la flecha, ahí también hay regalo.',t_hosp:'Último lugar: el 🏥 Hospital. Ahí revives a tus acompañantes. Te voy a dar pociones para las peleas.',t_nv5:'¡Ya conoces lo importante! Ahora hazte fuerte: juega las Cloacas hasta llegar a nivel 5 (▶️ Jugar → Mazmorras).'};
+const SAY189={t_arm:'Te enseño la ciudad. Primero la 🗡️ Armería: ahí compras armas y armaduras. ¡Sigue la flecha dorada, te tengo un regalo!',t_herr:'Ahora la 🔨 Herrería, aquí al lado: ahí mejoras tu espada y crafteas. Te pago tu primera mejora.',t_bot:'Esta es la ⚗️ Botica: pociones para no morir en las peleas. Te regalo 3.',t_shop:'Último lugar: la 👕 Tienda de ropa, para que tu personaje se vea único. Ahí te doy 100 monedas.',t_hosp:'Último lugar: el 🏥 Hospital. Ahí revives a tus acompañantes. Te voy a dar pociones para las peleas.',t_nv5:'¡Ya conoces lo importante! Ahora hazte fuerte: juega las Cloacas hasta llegar a nivel 5 (▶️ Jugar → Mazmorras).'};
 const SAY188={mover:'¡Bienvenido! Arrastra el dedo para caminar.',reina:'Algo vive en las Cloacas y asusta a todos. Toca ▶️ Jugar → Mazmorras → Cloacas y vence a la Rata Reina.',
- daga:'¡Ya tienes monedas! Cómprate una Daga: toca 🛡️ Equipo → 🛒 Comprar.',puntos:'Subiste de nivel 💪 Reparte tus puntos ⭐ para ser más fuerte: ▶️ Jugar → Mazmorras → ⭐ Puntos.',
+ daga:'¡Ya tienes monedas! Cómprate una Daga en la 🗡️ Armería. Sigue la flecha.',puntos:'Subiste de nivel 💪 Reparte tus puntos ⭐ para ser más fuerte: ▶️ Jugar → Mazmorras → ⭐ Puntos.',
  hosias:'Ven a la plaza, quiero contarte algo importante. Sigue la flecha dorada.',abuelo:'Habla con el Abuelo, él sabe qué es el Vacío. Sigue la flecha dorada.'};
 const cIdx=()=>DUNG.findIndex(d=>d.id==='cloaca');
 // qué hay que tocar en cada paso (lo primero que se vea en pantalla)
@@ -10552,10 +10559,10 @@ try{const t=TUTS.find(x=>x.id==='casa');if(t){const c=t.chk;t.chk=()=>c()||(!isS
 // al terminar el tutorial (nivel 5): aviso grande y Hosias te espera en la plaza para empezar la historia
 setInterval(()=>{try{if(!coachNew()||tutOn()||mode!=='city'||DG||M.classList.contains('on'))return;const g=PG();if((g.x3||{}).hv)return;if(styI('vacio')>=1||qOf('vacio')){g.x3=Object.assign({},g.x3||{},{hv:1});scheduleSave();return}
  g.x3=Object.assign({},g.x3||{},{hv:1});scheduleSave();
- open('<div style="text-align:center"><canvas id="hv-h" width="200" height="200" style="width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a2a55,#1c1328)"></canvas><h2 style="margin:6px 0">¡Ya eres nivel '+rp().lvl+'! 🎉</h2><p style="font-size:15px"><b>Hosias:</b> Ya sabes pelear y ya conoces la ciudad. Ahora viene lo importante: algo llamado <b>el Vacío</b> se está tragando el mundo… y necesito tu ayuda.</p><p class="soft" style="font-size:13px">En la historia habrá jefes difíciles. Si uno te gana, junta poder: mejora tu arma en Equipo, compra armadura en la Armería y sube de nivel en las mazmorras.</p></div><button class="btn" id="hv-go" style="width:100%;font-size:17px;min-height:54px">🌀 Empezar la historia</button>');
+ open('<div style="text-align:center"><canvas id="hv-h" width="200" height="200" style="width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a2a55,#1c1328)"></canvas><h2 style="margin:6px 0">¡Ya eres nivel '+rp().lvl+'! 🎉</h2><p style="font-size:15px"><b>Hosias:</b> Ya sabes pelear y ya conoces la ciudad. Ahora viene lo importante: algo llamado <b>el Vacío</b> se está tragando el mundo… y necesito tu ayuda.</p><p class="soft" style="font-size:13px">En la historia habrá jefes difíciles. Si uno te gana, junta poder: mejora tu arma en la Herrería, compra armadura en la Armería y sube de nivel en las mazmorras.</p></div><button class="btn" id="hv-go" style="width:100%;font-size:17px;min-height:54px">🌀 Empezar la historia</button>');
  try{hosiasFace($('#hv-h'))}catch(e){}$('#hv-go').onclick=()=>{close();try{const n=vnPos('hosias');if(n)taxi([n.x,n.y-40])}catch(_){}}}catch(e){}},3000);
 NEWS.unshift(['2026-12-03','🎁 Recorrido con regalos',['Los nuevos recorren la ciudad con Hosias: en la Armería les regala una Espada y una Pechera de novato, en la Tienda 100 monedas y en el Hospital 3 pociones.','El tutorial termina al llegar a nivel 5 y te manda directo a la historia del Vacío.']]);
-{const _ge189=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge189(tab,R,lootN);if(tab==='inicio')h=R('🗺️','Recorrido con Hosias','Después de tu primera pelea, Hosias te lleva a la Armería (regalo: Espada y Pechera de novato), la Tienda (100 monedas) y el Hospital (3 pociones). Al llegar a nivel 5 empieza la historia del Vacío.')+h;return h}}
+{const _ge189=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge189(tab,R,lootN);if(tab==='inicio')h=R('🗺️','Recorrido con Hosias','Después de tu primera pelea, Hosias te lleva a la Armería (regalo: Espada y Pechera de novato), la Herrería (tu primera mejora gratis), la Botica (3 pociones) y la Tienda de ropa (100 monedas). Al llegar a nivel 5 empieza la historia del Vacío.')+h;return h}}
 // Atajos SOLO para pruebas (carpeta /prueba/, ?dbg=1 y apodo zzprueba…): Shift+K mata bichos, Shift+X da 300 XP, Shift+A/T/H te lleva a la puerta de Armería/Tienda/Hospital
 try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search))addEventListener('keydown',ev=>{try{if(!ev.shiftKey||!/^zzprueba/.test((S&&S.name)||''))return;const k=(ev.key||'').toLowerCase();
  if(k==='k'&&typeof DG!=='undefined'&&DG&&DG.en){DG.en.forEach(e=>{e.hp=0})}
@@ -10569,3 +10576,59 @@ try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.searc
   if(lastWrite&&lastWrite!==lw){lw=lastWrite;n++;L('guardado#'+n+' tut '+JSON.stringify(PG().tut||null))}}catch(_){}},1000)}
  {const _rs=rescueSave;rescueSave=async function(f,q){L('rescate…');const r=await _rs.apply(this,arguments);L('rescate fin err='+(window.__saveErr||'-'));return r}}
 }}catch(e){}
+// ===================== v191: edificios de la ciudad y la casa como base (estilo Tibia) =====================
+// Armería = comprar armas, armaduras y poderes · Herrería = mejorar y craftear · Botica = pociones · Tienda de ropa = ropa y skins.
+// Mi equipo se queda para EQUIPAR; lo demás te lleva al edificio (o lo abres desde tu casa si tienes el mueble).
+const BOT=[['p_vida',50,1],['p_vel',90,3],['p_fuerza',100,5],['p_escudo',120,8],['p_suerte',160,10]];
+const BOTMAX=30;
+function openBotica(from){const L=S.loot||{},lv=rp().lvl;
+ const rows=BOT.map(([k,c,ml])=>{const P0=POT[k],nm=LOOT[k]?LOOT[k][0]:k,hv=L[k]|0,lk=lv<ml,full=hv>=BOTMAX;
+  return '<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center"><span style="font-size:26px">'+P0[0]+'</span><span><b>'+esc(nm)+'</b><div class="soft" style="font-size:12px">'+P0[1]+' · tienes '+hv+'</div><div style="font-size:12px;color:'+(S.coins>=c?'var(--gold)':'var(--coral)')+'">'+c+' 🪙 c/u</div></span>'
+   +(lk?'<span class="soft" style="font-size:12px">Nivel '+ml+'</span>':'<span style="display:flex;gap:4px"><button class="btn alt" data-bp="'+k+'" data-n="1" style="padding:6px 10px"'+(full||S.coins<c?' disabled':'')+'>×1</button><button class="btn" data-bp="'+k+'" data-n="5" style="padding:6px 10px"'+(hv+5>BOTMAX||S.coins<c*5?' disabled':'')+'>×5</button></span>')+'</div>'}).join('');
+ open('<span class="tag">⚗️ BOTICA'+(from==='casa'?' · DESDE TU CASA':'')+'</span><h2 style="margin-top:8px">Pociones</h2><p class="soft">Tienes <b>'+S.coins.toLocaleString('es-MX')+'</b> monedas. Las pociones se usan dentro de la mazmorra con el botón 🧪. Máximo '+BOTMAX+' de cada una.</p><div class="rk">'+rows+'</div>'
+  +'<p class="soft" style="font-size:12px">💡 También puedes prepararlas con materiales en la 🔨 Herrería (⚒️ Craftear → 🧪 Pociones) o con la Mesa de alquimia de tu casa.</p>'+(from==='casa'?'<button class="btn alt" id="bt-bk" style="width:100%">🏠 Volver a mi casa</button>':''));
+ if($('#bt-bk'))$('#bt-bk').onclick=()=>openHouse(uid,S.name);
+ SH.querySelectorAll('[data-bp]').forEach(b=>b.onclick=async()=>{if(b.disabled)return;b.disabled=true;const k=b.dataset.bp,n=+b.dataset.n||1,it=BOT.find(x=>x[0]===k);if(!it)return;
+  if(((S.loot||{})[k]|0)+n>BOTMAX){toast('Ya tienes muchas de esa poción');return}
+  buy.sp='botica';const ok=await buy(it[1]*n,()=>{const Lo=Object.assign({},S.loot||{});Lo[k]=(Lo[k]|0)+n;S.loot=Lo},'⚗️ ¡Compraste '+n+' '+(LOOT[k]?LOOT[k][0]:k)+'!');openBotica(from)})}
+function openHerreria(from){openGroup('herr',tgLast('herr')||'up');try{const t=SH.querySelector('.tag');if(t&&from==='casa')t.textContent='🔨 YUNQUE DE TU CASA';else if(t)t.textContent='🔨 HERRERÍA'}catch(e){}}
+// a dónde ir para cada cosa
+const WHERE={up:['herreria','🔨','Herrería','Mejorar armas y armaduras (+1 a +10)','yunque',()=>openHerreria(),()=>openHerreria('casa')],
+ cr:['herreria','🔨','Herrería','Craftear armas, armaduras y pociones','yunque',()=>{openHerreria();openGroup('herr','cr')},()=>{openHerreria('casa');openGroup('herr','cr')}],
+ buy:['armory','🗡️','Armería','Comprar armas, armaduras y poderes','vitrina',()=>openArmory(),()=>openArmory()],
+ pot:['botica','⚗️','Botica','Comprar pociones','estpoc',()=>openBotica(),()=>openBotica('casa')],
+ ropa:['shop','👕','Tienda de ropa','Ropa, accesorios, skins y estelas',null,()=>openShop('acc'),null]};
+const inMainCity=()=>mode==='city'&&!DG&&P.x<50000;
+const nearB=k=>{try{const d=bdoor(k);return inMainCity()&&d&&Math.hypot(P.x-d[0],P.y-d[1])<170}catch(e){return false}};
+function whereTaxi(t){const w=WHERE[t];if(!w)return;if(!inMainCity()){toast('🚌 Primero regresa a la ciudad');return}close();const d=bdoor(w[0]);if(d)taxi(d);setTimeout(()=>{try{w[5]()}catch(e){}},350)}
+function whereGo(t){const w=WHERE[t];if(!w)return;
+ if(nearB(w[0])){w[5]();return}
+ if(w[4]&&hasFurn(w[4])&&houseOwner===uid&&M.classList.contains('on')&&SH.querySelector('#room,#hu-bk,#ch-back')){w[6]();return}
+ openWhere(t)}
+function openWhere(t){const L=['buy','up','pot','ropa'];const hv=k=>WHERE[k][4]&&hasFurn(WHERE[k][4]);
+ open('<span class="tag">🏙️ TIENDAS DE LA CIUDAD</span><h2 style="margin-top:8px">¿A dónde vas?</h2><p class="soft">Cada cosa se compra en su edificio. Toca 🚕 y llegas al momento.</p><div class="rk">'
+  +L.map(k=>{const w=WHERE[k];return '<div class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;align-items:center'+(k===t?';border:2px solid var(--gold);border-radius:12px':'')+'"><span style="font-size:26px">'+w[1]+'</span><span><b>'+w[2]+'</b><div class="soft" style="font-size:12px">'+w[3]+'</div>'+(hv(k)?'<div style="font-size:12px;color:var(--mint)">🏠 También desde tu casa</div>':'')+'</span><button class="btn" data-wh="'+k+'" style="min-height:40px;padding:2px 12px">🚕 Ir</button></div>'}).join('')
+  +'</div><div class="lbl">🏠 Tu casa como base</div><p class="soft" style="font-size:13px">Con el 🔨 Yunque, la 🗡️ Vitrina de armas y el ⚗️ Estante de pociones (Mi casa → Muebles) haces todo eso sin salir de casa.</p>'
+  +'<button class="btn" id="wh-m" style="width:100%;background:linear-gradient(90deg,#ffc94d,#ff8a3d);color:#1c1328">💎 Monedas, energía y paquetes</button>');
+ SH.querySelectorAll('[data-wh]').forEach(b=>b.onclick=()=>whereTaxi(b.dataset.wh));$('#wh-m').onclick=()=>openShop('monedas')}
+// barra de abajo: "Tienda" ahora abre el directorio de tiendas (monedas y paquetes a un toque)
+setInterval(()=>{try{const b=document.querySelector('#nav button[data-go="shop"]');if(b){b.dataset.go='tiendas';const tn=[...b.childNodes].find(n=>n.nodeType===3);if(tn)tn.textContent='Tiendas'}}catch(e){}},700);
+{const _g191=go;go=function(k){if(k==='tiendas'){if(nearB('shop')){openShop('acc');return}openWhere(null);return}if(k==='botica'){openBotica();return}if(k==='herreria'){openHerreria();return}
+ if(k==='shop'){openShop('acc');return}return _g191(k)}}
+// la Tienda de ropa abre en ropa; sus pestañas de combate te mandan a la Armería
+{const _os191=openShop;openShop=function(tab){if(tab==='armas'||tab==='poderes'){whereGo('buy');return}const r=_os191.apply(this,arguments);try{const h=SH.querySelector('h2');if(h&&h.textContent==='Tienda')h.textContent='👕 Tienda de ropa';SH.querySelectorAll('#stab [data-t="armas"]').forEach(x=>x.remove())}catch(e){}return r}}
+// la cama ahora también da +10% de XP por 30 min
+{const _ax191=addXP;addXP=function(n,quiet){try{if(Date.now()-(XH().sb||0)<BUFT)n=Math.round(n*1.10)}catch(e){}return _ax191(n,quiet)}}
+// dibujo de los muebles nuevos
+Object.assign(FURNX2,{
+ vitrina:(g,x,y,w,h,t)=>{g.fillStyle='#4a3a2a';rr(g,x+6,y+10,w-12,h-14,8);g.fill();g.fillStyle='rgba(170,220,255,.35)';rr(g,x+12,y+16,w-24,h-28,5);g.fill();
+  const sw=[['#c8d0dc',0],['#ffc94d',1],['#9fb3c8',2]];sw.forEach(([c,i])=>{const cx=x+28+i*(w-56)/2;g.strokeStyle=c;g.lineWidth=5;g.beginPath();g.moveTo(cx,y+h-20);g.lineTo(cx,y+24);g.stroke();g.fillStyle='#6b4a3a';g.fillRect(cx-8,y+h-30,16,4)});
+  g.fillStyle='rgba(255,255,255,.4)';g.fillRect(x+16,y+18,6,h-34)},
+ estpoc:(g,x,y,w,h,t)=>{g.fillStyle='#6b4a3a';rr(g,x+8,y+6,w-16,h-10,6);g.fill();g.fillStyle='#3a2a20';for(let i=0;i<3;i++)g.fillRect(x+12,y+22+i*18,w-24,3);
+  const cs=['#ff5d5d','#59a7ff','#5fe0b5','#ffc94d','#b37bff','#ff8a3d'];for(let i=0;i<6;i++){const cx=x+20+(i%3)*((w-40)/2),cy=y+19+Math.floor(i/3)*18;g.fillStyle=cs[i];g.beginPath();g.arc(cx,cy-5,5,0,7);g.fill();g.fillRect(cx-2,cy-13,4,4)}}});
+// baúl grande: +200 espacios para siempre (monedas)
+const BAULG=12000;
+{const _oc191=openChest;openChest=function(){_oc191.apply(this,arguments);try{if(!((PG().x3||{}).bg)){const b=document.createElement('button');b.className='btn alt';b.style.cssText='width:100%;margin-top:6px';b.textContent='📦 Baúl grande: +200 espacios para siempre · '+BAULG.toLocaleString('es-MX')+' 🪙';
+  b.onclick=async()=>{buy.sp='baulg';const ok=await buy(BAULG,()=>{const g=PG();g.x3=Object.assign({},g.x3||{},{bg:1})},'📦 ¡Tu baúl ahora tiene 400 espacios!');if(ok)openChest()};const bk=$('#ch-back');if(bk)bk.before(b)}}catch(e){}}}
+{const _ge191=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge191(tab,R,lootN);if(tab==='inicio'||tab==='armas')h=R('🏙️','Las tiendas de la ciudad','🗡️ Armería: armas, armaduras y poderes. 🔨 Herrería: mejorar (+1 a +10) y craftear. ⚗️ Botica: pociones. 👕 Tienda de ropa: accesorios y skins. Toca 🏙️ Tiendas (abajo) y con 🚕 llegas al momento. En 🛡️ Equipo solo equipas lo que ya tienes.')+R('🏠','Tu casa como base','Con muebles en tu casa ya no tienes que ir a la ciudad: 🔨 Yunque (mejorar y craftear, armaduras 33% más baratas), 🗡️ Vitrina de armas (comprar en la Armería), ⚗️ Estante de pociones (comprar en la Botica), 🛏️ Cama (+15% de vida y +10% de XP por 30 min, cada 8 h) y 📦 Baúl grande (+200 espacios). Con monedas duran 30 días; con el Taller permanente son para siempre. Se usan en Mi casa → 🏠 Tu casa te ayuda. La casa se abre al guardar tu cuenta y llegar a nivel 5.')+h;return h}}
+NEWS.unshift(['2026-12-03','🏙️ Tiendas en la ciudad y tu casa como base',['La Tienda del menú ahora son edificios: 🗡️ Armería (armas, armaduras y poderes), 🔨 Herrería nueva (mejorar y craftear), ⚗️ Botica nueva (pociones) y 👕 Tienda de ropa.','El botón 🏙️ Tiendas de abajo te lleva en taxi a cada una, y 💎 Monedas sigue a un toque.','Muebles nuevos para tu casa: 🗡️ Vitrina de armas y ⚗️ Estante de pociones. El 🔨 Yunque ahora abre toda la Herrería, la 🛏️ Cama también da +10% de XP y hay 📦 Baúl grande (+200 espacios).','Si tienes el Taller permanente, la Vitrina y el Estante también son tuyos para siempre. Nadie pierde nada de lo que ya tenía.','Los nuevos recorren las tiendas con Hosias y reciben un regalo en cada una.']]);
