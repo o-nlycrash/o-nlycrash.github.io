@@ -231,7 +231,9 @@ service cloud.firestore {
     }
     function quickOk(n, o, nr, orr, ak) {
       return (ak.hasOnly(['coins','cday','cearn','cov','crew','paidSeen','updated']) && economyOk(n, o, nr, nr, ak))
-        || passGearOk(n, o, nr, orr, ak) || compBuyOk(n, o, ak) || redBuyOk(n, o, ak);
+        || passGearOk(n, o, nr, orr, ak)
+        || (ak.hasOnly(['coins','cp','cpo','updated']) && compBuyOk(n, o, ak))
+        || (ak.hasOnly(['coins','rd','nets','updated']) && redBuyOk(n, o, ak));
     }
     // comprar redes (normales, súper, ultra o maestra) con monedas: camino corto, mismo motivo que los compañeros
     function redBuyOk(n, o, ak) {
