@@ -245,6 +245,77 @@ exports.traducir = onCall({ region: "us-central1", maxInstances: 5 }, async (req
   return out;
 });
 
+
+// ===================== COMPRAS CON MONEDAS (puerta única en el servidor) =====================
+// El juego pide "quiero esto" y el servidor revisa precio y monedas, cobra y entrega en un solo paso.
+// No tiene el límite de 1000 operaciones de las reglas y nunca deja compras a medias.
+// Solo se aceptan cambios de UNA compra: monedas + lo comprado (y lo que se equipa al comprarlo).
+const CP_PRICE = { conejo: 8000, perico: 12000, buho: 15000, zorro: 20000, lobo: 45000 };
+const VEH_PRICE = { patineta: 1500, bici: 4000, moto: 12000 };
+const isArr = Array.isArray;
+const grewOne = (n, o) => isArr(n) && isArr(o) && n.length === o.length + 1 && o.every((x, i) => n[i] === x);
+exports.comprar = onCall({ region: "us-central1", maxInstances: 20 }, async (req) => {
+  const uid = req.auth && req.auth.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "Inicia sesión");
+  const p = Math.floor(Number(req.data && req.data.p));
+  const d = (req.data && req.data.d) || {};
+  const ks = Object.keys(d);
+  const OK = ["cp", "cpo", "rd", "nets", "owned", "look", "furn", "veh", "vh"];
+  if (!(p > 0) || p > 200000 || !ks.length || ks.some((k) => !OK.includes(k))) throw new HttpsError("invalid-argument", "compra no válida");
+  const precios = (await db.doc("ciudad/precios").get()).data() || {};
+  const ref = db.doc("players/" + uid);
+  return db.runTransaction(async (t) => {
+    const snap = await t.get(ref);
+    if (!snap.exists) throw new HttpsError("not-found", "sin personaje");
+    const o = snap.data();
+    let need = 0, kind = "";
+    const set = {};
+    if ("cp" in d) {
+      const n = d.cp, it = isArr(n) ? n[n.length - 1] : null;
+      if (!grewOne(n, o.cp || []) || !(it in CP_PRICE) || n.length > 30) throw new HttpsError("failed-precondition", "compañero");
+      need = CP_PRICE[it]; kind = "cp"; set.cp = n;
+      if ("cpo" in d) { if (d.cpo !== "" && !n.includes(d.cpo)) throw new HttpsError("failed-precondition", "cpo"); set.cpo = d.cpo; }
+    } else if ("rd" in d || "nets" in d) {
+      const a = d.rd || o.rd || {}, b = o.rd || {};
+      if ("rd" in d && (typeof a !== "object" || Object.keys(a).some((k) => !["s", "u", "m"].includes(k)))) throw new HttpsError("failed-precondition", "redes");
+      const ds = (a.s | 0) - (b.s | 0), du = (a.u | 0) - (b.u | 0), dm = (a.m | 0) - (b.m | 0);
+      const dn = "nets" in d ? (d.nets | 0) - (o.nets | 0) : 0;
+      if (ds < 0 || du < 0 || dm < 0 || dn < 0 || dn > 50 || ds + du + dm > 40 || ds + du + dm + dn <= 0 || (a.m | 0) > 99) throw new HttpsError("failed-precondition", "redes");
+      need = ds * 22 + du * 54 + dm * 900 + dn * 9; kind = "redes";
+      if ("rd" in d) set.rd = { s: a.s | 0, u: a.u | 0, m: a.m | 0 };
+      if ("nets" in d) set.nets = d.nets | 0;
+    } else if ("owned" in d) {
+      const n = d.owned, it = isArr(n) ? n[n.length - 1] : null, pr = (precios.acc || {})[it];
+      if (!grewOne(n, o.owned || []) || !(pr > 0)) throw new HttpsError("failed-precondition", "accesorio");
+      need = pr; kind = "acc"; set.owned = n;
+      if ("look" in d) {
+        const L = d.look || {}, O = o.look || {};
+        const keys = new Set(Object.keys(L).concat(Object.keys(O)));
+        for (const k of keys) if (k !== "acc" && k !== "sk" && JSON.stringify(L[k]) !== JSON.stringify(O[k])) throw new HttpsError("failed-precondition", "look");
+        if (L.acc && L.acc !== "none" && !n.includes(L.acc)) throw new HttpsError("failed-precondition", "look");
+        if (L.sk && !n.includes(L.sk)) throw new HttpsError("failed-precondition", "look");
+        set.look = L;
+      }
+    } else if ("furn" in d) {
+      const n = d.furn, it = isArr(n) ? n[n.length - 1] : null, pr = (precios.f || {})[it];
+      if (!grewOne(n, o.furn || []) || !(pr > 0) || n.length > 400) throw new HttpsError("failed-precondition", "mueble");
+      need = pr; kind = "furn"; set.furn = n;
+    } else if ("veh" in d) {
+      const n = d.veh, it = isArr(n) ? n[n.length - 1] : null;
+      if (!grewOne(n, o.veh || []) || !(it in VEH_PRICE)) throw new HttpsError("failed-precondition", "vehículo");
+      need = VEH_PRICE[it]; kind = "veh"; set.veh = n;
+      if ("vh" in d) { if (!n.includes(d.vh)) throw new HttpsError("failed-precondition", "vh"); set.vh = d.vh; }
+    } else throw new HttpsError("invalid-argument", "compra no válida");
+    if (p < need) throw new HttpsError("failed-precondition", "precio");
+    const coins = o.coins | 0;
+    if (coins < p) throw new HttpsError("failed-precondition", "monedas");
+    set.coins = coins - p;
+    t.update(ref, set);
+    t.set(db.collection("comprasMon").doc(), { u: uid, k: kind, p, at: FieldValue.serverTimestamp() });
+    return { ok: true, coins: set.coins };
+  });
+});
+
 // ===================== VIGILANTE ANTITRAMPAS =====================
 // Revisa cada guardado de un jugador DESPUÉS de que se guarda (no frena ni rechaza guardados normales).
 // Si ve algo imposible jugando limpio, regresa ese dato a como estaba y deja un reporte para el creador.
