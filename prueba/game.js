@@ -1070,7 +1070,7 @@ const WEAP={escoba:['Palo de escoba',0,8,.45,62,'#c98b5a','m'],daga:['Daga',120,
  shuriken:['Shurikens',2400,9,.45,420,'#cfd8e3','r','shuriken'],ballesta:['Ballesta',3800,32,.95,600,'#6b4a3a','r','virote'],varita:['Varita mágica',6000,22,.50,480,'#b37bff','r','magia'],
  confeti:['Cañón de confeti',11000,40,1.1,460,'#ff4fd8','r','bomba'],trueno:['Bastón del trueno',18000,30,.55,560,'#7fe7ff','r','rayo']};
 const WDESC={kb:'empuja lejos',wide:'golpe muy ancho',burn:'quema',stun:'aturde a todos alrededor',piedra:'tiro rápido',bumeran:'regresa y atraviesa',flecha:'flecha precisa',shuriken:'3 estrellas a la vez',virote:'atraviesa 3 enemigos',magia:'persigue al enemigo',bomba:'explota en área',rayo:'atraviesa a todos'};
-const ARMR={ropa:['Ropa normal',0,0,'#59a7ff'],cuero:['Armadura de cuero',300,4,'#a8693f'],hierro:['Armadura de hierro',1500,9,'#b8c2cc'],oro:['Armadura de oro',5000,16,'#ffc94d'],diamante:['Armadura de diamante',14000,26,'#7fe7ff']};
+const ARMR={ropa:['Ropa normal',0,0,'#59a7ff'],cuero:['Armadura de cuero',300,4,'#a8693f'],hierro:['Armadura de hierro',1500,11,'#b8c2cc'],oro:['Armadura de oro',5000,19,'#ffc94d'],diamante:['Armadura de diamante',14000,28,'#7fe7ff']};
 const LOOT={cola:['Cola de rata',2],baba:['Baba verde',3],ala:['Ala de murciélago',5],hueso:['Hueso',6],hierro:['Mineral de hierro',10],engrane:['Engrane',15],oro:['Lingote de oro',25],ecto:['Ectoplasma',30],gema:['Gema',45],
  diente:['Diente de Rata Reina',80],nucleo:['Núcleo de gólem',160],maletin:['Maletín del Licenciado',320],craneo:['Cráneo del Rey Liche',600]};
 const EN={rata:{n:'Rata',hp:22,dmg:5,spd:115,r:18,col:'#8a7a8c',xp:6,drop:[['cola',.7]]},baba:{n:'Babosa',hp:38,dmg:7,spd:62,r:22,col:'#6fd06f',xp:8,drop:[['baba',.8]]},
@@ -10065,6 +10065,7 @@ NEWS.unshift(['2026-12-02','🛡️ Modo novato',['En tu primera visita a las Cl
 // v173: un círculo con radio negativo (por un instante de animación) tiraba error y podía trabar la pantalla
 try{for(const C of [window.CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D]){if(!C)continue;const P=C.prototype,_a=P.arc,_e=P.ellipse;P.arc=function(x,y,r,a,b,c){return _a.call(this,x,y,r>0?r:0,a,b,c)};if(_e)P.ellipse=function(x,y,rx,ry,ro,a,b,c){return _e.call(this,x,y,rx>0?rx:0,ry>0?ry:0,ro,a,b,c)}}}catch(e){}
 NEWS.unshift(['2026-12-02','🛒 Compras más seguras',['Las compras ahora solo suben lo que compraste: ya no fallan en cuentas grandes (compañeros y redes).','Si una compra falla, ya no te quedas con lo que no se pagó.','Mientras se guarda una compra no se puede lanzar la red.']]);
+NEWS.unshift(['2026-12-03','🛡️ Armaduras equilibradas',['Las armaduras de hierro, oro y diamante ahora protegen más: ya ninguna armadura más barata le gana a una más cara. Si ya tenías una, se mejoró sola.']]);
 NEWS.unshift(['2026-12-03','🐛 Vende tus bichos',['¿Muchos bichos repetidos? Ahora puedes venderlos: al Comprador te paga al instante según su rareza, o en el Mercado se los vendes a otros jugadores al precio que tú pongas.','Todo pasa por el servidor en un solo paso: nunca se pierde un bicho ni tus monedas.']]);
 NEWS.unshift(['2026-12-03','🛒 Compras directas',['Compañeros, redes, accesorios, muebles y vehículos ahora los cobra y entrega el servidor en un solo paso: ya no hay compras a medias.']]);
 /* ======================= v176: MEDIDOR DE LAG EN MAZMORRAS ======================= */
