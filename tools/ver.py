@@ -22,3 +22,8 @@ print("lvl", r.get("lvl"), "xp", r.get("xp"), "weap", r.get("weap"), "weaps", r.
 pg = F.get("pg") or {}
 print("tut", pg.get("tut"), "x2", pg.get("x2"), "x3", pg.get("x3"))
 print("keys", sorted(F.keys()))
+uid = d["name"].split("/")[-1]
+try:
+    vg = json.load(urllib.request.urlopen(urllib.request.Request(B + "/vigil/" + uid, headers=H)))
+    print("vigil", {a: v(b) for a, b in vg.get("fields", {}).items()})
+except Exception as e: print("vigil: nada", e)
