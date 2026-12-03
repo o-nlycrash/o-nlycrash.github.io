@@ -10256,7 +10256,7 @@ function openPlay(){const done=Math.min(styI('vacio'),ARCS.vacio.ch.length),tot=
   +'<div class="rk" style="border:2px solid #b37bff"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px"><span>🌀 Historia del Vacío</span><span>'+(done>=tot?'✅ ¡Terminada!':'cap. '+Math.min(done+1,tot)+' de '+tot)+'</span></div><div style="height:10px;border-radius:6px;background:rgba(255,255,255,.12);margin:6px 0 8px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(done/tot*100)+'%;background:linear-gradient(90deg,#8a5cff,#ff4fd8)"></i></div>'
   +'<div class="lbl" style="margin:0 0 4px">👉 Siguiente paso</div><div style="font-size:14px">'+step+'</div><button class="btn" id="pl-go" style="width:100%;margin-top:8px">Ir ahora</button></div>'
   +'<div class="items">'+B('dungeon','⚔️','Mazmorras','sube de nivel')+B('mis','📋','Misiones',dly?'🔴 '+dly+' para cobrar':'del día e historias')+B('trabajo','💼','Trabajo',S.job&&JOBS[S.job]?JOBS[S.job].n:'elige uno')+B('house','🏠','Mi casa','')+B('mundos','🌀','Mundos del Vacío','')+B('historias','💞','Historias','')+'</div>');
- $('#pl-go').onclick=()=>{close();try{if(tu){if(['puntos','t_nv5','reina','daga'].includes(tu.id)){go(tu.id==='daga'?'armory':'dungeon');return}if(tu.tg&&inMainCity()){const d=tu.tg();if(d){taxi(d);toast('🧭 '+tu.t);return}}toast('🧭 '+tu.h);return}if(q){qTrack(q.a);toast('📍 Sigue la flecha morada');return}if(ns&&!/nivel/.test(ns.t)){toast('🧭 Sigue la flecha morada');return}}catch(e){}go('dungeon')};
+ $('#pl-go').onclick=()=>{close();try{if(tu){if(['puntos','t_nv5','reina','daga'].includes(tu.id)){go(tu.id==='daga'?'armory':'dungeon');return}if(tu.tg&&inMainCity()){const d=tu.tg();if(d){taxi(d);toast('🧭 '+tu.t);return}}toast('🧭 '+tu.h);return}if(q){qTrack(q.a);if(qGo(q))return;toast('📍 Sigue la flecha morada');return}if(ns&&!/nivel/.test(ns.t)){toast('🧭 Sigue la flecha morada');return}}catch(e){}go('dungeon')};
  SH.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const k=b.dataset.pl;if(k==='mis')openGroup('mis',tgLast('mis')||'misiones');else go(k)})}
 
 // ---------- barra de abajo: Jugar · Equipo · Bichos · Tienda · Más ----------
@@ -10832,3 +10832,14 @@ setInterval(()=>{try{const b=$('#live-b');if(b){const e=$('#evb');let t=null;if(
  // en pantallas bajitas no se muestra, para que los botones sigan a la vista
  const fit=()=>{wrap.style.display=window.innerHeight<620?'none':''};fit();addEventListener('resize',fit);
 }catch(e){}})();
+
+// v195: "Ir ahora" de la historia te lleva de verdad: al jefe (abre la mazmorra), a los Mundos, o en taxi con quien tienes que hablar
+function qGo(q){try{const C=ARCS[q.a].ch[q.i],o=C&&C.obj;if(!o)return false;
+ const toNpc=id=>{if(!inMainCity())return false;const n=vnPos(id);if(!n)return false;taxi([n.x,n.y-20]);const v=VN(id);toast('🧭 Llegaste con '+(v?v.n:'el vecino'));return true};
+ if(q.ok||objDone(o))return toNpc(chGiver(q.a,q.i));
+ if(chNeed(q.a,q.i)){toast('🔒 '+chNeed(q.a,q.i));return true}
+ if(o.t==='boss'){const D=DUNG.find(x=>x.id===o.d);if(D){if(rp().lvl<(D.lvl||1)){toast('🔒 '+D.n+' se abre en el nivel '+D.lvl);return true}startRun(D);return true}}
+ if(o.t==='world'||o.t==='zone'){const w=WN(o.w);if(w&&w.c2){toast('🚌 '+(c2Why(w)||'Toma el camión para llegar'));return true}openWorlds();return true}
+ if(o.t==='mat'){const h=objHint(o);toast(h?h.replace(/^ · /,''):'🎒 Junta los materiales y regresa');return true}
+ if(o.t==='talk'&&o.npc){return toNpc(o.npc)}
+ return false}catch(e){return false}}
