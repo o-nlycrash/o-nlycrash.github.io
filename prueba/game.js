@@ -5494,7 +5494,10 @@ ACH.push(['cazabugs','Cazabugs','Reporta un bug grave que te premie @o_nlycrash'
  // v111: pantalla trabada = el juego dejó de dibujar más de 8 s con la pestaña visible
  let lf=performance.now(),hung=0,wdSus=0;const tk=()=>{lf=performance.now();requestAnimationFrame(tk)};requestAnimationFrame(tk);
  document.addEventListener('visibilitychange',()=>{lf=performance.now()});
- setInterval(()=>{const now=performance.now(),g=now-lf;if(document.visibilityState!=='visible'){lf=now;return}if(g>8000&&!hung){hung=1;rep('Pantalla trabada '+Math.round(g/1000)+' s','',(new Error('freeze')).stack)}else if(g<1000)hung=0;
+ let wdLast=performance.now();setInterval(()=>{const now=performance.now(),g=now-lf;
+  // v175: si este reloj (cada 4 s) también estuvo parado más de 1 minuto, el celular estaba bloqueado o la app en segundo plano: no es una pantalla trabada
+  const slept=now-wdLast>60000;wdLast=now;if(slept){lf=now;hung=0;return}
+  if(document.visibilityState!=='visible'){lf=now;return}if(g>8000&&!hung){hung=1;rep('Pantalla trabada '+Math.round(g/1000)+' s','',(new Error('freeze')).stack)}else if(g<1000)hung=0;
   // si el ciclo principal murió (por un error) pero la pantalla sigue viva: se reporta y se reinicia solo
   // (se revisa 2 veces seguidas: al volver de segundo plano el ciclo tarda un momento en arrancar y antes se lanzaba un segundo ciclo que duplicaba el trabajo y daba lag)
   if(g<1000&&now-last>6000){if(!wdSus){wdSus=1}else{wdSus=0;rep('El juego se congeló y se reinició solo ('+(DG?'mazmorra':mode)+')','',window.__lastErrStk||'');last=now;requestAnimationFrame(loop)}}else wdSus=0},4000);
