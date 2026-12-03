@@ -13,7 +13,7 @@ c = collections.Counter(); mins = collections.defaultdict(list)
 for d in docs:
     s = d.get("fields", {}).get("s", {}).get("mapValue", {}).get("fields", {})
     for k, v in s.items(): c[k] += 1; mins[k].append(int(next(iter(v.values()))))
-orden = ["n2","n3","n5","n7","n10","n15","n20","n30","k1","rr","w1","tb","b1","rz","jb","g"] + ["p%d" % i for i in range(1,14)] + ["a1","a5","a10","a20","a30","a60","d1","d2","d3","d7"]
+orden = ["l0","lg","c0","c1","c2","wv","wg","ws","d0","dd","dx","n2","n3","n5","n7","n10","n15","n20","n30","k1","rr","w1","tb","b1","rz","jb","g"] + ["p%d" % i for i in range(1,14)] + ["a1","a5","a10","a20","a30","a60","d1","d2","d3","d7"]
 N = len(docs); print("cuentas nuevas en el embudo:", N)
 for k in orden + sorted(set(c) - set(orden)):
     if c[k]:

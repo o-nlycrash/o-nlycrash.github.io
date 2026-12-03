@@ -10318,3 +10318,45 @@ openPet=function(){const p=S.pet;if(!p){toast('🐾 Las mascotas ya no se adopta
  $('#p-home').onclick=()=>openHouse(uid,S.name);$('#p-ren').onclick=petRename;
  if($('#p-acc'))$('#p-acc').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;if(!(S.pacc||[]).includes(k))return;S.pet=Object.assign({},S.pet,{acc:S.pet.acc===k?'':k});scheduleSave();if(house&&houseOwner===uid)saveHouse();openPet()}};
 NEWS.unshift(['2026-12-03','🐾 Tu mascota se queda',['Si ya tenías mascota o bebé, se queda contigo para siempre como compañía: ya no hay que cuidarlo, nunca se va y lo puedes sacar a pasear o dejar en casa (Más → Yo → Mi mascota).','Además te quedas con las monedas que te regresamos. Ya no se pueden adoptar nuevas.']]);
+
+/* ======================= v187: ENGANCHAR A LOS NUEVOS ======================= */
+// Datos (3 dic): de ~595 visitas solo ~118 crearon personaje, y la mitad de los que sí lo crearon nunca peleó.
+// 1) embudo desde que se abre la página (antes solo contaba después de crear el personaje)
+const FNV=(()=>{try{let v=+localStorage.getItem('oc_fv')||0;if(!v){v=Date.now();localStorage.setItem('oc_fv',String(v))}return v}catch(e){return Date.now()}})();
+function fnlMark(k){try{if(!uid||!auth.currentUser)return;const key='oc_fm_'+uid+'_'+k;if(localStorage.getItem(key))return;localStorage.setItem(key,'1');
+  const t0=Math.floor((fnlT0()||FNV)/1000),s={};s[k]=Math.round((Date.now()-FNV)/6e4);
+  setDoc(doc(db,'embudo',uid),{t0,v:187,s},{merge:true}).catch(()=>{try{localStorage.removeItem(key)}catch(_){}})}catch(e){}}
+// abrió la página y vio la portada sin personaje
+setTimeout(function lp(){try{if(!auth.currentUser){setTimeout(lp,1500);return}if(registered)return;const s=$('#s-intro');if(s&&s.classList.contains('on')&&$('#b-start')&&$('#b-start').offsetParent)fnlMark('l0')}catch(e){}},2500);
+document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest)return;if(t.closest('#b-start'))fnlMark('c0');if(t.closest('#b-login'))fnlMark('lg')}catch(_){}},true);
+
+// 2) crear personaje en un solo paso: apodo + "¡A jugar!" (el barrio se elige solo; la pantalla de barrio queda guardada sin usarse)
+(()=>{const st=document.createElement('style');st.textContent='#s-create #b-nick.v187{position:sticky;bottom:10px;z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.55);font-size:18px;min-height:56px}';document.head.append(st)})();
+function nickPlay(){const b=$('#b-nick');if(!b||registered)return;b.classList.add('v187');b.textContent='⚔️ ¡A jugar!';const w=$('#nwarn');if(w)w.textContent='No uses tu nombre real. El apodo no se puede cambiar después. Lo demás lo cambias cuando quieras.'}
+{const _bc=buildCreator;buildCreator=function(){const r=_bc.apply(this,arguments);try{nickPlay()}catch(e){}return r}}
+$('#b-nick').onclick=async()=>{
+ if(registered){scheduleSave();enterCity();return}
+ const v=$('#nick').value.trim(),e=checkNick(v);if(e){$('#nerr').textContent=e;snd(200,.15,'sawtooth');try{$('#nick').scrollIntoView({block:'center',behavior:'smooth'});$('#nick').focus()}catch(_){}return}
+ const btn=$('#b-nick');btn.disabled=true;btn.textContent='Revisando…';
+ try{const ex=await getDoc(doc(db,'names',v.toLowerCase()));if(ex.exists()&&ex.data().uid!==uid){$('#nerr').textContent='Ese apodo ya lo tiene otro vecino. Prueba otro.';snd(200,.15,'sawtooth');btn.disabled=false;nickPlay();try{$('#nick').scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}return}}
+ catch(err){$('#nerr').textContent='Sin conexión. Revisa tu internet e intenta de nuevo.';btn.disabled=false;nickPlay();return}
+ S.name=v;snd();fnlMark('c1');
+ if(!S.barrio||!BAR.some(b=>b.id===S.barrio))S.barrio=BAR[Math.floor(Math.random()*BAR.length)].id;
+ btn.textContent='Creando tu vecino…';
+ const go=$('#b-go');go.disabled=false;
+ try{await go.onclick()}catch(_){}
+ if(registered){fnlMark('c2');setTimeout(()=>{try{toast('🏘️ Vives en '+bInfo().n)}catch(_){}},6000)}else{btn.disabled=false;nickPlay()}};
+
+// 3) primera mazmorra corta: hasta que vences a la Rata Reina, las Cloacas son 1 zona con 1 trampa (solo jugando solo)
+const novFirst=D=>{try{return!COOPING&&registered&&!!D&&D.id==='cloaca'&&!D.hard&&!bzHas('cloaca')&&rp().lvl<6}catch(e){return false}};
+{const _pd=pathDef;pathDef=function(D){const b=_pd.apply(this,arguments);try{if(b&&novFirst(D))return Object.assign({},b,{z:1,tr:['spike']})}catch(e){}return b}}
+{const _sr=startRun;startRun=function(D){const nf=novFirst(D);const r=_sr.apply(this,arguments);try{if(registered&&DG&&!bzHas('cloaca'))fnlMark('d0');if(nf&&DG&&DG.path)setTimeout(()=>{try{if(DG&&DG.path)msg('🐀 Camino corto: llega hasta la Rata Reina ⬆️')}catch(_){}},5600)}catch(e){}return r}}
+{const _er=endRun;endRun=function(why){try{if(registered&&DG&&DG.D&&DG.D.id==='cloaca'&&!bzHas('cloaca')&&DG.state==='play'){if(why==='dead')fnlMark('dd');else if(why==='flee'||why==='exit')fnlMark('dx')}}catch(e){}return _er.apply(this,arguments)}}
+
+// 4) bienvenida: anotar si la vieron y qué eligieron
+{const _ow=openWelcome;openWelcome=function(){const r=_ow.apply(this,arguments);try{fnlMark('wv');const g=$('#wl-go'),s=$('#wl-sk');if(g)g.addEventListener('click',()=>fnlMark('wg'),{capture:true});if(s)s.addEventListener('click',()=>fnlMark('ws'),{capture:true})}catch(e){}return r}}
+
+// 5) primeros minutos sin ruido: avisos que no son de la pelea esperan a que gane su primera mazmorra
+{const _t=toast;toast=function(m){try{if(typeof m==='string'&&registered&&isNewAcct()&&!((PG().x2||{}).fw)&&/^🎒 Nuevo: toca 🎒/.test(m))return}catch(e){}return _t.apply(this,arguments)}}
+
+NEWS.unshift(['2026-12-03','⚔️ Empezar es más rápido',['Crear tu personaje ahora es un solo paso: eliges tu apodo y tocas ¡A jugar! (tu barrio se elige solo).','Tu primera visita a las Cloacas es un camino corto hasta la Rata Reina, para que ganes tu primera pelea rápido.']]);
