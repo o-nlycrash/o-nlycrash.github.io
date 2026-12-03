@@ -547,7 +547,7 @@ $('#b-go').onclick=async()=>{const btn=$('#b-go');if(!uid){try{await signInAnony
  catch(e){console.warn(e);btn.disabled=false;btn.textContent='Entrar a la ciudad';show('s-create');buildCreator();$('#nerr').textContent=(e&&e.code==='permission-denied'?'Ese apodo ya lo tomó alguien o no se permite. Prueba otro.':'No se pudo crear tu vecino. Revisa tu internet e intenta de nuevo.')+' (código: '+((e&&(e.code||e.message))||'?')+(uid?'':' · sin sesión')+')'}};
 const bInfo=()=>BAR.find(b=>b.id===S.barrio)||BAR[0];
 function hud(){$('#h-coins').textContent=S.coins.toLocaleString('es-MX')+' 🪙';const b=bInfo(),h=$('#h-bar');h.innerHTML='<span class="dot" style="background:'+b.c+'"></span>';h.append(clockTxt()+' '+(weatherNow()[1]==='☀️'&&LIGHT<.5?'':weatherNow()[1])+(evNow()?' 🎉':'')+(miniNow()?' '+miniNow()[1].split(' ')[0]:'')+(bichoHour()?' '+bichoHour()[4].split(' ')[0]:''));}
-function enterCity(){setTimeout(premSync,3000);setTimeout(()=>{if(tutoMaybe())return;if(mode==='city'&&!DG&&rp().lvl===1&&!rp().xp)toast('⚔️ ¡Las mazmorras te esperan! Toca Mazmorras abajo')},1800);if(!isSaved()&&(S.pts>0||S.coins>40||S.owned.length>1))setTimeout(()=>toast('⚠️ Guarda tu personaje en Más → Mi perfil'),2500);mode='city';near=null;show('');['#hud','#nav','#xpb'].forEach(s=>$(s).style.display='flex');hud();P.x=CX-120;P.y=CY+180;cam.x=P.x;cam.y=P.y;
+function enterCity(){setTimeout(premSync,3000);setTimeout(()=>{if(tutoMaybe())return;if(mode==='city'&&!DG&&rp().lvl===1&&!rp().xp)toast('⚔️ ¡Las mazmorras te esperan! Toca ▶️ Jugar abajo')},1800);if(!isSaved()&&(S.pts>0||S.coins>40||S.owned.length>1))setTimeout(()=>toast('⚠️ Guarda tu personaje en Más → Mi perfil'),2500);mode='city';near=null;show('');['#hud','#nav','#xpb'].forEach(s=>$(s).style.display='flex');hud();P.x=CX-120;P.y=CY+180;cam.x=P.x;cam.y=P.y;
  loadRings().then(()=>{const h=myHouse();if(h&&mode==='city'){P.x=h.door[0];P.y=h.door[1]+30;cam.x=P.x;cam.y=P.y}if(!S.plot)claimPlot();loadNeighbors()});loadNeighbors();setTimeout(claimTrades,3000);listenInvites();listenArrests();chatStart();setTimeout(mustSave,1200);myZone=null;setTimeout(()=>livePublish(true),300);onStart();xpBar();setTimeout(founderCheck,5000);const ev=evNow();if(ev)setTimeout(()=>toast('🎉 '+ev.titulo),1500)}
 
 /* ---------- ventanas ---------- */
@@ -4824,14 +4824,14 @@ const TUTS=[
  {id:'mover',ic:'🚶',t:'Camina un poco por la ciudad',h:'Usa el joystick (celular) o WASD / flechas (PC).',chk:()=>TUTX.walk>500,xp:80,c:50},
  {id:'hosias',ic:'⭐',t:'Habla con Hosias',h:'Busca la ⭐ sobre su cabeza. Te contará qué está pasando.',chk:()=>!!qOf('vacio')||styI('vacio')>=1,tg:()=>{const n=vnPos('hosias');return n&&[n.x,n.y]},xp:120,c:80},
  {id:'abuelo',ic:'👴',t:'Habla con el Abuelo',h:'Sigue la flecha dorada.',chk:()=>styI('vacio')>=1,tg:()=>{const n=vnPos('abuelo');return n&&[n.x,n.y]},xp:150,c:80},
- {id:'tienda',ic:'🛍️',t:'Visita la Tienda',h:'Ahí compras ropa, armas, vehículos y más. Entra por la puerta.',chk:()=>!!TUTX.f.shop,tg:()=>bdoor('shop'),xp:150,c:150},
+ {id:'tienda',ic:'🛍️',t:'Visita la Tienda',h:'Ahí compras ropa, accesorios, vehículos y más. Entra por la puerta.',chk:()=>!!TUTX.f.shop,tg:()=>bdoor('shop'),xp:150,c:150},
  {id:'casa',ic:'🏠',t:'Entra a tu casa',h:'Es la que dice TU CASA. Puedes decorarla con muebles.',chk:()=>!!TUTX.f.house,tg:()=>{const h=myHouse();return h&&[h.x+h.w/2,h.y+h.h]},xp:150,c:100},
  {id:'bicho',ic:'🐛',t:'Atrapa tu primer bicho',h:'Los bichos andan sueltos por los parques. Acércate y toca Atrapar.',chk:()=>(S.bichos||[]).length>0,tg:()=>PARKS[0]&&[PARKS[0][0]+PARKS[0][2]/2,PARKS[0][1]+PARKS[0][3]/2],xp:200,c:100},
- {id:'reina',ic:'⚔️',t:'Vence a la Rata Reina',h:'Toca ⚔️ Mazmorras (abajo) → Aventura → Cloacas de la ciudad.',chk:()=>bzHas('cloaca'),xp:400,c:200},
+ {id:'reina',ic:'⚔️',t:'Vence a la Rata Reina',h:'Toca ▶️ Jugar (abajo) → ⚔️ Mazmorras → Cloacas de la ciudad.',chk:()=>bzHas('cloaca'),xp:400,c:200},
  {id:'puntos',ic:'📈',t:'Reparte tus puntos de habilidad',h:'Mazmorras → ⭐ Puntos. Sube Fuerza, Vida o lo que quieras.',chk:()=>rp().lvl>=2&&!rp().sp,xp:250,c:100},
  {id:'vecino',ic:'🏘️',t:'Ayuda a un vecino',h:'Los vecinos con ❗ amarillo necesitan ayuda (Doña Lupita, Rosy, Beto…).',chk:()=>QNPC.some(n=>{try{return!!localStorage.getItem(qKey(n.id))}catch(e){return false}}),xp:300,c:150},
  {id:'fragmentos',ic:'🌀',t:'Junta los fragmentos del Vacío con David',h:'Sigue la historia ⭐ (llega a nivel 5).',chk:()=>styI('vacio')>=3,tg:()=>{const q=qOf('vacio');if(q&&!q.ok){const C=ARCS.vacio.ch[q.i];if(C.obj.t==='boss'){const b=BK.dungeon;return[b.door[0],b.door[1]+30]}}const i=q?q.i:styI('vacio'),n=vnPos(chGiver('vacio',i));return n&&[n.x,n.y]},xp:500,c:200},
- {id:'trabajo',ic:'💼',t:'Consigue un trabajo y haz un turno',h:'Toca 💼 Trabajo (abajo). Cada trabajo da monedas y experiencia.',chk:()=>Object.values(S.jx||{}).some(v=>v>0),tg:()=>bdoor('empleo'),xp:400,c:150},
+ {id:'trabajo',ic:'💼',t:'Consigue un trabajo y haz un turno',h:'Toca ▶️ Jugar → 💼 Trabajo. Cada trabajo da monedas y experiencia.',chk:()=>Object.values(S.jx||{}).some(v=>v>0),tg:()=>bdoor('empleo'),xp:400,c:150},
  {id:'portal',ic:'🌀',t:'Abre el Portal del Vacío',h:'Lleva a David madera, piedra y hierro (Más → Recolectar (Bosque y Mina)). Llega a nivel 8.',chk:()=>styI('vacio')>=4,tg:()=>{const p=ptPos();return[p.x,p.y]},xp:800,c:300},
  {id:'mundo',ic:'🌲',t:'Llega a nivel 10 y entra al Bosque Encantado',h:'Toca el Portal del Vacío en la plaza.',chk:()=>wdSt('bosque')>=1,tg:()=>{const p=ptPos();return[p.x,p.y]},xp:1000,c:500}];
 const TUTX={walk:0,lp:null,f:{}};
@@ -5371,7 +5371,7 @@ function guideExtra(tab,R,lootN){let h='';
   +R('📋','Mis misiones','En ▶️ Jugar → Misiones ves lo que sigues, qué te falta y 📍 dónde se consigue cada cosa. Si algo está 🔒 te dice exactamente qué te falta.');
  if(tab==='materiales')h+=R('🪜','Pisos de abajo','Bosque, Mina y Cueva tienen 3 pisos. Arriba de la zona eliges el piso. Más abajo = mejores materiales y monstruos que no dejan de salir (si te tumban pierdes la mitad de lo juntado).')
   +Object.entries(GZ).filter(([k,z])=>z.base).map(([k,z])=>R('⬇️',z.n+' · nivel '+z.lvl,'Monstruos: '+[...new Set(z.en)].map(e=>EN[e]?EN[e].n:e).join(', ')+'. Materiales: '+[...new Set(z.nodes.map(n=>n[0]))].map(t=>NODE[t]?NODE[t][0]:t).join(', ')+'.')).join('');
- if(tab==='vocaciones')h+=R('💼','Cómo funciona','Toca 💼 Trabajo (abajo), elige tu trabajo y haz turnos: cada turno da monedas, XP y experiencia de esa vocación (sube hasta nivel 30).')
+ if(tab==='vocaciones')h+=R('💼','Cómo funciona','Toca ▶️ Jugar → 💼 Trabajo, elige tu trabajo y haz turnos: cada turno da monedas, XP y experiencia de esa vocación (sube hasta nivel 30).')
   +R('⭐','Bono de tu vocación','Solo la que tienes activa, y crece con su nivel (10% en nivel 1, 100% en nivel 30):')
   +Object.keys(JOBS).map(k=>R(JOBS[k].ic,JOBS[k].n,(JPERK[k]?JPERK[k][1]+' (al máximo: '+JPERK[k][2](1)+').':'')+' Se hace en '+(BK[JOBS[k].place]?BK[JOBS[k].place].n:'la ciudad')+'.')).join('')
   +R('📋','Misiones de vocación','Si tienes vocación, una de tus 3 misiones diarias siempre es hacer turnos de tu trabajo. También hay una semanal.')
@@ -5561,10 +5561,10 @@ window.__openInvite=()=>openInvite();
 // la mitad de los nuevos se iba en los primeros minutos: ahora entran a pelear de inmediato y el tutorial largo queda en Más → Cómo jugar
 function openWelcome(){try{localStorage.setItem('oc_tuto','1');localStorage.setItem('oc_cap1','1')}catch(e){}
  open('<div style="text-align:center"><div style="font-size:54px">⚔️</div><span class="tag">🕯️ LAS POSADAS DEL VACÍO</span><h2 style="margin-top:8px">¡Bienvenido a la ciudad, '+esc(S.name||'vecino')+'!</h2><p style="font-size:16px">Algo vive en las <b>Cloacas</b> y está asustando a los vecinos. Baja, derrota a <b>la Reina</b> y gana <b>150 monedas</b> para tu primera arma.</p><p class="soft" style="font-size:13px">🕹️ Arrastra el dedo para moverte · toca <b>ATACAR</b> para pegar</p></div><button class="btn" id="wl-go" style="width:100%;font-size:18px;min-height:56px">⚔️ ¡Vamos!</button><button class="btn alt" id="wl-sk" style="width:100%;margin-top:8px">Prefiero explorar la ciudad</button>');
- $('#wl-go').onclick=()=>{close();const D=DUNG.find(x=>x.id==='cloaca');if(D)startRun(D)};$('#wl-sk').onclick=()=>{close();toast('🎯 Cuando quieras, toca Mazmorras abajo. La guía está en Más → Cómo jugar')}}
+ $('#wl-go').onclick=()=>{close();const D=DUNG.find(x=>x.id==='cloaca');if(D)startRun(D)};$('#wl-sk').onclick=()=>{close();toast('🎯 Cuando quieras, toca ▶️ Jugar abajo. La guía está en Más → Cómo jugar')}}
 function firstWin(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g.x2||{},{fw:1});const c=earnR(150,1);scheduleSave();
  setTimeout(()=>{if(DG)return setTimeout(firstWinPop,2500);firstWinPop()},2500);function firstWinPop(){if(DG||M.classList.contains('on')){setTimeout(firstWinPop,2500);return}if(!isSaved()){mustSave(true);setTimeout(firstWinPop,4000);return}
-  open('<div style="text-align:center"><div style="font-size:54px">🏆</div><h2>¡Venciste a la Reina!</h2><p style="font-size:16px">+'+c+' monedas. Ya te alcanza para tu primera arma de verdad: la <b>Daga</b> (120 monedas). Pega más rápido que la escoba.</p></div><button class="btn" id="fw-go" style="width:100%;font-size:17px;min-height:54px">🗡️ Ir a la Armería</button><button class="btn alt" id="fw-n" style="width:100%;margin-top:8px">Después</button><p class="soft" style="text-align:center;font-size:12px">Siguiente meta: la Mina abandonada (nivel 5). Tus misiones del día están en 📋 Misiones (abajo).</p>');
+  open('<div style="text-align:center"><div style="font-size:54px">🏆</div><h2>¡Venciste a la Reina!</h2><p style="font-size:16px">+'+c+' monedas. Ya te alcanza para tu primera arma de verdad: la <b>Daga</b> (120 monedas). Pega más rápido que la escoba.</p></div><button class="btn" id="fw-go" style="width:100%;font-size:17px;min-height:54px">🗡️ Ir a la Armería</button><button class="btn alt" id="fw-n" style="width:100%;margin-top:8px">Después</button><p class="soft" style="text-align:center;font-size:12px">Siguiente meta: la Mina abandonada (nivel 5). Tus misiones del día están en ▶️ Jugar → Misiones.</p>');
   $('#fw-go').onclick=()=>{close();openArmory()};$('#fw-n').onclick=close}}
 
 /* ======================= GUÍA: NOVEDADES DE LA ACTUALIZACIÓN GRANDE (v92) ======================= */
@@ -7009,7 +7009,7 @@ setInterval(()=>{try{if(!registered||mode!=='city'||DG||FUT||M.classList.contain
  const T=[];
  if(S.pet&&NEEDS.some(n=>needVal(S.pet,n[0])<35))T.push(['abuelo','🐾 Oye, mijo… tu '+(S.pet.kind==='bebe'?'bebé':'mascota')+' '+esc(S.pet.name)+' te necesita. Ve a Más → '+(S.pet.kind==='bebe'?'Mi mascota':'Mi mascota')+' a cuidarla.']);
  if(S.job&&JOBS[S.job]&&(g.ljs|0)<d-2)T.push(['hosias','💼 ¡Hace días que no trabajas de '+JOBS[S.job].n+'! Un turno da monedas, XP y cuenta para tus misiones.']);
- if(!S.job)T.push(['hosias','💼 ¿Ya tienes trabajo? Toca 💼 Trabajo (abajo): policía, ladrón, repartidor o cazabichos. Cada uno da premios.']);
+ if(!S.job)T.push(['hosias','💼 ¿Ya tienes trabajo? Toca ▶️ Jugar → 💼 Trabajo: policía, ladrón, repartidor o cazabichos. Cada uno da premios.']);
  if((g.lhu|0)<d-1)T.push(['abuelo','🏠 Tu casa tiene cama, muñeco y alquimia para darte ventaja en las mazmorras. ¡Úsala antes de salir!']);
  if(!T.length){RMT=Date.now()+15*60e3;return}
  const t=T[Math.floor(Math.random()*T.length)],v=VN(t[0]);toast('💬 '+(v?v.n:'')+': '+t[1].replace(/<[^>]+>/g,''));try{SAY['vn_'+t[0]]={m:t[1].replace(/<[^>]+>/g,'').slice(0,90),t:Date.now()}}catch(e){}
