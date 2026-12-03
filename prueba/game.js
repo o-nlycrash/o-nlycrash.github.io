@@ -379,6 +379,7 @@ function splitD(D){if(!SV)return false;let more=false;const same=D.cday===SV.cda
 function saveReport(e,D){if(saveRep>=1||!uid)return;saveRep++;try{const ks=SV?Object.keys(D).filter(k=>['coins','cearn','cov','crew','cday','paidSeen','pts'].includes(k)).map(k=>k+':'+(SV[k]??'-')+'→'+D[k]).join(' '):'sinSV';
  addDoc(collection(db,'reportes'),{u:uid,n:S.name||'?',tipo:'guardado',txt:('Error al guardar ('+(e&&e.code||'')+'): '+String(e&&e.message||e)).slice(0,600),img:'',info:('v'+(((document.querySelector('script[src*="game.js"]')||{}).src||'').split('v=')[1]||'')+' · '+ks+' · nivel '+(rp().lvl)+' · fallos '+saveFails).slice(0,300),obj:'',on:'',msgs:'',t:serverTimestamp()}).catch(()=>{})}catch(_){}}
 async function doSave(){if(!registered||!uid||SESPAUSE)return;if(BUYH){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),2500);return}if(rescOn){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),5000);return}while(saving){try{await saving}catch(e){}}
+ {const w=3700-(Date.now()-lastWrite);if(w>0){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),w);return}}
  dayRoll();dirty=false;
  if(SV&&SV.fresh)return freshSave();
  const D=buildD(),more=splitD(D);
