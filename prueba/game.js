@@ -10664,9 +10664,9 @@ function iiShow(I,drawFn){if(!I)return;const o=document.createElement('div');o.i
 function iiOpen(kind,k){if(kind==='w')iiShow(iiWeap(k),g=>drawWIcon(g,k,40,44,1.27));else if(kind==='a')iiShow(iiArm(k),g=>drawAIcon(g,k,40,42,1.9));
  else if(kind==='r'){const g=(rp().rg||[]).find(x=>x.i===k)||myRings()[+k];iiShow(iiRing(g),c=>drawRIcon(c,g,40,44,2))}}
 // pone la ⓘ y la línea corta en cada objeto que se vea en pantalla (equipo, armería, mejorar, mochila…)
-const IISEL=[['w','canvas[data-ew],canvas[data-lw],canvas[data-uw],canvas[data-w]'],['a','canvas[data-ea],canvas[data-la],canvas[data-ua],canvas[data-a]'],['r','canvas[data-lr],canvas[data-er]']];
+const IISEL=[['w','canvas[data-ew],canvas[data-lw],canvas[data-uw],canvas[data-w],canvas[data-pw]'],['a','canvas[data-ea],canvas[data-la],canvas[data-ua],canvas[data-a],canvas[data-ai],canvas[data-pa]'],['r','canvas[data-lr],canvas[data-er]']];
 function iiScan(){try{if(!M.classList.contains('on'))return;IISEL.forEach(([kind,sel])=>SH.querySelectorAll(sel).forEach(c=>{if(c.dataset.ii)return;c.dataset.ii=1;
-  let key=c.dataset.ew||c.dataset.lw||c.dataset.uw||c.dataset.w||c.dataset.ea||c.dataset.la||c.dataset.ua||c.dataset.a||c.dataset.lr;
+  let key=c.dataset.ew||c.dataset.lw||c.dataset.uw||c.dataset.w||c.dataset.pw||c.dataset.ea||c.dataset.la||c.dataset.ua||c.dataset.a||c.dataset.ai||c.dataset.pa||c.dataset.lr;
   if(kind==='r'&&c.dataset.er!==undefined){const g=myRings()[+c.dataset.er];key=g&&g.i}
   if(!key||(kind==='w'&&!WEAP[key])||(kind==='a'&&!ARMR[key]))return;
   const host=c.closest('button,.item,.rrow,.wcard,.card')||c.parentElement;if(!host)return;if(getComputedStyle(host).position==='static')host.style.position='relative';
