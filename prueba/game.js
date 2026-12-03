@@ -10971,7 +10971,7 @@ setInterval(()=>{try{if(!registered||mode!=='city'||DG||FUT||M.classList.contain
 
 /* ---------- v201: PC y celular más limpios ---------- */
 // en PC los menús salen centrados (no pegados abajo) y el mapa se ve más grande
-(()=>{const st=document.createElement('style');st.textContent='@media (min-width:900px) and (min-height:560px){#modal{align-items:center}#modal .sheet{border-radius:24px;max-height:88%}#mapc{max-width:min(520px,52vh)!important}}';document.head.append(st)})();
+(()=>{const st=document.createElement('style');st.textContent='@media (min-width:900px) and (min-height:560px){#modal{align-items:center}#modal .sheet{border-radius:24px;max-height:88%}#mapc{max-width:min(520px,52vh)!important}}#showc{margin-left:auto!important;margin-right:auto!important;max-width:560px}';document.head.append(st)})();
 // Hosias minimizado ya no tapa los botones de la izquierda (🐞 🎒): se pone a la derecha, debajo del minimapa
 setInterval(()=>{try{const cm=document.getElementById('coachMin'),mi=document.getElementById('mini'),a=$('#app');if(!cm||!a||cm.style.display==='none'&&getComputedStyle(cm).display==='none')return;
  const ar=a.getBoundingClientRect();let top=120;const right=10;if(mi&&getComputedStyle(mi).display!=='none'){const r=mi.getBoundingClientRect();if(r.height)top=Math.round(r.bottom-ar.top+10)}
