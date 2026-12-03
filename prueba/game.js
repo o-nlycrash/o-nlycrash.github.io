@@ -10369,4 +10369,4 @@ const novFirst=D=>{try{return!COOPING&&registered&&!!D&&D.id==='cloaca'&&!D.hard
 
 NEWS.unshift(['2026-12-03','⚔️ Empezar es más rápido',['Crear tu personaje ahora es un solo paso: eliges tu apodo y tocas ¡A jugar! (tu barrio se elige solo).','Tu primera visita a las Cloacas es un camino corto hasta la Rata Reina, para que ganes tu primera pelea rápido.']]);
 // primera visita: la Rata Reina sin refuerzos ni lluvia de rocas de la fase 2, y pega un poco menos
-{const _bt=bossTick;bossTick=function(e,E,dt,TG,dist){const nv=DG&&!DG.net&&novFirst(DG.D);if(nv&&!e.nv){e.nv=1;e.dmg*=.7;e.p2=1}const r=_bt.apply(this,arguments);try{if(nv&&e.bk){e.bk.kit=['charge','slam','fan'];if(e.bk.p==='spiral'&&e.bk.st==='wind')e.bk.p='fan'}}catch(_){}return r}}
+{const _bt=bossTick;bossTick=function(e,E,dt,TG,dist){const nv=DG&&!DG.net&&novFirst(DG.D);if(nv&&!e.nv){e.nv=1;e.dmg*=.5;e.spd*=.85;e.p2=1;e.sh2=1;if(e.shM){e.hp=Math.max(1,e.hp-e.shM);e.shM=0}e.hp*=.65;e.max*=.65}const r=_bt.apply(this,arguments);try{if(nv&&e.bk){e.bk.kit=['charge','slam','fan'];if(e.bk.p==='spiral'&&e.bk.st==='wind')e.bk.p='fan'}}catch(_){}return r}}
