@@ -190,6 +190,6 @@ window.__horaSync=sync;window.__horaOk=function(){return ok};sync();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});setInterval(sync,6e5)})();
 </script>
 <script>/* solo prueba: ?fresh=1 borra lo guardado en este navegador para probar como jugador nuevo */try{if(new URLSearchParams(location.search).has("fresh")){Object.keys(localStorage).filter(k=>k.indexOf("oc_")===0).forEach(k=>localStorage.removeItem(k))}}catch(e){}</script>
-<script type="module" src="game.js?v=p1796298669"></script>
+<script type="module" src="game.js?v=p1796299605"></script>
 </body>
 </html>

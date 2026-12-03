@@ -10373,3 +10373,20 @@ NEWS.unshift(['2026-12-03','⚔️ Empezar es más rápido',['Crear tu personaje
 // el paso "camina un poco" se da por hecho si ya peleaste (los nuevos van directo a la mazmorra)
 try{const t=TUTS.find(x=>x.id==='mover');if(t){const c=t.chk;t.chk=()=>c()||((ST().k|0)>0)}}catch(e){}
 {const _ge187=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge187(tab,R,lootN);if(tab==='inicio')h=R('🐀','Tu primera pelea','Al crear tu personaje (solo pones tu apodo) vas directo a las Cloacas: un camino corto hasta la Rata Reina. Si caes, toca 🔁 Intentar otra vez. Al vencerla ganas 150 monedas para tu primera arma (la Daga) y se abre el resto de la ciudad.')+h;return h}}
+
+/* v187b: al terminar una pelea, el botón lleva a donde tiene sentido (ya no abre Mazmorras si peleabas en otro lado) */
+{const _er187=endRun;endRun=function(why){const d=DG,D=d&&d.D,firstW=why==='win'&&D&&D.id==='cloaca'&&!D.hard&&registered&&!bzHas('cloaca')&&!(d&&d.net);
+ const r=_er187.apply(this,arguments);
+ try{const b=$('#er-go');if(!b||!D||b.dataset.v187)return r;b.dataset.v187=1;if(/^🔁/.test(b.textContent))return r;
+  const og=b.onclick;const quiet=fn=>{const a=openDungeons,g=openGather,w=openWorlds;openDungeons=()=>{};openGather=()=>{};openWorlds=()=>{};try{fn&&fn()}finally{openDungeons=a;openGather=g;openWorlds=w}};
+  const inMenu=DUNG.includes(D)&&!D.field&&!D.raid&&!D.duel&&!D.pb&&!D.gather;
+  const toCity=()=>{quiet(og)};
+  if(D.gather||twnCur())return r;// recolectar y pueblos/mundos abiertos ya funcionaban bien
+  if(firstW){b.textContent='🏙️ Volver a la ciudad';b.onclick=toCity;return r}
+  if(D.world&&!D.field){b.textContent='🌀 Volver a los mundos';b.onclick=()=>{quiet(og);setTimeout(()=>{try{openWorlds()}catch(_){}},60)}}
+  else if(!inMenu){b.textContent='🏙️ Volver a la ciudad';b.onclick=toCity;return r}
+  // mazmorras normales: además del botón de siempre, uno para volver a la ciudad
+  const c=document.createElement('button');c.className='btn alt';c.style.cssText='width:100%;margin-top:8px';c.textContent='🏙️ Volver a la ciudad';c.onclick=toCity;
+  const s=$('#er-sell');(s||b).after(c);
+  if(!D.world)b.textContent=why==='win'?'⚔️ Otra mazmorra':'⚔️ Ir a las mazmorras'}catch(e){console.warn(e)}
+ return r}}
