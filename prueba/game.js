@@ -10913,8 +10913,9 @@ setInterval(()=>{try{
 }catch(e){}},2000);
 NEWS.unshift(['2026-12-03','🐛 Bichos para los nuevos',['El Camino del novato ahora te enseña los bichos: siempre hay uno fácil en el parque para tu primera captura, Hosias te explica qué hacer con él, y hay una 🐣 Práctica en el Lab. de Bichos para ganar tu primera pelea.']]);
 {const _ge198=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge198(tab,R,lootN);try{if(tab==='inicio')h=R('🐛','Tu primer bicho','En el Camino del novato atrapas uno en el parque y luego ganas una 🐣 Práctica en el Lab. de Bichos. Después: golosinas (+1 nivel), batallas, y evolución a nivel 20 y 40.')+h}catch(e){}return h}}
-// solo pruebas (/prueba/ + ?dbg=1 + zzprueba…): Shift+N salta un paso del tutorial, Shift+P al parque, Shift+L al Lab
+// solo pruebas (/prueba/ + ?dbg=1 + zzprueba…): Shift+N salta un paso del tutorial, Shift+P al parque, Shift+L al Lab, Shift+B tira la red
 try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search))addEventListener('keydown',ev=>{try{if(!ev.shiftKey||!/^zzprueba/.test((S&&S.name)||''))return;const k=(ev.key||'').toLowerCase();
  if(k==='n'){const g=PG();g.tut={s:tutI()+1};toast('paso '+(tutI()+1)+': '+(TUTS[tutI()]||{}).t)}
  if(k==='p'&&PARKS[0]){const P0=PARKS[0];taxi([P0[0]+P0[2]/2,P0[1]+P0[3]/2+60])}
- if(k==='l'){const d=bdoor('lab');if(d)taxi(d)}}catch(e){}})}catch(e){}
+ if(k==='l'){const d=bdoor('lab');if(d)taxi(d)}
+ if(k==='b'){const c=$('#cap');if(c)c.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))}}catch(e){}})}catch(e){}
