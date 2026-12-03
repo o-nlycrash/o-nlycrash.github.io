@@ -36,22 +36,23 @@ if MODE.startswith("rep:"):
     for k, v in sent.items():
         if k != "updated": new[k] = v
     print("claves:", ",".join(k for k in sent if json.dumps(sent[k], sort_keys=True) != json.dumps(old.get(k), sort_keys=True)))
-if MODE == "arco":
-    new["rpg"]["weaps"].append("ps_arco"); new["rpg"]["weap"] = "ps_arco"; new["pcl"].append("p14")
-elif MODE == "armadura":
-    new["rpg"]["armrs"].append("ps_armadura"); new["rpg"]["armr"] = "ps_armadura"; new["pcl"].append("p17")
-elif MODE == "novato":
-    if "g_novato" not in new["rpg"]["weaps"]: new["rpg"]["weaps"].append("g_novato")
-    new["rpg"]["weap"] = "g_novato"
-elif MODE == "npeto":
-    if "g_npeto" not in new["rpg"]["armrs"]: new["rpg"]["armrs"].append("g_npeto")
-    new["rpg"]["armr"] = "g_npeto"
-elif MODE.startswith("w:"):
-    _, wid, pz = MODE.split(":"); new["rpg"]["weaps"].append(wid); new["rpg"]["weap"] = wid; new["coins"] -= int(pz)
-elif MODE.startswith("c:"):
-    _,dc,de=MODE.split(":"); new["coins"]+=int(dc); new["cearn"]=new.get("cearn",0)+int(de)
-elif MODE == "coins":
-    new["coins"] += 62; new["cov"] = new.get("cov", 0) + 62
+for MODE in MODE.split("+"):
+  if MODE == "arco":
+      new["rpg"]["weaps"].append("ps_arco"); new["rpg"]["weap"] = "ps_arco"; new["pcl"].append("p14")
+  elif MODE == "armadura":
+      new["rpg"]["armrs"].append("ps_armadura"); new["rpg"]["armr"] = "ps_armadura"; new["pcl"].append("p17")
+  elif MODE == "novato":
+      if "g_novato" not in new["rpg"]["weaps"]: new["rpg"]["weaps"].append("g_novato")
+      new["rpg"]["weap"] = "g_novato"
+  elif MODE == "npeto":
+      if "g_npeto" not in new["rpg"]["armrs"]: new["rpg"]["armrs"].append("g_npeto")
+      new["rpg"]["armr"] = "g_npeto"
+  elif MODE.startswith("w:"):
+      _, wid, pz = MODE.split(":"); new["rpg"]["weaps"].append(wid); new["rpg"]["weap"] = wid; new["coins"] -= int(pz)
+  elif MODE.startswith("c:"):
+      _,dc,de=MODE.split(":"); new["coins"]+=int(dc); new["cearn"]=new.get("cearn",0)+int(de)
+  elif MODE == "coins":
+      new["coins"] += 62; new["cov"] = new.get("cov", 0) + 62
 new["updated"] = "T"; old["updated"] = "T0"
 src = open(RF).read()
 src = src.replace("n.updated == request.time", "true").replace("request.time > o.updated + duration.value(3, 's')", "true")
