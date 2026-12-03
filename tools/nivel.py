@@ -1,5 +1,5 @@
 # Pone el nivel de una cuenta (para cuentas de prueba zzprueba*). Uso: python3 tools/nivel.py @apodo NIVEL
-import json, subprocess, sys, urllib.request
+import json, subprocess, sys, urllib.request, datetime
 P = "ciudad-onlycrash"; who, lv = sys.argv[1], int(sys.argv[2])
 TOK = subprocess.check_output(["gcloud", "auth", "print-access-token"]).decode().strip()
 H = {"Authorization": "Bearer " + TOK, "Content-Type": "application/json", "X-Goog-User-Project": P}
@@ -11,5 +11,7 @@ uid = [x for x in rr if "document" in x][0]["document"]["name"].split("/")[-1]
 U = B + "/players/" + uid
 F = json.load(urllib.request.urlopen(urllib.request.Request(U, headers=H)))["fields"]
 F["rpg"]["mapValue"]["fields"]["lvl"] = {"integerValue": str(lv)}
-urllib.request.urlopen(urllib.request.Request(U + "?updateMask.fieldPaths=rpg", data=json.dumps({"fields": {"rpg": F["rpg"]}}).encode(), headers=H, method="PATCH"))
+now = {"timestampValue": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")}
+# también "updated": si no, el juego cree que lo guardado en el celular es más nuevo y regresa el nivel
+urllib.request.urlopen(urllib.request.Request(U + "?updateMask.fieldPaths=rpg&updateMask.fieldPaths=updated", data=json.dumps({"fields": {"rpg": F["rpg"], "updated": now}}).encode(), headers=H, method="PATCH"))
 print("listo nivel", lv, uid)
