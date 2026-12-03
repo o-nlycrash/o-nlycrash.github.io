@@ -10946,7 +10946,7 @@ NEWS.unshift(['2026-12-03','📅 Eventos nuevos: un tema por día',['Cada día t
 {const NK1=['Rayo','Tigre','Pixel','Lobo','Nova','Chispa','Turbo','Fénix','Dragon','Ninja','Cometa','Zorro','Rocket','Lince','Volcan','Trueno','Halcon','Neon','Cobra','Mango'],
   NK2=['Loco','Pro','Max','Rex','Dark','Gamer','King','Star','Boss','Crack','Veloz','Bravo'];
  const rnd=a=>a[Math.floor(Math.random()*a.length)];
- const nickIdea=()=>{for(let i=0;i<20;i++){const v=(rnd(NK1)+(Math.random()<.5?'_'+rnd(NK2):'')+(Math.floor(Math.random()*90)+10)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,14);if(!checkNick(v))return v}return 'Vecino'+Math.floor(Math.random()*9000+1000)};
+ const nickIdea=()=>{for(let i=0;i<20;i++){const v=(rnd(NK1)+(Math.random()<.5?'_'+rnd(NK2):'')+(()=>{let d;do{d=Math.floor(Math.random()*90)+10}while(d===69||d===66||d===88);return d})()).normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,14);if(!checkNick(v))return v}return 'Vecino'+Math.floor(Math.random()*9000+1000)};
  const _bc201=buildCreator;buildCreator=function(){const r=_bc201.apply(this,arguments);try{if(registered)return r;const sc=$('#s-create');if(!sc)return r;
   // look al azar la primera vez (se ve distinto cada quien sin tener que elegir nada)
   if(!sc.dataset.rl){sc.dataset.rl=1;try{S.look=Object.assign({},S.look,{sex:Math.random()<.5?0:1,skin:Math.floor(Math.random()*SKIN.length),shirt:Math.floor(Math.random()*SHIRT.length),pants:Math.floor(Math.random()*PANTS.length),hair:Math.floor(Math.random()*HAIR.length),hcol:Math.floor(Math.random()*HCOL.length)});_bc201.apply(this,arguments);nickPlay()}catch(e){}}
@@ -10968,3 +10968,11 @@ setInterval(()=>{try{if(!registered||mode!=='city'||DG||FUT||M.classList.contain
   +'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span style="font-size:22px">🥚</span><span><b>Día 7:</b> un huevo raro + '+lvC(RCHP[6])+' monedas</span></div>'
   +'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span style="font-size:22px">🌍</span><span><b>Todos los días a las 9 pm (CDMX):</b> Jefe Mundial con regalo para todos los que ayudan</span></div></div>'
   +'<button class="btn" id="mn-ok" style="width:100%;margin-top:10px">¡Aquí estaré!</button>');$('#mn-ok').onclick=()=>{close();coin()}}catch(e){}},4000);
+
+/* ---------- v201: PC y celular más limpios ---------- */
+// en PC los menús salen centrados (no pegados abajo) y el mapa se ve más grande
+(()=>{const st=document.createElement('style');st.textContent='@media (min-width:900px) and (min-height:560px){#modal{align-items:center}#modal .sheet{border-radius:24px;max-height:88%}#mapc{max-width:min(520px,52vh)!important}}';document.head.append(st)})();
+// Hosias minimizado ya no tapa los botones de la izquierda (🐞 🎒): se pone a la derecha, debajo del minimapa
+setInterval(()=>{try{const cm=document.getElementById('coachMin'),mi=document.getElementById('mini'),a=$('#app');if(!cm||!a||cm.style.display==='none'&&getComputedStyle(cm).display==='none')return;
+ const ar=a.getBoundingClientRect();let top=120;const right=10;if(mi&&getComputedStyle(mi).display!=='none'){const r=mi.getBoundingClientRect();if(r.height)top=Math.round(r.bottom-ar.top+10)}
+ cm.style.left='auto';cm.style.right=right+'px';cm.style.top=top+'px'}catch(e){}},800);
