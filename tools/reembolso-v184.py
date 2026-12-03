@@ -37,7 +37,7 @@ for d in listar("players"):
 for d in listar("families"):
     f = {k: val(v) for k, v in d.get("fields", {}).items()}
     o = f.get("owner")
-    if o and not names.get(o, "").startswith("zzprueba"): suma(o, names.get(o, "?"), 200, "crear tu familia")
+    if o in names and not names[o].startswith("zzprueba"): suma(o, names.get(o, "?"), 200, "crear tu familia")
 tot = 0
 for u, d in sorted(dar.items(), key=lambda x: -x[1]["c"]):
     tot += d["c"]; print(d["n"], d["c"], "·", ", ".join(d["por"]))
