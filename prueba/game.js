@@ -10441,6 +10441,12 @@ function tutOrd190(){try{if(!registered||!S||!S.pg)return;const g=PG(),t=g.tut;i
   if(TUTS.length!==want.length||TUTS.some((x,i)=>x.id!==want[i])){const by=id=>T189[id]||TUTS.find(x=>x.id===id);const L=want.map(by).filter(Boolean);if(L.length===want.length)TUTS.splice(0,TUTS.length,...L)}}
  else if(x3.to){const iR=TUTS.findIndex(x=>x.id==='reina');if(iR>1&&TUTS[0]&&TUTS[0].id==='mover'){const [r]=TUTS.splice(iR,1);TUTS.splice(1,0,r)}}}catch(e){}}
 {const _ts=tutStart;tutStart=function(){const r=_ts.apply(this,arguments);tutOrd190();return r}}
+// v190: el avance del Camino del novato se guarda SOLO y al momento (un guardado chiquito de 'pg'), sin esperar al guardado grande.
+// Antes iba junto con monedas/nivel/regalos y, si ese guardado se atoraba o se rechazaba, al recargar el tutorial volvía
+// atrás y hasta repetía el premio de la Reina.
+{let sent='',busy=0;const key=()=>{const g=PG();return JSON.stringify([g.tut||null,(g.x2||{}).fw||0,((g.x3||{}).gf)||{},(g.x3||{}).to2||0,(g.x3||{}).hv||0])};
+ setInterval(async()=>{try{if(busy||!registered||!uid||!S||!S.pg||(SV&&SV.fresh))return;const g=PG();if(!g.tut)return;const k=key();
+  if(!sent){sent=k;return}if(k===sent)return;busy=1;try{if(await saveKeys(['pg']))sent=k}finally{busy=0}}catch(e){busy=0}},2500)}
 // lo que dice Hosias en cada paso
 const SAY189={t_arm:'Te enseño la ciudad. Primero la 🗡️ Armería: ahí compras armas y armaduras. ¡Sigue la flecha dorada, te tengo un regalo!',t_shop:'Ahora la 🛍️ Tienda: ropa, accesorios y skins para tu personaje. Sigue la flecha, ahí también hay regalo.',t_hosp:'Último lugar: el 🏥 Hospital. Ahí revives a tus acompañantes. Te voy a dar pociones para las peleas.',t_nv5:'¡Ya conoces lo importante! Ahora hazte fuerte: juega las Cloacas hasta llegar a nivel 5 (▶️ Jugar → Mazmorras).'};
 const SAY188={mover:'¡Bienvenido! Arrastra el dedo para caminar.',reina:'Algo vive en las Cloacas y asusta a todos. Toca ▶️ Jugar → Mazmorras → Cloacas y vence a la Rata Reina.',
