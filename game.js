@@ -10975,7 +10975,7 @@ setInterval(()=>{try{if(!registered||mode!=='city'||DG||FUT||M.classList.contain
 // Hosias minimizado ya no tapa los botones de la izquierda (🐞 🎒): se pone a la derecha, debajo del minimapa
 setInterval(()=>{try{const cm=document.getElementById('coachMin'),mi=document.getElementById('mini'),a=$('#app');if(!cm||!a||cm.style.display==='none'&&getComputedStyle(cm).display==='none')return;
  const ar=a.getBoundingClientRect();let top=120;const right=10;if(mi&&getComputedStyle(mi).display!=='none'){const r=mi.getBoundingClientRect();if(r.height)top=Math.round(r.bottom-ar.top+10)}
- cm.style.left='auto';cm.style.right=right+'px';cm.style.top=top+'px'}catch(e){}},800);
+ cm.style.left='auto';cm.style.right=right+'px';cm.style.top=top+'px';cm.style.visibility=M.classList.contains('on')?'hidden':''}catch(e){}},300);
 
 NEWS.unshift(['2026-12-03','✨ Más fácil empezar y mejor en PC',['Crear tu personaje ahora es rápido: escribe tu apodo (o toca 🎲 para una idea) y a jugar. Tu look sale al azar y lo cambias cuando quieras.','En computadora los menús salen centrados, el mapa se ve más grande y la portada ya no se ve chueca.','Hosias (cuando lo minimizas) ahora está debajo del minimapa y ya no tapa los botones de la izquierda.','🎁 Jefe Mundial: 500 monedas y 3 💎 para cada uno que ayude. Apagón: 350 monedas, XP y 1 💎 si reparan los generadores.']]);
 
@@ -11005,3 +11005,44 @@ setInterval(()=>{try{if(!registered||!S)return;const B=S.bichos||[],L=rp().lvl|0
    const tx=String(h.x).slice(0,90);if(!/^(⚔️|🐛|✨|⭐) /.test(tx)||isBad(tx))return;if(Q.length<3)Q.push(tx)});show()}catch(e){}})}catch(e){}};
  setTimeout(go,5000)})();
 NEWS.unshift(['2026-12-03','🏙️ La ciudad se siente viva',['Ahora ves al momento lo que logran los demás vecinos: quién venció a un jefe, quién atrapó un bicho épico o shiny y quién subió de nivel.','Sale arriba, chiquito, uno a la vez, y nunca mientras estás en un menú o en una mazmorra.']]);
+
+/* ---------- v203: tu camino (meta a largo plazo), desbloqueos con celebración y volver donde te quedaste ---------- */
+// lista de hitos por nivel: lo que se desbloquea y las mazmorras nuevas
+function roadMap(){const M={};const add=(lv,ic,t)=>{(M[lv]=M[lv]||[]).push([ic,t])};
+ Object.entries(LOCKLV).forEach(([k,lv])=>{if(/^(vip|apoyo|anuncio)$/.test(k))return;const n=LOCKN[k];if(n&&!(M[lv]||[]).some(x=>x[1]===n))add(lv,'🔓',n)});
+ const seen=new Set();(typeof DUNG!=='undefined'?DUNG:[]).slice().sort((a,b)=>a.lvl-b.lvl).forEach(d=>{if(!d||d.lvl<=1||d.lvl>70||/^(arena|pinta)$/.test(d.id))return;let n=d.n.replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/,'');if(/Pesadilla|^Piso \d| II$/.test(n))return;n=n.split(' · ')[0];if(seen.has(n))return;seen.add(n);add(d.lvl,'⚔️',n)});
+ add(50,'🚌','La Parada: viaja a otros pueblos');add(100,'👑','Nivel máximo');
+ return Object.keys(M).map(Number).sort((a,b)=>a-b).map(l=>[l,M[l]])}
+function nextGoal(){const L=rp().lvl|0;return roadMap().find(x=>x[0]>L)||null}
+function openRoad(){const L=rp().lvl|0,R=roadMap();
+ open('<span class="tag" style="background:#8a5cff">🗺️ TU CAMINO</span><h2 style="margin-top:8px">Lo que te espera</h2><p class="soft">Sube de nivel peleando en las mazmorras y haciendo misiones. Así se va abriendo la ciudad:</p><div class="rk">'
+  +R.map(([lv,it])=>{const ok=L>=lv,cur=!ok&&R.find(x=>x[0]>L)&&R.find(x=>x[0]>L)[0]===lv;return '<div class="rrow" style="grid-template-columns:62px minmax(0,1fr);align-items:center;'+(cur?'border:2px solid #ffc94d;border-radius:12px;padding:6px':ok?'opacity:.55':'')+'"><b style="font-size:13px;color:'+(ok?'#5fe0b5':cur?'#ffc94d':'#cfc6dd')+'">'+(ok?'✅':cur?'👉':'🔒')+' Nv '+lv+'</b><span style="font-size:13px">'+['🔓','⚔️','🚌','👑'].map(ic=>{const g=it.filter(x=>x[0]===ic).map(x=>esc(x[1]));return g.length?ic+' '+g.join(', '):''}).filter(Boolean).join('<br>')+'</span></div>'}).join('')
+  +'</div><button class="btn" id="rd-ok" style="width:100%;margin-top:10px">¡A subir!</button>');$('#rd-ok').onclick=()=>{close();try{openPlay()}catch(e){}}}
+// en ▶️ Jugar: barra con el próximo desbloqueo y botón para ver todo el camino
+{const _op203=openPlay;openPlay=function(){const r=_op203.apply(this,arguments);try{const g=nextGoal(),rk=document.querySelector('#modal .rk');if(g&&rk&&!$('#rd-bar')){const r0=rp(),need=xpNeed(r0.lvl),lv=r0.lvl|0,k=Math.max(0,Math.min(1,(lv-1+r0.xp/need)/(g[0]-1||1)));
+  const d=document.createElement('button');d.id='rd-bar';d.className='rk';d.style.cssText='display:block;width:100%;text-align:left;cursor:pointer;border:2px solid rgba(255,201,77,.5);border-radius:14px;padding:10px 12px;margin-top:8px;color:var(--ink,#fff);font:inherit;background:rgba(255,201,77,.08)';
+  d.innerHTML='<div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px"><span>🔓 Próximo: '+esc(g[1].map(x=>x[1]).slice(0,2).join(', '))+(g[1].length>2?' y más':'')+'</span><span style="color:#ffc94d">Nv '+g[0]+'</span></div><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.12);margin:6px 0 4px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(k*100)+'%;background:linear-gradient(90deg,#ffc94d,#ff9f1c)"></i></div><div class="soft" style="font-size:11.5px">Toca para ver todo tu camino 🗺️</div>';
+  d.onclick=()=>{snd();openRoad()};rk.after(d)}}catch(e){}return r}}
+// al subir de nivel: si se abrió algo nuevo, se celebra con una tarjeta
+{const _lf203=lvlFx;lvlFx=function(lv){const r=_lf203.apply(this,arguments);try{const it=(roadMap().find(x=>x[0]===lv)||[0,[]])[1];if(it.length){const show=()=>{if(DG||M.classList.contains('on')||mode!=='city'){setTimeout(show,2500);return}
+  open('<div style="text-align:center"><div style="font-size:56px;animation:ocLvTxt 1s ease-out">🔓</div><span class="tag" style="background:#ffc94d;color:#1c1328">NIVEL '+lv+'</span><h2 style="margin-top:8px">¡Desbloqueaste cosas nuevas!</h2></div><div class="rk">'+it.map(x=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span style="font-size:22px">'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div>'
+   +(nextGoal()?'<p class="soft" style="text-align:center;font-size:12.5px">Lo siguiente se abre en el nivel '+nextGoal()[0]+'.</p>':'')+'<button class="btn" id="ul-ok" style="width:100%">¡Genial!</button>');$('#ul-ok').onclick=()=>{close();coin()};snd(660,.1);setTimeout(()=>snd(990,.15),120)};setTimeout(show,2400)}}catch(e){}return r}}
+// volver al último lugar donde estabas en la ciudad al recargar (si fue hace menos de 12 h y el lugar es válido)
+setInterval(()=>{try{if(!registered||!uid||mode!=='city'||DG||FUT||(typeof inRoom==='function'&&inRoom())||(typeof twnCur==='function'&&twnCur())||P.x>=50000)return;localStorage.setItem('oc_lp_'+uid,JSON.stringify({x:Math.round(P.x),y:Math.round(P.y),t:Date.now()}))}catch(e){}},3000);
+{const _ec203=enterCity;enterCity=function(){const r=_ec203.apply(this,arguments);try{let L=null;try{L=JSON.parse(localStorage.getItem('oc_lp_'+uid)||'null')}catch(_){}
+ if(L&&Date.now()-L.t<12*3600e3&&L.x<50000&&okPos(L.x,L.y)){const sx=P.x,sy=P.y;let moved=false;const put=()=>{try{if(moved||mode!=='city'||DG)return;if(Math.hypot(P.x-L.x,P.y-L.y)<5)return;
+   // solo si el jugador sigue donde lo puso el juego al entrar (en la entrada o en la puerta de su casa): no lo movemos si ya caminó
+   const h=myHouse&&myHouse(),atSpawn=Math.hypot(P.x-sx,P.y-sy)<30||(h&&Math.hypot(P.x-h.door[0],P.y-h.door[1]-30)<30);if(!atSpawn){moved=true;return}P.x=L.x;P.y=L.y;cam.x=P.x;cam.y=P.y}catch(e){}};
+  put();setTimeout(put,900);setTimeout(put,2200);setTimeout(()=>{put();moved=true},4000)}}catch(e){}return r}}
+NEWS.unshift(['2026-12-03','🗺️ Tu camino y más',['En ▶️ Jugar ahora ves qué se desbloquea en tu próximo nivel; tócalo para ver todo tu camino hasta el nivel 100.','Cuando subes a un nivel que abre algo nuevo, te sale una tarjeta con lo que desbloqueaste.','Si recargas la página, apareces donde estabas en la ciudad (no en la entrada).']]);
+
+// al vencer a un jefe: destello, temblor y letrero grande (antes no pasaba nada especial)
+{const _ke203=killEnemy;killEnemy=function(e){try{const E=EN[e&&e.k];if(E&&E.boss&&DG&&!DG.pb&&!e.bossFx){e.bossFx=1;DG.shake=Math.max(DG.shake||0,14);
+ const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:8999;pointer-events:none;overflow:hidden';
+ w.innerHTML='<div style="position:absolute;inset:0;background:#fff;animation:ocBossFl .5s ease-out forwards"></div><div style="position:absolute;left:50%;top:34%;text-align:center;white-space:nowrap;animation:ocLvTxt 2.2s ease-out forwards"><div style="font:900 15px Poppins,sans-serif;color:#fff;letter-spacing:3px;text-shadow:0 2px 8px #000">💀 ¡JEFE DERROTADO!</div><div style="font:900 34px/1.1 Poppins,sans-serif;color:#ffc94d;text-shadow:0 0 18px rgba(255,201,77,.9),0 3px 0 #7a4a00">'+esc(E.n)+'</div></div>';
+ document.body.append(w);setTimeout(()=>w.remove(),2400);[523,659,784,1046].forEach((f,i)=>setTimeout(()=>snd(f,.14,'triangle',.06),i*110))}}catch(_){}return _ke203.apply(this,arguments)}}
+(()=>{const st=document.createElement('style');st.textContent='@keyframes ocBossFl{0%{opacity:.85}100%{opacity:0}}';document.head.append(st)})();
+
+// v203: el recuadro de misión (PC) muestra exactamente 2 renglones completos (antes se veía un 3.º renglón cortado)
+(()=>{const st=document.createElement('style');st.textContent='#ms-hud{max-height:none!important}#ms-hud:not([style*="display: none"]){display:block!important;-webkit-line-clamp:unset!important}#ms-hud .l2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';document.head.append(st);
+ setInterval(()=>{try{const b=document.getElementById('ms-hud');if(!b||b.dataset.cut===b.dataset.t)return;const parts=b.innerHTML.split(/<br\s*\/?>/i).filter(x=>x.trim());b.innerHTML=parts.slice(0,2).map(x=>'<span class="l2">'+x+'</span>').join('');b.dataset.cut=b.dataset.t}catch(e){}},300)})();
