@@ -5603,7 +5603,7 @@ NEWS.unshift(['2026-12-02','🧭 Inicio más claro',['Los nuevos empiezan pelean
 // Todo el juego se escribe en español. Para inglés y portugués, cada texto que aparece en pantalla se traduce
 // una sola vez (servidor "traducir", que lo guarda para todos) y queda guardado también en este aparato.
 const LANGS={es:'Español',en:'English',pt:'Português'},LANGN={es:'español',en:'inglés',pt:'portugués',fr:'francés',it:'italiano',de:'alemán'};
-let LANG=(()=>{try{const v=localStorage.getItem('oc_lang');if(v&&LANGS[v])return v}catch(e){}const n=String(navigator.language||'es').slice(0,2).toLowerCase();return LANGS[n]?n:'en'})();
+let LANG=(()=>{try{const v=localStorage.getItem('oc_lang');if(v&&LANGS[v])return v}catch(e){}/* v188: por defecto en español (la traducción automática quedaba a medias); cada quien puede elegir otro idioma en la portada o en Ajustes */return 'es'})();
 try{document.documentElement.lang=LANG}catch(e){}
 function setLang(l){if(!LANGS[l])return;try{localStorage.setItem('oc_lang',l)}catch(e){}location.reload()}
 const TRC=(()=>{try{return JSON.parse(localStorage.getItem('oc_tr_'+LANG)||'{}')}catch(e){return{}}})();
@@ -10392,3 +10392,87 @@ try{const t=TUTS.find(x=>x.id==='mover');if(t){const c=t.chk;t.chk=()=>c()||((ST
  return r}}
 // primera visita: sin rocas que caen en la sala de la Reina
 {const _du187=dgUpdate;dgUpdate=function(dt){const r=_du187.apply(this,arguments);try{const d=DG;if(d&&!d.net&&novFirst(d.D)){d.rockT=99;if(d.rk&&d.rk.length)d.rk.length=0;d.rockQ=0}}catch(_){}return r}}
+
+/* ======================= v188: TUTORIAL CON HOSIAS ======================= */
+// Solo para cuentas nuevas que empiezan desde cero: Hosias aparece arriba diciendo qué hacer y lo que hay que tocar parpadea con una manita.
+// Los que ya jugaban no ven nada distinto.
+const G188={on:0,el:null,hand:null,cur:null,min:0,saved:0,lastT:''};
+try{G188.min=localStorage.getItem('oc_coach_min')==='1'}catch(e){}
+const coachNew=()=>{try{return registered&&isNewAcct()&&!!((PG().x3||{}).to2)}catch(e){return false}};
+// orden nuevo del Camino del novato (solo para quien aún no vence a la Reina)
+const T188={id:'daga',ic:'🗡️',t:'Compra tu primera arma: la Daga',h:'Toca 🛡️ Equipo → 🛒 Comprar → Daga. Pega más rápido que la escoba.',chk:()=>(rp().weaps||[]).length>1,xp:150,c:60};
+(()=>{let done=0;const ap=()=>{try{if(done||!registered||!S||!S.pg)return;const g=PG(),t=g.tut;if(!t)return;const x3=g.x3||{};
+  if(!x3.to2&&!t.done&&(t.s|0)<=1&&!bzHas('cloaca')&&rp().lvl<3){g.x3=Object.assign({},x3,{to2:1,to:1});scheduleSave()}
+  if((g.x3||{}).to2){const want=['mover','reina','daga','puntos','hosias','abuelo'];const by=id=>id==='daga'?T188:TUTS.find(x=>x.id===id);
+   const head=want.map(by).filter(Boolean),rest=TUTS.filter(x=>!want.includes(x.id));const cur=TUTS[(t.s|0)];TUTS.splice(0,TUTS.length,...head,...rest);
+   if(cur&&!t.done){const i=TUTS.findIndex(x=>x.id===cur.id);if(i>=0&&i!==(t.s|0)){g.tut={s:i};scheduleSave()}}}
+  done=1}catch(e){}};
+ const iv=setInterval(()=>{if(registered&&typeof S!=='undefined'&&S&&S.pg){setTimeout(ap,1500);clearInterval(iv)}},800)})();
+// lo que dice Hosias en cada paso
+const SAY188={mover:'¡Bienvenido! Arrastra el dedo para caminar.',reina:'Algo vive en las Cloacas y asusta a todos. Toca ▶️ Jugar → Mazmorras → Cloacas y vence a la Rata Reina.',
+ daga:'¡Ya tienes monedas! Cómprate una Daga: toca 🛡️ Equipo → 🛒 Comprar.',puntos:'Subiste de nivel 💪 Reparte tus puntos ⭐ para ser más fuerte: ▶️ Jugar → Mazmorras → ⭐ Puntos.',
+ hosias:'Ven a la plaza, quiero contarte algo importante. Sigue la flecha dorada.',abuelo:'Habla con el Abuelo, él sabe qué es el Vacío. Sigue la flecha dorada.'};
+const cIdx=()=>DUNG.findIndex(d=>d.id==='cloaca');
+// qué hay que tocar en cada paso (lo primero que se vea en pantalla)
+function hi188(id){const mo=M.classList.contains('on');const L=[];
+ if(id==='reina'){L.push('#wl-go','#dlist [data-d="'+cIdx()+'"]','[data-pl="dungeon"]');if(!mo)L.push('#nav [data-go="jugar"]')}
+ else if(id==='daga'){L.push('#wc [data-k="daga"]','#tgb [data-tg="buy"]');if(!mo)L.push('#nav [data-go="equipo"]')}
+ else if(id==='puntos'){L.push('[data-s="fue"]','#d-sk','[data-pl="dungeon"]');if(!mo)L.push('#nav [data-go="jugar"]')}
+ else if(id==='trabajo'){L.push('[data-pl="trabajo"]');if(!mo)L.push('#nav [data-go="jugar"]')}
+ else if(id==='raza'){L.push('#rc-ch')}
+ return L}
+const vis188=el=>{if(!el)return false;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return false;const st=getComputedStyle(el);return st.visibility!=='hidden'&&st.display!=='none'&&r.bottom>0&&r.top<innerHeight};
+(()=>{const st=document.createElement('style');st.textContent=
+ '#coach{position:absolute;left:50%;transform:translateX(-50%);top:calc(64px + var(--sat,0px));z-index:60;width:min(94vw,470px);display:none;align-items:center;gap:10px;background:rgba(28,19,40,.96);border:2px solid #ffc94d;border-radius:18px;padding:8px 10px 8px 8px;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:auto}'
+ +'#coach canvas{width:52px;height:52px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a2a55,#1c1328)}'
+ +'#coach .ct{flex:1;font:600 13.5px/1.35 Poppins,sans-serif;color:#fff}#coach .ct b{color:#ffc94d}#coach .cx{flex:none;border:0;background:rgba(255,255,255,.1);color:#fff;width:28px;height:28px;border-radius:50%;font:700 14px Poppins;cursor:pointer}'
+ +'#coachMin{position:absolute;left:10px;top:calc(120px + var(--sat,0px));z-index:60;display:none;width:48px;height:48px;border-radius:50%;border:2px solid #ffc94d;padding:0;background:#1c1328;cursor:pointer;animation:coachPulse 1.4s infinite}'
+ +'#coachHand{position:fixed;z-index:9999;pointer-events:none;font-size:34px;display:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));animation:coachBob .7s ease-in-out infinite alternate}'
+ +'.coach-hi{outline:3px solid #ffc94d!important;outline-offset:2px;animation:coachPulse 1s infinite!important}'
+ +'@keyframes coachPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,201,77,.95)}50%{box-shadow:0 0 0 12px rgba(255,201,77,0)}}@keyframes coachBob{from{transform:translate(-50%,-6px)}to{transform:translate(-50%,6px)}}'
+ +'body.coach-on #mis{display:none!important}';document.head.append(st)})();
+function hosiasFace(cv){try{const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);const L=(VNPC.find(n=>n.id==='hosias')||{}).L||{};drawChar(g,cv.width/2,cv.height*1.62,2.05,L,0,0,1,'',0)}catch(e){}}
+function coachBuild(){if(G188.el)return;const app=$('#app')||document.body;
+ const c=document.createElement('div');c.id='coach';c.innerHTML='<canvas width="104" height="104"></canvas><div class="ct"></div><button class="cx" aria-label="Ocultar">–</button>';app.append(c);
+ const m=document.createElement('button');m.id='coachMin';m.setAttribute('aria-label','Hosias');m.innerHTML='<canvas width="96" height="96" style="width:44px;height:44px;border-radius:50%"></canvas>';app.append(m);
+ const h=document.createElement('div');h.id='coachHand';h.textContent='👇';document.body.append(h);
+ hosiasFace(c.querySelector('canvas'));hosiasFace(m.querySelector('canvas'));
+ c.querySelector('.cx').onclick=()=>{G188.min=1;try{localStorage.setItem('oc_coach_min','1')}catch(e){}coachTick()};
+ m.onclick=()=>{G188.min=0;try{localStorage.setItem('oc_coach_min','0')}catch(e){}coachTick()};
+ G188.el=c;G188.mini=m;G188.hand=h}
+function coachStep(){if(!coachNew())return null;const fw=!!((PG().x2||{}).fw);
+ if(fw&&!myRace())return{id:'raza',say:'¡Antes de seguir, elige tu raza! Cada una te da un bono distinto y cambia tu aspecto al subir de nivel.'};
+ if(!tutOn())return null;const st=TUTS[tutI()];if(!st)return null;if(rp().lvl>=12)return null;
+ return{id:st.id,say:SAY188[st.id]||st.h||st.t,ic:st.ic,t:st.t}}
+function coachTick(){try{coachBuild();const c=G188.el,h=G188.hand,m=G188.mini;let s=null,inCity=mode==='city'&&!FUT;
+ if(registered&&inCity&&!DG)s=coachStep();
+ document.body.classList.toggle('coach-on',!!s);
+ // texto de Hosias
+ const show=!!s&&!G188.min;c.style.display=show?'flex':'none';m.style.display=s&&G188.min?'block':'none';
+ if(s){const txt=s.say;if(G188.lastT!==txt){G188.lastT=txt;c.querySelector('.ct').innerHTML='<b>Hosias:</b> '+esc(txt).replace(/→/g,'<b>→</b>')}}
+ // primera pelea: parpadea ATACAR hasta el primer golpe que mata
+ let target=null;
+ if(DG&&DG.D&&DG.D.id==='cloaca'&&coachNew()&&!bzHas('cloaca')&&(DG.kills|0)<1)target=$('#dg-atk');
+ else if(s&&!(G188.min&&!M.classList.contains('on'))){for(const q of hi188(s.id)){const el=document.querySelector(q);if(vis188(el)){target=el;break}}}
+ if(G188.cur&&G188.cur!==target)G188.cur.classList.remove('coach-hi');
+ if(target){target.classList.add('coach-hi');if(G188.cur!==target&&SH&&SH.contains(target)){try{target.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
+  const r=target.getBoundingClientRect(),up=r.top<90;h.textContent=up?'👆':'👇';h.style.left=(r.left+r.width/2)+'px';h.style.top=(up?r.bottom+4:r.top-44)+'px';h.style.display='block'}
+ else h.style.display='none';G188.cur=target}catch(e){}}
+setInterval(coachTick,350);
+
+// al ganar por primera vez: Hosias te felicita → eliges raza → guardas tu cuenta (en ese orden, una ventana a la vez)
+firstWin=function(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g.x2||{},{fw:1});const c=earnR(150,1);scheduleSave();
+ const pop=()=>{if(DG||M.classList.contains('on')||mode!=='city'){setTimeout(pop,1200);return}
+  open('<div style="text-align:center"><canvas id="fw-h" width="200" height="200" style="width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a2a55,#1c1328)"></canvas><h2 style="margin:6px 0">¡Lo hiciste, '+esc(S.name||'vecino')+'! 🏆</h2><p style="font-size:15px"><b>Hosias:</b> La Rata Reina ya no va a asustar a nadie. Toma <b>+'+c+' monedas</b>: con eso te alcanza para tu primera arma de verdad.</p><p class="soft" style="font-size:13px">Yo te voy a ir diciendo qué sigue. Lo que tienes que tocar va a brillar 👇</p></div><button class="btn" id="fw-ok" style="width:100%;font-size:17px;min-height:54px">¡Va!</button>');
+  try{hosiasFace($('#fw-h'))}catch(e){}$('#fw-ok').onclick=()=>{close();setTimeout(()=>{try{if(!myRace())openRace()}catch(_){}},400)}};
+ setTimeout(pop,1800)};
+setInterval(()=>{try{if(!coachNew()||G188.saved||mode!=='city'||DG||M.classList.contains('on')||MUST.on)return;const fw=!!((PG().x2||{}).fw);if(!fw)return;
+  if(!myRace()){openRace();return}if(!isSaved()){G188.saved=1;mustSave(true)}}catch(e){}},2500);
+
+// lista de mazmorras: solo lo que está cerca de tu nivel; lo demás dice "más adelante"
+{const _od=openDungeons;openDungeons=function(tab){const r=_od.apply(this,arguments);try{const lv=rp().lvl;if(lv>=45)return r;const L=$('#dlist');if(!L)return r;let n=0;
+  L.querySelectorAll(':scope>.rrow').forEach(row=>{const b=row.querySelector('button');const m=b&&/Nv\s*(\d+)/.exec(b.textContent);if(m&&+m[1]>lv+8){row.style.display='none';n++}});
+  if(n){const p=document.createElement('p');p.className='soft';p.style.cssText='text-align:center;font-size:12.5px;margin:6px 0 0';p.textContent='🔒 '+n+' mazmorras más se abren al subir de nivel';L.append(p)}}catch(e){}return r}}
+
+NEWS.unshift(['2026-12-03','🧭 Hosias te enseña a jugar',['Si eres nuevo, Hosias aparece arriba y te dice qué hacer en cada paso. Lo que tienes que tocar brilla y tiene una manita 👇.','Al ganar tu primera pelea: Hosias te felicita, eliges tu raza y guardas tu cuenta, una cosa a la vez.','La lista de mazmorras ahora muestra solo las de tu nivel; las demás se abren al subir.','El juego empieza en español; puedes cambiar a inglés o portugués en la portada.']]);
+{const _ge188=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge188(tab,R,lootN);if(tab==='inicio')h=R('🧭','Hosias te guía','Al empezar, Hosias te dice arriba qué hacer y lo que hay que tocar brilla con una manita. Si te estorba, toca – y queda su carita a un lado; tócala para volver a verlo.')+h;return h}}
