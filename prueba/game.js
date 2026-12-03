@@ -10532,3 +10532,7 @@ setInterval(()=>{try{if(!coachNew()||tutOn()||mode!=='city'||DG||M.classList.con
  try{hosiasFace($('#hv-h'))}catch(e){}$('#hv-go').onclick=()=>{close();try{const n=vnPos('hosias');if(n)taxi([n.x,n.y-40])}catch(_){}}}catch(e){}},3000);
 NEWS.unshift(['2026-12-03','🎁 Recorrido con regalos',['Los nuevos recorren la ciudad con Hosias: en la Armería les regala una Espada y una Pechera de novato, en la Tienda 100 monedas y en el Hospital 3 pociones.','El tutorial termina al llegar a nivel 5 y te manda directo a la historia del Vacío.']]);
 {const _ge189=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge189(tab,R,lootN);if(tab==='inicio')h=R('🗺️','Recorrido con Hosias','Después de tu primera pelea, Hosias te lleva a la Armería (regalo: Espada y Pechera de novato), la Tienda (100 monedas) y el Hospital (3 pociones). Al llegar a nivel 5 empieza la historia del Vacío.')+h;return h}}
+// Atajos SOLO para pruebas (carpeta /prueba/, ?dbg=1 y apodo zzprueba…): Shift+K mata bichos, Shift+X da 300 XP
+try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search))addEventListener('keydown',ev=>{try{if(!ev.shiftKey||!/^zzprueba/.test((S&&S.name)||''))return;const k=(ev.key||'').toLowerCase();
+ if(k==='k'&&typeof DG!=='undefined'&&DG&&DG.en){DG.en.forEach(e=>{e.hp=0})}
+ if(k==='x'){addXP(300)}}catch(e){}})}catch(e){}
