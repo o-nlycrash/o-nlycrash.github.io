@@ -5955,7 +5955,7 @@ function vidSignDraw(c){const[x,y]=VSPOT;c.save();c.fillStyle='#4a3a2a';c.fillRe
 {const _ca=computeAct;computeAct=function(){const a=_ca();if(a)return a;if(Math.hypot(P.x-VSPOT[0],P.y-(VSPOT[1]+10))<90)return{id:'vids',label:'📺 Ver videos de @o_nlycrash',fn:openVids};return a}}
 {const _cl2=cfgLoad;cfgLoad=async function(){await _cl2();try{const d=await getDoc(doc(db,'ciudad','config'));const v=d.exists()?d.data():{};CFG.vids=v.vids||[];CFG.next=v.next||null}catch(e){}}}
 // novedades: pestañas "Recientes" y "Próximamente"
-const NEXT0=['🔜 Capítulo 2 (enero): nueva historia, más mundos y sorpresas','🌐 Mejores traducciones de las historias','🏠 Compartir casa con amigos','📱 App de Android en Google Play','🎰 Nueva expansión: El Golpe (casino)','🎁 Ruleta diaria'];
+const NEXT0=['🔜 Capítulo 3 (1 de enero): El Mar de los Olvidados, 4 mundos nuevos hasta el nivel 100','🌐 Mejores traducciones de las historias','🏠 Compartir casa con amigos','📱 App de Android en Google Play','🎰 Nueva expansión: El Golpe (casino)','🎁 Ruleta diaria'];
 {const _on=openNews;openNews=function(tab){_on();try{const sh=$('#sheet');const nx=(CFG.next&&CFG.next.length?CFG.next:NEXT0);const box=document.createElement('div');box.innerHTML='<div class="row" style="gap:6px;margin:6px 0" id="nw-t"><button class="opt sel" data-nt="r">🆕 Recientes</button><button class="opt" data-nt="p">🔜 Próximamente</button></div><div id="nw-p" style="display:none"><div class="rk">'+nx.map(x=>'<div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span>⏳</span><span style="font-size:13px">'+esc(x)+'</span></div>').join('')+'</div><p class="soft" style="font-size:12px">Lo que viene puede cambiar. Te avisamos 5 minutos antes de cada actualización.</p></div>';
  const h2=sh.querySelector('h2');h2&&h2.after(box);const rec=[...sh.querySelectorAll('.rk')].filter(e=>!box.contains(e));
  box.querySelector('#nw-t').onclick=e=>{const b=e.target.closest('[data-nt]');if(!b)return;box.querySelectorAll('[data-nt]').forEach(x=>x.classList.toggle('sel',x===b));const p=b.dataset.nt==='p';box.querySelector('#nw-p').style.display=p?'block':'none';rec.forEach(r=>r.style.display=p?'none':'')}}catch(e){}}}
@@ -9112,7 +9112,7 @@ ACC.push(['farol_p','Farol de posada',0,'Exclusivo: 9 velas de las posadas'],['g
   if(Math.hypot(P.x-XRD.x(),P.y-XRD.y())<85)return{id:'raid',label:starBack()?'🌟 Raid: El Apagador (grupo)':'🌟 ¡El Apagador anda cerca! Raid en grupo',fn:openRaid}}catch(_){}return a}}
 // ---------- guía y novedades ----------
 {const _geX=guideExtra;guideExtra=function(tab,R,lootN){let h=_geX(tab,R,lootN);
- if(tab==='inicio')h+=R('🕯️',UPN,'La actualización de diciembre. Alguien se robó la estrella del árbol de la Plaza Navideña. A partir de nivel 45 (al terminar El Vacío), Mika te lleva por la historia ⭐ '+UPN2+': Pueblo Esperanza, los mundos abiertos y los 4 pedazos de la estrella. El final es una raid en grupo contra El Apagador. El Capítulo 2 llega en enero.')
+ if(tab==='inicio')h+=R('🕯️',UPN,'La actualización de diciembre. Alguien se robó la estrella del árbol de la Plaza Navideña. A partir de nivel 45 (al terminar El Vacío), Mika te lleva por la historia ⭐ '+UPN2+': Pueblo Esperanza, los mundos abiertos y los 4 pedazos de la estrella. El final es una raid en grupo contra El Apagador. El Capítulo 3 (El Mar de los Olvidados) llega el 1 de enero.')
   +R('🪅','Posadas (16 al 24 de diciembre)','Cada día, en la 🎄 Plaza Navideña, Doña Rosa hace una posada: rompe la piñata y gana aguinaldo (monedas, XP y golosinas) y una vela. Con las 9 velas ganas el Farol de posada (exclusivo) y el título 🕯️ Peregrino. Para todos los niveles.')
   +R('❄️','Misiones de nieve de Copito','Todo diciembre, en la Plaza Navideña: una misión al día (regalos escondidos en la nieve, muñeco de nieve o chocolate para los niños). Cada una da un copo; con 10 copos ganas el Gorro de duende (exclusivo) y el título ❄️ Duende de la nieve.');
  if(tab==='mazmorras')h+=R('👥','Mazmorras en grupo (hasta 4)','Desde el perfil de un amigo → 🏰 Mazmorra en equipo. Eliges la mazmorra, invitas hasta 3 vecinos (también a los que están cerca de ti) y entran juntos cuando el líder toca ¡Entrar!. Más jugadores = monstruos con más vida, y el botín se reparte igual para todos.')
@@ -9124,7 +9124,7 @@ NEWS.unshift(['2026-12-02','🕯️ '+UPN+': '+UPN2,['¡Se robaron la estrella d
 function posWelcome(){try{if(localStorage.getItem('oc_posadas'))return true;if(registered&&rp().lvl<10){localStorage.setItem('oc_posadas','1');return true}if(!registered||mode!=='city'||DG||FUT||M.classList.contains('on')||(typeof MUST!=='undefined'&&MUST.on)||VNON)return false;if(!localStorage.getItem('oc_cap1'))return false;
  localStorage.setItem('oc_posadas','1');const lv=rp().lvl;
  open('<div style="text-align:center"><div style="font-size:54px">🕯️</div><span class="tag">ACTUALIZACIÓN DE NAVIDAD</span><h2 style="margin-top:8px">'+UPN+':<br>'+UPN2+'</h2><p style="font-size:15px">'+esc(S.name||'Vecino')+', ¡se robaron la <b>estrella</b> del árbol de la 🎄 Plaza Navideña! Sin ella, la Navidad de la ciudad se apaga.</p></div>'
-  +'<div class="rk" style="text-align:left;font-size:14px;margin:8px 0">'+['⭐ Historia nueva desde nivel 45'+(lv<45?' (tú vas en '+lv+': sigue El Vacío)':'')+': Pueblo Esperanza, mundos abiertos y 4 pedazos de la estrella','🌟 Raid en grupo contra El Apagador (2 a 4 vecinos, botín igual para todos)','👥 Mazmorras en grupo de hasta 4','🪅 Posadas del 16 al 24 de diciembre en la plaza: piñata, aguinaldo y velas','❄️ Misiones de nieve diarias con Copito el duende','⚡ El poder ahora sí importa: con muy poco no se gana; en grupo se suma','🔜 Capítulo 2 en enero'].map(x=>'<div style="padding:4px 0">'+x+'</div>').join('')+'</div>'
+  +'<div class="rk" style="text-align:left;font-size:14px;margin:8px 0">'+['⭐ Historia nueva desde nivel 45'+(lv<45?' (tú vas en '+lv+': sigue El Vacío)':'')+': Pueblo Esperanza, mundos abiertos y 4 pedazos de la estrella','🌟 Raid en grupo contra El Apagador (2 a 4 vecinos, botín igual para todos)','👥 Mazmorras en grupo de hasta 4','🪅 Posadas del 16 al 24 de diciembre en la plaza: piñata, aguinaldo y velas','❄️ Misiones de nieve diarias con Copito el duende','⚡ El poder ahora sí importa: con muy poco no se gana; en grupo se suma','🔜 Capítulo 3 el 1 de enero'].map(x=>'<div style="padding:4px 0">'+x+'</div>').join('')+'</div>'
   +'<button class="btn" id="pw-go" style="width:100%;font-size:18px;min-height:52px">🎄 Ir a la Plaza Navideña</button><button class="btn alt" id="pw-x" style="width:100%;margin-top:8px">Luego</button>');
  $('#pw-go').onclick=()=>{close();try{if(isXmas()){const p=freeNear(XPZ.x,XPZ.y+120,120);P.x=p[0];P.y=p[1];cam.x=P.x;cam.y=P.y}}catch(_){}};$('#pw-x').onclick=close;return true}catch(e){return false}}
 const posWT=setInterval(()=>{if(posWelcome())clearInterval(posWT)},5000);
@@ -11087,3 +11087,113 @@ try{document.title='Ciudad OnlyCrash · Mazmorras, bichos y amigos'}catch(e){}
 
 // atajo de prueba (solo /prueba/ con dbg=1 y cuentas zzprueba): Shift+J pone al jefe de la mazmorra junto a ti
 try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search))addEventListener('keydown',ev=>{try{if(!ev.shiftKey||!/^zzprueba/.test((S&&S.name)||''))return;if((ev.key||'').toLowerCase()!=='j'||!DG||!DG.D||!DG.D.boss)return;addEnemy(DG.D.boss,DG.p.x+80,DG.p.y-40,1,0);toast('🧪 jefe de prueba')}catch(e){}})}catch(e){}
+
+/* =====================================================================
+   v206 (prueba): 😀 emotes de vuelta arriba · etiquetas de historias ·
+   📓 Las cartas del Abuelo (nivel 30–42) · 🌊 CAPÍTULO 3: El Mar de los Olvidados (nivel 74 → 100)
+   ===================================================================== */
+// ---------- 1) 😀 botón de emotes junto a la 🔔 (desde nivel 1) ----------
+(()=>{try{const bell=$('#h-bell');if(!bell||$('#h-emo2'))return;const b=document.createElement('button');b.id='h-emo2';b.className='pill';b.setAttribute('aria-label','Emotes');
+ b.style.cssText='border:0;color:var(--ink);font:700 14px Poppins,sans-serif;cursor:pointer;min-height:34px';b.textContent='😀';b.onclick=()=>{if(mode==='city')openEmotes()};bell.before(b)}catch(e){console.warn(e)}})();
+
+// ---------- 2) etiquetas: cuál es la historia principal y cuáles son secundarias ----------
+const ARCLBL={vacio:['⭐','Historia principal · Capítulo 1','Cap. 1'],cap2:['⭐','Historia principal · Capítulo 2','Cap. 2'],cap3:['⭐','Historia principal · Capítulo 3','Cap. 3']};
+function arcLbl(a){return ARCLBL[a]||['📓','Secundaria','Secundaria']}
+{const _mh=msHtml;msHtml=function(big){let h=_mh.apply(this,arguments);try{qList().forEach(q=>{const A=ARCS[q.a];if(!A)return;const L=arcLbl(q.a),k='<b>'+A.ic+' '+esc(A.n)+' · cap. '+(q.i+1);
+  h=h.replace(k,'<span style="display:block;font-size:10.5px;font-weight:800;letter-spacing:.3px;color:'+(L[0]==='⭐'?'#ffc94d':'#9fd8ff')+'">'+L[0]+' '+L[1].toUpperCase()+'</span>'+k)})}catch(e){}return h}}
+setInterval(()=>{try{const b=document.getElementById('ms-hud');if(!b||b.style.display==='none'||!b.dataset.t||b.dataset.lb===b.innerHTML)return;const q=curQ();if(!q||!ARCS[q.a])return;
+ const L=arcLbl(q.a),k='<b>📍 ';if(b.innerHTML.indexOf(k)<0||b.innerHTML.indexOf('data-al')>=0)return;
+ b.innerHTML=b.innerHTML.replace(k,'<b>📍 <span data-al="1" style="color:'+(L[0]==='⭐'?'#ffc94d':'#9fd8ff')+'">'+L[0]+' '+L[2]+'</span> · ');b.dataset.lb=b.innerHTML}catch(e){}},350);
+// los textos que prometían "Capítulo 2 en enero" ahora hablan del Capítulo 3
+(()=>{try{const C=ARCS.cap2&&ARCS.cap2.ch;const L=C&&C[C.length-1];if(L&&L.end)L.end=L.end.map(x=>/Capítulo 2/.test(x)?'🔜 Capítulo 3: El Mar de los Olvidados llega el 1 de enero.':x)}catch(e){}})();
+
+// ---------- 3) 📓 historia secundaria intermedia: Las cartas del Abuelo (nivel 30 → 42) ----------
+ARCS.cartas={n:'Las cartas del Abuelo',ic:'✉️',npc:'abuelo',tit:'s_cartas',ch:[
+ {after:6,lvl:30,talk:['Mijo, ¿tienes un ratito? Estaba limpiando el ropero y encontré una caja de cartas de cuando era joven.','Me las escribía una amiga de mi pueblo, Rosa. Hace sesenta años que no la veo.','Abrí la ventana y el viento se las llevó por toda la calle… ¿me ayudas a juntarlas?'],
+  obj:{t:'find',n:4,e:'✉️',txt:'Junta 4 cartas del Abuelo'},end:['¡Ay, gracias! Aquí están todas. Mira qué letra tan bonita tenía.','Esta dice: “Si algún día se apaga la luz del pueblo, busca en el muelle lo que el mar guarda”. Qué rara… Pregúntale a Hosias, él sabe de cosas raras.'],xp:500,c:400},
+ {by:'hosias',lvl:36,talk:['¿Una carta que habla del muelle? A ver… sí, el mar a veces devuelve cosas que la gente perdió.','Ve al muelle y pesca 3 veces. Si Rosa escondió algo, el mar nos lo va a regresar.'],
+  obj:{t:'sys',k:'fs',n:3,id:'cta',txt:'Pesca 3 veces en el muelle'},end:['¡Una botella con un papel adentro! Es un mapa de un pueblo… Esperanza.','Abajo dice: “El que apaga las luces vive en El Abismo. Si alguien lo vence, el camino al pueblo se abre”.','Mmm. El Devorador otra vez. Esta vez será más fuerte, ten cuidado.'],xp:700,c:500},
+ {by:'abuelo',lvl:42,talk:['Hosias me contó lo de la botella. Si de verdad el camino a Esperanza está cerrado por esa cosa…','Vence a El Devorador en El Abismo. La versión de la historia es más fuerte: ve preparado.'],
+  obj:{t:'boss',d:'abismo',sl:42,txt:'Vence a El Devorador en El Abismo (versión de la historia)'},end:['¡Lo lograste, mijo! Y mira lo que dejó: la última carta de Rosa, sequita.','“Si algún día vuelves, el pueblo te espera. Yo te espero.” …Ay, Rosa.','Cuando seas más fuerte (nivel 48), Mika te va a llevar a Esperanza. Salúdamela, ¿sí?'],xp:1000,c:700}]};
+ARCK.push('cartas');
+ACH.push(['s_cartas','Cartero del Abuelo','Termina la historia Las cartas del Abuelo',s=>arcDone('cartas'),'✉️ Cartero del Abuelo']);
+
+// ---------- 4) 🌊 CAPÍTULO 3: EL MAR DE LOS OLVIDADOS (nivel 74 → 100) ----------
+// Se abre el 1 de enero (6 am, hora del Este), al terminar el capítulo 10 de La Estrella Robada (vencer a la Reina).
+const C3START=Date.UTC(2027,0,1,11);
+const c3Date=()=>PRV()||Date.now()>=C3START;
+const c3Left=()=>{const d=Math.max(1,Math.ceil((C3START-Date.now())/864e5));return 'Se abre el 1 de enero · faltan '+d+(d===1?' día':' días')};
+const C3W=[
+ {id:'arrecife',n:'Arrecife de los Olvidados',ic:'🪸',lvl:78,ch:2,mat:['perla_o','Perla del olvido',700],floor:['#163848','#1b4256'],wall:'#061620',light:'120,230,255',
+  en:[['pez_o','slime','Medusa sin nombre',3400,72,'#7ad8ff'],['buzo_o','esqueleto','Buzo perdido',3900,76,'#5a8aa8'],['sirena_o','fantasma','Canto ahogado',3600,78,'#b0f0ff']],g:['sirena','hidra','La Sirena que Olvida',190000,96,'#3ac8d8'],
+  pow:{ranged:1,summon:'pez_o'},story:'Un arrecife lleno de cosas que la gente perdió: llaves, fotos, juguetes… y nombres. Una sirena canta para que nadie recuerde de dónde vino.'},
+ {id:'faro',n:'Faro Apagado',ic:'🗼',lvl:84,ch:4,mat:['luz_f','Chispa de faro',780],floor:['#2a2c36','#30323e'],wall:'#0c0d12',light:'255,230,150',
+  en:[['polilla_f','murcielago','Polilla de sal',5000,78,'#ffe9a0'],['vigia_f','caballero','Vigía sin ojos',5600,82,'#8a9aa8'],['niebla_f','sombra','Niebla con dientes',5300,86,'#c8d0d8']],g:['farero','liche','El Farero',280000,101,'#ffd84d'],
+  pow:{tele:1,meteor:1},story:'El faro guiaba a los barcos de regreso a casa. Su farero lo apagó para que nadie pudiera volver… y nadie sabe por qué.'},
+ {id:'barcos',n:'Cementerio de Barcos',ic:'⚓',lvl:90,ch:6,mat:['ancla_r','Ancla rota',860],floor:['#2a3a34','#30423b'],wall:'#0b1310',light:'160,255,200',
+  en:[['marinero_f','esqueleto','Marinero fantasma',7400,84,'#a8c8b8'],['cangrejo_g','escudo','Cangrejo gigante',8200,80,'#d0603a'],['loro_f','murcielago','Loro de ultratumba',7000,88,'#6ad06a']],g:['almirante','capitan','El Almirante Hundido',410000,108,'#2a4a6a'],
+  pow:{ranged:1,meteor:1,summon:'marinero_f'},story:'Cientos de barcos hundidos, encadenados unos a otros. Su almirante no deja que nadie se vaya: si se van, se queda solo otra vez.'},
+ {id:'olvido',n:'El Ojo del Mar',ic:'🌀',lvl:96,ch:8,fin:1,mat:['lagrima_o','Lágrima del olvido',1000],floor:['#10162a','#141b33'],wall:'#04060d',light:'140,160,255',
+  en:[['olvidado_m','fantasma','Olvidado del mar',10500,86,'#9ab0d0'],['eco_m','sombra','Eco sin dueño',11500,90,'#5a4a8a'],['tinta_m','slime','Tinta del fondo',11000,92,'#2a2050']],g:['el_olvido','devorador','El Olvido',950000,119,'#1a2a4a'],
+  pow:{tele:1,meteor:1,summon:'olvidado_m'},story:'Al fondo del mar se abrió un ojo gigante. El Olvido quiere que todos se olviden de todos. La pelea final: mejor en grupo.'}];
+C3W.forEach(w=>{w.c2=1;w.c3=1;const ok=k=>!!EN[k];LOOT[w.mat[0]]=[w.mat[1],w.mat[2]];
+ w.en.forEach(([k,src,n,hp,dmg,col])=>{const s=ok(src)?src:'fantasma';EN[k]=Object.assign({},EN[s],{n,hp,dmg,col,xp:Math.round(hp/10),drop:[[w.mat[0],.35]],boss:0});delete EN[k].summon;if(MONX[s])MONX[k]=MONX[s]});
+ const [gk,gs0,gn,ghp,gd,gc]=w.g,gs=ok(gs0)?gs0:'devorador';EN[gk]=Object.assign({},EN[gs],{n:gn,hp:ghp,dmg:gd,col:gc,xp:Math.round(ghp/8),drop:[[w.mat[0],1],['sello',1],['gema',1]],boss:1,r:Math.max(EN[gs].r||40,w.fin?66:56)},w.pow||{});if(MONX[gs])MONX[gk]=MONX[gs];
+ EN[gk+'_m']=Object.assign({},EN[gk],{n:'Heraldo: '+gn,hp:Math.round(ghp*(w.fin?.2:.3)),dmg:Math.round(gd*.8),xp:Math.round(ghp/24),drop:[[w.mat[0],1]],r:Math.max(EN[gs].r||40,46)});delete EN[gk+'_m'].summon;if(MONX[gs])MONX[gk+'_m']=MONX[gs];
+ for(let z=1;z<=4;z++)DUNG.push({id:'w_'+w.id+'_'+z,n:w.ic+' '+w.n+(z<4?' · Zona '+z:w.fin?' · 🌀 El Olvido':' · Guardián'),lvl:w.fin&&z===4?100:w.lvl+(z-1)*2,en:w.en.map(e=>e[0]),boss:z<4?gk+'_m':gk,floor:w.floor,wall:w.wall,light:w.light,coins:[Math.round(w.lvl*.6),Math.round(w.lvl*1.2)],world:w.id,wz:z,c2:1,c3:1,isla:0});
+ WORLDS.push(w)});
+Object.assign(PATHW,{arrecife:{tr:['agua:mar','dart','spike'],th:'wave'},faro:{tr:['laser','fall','dart'],th:'orb'},barcos:{tr:['agua:mar','fall','roca'],th:'wave'},olvido:{tr:['laser','agua:toxic','fall'],th:'orb'}});
+// zona para farmear del mar (botín completo 6 veces al día, como las Afueras)
+C2F.c3_bahia={n:'🌊 Bahía de los perdidos',lvl:76,en:['pez_o','buzo_o','sirena_o'],boss:'sirena_m',w:'arrecife',lim:6,isla:0};
+(()=>{const f=C2F.c3_bahia,w=C3W[0];if(EN[f.boss]){DUNG.push({id:'c3_bahia',n:f.n,lvl:f.lvl,en:f.en,boss:f.boss,floor:w.floor,wall:w.wall,light:w.light,coins:[Math.round(f.lvl*.5),Math.round(f.lvl)],c2:1,c3:1,farm:1,isla:0});PATHD.c3_bahia=Object.assign({z:3},PATHW.arrecife)}})();
+const cap3Pos=()=>{const q=qOf('cap3');return q?q.i:styI('cap3')};
+function c3Open(w){if(PRV())return true;return c3Date()&&cap3Pos()>=w.ch&&rp().lvl>=w.lvl}
+function c3Why(w){if(!c3Date())return c3Left();if(cap3Pos()<w.ch)return 'Avanza en el Capítulo 3: El Mar de los Olvidados (capítulo '+(w.ch+1)+')';if(rp().lvl<w.lvl)return 'Nivel '+w.lvl;return ''}
+{const _o=c2Open;c2Open=function(w){if(w&&w.c3)return c3Open(w);return _o.apply(this,arguments)}}
+{const _y=c2Why;c2Why=function(w){if(w&&w.c3)return c3Why(w);return _y.apply(this,arguments)}}
+{const _ms=msObj;msObj=function(q){let r=_ms.apply(this,arguments);try{const o=ARCS[q.a].ch[q.i].obj;if(o&&(o.t==='world'||o.t==='zone')&&WN(o.w)&&WN(o.w).c3)r=r.replace('🚌 Pueblo Esperanza','🚌 Parada → 🌊 Mar de los Olvidados')}catch(_){}return r}}
+{const _wf=whereFrom;whereFrom=function(k){try{const w=C3W.find(x=>x.mat[0]===k);if(w)return ['⚔️ '+w.ic+' '+w.n+' · 🚌 Mar de los Olvidados (nivel '+w.lvl+'+)'].concat(k==='perla_o'?['🌊 Bahía de los perdidos (nivel 76+, para farmear)']:[])}catch(_){}return _wf.apply(this,arguments)}}
+ARCS.cap3={n:'El Mar de los Olvidados',ic:'🌊',npc:'hosias',main:1,tit:'s_c3',ch:[
+ {lvl:74,talk:['Feliz año, vecino. ¿Te acuerdas de la carta que venía con la estrella? “Nos vemos en enero. — V0”.','Anoche llegó otra. Mojada. Salió del mar.','“No era el único. Bajo el mar están todos los que la ciudad olvidó. Algo los está despertando… y no están contentos.”','El Abuelo conoce el mar mejor que nadie. Habla con él.'],
+  obj:{t:'talk',npc:'abuelo',txt:'Habla con el Abuelo',lines:['¿El Mar de los Olvidados? Mi papá me contaba de él para asustarme.','Dicen que todo lo que la gente olvida termina ahí: juguetes, cartas… y personas.','Si vas a ir, necesitas barco. Y un barco no se consigue solo.']},xp:1400,c:900},
+ {by:'abuelo',lvl:75,talk:['Don Herman tiene un barco viejo que nadie usa. Pero ya lo conoces: todo se paga trabajando.','Haz 4 turnos de tu vocación y el barco es tuyo.'],
+  obj:{t:'sys',k:'js',n:4,id:'c3a',txt:'Haz 4 turnos de tu vocación'},end:['¡Ya tenemos barco! Se llama “La Terca”. Como yo.','Zarpa desde la 🚌 parada de la plaza → 🌊 Mar de los Olvidados.'],xp:1400,c:1000},
+ {lvl:78,talk:['¿Oyes eso? Alguien canta allá abajo.','El Arrecife de los Olvidados está lleno de cosas perdidas. Cuidado con la sirena: si la escuchas mucho rato, se te olvida a qué viniste.','🚌 Parada → 🌊 Mar de los Olvidados → Arrecife.'],
+  obj:{t:'world',w:'arrecife',txt:'Libera el Arrecife de los Olvidados'},end:['La Sirena se calló… y se puso a llorar. Dijo un nombre: “Marina”. Era el suyo. Hacía años que nadie lo decía.','Antes de irse señaló una luz apagada a lo lejos: un faro.'],xp:2000,c:1300},
+ {by:'carmen',lvl:81,talk:['Mijo, ahora los peces del muelle traen fotos viejas. De gente que no conozco.','Pesca 6 y tráemelas. Alguien las debe extrañar.'],
+  obj:{t:'sys',k:'fs',n:6,id:'c3b',txt:'Pesca 6 peces en el muelle'},end:['Mira esta foto… es el faro. Y un señor con gorra de marinero, sonriendo.','Atrás dice: “El día que lo prendí, todos regresaron a casa”.'],xp:1800,c:1200},
+ {lvl:84,talk:['El faro que guiaba a los barcos a casa está apagado. Y adentro sigue su farero.','Si lo prendemos, los olvidados van a poder encontrar el camino.'],
+  obj:{t:'world',w:'faro',txt:'Prende el Faro Apagado'},end:['El Farero no era malo: lo apagó porque nadie regresaba por él.','Prendimos el faro… y en el mar aparecieron cientos de barquitos de luz. Todos van al mismo lugar: un cementerio de barcos.'],xp:2400,c:1500},
+ {by:'david',lvl:87,talk:['Con lo que traes del mar puedo hacer un Recordador 2.0: que los olvidados se acuerden de quiénes eran.','Tráeme 8 Perlas del olvido y 6 Chispas de faro.'],
+  obj:{t:'mat',m:{perla_o:8,luz_f:6},txt:'Lleva 8 Perlas del olvido y 6 Chispas de faro a David'},end:['¡Listo! Hizo “bip” y luego lloró un poquito. El aparato, no yo.','Úsalo en el Cementerio de Barcos. Ahí manda un almirante que no deja ir a nadie.'],xp:2200,c:1500},
+ {lvl:90,talk:['El Almirante Hundido tiene a todos los barcos de luz encadenados.','Dice que si la gente se va, él se queda solo otra vez. Hay que soltarlos.'],
+  obj:{t:'world',w:'barcos',txt:'Libera el Cementerio de Barcos'},end:['Las cadenas se rompieron. Los barcos de luz se fueron a casa… y el Almirante se fue con ellos, sonriendo.','Pero el mar se está abriendo como un ojo gigante. Algo enorme despertó allá al fondo.'],xp:2800,c:1800},
+ {by:'valentina',lvl:93,talk:['Pinté el ojo del mar sin querer. No me salía otra cosa.','Mira la pupila: es la ciudad. El Olvido quiere que todos se olviden de todos.','Lo que se cuida no se olvida. Atrapa 6 bichos y cuídalos: que la ciudad se acuerde de que está viva.'],
+  obj:{t:'sys',k:'c',n:6,id:'c3c',txt:'Atrapa 6 bichos'},end:['Ya está. Pinté a todos los que conocemos alrededor del ojo, para que no se nos olviden.','Ahora sí. Ve con tu grupo: El Olvido no se vence solo.'],xp:2600,c:1700},
+ {lvl:96,talk:['Esta es la pelea final del Capítulo 3. El Olvido es lo más fuerte que existe en este mundo.','Ve en grupo: invita amigos desde su perfil → 🏰 Mazmorra en equipo (hasta 4).','Por todos los que alguien olvidó. ¡Vamos!'],
+  obj:{t:'world',w:'olvido',txt:'Derrota a El Olvido en el Ojo del Mar'},end:['…El Olvido se deshizo en millones de recuerdos. Cayeron como lluvia sobre la ciudad.','La gente empezó a decir nombres que tenía años sin decir: abuelas, amigos, mascotas.','Y en la arena, escrito con conchas: “Gracias. Ya me acordé de mí. — V0”.','🏆 ¡Terminaste el Capítulo 3! Eres de los vecinos más fuertes de la ciudad.'],xp:5000,c:2500}]};
+ARCK.push('cap3');
+{const _cn=chNeed;chNeed=function(a,i){if(a==='cap3'){const C=ARCS.cap3.ch[i];if(!C)return 'fin';if(PRV())return '';if(i===0&&styI('cap2')<10)return 'Termina antes La Estrella Robada (vence a la Reina del Vacío)';if(!c3Date())return c3Left()}return _cn.apply(this,arguments)}}
+ACH.push(['s_c3','Héroe del mar','Termina el Capítulo 3: El Mar de los Olvidados',s=>arcDone('cap3'),'🌊 Héroe del mar'],...C3W.map(w=>['w_'+w.id,'Libertador: '+w.n,'Libera '+w.n,s=>wdDone(w.id),'Libertador']));
+// 🌊 el mar se visita desde la parada del camión
+const marOpen=()=>PRV()||(c3Date()&&cap3Pos()>=2);
+function openMar(){if(!marOpen()){toast('🔒 El Mar de los Olvidados se abre con el Capítulo 3 ('+(c3Date()?'nivel 74 y avanza la historia con Hosias':'1 de enero')+')');return}
+ const q=qOf('cap3'),f=C2F.c3_bahia;
+ open('<span class="tag" style="background:#2a8ad8">🌊 MAR DE LOS OLVIDADOS</span><div style="font-size:34px;text-align:center;letter-spacing:4px">🌊⛵🪸🗼⚓</div><h2 style="margin-top:4px;text-align:center">Capítulo 3</h2><p class="soft" style="font-size:13px;text-align:center">Todo lo que la ciudad olvidó terminó aquí. Y está despertando.</p>'
+  +'<div class="rk" style="border:2px solid #ffc94d"><b>⭐ Historia principal · Capítulo 3</b><div style="font-size:13px;margin-top:2px">'+(q?msObj(q):arcDone('cap3')?'✅ ¡Terminaste el Capítulo 3!':'Habla con '+esc(VN(chGiver('cap3',styI('cap3'))).n)+' en la ciudad para seguir.')+'</div></div>'
+  +'<div class="lbl">🌍 Mundos del mar</div>'+C3W.map(worldCard).join('')
+  +'<div class="lbl">🌾 Para farmear</div><div class="rk"><div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span><b>'+f.n+'</b><div class="soft" style="font-size:12px">nivel '+f.lvl+'+'+lvPow(f.lvl)+' · Perla del olvido · botín completo '+Math.min(farmN('c3_bahia'),f.lim)+'/'+f.lim+' hoy</div></span><button class="btn" data-c2z="c3_bahia" style="min-height:38px;padding:4px 14px"'+(rp().lvl>=f.lvl||PRV()?'':' disabled')+'>Entrar</button></div></div>'
+  +'<button class="btn alt" id="mr-x" style="width:100%">🚌 Volver a la ciudad</button>');
+ bindZones();$('#mr-x').onclick=close}
+{const _ob=openBus;openBus=function(){const r=_ob.apply(this,arguments);try{const is=$('#bs-is');if(is&&!$('#bs-mar')){const b=document.createElement('button');b.id='bs-mar';b.className='btn'+(marOpen()?'':' alt');b.style.cssText='width:100%;margin-top:8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;align-items:center';
+ b.innerHTML='<span style="font-size:30px">🌊</span><span><b>Mar de los Olvidados</b><div style="font-size:12px;font-weight:500">'+(marOpen()?'Capítulo 3: 4 mundos hasta el nivel 100 y la Bahía para farmear':'🔒 Capítulo 3 · '+(c3Date()?'nivel 74 y avanza la historia':'1 de enero'))+'</div></span>';b.onclick=openMar;is.after(b)}}catch(e){console.warn(e)}return r}}
+{const _op=openPueblo;openPueblo=function(){const r=_op.apply(this,arguments);try{const x=$('#pe-is');if(x&&marOpen()&&!$('#pe-mar')){const b=document.createElement('button');b.id='pe-mar';b.className='btn';b.style.cssText='width:100%;margin-bottom:6px';b.textContent='🌊 Mar de los Olvidados (Capítulo 3)';b.onclick=openMar;x.before(b)}}catch(_){}return r}}
+// camino de niveles: lo que llega después del 70
+{const _rm=roadMap;roadMap=function(){const R=_rm.apply(this,arguments);try{const M=new Map(R.map(([l,it])=>[l,it]));const add=(l,ic,t)=>{if(!M.has(l))M.set(l,[]);M.get(l).push([ic,t])};
+ add(74,'🚌','Capítulo 3: El Mar de los Olvidados');C3W.forEach(w=>add(w.lvl,'⚔️',w.n));add(76,'⚔️','Bahía de los perdidos');
+ return [...M.entries()].sort((a,b)=>a[0]-b[0])}catch(_){return R}}}
+// guía
+{const _ge=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge.apply(this,arguments);try{if(tab==='inicio')h+=R('🧭','¿Cuál historia es la principal?','⭐ Historia principal: Capítulo 1 · El Vacío (Hosias, nivel 1 → 45), Capítulo 2 · La Estrella Robada (Mika, nivel 48 → 74) y Capítulo 3 · El Mar de los Olvidados (Hosias, nivel 74 → 100). 📓 Secundarias: El diario del Vecino 0 (el Abuelo, nivel 20+), Las cartas del Abuelo (nivel 30 → 42), la Isla del Sanatorio y las de cada mundo. En Misiones cada una dice si es principal o secundaria.')
+  +R('🌊','Capítulo 3: El Mar de los Olvidados (nivel 74 → 100)','Se abre el 1 de enero, después de vencer a la Reina del Vacío. Hosias te manda con el Abuelo, consigues barco y zarpas desde la 🚌 parada. Mundos: 🪸 Arrecife de los Olvidados (nivel 78), 🗼 Faro Apagado (84), ⚓ Cementerio de Barcos (90) y 🌀 El Ojo del Mar (96), con el jefe final El Olvido en nivel 100 (mejor en grupo de hasta 4). Para subir de nivel: 🌊 Bahía de los perdidos (nivel 76+, botín completo 6 veces al día). Sueltan Perla del olvido, Chispa de faro, Ancla rota y Lágrima del olvido (se venden o se usan en la historia).')
+  +R('✉️','Las cartas del Abuelo (secundaria, nivel 30 → 42)','El Abuelo perdió las cartas de su amiga Rosa. Júntalas, pesca en el muelle con Hosias y vence a la versión fuerte de El Devorador. Da XP, monedas y el título Cartero del Abuelo, y prepara el viaje a Pueblo Esperanza.')}catch(_){}return h}}
+NEWS.unshift(['2026-12-03','🌊 Capítulo 3, historias más claras y emotes de vuelta',['😀 El botón de emotes regresó arriba, junto a la 🔔 (desde nivel 1).','⭐ En Misiones cada historia dice si es la principal (Capítulo 1, 2 o 3) o 📓 secundaria.','✉️ Nueva historia secundaria entre nivel 30 y 42: Las cartas del Abuelo.','🌊 Capítulo 3: El Mar de los Olvidados (nivel 74 → 100): 4 mundos nuevos, la Bahía para farmear y un jefe final de nivel 100, El Olvido. Se abre el 1 de enero.']]);
