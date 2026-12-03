@@ -10764,8 +10764,11 @@ function vzShow(V,re){const[lv,who,nm,...L]=V,goal=L.pop();
  $('#vz-ok').onclick=()=>{if(!done&&!re){i=lines.length;el.innerHTML=lines.map(s=>'<p style="margin:0 0 6px">'+esc(s)+'</p>').join('');done=true;$('#vz-g').style.opacity=1;$('#vz-ok').textContent='Entendido';return}close()}}
 // se muestra al cruzar el nivel (después de la pelea, en la ciudad, sin tapar al tutorial de Hosias)
 {const _ax=addXP;addXP=function(){const l0=rp().lvl;const v=_ax.apply(this,arguments);try{const l1=rp().lvl;if(l1>l0){const V=VZ.filter(x=>x[0]>l0&&x[0]<=l1).pop();if(V){const g=PG();g.x3=Object.assign({},g.x3||{});if((g.x3.vq|0)<V[0]){g.x3.vq=V[0];scheduleSave()}}}}catch(e){}return v}}
-setInterval(()=>{try{if(!registered||mode!=='city'||DG||M.classList.contains('on'))return;const x=(PG().x3||{});if(!(x.vq>(x.vs|0)))return;if(coachNew()&&!x.hv)return;if(typeof MUST!=='undefined'&&MUST.on)return;
- const V=VZ.find(v=>v[0]===x.vq);const g=PG();g.x3=Object.assign({},g.x3||{},{vs:x.vq});scheduleSave();if(V)vzShow(V)}catch(e){}},2500);
+setInterval(()=>{try{if(!registered||mode!=='city'||DG||M.classList.contains('on'))return;const x=(PG().x3||{}),lv=rp().lvl,V=VZ.filter(v=>v[0]<=lv).pop();if(!V)return;
+ // los que ya jugaban: se marca como vista la visión de su nivel actual sin mostrarla (solo verán las siguientes)
+ if(x.vs===undefined&&!isNewAcct()&&lv>5){const g=PG();g.x3=Object.assign({},g.x3||{},{vs:V[0]});scheduleSave();return}
+ if(V[0]<=(x.vs|0))return;if(coachNew()&&!x.hv)return;if(typeof MUST!=='undefined'&&MUST.on)return;
+ const g=PG();g.x3=Object.assign({},g.x3||{},{vs:V[0]});scheduleSave();vzShow(V)}catch(e){}},2500);
 function openVisions(){const lv=rp().lvl,L=VZ.filter(v=>v[0]<=lv);open('<span class="tag">🌀 VISIONES</span><h2 style="margin-top:8px">Lo que el Vacío te ha dicho</h2><p class="soft" style="font-size:13px">Cada pocos niveles alguien te habla desde el Vacío. Aquí puedes volver a verlas.</p>'+
  VZ.map(v=>{const ok=v[0]<=lv;return '<button class="item" data-vz="'+v[0]+'" style="width:100%;text-align:left;border:0;color:var(--ink);margin-top:6px;padding:10px;'+(ok?'':'opacity:.45')+'"><b>Nivel '+v[0]+' · '+(ok?esc(v[2]):'🔒 ???')+'</b>'+(ok?'<br><span class="soft" style="font-size:12.5px">“'+esc(v[3])+'”</span>':'')+'</button>'}).join(''));
  document.querySelectorAll('#modal [data-vz]').forEach(b=>b.onclick=()=>{const V=VZ.find(v=>v[0]===+b.dataset.vz);if(V&&V[0]<=rp().lvl)vzShow(V,1);else toast('🔒 Se revela al llegar al nivel '+b.dataset.vz)})}
