@@ -10476,3 +10476,5 @@ setInterval(()=>{try{if(!coachNew()||G188.saved||mode!=='city'||DG||M.classList.
 
 NEWS.unshift(['2026-12-03','🧭 Hosias te enseña a jugar',['Si eres nuevo, Hosias aparece arriba y te dice qué hacer en cada paso. Lo que tienes que tocar brilla y tiene una manita 👇.','Al ganar tu primera pelea: Hosias te felicita, eliges tu raza y guardas tu cuenta, una cosa a la vez.','La lista de mazmorras ahora muestra solo las de tu nivel; las demás se abren al subir.','El juego empieza en español; puedes cambiar a inglés o portugués en la portada.']]);
 {const _ge188=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge188(tab,R,lootN);if(tab==='inicio')h=R('🧭','Hosias te guía','Al empezar, Hosias te dice arriba qué hacer y lo que hay que tocar brilla con una manita. Si te estorba, toca – y queda su carita a un lado; tócala para volver a verlo.')+h;return h}}
+// mientras la manita señala un botón, no se dibujan flechas en el mapa (confunden)
+{const w=f=>function(c){try{if(G188.cur&&coachNew())return}catch(e){}return f.apply(this,arguments)};tutArrow=w(tutArrow);qArrow=w(qArrow);vnArrow=w(vnArrow);jobArrow=w(jobArrow)}
