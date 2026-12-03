@@ -10256,7 +10256,7 @@ function openPlay(){const done=Math.min(styI('vacio'),ARCS.vacio.ch.length),tot=
   +'<div class="rk" style="border:2px solid #b37bff"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px"><span>🌀 Historia del Vacío</span><span>'+(done>=tot?'✅ ¡Terminada!':'cap. '+Math.min(done+1,tot)+' de '+tot)+'</span></div><div style="height:10px;border-radius:6px;background:rgba(255,255,255,.12);margin:6px 0 8px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(done/tot*100)+'%;background:linear-gradient(90deg,#8a5cff,#ff4fd8)"></i></div>'
   +'<div class="lbl" style="margin:0 0 4px">👉 Siguiente paso</div><div style="font-size:14px">'+step+'</div><button class="btn" id="pl-go" style="width:100%;margin-top:8px">Ir ahora</button></div>'
   +'<div class="items">'+B('dungeon','⚔️','Mazmorras','sube de nivel')+B('mis','📋','Misiones',dly?'🔴 '+dly+' para cobrar':'del día e historias')+B('trabajo','💼','Trabajo',S.job&&JOBS[S.job]?JOBS[S.job].n:'elige uno')+B('house','🏠','Mi casa','')+B('mundos','🌀','Mundos del Vacío','')+B('historias','💞','Historias','')+'</div>');
- $('#pl-go').onclick=()=>{close();try{if(tu){if(['puntos','t_nv5','reina','daga'].includes(tu.id)){go(tu.id==='daga'?'armory':'dungeon');return}if(tu.tg&&inMainCity()){const d=tu.tg();if(d){taxi(d);toast('🧭 '+tu.t);return}}toast('🧭 '+tu.h);return}if(q){qTrack(q.a);toast('📍 Sigue la flecha morada');return}if(ns&&!/nivel/.test(ns.t)){toast('🧭 Sigue la flecha morada');return}}catch(e){}go('dungeon')};
+ $('#pl-go').onclick=()=>{close();try{if(tu){if(['puntos','t_nv5','reina','daga'].includes(tu.id)){go(tu.id==='daga'?'armory':'dungeon');return}if(tu.tg&&inMainCity()){const d=tu.tg();if(d){taxi(d);toast('🧭 '+tu.t);return}}toast('🧭 '+tu.h);return}if(q){qTrack(q.a);if(qGo(q))return;toast('📍 Sigue la flecha morada');return}if(ns&&!/nivel/.test(ns.t)){toast('🧭 Sigue la flecha morada');return}}catch(e){}go('dungeon')};
  SH.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const k=b.dataset.pl;if(k==='mis')openGroup('mis',tgLast('mis')||'misiones');else go(k)})}
 
 // ---------- barra de abajo: Jugar · Equipo · Bichos · Tienda · Más ----------
@@ -10832,3 +10832,42 @@ setInterval(()=>{try{const b=$('#live-b');if(b){const e=$('#evb');let t=null;if(
  // en pantallas bajitas no se muestra, para que los botones sigan a la vista
  const fit=()=>{wrap.style.display=window.innerHeight<620?'none':''};fit();addEventListener('resize',fit);
 }catch(e){}})();
+
+// v195: "Ir ahora" de la historia te lleva de verdad: al jefe (abre la mazmorra), a los Mundos, o en taxi con quien tienes que hablar
+function qGo(q){try{const C=ARCS[q.a].ch[q.i],o=C&&C.obj;if(!o)return false;
+ const toNpc=id=>{if(!inMainCity())return false;const n=vnPos(id);if(!n)return false;taxi([n.x,n.y-20]);const v=VN(id);toast('🧭 Llegaste con '+(v?v.n:'el vecino'));return true};
+ if(q.ok||objDone(o))return toNpc(chGiver(q.a,q.i));
+ if(chNeed(q.a,q.i)){toast('🔒 '+chNeed(q.a,q.i));return true}
+ if(o.t==='boss'){const D=DUNG.find(x=>x.id===o.d);if(D){if(rp().lvl<(D.lvl||1)){toast('🔒 '+D.n+' se abre en el nivel '+D.lvl);return true}startRun(D);return true}}
+ if(o.t==='world'||o.t==='zone'){const w=WN(o.w);if(w&&w.c2){toast('🚌 '+(c2Why(w)||'Toma el camión para llegar'));return true}openWorlds();return true}
+ if(o.t==='mat'){const h=objHint(o);toast(h?h.replace(/^ · /,''):'🎒 Junta los materiales y regresa');return true}
+ if(o.t==='talk'&&o.npc){return toNpc(o.npc)}
+ return false}catch(e){return false}}
+
+// v195: lista de jugadores con pestañas: resumen, últimos conectados, nuevos por fecha y por nivel
+openPlayers=async function(){if(!NORANK.includes(uid)){toast('Solo el creador puede ver esto');return}
+ open('<span class="tag">👥 JUGADORES</span><h2 style="margin-top:8px">Todos los vecinos</h2><p class="soft" id="pl-n">Cargando…</p>');
+ let L=[];try{const snap=await getDocs(query(collection(db,'players'),orderBy('created','desc'),limit(5000)));snap.forEach(d=>{const v=d.data();if(!v.name||/^zzprueba/i.test(v.name))return;L.push({n:v.name,b:v.barrio||'',l:(v.rpg&&v.rpg.lvl)||1,c:v.created&&v.created.seconds?v.created.seconds*1000:0,u:v.updated&&v.updated.seconds?v.updated.seconds*1000:0})})}
+ catch(e){const el=$('#pl-n');if(el)el.textContent='No se pudo cargar la lista: '+(e.code||e.message);return}
+ const now=Date.now(),DAY=864e5,dk=ms=>{const d=new Date(ms-5*36e5);return d.toISOString().slice(0,10)},dl=k=>{const[y,m,d]=k.split('-');return +d+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][+m-1]};
+ const ago=ms=>{if(!ms)return '—';const s=(now-ms)/1000;if(s<90)return 'ahora';if(s<3600)return 'hace '+Math.round(s/60)+' min';if(s<86400)return 'hace '+Math.round(s/3600)+' h';const d=Math.round(s/86400);return 'hace '+d+' día'+(d>1?'s':'')};
+ const F=ms=>ms?new Date(ms).toLocaleString('es-MX',{day:'2-digit',month:'short',hour:'numeric',minute:'2-digit'}):'—';
+ const tot=L.length,act=h=>L.filter(p=>now-p.u<h*36e5).length,nw=dd=>L.filter(p=>now-p.c<dd*DAY).length,nv=x=>L.filter(p=>p.l>=x).length;
+ const BYD={};L.forEach(p=>{if(!p.c)return;const k=dk(p.c);(BYD[k]=BYD[k]||[]).push(p)});const days=Object.keys(BYD).sort();
+ let tab='res',flt='';
+ const row=(p,i,right)=>'<div class="rrow" style="grid-template-columns:2.2em minmax(0,1fr) auto"><span class="soft">'+(i+1)+'</span><span><b>'+esc(p.n)+'</b><div class="soft" style="font-size:11.5px">nivel '+p.l+(p.b?' · '+esc(p.b):'')+'</div></span><span class="soft" style="font-size:11px;text-align:right">'+right(p)+'</span></div>';
+ const box=(ic,n,t)=>'<div class="rk" style="text-align:center;padding:8px"><div style="font-size:22px;font-weight:900">'+ic+' '+n+'</div><div class="soft" style="font-size:11.5px">'+t+'</div></div>';
+ const draw=()=>{const f=flt,R0=L.filter(p=>!f||p.n.toLowerCase().includes(f));let h='';
+  if(tab==='res'){const mx=Math.max(1,...days.map(k=>BYD[k].length));
+   h='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+box('👥',tot,'entraron en total desde que salió')+box('🟢',act(24),'jugaron en las últimas 24 h')+box('📅',act(168),'jugaron en los últimos 7 días')+box('🆕',nw(7),'nuevos en los últimos 7 días')+box('⭐',Math.round(100*nv(5)/Math.max(1,tot))+'%','llegaron a nivel 5')+box('🏆',nv(20),'tienen nivel 20 o más')+'</div>'+
+    '<div class="lbl" style="margin-top:10px">🗓️ Nuevos por día (desde el primero)</div><div class="rk">'+days.map(k=>{const A=BYD[k],n=A.length,v5=A.filter(p=>p.l>=5).length;return '<div style="display:grid;grid-template-columns:4.2em minmax(0,1fr) 5.5em;align-items:center;gap:6px;font-size:12px;margin:3px 0"><span>'+dl(k)+'</span><span style="background:rgba(255,255,255,.08);border-radius:6px;height:14px;overflow:hidden"><span style="display:block;height:100%;width:'+(100*n/mx)+'%;background:linear-gradient(90deg,#8a5cff,#ff4fd8)"></span></span><span style="text-align:right"><b>'+n+'</b> <span class="soft">('+Math.round(100*v5/n)+'% nv5)</span></span></div>'}).join('')+'</div>'+
+    '<div class="lbl" style="margin-top:10px">📊 Niveles</div><div class="rk" style="font-size:12.5px">'+[[1,2],[3,4],[5,9],[10,19],[20,34],[35,49],[50,999]].map(([a,b])=>{const n=L.filter(p=>p.l>=a&&p.l<=b).length;return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto"><span>Nivel '+a+(b<999?'–'+b:'+')+'</span><b>'+n+'</b></div>'}).join('')+'</div>'}
+  else if(tab==='on'){const R=R0.slice().sort((a,b)=>b.u-a.u);h='<p class="soft" style="font-size:12px;margin:2px 0 6px">Ordenados por la última vez que jugaron.</p>'+R.map((p,i)=>row(p,i,p=>'<b style="color:'+(now-p.u<36e5?'#5fe0b5':'inherit')+'">'+ago(p.u)+'</b><br>'+F(p.u))).join('')}
+  else if(tab==='new'){let cur='',i=0;h='<p class="soft" style="font-size:12px;margin:2px 0 6px">En orden de llegada, del más nuevo al primero.</p>';R0.forEach(p=>{const k=p.c?dk(p.c):'?';if(k!==cur){cur=k;h+='<div class="lbl" style="margin-top:8px">📅 '+(k==='?'?'Sin fecha':dl(k))+' · '+((BYD[k]||[]).length)+' nuevos</div>'}h+=row(p,i++,p=>'entró '+F(p.c)+'<br>jugó '+ago(p.u))})}
+  else{const R=R0.slice().sort((a,b)=>b.l-a.l);h=R.map((p,i)=>row(p,i,p=>'jugó '+ago(p.u))).join('')}
+  $('#pl-l').innerHTML=h;document.querySelectorAll('#modal [data-pt]').forEach(b=>b.classList.toggle('sel',b.dataset.pt===tab));const fi=$('#pl-f');if(fi)fi.style.display=tab==='res'?'none':''};
+ $('#pl-n').outerHTML='<div class="row" style="flex-wrap:wrap;gap:6px;margin:4px 0 8px">'+[['res','📊 Resumen'],['on','🟢 Últimos conectados'],['new','🆕 Nuevos por fecha'],['lvl','🏆 Por nivel']].map(([k,n])=>'<button class="opt" data-pt="'+k+'" style="min-height:36px">'+n+'</button>').join('')+'</div>'+
+  '<input id="pl-f" placeholder="Buscar nombre…" style="width:100%;margin-bottom:6px"><div id="pl-l" style="max-height:56vh;overflow:auto"></div><div class="row" style="margin-top:8px"><button class="btn alt" id="pl-cp">📋 Copiar nombres</button><button class="btn alt" id="pl-csv">⬇️ CSV</button></div>';
+ document.querySelectorAll('#modal [data-pt]').forEach(b=>b.onclick=()=>{tab=b.dataset.pt;draw()});$('#pl-f').oninput=e=>{flt=e.target.value.trim().toLowerCase();draw()};draw();
+ $('#pl-cp').onclick=()=>{navigator.clipboard.writeText(L.map(p=>p.n).join('\n')).then(()=>toast('📋 '+L.length+' nombres copiados')).catch(()=>toast('No se pudo copiar'))};
+ $('#pl-csv').onclick=()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"';const csv='nombre,barrio,nivel,registro,ultima_vez\n'+L.map(p=>[q(p.n),q(p.b),p.l,p.c?new Date(p.c).toISOString():'',p.u?new Date(p.u).toISOString():''].join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='jugadores-ciudad-onlycrash.csv';a.click()}};
