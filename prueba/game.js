@@ -10432,6 +10432,13 @@ const T188={id:'daga',ic:'🗡️',t:'Compra tu primera arma: la Daga',h:'Toca �
    if(cur&&!t.done){const i=TUTS.findIndex(x=>x.id===cur.id);if(i>=0&&i!==(t.s|0)){g.tut={s:i};scheduleSave()}}}
   done=1}catch(e){}};
  const iv=setInterval(()=>{if(done){clearInterval(iv);return}if(registered&&typeof S!=='undefined'&&S&&S.pg)ap()},1200)})();
+// v190: el orden del Camino del novato se aplica JUSTO antes de cada revisión (antes se aplicaba ~1 s después de cargar
+// y, mientras, el juego revisaba el paso guardado con la lista vieja: al recargar regalaba "Entra a tu casa" y se saltaba pasos)
+function tutOrd190(){try{if(!registered||!S||!S.pg)return;const g=PG(),t=g.tut;if(!t||t.done)return;const x3=g.x3||{};
+ if(x3.to2){const want=['reina','t_arm','t_shop','t_hosp','puntos','t_nv5'];
+  if(TUTS.length!==want.length||TUTS.some((x,i)=>x.id!==want[i])){const by=id=>T189[id]||TUTS.find(x=>x.id===id);const L=want.map(by).filter(Boolean);if(L.length===want.length)TUTS.splice(0,TUTS.length,...L)}}
+ else if(x3.to){const iR=TUTS.findIndex(x=>x.id==='reina');if(iR>1&&TUTS[0]&&TUTS[0].id==='mover'){const [r]=TUTS.splice(iR,1);TUTS.splice(1,0,r)}}}catch(e){}}
+{const _ts=tutStart;tutStart=function(){const r=_ts.apply(this,arguments);tutOrd190();return r}}
 // lo que dice Hosias en cada paso
 const SAY189={t_arm:'Te enseño la ciudad. Primero la 🗡️ Armería: ahí compras armas y armaduras. ¡Sigue la flecha dorada, te tengo un regalo!',t_shop:'Ahora la 🛍️ Tienda: ropa, accesorios y skins para tu personaje. Sigue la flecha, ahí también hay regalo.',t_hosp:'Último lugar: el 🏥 Hospital. Ahí revives a tus acompañantes. Te voy a dar pociones para las peleas.',t_nv5:'¡Ya conoces lo importante! Ahora hazte fuerte: juega las Cloacas hasta llegar a nivel 5 (▶️ Jugar → Mazmorras).'};
 const SAY188={mover:'¡Bienvenido! Arrastra el dedo para caminar.',reina:'Algo vive en las Cloacas y asusta a todos. Toca ▶️ Jugar → Mazmorras → Cloacas y vence a la Rata Reina.',
