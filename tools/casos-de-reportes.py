@@ -44,6 +44,7 @@ for r in call(B + ":runQuery", q):
         else: o.pop(k, None)
     o["updated"] = {"__ts": tms - 20000}
     dd = dict(sent); dd["updated"] = {"__ts": tms}
-    out.append({"o": o, "d": dd, "uid": f["u"], "name": "%s %s" % (f.get("n"), f.get("info"))})
+    out.append({"o": o, "d": dd, "uid": f["u"], "name": "%s %s" % (f.get("n"), f.get("info")), "_t": tms})
+out.sort(key=lambda c: c.pop("_t"))
 print(json.dumps(out[-15:]))
 print("casos:", len(out[-15:]), file=sys.stderr)
