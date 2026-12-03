@@ -11044,5 +11044,5 @@ NEWS.unshift(['2026-12-03','🗺️ Tu camino y más',['En ▶️ Jugar ahora ve
 (()=>{const st=document.createElement('style');st.textContent='@keyframes ocBossFl{0%{opacity:.85}100%{opacity:0}}';document.head.append(st)})();
 
 // v203: el recuadro de misión (PC) muestra exactamente 2 renglones completos (antes se veía un 3.º renglón cortado)
-(()=>{const st=document.createElement('style');st.textContent='#ms-hud{max-height:none!important;display:block!important;-webkit-line-clamp:unset!important}#ms-hud[style*="display: none"]{display:none!important}#ms-hud .l2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';document.head.append(st);
+(()=>{const st=document.createElement('style');st.textContent='#ms-hud{max-height:none!important}#ms-hud:not([style*="display: none"]){display:block!important;-webkit-line-clamp:unset!important}#ms-hud .l2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';document.head.append(st);
  setInterval(()=>{try{const b=document.getElementById('ms-hud');if(!b||b.dataset.cut===b.dataset.t)return;const parts=b.innerHTML.split(/<br\s*\/?>/i).filter(x=>x.trim());b.innerHTML=parts.slice(0,2).map(x=>'<span class="l2">'+x+'</span>').join('');b.dataset.cut=b.dataset.t}catch(e){}},300)})();
