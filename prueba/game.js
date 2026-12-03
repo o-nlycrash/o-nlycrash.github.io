@@ -10424,15 +10424,31 @@ function gift189(k){try{const g=PG(),x3=Object.assign({},g.x3||{}),gf=Object.ass
  if(k==='arm'){
   // v191: cada regalo se guarda SOLO (únicamente el rpg con el objeto nuevo), por el camino corto de las reglas (giftOk):
   // antes iba junto con monedas/nivel y se pasaba del límite de 1,000 revisiones del servidor.
-  (async()=>{const zz=ms=>new Promise(r=>setTimeout(r,ms));
-   const one=async(add)=>{for(let i=0;i<8;i++){try{await flushSave(true)}catch(_){}for(let j=0;j<60&&(rescOn||saving);j++)await zz(500);try{await flushSave()}catch(_){}add();hud();if(await saveKeys(['rpg']))return true;await zz(4000)}return false};
-   try{await one(()=>{const q=rp();if(!(q.weaps||[]).includes('g_novato')){q.weaps=(q.weaps||[]).concat(['g_novato']);if(q.weap==='escoba')q.weap='g_novato'}});
-    await one(()=>{const w=rp();if(!(w.armrs||[]).includes('g_npeto')){w.armrs=(w.armrs||[]).concat(['g_npeto']);if(w.armr==='ropa')eqArmor('g_npeto')}})}catch(_){}scheduleSave()})();
+  (async()=>{try{await giftFix()}catch(_){}scheduleSave()})();
   setTimeout(()=>toast('🎁 Hosias te regaló: 🗡️ Espada de novato y 🛡️ Pechera de novato (ya las traes puestas)'),1200)}
  else if(k==='shop'){earnR(100,1);hud();coin();scheduleSave();setTimeout(()=>toast('🎁 Hosias te regaló 100 monedas para tu primera skin o accesorio'),1200)}
  else if(k==='hosp'||k==='bot'){const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+3;S.loot=L;scheduleSave();setTimeout(()=>toast('🎁 Hosias te regaló 3 ❤️ Pociones de vida (úsalas dentro de la mazmorra con el botón 🧪)'),1200)}
  else if(k==='herr'){const q=rp(),w=(q.weaps||[]).includes('g_novato')?'g_novato':q.weap;if(w&&WEAP[w]&&!upLv(w)){S.up=Object.assign({},S.up||{},{[w]:1})}scheduleSave();setTimeout(()=>toast('🎁 Hosias te pagó tu primera mejora: '+(WEAP[w]?WEAP[w][0]:'tu arma')+' +1 ✨'),1200)}
  return true}catch(e){return false}}
+
+// v192: los regalos de la Armería se guardan sobre lo que YA tiene el servidor (solo el objeto nuevo), nunca junto con XP o nivel:
+// antes, si el paso del tutorial daba XP al mismo tiempo, el servidor lo rechazaba y desde ahí rechazaba todo el equipo del jugador.
+// También repara a quien ya quedó trabado: si el regalo está dado pero no está en el servidor, lo vuelve a poner.
+let GFX=false;
+async function giftPut(kind,id){const zz=ms=>new Promise(r=>setTimeout(r,ms));
+ for(let i=0;i<6;i++){try{while(saving||rescOn){await zz(400)}const w=3800-(Date.now()-lastWrite);if(w>0)await zz(w);
+  let base=null;try{base=LSJ.rpg?JSON.parse(LSJ.rpg):null}catch(_){}if(!base){const x=await getDoc(doc(db,'players',uid));if(x.exists()){svSet(x.data());base=x.data().rpg}}if(!base)return false;
+  const b=JSON.parse(JSON.stringify(base));
+  if(kind==='w'){if((b.weaps||[]).includes(id))return true;b.weaps=(b.weaps||[]).concat([id]);if(!(b.weap in WEAP)||b.weap==='escoba')b.weap=id;if(!b.weaps.includes(b.weap))b.weap=id}
+  else{if((b.armrs||[]).includes(id))return true;b.armrs=(b.armrs||[]).concat([id]);if(!b.armr||b.armr==='ropa')b.armr=id;if(!b.armrs.includes(b.armr))b.armr=id}
+  const pr=updateDoc(doc(db,'players',uid),{rpg:b,updated:serverTimestamp()});saving=pr;try{await pr}finally{if(saving===pr)saving=null}
+  lastWrite=Date.now();LSJ.rpg=JSON.stringify(b);
+  const q=rp();if(kind==='w'){if(!(q.weaps||[]).includes(id))q.weaps=(q.weaps||[]).concat([id]);if(q.weap==='escoba')q.weap=id}else{if(!(q.armrs||[]).includes(id))q.armrs=(q.armrs||[]).concat([id]);if(q.armr==='ropa')try{eqArmor(id)}catch(_){q.armr=id}}
+  hud();try{(window.__dbgLog||(()=>{}))('regalo ok '+id)}catch(_){}return true}catch(e){lastWrite=Date.now();try{(window.__dbgLog||(()=>{}))('regalo '+id+' '+(e&&e.code||e))}catch(_){}try{const x=await getDoc(doc(db,'players',uid));if(x.exists())svSet(x.data())}catch(_){}await zz(4000)}}return false}
+async function giftFix(){if(GFX||!registered||!uid)return;GFX=true;try{const gf=((PG().x3||{}).gf)||{};if(!gf.arm)return;let base=null;try{base=LSJ.rpg?JSON.parse(LSJ.rpg):null}catch(_){}if(!base)return;
+  if(!(base.weaps||[]).includes('g_novato'))await giftPut('w','g_novato');
+  try{base=JSON.parse(LSJ.rpg)}catch(_){}if(!(base.armrs||[]).includes('g_npeto'))await giftPut('a','g_npeto')}finally{GFX=false}}
+setInterval(()=>{try{giftFix()}catch(e){}},8000);
 const T189={
  t_arm:{id:'t_arm',ic:'🗡️',t:'Visita la Armería',h:'Sigue la flecha dorada hasta la Armería. Hosias te tiene un regalo.',chk:()=>!!G189().arm||(near189('armory')&&gift189('arm')),tg:()=>bdoor('armory'),xp:120,c:0},
  t_herr:{id:'t_herr',ic:'🔨',t:'Visita la Herrería',h:'Sigue la flecha dorada hasta la Herrería: ahí mejoras y crafteas.',chk:()=>!!G189().herr||(near189('herreria')&&gift189('herr')),tg:()=>bdoor('herreria'),xp:120,c:0},
