@@ -860,7 +860,7 @@ function drawRoom(g,t){g.clearRect(0,0,RC*CELL,RR*CELL);
  g.fillStyle='#ffd77a';g.fillRect(RC*CELL/2-50,RR*CELL-24,100,24);
  if(houseSel){g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=2;for(let x=1;x<RC;x++){g.beginPath();g.moveTo(x*CELL,0);g.lineTo(x*CELL,RR*CELL);g.stroke()}for(let y=1;y<RR;y++){g.beginPath();g.moveTo(0,y*CELL);g.lineTo(RC*CELL,y*CELL);g.stroke()}}
  (house&&house.items||[]).forEach(i=>{const f=FURN[i.k];if(f)drawFurn(g,i.k,i.x,i.y,f[2],f[3],t)});
- const pet=houseOwner===uid?S.pet:null;if(pet&&!pet.out)petHouse(g,pet,t);
+ const pet=houseOwner===uid?S.pet:(house&&house.pet);if(pet&&!pet.out)petHouse(g,pet,t);
  houseAfkDraw(g,t);drawRoomPeople(g,t);
  if(HJOY){g.fillStyle='rgba(255,255,255,.15)';const r=g.canvas.getBoundingClientRect(),k=g.canvas.width/r.width;g.beginPath();g.arc(HJOY.x*k,HJOY.y*k,40*k,0,7);g.fill();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc((HJOY.x+HJOY.dx*40)*k,(HJOY.y+HJOY.dy*40)*k,18*k,0,7);g.fill()}
 }
@@ -10162,7 +10162,7 @@ NEWS.unshift(['2026-12-03','🧹 Ciudad más simple',['Quitamos el Gimnasio y la
    guerra de barrios y torneo semanal (último premio: la semana 2970), Mi progreso, modo AFK, familia y mascotas.
    Vehículos solo en la Tienda. Trabajos: quedan Policía, Ladrón, Repartidor y Cazabichos.
    Arriba a la izquierda se ve dónde estás (casa, edificio, plaza, lago, parque o barrio). */
-const QUITK=new Set(['tablero','huerto','carreras','retos','stadium','guerra','torneo','afk','family','pet','pinta','gym','panaderia','bomberos','granja','muelle']);
+const QUITK=new Set(['tablero','huerto','carreras','retos','stadium','guerra','torneo','afk','family','pinta','gym','panaderia','bomberos','granja','muelle']);
 {const _gq=go;go=function(k){if(QUITK.has(k)){toast('🧹 Eso ya no está en la ciudad. Mira Más → Novedades');return}return _gq(k)}}
 const JOBOFF=['bombero','doctor','granjero','pescador'];
 JOBOFF.forEach(k=>{try{delete JOBS[k]}catch(e){}});
@@ -10174,7 +10174,7 @@ const ACHOFF=new Set(['fw10','vecino_c'].concat(JOBOFF.flatMap(k=>['jm_'+k.slice
 function achPrune(){try{for(let i=ACH.length-1;i>=0;i--){const a=ACH[i];if(!ACHOFF.has(a[0]))continue;let ok=false;try{ok=!!a[3](Object.assign({st:{}},S))}catch(e){}if(!ok)ACH.splice(i,1)}}catch(e){}}
 {const _om=openMe;openMe=function(){achPrune();return _om.apply(this,arguments)}}
 // mascotas: ya no se ven ni se adoptan (a los dueños se les devolvió lo que pagaron); el dato se queda en el servidor
-let PETOLD=null;try{PETOLD=S.pet;Object.defineProperty(S,'pet',{get(){return null},set(v){PETOLD=v},enumerable:true,configurable:true})}catch(e){}
+// v186: los que ya tenían mascota se la quedan como compañía (ver abajo)
 // dónde estás ahora (esquina de arriba a la izquierda)
 function whereNow(){try{
  const h=myHouse();if(h&&Math.hypot(P.x-(h.x+h.w/2),P.y-(h.y+h.h/2))<150)return['🏠 Tu casa','#ffc94d'];
@@ -10274,7 +10274,7 @@ function openBell(){BELL.L.forEach(x=>x.seen=true);bellDraw();
  const L=[['⭐ Hoy',[['g_mis','📋','Misiones'],['mundos','🌀','Mundos del Vacío'],['g_temp','🏆','Temporada y Pase'],['news','📰','Novedades'+(newsUnseen()?' 🔴':'')],['eventos','📅','Próximos eventos'],['jefe','🌍','Jefe mundial'],...(isXmas()?[['navidad','🎄','Navidad']]:[])]],
   ['⚔️ Aventura',[['dungeon','⚔️','Mazmorras'],['equipo','🛡️','Mi equipo'],['g_rec','⛏️','Recolectar'],['taller','🔨','Taller'],['cocina','🍳','Cocina'],['trabajo','💼','Trabajo']]],
   ['🐛 Bichos',[['bichos','🐛','Bichos'],['entrenadores','🥊','Batallas de bichos'],['comp','🦋','Compañeros']]],
-  ['👤 Yo',[['me','👤','Mi perfil y logros'],['raza','🧬','Mi raza'],['g_bag','🎒','Mochila y cosas'],['house','🏠','Mi casa'],['emotes','😀','Emotes']]],
+  ['👤 Yo',[['me','👤','Mi perfil y logros'],...(S.pet?[['pet','🐾',S.pet.kind==='bebe'?'Mi bebé':'Mi mascota']]:[]),['raza','🧬','Mi raza'],['g_bag','🎒','Mochila y cosas'],['house','🏠','Mi casa'],['emotes','😀','Emotes']]],
   ['👥 Social',[['g_gente','🟢','Conectados y amigos'],['clan','🛡️','Clan'],['mercado','💰','Mercado'],['visit','🏡','Visitar casas']]],
   ['🏙️ Ciudad',[['historias','💞','Historias y amor'],['mibarrio','🏘️','Mi barrio'],['rank','📊','Ranking'],['vote','🏛️','Votación'],['map','🗺️','Mapa']]],
   ['💛 Apoya la ciudad',[['videos','📺','Mis videos'],['vip','👑','VIP'+(vipOn()?' ✓':'')],['apoyo','💛','Apoya al creador'],['anuncio','📢','Anúnciate en la ciudad'],['invitar','🤝','Invita a tus amigos']]],
@@ -10298,3 +10298,22 @@ NEWS.unshift(['2026-12-03','🛡️ Mi equipo, barra nueva y menú ordenado',['N
 {const _dg5=dlyGen;dlyGen=function(){const D=_dg5.apply(this,arguments);try{if(D&&Array.isArray(D.q)){const OFF=['p','hv','mg'];let ch=false;const tier=Math.min(2,Math.floor(rp().lvl/20));
  const alt=['nt','ck','hu','fs','k','c'].map(k=>DQP.find(y=>y[0]===k)).filter(x=>x&&!D.q.some(q=>q[0]===x[0]));
  D.q=D.q.map(q=>{if(!OFF.includes(q[0])||q[3])return q;const x=alt.shift();if(!x)return q;ch=true;return[x[0],x[1][tier],stv(x[0]),0]});if(ch){PG().dly=D;scheduleSave()}}}catch(e){}return D}}
+
+/* ======================= v186: LAS MASCOTAS QUE YA EXISTÍAN SE QUEDAN DE COMPAÑÍA ======================= */
+// Ya no se adoptan ni se cuidan: no se van por hambre, no piden nada y no dan bonos. Se pueden sacar a pasear o dejar en casa.
+petFedAt=()=>Date.now();petHappy=()=>false;
+function petCalm(){try{const p=S.pet;if(!p)return;const n=Date.now(),old=['fed','bath','sleep','play'].some(k=>n-(p[k]||0)>4*36e5);if(old){S.pet=Object.assign({},p,{fed:n,bath:n,sleep:n,play:n});scheduleSave()}}catch(e){}}
+setTimeout(petCalm,8000);setInterval(petCalm,10*60e3);
+{const _gp=go;go=function(k){if(k==='pet'){if(!S.pet){toast('🐾 Las mascotas ya no se adoptan. Mira Más → Novedades');return}openPet();return}return _gp(k)}}
+openPet=function(){const p=S.pet;if(!p){toast('🐾 Las mascotas ya no se adoptan');return}petCalm();
+ const own=PACC.filter(a=>(S.pacc||[]).includes(a[0]));
+ open('<span class="tag">🐾 '+(p.kind==='bebe'?'MI BEBÉ':'MI MASCOTA')+'</span><h2 style="margin-top:8px">'+esc(p.name)+'</h2><canvas id="petc" width="300" height="220" style="width:220px;display:block;margin:0 auto"></canvas>'
+  +'<p class="soft" style="text-align:center">Es tu compañía para siempre: ya no hay que cuidarlo y nunca se va. 💛</p>'
+  +'<div class="row"><button class="btn" id="p-out" style="flex:1">'+(p.out?'🏠 Que se quede en casa':'🦮 Sacarlo a pasear')+'</button><button class="btn alt" id="p-home" style="flex:1">🏠 Verlo en mi casa</button></div>'
+  +'<div class="row"><button class="btn alt" id="p-ren" style="flex:1">✏️ Cambiar nombre</button></div>'
+  +(own.length?'<div class="lbl">Sus accesorios</div><div class="row" id="p-acc" style="flex-wrap:wrap">'+own.map(a=>'<button class="opt'+(p.acc===a[0]?' sel':'')+'" data-p="'+a[0]+'">'+a[1]+(p.acc===a[0]?' ✓':'')+'</button>').join('')+'</div>':''));
+ const g=$('#petc').getContext('2d');const lp=t=>{if(!$('#petc'))return;g.clearRect(0,0,300,220);g.save();g.translate(150,178);g.scale(2.2,2.2);drawPet(g,S.pet,0,0,t/1000);g.restore();requestAnimationFrame(lp)};requestAnimationFrame(lp);
+ $('#p-out').onclick=()=>{S.pet=Object.assign({},S.pet,{out:!S.pet.out});PETF.x=P.x-30;PETF.y=P.y;scheduleSave();if(house&&houseOwner===uid)saveHouse();toast(S.pet.out?'🦮 '+S.pet.name+' sale contigo por la ciudad':'🏠 '+S.pet.name+' se quedó en casa');close()};
+ $('#p-home').onclick=()=>openHouse(uid,S.name);$('#p-ren').onclick=petRename;
+ if($('#p-acc'))$('#p-acc').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;if(!(S.pacc||[]).includes(k))return;S.pet=Object.assign({},S.pet,{acc:S.pet.acc===k?'':k});scheduleSave();if(house&&houseOwner===uid)saveHouse();openPet()}};
+NEWS.unshift(['2026-12-03','🐾 Tu mascota se queda',['Si ya tenías mascota o bebé, se queda contigo para siempre como compañía: ya no hay que cuidarlo, nunca se va y lo puedes sacar a pasear o dejar en casa (Más → Yo → Mi mascota).','Además te quedas con las monedas que te regresamos. Ya no se pueden adoptar nuevas.']]);
