@@ -10073,7 +10073,7 @@ function novatoOn(){try{return!!(DG&&DG.D&&DG.D.id==='cloaca'&&!DG.D.hard&&!bzHa
 (()=>{const iR=TUTS.findIndex(t=>t.id==='reina');const NEW=TUTS.slice();if(iR>1){const [r]=NEW.splice(iR,1);NEW.splice(1,0,r)}
  let done=0;const ap=()=>{try{if(done||!registered)return;const g=PG();const t=g.tut;if(!t)return;const x3=g.x3||{};
    if(!x3.to&&t&&!t.done&&(t.s|0)<=1&&!bzHas('cloaca')&&rp().lvl<3){g.x3=Object.assign({},x3,{to:1});scheduleSave()}
-   if((g.x3||{}).to){TUTS.splice(0,TUTS.length,...NEW)}done=1}catch(e){}};
+   if((g.x3||{}).to&&!(g.x3||{}).to2&&TUTS[0]&&TUTS[0].id==='mover'){TUTS.splice(0,TUTS.length,...NEW)}done=1}catch(e){}};
  const iv=setInterval(()=>{if(registered&&typeof S!=='undefined'&&S&&S.pg){ap();if(done)clearInterval(iv)}},1000)})();
 NEWS.unshift(['2026-12-02','🛡️ Modo novato',['En tu primera visita a las Cloacas los bichos pegan la mitad, la Rata Reina tiene menos vida y una poción de novato te cura una vez.','Se quita solito cuando vences a la Reina por primera vez.','El Camino del novato ahora te manda primero a las Cloacas: un solo objetivo a la vez.']]);
 // v173: un círculo con radio negativo (por un instante de animación) tiraba error y podía trabar la pantalla
