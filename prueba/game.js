@@ -11121,7 +11121,8 @@ ACH.push(['s_cartas','Cartero del Abuelo','Termina la historia Las cartas del Ab
 // ---------- 4) 🌊 CAPÍTULO 3: EL MAR DE LOS OLVIDADOS (nivel 74 → 100) ----------
 // Se abre el 1 de enero (6 am, hora del Este), al terminar el capítulo 10 de La Estrella Robada (vencer a la Reina).
 const C3START=Date.UTC(2027,0,1,11);
-const c3Date=()=>PRV()||Date.now()>=C3START;
+const c3T=()=>!!window.__c3t;// solo pruebas (Shift+3 en /prueba/ con dbg=1 y cuenta zzprueba)
+const c3Date=()=>PRV()||c3T()||Date.now()>=C3START;
 const c3Left=()=>{const d=Math.max(1,Math.ceil((C3START-Date.now())/864e5));return 'Se abre el 1 de enero · faltan '+d+(d===1?' día':' días')};
 const C3W=[
  {id:'arrecife',n:'Arrecife de los Olvidados',ic:'🪸',lvl:78,ch:2,mat:['perla_o','Perla del olvido',700],floor:['#163848','#1b4256'],wall:'#061620',light:'120,230,255',
@@ -11147,7 +11148,7 @@ Object.assign(PATHW,{arrecife:{tr:['agua:mar','dart','spike'],th:'wave'},faro:{t
 C2F.c3_bahia={n:'🌊 Bahía de los perdidos',lvl:76,en:['pez_o','buzo_o','sirena_o'],boss:'sirena_m',w:'arrecife',lim:6,isla:0};
 (()=>{const f=C2F.c3_bahia,w=C3W[0];if(EN[f.boss]){DUNG.push({id:'c3_bahia',n:f.n,lvl:f.lvl,en:f.en,boss:f.boss,floor:w.floor,wall:w.wall,light:w.light,coins:[Math.round(f.lvl*.5),Math.round(f.lvl)],c2:1,c3:1,farm:1,isla:0});PATHD.c3_bahia=Object.assign({z:3},PATHW.arrecife)}})();
 const cap3Pos=()=>{const q=qOf('cap3');return q?q.i:styI('cap3')};
-function c3Open(w){if(PRV())return true;return c3Date()&&cap3Pos()>=w.ch&&rp().lvl>=w.lvl}
+function c3Open(w){if(PRV()||c3T())return true;return c3Date()&&cap3Pos()>=w.ch&&rp().lvl>=w.lvl}
 function c3Why(w){if(!c3Date())return c3Left();if(cap3Pos()<w.ch)return 'Avanza en el Capítulo 3: El Mar de los Olvidados (capítulo '+(w.ch+1)+')';if(rp().lvl<w.lvl)return 'Nivel '+w.lvl;return ''}
 {const _o=c2Open;c2Open=function(w){if(w&&w.c3)return c3Open(w);return _o.apply(this,arguments)}}
 {const _y=c2Why;c2Why=function(w){if(w&&w.c3)return c3Why(w);return _y.apply(this,arguments)}}
@@ -11173,10 +11174,10 @@ ARCS.cap3={n:'El Mar de los Olvidados',ic:'🌊',npc:'hosias',main:1,tit:'s_c3',
  {lvl:96,talk:['Esta es la pelea final del Capítulo 3. El Olvido es lo más fuerte que existe en este mundo.','Ve en grupo: invita amigos desde su perfil → 🏰 Mazmorra en equipo (hasta 4).','Por todos los que alguien olvidó. ¡Vamos!'],
   obj:{t:'world',w:'olvido',txt:'Derrota a El Olvido en el Ojo del Mar'},end:['…El Olvido se deshizo en millones de recuerdos. Cayeron como lluvia sobre la ciudad.','La gente empezó a decir nombres que tenía años sin decir: abuelas, amigos, mascotas.','Y en la arena, escrito con conchas: “Gracias. Ya me acordé de mí. — V0”.','🏆 ¡Terminaste el Capítulo 3! Eres de los vecinos más fuertes de la ciudad.'],xp:5000,c:2500}]};
 ARCK.push('cap3');
-{const _cn=chNeed;chNeed=function(a,i){if(a==='cap3'){const C=ARCS.cap3.ch[i];if(!C)return 'fin';if(PRV())return '';if(i===0&&styI('cap2')<10)return 'Termina antes La Estrella Robada (vence a la Reina del Vacío)';if(!c3Date())return c3Left()}return _cn.apply(this,arguments)}}
+{const _cn=chNeed;chNeed=function(a,i){if(a==='cap3'){const C=ARCS.cap3.ch[i];if(!C)return 'fin';if(PRV()||c3T())return '';if(i===0&&styI('cap2')<10)return 'Termina antes La Estrella Robada (vence a la Reina del Vacío)';if(!c3Date())return c3Left()}return _cn.apply(this,arguments)}}
 ACH.push(['s_c3','Héroe del mar','Termina el Capítulo 3: El Mar de los Olvidados',s=>arcDone('cap3'),'🌊 Héroe del mar'],...C3W.map(w=>['w_'+w.id,'Libertador: '+w.n,'Libera '+w.n,s=>wdDone(w.id),'Libertador']));
 // 🌊 el mar se visita desde la parada del camión
-const marOpen=()=>PRV()||(c3Date()&&cap3Pos()>=2);
+const marOpen=()=>PRV()||c3T()||(c3Date()&&cap3Pos()>=2);
 function openMar(){if(!marOpen()){toast('🔒 El Mar de los Olvidados se abre con el Capítulo 3 ('+(c3Date()?'nivel 74 y avanza la historia con Hosias':'1 de enero')+')');return}
  const q=qOf('cap3'),f=C2F.c3_bahia;
  open('<span class="tag" style="background:#2a8ad8">🌊 MAR DE LOS OLVIDADOS</span><div style="font-size:34px;text-align:center;letter-spacing:4px">🌊⛵🪸🗼⚓</div><h2 style="margin-top:4px;text-align:center">Capítulo 3</h2><p class="soft" style="font-size:13px;text-align:center">Todo lo que la ciudad olvidó terminó aquí. Y está despertando.</p>'
@@ -11197,3 +11198,5 @@ function openMar(){if(!marOpen()){toast('🔒 El Mar de los Olvidados se abre co
   +R('🌊','Capítulo 3: El Mar de los Olvidados (nivel 74 → 100)','Se abre el 1 de enero, después de vencer a la Reina del Vacío. Hosias te manda con el Abuelo, consigues barco y zarpas desde la 🚌 parada. Mundos: 🪸 Arrecife de los Olvidados (nivel 78), 🗼 Faro Apagado (84), ⚓ Cementerio de Barcos (90) y 🌀 El Ojo del Mar (96), con el jefe final El Olvido en nivel 100 (mejor en grupo de hasta 4). Para subir de nivel: 🌊 Bahía de los perdidos (nivel 76+, botín completo 6 veces al día). Sueltan Perla del olvido, Chispa de faro, Ancla rota y Lágrima del olvido (se venden o se usan en la historia).')
   +R('✉️','Las cartas del Abuelo (secundaria, nivel 30 → 42)','El Abuelo perdió las cartas de su amiga Rosa. Júntalas, pesca en el muelle con Hosias y vence a la versión fuerte de El Devorador. Da XP, monedas y el título Cartero del Abuelo, y prepara el viaje a Pueblo Esperanza.')}catch(_){}return h}}
 NEWS.unshift(['2026-12-03','🌊 Capítulo 3, historias más claras y emotes de vuelta',['😀 El botón de emotes regresó arriba, junto a la 🔔 (desde nivel 1).','⭐ En Misiones cada historia dice si es la principal (Capítulo 1, 2 o 3) o 📓 secundaria.','✉️ Nueva historia secundaria entre nivel 30 y 42: Las cartas del Abuelo.','🌊 Capítulo 3: El Mar de los Olvidados (nivel 74 → 100): 4 mundos nuevos, la Bahía para farmear y un jefe final de nivel 100, El Olvido. Se abre el 1 de enero.']]);
+// atajo de prueba: Shift+3 abre el Capítulo 3 para esta cuenta de prueba (sin esperar al 1 de enero) y pone sus misiones en la lista
+try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search))addEventListener('keydown',ev=>{try{if(!ev.shiftKey||!/^zzprueba/.test((S&&S.name)||''))return;if(ev.code!=='Digit3')return;window.__c3t=1;qSet([{a:'cap3',i:2},{a:'cartas',i:0},{a:'cap3x',i:0}].filter(q=>ARCS[q.a]));VS.items=[];VS.sh=null;toast('🧪 Capítulo 3 abierto (prueba)')}catch(e){console.warn(e)}})}catch(e){}
