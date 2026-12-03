@@ -389,7 +389,7 @@ async function doSave(){if(!registered||!uid||SESPAUSE)return;if(BUYH){dirty=tru
    const pd=e&&e.code==='permission-denied';
    if(saveFails===2&&!pd)toast('No se pudo guardar, reintentando…');
    // permiso negado: casi siempre es un guardado muy grande de golpe. Se sube por partes YA (sin avisar); solo si una parte sigue rechazada se reporta (guardado2)
-   if(saveFails===2&&!pd)try{saveReport(e,D)}catch(_){}if(pd){if(saveFails>=4)saveReport(e,D);setTimeout(()=>rescueSave(false,1).catch(()=>{}),400);getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),Math.max(lastWrite,tms(v.updated)));srvMerge(v)}}).catch(()=>{})}
+   if(saveFails===2&&!pd)try{saveReport(e,D)}catch(_){}if(pd){if(saveFails>=4)saveReport(e,D);setTimeout(()=>rescueSave(false,1).catch(()=>{}),400);getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();try{if(window.__dbgLog&&/[?&]dbg=1/.test(location.search)){const dk=Object.keys(D).filter(k=>k!=='updated'&&JSON.stringify(D[k])!==JSON.stringify(v[k]));window.__dbgLog('RECHAZO doSave: '+dk.join(',')+' · servidor guardó hace '+(Date.now()-tms(v.updated))+' ms · pts '+v.pts+'→'+D.pts)}}catch(_){}svSet(v);if(tms(v.updated))lastWrite=Math.min(Date.now(),Math.max(lastWrite,tms(v.updated)));srvMerge(v)}}).catch(()=>{})}
    setTimeout(scheduleSave,Math.min(30000,6000*saveFails));throw e}).finally(()=>{saving=null});
  return saving}
 // primer guardado de un personaje nuevo: el documento del servidor casi no tiene campos, así que un guardado completo
