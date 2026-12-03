@@ -1559,7 +1559,7 @@ function bichoTick(dt){wildT-=dt;const shift=MS&&MS.job==='cientifico',mx=shift?
  WILD.forEach(w=>{w.t+=dt;w.life-=dt;if(w.wait>0)w.wait-=dt;else{w.tx=w.tx||w.x;if(Math.hypot(w.tx-w.x,w.ty-w.y)<4){w.tx=w.x+(Math.random()-.5)*120;w.ty=w.y+(Math.random()-.5)*120;w.wait=1+Math.random()*3}else{const d=Math.hypot(w.tx-w.x,w.ty-w.y);const nx=w.x+(w.tx-w.x)/d*40*dt,ny=w.y+(w.ty-w.y)/d*40*dt;if(okPos(nx,ny)){w.x=nx;w.y=ny}else{w.tx=w.x;w.ty=w.y}}}});
  WILD=WILD.filter(w=>w.life>0&&Math.hypot(w.x-P.x,w.y-P.y)<1100);
  if(wildT<=0){wildT=shift?1.2:2.5;if(WILD.length<mx){const p=freeNear(P.x,P.y,480);if(Math.hypot(p[0]-P.x,p[1]-P.y)<140)return;const z=zoneAt(p[0],p[1]);
-  if(Math.random()<({parque:.9,agua:.7,oscuro:.6,ciudad:.3}[z])*(shift?1.5:1)){const wz=weatherNow()[0],wb=WBOOST[wz]||{},mythOk=LIGHT<.3||wz==='tormenta'||evOn('legendarios');if(bxSpecialTry(p,z))return;const pool=BSPEC.filter(b=>HAB[b[2]].includes(z)&&(b[6]<4||mythOk)&&!BSPC[b[0]]);const RB=(bichoHour()&&bichoHour()[3]==='rare')||evOn('bichos')?3:1;const wt=[60,28*(RB>1?1.5:1),10*RB,2*RB*(evOn('legendarios')?8:1),.6*(wb._myth||1)*(evOn('legendarios')?4:1)];const wf=b=>wt[b[6]]*(wb[b[2]]||1);let tot=pool.reduce((s,b)=>s+wf(b),0),r=Math.random()*tot,sp=pool[0];for(const b of pool){r-=wf(b);if(r<=0){sp=b;break}}
+  if(Math.random()<({parque:.9,agua:.7,oscuro:.6,ciudad:.3}[z])*(shift?1.5:1)){const wz=weatherNow()[0],wb=WBOOST[wz]||{},mythOk=LIGHT<.3||wz==='tormenta'||evOn('legendarios');if(bxSpecialTry(p,z))return;const pool=BSPEC.filter(b=>HAB[b[2]].includes(z)&&(b[6]<4||mythOk)&&!BSPC[b[0]]);const RB=(bichoHour()&&bichoHour()[3]==='rare')?3:evOn('bichos')?1.5:1;const wt=[60,28*(RB>1?1.5:1),10*RB,2*RB*(evOn('legendarios')?8:1),.6*(wb._myth||1)*(evOn('legendarios')?4:1)];const wf=b=>wt[b[6]]*(wb[b[2]]||1);let tot=pool.reduce((s,b)=>s+wf(b),0),r=Math.random()*tot,sp=pool[0];for(const b of pool){r-=wf(b);if(r<=0){sp=b;break}}
    WILD.push({id:rid(),s:sp[0],x:p[0],y:p[1],tx:p[0],ty:p[1],t:Math.random()*6,life:70+Math.random()*30,wait:Math.random()*2});
    if(sp[6]>=2){toast((sp[6]>=4?'🌟 ¡Apareció un bicho MÍTICO':sp[6]===3?'💛 ¡Apareció un bicho LEGENDARIO':'💜 ¡Apareció un bicho ÉPICO')+' cerca de ti: '+BSP[sp[0]].n+'!');snd(1200,.1);setTimeout(()=>snd(1500,.12),120)}}}}}
 function bichoAct(){let n=null,bd=62;WILD.forEach(w=>{const d=Math.hypot(w.x-P.x,w.y-P.y);if(d<bd){bd=d;n=w}});if(!n)return null;return{id:'w'+n.id,label:'🕸️ Atrapar a '+BSP[n.s].n,fn:()=>openCapture(n)}}
@@ -1930,7 +1930,7 @@ function musTickDungeon(boss){const spb=60/(boss?118:72)/2;while(musNext<ac.curr
 
 /* ======================= NIVEL (hasta 100) Y XP ======================= */
 const MAXLV=100;
-function addXP(n,quiet){n=Math.round(n*(evOn('doblexp')?2:1)*liveMul('xp')*(boostOn()?2:1)*(vipOn()?1.1:1)*compXP()*wXP()*relXP()*(1+bBon('xp'))*socXP()*eqXP());if(n<=0)return 0;try{budXP(n)}catch(e){}const r=rp();if(r.lvl>=MAXLV){r.xp=0;hud();return n}
+function addXP(n,quiet){n=Math.round(n*(evOn('doblexp')?1.5:1)*liveMul('xp')*(boostOn()?2:1)*(vipOn()?1.1:1)*compXP()*wXP()*relXP()*(1+bBon('xp'))*socXP()*eqXP());if(n<=0)return 0;try{budXP(n)}catch(e){}const r=rp();if(r.lvl>=MAXLV){r.xp=0;hud();return n}
  r.xp+=n;let ups=0,capd=0;while(r.lvl<MAXLV&&r.xp>=xpNeed(r.lvl)&&ups<1){const dy=DAYN(),lc=(r.ld===dy?(r.lc|0):0)+1;if(lc>(r.lvl+1<=40?40:12)){capd=1;break}r.xp-=xpNeed(r.lvl);r.lvl++;r.sp+=3;ups++;r.ld=dy;r.lc=lc}if(r.lvl>=MAXLV)r.xp=0;else if(r.xp>=xpNeed(r.lvl)*.3&&ups)r.xp=Math.floor(xpNeed(r.lvl)*.3);else if(r.xp>=xpNeed(r.lvl))r.xp=xpNeed(r.lvl)-1;
  if(capd){r.xp=Math.min(r.xp,xpNeed(r.lvl)-1);if(!addXP._cap||addXP._cap!==DAYN()){addXP._cap=DAYN();toast('⏳ Llegaste al tope de niveles de hoy. Mañana sigues subiendo (tu XP se queda guardada en la barra).')}}if(ups){try{lvlFx(r.lvl)}catch(e){}if(!quiet){coin();setTimeout(coin,180);toast('⬆️ ¡Subiste a nivel '+r.lvl+'! +'+ups*3+' puntos de habilidad')}}hud();scheduleSave();return n}
 function xpBar(){const el=$('#xpb');if(!el)return;const r=rp(),need=xpNeed(r.lvl),k=r.lvl>=MAXLV?1:r.xp/need;el.querySelector('i').style.width=Math.round(k*100)+'%';el.querySelector('b').textContent=r.lvl>=MAXLV?'Nv '+MAXLV+' MÁX':'Nv '+r.lvl;el.querySelector('span').textContent=r.lvl>=MAXLV?'¡Nivel máximo!':r.xp+' / '+need+' XP'}
@@ -2709,7 +2709,7 @@ function wbWin(){const c=cdmx();if(evOn('jefemundial'))return 'ev'+c.day;for(con
 function wbLeft(){const c=cdmx();if(evOn('jefemundial'))return null;return Math.max(0,(WBMIN-1-c.m)*60+(60-c.s))}
 const BHOURS=[[20,0,30,'myth','🌟 Hora legendaria','Salen bichos legendarios y míticos (¡lleva tus mejores redes!)']];
 function bichoHour(){const c=cdmx();for(const b of BHOURS)if(c.h===b[0]&&c.m>=b[1]&&c.m<b[2])return b;return null}
-const MINI=[['doblexp','⚡ Doble XP','Toda la experiencia vale doble'],['monedas','🪙 Lluvia de monedas','Caen monedas en la plaza: ¡ve por ellas!'],['bichos','🐛 Fiesta de bichos','Salen muchos más bichos raros']];
+const MINI=[['doblexp','⚡ Día de XP +50%','Toda la experiencia vale 50% más, todo el día'],['monedas','🪙 Lluvia de monedas','De vez en cuando caen monedas en la plaza, todo el día'],['bichos','🐛 Fiesta de bichos','Salen más bichos raros y épicos, todo el día']];
 // v199: un tema por día (todo el día): Lun/Vie Doble XP · Mar/Jue/Dom Fiesta de bichos · Mié/Sáb Lluvia de monedas
 const DAYTHEME=[2,0,2,1,2,0,1];// por día de la semana (0 = domingo) → índice de MINI
 const DAYN_ES=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
@@ -2720,7 +2720,7 @@ let SCHED={};
 function schedTick(){if(mode!=='city')return;const now={wb:wbWin(),bh:bichoHour()&&bichoHour()[3],mini:miniNow()&&miniNow()[0]};
  if(now.wb&&now.wb!==SCHED.wb){toast('🌍 ¡Apareció el Jefe Mundial en la plaza! Tienen 20 minutos para derrotarlo');snd(300,.3,'sawtooth',.06)}
  if(now.bh&&now.bh!==SCHED.bh){const b=bichoHour();toast(b[4]+' · '+b[5]+' (30 min)');snd(1000,.15)}
- if(now.mini&&now.mini!==SCHED.mini){const m=miniNow();toast(m[1]+' · '+m[2]+' (10 min)');snd(900,.15)}
+ if(now.mini&&now.mini!==SCHED.mini){const m=miniNow(),k='oc-tema-'+cdmx().day;let seen=0;try{seen=localStorage.getItem(k)}catch(e){}if(!seen){try{localStorage.setItem(k,'1')}catch(e){}setTimeout(()=>toast('📅 Tema de hoy: '+m[1]+' · '+m[2]),6000)}}
  SCHED=now;
  if(WBS.on&&WBS.win!==wbWin())wbStop(WBS.hp>0);if(!WBS.on&&wbWin())wbStart()}
 function wbStop(fled){if(WBS.sub)WBS.sub();WBS={hp:WB.max,on:false,sub:null,dmg:0,hitT:0,claim:false,win:null};if(fled)toast('🌍 El Jefe Mundial escapó… vuelve en el siguiente horario')}
@@ -10063,7 +10063,7 @@ setInterval(()=>{try{if(!registered||!uid)return;const t0=fnlT0();if(!t0)return;
 /* ======================= v170: eventos en silencio para los nuevos hasta nivel 5 ======================= */
 function evQuiet(){try{return registered&&isNewAcct()&&!PRV()&&!isMe()&&rp().lvl<5}catch(e){return false}}
 const EVQKEYS=['tablero','mundos','temporada','news','eventos','jefe','navidad'];
-const EVQRX=/Hora de bichos|Hora legendaria|Doble XP|Lluvia de monedas|Fiesta de bichos|Plaza Navide|bicho (ESPECIAL|LEGENDARIO|MÍTICO)|Jefe Mundial|se va la luz|APAG[OÓ]N|Apagón|Posadas|Temporada/i;
+const EVQRX=/Hora de bichos|Hora legendaria|Doble XP|XP \+50%|Lluvia de monedas|Fiesta de bichos|Plaza Navide|bicho (ESPECIAL|LEGENDARIO|MÍTICO)|Jefe Mundial|se va la luz|APAG[OÓ]N|Apagón|Posadas|Temporada/i;
 // avisos de eventos: callados mientras evQuiet()
 {const _t=toast;toast=function(t){try{if(evQuiet()&&EVQRX.test(String(t||'')))return}catch(e){}return _t.apply(this,arguments)}}
 // "Hoy" en Más: solo Camino del novato, Diario y Mis misiones
@@ -10928,5 +10928,5 @@ try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.searc
  if(k==='b'){const c=$('#cap');if(c)c.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))}}catch(e){}})}catch(e){}
 
 /* ---------- v199: eventos más especiales y enemigos élite explicados ---------- */
-NEWS.unshift(['2026-12-03','📅 Eventos nuevos: un tema por día',['Cada día tiene su tema todo el día: lunes y viernes ⚡ Doble XP · martes, jueves y domingo 🐛 Fiesta de bichos · miércoles y sábado 🪙 Lluvia de monedas en la plaza.','Horas pico para jugar juntos: 🌟 8 pm Hora legendaria de bichos y 🌍 9 pm Jefe Mundial (hora de CDMX). El 🔌 Apagón ahora es una vez al día.','La barra de arriba solo sale cuando un evento está pasando o empieza en 5 minutos. Todo lo demás está en 📅 Eventos.','⭐ Enemigos élite (aro dorado) en las mazmorras: son más fuertes, pero dan ×3 de experiencia y una 💎 Gema.']]);
-{const _ge199=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge199(tab,R,lootN);try{if(tab==='eventos'||tab==='inicio')h=R('📅','Tema del día','Lunes y viernes ⚡ Doble XP · martes, jueves y domingo 🐛 Fiesta de bichos · miércoles y sábado 🪙 Lluvia de monedas. Horas pico: 🌟 8 pm bichos legendarios y 🌍 9 pm Jefe Mundial (CDMX).')+h;if(tab==='mazmorras'||tab==='inicio')h=R('⭐','Enemigos élite','Los que tienen aro dorado son más fuertes, pero dan ×3 de experiencia y una 💎 Gema.')+h}catch(e){}return h}}
+NEWS.unshift(['2026-12-03','📅 Eventos nuevos: un tema por día',['Cada día tiene su tema todo el día: lunes y viernes ⚡ XP +50% · martes, jueves y domingo 🐛 Fiesta de bichos · miércoles y sábado 🪙 Lluvia de monedas en la plaza.','Horas pico para jugar juntos: 🌟 8 pm Hora legendaria de bichos y 🌍 9 pm Jefe Mundial (hora de CDMX). El 🔌 Apagón ahora es una vez al día.','La barra de arriba solo sale cuando un evento está pasando o empieza en 5 minutos. Todo lo demás está en 📅 Eventos.','⭐ Enemigos élite (aro dorado) en las mazmorras: son más fuertes, pero dan ×3 de experiencia y una 💎 Gema.']]);
+{const _ge199=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge199(tab,R,lootN);try{if(tab==='eventos'||tab==='inicio')h=R('📅','Tema del día','Lunes y viernes ⚡ XP +50% · martes, jueves y domingo 🐛 Fiesta de bichos · miércoles y sábado 🪙 Lluvia de monedas. Horas pico: 🌟 8 pm bichos legendarios y 🌍 9 pm Jefe Mundial (CDMX).')+h;if(tab==='mazmorras'||tab==='inicio')h=R('⭐','Enemigos élite','Los que tienen aro dorado son más fuertes, pero dan ×3 de experiencia y una 💎 Gema.')+h}catch(e){}return h}}
