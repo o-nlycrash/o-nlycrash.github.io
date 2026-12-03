@@ -149,7 +149,7 @@ input{width:100%;font:600 17px Poppins,sans-serif;padding:13px 14px;border-radiu
 
   <section class="scr" id="s-barrio" style="background:var(--bg)">
     <h2>Elige tu barrio</h2>
-    <p class="soft">Tu barrio es tu equipo. Cada partido que ganes en el estadio le suma puntos.</p>
+    <p class="soft">Tu barrio es donde vives en la ciudad. Cada uno da un bono pequeño.</p>
     <div class="barrios" id="o-barrio"></div>
     <button class="btn" id="b-go" disabled>Entrar a la ciudad</button>
   </section>
@@ -189,6 +189,6 @@ function sync(){var t0=P();fetch(location.pathname+'?hora='+N(),{method:'HEAD',c
 window.__horaSync=sync;window.__horaOk=function(){return ok};sync();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});setInterval(sync,6e5)})();
 </script>
-<script type="module" src="game.js?v=183"></script>
+<script type="module" src="game.js?v=184"></script>
 </body>
 </html>
