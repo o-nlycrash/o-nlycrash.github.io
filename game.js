@@ -10978,3 +10978,30 @@ setInterval(()=>{try{const cm=document.getElementById('coachMin'),mi=document.ge
  cm.style.left='auto';cm.style.right=right+'px';cm.style.top=top+'px'}catch(e){}},800);
 
 NEWS.unshift(['2026-12-03','✨ Más fácil empezar y mejor en PC',['Crear tu personaje ahora es rápido: escribe tu apodo (o toca 🎲 para una idea) y a jugar. Tu look sale al azar y lo cambias cuando quieras.','En computadora los menús salen centrados, el mapa se ve más grande y la portada ya no se ve chueca.','Hosias (cuando lo minimizas) ahora está debajo del minimapa y ya no tapa los botones de la izquierda.','🎁 Jefe Mundial: 500 monedas y 3 💎 para cada uno que ayude. Apagón: 350 monedas, XP y 1 💎 si reparan los generadores.']]);
+
+/* ---------- v202: ciudad viva: lo que logran los demás aparece en tu pantalla ---------- */
+// Cada quien publica su última hazaña dentro de su registro de "conectados" (on/uid/h); todos la ven al momento.
+let HAZ=null;
+function hazPub(x){try{if(!rdb||!uid||!registered||SESPAUSE)return;HAZ={x:String(x).slice(0,80),t:Date.now()};rSet(rRef(rdb,'on/'+uid+'/h'),{x:HAZ.x,t:rServerTime()}).catch(()=>{})}catch(e){}}
+// onPublish reescribe todo el registro cada 40 s: se vuelve a poner la hazaña si es reciente (2 min)
+{const _op202=onPublish;onPublish=function(){const r=_op202.apply(this,arguments);try{if(HAZ&&Date.now()-HAZ.t<120000&&rdb&&uid)setTimeout(()=>rSet(rRef(rdb,'on/'+uid+'/h'),{x:HAZ.x,t:rServerTime()}).catch(()=>{}),300)}catch(e){}return r}}
+// qué cuenta como hazaña
+{const _ke202=killEnemy;killEnemy=function(e){try{const E=EN[e&&e.k];if(E&&E.boss&&DG&&!DG.pb&&!DG.hz202){DG.hz202=1;hazPub('⚔️ '+S.name+' venció a '+E.n)}}catch(_){}return _ke202.apply(this,arguments)}}
+let hzB=null,hzL=null;
+setInterval(()=>{try{if(!registered||!S)return;const B=S.bichos||[],L=rp().lvl|0;
+ if(hzB!==null&&B.length>hzB){const b=B[B.length-1],sp=b&&BSP[b.s];if(sp){const r=sp.rar|0;if(b.sh)hazPub('✨ '+S.name+' atrapó un '+sp.n+' SHINY');else if(r>=2)hazPub('🐛 '+S.name+' consiguió un bicho '+(RARN[Math.min(3,r)]||'raro').toLowerCase()+': '+sp.n)}}
+ if(hzL!==null&&L>hzL&&L%5===0)hazPub('⭐ '+S.name+' llegó a nivel '+L);
+ hzB=B.length;hzL=L}catch(e){}},3000);
+// mostrar las de los demás (una a la vez, sin tapar nada)
+(()=>{const st=document.createElement('style');st.textContent='#hzf{position:absolute;left:50%;top:calc(108px + var(--sat,0px));transform:translateX(-50%) translateY(-6px);z-index:5;max-width:min(86vw,420px);padding:5px 12px;border-radius:999px;background:rgba(28,19,40,.78);border:1px solid rgba(255,201,77,.35);font:700 12px Poppins,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none}#hzf.on{opacity:1;transform:translateX(-50%) translateY(0)}@media (min-width:700px){#hzf{top:calc(84px + var(--sat,0px))}}';document.head.append(st)})();
+(()=>{let started=false,Q=[],busy=false;const seen=new Set();
+ const show=()=>{if(busy||!Q.length)return;const el=document.getElementById('hzf')||(()=>{const d=document.createElement('div');d.id='hzf';$('#app').append(d);return d})();
+  if(mode!=='city'||DG||FUT||M.classList.contains('on')){setTimeout(show,3000);return}
+  try{const co=document.getElementById('coach'),ar=$('#app').getBoundingClientRect();el.style.top='';if(co&&getComputedStyle(co).display!=='none'){const r=co.getBoundingClientRect();if(r.height)el.style.top=Math.round(r.bottom-ar.top+8)+'px'}}catch(e){}
+  busy=true;el.textContent=Q.shift();el.classList.add('on');setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{busy=false;setTimeout(show,6000)},400)},5000)};
+ const go=()=>{if(started)return;if(!rdb||!uid||!registered){setTimeout(go,4000);return}started=true;const t0=Date.now();
+  try{rOnValue(rRef(rdb,'on'),x=>{try{const now=Date.now()+(onSkew|0);Object.entries(x.val()||{}).forEach(([k,v])=>{const h=v&&v.h;if(!h||!h.x||k===uid)return;const id=k+':'+h.t;if(seen.has(id))return;seen.add(id);
+   if(now-(h.t||0)>90000||Date.now()-t0<4000)return;// al entrar no se muestran las viejas
+   const tx=String(h.x).slice(0,90);if(!/^(⚔️|🐛|✨|⭐) /.test(tx)||isBad(tx))return;if(Q.length<3)Q.push(tx)});show()}catch(e){}})}catch(e){}};
+ setTimeout(go,5000)})();
+NEWS.unshift(['2026-12-03','🏙️ La ciudad se siente viva',['Ahora ves al momento lo que logran los demás vecinos: quién venció a un jefe, quién atrapó un bicho épico o shiny y quién subió de nivel.','Sale arriba, chiquito, uno a la vez, y nunca mientras estás en un menú o en una mazmorra.']]);
