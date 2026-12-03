@@ -4839,6 +4839,7 @@ const TUTS=[
  {id:'tienda',ic:'🛍️',t:'Visita la Tienda',h:'Ahí compras ropa, accesorios, vehículos y más. Entra por la puerta.',chk:()=>!!TUTX.f.shop,tg:()=>bdoor('shop'),xp:150,c:150},
  {id:'casa',ic:'🏠',t:'Entra a tu casa',h:'Es la que dice TU CASA. Puedes decorarla con muebles.',chk:()=>!!TUTX.f.house,tg:()=>{const h=myHouse();return h&&[h.x+h.w/2,h.y+h.h]},xp:150,c:100},
  {id:'bicho',ic:'🐛',t:'Atrapa tu primer bicho',h:'Los bichos andan sueltos por los parques. Acércate y toca Atrapar.',chk:()=>(S.bichos||[]).length>0,tg:()=>PARKS[0]&&[PARKS[0][0]+PARKS[0][2]/2,PARKS[0][1]+PARKS[0][3]/2],xp:200,c:100},
+ {id:'bpelea',ic:'🧪',t:'Gana tu primera pelea de bichos',h:'Ve al 🧪 Lab. de Bichos y toca 🐣 Práctica. Si gana, tu bicho sube de nivel.',chk:()=>!!x3().bw||(ST().tr|0)>0,tg:()=>bdoor('lab'),xp:200,c:100},
  {id:'reina',ic:'⚔️',t:'Vence a la Rata Reina',h:'Toca ▶️ Jugar (abajo) → ⚔️ Mazmorras → Cloacas de la ciudad.',chk:()=>bzHas('cloaca'),xp:400,c:200},
  {id:'puntos',ic:'📈',t:'Reparte tus puntos de habilidad',h:'Mazmorras → ⭐ Puntos. Pon al menos 3 puntos en Fuerza, Vida o lo que quieras.',chk:()=>{const r=rp();return r.lvl>=2&&(!r.sp||((r.fue|0)+(r.vel|0)+(r.def|0)+(r.vid|0)+(r.sue|0)+(r.rec|0))>=3)},xp:250,c:100},
  {id:'vecino',ic:'🏘️',t:'Ayuda a un vecino',h:'Los vecinos con ❗ amarillo necesitan ayuda (Doña Lupita, Rosy, Beto…).',chk:()=>QNPC.some(n=>{try{return!!localStorage.getItem(qKey(n.id))}catch(e){return false}}),xp:300,c:150},
@@ -10888,3 +10889,31 @@ function pinArrow(c){if(!PIN||mode!=='city'||DG)return;const d=Math.hypot(PIN.x-
  const a=Math.atan2(sy-H/2,sx-W/2),r=Math.min(W/2-48,(H/2-128));c.save();c.translate(W/2+Math.cos(a)*r,H/2+Math.sin(a)*Math.min(r,H/2-138));c.rotate(a);c.fillStyle='#3fd0ff';c.strokeStyle='#0b2a3a';c.lineWidth=2;c.beginPath();c.moveTo(20,0);c.lineTo(-9,-12);c.lineTo(-4,0);c.lineTo(-9,12);c.closePath();c.fill();c.stroke();c.restore()}
 NEWS.unshift(['2026-12-03','🧭 Flechas por color y tu propia marca',['🔴 Roja: misión principal (historia y Camino del novato). 🟣 Morada: misiones secundarias de vecinos. 🟡 Amarilla: trabajo y cosas del día.','🔵 Abre el 🗺️ Mapa y toca cualquier lugar: aparece tu marca azul y una flecha te lleva caminando. Si quieres llegar rápido, en la lista sigue el 🚕 taxi.','“Ir ahora” en la historia ahora te prende la flecha en vez de teletransportarte (a mazmorras y mundos sigue entrando directo).']]);
 {const _ge197=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge197(tab,R,lootN);try{if(tab==='inicio'||tab==='ciudad')h=R('🧭','Colores de las flechas','🔴 Roja: misión principal · 🟣 Morada: misiones secundarias · 🟡 Amarilla: trabajo y del día · 🔵 Azul: tu marca (toca el 🗺️ Mapa para ponerla).')+h}catch(e){}return h}}
+
+/* ---------- v198: bichos en el tutorial ---------- */
+{const _be198=batEnd;batEnd=function(win,txt){try{const B=BAT;if(win&&B&&!B.pvp){const x=x3();if(!x.bw){x.bw=1;scheduleSave()}}}catch(e){}return _be198.apply(this,arguments)}}
+{const _ot198=openTrainers;openTrainers=function(){_ot198.apply(this,arguments);try{if(x3().bw||(ST().tr|0)>0)return;const box=$('#trl');if(!box)return;const d=document.createElement('div');d.className='rrow';d.style.cssText='grid-template-columns:minmax(0,1fr) auto;border:2px solid #ffc94d';d.innerHTML='<div><b>🐣 Práctica</b><div class="soft" style="font-size:12px">Una pelea fácil para aprender. Toca un ataque y gana.</div></div><button class="btn" style="min-height:42px;padding:4px 14px">Pelear</button>';d.querySelector('button').onclick=()=>pickTeam(t=>{batStart(t,[{id:'npcprac',s:'chispin',lv:1,sh:0}],{name:'Práctica'});try{const f=BAT.B[0];f.max=f.hp=Math.max(1,Math.round(f.hp*.5))}catch(e){}});box.prepend(d)}catch(e){}}}
+let bxPrev198=null;
+setInterval(()=>{try{
+ if(!registered||typeof PG!=='function')return;const g=PG();const x=x3();
+ // mover el avance del tutorial por el paso nuevo
+ if(!x.tv){if(g.tut&&!g.tut.done&&(g.tut.s|0)>=6)g.tut={s:(g.tut.s|0)+1};x.tv=1;scheduleSave()}
+ // bicho fácil asegurado en el parque mientras el paso es atrapar
+ const st=tutOn()&&TUTS[tutI()];
+ if(st&&st.id==='bicho'&&mode==='city'&&!MS&&PARKS[0]&&!WILD.some(w=>w.tut)){const P0=PARKS[0];let px=P0[0]+P0[2]/2,py=P0[1]+P0[3]/2;if(!okPos(px,py)){const q=freeNear(px,py,200);px=q[0];py=q[1]}WILD.push({id:rid(),s:'chispin',x:px,y:py,tx:px,ty:py,t:0,life:9999,wait:1,tut:1})}
+ // explicación después del primer bicho
+ const n=(S.bichos||[]).length;if(bxPrev198===null){bxPrev198=n;if(n>0&&!x.bx){x.bx=1;scheduleSave()}return}
+ if(!x.bx&&n>0&&bxPrev198===0&&!M.classList.contains('on')&&!DG){x.bx=1;bxPrev198=n;scheduleSave();
+  open('<span class="tag">🐛 TU PRIMER BICHO</span><h2 style="margin-top:8px">¡Ya es tuyo!</h2><p class="soft" style="font-size:13.5px"><b>Hosias:</b> Los bichos son tu equipo. Esto es lo que puedes hacer con ellos:</p><div class="rk">'+
+  [['🧪','Pelea en el Lab. de Bichos','Vence a los entrenadores. Cada victoria sube de nivel a tus bichos.'],['🍬','Dales golosinas','Caen de monstruos y jefes. Cada golosina = +1 nivel.'],['✨','Evoluciónalos','Nivel 20: Mega. Nivel 40: Ultra. Se ven más fuertes y pegan más.'],['👣','Llévalo contigo','En 🐛 Bichos puedes llevar uno caminando por la ciudad.'],['🗺️','Atrapa más','Hay bichos raros, épicos y legendarios. Busca en parques y otros lugares.']].map(r=>'<div class="rrow" style="grid-template-columns:30px minmax(0,1fr)"><span style="font-size:22px">'+r[0]+'</span><span><b>'+r[1]+'</b><div class="soft" style="font-size:12.5px">'+r[2]+'</div></span></div>').join('')+
+  '</div><button class="btn" id="bx1-ok" style="width:100%">🧪 ¡Vamos al Lab!</button>');
+  $('#bx1-ok').onclick=()=>{close();toast('🔴 Sigue la flecha roja hasta el Lab. de Bichos')}}
+ else bxPrev198=n;
+}catch(e){}},2000);
+NEWS.unshift(['2026-12-03','🐛 Bichos para los nuevos',['El Camino del novato ahora te enseña los bichos: siempre hay uno fácil en el parque para tu primera captura, Hosias te explica qué hacer con él, y hay una 🐣 Práctica en el Lab. de Bichos para ganar tu primera pelea.']]);
+{const _ge198=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge198(tab,R,lootN);try{if(tab==='inicio')h=R('🐛','Tu primer bicho','En el Camino del novato atrapas uno en el parque y luego ganas una 🐣 Práctica en el Lab. de Bichos. Después: golosinas (+1 nivel), batallas, y evolución a nivel 20 y 40.')+h}catch(e){}return h}}
+// solo pruebas (/prueba/ + ?dbg=1 + zzprueba…): Shift+N salta un paso del tutorial, Shift+P al parque, Shift+L al Lab
+try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search))addEventListener('keydown',ev=>{try{if(!ev.shiftKey||!/^zzprueba/.test((S&&S.name)||''))return;const k=(ev.key||'').toLowerCase();
+ if(k==='n'){const g=PG();g.tut={s:tutI()+1};toast('paso '+(tutI()+1)+': '+(TUTS[tutI()]||{}).t)}
+ if(k==='p'&&PARKS[0]){const P0=PARKS[0];taxi([P0[0]+P0[2]/2,P0[1]+P0[3]/2+60])}
+ if(k==='l'){const d=bdoor('lab');if(d)taxi(d)}}catch(e){}})}catch(e){}
