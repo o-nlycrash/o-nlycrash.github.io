@@ -475,8 +475,14 @@ async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu com
   if(S.coins<price){toast('Te faltan '+(price-S.coins).toLocaleString('es-MX')+' monedas');return false}
   // la copia para deshacer se toma justo antes de comprar (si se tomaba antes de esperar el guardado, al fallar se borraba lo que jugaste mientras)
   bak=JSON.stringify({loot:S.loot,coins:S.coins,owned:S.owned,furn:S.furn,pet:S.pet,fam:S.fam,rpg:S.rpg,look:S.look,pacc:S.pacc,nets:S.nets,energy:S.energy,veh:S.veh,vh:S.vh,rd:S.rd,pcl:S.pcl,cp:S.cp,cpo:S.cpo});
-  S.coins-=price;apply();BUYH=1;hud();const badB=[];buy.bad=badB;if(!(await saveKeys(ECOK,badB)))throw new Error('compra');scheduleSave();coin();if(okMsg)toast(okMsg);return true}
- catch(e){window.__buyErr=String(e&&e.stack||e).slice(0,300);if(bak)Object.assign(S,JSON.parse(bak));
+  const pre0=buildD(),preJ={};ECOK.forEach(k=>preJ[k]=JSON.stringify(pre0[k]));
+  S.coins-=price;apply();BUYH=1;hud();const badB=[];buy.bad=badB;
+  // solo se sube lo que la compra cambió (monedas + lo comprado): así el servidor usa sus caminos cortos y no choca con su límite
+  const post0=buildD();let ks=ECOK.filter(k=>JSON.stringify(post0[k])!==preJ[k]);if(!ks.includes('coins')&&price>0)ks.push('coins');if(!ks.length)ks=ECOK;
+  if(!(await saveKeys(ks,badB)))throw new Error('compra');scheduleSave();coin();if(okMsg)toast(okMsg);return true}
+ catch(e){window.__buyErr=String(e&&e.stack||e).slice(0,300);if(bak){const B=JSON.parse(bak);Object.assign(S,B);
+  // lo que no existía antes de comprar (ej. tu primera Red maestra) también se quita; antes se quedaba aunque te devolvieran el dinero
+  ['loot','owned','furn','pet','fam','pacc','nets','energy','veh','vh','rd','pcl','cp','cpo'].forEach(k=>{if(!(k in B))delete S[k]})}
   // si el servidor la rechazó, se trae lo guardado (por si este aparato quedó desfasado) para que el siguiente intento sí pase
   try{getDoc(doc(db,'players',uid)).then(x=>{if(x.exists()){const v=x.data();svSet(v);srvMerge(v);try{eqFix()}catch(_){}}}).catch(()=>{})}catch(_){}
   // y se revisa por partes qué rechazó el servidor (llega un reporte con el detalle)
@@ -1542,7 +1548,7 @@ function openCapture(w){const sp=BSP[w.s];
  const c=$('#cap'),g=c.getContext('2d');let st='aim',t0=0,ringR=1,res=null,t=0,last=performance.now(),net=0,NT='n';
  const drawNets=()=>{$('#cnet').innerHTML=NETS.map(n=>'<button class="opt'+(NT===n[0]?' sel':'')+'" data-n="'+n[0]+'" '+(netCount(n[0])?'':'disabled')+'>'+netIco(n[0],22)+' '+n[1]+' ×'+netCount(n[0])+'</button>').join('')};if(!netCount('n')){const f=NETS.find(n=>netCount(n[0]));if(f)NT=f[0]}drawNets();$('#cnet').onclick=e=>{const b=e.target.closest('[data-n]');if(b&&!b.disabled){NT=b.dataset.n;drawNets()}};
  $('#c-run').onclick=close;$('#c-buy').onclick=()=>openShop('redes');
- c.onpointerdown=()=>{if(st!=='aim')return;if((S.bichos||[]).length>=150){$('#cmsg').textContent='Ya tienes 150 bichos. Libera algunos.';return}if(netCount(NT)<=0){$('#cmsg').textContent='No tienes de esas redes. Cómpralas en el Kiosko o la Tienda (cada día te regalamos 3 normales).';return}
+ c.onpointerdown=()=>{if(st!=='aim')return;if((S.bichos||[]).length>=150){$('#cmsg').textContent='Ya tienes 150 bichos. Libera algunos.';return}if(buying){$('#cmsg').textContent='Espera, se está guardando tu compra…';return}if(netCount(NT)<=0){$('#cmsg').textContent='No tienes de esas redes. Cómpralas en el Kiosko o la Tienda (cada día te regalamos 3 normales).';return}
   netUse(NT);drawNets();scheduleSave();st='throw';t0=t;net=ringR;snd(500,.1,'triangle')};
  const base=[.72,.45,.24,.09,.02][sp.rar]*(sp.tb?.6:1);
  const lp=now=>{if(!$('#cap'))return;const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;if(st==='aim')ringR=.25+.75*Math.abs(Math.sin(t*(1.6+sp.rar*.5)));
@@ -10044,3 +10050,5 @@ function novatoOn(){try{return!!(DG&&DG.D&&DG.D.id==='cloaca'&&!DG.D.hard&&!bzHa
 NEWS.unshift(['2026-12-02','🛡️ Modo novato',['En tu primera visita a las Cloacas los bichos pegan la mitad, la Rata Reina tiene menos vida y una poción de novato te cura una vez.','Se quita solito cuando vences a la Reina por primera vez.','El Camino del novato ahora te manda primero a las Cloacas: un solo objetivo a la vez.']]);
 // v173: un círculo con radio negativo (por un instante de animación) tiraba error y podía trabar la pantalla
 try{for(const C of [window.CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D]){if(!C)continue;const P=C.prototype,_a=P.arc,_e=P.ellipse;P.arc=function(x,y,r,a,b,c){return _a.call(this,x,y,r>0?r:0,a,b,c)};if(_e)P.ellipse=function(x,y,rx,ry,ro,a,b,c){return _e.call(this,x,y,rx>0?rx:0,ry>0?ry:0,ro,a,b,c)}}}catch(e){}
+NEWS.unshift(['2026-12-02','🛒 Compras más seguras',['Las compras ahora solo suben lo que compraste: ya no fallan en cuentas grandes (compañeros y redes).','Si una compra falla, ya no te quedas con lo que no se pagó.','Mientras se guarda una compra no se puede lanzar la red.']]);
+
