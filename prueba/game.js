@@ -10423,7 +10423,7 @@ const T188={id:'daga',ic:'🗡️',t:'Compra tu primera arma: la Daga',h:'Toca �
    const head=want.map(by).filter(Boolean),rest=[];const cur=TUTS[(t.s|0)];TUTS.splice(0,TUTS.length,...head,...rest);
    if(cur&&!t.done){const i=TUTS.findIndex(x=>x.id===cur.id);if(i>=0&&i!==(t.s|0)){g.tut={s:i};scheduleSave()}}}
   done=1}catch(e){}};
- const iv=setInterval(()=>{if(registered&&typeof S!=='undefined'&&S&&S.pg){setTimeout(ap,1500);clearInterval(iv)}},800)})();
+ const iv=setInterval(()=>{if(done){clearInterval(iv);return}if(registered&&typeof S!=='undefined'&&S&&S.pg)ap()},1200)})();
 // lo que dice Hosias en cada paso
 const SAY189={t_arm:'Te enseño la ciudad. Primero la 🗡️ Armería: ahí compras armas y armaduras. ¡Sigue la flecha dorada, te tengo un regalo!',t_shop:'Ahora la 🛍️ Tienda: ropa, accesorios y skins para tu personaje. Sigue la flecha, ahí también hay regalo.',t_hosp:'Último lugar: el 🏥 Hospital. Ahí revives a tus acompañantes. Te voy a dar pociones para las peleas.',t_nv5:'¡Ya conoces lo importante! Ahora hazte fuerte: juega las Cloacas hasta llegar a nivel 5 (▶️ Jugar → Mazmorras).'};
 const SAY188={mover:'¡Bienvenido! Arrastra el dedo para caminar.',reina:'Algo vive en las Cloacas y asusta a todos. Toca ▶️ Jugar → Mazmorras → Cloacas y vence a la Rata Reina.',
@@ -10490,7 +10490,7 @@ firstWin=function(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g
   try{hosiasFace($('#fw-h'))}catch(e){}$('#fw-ok').onclick=()=>{close();setTimeout(()=>{try{if(!myRace())openRace()}catch(_){}},400)}};
  setTimeout(pop,1800)};
 setInterval(()=>{try{if(!coachNew()||G188.saved||mode!=='city'||DG||M.classList.contains('on')||MUST.on)return;const fw=!!((PG().x2||{}).fw);if(!fw)return;
-  if(!myRace()){openRace();return}if(!isSaved()){G188.saved=1;mustSave(true)}}catch(e){}},2500);
+  if(!myRace()){openRace();return}if(!isSaved()&&rp().lvl>=5&&!tutOn()&&(PG().x3||{}).hv){G188.saved=1;mustSave(true)}}catch(e){}},2500);
 
 // lista de mazmorras: solo lo que está cerca de tu nivel; lo demás dice "más adelante"
 {const _od=openDungeons;openDungeons=function(tab){const r=_od.apply(this,arguments);try{const lv=rp().lvl;if(lv>=45)return r;const L=$('#dlist');if(!L)return r;let n=0;
@@ -10507,7 +10507,7 @@ NEWS.unshift(['2026-12-03','🧭 Hosias te enseña a jugar',['Si eres nuevo, Hos
 // tu casa, el Mercado, los clanes y las compras. Nadie pierde nada: quien ya tenía casa la conserva.
 const SAVEPERKS='🏠 tu casa propia (desde nivel 5) · 💰 el Mercado · 🛡️ los clanes · 📱 entrar desde cualquier celular';
 let SAVEASK=0;
-mustSave=function(force){try{MUST.on=0;if(isSaved()||!registered)return;if(DG||M.classList.contains('on')){if(force)setTimeout(()=>mustSave(force),3000);return}
+mustSave=function(force){try{MUST.on=0;if(isSaved()||!registered)return;if(rp().lvl<5&&!force)return;if(force&&rp().lvl<5&&!((PG().x2||{}).fw))return;if(DG||M.classList.contains('on')){if(force)setTimeout(()=>mustSave(force),3000);return}
   const k='oc_sv_ask_'+uid,last=+localStorage.getItem(k)||0;if(!force&&Date.now()-last<20*3600e3)return;if(force&&SAVEASK)return;SAVEASK=1;localStorage.setItem(k,String(Date.now()));
   openSaveAsk()}catch(e){}};
 function openSaveAsk(why){open('<span class="tag">💾 GUARDA TU CUENTA</span><h2 style="margin-top:8px">'+(why?esc(why):'¡Desbloquea más cosas!')+'</h2><p style="font-size:14.5px">Ya puedes jugar sin cuenta: tu personaje queda guardado en este celular. Si lo guardas con Google o correo (toma 10 segundos) se abren:</p><div class="rk" style="font-size:14px;line-height:1.7">'+SAVEPERKS.split(' · ').join('<br>')+'</div><p class="soft" style="font-size:12.5px">Sin cuenta, si borras el navegador o cambias de celular pierdes tu personaje.</p>'+accountBox()+'<button class="btn alt" id="sv-no" style="width:100%;margin-top:8px">Ahora no, quiero seguir jugando</button>');
