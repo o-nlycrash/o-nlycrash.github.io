@@ -10390,3 +10390,5 @@ try{const t=TUTS.find(x=>x.id==='mover');if(t){const c=t.chk;t.chk=()=>c()||((ST
   const s=$('#er-sell');(s||b).after(c);
   if(!D.world)b.textContent=why==='win'?'⚔️ Otra mazmorra':'⚔️ Ir a las mazmorras'}catch(e){console.warn(e)}
  return r}}
+// primera visita: sin rocas que caen en la sala de la Reina
+{const _du187=dgUpdate;dgUpdate=function(dt){const r=_du187.apply(this,arguments);try{const d=DG;if(d&&!d.net&&novFirst(d.D)){d.rockT=99;if(d.rk&&d.rk.length)d.rk.length=0;d.rockQ=0}}catch(_){}return r}}
