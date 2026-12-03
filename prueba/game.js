@@ -10400,15 +10400,32 @@ const G188={on:0,el:null,hand:null,cur:null,min:0,saved:0,lastT:''};
 try{G188.min=localStorage.getItem('oc_coach_min')==='1'}catch(e){}
 const coachNew=()=>{try{return registered&&isNewAcct()&&!!((PG().x3||{}).to2)}catch(e){return false}};
 // orden nuevo del Camino del novato (solo para quien aún no vence a la Reina)
+// v189: recorrido por la ciudad con regalos (solo cuentas nuevas)
+Object.assign(WEAP,{g_novato:['Espada de novato',0,10,.40,64,'#9fb3c8','m']});Object.assign(ARMR,{g_npeto:['Pechera de novato',0,2,'#8aa0b8']});
+const near189=k=>{try{const d=bdoor(k);return mode==='city'&&!DG&&d&&Math.hypot(P.x-d[0],P.y-d[1])<120}catch(e){return false}};
+const G189=()=>{const g=PG();return (g.x3||{}).gf||{}};
+function gift189(k){try{const g=PG(),x3=Object.assign({},g.x3||{}),gf=Object.assign({},x3.gf||{});if(gf[k])return true;gf[k]=1;x3.gf=gf;g.x3=x3;const r=rp();
+ if(k==='arm'){if(!(r.weaps||[]).includes('g_novato')){r.weaps=(r.weaps||[]).concat(['g_novato']);if(r.weap==='escoba')r.weap='g_novato'}scheduleSave();hud();
+  setTimeout(()=>{try{const q=rp();if(!(q.armrs||[]).includes('g_npeto')){q.armrs=(q.armrs||[]).concat(['g_npeto']);if(q.armr==='ropa')eqArmor('g_npeto');scheduleSave()}}catch(_){}},9000);
+  setTimeout(()=>toast('🎁 Hosias te regaló: 🗡️ Espada de novato y 🛡️ Pechera de novato (ya las traes puestas)'),1200)}
+ else if(k==='shop'){earnR(100,1);hud();coin();scheduleSave();setTimeout(()=>toast('🎁 Hosias te regaló 100 monedas para tu primera skin o accesorio'),1200)}
+ else if(k==='hosp'){const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+3;S.loot=L;scheduleSave();setTimeout(()=>toast('🎁 Hosias te regaló 3 ❤️ Pociones de vida (úsalas dentro de la mazmorra)'),1200)}
+ return true}catch(e){return false}}
+const T189={
+ t_arm:{id:'t_arm',ic:'🗡️',t:'Visita la Armería',h:'Sigue la flecha dorada hasta la Armería. Hosias te tiene un regalo.',chk:()=>!!G189().arm||(near189('armory')&&gift189('arm')),tg:()=>bdoor('armory'),xp:120,c:0},
+ t_shop:{id:'t_shop',ic:'🛍️',t:'Visita la Tienda',h:'Sigue la flecha dorada hasta la Tienda (ropa, accesorios y skins).',chk:()=>!!G189().shop||(near189('shop')&&gift189('shop')),tg:()=>bdoor('shop'),xp:120,c:0},
+ t_hosp:{id:'t_hosp',ic:'🏥',t:'Visita el Hospital',h:'Sigue la flecha dorada hasta el Hospital.',chk:()=>!!G189().hosp||(near189('hospital')&&gift189('hosp')),tg:()=>bdoor('hospital'),xp:150,c:0},
+ t_nv5:{id:'t_nv5',ic:'⭐',t:'Llega a nivel 5',h:'Juega las Cloacas otra vez: ▶️ Jugar → Mazmorras. Cada pelea te da experiencia.',chk:()=>rp().lvl>=5,xp:300,c:150}};
 const T188={id:'daga',ic:'🗡️',t:'Compra tu primera arma: la Daga',h:'Toca 🛡️ Equipo → 🛒 Comprar → Daga. Pega más rápido que la escoba.',chk:()=>(rp().weaps||[]).length>1,xp:150,c:60};
 (()=>{let done=0;const ap=()=>{try{if(done||!registered||!S||!S.pg)return;const g=PG();if(!g.tut)tutStart();const t=g.tut;if(!t)return;const x3=g.x3||{};
   if(!x3.to2&&!t.done&&(t.s|0)<=1&&!bzHas('cloaca')&&rp().lvl<3){g.x3=Object.assign({},x3,{to2:1,to:1});scheduleSave()}
-  if((g.x3||{}).to2){const want=['reina','daga','puntos','hosias','abuelo'];const by=id=>id==='daga'?T188:TUTS.find(x=>x.id===id);
-   const head=want.map(by).filter(Boolean),rest=TUTS.filter(x=>!want.includes(x.id)&&x.id!=='mover');const cur=TUTS[(t.s|0)];TUTS.splice(0,TUTS.length,...head,...rest);
+  if((g.x3||{}).to2){const want=['reina','t_arm','t_shop','t_hosp','puntos','t_nv5'];const by=id=>T189[id]||TUTS.find(x=>x.id===id);
+   const head=want.map(by).filter(Boolean),rest=[];const cur=TUTS[(t.s|0)];TUTS.splice(0,TUTS.length,...head,...rest);
    if(cur&&!t.done){const i=TUTS.findIndex(x=>x.id===cur.id);if(i>=0&&i!==(t.s|0)){g.tut={s:i};scheduleSave()}}}
   done=1}catch(e){}};
  const iv=setInterval(()=>{if(registered&&typeof S!=='undefined'&&S&&S.pg){setTimeout(ap,1500);clearInterval(iv)}},800)})();
 // lo que dice Hosias en cada paso
+const SAY189={t_arm:'Te enseño la ciudad. Primero la 🗡️ Armería: ahí compras armas y armaduras. ¡Sigue la flecha dorada, te tengo un regalo!',t_shop:'Ahora la 🛍️ Tienda: ropa, accesorios y skins para tu personaje. Sigue la flecha, ahí también hay regalo.',t_hosp:'Último lugar: el 🏥 Hospital. Ahí revives a tus acompañantes. Te voy a dar pociones para las peleas.',t_nv5:'¡Ya conoces lo importante! Ahora hazte fuerte: juega las Cloacas hasta llegar a nivel 5 (▶️ Jugar → Mazmorras).'};
 const SAY188={mover:'¡Bienvenido! Arrastra el dedo para caminar.',reina:'Algo vive en las Cloacas y asusta a todos. Toca ▶️ Jugar → Mazmorras → Cloacas y vence a la Rata Reina.',
  daga:'¡Ya tienes monedas! Cómprate una Daga: toca 🛡️ Equipo → 🛒 Comprar.',puntos:'Subiste de nivel 💪 Reparte tus puntos ⭐ para ser más fuerte: ▶️ Jugar → Mazmorras → ⭐ Puntos.',
  hosias:'Ven a la plaza, quiero contarte algo importante. Sigue la flecha dorada.',abuelo:'Habla con el Abuelo, él sabe qué es el Vacío. Sigue la flecha dorada.'};
@@ -10420,6 +10437,8 @@ function hi188(id){const mo=M.classList.contains('on');const L=[];
  else if(id==='puntos'){L.push('[data-s="fue"]','#d-sk','[data-pl="dungeon"]');if(!mo)L.push('#nav [data-go="jugar"]')}
  else if(id==='trabajo'){L.push('[data-pl="trabajo"]');if(!mo)L.push('#nav [data-go="jugar"]')}
  else if(id==='raza'){L.push('#rc-ch')}
+ else if(id==='t_nv5'){L.push('#dlist [data-d="'+cIdx()+'"]','[data-pl="dungeon"]');if(!mo)L.push('#nav [data-go="jugar"]')}
+ else if(id==='historia'){L.push('#hv-go')}
  return L}
 const vis188=el=>{if(!el)return false;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return false;const st=getComputedStyle(el);return st.visibility!=='hidden'&&st.display!=='none'&&r.bottom>0&&r.top<innerHeight};
 (()=>{const st=document.createElement('style');st.textContent=
@@ -10441,9 +10460,10 @@ function coachBuild(){if(G188.el)return;const app=$('#app')||document.body;
  m.onclick=()=>{G188.min=0;try{localStorage.setItem('oc_coach_min','0')}catch(e){}coachTick()};
  G188.el=c;G188.mini=m;G188.hand=h}
 function coachStep(){if(!coachNew())return null;const fw=!!((PG().x2||{}).fw);
+ if(fw&&myRace()&&!tutOn()&&styI('vacio')<1&&!qOf('vacio'))return{id:'historia',say:'¡Terminaste el tutorial! 🎉 Ahora empieza la historia de verdad: ven a hablar conmigo a la plaza (la ⭐ sobre mi cabeza). Sigue la flecha.'};
  if(fw&&!myRace())return{id:'raza',say:'¡Antes de seguir, elige tu raza! Cada una te da un bono distinto y cambia tu aspecto al subir de nivel.'};
  if(!tutOn())return null;let i=tutI();while(TUTS[i]&&(()=>{try{return TUTS[i].chk()}catch(e){return false}})())i++;const st=TUTS[i];if(!st)return null;if(rp().lvl>=12)return null;
- return{id:st.id,say:SAY188[st.id]||st.h||st.t,ic:st.ic,t:st.t}}
+ return{id:st.id,say:SAY189[st.id]||SAY188[st.id]||st.h||st.t,ic:st.ic,t:st.t}}
 function coachTick(){try{coachBuild();const c=G188.el,h=G188.hand,m=G188.mini;let s=null,inCity=mode==='city'&&!FUT;
  if(registered&&inCity&&!DG)s=coachStep();
  document.body.classList.toggle('coach-on',!!s);
@@ -10505,3 +10525,10 @@ setInterval(async()=>{try{if(!registered||S.plot||!houseOk()||claimPlot.busy||mo
 NEWS.unshift(['2026-12-03','💾 Juega sin cuenta',['Ya no es obligatorio guardar con Google o correo: juegas solo con tu apodo y se queda en tu celular.','Guardar tu cuenta es opcional y te abre tu casa (desde nivel 5), el Mercado y los clanes (y entras desde cualquier celular).']]);
 {const _ge188b=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge188b(tab,R,lootN);if(tab==='inicio')h=R('💾','Guardar tu cuenta','No es obligatorio. Juegas con tu apodo y queda guardado en ese celular. Si lo guardas con Google o correo (Más → Mi perfil) se abren tu casa (desde nivel 5), el Mercado y los clanes, y no lo pierdes si cambias de celular.')+h;return h}}
 try{const t=TUTS.find(x=>x.id==='casa');if(t){const c=t.chk;t.chk=()=>c()||(!isSaved()&&!S.plot)}}catch(e){}
+// al terminar el tutorial (nivel 5): aviso grande y Hosias te espera en la plaza para empezar la historia
+setInterval(()=>{try{if(!coachNew()||tutOn()||mode!=='city'||DG||M.classList.contains('on'))return;const g=PG();if((g.x3||{}).hv)return;if(styI('vacio')>=1||qOf('vacio')){g.x3=Object.assign({},g.x3||{},{hv:1});scheduleSave();return}
+ g.x3=Object.assign({},g.x3||{},{hv:1});scheduleSave();
+ open('<div style="text-align:center"><canvas id="hv-h" width="200" height="200" style="width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a2a55,#1c1328)"></canvas><h2 style="margin:6px 0">¡Ya eres nivel '+rp().lvl+'! 🎉</h2><p style="font-size:15px"><b>Hosias:</b> Ya sabes pelear y ya conoces la ciudad. Ahora viene lo importante: algo llamado <b>el Vacío</b> se está tragando el mundo… y necesito tu ayuda.</p><p class="soft" style="font-size:13px">En la historia habrá jefes difíciles. Si uno te gana, junta poder: mejora tu arma en Equipo, compra armadura en la Armería y sube de nivel en las mazmorras.</p></div><button class="btn" id="hv-go" style="width:100%;font-size:17px;min-height:54px">🌀 Empezar la historia</button>');
+ try{hosiasFace($('#hv-h'))}catch(e){}$('#hv-go').onclick=()=>{close();try{const n=vnPos('hosias');if(n)taxi([n.x,n.y-40])}catch(_){}}}catch(e){}},3000);
+NEWS.unshift(['2026-12-03','🎁 Recorrido con regalos',['Los nuevos recorren la ciudad con Hosias: en la Armería les regala una Espada y una Pechera de novato, en la Tienda 100 monedas y en el Hospital 3 pociones.','El tutorial termina al llegar a nivel 5 y te manda directo a la historia del Vacío.']]);
+{const _ge189=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge189(tab,R,lootN);if(tab==='inicio')h=R('🗺️','Recorrido con Hosias','Después de tu primera pelea, Hosias te lleva a la Armería (regalo: Espada y Pechera de novato), la Tienda (100 monedas) y el Hospital (3 pociones). Al llegar a nivel 5 empieza la historia del Vacío.')+h;return h}}
