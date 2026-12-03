@@ -10318,3 +10318,77 @@ openPet=function(){const p=S.pet;if(!p){toast('🐾 Las mascotas ya no se adopta
  $('#p-home').onclick=()=>openHouse(uid,S.name);$('#p-ren').onclick=petRename;
  if($('#p-acc'))$('#p-acc').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;if(!(S.pacc||[]).includes(k))return;S.pet=Object.assign({},S.pet,{acc:S.pet.acc===k?'':k});scheduleSave();if(house&&houseOwner===uid)saveHouse();openPet()}};
 NEWS.unshift(['2026-12-03','🐾 Tu mascota se queda',['Si ya tenías mascota o bebé, se queda contigo para siempre como compañía: ya no hay que cuidarlo, nunca se va y lo puedes sacar a pasear o dejar en casa (Más → Yo → Mi mascota).','Además te quedas con las monedas que te regresamos. Ya no se pueden adoptar nuevas.']]);
+
+/* ======================= v187: ENGANCHAR A LOS NUEVOS ======================= */
+// Datos (3 dic): de ~595 visitas solo ~118 crearon personaje, y la mitad de los que sí lo crearon nunca peleó.
+// 1) embudo desde que se abre la página (antes solo contaba después de crear el personaje)
+const FNV=(()=>{try{let v=+localStorage.getItem('oc_fv')||0;if(!v){v=Date.now();localStorage.setItem('oc_fv',String(v))}return v}catch(e){return Date.now()}})();
+function fnlMark(k){try{if(!uid||!auth.currentUser)return;const key='oc_fm_'+uid+'_'+k;if(localStorage.getItem(key))return;localStorage.setItem(key,'1');
+  const t0=Math.floor((fnlT0()||FNV)/1000),s={};s[k]=Math.round((Date.now()-FNV)/6e4);
+  setDoc(doc(db,'embudo',uid),{t0,v:187,s},{merge:true}).catch(()=>{try{localStorage.removeItem(key)}catch(_){}})}catch(e){}}
+// abrió la página y vio la portada sin personaje
+setTimeout(function lp(){try{if(!auth.currentUser){setTimeout(lp,1500);return}if(registered)return;const s=$('#s-intro');if(s&&s.classList.contains('on')&&$('#b-start')&&$('#b-start').offsetParent)fnlMark('l0')}catch(e){}},2500);
+document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest)return;if(t.closest('#b-start'))fnlMark('c0');if(t.closest('#b-login'))fnlMark('lg')}catch(_){}},true);
+
+// 2) crear personaje en un solo paso: apodo + "¡A jugar!" (el barrio se elige solo; la pantalla de barrio queda guardada sin usarse)
+(()=>{const st=document.createElement('style');st.textContent='#s-create #b-nick.v187{position:sticky;bottom:10px;z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.55);font-size:18px;min-height:56px}';document.head.append(st)})();
+function nickPlay(){const b=$('#b-nick');if(!b||registered)return;b.classList.add('v187');b.textContent='⚔️ ¡A jugar!';const w=$('#nwarn');if(w)w.textContent='No uses tu nombre real. El apodo no se puede cambiar después. Lo demás lo cambias cuando quieras.'}
+{const _bc=buildCreator;buildCreator=function(){const r=_bc.apply(this,arguments);try{nickPlay()}catch(e){}return r}}
+$('#b-nick').onclick=async()=>{
+ if(registered){scheduleSave();enterCity();return}
+ const v=$('#nick').value.trim(),e=checkNick(v);if(e){$('#nerr').textContent=e;snd(200,.15,'sawtooth');try{$('#nick').scrollIntoView({block:'center',behavior:'smooth'});$('#nick').focus()}catch(_){}return}
+ const btn=$('#b-nick');btn.disabled=true;btn.textContent='Revisando…';
+ try{const ex=await getDoc(doc(db,'names',v.toLowerCase()));if(ex.exists()&&ex.data().uid!==uid){$('#nerr').textContent='Ese apodo ya lo tiene otro vecino. Prueba otro.';snd(200,.15,'sawtooth');btn.disabled=false;nickPlay();try{$('#nick').scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}return}}
+ catch(err){$('#nerr').textContent='Sin conexión. Revisa tu internet e intenta de nuevo.';btn.disabled=false;nickPlay();return}
+ S.name=v;snd();fnlMark('c1');
+ if(!S.barrio||!BAR.some(b=>b.id===S.barrio))S.barrio=BAR[Math.floor(Math.random()*BAR.length)].id;
+ btn.textContent='Creando tu vecino…';
+ const go=$('#b-go');go.disabled=false;
+ try{await go.onclick()}catch(_){}
+ if(registered)fnlMark('c2');else{btn.disabled=false;nickPlay()}};
+
+// 3) primera mazmorra corta: hasta que vences a la Rata Reina, las Cloacas son 1 zona con 1 trampa (solo jugando solo)
+const novFirst=D=>{try{return!COOPING&&registered&&!!D&&D.id==='cloaca'&&!D.hard&&!bzHas('cloaca')&&rp().lvl<6}catch(e){return false}};
+{const _pd=pathDef;pathDef=function(D){const b=_pd.apply(this,arguments);try{if(b&&novFirst(D))return Object.assign({},b,{z:1,tr:['spike']})}catch(e){}return b}}
+{const _sr=startRun;startRun=function(D){const nf=novFirst(D);const r=_sr.apply(this,arguments);try{if(registered&&DG&&!bzHas('cloaca'))fnlMark('d0');if(nf&&DG&&DG.path)setTimeout(()=>{try{if(DG&&DG.path)msg('🐀 Camino corto: llega hasta la Rata Reina ⬆️')}catch(_){}},5600)}catch(e){}return r}}
+{const _er=endRun;endRun=function(why){let first=0;try{if(registered&&DG&&DG.D&&DG.D.id==='cloaca'&&!DG.D.hard&&!bzHas('cloaca')&&DG.state==='play'&&!DG.net){first=1;if(why==='dead')fnlMark('dd');else if(why==='flee'||why==='exit')fnlMark('dx')}}catch(e){}
+ const r=_er.apply(this,arguments);
+ // si cae en su primera visita: el botón grande es "intentar otra vez", directo a las Cloacas
+ try{if(first&&why==='dead'){const b=$('#er-go');if(b){const og=b.onclick;b.textContent='🔁 Intentar otra vez';b.onclick=()=>{try{og&&og()}catch(_){}setTimeout(()=>{try{const D=DUNG.find(x=>x.id==='cloaca');if(D&&!DG)startRun(D)}catch(_){}},200)};const s=$('#er-s');if(s)s.textContent+=' · Tip: toca ESQUIVAR cuando un bicho te ataque.'}}}catch(e){}
+ return r}}
+// sin mini-jefe, sin modificador del día y con una 2ª poción de novato en esa primera visita
+{const _ps=pathSetup;pathSetup=function(){const r=_ps.apply(this,arguments);try{if(DG&&novFirst(DG.D))DG.en=DG.en.filter(e=>!e.mini)}catch(e){}return r}}
+{const _dm=dMods;dMods=function(){const m=_dm.apply(this,arguments);try{if(m&&m.cloaca&&registered&&!bzHas('cloaca')&&rp().lvl<6){const c=Object.assign({},m);delete c.cloaca;return c}}catch(e){}return m}}
+{const _hp=hurtPlayer;hurtPlayer=function(v){try{const d=DG;if(d&&d.path&&!d.net&&novFirst(d.D)){v*=.7;const p=d.p;if(d.nvPot&&!d.nvPot2&&p.inv<=0&&p.hp-v<p.max*.3){d.nvPot2=1;p.hp=Math.min(p.max,p.hp+p.max*.6);p.inv=1.2;try{msg('🧪 ¡Otra poción de novato!')}catch(_){}return}}}catch(e){}return _hp.apply(this,arguments)}}
+
+// 4) bienvenida: anotar si la vieron y qué eligieron
+{const _ow=openWelcome;openWelcome=function(){const r=_ow.apply(this,arguments);try{fnlMark('wv');const g=$('#wl-go'),s=$('#wl-sk');if(g)g.addEventListener('click',()=>fnlMark('wg'),{capture:true});if(s)s.addEventListener('click',()=>fnlMark('ws'),{capture:true})}catch(e){}return r}}
+
+// 5) primeros minutos sin ruido: avisos que no son de la pelea esperan a que gane su primera mazmorra
+{const _t=toast;toast=function(m){try{if(typeof m==='string'&&registered&&isNewAcct()&&!((PG().x2||{}).fw)&&/^🎒 Nuevo: toca 🎒/.test(m))return}catch(e){}return _t.apply(this,arguments)}}
+
+NEWS.unshift(['2026-12-03','⚔️ Empezar es más rápido',['Crear tu personaje ahora es un solo paso: eliges tu apodo y tocas ¡A jugar! (tu barrio se elige solo).','Tu primera visita a las Cloacas es un camino corto hasta la Rata Reina, para que ganes tu primera pelea rápido.']]);
+// primera visita: la Rata Reina sin refuerzos ni lluvia de rocas de la fase 2, y pega un poco menos
+{const _bt=bossTick;bossTick=function(e,E,dt,TG,dist){const nv=DG&&!DG.net&&novFirst(DG.D);if(nv&&!e.nv){e.nv=1;e.dmg*=.5;e.spd*=.85;e.p2=1;e.sh2=1;if(e.shM){e.hp=Math.max(1,e.hp-e.shM);e.shM=0}e.hp*=.65;e.max*=.65}const r=_bt.apply(this,arguments);try{if(nv&&e.bk){e.bk.kit=['charge','slam','fan'];if(e.bk.p==='spiral'&&e.bk.st==='wind')e.bk.p='fan'}}catch(_){}return r}}
+// el paso "camina un poco" se da por hecho si ya peleaste (los nuevos van directo a la mazmorra)
+try{const t=TUTS.find(x=>x.id==='mover');if(t){const c=t.chk;t.chk=()=>c()||((ST().k|0)>0)}}catch(e){}
+{const _ge187=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge187(tab,R,lootN);if(tab==='inicio')h=R('🐀','Tu primera pelea','Al crear tu personaje (solo pones tu apodo) vas directo a las Cloacas: un camino corto hasta la Rata Reina. Si caes, toca 🔁 Intentar otra vez. Al vencerla ganas 150 monedas para tu primera arma (la Daga) y se abre el resto de la ciudad.')+h;return h}}
+
+/* v187b: al terminar una pelea, el botón lleva a donde tiene sentido (ya no abre Mazmorras si peleabas en otro lado) */
+{const _er187=endRun;endRun=function(why){const d=DG,D=d&&d.D,firstW=why==='win'&&D&&D.id==='cloaca'&&!D.hard&&registered&&!bzHas('cloaca')&&!(d&&d.net);
+ const r=_er187.apply(this,arguments);
+ try{const b=$('#er-go');if(!b||!D||b.dataset.v187)return r;b.dataset.v187=1;if(/^🔁/.test(b.textContent))return r;
+  const og=b.onclick;const quiet=fn=>{const a=openDungeons,g=openGather,w=openWorlds;openDungeons=()=>{};openGather=()=>{};openWorlds=()=>{};try{fn&&fn()}finally{openDungeons=a;openGather=g;openWorlds=w}};
+  const inMenu=DUNG.includes(D)&&!D.field&&!D.raid&&!D.duel&&!D.pb&&!D.gather;
+  const toCity=()=>{quiet(og)};
+  if(D.gather||twnCur())return r;// recolectar y pueblos/mundos abiertos ya funcionaban bien
+  if(firstW){b.textContent='🏙️ Volver a la ciudad';b.onclick=toCity;return r}
+  if(D.world&&!D.field){b.textContent='🌀 Volver a los mundos';b.onclick=()=>{quiet(og);setTimeout(()=>{try{openWorlds()}catch(_){}},60)}}
+  else if(!inMenu){b.textContent='🏙️ Volver a la ciudad';b.onclick=toCity;return r}
+  // mazmorras normales: además del botón de siempre, uno para volver a la ciudad
+  const c=document.createElement('button');c.className='btn alt';c.style.cssText='width:100%;margin-top:8px';c.textContent='🏙️ Volver a la ciudad';c.onclick=toCity;
+  const s=$('#er-sell');(s||b).after(c);
+  if(!D.world)b.textContent=why==='win'?'⚔️ Otra mazmorra':'⚔️ Ir a las mazmorras'}catch(e){console.warn(e)}
+ return r}}
+// primera visita: sin rocas que caen en la sala de la Reina
+{const _du187=dgUpdate;dgUpdate=function(dt){const r=_du187.apply(this,arguments);try{const d=DG;if(d&&!d.net&&novFirst(d.D)){d.rockT=99;if(d.rk&&d.rk.length)d.rk.length=0;d.rockQ=0}}catch(_){}return r}}
