@@ -11084,3 +11084,6 @@ try{document.title='Ciudad OnlyCrash · Mazmorras, bichos y amigos'}catch(e){}
  let tries=0;const look=async()=>{try{if(registered||!sec.classList.contains('on')){return}if(!rdb||!auth||!auth.currentUser){if(++tries<15)setTimeout(look,2000);return}
   const x=await rGet(rRef(rdb,'on'));const now=Date.now()+(typeof onSkew!=='undefined'?(onSkew|0):0);const n=Object.values(x.val()||{}).filter(v=>v&&v.n&&now-(v.t||0)<95000&&!/^zzprueba/i.test(v.n)).length;
   if(n>=2){pill.textContent='🟢 '+n+' vecinos jugando ahora';pill.style.display='block'}setTimeout(look,30000)}catch(e){}};setTimeout(look,1500)}catch(e){}})();
+
+// atajo de prueba (solo /prueba/ con dbg=1 y cuentas zzprueba): Shift+J pone al jefe de la mazmorra junto a ti
+try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search))addEventListener('keydown',ev=>{try{if(!ev.shiftKey||!/^zzprueba/.test((S&&S.name)||''))return;if((ev.key||'').toLowerCase()!=='j'||!DG||!DG.D||!DG.D.boss)return;addEnemy(DG.D.boss,DG.p.x+80,DG.p.y-40,1,0);toast('🧪 jefe de prueba')}catch(e){}})}catch(e){}
