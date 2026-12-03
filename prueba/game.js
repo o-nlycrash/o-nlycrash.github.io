@@ -350,10 +350,15 @@ const joyUp=e=>{if(JOY&&JOY.id===e.pointerId)JOY=null};cv.addEventListener('poin
 
 /* ---------- guardado en la nube ---------- */
 let lastWrite=0, saveTimer=null, saving=null, prevPts=0;const LSJ={},BIGSAVE=9;
+// v191: guardado grande por partes chicas (cada una pasa fácil las reglas): primero monedas, luego nivel y botín, luego el avance y al final lo demás
+let bigOn=0;async function bigSplit(ch){if(bigOn)return;bigOn=1;try{const E=['coins','cday','cearn','cov','crew','paidSeen','energy','eday'],R=['rpg','loot'],G=['pg'];
+ const rest=ch.filter(k=>!E.includes(k)&&!R.includes(k)&&!G.includes(k));const groups=[E.filter(k=>ch.includes(k)),R.filter(k=>ch.includes(k)),G.filter(k=>ch.includes(k))];for(let i=0;i<rest.length;i+=4)groups.push(rest.slice(i,i+4));
+ let bad=0;for(const g of groups){if(!g.length)continue;const b=[];if(!(await saveKeys(g.indexOf('coins')>=0?g.concat(['cday','cearn','cov','crew','paidSeen']).filter((x,i,a)=>a.indexOf(x)===i):g,b))){bad++;try{(window.__dbgLog||(()=>{}))('RECHAZO parte '+g.join(','))}catch(_){}}}
+ if(bad){setTimeout(()=>rescueSave(true,1).catch(()=>{}),500)}else{dirty=false;scheduleSave()}}finally{bigOn=0}}
 let dirty=false;
 // SV = lo último que el servidor ya aceptó (para no mandar más de lo que permiten las reglas en un solo guardado)
 let SV=null,saveFails=0,saveRep=0;
-function svSet(v){SV={fresh:v.rpg===undefined&&(v.fresh!==undefined?!!v.fresh:true),coins:v.coins|0,paidSeen:v.paidSeen||0,cearn:v.cearn||0,cov:v.cov||0,crew:v.crew||0,cday:v.cday||0,pts:v.pts||0,bl:Array.isArray(v.bichos)?v.bichos.length:(SV&&SV.bl!=null?SV.bl:null)}}
+function svSet(v){try{if(v&&v.rpg!==undefined)Object.keys(v).forEach(k=>{if(k!=='updated'&&k!=='created')LSJ[k]=JSON.stringify(v[k])})}catch(_){}SV={fresh:v.rpg===undefined&&(v.fresh!==undefined?!!v.fresh:true),coins:v.coins|0,paidSeen:v.paidSeen||0,cearn:v.cearn||0,cov:v.cov||0,crew:v.crew||0,cday:v.cday||0,pts:v.pts||0,bl:Array.isArray(v.bichos)?v.bichos.length:(SV&&SV.bl!=null?SV.bl:null)}}
 const gapNeeded=()=>Math.max(0,(S.pts>prevPts?12000:4500)-(Date.now()-lastWrite));
 function buildD(){return {look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,crew:S.crew||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),...(pgOut()?{pg:pgOut()}:{}),}}
 // copia de seguridad en este aparato: si el juego se cierra o el celular lo mata antes de guardar, se recupera al volver a entrar
@@ -380,7 +385,7 @@ async function doSave(){if(!registered||!uid||SESPAUSE)return;if(BUYH){dirty=tru
  // v191: un guardado que cambia muchas partes a la vez se pasa del límite de revisiones del servidor y lo rechaza.
  // En vez de mandarlo completo (y que falle una vez), se manda por partes desde el inicio.
  {const ch=Object.keys(D).filter(k=>k!=='updated'&&LSJ[k]!==undefined&&LSJ[k]!==JSON.stringify(D[k]));window.__lastCh=ch.join(',');
-  if(LSJ.coins!==undefined&&ch.length>=BIGSAVE&&!rescOn){dirty=true;try{(window.__dbgLog||(()=>{}))('POR PARTES '+ch.length+': '+window.__lastCh)}catch(_){}setTimeout(()=>rescueSave(true,1).catch(()=>{}),50);return}}
+  if(LSJ.coins!==undefined&&ch.length>=BIGSAVE&&!rescOn){dirty=true;try{(window.__dbgLog||(()=>{}))('POR PARTES '+ch.length+': '+window.__lastCh)}catch(_){}setTimeout(()=>bigSplit(ch).catch(()=>{}),50);return}}
  // las reglas piden 3 s entre guardados (10 s si cambian los puntos): si otro guardado (una compra) se adelantó, se espera en vez de mandarlo y que lo rechacen
  {const gw=Math.max(0,(SV&&D.pts!==SV.pts?10500:3300)-(Date.now()-lastWrite));if(gw>0){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>doSave().catch(()=>{}),gw+80);return}}
  saving=updateDoc(doc(db,'players',uid),{...D,updated:serverTimestamp()})
