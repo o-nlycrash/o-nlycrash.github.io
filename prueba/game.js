@@ -10930,3 +10930,10 @@ try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.searc
 /* ---------- v199: eventos más especiales y enemigos élite explicados ---------- */
 NEWS.unshift(['2026-12-03','📅 Eventos nuevos: un tema por día',['Cada día tiene su tema todo el día: lunes y viernes ⚡ XP +50% · martes, jueves y domingo 🐛 Fiesta de bichos · miércoles y sábado 🪙 Lluvia de monedas en la plaza.','Horas pico para jugar juntos: 🌟 8 pm Hora legendaria de bichos y 🌍 9 pm Jefe Mundial (hora de CDMX). El 🔌 Apagón ahora es una vez al día.','La barra de arriba solo sale cuando un evento está pasando o empieza en 5 minutos. Todo lo demás está en 📅 Eventos.','⭐ Enemigos élite (aro dorado) en las mazmorras: son más fuertes, pero dan ×3 de experiencia y una 💎 Gema.']]);
 {const _ge199=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge199(tab,R,lootN);try{if(tab==='eventos'||tab==='inicio')h=R('📅','Tema del día','Lunes y viernes ⚡ XP +50% · martes, jueves y domingo 🐛 Fiesta de bichos · miércoles y sábado 🪙 Lluvia de monedas. Horas pico: 🌟 8 pm bichos legendarios y 🌍 9 pm Jefe Mundial (CDMX).')+h;if(tab==='mazmorras'||tab==='inicio')h=R('⭐','Enemigos élite','Los que tienen aro dorado son más fuertes, pero dan ×3 de experiencia y una 💎 Gema.')+h}catch(e){}return h}}
+
+/* v200: en PC el recuadro de la misión ya no se encima con la columna de botones de la izquierda */
+(()=>{const st=document.createElement('style');st.textContent='#ms-hud{max-height:calc(2.6em + 12px)!important}';document.head.append(st);
+ const fix=()=>{try{const b=document.getElementById('ms-hud'),a=$('#app');if(!b||!a||isPhone()||b.style.display==='none')return;const r=a.getBoundingClientRect();
+  let right=r.left+10;document.querySelectorAll('#app > button').forEach(e=>{const q=e.getBoundingClientRect();if(q.width&&q.width<60&&q.left-r.left<60&&getComputedStyle(e).display!=='none')right=Math.max(right,q.right)});
+  const L=Math.round(right+10)+'px',W='min('+Math.round(r.right-right-190)+'px,340px)';if(b.style.left!==L)b.style.left=L;b.style.setProperty('max-width',W,'important')}catch(e){}};
+ setInterval(fix,700);addEventListener('resize',fix)})();
