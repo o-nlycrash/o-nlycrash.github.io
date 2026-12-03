@@ -51,6 +51,10 @@ for MODE in MODE.split("+"):
       _, wid, pz = MODE.split(":"); new["rpg"]["weaps"].append(wid); new["rpg"]["weap"] = wid; new["coins"] -= int(pz)
   elif MODE.startswith("f:"):
       _, fk, pz = MODE.split(":"); new["furn"] = list(new.get("furn", [])) + [fk]; new["coins"] = new.get("coins", 0) - int(pz)
+  elif MODE == "winrev":
+      # el servidor ya tiene el guardado de la primera victoria: se arma el "antes" (nivel 1, sin premio ni botín)
+      r = old["rpg"]; r.update({"lvl": 1, "xp": 0, "sp": 0, "fue": 0, "vel": 0, "def": 0, "vid": 0})
+      old["coins"] = old["coins"] - 200; old["cearn"] = max(0, old.get("cearn", 0) - 50); old["crew"] = max(0, old.get("crew", 0) - 150); old["loot"] = {}
   elif MODE.startswith("c:"):
       _,dc,de=MODE.split(":"); new["coins"]+=int(dc); new["cearn"]=new.get("cearn",0)+int(de)
   elif MODE == "coins":
