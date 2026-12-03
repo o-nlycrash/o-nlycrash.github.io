@@ -479,7 +479,17 @@ async function buy(price,apply,okMsg){if(buying){toast('Espera, guardando tu com
   S.coins-=price;apply();BUYH=1;hud();const badB=[];buy.bad=badB;
   // solo se sube lo que la compra cambió (monedas + lo comprado): así el servidor usa sus caminos cortos y no choca con su límite
   const post0=buildD();let ks=ECOK.filter(k=>JSON.stringify(post0[k])!==preJ[k]);if(!ks.includes('coins')&&price>0)ks.push('coins');if(!ks.length)ks=ECOK;
-  if(!(await saveKeys(ks,badB)))throw new Error('compra');scheduleSave();coin();if(okMsg)toast(okMsg);return true}
+  // v176: puerta única: compañeros, redes, accesorios, muebles y vehículos los cobra y entrega el servidor en un solo paso
+  const SRVK=['cp','cpo','rd','nets','owned','look','furn','veh','vh'],dk=ks.filter(k=>k!=='coins');
+  let viaSrv=false;
+  if(price>0&&dk.length&&dk.every(k=>SRVK.includes(k))&&!buy.noSrv){const dd={};dk.forEach(k=>dd[k]=post0[k]);
+   try{while(saving){try{await saving}catch(_){}}const r=await httpsCallable(fns,'comprar')({p:price,d:dd});const c=r&&r.data&&r.data.coins;if(typeof c!=='number')throw new Error('srv');
+    S.coins=c;const p0=SV?SV.pts:0;svSet(Object.assign({},SV||{},{coins:c}));if(SV)SV.pts=p0;viaSrv=true}
+   catch(e){const cd=String(e&&e.code||'');
+    // si el servidor dice que no (precio, monedas): se cancela; si la puerta no existe todavía o falla la red: se usa el camino de siempre
+    if(/failed-precondition|invalid-argument|unauthenticated/.test(cd)){badB.push({ks:dk,o:dd,c:'srv '+cd+' '+String(e&&e.message||'').slice(0,60)});throw new Error('compra')}
+    if(/not-found/.test(cd))buy.noSrv=true}}
+  if(!viaSrv&&!(await saveKeys(ks,badB)))throw new Error('compra');scheduleSave();coin();if(okMsg)toast(okMsg);return true}
  catch(e){window.__buyErr=String(e&&e.stack||e).slice(0,300);if(bak){const B=JSON.parse(bak);Object.assign(S,B);
   // lo que no existía antes de comprar (ej. tu primera Red maestra) también se quita; antes se quedaba aunque te devolvieran el dinero
   ['loot','owned','furn','pet','fam','pacc','nets','energy','veh','vh','rd','pcl','cp','cpo'].forEach(k=>{if(!(k in B))delete S[k]})}
@@ -10054,4 +10064,14 @@ NEWS.unshift(['2026-12-02','🛡️ Modo novato',['En tu primera visita a las Cl
 // v173: un círculo con radio negativo (por un instante de animación) tiraba error y podía trabar la pantalla
 try{for(const C of [window.CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D]){if(!C)continue;const P=C.prototype,_a=P.arc,_e=P.ellipse;P.arc=function(x,y,r,a,b,c){return _a.call(this,x,y,r>0?r:0,a,b,c)};if(_e)P.ellipse=function(x,y,rx,ry,ro,a,b,c){return _e.call(this,x,y,rx>0?rx:0,ry>0?ry:0,ro,a,b,c)}}}catch(e){}
 NEWS.unshift(['2026-12-02','🛒 Compras más seguras',['Las compras ahora solo suben lo que compraste: ya no fallan en cuentas grandes (compañeros y redes).','Si una compra falla, ya no te quedas con lo que no se pagó.','Mientras se guarda una compra no se puede lanzar la red.']]);
+NEWS.unshift(['2026-12-03','🛒 Compras directas',['Compañeros, redes, accesorios, muebles y vehículos ahora los cobra y entrega el servidor en un solo paso: ya no hay compras a medias.']]);
+/* ======================= v176: MEDIDOR DE LAG EN MAZMORRAS ======================= */
+// si una mazmorra va a menos de 22 cuadros por segundo durante 10 s seguidos, llega un reporte con qué había en pantalla
+// (cuántos monstruos, disparos, efectos…) para encontrar la causa real del lag y arreglarla de raíz. Máximo 1 por partida.
+(()=>{let fr=0,low=0,sentRun=null;const tk=()=>{fr++;requestAnimationFrame(tk)};requestAnimationFrame(tk);
+ setInterval(()=>{const f=fr;fr=0;try{const d=DG;if(!d||d.state!=='play'||document.visibilityState!=='visible'){low=0;return}
+  if(f<22)low++;else low=0;
+  if(low>=10&&sentRun!==d&&window.__repErr){sentRun=d;low=0;const L=a=>(a&&a.length)|0;
+   window.__repErr('Lag en mazmorra '+(d.D&&d.D.id)+' · '+f+' fps','',
+    'en '+L(d.en)+' vivos '+(d.en||[]).filter(e=>e.hp>0).length+' · shots '+L(d.shots)+' pshots '+L(d.pshots)+' fx '+L(d.fx)+' nums '+L(d.nums)+' drops '+L(d.drops)+' met '+L(d.met)+' zap '+L(d.zap)+' · AQL '+(typeof AQL!=='undefined'?AQL:'?')+' · cmp '+((d.cmp&&d.cmp.length)|0)+' · '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio)}}catch(e){}},1000)})();
 
