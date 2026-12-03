@@ -49,6 +49,13 @@ service cloud.firestore {
     }
     // Monedas: lo ganado jugando tiene tope diario. Lo comprado con dinero llega en "paid"
     // (solo lo escribe el servidor) y el juego lo reclama subiendo "paidSeen".
+    // las redes especiales solo bajaron (se usaron) o se quedaron igual
+    function rdDownOk(n, o) {
+      let a = n.get('rd', {});
+      let b = o.get('rd', {});
+      return a is map && a.keys().hasOnly(['s','u','m'])
+        && a.get('s', 0) <= b.get('s', 0) && a.get('u', 0) <= b.get('u', 0) && a.get('m', 0) <= b.get('m', 0);
+    }
     function economyOk(n, o, nr, orr, ak) {
       let oday = o.get('cday', 0);
       let nday = n.get('cday', 0);
@@ -70,7 +77,9 @@ service cloud.firestore {
         && co is int && co >= oco && co <= 3000 && (!('crew' in ak) || (n.crew is int && n.crew >= (nday == oday ? o.get('crew', 0) : 0) && n.crew <= 8000)) && ne >= (nday == oday ? o.get('cearn', 0) : 0)
         && earned >= 0 && spent >= 0
         && (ne <= 1580 || ne == (nday == oday ? o.get('cearn', 0) : 0) || capOk(ne, nr.lvl, n.owned))
-        && ((gain >= 0 && !ak.hasAny(['owned','furn','pet','fam','pacc','veh','cp','rd'])
+        && ((gain >= 0 && !ak.hasAny(['owned','furn','pet','fam','pacc','veh','cp'])
+              // usar redes especiales (súper, ultra, maestra) solo las baja: no es compra
+              && (!('rd' in ak) || rdDownOk(n, o))
               && (!('nets' in ak) || n.get('nets', 0) <= o.get('nets', 0) + (nday != oday ? 3 : 0))
               && (!('rpg' in ak) || (nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size() && nr.get('sk', []).size() == orr.get('sk', []).size())))
             // camino corto: comprar/craftear arma, armadura o poder (solo cambian monedas, rpg y botín)
