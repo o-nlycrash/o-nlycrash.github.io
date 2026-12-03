@@ -1210,7 +1210,7 @@ function spawnRoom(){const d=DG,D=d.D;if(D.duel){$('#dg-info').textContent='⚔�
  if(boss){addEnemy(D.boss,d.AW/2,220,1);if(D.hard)setTimeout(()=>{if(DG===d)msg('💀 ¡Cuidado! Jefe corrupto')},1900);msg('¡JEFE: '+EN[D.boss].n+'!');setMusic('boss')}
  else{const n=3+d.room*2;for(let i=0;i<n;i++){const k=D.en[i%D.en.length];addEnemy(k,70+Math.random()*(d.AW-140),110+Math.random()*(d.AH*.45),scale,1)}msg('Sala '+(d.room+1)+' de '+d.rooms)}
  $('#dg-info').textContent=boss?'Jefe':'Sala '+(d.room+1)+'/'+d.rooms}
-function addEnemy(k,x,y,sc,canElite){const e=EN[k],el=canElite&&!e.boss&&elitePick(sc-1);const m=el?2.6:1;DG.en.push({id:++ENID,k,x,y,hp:e.hp*sc*m,max:e.hp*sc*m,dmg:e.dmg*(sc>1?1+(sc-1)*.6:1)*(el?1.4:1),spd:e.spd,r:e.r*(el?1.15:1),vx:0,vy:0,cd:1+Math.random(),hit:0,t:Math.random()*9,kb:0,elite:el})}
+function addEnemy(k,x,y,sc,canElite){const e=EN[k],el=canElite&&!e.boss&&elitePick(sc-1);const m=el?2.6:1;DG.en.push({id:++ENID,k,x,y,hp:e.hp*sc*m,max:e.hp*sc*m,dmg:e.dmg*(sc>1?1+(sc-1)*.6:1)*(el?1.4:1),spd:e.spd,r:e.r*(el?1.15:1),vx:0,vy:0,cd:1+Math.random(),hit:0,t:Math.random()*9,kb:0,elite:el});if(el&&DG&&!DG.eliteMsg){DG.eliteMsg=1;setTimeout(()=>{try{msg('⭐ ¡Enemigo élite! Más fuerte, pero da ×3 XP y una 💎 Gema')}catch(_){}},400)}}
 function msg(t){DG.msgT=1.8;const m=$('#dg-msg');if(m)m.textContent=t}
 function dmgNum(x,y,v,col){const d=DG;if(!d)return;const hit=typeof v==='number'&&(col==='#fff'||col==='#ffc94d');if(hit){const cr=col==='#ffc94d';d.hs=Math.max(d.hs||0,cr?.07:.03);if(cr){d.shake=Math.max(d.shake,7);d.flash=Math.max(d.flash||0,.18)}}d.nums.push({x:x+(Math.random()-.5)*18,y,v:typeof v==='number'?Math.round(v):v,t:0,col,vx:(Math.random()-.5)*60,cr:col==='#ffc94d'})}
 function hurtPlayer(v){const p=DG.p;if(p.inv>0||DG.state!=='play')return;v=v*(1-DG.st.def);p.hp-=v;p.inv=.6;DG.shake=10;dmgNum(p.x,p.y-60,v,'#ff5d5d');snd(140,.15,'sawtooth',.08);
@@ -1311,7 +1311,7 @@ function dgDraw(){const d=DG,g=d.g,D=d.D,p=d.p,t=d.t;
   if(!drawn&&e.k==='murcielago'){g.beginPath();g.ellipse(e.x-e.r*1.2,e.y-4+bob+Math.sin(e.t*30)*6,e.r*.9,e.r*.35,0,0,7);g.ellipse(e.x+e.r*1.2,e.y-4+bob+Math.sin(e.t*30)*6,e.r*.9,e.r*.35,0,0,7);g.fill()}
   if(!drawn&&e.k==='lic'){g.fillStyle='#1b1422';g.fillRect(e.x-e.r*.6,e.y-e.r*.35+bob,e.r*1.2,e.r*.3);g.fillStyle='#c8283c';g.fillRect(e.x-5,e.y+e.r*.1+bob,10,e.r*.6)}
   if(!drawn&&e.k==='golem'||e.k==='caballero'){g.fillStyle='rgba(0,0,0,.2)';g.fillRect(e.x-e.r*.7,e.y-e.r*.1+bob,e.r*1.4,6)}
-  if(e.elite){g.strokeStyle='rgba(255,201,77,'+(.6+.4*Math.sin(t*6))+')';g.lineWidth=4;g.beginPath();g.arc(e.x,e.y+bob,e.r+7,0,7);g.stroke()}
+  if(e.elite){g.strokeStyle='rgba(255,201,77,'+(.6+.4*Math.sin(t*6))+')';g.lineWidth=4;g.beginPath();g.arc(e.x,e.y+bob,e.r+7,0,7);g.stroke();g.save();g.font='800 12px Poppins,sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(28,19,40,.85)';g.strokeText('⭐ ÉLITE ×3 XP',e.x,e.y+bob+e.r+24);g.fillStyle='#ffc94d';g.fillText('⭐ ÉLITE ×3 XP',e.x,e.y+bob+e.r+24);g.restore()}
   if(!drawn&&e.k==='mago'||e.k==='chaman'){g.fillStyle=e.k==='mago'?'#3a2b6a':'#c98b3a';g.beginPath();g.moveTo(e.x-e.r*.8,e.y-e.r*.5+bob);g.lineTo(e.x,e.y-e.r*1.9+bob);g.lineTo(e.x+e.r*.8,e.y-e.r*.5+bob);g.fill()}
   if(!drawn&&e.k==='bomba'){g.fillStyle='#ffc94d';g.beginPath();g.arc(e.x,e.y-e.r-6+bob,4+Math.random()*3,0,7);g.fill()}
   if(e.k==='escudo'&&e.shOn){g.strokeStyle='rgba(180,200,230,.9)';g.lineWidth=7;g.beginPath();g.arc(e.x,e.y+bob,e.r+6,-2.4,-.7);g.stroke()}
@@ -2273,7 +2273,7 @@ function wbDraw(c,ents){if(!WBS.on||!vis(WB.x,WB.y,300))return;ents.push([WB.y+6
  c.fillStyle='rgba(0,0,0,.5)';c.fillRect(WB.x-110,WB.y-255,220,8);c.fillStyle='#ff2a4a';c.fillRect(WB.x-110,WB.y-255,220*Math.max(0,WBS.hp)/WB.max,8)}])}
 async function wbReward(){if(WBS.claim||!WBS.dmg)return;WBS.claim=true;const k='oc-wb-'+WBS.win;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}
  wbGift()}
-async function openWorldBoss(){open('<span class="tag">🌍 JEFE MUNDIAL</span><h2 style="margin-top:8px">El Devorador, General del Vacío</h2><p class="soft">'+(wbActive()?'¡Está en la plaza ahorita! Todos le pegan a la misma vida en vivo y solo hay 20 minutos. Si lo derrotan, cada uno que ayudó recibe un regalo: monedas, XP, gemas y puntos para su barrio. Además: 30% de anillo y 10% de equipo de jefe para todos; los 3 que más daño hagan se llevan un anillo Épico o mejor, y el #1 el Ojo del Devorador.':'Aparece todos los días a la 1 pm, 5 pm y 9 pm (hora del centro de México) y solo se queda 20 minutos. Si lo derrotan a tiempo, cada uno que ayudó recibe un regalo.')+'</p>'+(()=>{let L=null;try{L=JSON.parse(localStorage.getItem('oc-wb-last')||'null')}catch(e){}return L?'<div class="lbl">🎁 Tu último regalo ('+new Date(L.t).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+')</div><div class="rk"><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🪙 +'+L.g+' monedas · ⭐ XP · 💎 2 Gemas · 🏆 +30 puntos para tu barrio'+(L.ex&&L.ex.length?' · '+L.ex.join(' · '):'')+'</span></div></div>':''})()+'<div class="lbl">Barrios que más daño hicieron</div><div class="rk" id="wbr"><p class="soft">Cargando…</p></div>'+(wbActive()?'<button class="btn" id="wb-go" style="width:100%">🚕 Ir a la plaza</button>':''));
+async function openWorldBoss(){open('<span class="tag">🌍 JEFE MUNDIAL</span><h2 style="margin-top:8px">El Devorador, General del Vacío</h2><p class="soft">'+(wbActive()?'¡Está en la plaza ahorita! Todos le pegan a la misma vida en vivo y solo hay 20 minutos. Si lo derrotan, cada uno que ayudó recibe un regalo: monedas, XP, gemas y puntos para su barrio. Además: 30% de anillo y 10% de equipo de jefe para todos; los 3 que más daño hagan se llevan un anillo Épico o mejor, y el #1 el Ojo del Devorador.':'Aparece todos los días a las 9 pm (hora del centro de México) y solo se queda 20 minutos. Si lo derrotan a tiempo, cada uno que ayudó recibe un regalo.')+'</p>'+(()=>{let L=null;try{L=JSON.parse(localStorage.getItem('oc-wb-last')||'null')}catch(e){}return L?'<div class="lbl">🎁 Tu último regalo ('+new Date(L.t).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+')</div><div class="rk"><div class="rrow" style="grid-template-columns:minmax(0,1fr)"><span>🪙 +'+L.g+' monedas · ⭐ XP · 💎 2 Gemas · 🏆 +30 puntos para tu barrio'+(L.ex&&L.ex.length?' · '+L.ex.join(' · '):'')+'</span></div></div>':''})()+'<div class="lbl">Barrios que más daño hicieron</div><div class="rk" id="wbr"><p class="soft">Cargando…</p></div>'+(wbActive()?'<button class="btn" id="wb-go" style="width:100%">🚕 Ir a la plaza</button>':''));
  const g=$('#wb-go');if(g)g.onclick=()=>{close();taxi([WB.x,WB.y+120])};
  try{const s=await rGet(rRef(rdb,'wb/'+(WBS.win||wbWin())+'/d'));const sums={};Object.values(s.val()||{}).forEach(x=>{sums[x.b]=(sums[x.b]||0)+(x.v||0)});const el=$('#wbr');if(!el)return;const L=BAR.map(b=>[b,sums[b.id]||0]).sort((a,b)=>b[1]-a[1]);
   el.innerHTML=L.map(([b,v],i)=>'<div class="rrow"><span>'+(i+1)+'</span><span><span class="dot" style="background:'+b.c+'"></span> '+b.n+'</span><span>'+v.toLocaleString('es-MX')+'</span></div>').join('')}catch(e){}}
@@ -2704,13 +2704,17 @@ function netEndGuest(why,e){const d=DG;if(!d||d.state!=='play')return;if(why==='
 
 /* ======================= HORARIOS: JEFE MUNDIAL, HORAS DE BICHOS Y MINI EVENTOS (hora CDMX) ======================= */
 const cdmx=()=>{const t=Date.now()-6*3600e3,d=new Date(t);return{h:d.getUTCHours(),m:d.getUTCMinutes(),s:d.getUTCSeconds(),day:Math.floor(t/864e5)}};
-const WBH=[13,17,21],WBMIN=20;
+const WBH=[21],WBMIN=20;
 function wbWin(){const c=cdmx();if(evOn('jefemundial'))return 'ev'+c.day;for(const h of WBH)if(c.h===h&&c.m<WBMIN)return String(c.day*100+h);return null}
 function wbLeft(){const c=cdmx();if(evOn('jefemundial'))return null;return Math.max(0,(WBMIN-1-c.m)*60+(60-c.s))}
-const BHOURS=[[15,0,30,'rare','✨ Hora de bichos raros','Salen el triple de bichos raros y épicos'],[20,0,30,'myth','🌟 Hora legendaria','Salen bichos legendarios y míticos (¡lleva tus mejores redes!)']];
+const BHOURS=[[20,0,30,'myth','🌟 Hora legendaria','Salen bichos legendarios y míticos (¡lleva tus mejores redes!)']];
 function bichoHour(){const c=cdmx();for(const b of BHOURS)if(c.h===b[0]&&c.m>=b[1]&&c.m<b[2])return b;return null}
 const MINI=[['doblexp','⚡ Doble XP','Toda la experiencia vale doble'],['monedas','🪙 Lluvia de monedas','Caen monedas en la plaza: ¡ve por ellas!'],['bichos','🐛 Fiesta de bichos','Salen muchos más bichos raros']];
-function miniNow(){const c=cdmx();if(c.m<30||c.m>=40)return null;return MINI[(c.day*24+c.h)%MINI.length]}
+// v199: un tema por día (todo el día): Lun/Vie Doble XP · Mar/Jue/Dom Fiesta de bichos · Mié/Sáb Lluvia de monedas
+const DAYTHEME=[2,0,2,1,2,0,1];// por día de la semana (0 = domingo) → índice de MINI
+const DAYN_ES=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function dowCdmx(){return(cdmx().day+4)%7}
+function miniNow(){return MINI[DAYTHEME[dowCdmx()]]}
 const fmtH=h=>(h%12||12)+(h<12?' am':' pm');
 let SCHED={};
 function schedTick(){if(mode!=='city')return;const now={wb:wbWin(),bh:bichoHour()&&bichoHour()[3],mini:miniNow()&&miniNow()[0]};
@@ -2723,7 +2727,7 @@ function wbStop(fled){if(WBS.sub)WBS.sub();WBS={hp:WB.max,on:false,sub:null,dmg:
 // lluvia de monedas en la plaza
 let CRAIN=[],rainT=0;
 function coinRainTick(dt){const m=miniNow();if(!m||m[0]!=='monedas'||mode!=='city'){if(CRAIN.length)CRAIN=[];return}
- rainT-=dt;if(rainT<=0&&CRAIN.length<24){rainT=1.2;const a=Math.random()*7,r=80+Math.random()*520,x=CX+Math.cos(a)*r,y=CY+Math.sin(a)*r;if(okPos(x,y))CRAIN.push({x,y,t:0})}
+ rainT-=dt;if(rainT<=0&&CRAIN.length<10){rainT=4;const a=Math.random()*7,r=80+Math.random()*520,x=CX+Math.cos(a)*r,y=CY+Math.sin(a)*r;if(okPos(x,y))CRAIN.push({x,y,t:0})}
  CRAIN.forEach(o=>o.t+=dt);CRAIN=CRAIN.filter(o=>{if(Math.hypot(o.x-P.x,o.y-P.y)<34){const g=earn(6);if(g){coin();burst(o.x,o.y-20,'#ffc94d')}else capToast();scheduleSave();return false}return o.t<40})}
 function coinRainDraw(c,ents){CRAIN.forEach(o=>{if(!vis(o.x,o.y))return;ents.push([o.y,()=>{const b=Math.sin(T*5+o.x)*4,fall=Math.max(0,1-o.t*2)*200;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(o.x,o.y+6,9,3,0,0,7);c.fill();
  c.fillStyle='#ffc94d';c.beginPath();c.arc(o.x,o.y-10+b-fall,9,0,7);c.fill();c.fillStyle='#fff3b0';c.beginPath();c.arc(o.x-3,o.y-13+b-fall,3,0,7);c.fill()}])})}
@@ -3413,9 +3417,9 @@ function pbFinish(quit){const d=DG,pb=d.pb;if(!d||pb.ended)return;pb.ended=1;d.s
 const APG={on:false,cyc:-1,gen:[0,0,0,0],un:null,helped:0,caught:0,m:null,js:0,warned:-1,hb:0,wt:0,banner:null};
 const GENS=[[CX,CY-420],[CX+420,CY],[CX,CY+420],[CX-420,CY]];
 const apgDay=()=>Math.floor(Date.now()/1440000);
-function apgActive(){if(window.__apg!==undefined)return!!window.__apg;const h=gameHour();return apgDay()%3===0&&h>=21}
+function apgActive(){if(window.__apg!==undefined)return!!window.__apg;const h=gameHour();return apgDay()%60===0&&h>=21}
 function apgTick(dt){const cur=window.__apg!==undefined?'test':apgDay(),act=apgActive();
- const h=gameHour();if(!APG.on&&apgDay()%3===0&&h>=20&&h<21&&APG.warned!==apgDay()){APG.warned=apgDay();toast('⚠️ En un minuto se va la luz en toda la ciudad… 🔦')}
+ const h=gameHour();if(!APG.on&&apgDay()%60===0&&h>=20&&h<21&&APG.warned!==apgDay()){APG.warned=apgDay();toast('⚠️ En un minuto se va la luz en toda la ciudad… 🔦')}
  if(act&&!APG.on&&APG.doneCyc!==cur)apgStart();else if(!act&&APG.on)apgEnd(false);
  if(!APG.on)return;
  const rep=APG.gen.filter(v=>v>=100).length;
@@ -3510,10 +3514,11 @@ function upcoming(){const now=Date.now(),L=[],c=cdmx(),base=c.day*864e5+6*3600e3
  for(let dd=0;dd<2;dd++){const b=base+dd*864e5;
   WBH.forEach(h=>L.push({t:b+h*3600e3,e:b+h*3600e3+WBMIN*60e3,ic:'🌍',n:'Jefe Mundial',d:'Derrótenlo entre todos en la plaza. Regalo para cada uno que ayude.'}));
   BHOURS.forEach(x=>L.push({t:b+x[0]*3600e3+x[1]*60e3,e:b+x[0]*3600e3+x[2]*60e3,ic:x[4].split(' ')[0],n:x[4].slice(x[4].indexOf(' ')+1),d:x[5]}))}
- // mini eventos: cada hora de :30 a :40 (los próximos 3)
- let h0=Math.floor((now-6*3600e3)/3600e3);let k=0;for(let i=0;i<6&&k<3;i++){const hs=(h0+i)*3600e3+6*3600e3,t=hs+30*60e3;if(t+10*60e3<now)continue;const day=Math.floor((hs-6*3600e3)/864e5),hh=(h0+i)%24;const m=MINI[(day*24+((hh%24)+24)%24)%MINI.length];L.push({t,e:t+10*60e3,ic:m[1].split(' ')[0],n:m[1].slice(m[1].indexOf(' ')+1),d:m[2]});k++}
- // apagón: cada 3 días del juego, de las 21:00 a las 24:00 del juego (3 minutos reales)
- let d=apgDay();let n2=0;while(n2<2&&d<apgDay()+40){if(d%3===0){const t=d*1440000+21*60000,e=(d+1)*1440000;if(e>now){L.push({t,e,ic:'🔌',n:'Apagón',d:'Se va la luz: reparen los 4 generadores y que no los atrape La Sombra.'});n2++}}d++}
+ // tema del día (todo el día, hora de CDMX)
+ {const m=miniNow(),d0=c.day*864e5+6*3600e3;L.push({t:d0,e:d0+864e5,ic:m[1].split(' ')[0],n:m[1].slice(m[1].indexOf(' ')+1)+' (todo el día)',d:m[2],all:1});
+  const dw=(dowCdmx()+1)%7,m2=MINI[DAYTHEME[dw]];L.push({t:d0+864e5,e:d0+2*864e5,ic:m2[1].split(' ')[0],n:'Mañana ('+DAYN_ES[dw]+'): '+m2[1].slice(m2[1].indexOf(' ')+1),d:m2[2],all:1})}
+ // apagón: una vez al día real (día del juego múltiplo de 60), de las 21:00 a las 24:00 del juego (3 minutos reales)
+ let d=apgDay();let n2=0;while(n2<1&&d<apgDay()+130){if(d%60===0){const t=d*1440000+21*60000,e=(d+1)*1440000;if(e>now){L.push({t,e,ic:'🔌',n:'Apagón',d:'Se va la luz: reparen los 4 generadores y que no los atrape La Sombra.'});n2++}}d++}
  // evento especial del día (events.json)
  const ev=EVENT&&EVENT.evento;if(ev&&ev.desde&&ev.hasta){const t=Date.parse(ev.desde),e=Date.parse(ev.hasta);if(e>now)L.push({t,e,ic:'🎉',n:ev.titulo||'Evento especial',d:ev.texto||ev.desc||''})}
  return L.filter(x=>x.e>now&&x.t<now+864e5).sort((a,b)=>a.t-b.t)}
@@ -3529,8 +3534,8 @@ function openEvents(){const draw=()=>{const now=Date.now(),L=upcoming(),el=$('#e
 // barrita fija arriba: reinicio de monedas, hora de EE. UU. y el siguiente evento
 (()=>{const st=document.createElement('style');st.textContent='#evb{position:absolute;top:calc(70px + var(--sat,0px));left:50%;transform:translateX(-50%);z-index:6;display:none;gap:6px;align-items:center;background:rgba(28,19,40,.82);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;font:700 11.5px Poppins,sans-serif;color:var(--ink);white-space:nowrap;cursor:pointer;max-width:96%;overflow:hidden}#evb b{color:var(--gold)}#mis{top:calc(100px + var(--sat,0px))}@media (min-width:700px){#evb{top:calc(76px + var(--sat,0px))}}';document.head.append(st);
  const b=document.createElement('button');b.id='evb';b.setAttribute('aria-label','Próximos eventos y reinicio de monedas');b.onclick=()=>{snd();openEvents()};$('#app').append(b);
- setInterval(()=>{const xp=$('#xpb');const show=xp&&getComputedStyle(xp).display!=='none'&&mode==='city';b.style.display=show?'flex':'none';if(!show)return;const now=Date.now(),L=upcoming(),nx=L.find(x=>x.t>now)||null,on=L.find(x=>x.t<=now);
-  b.innerHTML='<span>🔄 <b>'+hms((resetAt()-now)/1000)+'</b></span><span>· 🇺🇸 '+usT(now)+'</span><span>· '+(on?on.ic+' ¡'+esc(on.n)+' ahora!':nx?nx.ic+' '+esc(nx.n)+' '+leftTxt(nx.t):'📅 Eventos')+'</span>'},1000)})();
+ setInterval(()=>{const xp=$('#xpb');const now=Date.now(),L=upcoming().filter(x=>!x.all),nx=L.find(x=>x.t>now)||null,on=L.find(x=>x.t<=now);const show=xp&&getComputedStyle(xp).display!=='none'&&mode==='city'&&(on||(nx&&nx.t-now<=5*60e3));b.style.display=show?'flex':'none';if(!show)return;
+  b.innerHTML='<span>'+(on?on.ic+' ¡'+esc(on.n)+' ahora! · termina '+leftTxt(on.e):nx.ic+' '+esc(nx.n)+' '+leftTxt(nx.t))+'</span>'},1000)})();
 // brazo del frente apuntando hacia donde mira, con el arma agarrada en la mano
 function holdArm(c,L,sg,by,shc,skc){const k=L.hold,w=WEAP[k];if(!w)return;const a=L.aim||0,melee=w[6]==='m',sw=L.sw||0;
  const aa=melee?(sw>0?a-1.1+sw*2.3:a-.35):a,r=aa-Math.PI/2;
@@ -10921,3 +10926,7 @@ try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.searc
  if(k==='p'&&PARKS[0]){const P0=PARKS[0];taxi([P0[0]+P0[2]/2,P0[1]+P0[3]/2+60])}
  if(k==='l'){const d=bdoor('lab');if(d)taxi(d)}
  if(k==='b'){const c=$('#cap');if(c)c.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))}}catch(e){}})}catch(e){}
+
+/* ---------- v199: eventos más especiales y enemigos élite explicados ---------- */
+NEWS.unshift(['2026-12-03','📅 Eventos nuevos: un tema por día',['Cada día tiene su tema todo el día: lunes y viernes ⚡ Doble XP · martes, jueves y domingo 🐛 Fiesta de bichos · miércoles y sábado 🪙 Lluvia de monedas en la plaza.','Horas pico para jugar juntos: 🌟 8 pm Hora legendaria de bichos y 🌍 9 pm Jefe Mundial (hora de CDMX). El 🔌 Apagón ahora es una vez al día.','La barra de arriba solo sale cuando un evento está pasando o empieza en 5 minutos. Todo lo demás está en 📅 Eventos.','⭐ Enemigos élite (aro dorado) en las mazmorras: son más fuertes, pero dan ×3 de experiencia y una 💎 Gema.']]);
+{const _ge199=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge199(tab,R,lootN);try{if(tab==='eventos'||tab==='inicio')h=R('📅','Tema del día','Lunes y viernes ⚡ Doble XP · martes, jueves y domingo 🐛 Fiesta de bichos · miércoles y sábado 🪙 Lluvia de monedas. Horas pico: 🌟 8 pm bichos legendarios y 🌍 9 pm Jefe Mundial (CDMX).')+h;if(tab==='mazmorras'||tab==='inicio')h=R('⭐','Enemigos élite','Los que tienen aro dorado son más fuertes, pero dan ×3 de experiencia y una 💎 Gema.')+h}catch(e){}return h}}
