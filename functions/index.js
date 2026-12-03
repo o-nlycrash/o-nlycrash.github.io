@@ -353,6 +353,101 @@ exports.venderBicho = onCall({ region: "us-central1", maxInstances: 20 }, async 
   });
 });
 
+
+// ===================== MERCADO DE BICHOS ENTRE JUGADORES (todo en el servidor) =====================
+// a: "lista" | "poner" {id,p} | "comprar" {mid} | "cancelar" {mid} | "cobrar"
+// Las publicaciones viven en "mercadoB" (solo el servidor escribe). El vendedor cobra el 90% al reclamar,
+// y cuenta para su tope diario (si no le cabe hoy, se queda guardado para otro día).
+const MKB_MAX = 2500, MKB_LIM = 6, MKB_TAX = 0.1;
+function dayFix(o) {
+  const day = Math.floor(Date.now() / 864e5);
+  let cday = o.cday | 0, cearn = o.cearn | 0, cov = o.cov | 0, crew = o.crew | 0, nets = o.nets | 0;
+  if (cday < day) { cday = day; cearn = 0; cov = 0; crew = 0; if (nets < 10) nets = Math.min(13, nets + 3); }
+  const ow = isArr(o.owned) ? o.owned : [], lvl = Math.min(60, ((o.rpg && o.rpg.lvl) | 0) || 1);
+  const cap = Math.floor((2000 + 100 * lvl) * (10 + (ow.includes("capa") ? 1 : 0) + (ow.includes("diamante") ? 2 : 0)) / 10);
+  return { cday, cearn, cov, crew, nets, cap };
+}
+const econOut = (o, e) => ({ coins: o.coins, cday: e.cday, cearn: e.cearn, cov: e.cov, crew: e.crew, nets: e.nets });
+exports.mercadoBicho = onCall({ region: "us-central1", maxInstances: 20 }, async (req) => {
+  const uid = req.auth && req.auth.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "Inicia sesión");
+  const a = String((req.data && req.data.a) || ""), D = req.data || {};
+  const col = db.collection("mercadoB"), pref = db.doc("players/" + uid);
+  const pub = (id, v) => ({ id, b: v.b, s: v.s, sn: v.sn, p: v.p, st: v.st, bn: v.bn || "", t: v.t && v.t.toMillis ? v.t.toMillis() : 0 });
+  if (a === "lista") {
+    const [op, mine] = await Promise.all([col.where("st", "==", "open").limit(80).get(), col.where("s", "==", uid).limit(20).get()]);
+    return { open: op.docs.map((d) => pub(d.id, d.data())).sort((x, y) => y.t - x.t), mine: mine.docs.map((d) => pub(d.id, d.data())) };
+  }
+  if (a === "poner") {
+    const id = String(D.id || ""), price = Math.floor(Number(D.p));
+    if (!id || !(price >= 1 && price <= MKB_MAX)) throw new HttpsError("invalid-argument", "precio");
+    const mine = await col.where("s", "==", uid).where("st", "==", "open").limit(MKB_LIM + 1).get();
+    if (mine.size >= MKB_LIM) throw new HttpsError("failed-precondition", "límite");
+    return db.runTransaction(async (t) => {
+      const o = (await t.get(pref)).data(); if (!o) throw new HttpsError("not-found", "sin personaje");
+      const L = isArr(o.bichos) ? o.bichos : [], b = L.find((x) => x && x.id === id);
+      if (!b || BRAR[b.s] === undefined) throw new HttpsError("failed-precondition", "ya no lo tienes");
+      if (price < BPAY[BRAR[b.s]] * (b.sh ? 2 : 1)) throw new HttpsError("invalid-argument", "precio");
+      const set = { bichos: L.filter((x) => x !== b) }; if (o.buddy === id) set.buddy = "";
+      t.update(pref, set);
+      t.set(col.doc(), { s: uid, sn: String(o.name || "?").slice(0, 14), b, p: price, st: "open", bn: "", cl: false, t: FieldValue.serverTimestamp() });
+      return { ok: true, bichos: set.bichos };
+    });
+  }
+  if (a === "comprar") {
+    const mref = col.doc(String(D.mid || "x"));
+    return db.runTransaction(async (t) => {
+      const [m, ps] = await Promise.all([t.get(mref), t.get(pref)]);
+      const v = m.data(), o = ps.data();
+      if (!v || v.st !== "open") throw new HttpsError("failed-precondition", "vendido");
+      if (!o) throw new HttpsError("not-found", "sin personaje");
+      if (v.s === uid) throw new HttpsError("failed-precondition", "tuyo");
+      const L = isArr(o.bichos) ? o.bichos : [];
+      if (L.length >= 150) throw new HttpsError("failed-precondition", "lleno");
+      if ((o.coins | 0) < v.p) throw new HttpsError("failed-precondition", "monedas");
+      const nb = Object.assign({}, v.b, { id: Math.random().toString(36).slice(2, 8) });
+      const dex = isArr(o.dex) ? o.dex : [];
+      const set = { coins: (o.coins | 0) - v.p, bichos: L.concat([nb]) };
+      if (!dex.includes(nb.s)) set.dex = dex.concat([nb.s]);
+      t.update(pref, set);
+      t.update(mref, { st: "sold", b2: uid, bn: String(o.name || "?").slice(0, 14) });
+      t.set(db.collection("comprasMon").doc(), { u: uid, k: "mk-bicho", s: nb.s, p: v.p, at: FieldValue.serverTimestamp() });
+      return { ok: true, coins: set.coins, bichos: set.bichos, dex: set.dex || dex };
+    });
+  }
+  if (a === "cancelar") {
+    const mref = col.doc(String(D.mid || "x"));
+    return db.runTransaction(async (t) => {
+      const [m, ps] = await Promise.all([t.get(mref), t.get(pref)]);
+      const v = m.data(), o = ps.data();
+      if (!v || v.s !== uid || v.st !== "open") throw new HttpsError("failed-precondition", "no se puede");
+      const L = isArr(o.bichos) ? o.bichos : [];
+      if (L.length >= 150) throw new HttpsError("failed-precondition", "lleno");
+      const set = { bichos: L.concat([v.b]) };
+      t.update(pref, set); t.delete(mref);
+      return { ok: true, bichos: set.bichos };
+    });
+  }
+  if (a === "cobrar") {
+    const sold = await col.where("s", "==", uid).where("st", "==", "sold").limit(20).get();
+    if (sold.empty) return { ok: true, paid: 0, n: 0 };
+    return db.runTransaction(async (t) => {
+      const ms = await Promise.all(sold.docs.map((d) => t.get(d.ref)));
+      const o = (await t.get(pref)).data(); if (!o) throw new HttpsError("not-found", "sin personaje");
+      const e = dayFix(o); let coins = o.coins | 0, paid = 0, n = 0, left = 0;
+      for (const m of ms) {
+        const v = m.data(); if (!v || v.st !== "sold") continue;
+        const pay = Math.floor(v.p * (1 - MKB_TAX));
+        if (e.cap - e.cearn < pay) { left++; continue; }
+        e.cearn += pay; coins += pay; paid += pay; n++; t.delete(m.ref);
+      }
+      t.update(pref, { coins, cday: e.cday, cearn: e.cearn, cov: e.cov, crew: e.crew, nets: e.nets });
+      return Object.assign({ ok: true, paid, n, left }, econOut({ coins }, e));
+    });
+  }
+  throw new HttpsError("invalid-argument", "acción");
+});
+
 // ===================== VIGILANTE ANTITRAMPAS =====================
 // Revisa cada guardado de un jugador DESPUÉS de que se guarda (no frena ni rechaza guardados normales).
 // Si ve algo imposible jugando limpio, regresa ese dato a como estaba y deja un reporte para el creador.
