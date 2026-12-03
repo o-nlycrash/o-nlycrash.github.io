@@ -10475,6 +10475,7 @@ function coachTick(){try{coachBuild();const c=G188.el,h=G188.hand,m=G188.mini;le
  else if(DG&&DG.D&&DG.D.id==='cloaca'&&coachNew()&&!bzHas('cloaca')&&(DG.kills|0)<1)target=$('#dg-atk');
  else if(s&&!(G188.min&&!M.classList.contains('on'))){for(const q of hi188(s.id)){const el=document.querySelector(q);if(vis188(el)){target=el;break}}}
  // si hay una ventana abierta que no tiene lo que sigue, se señala la ✕ para cerrarla
+ if(!target&&M.classList.contains('on')&&coachNew()){for(const q of ['#fw-ok','#hv-go','#wl-go','#tu-ok',(!myRace()?'#rc-ok':'')].filter(Boolean)){const el=document.querySelector(q);if(vis188(el)){target=el;break}}}
  if(!target&&s&&M.classList.contains('on')&&!G188.min){const x=SH.querySelector('.x');if(vis188(x)&&!MUST.on)target=x}
  c.style.top=M.classList.contains('on')?'auto':'';c.style.bottom=M.classList.contains('on')?'calc(10px + var(--sab,0px))':'';
  if(G188.cur&&G188.cur!==target)G188.cur.classList.remove('coach-hi');
@@ -10486,7 +10487,7 @@ setInterval(coachTick,350);
 // al ganar por primera vez: Hosias te felicita → eliges raza → guardas tu cuenta (en ese orden, una ventana a la vez)
 firstWin=function(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g.x2||{},{fw:1});const c=earnR(150,1);scheduleSave();
  const pop=()=>{if(DG||M.classList.contains('on')||mode!=='city'){setTimeout(pop,1200);return}
-  open('<div style="text-align:center"><canvas id="fw-h" width="200" height="200" style="width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a2a55,#1c1328)"></canvas><h2 style="margin:6px 0">¡Lo hiciste, '+esc(S.name||'vecino')+'! 🏆</h2><p style="font-size:15px"><b>Hosias:</b> La Rata Reina ya no va a asustar a nadie. Toma <b>+'+c+' monedas</b>: con eso te alcanza para tu primera arma de verdad.</p><p class="soft" style="font-size:13px">Yo te voy a ir diciendo qué sigue. Lo que tienes que tocar va a brillar 👇</p></div><button class="btn" id="fw-ok" style="width:100%;font-size:17px;min-height:54px">¡Va!</button>');
+  open('<div style="text-align:center"><canvas id="fw-h" width="200" height="200" style="width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a2a55,#1c1328)"></canvas><h2 style="margin:6px 0">¡Lo hiciste, '+esc(S.name||'vecino')+'! 🏆</h2><p style="font-size:15px"><b>Hosias:</b> La Rata Reina ya no va a asustar a nadie. Toma <b>+'+c+' monedas</b>. Ahora te enseño la ciudad: en cada lugar importante te tengo un <b>regalo</b> 🎁</p><p class="soft" style="font-size:13px">Yo te voy a ir diciendo qué sigue. Lo que tienes que tocar va a brillar 👇</p></div><button class="btn" id="fw-ok" style="width:100%;font-size:17px;min-height:54px">¡Va!</button>');
   try{hosiasFace($('#fw-h'))}catch(e){}$('#fw-ok').onclick=()=>{close();setTimeout(()=>{try{if(!myRace())openRace()}catch(_){}},400)}};
  setTimeout(pop,1800)};
 setInterval(()=>{try{if(!coachNew()||G188.saved||mode!=='city'||DG||M.classList.contains('on')||MUST.on)return;const fw=!!((PG().x2||{}).fw);if(!fw)return;
