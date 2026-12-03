@@ -10541,10 +10541,11 @@ setInterval(()=>{try{if(!coachNew()||tutOn()||mode!=='city'||DG||M.classList.con
  try{hosiasFace($('#hv-h'))}catch(e){}$('#hv-go').onclick=()=>{close();try{const n=vnPos('hosias');if(n)taxi([n.x,n.y-40])}catch(_){}}}catch(e){}},3000);
 NEWS.unshift(['2026-12-03','🎁 Recorrido con regalos',['Los nuevos recorren la ciudad con Hosias: en la Armería les regala una Espada y una Pechera de novato, en la Tienda 100 monedas y en el Hospital 3 pociones.','El tutorial termina al llegar a nivel 5 y te manda directo a la historia del Vacío.']]);
 {const _ge189=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge189(tab,R,lootN);if(tab==='inicio')h=R('🗺️','Recorrido con Hosias','Después de tu primera pelea, Hosias te lleva a la Armería (regalo: Espada y Pechera de novato), la Tienda (100 monedas) y el Hospital (3 pociones). Al llegar a nivel 5 empieza la historia del Vacío.')+h;return h}}
-// Atajos SOLO para pruebas (carpeta /prueba/, ?dbg=1 y apodo zzprueba…): Shift+K mata bichos, Shift+X da 300 XP
+// Atajos SOLO para pruebas (carpeta /prueba/, ?dbg=1 y apodo zzprueba…): Shift+K mata bichos, Shift+X da 300 XP, Shift+A/T/H te lleva a la puerta de Armería/Tienda/Hospital
 try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search))addEventListener('keydown',ev=>{try{if(!ev.shiftKey||!/^zzprueba/.test((S&&S.name)||''))return;const k=(ev.key||'').toLowerCase();
  if(k==='k'&&typeof DG!=='undefined'&&DG&&DG.en){DG.en.forEach(e=>{e.hp=0})}
- if(k==='x'){addXP(300)}}catch(e){}})}catch(e){}
+ if(k==='x'){addXP(300)}
+ if(mode==='city'&&!DG){const D={a:'armory',t:'shop',h:'hospital'}[k];if(D){const d=bdoor(D);if(d){P.x=d[0];P.y=d[1]+40}}}}catch(e){}})}catch(e){}
 try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.search)){const L=m=>{try{(window.__dbgLog||console.log)(m)}catch(e){}};
  const _sk=saveKeys;saveKeys=async function(ks,bad){const b=bad||[];const r=await _sk(ks,b);if(!r)L('RECHAZO '+ks.join(',')+' '+((b[b.length-1]||{}).c||''));else if(ks.includes('rpg'))L('ok rpg nv'+rp().lvl);return r};
  let le='';setInterval(()=>{try{const e=window.__saveErr||'';if(e&&e!==le){le=e;L('SAVE ERR '+e+' nv'+rp().lvl)}}catch(_){}},2000)}}catch(e){}
