@@ -10368,3 +10368,5 @@ const novFirst=D=>{try{return!COOPING&&registered&&!!D&&D.id==='cloaca'&&!D.hard
 {const _t=toast;toast=function(m){try{if(typeof m==='string'&&registered&&isNewAcct()&&!((PG().x2||{}).fw)&&/^🎒 Nuevo: toca 🎒/.test(m))return}catch(e){}return _t.apply(this,arguments)}}
 
 NEWS.unshift(['2026-12-03','⚔️ Empezar es más rápido',['Crear tu personaje ahora es un solo paso: eliges tu apodo y tocas ¡A jugar! (tu barrio se elige solo).','Tu primera visita a las Cloacas es un camino corto hasta la Rata Reina, para que ganes tu primera pelea rápido.']]);
+// primera visita: la Rata Reina sin refuerzos ni lluvia de rocas de la fase 2, y pega un poco menos
+{const _bt=bossTick;bossTick=function(e,E,dt,TG,dist){const nv=DG&&!DG.net&&novFirst(DG.D);if(nv&&!e.nv){e.nv=1;e.dmg*=.7;e.p2=1}const r=_bt.apply(this,arguments);try{if(nv&&e.bk){e.bk.kit=['charge','slam','fan'];if(e.bk.p==='spiral'&&e.bk.st==='wind')e.bk.p='fan'}}catch(_){}return r}}
