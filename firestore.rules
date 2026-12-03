@@ -231,7 +231,20 @@ service cloud.firestore {
     }
     function quickOk(n, o, nr, orr, ak) {
       return (ak.hasOnly(['coins','cday','cearn','cov','crew','paidSeen','updated']) && economyOk(n, o, nr, nr, ak))
-        || passGearOk(n, o, nr, orr, ak) || compBuyOk(n, o, ak);
+        || passGearOk(n, o, nr, orr, ak) || compBuyOk(n, o, ak) || redBuyOk(n, o, ak);
+    }
+    // comprar redes (normales, súper, ultra o maestra) con monedas: camino corto, mismo motivo que los compañeros
+    function redBuyOk(n, o, ak) {
+      let a = n.get('rd', {});
+      let b = o.get('rd', {});
+      let ds = a.get('s', 0) - b.get('s', 0);
+      let du = a.get('u', 0) - b.get('u', 0);
+      let dm = a.get('m', 0) - b.get('m', 0);
+      let dn = n.get('nets', 0) - o.get('nets', 0);
+      return ak.hasOnly(['coins','rd','nets','updated']) && 'coins' in ak && n.coins is int && n.coins >= 0
+        && a.keys().hasOnly(['s','u','m']) && ds >= 0 && du >= 0 && dm >= 0 && dn >= 0 && dn <= 50
+        && ds + du + dm + dn > 0 && ds + du + dm <= 40 && a.get('m', 0) <= 99
+        && o.coins - n.coins >= ds * 22 + du * 54 + dm * 900 + dn * 9;
     }
     // comprar un compañero con monedas: camino corto (los personajes muy grandes pasaban el límite de 1,000 operaciones)
     // solo cambian monedas, la lista de compañeros y el que traes; el mismo día y sin ganar nada en el mismo guardado
