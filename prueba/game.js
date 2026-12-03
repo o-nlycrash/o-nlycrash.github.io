@@ -10497,6 +10497,8 @@ function hi188(id){const mo=M.classList.contains('on');const L=[];
  else if(id==='raza'){L.push('#rc-ch')}
  else if(id==='t_nv5'){L.push('#dlist [data-d="'+cIdx()+'"]','[data-pl="dungeon"]');if(!mo)L.push('#nav [data-go="jugar"]')}
  else if(id==='historia'){L.push('#hv-go')}
+ else if(id==='bicho'){L.push('#cap','#act')}
+ else if(id==='bpelea'){L.push('#bmv [data-m]','#pt-go','#trl .tut-prac button','#be-ok','#bx1-ok');if(!mo)L.push('#act')}
  return L}
 const vis188=el=>{if(!el)return false;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return false;const st=getComputedStyle(el);return st.visibility!=='hidden'&&st.display!=='none'&&r.bottom>0&&r.top<innerHeight};
 (()=>{const st=document.createElement('style');st.textContent=
@@ -10534,7 +10536,7 @@ function coachTick(){try{coachBuild();const c=G188.el,h=G188.hand,m=G188.mini;le
  else if(s&&!(G188.min&&!M.classList.contains('on'))){for(const q of hi188(s.id)){const el=document.querySelector(q);if(vis188(el)){target=el;break}}}
  // si hay una ventana abierta que no tiene lo que sigue, se señala la ✕ para cerrarla
  if(!target&&M.classList.contains('on')&&coachNew()){for(const q of ['#fw-ok','#hv-go','#wl-go','#tu-ok',(!myRace()?'#rc-ok':'')].filter(Boolean)){const el=document.querySelector(q);if(vis188(el)){target=el;break}}}
- if(!target&&s&&M.classList.contains('on')&&!G188.min){const x=SH.querySelector('.x');if(vis188(x)&&!MUST.on)target=x}
+ if(!target&&s&&M.classList.contains('on')&&!G188.min&&!$('#cap')&&!$('#bmv')&&!$('#pt-go')){const x=SH.querySelector('.x');if(vis188(x)&&!MUST.on)target=x}
  try{const pb=(show&&M.classList.contains('on'))?(c.offsetHeight+24)+'px':'';if(SH.style.paddingBottom!==pb)SH.style.paddingBottom=pb}catch(e){}c.style.top=M.classList.contains('on')?'auto':'';c.style.bottom=M.classList.contains('on')?'calc(10px + var(--sab,0px))':'';
  if(G188.cur&&G188.cur!==target)G188.cur.classList.remove('coach-hi');
  if(target){target.classList.add('coach-hi');if(G188.cur!==target&&SH&&SH.contains(target)){try{target.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
@@ -10893,7 +10895,7 @@ NEWS.unshift(['2026-12-03','🧭 Flechas por color y tu propia marca',['🔴 Roj
 {const _bt198=bichoTick;bichoTick=function(dt){try{WILD.forEach(w=>{if(w.tut)w.wait=99})}catch(e){}return _bt198.apply(this,arguments)}}
 try{T189.bicho=TUTS.find(x=>x.id==='bicho');T189.bicho=Object.assign({},T189.bicho,{h:'Sigue la flecha roja: hay un bicho esperándote en el parque. Acércate y toca Atrapar.',tg:()=>{const w=WILD.find(x=>x.tut);if(w)return[w.x,w.y];const P0=PARKS[0];return P0&&[P0[0]+P0[2]/2,P0[1]+P0[3]/2]}});{const i=TUTS.findIndex(x=>x.id==='bicho');if(i>=0)TUTS[i]=T189.bicho}T189.bpelea={id:'bpelea',ic:'🧪',t:'Gana tu primera pelea de bichos',h:'Ve al 🧪 Lab. de Bichos y toca 🐣 Práctica. Si gana, tu bicho sube de nivel.',chk:()=>!!x3().bw||(ST().tr|0)>0,tg:()=>bdoor('lab'),xp:200,c:100};}catch(e){}
 {const _be198=batEnd;batEnd=function(win,txt){try{const B=BAT;if(win&&B&&!B.pvp){const x=x3();if(!x.bw){x.bw=1;scheduleSave()}}}catch(e){}return _be198.apply(this,arguments)}}
-{const _ot198=openTrainers;openTrainers=function(){_ot198.apply(this,arguments);try{if(x3().bw||(ST().tr|0)>0)return;const box=$('#trl');if(!box)return;const d=document.createElement('div');d.className='rrow';d.style.cssText='grid-template-columns:minmax(0,1fr) auto;border:2px solid #ffc94d';d.innerHTML='<div><b>🐣 Práctica</b><div class="soft" style="font-size:12px">Una pelea fácil para aprender. Toca un ataque y gana.</div></div><button class="btn" style="min-height:42px;padding:4px 14px">Pelear</button>';d.querySelector('button').onclick=()=>pickTeam(t=>{batStart(t,[{id:'npcprac',s:'chispin',lv:1,sh:0}],{name:'Práctica'});try{const f=BAT.B[0];f.max=f.hp=Math.max(1,Math.round(f.hp*.5))}catch(e){}});box.prepend(d)}catch(e){}}}
+{const _ot198=openTrainers;openTrainers=function(){_ot198.apply(this,arguments);try{if(x3().bw||(ST().tr|0)>0)return;const box=$('#trl');if(!box)return;const d=document.createElement('div');d.className='rrow tut-prac';d.style.cssText='grid-template-columns:minmax(0,1fr) auto;border:2px solid #ffc94d';d.innerHTML='<div><b>🐣 Práctica</b><div class="soft" style="font-size:12px">Una pelea fácil para aprender. Toca un ataque y gana.</div></div><button class="btn" style="min-height:42px;padding:4px 14px">Pelear</button>';d.querySelector('button').onclick=()=>pickTeam(t=>{batStart(t,[{id:'npcprac',s:'chispin',lv:1,sh:0}],{name:'Práctica'});try{const f=BAT.B[0];f.max=f.hp=Math.max(1,Math.round(f.hp*.5))}catch(e){}});box.prepend(d)}catch(e){}}}
 let bxPrev198=null;
 setInterval(()=>{try{
  if(!registered||typeof PG!=='function')return;const g=PG();const x=x3();
