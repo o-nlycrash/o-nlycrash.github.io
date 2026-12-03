@@ -36,3 +36,14 @@ for g in ["nv1-2 sin pelear", "nv1-2 peleó", "nv3-4", "nv5-9", "nv10+", "ganó 
     print("%-18s %s" % (g, dict(T[g])))
 print("cuentas de auth:", collections.Counter(acc.values()))
 print("FINMURO")
+# visitas (cuentas anónimas creadas al abrir la página) por día vs personajes creados
+vis = collections.Counter(); tok = ""
+while True:
+    j = call("https://identitytoolkit.googleapis.com/v1/projects/%s/accounts:batchGet?maxResults=1000%s" % (P, "&nextPageToken=" + tok if tok else ""))
+    for u in j.get("users", []):
+        import datetime
+        vis[datetime.datetime.utcfromtimestamp(int(u.get("createdAt", "0")) / 1000).strftime("%m-%d")] += 1
+    tok = j.get("nextPageToken")
+    if not tok or not j.get("users"): break
+print("VISITAS POR DIA (UTC):", sorted(vis.items()))
+print("FINVIS")
