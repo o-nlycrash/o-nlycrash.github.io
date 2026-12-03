@@ -4326,7 +4326,7 @@ function openRace(force){const cur=myRace(),lv=rp().lvl;
   $('#rc-ok').onclick=async()=>{if(cur===sel)return;if(cur){if(!confirm('¿Cambiar a '+RACES[sel].n+' por 5,000 monedas? Pierdes tu subraza.'))return;buy.sp='raza';const ok=await buy(5000,()=>{},'');if(!ok)return}
    PG().rz=sel;PG().rs='';scheduleSave();livePublish(true);snd(784,.15);setTimeout(()=>snd(1175,.25),150);toast(RACES[sel].ic+' ¡Ahora eres '+RACES[sel].n+'!');close();setTimeout(()=>openRace(),300)}};draw()}
 // a los que no tienen raza les sale el menú (nuevos y los que ya jugaban)
-setInterval(()=>{try{if(registered&&mode==='city'&&!DG&&!FUT&&!M.classList.contains('on')&&!myRace()&&!calmStart()&&(localStorage.getItem('oc_tuto')||rp().lvl>3))openRace()}catch(e){}},4000);
+setInterval(()=>{try{if(registered&&mode==='city'&&!DG&&!FUT&&!M.classList.contains('on')&&!myRace()&&!calmStart()&&!(typeof coachNew==='function'&&coachNew())&&(localStorage.getItem('oc_tuto')||rp().lvl>3))openRace()}catch(e){}},4000);
 PREM1.raza_aura=['✨','Aura de raza','Chispas animadas del color de tu raza alrededor de tu personaje. Solo se ve bonito, no da poder.','1.99'];
 ACH.push(['rz1','Elegido','Elige tu raza',s=>!!(s.pg&&s.pg.rz),'Elegido'],['rz4','Evolución final','Llega a la última etapa de tu raza (nivel 60)',s=>!!(s.pg&&s.pg.rz)&&rp().lvl>=60,'Evolucionado']);
 TUTO.splice(1,0,['🧬','Tu raza','Eres Soul, Demonio, Elfo, Bestia, Cyborg o Dracónido. Tu raza <b>evoluciona</b> al subir de nivel (1, 15, 35 y 60): cambia tu aspecto y crece su bono. La ves en Más → Mi raza.',null]);
@@ -10406,11 +10406,15 @@ Object.assign(WEAP,{g_novato:['Espada de novato',0,10,.40,64,'#9fb3c8','m']});Ob
 const near189=k=>{try{const d=bdoor(k);return mode==='city'&&!DG&&d&&Math.hypot(P.x-d[0],P.y-d[1])<120}catch(e){return false}};
 const G189=()=>{const g=PG();return (g.x3||{}).gf||{}};
 function gift189(k){try{const g=PG(),x3=Object.assign({},g.x3||{}),gf=Object.assign({},x3.gf||{});if(gf[k])return true;gf[k]=1;x3.gf=gf;g.x3=x3;const r=rp();
- if(k==='arm'){if(!(r.weaps||[]).includes('g_novato')){r.weaps=(r.weaps||[]).concat(['g_novato']);if(r.weap==='escoba')r.weap='g_novato'}hud();
-  // el servidor acepta un solo objeto nuevo por guardado: primero se guarda la espada y ya guardada se da la pechera
-  (async()=>{const zz=ms=>new Promise(r=>setTimeout(r,ms));try{for(let i=0;i<6;i++){if(await saveKeys(['rpg']))break;await zz(5000)}
-   const q=rp();if(!(q.armrs||[]).includes('g_npeto')){q.armrs=(q.armrs||[]).concat(['g_npeto']);if(q.armr==='ropa')eqArmor('g_npeto');hud()}
-   for(let i=0;i<6;i++){if(await saveKeys(['rpg']))break;await zz(5000)}}catch(_){}scheduleSave()})();
+ if(k==='arm'){
+  // el servidor acepta un solo objeto nuevo por guardado y lo trata como compra: cada regalo se guarda aparte
+  // y cuesta 1 moneda simbólica (así pasa la regla de compras sin abrir huecos)
+  const KS=['coins','cday','cearn','cov','crew','paidSeen','rpg'];
+  (async()=>{const zz=ms=>new Promise(r=>setTimeout(r,ms));try{
+   const q=rp();if(!(q.weaps||[]).includes('g_novato')){q.weaps=(q.weaps||[]).concat(['g_novato']);if(q.weap==='escoba')q.weap='g_novato';S.coins=Math.max(0,(S.coins|0)-1);hud()
+    for(let i=0;i<6;i++){if(await saveKeys(KS))break;await zz(5000)}}
+   const w=rp();if(!(w.armrs||[]).includes('g_npeto')){w.armrs=(w.armrs||[]).concat(['g_npeto']);if(w.armr==='ropa')eqArmor('g_npeto');S.coins=Math.max(0,(S.coins|0)-1);hud()
+    for(let i=0;i<6;i++){if(await saveKeys(KS))break;await zz(5000)}}}catch(_){}scheduleSave()})();
   setTimeout(()=>toast('🎁 Hosias te regaló: 🗡️ Espada de novato y 🛡️ Pechera de novato (ya las traes puestas)'),1200)}
  else if(k==='shop'){earnR(100,1);hud();coin();scheduleSave();setTimeout(()=>toast('🎁 Hosias te regaló 100 monedas para tu primera skin o accesorio'),1200)}
  else if(k==='hosp'){const L=Object.assign({},S.loot||{});L.p_vida=(L.p_vida|0)+3;S.loot=L;scheduleSave();setTimeout(()=>toast('🎁 Hosias te regaló 3 ❤️ Pociones de vida (úsalas dentro de la mazmorra)'),1200)}
@@ -10492,10 +10496,10 @@ setInterval(coachTick,350);
 firstWin=function(){const g=PG();if((g.x2||{}).fw)return;g.x2=Object.assign({},g.x2||{},{fw:1});const c=earnR(150,1);scheduleSave();
  const pop=()=>{if(DG||M.classList.contains('on')||mode!=='city'){setTimeout(pop,1200);return}
   open('<div style="text-align:center"><canvas id="fw-h" width="200" height="200" style="width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a2a55,#1c1328)"></canvas><h2 style="margin:6px 0">¡Lo hiciste, '+esc(S.name||'vecino')+'! 🏆</h2><p style="font-size:15px"><b>Hosias:</b> La Rata Reina ya no va a asustar a nadie. Toma <b>+'+c+' monedas</b>. Ahora te enseño la ciudad: en cada lugar importante te tengo un <b>regalo</b> 🎁</p><p class="soft" style="font-size:13px">Yo te voy a ir diciendo qué sigue. Lo que tienes que tocar va a brillar 👇</p></div><button class="btn" id="fw-ok" style="width:100%;font-size:17px;min-height:54px">¡Va!</button>');
-  try{hosiasFace($('#fw-h'))}catch(e){}$('#fw-ok').onclick=()=>{close();setTimeout(()=>{try{if(!myRace())openRace()}catch(_){}},400)}};
+  try{hosiasFace($('#fw-h'))}catch(e){}G188.fwShown=1;$('#fw-ok').onclick=()=>{close();setTimeout(()=>{try{if(!myRace())openRace()}catch(_){}},400)}};
  setTimeout(pop,1800)};
 setInterval(()=>{try{if(!coachNew()||G188.saved||mode!=='city'||DG||M.classList.contains('on')||MUST.on)return;const fw=!!((PG().x2||{}).fw);if(!fw)return;
-  if(!myRace()){openRace();return}if(!isSaved()&&rp().lvl>=5&&!tutOn()&&(PG().x3||{}).hv){G188.saved=1;mustSave(true)}}catch(e){}},2500);
+  if(!myRace()){if(G188.fwShown||Date.now()-(G188.fwT||(G188.fwT=Date.now()))>15000)openRace();return}if(!isSaved()&&rp().lvl>=5&&!tutOn()&&(PG().x3||{}).hv){G188.saved=1;mustSave(true)}}catch(e){}},2500);
 
 // lista de mazmorras: solo lo que está cerca de tu nivel; lo demás dice "más adelante"
 {const _od=openDungeons;openDungeons=function(tab){const r=_od.apply(this,arguments);try{const lv=rp().lvl;if(lv>=45)return r;const L=$('#dlist');if(!L)return r;let n=0;
