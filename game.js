@@ -10135,7 +10135,7 @@ NEWS.unshift(['2026-12-03','🛒 Compras directas',['Ahora TODO lo que compras c
 // El servidor quita el bicho y paga en un solo paso (no se puede quedar a medias). Cuenta para el tope diario.
 const BPAY=[5,15,50,200,600];
 function bSellVal(b){const sp=BSP[b.s];return sp?BPAY[sp.rar]*(b.sh?2:1):0}
-async function sellBicho(b){const x=$('#bb-sell');if(!x)return;const sp=BSP[b.s];if(capFull()){toast('🔒 Ya llenaste tu tope de monedas de hoy: si vendes ahora no te pagan nada. Vende después de las 7 pm (hora del Este)');return}
+async function sellBicho(b){const x=$('#bb-sell');if(!x)return;const sp=BSP[b.s];if(capFull()){toast('🔒 Ya llenaste tu tope de monedas de hoy: si vendes ahora no te pagan nada. Vende después de las 7 pm (hora del Este)');return}if(b.sh&&!x.dataset.c&&!confirm('✨ '+bxName(b)+' es BRILLANTE (1 de cada 64). ¿Seguro que quieres venderlo?'))return;
  if(S.buddy===b.id||!x.dataset.c){if(!x.dataset.c){x.dataset.c=1;x.textContent='¿Seguro? Toca otra vez: '+sp.n+' por '+bSellVal(b)+' monedas';return}}
  if(buying){toast('Espera, guardando…');return}
  buying=true;x.disabled=true;x.textContent='Vendiendo…';
@@ -11769,7 +11769,7 @@ let BMS=null;
   const L2=(S.bichos||[]).filter(b=>BMS.has(b.id)),v=L2.reduce((a,b)=>a+bSellVal(b),0);
   bar.innerHTML='<button class="btn alt" id="bms-x" style="flex:1;min-height:40px">Cancelar</button><button class="btn" id="bms-go" style="flex:2;min-height:40px"'+(L2.length?'':' disabled')+'>Vender '+L2.length+' por '+v+' 🪙</button>';
   $('#bms-x').onclick=()=>{BMS=null;draw()};
-  $('#bms-go').onclick=async()=>{const b=$('#bms-go');if(capFull()){toast('🔒 Ya llenaste tu tope de monedas de hoy: si vendes ahora no te pagan nada. Guárdalos y véndelos después de las 7 pm (hora del Este)');return}if(!b.dataset.c){b.dataset.c=1;b.textContent='¿Seguro? Toca otra vez ('+L2.length+' bichos)';return}if(buying){toast('Espera, guardando…');return}
+  $('#bms-go').onclick=async()=>{const b=$('#bms-go');if(capFull()){toast('🔒 Ya llenaste tu tope de monedas de hoy: si vendes ahora no te pagan nada. Guárdalos y véndelos después de las 7 pm (hora del Este)');return}if(!b.dataset.c){b.dataset.c=1;b.textContent='¿Seguro? Toca otra vez ('+L2.length+' bichos)';return}{const shs=L2.filter(x=>x.sh);if(shs.length&&!confirm('✨ Ojo: entre los que marcaste hay '+shs.length+' bicho'+(shs.length>1?'s':'')+' BRILLANTE'+(shs.length>1?'S':'')+' ('+shs.map(x=>bxName(x)).join(', ')+'). Son muy raros (1 de cada 64). ¿Seguro que quieres venderlo'+(shs.length>1?'s':'')+'?'))return}if(buying){toast('Espera, guardando…');return}
    buying=true;b.disabled=true;let tot=0,n=0;try{try{await flushSave()}catch(_){}BUYH=1;for(const x of L2){b.textContent='Vendiendo '+(n+1)+'/'+L2.length+'…';try{tot+=await sellBichoId(x.id);n++}catch(e){break}}}finally{BUYH=0;buying=false}
    hud();coin();toast('💰 Vendiste '+n+' bicho'+(n===1?'':'s')+' por '+tot+' monedas'+(n<L2.length?' (algunos no se pudieron vender)':''));BMS=null;openBichos('mis')}};
  bl.addEventListener('click',e=>{if(!BMS)return;const it=e.target.closest('[data-id]');if(!it)return;e.stopPropagation();e.preventDefault();const id=it.dataset.id;if(S.buddy===id&&!BMS.has(id))toast('👣 Ojo: ese es tu compañero');BMS.has(id)?BMS.delete(id):BMS.add(id);draw()},true);
