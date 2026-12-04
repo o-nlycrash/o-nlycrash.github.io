@@ -111,6 +111,9 @@ function needAccount(req) {
   return req.auth.uid;
 }
 
+// oferta navideña: del 20 al 26 de diciembre (hora de EE. UU., UTC-5)
+function xmasOn(now) { const t = (now || Date.now()) - 5 * 36e5, d = new Date(t); return d.getUTCMonth() === 11 && d.getUTCDate() >= 20 && d.getUTCDate() <= 26; }
+exports.xmasOn = xmasOn;
 exports.crearPago = onCall(opts, async (req) => {
   const uid = needAccount(req);
   const packId = req.data && req.data.pack;
@@ -136,6 +139,13 @@ exports.crearPago = onCall(opts, async (req) => {
   if (n >= MAX_COMPRAS_DIA || cents + pack.cents > MAX_CENTAVOS_DIA)
     throw new HttpsError("resource-exhausted", "Llegaste al límite de compras de hoy. Vuelve mañana.");
 
+  // v245: bono de monedas: x2 en la primera compra de un paquete de monedas (una vez por cuenta) u oferta navideña +30% (20 al 26 de dic.)
+  let extraC = 0, b1 = false;
+  if (pack.coins > 0 && /^p\d+$/.test(packId)) {
+    if (!prem.includes("bono1")) { b1 = true; extraC = pack.coins; }
+    else if (xmasOn()) extraC = Math.round(pack.coins * 0.3);
+  }
+  const shownName = pack.name + (extraC ? " + " + extraC.toLocaleString("en-US") + " de regalo" : "");
   const stripe = stripeClient();
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
@@ -145,7 +155,7 @@ exports.crearPago = onCall(opts, async (req) => {
         currency: "usd",
         unit_amount: pack.cents,
         product_data: {
-          name: "Ciudad OnlyCrash · " + pack.name,
+          name: "Ciudad OnlyCrash · " + shownName,
           description: pack.item ? "Objeto virtual para usar dentro del juego" : "Monedas virtuales para usar dentro del juego",
           // Managed Payments (Stripe cobra y paga los impuestos): Video Games - streamed - non subscription - with limited rights
           tax_code: "txcd_10201003",
@@ -161,7 +171,7 @@ exports.crearPago = onCall(opts, async (req) => {
   });
 
   await db.doc("payments/" + session.id).set({
-    uid, nick, name: pack.name, pack: packId, coins: pack.coins, cents: pack.cents, item: pack.item || null, items: pack.items || null, rep: !!pack.repeat, extra: pack.extra || null, muro: pack.muro || 0, status: "pending",
+    uid, nick, name: shownName, pack: packId, coins: pack.coins, extraC, b1, cents: pack.cents, item: pack.item || null, items: pack.items || null, rep: !!pack.repeat, extra: pack.extra || null, muro: pack.muro || 0, status: "pending",
     created: FieldValue.serverTimestamp(),
   });
   return { url: session.url };
@@ -179,11 +189,17 @@ exports.revisarPagos = onCall(opts, async (req) => {
       const coins = await db.runTransaction(async (tx) => {
         const cur = await tx.get(d.ref);
         if (!cur.exists || cur.data().status !== "pending") return 0; // ya se entregó
-        const P = cur.data(), c = P.coins || 0;
+        const P = cur.data();
+        // bono: la primera compra x2 solo si la cuenta todavía no lo usó (por si abrió dos pagos a la vez)
+        const pl0 = P.b1 || P.extraC ? await tx.get(db.doc("players/" + uid)) : null;
+        const usado = !!(pl0 && pl0.exists && (pl0.data().prem || []).includes("bono1"));
+        const extra = P.b1 ? (usado ? 0 : (P.extraC | 0)) : (P.extraC | 0);
+        const c = (P.coins || 0) + extra;
         // los impulsos se guardan con la hora de compra (ej. bx7_1764500000000) para saber cuándo vencen
         let items = P.items || (P.item ? [P.item] : []);
         if (P.rep) items = items.map((k) => k + "_" + Date.now());
         if (P.extra) items = items.concat(P.extra);
+        if (P.b1 && !usado) items = items.concat(["bono1"]);
         if (P.muro) {
           const pl = await tx.get(db.doc("players/" + uid));
           tx.set(db.doc("muro/" + uid), { n: (pl.exists && pl.data().name) || "?", c: FieldValue.increment(P.muro), t: FieldValue.serverTimestamp() }, { merge: true });
