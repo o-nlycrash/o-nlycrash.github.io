@@ -28,7 +28,7 @@ d = call("https://firestore.googleapis.com/v1/projects/%s/databases/(default)/do
 O = {a: plain(b) for a, b in d["fields"].items()}
 for k in ("updated", "created"): O.pop(k, None)
 
-rules = open("firestore.rules").read()
+rules = open(sys.argv[2] if len(sys.argv) > 2 else "firestore.rules").read()
 harness = """
     match /__t/{x} {
       allow create: if T(request.resource.data.n, request.resource.data.o, request.resource.data.w);
@@ -64,7 +64,7 @@ r = call("https://firebaserules.googleapis.com/v1/projects/%s:test" % P, {"sourc
 for nm, res in zip(NAMES, r.get("testResults", [])):
     print(nm, res.get("state"), "|", (res.get("debugMessages") or [""])[:3], "|", str(res.get("errorPosition", ""))[:120])
     vis = res.get("visitedExpressions") or []
-    fails = [v for v in vis if v.get("value", {}).get("boolValue") is False]
+    fails = [v for v in vis if isinstance(v, dict) and isinstance(v.get("value"), dict) and v["value"].get("boolValue") is False]
     print("   falsos:", len(fails), [ (v.get("sourcePosition",{}).get("line"), v.get("sourcePosition",{}).get("column")) for v in fails][:25])
 print("campos doc:", len(O), "| rpg:", sorted(O.get("rpg", {}).keys()))
 r_ = O.get("rpg", {}); print("stats:", {k: r_.get(k) for k in ["lvl","fue","vel","def","vid","sue","rec","sp","lc"]})
