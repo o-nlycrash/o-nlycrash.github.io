@@ -9084,10 +9084,10 @@ function snDraw(c,ents){if(!isXmas()||mode!=='city'||twnCur())return;const s=snS
   const tw=(Math.sin(T*4+i)+1)/2;c.fillStyle='rgba(255,255,255,'+tw+')';c.font='12px sans-serif';c.textAlign='center';c.fillText('✨',x+16,y-30)}])});
  if(s.on&&!s.done&&s.k==='muneco'){const x=SNM.x(),y=SNM.y();if(vis(x,y))ents.push([y,()=>{c.strokeStyle='#ffc94d';c.lineWidth=3;c.setLineDash([6,5]);c.beginPath();c.ellipse(x,y,26,10,0,0,7);c.stroke();c.setLineDash([]);c.font='22px sans-serif';c.textAlign='center';c.fillText('⛄',x,y-14+Math.sin(T*3)*3)}])}
  if(s.mn){const x=SNM.x(),y=SNM.y();if(vis(x,y))ents.push([y,()=>xmSnowman(c,x,y)])}
- const x=XCP.x(),y=XCP.y();if(vis(x,y))ents.push([y,()=>{drawChar(c,x,y,.85,COPI_L,T,0,1,'Copito',0);c.font='15px sans-serif';c.textAlign='center';c.fillText(s.done?'✅':s.on?'❄️':'❗',x,y-82+Math.sin(T*3)*3)}])}
+ const x=XCP.x(),y=XCP.y();if(vis(x,y))ents.push([y,()=>{drawChar(c,x,y,.85,COPI_L,T,0,1,'Copito',0);c.font='15px sans-serif';c.textAlign='center';if(!s.done)c.fillText(s.on?'❄️':'❗',x,y-82+Math.sin(T*3)*3)}])}
 function snAct(){if(!isXmas()||mode!=='city'||twnCur())return null;const s=snS(),M=snMission();const x=XCP.x(),y=XCP.y();
  if(Math.hypot(P.x-x,P.y-y)<80)return{id:'copito',label:'💬 Copito el duende',fn:()=>{
-  if(s.done)return vnTalk({name:'Copito',L:COPI_L,tag:'❄️ MISIONES DE NIEVE',lines:['¡Gracias por lo de hoy! Mañana tengo otra misión.','Llevas '+(x3().cp|0)+' copos ❄️. Con 10 te tejo mi gorro de duende.']});
+  if(s.done)return vnTalk({name:'Copito',L:COPI_L,tag:'❄️ MISIONES DE NIEVE',lines:['¡Gracias por lo de hoy! Mañana tengo otra misión.','Cada misión que me cumples te da un copo ❄️: una al día, todo diciembre. Llevas '+(x3().cp|0)+((x3().cp|0)===1?' copo':' copos')+'. Con 10 te tejo mi gorro de duende.'],foot:'Vuelve mañana a la Plaza Navideña: cuando tenga misión nueva verás ❗ sobre mí.'});
   if(s.on)return vnTalk({name:'Copito',L:COPI_L,tag:'❄️ '+M[1].toUpperCase(),lines:[M[2],'Vas '+s.n+' de '+(s.k==='regalos'?5:3)+'.']});
   vnTalk({name:'Copito',L:COPI_L,tag:'❄️ MISIÓN DE NIEVE DE HOY',lines:['¡Hola! Soy Copito. Cuidaba la luz de la estrella hasta que El Apagador se la llevó.',M[2]],foot:'Premio: monedas, XP y un copo ❄️ (10 copos = Gorro de duende)',choices:[{t:'¡Va!',fn:()=>{s.on=1;if(s.k==='choco')s.ch=3;scheduleSave();toast('❄️ '+M[1])}},{t:'Luego',alt:1}]})}};
  if(!s.on||s.done)return null;
@@ -9104,6 +9104,11 @@ function snWin(){const s=snS();if(s.done)return;s.done=1;const g=x3();g.cp=(g.cp
 ACH.push(['copos10','Duende de la nieve','Junta 10 copos con las misiones de nieve de Copito',s=>(x3().cp|0)>=10,'❄️ Duende de la nieve']);
 // accesorios exclusivos (no se venden)
 ACC.push(['farol_p','Farol de posada',0,'Exclusivo: 9 velas de las posadas'],['gorro_duende','Gorro de duende',0,'Exclusivo: 10 copos de Copito']);
+// la misión de nieve también se ve en 📋 Mis misiones
+{const _om=openMissions;openMissions=function(){_om.apply(this,arguments);try{if(!isXmas())return;const s=snS(),M=snMission(),g=x3(),tot=s.k==='regalos'?5:3;
+ const t=s.done?'✅ Hecha por hoy. Mañana Copito tiene otra.':s.on?'<b>'+esc(M[1])+'</b> · vas '+(s.n|0)+' de '+tot+'<div class="soft" style="font-size:12px">'+esc(M[2])+'</div>':'Nueva misión disponible: habla con Copito el duende (❗) en la Plaza Navideña.';
+ const d=document.createElement('div');d.className='rk';d.innerHTML='<div class="lbl">❄️ Misión de nieve (Copito)</div><p style="margin:4px 0;font-size:13px">'+t+'</p><div class="soft" style="font-size:12px">Copos: '+Math.min(10,g.cp|0)+'/10 · con 10 ganas el Gorro de duende</div>';
+ const L=[...document.querySelectorAll('#modal .rk')].find(e=>/Misión de vecino/.test(e.textContent));if(L)L.after(d);else{const m=document.querySelector('#modal .rk');if(m)m.before(d)}}catch(e){console.warn(e)}}}
 {const _dx=drawAccX;drawAccX=function(c,A,hy,ex,dir,t,hc){if(A==='gorro_duende'){c.fillStyle='#2f9a4a';c.beginPath();c.moveTo(-14,hy-6);c.quadraticCurveTo(2,hy-26,dir*-22,hy-30);c.lineTo(14,hy-6);c.closePath();c.fill();c.fillStyle='#d6283c';rr(c,-15,hy-9,30,6,3);c.fill();c.fillStyle='#ffd84d';c.beginPath();c.arc(dir*-22,hy-30,3.4,0,7);c.fill();return}
  if(A==='farol_p'){const sw=Math.sin(t*3)*.15;c.save();c.translate(dir*16,hy+30);c.rotate(sw);c.strokeStyle='#5a3a2a';c.lineWidth=1.5;c.beginPath();c.moveTo(0,-14);c.lineTo(0,-6);c.stroke();c.fillStyle='#d6283c';c.beginPath();c.ellipse(0,2,7,9,0,0,7);c.fill();c.fillStyle='rgba(255,220,120,'+(.6+.3*Math.sin(t*6))+')';c.beginPath();c.ellipse(0,2,4,6,0,0,7);c.fill();c.fillStyle='#ffd84d';c.fillRect(-5,-8,10,2.5);c.fillRect(-4,10,8,2);c.restore();return}
  return _dx.apply(this,arguments)}}
