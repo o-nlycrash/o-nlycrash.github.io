@@ -12038,3 +12038,7 @@ const coinTxt=n=>{n=Math.floor(n||0);if(n<100000)return n.toLocaleString('es-MX'
 // ---------- v248: enlace de streamer (?ref=nombre): al crear tu personaje queda anotado de dónde llegaste, para medir cada promoción ----------
 setInterval(()=>{try{if(!registered||!S||!S.pg)return;let rf='';try{rf=localStorage.getItem('oc_ref')||''}catch(_){}if(!rf)return;const g=PG(),x=g.x3||{};if(x.ref)return;
  g.x3=Object.assign({},x,{ref:rf.slice(0,20),reft:Math.floor(Date.now()/1000)});scheduleSave()}catch(_){}},6000);
+
+// ---------- v249: arreglo — las armas de clase tienen elementos nuevos (roca, sombra, aire, agua, planta, cosmos) y su brillo dejaba la mazmorra en negro ----------
+Object.assign(ELC,{roca:['#c98b5a','#ffd9a0'],sombra:['#b06bff','#3a1f5c'],aire:['#9ff0c8','#ffffff'],agua:['#59a7ff','#bfe6ff'],planta:['#7fe08a','#e8ffd0'],cosmos:['#ff6fd8','#b37bff']});
+{const _wgF=wGlow;wGlow=function(g,k,sc){try{const w=WEAP[k];if(w&&w[8]&&!ELC[w[8]])return;return _wgF.apply(this,arguments)}catch(_){try{g.restore()}catch(__){}}}}
