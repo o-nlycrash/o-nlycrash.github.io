@@ -1873,7 +1873,9 @@ function castPow(i){const d=DG;if(!d||d.state!=='play')return;const k=(rp().eq||
  if(k==='cura'){p.hp=Math.min(p.max,p.hp+p.max*.35);dmgNum(p.x,p.y-80,'+'+Math.round(p.max*.35),'#5fe0b5');for(let i=0;i<18;i++)d.fx.push({x:p.x+(Math.random()-.5)*60,y:p.y,vx:(Math.random()-.5)*60,vy:-160-Math.random()*120,t:0,col:'#5fe0b5'});snd(660,.3);setTimeout(()=>snd(990,.3),120)}
  if(k==='escudo'){p.shield=3;p.inv=Math.max(p.inv,3);snd(500,.4,'triangle',.07)}
  if(k==='hielo'){d.fx.push({ring:1,x:p.x,y:p.y-10,t:0,col:'#9fe0ff'});snd(1400,.4,'sine',.06);near(270).forEach(e=>{hit(e,1,'#9fe0ff');e.frz=3})}
- if(k==='meteoros'){const T0=d.t;for(let i=0;i<8;i++){const tg=d.en[i%Math.max(1,d.en.length)];const x=tg?tg.x+(Math.random()-.5)*50:60+Math.random()*(d.AW-120),y=tg?tg.y+(Math.random()-.5)*50:120+Math.random()*(d.AH-240);d.met.push({x,y,at:T0+.5+i*.18})}snd(90,.5,'sawtooth',.05)}
+ if(k==='meteoros'){const T0=d.t;// v207: solo a los enemigos cercanos (lo que se ve en pantalla), del más cercano al más lejano; si no hay, caen alrededor tuyo
+  const NR=Math.max(520,Math.min(900,Math.max(innerWidth,innerHeight)*.75)),cl=d.en.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<NR+e.r).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,8);
+  for(let i=0;i<8;i++){const tg=cl[i%Math.max(1,cl.length)];let x,y;if(tg){x=tg.x+(Math.random()-.5)*50;y=tg.y+(Math.random()-.5)*50}else{const a=i/8*6.283+Math.random()*.4,r=110+Math.random()*130;x=p.x+Math.cos(a)*r;y=p.y+Math.sin(a)*r}if(d.AW>0)x=Math.max(40,Math.min(d.AW-40,x));if(d.AH>0)y=Math.max(60,Math.min(d.AH-40,y));d.met.push({x,y,at:T0+.5+i*.18})}snd(90,.5,'sawtooth',.05)}
  if(k==='cadena'){let cur={x:p.x,y:p.y-20},used=[];for(let i=0;i<6;i++){let best=null,bd=i?240:420;d.en.forEach(e=>{if(used.includes(e))return;const q=Math.hypot(e.x-cur.x,e.y-cur.y);if(q<bd){bd=q;best=e}});if(!best)break;d.zap.push({x1:cur.x,y1:cur.y,x2:best.x,y2:best.y,t:.35});hit(best,2,'#7fe7ff');used.push(best);cur=best}snd(1800,.15,'sawtooth',.05)}
  if(k==='torbellino'){p.whirl=4;p.wt=0;snd(300,.6,'triangle',.05)}
  if(k==='dragon'){d.drag={t:8,a:0,x:p.x,y:p.y-80,ft:0,fire:[]};snd(80,.8,'sawtooth',.09);setTimeout(()=>snd(60,.6,'sawtooth',.08),300);d.shake=14}}
@@ -2237,7 +2239,7 @@ const TOWER={id:'torre',n:'Torre infinita',lvl:5,tower:1,en:Object.keys(EN).filt
 // habilidades de los monstruos (se llama cada cuadro por enemigo)
 function enemySpecial(e,dt,dist,dx,dy){const d=DG,E=EN[e.k],p=d.p;
  if(E.boom&&dist<e.r+40&&!e.dead2){e.dead2=1;e.hp=0;d.fx.push({ring:1,x:e.x,y:e.y,t:0,col:'#ff5d5d'});d.shake=10;snd(100,.3,'square',.08);if(Math.hypot(p.x-e.x,p.y-e.y)<110&&!(DG&&DG.path&&wallBetween({x:e.x,y:e.y+10},p)))hurtPlayer(e.dmg)}
- if(E.tele||e.pw==='tele'){e.tt=(e.tt||3+Math.random()*2)-dt;if(e.tt<=0){e.tt=3+Math.random()*2;for(let i=0;i<8;i++)d.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,t:0,col:'#b37bff'});e.x=60+Math.random()*(d.AW-120);e.y=100+Math.random()*(d.AH*.5)}}
+ if(E.tele||e.pw==='tele'){e.tt=(e.tt||3+Math.random()*2)-dt;if(e.tt<=0){e.tt=3+Math.random()*2;for(let i=0;i<8;i++)d.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,t:0,col:'#b37bff'});if(d.path||d.AH>1400){for(let k=0;k<12;k++){const a=Math.random()*6.283,r=170+Math.random()*150,x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r;if(x<50||x>d.AW-50||y<60||y>d.AH-50||(d.path&&pathHitR(x,y,Math.max(12,e.r*.7))))continue;e.x=x;e.y=y;e.lx=x;e.ly=y;break}}else{e.x=60+Math.random()*(d.AW-120);e.y=100+Math.random()*(d.AH*.5)}}}
  if(E.heal||e.pw==='heal'){e.ht=(e.ht||2)-dt;if(e.ht<=0){e.ht=2.5;d.en.forEach(o=>{if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<220){o.hp=Math.min(o.max,o.hp+o.max*.12);dmgNum(o.x,o.y-o.r-10,'+','#5fe0b5')}})}}
  if(E.shield||e.pw==='shield'){e.sht=(e.sht||0)+dt;e.shOn=(e.sht%5)<2.5}
  if(E.web&&dist<e.r+30)p.slow=1.2;
@@ -9737,7 +9739,7 @@ NEWS.unshift(['2026-12-01','🥊 Combos y animaciones',['Combo con un solo botó
 {const _ge24=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge24(tab,R,lootN);if(tab==='inicio'||tab==='mazmorras')h+=R('🥊','Combos','Ataca seguido para hacer el combo: golpe 1, golpe 2 y GOLPE FINAL (hace casi el doble de daño y empuja). Si esperas mucho entre golpes, el combo empieza de nuevo. Los jefes también hacen combos de 3 golpes: cuando veas conos rojos, esquiva.');return h}}
 
 /* ===== Acompañantes: poderes con animación (carga, proyectil, lluvia, gancho que se estira, clon que corta) ===== */
-{const _cs2=cmpSpecial;cmpSpecial=function(d,c,C,tg,live,base){const go=()=>{if(DG===d&&d.state==='play'){const L=d.en.filter(e=>e.hp>0&&!e.sl&&!e.pl&&!(d.path&&(wallBetween(d.p,e))));_cs2.call(this,d,c,C,tg&&tg.hp>0?tg:L[0],L,base)}};d.cfx=d.cfx||[];c.atk=.6;
+{const _cs2=cmpSpecial;cmpSpecial=function(d,c,C,tg,live,base){const go=()=>{if(DG===d&&d.state==='play'){const L=d.en.filter(e=>e.hp>0&&!e.sl&&!e.pl&&Math.hypot(e.x-d.p.x,e.y-d.p.y)<600+(e.r||0)&&!(d.path&&(wallBetween(d.p,e))));_cs2.call(this,d,c,C,tg&&tg.hp>0?tg:L[0],L,base)}};d.cfx=d.cfx||[];c.atk=.6;
  if(c.k==='aurora'&&tg){d.cfx.push({k:'charge',t:.55,T:.55,c});setTimeout(go,550);return}
  if(c.k==='brasa'&&tg){d.cfx.push({k:'fb',t:.45,T:.45,x0:c.x,y0:c.y-24,x1:tg.x,y1:tg.y});setTimeout(go,450);return}
  if(c.k==='nieve'&&tg){d.cfx.push({k:'rain',t:.6,T:.6,x:tg.x,y:tg.y});setTimeout(go,600);return}
@@ -11234,3 +11236,6 @@ JPERK.granjero=['🌱','Más XP en mazmorras',f=>'+'+Math.round(25*f)+'% de XP']
 {const _ax=addXP;addXP=function(n,q){try{if(DG&&S.job==='granjero'&&n>0)n=Math.round(n*(1+.25*jobPerk('granjero')))}catch(_){}return _ax.call(this,n,q)}}
 // sin árboles encima de las parcelas de maíz
 try{for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(inRect(t.x,t.y,FIELD,30))TREES.splice(i,1)}}catch(e){}
+
+// v207: los poderes de los acompañantes (Sombra, Mecatón, etc.) solo eligen monstruos cercanos, no los del otro lado del nivel
+{const _csN=cmpSpecial;cmpSpecial=function(d,c,C,tg,live,base){try{const p=d.p;live=(live||[]).filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<600+(e.r||0));if(tg&&Math.hypot(tg.x-p.x,tg.y-p.y)>=600+(tg.r||0))tg=live[0]||null}catch(_){}return _csN.call(this,d,c,C,tg,live,base)}}
