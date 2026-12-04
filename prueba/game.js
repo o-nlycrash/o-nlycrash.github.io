@@ -1045,7 +1045,7 @@ function openMemory(){open('<span class="tag">MINIJUEGO</span><h2 style="margin-
  const cols=['#ff7a6e','#c79bff','#6fd0ff','#9be38a'],el=$('#mg');el.innerHTML=cols.map((c,i)=>'<button data-i="'+i+'" style="aspect-ratio:1;border:0;border-radius:22px;background:'+c+';opacity:.45;cursor:pointer"></button>').join('');
  const bs=[...el.children];let seq=[],inp=[],busy=true;
  const flash=i=>{bs[i].style.opacity=1;snd(330+i*110,.25);setTimeout(()=>{if(bs[i])bs[i].style.opacity=.45},300)};
- const play=async()=>{busy=true;$('#mm').textContent='Mira… (ronda '+seq.length+')';for(const i of seq){await new Promise(r=>setTimeout(r,520));if(!$('#mg'))return;flash(i)}await new Promise(r=>setTimeout(r,350));inp=[];busy=false;if($('#mm'))$('#mm').textContent='¡Tu turno!'};
+ const play=async()=>{busy=true;if(!$('#mm'))return;$('#mm').textContent='Mira… (ronda '+seq.length+')';for(const i of seq){await new Promise(r=>setTimeout(r,520));if(!$('#mg'))return;flash(i)}await new Promise(r=>setTimeout(r,350));inp=[];busy=false;if($('#mm'))$('#mm').textContent='¡Tu turno!'};
  const next=()=>{seq.push(Math.floor(Math.random()*4));play()};
  el.onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const i=+b.dataset.i;flash(i);inp.push(i);
   if(inp[inp.length-1]!==seq[inp.length-1]){busy=true;const lvl=seq.length-1,won=Math.min(25,lvl*3);$('#mm').textContent='Llegaste a la ronda '+lvl+' · ganas '+won+' monedas';if(won)prize(won,'memoria');
@@ -9504,7 +9504,7 @@ function dgCam(d){try{const cw=d.cv.width,ch=d.cv.height,dp=cw/Math.max(1,d.cv.g
  return r}}
 // botón de vista dentro de la mazmorra
 {const _sr=startRun;startRun=function(D){const r=_sr.apply(this,arguments);try{const ov=DG&&DG.ov;if(ov&&!ov.querySelector('#dg-zoom')){const info=ov.querySelector('#dg-info');const b=document.createElement('button');b.id='dg-zoom';b.className='pill';b.style.cssText='border:0;color:var(--ink);font:700 13px Poppins;pointer-events:auto;cursor:pointer';
- const lbl=()=>b.textContent=['🔍 Cerca','🔍 Media','🔭 Lejos'][dgZoomI()];lbl();b.onclick=e=>{e.stopPropagation();const i=(dgZoomI()+1)%3;try{localStorage.setItem('oc_zoom',i)}catch(_){}lbl();try{resize()}catch(_){}toast('Vista: '+['cerca','media','lejos'][i])};if(info)info.parentNode.insertBefore(b,info)}}catch(_){}return r}}
+ b.style.flexShrink='0';b.style.whiteSpace='nowrap';const lbl=()=>b.textContent=(innerWidth<520?['🔍','🔍','🔭']:['🔍 Cerca','🔍 Media','🔭 Lejos'])[dgZoomI()];lbl();b.onclick=e=>{e.stopPropagation();const i=(dgZoomI()+1)%3;try{localStorage.setItem('oc_zoom',i)}catch(_){}lbl();try{resize()}catch(_){}toast('Vista: '+['cerca','media','lejos'][i])};if(info)info.parentNode.insertBefore(b,info)}}catch(_){}return r}}
 NEWS.unshift(['2026-12-01','🔭 Mazmorras más grandes y 3 vistas',['Las mazmorras, caminos y cuartos de pelea ahora son 50% más anchos, con más bichos repartidos por el espacio nuevo.','Dentro de la pelea toca 🔍 arriba para cambiar la vista: cerca, media o lejos (la misma opción que en la ciudad). La cámara te sigue.']]);
 {const _ge21=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge21(tab,R,lootN);if(tab==='inicio'||tab==='mazmorras')h+=R('🔭','Vistas en las peleas','Dentro de una mazmorra o pelea, toca el botón 🔍 de arriba para cambiar entre vista cerca, media o lejos. En "lejos" ves más del mapa y los ataques que vienen.');return h}}
 
