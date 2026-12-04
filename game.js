@@ -2901,7 +2901,7 @@ function elemHit(e,w,v){if(!w)return;const d=DG,ef=w[9]||(w===WEAP.fuego?'burn':
   for(let i=0;i<=8;i++){const q=i/8;d.fx.push({x:e.x+(o.x-e.x)*q+(Math.random()-.5)*14,y:e.y-10+(o.y-e.y)*q+(Math.random()-.5)*14,vx:0,vy:0,t:.25,col:i%2?'#ffe14d':'#7fe7ff'})}})}}
 function wCards2(el,back){const r=rp(),ks=Object.keys(WPREM);
  el.insertAdjacentHTML('beforeend','<div class="lbl">💎 Armas legendarias (dinero real) · más daño + bonus de XP</div><div class="items" id="wpr">'+ks.map(k=>{const w=WEAP[k],own=r.weaps.includes(k),eq=r.weap===k;
-  return '<div class="item"><canvas width="120" height="120" data-w="'+k+'" style="width:60px;height:60px"></canvas><b>'+w[0]+'</b><span class="soft" style="font-size:12px;display:block">Daño '+w[2]+(w[7]?' · '+WDESC[w[7]]:'')+(w[9]?' · '+EFD[w[9]]:'')+'<br><span style="color:var(--mint)">'+WPREM[k][1]+'</span></span><button class="btn'+(own?' alt':'')+'" data-pk="'+k+'"'+(own?'':' style="background:linear-gradient(90deg,#ff4fd8,#8a5cff)"')+'>'+(eq?'Equipado':own?'Equipar':'US$'+WPREM[k][0])+'</button></div>'}).join('')+'</div>');
+  return '<div class="item"><canvas width="120" height="120" data-w="'+k+'" style="width:60px;height:60px"></canvas><b>'+w[0]+'</b><span class="soft" style="font-size:12px;display:block">Daño '+w[2]+' · ⚡ '+wDPSv(w)+'/seg · nivel '+Math.max(wReq(k),w.lvl||0)+(w[7]?' · '+WDESC[w[7]]:'')+(w[9]?' · '+EFD[w[9]]:'')+'<br><span style="color:var(--mint)">'+WPREM[k][1]+'</span></span><button class="btn'+(own?' alt':'')+'" data-pk="'+k+'"'+(own?'':' style="background:linear-gradient(90deg,#ff4fd8,#8a5cff)"')+'>'+(eq?'Equipado':own?'Equipar':'US$'+WPREM[k][0])+'</button></div>'}).join('')+'</div>');
  const anim=()=>{if(!el.isConnected)return;el.querySelectorAll('canvas[data-w]').forEach(c=>{const k=c.dataset.w;if(!WEAP[k][8])return;const g=c.getContext('2d');g.clearRect(0,0,120,120);g.save();g.translate(60,64);g.rotate(-.7);g.scale(1.9,1.9);wGlow(g,k,1);g.restore();drawWIcon(g,k,60,64,1.9)});requestAnimationFrame(anim)};anim();
  el.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const k=b.dataset.pk;if(r.weaps.includes(k)){r.weap=k;hud();scheduleSave();back();return}buyPack('w_'+k,b)})}
 // cuando llega un arma pagada, se agrega a tus armas
@@ -12095,11 +12095,42 @@ try{Object.assign(ASHINE,{l_arm1:1,l_arm2:1,l_arm3:1})}catch(_){}
  el.querySelectorAll('[data-t]').forEach(b=>{const k=b.dataset.k,v=(b.dataset.t==='w'?WEAP:ARMR)[k],own=(b.dataset.t==='w'?rp().weaps:rp().armrs).includes(k);if(!v||own||!v.lvl||!LEYW[k]&&!LEYA[k])return;
   const it=b.closest('.item'),s=it&&it.querySelector('.soft');if(s&&!s.dataset.ley){s.dataset.ley=1;s.innerHTML+=' · 🌟 <b>Leyenda</b> · nivel '+v.lvl+(LEYA[k]?' · +'+Math.round(LEYA[k]*100)+'% vida':'')}
   if(L<v.lvl){const nb=b.cloneNode(true);nb.disabled=true;nb.textContent='🔒 Nivel '+v.lvl+' · '+v[1].toLocaleString('es-MX');b.replaceWith(nb)}})}catch(_){}return r}}
-setTimeout(()=>{try{NEWS.unshift(['2026-12-04','🌟 Equipo de leyenda y mejoras hasta +15',['Armería: armas y armaduras de leyenda de nivel 65, 80 y 95 (Ocaso, Eclipse y Fin del Mundo). Las armaduras de leyenda dan vida extra.','Mejora tus armas y armaduras de +11 a +15 (nivel 68 a 85, con 🔶 Piedra de forja y diamantes): +3% de daño cada una en armas y +2% de vida en armaduras.','🔱 El Tridente del Abismo ahora pega más fuerte.']])}catch(_){}},20);
+setTimeout(()=>{try{NEWS.unshift(['2026-12-04','🌟 Equipo de leyenda y mejoras hasta +15',['Armería: armas y armaduras de leyenda de nivel 65, 80 y 95 (Ocaso, Eclipse y Fin del Mundo). Las armaduras de leyenda dan 10%, 14% y 18% de vida extra.','Mejora tus armas y armaduras de +11 a +15 (nivel 68 a 85, con 🔶 Piedra de forja y diamantes): +3% de daño cada una en armas y +2% de vida en armaduras.','🔱 El Tridente del Abismo ahora pega más fuerte.']])}catch(_){}},20);
 {const _geL=guideExtra;guideExtra=function(tab,R,lootN){let h=_geL(tab,R,lootN);try{if(tab==='inicio'||tab==='armas')h+=R('🌟','Equipo de leyenda (nivel 65+)','En la Armería hay armas y armaduras de leyenda de nivel 65 (Ocaso, 70,000), 80 (Eclipse, 130,000) y 95 (Fin del Mundo, 200,000). Solo se compran al llegar a su nivel. Después de +10 puedes mejorar hasta +15 (nivel 68 a 85): armas +3% de daño y armaduras +2% de vida por nivel.')}catch(_){}return h}}
 
 /* v256: el daño por segundo que se muestra ya incluye el especial (golpe ancho, atraviesa…) y el efecto (quema, congela…) */
-function wMulv(v){if(!v)return 1;return ({wide:1.3,kb:1.05,virote:1.6}[v[7]]||1)*({burn:1.1,frz:1.1,zap:1.1,sangre:1.1}[v[9]]||1)}
+function wMulv(v){if(!v)return 1;return ({wide:1.3,kb:1.05,virote:1.6,rayo:1.6,stun:1.3,bomba:1.3,shuriken:1.4,bumeran:1.3}[v[7]]||1)*({burn:1.1,frz:1.1,zap:1.1,sangre:1.1}[v[9]]||1)}
 function wDPSv(v){if(!v||!v[3])return 0;return Math.round(v[2]/v[3]*wMulv(v))}
 setTimeout(()=>{try{NEWS.unshift(['2026-12-04','⚡ Daño real en las armas',['El ⚡ daño por segundo de cada arma ahora incluye su especial (golpe ancho, atraviesa enemigos…) y su efecto (quema, congela, sangrado…). Así puedes comparar de verdad cuál pega más.','Las armas no cambiaron: solo se muestra mejor su daño.']])}catch(_){}},25);
 {const _geD=guideExtra;guideExtra=function(tab,R,lootN){let h=_geD(tab,R,lootN);try{if(tab==='armas')h+=R('⚡','Daño real por segundo','El número ⚡/seg de cada arma ya cuenta su especial y su efecto. Para elegir arma, compara ese número.')}catch(_){}return h}}
+
+/* ===== v257: equilibrio PvE (armas, armaduras y poderes) ===== */
+const WREQ0={};['c_eco','c_cuarentena','c_coral','c_celeste','katana','ps_arco','ps_espada','n_bisturi','galaxsw','almasw','vaciosw','invierno','k_tan1','k_ase1','k_luc1','k_arq1','k_san1','k_hec1','k_tan2','k_ase2','k_luc2','k_arq2','k_san2','k_hec2'].forEach(k=>{try{if(WEAP[k])WREQ0[k]=wReq(k)}catch(_){}});
+// 1) armas: daño "total" (con especial, efecto y -15% a distancia por pelear seguro) según su nivel
+{const SPM={wide:1.3,kb:1.05,virote:1.6},FX={burn:1.1,frz:1.1,zap:1.1,sangre:1.1};
+ const TT={c_eco:195,c_cuarentena:205,c_coral:212,c_celeste:218,katana:112,ps_arco:135,ps_espada:214,n_bisturi:205,galaxsw:214,almasw:214,vaciosw:214,invierno:214,
+  k_tan1:110,k_ase1:110,k_luc1:110,k_arq1:110,k_san1:110,k_hec1:110,k_tan2:205,k_ase2:205,k_luc2:205,k_arq2:205,k_san2:205,k_hec2:205};
+ for(const k in TT){const w=WEAP[k];if(!w)continue;const m=(SPM[w[7]]||1)*(FX[w[9]]||1)*(w[6]==='r'?.85:1);w[2]=Math.max(4,Math.round(TT[k]/m*w[3]))}}
+// 2) armaduras: la defensa topa en 70%; lo que pasa del tope ahora da vida (antes no daba nada)
+const LEYA2={l_arm1:.10,l_arm2:.14,l_arm3:.18};
+function armHpB(k){const a=ARMR[k];if(!a)return 0;if(LEYA2[k]!=null)return LEYA2[k];const sl=(typeof ASLOT!=='undefined'&&ASLOT[k])||'ar';if(sl!=='ar')return 0;return Math.max(0,(a[2]|0)-24)*.01}
+{const _eqV=eqB;eqB=function(){const o=_eqV.apply(this,arguments);try{const a=rp().armr;if(a){o.hp=(o.hp||0)-(LEYA[a]||0)+armHpB(a)+.01*Math.max(0,Math.min(10,armUp(a))-5)}}catch(_){}return o}}
+Object.assign(LEYA,LEYA2);
+// 3) poderes: ya no dependen tanto de si tu arma pega lento y fuerte (martillos) o rápido (dagas)
+function powF(){try{const w=WEAP[rp().weap];if(!w||!w[3])return 1;return Math.max(.75,Math.min(1.3,.45/w[3]))}catch(_){return 1}}
+function powWrap(fn){return function(){const d=DG;if(!d||!d.st||d._pw)return fn.apply(this,arguments);const o=d.st.dmg;d.st.dmg=o*powF();d._pw=1;try{return fn.apply(this,arguments)}finally{d._pw=0;if(d.st)d.st.dmg=o}}}
+castPow=powWrap(castPow);powUpdate=powWrap(powUpdate);clsCast=powWrap(clsCast);
+setTimeout(()=>{try{NEWS.unshift(['2026-12-04','⚖️ Equilibrio de armas, armaduras y poderes',['Más fuertes: Lanza resonante, Tridente de coral, Arco celeste, Jeringa gigante, Katana neón, el Filo Neón y el Arco Galáctico del pase y el Bisturí maldito de la expansión.','Armas de clase: ahora todas las clases tienen armas igual de fuertes en su nivel (Sanador, Hechicero y Asesino suben; Tanque, Arquero y Luchador bajan un poco).','Armaduras: la defensa tiene un tope de 70%; ahora cada punto de defensa arriba de 24 da +1% de vida, y cada mejora de +6 a +10 da +1% de vida. Las de leyenda dan 10%, 14% y 18%.','Poderes y habilidades: con armas lentas (martillos, hachas) pegan un poco menos y con armas rápidas (dagas, katanas) un poco más.']])}catch(_){}},30);
+{const _geE=guideExtra;guideExtra=function(tab,R,lootN){let h=_geE(tab,R,lootN);try{if(tab==='armas')h+=R('🛡️','Defensa y vida','Tu defensa llega como máximo a 70% menos daño. Las armaduras con más de 24 de defensa dan además +1% de vida por cada punto extra, y las mejoras +6 a +10 suman +1% de vida cada una.')+R('💥','Poderes y tu arma','El daño de los poderes depende de tu arma. Con armas lentas pegan un poco menos y con armas rápidas un poco más, para que ninguna sea obligatoria.')}catch(_){}return h}}
+// el nivel recomendado no sube por el equilibrio, y nunca pasa del nivel propio del arma
+{const _wq=wReq;wReq=function(k){let q=_wq.apply(this,arguments);const w=WEAP[k];if(WREQ0[k]!=null)q=Math.min(q,WREQ0[k]);if(w&&w.lvl)q=Math.min(q,w.lvl);return q}}
+
+// 4) jefes: si le pegas desde un lugar donde no te alcanza (esquina, detrás de un muro), te lanza ataques de área y luego salta junto a ti
+{const _btC=bossTick;bossTick=function(e,E,dt,TG,dist){const r=_btC.apply(this,arguments);try{const d=DG,p=d&&d.p;if(!d||!p||TG!==p||e.hp<=0||d.state!=='play')return r;
+ if(e._lh==null)e._lh=e.hp;if(p._lhp==null)p._lhp=p.hp;const hurtMe=p.hp<p._lhp-.5,lost=e.hp<e._lh-.5;p._lhp=p.hp;e._lh=e.hp;
+ const reach=dist<e.r+90&&!(d.path&&wallBetween({x:e.x,y:e.y+10},p));
+ if(reach)e._ch=0;else if(lost||(e._ch||0)>0)e._ch=(e._ch||0)+dt;
+ if(e._ch>5&&d.t>(e._chN||0)){e._chN=d.t+1.5;(d.bev=d.bev||[]).push({k:'drop',x:p.x,y:p.y,at:d.t+1,t0:d.t,dmg:e.dmg*.8,col:'#ff5d5d'})}
+ if(e._ch>11){let best=null;for(const R of [e.r+70,90,55])for(const a of [0,1.57,3.14,4.71,.78,2.36,3.93,5.5]){if(best)break;const q={x:p.x+Math.cos(a)*R,y:p.y+Math.sin(a)*R};if(q.x<40||q.y<60||q.x>d.AW-40||q.y>d.AH-40)continue;if(d.path&&(wallBetween(q,p)||(typeof pathHitR==='function'&&pathHitR(q.x,q.y,8))))continue;best=q}
+  if(best){d.fx.push({ring:1,x:e.x,y:e.y,t:0,col:'#b37bff'});e.x=best.x;e.y=best.y;d.fx.push({ring:1,x:e.x,y:e.y,t:0,col:'#b37bff'});e._jp=(e._jp|0)+1;d.shake=Math.max(d.shake||0,8);try{msg('💢 '+(E.n||'El jefe')+' salta hacia ti')}catch(_){}}e._ch=0}
+}catch(_){}return r}}
