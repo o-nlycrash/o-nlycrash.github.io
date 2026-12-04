@@ -583,7 +583,8 @@ const vigilante = async (ce) => {
   }
   // botín: solo se anota
   const la2 = a.loot || {}, lb2 = b.loot || {};
-  for (const k in la2) { const d = (la2[k] || 0) - (lb2[k] || 0); if (d > 300 + el * 3 || (/^g_/.test(k) && d > 3)) { note.push("botín " + k + " +" + d); break; } }
+  const ba2 = ((a.x3 || {}).baul) || {}, bb2 = ((b.x3 || {}).baul) || {};   // lo que sale del baúl de la casa no es botín nuevo
+  for (const k in la2) { const d = (la2[k] || 0) - (lb2[k] || 0) - Math.max(0, (bb2[k] || 0) - (ba2[k] || 0)); if (d > 300 + el * 3 || (/^g_/.test(k) && d > 3)) { note.push("botín " + k + " +" + d); break; } }
   if (!why.length && !note.length) return;
   if (why.length) await db.doc("players/" + uid).update(fix);
   const ref = db.doc("vigil/" + uid);
