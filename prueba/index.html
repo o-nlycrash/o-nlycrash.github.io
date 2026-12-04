@@ -122,7 +122,7 @@ input{width:100%;font:600 17px Poppins,sans-serif;padding:13px 14px;border-radiu
     <p style="font-weight:800;color:#c9b6ff;margin-top:2px">🌀 Capítulo 1: El Vacío</p>
     <p style="margin-top:12px;margin-bottom:4px">⚔️ Pelea contra monstruos, sube de nivel y salva la ciudad del Vacío junto a la comunidad de <b>@o_nlycrash</b>. Gratis y sin descargar nada.</p>
     <div style="display:grid;gap:10px;margin-top:16px">
-      <button class="btn" id="b-start">Crear mi personaje</button>
+      <button class="btn" id="b-start" style="font-size:19px;min-height:58px;animation:bstartP 1.6s ease-in-out infinite">▶ ¡Jugar gratis!</button><style>@keyframes bstartP{0%,100%{transform:scale(1);box-shadow:0 6px 0 rgba(0,0,0,.25)}50%{transform:scale(1.04);box-shadow:0 0 0 8px rgba(255,93,93,.18),0 6px 0 rgba(0,0,0,.25)}}</style>
       <button class="btn alt" id="b-cont" style="display:none">Seguir jugando</button>
       <button class="btn alt" id="b-login">Ya tengo cuenta</button>
     </div>
@@ -191,6 +191,6 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)sync
 </script>
 <script>/* solo prueba: ?fresh=1 borra lo guardado en este navegador para probar como jugador nuevo */try{if(new URLSearchParams(location.search).has("fresh")){Object.keys(localStorage).filter(k=>k.indexOf("oc_")===0).forEach(k=>localStorage.removeItem(k));try{indexedDB.deleteDatabase("firebaseLocalStorageDb")}catch(_){}}}catch(e){}</script>
 <script>try{if(/[?&]lite=1/.test(location.search)){localStorage.setItem("oc_ui_lite","1");localStorage.setItem("oc_lite_ask","1")}}catch(e){}</script>
-<script type="module" src="game.js?v=p1796356816"></script>
+<script type="module" src="game.js?v=p1796356929"></script>
 </body>
 </html>

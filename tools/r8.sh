@@ -1,1 +1,0 @@
-python3 tools/r8.py ICofruVouobPCEYUWiVrBUUCcng2 600 1 1 "Perdón por lo que se te perdió por el error del guardado (ya está arreglado). Aquí va algo para compensarte 💛 ¡Gracias por jugar y por avisar!"

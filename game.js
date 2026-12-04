@@ -1196,7 +1196,7 @@ function startRun(D){if(hardGate(D))return;try{swirlFx(D)}catch(e){}ACT.cur=null
  const up=e=>{if(DG&&DG.joy&&DG.joy.id===e.pointerId)DG.joy=null};cv3.addEventListener('pointerup',up);cv3.addEventListener('pointercancel',up);
  const atk=$('#dg-atk');aimSetup(atk);
  $('#dg-dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});powButtons(ov);setTimeout(()=>potButtons(ov),0);mealStart(DG);setMusic('dungeon');
- $('#dg-exit').onclick=()=>{if(DG.state!=='play')return;if(DG.en.length&&!DG.doorOpen){toast('⚠️ Aún quedan bichos: si sales pierdes la mitad del botín. Toca Salir otra vez para confirmar');DG.exitConfirm=(DG.exitConfirm||0)+1;if(DG.exitConfirm<2)return;endRun('flee')}else endRun('exit')};
+ $('#dg-exit').onclick=()=>{if(DG.state!=='play')return;if(DG.en.length&&!DG.doorOpen){toast((typeof novFirst==='function'&&novFirst(DG.D))?'💪 ¡No te rindas! En tu primera vez la Rata Reina es más débil y tienes poción extra. Toca Salir otra vez si de verdad quieres salir':'⚠️ Aún quedan bichos: si sales pierdes la mitad del botín. Toca Salir otra vez para confirmar');DG.exitConfirm=(DG.exitConfirm||0)+1;if(DG.exitConfirm<2)return;endRun('flee')}else endRun('exit')};
  DG.kd=e=>{const k=e.key.toLowerCase();DG.keys[k]=1;if(k==='1'||k==='2'||k==='3')castPow(+k-1);if(k===' '||k==='j')DG.atk=true;if(k==='shift'||k==='k')dash()};DG.ku=e=>{const k=e.key.toLowerCase();DG.keys[k]=0;if(k===' '||k==='j')DG.atk=false};
  addEventListener('keydown',DG.kd);addEventListener('keyup',DG.ku);
  spawnRoom();requestAnimationFrame(dgLoop)}
