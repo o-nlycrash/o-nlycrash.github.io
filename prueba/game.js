@@ -11913,6 +11913,7 @@ function clsCast(){const d=DG;if(!d||d.state!=='play')return;const c=myCls();if(
 addEventListener('keydown',e=>{if(e.key==='4'&&DG&&DG.state==='play')clsCast()});
 // elegir / ver tu clase
 const clsChangeCost=()=>lvC(1000);
+const CLSMIN=5;
 function openClass(first){const c=myCls(),X=x3(),lv=rp().lvl|0,wait=Math.max(0,(X.clt|0)+7*864e5-Date.now());
  const card=(k)=>{const C=CLS[k],m=C.m,pct=v=>(v>0?'+':'')+Math.round(v*100)+'%';
   return '<div class="rk" style="border:2px solid '+(k===c?C.col:'rgba(255,255,255,.12)')+'"><b style="font-size:16px">'+C.ic+' '+C.n+'</b> <span class="soft" style="font-size:12px">'+C.rol+'</span>'
@@ -11932,11 +11933,11 @@ function openClass(first){const c=myCls(),X=x3(),lv=rp().lvl|0,wait=Math.max(0,(
   if(wait){toast('Podrás cambiar de clase en '+Math.ceil(wait/864e5)+' días');return}
   buy.sp='clase';const ok=await buy(clsChangeCost(),set,CLS[k].ic+' Cambiar a '+CLS[k].n);if(ok){scheduleSave();openClass()}})}
 // la primera vez: la misión "El Vacío te pide un rol" (en cuanto no haya otra ventana abierta)
-setInterval(()=>{try{if(!registered||!S.name||DG||myCls()||openClass.shown)return;if(typeof M!=='undefined'&&M.classList.contains('on'))return;openClass.shown=1;openClass(true)}catch(_){}},5000);
+setInterval(()=>{try{if(!registered||!S.name||DG||myCls()||openClass.shown||(rp().lvl|0)<CLSMIN||(typeof tutOn==='function'&&tutOn()))return;if(typeof M!=='undefined'&&M.classList.contains('on'))return;openClass.shown=1;openClass(true)}catch(_){}},5000);
 // botón en Más → Yo
 {const _omC=openMore;openMore=function(){const r=_omC.apply(this,arguments);try{const ref=document.querySelector('#more [data-k="raza"]');if(ref&&!document.querySelector('#more [data-k="clase"]')){const b=ref.cloneNode(true);b.dataset.k='clase';b.innerHTML=b.innerHTML.replace(/🧬/,'⚔️').replace(/Mi raza/,'Mi clase');b.onclick=e=>{e.preventDefault();e.stopPropagation();openClass()};ref.after(b)}}catch(_){}return r}}
-setTimeout(()=>NEWS.unshift(['2026-12-04','⚔️ PRUEBA: Clases',['6 clases: Tanque, Asesino, Luchador, Arquero, Sanador y Hechicero. Cada una cambia tu vida, daño y defensa, y te da habilidades propias (botón 4).','Se elige en Más → Yo → Mi clase. La primera vez es gratis.']]),0);
-{const _geCl=guideExtra;guideExtra=function(tab,R,lootN){let h=_geCl(tab,R,lootN);try{if(tab==='inicio'||tab==='armas')h+=R('⚔️','Clases','Elige una de 6 clases (Más → Yo → Mi clase): Tanque, Asesino, Luchador, Arquero, Sanador o Hechicero. Cambia tu vida, daño y defensa; con las armas de tu clase pegas +5%; si tu bicho compañero es de un elemento afín ganas un bono extra. Cada clase tiene 3 habilidades (nivel 1, 30 y 55): eliges cuál usar con el botón 4. La primera elección es gratis; cambiar después cuesta monedas y esperas 7 días.')}catch(_){}return h}}
+setTimeout(()=>NEWS.unshift(['2026-12-04','⚔️ PRUEBA: Clases',['6 clases: Tanque, Asesino, Luchador, Arquero, Sanador y Hechicero. Cada una cambia tu vida, daño y defensa, y te da habilidades propias (botón 4).','Se elige desde nivel 5 en Más → Yo → Mi clase (te lo pide El Vacío al llegar). La primera vez es gratis.']]),0);
+{const _geCl=guideExtra;guideExtra=function(tab,R,lootN){let h=_geCl(tab,R,lootN);try{if(tab==='inicio'||tab==='armas')h+=R('⚔️','Clases','Desde nivel 5, elige una de 6 clases (Más → Yo → Mi clase): Tanque, Asesino, Luchador, Arquero, Sanador o Hechicero. Cambia tu vida, daño y defensa; con las armas de tu clase pegas +5%; si tu bicho compañero es de un elemento afín ganas un bono extra. Cada clase tiene 3 habilidades (nivel 1, 30 y 55): eliges cuál usar con el botón 4. La primera elección es gratis; cambiar después cuesta monedas y esperas 7 días.')}catch(_){}return h}}
 
 // ---------- v246b: armas de clase (solo tu clase puede comprarlas y sacarles todo el daño) ----------
 // [clave, nombre, precio, recarga, alcance, color, tipo, especial, elemento, efecto, nivel, clase]
@@ -12001,3 +12002,5 @@ const aimBtn=(b,key,fn)=>{const nb=b.cloneNode(true);b.replaceWith(nb);let st=nu
  d.en.forEach(e=>{if(e.hp<=0||e.sl||e._htg)return;let b=null,bd=650;T.forEach(o=>{const q=Math.hypot(e.x-o.x,e.y-o.y);if(q<bd&&!(d.path&&wallBetween({x:e.x,y:e.y+10},o))){bd=q;b=o}});if(b)e.tg=b})}catch(_){}return r}}
 setTimeout(()=>{try{NEWS[0][2].push('Apunta los poderes: tócalo para que apunte solo, o mantenlo y desliza para apuntar tú (desliza de vuelta al botón para cancelar).','Provocar del Tanque: en cooperativo y en la raid, los monstruos cercanos lo siguen 6 s.')}catch(_){}},0);
 {const _geA=guideExtra;guideExtra=function(tab,R,lootN){let h=_geA(tab,R,lootN);try{if(tab==='inicio')h+=R('🎯','Apuntar poderes','Toca un poder para que apunte solo. Para apuntar tú: mantenlo apretado y desliza hacia donde quieras lanzarlo; suelta para lanzarlo. Si te arrepientes, desliza de vuelta al botón. Sirve en los poderes de objetivo (Meteoros, Cadena, Bola de fuego, Disparo perforante, etc.).')}catch(_){}return h}}
+// v246e: la clase se elige desde nivel 5 (para no abrumar al nuevo en el tutorial)
+{const _ocM=openClass;openClass=function(first){try{if(!myCls()&&(rp().lvl|0)<CLSMIN){open('<span class="tag">⚔️ MI CLASE</span><h2 style="margin-top:8px;text-align:center">Se abre en nivel '+CLSMIN+'</h2><p style="text-align:center">Al llegar a nivel '+CLSMIN+', El Vacío te pedirá elegir tu rol: Tanque, Asesino, Luchador, Arquero, Sanador o Hechicero. Cada uno tiene su habilidad (botón 4) y sus armas.</p><p class="soft" style="text-align:center">Vas en nivel '+(rp().lvl|0)+'.</p>');return}}catch(_){}return _ocM.apply(this,arguments)}}
