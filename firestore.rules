@@ -251,8 +251,20 @@ service cloud.firestore {
         && nr.weap in nr.weaps && nr.armr in nr.armrs && nr.get('eq', []).size() <= 3
         && (!('loot' in ak) || (n.loot is map && n.loot.size() <= 400));
     }
+    // comprar 1 arma/armadura/habilidad con monedas en cuentas grandes (camino corto: no se pasa del límite de Firebase)
+    function rpgBuyQuickOk(n, o, nr, orr, ak) {
+      return ak.hasOnly(['rpg','loot','coins','updated']) && 'rpg' in ak
+        && (!('coins' in ak) || (n.coins is int && n.coins >= 0 && n.coins < o.coins))
+        && nr.weaps.size() + nr.armrs.size() + nr.get('sk', []).size() == orr.weaps.size() + orr.armrs.size() + orr.get('sk', []).size() + 1
+        && nr.lvl == orr.lvl && nr.xp >= 0
+        && nr.sp >= 0 && nr.fue >= 0 && nr.vel >= 0 && nr.def >= 0 && nr.vid >= 0 && nr.get('sue', 0) >= 0 && nr.get('rec', 0) >= 0
+        && nr.fue + nr.vel + nr.def + nr.vid + nr.get('sue', 0) + nr.get('rec', 0) + nr.sp <= (nr.lvl - 1) * 3
+        && nr.weap in nr.weaps && nr.armr in nr.armrs && nr.get('eq', []).size() <= 3
+        && (!('loot' in ak) || (n.loot is map && n.loot.size() <= 400))
+        && rpgBuyOk(nr, orr, o.coins - n.coins, n.get('prem', []), n.get('loot', {}), o.get('loot', {}), n.get('pxp', 0));
+    }
     function quickOk(n, o, nr, orr, ak) {
-      return rpgQuickOk(n, o, nr, orr, ak)
+      return rpgQuickOk(n, o, nr, orr, ak) || rpgBuyQuickOk(n, o, nr, orr, ak)
         || (ak.hasOnly(['coins','cday','cearn','cov','crew','paidSeen','updated']) && economyOk(n, o, nr, nr, ak))
         || passGearOk(n, o, nr, orr, ak)
         || (ak.hasOnly(['coins','cp','cpo','updated']) && compBuyOk(n, o, ak))
