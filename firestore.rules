@@ -241,7 +241,9 @@ service cloud.firestore {
     // camino corto: solo cambia el personaje (XP, nivel, puntos, anillos, equipo puesto) y/o el botín, sin comprar nada.
     // Mismas revisiones que el camino largo, pero sin pasar por todo (con muchos anillos se pasaba del límite de 1,000)
     function rpgQuickOk(n, o, nr, orr, ak) {
-      return ak.hasOnly(['rpg','loot','updated']) && 'rpg' in ak
+      return ak.hasOnly(['rpg','loot','coins','updated']) && 'rpg' in ak
+        // forjar anillos o mejorar con monedas: las monedas solo pueden bajar
+        && (!('coins' in ak) || (n.coins is int && n.coins >= 0 && n.coins < o.coins))
         && nr.weaps == orr.weaps && nr.armrs == orr.armrs && nr.get('sk', []) == orr.get('sk', [])
         && nr.lvl >= orr.lvl && nr.lvl - orr.lvl <= 40 && nr.lvl <= 200 && nr.xp >= 0
         && nr.sp >= 0 && nr.fue >= 0 && nr.vel >= 0 && nr.def >= 0 && nr.vid >= 0 && nr.get('sue', 0) >= 0 && nr.get('rec', 0) >= 0
