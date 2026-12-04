@@ -2019,6 +2019,7 @@ const TIT_X={leyenda1:'BvNUts2DVtZlHc2tBfFDSrNNlDi1'};
 ACH.push(['leyenda1','Primer Leyenda','Regalo de @o_nlycrash al jugador que más le metió en el día 1',s=>uid===TIT_X.leyenda1,'🏆 Primer Leyenda']);
 const achDone=()=>ACH.filter(a=>{try{return a[3](Object.assign({st:{}},S))}catch(e){return false}});
 let achSeen=null;function achCheck(){const d=achDone().map(a=>a[0]);if(!achSeen){achSeen=new Set(d);return}d.forEach(id=>{if(!achSeen.has(id)){achSeen.add(id);const a=ACH.find(x=>x[0]===id);toast('🏆 Logro: '+a[1]+' · nuevo título');coin()}})}
+function libTit(w){const W=String(w.n||'').replace(/^(el|la|los|las)\s+/i,'').split(' ');let o=W[0]||'';if(W[1]&&!/^(de|del|la|los|las|el)$/i.test(W[1]))o+=' '+W[1];return (w.ic?w.ic+' ':'')+'Libertador '+o}
 const titleOf=id=>{const a=ACH.find(x=>x[0]===id);return a?a[4]:''};
 
 /* ======================= FUNDADORES (primeros 50) ======================= */
@@ -4819,7 +4820,7 @@ ARCS.vacio={n:'El Vacío',ic:'🌀',npc:'hosias',main:1,tit:'s_vac',ch:[
  {lvl:34,talk:['Hosias aquí. Ya lo entendí todo.','El Vacío nace cuando un lugar se queda solo y la gente lo olvida. El Vecino 0 se quedó solo… y se volvió el Vacío.','Por eso esta ciudad está llena de vecinos: mientras ustedes jueguen aquí, el Vacío no puede entrar.','Falta la Isla Pirata. Después, el Corazón del Vacío.'],obj:{t:'world',w:'isla',txt:'Libera la Isla Pirata'},end:['El Capitán recuperó su sombra y señaló al horizonte: un remolino morado. El Corazón del Vacío.'],xp:800,c:800},
  {lvl:45,talk:['Es la última pelea. El Vecino 0 te espera en el Corazón del Vacío.','No lo odies. Solo estaba solo.','Ve… y regresa. La ciudad te necesita.'],obj:{t:'world',w:'corazon',txt:'Entra al Corazón del Vacío y enfrenta al Vecino 0'},end:['El Vecino 0 dejó de pelear. Miró la ciudad a lo lejos, llena de luces y de gente.','“Nunca pensé que alguien vendría por mí.”','El Vacío se apagó. Y en el registro de la ciudad, el Vecino 0 por fin tiene un nombre: el tuyo, junto al suyo.','Gracias por salvar Ciudad OnlyCrash. 💜'],xp:1000,c:1500,twist:1}]};
 ARCK.unshift('vacio');
-ACH.push(['s_vac','Salvador de la ciudad','Termina la historia de El Vacío',s=>arcDone('vacio'),'Salvador'],...WORLDS.map(w=>['w_'+w.id,'Libertador: '+w.n,'Sella el portal del '+w.n,s=>wdDone(w.id),'Libertador']));
+ACH.push(['s_vac','Salvador de la ciudad','Termina la historia de El Vacío',s=>arcDone('vacio'),'Salvador'],...WORLDS.map(w=>['w_'+w.id,'Libertador: '+w.n,'Sella el portal del '+w.n,s=>wdDone(w.id),libTit(w)]));
 // ---------- Portal del Vacío en la plaza ----------
 const PORTAL={x:0,y:0,set:0};
 function ptPos(){if(!PORTAL.set){let x=CX-170,y=CY-110;if(!okPos(x,y)){const p=freeNear(x,y,150);x=p[0];y=p[1]}PORTAL.x=x;PORTAL.y=y;PORTAL.set=1}return PORTAL}
@@ -7333,7 +7334,7 @@ ARCS.islasan={n:'La Isla del Sanatorio',ic:'🏝️',npc:'fofo',tit:'s_isla',ch:
 ARCK.push('islasan');
 ACH.push(['s_c2','Leyenda de la temporada','Termina la historia La Estrella Robada',s=>arcDone('cap2'),'👑 Leyenda de la temporada'],
  ['s_isla','Guardián de la isla','Termina la historia de la Isla del Sanatorio',s=>arcDone('islasan'),'🏝️ Guardián de la isla'],
- ...C2W.map(w=>['w_'+w.id,'Libertador: '+w.n,'Libera '+w.n,s=>wdDone(w.id),'Libertador']));
+ ...C2W.map(w=>['w_'+w.id,'Libertador: '+w.n,'Libera '+w.n,s=>wdDone(w.id),libTit(w)]));
 {const _cn=chNeed;chNeed=function(a,i){if(PRV()&&(a==='cap2'||a==='islasan'))return '';const r=_cn(a,i);if(r)return r;const C=ARCS[a]&&ARCS[a].ch[i];if(!C)return r;
  if(C.dlc&&!islaOK())return 'Necesitas la expansión Turno de Noche';
  if(C.wk&&c2Week()<C.wk){const d=Math.max(1,Math.ceil((c2WeekAt(C.wk)-Date.now())/864e5));return 'Se abre en '+d+(d===1?' día':' días')}return ''}}
@@ -11184,7 +11185,7 @@ ARCS.cap3={n:'El Mar de los Olvidados',ic:'🌊',npc:'hosias',main:1,tit:'s_c3',
   obj:{t:'world',w:'olvido',txt:'Derrota a El Olvido en el Ojo del Mar'},end:['…El Olvido se deshizo en millones de recuerdos. Cayeron como lluvia sobre la ciudad.','La gente empezó a decir nombres que tenía años sin decir: abuelas, amigos, mascotas.','Y en la arena, escrito con conchas: “Gracias. Ya me acordé de mí. — V0”.','🏆 ¡Terminaste el Capítulo 3! Eres de los vecinos más fuertes de la ciudad.'],xp:5000,c:2500}]};
 ARCK.push('cap3');
 {const _cn=chNeed;chNeed=function(a,i){if(a==='cap3'){const C=ARCS.cap3.ch[i];if(!C)return 'fin';if(PRV()||c3T())return '';if(i===0&&styI('cap2')<10)return 'Termina antes La Estrella Robada (vence a la Reina del Vacío)';if(!c3Date())return c3Left()}return _cn.apply(this,arguments)}}
-ACH.push(['s_c3','Héroe del mar','Termina el Capítulo 3: El Mar de los Olvidados',s=>arcDone('cap3'),'🌊 Héroe del mar'],...C3W.map(w=>['w_'+w.id,'Libertador: '+w.n,'Libera '+w.n,s=>wdDone(w.id),'Libertador']));
+ACH.push(['s_c3','Héroe del mar','Termina el Capítulo 3: El Mar de los Olvidados',s=>arcDone('cap3'),'🌊 Héroe del mar'],...C3W.map(w=>['w_'+w.id,'Libertador: '+w.n,'Libera '+w.n,s=>wdDone(w.id),libTit(w)]));
 // 🌊 el mar se visita desde la parada del camión
 const marOpen=()=>PRV()||c3T()||rp().lvl>=76||(c3Date()&&cap3Pos()>=2);
 function openMar(){if(!marOpen()){toast('🔒 El Mar de los Olvidados se abre con el Capítulo 3 ('+(c3Date()?'nivel 74 y avanza la historia con Hosias':'1 de enero')+')');return}
@@ -11713,3 +11714,5 @@ function houseTools(){const el=$('#hctl');if(!el)return;const mine=houseOwner===
 {const _hc3=houseControls;houseControls=function(){const r=_hc3.apply(this,arguments);try{houseTools()}catch(e){console.warn(e)}return r}}
 {const _vc3=visitControls;visitControls=function(){const r=_vc3.apply(this,arguments);try{houseTools()}catch(e){console.warn(e)}return r}}
 setTimeout(()=>NEWS.unshift(['2026-12-04','🏠 Casa más bonita',['😴 Ahora sí te acuestas en la cama con cobija, te sientas de verdad en sillas, sillones, sofás y trono, meditas flotando en la alfombra y te metes al jacuzzi o la tina y puedes nadar ahí adentro.','🍕 Comer, tomar café, ver la tele, leer, jugar, tocar el piano, regar y calentarte en la chimenea tienen su propia animación.','🎧 Poner música en la mesa de DJ o el tocadiscos pone música de fiesta para todos los que estén en la casa, con varios pasos de baile.','💡 Luces: alta, media, baja o apagada; lámparas, chimenea, neón, tele y pecera iluminan el cuarto.','🎱 Billar de verdad: 15 bolas numeradas, lisas y rayadas, bola 8, modo de 1 jugador o 2 por turnos.','🧹 Los botones de la casa ahora son una barra de íconos; lo de decorar sale en 🛠️ Decorar.']]),5);
+// títulos con el mismo nombre ahora son distintos
+[['b25','💀 Cazajefes'],['tr6','🐛 Campeón bicho'],['s_all','🏙️ Leyenda de la ciudad']].forEach(([id,t])=>{const a=ACH.find(x=>x[0]===id);if(a)a[4]=t});
