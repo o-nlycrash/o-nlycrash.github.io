@@ -12034,3 +12034,7 @@ const coinTxt=n=>{n=Math.floor(n||0);if(n<100000)return n.toLocaleString('es-MX'
 {const _bcP=buildCreator;buildCreator=function(){const r=_bcP.apply(this,arguments);try{if(registered)return r;const n=$('#nick'),rb=$('#nk-r'),sc=$('#s-create');
  if(n&&rb&&sc&&!sc.dataset.pf&&!n.value.trim()){sc.dataset.pf=1;rb.click();n.addEventListener('focus',()=>{try{n.select()}catch(_){}},{once:true});
   const w=$('#nwarn');if(w)w.textContent='Te dejamos un apodo de ejemplo: úsalo o escribe el tuyo (no uses tu nombre real). El apodo no se cambia después; el look sí.'}}catch(_){}return r}}
+
+// ---------- v248: enlace de streamer (?ref=nombre): al crear tu personaje queda anotado de dónde llegaste, para medir cada promoción ----------
+setInterval(()=>{try{if(!registered||!S||!S.pg)return;let rf='';try{rf=localStorage.getItem('oc_ref')||''}catch(_){}if(!rf)return;const g=PG(),x=g.x3||{};if(x.ref)return;
+ g.x3=Object.assign({},x,{ref:rf.slice(0,20),reft:Math.floor(Date.now()/1000)});scheduleSave()}catch(_){}},6000);

@@ -207,6 +207,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)sync
 var T0=Date.now(),V=location.pathname.indexOf('/prueba')>=0?'p':'o',RID=Math.random().toString(36).slice(2,10)+T0.toString(36),NEW=false;
 try{NEW=!localStorage.getItem('oc_fv')}catch(e){}
 var OC=window.__oc={t0:T0,ready:false,want:null};
+try{var rf=(new URLSearchParams(location.search).get('ref')||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20);if(rf&&!localStorage.getItem('oc_ref'))localStorage.setItem('oc_ref',rf)}catch(e){}
 function bc(s,ms){try{var f={s:{stringValue:s},v:{stringValue:V}};if(ms!=null)f.ms={integerValue:String(Math.max(0,Math.min(599999,Math.round(ms))))};
  fetch('https://firestore.googleapis.com/v1/projects/ciudad-onlycrash/databases/(default)/documents/visitas?documentId='+RID+s,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f}),keepalive:true}).catch(function(){})}catch(e){}}
 OC.bc=bc;bc(NEW?'nw':'rt');
@@ -221,6 +222,6 @@ var chk=setInterval(function(){var L=document.getElementById('load');if(!L)retur
  if(OC.want){var c=document.getElementById('b-cont'),t=(c&&c.offsetParent)?c:document.getElementById(OC.want);if(t&&t.offsetParent)setTimeout(function(){t.click()},30)}},150);
 }catch(e){}})();
 </script>
-<script type="module" src="game.js?v=p1796397360"></script>
+<script type="module" src="game.js?v=p1796400022"></script>
 </body>
 </html>
