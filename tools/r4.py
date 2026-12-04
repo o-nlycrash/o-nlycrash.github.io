@@ -1,5 +1,5 @@
 # diagnóstico temporal: quién tuvo guardados del personaje rechazados (últimas horas)
-import json, subprocess, urllib.request, collections
+import json, subprocess, sys, urllib.request, collections
 P = "ciudad-onlycrash"
 TOK = subprocess.check_output(["gcloud", "auth", "print-access-token"]).decode().strip()
 H = {"Authorization": "Bearer " + TOK, "Content-Type": "application/json", "X-Goog-User-Project": P}
@@ -12,9 +12,9 @@ for r in rows:
     if not d: continue
     f = {a: next(iter(v.values()), "") for a, v in d["fields"].items()}
     t = str(f.get("t", ""))
-    if t < "2026-12-03T00": continue
+    if t < (sys.argv[1] if len(sys.argv) > 1 else "2026-12-03T00"): continue
     txt = str(f.get("txt", ""))
-    if "permission-denied" not in txt or f.get("tipo") not in ("guardado2", "compra"): continue
+    if f.get("tipo") not in ("guardado2", "compra", "auto", "error"): continue
     c = C[f.get("n", "?")]; c[0] += 1; c[1] = c[1] or t; c[2] = t; c[3].add(f.get("tipo") + ":" + txt[:40])
 for n, c in sorted(C.items(), key=lambda x: -x[1][0])[:30]:
     print(n, c[0], "| primero", c[2][5:16], "| último", c[1][5:16], "|", "; ".join(sorted(c[3]))[:150])
