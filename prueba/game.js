@@ -1227,7 +1227,7 @@ function killEnemy(e){const E=EN[e.k];DG.kills++;if(E.boss)DG.bossK++;if(E.split
  for(let i=0;i<(E.boss?36:14);i++){const a=Math.random()*6.28,sp=150+Math.random()*(E.boss?520:320);DG.fx.push({x:e.x,y:e.y-e.r*.3,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,col:i%3?E.col:'#ffffff'})}DG.fx.push({ring:1,x:e.x,y:e.y,t:0,col:E.boss?'#ffc94d':'rgba(255,255,255,.8)'});
  if(E.boss){DG.hs=.32;DG.shake=16;DG.flash=.5;snd(90,.5,'sawtooth',.08);setTimeout(()=>snd(660,.25),250)}
  const c=DG.D.coins;DG.drops.push({x:e.x,y:e.y,k:'coin',v:Math.round((c[0]+Math.random()*(c[1]-c[0]))*(E.boss?12:1)*(1+.4*jobPerk('ladron'))*(1+bBon('coin')))});
- E.drop.forEach(([k,p])=>{if(Math.random()<p*(DG.luck?1.5:1)*(blessOn()?1.25:1)*(1+.015*(rp().sue|0)))DG.drops.push({x:e.x+(Math.random()-.5)*40,y:e.y+(Math.random()-.5)*40,k})});hardDrops(e);{const gr=E.boss?.35:.03;if(Math.random()<gr)DG.drops.push({x:e.x+20,y:e.y,k:'golosina'});if(E.boss&&Math.random()<.08)DG.drops.push({x:e.x-20,y:e.y,k:'golosina_x'})}}
+ E.drop.forEach(([k,p])=>{if(Math.random()<p*(DG.luck?1.5:1)*(vbOn()?1.25:1)*(1+.015*(rp().sue|0)))DG.drops.push({x:e.x+(Math.random()-.5)*40,y:e.y+(Math.random()-.5)*40,k})});hardDrops(e);{const gr=E.boss?.35:.03;if(Math.random()<gr)DG.drops.push({x:e.x+20,y:e.y,k:'golosina'});if(E.boss&&Math.random()<.08)DG.drops.push({x:e.x-20,y:e.y,k:'golosina_x'})}}
 function swing(){const d=DG,p=d.p,st=d.st;if(d.pb){pbFire();return}if(p.cd>0)return;if(d.gt&&gatherSwing())return;p.cd=st.cd;p.swing=.18;
  // apunta al enemigo más cercano que se pueda ver (no a uno dormido detrás de una pared)
  let tgt=null,best=1e9;d.en.forEach(e=>{if(e.hp<=0)return;const dd=Math.hypot(e.x-p.x,e.y-p.y);if(dd>=best)return;if(d.path&&(e.sl&&dd>260||wallBetween(p,e)))return;best=dd;tgt=e});
@@ -11819,9 +11819,9 @@ function ctGift(p,back){if(!isMe())return;const opt=(o,f)=>Object.entries(o).fil
 const CFR=[[0,[['hueso',5],['ecto',2],['veneno',4],['gema',1],['cristal',2],['p_vida',2],['p_suerte',1]]],
  [25,[['gema',2],['esencia',2],['cristal',3],['diente',1],['nucleo',1],['diamante',1],['p_suerte',2]]],
  [60,[['esencia_x',1],['fragmento',1],['gema',4],['mithril',1],['obsidiana',2],['p_suerte',2]]]];
-const cofreCost=()=>lvC(300),blessCost=()=>lvC(500),BLESS_MS=36e5;
-function blessOn(){try{return (x3().bend|0)>Date.now()}catch(_){return false}}
-function blessLeft(){try{return Math.max(0,(x3().bend|0)-Date.now())}catch(_){return 0}}
+const cofreCost=()=>lvC(300),vbCost=()=>lvC(500),VB_MS=36e5;
+function vbOn(){try{return (x3().bend|0)>Date.now()}catch(_){return false}}
+function vbLeft(){try{return Math.max(0,(x3().bend|0)-Date.now())}catch(_){return 0}}
 function cofreRoll(){const lv=rp().lvl|0,T=CFR.filter(t=>lv>=t[0]).pop()[1],got={};
  for(let i=0;i<3;i++){const[k,n]=T[Math.floor(Math.random()*T.length)];if(LOOT[k])got[k]=(got[k]|0)+n}
  if(lv>=60&&Math.random()<.05&&LOOT.escama)got.escama=(got.escama|0)+1;if(lv>=60&&Math.random()<.01&&LOOT.ojo)got.ojo=(got.ojo|0)+1;
@@ -11836,10 +11836,10 @@ async function cofreOpen(btn){const price=cofreCost();if(S.coins<price){toast('T
  try{if(d&&d.state==='end'&&why==='win'&&(d.bossK|0)>0&&!d.D.duel&&!d.D.gather&&!d.pb&&(rp().lvl|0)>=10&&registered){const l=d.ov.querySelector('#er-l');if(l){const b=document.createElement('button');b.className='btn alt';b.style.cssText='width:100%;margin-top:8px;border:1px solid rgba(255,201,77,.6)';
   b.innerHTML='🎁 Abrir el cofre dorado del jefe · '+cofreCost().toLocaleString('es-MX')+' 🪙';b.onclick=()=>cofreOpen(b);l.after(b)}}}catch(_){}return r}}
 // Bendición del Vacío: 1 hora con +10% de daño y +25% de botín (se compra en la Botica)
-{const _mb=mealB;mealB=function(){const o=_mb.apply(this,arguments);try{if(o&&blessOn())o.dmg=(o.dmg||0)+.1}catch(_){}return o}}
-{const _ob=openBotica;openBotica=function(from){const r=_ob.apply(this,arguments);try{const h=document.querySelector('#modal h2');if(!h)return r;const lv=rp().lvl|0,on=blessOn(),c=blessCost(),d=document.createElement('div');d.className='rk';d.style.border='1px solid rgba(179,123,255,.6)';
-  d.innerHTML='<b>✨ Bendición del Vacío</b><div class="soft" style="font-size:12.5px">Durante 1 hora: +10% de daño y +25% de botín en mazmorras. Desde nivel 10.</div>'+(on?'<div style="font-size:13px;margin-top:4px">Activa: quedan <b>'+Math.ceil(blessLeft()/6e4)+' min</b></div>':'')
+{const _mb=mealB;mealB=function(){const o=_mb.apply(this,arguments);try{if(o&&vbOn())o.dmg=(o.dmg||0)+.1}catch(_){}return o}}
+{const _ob=openBotica;openBotica=function(from){const r=_ob.apply(this,arguments);try{const h=document.querySelector('#modal h2');if(!h)return r;const lv=rp().lvl|0,on=vbOn(),c=vbCost(),d=document.createElement('div');d.className='rk';d.style.border='1px solid rgba(179,123,255,.6)';
+  d.innerHTML='<b>✨ Bendición del Vacío</b><div class="soft" style="font-size:12.5px">Durante 1 hora: +10% de daño y +25% de botín en mazmorras. Desde nivel 10.</div>'+(on?'<div style="font-size:13px;margin-top:4px">Activa: quedan <b>'+Math.ceil(vbLeft()/6e4)+' min</b></div>':'')
    +(lv<10?'<div class="soft" style="font-size:12px">🔒 Nivel 10</div>':'<button class="btn" id="bl-buy" style="width:100%;margin-top:6px"'+(S.coins<c?' disabled':'')+'>'+(on?'Sumar 1 hora':'Activar')+' · '+c.toLocaleString('es-MX')+' 🪙</button>');
-  h.after(d);const b=$('#bl-buy');if(b)b.onclick=async()=>{b.disabled=true;buy.sp='bend';const ok=await buy(blessCost(),()=>{const g=PG();const X=Object.assign({},g.x3||{});X.bend=Math.max(Date.now(),X.bend|0)+BLESS_MS;g.x3=X},'✨ ¡Bendición del Vacío activa por 1 hora!');if(ok){scheduleSave();openBotica(from)}else b.disabled=false}}catch(_){}return r}}
+  h.after(d);const b=$('#bl-buy');if(b)b.onclick=async()=>{b.disabled=true;buy.sp='bend';const ok=await buy(vbCost(),()=>{const g=PG();const X=Object.assign({},g.x3||{});X.bend=Math.max(Date.now(),X.bend|0)+VB_MS;g.x3=X},'✨ ¡Bendición del Vacío activa por 1 hora!');if(ok){scheduleSave();openBotica(from)}else b.disabled=false}}catch(_){}return r}}
 setTimeout(()=>NEWS.unshift(['2026-12-05','🎁 Cofre dorado y ✨ Bendición del Vacío',['Al vencer a un jefe (nivel 10+) puedes abrir su cofre dorado con monedas: materiales, pociones y a veces un anillo.','En la Botica: Bendición del Vacío, 1 hora con +10% de daño y +25% de botín.']]),0);
 {const _geS=guideExtra;guideExtra=function(tab,R,lootN){let h=_geS(tab,R,lootN);try{if(tab==='inicio'||tab==='monedas'||tab==='armas')h+=R('🎁','Cofre dorado del jefe','Desde nivel 10, al ganar una mazmorra con jefe te sale el botón para abrir su cofre dorado con monedas. Trae materiales de tu nivel, pociones y a veces un anillo.')+R('✨','Bendición del Vacío','Se compra en la Botica: 1 hora con +10% de daño y +25% de botín en mazmorras. El precio sube con tu nivel.')}catch(_){}return h}}
