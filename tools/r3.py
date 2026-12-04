@@ -58,6 +58,11 @@ cases = []
 N = json.loads(json.dumps(O)); r = N["rpg"]; r["re"] = list(reversed(r.get("re", []))); cases.append(mk("anillos_swap", N))
 N = json.loads(json.dumps(O)); N["rpg"]["w2"] = N["rpg"].get("weap"); cases.append(mk("solo_w2", N))
 N = json.loads(json.dumps(O)); N["loot"] = dict(N.get("loot", {})); N["loot"]["madera"] = N["loot"].get("madera", 0) + 1; cases.append(mk("solo_loot", N))
+N = json.loads(json.dumps(O)); N["rpg"]["fue"] = N["rpg"]["fue"] + 50; c = mk("NEG_stats", N); c["expectation"] = "DENY"; cases.append(c)
+N = json.loads(json.dumps(O)); N["rpg"]["lvl"] = N["rpg"]["lvl"] + 41; c = mk("NEG_nivel", N); c["expectation"] = "DENY"; cases.append(c)
+N = json.loads(json.dumps(O)); N["rpg"]["weaps"] = N["rpg"]["weaps"] + ["c_eco"]; c = mk("NEG_arma_gratis", N); c["expectation"] = "DENY"; cases.append(c)
+N = json.loads(json.dumps(O)); N["rpg"]["weap"] = "c_eco"; c = mk("NEG_equipar_ajena", N); c["expectation"] = "DENY"; cases.append(c)
+N = json.loads(json.dumps(O)); N["rpg"]["lvl"] = N["rpg"]["lvl"] + 1; N["rpg"]["xp"] = 10; N["rpg"]["sp"] = 3; cases.append(mk("subir_nivel", N))
 NAMES=[c.pop("name") for c in cases]
 for c in cases: c["expressionReportLevel"] = "VISITED"
 r = call("https://firebaserules.googleapis.com/v1/projects/%s:test" % P, {"source": {"files": [{"name": "firestore.rules", "content": rules}]}, "testSuite": {"testCases": cases}})
