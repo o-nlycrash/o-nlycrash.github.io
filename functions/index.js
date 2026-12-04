@@ -405,7 +405,7 @@ exports.venderBicho = onCall({ region: "us-central1", maxInstances: 20 }, async 
     const ow = isArr(o.owned) ? o.owned : [], lvl = Math.min(60, ((o.rpg && o.rpg.lvl) | 0) || 1);
     const cap = Math.floor((2000 + 100 * lvl) * (10 + (ow.includes("capa") ? 1 : 0) + (ow.includes("diamante") ? 2 : 0)) / 10);
     const full = Math.max(0, Math.min(val, cap - cearn));
-    const over = val > full ? Math.max(0, Math.min(Math.round((val - full) * 0.2), 3000 - cov)) : 0;
+    const over = val > full ? Math.max(0, Math.min(Math.round((val - full) * 0.2), (day >= 20792 ? 1500 : 3000) - cov)) : 0;
     const paid = full + over;
     const set = { bichos: L.filter((x) => x !== b), coins: (o.coins | 0) + paid, cday, cearn: cearn + full, cov: cov + over, crew, nets };
     if (o.buddy === id) set.buddy = "";

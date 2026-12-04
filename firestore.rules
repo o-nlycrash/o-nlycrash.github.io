@@ -56,6 +56,7 @@ service cloud.firestore {
       return a is map && a.keys().hasOnly(['s','u','m'])
         && a.get('s', 0) <= b.get('s', 0) && a.get('u', 0) <= b.get('u', 0) && a.get('m', 0) <= b.get('m', 0);
     }
+    // v244: desde el día 20792 (5 dic): después del tope máx. 1,500 (antes 3,000) y premios máx. 4,000 (antes 8,000)
     function economyOk(n, o, nr, orr, ak) {
       let oday = o.get('cday', 0);
       let nday = n.get('cday', 0);
@@ -74,7 +75,7 @@ service cloud.firestore {
         && (nday == oday || (nday * 86400000 <= request.time.toMillis() && request.time.toMillis() < (nday + 2) * 86400000))
         && (!('paidSeen' in ak) || (seen is int && seen >= o.get('paidSeen', 0) && seen <= o.get('paid', 0)))
         && gain <= 600
-        && co is int && co >= oco && co <= 3000 && (!('crew' in ak) || (n.crew is int && n.crew >= (nday == oday ? o.get('crew', 0) : 0) && n.crew <= 8000)) && ne >= (nday == oday ? o.get('cearn', 0) : 0)
+        && co is int && co >= oco && co <= (nday >= 20792 ? 1500 : 3000) && (!('crew' in ak) || (n.crew is int && n.crew >= (nday == oday ? o.get('crew', 0) : 0) && n.crew <= (nday >= 20792 ? 4000 : 8000))) && ne >= (nday == oday ? o.get('cearn', 0) : 0)
         && earned >= 0 && spent >= 0
         && (ne <= 1580 || ne == (nday == oday ? o.get('cearn', 0) : 0) || capOk(ne, nr.lvl, n.owned))
         && ((gain >= 0 && !ak.hasAny(['owned','furn','pet','fam','pacc','veh','cp'])

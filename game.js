@@ -453,17 +453,18 @@ function dayRoll(){const d=DAYN();if((S.cday||0)<d){S.cday=d;S.cearn=0;S.cov=0;S
 function dailyCap(){const l=Math.min(rp().lvl,60);return Math.floor((2000+100*l)*(10+(has('capa')?1:0)+(has('diamante')?2:0))/10)}
 function earnLeft(){dayRoll();return Math.max(0,dailyCap()-(S.cearn||0))}
 // suma monedas ganadas jugando (con bonificación) sin pasar el tope del día; devuelve lo que sí se cobró
-const COVMAX=3000;// lo máximo que se gana al día después del tope (al 20%)
+// v244: desde el día 20792 (5 dic) se baja: después del tope 1,500 (antes 3,000) y premios hasta 4,000 (antes 8,000)
+const ECO2=20792;const covMax=()=>DAYN()>=ECO2?1500:3000;// lo máximo que se gana al día después del tope (al 20%)
 // suma monedas ganadas jugando: hasta el tope del día al 100%; después, al 20% (tope suave)
 // premios que se reclaman (pase, logros, misiones, regalos, historia…): tienen su propia bolsa diaria y no gastan el tope de lo que farmeas
-const REWMAX=8000;let REW=0;const rewMax=()=>{try{return Math.min(REWMAX,3000+100*Math.min(50,rp().lvl|0))}catch(_){return REWMAX}};const rewLeft=()=>{dayRoll();return Math.max(0,rewMax()-(S.crew||0))};
+const REWMAX=8000;let REW=0;const rewMax=()=>{try{const l=rp().lvl|0;return DAYN()>=ECO2?Math.min(4000,2000+50*Math.min(40,l)):Math.min(REWMAX,3000+100*Math.min(50,l))}catch(_){return DAYN()>=ECO2?4000:REWMAX}};const rewLeft=()=>{dayRoll();return Math.max(0,rewMax()-(S.crew||0))};
 function earnR(n,noMult){n=Math.round(n*(noMult?1:coinMult()));if(n<=0)return 0;const r=Math.min(n,rewLeft());S.crew=(S.crew||0)+r;S.coins+=r;return r+(n>r?earn(n-r,1):0)}
 function prizeR(n,why){n=earnR(n);hud();if(n){coin();toast('+'+n+' monedas · '+why)}else capToast();scheduleSave()}
 function earn(n,noMult){n=Math.round(n*(noMult?1:coinMult()*liveMul('co')));if(n<=0)return 0;const full=Math.max(0,Math.min(n,earnLeft()));let over=0;
  // (los guardados de más de 600 se suben en partes solos, así que aquí no se recorta nada)
- if(n>full){over=Math.max(0,Math.min(Math.round((n-full)*.2),COVMAX-(S.cov||0)));if(!S.capW||S.capW!==S.cday){S.capW=S.cday;setTimeout(()=>toast('🔓 Llegaste al tope de hoy: desde ahora ganas el 20% de las monedas hasta las 7 pm'),900)}}
+ if(n>full){over=Math.max(0,Math.min(Math.round((n-full)*.2),covMax()-(S.cov||0)));if(!S.capW||S.capW!==S.cday){S.capW=S.cday;setTimeout(()=>toast('🔓 Llegaste al tope de hoy: desde ahora ganas el 20% de las monedas hasta las 7 pm'),900)}}
  S.cearn=(S.cearn||0)+full;S.cov=(S.cov||0)+over;S.coins+=full+over;return full+over}
-const sellCap=()=>{const l=earnLeft();return l>0?Math.min(600,l):Math.min(3000,Math.max(0,(COVMAX-(S.cov||0))*5))};
+const sellCap=()=>{const l=earnLeft();return l>0?Math.min(600,l):Math.min(3000,Math.max(0,(covMax()-(S.cov||0))*5))};
 const capLine=()=>'<p class="soft" style="font-size:13px">Hoy ganaste <b>'+(dailyCap()-earnLeft()).toLocaleString('es-MX')+' / '+dailyCap().toLocaleString('es-MX')+'</b> monedas jugando'+((S.cov||0)?' + <b>'+S.cov.toLocaleString('es-MX')+'</b> después del tope (al 20%)':'')+'. '+(earnLeft()?'El tope sube con tu nivel.':'<b>Ya pasaste el tope:</b> lo que ganes ahora vale el 20%. Si puedes, guarda tu botín para venderlo mañana.')+' ⏳ Se reinicia en <b>'+hms((resetAt()-Date.now())/1000)+'</b> (a las '+usT(resetAt())+' hora de EE. UU.).'+'</p>';
 function capToast(){toast('🔒 Llegaste al tope de hoy. Se reinicia en '+hms((resetAt()-Date.now())/1000)+' · tu botín se guarda')}
 // todas las compras pasan por aquí: primero guarda lo pendiente y luego la compra sola (así lo piden las reglas)
@@ -6823,10 +6824,10 @@ setInterval(()=>{try{if(CHAT.open&&!(document.getElementById('ch-b')&&M.classLis
 NEWS.unshift(['2026-11-30','💬 Avisos del chat',['El botón 💬 vuelve a ponerse rojo con el número de mensajes nuevos (global y privados), aunque hayas cerrado el chat tocando afuera.']]);
 
 // ---------- v104: tocar tus monedas (arriba) muestra cuánto llevas hoy y cuánto falta para que se reinicie el tope ----------
-function openCoinsToday(){const cap=dailyCap(),got=Math.min(cap,cap-earnLeft()),ov=S.cov||0,pc=Math.round(got/cap*100),op=Math.round(ov/COVMAX*100);
+function openCoinsToday(){const cap=dailyCap(),got=Math.min(cap,cap-earnLeft()),ov=S.cov||0,pc=Math.round(got/cap*100),op=Math.round(ov/covMax()*100);
  open('<span class="tag">🪙 MONEDAS DE HOY</span><h2 style="margin-top:8px">'+S.coins.toLocaleString('es-MX')+' monedas</h2>'
   +'<div class="lbl">Ganado jugando hoy</div><div style="height:12px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden"><i style="display:block;height:100%;width:'+pc+'%;background:linear-gradient(90deg,#ffc94d,#ff9f3a)"></i></div><p style="margin:4px 0 8px;font-size:13px"><b>'+got.toLocaleString('es-MX')+' / '+cap.toLocaleString('es-MX')+'</b> (tope de tu nivel)</p>'
-  +'<div class="lbl">Después del tope (vale el 20%)</div><div style="height:10px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden"><i style="display:block;height:100%;width:'+op+'%;background:#b06bff"></i></div><p style="margin:4px 0 8px;font-size:13px"><b>'+ov.toLocaleString('es-MX')+' / '+COVMAX.toLocaleString('es-MX')+'</b></p>'
+  +'<div class="lbl">Después del tope (vale el 20%)</div><div style="height:10px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden"><i style="display:block;height:100%;width:'+op+'%;background:#b06bff"></i></div><p style="margin:4px 0 8px;font-size:13px"><b>'+ov.toLocaleString('es-MX')+' / '+covMax().toLocaleString('es-MX')+'</b></p>'
   +'<div class="lbl">🎁 Premios reclamados hoy (no gastan tu tope)</div><div style="height:10px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden"><i style="display:block;height:100%;width:'+Math.round((S.crew||0)/rewMax()*100)+'%;background:#5fe0b5"></i></div><p style="margin:4px 0 8px;font-size:13px"><b>'+(S.crew||0).toLocaleString('es-MX')+' / '+rewMax().toLocaleString('es-MX')+'</b> <span class="soft">pase, logros, misiones, historia y regalos</span></p>'+'<div style="text-align:center;margin:10px 0;padding:10px;border-radius:14px;background:rgba(255,201,77,.1)"><div style="font-size:12px;opacity:.8">⏳ El tope se reinicia en</div><div id="ct-t" style="font:900 26px Poppins">'+hms((resetAt()-Date.now())/1000)+'</div><div style="font-size:12px;opacity:.8">a las '+usT(resetAt())+' (hora de EE. UU.)</div></div>'
   +'<p class="soft" style="font-size:12px">Las monedas compradas con dinero real no cuentan para el tope. Tu botín no se pierde: si llegaste al tope, guárdalo y véndelo mañana.</p>');
  const tk=setInterval(()=>{const e=$('#ct-t');if(!e){clearInterval(tk);return}e.textContent=hms(Math.max(0,(resetAt()-Date.now())/1000))},1000)}
@@ -7069,7 +7070,7 @@ NEWS.unshift(['2026-12-01','📋 Botón de Misiones',['Abajo ahora está 📋 Mi
 NEWS.unshift(['2026-12-01','📱 Arreglo para iPhone',['Si instalaste el juego en la pantalla de inicio del iPhone, ahora en las mazmorras y el fútbol se ven los botones de arriba (Salir) sin que los tape la barra del reloj, y los botones de abajo ya no quedan pegados a la rayita de inicio.']]);
 NEWS.unshift(['2026-12-01','📱 Pantalla más estable',['En iPhone con el juego en pantalla de inicio, lo de arriba de la ciudad (monedas, XP, eventos, misión, mapa) ya no queda tapado por el reloj.','Los botones y bonos de la izquierda ya no parpadean ni brincan de lugar: la misión solo se hace transparente mientras caminas.']]);
 
-{const _ge6=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge6(tab,R,lootN);if(tab==='inicio')h+=R('🎁','Premios que no gastan tu tope','Los premios que reclamas (pase, logros, misiones del día y semanales, racha, historia, Mi progreso, mundos, torneo y regalos) tienen su propia bolsa de hasta 8,000 monedas al día y ya no llenan tu tope diario. El tope es solo para lo que farmeas (mazmorras, vender botín, trabajos, minijuegos).');return h}}
+{const _ge6=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge6(tab,R,lootN);if(tab==='inicio')h+=R('🎁','Premios que no gastan tu tope','Los premios que reclamas (pase, logros, misiones del día y semanales, racha, historia, Mi progreso, mundos, torneo y regalos) tienen su propia bolsa diaria (de 2,000 a 4,000 monedas según tu nivel) y ya no llenan tu tope diario. El tope es solo para lo que farmeas (mazmorras, vender botín, trabajos, minijuegos).');return h}}
 NEWS.unshift(['2026-12-01','🎁 Los premios ya no gastan tu tope',['Las monedas de premios que reclamas (pase, logros, misiones, racha, historia, Mi progreso, mundos, torneo y regalos) ya no llenan tu tope diario: tienen su propia bolsa de 8,000 al día.','El tope diario queda solo para lo que farmeas. Toca tus monedas arriba para ver las tres barras.']]);
 /* v126: historial de monedas (en este aparato) para saber en qué se ganan y se gastan */
 const CLOG=()=>{try{return JSON.parse(localStorage.getItem('oc_clog_'+uid)||'[]')}catch(e){return[]}};
@@ -11735,11 +11736,11 @@ function pzFree(it,skipMe){const S2=pzSlots(it);if(!S2.length)return null;const 
 const ALCMAX=1000;
 function alc(){const g=x3();if(!g.alc||typeof g.alc!=='object')g.alc={d:0,v:0};return g.alc}
 {const _ea=earn;earn=function(n,noMult){let nn=0;try{nn=Math.round(n*(noMult?1:coinMult()*liveMul('co')))}catch(_){}const got=_ea.apply(this,arguments);
- try{const lost=nn-got;if(lost>0&&(S.cov||0)>=COVMAX&&registered){const a=alc(),d=DAYN();if(!(a.v>0&&a.d<d)){a.d=d;const add=Math.min(ALCMAX-a.v,Math.max(1,Math.round(lost*.1)));if(add>0){a.v+=add;if(!alc.tip){alc.tip=1;setTimeout(()=>toast('🐷 Ya llenaste tus topes de hoy: lo que sigas ganando va un poquito a tu alcancía y lo cobras mañana'),1200)}}}}}catch(_){}return got}}
+ try{const lost=nn-got;if(lost>0&&(S.cov||0)>=covMax()&&registered){const a=alc(),d=DAYN();if(!(a.v>0&&a.d<d)){a.d=d;const add=Math.min(ALCMAX-a.v,Math.max(1,Math.round(lost*.1)));if(add>0){a.v+=add;if(!alc.tip){alc.tip=1;setTimeout(()=>toast('🐷 Ya llenaste tus topes de hoy: lo que sigas ganando va un poquito a tu alcancía y lo cobras mañana'),1200)}}}}}catch(_){}return got}}
 setInterval(()=>{try{if(!registered||!S.name||DG)return;const a=alc(),d=DAYN();if(a.v>0&&a.d<d){dayRoll();const v=a.v;a.v=0;a.d=d;const g=earn(v,1);hud();scheduleSave();coin();toast('🐷 ¡Cobraste tu alcancía! +'+g+' monedas')}}catch(_){}},8000);
 {const _oct=openCoinsToday;openCoinsToday=function(){const r=_oct.apply(this,arguments);try{const a=alc(),v=a.d===DAYN()||a.d<DAYN()?a.v:0,d=document.createElement('div');d.className='rk';d.innerHTML='<b>🐷 Alcancía: '+v.toLocaleString('es-MX')+' / '+ALCMAX.toLocaleString('es-MX')+'</b><div class="soft" style="font-size:12.5px">Cuando llenas todos los topes del día, el 10% de lo que sigas ganando se guarda aquí. Se cobra sola mañana al entrar.</div>';const h=document.querySelector('#modal h2');if(h)h.after(d)}catch(_){}return r}}
 {const _ge9=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge9(tab,R,lootN);try{if(tab==='inicio'||tab==='monedas'||tab==='ciudad')h+=R('🐷','Alcancía','Cuando ya llenaste todos tus topes de monedas del día, el 10% de lo que sigas ganando se guarda en tu alcancía (hasta 1,000) y se cobra sola al día siguiente. Tócale a tus monedas arriba para verla.')}catch(_){}return h}}
-setTimeout(()=>NEWS.unshift(['2026-12-04','🐷 Alcancía',['Cuando llenas todos tus topes de monedas del día, ya no te quedas sin nada: el 10% de lo que sigas ganando se guarda en tu alcancía (hasta 1,000) y se cobra sola al día siguiente.','🔨 Las armas del Taller ya no se venden en la Armería: se forjan con materiales.','🏷️ Los títulos de mundos liberados ahora tienen el nombre de cada mundo.']]),10);
+setTimeout(()=>NEWS.unshift(['2026-12-04','⚖️ Ajuste de monedas (desde el 5 dic)',['Para que lo que compras siga valiendo y el juego dure más, desde el reinicio del 5 de diciembre: después del tope se puede ganar hasta 1,500 al día (antes 3,000) y la bolsa de premios va de 2,000 a 4,000 según tu nivel (antes hasta 8,000).','El tope de lo que ganas jugando no cambia. Nadie pierde monedas que ya tiene.']]),0);setTimeout(()=>NEWS.unshift(['2026-12-04','🐷 Alcancía',['Cuando llenas todos tus topes de monedas del día, ya no te quedas sin nada: el 10% de lo que sigas ganando se guarda en tu alcancía (hasta 1,000) y se cobra sola al día siguiente.','🔨 Las armas del Taller ya no se venden en la Armería: se forjan con materiales.','🏷️ Los títulos de mundos liberados ahora tienen el nombre de cada mundo.']]),10);
 
 // ---------- v236: elemento ❄️ HIELO para bichos (Escarchón era de aire) ----------
 BEAT.hielo=['planta','aire'];if(!BEAT.fuego.includes('hielo'))BEAT.fuego.push('hielo');if(!BEAT.roca.includes('hielo'))BEAT.roca.push('hielo');
@@ -11778,7 +11779,7 @@ setTimeout(()=>NEWS.unshift(['2026-12-04','💰 Vender varios',['🐛 En Mis bic
 // cuentas que se usaron en este aparato (para que las invitaciones no cuenten si es la misma persona)
 setInterval(()=>{try{if(!registered||!uid)return;const A=JSON.parse(localStorage.getItem('oc_accts')||'[]');if(!A.includes(uid)){A.push(uid);localStorage.setItem('oc_accts',JSON.stringify(A.slice(-20)))}}catch(_){}},10000);
 // tope lleno: lo que se venda ya no paga nada
-function capFull(){try{dayRoll();return earnLeft()<=0&&(S.cov||0)>=COVMAX}catch(_){return false}}
+function capFull(){try{dayRoll();return earnLeft()<=0&&(S.cov||0)>=covMax()}catch(_){return false}}
 
 // ======================= v243: 🎁 Panel del creador → regalar de todo a un jugador =======================
 // Monedas sin tope, armas y armaduras van por el servidor (creadorDar). Lo demás va en un regalo que el jugador abre al entrar.
