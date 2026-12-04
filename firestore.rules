@@ -238,8 +238,20 @@ service cloud.firestore {
         && (!('pg' in ak) || (n.pg is map && n.pg.size() <= 32 && n.pg.keys().hasOnly(['tl','up','bz','rel','sp','sty','sq','rz','rs','twc','dly','rch','shp','nav','btd','blg','egg','fsh','frm','car','vt','bcp','ck','bwk','wd','tut','x1','x2','x3','tmp']) && n.pg.get('rel', {}).size() <= 24 && n.pg.get('bz', []).size() <= 200))
         && (!ak.hasAny(['coins','cday','cearn','cov','crew','paidSeen','owned','furn','pet','fam','pacc','nets','veh','rd','cp','rpg']) || gearOk(n, o, nr, orr, ak) || economyOk(n, o, nr, orr, ak))));
     }
+    // camino corto: solo cambia el personaje (XP, nivel, puntos, anillos, equipo puesto) y/o el botín, sin comprar nada.
+    // Mismas revisiones que el camino largo, pero sin pasar por todo (con muchos anillos se pasaba del límite de 1,000)
+    function rpgQuickOk(n, o, nr, orr, ak) {
+      return ak.hasOnly(['rpg','loot','updated']) && 'rpg' in ak
+        && nr.weaps == orr.weaps && nr.armrs == orr.armrs && nr.get('sk', []) == orr.get('sk', [])
+        && nr.lvl >= orr.lvl && nr.lvl - orr.lvl <= 40 && nr.lvl <= 200 && nr.xp >= 0
+        && nr.sp >= 0 && nr.fue >= 0 && nr.vel >= 0 && nr.def >= 0 && nr.vid >= 0 && nr.get('sue', 0) >= 0 && nr.get('rec', 0) >= 0
+        && nr.fue + nr.vel + nr.def + nr.vid + nr.get('sue', 0) + nr.get('rec', 0) + nr.sp <= (nr.lvl - 1) * 3
+        && nr.weap in nr.weaps && nr.armr in nr.armrs && nr.get('eq', []).size() <= 3
+        && (!('loot' in ak) || (n.loot is map && n.loot.size() <= 400));
+    }
     function quickOk(n, o, nr, orr, ak) {
-      return (ak.hasOnly(['coins','cday','cearn','cov','crew','paidSeen','updated']) && economyOk(n, o, nr, nr, ak))
+      return rpgQuickOk(n, o, nr, orr, ak)
+        || (ak.hasOnly(['coins','cday','cearn','cov','crew','paidSeen','updated']) && economyOk(n, o, nr, nr, ak))
         || passGearOk(n, o, nr, orr, ak)
         || (ak.hasOnly(['coins','cp','cpo','updated']) && compBuyOk(n, o, ak))
         || (ak.hasOnly(['coins','rd','nets','updated']) && redBuyOk(n, o, ak))
