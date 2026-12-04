@@ -1,4 +1,3 @@
 #!/bin/bash
-# atajo temporal para revisar desde Cloud Shell (se borra después)
 clear
-python3 tools/rep-jugador.py PixelBetha 6 | cut -c1-230
+python3 tools/r.py "$1" 2>&1 | cut -c1-260
