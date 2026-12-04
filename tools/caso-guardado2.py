@@ -33,7 +33,9 @@ for f in reversed(rows):
     try:
         sent = json.loads(str(f["obj"])[8:]); srv = json.loads(str(f["on"])[9:])
     except Exception: continue
-    doc = json.load(urllib.request.urlopen(urllib.request.Request(B + "/players/" + f["u"], headers=H)))
+    if str(f.get("n", "")).lower().startswith("zzprueba"): continue
+    try: doc = json.load(urllib.request.urlopen(urllib.request.Request(B + "/players/" + f["u"], headers=H)))
+    except Exception: continue
     o = {a: plain(b) for a, b in doc["fields"].items()}
     for k, v in srv.items():
         if v != "ts": o[k] = v
