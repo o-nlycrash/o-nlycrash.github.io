@@ -47,8 +47,10 @@ rules = rules[:i] + harness + rules[i:]
 fp = "/databases/(default)/documents/founders/" + UID
 mocks = [{"function": "get", "args": [{"exactValue": fp}], "result": {"value": {"data": {"n": 1}}}},
          {"function": "exists", "args": [{"exactValue": fp}], "result": {"value": True}}]
-TS = "2026-11-29T17:30:00Z"
-O2 = json.loads(json.dumps(O)); O2["updated"] = "2026-11-29T17:00:00Z"
+import datetime as _dt
+_now = _dt.datetime.now(_dt.timezone.utc)
+TS = _now.strftime("%Y-%m-%dT%H:%M:%SZ")
+O2 = json.loads(json.dumps(O)); O2["updated"] = (_now - _dt.timedelta(minutes=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
 def mk(name, N, Oo=None):
     N["updated"] = TS
     return {"name": name, "expectation": "ALLOW", "functionMocks": mocks,
