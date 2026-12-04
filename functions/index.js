@@ -343,7 +343,7 @@ exports.comprar = onCall({ region: "us-central1", maxInstances: 20 }, async (req
     } else if ("sp" in d) {
       // gastos que no guardan nada en tu personaje (casa grande, fiesta, raza, energía de mazmorra, renovar muebles de 30 días)
       const tg = String(d.sp || ""), lv = Math.max(1, Math.min(100, (o.rpg && o.rpg.lvl) | 0 || 1)), lvC = (c) => Math.round(c * (1 + 0.05 * (lv - 1)));
-      const SP = { casagrande: 8000, fiesta: 300, raza: 5000, en1: lvC(200), en5: lvC(900), baulg: 12000, bend: lvC(500), cofre: lvC(300) };
+      const SP = { casagrande: 8000, fiesta: 300, raza: 5000, en1: lvC(200), en5: lvC(900), baulg: 12000, bend: lvC(500), cofre: lvC(300), clase: lvC(1000) };
       if (tg in SP) need = SP[tg];
       else if (/^fu:(muneco|yunque|alquimia|vitrina|estpoc)$/.test(tg) && (precios.f || {})[tg.slice(3)] > 0) need = precios.f[tg.slice(3)];
       else throw new HttpsError("unimplemented", "sin precio");

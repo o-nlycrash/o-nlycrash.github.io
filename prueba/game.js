@@ -11848,3 +11848,92 @@ function xmasOn(){const d=new Date(Date.now()-5*36e5);return d.getUTCMonth()===1
 function packBonus(c){try{if(!(S.prem||[]).includes('bono1')&&!((S.paidSeen|0)>0))return[c,'🎁 Primera compra:'];if(xmasOn())return[Math.round(c*.3),'🎄 Navidad:']}catch(_){}return null}
 function bonusBanner(){try{if(!(S.prem||[]).includes('bono1')&&!((S.paidSeen|0)>0))return '<div class="rk" style="border:1px solid #5fe0b5;text-align:center"><b>🎁 ¡Tu primera compra de monedas vale DOBLE!</b><div class="soft" style="font-size:12.5px">Solo una vez por cuenta, en cualquier paquete.</div></div>';if(xmasOn())return '<div class="rk" style="border:1px solid #ff6b6b;text-align:center"><b>🎄 Oferta navideña: +30% de monedas</b><div class="soft" style="font-size:12.5px">Del 20 al 26 de diciembre en todos los paquetes.</div></div>'}catch(_){}return ''}
 {const _geB=guideExtra;guideExtra=function(tab,R,lootN){let h=_geB(tab,R,lootN);try{if(tab==='monedas')h+=R('🎁','Bonos de monedas','Tu primera compra de monedas vale doble (una vez por cuenta). Del 20 al 26 de diciembre todos los paquetes traen +30%.')}catch(_){}return h}}
+
+// ======================= v246: CLASES (prueba) =======================
+// Tanque, Asesino, Luchador, Arquero, Sanador y Hechicero. La clase se guarda en pg.x3.cls; cada clase cambia
+// estadísticas base, da +5% de daño con sus armas, bono extra si tu bicho compañero es de un elemento afín
+// y 3 habilidades propias (1, 30 y 55). Se usa 1 habilidad de clase a la vez (4.º botón / tecla 4) + tus 3 poderes.
+const CLS={
+ tanque:{n:'Tanque',ic:'🛡️',col:'#59a7ff',rol:'Aguanta y protege al grupo',m:{hp:.25,dmg:-.22,def:.07,spd:-.08},w:/martillo|hacha|bate|guadana|escudo|maza/,el:['roca','hielo'],eb:['def',.06],ebt:'+6% defensa',
+  sk:[['provocar','📢','Provocar','Atrae a los monstruos cercanos hacia ti y recibes 40% menos daño por 6 s',14],['muro','🧱','Muro de escudo','Recibes 60% menos daño por 5 s',18],['sismo','🌋','Golpe sísmico','Aturde 2 s y daña a todos alrededor',16]]},
+ asesino:{n:'Asesino',ic:'🗡️',col:'#b06bff',rol:'Mata rápido a un solo objetivo',m:{hp:-.12,dmg:.18,crit:.1,def:-.03,spd:.12},w:/daga|katana|shuriken|nunchaku|bisturi/,el:['sombra','rayo'],eb:['crit',.05],ebt:'+5% críticos',
+  sk:[['paso','🌑','Paso sombrío','Apareces junto al enemigo más cercano y lo golpeas 3 veces',8],['invisible','👻','Invisible','3 s sin recibir daño y +60% de daño',16],['ejecucion','💀','Ejecución','Golpe enorme a un enemigo; x2 si le queda poca vida',14]]},
+ luchador:{n:'Luchador',ic:'⚔️',col:'#ff7a5a',rol:'Equilibrado, combos cuerpo a cuerpo',m:{hp:.06,dmg:.04,def:.02},w:/espada|lanza|nunchaku|bate|katana/,el:['fuego'],eb:['dmg',.06],ebt:'+6% daño',
+  sk:[['torbellino','🌀','Torbellino','Giras 3 s golpeando todo alrededor',12],['furia','🔥','Furia','+25% de daño y velocidad por 8 s',18],['final','👊','Golpe final','Golpe fuerte al más cercano; x2 si le queda poca vida',10]]},
+ arquero:{n:'Arquero',ic:'🏹',col:'#5fe0b5',rol:'Daño de lejos y control',m:{hp:-.05,dmg:.18,spd:.05},w:/arco|ballesta|honda|bumeran|shuriken/,el:['aire'],eb:['cd',.06],ebt:'+6% velocidad de ataque',
+  sk:[['lluvia','🏹','Lluvia de flechas','6 flechas caen sobre los enemigos cercanos',12],['trampa','🧊','Trampa de hielo','Congela 3 s a los enemigos cercanos',15],['perforante','➶','Disparo perforante','Una flecha que atraviesa a todos en línea',9]]},
+ sanador:{n:'Sanador',ic:'💚',col:'#7fe08a',rol:'Cura y protege',m:{hp:.12,dmg:-.08,def:.04},w:/baculo|varita|trueno|viento|confeti/,el:['agua','planta'],eb:['heal',.08],ebt:'+8% curación',
+  sk:[['curacion','💚','Curación','Recuperas 35% de tu vida',10],['aura','✨','Aura de vida','Recuperas vida poco a poco por 10 s',18],['resurreccion','🕊️','Resurrección','Durante 12 s, si caes, revives con 40% de vida',40]]},
+ hechicero:{n:'Hechicero',ic:'🔮',col:'#ff6fd8',rol:'Daño mágico en área',m:{hp:-.1,dmg:.22,def:-.02},w:/varita|baculo|fuego|hielo|lava|relamp|trueno|viento|libro|ahielo|bfuego/,el:['cosmos'],eb:['dmg',.06],ebt:'+6% daño',
+  sk:[['bola','🔥','Bola de fuego','Explota sobre el enemigo más cercano y quema',8],['rayos','⚡','Cadena de rayos','Un rayo salta entre 4 enemigos',10],['meteorito','☄️','Meteorito','Un meteorito gigante cae tras 1.5 s',18]]}};
+const CLSLV=[1,30,55];
+const myCls=()=>{try{const c=x3().cls;return CLS[c]?c:''}catch(_){return ''}};
+const clsSkOk=i=>(rp().lvl|0)>=CLSLV[i];
+const clsSkIdx=()=>{try{const i=x3().clsk|0;return clsSkOk(i)?i:0}catch(_){return 0}};
+function clsBuddyEl(){try{const b=(S.bichos||[]).find(x=>x.id===S.buddy);return b&&BSP[b.s]?BSP[b.s].el:''}catch(_){return ''}}
+// bonos de clase: se suman a los de raza/comida/equipo (con tope en pStats)
+{const _mbC=mealB;mealB=function(){const o=_mbC.apply(this,arguments);try{const c=myCls();if(!c||!o)return o;const C=CLS[c];
+ for(const k in C.m)o[k]=(o[k]||0)+C.m[k];
+ if(C.w.test(rp().weap||''))o.dmg=(o.dmg||0)+.05;
+ if(C.el.includes(clsBuddyEl())&&C.eb[0]!=='heal')o[C.eb[0]]=(o[C.eb[0]]||0)+C.eb[1]}catch(_){}return o}}
+function clsCast(){const d=DG;if(!d||d.state!=='play')return;const c=myCls();if(!c)return;const i=clsSkIdx(),S0=CLS[c].sk[i],key='cls_'+S0[0];
+ if((d.skcd[key]||0)>0){snd(200,.06,'sawtooth',.03);return}d.skcd[key]=S0[4];msg(S0[1]+' '+S0[2]);
+ const p=d.p,st=d.st;d.buffs=d.buffs||[];
+ const near=r=>d.en.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<r+e.r);
+ const closest=(r)=>{let b=null,bd=r||600;d.en.forEach(e=>{if(e.hp<=0)return;const q=Math.hypot(e.x-p.x,e.y-p.y);if(q<bd){bd=q;b=e}});return b};
+ const hit=(e,mult,col)=>{const v=st.dmg*mult*(.9+Math.random()*.2);e.hp-=v;e.hit=.12;dmgNum(e.x,e.y-e.r-10,v,col||'#ffc94d')};
+ const heal=f=>{const k=1+(CLS[c].el.includes(clsBuddyEl())&&CLS[c].eb[0]==='heal'?CLS[c].eb[1]:0);const v=p.max*f*k;p.hp=Math.min(p.max,p.hp+v);dmgNum(p.x,p.y-80,'+'+Math.round(v),'#5fe0b5')};
+ const defBuff=(add,t,ic)=>{const old=st.def;st.def=Math.min(.9,st.def+add);d.buffs.push({t,undo:()=>st.def=old,ic})};
+ const k=S0[0];
+ if(k==='provocar'){near(320).forEach(e=>{const dx=p.x-e.x,dy=p.y-e.y,q=Math.hypot(dx,dy)||1;e.kb=.2;e.vx=dx/q*380;e.vy=dy/q*380});defBuff(.4,6,'📢');d.fx.push({ring:1,x:p.x,y:p.y-10,t:0,col:'#59a7ff'});snd(180,.3,'square',.07)}
+ if(k==='muro'){defBuff(.6,5,'🧱');p.shield=Math.max(p.shield||0,.01);snd(420,.4,'triangle',.07)}
+ if(k==='sismo'){d.shake=14;d.fx.push({ring:1,x:p.x,y:p.y-10,t:0,col:'#c98b5a'});near(230).forEach(e=>{hit(e,1.6,'#c98b5a');e.frz=Math.max(e.frz||0,2)});snd(90,.4,'square',.08)}
+ if(k==='paso'){const e=closest(520);if(e){p.x=e.x+(p.x<e.x?-40:40);p.y=e.y+10;for(let j=0;j<3;j++)setTimeout(()=>{if(DG===d&&e.hp>0)hit(e,1.1,'#b06bff')},j*120)}snd(900,.12,'sine',.05)}
+ if(k==='invisible'){p.inv=Math.max(p.inv,3);st.dmg*=1.6;d.buffs.push({t:3,undo:()=>st.dmg/=1.6,ic:'👻'});snd(1200,.3,'sine',.04)}
+ if(k==='ejecucion'||k==='final'){const e=closest(k==='final'?200:420);if(e){const low=e.hp<(e.max||e.hp*4)*.3;hit(e,(k==='final'?3:4)*(low?2:1),'#ff5d5d');d.shake=8}snd(160,.2,'sawtooth',.07)}
+ if(k==='torbellino'){p.whirl=3;p.wt=0;snd(300,.6,'triangle',.05)}
+ if(k==='furia'){st.dmg*=1.25;st.spd*=1.25;d.buffs.push({t:8,undo:()=>{st.dmg/=1.25;st.spd/=1.25},ic:'🔥'});snd(220,.4,'sawtooth',.06)}
+ if(k==='lluvia'){const cl=near(700).slice(0,6);for(let j=0;j<6;j++){const tg=cl[j%Math.max(1,cl.length)];if(!tg)break;setTimeout(()=>{if(DG===d&&tg.hp>0){hit(tg,1.3,'#5fe0b5');d.fx.push({ring:1,x:tg.x,y:tg.y,t:.2,col:'#5fe0b5'})}},150+j*110)}snd(700,.2,'triangle',.05)}
+ if(k==='trampa'){d.fx.push({ring:1,x:p.x,y:p.y-10,t:0,col:'#9fe0ff'});near(260).forEach(e=>{e.frz=Math.max(e.frz||0,3);hit(e,.6,'#9fe0ff')});snd(1400,.4,'sine',.06)}
+ if(k==='perforante'){const e=closest(700);if(e){const a=Math.atan2(e.y-p.y,e.x-p.x),x2=p.x+Math.cos(a)*700,y2=p.y+Math.sin(a)*700;d.zap.push({x1:p.x,y1:p.y-20,x2,y2,t:.35});
+  d.en.forEach(q=>{if(q.hp<=0)return;const px=q.x-p.x,py=q.y-p.y,along=px*Math.cos(a)+py*Math.sin(a),perp=Math.abs(-px*Math.sin(a)+py*Math.cos(a));if(along>0&&along<700&&perp<q.r+22)hit(q,2.4,'#5fe0b5')})}snd(1000,.15,'sawtooth',.05)}
+ if(k==='curacion'){heal(.35);snd(660,.3)}
+ if(k==='aura'){let n=0;const iv=setInterval(()=>{if(DG!==d||d.state!=='play'||++n>10){clearInterval(iv);return}heal(.04)},1000);d.buffs.push({t:10,undo:()=>{},ic:'✨'});snd(880,.3)}
+ if(k==='resurreccion'){d.rezT=d.t+12;d.buffs.push({t:12,undo:()=>{},ic:'🕊️'});snd(990,.4)}
+ if(k==='bola'){const e=closest(600);if(e){d.fx.push({ring:1,x:e.x,y:e.y,t:0,col:'#ff7b3a'});d.en.forEach(q=>{if(q.hp>0&&Math.hypot(q.x-e.x,q.y-e.y)<150+q.r){hit(q,2.2,'#ff7b3a');q.burn=Math.max(q.burn||0,2)}})}snd(140,.3,'sawtooth',.06)}
+ if(k==='rayos'){let cur={x:p.x,y:p.y-20};const used=[];for(let j=0;j<4;j++){let b=null,bd=j?260:480;d.en.forEach(e=>{if(e.hp<=0||used.includes(e))return;const q=Math.hypot(e.x-cur.x,e.y-cur.y);if(q<bd){bd=q;b=e}});if(!b)break;d.zap.push({x1:cur.x,y1:cur.y,x2:b.x,y2:b.y,t:.35});hit(b,2.2,'#7fe7ff');used.push(b);cur=b}snd(1800,.15,'sawtooth',.05)}
+ if(k==='meteorito'){const e=closest(700);const x=e?e.x:p.x,y=e?e.y:p.y-150;d.met.push({x,y,at:d.t+1.5,big:1});setTimeout(()=>{if(DG!==d)return;d.en.forEach(q=>{if(q.hp>0&&Math.hypot(q.x-x,q.y-y)<170+q.r)hit(q,4,'#ff7b3a')});d.shake=16},1500);snd(70,.6,'sawtooth',.08)}}
+// resurrección del Sanador: si caes con ella activa, revives
+{const _crC=compRevive;compRevive=function(){try{const d=DG;if(d&&d.rezT&&d.t<d.rezT){d.rezT=0;d.p.hp=d.p.max*.4;d.p.inv=2;msg('🕊️ ¡Resurrección!');snd(990,.5);return true}}catch(_){}return _crC.apply(this,arguments)}}
+// 4.º botón (habilidad de clase) y su recarga
+{const _pbC=powButtons;powButtons=function(ov){_pbC.apply(this,arguments);try{const c=myCls();if(!c)return;const S0=CLS[c].sk[clsSkIdx()],b=document.createElement('button');b.id='dg-cls';
+ b.style.cssText='position:absolute;right:96px;bottom:206px;width:58px;height:58px;border-radius:50%;border:3px solid '+CLS[c].col+';background:rgba(42,29,59,.92);color:#fff;font:800 22px Poppins,sans-serif;touch-action:none';
+ b.textContent=S0[1];b.title=S0[2];b.addEventListener('pointerdown',e=>{e.preventDefault();clsCast()});ov.append(b)}catch(_){}}}
+{const _puC=powUpdate;powUpdate=function(dt){_puC.apply(this,arguments);try{const d=DG,c=myCls();if(!c)return;const S0=CLS[c].sk[clsSkIdx()],b=$('#dg-cls');if(!b)return;const cd=d.skcd['cls_'+S0[0]]||0,t=cd>0?Math.ceil(cd)+'':S0[1];if(b.dataset.t!==t){b.dataset.t=t;b.textContent=t;b.style.opacity=cd>0?.55:1}}catch(_){}}}
+addEventListener('keydown',e=>{if(e.key==='4'&&DG&&DG.state==='play')clsCast()});
+// elegir / ver tu clase
+const clsChangeCost=()=>lvC(1000);
+function openClass(first){const c=myCls(),X=x3(),lv=rp().lvl|0,wait=Math.max(0,(X.clt|0)+7*864e5-Date.now());
+ const card=(k)=>{const C=CLS[k],m=C.m,pct=v=>(v>0?'+':'')+Math.round(v*100)+'%';
+  return '<div class="rk" style="border:2px solid '+(k===c?C.col:'rgba(255,255,255,.12)')+'"><b style="font-size:16px">'+C.ic+' '+C.n+'</b> <span class="soft" style="font-size:12px">'+C.rol+'</span>'
+   +'<div class="soft" style="font-size:12px;margin:4px 0">'+Object.entries(m).map(([s,v])=>({hp:'❤️ vida',dmg:'⚔️ daño',def:'🛡️ defensa',spd:'💨 velocidad',crit:'🎯 críticos'}[s]||s)+' '+pct(s==='def'?v*2.5:v)).join(' · ')+'</div>'
+   +C.sk.map((s,i)=>'<div style="font-size:12.5px">'+s[1]+' <b>'+s[2]+'</b> <span class="soft">(nivel '+CLSLV[i]+')</span>: '+s[3]+'</div>').join('')
+   +'<div class="soft" style="font-size:12px;margin-top:4px">Armas de su clase: +5% de daño · Bichos afines ('+C.el.join(', ')+'): '+C.ebt+'</div>'
+   +(k===c?'<div style="margin-top:6px;font-weight:800;color:'+C.col+'">✓ Tu clase</div>':'<button class="btn" data-cl="'+k+'" style="width:100%;margin-top:6px">'+(c?'Cambiar a '+C.n+' · '+clsChangeCost().toLocaleString('es-MX')+' 🪙':'Elegir '+C.n)+'</button>')+'</div>'};
+ const skSel=c?'<div class="lbl">Habilidad de clase activa (botón 4)</div><div class="row" id="cl-sk" style="flex-wrap:wrap;gap:6px">'+CLS[c].sk.map((s,i)=>'<button class="opt'+(i===clsSkIdx()?' sel':'')+'" data-sk="'+i+'"'+(clsSkOk(i)?'':' disabled')+'>'+s[1]+' '+s[2]+(clsSkOk(i)?'':' 🔒'+CLSLV[i])+'</button>').join('')+'</div>':'';
+ open('<span class="tag">⚔️ '+(first?'EL VACÍO TE PIDE UN ROL':'MI CLASE')+'</span><h2 style="margin-top:8px">'+(c?CLS[c].ic+' '+CLS[c].n:'Elige tu clase')+'</h2>'
+  +(first?'<p class="soft">Hosias: «Cada vecino pelea a su manera. Elige tu rol: cambia tu vida, tu daño y te da habilidades propias. Luego lo puedes cambiar.»</p>':'')
+  +'<p class="soft" style="font-size:12.5px">Tu clase se suma a tu raza. Tienes 3 poderes + 1 habilidad de clase (botón 4 o tecla 4). '+(c?(wait?'Podrás cambiar de clase en '+Math.ceil(wait/864e5)+' días.':'Cambiar de clase cuesta monedas y luego esperas 7 días.'):'Elegirla la primera vez es gratis.')+'</p>'
+  +skSel+Object.keys(CLS).map(card).join(''));
+ const sk=$('#cl-sk');if(sk)sk.onclick=e=>{const b=e.target.closest('[data-sk]');if(!b||b.disabled)return;const g=PG();g.x3=Object.assign({},g.x3||{},{clsk:+b.dataset.sk});scheduleSave();openClass()};
+ document.querySelectorAll('[data-cl]').forEach(b=>b.onclick=async()=>{const k=b.dataset.cl;
+  const set=()=>{const g=PG();g.x3=Object.assign({},g.x3||{},{cls:k,clsk:0,clt:c?Date.now():(g.x3||{}).clt|0})};
+  if(!c){set();scheduleSave();toast(CLS[k].ic+' ¡Ahora eres '+CLS[k].n+'!');snd(880,.3);openClass();return}
+  if(wait){toast('Podrás cambiar de clase en '+Math.ceil(wait/864e5)+' días');return}
+  buy.sp='clase';const ok=await buy(clsChangeCost(),set,CLS[k].ic+' Cambiar a '+CLS[k].n);if(ok){scheduleSave();openClass()}})}
+// la primera vez: la misión "El Vacío te pide un rol" (en cuanto no haya otra ventana abierta)
+setInterval(()=>{try{if(!registered||!S.name||DG||myCls()||openClass.shown)return;if(typeof M!=='undefined'&&M.classList.contains('on'))return;openClass.shown=1;openClass(true)}catch(_){}},5000);
+// botón en Más → Yo
+{const _omC=openMore;openMore=function(){const r=_omC.apply(this,arguments);try{const ref=document.querySelector('#more [data-k="raza"]');if(ref&&!document.querySelector('#more [data-k="clase"]')){const b=ref.cloneNode(true);b.dataset.k='clase';b.innerHTML=b.innerHTML.replace(/🧬/,'⚔️').replace(/Mi raza/,'Mi clase');b.onclick=e=>{e.preventDefault();e.stopPropagation();openClass()};ref.after(b)}}catch(_){}return r}}
+setTimeout(()=>NEWS.unshift(['2026-12-04','⚔️ PRUEBA: Clases',['6 clases: Tanque, Asesino, Luchador, Arquero, Sanador y Hechicero. Cada una cambia tu vida, daño y defensa, y te da habilidades propias (botón 4).','Se elige en Más → Yo → Mi clase. La primera vez es gratis.']]),0);
+{const _geCl=guideExtra;guideExtra=function(tab,R,lootN){let h=_geCl(tab,R,lootN);try{if(tab==='inicio'||tab==='armas')h+=R('⚔️','Clases','Elige una de 6 clases (Más → Yo → Mi clase): Tanque, Asesino, Luchador, Arquero, Sanador o Hechicero. Cambia tu vida, daño y defensa; con las armas de tu clase pegas +5%; si tu bicho compañero es de un elemento afín ganas un bono extra. Cada clase tiene 3 habilidades (nivel 1, 30 y 55): eliges cuál usar con el botón 4. La primera elección es gratis; cambiar después cuesta monedas y esperas 7 días.')}catch(_){}return h}}
