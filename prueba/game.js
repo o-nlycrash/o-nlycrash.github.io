@@ -10850,7 +10850,7 @@ setInterval(()=>{try{const b=$('#live-b');if(b){const e=$('#evb');let t=null;if(
 // v195: "Ir ahora" de la historia te lleva de verdad: al jefe (abre la mazmorra), a los Mundos, o en taxi con quien tienes que hablar
 function qGo(q){try{const C=ARCS[q.a].ch[q.i],o=C&&C.obj;if(!o)return false;
  const toNpc=id=>{if(!inMainCity())return false;const n=vnPos(id);if(!n)return false;const v=VN(id);toast('🔴 Sigue la flecha roja hasta '+(v?v.n:'el vecino'));return true};
- if(q.ok||objDone(o))return toNpc(chGiver(q.a,q.i));
+ if(q.ok||objDone(o)||(o.t==='boss'&&bzOk(o)))return toNpc(chGiver(q.a,q.i));
  if(chNeed(q.a,q.i)){toast('🔒 '+chNeed(q.a,q.i));return true}
  if(o.t==='boss'){const D=DUNG.find(x=>x.id===o.d);if(D){if(rp().lvl<(D.lvl||1)){toast('🔒 '+D.n+' se abre en el nivel '+D.lvl);return true}startRun(D);return true}}
  if(o.t==='world'||o.t==='zone'){const w=WN(o.w);if(w&&w.c2){toast('🚌 '+(c2Why(w)||'Toma el camión para llegar'));return true}openWorlds();return true}
@@ -11213,12 +11213,12 @@ try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.searc
 // y cada semana, al volver a subir: 35% de eso (sin monedas ni gemas extra)
 const twPct=n=>Math.min(.06,.02+.004*n);
 {const _tm=towerMile;towerMile=function(fl){const g=PG(),first=!(fl%10)&&fl>=10&&fl>(g.twc|0);const r=_tm.apply(this,arguments);
- try{if(fl%10||fl<10)return r;const n=fl/10,lv=rp().lvl,tgt=Math.round(xpNeed(lv)*twPct(n)),w=WKN(),o=g.tww&&g.tww.w===w?Object.assign({},g.tww):{w,f:0};
-  if(first){const ex=tgt-lvX(150+30*n);if(ex>0){addXP(ex,1);setTimeout(()=>toast('🗼 Bono de piso '+fl+': +'+ex.toLocaleString('es-MX')+' XP'),900)}if(fl>o.f){o.f=fl;g.tww=o}}
-  else if(fl>o.f){o.f=fl;g.tww=o;const x=Math.round(tgt*.35);if(x>0){addXP(x,1);try{msg('🗼 Piso '+fl+' esta semana: +'+x.toLocaleString('es-MX')+' XP')}catch(_){}}}
+ try{if(fl%10||fl<10)return r;const n=fl/10,lv=rp().lvl,tgt=Math.round(xpNeed(lv)*twPct(n)),w=WKN(),X3=x3(),o=X3.tww&&X3.tww.w===w?Object.assign({},X3.tww):{w,f:0};
+  if(first){const ex=tgt-lvX(150+30*n);if(ex>0){addXP(ex,1);setTimeout(()=>toast('🗼 Bono de piso '+fl+': +'+ex.toLocaleString('es-MX')+' XP'),900)}if(fl>o.f){o.f=fl;X3.tww=o}}
+  else if(fl>o.f){o.f=fl;X3.tww=o;const x=Math.round(tgt*.35);if(x>0){addXP(x,1);try{msg('🗼 Piso '+fl+' esta semana: +'+x.toLocaleString('es-MX')+' XP')}catch(_){}}}
   scheduleSave()}catch(e){console.warn(e)}return r}}
 // a quien ya había subido la Torre se le paga una vez la diferencia (con su nivel de ahora)
-setTimeout(function twFix(){try{if(!registered||!uid){setTimeout(twFix,5000);return}const g=PG(),top=Math.min(100,g.twc|0);if(g.twfx||top<10)return;const lv=rp().lvl;let ex=0;
+setTimeout(function twFix(){try{if(!registered||!uid){setTimeout(twFix,5000);return}const g=PG(),top=Math.min(100,g.twc|0);if(x3().twfx||top<10)return;x3().twfx=1;scheduleSave();return;const lv=rp().lvl;let ex=0;
  for(let n=1;n<=top/10;n++)ex+=Math.max(0,Math.round(xpNeed(lv)*twPct(n))-lvX(150+30*n));g.twfx=1;scheduleSave();if(ex>0){addXP(ex,1);setTimeout(()=>{try{open('<span class="tag">🗼 TORRE INFINITA</span><h2 style="margin-top:8px;text-align:center">¡Ajuste de premios!</h2><p style="text-align:center">Los premios de la Torre ahora crecen con tu nivel. Como ya habías llegado al piso '+top+', te pagamos la diferencia:</p><p style="text-align:center;font-size:22px;font-weight:800">+'+ex.toLocaleString('es-MX')+' XP</p><button class="btn" id="tw-ok" style="width:100%">¡Gracias!</button>');$('#tw-ok').onclick=close}catch(_){}},4000)}}catch(e){console.warn(e)}},9000);
 {const _ge=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge.apply(this,arguments);try{if(tab==='inicio')h+=R('🗼','Premios de la Torre infinita','Cada 10 pisos (la primera vez) ganas monedas, gemas y XP que crece con tu nivel: del 2.4% al 6% de lo que pide tu nivel (los 100 pisos son casi medio nivel). Cada semana, al volver a subir, cada piso 10 te da otra vez el 35% de esa XP.')}catch(_){}return h}}
 NEWS.unshift(['2026-12-03','🗼 La Torre paga mejor y el mar ya se abre',['🗼 El premio de cada 10 pisos de la Torre ahora crece con tu nivel (los 100 pisos ≈ medio nivel). Si ya la habías subido, te pagamos la diferencia. Cada semana, al volver a subir, vuelves a ganar XP.','🌊 Para los de nivel alto: ya se abrió la Bahía de los perdidos (nivel 76+) y el Arrecife de los Olvidados (nivel 78+) desde la 🚌 parada. La historia del Capítulo 3 empieza el 1 de enero.','⚗️ La Botica se mudó junto al Hospital (ya no está pegada a la fuente).']]);
@@ -11229,7 +11229,7 @@ ACH.push(['pionero_mar','Pionero del Mar','Regalo de @o_nlycrash al primer vecin
 {const _ge=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge.apply(this,arguments);try{if(tab==='ciudad')h+=R('🌽','Granjero','Trabajo de regreso: ve a la granja (abajo a la izquierda, junto al Ranking) y cosecha el maíz antes de que se lo coman los cuervos. Como los demás trabajos, da monedas, XP, rangos y cuenta para las misiones de la historia que piden turnos de tu vocación.')}catch(_){}return h}}
 NEWS.unshift(['2026-12-03','🌽 Regresa el Granjero',['Lo pidieron los vecinos: el trabajo de Granjero volvió. Elígelo en 💼 Trabajo y cosecha el maíz antes que los cuervos. Cuenta para las misiones de la historia que piden turnos de trabajo.']]);
 // la granja vuelve a estar en el mapa (junto al campo de maíz), para el trabajo de Granjero
-(()=>{try{if(BK.granja)return;const b=mkB('granja','Granja',80,1100,180,110,'#f6e3c8','#b8442e','🌽');BLD.push(b);BK.granja=b;JOBPLACE.granja='granjero';
+(()=>{try{if(BK.granja)return;const b=mkB('granja','Granja',80,1100,180,110,'#f6e3c8','#b8442e','🌽');BLD.push(b);BK.granja=b;JOBPLACE.granja='granjero';try{coreSolid.push([b.x,b.y,b.w,b.h])}catch(_){}
  for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(t.x>b.x-40&&t.x<b.x+b.w+40&&t.y>b.y-40&&t.y<b.y+b.h+60)TREES.splice(i,1)}}catch(e){console.warn(e)}})();
 // perk del Granjero (el huerto ya no existe): más XP en las mazmorras, igual de chico que los demás perks
 JPERK.granjero=['🌱','Más XP en mazmorras',f=>'+'+Math.round(25*f)+'% de XP'];
@@ -11267,3 +11267,11 @@ function armTabs(){const wc=$('#wc');if(!wc||wc.dataset.tabs)return;wc.dataset.t
  const show=k=>{ARTAB=k;ks.forEach(x=>G[x].forEach(n=>n.style.display=x===k?'':'none'));bar.querySelectorAll('[data-at]').forEach(b=>b.classList.toggle('alt',b.dataset.at!==k))};
  bar.onclick=e=>{const b=e.target.closest('[data-at]');if(b)show(b.dataset.at)};wc.prepend(bar);show(ARTAB)}
 {const _oaT=openArmory;openArmory=function(){const r=_oaT.apply(this,arguments);try{armTabs()}catch(e){}return r}}
+
+// v207: pg solo lleva las llaves que aceptan las reglas (si se cuela otra, el servidor rechaza TODO el guardado).
+// Lo de la Torre (twfx, tww) se pasa a x3.
+const PGOK=['tl','up','bz','rel','sp','sty','sq','rz','rs','twc','dly','rch','shp','nav','btd','blg','egg','fsh','frm','car','vt','bcp','ck','bwk','wd','tut','x1','x2','x3','tmp'];
+function pgClean(){try{const g=S.pg;if(!g||typeof g!=='object')return;if('twfx' in g||'tww' in g){const X=x3();if(g.twfx)X.twfx=1;if(g.tww&&!X.tww)X.tww=g.tww;delete g.twfx;delete g.tww}
+ Object.keys(g).forEach(k=>{if(!PGOK.includes(k)){console.warn('pg: llave no permitida',k);delete g[k]}})}catch(e){}}
+{const _po=pgOut;pgOut=function(){pgClean();const r=_po.apply(this,arguments);if(r){Object.keys(r).forEach(k=>{if(!PGOK.includes(k))delete r[k]});return Object.keys(r).length?r:null}return r}}
+NEWS.unshift(['2026-12-03','🛠️ Arreglos importantes',['Arreglado: a quien había subido la Torre (piso 10 o más) no se le guardaba parte del progreso (mejoras de forja, historia) y le volvía a salir la XP de la Torre al entrar. Ya se guarda bien.','Arreglado: la Lluvia de meteoros cae sobre los monstruos que tienes cerca (antes se iba al final del nivel). Kage y Mecatón tampoco van por monstruos lejanos.','Arreglado: "Ir ahora" ya te manda con el vecino cuando venciste al jefe del capítulo.','La Granja ya no se puede atravesar.']]);
