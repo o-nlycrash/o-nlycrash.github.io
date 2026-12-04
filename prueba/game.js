@@ -11253,3 +11253,17 @@ function openStoryDoor(s){const D=s.D,o=s.o;
 
 // v207: los poderes de los acompañantes (Sombra, Mecatón, etc.) solo eligen monstruos cercanos, no los del otro lado del nivel
 {const _csN=cmpSpecial;cmpSpecial=function(d,c,C,tg,live,base){try{const p=d.p;live=(live||[]).filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<600+(e.r||0));if(tg&&Math.hypot(tg.x-p.x,tg.y-p.y)>=600+(tg.r||0))tg=live[0]||null}catch(_){}return _csN.call(this,d,c,C,tg,live,base)}}
+
+/* ======================= v207 (prueba): Armería con pestañas (en vez de una lista larga) ======================= */
+let ARTAB=null;
+function armTabs(){const wc=$('#wc');if(!wc||wc.dataset.tabs)return;wc.dataset.tabs='1';
+ const kind=t=>/jefes/i.test(t)?'jefes':/poder/i.test(t)?'pow':/armadura/i.test(t)?'arm':/(cuerpo|pistola|distancia|arma)/i.test(t)?'weap':'otros';
+ const TB={jefes:'✨ De jefes',pow:'⚡ Poderes',weap:'🗡️ Armas',arm:'🛡️ Armaduras',otros:'📦 Otros'},ORD=['weap','arm','pow','jefes','otros'];
+ const G={};let cur='otros';[...wc.childNodes].forEach(n=>{if(n.nodeType!==1){return}const h=n.classList.contains('lbl')?n:(n.firstElementChild&&n.firstElementChild.classList&&n.firstElementChild.classList.contains('lbl')?n.firstElementChild:null);if(h)cur=kind(h.textContent);(G[cur]=G[cur]||[]).push(n)});
+ const ks=ORD.filter(k=>G[k]&&G[k].length);if(ks.length<2)return;
+ if(!ARTAB||!ks.includes(ARTAB))ARTAB=ks.includes('weap')?'weap':ks[0];
+ const bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;overflow-x:auto;margin:8px 0 10px;position:sticky;top:-2px;z-index:3;background:var(--card,#241a33);padding:6px 0';
+ bar.innerHTML=ks.map(k=>'<button class="btn'+(k===ARTAB?'':' alt')+'" data-at="'+k+'" style="flex:1 0 auto;min-height:38px;padding:2px 12px;font-size:13px;white-space:nowrap">'+TB[k]+'</button>').join('');
+ const show=k=>{ARTAB=k;ks.forEach(x=>G[x].forEach(n=>n.style.display=x===k?'':'none'));bar.querySelectorAll('[data-at]').forEach(b=>b.classList.toggle('alt',b.dataset.at!==k))};
+ bar.onclick=e=>{const b=e.target.closest('[data-at]');if(b)show(b.dataset.at)};wc.prepend(bar);show(ARTAB)}
+{const _oaT=openArmory;openArmory=function(){const r=_oaT.apply(this,arguments);try{armTabs()}catch(e){}return r}}
