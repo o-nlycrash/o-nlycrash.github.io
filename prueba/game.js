@@ -2239,7 +2239,7 @@ const TOWER={id:'torre',n:'Torre infinita',lvl:5,tower:1,en:Object.keys(EN).filt
 // habilidades de los monstruos (se llama cada cuadro por enemigo)
 function enemySpecial(e,dt,dist,dx,dy){const d=DG,E=EN[e.k],p=d.p;
  if(E.boom&&dist<e.r+40&&!e.dead2){e.dead2=1;e.hp=0;d.fx.push({ring:1,x:e.x,y:e.y,t:0,col:'#ff5d5d'});d.shake=10;snd(100,.3,'square',.08);if(Math.hypot(p.x-e.x,p.y-e.y)<110&&!(DG&&DG.path&&wallBetween({x:e.x,y:e.y+10},p)))hurtPlayer(e.dmg)}
- if(E.tele||e.pw==='tele'){e.tt=(e.tt||3+Math.random()*2)-dt;if(e.tt<=0){e.tt=3+Math.random()*2;for(let i=0;i<8;i++)d.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,t:0,col:'#b37bff'});e.x=60+Math.random()*(d.AW-120);e.y=100+Math.random()*(d.AH*.5)}}
+ if(E.tele||e.pw==='tele'){e.tt=(e.tt||3+Math.random()*2)-dt;if(e.tt<=0){e.tt=3+Math.random()*2;for(let i=0;i<8;i++)d.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,t:0,col:'#b37bff'});if(d.path||d.AH>1400){for(let k=0;k<12;k++){const a=Math.random()*6.283,r=170+Math.random()*150,x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r;if(x<50||x>d.AW-50||y<60||y>d.AH-50||(d.path&&pathHitR(x,y,Math.max(12,e.r*.7))))continue;e.x=x;e.y=y;e.lx=x;e.ly=y;break}}else{e.x=60+Math.random()*(d.AW-120);e.y=100+Math.random()*(d.AH*.5)}}}
  if(E.heal||e.pw==='heal'){e.ht=(e.ht||2)-dt;if(e.ht<=0){e.ht=2.5;d.en.forEach(o=>{if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<220){o.hp=Math.min(o.max,o.hp+o.max*.12);dmgNum(o.x,o.y-o.r-10,'+','#5fe0b5')}})}}
  if(E.shield||e.pw==='shield'){e.sht=(e.sht||0)+dt;e.shOn=(e.sht%5)<2.5}
  if(E.web&&dist<e.r+30)p.slow=1.2;
@@ -9739,7 +9739,7 @@ NEWS.unshift(['2026-12-01','🥊 Combos y animaciones',['Combo con un solo botó
 {const _ge24=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge24(tab,R,lootN);if(tab==='inicio'||tab==='mazmorras')h+=R('🥊','Combos','Ataca seguido para hacer el combo: golpe 1, golpe 2 y GOLPE FINAL (hace casi el doble de daño y empuja). Si esperas mucho entre golpes, el combo empieza de nuevo. Los jefes también hacen combos de 3 golpes: cuando veas conos rojos, esquiva.');return h}}
 
 /* ===== Acompañantes: poderes con animación (carga, proyectil, lluvia, gancho que se estira, clon que corta) ===== */
-{const _cs2=cmpSpecial;cmpSpecial=function(d,c,C,tg,live,base){const go=()=>{if(DG===d&&d.state==='play'){const L=d.en.filter(e=>e.hp>0&&!e.sl&&!e.pl&&!(d.path&&(wallBetween(d.p,e))));_cs2.call(this,d,c,C,tg&&tg.hp>0?tg:L[0],L,base)}};d.cfx=d.cfx||[];c.atk=.6;
+{const _cs2=cmpSpecial;cmpSpecial=function(d,c,C,tg,live,base){const go=()=>{if(DG===d&&d.state==='play'){const L=d.en.filter(e=>e.hp>0&&!e.sl&&!e.pl&&Math.hypot(e.x-d.p.x,e.y-d.p.y)<600+(e.r||0)&&!(d.path&&(wallBetween(d.p,e))));_cs2.call(this,d,c,C,tg&&tg.hp>0?tg:L[0],L,base)}};d.cfx=d.cfx||[];c.atk=.6;
  if(c.k==='aurora'&&tg){d.cfx.push({k:'charge',t:.55,T:.55,c});setTimeout(go,550);return}
  if(c.k==='brasa'&&tg){d.cfx.push({k:'fb',t:.45,T:.45,x0:c.x,y0:c.y-24,x1:tg.x,y1:tg.y});setTimeout(go,450);return}
  if(c.k==='nieve'&&tg){d.cfx.push({k:'rain',t:.6,T:.6,x:tg.x,y:tg.y});setTimeout(go,600);return}
@@ -11250,3 +11250,6 @@ function openStoryDoor(s){const D=s.D,o=s.o;
   +'<button class="btn" id="sd-go" style="width:100%">⚔️ Entrar a '+esc(D.n)+'</button><button class="btn alt" id="sd-all" style="width:100%;margin-top:8px">Ver todas las mazmorras</button>');
  $('#sd-go').onclick=()=>{close();if(rp().lvl<(D.lvl||1)){toast('🔒 '+D.n+' se abre en el nivel '+D.lvl);return}startRun(D)};$('#sd-all').onclick=()=>{close();openDungeons()}}
 {const _ca=computeAct;computeAct=function(){const a=_ca.apply(this,arguments);try{if(a&&a.id==='ddungeon'){const s=stBoss();if(s)return{id:'ddungeon_st',label:'⚔️ Entrar: '+s.D.n+' (historia)',fn:()=>openStoryDoor(s)}}}catch(e){}return a}}
+
+// v207: los poderes de los acompañantes (Sombra, Mecatón, etc.) solo eligen monstruos cercanos, no los del otro lado del nivel
+{const _csN=cmpSpecial;cmpSpecial=function(d,c,C,tg,live,base){try{const p=d.p;live=(live||[]).filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<600+(e.r||0));if(tg&&Math.hypot(tg.x-p.x,tg.y-p.y)>=600+(tg.r||0))tg=live[0]||null}catch(_){}return _csN.call(this,d,c,C,tg,live,base)}}
