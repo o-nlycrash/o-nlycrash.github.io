@@ -1873,7 +1873,9 @@ function castPow(i){const d=DG;if(!d||d.state!=='play')return;const k=(rp().eq||
  if(k==='cura'){p.hp=Math.min(p.max,p.hp+p.max*.35);dmgNum(p.x,p.y-80,'+'+Math.round(p.max*.35),'#5fe0b5');for(let i=0;i<18;i++)d.fx.push({x:p.x+(Math.random()-.5)*60,y:p.y,vx:(Math.random()-.5)*60,vy:-160-Math.random()*120,t:0,col:'#5fe0b5'});snd(660,.3);setTimeout(()=>snd(990,.3),120)}
  if(k==='escudo'){p.shield=3;p.inv=Math.max(p.inv,3);snd(500,.4,'triangle',.07)}
  if(k==='hielo'){d.fx.push({ring:1,x:p.x,y:p.y-10,t:0,col:'#9fe0ff'});snd(1400,.4,'sine',.06);near(270).forEach(e=>{hit(e,1,'#9fe0ff');e.frz=3})}
- if(k==='meteoros'){const T0=d.t;for(let i=0;i<8;i++){const tg=d.en[i%Math.max(1,d.en.length)];const x=tg?tg.x+(Math.random()-.5)*50:60+Math.random()*(d.AW-120),y=tg?tg.y+(Math.random()-.5)*50:120+Math.random()*(d.AH-240);d.met.push({x,y,at:T0+.5+i*.18})}snd(90,.5,'sawtooth',.05)}
+ if(k==='meteoros'){const T0=d.t;// v207: solo a los enemigos cercanos (lo que se ve en pantalla), del más cercano al más lejano; si no hay, caen alrededor tuyo
+  const NR=Math.max(520,Math.min(900,Math.max(innerWidth,innerHeight)*.75)),cl=d.en.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<NR+e.r).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,8);
+  for(let i=0;i<8;i++){const tg=cl[i%Math.max(1,cl.length)];let x,y;if(tg){x=tg.x+(Math.random()-.5)*50;y=tg.y+(Math.random()-.5)*50}else{const a=i/8*6.283+Math.random()*.4,r=110+Math.random()*130;x=p.x+Math.cos(a)*r;y=p.y+Math.sin(a)*r}if(d.AW>0)x=Math.max(40,Math.min(d.AW-40,x));if(d.AH>0)y=Math.max(60,Math.min(d.AH-40,y));d.met.push({x,y,at:T0+.5+i*.18})}snd(90,.5,'sawtooth',.05)}
  if(k==='cadena'){let cur={x:p.x,y:p.y-20},used=[];for(let i=0;i<6;i++){let best=null,bd=i?240:420;d.en.forEach(e=>{if(used.includes(e))return;const q=Math.hypot(e.x-cur.x,e.y-cur.y);if(q<bd){bd=q;best=e}});if(!best)break;d.zap.push({x1:cur.x,y1:cur.y,x2:best.x,y2:best.y,t:.35});hit(best,2,'#7fe7ff');used.push(best);cur=best}snd(1800,.15,'sawtooth',.05)}
  if(k==='torbellino'){p.whirl=4;p.wt=0;snd(300,.6,'triangle',.05)}
  if(k==='dragon'){d.drag={t:8,a:0,x:p.x,y:p.y-80,ft:0,fire:[]};snd(80,.8,'sawtooth',.09);setTimeout(()=>snd(60,.6,'sawtooth',.08),300);d.shake=14}}
@@ -11234,3 +11236,17 @@ JPERK.granjero=['🌱','Más XP en mazmorras',f=>'+'+Math.round(25*f)+'% de XP']
 {const _ax=addXP;addXP=function(n,q){try{if(DG&&S.job==='granjero'&&n>0)n=Math.round(n*(1+.25*jobPerk('granjero')))}catch(_){}return _ax.call(this,n,q)}}
 // sin árboles encima de las parcelas de maíz
 try{for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(inRect(t.x,t.y,FIELD,30))TREES.splice(i,1)}}catch(e){}
+
+/* ======================= v207 (prueba): "Ir ahora" de la historia te guía caminando a las Mazmorras ======================= */
+// Si el paso de la historia es vencer a un jefe y estás en la ciudad: flecha roja hasta la entrada de Mazmorras.
+// En la puerta, "Entrar" te ofrece ir directo al jefe de la historia. El botón ⚔️ Mazmorras del menú sigue siendo directo (para farmear).
+function stBoss(){try{const q=curQ();if(!q||q.ok||chNeed(q.a,q.i))return null;const o=ARCS[q.a].ch[q.i].obj;if(!o||o.t!=='boss'||bzOk(o)||objDone(o))return null;const D=DUNG.find(x=>x.id===o.d);return D?{q,o,D}:null}catch(e){return null}}
+const dgDoor=()=>{const b=BK.dungeon;return b&&b.door?[b.door[0],b.door[1]+30]:null};
+{const _qg=qGo;qGo=function(q){try{const s=stBoss();if(s&&s.q===q&&inMainCity()&&dgDoor()){if(rp().lvl<(s.D.lvl||1)){toast('🔒 '+s.D.n+' se abre en el nivel '+s.D.lvl);return true}
+  qTrack(q.a);toast('🔴 Sigue la flecha roja hasta las ⚔️ Mazmorras');return true}}catch(e){}return _qg.apply(this,arguments)}}
+{const _vt4=vnTargets;vnTargets=function(){const r=_vt4();try{const s=stBoss();if(s){const d=dgDoor();if(d)return[d]}}catch(e){}return r}}
+function openStoryDoor(s){const D=s.D,o=s.o;
+ open('<span class="tag" style="background:#8a5cff">📜 HISTORIA</span><h2 style="margin-top:8px">'+esc(o.txt)+'</h2><p class="soft">'+esc(D.n)+(o.sl?' · versión de la historia: más fuerte (nivel '+o.sl+', ⚡ Poder '+recPow(o.sl).toLocaleString('es-MX')+')':' · nivel '+(D.lvl||1))+'</p>'
+  +'<button class="btn" id="sd-go" style="width:100%">⚔️ Entrar a '+esc(D.n)+'</button><button class="btn alt" id="sd-all" style="width:100%;margin-top:8px">Ver todas las mazmorras</button>');
+ $('#sd-go').onclick=()=>{close();if(rp().lvl<(D.lvl||1)){toast('🔒 '+D.n+' se abre en el nivel '+D.lvl);return}startRun(D)};$('#sd-all').onclick=()=>{close();openDungeons()}}
+{const _ca=computeAct;computeAct=function(){const a=_ca.apply(this,arguments);try{if(a&&a.id==='ddungeon'){const s=stBoss();if(s)return{id:'ddungeon_st',label:'⚔️ Entrar: '+s.D.n+' (historia)',fn:()=>openStoryDoor(s)}}}catch(e){}return a}}
