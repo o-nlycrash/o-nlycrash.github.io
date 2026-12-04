@@ -11229,3 +11229,6 @@ NEWS.unshift(['2026-12-03','🌽 Regresa el Granjero',['Lo pidieron los vecinos:
 // la granja vuelve a estar en el mapa (junto al campo de maíz), para el trabajo de Granjero
 (()=>{try{if(BK.granja)return;const b=mkB('granja','Granja',80,1100,180,110,'#f6e3c8','#b8442e','🌽');BLD.push(b);BK.granja=b;JOBPLACE.granja='granjero';
  for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(t.x>b.x-40&&t.x<b.x+b.w+40&&t.y>b.y-40&&t.y<b.y+b.h+60)TREES.splice(i,1)}}catch(e){console.warn(e)}})();
+// perk del Granjero (el huerto ya no existe): más XP en las mazmorras, igual de chico que los demás perks
+JPERK.granjero=['🌱','Más XP en mazmorras',f=>'+'+Math.round(25*f)+'% de XP'];
+{const _ax=addXP;addXP=function(n,q){try{if(DG&&S.job==='granjero'&&n>0)n=Math.round(n*(1+.25*jobPerk('granjero')))}catch(_){}return _ax.call(this,n,q)}}
