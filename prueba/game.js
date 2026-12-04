@@ -11226,3 +11226,6 @@ ACH.push(['pionero_mar','Pionero del Mar','Regalo de @o_nlycrash al primer vecin
 // 🌽 el trabajo de Granjero regresa (lo pidieron los jugadores): la granja junto al campo, cosechar maíz antes que los cuervos
 {const _ge=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge.apply(this,arguments);try{if(tab==='ciudad')h+=R('🌽','Granjero','Trabajo de regreso: ve a la granja (abajo a la izquierda, junto al Ranking) y cosecha el maíz antes de que se lo coman los cuervos. Como los demás trabajos, da monedas, XP, rangos y cuenta para las misiones de la historia que piden turnos de tu vocación.')}catch(_){}return h}}
 NEWS.unshift(['2026-12-03','🌽 Regresa el Granjero',['Lo pidieron los vecinos: el trabajo de Granjero volvió. Elígelo en 💼 Trabajo y cosecha el maíz antes que los cuervos. Cuenta para las misiones de la historia que piden turnos de trabajo.']]);
+// la granja vuelve a estar en el mapa (junto al campo de maíz), para el trabajo de Granjero
+(()=>{try{if(BK.granja)return;const b=mkB('granja','Granja',80,1100,180,110,'#f6e3c8','#b8442e','🌽');BLD.push(b);BK.granja=b;JOBPLACE.granja='granjero';
+ for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(t.x>b.x-40&&t.x<b.x+b.w+40&&t.y>b.y-40&&t.y<b.y+b.h+60)TREES.splice(i,1)}}catch(e){console.warn(e)}})();
