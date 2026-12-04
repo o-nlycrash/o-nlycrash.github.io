@@ -12042,3 +12042,10 @@ setInterval(()=>{try{if(!registered||!S||!S.pg)return;let rf='';try{rf=localStor
 // ---------- v249: arreglo — las armas de clase tienen elementos nuevos (roca, sombra, aire, agua, planta, cosmos) y su brillo dejaba la mazmorra en negro ----------
 Object.assign(ELC,{roca:['#c98b5a','#ffd9a0'],sombra:['#b06bff','#3a1f5c'],aire:['#9ff0c8','#ffffff'],agua:['#59a7ff','#bfe6ff'],planta:['#7fe08a','#e8ffd0'],cosmos:['#ff6fd8','#b37bff']});
 {const _wgF=wGlow;wGlow=function(g,k,sc){try{const w=WEAP[k];if(w&&w[8]&&!ELC[w[8]])return;return _wgF.apply(this,arguments)}catch(_){try{g.restore()}catch(__){}}}}
+
+// ---------- v250: botones de pelea más separados (los poderes ya no se enciman) y el de clase en el 3.er lugar del arco ----------
+{const _dgL=dgLayout;dgLayout=function(){_dgL.apply(this,arguments);try{const d=DG;if(!d||!d.ov)return;const ov=d.ov,W=innerWidth,pc=W>=900,S=pc?1.05:Math.max(.78,Math.min(1,W/420)),sab='env(safe-area-inset-bottom,0px)';
+ const A=Math.round(92*S),P=Math.round(56*S),cx=16+A/2,cy=22+A/2,R=A/2+P/2+Math.round(24*S),ang=[75,112,150];
+ const L=[ov.querySelector('#dg-s0'),ov.querySelector('#dg-s1'),ov.querySelector('#dg-cls')||ov.querySelector('#dg-s2')];
+ L.forEach((el,i)=>{if(!el)return;const a=ang[i]*Math.PI/180;el.classList.add('dgb');Object.assign(el.style,{right:Math.max(6,Math.round(cx-Math.cos(a)*R-P/2))+'px',bottom:'calc('+Math.round(cy+Math.sin(a)*R-P/2)+'px + '+sab+')',width:P+'px',height:P+'px',left:'auto',top:'auto',fontSize:Math.round(22*S)+'px'})})}catch(_){}}}
+{const _pbL=powButtons;powButtons=function(ov){const r=_pbL.apply(this,arguments);[0,60].forEach(t=>setTimeout(()=>{try{dgLayout()}catch(_){}},t));return r}}
