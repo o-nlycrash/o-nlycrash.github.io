@@ -5567,9 +5567,9 @@ try{const m=location.search.match(/[?&]amigo=([A-Za-z0-9_.]{3,14})/);if(m){local
 const invLink=()=>'https://o-nlycrash.github.io/?amigo='+encodeURIComponent(S.name||'');
 // al crear el personaje: se anota quién lo invitó
 async function invRegister(){try{const n=localStorage.getItem('oc_ref');if(!n||!uid||n.toLowerCase()===(S.name||'').toLowerCase())return;localStorage.removeItem('oc_ref');
- const r=await getDoc(doc(db,'names',n.toLowerCase()));if(!r.exists()||r.data().uid===uid)return;await setDoc(doc(db,'invites',uid),{r:r.data().uid,rn:n,n:S.name,ok:false,cl:false,t:serverTimestamp()});toast('🤝 ¡Te invitó '+n+'! Llega a nivel '+INV_LV+' y los dos reciben un regalo')}catch(e){}}
+ const r=await getDoc(doc(db,'names',n.toLowerCase()));if(!r.exists()||r.data().uid===uid)return;try{const A=JSON.parse(localStorage.getItem('oc_accts')||'[]'),dv=localStorage.getItem('oc_inv_dev');if(A.includes(r.data().uid)||(dv&&dv!==uid))return;localStorage.setItem('oc_inv_dev',uid)}catch(_){}await setDoc(doc(db,'invites',uid),{r:r.data().uid,rn:n,n:S.name,ok:false,cl:false,t:serverTimestamp()});toast('🤝 ¡Te invitó '+n+'! Llega a nivel '+INV_LV+' y los dos reciben un regalo')}catch(e){}}
 // el invitado: al llegar a nivel 5 marca la invitación y recibe su regalo
-async function invCheckMine(){try{if(!registered||!uid||rp().lvl<INV_LV)return;const g=PG();if((g.x2||{}).iv)return;const d=await getDoc(doc(db,'invites',uid));if(!d.exists()){g.x2=Object.assign({},g.x2||{},{iv:1});scheduleSave();return}
+async function invCheckMine(){try{if(!registered||!uid||rp().lvl<INV_LV)return;if(!isSaved()){if(!invCheckMine.tip){invCheckMine.tip=1;getDoc(doc(db,'invites',uid)).then(d=>{if(d.exists()&&!d.data().ok)toast('🤝 Guarda tu cuenta (Más → Mi perfil y logros) para que cuente tu invitación y reciban su regalo')}).catch(()=>{})}return}const g=PG();if((g.x2||{}).iv)return;const d=await getDoc(doc(db,'invites',uid));if(!d.exists()){g.x2=Object.assign({},g.x2||{},{iv:1});scheduleSave();return}
  if(!d.data().ok)await updateDoc(doc(db,'invites',uid),{ok:true});g.x2=Object.assign({},g.x2||{},{iv:1});const c=earnR(300,1);eggGive(1);scheduleSave();coin();toast('🤝 ¡Llegaste a nivel '+INV_LV+'! Tú y '+d.data().rn+' recibieron regalo · +'+c+' monedas y un huevo')}catch(e){}}
 // el que invitó: cobra por cada amigo que ya llegó a nivel 5
 async function invClaim(){try{if(!registered||!uid)return;const q=await getDocs(query(collection(db,'invites'),where('r','==',uid),where('ok','==',true),where('cl','==',false),limit(5)));
@@ -11775,3 +11775,5 @@ let BMS=null;
  bl.addEventListener('click',e=>{if(!BMS)return;const it=e.target.closest('[data-id]');if(!it)return;e.stopPropagation();e.preventDefault();const id=it.dataset.id;if(S.buddy===id&&!BMS.has(id))toast('👣 Ojo: ese es tu compañero');BMS.has(id)?BMS.delete(id):BMS.add(id);draw()},true);
  draw()}catch(e){console.warn(e)}return r}}
 setTimeout(()=>NEWS.unshift(['2026-12-04','💰 Vender varios',['🐛 En Mis bichos, toca 💰 Vender varios, marca los que quieras y véndelos juntos al Comprador.','💰 En Vender botín puedes marcar varias cosas y venderlas juntas.','🔀 Al fusionar anillos ahora eliges cuáles 3 anillos usar.']]),20);
+// cuentas que se usaron en este aparato (para que las invitaciones no cuenten si es la misma persona)
+setInterval(()=>{try{if(!registered||!uid)return;const A=JSON.parse(localStorage.getItem('oc_accts')||'[]');if(!A.includes(uid)){A.push(uid);localStorage.setItem('oc_accts',JSON.stringify(A.slice(-20)))}}catch(_){}},10000);

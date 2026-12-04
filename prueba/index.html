@@ -191,6 +191,6 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)sync
 </script>
 <script>/* solo prueba: ?fresh=1 borra lo guardado en este navegador para probar como jugador nuevo */try{if(new URLSearchParams(location.search).has("fresh")){Object.keys(localStorage).filter(k=>k.indexOf("oc_")===0).forEach(k=>localStorage.removeItem(k));try{indexedDB.deleteDatabase("firebaseLocalStorageDb")}catch(_){}}}catch(e){}</script>
 <script>try{if(/[?&]lite=1/.test(location.search)){localStorage.setItem("oc_ui_lite","1");localStorage.setItem("oc_lite_ask","1")}}catch(e){}</script>
-<script type="module" src="game.js?v=p1796358389"></script>
+<script type="module" src="game.js?v=p1796358613"></script>
 </body>
 </html>
