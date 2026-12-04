@@ -11286,3 +11286,6 @@ const DISCORD='https://discord.gg/vV6zSZ4Ak7';
  const NP={c_arcoambar:9000,c_varitamatista:14000,c_hachancestral:13000};for(const k in NP)if(WEAP[k])WEAP[k][1]=NP[k]}
 NEWS.unshift(['2026-12-03','⚖️ Armas reequilibradas y Discord',['Las armas de pago pegan 8% más. La Hoja del Corazón, la Hoja del Vacío y el Bastón del trueno pegan más; el Arco de ámbar, la Varita de amatista y el Hacha ancestral cuestan más (estaban muy baratos para lo que pegan). Si ya los tenías, se quedan contigo.','💬 Nuevo: únete al Discord de la comunidad desde Más o desde la pantalla de inicio.']]);
 NEWS.unshift(['2026-12-03','🎮 Piedra, papel o tijera',['Arreglado: al terminar una partida en vivo (gana el primero en llegar a 2) ya no se quedan los botones sin funcionar: sale "Partida terminada" y el botón "Jugar otra". Igual en el Gato.']]);
+// v211: armas del pase ~12% arriba de lo mejor gratis de su nivel (siguen debajo de las de la tienda)
+{const NW={ps_espada:56,ps_arco:65};for(const k in NW)if(WEAP[k])WEAP[k][2]=NW[k]}
+NEWS.unshift(['2026-12-03','⚔️ Armas del pase más fuertes',['El Filo Neón (⚡140/seg) y el Arco Galáctico (⚡130/seg) del Pase de la Temporada 1 ahora pegan más que lo mejor que se forja a su nivel. Si ya las tienes, la mejora es automática.']]);
