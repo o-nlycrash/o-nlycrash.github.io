@@ -1733,7 +1733,7 @@ function roomEnter(owner){roomLeave();if(!rdb||!uid||!registered)return;roomOn=o
  roomSubs=[rOnChildAdded(r,put),rOnChildChanged(r,put),rOnChildRemoved(r,s=>ROOM.delete(s.key))]}
 function roomLeave(){if(roomOn&&rdb)rRemove(rRef(rdb,'room/'+roomOn+'/'+uid)).catch(()=>{});roomSubs.forEach(f=>f());roomSubs=[];ROOM.clear();roomOn=null;HJOY=null}
 function roomPublish(full){if(!roomOn)return;roomLast=Date.now();const d={x:Math.round(HP.x),y:Math.round(HP.y),d:HP.dir,m:HP.mov?1:0};if(full)Object.assign(d,{n:S.name,l:S.look,e:MYE.e||'',et:MYE.et||0});
- (full?rSet:rUpdate)(rRef(rdb,'room/'+roomOn+'/'+uid),full?d:d).catch(()=>{})}
+ if(full)try{Object.assign(d,djMine())}catch(_){}(full?rSet:rUpdate)(rRef(rdb,'room/'+roomOn+'/'+uid),full?d:d).catch(()=>{})}
 function roomTick(dt){if(!roomOn)return;let mx=0,my=0;if(HJOY){mx=HJOY.dx;my=HJOY.dy}const K=keys;mx+=(K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0);my+=(K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0);const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
  HP.mov=m>.12;if(HP.mov){const sp=260,nx=HP.x+mx*sp*dt,ny=HP.y+my*sp*dt,ok=(x,y)=>x>40&&x<RC*CELL-40&&y>70&&y<RR*CELL-30&&!furnBlock(x,y);if(Math.abs(mx)>.05)HP.dir=mx>0?1:-1;if(ok(nx,ny)){HP.x=nx;HP.y=ny}else if(ok(nx,HP.y))HP.x=nx;else if(ok(HP.x,ny))HP.y=ny}
  if((HP.mov&&Date.now()-roomLast>180)||(!HP.mov&&HP.was)){roomPublish(false)}HP.was=HP.mov;
@@ -11373,8 +11373,8 @@ function partyDraw(g,t){if(!partyOn()){CONF.length=0;return}const W=RC*CELL,Hh=R
  g.restore();
  const hs=$('#hs');if(hs){const left=Math.max(0,house.party-Date.now()),m=Math.floor(left/60000),sx=Math.floor(left/1000)%60,txt='🎉 ¡FIESTA! Quedan '+m+':'+String(sx).padStart(2,'0')+' · +5% de XP para quien venga';if(hs.textContent!==txt)hs.textContent=txt}}
 {const _dr=drawRoom;drawRoom=function(g,t){_dr.apply(this,arguments);spouseTick(g,t);partyDraw(g,t)}}
-setTimeout(()=>NEWS.unshift(['2026-12-04','🎉 Fiestas con todo y pareja activa',['🎉 La fiesta ahora trae bocinas que laten, luces de colores que barren el cuarto y mesa de DJ; mientras dure, todos pueden jugar 🎱 billar y 🎯 dardos aunque no tengas los muebles. Al acabar se quita todo.','💍 Tu pareja ya no solo camina: duerme en la cama, limpia, ve la tele, lee, riega las plantas, da de comer a los peces, entrena y en las fiestas baila.','❄️ La misión de nieve de Copito sale en 📋 Mis misiones, y platicar con él cuenta para la misión del día.','🏷️ Títulos especiales: @o_nlycrash puede regalarte un título único.']]),0);
-{const _ge8=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge8(tab,R,lootN);try{if(tab==='ciudad'||tab==='inicio')h+=R('🎉','Fiesta en tu casa','Cuesta 300 monedas y dura 1 hora: música, luces, bocinas, confeti y mesa de DJ. Mientras dure, tú y tus visitas pueden jugar billar y dardos aunque no tengas esos muebles, y quien venga gana +5% de XP.')}catch(_){}return h}}
+setTimeout(()=>NEWS.unshift(['2026-12-04','🎉 Fiestas con todo y pareja activa',['🎉 La fiesta ahora trae bocinas que laten, luces de colores que barren el cuarto y mesa de DJ; mientras dure, todos pueden jugar 🎱 billar y 🎯 dardos aunque no tengas los muebles. Al acabar se quita todo.','💍 Tu pareja ya no solo camina: duerme en la cama, limpia, ve la tele, lee, riega las plantas, da de comer a los peces, entrena y en las fiestas baila.','❄️ La misión de nieve de Copito sale en 📋 Mis misiones, y platicar con él cuenta para la misión del día.','🏷️ Títulos especiales: @o_nlycrash puede regalarte un título único.','🎧 En las fiestas cualquiera puede ser DJ por turnos de 1 minuto: elige el estilo (fiesta, electrónica, reggaetón, cumbia) y lanza efectos (corneta, drop, humo, fuegos, estrobo) que ven todos.','📸 En las casas ya puedes sacar foto y guardarla o compartirla.']]),0);
+{const _ge8=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge8(tab,R,lootN);try{if(tab==='ciudad'||tab==='inicio')h+=R('🎉','Fiesta en tu casa','Cuesta 300 monedas y dura 1 hora: música, luces, bocinas, confeti y mesa de DJ. Mientras dure, tú y tus visitas pueden jugar billar y dardos aunque no tengas esos muebles, y quien venga gana +5% de XP. En la 🎧 Cabina de DJ cualquiera pide turno (1 minuto cada quien): elige el estilo de música y lanza efectos. Con 📸 Sacar foto guardas o compartes una foto de la casa.')}catch(_){}return h}}
 // v223: la fiesta trae su equipo: bocinas que laten, luces que barren el cuarto y mesa de DJ (desaparecen al acabar)
 function partyKit(g,t){if(!partyOn())return;const W=RC*CELL,Hh=RR*CELL,beat=Math.pow(Math.abs(Math.sin(t*Math.PI*2.1)),6);
  g.save();g.globalCompositeOperation='lighter';const C=['255,79,216','89,167,255','255,201,77','95,224,181','255,93,93'];
@@ -11388,6 +11388,69 @@ function partyKit(g,t){if(!partyOn())return;const W=RC*CELL,Hh=RR*CELL,beat=Math
  for(let i=0;i<5;i++){g.fillStyle='rgba('+C[i]+','+(.4+.6*Math.abs(Math.sin(t*5+i)))+')';g.fillRect(dx-6+i*3,dy+4-Math.abs(Math.sin(t*7+i))*8,2,Math.abs(Math.sin(t*7+i))*8+1)}
  g.restore()}
 {const _dr2=drawRoom;drawRoom=function(g,t){_dr2.apply(this,arguments);try{partyKit(g,t)}catch(_){}}}
+// ---------- v224: 🎧 ser DJ en la fiesta (por turnos) ----------
+// Cada quien guarda en su propio nodo de room/<dueño>/<uid>: djq (pidió turno), djs (empezó su turno), dst (estilo), dfx (efecto).
+TH.fiesta_e={bpm:128,r:57,sc:'men',pr:[0,5,3,4],pad:['sawtooth',.018],bass:['sawtooth',.08,[0,1,2,3,4,5,6,7]],lead:['square',.028,.9],dr:{k:[0,2,4,6],s:[2,6],h:[1,3,5,7]},arp:1};
+TH.fiesta_r={bpm:96,r:62,sc:'men',pr:[0,5,3,6],pad:['triangle',.03],bass:['square',.09,[0,3,4,7]],lead:['triangle',.035,.6],dr:{k:[0,4],s:[3,6],h:[0,1,2,3,4,5,6,7]}};
+TH.fiesta_c={bpm:104,r:60,sc:'may',pr:[0,4,0,4],pad:['triangle',.03],bass:['sine',.15,[0,4]],lead:['square',.03,.8],dr:{k:[0,4],s:[2,6],h:[1,3,5,7]},bell:.03};
+const DJST=[['fiesta','🎉 Fiesta'],['fiesta_e','⚡ Electrónica'],['fiesta_r','🔥 Reggaetón'],['fiesta_c','🪇 Cumbia']];
+const DJFX=[['horn','📯 Corneta'],['drop','💥 Drop'],['humo','💨 Humo'],['fuego','🎆 Fuegos'],['strobe','💡 Estrobo']];
+const DJT=60000;let DJME={},DJFXL={},DJLOC=[];
+const djNow=()=>Date.now()+(typeof onSkew!=='undefined'?(onSkew|0):0);
+function djMine(){const o={};if(DJME.djs)o.djs=DJME.djs;if(DJME.djq)o.djq=DJME.djq;if(DJME.dst)o.dst=DJME.dst;return o}
+function djSet(o){Object.assign(DJME,o);for(const k in o)if(o[k]==null)delete DJME[k];if(!roomOn||!rdb)return;const w={};for(const k in o)w[k]=o[k]==null?null:(k==='djs'||k==='djq')?o[k]:o[k];rUpdate(rRef(rdb,'room/'+roomOn+'/'+uid),w).catch(()=>{})}
+function djAll(){const L=[];if(roomOn)L.push(Object.assign({k:uid,n:S.name,me:1},DJME));ROOM.forEach((v,k)=>L.push({k,n:v.n||'?',djs:v.djs,djq:v.djq,dst:v.dst,dfx:v.dfx,rx:v.rx,ry:v.ry}));return L}
+function djCur(){const n=djNow();return djAll().filter(p=>p.djs&&n-p.djs<DJT+5000).sort((a,b)=>b.djs-a.djs)[0]||null}
+function djQueue(){return djAll().filter(p=>p.djq&&!(p.djs&&djNow()-p.djs<DJT)).sort((a,b)=>a.djq-b.djq)}
+function djTick(){try{if(!roomOn||!partyOn()){if(DJME.djs||DJME.djq)djSet({djs:null,djq:null});djUI();return}const n=djNow(),cur=djCur(),q=djQueue();
+ if(DJME.djs&&n-DJME.djs>=DJT){if(q.some(p=>!p.me))djSet({djs:null});else djSet({djs:n})}
+ else if(!cur&&DJME.djq&&q[0]&&q[0].me)djSet({djs:n,djq:null,dst:DJME.dst||'fiesta'});
+ djAll().forEach(p=>{if(p.dfx&&p.dfx.t&&p.dfx.t!==DJFXL[p.k]){const fresh=n-p.dfx.t<6000;DJFXL[p.k]=p.dfx.t;if(fresh&&!p.me)djPlay(p.dfx.k)}});
+ djUI()}catch(e){}}
+setInterval(djTick,1000);
+{const _mw2=musWhere;musWhere=function(){const r=_mw2.apply(this,arguments);try{if(r&&r[0]==='fiesta'){const c=djCur();if(c&&c.dst&&TH[c.dst])return[c.dst,'crowd']}}catch(_){}return r}}
+function djPlay(k){const t=performance.now()/1000;DJLOC.push({k,t0:t});
+ if(k==='horn'){[0,160,320].forEach(d=>setTimeout(()=>{snd(440,.18,'sawtooth',.06);snd(554,.18,'sawtooth',.05)},d))}
+ if(k==='drop'){snd(90,.5,'sine',.2);snd(60,.6,'square',.06)}
+ if(k==='fuego'){for(let i=0;i<4;i++)setTimeout(()=>snd(900+Math.random()*600,.12,'triangle',.05),i*180)}
+ if(k==='humo')snd(200,.4,'sine',.03);if(k==='strobe')snd(1200,.05,'square',.03)}
+function djFxDraw(g,t){const W=RC*CELL,Hh=RR*CELL,now=performance.now()/1000;DJLOC=DJLOC.filter(e=>now-e.t0<3.2);
+ DJLOC.forEach(e=>{const k=now-e.t0;g.save();
+  if(e.k==='drop'){g.fillStyle='rgba(255,255,255,'+Math.max(0,.6-k)+')';g.fillRect(0,0,W,Hh);g.strokeStyle='rgba(255,201,77,'+Math.max(0,1-k/1.2)+')';g.lineWidth=8;g.beginPath();g.arc(W/2,Hh-40,k*W*.9,0,7);g.stroke()}
+  if(e.k==='strobe'&&Math.floor(k*14)%2===0){g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,0,W,Hh)}
+  if(e.k==='humo'){for(let i=0;i<10;i++){const x=(i/9)*W,y=Hh-30-k*40-Math.sin(i*2+k)*20,r=50+k*30;g.fillStyle='rgba(220,220,240,'+(.25*(1-k/3.2))+')';g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
+  if(e.k==='fuego'){for(let j=0;j<3;j++){const cx=W*(.25+j*.25),cy=Hh*.3+j%2*40,kk=Math.max(0,k-j*.25);for(let i=0;i<14;i++){const a=i/14*6.283;g.fillStyle=['#ff4fd8','#ffc94d','#59a7ff'][j];g.globalAlpha=Math.max(0,1-kk/1.5);g.beginPath();g.arc(cx+Math.cos(a)*kk*90,cy+Math.sin(a)*kk*90+kk*kk*20,4,0,7);g.fill()}}}
+  if(e.k==='horn'&&k<1.5){g.font='900 40px Poppins,sans-serif';g.textAlign='center';g.fillStyle='rgba(255,201,77,'+(1-k/1.5)+')';g.fillText('📯 ¡TUTURU!',W/2,Hh*.4-k*30)}
+  g.restore()});
+ const c=djCur();if(c){const x=c.me?HP.x:c.rx,y=c.me?HP.y:c.ry;if(x!=null){g.save();g.font='800 18px Poppins,sans-serif';g.textAlign='center';const txt='🎧 DJ',w=g.measureText(txt).width+16;g.fillStyle='rgba(255,79,216,.9)';g.beginPath();g.roundRect(x-w/2,y-178,w,26,12);g.fill();g.fillStyle='#fff';g.fillText(txt,x,y-159);g.restore()}}}
+function djUI(){const el=$('#hctl');if(!el)return;let d=$('#dj-row');if(!roomOn||!partyOn()){if(d)d.remove();return}
+ if(!d){d=document.createElement('div');d.id='dj-row';d.className='rk';d.style.cssText='margin-top:8px;border:2px solid #ff4fd8';const r=$('#hg-row');if(r)r.after(d);else el.prepend(d)}
+ const c=djCur(),q=djQueue(),me=c&&c.me,qi=q.findIndex(p=>p.me),left=c?Math.max(0,Math.ceil((DJT-(djNow()-c.djs))/1000)):0;
+ const key=[c&&c.k,me,qi,q.length,left,DJME.dst].join('|');if(d.dataset.k===key)return;d.dataset.k=key;
+ let h='<div class="lbl">🎧 Cabina de DJ</div><p style="margin:2px 0 6px;font-size:13px">'+(c?'DJ ahora: <b>'+esc(c.n)+'</b> · le quedan '+left+' s':'Nadie está de DJ. ¡Agarra la cabina!')+(q.length?' · en fila: '+q.length:'')+'</p>';
+ if(me)h+='<div class="row" style="flex-wrap:wrap;gap:6px">'+DJST.map(([k,n])=>'<button class="opt'+((DJME.dst||'fiesta')===k?' sel':'')+'" data-dst="'+k+'" style="flex:1;min-width:45%">'+n+'</button>').join('')+'</div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">'+DJFX.map(([k,n])=>'<button class="btn alt" data-dfx="'+k+'" style="flex:1;min-width:30%;min-height:38px;font-size:13px">'+n+'</button>').join('')+'</div><button class="btn alt" id="dj-off" style="width:100%;margin-top:6px">Dejar la cabina</button>';
+ else if(qi>=0)h+='<button class="btn alt" id="dj-q0" style="width:100%">⏳ En la fila (#'+(qi+1)+') · salir de la fila</button>';
+ else h+='<button class="btn" id="dj-q" style="width:100%;background:linear-gradient(90deg,#ff4fd8,#b37bff)">🎧 Quiero ser DJ</button>';
+ d.innerHTML=h;
+ const b=$('#dj-q');if(b)b.onclick=()=>{djSet({djq:djNow()});djTick()};const b0=$('#dj-q0');if(b0)b0.onclick=()=>{djSet({djq:null});djTick()};const bo=$('#dj-off');if(bo)bo.onclick=()=>{djSet({djs:null});djTick()};
+ d.querySelectorAll('[data-dst]').forEach(x=>x.onclick=()=>{djSet({dst:x.dataset.dst});toast('🎶 '+DJST.find(z=>z[0]===x.dataset.dst)[1]);djTick()});
+ d.querySelectorAll('[data-dfx]').forEach(x=>x.onclick=()=>{const now=performance.now();if(now-(djUI.lf||0)<1500)return;djUI.lf=now;const k=x.dataset.dfx;djSet({dfx:{k,t:djNow()}});DJFXL[uid]=DJME.dfx.t;djPlay(k)})}
+{const _rl=roomLeave;roomLeave=function(){DJME={};DJLOC=[];return _rl.apply(this,arguments)}}
+// ---------- 📸 foto de la casa ----------
+function housePhoto(){const c=$('#room');if(!c)return;const W=c.width,H=c.height,o=document.createElement('canvas');o.width=W+40;o.height=H+130;const g=o.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height);g.drawImage(c,20,20);g.fillStyle='#1c1328';g.textAlign='center';g.font='800 30px Poppins,sans-serif';
+ const nm=houseOwner===uid?S.name:((house&&house.name)||'');g.fillText('🏠 Casa de '+nm,o.width/2,H+66);g.font='600 20px Poppins,sans-serif';g.fillStyle='#6a5a80';
+ g.fillText('Ciudad OnlyCrash · @o_nlycrash · '+new Date().toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}),o.width/2,H+100);
+ snd(1500,.05,'square',.05);let url='';try{url=o.toDataURL('image/png')}catch(e){toast('No se pudo sacar la foto');return}
+ const ov=document.createElement('div');ov.id='hph';ov.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(10,6,20,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px';
+ ov.innerHTML='<div style="background:#fff;position:absolute;inset:0;opacity:.9;transition:opacity .4s" id="hph-f"></div><img src="'+url+'" style="max-width:92vw;max-height:70vh;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);transform:rotate(-1.5deg)"><div class="row" style="gap:8px;width:min(420px,92vw)"><a class="btn" id="hph-d" download="casa-'+(nm||'ciudad').replace(/[^a-zA-Z0-9_-]/g,'')+'.png" href="'+url+'" style="flex:1;text-align:center;text-decoration:none">⬇️ Guardar</a>'+(navigator.share?'<button class="btn alt" id="hph-s" style="flex:1">📤 Compartir</button>':'')+'<button class="btn alt" id="hph-x" style="flex:1">Cerrar</button></div>';
+ document.body.append(ov);setTimeout(()=>{const f=$('#hph-f');if(f)f.style.opacity=0;setTimeout(()=>f&&f.remove(),450)},30);
+ $('#hph-x').onclick=()=>ov.remove();const sh=$('#hph-s');if(sh)sh.onclick=async()=>{try{const b=await (await fetch(url)).blob(),f=new File([b],'casa.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Mi casa en Ciudad OnlyCrash',text:'¡Mira mi casa en Ciudad OnlyCrash! @o_nlycrash'});else await navigator.share({title:'Ciudad OnlyCrash',text:'¡Mira mi casa en Ciudad OnlyCrash!',url:location.origin})}catch(e){}}}
+function housePhotoBtn(){try{const el=$('#hctl');if(!el||$('#hph-b'))return;const b=document.createElement('button');b.id='hph-b';b.className='btn alt';b.style.cssText='width:100%;margin-top:8px';b.textContent='📸 Sacar foto';b.onclick=housePhoto;el.append(b)}catch(e){}}
+{const _hc2=houseControls;houseControls=function(){const r=_hc2.apply(this,arguments);housePhotoBtn();djUI();return r}}
+{const _vc2=visitControls;visitControls=function(){const r=_vc2.apply(this,arguments);housePhotoBtn();djUI();return r}}
+{const _dr3=drawRoom;drawRoom=function(g,t){_dr3.apply(this,arguments);try{if(partyOn())djFxDraw(g,t)}catch(_){}}}
+
 // ---------- diana de dardos (mueble nuevo) ----------
 FURN.diana=['🎯 Diana de dardos',1500,1,1,'#c8443a'];
 FURNX2.diana=function(g,px,py,pw,ph,t){const cx=px+pw/2,cy=py+ph/2-4,r=Math.min(pw,ph)*.38;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.arc(cx+4,cy+6,r+6,0,7);g.fill();
