@@ -11232,3 +11232,5 @@ NEWS.unshift(['2026-12-03','🌽 Regresa el Granjero',['Lo pidieron los vecinos:
 // perk del Granjero (el huerto ya no existe): más XP en las mazmorras, igual de chico que los demás perks
 JPERK.granjero=['🌱','Más XP en mazmorras',f=>'+'+Math.round(25*f)+'% de XP'];
 {const _ax=addXP;addXP=function(n,q){try{if(DG&&S.job==='granjero'&&n>0)n=Math.round(n*(1+.25*jobPerk('granjero')))}catch(_){}return _ax.call(this,n,q)}}
+// sin árboles encima de las parcelas de maíz
+try{for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(inRect(t.x,t.y,FIELD,30))TREES.splice(i,1)}}catch(e){}
