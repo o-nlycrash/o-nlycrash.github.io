@@ -6727,7 +6727,7 @@ function openRingForge(tp){tp=tp&&RTYP[tp]?tp:'fue';const L=S.loot||{},r=rp(),hv
  const mk=rank=>{const q=rp();eqFix();if(!q.rg)q.rg=[];const g={i:rgId(),t:tp,r:rank};q.rg=q.rg.concat([g]);if(!q.re)q.re=[];if(q.re.length<2)q.re=q.re.concat([g.i]);return g};
  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.f;if(!okR(i))return;if(((rp().rg)||[]).length>=RGMAX){toast('Tienes muchos anillos: funde o fusiona algunos primero');return}b.disabled=true;
   const ok=await buy(RFORGE[i][1],()=>{const Lo=Object.assign({},S.loot);for(const[k,n]of Object.entries(RFORGE[i][0])){Lo[k]=(Lo[k]|0)-n;if(Lo[k]<=0)delete Lo[k]}S.loot=Lo;mk(RFORGE[i][2])},'💍 ¡Forjaste un '+RTYP[tp][0]+' '+RGRK[RFORGE[i][2]][0]+'!');openRingForge(tp)});
- document.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.u;const q=rp(),eq=q.re||[],use=(q.rg||[]).filter(g=>g.r===i&&!eq.includes(g.i)).slice(0,3);if(use.length<3)return;b.disabled=true;
+ document.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.u;const q=rp(),eq=q.re||[],cand=(q.rg||[]).filter(g=>g.r===i&&!eq.includes(g.i));if(cand.length<3)return;let use=cand.slice(0,3);if(cand.length>3){const sel=await rgPick(cand,i);if(!sel)return;use=sel}b.disabled=true;
   const ids=use.map(g=>g.i);const ok=await buy(RFUSE[i],()=>{const q2=rp();q2.rg=(q2.rg||[]).filter(g=>!ids.includes(g.i));mk(i+1)},'🔀 ¡Fusionaste un '+RTYP[tp][0]+' '+RGRK[i+1][0]+'!');openRingForge(tp)})}
 window.__openRingForge=openRingForge;
 
@@ -11751,3 +11751,27 @@ try{if(WBOOST.nieve){WBOOST.nieve.hielo=3;WBOOST.nieve.aire=1.5}}catch(_){}
 if(BSP.escarchon)BSP.escarchon.el='hielo';try{const b=BSPEC.find(x=>x[0]==='escarchon');if(b)b[2]='hielo'}catch(_){}
 {const _bxp=bxPower;bxPower=function(b,e,dmg){try{if((BSP[b.s]||{}).el==='hielo'&&DG&&DG.p){e.frz=Math.max(e.frz||0,.4*bxPw(b));return}}catch(_){}return _bxp.apply(this,arguments)}}
 setTimeout(()=>NEWS.unshift(['2026-12-04','❄️ Nuevo elemento: Hielo',['Escarchón ahora es de ❄️ Hielo (antes salía como aire): sus ataques son Aliento helado, Granizo y Ventisca, y congela a los enemigos en las mazmorras.','❄️ Hielo le gana a planta y aire; el fuego y la roca le ganan al hielo. Con nieve aparece más.']]),15);
+// ---------- v238: elegir qué 3 anillos fusionar ----------
+function rgPick(cand,rank){return new Promise(res=>{const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(10,6,20,.85);display:flex;align-items:center;justify-content:center;padding:14px';
+ ov.innerHTML='<div style="background:#2a2040;border-radius:18px;padding:14px;width:min(420px,94vw);max-height:80vh;overflow:auto;color:#fff"><b style="font-size:17px">🔀 Elige 3 anillos '+RGRK[rank][0]+' para fusionar</b><p class="soft" style="font-size:12.5px;margin:4px 0 8px">Los que no elijas se quedan. Sale 1 '+RGRK[rank+1][0]+' del tipo que elegiste arriba.</p><div id="rgp-l" style="display:grid;gap:6px">'+cand.map(g=>'<label style="display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:10px;padding:8px;cursor:pointer"><input type="checkbox" data-g="'+g.i+'" style="width:22px;height:22px;accent-color:#ffc94d"><span>'+(RTYP[g.t]||['Anillo','💍'])[1]+' '+(RTYP[g.t]||['Anillo'])[0]+' <b style="color:'+RGRK[g.r][1]+'">'+RGRK[g.r][0]+'</b> +'+RGRK[g.r][2]+'%</span></label>').join('')+'</div><div class="row" style="gap:8px;margin-top:10px"><button class="btn alt" id="rgp-x" style="flex:1">Cancelar</button><button class="btn" id="rgp-ok" style="flex:2" disabled>Fusionar (0/3)</button></div></div>';
+ document.body.append(ov);const boxes=[...ov.querySelectorAll('[data-g]')],ok=ov.querySelector('#rgp-ok');
+ const upd=()=>{const n=boxes.filter(b=>b.checked).length;ok.disabled=n!==3;ok.textContent='Fusionar ('+n+'/3)';boxes.forEach(b=>{if(!b.checked)b.disabled=n>=3})};boxes.forEach(b=>b.onchange=upd);
+ ov.querySelector('#rgp-x').onclick=()=>{ov.remove();res(null)};ok.onclick=()=>{const ids=boxes.filter(b=>b.checked).map(b=>b.dataset.g);ov.remove();res(cand.filter(g=>ids.includes(g.i)))}})}
+// ---------- v238: vender varios bichos al Comprador ----------
+async function sellBichoId(id){const r=await httpsCallable(fns,'venderBicho')({id});const d=r&&r.data;if(!d||typeof d.coins!=='number')throw new Error('srv');
+ S.bichos=(S.bichos||[]).filter(y=>y.id!==id);if(S.buddy===id)S.buddy='';S.coins=d.coins;S.cday=d.cday;S.cearn=d.cearn;S.cov=d.cov;S.crew=d.crew;S.nets=d.nets;
+ const p0=SV?SV.pts:0;svSet(Object.assign({},SV||{},{coins:d.coins,cday:d.cday,cearn:d.cearn,cov:d.cov,crew:d.crew,bichos:S.bichos}));if(SV)SV.pts=p0;return d.paid|0}
+let BMS=null;
+{const _ob=openBichos;openBichos=function(tab){const r=_ob.apply(this,arguments);try{const t=typeof tab==='string'?tab:'mis';const bl=$('#bl');if(t!=='mis'||!bl||(S.bichos||[]).length<2){BMS=null;return r}
+ const bar=document.createElement('div');bar.id='bms';bar.style.cssText='display:flex;gap:6px;margin:6px 0';bl.before(bar);
+ const draw=()=>{bl.querySelectorAll('[data-id]').forEach(it=>{const on=BMS&&BMS.has(it.dataset.id);it.style.outline=on?'3px solid #ffc94d':'';it.style.opacity=BMS&&!on?.7:1;let m=it.querySelector('.bmsk');if(BMS&&!m){m=document.createElement('span');m.className='bmsk';m.style.cssText='position:absolute;top:4px;left:6px;font-size:18px';it.style.position='relative';it.prepend(m)}if(m)m.textContent=BMS?(on?'✅':'⬜'):'';if(!BMS&&m)m.remove()});
+  if(!BMS){bar.innerHTML='<button class="btn alt" id="bms-on" style="flex:1;min-height:40px">💰 Vender varios</button>';$('#bms-on').onclick=()=>{BMS=new Set();draw()};return}
+  const L2=(S.bichos||[]).filter(b=>BMS.has(b.id)),v=L2.reduce((a,b)=>a+bSellVal(b),0);
+  bar.innerHTML='<button class="btn alt" id="bms-x" style="flex:1;min-height:40px">Cancelar</button><button class="btn" id="bms-go" style="flex:2;min-height:40px"'+(L2.length?'':' disabled')+'>Vender '+L2.length+' por '+v+' 🪙</button>';
+  $('#bms-x').onclick=()=>{BMS=null;draw()};
+  $('#bms-go').onclick=async()=>{const b=$('#bms-go');if(!b.dataset.c){b.dataset.c=1;b.textContent='¿Seguro? Toca otra vez ('+L2.length+' bichos)';return}if(buying){toast('Espera, guardando…');return}
+   buying=true;b.disabled=true;let tot=0,n=0;try{try{await flushSave()}catch(_){}BUYH=1;for(const x of L2){b.textContent='Vendiendo '+(n+1)+'/'+L2.length+'…';try{tot+=await sellBichoId(x.id);n++}catch(e){break}}}finally{BUYH=0;buying=false}
+   hud();coin();toast('💰 Vendiste '+n+' bicho'+(n===1?'':'s')+' por '+tot+' monedas'+(n<L2.length?' (algunos no se pudieron vender)':''));BMS=null;openBichos('mis')}};
+ bl.addEventListener('click',e=>{if(!BMS)return;const it=e.target.closest('[data-id]');if(!it)return;e.stopPropagation();e.preventDefault();const id=it.dataset.id;if(S.buddy===id&&!BMS.has(id))toast('👣 Ojo: ese es tu compañero');BMS.has(id)?BMS.delete(id):BMS.add(id);draw()},true);
+ draw()}catch(e){console.warn(e)}return r}}
+setTimeout(()=>NEWS.unshift(['2026-12-04','💰 Vender varios',['🐛 En Mis bichos, toca 💰 Vender varios, marca los que quieras y véndelos juntos al Comprador.','💰 En Vender botín puedes marcar varias cosas y venderlas juntas.','🔀 Al fusionar anillos ahora eliges cuáles 3 anillos usar.']]),20);
