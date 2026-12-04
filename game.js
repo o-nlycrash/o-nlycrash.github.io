@@ -11318,16 +11318,39 @@ const COUPLE=['¿Ya comiste, mi amor? Te guardé un taco 🌮','Ten cuidado en l
 const BLT=30*60e3;const blessOn=()=>Date.now()-((XH().bl)||0)<BLT;
 {const _hb=houseBuffApply;houseBuffApply=function(st){_hb.apply(this,arguments);try{if(blessOn())st.dmg*=1.05}catch(_){}}}
 {const _ht=houseBuffTxt;houseBuffTxt=function(){let t=_ht.apply(this,arguments)||'';try{if(blessOn())t=(t?t+' · ':'')+'💞 +5% daño de tu pareja ('+Math.ceil((BLT-(Date.now()-XH().bl))/60e3)+' min)'}catch(_){}return t}}
+// v223: la pareja hace cosas en la casa (dormir, limpiar, ver la tele, jugar, leer, regar, cocinar, bailar…)
+function spPick(ok,W,Hh){const its=(house&&house.items)||[],L=[];
+ const near=(it,wh)=>{const f=FURN[it.k];if(!f)return null;const w=(it.r?f[3]:f[2])||1,h=(it.r?f[2]:f[3])||1,cx=(it.x+w/2)*CELL,cy=(it.y+h/2)*CELL;for(const [ox,oy] of [[0,h*CELL/2+34],[w*CELL/2+34,0],[-(w*CELL/2+34),0],[0,-(h*CELL/2+30)]]){const x=cx+ox,y=cy+oy;if(ok(x,y))return{x,y,fx:cx,fy:cy,cx,cy}}return null};
+ const add=(k,o)=>its.filter(i=>i.k===k).forEach(it=>{const n=near(it);if(n)L.push(Object.assign(n,o))});
+ add('cama',{lbl:'😴 Tomando una siesta',ic:'💤',e:'sleep',dur:14,bed:1});
+ add('tele',{lbl:'📺 Viendo la tele',ic:'📺',e:'laugh',dur:10});add('consola',{lbl:'🎮 Jugando videojuegos',ic:'🎮',dur:11,sh:1});
+ add('sillon',{lbl:'🛋️ Descansando',ic:'☕',dur:9});add('estante',{lbl:'📖 Leyendo un libro',ic:'📖',dur:10});
+ add('planta',{lbl:'💧 Regando la planta',ic:'💧',dur:7,drop:1});add('refri',{lbl:'🍳 Cocinando algo rico',ic:'🍳',dur:9});
+ add('pecera',{lbl:'🐟 Dándoles de comer a los peces',ic:'🐟',dur:7});add('dj',{lbl:'🎧 Poniendo música',ic:'🎶',e:'dance',dur:9});
+ add('muneco',{lbl:'🥊 Entrenando',ic:'💪',e:'flex',dur:8,sh:1});add('jacuzzi',{lbl:'🛁 En el jacuzzi',ic:'🫧',dur:10});
+ add('billar',{lbl:'🎱 Practicando billar',ic:'🎱',dur:9});add('diana',{lbl:'🎯 Tirando dardos',ic:'🎯',dur:8,sh:1});
+ const fr=()=>{for(let i=0;i<20;i++){const x=60+Math.random()*(W-120),y=90+Math.random()*(Hh-140);if(ok(x,y))return{x,y}}return null};
+ [[{lbl:'🧹 Limpiando la casa',ic:'🧹',dur:9,sweep:1}],[{lbl:'🧹 Barriendo',ic:'🧹',dur:8,sweep:1}],[{lbl:'🤸 Haciendo ejercicio',ic:'💦',e:'flex',dur:7,sh:1}],[{lbl:'🎵 Cantando',ic:'🎵',e:'dance',dur:7}]].forEach(([o])=>{const p=fr();if(p)L.push(Object.assign(p,o))});
+ try{if(partyOn()){const p=fr();if(p){const o=Object.assign(p,{lbl:'🕺 ¡Bailando en la fiesta!',ic:'🎉',e:'dance',dur:12});L.push(o,o,o)}}}catch(_){}
+ if(!L.length)return null;const A=Object.assign({},L[Math.floor(Math.random()*L.length)]);if(A.bed){A.sx=A.cx;A.sy=A.cy+20}return A}
+function spActFx(g,S0,A,t){const x=S0.x,y=S0.y;g.save();g.textAlign='center';
+ if(A.sweep){const a=Math.sin(t*7)*.5;g.save();g.translate(x+S0.dir*26,y-20);g.rotate(a);g.strokeStyle='#8a5a3c';g.lineWidth=5;g.beginPath();g.moveTo(0,-40);g.lineTo(0,16);g.stroke();g.fillStyle='#ffc94d';g.beginPath();g.moveTo(-12,16);g.lineTo(12,16);g.lineTo(8,32);g.lineTo(-8,32);g.closePath();g.fill();g.restore();
+  for(let i=0;i<3;i++){const k=(t*1.5+i/3)%1;g.globalAlpha=1-k;g.fillStyle='#e8dcc8';g.beginPath();g.arc(x+S0.dir*(30+k*30),y+10-k*14,4+k*5,0,7);g.fill()}g.globalAlpha=1}
+ if(A.drop){for(let i=0;i<3;i++){const k=(t*2+i/3)%1;g.globalAlpha=1-k;g.font='18px sans-serif';g.fillText('💧',(A.fx||x)+(i-1)*12,(A.fy||y)-30+k*30)}g.globalAlpha=1}
+ const bob=Math.sin(t*3)*4,ix=x+(A.sh?Math.sin(t*12)*3:0);g.font='28px sans-serif';g.fillText(A.ic,ix,y-158+bob);
+ g.font='700 17px Poppins,sans-serif';const w=g.measureText(A.lbl).width+18;g.fillStyle='rgba(20,12,30,.72)';g.beginPath();g.roundRect(x-w/2,y+22,w,26,12);g.fill();g.fillStyle='#fff';g.fillText(A.lbl,x,y+41);g.restore()}
 // la pareja vive en tu casa: camina, a veces dice algo y suelta corazones
 let SPW=null;
 function spouseTick(g,t){try{const id=houseOwner===uid?(typeof spouse==='function'?spouse():null):(house&&house.spv)||null;if(!id||!$('#room')){SPW=null;return}const v=VN(id);if(!v)return;
  const W=RC*CELL,Hh=RR*CELL,ok=(x,y)=>x>50&&x<W-50&&y>80&&y<Hh-40&&!furnBlock(x,y);
  if(!SPW||SPW.id!==id){let x=W*.3,y=Hh*.55;for(let i=0;i<30&&!ok(x,y);i++){x=60+Math.random()*(W-120);y=90+Math.random()*(Hh-140)}SPW={id,x,y,tx:x,ty:y,w:2,dir:1,mov:0,say:'',sayT:0,nxt:4,lt:t}}
  const S0=SPW,dt=Math.min(.05,Math.max(0,t-S0.lt));S0.lt=t;S0.w-=dt;
- if(S0.w<=0){for(let i=0;i<20;i++){const x=60+Math.random()*(W-120),y=90+Math.random()*(Hh-140);if(ok(x,y)){S0.tx=x;S0.ty=y;break}}S0.w=4+Math.random()*5}
- const dx=S0.tx-S0.x,dy=S0.ty-S0.y,d=Math.hypot(dx,dy);S0.mov=d>6;if(S0.mov){const sp=90*dt,nx=S0.x+dx/d*sp,ny=S0.y+dy/d*sp;if(ok(nx,ny)){S0.x=nx;S0.y=ny}else S0.w=0;if(Math.abs(dx)>2)S0.dir=dx>0?1:-1}
+ if(S0.act&&S0.act.on){S0.act.left-=dt;if(S0.act.left<=0){if(S0.act.bx!=null){S0.x=S0.act.bx;S0.y=S0.act.by}S0.act=null;S0.w=1.5+Math.random()*2}}
+ else if(S0.w<=0){if(S0.act&&!S0.act.on&&Math.hypot(S0.act.x-S0.x,S0.act.y-S0.y)>40)S0.act=null;if(!S0.act&&Math.random()<.6)S0.act=spPick(ok,W,Hh);if(S0.act){S0.tx=S0.act.x;S0.ty=S0.act.y;S0.w=12}else{for(let i=0;i<20;i++){const x=60+Math.random()*(W-120),y=90+Math.random()*(Hh-140);if(ok(x,y)){S0.tx=x;S0.ty=y;break}}S0.w=4+Math.random()*5}}
+ const dx=S0.tx-S0.x,dy=S0.ty-S0.y,d=Math.hypot(dx,dy);S0.mov=d>6&&!(S0.act&&S0.act.on);if(S0.act&&!S0.act.on&&(d<=6||(S0.w<.5&&d<40))){const A=S0.act;A.on=1;A.left=A.dur;A.st=Date.now();if(A.sx!=null){A.bx=S0.x;A.by=S0.y;S0.x=A.sx;S0.y=A.sy}if(A.fx!=null)S0.dir=A.fx>S0.x?1:-1}if(S0.mov){const sp=90*dt,nx=S0.x+dx/d*sp,ny=S0.y+dy/d*sp;if(ok(nx,ny)){S0.x=nx;S0.y=ny}else if(ok(S0.x+Math.sign(dx)*sp,S0.y)&&Math.abs(dx)>3)S0.x+=Math.sign(dx)*sp;else if(ok(S0.x,S0.y+Math.sign(dy)*sp)&&Math.abs(dy)>3)S0.y+=Math.sign(dy)*sp;else S0.w=0;if(Math.abs(dx)>2)S0.dir=dx>0?1:-1}
  S0.nxt-=dt;if(S0.nxt<=0){S0.say=COUPLE[Math.floor(Math.random()*COUPLE.length)];S0.sayT=4.5;S0.nxt=12+Math.random()*10}
- drawWithEmote(g,S0.x,S0.y,1.7,v.L,t,S0.mov,S0.dir,v.n+' 💍',0,'',0);
+ const AC=S0.act&&S0.act.on?S0.act:null,ed=AC&&AC.e&&EMO[AC.e]?EMO[AC.e][3]*1000*.9:0,et=AC&&ed?Date.now()-((Date.now()-AC.st)%ed):0;
+ drawWithEmote(g,S0.x,S0.y,1.7,v.L,t,S0.mov,S0.dir,v.n+' 💍',0,AC?AC.e||'':'',et);if(AC)spActFx(g,S0,AC,t);
  if(Math.sin(t*1.3)>.97){g.font='26px sans-serif';g.textAlign='center';g.globalAlpha=.85;g.fillText('💗',S0.x+(Math.random()-.5)*30,S0.y-150);g.globalAlpha=1}
  if(S0.sayT>0){S0.sayT-=dt;const txt=S0.say;g.font='700 20px Poppins,sans-serif';const lines=[];let cur='';txt.split(' ').forEach(w=>{if(g.measureText(cur+' '+w).width>300){lines.push(cur);cur=w}else cur=(cur?cur+' ':'')+w});if(cur)lines.push(cur);
   const bw=Math.min(340,Math.max(...lines.map(l=>g.measureText(l).width))+28),bh=lines.length*26+18,bx=Math.max(10,Math.min(W-bw-10,S0.x-bw/2)),by=Math.max(30,S0.y-180-bh);
@@ -11350,15 +11373,30 @@ function partyDraw(g,t){if(!partyOn()){CONF.length=0;return}const W=RC*CELL,Hh=R
  g.restore();
  const hs=$('#hs');if(hs){const left=Math.max(0,house.party-Date.now()),m=Math.floor(left/60000),sx=Math.floor(left/1000)%60,txt='🎉 ¡FIESTA! Quedan '+m+':'+String(sx).padStart(2,'0')+' · +5% de XP para quien venga';if(hs.textContent!==txt)hs.textContent=txt}}
 {const _dr=drawRoom;drawRoom=function(g,t){_dr.apply(this,arguments);spouseTick(g,t);partyDraw(g,t)}}
+setTimeout(()=>NEWS.unshift(['2026-12-04','🎉 Fiestas con todo y pareja activa',['🎉 La fiesta ahora trae bocinas que laten, luces de colores que barren el cuarto y mesa de DJ; mientras dure, todos pueden jugar 🎱 billar y 🎯 dardos aunque no tengas los muebles. Al acabar se quita todo.','💍 Tu pareja ya no solo camina: duerme en la cama, limpia, ve la tele, lee, riega las plantas, da de comer a los peces, entrena y en las fiestas baila.','❄️ La misión de nieve de Copito sale en 📋 Mis misiones, y platicar con él cuenta para la misión del día.','🏷️ Títulos especiales: @o_nlycrash puede regalarte un título único.']]),0);
+{const _ge8=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge8(tab,R,lootN);try{if(tab==='ciudad'||tab==='inicio')h+=R('🎉','Fiesta en tu casa','Cuesta 300 monedas y dura 1 hora: música, luces, bocinas, confeti y mesa de DJ. Mientras dure, tú y tus visitas pueden jugar billar y dardos aunque no tengas esos muebles, y quien venga gana +5% de XP.')}catch(_){}return h}}
+// v223: la fiesta trae su equipo: bocinas que laten, luces que barren el cuarto y mesa de DJ (desaparecen al acabar)
+function partyKit(g,t){if(!partyOn())return;const W=RC*CELL,Hh=RR*CELL,beat=Math.pow(Math.abs(Math.sin(t*Math.PI*2.1)),6);
+ g.save();g.globalCompositeOperation='lighter';const C=['255,79,216','89,167,255','255,201,77','95,224,181','255,93,93'];
+ [[8,8],[W-8,8]].forEach(([x,y],i)=>{const a=Math.atan2(Hh*.6-y,W/2-x)+Math.sin(t*1.3+i*2)*.55,col=C[(Math.floor(t*1.5)+i*2)%5],L=Hh*1.3;g.fillStyle='rgba('+col+',.3)';g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a-.17)*L,y+Math.sin(a-.17)*L);g.lineTo(x+Math.cos(a+.17)*L,y+Math.sin(a+.17)*L);g.closePath();g.fill()});
+ g.globalCompositeOperation='source-over';
+ const spk=(x,y)=>{const s=1.5+beat*.12;g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(-15,-20,34,46);g.fillStyle='#1c1328';rr(g,-17,-24,34,46,5);g.fill();g.fillStyle='#3a2f4a';g.beginPath();g.arc(0,-11,6,0,7);g.fill();g.beginPath();g.arc(0,8,11,0,7);g.fill();g.fillStyle='#8a7aa0';g.beginPath();g.arc(0,8,4+beat*2,0,7);g.fill();g.restore();
+  g.strokeStyle='rgba(255,201,77,'+(.5*beat)+')';g.lineWidth=2;g.beginPath();g.arc(x,y+8,16+beat*10,0,7);g.stroke()};
+ spk(34,Hh-44);spk(W-34,Hh-44);
+ const dx=W/2,dy=Hh-30;g.fillStyle='rgba(0,0,0,.3)';g.fillRect(dx-38,dy-8,80,24);g.fillStyle='#2a2238';rr(g,dx-40,dy-12,80,22,5);g.fill();
+ [dx-20,dx+20].forEach((x,i)=>{g.fillStyle='#111';g.beginPath();g.arc(x,dy-1,8,0,7);g.fill();g.strokeStyle='#59a7ff';g.lineWidth=1.5;g.beginPath();g.arc(x,dy-1,5,t*6+i,t*6+i+2);g.stroke()});
+ for(let i=0;i<5;i++){g.fillStyle='rgba('+C[i]+','+(.4+.6*Math.abs(Math.sin(t*5+i)))+')';g.fillRect(dx-6+i*3,dy+4-Math.abs(Math.sin(t*7+i))*8,2,Math.abs(Math.sin(t*7+i))*8+1)}
+ g.restore()}
+{const _dr2=drawRoom;drawRoom=function(g,t){_dr2.apply(this,arguments);try{partyKit(g,t)}catch(_){}}}
 // ---------- diana de dardos (mueble nuevo) ----------
 FURN.diana=['🎯 Diana de dardos',1500,1,1,'#c8443a'];
 FURNX2.diana=function(g,px,py,pw,ph,t){const cx=px+pw/2,cy=py+ph/2-4,r=Math.min(pw,ph)*.38;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.arc(cx+4,cy+6,r+6,0,7);g.fill();
  g.fillStyle='#3a2a1a';g.beginPath();g.arc(cx,cy,r+6,0,7);g.fill();[['#1c1328',1],['#f0e6d0',.82],['#c8443a',.64],['#f0e6d0',.46],['#2f8a4a',.28],['#c8443a',.12]].forEach(([c,k])=>{g.fillStyle=c;g.beginPath();g.arc(cx,cy,r*k,0,7);g.fill()});
  g.strokeStyle='#ffc94d';g.lineWidth=3;g.beginPath();g.moveTo(cx+r*.3,cy-r*.2);g.lineTo(cx+r*.75,cy-r*.6);g.stroke()};
 // ---------- botones para jugar en la casa ----------
-function houseGamesRow(){try{const el=$('#hctl');if(!el||$('#hg-row'))return;const it=(house&&house.items||[]).map(i=>i.k),has=k=>it.includes(k);if(!has('billar')&&!has('diana'))return;
+function houseGamesRow(){try{const el=$('#hctl');if(!el||$('#hg-row'))return;const it=(house&&house.items||[]).map(i=>i.k),has=k=>it.includes(k);const pty=partyOn(),hb=has('billar')||pty,hd=has('diana')||pty;if(!hb&&!hd)return;
  const d=document.createElement('div');d.id='hg-row';d.className='row';d.style.marginTop='8px';
- d.innerHTML=(has('billar')?'<button class="btn" id="hg-b" style="flex:1;background:linear-gradient(90deg,#2f8a4a,#5fe0b5);color:#10261a">🎱 Jugar billar</button>':'')+(has('diana')?'<button class="btn" id="hg-d" style="flex:1;background:linear-gradient(90deg,#c8443a,#ffc94d);color:#2a0f0a">🎯 Jugar dardos</button>':'');
+ d.innerHTML=(hb?'<button class="btn" id="hg-b" style="flex:1;background:linear-gradient(90deg,#2f8a4a,#5fe0b5);color:#10261a">🎱 Jugar billar</button>':'')+(hd?'<button class="btn" id="hg-d" style="flex:1;background:linear-gradient(90deg,#c8443a,#ffc94d);color:#2a0f0a">🎯 Jugar dardos</button>':'');
  el.prepend(d);if($('#hg-b'))$('#hg-b').onclick=openBillar;if($('#hg-d'))$('#hg-d').onclick=openDardos}catch(e){}}
 {const _hc=houseControls;houseControls=function(){const r=_hc.apply(this,arguments);houseGamesRow();return r}}
 {const _vc=visitControls;visitControls=function(){const r=_vc.apply(this,arguments);houseGamesRow();return r}}
