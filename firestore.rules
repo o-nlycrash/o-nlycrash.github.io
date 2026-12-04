@@ -78,7 +78,9 @@ service cloud.firestore {
         && co is int && co >= oco && co <= (nday >= 20792 ? 1500 : 3000) && (!('crew' in ak) || (n.crew is int && n.crew >= (nday == oday ? o.get('crew', 0) : 0) && n.crew <= (nday >= 20792 ? 4000 : 8000))) && ne >= (nday == oday ? o.get('cearn', 0) : 0)
         && earned >= 0 && spent >= 0
         && (ne <= 1580 || ne == (nday == oday ? o.get('cearn', 0) : 0) || capOk(ne, nr.lvl, n.owned) || (nday >= 20791 && ne <= 60000))
-        && ((gain >= 0 && !ak.hasAny(['owned','furn','pet','fam','pacc','veh','cp'])
+        && ((gain >= 0 && !ak.hasAny(['owned','furn','fam','pacc','veh','cp'])
+              // cuidar a la mascota (jugar, bañar, dormir) no es compra: antes rechazaba todo el guardado de monedas
+              && (!('pet' in ak) || petCareOk(n, o))
               // usar redes especiales (súper, ultra, maestra) solo las baja: no es compra
               && (!('rd' in ak) || rdDownOk(n, o))
               && (!('nets' in ak) || n.get('nets', 0) <= o.get('nets', 0) + (nday != oday ? 3 : 0))
