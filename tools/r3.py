@@ -63,6 +63,9 @@ N = json.loads(json.dumps(O)); N["rpg"]["lvl"] = N["rpg"]["lvl"] + 41; c = mk("N
 N = json.loads(json.dumps(O)); N["rpg"]["weaps"] = N["rpg"]["weaps"] + ["c_eco"]; c = mk("NEG_arma_gratis", N); c["expectation"] = "DENY"; cases.append(c)
 N = json.loads(json.dumps(O)); N["rpg"]["weap"] = "c_eco"; c = mk("NEG_equipar_ajena", N); c["expectation"] = "DENY"; cases.append(c)
 N = json.loads(json.dumps(O)); N["rpg"]["lvl"] = N["rpg"]["lvl"] + 1; N["rpg"]["xp"] = 10; N["rpg"]["sp"] = 3; cases.append(mk("subir_nivel", N))
+N = json.loads(json.dumps(O)); N["coins"] = N["coins"] - 3000; N["rpg"]["rg"] = N["rpg"].get("rg", []) + [{"t": "fue", "i": "zz9aa", "r": 4}]; L = dict(N.get("loot", {})); k0 = next(iter(L), None)
+if k0: L[k0] = L[k0] - 1 if L[k0] > 1 else 0
+L = {k: v for k, v in L.items() if v}; N["loot"] = L; cases.append(mk("forjar_anillo", N))
 NAMES=[c.pop("name") for c in cases]
 for c in cases: c["expressionReportLevel"] = "VISITED"
 r = call("https://firebaserules.googleapis.com/v1/projects/%s:test" % P, {"source": {"files": [{"name": "firestore.rules", "content": rules}]}, "testSuite": {"testCases": cases}})
