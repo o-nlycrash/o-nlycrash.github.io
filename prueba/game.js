@@ -12015,3 +12015,22 @@ setTimeout(()=>{try{NEWS[0][2].push('Con clase llevas 2 poderes + tu habilidad d
 const coinTxt=n=>{n=Math.floor(n||0);if(n<100000)return n.toLocaleString('es-MX');if(n<1e6)return (Math.floor(n/100)/10).toLocaleString('es-MX')+' mil';return (Math.floor(n/1e4)/100).toLocaleString('es-MX')+' M'};
 (()=>{try{const st=document.createElement('style');st.textContent='#h-coins{flex-shrink:0;font-size:14px;letter-spacing:.2px;color:#ffe08a}#h-coins b{font-weight:800}#h-on{flex-shrink:0}@media (max-width:440px){#hud{gap:5px;padding-left:8px;padding-right:8px}#hud .pill{padding:6px 8px}#h-coins{font-size:13px}}';document.head.append(st)}catch(_){}})();
 {const _hdC=hud;hud=function(){const r=_hdC.apply(this,arguments);try{const h=$('#h-coins');if(h){h.innerHTML='🪙 <b>'+coinTxt(S.coins)+'</b>';h.title=(S.coins|0).toLocaleString('es-MX')+' monedas · toca para ver las de hoy'}}catch(_){}return r}}
+// ---------- v247: portada limpia — Jugar grande arriba; "Ya tengo cuenta", Discord e idiomas chiquitos abajo ----------
+(()=>{try{const sec=$('#s-intro');if(!sec)return;
+ const st=document.createElement('style');st.textContent='#s-intro #showc canvas{height:min(27vh,220px)!important}#s-intro #showc{margin-bottom:10px!important}#s-intro .oc-low{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px}#s-intro .oc-low a,#s-intro .oc-low button{background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;padding:4px 2px!important;font:700 14px Poppins,sans-serif!important;color:var(--ink)!important;text-decoration:underline;opacity:.85;width:auto!important;cursor:pointer}#s-intro .oc-lang{display:flex;gap:6px;justify-content:center;margin-top:8px}#s-intro .oc-lang button{min-height:0;padding:3px 9px;font-size:12px;border-radius:999px}';document.head.append(st);
+ const fix=()=>{try{
+  // "Bienvenido a" (el selector de idioma vivía dentro): se quita el texto y los idiomas bajan como fila chiquita
+  const lr=sec.querySelector('[data-lang]')&&sec.querySelector('[data-lang]').closest('[data-notr]');
+  const w=[...sec.querySelectorAll('p.soft')].find(x=>/Bienvenido|Welcome|Bem-vindo/.test(x.textContent));
+  const start=$('#b-start'),login=$('#b-login'),dc=$('#b-discord');if(!start||!login)return false;
+  let low=sec.querySelector('.oc-low');if(!low){low=document.createElement('div');low.className='oc-low';start.parentElement.after(low)}
+  if(login.parentElement!==low)low.append(login);if(dc&&dc.parentElement!==low){dc.textContent='💬 Discord';low.append(dc)}
+  if(lr&&!lr.classList.contains('oc-lang')){lr.className='oc-lang';lr.removeAttribute('style');lr.setAttribute('data-notr','');lr.querySelectorAll('button').forEach(b=>{b.className='opt'+(b.dataset.lang===LANG?' sel':'')});const terms=[...sec.querySelectorAll('p.demo')].pop();(terms||sec.lastElementChild).before(lr)}
+  if(w&&w.childNodes.length){[...w.childNodes].forEach(n=>{if(n.nodeType===3)n.textContent=''});w.style.display='none'}
+  const dm=[...sec.querySelectorAll('p.demo')].find(x=>/apodo|nickname|apelido/.test(x.textContent));if(dm)dm.style.display='none';
+  return true}catch(e){return false}};
+ let n=0;const t=setInterval(()=>{if(fix()&&++n>6)clearInterval(t)},500)}catch(e){}})();
+// ---------- v247: jugar en 2 toques — el apodo ya viene sugerido (lo puedes cambiar) y el look sale al azar ----------
+{const _bcP=buildCreator;buildCreator=function(){const r=_bcP.apply(this,arguments);try{if(registered)return r;const n=$('#nick'),rb=$('#nk-r'),sc=$('#s-create');
+ if(n&&rb&&sc&&!sc.dataset.pf&&!n.value.trim()){sc.dataset.pf=1;rb.click();n.addEventListener('focus',()=>{try{n.select()}catch(_){}},{once:true});
+  const w=$('#nwarn');if(w)w.textContent='Te dejamos un apodo de ejemplo: úsalo o escribe el tuyo (no uses tu nombre real). El apodo no se cambia después; el look sí.'}}catch(_){}return r}}

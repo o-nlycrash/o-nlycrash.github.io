@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<style id="oc-boot">
+/* v247: portada limpia (el botón Jugar siempre a la vista, sin taparse) y sin capa oscura mientras carga */
+#s-intro.on ~ #load{display:none!important}
+#s-intro{justify-content:safe center!important;overflow-y:auto;padding-top:max(12px,env(safe-area-inset-top))!important;padding-bottom:12px!important}
+#s-intro h1{font-size:clamp(30px,9.5vw,46px);line-height:1.02}
+#s-intro #b-start.oc-wait{animation:none!important;opacity:.92}
+#s-intro #b-start .oc-bar{display:block;height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin:6px auto 0;width:70%;overflow:hidden}
+#s-intro #b-start .oc-bar i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .2s}
+</style>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#1c1328">
@@ -191,6 +201,26 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)sync
 </script>
 <script>/* solo prueba: ?fresh=1 borra lo guardado en este navegador para probar como jugador nuevo */try{if(new URLSearchParams(location.search).has("fresh")){Object.keys(localStorage).filter(k=>k.indexOf("oc_")===0).forEach(k=>localStorage.removeItem(k));try{indexedDB.deleteDatabase("firebaseLocalStorageDb")}catch(_){}}}catch(e){}</script>
 <script>try{if(/[?&]lite=1/.test(location.search)){localStorage.setItem("oc_ui_lite","1");localStorage.setItem("oc_lite_ask","1")}}catch(e){}</script>
+<script>
+/* v247: el botón Jugar responde aunque el juego siga cargando, y medimos cuántos abren la página y cuánto tarda en cargar */
+(function(){try{
+var T0=Date.now(),V=location.pathname.indexOf('/prueba')>=0?'p':'o',RID=Math.random().toString(36).slice(2,10)+T0.toString(36),NEW=false;
+try{NEW=!localStorage.getItem('oc_fv')}catch(e){}
+var OC=window.__oc={t0:T0,ready:false,want:null};
+function bc(s,ms){try{var f={s:{stringValue:s},v:{stringValue:V}};if(ms!=null)f.ms={integerValue:String(Math.max(0,Math.min(599999,Math.round(ms))))};
+ fetch('https://firestore.googleapis.com/v1/projects/ciudad-onlycrash/databases/(default)/documents/visitas?documentId='+RID+s,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f}),keepalive:true}).catch(function(){})}catch(e){}}
+OC.bc=bc;bc(NEW?'nw':'rt');
+var txt0=null,iv=null;
+function label(t){var b=document.getElementById('b-start');if(!b)return;if(txt0===null)txt0=b.innerHTML;b.classList.add('oc-wait');var p=Math.min(97,Math.round(100*(1-Math.exp(-(Date.now()-T0)/4500))));b.innerHTML=(t||'⏳ Cargando… '+p+'%')+'<span class="oc-bar"><i style="width:'+p+'%"></i></span>'}
+document.addEventListener('click',function(e){if(OC.ready)return;var b=e.target&&e.target.closest&&e.target.closest('#b-start,#b-login,#b-cont');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(!OC.want){OC.want=b.id;if(NEW)bc('tw',Date.now()-T0);label();iv=setInterval(function(){if(!OC.ready)label()},200)}},true);
+var chk=setInterval(function(){var L=document.getElementById('load');if(!L)return;
+ if(/No se pudo|Could not|Não foi/.test(L.textContent||'')){if(OC.want)label('📶 Sin conexión: revisa tu internet y recarga');return}
+ if(!L.hidden)return;clearInterval(chk);OC.ready=true;bc(NEW?'ok':'ok2',Date.now()-T0);
+ var b=document.getElementById('b-start');if(iv){clearInterval(iv);iv=null}if(b&&txt0!==null){b.innerHTML=txt0;b.classList.remove('oc-wait')}
+ if(OC.want){var c=document.getElementById('b-cont'),t=(c&&c.offsetParent)?c:document.getElementById(OC.want);if(t&&t.offsetParent)setTimeout(function(){t.click()},30)}},150);
+}catch(e){}})();
+</script>
 <script type="module" src="game.js?v=p1796394963"></script>
 </body>
 </html>

@@ -522,6 +522,15 @@ service cloud.firestore {
         && request.resource.data.s is map && request.resource.data.s.size() <= 60
         && request.resource.data.t0 is int && request.resource.data.v is int;
     }
+    // visitas a la portada (antes de que cargue el juego, sin cuenta y sin datos personales): solo tipo, versión y milisegundos de carga
+    match /visitas/{id} {
+      allow read, update, delete: if false;
+      allow create: if id.size() <= 40
+        && request.resource.data.keys().hasOnly(['s','v','ms'])
+        && request.resource.data.s in ['nw','rt','tw','ok','ok2']
+        && request.resource.data.v in ['o','p']
+        && (!('ms' in request.resource.data) || (request.resource.data.ms is int && request.resource.data.ms >= 0 && request.resource.data.ms < 600000));
+    }
     match /reportes/{id} {
       allow create: if signedIn() && request.resource.data.u == request.auth.uid
         && request.resource.data.keys().hasOnly(['u','n','tipo','txt','img','info','obj','on','msgs','t'])
