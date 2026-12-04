@@ -580,3 +580,24 @@ const vigilante = async (ce) => {
 };
 ff.cloudEvent("vigilante", vigilante);
 exports.vigilante = vigilante;
+
+// ---------- regalos del creador que necesitan al servidor ----------
+// monedas sin tope (se suman en "paid" y el juego las cobra solo) y armas/armaduras (quedan en "prem" y el juego las agrega)
+const CREADOR = "BqVlkuZvBNOIuGkfzPxVlv9NnN03";
+exports.creadorDar = onCall({ region: "us-central1", maxInstances: 5 }, async (req) => {
+  if (!req.auth || req.auth.uid !== CREADOR) throw new HttpsError("permission-denied", "Solo el creador.");
+  const d = req.data || {};
+  const to = String(d.to || "");
+  const coins = Math.max(0, Math.min(100000, Math.floor(+d.coins || 0)));
+  const prem = (Array.isArray(d.prem) ? d.prem : []).map(String).filter((k) => /^[wa]_[a-z0-9_]{1,30}$/.test(k)).slice(0, 10);
+  if (!to || (!coins && !prem.length)) throw new HttpsError("invalid-argument", "Nada que dar.");
+  const ref = db.collection("players").doc(to);
+  const snap = await ref.get();
+  if (!snap.exists) throw new HttpsError("not-found", "No existe ese jugador.");
+  const upd = {};
+  if (coins) upd.paid = FieldValue.increment(coins);
+  if (prem.length) upd.prem = FieldValue.arrayUnion(...prem);
+  await ref.update(upd);
+  await db.collection("comprasMon").doc().set({ u: to, k: "regalo-creador", c: coins, prem, at: FieldValue.serverTimestamp() });
+  return { ok: true, coins, prem };
+});

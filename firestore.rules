@@ -132,7 +132,7 @@ service cloud.firestore {
               || (lw in ['ps_espada','ps_arco'] && pp && pt >= {'ps_espada':18000,'ps_arco':25200}[lw]) || spent >= get(/databases/$(database)/documents/ciudad/precios).data.w[lw]))
         : (nr.armrs.size() > orr.armrs.size()
           ? (nr.weaps.size() == orr.weaps.size() && ns.size() == os.size() && grewOne(nr.armrs, orr.armrs)
-              && ((la == 'n_uniforme' && 'dlc_noche' in pr)
+              && ((la == 'n_uniforme' && 'dlc_noche' in pr) || ('a_' + la) in pr
                 || (la in ['g_casco','g_escudo','g_peto','g_botas','g_corona','g_armadura'] && ol.get(la, 0) >= 1 && nl.get(la, 0) == ol.get(la, 0) - 1)
                 || (la in ['ps_casco','ps_armadura'] && pp && pt >= {'ps_casco':10800,'ps_armadura':30600}[la]) || spent >= get(/databases/$(database)/documents/ciudad/precios).data.a[la]))
           : (nr.weaps.size() == orr.weaps.size() && nr.armrs.size() == orr.armrs.size() && grewOne(ns, os)
