@@ -11626,7 +11626,7 @@ function drawPose(g,x,y,L,t,dir,name,me,lv,tit,k,it){const p=PZK[k];if(!p)return
  const clipDraw=(top,shift,cfx,flipT)=>{g.save();g.beginPath();g.rect(x-80,y-260,160,260+top);g.clip();CFX=cfx||null;drawChar(g,x,y+shift,s,L,t,0,dir,'',0);CFX=null;g.restore()};
  if(p==='lie'){const r=it?pzRect(it):{x0:x-70,x1:x+70,y0:y-128,y1:y+100},sw=k==='hamaca'?Math.sin(t*1.6)*.06:0;g.save();if(sw){g.translate(x,y-60);g.rotate(sw);g.translate(-x,-(y-60))}
   CFX={bl:1};drawChar(g,x,y,s,L,t,0,1,'',0);CFX=null;
-  const br=1+Math.sin(t*1.8)*.025,bt=y-50*br,bw=Math.min(r.x1-r.x0-24,110);
+  const br=1+Math.sin(t*1.8)*.025,bt=y-50*br,bw=Math.min(r.x1-r.x0-24,k==='hamaca'?110:78);
   g.fillStyle=k==='hamaca'?'#e0a36a':'#6c8cff';g.beginPath();g.roundRect(x-bw/2,bt,bw,Math.max(40,(k==='hamaca'?y+18:r.y1-14)-bt),[16,16,10,10]);g.fill();
   g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.roundRect(x-bw/2,bt,bw,14,[16,16,4,4]);g.fill();g.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<3;i++)g.fillRect(x-bw/2+10,bt+28+i*22,bw-20,3);
   g.restore();g.font='800 20px Poppins,sans-serif';g.textAlign='center';for(let i=0;i<3;i++){const k2=(t*.6+i/3)%1;g.globalAlpha=1-k2;g.fillStyle='#cfe7ff';g.fillText('z',x+26+k2*26,y-120-k2*50-i*4)}g.globalAlpha=1;tag(y+8);return true}
@@ -11716,3 +11716,11 @@ function houseTools(){const el=$('#hctl');if(!el)return;const mine=houseOwner===
 setTimeout(()=>NEWS.unshift(['2026-12-04','🏠 Casa más bonita',['😴 Ahora sí te acuestas en la cama con cobija, te sientas de verdad en sillas, sillones, sofás y trono, meditas flotando en la alfombra y te metes al jacuzzi o la tina y puedes nadar ahí adentro.','🍕 Comer, tomar café, ver la tele, leer, jugar, tocar el piano, regar y calentarte en la chimenea tienen su propia animación.','🎧 Poner música en la mesa de DJ o el tocadiscos pone música de fiesta para todos los que estén en la casa, con varios pasos de baile.','💡 Luces: alta, media, baja o apagada; lámparas, chimenea, neón, tele y pecera iluminan el cuarto.','🎱 Billar de verdad: 15 bolas numeradas, lisas y rayadas, bola 8, modo de 1 jugador o 2 por turnos.','🧹 Los botones de la casa ahora son una barra de íconos; lo de decorar sale en 🛠️ Decorar.']]),5);
 // títulos con el mismo nombre ahora son distintos
 [['b25','💀 Cazajefes'],['tr6','🐛 Campeón bicho'],['s_all','🏙️ Leyenda de la ciudad']].forEach(([id,t])=>{const a=ACH.find(x=>x[0]===id);if(a)a[4]=t});
+// varios en el mismo mueble: lugares para sentarse/acostarse/meterse (hasta 3) sin taparse
+function pzSlots(it){const a=pzAnchor(it);if(!a)return[];const f=FURN[it.k],r=pzRect(it),p=PZK[it.k],w=r.x1-r.x0;let n=1;
+ if(p==='sit')n=Math.max(1,Math.min(3,f[2]));else if(p==='swim')n=Math.min(3,Math.max(1,f[2]));else if(p==='lie'&&it.k==='cama')n=f[2]>=2?2:1;else if(p==='med')n=Math.min(3,f[2]);
+ if(n===1)return[a];const L=[];const pad=p==='swim'?40:0;for(let i=0;i<n;i++)L.push({x:r.x0+pad+(w-2*pad)*(i+.5)/n,y:a.y+(p==='swim'?(i%2?-14:8):0)});return L}
+function pzFree(it,skipMe){const S2=pzSlots(it);if(!S2.length)return null;const occ=[];ROOM.forEach(o=>occ.push([o.x??o.rx,o.y??o.ry]));if(!skipMe&&HACT)occ.push([HP.x,HP.y]);try{if(SPW&&SPW.act&&SPW.act.on)occ.push([SPW.x,SPW.y])}catch(_){}
+ return S2.find(s=>!occ.some(([x,y])=>Math.hypot(x-s.x,y-s.y)<34))||null}
+{const _hs2=hfaStart;hfaStart=function(n){const f=PZPLACE[PZK[n.it.k]]?pzFree(n.it,1):1;if(!f){toast('Ya no cabe nadie más ahí');return}_hs2(n);try{if(HACT&&f&&f.x!=null){HP.x=f.x;HP.y=f.y;roomPublish(false)}}catch(_){}}}
+{const _sp2=spPick;spPick=function(ok,W,Hh){const A=_sp2(ok,W,Hh);try{if(A&&A.it&&PZPLACE[PZK[A.it.k]]){const f=pzFree(A.it,0);if(!f)return null;A.sx=f.x;A.sy=f.y}}catch(_){}return A}}
