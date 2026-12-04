@@ -69,6 +69,7 @@ const PACKS = {
   // mazmorras II
   llave_vacio: { coins: 0, cents: 249, name: "Llave del Vacío", item: "llave_vacio" },
   w_vaciosw: { coins: 0, cents: 599, name: "Arma: Guadaña del Rey del Vacío", item: "w_vaciosw" },
+  w_abismosw: { coins: 0, cents: 799, name: "Arma: Tridente del Abismo (nivel 70)", item: "w_abismosw" },
   // historias y amor
   anillo_lux: { coins: 0, cents: 199, name: "Anillo de diamante", item: "anillo_lux" },
   cita_vip: { coins: 0, cents: 199, name: "Citas VIP", item: "cita_vip" },
