@@ -159,9 +159,9 @@ const BLD=[
  mkB('vote','Ayuntamiento',600,600,220,140,'#f4e3c9','#ff5d5d','🏛️'),
  mkB('shop','Tienda de ropa',1090,590,150,100,'#ffe1a8','#b37bff','👕',{store:1}),
  mkB('botica','Botica',1100,1330,120,85,'#e6fff3','#2fae7f','⚗️',{store:1}),
- mkB('herreria','Herrería',1345,795,118,92,'#efe3d4','#8a5a3c','🔨',{store:1}),
+ mkB('herreria','Herrería',1255,795,118,92,'#efe3d4','#8a5a3c','🔨',{store:1}),
  mkB('joyeria','Joyería',1290,580,130,90,'#fff6d0','#ffc94d','💎',{store:1}),
- mkB('armory','Armería',1180,790,150,95,'#e4e4ee','#6a6a80','🗡️',{store:1}),
+ mkB('armory','Armería',1085,790,150,95,'#e4e4ee','#6a6a80','🗡️',{store:1}),
  mkB('empleo','Bolsa de Trabajo',1600,600,190,110,'#f0e6ff','#8a5cff','💼'),
  mkB('guarida','Guarida',1700,820,140,95,'#3a3344','#1b1422','🦹'),
  mkB('rank','Ranking',600,1320,120,75,'#1f1830','#ffc94d','',{board:1}),
@@ -4125,7 +4125,7 @@ function vnOpen(id){const v=VN(id),r=rel(id),d=DAYN(),a=arcFor(id),q=a?qOf(a):nu
   '<button class="btn alt" id="vn-b" style="width:100%;margin-top:6px">📖 Conocer su historia</button>');
  portrait(id,'#vn-c');
  if($('#vn-s'))$('#vn-s').onclick=()=>storyTalk(id,a);
- $('#vn-t').onclick=()=>{const L=v.chat[stIdx(id)],x=rel(id).slice();x[1]=d;relSet(id,x);const before=aff(id);affAdd(id,3);
+ $('#vn-t').onclick=()=>{const L=spouse()===id&&typeof COUPLE!=='undefined'?COUPLE:v.chat[stIdx(id)],x=rel(id).slice();x[1]=d;relSet(id,x);if(spouse()===id)try{setXH({bl:Date.now()});setTimeout(()=>toast('💞 Bendición de tu pareja: +5% de daño por 30 min'),1800)}catch(_){}const before=aff(id);affAdd(id,3);
   vnLines(id,[L[Math.floor(Math.random()*L.length)]],()=>{if(spouse()===id){const M2=['madera','flor','baya','piedra','hongo','hierro'],k=M2[Math.floor(Math.random()*M2.length)];S.loot=Object.assign({},S.loot||{});S.loot[k]=(S.loot[k]|0)+2;scheduleSave();toast('💍 '+v.n+' te regaló 2 '+LOOT[k][0])}else toast('💞 +3 amistad con '+v.n);vnOpen(id)})};
  $('#vn-g').onclick=()=>giftOpen(id);if($('#vn-d'))$('#vn-d').onclick=()=>dateOpen(id);if($('#vn-p'))$('#vn-p').onclick=()=>propose(id);
  if($('#vn-x'))$('#vn-x').onclick=e=>{e.preventDefault();if(!confirm('¿Seguro que quieres separarte de '+v.n+'? Su amor bajará a Mejor amigo.'))return;PG().sp='';const x=rel(id).slice();x[0]=60;relSet(id,x);toast('💔 Te separaste de '+v.n);vnOpen(id)};
@@ -11237,8 +11237,36 @@ JPERK.granjero=['🌱','Más XP en mazmorras',f=>'+'+Math.round(25*f)+'% de XP']
 // sin árboles encima de las parcelas de maíz
 try{for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(inRect(t.x,t.y,FIELD,30))TREES.splice(i,1)}}catch(e){}
 
+/* ======================= v207 (prueba): "Ir ahora" de la historia te guía caminando a las Mazmorras ======================= */
+// Si el paso de la historia es vencer a un jefe y estás en la ciudad: flecha roja hasta la entrada de Mazmorras.
+// En la puerta, "Entrar" te ofrece ir directo al jefe de la historia. El botón ⚔️ Mazmorras del menú sigue siendo directo (para farmear).
+function stBoss(){try{const q=curQ();if(!q||q.ok||chNeed(q.a,q.i))return null;const o=ARCS[q.a].ch[q.i].obj;if(!o||o.t!=='boss'||bzOk(o)||objDone(o))return null;const D=DUNG.find(x=>x.id===o.d);return D?{q,o,D}:null}catch(e){return null}}
+const dgDoor=()=>{const b=BK.dungeon;return b&&b.door?[b.door[0],b.door[1]+30]:null};
+{const _qg=qGo;qGo=function(q){try{const s=stBoss();if(s&&s.q===q&&inMainCity()&&dgDoor()){if(rp().lvl<(s.D.lvl||1)){toast('🔒 '+s.D.n+' se abre en el nivel '+s.D.lvl);return true}
+  qTrack(q.a);toast('🔴 Sigue la flecha roja hasta las ⚔️ Mazmorras');return true}}catch(e){}return _qg.apply(this,arguments)}}
+{const _vt4=vnTargets;vnTargets=function(){const r=_vt4();try{const s=stBoss();if(s){const d=dgDoor();if(d)return[d]}}catch(e){}return r}}
+function openStoryDoor(s){const D=s.D,o=s.o;
+ open('<span class="tag" style="background:#8a5cff">📜 HISTORIA</span><h2 style="margin-top:8px">'+esc(o.txt)+'</h2><p class="soft">'+esc(D.n)+(o.sl?' · versión de la historia: más fuerte (nivel '+o.sl+', ⚡ Poder '+recPow(o.sl).toLocaleString('es-MX')+')':' · nivel '+(D.lvl||1))+'</p>'
+  +'<button class="btn" id="sd-go" style="width:100%">⚔️ Entrar a '+esc(D.n)+'</button><button class="btn alt" id="sd-all" style="width:100%;margin-top:8px">Ver todas las mazmorras</button>');
+ $('#sd-go').onclick=()=>{close();if(rp().lvl<(D.lvl||1)){toast('🔒 '+D.n+' se abre en el nivel '+D.lvl);return}startRun(D)};$('#sd-all').onclick=()=>{close();openDungeons()}}
+{const _ca=computeAct;computeAct=function(){const a=_ca.apply(this,arguments);try{if(a&&a.id==='ddungeon'){const s=stBoss();if(s)return{id:'ddungeon_st',label:'⚔️ Entrar: '+s.D.n+' (historia)',fn:()=>openStoryDoor(s)}}}catch(e){}return a}}
+
 // v207: los poderes de los acompañantes (Sombra, Mecatón, etc.) solo eligen monstruos cercanos, no los del otro lado del nivel
 {const _csN=cmpSpecial;cmpSpecial=function(d,c,C,tg,live,base){try{const p=d.p;live=(live||[]).filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<600+(e.r||0));if(tg&&Math.hypot(tg.x-p.x,tg.y-p.y)>=600+(tg.r||0))tg=live[0]||null}catch(_){}return _csN.call(this,d,c,C,tg,live,base)}}
+
+/* ======================= v207 (prueba): Armería con pestañas (en vez de una lista larga) ======================= */
+let ARTAB=null;
+function armTabs(){const wc=$('#wc');if(!wc||wc.dataset.tabs)return;wc.dataset.tabs='1';
+ const kind=t=>/jefes/i.test(t)?'jefes':/poder/i.test(t)?'pow':/armadura/i.test(t)?'arm':/(cuerpo|pistola|distancia|arma)/i.test(t)?'weap':'otros';
+ const TB={jefes:'✨ De jefes',pow:'⚡ Poderes',weap:'🗡️ Armas',arm:'🛡️ Armaduras',otros:'📦 Otros'},ORD=['weap','arm','pow','jefes','otros'];
+ const G={};let cur='otros';[...wc.childNodes].forEach(n=>{if(n.nodeType!==1){return}const h=n.classList.contains('lbl')?n:(n.firstElementChild&&n.firstElementChild.classList&&n.firstElementChild.classList.contains('lbl')?n.firstElementChild:null);if(h)cur=kind(h.textContent);(G[cur]=G[cur]||[]).push(n)});
+ const ks=ORD.filter(k=>G[k]&&G[k].length);if(ks.length<2)return;
+ if(!ARTAB||!ks.includes(ARTAB))ARTAB=ks.includes('weap')?'weap':ks[0];
+ const bar=document.createElement('div');bar.style.cssText='display:grid;grid-template-columns:repeat('+ks.length+',minmax(0,1fr));gap:5px;margin:8px 0 10px;position:sticky;top:-2px;z-index:3;background:var(--card,#241a33);padding:6px 0';
+ bar.innerHTML=ks.map(k=>'<button class="btn'+(k===ARTAB?'':' alt')+'" data-at="'+k+'" style="min-height:40px;padding:2px 4px;font-size:12px;line-height:1.15">'+TB[k]+'</button>').join('');
+ const show=k=>{ARTAB=k;ks.forEach(x=>G[x].forEach(n=>n.style.display=x===k?'':'none'));bar.querySelectorAll('[data-at]').forEach(b=>b.classList.toggle('alt',b.dataset.at!==k))};
+ bar.onclick=e=>{const b=e.target.closest('[data-at]');if(b)show(b.dataset.at)};wc.prepend(bar);show(ARTAB)}
+{const _oaT=openArmory;openArmory=function(){const r=_oaT.apply(this,arguments);try{armTabs()}catch(e){}return r}}
 
 // v207: pg solo lleva las llaves que aceptan las reglas (si se cuela otra, el servidor rechaza TODO el guardado).
 // Lo de la Torre (twfx, tww) se pasa a x3.
@@ -11274,3 +11302,114 @@ WALIAS.abismosw='lanza';WPREM.abismosw=['7.99','+15% XP · nivel 70'];
 {const _wl=wLvlMul;wLvlMul=function(k,lv){const w=WEAP[k];if(w&&w.lvl&&WPREM[k]&&(lv|0)<w.lvl)return Math.max(.3,1-(w.lvl-(lv|0))*.03);return _wl.apply(this,arguments)}}
 {const _bp=buyPack;buyPack=function(id,b){if(id==='w_abismosw'&&rp().lvl<70){toast('🔒 El Tridente del Abismo se desbloquea en el nivel 70 (vas en '+rp().lvl+')');return}return _bp.apply(this,arguments)}}
 NEWS.unshift(['2026-12-03','🔱 Nueva arma legendaria',['Tridente del Abismo (nivel 70): golpe en área que congela, la arma más fuerte del juego. Armería → 🗡️ Armas → Armas legendarias.']]);
+
+/* ======================= v214 (prueba): PAREJA EN CASA, FIESTA DE VERDAD, BILLAR Y DARDOS ======================= */
+// ---------- pareja: pláticas de amor + bendición antes de pelear ----------
+const COUPLE=['¿Ya comiste, mi amor? Te guardé un taco 🌮','Ten cuidado en la mazmorra… y regresa con botín para la casa 💞','Soñé que vencías al Vecino 0 sin ayuda. Bueno, conmigo echándote porras 😌',
+ 'Hoy acomodé los muebles. No te enojes si no encuentras nada 😅','Si un monstruo te pega, nomás dime cuál y voy yo 😤','¿Sabías que eres mi persona favorita de toda la ciudad? 💗',
+ 'El vecino de al lado preguntó por ti. Le dije que andas salvando la ciudad 😎','Se nota que tuviste un día pesado… ¿un abrazo antes de salir? 🤗','Me gusta cuando vuelves a casa. Se siente bonito 🏠',
+ '¿Hacemos una fiesta este fin? Yo pongo la música 🎶','Prométeme que no vas a pelear con hambre. ¡Promételo!','Te hice un amuleto. No sé si sirve, pero lo hice con amor ✨'];
+const BLT=30*60e3;const blessOn=()=>Date.now()-((XH().bl)||0)<BLT;
+{const _hb=houseBuffApply;houseBuffApply=function(st){_hb.apply(this,arguments);try{if(blessOn())st.dmg*=1.05}catch(_){}}}
+{const _ht=houseBuffTxt;houseBuffTxt=function(){let t=_ht.apply(this,arguments)||'';try{if(blessOn())t=(t?t+' · ':'')+'💞 +5% daño de tu pareja ('+Math.ceil((BLT-(Date.now()-XH().bl))/60e3)+' min)'}catch(_){}return t}}
+// la pareja vive en tu casa: camina, a veces dice algo y suelta corazones
+let SPW=null;
+function spouseTick(g,t){try{const id=typeof spouse==='function'?spouse():null;if(!id||houseOwner!==uid||!$('#room')){SPW=null;return}const v=VN(id);if(!v)return;
+ const W=RC*CELL,Hh=RR*CELL,ok=(x,y)=>x>50&&x<W-50&&y>80&&y<Hh-40&&!furnBlock(x,y);
+ if(!SPW||SPW.id!==id){let x=W*.3,y=Hh*.55;for(let i=0;i<30&&!ok(x,y);i++){x=60+Math.random()*(W-120);y=90+Math.random()*(Hh-140)}SPW={id,x,y,tx:x,ty:y,w:2,dir:1,mov:0,say:'',sayT:0,nxt:4,lt:t}}
+ const S0=SPW,dt=Math.min(.05,Math.max(0,t-S0.lt));S0.lt=t;S0.w-=dt;
+ if(S0.w<=0){for(let i=0;i<20;i++){const x=60+Math.random()*(W-120),y=90+Math.random()*(Hh-140);if(ok(x,y)){S0.tx=x;S0.ty=y;break}}S0.w=4+Math.random()*5}
+ const dx=S0.tx-S0.x,dy=S0.ty-S0.y,d=Math.hypot(dx,dy);S0.mov=d>6;if(S0.mov){const sp=90*dt,nx=S0.x+dx/d*sp,ny=S0.y+dy/d*sp;if(ok(nx,ny)){S0.x=nx;S0.y=ny}else S0.w=0;if(Math.abs(dx)>2)S0.dir=dx>0?1:-1}
+ S0.nxt-=dt;if(S0.nxt<=0){S0.say=COUPLE[Math.floor(Math.random()*COUPLE.length)];S0.sayT=4.5;S0.nxt=12+Math.random()*10}
+ drawWithEmote(g,S0.x,S0.y,1.7,v.L,t,S0.mov,S0.dir,v.n+' 💍',0,'',0);
+ if(Math.sin(t*1.3)>.97){g.font='26px sans-serif';g.textAlign='center';g.globalAlpha=.85;g.fillText('💗',S0.x+(Math.random()-.5)*30,S0.y-150);g.globalAlpha=1}
+ if(S0.sayT>0){S0.sayT-=dt;const txt=S0.say;g.font='700 20px Poppins,sans-serif';const lines=[];let cur='';txt.split(' ').forEach(w=>{if(g.measureText(cur+' '+w).width>300){lines.push(cur);cur=w}else cur=(cur?cur+' ':'')+w});if(cur)lines.push(cur);
+  const bw=Math.min(340,Math.max(...lines.map(l=>g.measureText(l).width))+28),bh=lines.length*26+18,bx=Math.max(10,Math.min(W-bw-10,S0.x-bw/2)),by=Math.max(30,S0.y-180-bh);
+  g.globalAlpha=Math.min(1,S0.sayT*2);g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.roundRect(bx,by,bw,bh,14);g.fill();g.fillStyle='#1c1328';g.textAlign='left';lines.forEach((l,i)=>g.fillText(l,bx+14,by+30+i*26));g.globalAlpha=1}}catch(e){}}
+// ---------- fiesta: música, luces y confeti mientras dure ----------
+TH.fiesta={bpm:124,r:60,sc:'may',pr:[0,4,5,3],pad:['sawtooth',.016],bass:['square',.07,[0,2,4,6]],lead:['square',.03,.85],dr:{k:[0,2,4,6],s:[2,6],h:[1,3,5,7]},arp:1};
+const partyOn=()=>{try{return !!($('#room')&&house&&Date.now()<(house.party||0))}catch(_){return false}};
+{const _mw=musWhere;musWhere=function(){const r=_mw.apply(this,arguments);try{if(r&&r[0]==='casa'&&partyOn())return['fiesta','crowd']}catch(_){}return r}}
+const CONF=[];
+function partyDraw(g,t){if(!partyOn()){CONF.length=0;return}const W=RC*CELL,Hh=RR*CELL;
+ g.save();g.fillStyle='rgba(20,0,40,.28)';g.fillRect(0,0,W,Hh);g.globalCompositeOperation='lighter';
+ const cols=['255,79,216','89,167,255','255,201,77','95,224,181'];for(let i=0;i<4;i++){const a=t*.9+i*1.57,x=W/2+Math.cos(a)*W*.35,y=Hh*.55+Math.sin(a*1.3)*Hh*.25,r=W*.28,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba('+cols[i]+',.35)');gr.addColorStop(1,'rgba('+cols[i]+',0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+ g.globalCompositeOperation='source-over';
+ // bola disco
+ const bx=W/2,by=40;g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2;g.beginPath();g.moveTo(bx,0);g.lineTo(bx,by-18);g.stroke();g.fillStyle='#d8d8e8';g.beginPath();g.arc(bx,by,18,0,7);g.fill();
+ for(let i=0;i<10;i++){const a=t*2+i;g.fillStyle='rgba(255,255,255,'+(.4+.5*Math.abs(Math.sin(a*3)))+')';g.fillRect(bx-14+(i%4)*8,by-12+Math.floor(i/4)*8,5,5)}
+ // confeti
+ if(CONF.length<70)CONF.push({x:Math.random()*W,y:-10,vy:60+Math.random()*90,vx:(Math.random()-.5)*40,c:['#ff4fd8','#59a7ff','#ffc94d','#5fe0b5','#ff5d5d'][Math.floor(Math.random()*5)],r:Math.random()*6,s:4+Math.random()*4});
+ for(let i=CONF.length-1;i>=0;i--){const c=CONF[i];c.y+=c.vy/60;c.x+=c.vx/60;c.r+=.1;if(c.y>Hh+10){CONF.splice(i,1);continue}g.save();g.translate(c.x,c.y);g.rotate(c.r);g.fillStyle=c.c;g.fillRect(-c.s/2,-c.s/4,c.s,c.s/2);g.restore()}
+ g.restore();
+ const hs=$('#hs');if(hs){const left=Math.max(0,house.party-Date.now()),m=Math.floor(left/60000),sx=Math.floor(left/1000)%60,txt='🎉 ¡FIESTA! Quedan '+m+':'+String(sx).padStart(2,'0')+' · +5% de XP para quien venga';if(hs.textContent!==txt)hs.textContent=txt}}
+{const _dr=drawRoom;drawRoom=function(g,t){_dr.apply(this,arguments);spouseTick(g,t);partyDraw(g,t)}}
+// ---------- diana de dardos (mueble nuevo) ----------
+FURN.diana=['🎯 Diana de dardos',1500,1,1,'#c8443a'];
+FURNX2.diana=function(g,px,py,pw,ph,t){const cx=px+pw/2,cy=py+ph/2-4,r=Math.min(pw,ph)*.38;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.arc(cx+4,cy+6,r+6,0,7);g.fill();
+ g.fillStyle='#3a2a1a';g.beginPath();g.arc(cx,cy,r+6,0,7);g.fill();[['#1c1328',1],['#f0e6d0',.82],['#c8443a',.64],['#f0e6d0',.46],['#2f8a4a',.28],['#c8443a',.12]].forEach(([c,k])=>{g.fillStyle=c;g.beginPath();g.arc(cx,cy,r*k,0,7);g.fill()});
+ g.strokeStyle='#ffc94d';g.lineWidth=3;g.beginPath();g.moveTo(cx+r*.3,cy-r*.2);g.lineTo(cx+r*.75,cy-r*.6);g.stroke()};
+// ---------- botones para jugar en la casa ----------
+function houseGamesRow(){try{const el=$('#hctl');if(!el||$('#hg-row'))return;const it=(house&&house.items||[]).map(i=>i.k),has=k=>it.includes(k);if(!has('billar')&&!has('diana'))return;
+ const d=document.createElement('div');d.id='hg-row';d.className='row';d.style.marginTop='8px';
+ d.innerHTML=(has('billar')?'<button class="btn" id="hg-b" style="flex:1;background:linear-gradient(90deg,#2f8a4a,#5fe0b5);color:#10261a">🎱 Jugar billar</button>':'')+(has('diana')?'<button class="btn" id="hg-d" style="flex:1;background:linear-gradient(90deg,#c8443a,#ffc94d);color:#2a0f0a">🎯 Jugar dardos</button>':'');
+ el.prepend(d);if($('#hg-b'))$('#hg-b').onclick=openBillar;if($('#hg-d'))$('#hg-d').onclick=openDardos}catch(e){}}
+{const _hc=houseControls;houseControls=function(){const r=_hc.apply(this,arguments);houseGamesRow();return r}}
+{const _vc=visitControls;visitControls=function(){const r=_vc.apply(this,arguments);houseGamesRow();return r}}
+const HGREC=k=>{try{return +localStorage.getItem('oc_hg_'+k)||0}catch(_){return 0}};const HGSET=(k,v)=>{try{localStorage.setItem('oc_hg_'+k,String(v))}catch(_){}};
+function hgBack(){const o=houseOwner;if(o)openHouse(o,o===uid?S.name:(house&&house.name)||'');else close()}
+// ---------- 🎱 billar: mete las 7 bolas en los menos tiros ----------
+function openBillar(){open('<span class="tag" style="background:#2f8a4a">🎱 BILLAR</span><h2 style="margin-top:8px">Mete las 7 bolas</h2><p class="soft" id="bl-i">Arrastra hacia atrás desde la bola blanca y suelta para tirar. Entre más lejos, más fuerte.</p><canvas id="bl-c" width="360" height="600" style="width:100%;max-width:340px;display:block;margin:6px auto;border-radius:16px;touch-action:none"></canvas><div class="row"><button class="btn alt" id="bl-r" style="flex:1">🔄 Otra vez</button><button class="btn alt" id="bl-x" style="flex:1">🏠 Volver</button></div>');
+ const cv=$('#bl-c'),g=cv.getContext('2d'),W=360,H=600,R=11,B=26,PK=[[B,B],[W-B,B],[B,H/2],[W-B,H/2],[B,H-B],[W-B,H-B]],COL=['#ffc94d','#59a7ff','#ff5d5d','#b37bff','#ff9f1c','#5fe0b5','#1c1328'];
+ let balls,shots,aim=null,alive=true,moving=false,won=false;
+ const reset=()=>{balls=[{x:W/2,y:H*.76,vx:0,vy:0,c:'#fff',cue:1,in:0}];const sx=W/2,sy=H*.28;let n=0;for(let row=0;row<4&&n<7;row++)for(let i=0;i<=row&&n<7;i++){balls.push({x:sx+(i-row/2)*(R*2+1),y:sy-row*(R*1.8),vx:0,vy:0,c:COL[n],in:0});n++}shots=0;won=false;$('#bl-i').textContent='Arrastra hacia atrás desde la bola blanca y suelta para tirar. Récord: '+(HGREC('billar')?HGREC('billar')+' tiros':'—')};
+ reset();$('#bl-r').onclick=reset;$('#bl-x').onclick=()=>{alive=false;hgBack()};
+ const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+ cv.onpointerdown=e=>{if(moving||won)return;const p=pos(e),c=balls[0];if(Math.hypot(p[0]-c.x,p[1]-c.y)<60){aim={x:p[0],y:p[1]};try{cv.setPointerCapture(e.pointerId)}catch(_){}}};
+ cv.onpointermove=e=>{if(aim){const p=pos(e);aim.x=p[0];aim.y=p[1]}};
+ cv.onpointerup=()=>{if(!aim)return;const c=balls[0],dx=c.x-aim.x,dy=c.y-aim.y,m=Math.min(160,Math.hypot(dx,dy));aim=null;if(m<8)return;const k=m/160*1100/Math.hypot(dx,dy);c.vx=dx*k;c.vy=dy*k;shots++;moving=true;snd(220,.06,'triangle',.05)};
+ let lt=performance.now();
+ const step=dt=>{const L=balls.filter(b=>!b.in);for(let s=0;s<4;s++){const h=dt/4;L.forEach(b=>{b.x+=b.vx*h;b.y+=b.vy*h;
+   if(b.x<B-6+R){b.x=B-6+R;b.vx=Math.abs(b.vx)*.85}if(b.x>W-B+6-R){b.x=W-B+6-R;b.vx=-Math.abs(b.vx)*.85}if(b.y<B-6+R){b.y=B-6+R;b.vy=Math.abs(b.vy)*.85}if(b.y>H-B+6-R){b.y=H-B+6-R;b.vy=-Math.abs(b.vy)*.85}
+   for(const p of PK)if(Math.hypot(b.x-p[0],b.y-p[1])<R+5){b.in=1;b.vx=b.vy=0;snd(b.cue?160:520,.1,'sine',.06);break}});
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.in||b.in)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>0&&d<R*2){const nx=dx/d,ny=dy/d,ov=R*2-d;a.x-=nx*ov/2;a.y-=ny*ov/2;b.x+=nx*ov/2;b.y+=ny*ov/2;
+   const rv=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rv>0){a.vx-=rv*nx;a.vy-=rv*ny;b.vx+=rv*nx;b.vy+=rv*ny;if(rv>60)snd(700,.03,'triangle',.03)}}}}
+  L.forEach(b=>{const f=Math.pow(.42,dt);b.vx*=f;b.vy*=f;if(Math.hypot(b.vx,b.vy)<6){b.vx=b.vy=0}});
+  const still=balls.every(b=>b.in||(!b.vx&&!b.vy));
+  if(moving&&still){moving=false;const c=balls[0];if(c.in){c.in=0;c.x=W/2;c.y=H*.76;shots++;toast('🎱 Se metió la blanca: +1 tiro')}
+   if(balls.slice(1).every(b=>b.in)){won=true;const best=HGREC('billar');const nb=!best||shots<best;if(nb)HGSET('billar',shots);$('#bl-i').textContent='🏆 ¡Limpiaste la mesa en '+shots+' tiros!'+(nb?' ¡Nuevo récord!':' Récord: '+best);snd(784,.15);setTimeout(()=>snd(1046,.2),150)}}};
+ const draw=()=>{g.fillStyle='#5a3a24';g.fillRect(0,0,W,H);g.fillStyle='#2f8a4a';g.fillRect(B-6,B-6,W-2*B+12,H-2*B+12);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(B-6,H*.7,W-2*B+12,2);
+  PK.forEach(p=>{g.fillStyle='#120a08';g.beginPath();g.arc(p[0],p[1],R+5,0,7);g.fill()});
+  balls.forEach(b=>{if(b.in)return;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(b.x+2,b.y+3,R,0,7);g.fill();g.fillStyle=b.c;g.beginPath();g.arc(b.x,b.y,R,0,7);g.fill();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(b.x-3,b.y-4,3.5,0,7);g.fill()});
+  if(aim){const c=balls[0],dx=c.x-aim.x,dy=c.y-aim.y,m=Math.min(160,Math.hypot(dx,dy)),ux=dx/(Math.hypot(dx,dy)||1),uy=dy/(Math.hypot(dx,dy)||1);
+   g.strokeStyle='rgba(255,255,255,.6)';g.setLineDash([6,6]);g.lineWidth=2;g.beginPath();g.moveTo(c.x,c.y);g.lineTo(c.x+ux*240,c.y+uy*240);g.stroke();g.setLineDash([]);
+   g.strokeStyle='#d9a066';g.lineWidth=6;g.beginPath();g.moveTo(c.x-ux*(R+6+m*.4),c.y-uy*(R+6+m*.4));g.lineTo(c.x-ux*(R+170+m*.4),c.y-uy*(R+170+m*.4));g.stroke();
+   g.fillStyle=m>120?'#ff5d5d':m>60?'#ffc94d':'#5fe0b5';g.fillRect(14,H-12,(W-28)*m/160,6)}
+  g.fillStyle='#fff';g.font='800 16px Poppins,sans-serif';g.textAlign='left';g.fillText('Tiros: '+shots+'   Bolas: '+balls.slice(1).filter(b=>b.in).length+'/7',14,18)};
+ const loop=t=>{if(!alive||!$('#bl-c'))return;const dt=Math.min(.033,(t-lt)/1000);lt=t;step(dt);draw();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+// ---------- 🎯 dardos: 3 rondas de 3 dardos, la mira se mueve sola ----------
+function openDardos(){open('<span class="tag" style="background:#c8443a">🎯 DARDOS</span><h2 style="margin-top:8px">Dardos</h2><p class="soft" id="dd-i">La mira se mueve sola: toca para lanzar. 9 dardos.</p><canvas id="dd-c" width="360" height="420" style="width:100%;max-width:340px;display:block;margin:6px auto;border-radius:16px;touch-action:none"></canvas><div class="row"><button class="btn alt" id="dd-r" style="flex:1">🔄 Otra vez</button><button class="btn alt" id="dd-x" style="flex:1">🏠 Volver</button></div>');
+ const cv=$('#dd-c'),g=cv.getContext('2d'),W=360,H=420,cx=W/2,cy=200,R=150;let alive=true,darts,score,thrown,mx=cx,my=cy,ph=Math.random()*9,done=false,pop=null;
+ const RINGS=[[.08,50,'#c8443a'],[.18,25,'#2f8a4a'],[.4,15,'#f0e6d0'],[.62,10,'#1c1328'],[.82,5,'#f0e6d0'],[1,2,'#c8443a']];
+ const reset=()=>{darts=[];score=0;thrown=0;done=false;$('#dd-i').textContent='La mira se mueve sola: toca para lanzar. 9 dardos. Récord: '+(HGREC('dardos')||'—')};reset();
+ $('#dd-r').onclick=reset;$('#dd-x').onclick=()=>{alive=false;hgBack()};
+ cv.onpointerdown=()=>{if(done)return;const d=Math.hypot(mx-cx,my-cy)/R,ring=RINGS.find(r=>d<=r[0]),pts=ring?ring[1]:0;darts.push({x:mx,y:my});score+=pts;thrown++;pop={t:1,x:mx,y:my,txt:pts?'+'+pts:'¡Fuera!'};snd(pts>=25?880:pts?520:180,.08,'triangle',.05);
+  if(thrown>=9){done=true;const best=HGREC('dardos');const nb=score>best;if(nb)HGSET('dardos',score);$('#dd-i').textContent='🏁 Total: '+score+' puntos'+(nb?' · ¡Nuevo récord!':' · Récord: '+best);if(nb){snd(784,.15);setTimeout(()=>snd(1046,.2),150)}}};
+ let lt=performance.now();
+ const loop=t=>{if(!alive||!$('#dd-c'))return;const dt=Math.min(.05,(t-lt)/1000);lt=t;ph+=dt*(1+thrown*.12);
+  mx=cx+Math.sin(ph*1.7)*R*.85*Math.cos(ph*.31);my=cy+Math.sin(ph*2.3+1)*R*.85*Math.sin(ph*.27+.6);
+  g.fillStyle='#2a1a30';g.fillRect(0,0,W,H);g.fillStyle='#3a2a1a';g.beginPath();g.arc(cx,cy,R+14,0,7);g.fill();
+  RINGS.slice().reverse().forEach(r=>{g.fillStyle=r[2];g.beginPath();g.arc(cx,cy,R*r[0],0,7);g.fill()});
+  g.fillStyle='#fff';g.font='700 11px Poppins,sans-serif';g.textAlign='center';[[.13,'50'],[.29,'25'],[.51,'15'],[.72,'10'],[.91,'5']].forEach(([k,txt])=>g.fillText(txt,cx,cy-R*k+4));
+  darts.forEach(d=>{g.strokeStyle='#ffc94d';g.lineWidth=3;g.beginPath();g.moveTo(d.x,d.y);g.lineTo(d.x+10,d.y-14);g.stroke();g.fillStyle='#ff4fd8';g.beginPath();g.arc(d.x,d.y,3.5,0,7);g.fill()});
+  if(!done){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;g.beginPath();g.arc(mx,my,12,0,7);g.moveTo(mx-18,my);g.lineTo(mx+18,my);g.moveTo(mx,my-18);g.lineTo(mx,my+18);g.stroke()}
+  if(pop&&pop.t>0){pop.t-=dt;g.globalAlpha=Math.max(0,pop.t);g.fillStyle='#fff';g.font='800 22px Poppins,sans-serif';g.fillText(pop.txt,pop.x,pop.y-20-(1-pop.t)*20);g.globalAlpha=1}
+  g.fillStyle='#fff';g.font='800 16px Poppins,sans-serif';g.textAlign='left';g.fillText('Ronda '+Math.min(3,Math.floor(thrown/3)+1)+'/3 · Dardos: '+(9-thrown)+' · Puntos: '+score,14,H-16);
+  requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+// ---------- pase: cuánto dura ----------
+{const _op=openPass;openPass=function(){const r=_op.apply(this,arguments);try{const sh=$('#sheet');if(sh&&!sh.querySelector('#pz-end')){const d=document.createElement('p');d.id='pz-end';d.className='soft';d.style.cssText='text-align:center;font-size:13px;margin:6px 0';
+ const end=new Date(SEAS().end+'T12:00:00-05:00').toLocaleDateString('es-MX',{day:'numeric',month:'long'});d.innerHTML='⏳ La Temporada '+SEAS().n+' termina el <b>'+end+'</b> (quedan <b>'+seasLeft()+' días</b>). El pase sube jugando: cada nivel pide '+PASS_XP.toLocaleString('es-MX')+' puntos de pase. Lo que no reclames antes de que termine, se pierde.';
+ const tag=sh.querySelector('.tag');if(tag)tag.after(d);else sh.prepend(d)}}catch(e){}return r}}
+// guía
+{const _ge7=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge7(tab,R,lootN);try{if(tab==='ciudad'||tab==='inicio')h+=R('🏠','Tu casa','Si te casas, tu pareja vive contigo, te dice cosas bonitas y si platicas con ella antes de pelear te da +5% de daño 30 min. Con la Mesa de billar o la 🎯 Diana de dardos (Muebles) puedes jugar en tu casa, tú y tus visitas. La 🎉 fiesta pone música, luces y confeti por 1 hora.')}catch(_){}return h}}
+NEWS.unshift(['2026-12-03','🏠 Casa con vida, fiesta y juegos',['💍 Si te casas, tu pareja vive en tu casa: camina, te dice cosas bonitas y si platicas con ella antes de pelear te da +5% de daño por 30 min.','🎉 Las fiestas ahora sí se sienten: música de fiesta, luces, bola disco y confeti mientras dure (1 hora).','🎱 Con la Mesa de billar puesta en tu casa puedes jugar billar, y con la nueva 🎯 Diana de dardos (Muebles, 1,500 🪙), dardos. Tú y tus visitas.','🧭 "Ir ahora" de la historia te guía con flecha hasta las Mazmorras; el botón ⚔️ Mazmorras del menú sigue entrando directo.','🗡️ La Armería ahora tiene pestañas: Armas, Armaduras, Poderes y De jefes.','🎟️ El pase ya dice cuándo termina la temporada.']]);
