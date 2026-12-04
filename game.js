@@ -11703,7 +11703,7 @@ function houseTools(){const el=$('#hctl');if(!el)return;const mine=houseOwner===
  if(!deco){tile(use,'🏠',mine?'Usar casa':'Usar');}
  tile($('#hg-b'),'🎱','Billar');tile($('#hg-d'),'🎯','Dardos');const hg=$('#hg-row');if(hg)hg.style.display='none';
  tile($('#hph-b'),'📸','Foto');
- const lz=document.createElement('button');lz.id='h-lz';tile(lz,LZN[LZ].split(' ')[0],LZN[LZ].split(' ').slice(1).join(' '));lz.onclick=()=>{LZ=(LZ+1)%4;try{localStorage.setItem('oc_lz',LZ)}catch(_){}snd(LZ?500:800,.05,'square',.04);const s2=lz.querySelectorAll('span');s2[0].textContent=LZN[LZ].split(' ')[0];s2[1].textContent=LZN[LZ].split(' ').slice(1).join(' ')};
+ if(house&&house.lzSeen!==houseOwner){house.lzSeen=houseOwner;LZ=Math.max(0,Math.min(3,+house.lz||0))}const lz=document.createElement('button');lz.id='h-lz';tile(lz,LZN[LZ].split(' ')[0],LZN[LZ].split(' ').slice(1).join(' '));lz.onclick=()=>{LZ=(LZ+1)%4;if(mine&&house){house.lz=LZ;clearTimeout(lz.t);lz.t=setTimeout(()=>{updateDoc(doc(db,'houses',uid),{lz:LZ}).catch(()=>{})},800)}else if(!lz.tip){lz.tip=1;toast('💡 Esto cambia la luz solo en tu pantalla; el dueño elige la de su casa')}snd(LZ?500:800,.05,'square',.04);const s2=lz.querySelectorAll('span');s2[0].textContent=LZN[LZ].split(' ')[0];s2[1].textContent=LZN[LZ].split(' ').slice(1).join(' ')};
  tile($('#hs-emo'),'😀','Emotes');
  if(mine){tile(bau,'📦','Baúl');const dc=document.createElement('button');tile(dc,deco?'✅':'🛠️',deco?'Listo':'Decorar');dc.onclick=()=>{const b=$(deco?'#h-walk':'#h-deco');if(b)b.click()};if(lux&&!deco)tile(lux,'✨','Lujo')}
  const like=$('#h-like');
@@ -11725,3 +11725,13 @@ function pzFree(it,skipMe){const S2=pzSlots(it);if(!S2.length)return null;const 
  return S2.find(s=>!occ.some(([x,y])=>Math.hypot(x-s.x,y-s.y)<34))||null}
 {const _hs2=hfaStart;hfaStart=function(n){const f=PZPLACE[PZK[n.it.k]]?pzFree(n.it,1):1;if(!f){toast('Ya no cabe nadie más ahí');return}_hs2(n);try{if(HACT&&f&&f.x!=null){HP.x=f.x;HP.y=f.y;roomPublish(false)}}catch(_){}}}
 {const _sp2=spPick;spPick=function(ok,W,Hh){const A=_sp2(ok,W,Hh);try{if(A&&A.it&&PZPLACE[PZK[A.it.k]]){const f=pzFree(A.it,0);if(!f)return null;A.sx=f.x;A.sy=f.y}}catch(_){}return A}}
+
+// ---------- v234: 🐷 alcancía: cuando ya llenaste todos los topes, el 10% de lo que ganarías se guarda (máx. 1,000) y se cobra al día siguiente ----------
+const ALCMAX=1000;
+function alc(){const g=x3();if(!g.alc||typeof g.alc!=='object')g.alc={d:0,v:0};return g.alc}
+{const _ea=earn;earn=function(n,noMult){let nn=0;try{nn=Math.round(n*(noMult?1:coinMult()*liveMul('co')))}catch(_){}const got=_ea.apply(this,arguments);
+ try{const lost=nn-got;if(lost>0&&(S.cov||0)>=COVMAX&&registered){const a=alc(),d=DAYN();if(!(a.v>0&&a.d<d)){a.d=d;const add=Math.min(ALCMAX-a.v,Math.max(1,Math.round(lost*.1)));if(add>0){a.v+=add;if(!alc.tip){alc.tip=1;setTimeout(()=>toast('🐷 Ya llenaste tus topes de hoy: lo que sigas ganando va un poquito a tu alcancía y lo cobras mañana'),1200)}}}}}catch(_){}return got}}
+setInterval(()=>{try{if(!registered||!S.name||DG)return;const a=alc(),d=DAYN();if(a.v>0&&a.d<d){dayRoll();const v=a.v;a.v=0;a.d=d;const g=earn(v,1);hud();scheduleSave();coin();toast('🐷 ¡Cobraste tu alcancía! +'+g+' monedas')}}catch(_){}},8000);
+{const _oct=openCoinsToday;openCoinsToday=function(){const r=_oct.apply(this,arguments);try{const a=alc(),v=a.d===DAYN()||a.d<DAYN()?a.v:0,d=document.createElement('div');d.className='rk';d.innerHTML='<b>🐷 Alcancía: '+v.toLocaleString('es-MX')+' / '+ALCMAX.toLocaleString('es-MX')+'</b><div class="soft" style="font-size:12.5px">Cuando llenas todos los topes del día, el 10% de lo que sigas ganando se guarda aquí. Se cobra sola mañana al entrar.</div>';const h=document.querySelector('#modal h2');if(h)h.after(d)}catch(_){}return r}}
+{const _ge9=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge9(tab,R,lootN);try{if(tab==='inicio'||tab==='monedas'||tab==='ciudad')h+=R('🐷','Alcancía','Cuando ya llenaste todos tus topes de monedas del día, el 10% de lo que sigas ganando se guarda en tu alcancía (hasta 1,000) y se cobra sola al día siguiente. Tócale a tus monedas arriba para verla.')}catch(_){}return h}}
+setTimeout(()=>NEWS.unshift(['2026-12-04','🐷 Alcancía',['Cuando llenas todos tus topes de monedas del día, ya no te quedas sin nada: el 10% de lo que sigas ganando se guarda en tu alcancía (hasta 1,000) y se cobra sola al día siguiente.','🔨 Las armas del Taller ya no se venden en la Armería: se forjan con materiales.','🏷️ Los títulos de mundos liberados ahora tienen el nombre de cada mundo.']]),10);
