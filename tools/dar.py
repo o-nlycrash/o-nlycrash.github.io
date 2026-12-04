@@ -1,5 +1,5 @@
 # Le da a un jugador un arma/armadura/poder (o suma monedas) directo en el servidor.
-# Uso: python3 tools/dar.py UID weaps c_varitamatista   |   python3 tools/dar.py UID armrs c_obsidiana   |   python3 tools/dar.py UID coins 500
+# Uso: python3 tools/dar.py @apodo paid 2200 (monedas de regalo, sin tope)  |  python3 tools/dar.py UID weaps c_varitamatista   |   python3 tools/dar.py UID armrs c_obsidiana   |   python3 tools/dar.py UID coins 500
 import json, subprocess, sys, urllib.request, datetime
 P = "ciudad-onlycrash"; uid, fld, val = sys.argv[1], sys.argv[2], sys.argv[3]
 TOK = subprocess.check_output(["gcloud", "auth", "print-access-token"]).decode().strip()
@@ -17,6 +17,8 @@ if fld == "loot":  # materiales: python3 tools/dar.py @apodo loot roble=20,resin
     for kv in val.split(","):
         k, n = kv.split("="); L[k] = {"integerValue": str(int(L.get(k, {}).get("integerValue", 0)) + int(n))}
     fields = {"loot": {"mapValue": {"fields": L}}, "updated": now}; mask = ["loot", "updated"]
+elif fld == "paid":  # monedas que el juego cobra solo (como las compradas, no cuentan para el tope): python3 tools/dar.py @apodo paid 2200
+    c = int(F.get("paid", {}).get("integerValue", 0)) + int(val); fields = {"paid": {"integerValue": str(c)}}; mask = ["paid"]
 elif fld == "coins":
     c = int(F["coins"]["integerValue"]) + int(val); fields = {"coins": {"integerValue": str(c)}, "updated": now}; mask = ["coins", "updated"]
 else:
