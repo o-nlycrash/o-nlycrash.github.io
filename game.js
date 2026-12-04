@@ -810,21 +810,21 @@ function render(L){const lv=$('#lv');if(!lv)return;const m=L.m,side=L.side,opp=s
   let h=head+'<p class="soft" id="lv-st"></p><div id="gb" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:10px auto">'
    +m.board.map((v,i)=>'<button class="opt" data-i="'+i+'" style="aspect-ratio:1;font-size:44px;font-weight:800;color:'+(v===1?'var(--coral)':'var(--mint)')+'">'+(v===1?'X':v===2?'O':'')+'</button>').join('')+'</div>';
   lv.innerHTML=h;$('#lv-opp').textContent=opp||'…';
-  $('#lv-st').textContent=m.status==='done'?resultText(m,side):myTurn?'Tu turno ('+(side==='a'?'X':'O')+')':'Turno de tu rival…';
+  if(m.status==='done')$('#gb').style.pointerEvents='none';$('#lv-st').textContent=m.status==='done'?'🏁 Partida terminada · '+resultText(m,side):myTurn?'Tu turno ('+(side==='a'?'X':'O')+')':'Turno de tu rival…';
   $('#gb').onclick=e=>{const b=e.target.closest('button');if(!b||!myTurn)return;gatoMove(L,+b.dataset.i)}}
  else{const mine=side==='a'?m.ca:m.cb,ms=side==='a'?m.sa:m.sb,os=side==='a'?m.sb:m.sa;
   lv.innerHTML=head+'<p style="font-size:28px;font-weight:800;text-align:center;margin:6px 0">'+ms+' – '+os+'</p><p class="soft" id="lv-st" style="text-align:center"></p>'
    +'<div class="row" id="pp" style="justify-content:center">'+['piedra','papel','tijera'].map(k=>'<button class="opt" data-k="'+k+'" style="font-size:16px;min-width:92px'+(mine===k?';border-color:var(--coral)':'')+'">'+{piedra:'✊ Piedra',papel:'✋ Papel',tijera:'✌️ Tijera'}[k]+'</button>').join('')+'</div>';
   $('#lv-opp').textContent=opp||'…';
   const lr=pptLast(m,side);if(lr){lv.insertAdjacentHTML('beforeend','<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 2px;padding:8px;border-radius:14px;background:rgba(255,255,255,.06)"><div style="text-align:center"><div style="font-size:38px">'+PPTI[lr.me]+'</div><div class="soft" style="font-size:11px">Tú</div></div><b style="font-size:13px;color:'+lr.col+'">'+lr.txt+'</b><div style="text-align:center"><div style="font-size:38px">'+PPTI[lr.op]+'</div><div class="soft" style="font-size:11px" id="lv-op2"></div></div></div>');$('#lv-op2').textContent=opp||'Rival';if(L.pptR===undefined)L.pptR=lr.n;else if(lr.n!==L.pptR){L.pptR=lr.n;pptAnim(lr,opp)}}else if(L.pptR===undefined)L.pptR=0;
-  $('#lv-st').textContent=m.status==='done'?resultText(m,side):(mine?'Elegiste '+PPTI[mine]+' '+mine+'. Esperando a tu rival…':'Elige. Gana el primero en llegar a 2.');
+  if(m.status==='done'){const pp=$('#pp');if(pp)pp.style.display='none'}$('#lv-st').textContent=m.status==='done'?'🏁 Partida terminada '+ms+' – '+os+' (gana el primero en llegar a 2) · '+resultText(m,side):(mine?'Elegiste '+PPTI[mine]+' '+mine+'. Esperando a tu rival…':'Elige. Gana el primero en llegar a 2.');
   $('#pp').onclick=e=>{const b=e.target.closest('button');if(!b||mine||m.status!=='playing')return;pptMove(L,b.dataset.k)}}
  if(m.status==='done')finishLive(L);
  else if(stale){const b=document.createElement('button');b.className='btn alt';b.style.width='100%';b.textContent='Tu rival se fue · cobrar victoria';b.onclick=()=>abandonWin(L);lv.append(b)}}
 function resultText(m,side){return m.winner==='tie'?'¡Empate!':m.winner===side?'¡Ganaste! 🎉':'Perdiste esta vez'}
-function finishLive(L){if(L.paid)return;L.paid=1;const m=L.m,side=L.side,id=L.id;if(claimedLocal().includes(id))return;markClaimed(id);
+function finishLive(L){try{const lv0=$('#lv');if(lv0&&L.paid&&!lv0.querySelector('#lv-again')){const b=document.createElement('button');b.id='lv-again';b.className='btn';b.style.cssText='width:100%;margin-top:10px';b.textContent='Jugar otra';b.onclick=()=>quickMatch(L.m.type);lv0.append(b)}}catch(_){}if(L.paid)return;L.paid=1;const m=L.m,side=L.side,id=L.id;if(claimedLocal().includes(id))return;markClaimed(id);
  const amt=m.winner==='tie'?Math.round(PRIZE[m.type]/2):m.winner===side?PRIZE[m.type]:2;prize(amt,m.winner==='tie'?'empate':m.winner===side?'ganaste':'por jugar');
- const lv=$('#lv');if(lv){const b=document.createElement('button');b.className='btn';b.style.cssText='width:100%;margin-top:10px';b.textContent='Jugar otra';b.onclick=()=>quickMatch(m.type);lv.append(b)}}
+ const lv=$('#lv');if(lv){const b=document.createElement('button');b.className='btn';b.style.cssText='width:100%;margin-top:10px';b.id='lv-again';b.textContent='Jugar otra';b.onclick=()=>quickMatch(m.type);lv.append(b)}}
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 async function gatoMove(L,i){const ref=doc(db,'matches',L.id);
  try{await runTransaction(db,async tx=>{const m=(await tx.get(ref)).data();if(!m||m.status!=='playing'||m.turn!==L.side||m.board[i])throw 0;
@@ -11257,3 +11257,4 @@ const DISCORD='https://discord.gg/vV6zSZ4Ak7';
 {const NW={dragonsw:63,tormenta:119,invierno:67,galaxsw:86,almasw:62,vaciosw:70,c_corazon:56,c_vacio:50,trueno:68};for(const k in NW)if(WEAP[k])WEAP[k][2]=NW[k];
  const NP={c_arcoambar:9000,c_varitamatista:14000,c_hachancestral:13000};for(const k in NP)if(WEAP[k])WEAP[k][1]=NP[k]}
 NEWS.unshift(['2026-12-03','⚖️ Armas reequilibradas y Discord',['Las armas de pago pegan 8% más. La Hoja del Corazón, la Hoja del Vacío y el Bastón del trueno pegan más; el Arco de ámbar, la Varita de amatista y el Hacha ancestral cuestan más (estaban muy baratos para lo que pegan). Si ya los tenías, se quedan contigo.','💬 Nuevo: únete al Discord de la comunidad desde Más o desde la pantalla de inicio.']]);
+NEWS.unshift(['2026-12-03','🎮 Piedra, papel o tijera',['Arreglado: al terminar una partida en vivo (gana el primero en llegar a 2) ya no se quedan los botones sin funcionar: sale "Partida terminada" y el botón "Jugar otra". Igual en el Gato.']]);
