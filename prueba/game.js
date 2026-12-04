@@ -12134,3 +12134,11 @@ setTimeout(()=>{try{NEWS.unshift(['2026-12-04','⚖️ Equilibrio de armas, arma
  if(e._ch>11){let best=null;for(const R of [e.r+70,90,55])for(const a of [0,1.57,3.14,4.71,.78,2.36,3.93,5.5]){if(best)break;const q={x:p.x+Math.cos(a)*R,y:p.y+Math.sin(a)*R};if(q.x<40||q.y<60||q.x>d.AW-40||q.y>d.AH-40)continue;if(d.path&&(wallBetween(q,p)||(typeof pathHitR==='function'&&pathHitR(q.x,q.y,8))))continue;best=q}
   if(best){d.fx.push({ring:1,x:e.x,y:e.y,t:0,col:'#b37bff'});e.x=best.x;e.y=best.y;d.fx.push({ring:1,x:e.x,y:e.y,t:0,col:'#b37bff'});e._jp=(e._jp|0)+1;d.shake=Math.max(d.shake||0,8);try{msg('💢 '+(E.n||'El jefe')+' salta hacia ti')}catch(_){}}e._ch=0}
 }catch(_){}return r}}
+
+/* v258: cofre dorado del jefe que sí vale la pena: Piedra de forja y diamantes para las mejoras, y anillo seguro cada 4 cofres */
+CFR.length=0;CFR.push([0,[['gema',2],['cristal',3],['p_vida',2],['p_suerte',1],['diamante',1],['piedra_f',1]]],
+ [25,[['piedra_f',1],['piedra_f',2],['diamante',2],['gema',3],['nucleo',1],['p_suerte',2]]],
+ [60,[['piedra_f',2],['piedra_f',3],['diamante',2],['esencia_x',1],['fragmento',1],['mithril',1],['p_suerte',2]]]);
+{const _cr=cofreRoll;cofreRoll=function(){const r=_cr.apply(this,arguments);try{const X=x3();if(r.ring>=0)X.cfn=0;else{X.cfn=(X.cfn|0)+1;if(X.cfn>=4){const x=Math.random();r.ring=x<.6?1:x<.9?2:3;X.cfn=0}}}catch(_){}return r}}
+setTimeout(()=>{try{NEWS.unshift(['2026-12-04','🎁 Cofre dorado mejorado',['El cofre dorado del jefe ahora trae 🔶 Piedra de forja y diamantes (lo que necesitas para mejorar de +6 a +15), además de gemas, pociones y materiales.','Anillo seguro: si en 3 cofres no te salió anillo, el 4.º trae uno sí o sí (Raro, Épico o Legendario).']])}catch(_){}},35);
+{const _geC=guideExtra;guideExtra=function(tab,R,lootN){let h=_geC(tab,R,lootN);try{if(tab==='inicio'||tab==='monedas'||tab==='armas')h+=R('🔶','Cofre dorado: atajo para mejorar','El cofre dorado del jefe trae Piedra de forja y diamantes para las mejoras +6 a +15. Si en 3 cofres no te sale anillo, el 4.º trae uno seguro.')}catch(_){}return h}}
