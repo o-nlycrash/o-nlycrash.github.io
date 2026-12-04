@@ -5882,7 +5882,7 @@ async function houseGrow(){if(!house||(house.owner&&house.owner!==uid)){toast('A
 function houseMansion(){if(!house||(house.owner&&house.owner!==uid)){toast('Abre tu casa primero');return}
  if((S.prem||[]).includes('casa_xl')){house.sz=3;saveHouseNow();toast('🏰 ¡Tu casa ahora es una Mansión (12×14)!');openHouse(uid,S.name);return}
  open('<span class="tag">🏰 MANSIÓN</span><h2 style="margin-top:8px">Convierte tu casa en Mansión</h2><p>12×14 cuadros (casi el doble que la normal) <b>para siempre</b>: no vence nunca. Hasta 80 muebles.</p><button class="btn" id="mx-b" style="width:100%;background:linear-gradient(90deg,#ff4fd8,#8a5cff)">US$5.99 · para siempre</button><button class="btn alt" id="mx-n" style="width:100%;margin-top:6px">Volver</button>');$('#mx-b').onclick=e=>buyPack('casa_xl',e.target);$('#mx-n').onclick=()=>openHouse(uid,S.name)}
-async function saveHouseNow(){try{const ref=doc(db,'houses',uid);if(!house.exists){await setDoc(ref,{owner:uid,name:S.name,items:house.items||[],open:!!house.open,likes:0,pet:S.pet||null,sz:house.sz||1,szU:house.szU||0,updated:serverTimestamp()});house.exists=true}else await updateDoc(ref,{sz:house.sz||1,szU:house.szU||0,party:house.party|0,updated:serverTimestamp()})}catch(e){toast('No se pudo guardar la casa')}}
+async function saveHouseNow(){try{const ref=doc(db,'houses',uid);if(!house.exists){await setDoc(ref,{owner:uid,name:S.name,items:house.items||[],open:!!house.open,likes:0,pet:S.pet||null,sz:house.sz||1,szU:house.szU||0,updated:serverTimestamp()});house.exists=true}else await updateDoc(ref,{sz:house.sz||1,szU:house.szU||0,party:Math.floor(+house.party||0),updated:serverTimestamp()})}catch(e){toast('No se pudo guardar la casa')}}
 // cuando el servidor confirma la Mansión, se aplica sola
 setInterval(()=>{try{if(house&&houseOwner===uid&&(house.sz||1)<3&&(S.prem||[]).includes('casa_xl')&&!house.xlDone){house.xlDone=1;house.sz=3;saveHouseNow();toast('🏰 ¡Tu casa ahora es una Mansión!')}}catch(e){}},5000);
 // ---------- muebles que sirven ----------
@@ -11314,7 +11314,7 @@ const BLT=30*60e3;const blessOn=()=>Date.now()-((XH().bl)||0)<BLT;
 {const _ht=houseBuffTxt;houseBuffTxt=function(){let t=_ht.apply(this,arguments)||'';try{if(blessOn())t=(t?t+' · ':'')+'💞 +5% daño de tu pareja ('+Math.ceil((BLT-(Date.now()-XH().bl))/60e3)+' min)'}catch(_){}return t}}
 // la pareja vive en tu casa: camina, a veces dice algo y suelta corazones
 let SPW=null;
-function spouseTick(g,t){try{const id=typeof spouse==='function'?spouse():null;if(!id||houseOwner!==uid||!$('#room')){SPW=null;return}const v=VN(id);if(!v)return;
+function spouseTick(g,t){try{const id=houseOwner===uid?(typeof spouse==='function'?spouse():null):(house&&house.spv)||null;if(!id||!$('#room')){SPW=null;return}const v=VN(id);if(!v)return;
  const W=RC*CELL,Hh=RR*CELL,ok=(x,y)=>x>50&&x<W-50&&y>80&&y<Hh-40&&!furnBlock(x,y);
  if(!SPW||SPW.id!==id){let x=W*.3,y=Hh*.55;for(let i=0;i<30&&!ok(x,y);i++){x=60+Math.random()*(W-120);y=90+Math.random()*(Hh-140)}SPW={id,x,y,tx:x,ty:y,w:2,dir:1,mov:0,say:'',sayT:0,nxt:4,lt:t}}
  const S0=SPW,dt=Math.min(.05,Math.max(0,t-S0.lt));S0.lt=t;S0.w-=dt;
@@ -11419,3 +11419,8 @@ function plCard(p,back){const on=p.u&&Date.now()-p.u<5*60e3;
  open('<span class="tag">👤 JUGADOR</span><h2 style="margin-top:8px" id="pc-n"></h2><p class="soft" id="pc-i"></p><div style="display:grid;gap:10px"><button class="btn" id="pc-h">🏠 Ver su casa</button><button class="btn alt" id="pc-p">👤 Ver su perfil</button><button class="btn alt" id="pc-m">💬 Mandarle mensaje</button><button class="btn alt" id="pc-f">⭐ Agregar a amigos</button><button class="btn alt" id="pc-b">◂ Volver a la lista</button></div>');
  $('#pc-n').textContent=p.n;$('#pc-i').textContent='Nivel '+p.l+(p.b?' · '+p.b:'')+' · '+(on?'🟢 conectado ahora':'última vez: '+(p.u?new Date(p.u).toLocaleString('es-MX',{day:'2-digit',month:'short',hour:'numeric',minute:'2-digit'}):'—'));
  $('#pc-h').onclick=()=>openHouse(p.id,p.n);$('#pc-p').onclick=()=>openProfile(p.id);$('#pc-m').onclick=()=>openChat('p',p.id,p.n);$('#pc-f').onclick=()=>friendAdd(p.id,p.n);$('#pc-b').onclick=back}
+
+// v217: la fiesta se guardaba mal (el número de la hora se cortaba) y las visitas no la veían; también ven a la pareja del dueño
+{const _oh=openHouse;openHouse=async function(ownerId,ownerName){const r=await _oh.apply(this,arguments);try{
+ if(ownerId===uid&&house){const pb=+(XH().pb||0);if(pb>Date.now()&&Math.floor(+house.party||0)!==Math.floor(pb)){house.party=Math.floor(pb);saveHouseNow()}}
+ else if(house){const d=await getDoc(doc(db,'players',ownerId));const v=d.exists()?d.data():null;house.spv=(v&&v.pg&&v.pg.sp)||null}}catch(e){}return r}}
