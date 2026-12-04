@@ -58,10 +58,11 @@ cases = []
 N = json.loads(json.dumps(O)); r = N["rpg"]; r["re"] = list(reversed(r.get("re", []))); cases.append(mk("anillos_swap", N))
 N = json.loads(json.dumps(O)); N["rpg"]["w2"] = N["rpg"].get("weap"); cases.append(mk("solo_w2", N))
 N = json.loads(json.dumps(O)); N["loot"] = dict(N.get("loot", {})); N["loot"]["madera"] = N["loot"].get("madera", 0) + 1; cases.append(mk("solo_loot", N))
+NAMES=[c.pop("name") for c in cases]
 for c in cases: c["expressionReportLevel"] = "VISITED"
 r = call("https://firebaserules.googleapis.com/v1/projects/%s:test" % P, {"source": {"files": [{"name": "firestore.rules", "content": rules}]}, "testSuite": {"testCases": cases}})
-for c, res in zip(cases, r.get("testResults", [])):
-    print(c["name"], res.get("state"), "|", (res.get("debugMessages") or [""])[:3], "|", str(res.get("errorPosition", ""))[:120])
+for nm, res in zip(NAMES, r.get("testResults", [])):
+    print(nm, res.get("state"), "|", (res.get("debugMessages") or [""])[:3], "|", str(res.get("errorPosition", ""))[:120])
     vis = res.get("visitedExpressions") or []
     fails = [v for v in vis if v.get("value", {}).get("boolValue") is False]
     print("   falsos:", len(fails), [ (v.get("sourcePosition",{}).get("line"), v.get("sourcePosition",{}).get("column")) for v in fails][:25])
