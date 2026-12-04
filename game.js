@@ -11265,3 +11265,12 @@ NEWS.unshift(['2026-12-03','⚔️ Armas del pase más fuertes',['El Filo Neón 
 // v212: Mecatón (de pago) pegaba menos que Roco (gratis): su gancho ahora pega más
 try{CMPSP.mecaton[0]=2.6}catch(e){}
 NEWS.unshift(['2026-12-03','🤖 Mecatón más fuerte',['El gancho de Mecatón pega más del doble: ahora jala, rompe escudos y además hace buen daño.']]);
+// v213: arma de pago de nivel alto: Tridente del Abismo (nivel 70, US$7.99)
+// ~12% arriba de lo mejor gratis de nivel alto (Jeringa gigante / Arco celeste) contando su área y congelar.
+// Antes de nivel 70 pega mucho menos (no sirve para saltarse el juego) y no se puede comprar.
+Object.assign(WEAP,{abismosw:['Tridente del Abismo',0,66,.4,125,'#2aa8ff','m','wide','hielo','frz']});WEAP.abismosw.lvl=70;
+WALIAS.abismosw='lanza';WPREM.abismosw=['7.99','+15% XP · nivel 70'];
+{const _wr=wReq;wReq=function(k){const r=_wr(k),w=WEAP[k];return w&&w.lvl&&WPREM[k]?Math.max(r,w.lvl):r}}
+{const _wl=wLvlMul;wLvlMul=function(k,lv){const w=WEAP[k];if(w&&w.lvl&&WPREM[k]&&(lv|0)<w.lvl)return Math.max(.3,1-(w.lvl-(lv|0))*.03);return _wl.apply(this,arguments)}}
+{const _bp=buyPack;buyPack=function(id,b){if(id==='w_abismosw'&&rp().lvl<70){toast('🔒 El Tridente del Abismo se desbloquea en el nivel 70 (vas en '+rp().lvl+')');return}return _bp.apply(this,arguments)}}
+NEWS.unshift(['2026-12-03','🔱 Nueva arma legendaria',['Tridente del Abismo (nivel 70): golpe en área que congela, la arma más fuerte del juego. Armería → 🗡️ Armas → Armas legendarias.']]);
