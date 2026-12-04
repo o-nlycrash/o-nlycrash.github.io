@@ -263,9 +263,17 @@ service cloud.firestore {
         && (!('loot' in ak) || (n.loot is map && n.loot.size() <= 400))
         && rpgBuyOk(nr, orr, o.coins - n.coins, n.get('prem', []), n.get('loot', {}), o.get('loot', {}), n.get('pxp', 0));
     }
+    // camino corto: cuidar/pasear a la mascota que ya tienes (sin comprar nada). En cuentas grandes el camino largo
+    // se pasaba del límite de 1,000 operaciones y rechazaba el guardado.
+    function petCareOk(n, o) {
+      let op = o.get('pet', null);
+      let np = n.get('pet', null);
+      return op != null && np != null && validPet(np) && np.kind == op.kind && np.get('acc', '') == op.get('acc', '');
+    }
     function quickOk(n, o, nr, orr, ak) {
       return rpgQuickOk(n, o, nr, orr, ak) || rpgBuyQuickOk(n, o, nr, orr, ak)
         || (ak.hasOnly(['coins','cday','cearn','cov','crew','paidSeen','updated']) && economyOk(n, o, nr, nr, ak))
+        || (ak.hasOnly(['pet','updated']) && petCareOk(n, o))
         || passGearOk(n, o, nr, orr, ak)
         || (ak.hasOnly(['coins','cp','cpo','updated']) && compBuyOk(n, o, ak))
         || (ak.hasOnly(['coins','rd','nets','updated']) && redBuyOk(n, o, ak))
