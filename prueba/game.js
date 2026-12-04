@@ -11888,21 +11888,21 @@ function clsCast(){const d=DG;if(!d||d.state!=='play')return;const c=myCls();if(
  if(k==='provocar'){near(320).forEach(e=>{const dx=p.x-e.x,dy=p.y-e.y,q=Math.hypot(dx,dy)||1;e.kb=.2;e.vx=dx/q*380;e.vy=dy/q*380});defBuff(.4,6,'📢');d.fx.push({ring:1,x:p.x,y:p.y-10,t:0,col:'#59a7ff'});snd(180,.3,'square',.07)}
  if(k==='muro'){defBuff(.6,5,'🧱');p.shield=Math.max(p.shield||0,.01);snd(420,.4,'triangle',.07)}
  if(k==='sismo'){d.shake=14;d.fx.push({ring:1,x:p.x,y:p.y-10,t:0,col:'#c98b5a'});near(230).forEach(e=>{hit(e,1.6,'#c98b5a');e.frz=Math.max(e.frz||0,2)});snd(90,.4,'square',.08)}
- if(k==='paso'){const e=closest(520);if(e){p.x=e.x+(p.x<e.x?-40:40);p.y=e.y+10;for(let j=0;j<3;j++)setTimeout(()=>{if(DG===d&&e.hp>0)hit(e,1.1,'#b06bff')},j*120)}snd(900,.12,'sine',.05)}
+ if(k==='paso'){const e=closest(520);if(e){const sx=p.x,sy=p.y,side=p.x<e.x?-40:40;let ok=0;for(const[ox,oy]of[[side,10],[-side,10],[0,50],[0,-30],[side,-30],[-side,-30]]){const nx=e.x+ox,ny=e.y+oy;if(!(d.path&&(pathHitR(nx,ny,16)||wallBetween({x:nx,y:ny},e)))&&!(d.AW>0&&(nx<30||nx>d.AW-30))&&!(d.AH>0&&(ny<50||ny>d.AH-30))){p.x=nx;p.y=ny;ok=1;break}}if(!ok){p.x=sx;p.y=sy}for(let j=0;j<3;j++)setTimeout(()=>{if(DG===d&&e.hp>0)hit(e,1.1,'#b06bff')},j*120)}snd(900,.12,'sine',.05)}
  if(k==='invisible'){p.inv=Math.max(p.inv,3);st.dmg*=1.6;d.buffs.push({t:3,undo:()=>st.dmg/=1.6,ic:'👻'});snd(1200,.3,'sine',.04)}
  if(k==='ejecucion'||k==='final'){const e=closest(k==='final'?200:420);if(e){const low=e.hp<(e.max||e.hp*4)*.3;hit(e,(k==='final'?3:4)*(low?2:1),'#ff5d5d');d.shake=8}snd(160,.2,'sawtooth',.07)}
  if(k==='torbellino'){p.whirl=3;p.wt=0;snd(300,.6,'triangle',.05)}
  if(k==='furia'){st.dmg*=1.25;st.spd*=1.25;d.buffs.push({t:8,undo:()=>{st.dmg/=1.25;st.spd/=1.25},ic:'🔥'});snd(220,.4,'sawtooth',.06)}
- if(k==='lluvia'){const cl=near(700).slice(0,6);for(let j=0;j<6;j++){const tg=cl[j%Math.max(1,cl.length)];if(!tg)break;setTimeout(()=>{if(DG===d&&tg.hp>0){hit(tg,1.3,'#5fe0b5');d.fx.push({ring:1,x:tg.x,y:tg.y,t:.2,col:'#5fe0b5'})}},150+j*110)}snd(700,.2,'triangle',.05)}
+ if(k==='lluvia'){const cl=near(700).slice(0,6);for(let j=0;j<Math.min(6,cl.length*3);j++){const tg=cl[j%Math.max(1,cl.length)];if(!tg)break;setTimeout(()=>{if(DG===d&&tg.hp>0){hit(tg,1.3,'#5fe0b5');d.fx.push({ring:1,x:tg.x,y:tg.y,t:.2,col:'#5fe0b5'})}},150+j*110)}snd(700,.2,'triangle',.05)}
  if(k==='trampa'){d.fx.push({ring:1,x:p.x,y:p.y-10,t:0,col:'#9fe0ff'});near(260).forEach(e=>{e.frz=Math.max(e.frz||0,3);hit(e,.6,'#9fe0ff')});snd(1400,.4,'sine',.06)}
  if(k==='perforante'){const e=closest(700);if(e){const a=Math.atan2(e.y-p.y,e.x-p.x),x2=p.x+Math.cos(a)*700,y2=p.y+Math.sin(a)*700;d.zap.push({x1:p.x,y1:p.y-20,x2,y2,t:.35});
   d.en.forEach(q=>{if(q.hp<=0)return;const px=q.x-p.x,py=q.y-p.y,along=px*Math.cos(a)+py*Math.sin(a),perp=Math.abs(-px*Math.sin(a)+py*Math.cos(a));if(along>0&&along<700&&perp<q.r+22)hit(q,2.4,'#5fe0b5')})}snd(1000,.15,'sawtooth',.05)}
  if(k==='curacion'){heal(.35);snd(660,.3)}
  if(k==='aura'){let n=0;const iv=setInterval(()=>{if(DG!==d||d.state!=='play'||++n>10){clearInterval(iv);return}heal(.04)},1000);d.buffs.push({t:10,undo:()=>{},ic:'✨'});snd(880,.3)}
  if(k==='resurreccion'){d.rezT=d.t+12;d.buffs.push({t:12,undo:()=>{},ic:'🕊️'});snd(990,.4)}
- if(k==='bola'){const e=closest(600);if(e){d.fx.push({ring:1,x:e.x,y:e.y,t:0,col:'#ff7b3a'});d.en.forEach(q=>{if(q.hp>0&&Math.hypot(q.x-e.x,q.y-e.y)<150+q.r){hit(q,2.2,'#ff7b3a');q.burn=Math.max(q.burn||0,2)}})}snd(140,.3,'sawtooth',.06)}
+ if(k==='bola'){const e=closest(600);if(e){d.fx.push({ring:1,x:e.x,y:e.y,t:0,col:'#ff7b3a'});d.en.forEach(q=>{if(q.hp>0&&Math.hypot(q.x-e.x,q.y-e.y)<150+q.r&&!(d.path&&q!==e&&wallBetween({x:e.x,y:e.y+10},q))){hit(q,2.2,'#ff7b3a');q.burn=Math.max(q.burn||0,2)}})}snd(140,.3,'sawtooth',.06)}
  if(k==='rayos'){let cur={x:p.x,y:p.y-20};const used=[];for(let j=0;j<4;j++){let b=null,bd=j?260:480;d.en.forEach(e=>{if(e.hp<=0||used.includes(e))return;const q=Math.hypot(e.x-cur.x,e.y-cur.y);if(q<bd){bd=q;b=e}});if(!b)break;d.zap.push({x1:cur.x,y1:cur.y,x2:b.x,y2:b.y,t:.35});hit(b,2.2,'#7fe7ff');used.push(b);cur=b}snd(1800,.15,'sawtooth',.05)}
- if(k==='meteorito'){const e=closest(700);const x=e?e.x:p.x,y=e?e.y:p.y-150;d.met.push({x,y,at:d.t+1.5,big:1});setTimeout(()=>{if(DG!==d)return;d.en.forEach(q=>{if(q.hp>0&&Math.hypot(q.x-x,q.y-y)<170+q.r)hit(q,4,'#ff7b3a')});d.shake=16},1500);snd(70,.6,'sawtooth',.08)}}
+ if(k==='meteorito'){const e=closest(700);const x=e?e.x:p.x,y=e?e.y:p.y-150;d.met.push({x,y,at:d.t+1.5,big:1});setTimeout(()=>{if(DG!==d)return;d.en.forEach(q=>{if(q.hp>0&&Math.hypot(q.x-x,q.y-y)<170+q.r&&!(d.path&&wallBetween({x,y:y+10},q)))hit(q,4,'#ff7b3a')});d.shake=16},1500);snd(70,.6,'sawtooth',.08)}}
 // resurrección del Sanador: si caes con ella activa, revives
 {const _crC=compRevive;compRevive=function(){try{const d=DG;if(d&&d.rezT&&d.t<d.rezT){d.rezT=0;d.p.hp=d.p.max*.4;d.p.inv=2;msg('🕊️ ¡Resurrección!');snd(990,.5);return true}}catch(_){}return _crC.apply(this,arguments)}}
 // 4.º botón (habilidad de clase) y su recarga
@@ -11948,8 +11948,9 @@ const KW=[
  ['k_san1','Báculo de la Aurora',9000,.46,300,'#9ff0a8','r','','agua','frz',20,'sanador'],['k_san2','Cetro de la Vida',30000,.46,320,'#7fe08a','r','','planta','',50,'sanador'],
  ['k_hec1','Varita del Vacío',9000,.4,320,'#ff8fe0','r','','cosmos','burn',20,'hechicero'],['k_hec2','Báculo arcano',30000,.44,340,'#ff6fd8','r','','cosmos','zap',50,'hechicero']];
 const KWC={};
-(()=>{const best=(L,t)=>{let b=0;for(const[k,w]of Object.entries(WEAP)){if(!w||w[1]<=0||WPREM[k]||/^(ps_|n_|g_|c_|k_)/.test(k)||w[6]!==t)continue;if((w.lvl|0)>L)continue;b=Math.max(b,w[2]/w[3])}return b||20};
- KW.forEach(([k,n,p,cd,rg,col,t,sp,el,fx,lv,c])=>{const dmg=Math.max(5,Math.round(best(lv,t)*1.1*cd));WEAP[k]=[n,p,dmg,cd,rg,col,t,sp,el,fx];WEAP[k].lvl=lv;KWC[k]=c})})();
+(()=>{// DPS fijo por nivel y tipo (simulado contra lo mejor gratis de su nivel: ~1.1x en nivel 20, ~igual en 50 y por debajo de las de pago)
+ const DPS={20:{m:88,r:88},50:{m:165,r:140}};
+ KW.forEach(([k,n,p,cd,rg,col,t,sp,el,fx,lv,c])=>{const dmg=Math.max(5,Math.round(DPS[lv][t]*cd));WEAP[k]=[n,p,dmg,cd,rg,col,t,sp,el,fx];WEAP[k].lvl=lv;KWC[k]=c})})();
 // con un arma de otra clase pegas la mitad
 {const _mbK=mealB;mealB=function(){const o=_mbK.apply(this,arguments);try{const w=rp().weap;if(o&&KWC[w]&&KWC[w]!==myCls())o.dmg=(o.dmg||0)-.5}catch(_){}return o}}
 {const _wcK=weaponCards;weaponCards=function(el,back){const r=_wcK.apply(this,arguments);try{const c=myCls(),own=rp().weaps||[];const mine=[];
@@ -11971,5 +11972,12 @@ const clq=()=>{const X=x3();if(!X.clq||typeof X.clq!=='object')X.clq={w:0,done:0
 // ---------- 🎲 personaje al azar al crearlo o editarlo ----------
 {const _bcR=buildCreator;buildCreator=function(){const r=_bcR.apply(this,arguments);try{const sx=$('#o-sex');if(sx&&!$('#o-rand')){const b=document.createElement('button');b.id='o-rand';b.className='btn alt';b.type='button';b.style.cssText='width:100%;margin:6px 0';b.textContent='🎲 Personaje al azar';
  b.onclick=e=>{e.preventDefault();const R=n=>Math.floor(Math.random()*n);S.look.sex=R(2);S.look.skin=R(SKIN.length);S.look.shirt=R(SHIRT.length);S.look.pants=R(PANTS.length);S.look.hcol=R(HCOL.length);S.look.hair=R(HAIR.length);snd(700,.08);buildCreator()};sx.before(b)}}catch(_){}return r}}
-setTimeout(()=>NEWS.unshift(['2026-12-04','⚔️ PRUEBA: armas de clase, misión y 🎲',['Cada clase tiene 2 armas propias (nivel 20 y 50) en la Armería. Con un arma de otra clase pegas la mitad.','Misión "El rol del Vacío": gana 3 mazmorras usando tu habilidad de clase.','En la raid, el jefe pega más fuerte a quien no es Tanque: lleva uno al frente.','Botón 🎲 para crear un personaje al azar.']]),0);
+setTimeout(()=>NEWS.unshift(['2026-12-04','⚔️ PRUEBA: armas de clase, misión y 🎲',['Cada clase tiene 2 armas propias (nivel 20 y 50) en la Armería. Con un arma de otra clase pegas la mitad.','Misión "El rol del Vacío": gana 3 mazmorras usando tu habilidad de clase.','En la raid, el jefe pega más fuerte a quien no es Tanque: lleva uno al frente.','Botón 🎲 para crear un personaje al azar.','Los poderes y habilidades ya no atraviesan paredes en las mazmorras tipo camino.']]),0);
 {const _geK=guideExtra;guideExtra=function(tab,R,lootN){let h=_geK(tab,R,lootN);try{if(tab==='armas')h+=R('⚔️','Armas de clase','Cada clase tiene 2 armas que solo ella usa bien (nivel 20 y nivel 50), en la Armería → Armas de tu clase. Con un arma de otra clase pegas la mitad.');if(tab==='inicio')h+=R('🌀','El rol del Vacío','Después de elegir tu clase: gana 3 mazmorras usando tu habilidad de clase (botón 4) al menos 3 veces en cada una. Premio: XP, monedas y la historia de tu rol. En la raid, el jefe pega más a quien no es Tanque.')}catch(_){}return h}}
+// ---------- v246c: los poderes y habilidades de clase no atraviesan paredes ----------
+// mientras se lanza un poder (o se actualizan meteoros, torbellino y dragón), solo cuentan los enemigos que el jugador ve
+const seeEn=d=>{const p=d.p;return d.en.filter(e=>e.hp<=0||!wallBetween(p,e))};
+const withSeen=(d,fn)=>{if(!d||!d.path||!d.en)return fn();const all=d.en,vis=seeEn(d);if(vis.length===all.length)return fn();d.en=vis;try{return fn()}finally{const add=d.en===vis?vis.filter(e=>!all.includes(e)):[];if(d.en===vis)d.en=all;add.forEach(e=>all.push(e))}};
+{const _cpW=castPow;castPow=function(){const a=arguments,t=this;return withSeen(DG,()=>_cpW.apply(t,a))}}
+{const _ccW=clsCast;clsCast=function(){const a=arguments,t=this;return withSeen(DG,()=>_ccW.apply(t,a))}}
+{const _puW=powUpdate;powUpdate=function(){const a=arguments,t=this,d=DG;if(d&&d.path&&d.p&&(d.p.whirl>0||d.drag||(d.met&&d.met.some(m=>d.t>=m.at))))return withSeen(d,()=>_puW.apply(t,a));return _puW.apply(t,a)}}
