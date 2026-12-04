@@ -419,7 +419,7 @@ exports.venderBicho = onCall({ region: "us-central1", maxInstances: 20 }, async 
     let cday = o.cday | 0, cearn = o.cearn | 0, cov = o.cov | 0, crew = o.crew | 0, nets = o.nets | 0;
     if (cday < day) { cday = day; cearn = 0; cov = 0; crew = 0; if (nets < 10) nets = Math.min(13, nets + 3); }
     const ow = isArr(o.owned) ? o.owned : [], lvl = Math.min(60, ((o.rpg && o.rpg.lvl) | 0) || 1);
-    const cap = Math.floor(Date.now() / 864e5) >= 20794 ? 40000 : Math.floor((2000 + 100 * lvl) * (10 + (ow.includes("capa") ? 1 : 0) + (ow.includes("diamante") ? 2 : 0)) / 10); // v253: sin tope diario desde el 7 dic (40,000 = techo anti trampas)
+    const cap = Math.floor(Date.now() / 864e5) >= 20791 ? 60000 : Math.floor((2000 + 100 * lvl) * (10 + (ow.includes("capa") ? 1 : 0) + (ow.includes("diamante") ? 2 : 0)) / 10); // v253: sin tope diario desde el 4 dic (60,000 = techo anti trampas)
     const full = Math.max(0, Math.min(val, cap - cearn));
     const over = val > full ? Math.max(0, Math.min(Math.round((val - full) * 0.2), (day >= 20792 ? 1500 : 3000) - cov)) : 0;
     const paid = full + over;
@@ -442,7 +442,7 @@ function dayFix(o) {
   let cday = o.cday | 0, cearn = o.cearn | 0, cov = o.cov | 0, crew = o.crew | 0, nets = o.nets | 0;
   if (cday < day) { cday = day; cearn = 0; cov = 0; crew = 0; if (nets < 10) nets = Math.min(13, nets + 3); }
   const ow = isArr(o.owned) ? o.owned : [], lvl = Math.min(60, ((o.rpg && o.rpg.lvl) | 0) || 1);
-  const cap = Math.floor(Date.now() / 864e5) >= 20794 ? 40000 : Math.floor((2000 + 100 * lvl) * (10 + (ow.includes("capa") ? 1 : 0) + (ow.includes("diamante") ? 2 : 0)) / 10); // v253: sin tope diario desde el 7 dic (40,000 = techo anti trampas)
+  const cap = Math.floor(Date.now() / 864e5) >= 20791 ? 60000 : Math.floor((2000 + 100 * lvl) * (10 + (ow.includes("capa") ? 1 : 0) + (ow.includes("diamante") ? 2 : 0)) / 10); // v253: sin tope diario desde el 4 dic (60,000 = techo anti trampas)
   return { cday, cearn, cov, crew, nets, cap };
 }
 const econOut = (o, e) => ({ coins: o.coins, cday: e.cday, cearn: e.cearn, cov: e.cov, crew: e.crew, nets: e.nets });
