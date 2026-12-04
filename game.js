@@ -1873,7 +1873,9 @@ function castPow(i){const d=DG;if(!d||d.state!=='play')return;const k=(rp().eq||
  if(k==='cura'){p.hp=Math.min(p.max,p.hp+p.max*.35);dmgNum(p.x,p.y-80,'+'+Math.round(p.max*.35),'#5fe0b5');for(let i=0;i<18;i++)d.fx.push({x:p.x+(Math.random()-.5)*60,y:p.y,vx:(Math.random()-.5)*60,vy:-160-Math.random()*120,t:0,col:'#5fe0b5'});snd(660,.3);setTimeout(()=>snd(990,.3),120)}
  if(k==='escudo'){p.shield=3;p.inv=Math.max(p.inv,3);snd(500,.4,'triangle',.07)}
  if(k==='hielo'){d.fx.push({ring:1,x:p.x,y:p.y-10,t:0,col:'#9fe0ff'});snd(1400,.4,'sine',.06);near(270).forEach(e=>{hit(e,1,'#9fe0ff');e.frz=3})}
- if(k==='meteoros'){const T0=d.t;for(let i=0;i<8;i++){const tg=d.en[i%Math.max(1,d.en.length)];const x=tg?tg.x+(Math.random()-.5)*50:60+Math.random()*(d.AW-120),y=tg?tg.y+(Math.random()-.5)*50:120+Math.random()*(d.AH-240);d.met.push({x,y,at:T0+.5+i*.18})}snd(90,.5,'sawtooth',.05)}
+ if(k==='meteoros'){const T0=d.t;// v207: solo a los enemigos cercanos (lo que se ve en pantalla), del más cercano al más lejano; si no hay, caen alrededor tuyo
+  const NR=Math.max(520,Math.min(900,Math.max(innerWidth,innerHeight)*.75)),cl=d.en.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<NR+e.r).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,8);
+  for(let i=0;i<8;i++){const tg=cl[i%Math.max(1,cl.length)];let x,y;if(tg){x=tg.x+(Math.random()-.5)*50;y=tg.y+(Math.random()-.5)*50}else{const a=i/8*6.283+Math.random()*.4,r=110+Math.random()*130;x=p.x+Math.cos(a)*r;y=p.y+Math.sin(a)*r}if(d.AW>0)x=Math.max(40,Math.min(d.AW-40,x));if(d.AH>0)y=Math.max(60,Math.min(d.AH-40,y));d.met.push({x,y,at:T0+.5+i*.18})}snd(90,.5,'sawtooth',.05)}
  if(k==='cadena'){let cur={x:p.x,y:p.y-20},used=[];for(let i=0;i<6;i++){let best=null,bd=i?240:420;d.en.forEach(e=>{if(used.includes(e))return;const q=Math.hypot(e.x-cur.x,e.y-cur.y);if(q<bd){bd=q;best=e}});if(!best)break;d.zap.push({x1:cur.x,y1:cur.y,x2:best.x,y2:best.y,t:.35});hit(best,2,'#7fe7ff');used.push(best);cur=best}snd(1800,.15,'sawtooth',.05)}
  if(k==='torbellino'){p.whirl=4;p.wt=0;snd(300,.6,'triangle',.05)}
  if(k==='dragon'){d.drag={t:8,a:0,x:p.x,y:p.y-80,ft:0,fire:[]};snd(80,.8,'sawtooth',.09);setTimeout(()=>snd(60,.6,'sawtooth',.08),300);d.shake=14}}
@@ -2237,7 +2239,7 @@ const TOWER={id:'torre',n:'Torre infinita',lvl:5,tower:1,en:Object.keys(EN).filt
 // habilidades de los monstruos (se llama cada cuadro por enemigo)
 function enemySpecial(e,dt,dist,dx,dy){const d=DG,E=EN[e.k],p=d.p;
  if(E.boom&&dist<e.r+40&&!e.dead2){e.dead2=1;e.hp=0;d.fx.push({ring:1,x:e.x,y:e.y,t:0,col:'#ff5d5d'});d.shake=10;snd(100,.3,'square',.08);if(Math.hypot(p.x-e.x,p.y-e.y)<110&&!(DG&&DG.path&&wallBetween({x:e.x,y:e.y+10},p)))hurtPlayer(e.dmg)}
- if(E.tele||e.pw==='tele'){e.tt=(e.tt||3+Math.random()*2)-dt;if(e.tt<=0){e.tt=3+Math.random()*2;for(let i=0;i<8;i++)d.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,t:0,col:'#b37bff'});e.x=60+Math.random()*(d.AW-120);e.y=100+Math.random()*(d.AH*.5)}}
+ if(E.tele||e.pw==='tele'){e.tt=(e.tt||3+Math.random()*2)-dt;if(e.tt<=0){e.tt=3+Math.random()*2;for(let i=0;i<8;i++)d.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,t:0,col:'#b37bff'});if(d.path||d.AH>1400){for(let k=0;k<12;k++){const a=Math.random()*6.283,r=170+Math.random()*150,x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r;if(x<50||x>d.AW-50||y<60||y>d.AH-50||(d.path&&pathHitR(x,y,Math.max(12,e.r*.7))))continue;e.x=x;e.y=y;e.lx=x;e.ly=y;break}}else{e.x=60+Math.random()*(d.AW-120);e.y=100+Math.random()*(d.AH*.5)}}}
  if(E.heal||e.pw==='heal'){e.ht=(e.ht||2)-dt;if(e.ht<=0){e.ht=2.5;d.en.forEach(o=>{if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<220){o.hp=Math.min(o.max,o.hp+o.max*.12);dmgNum(o.x,o.y-o.r-10,'+','#5fe0b5')}})}}
  if(E.shield||e.pw==='shield'){e.sht=(e.sht||0)+dt;e.shOn=(e.sht%5)<2.5}
  if(E.web&&dist<e.r+30)p.slow=1.2;
@@ -9737,7 +9739,7 @@ NEWS.unshift(['2026-12-01','🥊 Combos y animaciones',['Combo con un solo botó
 {const _ge24=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge24(tab,R,lootN);if(tab==='inicio'||tab==='mazmorras')h+=R('🥊','Combos','Ataca seguido para hacer el combo: golpe 1, golpe 2 y GOLPE FINAL (hace casi el doble de daño y empuja). Si esperas mucho entre golpes, el combo empieza de nuevo. Los jefes también hacen combos de 3 golpes: cuando veas conos rojos, esquiva.');return h}}
 
 /* ===== Acompañantes: poderes con animación (carga, proyectil, lluvia, gancho que se estira, clon que corta) ===== */
-{const _cs2=cmpSpecial;cmpSpecial=function(d,c,C,tg,live,base){const go=()=>{if(DG===d&&d.state==='play'){const L=d.en.filter(e=>e.hp>0&&!e.sl&&!e.pl&&!(d.path&&(wallBetween(d.p,e))));_cs2.call(this,d,c,C,tg&&tg.hp>0?tg:L[0],L,base)}};d.cfx=d.cfx||[];c.atk=.6;
+{const _cs2=cmpSpecial;cmpSpecial=function(d,c,C,tg,live,base){const go=()=>{if(DG===d&&d.state==='play'){const L=d.en.filter(e=>e.hp>0&&!e.sl&&!e.pl&&Math.hypot(e.x-d.p.x,e.y-d.p.y)<600+(e.r||0)&&!(d.path&&(wallBetween(d.p,e))));_cs2.call(this,d,c,C,tg&&tg.hp>0?tg:L[0],L,base)}};d.cfx=d.cfx||[];c.atk=.6;
  if(c.k==='aurora'&&tg){d.cfx.push({k:'charge',t:.55,T:.55,c});setTimeout(go,550);return}
  if(c.k==='brasa'&&tg){d.cfx.push({k:'fb',t:.45,T:.45,x0:c.x,y0:c.y-24,x1:tg.x,y1:tg.y});setTimeout(go,450);return}
  if(c.k==='nieve'&&tg){d.cfx.push({k:'rain',t:.6,T:.6,x:tg.x,y:tg.y});setTimeout(go,600);return}
@@ -10848,7 +10850,7 @@ setInterval(()=>{try{const b=$('#live-b');if(b){const e=$('#evb');let t=null;if(
 // v195: "Ir ahora" de la historia te lleva de verdad: al jefe (abre la mazmorra), a los Mundos, o en taxi con quien tienes que hablar
 function qGo(q){try{const C=ARCS[q.a].ch[q.i],o=C&&C.obj;if(!o)return false;
  const toNpc=id=>{if(!inMainCity())return false;const n=vnPos(id);if(!n)return false;const v=VN(id);toast('🔴 Sigue la flecha roja hasta '+(v?v.n:'el vecino'));return true};
- if(q.ok||objDone(o))return toNpc(chGiver(q.a,q.i));
+ if(q.ok||objDone(o)||(o.t==='boss'&&bzOk(o)))return toNpc(chGiver(q.a,q.i));
  if(chNeed(q.a,q.i)){toast('🔒 '+chNeed(q.a,q.i));return true}
  if(o.t==='boss'){const D=DUNG.find(x=>x.id===o.d);if(D){if(rp().lvl<(D.lvl||1)){toast('🔒 '+D.n+' se abre en el nivel '+D.lvl);return true}startRun(D);return true}}
  if(o.t==='world'||o.t==='zone'){const w=WN(o.w);if(w&&w.c2){toast('🚌 '+(c2Why(w)||'Toma el camión para llegar'));return true}openWorlds();return true}
@@ -11211,12 +11213,12 @@ try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.searc
 // y cada semana, al volver a subir: 35% de eso (sin monedas ni gemas extra)
 const twPct=n=>Math.min(.06,.02+.004*n);
 {const _tm=towerMile;towerMile=function(fl){const g=PG(),first=!(fl%10)&&fl>=10&&fl>(g.twc|0);const r=_tm.apply(this,arguments);
- try{if(fl%10||fl<10)return r;const n=fl/10,lv=rp().lvl,tgt=Math.round(xpNeed(lv)*twPct(n)),w=WKN(),o=g.tww&&g.tww.w===w?Object.assign({},g.tww):{w,f:0};
-  if(first){const ex=tgt-lvX(150+30*n);if(ex>0){addXP(ex,1);setTimeout(()=>toast('🗼 Bono de piso '+fl+': +'+ex.toLocaleString('es-MX')+' XP'),900)}if(fl>o.f){o.f=fl;g.tww=o}}
-  else if(fl>o.f){o.f=fl;g.tww=o;const x=Math.round(tgt*.35);if(x>0){addXP(x,1);try{msg('🗼 Piso '+fl+' esta semana: +'+x.toLocaleString('es-MX')+' XP')}catch(_){}}}
+ try{if(fl%10||fl<10)return r;const n=fl/10,lv=rp().lvl,tgt=Math.round(xpNeed(lv)*twPct(n)),w=WKN(),X3=x3(),o=X3.tww&&X3.tww.w===w?Object.assign({},X3.tww):{w,f:0};
+  if(first){const ex=tgt-lvX(150+30*n);if(ex>0){addXP(ex,1);setTimeout(()=>toast('🗼 Bono de piso '+fl+': +'+ex.toLocaleString('es-MX')+' XP'),900)}if(fl>o.f){o.f=fl;X3.tww=o}}
+  else if(fl>o.f){o.f=fl;X3.tww=o;const x=Math.round(tgt*.35);if(x>0){addXP(x,1);try{msg('🗼 Piso '+fl+' esta semana: +'+x.toLocaleString('es-MX')+' XP')}catch(_){}}}
   scheduleSave()}catch(e){console.warn(e)}return r}}
 // a quien ya había subido la Torre se le paga una vez la diferencia (con su nivel de ahora)
-setTimeout(function twFix(){try{if(!registered||!uid){setTimeout(twFix,5000);return}const g=PG(),top=Math.min(100,g.twc|0);if(g.twfx||top<10)return;const lv=rp().lvl;let ex=0;
+setTimeout(function twFix(){try{if(!registered||!uid){setTimeout(twFix,5000);return}const g=PG(),top=Math.min(100,g.twc|0);if(x3().twfx||top<10)return;x3().twfx=1;scheduleSave();return;const lv=rp().lvl;let ex=0;
  for(let n=1;n<=top/10;n++)ex+=Math.max(0,Math.round(xpNeed(lv)*twPct(n))-lvX(150+30*n));g.twfx=1;scheduleSave();if(ex>0){addXP(ex,1);setTimeout(()=>{try{open('<span class="tag">🗼 TORRE INFINITA</span><h2 style="margin-top:8px;text-align:center">¡Ajuste de premios!</h2><p style="text-align:center">Los premios de la Torre ahora crecen con tu nivel. Como ya habías llegado al piso '+top+', te pagamos la diferencia:</p><p style="text-align:center;font-size:22px;font-weight:800">+'+ex.toLocaleString('es-MX')+' XP</p><button class="btn" id="tw-ok" style="width:100%">¡Gracias!</button>');$('#tw-ok').onclick=close}catch(_){}},4000)}}catch(e){console.warn(e)}},9000);
 {const _ge=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge.apply(this,arguments);try{if(tab==='inicio')h+=R('🗼','Premios de la Torre infinita','Cada 10 pisos (la primera vez) ganas monedas, gemas y XP que crece con tu nivel: del 2.4% al 6% de lo que pide tu nivel (los 100 pisos son casi medio nivel). Cada semana, al volver a subir, cada piso 10 te da otra vez el 35% de esa XP.')}catch(_){}return h}}
 NEWS.unshift(['2026-12-03','🗼 La Torre paga mejor y el mar ya se abre',['🗼 El premio de cada 10 pisos de la Torre ahora crece con tu nivel (los 100 pisos ≈ medio nivel). Si ya la habías subido, te pagamos la diferencia. Cada semana, al volver a subir, vuelves a ganar XP.','🌊 Para los de nivel alto: ya se abrió la Bahía de los perdidos (nivel 76+) y el Arrecife de los Olvidados (nivel 78+) desde la 🚌 parada. La historia del Capítulo 3 empieza el 1 de enero.','⚗️ La Botica se mudó junto al Hospital (ya no está pegada a la fuente).']]);
@@ -11227,10 +11229,21 @@ ACH.push(['pionero_mar','Pionero del Mar','Regalo de @o_nlycrash al primer vecin
 {const _ge=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge.apply(this,arguments);try{if(tab==='ciudad')h+=R('🌽','Granjero','Trabajo de regreso: ve a la granja (abajo a la izquierda, junto al Ranking) y cosecha el maíz antes de que se lo coman los cuervos. Como los demás trabajos, da monedas, XP, rangos y cuenta para las misiones de la historia que piden turnos de tu vocación.')}catch(_){}return h}}
 NEWS.unshift(['2026-12-03','🌽 Regresa el Granjero',['Lo pidieron los vecinos: el trabajo de Granjero volvió. Elígelo en 💼 Trabajo y cosecha el maíz antes que los cuervos. Cuenta para las misiones de la historia que piden turnos de trabajo.']]);
 // la granja vuelve a estar en el mapa (junto al campo de maíz), para el trabajo de Granjero
-(()=>{try{if(BK.granja)return;const b=mkB('granja','Granja',80,1100,180,110,'#f6e3c8','#b8442e','🌽');BLD.push(b);BK.granja=b;JOBPLACE.granja='granjero';
+(()=>{try{if(BK.granja)return;const b=mkB('granja','Granja',80,1100,180,110,'#f6e3c8','#b8442e','🌽');BLD.push(b);BK.granja=b;JOBPLACE.granja='granjero';try{coreSolid.push([b.x,b.y,b.w,b.h])}catch(_){}
  for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(t.x>b.x-40&&t.x<b.x+b.w+40&&t.y>b.y-40&&t.y<b.y+b.h+60)TREES.splice(i,1)}}catch(e){console.warn(e)}})();
 // perk del Granjero (el huerto ya no existe): más XP en las mazmorras, igual de chico que los demás perks
 JPERK.granjero=['🌱','Más XP en mazmorras',f=>'+'+Math.round(25*f)+'% de XP'];
 {const _ax=addXP;addXP=function(n,q){try{if(DG&&S.job==='granjero'&&n>0)n=Math.round(n*(1+.25*jobPerk('granjero')))}catch(_){}return _ax.call(this,n,q)}}
 // sin árboles encima de las parcelas de maíz
 try{for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(inRect(t.x,t.y,FIELD,30))TREES.splice(i,1)}}catch(e){}
+
+// v207: los poderes de los acompañantes (Sombra, Mecatón, etc.) solo eligen monstruos cercanos, no los del otro lado del nivel
+{const _csN=cmpSpecial;cmpSpecial=function(d,c,C,tg,live,base){try{const p=d.p;live=(live||[]).filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<600+(e.r||0));if(tg&&Math.hypot(tg.x-p.x,tg.y-p.y)>=600+(tg.r||0))tg=live[0]||null}catch(_){}return _csN.call(this,d,c,C,tg,live,base)}}
+
+// v207: pg solo lleva las llaves que aceptan las reglas (si se cuela otra, el servidor rechaza TODO el guardado).
+// Lo de la Torre (twfx, tww) se pasa a x3.
+const PGOK=['tl','up','bz','rel','sp','sty','sq','rz','rs','twc','dly','rch','shp','nav','btd','blg','egg','fsh','frm','car','vt','bcp','ck','bwk','wd','tut','x1','x2','x3','tmp'];
+function pgClean(){try{const g=S.pg;if(!g||typeof g!=='object')return;if('twfx' in g||'tww' in g){const X=x3();if(g.twfx)X.twfx=1;if(g.tww&&!X.tww)X.tww=g.tww;delete g.twfx;delete g.tww}
+ Object.keys(g).forEach(k=>{if(!PGOK.includes(k)){console.warn('pg: llave no permitida',k);delete g[k]}})}catch(e){}}
+{const _po=pgOut;pgOut=function(){pgClean();const r=_po.apply(this,arguments);if(r){Object.keys(r).forEach(k=>{if(!PGOK.includes(k))delete r[k]});return Object.keys(r).length?r:null}return r}}
+NEWS.unshift(['2026-12-03','🛠️ Arreglos importantes',['Arreglado: a quien había subido la Torre (piso 10 o más) no se le guardaba parte del progreso (mejoras de forja, historia) y le volvía a salir la XP de la Torre al entrar. Ya se guarda bien.','Arreglado: la Lluvia de meteoros cae sobre los monstruos que tienes cerca (antes se iba al final del nivel). Kage y Mecatón tampoco van por monstruos lejanos.','Arreglado: "Ir ahora" ya te manda con el vecino cuando venciste al jefe del capítulo.','La Granja ya no se puede atravesar.']]);
