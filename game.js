@@ -11735,3 +11735,14 @@ setInterval(()=>{try{if(!registered||!S.name||DG)return;const a=alc(),d=DAYN();i
 {const _oct=openCoinsToday;openCoinsToday=function(){const r=_oct.apply(this,arguments);try{const a=alc(),v=a.d===DAYN()||a.d<DAYN()?a.v:0,d=document.createElement('div');d.className='rk';d.innerHTML='<b>🐷 Alcancía: '+v.toLocaleString('es-MX')+' / '+ALCMAX.toLocaleString('es-MX')+'</b><div class="soft" style="font-size:12.5px">Cuando llenas todos los topes del día, el 10% de lo que sigas ganando se guarda aquí. Se cobra sola mañana al entrar.</div>';const h=document.querySelector('#modal h2');if(h)h.after(d)}catch(_){}return r}}
 {const _ge9=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge9(tab,R,lootN);try{if(tab==='inicio'||tab==='monedas'||tab==='ciudad')h+=R('🐷','Alcancía','Cuando ya llenaste todos tus topes de monedas del día, el 10% de lo que sigas ganando se guarda en tu alcancía (hasta 1,000) y se cobra sola al día siguiente. Tócale a tus monedas arriba para verla.')}catch(_){}return h}}
 setTimeout(()=>NEWS.unshift(['2026-12-04','🐷 Alcancía',['Cuando llenas todos tus topes de monedas del día, ya no te quedas sin nada: el 10% de lo que sigas ganando se guarda en tu alcancía (hasta 1,000) y se cobra sola al día siguiente.','🔨 Las armas del Taller ya no se venden en la Armería: se forjan con materiales.','🏷️ Los títulos de mundos liberados ahora tienen el nombre de cada mundo.']]),10);
+
+// ---------- v236: elemento ❄️ HIELO para bichos (Escarchón era de aire) ----------
+BEAT.hielo=['planta','aire'];if(!BEAT.fuego.includes('hielo'))BEAT.fuego.push('hielo');if(!BEAT.roca.includes('hielo'))BEAT.roca.push('hielo');
+BEL.hielo=[1.05,1.05,1,.95];HAB.hielo=['agua','parque'];
+Object.assign(MV,{helada:['Aliento helado','❄️','hielo',1.35,.92,''],granizo:['Granizo','🧊','hielo',.45,1,'multi'],ventisca:['Ventisca','🌨️','hielo',1.8,.7,'']});
+MVSET.hielo=['placaje','helada','granizo','ventisca'];SIGEF.hielo='par';SIGN.hielo='Era de hielo';
+ELFX.hielo=['#9fe8ff','#ffffff','❄️'];ELP.hielo=['❄️','congela un momento al enemigo'];ELB.hielo=['hp',.03];
+try{if(WBOOST.nieve){WBOOST.nieve.hielo=3;WBOOST.nieve.aire=1.5}}catch(_){}
+if(BSP.escarchon)BSP.escarchon.el='hielo';try{const b=BSPEC.find(x=>x[0]==='escarchon');if(b)b[2]='hielo'}catch(_){}
+{const _bxp=bxPower;bxPower=function(b,e,dmg){try{if((BSP[b.s]||{}).el==='hielo'&&DG&&DG.p){e.frz=Math.max(e.frz||0,.4*bxPw(b));return}}catch(_){}return _bxp.apply(this,arguments)}}
+setTimeout(()=>NEWS.unshift(['2026-12-04','❄️ Nuevo elemento: Hielo',['Escarchón ahora es de ❄️ Hielo (antes salía como aire): sus ataques son Aliento helado, Granizo y Ventisca, y congela a los enemigos en las mazmorras.','❄️ Hielo le gana a planta y aire; el fuego y la roca le ganan al hielo. Con nieve aparece más.']]),15);
