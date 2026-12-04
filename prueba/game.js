@@ -9643,7 +9643,7 @@ function cmpSpecial(d,c,C,tg,live,base){const p=d.p,fx=(x,y,col,n)=>{for(let i=0
  else if(c.k==='brasa'&&tg){live.forEach(e=>{if(Math.hypot(e.x-tg.x,e.y-tg.y)<100+e.r){cmpHit(e,base*2,'#ff7a3a');e.burn=Math.max(e.burn||0,3)}});d.fx.push({ring:1,x:tg.x,y:tg.y,t:0,col:'#ff7a3a'});fx(tg.x,tg.y,'#ff9f1c',18);d.shake=Math.max(d.shake||0,6)}
  else if(c.k==='ixara'){c.el=(c.el+1)%3;const col=['#a87b4a','#4fa8e8','#5fbf5f'][c.el];if(c.el===2){p.inv=Math.max(p.inv||0,2);msgS('🌿 ¡Intocable!')}live.forEach(e=>{if(Math.hypot(e.x-c.x,e.y-c.y)<130+e.r){cmpHit(e,base*(c.el===2?1.2:1.6),col);if(c.el===0)e.stun=Math.max(e.stun||0,1.2);if(c.el===1)e.frz=Math.max(e.frz||0,1)}});d.fx.push({ring:1,x:c.x,y:c.y,t:0,col});msgS(['🪨 ¡Tierra!','🌊 ¡Agua!','🌿 ¡Hierba!'][c.el])}
  else if(c.k==='mecaton'&&live.length){const w=live.reduce((a,b)=>(b.max>a.max?b:a));d.hook={x:c.x,y:c.y-20,tx:w.x,ty:w.y,t:.4};const ang=Math.atan2(p.y-w.y,p.x-w.x);if(!(EN[w.k]||{}).boss||Math.hypot(w.x-p.x,w.y-p.y)>120){const q=Math.max(0,Math.hypot(w.x-p.x,w.y-p.y)-70);w.x+=Math.cos(ang)*q*.85;w.y+=Math.sin(ang)*q*.85}
-  if(w.hp>w.max){w.hp=w.max;w.shUp=0}w.brk=6;w.stun=Math.max(w.stun||0,.8);cmpHit(w,base*1.2,'#e0b030');msgS('🤖 ¡Gancho! Escudo roto y defensa abajo')}
+  if(w.hp>w.max){w.hp=w.max;w.shUp=0}w.brk=6;w.stun=Math.max(w.stun||0,.8);cmpHit(w,base*2.6,'#e0b030');msgS('🤖 ¡Gancho! Escudo roto y defensa abajo')}
  else if(c.k==='roco'){live.forEach(e=>{if(Math.hypot(e.x-c.x,e.y-c.y)<120+e.r){cmpHit(e,base*1.3,'#c9b8a8');e.stun=Math.max(e.stun||0,.9)}});d.fx.push({ring:1,x:c.x,y:c.y,t:0,col:'#c9b8a8'});d.shake=Math.max(d.shake||0,8)}
  else if(c.k==='lumi'){const h=p.max*.15;p.hp=Math.min(p.max,p.hp+h);dmgNum(p.x,p.y-50,'+'+Math.round(h),'#5fe0b5');fx(p.x,p.y-20,'#9fffc8',12)}
  else if(c.k==='dvacio'&&tg){const a=Math.atan2(tg.y-c.y,tg.x-c.x);live.forEach(e=>{const ang=Math.atan2(e.y-c.y,e.x-c.x);let da=Math.abs(Math.atan2(Math.sin(ang-a),Math.cos(ang-a)));if(da<.5&&Math.hypot(e.x-c.x,e.y-c.y)<280){cmpHit(e,base*1.8,'#ff4fd8');e.burn=Math.max(e.burn||0,3)}});for(let i=0;i<16;i++)d.fx.push({x:c.x,y:c.y-20,vx:Math.cos(a+(Math.random()-.5)*.8)*320,vy:Math.sin(a+(Math.random()-.5)*.8)*320,t:0,col:i%2?'#ff4fd8':'#7a3aff'})}}
@@ -11289,3 +11289,7 @@ NEWS.unshift(['2026-12-03','🎮 Piedra, papel o tijera',['Arreglado: al termina
 // v211: armas del pase ~12% arriba de lo mejor gratis de su nivel (siguen debajo de las de la tienda)
 {const NW={ps_espada:56,ps_arco:65};for(const k in NW)if(WEAP[k])WEAP[k][2]=NW[k]}
 NEWS.unshift(['2026-12-03','⚔️ Armas del pase más fuertes',['El Filo Neón (⚡140/seg) y el Arco Galáctico (⚡130/seg) del Pase de la Temporada 1 ahora pegan más que lo mejor que se forja a su nivel. Si ya las tienes, la mejora es automática.']]);
+
+// v212: Mecatón (de pago) pegaba menos que Roco (gratis): su gancho ahora pega más
+try{CMPSP.mecaton[0]=2.6}catch(e){}
+NEWS.unshift(['2026-12-03','🤖 Mecatón más fuerte',['El gancho de Mecatón pega más del doble: ahora jala, rompe escudos y además hace buen daño.']]);
