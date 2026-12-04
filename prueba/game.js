@@ -3706,14 +3706,14 @@ function srvMerge(v){if(!v)return;const U=(a,b)=>{const r=(a||[]).slice();(b||[]
    const go=()=>{
    // aviso con cuenta regresiva de 5 minutos: nadie pierde lo que está haciendo; si estás en una mazmorra o partido, espera a que termines
    const doIt=()=>{toast('🔄 Actualizando… guardando tu progreso');(async()=>{backupNow();try{await Promise.race([flushSave(),new Promise(r=>setTimeout(r,25000))])}catch(e){}backupNow();setTimeout(()=>location.replace(location.pathname+'?v='+v),600)})()};
-   const end=Date.now()+5*60000;const bar=document.createElement('div');bar.id='upd-bar';bar.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 54px);transform:translateX(-50%);z-index:9998;background:rgba(28,19,40,.95);border:2px solid var(--gold,#ffc94d);color:#fff;border-radius:14px;padding:8px 12px;font:700 13px Poppins,sans-serif;display:flex;gap:10px;align-items:center;max-width:94vw;box-shadow:0 6px 20px rgba(0,0,0,.4)';
-   bar.innerHTML='<span id="upd-t"></span><button id="upd-now" style="border:0;border-radius:10px;padding:6px 10px;background:var(--gold,#ffc94d);color:#1c1328;font:800 12px Poppins,sans-serif;cursor:pointer">Actualizar ya</button>';document.body.append(bar);
+   const end=Date.now()+5*60000;const bar=document.createElement('div');bar.id='upd-bar';bar.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 54px);transform:translateX(-50%);z-index:9998;background:rgba(28,19,40,.95);border:2px solid var(--gold,#ffc94d);color:#fff;border-radius:14px;padding:4px 6px 4px 12px;font:700 12px Poppins,sans-serif;display:flex;gap:8px;align-items:center;max-width:92vw;white-space:nowrap;border-width:1px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35)';
+   bar.innerHTML='<span id="upd-t"></span><button id="upd-now" style="border:0;border-radius:10px;padding:4px 10px;border-radius:999px;background:var(--gold,#ffc94d);color:#1c1328;font:800 12px Poppins,sans-serif;cursor:pointer">Actualizar</button>';document.body.append(bar);
    let waiting=false;bar.querySelector('#upd-now').onclick=()=>{if(DG||FUT){toast('Termina tu partida y se actualiza solo');return}bar.remove();doIt()};
    const tick=()=>{const left=Math.max(0,end-Date.now()),busy=DG||FUT;const T=bar.querySelector('#upd-t');if(!T)return;
-    if(left>0){T.textContent='🔄 ¡Nueva actualización! El juego se actualiza en '+Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0')+' · termina lo que estás haciendo';setTimeout(tick,1000);return}
-    if(busy){T.textContent='🔄 Actualización lista: se aplica en cuanto termines tu partida';setTimeout(tick,2000);return}
+    bar.style.display=busy?'none':'flex';if(left>0){T.textContent=busy?'🔄 Versión nueva: se aplica al terminar tu partida':'🔄 Versión nueva en '+Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0');setTimeout(tick,1000);return}
+    if(busy){T.textContent='🔄 Versión nueva: se aplica al terminar tu partida';setTimeout(tick,2000);return}
     bar.remove();doIt()};
-   toast('🔄 ¡Nueva actualización! El juego se actualiza en 5 minutos');snd(880,.12);setTimeout(()=>snd(1320,.14),150);tick()};go()}}catch(e){}};
+   toast('🔄 Hay una versión nueva del juego: se aplica en 5 minutos o cuando toques Actualizar');snd(880,.12);setTimeout(()=>snd(1320,.14),150);tick()};go()}}catch(e){}};
  setTimeout(check,8000);setInterval(check,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
 // en tu casa la ciudad de atrás queda tapada
 (()=>{const st=document.createElement('style');st.textContent='#modal:has(#room){background:rgba(10,5,18,.94)}';document.head.append(st)})();
