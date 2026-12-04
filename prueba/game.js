@@ -2605,7 +2605,7 @@ function openInv(){const r=rp(),own=k=>S.owned.includes(k);
   if(k==='tr'){S.tr=S.tr===v?'':v;livePublish(true)}
   if(k==='w')r.weap=v;
   if(k==='a')eqArmor(v);
-  if(k==='p'){r.eq=(r.eq||[]).filter(x=>POW[x]);if(r.eq.includes(v))r.eq=r.eq.filter(x=>x!==v);else{if(r.eq.length>=3){toast('Solo puedes llevar 3 poderes. Quita uno primero');return}r.eq=r.eq.concat([v])}}
+  if(k==='p'){r.eq=(r.eq||[]).filter(x=>POW[x]);if(r.eq.includes(v))r.eq=r.eq.filter(x=>x!==v);else{if(r.eq.length>=(myCls()?2:3)){toast(myCls()?'Con clase llevas 2 poderes + tu habilidad de clase. Quita uno primero':'Solo puedes llevar 3 poderes. Quita uno primero');return}r.eq=r.eq.concat([v])}}
   if(k==='c')S.cpo=S.cpo===v?'':v;
   if(k==='v')S.vh=S.vh===v?'':v;
   if(k==='pa'&&S.pet)S.pet.acc=S.pet.acc===v?'':v;
@@ -11991,8 +11991,8 @@ const aimBtn=(b,key,fn)=>{const nb=b.cloneNode(true);b.replaceWith(nb);let st=nu
  nb.addEventListener('pointermove',e=>{if(!st||!DG)return;const dx=e.clientX-st.x,dy=e.clientY-st.y,q=Math.hypot(dx,dy);if(q>22){st.aim=1;st.cancel=0;st.a=Math.atan2(dy,dx);DG.aimPrev=st.a;DG.aimK=key}else if(st.aim&&q<14){st.cancel=1;DG.aimPrev=null}});
  const end=e=>{if(!st)return;const S1=st;st=null;if(DG)DG.aimPrev=null;if(e.type==='pointercancel'||S1.cancel)return;aimCast(S1.aim?S1.a:null,fn)};
  nb.addEventListener('pointerup',end);nb.addEventListener('pointercancel',end);return nb};
-{const _pbA=powButtons;powButtons=function(ov){_pbA.apply(this,arguments);try{(rp().eq||[]).forEach((k,i)=>{const b=document.getElementById('dg-s'+i);if(b)aimBtn(b,k,()=>castPow(i))});
- const c=myCls(),bc=document.getElementById('dg-cls');if(c&&bc)aimBtn(bc,CLS[c].sk[clsSkIdx()][0],()=>clsCast())}catch(_){}}}
+{const _pbA=powButtons;powButtons=function(ov){_pbA.apply(this,arguments);try{(rp().eq||[]).forEach((k,i)=>{const b=ov.querySelector('#dg-s'+i);if(b)aimBtn(b,k,()=>castPow(i))});
+ const c=myCls(),bc=ov.querySelector('#dg-cls');if(c&&bc)aimBtn(bc,CLS[c].sk[clsSkIdx()][0],()=>clsCast())}catch(_){}}}
 {const _pdA=powDraw;powDraw=function(g){_pdA.apply(this,arguments);try{const d=DG;if(!d||d.aimPrev==null)return;const p=d.p,a=d.aimPrev,line=d.aimK==='perforante',L=line?700:d.aimK==='meteorito'||d.aimK==='meteoros'?320:420,x0=p.x,y0=p.y-20,x1=x0+Math.cos(a)*L,y1=y0+Math.sin(a)*L;
  g.save();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=line?10:4;g.setLineDash(line?[]:[14,10]);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([]);
  if(!line){g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.moveTo(x0,y0);g.arc(x0,y0,L,a-.5,a+.5);g.closePath();g.fill();g.strokeStyle='rgba(255,201,77,.8)';g.lineWidth=3;g.beginPath();g.arc(x1,y1,d.aimK==='meteorito'?60:26,0,7);g.stroke()}g.restore()}catch(_){}}}
@@ -12004,3 +12004,10 @@ setTimeout(()=>{try{NEWS[0][2].push('Apunta los poderes: tócalo para que apunte
 {const _geA=guideExtra;guideExtra=function(tab,R,lootN){let h=_geA(tab,R,lootN);try{if(tab==='inicio')h+=R('🎯','Apuntar poderes','Toca un poder para que apunte solo. Para apuntar tú: mantenlo apretado y desliza hacia donde quieras lanzarlo; suelta para lanzarlo. Si te arrepientes, desliza de vuelta al botón. Sirve en los poderes de objetivo (Meteoros, Cadena, Bola de fuego, Disparo perforante, etc.).')}catch(_){}return h}}
 // v246e: la clase se elige desde nivel 5 (para no abrumar al nuevo en el tutorial)
 {const _ocM=openClass;openClass=function(first){try{if(!myCls()&&(rp().lvl|0)<CLSMIN){open('<span class="tag">⚔️ MI CLASE</span><h2 style="margin-top:8px;text-align:center">Se abre en nivel '+CLSMIN+'</h2><p style="text-align:center">Al llegar a nivel '+CLSMIN+', El Vacío te pedirá elegir tu rol: Tanque, Asesino, Luchador, Arquero, Sanador o Hechicero. Cada uno tiene su habilidad (botón 4) y sus armas.</p><p class="soft" style="text-align:center">Vas en nivel '+(rp().lvl|0)+'.</p>');return}}catch(_){}return _ocM.apply(this,arguments)}}
+// ---------- v246f: con clase se llevan 2 poderes + la habilidad de clase (3 botones, no 4) ----------
+{const _pbK=powButtons;powButtons=function(ov){_pbK.apply(this,arguments);try{if(!myCls())return;const b2=ov.querySelector('#dg-s2');if(b2)b2.remove();const bc=ov.querySelector('#dg-cls');if(bc){bc.style.right='168px';bc.style.bottom='106px'}}catch(_){}}}
+{const _cpK=castPow;castPow=function(i){try{if(myCls()&&i>=2){clsCast();return}}catch(_){}return _cpK.apply(this,arguments)}}
+// si al elegir clase llevaba 3 poderes, se queda con los 2 primeros (el 3.º sigue comprado y se puede volver a equipar)
+setInterval(()=>{try{if(DG||!myCls())return;const r=rp();if((r.eq||[]).length>2){r.eq=r.eq.slice(0,2);scheduleSave();toast('⚔️ Con clase llevas 2 poderes + tu habilidad de clase. Cambia cuáles en tu Inventario')}}catch(_){}},4000);
+setTimeout(()=>{try{NEWS[0][2].push('Con clase llevas 2 poderes + tu habilidad de clase (3 botones en total). Sin clase sigues con 3 poderes.')}catch(_){}},0);
+{const _geP=guideExtra;guideExtra=function(tab,R,lootN){let h=_geP(tab,R,lootN);try{if(tab==='inicio')h+=R('🔘','Poderes con clase','Sin clase llevas 3 poderes. Cuando eliges clase (nivel 5) llevas 2 poderes + tu habilidad de clase en el 3.er botón (tecla 3 o 4). Tus poderes comprados no se pierden: cambia cuáles llevas en el Inventario.')}catch(_){}return h}}
