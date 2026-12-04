@@ -7364,7 +7364,7 @@ function busDraw(c){const[x,y]=busPos(),on=peOpen()||islaOK();c.save();
 {const _te4=trailEnts;trailEnts=function(c,ents){_te4(c,ents);if(mode!=='city')return;const p=busPos();if(vis(p[0]+40,p[1]-40,200))ents.push([p[1],()=>busDraw(c)])}}
 {const _ca3=computeAct;computeAct=function(){const a=_ca3();if(a)return a;if(mode!=='city')return a;const p=busPos();if(Math.hypot(P.x-(p[0]+30),P.y-(p[1]+10))<110)return{id:'bus',label:'🚌 Parada del camión',fn:openBus};return a}}
 function openBus(){open('<span class="tag">🚌 PARADA DEL CAMIÓN</span><h2 style="margin-top:8px">¿A dónde vas?</h2>'
- +'<button class="btn" id="bs-pe" style="width:100%;margin-top:6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;align-items:center"><span style="font-size:30px">🏘️</span><span><b>Pueblo Esperanza</b><div style="font-size:12px;font-weight:500">'+(peOpen()?'Mundos nuevos, encargos y farmeo · gratis':'🔒 Se abre con La Estrella Robada (termina la historia de la ciudad y llega a nivel 50)')+'</div></span></button>'
+ +'<button class="btn" id="bs-pe" style="width:100%;margin-top:6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;align-items:center"><span style="font-size:30px">🏘️</span><span><b>Pueblo Esperanza</b><div style="font-size:12px;font-weight:500">'+(peOpen()?'Mundos nuevos, encargos y farmeo · gratis':'🔒 Termina la historia de la ciudad, haz el 1er capítulo de La Estrella Robada con Mika (nivel 45) y llega a nivel 50')+'</div></span></button>'
  +'<button class="btn alt" id="bs-is" style="width:100%;margin-top:8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;align-items:center"><span style="font-size:30px">🏝️</span><span><b>Isla del Sanatorio</b><div class="soft" style="font-size:12px;font-weight:500">'+(islaOK()?'Tu expansión Turno de Noche: historia de Fofo, mundo y arma exclusiva':'💎 Parte de la expansión Turno de Noche')+'</div></span></button>');
  $('#bs-pe').onclick=openPueblo;$('#bs-is').onclick=openIsla}
 // ---------- 🏘️ Pueblo Esperanza ----------
@@ -7376,7 +7376,7 @@ function rosaToday(){const d=DAYN(),av=ROSA.map((r,i)=>i).filter(i=>{const k=ROS
 const rosaDone=()=>{const o=x3().ro||{};return o.d===DAYN()?(o.k||[]):[]};
 function rosaGive(i){if(rosaDone().includes(i))return;const[k,n,t]=ROSA[i];if(!canPay({[k]:n})){toast('🎒 Te faltan '+(n-have(k))+' de '+LOOT[k][0]);return}payMats({[k]:n});const g=x3();g.ro={d:DAYN(),k:rosaDone().concat([i])};
  const c=earnR(lvC(260),1);addXP(lvX(450),1);coin();scheduleSave();toast('👵 ¡Gracias, mijo! +'+c+' monedas · +'+lvX(450)+' XP');if(rosaDone().length>=3)setTimeout(()=>toast('👵 Doña Rosa: “¡Terminaste todos mis encargos de hoy! Mañana te tengo más.”'),2300);openPueblo()}
-function openPueblo(){if(!peOpen()){toast('🔒 Pueblo Esperanza se abre con la historia La Estrella Robada (termina la historia de la ciudad y llega a nivel 50)');return}
+function openPueblo(){if(!peOpen()){toast('🔒 Pueblo Esperanza: termina la historia de la ciudad, haz el 1er capítulo de La Estrella Robada con Mika (nivel 45) y llega a nivel 50');return}
  const g=x3();if(!g.pv){g.pv=1;scheduleSave()}
  const q=qOf('cap2'),wk=c2Week(),nx=ARCS.cap2.ch.find((C,i)=>i>=cap2Pos()&&C.wk>wk),done=rosaDone(),R=rosaToday();
  open('<span class="tag">🏘️ PUEBLO ESPERANZA</span><div style="font-size:34px;text-align:center;letter-spacing:4px">🏡⛪🌳🏪🏡</div><h2 style="margin-top:4px;text-align:center">Bienvenido a Esperanza</h2><p class="soft" style="font-size:13px;text-align:center">El primer pueblo que el Vacío no se tragó. Cada vez llega más gente.</p>'
@@ -7555,7 +7555,7 @@ function twnGo(id,at){const t=TOWNS[id];if(!t)return;if(MS){toast('Termina tu tu
  const sp=at||t.spawn;P.x=t.OX+sp[0];P.y=t.OY+sp[1];cam.x=P.x;cam.y=P.y-60;P.mov=0;twnDraw.t=Date.now();snd(523,.1);setTimeout(()=>snd(784,.15),150);try{livePublish(true)}catch(_){}}
 function twnLeave(){const b=busPos();close(true);let px=b[0]-80,py=b[1]-14;if(!okPos(px,py)){const q=freeNear(px,py,120);px=q[0];py=q[1]}P.x=px;P.y=py;cam.x=P.x;cam.y=P.y;P.mov=0;toast('🏙️ De vuelta en la ciudad');try{livePublish(true)}catch(_){}}
 // el camión ahora te lleva caminando al pueblo / isla
-openPueblo=function(){if(!peOpen()){toast('🔒 Pueblo Esperanza se abre con la historia La Estrella Robada (termina la historia de la ciudad y llega a nivel 50)');return}twnGo('pueblo')};
+openPueblo=function(){if(!peOpen()){toast('🔒 Pueblo Esperanza: termina la historia de la ciudad, haz el 1er capítulo de La Estrella Robada con Mika (nivel 45) y llega a nivel 50');return}twnGo('pueblo')};
 {const _oi=openIsla;openIsla=function(){if(islaOK()){twnGo('isla');return}return _oi.apply(this,arguments)}}
 // enganches con el juego
 {const _dr=draw;draw=function(){const t=twnCur();if(t){const mi=$('#mini');if(mi&&mi.style.display!=='none'){mi.dataset.tw=1;mi.style.display='none'}twnDraw(t);return}const mi=$('#mini');if(mi&&mi.dataset.tw){delete mi.dataset.tw;mi.style.display=''}return _dr()}}
