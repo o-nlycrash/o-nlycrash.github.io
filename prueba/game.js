@@ -6985,7 +6985,7 @@ setInterval(()=>{try{if(!registered||!S.name)return;const s=actSnap();if(ACTS&&A
 {const _stv=stv;stv=function(k){return ACTK[k]?actN(k):_stv(k)}}
 // ---------- 3) misiones del día variadas: siempre 1 de combate y 1 de la ciudad ----------
 const CITYQ=[['ck',[1,2,3],'Cocina {n} platillos (Más → Cocina)','🍳'],['fs',[2,3,4],'Pesca {n} peces en el lago','🎣'],
- ['nt',[2,3,4],'Platica con {n} personajes de la ciudad','💬'],['hu',[1,1,2],'Usa tu casa {n} vez (cama, muñeco, yunque o alquimia)','🏠']];
+ ['nt',[2,3,4],'Platica con {n} personajes distintos (Hosias, Mika, el Abuelo, Copito…)','💬'],['hu',[1,1,2],'Usa tu casa {n} vez (cama, muñeco, yunque o alquimia)','🏠']];
 // v185: las misiones viejas de mascota, huerto y minijuegos se quedan solo para leer las que alguien ya tenía
 [['p',[1,2,2],'Cuida a tu mascota {n} veces','🐾'],['hv',[1,2,3],'Cosecha {n} veces en tu huerto','🌱'],['mg',[1,1,1],'Juega un minijuego (solo o con un amigo)','🎮']].forEach(x=>DQP.push(x));
 CITYQ.forEach(x=>DQP.push(x.slice(0,4)));
@@ -9087,6 +9087,7 @@ function snDraw(c,ents){if(!isXmas()||mode!=='city'||twnCur())return;const s=snS
  const x=XCP.x(),y=XCP.y();if(vis(x,y))ents.push([y,()=>{drawChar(c,x,y,.85,COPI_L,T,0,1,'Copito',0);c.font='15px sans-serif';c.textAlign='center';if(!s.done)c.fillText(s.on?'❄️':'❗',x,y-82+Math.sin(T*3)*3)}])}
 function snAct(){if(!isXmas()||mode!=='city'||twnCur())return null;const s=snS(),M=snMission();const x=XCP.x(),y=XCP.y();
  if(Math.hypot(P.x-x,P.y-y)<80)return{id:'copito',label:'💬 Copito el duende',fn:()=>{
+  if(!s.tk){s.tk=1;actAdd('nt',1)}
   if(s.done)return vnTalk({name:'Copito',L:COPI_L,tag:'❄️ MISIONES DE NIEVE',lines:['¡Gracias por lo de hoy! Mañana tengo otra misión.','Cada misión que me cumples te da un copo ❄️: una al día, todo diciembre. Llevas '+(x3().cp|0)+((x3().cp|0)===1?' copo':' copos')+'. Con 10 te tejo mi gorro de duende.'],foot:'Vuelve mañana a la Plaza Navideña: cuando tenga misión nueva verás ❗ sobre mí.'});
   if(s.on)return vnTalk({name:'Copito',L:COPI_L,tag:'❄️ '+M[1].toUpperCase(),lines:[M[2],'Vas '+s.n+' de '+(s.k==='regalos'?5:3)+'.']});
   vnTalk({name:'Copito',L:COPI_L,tag:'❄️ MISIÓN DE NIEVE DE HOY',lines:['¡Hola! Soy Copito. Cuidaba la luz de la estrella hasta que El Apagador se la llevó.',M[2]],foot:'Premio: monedas, XP y un copo ❄️ (10 copos = Gorro de duende)',choices:[{t:'¡Va!',fn:()=>{s.on=1;if(s.k==='choco')s.ch=3;scheduleSave();toast('❄️ '+M[1])}},{t:'Luego',alt:1}]})}};
