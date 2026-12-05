@@ -2915,7 +2915,7 @@ function premSync(){const r=rp(),pr=S.prem||[];let ch=0;try{starterSync()}catch(
 /* ---------- estelas y auras ---------- */
 // [nombre, emoji, de dónde sale, precio US$]
 const TRAIL={pase_estela:['Estela de estrellas','⭐','pase'],pase_llamas:['Aura de llamas','🔥','pase'],tr_hielo:['Aura de hielo','❄️','usd','1.99'],tr_arcoiris:['Estela arcoíris','🌈','usd','1.99'],tr_corazones:['Estela de corazones','💖','usd','1.99'],tr_sakura:['Pétalos de sakura','🌸','usd','1.99'],tr_rayos:['Aura eléctrica','⚡','usd','2.99'],tr_galaxia:['Aura galáctica','🌌','usd','2.99']};
-const hasTr=k=>(S.prem||[]).includes(k)||has(k);
+const hasTr=k=>(S.prem||[]).includes(k)||has(k)||(k==='tr_ki_rojo'&&typeof isMe==='function'&&isMe());
 let TRP=[];
 function trailSpawn(k,x,y,mov,dt,key,arr){arr=arr||TRP;if(!TRAIL[k]||arr.length>420)return;const now=performance.now()/1000;trailSpawn.l=trailSpawn.l||{};const last=trailSpawn.l[key]||0;if(now-last<(mov?.03:.11))return;trailSpawn.l[key]=now;
  const R=()=>Math.random()-.5,P2={x:x+R()*(mov?14:30),y:y-2+R()*8,vx:R()*20,vy:mov?-10+R()*10:-30-Math.random()*25,t:0,life:mov?.9:1.1,k,h:Math.random()*360,s:.6+Math.random()*.7};arr.push(P2)}
