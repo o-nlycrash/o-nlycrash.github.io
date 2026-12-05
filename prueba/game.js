@@ -12225,7 +12225,7 @@ function g3Load(){if(T3)return Promise.resolve(T3);if(T3P)return T3P;T3P=import(
 const g3Fit=d=>!!(d&&d.D&&d.cv&&!d.pb&&!d.D.pb&&!d.D.duel&&!d.D.gather&&!(d.net&&d.net.mode==='duel'));
 const g3X=x=>(x-(G3?G3.d.AW:600)/2)/G3U,g3Z=y=>y/G3U;
 function g3Hide(){if(G3R&&G3R.domElement.parentElement&&(!DG||G3&&G3.d!==DG||!g3On()))G3R.domElement.style.display='none'}
-function g3Dispose(){if(!G3)return;try{G3.S.traverse(o=>{if(o.geometry&&!o.geometry.__keep)o.geometry.dispose();const m=o.material;if(m){(Array.isArray(m)?m:[m]).forEach(x=>{if(x.__keep)return;if(x.map&&!x.map.__keep)x.map.dispose();x.dispose()})}})}catch(_){}G3=null}
+function g3Dispose(){if(!G3)return;try{if(G3.bk)Object.values(G3.bk).forEach(c=>c.L.forEach(([g])=>g.dispose()));G3.ents.forEach(o=>G3.S.add(o.g));[G3.atx,G3.otx].forEach(t=>t&&t.dispose());G3.amat&&G3.amat.dispose();if(G3.sun&&G3.sun.shadow&&G3.sun.shadow.map)G3.sun.shadow.map.dispose();if(G3.me)G3.S.add(G3.me.g);(G3.old||[]).forEach(g=>G3.S.add(g))}catch(_){}try{G3.S.traverse(o=>{if(o.geometry&&!o.geometry.__keep)o.geometry.dispose();const m=o.material;if(m){(Array.isArray(m)?m:[m]).forEach(x=>{if(x.__keep)return;if(x.map&&!x.map.__keep)x.map.dispose();x.dispose()})}})}catch(_){}G3=null}
 // ---------- materiales ----------
 function g3Mats(){const T=T3;if(g3Mats.m)return g3Mats.m;const c=document.createElement('canvas');c.width=4;c.height=1;const g=c.getContext('2d');['#5e5e5e','#9c9c9c','#dadada','#ffffff'].forEach((x,i)=>{g.fillStyle=x;g.fillRect(i,0,1,1)});const grad=new T.CanvasTexture(c);grad.magFilter=grad.minFilter=T.NearestFilter;grad.__keep=1;
  const TMC={},TM=(col,o)=>{const k=col+(o?JSON.stringify(o):'');if(!TMC[k]){TMC[k]=new T.MeshToonMaterial(Object.assign({color:col,gradientMap:grad},o||{}));TMC[k].__keep=1}return TMC[k]};
@@ -12515,7 +12515,7 @@ function g3Frame(d,base){const T=T3;if(!G3||G3.d!==d){if(!g3Build(d))return fals
  if(G3.roomDoor){const op=d.doorOpen&&d.room<d.rooms-1;G3.roomDoor[0].visible=!op;G3.roomDoor[1].visible=op;G3.roomDoor[1].material.opacity=.5+.3*Math.sin(t*5)}
  // tu personaje
  const wk=d.pb?'ppintura':(d.gt&&d.tool)||rp().weap,L=Object.assign({},S.look,typeof raceL==='function'?raceL():{}),key=JSON.stringify(L)+'|'+wk;
- if(!G3.me||G3.meK!==key){if(G3.me)G3.S.remove(G3.me.g);G3.me=g3Char(L,wk);G3.meK=key;G3.S.add(G3.me.g)}
+ if(!G3.me||G3.meK!==key){if(G3.me){G3.S.remove(G3.me.g);(G3.old||(G3.old=[])).push(G3.me.g)}G3.me=g3Char(L,wk);G3.meK=key;G3.S.add(G3.me.g)}
  const me=G3.me,swk=p.swing>0?Math.max(0,p.swing/.18):0;me.g.position.set(px,0,pz);me.g.visible=!(p.inv>0&&Math.floor(t*20)%2);g3Pose(me,t,p.mov,swk,p.face);
  // monstruos y compañeros
  const seen=new Set(),spr=[],y0=Y0-80,y1=Y0+G3.GH+60;
@@ -12568,5 +12568,5 @@ function g3Slow(){G3ask=1;try{open('<span class="tag">🧊 3D</span><h2 style="m
 // opción en Más → Pantalla
 {const _os3=openScreen;openScreen=function(){_os3.apply(this,arguments);try{const l=document.createElement('label');l.className='rrow';l.style.cssText='grid-template-columns:auto minmax(0,1fr);align-items:center;cursor:pointer;margin-top:6px';l.innerHTML='<input type="checkbox" id="g3-c" '+(g3On()?'checked':'')+' style="width:22px;height:22px"><span>🧊 Mazmorras en 3D (prueba)</span>';const a=$('#lt-c');(a&&a.closest('label')||$('#sc-clean')).after(l);$('#g3-c').onchange=e=>{g3Set(e.target.checked);G3bad=0;if(e.target.checked){g3Load();toast('🧊 3D activado: entra a una mazmorra')}else toast('Gráficos 2D de siempre')}}catch(_){}}}
 try{if(g3On())setTimeout(g3Load,3000)}catch(_){}
-NEWS.unshift(['2026-12-05','🧊 Mazmorras en 3D (prueba)',['Nuevo: puedes ver las mazmorras en 3D. Actívalo en Más → Pantalla → Mazmorras en 3D.','El piso, los muros, las puertas, las antorchas, los cofres, las monedas y los disparos se ven en 3D, y tu personaje es un muñeco 3D con tu look y tu arma.','Los monstruos salen con su mismo dibujo de pie en el mundo 3D; poco a poco tendrán su modelo 3D (ya lo tienen la Rata y la Rata Reina).','Si va lento, el juego solo te pregunta si quieres volver a 2D: nunca cambia solo.']]);
+NEWS.unshift(['2026-12-05','🧊 Mazmorras en 3D (prueba)',['Nuevo: puedes ver las mazmorras en 3D. Actívalo en Más → Pantalla → Mazmorras en 3D.','El piso, los muros, las puertas, las antorchas, los cofres, las monedas y los disparos se ven en 3D, y tu personaje es un muñeco 3D con tu look y tu arma.','Todos los monstruos y jefes tienen su modelo 3D, hecho a partir de su dibujo del juego. Los acompañantes y los demás jugadores salen con su dibujo de pie.','Si va lento, el juego solo te pregunta si quieres volver a 2D: nunca cambia solo.']]);
 {const _ge3=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge3(tab,R,lootN);try{if(tab==='inicio')h+=R('🧊','Mazmorras en 3D','En Más → Pantalla puedes activar las mazmorras en 3D. Se juega igual que en 2D (mismos controles, bichos y premios); solo cambia cómo se ve. Si tu celular va lento, quítalo ahí mismo.')}catch(_){}return h}}
