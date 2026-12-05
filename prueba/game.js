@@ -12294,7 +12294,7 @@ const G3MOD={
   const tail=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(.9,.4,-.6),new T.Vector3(2,.3,-1),new T.Vector3(2.6,1.1,-.6),new T.Vector3(2.4,1.8,-.1)]),24,.08,8),pink);b.add(tail);
   return {g,b,s:(e.r*2.4/G3U)/2.6,h:3.9}}};
 // ---------- más monstruos con modelo 3D (hechos a partir de su dibujo del juego) ----------
-function g3Kit(b){const T=T3,M=g3Mats();const mat=c=>c[0]==='!'?M.bm(c.slice(1)):M.TM(c);
+function g3Kit(b,map){const T=T3,M=g3Mats();const mat=c=>{if(map){const q=c[0]==='!'?c.slice(1):c;if(map[q])c=(c[0]==='!'?'!':'')+map[q]}return c[0]==='!'?M.bm(c.slice(1)):M.TM(c)};
  const put=(geo,c,x,y,z,ol,r)=>{const m=g3Mesh(geo,mat(c),x,y,z,ol===undefined?.05:ol,b);if(r)m.rotation.set(r[0]||0,r[1]||0,r[2]||0);return m};
  const K={sp:(r,c,x,y,z,sc,ol,rot)=>{const m=put(new T.SphereGeometry(r,16,12),c,x,y,z,ol,rot);if(sc)m.scale.set(sc[0],sc[1],sc[2]);return m},
   bx:(w,h,d,c,x,y,z,ol,rot)=>put(new T.BoxGeometry(w,h,d),c,x,y,z,ol,rot),
@@ -12304,7 +12304,8 @@ function g3Kit(b){const T=T3,M=g3Mats();const mat=c=>c[0]==='!'?M.bm(c.slice(1))
   rk:(r,c,x,y,z,sc,ol)=>{const m=put(new T.DodecahedronGeometry(r,0),c,x,y,z,ol);if(sc)m.scale.set(sc[0],sc[1],sc[2]);return m},
   tb:(pts,r,c)=>{const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[1],p[2]))),16,r,6),mat(c));b.add(m);return m},
   eye:(x,y,z,r,pc)=>{K.sp(r,'#ffffff',x,y,z,0,0);K.sp(r*.48,pc||'#1a1024',x,y,z+r*.62,0,0)}};return K}
-function g3U(h,fn,fl){return e=>{const T=T3,g=new T.Group(),b=new T.Group();g.add(b);fn(g3Kit(b));return {g,b,s:2.6*e.r/(G3U*h),h,fl}}}
+function g3U(h,fn,fl,map){const f=e=>{const T=T3,g=new T.Group(),b=new T.Group();g.add(b);fn(g3Kit(b,map));return {g,b,s:2.6*e.r/(G3U*h),h,fl}};f.fn=fn;f.h=h;f.fl=fl;return f}
+function g3V(base,map,extra){const B=G3MOD[base];return g3U(B.h,k=>{B.fn(k);if(extra)extra(k)},B.fl,map)}
 Object.assign(G3MOD,{
  baba:g3U(1.7,k=>{k.sp(1,'#6fd06f',0,0,0,[1.15,.85,1.05],.04);k.sp(.26,'#b8f0b0',-.35,.55,.55,[1,.6,.5],0);for(const s of[-1,1]){k.cy(.06,.08,.75,'#5ab85a',.3*s,.95,.25,0,[0,0,.25*s]);k.eye(.42*s,1.35,.3,.2)}k.sp(.13,'#6fd06f',.25,.06,1.0,0,0)}),
  slime:g3U(1.8,k=>{k.sp(1,'#5fd6a8',0,0,0,[1.2,1,1.1],.04);k.sp(.3,'#aef0d4',-.45,.75,.55,[1,.6,.5],0);for(const s of[-1,1])k.eye(.32*s,.68,.85,.22);k.bx(.34,.06,.06,'#1a1024',0,.42,1.08,0);k.sp(.08,'#4ab890',.5,.35,.95,0,0)}),
@@ -12394,6 +12395,32 @@ Object.assign(G3MOD,{
  camillero:g3U(2.6,k=>{for(const s of[-1,1])k.cy(.1,.1,.75,'#c8ccd0',.18*s,.38,0,.03);k.cp(.32,.5,'#f4f0ea',0,1.25,0,.04);k.sp(.35,'#e8ecf0',0,1.95,0);k.bx(.5,.14,.05,'#7ad8b8',0,1.9,.32,0);for(const s of[-1,1])k.sp(.06,'#1a1024',.12*s,2.0,.33,0,0);k.bx(1.1,.1,.6,'#e8ecf2',-.2,.9,.9,.03);for(const s of[-1,1])k.cy(.03,.03,.8,'#8a9098',-.2+.45*s,.45,.9,0)})
 });
 G3MOD.__man=k=>{k.cy(.4,.4,.06,'#6b4a3a',0,.03,0,0);k.cy(.05,.05,.9,'#6b4a3a',0,.5,0,0);k.cp(.38,.45,'#e8d8c0',0,1.3,0,.04);k.sp(.33,'#efe2cc',0,2.05,0);for(const s of[-1,1])k.sp(.04,'#3a2a20',.11*s,2.08,.3,0,0)};
+
+
+// lote 4: variantes de color (como en su dibujo) y los que faltaban
+Object.assign(G3MOD,{
+ pez_o:g3V('slime',{'#5fd6a8':'#6cc4ee','#aef0d4':'#cdeeff','#4ab890':'#4a90c0'}),
+ buzo_o:g3V('esqueleto',{'#e8e4da':'#5a88a8','#efe9dc':'#6a98b8','#f4efe2':'#7aa8c8'}),
+ sirena_o:g3V('fantasma',{'#a9b8d0':'#9ad4ec'}),
+ sirena:g3V('hidra',{'#4caf50':'#38c8d8','#5cbf60':'#48d0e0','#2e6b3a':'#2a7a88','#b8e0a0':'#a8f0f0'}),
+ polilla_f:g3V('murcielago',{'#6a5a8a':'#f4e0a0','#4a3d66':'#a89868'}),
+ vigia_f:g3V('caballero',{'#4a4560':'#8a90a0','#55506e':'#9aa0b0','#2e2a40':'#5a6070'}),
+ niebla_f:g3V('fantasma',{'#a9b8d0':'#d8dce4'}),
+ farero:g3V('liche',{'#4a3e6a':'#a08a30','#8a7ab8':'#ffd84a'}),
+ marinero_f:g3V('esqueleto',{'#e8e4da':'#a8c8b0','#efe9dc':'#b8d8c0','#f4efe2':'#c8e8d0'}),
+ cangrejo_g:g3V('escudo',{'#9aa0b0':'#d0603a','#aab0c0':'#e07048','#6a7080':'#8a4028'}),
+ loro_f:g3V('murcielago',{'#6a5a8a':'#5ac85a','#4a3d66':'#3a9a3a'}),
+ almirante:g3V('capitan',{}),
+ eco_m:g3V('sombra',{'#141018':'#5a3a9a'}),
+ tinta_m:g3V('slime',{'#5fd6a8':'#2a1e4a','#aef0d4':'#4a3a7a','#4ab890':'#1a1430'}),
+ el_olvido:g3V('devorador',{'#2a1840':'#1e2a50'}),
+ olvidado_m:g3V('fantasma',{'#a9b8d0':'#8a98c0'}),
+ eco_errante:g3V('rey_eco',{}),
+ minislime:g3V('slime',{'#5fd6a8':'#7ae0b8'}),
+ sombra_i:g3V('sombra',{},k=>{k.cy(.03,.03,.3,'#3a3030',.55,1.25,.2,0);k.sp(.12,'!#ffd84a',.55,1.05,.2,0,0)}),
+ director:g3U(3,k=>{for(const s of[-1,1]){k.cy(.17,.17,.7,'#2a2a38',.22*s,.35,0,.03);k.cp(.12,.5,'#f4f0ea',.55*s,1.35,.1,.03,[.3,0,.4*s])}k.cn(.75,1.6,'#f4f0ea',0,1.15,0,.04,0,12);k.bx(.18,.9,.05,'#1e5a3a',0,1.4,.55,0,[-.3,0,0]);k.sp(.45,'#e8d8c8',0,2.25,0);k.sp(.35,'#9aa0a8',0,2.05,.2,[1.1,.7,.8],0);for(const s of[-1,1]){k.cy(.1,.1,.04,'#c8d0d8',.16*s,2.32,.43,0,[Math.PI/2,0,0],12);k.sp(.04,'#1a1024',.16*s,2.32,.45,0,0)}k.bx(.4,.5,.05,'#7ad8b8',.7,1.4,.4,0,[0,0,-.3])}),
+ apagador:g3U(3.6,k=>{k.cn(1.1,2.2,'#1e1a2e',0,1.1,0,.04,0,14);k.cy(.08,.08,.5,'#3a3040',0,2.4,0,0);k.cy(.3,.85,.8,'#c8a878',0,3.0,0,.03,0,14);k.sp(.22,'#1a1024',0,2.9,.52,[1,.7,.4],0);k.sp(.1,'!#e8ff8a',0,2.9,.62,0,0);['#ff5d8a','#5fe0b5','#ffc94d','#59a7ff','#b37bff','#ff9a2a'].forEach((c,i)=>{const a=-1+i*.4;k.sp(.09,'!'+c,Math.sin(a)*.95,1.5+Math.cos(a*2)*.15,Math.cos(a)*.6,0,0)});k.sp(.6,'#7a5232',1.2,.9,.2,[1,1.1,.9],.04)})
+});
 
 // ---------- escena de la mazmorra ----------
 function g3Build(d){const T=T3,M=g3Mats(),TM=M.TM;g3Dispose();const lite=LITE();
