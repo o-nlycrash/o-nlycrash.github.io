@@ -6055,7 +6055,7 @@ function pathPre(dt){const d=DG,P=d.path,p=d.p,D=d.D;if(!P)return;P.solid=pathSo
  P.sw=p.swing>0;pmSwUpd();
  // cofres
  P.chests.forEach(c=>{if(c.open||c.lock)return;const byP=Math.hypot(c.x-p.x,c.y-p.y)<46,byO=O&&Math.hypot(c.x-O.x,c.y-O.y)<46;if(!byP&&!byO)return;c.open=1;snd(880,.1);setTimeout(()=>snd(1320,.12),110);d.flash=.25;if(byP&&Math.random()<.1)try{ringGive(ringRoll(D.lvl,!!D.hard),'¡Había un anillo en el cofre!')}catch(_){}
-  const cc=D.coins,v=Math.round((cc[0]+cc[1])/2*(12+c.z*5)),got=[];
+  const cc=D.coins,v=Math.round((cc[0]+cc[1])/2*(12+c.z*5)*(typeof ecoF==='function'?Math.min(1,ecoF(D.lvl)*2):1)),got=[];
   const pool=[];D.en.forEach(k=>(EN[k].drop||[]).forEach(([q])=>pool.push(q)));if(pool.length)for(let i=0;i<2+c.z;i++)got.push(pick(pool));
   if(c.z>=P.N-1&&Math.random()<.3)got.push('gema');if(Math.random()<.5)got.push('golosina');
   if(byP){d.drops.push({x:c.x,y:c.y+30,k:'coin',v});got.forEach((k,i)=>d.drops.push({x:c.x+(Math.random()-.5)*60,y:c.y+40+Math.random()*20,k}))}
