@@ -41,7 +41,7 @@ const PACKS = {
   // estelas de temporada: cada semana se vende una distinta (lim = semana % 4)
   tr_nieve: { coins: 0, cents: 199, name: "Estela de nieve (temporada)", item: "tr_nieve", lim: 0 },
   tr_regalo: { coins: 0, cents: 199, name: "Estela de regalos (temporada)", item: "tr_regalo", lim: 1 },
-  tr_dorado: { coins: 0, cents: 199, name: "Estela dorada (temporada)", item: "tr_dorado", lim: 2 },
+  tr_dorado: { coins: 0, cents: 199, name: "Remolino de monedas (temporada)", item: "tr_dorado", lim: 2 },
   tr_fantasma: { coins: 0, cents: 199, name: "Estela fantasma (temporada)", item: "tr_fantasma", lim: 3 },
   // expansión Turno de Noche (20% menos si tienes el pase)
   dlc_noche: { coins: 0, cents: 799, name: "Expansión: Turno de Noche", item: "dlc_noche" },
@@ -82,19 +82,24 @@ const PACKS = {
   tr_sakura: { coins: 0, cents: 199, name: "Pétalos de sakura", item: "tr_sakura" },
   tr_rayos: { coins: 0, cents: 299, name: "Aura eléctrica", item: "tr_rayos" },
   tr_galaxia: { coins: 0, cents: 299, name: "Aura galáctica", item: "tr_galaxia" },
+  tr_ki_oro: { coins: 0, cents: 399, name: "Ki dorado", item: "tr_ki_oro" },
+  tr_ki_azul: { coins: 0, cents: 399, name: "Ki divino azul", item: "tr_ki_azul" },
+  tr_ki_rojo: { coins: 0, cents: 399, name: "Ki carmesí", item: "tr_ki_rojo" },
+  tr_ki_rose: { coins: 0, cents: 399, name: "Ki rosé", item: "tr_ki_rose" },
+  tr_ki_plata: { coins: 0, cents: 499, name: "Ki plateado", item: "tr_ki_plata" },
   // energía de mazmorras (se pueden comprar varias veces; el juego cobra cada compra una sola vez)
   en20: { coins: 0, cents: 399, name: "20 cargas de energía", item: "en20", repeat: true },
   en25: { coins: 0, cents: 599, name: "40 cargas de energía", item: "en25", repeat: true },
   en60: { coins: 0, cents: 1199, name: "100 cargas de energía", item: "en60", repeat: true },
   dg30: { coins: 0, cents: 399, name: "30 min de mazmorras sin límite", item: "dg30", repeat: true },
   // nombres con diseño (para siempre)
-  nm_oro: { coins: 0, cents: 299, name: "Nombre Dorado", item: "nm_oro" },
-  nm_neon: { coins: 0, cents: 299, name: "Nombre Neón", item: "nm_neon" },
-  nm_hielo: { coins: 0, cents: 399, name: "Nombre de Hielo", item: "nm_hielo" },
-  nm_fuego: { coins: 0, cents: 399, name: "Nombre de Fuego", item: "nm_fuego" },
-  nm_arcoiris: { coins: 0, cents: 499, name: "Nombre Arcoíris", item: "nm_arcoiris" },
-  nm_galaxia: { coins: 0, cents: 599, name: "Nombre Galaxia", item: "nm_galaxia" },
-  nm_corona: { coins: 0, cents: 799, name: "Nombre de Realeza", item: "nm_corona" },
+  nm_oro: { coins: 0, cents: 399, name: "Nombre Dorado", item: "nm_oro" },
+  nm_neon: { coins: 0, cents: 399, name: "Nombre Neón", item: "nm_neon" },
+  nm_hielo: { coins: 0, cents: 499, name: "Nombre de Hielo", item: "nm_hielo" },
+  nm_fuego: { coins: 0, cents: 499, name: "Nombre de Fuego", item: "nm_fuego" },
+  nm_arcoiris: { coins: 0, cents: 599, name: "Nombre Arcoíris", item: "nm_arcoiris" },
+  nm_galaxia: { coins: 0, cents: 699, name: "Nombre Galaxia", item: "nm_galaxia" },
+  nm_corona: { coins: 0, cents: 999, name: "Nombre de Realeza", item: "nm_corona" },
 };
 const SITE = "https://o-nlycrash.github.io/";
 const MAX_COMPRAS_DIA = 3;          // protección para menores / compras por error
