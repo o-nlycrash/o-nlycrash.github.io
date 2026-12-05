@@ -12178,5 +12178,6 @@ setTimeout(()=>{try{NEWS.unshift(['2026-12-05','✨ Poderes: nivel, precios y me
 
 /* ================= Arreglo: el toque del botón de acción ya no “atraviesa” a la ventana que abre ================= */
 // en algunos celulares, al tocar “Parada del camión” el mismo toque elegía la Isla del Sanatorio en el menú que se abría
-{let actT=0;const a0=document.getElementById('act');if(a0)a0.addEventListener('pointerdown',()=>{actT=performance.now()},true);
- document.addEventListener('click',e=>{try{if(performance.now()-actT<500&&e.target&&e.target.closest&&e.target.closest('#modal')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}}catch(_){}},true)}
+{let dIn=true,dT=0;document.addEventListener('pointerdown',e=>{try{dT=performance.now();dIn=!!(e.target&&e.target.closest&&e.target.closest('#modal'))}catch(_){dIn=true}},true);
+ document.addEventListener('keydown',()=>{dIn=true},true);document.addEventListener('click',e=>{try{if(e.isTrusted&&!dIn&&e.target&&e.target.closest&&e.target.closest('#modal')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}}catch(_){}},true)}
+
