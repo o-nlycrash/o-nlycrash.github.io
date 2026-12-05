@@ -12211,3 +12211,233 @@ function powUpCost(k,lv){const B=Math.max(6000,(POW[k]&&POW[k].p)||6000),m=[.4,.
   card.appendChild(tag);card.appendChild(ub)})}catch(_){}return r}}
 setTimeout(()=>{try{NEWS.unshift(['2026-12-05','✨ Poderes: nivel, precios y mejoras',['Los poderes ahora piden nivel: Curación 5, Escudo 10, Nova de hielo 18, Meteoros 28, Rayo en cadena 38 y Torbellino 48. Si ya los tenías, son tuyos.','Nuevos precios: Curación 2,000 · Escudo 3,500 · Nova de hielo 7,000 · Meteoros 14,000 · Rayo en cadena 25,000 · Torbellino 40,000.','Mejora tus poderes de +1 a +5 (en Poderes): cada mejora baja su recarga 7% (hasta −35%). Piden gemas o 🔶 Piedra de forja y nivel.','Mazmorras muy fáciles: si eres 15 niveles o más arriba de la mazmorra, paga la mitad de monedas.']])}catch(_){}},50);
 {const _geP=guideExtra;guideExtra=function(tab,R,lootN){let h=_geP(tab,R,lootN);try{if(tab==='inicio'||tab==='armas')h+=R('✨','Poderes y sus mejoras','Cada poder pide un nivel: Onda 1, Curación 5, Escudo 10, Nova de hielo 18, Meteoros 28, Rayo en cadena 38, Torbellino 48. En Poderes puedes mejorarlos de +1 a +5: cada mejora baja su recarga 7%. Las mejoras +1 y +2 piden gemas; de +3 a +5, Piedra de forja.')+R('📉','Mazmorras muy fáciles','Si eres 15 niveles o más arriba de una mazmorra, esa mazmorra paga la mitad de monedas. Para farmear, ve a las de tu nivel.')}catch(_){}return h}}
+
+/* ================= Gráficos 3D en mazmorras (versión de prueba) =================
+   El mundo (piso, muros, puertas, antorchas, cofres, monedas, disparos) se dibuja en 3D con three.js.
+   Tu personaje es un muñeco 3D con tu look. Los monstruos usan su mismo dibujo del juego, de pie en el mundo 3D,
+   salvo los que ya tienen modelo 3D. Todo lo plano del juego (trampas, avisos de jefes, poderes, charcos) se pinta
+   sobre el piso en 3D, así que nada se pierde. three.js solo se descarga si el jugador activa el 3D. */
+const G3K='oc_g3d',G3U=60;
+function g3On(){try{return localStorage.getItem(G3K)==='1'}catch(_){return false}}
+function g3Set(v){try{localStorage.setItem(G3K,v?'1':'0')}catch(_){}}
+let T3=null,T3P=null,G3=null,G3bad=0,G3R=null,G3ask=0;
+function g3Load(){if(T3)return Promise.resolve(T3);if(T3P)return T3P;T3P=import('./three.module.min.js').then(m=>{T3=m;return m}).catch(e=>{T3P=null;G3bad=1;try{toast('No se pudo cargar el 3D: sigues en 2D')}catch(_){}});return T3P}
+const g3Fit=d=>!!(d&&d.D&&d.cv&&!d.pb&&!d.D.pb&&!d.D.duel&&!d.D.gather&&!(d.net&&d.net.mode==='duel'));
+const g3X=x=>(x-(G3?G3.d.AW:600)/2)/G3U,g3Z=y=>y/G3U;
+function g3Hide(){if(G3R&&G3R.domElement.parentElement&&(!DG||G3&&G3.d!==DG||!g3On()))G3R.domElement.style.display='none'}
+function g3Dispose(){if(!G3)return;try{G3.S.traverse(o=>{if(o.geometry&&!o.geometry.__keep)o.geometry.dispose();const m=o.material;if(m){(Array.isArray(m)?m:[m]).forEach(x=>{if(x.__keep)return;if(x.map&&!x.map.__keep)x.map.dispose();x.dispose()})}})}catch(_){}G3=null}
+// ---------- materiales ----------
+function g3Mats(){const T=T3;if(g3Mats.m)return g3Mats.m;const c=document.createElement('canvas');c.width=4;c.height=1;const g=c.getContext('2d');['#5e5e5e','#9c9c9c','#dadada','#ffffff'].forEach((x,i)=>{g.fillStyle=x;g.fillRect(i,0,1,1)});const grad=new T.CanvasTexture(c);grad.magFilter=grad.minFilter=T.NearestFilter;grad.__keep=1;
+ const TMC={},TM=(col,o)=>{const k=col+(o?JSON.stringify(o):'');if(!TMC[k]){TMC[k]=new T.MeshToonMaterial(Object.assign({color:col,gradientMap:grad},o||{}));TMC[k].__keep=1}return TMC[k]};
+ const OLM=new T.MeshBasicMaterial({color:'#1a1024',side:T.BackSide});OLM.__keep=1;
+ const gc=document.createElement('canvas');gc.width=gc.height=128;const gg=gc.getContext('2d');const r=gg.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');gg.fillStyle=r;gg.fillRect(0,0,128,128);const glow=new T.CanvasTexture(gc);glow.__keep=1;
+ const GM={},gm=col=>{if(!GM[col]){GM[col]=new T.MeshBasicMaterial({map:glow,color:col,transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false});GM[col].__keep=1}return GM[col]};
+ const BM={},bm=col=>{if(!BM[col]){BM[col]=new T.MeshBasicMaterial({color:col});BM[col].__keep=1}return BM[col]};
+ return g3Mats.m={grad,TM,OLM,gm,bm,glow}}
+function g3Mesh(geo,mat,x,y,z,ol,par,sh){const T=T3,M=g3Mats();const o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=!!sh;o.receiveShadow=false;par.add(o);if(ol){geo.computeBoundingSphere();if(geo.boundingSphere.radius<.12)ol=0}if(ol){const h=new T.Mesh(geo,M.OLM);h.scale.setScalar(1+ol);o.add(h)}return o}
+
+// junta muchas piezas en una sola (menos trabajo para el celular): colores por vértice + un solo contorno
+function g3Bake(root){const T=T3,M=g3Mats();root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),P=[],O=[],dead=[];
+ const walk=o=>{for(const c of o.children.slice()){if(c.userData.anim)continue;if(c.isMesh&&c.material!==M.OLM){const mt=c.material;if(!(mt.transparent||mt.map||mt.side===T.BackSide)){const g=(c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone());g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,c.matrixWorld));const n=g.attributes.position.count,col=new Float32Array(n*3),cc=mt.color;for(let i=0;i<n;i++){col[i*3]=cc.r;col[i*3+1]=cc.g;col[i*3+2]=cc.b}g.setAttribute('color',new T.BufferAttribute(col,3));P.push(g);
+    const ol=c.children.find(h=>h.material===M.OLM);if(ol){const og=(ol.geometry.index?ol.geometry.toNonIndexed():ol.geometry.clone());og.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,ol.matrixWorld));O.push(og)}dead.push(c);continue}}walk(c)}};walk(root);
+ dead.forEach(c=>{c.parent.remove(c);c.children.forEach(h=>{if(h.material===M.OLM)c.remove(h)})});
+ const merge=(L,cols)=>{let n=0;L.forEach(g=>n+=g.attributes.position.count);const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=cols?new Float32Array(n*3):null;let k=0;L.forEach(g=>{pos.set(g.attributes.position.array,k*3);nor.set(g.attributes.normal.array,k*3);if(col)col.set(g.attributes.color.array,k*3);k+=g.attributes.position.count;g.dispose()});const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));if(col)g.setAttribute('color',new T.BufferAttribute(col,3));g.computeBoundingSphere();return g};
+ if(!g3Mats.vc){g3Mats.vc=new T.MeshToonMaterial({color:'#ffffff',vertexColors:true,gradientMap:M.grad});g3Mats.vc.__keep=1}
+ const out=[];if(P.length){const m=new T.Mesh(merge(P,1),g3Mats.vc);m.castShadow=true;root.add(m);out.push(m)}if(O.length){const m=new T.Mesh(merge(O,0),M.OLM);root.add(m);out.push(m)}return out}
+// ---------- tu personaje en 3D ----------
+function g3Char(L,wk){const T=T3,M=g3Mats(),TM=M.TM;L=L||{};const g=new T.Group(),body=new T.Group();g.add(body);const sk=SKIN[L.skin|0]||SKIN[0],fem=L.sex===1;
+ let shc=SHIRT[L.shirt|0]||SHIRT[0],pc=PANTS[L.pants|0]||PANTS[0];const uni=L.uni||'';if(uni==='policia')shc='#2f5fb8';else if(uni==='bombero')shc='#e0442e';else if(uni==='doctor')shc='#f4f0ea';else if(uni==='ladron')shc='#2b2b38';
+ try{if(L.sk&&typeof SKM!=='undefined'&&SKM[L.sk]){shc=SKM[L.sk][3]||shc;pc=SKM[L.sk][4]||pc}}catch(_){}
+ const hc=HCOL[L.hcol|0]||HCOL[0],H=L.hair|0;
+ const legs=[-1,1].map(s=>{const p=new T.Group();p.userData.anim=1;p.position.set(.13*s,.42,0);body.add(p);g3Mesh(new T.CapsuleGeometry(.11,.22,4,8),TM(fem?sk:pc),0,-.2,0,.08,p,1);g3Mesh(new T.SphereGeometry(.12,10,8),TM('#2b2236'),0,-.36,.04,0,p).scale.set(1,.6,1.3);return p});
+ g3Mesh(new T.CapsuleGeometry(.28,.3,6,12),TM(shc),0,.8,0,.06,body,1);if(fem)g3Mesh(new T.ConeGeometry(.36,.38,14,1,true),TM(shc,{side:T.DoubleSide}),0,.52,0,.04,body,1);
+ const arms=[-1,1].map(s=>{const p=new T.Group();p.userData.anim=1;p.position.set(.33*s,1.0,0);body.add(p);g3Mesh(new T.CapsuleGeometry(.08,.26,4,8),TM(shc),0,-.17,0,.08,p,1);g3Mesh(new T.SphereGeometry(.09,10,8),TM(sk),0,-.36,0,.06,p);return p});
+ const head=new T.Group();head.position.y=1.48;body.add(head);g3Mesh(new T.SphereGeometry(.42,22,16),TM(sk),0,0,0,.05,head,1);
+ for(const s of[-1,1]){const e=g3Mesh(new T.SphereGeometry(.065,10,10),TM('#1a1024'),.15*s,0,.39,0,head);e.scale.y=1.4;g3Mesh(new T.SphereGeometry(.07,8,8),TM('#ff9a9a'),.25*s,-.12,.33,0,head).scale.set(1,.6,.5)}
+ g3Mesh(new T.TorusGeometry(.08,.02,6,10,Math.PI),TM('#7a3a3a'),0,-.13,.4,0,head).rotation.z=Math.PI;
+ // pelo
+ const hm=TM(hc);if(H!==1){const cap=g3Mesh(new T.SphereGeometry(.45,22,16,0,Math.PI*2,0,Math.PI*.5),hm,0,.06,-.05,.04,head);cap.rotation.x=.4}else{const cap=g3Mesh(new T.SphereGeometry(.43,18,12,0,Math.PI*2,0,Math.PI*.42),hm,0,.04,-.02,0,head);cap.rotation.x=.3}
+ if(H===2||H===7){for(let i=0;i<9;i++){const a=i/9*Math.PI*2;g3Mesh(new T.SphereGeometry(H===7?.2:.13,10,8),hm,Math.cos(a)*.36,.22+Math.sin(i*2)*.05,Math.sin(a)*.3-.08,.03,head)}}
+ if(H===3)g3Mesh(new T.SphereGeometry(.16,10,8),hm,0,.05,-.48,.04,head);
+ if(H===4||fem&&H!==1&&H!==8){g3Mesh(new T.CapsuleGeometry(.36,.36,4,12),hm,0,-.25,-.18,.04,head).scale.set(1.05,1,.6)}
+ if(H===5)g3Mesh(new T.SphereGeometry(.2,12,10),hm,0,.45,-.15,.04,head);
+ if(H===6)for(const s of[-1,1])g3Mesh(new T.CapsuleGeometry(.07,.45,4,8),hm,.38*s,-.38,-.05,.04,head);
+ if(H===8){const m=g3Mesh(new T.BoxGeometry(.12,.26,.7),hm,0,.44,-.05,.04,head)}
+ // accesorios sencillos
+ const acc=L.acc||'';if(acc==='gorra'){g3Mesh(new T.SphereGeometry(.46,18,10,0,Math.PI*2,0,Math.PI*.45),TM('#ff5d5d'),0,.08,0,.03,head);g3Mesh(new T.BoxGeometry(.5,.04,.32),TM('#ff5d5d'),0,.16,.42,.03,head)}
+ if(acc==='mono'||acc==='flor')g3Mesh(new T.SphereGeometry(.12,10,8),TM(acc==='flor'?'#ff7aa8':'#ff5d8a'),.3,.33,0,.04,head);
+ if(acc==='corona'||acc==='pase_corona'){const cr=g3Mesh(new T.CylinderGeometry(.24,.26,.16,10,1,true),TM('#ffc94d',{side:T.DoubleSide}),0,.48,0,0,head)}
+ if(acc==='alas')for(const s of[-1,1]){const w=g3Mesh(new T.SphereGeometry(.38,12,8),new T.MeshBasicMaterial({color:'#8fe0ff',transparent:true,opacity:.6}),.4*s,1.05,-.32,0,body);w.scale.set(.5,1,.12);w.rotation.z=-.5*s}
+ if(acc==='aura'){const a=new T.Mesh(new T.PlaneGeometry(2.2,2.2),M.gm('#ff8a2a'));a.rotation.x=-Math.PI/2;a.position.y=.03;g.add(a)}
+ if(acc==='pase_capa'||L.sk){const c=g3Mesh(new T.PlaneGeometry(.62,.8),TM(acc==='pase_capa'?'#5a2dbf':shc,{side:T.DoubleSide}),0,.66,-.3,0,body);c.rotation.x=.12}
+ // arma en la mano derecha
+ const W=WEAP[wk]||WEAP.escoba||['',0,0,0,0,'#c98b5a','m'],wc=W[5]||'#dfe6ee',mel=W[6]==='m';const wp=new T.Group();arms[1].add(wp);wp.position.set(0,-.36,.05);
+ if(mel){g3Mesh(new T.BoxGeometry(.09,.85,.04),TM(wc),0,.45,.12,.08,wp,1);g3Mesh(new T.BoxGeometry(.28,.07,.08),TM('#c9952a'),0,.04,.12,.06,wp);wp.rotation.x=-.4}
+ else{g3Mesh(new T.CylinderGeometry(.03,.04,1.2,8),TM('#6b4a3a'),0,.35,.1,.1,wp,1);g3Mesh(new T.IcosahedronGeometry(.14,1),M.bm(wc),0,.98,.1,0,wp);const gl=new T.Mesh(new T.PlaneGeometry(.9,.9),M.gm(wc));gl.position.set(0,.98,.1);wp.add(gl);wp.userData.glow=gl}
+ const sh=new T.Mesh(new T.CircleGeometry(.42,16),new T.MeshBasicMaterial({color:'#000',transparent:true,opacity:.28,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.015;g.add(sh);
+ legs.forEach(l=>g3Bake(l));arms.forEach(a=>g3Bake(a));g3Bake(body);g.scale.setScalar(.85);return {g,body,legs,arms,head,wp,mel}}
+function g3Pose(c,t,mov,sw,face){const T=T3;c.g.rotation.y=Math.atan2(Math.cos(face),Math.sin(face));const k=mov?Math.sin(t*11):0;c.legs[0].rotation.x=k*.7;c.legs[1].rotation.x=-k*.7;c.body.position.y=mov?Math.abs(Math.sin(t*11))*.06:Math.sin(t*2.2)*.015;c.arms[0].rotation.x=-k*.6;
+ if(sw>0){const a=1-sw;c.arms[1].rotation.x=-2.2+a*2.6;c.arms[1].rotation.z=c.mel?-.3+a*.9:0}else{c.arms[1].rotation.x=c.mel?-.4+k*.5:-.9;c.arms[1].rotation.z=0}
+ const gl=c.wp.userData.glow;if(gl)gl.quaternion.copy(G3.cam.quaternion)}
+// ---------- monstruos con modelo 3D propio ----------
+const G3MOD={
+ rata(e){const T=T3,M=g3Mats(),TM=M.TM,g=new T.Group(),b=new T.Group();g.add(b);const fur=TM('#7a6f86'),pink=TM('#f4a6c6');
+  g3Mesh(new T.SphereGeometry(.32,14,10),fur,0,.3,0,.06,b,1).scale.set(1,.85,1.3);g3Mesh(new T.SphereGeometry(.2,12,10),fur,0,.42,.42,.06,b,1);
+  for(const s of[-1,1]){g3Mesh(new T.SphereGeometry(.1,10,8),pink,.13*s,.62,.36,0,b);g3Mesh(new T.SphereGeometry(.04,8,8),TM('#1a1024'),.08*s,.48,.6,0,b)}g3Mesh(new T.SphereGeometry(.05,8,8),TM('#ff7aa0'),0,.4,.62,0,b);
+  const t=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(0,.25,-.35),new T.Vector3(0,.3,-.8),new T.Vector3(.2,.5,-1)]),10,.03,6),pink);b.add(t);
+  return {g,b,s:(e.r*2.6/G3U)/.85,h:.8}},
+ reina(e){const T=T3,M=g3Mats(),TM=M.TM,g=new T.Group(),b=new T.Group();g.add(b);const fm=TM('#8f849b'),pale=TM('#c3b9cc'),pink=TM('#f4a6c6');
+  g3Mesh(new T.SphereGeometry(1.25,24,18),fm,0,1.15,0,.035,b,1).scale.set(1,1.05,.95);g3Mesh(new T.SphereGeometry(.8,20,14),pale,0,1.0,.62,0,b).scale.set(1,1,.6);g3Mesh(new T.SphereGeometry(.85,24,18),fm,0,2.55,.25,.04,b,1);
+  for(const s of[-1,1]){const ea=g3Mesh(new T.SphereGeometry(.38,16,12),fm,.62*s,3.25,.1,.05,b);ea.scale.z=.45;const ei=g3Mesh(new T.SphereGeometry(.24,16,12),pink,.62*s,3.25,.17,0,b);ei.scale.z=.35;g3Mesh(new T.SphereGeometry(.11,12,10),TM('#1a1024'),.3*s,2.7,.93,0,b);g3Mesh(new T.SphereGeometry(.035,8,8),M.bm('#fff'),.27*s,2.74,1.03,0,b);const br=g3Mesh(new T.BoxGeometry(.32,.07,.06),TM('#1a1024'),.3*s,2.88,.98,0,b);br.rotation.z=.35*s;const a=g3Mesh(new T.CapsuleGeometry(.2,.6,6,10),fm,1.05*s,1.4,.45,.04,b,1);a.rotation.z=.9*s;a.rotation.x=-.4}
+  g3Mesh(new T.SphereGeometry(.13,12,10),TM('#ff7aa0'),0,2.45,1.08,0,b);g3Mesh(new T.BoxGeometry(.12,.16,.05),M.bm('#fff'),-.07,2.28,1.02,0,b);g3Mesh(new T.BoxGeometry(.12,.16,.05),M.bm('#fff'),.07,2.28,1.02,0,b);
+  const cr=new T.Group();cr.position.set(0,3.38,.2);b.add(cr);g3Mesh(new T.CylinderGeometry(.48,.52,.32,12,1,true),TM('#ffc94d',{side:T.DoubleSide}),0,0,0,0,cr);for(let k=0;k<6;k++){const a=k/6*Math.PI*2;g3Mesh(new T.ConeGeometry(.1,.3,6),TM('#ffc94d'),Math.cos(a)*.48,.28,Math.sin(a)*.48,0,cr)}g3Mesh(new T.SphereGeometry(.09,10,8),M.bm('#ff4d6a'),0,.05,.5,0,cr);
+  const tail=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(.9,.4,-.6),new T.Vector3(2,.3,-1),new T.Vector3(2.6,1.1,-.6),new T.Vector3(2.4,1.8,-.1)]),24,.08,8),pink);b.add(tail);
+  return {g,b,s:(e.r*2.4/G3U)/2.6,h:3.9}}};
+// ---------- escena de la mazmorra ----------
+function g3Build(d){const T=T3,M=g3Mats(),TM=M.TM;g3Dispose();const lite=LITE();
+ if(!G3R){try{const cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none';G3R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});G3R.outputColorSpace=T.SRGBColorSpace}catch(e){G3bad=1;try{toast('Tu aparato no soporta el 3D: sigues en 2D')}catch(_){}return false}}
+ const R=G3R;R.domElement.style.display='block';if(R.domElement.parentElement!==d.cv.parentElement)d.cv.parentElement.insertBefore(R.domElement,d.cv);
+ R.setPixelRatio(lite?1:Math.min(1.5,devicePixelRatio||1));R.shadowMap.enabled=!lite;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+ const S=new T.Scene(),D=d.D,wc=new T.Color(D.wall||'#2a2238'),bg=wc.clone().multiplyScalar(.45);S.background=bg;S.fog=new T.Fog(bg,15,30);
+ const cam=new T.PerspectiveCamera(55,1,.1,90);
+ const dark=!!(D.dark||D.horror);S.add(new T.HemisphereLight('#c9bff0','#3a2c4a',dark?.32:1.55));const sun=new T.DirectionalLight('#fff1dc',dark?.12:.95);sun.position.set(3,12,5);sun.castShadow=!lite;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:.5,far:30});sun.shadow.bias=-.0015;S.add(sun);S.add(sun.target);
+ const lc='#'+(D.light?(()=>{const p=String(D.light).split(',').map(x=>Math.max(0,Math.min(255,+x|0)));return p.length===3?p.map(x=>x.toString(16).padStart(2,'0')).join(''):'ff9a2a'})():'ff9a2a');
+ const TL=[new T.PointLight(lc,14,9,1.4),new T.PointLight(lc,14,9,1.4)];TL.forEach(l=>{l.position.y=1.6;S.add(l)});const myL=new T.PointLight(dark?'#e8f0ff':'#ffe6c8',dark?22:5,dark?8:5,1.3);myL.position.y=2.2;S.add(myL);
+ G3={d,S,cam,sun,TL,lc,myL,dark,chunks:new Map(),room:-2,ents:new Map(),bb:[],cx:null,t0:performance.now(),fps:60,slowT:0,walls:null,doorM:[],chestM:[],torches:[],dyn:new T.Group(),k:lite?.42:.6,GH:0,lite,says:[],shots:[],ps:[],coin:null,loot:null};S.add(G3.dyn);
+ // capa de efectos sobre el piso (trampas, avisos, poderes, charcos…)
+ const GH=Math.min(d.AH,d.path?1500:d.AH+20);G3.GH=GH;const oc=document.createElement('canvas');oc.width=Math.ceil(d.AW*G3.k);oc.height=Math.ceil(GH*G3.k);const og=oc.getContext('2d');
+ const fr=og.fillRect.bind(og);og.fillRect=function(x,y,w,h){if(G3&&G3.pass){const m=this.getTransform();if(m.a===1&&m.d===1&&m.b===0&&m.c===0&&m.e===0&&m.f===0&&x<=0&&y<=0&&w>=oc.width&&h>=oc.height)return}return fr(x,y,w,h)};
+ const otx=new T.CanvasTexture(oc);otx.colorSpace=T.SRGBColorSpace;const om=new T.Mesh(new T.PlaneGeometry(d.AW/G3U,GH/G3U),new T.MeshBasicMaterial({map:otx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));om.rotation.x=-Math.PI/2;om.renderOrder=1;S.add(om);Object.assign(G3,{oc,og,otx,om});
+ // dibujos de los monstruos (un solo lienzo para todos)
+ const ac=document.createElement('canvas');ac.width=lite?512:1024;ac.height=512;const ag=ac.getContext('2d');const atx=new T.CanvasTexture(ac);atx.colorSpace=T.SRGBColorSpace;
+ const amat=new T.MeshLambertMaterial({map:atx,transparent:true,alphaTest:.3,side:T.DoubleSide,emissive:'#ffffff',emissiveMap:atx,emissiveIntensity:(D.dark||D.horror)?.1:.45});Object.assign(G3,{ac,ag,atx,amat});
+ // muros
+ g3Walls(d);
+ // monedas y botín
+ G3.coin=new T.InstancedMesh(new T.CylinderGeometry(.16,.16,.05,14),TM('#ffc94d',{emissive:'#6a4a08'}),120);G3.coin.count=0;G3.coin.frustumCulled=false;S.add(G3.coin);
+ G3.loot=new T.InstancedMesh(new T.BoxGeometry(.26,.26,.26),new T.MeshToonMaterial({color:'#ffffff',gradientMap:M.grad,emissive:'#333'}),80);G3.loot.count=0;G3.loot.frustumCulled=false;S.add(G3.loot);
+ G3.shG=new T.SphereGeometry(1,10,8);G3.shG.__keep=0;
+ return true}
+function g3Walls(d){const T=T3,M=g3Mats(),TM=M.TM,S=G3.S,P=d.path,D=d.D,AW=d.AW,AH=d.AH,WH=1.15;
+ const B=[];const add=(x,y,w,h,hh)=>{if(w<=0||h<=0)return;B.push([x,y,w,h,hh||WH])};
+ add(0,0,30,AH);add(AW-30,0,30,AH);
+ if(P){add(30,0,AW-60,46);add(30,AH-30,AW-60,30);P.walls.forEach(w=>add(w.x,w.y,w.w,w.h,w.pil?WH*1.25:WH))}
+ else{add(30,0,AW/2-90,46);add(AW/2+60,0,AW/2-90,46);add(30,AH-30,AW-60,30)}
+ const wc=new T.Color(D.wall||'#2a2238');const top=wc.clone().lerp(new T.Color('#ffffff'),.22),side=wc.clone().lerp(new T.Color('#a89cc8'),.18);
+ const geo=new T.BoxGeometry(1,1,1);const mat=new T.MeshToonMaterial({color:'#ffffff',gradientMap:M.grad});const im=new T.InstancedMesh(geo,mat,B.length*2);const M4=new T.Matrix4(),C=new T.Color();let n=0;
+ B.forEach(([x,y,w,h,hh],i)=>{M4.makeScale(w/G3U,hh,h/G3U).setPosition(g3X(x+w/2),hh/2,g3Z(y+h/2));im.setMatrixAt(n,M4);im.setColorAt(n++,C.copy(side).multiplyScalar(.92+((i*37)%7)*.02));M4.makeScale(w/G3U+.02,.08,h/G3U+.02).setPosition(g3X(x+w/2),hh+.04,g3Z(y+h/2));im.setMatrixAt(n,M4);im.setColorAt(n++,top)});
+ im.count=n;im.castShadow=true;im.receiveShadow=true;G3.S.add(im);G3.walls=im;
+ // antorchas
+ const tp=P?P.torch.map(t=>[t[0],t[1],t[0]<AW/2?1:-1]):[[60,90,0],[AW-60,90,0],[60,AH-80,0],[AW-60,AH-80,0]];
+ tp.forEach(([x,y,s])=>{const X=g3X(s?(s>0?30:AW-30):x),Z=g3Z(y),g=new T.Group();g.position.set(X,0,Z);S.add(g);
+  if(s){g3Mesh(new T.CylinderGeometry(.05,.08,.5,8),TM('#6b4a3a'),.12*s,1.0,0,0,g).rotation.z=-.5*s}else{g3Mesh(new T.CylinderGeometry(.07,.1,1.1,8),TM('#5a4a3a'),0,.55,0,.06,g);g3Mesh(new T.CylinderGeometry(.22,.12,.18,10),TM('#3a3040'),0,1.15,0,.05,g)}
+  const fl=new T.Mesh(new T.ConeGeometry(.15,.45,8),M.bm(G3.lc));fl.position.set(s?.24*s:0,s?1.38:1.45,0);g.add(fl);
+  const gf={material:{}};
+  if(s){const gw=new T.Mesh(new T.PlaneGeometry(2.6,2.6),M.gm(G3.lc));gw.position.set(.02*s,1.25,0);gw.rotation.y=s>0?Math.PI/2:-Math.PI/2;g.add(gw)}
+  G3.torches.push({x:X+(s?.35*s:0),z:Z,fl,gf})});
+ // puertas y cofres del camino
+ if(P){P.doors.forEach(o=>{const crack=o.k!=='door';const m=g3Mesh(new T.BoxGeometry(o.w/G3U+.06,WH*.95,o.h/G3U),TM(crack?'#7d7488':'#7a5232'),g3X(o.x+o.w/2),WH*.475,g3Z(o.y+o.h/2),.03,S,1);if(!crack){g3Mesh(new T.BoxGeometry(o.w/G3U+.1,.08,o.h/G3U*.9),TM('#ffc94d'),0,.1,0,0,m)}G3.doorM.push([o,m])});
+  P.chests.forEach(o=>{const g=new T.Group();g.position.set(g3X(o.x),0,g3Z(o.y));S.add(g);const big=(o.z|0)>=2;const sc=big?1.25:1;g.scale.setScalar(sc);g3Mesh(new T.BoxGeometry(.6,.38,.42),TM('#8a5a2a'),0,.19,0,.05,g,1);const lid=new T.Group();lid.position.set(0,.38,-.21);g.add(lid);g3Mesh(new T.BoxGeometry(.62,.16,.44),TM('#a06a32'),0,.08,.22,.05,lid);g3Mesh(new T.BoxGeometry(.1,.12,.05),TM('#ffc94d'),0,.02,.45,0,lid);g3Mesh(new T.BoxGeometry(.64,.06,.1),TM('#ffc94d'),0,.2,0,0,g);G3.chestM.push([o,lid,g])})}
+ else{const dm=g3Mesh(new T.BoxGeometry(2,1.05,.3),TM('#5a3e2a'),0,.52,g3Z(30),.03,S,1);const dg=new T.Mesh(new T.PlaneGeometry(4,4),M.gm('#ffd77a'));dg.rotation.x=-Math.PI/2;dg.position.set(0,.04,g3Z(60));S.add(dg);G3.roomDoor=[dm,dg]}}
+// pinta el piso con el mismo dibujo del juego (en pedazos, una sola vez)
+function g3Floor(d,Y0){const T=T3,CH=d.path?600:d.AH;if(!d.path&&G3.room!==d.room){G3.chunks.forEach(m=>{G3.S.remove(m);m.geometry.dispose();m.material.map.dispose();m.material.dispose()});G3.chunks.clear();G3.room=d.room}
+ const a=Math.max(0,Y0-300),b=Math.min(d.AH,Y0+G3.GH+300);for(let y=Math.floor(a/CH)*CH;y<b;y+=CH){if(G3.chunks.has(y))continue;
+  const CHy=Math.min(CH,d.AH-y),s=G3.lite?.55:1,c=document.createElement('canvas');c.width=Math.ceil(d.AW*s);c.height=Math.ceil(CHy*s);const g=c.getContext('2d');const sv=[d.sc,DVH,d.bT];
+  try{d.sc=Math.max(.5,s);DVH=CH-61;d.bT=-99;g.setTransform(s,0,0,s,0,-y*s);g.fillStyle=d.D.wall||'#1a1424';g.fillRect(0,y,d.AW,CHy);dgFloor(g,d,d.D,y||1e-4)}catch(_){}finally{d.sc=sv[0];DVH=sv[1];d.bT=sv[2]}
+  const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=Math.min(8,G3R.capabilities.getMaxAnisotropy());
+  const m=new T.Mesh(new T.PlaneGeometry(d.AW/G3U,CHy/G3U),new T.MeshLambertMaterial({map:tx}));m.rotation.x=-Math.PI/2;m.position.set(0,0,g3Z(y+CHy/2));m.receiveShadow=!G3.lite;G3.S.add(m);G3.chunks.set(y,m)}}
+// dibuja todo lo plano del juego (sin personajes) sobre la capa del piso
+function g3Ground(d,base,Y0){const k=G3.k,og=G3.og;const sv={cv:d.cv,g:d.g,sc:d.sc,ox:d.ox,oy:d.oy,cy:d.cy,dvh:DVH,joy:d.joy,fl:d.flash,nums:d.nums,sh:d.shake,shots:d.shots,ps:d.pshots,drops:d.drops,cmp:d.cmp};
+ const F={monDraw,drawChar,drawOther,cmpDraw,bossSay,dgCam,dgFloor,shotDraw};const hp=[];
+ G3.says=[];monDraw=()=>true;drawChar=()=>{};drawOther=()=>{};cmpDraw=()=>{};bossSay=(g,e)=>{G3.says.push(e)};dgCam=()=>{};dgFloor=()=>{};shotDraw=()=>{};
+ d.en.forEach(e=>{hp.push([e,e.shp]);e.shp=e.max});
+ try{G3.pass=1;og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,G3.oc.width,G3.oc.height);d.cv=G3.oc;d.g=og;d.sc=k;d.ox=0;d.joy=null;d.flash=0;d.nums=[];d.shake=0;d.pshots=[];d.drops=[];
+  if(d.path){d.cy=Y0;d.oy=0}else d.oy=-Y0*k;DVH=G3.GH;base()}
+ finally{G3.pass=0;monDraw=F.monDraw;drawChar=F.drawChar;drawOther=F.drawOther;cmpDraw=F.cmpDraw;bossSay=F.bossSay;dgCam=F.dgCam;dgFloor=F.dgFloor;shotDraw=F.shotDraw;
+  hp.forEach(([e,v])=>{if(v===undefined)delete e.shp;else e.shp=v});d.cv=sv.cv;d.g=sv.g;d.sc=sv.sc;d.ox=sv.ox;d.oy=sv.oy;d.cy=sv.cy;DVH=sv.dvh;d.joy=sv.joy;d.flash=sv.fl;d.nums=sv.nums;d.shake=sv.sh;d.pshots=sv.ps;d.drops=sv.drops;if(d.cmp===null&&sv.cmp)d.cmp=sv.cmp}
+ G3.otx.needsUpdate=true;G3.om.position.set(0,.012,g3Z(Y0+G3.GH/2))}
+// ---------- personajes de pie (dibujo del juego) ----------
+function g3Sprites(d,Y0,list){const T=T3,ag=G3.ag,AWa=G3.ac.width,AHa=G3.ac.height,t=d.t;ag.setTransform(1,0,0,1,0,0);ag.clearRect(0,0,AWa,AHa);
+ const cs=128,cols=AWa/cs,rows=AHa/cs,used=new Uint8Array(cols*rows);const alloc=big=>{const n=big?2:1;for(let r=0;r+n<=rows;r++)for(let c=0;c+n<=cols;c++){let ok=1;for(let i=0;i<n&&ok;i++)for(let j=0;j<n;j++)if(used[(r+i)*cols+c+j]){ok=0;break}if(ok){for(let i=0;i<n;i++)for(let j=0;j<n;j++)used[(r+i)*cols+c+j]=1;return [c*cs,r*cs,n*cs]}}return null};
+ list.sort((a,b)=>(b.big|0)-(a.big|0)||a.dist-b.dist);let n=0;
+ list.forEach(o=>{const cell=alloc(o.big);if(!cell)return;const [cx,cy,sz]=cell,W=o.W,s=sz/W;ag.save();ag.beginPath();ag.rect(cx,cy,sz,sz);ag.clip();ag.setTransform(s,0,0,s,cx+sz/2-o.x*s,cy+sz-(o.y+o.foot)*s);try{o.draw(ag)}catch(_){}ag.restore();
+  let m=G3.bb[n];if(!m){const geo=new T.PlaneGeometry(1,1);geo.translate(0,.5,0);m=new T.Mesh(geo,G3.amat);m.renderOrder=2;G3.S.add(m);G3.bb[n]=m}
+  const uv=m.geometry.attributes.uv,u0=cx/AWa,u1=(cx+sz)/AWa,v0=1-(cy+sz)/AHa,v1=1-cy/AHa;uv.setXY(0,u0,v1);uv.setXY(1,u1,v1);uv.setXY(2,u0,v0);uv.setXY(3,u1,v0);uv.needsUpdate=true;
+  m.visible=true;m.scale.set(W/G3U,W/G3U,1);m.position.set(g3X(o.x),(o.jz||0)/G3U-.02,g3Z(o.y+o.foot)-.01);m.rotation.set(-.42,0,0);o.mesh=m;n++});
+ for(let i=n;i<G3.bb.length;i++)G3.bb[i].visible=false;G3.atx.needsUpdate=true}
+function g3Place(list){const old=G3.spr||[];list.forEach(o=>{const q=old.find(a=>a.e&&a.e===o.e||!a.e&&!o.e&&a.x===o.x&&a.y===o.y);const m=q&&q.mesh;if(!m)return;o.mesh=m;m.position.set(g3X(o.x),(o.jz||0)/G3U-.02,g3Z(o.y+o.foot)-.01)})}
+// ---------- cuadro a cuadro ----------
+function g3Frame(d,base){const T=T3;if(!G3||G3.d!==d){if(!g3Build(d))return false}
+ const R=G3R,cv=R.domElement,cam=G3.cam,p=d.p,t=d.t;
+ // tamaño
+ const rc=d.cv.getBoundingClientRect(),w=Math.max(1,rc.width|0),h=Math.max(1,rc.height|0);if(G3.w!==w||G3.h!==h){G3.w=w;G3.h=h;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:44;cam.updateProjectionMatrix()}
+ if(R.domElement.parentElement!==d.cv.parentElement)d.cv.parentElement.insertBefore(R.domElement,d.cv);R.domElement.style.display='block';
+ dgCam(d); // la cámara del juego sigue mandando (zonas visibles, bichos que despiertan…)
+ const Y0=Math.max(0,Math.min(d.AH-G3.GH,p.y-G3.GH*.68));const _p0=performance.now();g3Floor(d,Y0);G3.fr=(G3.fr|0)+1;const odd=G3.fr&1;if(!odd||G3.Y0==null||Math.abs(Y0-G3.Y0)>40){g3Ground(d,base,Y0);G3.Y0=Y0}const _p1=performance.now();
+ // cámara 3D
+ const z=DGZ[dgZoomI()]||1,px=g3X(p.x),pz=g3Z(p.y);if(G3.cx==null){G3.cx=px;G3.cz=pz}G3.cx+=(px-G3.cx)*.14;G3.cz+=(pz-G3.cz)*.2;const dist=(w<h?13.5:12.5)/z,sk=d.shake?(Math.random()-.5)*d.shake/60:0;
+ const ah=(w<h?3.4:2.8)/z,tz=Math.max(Math.min(4.2,g3Z(d.AH)/2),Math.min(g3Z(d.AH)-3.2,G3.cz-ah));cam.position.set(G3.cx*.85+sk,dist*.84,tz+dist*.5+sk);cam.lookAt(G3.cx*.85,0,tz);
+ G3.sun.position.set(px+3,12,pz+5);G3.myL.position.set(px,2.2,pz+.3);G3.sun.target.position.set(px,0,pz);
+ // antorchas: 2 luces de verdad para las más cercanas, el resto brilla pintado
+ const tq=G3.torches.map(o=>[Math.hypot(o.x-px,o.z-pz),o]).sort((a,b)=>a[0]-b[0]);G3.TL.forEach((L,i)=>{const o=tq[i]&&tq[i][1];if(o){L.visible=true;L.position.set(o.x,1.6,o.z);L.intensity=14*(1+.12*Math.sin(t*9+i*2))}else L.visible=false});
+ G3.torches.forEach((o,i)=>{const f=.85+.15*Math.sin(t*12+i*2);o.fl.scale.set(1,f,1);})
+ // puertas, cofres, puerta del cuarto
+ G3.doorM.forEach(([o,m])=>{m.visible=!o.open});G3.chestM.forEach(([o,lid])=>{lid.rotation.x=o.open?-1.9:0});
+ if(G3.roomDoor){const op=d.doorOpen&&d.room<d.rooms-1;G3.roomDoor[0].visible=!op;G3.roomDoor[1].visible=op;G3.roomDoor[1].material.opacity=.5+.3*Math.sin(t*5)}
+ // tu personaje
+ const wk=d.pb?'ppintura':(d.gt&&d.tool)||rp().weap,L=Object.assign({},S.look,typeof raceL==='function'?raceL():{}),key=JSON.stringify(L)+'|'+wk;
+ if(!G3.me||G3.meK!==key){if(G3.me)G3.S.remove(G3.me.g);G3.me=g3Char(L,wk);G3.meK=key;G3.S.add(G3.me.g)}
+ const me=G3.me,swk=p.swing>0?Math.max(0,p.swing/.18):0;me.g.position.set(px,0,pz);me.g.visible=!(p.inv>0&&Math.floor(t*20)%2);g3Pose(me,t,p.mov,swk,p.face);
+ // monstruos y compañeros
+ const seen=new Set(),spr=[],y0=Y0-80,y1=Y0+G3.GH+60;
+ d.en.forEach(e=>{if(e.y<y0||e.y>y1)return;const E=EN[e.k];if(!E&&!e.pl)return;const bob=Math.sin(e.t*8)*3;
+  if(e.pl){const n=DG.net;spr.push({x:e.x,y:e.y,foot:30,W:150,big:0,dist:Math.abs(e.y-p.y),draw:g=>drawOther(g,Object.assign({},n&&n.o||{},{x:e.x,y:e.y,n:n&&n.oName||'Rival'}),t)});return}
+  const mk=G3MOD[e.k];if(mk&&!G3.lite||mk&&E.boss){let o=G3.ents.get(e);if(!o){const C=G3.bk||(G3.bk={});if(!C[e.k]){const m=mk(e);g3Bake(m.b);C[e.k]={L:m.b.children.map(c=>[c.geometry,c.material]),s:m.s/e.r,h:m.h}}const c=C[e.k],g=new T.Group(),b=new T.Group();g.add(b);c.L.forEach(([ge,ma])=>{const q=new T.Mesh(ge,ma);q.castShadow=ma!==g3Mats().OLM;b.add(q)});o={g,b,s:c.s*e.r,h:c.h};o.g.scale.setScalar(o.s);G3.S.add(o.g);G3.ents.set(e,o)}seen.add(e);
+   const X=g3X(e.x),Z=g3Z(e.y),dx=(e.x-(o.lx??e.x)),dy=(e.y-(o.ly??e.y));o.lx=e.x;o.ly=e.y;if(Math.hypot(dx,dy)>.3)o.f=Math.atan2(dx,dy);else if(o.f==null)o.f=Math.atan2(p.x-e.x,p.y-e.y);
+   o.g.position.set(X,(e.jz||0)/G3U,Z);o.g.rotation.y+=(((o.f-o.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*.25;o.b.position.y=Math.abs(Math.sin(e.t*10))*.05;const hs=e.hit>0?1.12:1;o.b.scale.set(hs,1/hs*1.0,hs);o.top=o.h*o.s+(e.jz||0)/G3U;return}
+  const big=E.boss||e.r>=38,W=e.r*(big?4.6:4.4);e._g3=null;
+  spr.push({x:e.x,y:e.y,foot:e.r*1.05,W,big,jz:e.jz,dist:Math.abs(e.y-p.y),e,draw:g=>{const dn=monDraw(g,e,E,t,bob);if(!dn){g.fillStyle=e.hit>0?'#ffffff':E.col;g.globalAlpha=e.k==='fantasma'?.75:1;g.beginPath();g.ellipse(e.x,e.y+bob,e.r,e.r*(E.erratic?.8:1),0,0,7);g.fill();g.globalAlpha=1;g.fillStyle=E.boss?'#ff3b3b':'#231a2a';const ey=e.y-e.r*.2+bob,ex=e.r*.35,er=Math.max(3,e.r*.13);g.beginPath();g.arc(e.x-ex,ey,er,0,7);g.arc(e.x+ex,ey,er,0,7);g.fill()}}})});
+ G3.ents.forEach((o,e)=>{if(!seen.has(e)){G3.S.remove(o.g);G3.ents.delete(e)}});
+ const c=d.cmp;if(c&&!(c.ko>0)&&c.y>y0&&c.y<y1)spr.push({x:c.x,y:c.y,foot:8,W:110,big:0,dist:0,draw:g=>cmpDraw(g,c.k,c.x,c.y,1.15,t,c.dir,c.atk)});
+ if(d.net&&d.net.mode==='coop'&&d.net.o){const o=d.net.sm&&d.net.sm.x!==undefined?Object.assign({},d.net.o,{x:d.net.sm.x,y:d.net.sm.y}):d.net.o;if(o.y>y0&&o.y<y1)spr.push({x:o.x,y:o.y,foot:30,W:150,big:0,dist:0,draw:g=>drawOther(g,o,t)})}
+ const _p2=performance.now();if(odd||!G3.spr)g3Sprites(d,Y0,spr);else g3Place(spr);G3.spr=spr;const _p3=performance.now();
+ // disparos en 3D (bolitas que brillan)
+ g3Shots(d);g3Drops(d,t);
+ R.render(G3.S,cam);const _p4=performance.now();
+ g3Over(d,w,h);const _p5=performance.now();const PF=G3.pf||(G3.pf=[0,0,0,0,0,0]);PF[0]+=_p1-_p0;PF[1]+=_p2-_p1;PF[2]+=_p3-_p2;PF[3]+=_p4-_p3;PF[4]+=_p5-_p4;PF[5]++;G3.info=[R.info.render.calls,R.info.render.triangles,R.info.memory.textures,R.info.memory.geometries];
+ // ¿va lento? solo se pregunta, nunca se cambia solo
+ const now=performance.now(),dt=now-(G3.lt||now);G3.lt=now;if(dt>0)G3.fps+=(1000/dt-G3.fps)*.04;if(now-G3.t0>6000&&G3.fps<24)G3.slowT+=dt;else G3.slowT=Math.max(0,G3.slowT-dt);if(G3.slowT>7000&&!G3ask)g3Slow();
+ return true}
+function g3Shots(d){const T=T3,M=g3Mats(),L=[];d.shots.forEach(s=>L.push([s.x,s.y,Math.max(6,s.r||9),s.col||'#ff5d5d',.75]));d.pshots.forEach(s=>L.push([s.x,s.y,s.k==='bomba'?12:s.k==='magia'?10:7,s.col||'#ffffff',.95]));
+ while(G3.shots.length<L.length){const m=new T.Mesh(G3.shG,M.bm('#ffffff'));const gl=new T.Mesh(new T.PlaneGeometry(1,1),M.gm('#ffffff'));m.add(gl);gl.scale.setScalar(3.2);G3.S.add(m);G3.shots.push(m)}
+ G3.shots.forEach((m,i)=>{const s=L[i];if(!s){m.visible=false;return}m.visible=true;m.material=M.bm(s[3]);m.children[0].material=M.gm(s[3]);m.position.set(g3X(s[0]),s[4],g3Z(s[1]));m.scale.setScalar(s[2]/G3U);m.children[0].quaternion.copy(G3.cam.quaternion)})}
+function g3Drops(d,t){const T=T3,M4=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),V=new T.Vector3(),SC=new T.Vector3(1,1,1),C=new T.Color();let nc=0,nl=0;
+ d.drops.forEach(o=>{const b=Math.sin(t*6+o.x)*.05;if(o.k==='coin'){if(nc>=120)return;E.set(Math.PI/2,t*3+o.x,0);Q.setFromEuler(E);M4.compose(V.set(g3X(o.x),.28+b,g3Z(o.y)),Q,SC);G3.coin.setMatrixAt(nc++,M4)}
+  else{if(nl>=80)return;const val=(LOOT[o.k]||[0,0])[1];E.set(t*1.3,t*2+o.y,0);Q.setFromEuler(E);M4.compose(V.set(g3X(o.x),.35+b,g3Z(o.y)),Q,SC);G3.loot.setMatrixAt(nl,M4);G3.loot.setColorAt(nl++,C.set(val>=150?'#ffc94d':val>=60?'#b37bff':val>=25?'#59a7ff':'#5fe0b5'))}});
+ G3.coin.count=nc;G3.coin.instanceMatrix.needsUpdate=true;G3.loot.count=nl;G3.loot.instanceMatrix.needsUpdate=true;if(G3.loot.instanceColor)G3.loot.instanceColor.needsUpdate=true}
+// ---------- lo que va encima (vida, números, globos de los jefes, joystick) ----------
+function g3P(x,y,hh){const T=T3,v=(G3.v||(G3.v=new T.Vector3())).set(g3X(x),hh,g3Z(y)).project(G3.cam);return [(v.x+1)/2*G3.d.cv.width,(1-v.y)/2*G3.d.cv.height,v.z]}
+function g3Over(d,w,h){const g=d.g,cw=d.cv.width,ch=d.cv.height,k=cw/w,t=d.t;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);
+ const sc=(x,y,hh)=>{const a=g3P(x,y,hh),b=g3P(x+60,y,hh);return [a,Math.hypot(b[0]-a[0],b[1]-a[1])/60]};
+ // barras de vida
+ const spr=G3.spr||[];d.en.forEach(e=>{const HP=e.shp!==undefined?e.shp:e.hp;if(HP>=e.max||e.pl)return;const E=EN[e.k];if(!E)return;const o=G3.ents.get(e),s=spr.find(q=>q.e===e);let top=o?o.top:s?(s.W*.78)/G3U+(e.jz||0)/G3U:1;const [a,f]=sc(e.x,e.y,top+.12);if(a[2]>1)return;const bw=Math.max(26*k,e.r*2*f),bh=Math.max(5*k,6*f);g.fillStyle='rgba(0,0,0,.55)';g.fillRect(a[0]-bw/2,a[1]-bh,bw,bh);g.fillStyle=E.boss?'#ff5d5d':'#5fe0b5';g.fillRect(a[0]-bw/2,a[1]-bh,bw*Math.max(0,HP/e.max),bh)});
+ // globos de los jefes
+ G3.says.forEach(e=>{const o=G3.ents.get(e),s=spr.find(q=>q.e===e);const top=o?o.top:s?(s.W*.8)/G3U:2;const [a,f]=sc(e.x,e.y,top);if(a[2]>1)return;const ay=Math.max(a[1],95*k+e.r*2.2*f);g.save();g.setTransform(f,0,0,f,a[0]-e.x*f,ay-(e.y-e.r*2.2)*f);try{bossSay(g,e,t)}catch(_){}g.restore()});
+ // números de daño
+ d.nums.forEach(n=>{const [a,f]=sc(n.x,n.y+60,1.1);if(a[2]>1)return;g.globalAlpha=Math.min(1,(1-n.t/.9)*1.6);const pop=n.t<.14?1+(.14-n.t)*(n.cr?6:3.5):1,fs=Math.max(15*k,(typeof n.v==='number'&&n.cr?34:26)*pop*f*1.1);g.font='900 '+fs+'px Poppins';g.textAlign='center';g.lineWidth=Math.max(3,fs*.19);g.strokeStyle='rgba(20,10,30,.9)';const tx=n.cr&&typeof n.v==='number'?n.v+'!':n.v;g.strokeText(tx,a[0],a[1]);g.fillStyle=n.col;g.fillText(tx,a[0],a[1])});g.globalAlpha=1;
+ // nombre del jefe al entrar
+ const D=d.D,boss=!d.path&&!!D.boss&&(D.bossArena||(d.room===d.rooms-1&&!D.field&&!D.tower&&!D.waves));if(boss&&d.bT===undefined)d.bT=d.t;const bt=boss?d.t-d.bT:9;
+ if(boss&&EN[D.boss]&&bt<3){const a=Math.min(1,bt*2)*(bt>2.2?Math.max(0,(3-bt)/.8):1);g.save();g.globalAlpha=a;g.textAlign='center';g.font='900 '+(34*k)+'px Poppins,sans-serif';g.lineWidth=7*k;g.strokeStyle='rgba(0,0,0,.7)';const nm=EN[D.boss].n;g.strokeText(nm,cw/2,ch*.3);g.fillStyle='#ffe14d';g.fillText(nm,cw/2,ch*.3);g.font='800 '+(15*k)+'px Poppins,sans-serif';g.lineWidth=5*k;g.strokeText('👑 JEFE',cw/2,ch*.3-40*k);g.fillStyle='#fff';g.fillText('👑 JEFE',cw/2,ch*.3-40*k);g.restore()}
+ if(d.flash>0){g.fillStyle='rgba(255,255,255,'+d.flash+')';g.fillRect(0,0,cw,ch);d.flash*=.82;if(d.flash<.01)d.flash=0}
+
+ if(d.joy){const r=d.cv.getBoundingClientRect(),q=d.cv.width/r.width,jx=(d.joy.x-r.left)*q,jy=(d.joy.y-r.top)*q;g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(jx,jy,60*q,0,7);g.fill();g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(jx+d.joy.dx*60*q,jy+d.joy.dy*60*q,26*q,0,7);g.fill()}}
+function g3Slow(){G3ask=1;try{open('<span class="tag">🧊 3D</span><h2 style="margin-top:8px">El 3D va lento en tu aparato</h2><p>¿Quieres volver a los gráficos 2D de siempre? Puedes cambiarlo cuando quieras en Más → Pantalla.</p><div class="row"><button class="btn" id="g3-2d">Volver a 2D</button><button class="btn alt" id="g3-k">Seguir en 3D</button></div>');$('#g3-2d').onclick=()=>{g3Set(0);close();toast('Listo: gráficos 2D')};$('#g3-k').onclick=()=>close()}catch(_){}}
+{const _dg3=dgDraw;dgDraw=function(){const d=DG;if(!d||!g3On()||G3bad||!g3Fit(d)){g3Hide();return _dg3.apply(this,arguments)}
+ if(!T3){g3Load();g3Hide();return _dg3.apply(this,arguments)}
+ try{if(g3Frame(d,()=>_dg3.apply(this,arguments))!==false)return}catch(e){console.error('3D',e);G3bad=1;try{toast('El 3D tuvo un problema: sigues en 2D');console.warn(e)}catch(_){}}
+ g3Hide();return _dg3.apply(this,arguments)}}
+// opción en Más → Pantalla
+{const _os3=openScreen;openScreen=function(){_os3.apply(this,arguments);try{const l=document.createElement('label');l.className='rrow';l.style.cssText='grid-template-columns:auto minmax(0,1fr);align-items:center;cursor:pointer;margin-top:6px';l.innerHTML='<input type="checkbox" id="g3-c" '+(g3On()?'checked':'')+' style="width:22px;height:22px"><span>🧊 Mazmorras en 3D (prueba)</span>';const a=$('#lt-c');(a&&a.closest('label')||$('#sc-clean')).after(l);$('#g3-c').onchange=e=>{g3Set(e.target.checked);G3bad=0;if(e.target.checked){g3Load();toast('🧊 3D activado: entra a una mazmorra')}else toast('Gráficos 2D de siempre')}}catch(_){}}}
+try{if(g3On())setTimeout(g3Load,3000)}catch(_){}
+NEWS.unshift(['2026-12-05','🧊 Mazmorras en 3D (prueba)',['Nuevo: puedes ver las mazmorras en 3D. Actívalo en Más → Pantalla → Mazmorras en 3D.','El piso, los muros, las puertas, las antorchas, los cofres, las monedas y los disparos se ven en 3D, y tu personaje es un muñeco 3D con tu look y tu arma.','Los monstruos salen con su mismo dibujo de pie en el mundo 3D; poco a poco tendrán su modelo 3D (ya lo tienen la Rata y la Rata Reina).','Si va lento, el juego solo te pregunta si quieres volver a 2D: nunca cambia solo.']]);
+{const _ge3=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge3(tab,R,lootN);try{if(tab==='inicio')h+=R('🧊','Mazmorras en 3D','En Más → Pantalla puedes activar las mazmorras en 3D. Se juega igual que en 2D (mismos controles, bichos y premios); solo cambia cómo se ve. Si tu celular va lento, quítalo ahí mismo.')}catch(_){}return h}}
