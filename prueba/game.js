@@ -13209,3 +13209,29 @@ Object.assign(OP3,{
 // los planos de fuego se animan: su llama se guarda al clonar
 {const _gp=op3Proto;op3Proto=function(kind){const p=_gp(kind);return p}}
 {const _gt=op3Get;op3Get=function(kind){const o=_gt(kind);if(kind==='fire_on'&&!o.g.userData.fl){const fl=[];o.g.traverse(m=>{if(m.isMesh&&m.geometry&&m.geometry.type==='ConeGeometry')fl.push(m)});o.g.userData.fl=fl}return o}}
+
+/* ================= Valle: cuevas, ruinas y piedras en 3D ================= */
+Object.assign(OP3,{
+ vcave:k=>{[[-1.0,.45,0,.75],[1.0,.45,0,.75],[0,.95,-.2,1.15],[-.55,1.35,-.1,.55],[.6,1.35,-.15,.5]].forEach(([x,y,z,r],i)=>k.rk(r,['#6a6470','#7a7482','#8a8494'][i%3],x,y,z,[1.1,.85,.9],.045));
+  [[-.7,1.75,.25],[.4,1.85,.2],[1.05,1.15,.4]].forEach(p=>k.sp(.3,'#4f8a46',p[0],p[1],p[2],[1.2,.35,.8],.02));k.sp(.62,'#120e1a',0,.42,.42,[1,1.05,.35],0);for(let i=-2;i<=2;i++)k.cn(.07,.25,'#8a8494',i*.22,.96-Math.abs(i)*.08,.45,.02,[Math.PI,0,0],5)},
+ vruin:k=>{for(const s of[-1,1]){k.cy(.22,.25,1.6,'#b8b0c8',.85*s,.8,0,.04,0,10);k.bx(.6,.14,.6,'#a8a0b8',.85*s,1.65,0,.03)}k.cy(.22,.25,.7,'#b8b0c8',-1.6,.35,.4,.04,0,10);k.rk(.25,'#a8a0b8',1.5,.18,.5,0,.03);
+  const a=new T3.Mesh(new T3.TorusGeometry(.85,.14,8,20,Math.PI),g3Mats().TM('#a8a0b8'));a.position.y=1.65;k.__b.add(a);k.sp(.6,'#120e1a',0,.6,0,[1,1.1,.2],0);[[-.85,1.0],[.85,1.2],[0,2.3]].forEach(p=>k.sp(.07,'!#9fffe0',p[0],p[1],.27,0,0))},
+ vgruta:k=>{OP3.vcave(k);[[-1.3,.5,.4,-.4],[1.3,.6,.3,.4],[-.4,1.9,.1,-.2]].forEach(([x,y,z,a])=>k.cn(.14,.7,'!#7fd0ff',x,y,z,.02,[0,0,a],6));const gl=new T3.Mesh(new T3.PlaneGeometry(1.8,1.8),g3Mats().gm('#7fd0ff'));gl.position.set(0,.5,.5);k.__b.add(gl)},
+ vtrono:k=>{[[-1.2,.5,0,.85],[1.2,.5,0,.85],[0,1.1,-.25,1.35],[-.65,1.6,-.1,.6],[.7,1.6,-.15,.55]].forEach(([x,y,z,r],i)=>k.rk(r,['#5a4a6a','#6a5a7e','#7a6a90'][i%3],x,y,z,[1.1,.85,.9],.045));k.sp(.7,'#120e1a',0,.5,.5,[1,1.1,.35],0);
+  [[-1.4,.6,.5,-.3],[1.4,.6,.5,.3],[-.8,2.2,.2,-.2],[.85,2.25,.2,.2]].forEach(([x,y,z,a],i)=>k.cn(.16,.8,i%2?'!#d6b8ff':'!#b37bff',x,y,z,.02,[0,0,a],6));
+  const cr=new T3.Group(),kc=g3Kit(cr);kc.cy(.32,.28,.22,'#ffc94d',0,0,0,.02,0,10);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;kc.cn(.06,.2,'#ffc94d',Math.cos(a)*.26,.18,Math.sin(a)*.26,0)}cr.position.set(0,2.75,.2);k.__b.add(cr);const gl=new T3.Mesh(new T3.PlaneGeometry(2.2,2.2),g3Mats().gm('#b37bff'));gl.position.set(0,.6,.6);k.__b.add(gl)},
+ vlock:k=>{k.bx(1.15,.5,.08,'#2a1e34',0,.5,.62,0);for(const s of[-1,1])k.bx(1.35,.1,.06,'#8a6a40',0,.5,.67,0,[0,0,.36*s])},
+ vtorch:k=>{for(const s of[-1,1]){k.cy(.04,.05,.5,'#5a3a2a',.95*s,.25,.6,.02);k.cn(.09,.25,'!#ff9f1c',.95*s,.6,.6,0)}},
+ vstone:k=>{k.rk(.42,'#8a8a9a',0,.3,0,[1.15,.8,1],.045);k.rk(.22,'#9a9aaa',.35,.15,.12,0,.035)}});
+{const _s=vl3Stub;vl3Stub=function(rec){_s(rec);try{if(!rec.VL)return;try{VROCKS()}catch(_){}rec.VL.cave=VPOI.cave;VPOI.cave=[];rec.VL.vr=VROCKS;VROCKS=()=>[]}catch(_){}}}
+{const _r=vl3Restore;vl3Restore=function(rec){_r(rec);const s=rec.VL;if(!s)return;if(s.cave)VPOI.cave=s.cave;if(s.vr)VROCKS=s.vr}}
+{const _f=vl3Frame;vl3Frame=function(rec,t,fx,fy){_f(rec,t,fx,fy);const s=rec.VL;if(!s||!s.cave)return;const OX=VL.OX,st=wdSt('valle'),ok0=wdOpen(WN('valle'))||st>0;let qo=null;try{const q=curQ();qo=q&&!q.ok&&ARCS[q.a].ch[q.i].obj}catch(_){}
+ s.cave.forEach(p=>{const x=OX+p.x;if(Math.hypot(x-fx,p.y-fy)>1500)return;const op=ok0&&p.z<=st+1,done=st>=p.z;const o=op3Get(['','vcave','vruin','vgruta','vtrono'][p.z]||'vcave');o.g.position.set(gcX(x),0,gcZ(p.y-30));
+  if(!op){const l=op3Get('vlock');l.g.position.copy(o.g.position)}else if(!done){const tc=op3Get('vtorch');tc.g.position.copy(o.g.position)}
+  rec.DL.push([(p.z<4?'🕳️ ':'👑 ')+p.n+(done?' ✅':op?'':' 🔒')+(qo&&qo.w==='valle'&&p.z===st+1?' 📍':''),x,p.y-30,p.z===4?3.3:2.6,13,done?'rgba(40,140,100,.9)':op?'rgba(60,50,90,.92)':'rgba(70,60,90,.9)'])});
+ (s.vr?s.vr():[]).forEach(r=>{const x=OX+r[0];if(Math.hypot(x-fx,r[1]-fy)>1300)return;const o=op3Get('vstone');o.g.position.set(gcX(x),0,gcZ(r[1]));o.g.scale.setScalar(Math.max(.5,Math.min(1.8,(r[2]||20)/26)))})}}
+/* ================= Arena de pintura: se quita (nadie la usaba) ================= */
+{const st=document.createElement('style');st.textContent='[data-g="pinta"]{display:none!important}';document.head.append(st)}
+openPaint=function(){toast('🧹 La Arena de pintura ya no está en la ciudad')};
+pbInvite=async function(){toast('🧹 La Arena de pintura ya no está en la ciudad')};
+{const _si=showInvite;showInvite=function(from,v,r){if(v&&v.g==='pinta'){try{rRemove(r).catch(()=>{})}catch(_){}return}return _si.apply(this,arguments)}}
