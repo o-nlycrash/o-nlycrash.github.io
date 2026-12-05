@@ -11833,7 +11833,12 @@ function vbLeft(){try{return Math.max(0,(x3().bend|0)-Date.now())}catch(_){retur
 function cofreRoll(){const lv=rp().lvl|0,T=CFR.filter(t=>lv>=t[0]).pop()[1],got={};
  for(let i=0;i<3;i++){const[k,n]=T[Math.floor(Math.random()*T.length)];if(LOOT[k])got[k]=(got[k]|0)+n}
  if(lv>=60&&Math.random()<.05&&LOOT.escama)got.escama=(got.escama|0)+1;if(lv>=60&&Math.random()<.01&&LOOT.ojo)got.ojo=(got.ojo|0)+1;
- let ring=-1;if(Math.random()<.25){const x=Math.random();ring=x<.6?1:x<.9?2:3}return{got,ring}}
+ let ring=-1;{const x=Math.random();let a=0;for(const[t,pr] of CFRR){a+=pr;if(x<a){ring=t;break}}}return{got,ring}}
+// anillos del cofre: muy poca probabilidad (Raro 10%, Épico 4%, Legendario 1%, Mítico 0.25%)
+const CFRR=[[4,.0025],[3,.01],[2,.04],[1,.10]];
+function cofreInfo(host){const lv=rp().lvl|0,T=CFR.filter(t=>lv>=t[0]).pop()[1],pc=v=>(v*100).toLocaleString('es-MX',{maximumFractionDigits:2})+'%';const w=document.createElement('div');w.style.cssText='position:absolute;inset:0;z-index:60;background:rgba(10,6,20,.82);display:flex;align-items:center;justify-content:center;padding:16px';
+ w.innerHTML='<div class="sheet" style="max-width:380px;width:100%;max-height:85vh;overflow:auto"><h2 style="margin-top:0">🎁 ¿Qué trae el cofre dorado?</h2><p class="soft" style="font-size:13px">Salen <b>3 premios al azar</b> de esta lista (según tu nivel):</p><div class="rk">'+T.filter(([k])=>LOOT[k]).map(([k,n])=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto"><span>'+LOOT[k][0]+'</span><b>×'+n+'</b></div>').join('')+'</div>'+(lv>=60?'<p class="soft" style="font-size:13px">Extra desde nivel 60: '+(LOOT.escama?LOOT.escama[0]+' (5%)':'')+(LOOT.ojo?' · '+LOOT.ojo[0]+' (1%)':'')+'</p>':'')+'<div class="lbl" style="margin-top:8px">💍 Y a veces un anillo (muy raro)</div><div class="rk">'+CFRR.slice().reverse().map(([t,pr])=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto"><span style="color:'+RGRK[t][1]+';font-weight:800">💍 Anillo '+RGRK[t][0]+'</span><b>'+pc(pr)+'</b></div>').join('')+'</div><p class="soft" style="font-size:12px">Precio: '+cofreCost().toLocaleString('es-MX')+' 🪙. Lo que sale es al azar.</p><button class="btn" style="width:100%">Entendido</button></div>';
+ w.querySelector('.btn').onclick=()=>w.remove();w.onclick=e=>{if(e.target===w)w.remove()};host.appendChild(w)}
 async function cofreOpen(btn){const price=cofreCost();if(S.coins<price){toast('Te faltan '+(price-S.coins).toLocaleString('es-MX')+' monedas');return}
  btn.disabled=true;buy.sp='cofre';const ok=await buy(price,()=>{},'🎁 Cofre dorado del jefe');if(!ok){btn.disabled=false;return}
  const r=cofreRoll(),Lo=Object.assign({},S.loot||{});Object.entries(r.got).forEach(([k,n])=>Lo[k]=(Lo[k]|0)+n);S.loot=Lo;scheduleSave();
@@ -11842,7 +11847,7 @@ async function cofreOpen(btn){const price=cofreCost();if(S.coins<price){toast('T
  btn.outerHTML='<div class="rk" style="margin-top:8px;border:1px solid rgba(255,201,77,.5)"><b>🎁 Cofre dorado</b>'+Object.entries(r.got).map(([k,n])=>'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto"><span>'+LOOT[k][0]+'</span><span>×'+n+'</span></div>').join('')+(r.ring>=0?'<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto"><span>💍 Anillo '+RGRK[r.ring][0]+'</span><span>×1</span></div>':'')+'</div>'}
 {const _erc=endRun;endRun=function(why){const d=DG;const r=_erc.apply(this,arguments);
  try{if(d&&d.state==='end'&&why==='win'&&(d.bossK|0)>0&&!d.D.duel&&!d.D.gather&&!d.pb&&(rp().lvl|0)>=10&&registered){const l=d.ov.querySelector('#er-l');if(l){const b=document.createElement('button');b.className='btn alt';b.style.cssText='width:100%;margin-top:8px;border:1px solid rgba(255,201,77,.6)';
-  b.innerHTML='🎁 Abrir el cofre dorado del jefe · '+cofreCost().toLocaleString('es-MX')+' 🪙';b.onclick=()=>cofreOpen(b);l.after(b)}}}catch(_){}return r}}
+  b.innerHTML='🎁 Abrir el cofre dorado del jefe · '+cofreCost().toLocaleString('es-MX')+' 🪙';b.onclick=()=>cofreOpen(b);const rw=document.createElement('div');rw.className='row';rw.style.cssText='gap:6px;align-items:stretch;margin-top:8px';b.style.marginTop='0';b.style.flex='1';const ib=document.createElement('button');ib.className='btn alt';ib.textContent='ℹ️';ib.title='Qué trae el cofre';ib.style.cssText='width:52px;flex:none;border:1px solid rgba(255,201,77,.6)';ib.onclick=()=>cofreInfo(d.ov);rw.append(b,ib);l.after(rw)}}}catch(_){}return r}}
 // Bendición del Vacío: 1 hora con +10% de daño y +25% de botín (se compra en la Botica)
 {const _mb=mealB;mealB=function(){const o=_mb.apply(this,arguments);try{if(o&&vbOn())o.dmg=(o.dmg||0)+.1}catch(_){}return o}}
 {const _ob=openBotica;openBotica=function(from){const r=_ob.apply(this,arguments);try{const h=document.querySelector('#modal h2');if(!h)return r;const lv=rp().lvl|0,on=vbOn(),c=vbCost(),d=document.createElement('div');d.className='rk';d.style.border='1px solid rgba(179,123,255,.6)';
@@ -12147,7 +12152,7 @@ setTimeout(()=>{try{NEWS.unshift(['2026-12-04','⚖️ Equilibrio de armas, arma
 CFR.length=0;CFR.push([0,[['gema',2],['cristal',3],['p_vida',2],['p_suerte',1],['diamante',1],['piedra_f',1]]],
  [25,[['piedra_f',1],['piedra_f',2],['diamante',2],['gema',3],['nucleo',1],['p_suerte',2]]],
  [60,[['piedra_f',2],['piedra_f',3],['diamante',2],['esencia_x',1],['fragmento',1],['mithril',1],['p_suerte',2]]]);
-{const _cr=cofreRoll;cofreRoll=function(){const r=_cr.apply(this,arguments);try{const X=x3();if(r.ring>=0)X.cfn=0;else{X.cfn=(X.cfn|0)+1;if(X.cfn>=4){const x=Math.random();r.ring=x<.6?1:x<.9?2:3;X.cfn=0}}}catch(_){}return r}}
+// (v272: ya no hay anillo seguro cada 4 cofres; las probabilidades son las que muestra el botón ℹ️)
 setTimeout(()=>{try{NEWS.unshift(['2026-12-04','🎁 Cofre dorado mejorado',['El cofre dorado del jefe ahora trae 🔶 Piedra de forja y diamantes (lo que necesitas para mejorar de +6 a +15), además de gemas, pociones y materiales.','Anillo seguro: si en 3 cofres no te salió anillo, el 4.º trae uno sí o sí (Raro, Épico o Legendario).']])}catch(_){}},35);
 {const _geC=guideExtra;guideExtra=function(tab,R,lootN){let h=_geC(tab,R,lootN);try{if(tab==='inicio'||tab==='monedas'||tab==='armas')h+=R('🔶','Cofre dorado: atajo para mejorar','El cofre dorado del jefe trae Piedra de forja y diamantes para las mejoras +6 a +15. Si en 3 cofres no te sale anillo, el 4.º trae uno seguro.')}catch(_){}return h}}
 
@@ -12230,6 +12235,18 @@ function egHtml(){try{const g=x3();if(!g.eg||g.eg.d!==DAYN())return '';const L=O
 // el texto de la Joyería ya no dice "sin tope"
 NEWS.unshift(['2026-12-05','🪙 Tope de oro más claro',['En 🪙 Monedas de hoy ahora ves cuánto llevas de tu tope diario de oro y de dónde salió tu oro (mazmorras, jefes, ventas, bichos, trabajos…).','Las mascotas que pelean (Lobo guardián, Dragoncito y Fénix) ahora pegan según el daño de tu arma: mientras mejor tu arma, más fuerte tu mascota.']]);
 {const _geV=guideExtra;guideExtra=function(tab,R,lootN){let h=_geV(tab,R,lootN);if(tab==='inicio')h+=R('🪙','Tope de oro del día','Puedes ganar hasta '+DCAP.toLocaleString('es-MX')+' monedas jugando al día. Al llegar, lo demás vale el 20% (hasta 1,500 más) y los premios (pase, logros, misiones) tienen su propia bolsa de 4,000. Todo se reinicia a las 7 pm (hora del Este). En 🪙 Monedas de hoy ves cuánto llevas y de dónde salió.')+R('🐺','Mascotas que pelean','El Lobo guardián muerde (20% de tu golpe), el Dragoncito escupe fuego (24% de tu golpe) y el Fénix lanza fuego (20% de tu golpe) y te revive una vez por mazmorra. Su daño crece con tu arma y nunca baja de lo que pegaban antes.');return h}}
+
+// v272: ver TODAS las razas y subrazas (para comparar antes de cambiar)
+function openRaceAll(){const cur=myRace(),pc2=v=>'+'+Math.round(v*100)+'%';
+ open('<span class="tag">🧬 TODAS LAS RAZAS</span><h2 style="margin-top:8px">Razas y subrazas</h2><p class="soft" style="font-size:12.5px">Cada raza da un bono que crece en 4 etapas (niveles '+RLV.join(', ')+'). Al nivel 35 eliges una de sus 2 subrazas (para siempre) y se activa su habilidad de raza. Cambiar de raza cuesta 5,000 🪙.</p>'
+  +Object.entries(RACES).map(([k,R])=>'<div class="rk" style="border:2px solid '+(k===cur?R.col:'rgba(255,255,255,.12)')+'"><b style="font-size:16px">'+R.ic+' '+R.n+'</b>'+(k===cur?' <span class="soft" style="font-size:12px">(la tuya)</span>':'')
+   +'<div class="soft" style="font-size:12.5px;margin:4px 0">Bono: <b>'+R.bn+'</b> · '+R.b.map((v,i)=>R.st[i]+' '+pc2(v)).join(' → ')+'</div>'
+   +'<div style="font-size:12.5px">🔀 Subrazas (nivel 35): '+Object.values(R.subs).map(v=>'<b style="color:'+v[1]+'">'+v[0]+'</b> '+pc2(v[3])+' '+v[4]).join(' · ')+'</div>'
+   +(RSK[k]?'<div style="font-size:12.5px;margin-top:3px">'+RSK[k][0]+' <b>'+RSK[k][1]+'</b> (nivel 35): '+RSK[k][2]+'</div>':'')+'</div>').join('')
+  +'<button class="btn alt" id="ra-back" style="width:100%">Volver</button>');
+ const b=$('#ra-back');if(b)b.onclick=()=>openRace()}
+{const _orA=openRace;openRace=function(){const r=_orA.apply(this,arguments);try{const ch=$('#rc-ch');if(ch&&!$('#rc-all')){const b=document.createElement('button');b.className='btn alt';b.id='rc-all';b.style.cssText='width:100%;margin-top:6px';b.textContent='📖 Ver todas las razas y subrazas';b.onclick=openRaceAll;ch.before(b)}}catch(_){}return r}}
+{const _geR=guideExtra;guideExtra=function(tab,R,lootN){let h=_geR(tab,R,lootN);if(tab==='inicio')h+=R('📖','Comparar razas y clases','Más → 🧬 Mi raza → «Ver todas las razas y subrazas» muestra el bono de cada raza, sus 2 subrazas y su habilidad. Más → ⚔️ Mi clase muestra todas las clases con su vida, daño y habilidades.');return h}}
 const NF3=true;// solo las peleas van en 3D (dic 2026): todo lo demás se queda como en 2D
 /* ================= Gráficos 3D en mazmorras (versión de prueba) =================
    El mundo (piso, muros, puertas, antorchas, cofres, monedas, disparos) se dibuja en 3D con three.js.
