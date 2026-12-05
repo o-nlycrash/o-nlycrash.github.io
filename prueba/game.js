@@ -12643,7 +12643,7 @@ function gcFrame(base){const T=T3;if(!GC&&!gcBuild())return false;const R=G3R,S=
  // 2) luz según la hora: día soleado, atardecer dorado, noche acogedora
  const Lk=.38+.62*LIGHT,nk=1-Lk,t=gcTime();const day=new T.Color('#bfe3f5'),dusk=new T.Color('#f4b98a'),night=new T.Color('#1a1640');const sky=LIGHT>.85?day:LIGHT>.3?dusk.clone().lerp(day,(LIGHT-.3)/.55):night.clone().lerp(dusk,LIGHT/.3);S.background.copy(sky);S.fog.color.copy(sky);
  GC.bgp.material.color.set(mixC('#2d3a2e','#86b874',Lk));GC.bgp.position.set(gcX(focusX),-.03,gcZ(focusY));
- GC.hemi.intensity=.45+1.05*Lk;GC.hemi.color.set(LIGHT>.3?'#e8f4ff':'#8a90d8');GC.sun.intensity=.15+1.15*LIGHT;GC.sun.color.set(LIGHT>.85?'#fff4e0':LIGHT>.3?'#ffc890':'#9aa8ff');GC.myL.intensity=nk*16;
+ GC.hemi.intensity=1.0+.5*Lk;GC.hemi.color.set(LIGHT>.3?'#e8f4ff':'#b4bcff');GC.sun.intensity=.5+.8*LIGHT;GC.sun.color.set(LIGHT>.85?'#fff4e0':LIGHT>.3?'#ffc890':'#c8d2ff');GC.myL.intensity=nk*22;GC.myL.distance=9;R.toneMappingExposure=1.05+.35*nk;
  GC.sun.position.set(gcX(focusX)+6,14,gcZ(focusY)+4);GC.sun.target.position.set(gcX(focusX),0,gcZ(focusY));GC.myL.position.set(gcX(focusX),2.4,gcZ(focusY));
  // 3) casas y edificios
  const seen=new Set();rec.B.forEach(b=>{let g=GC.bld.get(b);if(!g){g=gcBox({x:b.x,y:b.y,w:b.w,h:b.h,c:b.c,r:b.r,door:b.door[0],win:3,H:Math.max(2.4,Math.min(3.6,b.h/G3U*1.6)),ic:b.ic,n:b.n,roof:'flat'});GC.bld.set(b,g)}seen.add(g)});
@@ -13167,8 +13167,8 @@ const chUI=g=>{try{const c=g&&g.canvas;if(!c||!c.isConnected||!g.drawImage)retur
 
 /* ================= Arreglo: el toque del botón de acción ya no “atraviesa” a la ventana que abre ================= */
 // en algunos celulares, al tocar “Parada del camión” el mismo toque elegía la Isla del Sanatorio en el menú que se abría
-{let actT=0;const a0=document.getElementById('act');if(a0)a0.addEventListener('pointerdown',()=>{actT=performance.now()},true);
- document.addEventListener('click',e=>{try{if(performance.now()-actT<500&&e.target&&e.target.closest&&e.target.closest('#modal')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}}catch(_){}},true)}
+{let dIn=true,dT=0;document.addEventListener('pointerdown',e=>{try{dT=performance.now();dIn=!!(e.target&&e.target.closest&&e.target.closest('#modal'))}catch(_){dIn=true}},true);
+ document.addEventListener('keydown',()=>{dIn=true},true);document.addEventListener('click',e=>{try{if(e.isTrusted&&!dIn&&e.target&&e.target.closest&&e.target.closest('#modal')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}}catch(_){}},true)}
 
 /* ================= Mundos abiertos: cosas del mapa y del Valle con volumen ================= */
 const OP3={
@@ -13235,3 +13235,8 @@ Object.assign(OP3,{
 openPaint=function(){toast('🧹 La Arena de pintura ya no está en la ciudad')};
 pbInvite=async function(){toast('🧹 La Arena de pintura ya no está en la ciudad')};
 {const _si=showInvite;showInvite=function(from,v,r){if(v&&v.g==='pinta'){try{rRemove(r).catch(()=>{})}catch(_){}return}return _si.apply(this,arguments)}}
+
+/* ================= Nombres de los edificios encima, para saber cuál es cuál ================= */
+{const _go4=gdOver;gdOver=function(rec){try{_go4(rec)}catch(_){}try{if(!GC||!GC.bld)return;const c=cx;c.setTransform(DPR,0,0,DPR,0,0);const fx=typeof P!=='undefined'&&mode==='city'?P.x:camO().x,fy=typeof P!=='undefined'&&mode==='city'?P.y:camO().y;const L=[];
+ GC.bld.forEach((g,b)=>{if(!g.visible||!b||!b.n)return;const x=b.x+b.w/2,y=b.y+b.h,d=Math.hypot(x-fx,(b.y+b.h/2)-fy);if(d>900)return;L.push([d,b,g,x,y])});L.sort((a,b)=>a[0]-b[0]);
+ L.slice(0,10).forEach(([d,b,g,x,y])=>{const hh=(g.userData.H||2.6)+.35,a=gcP(x,y-b.h/2,hh),q=gcP(x+60,y-b.h/2,hh);if(a[2]>1||a[1]<40)return;const f=Math.hypot(q[0]-a[0],q[1]-a[1])/60;const s=Math.max(.7,Math.min(1.1,f*1.1));c.save();c.globalAlpha=Math.max(0,Math.min(1,1.25-d/900));c.setTransform(DPR*s,0,0,DPR*s,DPR*a[0],DPR*a[1]);try{label(c,((b.ic||'')+' '+b.n).trim(),0,0,14,'rgba(28,19,40,.88)')}catch(_){}c.restore()})}catch(_){}}}
