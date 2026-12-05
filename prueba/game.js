@@ -4247,6 +4247,8 @@ const WBAL={"daga":9,"bate":17,"espada":18,"nunchaku":9,"hacha":35,"lanza":30,"g
 // recompensas de misiones según tu nivel
 const lvX=x=>Math.round(x*Math.max(1,Math.pow(rp().lvl/5,.9)));
 const lvC=c=>Math.round(c*(1+.05*(rp().lvl-1)));
+// premios dentro de la mazmorra (mini-jefe, bicho dorado, cofre grande/escondido): según el nivel de la MAZMORRA, no el tuyo (así no conviene farmear mazmorras fáciles)
+const dC=c=>{let L=rp().lvl;try{if(DG&&DG.D&&DG.D.lvl)L=Math.min(L,DG.D.lvl|0)}catch(_){}return Math.round(c*(1+.05*(Math.max(1,L)-1)))};
 // Torre infinita: premio la primera vez que llegas a cada piso múltiplo de 10
 function towerMile(fl){try{torneoFloor(fl)}catch(e){}if(fl%10||fl<10)return;const g=PG(),got=g.twc|0;if(fl<=got)return;tpAdd(15,'Torre');g.twc=fl;const n=fl/10;
  const c=earnR(300*n,1),xp=lvX(150+30*n);addXP(xp,1);const L=Object.assign({},S.loot||{}),add=(k,q)=>{L[k]=(L[k]|0)+q};add('gema',n);if(fl>=30){add('esencia_x',Math.min(10,n));add('fragmento',Math.floor(n/3))}if(fl>=50)add('diamante',2);S.loot=L;scheduleSave();coin();
@@ -9530,8 +9532,8 @@ function msgS(t){try{const el=$('#dg-msg');if(el){el.style.fontSize='22px';msg(t
 {const _up=usePot;usePot=function(k,b){const d=DG;if(d&&d.mod&&d.mod[0]==='sinpot'){toast('🚫 Hoy esta mazmorra no deja usar pociones');return}const r=_up.apply(this,arguments);try{if(d)d.potN=(d.potN|0)+1}catch(_){}return r}}
 // ---- 8) racha de combos + recompensas al matar ----
 {const _ke=killEnemy;killEnemy=function(e){const d=DG;const r=_ke.apply(this,arguments);try{if(!d)return r;d.combo=(d.combo|0)+1;d.comboMax=Math.max(d.comboMax|0,d.combo);if(d.combo===10||d.combo===25||d.combo===50)msgS('🔥 ¡Racha x'+d.combo+'!');
- const E=EN[e.k]||{};if(e.mini){d.coins+=lvC(60);d.xp+=(E.xp|0)*4;d.loot.gema=(d.loot.gema|0)+1;d.loot.piedra_f=(d.loot.piedra_f|0)+(Math.random()<.35?1:0);msg('👑 ¡Mini-jefe vencido!')}
- if(e.gold){d.coins+=lvC(45);d.loot.gema=(d.loot.gema|0)+1;msg('✨ ¡Atrapaste al bicho dorado!')}}catch(_){}return r}}
+ const E=EN[e.k]||{};if(e.mini){d.coins+=dC(60);d.xp+=(E.xp|0)*4;d.loot.gema=(d.loot.gema|0)+1;d.loot.piedra_f=(d.loot.piedra_f|0)+(Math.random()<.35?1:0);msg('👑 ¡Mini-jefe vencido!')}
+ if(e.gold){d.coins+=dC(45);d.loot.gema=(d.loot.gema|0)+1;msg('✨ ¡Atrapaste al bicho dorado!')}}catch(_){}return r}}
 // ---- modificadores al crear monstruos + jefe doble ----
 {const _ae3=addEnemy;addEnemy=function(k,x,y,sc,ce){const r=_ae3(k,x,y,sc,ce);try{const d=DG;if(d&&d.mod){const e=d.en[d.en.length-1];if(e&&!e._m){e._m=1;if(d.mod[0]==='rapidos')e.spd*=1.3;if(d.mod[0]==='oro'){e.hp*=1.25;e.max*=1.25}
  if(d.mod[0]==='doble'&&EN[k]&&EN[k].boss&&!d.dbl&&!e.mini){d.dbl=1;setTimeout(()=>{try{if(DG===d&&d.state==='play'){addEnemy(k,Math.min(d.AW-80,x+160),y+40,sc||1);msg('👑👑 ¡Son dos jefes!')}}catch(_){}},1200)}}}}catch(_){}return r}}
@@ -9567,7 +9569,7 @@ const DGEV=['emboscada','dorado','oscuro','derrumbe'];
  // cofre escondido
  if(P.hid&&!P.hid.found&&Math.hypot(P.hid.x-p.x,P.hid.y-p.y)<80){P.hid.found=1;P.chests.push({x:P.hid.x,y:P.hid.y,open:0,z:0,hid:1});msg('🗝️ ¡Un cofre escondido!')}
  // premios extra de los cofres especiales
- P.chests.forEach(c=>{if(c.open&&(c.big||c.hid)&&!c.paid){c.paid=1;d.coins+=lvC(c.big?120:80);const L=d.loot;L.gema=(L.gema|0)+1;if(c.big)L.piedra_f=(L.piedra_f|0)+1;if(c.hid&&Math.random()<.5)L.diamante=(L.diamante|0)+1;msg(c.big?'💰 ¡Cofre grande!':'🗝️ ¡Botín escondido!')}})}catch(_){}return r}}
+ P.chests.forEach(c=>{if(c.open&&(c.big||c.hid)&&!c.paid){c.paid=1;d.coins+=dC(c.big?120:80);const L=d.loot;L.gema=(L.gema|0)+1;if(c.big)L.piedra_f=(L.piedra_f|0)+1;if(c.hid&&Math.random()<.5)L.diamante=(L.diamante|0)+1;msg(c.big?'💰 ¡Cofre grande!':'🗝️ ¡Botín escondido!')}})}catch(_){}return r}}
 // ---- 6) jefes con 2 fases + cosas que pasan cada frame ----
 {const _du=dgUpdate;dgUpdate=function(dt){const r=_du.apply(this,arguments);try{const d=DG;if(!d||d.state!=='play')return r;const p=d.p,D=d.D;
  if(!D.duel&&!D.pb){d.en.forEach(e=>{const E=EN[e.k];if(!E||!E.boss||e.p2||e.hp>e.max*.5)return;e.p2=1;e.spd*=1.25;e.dmg*=1.2;if(dgSolo()){for(let i=0;i<2;i++){const kk=(D.en&&D.en.length)?D.en[i%D.en.length]:null;if(kk&&EN[kk]&&!EN[kk].boss)addEnemy(kk,Math.max(60,Math.min(d.AW-60,e.x+(i?120:-120))),e.y+60,1,0)}}d.rockT=2.5;msg('💢 ¡'+E.n+' entra en FASE 2!');d.shake=10})
