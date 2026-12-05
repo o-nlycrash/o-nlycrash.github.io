@@ -12635,7 +12635,7 @@ function gcBake(C,base,SV,mOn,i,j){const T=T3,S=C.S,k=C.k,CH=C.CH,pad=C.pad,wx=(
  let o=C.m.get(id);if(C.decal){const tc=C.tc||(C.tc=document.createElement('canvas'));tc.width=tc.height=40;const tg=tc.getContext('2d',{willReadFrequently:true});tg.clearRect(0,0,40,40);tg.drawImage(sc,0,0,40,40);const d=tg.getImageData(0,0,40,40).data;let any=false;for(let q=3;q<d.length;q+=4)if(d[q]>6){any=true;break}
   if(!any){if(o&&o.mesh){GC.S.remove(o.mesh);o.mesh.material.map.dispose();o.mesh.material.dispose()}C.m.set(id,{mesh:null,on:true,t:performance.now()});return}if(o&&!o.mesh){C.m.delete(id);o=null}}const tx=new T.CanvasTexture(sc);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=Math.min(8,G3R.capabilities.getMaxAnisotropy());tx.offset.set(pad/S,pad/S);tx.repeat.set((S-2*pad)/S,(S-2*pad)/S);
  G3R.initTexture(tx);tx.image=C.dot;// ya está en la tarjeta de video: se suelta el dibujo para no gastar memoria
- if(!o){const mesh=new T.Mesh(C.geo,new T.MeshLambertMaterial(C.decal?{map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}:{map:tx}));mesh.rotation.x=-Math.PI/2;mesh.receiveShadow=!LITE();mesh.position.set(gcX(wx),C.decal?.066:0,gcZ(wy));mesh.renderOrder=C.decal?0:-2;GC.S.add(mesh);o={mesh,on:true};C.m.set(id,o)}else{const old=o.mesh.material.map;o.mesh.material.map=tx;o.mesh.material.needsUpdate=true;old.dispose()}
+ if(!o){const mesh=new T.Mesh(C.geo,new T.MeshLambertMaterial(C.decal?{map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}:{map:tx}));mesh.rotation.x=-Math.PI/2;mesh.receiveShadow=!LITE();mesh.position.set(gcX(wx),C.decal?.125:0,gcZ(wy));mesh.renderOrder=C.decal?0:-2;GC.S.add(mesh);o={mesh,on:true};C.m.set(id,o)}else{const old=o.mesh.material.map;o.mesh.material.map=tx;o.mesh.material.needsUpdate=true;old.dispose()}
  o.t=performance.now()}
 function gcFloorDrop(C,id){const o=C.m.get(id);if(!o)return;if(!o.mesh){C.m.delete(id);return}GC.S.remove(o.mesh);o.mesh.material.map.dispose();o.mesh.material.dispose();C.m.delete(id)}
 function gcFloor(base,SV,mOn,gcx,gcy,fx,fy,Wg,Hg,port,zi,lite,decal){const T=T3;let C=GC.ck;
@@ -12730,7 +12730,7 @@ rec.B.forEach(b=>{let g=GC.bld.get(b);if(!g){g=gcBox({x:b.x,y:b.y,w:b.w,h:b.h,c:
  if(city&&M.classList.contains('on'))GC.ch.forEach(q=>{if(!q.me&&(q.c.g.visible||(q.lo&&q.lo.visible))&&q.x!=null&&Math.hypot(q.x-P.x,q.y-P.y)<170){q.c.g.rotation.y=Math.atan2(Math.cos(Math.atan2(P.y-q.y,P.x-q.x)),Math.sin(Math.atan2(P.y-q.y,P.x-q.x)))}});
  try{mk3Frame(rec,t,nk)}catch(e){console.error('3D marcas',e)}try{lamp3Frame(t,nk,focusX,focusY,Wg,Hg,gcx,gcy)}catch(e){console.error('3D faroles',e)}try{say3Frame(rec)}catch(e){console.error('3D globos',e)}
  // 4) cámara
- const z=1/vf,dist=(port?15:13.5)*vf;S.fog.near=dist*1.9;S.fog.far=dist*3.8;if(C3.far!==dist*6){C3.far=dist*6;C3.updateProjectionMatrix()}if(GC.cx==null){GC.cx=px;GC.cz=pz}GC.cx+=(px-GC.cx)*.12;GC.cz+=(pz-GC.cz)*.12;const tk=M.classList.contains('on')&&city?.62:1;GC.zm=(GC.zm??1)+(tk-(GC.zm??1))*.06;const dd=dist*GC.zm;C3.position.set(GC.cx,dd*.9,GC.cz+dd*.42);C3.lookAt(GC.cx,0,GC.cz-(port?2.6:2.2)/z*GC.zm);
+ const z=1/vf,dist=(port?15:13.5)*vf;S.fog.near=dist*1.9;S.fog.far=dist*3.8;if(C3.far!==dist*6||C3.near!==1){C3.far=dist*6;C3.near=1;C3.updateProjectionMatrix()}if(GC.cx==null){GC.cx=px;GC.cz=pz}GC.cx+=(px-GC.cx)*.12;GC.cz+=(pz-GC.cz)*.12;const tk=M.classList.contains('on')&&city?.62:1;GC.zm=(GC.zm??1)+(tk-(GC.zm??1))*.06;const dd=dist*GC.zm;C3.position.set(GC.cx,dd*.9,GC.cz+dd*.42);C3.lookAt(GC.cx,0,GC.cz-(port?2.6:2.2)/z*GC.zm);
  nc3Render(R,S,C3,focusX,focusY,vf);
  // 5) lo de encima: nombres, letreros, globos, flechas y joystick
  gcOver(rec,city);try{gdOver(rec)}catch(_){}try{nt3Over(rec)}catch(e){console.error('3D nombres',e)}
@@ -12751,7 +12751,7 @@ function lamp3Frame(t,nk,fx,fy,Wg,Hg,gcx,gcy){const T=T3,S=GC.S,city=mode==='cit
   glow.renderOrder=-1;[pole,head,cap,glow].forEach(m=>{m.count=0;m.frustumCulled=false;S.add(m)});pole.castShadow=true;GC.lp3={pole,head,cap,glow}}
  const L=GC.lp3;let n=0;if(city){const Lm=-BS*RING,R=CORE+BS*RING,x0=gcx-Wg*.62,x1=gcx+Wg*.62,y0=gcy-Hg*.62,y1=gcy+Hg*.62,M4=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),SC=new T.Vector3(1,1,1),Qf=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2);
   for(let lx=Math.ceil(x0/250)*250;lx<=x1&&n<160;lx+=250)for(let ly=Math.ceil(y0/250)*250;ly<=y1&&n<160;ly+=250){if(!(lx%BS===0||ly%BS===0)||lx<Lm||lx>R||ly<Lm||ly>R)continue;const px=lx+(lx%BS===0?(lx===1000?62:46):0),py=ly+(ly%BS===0&&lx%BS!==0?46:0),X=gcX(px),Z=gcZ(py);
-   M4.compose(V.set(X,.95,Z),Q.identity(),SC.set(1,1,1));L.pole.setMatrixAt(n,M4);M4.compose(V.set(X,1.95,Z),Q,SC);L.head.setMatrixAt(n,M4);M4.compose(V.set(X,2.2,Z),Q,SC);L.cap.setMatrixAt(n,M4);M4.compose(V.set(X,.02,Z),Qf,SC.set(1.6,1.6,1));L.glow.setMatrixAt(n,M4);n++}}
+   M4.compose(V.set(X,.95,Z),Q.identity(),SC.set(1,1,1));L.pole.setMatrixAt(n,M4);M4.compose(V.set(X,1.95,Z),Q,SC);L.head.setMatrixAt(n,M4);M4.compose(V.set(X,2.2,Z),Q,SC);L.cap.setMatrixAt(n,M4);M4.compose(V.set(X,.135,Z),Qf,SC.set(1.6,1.6,1));L.glow.setMatrixAt(n,M4);n++}}
  [L.pole,L.head,L.cap,L.glow].forEach(m=>{m.count=n;m.instanceMatrix.needsUpdate=true});L.head.material.emissiveIntensity=.35+nk*2.6;L.glow.material.opacity=nk*.55;L.glow.visible=nk>.05}
 function say3Frame(rec){const T=T3,S=GC.S;GC.sy=GC.sy||[];GC.syc=GC.syc||new Map();let n=0;const now=Date.now();
  (rec.Y||[]).slice(0,8).forEach(([x,y,u])=>{const s=SAY[u];if(!s)return;const a=(now-s.t)/1000;if(a>6)return;const key=u+'|'+s.t+'|'+s.m;let it=GC.syc.get(key);
@@ -13397,24 +13397,24 @@ function nc3Floor(){const T=T3,M=g3Mats(),grp=new T.Group(),U=G3U,L=-BS*RING,R=C
  parts.push([nc3Flat(new T.PlaneGeometry((R-L+160)/U,(R-L+160)/U),X((L+R)/2),0,Z((L+R)/2)),'#8d8798']);
  // manzanas: banqueta (un poco alta) + el pasto/piso del barrio encima
  for(let a=0;a<lines.length-1;a++)for(let b=0;b<lines.length-1;b++){const x0=lines[a]+hwOf(lines[a]),x1=lines[a+1]-hwOf(lines[a+1]),y0=lines[b]+hwOf(lines[b]),y1=lines[b+1]-hwOf(lines[b+1]);if(x1<=x0||y1<=y0)continue;
-  const cxm=(x0+x1)/2,cym=(y0+y1)/2,w=(x1-x0)/U,d=(y1-y0)/U;parts.push([nc3Box(w,.03,d,X(cxm),.015,Z(cym)),'#d8d2e2']);parts.push([nc3Box(w-.36,.012,d-.36,X(cxm),.036,Z(cym)),zoneCol(cxm,cym)])}
+  const cxm=(x0+x1)/2,cym=(y0+y1)/2,w=(x1-x0)/U,d=(y1-y0)/U;parts.push([nc3Box(w,.03,d,X(cxm),.015,Z(cym)),'#d8d2e2']);parts.push([nc3Box(w-.36,.02,d-.36,X(cxm),.04,Z(cym)),zoneCol(cxm,cym)])}
  // la orilla de afuera de la ciudad: pasto
  // plaza central: glorieta de asfalto + anillo de piedra
- parts.push([nc3Flat(new T.CircleGeometry(150/U,56),X(CX),.045,Z(CY)),'#8d8798']);parts.push([nc3Flat(new T.CircleGeometry(70/U,48),X(CX),.05,Z(CY)),'#d4ccdf']);parts.push([nc3Flat(new T.RingGeometry(66/U,70/U,48),X(CX),.052,Z(CY)),'#b9b0c8']);
+ parts.push([nc3Flat(new T.CircleGeometry(150/U,56),X(CX),.06,Z(CY)),'#8d8798']);parts.push([nc3Flat(new T.CircleGeometry(70/U,48),X(CX),.072,Z(CY)),'#d4ccdf']);parts.push([nc3Flat(new T.RingGeometry(66/U,70/U,48),X(CX),.082,Z(CY)),'#b9b0c8']);
  // líneas del centro de las avenidas principales (punteadas) y cebras junto a la plaza
- const dash=(x,y,vert)=>parts.push([nc3Flat(new T.PlaneGeometry(vert?4/U:22/U,vert?22/U:4/U),X(x),.047,Z(y)),'#efe2bf']);
+ const dash=(x,y,vert)=>parts.push([nc3Flat(new T.PlaneGeometry(vert?4/U:22/U,vert?22/U:4/U),X(x),.012,Z(y)),'#efe2bf']);
  for(let y=L;y<=R;y+=40){if(Math.abs(y-CY)<160)continue;dash(CX,y+11,1)}for(let x=L;x<=R;x+=40){if(Math.abs(x-CX)<160)continue;dash(x+11,CY,0)}
- [[0,-1],[0,1],[-1,0],[1,0]].forEach(([dx,dy])=>{for(let i=-4;i<=4;i++){const along=170,x=CX+dx*along+(dy?0:0)+(dx?0:i*11),y=CY+dy*along+(dx?i*11:0);parts.push([nc3Flat(new T.PlaneGeometry(dx?16/U:6/U,dx?6/U:16/U),X(x),.048,Z(y)),'#f4f0f8'])}});
+ [[0,-1],[0,1],[-1,0],[1,0]].forEach(([dx,dy])=>{for(let i=-4;i<=4;i++){const along=170,x=CX+dx*along+(dy?0:0)+(dx?0:i*11),y=CY+dy*along+(dx?i*11:0);parts.push([nc3Flat(new T.PlaneGeometry(dx?16/U:6/U,dx?6/U:16/U),X(x),.012,Z(y)),'#f4f0f8'])}});
  // parques: pasto un poco más alto, con orilla
  PARKS.forEach(p=>{const x0=p[0]+12,y0=p[1]+12,w=p[2]-24,h=p[3]-24,sh=new T.Shape(),r=26;sh.moveTo(x0+r,y0);sh.lineTo(x0+w-r,y0);sh.quadraticCurveTo(x0+w,y0,x0+w,y0+r);sh.lineTo(x0+w,y0+h-r);sh.quadraticCurveTo(x0+w,y0+h,x0+w-r,y0+h);sh.lineTo(x0+r,y0+h);sh.quadraticCurveTo(x0,y0+h,x0,y0+h-r);sh.lineTo(x0,y0+r);sh.quadraticCurveTo(x0,y0,x0+r,y0);
-  const g=new T.ExtrudeGeometry(sh,{depth:.06*U,bevelEnabled:false,curveSegments:6});g.scale(1/U,1/U,1/U);g.rotateX(Math.PI/2);g.translate(-CX/U,.075,-CY/U);parts.push([g,'#7cc46c'])});
+  const g=new T.ExtrudeGeometry(sh,{depth:.06*U,bevelEnabled:false,curveSegments:6});g.scale(1/U,1/U,1/U);g.rotateX(Math.PI/2);g.translate(-CX/U,.1,-CY/U);parts.push([g,'#7cc46c'])});
  // lago: orilla de arena + agua
- const sand=new T.CircleGeometry(1,64);sand.scale((LAKE.rx+22)/U,(LAKE.ry+22)/U,1);parts.push([nc3Flat(sand,X(LAKE.x),.05,Z(LAKE.y)),'#ead7a4']);
+ const sand=new T.CircleGeometry(1,64);sand.scale((LAKE.rx+22)/U,(LAKE.ry+22)/U,1);parts.push([nc3Flat(sand,X(LAKE.x),.065,Z(LAKE.y)),'#ead7a4']);
  const floor=new T.Mesh(nc3Geo(parts),new T.MeshLambertMaterial({vertexColors:true}));floor.receiveShadow=!LITE();floor.renderOrder=-3;grp.add(floor);
  // agua con olitas que se mueven
  const rc=document.createElement('canvas');rc.width=rc.height=256;const q=rc.getContext('2d');q.fillStyle='#ffffff';q.fillRect(0,0,256,256);for(let i=0;i<90;i++){const x=(i*73)%256,y=(i*151)%256,r=6+(i*13)%22;q.fillStyle='rgba(170,215,255,'+(.25+(i%5)*.08)+')';q.beginPath();q.ellipse(x,y,r*1.8,r*.45,0,0,7);q.fill();q.beginPath();q.ellipse(x-256,y,r*1.8,r*.45,0,0,7);q.fill()}
  const rt=new T.CanvasTexture(rc);rt.wrapS=rt.wrapT=T.RepeatWrapping;rt.repeat.set(3,2);rt.colorSpace=T.SRGBColorSpace;
- const wg=new T.CircleGeometry(1,64);wg.scale(LAKE.rx/U,LAKE.ry/U,1);const water=new T.Mesh(nc3Flat(wg,X(LAKE.x),.062,Z(LAKE.y)),new T.MeshStandardMaterial({color:'#5fb4ee',map:rt,roughness:.18,metalness:.1,transparent:true,opacity:.95}));water.receiveShadow=true;grp.add(water);
+ const wg=new T.CircleGeometry(1,64);wg.scale(LAKE.rx/U,LAKE.ry/U,1);const water=new T.Mesh(nc3Flat(wg,X(LAKE.x),.085,Z(LAKE.y)),new T.MeshStandardMaterial({color:'#5fb4ee',map:rt,roughness:.18,metalness:.1,transparent:true,opacity:.95}));water.receiveShadow=true;grp.add(water);
  // muelle de madera con postes
  const pl=[];const [px,py,pw,ph]=PIER;pl.push([nc3Box(pw/U,.08,ph/U,X(px+pw/2),.16,Z(py+ph/2)),'#9a6e4c']);for(let y=py+6;y<py+ph;y+=14)pl.push([nc3Box(pw/U+.02,.02,.05,X(px+pw/2),.205,Z(y)),'#7a5236']);
  [[px,py+ph],[px+pw,py+ph],[px,py+ph*.55],[px+pw,py+ph*.55]].forEach(([x,y])=>pl.push([nc3Box(.08,.35,.08,X(x),.1,Z(y)),'#6b4630']));
@@ -13422,11 +13422,11 @@ function nc3Floor(){const T=T3,M=g3Mats(),grp=new T.Group(),U=G3U,L=-BS*RING,R=C
  // pasto con volumen en los parques
  const blades=[];PARKS.forEach(p=>{for(let i=0;i<900;i++){const x=p[0]+24+((i*97.13)%1)*0+((i*0.6180339)%1)*(p[2]-48),y=p[1]+24+((i*0.7548776)%1)*(p[3]-48);blades.push([x,y,i])}});
  const bg=new T.ConeGeometry(.035,.2,3);bg.translate(0,.1,0);const bm=new T.InstancedMesh(bg,new T.MeshLambertMaterial({color:'#ffffff'}),blades.length);const M4=new T.Matrix4(),Qt=new T.Quaternion(),V=new T.Vector3(),S3=new T.Vector3(),Cc=new T.Color(),E=new T.Euler();
- blades.forEach(([x,y,i],j)=>{const s=.7+((i*37)%10)/14;E.set(((i*13)%10-5)*.04,(i%7)*.9,((i*7)%10-5)*.04);Qt.setFromEuler(E);M4.compose(V.set(X(x),.1,Z(y)),Qt,S3.set(s,s,s));bm.setMatrixAt(j,M4);bm.setColorAt(j,Cc.set(['#5aa85a','#6dbb63','#4e9c55','#82c96f'][i%4]))});
+ blades.forEach(([x,y,i],j)=>{const s=.7+((i*37)%10)/14;E.set(((i*13)%10-5)*.04,(i%7)*.9,((i*7)%10-5)*.04);Qt.setFromEuler(E);M4.compose(V.set(X(x),.11,Z(y)),Qt,S3.set(s,s,s));bm.setMatrixAt(j,M4);bm.setColorAt(j,Cc.set(['#5aa85a','#6dbb63','#4e9c55','#82c96f'][i%4]))});
  bm.instanceMatrix.needsUpdate=true;bm.frustumCulled=false;grp.add(bm);
  // nombres de los barrios pintados en el piso, nítidos
  BAR.forEach((b,i)=>{const q2=[3,1,2,0].indexOf(i),x=q2%2?CX+500:CX-500,y=q2<2?CY-470:CY+500,K=6,txt=b.n.toUpperCase(),c=document.createElement('canvas'),g=c.getContext('2d');g.font='800 '+(26*K)+'px Poppins,sans-serif';const w=Math.ceil(g.measureText(txt).width)+8*K;c.width=w;c.height=40*K;g.font='800 '+(26*K)+'px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=b.c;g.fillText(txt,w/2,c.height/2);
-  const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;const m=new T.Mesh(nc3Flat(new T.PlaneGeometry(w/K/U,40/U),X(x),.044,Z(y-9)),new T.MeshLambertMaterial({map:tx,transparent:true,opacity:.55,depthWrite:false}));m.renderOrder=-1;grp.add(m)});
+  const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;const m=new T.Mesh(nc3Flat(new T.PlaneGeometry(w/K/U,40/U),X(x),.062,Z(y-9)),new T.MeshLambertMaterial({map:tx,transparent:true,opacity:.55,depthWrite:false}));m.renderOrder=-1;grp.add(m)});
  return {grp,water,rt}}
 // --- edificios y casas: todo junto en pocas piezas; el que te tapa se vuelve "de rejilla" para verte ---
 function nc3HideMat(m){const c=m.clone();c.__nc=1;c.userData.u={uH0:{value:-1},uH1:{value:-1}};c.onBeforeCompile=sh=>{Object.assign(sh.uniforms,c.userData.u);sh.vertexShader='attribute float bid;\nvarying float vBid;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBid=bid;');
@@ -13459,12 +13459,12 @@ function nc3Frame(seen,nk,city,t){const T=T3;let N=GC.nc||(GC.nc={});
 function nc3Hide(){const N=GC&&GC.nc;if(!N)return;if(N.floor)N.floor.grp.visible=false;if(N.bld)N.bld.grp.visible=false}
 // --- sombras: lo que no se mueve proyecta sombra (se recalcula de vez en cuando); la gente, una sombrita suave debajo ---
 function nc3Render(R,S,C3,fx,fy,vf){const sm=R.shadowMap,T=T3;if(sm.enabled){const now=performance.now(),k=GC.shK,hb=Math.round(9+7*vf);const cam=GC.sun.shadow.camera;if(cam.right!==hb){Object.assign(cam,{left:-hb,right:hb,top:hb,bottom:-hb});cam.updateProjectionMatrix();GC.shK=null}
-  const moved=!GC.shK||Math.hypot(fx-GC.shK.x,fy-GC.shK.y)>hb*G3U*.35||now-GC.shK.t>4000||Math.abs(LIGHT-GC.shK.l)>.02;
-  if(moved){GC.shK={x:fx,y:fy,t:now,l:LIGHT};GC.sun.position.set(gcX(fx)+6,14,gcZ(fy)+4);GC.sun.target.position.set(gcX(fx),0,gcZ(fy));GC.sun.target.updateMatrixWorld()}sm.autoUpdate=false;sm.needsUpdate=moved}
+  const moved=!GC.shK||Math.hypot(fx-GC.shK.x,fy-GC.shK.y)>hb*G3U*.35||now-GC.shK.t>30000||Math.abs(LIGHT-GC.shK.l)>.03;
+  if(moved){GC.shK={x:fx,y:fy,t:now,l:LIGHT};const ms=GC.sun.shadow.mapSize.x||1024,tx=2*hb/ms*4,sx=Math.round(gcX(fx)/tx)*tx,sz=Math.round(gcZ(fy)/tx)*tx;GC.sun.position.set(sx+6,14,sz+4);GC.sun.target.position.set(sx,0,sz);GC.sun.target.updateMatrixWorld()}sm.autoUpdate=false;sm.needsUpdate=moved}
  nc3Blobs();try{R.render(S,C3)}finally{sm.autoUpdate=true}}
 function nc3Blobs(){const T=T3;if(!GC.blob){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(20,10,40,.5)');gr.addColorStop(.6,'rgba(20,10,40,.22)');gr.addColorStop(1,'rgba(20,10,40,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);
   const tx=new T.CanvasTexture(c);const ge=new T.PlaneGeometry(1,1);ge.rotateX(-Math.PI/2);GC.blob=new T.InstancedMesh(ge,new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}),96);GC.blob.frustumCulled=false;GC.blob.renderOrder=1;GC.S.add(GC.blob)}
- const B=GC.blob,M4=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),SC=new T.Vector3();let n=0;const add=(x,z,s)=>{if(n>=96)return;M4.compose(V.set(x,.07,z),Q,SC.set(s,1,s*.8));B.setMatrixAt(n++,M4)};
+ const B=GC.blob,M4=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),SC=new T.Vector3();let n=0;const add=(x,z,s)=>{if(n>=96)return;M4.compose(V.set(x,.145,z),Q,SC.set(s,1,s*.8));B.setMatrixAt(n++,M4)};
  GC.ch.forEach(q=>{const g=q.lo&&q.lo.visible?q.lo:q.c.g;if(g.visible){add(g.position.x,g.position.z,.95*g.scale.x/.77);if(!q.ns){q.ns=1;g.traverse(m=>{m.castShadow=false})}}});(GC.mon||[]).forEach(o=>{if(o.g.visible){add(o.g.position.x,o.g.position.z,Math.max(.6,o.g.scale.x*1.1));if(!o.ns){o.ns=1;o.g.traverse(m=>{m.castShadow=false})}}});
  B.count=n;B.instanceMatrix.needsUpdate=true}
 
