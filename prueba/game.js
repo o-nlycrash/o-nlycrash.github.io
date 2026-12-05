@@ -13240,3 +13240,31 @@ pbInvite=async function(){toast('🧹 La Arena de pintura ya no está en la ciud
 {const _go4=gdOver;gdOver=function(rec){try{_go4(rec)}catch(_){}try{if(!GC||!GC.bld)return;const c=cx;c.setTransform(DPR,0,0,DPR,0,0);const fx=typeof P!=='undefined'&&mode==='city'?P.x:camO().x,fy=typeof P!=='undefined'&&mode==='city'?P.y:camO().y;const L=[];
  GC.bld.forEach((g,b)=>{if(!g.visible||!b||!b.n)return;const x=b.x+b.w/2,y=b.y+b.h,d=Math.hypot(x-fx,(b.y+b.h/2)-fy);if(d>900)return;L.push([d,b,g,x,y])});L.sort((a,b)=>a[0]-b[0]);
  L.slice(0,10).forEach(([d,b,g,x,y])=>{const hh=(g.userData.H||2.6)+.35,a=gcP(x,y-b.h/2,hh),q=gcP(x+60,y-b.h/2,hh);if(a[2]>1||a[1]<40)return;const f=Math.hypot(q[0]-a[0],q[1]-a[1])/60;const s=Math.max(.7,Math.min(1.1,f*1.1));c.save();c.globalAlpha=Math.max(0,Math.min(1,1.25-d/900));c.setTransform(DPR*s,0,0,DPR*s,DPR*a[0],DPR*a[1]);try{label(c,((b.ic||'')+' '+b.n).trim(),0,0,14,'rgba(28,19,40,.88)')}catch(_){}c.restore()})}catch(_){}}}
+
+/* ================= Mazmorras tipo camino: adornos y trampas con volumen ================= */
+const PD3={
+ tomb:k=>{k.bx(.46,.62,.14,'#8a8fa0',0,.31,0,.04);k.cy(.23,.23,.14,'#8a8fa0',0,.62,0,.04,[Math.PI/2,0,0],16);k.bx(.07,.3,.02,'#3a3a48',0,.45,.08,0);k.bx(.22,.07,.02,'#3a3a48',0,.5,.08,0);k.bx(.6,.05,.42,'#4a5a3a',0,.025,.22,0)},
+ mina:k=>{[[0,.4,0,.13,.8,0],[.16,.25,.06,.09,.5,-.4],[-.15,.22,.04,.08,.45,.45]].forEach(([x,y,z,r,h,a])=>k.cn(r,h,'!#78dcff',x,y,z,.02,[0,0,a],6))},
+ boveda:k=>{for(let i=0;i<6;i++){const a=i*1.1;k.cy(.13,.13,.04,'#e0a830',Math.cos(a)*.15*(i%3),.03+Math.floor(i/3)*.05,Math.sin(a)*.12,.02,[(i%2)*.3,0,0],14)}k.sp(.06,'!#fff0b4',.05,.2,.05,0,0)},
+ reed:k=>{k.sp(.3,'#4f9a52',0,.03,0,[1,.15,.6],0);for(let i=-1;i<=1;i++){k.cy(.025,.03,.75,'#3c7832',i*.12,.37,0,.01,[0,0,i*.18]);k.cp(.04,.12,'#7a4a2a',i*.12+i*.07,.75,0,0)}},
+ ice:k=>{[[0,.35,0,.12,.7,0],[.14,.22,.05,.08,.42,-.4],[-.12,.2,.02,.07,.38,.4]].forEach(([x,y,z,r,h,a])=>k.cn(r,h,'!#dcf5ff',x,y,z,.02,[0,0,a],5))},
+ orb:k=>{k.sp(.16,'!#d6b8ff',0,.9,0,0,0);const gl=new T3.Mesh(new T3.PlaneGeometry(1.1,1.1),g3Mats().gm('#b37bff'));gl.position.set(0,.9,.02);k.__b.add(gl)},
+ dart:k=>{k.bx(.42,.5,.46,'#5a4a3a',0,.25,0,.04);k.cy(.08,.08,.05,'#111',0,.28,.24,0,[Math.PI/2,0,0],10)},
+ lpost:k=>{k.bx(.24,.75,.24,'#3a3445',0,.37,0,.04);k.sp(.07,'!#ff3a50',0,.6,.13,0,0)}};
+function pd3Get(kind){const T=T3;if(!G3.pdP)G3.pdP={};if(!G3.pdI)G3.pdI={};let pr=G3.pdP[kind];if(!pr){const g=new T.Group(),b=new T.Group();g.add(b);const k=g3Kit(b);k.__b=b;PD3[kind](k);g3Bake(b);pr=G3.pdP[kind]=g}
+ const L=G3.pdI[kind]||(G3.pdI[kind]=[]);let o=L.find(q=>!q.u);if(!o){o={g:pr.clone(),u:0};o.g.traverse(m=>{if(m.isMesh)m.castShadow=true});G3.S.add(o.g);L.push(o)}o.u=1;o.g.visible=true;return o}
+const PD3TH=new Set(['tomb','mina','boveda','reed','ice','orb']);
+function pd3Frame(d,t){const P=d.path;if(!P||!G3)return;if(G3.pdI)Object.values(G3.pdI).forEach(L=>L.forEach(o=>o.u=0));const T=T3,M=g3Mats(),y0=d.p.y-1100,y1=d.p.y+700;
+ if(PD3TH.has(P.th))(P.deco||[]).forEach(o=>{if(o.y<y0||o.y>y1)return;const q=pd3Get(P.th);q.g.position.set(g3X(o.x),P.th==='orb'?Math.sin(t*1.5+(o.r||0)*9)*.12:0,g3Z(o.y));q.g.rotation.y=((o.x*13)%628)/100*(P.th==='tomb'?.05:1)});
+ // trampas: pinchos que salen, lanzadardos y postes del láser
+ G3.spk=G3.spk||new Map();(P.traps||[]).forEach(tr=>{if(tr.y+(tr.h||40)<y0||tr.y>y1)return;
+  if(tr.k==='spike'){let m=G3.spk.get(tr);if(!m){const pts=[];for(let x=tr.x+10;x<tr.x+tr.w;x+=22)for(let y=tr.y+12;y<tr.y+tr.h;y+=20)pts.push([x,y]);m=new T.InstancedMesh(new T.ConeGeometry(.09,.42,6),M.TM('#d8dde6'),pts.length);const M4=new T.Matrix4();pts.forEach(([x,y],i)=>{M4.makeTranslation(g3X(x),.21,g3Z(y));m.setMatrixAt(i,M4)});m.castShadow=true;G3.S.add(m);G3.spk.set(tr,m)}
+   const want=tr.on?1:0;m.userData.k=(m.userData.k||0)+(want-(m.userData.k||0))*.45;m.visible=m.userData.k>.03;m.scale.y=Math.max(.01,m.userData.k);m.position.y=0}
+  else if(tr.k==='dart'){const q=pd3Get('dart');q.g.position.set(g3X(tr.x),0,g3Z(tr.y));q.g.rotation.y=tr.dir>0?Math.PI/2:-Math.PI/2}
+  else if(tr.k==='laser'){const a=pd3Get('lpost'),b=pd3Get('lpost');a.g.position.set(g3X(tr.x+3),0,g3Z(tr.y+5));b.g.position.set(g3X(tr.x+tr.w-3),0,g3Z(tr.y+5));
+   let bm=G3.lb&&G3.lb.get(tr);if(!G3.lb)G3.lb=new Map();if(!bm){bm=new T.Mesh(new T.BoxGeometry(1,.06,.06),new T.MeshBasicMaterial({color:'#ff2a44'}));G3.S.add(bm);G3.lb.set(tr,bm)}bm.visible=!!tr.on;bm.scale.x=tr.w/G3U;bm.position.set(g3X(tr.x+tr.w/2),.55,g3Z(tr.y+5))}});
+ if(G3.pdI)Object.values(G3.pdI).forEach(L=>L.forEach(o=>{if(!o.u)o.g.visible=false}))}
+{const _gg5=g3Ground;g3Ground=function(d,base,Y0,up){const P=d&&d.path;let dc=null;if(P&&PD3TH.has(P.th)){dc=P.deco;P.deco=[]}try{return _gg5.apply(this,arguments)}finally{if(dc)P.deco=dc}}}
+{const _gd6=g3Drops;g3Drops=function(d,t){_gd6.apply(this,arguments);try{if(d&&d.path)pd3Frame(d,t)}catch(e){console.error('3D camino',e)}}}
+/* ================= Menos memoria: el caché de dibujos ya no crece sin límite (el iPhone recargaba el juego) ================= */
+setInterval(()=>{try{if(typeof SPR==='undefined')return;let px=0;SPR.forEach(c=>{px+=c.width*c.height});const LIM=16e6;if(px<=LIM)return;for(const [k,c] of SPR){if(px<=LIM*.8)break;px-=c.width*c.height;c.width=c.height=0;SPR.delete(k)}}catch(_){}},1500);
