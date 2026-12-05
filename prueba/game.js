@@ -12153,16 +12153,18 @@ CFR.length=0;CFR.push([0,[['gema',2],['cristal',3],['p_vida',2],['p_suerte',1],[
  [25,[['piedra_f',1],['piedra_f',2],['diamante',2],['gema',3],['nucleo',1],['p_suerte',2]]],
  [60,[['piedra_f',2],['piedra_f',3],['diamante',2],['esencia_x',1],['fragmento',1],['mithril',1],['p_suerte',2]]]);
 // (v272: ya no hay anillo seguro cada 4 cofres; las probabilidades son las que muestra el botón ℹ️)
-setTimeout(()=>{try{NEWS.unshift(['2026-12-04','🎁 Cofre dorado mejorado',['El cofre dorado del jefe ahora trae 🔶 Piedra de forja y diamantes (lo que necesitas para mejorar de +6 a +15), además de gemas, pociones y materiales.','Anillo seguro: si en 3 cofres no te salió anillo, el 4.º trae uno sí o sí (Raro, Épico o Legendario).']])}catch(_){}},35);
-{const _geC=guideExtra;guideExtra=function(tab,R,lootN){let h=_geC(tab,R,lootN);try{if(tab==='inicio'||tab==='monedas'||tab==='armas')h+=R('🔶','Cofre dorado: atajo para mejorar','El cofre dorado del jefe trae Piedra de forja y diamantes para las mejoras +6 a +15. Si en 3 cofres no te sale anillo, el 4.º trae uno seguro.')}catch(_){}return h}}
+setTimeout(()=>{try{NEWS.unshift(['2026-12-04','🎁 Cofre dorado mejorado',['El cofre dorado del jefe ahora trae 🔶 Piedra de forja y diamantes (lo que necesitas para mejorar de +6 a +15), además de gemas, pociones y materiales.','Anillos: el cofre puede traer un anillo Raro, Épico, Legendario o Mítico (muy poca probabilidad). Toca ℹ️ junto al cofre para ver todo lo que trae.']])}catch(_){}},35);
+{const _geC=guideExtra;guideExtra=function(tab,R,lootN){let h=_geC(tab,R,lootN);try{if(tab==='inicio'||tab==='monedas'||tab==='armas')h+=R('🔶','Cofre dorado: atajo para mejorar','El cofre dorado del jefe trae Piedra de forja y diamantes para las mejoras +6 a +15. También puede traer anillos (de Raro a Mítico, muy poca probabilidad); toca ℹ️ para ver todo.')}catch(_){}return h}}
 
 setTimeout(()=>{try{NEWS.unshift(['2026-12-04','🎨 Siempre en alta calidad',['El juego ya no baja la calidad de imagen solo.','Si tu celular va lento, te preguntamos si quieres activar el 🐢 modo ligero (lo puedes cambiar cuando quieras en Más → Pantalla).']])}catch(_){}},40);
 
 /* v266: jefes — furia, el Vacío cierra la arena, castigo a quien pelea muy lejos y "romper guardia" para quien pelea de cerca */
 const VZB={start:30,dur:30,rmin:210,tick:.5,pct:.05,fury:40,far:250,lead:.5,gFill:.045,gStun:2,gBonus:.5,closeDR:.3};
 function bossFightOnB(d){if(!d||!d.D||d.D.duel||d.D.pb||d.D.gather)return null;return d.en.find(e=>e.hp>0&&EN[e.k]&&EN[e.k].boss)||null}
-function vzRB(d){if(d.vz0==null)return null;const t=d.t-d.vz0-VZB.start;if(t<0)return null;const R0=Math.hypot(d.AW,d.AH)/2;return Math.max(VZB.rmin,R0-(R0-VZB.rmin)*Math.min(1,t/VZB.dur))}
-function vzOutB(x,y){const d=DG;const R=d&&vzRB(d);if(!R)return false;return Math.hypot(x-d.AW/2,y-d.AH/2)>R-18}
+function vzRB(d){if(d.vz0==null)return null;const t=d.t-d.vz0-VZB.start;if(t<0)return null;const R0=vzR0(d);return Math.max(VZB.rmin,R0-(R0-VZB.rmin)*Math.min(1,t/VZB.dur))}
+function vzOutB(x,y){const d=DG;const R=d&&vzRB(d);if(!R)return false;const c=vzC(d);return Math.hypot(x-c.x,y-c.y)>R-18}
+function vzC(d){return d.vzc||{x:d.AW/2,y:d.AH/2}}
+function vzR0(d){const c=vzC(d);return Math.min(Math.hypot(d.AW,d.AH)/2,Math.max(Math.hypot(c.x,c.y),Math.hypot(d.AW-c.x,c.y),Math.hypot(c.x,d.AH-c.y),Math.hypot(d.AW-c.x,d.AH-c.y),VZB.rmin+200),900)}
 // 1) furia y 3) castigo a distancia (solo quien manda al jefe: el jugador solo o el líder del grupo)
 {const _bt6=bossTick;bossTick=function(e,E,dt,TG,dist){const d=DG;let r;
  try{if(e._t0==null)e._t0=d.t;if(!e.fury&&e.hp>0&&(e.ph2||d.t-e._t0>=VZB.fury)){e.fury=1;e.dmg*=1.2;d.shake=Math.max(d.shake||0,14);try{msg('🔥 ¡'+(E.n||'El jefe')+' entra en FURIA! Más rápido y pega más fuerte')}catch(_){}for(let i=0;i<14;i++)d.fx.push({x:e.x,y:e.y-20,vx:Math.cos(i*.45)*240,vy:Math.sin(i*.45)*240,t:0,col:'#ff7b2a'})}
@@ -12185,10 +12187,10 @@ function vzOutB(x,y){const d=DG;const R=d&&vzRB(d);if(!R)return false;return Mat
 // 5) de cerca con arma cuerpo a cuerpo: el jefe no te apunta bien y recibes 30% menos de su daño
 {const _hp6=hurtPlayer;hurtPlayer=function(v){try{const d=DG,p=d&&d.p,b=bossFightOnB(d);if(b&&p){const w=WEAP[rp().weap]||{};if(w[6]!=='r'&&Math.hypot(p.x-b.x,p.y-b.y)<b.r+((d.st&&d.st.range)||60)+60)v*=1-VZB.closeDR}}catch(_){}return _hp6.call(this,v)}}
 // 2) el Vacío cierra la arena (cada jugador lo lleva en su propia pantalla)
-{const _du6=dgUpdate;dgUpdate=function(dt){const r=_du6.apply(this,arguments);const d=DG;try{if(!d||d.state!=='play')return r;const b=bossFightOnB(d);if(!b){d.vz0=null;return r}if(d.vz0==null){d.vz0=d.t;d.vzW=0}
+{const _du6=dgUpdate;dgUpdate=function(dt){const r=_du6.apply(this,arguments);const d=DG;try{if(!d||d.state!=='play')return r;const b=bossFightOnB(d);if(!b){d.vz0=null;return r}if(d.vz0==null){d.vz0=d.t;d.vzW=0;d.vzc=d.path?{x:(b.x+d.p.x)/2,y:(b.y+d.p.y)/2}:null}
   const el=d.t-d.vz0;if(!d.vzW&&el>=VZB.start-5){d.vzW=1;try{msg('🌀 ¡El Vacío empieza a cerrar la arena!')}catch(_){}}
   const p=d.p;if(p&&p.hp>0&&vzOutB(p.x,p.y)){d.vzT=(d.vzT||0)+dt;if(d.vzT>=VZB.tick){d.vzT=0;const v=p.max*VZB.pct;p.hp-=v;dmgNum(p.x,p.y-60,v,'#b37bff');d.shake=Math.max(d.shake||0,6);if(p.hp<=0){if(!compRevive()){p.hp=0;endRun('dead')}}}}else d.vzT=0}catch(_){}return r}}
-{const _td6=bossTelDraw;bossTelDraw=function(g,fl){const r=_td6.apply(this,arguments);try{const d=DG;if(fl||!d)return r;const R=vzRB(d);if(!R)return r;const cx=d.AW/2,cy=d.AH/2;
+{const _td6=bossTelDraw;bossTelDraw=function(g,fl){const r=_td6.apply(this,arguments);try{const d=DG;if(fl||!d)return r;const R=vzRB(d);if(!R)return r;const cx=vzC(d).x,cy=vzC(d).y;
   g.save();g.beginPath();g.rect(-50,-50,d.AW+100,d.AH+100);g.arc(cx,cy,R,0,Math.PI*2,true);g.fillStyle='rgba(55,15,90,.55)';g.fill('evenodd');
   g.strokeStyle='rgba(179,123,255,'+(.6+.3*Math.sin(d.t*6))+')';g.lineWidth=5;g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.stroke();g.restore()}catch(_){}return r}}
 setTimeout(()=>{try{NEWS.unshift(['2026-12-05','👑 Jefes más listos',['Furia: a la mitad de su vida o a los 40 segundos, el jefe se enfurece (más rápido y pega más fuerte).','El Vacío cierra la arena: desde los 30 segundos la arena se hace chica poco a poco; fuera del círculo pierdes vida.','Si peleas muy lejos, el jefe ataca más seguido y apunta hacia donde corres.','Romper guardia: pegarle de cerca lo marea un momento y recibe +50% de daño mientras está mareado.']])}catch(_){}},45);
@@ -12247,6 +12249,62 @@ function openRaceAll(){const cur=myRace(),pc2=v=>'+'+Math.round(v*100)+'%';
  const b=$('#ra-back');if(b)b.onclick=()=>openRace()}
 {const _orA=openRace;openRace=function(){const r=_orA.apply(this,arguments);try{const ch=$('#rc-ch');if(ch&&!$('#rc-all')){const b=document.createElement('button');b.className='btn alt';b.id='rc-all';b.style.cssText='width:100%;margin-top:6px';b.textContent='📖 Ver todas las razas y subrazas';b.onclick=openRaceAll;ch.before(b)}}catch(_){}return r}}
 {const _geR=guideExtra;guideExtra=function(tab,R,lootN){let h=_geR(tab,R,lootN);if(tab==='inicio')h+=R('📖','Comparar razas y clases','Más → 🧬 Mi raza → «Ver todas las razas y subrazas» muestra el bono de cada raza, sus 2 subrazas y su habilidad. Más → ⚔️ Mi clase muestra todas las clases con su vida, daño y habilidades.');return h}}
+
+/* ================= Arreglo: el toque del botón de acción ya no “atraviesa” a la ventana que abre ================= */
+// en algunos celulares, al tocar “Parada del camión” el mismo toque elegía la Isla del Sanatorio en el menú que se abría
+{let dIn=true,dT=0;document.addEventListener('pointerdown',e=>{try{dT=performance.now();dIn=!!(e.target&&e.target.closest&&e.target.closest('#modal'))}catch(_){dIn=true}},true);
+ document.addEventListener('keydown',()=>{dIn=true},true);document.addEventListener('click',e=>{try{if(e.isTrusted&&!dIn&&e.target&&e.target.closest&&e.target.closest('#modal')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}}catch(_){}},true)}
+
+/* v274: el bono del día solo cuenta mientras llevas menos de 10,000 🪙 ganadas hoy (ayuda al que juega poco) */
+const BONO_MAX=10000;
+{const _bd=bonoDia;bonoDia=function(d,coins){try{if(eco3()&&coins&&!d.D.duel&&!d.D.gather&&!d.pb&&!d.D.tower&&!d.D.field){dayRoll();const g=S.cearn||0;if(g>=BONO_MAX){const X=x3();if(!X.bdm||X.bdm!==DAYN()){X.bdm=DAYN();setTimeout(()=>{try{toast('🌅 El bono del día ×2 es solo hasta tus primeras 10,000 🪙 del día')}catch(_){}},1400)}return coins}
+  const r=_bd.apply(this,arguments);if(r>coins&&g+r>BONO_MAX)return coins+Math.max(0,Math.min(r-coins,BONO_MAX-g));return r}}catch(_){}return _bd.apply(this,arguments)}}
+function bonoInfo(){const X=x3(),n=X.bd===DAYN()?(X.bn|0):0,g=S.cearn||0;
+ open('<span class="tag">🌅 BONO DEL DÍA</span><h2 style="margin-top:8px">¿Cómo funciona?</h2>'
+  +'<p>Tus <b>primeras '+BONO_N+' mazmorras ganadas</b> de cada día pagan el <b>doble de monedas</b>.</p>'
+  +'<p>El bono solo cuenta mientras lleves <b>menos de '+BONO_MAX.toLocaleString('es-MX')+' 🪙</b> ganadas jugando ese día. Es para que quien juega un rato también avance rápido.</p>'
+  +'<p class="soft" style="font-size:13px">No cuentan duelos, torre, recolectar ni peleas de bichos. Se renueva cada día.</p>'
+  +'<div class="rk"><b>Hoy:</b> '+Math.min(n,BONO_N)+'/'+BONO_N+' bonos usados · llevas '+Math.min(g,99999999).toLocaleString('es-MX')+' 🪙 ganadas'+(g>=BONO_MAX?' <span style="color:var(--coral)">(ya pasaste el límite del bono)</span>':n>=BONO_N?' (mañana se renueva)':'')+'</div>'
+  +'<button class="btn" id="bo-ok" style="width:100%;margin-top:8px">Entendido</button>');const b=$('#bo-ok');if(b)b.onclick=()=>{try{openCoinsToday()}catch(_){close()}}}
+{const _oct=openCoinsToday;openCoinsToday=function(){const r=_oct.apply(this,arguments);try{if(eco3()&&!$('#bo-i')){const X=x3(),n=X.bd===DAYN()?(X.bn|0):0,g=S.cearn||0,on=g<BONO_MAX&&n<BONO_N;const el=document.createElement('div');el.className='rk';el.style.cssText='display:flex;align-items:center;gap:8px;margin-top:8px';
+  el.innerHTML='<span style="flex:1;font-size:13px">🌅 <b>Bono del día:</b> '+Math.min(n,BONO_N)+'/'+BONO_N+' · '+(on?'activo (×2 en tus próximas mazmorras)':g>=BONO_MAX?'ya pasaste las 10,000 🪙':'usado, mañana se renueva')+'</span><button class="btn alt" id="bo-i" style="padding:4px 12px;min-width:0" title="Qué es el bono del día">ℹ️</button>';
+  const x=SH.querySelector('.btn:last-of-type');if(x&&x.parentNode===SH)SH.insertBefore(el,x);else SH.appendChild(el);$('#bo-i').onclick=bonoInfo}}catch(_){}return r}}
+{const _geBo=guideExtra;guideExtra=function(tab,R,lootN){let h=_geBo(tab,R,lootN);try{if(tab==='inicio'||tab==='monedas')h+=R('🌅','Bono del día','Tus primeras 3 mazmorras ganadas del día pagan el doble, solo mientras lleves menos de 10,000 🪙 ganadas ese día. Toca 🪙 → ℹ️ para ver cuántos te quedan.')}catch(_){}return h}}
+setTimeout(()=>{try{NEWS.unshift(['2026-12-05','🌅 Bono del día más justo',['El bono ×2 de tus primeras 3 mazmorras ahora cuenta solo hasta tus primeras 10,000 🪙 del día.','Toca tus monedas → ℹ️ para ver cómo va tu bono.']])}catch(_){}},55);
+
+/* v274 (prueba): jefes de nivel alto — bombardeo en área, FURIA TOTAL y piso que se rompe */
+const EBX={l1:40,l2:60,bomb1:7,bomb2:6.2,bombF:4.5,bombN:5,bombNF:7,bombGap:.45,bombDm:.7,ftHp:.25,ftCd:.45,ftDm:1.15,crk:9,crkWarn:1.3,crkLife:7,crkR:70,crkPct:.04,crkMax:6,vzStart:20,vzMin2:190};
+function eliteT(d){try{if(!d||!d.D||d.D.duel||d.D.pb||d.D.gather||d.D.tower||d.D.field)return 0;const L=d.D.lvl|0;return L>=EBX.l2?2:L>=EBX.l1?1:0}catch(_){return 0}}
+function eliteBoss(e){return !!(e&&EN[e.k]&&EN[e.k].boss&&!/_m$|_mp$/.test(e.k))}
+// la arena se cierra antes en jefes altos y más chica en los de nivel 60+
+{const _vz=vzRB;vzRB=function(d){const T=eliteT(d);if(!T||d.vz0==null)return _vz.apply(this,arguments);const t=d.t-d.vz0-EBX.vzStart;if(t<0)return null;const R0=vzR0(d),rm=T>=2?EBX.vzMin2:VZB.rmin;return Math.max(rm,R0-(R0-rm)*Math.min(1,t/VZB.dur))}}
+{const _btE=bossTick;bossTick=function(e,E,dt,TG,dist){const r=_btE.apply(this,arguments);try{const d=DG,T=eliteT(d),B=e.bk;if(!T||!B||B.net||!eliteBoss(e)||e.hp<=0||d.state!=='play')return r;const p=d.p;
+  if(e._e0==null){e._e0=d.t;e._eb=d.t+8;e._ec=d.t+15;setTimeout(()=>{try{if(DG===d)msg(T>=2?'☠️ Jefe legendario: esquiva las zonas rojas y cuidado con el piso':'☠️ Jefe de élite: esquiva las zonas rojas')}catch(_){}},2200)}
+  // FURIA TOTAL: con poca vida encadena ataques
+  if(!e.ft&&e.hp<e.max*EBX.ftHp){e.ft=1;e.dmg*=EBX.ftDm;d.shake=Math.max(d.shake||0,20);d.flash=.4;try{msg('☠️ ¡FURIA TOTAL! Ataca sin parar')}catch(_){}for(let i=0;i<20;i++)d.fx.push({x:e.x,y:e.y-20,vx:Math.cos(i*.31)*300,vy:Math.sin(i*.31)*300,t:0,col:'#ff2a2a'});snd(60,.5,'sawtooth',.06)}
+  if(e.ft&&B.st==='walk'&&B.cd>EBX.ftCd)B.cd=EBX.ftCd;
+  // bombardeo: zonas rojas que siguen tus pasos
+  if(d.t>=e._eb&&!(e.bst>0)){const ft=!!e.ft;e._eb=d.t+(ft?EBX.bombF:T>=2?EBX.bomb2:EBX.bomb1);const n=ft?EBX.bombNF:EBX.bombN,col='#ff3b3b';
+   for(let i=0;i<n;i++)(d.bev=d.bev||[]).push({k:'fn',at:d.t+i*EBX.bombGap,fn:()=>{const D2=DG;if(D2!==d||e.hp<=0||d.state!=='play')return;const q=bombTgt(d);(d.bev=d.bev||[]).push({k:'drop',x:q.x,y:q.y,t0:d.t,at:d.t+1.0,dmg:e.dmg*EBX.bombDm,th:B.th,col})}});
+   try{if(!e._ebm){e._ebm=1;msg('🎯 ¡Bombardeo! No te quedes quieto')}}catch(_){}}
+  // piso que se rompe (nivel 60+)
+  if(T>=2&&d.t>=e._ec){e._ec=d.t+EBX.crk*(e.ft?.7:1);d.bpl=(d.bpl||[]).filter(c=>c.end>d.t);const k=Math.min(3,EBX.crkMax-d.bpl.length);
+   for(let i=0;i<k;i++){const q=i===0?{x:p.x,y:p.y}:{x:80+Math.random()*(d.AW-160),y:110+Math.random()*(d.AH-180)};if(d.path&&typeof pathHitR==='function'&&pathHitR(q.x,q.y,20))continue;d.bpl.push({x:q.x,y:q.y,r:EBX.crkR,t0:d.t,on:d.t+EBX.crkWarn,end:d.t+EBX.crkWarn+EBX.crkLife,dmg:p.max*EBX.crkPct})}
+   if(!e._ecm){e._ecm=1;try{msg('💥 ¡El piso se rompe! No pises las grietas')}catch(_){}}}
+ }catch(_){}return r}}
+function bombTgt(d){const p=d.p;let L=[p];try{const n=d.net;if(n&&n.mode==='coop'&&n.role==='h'&&typeof coopMates==='function')L=L.concat(coopMates().filter(o=>o&&o.x!=null))}catch(_){}const q=L[Math.floor(Math.random()*L.length)];return{x:q.x,y:q.y}}
+// daño del piso roto (el líder lo aplica a todos; el compañero solo lo ve)
+{const _duE=dgUpdate;dgUpdate=function(dt){const r=_duE.apply(this,arguments);const d=DG;try{if(!d||d.state!=='play'||!d.bpl||!d.bpl.length)return r;if(!bossFightOnB(d)){d.bpl=[];return r}d.bpl=d.bpl.filter(c=>c.end>d.t);
+  const n=d.net;if(n&&n.role&&n.role!=='h')return r;d.bplT=(d.bplT||0)+dt;if(d.bplT<.5)return r;d.bplT=0;
+  d.bpl.forEach(c=>{if(d.t<c.on)return;bossHurtAt(q=>Math.hypot(q.x-c.x,q.y-c.y)<c.r,c.dmg,'pl'+Math.round(c.x)+'_'+Math.round(c.y))})}catch(_){}return r}}
+{const _tdE=bossTelDraw;bossTelDraw=function(g,fl){const r=_tdE.apply(this,arguments);try{const d=DG;if(!fl||!d||!d.bpl||!d.bpl.length)return r;const t=d.t;
+  d.bpl.forEach(c=>{if(t<c.on){const k=Math.min(1,(t-c.t0)/(c.on-c.t0));g.strokeStyle='rgba(40,10,10,'+(.4+.5*k)+')';g.lineWidth=3;g.beginPath();for(let i=0;i<8;i++){const a=i*.785+c.x*.01;g.moveTo(c.x,c.y);g.lineTo(c.x+Math.cos(a)*c.r*.55*k,c.y+Math.sin(a)*c.r*.4*k);g.lineTo(c.x+Math.cos(a+.25)*c.r*k,c.y+Math.sin(a+.25)*c.r*.7*k)}g.stroke();g.fillStyle='rgba(255,120,40,'+(.08+.22*k)+')';g.beginPath();g.ellipse(c.x,c.y,c.r,c.r*.7,0,0,7);g.fill()}
+   else{const fade=Math.min(1,(c.end-t)/.6),pu=.75+.25*Math.sin(t*7+c.x);g.globalAlpha=fade;g.fillStyle='#1a0a08';g.beginPath();g.ellipse(c.x,c.y,c.r,c.r*.7,0,0,7);g.fill();g.fillStyle='rgba(255,'+Math.round(90+60*pu)+',30,.85)';g.beginPath();g.ellipse(c.x,c.y,c.r*.78,c.r*.52,0,0,7);g.fill();g.strokeStyle='#ff5a1f';g.lineWidth=3;g.beginPath();g.ellipse(c.x,c.y,c.r,c.r*.7,0,0,7);g.stroke();g.globalAlpha=1}})}catch(_){}return r}}
+// en grupo: el líder manda las grietas y el compañero las dibuja
+{const _bnS=bossNetS;bossNetS=function(){let r=_bnS.apply(this,arguments);try{const d=DG;if(d&&d.bpl&&d.bpl.length){const pl=d.bpl.filter(c=>c.end>d.t).slice(0,8).map(c=>[Math.round(c.x),Math.round(c.y),+(c.on-d.t).toFixed(2),+(c.end-d.t).toFixed(2)]);if(pl.length){if(!r)r={b:[],v:[],c:[]};r.pl=pl}}}catch(_){}return r}}
+{const _bnA=bossNetApply;bossNetApply=function(bt){const r=_bnA.apply(this,arguments);try{const d=DG;if(d){const t=d.t;d.bpl=bt&&bt.pl?bt.pl.map(a=>({x:a[0],y:a[1],r:EBX.crkR,t0:t+a[2]-EBX.crkWarn,on:t+a[2],end:t+a[3],dmg:0})):[]}}catch(_){}return r}}
+setTimeout(()=>{try{NEWS.unshift(['2026-12-05','☠️ Jefes de nivel alto más duros (prueba)',['Jefes de nivel 40+: cada pocos segundos lanzan un bombardeo de zonas rojas que siguen tus pasos. ¡Muévete!','Con 25% de vida entran en ☠️ FURIA TOTAL: encadenan ataques sin descanso.','Jefes de nivel 60+: el piso se rompe y deja grietas de lava; la arena se cierra antes y más chica.','Con buen equipo se puede solo, pero ir con alguien más ayuda mucho.']])}catch(_){}},50);
+{const _geE=guideExtra;guideExtra=function(tab,R,lootN){let h=_geE(tab,R,lootN);try{if(tab==='inicio'||tab==='armas')h+=R('☠️','Jefes de nivel alto','Desde nivel 40 los jefes lanzan bombardeos de zonas rojas (muévete) y con 25% de vida entran en FURIA TOTAL. Desde nivel 60 el piso se rompe en grietas de lava y la arena se cierra antes. Ir en grupo ayuda mucho.')}catch(_){}return h}}
 const NF3=true;// solo las peleas van en 3D (dic 2026): todo lo demás se queda como en 2D
 /* ================= Gráficos 3D en mazmorras (versión de prueba) =================
    El mundo (piso, muros, puertas, antorchas, cofres, monedas, disparos) se dibuja en 3D con three.js.
