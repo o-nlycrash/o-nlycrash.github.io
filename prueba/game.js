@@ -12470,9 +12470,9 @@ function g3Walls(d){const T=T3,M=g3Mats(),TM=M.TM,S=G3.S,P=d.path,D=d.D,AW=d.AW,
  else{const dm=g3Mesh(new T.BoxGeometry(2,1.05,.3),TM('#5a3e2a'),0,.52,g3Z(30),.03,S,1);const dg=new T.Mesh(new T.PlaneGeometry(4,4),M.gm('#ffd77a'));dg.rotation.x=-Math.PI/2;dg.position.set(0,.04,g3Z(60));S.add(dg);G3.roomDoor=[dm,dg]}}
 function g3ChunkFree(m){G3.S.remove(m);(m.userData.extra||[]).forEach(x=>{G3.S.remove(x);x.geometry.dispose();x.material.dispose()});m.geometry.dispose();if(m.material.map)m.material.map.dispose();m.material.dispose()}
 // pinta el piso con el mismo dibujo del juego (en pedazos, una sola vez)
-function g3Floor(d,Y0){const T=T3,CH=d.path?600:d.AH;if(!d.path&&G3.room!==d.room){G3.chunks.forEach(m=>g3ChunkFree(m));G3.chunks.clear();G3.room=d.room}
+function g3Floor(d,Y0){const T=T3,CH=d.path?600:d.AH;{const gk=d.gt?d.gt.z+'|'+(d.gt.fl||d.gt.f||0):'';if(G3.gzk!==gk){G3.chunks.forEach(m=>g3ChunkFree(m));G3.chunks.clear();G3.gzk=gk}}if(!d.path&&G3.room!==d.room){G3.chunks.forEach(m=>g3ChunkFree(m));G3.chunks.clear();G3.room=d.room}
  const a=Math.max(0,Y0-300),b=Math.min(d.AH,Y0+G3.GH+300);if(d.path)G3.chunks.forEach((m,y)=>{if(y+CH<a-600||y>b+600){g3ChunkFree(m);G3.chunks.delete(y)}});for(let y=Math.floor(a/CH)*CH;y<b;y+=CH){if(G3.chunks.has(y))continue;
-  const CHy=Math.min(CH,d.AH-y);try{const D=d.D,SS=dfStyles(D),zi=d.path?Math.max(0,Math.floor((y-PTOP)/ZH)):(d.room|0)+(D.fseed|0),st=SS[zi%SS.length],boss=!d.path&&!!D.boss&&(D.bossArena||(d.room===d.rooms-1&&!D.field&&!D.tower&&!D.waves));if(!boss&&DFP[st]){const nm=df3Chunk(d,y,CHy,st);G3.S.add(nm);G3.chunks.set(y,nm);continue}}catch(e){console.error('3D piso mazmorra',e)}
+  const CHy=Math.min(CH,d.AH-y);try{const D=d.D,SS=dfStyles(D),zi=d.path?Math.max(0,Math.floor((y-PTOP)/ZH)):(d.room|0)+(D.fseed|0),st0=SS[zi%SS.length],gz=d.gt?((GZ[d.gt.z]&&GZ[d.gt.z].base)||d.gt.z):null,st=gz?(gz==='bosque'?'pasto':gz==='mina'?'tierra':'cueva'):st0,boss=!gz&&!d.path&&!!D.boss&&(D.bossArena||(d.room===d.rooms-1&&!D.field&&!D.tower&&!D.waves));if(!boss&&DFP[st]){const nm=df3Chunk(d,y,CHy,st);G3.nat=1;if(gz)try{ga3Extra(d,nm,y,CHy,gz)}catch(e){console.error('3D recolección piso',e)}G3.S.add(nm);G3.chunks.set(y,nm);continue}}catch(e){console.error('3D piso mazmorra',e)}
   const s=G3.lite?.55:1,c=document.createElement('canvas');c.width=Math.ceil(d.AW*s);c.height=Math.ceil(CHy*s);const g=c.getContext('2d');const sv=[d.sc,DVH,d.bT];
   try{d.sc=Math.max(.5,s);DVH=CH-61;d.bT=-99;g.setTransform(s,0,0,s,0,-y*s);g.fillStyle=d.D.wall||'#1a1424';g.fillRect(0,y,d.AW,CHy);dgFloor(g,d,d.D,y||1e-4)}catch(_){}finally{d.sc=sv[0];DVH=sv[1];d.bT=sv[2]}
   const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=Math.min(8,G3R.capabilities.getMaxAnisotropy());
@@ -12482,9 +12482,10 @@ function g3Ground(d,base,Y0,up){const k=G3.k,og=G3.og;const sv={cv:d.cv,g:d.g,sc
  const F={monDraw,drawChar,drawOther,cmpDraw,bossSay,dgCam,dgFloor,shotDraw};const hp=[];
  G3.says=[];monDraw=()=>true;drawChar=()=>{};drawOther=()=>{};cmpDraw=()=>{};bossSay=(g,e)=>{G3.says.push(e)};dgCam=()=>{};dgFloor=()=>{};shotDraw=()=>{};
  d.en.forEach(e=>{hp.push([e,e.shp]);e.shp=e.max});
+ const DF0=d.D.floor;if(G3.nat&&DF0)d.D.floor=['rgba(0,0,0,0)','rgba(0,0,0,0)'];
  try{G3.pass=1;og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,G3.oc.width,G3.oc.height);d.cv=G3.oc;d.g=og;d.sc=k;d.ox=0;d.joy=null;d.flash=0;d.nums=[];d.shake=0;d.pshots=[];d.drops=[];
   if(d.path){d.cy=Y0;d.oy=0}else d.oy=-Y0*k;DVH=G3.GH;base()}
- finally{G3.pass=0;monDraw=F.monDraw;drawChar=F.drawChar;drawOther=F.drawOther;cmpDraw=F.cmpDraw;bossSay=F.bossSay;dgCam=F.dgCam;dgFloor=F.dgFloor;shotDraw=F.shotDraw;
+ finally{if(DF0)d.D.floor=DF0;G3.pass=0;monDraw=F.monDraw;drawChar=F.drawChar;drawOther=F.drawOther;cmpDraw=F.cmpDraw;bossSay=F.bossSay;dgCam=F.dgCam;dgFloor=F.dgFloor;shotDraw=F.shotDraw;
   hp.forEach(([e,v])=>{if(v===undefined)delete e.shp;else e.shp=v});d.cv=sv.cv;d.g=sv.g;d.sc=sv.sc;d.ox=sv.ox;d.oy=sv.oy;d.cy=sv.cy;DVH=sv.dvh;d.joy=sv.joy;d.flash=sv.fl;d.nums=sv.nums;d.shake=sv.sh;d.pshots=sv.ps;d.drops=sv.drops;if(d.cmp===null&&sv.cmp)d.cmp=sv.cmp}
  if(up){G3.otx.needsUpdate=true;G3.om.position.set(0,.06,g3Z(Y0+G3.GH/2));G3.Y0=Y0}}
 // ---------- personajes de pie (dibujo del juego) ----------
@@ -13697,7 +13698,7 @@ function df3Chunk(d,y,CHy,st){const T=T3,U=G3U,AW=d.AW,P=DFP[st]||DFP.piedra,R=g
   list.forEach(([x,yy,w,h],i)=>{const hh=.05+R()*.025;M4.makeScale((w-gap)/U,hh,(h-gap)/U).setPosition(g3X(x+w/2),hh-.04,g3Z(yy+h/2));m.setMatrixAt(i,M4);C.set(P[0]).lerp(C2,R()).multiplyScalar(.9+R()*.18);if(st==='lava'&&R()<.12)C.set('#5a2a1a');m.setColorAt(i,C)});
   m.instanceMatrix.needsUpdate=true;m.frustumCulled=false}
  else{const cell=40,nx=Math.ceil(AW/cell),ny=Math.ceil(CHy/cell),V=[],col=[],C=new T.Color(),C2=new T.Color(P[1]),hgt={cueva:.05,tierra:.035,nieve:.045,pasto:.03,hielo:.015,vacio:.04}[st]||.035;
-  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=Math.min(AW,i*cell),yy=y+Math.min(CHy,j*cell),n=Math.sin(x*.021+yy*.013)*Math.cos(yy*.017-x*.009),v=(n+1)/2;V.push(g3X(x),.005+hgt*v*(i===0||i===nx?0:1),g3Z(yy));C.set(P[0]).lerp(C2,v).multiplyScalar(.88+((i*7+j*13)%9)*.025);col.push(C.r,C.g,C.b)}
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=Math.min(AW,i*cell),yy=y+Math.min(CHy,j*cell),n=Math.sin(x*.021+yy*.013)*Math.cos(yy*.017-x*.009),v=(n+1)/2;V.push(g3X(x),.005+hgt*v*(i===0||i===nx?0:1),g3Z(yy));C.set(P[0]).lerp(C2,v).multiplyScalar(.94+.08*Math.sin(x*.07+yy*.05));col.push(C.r,C.g,C.b)}
   const ind=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,c=a+nx+1,dd=c+1;ind.push(a,c,b,b,c,dd)}const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(V,3));ge.setAttribute('color',new T.Float32BufferAttribute(col,3));ge.setIndex(ind);ge.computeVertexNormals();
   m=new T.Mesh(ge,st==='hielo'?new T.MeshStandardMaterial({vertexColors:true,roughness:.15,metalness:.1}):st==='vacio'?new T.MeshLambertMaterial({vertexColors:true,emissive:'#2a0a4a',emissiveIntensity:.5}):new T.MeshLambertMaterial({vertexColors:true}))}
  m.receiveShadow=!lite;m.userData.extra=[];
@@ -13710,3 +13711,13 @@ function df3Chunk(d,y,CHy,st){const T=T3,U=G3U,AW=d.AW,P=DFP[st]||DFP.piedra,R=g
  if(st==='hielo'||st==='nieve')add(new T.ConeGeometry(.07,.3,5),new T.MeshStandardMaterial({color:'#d8f0ff',roughness:.1,transparent:true,opacity:.8,emissive:'#6ab0e0',emissiveIntensity:.3}),14,(i,R)=>[50+R()*(AW-100),y+R()*CHy,.12,(R()-.5)*.4,(R()-.5)*.4,.8+R()]);
  if(st==='vacio')add(new T.OctahedronGeometry(.06,0),M.bm('#c89aff'),30,(i,R)=>[R()*AW,y+R()*CHy,.08+R()*.3,0,0,1]);
  return m}
+
+// recolección: camino de tierra del bosque y vías de la mina en 3D
+function ga3Extra(d,m,y,CHy,gz){const T=T3,AW=d.AW,AH=d.AH,M=g3Mats();
+ if(gz==='bosque'){const q=(a,b,c,t)=>(1-t)*(1-t)*a+2*(1-t)*t*b+t*t*c,L=t=>[q(AW/2-40,AW/2+60,AW/2-20,t),q(AH,AH*.6,0,t)],R=t=>[q(AW/2+40,AW/2+110,AW/2+30,t),q(AH,AH*.6,0,t)];const V=[],I=[];let n=0;
+  for(let i=0;i<=60;i++){const t=i/60,a=L(t),b=R(t);if(a[1]<y-40||a[1]>y+CHy+40)continue;V.push(g3X(a[0]),.06,g3Z(a[1]),g3X(b[0]),.06,g3Z(b[1]));if(n)I.push((n-1)*2,n*2,(n-1)*2+1,(n-1)*2+1,n*2,n*2+1);n++}
+  if(n>1){const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(V,3));ge.setIndex(I);ge.computeVertexNormals();const pm=new T.Mesh(ge,new T.MeshLambertMaterial({color:'#8a6a44',side:T.DoubleSide}));pm.receiveShadow=true;m.userData.extra.push(pm);G3.S.add(pm)}}
+ if(gz==='mina'){const g=new T.Group(),K=g3Kit(g);for(const s of[-14,14])K.bx(.06,.06,CHy/G3U,'#9a8a7a',g3X(AW/2+s),.08,g3Z(y+CHy/2),.01);for(let yy=Math.ceil(y/24)*24+10;yy<y+CHy;yy+=24)K.bx(42/G3U,.04,6/G3U*1.4,'#6b4a2a',g3X(AW/2),.05,g3Z(yy),0);g3Bake(g);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});m.userData.extra.push(g);g.geometry={dispose(){}};g.material={dispose(){}};G3.S.add(g)}}
+{const _gb4=gatherBg;gatherBg=function(g){const d=DG;if(!(d&&d.gt&&typeof G3!=='undefined'&&G3&&G3.d===d&&g3On()))return _gb4.apply(this,arguments);
+ const zr=d.gt.z;{const Zg=GZ[zr];if(Zg&&Zg.tint){g.fillStyle=Zg.tint;g.fillRect(0,0,d.AW,d.AH)}}
+}}
