@@ -10673,7 +10673,7 @@ function openWhere(t){const L=['buy','up','pot','ropa'];const hv=k=>WHERE[k][4]&
  SH.querySelectorAll('[data-wh]').forEach(b=>b.onclick=()=>whereTaxi(b.dataset.wh));$('#wh-m').onclick=()=>openShop('monedas')}
 // barra de abajo: "Tienda" ahora abre el directorio de tiendas (monedas y paquetes a un toque)
 setInterval(()=>{try{const b=document.querySelector('#nav button[data-go="shop"]');if(b){b.dataset.go='tiendas';const tn=[...b.childNodes].find(n=>n.nodeType===3);if(tn)tn.textContent='Tiendas'}}catch(e){}},700);
-{const _g191=go;go=function(k){if(k==='tiendas'){if(nearB('shop')){openShop('acc');return}openWhere(null);return}if(k==='botica'){openBotica();return}if(k==='herreria'){openHerreria();return}
+{const _g191=go;go=function(k){if(k==='tiendas'){openWhere(null);return}if(k==='botica'){openBotica();return}if(k==='herreria'){openHerreria();return}
  if(k==='shop'){openShop('acc');return}return _g191(k)}}
 // la Tienda de ropa abre en ropa; sus pestañas de combate te mandan a la Armería
 {const _os191=openShop;openShop=function(tab){if(tab==='armas'||tab==='poderes'){whereGo('buy');return}const r=_os191.apply(this,arguments);try{const h=SH.querySelector('h2');if(h&&h.textContent==='Tienda')h.textContent='👕 Tienda de ropa';SH.querySelectorAll('#stab [data-t="armas"]').forEach(x=>x.remove())}catch(e){}return r}}
