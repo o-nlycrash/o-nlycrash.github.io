@@ -1957,7 +1957,7 @@ async function onRefresh(){if(!rdb)return[];try{const s=await rGet(rRef(rdb,'on'
 // hora del servidor (si el reloj del celular está mal, ya no cuenta como conectados a quienes ya se fueron)
 let onSkew=0;try{setTimeout(()=>{try{rOnValue(rRef(rdb,'.info/serverTimeOffset'),x=>{onSkew=x.val()||0})}catch(e){}},3000)}catch(e){}
 // si cambias de app o apagas la pantalla, sales de la lista; al volver, entras otra vez
-document.addEventListener('visibilitychange',()=>{try{if(!rdb||!uid||!registered)return;if(document.hidden)rRemove(rRef(rdb,'on/'+uid)).catch(()=>{});else{onPublish();onRefresh()}}catch(e){}});
+document.addEventListener('visibilitychange',()=>{try{if(!rdb||!uid||!registered)return;if(document.hidden)return;/* v262: si cambia de app un rato sigue en la lista ~1.5 min (antes desaparecía al instante) */onPublish();onRefresh()}catch(e){}});
 function onStart(){if(onTimer)return;onPublish();onRefresh();onTimer=setInterval(()=>{if(document.hidden)return;onPublish();onRefresh()},40000)}
 async function openOnline(){open('<span class="tag">🟢 EN LÍNEA</span><h2 style="margin-top:8px">Vecinos conectados</h2><div class="rk" id="onl"><p class="soft">Cargando…</p></div>');
  const L=await onRefresh();const el=$('#onl');if(!el)return;
