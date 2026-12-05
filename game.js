@@ -6218,7 +6218,7 @@ let RUNOK=null,COOPING=0;
 {const _cs2=coopStart;coopStart=function(){COOPING=1;try{return _cs2.apply(this,arguments)}finally{COOPING=0}}}
 {const _sr2=startRun;startRun=function(D){
  if(D&&!D.duel&&!D.pb&&!D.gather&&!COOPING&&!DG){const r=rp();
-  if(D.lvl&&r.lvl<D.lvl&&!PRVF()){toast('🔒 Necesitas nivel '+D.lvl+' para entrar aquí (tienes nivel '+r.lvl+')');snd(200,.15,'sawtooth');return}
+  if(D.lvl&&r.lvl<(D.minL||D.lvl)&&!PRVF()){toast('🔒 Necesitas nivel '+(D.minL||D.lvl)+' para entrar aquí (tienes nivel '+r.lvl+')');snd(200,.15,'sawtooth');return}
   if(RUNOK!==D&&!D.tower&&!D.waves){const rec=recPow(D.lvl||1,!!D.hard),me=myPow();
    if(me<rec*.75){const w=rp().weap,ar=rp().armr,tips=[];if(ar==='ropa')tips.push('🛡️ No llevas armadura: compra una en la Armería');if(wLvlMul(w,r.lvl)<1)tips.push('🗡️ Tu arma es de nivel '+wReq(w)+': a tu nivel pega menos');if(r.sp)tips.push('⭐ Tienes '+r.sp+' puntos de habilidad sin usar');if(!tips.length)tips.push('🗡️ Mejora tu arma o tu armadura en la Armería, o sube de nivel en mazmorras más fáciles');
     open('<span class="tag" style="background:#ff5d5d">⚠️ MUY DIFÍCIL PARA TI</span><h2 style="margin-top:8px">'+esc(D.n)+'</h2><p>Tu poder: <b>'+me.toLocaleString('es-MX')+'</b> · recomendado: <b>'+Math.round(rec).toLocaleString('es-MX')+'</b></p><div class="rk" style="font-size:14px">'+tips.map(t=>'<div style="padding:4px 0">'+t+'</div>').join('')+'</div><button class="btn alt" id="rw-no" style="width:100%">Mejor me preparo</button><button class="btn" id="rw-go" style="width:100%;margin-top:6px;background:#ff5d5d">Entrar igual</button>');
@@ -7706,7 +7706,7 @@ const vgOn=g=>!g.dead||Date.now()>g.dead;
 function vgVisible(g){return vgOn(g)&&(!g.night||LIGHT<.45)}
 let VFIGHT=null;
 function vFight(g){if(DG||M.classList.contains('on'))return;VFIGHT=g;const lv=rp().lvl,boss=g.boss;
- const D={id:'vf_'+(boss?'boss':g.i),n:boss?'🔊 El Eco Errante':'🏞️ Pelea en el valle',lvl:boss?52:48,en:boss?['eco_lobo']:g.ks,boss:boss?'eco_errante':null,field:1,fe:boss?['eco_errante']:g.ks.concat(g.ks.length<3&&lv>55?[g.ks[0]]:[]),
+ const D={id:'vf_'+(boss?'boss':g.i),n:boss?'🔊 El Eco Errante':'🏞️ Pelea en el valle',lvl:boss?58:VLV,minL:50,en:boss?['eco_lobo']:g.ks,boss:boss?'eco_errante':null,field:1,fe:boss?['eco_errante']:g.ks.concat(g.ks.length<3&&lv>55?[g.ks[0]]:[]),
   floor:['#5a9450','#629c56'],wall:'#2e5a34',light:'200,255,200',coins:[20,40],noRewardDung:1};
  snd(330,.12);setTimeout(()=>snd(220,.15),120);startRun(D)}
 {const _sp=spawnRoom;spawnRoom=function(){const d=DG,D=d&&d.D;if(!D||!D.field)return _sp.apply(this,arguments);d.rooms=1;d.room=0;d.doorOpen=false;d.exitConfirm=0;d.shots=[];d.pud=[];d.emet=[];
@@ -8740,14 +8740,14 @@ function fleeFrom(g,ox){g.cool=Date.now()+15000;PFCALM=Date.now()+10000;const gx
 // botín extra al ganar (más si eran más o más fuertes)
 function grpBonus(g,lvl,mat){const tier=grpLootTier(g,lvl),c=earnR(lvC(40*tier),1),q=tier+(g.rare?2:0);const L=Object.assign({},S.loot||{});if(mat&&LOOT[mat]){L[mat]=(L[mat]|0)+q;S.loot=L}scheduleSave();setTimeout(()=>toast('🎁 Botín extra '+'⭐'.repeat(tier)+': +'+c+' monedas'+(mat&&LOOT[mat]?' · +'+q+' '+LOOT[mat][0]:'')),1800)}
 {const _of=owFight;owFight=function(id,g){if(DG||M.classList.contains('on'))return;const w=WN(id);preFight('Monstruos de '+w.n,g,w.lvl,()=>{RUNOK='__';_of(id,g)},()=>fleeFrom(g,OWD[id].OX))}}
-{const _vf=vFight;vFight=function(g){if(DG||M.classList.contains('on'))return;if(g.boss)return _vf(g);preFight('Monstruos del Valle',g,48,()=>{RUNOK='__';_vf(g)},()=>fleeFrom(g,VL.OX))}}
+{const _vf=vFight;vFight=function(g){if(DG||M.classList.contains('on'))return;if(g.boss)return _vf(g);preFight('Monstruos del Valle',g,VLV,()=>{RUNOK='__';_vf(g)},()=>fleeFrom(g,VL.OX))}}
 // el aviso de "muy difícil" ya no sale después de elegir pelear (ya lo viste en la tarjeta)
 {const _sr5=startRun;startRun=function(D){if(RUNOK==='__'&&D&&D.field){RUNOK=D}return _sr5(D)}}
 {const _er4=endRun;endRun=function(why){const d=DG;const r=_er4.apply(this,arguments);try{if(why==='win'&&d&&d.D&&d.D.field&&!d.D.camp&&!d.D.bossArena){const id=d.D.arena,w=id?WN(id):WN('valle');const gi=+(String(d.D.id).split('_').pop());const g=id?owGroups(id)[gi]:vGroups()[gi];if(g)grpBonus(g,w?w.lvl:48,w?w.mat[0]:'eco_v')}}catch(_){}return r}}
 // cada pelea en un lugar distinto
 {const _sr6=startRun;startRun=function(D){if(D&&D.field&&D.fseed===undefined)D.fseed=Math.floor(Math.random()*9999);return _sr6(D)}}
 // poder recomendado a la vista: en los letreros de cada mundo, arriba de cada grupo de monstruos y al entrar
-function placeLvl(){const t=twnCur();if(!t)return 0;if(t.id==='valle')return 48;const w=WN(t.id);return w?w.lvl:0}
+const VLV=54;function placeLvl(){const t=twnCur();if(!t)return 0;if(t.id==='valle')return VLV;const w=WN(t.id);return w?w.lvl:0}
 {const _vg=vgDraw;vgDraw=function(c,g,x){_vg(c,g,x);try{if(Math.hypot(P.x-x,P.y-g.y)>420)return;const L=placeLvl();if(!L)return;const rec=grpRec(g.ks,L),[col]=powBadge(rec);c.save();c.font='800 12px Poppins,sans-serif';c.textAlign='center';const tx='⚡ '+rec.toLocaleString('es-MX');const w=c.measureText(tx).width+14;c.fillStyle='rgba(20,12,30,.8)';rr(c,x-w/2,g.y-104,w,20,8);c.fill();c.fillStyle=col;c.fillText(tx,x,g.y-89);c.restore()}catch(_){}}}
 {const _ts=twnSign;twnSign=function(c,e,t,hot){_ts(c,e,t,hot);try{const w=e.w?WN(e.w):null;if(!w)return;const rec=recPow(w.lvl),[col]=powBadge(rec);c.save();c.font='800 11px Poppins,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.75)';const tx='⚡ Poder '+rec.toLocaleString('es-MX')+' · nivel '+w.lvl+'+';c.strokeText(tx,e.X,e.Y-106);c.fillStyle=col;c.fillText(tx,e.X,e.Y-106);c.restore()}catch(_){}}}
 let TGL='';{const _tg=twnGo;twnGo=function(id,at){const prev=twnCur();_tg(id,at);try{const t=TOWNS[id];if(!t||t.indoor||twnCur()!==t||(prev&&prev.indoor))return;const w=WN(id);if(!w)return;const rec=recPow(w.lvl),me=myPow(),[col,txt]=powBadge(rec);setTimeout(()=>toast('⚡ '+w.n+': poder recomendado '+rec.toLocaleString('es-MX')+' (tú: '+me.toLocaleString('es-MX')+') · '+txt),1400);if(OWD[id])setTimeout(()=>toast('🔑 Para pelear con el jefe necesitas la LLAVE: la trae uno de los monstruos de aquí (nadie sabe cuál). Libera los 3 ⛺ y abre la puerta 👑'),5200)}catch(_){}}}
