@@ -12522,7 +12522,7 @@ function g3Build(d){const T=T3,M=g3Mats(),TM=M.TM;g3Dispose();const lite=LITE();
  if(!G3R){try{const cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none';G3R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});G3R.outputColorSpace=T.SRGBColorSpace}catch(e){G3bad=1;try{toast('Tu aparato no soporta el 3D: sigues en 2D')}catch(_){}return false}}
  const R=G3R;R.domElement.style.display='block';if(R.domElement.parentElement!==d.cv.parentElement)d.cv.parentElement.insertBefore(R.domElement,d.cv);
  R.setPixelRatio(lite?1:Math.min(1.25,devicePixelRatio||1));R.shadowMap.enabled=!lite;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
- const S=new T.Scene(),D=d.D,wc=new T.Color(D.wall||'#2a2238'),bg=wc.clone().multiplyScalar(.45);S.background=bg;S.fog=new T.Fog(bg,15,30);
+ const S=new T.Scene(),D=d.D,wc=new T.Color(D.wall||'#2a2238'),bg=wc.clone().multiplyScalar(.45);S.background=bg;S.fog=new T.Fog(bg,19,38);
  const cam=new T.PerspectiveCamera(55,1,.1,90);
  const dark=!!(D.dark||D.horror);S.add(new T.HemisphereLight('#c9bff0','#3a2c4a',dark?.32:1.55));const sun=new T.DirectionalLight('#fff1dc',dark?.12:.95);sun.position.set(3,12,5);sun.castShadow=!lite;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:.5,far:30});sun.shadow.bias=-.0015;S.add(sun);S.add(sun.target);
  const lc='#'+(D.light?(()=>{const p=String(D.light).split(',').map(x=>Math.max(0,Math.min(255,+x|0)));return p.length===3?p.map(x=>x.toString(16).padStart(2,'0')).join(''):'ff9a2a'})():'ff9a2a');
@@ -12610,7 +12610,7 @@ function g3Frame(d,base){const T=T3;if(typeof GC!=='undefined'&&GC)gcFree();cons
  dgCam(d); // la cámara del juego sigue mandando (zonas visibles, bichos que despiertan…)
  const Y0=Math.max(0,Math.min(d.AH-G3.GH,p.y-G3.GH*.68));const _p0=performance.now();g3Floor(d,Y0);G3.fr=(G3.fr|0)+1;const odd=G3.fr&1;g3Ground(d,base,Y0,!odd||G3.Y0==null||Math.abs(Y0-G3.Y0)>40);const _p1=performance.now();
  // cámara 3D
- const z=DGZ[dgZoomI()]||1,px=g3X(p.x),pz=g3Z(p.y);if(G3.cx==null){G3.cx=px;G3.cz=pz}G3.cx+=(px-G3.cx)*.14;G3.cz+=(pz-G3.cz)*.2;const dist=(w<h?13.5:12.5)/z,sk=d.shake?(Math.random()-.5)*d.shake/60:0;
+ const z=DGZ[dgZoomI()]||1,px=g3X(p.x),pz=g3Z(p.y);if(G3.cx==null){G3.cx=px;G3.cz=pz}G3.cx+=(px-G3.cx)*.14;G3.cz+=(pz-G3.cz)*.2;const dist=(w<h?16.5:15)/z,sk=d.shake?(Math.random()-.5)*d.shake/60:0;
  const ah=(w<h?3.4:2.8)/z,tz=Math.max(Math.min(1.6,g3Z(d.AH)/2),Math.min(g3Z(d.AH)-3.2,G3.cz-ah));cam.position.set(G3.cx*.85+sk,dist*.84,tz+dist*.5+sk);cam.lookAt(G3.cx*.85,0,tz);
  G3.sun.position.set(px+3,12,pz+5);G3.myL.position.set(px,2.2,pz+.3);G3.sun.target.position.set(px,0,pz);
  // antorchas: 2 luces de verdad para las más cercanas, el resto brilla pintado
