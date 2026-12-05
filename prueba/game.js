@@ -2778,14 +2778,14 @@ function chatRender(){const b=$('#ch-b');if(!b)return;chatTheme(CHAT.tab!=='g');
  if(CHAT.tab==='g'){const GG=CHAT.g.filter(v=>!muted(v.u)&&(!v.t||Date.now()-v.t<864e5));b.innerHTML=GG.length?GG.map(v=>bubble(v,v.u===uid)).join(''):'<p class="soft">Nadie ha escrito todavía. ¡Saluda!</p>';b.scrollTop=b.scrollHeight;chatInput();
   b.onclick=e=>{const n=e.target.closest('[data-u]');if(n&&n.dataset.u!==uid)openChat('p',n.dataset.u,n.dataset.n)};return}
  if(CHAT.dm){chatDm();return}
- const L=Object.entries(CHAT.ib||{}).filter(([k,x])=>x&&x.t).sort((a,b)=>b[1].t-a[1].t);
+ const L=Object.entries(CHAT.ib||{}).filter(([k,x])=>x&&x.t&&x.t>dmCut(k)).sort((a,b)=>b[1].t-a[1].t);
  b.innerHTML=L.length?'<div class="rk">'+L.map(([k,x])=>'<button class="rrow" data-k="'+k+'" data-n="'+esc(x.n)+'" style="grid-template-columns:minmax(0,1fr) auto;border:0;background:#1a1226;border-radius:12px;padding:10px;color:var(--ink);text-align:left;font:600 14px Poppins;cursor:pointer"><span><b>'+esc(x.n)+'</b><div class="soft" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(x.m)+'</div></span>'+(x.new?'<span style="background:#ff5d5d;border-radius:10px;padding:2px 8px;font-size:11px">nuevo</span>':'<span></span>')+'</button>').join('')+'</div>':'<p class="soft">Aún no tienes mensajes privados. Toca el nombre de alguien en el chat global o en "Conectados" para escribirle.</p>';
  $('#ch-in').innerHTML='';b.onclick=e=>{const r=e.target.closest('[data-k]');if(r)openChat('p',r.dataset.k,r.dataset.n)}}
 function chatStopDm(){if(CHAT.dmSub){CHAT.dmSub();CHAT.dmSub=null}}
 function chatDm(){const b=$('#ch-b'),to=CHAT.dm,nm=CHAT.dmName||(CHAT.ib[to]&&CHAT.ib[to].n)||'';chatStopDm();CHAT.dmMsgs=[];CHAT.dseen=new Set();
  if(CHAT.ib[to]&&CHAT.ib[to].new)rUpdate(rRef(rdb,'inbox/'+uid+'/'+to),{new:0}).catch(()=>{});
  b.innerHTML='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><button class="opt" id="ch-back">← Privados</button><span style="background:#7a5cff;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:800">🔒 Privado con '+esc(nm)+'</span></div><div id="ch-dm"></div>';$('#ch-back').onclick=()=>{CHAT.dm=null;chatStopDm();chatRender()};
- CHAT.dmSub=rOnChildAdded(rQuery(rRef(rdb,'chat/dm/'+pairId(uid,to)),rLimitLast(50)),s=>{const v=s.val();if(!v||CHAT.dseen.has(s.key))return;CHAT.dseen.add(s.key);CHAT.dmMsgs.push(v);const d=$('#ch-dm');if(d){d.innerHTML=CHAT.dmMsgs.map(x=>bubble(x,x.u===uid,1)).join('');b.scrollTop=b.scrollHeight}
+ CHAT.dmSub=rOnChildAdded(rQuery(rRef(rdb,'chat/dm/'+pairId(uid,to)),rLimitLast(50)),s=>{const v=s.val();if(!v||CHAT.dseen.has(s.key))return;CHAT.dseen.add(s.key);if(v.t&&v.t<=dmCut(to))return;CHAT.dmMsgs.push(v);const d=$('#ch-dm');if(d){d.innerHTML=CHAT.dmMsgs.map(x=>bubble(x,x.u===uid,1)).join('');b.scrollTop=b.scrollHeight}
   if(v.u!==uid)setTimeout(()=>rUpdate(rRef(rdb,'inbox/'+uid+'/'+to),{new:0}).catch(()=>{}),0)});
  chatInput(to,nm)}
 // globo de texto sobre la cabeza (5 s)
@@ -12255,6 +12255,19 @@ function openRaceAll(){const cur=myRace(),pc2=v=>'+'+Math.round(v*100)+'%';
 {let dIn=true,dT=0;document.addEventListener('pointerdown',e=>{try{dT=performance.now();dIn=!!(e.target&&e.target.closest&&e.target.closest('#modal'))}catch(_){dIn=true}},true);
  document.addEventListener('keydown',()=>{dIn=true},true);document.addEventListener('click',e=>{try{if(e.isTrusted&&!dIn&&e.target&&e.target.closest&&e.target.closest('#modal')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}}catch(_){}},true)}
 setTimeout(()=>{try{NEWS.unshift(['2026-12-05','🪙 Tope diario: 100,000',['Ahora puedes ganar hasta 100,000 🪙 al día jugando (antes 60,000).','Toca tus monedas para ver cuánto llevas hoy y de dónde salió.']])}catch(_){}},60);
+
+/* v277: borrar chats privados (solo para ti: desaparece de tu lista y no vuelves a ver esos mensajes; si te vuelven a escribir, aparece de nuevo con lo nuevo) */
+function dmCut(k){try{return ((x3().dmc||{})[k])|0}catch(_){return 0}}
+async function dmDelete(k){try{const X=x3();X.dmc=Object.assign({},X.dmc||{});X.dmc[k]=Date.now();const ks=Object.keys(X.dmc);if(ks.length>200)ks.sort((a,b)=>X.dmc[a]-X.dmc[b]).slice(0,ks.length-200).forEach(q=>delete X.dmc[q]);scheduleSave()}catch(_){}
+ try{if(CHAT.ib)delete CHAT.ib[k]}catch(_){}
+ try{if(CHAT.dm===k){CHAT.dm=null;chatStopDm()}chatRender();chatBadge()}catch(_){}toast('🗑️ Chat borrado');try{await rSet(rRef(rdb,'inbox/'+uid+'/'+k),null)}catch(_){}}
+function dmDelBtn(k,big){const t=document.createElement('button');t.className='opt';t.type='button';t.title='Borrar este chat';t.textContent=big?'🗑️ Borrar chat':'🗑️';t.style.cssText='flex:none;min-width:0;padding:6px 10px';let arm=0;
+ t.onclick=e=>{e.preventDefault();e.stopPropagation();if(!arm){arm=1;t.textContent='¿Borrar? Toca otra vez';t.style.background='#ff5d5d';t.style.color='#fff';setTimeout(()=>{arm=0;if(t.isConnected){t.textContent=big?'🗑️ Borrar chat':'🗑️';t.style.background='';t.style.color=''}},3000);return}dmDelete(k)};return t}
+{const _cr7=chatRender;chatRender=function(){const r=_cr7.apply(this,arguments);try{const b=$('#ch-b');if(b&&CHAT.tab!=='g'&&!CHAT.dm){b.querySelectorAll('button.rrow[data-k]').forEach(row=>{if(row.parentNode&&row.parentNode.dataset&&row.parentNode.dataset.dw)return;const w=document.createElement('div');w.dataset.dw='1';w.style.cssText='display:flex;gap:6px;align-items:stretch';row.style.flex='1';row.parentNode.insertBefore(w,row);w.appendChild(row);w.appendChild(dmDelBtn(row.dataset.k))});
+   if(!b.querySelector('#dm-hint')&&b.querySelector('button.rrow[data-k]')){const h=document.createElement('p');h.id='dm-hint';h.className='soft';h.style.cssText='font-size:12px;margin:6px 0 0';h.textContent='🗑️ Borrar un chat lo quita solo de tu lista. Si esa persona te vuelve a escribir, aparece otra vez.';b.appendChild(h)}}}catch(_){}return r}}
+{const _cd7=chatDm;chatDm=function(){const r=_cd7.apply(this,arguments);try{const k=CHAT.dm,bk=$('#ch-back');if(k&&bk&&!$('#dm-del')){const t=dmDelBtn(k,1);t.id='dm-del';t.style.marginLeft='auto';bk.parentNode.appendChild(t)}}catch(_){}return r}}
+{const _geD=guideExtra;guideExtra=function(tab,R,lootN){let h=_geD(tab,R,lootN);try{if(tab==='inicio')h+=R('🗑️','Borrar chats privados','En 💬 → Privados toca 🗑️ junto a un chat (o «Borrar chat» dentro de él) y confirma. Se borra solo para ti.')}catch(_){}return h}}
+setTimeout(()=>{try{NEWS.unshift(['2026-12-05','🗑️ Borrar chats privados',['En 💬 → Privados ya puedes borrar un chat con 🗑️ (toca dos veces para confirmar).','Se borra solo para ti; si esa persona te vuelve a escribir, verás solo lo nuevo.']])}catch(_){}},65);
 
 /* v274: el bono del día solo cuenta mientras llevas menos de 10,000 🪙 ganadas hoy (ayuda al que juega poco) */
 const BONO_MAX=10000;
