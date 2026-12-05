@@ -12472,7 +12472,7 @@ function g3ChunkFree(m){G3.S.remove(m);(m.userData.extra||[]).forEach(x=>{G3.S.r
 // pinta el piso con el mismo dibujo del juego (en pedazos, una sola vez)
 function g3Floor(d,Y0){const T=T3,CH=d.path?600:d.AH;{const gk=d.gt?d.gt.z+'|'+(d.gt.fl||d.gt.f||0):'';if(G3.gzk!==gk){G3.chunks.forEach(m=>g3ChunkFree(m));G3.chunks.clear();G3.gzk=gk}}if(!d.path&&G3.room!==d.room){G3.chunks.forEach(m=>g3ChunkFree(m));G3.chunks.clear();G3.room=d.room}
  const a=Math.max(0,Y0-300),b=Math.min(d.AH,Y0+G3.GH+300);if(d.path)G3.chunks.forEach((m,y)=>{if(y+CH<a-600||y>b+600){g3ChunkFree(m);G3.chunks.delete(y)}});for(let y=Math.floor(a/CH)*CH;y<b;y+=CH){if(G3.chunks.has(y))continue;
-  const CHy=Math.min(CH,d.AH-y);try{const D=d.D,SS=dfStyles(D),zi=d.path?Math.max(0,Math.floor((y-PTOP)/ZH)):(d.room|0)+(D.fseed|0),st0=SS[zi%SS.length],gz=d.gt?((GZ[d.gt.z]&&GZ[d.gt.z].base)||d.gt.z):null,st=gz?(gz==='bosque'?'pasto':gz==='mina'?'tierra':'cueva'):st0,boss=!gz&&!d.path&&!!D.boss&&(D.bossArena||(d.room===d.rooms-1&&!D.field&&!D.tower&&!D.waves));if(!boss&&DFP[st]){const nm=df3Chunk(d,y,CHy,st);G3.nat=1;if(gz)try{ga3Extra(d,nm,y,CHy,gz)}catch(e){console.error('3D recolección piso',e)}G3.S.add(nm);G3.chunks.set(y,nm);continue}}catch(e){console.error('3D piso mazmorra',e)}
+  const CHy=Math.min(CH,d.AH-y);try{const D=d.D,SS=dfStyles(D),zi=d.path?Math.max(0,Math.floor((y-PTOP)/ZH)):(d.room|0)+(D.fseed|0),st0=SS[zi%SS.length],gz=d.gt?((GZ[d.gt.z]&&GZ[d.gt.z].base)||d.gt.z):null,st=gz?(gz==='bosque'?'pasto':gz==='mina'?'tierra':'cueva'):st0,boss=!gz&&!d.path&&!!D.boss&&(D.bossArena||(d.room===d.rooms-1&&!D.field&&!D.tower&&!D.waves));if(DFP[st]){const nm=df3Chunk(d,y,CHy,st);G3.nat=1;if(boss)try{bs3Ring(d,nm,y,CHy,st)}catch(e){console.error('3D arena jefe',e)}if(gz)try{ga3Extra(d,nm,y,CHy,gz)}catch(e){console.error('3D recolección piso',e)}G3.S.add(nm);G3.chunks.set(y,nm);continue}}catch(e){console.error('3D piso mazmorra',e)}
   const s=G3.lite?.55:1,c=document.createElement('canvas');c.width=Math.ceil(d.AW*s);c.height=Math.ceil(CHy*s);const g=c.getContext('2d');const sv=[d.sc,DVH,d.bT];
   try{d.sc=Math.max(.5,s);DVH=CH-61;d.bT=-99;g.setTransform(s,0,0,s,0,-y*s);g.fillStyle=d.D.wall||'#1a1424';g.fillRect(0,y,d.AW,CHy);dgFloor(g,d,d.D,y||1e-4)}catch(_){}finally{d.sc=sv[0];DVH=sv[1];d.bT=sv[2]}
   const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=Math.min(8,G3R.capabilities.getMaxAnisotropy());
@@ -13721,3 +13721,10 @@ function ga3Extra(d,m,y,CHy,gz){const T=T3,AW=d.AW,AH=d.AH,M=g3Mats();
 {const _gb4=gatherBg;gatherBg=function(g){const d=DG;if(!(d&&d.gt&&typeof G3!=='undefined'&&G3&&G3.d===d&&g3On()))return _gb4.apply(this,arguments);
  const zr=d.gt.z;{const Zg=GZ[zr];if(Zg&&Zg.tint){g.fillStyle=Zg.tint;g.fillRect(0,0,d.AW,d.AH)}}
 }}
+
+// sala del jefe: círculo de piedra con runas que brillan
+function bs3Ring(d,m,y,CHy,st){const T=T3,AW=d.AW,cx=AW/2,cy=y+CHy*.42,R0=Math.min(AW*.42,240)/G3U,P=DFP[st]||DFP.piedra,g=new T.Group(),K=g3Kit(g);
+ K.cy(R0+.15,R0+.2,.06,'#2a2232',g3X(cx),.03,g3Z(cy),.02,null,48);K.cy(R0,R0,.065,P[1],g3X(cx),.04,g3Z(cy),0,null,48);K.cy(R0*.55,R0*.55,.07,P[0],g3X(cx),.045,g3Z(cy),0,null,40);
+ for(let i=0;i<8;i++){const a=i/8*6.283;K.bx(.25,.02,.06,'!#ff5d8a',g3X(cx)+Math.cos(a)*R0*.78,.08,g3Z(cy)+Math.sin(a)*R0*.78,0,[0,-a,0]);K.cy(.12,.16,.6,'#4a4052',g3X(cx)+Math.cos(a+.39)*(R0+.35),.3,g3Z(cy)+Math.sin(a+.39)*(R0+.35),.02)}
+ const ring=new T.Mesh(new T.RingGeometry(R0*.9,R0*.94,64),g3Mats().gm('#ff5d8a'));ring.rotation.x=-Math.PI/2;ring.position.set(g3X(cx),.08,g3Z(cy));g.add(ring);
+ g.traverse(o=>{if(o.isMesh&&!o.material.transparent){o.castShadow=true;o.receiveShadow=true}});g.geometry={dispose(){}};g.material={dispose(){}};m.userData.extra.push(g);G3.S.add(g)}
