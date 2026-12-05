@@ -163,7 +163,7 @@ const BLD=[
  mkB('joyeria','Joyería',1290,580,130,90,'#fff6d0','#ffc94d','💎',{store:1}),
  mkB('armory','Armería',1085,790,150,95,'#e4e4ee','#6a6a80','🗡️',{store:1}),
  mkB('empleo','Bolsa de Trabajo',1600,600,190,110,'#f0e6ff','#8a5cff','💼'),
- mkB('guarida','Guarida',1700,820,140,95,'#3a3344','#1b1422','🦹'),
+ mkB('guarida','Guarida',1700,820,140,95,'#6a4a8e','#3a1f5c','🦹'),
  mkB('rank','Ranking',600,1320,120,75,'#1f1830','#ffc94d','',{board:1}),
  mkB('hospital','Hospital',1280,1320,170,120,'#f4fbff','#ff5d5d','🏥')];
 const BK=Object.fromEntries(BLD.map(b=>[b.k,b]));
@@ -12779,7 +12779,7 @@ function gcOver(rec,city){const c=cx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect
  c.setTransform(DPR,0,0,DPR,0,0);try{apgDark(c)}catch(_){}try{if(!twnCurSafe()){if(!LITE())weatherDraw(c);wbOverlay(c)}}catch(_){}
  c.font='700 11px Poppins,sans-serif';c.textAlign='left';c.fillStyle='rgba(255,255,255,.75)';c.fillText(Math.round(GC.fps)+' fps',10,H-100);
  if(mode==='city'){const j=JOY;if(j){c.fillStyle='rgba(255,255,255,.13)';c.beginPath();c.arc(j.x,j.y,58,0,7);c.fill();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.arc(j.x+j.dx*58,j.y+j.dy*58,26,0,7);c.fill()}}}
-{const _dw3=draw;draw=function(){const ok=(mode==='city'||mode==='intro')&&g3On()&&!G3bad&&!(typeof DG!=='undefined'&&DG)&&!(typeof XPH!=='undefined'&&XPH);if(!ok){gcHide();return _dw3.apply(this,arguments)}
+{const _dw3=draw;draw=function(){const ok=false&&(mode==='city'||mode==='intro')&&g3On()&&!G3bad&&!(typeof DG!=='undefined'&&DG)&&!(typeof XPH!=='undefined'&&XPH);if(!ok){try{if(!T3&&g3On())g3Load()}catch(_){}gcHide();return _dw3.apply(this,arguments)}
  if(!T3){g3Load();gcHide();return _dw3.apply(this,arguments)}
  try{if(gcFrame(()=>_dw3.apply(this,arguments))!==false)return}catch(e){console.error('3D ciudad',e);G3bad=1;try{toast('El 3D tuvo un problema: sigues en 2D')}catch(_){}}
  gcHide();return _dw3.apply(this,arguments)}}
@@ -14162,3 +14162,20 @@ function dt3Set(pl){if(DT3.has(pl))return DT3.get(pl);const T=T3,S=new T.Scene()
  const cam=new T.PerspectiveCamera(40,420/230,.1,60);cam.position.set(0,1.6,6.5);cam.lookAt(0,1.4,-2);
  const R=g3Aux(840,460);if(!R)return null;R.shadowMap.enabled=true;R.render(S,cam);const im=document.createElement('canvas');im.width=840;im.height=460;im.getContext('2d').drawImage(R.domElement,0,0);DT3.set(pl,im);return im}
 {const _dc5=drawChar;drawChar=function(c,x,y,s,L,t){try{if(T3&&c&&c.canvas&&c.canvas.id==='dt-c'&&x<c.canvas.width/2){const tg=(document.querySelector('#sheet .tag')||{}).textContent||'';const pl=Object.keys(DPL).find(k=>tg.includes(DPL[k][0]));const im=pl&&dt3Set(pl);if(im){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(im,0,0,c.canvas.width,c.canvas.height);c.restore()}}}catch(_){}return _dc5.apply(this,arguments)}}
+
+// ===================== Ciudad, pueblos y mundos: el dibujo 2D de siempre + personajes 3D =====================
+// el mundo se ve como el 2D (que es el más bonito); solo las personas se dibujan con sus modelos 3D (guardados como cuadros para que no dé lag).
+const HY3={m:new Map(),q:0,fr:0};
+let HY3on={t:-1,v:false};function hy3On(){const n=performance.now();if(n-HY3on.t<250)return HY3on.v&&!(typeof DG!=='undefined'&&DG)&&(mode==='city'||mode==='intro');HY3on.t=n;HY3on.v=typeof T3!=='undefined'&&!!T3&&g3On()&&!G3bad;return HY3on.v&&!G3bad&&!(typeof DG!=='undefined'&&DG)&&(mode==='city'||mode==='intro')}
+const HY3K=new WeakMap();function hy3Key(L){let k=HY3K.get(L);if(!k){k=JSON.stringify(L);HY3K.set(L,k)}return k}
+function hy3Img(L,f,dir,mov){const k=(mov?'w'+f:'i')+(dir<0?'-':'+')+hy3Key(L);let im=HY3.m.get(k);if(im)return im;
+ if(HY3.fr===HY3.q)return null;HY3.q++;// pocos dibujos nuevos por cuadro
+ const src=chSnap(L,mov?f*(2*Math.PI/11)/8+.0001:0,mov,dir);if(!src)return null;im=document.createElement('canvas');im.width=160;im.height=200;im.getContext('2d').drawImage(src,0,0,160,200);HY3.m.set(k,im);
+ if(HY3.m.size>900){const it=HY3.m.keys();for(let i=0;i<120;i++)HY3.m.delete(it.next().value)}return im}
+{let lf=-1;const tick=()=>{HY3.fr=(HY3.fr+0)|0;requestAnimationFrame(tick)};}
+{const _dcH=drawChar;drawChar=function(c,x,y,s,L,t,mov,dir,name,me){try{if(L&&typeof cx!=='undefined'&&c===cx&&hy3On()){const now=performance.now();if(HY3.t!==Math.floor(now/16)){HY3.t=Math.floor(now/16);HY3.q=0;HY3.fr=me?8:4}
+   const f=mov?Math.floor(((t||0)/(2*Math.PI/11))*8)%8:0,im=hy3Img(L,(f+8)%8,dir,mov);if(im){const H=68*s,W=H*.8;c.save();c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(x,y,15*s,5*s,0,0,7);c.fill();c.drawImage(im,x-W/2,y-H*(312/320),W,H);c.restore();return}}}catch(_){}return _dcH.apply(this,arguments)}}
+// monstruos que pasean por los mundos y el valle: modelo 3D guardado como cuadro (4 poses que se balancean)
+{const _mdH=monDraw;monDraw=function(c,e,E,t,bob){try{if(e&&E&&typeof cx!=='undefined'&&c===cx&&hy3On()&&typeof mn3Model==='function'){const f=Math.floor(((t||0)*4+(e.x||0)*.01))%4,k=(e.k||'')+'|'+((f+4)%4);let im=HY3.m.get('m|'+k);
+   if(!im&&HY3.q<HY3.fr){HY3.q++;const g0=mn3Model(e.k);if(g0){g0.rotation.y=Math.sin(((f+4)%4)/4*6.283)*.25-.2;g0.position.y=0;const src=ob3Shot(g0,192,192,{el:.3});if(src){im=document.createElement('canvas');im.width=im.height=192;im.getContext('2d').drawImage(src,0,0);HY3.m.set('m|'+k,im)}}else HY3.m.set('m|'+k,'x')}
+   if(im&&im!=='x'){const S=e.r*2.9;c.drawImage(im,e.x-S/2,e.y+e.r-S*.92+(bob||0),S,S);return true}}}catch(_){}return _mdH.apply(this,arguments)}}
