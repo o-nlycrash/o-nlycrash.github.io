@@ -12188,7 +12188,7 @@ setTimeout(()=>{try{NEWS.unshift(['2026-12-05','✨ Poderes: nivel, precios y me
 
 /* ===== v272: tope diario visible + de dónde sale el oro ===== */
 // El tope de oro jugando (DCAP) es el mismo que guarda el servidor. Se sube a 100,000 cuando el servidor ya lo acepta.
-var DCAP=60000;
+var DCAP=100000;
 {const _dcV=dailyCap;dailyCap=function(){return eco3()?DCAP:_dcV()}}
 // anota cuánto oro sale de cada cosa en el día (para revisar la economía)
 const EGK=[['endRun','mz'],['openSell','vt'],['bxEnd','bb'],['mkClaimAll','mk'],['mkNpcSell','mk'],['endMission','tr'],['coinRainTick','ll'],['duelEnd','du'],['apgEnd','ap'],['prize','tr']];
@@ -14275,4 +14275,4 @@ function hy3Img(L,f,dir,mov){const k=(mov?'w'+f:'i')+(dir<0?'-':'+')+hy3Key(L);l
 {const _mdH=monDraw;monDraw=function(c,e,E,t,bob){if(NF3)return _mdH.apply(this,arguments);try{if(e&&E&&typeof cx!=='undefined'&&c===cx&&hy3On()&&typeof mn3Model==='function'){const f=Math.floor(((t||0)*4+(e.x||0)*.01))%4,k=(e.k||'')+'|'+((f+4)%4);let im=HY3.m.get('m|'+k);
    if(!im&&HY3.q<HY3.fr){HY3.q++;const g0=mn3Model(e.k);if(g0){g0.rotation.y=Math.sin(((f+4)%4)/4*6.283)*.25-.2;g0.position.y=0;const src=ob3Shot(g0,192,192,{el:.3});if(src){im=document.createElement('canvas');im.width=im.height=192;im.getContext('2d').drawImage(src,0,0);HY3.m.set('m|'+k,im)}}else HY3.m.set('m|'+k,'x')}
    if(im&&im!=='x'){const S=e.r*2.9;c.drawImage(im,e.x-S/2,e.y+e.r-S*.92+(bob||0),S,S);return true}}}catch(_){}return _mdH.apply(this,arguments)}}
-
+setTimeout(()=>{try{NEWS.unshift(['2026-12-05','🪙 Tope diario: 100,000',['Ahora puedes ganar hasta 100,000 🪙 al día jugando (antes 60,000).','Toca tus monedas para ver cuánto llevas hoy y de dónde salió.']])}catch(_){}},60);
