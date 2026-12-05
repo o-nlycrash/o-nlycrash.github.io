@@ -12152,3 +12152,39 @@ setTimeout(()=>{try{NEWS.unshift(['2026-12-04','🎁 Cofre dorado mejorado',['El
 {const _geC=guideExtra;guideExtra=function(tab,R,lootN){let h=_geC(tab,R,lootN);try{if(tab==='inicio'||tab==='monedas'||tab==='armas')h+=R('🔶','Cofre dorado: atajo para mejorar','El cofre dorado del jefe trae Piedra de forja y diamantes para las mejoras +6 a +15. Si en 3 cofres no te sale anillo, el 4.º trae uno seguro.')}catch(_){}return h}}
 
 setTimeout(()=>{try{NEWS.unshift(['2026-12-04','🎨 Siempre en alta calidad',['El juego ya no baja la calidad de imagen solo.','Si tu celular va lento, te preguntamos si quieres activar el 🐢 modo ligero (lo puedes cambiar cuando quieras en Más → Pantalla).']])}catch(_){}},40);
+
+/* v266: jefes — furia, el Vacío cierra la arena, castigo a quien pelea muy lejos y "romper guardia" para quien pelea de cerca */
+const VZB={start:30,dur:30,rmin:210,tick:.5,pct:.05,fury:40,far:250,lead:.5,gFill:.045,gStun:2,gBonus:.5,closeDR:.3};
+function bossFightOnB(d){if(!d||!d.D||d.D.duel||d.D.pb||d.D.gather)return null;return d.en.find(e=>e.hp>0&&EN[e.k]&&EN[e.k].boss)||null}
+function vzRB(d){if(d.vz0==null)return null;const t=d.t-d.vz0-VZB.start;if(t<0)return null;const R0=Math.hypot(d.AW,d.AH)/2;return Math.max(VZB.rmin,R0-(R0-VZB.rmin)*Math.min(1,t/VZB.dur))}
+function vzOutB(x,y){const d=DG;const R=d&&vzRB(d);if(!R)return false;return Math.hypot(x-d.AW/2,y-d.AH/2)>R-18}
+// 1) furia y 3) castigo a distancia (solo quien manda al jefe: el jugador solo o el líder del grupo)
+{const _bt6=bossTick;bossTick=function(e,E,dt,TG,dist){const d=DG;let r;
+ try{if(e._t0==null)e._t0=d.t;if(!e.fury&&e.hp>0&&(e.ph2||d.t-e._t0>=VZB.fury)){e.fury=1;e.dmg*=1.2;d.shake=Math.max(d.shake||0,14);try{msg('🔥 ¡'+(E.n||'El jefe')+' entra en FURIA! Más rápido y pega más fuerte')}catch(_){}for(let i=0;i<14;i++)d.fx.push({x:e.x,y:e.y-20,vx:Math.cos(i*.45)*240,vy:Math.sin(i*.45)*240,t:0,col:'#ff7b2a'})}
+  const p=d.p;if(TG===p&&p){if(p._px!=null&&dt>0){p._vx=(p.x-p._px)/dt;p._vy=(p.y-p._py)/dt}p._px=p.x;p._py=p.y}}catch(_){}
+ const hp0=e._lh6!=null?e._lh6:e.hp;r=_bt6.apply(this,arguments);
+ try{const B=e.bk;if(!B||B.net)return r;const p=d.p,far=TG===p&&dist>e.r+VZB.far;
+  if(e.fury&&B.st==='walk'){const sp=E.spd*(e.ph2?.95:.8)*.3;if(dist>e.r+30){e.x+=(TG.x-e.x)/dist*sp*dt;e.y+=(TG.y-e.y)/dist*sp*dt}B.cd-=dt*.4}
+  if(far&&B.st==='walk')B.cd-=dt*.6;
+  // apunta hacia donde vas corriendo si estás lejos
+  if(far&&B.st==='wind'&&p._vx!=null){const L=VZB.lead*Math.min(1,(dist-e.r)/500),lx=Math.max(50,Math.min(d.AW-50,p.x+p._vx*L)),ly=Math.max(70,Math.min(d.AH-50,p.y+p._vy*L));
+   if(B._ld!==B){B._ld=B;B._k=(B._k|0)+1}
+   if(B._lk!==B._k+B.p){B._lk=B._k+B.p;const ox=lx-B.tx,oy=ly-B.ty;B.tx=lx;B.ty=ly;if(B.pts)B.pts=B.pts.map(q=>[q[0]+ox,q[1]+oy])}
+   if(B.p==='fan'||B.p==='beam')B.a=Math.atan2(ly-e.y,lx-e.x)}
+  // 4) romper guardia: pegarle de cerca lo marea; mientras está mareado recibe +50%
+  const lost=hp0-e.hp;if(lost>0&&e.hp>0){const st=d.st||{},close=Math.hypot(p.x-e.x,p.y-e.y)<e.r+(st.range||60)+50;
+   if(e.bst>0&&e._gs){e.hp-=lost*VZB.gBonus}
+   else if(!(e.bst>0)){e._g=(e._g||0)+lost/e.max/VZB.gFill*(close?1:.25);if(e._g>=1){e._g=0;e.bst=VZB.gStun;e._gs=1;B.st='walk';B.t=0;d.shake=Math.max(d.shake||0,10);d.fx.push({ring:1,x:e.x,y:e.y,t:0,col:'#ffe14d'});try{msg('💥 ¡Rompiste su guardia! Pégale ahora')}catch(_){}}}}
+  if(!(e.bst>0))e._gs=0}catch(_){}
+ e._lh6=e.hp;return r}}
+// 5) de cerca con arma cuerpo a cuerpo: el jefe no te apunta bien y recibes 30% menos de su daño
+{const _hp6=hurtPlayer;hurtPlayer=function(v){try{const d=DG,p=d&&d.p,b=bossFightOnB(d);if(b&&p){const w=WEAP[rp().weap]||{};if(w[6]!=='r'&&Math.hypot(p.x-b.x,p.y-b.y)<b.r+((d.st&&d.st.range)||60)+60)v*=1-VZB.closeDR}}catch(_){}return _hp6.call(this,v)}}
+// 2) el Vacío cierra la arena (cada jugador lo lleva en su propia pantalla)
+{const _du6=dgUpdate;dgUpdate=function(dt){const r=_du6.apply(this,arguments);const d=DG;try{if(!d||d.state!=='play')return r;const b=bossFightOnB(d);if(!b){d.vz0=null;return r}if(d.vz0==null){d.vz0=d.t;d.vzW=0}
+  const el=d.t-d.vz0;if(!d.vzW&&el>=VZB.start-5){d.vzW=1;try{msg('🌀 ¡El Vacío empieza a cerrar la arena!')}catch(_){}}
+  const p=d.p;if(p&&p.hp>0&&vzOutB(p.x,p.y)){d.vzT=(d.vzT||0)+dt;if(d.vzT>=VZB.tick){d.vzT=0;const v=p.max*VZB.pct;p.hp-=v;dmgNum(p.x,p.y-60,v,'#b37bff');d.shake=Math.max(d.shake||0,6);if(p.hp<=0){if(!compRevive()){p.hp=0;endRun('dead')}}}}else d.vzT=0}catch(_){}return r}}
+{const _td6=bossTelDraw;bossTelDraw=function(g,fl){const r=_td6.apply(this,arguments);try{const d=DG;if(fl||!d)return r;const R=vzRB(d);if(!R)return r;const cx=d.AW/2,cy=d.AH/2;
+  g.save();g.beginPath();g.rect(-50,-50,d.AW+100,d.AH+100);g.arc(cx,cy,R,0,Math.PI*2,true);g.fillStyle='rgba(55,15,90,.55)';g.fill('evenodd');
+  g.strokeStyle='rgba(179,123,255,'+(.6+.3*Math.sin(d.t*6))+')';g.lineWidth=5;g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.stroke();g.restore()}catch(_){}return r}}
+setTimeout(()=>{try{NEWS.unshift(['2026-12-05','👑 Jefes más listos',['Furia: a la mitad de su vida o a los 40 segundos, el jefe se enfurece (más rápido y pega más fuerte).','El Vacío cierra la arena: desde los 30 segundos la arena se hace chica poco a poco; fuera del círculo pierdes vida.','Si peleas muy lejos, el jefe ataca más seguido y apunta hacia donde corres.','Romper guardia: pegarle de cerca lo marea un momento y recibe +50% de daño mientras está mareado.']])}catch(_){}},45);
+{const _geB=guideExtra;guideExtra=function(tab,R,lootN){let h=_geB(tab,R,lootN);try{if(tab==='inicio'||tab==='armas')h+=R('👑','Pelear con jefes','A la mitad de su vida o a los 40 s el jefe entra en furia. Desde los 30 s el Vacío cierra la arena (fuera del círculo morado pierdes vida). Si te alejas mucho ataca más seguido y apunta a donde corres. Si le pegas de cerca le rompes la guardia: se marea y recibe +50% de daño.')}catch(_){}return h}}
