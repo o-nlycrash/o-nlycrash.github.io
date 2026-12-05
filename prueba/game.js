@@ -12269,6 +12269,36 @@ function dmDelBtn(k,big){const t=document.createElement('button');t.className='o
 {const _geD=guideExtra;guideExtra=function(tab,R,lootN){let h=_geD(tab,R,lootN);try{if(tab==='inicio')h+=R('🗑️','Borrar chats privados','En 💬 → Privados toca 🗑️ junto a un chat (o «Borrar chat» dentro de él) y confirma. Se borra solo para ti.')}catch(_){}return h}}
 setTimeout(()=>{try{NEWS.unshift(['2026-12-05','🗑️ Borrar chats privados',['En 💬 → Privados ya puedes borrar un chat con 🗑️ (toca dos veces para confirmar).','Se borra solo para ti; si esa persona te vuelve a escribir, verás solo lo nuevo.']])}catch(_){}},65);
 
+/* v278: vista previa ANIMADA de todo lo que se compra y se ve en tu personaje (accesorios, skins, vehículos, nombres, aura de raza)
+   las miniaturas de la tienda se mueven solas y al tocarlas se abre una vista grande "así se verá en ti" */
+function pvLook(kind,k){const L=Object.assign({},S.look,typeof raceL==='function'?raceL():{});
+ if(kind==='a')L.acc=k;else if(kind==='sk'){L.sk=k;L.acc='none'}else if(kind==='ra'){if(!L.rz){L.rz='draco';L.rst=2;L.rs=''}L.ra=1}return L}
+function pvDraw(g,kind,k,W,H,t,big){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);const cyc=big?6:5,ph=t%cyc,mov=ph<cyc*.5;
+ if(kind==='v'){const x=big?W/2+Math.sin(t*1.2)*W*.25:W/2,dir=big?(Math.cos(t*1.2)>0?1:-1):1;g.save();g.translate(x,H*.72);g.scale(big?H/120:1.6,big?H/120:1.6);try{if(big)drawChar(g,0,0,.7,S.look,t,1,dir,'',0)}catch(_){}try{drawVeh(g,k,0,0,dir,t)}catch(_){}g.restore();return}
+ const L=pvLook(kind,k),sc=kind==='a'?2.6:kind==='sk'?2.1:big?3:1.15,by=kind==='a'?H-15:kind==='sk'?H-10:H-12;
+ const x=big&&mov?W/2+Math.sin(t*1.6)*W*.22:W/2,dir=big&&mov?(Math.cos(t*1.6)>=0?1:-1):1;
+ drawChar(g,x,by-(big?H*.1:0),big?H/110:sc,L,t,mov,dir,'',0)}
+function pvTick(){const M0=document.getElementById('modal');if(!M0||!M0.classList.contains('on')){pvTick.on=0;return}
+ const now=performance.now();if(now-(pvTick.lt||0)<33){requestAnimationFrame(pvTick);return}pvTick.lt=now;const t=now/1000;let any=0;
+ M0.querySelectorAll('canvas[data-a],canvas[data-sk],canvas[data-v],canvas[data-rap]').forEach(cv=>{any=1;const g=cv.getContext('2d');try{
+   if(cv.dataset.a!=null)pvDraw(g,'a',cv.dataset.a,cv.width,cv.height,t);else if(cv.dataset.sk!=null)pvDraw(g,'sk',cv.dataset.sk,cv.width,cv.height,t);else if(cv.dataset.v!=null)pvDraw(g,'v',cv.dataset.v,cv.width,cv.height,t);else pvDraw(g,'ra','',cv.width,cv.height,t)}catch(_){}
+   if(!cv.dataset.pvk){cv.dataset.pvk=1;cv.style.cursor='zoom-in';cv.title='Toca para verlo en grande';cv.addEventListener('click',e=>{e.stopPropagation();const kd=cv.dataset.a!=null?'a':cv.dataset.sk!=null?'sk':cv.dataset.v!=null?'v':'ra';pvBig(kd,cv.dataset.a??cv.dataset.sk??cv.dataset.v??'')})}});
+ if(M0.querySelector('canvas[data-nsp]')){any=1;try{nsDrawPrev()}catch(_){}}
+ if(any)requestAnimationFrame(pvTick);else pvTick.on=0}
+function pvStart(){if(pvTick.on)return;pvTick.on=1;requestAnimationFrame(pvTick)}
+function pvBig(kind,k){const old=document.getElementById('pv-ov');if(old)old.remove();
+ const nm=kind==='a'?((ACC.find(a=>a[0]===k)||[])[1]||''):kind==='sk'?((SKM[k]||[])[1]||''):kind==='v'?((VEH[k]||[])[0]||''):'✨ Aura de raza';
+ const ov=document.createElement('div');ov.id='pv-ov';ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(10,6,20,.82);display:flex;align-items:center;justify-content:center;padding:16px';
+ ov.innerHTML='<div style="background:#221836;border:2px solid #8a5cff;border-radius:18px;padding:14px;max-width:340px;width:100%;text-align:center;color:#fff;font-family:Poppins,sans-serif"><div style="font-weight:800;font-size:17px">👁️ Así se verá en ti</div><div class="soft" style="font-size:13px;margin:2px 0 6px">'+esc(nm)+'</div><canvas id="pv-c" width="560" height="560" style="width:280px;height:280px;border-radius:14px;background:radial-gradient(circle at 50% 70%,#3b2a5c,#140e22)"></canvas><button class="btn" id="pv-x" style="width:100%;margin-top:8px">Cerrar</button></div>';
+ document.body.appendChild(ov);const cv=ov.querySelector('#pv-c'),g=cv.getContext('2d');const close=()=>ov.remove();ov.querySelector('#pv-x').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
+ const f=()=>{if(!ov.isConnected)return;const t=performance.now()/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,560,560);try{pvDraw(g,kind,k,560,560,t,1)}catch(_){}requestAnimationFrame(f)};f()}
+// la tienda y la ventana de raza arrancan la animación
+{const _osP=openShop;openShop=function(){const r=_osP.apply(this,arguments);try{pvStart()}catch(_){}return r}}
+{const _orP=openRace;openRace=function(){const r=_orP.apply(this,arguments);try{const b=document.querySelector('#modal [data-pk="raza_aura"]');if(b&&!document.querySelector('#modal canvas[data-rap]')){const row=b.closest('.rrow');const ic=row&&row.querySelector('span');if(ic){const c=document.createElement('canvas');c.dataset.rap='1';c.width=110;c.height=130;c.style.cssText='width:55px;height:65px';ic.replaceWith(c)}
+   const tip=document.createElement('div');tip.className='soft';tip.style.cssText='font-size:12px;text-align:center;margin-top:2px';tip.textContent=hasP('raza_aura')?'✨ Así se ve tu aura (toca el muñequito para verla en grande)':'👁️ Toca el muñequito para ver en grande cómo se verá el aura en ti';row&&row.after(tip)}pvStart()}catch(_){}return r}}
+{const _geP=guideExtra;guideExtra=function(tab,R,lootN){let h=_geP(tab,R,lootN);try{if(tab==='inicio')h+=R('👁️','Ver antes de comprar','En la tienda, los accesorios, skins, vehículos, estelas, nombres y el aura de raza se mueven en su dibujo. Toca el dibujo para ver en grande cómo se verá en tu personaje.')}catch(_){}return h}}
+setTimeout(()=>{try{NEWS.unshift(['2026-12-05','👁️ Mira antes de comprar',['En la tienda, accesorios, skins, vehículos y nombres ahora se ven animados.','Toca el dibujo para verlo en grande en tu personaje. El ✨ Aura de raza también tiene su vista previa en Mi raza.']])}catch(_){}},70);
+
 /* v274: el bono del día solo cuenta mientras llevas menos de 10,000 🪙 ganadas hoy (ayuda al que juega poco) */
 const BONO_MAX=10000;
 {const _bd=bonoDia;bonoDia=function(d,coins){try{if(eco3()&&coins&&!d.D.duel&&!d.D.gather&&!d.pb&&!d.D.tower&&!d.D.field){dayRoll();const g=S.cearn||0;if(g>=BONO_MAX){const X=x3();if(!X.bdm||X.bdm!==DAYN()){X.bdm=DAYN();setTimeout(()=>{try{toast('🌅 El bono del día ×2 es solo hasta tus primeras 10,000 🪙 del día')}catch(_){}},1400)}return coins}
