@@ -12470,7 +12470,7 @@ function g3Walls(d){const T=T3,M=g3Mats(),TM=M.TM,S=G3.S,P=d.path,D=d.D,AW=d.AW,
  else{const dm=g3Mesh(new T.BoxGeometry(2,1.05,.3),TM('#5a3e2a'),0,.52,g3Z(30),.03,S,1);const dg=new T.Mesh(new T.PlaneGeometry(4,4),M.gm('#ffd77a'));dg.rotation.x=-Math.PI/2;dg.position.set(0,.04,g3Z(60));S.add(dg);G3.roomDoor=[dm,dg]}}
 // pinta el piso con el mismo dibujo del juego (en pedazos, una sola vez)
 function g3Floor(d,Y0){const T=T3,CH=d.path?600:d.AH;if(!d.path&&G3.room!==d.room){G3.chunks.forEach(m=>{G3.S.remove(m);m.geometry.dispose();m.material.map.dispose();m.material.dispose()});G3.chunks.clear();G3.room=d.room}
- const a=Math.max(0,Y0-300),b=Math.min(d.AH,Y0+G3.GH+300);for(let y=Math.floor(a/CH)*CH;y<b;y+=CH){if(G3.chunks.has(y))continue;
+ const a=Math.max(0,Y0-300),b=Math.min(d.AH,Y0+G3.GH+300);if(d.path)G3.chunks.forEach((m,y)=>{if(y+CH<a-600||y>b+600){G3.S.remove(m);m.geometry.dispose();m.material.map.dispose();m.material.dispose();G3.chunks.delete(y)}});for(let y=Math.floor(a/CH)*CH;y<b;y+=CH){if(G3.chunks.has(y))continue;
   const CHy=Math.min(CH,d.AH-y),s=G3.lite?.55:1,c=document.createElement('canvas');c.width=Math.ceil(d.AW*s);c.height=Math.ceil(CHy*s);const g=c.getContext('2d');const sv=[d.sc,DVH,d.bT];
   try{d.sc=Math.max(.5,s);DVH=CH-61;d.bT=-99;g.setTransform(s,0,0,s,0,-y*s);g.fillStyle=d.D.wall||'#1a1424';g.fillRect(0,y,d.AW,CHy);dgFloor(g,d,d.D,y||1e-4)}catch(_){}finally{d.sc=sv[0];DVH=sv[1];d.bT=sv[2]}
   const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=Math.min(8,G3R.capabilities.getMaxAnisotropy());
@@ -12501,10 +12501,10 @@ function g3Other(id,o,t){if(!o||!o.l)return;const O=G3.oth||(G3.oth={}),L=o.l,wk
  if(!q||q.k!==key){if(q){G3.S.remove(q.c.g);(G3.old||(G3.old=[])).push(q.c.g)}q=O[id]={c:g3Char(L,wk),k:key};G3.S.add(q.c.g)}
  q.f=G3.fr;q.o=o;q.c.g.visible=true;q.c.g.position.set(g3X(o.x),0,g3Z(o.y));q.c.g.traverse(m=>{if(m.material&&m.material.opacity!==undefined&&o.down){}});g3Pose(q.c,t,!!o.mv,o.sw?.5:0,o.f||0)}
 // nube de estrellitas cuando muere un monstruo
-function g3Poof(pos,h){const T=T3,M=g3Mats();G3.pf=G3.pf||[];for(let i=0;i<12;i++){let q=G3.pf.find(x=>x.l<=0);if(!q){q={m:new T.Mesh(G3.shG,M.bm(i%2?'#fff6c8':'#ffd77a')),l:0,v:new T.Vector3()};q.m.scale.setScalar(.07);G3.S.add(q.m);G3.pf.push(q)}const a=Math.random()*7,u=Math.random();q.m.position.set(pos.x,.2+u*h*.8,pos.z);q.v.set(Math.cos(a)*(1.5+u*2),1.5+Math.random()*2.5,Math.sin(a)*(1.5+u*2));q.l=.6;q.m.visible=true}}
-function g3PoofTick(){(G3.pf||[]).forEach(q=>{if(q.l<=0){q.m.visible=false;return}q.l-=1/60;q.v.y-=.15;q.m.position.addScaledVector(q.v,1/60);q.m.scale.setScalar(.03+.08*q.l/.6)})}
+function g3Poof(pos,h){const T=T3,M=g3Mats();G3.pz=G3.pz||[];for(let i=0;i<12;i++){let q=G3.pz.find(x=>x.l<=0);if(!q){q={m:new T.Mesh(G3.shG,M.bm(i%2?'#fff6c8':'#ffd77a')),l:0,v:new T.Vector3()};q.m.scale.setScalar(.07);G3.S.add(q.m);G3.pz.push(q)}const a=Math.random()*7,u=Math.random();q.m.position.set(pos.x,.2+u*h*.8,pos.z);q.v.set(Math.cos(a)*(1.5+u*2),1.5+Math.random()*2.5,Math.sin(a)*(1.5+u*2));q.l=.6;q.m.visible=true}}
+function g3PoofTick(){(G3.pz||[]).forEach(q=>{if(q.l<=0){q.m.visible=false;return}q.l-=1/60;q.v.y-=.15;q.m.position.addScaledVector(q.v,1/60);q.m.scale.setScalar(.03+.08*q.l/.6)})}
 // ---------- cuadro a cuadro ----------
-function g3Frame(d,base){const T=T3;const lk=(d.path?'p'+(d.path.id||''):'r')+'|'+d.AH;if(!G3||G3.d!==d||G3.lk!==lk){if(!g3Build(d))return false;G3.lk=lk}
+function g3Frame(d,base){const T=T3;if(typeof GC!=='undefined'&&GC)gcFree();const lk=(d.path?'p'+(d.path.id||''):'r')+'|'+d.AH;if(!G3||G3.d!==d||G3.lk!==lk){if(!g3Build(d))return false;G3.lk=lk}
  const R=G3R,cv=R.domElement,cam=G3.cam,p=d.p,t=d.t;if(R.__own!=='d'){R.__own='d';G3.w=0;R.setPixelRatio(G3.lite?1:Math.min(1.25,devicePixelRatio||1));R.shadowMap.enabled=!G3.lite;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05}
  // tamaño
  const rc=d.cv.getBoundingClientRect(),w=Math.max(1,rc.width|0),h=Math.max(1,rc.height|0);if(G3.w!==w||G3.h!==h){G3.w=w;G3.h=h;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:44;cam.updateProjectionMatrix()}
@@ -12701,6 +12701,8 @@ function gcOver(rec,city){const c=cx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect
  gcHide();return _dw3.apply(this,arguments)}}
 // captura para los reportes de errores: en 3D junta la imagen 3D y lo de encima
 {const _sh3=shot;shot=function(){try{const R=G3R;if(R&&R.domElement.style.display!=='none'&&R.domElement.parentElement){const own=R.__own,sc=own==='d'&&G3?G3.S:GC&&GC.S,ca=own==='d'&&G3?G3.cam:GC&&GC.cam;const top=own==='d'&&DG?DG.cv:cv;if(sc&&ca){R.render(sc,ca);const w=top.width,h=top.height,s=w>480?480/w:1,c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);const g=c.getContext('2d');g.drawImage(R.domElement,0,0,c.width,c.height);g.drawImage(top,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.55)}}}catch(_){}return _sh3.apply(this,arguments)}}
+
+function gcFree(){const g=GC;GC=null;try{g.S.traverse(o=>{if(o.geometry&&!o.geometry.__keep)o.geometry.dispose();const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>{if(x.__keep)return;if(x.map&&!x.map.__keep)x.map.dispose();x.dispose()})});Object.values(g.pt||{}).forEach(it=>{if(it.m){it.m.map.dispose();it.m.dispose()}});if(g.sun.shadow.map)g.sun.shadow.map.dispose();if(g.bk)Object.values(g.bk).forEach(c=>c.L.forEach(([ge])=>ge.dispose()))}catch(_){}}
 
 /* ================= Casas por dentro en 3D, animaciones y cámara al platicar ================= */
 // animaciones 3D de los gestos (bailar, girar, reír, aplaudir…), para ti y para quien esté en tu casa
