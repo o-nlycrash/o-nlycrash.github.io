@@ -12212,6 +12212,7 @@ function powUpCost(k,lv){const B=Math.max(6000,(POW[k]&&POW[k].p)||6000),m=[.4,.
 setTimeout(()=>{try{NEWS.unshift(['2026-12-05','✨ Poderes: nivel, precios y mejoras',['Los poderes ahora piden nivel: Curación 5, Escudo 10, Nova de hielo 18, Meteoros 28, Rayo en cadena 38 y Torbellino 48. Si ya los tenías, son tuyos.','Nuevos precios: Curación 2,000 · Escudo 3,500 · Nova de hielo 7,000 · Meteoros 14,000 · Rayo en cadena 25,000 · Torbellino 40,000.','Mejora tus poderes de +1 a +5 (en Poderes): cada mejora baja su recarga 7% (hasta −35%). Piden gemas o 🔶 Piedra de forja y nivel.','Mazmorras muy fáciles: si eres 15 niveles o más arriba de la mazmorra, paga la mitad de monedas.']])}catch(_){}},50);
 {const _geP=guideExtra;guideExtra=function(tab,R,lootN){let h=_geP(tab,R,lootN);try{if(tab==='inicio'||tab==='armas')h+=R('✨','Poderes y sus mejoras','Cada poder pide un nivel: Onda 1, Curación 5, Escudo 10, Nova de hielo 18, Meteoros 28, Rayo en cadena 38, Torbellino 48. En Poderes puedes mejorarlos de +1 a +5: cada mejora baja su recarga 7%. Las mejoras +1 y +2 piden gemas; de +3 a +5, Piedra de forja.')+R('📉','Mazmorras muy fáciles','Si eres 15 niveles o más arriba de una mazmorra, esa mazmorra paga la mitad de monedas. Para farmear, ve a las de tu nivel.')}catch(_){}return h}}
 
+const NF3=true;// solo las peleas van en 3D (dic 2026): todo lo demás se queda como en 2D
 /* ================= Gráficos 3D en mazmorras (versión de prueba) =================
    El mundo (piso, muros, puertas, antorchas, cofres, monedas, disparos) se dibuja en 3D con three.js.
    Tu personaje es un muñeco 3D con tu look. Los monstruos usan su mismo dibujo del juego, de pie en el mundo 3D,
@@ -12581,10 +12582,10 @@ function g3Slow(){G3ask=1;try{open('<span class="tag">🧊 3D</span><h2 style="m
  try{if(g3Frame(d,()=>_dg3.apply(this,arguments))!==false)return}catch(e){console.error('3D',e);G3bad=1;try{toast('El 3D tuvo un problema: sigues en 2D');console.warn(e)}catch(_){}}
  g3Hide();return _dg3.apply(this,arguments)}}
 // opción en Más → Pantalla
-{const _os3=openScreen;openScreen=function(){_os3.apply(this,arguments);try{const l=document.createElement('label');l.className='rrow';l.style.cssText='grid-template-columns:auto minmax(0,1fr);align-items:center;cursor:pointer;margin-top:6px';l.innerHTML='<input type="checkbox" id="g3-c" '+(g3On()?'checked':'')+' style="width:22px;height:22px"><span>🧊 Gráficos 3D: ciudad y mazmorras (prueba)</span>';const a=$('#lt-c');(a&&a.closest('label')||$('#sc-clean')).after(l);$('#g3-c').onchange=e=>{g3Set(e.target.checked);G3bad=0;if(e.target.checked){g3Load();toast('🧊 3D activado')}else toast('Gráficos 2D de siempre')}}catch(_){}}}
+{const _os3=openScreen;openScreen=function(){_os3.apply(this,arguments);try{const l=document.createElement('label');l.className='rrow';l.style.cssText='grid-template-columns:auto minmax(0,1fr);align-items:center;cursor:pointer;margin-top:6px';l.innerHTML='<input type="checkbox" id="g3-c" '+(g3On()?'checked':'')+' style="width:22px;height:22px"><span>🧊 Peleas en 3D (mazmorras, mundos, jefes y bichos)</span>';const a=$('#lt-c');(a&&a.closest('label')||$('#sc-clean')).after(l);$('#g3-c').onchange=e=>{g3Set(e.target.checked);G3bad=0;if(e.target.checked){g3Load();toast('🧊 3D activado')}else toast('Gráficos 2D de siempre')}}catch(_){}}}
 try{if(g3On())setTimeout(g3Load,3000)}catch(_){}
-NEWS.unshift(['2026-12-05','🧊 Gráficos 3D (prueba)',['Nuevo: puedes ver la ciudad y las mazmorras en 3D. Actívalo en Más → Pantalla → Gráficos 3D.','La ciudad en 3D: casas con techo, edificios con su letrero, árboles que se mecen, la gente en 3D, pétalos de día, luciérnagas de noche y ventanas encendidas al atardecer.','El piso, los muros, las puertas, las antorchas, los cofres, las monedas y los disparos se ven en 3D, y tu personaje es un muñeco 3D con tu look y tu arma.','Todos los monstruos y jefes tienen su modelo 3D, hecho a partir de su dibujo del juego. Los acompañantes y los demás jugadores salen con su dibujo de pie.','Si va lento, el juego solo te pregunta si quieres volver a 2D: nunca cambia solo.']]);
-{const _ge3=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge3(tab,R,lootN);try{if(tab==='inicio')h+=R('🧊','Gráficos 3D','En Más → Pantalla puedes activar la ciudad y las mazmorras en 3D. Se juega igual que en 2D (mismos controles, bichos y premios); solo cambia cómo se ve. Si tu celular va lento, quítalo ahí mismo.')}catch(_){}return h}}
+NEWS.unshift(['2026-12-05','🧊 Peleas en 3D (prueba)',['Nuevo: las peleas se pueden ver en 3D: mazmorras, peleas en los mundos, jefes, campamentos y batallas de bichos. Actívalo en Más → Pantalla → Peleas en 3D.','Cada arma ataca distinto, puedes ver tu esquive, los monstruos reaccionan a los golpes y los poderes (meteoros, rayos, escudo, remolino, dragón) son 3D.','La ciudad, los pueblos y todo lo demás se quedan en 2D como siempre.']]);
+{const _ge3=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge3(tab,R,lootN);try{if(tab==='inicio')h+=R('🧊','Gráficos 3D','En Más → Pantalla puedes activar las peleas en 3D (mazmorras, peleas en los mundos, jefes y batallas de bichos). La ciudad y todo lo demás se ve en 2D como siempre. Se juega igual (mismos controles y premios); solo cambia cómo se ve. Si tu celular va lento, quítalo ahí mismo.')}catch(_){}return h}}
 
 /* ================= Ciudad en 3D (versión de prueba) =================
    Igual que en las mazmorras: el piso de la ciudad (calles, pasto, parques, lago, luces) se pinta con el mismo dibujo del juego
@@ -12830,11 +12831,11 @@ function ghFrame(g,t,base){const T=T3,M=g3Mats(),cv2=g.canvas,RW=RC*CELL,RH=RR*C
  GH3.ch.forEach(q=>{V.set(q.c.g.position.x,2.75,q.c.g.position.z).project(cam);const x=(V.x+1)/2*cv2.width,y=(1-V.y)/2*cv2.height;g.font='800 '+(15*kx)+'px Poppins,sans-serif';g.textAlign='center';g.lineWidth=4*kx;g.strokeStyle='rgba(20,10,30,.85)';g.strokeText(q.p.n||'',x,y);g.fillStyle=q.p.me?'#ffe14d':'#fff';g.fillText(q.p.n||'',x,y)});
  if(HJOY){const r=cv2.getBoundingClientRect(),k=cv2.width/r.width;g.fillStyle='rgba(255,255,255,.15)';g.beginPath();g.arc(HJOY.x*k,HJOY.y*k,40*k,0,7);g.fill();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc((HJOY.x+HJOY.dx*40)*k,(HJOY.y+HJOY.dy*40)*k,18*k,0,7);g.fill()}
  return true}
-{const _dr3=drawRoom;drawRoom=function(g,t){if(!g3On()||G3bad||houseSel||!g||!g.canvas||g.canvas.id!=='room'){ghHide();return _dr3.apply(this,arguments)}if(!T3){g3Load();ghHide();return _dr3.apply(this,arguments)}
+{const _dr3=drawRoom;drawRoom=function(g,t){if(NF3)return _dr3.apply(this,arguments);if(!g3On()||G3bad||houseSel||!g||!g.canvas||g.canvas.id!=='room'){ghHide();return _dr3.apply(this,arguments)}if(!T3){g3Load();ghHide();return _dr3.apply(this,arguments)}
  try{if(ghFrame(g,t,(gg,tt)=>_dr3.call(this,gg,tt))!==false)return}catch(e){console.error('3D casa',e);G3bad=1;try{toast('El 3D tuvo un problema: sigues en 2D')}catch(_){}}ghHide();return _dr3.apply(this,arguments)}}
 
 // la foto de la casa también sale en 3D
-{const _hp3=housePhoto;housePhoto=function(){try{const c=$('#room');if(GH3&&c&&GH3.R.domElement.style.display!=='none'){GH3.R.render(GH3.S,GH3.cam);const g=c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-over';g.drawImage(GH3.R.domElement,0,0,c.width,c.height);g.restore()}}catch(_){}return _hp3.apply(this,arguments)}}
+{const _hp3=housePhoto;housePhoto=function(){if(NF3)return _hp3.apply(this,arguments);try{const c=$('#room');if(GH3&&c&&GH3.R.domElement.style.display!=='none'){GH3.R.render(GH3.S,GH3.cam);const g=c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-over';g.drawImage(GH3.R.domElement,0,0,c.width,c.height);g.restore()}}catch(_){}return _hp3.apply(this,arguments)}}
 
 /* ================= Diálogos con el NPC en 3D ================= */
 // un solo dibujador 3D de apoyo (retratos y minijuegos) para no abrir muchos en el celular
@@ -12884,9 +12885,9 @@ function vn3(o){const ov=document.getElementById('vn-ov');if(!ov)return;const cv
   const m=talk?Math.abs(Math.sin(t*17))*(.5+.5*Math.abs(Math.sin(t*5))):0;
   try{gpDraw(cv,L,t,{m,md:g3Mood(txt),bl:bl>0,talk},'bust')}catch(e){console.error('3D retrato',e);cv.remove();cv0.style.visibility='visible';return}
   requestAnimationFrame(loop)};requestAnimationFrame(loop)}
-{const _vt3=vnTalk;vnTalk=function(o){const r=_vt3.apply(this,arguments);try{if(g3Ready()&&o&&o.lines&&o.lines.length)vn3(o)}catch(e){console.error('3D diálogo',e)}return r}}
+{const _vt3=vnTalk;vnTalk=function(o){if(NF3)return _vt3.apply(this,arguments);const r=_vt3.apply(this,arguments);try{if(g3Ready()&&o&&o.lines&&o.lines.length)vn3(o)}catch(e){console.error('3D diálogo',e)}return r}}
 // cara del NPC en sus ventanas de plática y misiones
-{const _nf3=npcFaceHtml;npcFaceHtml=function(id,name,ic){let L=null;try{L=npcLook(id,name)}catch(_){}if(!L||!g3Ready())return _nf3.apply(this,arguments);
+{const _nf3=npcFaceHtml;npcFaceHtml=function(id,name,ic){if(NF3)return _nf3.apply(this,arguments);let L=null;try{L=npcLook(id,name)}catch(_){}if(!L||!g3Ready())return _nf3.apply(this,arguments);
  const cid='nf3'+Math.random().toString(36).slice(2,8);
  setTimeout(()=>{const cv=document.getElementById(cid);if(!cv)return;const t0=performance.now();let dur=1.6;try{const p=cv.closest('#modal')&&cv.closest('#modal').querySelector('p');if(p)dur=Math.min(3.6,.7+(p.textContent||'').length*.035)}catch(_){}
   let bt=1.5,bl=0;const md=(()=>{try{const p=cv.closest('#modal').querySelector('p');return g3Mood(p?p.textContent:'')}catch(_){return ''}})();
@@ -12894,8 +12895,8 @@ function vn3(o){const ov=document.getElementById('vn-ov');if(!ov)return;const cv
    try{gpDraw(cv,L,t,{m:talk?Math.abs(Math.sin(t*16))*(.5+.5*Math.abs(Math.sin(t*4.6))):0,md,bl:bl>0,talk},'face')}catch(e){console.error('3D cara',e);return}requestAnimationFrame(f)};requestAnimationFrame(f)},0);
  return '<canvas id="'+cid+'" width="200" height="200" style="width:100%;height:100%"></canvas>'}}
 // Hosias del tutorial y los retratos del panel de cada personaje (imagen fija, en 3D)
-{const _hf3=hosiasFace;hosiasFace=function(cv){if(!g3Ready()||!cv)return _hf3.apply(this,arguments);try{const L=(VNPC.find(n=>n.id==='hosias')||{}).L||{};const k='hos'+cv.width;if(cv.__g3===k)return;if(gpDraw(cv,L,1.2,{md:'feliz'},'face'))cv.__g3=k;else return _hf3.apply(this,arguments)}catch(e){return _hf3.apply(this,arguments)}}}
-{const _pt3=portrait;portrait=function(id,sel,mood){if(!g3Ready())return _pt3.apply(this,arguments);try{const c=$(sel);if(!c)return;const v=VN(id);if(!v||!gpDraw(c,v.L,1.2,{md:mood?'feliz':''},'bust'))return _pt3.apply(this,arguments)}catch(e){return _pt3.apply(this,arguments)}}}
+{const _hf3=hosiasFace;hosiasFace=function(cv){if(NF3)return _hf3.apply(this,arguments);if(!g3Ready()||!cv)return _hf3.apply(this,arguments);try{const L=(VNPC.find(n=>n.id==='hosias')||{}).L||{};const k='hos'+cv.width;if(cv.__g3===k)return;if(gpDraw(cv,L,1.2,{md:'feliz'},'face'))cv.__g3=k;else return _hf3.apply(this,arguments)}catch(e){return _hf3.apply(this,arguments)}}}
+{const _pt3=portrait;portrait=function(id,sel,mood){if(NF3)return _pt3.apply(this,arguments);if(!g3Ready())return _pt3.apply(this,arguments);try{const c=$(sel);if(!c)return;const v=VN(id);if(!v||!gpDraw(c,v.L,1.2,{md:mood?'feliz':''},'bust'))return _pt3.apply(this,arguments)}catch(e){return _pt3.apply(this,arguments)}}}
 
 /* ================= Adornos de la plaza en 3D ================= */
 // en vez de pintarlos en el piso, se apuntan y se arman de pie en 3D
@@ -13050,7 +13051,7 @@ function bl3(){open('<span class="tag" style="background:#2f8a4a">🎱 BILLAR</s
   const gr=g.createRadialGradient(x-4,y-5,1,x,y,R);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(.35,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=gr;g.beginPath();g.arc(x,y,R,0,7);g.fill()};
  const draw=()=>bl3Draw(B3,g,{balls,aim,R,W,H,B,PK,mode,shots,turn,grp,P,left,over});
  const loop=t=>{if(!alive||!cv.isConnected){bl3Free(B3);return}const dt=Math.min(.033,(t-lt)/1000);lt=t;step(dt);draw();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
-{const _ob3=openBillar;openBillar=function(){if(!g3Ready())return _ob3.apply(this,arguments);try{return bl3()}catch(e){console.error('3D billar',e);return _ob3.apply(this,arguments)}}}
+{const _ob3=openBillar;openBillar=function(){if(NF3)return _ob3.apply(this,arguments);if(!g3Ready())return _ob3.apply(this,arguments);try{return bl3()}catch(e){console.error('3D billar',e);return _ob3.apply(this,arguments)}}}
 // ---------- 🎯 dardos ----------
 function dd3(){open('<span class="tag" style="background:#c8443a">🎯 DARDOS</span><h2 style="margin-top:8px">Dardos</h2><p class="soft" id="dd-i">La mira se mueve sola: toca para lanzar. 9 dardos.</p><canvas id="dd-c" width="540" height="630" style="width:100%;max-width:340px;display:block;margin:6px auto;border-radius:16px;touch-action:none"></canvas><div class="row"><button class="btn alt" id="dd-r" style="flex:1">🔄 Otra vez</button><button class="btn alt" id="dd-x" style="flex:1">🏠 Volver</button></div>');
  const T=T3,M=g3Mats(),cv=$('#dd-c'),g=cv.getContext('2d'),W=360,H=420,cx=W/2,cy=200,R=150,U=1/30;let alive=true,darts,score,thrown,mx=cx,my=cy,ph=Math.random()*9,done=false,pop=null;
@@ -13079,7 +13080,7 @@ function dd3(){open('<span class="tag" style="background:#c8443a">🎯 DARDOS</s
   if(pop&&pop.t>0){pop.t-=dt;g.globalAlpha=Math.max(0,pop.t);g.fillStyle='#fff';g.font='800 22px Poppins,sans-serif';g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=4;g.strokeText(pop.txt,pop.x,pop.y-20-(1-pop.t)*20);g.fillText(pop.txt,pop.x,pop.y-20-(1-pop.t)*20);g.globalAlpha=1}
   g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,H-38,W,38);g.fillStyle='#fff';g.font='800 16px Poppins,sans-serif';g.textAlign='left';g.fillText('Ronda '+Math.min(3,Math.floor(thrown/3)+1)+'/3 · Dardos: '+(9-thrown)+' · Puntos: '+score,14,H-14);
   requestAnimationFrame(loop)};requestAnimationFrame(loop)}
-{const _od3=openDardos;openDardos=function(){if(!g3Ready())return _od3.apply(this,arguments);try{return dd3()}catch(e){console.error('3D dardos',e);return _od3.apply(this,arguments)}}}
+{const _od3=openDardos;openDardos=function(){if(NF3)return _od3.apply(this,arguments);if(!g3Ready())return _od3.apply(this,arguments);try{return dd3()}catch(e){console.error('3D dardos',e);return _od3.apply(this,arguments)}}}
 // ---------- 🪙 atrapa monedas ----------
 function ct3(){open('<span class="tag">MINIJUEGO</span><h2 style="margin-top:8px">Atrapa monedas</h2><p class="soft">Mueve la canasta tocando la pantalla. ¡Cuidado con las bombas! 30 segundos.</p><canvas id="ct" width="540" height="720" style="width:100%;max-width:360px;display:block;margin:0 auto;border-radius:16px;touch-action:none"></canvas><p class="soft" id="ctm" style="text-align:center;font-weight:700"></p>');
  const T=T3,M=g3Mats(),c=$('#ct'),g=c.getContext('2d');let bx=360,score=0,items=[],t0=performance.now(),last=t0,over=false;
@@ -13109,7 +13110,7 @@ function ct3(){open('<span class="tag">MINIJUEGO</span><h2 style="margin-top:8px
   if(!over&&el>=30){over=true;const won=Math.min(25,Math.round(score/2));$('#ctm').textContent='Atrapaste '+score+' · ganas '+won+' monedas';if(won)prize(won,'atrapa monedas');
    const b=document.createElement('button');b.className='btn';b.style.width='100%';b.textContent='Jugar otra vez';b.onclick=openCatch;$('#ctm').after(b)}
   requestAnimationFrame(step)};requestAnimationFrame(step)}
-{const _oc3=openCatch;openCatch=function(){if(!g3Ready())return _oc3.apply(this,arguments);try{return ct3()}catch(e){console.error('3D atrapa',e);return _oc3.apply(this,arguments)}}}
+{const _oc3=openCatch;openCatch=function(){if(NF3)return _oc3.apply(this,arguments);if(!g3Ready())return _oc3.apply(this,arguments);try{return ct3()}catch(e){console.error('3D atrapa',e);return _oc3.apply(this,arguments)}}}
 
 /* ================= Bichos y mascotas en 3D ================= */
 // cada bicho se arma con su forma y sus dos colores (los mismos del dibujo 2D)
@@ -13196,7 +13197,7 @@ function bxSnap(sp,shiny,t,size){const T=T3,R=g3Aux(256,256);if(!R)return null;i
   const cam=new T.PerspectiveCamera(30,1,.1,30);cam.position.set(0,1.0,3.6);cam.lookAt(0,.58,0);BXS={S,cam,m:new Map(),cur:null}}
  const key=sp.id+(shiny?'*':'');let o=BXS.m.get(key);if(!o){o=bxModel(sp,shiny);o.g.children.forEach(c=>{if(c.geometry&&c.geometry.type==='CircleGeometry')c.visible=false});BXS.m.set(key,o);if(BXS.m.size>24){const [k0,o0]=BXS.m.entries().next().value;if(o0!==o){BXS.m.delete(k0);if(BXS.cur===o0){BXS.S.remove(o0.g);BXS.cur=null}}}}
  if(BXS.cur!==o){if(BXS.cur)BXS.S.remove(BXS.cur.g);BXS.S.add(o.g);BXS.cur=o}o.g.rotation.y=-.45+Math.sin(t*.7)*.12;bxPose(o,t,false);R.render(BXS.S,BXS.cam);return R.domElement}
-{const _db3=drawBicho;drawBicho=function(g,sp,x,y,s,t,shiny){if(!sp||!g3Ready()||!g||!g.drawImage)return _db3.apply(this,arguments);try{const im=bxSnap(sp,shiny,t||0);if(!im)return _db3.apply(this,arguments);s=s||1;const sz=118*s;
+{const _db3=drawBicho;drawBicho=function(g,sp,x,y,s,t,shiny){if(NF3)return _db3.apply(this,arguments);if(!sp||!g3Ready()||!g||!g.drawImage)return _db3.apply(this,arguments);try{const im=bxSnap(sp,shiny,t||0);if(!im)return _db3.apply(this,arguments);s=s||1;const sz=118*s;
   g.save();g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x,y+4*s,26*s,7*s,0,0,7);g.fill();g.drawImage(im,x-sz/2,y-sz*.86,sz,sz);g.restore()}catch(e){console.error('3D bicho',e);return _db3.apply(this,arguments)}}}
 
 /* ================= Recolección en 3D (bosque, mina y cueva) ================= */
@@ -13234,7 +13235,7 @@ function chSnap(L,t,mov,dir){const T=T3,R=g3Aux(256,320);if(!R)return null;if(!C
  if(!c){c=g3Char(Object.assign({},L),wk);c.g.children.forEach(m=>{if(m.isMesh&&m.geometry&&m.geometry.type==='CircleGeometry')m.visible=false});CHS.m.set(key,c);if(CHS.m.size>8){const [k0,c0]=CHS.m.entries().next().value;if(c0!==c){CHS.m.delete(k0);if(CHS.cur===c0){CHS.S.remove(c0.g);CHS.cur=null}c0.g.traverse(o=>{if(o.geometry&&!o.geometry.__keep)o.geometry.dispose()})}}}
  if(CHS.cur!==c){if(CHS.cur)CHS.S.remove(CHS.cur.g);CHS.S.add(c.g);CHS.cur=c}g3Pose(c,t||0,!!mov,0,Math.PI/2,CHS.cam);c.g.rotation.y=(dir<0?-.42:.42)+Math.sin((t||0)*.6)*.06;R.render(CHS.S,CHS.cam);return R.domElement}
 const chUI=g=>{try{const c=g&&g.canvas;if(!c||!c.isConnected||!g.drawImage)return false;if(c===cv||c.id==='room'||c.id==='vn-cv'||(typeof DG!=='undefined'&&DG&&c===DG.cv))return false;return c.width<=1400&&c.height<=1400}catch(_){return false}};
-{const _dc3=drawChar;drawChar=function(c,x,y,s,L,t,mov,dir){if(!L||!g3Ready()||!chUI(c))return _dc3.apply(this,arguments);try{const im=chSnap(L,t,mov,dir);if(!im)return _dc3.apply(this,arguments);const h=89*s,w=h*256/320;
+{const _dc3=drawChar;drawChar=function(c,x,y,s,L,t,mov,dir){if(NF3)return _dc3.apply(this,arguments);if(!L||!g3Ready()||!chUI(c))return _dc3.apply(this,arguments);try{const im=chSnap(L,t,mov,dir);if(!im)return _dc3.apply(this,arguments);const h=89*s,w=h*256/320;
   c.save();c.fillStyle='rgba(0,0,0,.32)';c.beginPath();c.ellipse(x,y,15*s,5*s,0,0,7);c.fill();c.drawImage(im,x-w/2,y-h*.975,w,h);c.restore()}catch(e){console.error('3D personaje',e);return _dc3.apply(this,arguments)}}}
 
 /* ================= Arreglo: el toque del botón de acción ya no “atraviesa” a la ventana que abre ================= */
@@ -13585,7 +13586,7 @@ function hs3Draw(g,t,base){const T=T3,cvs=g.canvas,R=g3Aux(cvs.width,cvs.height)
  const V=new T.Vector3();H.ch.forEach(q=>{if(!q.c.g.visible||!q.n)return;V.set(H.X(q.px),2.1*q.c.g.scale.x/1.05,H.Z(q.py)).project(H.cam);const x=(V.x+1)/2*cvs.width,y=(1-V.y)/2*cvs.height;g.font='800 22px Poppins,sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(20,10,30,.8)';g.strokeText(q.n,x,y);g.fillStyle=q.me?'#ffe14d':'#fff';g.fillText(q.n,x,y)});
  try{hp3Post(H,t,g,cvs)}catch(e){console.error('3D fiesta 2',e)}
  if(HJOY){g.fillStyle='rgba(255,255,255,.15)';const r=cvs.getBoundingClientRect(),k=cvs.width/r.width;g.beginPath();g.arc(HJOY.x*k,HJOY.y*k,40*k,0,7);g.fill();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc((HJOY.x+HJOY.dx*40)*k,(HJOY.y+HJOY.dy*40)*k,18*k,0,7);g.fill()}}
-{const _drH=drawRoom;drawRoom=function(g,t){if(!g3On()||G3bad||!T3||houseSel||(typeof houseMode!=='undefined'&&houseMode!=='walk'))return _drH.apply(this,arguments);try{return hs3Draw(g,t,(gg,tt)=>_drH.call(this,gg,tt))}catch(e){console.error('3D casa',e);return _drH.apply(this,arguments)}}}
+{const _drH=drawRoom;drawRoom=function(g,t){if(NF3)return _drH.apply(this,arguments);if(!g3On()||G3bad||!T3||houseSel||(typeof houseMode!=='undefined'&&houseMode!=='walk'))return _drH.apply(this,arguments);try{return hs3Draw(g,t,(gg,tt)=>_drH.call(this,gg,tt))}catch(e){console.error('3D casa',e);return _drH.apply(this,arguments)}}}
 
 // batalla de bichos: escenario 3D detrás (pasto, dos plataformas de piedra y árboles)
 let BA3=null;function ba3Img(){if(BA3)return BA3;const T=T3,R=g3Aux(640,420);if(!R)return null;const S=new T.Scene();S.background=new T.Color('#9fd4ef');S.fog=new T.Fog('#9fd4ef',14,30);
@@ -13854,7 +13855,7 @@ function fu3Draw(base){const F=FUT;if(!F||!T3)return base();const T=T3,cvs=F.cv,
  const sv=F.g;F.g={setTransform(){},fillRect(){},strokeRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},arc(){},ellipse(){},fill(){},fillText(){},set fillStyle(_){},set strokeStyle(_){},set lineWidth(_){},set font(_){},set textAlign(_){}};
  try{const sd=drawChar;drawChar=()=>{};try{if(v)base()}finally{drawChar=sd}}finally{F.g=sv}
  if(F.joy){const r=cvs.getBoundingClientRect(),k=cvs.width/r.width,jx=(F.joy.x-r.left)*k,jy=(F.joy.y-r.top)*k;g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(jx,jy,60*k,0,7);g.fill();g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(jx+F.joy.dx*60*k,jy+F.joy.dy*60*k,26*k,0,7);g.fill()}}
-{const _fd=futDraw;futDraw=function(){try{return fu3Draw(_fd)}catch(e){console.error('3D estadio',e);return _fd()}}}
+{const _fd=futDraw;futDraw=function(){if(NF3)return _fd.apply(this,arguments);try{return fu3Draw(_fd)}catch(e){console.error('3D estadio',e);return _fd()}}}
 {const _fl=futLeave;futLeave=function(){FU3&&FU3.ch.forEach(q=>FU3.S.remove(q.g));FU3&&FU3.ch.clear();if(FU3){FU3.lb=null;FU3.lsc=null}return _fl.apply(this,arguments)}}
 
 // ===================== Efectos de mazmorra en 3D =====================
@@ -13981,7 +13982,7 @@ function fs3Scene(){if(window.FS3)return FS3;const T=T3,S=new T.Scene(),M=g3Mats
  const bub=new T.InstancedMesh(new T.SphereGeometry(.06,8,6),new T.MeshBasicMaterial({color:'#dff6ff',transparent:true,opacity:.6}),24);bub.userData.b=[...Array(24)].map(()=>({x:(Math.random()-.5)*7,y:-4.5+Math.random()*9,z:-Math.random()*3,v:.5+Math.random()}));S.add(bub);
  const cam=new T.PerspectiveCamera(42,360/560,.1,60);cam.position.set(.4,.4,11.5);cam.lookAt(.3,0,0);
  return window.FS3={S,cam,net,nb,fish,fill,tube,weeds,bub}}
-{const _of=openFishing;openFishing=function(){if(!T3)return _of();
+{const _of=openFishing;openFishing=function(){if(NF3)return _of.apply(this,arguments);if(!T3)return _of();
  open('<span class="tag">🎣 MUELLE</span><h2 style="margin-top:8px">¡Picó algo!</h2><p class="soft">Mantén presionado (en PC: barra espaciadora) para subir la red verde y mantén al pez adentro hasta llenar la barra.</p><canvas id="fsh" width="360" height="560" style="width:180px;height:280px;display:block;margin:0 auto;border-radius:14px;touch-action:none;background:#1d3a5c"></canvas><p class="soft" id="fm" style="text-align:center;font-weight:700"></p>');
  const c=$('#fsh'),g=c.getContext('2d');let hold=0,zone=300,zv=0,fish=300,fv=0,meter=.35,last=performance.now(),done=false,diff=1+Math.random()*.35+Math.min(.3,(MS?MS.l:0)*.02);
  const ZH=Math.round(70*(1+.6*jobPerk('pescador')));
@@ -14002,7 +14003,7 @@ function fs3Scene(){if(window.FS3)return FS3;const T=T3,S=new T.Scene(),M=g3Mats
   catch(e){console.error('3D pesca',e);g.fillStyle='#1d3a5c';g.fillRect(0,0,360,560);g.fillStyle='rgba(95,224,181,.6)';g.fillRect(112,zone-ZH,86,ZH*2);g.font='44px sans-serif';g.textAlign='center';g.fillText('🐟',155,fish+15);g.fillStyle=meter>.5?'#5fe0b5':'#ffc94d';g.fillRect(250,40+480*(1-meter),40,480*meter)}
   requestAnimationFrame(st)};requestAnimationFrame(st)}}
 // ---------- 🧠 Memoria: cuatro botones 3D que se hunden y brillan ----------
-{const _om=openMemory;openMemory=function(){if(!T3)return _om();
+{const _om=openMemory;openMemory=function(){if(NF3)return _om.apply(this,arguments);if(!T3)return _om();
  open('<span class="tag">MINIJUEGO</span><h2 style="margin-top:8px">Memoria del barrio</h2><p class="soft">Repite la secuencia de colores. Cada ronda es más larga.</p><canvas id="mg" width="640" height="560" style="width:100%;max-width:320px;aspect-ratio:640/560;display:block;margin:14px auto;border-radius:18px;touch-action:none;cursor:pointer"></canvas><p class="soft" id="mm" style="text-align:center;font-weight:700"></p>');
  const T=T3,cols=['#ff7a6e','#c79bff','#6fd0ff','#9be38a'],cv=$('#mg'),g=cv.getContext('2d');let seq=[],inp=[],busy=true;const lit=[0,0,0,0];
  const S=new T.Scene();S.background=new T.Color('#2a1d3b');S.add(new T.HemisphereLight('#fff4e6','#3a2b4d',1.1));const sun=new T.DirectionalLight('#fff',1.6);sun.position.set(2,8,5);S.add(sun);
@@ -14061,12 +14062,12 @@ function pk3Draw(){const p=pk;if(!p||!T3)return false;const R=g3Aux(720,960);if(
  R.render(Q.S,Q.cam);const g=p.g;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,720,960);g.drawImage(R.domElement,0,0,720,960);
  if(p.phase==='res'||p.phase==='done'){g.font='800 78px Poppins,sans-serif';g.textAlign='center';g.lineWidth=10;g.strokeStyle='rgba(20,12,30,.7)';const tx=p.phase==='done'?p.goals+' de 5':p.res;g.strokeText(tx,360,520);g.fillStyle='#fff';g.fillText(tx,360,520);if(p.phase==='done'&&!p.busy){g.font='700 34px Poppins,sans-serif';g.strokeText('Toca para jugar otra vez',360,590);g.fillText('Toca para jugar otra vez',360,590)}}
  return true}
-{const _pl=pkLoop;pkLoop=function(){if(!pk||!pk.run||!T3)return _pl.apply(this,arguments);const p=pk,rg=p.g,dc=drawChar;const N=()=>{};p.g={fillRect:N,strokeRect:N,beginPath:N,moveTo:N,lineTo:N,stroke:N,fill:N,arc:N,ellipse:N,save:N,restore:N,translate:N,rotate:N,closePath:N,fillText:N,set fillStyle(_){},set strokeStyle(_){},set lineWidth(_){},set font(_){},set textAlign(_){}};drawChar=N;
+{const _pl=pkLoop;pkLoop=function(){if(NF3)return _pl.apply(this,arguments);if(!pk||!pk.run||!T3)return _pl.apply(this,arguments);const p=pk,rg=p.g,dc=drawChar;const N=()=>{};p.g={fillRect:N,strokeRect:N,beginPath:N,moveTo:N,lineTo:N,stroke:N,fill:N,arc:N,ellipse:N,save:N,restore:N,translate:N,rotate:N,closePath:N,fillText:N,set fillStyle(_){},set strokeStyle(_){},set lineWidth(_){},set font(_){},set textAlign(_){}};drawChar=N;
  try{_pl.apply(this,arguments)}finally{p.g=rg;drawChar=dc}try{if(pk===p)pk3Draw()}catch(e){console.error('3D penales',e)}}}
 
 // ===================== Gimnasio en 3D (pesas, tiro a gol y reflejos) =====================
 // el objeto G y su lógica son los mismos; solo el dibujo pasa a 3D.
-{const _gs=gymScene;gymScene=function(k){if(!T3)return _gs(k);const el=$('#gym');el.insertAdjacentHTML('afterbegin','<canvas id="gymc" width="600" height="300" style="width:100%;max-width:340px;display:block;margin:4px auto 8px;border-radius:16px;background:linear-gradient(#3a2b4d,#2a1f3a)"></canvas>');
+{const _gs=gymScene;gymScene=function(k){if(NF3)return _gs.apply(this,arguments);if(!T3)return _gs(k);const el=$('#gym');el.insertAdjacentHTML('afterbegin','<canvas id="gymc" width="600" height="300" style="width:100%;max-width:340px;display:block;margin:4px auto 8px;border-radius:16px;background:linear-gradient(#3a2b4d,#2a1f3a)"></canvas>');
  const G={k,lift:0,tap:0,kick:null,ball:null,res:'',resT:0,state:'',cv:$('#gymc')};const g=G.cv.getContext('2d'),T=T3,M=g3Mats();
  const S=new T.Scene();S.background=new T.Color('#2f2340');S.add(new T.HemisphereLight('#fff4e6','#3a2b4d',1.15));const sun=new T.DirectionalLight('#fff1dc',1.6);sun.position.set(-3,8,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-8,right:8,top:6,bottom:-3,near:1,far:30});S.add(sun);
  const fl=new T.Mesh(new T.PlaneGeometry(20,8),new T.MeshLambertMaterial({color:'#4a3a5c'}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);for(let i=0;i<6;i++){const m=new T.Mesh(new T.PlaneGeometry(.9,8),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.05}));m.rotation.x=-Math.PI/2;m.position.set(-4.6+i*1.85,.005,0);S.add(m)}
@@ -14102,11 +14103,11 @@ function ob3Shot(obj,W,H,o){const T=T3,R=g3Aux(W,H);if(!R)return null;const Q=wi
 const MN3=new Map();function mn3Model(k){if(MN3.has(k))return MN3.get(k);let kk=k;for(let i=0;i<3&&!G3MOD[kk]&&/_(x|m|p|mp)$/.test(kk);i++)kk=kk.replace(/_(x|m|p|mp)$/,'');const mk=G3MOD[kk];if(!mk){MN3.set(k,null);return null}const m=mk({k,r:40,x:0,y:0,t:0});const g=new T3.Group();m.b.scale.setScalar(1);g.add(m.b);MN3.set(k,g);return g}
 function mn3Loop(cv,k,opt){if(!T3||!cv)return false;const g0=mn3Model(k);if(!g0)return false;const g=cv.getContext('2d'),t0=performance.now();
  const fr=()=>{if(!cv.isConnected)return;const t=(performance.now()-t0)/1000;g0.rotation.y=Math.sin(t*.8)*.5;g0.position.y=Math.sin(t*2)*.05;const im=ob3Shot(g0,cv.width,cv.height,{el:.2});g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);if(opt&&opt.bg)opt.bg(g,t);if(im){const fl=opt&&opt.flick&&Math.random()<.04?.4:1;g.globalAlpha=fl;g.drawImage(im,0,0,cv.width,cv.height);g.globalAlpha=1}requestAnimationFrame(fr)};fr();return true}
-{const _vz=vzDraw;vzDraw=function(cv,who){const k=who==='rv'?'reina_v':'vecino0';if(T3&&mn3Loop(cv,k,{flick:1,bg:(g,t)=>{const gr=g.createRadialGradient(110,120,10,110,120,110);gr.addColorStop(0,who==='rv'?'rgba(255,90,160,.35)':'rgba(140,60,255,.4)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,220,220)}}))return;return _vz(cv,who)}}
-{const _or=openRaid;openRaid=function(){const r=_or.apply(this,arguments);try{const c=$('#rd-c');if(c&&T3)mn3Loop(c,'apagador')}catch(_){}return r}}
+{const _vz=vzDraw;vzDraw=function(cv,who){if(NF3)return _vz.apply(this,arguments);const k=who==='rv'?'reina_v':'vecino0';if(T3&&mn3Loop(cv,k,{flick:1,bg:(g,t)=>{const gr=g.createRadialGradient(110,120,10,110,120,110);gr.addColorStop(0,who==='rv'?'rgba(255,90,160,.35)':'rgba(140,60,255,.4)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,220,220)}}))return;return _vz(cv,who)}}
+{const _or=openRaid;openRaid=function(){if(NF3)return _or.apply(this,arguments);const r=_or.apply(this,arguments);try{const c=$('#rd-c');if(c&&T3)mn3Loop(c,'apagador')}catch(_){}return r}}
 // muebles 3D en la tienda y en la vista previa
 const FN3=new Map();
-{const _ip=invPaint;invPaint=function(g,kind,id,W,H,t,dir){if(kind!=='f'||!T3||typeof hf3Model!=='function'||!FURN[id])return _ip.apply(this,arguments);try{
+{const _ip=invPaint;invPaint=function(g,kind,id,W,H,t,dir){if(NF3)return _ip.apply(this,arguments);if(kind!=='f'||!T3||typeof hf3Model!=='function'||!FURN[id])return _ip.apply(this,arguments);try{
   if(W<150){let im=FN3.get(id+'|'+W+'x'+H);if(!im){const m=hf3Model(id);m.rotation.y=-.5;const src=ob3Shot(m,W*2,H*2,{el:.6,zoom:.9});if(!src)return _ip.apply(this,arguments);im=document.createElement('canvas');im.width=W*2;im.height=H*2;im.getContext('2d').drawImage(src,0,0);FN3.set(id+'|'+W+'x'+H,im)}g.clearRect(0,0,W,H);g.drawImage(im,0,0,W,H);return}
   let m=FN3.get('m'+id);if(!m){m=hf3Model(id);FN3.set('m'+id,m)}m.rotation.y=-.5+Math.sin(t*.7)*.6;const src=ob3Shot(m,W,H,{el:.55,zoom:.9});g.clearRect(0,0,W,H);if(src)g.drawImage(src,0,0,W,H)}catch(e){return _ip.apply(this,arguments)}}}
 // ---------- 🎣 pesca libre ----------
@@ -14130,7 +14131,7 @@ function fl3Draw(c,t,st,fishInfo){const T=T3,R=g3Aux(420,300);if(!R)return false
  F.rings.forEach((r,i)=>{const k=((t*1.2+i/3)%1);r.position.set(F.bob.position.x,.02,F.bob.position.z);r.scale.setScalar(1+k*(st==='bite'?4:2));r.material.opacity=(st==='bite'?.7:.25)*(1-k)});
  F.fish.visible=st==='got';if(st==='got'){F.fish.position.set(0,.8+Math.sin(t*4)*.3,-3.4);F.fish.rotation.set(0,Math.sin(t*2)*.4,Math.sin(t*4)*.3);if(fishInfo&&F.fishK!==fishInfo[0]){F.fishK=fishInfo[0];const h=Math.abs([...String(fishInfo[0])].reduce((a,ch)=>a*31+ch.charCodeAt(0),7))%360;F.fb.material=g3Mats().TM('hsl('+h+',70%,60%)')}}
  R.render(F.S,F.cam);c.clearRect(0,0,420,300);c.drawImage(R.domElement,0,0,420,300);return true}
-{const _of2=openFsh;openFsh=function(){if(!T3)return _of2();let st='wait',t0=performance.now(),bite=1.6+Math.random()*3,zone=.35+Math.random()*.3,cur=0,dir=1,raf=0,fish=null;
+{const _of2=openFsh;openFsh=function(){if(NF3)return _of2.apply(this,arguments);if(!T3)return _of2();let st='wait',t0=performance.now(),bite=1.6+Math.random()*3,zone=.35+Math.random()*.3,cur=0,dir=1,raf=0,fish=null;
  open('<span class="tag">🎣 PESCA LIBRE</span><canvas id="fs-c" width="420" height="300" style="width:100%;max-width:420px;border-radius:14px;display:block;margin:0 auto"></canvas><p id="fs-t" style="text-align:center;font-weight:800;min-height:24px">Esperando a que pique…</p><button class="btn" id="fs-b" style="width:100%">🎣 ¡Jalar!</button><p class="soft" style="font-size:12px;text-align:center">Cuando pique, toca ¡Jalar! con la rayita dentro de la zona verde. De noche sale el pez del abismo; con lluvia pican más.</p>');
  const c=$('#fs-c').getContext('2d');let t0b=0,fsW=.3;const lp=()=>{if(!$('#fs-c')){cancelAnimationFrame(raf);return}const t=(performance.now()-t0)/1000;
   try{fl3Draw(c,t,st,fish)}catch(e){console.error('3D pesca libre',e)}
@@ -14161,7 +14162,7 @@ function dt3Set(pl){if(DT3.has(pl))return DT3.get(pl);const T=T3,S=new T.Scene()
   add(new T.Mesh(new T.ConeGeometry(1.4,1.2,4),TM('#ff5d5d')),4.5,2.6,-5).rotation.y=Math.PI/4;add(new T.Mesh(new T.BoxGeometry(2,2,2),TM('#f4f0ea')),4.5,1,-5)}
  const cam=new T.PerspectiveCamera(40,420/230,.1,60);cam.position.set(0,1.6,6.5);cam.lookAt(0,1.4,-2);
  const R=g3Aux(840,460);if(!R)return null;R.shadowMap.enabled=true;R.render(S,cam);const im=document.createElement('canvas');im.width=840;im.height=460;im.getContext('2d').drawImage(R.domElement,0,0);DT3.set(pl,im);return im}
-{const _dc5=drawChar;drawChar=function(c,x,y,s,L,t){try{if(T3&&c&&c.canvas&&c.canvas.id==='dt-c'&&x<c.canvas.width/2){const tg=(document.querySelector('#sheet .tag')||{}).textContent||'';const pl=Object.keys(DPL).find(k=>tg.includes(DPL[k][0]));const im=pl&&dt3Set(pl);if(im){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(im,0,0,c.canvas.width,c.canvas.height);c.restore()}}}catch(_){}return _dc5.apply(this,arguments)}}
+{const _dc5=drawChar;drawChar=function(c,x,y,s,L,t){if(NF3)return _dc5.apply(this,arguments);try{if(T3&&c&&c.canvas&&c.canvas.id==='dt-c'&&x<c.canvas.width/2){const tg=(document.querySelector('#sheet .tag')||{}).textContent||'';const pl=Object.keys(DPL).find(k=>tg.includes(DPL[k][0]));const im=pl&&dt3Set(pl);if(im){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(im,0,0,c.canvas.width,c.canvas.height);c.restore()}}}catch(_){}return _dc5.apply(this,arguments)}}
 
 // ===================== Ciudad, pueblos y mundos: el dibujo 2D de siempre + personajes 3D =====================
 // el mundo se ve como el 2D (que es el más bonito); solo las personas se dibujan con sus modelos 3D (guardados como cuadros para que no dé lag).
@@ -14173,9 +14174,9 @@ function hy3Img(L,f,dir,mov){const k=(mov?'w'+f:'i')+(dir<0?'-':'+')+hy3Key(L);l
  const src=chSnap(L,mov?f*(2*Math.PI/11)/8+.0001:0,mov,dir);if(!src)return null;im=document.createElement('canvas');im.width=160;im.height=200;im.getContext('2d').drawImage(src,0,0,160,200);HY3.m.set(k,im);
  if(HY3.m.size>900){const it=HY3.m.keys();for(let i=0;i<120;i++)HY3.m.delete(it.next().value)}return im}
 {let lf=-1;const tick=()=>{HY3.fr=(HY3.fr+0)|0;requestAnimationFrame(tick)};}
-{const _dcH=drawChar;drawChar=function(c,x,y,s,L,t,mov,dir,name,me){try{if(L&&typeof cx!=='undefined'&&c===cx&&hy3On()){const now=performance.now();if(HY3.t!==Math.floor(now/16)){HY3.t=Math.floor(now/16);HY3.q=0;HY3.fr=me?8:4}
+{const _dcH=drawChar;drawChar=function(c,x,y,s,L,t,mov,dir,name,me){if(NF3)return _dcH.apply(this,arguments);try{if(L&&typeof cx!=='undefined'&&c===cx&&hy3On()){const now=performance.now();if(HY3.t!==Math.floor(now/16)){HY3.t=Math.floor(now/16);HY3.q=0;HY3.fr=me?8:4}
    const f=mov?Math.floor(((t||0)/(2*Math.PI/11))*8)%8:0,im=hy3Img(L,(f+8)%8,dir,mov);if(im){const H=68*s,W=H*.8;c.save();c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(x,y,15*s,5*s,0,0,7);c.fill();c.drawImage(im,x-W/2,y-H*(312/320),W,H);c.restore();return}}}catch(_){}return _dcH.apply(this,arguments)}}
 // monstruos que pasean por los mundos y el valle: modelo 3D guardado como cuadro (4 poses que se balancean)
-{const _mdH=monDraw;monDraw=function(c,e,E,t,bob){try{if(e&&E&&typeof cx!=='undefined'&&c===cx&&hy3On()&&typeof mn3Model==='function'){const f=Math.floor(((t||0)*4+(e.x||0)*.01))%4,k=(e.k||'')+'|'+((f+4)%4);let im=HY3.m.get('m|'+k);
+{const _mdH=monDraw;monDraw=function(c,e,E,t,bob){if(NF3)return _mdH.apply(this,arguments);try{if(e&&E&&typeof cx!=='undefined'&&c===cx&&hy3On()&&typeof mn3Model==='function'){const f=Math.floor(((t||0)*4+(e.x||0)*.01))%4,k=(e.k||'')+'|'+((f+4)%4);let im=HY3.m.get('m|'+k);
    if(!im&&HY3.q<HY3.fr){HY3.q++;const g0=mn3Model(e.k);if(g0){g0.rotation.y=Math.sin(((f+4)%4)/4*6.283)*.25-.2;g0.position.y=0;const src=ob3Shot(g0,192,192,{el:.3});if(src){im=document.createElement('canvas');im.width=im.height=192;im.getContext('2d').drawImage(src,0,0);HY3.m.set('m|'+k,im)}}else HY3.m.set('m|'+k,'x')}
    if(im&&im!=='x'){const S=e.r*2.9;c.drawImage(im,e.x-S/2,e.y+e.r-S*.92+(bob||0),S,S);return true}}}catch(_){}return _mdH.apply(this,arguments)}}
