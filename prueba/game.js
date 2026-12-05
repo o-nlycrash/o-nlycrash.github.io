@@ -12629,20 +12629,25 @@ function gcFrame(base){const T=T3;if(!GC&&!gcBuild())return false;const R=G3R,S=
  const port=w<h,Wg=Math.round((port?1350:2100)*vf),Hg=Math.round((port?2300:1900)*vf);
  const dpr=Math.min(devicePixelRatio||1,port?2:1.5),pxMax=lite?1.2e6:(port?2.2e6:4.5e6);let kq=lite?.38/vf:Math.max(.3,Math.min(port?.75:.85,(w*dpr)/Wg*(port?.75:.9)));if(Wg*Hg*kq*kq>pxMax)kq=Math.sqrt(pxMax/(Wg*Hg));
  const gw=Math.round(Wg*kq),gh=Math.round(Hg*kq);
- const gcx=focusX,gcy=focusY-Hg*(port?.33:.28);
+ let gcx=focusX,gcy=focusY-Hg*(port?.33:.28);const now0=performance.now(),gk=Wg+'x'+Hg+'x'+kq.toFixed(3);
+ // el piso se repinta por partes (3 franjas, una por cuadro) solo cuando hace falta; mientras, se usa el último
+ if(!GC.cyc&&(!GC.gp||GC.gk!==gk||Math.hypot(gcx-GC.gp[0],gcy-GC.gp[1])>Wg*.1||now0-(GC.flT||0)>170))GC.cyc={i:0,ax:gcx,ay:gcy};
+ if(GC.cyc){gcx=GC.cyc.ax;gcy=GC.cyc.ay}
  const rec={H:[],B:[],T:[],C:[],L:[],Y:[],E:[],P:[],D:{},DL:[]};const G0=new DOMMatrix([kq,0,0,kq,gw/2-gcx*kq,gh/2-gcy*kq]),iG=G0.inverse();const wp=(c,x,y)=>{const p=iG.transformPoint(c.getTransform().transformPoint(new DOMPoint(x,y)));return [p.x,p.y]};
  const SV={W,H,DPR,zoom,cam,JOY,drawHouse,bld,tree,drawChar,label,sayDraw,monDraw,owPropDraw,weatherDraw,wbOverlay,jobArrow,qArrow,vnArrow,tutArrow,pinArrow,apgDark,busDraw,ptEnts,xmTree,xpzArch,drawBicho,drawPetOut};const mOn=M.classList.contains('on');
  const gw2=Math.min(gw,cv.width),gh2=Math.min(gh,cv.height),k2=Math.min(gw2/gw,gh2/gh),kk=kq*k2;G0.a=G0.d=kk;G0.e=gw2/2-gcx*kk;G0.f=gh2/2-gcy*kk;const iG2=G0.inverse();
+ const cyc=GC.cyc,NS=3,sy0=cyc?Math.floor(gh2*cyc.i/NS):0,sy1=cyc?Math.ceil(gh2*(cyc.i+1)/NS):0;
  try{W=gw2;H=gh2;DPR=1;zoom=kk;cam={x:gcx,y:gcy};JOY=null;if(!mOn)M.classList.add('on');
   drawHouse=(c,hh)=>{rec.H.push(hh)};bld=(c,b)=>{if(b.board)return SV.bld(c,b);rec.B.push(b)};tree=(c,t)=>{rec.T.push(t)};
   drawChar=(c,x,y,s,L,t,mov,dir,name,me)=>{const p=iG2.transformPoint(c.getTransform().transformPoint(new DOMPoint(x,y)));rec.C.push({x:p.x,y:p.y,s,L,mov,dir,name,me})};
   label=(c,txt,x,y,size,bg)=>{const p=iG2.transformPoint(c.getTransform().transformPoint(new DOMPoint(x,y)));rec.L.push([txt,p.x,p.y,size,bg])};sayDraw=(c,x,y,u)=>{const p=iG2.transformPoint(c.getTransform().transformPoint(new DOMPoint(x,y)));rec.Y.push([p.x,p.y,u])};
   const wpt=(c,x,y)=>iG2.transformPoint(c.getTransform().transformPoint(new DOMPoint(x,y)));monDraw=(c,e,E,tt,bob)=>{const q=wpt(c,e.x,e.y+(e.r||20));rec.E.push({k:e.k,x:q.x,y:q.y,r:e.r||20});return true};owPropDraw=(c,pp,x,y,th)=>{const q=wpt(c,x,y);rec.P.push({p:pp,x:q.x,y:q.y,th,ox:x,oy:y})};
   weatherDraw=wbOverlay=jobArrow=qArrow=vnArrow=tutArrow=pinArrow=apgDark=()=>{};gdStub(rec);bxStub(rec);vl3Stub(rec);
-  try{base()}finally{vl3Restore(rec)}}
+  cx.save();cx.setTransform(1,0,0,1,0,0);cx.beginPath();if(cyc)cx.rect(0,sy0,gw2,sy1-sy0);else cx.rect(0,0,1,1);cx.clip();
+  try{base()}finally{cx.restore();vl3Restore(rec)}}
  finally{W=SV.W;H=SV.H;DPR=SV.DPR;zoom=SV.zoom;cam=SV.cam;JOY=SV.JOY;if(!mOn)M.classList.remove('on');drawHouse=SV.drawHouse;bld=SV.bld;tree=SV.tree;drawChar=SV.drawChar;label=SV.label;sayDraw=SV.sayDraw;monDraw=SV.monDraw;owPropDraw=SV.owPropDraw;weatherDraw=SV.weatherDraw;wbOverlay=SV.wbOverlay;jobArrow=SV.jobArrow;qArrow=SV.qArrow;vnArrow=SV.vnArrow;tutArrow=SV.tutArrow;pinArrow=SV.pinArrow;apgDark=SV.apgDark;busDraw=SV.busDraw;ptEnts=SV.ptEnts;xmTree=SV.xmTree;xpzArch=SV.xpzArch;drawBicho=SV.drawBicho;drawPetOut=SV.drawPetOut}
  const gc=GC.gcv;if(gc.width!==gw2||gc.height!==gh2){gc.width=gw2;gc.height=gh2;GC.gtx.dispose();const nt=new T.CanvasTexture(gc);nt.colorSpace=T.SRGBColorSpace;nt.anisotropy=GC.gtx.anisotropy;GC.gtx=nt;GC.gm.material.map=nt;GC.gm.material.needsUpdate=true}
- GC.fr=(GC.fr|0)+1;if(GC.fr&1||!GC.gp||Math.hypot(gcx-GC.gp[0],gcy-GC.gp[1])>220){gc.getContext('2d').drawImage(cv,0,0,gw2,gh2,0,0,gw2,gh2);GC.gtx.needsUpdate=true;GC.gm.scale.set(gw2/kk/G3U,gh2/kk/G3U,1);GC.gm.position.set(gcX(gcx),0,gcZ(gcy));GC.gp=[gcx,gcy]}
+ GC.fr=(GC.fr|0)+1;if(cyc){if(sy1>sy0)gc.getContext('2d').drawImage(cv,0,sy0,gw2,sy1-sy0,0,sy0,gw2,sy1-sy0);cyc.i++;if(cyc.i>=NS){GC.cyc=null;GC.flT=now0;GC.gk=gk;GC.gtx.needsUpdate=true;GC.gm.scale.set(gw2/kk/G3U,gh2/kk/G3U,1);GC.gm.position.set(gcX(gcx),0,gcZ(gcy));GC.gp=[gcx,gcy]}}
  // 2) luz según la hora: día soleado, atardecer dorado, noche acogedora
  const Lk=.38+.62*LIGHT,nk=1-Lk,t=gcTime();const day=new T.Color('#bfe3f5'),dusk=new T.Color('#f4b98a'),night=new T.Color('#1a1640');const sky=LIGHT>.85?day:LIGHT>.3?dusk.clone().lerp(day,(LIGHT-.3)/.55):night.clone().lerp(dusk,LIGHT/.3);S.background.copy(sky);S.fog.color.copy(sky);
  GC.bgp.material.color.set(mixC('#2d3a2e','#86b874',Lk));GC.bgp.position.set(gcX(focusX),-.03,gcZ(focusY));
@@ -12679,7 +12684,7 @@ function gcFrame(base){const T=T3;if(!GC&&!gcBuild())return false;const R=G3R,S=
  try{[GC.bld,GC.hs].forEach(Mp=>Mp.forEach((g,k)=>{const nw=performance.now();if(seen.has(g)){g.userData.seenT=nw;return}if(nw-(g.userData.seenT||(g.userData.seenT=nw))>2500){S.remove(g);g.traverse(o=>{if(o.geometry&&!o.geometry.__keep)o.geometry.dispose();const m=o.material;if(m&&!m.__keep){if(m.map&&!m.map.__keep)m.map.dispose();m.dispose()}});Mp.delete(k)}}))}catch(_){}
  // adornos de la plaza en 3D (camión, portal, fuente, árbol de Navidad)
  try{gdFrame(rec,t,Lk,nk,focusX,focusY)}catch(e){console.error('3D adornos',e)}
- try{bxFrame(rec,t,p=>{const q=iG.transformPoint(p);return[q.x,q.y]})}catch(e){console.error('3D bichos',e)}
+ try{bxFrame(rec,t,p=>{const q=iG2.transformPoint(p);return[q.x,q.y]})}catch(e){console.error('3D bichos',e)}
  // pétalos (día) o luciérnagas (noche)
  GC.fl.material.color.set(nk>.35?'#ffe08a':'#ffd0e4');GC.fl.material.blending=nk>.35?T.AdditiveBlending:T.NormalBlending;let m=0;GC.fp.forEach(o=>{const X=px+((o.x+t*.25*o.s)%24+24)%24-12,Z=pz-6+((o.z+t*.12)%24+24)%24-12,Y=o.y+Math.sin(t*.7+o.p)*.35-(nk>.35?0:((t*.18*o.s+o.p)%3));Q.setFromEuler(new T.Euler(t*o.s+o.p,t*.7,o.p));M4.compose(V.set(X,Math.max(.15,Y<.1?Y+3:Y),Z),Q,SC.set(1,1,1));GC.fl.setMatrixAt(m++,M4)});GC.fl.count=m;GC.fl.instanceMatrix.needsUpdate=true;GC.lk.material.opacity=.16+.06*Math.sin(t*1.3);
  // flecha de misión/tutorial en 3D: flecha que rebota sobre el lugar y una flechita en el piso que te guía
