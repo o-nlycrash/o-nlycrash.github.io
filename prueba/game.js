@@ -12624,16 +12624,17 @@ function gcFrame(base){const T=T3;if(!GC&&!gcBuild())return false;const R=G3R,S=
  // 1) piso: el dibujo de la ciudad (sin personas, casas ni árboles) en una ventana alrededor de la cámara
  const port=w<h,Wg=port?1250:1950,Hg=port?1650:1400,kq=lite?.45:.6,gw=Math.round(Wg*kq),gh=Math.round(Hg*kq);
  const gcx=focusX,gcy=focusY-Hg*(port?.26:.2);
- const rec={H:[],B:[],T:[],C:[],L:[],Y:[]};const G0=new DOMMatrix([kq,0,0,kq,gw/2-gcx*kq,gh/2-gcy*kq]),iG=G0.inverse();const wp=(c,x,y)=>{const p=iG.transformPoint(c.getTransform().transformPoint(new DOMPoint(x,y)));return [p.x,p.y]};
- const SV={W,H,DPR,zoom,cam,JOY,drawHouse,bld,tree,drawChar,label,sayDraw,weatherDraw,wbOverlay,jobArrow,qArrow,vnArrow,tutArrow,pinArrow,apgDark};const mOn=M.classList.contains('on');
+ const rec={H:[],B:[],T:[],C:[],L:[],Y:[],E:[],P:[]};const G0=new DOMMatrix([kq,0,0,kq,gw/2-gcx*kq,gh/2-gcy*kq]),iG=G0.inverse();const wp=(c,x,y)=>{const p=iG.transformPoint(c.getTransform().transformPoint(new DOMPoint(x,y)));return [p.x,p.y]};
+ const SV={W,H,DPR,zoom,cam,JOY,drawHouse,bld,tree,drawChar,label,sayDraw,monDraw,owPropDraw,weatherDraw,wbOverlay,jobArrow,qArrow,vnArrow,tutArrow,pinArrow,apgDark};const mOn=M.classList.contains('on');
  const gw2=Math.min(gw,cv.width),gh2=Math.min(gh,cv.height),k2=Math.min(gw2/gw,gh2/gh),kk=kq*k2;G0.a=G0.d=kk;G0.e=gw2/2-gcx*kk;G0.f=gh2/2-gcy*kk;const iG2=G0.inverse();
  try{W=gw2;H=gh2;DPR=1;zoom=kk;cam={x:gcx,y:gcy};JOY=null;if(!mOn)M.classList.add('on');
   drawHouse=(c,hh)=>{rec.H.push(hh)};bld=(c,b)=>{if(b.board)return SV.bld(c,b);rec.B.push(b)};tree=(c,t)=>{rec.T.push(t)};
   drawChar=(c,x,y,s,L,t,mov,dir,name,me)=>{const p=iG2.transformPoint(c.getTransform().transformPoint(new DOMPoint(x,y)));rec.C.push({x:p.x,y:p.y,s,L,mov,dir,name,me})};
   label=(c,txt,x,y,size,bg)=>{const p=iG2.transformPoint(c.getTransform().transformPoint(new DOMPoint(x,y)));rec.L.push([txt,p.x,p.y,size,bg])};sayDraw=(c,x,y,u)=>{const p=iG2.transformPoint(c.getTransform().transformPoint(new DOMPoint(x,y)));rec.Y.push([p.x,p.y,u])};
+  const wpt=(c,x,y)=>iG2.transformPoint(c.getTransform().transformPoint(new DOMPoint(x,y)));monDraw=(c,e,E,tt,bob)=>{const q=wpt(c,e.x,e.y+(e.r||20));rec.E.push({k:e.k,x:q.x,y:q.y,r:e.r||20});return true};owPropDraw=(c,pp,x,y,th)=>{const q=wpt(c,x,y);rec.P.push({p:pp,x:q.x,y:q.y,th,ox:x,oy:y})};
   weatherDraw=wbOverlay=jobArrow=qArrow=vnArrow=tutArrow=pinArrow=apgDark=()=>{};
   base()}
- finally{W=SV.W;H=SV.H;DPR=SV.DPR;zoom=SV.zoom;cam=SV.cam;JOY=SV.JOY;if(!mOn)M.classList.remove('on');drawHouse=SV.drawHouse;bld=SV.bld;tree=SV.tree;drawChar=SV.drawChar;label=SV.label;sayDraw=SV.sayDraw;weatherDraw=SV.weatherDraw;wbOverlay=SV.wbOverlay;jobArrow=SV.jobArrow;qArrow=SV.qArrow;vnArrow=SV.vnArrow;tutArrow=SV.tutArrow;pinArrow=SV.pinArrow;apgDark=SV.apgDark}
+ finally{W=SV.W;H=SV.H;DPR=SV.DPR;zoom=SV.zoom;cam=SV.cam;JOY=SV.JOY;if(!mOn)M.classList.remove('on');drawHouse=SV.drawHouse;bld=SV.bld;tree=SV.tree;drawChar=SV.drawChar;label=SV.label;sayDraw=SV.sayDraw;monDraw=SV.monDraw;owPropDraw=SV.owPropDraw;weatherDraw=SV.weatherDraw;wbOverlay=SV.wbOverlay;jobArrow=SV.jobArrow;qArrow=SV.qArrow;vnArrow=SV.vnArrow;tutArrow=SV.tutArrow;pinArrow=SV.pinArrow;apgDark=SV.apgDark}
  const gc=GC.gcv;if(gc.width!==gw2||gc.height!==gh2){gc.width=gw2;gc.height=gh2;GC.gtx.dispose();const nt=new T.CanvasTexture(gc);nt.colorSpace=T.SRGBColorSpace;nt.anisotropy=GC.gtx.anisotropy;GC.gtx=nt;GC.gm.material.map=nt;GC.gm.material.needsUpdate=true}
  GC.fr=(GC.fr|0)+1;if(GC.fr&1||!GC.gp||Math.hypot(gcx-GC.gp[0],gcy-GC.gp[1])>220){gc.getContext('2d').drawImage(cv,0,0,gw2,gh2,0,0,gw2,gh2);GC.gtx.needsUpdate=true;GC.gm.scale.set(gw2/kk/G3U,gh2/kk/G3U,1);GC.gm.position.set(gcX(gcx),0,gcZ(gcy));GC.gp=[gcx,gcy]}
  // 2) luz según la hora: día soleado, atardecer dorado, noche acogedora
@@ -12650,6 +12651,16 @@ function gcFrame(base){const T=T3;if(!GC&&!gcBuild())return false;const R=G3R,S=
  const M4=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),SC=new T.Vector3();let n=0;rec.T.slice(0,220).forEach(tt=>{const s=(tt.s||1)*.62,X=gcX(tt.x),Z=gcZ(tt.y),sw=Math.sin(t*1.2+tt.x*.01)*.04;
   M4.compose(V.set(X,.35*s,Z),Q.identity(),SC.set(s,s,s));GC.tr.setMatrixAt(n,M4);Q.setFromAxisAngle(V.set(0,0,1),sw);M4.compose(V.set(X,1.0*s,Z),Q,SC.set(s,s*.9,s));GC.tA.setMatrixAt(n,M4);M4.compose(V.set(X-.12*s,1.38*s,Z+.12*s),Q,SC.set(s,s,s));GC.tB.setMatrixAt(n,M4);n++});
  [GC.tr,GC.tA,GC.tB].forEach(m=>{m.count=n;m.instanceMatrix.needsUpdate=true});
+
+ // monstruos del mapa abierto en 3D (mismos modelos que en las mazmorras)
+ const C=GC.bk||(GC.bk={});GC.mon=GC.mon||[];let mi=0;rec.E.slice(0,30).forEach(e=>{let kk=e.k;for(let i=0;i<3&&!G3MOD[kk]&&/_(x|m|p|mp)$/.test(kk);i++)kk=kk.replace(/_(x|m|p|mp)$/,'');const mk=G3MOD[kk];if(!mk)return;
+  if(!C[kk]){const m=mk({r:e.r,k:kk});g3Bake(m.b);C[kk]={L:m.b.children.map(c2=>[c2.geometry,c2.material]),s:m.s/e.r}}let o=GC.mon[mi];if(!o||o.k!==kk){if(o)S.remove(o.g);const g=new T.Group();C[kk].L.forEach(([ge,ma])=>{const q2=new T.Mesh(ge,ma);q2.castShadow=ma!==g3Mats().OLM;g.add(q2)});o=GC.mon[mi]={g,k:kk};S.add(g)}
+  o.g.visible=true;o.g.scale.setScalar(C[kk].s*e.r);o.g.position.set(gcX(e.x),Math.abs(Math.sin(t*3+mi))*.06,gcZ(e.y));o.g.rotation.y=Math.atan2(focusX-e.x,focusY-e.y);mi++});for(let i=mi;i<GC.mon.length;i++)GC.mon[i].g.visible=false;
+ // árboles, rocas y cosas del mapa: de pie, con su mismo dibujo
+ GC.pt=GC.pt||{};GC.ps=GC.ps||[];let pi=0;rec.P.slice(0,90).forEach(r=>{const pp=r.p,key=r.th+'|'+pp.k+'|'+Math.round((pp.s||1)*10)+'|'+(r.oy<1050?1:0);let it=GC.pt[key];
+  if(!it){const cc=document.createElement('canvas');cc.width=cc.height=256;const g=cc.getContext('2d');g.translate(128-r.ox,224-r.oy);try{SV.owPropDraw(g,pp,r.ox,r.oy,r.th)}catch(_){}const d=g.getImageData(0,0,256,256).data;let x0=256,y0=256,x1=0,y1=0;for(let y=0;y<256;y++)for(let x=0;x<256;x++)if(d[(y*256+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+   if(x1<=x0){it=GC.pt[key]={none:1}}else{const w2=x1-x0+1,h2=Math.min(224,y1)-y0+1,c2=document.createElement('canvas');c2.width=w2;c2.height=h2;c2.getContext('2d').drawImage(cc,x0,y0,w2,h2,0,0,w2,h2);const tx=new T.CanvasTexture(c2);tx.colorSpace=T.SRGBColorSpace;it=GC.pt[key]={m:new T.MeshLambertMaterial({map:tx,alphaTest:.35,side:T.DoubleSide,emissive:'#ffffff',emissiveMap:tx,emissiveIntensity:.25}),w:w2,h:h2,cx:(x0+x1)/2-128}}}
+  if(it.none)return;let m=GC.ps[pi];if(!m){const ge=new T.PlaneGeometry(1,1);ge.translate(0,.5,0);m=GC.ps[pi]=new T.Mesh(ge,it.m);m.castShadow=!lite;S.add(m)}m.material=it.m;m.visible=true;m.scale.set(it.w/G3U,it.h/G3U,1);m.position.set(gcX(r.x+it.cx),0,gcZ(r.y));m.rotation.set(-.3,0,0);m.material.emissiveIntensity=.15+.25*Lk;pi++});for(let i=pi;i<GC.ps.length;i++)GC.ps[i].visible=false;
  // personas en 3D (tú y las más cercanas)
  const cs=rec.C.map(c=>Object.assign(c,{d:Math.hypot(c.x-focusX,c.y-focusY)})).sort((a,b)=>a.d-b.d).slice(0,lite?8:14);const used=new Set();
  cs.forEach((c,i)=>{const L=c.L||{},wk=c.me?rp().weap:(L.wp&&WEAP[L.wp]?L.wp:'escoba'),key=JSON.stringify(L)+'|'+wk;let q=null;for(const [k2,v] of GC.ch)if(!used.has(k2)&&v.k===key){q=v;used.add(k2);break}
@@ -12680,7 +12691,9 @@ function gcOver(rec,city){const c=cx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect
  c.setTransform(DPR,0,0,DPR,0,0);try{apgDark(c)}catch(_){}try{if(!LITE())weatherDraw(c);wbOverlay(c)}catch(_){}
  c.font='700 11px Poppins,sans-serif';c.textAlign='left';c.fillStyle='rgba(255,255,255,.75)';c.fillText(Math.round(GC.fps)+' fps',10,H-100);
  if(mode==='city'){const j=JOY;if(j){c.fillStyle='rgba(255,255,255,.13)';c.beginPath();c.arc(j.x,j.y,58,0,7);c.fill();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.arc(j.x+j.dx*58,j.y+j.dy*58,26,0,7);c.fill()}}}
-{const _dw3=draw;draw=function(){const ok=(mode==='city'||mode==='intro')&&g3On()&&!G3bad&&!(typeof DG!=='undefined'&&DG);if(!ok){gcHide();return _dw3.apply(this,arguments)}
+{const _dw3=draw;draw=function(){const ok=(mode==='city'||mode==='intro')&&g3On()&&!G3bad&&!(typeof DG!=='undefined'&&DG)&&!(typeof XPH!=='undefined'&&XPH);if(!ok){gcHide();return _dw3.apply(this,arguments)}
  if(!T3){g3Load();gcHide();return _dw3.apply(this,arguments)}
  try{if(gcFrame(()=>_dw3.apply(this,arguments))!==false)return}catch(e){console.error('3D ciudad',e);G3bad=1;try{toast('El 3D tuvo un problema: sigues en 2D')}catch(_){}}
  gcHide();return _dw3.apply(this,arguments)}}
+// captura para los reportes de errores: en 3D junta la imagen 3D y lo de encima
+{const _sh3=shot;shot=function(){try{const R=G3R;if(R&&R.domElement.style.display!=='none'&&R.domElement.parentElement){const own=R.__own,sc=own==='d'&&G3?G3.S:GC&&GC.S,ca=own==='d'&&G3?G3.cam:GC&&GC.cam;const top=own==='d'&&DG?DG.cv:cv;if(sc&&ca){R.render(sc,ca);const w=top.width,h=top.height,s=w>480?480/w:1,c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);const g=c.getContext('2d');g.drawImage(R.domElement,0,0,c.width,c.height);g.drawImage(top,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.55)}}}catch(_){}return _sh3.apply(this,arguments)}}
