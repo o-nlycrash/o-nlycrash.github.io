@@ -359,7 +359,7 @@ let bigOn=0;async function bigSplit(ch){if(bigOn)return;bigOn=1;try{const E=['co
 let dirty=false;
 // SV = lo último que el servidor ya aceptó (para no mandar más de lo que permiten las reglas en un solo guardado)
 let SV=null,saveFails=0,saveRep=0;
-function svSet(v){try{if(v&&v.rpg!==undefined)Object.keys(v).forEach(k=>{if(k!=='updated'&&k!=='created')LSJ[k]=JSON.stringify(v[k])})}catch(_){}SV={fresh:v.rpg===undefined&&(v.fresh!==undefined?!!v.fresh:true),coins:v.coins|0,paidSeen:v.paidSeen||0,cearn:v.cearn||0,cov:v.cov||0,crew:v.crew||0,cday:v.cday||0,pts:v.pts||0,bl:Array.isArray(v.bichos)?v.bichos.length:(SV&&SV.bl!=null?SV.bl:null)}}
+function svSet(v){try{if(v&&v.rpg!==undefined)Object.keys(v).forEach(k=>{if(k!=='updated'&&k!=='created')LSJ[k]=JSON.stringify(v[k])})}catch(_){}SV={fresh:v.rpg===undefined&&(v.fresh!==undefined?!!v.fresh:true),coins:v.coins|0,paidSeen:v.paidSeen||0,cearn:v.cearn||0,cov:v.cov||0,crew:v.crew||0,cday:v.cday||0,pts:v.pts||0,bl:Array.isArray(v.bichos)?v.bichos.length:(SV&&SV.bl!=null?SV.bl:null),nets:v.nets!=null?v.nets|0:(SV&&SV.nets!=null?SV.nets:null)}}
 const gapNeeded=()=>Math.max(0,(S.pts>prevPts?12000:4500)-(Date.now()-lastWrite));
 function buildD(){return {look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,crew:S.crew||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),...(pgOut()?{pg:pgOut()}:{}),}}
 // copia de seguridad en este aparato: si el juego se cierra o el celular lo mata antes de guardar, se recupera al volver a entrar
@@ -416,6 +416,8 @@ let rescT=0,rescOn=false;
 const ECOK=['coins','cday','cearn','cov','crew','paidSeen','owned','furn','pet','fam','pacc','nets','veh','vh','rd','cp','cpo','rpg','loot','look','tr','pcl','energy'];
 // sube solo algunas partes del personaje (las demás se quedan pendientes); devuelve true si el servidor las aceptó
 async function saveKeys(ks,bad){if(!registered||!uid)return true;if(SESPAUSE)return false;while(saving){try{await saving}catch(_){}}dayRoll();const D=buildD();splitD(D);const o={};ks.forEach(k=>{if(k in D)o[k]=D[k]});if(!Object.keys(o).length)return true;
+ // las 3 redes de regalo del día viajan junto con el cambio de día (si el día se guarda sin ellas, después el servidor las rechaza)
+ if('cday' in o&&!('nets' in o)&&'nets' in D)o.nets=D.nets;
  const ptsCh='pts' in o&&SV&&o.pts!==SV.pts;
  for(let k=0;k<20;k++){if(saving){try{await saving}catch(_){}continue}const w=Math.max(0,(ptsCh?11000:3600)-(Date.now()-lastWrite));if(!w)break;await new Promise(r=>setTimeout(r,w))}
  const put=async()=>{const pr=updateDoc(doc(db,'players',uid),{...o,updated:serverTimestamp()});saving=pr;try{return await pr}finally{if(saving===pr)saving=null}};
@@ -425,7 +427,10 @@ async function rescueSave(force,quick){if(SV&&SV.fresh)return freshSave();if(BUY
  try{while(saving){try{await saving}catch(_){}}
   const ref=doc(db,'players',uid),G=[ECOK,['pts','best','st','pvp','tit','pxp','afk'],['pg'],['bichos','dex','buddy','job','jx','plot'],['stats','eday']];
   const one=ks=>saveKeys(ks,bad);
-  for(const g of G){const ok=await one(g);if(!ok&&g[0]==='coins'){bad.pop();// separa nivel/arma del resto de la economía
+  for(const g of G){let ok=await one(g);
+   // el día ya está guardado en el servidor pero sin las 3 redes de regalo: se quitan esas redes y se reintenta (antes se perdían las monedas)
+   if(!ok&&g[0]==='coins'&&SV&&SV.nets!=null&&SV.cday===S.cday&&(S.nets|0)>(SV.nets|0)&&(S.nets|0)-(SV.nets|0)<=3){S.nets=SV.nets|0;bad.pop();ok=await one(g)}
+   if(!ok&&g[0]==='coins'){bad.pop();// separa nivel/arma del resto de la economía
     const ok2=(SV&&S.coins<SV.coins)?false:await one(g.filter(k=>k!=='rpg'&&k!=='loot'));const ok3=await one(['rpg','loot']);if(ok2&&ok3)continue}}
   const x=await getDoc(ref);let v=null;if(x.exists()){v=x.data();svSet(v);srvMerge(v)}
   if(!bad.length){saveFails=0;dirty=false;try{localStorage.removeItem('oc-pend-'+uid)}catch(_){}scheduleSave();return}
