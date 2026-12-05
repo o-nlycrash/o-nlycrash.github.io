@@ -12221,7 +12221,7 @@ setTimeout(()=>{try{NEWS.unshift(['2026-12-05','✨ Poderes: nivel, precios y me
 
 /* ===== v272: tope diario visible + de dónde sale el oro ===== */
 // El tope de oro jugando (DCAP) es el mismo que guarda el servidor. Se sube a 100,000 cuando el servidor ya lo acepta.
-var DCAP=60000;
+var DCAP=100000;
 {const _dcV=dailyCap;dailyCap=function(){return eco3()?DCAP:_dcV()}}
 // anota cuánto oro sale de cada cosa en el día (para revisar la economía)
 const EGK=[['endRun','mz'],['openSell','vt'],['bxEnd','bb'],['mkClaimAll','mk'],['mkNpcSell','mk'],['endMission','tr'],['coinRainTick','ll'],['duelEnd','du'],['apgEnd','ap'],['prize','tr']];
@@ -12254,6 +12254,7 @@ function openRaceAll(){const cur=myRace(),pc2=v=>'+'+Math.round(v*100)+'%';
 // en algunos celulares, al tocar “Parada del camión” el mismo toque elegía la Isla del Sanatorio en el menú que se abría
 {let dIn=true,dT=0;document.addEventListener('pointerdown',e=>{try{dT=performance.now();dIn=!!(e.target&&e.target.closest&&e.target.closest('#modal'))}catch(_){dIn=true}},true);
  document.addEventListener('keydown',()=>{dIn=true},true);document.addEventListener('click',e=>{try{if(e.isTrusted&&!dIn&&e.target&&e.target.closest&&e.target.closest('#modal')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}}catch(_){}},true)}
+setTimeout(()=>{try{NEWS.unshift(['2026-12-05','🪙 Tope diario: 100,000',['Ahora puedes ganar hasta 100,000 🪙 al día jugando (antes 60,000).','Toca tus monedas para ver cuánto llevas hoy y de dónde salió.']])}catch(_){}},60);
 
 /* v274: el bono del día solo cuenta mientras llevas menos de 10,000 🪙 ganadas hoy (ayuda al que juega poco) */
 const BONO_MAX=10000;
