@@ -3753,7 +3753,7 @@ const POT={p_vida:['❤️','Recupera 50% de tu vida',{baya:3,flor:2},20],p_fuer
 const have=k=>(S.loot||{})[k]|0;
 const canPay=req=>Object.entries(req).every(([k,n])=>have(k)>=n);
 const payMats=req=>{const L=Object.assign({},S.loot||{});Object.entries(req).forEach(([k,n])=>{L[k]=(L[k]|0)-n;if(L[k]<=0)delete L[k]});S.loot=L};
-const reqHtml=req=>Object.entries(req).map(([k,n])=>'<span style="color:'+(have(k)>=n?'var(--mint)':'var(--coral)')+'">'+(LOOT[k]?licoOf(k)+' '+LOOT[k][0]:k)+' '+have(k)+'/'+n+'</span>').join(' · ');
+const reqHtml=req=>Object.entries(req).map(([k,n])=>{const ok=have(k)>=n;return '<span'+(ok?'':' data-mw="'+k+'"')+' style="color:'+(ok?'var(--mint)':'var(--coral);cursor:pointer;text-decoration:underline dotted')+'">'+(LOOT[k]?licoOf(k)+' '+LOOT[k][0]:k)+' '+have(k)+'/'+n+(ok?'':' 📍')+'</span>'}).join(' · ');
 const upLv=k=>((S.up||{})[k])|0;
 
 // ======================= BOSQUE, MINA Y CUEVA =======================
@@ -15362,9 +15362,13 @@ setTimeout(()=>{try{NEWS.unshift(['2026-12-05','🪜 Escalera de farmeo',['Campa
 if(EN.leviatan)EN.leviatan.hp=Math.round(EN.leviatan.hp*.8);
 
 /* v290: en 3D el compañero (mascota que te sigue) va de pie como los monstruos, ya no pintado en el piso */
-// en 3D: lo que va de pie (compañero, la figura de espaldas, la señora) no se pinta en el piso sino como figura parada
+// en 3D: lo que va de pie (compañero) no se pinta en el piso sino como figura parada
 let MT3G=0;
 {const _g3g=g3Ground;g3Ground=function(){const dc=drawComp;MT3G=1;drawComp=()=>{};try{return _g3g.apply(this,arguments)}finally{drawComp=dc;MT3G=0}}}
 function g3Extra(d,list){const c=compCur(),q=d&&d.cp;if(c&&q&&!(d.D&&d.D.duel))list.push({x:q.x,y:q.y,foot:12,W:130,big:0,dist:0,e:q,draw:g=>drawComp(g,c[0],q.x,q.y,d.t,(d.p&&d.p.dir)||1,1.1)});
- const M=d&&d.D&&d.D.metro&&d.mt;if(M&&d.room===0){if(M.fig&&!M.figGone)list.push({x:M.fig.x,y:M.fig.y,foot:26,W:120,big:0,dist:0,e:M.fig,draw:g=>{g.save();g.translate(M.fig.x,M.fig.y);g.scale(1.4,1.4);MONX.mt_chamarra&&MONX.mt_chamarra(g,EN.mt_chamarra.col,'#111',d.t);g.restore()}});
-  if(M.sen)list.push({x:M.sen.x,y:M.sen.y,foot:24,W:120,big:0,dist:0,e:M.sen,draw:g=>{try{mtSen(g,M.sen.x,M.sen.y,d.t)}catch(_){}}})}}
+}
+
+/* ===================== v291: 📍 cada material que te falta dice dónde se consigue (tócalo) ===================== */
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-mw]');if(!t)return;e.stopPropagation();e.preventDefault();const k=t.dataset.mw,w=whereTxt(k,3);toast('📍 '+((LOOT[k]||[k])[0])+': '+(w||'búscalo en la Guía → Materiales'))},true);
+{const _geMw=guideExtra;guideExtra=function(tab,R,lootN){let h=_geMw(tab,R,lootN);try{if(tab==='materiales'||tab==='inicio')h+=R('📍','¿Dónde se consigue?','En la Armería, el Taller, las forjas de cada lugar y los anillos, cada material que te falta sale en rojo con un 📍. Tócalo y te dice dónde se consigue.')}catch(_){}return h}}
+setTimeout(()=>{try{NEWS.unshift(['2026-12-06','📍 Materiales con su lugar',['En la Armería, el Taller, las forjas y los anillos: toca el 📍 de un material que te falta y te dice dónde se consigue.']])}catch(_){}},30);
