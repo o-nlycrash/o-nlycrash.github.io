@@ -54,6 +54,10 @@ const PACKS = {
   cp_ixara: { coins: 0, cents: 999, name: "Acompañante: Ixara, emperatriz elemental", item: "cp_ixara" },
   cp_mecaton: { coins: 0, cents: 999, name: "Acompañante: Mecatón, robot de vapor", item: "cp_mecaton" },
   cp_dvacio: { coins: 0, cents: 1999, name: "Acompañante legendario: Dragón del Vacío", item: "cp_dvacio" },
+  // Capítulo 3: exclusivos del mar (se venden desde el 1 de enero)
+  cp_pulpo: { coins: 0, cents: 999, name: "Acompañante: Kalu, pulpo abisal", item: "cp_pulpo" },
+  sk_capitan: { coins: 0, cents: 799, name: "Skin: Capitán del Mar", item: "sk_capitan" },
+  tr_marea: { coins: 0, cents: 499, name: "Aura de marea", item: "tr_marea" },
   pet_unicornio: { coins: 0, cents: 399, name: "Mascota rara: Unicornio", item: "pet_unicornio" },
   pet_dragoncito: { coins: 0, cents: 499, name: "Mascota rara: Dragoncito", item: "pet_dragoncito" },
   pet_fenix: { coins: 0, cents: 699, name: "Mascota rara: Fénix", item: "pet_fenix" },
