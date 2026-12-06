@@ -12672,7 +12672,7 @@ function g3Frame(d,base){const T=T3;if(typeof GC!=='undefined'&&GC)gcFree();cons
  const c=d.cmp;let cm3=false;try{cm3=cm3Frame(d,t)}catch(e){console.error('3D acompañante',e)}if(!cm3&&c&&!(c.ko>0)&&c.y>y0&&c.y<y1)spr.push({x:c.x,y:c.y,foot:8,W:110,big:0,dist:0,draw:g=>cmpDraw(g,c.k,c.x,c.y,1.15,t,c.dir,c.atk)});
  if(d.net&&d.net.mode==='coop'&&d.net.o){const o=d.net.sm&&d.net.sm.x!==undefined?Object.assign({},d.net.o,{x:d.net.sm.x,y:d.net.sm.y}):d.net.o;g3Other('coop',o,t)}
  G3.oth&&Object.keys(G3.oth).forEach(k=>{const q=G3.oth[k];if(q.f!==G3.fr){q.c.g.visible=false}});
- const _p2=performance.now();if(!spr.length){G3.bb.forEach(m=>m.visible=false)}else if(odd||!G3.spr)g3Sprites(d,Y0,spr);else g3Place(spr);G3.spr=spr;const _p3=performance.now();
+ const _p2=performance.now();try{if(typeof g3Extra==='function')g3Extra(d,spr)}catch(_){}if(!spr.length){G3.bb.forEach(m=>m.visible=false)}else if(odd||!G3.spr)g3Sprites(d,Y0,spr);else g3Place(spr);G3.spr=spr;const _p3=performance.now();
  // disparos en 3D (bolitas que brillan)
  g3Shots(d);g3Drops(d,t);try{px3Frame(d,t)}catch(e){console.error('3D poderes',e)}try{fx3Frame(d,t)}catch(e){console.error('3D efectos',e)}try{lb3Frame(d)}catch(e){console.error('3D carteles',e)}
  R.render(G3.S,cam);const _p4=performance.now();
@@ -15360,3 +15360,11 @@ setTimeout(()=>{try{NEWS.unshift(['2026-12-05','🪜 Escalera de farmeo',['Campa
 
 // el Leviatán con 4 jugadores bien armados casi no se ganaba en la simulación: -20% de vida
 if(EN.leviatan)EN.leviatan.hp=Math.round(EN.leviatan.hp*.8);
+
+/* v290: en 3D el compañero (mascota que te sigue) va de pie como los monstruos, ya no pintado en el piso */
+// en 3D: lo que va de pie (compañero, la figura de espaldas, la señora) no se pinta en el piso sino como figura parada
+let MT3G=0;
+{const _g3g=g3Ground;g3Ground=function(){const dc=drawComp;MT3G=1;drawComp=()=>{};try{return _g3g.apply(this,arguments)}finally{drawComp=dc;MT3G=0}}}
+function g3Extra(d,list){const c=compCur(),q=d&&d.cp;if(c&&q&&!(d.D&&d.D.duel))list.push({x:q.x,y:q.y,foot:12,W:130,big:0,dist:0,e:q,draw:g=>drawComp(g,c[0],q.x,q.y,d.t,(d.p&&d.p.dir)||1,1.1)});
+ const M=d&&d.D&&d.D.metro&&d.mt;if(M&&d.room===0){if(M.fig&&!M.figGone)list.push({x:M.fig.x,y:M.fig.y,foot:26,W:120,big:0,dist:0,e:M.fig,draw:g=>{g.save();g.translate(M.fig.x,M.fig.y);g.scale(1.4,1.4);MONX.mt_chamarra&&MONX.mt_chamarra(g,EN.mt_chamarra.col,'#111',d.t);g.restore()}});
+  if(M.sen)list.push({x:M.sen.x,y:M.sen.y,foot:24,W:120,big:0,dist:0,e:M.sen,draw:g=>{try{mtSen(g,M.sen.x,M.sen.y,d.t)}catch(_){}}})}}
