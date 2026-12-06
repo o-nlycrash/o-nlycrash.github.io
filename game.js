@@ -421,7 +421,10 @@ async function saveKeys(ks,bad){if(!registered||!uid)return true;if(SESPAUSE)ret
  const ptsCh='pts' in o&&SV&&o.pts!==SV.pts;
  for(let k=0;k<20;k++){if(saving){try{await saving}catch(_){}continue}const w=Math.max(0,(ptsCh?11000:3600)-(Date.now()-lastWrite));if(!w)break;await new Promise(r=>setTimeout(r,w))}
  const put=async()=>{const pr=updateDoc(doc(db,'players',uid),{...o,updated:serverTimestamp()});saving=pr;try{return await pr}finally{if(saving===pr)saving=null}};
- try{try{await put()}catch(e1){if(!(e1&&e1.code==='permission-denied'))throw e1;await new Promise(r=>setTimeout(r,11000));await put()}lastWrite=Date.now();try{Object.keys(o).forEach(k=>{LSJ[k]=JSON.stringify(o[k])})}catch(_){}if('pts' in o)prevPts=o.pts;if('coins' in o){const p=SV?SV.pts:0;svSet(Object.assign({},SV||{},o));SV.pts='pts' in o?o.pts:p}else if('pts' in o&&SV)SV.pts=o.pts;return true}
+ try{try{await put()}catch(e1){if(!(e1&&e1.code==='permission-denied'))throw e1;await new Promise(r=>setTimeout(r,11000));
+  // v291: si el servidor tiene otras monedas de las que creíamos (otro aparato, una compra del servidor), se vuelve a leer y se parte otra vez en tramos de 600 para no perder lo ganado
+  if('coins' in o||'pts' in o)try{const x=await getDoc(doc(db,'players',uid));if(x.exists()){svSet(x.data());const D2=buildD();splitD(D2);Object.keys(o).forEach(k=>delete o[k]);ks.forEach(k=>{if(k in D2)o[k]=D2[k]});if('cday' in o&&!('nets' in o)&&'nets' in D2)o.nets=D2.nets}}catch(_){}
+  await put()}lastWrite=Date.now();try{Object.keys(o).forEach(k=>{LSJ[k]=JSON.stringify(o[k])})}catch(_){}if('pts' in o)prevPts=o.pts;if('coins' in o){const p=SV?SV.pts:0;svSet(Object.assign({},SV||{},o));SV.pts='pts' in o?o.pts:p}else if('pts' in o&&SV)SV.pts=o.pts;return true}
  catch(e){lastWrite=Date.now();if(bad)bad.push({ks,o,c:String(e&&(e.code||e.message)||e).slice(0,120)});return false}}
 async function rescueSave(force,quick){if(SV&&SV.fresh)return freshSave();if(BUYH&&!force){setTimeout(()=>rescueSave(false,quick),3000);return}if(rescOn||!registered||!uid||(!force&&Date.now()-rescT<(quick?15000:90000)))return;rescOn=true;rescT=Date.now();const bad=[];
  try{while(saving){try{await saving}catch(_){}}
