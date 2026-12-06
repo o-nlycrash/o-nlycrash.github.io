@@ -15355,3 +15355,6 @@ function xaOver(c,k,t,by){// detalles encima del peto normal para las armaduras 
  h+=R('🧱','Equipo con materiales','Bastón del trueno, Martillo del Rey, Lanza relámpago, armas de clase de nivel 50, equipo de leyenda (Ocaso, Eclipse, Fin del Mundo) y todo el Puerto piden materiales del lugar además de monedas. Si ya lo tenías, es tuyo.');
  h+=R('💍','Anillos con botín','En la forja de anillos también usas el botín del Hospital, la Zona infectada, el Volcán, el Glaciar y Turno de noche.')}}catch(_){}return h}}
 setTimeout(()=>{try{NEWS.unshift(['2026-12-05','🪜 PRUEBA: Escalera de farmeo',['Campamentos para farmear en los 5 mundos del Portal y en el Mar.','🌀 Set del Portal: 4 piezas + arma del Portal, con bonus por set.','Armaduras propias de Pueblo Esperanza, Casco de magma y Botas del Rey Yeti.','Lo mejor de cada etapa pide materiales del lugar (si ya lo tenías, es tuyo).','Nuevos anillos con botín del Hospital, Volcán, Glaciar y Turno de noche.','La Perla negra del mar ahora se llama Perla abisal.']])}catch(_){}},30);
+
+// el Leviatán con 4 jugadores bien armados casi no se ganaba en la simulación: -20% de vida
+if(EN.leviatan)EN.leviatan.hp=Math.round(EN.leviatan.hp*.8);
