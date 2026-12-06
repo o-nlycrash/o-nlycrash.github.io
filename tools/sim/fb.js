@@ -1,0 +1,23 @@
+// stub firebase universal
+const U={uid:'tester1',isAnonymous:true,providerData:[],getIdToken:async()=>'x'};
+const snapE={exists:()=>false,data:()=>undefined,id:'x',get:()=>undefined};
+const qs={docs:[],empty:true,size:0,forEach(){} ,docChanges:()=>[]};
+const rs={val:()=>null,exists:()=>false,forEach(){},key:null,child:()=>rs,size:0};
+const P=v=>Promise.resolve(v);
+export const initializeApp=()=>({});
+export const getAuth=()=>({currentUser:U,authStateReady:async()=>{},onAuthStateChanged:(cb)=>{setTimeout(()=>cb(U),10);return()=>{}}});
+export const signInAnonymously=async()=>({user:U});
+export const onAuthStateChanged=(a,cb)=>{setTimeout(()=>cb(U),10);return()=>{}};
+export class GoogleAuthProvider{};export const linkWithPopup=async()=>({user:U}),signInWithPopup=async()=>({user:U});
+export const EmailAuthProvider={credential:()=>({})};export const linkWithCredential=async()=>({user:U}),signInWithEmailAndPassword=async()=>({user:U}),sendPasswordResetEmail=async()=>{},signOut=async()=>{};
+export const getFirestore=()=>({});export const doc=(...a)=>({path:a.slice(1).join('/'),id:a[a.length-1]});
+export const getDoc=async()=>snapE;export const writeBatch=()=>({set(){},update(){},delete(){},commit:async()=>{}});
+export const updateDoc=async()=>{},setDoc=async()=>{},serverTimestamp=()=>Date.now(),collection=(...a)=>({path:a.slice(1).join('/')}),query=(c)=>c,where=()=>({}),orderBy=()=>({}),limit=()=>({});
+export const getDocs=async()=>qs;export const getCountFromServer=async()=>({data:()=>({count:0})});export const getAggregateFromServer=async()=>({data:()=>({})});export const sum=()=>({});
+export const onSnapshot=(r,cb)=>{setTimeout(()=>{try{cb(r&&r.id!==undefined&&!r.path?.includes('/')?snapE:(r&&('id' in r)?snapE:qs))}catch(e){}},20);return()=>{}};
+export const runTransaction=async(db,fn)=>fn({get:async()=>snapE,set(){},update(){}});export const addDoc=async()=>({id:'n'});export const deleteDoc=async()=>{};
+export const getFunctions=()=>({});export const httpsCallable=()=>async()=>({data:{ok:1}});
+export const getDatabase=()=>({});export const ref=()=>({});export const set=async()=>{},update=async()=>{},remove=async()=>{},get=async()=>rs,push=()=>({key:'k'+Math.random()});
+export const onValue=(r,cb)=>{setTimeout(()=>{try{cb(rs)}catch(e){}},20);return()=>{}};export const onChildAdded=()=>()=>{},onChildChanged=()=>()=>{},onChildRemoved=()=>()=>{};
+export const onDisconnect=()=>({set:async()=>{},remove:async()=>{},update:async()=>{},cancel:async()=>{}});export const runTransaction2=0;
+export {query as rq};export const limitToLast=()=>({}),limitToFirst=()=>({});
