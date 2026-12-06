@@ -239,7 +239,7 @@ Object.assign(G3MOD,{
  mt_sombra:mtMod(2.6,1.9,(K)=>{const c='#0b0c10';K.cp(.36,1.0,c,0,1.25,0,.03);K.cn(.42,.7,c,0,.45,0,0,[Math.PI,0,0],12);K.sp(.3,c,0,2.2,.02,[1,1.15,1],.03);for(const s of[-1,1]){K.sp(.045,'!#e8f0ff',.11*s,2.22,.27,0,0);K.tb([[.3*s,1.7,0],[.6*s,1.1,.15],[.66*s,.35,.25],[.55*s,.05,.3]],.05,c)}},'fly'),
  mt_pasajero:mtMod(2.05,1.65,(K)=>mtPerson(K,null,{coat:'#4a525e',legs:'#262a31',skin:'#c9c2b4',eyes:'closed',hat:'fedora',paper:1})),
  mt_chamarra:mtMod(2.05,1.7,(K)=>{const L=mtLook();mtPerson(K,null,{coat:L.sh,legs:L.pa,skin:L.sk,hair:L.hc,eyes:'black',grin:1,zip:1,hood:1})}),
- mt_doble:mtMod(2.05,2.15,(K)=>{const L=mtLook();mtPerson(K,null,{coat:L.sh,legs:L.pa,skin:shade(L.sk,.85),hair:L.hc,eyes:'black',grin:1,zip:1});K.cp(.07,.6,shade(L.sk,.8),.55,.9,.1,.04,[0,0,.4]);K.cp(.07,.6,shade(L.sk,.8),-.55,.9,.1,.04,[0,0,-.4])}),
+ mt_doble:mtMod(2.05,2.15,(K)=>{const L=mtLook();mtPerson(K,null,{coat:L.sh,legs:L.pa,skin:shade(L.sk,.85),hair:L.hc,eyes:'black',grin:1,zip:1})}),
  mt_conductor:mtMod(2.85,2.9,(K)=>{mtPerson(K,null,{coat:'#1c2430',legs:'#0e1218',skin:'#cfc6b8',eyes:'black',grin:1,hat:'cap',tall:1.45,lantern:1});for(let i=0;i<4;i++)for(const s of[-1,1])K.sp(.035,'!#c8a24a',.1*s,1.45-i*.16,.3,0,0)})});
 
 /* ---------------- 3D: escenarios ---------------- */
