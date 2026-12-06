@@ -8500,7 +8500,7 @@ const NPCX={
  lucha:{ic:'👵',life:['Esta posada era de mi mamá. Aquí se hospedaron los primeros vecinos que volvieron al pueblo.','Cuando llegó el Vacío, escondí a diez niños en el sótano. Todos salieron bien.','Ahora cocino para los aventureros. Tú pareces de los que no comen bien.'],q:{need:{trucha:3,maiz:4},c:450,x:800,t:'¿Me traes 3 Truchas y 4 Maíz? Voy a hacer caldo para todos.',ok:'¡Huele a gloria! Ven más tarde por un plato.'}},
  padre:{ic:'🧓',life:['Toco la campana cada mañana para que el pueblo sepa que seguimos aquí.','Antes yo no creía en fantasmas. Luego llegó el Vacío… ahora rezo por ellos también.','Si buscas paz, siéntate un rato. Aquí nadie te pide nada.']},
  nico_t:{ic:'🧑‍🎨',life:['Tallo arcos con roca celeste. Brillan de noche, ¿los has visto?','Mi abuelo decía que la montaña respira. Desde que se partió… ya no lo dudo.','Los halcones tormenta se roban todo lo que brilla. Cuida tus cosas.'],q:{need:{roca_c:10},c:800,x:1300,t:'Necesito 10 Roca celeste para terminar un encargo.',ok:'¡Perfecto! Con esto termino el arco de la Lupe.'}},
- abuela_c:{ic:'👵',life:['Yo nací en esta ciudad cuando todavía tenía calles secas.','Mi esposo era el campanero de la iglesia. Cuando el agua subió, siguió tocando hasta el final.','A veces, de noche, todavía oigo la campana bajo el agua.'],q:{need:{coral_n:8,perla_n:3},c:900,x:1400,t:'Tráeme 8 Coral negro y 3 Perla negra para un collar de recuerdo.',ok:'Ay, mijo… se ve igualito al que tenía. Gracias.'}},
+ abuela_c:{ic:'👵',life:['Yo nací en esta ciudad cuando todavía tenía calles secas.','Mi esposo era el campanero de la iglesia. Cuando el agua subió, siguió tocando hasta el final.','A veces, de noche, todavía oigo la campana bajo el agua.'],q:{need:{coral_n:8,perla_n:3},c:900,x:1400,t:'Tráeme 8 Coral negro y 3 Perlas abisales para un collar de recuerdo.',ok:'Ay, mijo… se ve igualito al que tenía. Gracias.'}},
  beto:{ic:'🧑‍🌾',life:['Cuido borregas desde los ocho años. Ellas son mi familia.','El valle antes estaba lleno de gente cantando. Ahora solo quedan los ecos… y yo.','Si oyes un balido triste, avísame: puede ser una de las mías.']},
  lila:{ic:'🎤',life:['Era cantante en las fiestas del pueblo. Un día grité en el valle y mi voz no regresó.','Las Piedras eco guardan las voces de la gente. Por eso brillan.','Cuando vuelva a cantar bien, haré un concierto en la plaza. ¡Estás invitado!']},
  ermi:{ic:'🧙',life:['Vivo aquí desde antes de que el valle tuviera nombre.','El Rey Sin Voz no nació malo. Le robaron sus palabras y se volvió silencio.','Las fogatas recuerdan a quien las prende. Cuídalas.']},
@@ -15140,7 +15140,7 @@ function openPuerto(tab){tab=tab||'w';const r=rp(),L=r.lvl,PV=PRV();const lock=(
 {const _rm=roadMap;roadMap=function(){const R=_rm.apply(this,arguments);try{const M=new Map(R.map(([l,it])=>[l,it]));const add=(l,ic,t)=>{if(!M.has(l))M.set(l,[]);M.get(l).push([ic,t])};
  add(80,'🏪','Tienda del Puerto: equipo de Marea');add(86,'🫧','Arrecife profundo y El Kraken');add(90,'🦑','Equipo del Kraken');add(92,'🏴‍☠️','Abordaje en La Terca');add(98,'🐋','Raid: El Leviatán y equipo del Leviatán');return [...M.entries()].sort((a,b)=>a[0]-b[0])}catch(_){return R}}}
 {const _ge=guideExtra;guideExtra=function(tab,R,lootN){let h=_ge.apply(this,arguments);try{if(tab==='inicio'||tab==='mazmorras')h+=R('🌊','Capítulo 3: lo nuevo de cada semana','Desde el 1 de enero, en 🚌 Parada → 🌊 Mar de los Olvidados → "Novedades del mar":<br>• <b>1 de enero</b>: 🏪 Tienda del Puerto (todo al doble; lo más fuerte pide 🦑 Escamas de Kraken y 💙 Corazones del Leviatán) y 🐠 6 bichos de agua que salen del agua al ganar en el mar.<br>• <b>8 de enero</b>: 🫧 Arrecife profundo (nivel 86): el aire se acaba, toca las burbujas O₂ para respirar. Al final, 🦑 El Kraken: sus tentáculos marcan círculos rojos, ¡quítate!<br>• <b>15 de enero</b>: 🏴‍☠️ Abordaje en La Terca (nivel 92): oleadas de piratas espectrales y cañonazos (círculos naranjas) en la cubierta.<br>• <b>22 de enero</b>: 🐋 El Leviatán (nivel 98): raid de 1 a 4. La 🌊 Marejada barre una franja de la arena: sal de ella. Solo es casi imposible.');
- if(tab==='armas')h+=R('🏪','Tienda del Puerto (nivel 80 a 98)','Equipo de Marea (nivel 80, 260,000), del Kraken (nivel 90, 340,000 + 10 🦑) y del Leviatán (nivel 98, 500,000 + 5 💙 + 6 🦑). Pegan un poco más que el de leyenda de su nivel. También vende el 💍 Anillo del Mar: un Mítico del tipo que tú elijas (300,000 + 6 ⚫ Perlas negras).')}catch(_){}return h}}
+ if(tab==='armas')h+=R('🏪','Tienda del Puerto (nivel 80 a 98)','Equipo de Marea (nivel 80, 260,000 + 30 Perlas del olvido + 10 👑), del Kraken (nivel 90, 340,000 + 10 🦑 + 20 Chispas de faro) y del Leviatán (nivel 98, 500,000 + 5 💙 + 6 🦑 + 15 Lágrimas del olvido). Pegan un poco más que el de leyenda de su nivel. También vende el 💍 Anillo del Mar: un Mítico del tipo que tú elijas (300,000 + 6 🫧 Perlas abisales).')}catch(_){}return h}}
 if(c3xOpen(0)&&!PRV())setTimeout(()=>{try{NEWS.unshift(['2027-01-01','🌊 Capítulo 3: novedades del mar',['🏪 Tienda del Puerto en el Mar de los Olvidados: equipo de Marea, del Kraken y del Leviatán, y el Anillo del Mar.','🐠 6 bichos de agua que salen al ganar en el mar.','Cada semana se abre algo nuevo: 8 ene 🫧 Arrecife profundo + 🦑 Kraken, 15 ene 🏴‍☠️ Abordaje, 22 ene 🐋 El Leviatán.']])}catch(_){}},120);
 
 /* ---------------- 3D: monstruos, bichos y el pulpo ---------------- */
@@ -15210,3 +15210,150 @@ const MWD={
 // el Leviatán es una sola arena: al vencerlo se gana (no hay más salas)
 {const _sr=startRun;startRun=function(D){const r=_sr.apply(this,arguments);try{if(D&&D.levi&&DG&&DG.D===D){DG.rooms=1;if(!DG.en.some(e=>e.k==='leviatan')){addEnemy('leviatan',DG.AW/2,220,1);try{msg('🐋 ¡JEFE: El Leviatán!');setMusic('boss')}catch(_){}}const i=document.querySelector('#dg-info');if(i)i.textContent='🐋 Leviatán'}}catch(_){}return r}}
 if(!c3xOpen(0))setTimeout(()=>{try{NEWS.unshift(['2026-12-05','🌊 Se viene: el Mar de los Olvidados crece',['Desde el 1 de enero, cada semana algo nuevo en el Mar (🚌 Parada → 🌊 Mar → Novedades del mar):','1 ene 🏪 Tienda del Puerto y 🐠 bichos de agua · 8 ene 🫧 Arrecife profundo y 🦑 El Kraken · 15 ene 🏴‍☠️ Abordaje en La Terca · 22 ene 🐋 El Leviatán (raid de 1 a 4).','Ve juntando monedas: el equipo del Puerto cuesta el doble.']])}catch(_){}},125);
+
+/* ===================== v289: ESCALERA DE FARMEO (aprobada por el creador el 5 dic) =====================
+   - Lo mejor de cada etapa pide materiales del lugar (quien ya lo tiene se lo queda).
+   - Set del Portal (4 piezas + arma del Portal = 5) con bonus por set.
+   - Armaduras propias de Pueblo Esperanza (se forjan en su lugar) y casco/botas de la ciudad.
+   - Campamentos de farmeo en los 5 mundos del Portal y en el Faro y el Cementerio de Barcos.
+   - Anillos con el botín del Hospital y de Turno de noche.
+   - La Armería ya no vende lo del Puerto ni las armaduras que se forjan.
+   - Diseño propio para las armaduras del Puerto. "Perla negra" del mar ahora es "Perla abisal". */
+LOOT.perla_n[0]='Perla abisal';LICO.perla_n='🫧';
+// ---------- piezas nuevas ----------
+Object.assign(ARMR,{
+ c_cascomagma:['Casco de magma',6000,16,'#ff6a2a'],c_botasyeti:['Botas del Rey Yeti',7000,18,'#cfe9ff'],
+ pv_casco:['Casco de savia',3500,14,'#5fbf4a'],pv_botas:['Botas de arena negra',6000,17,'#3a3330'],pv_escudo:['Escudo de ventisca',9000,20,'#9fe6ff'],pv_peto:['Peto de perla negra',15000,30,'#2b2240'],
+ pa_eco:['Armadura resonante',26000,31,'#5fe0b5'],pa_cuar:['Traje de cuarentena',30000,32,'#d8f0c8'],pa_coral:['Armadura de coral',32000,33,'#ff6a8a'],pa_celeste:['Armadura celeste',40000,34,'#9fd8ff']});
+Object.assign(ASLOT,{c_cascomagma:'hd',c_botasyeti:'bt',pv_casco:'hd',pv_botas:'bt',pv_escudo:'sh'});
+const XALV={c_cascomagma:28,c_botasyeti:30,pv_casco:16,pv_botas:24,pv_escudo:32,pv_peto:40,pa_eco:50,pa_cuar:55,pa_coral:58,pa_celeste:66};
+for(const k in XALV)ARMR[k].lvl=XALV[k];
+Object.assign(CRAFT_A,{c_cascomagma:{corazon:2,magma:12,engrane:8},c_botasyeti:{colmillo:2,cristal:10,plata:6},
+ pv_casco:{savia:30,roble:10,sello:1},pv_botas:{arena_v:35,oro:6,sello:1},pv_escudo:{cristal_h:40,cuarzo:8,sello:1},pv_peto:{perla:45,diamante:4,sello:2},
+ pa_eco:{eco_v:45,nucleo:5,hierro:16},pa_cuar:{suero_n:45,sello:2,diamante:3},pa_coral:{coral_n:45,perla:6,diamante:4},pa_celeste:{roca_c:50,cristal_h:8,sello:3}});
+try{Object.assign(ASHINE,{pv_escudo:1,pa_celeste:1,pa_coral:1})}catch(_){}
+// dónde se forja cada armadura (junto al arma de ese lugar)
+const LOCA={c_savia:'pv_casco',c_cimitarra:'pv_botas',c_escarcha:'pv_escudo',c_sable:'pv_peto',c_eco:'pa_eco',c_cuarentena:'pa_cuar',c_coral:'pa_coral',c_celeste:'pa_celeste'};
+const ALOC={pv_casco:'Portal del Vacío → Bosque Encantado',pv_botas:'Portal del Vacío → Desierto de los Faraones',pv_escudo:'Portal del Vacío → Pueblo Helado',pv_peto:'Portal del Vacío → Isla Pirata',
+ pa_eco:'Herrería de Tomás (Pueblo Esperanza)',pa_cuar:'Laboratorio de la Isla',pa_coral:'Casa del barquero (Ciudad Hundida)',pa_celeste:'Almacén minero (Montaña Rota)'};
+// ---------- set del Portal ----------
+const PVW=['c_savia','c_cimitarra','c_escarcha','c_sable','c_corazon','c_vacio'];
+const PVSET=[[2,'hp',.04,'+4% vida'],[3,'dmg',.04,'+4% daño'],[4,'hp',.05,'+5% vida'],[5,'dmg',.06,'+6% daño']];
+function pvN(){try{const r=rp();return (r.hd==='pv_casco')+(r.bt==='pv_botas')+(r.sh==='pv_escudo')+(r.armr==='pv_peto')+(PVW.includes(r.weap)?1:0)}catch(_){return 0}}
+{const _eqPV=eqB;eqB=function(){const o=_eqPV.apply(this,arguments);try{const n=pvN();PVSET.forEach(([m,s,v])=>{if(n>=m)o[s]=(o[s]||0)+v})}catch(_){}return o}}
+function pvSetHtml(){const n=pvN();return '<div class="rk" style="font-size:12.5px;border:2px solid #8a5cff"><b>🌀 Set del Portal: '+n+'/5</b> <span class="soft">(Casco de savia, Botas de arena negra, Escudo de ventisca, Peto de perla negra y cualquier arma del Portal)</span><br>'
+ +PVSET.map(([m,,,t])=>'<span style="color:'+(n>=m?'var(--mint)':'#aaa')+'">'+(n>=m?'✅':'▫️')+' '+m+' piezas: '+t+'</span>').join(' · ')+'</div>'}
+// ---------- materiales para lo que antes era solo con monedas ----------
+const XREQ={trueno:{diamante:4,mithril:4,ojo:1},martillo:{escama:2,obsidiana:4,diamante:3},relampago:{cristal:8,colmillo:1,cuarzo:6},
+ k_tan2:{sello:3,nucleo:20},k_ase2:{sello:3,nucleo:20},k_luc2:{sello:3,nucleo:20},k_arq2:{sello:3,nucleo:20},k_san2:{sello:3,nucleo:20},k_hec2:{sello:3,nucleo:20},
+ l_esp1:{coral_n:25,piedra_f:6},l_arc1:{coral_n:25,piedra_f:6},l_arm1:{coral_n:25,piedra_f:6},
+ l_esp2:{corona_v:20,perla_o:25},l_arc2:{corona_v:20,perla_o:25},l_arm2:{corona_v:20,perla_o:25},
+ l_esp3:{ancla_r:25,luz_f:20},l_arc3:{ancla_r:25,luz_f:20},l_arm3:{ancla_r:25,luz_f:20}};
+// Puerto: el primer escalón ya pide materiales y los otros dos un poco más del mar
+['m_sable1','m_arpon1'].forEach(k=>{if(C3XWP[k])C3XWP[k][2]={perla_o:30,corona_v:10}});if(C3XAR.m_arm1)C3XAR.m_arm1[2]={perla_o:30,corona_v:10};
+['m_garra2','m_ball2'].forEach(k=>{if(C3XWP[k])C3XWP[k][2]=Object.assign({},C3XWP[k][2],{luz_f:20})});if(C3XAR.m_arm2)C3XAR.m_arm2[2]=Object.assign({},C3XAR.m_arm2[2],{luz_f:20});
+['m_trid3','m_arco3'].forEach(k=>{if(C3XWP[k])C3XWP[k][2]=Object.assign({},C3XWP[k][2],{lagrima_o:15})});if(C3XAR.m_arm3)C3XAR.m_arm3[2]=Object.assign({},C3XAR.m_arm3[2],{lagrima_o:15});
+// ---------- Armería: sin equipo del Puerto ni armaduras forjadas; lo bueno pide materiales ----------
+{const _wcE=weaponCards;weaponCards=function(el,back){const r=_wcE.apply(this,arguments);try{const q=rp(),L=q.lvl|0;
+ el.querySelectorAll('canvas[data-w],canvas[data-ai]').forEach(cv=>{const k=cv.dataset.w||cv.dataset.ai,it=cv.closest('.item');if(!it)return;const isW=!!cv.dataset.w,own=(isW?q.weaps:q.armrs).includes(k);
+  if(!own&&(C3XWP[k]||C3XAR[k])){it.remove();return}
+  if(!isW&&!own&&CRAFT_A[k]){const b=it.querySelector('button');if(b){const nb=b.cloneNode(false);nb.className='btn';nb.style.background='linear-gradient(90deg,#ffb02e,#c98b5a)';nb.textContent=ALOC[k]?'📍 Se forja allá':'🔨 Se forja en el Taller';nb.onclick=e=>{e.stopPropagation();if(ALOC[k])toast('📍 Se forja en: '+ALOC[k]);else{try{openCraft('a')}catch(_){}}};b.replaceWith(nb)}return}
+  const m=XREQ[k];if(!m||own)return;const v=(isW?WEAP:ARMR)[k];const s=it.querySelector('.soft');if(s&&!s.dataset.xr){s.dataset.xr=1;s.insertAdjacentHTML('afterend','<div style="font-size:11.5px;margin:2px 0">🧱 '+reqHtml(m)+'</div>')}
+  const b=it.querySelector('button');if(!b)return;const lk=v.lvl&&L<v.lvl&&!PRVF();const nb=b.cloneNode(true);nb.disabled=!!lk||!matOk(m);if(lk)nb.textContent='🔒 Nivel '+v.lvl+' · '+v[1].toLocaleString('es-MX');
+  nb.onclick=async e=>{e.stopPropagation();if(nb.disabled)return;if(!matOk(m)){toast('Te falta: '+matTxt(m));return}nb.disabled=true;
+   const ok=await buy(v[1],()=>{matPay(m);const z=rp();if(isW){z.weaps=z.weaps.concat([k]);z.weap=k}else{z.armrs=z.armrs.concat([k]);eqArmor(k)}},'¡Compraste '+v[0]+'!');if(ok)back();else nb.disabled=false};b.replaceWith(nb)})}catch(_){}return r}}
+// ---------- Taller: nivel y lugar de las armaduras nuevas ----------
+{const _ocA=openCraft;openCraft=function(tab){_ocA.apply(this,arguments);if((tab||'t')!=='a')return;try{const L=rp().lvl|0;document.querySelectorAll('#cr-l [data-c^="a:"]').forEach(b=>{const k=b.dataset.c.slice(2),own=rp().armrs.includes(k);if(own)return;const row=b.closest('.rrow'),s=row&&row.querySelector('.soft');
+  if(ALOC[k]){b.disabled=true;b.textContent='📍 Se forja allá';if(s)s.insertAdjacentHTML('afterend','<div style="font-size:11.5px;color:var(--gold)">📍 Solo en: '+ALOC[k]+'</div>');return}
+  if(XALV[k]&&L<XALV[k]&&!PRVF()){b.disabled=true;b.textContent='🔒 Nivel '+XALV[k]}else if(XALV[k]&&s)s.insertAdjacentHTML('beforeend',' · nivel '+XALV[k]);
+  if(ASLOT[k]&&s&&!s.dataset.sl){s.dataset.sl=1;s.insertAdjacentHTML('beforeend',' · '+SLOTN[ASLOT[k]][0]+' '+SLOTN[ASLOT[k]][1])}})}catch(_){}}}
+// ---------- forja de cada lugar: también su armadura ----------
+{const _olf=openLocForge;openLocForge=function(k,nm){const r=_olf.apply(this,arguments);try{const a=LOCA[k];if(!a)return r;const v=ARMR[a],req=CRAFT_A[a],q=rp(),own=q.armrs.includes(a),lv=XALV[a]||1,lk=(q.lvl|0)<lv&&!PRVF(),set=a.startsWith('pv_');
+  const d=document.createElement('div');d.innerHTML='<div class="lbl" style="margin-top:12px">🛡️ Armadura de este lugar</div><div class="rk" style="display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;align-items:center"><canvas width="140" height="140" data-ai="'+a+'" style="width:70px;height:70px"></canvas><div><b>'+v[0]+'</b><div class="soft" style="font-size:12px">'+(ASLOT[a]?SLOTN[ASLOT[a]][0]+' '+SLOTN[ASLOT[a]][1]:'🛡️ Armadura')+' · Defensa +'+v[2]*2+'%'+(armHpB(a)?' · ❤️ +'+Math.round(armHpB(a)*100)+'% vida':'')+' · nivel '+lv+'</div><div style="font-size:12px">'+reqHtml(req)+' · <span style="color:'+(S.coins>=v[1]?'var(--gold)':'var(--coral)')+'">'+v[1].toLocaleString('es-MX')+' 🪙</span></div></div></div>'
+   +(set?pvSetHtml():'')+'<button class="btn" id="fg-a" style="width:100%"'+(own||lk||!canPay(req)||S.coins<v[1]?' disabled':'')+'>'+(own?(eqHasA(a)?'✅ Puesta':'Ponérmela'):lk?'🔒 Nivel '+lv:'⚒️ Forjar armadura')+'</button>';
+  const fb=SH.querySelector('#fg-b');(fb||SH.lastChild).after(d);d.querySelectorAll('canvas[data-ai]').forEach(c=>drawAIcon(c.getContext('2d'),a,70,72,2.6));
+  const b=d.querySelector('#fg-a');if(own){b.disabled=eqHasA(a);b.onclick=()=>{eqArmor(a);hud();scheduleSave();openLocForge(k,nm)}}
+  else b.onclick=async()=>{if(b.disabled||!canPay(req))return;b.disabled=true;const ok=await buy(v[1],()=>{payMats(req);const z=rp();z.armrs=z.armrs.concat([a]);eqArmor(a)},'⚒️ ¡Forjaste '+v[0]+'!');openLocForge(k,nm)}}catch(_){}return r}}
+// ---------- anillos con botín que no servía ----------
+RFORGE.push([{jeringa:6,cabeza:6,viral:6},150,1,'botín del Hospital y la Zona infectada'],[{llave:1,suero:1,ecto:6},500,2,'trofeos del Hospital y la Zona'],
+ [{corazon:1,colmillo:1,gema:4},1500,3,'trofeos del Volcán y el Glaciar'],[{n_ecto:12,n_llavero:1,n_velo:1,n_sonaja:1},1500,3,'Turno de noche'],[{n_ecto:15,n_bisturi_roto:1,n_alma:1},4000,4,'Turno de noche']);
+// ---------- campamentos (botín completo 6 veces al día, como las Afueras) ----------
+const XCAMP=[['cp_bosque','🏕️ Campamento del Bosque','bosque',12,'ent_v_m'],['cp_desierto','🏕️ Campamento del Desierto','desierto',20,'faraon_m'],['cp_hielo','🏕️ Campamento helado','hielo',28,'reina_h_m'],
+ ['cp_isla','🏕️ Campamento pirata','isla',36,'capitan_m'],['cp_corazon','🏕️ Campamento del Corazón','corazon',46,'vecino0_m'],['cp_faro','🏕️ Campamento del Faro','faro',86,'farero_m',1],['cp_barcos','🏕️ Campamento de los Barcos','barcos',92,'almirante_m',1]];
+XCAMP.forEach(([id,n,wid,lvl,boss,mar])=>{const w=(mar?C3W:WORLDS).find(x=>x.id===wid),src=DUNG.find(x=>x.world===wid);if(!w||!src||!EN[boss])return;
+ C2F[id]={n,lvl,en:src.en.slice(),boss,w:wid,lim:6,isla:0,camp:1,mar:mar?1:0};
+ DUNG.push({id,n,lvl,en:src.en.slice(),boss,floor:w.floor,wall:w.wall,light:w.light,coins:[Math.round(lvl*.5),Math.round(lvl)],farm:1,camp:wid,c3:mar?1:0});
+ PATHD[id]=Object.assign({z:2},PATHW[wid]||{})});
+const campOk=c=>{const f=C2F[c];if(!f)return false;if(PRVF())return true;if((rp().lvl|0)<f.lvl)return false;if(f.mar){const w=C3W.find(x=>x.id===f.w);return !!(w&&c3Open(w))}return wdSt(f.w)>=1||wdDone(f.w)};
+const campWhy=c=>{const f=C2F[c];if((rp().lvl|0)<f.lvl)return 'Nivel '+f.lvl;return f.mar?'Se abre con su mundo del Mar':'Pasa la Zona 1 de su mundo'};
+{const _srC=startRun;startRun=function(D){if(D&&D.camp&&C2F[D.id]&&!campOk(D.id)){toast('🔒 '+campWhy(D.id));return}return _srC.apply(this,arguments)}}
+function campRows(mar){return XCAMP.filter(x=>!!x[5]===!!mar).map(([id,n,wid,lvl])=>{const D=DUNG.find(x=>x.id===id);if(!D)return '';const ok=campOk(id),left=Math.max(0,6-farmN(id));const ms=[...new Set(D.en.flatMap(e=>(EN[e]&&EN[e].drop||[]).map(d=>d[0])))].map(k=>licoOf(k)+' '+(LOOT[k]?LOOT[k][0]:k)).join(', ');
+ return '<div class="rrow" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span><b>'+n+'</b><div class="soft" style="font-size:12px">Nivel '+lvl+' · '+ms+' · botín completo '+left+'/6 hoy</div></span><button class="btn" data-camp="'+id+'" style="min-height:40px;padding:2px 12px"'+(ok?'':' disabled')+'>'+(ok?'⚔️ Entrar':'🔒 '+campWhy(id))+'</button></div>'}).join('')}
+function campBind(root){root.querySelectorAll('[data-camp]').forEach(b=>b.onclick=()=>{const D=DUNG.find(x=>x.id===b.dataset.camp);if(!D||b.disabled)return;close();setTimeout(()=>{try{startRun(D)}catch(_){}},80)})}
+{const _owC=openWorlds;openWorlds=function(){const r=_owC.apply(this,arguments);try{const d=document.createElement('div');d.innerHTML='<div class="lbl" style="margin-top:10px">🏕️ Campamentos para farmear</div><p class="soft" style="font-size:12.5px">Camino corto con monstruos que sueltan el material de su mundo. Con esos materiales forjas el 🌀 Set del Portal.</p><div class="rk">'+campRows(0)+'</div>'+pvSetHtml();SH.appendChild(d);campBind(d)}catch(_){}return r}}
+{const _omC=openMar;openMar=function(){const r=_omC.apply(this,arguments);try{if(!SH.querySelector('[data-camp]')&&SH.innerHTML.includes('MAR DE LOS OLVIDADOS')){const d=document.createElement('div');d.innerHTML='<div class="lbl" style="margin-top:10px">🏕️ Campamentos del mar</div><div class="rk">'+campRows(1)+'</div>';SH.appendChild(d);campBind(d)}}catch(_){}return r}}
+// ---------- dibujos propios ----------
+function xaIcon(g,k,t){// se dibuja encima del ícono normal (ya trasladado y escalado)
+ g.lineWidth=1.2;
+ if(k==='pv_casco'){g.fillStyle='#8fe06a';for(const s of[-1,1]){g.beginPath();g.ellipse(s*9,-12,3,7,s*.6,0,7);g.fill()}g.fillStyle='#2e6a22';g.beginPath();g.arc(0,-2,3,0,7);g.fill()}
+ else if(k==='pv_botas'){g.strokeStyle='#ffc94d';g.beginPath();for(const sx of[-5,9]){g.moveTo(sx-4,-4);g.lineTo(sx+4,-6);g.moveTo(sx-4,2);g.lineTo(sx+4,0)}g.stroke()}
+ else if(k==='pv_escudo'){g.fillStyle='#ffffff';for(let i=0;i<6;i++){const a=i*Math.PI/3;g.save();g.translate(0,-2);g.rotate(a);g.fillRect(-.8,-8,1.6,8);g.restore()}}
+ else if(k==='pv_peto'||k==='pa_coral'){g.fillStyle=k==='pv_peto'?'#1a1426':'#fff2f5';for(const[x,y]of[[-5,-6],[5,-6],[0,2]]){g.beginPath();g.arc(x,y,2.6,0,7);g.fill()}g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(-6,-7,1,0,7);g.arc(4,-7,1,0,7);g.fill()}
+ else if(k==='pa_eco'){g.strokeStyle='#e8fff6';for(const r of[4,8]){g.beginPath();g.arc(0,-2,r,-.9,.9);g.stroke();g.beginPath();g.arc(0,-2,r,Math.PI-.9,Math.PI+.9);g.stroke()}}
+ else if(k==='pa_cuar'){g.fillStyle='#2f8a3a';g.fillRect(-1.5,-9,3,10);g.fillRect(-5,-5.5,10,3);g.fillStyle='#ffd23a';g.fillRect(-12,6,24,2)}
+ else if(k==='pa_celeste'){g.fillStyle='#ffffff';g.beginPath();g.moveTo(0,-11);g.lineTo(3,-3);g.lineTo(0,5);g.lineTo(-3,-3);g.closePath();g.fill()}
+ else if(k==='c_cascomagma'){g.fillStyle='#ffd23a';g.beginPath();g.moveTo(-9,-6);g.lineTo(-5,-14);g.lineTo(-3,-6);g.moveTo(3,-6);g.lineTo(5,-14);g.lineTo(9,-6);g.fill()}
+ else if(k==='c_botasyeti'){g.fillStyle='#ffffff';for(const sx of[-5,9]){g.beginPath();g.arc(sx-2,-12,4,0,7);g.arc(sx+2,-12,4,0,7);g.fill()}}
+ else if(k==='m_arm1'){g.strokeStyle='#e8fbff';g.lineWidth=1.6;for(const y of[-8,-1,6]){g.beginPath();for(let x=-11;x<=11;x+=1){g.lineTo(x,y+Math.sin(x*.7+t*3)*1.6)}g.stroke()}}
+ else if(k==='m_arm2'){g.strokeStyle='#ff9ab0';g.lineWidth=2;for(const s of[-1,1]){g.beginPath();g.moveTo(s*3,-10);g.bezierCurveTo(s*12,-4,s*2,4,s*9,10);g.stroke()}g.fillStyle='#ffd23a';g.beginPath();g.arc(0,-3,3,0,7);g.fill();g.fillStyle='#1a0008';g.fillRect(-.6,-5,1.2,4)}
+ else if(k==='m_arm3'){g.strokeStyle='#ffc94d';g.lineWidth=1.6;for(const y of[-9,-4,1,6]){g.beginPath();g.moveTo(-10,y);g.quadraticCurveTo(0,y+3,10,y);g.stroke()}g.fillStyle='rgba(120,230,255,'+(.6+.3*Math.sin(t*4))+')';g.beginPath();g.arc(0,-2,3.4,0,7);g.fill()}}
+const XAICON=new Set(['pv_casco','pv_botas','pv_escudo','pv_peto','pa_eco','pa_cuar','pa_coral','pa_celeste','c_cascomagma','c_botasyeti','m_arm1','m_arm2','m_arm3']);
+{const _dai=drawAIcon;drawAIcon=function(g,k,x,y,s){_dai.apply(this,arguments);if(!XAICON.has(k))return;try{g.save();g.translate(x,y);g.scale(s,s);xaIcon(g,k,performance.now()/1000);g.restore()}catch(_){try{g.restore()}catch(__){}}}}
+// cuerpo del personaje (2D y peleas 3D, que usan el mismo dibujo)
+function xaBody(c,k,t,by){const P=(cb)=>{c.beginPath();c.moveTo(-12,-33+by);c.lineTo(12,-33+by);c.lineTo(11,-17+by);c.quadraticCurveTo(0,-11+by,-11,-17+by);c.closePath();cb()};
+ if(k==='m_arm1'){// Marea: escamas aqua, olas que se mueven y conchas
+  P(()=>{const gr=c.createLinearGradient(0,-33+by,0,-12+by);gr.addColorStop(0,'#7ff0ff');gr.addColorStop(1,'#1a7fb0');c.fillStyle=gr;c.fill();c.save();c.clip();
+   c.fillStyle='rgba(255,255,255,.18)';for(let y=-32;y<-14;y+=4)for(let x=-12+(y%8?2:0);x<12;x+=4){c.beginPath();c.arc(x,y+by,2,0,Math.PI);c.fill()}
+   c.strokeStyle='rgba(232,251,255,.9)';c.lineWidth=1.3;c.beginPath();for(let x=-12;x<=12;x++)c.lineTo(x,-22+by+Math.sin(x*.6+t*4)*1.5);c.stroke();c.restore();c.strokeStyle='#0d4a6a';c.lineWidth=1.2;c.stroke()});
+  c.fillStyle='#f6e6c8';c.beginPath();c.arc(0,-27+by,3.2,Math.PI,0);c.closePath();c.fill();c.strokeStyle='#c9a77a';c.lineWidth=.8;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(0,-27+by);c.lineTo(i*1.4,-30+by);c.stroke()}
+  c.fillStyle='#0d4a6a';c.fillRect(-11,-16+by,22,2.6);c.fillStyle='#7ff0ff';c.fillRect(-2,-16.4+by,4,3.4);return true}
+ if(k==='m_arm2'){// Kraken: carmesí oscuro, tentáculos con ventosas y un ojo dorado
+  P(()=>{const gr=c.createLinearGradient(-12,-33+by,12,-12+by);gr.addColorStop(0,'#8a1030');gr.addColorStop(1,'#3a0414');c.fillStyle=gr;c.fill();c.save();c.clip();
+   c.strokeStyle='#d8405e';c.lineWidth=2.4;for(const s of[-1,1]){c.beginPath();c.moveTo(s*2,-30+by);c.bezierCurveTo(s*14,-24+by+Math.sin(t*3)*1.5,s*1,-18+by,s*9,-12+by);c.stroke();c.fillStyle='#ffc2cf';for(let i=0;i<3;i++){c.beginPath();c.arc(s*(5+i*1.2),-25+by+i*4,.9,0,7);c.fill()}}c.restore();c.strokeStyle='#22020a';c.lineWidth=1.2;c.stroke()});
+  c.fillStyle='#ffd23a';c.beginPath();c.ellipse(0,-26+by,3.4,2.6,0,0,7);c.fill();c.fillStyle='#1a0008';c.fillRect(-.7,-28.2+by,1.4,4.4);
+  c.fillStyle='#22020a';c.fillRect(-11,-16+by,22,2.6);c.fillStyle='#d8405e';c.fillRect(-2,-16.4+by,4,3.4);return true}
+ if(k==='m_arm3'){// Leviatán: placas de ballena azul profundo con filo dorado y núcleo que late
+  P(()=>{const gr=c.createLinearGradient(0,-33+by,0,-12+by);gr.addColorStop(0,'#2a8ad8');gr.addColorStop(1,'#0a2a4a');c.fillStyle=gr;c.fill();c.save();c.clip();
+   for(let i=0;i<5;i++){const y=-32+i*4.2+by;c.fillStyle=i%2?'#14507e':'#1d6a9a';c.beginPath();c.moveTo(-13,y);c.quadraticCurveTo(0,y+4,13,y);c.lineTo(13,y+4);c.quadraticCurveTo(0,y+8,-13,y+4);c.fill();c.strokeStyle='#ffc94d';c.lineWidth=.7;c.beginPath();c.moveTo(-13,y);c.quadraticCurveTo(0,y+4,13,y);c.stroke()}c.restore();c.strokeStyle='#ffc94d';c.lineWidth=1.3;c.stroke()});
+  const p=.5+.5*Math.sin(t*4);c.save();c.shadowColor='#7fe7ff';c.shadowBlur=6+6*p;c.fillStyle='rgba(160,240,255,'+(.7+.3*p)+')';c.beginPath();c.arc(0,-25+by,2.8+p*.6,0,7);c.fill();c.restore();
+  c.fillStyle='#ffc94d';c.fillRect(-11,-16+by,22,2.6);c.fillStyle='#0a2a4a';c.fillRect(-2,-16.4+by,4,3.4);return true}
+ return false}
+function xaOver(c,k,t,by){// detalles encima del peto normal para las armaduras nuevas
+ if(k==='pv_peto'){c.fillStyle='#120c1e';for(const[x,y]of[[-6,-28],[6,-28],[0,-21]]){c.beginPath();c.arc(x,y+by,2.2,0,7);c.fill();c.fillStyle='rgba(200,180,255,.8)';c.beginPath();c.arc(x-.7,y-.7+by,.7,0,7);c.fill();c.fillStyle='#120c1e'}}
+ else if(k==='pa_eco'){c.strokeStyle='rgba(232,255,246,'+(.5+.4*Math.sin(t*5))+')';c.lineWidth=1;for(const r of[3,6]){c.beginPath();c.arc(0,-25+by,r,-.9,.9);c.stroke();c.beginPath();c.arc(0,-25+by,r,Math.PI-.9,Math.PI+.9);c.stroke()}}
+ else if(k==='pa_cuar'){c.fillStyle='#2f8a3a';c.fillRect(-1.2,-30+by,2.4,8);c.fillRect(-4,-27+by,8,2.4);c.fillStyle='#ffd23a';c.fillRect(-11,-19+by,22,1.6);c.fillStyle='#1a1a1a';for(let x=-10;x<11;x+=4)c.fillRect(x,-19+by,2,1.6)}
+ else if(k==='pa_coral'){c.strokeStyle='#ffe0e8';c.lineWidth=1.4;for(const s of[-1,1]){c.beginPath();c.moveTo(s*3,-14+by);c.lineTo(s*6,-24+by);c.lineTo(s*9,-28+by);c.moveTo(s*6,-24+by);c.lineTo(s*3,-29+by);c.stroke()}}
+ else if(k==='pa_celeste'){c.fillStyle='rgba(255,255,255,'+(.6+.3*Math.sin(t*3))+')';c.beginPath();c.moveTo(0,-31+by);c.lineTo(3,-25+by);c.lineTo(0,-18+by);c.lineTo(-3,-25+by);c.closePath();c.fill()}}
+{const _dab=drawArmorBody;drawArmorBody=function(c,L,t,dir,by,fem){const k=L&&L.ar;if(k==='m_arm1'||k==='m_arm2'||k==='m_arm3'){c.save();try{xaBody(c,k,t||0,by)}catch(_){}c.restore();return}
+ const r=_dab.apply(this,arguments);if(k&&XAICON.has(k)){c.save();try{xaOver(c,k,t||0,by)}catch(_){}c.restore()}return r}}
+{const _dat=drawArmorTop;drawArmorTop=function(c,L,t,dir,by,hy){const r=_dat.apply(this,arguments);try{c.save();t=t||0;const k=L&&L.ar;
+ // hombreras propias del mar
+ if(k==='m_arm1'){for(const s of[-1,1]){c.fillStyle='#f6e6c8';c.beginPath();c.arc(s*11,-31+by,6,Math.PI,0);c.closePath();c.fill();c.strokeStyle='#c9a77a';c.lineWidth=.8;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(s*11,-31+by);c.lineTo(s*11+i*2.2,-36.5+by);c.stroke()}}}
+ else if(k==='m_arm2'){c.strokeStyle='#8a1030';c.lineWidth=3;c.lineCap='round';for(const s of[-1,1]){c.beginPath();c.moveTo(s*10,-32+by);c.quadraticCurveTo(s*18,-38+by+Math.sin(t*4+s)*2,s*16,-28+by);c.stroke()}}
+ else if(k==='m_arm3'){for(const s of[-1,1]){c.fillStyle='#14507e';c.beginPath();c.moveTo(s*7,-33+by);c.lineTo(s*19,-39+by);c.lineTo(s*15,-29+by);c.closePath();c.fill();c.strokeStyle='#ffc94d';c.lineWidth=1;c.stroke()}}
+ // casco, botas y escudo nuevos
+ if(L.hd==='pv_casco'){c.fillStyle='#8fe06a';for(const s of[-1,1]){c.beginPath();c.ellipse(s*9,hy-15,2.6,6,s*.7,0,7);c.fill()}}
+ if(L.hd==='c_cascomagma'){c.fillStyle='#ffd23a';c.shadowColor='#ff6a2a';c.shadowBlur=6;c.beginPath();c.moveTo(-9,hy-12);c.lineTo(-6,hy-22);c.lineTo(-3,hy-13);c.moveTo(3,hy-13);c.lineTo(6,hy-22);c.lineTo(9,hy-12);c.fill();c.shadowBlur=0}
+ if(L.bt==='pv_botas'){c.strokeStyle='#ffc94d';c.lineWidth=1;c.beginPath();c.moveTo(-8,-3);c.lineTo(-1,-4);c.moveTo(2,-3);c.lineTo(9,-4);c.stroke()}
+ if(L.bt==='c_botasyeti'){c.fillStyle='#ffffff';for(const x of[-4.5,5.5]){c.beginPath();c.arc(x-2,-6,3,0,7);c.arc(x+2,-6,3,0,7);c.fill()}}
+ if(L.sh==='pv_escudo'){const sx=-dir*15;c.fillStyle='#9fe6ff';c.beginPath();c.moveTo(sx-7,-33+by);c.lineTo(sx+7,-33+by);c.lineTo(sx+7,-22+by);c.quadraticCurveTo(sx,-13+by,sx-7,-22+by);c.closePath();c.fill();c.strokeStyle='#4aa8d8';c.lineWidth=1.5;c.stroke();c.strokeStyle='#ffffff';c.lineWidth=1;for(let i=0;i<3;i++){const a=i*Math.PI/3;c.beginPath();c.moveTo(sx+Math.cos(a)*4,-25+by+Math.sin(a)*4);c.lineTo(sx-Math.cos(a)*4,-25+by-Math.sin(a)*4);c.stroke()}}
+ c.restore()}catch(_){try{c.restore()}catch(__){}}return r}}
+// ---------- guía ----------
+{const _geX=guideExtra;guideExtra=function(tab,R,lootN){let h=_geX(tab,R,lootN);try{if(tab==='inicio'||tab==='armas'){
+ h+=R('🪜','Escalera de farmeo','Cada lugar tiene su zona de farmeo y sus materiales, y con ellos te armas para el siguiente: Ciudad → 🌀 Portal del Vacío → 🚌 Pueblo Esperanza → 🌊 Mar. Lo mejor de cada etapa pide materiales de ese lugar, no solo monedas.');
+ h+=R('🏕️','Campamentos','En el Portal del Vacío (uno por mundo) y en el Mar (Faro y Cementerio de Barcos). Los monstruos sueltan el material de su mundo; botín completo 6 veces al día.');
+ h+=R('🌀','Set del Portal (5 piezas)','Casco de savia (Bosque, nivel 16), Botas de arena negra (Desierto, 24), Escudo de ventisca (Pueblo Helado, 32) y Peto de perla negra (Isla Pirata, 40) se forjan en la forja de cada mundo. La 5.ª pieza es cualquier arma del Portal. Bonus: 2 piezas +4% vida · 3 +4% daño · 4 +5% vida · 5 +6% daño.');
+ h+=R('🛡️','Armaduras de Pueblo Esperanza','Armadura resonante (Tomás, nivel 50), Traje de cuarentena (Laboratorio, 55), Armadura de coral (barquero, 58) y Armadura celeste (Almacén minero, 66): se forjan junto al arma de ese lugar.');
+ h+=R('🧱','Equipo con materiales','Bastón del trueno, Martillo del Rey, Lanza relámpago, armas de clase de nivel 50, equipo de leyenda (Ocaso, Eclipse, Fin del Mundo) y todo el Puerto piden materiales del lugar además de monedas. Si ya lo tenías, es tuyo.');
+ h+=R('💍','Anillos con botín','En la forja de anillos también usas el botín del Hospital, la Zona infectada, el Volcán, el Glaciar y Turno de noche.')}}catch(_){}return h}}
+setTimeout(()=>{try{NEWS.unshift(['2026-12-05','🪜 Escalera de farmeo',['Campamentos para farmear en los 5 mundos del Portal y en el Mar.','🌀 Set del Portal: 4 piezas + arma del Portal, con bonus por set.','Armaduras propias de Pueblo Esperanza, Casco de magma y Botas del Rey Yeti.','Lo mejor de cada etapa pide materiales del lugar (si ya lo tenías, es tuyo).','Nuevos anillos con botín del Hospital, Volcán, Glaciar y Turno de noche.','La Perla negra del mar ahora se llama Perla abisal.']])}catch(_){}},30);
