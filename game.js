@@ -3768,13 +3768,13 @@ const GZ={
  cueva:{n:'🦇 Cueva profunda',floor:['#2a2238','#30283f'],wall:'#120c1a',light:'190,170,255',dark:.88,
   nodes:[['cuarzo',110,190],['hongo',260,240],['cuarzo',440,170],['hongo',140,420],['diamante',300,360],['cuarzo',450,460],['hongo',380,620],['cuarzo',150,640],['diamante',300,760],['hongo',470,760]]}};
 // tipo: [nombre, golpes, herramienta, nivel mínimo, minutos para volver, botín]
-const NODE={arbol:['Árbol',4,'h',1,4,[['madera',3,5],['resina',0,1]]],roble:['Roble',6,'h',2,6,[['roble',2,3],['resina',1,2]]],arbusto:['Arbusto',1,'h',1,3,[['flor',1,2],['baya',1,3]]],
+const NODE={arbol:['Árbol',4,'h',1,4,[['madera',3,5],['resina',0,1]]],roble:['Roble',6,'h',2,6,[['roble',2,3],['resina',1,2]]],arbusto:['Arbusto',1,'h',1,3,[['flor',1,2],['baya',1,3],['maiz',0,2],['tomate',0,2],['fresa',0,2],['calabaza',0,1]]],
  roca:['Roca',4,'p',1,4,[['piedra',3,5],['carbon',0,1]]],carbon:['Veta de carbón',4,'p',1,5,[['carbon',2,4]]],hierro:['Veta de hierro',5,'p',1,6,[['hierro',2,3]]],oro:['Veta de oro',6,'p',2,10,[['oro',1,2]]],
  cuarzo:['Cristal de cuarzo',6,'p',3,12,[['cuarzo',1,2]]],diamante:['Veta de diamante',9,'p',4,25,[['diamante',1,1]]],hongo:['Hongos brillantes',1,'h',1,5,[['hongo',1,3]]]};
 const gKey=(z,i)=>'oc_gn_'+uid+'_'+z+'_'+i;
 const gReady=(z,i)=>{let t=0;try{t=+localStorage.getItem(gKey(z,i))||0}catch(e){}return Date.now()>=t};
 function openGather(){const tH=tl('h'),tP=tl('p'),lv=rp().lvl;
- const DESC={bosque:'madera, roble, flores, bayas, ámbar y madera ancestral',mina:'piedra, carbón, hierro, oro, plata y obsidiana',cueva:'cuarzo, diamantes, hongos, amatista y mithril'};
+ const DESC={bosque:'madera, roble, flores, bayas, maíz, tomate, fresa, calabaza, ámbar y madera ancestral',mina:'piedra, carbón, hierro, oro, plata y obsidiana',cueva:'cuarzo, diamantes, hongos, amatista y mithril'};
  open('<span class="tag">⛏️ RECOLECCIÓN</span><h2 style="margin-top:8px">Bosque, mina y cueva</h2><p class="soft">Junta materiales para craftear armas, armaduras y pociones en el Taller. Lo que talas o minas vuelve a salir en unos minutos. Los pisos de abajo tienen materiales mejores… y monstruos más duros.</p>'
  +'<div class="rk"><div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span>🪓</span><span>Hacha '+TLV[tH-1][0].toLowerCase()+'</span></div><div class="rrow" style="grid-template-columns:auto minmax(0,1fr)"><span>⛏️</span><span>Pico '+TLV[tP-1][0].toLowerCase()+'</span></div></div>'
  +['bosque','mina','cueva'].map(b=>'<div class="lbl" style="margin-top:10px">'+GZ[b].n+' · <span class="soft" style="font-weight:600">'+DESC[b]+'</span></div>'+gFloors(b).map(([k,z])=>{const lock=lv<(z.lvl||1);return '<button class="btn'+(z.fl>1?' alt':'')+'" data-z="'+k+'" style="width:100%;margin-top:6px'+(lock?';opacity:.55':'')+'">'+(lock?'🔒 ':'')+'Piso '+(z.fl||1)+(z.fl>1?' · '+z.sub:'')+(lock?' · nivel '+z.lvl:'')+(z.en&&!lock?' · ⚠️ '+z.warn:'')+'</button>'}).join('')).join('')
@@ -15375,3 +15375,7 @@ function g3Extra(d,list){const c=compCur(),q=d&&d.cp;if(c&&q&&!(d.D&&d.D.duel))l
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-mw]');if(!t)return;e.stopPropagation();e.preventDefault();const k=t.dataset.mw,w=whereTxt(k,3);toast('📍 '+((LOOT[k]||[k])[0])+': '+(w||'búscalo en la Guía → Materiales'))},true);
 {const _geMw=guideExtra;guideExtra=function(tab,R,lootN){let h=_geMw(tab,R,lootN);try{if(tab==='materiales'||tab==='inicio')h+=R('📍','¿Dónde se consigue?','En la Armería, el Taller, las forjas de cada lugar y los anillos, cada material que te falta sale en rojo con un 📍. Tócalo y te dice dónde se consigue.')}catch(_){}return h}}
 setTimeout(()=>{try{NEWS.unshift(['2026-12-06','📍 Materiales con su lugar',['En la Armería, el Taller, las forjas y los anillos: toca el 📍 de un material que te falta y te dice dónde se consigue.']])}catch(_){}},30);
+
+/* ===================== v293: 🌽 los cultivos salen en los arbustos del Bosque (ya no hay huerto) ===================== */
+setTimeout(()=>{try{NEWS.unshift(['2026-12-06','🌽 Maíz, tomate, fresa y calabaza en el Bosque',['Como ya no hay huerto, ahora salen de los arbustos del 🌲 Bosque (Más → Recolectar). Así puedes cocinar en 🍳 Cocina y seguir la historia de La Estrella Robada.']])}catch(_){}},35);
+{const _geCr=guideExtra;guideExtra=function(tab,R,lootN){let h=_geCr(tab,R,lootN);try{if(tab==='materiales'||tab==='inicio')h+=R('🌽','Maíz, tomate, fresa y calabaza','Salen de los arbustos del 🌲 Bosque (Más → Recolectar), junto con flores y bayas. Con ellos y lo que pescas cocinas en 🍳 Cocina.')}catch(_){}return h}}
