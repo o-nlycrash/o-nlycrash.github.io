@@ -15379,3 +15379,27 @@ setTimeout(()=>{try{NEWS.unshift(['2026-12-06','📍 Materiales con su lugar',['
 /* ===================== v293: 🌽 los cultivos salen en los arbustos del Bosque (ya no hay huerto) ===================== */
 setTimeout(()=>{try{NEWS.unshift(['2026-12-06','🌽 Maíz, tomate, fresa y calabaza en el Bosque',['Como ya no hay huerto, ahora salen de los arbustos del 🌲 Bosque (Más → Recolectar). Así puedes cocinar en 🍳 Cocina y seguir la historia de La Estrella Robada.']])}catch(_){}},35);
 {const _geCr=guideExtra;guideExtra=function(tab,R,lootN){let h=_geCr(tab,R,lootN);try{if(tab==='materiales'||tab==='inicio')h+=R('🌽','Maíz, tomate, fresa y calabaza','Salen de los arbustos del 🌲 Bosque (Más → Recolectar), junto con flores y bayas. Con ellos y lo que pescas cocinas en 🍳 Cocina.')}catch(_){}return h}}
+
+/* ===================== v294: 🐾 la mascota que te sigue, con modelo 3D propio (ya no dibujo plano) ===================== */
+function pet3Model(k){const T=T3,g=new T.Group(),b=new T.Group();g.add(b);const K=g3Kit(b),W=[];
+ const wing=(c,x,y,z,sx,sy,sz,rz)=>{const p=new T.Group();p.userData.anim=1;p.position.set(x,y,z);b.add(p);const m=g3Mesh(new T.SphereGeometry(.5,14,10),g3Mats().TM(c),0,0,0,.03,p);m.scale.set(sx,sy,sz);m.position.x=Math.sign(x)*sx*.45;p.rotation.z=rz||0;W.push(p);return p};
+ const quad=(o)=>{const c=o.c,c2=o.c2||c;K.cp(.2*o.s,.42*o.s,c,0,.42*o.s,0,.04,[Math.PI/2,0,0]);for(const sx of[-1,1])for(const sz of[-1,1])K.cy(.06*o.s,.055*o.s,.32*o.s,c2,.12*o.s*sx,.16*o.s,.2*o.s*sz,.03);
+  K.cp(.09*o.s,.18*o.s,c,0,.62*o.s,.28*o.s,.03,[-.6,0,0]);K.sp(.17*o.s,c,0,.78*o.s,.42*o.s,0,.04);for(const s of[-1,1])K.eye(.08*o.s*s,.82*o.s,.55*o.s,.035*o.s);return o.s};
+ if(k==='conejo'){K.sp(.26,'#f4f0ea',0,.3,0,[1,.9,1.15],.04);K.sp(.2,'#f4f0ea',0,.58,.2,0,.04);for(const s of[-1,1]){K.cp(.06,.28,'#f4f0ea',.08*s,.92,.15,.03,[-.2,0,.12*s]);K.cp(.03,.22,'#ffb3c6',.08*s,.92,.19,0,[-.2,0,.12*s]);K.eye(.08*s,.62,.37,.035)}K.sp(.035,'#ff8aa8',0,.55,.4,0,0);K.sp(.09,'#ffffff',0,.3,-.3,0,.03)}
+ else if(k==='zorro'||k==='lobo'){const lo=k==='lobo',c=lo?'#8f97a8':'#ff8a3a',s=lo?1.25:1;quad({c,c2:lo?'#6a7180':'#3a2a22',s});K.cn(.08*s,.18*s,lo?'#d8dce4':'#fff3e6',0,.74*s,.6*s,.02,[Math.PI/2,0,0]);K.sp(.03*s,'#1a1024',0,.74*s,.7*s,0,0);
+  for(const x of[-1,1])K.cn(.07*s,.16*s,c,.09*s*x,.97*s,.4*s,.03);K.tb([[0,.45*s,-.35*s],[0,.55*s,-.55*s],[0,.48*s,-.75*s]],.07*s,c);K.sp(.08*s,lo?'#d8dce4':'#ffffff',0,.48*s,-.78*s,0,.02)}
+ else if(k==='unicornio'){quad({c:'#f7f4ff',c2:'#e6e0f5',s:1.15});K.cn(.055,.38,'!#ffd34d',0,1.16,.58,0,[.55,0,0]);[['#8fd0ff',.0],['#ffb3e6',.1],['#b8a6ff',.2]].forEach(([c,o],i)=>K.sp(.07,c,0,.95-i*.1,.38-o,0,.02));
+  K.tb([[0,.5,-.45],[0,.45,-.65],[0,.3,-.75]],.06,'#ffb3e6');K.sp(.05,'#ffb3c6',0,.84,.66,0,0)}
+ else if(k==='dragoncito'){quad({c:'#5fd07a',c2:'#3fa05a',s:1.1});for(const x of[-1,1])K.cn(.04,.14,'#f4f0ea',.08*x,1.0,.4,.02,[-.4,0,0]);K.tb([[0,.45,-.4],[0,.42,-.65],[0,.55,-.85]],.06,'#5fd07a');K.cn(.06,.12,'#ff7a3a',0,.6,-.9,0);wing('#8fe0a0',.18,.62,0,.6,.06,.4,.4);wing('#8fe0a0',-.18,.62,0,.6,.06,.4,-.4)}
+ else if(k==='mariposa'){K.cp(.04,.24,'#3a2b4d',0,.7,0,.02,[Math.PI/2,0,0]);K.sp(.06,'#3a2b4d',0,.72,.16,0,0);for(const x of[-1,1]){K.tb([[.02*x,.76,.18],[.06*x,.88,.24]],.008,'#3a2b4d');wing('#ff9bd2',.04*x,.72,.04,.42,.03,.36,.3*x);wing('#7fb4ff',.04*x,.66,-.08,.3,.03,.24,.2*x)}}
+ else if(k==='perico'||k==='buho'||k==='fenix'){const bu=k==='buho',fe=k==='fenix',c=bu?'#8a6a4a':fe?'#ff6a2a':'#3fc06a',c2=bu?'#e8d0a8':fe?'#ffd34d':'#ff4a4a';
+  K.sp(.22,c,0,.62,0,[1,1.15,1],.04);K.sp(.15,bu?c:c2,0,.92,.06,0,.04);if(bu){K.sp(.14,c2,0,.6,.14,[1,1.1,.6],0);for(const x of[-1,1]){K.sp(.07,'#ffffff',.07*x,.94,.18,0,0);K.sp(.045,'!#ffd34d',.07*x,.94,.22,0,0);K.sp(.025,'#1a1024',.07*x,.94,.25,0,0);K.cn(.04,.1,c,.1*x,1.08,0,.02)}}
+  else for(const x of[-1,1])K.eye(.07*x,.95,.17,.035);K.cn(.04,.1,'#ffc94d',0,.88,.22,0,[Math.PI/2,0,0]);
+  if(fe){for(let i=0;i<3;i++)K.cn(.06,.4,['!#ffd34d','!#ff8a3a','!#ff4a2a'][i],(i-1)*.08,.5,-.35,0,[-1.1,0,(i-1)*.2]);K.cn(.05,.16,'!#ffd34d',0,1.12,0,0)}else K.cn(.08,.3,bu?c:'#2a8a4a',0,.45,-.25,.02,[-1,0,0]);
+  for(const x of[-1,1])K.cy(.02,.02,.18,'#c98b3a',.06*x,.33,0,0);wing(fe?'#ff8a3a':c,.2,.68,-.02,.36,.06,.3,.6);wing(fe?'#ff8a3a':c,-.2,.68,-.02,.36,.06,.3,-.6)}
+ g3Bake(b);return {g,b,W,fly:/^(mariposa|perico|buho|fenix|dragoncito)$/.test(k)}}
+function pet3Frame(d){const c=compCur(),q=d&&d.cp;G3.pet=G3.pet||{};for(const k in G3.pet)G3.pet[k].g.visible=false;if(!c||!q||(d.D&&d.D.duel))return;const k=c[0];let o=G3.pet[k];if(!o){o=G3.pet[k]=pet3Model(k);G3.S.add(o.g)}
+ const t=d.t;o.g.visible=true;const dx=q.x-(o.lx??q.x),dy=q.y-(o.ly??q.y),mv=Math.hypot(dx,dy)>.4;o.lx=q.x;o.ly=q.y;if(mv)o.f=Math.atan2(dx,dy);else if(o.f==null)o.f=0;
+ o.g.position.set(g3X(q.x),0,g3Z(q.y));o.g.rotation.y+=(((o.f-o.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*.2;o.g.scale.setScalar(1.4);
+ o.b.position.y=o.fly?.55+Math.sin(t*3)*.08:(mv?Math.abs(Math.sin(t*12))*.06:0);const fl=Math.sin(t*(o.fly?16:3));o.W.forEach(w=>{const s=Math.sign(w.position.x)||1;w.rotation.z=s*(.3+fl*.5)})}
+g3Extra=function(d,list){try{if(G3&&T3)pet3Frame(d)}catch(e){console.error('mascota 3D',e)}};
