@@ -6935,6 +6935,7 @@ function nsGet(){if(Date.now()-NSC.t>1000){NSC.t=Date.now();try{NSC.v=nextStep()
 let RB={u:'',b:0,c:0};
 async function rbLoad(){if(!uid)return RB;try{const u=uid,d=await getDoc(doc(db,'compradores',u));if(u!==uid)return RB;const v=d.exists()?d.data():null;RB={u,b:v?1:0,c:v?(v.c|0):0};rbTit()}catch(e){}return RB}
 // quien no pagó de verdad no puede llevar puesto el título 💎 Benefactor (p. ej. si solo recibió un regalo del creador)
+try{if(/[?&]dbg=1/.test(location.search)&&location.pathname.includes('/prueba/'))window.__rb=()=>({RB,tit:S.tit,registered,uid:!!uid,me:isMe(),pause:typeof SESPAUSE!=='undefined'?SESPAUSE:'?',dirty})}catch(_){}
 function rbTit(){try{if(registered&&uid&&RB.u===uid&&!RB.b&&S.tit==='benef'&&!isMe()){S.tit='';scheduleSave();try{livePublish(true)}catch(_){}}}catch(_){}}
 const isBuyer=()=>!isMe()&&RB.u===uid&&RB.b===1;
 ACH.push(['benef','Benefactor de la ciudad','Apoya a la ciudad con cualquier compra o aporte con dinero real',s=>isBuyer(),'💎 Benefactor']);
