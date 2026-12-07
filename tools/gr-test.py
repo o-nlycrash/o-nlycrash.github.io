@@ -29,6 +29,12 @@ elif op == "compra":
     print("COMPRA SIMULADA (compradores) para", nick)
 elif op == "tit":
     call(B + "/players/" + uid + "?updateMask.fieldPaths=tit", {"fields": {"tit": {"stringValue": "benef"}}}, "PATCH"); print("TÍTULO benef PUESTO a", nick)
+elif op == "borrarcompras":
+    rows = call(B + ":runQuery", {"structuredQuery": {"from": [{"collectionId": "comprasMon"}], "where": {"fieldFilter": {"field": {"fieldPath": "u"}, "op": "EQUAL", "value": {"stringValue": uid}}}}})
+    for r in rows:
+        d = r.get("document")
+        if d: call("https://firestore.googleapis.com/v1/" + d["name"], method="DELETE"); print("BORRADO registro de prueba", d["name"].split("/")[-1])
+    call(B + "/compradores/" + uid, method="DELETE"); call(B + "/gracias/" + uid, method="DELETE")
 elif op == "limpiar":
     call(B + "/compradores/" + uid, method="DELETE"); call(B + "/gracias/" + uid, method="DELETE"); print("LIMPIO", nick)
 g = call(B + "/gracias?pageSize=100").get("documents", [])

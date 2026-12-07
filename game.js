@@ -361,7 +361,7 @@ let dirty=false;
 let SV=null,saveFails=0,saveRep=0;
 function svSet(v){try{if(v&&v.rpg!==undefined)Object.keys(v).forEach(k=>{if(k!=='updated'&&k!=='created')LSJ[k]=JSON.stringify(v[k])})}catch(_){}SV={fresh:v.rpg===undefined&&(v.fresh!==undefined?!!v.fresh:true),coins:v.coins|0,paidSeen:v.paidSeen||0,cearn:v.cearn||0,cov:v.cov||0,crew:v.crew||0,cday:v.cday||0,pts:v.pts||0,bl:Array.isArray(v.bichos)?v.bichos.length:(SV&&SV.bl!=null?SV.bl:null),nets:v.nets!=null?v.nets|0:(SV&&SV.nets!=null?SV.nets:null)}}
 const gapNeeded=()=>Math.max(0,(S.pts>prevPts?12000:4500)-(Date.now()-lastWrite));
-function buildD(){return {look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,crew:S.crew||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(S.tit?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),...(pgOut()?{pg:pgOut()}:{}),}}
+function buildD(){return {look:S.look,coins:S.coins,pts:S.pts,best:S.best,owned:S.owned,stats:S.stats,energy:S.energy,eday:S.eday,furn:S.furn,...(S.pet?{pet:S.pet}:{}),fam:S.fam,rpg:rp(),loot:S.loot||{},cday:S.cday,cearn:S.cearn,cov:S.cov||0,crew:S.crew||0,paidSeen:S.paidSeen||0,job:S.job||'',jx:S.jx||{},pacc:S.pacc||[],bichos:S.bichos||[],buddy:S.buddy||'',nets:S.nets||0,dex:S.dex||[],...(S.plot?{plot:S.plot}:{}),...(S.st&&Object.keys(S.st).length?{st:S.st}:{}),...(typeof S.tit==='string'?{tit:S.tit}:{}),...(S.veh&&S.veh.length?{veh:S.veh,vh:S.vh||''}:{}),...(S.rd&&Object.keys(S.rd).length?{rd:S.rd}:{}),...(S.pxp?{pxp:S.pxp}:{}),...(S.pcl&&S.pcl.length?{pcl:S.pcl}:{}),...(S.cp&&S.cp.length?{cp:S.cp}:{}),...(S.cpo||S.cpo0?{cpo:S.cpo||''}:{}),...(S.afk?{afk:S.afk}:{}),...(S.tr||S.tr0?{tr:S.tr||''}:{}),...(S.pvp?{pvp:S.pvp}:{}),...(pgOut()?{pg:pgOut()}:{}),}}
 // copia de seguridad en este aparato: si el juego se cierra o el celular lo mata antes de guardar, se recupera al volver a entrar
 let bakT=0;
 function backupNow(){if(!registered||!uid)return;try{dayRoll();localStorage.setItem('oc-pend-'+uid,JSON.stringify({t:Date.now(),d:buildD()}));bakT=Date.now()}catch(_){}}
@@ -638,7 +638,7 @@ async function buyPack(id,b){if(!isSaved()){toast('Primero guarda tu personaje c
 let paidUnsub=null;
 function watchPaid(){if(paidUnsub||!uid)return;paidUnsub=onSnapshot(doc(db,'players',uid),d=>{const v=d.data();if(!v)return;const paid=v.paid||0,seen=S.paidSeen||0;
  if(v.prem&&JSON.stringify(v.prem)!==JSON.stringify(S.prem||[])){const nw=(v.prem||[]).filter(k=>!(S.prem||[]).includes(k));S.prem=v.prem;if(nw.length){coin();setTimeout(coin,250);const nk=nw[0],nm=nk.startsWith('cp_')&&typeof CMP!=='undefined'&&CMP[nk.slice(3)]?CMP[nk.slice(3)].n:POW[nk]?POW[nk].n:TRAIL[nk]?TRAIL[nk][0]:WEAP[nk.slice(2)]&&nk.startsWith('w_')?WEAP[nk.slice(2)][0]:nk;toast('💎 ¡Ya tienes '+nm+'!'+(TRAIL[nk]?' Póntela en Tienda → Estelas':' Equípalo en la Armería'));buyThanks(nm);if(TRAIL[nk]){S.tr=nk;scheduleSave()}premSync();const q=rp();if(POW[nw[0]]&&(q.eq||[]).filter(x=>POW[x]).length<3&&!(q.eq||[]).includes(nw[0])){q.eq=(q.eq||[]).concat([nw[0]]);scheduleSave()}}}
- if(paid>seen){const add=paid-seen;S.paidSeen=paid;S.coins+=add;hud();coin();setTimeout(coin,250);toast('💎 ¡Llegaron tus '+add.toLocaleString('es-MX')+' monedas! Gracias por apoyar la ciudad');buyThanks(add.toLocaleString('es-MX')+' monedas');scheduleSave()}},()=>{})}
+ if(paid>seen){const add=paid-seen;S.paidSeen=paid;S.coins+=add;hud();coin();setTimeout(coin,250);toast('💎 ¡Llegaron tus '+add.toLocaleString('es-MX')+' monedas!');buyThanks(add.toLocaleString('es-MX')+' monedas');scheduleSave()}},()=>{})}
 async function checkPayments(){try{await httpsCallable(fns,'revisarPagos')({})}catch(e){}}
 function openTerms(){open('<h2>Términos de las monedas</h2><p class="soft">Las monedas de Ciudad OnlyCrash son virtuales: solo sirven dentro del juego, no son dinero, no se pueden cambiar por dinero ni pasar a otros jugadores.</p><p class="soft">El pago lo procesa Stripe de forma segura; el juego nunca ve los datos de tu tarjeta. Si cobramos algo por error o no te llegaron las monedas, escríbenos por mensaje a @o_nlycrash en TikTok o Instagram dentro de los 14 días y lo revisamos para reembolsarte. Si un pago se reembolsa, se quitan las monedas de ese paquete.</p><p class="soft">Si eres menor de edad necesitas permiso de tu mamá, papá o tutor para comprar.</p><button class="btn alt" id="t-back" style="width:100%">Volver a la tienda</button>');$('#t-back').onclick=()=>openShop('monedas')}
 
@@ -6931,12 +6931,18 @@ function nsGet(){if(Date.now()-NSC.t>1000){NSC.t=Date.now();try{NSC.v=nextStep()
 
 // ---------- v113: CARTEL DE AGRADECIMIENTO + TÍTULO 💎 BENEFACTOR ----------
 // Quien compra o apoya con dinero real sale en el cartel de la plaza y gana un título único.
-const isBuyer=()=>!isMe()&&((S.paidSeen|0)>0||(S.prem||[]).length>0);
+// v_gr: comprador real = el servidor lo marcó en compradores/{uid} al confirmar un pago de Stripe (los regalos del creador no cuentan)
+let RB={u:'',b:0,c:0};
+async function rbLoad(){if(!uid)return RB;try{const u=uid,d=await getDoc(doc(db,'compradores',u));if(u!==uid)return RB;const v=d.exists()?d.data():null;RB={u,b:v?1:0,c:v?(v.c|0):0};rbTit()}catch(e){}return RB}
+// quien no pagó de verdad no puede llevar puesto el título 💎 Benefactor (p. ej. si solo recibió un regalo del creador)
+try{if(/[?&]dbg=1/.test(location.search)&&location.pathname.includes('/prueba/'))window.__rb=()=>({RB,tit:S.tit,registered,uid:!!uid,me:isMe(),pause:typeof SESPAUSE!=='undefined'?SESPAUSE:'?',dirty})}catch(_){}
+function rbTit(){try{if(registered&&uid&&RB.u===uid&&!RB.b&&S.tit==='benef'&&!isMe()){S.tit='';scheduleSave();try{livePublish(true)}catch(_){}}}catch(_){}}
+const isBuyer=()=>!isMe()&&RB.u===uid&&RB.b===1;
 ACH.push(['benef','Benefactor de la ciudad','Apoya a la ciudad con cualquier compra o aporte con dinero real',s=>isBuyer(),'💎 Benefactor']);
 const GR={L:[],t:0};
 async function grLoad(force){if(!force&&Date.now()-GR.t<15*60000)return;GR.t=Date.now();try{const q=await getDocs(query(collection(db,'gracias'),orderBy('t','desc'),limit(60)));GR.L=[];q.forEach(d=>{if(!NORANK.includes(d.id))GR.L.push(d.data().n||'?')})}catch(e){}}
 let grSent=0;async function grMine(){if(grSent||!registered||!uid||!isBuyer()||!S.name)return;grSent=1;const lk='oc_gr_'+uid;try{if(localStorage.getItem(lk)===S.name)return}catch(e){}try{await setDoc(doc(db,'gracias',uid),{n:S.name,t:serverTimestamp()});try{localStorage.setItem(lk,S.name)}catch(e){}grLoad(1)}catch(e){grSent=e&&e.code==='permission-denied'?1:0}}
-setInterval(()=>{try{grMine();if(mode==='city')grLoad()}catch(e){}},20000);
+setInterval(()=>{try{if(uid&&RB.u!==uid)rbLoad();rbTit();grMine();if(mode==='city')grLoad()}catch(e){}},20000);setTimeout(()=>{try{rbLoad()}catch(e){}},3000);
 let GSP=null;function gsPos(){if(!GSP){let x=CX+500,y=CY+165;if(!okPos(x,y)){const p=freeNear(x,y,120);x=p[0];y=p[1]}GSP=[x,y]}return GSP}
 function grSignDraw(c){const[x,y]=gsPos();c.save();c.fillStyle='#4a3a2a';c.fillRect(x-4,y-70,8,70);c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+2,44,8,0,0,7);c.fill();
  c.fillStyle='#2a1f12';c.strokeStyle='#ffc94d';c.lineWidth=4;c.beginPath();c.roundRect(x-90,y-168,180,100,10);c.fill();c.stroke();
@@ -8913,7 +8919,7 @@ function npcFaceHtml(id,name,ic){const L=npcLook(id,name);if(!L)return '<div sty
 {const _vt=vnTalk;vnTalk=function(o){try{if(o&&(!o.L||!Object.keys(o.L).length)&&o.name){const L=npcLook(o.id,o.name);if(L)o=Object.assign({},o,{L})}}catch(_){}return _vt(o)}}
 
 // cada compra nueva sube al comprador al primer lugar del cartel (“🆕 Último”)
-{const _bt=buyThanks;buyThanks=function(what){_bt.apply(this,arguments);try{if(isMe()||!registered||!uid||!S.name)return;setTimeout(async()=>{try{await setDoc(doc(db,'gracias',uid),{n:S.name,t:serverTimestamp()});try{localStorage.setItem('oc_gr_'+uid,S.name)}catch(_){}grLoad(1)}catch(_){}},4000)}catch(_){}}}
+{const _bt=buyThanks;buyThanks=function(what){const A=arguments,me=this;if(isMe()||!uid)return _bt.apply(me,A);rbLoad().then(r=>{if(!r.b)return;_bt.apply(me,A);if(!registered||!S.name)return;setTimeout(async()=>{try{await setDoc(doc(db,'gracias',uid),{n:S.name,t:serverTimestamp()});try{localStorage.setItem('oc_gr_'+uid,S.name)}catch(_){}grLoad(1)}catch(_){}},4000)})}}
 
 /* ===== Mazmorras en GRUPO (hasta 4): el líder invita a varios, sala de espera y todos entran juntos ===== */
 const COOPMAX=4;
@@ -11866,8 +11872,8 @@ setTimeout(()=>NEWS.unshift(['2026-12-05','🎁 Cofre dorado y ✨ Bendición de
 {const _geS=guideExtra;guideExtra=function(tab,R,lootN){let h=_geS(tab,R,lootN);try{if(tab==='inicio'||tab==='monedas'||tab==='armas')h+=R('🎁','Cofre dorado del jefe','Desde nivel 10, al ganar una mazmorra con jefe te sale el botón para abrir su cofre dorado con monedas. Trae materiales de tu nivel, pociones y a veces un anillo.')+R('✨','Bendición del Vacío','Se compra en la Botica: 1 hora con +10% de daño y +25% de botín en mazmorras. El precio sube con tu nivel.')}catch(_){}return h}}
 // ---------- v245: bono de monedas: x2 en tu primera compra de monedas y oferta navideña +30% (20–26 dic). El servidor decide el bono real ----------
 function xmasOn(){const d=new Date(Date.now()-5*36e5);return d.getUTCMonth()===11&&d.getUTCDate()>=20&&d.getUTCDate()<=26}
-function packBonus(c){try{if(!(S.prem||[]).includes('bono1')&&!((S.paidSeen|0)>0))return[c,'🎁 Primera compra:'];if(xmasOn())return[Math.round(c*.3),'🎄 Navidad:']}catch(_){}return null}
-function bonusBanner(){try{if(!(S.prem||[]).includes('bono1')&&!((S.paidSeen|0)>0))return '<div class="rk" style="border:1px solid #5fe0b5;text-align:center"><b>🎁 ¡Tu primera compra de monedas vale DOBLE!</b><div class="soft" style="font-size:12.5px">Solo una vez por cuenta, en cualquier paquete.</div></div>';if(xmasOn())return '<div class="rk" style="border:1px solid #ff6b6b;text-align:center"><b>🎄 Oferta navideña: +30% de monedas</b><div class="soft" style="font-size:12.5px">Del 20 al 26 de diciembre en todos los paquetes.</div></div>'}catch(_){}return ''}
+function packBonus(c){try{if(!(S.prem||[]).includes('bono1')&&!(RB.u===uid&&RB.c>0))return[c,'🎁 Primera compra:'];if(xmasOn())return[Math.round(c*.3),'🎄 Navidad:']}catch(_){}return null}
+function bonusBanner(){try{if(!(S.prem||[]).includes('bono1')&&!(RB.u===uid&&RB.c>0))return '<div class="rk" style="border:1px solid #5fe0b5;text-align:center"><b>🎁 ¡Tu primera compra de monedas vale DOBLE!</b><div class="soft" style="font-size:12.5px">Solo una vez por cuenta, en cualquier paquete.</div></div>';if(xmasOn())return '<div class="rk" style="border:1px solid #ff6b6b;text-align:center"><b>🎄 Oferta navideña: +30% de monedas</b><div class="soft" style="font-size:12.5px">Del 20 al 26 de diciembre en todos los paquetes.</div></div>'}catch(_){}return ''}
 {const _geB=guideExtra;guideExtra=function(tab,R,lootN){let h=_geB(tab,R,lootN);try{if(tab==='monedas')h+=R('🎁','Bonos de monedas','Tu primera compra de monedas vale doble (una vez por cuenta). Del 20 al 26 de diciembre todos los paquetes traen +30%.')}catch(_){}return h}}
 
 // ======================= v246: CLASES (prueba) =======================
