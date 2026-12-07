@@ -6933,14 +6933,15 @@ function nsGet(){if(Date.now()-NSC.t>1000){NSC.t=Date.now();try{NSC.v=nextStep()
 // Quien compra o apoya con dinero real sale en el cartel de la plaza y gana un título único.
 // v_gr: comprador real = el servidor lo marcó en compradores/{uid} al confirmar un pago de Stripe (los regalos del creador no cuentan)
 let RB={u:'',b:0,c:0};
-async function rbLoad(){if(!uid)return RB;try{const u=uid,d=await getDoc(doc(db,'compradores',u));if(u!==uid)return RB;const v=d.exists()?d.data():null;RB={u,b:v?1:0,c:v?(v.c|0):0};
- if(!RB.b&&S.tit==='benef'){S.tit='';scheduleSave();try{livePublish(true)}catch(_){}}}catch(e){}return RB}
+async function rbLoad(){if(!uid)return RB;try{const u=uid,d=await getDoc(doc(db,'compradores',u));if(u!==uid)return RB;const v=d.exists()?d.data():null;RB={u,b:v?1:0,c:v?(v.c|0):0};rbTit()}catch(e){}return RB}
+// quien no pagó de verdad no puede llevar puesto el título 💎 Benefactor (p. ej. si solo recibió un regalo del creador)
+function rbTit(){try{if(registered&&uid&&RB.u===uid&&!RB.b&&S.tit==='benef'&&!isMe()){S.tit='';scheduleSave();try{livePublish(true)}catch(_){}}}catch(_){}}
 const isBuyer=()=>!isMe()&&RB.u===uid&&RB.b===1;
 ACH.push(['benef','Benefactor de la ciudad','Apoya a la ciudad con cualquier compra o aporte con dinero real',s=>isBuyer(),'💎 Benefactor']);
 const GR={L:[],t:0};
 async function grLoad(force){if(!force&&Date.now()-GR.t<15*60000)return;GR.t=Date.now();try{const q=await getDocs(query(collection(db,'gracias'),orderBy('t','desc'),limit(60)));GR.L=[];q.forEach(d=>{if(!NORANK.includes(d.id))GR.L.push(d.data().n||'?')})}catch(e){}}
 let grSent=0;async function grMine(){if(grSent||!registered||!uid||!isBuyer()||!S.name)return;grSent=1;const lk='oc_gr_'+uid;try{if(localStorage.getItem(lk)===S.name)return}catch(e){}try{await setDoc(doc(db,'gracias',uid),{n:S.name,t:serverTimestamp()});try{localStorage.setItem(lk,S.name)}catch(e){}grLoad(1)}catch(e){grSent=e&&e.code==='permission-denied'?1:0}}
-setInterval(()=>{try{if(uid&&RB.u!==uid)rbLoad();grMine();if(mode==='city')grLoad()}catch(e){}},20000);setTimeout(()=>{try{rbLoad()}catch(e){}},3000);
+setInterval(()=>{try{if(uid&&RB.u!==uid)rbLoad();rbTit();grMine();if(mode==='city')grLoad()}catch(e){}},20000);setTimeout(()=>{try{rbLoad()}catch(e){}},3000);
 let GSP=null;function gsPos(){if(!GSP){let x=CX+500,y=CY+165;if(!okPos(x,y)){const p=freeNear(x,y,120);x=p[0];y=p[1]}GSP=[x,y]}return GSP}
 function grSignDraw(c){const[x,y]=gsPos();c.save();c.fillStyle='#4a3a2a';c.fillRect(x-4,y-70,8,70);c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+2,44,8,0,0,7);c.fill();
  c.fillStyle='#2a1f12';c.strokeStyle='#ffc94d';c.lineWidth=4;c.beginPath();c.roundRect(x-90,y-168,180,100,10);c.fill();c.stroke();
