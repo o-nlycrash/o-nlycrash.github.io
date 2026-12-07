@@ -214,6 +214,11 @@ exports.revisarPagos = onCall(opts, async (req) => {
           tx.set(db.doc("muro/" + uid), { n: (pl.exists && pl.data().name) || "?", c: FieldValue.increment(P.muro), t: FieldValue.serverTimestamp() }, { merge: true });
         }
         tx.update(d.ref, { status: "paid", paidAt: FieldValue.serverTimestamp(), amount: s.amount_total, payment_intent: s.payment_intent || null, customer: s.customer || null });
+        // v_gr: solo un pago real de Stripe marca al comprador (los regalos del creador no cuentan) y lo pone en el cartel de agradecimiento
+        if (uid !== CREADOR) {
+          tx.set(db.doc("compradores/" + uid), { n: FieldValue.increment(1), c: FieldValue.increment((P.coins | 0) > 0 ? 1 : 0), t: FieldValue.serverTimestamp() }, { merge: true });
+          if (typeof P.nick === "string" && P.nick) tx.set(db.doc("gracias/" + uid), { n: P.nick.slice(0, 14), t: FieldValue.serverTimestamp() });
+        }
         const upd = {};
         if (items.length) upd.prem = FieldValue.arrayUnion(...items);
         if (c) upd.paid = FieldValue.increment(c);
