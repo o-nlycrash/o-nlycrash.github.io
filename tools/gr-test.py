@@ -27,6 +27,8 @@ if op == "regalo":
 elif op == "compra":
     call(B + "/compradores/" + uid, {"fields": {"n": {"integerValue": "1"}, "c": {"integerValue": "0"}, "t": {"timestampValue": now}}}, "PATCH")
     print("COMPRA SIMULADA (compradores) para", nick)
+elif op == "tit":
+    call(B + "/players/" + uid + "?updateMask.fieldPaths=tit", {"fields": {"tit": {"stringValue": "benef"}}}, "PATCH"); print("TÍTULO benef PUESTO a", nick)
 elif op == "limpiar":
     call(B + "/compradores/" + uid, method="DELETE"); call(B + "/gracias/" + uid, method="DELETE"); print("LIMPIO", nick)
 g = call(B + "/gracias?pageSize=100").get("documents", [])
