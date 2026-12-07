@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0e0f13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OnlyCrash AI">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="icon" href="/icon.svg">
+<title>ONLYCRASH AI</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div id="login" class="login hidden">
+  <form id="loginForm">
+    <div class="logo">⚡</div>
+    <h1>ONLYCRASH AI</h1>
+    <p>Tu asistente personal</p>
+    <input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+    <button>Entrar</button>
+    <div id="loginErr" class="err"></div>
+  </form>
+</div>
+
+<div id="app" class="app hidden">
+  <aside id="side" class="side">
+    <div class="side-head">
+      <span class="brand">⚡ ONLYCRASH AI</span>
+      <button class="icon only-mobile" data-act="closeSide" aria-label="Cerrar">✕</button>
+    </div>
+    <label class="lbl">Proyecto</label>
+    <div class="row">
+      <select id="projectSel"></select>
+      <button class="icon" data-act="newProject" title="Nuevo proyecto">＋</button>
+    </div>
+    <button class="primary wide" data-act="newChat">＋ Nueva conversación</button>
+    <div id="convList" class="conv-list"></div>
+    <nav class="side-nav">
+      <button data-panel="summaries">📋 Resúmenes</button>
+      <button data-panel="memory">🧠 Memoria</button>
+      <button data-panel="usage">💲 Gasto</button>
+      <button data-panel="logs">📜 Registro</button>
+      <button data-panel="settings">⚙️ Ajustes</button>
+    </nav>
+  </aside>
+  <div id="scrim" class="scrim" data-act="closeSide"></div>
+
+  <main class="main">
+    <header class="top">
+      <button class="icon only-mobile" data-act="openSide" aria-label="Menú">☰</button>
+      <div class="title" id="convTitle">ONLYCRASH AI</div>
+      <select id="modelSel" title="Modelo"></select>
+      <button id="spendBadge" class="badge" data-panel="usage">$0.00</button>
+    </header>
+
+    <section id="chat" class="chat">
+      <div id="empty" class="empty">
+        <div class="logo big">⚡</div>
+        <h2>¿Qué hacemos hoy?</h2>
+        <div class="chips">
+          <button data-prompt="Analiza Ciudad OnlyCrash y encuentra los errores más importantes. Dame una lista priorizada.">🐞 Busca errores en Ciudad OnlyCrash</button>
+          <button data-prompt="Investiga cómo implementar notificaciones push en una web app instalada en iPhone y dame un informe con pasos.">🔎 Investiga una funcionalidad</button>
+          <button data-prompt="Crea una hoja de cálculo XLSX para organizar mis gastos mensuales de suscripciones con fórmulas de totales.">📊 Crea una hoja de cálculo</button>
+          <button data-prompt="Ayúdame a organizar un proyecto nuevo: hazme un plan por etapas y guárdalo en la memoria.">🗂️ Organiza un proyecto</button>
+        </div>
+      </div>
+      <div id="msgs" class="msgs"></div>
+    </section>
+
+    <div id="status" class="status hidden"><span class="dot"></span><span id="statusText">Trabajando…</span><button data-act="stop">Detener</button></div>
+
+    <form id="composer" class="composer">
+      <div id="attachments" class="attachments"></div>
+      <div class="compose-row">
+        <label class="icon attach" title="Adjuntar archivo">📎<input id="fileInput" type="file" multiple hidden></label>
+        <textarea id="input" rows="1" placeholder="Escribe una instrucción…"></textarea>
+        <button id="sendBtn" class="send" aria-label="Enviar">➤</button>
+      </div>
+    </form>
+  </main>
+
+  <div id="panel" class="panel hidden">
+    <div class="panel-box">
+      <div class="panel-head"><h3 id="panelTitle"></h3><button class="icon" data-act="closePanel">✕</button></div>
+      <div id="panelBody" class="panel-body"></div>
+    </div>
+  </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

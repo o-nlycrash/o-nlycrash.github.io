@@ -1,0 +1,28 @@
+name = "onlycrash-ai"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# La interfaz web (carpeta public/) la sirve el mismo Worker.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# Base de datos D1. Pega aquí el ID que te da Cloudflare al crearla.
+[[d1_databases]]
+binding = "DB"
+database_name = "onlycrash-ai-db"
+database_id = "PEGA_AQUI_EL_ID_DE_D1"
+
+[vars]
+# Repositorio principal que el agente conoce desde el inicio.
+DEFAULT_REPO = "o-nlycrash/o-nlycrash.github.io"
+# URL de la API de Anthropic (solo se cambia para pruebas locales).
+ANTHROPIC_BASE_URL = "https://api.anthropic.com"
+
+# Secretos (se ponen en Cloudflare, nunca aquí):
+#   ANTHROPIC_API_KEY  -> ya existe
+#   APP_PASSWORD       -> contraseña para entrar a la app
+#   GITHUB_TOKEN       -> token de GitHub para que el agente trabaje en tus repos
