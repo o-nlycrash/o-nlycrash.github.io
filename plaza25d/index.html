@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1230">
 <title>Plaza 2.5D · prueba · Ciudad OnlyCrash</title>
 <style>
-  html,body{margin:0;height:100%;background:#0b1230;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  html,body{margin:0;height:100%;background:#0b1230;overflow:hidden;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   #c{position:fixed;inset:0;width:100%;height:100%;display:block}
   #hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(8px,env(safe-area-inset-top)) 10px 0;pointer-events:none;color:#fff;font-size:12px;text-shadow:0 1px 2px #000}
   #hud .pill{white-space:nowrap;background:rgba(8,12,34,.62);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:5px 9px;pointer-events:auto}
@@ -16,7 +16,7 @@
   #stick{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);display:none;pointer-events:none}
   #knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.4);border:2px solid rgba(255,255,255,.7)}
   #hint{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none;transition:opacity .6s}
-  button{font:inherit;color:#fff;background:transparent;border:0;padding:0}
+  button{touch-action:manipulation;font:inherit;color:#fff;background:transparent;border:0;padding:0}
   #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b1230;color:#cfe3ff;font-size:15px;z-index:9}
 </style>
 </head>
@@ -265,7 +265,11 @@ function endJoy(e){
 cv.addEventListener('pointerup',endJoy); cv.addEventListener('pointercancel',endJoy);
 function nextCam(){CAM=(CAM+1)%3; try{localStorage.setItem('plaza25d_cam',CAM)}catch(e){} resize();}
 $('cambtn').addEventListener('click',nextCam);
-function swingSword(){ if(!tr&&P.atk<=0) P.atk=.32; }
+const ATK=.44;
+function swingSword(){ if(!tr&&P.atk<=0) P.atk=ATK; }
+for(const ev of ['gesturestart','gesturechange','gestureend']) document.addEventListener(ev,e=>e.preventDefault());
+let lastTouchEnd=0; document.addEventListener('touchend',e=>{const n=Date.now(); if(n-lastTouchEnd<350) e.preventDefault(); lastTouchEnd=n;},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
 $('atkbtn').addEventListener('pointerdown',e=>{e.stopPropagation();swingSword()});
 $('atkbtn').addEventListener('click',e=>e.stopPropagation());
 $('wbtn').addEventListener('pointerdown',e=>{e.stopPropagation();nextWeapon()});
@@ -302,7 +306,12 @@ function blocked(x,y){
 
 /* ---------- actualización ---------- */
 let scene='city', tr=null, savePos=null, INS=null;
+function unstick(){
+  if(scene!=='city'||!blocked(P.x,P.y)) return;
+  for(let r=8;r<400;r+=8) for(let a=0;a<16;a++){ const x=P.x+Math.cos(a*Math.PI/8)*r, y=P.y+Math.sin(a*Math.PI/8)*r; if(!blocked(x,y)){P.x=x;P.y=y;return} }
+}
 function update(dt){
+  unstick();
   if(P.atk>0) P.atk=Math.max(0,P.atk-dt);
   if(tr){
     tr.t+=dt;
@@ -418,13 +427,18 @@ const WEAPONS=[['sword0','Espada oxidada',.80,1],['sword1','Espada de hierro',.8
   ['bow0','Arco corto',.50,.35],['bow1','Arco largo',.50,.35],['staff0','Bastón de cristal',.62,.45],['staff1','Bastón de mago',.62,.45],['dagger0','Daga de hierro',.80,1],['dagger1','Daga curva',.80,1]];
 let WI=0; try{WI=Math.min(WEAPONS.length-1,Math.max(0,parseInt(localStorage.getItem('plaza25d_arma'))||2))}catch(e){}
 function nextWeapon(){ WI=(WI+1)%WEAPONS.length; try{localStorage.setItem('plaza25d_arma',WI)}catch(e){} toast('🗡️ '+WEAPONS[WI][1],1400); }
-function drawSword(dir,hw,hh,swing){
+function drawSword(dir,hw,hh,swing,trail){
   const W=WEAPONS[WI], im=IMG['w_'+W[0]], sc=.5, sw=im.naturalWidth*sc, sh=im.naturalHeight*sc;
   let hx,hy,rot;
   if(dir==='d'){hx=hw*.40;hy=-hh*.36;rot=.22}
   else if(dir==='u'){hx=-hw*.42;hy=-hh*.36;rot=-.22}
   else {hx=hw*.16;hy=-hh*.38;rot=.55}
   rot=rot*W[3]+swing;
+  if(trail&&W[3]>=.8){ // estela del tajo
+    const L=sh*.95, r0=rot-trail[0]+trail[0]; ctx.save(); ctx.translate(hx,hy);
+    const a1=rot-Math.PI/2, a0=a1-(Math.min(1.8,.9+trail[2]*1.2));
+    for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(0,0,L*(.62+i*.14),a0,a1); ctx.strokeStyle='rgba(255,255,255,'+(.5-i*.14)+')'; ctx.lineWidth=7-i*2; ctx.lineCap='round'; ctx.stroke(); }
+    ctx.restore(); }
   ctx.save(); ctx.translate(hx,hy); ctx.rotate(rot); ctx.imageSmoothingEnabled=true;
   ctx.drawImage(im,-sw/2,-sh*W[2],sw,sh);
   ctx.restore();
@@ -436,14 +450,24 @@ function drawPlayer(now){
   const hs=IMG['walk_'+dir+fi], hh=132, hw=hh*hs.naturalWidth/hs.naturalHeight;
   const ph=P.t, bob=walking?-Math.abs(Math.sin(ph*Math.PI))*1.6:Math.sin((now-T0)/520)*.9;
   const sway=0;
-  let swing=0; if(P.atk>0){const u=1-P.atk/.32; swing=-1.3+u*2.9;}
+  let swing=0, strike=0, trail=null;
+  if(P.atk>0){
+    const t=ATK-P.atk, ease=u=>u*u*(3-2*u), W0=WEAPONS[WI], big=W0[3]>=.8;
+    let a; // ángulo del arma respecto a su posición de descanso
+    if(t<.12){ a=-.4-1.3*ease(t/.12); }                         // preparación: echa el arma atrás
+    else if(t<.26){ const u=(t-.12)/.14; a=-1.7+3.7*u*u; strike=Math.sin(u*Math.PI/2); trail=[-1.7+3.7*Math.max(0,u-.45)*Math.max(0,u-.45),a,u]; } // golpe rápido
+    else { a=2.0*(1-ease(Math.min(1,(t-.26)/.18))); strike=Math.max(0,1-(t-.26)/.12)*.6; }  // vuelve a su sitio
+    swing=big?a:a*.22;
+    if(!big) strike*=1.6;
+  }
   ctx.globalAlpha=tr&&tr.kind==='in'?Math.max(0,1-Math.max(0,tr.t-.15)/.3):1;
   ctx.fillStyle='rgba(8,14,40,.35)'; ctx.beginPath(); ctx.ellipse(P.x,P.y-1,20,7,0,0,7); ctx.fill();
-  ctx.save(); ctx.translate(P.x,P.y+bob); if(flip) ctx.scale(-1,1);
-  ctx.rotate(sway);
-  if(dir==='u') drawSword(dir,hw,hh,swing);
+  const dv=P.dir==='d'?[0,1]:P.dir==='u'?[0,-1]:P.dir==='l'?[-1,0]:[1,0];
+  ctx.save(); ctx.translate(P.x+dv[0]*strike*16,P.y+bob+dv[1]*strike*8-(strike>0?Math.sin(strike*3)*2:0)); if(flip) ctx.scale(-1,1);
+  ctx.rotate(sway+(dir==='s'?strike*.06:0));
+  if(dir==='u') drawSword(dir,hw,hh,swing,trail);
   ctx.imageSmoothingEnabled=true; ctx.drawImage(hs,-hw/2,-hh,hw,hh);
-  if(dir!=='u') drawSword(dir,hw,hh,swing);
+  if(dir!=='u') drawSword(dir,hw,hh,swing,trail);
   ctx.restore();
   ctx.font='bold 11px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=3; ctx.strokeStyle='rgba(10,14,40,.85)';
   ctx.strokeText('O_nlycrash',P.x,P.y-hh-6); ctx.fillStyle='#ffe9b0'; ctx.fillText('O_nlycrash',P.x,P.y-hh-6);
@@ -543,7 +567,7 @@ loadAll().then(()=>{
   GLOW[0]=mkGlow('255,196,110'); GLOW[1]=mkGlow('255,140,60'); GLOW[2]=mkGlow('255,230,150');
   buildWorld(); buildFloor(); buildPlayer(); resize();
   for(let i=0;i<70;i++) snow.push({x:Math.random()*VW,y:Math.random()*VH,v:30+Math.random()*50,s:Math.random()<.3?3:2,p:Math.random()*6});
-  P.x=750;P.y=900; cam.x=P.x-VW/ZOOM/2; cam.y=P.y-VH/ZOOM*.56;
+  P.x=750;P.y=1330; cam.x=P.x-VW/ZOOM/2; cam.y=P.y-VH/ZOOM*.56;
   $('load').remove();
   setTimeout(()=>{$('hint').style.opacity=0},7000);
   window.__plaza={P,cam,OBJ,SOLID,DOORS,get scene(){return scene},keys,get FX(){return FX},set FX(v){FX=v}};
