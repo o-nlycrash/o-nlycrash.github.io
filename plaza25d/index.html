@@ -9,7 +9,7 @@
   html,body{margin:0;height:100%;background:#0b1230;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   #c{position:fixed;inset:0;width:100%;height:100%;display:block}
   #hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(8px,env(safe-area-inset-top)) 10px 0;pointer-events:none;color:#fff;font-size:12px;text-shadow:0 1px 2px #000}
-  #hud .pill{background:rgba(8,12,34,.62);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:5px 9px;pointer-events:auto}
+  #hud .pill{white-space:nowrap;background:rgba(8,12,34,.62);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:5px 9px;pointer-events:auto}
   #fps{font-variant-numeric:tabular-nums}
   #toast{position:fixed;left:50%;top:max(54px,calc(env(safe-area-inset-top) + 46px));transform:translateX(-50%) translateY(-8px);background:rgba(8,12,34,.82);border:1px solid rgba(255,214,120,.6);color:#ffe9b0;border-radius:12px;padding:8px 14px;font-size:14px;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap}
   #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -24,7 +24,7 @@
 <canvas id="c"></canvas>
 <div id="hud">
   <div class="pill">Plaza 2.5D · prueba · <span id="fps">-- fps</span></div>
-  <button class="pill" id="fxbtn">Efectos: Altos</button>
+  <div style="display:flex;gap:6px"><button class="pill" id="cambtn">Cámara: Media</button><button class="pill" id="fxbtn">Efectos: Altos</button></div>
 </div>
 <div id="toast"></div>
 <div id="stick"><div id="knob"></div></div>
@@ -50,7 +50,8 @@ function loadAll(){
 let seed=1234567; const rnd=()=>{seed=(seed*1664525+1013904223)>>>0; return seed/4294967296};
 
 /* ---------- tamaños en el mundo (tamaño guardado / 1.5) ---------- */
-const sz=n=>[IMG[n].naturalWidth/STORE, IMG[n].naturalHeight/STORE];
+const K=1.25; // todo el mundo 25% más grande para que el personaje se vea
+const sz=n=>[IMG[n].naturalWidth/STORE*K, IMG[n].naturalHeight/STORE*K];
 
 /* ---------- objetos del mundo ---------- */
 // x = centro, y = base (pies). solid = [anchoFrac o px, alto px] huella de colisión
@@ -163,7 +164,7 @@ function mkGlow(rgb){
 const GLOW=[null,null,null];
 
 /* ---------- personaje (pixel art dibujado con código) ---------- */
-const PW=14, PH=20, PS=3.2;
+const PW=14, PH=20, PS=5;
 const PAL={o:'#1b1630',skin:'#f1c8a0',skin2:'#d9a77d',hat:'#c0392b',hat2:'#e0584a',white:'#f4f1ea',scarf:'#e0a030',coat:'#3b5b8c',coat2:'#5578b0',boot:'#3a2a20',eye:'#1b1630',belt:'#2a2f4a'};
 function px(g,c,x,y,w=1,h=1){g.fillStyle=PAL[c];g.fillRect(x,y,w,h)}
 function drawBody(g,dir,step){
@@ -208,7 +209,9 @@ function buildPlayer(){
 /* ---------- estado ---------- */
 const P={x:750,y:900,dir:'d',t:0,moving:false};
 const cam={x:0,y:0};
-let VW=0,VH=0,DPR=1,ZOOM=1,FX=true;
+let VW=0,VH=0,DPR=1,ZOOM=1,FX=true,CAM=1;
+const CAMS=[['Cerca',1.4],['Media',1],['Alta',.68]];
+try{const c=parseInt(localStorage.getItem('plaza25d_cam'));if(c>=0&&c<3)CAM=c}catch(e){}
 const keys={};
 const joy={on:false,id:-1,ox:0,oy:0,dx:0,dy:0};
 const snow=[];
@@ -217,13 +220,14 @@ function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2);
   VW=window.innerWidth; VH=window.innerHeight;
   cv.width=Math.round(VW*DPR); cv.height=Math.round(VH*DPR);
-  ZOOM=(VW<VH)? VW/760 : VH/820;
-  ZOOM=Math.max(.35,Math.min(ZOOM,1.8));
+  ZOOM=((VW<VH)? VW/720 : VH/800)*CAMS[CAM][1];
+  ZOOM=Math.max(VW/WORLD_W,VH/WORLD_H,.3,Math.min(ZOOM,2.4));
+  const cb=$('cambtn'); if(cb) cb.textContent='Cámara: '+CAMS[CAM][0];
 }
 addEventListener('resize',resize);
 
 /* ---------- entrada ---------- */
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true; if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault(); hideHint();});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true; if(e.key.toLowerCase()==='c') nextCam(); if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault(); hideHint();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 const stick=$('stick'), knob=$('knob');
 function hideHint(){ $('hint').style.opacity=0; }
@@ -248,6 +252,8 @@ function endJoy(e){
   joy.on=false; joy.dx=joy.dy=0; stick.style.display='none';
 }
 cv.addEventListener('pointerup',endJoy); cv.addEventListener('pointercancel',endJoy);
+function nextCam(){CAM=(CAM+1)%3; try{localStorage.setItem('plaza25d_cam',CAM)}catch(e){} resize();}
+$('cambtn').addEventListener('click',nextCam);
 $('fxbtn').addEventListener('click',()=>{FX=!FX; $('fxbtn').textContent='Efectos: '+(FX?'Altos':'Bajos');});
 
 /* ---------- avisos ---------- */
