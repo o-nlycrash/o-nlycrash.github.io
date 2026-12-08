@@ -41,6 +41,30 @@ export function closeDangling(messages) {
     .map((b) => ({ type: 'tool_result', tool_use_id: b.id, content: 'Acción cancelada: el usuario detuvo la tarea o no la aprobó.', is_error: true }));
 }
 
+// Si una vuelta se cortó (error 503, cierre de la app) pueden quedar herramientas pedidas sin respuesta.
+// Antes de hablar con Claude se les agrega un resultado "interrumpido" para que la conversación no se rompa.
+export function repairToolPairs(messages) {
+  const src = messages.map((m) => ({ ...m }));
+  const out = [];
+  for (let i = 0; i < src.length; i++) {
+    const m = src[i];
+    out.push(m);
+    if (m.role !== 'assistant') continue;
+    const ids = m.content.filter((b) => b.type === 'tool_use').map((b) => b.id);
+    if (!ids.length) continue;
+    const next = src[i + 1];
+    const have = new Set(next && next.role === 'user' ? next.content.filter((b) => b.type === 'tool_result').map((b) => b.tool_use_id) : []);
+    const missing = ids.filter((id) => !have.has(id)).map((id) => ({
+      type: 'tool_result', tool_use_id: id, is_error: true,
+      content: 'Acción interrumpida por un error o corte; no se ejecutó. Vuelve a intentarla si hace falta.',
+    }));
+    if (!missing.length) continue;
+    if (next && next.role === 'user') src[i + 1] = { ...next, content: [...missing, ...next.content] };
+    else out.push({ role: 'user', content: missing });
+  }
+  return out;
+}
+
 function trimForRequest(messages) {
   const keepFull = messages.length - 8;
   return messages.map((m, i) => {
@@ -144,7 +168,7 @@ export async function step(env, convId) {
     || { id: 'general', name: 'General', description: '', repo: '' };
   const messages = await loadMessages(env, convId);
   const model = MODELS[conv.model] ? conv.model : settings.model;
-  const reqMessages = trimForRequest(messages);
+  const reqMessages = trimForRequest(repairToolPairs(messages));
   // Punto de caché en el último bloque para abaratar la siguiente vuelta.
   const last = reqMessages[reqMessages.length - 1];
   if (last) {
