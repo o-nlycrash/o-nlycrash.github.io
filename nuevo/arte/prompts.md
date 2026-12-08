@@ -11,3 +11,22 @@ Pixel-art interior of a medieval weapon shop, same style and palette as the atta
 
 ## 4. Edificios con la puerta abierta (adjuntar la hoja de edificios)
 Redraw the attached sheet of 6 buildings with exactly the same layout, same angle, same size, same roofs, snow and props, same flat magenta background. Only change: in every building the front door is wide open, showing a warm glowing interior. Keep everything else pixel-identical.
+
+---
+## Interiores restantes (misma base que Armería; adjunta el edificio como referencia)
+BASE: "Interior of a cozy medieval-fantasy {LUGAR}, pixel art, 3/4 top-down view like Stardew Valley / Tibia, warm lantern light, snowy-winter village feel, wooden floor and stone walls, large EMPTY walkable floor in the center, entrance door at the bottom center, no characters, no text, flat solid magenta (#FE02FB) outside the room walls. Detailed furniture along the walls only."
+- Hospital: beds with white sheets and red crosses, medicine shelves, herb jars, healer desk, curtain screens, bandages.
+- Botica: shelves of glowing potion bottles, alchemy table with cauldron, hanging herbs, counter with scales, ingredient crates.
+- Herrería: big forge with fire, anvil, water barrel, weapon racks, bellows, coal pile, hammers on the wall.
+- Casa: bed, fireplace, dining table, bookshelf, rug, kitchen corner, Christmas decorations.
+- Ayuntamiento: large hall, mayor's desk, banners, notice board with quests, long council table, fireplace, stairs.
+
+## Monstruos y jefe (fondo magenta plano)
+STYLE: "Realistic dark-fantasy pixel art creature, 3/4 view, game sprite sheet, flat solid magenta (#FE02FB) background, 4 poses in a row: idle, attack, hurt, death. No text."
+- Rata Reina (jefe cloacas): giant armored queen rat with a crown made of scrap metal and teeth, scarred fur, glowing red eyes, sewer sludge dripping, huge claws.
+- Rata de cloaca: large grey sewer rat, matted fur, yellow fangs.
+- Cucaracha gigante: dark shiny shell, long antennae, spiky legs.
+- Limo tóxico: green translucent slime with floating bones and bubbles.
+
+## Equipar arma en la Armería (arte)
+- Ficha de tienda: "Pixel art weapon shop UI panel, wooden frame, 16 empty item slots grid, price tag area, EQUIP button, dark fantasy, magenta background." (el resto es código)
