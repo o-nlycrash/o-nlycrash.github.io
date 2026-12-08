@@ -28,6 +28,7 @@
   <div class="pill"><span id="fps">-- fps</span></div>
   <div style="display:flex;gap:6px"><button class="pill" id="cambtn">Cámara: Media</button><button class="pill" id="fxbtn">Efectos: Altos</button></div>
 </div>
+<button id="wbtn" class="pill" style="position:fixed;right:calc(max(18px,env(safe-area-inset-right)) + 62px);bottom:max(18px,env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;font-size:18px;background:rgba(8,12,34,.55);border:1px solid rgba(255,255,255,.25);padding:0;margin-bottom:4px">🗡️</button>
 <button id="atkbtn" class="pill" style="position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;font-size:22px;background:rgba(8,12,34,.55);border:1px solid rgba(255,255,255,.25);padding:0">⚔️</button>
 <div id="toast"></div>
 <div id="stick"><div id="knob"></div></div>
@@ -41,7 +42,7 @@ const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
 
 /* ---------- carga de imágenes ---------- */
-const NAMES=['hall','herreria','botica','armeria','hospital','casa','arbol','farola1','farola2','pino_g','pino_p','pino_m','barril','caja','pila1','pila2','bus','banca','cerca','letrero','cobble','snow','snowfoot','hero_d','hero_s','hero_u'];
+const NAMES=['hall','herreria','botica','armeria','hospital','casa','arbol','farola1','farola2','pino_g','pino_p','pino_m','barril','caja','pila1','pila2','bus','banca','cerca','letrero','cobble','snow','snowfoot','walk_d0','walk_d1','walk_d2','walk_d3','walk_s0','walk_s1','walk_s2','walk_u0','walk_u1','walk_u2','interior_armeria','w_sword0','w_sword1','w_sword2','w_sword3','w_sword4','w_axe0','w_axe1','w_axe2','w_spear0','w_spear1','w_bow0','w_bow1','w_staff0','w_staff1','w_dagger0','w_dagger1'];
 const IMG={};
 function loadAll(){
   return Promise.all(NAMES.map(n=>new Promise((ok,ko)=>{
@@ -237,7 +238,7 @@ function resize(){
 addEventListener('resize',resize);
 
 /* ---------- entrada ---------- */
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true; if(e.key.toLowerCase()==='c') nextCam(); if(e.key===' '||e.key.toLowerCase()==='f') swingSword(); if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault(); hideHint();});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true; if(e.key.toLowerCase()==='c') nextCam(); if(e.key===' '||e.key.toLowerCase()==='f') swingSword(); if(e.key.toLowerCase()==='q') nextWeapon(); if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault(); hideHint();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 const stick=$('stick'), knob=$('knob');
 function hideHint(){ $('hint').style.opacity=0; }
@@ -267,6 +268,8 @@ $('cambtn').addEventListener('click',nextCam);
 function swingSword(){ if(!tr&&P.atk<=0) P.atk=.32; }
 $('atkbtn').addEventListener('pointerdown',e=>{e.stopPropagation();swingSword()});
 $('atkbtn').addEventListener('click',e=>e.stopPropagation());
+$('wbtn').addEventListener('pointerdown',e=>{e.stopPropagation();nextWeapon()});
+$('wbtn').addEventListener('click',e=>e.stopPropagation());
 $('fxbtn').addEventListener('click',()=>{FX=!FX; $('fxbtn').textContent='Efectos: '+(FX?'Altos':'Bajos');});
 
 /* ---------- avisos ---------- */
@@ -319,10 +322,10 @@ function update(dt){
     if(scene==='inside'){ const bx=ib(nx,P.y), by=ib(P.x,ny); if(!bx) P.x=nx; if(!by) P.y=ny; }
     else { if(!blocked(nx,P.y)) P.x=nx; if(!blocked(P.x,ny)) P.y=ny; }
     if(Math.abs(ix)>Math.abs(iy)) P.dir=ix<0?'l':'r'; else P.dir=iy<0?'u':'d';
-    P.t+=dt*9;
+    P.t+=dt*8;
   } else P.t=0;
   if(scene==='inside'){
-    if(P.moving&&P.y>=INS.h-34&&Math.abs(P.x-INS.w/2)<70&&iy>.2){ tr={kind:'out',t:0,door:INS.door}; }
+    if(P.moving&&iy>.2&&(INS.art?P.y>=INS.art.exitY:(P.y>=INS.h-34&&Math.abs(P.x-INS.w/2)<70))){ tr={kind:'out',t:0,door:INS.door}; }
     return;
   }
   if(P.moving&&iy<-.15){
@@ -408,35 +411,31 @@ function draw(now){
   }
   drawFade();
 }
-/* ---------- espada (pixel art dibujado con código) ---------- */
-const SWORD=(()=>{
-  const c=document.createElement('canvas'); c.width=7; c.height=26; const g=c.getContext('2d');
-  const f=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
-  f('#1b1630',2,0,3,1); f('#1b1630',1,1,1,15); f('#1b1630',5,1,1,15);
-  f('#aeb9c9',2,1,1,14); f('#eef3fa',3,1,1,14); f('#8d9bb0',4,1,1,14); f('#ffffff',3,1,1,3);
-  f('#1b1630',0,16,7,1); f('#1b1630',0,17,7,1); f('#e0b040',1,16,5,1); f('#b88a24',1,17,5,1);
-  f('#1b1630',2,18,3,6); f('#6b4423',3,18,1,5); f('#4a2e16',2,19,1,3);
-  f('#1b1630',2,24,3,2); f('#e0b040',3,24,1,1);
-  return c;
-})();
+/* ---------- armas (sprites de la hoja de Flow) ---------- */
+// [id, nombre, dónde se agarra (0 = punta, 1 = base), inclinación (1 = normal, .4 = casi vertical)]
+const WEAPONS=[['sword0','Espada oxidada',.80,1],['sword1','Espada de hierro',.80,1],['sword2','Espada de acero',.80,1],['sword3','Espada de caballero',.80,1],['sword4','Espada encantada',.80,1],
+  ['axe0','Hacha de leñador',.70,1],['axe1','Hacha de hierro',.70,1],['axe2','Hacha de guerra',.68,.8],['spear0','Lanza de hierro',.62,.45],['spear1','Alabarda',.60,.45],
+  ['bow0','Arco corto',.50,.35],['bow1','Arco largo',.50,.35],['staff0','Bastón de cristal',.62,.45],['staff1','Bastón de mago',.62,.45],['dagger0','Daga de hierro',.80,1],['dagger1','Daga curva',.80,1]];
+let WI=0; try{WI=Math.min(WEAPONS.length-1,Math.max(0,parseInt(localStorage.getItem('plaza25d_arma'))||2))}catch(e){}
+function nextWeapon(){ WI=(WI+1)%WEAPONS.length; try{localStorage.setItem('plaza25d_arma',WI)}catch(e){} toast('🗡️ '+WEAPONS[WI][1],1400); }
 function drawSword(dir,hw,hh,swing){
-  const sc=3.3, sw=SWORD.width*sc, sh=SWORD.height*sc;
-  ctx.save(); ctx.imageSmoothingEnabled=false;
+  const W=WEAPONS[WI], im=IMG['w_'+W[0]], sc=.5, sw=im.naturalWidth*sc, sh=im.naturalHeight*sc;
   let hx,hy,rot;
   if(dir==='d'){hx=hw*.40;hy=-hh*.36;rot=.22}
   else if(dir==='u'){hx=-hw*.42;hy=-hh*.36;rot=-.22}
   else {hx=hw*.16;hy=-hh*.38;rot=.55}
-  rot+=swing;
-  ctx.translate(hx,hy); ctx.rotate(rot);
-  ctx.drawImage(SWORD,-sw/2,-sh+sh*.16,sw,sh);
+  rot=rot*W[3]+swing;
+  ctx.save(); ctx.translate(hx,hy); ctx.rotate(rot); ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(im,-sw/2,-sh*W[2],sw,sh);
   ctx.restore();
 }
 function drawPlayer(now){
   const walking=P.moving;
   let dir=P.dir,flip=false; if(dir==='l'){dir='s';flip=true} else if(dir==='r') dir='s';
-  const hs=IMG['hero_'+dir], hh=132, hw=hh*hs.naturalWidth/hs.naturalHeight;
-  const ph=P.t, bob=walking?-Math.abs(Math.sin(ph*Math.PI/1))*3.2:Math.sin((now-T0)/520)*.9;
-  const sway=walking?Math.sin(ph*Math.PI)*.045:0;
+  const seq=dir==='d'?[0,1,2,3]:[0,1,2,1], fi=walking?seq[Math.floor(P.t)%seq.length]:1;
+  const hs=IMG['walk_'+dir+fi], hh=132, hw=hh*hs.naturalWidth/hs.naturalHeight;
+  const ph=P.t, bob=walking?-Math.abs(Math.sin(ph*Math.PI))*1.6:Math.sin((now-T0)/520)*.9;
+  const sway=0;
   let swing=0; if(P.atk>0){const u=1-P.atk/.32; swing=-1.3+u*2.9;}
   ctx.globalAlpha=tr&&tr.kind==='in'?Math.max(0,1-Math.max(0,tr.t-.15)/.3):1;
   ctx.fillStyle='rgba(8,14,40,.35)'; ctx.beginPath(); ctx.ellipse(P.x,P.y-1,20,7,0,0,7); ctx.fill();
@@ -458,20 +457,47 @@ function drawFade(){
   else a=tr.t<.35?tr.t/.35:1-(tr.t-.35)/.45;
   ctx.setTransform(DPR,0,0,DPR,0,0); ctx.globalAlpha=1; ctx.fillStyle='rgba(0,0,0,'+Math.max(0,Math.min(1,a))+')'; ctx.fillRect(0,0,VW,VH);
 }
+const OY=190;
+const INT_ART={ 'armeria':{img:'interior_armeria',start:[385,1105-OY],exitY:1085-OY,
+  walk:[[40,450,740,530],[135,522,645,704],[135,696,690,972],[295,964,470,1135]].map(r=>[r[0],r[1]-OY,r[2],r[3]-OY]),
+  obs:[[360,440,600,582],[318,520,360,578],[112,730,175,800],[255,735,305,770],[170,765,285,790],[40,800,145,880],[40,905,200,975],
+       [590,770,665,810],[555,760,595,795],[640,825,700,880],[640,900,740,975],[40,462,105,530],[150,470,215,515],[605,445,705,500],[665,480,722,528]].map(r=>[r[0],r[1]-OY,r[2],r[3]-OY])} };
 function enterInside(d){
-  savePos={x:P.x,y:P.y}; scene='inside'; INS={w:900,h:560,door:d};
-  P.x=450; P.y=520; P.dir='u'; P.moving=false;
+  savePos={x:P.x,y:P.y}; scene='inside';
+  const art=INT_ART[d.ob.name];
+  if(art){ INS={w:768,h:1005,door:d,art}; P.x=art.start[0]; P.y=art.start[1]; }
+  else { INS={w:900,h:560,door:d}; P.x=450; P.y=520; }
+  P.dir='u'; P.moving=false;
 }
 function leaveInside(d){
   scene='city'; P.x=d.x; P.y=d.y+60; P.dir='d'; P.moving=false;
   cam.x=P.x-VW/ZOOM/2; cam.y=P.y-VH/ZOOM*.56;
 }
 function ib(x,y){
+  if(INS.art){
+    const A=INS.art, r=9;
+    const inside=(px,py)=>A.walk.some(w=>px>=w[0]&&px<=w[2]&&py>=w[1]&&py<=w[3]);
+    if(!(inside(x-r,y)&&inside(x+r,y))) return true;
+    for(const o of A.obs) if(x+r>o[0]&&x-r<o[2]&&y>o[1]&&y<o[3]) return true;
+    return false;
+  }
   if(x<80||x>820||y<285||y>548) return true;
   if(x>240&&x<660&&y>300&&y<352) return true;
   return false;
 }
 function drawInside(now){
+  if(INS.art){
+    const IZ=(VH/480)*[1.15,.9,.72][CAM], k=IZ*DPR;
+    ctx.setTransform(DPR,0,0,DPR,0,0); ctx.fillStyle='#000'; ctx.fillRect(0,0,VW,VH);
+    let cx=P.x-VW/IZ/2, cy=P.y-VH/IZ*.58;
+    cx=VW/IZ>=INS.w?(INS.w-VW/IZ)/2:Math.max(0,Math.min(cx,INS.w-VW/IZ));
+    cy=VH/IZ>=INS.h?(INS.h-VH/IZ)/2:Math.max(0,Math.min(cy,INS.h-VH/IZ));
+    INS.cx=cx; INS.cy=cy;
+    ctx.setTransform(k,0,0,k,-cx*k,-cy*k); ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(IMG[INS.art.img],0,0);
+    drawPlayer(now);
+    return;
+  }
   const W=INS.w,H=INS.h, IZ=Math.min(VW/W,VH/H)*.98, k=IZ*DPR;
   ctx.setTransform(DPR,0,0,DPR,0,0); ctx.fillStyle='#07091a'; ctx.fillRect(0,0,VW,VH);
   ctx.setTransform(k,0,0,k,(VW-W*IZ)/2*DPR,(VH-H*IZ)/2*DPR);
