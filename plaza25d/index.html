@@ -28,6 +28,7 @@
   <div class="pill"><span id="fps">-- fps</span></div>
   <div style="display:flex;gap:6px"><button class="pill" id="cambtn">Cámara: Media</button><button class="pill" id="fxbtn">Efectos: Altos</button></div>
 </div>
+<button id="enterbtn" class="pill" style="display:none;position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 22px;font-size:16px;font-weight:700;background:rgba(40,28,10,.8);border:2px solid #e8c36a;color:#ffe9a8;z-index:5"></button>
 <button id="wbtn" class="pill" style="position:fixed;right:calc(max(18px,env(safe-area-inset-right)) + 62px);bottom:max(18px,env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;font-size:18px;background:rgba(8,12,34,.55);border:1px solid rgba(255,255,255,.25);padding:0;margin-bottom:4px">🗡️</button>
 <button id="atkbtn" class="pill" style="position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;font-size:22px;background:rgba(8,12,34,.55);border:1px solid rgba(255,255,255,.25);padding:0">⚔️</button>
 <div id="toast"></div>
@@ -222,6 +223,7 @@ function buildPlayer(){
 }
 
 /* ---------- estado ---------- */
+let nearDoor=null, wantEnter=false;
 const P={x:750,y:900,dir:'d',t:0,moving:false,atk:0};
 const cam={x:0,y:0};
 let VW=0,VH=0,DPR=1,ZOOM=1,FX=true,CAM=1;
@@ -314,9 +316,12 @@ function unstick(){
   if(scene!=='city'||!blocked(P.x,P.y)) return;
   for(let r=8;r<400;r+=8) for(let a=0;a<16;a++){ const x=P.x+Math.cos(a*Math.PI/8)*r, y=P.y+Math.sin(a*Math.PI/8)*r; if(!blocked(x,y)){P.x=x;P.y=y;return} }
 }
+addEventListener('keydown',e=>{ if(e.key==='e'||e.key==='E'||e.key==='Enter') wantEnter=true; });
+document.addEventListener('DOMContentLoaded',()=>{ const b=document.getElementById('enterbtn'); if(b) b.addEventListener('pointerdown',e=>{e.stopPropagation();wantEnter=true;}); });
 function update(dt){
   unstick();
   if(P.atk>0) P.atk=Math.max(0,P.atk-dt);
+  if(tr||scene==='inside'){ const e0=document.getElementById('enterbtn'); if(e0) e0.style.display='none'; }
   if(tr){
     tr.t+=dt;
     if(tr.kind==='in'&&tr.t>=.95&&!tr.sw){tr.sw=true; enterInside(tr.door);}
@@ -341,9 +346,12 @@ function update(dt){
     if(P.moving&&iy>.2&&(INS.art?P.y>=INS.art.exitY:(P.y>=INS.h-34&&Math.abs(P.x-INS.w/2)<70))){ tr={kind:'out',t:0,door:INS.door}; }
     return;
   }
-  if(P.moving&&iy<-.15){
-    for(const d of DOORS){ if(Math.abs(P.x-d.x)<30&&P.y>d.y-4&&P.y<d.y+34){ tr={kind:'in',t:0,door:d}; P.x=d.x; P.y=d.y+4; P.dir='u'; P.moving=false; break; } }
-  }
+  nearDoor=null;
+  for(const d of DOORS){ if(Math.abs(P.x-d.x)<70&&P.y>d.y-20&&P.y<d.y+70){ nearDoor=d; break; } }
+  const eb=document.getElementById('enterbtn');
+  if(eb){ const want=!!nearDoor&&!tr; eb.style.display=want?'block':'none'; if(want) eb.textContent='Entrar · '+(nearDoor.label||''); }
+  if(wantEnter&&nearDoor){ const d=nearDoor; tr={kind:'in',t:0,door:d}; P.x=d.x; P.y=d.y+4; P.dir='u'; P.moving=false; }
+  wantEnter=false;
   // cámara
   const tx=P.x-VW/ZOOM/2, ty=P.y-VH/ZOOM*0.56;
   cam.x+=(tx-cam.x)*Math.min(1,dt*7); cam.y+=(ty-cam.y)*Math.min(1,dt*7);
