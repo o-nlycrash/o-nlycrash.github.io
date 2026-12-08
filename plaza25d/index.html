@@ -21,6 +21,8 @@
 </style>
 </head>
 <body>
+<div id="rot" style="display:none;position:fixed;inset:0;z-index:99;background:#0b1030;color:#ffe9b0;font:600 18px system-ui;align-items:center;justify-content:center;text-align:center;padding:30px">📱↻ Gira el celular: el juego es horizontal</div>
+<style>@media (orientation:portrait) and (max-width:700px){#rot{display:flex!important}}</style>
 <canvas id="c"></canvas>
 <div id="hud">
   <div class="pill"><span id="fps">-- fps</span></div>
@@ -70,12 +72,12 @@ function add(name,x,y,o={}){
 }
 function buildWorld(){
   OBJ=[];SOLID=[];BUILD=[];LIGHTS=[];
-  const B=(n,x,y,label)=>add(n,x,y,{solid:[.80,Math.round(sz(n)[1]*.26)],solidLift:Math.round(sz(n)[1]*.05),label});
+  const B=(n,x,y,label)=>add(n,x,y,{solid:[.90,Math.round(sz(n)[1]*.92)],solidLift:0,label});
   B('hall',750,610,'🏛️ Ayuntamiento');
   B('casa',1245,520,'🏠 Casa');
   B('botica',265,1000,'⚗️ Botica');
   B('armeria',1240,1040,'⚔️ Armería');
-  add('herreria',265,1620,{solid:[.80,95],solidLift:18,label:'🔨 Herrería',lights:[[.47,.52,120,1,1]]});
+  add('herreria',265,1620,{solid:[.90,Math.round(sz('herreria')[1]*.92)],solidLift:0,label:'🔨 Herrería',lights:[[.47,.52,120,1,1]]});
   B('hospital',1235,1650,'➕ Hospital');
   // ventanas cálidas
   for(const [x,y,w,h] of [[750,610,319,411],[1245,520,320,327],[265,1000,335,335],[1240,1040,350,411],[1235,1650,363,356]]){
@@ -220,7 +222,7 @@ function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2);
   VW=window.innerWidth; VH=window.innerHeight;
   cv.width=Math.round(VW*DPR); cv.height=Math.round(VH*DPR);
-  ZOOM=((VW<VH)? VW/720 : VH/800)*CAMS[CAM][1];
+  ZOOM=((VW<VH)? VW/720 : VH/560)*CAMS[CAM][1];
   ZOOM=Math.max(VW/WORLD_W,VH/WORLD_H,.3,Math.min(ZOOM,2.4));
   const cb=$('cambtn'); if(cb) cb.textContent='Cámara: '+CAMS[CAM][0];
 }
