@@ -7,7 +7,7 @@ import { buildToolList, getTool } from './tools/index.js';
 import { memoryContext } from './tools/memory.js';
 
 const MAX_RESULT = 60000;
-const FILES_BETA = 'files-api-2025-04-14';
+const FILES_BETA = 'files-api-2025-04-14,thinking-binding-controls-2026-08-01';
 
 export async function anthropic(env, path, { method = 'GET', body, raw } = {}) {
   if (!env.ANTHROPIC_API_KEY) throw new Error('Falta el secreto ANTHROPIC_API_KEY.');
@@ -155,6 +155,8 @@ export async function step(env, convId) {
     model, max_tokens: settings.max_output_tokens,
     system: [{ type: 'text', text: systemPrompt(project, await memoryContext(env, project.id), settings, budget), cache_control: { type: 'ephemeral' } }],
     tools: buildToolList(settings),
+    // Si el prompt cambia entre pasos (p. ej. al guardar memoria), se descartan los bloques de razonamiento viejos en vez de dar error 400.
+    thinking: { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } },
     messages: reqMessages,
     ...(conv.container_id ? { container: conv.container_id } : {}),
   };
