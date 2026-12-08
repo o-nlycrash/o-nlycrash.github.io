@@ -93,13 +93,13 @@ function buildWorld(){
     LIGHTS.push({x:x+w*.20,y:y-h*.34,r:70,c:0,f:0});
   }
   // árbol navideño
-  add('arbol',750,1180,{solid:[120,38],solidLift:6,lights:[[.5,.42,230,2,2]]});
+  add('arbol',750,1180,{solid:[.62,Math.round(sz('arbol')[1]*.88)],solidLift:0,lights:[[.5,.42,230,2,2]]});
   // farolas
   const L1=(x,y,fl)=>add('farola1',x,y,{solid:[18,12],flip:fl,lights:[[.77,.27,95,0,0]]});
   L1(590,810,false);L1(910,810,true);L1(580,1400,false);L1(920,1400,true);L1(600,1930,false);L1(900,1930,true);
   add('farola2',750,2040,{solid:[18,12],lights:[[.22,.27,95,0,0],[.78,.27,95,0,0]]});
   // pinos
-  const P=(n,x,y)=>add(n,x,y,{solid:[22,16]});
+  const P=(n,x,y)=>add(n,x,y,{solid:[.5,Math.round(sz(n)[1]*.85)]});
   P('pino_g',60,430);P('pino_m',170,560);P('pino_p',320,420);P('pino_g',430,330);
   P('pino_m',1050,380);P('pino_g',1150,330);P('pino_p',1440,420);P('pino_m',1380,640);
   P('pino_g',70,800);P('pino_m',55,1280);P('pino_g',120,1900);P('pino_p',60,2050);
@@ -110,7 +110,7 @@ function buildWorld(){
   add('barril',1052,1080,{solid:[28,14]}); add('caja',1018,1106,{solid:[34,16]});
   add('pila2',505,1690,{solid:[90,30]});
   add('letrero',1040,1700,{solid:[20,10],label:undefined});
-  add('bus',445,1305,{solid:[125,38]});
+  add('bus',445,1305,{solid:[.9,Math.round(sz('bus')[1]*.85)]});
   add('banca',585,1215,{solid:[70,22]}); add('banca',915,1215,{solid:[70,22],flip:true});
   add('cerca',275,1430,{solid:[100,16]});
   add('pila1',1110,1960,{solid:[78,26]});
