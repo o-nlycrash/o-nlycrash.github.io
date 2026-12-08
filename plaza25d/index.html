@@ -553,7 +553,7 @@ function drawInside(now){
     ctx.setTransform(k,0,0,k,-cx*k,-cy*k); ctx.imageSmoothingEnabled=true;
     ctx.drawImage(IMG[INS.art.img],0,0);
     drawPlayer(now);
-    if(INS.art.occ){ const im=IMG[INS.art.img]; for(const o of INS.art.occ){ if(P.y<o[4]) ctx.drawImage(im,o[0],o[1],o[2]-o[0],o[3]-o[1],o[0],o[1],o[2]-o[0],o[3]-o[1]); } }
+    if(false&&INS.art.occ){ const im=IMG[INS.art.img]; for(const o of INS.art.occ){ if(P.y<o[4]) ctx.drawImage(im,o[0],o[1],o[2]-o[0],o[3]-o[1],o[0],o[1],o[2]-o[0],o[3]-o[1]); } }
     return;
   }
   const W=INS.w,H=INS.h, IZ=Math.min(VW/W,VH/H)*.98, k=IZ*DPR;
