@@ -46,7 +46,10 @@ const IMG={};
 function loadAll(){
   return Promise.all(NAMES.map(n=>new Promise((ok,ko)=>{
     const i=new Image(); i.onload=()=>{IMG[n]=i;ok()}; i.onerror=()=>ko(new Error('no cargó '+n)); i.src='img/'+n+'.webp';
-  })));
+  })).concat(['hall','herreria','botica','armeria','hospital','casa'].map(n=>new Promise(ok=>{
+    // versión del edificio con la puerta abierta (opcional): img/<nombre>_open.webp
+    const i=new Image(); i.onload=()=>{IMG[n+'_open']=i;ok()}; i.onerror=()=>ok(); i.src='img/'+n+'_open.webp';
+  }))));
 }
 
 /* ---------- semilla fija para que la plaza sea igual siempre ---------- */
@@ -69,8 +72,8 @@ function add(name,x,y,o={}){
     if(o.door){ y1=y-h+o.door[1]*h-6; y0=y-h*.92; }
     SOLID.push({x0:x-sw/2,x1:x+sw/2,y0,y1});
   }
-  ob.label=o.label;
-  if(o.door) DOORS.push({x:x-w/2+o.door[0]*w,y:y-h+o.door[1]*h,label:o.label});
+  ob.label=o.label; ob.sy=o.door?(y-h+o.door[1]*h+8):y;
+  if(o.door) DOORS.push({x:x-w/2+o.door[0]*w,y:y-h+o.door[1]*h,label:o.label,ob});
   if(o.label) BUILD.push({label:o.label,x,y:y+10,r:o.r||190});
   if(o.lights) for(const L of o.lights){ LIGHTS.push({x:x+(ob.flip?(0.5-(L[0]-0.5)):L[0])*w-w/2,y:y-h+L[1]*h,r:L[2],c:L[3]||0,f:L[4]||0}); }
   return ob;
@@ -111,7 +114,7 @@ function buildWorld(){
   add('banca',585,1215,{solid:[70,22]}); add('banca',915,1215,{solid:[70,22],flip:true});
   add('cerca',275,1430,{solid:[100,16]});
   add('pila1',1110,1960,{solid:[78,26]});
-  OBJ.sort((a,b)=>a.y-b.y);
+  OBJ.sort((a,b)=>a.sy-b.sy);
 }
 
 /* ---------- suelo (se pinta una sola vez) ---------- */
@@ -358,22 +361,22 @@ function draw(now){
   const x0=camx-200,x1=camx+vw+200,y0=camy-100,y1=camy+vh+520;
   for(let i=0;i<OBJ.length;i++){
     const o=OBJ[i];
-    if(!pDone&&P.y<o.y){drawPlayer(now);pDone=true}
+    if(!pDone&&P.y<o.sy){drawPlayer(now);pDone=true}
     if(o.x<x0||o.x>x1||o.y<y0||o.y-o.h>camy+vh+50) continue;
     const img=IMG[o.name];
+    if(tr&&tr.kind==='in'&&tr.door.ob===o&&IMG[o.name+'_open']){
+      const op=Math.min(1,tr.t/.4); ctx.drawImage(img,o.x-o.w/2,o.y-o.h,o.w,o.h);
+      ctx.globalAlpha=op; ctx.drawImage(IMG[o.name+'_open'],o.x-o.w/2,o.y-o.h,o.w,o.h); ctx.globalAlpha=1; continue;
+    }
     if(o.flip){ctx.save();ctx.translate(o.x,0);ctx.scale(-1,1);ctx.drawImage(img,-o.w/2,o.y-o.h,o.w,o.h);ctx.restore()}
     else ctx.drawImage(img,o.x-o.w/2,o.y-o.h,o.w,o.h);
   }
   if(!pDone) drawPlayer(now);
-  // puerta que se abre
-  if(tr&&tr.kind==='in'){
-    const d=tr.door, op=Math.min(1,tr.t/.45), dw=36, dh=58;
-    ctx.fillStyle='#140c08'; ctx.fillRect(d.x-dw/2,d.y-dh,dw,dh);
-    const g=ctx.createLinearGradient(0,d.y-dh,0,d.y); g.addColorStop(0,'rgba(255,190,100,.0)'); g.addColorStop(1,'rgba(255,190,100,.55)');
-    ctx.fillStyle=g; ctx.fillRect(d.x-dw/2,d.y-dh,dw,dh);
-    const pw=dw*(1-.82*op); ctx.fillStyle='#6b4423'; ctx.fillRect(d.x-dw/2,d.y-dh,pw,dh);
-    ctx.fillStyle='#8a5a30'; ctx.fillRect(d.x-dw/2,d.y-dh,pw,5);
-    ctx.strokeStyle='#2a1a0e'; ctx.lineWidth=2; ctx.strokeRect(d.x-dw/2,d.y-dh,dw,dh);
+  // puerta que se abre: si hay imagen del edificio con la puerta abierta se funde (arriba); si no, solo luz cálida
+  if(tr&&tr.kind==='in'&&!IMG[tr.door.ob.name+'_open']){
+    const d=tr.door, op=Math.min(1,tr.t/.45), r=70*op;
+    ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.85*op;
+    ctx.drawImage(GLOW[0],d.x-r,d.y-r*1.1,r*2,r*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
   }
   // nombres sobre los edificios
   { const fs=Math.max(12,11.5/ZOOM); ctx.font='bold '+fs+'px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
