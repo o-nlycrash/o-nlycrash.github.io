@@ -30,3 +30,12 @@ STYLE: "Realistic dark-fantasy pixel art creature, 3/4 view, game sprite sheet, 
 
 ## Equipar arma en la Armería (arte)
 - Ficha de tienda: "Pixel art weapon shop UI panel, wooden frame, 16 empty item slots grid, price tag area, EQUIP button, dark fantasy, magenta background." (el resto es código)
+
+---
+## Animaciones de combate estilo TESO (hoja de sprites, fondo magenta)
+Adjunta la hoja del caballero caminando como referencia (mismo personaje, misma armadura).
+PROMPT (repetir cambiando ARMA y VISTA):
+"Pixel art sprite sheet of the SAME armored knight from the reference, holding a {ARMA}, {VISTA} view, combat animation frames in one row, 8 frames, consistent size and feet position in every frame, flat solid magenta (#FE02FB) background, no text, no shadows. Frames: 1 ready stance, 2 wind-up pulling the weapon back with body twisting, 3 fast strike mid-swing with motion blur arc, 4 full extension of the strike with lunge forward, 5 follow-through, 6 recovery, 7 return to guard, 8 ready stance."
+- ARMA: longsword / battle axe (two-handed overhead chop) / spear (thrust) / bow (draw and release) / staff (cast with glowing orb) / dagger (quick double stab)
+- VISTA: front (facing the camera), side (facing right), back (facing away)
+Extras: heavy attack (6 frames, charge up + big overhead slam), block with shield (3 frames), dodge roll (6 frames), hurt (2 frames), death (6 frames).

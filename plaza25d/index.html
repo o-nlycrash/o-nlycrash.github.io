@@ -42,7 +42,7 @@ const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
 
 /* ---------- carga de imágenes ---------- */
-const NAMES=['hall','herreria','botica','armeria','hospital','casa','arbol','farola1','farola2','pino_g','pino_p','pino_m','barril','caja','pila1','pila2','bus','banca','cerca','letrero','cobble','snow','snowfoot','walk_d0','walk_d1','walk_d2','walk_d3','walk_s0','walk_s1','walk_s2','walk_u0','walk_u1','walk_u2','interior_armeria','w_sword0','w_sword1','w_sword2','w_sword3','w_sword4','w_axe0','w_axe1','w_axe2','w_spear0','w_spear1','w_bow0','w_bow1','w_staff0','w_staff1','w_dagger0','w_dagger1'];
+const NAMES=['hall','herreria','botica','armeria','hospital','casa','arbol','farola1','farola2','pino_g','pino_p','pino_m','barril','caja','pila1','pila2','bus','banca','cerca','letrero','cobble','snow','snowfoot','walk_d0','walk_d1','walk_d2','walk_d3','walk_s0','walk_s1','walk_s2','walk_u0','walk_u1','walk_u2','interior_armeria','interior_hospital','w_sword0','w_sword1','w_sword2','w_sword3','w_sword4','w_axe0','w_axe1','w_axe2','w_spear0','w_spear1','w_bow0','w_bow1','w_staff0','w_staff1','w_dagger0','w_dagger1'];
 const IMG={};
 function loadAll(){
   return Promise.all(NAMES.map(n=>new Promise((ok,ko)=>{
@@ -481,15 +481,18 @@ function drawFade(){
   else a=tr.t<.35?tr.t/.35:1-(tr.t-.35)/.45;
   ctx.setTransform(DPR,0,0,DPR,0,0); ctx.globalAlpha=1; ctx.fillStyle='rgba(0,0,0,'+Math.max(0,Math.min(1,a))+')'; ctx.fillRect(0,0,VW,VH);
 }
-const OY=190;
-const INT_ART={ 'armeria':{img:'interior_armeria',start:[385,1105-OY],exitY:1085-OY,
-  walk:[[40,450,740,530],[135,522,645,704],[135,696,690,972],[295,964,470,1135]].map(r=>[r[0],r[1]-OY,r[2],r[3]-OY]),
-  obs:[[360,440,600,582],[318,520,360,578],[112,730,175,800],[255,735,305,770],[170,765,285,790],[40,800,145,880],[40,905,200,975],
-       [590,770,665,810],[555,760,595,795],[640,825,700,880],[640,900,740,975],[40,462,105,530],[150,470,215,515],[605,445,705,500],[665,480,722,528]].map(r=>[r[0],r[1]-OY,r[2],r[3]-OY])} };
+const INT_ART={
+ armeria:{img:'interior_armeria',w:768,h:1005,start:[385,900],exitY:935,
+  walk:[[45,262,715,345],[260,345,632,440],[130,440,650,610],[50,610,725,785],[300,785,475,945]],
+  obs:[[40,262,235,345],[360,250,600,395],[318,335,362,392],[610,262,722,345],[120,440,305,610],[40,605,150,790],[150,725,200,790],[555,490,665,625],[645,610,735,785]]},
+ hospital:{img:'interior_hospital',w:768,h:1376,start:[385,1170],exitY:1200,
+  walk:[[60,378,728,1125],[300,1125,470,1215]],
+  obs:[[110,265,385,378],[435,265,640,450],[640,300,722,505],[45,385,250,1015],[45,1020,290,1125],[470,485,722,755],[655,800,732,1050],[510,1070,670,1125],[670,1050,722,1112],[250,780,282,920]]}
+};
 function enterInside(d){
   savePos={x:P.x,y:P.y}; scene='inside';
   const art=INT_ART[d.ob.name];
-  if(art){ INS={w:768,h:1005,door:d,art}; P.x=art.start[0]; P.y=art.start[1]; }
+  if(art){ INS={w:art.w,h:art.h,door:d,art}; P.x=art.start[0]; P.y=art.start[1]; }
   else { INS={w:900,h:560,door:d}; P.x=450; P.y=520; }
   P.dir='u'; P.moving=false;
 }
@@ -499,7 +502,7 @@ function leaveInside(d){
 }
 function ib(x,y){
   if(INS.art){
-    const A=INS.art, r=9;
+    const A=INS.art, r=8;
     const inside=(px,py)=>A.walk.some(w=>px>=w[0]&&px<=w[2]&&py>=w[1]&&py<=w[3]);
     if(!(inside(x-r,y)&&inside(x+r,y))) return true;
     for(const o of A.obs) if(x+r>o[0]&&x-r<o[2]&&y>o[1]&&y<o[3]) return true;
@@ -570,7 +573,7 @@ loadAll().then(()=>{
   P.x=750;P.y=1330; cam.x=P.x-VW/ZOOM/2; cam.y=P.y-VH/ZOOM*.56;
   $('load').remove();
   setTimeout(()=>{$('hint').style.opacity=0},7000);
-  window.__plaza={P,cam,OBJ,SOLID,DOORS,get scene(){return scene},keys,get FX(){return FX},set FX(v){FX=v}};
+  window.__plaza={enterInside,P,cam,OBJ,SOLID,DOORS,get scene(){return scene},keys,get FX(){return FX},set FX(v){FX=v}};
   requestAnimationFrame(loop);
 }).catch(e=>{$('load').textContent='Error: '+e.message});
 })();
