@@ -42,7 +42,7 @@ const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
 
 /* ---------- carga de imágenes ---------- */
-const NAMES=['hall','herreria','botica','armeria','hospital','casa','arbol','farola1','farola2','pino_g','pino_p','pino_m','barril','caja','pila1','pila2','bus','banca','cerca','letrero','cobble','snow','snowfoot','walk_d0','walk_d1','walk_d2','walk_d3','walk_s0','walk_s1','walk_s2','walk_u0','walk_u1','walk_u2','interior_armeria','interior_hospital','interior_hall','interior_herreria','interior_botica','interior_casa','w_sword0','w_sword1','w_sword2','w_sword3','w_sword4','w_axe0','w_axe1','w_axe2','w_spear0','w_spear1','w_bow0','w_bow1','w_staff0','w_staff1','w_dagger0','w_dagger1'];
+const NAMES=['hall','herreria','botica','armeria','hospital','casa','arbol','farola1','farola2','pino_g','pino_p','pino_m','barril','caja','pila1','pila2','bus','banca','cerca','letrero','cobble','snow','snowfoot','walk_d0','walk_d1','walk_d2','walk_d3','walk_s0','walk_s1','walk_s2','walk_u0','walk_u1','walk_u2','interior_armeria','interior_hospital','atk_d1','atk_d2','atk_d3','atk_d4','atk_d5','atk_d6','atk_s1','atk_s2','atk_s3','atk_s4','atk_s5','atk_s6','atk_u1','atk_u2','atk_u3','atk_u4','atk_u5','atk_u6','interior_hall','interior_herreria','interior_botica','interior_casa','w_sword0','w_sword1','w_sword2','w_sword3','w_sword4','w_axe0','w_axe1','w_axe2','w_spear0','w_spear1','w_bow0','w_bow1','w_staff0','w_staff1','w_dagger0','w_dagger1'];
 const IMG={};
 function loadAll(){
   return Promise.all(NAMES.map(n=>new Promise((ok,ko)=>{
@@ -94,12 +94,16 @@ function buildWorld(){
     LIGHTS.push({x:x+w*.20,y:y-h*.34,r:70,c:0,f:0});
   }
   // árbol navideño
-  add('arbol',750,1180,{solid:[.86,Math.round(sz('arbol')[1]*.27)],solidLift:Math.round(sz('arbol')[1]*.05),lights:[[.5,.42,230,2,2]]});
+  add('arbol',750,1180,{lights:[[.5,.42,230,2,2]]});
   // farolas
   const L1=(x,y,fl)=>add('farola1',x,y,{solid:[18,12],flip:fl,lights:[[.77,.27,95,0,0]]});
   L1(590,810,false);L1(910,810,true);L1(580,1400,false);L1(920,1400,true);L1(600,1930,false);L1(900,1930,true);
   add('farola2',750,2040,{solid:[18,12],lights:[[.22,.27,95,0,0],[.78,.27,95,0,0]]});
   // pinos
+  { // base del árbol: elipse de la nieve (pedestal) hecha con franjas
+    const cy=1180-Math.round(sz('arbol')[1]*.15), rx=122, ry=32;
+    for(let dy=-ry;dy<ry;dy+=6){ const k=Math.sqrt(Math.max(0,1-Math.pow((dy+3)/ry,2)))*rx; SOLID.push({x0:750-k,x1:750+k,y0:cy+dy,y1:cy+dy+6}); }
+  }
   const P=(n,x,y)=>add(n,x,y,{solid:[.34,Math.round(sz(n)[1]*.14)]});
   P('pino_g',60,430);P('pino_m',170,560);P('pino_p',320,420);P('pino_g',430,330);
   P('pino_m',1050,380);P('pino_g',1150,330);P('pino_p',1440,420);P('pino_m',1380,640);
@@ -465,9 +469,13 @@ function drawPlayer(now){
   const dv=P.dir==='d'?[0,1]:P.dir==='u'?[0,-1]:P.dir==='l'?[-1,0]:[1,0];
   ctx.save(); ctx.translate(P.x+dv[0]*strike*16,P.y+bob+dv[1]*strike*8-(strike>0?Math.sin(strike*3)*2:0)); if(flip) ctx.scale(-1,1);
   ctx.rotate(sway+(dir==='s'?strike*.06:0));
+  const AF=(P.atk>0&&WI<=4)?(()=>{ const t=ATK-P.atk; const k=t<.06?1:t<.12?2:t<.19?3:t<.26?4:t<.35?5:6; return IMG['atk_'+dir+k]; })():null;
+  if(AF){ const k=.494; ctx.imageSmoothingEnabled=true; ctx.drawImage(AF,-204.8*k,-320*k,AF.naturalWidth*k,AF.naturalHeight*k); }
+  else {
   if(dir==='u') drawSword(dir,hw,hh,swing,trail);
   ctx.imageSmoothingEnabled=true; ctx.drawImage(hs,-hw/2,-hh,hw,hh);
   if(dir!=='u') drawSword(dir,hw,hh,swing,trail);
+  }
   ctx.restore();
   ctx.font='bold 11px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=3; ctx.strokeStyle='rgba(10,14,40,.85)';
   ctx.strokeText('O_nlycrash',P.x,P.y-hh-6); ctx.fillStyle='#ffe9b0'; ctx.fillText('O_nlycrash',P.x,P.y-hh-6);
