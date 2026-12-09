@@ -79,7 +79,7 @@ const hero={name:'Aventurero',look:defLook(),x:0,y:0,h:0,vh:0,dir:'s',phase:0,mo
 function syncEq(){recalcStats(false)}
 syncEq();
 const keys={};let clickTo=null,path=[];
-const cam={x:0,y:0,z:IS_TOUCH?.85:.85,tz:.85};
+const cam={x:0,y:0,z:IS_TOUCH?.85:1.1,tz:IS_TOUCH?.85:1.1};
 const wild=[],team=[],parts=[],floaters=[],rings=[];
 let cap=null,toastT=0,T0=0,fade=0,fadeDir=0,fadeCb=null,zoneName='';
 const spawned={};
@@ -147,9 +147,9 @@ let fsTried=false;addEventListener('pointerdown',()=>{if(IS_TOUCH&&!fsTried){fsT
  mk($('#lcol'),'lcol');mk(r,'right');
 })();
 function applyScheme(){document.body.classList.toggle('touch',hero.scheme==='touch')}
-const ZS=IS_TOUCH?[.85,.5]:[1.3,.85];
-if(!IS_TOUCH){const zb=document.querySelectorAll('#zoomPills button');zb[0].dataset.z='1.3';zb[0].textContent='Cerca';zb[1].dataset.z='.85';zb[1].textContent='Lejano'}
-document.querySelectorAll('#zoomPills button').forEach(b=>b.onclick=()=>setZoom(+b.dataset.z));setZoom(.85);
+const ZS=IS_TOUCH?[.85,.5]:[1.5,1.1];
+if(!IS_TOUCH){const zb=document.querySelectorAll('#zoomPills button');zb[0].dataset.z='1.5';zb[0].textContent='Cerca';zb[1].dataset.z='1.1';zb[1].textContent='Lejano'}
+document.querySelectorAll('#zoomPills button').forEach(b=>b.onclick=()=>setZoom(+b.dataset.z));setZoom(IS_TOUCH?.85:1.1);
 /* los botones nunca se quedan con el foco: si no, Espacio/Enter (ataque) o Tab (objetivo) los 'pulsaban' y la cámara saltaba */
 document.addEventListener('focusin',e=>{if(e.target&&e.target.tagName==='BUTTON')e.target.blur()});
 document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target&&e.target.tagName==='BUTTON')e.preventDefault()},true);
