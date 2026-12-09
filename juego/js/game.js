@@ -200,24 +200,25 @@ function fxRing(r,c,w){rings.push({x:hero.x,y:hero.y,r:8,mr:r,t:0,c:c||'#fff',w:
 function aimAngle(){const t=pickTarget(520);if(t){turnTo(t.x,t.y);return Math.atan2(t.y-hero.y,t.x-hero.x)}return faceAngle()}
 const inR=(b,r)=>Math.hypot(b.x-hero.x,b.y-hero.y)<r+20;
 const FX={
- aoe(e){hero.swing=.3;fxRing(e.r,e.c);const l=foes().filter(b=>inR(b,e.r));l.forEach(b=>hit(b,e.m,e.kb||260));if(!l.length)floaters.push({x:hero.x,y:hero.y-70,t:0,txt:'¡Al aire!',c:'#aaa'})},
+ aoe(e){hero.swing=.3;fxRing(e.r,e.c);VFX.shock(hero.x,hero.y,e.r,e.c||'#fff');VFX.slash(hero.x,hero.y,faceAngle(),e.c||'#fff',{v:2,r:72});if(e.r>=190)VFX.rune(hero.x,hero.y,e.r*.8,e.c||'#fff');if(e.m>=2.2){VFX.pillar(hero.x,hero.y,e.c||'#fff',170,40);VFX.shake(5,.2)};const l=foes().filter(b=>inR(b,e.r));l.forEach(b=>hit(b,e.m,e.kb||260));if(!l.length)floaters.push({x:hero.x,y:hero.y-70,t:0,txt:'¡Al aire!',c:'#aaa'})},
  line(e){const a=aimAngle(),dx=Math.cos(a),dy=Math.sin(a),ox=hero.x,oy=hero.y;
   if(e.dash){const st=Math.round(e.len/15);for(let i=0;i<st;i++){const nx=hero.x+dx*15,ny=hero.y+dy*15;if(blocked(LV,nx,hero.y,hero.h))break;hero.x=nx;if(blocked(LV,hero.x,ny,hero.h))break;hero.y=ny}hero.inv=.25}
+  VFX.slash(hero.x,hero.y,a,e.c||'#fff',{v:0,r:72,w:1.3});if(e.dash)VFX.streak(ox,oy,hero.x,hero.y,e.c||'#fff',36);else VFX.streak(ox,oy,ox+dx*e.len,oy+dy*e.len,e.c||'#fff',22);
   hero.swing=.3;for(let i=0;i<10;i++)parts.push({x:ox+dx*e.len*i/10,y:oy+dy*e.len*i/10-20,vx:0,vy:-20,l:.35,c:e.c||'#fff',s:4,g:0,add:1});
   foes().forEach(b=>{const t=(b.x-ox)*dx+(b.y-oy)*dy,pp=Math.abs((b.x-ox)*dy-(b.y-oy)*dx);if(t>-30&&t<e.len+30&&pp<(e.w||60))hit(b,e.m,e.kb||200)})},
  shot(e){const a=aimAngle(),dx=Math.cos(a),dy=Math.sin(a);hero.swing=.25;
   const hs=foes().map(b=>({b,t:(b.x-hero.x)*dx+(b.y-hero.y)*dy,pp:Math.abs((b.x-hero.x)*dy-(b.y-hero.y)*dx)})).filter(o=>o.t>0&&o.t<e.len&&o.pp<46).sort((p,q)=>p.t-q.t);
   const end=e.pierce?e.len:(hs[0]?hs[0].t:e.len);for(let i=0;i<14;i++)parts.push({x:hero.x+dx*end*i/14,y:hero.y+dy*end*i/14-30,vx:0,vy:0,l:.3,c:e.c||'#fff',s:4,g:0,add:1});
-  (e.pierce?hs:hs.slice(0,1)).forEach(o=>hit(o.b,e.m,e.kb||160));if(!hs.length)floaters.push({x:hero.x,y:hero.y-70,t:0,txt:'¡Falló!',c:'#aaa'})},
+  VFX.proj(hero.x,hero.y,hero.x+dx*end,hero.y+dy*end,e.c||'#fff',{arrow:hero.race==='elf',w:e.pierce?1.5:1});VFX.burst(hero.x+dx*30,hero.y-30+dy*30,e.c||'#fff',.5);(e.pierce?hs:hs.slice(0,1)).forEach(o=>hit(o.b,e.m,e.kb||160));if(!hs.length)floaters.push({x:hero.x,y:hero.y-70,t:0,txt:'¡Falló!',c:'#aaa'})},
  heal(e){heal(e.p)},
- hot(e){hero.hot={p:e.p,t:e.s,left:e.s}},
- buff(e){const b=hero.bf;b.atk=e.atk||1;b.def=e.def||1;b.spd=e.spd||1;b.t=e.s;fxRing(80,e.c,4)},
- shield(e){hero.abs=hero.mhp*e.abs;hero.absT=e.s;fxRing(70,e.c,6)},
- dot(e){fxRing(e.r,e.c,3);foes().forEach(b=>{if(inR(b,e.r))b.dot={dps:Math.max(2,Math.round(dmgBase()*e.dps)),t:e.s,acc:0}})},
- slow(e){fxRing(e.r,e.c||'#8fd',3);foes().forEach(b=>{if(inR(b,e.r))b.slow={f:e.f,t:e.s}})},
- stun(e){fxRing(e.r,e.c,5);foes().forEach(b=>{if(inR(b,e.r)){b.stun=e.s;b.tele=null;floaters.push({x:b.x,y:b.y-84,t:0,txt:'¡Aturdido!',c:'#ffd24a'})}})},
- drain(e){fxRing(e.r,e.c,4);let tot=0;foes().forEach(b=>{if(inR(b,e.r)){const bf=b.hp;hit(b,e.m,100);tot+=Math.max(0,bf-b.hp)}});if(tot>0){const g=Math.round(tot*e.pct);hero.hp=Math.min(hero.mhp,hero.hp+g);floaters.push({x:hero.x,y:hero.y-90,t:0,txt:'+'+g,c:'#ff7a9a'})}},
- blink(e){const a=aimAngle(),dx=Math.cos(a),dy=Math.sin(a);fxRing(60,'#c8b8ff',3);for(let i=0;i<Math.round(e.d/15);i++){const nx=hero.x+dx*15,ny=hero.y+dy*15;if(blocked(LV,nx,hero.y,hero.h))break;hero.x=nx;if(blocked(LV,hero.x,ny,hero.h))break;hero.y=ny}hero.inv=.2;fxRing(60,'#c8b8ff',3)},
+ hot(e){hero.hot={p:e.p,t:e.s,left:e.s};VFX.halo(hero.x,hero.y,'#7dffb0');VFX.crosses(hero.x,hero.y-10,'#7dffb0',10)},
+ buff(e){const b=hero.bf;b.atk=e.atk||1;b.def=e.def||1;b.spd=e.spd||1;b.t=e.s;fxRing(80,e.c,4);VFX.rune(hero.x,hero.y,62,e.c||'#fff',.7);VFX.pillar(hero.x,hero.y,e.c||'#fff',130,28);VFX.motes(hero.x,hero.y-20,e.c||'#fff',16,1.2)},
+ shield(e){hero.abs=hero.mhp*e.abs;hero.absT=e.s;fxRing(70,e.c,6);VFX.dome(hero.x,hero.y,e.c||'#bfe0ff');VFX.motes(hero.x,hero.y-20,e.c||'#bfe0ff',12,1)},
+ dot(e){fxRing(e.r,e.c,3);VFX.shock(hero.x,hero.y,e.r,e.c||'#8fe06a',{cr:0,dust:e.c});VFX.puff(hero.x,hero.y-10,e.c||'#8fe06a',12,e.r*.6);foes().forEach(b=>{if(inR(b,e.r))b.dot={dps:Math.max(2,Math.round(dmgBase()*e.dps)),t:e.s,acc:0}})},
+ slow(e){fxRing(e.r,e.c||'#8fd',3);VFX.shock(hero.x,hero.y,e.r,e.c||'#9fe0ff',{cr:1,dust:'#e8f6ff'});foes().forEach(b=>{if(inR(b,e.r))b.slow={f:e.f,t:e.s}})},
+ stun(e){fxRing(e.r,e.c,5);VFX.shock(hero.x,hero.y,e.r,e.c||'#ffd24a');VFX.shake(3,.15);foes().forEach(b=>{if(inR(b,e.r)){b.stun=e.s;b.tele=null;VFX.stars(b.x,b.y-60);floaters.push({x:b.x,y:b.y-84,t:0,txt:'¡Aturdido!',c:'#ffd24a'})}})},
+ drain(e){fxRing(e.r,e.c,4);VFX.shock(hero.x,hero.y,e.r,e.c||'#d04a6a');foes().forEach(b=>{if(inR(b,e.r))VFX.proj(b.x,b.y,hero.x,hero.y,e.c||'#d04a6a',{w:.8})});let tot=0;foes().forEach(b=>{if(inR(b,e.r)){const bf=b.hp;hit(b,e.m,100);tot+=Math.max(0,bf-b.hp)}});if(tot>0){const g=Math.round(tot*e.pct);hero.hp=Math.min(hero.mhp,hero.hp+g);floaters.push({x:hero.x,y:hero.y-90,t:0,txt:'+'+g,c:'#ff7a9a'})}},
+ blink(e){VFX.smoke(hero.x,hero.y,e.c||'#c8b8ff');setTimeout(()=>{VFX.smoke(hero.x,hero.y,e.c||'#c8b8ff')},0);const a=aimAngle(),dx=Math.cos(a),dy=Math.sin(a);fxRing(60,'#c8b8ff',3);for(let i=0;i<Math.round(e.d/15);i++){const nx=hero.x+dx*15,ny=hero.y+dy*15;if(blocked(LV,nx,hero.y,hero.h))break;hero.x=nx;if(blocked(LV,hero.x,ny,hero.h))break;hero.y=ny}hero.inv=.2;fxRing(60,'#c8b8ff',3)},
  net(){return tryCatch()}
 };
 function runFx(sk){let r;sk.fx.forEach(e=>{if(FX[e.t](e)===false)r=false});return r}
@@ -227,13 +228,13 @@ function tickFx(dt){const b=hero.bf;if(b.t>0){b.t-=dt;if(b.t<=0){b.atk=b.def=b.s
   for(const k in hero.cds){hero.cds[k]=Math.max(0,hero.cds[k]-dt)}}
 function useSkill(s){if(!s){toast('Vacío: aquí irá una habilidad nueva al subir de nivel',1300);return}
   if(hero.stun>0||(hero.cds[s.id]||0)>0)return;if(hero.mp<s.mp){toast('Sin maná',700);return}
-  const r=runFx(s);if(r===false)return;hero.mp-=s.mp;hero.cds[s.id]=s.cd}
+  VFX.col=(s.fx[0]&&s.fx[0].c)||null;const r=runFx(s);VFX.col=null;if(r===false)return;hero.mp-=s.mp;hero.cds[s.id]=s.cd}
 let _hsig='';
-function useUlt(){if(hero.stun>0)return;if(hero.ult<100){toast('Furia: '+Math.floor(hero.ult)+'/100',800);return}hero.ult=0;aoe(270,3.6,'ult',true)}
+function useUlt(){if(hero.stun>0)return;if(hero.ult<100){toast('Furia: '+Math.floor(hero.ult)+'/100',800);return}hero.ult=0;VFX.col='#ffd24a';aoe(270,3.6,'ult',true);VFX.col=null;VFX.pillar(hero.x,hero.y,'#ffd24a',230,56);VFX.rune(hero.x,hero.y,230,'#ffd24a',.9);VFX.shock(hero.x,hero.y,290,'#ffd24a');VFX.slash(hero.x,hero.y,faceAngle(),'#ffe48a',{v:2,r:100,w:1.8});VFX.shake(9,.35);VFX.hitstop(.09)}
 function dmgBase(){return hero.atk*hero.bf.atk*rnd(.7,1.1)+rnd(3,8)}
 function hit(b,mult,kb){if(b.pl&&!pvpGate(b))return;wearGear('atk',.12);const dmg=Math.round(dmgBase()*mult);b.hp=(b.mob&&!MOBS[b.mob].tame)?b.hp-dmg:Math.max(Math.ceil(b.max*.04),b.hp-dmg);b.flash=.18;b.flee=0;b.aggro=1;
   floaters.push({x:b.x,y:b.y-60,t:0,txt:(mult>1.8?'💥':'')+'-'+dmg,c:mult>1.8?'#ff8a2a':'#fff0d0',big:mult>1.8?1:0,sx:rnd(-14,14)});
-  for(let i=0;i<8;i++)parts.push({x:b.x,y:b.y-24,vx:rnd(-90,90),vy:rnd(-130,-20),l:.5,c:'#fff',s:3,g:300});
+  VFX.burst(b.x,b.y-30,VFX.col||(mult>1.8?'#ffb04a':'#fff0d0'),mult>1.8?1.5:.8);if(mult>1.8){VFX.shake(3.5,.14);if(mult>2.2)VFX.hitstop(.05)}
   if(kb){const a=Math.atan2(b.y-hero.y,b.x-hero.x);b.kx=Math.cos(a)*kb;b.ky=Math.sin(a)*kb}
   hero.ult=Math.min(100,hero.ult+(mult>1.8?9:5));
   if(b.mob&&b.hp<=0)killMob(b);
@@ -242,26 +243,26 @@ function aoe(r,mult,kind,ult){const l=foes().filter(b=>Math.hypot(b.x-hero.x,b.y
   l.forEach(b=>hit(b,mult,ult?420:260));if(!l.length)floaters.push({x:hero.x,y:hero.y-70,t:0,txt:'¡Al aire!',c:'#aaa'})}
 function lunge(){const a=faceAngle();const dx=Math.cos(a),dy=Math.sin(a);let ox=hero.x,oy=hero.y;
   for(let i=0;i<10;i++){const nx=hero.x+dx*15,ny=hero.y+dy*15;if(blocked(LV,nx,hero.y,hero.h))break;hero.x=nx;if(blocked(LV,hero.x,ny,hero.h))break;hero.y=ny}
-  hero.inv=.2;hero.swing=.3;rings.push({x:hero.x,y:hero.y,r:6,mr:70,t:0,c:'#cfe3ff',w:4});
+  hero.inv=.2;hero.swing=.3;rings.push({x:hero.x,y:hero.y,r:6,mr:70,t:0,c:'#cfe3ff',w:4});VFX.streak(ox,oy,hero.x,hero.y,'#cfe3ff',34);VFX.slash(hero.x,hero.y,a,'#cfe3ff',{r:70});
   foes().forEach(b=>{const t=((b.x-ox)*dx+(b.y-oy)*dy);const perp=Math.abs((b.x-ox)*dy-(b.y-oy)*dx);if(t>-30&&t<230&&perp<60)hit(b,1.9,200)})}
-function heal(p){hero.hp=Math.min(hero.mhp,hero.hp+hero.mhp*p);floaters.push({x:hero.x,y:hero.y-90,t:0,txt:'+'+Math.round(hero.mhp*p),c:'#7dffb0'});for(let i=0;i<14;i++)parts.push({x:hero.x+rnd(-20,20),y:hero.y-rnd(0,40),vx:rnd(-15,15),vy:-rnd(40,90),l:.9,c:'#7dffb0',s:3,g:-20,add:1})}
-function shout(){rings.push({x:hero.x,y:hero.y,r:10,mr:220,t:0,c:'#ffb04a',w:5});foes().forEach(b=>{if(Math.hypot(b.x-hero.x,b.y-hero.y)<230){b.stun=2.4;b.tele=null;floaters.push({x:b.x,y:b.y-84,t:0,txt:'¡Aturdido!',c:'#ffd24a'})}})}
+function heal(p){VFX.halo(hero.x,hero.y,'#7dffb0');VFX.crosses(hero.x,hero.y-10,'#7dffb0',12);hero.hp=Math.min(hero.mhp,hero.hp+hero.mhp*p);floaters.push({x:hero.x,y:hero.y-90,t:0,txt:'+'+Math.round(hero.mhp*p),c:'#7dffb0'});for(let i=0;i<14;i++)parts.push({x:hero.x+rnd(-20,20),y:hero.y-rnd(0,40),vx:rnd(-15,15),vy:-rnd(40,90),l:.9,c:'#7dffb0',s:3,g:-20,add:1})}
+function shout(){VFX.shock(hero.x,hero.y,220,'#ffb04a');VFX.rune(hero.x,hero.y,180,'#ffb04a',.6);VFX.shake(4,.2);rings.push({x:hero.x,y:hero.y,r:10,mr:220,t:0,c:'#ffb04a',w:5});foes().forEach(b=>{if(Math.hypot(b.x-hero.x,b.y-hero.y)<230){b.stun=2.4;b.tele=null;floaters.push({x:b.x,y:b.y-84,t:0,txt:'¡Aturdido!',c:'#ffd24a'})}})}
 function faceAngle(){return hero.dir==='e'?0:hero.dir==='w'?Math.PI:hero.dir==='s'?Math.PI/2:-Math.PI/2}
 function turnTo(x,y){const dx=x-hero.x,dy=y-hero.y;hero.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'e':'w'):(dy>0?'s':'n')}
 function pickTarget(r){const t=hero.target;if(t&&wild.includes(t)&&t.lvl===LV.id&&Math.hypot(t.x-hero.x,t.y-hero.y)<r+60)return t;
   let best=null,bd=r;foes().forEach(b=>{const d=Math.hypot(b.x-hero.x,b.y-hero.y);if(d<bd){bd=d;best=b}});return best}
 function lightAttack(){if(hero.cdA>0||hero.stun>0||hero.blocking||cap||hero.dodgeT>0)return false;
-  const t=pickTarget(170);if(!t){hero.swing=.22;hero.cdA=.3;return false}
+  const t=pickTarget(170);if(!t){hero.swing=.22;hero.cdA=.3;VFX.slash(hero.x,hero.y,faceAngle(),'#ffffff',{v:hero.combo&1,r:52});return false}
   hero.target=t;turnTo(t.x,t.y);hero.combo=hero.comboT>0?(hero.combo+1)%3:0;hero.comboT=1.1;hero.swing=.25;hero.cdA=.42;
-  const last=hero.combo===2;
+  const last=hero.combo===2;VFX.slash(hero.x,hero.y,Math.atan2(t.y-hero.y,t.x-hero.x),last?'#ffe8b0':'#ffffff',{v:hero.combo,r:last?84:60,w:last?1.5:1});if(last)VFX.shock(hero.x,hero.y,120,'#ffe8b0',{cr:0});
   if(Math.hypot(t.x-hero.x,t.y-hero.y)>110){const a=Math.atan2(t.y-hero.y,t.x-hero.x);const nx=hero.x+Math.cos(a)*26,ny=hero.y+Math.sin(a)*26;if(!blocked(LV,nx,ny,hero.h)){hero.x=nx;hero.y=ny}}
   if(last){foes().forEach(b=>{if(Math.hypot(b.x-hero.x,b.y-hero.y)<120)hit(b,1.35,140)})}else hit(t,1,60);return true}
 function heavyAttack(){if(hero.cdA>0||hero.stun>0||hero.st<25||cap)return false;const t=pickTarget(200);hero.st-=25;hero.cdA=.9;hero.swing=.35;
-  if(t){turnTo(t.x,t.y);hero.target=t}rings.push({x:hero.x,y:hero.y,r:8,mr:110,t:0,c:'#ffd0a0',w:5});foes().forEach(b=>{if(Math.hypot(b.x-hero.x,b.y-hero.y)<125)hit(b,2.3,340)});return true}
+  if(t){turnTo(t.x,t.y);hero.target=t}VFX.slash(hero.x,hero.y,t?Math.atan2(t.y-hero.y,t.x-hero.x):faceAngle(),'#ffd0a0',{v:2,r:92,w:1.7});VFX.shock(hero.x,hero.y,125,'#ffd0a0');VFX.shake(4.5,.18);rings.push({x:hero.x,y:hero.y,r:8,mr:110,t:0,c:'#ffd0a0',w:5});foes().forEach(b=>{if(Math.hypot(b.x-hero.x,b.y-hero.y)<125)hit(b,2.3,340)});return true}
 function dodge(){if(hero.dodgeT>0||hero.stun>0)return;hero.dodgeT=.3;hero.inv=.34;
   let ix=0,iy=0;if(keys['a']||keys['arrowleft'])ix--;if(keys['d']||keys['arrowright'])ix++;if(keys['w']||keys['arrowup'])iy--;if(keys['s']||keys['arrowdown'])iy++;
   if(joyV){ix=joyV[0];iy=joyV[1]}if(!ix&&!iy){const a=faceAngle();ix=Math.cos(a);iy=Math.sin(a)}const m=Math.hypot(ix,iy);hero.dvx=ix/m*560;hero.dvy=iy/m*560;
-  for(let i=0;i<6;i++)parts.push({x:hero.x,y:hero.y-6,vx:rnd(-30,30),vy:rnd(-20,10),l:.4,c:'#dfeaf2',s:4,g:0})}
+  VFX.puff(hero.x,hero.y-4,'#dfeaf2',7,80);for(let i=0;i<6;i++)parts.push({x:hero.x,y:hero.y-6,vx:rnd(-30,30),vy:rnd(-20,10),l:.4,c:'#dfeaf2',s:4,g:0})}
 function setBlock(v){if(v&&(hero.st<5||hero.stun>0))return;hero.blocking=v}
 /* botón de ataque: toque = ligero, mantener = pesado */
 const atkBtn=$('#bAtk');let atkDown=0;
@@ -407,6 +408,7 @@ function updateEnemies(dt){
     b.hp=Math.min(b.max,b.hp+dt*(b.aggro?.2:1.2))});
 }
 function update(dt){
+  dt*=VFX.scale();VFX.update(dt);
   T0+=dt;
   if(fadeDir){fade+=fadeDir*dt*5;if(fadeDir>0&&fade>=1){fade=1;const cb=fadeCb;fadeCb=null;if(cb)cb()}if(fadeDir<0&&fade<=0){fade=0;fadeDir=0}}
   const frozen=fadeDir>0;
@@ -542,7 +544,7 @@ function render(){
   const L=LV,z=cam.z;
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05070b';ctx.fillRect(0,0,W,H);
   const zz=z*DPR;let ncs=CS;if(zz>.86)ncs=1;else if(zz<.66)ncs=.5;if(ncs!==CS){CS=ncs}
-  const OX=Math.round(DPR*(W/2-cam.x*z)),OY=Math.round(DPR*(H/2-cam.y*z)),SS=DPR*z;ctx.setTransform(SS,0,0,SS,OX,OY);
+  const OX=Math.round(DPR*(W/2-cam.x*z+VFX.out.sx)),OY=Math.round(DPR*(H/2-cam.y*z+VFX.out.sy)),SS=DPR*z;ctx.setTransform(SS,0,0,SS,OX,OY);
   const vx0=cam.x-W/2/z,vx1=cam.x+W/2/z,vy0=cam.y-H/2/z,vy1=cam.y+H/2/z;
   envUpdate(L,T0);
   // suelo por chunks
@@ -557,6 +559,7 @@ function render(){
   if(clickTo&&hero.scheme==='pc'){const tt=(performance.now()%700)/700,tgp=path.length?path[path.length-1]:clickTo;ctx.save();ctx.strokeStyle='rgba(255,230,140,'+(1-tt*.6)+')';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(tgp[0],tgp[1]-heightAt(L,tgp[0],tgp[1])*ELEV,20-tt*8,8-tt*3,0,0,7);ctx.stroke();ctx.restore()}
   foes().forEach(b=>{if(b.tele){const k=b.tele.t/b.tele.dur,e=heightAt(L,b.tele.x,b.tele.y)*ELEV;ctx.fillStyle='rgba(255,60,50,'+(.12+.25*k)+')';ctx.strokeStyle='rgba(255,90,70,.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(b.tele.x,b.tele.y-e,b.tele.r,b.tele.r*.55,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,60,50,.4)';ctx.beginPath();ctx.ellipse(b.tele.x,b.tele.y-e,b.tele.r*k,b.tele.r*k*.55,0,0,7);ctx.fill()}});
   rings.forEach(r=>{const k=r.t/.4,rr=r.r+(r.mr-r.r)*k;ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle=r.c;ctx.lineWidth=r.w;ctx.beginPath();ctx.ellipse(r.x,r.y-heightAt(L,r.x,r.y)*ELEV,rr,rr*.55,0,0,7);ctx.stroke();ctx.restore()});
+  VFX.drawGround(ctx);
   drawPickups(ctx,L,vx0,vx1,vy0,vy1,T0);
   // entidades
   E.length=0;
@@ -589,6 +592,7 @@ function render(){
       if(hero.blocking){ctx.strokeStyle='rgba(120,200,255,.9)';ctx.lineWidth=4;ctx.beginPath();const fa=faceAngle();ctx.ellipse(hero.x+Math.cos(fa)*22,hero.y-40+Math.sin(fa)*10,22,30,0,fa-1.2,fa+1.2);ctx.stroke()}
       if(hero.swing>0){const k=1-hero.swing/.3;ctx.save();ctx.strokeStyle='rgba(255,255,255,'+Math.max(0,1-k)+')';ctx.lineWidth=6;ctx.lineCap='round';const d=hero.dir==='w'?-1:1;ctx.beginPath();ctx.arc(hero.x+d*20,hero.y-36,36,(-1.1+k*2)+(d<0?3.14:0),(-0.2+k*2)+(d<0?3.14:0));ctx.stroke();ctx.restore()}
       ctx.restore()}}
+  VFX.drawAir(ctx,T0);
   drawNet();
   // techos
   L.buildings.forEach(b=>{if(b.img||b.noroof)return;const X=b.tx*TS,Y=b.ty*TS;if(X+b.w*TS>vx0-60&&X<vx1+60&&Y+b.h*TS>vy0-200&&Y<vy1+60)drawRoof(ctx,L,b)});
@@ -661,7 +665,7 @@ function start(){if(LV)return;
 const GUIDE={
  'Empezar':`<p><b>⚙ Ajustes</b> (arriba a la derecha): cámara cerca/lejos, esta Guía, ☁ nube y mapa grande. El mapa pequeño también se toca para abrir el grande. El día, el atardecer y la noche cambian solos con la hora del juego. Los controles se eligen solos: celular = botones de pelea, PC = clic y atajos.</p><p><b>Controles PC:</b> WASD o clic para caminar · clic en un bicho = fijar y atacar · Espacio ataque (mantén = pesado) · Shift/clic der. bloquear · E hablar · 1-3 habilidades · Q o 4 cambia la barra · R furia · Tab objetivo · M mapa · C equipo · B bichos · H esta guía.</p><p><b>Paneles (PC):</b> el mapa con sus iconos y la lista de batalla/misiones se mueven con el ✥ de su esquina y se bloquean con el 📌.</p><p><b>Móvil:</b> joystick a la izquierda y a la derecha el botón ⚔️ con 3 habilidades y el 🔄 para cambiar de página.</p><p><b>Cómo subes de nivel:</b> matando monstruos y jefes (más XP cuanto más fuertes) y completando mazmorras. Los humanos ganan +5% de XP.</p><p><b>Ciudad segura:</b> en las zonas verdes nadie te ataca; ahí están las tiendas, el banco y la taberna. Colores de los carteles: verde segura, amarillo caza (PvP desde Nv 15), rojo PvP libre.</p>`,
  'Razas':`<table><tr><th>Raza</th><th>Rol y estadísticas</th></tr>${RACES.map(r=>`<tr><td>${r.n}${r.nuevo?' <span class="tg">NUEVA</span>':''}</td><td><b>${r.role}</b>: ${r.bonus}<br>❤️${Math.round((r.st.hp-1)*100)}% ⚔️${Math.round((r.st.atk-1)*100)}% 🛡️${Math.round((r.st.def-1)*100)}% 🔷${Math.round((r.st.mp-1)*100)}% 💨${Math.round((r.st.spd-1)*100)}%</td></tr>`).join('')}</table><p>La raza y el género se eligen <b>una sola vez</b>, al crear tu personaje (cambiarlos será de pago más adelante). Las estadísticas son porcentajes respecto a un Humano.</p>`,
- 'Tu personaje y la nube':`<p><b>Pantalla de inicio:</b> muestra cuevas, jefes y monstruos con personajes al azar, y tiene música de fondo. Toca la pantalla para activarla y usa el botón 🔊 de arriba a la derecha para silenciarla (se recuerda). La música se apaga al empezar a jugar.</p><p><b>Crear personaje:</b> al empezar eliges <b>nombre</b> (3-14 letras o números), <b>raza</b>, <b>género</b>, color de <b>piel</b>, de <b>pelo</b> (si tu personaje tiene pelo; los que llevan casco, capucha o cuernos no) y de <b>ropa</b> (arriba, pantalón/falda y botas). El botón 🎲 lo hace al azar. Tu armadura no se ve en el personaje: solo el arma.</p><p><b>Guardado:</b> el juego guarda solo, cada pocos segundos, <b>en este navegador</b>. Si borras los datos del navegador o juegas desde otro dispositivo, lo perderías. Por eso existe el botón <b>☁</b> del menú:</p><ul><li><b>Conectar con Google</b>: respalda tu personaje en la nube y lo recuperas en cualquier dispositivo (en la pantalla de inicio: «Entrar con Google»).</li><li><b>Código de guardado</b>: copia el código y guárdalo; pegándolo en otro dispositivo cargas tu personaje.</li></ul><p>La misión <b>Respaldo de aventurero</b> te regala un <b>Amuleto del Alma</b>, 150 de oro y XP cuando conectas Google. La moneda del juego es el <b>oro</b>: una moneda con runa de hielo y gema violeta.</p>`,
+ 'Tu personaje y la nube':`<p><b>Ventanas:</b> en PC se abren abajo a la izquierda y en el celular abajo (vertical) o a la izquierda (horizontal), para no taparte al personaje. <b>Combate:</b> los ataques y habilidades tienen animaciones propias (tajos, impactos, runas, proyectiles, escudo, auras y sacudida de cámara en golpes fuertes). Si sale 🔄 «Nueva versión», tócalo para actualizar.</p><p><b>Pantalla de inicio:</b> muestra cuevas, jefes y monstruos con personajes al azar, y tiene música de fondo. Toca la pantalla para activarla y usa el botón 🔊 de arriba a la derecha para silenciarla (se recuerda). La música se apaga al empezar a jugar.</p><p><b>Crear personaje:</b> al empezar eliges <b>nombre</b> (3-14 letras o números), <b>raza</b>, <b>género</b>, color de <b>piel</b>, de <b>pelo</b> (si tu personaje tiene pelo; los que llevan casco, capucha o cuernos no) y de <b>ropa</b> (arriba, pantalón/falda y botas). El botón 🎲 lo hace al azar. Tu armadura no se ve en el personaje: solo el arma.</p><p><b>Guardado:</b> el juego guarda solo, cada pocos segundos, <b>en este navegador</b>. Si borras los datos del navegador o juegas desde otro dispositivo, lo perderías. Por eso existe el botón <b>☁</b> del menú:</p><ul><li><b>Conectar con Google</b>: respalda tu personaje en la nube y lo recuperas en cualquier dispositivo (en la pantalla de inicio: «Entrar con Google»).</li><li><b>Código de guardado</b>: copia el código y guárdalo; pegándolo en otro dispositivo cargas tu personaje.</li></ul><p>La misión <b>Respaldo de aventurero</b> te regala un <b>Amuleto del Alma</b>, 150 de oro y XP cuando conectas Google. La moneda del juego es el <b>oro</b>: una moneda con runa de hielo y gema violeta.</p>`,
  'Equipo':`<table><tr><th>Set</th><th>Nivel</th><th>Def / Atq</th></tr>${SETS.map(s=>`<tr><td>${s.n}</td><td>${s.tag}</td><td>${s.def} / ${s.atk}</td></tr>`).join('')}</table><p><b>La armadura no se ve en el personaje</b>: tu aspecto lo define solo tu raza y género, y en el juego solo se ve el <b>arma</b>. En 🛡️ Equipo (C) pones cada pieza que compres, forjes o encuentres en su ranura (${SLOTN.join(', ')}) con las flechas ‹ ›, o usas un set rápido. Cada pieza solo da estadísticas. Si juntas las 4 piezas de armadura del mismo set, activas su <b>bonus</b> (+10% defensa) y su aura de color (Vacío y Dragón). Mezclar sets sí se puede, pero sin bonus.</p>`,
  'Monstruos':`<p>Cada zona tiene sus propios monstruos y cada mazmorra con jefe tiene el suyo. Se matan (los que no son atrapables) y dan <b>XP</b>; reaparecen a los ~20 s (los jefes a los 4 min). Al morir sueltan <b>oro, materiales, pociones y a veces equipo</b> (ver pestaña Botín y muerte). Los jugadores simulados (☠ y azules) son PvP: solo desde el Nv 15 y fuera de ciudades.</p><p><b>Comportamientos:</b> <i>rápido</i> golpea veloz; <i>embiste</i> se lanza hacia ti (esquiva con Q); <i>a distancia</i> marca un círculo en el suelo y golpea ahí (sal de él); <i>bruto</i> lento y con golpe de área grande. Los jefes hacen una onda enorme cada 3 ataques.</p><p><b>Defensa:</b> tu equipo reduce el daño que reciben de monstruos (Set de Hierro ≈ -27%, Vacío ≈ -40%, Dragón ≈ -47%). Cada jefe está pensado para el set de su zona: con menos equipo es muy peligroso en solitario.</p><table><tr><th>Monstruo</th><th>Nv</th><th>Tipo</th></tr>${Object.values(MOBS).map(m=>'<tr><td>'+(m.boss?'👑 ':'')+m.n+'</td><td>'+(m.boss?m.lv[0]:m.lv[0]+'-'+m.lv[1])+'</td><td>'+({melee:'cuerpo a cuerpo',fast:'rápido',charger:'embiste',ranged:'a distancia',brute:'bruto'})[m.ai]+(m.tame?' · atrapable 🕸️':'')+'</td></tr>').join('')}</table>`,
  'Habilidades':`<p><b>Cada raza tiene su propio kit de 10 habilidades, ninguna igual a la de otra raza.</b> Empiezas con 1 habilidad básica (Nv 1) y vas desbloqueando las demás al subir de nivel (Nv 2, 4, 6, 10, 15, 22, 30, 40 y 50); la de Nv 4 es tu herramienta de captura. Se van llenando las barras: el botón <b>🔄</b> (o <b>Q</b> / <b>4</b> en PC) cambia de barra. Los huecos vacíos <b>·</b> se llenan al llegar al nivel indicado.</p><p>Mira todo tu kit (y el de las otras razas) en <b>⚙ Ajustes → ⚔ Habilidades</b>.</p><p><b>Ataque:</b> botón grande ⚔️ (toque = golpe, mantén = golpe pesado). En PC: <b>Espacio</b>; habilidades con <b>1-3</b>; <b>R</b> = Furia.</p><p><b>Maná 🔵:</b> cada habilidad gasta maná, que se recupera poco a poco. La estamina (verde) solo se usa para el golpe pesado y el bloqueo (Shift o clic derecho en PC). Ya no existe el esquive.</p><p><b>🕸️ Red:</b> se desbloquea en el Nv 4 y sirve para atrapar bichos débiles.</p>`,
