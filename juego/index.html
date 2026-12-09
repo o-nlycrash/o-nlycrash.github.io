@@ -167,15 +167,11 @@ body:not(.touch) #qtrack{position:static;max-width:none;margin-bottom:6px;pointe
 body:not(.touch) #me{width:250px;padding:8px 10px 9px;font-size:15px}
 body:not(.touch) #me b{font-size:16px}
 body:not(.touch) #meGold{font-size:14px!important}
-body.touch #me .bar{margin-top:3px}body.touch #me .bar:nth-of-type(1){height:15px!important}body.touch #me .bar:nth-of-type(1) span{font-size:10px!important;line-height:15px!important}body.touch #me .bar:nth-of-type(2){height:4px!important}body.touch #me .bar:nth-of-type(3){height:13px!important}body.touch #me .bar:nth-of-type(3) span{font-size:9.5px!important;line-height:13px!important}body.touch #me .bar:nth-of-type(4){height:4px!important}
-body.touch #hpn{top:0!important;right:6px!important;font-size:10px!important;line-height:15px!important;font-weight:700;color:#fff;opacity:1;text-shadow:0 1px 2px #000}body.touch #mpn{top:0!important;right:6px!important;font-size:9.5px!important;line-height:13px!important;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
-body:not(.touch) #me .bar{margin-top:5px}
-body:not(.touch) #me .bar:nth-of-type(1){height:20px!important}
-body:not(.touch) #me .bar:nth-of-type(2){height:5px!important}
-body:not(.touch) #me .bar:nth-of-type(3){height:16px!important}
-body:not(.touch) #me .bar:nth-of-type(4){height:5px!important}
+body.touch #me .bar{margin-top:2px}body.touch #me .bar.b1{height:13px!important}body.touch #me .bar.b1 span{font-size:10px!important;line-height:13px!important}body.touch #me .bar.b2{height:4px!important}body.touch #me .bar.b3{height:11px!important}body.touch #me .bar.b3 span{font-size:9.5px!important;line-height:11px!important}body.touch #me .bar.b4{height:4px!important}
+body.touch #hpn{top:0!important;right:6px!important;font-size:10px!important;line-height:13px!important;font-weight:700;color:#fff;opacity:1;text-shadow:0 1px 2px #000}body.touch #mpn{top:0!important;right:6px!important;font-size:9.5px!important;line-height:11px!important;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+body:not(.touch) #me .bar{margin-top:5px}body:not(.touch) #me .bar.b1{height:20px!important}body:not(.touch) #me .bar.b2{height:5px!important}body:not(.touch) #me .bar.b3{height:17px!important}body:not(.touch) #me .bar.b4{height:5px!important}
 body:not(.touch) #hpn{font-size:13px;font-weight:700;top:2px;right:6px;line-height:16px;text-shadow:0 1px 2px #000;color:#fff}
-body:not(.touch) #mpn{font-size:12px;font-weight:700;top:1px;right:6px;line-height:14px;text-shadow:0 1px 2px #000;color:#fff}
+body:not(.touch) #mpn{font-size:12px;font-weight:700;top:1px;right:6px;line-height:15px;text-shadow:0 1px 2px #000;color:#fff}
 body:not(.touch) #lcol{top:118px;width:250px}
 body:not(.touch) #lcol #mini{width:250px;height:178px}
 body:not(.touch) #lcol #dock .btn{height:46px;font-size:22px}
@@ -203,10 +199,10 @@ body:not(.touch) .dgrip{display:flex}
 <div id="me" class="card">
   <div><b id="meName">O_nlyCrash</b> · Nv <b id="meLv">1</b> <span id="meGold" style="float:right;color:#ffd98a;font-size:11px"></span></div>
   <div id="meRace" style="opacity:.8;font-size:10.5px"></div>
-  <div class="bar" style="height:11px"><i id="hp" style="width:100%;background:#e0554e"></i><span id="hpn"></span></div>
-  <div class="bar" style="height:3px"><i id="sta" style="width:100%;background:#4cd07a"></i></div>
-  <div class="bar" style="height:9px"><i id="mp" style="width:100%;background:#4a8cff"></i><span id="mpn"></span></div>
-  <div class="bar" style="height:3px"><i id="xpb" style="width:0%;background:#e8c04a"></i></div>
+  <div class="bar b1" style="height:11px"><i id="hp" style="width:100%;background:#e0554e"></i><span id="hpn"></span></div>
+  <div class="bar b2" style="height:3px"><i id="sta" style="width:100%;background:#4cd07a"></i></div>
+  <div class="bar b3" style="height:9px"><i id="mp" style="width:100%;background:#4a8cff"></i><span id="mpn"></span></div>
+  <div class="bar b4" style="height:3px"><i id="xpb" style="width:0%;background:#e8c04a"></i></div>
 </div>
 <div id="pots"><button id="bPh" class="pb"><span><img src="img/pots/hp2.png" width="30" height="30" alt=""></span><b id="phn">0</b></button><button id="bPm" class="pb"><span><img src="img/pots/mp2.png" width="30" height="30" alt=""></span><b id="pmn">0</b></button></div>
 <div id="chips"></div><div id="qtrack" class="card"></div>
@@ -291,14 +287,14 @@ body:not(.touch) .dgrip{display:flex}
   <div class="note">👆 Toca el mapa para caminar hasta allí · ❗ amarillo = misión (dónde ir) · ❓ verde = entregar · 🟡 = escaleras · 🟣 = Grieta del Vacío · 🔴 = tú. Los colores de los carteles: verde zona segura, amarillo caza (PvP desde Nv 15), rojo PvP libre.</div>
 </div>
 
-<script src="js/world.js?v=20261210c"></script>
-<script src="js/engine.js?v=20261210c"></script>
-<script src="js/layers.js?v=20261210c"></script>
-<script src="js/bestiary.js?v=20261210c"></script>
-<script src="js/skills.js?v=20261210c"></script>
-<script src="js/rpg.js?v=20261210c"></script>
-<script src="js/game.js?v=20261210c"></script>
-<script src="js/intro.js?v=20261210c"></script>
-<script type="module" src="js/cloud.js?v=20261210c"></script>
+<script src="js/world.js?v=20261210d"></script>
+<script src="js/engine.js?v=20261210d"></script>
+<script src="js/layers.js?v=20261210d"></script>
+<script src="js/bestiary.js?v=20261210d"></script>
+<script src="js/skills.js?v=20261210d"></script>
+<script src="js/rpg.js?v=20261210d"></script>
+<script src="js/game.js?v=20261210d"></script>
+<script src="js/intro.js?v=20261210d"></script>
+<script type="module" src="js/cloud.js?v=20261210d"></script>
 </body>
 </html>
