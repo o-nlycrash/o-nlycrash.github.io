@@ -103,7 +103,7 @@ function ui(){
   [...racesEl.children].forEach((b,i)=>b.classList.toggle('on',RACES[i].id===hero.race));
   [...setsEl.children].forEach((b,i)=>b.classList.toggle('on',i===hero.set&&(i>0||eq.head+eq.chest+eq.legs+eq.boots+eq.shield===0)));
   $('#gM').classList.toggle('on',hero.g==='m');$('#gF').classList.toggle('on',hero.g==='f');
-  $('#raceNote').innerHTML='<b>'+R.n+(R.nuevo?' (nueva)':'')+'.</b> '+R.bonus+' <i style="opacity:.7">(ejemplo)</i>';
+  $('#raceNote').innerHTML='<b>'+R.n+(R.nuevo?' (nueva)':'')+'.</b> '+R.bonus+'';
   drawPreview();
   const st=eqStats(eq);
   $('#stDef').textContent=hero.def+(st.full?' ✦':'');$('#stAtk').textContent=hero.atk;
