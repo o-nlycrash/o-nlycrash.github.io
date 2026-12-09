@@ -160,7 +160,7 @@ function buildCr(){
   R.innerHTML='<h4>Nombre</h4><input type="text" id="inName" maxlength="14" autocomplete="off" placeholder="Tu nombre de aventurero"><div id="crErr"></div>'
    +'<h4>Raza</h4><div class="chs" id="chRace">'+RACES.map(r=>'<button data-v="'+r.id+'">'+r.n+(r.nuevo?'<i>NUEVA</i>':'')+'</button>').join('')+'</div><div id="rn"></div>'
    +'<h4>Género</h4><div class="chs" id="chG"><button data-v="m">♂ Hombre</button><button data-v="f">♀ Mujer</button></div>'
-   +'<h4>Piel</h4><div class="chs" id="chSkin">'+LOOK_SKIN.map((s,i)=>'<button data-v="'+i+'">'+s.n+'</button>').join('')+'</div>'
+   +'<h4>Piel</h4><div class="chs" id="chSkin">'+LOOK_SKIN.map((s,i)=>'<button data-v="'+i+'">'+(s.c?'<b style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(255,255,255,.5);background:'+s.c+'"></b>':'')+s.n+'</button>').join('')+'</div>'
    +'<h4 id="hHair">Pelo</h4><div id="hairBox"></div>'
    +'<h4>Ropa de arriba</h4>'+swatches('swTop',-1,1)+'<h4>Pantalón / falda</h4>'+swatches('swLegs',-1,1)+'<h4>Botas</h4>'+swatches('swBoots',-1,1)
    +'<div class="note" style="font-size:11px;opacity:.65;margin-top:10px">Tu armadura no se ve en el personaje (como en Tibia): solo tu arma. ¡Más peinados llegan pronto!</div>';

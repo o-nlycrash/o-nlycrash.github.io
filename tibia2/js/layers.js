@@ -154,7 +154,7 @@ function drawShield(g,fx,fi,tier,view){
 
 
 /* ---------- APARIENCIA: colores de piel, pelo y ropa (se recolorea la hoja del cuerpo) ---------- */
-const LOOK_SKIN=[{n:'Natural'},{n:'Clara',l:1.16,s:.9},{n:'Dorada',l:.94,h:-6,s:1.15},{n:'Morena',l:.78,h:-4,s:1.05},{n:'Oscura',l:.6,h:-3,s:.95},{n:'Fantasía',l:1,h:190,s:1.1}];
+const LOOK_SKIN=[{n:'Natural'},{n:'Clara',c:'#f0c8a4'},{n:'Dorada',c:'#d9a066'},{n:'Morena',c:'#a8693d'},{n:'Oscura',c:'#6b3f24'},{n:'Verde',c:'#5fae4a'},{n:'Azul',c:'#4a7fd8'},{n:'Roja',c:'#c93a3a'},{n:'Morada',c:'#8a4bd8'},{n:'Gris',c:'#8a8f98'},{n:'Rosa',c:'#e58ab8'}];
 const LOOK_COLS=['#1d1a1a','#5a3a22','#c9a24a','#b4491f','#d9d9d9','#7a7f88','#3a6fd8','#d8509a','#3fae5a','#8a4bd8','#e8c84a','#c93a3a'];
 const LOOK_COLN=['Negro','Castaño','Rubio','Pelirrojo','Blanco','Gris','Azul','Rosa','Verde','Morado','Amarillo','Rojo'];
 /* qué cuerpos tienen pelo que se pueda teñir (los demás llevan casco, capucha, cuernos o son calvos) */
@@ -184,10 +184,11 @@ function applyLook(g,W,Hh,info,key,look){
   for(let o=0;o<W*Hh;o++){const l=lab[o];if(!l||l>5)continue;const i=o*4;if(d[i+3]<60)continue;sum[l]+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;cnt[l]++}
   const pick=(idx,ok2)=>ok2&&idx>=0?lookPal(LOOK_COLS[idx]):null;
   const pal=[null,null,pick(look.hair,!!LOOK_HAIR[key]),pick(look.top,1),pick(look.legs,1),pick(look.boots,1)];
+  if(sk.c)pal[1]=lookPal(sk.c);
   const pc=pal.map(p=>p?[hex(p.k),hex(p.b),hex(p.l)]:null);
   for(let o=0;o<W*Hh;o++){const l=lab[o];if(!l||l>5)continue;const i=o*4;if(d[i+3]<60)continue;
     const r=d[i],g2=d[i+1],b=d[i+2];
-    if(l===1){if(sk.l||sk.h||sk.s){let[h,s,li]=rgb2hsl(r,g2,b);const c2=hsl2rgb(h+(sk.h||0),Math.min(1,s*(sk.s||1)),Math.min(.97,li*(sk.l||1)));d[i]=c2[0];d[i+1]=c2[1];d[i+2]=c2[2]}continue}
+    if(l===1&&!sk.c){if(sk.l||sk.h||sk.s){let[h,s,li]=rgb2hsl(r,g2,b);const c2=hsl2rgb(h+(sk.h||0),Math.min(1,s*(sk.s||1)),Math.min(.97,li*(sk.l||1)));d[i]=c2[0];d[i+1]=c2[1];d[i+2]=c2[2]}continue}
     const P=pc[l];if(!P||!cnt[l])continue;
     const Yp=r*.3+g2*.59+b*.11,t=Yp/Math.max(20,sum[l]/cnt[l]),sh=Math.min(.9,Math.max(.04,.5+(t-1)*.36)),K=P[0],B=P[1],Lh=P[2];
     let R,G,Bl;if(sh<.5){const u=sh*2;R=K[0]+(B[0]-K[0])*u;G=K[1]+(B[1]-K[1])*u;Bl=K[2]+(B[2]-K[2])*u}else{const u=(sh-.5)*2;R=B[0]+(Lh[0]-B[0])*u;G=B[1]+(Lh[1]-B[1])*u;Bl=B[2]+(Lh[2]-B[2])*u}
