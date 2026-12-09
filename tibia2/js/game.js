@@ -118,14 +118,14 @@ $('#bMap').onclick=()=>{showPanel('#pEq',false);showPanel('#pBi',false);showPane
 
 $('#mini').onclick=()=>$('#bMap').click();
 const MOODN=['Día','Atardecer','Noche','Ciclo'];
-$('#bAm').onclick=()=>{mood=(mood+1)%4;$('#bAm').title='Ambiente: '+MOODN[mood];toast('🌗 Ambiente: '+MOODN[mood],1100)};
-$('#bCtl').onclick=()=>{hero.scheme=hero.scheme==='pc'?'touch':'pc';applyScheme();toast('🎮 Controles: '+(hero.scheme==='pc'?'PC (clic + atajos)':'Móvil (botones de pelea)'),1600)};
+$('#bAm')&&($('#bAm').onclick=()=>{mood=(mood+1)%4;$('#bAm').title='Ambiente: '+MOODN[mood];toast('🌗 Ambiente: '+MOODN[mood],1100)});
+
 function goFull(){const d=document,el=d.documentElement,fs=d.fullscreenElement||d.webkitFullscreenElement;
   if(fs){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
   const rq=el.requestFullscreen||el.webkitRequestFullscreen;
   if(!rq){toast('Tu navegador no permite pantalla completa aquí. En iPhone: Compartir → Añadir a pantalla de inicio.',3200);return}
   Promise.resolve(rq.call(el)).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>toast('No se pudo activar pantalla completa en este navegador',2200))}
-$('#bFs').onclick=goFull;
+
 let fsTried=false;addEventListener('pointerdown',()=>{if(IS_TOUCH&&!fsTried){fsTried=true;const d=document;if(!(d.fullscreenElement||d.webkitFullscreenElement)){const el=d.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(rq){try{Promise.resolve(rq.call(el)).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}}}},{once:false});
 function applyScheme(){document.body.classList.toggle('touch',hero.scheme==='touch')}
 document.querySelectorAll('#zoomPills button').forEach(b=>b.onclick=()=>setZoom(+b.dataset.z));
@@ -574,7 +574,7 @@ function start(){if(LV)return;
   loadGame();{const q2=new URLSearchParams(location.search);if(q2.get('lv')){hero.lv=Math.max(1,Math.min(MAXLV,+q2.get('lv')));hero.xp=0}if(q2.get('gold'))hero.gold=+q2.get('gold');recalcStats(true)}
   if(!DEV){$('#sets').style.display='none';$('#setsH').style.display='none';$('#races').style.display='none';$('#gM').parentNode.style.display='none';$('#raceNote').style.display='none';$('#races').previousElementSibling.style.display='none'}
   initRpgUI();
-  applyScheme();paintHot();ui();renderBichos();$('#loading').style.display='none';
+  hero.scheme=IS_TOUCH?'touch':'pc';applyScheme();paintHot();ui();renderBichos();$('#loading').style.display='none';
   window.__dbg={update,addXp,usePotion,onDeath,recalcStats,giveGear,giveSkull,pvpGate,pickups,saveGame,loadGame,npcAction,openNpc,qAccept,qTurn,questKill,dropLoot,xpNeed,spawnPlayer,killMob,hit,spawnOne,syncEq,hero,wild,team,cam,get LV(){return LV},LEVELS,goTo,blocked,findPath,heightAt,foes,lightAttack,heavyAttack,dodge,useSkill,useUlt,hurt,tryCatch,keys,get stats(){return{chunks:chunkCache.size,fr:frameNo}}};
   requestAnimationFrame(loop);
 }
