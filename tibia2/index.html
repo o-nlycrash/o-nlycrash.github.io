@@ -144,6 +144,7 @@ body.touch #zone{top:calc(8px + var(--st))}
   body.touch #joy{bottom:calc(30px + var(--sb));left:calc(28px + var(--sl))}
 }
 @media (orientation:portrait) and (pointer:coarse){
+  body.touch #pots{right:calc(14px + var(--sr));bottom:calc(205px + var(--sb));max-width:104px}
   body.touch #zone{top:262px}
   body.touch #right{width:130px}#right .card:nth-child(2){display:none}
   body.touch #hot{bottom:calc(190px + var(--sb));transform:translateX(-50%) scale(.92)}
@@ -213,7 +214,7 @@ body.touch .panel{top:6px;left:50%;right:auto;transform:translateX(-50%);width:m
   <button class="sk" id="bUlt"><i></i><span class="ic">⚡</span></button>
 </div>
 
-<div id="hint" class="card"><b>PC:</b> WASD o clic para caminar (busca el camino) · clic en un bicho = fijar y atacar · Espacio ataque (mantén = pesado) · Shift/clic der. bloquear · E hablar · 1-3 habilidades · Q o 4 cambia la barra (2 páginas) · esquivar es un hechizo (pág. 2) · R furia · Tab objetivo · M mapa · C equipo</div>
+<div id="hint" class="card"><b>PC:</b> WASD o clic para caminar (busca el camino) · clic en un bicho = fijar y atacar · Espacio ataque (mantén = pesado) · Shift/clic der. bloquear · E hablar · 1-3 habilidades · Q o 4 cambia la barra · R furia · Tab objetivo · M mapa · C equipo</div>
 <div id="toast"></div>
 <div id="joy"><i></i></div>
 
@@ -252,14 +253,14 @@ body.touch .panel{top:6px;left:50%;right:auto;transform:translateX(-50%);width:m
   <div class="note">👆 Toca el mapa para caminar hasta allí · ❗ amarillo = misión (dónde ir) · ❓ verde = entregar · 🟡 = escaleras · 🟣 = Grieta del Vacío · 🔴 = tú. Los colores de los carteles: verde zona segura, amarillo caza (PvP desde Nv 15), rojo PvP libre.</div>
 </div>
 
-<script src="js/world.js?v=20261209c"></script>
-<script src="js/engine.js?v=20261209c"></script>
-<script src="js/layers.js?v=20261209c"></script>
-<script src="js/bestiary.js?v=20261209c"></script>
-<script src="js/skills.js?v=20261209c"></script>
-<script src="js/rpg.js?v=20261209c"></script>
-<script src="js/game.js?v=20261209c"></script>
-<script src="js/intro.js?v=20261209c"></script>
-<script type="module" src="js/cloud.js?v=20261209c"></script>
+<script src="js/world.js?v=20261209d"></script>
+<script src="js/engine.js?v=20261209d"></script>
+<script src="js/layers.js?v=20261209d"></script>
+<script src="js/bestiary.js?v=20261209d"></script>
+<script src="js/skills.js?v=20261209d"></script>
+<script src="js/rpg.js?v=20261209d"></script>
+<script src="js/game.js?v=20261209d"></script>
+<script src="js/intro.js?v=20261209d"></script>
+<script type="module" src="js/cloud.js?v=20261209d"></script>
 </body>
 </html>
