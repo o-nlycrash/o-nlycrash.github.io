@@ -158,7 +158,7 @@ const LOOK_SKIN=[{n:'Natural'},{n:'Clara',l:1.16,s:.9},{n:'Dorada',l:.94,h:-6,s:
 const LOOK_COLS=['#1d1a1a','#5a3a22','#c9a24a','#b4491f','#d9d9d9','#7a7f88','#3a6fd8','#d8509a','#3fae5a','#8a4bd8','#e8c84a','#c93a3a'];
 const LOOK_COLN=['Negro','Castaño','Rubio','Pelirrojo','Blanco','Gris','Azul','Rosa','Verde','Morado','Amarillo','Rojo'];
 /* qué cuerpos tienen pelo que se pueda teñir (los demás llevan casco, capucha, cuernos o son calvos) */
-const LOOK_HAIR={dwarf_m:1,human_m:1,human_f:1,elf_m:1,elf_f:1,darkelf_f:1,dwarf_f:1,orc_f:1,undead_f:1};
+const LOOK_HAIR={dwarf_m:1,human_m:1,human_f:1,elf_m:1,elf_f:1,darkelf_m:1,darkelf_f:1,dwarf_f:1,orc_m:1,orc_f:1,undead_m:1,undead_f:1};
 const defLook=()=>({skin:0,hair:-1,top:-1,legs:-1,boots:-1});
 function lookSig(l){return l?[l.skin|0,l.hair,l.top,l.legs,l.boots].join('.'):'n'}
 const lookIsDef=l=>!l||(!l.skin&&l.hair<0&&l.top<0&&l.legs<0&&l.boots<0);
