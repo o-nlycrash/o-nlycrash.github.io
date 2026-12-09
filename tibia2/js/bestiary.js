@@ -1,0 +1,72 @@
+/* =========================================================
+   BESTIARIO · Fase 3
+   Cada monstruo tiene hoja propia a/mobs/<id>.webp (792x160, 6 cuadros de 132x160, igual que los personajes:
+   0 frente, 1 frente paso, 2 espalda, 3 espalda paso, 4 lado, 5 lado paso). Mientras la hoja no exista
+   se dibuja una piel PROVISIONAL a partir de un cuerpo de raza (prov). Al soltar la hoja real en a/mobs/
+   el juego la usa solo, sin tocar código.
+   ai: melee | fast (golpe rápido) | charger (embiste) | ranged (ataca de lejos, esquivable) | brute (lento y fuerte)
+   ========================================================= */
+const MOBS={
+ lobo_nieve:{n:'Lobo de nieve',biomes:['meadow','frost','forest'],lv:[1,10],hp:1,spd:1.25,dmg:.9,ai:'fast',sc:.95,tame:1,xp:1,prov:{b:'beast_m',t:[235,240,255],a:.55,sc:.9}},
+ rata_gigante:{n:'Rata gigante',biomes:['meadow','sewer'],lv:[1,9],hp:.8,spd:1.2,dmg:.8,ai:'fast',sc:.8,xp:.8,prov:{b:'beast_f',t:[140,120,105],a:.7,sc:.75}},
+ cocodrilo:{n:'Cocodrilo del lago',biomes:['lake','swamp','coast'],lv:[3,18],hp:1.5,spd:.85,dmg:1.05,ai:'charger',sc:1.15,xp:1.4,prov:{b:'orc_f',t:[95,150,90],a:.75,sc:1.05}},
+ ahogado:{n:'Ahogado',biomes:['lake','swamp','wreck'],lv:[4,18],hp:1.1,spd:.8,dmg:1,ai:'melee',sc:1,xp:1.2,prov:{b:'undead_m',t:[90,150,190],a:.6,sc:1}},
+ oso_polar:{n:'Oso polar',biomes:['frost','ice'],lv:[8,20],hp:2,spd:.8,dmg:1.15,ai:'brute',sc:1.3,rad:80,xp:2,prov:{b:'beast_m',t:[250,250,255],a:.85,sc:1.25}},
+ duende_hielo:{n:'Duende de escarcha',biomes:['frost','ice','frostcave'],lv:[8,28],hp:.8,spd:1,dmg:1.1,ai:'ranged',sc:.85,xp:1.5,prov:{b:'elf_f',t:[150,210,255],a:.6,sc:.8}},
+ trasgo:{n:'Trasgo',biomes:['forest','mine'],lv:[6,16],hp:1,spd:1.1,dmg:1,ai:'melee',sc:.85,xp:1.1,prov:{b:'orc_m',t:[190,200,90],a:.55,sc:.85}},
+ arana_bosque:{n:'Araña del bosque',biomes:['forest','mine','mount'],lv:[8,20],hp:1,spd:1.3,dmg:1.1,ai:'fast',sc:1,xp:1.3,prov:{b:'beast_f',t:[60,45,70],a:.8,sc:.95}},
+ ghoul:{n:'Ghoul',biomes:['swamp','sewer','crypt'],lv:[10,26],hp:1.3,spd:1,dmg:1.05,ai:'melee',sc:1,xp:1.6,prov:{b:'undead_f',t:[150,190,130],a:.55,sc:1}},
+ bruja_cienaga:{n:'Bruja de la ciénaga',biomes:['swamp'],lv:[12,26],hp:.9,spd:.9,dmg:1.3,ai:'ranged',sc:1,xp:2,prov:{b:'darkelf_f',t:[110,180,90],a:.6,sc:1}},
+ cangrejo:{n:'Cangrejo colosal',biomes:['coast','lake','wreck'],lv:[8,18],hp:1.6,spd:.75,dmg:1.1,ai:'brute',sc:1.1,xp:1.5,prov:{b:'dwarf_m',t:[230,110,70],a:.7,sc:1}},
+ pirata_muerto:{n:'Pirata no muerto',biomes:['coast','wreck'],lv:[9,20],hp:1.2,spd:1,dmg:1.1,ai:'melee',sc:1,xp:1.7,prov:{b:'undead_m',t:[200,190,150],a:.5,sc:1}},
+ yeti:{n:'Yeti',biomes:['ice','frostcave','mount'],lv:[20,34],hp:2.2,spd:.9,dmg:1.4,ai:'charger',sc:1.35,rad:84,xp:2.8,prov:{b:'beast_m',t:[225,240,255],a:.7,sc:1.3}},
+ golem_hielo:{n:'Gólem de hielo',biomes:['ice','frostcave'],lv:[22,36],hp:2.8,spd:.6,dmg:1.5,ai:'brute',sc:1.3,rad:86,xp:3.2,prov:{b:'dwarf_m',t:[170,225,255],a:.8,sc:1.25}},
+ gargola:{n:'Gárgola',biomes:['mount','forge'],lv:[18,40],hp:1.4,spd:1.05,dmg:1.3,ai:'charger',sc:1.05,xp:2.4,prov:{b:'demon_m',t:[140,140,155],a:.7,sc:1}},
+ troll:{n:'Troll de montaña',biomes:['mount'],lv:[18,30],hp:2.4,spd:.7,dmg:1.5,ai:'brute',sc:1.4,rad:88,xp:3,prov:{b:'orc_m',t:[130,150,160],a:.55,sc:1.35}},
+ momia:{n:'Momia',biomes:['desert','tomb'],lv:[25,38],hp:1.5,spd:.8,dmg:1.3,ai:'melee',sc:1,xp:2.6,prov:{b:'undead_m',t:[230,215,170],a:.8,sc:1}},
+ escorpion:{n:'Escorpión gigante',biomes:['desert','tomb','fire'],lv:[25,40],hp:1.4,spd:1.1,dmg:1.15,ai:'fast',sc:1.05,xp:2.7,prov:{b:'beast_f',t:[200,150,70],a:.8,sc:1}},
+ chacal:{n:'Chacal del desierto',biomes:['desert'],lv:[24,36],hp:1.1,spd:1.35,dmg:1.1,ai:'fast',sc:.95,xp:2.2,prov:{b:'beast_m',t:[215,175,110],a:.7,sc:.9}},
+ diablillo:{n:'Diablillo',biomes:['fire','forge'],lv:[34,48],hp:1,spd:1.15,dmg:1.5,ai:'ranged',sc:.85,xp:3.4,prov:{b:'demon_f',t:[255,110,60],a:.4,sc:.85}},
+ elemental_lava:{n:'Elemental de lava',biomes:['fire','forge'],lv:[34,50],hp:2.6,spd:.7,dmg:1.7,ai:'brute',sc:1.3,rad:90,xp:4,prov:{b:'demon_m',t:[255,140,40],a:.85,sc:1.25}},
+ esqueleto:{n:'Esqueleto guerrero',biomes:['crypt','tomb'],lv:[18,34],hp:1.2,spd:1,dmg:1.25,ai:'melee',sc:1,xp:2.2,prov:{b:'undead_m',t:[235,235,225],a:.85,sc:1}},
+ cultista:{n:'Cultista de Morgath',biomes:['sewer','crypt'],lv:[6,30],hp:.9,spd:.95,dmg:1.3,ai:'ranged',sc:1,xp:2,prov:{b:'darkelf_m',t:[170,60,60],a:.5,sc:1}},
+ golem_cristal:{n:'Gólem de cristal',biomes:['mine'],lv:[8,28],hp:2.5,spd:.65,dmg:1.4,ai:'brute',sc:1.3,rad:84,xp:3,prov:{b:'dwarf_f',t:[170,140,255],a:.8,sc:1.2}},
+ /* ---- jefes: uno por mazmorra con jefe ---- */
+ carcelero:{n:'El Carcelero',boss:'clo2',lv:[14,14],hp:14,spd:.8,dmg:1.3,ai:'brute',sc:1.9,rad:120,cd:1.7,xp:60,prov:{b:'orc_m',t:[90,80,95],a:.6,sc:1.8}},
+ titan_cristal:{n:'Titán de cristal',boss:'min2',lv:[13,13],hp:13,spd:.7,dmg:1.3,ai:'brute',sc:2,rad:125,cd:1.7,xp:70,prov:{b:'dwarf_m',t:[150,120,255],a:.85,sc:1.9}},
+ rey_hielo:{n:'Rey del Hielo',boss:'gru2',lv:[22,22],hp:12,spd:.85,dmg:1.2,ai:'brute',sc:1.9,rad:125,cd:1.9,xp:110,prov:{b:'elf_m',t:[150,215,255],a:.7,sc:1.8}},
+ faraon:{n:'Faraón Eterno',boss:'tum2',lv:[26,26],hp:12,spd:.8,dmg:1.15,ai:'brute',sc:1.9,rad:125,cd:1.9,xp:120,prov:{b:'undead_m',t:[255,210,90],a:.8,sc:1.85}},
+ capitan_naufrago:{n:'Capitán Naufragio',boss:'nau1',lv:[15,15],hp:10,spd:.9,dmg:1.15,ai:'brute',sc:1.8,rad:115,cd:1.9,xp:60,prov:{b:'undead_m',t:[90,160,170],a:.65,sc:1.75}},
+ rey_lich:{n:'Rey Lich',boss:'cri2',lv:[24,24],hp:12,spd:.8,dmg:1.2,ai:'brute',sc:1.9,rad:130,cd:1.9,xp:130,prov:{b:'undead_f',t:[160,90,230],a:.8,sc:1.85}},
+ senor_magma:{n:'Señor del Magma',boss:'for2',lv:[34,34],hp:15,spd:.75,dmg:1.3,ai:'brute',sc:2.1,rad:135,cd:1.8,xp:180,prov:{b:'demon_m',t:[255,100,30],a:.9,sc:2}}
+};
+Object.keys(MOBS).forEach(id=>{const m=MOBS[id];m.id=id;m.reach=m.reach||(m.boss?150:112);m.rad=m.rad||66;m.cd=m.cd||1.8});
+const BOSS_OF={};Object.values(MOBS).forEach(m=>{if(m.boss)BOSS_OF[m.boss]=m.id});
+const ZONE_BIOME={'Pradera Nevada':'meadow','Lago del Pescador':'lake','Bosque Helado':'frost','Bosque Antiguo':'forest','Pantano Podrido':'swamp','Marismas Podridas':'swamp','Costa Rota':'coast','Glaciar Eterno':'ice','Cordillera del Norte':'mount','Cordillera Este':'mount','Montaña del Vigía':'mount','Mina de Cristal (entrada)':'mount','Desierto Dorado':'desert','Cordillera Ígnea':'fire','Tierras Quemadas':'fire'};
+const DUNGEON_BIOME={clo:'sewer',min:'mine',gru:'frostcave',tum:'tomb',nau:'wreck',cri:'crypt',for:'forge'};
+function biomeOf(L,spw){
+  const p=DUNGEON_BIOME[(L.id||'').slice(0,3)];if(p)return p;
+  const tx=((spw.x0+spw.x1)/2)/TS,ty=((spw.y0+spw.y1)/2)/TS;
+  for(const z of L.zones||[]){if(ZONE_BIOME[z.n]&&tx>=z.x0&&tx<=z.x1&&ty>=z.y0&&ty<=z.y1)return ZONE_BIOME[z.n]}
+  return 'meadow'}
+function pickMob(L,spw){
+  const bi=biomeOf(L,spw);let c=Object.values(MOBS).filter(m=>!m.boss&&m.biomes.includes(bi));
+  if(!c.length)c=Object.values(MOBS).filter(m=>!m.boss&&m.biomes.includes('meadow'));
+  const mid=(spw.lv[0]+spw.lv[1])/2,w=c.map(m=>1/(1+Math.max(0,m.lv[0]-mid,mid-m.lv[1])*.4));
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<c.length;i++){r-=w[i];if(r<=0)return c[i]}return c[0]}
+/* hoja del monstruo: real si existe, si no piel provisional teñida desde un cuerpo de raza */
+const mobSheets={};
+function mobStrip(id){
+  const m=MOBS[id],real=IMG('a/mobs/'+id+'.webp');
+  if(ok(real))return {im:real,real:1,k:1};
+  if(mobSheets[id])return mobSheets[id];
+  const src=IMG(BODY_SRC(m.prov.b));if(!ok(src))return null;
+  const c=mk(792,160),g=c.getContext('2d');g.drawImage(src,0,0);
+  const d=g.getImageData(0,0,792,160),a=m.prov.a,t=m.prov.t,q=d.data;
+  for(let i=0;i<q.length;i+=4){if(q[i+3]<8)continue;const l=Math.min(1.15,(q[i]*.3+q[i+1]*.59+q[i+2]*.11)/255*1.12);
+    q[i]=q[i]*(1-a)+Math.min(255,l*t[0])*a;q[i+1]=q[i+1]*(1-a)+Math.min(255,l*t[1])*a;q[i+2]=q[i+2]*(1-a)+Math.min(255,l*t[2])*a}
+  g.putImageData(d,0,0);return mobSheets[id]={im:c,real:0,k:m.prov.sc/m.sc*m.sc};
+}
+const mobIcons={};
+function mobIcon(id){const st=mobStrip(id);if(!st)return mk(22,22);if(mobIcons[id]&&mobIcons[id].r===st.real)return mobIcons[id].c;
+  const c=mk(22,22),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(st.im,0,0,132,160,2,0,18,22);mobIcons[id]={c,r:st.real};return c}
