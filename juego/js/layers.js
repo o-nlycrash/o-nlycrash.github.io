@@ -186,11 +186,16 @@ function applyLook(g,W,Hh,info,key,look){
   const pal=[null,null,pick(look.hair,!!LOOK_HAIR[key]),pick(look.top,1),pick(look.legs,1),pick(look.boots,1)];
   if(sk.c)pal[1]=lookPal(sk.c);
   const pc=pal.map(p=>p?[hex(p.k),hex(p.b),hex(p.l)]:null);
+  /* luminancia suavizada dentro de cada parte (quita el ruido de la imagen original) */
+  const Y0=new Float32Array(W*Hh),Ys=new Float32Array(W*Hh);
+  for(let o=0;o<W*Hh;o++){const i=o*4;Y0[o]=d[i]*.3+d[i+1]*.59+d[i+2]*.11}
+  for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const o=y*W+x,l=lab[o];if(!l||l>5)continue;let a=0,n=0;
+    for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=Hh)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=W)continue;const q=yy*W+xx;if(lab[q]===l&&d[q*4+3]>=60){a+=Y0[q];n++}}}Ys[o]=n?a/n:Y0[o]}
   for(let o=0;o<W*Hh;o++){const l=lab[o];if(!l||l>5)continue;const i=o*4;if(d[i+3]<60)continue;
     const r=d[i],g2=d[i+1],b=d[i+2];
     if(l===1&&!sk.c){if(sk.l||sk.h||sk.s){let[h,s,li]=rgb2hsl(r,g2,b);const c2=hsl2rgb(h+(sk.h||0),Math.min(1,s*(sk.s||1)),Math.min(.97,li*(sk.l||1)));d[i]=c2[0];d[i+1]=c2[1];d[i+2]=c2[2]}continue}
     const P=pc[l];if(!P||!cnt[l])continue;
-    const Yp=r*.3+g2*.59+b*.11,t=Yp/Math.max(20,sum[l]/cnt[l]),sh=Math.min(.9,Math.max(.04,.5+(t-1)*.6)),K=P[0],B=P[1],Lh=P[2];
+    const Yp=Ys[o],t=Yp/Math.max(20,sum[l]/cnt[l]),sh=Math.round(Math.min(.9,Math.max(.04,.5+(t-1)*.6))*5)/5,K=P[0],B=P[1],Lh=P[2];
     let R,G,Bl;if(sh<.5){const u=sh*2;R=K[0]+(B[0]-K[0])*u;G=K[1]+(B[1]-K[1])*u;Bl=K[2]+(B[2]-K[2])*u}else{const u=(sh-.5)*2;R=B[0]+(Lh[0]-B[0])*u;G=B[1]+(Lh[1]-B[1])*u;Bl=B[2]+(Lh[2]-B[2])*u}
     d[i]=R;d[i+1]=G;d[i+2]=Bl}
   g.putImageData(id,0,0);return true}

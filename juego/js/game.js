@@ -147,9 +147,9 @@ let fsTried=false;addEventListener('pointerdown',()=>{if(IS_TOUCH&&!fsTried){fsT
  mk($('#lcol'),'lcol');mk(r,'right');
 })();
 function applyScheme(){document.body.classList.toggle('touch',hero.scheme==='touch')}
-const ZS=IS_TOUCH?[.85,.5]:[1.5,1.1];
-if(!IS_TOUCH){const zb=document.querySelectorAll('#zoomPills button');zb[0].dataset.z='1.5';zb[0].textContent='Cerca';zb[1].dataset.z='1.1';zb[1].textContent='Lejano'}
-document.querySelectorAll('#zoomPills button').forEach(b=>b.onclick=()=>setZoom(+b.dataset.z));setZoom(IS_TOUCH?.85:1.1);
+const ZS=IS_TOUCH?[1.1,.7]:[1.9,1.45];
+if(!IS_TOUCH){const zb=document.querySelectorAll('#zoomPills button');zb[0].dataset.z='1.9';zb[0].textContent='Cerca';zb[1].dataset.z='1.45';zb[1].textContent='Lejano'}
+document.querySelectorAll('#zoomPills button').forEach(b=>b.onclick=()=>setZoom(+b.dataset.z));setZoom(IS_TOUCH?1.1:1.45);
 /* los botones nunca se quedan con el foco: si no, Espacio/Enter (ataque) o Tab (objetivo) los 'pulsaban' y la cámara saltaba */
 document.addEventListener('focusin',e=>{if(e.target&&e.target.tagName==='BUTTON')e.target.blur()});
 document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target&&e.target.tagName==='BUTTON')e.preventDefault()},true);
@@ -169,6 +169,33 @@ hotEl.forEach((e,i)=>{e.addEventListener('pointerdown',ev=>{ev.preventDefault();
 skBtn.forEach((b,j)=>b.addEventListener('pointerdown',ev=>{ev.preventDefault();useSkill(slotSkill(j))}));
 $('#bSw').addEventListener('pointerdown',ev=>{ev.preventDefault();swapPage()});
 $('#bUlt').addEventListener('pointerdown',ev=>{ev.preventDefault();useUlt()});
+
+/* ---------- descripción de habilidades (PC: pasar el mouse · celular: mantener presionado) ---------- */
+const skTip=document.createElement('div');skTip.id='skTip';document.body.appendChild(skTip);
+const avgDmg=()=>Math.round(hero.atk*hero.bf.atk*.9+5.5);
+function skTipHtml(s){if(!s)return '<b>Vacío</b><br><span class="d">Se llena al subir de nivel.</span>';
+  const d=avgDmg(),rows=[];s.fx.forEach(e=>{
+   if(e.t==='aoe')rows.push('💥 Daño en área: ~'+Math.round(d*e.m)+' (×'+e.m+') · radio '+e.r+' px'+(e.kb?' · empuja':''));
+   else if(e.t==='line')rows.push('➡️ '+(e.dash?'Embiste':'Golpe en línea')+': ~'+Math.round(d*e.m)+' (×'+e.m+') · alcance '+e.len+' px');
+   else if(e.t==='shot')rows.push('🎯 Disparo'+(e.pierce?' que atraviesa':'')+': ~'+Math.round(d*e.m)+' (×'+e.m+') · alcance '+e.len+' px');
+   else if(e.t==='dot')rows.push('☠️ Daño continuo: ~'+Math.max(2,Math.round(d*e.dps))+'/s durante '+e.s+' s'+(e.r?' · radio '+e.r+' px':''));
+   else if(e.t==='heal')rows.push('💚 Cura '+Math.round(e.p*100)+'% de tu vida (~'+Math.round(hero.mhp*e.p)+')');
+   else if(e.t==='hot')rows.push('💚 Cura '+Math.round(e.p*100)+'% de tu vida en '+e.s+' s (~'+Math.round(hero.mhp*e.p)+')');
+   else if(e.t==='shield')rows.push('🛡️ Escudo de ~'+Math.round(hero.mhp*e.abs)+' de vida por '+e.s+' s');
+   else if(e.t==='slow')rows.push('🐌 Ralentiza al '+Math.round((1-e.f)*100)+'% durante '+e.s+' s · radio '+e.r+' px');
+   else if(e.t==='stun')rows.push('💫 Aturde '+e.s+' s · radio '+e.r+' px');
+   else if(e.t==='blink')rows.push('✨ Salto de '+e.d+' px');
+   else if(e.t==='buff'){const b=[];if(e.atk)b.push('daño +'+Math.round((e.atk-1)*100)+'%');if(e.def)b.push('defensa +'+Math.round((e.def-1)*100)+'%');if(e.spd)b.push('velocidad +'+Math.round((e.spd-1)*100)+'%');rows.push('⬆️ '+b.join(', ')+' durante '+e.s+' s')}
+   else if(e.t==='drain')rows.push('🩸 Roba vida: ~'+Math.round(d*e.m)+' de daño y recuperas el '+Math.round(e.pct*100)+'%');
+   else if(e.t==='net')rows.push('🕸️ Lanza la red para atrapar bichos');});
+  return '<b>'+s.ic+' '+s.n+'</b> <span class="d">· Nv '+s.lv+'</span><br><span class="d">💧 '+s.mp+' maná · ⏱ '+(s.cd||0)+' s de recarga</span><br>'+rows.join('<br>')}
+const ULT_TIP='<b>⚡ Furia</b><br><span class="d">Se carga al pelear (0-100).</span><br>💥 Daño enorme en área: ~'+'@D@'+' (×3.6) · radio 270 px';
+function showSkTip(el,html){skTip.innerHTML=html;skTip.style.display='block';const r=el.getBoundingClientRect(),w=skTip.offsetWidth,h=skTip.offsetHeight;
+  skTip.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';skTip.style.top=Math.max(6,r.top-h-8)+'px'}
+const hideSkTip=()=>{skTip.style.display='none'};
+function tipFor(i){return i<3?skTipHtml(slotSkill(i)):i===3?'<b>🔄 Cambiar barra</b><br><span class="d">Alterna entre tus habilidades (3 por página).</span>':ULT_TIP.replace('@D@',Math.round(avgDmg()*3.6))}
+hotEl.forEach((e,i)=>{e.addEventListener('mouseenter',()=>showSkTip(e,tipFor(i)));e.addEventListener('mouseleave',hideSkTip)});
+[...skBtn,$('#bSw'),$('#bUlt')].forEach((b,i)=>{let tm=0;b.addEventListener('pointerdown',()=>{clearTimeout(tm);tm=setTimeout(()=>showSkTip(b,tipFor(i)),380)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{clearTimeout(tm);setTimeout(hideSkTip,1400)}))});
 function fxRing(r,c,w){rings.push({x:hero.x,y:hero.y,r:8,mr:r,t:0,c:c||'#fff',w:w||5})}
 function aimAngle(){const t=pickTarget(520);if(t){turnTo(t.x,t.y);return Math.atan2(t.y-hero.y,t.x-hero.x)}return faceAngle()}
 const inR=(b,r)=>Math.hypot(b.x-hero.x,b.y-hero.y)<r+20;
@@ -473,6 +500,7 @@ function uiRefresh(){
 
 /* ---------- dibujo ---------- */
 const FR={s:0,n:2,e:4,w:4};
+function swayFx(x,y,ph,mv){if(!mv)return;ctx.translate(x,y);ctx.rotate(Math.sin(ph*Math.PI)*.075);ctx.scale(1+Math.abs(Math.sin(ph*Math.PI))*.02,1.015-Math.abs(Math.sin(ph*Math.PI))*.045);ctx.translate(-x,-y)}
 function drawStrip(src,frame,x,y,sc,flip,alpha){const im=IMG(src);if(!ok(im))return;
   const w=132*sc,h=160*sc;ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;ctx.imageSmoothingEnabled=false;
   if(flip){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(im,frame*132,0,132,160,-w/2,y-h,w,h)}else ctx.drawImage(im,frame*132,0,132,160,x-w/2,y-h,w,h);ctx.restore()}
@@ -480,18 +508,18 @@ const SETN=['novato','hierro','vacio','dragon'];
 function drawChar(key,setI,dir,phase,x,y,sc,mv,alpha){
   const stepF=mv?(Math.floor(phase)%2):0,bob=mv?Math.abs(Math.sin(phase*Math.PI))*3:Math.sin(performance.now()/500+x)*.8,base=FR[dir]+stepF;
   shadowE(ctx,x,y+1,26*sc*.56*1.3,8*sc*.56*1.2,.28);
-  drawStrip('a/chars/'+key+'_'+SETN[setI]+'.webp',base,x,y-bob,.56*sc,dir==='w',alpha)}
+  ctx.save();swayFx(x,y,phase,mv);drawStrip('a/chars/'+key+'_'+SETN[setI]+'.webp',base,x,y-bob,.56*sc,dir==='w',alpha);ctx.restore()}
 function drawHeroChar(key,eq,dir,phase,x,y,sc,mv,alpha,look){
   const st=composeStrip(key,eq,look);if(!st)return;
   const stepF=mv?(Math.floor(phase)%2):0,bob=mv?Math.abs(Math.sin(phase*Math.PI))*3:Math.sin(performance.now()/500+x)*.8,fr=FR[dir]+stepF;
   shadowE(ctx,x,y+1,26*sc*.56*1.3,8*sc*.56*1.2,.28);
-  const w=132*.56*sc,h=160*.56*sc;ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;ctx.imageSmoothingEnabled=false;
+  const w=132*.56*sc,h=160*.56*sc;ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;ctx.imageSmoothingEnabled=false;swayFx(x,y,phase,mv);
   if(dir==='w'){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(st,fr*132,0,132,160,-w/2,y-bob-h,w,h)}else ctx.drawImage(st,fr*132,0,132,160,x-w/2,y-bob-h,w,h);ctx.restore()}
 const flashC=mk(132,160);
 function mobH(b){const m=MOBS[b.mob],st=mobStrip(b.mob);return 160*.56*(st&&!st.real?m.prov.sc:m.sc)*.92}
 function drawMob(b,wr){const m=MOBS[b.mob],st=mobStrip(b.mob);if(!st)return;
   const s=.56*(st.real?m.sc:m.prov.sc),w=132*s,h=160*s,fr=FR[b.dir||'s']+(b.mv?(Math.floor(b.ph)%2):0),bob=b.mv?Math.abs(Math.sin(b.ph*Math.PI))*2.5:Math.sin(T0*2+b.bob)*.7;
-  shadowE(ctx,b.x,b.y+1,26*s*1.4,8*s*1.2,.28);ctx.save();ctx.imageSmoothingEnabled=false;
+  shadowE(ctx,b.x,b.y+1,26*s*1.4,8*s*1.2,.28);ctx.save();ctx.imageSmoothingEnabled=false;swayFx(b.x,b.y,b.ph,b.mv);
   let src=st.im,sx=fr*132;
   if(b.flash>0){const g=flashC.getContext('2d');g.clearRect(0,0,132,160);g.drawImage(st.im,sx,0,132,160,0,0,132,160);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,.7)';g.fillRect(0,0,132,160);g.globalCompositeOperation='source-over';src=flashC;sx=0}
   if(wr){ctx.translate(b.x,b.y);ctx.rotate(Math.sin(wr*18)*.12);ctx.translate(-b.x,-b.y)}
