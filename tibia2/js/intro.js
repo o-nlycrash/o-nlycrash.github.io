@@ -94,7 +94,7 @@ document.body.appendChild(root);
 const $i=s=>root.querySelector(s);
 
 /* ---------- escena de fondo animada ---------- */
-const cv=$i('#ic'),cx=cv.getContext('2d');let W=0,H=0,anim=0,T=0,last=0;
+const cv=$i('#ic'),cx=cv.getContext('2d');let W=0,H=0,anim=0,T=0,last=0,DT=0;
 const flakes=Array.from({length:130},()=>({x:Math.random(),y:Math.random(),z:Math.random(),p:Math.random()*6}));
 const stars=Array.from({length:70},()=>({x:Math.random(),y:Math.random()*.5,p:Math.random()*6}));
 const walkers=[];
@@ -123,7 +123,7 @@ function scene(){
   const gy=H*.8;const g2=cx.createLinearGradient(0,gy,0,H);g2.addColorStop(0,'#dbeaf5');g2.addColorStop(1,'#8fb2cb');cx.fillStyle=g2;cx.fillRect(0,gy,W,H-gy);
   cx.fillStyle='#eef7ff';for(let i=0;i<9;i++){const x=((i*W/8-T*6)%(W+60)+W+60)%(W+60)-30;cx.beginPath();cx.ellipse(x,gy+2,W*.09,H*.012,0,0,7);cx.fill()}
   /* caminantes */
-  walkers.forEach(w=>{w.x+=w.v*.016*W*.06;if(w.x>1.15){w.x=-.15;w.l=randLook();w.k=pickKey()}
+  walkers.forEach(w=>{w.x+=w.v*.05*DT;if(w.x>1.15){w.x=-.15;w.l=randLook();w.k=pickKey()}
     const eq={weapon:w.wp,head:0,chest:0,legs:0,boots:0,shield:0,ring:0,amulet:0},stp=composeStrip(w.k,eq,w.l);if(!stp)return;
     const fr=4+(Math.floor(T*4+w.ph)%2),sc=H/160*.36*w.s,px=w.x*W,py=gy+H*.03+w.y*H*.14;
     cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(px,py,sc*30,sc*8,0,0,7);cx.fill();cx.imageSmoothingEnabled=false;cx.drawImage(stp,fr*132,0,132,160,px-66*sc,py-158*sc,132*sc,160*sc)});
@@ -137,7 +137,7 @@ const rndI=n=>Math.floor(Math.random()*n);
 const randLook=()=>({skin:rndI(5),hair:rndI(LOOK_COLS.length),top:rndI(LOOK_COLS.length),legs:rndI(LOOK_COLS.length),boots:-1});
 for(let i=0;i<6;i++)walkers.push({x:-.1+i*.2,y:(i%3)/3,s:.9+(i%3)*.12,v:.8+Math.random()*.5,ph:Math.random()*4,k:pickKey(),l:randLook(),wp:i%2?2:1});
 walkers.sort((a,b)=>a.y-b.y);
-function loop(now){anim=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;if(mode==='cr')return;scene()}
+function loop(now){anim=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;DT=dt;if(mode==='cr')return;scene()}
 function show(m){mode=m;['sTitle','sStory'].forEach(i=>$i('#'+i).classList.toggle('on',i==='s'+m[0].toUpperCase()+m.slice(1)));$i('#cr').classList.toggle('on',m==='cr')}
 
 /* ---------- acceso a la partida guardada ---------- */
