@@ -169,31 +169,86 @@ function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.mi
 function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;if(!s){const v=l*255;return[v,v,v]}
   const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};
   return[f(h+1/3)*255,f(h)*255,f(h-1/3)*255]}
+/* Recolor por CLASIFICACIÓN DE COLOR: se toma una muestra del color real de cada parte (pelo, ropa de arriba,
+   pantalón, botas, piel) en el cuadro frontal y cada píxel se asigna a la parte cuyo color se parezca más
+   (con una ventana de alturas muy permisiva). Así no dependemos de franjas fijas, que fallaban con cabezas grandes. */
+const _q=v=>v>>3;
+function modeColor(d,W,x0,x1,y0,y1){const m=new Map();
+  for(let y=Math.max(0,y0|0);y<=y1;y++)for(let x=Math.max(0,x0|0);x<=x1;x++){const i=(y*W+x)*4;if(d[i+3]<200)continue;const Y=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255;if(Y<.16||Y>.93)continue;
+    const k=(_q(d[i])<<10)|(_q(d[i+1])<<5)|_q(d[i+2]),o=m.get(k)||[0,0,0,0];o[0]++;o[1]+=d[i];o[2]+=d[i+1];o[3]+=d[i+2];m.set(k,o)}
+  let best=null;m.forEach(o=>{if(!best||o[0]>best[0])best=o});if(!best||best[0]<4)return null;return [best[1]/best[0],best[2]/best[0],best[3]/best[0]]}
+const lumA=c=>(c[0]*.3+c[1]*.59+c[2]*.11);
 function applyLook(g,W,Hh,info,key,look){
   const id=g.getImageData(0,0,W,Hh),d=id.data,sk=LOOK_SKIN[look.skin|0]||LOOK_SKIN[0];
-  /* color de piel de referencia: mejillas del cuadro frontal */
-  const f0=info[0];let sr=0,sg=0,sb=0,n=0;
-  for(let y=Math.round(f0.top+f0.H*.13);y<=Math.round(f0.top+f0.H*.22);y++)for(let x=Math.round(f0.hcx-f0.hw*.2);x<=Math.round(f0.hcx+f0.hw*.2);x++){const i=(y*W+x)*4;if(d[i+3]>200){sr+=d[i];sg+=d[i+1];sb+=d[i+2];n++}}
-  if(!n)return;sr/=n;sg/=n;sb/=n;const ss=sr+sg+sb+1,cr=sr/ss,cg=sg/ss,cb=sb/ss,sl=(sr*.3+sg*.59+sb*.11)/255;
-  const pH=look.hair>=0&&LOOK_HAIR[key]?lookPal(LOOK_COLS[look.hair]):null,pT=look.top>=0?lookPal(LOOK_COLS[look.top]):null,pL=look.legs>=0?lookPal(LOOK_COLS[look.legs]):null,pB=look.boots>=0?lookPal(LOOK_COLS[look.boots]):null;
-  const dye=(i,Y0,p)=>{const k=hex(p.k),b=hex(p.b),l=hex(p.l);let Y=Math.min(1,Math.max(0,(Y0-.12)*1.25)),r,g2,bl;
-    if(Y<.5){const t=Y*2;r=k[0]+(b[0]-k[0])*t;g2=k[1]+(b[1]-k[1])*t;bl=k[2]+(b[2]-k[2])*t}else{const t=(Y-.5)*2;r=b[0]+(l[0]-b[0])*t;g2=b[1]+(l[1]-b[1])*t;bl=b[2]+(l[2]-b[2])*t}
+  /* rellenar huecos pequeños transparentes encerrados dentro del cuerpo (ej. hocico de la bestia) */
+  {const seen=new Uint8Array(W*Hh);
+   for(let f=0;f<6;f++){const x0=f*132,x1=x0+131;
+    for(let y0=1;y0<Hh-1;y0++)for(let xs=x0+1;xs<x1;xs++){const o0=y0*W+xs;if(seen[o0]||d[o0*4+3]>=60)continue;
+      const comp=[o0],st=[o0];seen[o0]=1;let edge=false;
+      while(st.length){const o=st.pop(),x=o%W,y=(o/W)|0;if(x<=x0||x>=x1||y<=0||y>=Hh-1)edge=true;
+        for(const n of [o-1,o+1,o-W,o+W]){if(n<0||n>=W*Hh||seen[n])continue;const nx=n%W;if(nx<x0||nx>x1)continue;if(d[n*4+3]<60){seen[n]=1;comp.push(n);st.push(n)}}
+        }
+      if(edge||comp.length>90)continue;
+      for(let it=0;it<8&&comp.length;it++){for(const o of comp.slice()){let r=0,g2=0,b=0,c=0;for(const n of [o-1,o+1,o-W,o+W]){if(d[n*4+3]>=200){r+=d[n*4];g2+=d[n*4+1];b+=d[n*4+2];c++}}
+        if(c){d[o*4]=r/c;d[o*4+1]=g2/c;d[o*4+2]=b/c;d[o*4+3]=255;comp.splice(comp.indexOf(o),1)}}}
+    }}}
+  if(/^beast/.test(key)){const seen=new Uint8Array(W*Hh),dk=o=>d[o*4+3]>=200&&(d[o*4]*.3+d[o*4+1]*.59+d[o*4+2]*.11)<45;
+   for(let f=0;f<6;f++){const x0=f*132,x1=x0+131,Tf=info[f].top,Hf=info[f].H;
+    for(let y0=Math.max(1,Tf|0);y0<Math.min(Hh-1,Tf+Hf*.3);y0++)for(let xs=x0+1;xs<x1;xs++){const o0=y0*W+xs;if(seen[o0]||!dk(o0))continue;
+      const comp=[o0],st=[o0];seen[o0]=1;let touch=false;
+      while(st.length){const o=st.pop();for(const n of [o-1,o+1,o-W,o+W]){if(d[n*4+3]<200)touch=true;else if(!seen[n]&&dk(n)){seen[n]=1;comp.push(n);st.push(n)}}}
+      if(touch||comp.length<12||comp.length>140)continue;
+      const set=new Set(comp);for(let it=0;it<10&&set.size;it++){for(const o of [...set]){let r=0,g2=0,b=0,c=0;for(const n of [o-1,o+1,o-W,o+W]){if(!set.has(n)&&d[n*4+3]>=200){r+=d[n*4];g2+=d[n*4+1];b+=d[n*4+2];c++}}
+        if(c){d[o*4]=r/c;d[o*4+1]=g2/c;d[o*4+2]=b/c;set.delete(o)}}}
+    }}}
+  if(/^beast/.test(key)){
+   for(let f=0;f<6;f++){const fi=info[f],x0=f*132,x1=x0+131,cxf=fi.hcx+x0,hwf=fi.hw;const miss=[];
+    for(let y=Math.round(fi.top+fi.H*.12);y<=Math.round(fi.top+fi.H*.31);y++){
+      for(let x=Math.max(x0+1,Math.round(cxf-hwf*1.05));x<=Math.min(x1-1,Math.round(cxf+hwf*1.05));x++){const o=y*W+x;if(d[o*4+3]>=60)continue;
+        let L=false,R=false;for(let k=1;k<=hwf*1.1;k++){if(x-k>=x0&&d[(o-k)*4+3]>=200)L=true;if(x+k<=x1&&d[(o+k)*4+3]>=200)R=true}
+        if(L&&R)miss.push(o)}}
+    const set=new Set(miss);for(let it=0;it<14&&set.size;it++){for(const o of [...set]){let r=0,g2=0,b=0,c=0;for(const n of [o-1,o+1,o-W,o+W]){if(!set.has(n)&&d[n*4+3]>=200){r+=d[n*4];g2+=d[n*4+1];b+=d[n*4+2];c++}}
+        if(c){d[o*4]=r/c;d[o*4+1]=g2/c;d[o*4+2]=b/c;d[o*4+3]=255;set.delete(o)}}}
+   }}
+  const f0=info[0],T0=f0.top,H0=f0.H,cx=f0.hcx,hw=f0.hw;
+  const win=(q0,q1,wf)=>modeColor(d,W,cx-hw*wf,cx+hw*wf,T0+H0*q0,T0+H0*q1);
+  const hasH=look.hair>=0&&LOOK_HAIR[key];
+  const refs=[];
+  const skinC=modeColor(d,W,cx-hw*.2,cx+hw*.2,T0+H0*.13,T0+H0*.22);
+  if(skinC)refs.push({n:'skin',c:skinC,y0:0,y1:1.1,dye:null});
+  if(hasH){const c=win(.02,.10,.4)||win(.05,.14,.4);if(c)refs.push({n:'hair',c,y0:0,y1:.62,pal:lookPal(LOOK_COLS[look.hair])})}
+  if(look.top>=0){const c=win(.44,.56,.32);if(c)refs.push({n:'top',c,y0:.3,y1:.76,pal:lookPal(LOOK_COLS[look.top])})}
+  if(look.legs>=0){const c=win(.70,.78,.3)||win(.66,.8,.4);if(c)refs.push({n:'legs',c,y0:.52,y1:.93,pal:lookPal(LOOK_COLS[look.legs])})}
+  if(look.boots>=0){const c=win(.90,.97,.4)||win(.86,.99,.4);if(c)refs.push({n:'boots',c,y0:.76,y1:1.05,pal:lookPal(LOOK_COLS[look.boots])})}
+  /* si dos partes tienen casi el mismo color (vestido de una pieza), manda la altura */
+  const tint=(i,ref,Yp)=>{const p=ref.pal,k=hex(p.k),b=hex(p.b),l=hex(p.l),t=Yp/Math.max(20,lumA(ref.c)),s=Math.min(1,Math.max(0,.5+(t-1)*.5));
+    let r,g2,bl;if(s<.5){const u=s*2;r=k[0]+(b[0]-k[0])*u;g2=k[1]+(b[1]-k[1])*u;bl=k[2]+(b[2]-k[2])*u}else{const u=(s-.5)*2;r=b[0]+(l[0]-b[0])*u;g2=b[1]+(l[1]-b[1])*u;bl=b[2]+(l[2]-b[2])*u}
     d[i]=r;d[i+1]=g2;d[i+2]=bl};
-  for(let f=0;f<6;f++){const fi=info[f],fx=f*132,view=viewOf(f),T=fi.top,H=fi.H,y0=Math.max(0,Math.round(T-2)),y1=Math.min(Hh-1,fi.bot+2);
+  const lab=new Int8Array(W*Hh).fill(-1);
+  for(let f=0;f<6;f++){const fi=info[f],fx=f*132,T=fi.top,H=fi.H,y0=Math.max(0,Math.round(T-2)),y1=Math.min(Hh-1,fi.bot+2);
     for(let y=y0;y<=y1;y++){const rr=(y-T)/H;
       for(let x=fx;x<fx+132;x++){const i=(y*W+x)*4;if(d[i+3]<60)continue;
-        const r=d[i],g2=d[i+1],b=d[i+2],Y=(r*.3+g2*.59+b*.11)/255;if(Y<.15)continue;
-        const sm=r+g2+b+1,dc=Math.hypot(r/sm-cr,g2/sm-cg,b/sm-cb),isSkin=dc<.05&&Y>sl*.3&&Y<sl*1.7;
-        const lx=x-fx;
-        let zone=false;
-        if(pH&&rr<.3){ if(view==='b')zone=true; else if(rr<.1)zone=true; else{const side=Math.abs(lx-fi.hcx)>fi.hw*.34;zone=view==='s'?lx<fi.hcx-fi.hw*.05:side}}
-        const hair=zone&&!(isSkin&&Y>=sl*.93);
-        if(isSkin&&!hair){if(sk.l||sk.h||sk.s){let[h,s,l]=rgb2hsl(r,g2,b);const c2=hsl2rgb(h+(sk.h||0),Math.min(1,s*(sk.s||1)),Math.min(.97,l*(sk.l||1)));d[i]=c2[0];d[i+1]=c2[1];d[i+2]=c2[2]}continue}
-        if(!hair&&Y>.86&&dc<.09)continue; /* blancos (ojos, dientes) */
-        if(hair)dye(i,Y,pH);
-        else if(rr>=.37&&rr<.62&&pT)dye(i,Y,pT);
-        else if(rr>=.62&&rr<.82&&pL)dye(i,Y,pL);
-        else if(rr>=.82&&pB)dye(i,Y,pB)}}}
+        const r=d[i],g2=d[i+1],b=d[i+2],Yp=r*.3+g2*.59+b*.11;if(Yp<38)continue;
+        if(Yp>215&&Math.max(r,g2,b)-Math.min(r,g2,b)<40)continue;
+        let best=-1,bd=1e9;
+        for(let k=0;k<refs.length;k++){const rf=refs[k];
+          const sc=Yp>0?lumA(rf.c)/Yp:1,cl=Math.min(1.8,Math.max(.55,sc));
+          let dd=Math.hypot(r*cl-rf.c[0],g2*cl-rf.c[1],b*cl-rf.c[2])+Math.abs(Math.log(Math.max(.2,Yp/Math.max(20,lumA(rf.c)))))*18;
+          if(rr<rf.y0)dd+=(rf.y0-rr)*260;else if(rr>rf.y1)dd+=(rr-rf.y1)*260;
+          if(dd<bd){bd=dd;best=k}}
+        if(best<0||bd>(refs[best].n==='skin'?78:112))continue;
+        lab[y*W+x]=best}}}
+  /* suavizado: voto por mayoría en 3x3 (quita el moteado) */
+  const nr=refs.length;
+  for(let pass=0;pass<2;pass++){const L2=lab.slice();
+    for(let y=1;y<Hh-1;y++)for(let x=1;x<W-1;x++){const o=y*W+x;if(lab[o]<0)continue;
+      const cnt=[0,0,0,0,0,0];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const l=lab[o+dy*W+dx];if(l>=0)cnt[l]++}
+      let bk=lab[o],bc=cnt[bk];for(let k=0;k<nr;k++)if(cnt[k]>bc){bc=cnt[k];bk=k}
+      L2[o]=bk}
+    lab.set(L2)}
+  for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const o=y*W+x,k=lab[o];if(k<0)continue;const i=o*4,rf=refs[k],r=d[i],g2=d[i+1],b=d[i+2],Yp=r*.3+g2*.59+b*.11;
+    if(rf.n==='skin'){if(sk.l||sk.h||sk.s){let[h,s,l]=rgb2hsl(r,g2,b);const c2=hsl2rgb(h+(sk.h||0),Math.min(1,s*(sk.s||1)),Math.min(.97,l*(sk.l||1)));d[i]=c2[0];d[i+1]=c2[1];d[i+2]=c2[2]}continue}
+    tint(i,rf,Yp)}
   g.putImageData(id,0,0)}
 
 /* ---------- composición ---------- */
