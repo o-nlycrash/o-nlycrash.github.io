@@ -152,15 +152,60 @@ function drawShield(g,fx,fi,tier,view){
   if(view!=='s'){R(g,cx-PXs,cy-r*.55,PXs*2,PXs,pal.l);R(g,cx-PXs/2,cy-PXs,PXs,PXs*2,tier===3?'#ffd06a':(tier===2?'#e8c8ff':pal.l))}
   g.restore()}
 
+
+/* ---------- APARIENCIA: colores de piel, pelo y ropa (se recolorea la hoja del cuerpo) ---------- */
+const LOOK_SKIN=[{n:'Natural'},{n:'Clara',l:1.16,s:.9},{n:'Dorada',l:.94,h:-6,s:1.15},{n:'Morena',l:.78,h:-4,s:1.05},{n:'Oscura',l:.6,h:-3,s:.95},{n:'Fantasía',l:1,h:190,s:1.1}];
+const LOOK_COLS=['#1d1a1a','#5a3a22','#c9a24a','#b4491f','#d9d9d9','#7a7f88','#3a6fd8','#d8509a','#3fae5a','#8a4bd8','#e8c84a','#c93a3a'];
+const LOOK_COLN=['Negro','Castaño','Rubio','Pelirrojo','Blanco','Gris','Azul','Rosa','Verde','Morado','Amarillo','Rojo'];
+/* qué cuerpos tienen pelo que se pueda teñir (los demás llevan casco, capucha, cuernos o son calvos) */
+const LOOK_HAIR={human_m:1,human_f:1,elf_m:1,elf_f:1,darkelf_f:1,dwarf_f:1,orc_f:1,undead_f:1};
+const defLook=()=>({skin:0,hair:-1,top:-1,legs:-1,boots:-1});
+function lookSig(l){return l?[l.skin|0,l.hair,l.top,l.legs,l.boots].join('.'):'n'}
+const lookIsDef=l=>!l||(!l.skin&&l.hair<0&&l.top<0&&l.legs<0&&l.boots<0);
+function mixHex(c,t,k){const a=hex(c),b=hex(t);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,'0')).join('')}
+const lookPal=c=>({k:mixHex(c,'#000000',.55),b:c,l:mixHex(c,'#ffffff',.38)});
+function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;
+  if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
+function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;if(!s){const v=l*255;return[v,v,v]}
+  const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};
+  return[f(h+1/3)*255,f(h)*255,f(h-1/3)*255]}
+function applyLook(g,W,Hh,info,key,look){
+  const id=g.getImageData(0,0,W,Hh),d=id.data,sk=LOOK_SKIN[look.skin|0]||LOOK_SKIN[0];
+  /* color de piel de referencia: mejillas del cuadro frontal */
+  const f0=info[0];let sr=0,sg=0,sb=0,n=0;
+  for(let y=Math.round(f0.top+f0.H*.13);y<=Math.round(f0.top+f0.H*.22);y++)for(let x=Math.round(f0.hcx-f0.hw*.2);x<=Math.round(f0.hcx+f0.hw*.2);x++){const i=(y*W+x)*4;if(d[i+3]>200){sr+=d[i];sg+=d[i+1];sb+=d[i+2];n++}}
+  if(!n)return;sr/=n;sg/=n;sb/=n;const ss=sr+sg+sb+1,cr=sr/ss,cg=sg/ss,cb=sb/ss,sl=(sr*.3+sg*.59+sb*.11)/255;
+  const pH=look.hair>=0&&LOOK_HAIR[key]?lookPal(LOOK_COLS[look.hair]):null,pT=look.top>=0?lookPal(LOOK_COLS[look.top]):null,pL=look.legs>=0?lookPal(LOOK_COLS[look.legs]):null,pB=look.boots>=0?lookPal(LOOK_COLS[look.boots]):null;
+  const dye=(i,Y0,p)=>{const k=hex(p.k),b=hex(p.b),l=hex(p.l);let Y=Math.min(1,Math.max(0,(Y0-.12)*1.25)),r,g2,bl;
+    if(Y<.5){const t=Y*2;r=k[0]+(b[0]-k[0])*t;g2=k[1]+(b[1]-k[1])*t;bl=k[2]+(b[2]-k[2])*t}else{const t=(Y-.5)*2;r=b[0]+(l[0]-b[0])*t;g2=b[1]+(l[1]-b[1])*t;bl=b[2]+(l[2]-b[2])*t}
+    d[i]=r;d[i+1]=g2;d[i+2]=bl};
+  for(let f=0;f<6;f++){const fi=info[f],fx=f*132,view=viewOf(f),T=fi.top,H=fi.H,y0=Math.max(0,Math.round(T-2)),y1=Math.min(Hh-1,fi.bot+2);
+    for(let y=y0;y<=y1;y++){const rr=(y-T)/H;
+      for(let x=fx;x<fx+132;x++){const i=(y*W+x)*4;if(d[i+3]<60)continue;
+        const r=d[i],g2=d[i+1],b=d[i+2],Y=(r*.3+g2*.59+b*.11)/255;if(Y<.15)continue;
+        const sm=r+g2+b+1,dc=Math.hypot(r/sm-cr,g2/sm-cg,b/sm-cb),isSkin=dc<.05&&Y>sl*.3&&Y<sl*1.7;
+        const lx=x-fx;
+        let zone=false;
+        if(pH&&rr<.3){ if(view==='b')zone=true; else if(rr<.1)zone=true; else{const side=Math.abs(lx-fi.hcx)>fi.hw*.34;zone=view==='s'?lx<fi.hcx-fi.hw*.05:side}}
+        const hair=zone&&!(isSkin&&Y>=sl*.93);
+        if(isSkin&&!hair){if(sk.l||sk.h||sk.s){let[h,s,l]=rgb2hsl(r,g2,b);const c2=hsl2rgb(h+(sk.h||0),Math.min(1,s*(sk.s||1)),Math.min(.97,l*(sk.l||1)));d[i]=c2[0];d[i+1]=c2[1];d[i+2]=c2[2]}continue}
+        if(!hair&&Y>.86&&dc<.09)continue; /* blancos (ojos, dientes) */
+        if(hair)dye(i,Y,pH);
+        else if(rr>=.37&&rr<.62&&pT)dye(i,Y,pT);
+        else if(rr>=.62&&rr<.82&&pL)dye(i,Y,pL);
+        else if(rr>=.82&&pB)dye(i,Y,pB)}}}
+  g.putImageData(id,0,0)}
+
 /* ---------- composición ---------- */
 const compCache=new Map();
-function composeStrip(key,eq){
-  const sig=key+'|w'+eq.weapon; /* el equipo NO se ve (como en Tibia): solo el arma */
+function composeStrip(key,eq,look){
+  const sig=key+'|w'+eq.weapon+'|'+lookSig(look); /* el equipo NO se ve (como en Tibia): solo el arma */
   let c=compCache.get(sig);if(c)return c;
   const im=IMG(BODY_SRC(key));if(!ok(im))return null;
   const info=bodyInfo(key,im),W=im.naturalWidth,Hh=im.naturalHeight;
   c=document.createElement('canvas');c.width=W;c.height=Hh;
   const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
+  if(!lookIsDef(look))applyLook(g,W,Hh,info,key,look);
   const tH=-1,tC=-1,tL=-1,tB=-1,tS=-1,tW=eqTier(eq,'weapon');
   const BAND={chest:[.40,.62],legs:[.60,.82],boots:[.82,1.02]};
   if(tC>=1||tL>=1||tB>=1){ /* 1) mapa de color por pieza */
@@ -179,4 +224,5 @@ function composeStrip(key,eq){
     if(tH>=1)drawHelmet(g,fx,fi,tH,view);
     if(tS>=0&&view!=='s')drawShield(g,fx,fi,tS,view);
     if(tW>=0)drawWeapon(g,fx,fi,tW,view)}
+  if(compCache.size>48)compCache.delete(compCache.keys().next().value);
   compCache.set(sig,c);return c}

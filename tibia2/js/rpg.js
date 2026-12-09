@@ -71,7 +71,8 @@ const QUESTS=[
  {id:'esquirlas',g:'Mirela · Alquimista',n:'Frío para los elixires',lv:18,pre:'pieles',o:[{t:'have',id:'esquirla_hielo',n:8}],r:{xp:2380,gold:300,items:{hp2:3}},say:'Necesito 8 esquirlas de hielo (duendes, yetis y gólems de hielo).'},
  {id:'yetis',g:'Lyra · Guardiana',n:'Cacería de yetis',lv:20,o:[{t:'kill',id:'yeti',n:5}],r:{xp:3740,gold:600,gear:[gid('weapon',1)]},say:'Los yetis bajan del Glaciar y asustan al ganado. Derriba 5 y te daré una espada larga.'},
  {id:'escorpiones',g:'Khet · Mercader',n:'Aguijones del desierto',lv:24,o:[{t:'kill',id:'escorpion',n:8}],r:{xp:5100,gold:800,items:{hp2:4,mp2:4}},say:'Los escorpiones gigantes arruinan mis caravanas. Mata a 8 en el Desierto Dorado.'},
- {id:'brasas',g:'Brokk · Herrero',n:'El fuego del Abismo',lv:34,pre:'mena',o:[{t:'have',id:'brasa',n:10}],r:{xp:9350,gold:1500,gear:[gid('shield',2)]},say:'Una forja digna del Vacío pide 10 brasas del Abismo (diablillos y elementales de lava, Tierras Quemadas).'}
+ {id:'brasas',g:'Brokk · Herrero',n:'El fuego del Abismo',lv:34,pre:'mena',o:[{t:'have',id:'brasa',n:10}],r:{xp:9350,gold:1500,gear:[gid('shield',2)]},say:'Una forja digna del Vacío pide 10 brasas del Abismo (diablillos y elementales de lava, Tierras Quemadas).'},
+ {id:'google',g:'Garrus · Guardia',n:'Respaldo de aventurero',lv:1,o:[{t:'link',n:1}],r:{xp:60,gold:150,soul:1},say:'Conecta tu cuenta de Google con el botón ☁ del menú para que tu personaje no se borre. Premio: un Amuleto del Alma.'},
 ];
 const questById=id=>QUESTS.find(q=>q.id===id);
 const NPC_INFO={
@@ -146,14 +147,14 @@ function dropLoot(b,m){
 const ALLSLOTS=['head','chest','legs','boots','weapon','shield','ring','amulet'];
 function giveGear(id,quiet){
   const g=gearOpt(id);
-  if(hero.own.has(id)){const v=Math.round(gearBuy(id)*.3);hero.gold+=v;if(!quiet)toast('Ya tenías '+g.o.n+': vendido por '+money(v)+' 🪙',1800);return false}
+  if(hero.own.has(id)){const v=Math.round(gearBuy(id)*.3);hero.gold+=v;if(!quiet)toast('Ya tenías '+g.o.n+': vendido por '+money(v)+' <i class="cn"></i>',1800);return false}
   hero.own.add(id);
   const cur=hero.eq[g.slot],curStarter=cur===0||STARTER(g.slot+':'+cur);
   let auto=false;if(curStarter&&hero.lv>=gearReq(id)){hero.eq[g.slot]=g.i;auto=true;recalcStats(false);ui()}
   if(!quiet)toast('🛡️ ¡Equipo nuevo: '+g.o.n+'! '+(auto?'Se equipó solo.':'Nv '+gearReq(id)+' · míralo en 🛡️ Equipo'),3000);
   invDirty=true;return true}
 function collectPickup(p){
-  if(p.kind==='gold'){hero.gold+=p.n;floaters.push({x:hero.x+rnd(-10,10),y:hero.y-60,t:0,txt:'+'+p.n+' 🪙',c:'#ffd98a'})}
+  if(p.kind==='gold'){hero.gold+=p.n;floaters.push({x:hero.x+rnd(-10,10),y:hero.y-60,t:0,txt:'+'+p.n,coin:1,c:'#ffd98a'})}
   else if(p.kind==='mat'||p.kind==='pot'){addItem(p.id,p.n);floaters.push({x:hero.x+rnd(-10,10),y:hero.y-70,t:0,txt:'+'+p.n+' '+ITEM(p.id).ic+' '+ITEM(p.id).n,c:'#cfe8ff'})}
   else if(p.kind==='gear')giveGear(p.id)}
 function pickupTick(dt){
@@ -165,7 +166,7 @@ function pickupTick(dt){
 
 /* ---------- muerte, loot bag ---------- */
 const BAG_SECS=300;
-function bagText(b){const parts=[];if(b.gold)parts.push(money(b.gold)+' 🪙');const n=Object.values(b.items).reduce((a,c)=>a+c,0);if(n)parts.push(n+' objetos');if(b.gear.length)parts.push(b.gear.length+' piezas de equipo');return parts.join(' · ')}
+function bagText(b){const parts=[];if(b.gold)parts.push(money(b.gold)+' <i class="cn"></i>');const n=Object.values(b.items).reduce((a,c)=>a+c,0);if(n)parts.push(n+' objetos');if(b.gear.length)parts.push(b.gear.length+' piezas de equipo');return parts.join(' · ')}
 const soulPrice=()=>Math.round(50+hero.lv*hero.lv*1.2);
 function onDeath(){
   hero.deaths=(hero.deaths||0)+1;
@@ -241,7 +242,7 @@ function spawnPlayers(L){
 
 /* ---------- misiones: estado ---------- */
 function qState(id){return hero.q[id]}
-function qObjCount(q,st,i){const o=q.o[i];return o.t==='kill'?Math.min(o.n,(st&&st.k&&st.k[i])||0):Math.min(o.n,itemCount(o.id))}
+function qObjCount(q,st,i){const o=q.o[i];if(o.t==='link')return (window.CLOUD&&CLOUD.user)?1:0;return o.t==='kill'?Math.min(o.n,(st&&st.k&&st.k[i])||0):Math.min(o.n,itemCount(o.id))}
 function qComplete(q){const st=hero.q[q.id];return !!st&&q.o.every((o,i)=>qObjCount(q,st,i)>=o.n)}
 function qAvailable(q){return !hero.q[q.id]&&hero.lv>=q.lv&&(!q.pre||(hero.q[q.pre]&&hero.q[q.pre].s==='d'))}
 function questKill(mobId){_qm.t=-9;
@@ -252,31 +253,31 @@ function qAccept(id){_qm.t=-9;const q=questById(id);if(!q||!qAvailable(q))return
 function qTurn(id){_qm.t=-9;const q=questById(id),st=hero.q[id];if(!q||!st||st.s!=='a'||!qComplete(q))return;
   q.o.forEach(o=>{if(o.t==='have')addItem(o.id,-o.n)});
   st.s='d';const r=q.r;
-  if(r.gold)hero.gold+=r.gold;if(r.items)Object.keys(r.items).forEach(k=>addItem(k,r.items[k]));if(r.gear)r.gear.forEach(g=>giveGear(g,true));
-  toast('✅ Misión cumplida: '+q.n+' · +'+money(r.xp)+' XP'+(r.gold?' · +'+money(r.gold)+' 🪙':'')+(r.gear?' · 🛡️ '+r.gear.map(gearName).join(', '):''),4200);
+  if(r.soul)hero.soul+=r.soul;if(r.gold)hero.gold+=r.gold;if(r.items)Object.keys(r.items).forEach(k=>addItem(k,r.items[k]));if(r.gear)r.gear.forEach(g=>giveGear(g,true));
+  toast('✅ Misión cumplida: '+q.n+' · +'+money(r.xp)+' XP'+(r.gold?' · +'+money(r.gold)+' <i class="cn"></i>':'')+(r.gear?' · 🛡️ '+r.gear.map(gearName).join(', '):''),4200);
   addXp(r.xp);saveGame()}
 function questMark(npcName){let mark='';QUESTS.forEach(q=>{if(q.g!==npcName)return;const st=hero.q[q.id];
   if(st&&st.s==='a'&&qComplete(q))mark='❓';else if(!mark&&qAvailable(q))mark='❗'});return mark}
 
 /* ---------- guardar / cargar ---------- */
 let _saveT=0;
-function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g}))}catch(e){}}
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
 function loadGame(){
   if(/[?&]reset=1/.test(location.search)){try{localStorage.removeItem(SAVE_KEY)}catch(e){}return false}
   try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return false;
     hero.lv=Math.max(1,Math.min(MAXLV,s.lv|0||1));hero.xp=+s.xp||0;hero.gold=+s.gold||0;hero.bank=+s.bank||0;hero.items=s.items||{};hero.own=new Set((s.own||[]).concat(['weapon:1','ring:1']));
     Object.assign(hero.eq,s.eq||{});Object.assign(hero.dur,s.dur||{});hero.q=s.q||{};hero.fogStr=s.fog||{};hero.stam=Math.min(STAM_MAX,(s.stam==null?STAM_MAX:s.stam)+Math.max(0,(Date.now()-(s.savedAt||Date.now()))/3.6e6));hero.deaths=s.deaths|0;hero.soul=s.soul|0;hero.clock=+s.clock||0;hero.skull=s.skull||null;hero.skullUntil=+s.skullUntil||0;hero.unjust=s.unjust||[];hero.bags=s.bags||[];
-    if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;recalcStats(true);return true}catch(e){return false}}
+    if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;if(s.name)hero.name=s.name;if(s.look)hero.look=Object.assign(defLook(),s.look);hero.linked=s.linked||0;recalcStats(true);return true}catch(e){return false}}
 
 /* ---------- dibujo del botín y las bolsas ---------- */
 const PK_COL={gold:'255,217,138',mat:'160,210,255',pot:'255,140,160',gear:'200,150,255'};
 function drawPickups(c,L,vx0,vx1,vy0,vy1,T){
   c.textAlign='center';c.textBaseline='alphabetic';
   for(const p of pickups){if(p.lvl!==L.id||p.x<vx0-40||p.x>vx1+40||p.y<vy0-60||p.y>vy1+60)continue;
-    const e=heightAt(L,p.x,p.y)*ELEV,bb=Math.sin(T*4+p.ph)*3,ic=p.kind==='gold'?'🪙':p.kind==='gear'?'🛡️':ITEM(p.id).ic;
+    const e=heightAt(L,p.x,p.y)*ELEV,bb=Math.sin(T*4+p.ph)*3,ic=p.kind==='gold'?'':p.kind==='gear'?'🛡️':ITEM(p.id).ic;
     c.save();c.translate(p.x,p.y-e);shadowE(c,0,2,9,3.5,.3);
     c.globalAlpha=.28+.2*Math.sin(T*5+p.ph);c.fillStyle='rgb('+PK_COL[p.kind]+')';c.beginPath();c.arc(0,-9+bb,p.kind==='gear'?15:12,0,7);c.fill();c.globalAlpha=1;
-    c.font=(p.kind==='gear'?20:16)+'px system-ui';c.fillText(ic,0,-3+bb);c.restore()}
+    c.font=(p.kind==='gear'?20:16)+'px system-ui';if(p.kind==='gold'){c.imageSmoothingEnabled=false;c.drawImage(COIN_CV,-10,-20+bb,20,20)}else c.fillText(ic,0,-3+bb);c.restore()}
   for(const b of hero.bags){if(b.lvl!==L.id||b.x<vx0-60||b.x>vx1+60||b.y<vy0-80||b.y>vy1+60)continue;
     const e=heightAt(L,b.x,b.y)*ELEV,left=Math.max(0,(b.until-hero.clock)/BAG_SECS),bb=Math.sin(T*3)*3;
     c.save();c.translate(b.x,b.y-e);shadowE(c,0,2,16,6,.35);
@@ -292,7 +293,7 @@ function renderInv(){
   const el=$('#pInv');if(!el)return;
   const need=xpNeed(hero.lv),pct=Math.round(hero.xp/need*100);
   let h='<h3>Mochila <span class="x" data-a="close">×</span></h3>';
-  h+='<div class="stat"><span>⭐ Nv <b>'+hero.lv+'</b></span><span>🪙 <b>'+money(hero.gold)+'</b></span><span>🏦 <b>'+money(hero.bank)+'</b></span></div>';
+  h+='<div class="stat"><span>⭐ Nv <b>'+hero.lv+'</b></span><span><i class="cn"></i> <b>'+money(hero.gold)+'</b></span><span>🏦 <b>'+money(hero.bank)+'</b></span></div>';
   h+='<div class="note" style="margin:2px 0">⚡ Energía '+hero.stam.toFixed(1)+' / '+STAM_MAX+' h · XP ×'+stamMult()+(hero.stam<=14?' (descansa para recuperarla)':'')+'</div>';
   h+='<div class="bar" style="height:8px"><i style="width:'+pct+'%;background:#e8c04a"></i></div><div class="note" style="margin-top:2px">XP '+money(hero.xp)+' / '+money(need)+' · Muertes: '+hero.deaths+'</div>';
   h+='<div class="row"><span style="font-size:16px">🪬</span><span class="nm">Amuleto del Alma<span class="sub">Si mueres no pierdes nada. Se consume. Con calavera roja no sirve.</span></span><b>×'+hero.soul+'</b></div>';
@@ -310,9 +311,10 @@ function renderQuests(){
   h+='<h4>Cumplidas ('+done.length+'/'+QUESTS.length+')</h4>'+(done.length?done.map(q=>'<div class="row"><span class="nm">✔ '+q.n+'</span></div>').join(''):'<div class="note">Todavía ninguna.</div>');
   el.innerHTML=h}
 function qObjText(q,st,i){const o=q.o[i],n=qObjCount(q,st,i);
+  if(o.t==='link')return 'Conecta tu cuenta de Google con el botón ☁ del menú<span class="sub">Así tu personaje se guarda en la nube y no lo pierdes</span>';
   if(o.t==='kill')return (o.n>1?'Derrota a ':'Derrota a ')+MOBS[o.id].n+' '+n+'/'+o.n+'<span class="sub">Dónde: '+mobPlaces(o.id)+'</span>';
   return 'Reúne '+MATS[o.id].n+' '+n+'/'+o.n+'<span class="sub">Se consigue de: '+matSources(o.id)+'</span>'}
-function rewardText(r){const a=[];if(r.xp)a.push(money(r.xp)+' XP');if(r.gold)a.push(money(r.gold)+' 🪙');if(r.items)a.push(Object.keys(r.items).map(k=>r.items[k]+'× '+POTS[k].n).join(', '));if(r.gear)a.push('🛡️ '+r.gear.map(gearName).join(', '));return a.join(' · ')}
+function rewardText(r){const a=[];if(r.xp)a.push(money(r.xp)+' XP');if(r.soul)a.push('🪬 Amuleto del Alma');if(r.gold)a.push(money(r.gold)+' <i class="cn"></i>');if(r.items)a.push(Object.keys(r.items).map(k=>r.items[k]+'× '+POTS[k].n).join(', '));if(r.gear)a.push('🛡️ '+r.gear.map(gearName).join(', '));return a.join(' · ')}
 function qProgressHTML(q,withGiver){const st=hero.q[q.id]||{};
   return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b>'+(withGiver?' <span class="sub" style="display:inline">('+q.g+')</span>':'')+q.o.map((o,i)=>'<span style="display:block">'+(qObjCount(q,st,i)>=o.n?'✔ ':'• ')+qObjText(q,st,i)+'</span>').join('')+'<span class="sub">Premio: '+rewardText(q.r)+'</span></span></div>'}
 function questsOf(npcName){
@@ -335,29 +337,29 @@ function sellMats(id,all){const c=itemCount(id);if(c<=0)return;const n=all?c:1;a
 function renderNpc(){
   const el=$('#pNpc');if(!el||!npcUI)return;const n=npcUI.n,info=NPC_INFO[n.n],tabs=NPC_TABS[info.role];
   let h='<h3>'+n.n+' <span class="x" data-a="close">×</span></h3><div class="note" style="margin:0 0 4px;opacity:.9">«'+info.say+'»</div>';
-  h+='<div class="stat"><span>🪙 <b>'+money(hero.gold)+'</b></span>'+(info.role==='bank'||info.role==='smith'?'<span>🏦 <b>'+money(hero.bank)+'</b></span>':'')+'</div>';
+  h+='<div class="stat"><span><i class="cn"></i> <b>'+money(hero.gold)+'</b></span>'+(info.role==='bank'||info.role==='smith'?'<span>🏦 <b>'+money(hero.bank)+'</b></span>':'')+'</div>';
   h+='<div class="tabs">'+tabs.map(t=>'<button class="'+(t===npcUI.tab?'on':'')+'" data-a="tab:'+t+'">'+t+'</button>').join('')+'</div>';
   const tb=npcUI.tab;
   if(tb==='Misiones')h+=questsOf(n.n);
   else if(tb==='Comprar'&&info.role==='shop'){
-    h+='<div class="row"><span style="font-size:16px">🪬</span><span class="nm">Amuleto del Alma<span class="sub">Al morir no pierdes XP, oro, mochila ni equipo. Se consume. Sin efecto con calavera roja · tienes '+hero.soul+' (máx. 3)</span></span><b>'+money(soulPrice())+' 🪙</b><button class="sb" data-a="buyal" '+(hero.gold<soulPrice()||hero.soul>=3?'disabled':'')+'>Comprar</button></div>'+Object.keys(POTS).map(k=>{const P=POTS[k],lock=hero.lv<P.req;return '<div class="row"><span style="font-size:16px">'+P.ic+'</span><span class="nm">'+P.n+'<span class="sub">Restaura '+P.v+(P.k==='hp'?' de vida':' de maná')+(lock?' · 🔒 Nv '+P.req:'')+' · tienes '+itemCount(k)+'</span></span><b>'+P.p+' 🪙</b><button class="sb" data-a="buy:'+k+':1" '+(lock||hero.gold<P.p?'disabled':'')+'>×1</button><button class="sb" data-a="buy:'+k+':5" '+(lock||hero.gold<P.p*5?'disabled':'')+'>×5</button></div>'}).join('')}
+    h+='<div class="row"><span style="font-size:16px">🪬</span><span class="nm">Amuleto del Alma<span class="sub">Al morir no pierdes XP, oro, mochila ni equipo. Se consume. Sin efecto con calavera roja · tienes '+hero.soul+' (máx. 3)</span></span><b>'+money(soulPrice())+' <i class="cn"></i></b><button class="sb" data-a="buyal" '+(hero.gold<soulPrice()||hero.soul>=3?'disabled':'')+'>Comprar</button></div>'+Object.keys(POTS).map(k=>{const P=POTS[k],lock=hero.lv<P.req;return '<div class="row"><span style="font-size:16px">'+P.ic+'</span><span class="nm">'+P.n+'<span class="sub">Restaura '+P.v+(P.k==='hp'?' de vida':' de maná')+(lock?' · 🔒 Nv '+P.req:'')+' · tienes '+itemCount(k)+'</span></span><b>'+P.p+' <i class="cn"></i></b><button class="sb" data-a="buy:'+k+':1" '+(lock||hero.gold<P.p?'disabled':'')+'>×1</button><button class="sb" data-a="buy:'+k+':5" '+(lock||hero.gold<P.p*5?'disabled':'')+'>×5</button></div>'}).join('')}
   else if(tb==='Vender'){
     const ks=Object.keys(MATS).filter(k=>itemCount(k)>0),tot=ks.reduce((a,k)=>a+itemCount(k)*itemSell(k),0);
-    h+=ks.length?'<div style="text-align:right;margin-bottom:4px"><button class="sb go" data-a="sellall">Vender todo (+'+money(tot)+' 🪙)</button></div>'+ks.map(k=>'<div class="row"><span style="font-size:16px">'+MATS[k].ic+'</span><span class="nm">'+MATS[k].n+' ×'+itemCount(k)+'<span class="sub">'+itemSell(k)+' 🪙 c/u</span></span><button class="sb" data-a="sell:'+k+':1">×1</button><button class="sb" data-a="sell:'+k+':all">Todo</button></div>').join(''):'<div class="note">No traes materiales para vender. Se sueltan al derrotar monstruos.</div>'}
+    h+=ks.length?'<div style="text-align:right;margin-bottom:4px"><button class="sb go" data-a="sellall">Vender todo (+'+money(tot)+' <i class="cn"></i>)</button></div>'+ks.map(k=>'<div class="row"><span style="font-size:16px">'+MATS[k].ic+'</span><span class="nm">'+MATS[k].n+' ×'+itemCount(k)+'<span class="sub">'+itemSell(k)+' <i class="cn"></i> c/u</span></span><button class="sb" data-a="sell:'+k+':1">×1</button><button class="sb" data-a="sell:'+k+':all">Todo</button></div>').join(''):'<div class="note">No traes materiales para vender. Se sueltan al derrotar monstruos.</div>'}
   else if(tb==='Banco'){
     if(hero.skull){h+='<div class="note">🚫 El banco no atiende a criminales con calavera.</div>'}
     else h+='<div class="row"><span class="nm">Depositar<span class="sub">Lo que guardes aquí NO se pierde si mueres.</span></span><button class="sb" data-a="bank:dep:100">100</button><button class="sb" data-a="bank:dep:1000">1,000</button><button class="sb go" data-a="bank:dep:all">Todo</button></div><div class="row"><span class="nm">Retirar</span><button class="sb" data-a="bank:wd:100">100</button><button class="sb" data-a="bank:wd:1000">1,000</button><button class="sb go" data-a="bank:wd:all">Todo</button></div>'}
   else if(tb==='Reparar'){
     const rows=['head','chest','legs','boots','weapon','shield'].filter(s=>hero.eq[s]>0&&!STARTER(s+':'+hero.eq[s])),costOf=s=>Math.ceil((100-hero.dur[s])/100*gearBuy(s+':'+hero.eq[s])*.2);
     const total=rows.reduce((a,s)=>a+costOf(s),0);
-    h+=rows.length?rows.map(s=>'<div class="row"><span class="nm">'+gearName(s+':'+hero.eq[s])+'<span class="sub">Desgaste: '+Math.round(hero.dur[s])+'% de durabilidad</span></span><b>'+costOf(s)+' 🪙</b><button class="sb" data-a="rep:'+s+'" '+(costOf(s)<=0||hero.gold<costOf(s)?'disabled':'')+'>Reparar</button></div>').join('')+'<div style="text-align:right;margin-top:6px"><button class="sb go" data-a="rep:all" '+(total<=0||hero.gold<total?'disabled':'')+'>Reparar todo ('+total+' 🪙)</button></div>':'<div class="note">No llevas equipo que se desgaste (la daga y el anillo de cobre no se rompen).</div>'}
+    h+=rows.length?rows.map(s=>'<div class="row"><span class="nm">'+gearName(s+':'+hero.eq[s])+'<span class="sub">Desgaste: '+Math.round(hero.dur[s])+'% de durabilidad</span></span><b>'+costOf(s)+' <i class="cn"></i></b><button class="sb" data-a="rep:'+s+'" '+(costOf(s)<=0||hero.gold<costOf(s)?'disabled':'')+'>Reparar</button></div>').join('')+'<div style="text-align:right;margin-top:6px"><button class="sb go" data-a="rep:all" '+(total<=0||hero.gold<total?'disabled':'')+'>Reparar todo ('+total+' <i class="cn"></i>)</button></div>':'<div class="note">No llevas equipo que se desgaste (la daga y el anillo de cobre no se rompen).</div>'}
   else if(tb==='Forjar'){
     let rows='';for(let t=1;t<=3;t++)ALLSLOTS.forEach(s=>{const id=gid(s,t);if(hero.own.has(id))return;const rc=recipe(s,t),ok2=Object.keys(rc.mats).every(k=>itemCount(k)>=rc.mats[k])&&hero.gold>=rc.gold;
-      rows+='<div class="row" style="align-items:flex-start"><span class="nm"><b>'+gearName(id)+'</b> <span class="sub" style="display:inline">Nv '+gearReq(id)+'</span><span class="sub">'+Object.keys(rc.mats).map(k=>'<span style="color:'+(itemCount(k)>=rc.mats[k]?'#8ff0a8':'#ff9a9a')+'">'+MATS[k].ic+itemCount(k)+'/'+rc.mats[k]+'</span>').join(' ')+' · <span style="color:'+(hero.gold>=rc.gold?'#8ff0a8':'#ff9a9a')+'">'+money(rc.gold)+' 🪙</span></span></span><button class="sb '+(ok2?'go':'')+'" data-a="forge:'+s+':'+t+'" '+(ok2?'':'disabled')+'>Forjar</button></div>'});
+      rows+='<div class="row" style="align-items:flex-start"><span class="nm"><b>'+gearName(id)+'</b> <span class="sub" style="display:inline">Nv '+gearReq(id)+'</span><span class="sub">'+Object.keys(rc.mats).map(k=>'<span style="color:'+(itemCount(k)>=rc.mats[k]?'#8ff0a8':'#ff9a9a')+'">'+MATS[k].ic+itemCount(k)+'/'+rc.mats[k]+'</span>').join(' ')+' · <span style="color:'+(hero.gold>=rc.gold?'#8ff0a8':'#ff9a9a')+'">'+money(rc.gold)+' <i class="cn"></i></span></span></span><button class="sb '+(ok2?'go':'')+'" data-a="forge:'+s+':'+t+'" '+(ok2?'':'disabled')+'>Forjar</button></div>'});
     h+=rows||'<div class="note">¡Ya forjaste todo lo que sé hacer!</div>'}
   else if(tb==='Comprar'&&info.role==='smith'){
     let rows='';ALLSLOTS.forEach(s=>{const id=gid(s,1);if(hero.own.has(id))return;const pr=gearBuy(id);
-      rows+='<div class="row"><span class="nm">'+gearName(id)+'<span class="sub">Requiere Nv '+gearReq(id)+'</span></span><b>'+money(pr)+' 🪙</b><button class="sb" data-a="buyg:'+id+'" '+(hero.gold<pr?'disabled':'')+'>Comprar</button></div>'});
+      rows+='<div class="row"><span class="nm">'+gearName(id)+'<span class="sub">Requiere Nv '+gearReq(id)+'</span></span><b>'+money(pr)+' <i class="cn"></i></b><button class="sb" data-a="buyg:'+id+'" '+(hero.gold<pr?'disabled':'')+'>Comprar</button></div>'});
     h+=(rows||'<div class="note">Ya tienes todo el equipo de hierro.</div>')+'<div class="note">El equipo del Vacío y del Dragón no se vende: se forja con materiales de jefes o se encuentra en mazmorras.</div>'}
   el.innerHTML=h}
 function npcAction(a){
@@ -369,11 +371,11 @@ function npcAction(a){
   else if(k==='buy'){const P=POTS[p[1]],n=+p[2],c=P.p*n;if(hero.gold>=c&&hero.lv>=P.req){hero.gold-=c;addItem(p[1],n);toast('Compraste '+n+'× '+P.n,1200)}}
   else if(k==='buyal'){const c=soulPrice();if(hero.gold>=c&&hero.soul<3){hero.gold-=c;hero.soul++;toast('🪬 Compraste un Amuleto del Alma',1500)}}
   else if(k==='sell')sellMats(p[1],p[2]==='all');
-  else if(k==='sellall'){let g=0;Object.keys(MATS).forEach(m=>{const c=itemCount(m);if(c>0){g+=c*itemSell(m);addItem(m,-c)}});hero.gold+=g;toast('Vendiste tus materiales por '+money(g)+' 🪙',1800)}
+  else if(k==='sellall'){let g=0;Object.keys(MATS).forEach(m=>{const c=itemCount(m);if(c>0){g+=c*itemSell(m);addItem(m,-c)}});hero.gold+=g;toast('Vendiste tus materiales por '+money(g)+' <i class="cn"></i>',1800)}
   else if(k==='bank'&&!hero.skull){if(p[1]==='dep'){const v=p[2]==='all'?hero.gold:Math.min(hero.gold,+p[2]);hero.gold-=v;hero.bank+=v}else{const v=p[2]==='all'?hero.bank:Math.min(hero.bank,+p[2]);hero.bank-=v;hero.gold+=v}}
   else if(k==='rep'){const rows=p[1]==='all'?['head','chest','legs','boots','weapon','shield']:[p[1]];let tot=0;
     rows.forEach(s=>{if(hero.eq[s]>0&&!STARTER(s+':'+hero.eq[s]))tot+=Math.ceil((100-hero.dur[s])/100*gearBuy(s+':'+hero.eq[s])*.2)});
-    if(hero.gold>=tot&&tot>0){hero.gold-=tot;rows.forEach(s=>{hero.dur[s]=100});recalcStats(false);ui();toast('🔧 Equipo reparado (−'+tot+' 🪙)',1600)}}
+    if(hero.gold>=tot&&tot>0){hero.gold-=tot;rows.forEach(s=>{hero.dur[s]=100});recalcStats(false);ui();toast('🔧 Equipo reparado (−'+tot+' <i class="cn"></i>)',1600)}}
   else if(k==='forge'){const rc=recipe(p[1],+p[2]),id=gid(p[1],+p[2]);
     if(Object.keys(rc.mats).every(m=>itemCount(m)>=rc.mats[m])&&hero.gold>=rc.gold&&!hero.own.has(id)){Object.keys(rc.mats).forEach(m=>addItem(m,-rc.mats[m]));hero.gold-=rc.gold;giveGear(id);toast('🔨 ¡Forjaste '+gearName(id)+'!',2600)}}
   else if(k==='buyg'){const pr=gearBuy(p[1]+':'+p[2]);const id=p[1]+':'+p[2];if(hero.gold>=pr&&!hero.own.has(id)){hero.gold-=pr;giveGear(id)}}
@@ -390,8 +392,9 @@ function initRpgUI(){
 const ARROWS=['→','↘','↓','↙','←','↖','↑','↗'];
 let _hudSig='',_qSig='';
 function rpgHud(){
+  {const gq=hero.q.google;if(gq&&gq.s==='a'&&qComplete(questById('google')))qTurn('google')}
   const need=xpNeed(hero.lv);
-  $('#xpb').style.width=Math.min(100,hero.xp/need*100).toFixed(1)+'%';$('#meGold').textContent='🪙 '+money(hero.gold);
+  $('#xpb').style.width=Math.min(100,hero.xp/need*100).toFixed(1)+'%';$('#meGold').innerHTML=money(hero.gold)+' '+'<i class="cn"></i>';
   $('#xpb').parentNode.title='XP '+money(hero.xp)+' / '+money(need);
   const ph=potTotal('hp'),pm=potTotal('mp');$('#phn').textContent=ph;$('#pmn').textContent=pm;$('#bPh').classList.toggle('dis',ph<1);$('#bPm').classList.toggle('dis',pm<1);
   /* fichas: calavera y loot bag */
@@ -407,7 +410,7 @@ function rpgHud(){
   const act=QUESTS.filter(q=>hero.q[q.id]&&hero.q[q.id].s==='a');
   const qs=act.map(q=>q.n+q.o.map((o,i)=>qObjCount(q,hero.q[q.id],i)+'/'+o.n).join(' ')).join('|');
   if(qs!==_qSig){_qSig=qs;const el=$('#qtrack');el.style.display=act.length?'block':'none';
-    el.innerHTML=act.slice(0,3).map(q=>{const st=hero.q[q.id],ok2=qComplete(q);return '<div style="margin:2px 0'+(ok2?';color:#8ff0a8':'')+'">📜 <b>'+q.n+'</b>'+(ok2?' ✔ entrega a '+q.g.split(' · ')[0]:'<br><span style="opacity:.8">'+q.o.map((o,i)=>(o.t==='kill'?MOBS[o.id].n:MATS[o.id].n)+' '+qObjCount(q,st,i)+'/'+o.n).join(', ')+'</span>')+'</div>'}).join('')}
+    el.innerHTML=act.slice(0,3).map(q=>{const st=hero.q[q.id],ok2=qComplete(q);return '<div style="margin:2px 0'+(ok2?';color:#8ff0a8':'')+'">📜 <b>'+q.n+'</b>'+(ok2?' ✔ entrega a '+q.g.split(' · ')[0]:'<br><span style="opacity:.8">'+q.o.map((o,i)=>(o.t==='link'?'Conecta Google (botón ☁)':o.t==='kill'?MOBS[o.id].n+' '+qObjCount(q,st,i)+'/'+o.n:MATS[o.id].n+' '+qObjCount(q,st,i)+'/'+o.n)).join(', ')+'</span>')+'</div>'}).join('')}
   /* botón Hablar */
   const nn=nearestNpc(130),tk=$('#talk');
   if(nn&&NPC_INFO[nn.n]){tk.style.display='flex';tk.textContent='💬 Hablar con '+nn.n.split(' · ')[0]+(IS_TOUCH?'':' (E)')}else tk.style.display='none';

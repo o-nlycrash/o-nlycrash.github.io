@@ -3,6 +3,15 @@
    MOTOR · texturas, chunks, entidades, luces, minimapa
    ========================================================= */
 const $=s=>document.querySelector(s);
+/* ---------- moneda propia del juego: "Cristal del Alba" (moneda de oro con runa de hielo y gema violeta) ---------- */
+const COIN_CV=(()=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');
+  const P=(px,py,col)=>{x.fillStyle=col;x.fillRect(px,py,1,1)};
+  for(let py=0;py<16;py++)for(let px=0;px<16;px++){const dx=px-7.5,dy=py-7.5,r=Math.hypot(dx,dy);if(r>7.7)continue;
+    if(r>6.6)P(px,py,'#3b2410');else if(r>5.3)P(px,py,dx+dy<-1.5?'#ffe08a':dx+dy>2.5?'#a86a1a':'#e8b13a');else P(px,py,dx+dy<-2?'#d99a2b':'#b97a1c')}
+  [[7,4],[8,4],[7,5],[8,5],[7,10],[8,10],[7,11],[8,11],[4,7],[4,8],[5,7],[5,8],[10,7],[10,8],[11,7],[11,8],[5,5],[10,5],[5,10],[10,10]].forEach(a=>P(a[0],a[1],'#c9f1ff'));
+  [[7,7],[8,7],[7,8],[8,8]].forEach(a=>P(a[0],a[1],'#8a4bd8'));P(7,7,'#ffffff');return c})();
+try{document.documentElement.style.setProperty('--coin','url('+COIN_CV.toDataURL()+')')}catch(e){}
+
 const imgs={};
 function IMG(src){if(imgs[src])return imgs[src];const i=new Image();i.src=src;imgs[src]=i;return i}
 const ok=i=>i&&i.complete&&i.naturalWidth>0;

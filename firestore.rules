@@ -398,6 +398,16 @@ service cloud.firestore {
         && playerUpdOk(request.resource.data, resource.data);
     }
 
+    // Tibia 2.0 (maqueta): respaldo del personaje en la nube; solo su dueño lo lee y lo escribe
+    match /tibia2/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['d','t','n','lv'])
+        && request.resource.data.d is string && request.resource.data.d.size() < 400000
+        && request.resource.data.n is string && request.resource.data.n.size() <= 24
+        && request.resource.data.lv is number && request.resource.data.t is number;
+    }
+
     // Lotes de casa: cada vecino reclama el siguiente lote libre de su barrio (la ciudad crece sola)
     match /plots/{id} {
       allow read: if true;
