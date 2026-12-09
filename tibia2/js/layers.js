@@ -213,11 +213,12 @@ function applyLook(g,W,Hh,info,key,look){
   const f0=info[0],T0=f0.top,H0=f0.H,cx=f0.hcx,hw=f0.hw;
   const win=(q0,q1,wf)=>modeColor(d,W,cx-hw*wf,cx+hw*wf,T0+H0*q0,T0+H0*q1);
   const hasH=look.hair>=0&&LOOK_HAIR[key];
+  const HEADB=/^dwarf/.test(key)?.42:/^(darkelf|beast|orc)/.test(key)?.37:.35;
   const refs=[];
   const skinC=modeColor(d,W,cx-hw*.2,cx+hw*.2,T0+H0*.13,T0+H0*.22);
   if(skinC)refs.push({n:'skin',c:skinC,y0:0,y1:1.1,dye:null});
-  if(hasH){const c=win(.02,.10,.4)||win(.05,.14,.4);if(c)refs.push({n:'hair',c,y0:0,y1:.62,pal:lookPal(LOOK_COLS[look.hair])})}
-  if(look.top>=0){const c=win(.44,.56,.32);if(c)refs.push({n:'top',c,y0:.3,y1:.76,pal:lookPal(LOOK_COLS[look.top])})}
+  if(hasH){const c=win(.02,.10,.4)||win(.05,.14,.4);if(c)refs.push({n:'hair',c,y0:0,y1:/^dwarf/.test(key)?.5:.62,pal:lookPal(LOOK_COLS[look.hair])})}
+  if(look.top>=0){const c=win(.44,.56,.32);if(c)refs.push({n:'top',c,y0:HEADB,y1:.76,pal:lookPal(LOOK_COLS[look.top])})}
   if(look.legs>=0){const c=win(.70,.78,.3)||win(.66,.8,.4);if(c)refs.push({n:'legs',c,y0:.52,y1:.93,pal:lookPal(LOOK_COLS[look.legs])})}
   if(look.boots>=0){const c=win(.90,.97,.4)||win(.86,.99,.4);if(c)refs.push({n:'boots',c,y0:.76,y1:1.05,pal:lookPal(LOOK_COLS[look.boots])})}
   /* si dos partes tienen casi el mismo color (vestido de una pieza), manda la altura */
@@ -234,13 +235,13 @@ function applyLook(g,W,Hh,info,key,look){
         for(let k=0;k<refs.length;k++){const rf=refs[k];
           const sc=Yp>0?lumA(rf.c)/Yp:1,cl=Math.min(1.8,Math.max(.55,sc));
           let dd=Math.hypot(r*cl-rf.c[0],g2*cl-rf.c[1],b*cl-rf.c[2])+Math.abs(Math.log(Math.max(.2,Yp/Math.max(20,lumA(rf.c)))))*18;
-          if(rr<rf.y0)dd+=(rf.y0-rr)*260;else if(rr>rf.y1)dd+=(rr-rf.y1)*260;
+          if(rr<rf.y0)dd+=(rf.y0-rr)*(rf.n==='top'?1400:260);else if(rr>rf.y1)dd+=(rr-rf.y1)*260;
           if(dd<bd){bd=dd;best=k}}
         if(best<0||bd>(refs[best].n==='skin'?78:112))continue;
         lab[y*W+x]=best}}}
   /* suavizado: voto por mayoría en 3x3 (quita el moteado) */
   const nr=refs.length;
-  for(let pass=0;pass<2;pass++){const L2=lab.slice();
+  for(let pass=0;pass<3;pass++){const L2=lab.slice();
     for(let y=1;y<Hh-1;y++)for(let x=1;x<W-1;x++){const o=y*W+x;if(lab[o]<0)continue;
       const cnt=[0,0,0,0,0,0];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const l=lab[o+dy*W+dx];if(l>=0)cnt[l]++}
       let bk=lab[o],bc=cnt[bk];for(let k=0;k<nr;k++)if(cnt[k]>bc){bc=cnt[k];bk=k}
