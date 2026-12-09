@@ -82,12 +82,18 @@ body.touch #hint{display:none}
 .panel h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
 .panel h3 span.x{cursor:pointer;opacity:.7;font-size:20px;padding:0 6px}
 .panel h4{margin:10px 0 5px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#ffd98a}
-#pc{display:flex;gap:12px}
-#pcimg{width:190px;min-width:190px;height:300px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(ellipse at 50% 85%,rgba(255,255,255,.15),transparent 65%);border-radius:8px}
-#pcimg canvas{width:190px;height:230px;image-rendering:pixelated}
-@media (max-height:480px){#pcimg{height:190px}#pcimg canvas{width:150px;height:182px}}
-#slots{grid-template-columns:1fr!important}
-.eqr{display:flex;align-items:center;gap:6px;font-size:11px}.eqr .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqr .lb{width:54px;opacity:.7}.eqr button{width:24px;height:24px;border-radius:5px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#eef2f7;cursor:pointer;padding:0;font-size:13px}
+#pc{display:flex;gap:10px;align-items:flex-start}
+#pcimg{width:120px;min-width:120px;height:150px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(ellipse at 50% 85%,rgba(255,255,255,.15),transparent 65%);border-radius:8px}
+#pcimg canvas{width:105px;height:127px;image-rendering:pixelated}
+#slots{flex:0 0 170px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,auto);gap:5px;grid-template-areas:"a b ." "c d e" "f g ." ". h ."}
+.eqs{position:relative;aspect-ratio:1;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.18);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.eqs canvas{width:70%;height:70%;image-rendering:pixelated}.eqs i{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-style:normal;font-size:8px;opacity:.55;pointer-events:none}
+.eqs.empty canvas{opacity:.18}.eqs:not(.empty) i{display:none}.eqs.sel{border-color:#ffd98a;box-shadow:0 0 0 2px rgba(255,217,138,.35)}
+#eqwrap{display:flex;gap:12px;flex-wrap:wrap}#eqL{flex:0 0 auto}#eqR{flex:1;min-width:210px}#eqList{max-height:250px;overflow:auto}.eqi{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:7px;border:1px solid rgba(255,255,255,.12);margin-bottom:4px;cursor:pointer;background:rgba(255,255,255,.04)}
+.eqi.on{border-color:#ffd98a;background:rgba(255,217,138,.12)}.eqi.lock{opacity:.5}.eqi .ic{width:30px;height:30px;flex:none;display:flex}.eqi .tx{display:flex;flex-direction:column;min-width:0}.eqi small{opacity:.75;font-size:10.5px}
+details.more{margin-top:8px}details.more summary{cursor:pointer;color:#ffd98a;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+@media (max-height:480px){#pcimg{width:96px;min-width:96px;height:120px}#pcimg canvas{width:84px;height:102px}.eqs{max-height:40px}#eqList{max-height:calc(100vh - 110px)}}
+#pEq.panel{width:min(620px,calc(100vw - 20px))!important}
 .races{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .races button{padding:5px 2px;font-size:10.5px;line-height:1.1;background:rgba(255,255,255,.07);color:#eef2f7;border:1px solid rgba(255,255,255,.16);border-radius:6px;cursor:pointer}
 .races button.on{background:#d89a2b;color:#1a1206;font-weight:700}
@@ -95,9 +101,6 @@ body.touch #hint{display:none}
 .sets{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .sets button{padding:6px;font-size:11px;text-align:left;background:rgba(255,255,255,.07);color:#eef2f7;border:1px solid rgba(255,255,255,.16);border-radius:6px;cursor:pointer}
 .sets button.on{background:#d89a2b;color:#1a1206;font-weight:700}.sets button small{display:block;opacity:.75;font-weight:400}
-#slots{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}
-#slots div{display:flex;align-items:center;gap:6px;font-size:11px}
-#slots canvas{width:26px;height:26px;image-rendering:pixelated;background:rgba(255,255,255,.07);border-radius:5px;border:1px solid rgba(255,255,255,.15)}
 .stat{display:flex;gap:14px;font-size:12px;margin-top:4px}
 .note{font-size:10.5px;opacity:.7;margin-top:8px;line-height:1.35}
 #bichos .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -258,21 +261,21 @@ body:not(.touch) .dgrip{display:flex}
 
 <div id="pEq" class="panel card">
   <h3>Personaje y equipo <span class="x" id="xEq">×</span></h3>
+  <div id="eqwrap"><div id="eqL">
   <div id="pc">
     <div id="pcimg"><canvas id="pcv" width="132" height="160"></canvas></div>
-    <div style="flex:1;min-width:0">
-      <h4 style="margin-top:0">Raza</h4>
-      <div class="races" id="races"></div>
-      <div style="display:flex;gap:4px;margin-top:6px"><button class="btn" id="gM">♂ Hombre</button><button class="btn" id="gF">♀ Mujer</button></div>
-      <div class="note" id="raceNote"></div>
-    </div>
+    <div id="slots"></div>
   </div>
-  <h4 id="setsH">Sets rápidos</h4>
-  <div class="sets" id="sets"></div>
   <div class="stat"><span>🛡️ Defensa <b id="stDef"></b></span><span>⚔️ Ataque <b id="stAtk"></b></span></div>
-  <h4>Piezas (combina las que quieras)</h4>
-  <div id="slots"></div>
-  <div class="note">Las piezas solo dan estadísticas: no se ven en el personaje (solo el arma). Si juntas las 4 de armadura de un mismo set, activas su bonus y su aura.</div>
+  </div><div id="eqR">
+  <div id="eqList"></div>
+  <details class="more"><summary>Raza y apariencia</summary>
+    <div class="races" id="races"></div>
+    <div style="display:flex;gap:4px;margin-top:6px"><button class="btn" id="gM">♂ Hombre</button><button class="btn" id="gF">♀ Mujer</button></div>
+    <div class="note" id="raceNote"></div>
+    <h4 id="setsH">Sets rápidos</h4><div class="sets" id="sets"></div>
+  </details></div></div>
+  <div class="note">Solo el arma se ve en el personaje; el resto da estadísticas. Con las 4 piezas de armadura de un mismo set activas su bonus y su aura.</div>
 </div>
 <div id="pInv" class="panel card"></div>
 <div id="pQu" class="panel card"></div>
@@ -299,15 +302,15 @@ window.BUILD='20261210f';
  shown=1;var d=document.createElement('div');d.textContent='🔄 Nueva versión del juego · toca para actualizar';d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:200;background:#e8a329;color:#2a1403;font:700 13px system-ui;padding:10px 16px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer';d.onclick=function(){location.reload()};document.body.appendChild(d)}).catch(function(){})}
  setTimeout(chk,4000);setInterval(chk,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()})})();
 </script>
-<script src="js/world.js?v=20261210f"></script>
-<script src="js/engine.js?v=20261210f"></script>
-<script src="js/layers.js?v=20261210f"></script>
-<script src="js/bestiary.js?v=20261210f"></script>
-<script src="js/skills.js?v=20261210f"></script>
-<script src="js/vfx.js?v=20261210f"></script>
-<script src="js/rpg.js?v=20261210f"></script>
-<script src="js/game.js?v=20261210f"></script>
-<script src="js/intro.js?v=20261210f"></script>
-<script type="module" src="js/cloud.js?v=20261210f"></script>
+<script src="js/world.js?v=20261210g"></script>
+<script src="js/engine.js?v=20261210g"></script>
+<script src="js/layers.js?v=20261210g"></script>
+<script src="js/bestiary.js?v=20261210g"></script>
+<script src="js/skills.js?v=20261210g"></script>
+<script src="js/vfx.js?v=20261210g"></script>
+<script src="js/rpg.js?v=20261210g"></script>
+<script src="js/game.js?v=20261210g"></script>
+<script src="js/intro.js?v=20261210g"></script>
+<script type="module" src="js/cloud.js?v=20261210g"></script>
 </body>
 </html>
