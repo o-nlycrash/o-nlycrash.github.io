@@ -73,7 +73,7 @@ body.touch #cmb{display:block}
 #cmb #bUlt{right:186px;bottom:21px;display:none;border-color:#ffd24a!important;animation:pul .8s infinite alternate}#cmb #bUlt.rdy{display:flex}
 #mpn{position:absolute;right:3px;top:-3px;font-size:7px}
 #cmb small{position:absolute;bottom:-14px;font-size:9px;color:#fff;opacity:.8;pointer-events:none}
-#hint{position:fixed;left:10px;bottom:10px;font-size:10.5px;opacity:.75;max-width:250px;line-height:1.4;padding:6px 8px}
+#hint{display:none!important;position:fixed;left:10px;bottom:10px;font-size:10.5px;opacity:.75;max-width:250px;line-height:1.4;padding:6px 8px}
 body.touch #hint{display:none}
 #toast{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);padding:10px 18px;font-size:15px;font-weight:700;display:none;text-align:center;background:rgba(14,20,30,.88);border:1px solid #ffd98a;border-radius:12px;max-width:80vw}
 .panel{position:fixed;top:92px;left:10px;width:min(440px,calc(100vw - 220px));max-height:calc(100vh - 104px);overflow:auto;padding:12px;display:none;font-size:12px;z-index:10}
@@ -156,6 +156,18 @@ body.touch .panel{top:6px;left:50%;right:auto;transform:translateX(-50%);width:m
 #gtabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}#gtabs button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer}#gtabs button.on{background:#d89a2a;color:#1a1208;border-color:#ffd98a;font-weight:700}
 #gbody{line-height:1.45}#gbody table{width:100%;border-collapse:collapse;margin:4px 0}#gbody td,#gbody th{padding:3px 5px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left;vertical-align:top;font-size:11px}#gbody th{color:#ffd98a}#gbody .tg{display:inline-block;padding:0 5px;border-radius:4px;font-size:10px;background:rgba(255,255,255,.14)}#gbody p{margin:4px 0}
 .cn{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.2em;background:var(--coin) center/contain no-repeat;image-rendering:pixelated}
+body.touch #lcol{display:contents}
+body:not(.touch) #lcol{position:fixed;left:10px;top:76px;width:150px;display:flex;flex-direction:column;gap:6px;z-index:3}
+body:not(.touch) #lcol #mini{position:static;width:150px;height:106px}
+body:not(.touch) #lcol #dock{position:static;grid-template-columns:repeat(4,1fr)}
+body:not(.touch) #lcol #dock .btn{width:100%;height:34px;font-size:15px}
+body:not(.touch) #qtrack{position:static;max-width:none;margin-bottom:6px;pointer-events:none}
+.dgrip{position:absolute;top:-9px;right:-3px;display:none;gap:2px;z-index:9}
+body:not(.touch) .dgrip{display:flex}
+.dgrip b{width:18px;height:18px;border-radius:5px;background:rgba(14,20,30,.92);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;font-weight:400}
+.dgrip b.mv{cursor:grab}.dgrip b.pin.on{background:#ffd98a;color:#222}
+.dlocked .dgrip b.mv{display:none}
+#right .dgrip{right:auto;left:-3px}
 </style>
 </head>
 <body>
@@ -173,7 +185,7 @@ body.touch .panel{top:6px;left:50%;right:auto;transform:translateX(-50%);width:m
 <div id="pots"><button id="bPh" class="pb"><span><img src="img/pots/hp2.png" width="30" height="30" alt=""></span><b id="phn">0</b></button><button id="bPm" class="pb"><span><img src="img/pots/mp2.png" width="30" height="30" alt=""></span><b id="pmn">0</b></button></div>
 <div id="chips"></div><div id="qtrack" class="card"></div>
 <button id="talk"></button>
-<canvas id="mini" width="300" height="212"></canvas>
+<div id="lcol"><canvas id="mini" width="300" height="212"></canvas>
 <div id="dock">
   <button class="btn" id="bEq" title="Equipo (C)">🛡️</button>
   <button class="btn" id="bInv" title="Mochila (I)">🎒</button>
@@ -181,7 +193,7 @@ body.touch .panel{top:6px;left:50%;right:auto;transform:translateX(-50%);width:m
   <button class="btn" id="bBi" title="Mis bichos (B)">🐾<span id="bn" style="font-size:9px;margin-left:1px">0</span></button>
   <button class="btn" id="bMap" title="Mapa (M)" style="display:none">🗺️</button>
   <button class="btn" id="bGu" title="Guía (H)" style="display:none">❓</button>
-</div>
+</div></div>
 <div id="zone" class="card"></div>
 <div id="target" class="card"></div>
 
@@ -253,14 +265,14 @@ body.touch .panel{top:6px;left:50%;right:auto;transform:translateX(-50%);width:m
   <div class="note">👆 Toca el mapa para caminar hasta allí · ❗ amarillo = misión (dónde ir) · ❓ verde = entregar · 🟡 = escaleras · 🟣 = Grieta del Vacío · 🔴 = tú. Los colores de los carteles: verde zona segura, amarillo caza (PvP desde Nv 15), rojo PvP libre.</div>
 </div>
 
-<script src="js/world.js?v=20261209o"></script>
-<script src="js/engine.js?v=20261209o"></script>
-<script src="js/layers.js?v=20261209o"></script>
-<script src="js/bestiary.js?v=20261209o"></script>
-<script src="js/skills.js?v=20261209o"></script>
-<script src="js/rpg.js?v=20261209o"></script>
-<script src="js/game.js?v=20261209o"></script>
-<script src="js/intro.js?v=20261209o"></script>
-<script type="module" src="js/cloud.js?v=20261209o"></script>
+<script src="js/world.js?v=20261209p"></script>
+<script src="js/engine.js?v=20261209p"></script>
+<script src="js/layers.js?v=20261209p"></script>
+<script src="js/bestiary.js?v=20261209p"></script>
+<script src="js/skills.js?v=20261209p"></script>
+<script src="js/rpg.js?v=20261209p"></script>
+<script src="js/game.js?v=20261209p"></script>
+<script src="js/intro.js?v=20261209p"></script>
+<script type="module" src="js/cloud.js?v=20261209p"></script>
 </body>
 </html>
