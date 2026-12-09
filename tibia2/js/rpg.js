@@ -277,6 +277,7 @@ function drawPickups(c,L,vx0,vx1,vy0,vy1,T){
     const e=heightAt(L,p.x,p.y)*ELEV,bb=Math.sin(T*4+p.ph)*3,ic=p.kind==='gold'?'':p.kind==='gear'?'🛡️':ITEM(p.id).ic;
     c.save();c.translate(p.x,p.y-e);shadowE(c,0,2,9,3.5,.3);
     c.globalAlpha=.28+.2*Math.sin(T*5+p.ph);c.fillStyle='rgb('+PK_COL[p.kind]+')';c.beginPath();c.arc(0,-9+bb,p.kind==='gear'?15:12,0,7);c.fill();c.globalAlpha=1;
+    if(p.kind==='gear'){const g=c.createLinearGradient(0,-70,0,0);g.addColorStop(0,'rgba(255,230,140,0)');g.addColorStop(1,'rgba(255,230,140,'+(.35+.15*Math.sin(T*6+p.ph))+')');c.fillStyle=g;c.fillRect(-7,-70,14,70);c.fillStyle='#fff6c0';for(let k=0;k<3;k++){const a=T*2+k*2.1+p.ph;c.globalAlpha=.5+.5*Math.sin(T*7+k);c.fillRect(Math.cos(a)*13-1,-10+Math.sin(a)*7-1+bb,2,2)}c.globalAlpha=1}
     c.font=(p.kind==='gear'?20:16)+'px system-ui';if(p.kind==='gold'){c.imageSmoothingEnabled=false;c.drawImage(COIN_CV,-10,-20+bb,20,20)}else c.fillText(ic,0,-3+bb);c.restore()}
   for(const b of hero.bags){if(b.lvl!==L.id||b.x<vx0-60||b.x>vx1+60||b.y<vy0-80||b.y>vy1+60)continue;
     const e=heightAt(L,b.x,b.y)*ELEV,left=Math.max(0,(b.until-hero.clock)/BAG_SECS),bb=Math.sin(T*3)*3;
