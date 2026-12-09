@@ -175,7 +175,7 @@ function paintCr(){
   mark('#chRace',v=>v===ST.race);mark('#chG',v=>v===ST.g);mark('#chSkin',v=>+v===ST.look.skin);mark('#swTop',v=>+v===ST.look.top);mark('#swLegs',v=>+v===ST.look.legs);mark('#swBoots',v=>+v===ST.look.boots);
   $i('#hHair').textContent=ST.race==='beast'?'Pelaje (usa «Piel»)':'Pelo';
   $i('#hairBox').innerHTML=hOK?'<div class="sw"><button class="o'+(ST.look.hair<0?' on':'')+'" data-v="-1" title="Original">↺</button>'+LOOK_COLS.map((c,i)=>'<button data-v="'+i+'" title="'+LOOK_COLN[i]+'" class="'+(ST.look.hair===i?'on':'')+'" style="background:'+c+'"></button>').join('')+'</div>':'<div class="note" style="font-size:11.5px;opacity:.7">Este personaje lleva casco, capucha, cuernos o es calvo: su pelo no se puede teñir.</div>';
-  const R=RACES.find(r=>r.id===ST.race);$i('#rn').textContent='✨ '+R.bonus;
+  const R=RACES.find(r=>r.id===ST.race);$i('#rn').innerHTML='<div style="margin-top:6px">'+raceStatsHtml(R)+'<div style="opacity:.8;margin-top:4px">'+R.bonus+'</div></div>';
   $i('#pvn').textContent=(ST.name.trim()||'Sin nombre');$i('#pvr').textContent=R.n+' · '+(ST.g==='m'?'Hombre':'Mujer')}
 function drawPv(now){
   if(mode!=='cr')return;requestAnimationFrame(drawPv);if(now-pvLast<110)return;pvLast=now;

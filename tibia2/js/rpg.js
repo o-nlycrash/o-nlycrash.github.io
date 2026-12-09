@@ -98,8 +98,8 @@ function durMult(){const ar=['head','chest','legs','boots','shield'].filter(s=>h
   return {def:1-.4*(1-avg/100),atk:1-.4*(1-w/100)}}
 function recalcStats(full){
   const s=eqStats(hero.eq),dm=durMult();
-  hero.def=Math.round(s.def*dm.def+hero.lv*.2);hero.atk=Math.round(s.atk*dm.atk+hero.lv*.3);hero.set=s.full;
-  hero.mhp=110+5*hero.lv;hero.mmp=30+Math.round(2.4*hero.lv);
+  const rs=raceSt();hero.def=Math.round((s.def*dm.def+hero.lv*.2)*rs.def);hero.atk=Math.round((s.atk*dm.atk+hero.lv*.3)*rs.atk);hero.set=s.full;
+  hero.mhp=Math.round((110+5*hero.lv)*rs.hp);hero.mmp=Math.round((30+Math.round(2.4*hero.lv))*rs.mp);
   if(full){hero.hp=hero.mhp;hero.mp=hero.mmp}else{hero.hp=Math.min(hero.hp,hero.mhp);hero.mp=Math.min(hero.mp,hero.mmp)}}
 let _durSig='';
 function wearGear(kind,n){

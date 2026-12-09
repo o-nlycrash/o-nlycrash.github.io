@@ -83,9 +83,11 @@ demon:[
  mkSk('Lluvia de azufre','🌧️',38,18,78,{t:'aoe',r:240,m:2.3,c:'#e8d03a'},{t:'dot',r:240,dps:.55,s:5,c:'#e8d03a'}),
  mkSk('Apocalipsis','🌑',50,28,125,{t:'aoe',r:300,m:4.2,kb:460,c:'#ff3a2a'})]
 };
-/* Red de captura: habilidad común, se desbloquea al Nv 4 */
-const SKILL_NET={id:'Red',n:'Red',ic:'🕸️',lv:4,cd:1,mp:0,fx:[{t:'net'}]};
-function kitOf(race){const k=(RACE_KITS[race]||RACE_KITS.human).slice(),b=k.splice(0,3);return b.concat([SKILL_NET],k)}
+/* Cada raza: 9 habilidades de combate + 1 de captura propia (Nv 4) = 10, ninguna igual entre razas. La 1ª (Nv 1) es la básica. */
+const SKILL_LV=[1,2,6,10,15,22,30,40,50];   /* nivel de cada habilidad de combate (la 1ª es la básica) */
+const RACE_NET={human:['Red de cazador','🕸️'],elf:['Lazo de enredaderas','🌿'],darkelf:['Telaraña de sombras','🕷️'],dwarf:['Cadena de hierro','⛓️'],beast:['Trampa de instinto','🪤'],orc:['Lazo de huesos','🪢'],undead:['Mano de tumba','🖐️'],demon:['Grilletes infernales','🔗']};
+const raceNet=r=>{const n=RACE_NET[r]||RACE_NET.human;return {id:'Red',n:n[0],ic:n[1],lv:4,cd:1,mp:0,fx:[{t:'net'}],cap:1}};
+function kitOf(race){const k=(RACE_KITS[race]||RACE_KITS.human).map((x,i)=>Object.assign({},x,{lv:SKILL_LV[i]}));k.push(raceNet(race));return k.sort((a,b)=>a.lv-b.lv)}
 function fxDesc(f){const x=[];f.forEach(e=>{
   if(e.t==='aoe')x.push('Daño en área ×'+e.m);else if(e.t==='line')x.push('Embiste en línea ×'+e.m);else if(e.t==='shot')x.push((e.pierce?'Disparo que atraviesa ':'Disparo ')+'×'+e.m);
   else if(e.t==='heal')x.push('Cura '+Math.round(e.p*100)+'% de vida');else if(e.t==='hot')x.push('Cura '+Math.round(e.p*100)+'% durante '+e.s+' s');
