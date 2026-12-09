@@ -8,7 +8,7 @@ const EQ_SLOTS=['head','chest','legs','boots','weapon','shield','ring','amulet']
 const EQ_IDX={head:0,chest:1,legs:2,boots:3,weapon:4,shield:5,ring:6,amulet:7};
 const EQ_LABEL={head:'Casco',chest:'Armadura',legs:'Piernas',boots:'Botas',weapon:'Arma',shield:'Escudo',ring:'Anillo',amulet:'Amuleto'};
 /* de dónde sale el cuerpo base de cada raza/género (provisional: hoja actual) */
-const BODY_SRC=key=>'a/chars/'+key+'_novato.webp';
+const BODY_SRC=key=>'a/chars/'+key+'_novato.webp?v=20261209t';
 /* opciones de cada ranura (la 0 siempre es "nada") */
 function eqOptions(slot){
   const i=EQ_IDX[slot];
@@ -173,7 +173,7 @@ function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;if(!s){const v=l*255;return[v,v,
    Aquí solo se tiñe lo que dice la máscara, conservando el sombreado: nada de adivinar colores. */
 const _mask=new Map();
 function maskOf(key,W,Hh){let m=_mask.get(key);if(m)return m;
-  const im=IMG('a/chars/mask/'+key+'.png');if(!ok(im))return null;
+  const im=IMG('a/chars/mask/'+key+'.png?v=20261209t');if(!ok(im))return null;
   const c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');g.drawImage(im,0,0);
   const md=g.getImageData(0,0,W,Hh).data,lab=new Uint8Array(W*Hh);for(let o=0;o<W*Hh;o++)lab[o]=md[o*4];
   m={lab};_mask.set(key,m);return m}
