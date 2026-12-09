@@ -73,7 +73,7 @@ function shade2(h,k){const m=h.match(/\w\w/g).map(v=>Math.min(255,Math.round(par
 let LEVELS=null,LV=null;
 const hero={name:'Aventurero',look:defLook(),x:0,y:0,h:0,vh:0,dir:'s',phase:0,moving:false,race:'human',g:'m',set:0,hp:300,mhp:300,st:100,ult:0,
   target:null,swing:0,vx:0,vy:0,cdA:0,combo:0,comboT:0,charge:0,charging:false,blocking:false,dodgeT:0,inv:0,stun:0,hurt:0,lastHit:0,trapCd:0,lockT:0,
-  scheme:IS_TOUCH?'touch':'pc',cds:[0,0,0,0,0],ultCd:0,lv:1,xp:0,gold:0,bank:0,items:{},own:new Set(['weapon:1','ring:1']),dur:{head:100,chest:100,legs:100,boots:100,weapon:100,shield:100},q:{},deaths:0,clock:0,skull:null,skullUntil:0,unjust:[],bags:[],potCd:0,soul:0,stam:42,guardT:0,face:1,eq:newEq(),def:4,atk:6};
+  scheme:IS_TOUCH?'touch':'pc',ultCd:0,lv:1,xp:0,gold:0,bank:0,items:{},own:new Set(['weapon:1','ring:1']),dur:{head:100,chest:100,legs:100,boots:100,weapon:100,shield:100},q:{},deaths:0,clock:0,skull:null,skullUntil:0,unjust:[],bags:[],potCd:0,soul:0,stam:42,guardT:0,face:1,eq:newEq(),def:4,atk:6};
 function syncEq(){recalcStats(false)}
 syncEq();
 const keys={};let clickTo=null,path=[];
@@ -137,31 +137,54 @@ document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.tar
 function setZoom(z){cam.tz=z;document.querySelectorAll('#zoomPills button').forEach(b=>b.classList.toggle('on',+b.dataset.z===z))}
 function renderBichos(){const g=$('#bgrid');g.innerHTML='';team.forEach(b=>{const d=document.createElement('div');d.className='b';const c=mk(22,22);c.getContext('2d').drawImage(b.mob?mobIcon(b.mob):bichoCanvas(b.sp,b.shiny),0,0);c.style.width='56px';c.style.height='56px';d.appendChild(c);d.insertAdjacentHTML('beforeend','<div><b>'+(b.mob?MOBS[b.mob].n:SP[b.sp].n)+(b.shiny?' ✨':'')+'</b></div><div>Nv '+b.lv+' · '+(b.mob?'Criatura':SP[b.sp].t)+'</div>');g.appendChild(d)});$('#bnote').style.display=team.length?'none':'block';$('#bn').textContent=team.length}
 
-/* ---------- habilidades (prototipo estilo TESO) ---------- */
-const SKILLS=[
- {n:'Torbellino',ic:'🌀',cd:5,mp:20,f:()=>aoe(150,1.3,'spin')},
- {n:'Estocada',ic:'🗡️',cd:6,mp:15,f:()=>lunge()},
- {n:'Sanar',ic:'💚',cd:12,mp:30,f:()=>{heal(.35)}},
- {n:'Grito de guerra',ic:'📣',cd:14,mp:20,f:()=>shout()},
- {n:'Red',ic:'🕸️',cd:1,mp:0,f:()=>tryCatch()},
- {n:'Esquive',ic:'💨',cd:9,mp:12,f:()=>{dodge()}}
-];
-/* barra de habilidades: 2 páginas de 3 + botón de cambio (en PC y en celular) */
-const PAGES=[[0,1,2],[3,5,4]];
-hero.page=0;recalcStats(true);
-const slotSkill=j=>PAGES[hero.page][j];
+/* ---------- habilidades por raza (kits en skills.js) ---------- */
+hero.cds={};hero.page=0;hero.bf={atk:1,def:1,spd:1,t:0};hero.abs=0;hero.absT=0;hero.hot=null;recalcStats(true);
+const unlockedSk=()=>kitOf(hero.race).filter(s=>hero.lv>=s.lv);
+const pagesNow=()=>{const u=unlockedSk(),p=[];for(let i=0;i<u.length;i+=3)p.push(u.slice(i,i+3));return p.length?p:[[]]};
+const slotSkill=j=>{const p=pagesNow();if(hero.page>=p.length)hero.page=0;return p[hero.page][j]||null};
 const hotEl=[...document.querySelectorAll('#hot .slot')],skBtn=['#bS1','#bS2','#bS3'].map(s=>$(s));
-function paintHot(){for(let j=0;j<3;j++){const s=SKILLS[slotSkill(j)];hotEl[j].querySelector('.ic').textContent=s.ic;skBtn[j].querySelector('.ic').textContent=s.ic;hotEl[j].title=skBtn[j].title=s.n+' · '+s.mp+' maná'}
-  document.querySelectorAll('.pg').forEach(e=>e.textContent=(hero.page+1)+'/2')}
-function swapPage(){hero.page^=1;paintHot();toast('Barra '+(hero.page+1)+'/2: '+PAGES[hero.page].map(i=>SKILLS[i].ic+' '+SKILLS[i].n).join(' · '),1500)}
+function paintHot(){const n=pagesNow().length;for(let j=0;j<3;j++){const s=slotSkill(j),ic=s?s.ic:'·';hotEl[j].querySelector('.ic').textContent=ic;skBtn[j].querySelector('.ic').textContent=ic;hotEl[j].title=skBtn[j].title=s?s.n+' · '+s.mp+' maná':'Vacío: se llena al subir de nivel'}
+  document.querySelectorAll('.pg').forEach(e=>e.textContent=(hero.page+1)+'/'+n)}
+function swapPage(){const n=pagesNow().length;hero.page=(hero.page+1)%n;paintHot();toast('Barra '+(hero.page+1)+'/'+n+': '+pagesNow()[hero.page].map(s=>s.ic+' '+s.n).join(' · '),1500)}
 hotEl.forEach((e,i)=>{e.addEventListener('pointerdown',ev=>{ev.preventDefault();if(i<3)useSkill(slotSkill(i));else if(i===3)swapPage();else useUlt()})});
 skBtn.forEach((b,j)=>b.addEventListener('pointerdown',ev=>{ev.preventDefault();useSkill(slotSkill(j))}));
 $('#bSw').addEventListener('pointerdown',ev=>{ev.preventDefault();swapPage()});
 $('#bUlt').addEventListener('pointerdown',ev=>{ev.preventDefault();useUlt()});
-function useSkill(i){const s=SKILLS[i];if(hero.stun>0||hero.cds[i]>0)return;if(hero.mp<s.mp){toast('Sin maná',700);return}
-  const r=s.f();if(r===false)return;hero.mp-=s.mp;hero.cds[i]=s.cd}
+function fxRing(r,c,w){rings.push({x:hero.x,y:hero.y,r:8,mr:r,t:0,c:c||'#fff',w:w||5})}
+function aimAngle(){const t=pickTarget(520);if(t){turnTo(t.x,t.y);return Math.atan2(t.y-hero.y,t.x-hero.x)}return faceAngle()}
+const inR=(b,r)=>Math.hypot(b.x-hero.x,b.y-hero.y)<r+20;
+const FX={
+ aoe(e){hero.swing=.3;fxRing(e.r,e.c);const l=foes().filter(b=>inR(b,e.r));l.forEach(b=>hit(b,e.m,e.kb||260));if(!l.length)floaters.push({x:hero.x,y:hero.y-70,t:0,txt:'¡Al aire!',c:'#aaa'})},
+ line(e){const a=aimAngle(),dx=Math.cos(a),dy=Math.sin(a),ox=hero.x,oy=hero.y;
+  if(e.dash){const st=Math.round(e.len/15);for(let i=0;i<st;i++){const nx=hero.x+dx*15,ny=hero.y+dy*15;if(blocked(LV,nx,hero.y,hero.h))break;hero.x=nx;if(blocked(LV,hero.x,ny,hero.h))break;hero.y=ny}hero.inv=.25}
+  hero.swing=.3;for(let i=0;i<10;i++)parts.push({x:ox+dx*e.len*i/10,y:oy+dy*e.len*i/10-20,vx:0,vy:-20,l:.35,c:e.c||'#fff',s:4,g:0,add:1});
+  foes().forEach(b=>{const t=(b.x-ox)*dx+(b.y-oy)*dy,pp=Math.abs((b.x-ox)*dy-(b.y-oy)*dx);if(t>-30&&t<e.len+30&&pp<(e.w||60))hit(b,e.m,e.kb||200)})},
+ shot(e){const a=aimAngle(),dx=Math.cos(a),dy=Math.sin(a);hero.swing=.25;
+  const hs=foes().map(b=>({b,t:(b.x-hero.x)*dx+(b.y-hero.y)*dy,pp:Math.abs((b.x-hero.x)*dy-(b.y-hero.y)*dx)})).filter(o=>o.t>0&&o.t<e.len&&o.pp<46).sort((p,q)=>p.t-q.t);
+  const end=e.pierce?e.len:(hs[0]?hs[0].t:e.len);for(let i=0;i<14;i++)parts.push({x:hero.x+dx*end*i/14,y:hero.y+dy*end*i/14-30,vx:0,vy:0,l:.3,c:e.c||'#fff',s:4,g:0,add:1});
+  (e.pierce?hs:hs.slice(0,1)).forEach(o=>hit(o.b,e.m,e.kb||160));if(!hs.length)floaters.push({x:hero.x,y:hero.y-70,t:0,txt:'¡Falló!',c:'#aaa'})},
+ heal(e){heal(e.p)},
+ hot(e){hero.hot={p:e.p,t:e.s,left:e.s}},
+ buff(e){const b=hero.bf;b.atk=e.atk||1;b.def=e.def||1;b.spd=e.spd||1;b.t=e.s;fxRing(80,e.c,4)},
+ shield(e){hero.abs=hero.mhp*e.abs;hero.absT=e.s;fxRing(70,e.c,6)},
+ dot(e){fxRing(e.r,e.c,3);foes().forEach(b=>{if(inR(b,e.r))b.dot={dps:Math.max(2,Math.round(dmgBase()*e.dps)),t:e.s,acc:0}})},
+ slow(e){fxRing(e.r,e.c||'#8fd',3);foes().forEach(b=>{if(inR(b,e.r))b.slow={f:e.f,t:e.s}})},
+ stun(e){fxRing(e.r,e.c,5);foes().forEach(b=>{if(inR(b,e.r)){b.stun=e.s;b.tele=null;floaters.push({x:b.x,y:b.y-84,t:0,txt:'¡Aturdido!',c:'#ffd24a'})}})},
+ drain(e){fxRing(e.r,e.c,4);let tot=0;foes().forEach(b=>{if(inR(b,e.r)){const bf=b.hp;hit(b,e.m,100);tot+=Math.max(0,bf-b.hp)}});if(tot>0){const g=Math.round(tot*e.pct);hero.hp=Math.min(hero.mhp,hero.hp+g);floaters.push({x:hero.x,y:hero.y-90,t:0,txt:'+'+g,c:'#ff7a9a'})}},
+ blink(e){const a=aimAngle(),dx=Math.cos(a),dy=Math.sin(a);fxRing(60,'#c8b8ff',3);for(let i=0;i<Math.round(e.d/15);i++){const nx=hero.x+dx*15,ny=hero.y+dy*15;if(blocked(LV,nx,hero.y,hero.h))break;hero.x=nx;if(blocked(LV,hero.x,ny,hero.h))break;hero.y=ny}hero.inv=.2;fxRing(60,'#c8b8ff',3)},
+ net(){return tryCatch()}
+};
+function runFx(sk){let r;sk.fx.forEach(e=>{if(FX[e.t](e)===false)r=false});return r}
+function tickFx(dt){const b=hero.bf;if(b.t>0){b.t-=dt;if(b.t<=0){b.atk=b.def=b.spd=1}}
+  if(hero.absT>0){hero.absT-=dt;if(hero.absT<=0)hero.abs=0}
+  if(hero.hot&&hero.hot.left>0){hero.hot.left-=dt;hero.hp=Math.min(hero.mhp,hero.hp+hero.mhp*hero.hot.p/hero.hot.t*dt)}
+  for(const k in hero.cds){hero.cds[k]=Math.max(0,hero.cds[k]-dt)}}
+function useSkill(s){if(!s){toast('Vacío: aquí irá una habilidad nueva al subir de nivel',1300);return}
+  if(hero.stun>0||(hero.cds[s.id]||0)>0)return;if(hero.mp<s.mp){toast('Sin maná',700);return}
+  const r=runFx(s);if(r===false)return;hero.mp-=s.mp;hero.cds[s.id]=s.cd}
+let _hsig='';
 function useUlt(){if(hero.stun>0)return;if(hero.ult<100){toast('Furia: '+Math.floor(hero.ult)+'/100',800);return}hero.ult=0;aoe(270,3.6,'ult',true)}
-function dmgBase(){return hero.atk*rnd(.7,1.1)+rnd(3,8)}
+function dmgBase(){return hero.atk*hero.bf.atk*rnd(.7,1.1)+rnd(3,8)}
 function hit(b,mult,kb){if(b.pl&&!pvpGate(b))return;wearGear('atk',.12);const dmg=Math.round(dmgBase()*mult);b.hp=(b.mob&&!MOBS[b.mob].tame)?b.hp-dmg:Math.max(Math.ceil(b.max*.04),b.hp-dmg);b.flash=.18;b.flee=0;b.aggro=1;
   floaters.push({x:b.x,y:b.y-60,t:0,txt:'-'+dmg,c:mult>1.8?'#ff9a4a':'#ffd0a0'});
   for(let i=0;i<8;i++)parts.push({x:b.x,y:b.y-24,vx:rnd(-90,90),vy:rnd(-130,-20),l:.5,c:'#fff',s:3,g:300});
@@ -245,7 +268,7 @@ function takeStairs(sp){const to=sp.to;if(!LEVELS[to])return;const a=arrive(LV.i
 function fallPit(sp){const to=sp.to,L2=LEVELS[to];let x,y;
   if(sp.tx2){x=sp.tx2;y=sp.ty2}else{const rs=L2.rooms.length?L2.rooms.slice(0,-1):[];const r=rs[Math.floor(Math.random()*rs.length)];if(r){x=(r.cx+.5)*TS;y=(r.cy+.5)*TS}else{const a=arrive(LV.id,to);x=a.x;y=a.y}}
   hurt(.07*hero.mhp,'¡Caíste por un hoyo!');goTo(to,x,y)}
-function hurt(d,msg,src){if(hero.inv>0&&!src)return;let dmg=src?d*60/(60+hero.def):d;if(hero.blocking&&hero.st>0&&src){dmg*=.25;hero.st=Math.max(0,hero.st-14);if(hero.st<=0){hero.blocking=false;hero.stun=.9;toast('¡Guardia rota!',900)}}
+function hurt(d,msg,src){if(hero.inv>0&&!src)return;let dmg=src?d*60/(60+hero.def):d;dmg/=hero.bf.def;if(hero.abs>0){const ab=Math.min(hero.abs,dmg);hero.abs-=ab;dmg-=ab}if(hero.blocking&&hero.st>0&&src){dmg*=.25;hero.st=Math.max(0,hero.st-14);if(hero.st<=0){hero.blocking=false;hero.stun=.9;toast('¡Guardia rota!',900)}}
   hero.hp-=dmg;hero.hurt=.25;hero.lastHit=T0;if(src)wearGear('def',.35);floaters.push({x:hero.x,y:hero.y-80,t:0,txt:'-'+Math.round(dmg),c:'#ff6a5a'});if(msg)toast(msg,1400);
   if(hero.hp<=0){hero.hp=0;die()}}
 function die(){onDeath()}
@@ -315,8 +338,10 @@ function updateEnemies(dt){
     if(b.mob){if(b.sx===undefined){b.sx=b.x;b.sy=b.y}const mvx=b.x-(b.lx===undefined?b.x:b.lx),mvy=b.y-(b.ly===undefined?b.y:b.ly);b.lx=b.x;b.ly=b.y;b.mv=Math.hypot(mvx,mvy)>.25;
       if(b.mv){b.ph+=dt*5.5*MOBS[b.mob].spd;const ax=b.aggro?hero.x-b.x:mvx,ay=b.aggro?hero.y-b.y:mvy;b.dir=Math.abs(ax)>Math.abs(ay)?(ax>0?'e':'w'):(ay>0?'s':'n')}}
     if(b.frozen)return;
+    if(b.dot&&b.dot.t>0){b.dot.t-=dt;b.dot.acc+=dt;if(b.dot.acc>=1){b.dot.acc-=1;const dd=b.dot.dps;b.hp=(b.mob&&!MOBS[b.mob].tame)?b.hp-dd:Math.max(Math.ceil(b.max*.04),b.hp-dd);b.aggro=1;floaters.push({x:b.x,y:b.y-60,t:0,txt:'-'+dd,c:'#9be07a'});if(b.mob&&b.hp<=0){killMob(b);return}}}
     if(b.kx||b.ky){const nx=b.x+b.kx*dt,ny=b.y+b.ky*dt;if(!blocked(LV,nx,b.y))b.x=nx;if(!blocked(LV,b.x,ny))b.y=ny;b.kx*=Math.max(0,1-dt*7);b.ky*=Math.max(0,1-dt*7);if(Math.abs(b.kx)<8)b.kx=0;if(Math.abs(b.ky)<8)b.ky=0}
     if(b.stun>0){b.stun-=dt;return}
+    const sl=(b.slow&&b.slow.t>0)?(b.slow.t-=dt,b.slow.f):1;
     const dx=hero.x-b.x,dy=hero.y-b.y,d=Math.hypot(dx,dy),safe=LV.id==='sur'&&(zoneAt(LV,hero.x/TS|0,hero.y/TS|0)||{}).pvp==='safe';
     if(b.tele){b.tele.t+=dt;if(b.tele.t>=b.tele.dur){const t=b.tele;b.tele=null;b.cdE=b.mob?MOBS[b.mob].cd:1.8;
         if(Math.hypot(hero.x-t.x,hero.y-t.y)<t.r&&hero.inv<=0){hurt((10+b.lv*3)*(b.mob?MOBS[b.mob].dmg*(MOBS[b.mob].boss?1:MOB_DMG_K):1),null,true);const a=Math.atan2(hero.y-b.y,hero.x-b.x);hero.vx+=Math.cos(a)*220;hero.vy+=Math.sin(a)*220}
@@ -324,7 +349,7 @@ function updateEnemies(dt){
     b.cdE-=dt;
     if(!safe&&(d<340||b.aggro)&&hero.hp>0&&(!b.pl||b.hostile||b.aggro)){b.aggro=d<620?1:0;
       const M=b.mob?MOBS[b.mob]:null,rg=M&&M.ai==='ranged',want=rg?240:(M?36*M.sc+40:78),spm=M?M.spd:1;
-      if(d>want){const sp=(b.hp<b.max*.22?70:105)*spm,nx=b.x+dx/d*sp*dt,ny=b.y+dy/d*sp*dt;if(!blocked(LV,nx,b.y))b.x=nx;if(!blocked(LV,b.x,ny))b.y=ny}
+      if(d>want){const sp=(b.hp<b.max*.22?70:105)*spm*sl,nx=b.x+dx/d*sp*dt,ny=b.y+dy/d*sp*dt;if(!blocked(LV,nx,b.y))b.x=nx;if(!blocked(LV,b.x,ny))b.y=ny}
       else if(rg&&d<160){const sp=85*spm,nx=b.x-dx/d*sp*dt,ny=b.y-dy/d*sp*dt;if(!blocked(LV,nx,b.y))b.x=nx;if(!blocked(LV,b.x,ny))b.y=ny}
       if(M&&M.ai==='charger'&&d>150&&d<430&&b.cdE<=0&&!(b.kx||b.ky)){b.kx=dx/d*520;b.ky=dy/d*520;b.cdE=2.2}
       if(d<(rg?300:(M?M.reach:112))&&b.cdE<=0){b.n=(b.n||0)+1;
@@ -340,7 +365,7 @@ function update(dt){
   if(fadeDir){fade+=fadeDir*dt*5;if(fadeDir>0&&fade>=1){fade=1;const cb=fadeCb;fadeCb=null;if(cb)cb()}if(fadeDir<0&&fade<=0){fade=0;fadeDir=0}}
   const frozen=fadeDir>0;
   // timers
-  hero.cdA-=dt;hero.comboT-=dt;hero.inv-=dt;hero.stun-=dt;hero.hurt-=dt;hero.trapCd-=dt;hero.lockT-=dt;hero.dodgeT-=dt;hero.cds=hero.cds.map(c=>Math.max(0,c-dt));hero.clock+=dt;hero.potCd-=dt;stamTick(dt);
+  hero.cdA-=dt;hero.comboT-=dt;hero.inv-=dt;hero.stun-=dt;hero.hurt-=dt;hero.trapCd-=dt;hero.lockT-=dt;hero.dodgeT-=dt;tickFx(dt);hero.clock+=dt;hero.potCd-=dt;stamTick(dt);
   if(hero.charging)hero.charge=Math.min(1,(performance.now()-(atkKey||atkDown))/550);else hero.charge=0;
   hero.mp=Math.min(hero.mmp,hero.mp+dt*manaRegen());hero.st=Math.min(100,hero.st+(hero.blocking?-9:(hero.dodgeT>0?0:24))*dt);if(hero.blocking&&hero.st<=0){hero.blocking=false;hero.stun=.7}
   if(T0-hero.lastHit>5&&hero.hp>0)hero.hp=Math.min(hero.mhp,hero.hp+dt*hero.mhp*.015);
@@ -353,7 +378,7 @@ function update(dt){
   const tg=hero.target,tgOk=tg&&wild.includes(tg)&&tg.lvl===LV.id;
   if(hero.scheme==='pc'&&tgOk&&!cap&&!ix&&!iy){const dx=tg.x-hero.x,dy=tg.y-hero.y,m=Math.hypot(dx,dy);if(m>100){ix=dx/m;iy=dy/m}else if(hero.cdA<=0&&hero.hp>0&&hero.stun<=0)lightAttack()}
   const tile=LV.t[((hero.y/TS)|0)*LV.w+((hero.x/TS)|0)],slow=SLOWT[tile]||1;
-  const maxS=(cap||frozen||hero.stun>0?0:1)*190*slow*(hero.race==='beast'?1.08:1)*(hero.blocking?.5:1);
+  const maxS=(cap||frozen||hero.stun>0?0:1)*190*slow*(hero.race==='beast'?1.08:1)*hero.bf.spd*(hero.blocking?.5:1);
   const m=Math.hypot(ix,iy),kk=Math.min(1,m);
   let tvx=m>.05?ix/m*maxS*kk:0,tvy=m>.05?iy/m*maxS*kk:0;
   if(hero.dodgeT>0){tvx=hero.dvx*(hero.dodgeT/.3);tvy=hero.dvy*(hero.dodgeT/.3)}
@@ -416,7 +441,9 @@ function uiRefresh(){
   if(t&&wild.includes(t)&&t.lvl===LV.id){tgE.style.display='block';tgE.innerHTML='<b>'+bName(t)+(t.shiny?' ✨':'')+'</b> · Nv '+t.lv+'<div class="bar"><i style="width:'+Math.round(t.hp/t.max*100)+'%;background:#e0554e"></i></div>'+(t.mob&&!MOBS[t.mob].tame?'':'<div style="font-size:11px;opacity:.85;margin-top:3px">Captura: <b>'+Math.round(chance(t)*100)+'%</b> '+(chance(t)<.4?'(bájale la vida)':'')+'</div>')}else tgE.style.display='none';
   $('#hp').style.width=Math.round(hero.hp/hero.mhp*100)+'%';$('#sta').style.width=Math.round(hero.st)+'%';
   $('#hpn').textContent=Math.ceil(hero.hp)+'/'+hero.mhp;$('#bn').textContent=team.length;
-  for(let j=0;j<3;j++){const k=slotSkill(j),s=SKILLS[k],h=Math.round(Math.max(0,Math.min(1,hero.cds[k]/s.cd))*100)+'%',low=hero.mp<s.mp;
+  {const sg=hero.race+'|'+hero.lv+'|'+hero.page;if(sg!==_hsig){_hsig=sg;paintHot()}}
+  for(let j=0;j<3;j++){const s=slotSkill(j),h=s?Math.round(Math.max(0,Math.min(1,(hero.cds[s.id]||0)/s.cd))*100)+'%':'100%',low=!s||hero.mp<s.mp;
+
     hotEl[j].firstElementChild.style.height=h;skBtn[j].firstElementChild.style.height=h;hotEl[j].classList.toggle('dis',low);skBtn[j].classList.toggle('dis',low)}
   const ur=hero.ult>=100;hotEl[4].firstElementChild.style.height=ur?'0%':'100%';hotEl[4].classList.toggle('rdy',ur);$('#bUlt').classList.toggle('rdy',ur);
   $('#mp').style.width=Math.round(hero.mp/hero.mmp*100)+'%';$('#mpn').textContent=Math.floor(hero.mp);
@@ -590,7 +617,7 @@ const GUIDE={
  'Tu personaje y la nube':`<p><b>Crear personaje:</b> al empezar eliges <b>nombre</b> (3-14 letras o números), <b>raza</b>, <b>género</b>, color de <b>piel</b>, de <b>pelo</b> (si tu personaje tiene pelo; los que llevan casco, capucha o cuernos no) y de <b>ropa</b> (arriba, pantalón/falda y botas). El botón 🎲 lo hace al azar. Tu armadura no se ve en el personaje (como en Tibia): solo el arma.</p><p><b>Guardado:</b> el juego guarda solo, cada pocos segundos, <b>en este navegador</b>. Si borras los datos del navegador o juegas desde otro dispositivo, lo perderías. Por eso existe el botón <b>☁</b> del menú:</p><ul><li><b>Conectar con Google</b>: respalda tu personaje en la nube y lo recuperas en cualquier dispositivo (en la pantalla de inicio: «Entrar con Google»).</li><li><b>Código de guardado</b>: copia el código y guárdalo; pegándolo en otro dispositivo cargas tu personaje.</li></ul><p>La misión <b>Respaldo de aventurero</b> te regala un <b>Amuleto del Alma</b>, 150 de oro y XP cuando conectas Google. La moneda del juego es el <b>oro</b>: una moneda con runa de hielo y gema violeta.</p>`,
  'Equipo':`<table><tr><th>Set</th><th>Nivel</th><th>Def / Atq</th></tr>${SETS.map(s=>`<tr><td>${s.n}</td><td>${s.tag}</td><td>${s.def} / ${s.atk}</td></tr>`).join('')}</table><p><b>La armadura no se ve en el personaje</b> (como en Tibia): tu aspecto lo define solo tu raza y género, y en el juego solo se ve el <b>arma</b>. En 🛡️ Equipo (C) pones cada pieza que compres, forjes o encuentres en su ranura (${SLOTN.join(', ')}) con las flechas ‹ ›, o usas un set rápido. Cada pieza solo da estadísticas. Si juntas las 4 piezas de armadura del mismo set, activas su <b>bonus</b> (+10% defensa) y su aura de color (Vacío y Dragón). Mezclar sets sí se puede, pero sin bonus.</p>`,
  'Monstruos':`<p>Cada zona tiene sus propios monstruos y cada mazmorra con jefe tiene el suyo. Se matan (los que no son atrapables) y dan <b>XP</b>; reaparecen a los ~20 s (los jefes a los 4 min). Al morir sueltan <b>oro, materiales, pociones y a veces equipo</b> (ver pestaña Botín y muerte). Los jugadores simulados (☠ y azules) son PvP: solo desde el Nv 15 y fuera de ciudades.</p><p><b>Comportamientos:</b> <i>rápido</i> golpea veloz; <i>embiste</i> se lanza hacia ti (esquiva con Q); <i>a distancia</i> marca un círculo en el suelo y golpea ahí (sal de él); <i>bruto</i> lento y con golpe de área grande. Los jefes hacen una onda enorme cada 3 ataques.</p><p><b>Defensa:</b> tu equipo reduce el daño que reciben de monstruos (Set de Hierro ≈ -27%, Vacío ≈ -40%, Dragón ≈ -47%). Cada jefe está pensado para el set de su zona: con menos equipo es muy peligroso en solitario.</p><table><tr><th>Monstruo</th><th>Nv</th><th>Tipo</th></tr>${Object.values(MOBS).map(m=>'<tr><td>'+(m.boss?'👑 ':'')+m.n+'</td><td>'+(m.boss?m.lv[0]:m.lv[0]+'-'+m.lv[1])+'</td><td>'+({melee:'cuerpo a cuerpo',fast:'rápido',charger:'embiste',ranged:'a distancia',brute:'bruto'})[m.ai]+(m.tame?' · atrapable 🕸️':'')+'</td></tr>').join('')}</table>`,
- 'Habilidades':`<p><b>Barra de habilidades (celular y PC):</b> un botón grande de <b>⚔️ ataque</b> (toque = golpe, mantén = golpe pesado) y 3 habilidades + un botón <b>🔄</b> que cambia entre 2 páginas. En PC: teclas <b>1-3</b> y <b>Q</b> o <b>4</b> para cambiar de página; <b>R</b> = Furia (en celular aparece un botón ⚡ cuando está lista).</p><p><b>Maná 🔵:</b> cada habilidad gasta maná y se recupera sola poco a poco. La estamina (verde) solo se usa para el golpe pesado y el bloqueo (Shift o clic derecho en PC).</p><p><b>Esquivar</b> ya no es un botón libre: ahora es el hechizo <b>💨 Esquive</b> (pág. 2), con recarga larga, así que úsalo en el momento justo.</p><table><tr><th>Página</th><th>Habilidad</th><th>Maná</th><th>Recarga</th></tr>${PAGES.map((p,pi)=>p.map((k,j)=>'<tr><td>'+(pi+1)+' · '+(j+1)+'</td><td>'+SKILLS[k].ic+' '+SKILLS[k].n+'</td><td>'+SKILLS[k].mp+'</td><td>'+SKILLS[k].cd+'s</td></tr>').join('')).join('')}<tr><td>R</td><td>⚡ Furia (ultimate)</td><td>—</td><td>se carga peleando</td></tr></table><p><b>Red 🕸️:</b> solo funciona con criaturas atrapables (ej. Lobo de nieve): baja su vida a menos de 25% y lánzale la red; lo ves en 🐾 Mis bichos. El resto de monstruos se derrota.</p>`,
+ 'Habilidades':`<p><b>Cada raza tiene su propio kit de 9 habilidades, ninguna igual a la de otra raza.</b> Las 3 primeras las tienes desde el Nv 1 (barra 1). Las demás se desbloquean al subir de nivel y llenan las barras siguientes: el botón <b>🔄</b> (o <b>Q</b> / <b>4</b> en PC) cambia de barra. Los huecos vacíos <b>·</b> se llenan al llegar al nivel indicado.</p><p>Mira todo tu kit (y el de las otras razas) en <b>⚙ Ajustes → ⚔ Habilidades</b>.</p><p><b>Ataque:</b> botón grande ⚔️ (toque = golpe, mantén = golpe pesado). En PC: <b>Espacio</b>; habilidades con <b>1-3</b>; <b>R</b> = Furia.</p><p><b>Maná 🔵:</b> cada habilidad gasta maná, que se recupera poco a poco. La estamina (verde) solo se usa para el golpe pesado y el bloqueo (Shift o clic derecho en PC). Ya no existe el esquive.</p><p><b>🕸️ Red:</b> se desbloquea en el Nv 4 y sirve para atrapar bichos débiles.</p>`,
  'Progreso':`<p><b>Empiezas en Nv 1</b> con daga y anillo de cobre. Cada monstruo que matas da <b>XP</b>: depende de su nivel (si es mucho más débil que tú da casi nada; si es más fuerte, da extra). Al subir de nivel: <b>vida y maná al máximo</b>, +5 vida, +2 maná, +0.3 ataque y +0.2 defensa por nivel. Nivel máximo: ${MAXLV}.</p><p>XP para subir: Nv 1→2: ${xpNeed(1)} · 9→10: ${money(xpNeed(9))} · 19→20: ${money(xpNeed(19))} · 44→45: ${money(xpNeed(44))}.</p><p><b>⚡ Energía (como la Stamina de Tibia):</b> tienes 42 h; gastas 1 h por cada 2 h jugadas y recuperas 1 h por cada hora sin jugar. Con más de 36 h ganas <b>+25% de XP</b>; con 14 h o menos, <b>−25%</b>. Se ve en la mochila. No hay tope de XP ni de oro.</p><p><b>Maná:</b> se regenera <b>muy lento</b> (menos de 1 por segundo). Compra <b>pociones de maná</b> en la Alquimia y úsalas con 🔷 (tecla G). Pociones de vida 🧪: tecla F.</p><p><b>Requisitos de equipo:</b> Hierro Nv 20 · Vacío Nv 45 · Dragón Nv 70. <b>PvP:</b> desde el Nv 15.</p><p><b>Cámara:</b> dos vistas, Cerca y Lejos (rueda del mouse, + y −).</p>`,
  'Botín y muerte':`<p>Los monstruos sueltan <b><i class="cn"></i> oro</b>, <b>materiales</b>, a veces <b>pociones</b> y, rara vez, <b>equipo</b>. Camina sobre ellos para recogerlos. Los jefes de mazmorra sueltan mucho más: Esencia del Vacío, Corazón de jefe y 1-2 piezas de equipo.</p><p>Los materiales sirven para <b>misiones</b>, para <b>forjar equipo</b> con Brokk y para vender. En la mochila 🎒 (tecla I) ves de dónde sale cada uno.</p><p><b>🪬 Amuleto del Alma:</b> cómpralo en la Alquimia (el precio sube con tu nivel, máx. 3). Si mueres con uno no pierdes <b>nada</b> (XP, oro, mochila ni equipo) y el amuleto se consume. Con calavera roja no protege.</p><p><b>Sin amuleto, al morir:</b> pierdes el 10% de tu XP, algo de durabilidad, y sueltas una <b>💼 loot bag</b> con el 30-50% de tu oro y todos tus materiales y pociones. Tienes <b>5 minutos</b> para recuperarla (un chip arriba te marca la dirección). Con <b>calavera roja</b> sueltas todo, también el equipo.</p><p><b>Banco:</b> lo que depositas con Aldric no se pierde al morir. <b>Durabilidad:</b> el equipo se desgasta; con poca durabilidad da menos defensa/ataque (hasta −40%). Brokk lo repara por oro. La daga y el anillo de cobre no se rompen.</p>`,
  'PvP y calaveras':`<p><b>Zonas seguras</b> (ciudad, aldeas, muelle): nadie ataca a nadie. <b>Zonas de caza</b> (amarillo): si atacas a un jugador que no te atacó primero ganas <b>⚪ calavera blanca</b> (10 min sin entrar a ciudades ni al banco). <b>PvP libre</b> (rojo, Grieta del Vacío): sin castigo.</p><p>Si matas a 3 inocentes en 24 h recibes <b>🔴 calavera roja</b> (24 h): al morir lo sueltas todo y los guardias te atacan en las ciudades. Matar a alguien con calavera roja no tiene castigo. PvP desde el Nv 15. (Por ahora los "jugadores" son simulados, hasta que haya multijugador.)</p>`,
@@ -615,3 +642,12 @@ const GUIDE={
 };
 (()=>{const tabs=$('#gtabs'),body=$('#gbody');Object.keys(GUIDE).forEach((k,i)=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{[...tabs.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');body.innerHTML=GUIDE[k]};tabs.appendChild(b);if(i===0)b.click()})})();
 $('#bGu').onclick=()=>{showPanel('#pEq',false);showPanel('#pBi',false);showPanel('#pMap',false);showPanel('#pGu')};$('#xGu').onclick=()=>showPanel('#pGu',false);
+
+/* ---------- panel de habilidades (Ajustes) ---------- */
+(function(){const p=document.createElement('div');p.id='pSk';p.className='panel card';document.body.appendChild(p);let rc=null;
+ function render(){rc=rc||hero.race;const k=kitOf(rc),mine=rc===hero.race;
+  p.innerHTML='<h3>⚔ Habilidades <span class="x" id="xSk">×</span></h3><div class="pills" style="flex-wrap:wrap;gap:4px">'+RACES.map(r=>'<button data-r="'+r.id+'" class="'+(r.id===rc?'on':'')+'" style="flex:none;padding:5px 7px">'+r.n+'</button>').join('')+'</div>'
+  +'<div style="opacity:.75;margin:6px 0 4px">'+(mine?'Tu raza · Nv '+hero.lv+'. Las 3 primeras están en la barra 1; las demás llenan las barras siguientes al subir de nivel.':'Kit de otra raza (solo para mirar).')+'</div>'
+  +'<table style="width:100%">'+k.map(s=>{const lock=mine&&hero.lv<s.lv;return '<tr style="'+(lock?'opacity:.45':'')+'"><td style="font-size:18px">'+s.ic+'</td><td><b>'+s.n+'</b><br><span style="opacity:.8;font-size:10.5px">'+fxDesc(s.fx)+'</span></td><td style="white-space:nowrap">'+(lock?'🔒 ':'')+'Nv '+s.lv+'<br><span style="opacity:.8;font-size:10.5px">🔵'+s.mp+' · ⏱'+s.cd+'s</span></td></tr>'}).join('')+'</table>'}
+ p.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){rc=b.dataset.r;render()}else if(e.target.id==='xSk')showPanel('#pSk',false)});
+ const open=$('#sSk');if(open)open.onclick=()=>{showPanel('#pSet',false);rc=hero.race;render();showPanel('#pSk')}})();

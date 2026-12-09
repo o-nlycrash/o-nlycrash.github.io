@@ -407,7 +407,7 @@ function rpgHud(){
     chips+='<span class="chip" style="border-color:'+(left<60?'#ff6a5a':'#ffd98a')+'">💼 '+mm+':'+String(ss).padStart(2,'0')+' · '+b.place+dir+'</span>'});
   if(chips!==_hudSig){_hudSig=chips;$('#chips').innerHTML=chips}
   /* misiones activas */
-  const act=QUESTS.filter(q=>hero.q[q.id]&&hero.q[q.id].s==='a');
+  const act=QUESTS.filter(q=>q.id!=='google'&&hero.q[q.id]&&hero.q[q.id].s==='a');
   const qs=act.map(q=>q.n+q.o.map((o,i)=>qObjCount(q,hero.q[q.id],i)+'/'+o.n).join(' ')).join('|');
   if(qs!==_qSig){_qSig=qs;const el=$('#qtrack');el.style.display=act.length?'block':'none';
     el.innerHTML=act.slice(0,3).map(q=>{const st=hero.q[q.id],ok2=qComplete(q);return '<div style="margin:2px 0'+(ok2?';color:#8ff0a8':'')+'">📜 <b>'+q.n+'</b>'+(ok2?' ✔ entrega a '+q.g.split(' · ')[0]:'<br><span style="opacity:.8">'+q.o.map((o,i)=>(o.t==='link'?'Conecta Google (botón ☁)':o.t==='kill'?MOBS[o.id].n+' '+qObjCount(q,st,i)+'/'+o.n:MATS[o.id].n+' '+qObjCount(q,st,i)+'/'+o.n)).join(', ')+'</span>')+'</div>'}).join('')}
