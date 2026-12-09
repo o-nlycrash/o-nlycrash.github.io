@@ -121,6 +121,15 @@ function drawWeapon(g,fx,fi,tier,view,over){
   const pal=PAL[tier],H=fi.H,top=fi.top;
   g.save();g.translate(fx,0);
   let hx,hy,dx,dy;
+  const wsrc=gearSrc('weapon',tier),wim=wsrc?IMG(wsrc):null;
+  if(wim&&wim.complete&&wim.naturalWidth){ /* arma con el mismo arte del icono, rotada y sujeta en la mano */
+    const HT=[[72,30,8,92],[48,70,48,4],[22,76,76,10],[14,80,62,14]][tier];
+    if(view==='f'){hx=fi.tr+PXs*1.2;hy=top+H*.64}else if(view==='b'){hx=fi.tl-PXs*1.2;hy=top+H*.64}else{hx=fi.cx+fi.tw*.32;hy=top+H*.62}
+    const vx=HT[2]-HT[0],vy=HT[3]-HT[1],L=[H*.34,H*.46,H*.5,H*.44][tier],k=L/Math.hypot(vx,vy);
+    const lean=view==='f'?.28:view==='b'?-.28:.55,rot=(-Math.PI/2+lean)-Math.atan2(vy,vx);
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.translate(hx,hy);g.rotate(rot);g.scale(k,k);g.drawImage(wim,-HT[0],-HT[1]);
+    g.restore();return}
   if(view==='f'){hx=fi.tr+PXs*2;hy=top+H*.62;dx=PXs*1.5;dy=-1}
   else if(view==='b'){hx=fi.tl-PXs*2;hy=top+H*.62;dx=-PXs*1.5;dy=-1}
   else{hx=fi.cx+fi.tw*.35;hy=top+H*.6;dx=PXs*3.2;dy=-2}
@@ -211,6 +220,7 @@ function composeStrip(key,eq,look){
   const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
   if(!lookIsDef(look)&&applyLook(g,W,Hh,info,key,look)===false)return null;
   const tH=-1,tC=-1,tL=-1,tB=-1,tS=-1,tW=eqTier(eq,'weapon');
+  {const ws=tW>=0?gearSrc('weapon',tW):'';if(ws&&!IMG(ws).complete)return null}
   const BAND={chest:[.40,.62],legs:[.60,.82],boots:[.82,1.02]};
   if(tC>=1||tL>=1||tB>=1){ /* 1) mapa de color por pieza */
     const id=g.getImageData(0,0,W,Hh);
