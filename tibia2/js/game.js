@@ -108,7 +108,7 @@ function ui(){
   const st=eqStats(eq);
   $('#stDef').textContent=hero.def+(st.full?' ✦':'');$('#stAtk').textContent=hero.atk;
   [...slotsEl.children].forEach(d=>{const s=d.dataset.s,o=EQO(s)[eq[s]],c=d.querySelector('canvas'),x=c.getContext('2d');x.clearRect(0,0,16,16);
-    x.drawImage(iconCanvas(EQ_IDX[s],o.t>=0?PAL[o.t].b:'#555b66'),0,0);const id=s+':'+eq[s],wr=eq[s]>0&&!STARTER(id);d.querySelector('.nm').textContent=o.n+(wr&&hero.dur[s]!==undefined&&hero.dur[s]<100?' · '+Math.round(hero.dur[s])+'%':'')});
+    {const sr=gearSrc(s,o.t),im=sr?IMG(sr):null;if(im&&im.complete&&im.naturalWidth){c.width=c.height=32;c.style.width=c.style.height='32px';x.imageSmoothingEnabled=false;x.clearRect(0,0,32,32);x.drawImage(im,0,0,32,32)}else{x.drawImage(iconCanvas(EQ_IDX[s],o.t>=0?PAL[o.t].b:'#555b66'),0,0)}}const id=s+':'+eq[s],wr=eq[s]>0&&!STARTER(id);d.querySelector('.nm').textContent=o.n+(wr&&hero.dur[s]!==undefined&&hero.dur[s]<100?' · '+Math.round(hero.dur[s])+'%':'')});
   const mh=$('#meLv');if(mh)mh.textContent=hero.lv;
   $('#meRace').textContent=R.n+' · '+(st.full?SETS[st.full].n:'Equipo mixto');$('#meName').textContent=hero.name}
 function toast(t,ms){const e=$('#toast');e.innerHTML=t;e.style.display='block';toastT=performance.now()+(ms||1600)}
@@ -440,7 +440,7 @@ function uiRefresh(){
     const c=mk(22,22);c.getContext('2d').drawImage(bIcon(b),0,0);d.appendChild(c);
     d.insertAdjacentHTML('beforeend','<div class="n">'+bName(b)+(b.shiny?'✨':'')+' <span style="opacity:.6">Nv'+b.lv+'</span><div class="bar" style="margin-top:2px"><i style="width:'+Math.round(b.hp/b.max*100)+'%;background:'+(b.hp/b.max>.5?'#4cd07a':b.hp/b.max>.25?'#e8c04a':'#e0554e')+'"></i></div></div>');bl.appendChild(d)})}
   const t=hero.target,tgE=$('#target');
-  if(t&&wild.includes(t)&&t.lvl===LV.id){tgE.style.display='block';tgE.innerHTML='<b>'+bName(t)+(t.shiny?' ✨':'')+'</b> · Nv '+t.lv+'<div class="bar"><i style="width:'+Math.round(t.hp/t.max*100)+'%;background:#e0554e"></i></div>'+(t.mob&&!MOBS[t.mob].tame?'':'<div style="font-size:11px;opacity:.85;margin-top:3px">Captura: <b>'+Math.round(chance(t)*100)+'%</b> '+(chance(t)<.4?'(bájale la vida)':'')+'</div>')}else tgE.style.display='none';
+  if(t&&wild.includes(t)&&t.lvl===LV.id){tgE.style.display='block';tgE.innerHTML=(MOB_ART[t.mob]?'<img src="img/mobs/'+MOB_ART[t.mob]+'.png" width="46" height="46" alt="" style="float:left;margin:0 6px 2px 0;object-fit:contain">':'')+'<b>'+bName(t)+(t.shiny?' ✨':'')+'</b> · Nv '+t.lv+'<div class="bar"><i style="width:'+Math.round(t.hp/t.max*100)+'%;background:#e0554e"></i></div>'+(t.mob&&!MOBS[t.mob].tame?'':'<div style="font-size:11px;opacity:.85;margin-top:3px">Captura: <b>'+Math.round(chance(t)*100)+'%</b> '+(chance(t)<.4?'(bájale la vida)':'')+'</div>')}else tgE.style.display='none';
   $('#hp').style.width=Math.round(hero.hp/hero.mhp*100)+'%';$('#sta').style.width=Math.round(hero.st)+'%';
   $('#hpn').textContent=Math.ceil(hero.hp)+'/'+hero.mhp;$('#bn').textContent=team.length;
   {const sg=hero.race+'|'+hero.lv+'|'+hero.page;if(sg!==_hsig){_hsig=sg;paintHot()}}
