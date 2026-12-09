@@ -87,7 +87,7 @@ demon:[
 const SKILL_LV=[1,2,6,10,15,22,30,40,50];   /* nivel de cada habilidad de combate (la 1ª es la básica) */
 const RACE_NET={human:['Red de cazador','🕸️'],elf:['Lazo de enredaderas','🌿'],darkelf:['Telaraña de sombras','🕷️'],dwarf:['Cadena de hierro','⛓️'],beast:['Trampa de instinto','🪤'],orc:['Lazo de huesos','🪢'],undead:['Mano de tumba','🖐️'],demon:['Grilletes infernales','🔗']};
 const raceNet=r=>{const n=RACE_NET[r]||RACE_NET.human;return {id:'Red',n:n[0],ic:n[1],lv:4,cd:1,mp:0,fx:[{t:'net'}],cap:1}};
-function kitOf(race){const k=(RACE_KITS[race]||RACE_KITS.human).map((x,i)=>Object.assign({},x,{lv:SKILL_LV[i]}));k.push(raceNet(race));return k.sort((a,b)=>a.lv-b.lv)}
+function kitOf(race){const k=(RACE_KITS[race]||RACE_KITS.human).map((x,i)=>Object.assign({},x,{lv:SKILL_LV[i]}));return k.sort((a,b)=>a.lv-b.lv)}
 function fxDesc(f){const x=[];f.forEach(e=>{
   if(e.t==='aoe')x.push('Daño en área ×'+e.m);else if(e.t==='line')x.push('Embiste en línea ×'+e.m);else if(e.t==='shot')x.push((e.pierce?'Disparo que atraviesa ':'Disparo ')+'×'+e.m);
   else if(e.t==='heal')x.push('Cura '+Math.round(e.p*100)+'% de vida');else if(e.t==='hot')x.push('Cura '+Math.round(e.p*100)+'% durante '+e.s+' s');

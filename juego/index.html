@@ -89,10 +89,10 @@ body.touch #hint{display:none}
 .eqs{position:relative;aspect-ratio:1;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.18);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .eqs canvas{width:70%;height:70%;image-rendering:pixelated}.eqs i{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-style:normal;font-size:8px;opacity:.55;pointer-events:none}
 .eqs.empty canvas{opacity:.18}.eqs:not(.empty) i{display:none}.eqs.sel{border-color:#ffd98a;box-shadow:0 0 0 2px rgba(255,217,138,.35)}
-#eqwrap{display:flex;gap:12px;flex-wrap:wrap}#eqL{flex:0 0 auto}#eqR{flex:1;min-width:210px}#eqList{max-height:250px;overflow:auto}.eqi{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:7px;border:1px solid rgba(255,255,255,.12);margin-bottom:4px;cursor:pointer;background:rgba(255,255,255,.04)}
+#eqwrap{display:flex;gap:12px;flex-wrap:wrap}#eqL{flex:0 0 290px;width:290px}#eqR{flex:1;min-width:210px}#eqList{max-height:250px;overflow:auto}.eqi{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:7px;border:1px solid rgba(255,255,255,.12);margin-bottom:4px;cursor:pointer;background:rgba(255,255,255,.04)}
 .eqi.on{border-color:#ffd98a;background:rgba(255,217,138,.12)}.eqi.lock{opacity:.5}.eqi .ic{width:30px;height:30px;flex:none;display:flex}.eqi .tx{display:flex;flex-direction:column;min-width:0}.eqi small{opacity:.75;font-size:10.5px}
 details.more{margin-top:8px}details.more summary{cursor:pointer;color:#ffd98a;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
-@media (max-height:480px){#pcimg{width:96px;min-width:96px;height:120px}#pcimg canvas{width:84px;height:102px}.eqs{max-height:40px}#eqList{max-height:calc(100vh - 110px)}}
+@media (max-height:480px){#eqL{flex-basis:276px;width:276px}#pcimg{width:96px;min-width:96px;height:120px}#pcimg canvas{width:84px;height:102px}.eqs{max-height:40px}#eqList{max-height:calc(100vh - 110px)}}
 #pEq.panel{width:min(620px,calc(100vw - 20px))!important}
 .races{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .races button{padding:5px 2px;font-size:10.5px;line-height:1.1;background:rgba(255,255,255,.07);color:#eef2f7;border:1px solid rgba(255,255,255,.16);border-radius:6px;cursor:pointer}
@@ -143,7 +143,7 @@ body.touch #zone{top:calc(8px + var(--st))}
 @media (orientation:landscape) and (pointer:coarse){
   body.touch #hot{left:50%;max-width:calc(100vw - 480px)}
   body.touch #mini{width:120px;height:84px;top:76px}body.touch #dock{left:calc(138px + var(--sl));top:76px}body.touch #dock .btn{width:32px;height:32px;font-size:15px}
-  body.touch #pots{right:calc(196px + var(--sr));bottom:calc(16px + var(--sb))}
+  body.touch #pots{right:calc(272px + var(--sr));bottom:calc(16px + var(--sb))}
   body.touch #cmb{transform-origin:100% 100%;transform:scale(.88)}
   body.touch #right .card:nth-child(2){display:none}
   body.touch #joy{bottom:calc(30px + var(--sb));left:calc(28px + var(--sl))}
@@ -219,7 +219,7 @@ body:not(.touch) .dgrip{display:flex}
   <button class="btn" id="bEq" title="Equipo (C)">🛡️</button>
   <button class="btn" id="bInv" title="Mochila (I)">🎒</button>
   <button class="btn" id="bQu" title="Misiones (J)">📜</button>
-  <button class="btn" id="bBi" title="Mis bichos (B)">🐾<span id="bn" style="font-size:9px;margin-left:1px">0</span></button>
+  <button class="btn" id="bBi" title="Mis bichos (B)" style="display:none">🐾<span id="bn" style="font-size:9px;margin-left:1px">0</span></button>
   <button class="btn" id="bMap" title="Mapa (M)" style="display:none">🗺️</button>
   <button class="btn" id="bGu" title="Guía (H)" style="display:none">❓</button>
 </div></div>
@@ -299,18 +299,18 @@ body:not(.touch) .dgrip{display:flex}
 window.BUILD='20261210f';
 (function(){var shown=0;function chk(){if(document.hidden||shown)return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===window.BUILD)return;
  var intro=document.getElementById('intro');if(intro&&intro.style.display!=='none'){location.reload();return}
- shown=1;var d=document.createElement('div');d.textContent='🔄 Nueva versión del juego · toca para actualizar';d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:200;background:#e8a329;color:#2a1403;font:700 13px system-ui;padding:10px 16px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer';d.onclick=function(){location.reload()};document.body.appendChild(d)}).catch(function(){})}
+ shown=1;var d=document.createElement('div');d.textContent='🔄 Actualizar juego';d.style.cssText='position:fixed;right:70px;top:12px;z-index:200;background:#e8a329;color:#2a1403;font:700 12px system-ui;padding:8px 12px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer';d.onclick=function(){location.reload()};document.body.appendChild(d)}).catch(function(){})}
  setTimeout(chk,4000);setInterval(chk,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()})})();
 </script>
-<script src="js/world.js?v=20261210g"></script>
-<script src="js/engine.js?v=20261210g"></script>
-<script src="js/layers.js?v=20261210g"></script>
-<script src="js/bestiary.js?v=20261210g"></script>
-<script src="js/skills.js?v=20261210g"></script>
-<script src="js/vfx.js?v=20261210g"></script>
-<script src="js/rpg.js?v=20261210g"></script>
-<script src="js/game.js?v=20261210g"></script>
-<script src="js/intro.js?v=20261210g"></script>
-<script type="module" src="js/cloud.js?v=20261210g"></script>
+<script src="js/world.js?v=20261210h"></script>
+<script src="js/engine.js?v=20261210h"></script>
+<script src="js/layers.js?v=20261210h"></script>
+<script src="js/bestiary.js?v=20261210h"></script>
+<script src="js/skills.js?v=20261210h"></script>
+<script src="js/vfx.js?v=20261210h"></script>
+<script src="js/rpg.js?v=20261210h"></script>
+<script src="js/game.js?v=20261210h"></script>
+<script src="js/intro.js?v=20261210h"></script>
+<script type="module" src="js/cloud.js?v=20261210h"></script>
 </body>
 </html>
