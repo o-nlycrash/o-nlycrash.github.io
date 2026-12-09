@@ -189,7 +189,7 @@ function applyLook(g,W,Hh,info,key,look){
     const r=d[i],g2=d[i+1],b=d[i+2];
     if(l===1){if(sk.l||sk.h||sk.s){let[h,s,li]=rgb2hsl(r,g2,b);const c2=hsl2rgb(h+(sk.h||0),Math.min(1,s*(sk.s||1)),Math.min(.97,li*(sk.l||1)));d[i]=c2[0];d[i+1]=c2[1];d[i+2]=c2[2]}continue}
     const P=pc[l];if(!P||!cnt[l])continue;
-    const Yp=r*.3+g2*.59+b*.11,t=Yp/Math.max(20,sum[l]/cnt[l]),sh=Math.min(1,Math.max(0,.5+(t-1)*.5)),K=P[0],B=P[1],Lh=P[2];
+    const Yp=r*.3+g2*.59+b*.11,t=Yp/Math.max(20,sum[l]/cnt[l]),sh=Math.min(.9,Math.max(.04,.5+(t-1)*.36)),K=P[0],B=P[1],Lh=P[2];
     let R,G,Bl;if(sh<.5){const u=sh*2;R=K[0]+(B[0]-K[0])*u;G=K[1]+(B[1]-K[1])*u;Bl=K[2]+(B[2]-K[2])*u}else{const u=(sh-.5)*2;R=B[0]+(Lh[0]-B[0])*u;G=B[1]+(Lh[1]-B[1])*u;Bl=B[2]+(Lh[2]-B[2])*u}
     d[i]=R;d[i+1]=G;d[i+2]=Bl}
   g.putImageData(id,0,0);return true}
