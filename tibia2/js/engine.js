@@ -416,15 +416,15 @@ function drawTrap(c,sp,T0){const X=sp.tx*TS,Y=sp.ty*TS,st=trapState(sp,T0);
 
 /* ---------- luces / ambiente ---------- */
 const ENV={d:0,col:[255,255,255]};
-let mood=0;
+let mood=3;
 const LS={};function lightSprite(col){const k=col.join(',');if(LS[k])return LS[k];const c=mk(128,128),x=c.getContext('2d'),g=x.createRadialGradient(64,64,2,64,64,64);
   g.addColorStop(0,rgba(col,1));g.addColorStop(.35,rgba(col,.55));g.addColorStop(1,rgba(col,0));x.fillStyle=g;x.fillRect(0,0,128,128);return LS[k]=c}
 function envUpdate(L,T0){
   if(L.amb&&L.amb.under){ENV.d=.82;ENV.col=L.amb.col;return}
   if(L.amb&&L.amb.interior){ENV.d=.55;ENV.col=L.amb.col||[150,120,100];return}
   const day=[255,255,255],dusk=[255,176,120],night=[64,84,150];
-  if(mood===0){ENV.d=0;ENV.col=day}else if(mood===1){ENV.d=.35;ENV.col=dusk}else if(mood===2){ENV.d=.85;ENV.col=night}
-  else{const p=(T0/150)%1,K=[[0,day,0],[.42,day,0],[.55,dusk,.35],[.68,night,.85],[.88,night,.85],[.96,dusk,.35],[1,day,0]];
+  if(mood===0){ENV.d=0;ENV.col=day}else if(mood===1){ENV.d=.35;ENV.col=dusk}else if(mood===2){ENV.d=.75;ENV.col=night}
+  else{const p=(T0/420)%1,K=[[0,day,0],[.42,day,0],[.55,dusk,.35],[.68,night,.75],[.88,night,.75],[.96,dusk,.35],[1,day,0]];
     for(let i=0;i<K.length-1;i++){if(p>=K[i][0]&&p<=K[i+1][0]){const k=(p-K[i][0])/(K[i+1][0]-K[i][0]);ENV.col=[0,1,2].map(j=>K[i][1][j]+(K[i+1][1][j]-K[i][1][j])*k);ENV.d=K[i][2]+(K[i+1][2]-K[i][2])*k;break}}}
 }
 let LM=null,lmc=null;

@@ -208,7 +208,7 @@ function story(){
 function finish(){
   root.style.display='none';cancelAnimationFrame(anim);mode='';window.__simPause=false;
   if(typeof hero!=='undefined'&&!hero.q.google&&!(window.CLOUD&&CLOUD.user))qAccept('google');
-  setTimeout(()=>toast('🧭 Habla con <b>Garrus</b> (❗) junto a la plaza · el botón ☁ guarda tu progreso en la nube',5200),400)}
+  setTimeout(()=>toast('🧭 Habla con <b>Garrus</b> (❗) junto a la plaza · en ⚙ Ajustes → ☁ Nube guardas tu progreso',5200),400)}
 function begin(isNew){
   if(isNew){
     hero.name=ST.name.trim();hero.race=ST.race;hero.g=ST.g;hero.look=Object.assign(defLook(),ST.look);
@@ -250,7 +250,7 @@ async function afterSignIn(fromTitle){
 /* ---------- panel ☁ dentro del juego ---------- */
 function buildCloudPanel(){
   const p=document.createElement('div');p.id='pCloud';p.className='panel card';document.body.appendChild(p);
-  const b=document.createElement('button');b.className='btn';b.id='bCloud';b.title='Nube y guardado';b.textContent='☁';$('#dock').appendChild(b);
+  const b=document.createElement('button');b.className='btn';b.id='bCloud';b.title='Nube y guardado';b.textContent='☁';b.style.display='none';document.body.appendChild(b);
   b.onclick=()=>{renderCloud();showPanel('#pCloud')};
   p.addEventListener('click',async e=>{const t=e.target.closest('[data-c]');if(!t)return;const k=t.dataset.c;
     if(k==='x')showPanel('#pCloud',false);
@@ -269,7 +269,7 @@ function renderCloud(){
 function exportCode(){saveGame();try{return 'T2:'+btoa(unescape(encodeURIComponent(localStorage.getItem(SAVE_KEY)||'')))}catch(e){return ''}}
 function importCode(c){try{if(!c.startsWith('T2:'))return false;const j=decodeURIComponent(escape(atob(c.slice(3))));const o=JSON.parse(j);if(!o||typeof o.lv!=='number')return false;localStorage.setItem(SAVE_KEY,j);return true}catch(e){return false}}
 async function pushNow(){const j=localStorage.getItem(SAVE_KEY);if(!j||!window.CLOUD||!CLOUD.user)return false;return CLOUD.push(j,{n:hero.name,lv:hero.lv})}
-function refreshPulse(){const b=$('#bCloud');if(b)b.classList.toggle('pulse',!(window.CLOUD&&CLOUD.user))}
+function refreshPulse(){const on=!(window.CLOUD&&CLOUD.user),b=$('#bCloud'),s=$('#bSet');if(b)b.classList.toggle('pulse',on);if(s)s.classList.toggle('pulse',on)}
 /* respaldo automático cada ~60 s y recordatorios */
 let nagT=0;setInterval(()=>{if(typeof hero==='undefined'||mode)return;
   if(window.CLOUD&&CLOUD.user){if(CLOUD._d)pushNow();hero.linked=1}

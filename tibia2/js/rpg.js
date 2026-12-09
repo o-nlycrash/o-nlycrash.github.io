@@ -72,7 +72,7 @@ const QUESTS=[
  {id:'yetis',g:'Lyra · Guardiana',n:'Cacería de yetis',lv:20,o:[{t:'kill',id:'yeti',n:5}],r:{xp:3740,gold:600,gear:[gid('weapon',1)]},say:'Los yetis bajan del Glaciar y asustan al ganado. Derriba 5 y te daré una espada larga.'},
  {id:'escorpiones',g:'Khet · Mercader',n:'Aguijones del desierto',lv:24,o:[{t:'kill',id:'escorpion',n:8}],r:{xp:5100,gold:800,items:{hp2:4,mp2:4}},say:'Los escorpiones gigantes arruinan mis caravanas. Mata a 8 en el Desierto Dorado.'},
  {id:'brasas',g:'Brokk · Herrero',n:'El fuego del Abismo',lv:34,pre:'mena',o:[{t:'have',id:'brasa',n:10}],r:{xp:9350,gold:1500,gear:[gid('shield',2)]},say:'Una forja digna del Vacío pide 10 brasas del Abismo (diablillos y elementales de lava, Tierras Quemadas).'},
- {id:'google',g:'Garrus · Guardia',n:'Respaldo de aventurero',lv:1,o:[{t:'link',n:1}],r:{xp:60,gold:150,soul:1},say:'Conecta tu cuenta de Google con el botón ☁ del menú para que tu personaje no se borre. Premio: un Amuleto del Alma.'},
+ {id:'google',g:'Garrus · Guardia',n:'Respaldo de aventurero',lv:1,o:[{t:'link',n:1}],r:{xp:60,gold:150,soul:1},say:'Conecta tu cuenta de Google desde ⚙ Ajustes → ☁ Nube para que tu personaje no se borre. Premio: un Amuleto del Alma.'},
 ];
 const questById=id=>QUESTS.find(q=>q.id===id);
 const NPC_INFO={
@@ -311,7 +311,7 @@ function renderQuests(){
   h+='<h4>Cumplidas ('+done.length+'/'+QUESTS.length+')</h4>'+(done.length?done.map(q=>'<div class="row"><span class="nm">✔ '+q.n+'</span></div>').join(''):'<div class="note">Todavía ninguna.</div>');
   el.innerHTML=h}
 function qObjText(q,st,i){const o=q.o[i],n=qObjCount(q,st,i);
-  if(o.t==='link')return 'Conecta tu cuenta de Google con el botón ☁ del menú<span class="sub">Así tu personaje se guarda en la nube y no lo pierdes</span>';
+  if(o.t==='link')return 'Conecta tu cuenta de Google desde ⚙ Ajustes → ☁ Nube<span class="sub">Así tu personaje se guarda en la nube y no lo pierdes</span>';
   if(o.t==='kill')return (o.n>1?'Derrota a ':'Derrota a ')+MOBS[o.id].n+' '+n+'/'+o.n+'<span class="sub">Dónde: '+mobPlaces(o.id)+'</span>';
   return 'Reúne '+MATS[o.id].n+' '+n+'/'+o.n+'<span class="sub">Se consigue de: '+matSources(o.id)+'</span>'}
 function rewardText(r){const a=[];if(r.xp)a.push(money(r.xp)+' XP');if(r.soul)a.push('🪬 Amuleto del Alma');if(r.gold)a.push(money(r.gold)+' <i class="cn"></i>');if(r.items)a.push(Object.keys(r.items).map(k=>r.items[k]+'× '+POTS[k].n).join(', '));if(r.gear)a.push('🛡️ '+r.gear.map(gearName).join(', '));return a.join(' · ')}

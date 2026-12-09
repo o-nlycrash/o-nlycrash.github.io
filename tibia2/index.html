@@ -37,7 +37,11 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
 #zone small{opacity:.75;font-size:10px;margin-left:6px}
 #zone.safe{border-color:rgba(143,240,168,.7)}#zone.free{border-color:rgba(255,120,120,.8)}
 #target{position:fixed;left:50%;top:44px;transform:translateX(-50%);padding:6px 12px;font-size:12px;min-width:200px;text-align:center;display:none}
-#right{position:fixed;right:10px;top:10px;width:170px;font-size:12px}
+#right{position:fixed;right:10px;top:54px;width:170px;font-size:12px}
+#bSet{position:fixed;right:10px;top:10px;width:36px;height:36px;padding:0;font-size:18px;flex:none;background:rgba(14,20,30,.85);z-index:6}
+#bSet.pulse{animation:ibp 1.6s ease-in-out infinite;box-shadow:0 0 0 2px #ffe08a}
+#pSet{right:10px;left:auto;top:54px}
+#pSet .pills{display:flex;gap:6px}
 #right .card{padding:7px 9px;margin-bottom:6px}
 #bl div{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:11px}
 #bl canvas{width:22px;height:22px;image-rendering:pixelated}
@@ -119,7 +123,11 @@ body.touch #hot .slot{width:52px;height:52px}
 body.touch #me{left:calc(10px + var(--sl));top:calc(8px + var(--st))}
 body.touch #mini{left:calc(10px + var(--sl))}
 body.touch #dock{left:calc(168px + var(--sl))}
-body.touch #right{right:calc(10px + var(--sr));top:calc(8px + var(--st))}
+body.touch #right{right:calc(10px + var(--sr));top:calc(54px + var(--st))}
+body.touch #right{display:none!important}
+body.touch #bSet{right:calc(10px + var(--sr));top:calc(8px + var(--st))}
+body.touch #pSet{right:auto;left:50%;top:6px}
+body.touch #qtrack{right:calc(10px + var(--sr));top:calc(52px + var(--st))}
 body.touch #cmb{right:calc(14px + var(--sr));bottom:calc(12px + var(--sb))}
 body.touch #joy{left:calc(24px + var(--sl))}
 body.touch #hot{bottom:calc(8px + var(--sb))}
@@ -169,15 +177,21 @@ body.touch .panel{top:6px;left:50%;right:auto;transform:translateX(-50%);width:m
   <button class="btn" id="bInv" title="Mochila (I)">🎒</button>
   <button class="btn" id="bQu" title="Misiones (J)">📜</button>
   <button class="btn" id="bBi" title="Mis bichos (B)">🐾<span id="bn" style="font-size:9px;margin-left:1px">0</span></button>
-  <button class="btn" id="bMap" title="Mapa (M)">🗺️</button>
-  <button class="btn" id="bGu" title="Guía (H)">❓</button>
+  <button class="btn" id="bMap" title="Mapa (M)" style="display:none">🗺️</button>
+  <button class="btn" id="bGu" title="Guía (H)" style="display:none">❓</button>
 </div>
 <div id="zone" class="card"></div>
 <div id="target" class="card"></div>
 
+<button class="btn" id="bSet" title="Ajustes">⚙️</button>
+<div id="pSet" class="panel card" style="width:min(300px,calc(100vw - 24px))">
+  <h3>Ajustes <span class="x" id="xSet">×</span></h3>
+  <h4>Cámara</h4>
+  <div class="pills" id="zoomPills"><button data-z="0.85" class="on">Cerca</button><button data-z="0.5">Lejos</button></div>
+  <h4>Más</h4>
+  <div class="pills" style="flex-direction:column;gap:6px"><button id="sGu" style="padding:9px;font-size:13px">❓ Guía del juego</button><button id="sCloud" style="padding:9px;font-size:13px">☁ Nube y guardado</button><button id="sMap" style="padding:9px;font-size:13px">🗺️ Mapa grande</button></div>
+</div>
 <div id="right">
-  <div class="card"><div style="opacity:.7;font-size:10px;letter-spacing:.08em;margin-bottom:5px">CÁMARA</div>
-    <div class="pills" id="zoomPills"><button data-z="0.85" class="on">Cerca</button><button data-z="0.5">Lejos</button></div></div>
   <div class="card"><div style="opacity:.7;font-size:10px;letter-spacing:.08em">LISTA DE BATALLA</div><div id="bl"></div></div>
 </div>
 
@@ -198,7 +212,7 @@ body.touch .panel{top:6px;left:50%;right:auto;transform:translateX(-50%);width:m
   <button class="sk" id="bUlt"><i></i><span class="ic">⚡</span></button>
 </div>
 
-<div id="hint" class="card"><b>PC:</b> WASD o clic para caminar (busca el camino) · clic en un bicho = fijar y atacar · Espacio ataque (mantén = pesado) · Shift/clic der. bloquear · E hablar · 1-3 habilidades · Q o 4 cambia la barra (2 páginas) · esquivar es un hechizo (pág. 2) · R furia · Tab objetivo · M mapa · C equipo · 🎮 cambia a controles de móvil</div>
+<div id="hint" class="card"><b>PC:</b> WASD o clic para caminar (busca el camino) · clic en un bicho = fijar y atacar · Espacio ataque (mantén = pesado) · Shift/clic der. bloquear · E hablar · 1-3 habilidades · Q o 4 cambia la barra (2 páginas) · esquivar es un hechizo (pág. 2) · R furia · Tab objetivo · M mapa · C equipo</div>
 <div id="toast"></div>
 <div id="joy"><i></i></div>
 
