@@ -17,6 +17,8 @@ function eqOptions(slot){
 }
 const EQ_OPTS={};
 function EQO(slot){return EQ_OPTS[slot]||(EQ_OPTS[slot]=eqOptions(slot))}
+const ringAtk=t=>Math.round(SETS[t].atk*.12)+1,amuDef=t=>Math.round(SETS[t].def*.12);
+const VIS=t=>SETS[t]?SETS[t].vis:t;
 const DEF_FRAC={head:.2,chest:.35,legs:.25,boots:.2};
 function newEq(){return {head:0,chest:0,legs:0,boots:0,weapon:1,shield:0,ring:1,amulet:0}}
 function applyPreset(eq,t){
@@ -31,8 +33,8 @@ function eqStats(eq){
   for(const s of ['head','chest','legs','boots']){const t=eqTier(eq,s);if(t>=1)def+=Math.round(SETS[t].def*DEF_FRAC[s])-1}
   const ts=eqTier(eq,'shield');if(ts>=1)def+=Math.round(SETS[ts].def*.3);
   const tw=eqTier(eq,'weapon');if(tw>=0)atk=SETS[tw].atk;
-  const tr=eqTier(eq,'ring');if(tr>=0)atk+=2+tr*2;
-  const ta=eqTier(eq,'amulet');if(ta>=1)def+=3*ta;
+  const tr=eqTier(eq,'ring');if(tr>=0)atk+=ringAtk(tr);
+  const ta=eqTier(eq,'amulet');if(ta>=1)def+=amuDef(ta);
   const full=fullSetTier(eq);if(full){def=Math.round(def*1.1);atk=Math.round(atk*1.05)}
   return {def,atk,full}}
 
@@ -125,10 +127,11 @@ function drawHelmet(g,fx,fi,tier,view){
 /* armas y escudos (piezas sueltas con anclaje en la mano) */
 let WPIV=null;
 function drawWeapon(g,fx,fi,tier,view,over){
+  const tierR=tier;tier=VIS(tier);
   const pal=PAL[tier],H=fi.H,top=fi.top;
   g.save();g.translate(fx,0);
   let hx,hy,dx,dy;
-  const wsrc=gearSrc('weapon',tier),wim=wsrc?IMG(wsrc):null;
+  const wsrc=gearSrc('weapon',tierR),wim=wsrc?IMG(wsrc):null;
   if(wim&&wim.complete&&wim.naturalWidth){ /* arma con el mismo arte del icono, rotada y sujeta en la mano */
     const HT=[[72,30,8,92],[48,70,48,4],[22,76,76,10],[14,80,62,14]][tier];
     if(view==='f'){hx=fi.tr+PXs*1.2;hy=top+H*.64}else if(view==='b'){hx=fi.tl-PXs*1.2;hy=top+H*.64}else{hx=fi.cx+fi.tw*.32;hy=top+H*.62}

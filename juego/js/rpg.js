@@ -5,8 +5,11 @@
    (Todo se evalúa tarde: aquí solo hay funciones y tablas que no leen game.js al cargar.)
    ========================================================= */
 const DEV=/[?&]dev=1/.test(location.search);
-const MAXLV=100,TIER_REQ=[1,20,45,70];
-const xpNeed=lv=>Math.round(25*Math.pow(lv,2.0));
+const MAXLV=100;
+/* XP por nivel: (muertes necesarias por nivel) x (XP medio de un monstruo de ese nivel). Estilo Tibia de servidor privado: lv20 ~1.5 h, lv50 ~10 h, lv100 ~50 h (a 4 muertes/min). Pensado para crecer hasta el 300. */
+const xpKills=lv=>(5+1.1*lv+.014*lv*lv)*Math.min(1.4,.8+lv/50)*Math.min(1,.35+lv/12);
+const xpRef=lv=>(10+6*(lv+1))*Math.min(3,1+lv/10);
+const xpNeed=lv=>Math.round(xpKills(lv)*xpRef(lv));
 const MOB_XP_K=1,MOB_DMG_K=1.35,STAM_MAX=42; /* MOB_XP_K = velocidad de XP del servidor (1 = normal; sube para un servidor más rápido) */
 /* Energía (sistema de energía suave): +25% XP si está casi llena, -25% si baja de 14 h. Gasta 1 h por cada 2 h jugadas y se recupera 1 h por cada hora sin jugar. */
 const stamMult=()=>hero.stam>36?1.25:hero.stam<=14?.75:1;
@@ -17,9 +20,11 @@ const SLOTW={head:2,chest:4,legs:3,boots:2,weapon:4,shield:3,ring:1,amulet:1};
 const gid=(slot,tier)=>slot+':'+((slot==='weapon'||slot==='ring')?tier+1:tier);
 const gearOpt=id=>{const p=id.split(':');return {slot:p[0],i:+p[1],o:EQO(p[0])[+p[1]]}};
 const gearTier=id=>gearOpt(id).o.t;
-const GEAR_BASE=[20,260,1100,3600];
-const gearBuy=id=>{const g=gearOpt(id);return Math.round(GEAR_BASE[Math.max(0,g.o.t)]*SLOTW[g.slot])};
-const gearReq=id=>TIER_REQ[Math.max(0,gearTier(id))];
+/* precio base por pieza segun el nivel que pide el set (un set completo cuesta ~45% de lo que ganas mientras es el set de tu nivel) */
+const TIER_BASE=[20,270,1060,3010,6590,14180,21710,43100,66630,97230]; /* ~45% de lo que se gana mientras ese set es el de tu nivel */
+const tierBase=t=>t<=0?20:(TIER_BASE[t]||Math.round(97230*Math.pow(SETS[t].req/100,2)));
+const gearBuy=id=>{const g=gearOpt(id);return Math.round(tierBase(Math.max(0,g.o.t))*SLOTW[g.slot])};
+const gearReq=id=>SETS[Math.max(0,gearTier(id))].req;
 const gearName=id=>gearOpt(id).o.n;
 const STARTER=id=>gearTier(id)<1;                  /* daga y anillo de cobre: nunca se pierden ni se reparan */
 
@@ -34,19 +39,19 @@ const MATS={
  esencia_vacio:{n:'Esencia del Vacío',ic:'🌀',p:70},corazon:{n:'Corazón de jefe',ic:'💠',p:150}
 };
 const POTS={
- hp1:{n:'Poción de vida pequeña',k:'hp',v:80,p:25,req:1,ic:'🧪'},hp2:{n:'Poción de vida mediana',k:'hp',v:200,p:70,req:20,ic:'🧪'},hp3:{n:'Poción de vida grande',k:'hp',v:400,p:170,req:45,ic:'🧪'},
- mp1:{n:'Poción de maná pequeña',k:'mp',v:40,p:35,req:1,ic:'🔷'},mp2:{n:'Poción de maná mediana',k:'mp',v:90,p:90,req:20,ic:'🔷'},mp3:{n:'Poción de maná grande',k:'mp',v:160,p:210,req:45,ic:'🔷'}
+ hp1:{n:'Poción de vida pequeña',k:'hp',v:80,p:25,req:1,ic:'🧪'},hp2:{n:'Poción de vida mediana',k:'hp',v:200,p:70,req:20,ic:'🧪'},hp3:{n:'Poción de vida grande',k:'hp',v:400,p:170,req:45,ic:'🧪'},hp4:{n:'Poción de vida enorme',k:'hp',v:800,p:340,req:70,ic:'🧪',img:'hp3'},hp5:{n:'Poción de vida suprema',k:'hp',v:1400,p:640,req:90,ic:'🧪',img:'hp3'},
+ mp1:{n:'Poción de maná pequeña',k:'mp',v:40,p:35,req:1,ic:'🔷'},mp2:{n:'Poción de maná mediana',k:'mp',v:90,p:90,req:20,ic:'🔷'},mp3:{n:'Poción de maná grande',k:'mp',v:160,p:210,req:45,ic:'🔷'},mp4:{n:'Poción de maná enorme',k:'mp',v:300,p:420,req:70,ic:'🔷',img:'mp3'},mp5:{n:'Poción de maná suprema',k:'mp',v:520,p:760,req:90,ic:'🔷',img:'mp3'}
 };
 const ITEM=id=>MATS[id]||POTS[id];
 /* ---------- iconos de arte (img/...) ---------- */
 const IMG_CACHE={};
 function IMG(src){let i=IMG_CACHE[src];if(!i){i=IMG_CACHE[src]=new Image();i.src=src}return i}
 const SLOT_ES={head:'casco',chest:'armadura',legs:'piernas',boots:'botas',weapon:'arma',shield:'escudo',ring:'anillo',amulet:'amuleto'};
-const gearSrc=(slot,t)=>(t<0||(t===0&&(slot==='shield'||slot==='amulet')))?'':'img/gear/'+t+'_'+SLOT_ES[slot]+'.png';
+const gearSrc=(slot,t)=>{if(t<0)return '';const v=VIS(t);return (v===0&&(slot==='shield'||slot==='amulet'))?'':'img/gear/'+v+'_'+SLOT_ES[slot]+'.png'};
 const imgTag=(src,px,alt)=>'<img src="'+src+'" width="'+px+'" height="'+px+'" alt="'+(alt||'')+'" style="vertical-align:middle;object-fit:contain">';
 const MOB_ART={lobo_nieve:'lobo',rata_gigante:'rata',trasgo:'goblin',arana_bosque:'arana',esqueleto:'esqueleto',golem_hielo:'golem',golem_cristal:'golem',yeti:'troll',troll:'troll',elemental_lava:'elemental',gargola:'demonio',diablillo:'demonio',carcelero:'orco',titan_cristal:'golem',rey_hielo:'troll',rey_lich:'caballero',cultista:'caballero'};
 const NPC_ART={'Mirela · Alquimista':'pociones','Tesorero Aldric':'banquero','Brokk · Herrero':'herrero','Garrus · Guardia':'guardia','Gruk · Guardia':'guardia','Lyra · Guardiana':'pociones','Khet · Mercader':'mercader'};
-const icH=(id,px)=>{const it=ITEM(id);if(!it)return '';return (MATS[id]||POTS[id])?imgTag('img/'+(MATS[id]?'mats':'pots')+'/'+id+'.png',px||22,it.n):it.ic};
+const icH=(id,px)=>{const it=ITEM(id);if(!it)return '';return (MATS[id]||POTS[id])?imgTag('img/'+(MATS[id]?'mats':'pots')+'/'+((POTS[id]&&POTS[id].img)||id)+'.png',px||22,it.n):it.ic};
 const gIc=(id,px)=>{const g=gearOpt(id),src=gearSrc(g.slot,g.o.t);return src?imgTag(src,px||26,g.o.n)+' ':''};
 
 const MOB_DROPS={
@@ -64,10 +69,17 @@ const matSources=mid=>Object.keys(MOB_DROPS).filter(k=>MOB_DROPS[k].some(d=>d[0]
 const itemSell=id=>Math.max(1,Math.round(MATS[id].p*.8));
 
 /* ---------- recetas de la herrería ---------- */
-function recipe(slot,tier){const w=SLOTW[slot];
- if(tier===1)return {mats:{mena_hierro:4*w,piel_lobo:2*w},gold:60*w};
- if(tier===2)return {mats:{cristal:3*w,hueso:3*w,esencia_vacio:w>2?2:1},gold:260*w};
- return {mats:{brasa:4*w,esquirla_hielo:2*w,esencia_vacio:w>2?3:2,corazon:w>2?2:1},gold:900*w}}
+function recipe(slot,tier){const w=SLOTW[slot],big=w>2,m=({
+ 1:{piel_lobo:3*w,diente_rata:2*w},
+ 2:{mena_hierro:2*w,piel_lobo:2*w,escama:w},
+ 3:{mena_hierro:4*w,piel_lobo:2*w},
+ 4:{mena_hierro:5*w,hueso:2*w,cristal:w},
+ 5:{cristal:3*w,hueso:3*w,esencia_vacio:big?2:1},
+ 6:{cristal:4*w,veneno_escorpion:w,esencia_vacio:big?3:2},
+ 7:{brasa:4*w,esquirla_hielo:2*w,esencia_vacio:big?3:2,corazon:big?2:1},
+ 8:{brasa:6*w,esquirla_hielo:3*w,esencia_vacio:big?4:3,corazon:big?3:2},
+ 9:{brasa:8*w,esquirla_hielo:4*w,esencia_vacio:big?5:4,corazon:big?4:3}})[tier];
+ return {mats:m,gold:Math.round(tierBase(tier)*w*.25)}}
 
 /* ---------- misiones ---------- */
 const QUESTS=[
@@ -122,7 +134,7 @@ function wearGear(kind,n){
   else{const ar=['head','chest','legs','boots','shield'].filter(s=>hero.eq[s]>0&&!STARTER(s+':'+hero.eq[s]));if(ar.length){const s=ar[(Math.random()*ar.length)|0];hero.dur[s]=Math.max(0,hero.dur[s]-n)}}
   const sig=Object.keys(hero.dur).map(k=>Math.floor(hero.dur[k]/5)).join('.');if(sig!==_durSig){_durSig=sig;recalcStats(false);ui()}}
 const xpMult=mlv=>{const d=hero.lv-mlv;return d>6?Math.max(.1,1-(d-6)*.07):(d<-5?Math.min(1.35,1+(-d-5)*.03):1)};
-const LV_NOTES={15:'Desde ahora puedes combatir con otros jugadores fuera de las zonas seguras (calaveras).',20:'Ya puedes equipar el Set de Hierro y usar pociones medianas.',45:'Ya puedes equipar el Set del Vacío y usar pociones grandes.',70:'Ya puedes equipar el Set del Dragón.'};
+const LV_NOTES={8:'Ya puedes equipar el Set de Cuero (herrería).',15:'Ya puedes equipar el Set de Bronce. Desde ahora puedes combatir con otros jugadores fuera de las zonas seguras (calaveras).',20:'Ya puedes usar pociones medianas.',24:'Ya puedes equipar el Set de Hierro.',34:'Ya puedes equipar el Set de Acero.',45:'Pociones grandes y Set del Vacío.',58:'Ya puedes equipar el Set de Sombra.',70:'Pociones enormes y Set del Dragón.',85:'Ya puedes equipar el Set del Abismo.',90:'Pociones supremas.',100:'Set del Titán.'};
 function addXp(n){
   const lv0=hero.lv;hero.xp+=n;let up=0;
   while(hero.lv<MAXLV&&hero.xp>=xpNeed(hero.lv)){hero.xp-=xpNeed(hero.lv);hero.lv++;up++}
@@ -150,16 +162,17 @@ const potTotal=kind=>Object.keys(POTS).filter(k=>POTS[k].k===kind).reduce((a,k)=
 /* ---------- botín ---------- */
 const pickups=[];
 function putPickup(L,x,y,kind,id,n){pickups.push({lvl:L.id,x,y,kind,id,n,t:0,ph:Math.random()*6})}
-function bossTier(lv){return lv<=16?1:lv<=30?2:3}
+function bossTier(lv){let t=1;for(let i=1;i<SETS.length;i++)if(SETS[i].req<=lv+2)t=i;return t}
+function mobGearTier(lv){const c=[];for(let i=1;i<SETS.length;i++)if(SETS[i].req<=lv&&SETS[i].req>=lv-18)c.push(i);return c.length?c[(Math.random()*c.length)|0]:0}
 function dropLoot(b,m){
   const L=b.homeL,x=b.x,y=b.y,lv=b.lv,boss=!!m.boss,at=()=>({x:x+rnd(-36,36),y:y+rnd(-12,24)});
   const put=(k,id,n)=>{const p=at();putPickup(L,p.x,p.y,k,id,n)};
   if(m.pl){put('gold',null,Math.round((20+lv*8)*rnd(.6,1.4)));return}
   put("gold",null,Math.max(1,Math.round((3+lv*1.6)*2.6*(.6+.4*m.xp)*rnd(.6,1.4)*(boss?12:1))));
   (MOB_DROPS[m.id]||[]).forEach(d=>{if(Math.random()<d[1]*(boss?1.6:1))put('mat',d[0],1+(Math.random()<.25?1:0))});
-  if(Math.random()<(boss?.9:.07)){const k=Math.random()<.5?'hp':'mp',t=lv<20?1:lv<45?2:3;put('pot',k+t,boss?2:1)}
+  if(Math.random()<(boss?.9:.07)){const k=Math.random()<.5?'hp':'mp',t=lv<20?1:lv<45?2:lv<70?3:lv<90?4:5;put('pot',k+t,boss?2:1)}
   if(boss){put('mat','esencia_vacio',1+(Math.random()<.5?1:0));put('mat','corazon',1);const tb=bossTier(lv);put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1);if(Math.random()<.35)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1)}
-  else{[[1,6,.035],[2,20,.02],[3,32,.01]].forEach(a=>{if(lv>=a[1]&&Math.random()<a[2])put('gear',gid(ALLSLOTS[(Math.random()*8)|0],a[0]),1)})}}
+  else if(Math.random()<.03){const tg=mobGearTier(lv);if(tg)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tg),1)}}
 const ALLSLOTS=['head','chest','legs','boots','weapon','shield','ring','amulet'];
 function giveGear(id,quiet){
   const g=gearOpt(id);
@@ -278,10 +291,18 @@ function questMark(npcName){let mark='';QUESTS.forEach(q=>{if(q.g!==npcName)retu
 
 /* ---------- guardar / cargar ---------- */
 let _saveT=0;
-function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0,at:LV?{l:LV.id,x:Math.round(hero.x),y:Math.round(hero.y)}:null,mounts:hero.mounts,bar:hero.bar,tut:hero.tut,mnt:hero.mount||null,ghost:(hero.combatT>0&&T0-hero.lastHit<10&&!window.__exited)?{hp:hero.hp/hero.mhp}:null}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0,at:LV?{l:LV.id,x:Math.round(hero.x),y:Math.round(hero.y)}:null,mounts:hero.mounts,gv:2,bar:hero.bar,tut:hero.tut,mnt:hero.mount||null,ghost:(hero.combatT>0&&T0-hero.lastHit<10&&!window.__exited)?{hp:hero.hp/hero.mhp}:null}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
+/* migracion v2: el equipo pasa de 4 a 10 sets (viejos: 0 novato, 1 hierro, 2 vacio, 3 dragon -> nuevos 0, 3, 5, 7) */
+function migGear(s){const T={0:0,1:3,2:5,3:7},wr=sl=>sl==='weapon'||sl==='ring';
+ const mi=(sl,i)=>{i=+i;if(i<=0)return i;const o=wr(sl)?i-1:i,n=T[o];return n===undefined?i:(wr(sl)?n+1:n)};
+ const mid=id=>{const p=String(id).split(':');return p.length<2?id:p[0]+':'+mi(p[0],p[1])};
+ if(Array.isArray(s.own))s.own=s.own.map(mid);
+ if(s.eq)Object.keys(s.eq).forEach(k=>{s.eq[k]=mi(k,s.eq[k])});
+ if(Array.isArray(s.bags))s.bags.forEach(b=>{if(Array.isArray(b.gear))b.gear=b.gear.map(mid)});
+ s.gv=2}
 function loadGame(){
   if(/[?&]reset=1/.test(location.search)){try{localStorage.removeItem(SAVE_KEY)}catch(e){}return false}
-  try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return false;
+  try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return false;if(!s.gv)migGear(s);
     hero.lv=Math.max(1,Math.min(MAXLV,s.lv|0||1));hero.xp=+s.xp||0;hero.gold=+s.gold||0;hero.bank=+s.bank||0;hero.items=s.items||{};hero.own=new Set((s.own||[]).concat(['weapon:1','ring:1']));
     Object.assign(hero.eq,s.eq||{});Object.assign(hero.dur,s.dur||{});hero.q=s.q||{};hero.fogStr=s.fog||{};hero.stam=Math.min(STAM_MAX,(s.stam==null?STAM_MAX:s.stam)+Math.max(0,(Date.now()-(s.savedAt||Date.now()))/3.6e6));hero.deaths=s.deaths|0;hero.soul=s.soul|0;hero.clock=+s.clock||0;hero.skull=s.skull||null;hero.skullUntil=+s.skullUntil||0;hero.unjust=s.unjust||[];hero.bags=s.bags||[];
     if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;if(s.name)hero.name=s.name;if(s.look)hero.look=Object.assign(defLook(),s.look);hero.linked=s.linked||0;hero.mounts=Array.isArray(s.mounts)?s.mounts.filter(m=>MOUNTS[m]):[];if(Array.isArray(s.bar))hero.bar=s.bar;else hero._oldSave=1;hero.tut=s.tut!==undefined?s.tut:((s.lv||1)>1||Object.keys(s.q||{}).length?99:0);hero.mount=null;if(s.at&&s.at.l)hero._resume=s.at;if(s.ghost)hero._ghost=s.ghost;recalcStats(true);return true}catch(e){return false}}
@@ -373,13 +394,13 @@ function renderNpc(){
     const total=rows.reduce((a,s)=>a+costOf(s),0);
     h+=rows.length?rows.map(s=>'<div class="row"><span class="nm">'+gIc(s+':'+hero.eq[s],26)+gearName(s+':'+hero.eq[s])+'<span class="sub">Desgaste: '+Math.round(hero.dur[s])+'% de durabilidad</span></span><b>'+costOf(s)+' <i class="cn"></i></b><button class="sb" data-a="rep:'+s+'" '+(costOf(s)<=0||hero.gold<costOf(s)?'disabled':'')+'>Reparar</button></div>').join('')+'<div style="text-align:right;margin-top:6px"><button class="sb go" data-a="rep:all" '+(total<=0||hero.gold<total?'disabled':'')+'>Reparar todo ('+total+' <i class="cn"></i>)</button></div>':'<div class="note">No llevas equipo que se desgaste (la daga y el anillo de cobre no se rompen).</div>'}
   else if(tb==='Forjar'){
-    let rows='';for(let t=1;t<=3;t++)ALLSLOTS.forEach(s=>{const id=gid(s,t);if(hero.own.has(id))return;const rc=recipe(s,t),ok2=Object.keys(rc.mats).every(k=>itemCount(k)>=rc.mats[k])&&hero.gold>=rc.gold;
+    let rows='';for(let t=1;t<SETS.length;t++)if(SETS[t].req<=hero.lv+10&&SETS[t].req>=hero.lv-20)ALLSLOTS.forEach(s=>{const id=gid(s,t);if(hero.own.has(id))return;const rc=recipe(s,t),ok2=Object.keys(rc.mats).every(k=>itemCount(k)>=rc.mats[k])&&hero.gold>=rc.gold;
       rows+='<div class="row" style="align-items:flex-start"><span class="nm">'+gIc(id,30)+'<b>'+gearName(id)+'</b> <span class="sub" style="display:inline">Nv '+gearReq(id)+'</span><span class="sub">'+Object.keys(rc.mats).map(k=>'<span style="color:'+(itemCount(k)>=rc.mats[k]?'#8ff0a8':'#ff9a9a')+'">'+icH(k,16)+itemCount(k)+'/'+rc.mats[k]+'</span>').join(' ')+' · <span style="color:'+(hero.gold>=rc.gold?'#8ff0a8':'#ff9a9a')+'">'+money(rc.gold)+' <i class="cn"></i></span></span></span><button class="sb '+(ok2?'go':'')+'" data-a="forge:'+s+':'+t+'" '+(ok2?'':'disabled')+'>Forjar</button></div>'});
     h+=rows||'<div class="note">¡Ya forjaste todo lo que sé hacer!</div>'}
   else if(tb==='Comprar'&&info.role==='smith'){
-    let rows='';ALLSLOTS.forEach(s=>{const id=gid(s,1);if(hero.own.has(id))return;const pr=gearBuy(id);
+    let rows='';for(let t=1;t<SETS.length;t++)if(SETS[t].req<=hero.lv+10&&SETS[t].req>=hero.lv-14)ALLSLOTS.forEach(s=>{const id=gid(s,t);if(hero.own.has(id))return;const pr=gearBuy(id);
       rows+='<div class="row"><span class="nm">'+gIc(id,30)+gearName(id)+'<span class="sub">Requiere Nv '+gearReq(id)+'</span></span><b>'+money(pr)+' <i class="cn"></i></b><button class="sb" data-a="buyg:'+id+'" '+(hero.gold<pr?'disabled':'')+'>Comprar</button></div>'});
-    h+=(rows||'<div class="note">Ya tienes todo el equipo de hierro.</div>')+'<div class="note">El equipo del Vacío y del Dragón no se vende: se forja con materiales de jefes o se encuentra en mazmorras.</div>'}
+    h+=(rows||'<div class="note">No tengo nada nuevo para tu nivel. Vuelve al subir.</div>')+'<div class="note">¿Poco oro? En la pestaña <b>Forjar</b> sale mucho más barato si traes los materiales (los jefes los sueltan).</div>'}
   el.innerHTML=h}
 function npcAction(a){
   const p=a.split(':'),k=p[0];
