@@ -8,7 +8,7 @@ const DEV=/[?&]dev=1/.test(location.search);
 const MAXLV=100;
 /* XP por nivel: (muertes necesarias por nivel) x (XP medio de un monstruo de ese nivel). Estilo Tibia de servidor privado: lv20 ~1.5 h, lv50 ~10 h, lv100 ~50 h (a 4 muertes/min). Pensado para crecer hasta el 300. */
 const xpKills=lv=>(5+1.1*lv+.014*lv*lv)*Math.min(1.4,.8+lv/50)*Math.min(1,.35+lv/12);
-const xpRef=lv=>(10+6*(lv+1))*Math.min(3,1+lv/10);
+const xpRef=lv=>(10+6*(lv+1))*Math.min(3,1+lv/10)*(1+.45*Math.max(0,Math.min(1,(lv-34)/20))); /* los monstruos de Nv 34+ dan mas XP (x4.2-4.8) */
 const xpNeed=lv=>Math.round(xpKills(lv)*xpRef(lv));
 const MOB_XP_K=1,MOB_DMG_K=1.35,STAM_MAX=42; /* MOB_XP_K = velocidad de XP del servidor (1 = normal; sube para un servidor más rápido) */
 /* Energía (sistema de energía suave): +25% XP si está casi llena, -25% si baja de 14 h. Gasta 1 h por cada 2 h jugadas y se recupera 1 h por cada hora sin jugar. */
@@ -21,7 +21,7 @@ const gid=(slot,tier)=>slot+':'+((slot==='weapon'||slot==='ring')?tier+1:tier);
 const gearOpt=id=>{const p=id.split(':');return {slot:p[0],i:+p[1],o:EQO(p[0])[+p[1]]}};
 const gearTier=id=>gearOpt(id).o.t;
 /* precio base por pieza segun el nivel que pide el set (un set completo cuesta ~45% de lo que ganas mientras es el set de tu nivel) */
-const TIER_BASE=[20,270,1060,3010,6590,14180,21710,43100,66630,97230]; /* ~45% de lo que se gana mientras ese set es el de tu nivel */
+const TIER_BASE=[20,270,1060,3010,9560,20560,31480,62500,96600,141000]; /* ~45% de lo que se gana mientras ese set es el de tu nivel */
 const tierBase=t=>t<=0?20:(TIER_BASE[t]||Math.round(97230*Math.pow(SETS[t].req/100,2)));
 const gearBuy=id=>{const g=gearOpt(id);return Math.round(tierBase(Math.max(0,g.o.t))*SLOTW[g.slot])};
 const gearReq=id=>SETS[Math.max(0,gearTier(id))].req;
@@ -61,9 +61,14 @@ const MOB_DROPS={
  pirata_muerto:[['hueso',.4],['mena_hierro',.15]],yeti:[['esquirla_hielo',.5],['garra_oso',.3]],golem_hielo:[['esquirla_hielo',.6],['mena_hierro',.2]],
  gargola:[['mena_hierro',.5],['cristal',.12]],troll:[['mena_hierro',.45],['garra_oso',.2]],momia:[['vendaje',.5],['hueso',.2]],
  escorpion:[['veneno_escorpion',.5]],chacal:[['colmillo',.5]],diablillo:[['brasa',.45]],elemental_lava:[['brasa',.6],['mena_hierro',.2]],
- esqueleto:[['hueso',.6]],cultista:[['hierba_venenosa',.2],['cristal',.1],['hueso',.2]],golem_cristal:[['cristal',.5],['mena_hierro',.35]]
+ esqueleto:[['hueso',.6]],cultista:[['hierba_venenosa',.2],['cristal',.1],['hueso',.2]],golem_cristal:[['cristal',.5],['mena_hierro',.35]],
+ acechador_vacio:[['esencia_vacio',.25],['cristal',.3]],centinela_vacio:[['cristal',.4],['esencia_vacio',.2]],vidente_vacio:[['cristal',.35],['esencia_vacio',.25]],
+ esqueleto_gigante:[['hueso',.6],['vendaje',.3]],planidera:[['vendaje',.4],['esencia_vacio',.25]],sabueso_osario:[['hueso',.5],['colmillo',.3]],
+ guardian_escarcha:[['esquirla_hielo',.55],['mena_hierro',.3]],lobo_ventisca:[['esquirla_hielo',.45],['piel_lobo',.4]],hechicero_glacial:[['esquirla_hielo',.5],['cristal',.3]],
+ coloso_magma:[['brasa',.6],['mena_hierro',.4]],salamandra_ardiente:[['brasa',.55],['veneno_escorpion',.3]],invocador_brasas:[['brasa',.6],['esencia_vacio',.25]],
+ guardian_titan:[['esencia_vacio',.35],['brasa',.3]],serafin_caido:[['esencia_vacio',.4],['cristal',.3]],bestia_primordial:[['esencia_vacio',.35],['esquirla_hielo',.3]]
 };
-const BIOME_PLACE={meadow:'Pradera Nevada',lake:'Lago del Pescador',frost:'Bosque Helado',forest:'Bosque Antiguo',swamp:'Pantano Podrido',coast:'Costa Rota',ice:'Glaciar Eterno',mount:'Montañas del norte y este',desert:'Desierto Dorado',fire:'Tierras Quemadas',sewer:'Cloacas',mine:'Mina de Cristal',frostcave:'Gruta Helada',tomb:'Tumba del Sol',wreck:'Cueva de los Naufragios',crypt:'Cripta Olvidada',forge:'Forja del Abismo'};
+const BIOME_PLACE={meadow:'Pradera Nevada',lake:'Lago del Pescador',frost:'Bosque Helado',forest:'Bosque Antiguo',swamp:'Pantano Podrido',coast:'Costa Rota',ice:'Glaciar Eterno',mount:'Montañas del norte y este',desert:'Desierto Dorado',fire:'Tierras Quemadas',sewer:'Cloacas',mine:'Mina de Cristal',frostcave:'Gruta Helada',tomb:'Tumba del Sol',wreck:'Cueva de los Naufragios',crypt:'Cripta Olvidada',forge:'Forja del Abismo',riftA:'Grieta · Umbral del Vacío',riftB:'Grieta · Cementerio de Gigantes',riftC:'Grieta · Fortaleza de Hielo Negro',riftD:'Grieta · Núcleo del Magma',riftE:'Grieta · Trono del Titán'};
 const mobPlaces=id=>[...new Set(MOBS[id].biomes.map(b=>BIOME_PLACE[b]))].slice(0,3).join(', ');
 const matSources=mid=>Object.keys(MOB_DROPS).filter(k=>MOB_DROPS[k].some(d=>d[0]===mid)).slice(0,3).map(k=>MOBS[k].n+' ('+mobPlaces(k).split(', ')[0]+')').join(' · ')||'jefes de mazmorra';
 const itemSell=id=>Math.max(1,Math.round(MATS[id].p*.8));
@@ -172,11 +177,11 @@ function dropLoot(b,m){
   (MOB_DROPS[m.id]||[]).forEach(d=>{if(Math.random()<d[1]*(boss?1.6:1))put('mat',d[0],1+(Math.random()<.25?1:0))});
   if(Math.random()<(boss?.9:.07)){const k=Math.random()<.5?'hp':'mp',t=lv<20?1:lv<45?2:lv<70?3:lv<90?4:5;put('pot',k+t,boss?2:1)}
   if(boss){put('mat','esencia_vacio',1+(Math.random()<.5?1:0));put('mat','corazon',1);const tb=bossTier(lv);put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1);if(Math.random()<.35)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1)}
-  else if(Math.random()<.03){const tg=mobGearTier(lv);if(tg)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tg),1)}}
+  else if(Math.random()<.02){const tg=mobGearTier(lv);if(tg)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tg),1)}}
 const ALLSLOTS=['head','chest','legs','boots','weapon','shield','ring','amulet'];
 function giveGear(id,quiet){
   const g=gearOpt(id);
-  if(hero.own.has(id)){const v=Math.round(gearBuy(id)*.3);hero.gold+=v;if(!quiet)toast('Ya tenías '+g.o.n+': vendido por '+money(v)+' <i class="cn"></i>',1800);return false}
+  if(hero.own.has(id)){const v=Math.round(gearBuy(id)*.1);hero.gold+=v;if(!quiet)toast('Ya tenías '+g.o.n+': vendido por '+money(v)+' <i class="cn"></i>',1800);return false}
   hero.own.add(id);
   const cur=hero.eq[g.slot],curStarter=cur===0||STARTER(g.slot+':'+cur);
   let auto=false;if(curStarter&&hero.lv>=gearReq(id)){hero.eq[g.slot]=g.i;auto=true;recalcStats(false);ui()}

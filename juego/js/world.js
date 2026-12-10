@@ -423,6 +423,7 @@ function genSurface(){
   ent('tem1',58,116,'hatch','Templo Hundido',T.BRICK,[90,220,200]);
   ent('mor1',126,14,'cave','Fortaleza de Morgath',T.BRICK,[180,70,255]);
   ent('for1',150,105,'hatch','Forja del Abismo',T.BRICK,[255,110,50]);
+  ent('grA1',90,66,'hatch','Grieta del Vacío',T.ASH,[170,90,255]);
   // naufragio (cubierta de madera)
   for(let y=112;y<=114;y++)for(let x=92;x<=100;x++)L.set(x,y,T.WOOD);
   // lagos y charcos de luz
@@ -503,7 +504,7 @@ function genSurface(){
    MAZMORRAS (generadas por código con semilla)
    ========================================================= */
 function genDungeon(id,name,w,h,seed,o){
-  const L=new Level(id,name,w,h);L.under=true;L.wallStyle=o.style==='mine'?'cave':'dung';L.style=o.style;
+  const L=new Level(id,name,w,h);L.under=true;L.minLv=o.minLv||0;L.wallStyle=o.style==='mine'?'cave':'dung';L.style=o.style;
   const R=mulberry(seed);L.t.fill(T.ROCK);
   const floor=o.floor,rooms=[];
   let boss=null;
@@ -632,5 +633,17 @@ function buildWorld(){
   LV.mor1=genDungeon('mor1','Fortaleza de Morgath · Muros Exteriores',80,56,1801,{style:'crypt',floor:T.BRICK,n:10,upFrom:'sur',downTo:'mor2',spikes:3,fires:3,pits:1,pitTo:'mor2',mobs:2,lv:[34,40],lvTxt:'Nv 46-52'});
   LV.mor2=genDungeon('mor2','Fortaleza de Morgath · Calabozos',86,58,1802,{style:'crypt',floor:T.ASH,n:11,upFrom:'mor1',downTo:'mor3',spikes:3,fires:3,pits:1,pitTo:'mor3',mobs:3,lv:[38,44],lvTxt:'Nv 52-56'});
   LV.mor3=genDungeon('mor3','Fortaleza de Morgath · Sala del Trono',92,60,1803,{style:'crypt',floor:T.BRICK,n:11,upFrom:'mor2',boss:1,spikes:4,fires:4,mobs:3,lv:[40,46],lvTxt:'Nv 56-60+ · Jefe'});
+
+  /* ---- Grieta del Vacío: 5 reinos x 2 pisos (Nv 50-100). La salida del jefe lleva al siguiente reino ---- */
+  LV.grA1=genDungeon('grA1','Grieta · Umbral del Vacío · Piso 1',84,58,2001,{style:'crypt',floor:T.ASH,n:11,upFrom:'sur',downTo:'grA2',spikes:3,fires:3,mobs:3,lv:[50,55],lvTxt:'Nv 50-60',minLv:48});
+  LV.grA2=genDungeon('grA2','Grieta · Cámara del Heraldo',90,60,2002,{style:'crypt',floor:T.ASH,n:11,upFrom:'grA1',boss:1,spikes:4,fires:4,mobs:3,lv:[54,59],lvTxt:'Nv 50-60 · Jefe',minLv:48,downTo:'grB1'});
+  LV.grB1=genDungeon('grB1','Grieta · Cementerio de Gigantes · Piso 1',84,58,2011,{style:'crypt',floor:T.BRICK,n:11,upFrom:'grA2',downTo:'grB2',spikes:3,fires:3,mobs:3,lv:[60,65],lvTxt:'Nv 60-70',minLv:58});
+  LV.grB2=genDungeon('grB2','Grieta · Trono del Rey de los Huesos',90,60,2012,{style:'crypt',floor:T.BRICK,n:11,upFrom:'grB1',boss:1,spikes:4,fires:4,mobs:3,lv:[64,69],lvTxt:'Nv 60-70 · Jefe',minLv:58,downTo:'grC1'});
+  LV.grC1=genDungeon('grC1','Grieta · Fortaleza de Hielo Negro · Piso 1',84,58,2021,{style:'mine',floor:T.ICE,n:11,upFrom:'grB2',downTo:'grC2',spikes:3,fires:3,mobs:3,lv:[70,75],lvTxt:'Nv 70-80',minLv:68,nolava:1});
+  LV.grC2=genDungeon('grC2','Grieta · Salón de la Emperatriz',90,60,2022,{style:'mine',floor:T.ICE,n:11,upFrom:'grC1',boss:1,spikes:4,fires:4,mobs:3,lv:[74,79],lvTxt:'Nv 70-80 · Jefe',minLv:68,nolava:1,downTo:'grD1'});
+  LV.grD1=genDungeon('grD1','Grieta · Núcleo del Magma · Piso 1',84,58,2031,{style:'crypt',floor:T.ASH,n:11,upFrom:'grC2',downTo:'grD2',spikes:3,fires:3,mobs:3,lv:[80,85],lvTxt:'Nv 80-90',minLv:78});
+  LV.grD2=genDungeon('grD2','Grieta · Corazón del Núcleo',90,60,2032,{style:'crypt',floor:T.ASH,n:11,upFrom:'grD1',boss:1,spikes:4,fires:4,mobs:3,lv:[84,89],lvTxt:'Nv 80-90 · Jefe',minLv:78,downTo:'grE1'});
+  LV.grE1=genDungeon('grE1','Grieta · Trono del Titán · Piso 1',84,58,2041,{style:'crypt',floor:T.BRICK,n:11,upFrom:'grD2',downTo:'grE2',spikes:3,fires:3,mobs:3,lv:[90,95],lvTxt:'Nv 90-100',minLv:88});
+  LV.grE2=genDungeon('grE2','Grieta · Cámara del Titán',90,60,2042,{style:'crypt',floor:T.BRICK,n:11,upFrom:'grE1',boss:1,spikes:4,fires:4,mobs:3,lv:[94,99],lvTxt:'Nv 90-100 · Jefe',minLv:88});
   return LV;
 }

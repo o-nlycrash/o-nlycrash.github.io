@@ -45,6 +45,27 @@ const MOBS={
  inquisidor:{n:'Inquisidor de Morgath',biomes:['fort'],lv:[34,48],hp:1,spd:1,dmg:1.7,ai:'ranged',sc:1,xp:4,prov:{b:'darkelf_f',t:[190,40,60],a:.6,sc:1}},
  perro_infernal:{n:'Perro infernal',biomes:['fort'],lv:[34,48],hp:1.2,spd:1.4,dmg:1.45,ai:'fast',sc:1,xp:3.8,prov:{b:'beast_m',t:[255,70,40],a:.65,sc:1}},
  morgath:{n:'Morgath, el Señor Oscuro',boss:'mor3',lv:[48,48],hp:18,spd:.85,dmg:1.5,ai:'brute',sc:2.25,rad:145,cd:1.7,xp:320,prov:{b:'demon_m',t:[120,40,170],a:.9,sc:2.2}},
+ /* ---- Grieta del Vacío: 5 reinos, niveles 50-100 ---- */
+ acechador_vacio:{n:'Acechador del Vacío',biomes:['riftA'],lv:[50,58],hp:1.2,spd:1.35,dmg:1.5,ai:'fast',sc:1.0,xp:4.2,prov:{b:'beast_m',t:[150, 60, 220],a:0.7,sc:1}},
+ centinela_vacio:{n:'Centinela del Vacío',biomes:['riftA'],lv:[50,58],hp:2.3,spd:0.8,dmg:1.55,ai:'melee',sc:1.15,rad:75,xp:4.4,prov:{b:'dwarf_m',t:[110, 70, 190],a:0.85,sc:1.15}},
+ vidente_vacio:{n:'Vidente del Vacío',biomes:['riftA'],lv:[50,58],hp:1.0,spd:1,dmg:1.8,ai:'ranged',sc:1,xp:4.3,prov:{b:'darkelf_f',t:[190, 90, 255],a:0.65,sc:1}},
+ heraldo_vacio:{n:'Heraldo del Vacío',boss:'grA2',lv:[60,60],hp:16,spd:0.85,dmg:1.5,ai:'brute',sc:2.3,rad:140,cd:1.7,xp:250,prov:{b:'demon_m',t:[170, 70, 230],a:0.9,sc:2.2}},
+ esqueleto_gigante:{n:'Esqueleto gigante',biomes:['riftB'],lv:[60,68],hp:2.6,spd:0.8,dmg:1.55,ai:'brute',sc:1.35,rad:90,xp:4.5,prov:{b:'undead_m',t:[225, 225, 200],a:0.8,sc:1.3}},
+ planidera:{n:'Plañidera espectral',biomes:['riftB'],lv:[60,68],hp:1.0,spd:1,dmg:1.85,ai:'ranged',sc:1,xp:4.4,prov:{b:'darkelf_f',t:[150, 230, 210],a:0.6,sc:1}},
+ sabueso_osario:{n:'Sabueso del osario',biomes:['riftB'],lv:[60,68],hp:1.3,spd:1.4,dmg:1.55,ai:'fast',sc:1.05,xp:4.3,prov:{b:'beast_m',t:[200, 200, 170],a:0.7,sc:1}},
+ rey_huesos:{n:'Rey de los Huesos',boss:'grB2',lv:[70,70],hp:17,spd:0.85,dmg:1.55,ai:'brute',sc:2.4,rad:145,cd:1.7,xp:250,prov:{b:'undead_m',t:[240, 235, 200],a:0.85,sc:2.3}},
+ guardian_escarcha:{n:'Guardián de escarcha',biomes:['riftC'],lv:[70,78],hp:2.5,spd:0.8,dmg:1.6,ai:'brute',sc:1.3,rad:85,xp:4.6,prov:{b:'dwarf_m',t:[120, 190, 255],a:0.85,sc:1.25}},
+ lobo_ventisca:{n:'Lobo de la ventisca',biomes:['riftC'],lv:[70,78],hp:1.3,spd:1.45,dmg:1.6,ai:'fast',sc:1.1,xp:4.4,prov:{b:'beast_m',t:[190, 235, 255],a:0.8,sc:1.05}},
+ hechicero_glacial:{n:'Hechicero glacial',biomes:['riftC'],lv:[70,78],hp:1.0,spd:1,dmg:1.9,ai:'ranged',sc:1,xp:4.5,prov:{b:'darkelf_f',t:[90, 170, 255],a:0.65,sc:1}},
+ emperatriz_escarcha:{n:'Emperatriz de la Escarcha',boss:'grC2',lv:[80,80],hp:17,spd:0.85,dmg:1.6,ai:'brute',sc:2.35,rad:145,cd:1.7,xp:250,prov:{b:'orc_f',t:[150, 220, 255],a:0.85,sc:2.2}},
+ coloso_magma:{n:'Coloso de magma',biomes:['riftD'],lv:[80,88],hp:2.7,spd:0.75,dmg:1.7,ai:'brute',sc:1.4,rad:95,xp:4.7,prov:{b:'orc_m',t:[255, 90, 30],a:0.8,sc:1.35}},
+ salamandra_ardiente:{n:'Salamandra ardiente',biomes:['riftD'],lv:[80,88],hp:1.5,spd:0.95,dmg:1.65,ai:'charger',sc:1.15,xp:4.6,prov:{b:'beast_f',t:[255, 150, 40],a:0.8,sc:1.1}},
+ invocador_brasas:{n:'Invocador de brasas',biomes:['riftD'],lv:[80,88],hp:1.0,spd:1,dmg:2.0,ai:'ranged',sc:1,xp:4.6,prov:{b:'darkelf_f',t:[255, 120, 60],a:0.65,sc:1}},
+ senor_nucleo:{n:'Señor del Núcleo',boss:'grD2',lv:[90,90],hp:18,spd:0.85,dmg:1.65,ai:'brute',sc:2.45,rad:150,cd:1.7,xp:250,prov:{b:'demon_m',t:[255, 110, 30],a:0.9,sc:2.3}},
+ guardian_titan:{n:'Guardián del Titán',biomes:['riftE'],lv:[90,98],hp:2.8,spd:0.8,dmg:1.75,ai:'brute',sc:1.4,rad:95,xp:4.8,prov:{b:'dwarf_m',t:[255, 215, 90],a:0.85,sc:1.35}},
+ serafin_caido:{n:'Serafín caído',biomes:['riftE'],lv:[90,98],hp:1.1,spd:1.05,dmg:2.05,ai:'ranged',sc:1.05,xp:4.8,prov:{b:'darkelf_f',t:[255, 235, 150],a:0.6,sc:1.05}},
+ bestia_primordial:{n:'Bestia primordial',biomes:['riftE'],lv:[90,98],hp:1.6,spd:1.1,dmg:1.75,ai:'charger',sc:1.25,xp:4.7,prov:{b:'beast_m',t:[255, 200, 70],a:0.75,sc:1.2}},
+ titan:{n:'El Titán',boss:'grE2',lv:[100,100],hp:20,spd:0.85,dmg:1.75,ai:'brute',sc:2.6,rad:160,cd:1.6,xp:260,prov:{b:'orc_m',t:[255, 225, 120],a:0.9,sc:2.5}},
  /* ---- jefes: uno por mazmorra con jefe ---- */
  carcelero:{n:'El Carcelero',boss:'clo2',lv:[14,14],hp:14,spd:.8,dmg:1.3,ai:'brute',sc:1.9,rad:120,cd:1.7,xp:60,prov:{b:'orc_m',t:[90,80,95],a:.6,sc:1.8}},
  titan_cristal:{n:'Titán de cristal',boss:'min2',lv:[13,13],hp:13,spd:.7,dmg:1.3,ai:'brute',sc:2,rad:125,cd:1.7,xp:70,prov:{b:'dwarf_m',t:[150,120,255],a:.85,sc:1.9}},
@@ -57,7 +78,7 @@ const MOBS={
 Object.keys(MOBS).forEach(id=>{const m=MOBS[id];m.id=id;m.reach=m.reach||(m.boss?150:112);m.rad=m.rad||66;m.cd=m.cd||1.8});
 const BOSS_OF={};Object.values(MOBS).forEach(m=>{if(m.boss)BOSS_OF[m.boss]=m.id});
 const ZONE_BIOME={'Pradera Nevada':'meadow','Lago del Pescador':'lake','Bosque Helado':'frost','Bosque Antiguo':'forest','Pantano Podrido':'swamp','Marismas Podridas':'swamp','Costa Rota':'coast','Glaciar Eterno':'ice','Cordillera del Norte':'mount','Cordillera Este':'mount','Montaña del Vigía':'mount','Mina de Cristal (entrada)':'mount','Desierto Dorado':'desert','Cordillera Ígnea':'fire','Tierras Quemadas':'fire'};
-const DUNGEON_BIOME={nid:'nest',tem:'temple',mor:'fort',clo:'sewer',min:'mine',gru:'frostcave',tum:'tomb',nau:'wreck',cri:'crypt',for:'forge'};
+const DUNGEON_BIOME={nid:'nest',tem:'temple',mor:'fort',clo:'sewer',min:'mine',gru:'frostcave',tum:'tomb',nau:'wreck',cri:'crypt',for:'forge',grA:'riftA',grB:'riftB',grC:'riftC',grD:'riftD',grE:'riftE'};
 function biomeOf(L,spw){
   const p=DUNGEON_BIOME[(L.id||'').slice(0,3)];if(p)return p;
   const tx=((spw.x0+spw.x1)/2)/TS,ty=((spw.y0+spw.y1)/2)/TS;
