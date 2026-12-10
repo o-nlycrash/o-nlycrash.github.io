@@ -9,7 +9,9 @@ const ONL=(function(){
     myRef=D.ref(r.db,'live/m_'+z+'/'+id);
     try{D.onDisconnect(myRef).remove()}catch(e){}
     unsub=D.onValue(D.ref(r.db,'live/m_'+z),snap=>{const v=snap.val()||{},now=performance.now(),mid=me();status='ok';
-      for(const k in v){if(k===mid)continue;const d=v[k];if(!d||typeof d.x!=='number'||(d.exp&&Date.now()>d.exp))continue;let p=peers.get(k);
+      for(const k in v){if(k===mid)continue;const d=v[k];if(!d||typeof d.x!=='number'||(d.exp&&Date.now()>d.exp))continue;
+        if(d.n===String(hero.name||'Jugador').slice(0,14)&&d.k===hero.race+'_'+hero.g&&(d.lv|0)===hero.lv){peers.delete(k);continue} /* mi propia sesión anterior (otro uid al entrar con Google): no mostrar */
+        let p=peers.get(k);
         if(!p){p={id:k,x:d.x,y:d.y,ph:0,seen:now,t:d.t};peers.set(k,p)}
         if(d.t!==p.t){p.t=d.t;p.seen=now;p.at=now}
         p.bx=d.x;p.by=d.y;p.vx=d.vx||0;p.vy=d.vy||0;p.tx=d.x;p.ty=d.y;p.dir=d.d||'s';p.mv=!!d.mv;p.n=d.n||'Jugador';p.k=d.k||'human_m';p.lk=d.lk;p.w=d.w|0;p.lv=d.lv|0;p.sk=d.sk|0;p.hp=typeof d.hp==='number'?d.hp:100;p.cs=Array.isArray(d.cs)?d.cs:null;p.exp=d.exp||0;ANIM.onRemote(p,d.an,Date.now()-(d.t||0))}

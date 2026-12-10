@@ -48,7 +48,7 @@ const PAL=[
 
 /* ---------- medición del cuerpo (por raza/género, una vez) ---------- */
 const bodyInfoCache={};
-const LEFTY=new Set(['beast_m','demon_m','orc_f','orc_m','undead_f']); /* cuerpos cuya vista lateral mira a la izquierda: se voltean para que todos miren a la derecha */
+const LEFTY=new Set(['beast_m','undead_f']); /* cuerpos cuya vista lateral mira a la izquierda: se voltean para que todos miren a la derecha */
 const _fs={};
 function flipSides(im,key){if(!LEFTY.has(key)||!im.naturalWidth)return im;if(_fs[key])return _fs[key];
   const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
