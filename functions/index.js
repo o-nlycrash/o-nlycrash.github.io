@@ -104,6 +104,10 @@ const PACKS = {
   nm_arcoiris: { coins: 0, cents: 599, name: "Nombre Arcoíris", item: "nm_arcoiris" },
   nm_galaxia: { coins: 0, cents: 699, name: "Nombre Galaxia", item: "nm_galaxia" },
   nm_corona: { coins: 0, cents: 999, name: "Nombre de Realeza", item: "nm_corona" },
+  // ===== Ciudad OnlyCrash 2 (juego nuevo, /juego/): solo cosméticos. n2 = se guarda en tienda2/{uid}, no necesita el perfil del juego viejo =====
+  n_pase: { coins: 0, cents: 499, name: "Pase Premium de temporada 1 (Ciudad OnlyCrash 2)", item: "n_pase", n2: true },
+  n_aura_vacio: { coins: 0, cents: 199, name: "Aura del Vacío (Ciudad OnlyCrash 2)", item: "n_aura_vacio", n2: true },
+  n_aura_brasa: { coins: 0, cents: 199, name: "Aura de brasas (Ciudad OnlyCrash 2)", item: "n_aura_brasa", n2: true },
 };
 const SITE = "https://o-nlycrash.github.io/";
 const MAX_COMPRAS_DIA = 3;          // protección para menores / compras por error
@@ -128,10 +132,18 @@ exports.crearPago = onCall(opts, async (req) => {
   const pack = PACKS[packId];
   if (!pack) throw new HttpsError("invalid-argument", "Paquete no válido.");
 
-  const player = await db.doc("players/" + uid).get();
-  if (!player.exists) throw new HttpsError("failed-precondition", "Primero crea tu personaje.");
-  const prem = player.data().prem || [];
-  const nick = String(player.data().name || "?").slice(0, 20); // apodo en el juego: sale en Stripe y en el panel de Compras
+  let prem, nick;
+  if (pack.n2) {
+    // juego nuevo: lo comprado vive en tienda2/{uid}; el apodo lo manda el juego (se limpia aquí)
+    const t = await db.doc("tienda2/" + uid).get();
+    prem = (t.exists && t.data().prem) || [];
+    nick = String((req.data && req.data.nick) || "?").replace(/[^\p{L}\p{N} _.-]/gu, "").slice(0, 20) || "?";
+  } else {
+    const player = await db.doc("players/" + uid).get();
+    if (!player.exists) throw new HttpsError("failed-precondition", "Primero crea tu personaje.");
+    prem = player.data().prem || [];
+    nick = String(player.data().name || "?").slice(0, 20); // apodo en el juego: sale en Stripe y en el panel de Compras
+  }
   if (pack.item && !pack.repeat && prem.includes(pack.item))
     throw new HttpsError("already-exists", "Ya tienes eso.");
   if (pack.lim !== undefined && Math.floor(Date.now() / 6048e5) % 4 !== pack.lim)
@@ -174,13 +186,13 @@ exports.crearPago = onCall(opts, async (req) => {
     client_reference_id: uid,
     metadata: { uid, nick, pack: packId },
     payment_intent_data: { metadata: { uid, nick, pack: packId } },
-    success_url: SITE + "?pago=ok",
-    cancel_url: SITE + "?pago=cancelado",
+    success_url: SITE + (pack.n2 ? "juego/" : "") + "?pago=ok",
+    cancel_url: SITE + (pack.n2 ? "juego/" : "") + "?pago=cancelado",
     expires_at: Math.floor(Date.now() / 1000) + 3600, // la página de pago dura 1 hora
   });
 
   await db.doc("payments/" + session.id).set({
-    uid, nick, name: shownName, pack: packId, coins: pack.coins, extraC, b1, cents: pack.cents, item: pack.item || null, items: pack.items || null, rep: !!pack.repeat, extra: pack.extra || null, muro: pack.muro || 0, status: "pending",
+    uid, nick, name: shownName, pack: packId, n2: !!pack.n2, coins: pack.coins, extraC, b1, cents: pack.cents, item: pack.item || null, items: pack.items || null, rep: !!pack.repeat, extra: pack.extra || null, muro: pack.muro || 0, status: "pending",
     created: FieldValue.serverTimestamp(),
   });
   return { url: session.url };
@@ -218,6 +230,11 @@ exports.revisarPagos = onCall(opts, async (req) => {
         if (uid !== CREADOR) {
           tx.set(db.doc("compradores/" + uid), { n: FieldValue.increment(1), c: FieldValue.increment((P.coins | 0) > 0 ? 1 : 0), t: FieldValue.serverTimestamp() }, { merge: true });
           if (typeof P.nick === "string" && P.nick) tx.set(db.doc("gracias/" + uid), { n: P.nick.slice(0, 14), t: FieldValue.serverTimestamp() });
+        }
+        if (P.n2) {
+          // juego nuevo: va a tienda2/{uid} (el perfil del juego viejo no se toca)
+          if (items.length) tx.set(db.doc("tienda2/" + uid), { prem: FieldValue.arrayUnion(...items), t: FieldValue.serverTimestamp() }, { merge: true });
+          return 0;
         }
         const upd = {};
         if (items.length) upd.prem = FieldValue.arrayUnion(...items);

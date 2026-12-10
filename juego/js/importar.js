@@ -4,7 +4,7 @@
 const IMP=(function(){
   const gv=(o,k,d)=>o&&o[k]!==undefined?o[k]:d;
   const CENT={tl_cel:299,pase1:499,pase1p:999,pase1s:499,apoyo:199,dragon:699,starter:199,casa_xl:599,taller:499,dlc_noche:799,dlc_noche_p:599,vip:499,tr_vip:0};
-  function calc(p){const rpg=p.rpg||{},lvl=Math.max(1,Math.min(60,rpg.lvl|0||1)),pr=p.prem&&typeof p.prem==='object'?p.prem:{},prem=Object.keys(pr).filter(k=>pr[k]);
+  function calc(p){const rpg=p.rpg||{},lvl=Math.max(1,Math.min(60,rpg.lvl|0||1)),pr=p.prem,prem=Array.isArray(pr)?pr.filter(k=>typeof k==='string').map(k=>k.replace(/_\d{10,}$/,'')):(pr&&typeof pr==='object'?Object.keys(pr).filter(k=>pr[k]):[]);
     const comp=prem.filter(k=>k.startsWith('cp_')).length,usd=prem.reduce((a,k)=>a+(CENT[k]||(k.startsWith('cp_')?999:0)),0)/100;
     const pay=prem.length>0||(+p.paid>0)||p.comprador===true,benef=prem.includes('apoyo')||p.benefactor===true||!!p.muro;
     const gold=Math.min(5000,lvl*80)+(pay?Math.min(6000,1000*prem.length+500*comp):0); // simbólico: el valor real de las compras se paga con cosméticos de Fundador (hero.valorCompras)

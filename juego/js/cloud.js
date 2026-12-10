@@ -6,7 +6,7 @@ window.CLOUD={user:null,ready:false,err:'',last:0,busy:false,_d:0,_cb:[],on(f){t
   async signIn(){throw new Error('nube no disponible')},async push(){return false},async pull(){return null},async signOut(){}};
 function fire(){CLOUD._cb.forEach(f=>{try{f(CLOUD.user)}catch(e){}})}
 try{
-  const [A,AU,FS,DB]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js'),import(B+'firebase-database.js')]);
+  const [A,AU,FS,DB,FN]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js'),import(B+'firebase-database.js'),import(B+'firebase-functions.js').catch(()=>null)]);
   const app=A.initializeApp(CFG,'tibia2'),auth=AU.getAuth(app),db=FS.getFirestore(app);
   CLOUD.ready=true;
   /* en línea: todos entran como invitados anónimos (si no hay sesión) para verse en tiempo real */
@@ -28,6 +28,9 @@ try{
     try{CLOUD.busy=true;await FS.setDoc(ref(),{d:json,t:Date.now(),n:(meta&&meta.n)||'',lv:(meta&&meta.lv)||1});CLOUD.last=Date.now();CLOUD._d=0;CLOUD.err='';return true}
     catch(e){CLOUD.err=(e&&e.code)||String(e);return false}finally{CLOUD.busy=false}};
   CLOUD.pull=async()=>{if(!auth.currentUser)return null;try{const s=await FS.getDoc(ref());CLOUD.err='';return s.exists()?s.data():null}catch(e){CLOUD.err=(e&&e.code)||String(e);return null}};
+  /* tienda (dinero real, Stripe Checkout): el servidor decide el precio; aquí solo se pide el pago y se leen las compras */
+  CLOUD.buy=async(pack,nick)=>{if(!CLOUD.user||!FN)throw new Error('sin sesión');const f=FN.httpsCallable(FN.getFunctions(app,'us-central1'),'crearPago');const r=await f({pack,nick});return r.data.url};
+  CLOUD.shopSync=async()=>{if(!CLOUD.user||!auth.currentUser)return null;try{if(FN){try{await FN.httpsCallable(FN.getFunctions(app,'us-central1'),'revisarPagos')()}catch(e){}}const s=await FS.getDoc(FS.doc(db,'tienda2',auth.currentUser.uid));return s.exists()?(s.data().prem||[]):[]}catch(e){return null}};
   /* perfil del juego anterior (colección players, solo lectura, del mismo usuario de Google) */
   CLOUD.oldProfile=async()=>{if(!CLOUD.user||!auth.currentUser)return null;try{const s=await FS.getDoc(FS.doc(db,'players',auth.currentUser.uid));return s.exists()?s.data():null}catch(e){CLOUD.err=(e&&e.code)||String(e);return null}};
   try{await AU.getRedirectResult(auth)}catch(e){}

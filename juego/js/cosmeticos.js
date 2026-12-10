@@ -4,8 +4,8 @@
    - Pase de temporada: puntos al matar monstruos (jefes valen más). Pista gratis (oro, pociones, cosméticos) y pista Premium (más cosméticos; los Fundadores con pase del juego anterior la tienen incluida). */
 const COS=(function(){
   const CAT={
-    aura_hielo:{k:'aura',n:'Aura de hielo',c:'#9fe3ff',gold:20000},aura_brasa:{k:'aura',n:'Aura de brasas',c:'#ff7a3a',gold:25000},
-    aura_neon:{k:'aura',n:'Aura de neón',c:'#ff4dd8',gold:0},aura_vacio:{k:'aura',n:'Aura del Vacío',c:'#9a6bff',gold:60000},aura_fundador:{k:'aura',n:'Aura de Fundador',c:'#ffd24a',gold:0},
+    aura_hielo:{k:'aura',n:'Aura de hielo',c:'#9fe3ff',gold:20000},aura_brasa:{k:'aura',n:'Aura de brasas',c:'#ff7a3a',gold:25000,real:'n_aura_brasa'},
+    aura_neon:{k:'aura',n:'Aura de neón',c:'#ff4dd8',gold:0},aura_vacio:{k:'aura',n:'Aura del Vacío',c:'#9a6bff',gold:60000,real:'n_aura_vacio'},aura_fundador:{k:'aura',n:'Aura de Fundador',c:'#ffd24a',gold:0},
     tr_nieve:{k:'trail',n:'Estela de nieve',c:'#ffffff',gold:12000},tr_dorado:{k:'trail',n:'Remolino dorado',c:'#ffd24a',gold:0},tr_neon:{k:'trail',n:'Estela de neón',c:'#ff4dd8',gold:0},tr_brasa:{k:'trail',n:'Estela de brasas',c:'#ff9a4a',gold:18000},
     t_fundador:{k:'title',n:'Fundador',gold:0},t_benef:{k:'title',n:'Benefactor',gold:0},t_invierno:{k:'title',n:'Cazador de Invierno',gold:0},t_neon:{k:'title',n:'Rey del Neón',gold:0}};
   const KIND={aura:'Auras',trail:'Estelas',title:'Títulos'};
@@ -41,6 +41,14 @@ const COS=(function(){
     if(r.gold){hero.gold+=r.gold;toast('🪙 +'+r.gold.toLocaleString('es'),1800)}
     if(r.items)for(const k in r.items)hero.items[k]=(hero.items[k]||0)+r.items[k];
     if(r.cos)give(r.cos);try{saveGame()}catch(e){}}
+  // ---- dinero real (Stripe) ----
+  const REAL={n_pase:{n:'Pase Premium de temporada 1',usd:'4.99'},n_aura_vacio:{n:'Aura del Vacío',usd:'1.99'},n_aura_brasa:{n:'Aura de brasas',usd:'1.99'}};
+  function applyShop(list){if(!Array.isArray(list))return;let n=0;list.forEach(k=>{if(k==='n_pase'&&!ps().prem){ps().prem=1;n++}else if(k==='n_aura_vacio'&&give('aura_vacio',1))n++;else if(k==='n_aura_brasa'&&give('aura_brasa',1))n++});if(n){toast('💎 Compra entregada. ¡Gracias por apoyar el juego!',4000);try{saveGame()}catch(e){}render()}}
+  async function sync(){if(!window.CLOUD||!CLOUD.user||!CLOUD.shopSync)return;applyShop(await CLOUD.shopSync())}
+  async function buyReal(k){const r=REAL[k];if(!r)return;if(!window.CLOUD||!CLOUD.user||!CLOUD.buy)return toast('Conecta tu cuenta de Google (☁) para comprar',2600);
+    if(!confirm(r.n+' — US$'+r.usd+'\n\nEs un objeto virtual del juego (cosmético, sin ventaja en combate), se paga una sola vez por Stripe y no se reembolsa por cambio de opinión. Si eres menor de edad, pide permiso a un adulto. Se abrirá la página de pago.\n\n¿Continuar?'))return;
+    try{const url=await CLOUD.buy(k,hero.name);if(url)location.href=url}catch(e){toast(e&&e.code==='functions/resource-exhausted'?e.message:e&&e.code==='functions/already-exists'?'Ya lo tienes':'No se pudo abrir el pago ('+((e&&e.code)||'error')+')',3500)}}
+  window.addEventListener('cloud-ready',()=>setTimeout(sync,2500));setTimeout(sync,6000);if(/[?&]pago=ok/.test(location.search))setTimeout(sync,3500),setTimeout(sync,12000);
   // ---- panel ----
   let panel=null,tab='cos';
   const rtxt=r=>!r?'':[r.gold?'🪙 '+r.gold.toLocaleString('es'):'',r.items?Object.keys(r.items).map(k=>(r.items[k]+'× '+(/^hp/.test(k)?'poción de vida':/^mp/.test(k)?'poción de maná':k)+' '+(k.match(/\d+/)||[''])[0])).join(', '):'',r.cos?'🎨 '+CAT[r.cos].n:''].filter(Boolean).join(' · ');
@@ -48,17 +56,17 @@ const COS=(function(){
     let h='<div style="display:flex;justify-content:space-between;align-items:center"><b>🎨 Cosméticos y Pase</b><button class="sb" data-a="x">✕</button></div><div style="display:flex;gap:6px;margin:6px 0"><button class="sb'+(tab==='cos'?' go':'')+'" data-a="t:cos">Cosméticos</button><button class="sb'+(tab==='pass'?' go':'')+'" data-a="t:pass">Pase</button></div>';
     if(tab==='cos'){h+='<div class="note">Solo adornos: no dan poder. Tus aura y título los ven los demás jugadores. 🪙 '+hero.gold.toLocaleString('es')+'</div>';
       for(const k in KIND){h+='<div style="margin-top:6px"><b>'+KIND[k]+'</b></div>';for(const id in CAT){const x=CAT[id];if(x.k!==k)continue;const own=has(id),on=c.on[k]===id;
-        h+='<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:2px 0"><span>'+(x.c?'<span style="color:'+x.c+'">●</span> ':'')+x.n+'</span>'+(own?'<button class="sb'+(on?' go':'')+'" data-a="e:'+id+'">'+(on?'Puesto':'Ponerme')+'</button>':(x.gold?'<button class="sb" data-a="b:'+id+'">🪙 '+x.gold.toLocaleString('es')+'</button>':'<span class="sub">Se gana en el pase/evento</span>'))+'</div>'}}}
-    else{const next=l>=20?'Completo':(p.pts%PTS)+' / '+PTS;h+='<div class="note"><b>'+SEASON+'</b><br>Nivel '+l+' / 20 · puntos al siguiente: '+next+'<br>Matar monstruos = 1 punto, jefes = 15.</div>'+(p.prem?'<div class="note">💎 Tienes el pase Premium</div>':'<div class="note">Pista Premium: más cosméticos. Aún no está a la venta (los Fundadores con pase del juego anterior la tienen).</div>');
+        h+='<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:2px 0"><span>'+(x.c?'<span style="color:'+x.c+'">●</span> ':'')+x.n+'</span>'+(own?'<button class="sb'+(on?' go':'')+'" data-a="e:'+id+'">'+(on?'Puesto':'Ponerme')+'</button>':(x.gold?'<button class="sb" data-a="b:'+id+'">🪙 '+x.gold.toLocaleString('es')+'</button>':'<span class="sub">Se gana en el pase/evento</span>')+(x.real?' <button class="sb go" data-a="r:'+x.real+'">💎 US$'+REAL[x.real].usd+'</button>':''))+'</div>'}}}
+    else{const next=l>=20?'Completo':(p.pts%PTS)+' / '+PTS;h+='<div class="note"><b>'+SEASON+'</b><br>Nivel '+l+' / 20 · puntos al siguiente: '+next+'<br>Matar monstruos = 1 punto, jefes = 15.</div>'+(p.prem?'<div class="note">💎 Tienes el pase Premium</div>':'<div class="note">Pista Premium: más cosméticos, solo adorno. <button class="sb go" data-a="r:n_pase">💎 Comprar · US$4.99</button><br><span class="sub">Los Fundadores con pase del juego anterior ya la tienen.</span></div>');
       h+='<div style="max-height:46vh;overflow:auto">';for(let i=1;i<=20;i++){const e=PASS[i-1];['f','p'].forEach(t=>{const r=e[t];if(!r)return;const done=p.done.includes(i+t),ok=l>=i&&(t==='f'||p.prem);
         h+='<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:2px 0;opacity:'+(l>=i?1:.55)+'"><span>Nv '+i+(t==='p'?' 💎':'')+': '+rtxt(r)+'</span>'+(done?'<span class="sub">✔</span>':'<button class="sb'+(ok?' go':'')+'" data-a="c:'+i+':'+t+'">'+(ok?'Reclamar':'🔒')+'</button>')+'</div>'})}h+='</div>'}
     panel.innerHTML=h}
   function open(){if(!panel){panel=document.createElement('div');panel.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:rgba(18,22,32,.96);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px;min-width:270px;max-width:88vw;max-height:84vh;overflow:auto;color:#fff;font-size:13px;display:none';document.body.appendChild(panel);
-      panel.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const [k,x,y]=a.dataset.a.split(':');if(k==='x')panel.style.display='none';else if(k==='t')tab=x;else if(k==='e')equip(x);else if(k==='b')buy(x);else if(k==='c')claim(+x,y);render()})}
+      panel.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const [k,x,y]=a.dataset.a.split(':');if(k==='x')panel.style.display='none';else if(k==='t')tab=x;else if(k==='e')equip(x);else if(k==='b')buy(x);else if(k==='c')claim(+x,y);else if(k==='r')buyReal(x);render()})}
     panel.style.display=panel.style.display==='block'?'none':'block';render()}
   // engancha: puntos al matar y estela
   (function(){const o=window.killMob;if(typeof o==='function')window.killMob=function(b){const r=o.apply(this,arguments);try{pts(MOBS[b.mob]&&MOBS[b.mob].boss?15:1)}catch(e){}return r}})();
   setInterval(()=>{try{tick()}catch(e){}},60);
   const sp=document.getElementById('pSet');if(sp){const h=document.createElement('div');h.innerHTML='<button id="sCos" style="padding:9px;font-size:13px;width:100%;margin-top:6px">🎨 Cosméticos y Pase de temporada</button>';sp.appendChild(h);h.querySelector('#sCos').onclick=()=>{showPanel('#pSet',false);open()}}
-  return{CAT,give,equip,buy,pts,open,claim,aura,pack,nameExtra,titleOf,has,lvl,get state(){return{cos:st(),pass:ps()}},grantFounder(benef,pass){give('t_fundador',1);give('aura_fundador',1);give('tr_dorado',1);if(benef)give('t_benef',1);if(pass){ps().prem=1}}}
+  return{sync,applyShop,CAT,give,equip,buy,pts,open,claim,aura,pack,nameExtra,titleOf,has,lvl,get state(){return{cos:st(),pass:ps()}},grantFounder(benef,pass){give('t_fundador',1);give('aura_fundador',1);give('tr_dorado',1);if(benef)give('t_benef',1);if(pass){ps().prem=1}}}
 })();
