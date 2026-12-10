@@ -740,7 +740,7 @@ function drawBigMap(){const c=$('#bigmap'),x=c.getContext('2d'),L=LV,m=miniOf(L)
 let last=performance.now();
 let emaDt=.016,adT=0,goodT=0;
 function adapt(raw,dt){emaDt+=(Math.min(.1,raw)-emaDt)*.08;adT+=dt;
-  if(adT>1.2){adT=0;if(emaDt>.028&&resScale>.9){resScale=Math.max(.9,resScale-.1);resize();goodT=0}
+  if(adT>1.2){adT=0;if(emaDt>.028&&resScale>.55){resScale=Math.max(.55,resScale-.1);resize();goodT=0}
     else if(emaDt<.0185){goodT+=1.2;if(goodT>8&&resScale<1){resScale=Math.min(1,resScale+.1);resize();goodT=0}}else goodT=0}}
 function loop(now){if(window.__simPause){last=now;requestAnimationFrame(loop);return}
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;adapt(raw,dt);update(dt);flakeStep(dt);render();miniT+=dt;if(miniT>(IS_TOUCH?.4:.12)){miniT=0;drawMini()}requestAnimationFrame(loop)}
