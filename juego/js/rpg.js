@@ -49,7 +49,7 @@ const ITEM=id=>MATS[id]||POTS[id];
 const IMG_CACHE={};
 function IMG(src){let i=IMG_CACHE[src];if(!i){i=IMG_CACHE[src]=new Image();i.src=src}return i}
 const SLOT_ES={head:'casco',chest:'armadura',legs:'piernas',boots:'botas',weapon:'arma',shield:'escudo',ring:'anillo',amulet:'amuleto'};
-const gearSrc=(slot,t)=>{if(t<0)return '';const v=VIS(t);return (v===0&&(slot==='shield'||slot==='amulet'))?'':'img/gear/'+v+'_'+SLOT_ES[slot]+'.png'};
+const gearSrc=(slot,t,race)=>{if(t<0)return '';const v=VIS(t);if(slot==='weapon'){const ty=wType(race||hero.race);if(ty!=='sword')return weaponArt(v,ty)}return (v===0&&(slot==='shield'||slot==='amulet'))?'':'img/gear/'+v+'_'+SLOT_ES[slot]+'.png'};
 const imgTag=(src,px,alt)=>'<img src="'+src+'" width="'+px+'" height="'+px+'" alt="'+(alt||'')+'" style="vertical-align:middle;object-fit:contain">';
 const MOB_ART={lobo_nieve:'lobo',rata_gigante:'rata',trasgo:'goblin',arana_bosque:'arana',esqueleto:'esqueleto',golem_hielo:'golem',golem_cristal:'golem',yeti:'troll',troll:'troll',elemental_lava:'elemental',gargola:'demonio',diablillo:'demonio',carcelero:'orco',titan_cristal:'golem',rey_hielo:'troll',rey_lich:'caballero',cultista:'caballero'};
 const NPC_ART={'Mirela · Alquimista':'pociones','Tesorero Aldric':'banquero','Brokk · Herrero':'herrero','Garrus · Guardia':'guardia','Gruk · Guardia':'guardia','Lyra · Guardiana':'pociones','Khet · Mercader':'mercader'};

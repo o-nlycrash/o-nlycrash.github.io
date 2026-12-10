@@ -12,7 +12,8 @@ const BODY_SRC=key=>'a/chars2/'+key+'_novato.webp';
 /* opciones de cada ranura (la 0 siempre es "nada") */
 function eqOptions(slot){
   const i=EQ_IDX[slot];
-  if(slot==='weapon'||slot==='ring')return [{n:'—',t:-1}].concat(SETS.map((s,k)=>({n:s.pcs[i],t:k})));
+  if(slot==='weapon')return [{n:'—',t:-1}].concat(SETS.map((s,k)=>({get n(){return wpnName(k)},t:k})));
+  if(slot==='ring')return [{n:'—',t:-1}].concat(SETS.map((s,k)=>({n:s.pcs[i],t:k})));
   return [{n:'—',t:-1}].concat(SETS.slice(1).map((s,k)=>({n:s.pcs[i],t:k+1})));
 }
 const EQ_OPTS={};
@@ -198,6 +199,40 @@ function drawCape(g,fx,fi,tier,view){
   if(body){const m=fi.cx;R(g,m-PXs,y0+PXs*4,PXs*2,PXs*2,pal.l);R(g,m-PXs/2,y0+PXs*3,PXs,PXs,pal.l);R(g,m-PXs/2,y0+PXs*6,PXs,PXs,pal.l)}
   g.restore()}
 
+
+/* ---------- armas por raza (mismo ataque, distinto tipo): se dibujan por código en la paleta del set ---------- */
+const WTYPE={human:'sword',elf:'bow',darkelf:'dagger',dwarf:'hammer',beast:'claw',orc:'axe',undead:'scythe',demon:'staff'};
+const WNOUN={bow:'Arco',dagger:'Dagas',hammer:'Martillo',claw:'Garras',axe:'Hacha',scythe:'Guadaña',staff:'Bastón'};
+const WHT={bow:[34,50,34,8],dagger:[48,84,48,10],hammer:[48,80,48,6],claw:[48,78,48,8],axe:[48,80,48,6],scythe:[48,76,48,4],staff:[48,76,48,6]};
+let CUR_WRACE='human';
+const wType=race=>WTYPE[race]||'sword';
+function wpnName(t,race){race=race||(typeof hero!=='undefined'&&hero&&hero.race)||'human';const ty=wType(race),s=SETS[t];if(!s)return '';
+  if(ty==='sword')return s.pcs[4];return WNOUN[ty]+' '+(t===0?'de novato':s.pcs[3].replace(/^Botas /,''))}
+const _wArt={};
+function weaponArt(vis,ty){const k=ty+'|'+vis;if(_wArt[k])return _wArt[k];
+  const p=PAL[vis]||PAL[1],W=96,S=document.createElement('canvas');S.width=S.height=W;const g=S.getContext('2d');
+  const wood='#7a5230',woodD='#4a3018',r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x*4,y*4,w*4,h*4)};
+  const shaft=(y0,y1)=>{r(11,y0,2,y1-y0,wood);r(12,y0,1,y1-y0,woodD)};
+  if(ty==='axe'){shaft(5,23);r(11,23,2,1,p.d);
+    const w=[3,5,6,7,7,6,5,4,3];w.forEach((ww,i)=>{r(13,3+i,ww,1,i<2?p.l:p.b);r(13+ww-1,3+i,1,1,p.l);if(i>5)r(13,3+i,ww-1,1,p.d)});
+    r(8,5,3,1,p.d);r(9,6,2,1,p.d);r(8,4,1,1,p.l);r(10,10,4,1,p.d)}
+  else if(ty==='hammer'){shaft(8,23);r(11,23,2,1,p.d);r(5,3,14,7,p.b);r(5,3,14,1,p.l);r(5,9,14,1,p.d);r(5,3,2,7,p.d);r(17,3,2,7,p.d);r(10,3,4,7,p.d);r(11,3,2,7,p.l);r(11,1,2,2,p.l)}
+  else if(ty==='dagger'){for(const dx of[7,14]){r(dx,4,2,10,p.b);r(dx,4,1,10,p.l);r(dx,3,1,1,p.l);r(dx-1,14,4,1,p.d);r(dx,15,2,5,wood);r(dx+1,15,1,5,woodD);r(dx,20,2,1,p.d)}}
+  else if(ty==='claw'){r(7,14,10,6,p.d);r(7,14,10,1,p.l);r(8,20,8,2,p.b);r(7,17,10,1,p.k);
+    for(const x of[8,11,14]){const d=x<11?1:x>11?-1:0;for(let i=0;i<11;i++){const cx=x+Math.round(i*i/40*d);r(cx,13-i,1,1,i>8?p.l:p.b);if(i<9)r(cx+1,13-i,1,1,p.d)}}}
+  else if(ty==='bow'){
+    for(let y=2;y<=22;y++){const t=(y-2)/20,x=Math.round(14-6*Math.sin(Math.PI*t));r(x,y,2,1,y<8?p.l:y>16?p.d:p.b);r(x+2,y,1,1,woodD)}
+    r(7,10,3,4,wood);r(7,10,1,4,woodD);r(14,2,1,21,'#e8e8e8');r(14,2,2,1,p.l);r(14,22,2,1,p.d)}
+  else if(ty==='scythe'){shaft(4,23);r(11,23,2,1,p.d);r(10,3,4,2,p.d);
+    for(let i=0;i<10;i++){const y=2+Math.round(i*i/12),th=i>7?1:2;r(13+i,y,1,th,p.b);r(13+i,y,1,1,p.l);if(i>5)r(13+i,y+th-1,1,1,p.d)}}
+  else if(ty==='staff'){shaft(8,23);r(11,23,2,1,p.d);r(9,4,1,5,p.d);r(14,4,1,5,p.d);r(10,8,4,1,p.d);
+    r(10,3,4,4,p.l);r(11,2,2,1,p.l);r(11,7,2,1,p.l);r(11,4,2,2,'#ffffff')}
+  else return '';
+  const sil=document.createElement('canvas');sil.width=sil.height=W;const sg=sil.getContext('2d');sg.drawImage(S,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle=p.k;sg.fillRect(0,0,W,W);
+  const O=document.createElement('canvas');O.width=O.height=W;const o=O.getContext('2d');o.imageSmoothingEnabled=false;
+  for(const[dx,dy]of[[-4,0],[4,0],[0,-4],[0,4],[-4,-4],[4,4],[4,-4],[-4,4]])o.drawImage(sil,dx,dy);
+  o.drawImage(S,0,0);return _wArt[k]=O.toDataURL()}
+
 /* armas y escudos (piezas sueltas con anclaje en la mano) */
 let WPIV=null;
 function drawWeapon(g,fx,fi,tier,view,over){
@@ -205,12 +240,12 @@ function drawWeapon(g,fx,fi,tier,view,over){
   const pal=(PAL[tier]||PAL[1]),H=fi.H,top=fi.top;
   g.save();g.translate(fx,0);
   let hx,hy,dx,dy;
-  const wsrc=gearSrc('weapon',tierR),wim=wsrc?IMG(wsrc):null;
+  const wsrc=gearSrc('weapon',tierR,CUR_WRACE),wim=wsrc?IMG(wsrc):null,WTY=wType(CUR_WRACE);
   if(wim&&wim.complete&&wim.naturalWidth){ /* arma con el mismo arte del icono, rotada y sujeta en la mano */
-    const HT=[[72,30,8,92],[48,70,48,4],[22,76,76,10],[14,80,62,14],[12,83,81,12],[12,83,81,12],[16,83,77,12],[16,83,77,12],[16,83,77,12],[17,82,81,13]][tier]||[16,83,77,12];
+    const HT=WTY!=='sword'?WHT[WTY]:[[72,30,8,92],[48,70,48,4],[22,76,76,10],[14,80,62,14],[12,83,81,12],[12,83,81,12],[16,83,77,12],[16,83,77,12],[16,83,77,12],[17,82,81,13]][tier]||[16,83,77,12];
     if(view==='f'){hx=fi.tr+PXs*1.2;hy=top+H*.64}else if(view==='b'){hx=fi.tl-PXs*1.2;hy=top+H*.64}else{hx=fi.cx+fi.tw*.32;hy=top+H*.62}
     if(fi.hand){hx=fi.hand[0];hy=fi.hand[1]}
-    const vx=HT[2]-HT[0],vy=HT[3]-HT[1],L=([H*.34,H*.46,H*.5,H*.44][tier]||H*.46),k=L/Math.hypot(vx,vy);
+    const vx=HT[2]-HT[0],vy=HT[3]-HT[1],L=([H*.34,H*.46,H*.5,H*.44][tier]||H*.46),k=L/Math.hypot(vx,vy)*(WTY!=='sword'?({bow:.62,claw:.78,dagger:.9,staff:.95})[WTY]||1:1);
     const lean=view==='f'?.28:view==='b'?-.28:.55,rot=(-Math.PI/2+lean)-Math.atan2(vy,vx);
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     WPIV=[hx,hy];
@@ -318,7 +353,7 @@ function handInfo(key,info,W,Hh){
 const compCache=new Map();
 function composeStrip(key,eq,look,mode){mode=mode||0; /* 0 normal · 1 cuerpo sin arma · 2 solo el arma (para animar el ataque) */
   const aT=['head','chest','legs','boots'].map(sl=>{const t=eqTier(eq,sl);return t>=1?VIS(t):-1});
-  const sig=key+'|o2|w'+eq.weapon+'|a'+aT.join(',')+'|'+lookSig(look)+(mode?'|m'+mode:'');
+  const sig=key+'|o3|w'+eq.weapon+'|a'+aT.join(',')+'|'+lookSig(look)+(mode?'|m'+mode:'');
   let c=compCache.get(sig);if(c)return c;
   let im=IMG(BODY_SRC(key));if(!ok(im))return null;im=flipSides(im,key);
   const info=bodyInfo(key,im),W=im.naturalWidth,Hh=im.naturalHeight;
@@ -327,7 +362,7 @@ function composeStrip(key,eq,look,mode){mode=mode||0; /* 0 normal · 1 cuerpo si
   const armP=i=>aT[i]>=1?(PAL[aT[i]]||PAL[1]):null,ov=[null,null,null,armP(1)&&lookPal(armP(1).b),armP(2)&&lookPal(armP(2).b),armP(3)&&lookPal(armP(3).b)];
   if(mode!==2){const hasA=aT[1]>=1||aT[2]>=1||aT[3]>=1;if((hasA||!lookIsDef(look))&&applyLook(g,W,Hh,info,key,look||defLook(),hasA?ov:null)===false&&!lookIsDef(look))return null}
   const tH=aT[0],tC=-1,tL=-1,tB=-1,tS=-1,tW=eqTier(eq,'weapon');
-  {const ws=tW>=0?gearSrc('weapon',tW):'';if(ws&&!IMG(ws).complete)return null}
+  {CUR_WRACE=key.split('_')[0];const ws=tW>=0?gearSrc('weapon',tW,CUR_WRACE):'';if(ws&&!IMG(ws).complete)return null}
   const HND=tW>=0&&mode!==1?handInfo(key,info,W,Hh):0;if(tW>=0&&mode!==1&&HND===null)return null;
   const BAND={chest:[.40,.62],legs:[.60,.82],boots:[.82,1.02]};
   if(tC>=1||tL>=1||tB>=1){ /* 1) mapa de color por pieza */
