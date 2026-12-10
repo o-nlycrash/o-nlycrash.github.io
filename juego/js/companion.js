@@ -1,0 +1,39 @@
+// Compañeros de combate: se consiguen por misión, siguen al héroe y atacan a su objetivo.
+const COMPANIONS={
+ lobo_cachorro:{n:'Cachorro de lobo',mob:'lobo_nieve',sc:.62,atk:.20,cd:1.5,rng:210,col:'#e8f4ff',txt:'muerde a tu objetivo'},
+ diablillo_fiel:{n:'Diablillo fiel',mob:'diablillo',sc:.75,atk:.30,cd:1.3,rng:300,col:'#ff8a2a',txt:'lanza llamas a distancia'},
+ sombra_vacio:{n:'Sombra del Vacío',mob:'acechador_vacio',sc:.8,atk:.38,cd:1.1,rng:260,col:'#b06cff',txt:'desgarra con zarpas de sombra'}
+};
+const CP=(()=>{
+  const s={x:0,y:0,dir:'s',ph:0,mv:false,cd:1,lvl:''};
+  const on=()=>!!(hero.comp&&COMPANIONS[hero.comp]&&!hero.mount&&typeof LV!=='undefined');
+  function sync(){const b=document.getElementById('bCp');if(!b)return;b.style.display=(hero.comps&&hero.comps.length)?'':'none';b.style.opacity=hero.comp?1:.45;b.title=hero.comp?'Compañero: '+COMPANIONS[hero.comp].n+' (toca para guardarlo)':'Llamar compañero'}
+  function place(){s.x=hero.x-30;s.y=hero.y+14;s.lvl=LV.id}
+  function give(id){if(!COMPANIONS[id])return;hero.comps=hero.comps||[];if(!hero.comps.includes(id))hero.comps.push(id);hero.comp=id;place();sync();toast('🐾 ¡Nuevo compañero: '+COMPANIONS[id].n+'! '+COMPANIONS[id].txt+'. Botón 🐾 para llamarlo o guardarlo',6000)}
+  function toggle(){if(!hero.comps||!hero.comps.length)return;if(hero.comp){hero.comp=null}else{const i=Math.max(0,hero.comps.indexOf(hero._lastComp||''));hero.comp=hero.comps[i];hero._lastComp=hero.comp;place()}sync()}
+  function cycle(){const L=hero.comps||[];if(!L.length)return;const i=hero.comp?L.indexOf(hero.comp):-1;if(i+1>=L.length){hero.comp=null;toast('🐾 Compañero guardado',1000)}else{hero.comp=L[i+1];hero._lastComp=hero.comp;place();toast('🐾 '+COMPANIONS[hero.comp].n,1200)}sync()}
+  function step(dt){
+    if(!on())return;const C=COMPANIONS[hero.comp];
+    if(s.lvl!==LV.id||Math.hypot(s.x-hero.x,s.y-hero.y)>520)place();
+    // seguir a una distancia corta, detrás del héroe
+    let tx=hero.x-(hero.dir==='e'?-34:hero.dir==='w'?34:0)-24,ty=hero.y+(hero.dir==='n'?30:hero.dir==='s'?-4:16);
+    const t=hero.target&&wild.includes(hero.target)&&hero.target.lvl===LV.id&&hero.target.mob?hero.target:null;
+    if(t&&Math.hypot(t.x-s.x,t.y-s.y)<C.rng+120){const a=Math.atan2(t.y-s.y,t.x-s.x),d=C.rng>250?C.rng*.7:60;tx=t.x-Math.cos(a)*d;ty=t.y-Math.sin(a)*d}
+    const dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy);s.mv=d>10;
+    if(s.mv){const sp=Math.min(260,60+d*3.2)*dt,nx=s.x+dx/d*sp,ny=s.y+dy/d*sp;if(!blocked(LV,nx,s.y,14))s.x=nx;if(!blocked(LV,s.x,ny,14))s.y=ny;s.ph+=dt*(d>90?2.2:1.4);s.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'e':'w'):(dy>0?'s':'n')}
+    s.cd-=dt;
+    if(s.cd<=0&&t&&t.hp>0&&Math.hypot(t.x-s.x,t.y-s.y)<C.rng){
+      s.cd=C.cd;const dmg=Math.max(1,Math.round(dmgBase()*C.atk));t.hp-=dmg;t.flash=.15;t.aggro=1;
+      floaters.push({x:t.x,y:t.y-60,t:0,txt:'-'+dmg,c:C.col,big:0,sx:rnd(-14,14)});VFX.burst(t.x,t.y-30,C.col,.7);
+      if(C.rng>250)VFX.slash(s.x,s.y-20,Math.atan2(t.y-s.y,t.x-s.x),C.col,{v:0,r:40});
+      if(t.hp<=0)killMob(t)}
+  }
+  function draw(){const C=COMPANIONS[hero.comp],M=MOBS[C.mob],st=mobStrip(C.mob);if(!st)return;
+    const s2=.56*(st.real?M.sc:M.prov.sc)*C.sc,w=132*s2,h=160*s2,so=stepOf(s.dir,s.ph,s.mv),fr=FR[s.dir]+so.f,bob=s.mv?Math.abs(Math.sin(s.ph*Math.PI))*2:Math.sin(T0*2)*.8;
+    shadowE(ctx,s.x,s.y+1,26*s2*1.4,8*s2*1.2,.28);ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    if(s.dir==='w'||so.m){ctx.translate(s.x,0);ctx.scale(-1,1);ctx.drawImage(st.im,fr*132,0,132,160,-w/2,s.y-bob-h,w,h)}else ctx.drawImage(st.im,fr*132,0,132,160,s.x-w/2,s.y-bob-h,w,h);ctx.restore()}
+  // engancha al bucle sin tocar update()
+  const _u=update;update=function(dt){_u(dt);try{step(dt*(VFX.scale?VFX.scale():1))}catch(e){}};
+  const iv=setInterval(()=>{const b=document.getElementById('bCp');if(b&&!b._cp){b._cp=1;b.onclick=cycle;b.oncontextmenu=e=>{e.preventDefault();toggle()}}sync()},700);
+  return{s,on,give,toggle,draw,sync};
+})();
