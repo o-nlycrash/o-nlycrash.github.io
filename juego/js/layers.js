@@ -43,7 +43,13 @@ const PAL=[
  {b:'#b9a07a',d:'#7a6648',l:'#e2cfa8',k:'#3a2d1c'},
  {b:'#a7b3c4',d:'#6d7a8c',l:'#dfe9f6',k:'#3a4251'},
  {b:'#8d4be0',d:'#4d2490',l:'#cf9fff',k:'#26104a'},
- {b:'#ef7a1c',d:'#a03f0a',l:'#ffc65c',k:'#5a1d05'}
+ {b:'#ef7a1c',d:'#a03f0a',l:'#ffc65c',k:'#5a1d05'},
+ {b:'#a9774a',d:'#6e4524',l:'#d9a874',k:'#2e1c0e'}, /* 4 cuero */
+ {b:'#c98a4a',d:'#8a5424',l:'#f0c27c',k:'#3d2108'}, /* 5 bronce */
+ {b:'#7b8794',d:'#4a5360',l:'#c5cfdb',k:'#262c36'}, /* 6 hierro */
+ {b:'#5f86c8',d:'#34528a',l:'#bcd4f6',k:'#16254a'}, /* 7 acero */
+ {b:'#7a42c9',d:'#3f1f78',l:'#c394ff',k:'#1e0c40'}, /* 8 vacío */
+ {b:'#8a2330',d:'#4a0f18',l:'#e0505e',k:'#1a0508'}  /* 9 sombra */
 ];
 
 /* ---------- medición del cuerpo (por raza/género, una vez) ---------- */
@@ -133,9 +139,9 @@ function drawWeapon(g,fx,fi,tier,view,over){
   let hx,hy,dx,dy;
   const wsrc=gearSrc('weapon',tierR),wim=wsrc?IMG(wsrc):null;
   if(wim&&wim.complete&&wim.naturalWidth){ /* arma con el mismo arte del icono, rotada y sujeta en la mano */
-    const HT=[[72,30,8,92],[48,70,48,4],[22,76,76,10],[14,80,62,14]][tier];
+    const HT=[[72,30,8,92],[48,70,48,4],[22,76,76,10],[14,80,62,14],[12,83,81,12],[12,83,81,12],[16,83,77,12],[16,83,77,12],[16,83,77,12],[17,82,81,13]][tier]||[16,83,77,12];
     if(view==='f'){hx=fi.tr+PXs*1.2;hy=top+H*.64}else if(view==='b'){hx=fi.tl-PXs*1.2;hy=top+H*.64}else{hx=fi.cx+fi.tw*.32;hy=top+H*.62}
-    const vx=HT[2]-HT[0],vy=HT[3]-HT[1],L=[H*.34,H*.46,H*.5,H*.44][tier],k=L/Math.hypot(vx,vy);
+    const vx=HT[2]-HT[0],vy=HT[3]-HT[1],L=([H*.34,H*.46,H*.5,H*.44][tier]||H*.46),k=L/Math.hypot(vx,vy);
     const lean=view==='f'?.28:view==='b'?-.28:.55,rot=(-Math.PI/2+lean)-Math.atan2(vy,vx);
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     WPIV=[hx,hy];
@@ -145,7 +151,7 @@ function drawWeapon(g,fx,fi,tier,view,over){
   else if(view==='b'){hx=fi.tl-PXs*2;hy=top+H*.62;dx=-PXs*1.5;dy=-1}
   else{hx=fi.cx+fi.tw*.35;hy=top+H*.6;dx=PXs*3.2;dy=-2}
   WPIV=[hx,hy];
-  const len=[H*.26,H*.5,H*.58,H*.6][tier];
+  const len=[H*.26,H*.5,H*.58,H*.6][tier]||H*.5;
   const ex=hx+dx*(len/PXs)*.22*(view==='s'?1.4:1),ey=hy-len*(view==='s'?.78:1);
   if(tier===3){ /* hacha */
     LN(g,hx,hy+PXs*2,ex,ey,PXs,'#5a3a1c');R(g,hx,hy+PXs*2,PXs,PXs,pal.k);
