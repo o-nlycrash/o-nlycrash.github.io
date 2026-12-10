@@ -11,21 +11,25 @@ const ONL=(function(){
     unsub=D.onValue(D.ref(r.db,'live/m_'+z),snap=>{const v=snap.val()||{},now=performance.now(),mid=me();status='ok';
       for(const k in v){if(k===mid)continue;const d=v[k];if(!d||typeof d.x!=='number')continue;let p=peers.get(k);
         if(!p){p={id:k,x:d.x,y:d.y,ph:0,seen:now,t:d.t};peers.set(k,p)}
-        if(d.t!==p.t){p.t=d.t;p.seen=now}
-        p.tx=d.x;p.ty=d.y;p.dir=d.d||'s';p.mv=!!d.mv;p.n=d.n||'Jugador';p.k=d.k||'human_m';p.lk=d.lk;p.w=d.w|0;p.lv=d.lv|0}
+        if(d.t!==p.t){p.t=d.t;p.seen=now;p.at=now}
+        p.bx=d.x;p.by=d.y;p.vx=d.vx||0;p.vy=d.vy||0;p.tx=d.x;p.ty=d.y;p.dir=d.d||'s';p.mv=!!d.mv;p.n=d.n||'Jugador';p.k=d.k||'human_m';p.lk=d.lk;p.w=d.w|0;p.lv=d.lv|0}
       for(const k of [...peers.keys()])if(!(k in v)||k===mid)peers.delete(k)},e=>{status='err:'+((e&&e.code)||e)})}
-  function send(now){if(!myRef||now-lastSend<250)return;
-    const x=Math.round(hero.x),y=Math.round(hero.y),mv=hero.moving?1:0,sig=x+','+y+','+hero.dir+','+mv;
+  let px=null,py=null,pt=0;
+  function send(now){if(!myRef||now-lastSend<100)return;
+    const x=Math.round(hero.x),y=Math.round(hero.y),mv=hero.moving?1:0;
+    let vx=0,vy=0;if(px!==null&&now>pt){vx=Math.round((hero.x-px)/((now-pt)/1000));vy=Math.round((hero.y-py)/((now-pt)/1000))}px=hero.x;py=hero.y;pt=now;
+    if(Math.abs(vx)>400)vx=0;if(Math.abs(vy)>400)vy=0;
+    const sig=x+','+y+','+hero.dir+','+mv;
     if(sig===lastSig&&now-lastSend<2500)return;lastSig=sig;lastSend=now;
     const l=hero.look||{};
-    rt().DB.set(myRef,{n:String(hero.name||'Jugador').slice(0,14),x,y,d:hero.dir,mv,k:hero.race+'_'+hero.g,lk:[l.skin|0,l.hair===undefined?-1:l.hair,l.top===undefined?-1:l.top,l.legs===undefined?-1:l.legs,l.boots===undefined?-1:l.boots],w:hero.eq.weapon|0,lv:hero.lv,t:Date.now()}).catch(e=>{status='err:'+((e&&e.code)||e)})}
+    rt().DB.set(myRef,{n:String(hero.name||'Jugador').slice(0,14),x,y,vx,vy,d:hero.dir,mv,k:hero.race+'_'+hero.g,lk:[l.skin|0,l.hair===undefined?-1:l.hair,l.top===undefined?-1:l.top,l.legs===undefined?-1:l.legs,l.boots===undefined?-1:l.boots],w:hero.eq.weapon|0,lv:hero.lv,t:Date.now()}).catch(e=>{status='err:'+((e&&e.code)||e)})}
   let toldErr=0,known=new Set();
   function tick(dt){const now=performance.now();
     if(!toldErr&&status.startsWith('err')){toldErr=1;toast('🌐 En línea: no pude conectar ('+status.slice(4)+')',3500)}
     if(!toldErr&&window.CLOUD&&CLOUD.rtErr&&!rt()){toldErr=1;toast('🌐 En línea: sin sesión de invitado ('+CLOUD.rtErr+')',3500)}
     if(rt()&&me()&&(!zone||zone!==LV.id)&&now-lastChk>400){lastChk=now;join(LV.id)}
     if(!zone)return;send(now);
-    for(const p of peers.values()){const k=Math.min(1,dt*9);if(Math.hypot(p.tx-p.x,p.ty-p.y)>600){p.x=p.tx;p.y=p.ty}else{p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}
+    for(const p of peers.values()){if(p.at!==undefined&&p.mv){const a=Math.min(.35,(now-p.at)/1000);p.tx=p.bx+p.vx*a;p.ty=p.by+p.vy*a}const k=Math.min(1,dt*16);if(Math.hypot(p.tx-p.x,p.ty-p.y)>600){p.x=p.tx;p.y=p.ty}else{p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}
       const mv=Math.hypot(p.tx-p.x,p.ty-p.y)>3||p.mv;p.mvNow=mv;if(mv)p.ph+=dt*6.2;if(!known.has(p.id)){known.add(p.id);toast('👥 '+p.n+' está aquí',1600)}}}
   const list=()=>{const now=performance.now();return [...peers.values()].filter(p=>now-p.seen<9000)};
   function draw(p){const R=RACES.find(r=>r.id===(p.k||'').split('_')[0])||RACES[0],look=p.lk?{skin:p.lk[0],hair:p.lk[1],top:p.lk[2],legs:p.lk[3],boots:p.lk[4]}:defLook();
