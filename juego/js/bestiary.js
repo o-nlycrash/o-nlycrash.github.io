@@ -76,9 +76,42 @@ const MOBS={
  senor_magma:{n:'Señor del Magma',boss:'for2',lv:[34,34],hp:15,spd:.75,dmg:1.3,ai:'brute',sc:2.1,rad:135,cd:1.8,xp:180,prov:{b:'demon_m',t:[255,100,30],a:.9,sc:2}}
 };
 Object.keys(MOBS).forEach(id=>{const m=MOBS[id];m.id=id;m.reach=m.reach||(m.boss?150:112);m.rad=m.rad||66;m.cd=m.cd||1.8});
+
+/* ---- Abismo Eterno: 20 reinos de 2 pisos (Nv 100-300), generados con esta tabla. Cada reino: 3 monstruos + 1 jefe ---- */
+const ABISMO=[
+ ['Páramo de Ceniza Eterna','ASH','crypt',['Errante de ceniza','Coloso calcinado','Hechicero cenizo'],'Rey Ceniciento'],
+ ['Arboleda Marchita','DIRT','crypt',['Ent marchito','Lobo de savia negra','Dríade corrupta'],'Madre Raíz'],
+ ['Desierto de Cristal','SAND','crypt',['Escarabajo de cristal','Gólem de sal','Hechicera de espejismos'],'Faraón de Vidrio'],
+ ['Catacumbas Sumergidas','BRICK','crypt',['Ahogado ancestral','Mastín abisal','Sacerdote anegado'],'Kraken Cadavérico'],
+ ['Cumbres de la Tormenta','GRAVEL','mine',['Gigante de rayos','Grifo tormentoso','Chamán del trueno'],'Señor de la Tormenta'],
+ ['Ciudad de Espejos','BRICK','crypt',['Guardián de azogue','Reflejo hambriento','Ilusionista roto'],'El Gran Reflejo'],
+ ['Selva de Ónix','DIRT','crypt',['Coloso de ónix','Pantera de obsidiana','Cazador de sombras verdes'],'Reina Pantera'],
+ ['Fosa de Obsidiana','ASH','crypt',['Titán de obsidiana','Sabueso de brasas negras','Brujo de la fosa'],'Archidemonio de la Fosa'],
+ ['Santuario Caído','COBBLE','crypt',['Paladín caído','Ángel mutilado','Clérigo del olvido'],'Arcángel Roto'],
+ ['Glaciar Profundo','ICE','mine',['Coloso de hielo azul','Oso de escarcha eterna','Bruja de la ventisca'],'Leviatán Helado'],
+ ['Forja Infernal','ASH','crypt',['Yunque viviente','Perro de fundición','Maestro de la forja'],'Herrero del Infierno'],
+ ['Jardín Astral','CAVE','mine',['Guardián de estrellas','Mariposa de nova','Jardinero cósmico'],'Flor Primordial'],
+ ['Templo del Eclipse','BRICK','crypt',['Monje del eclipse','Serpiente lunar','Oráculo eclipsado'],'Sumo Sacerdote Eclipse'],
+ ['Abismo de Sombras','ASH','crypt',['Gigante de sombras','Acechador sin rostro','Nigromante de la nada'],'Devorador de Luz'],
+ ['Laberinto de Huesos','GRAVEL','crypt',['Minotauro de huesos','Quimera esquelética','Ocultista del laberinto'],'Rey Minotauro'],
+ ['Ciudadela Cósmica','COBBLE','crypt',['Centinela cósmico','Cometa vivo','Astrónomo loco'],'Emperador Estelar'],
+ ['Trono Carmesí','BRICK','crypt',['Verdugo carmesí','Murciélago de sangre','Condesa de la sangre'],'Rey Carmesí'],
+ ['Corazón del Vacío','ASH','crypt',['Coloso del vacío profundo','Devorador sin forma','Vidente del fin'],'Latido del Vacío'],
+ ['Umbral de la Eternidad','SAND','crypt',['Guardián del tiempo','Reloj demoníaco','Cronomante'],'Señor del Tiempo'],
+ ['Cámara Primigenia','COBBLE','crypt',['Gigante primigenio','Bestia del origen','Voz del principio'],'El Primigenio']];
+(function(){const hsl=(h,s,l)=>{s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c)};return[f(0),f(8),f(4)]};
+ const TANK=['dwarf_m','orc_m','undead_m','demon_m'],FAST=['beast_m','beast_f'],RNG=['darkelf_f','elf_f','undead_f','darkelf_f'],BOSS=['demon_m','orc_m','undead_m','orc_f','demon_f'];
+ ABISMO.forEach((R,i)=>{const L='FGHIJKLMNOPQRSTUVWXY'[i],base=100+10*i,col=hsl((i*37+10)%360,70,62),bi='rift'+L,k=(s)=>'ab'+L+s;
+  MOBS[k('t')]={n:R[3][0],biomes:[bi],lv:[base,base+8],hp:2.8,spd:.8,dmg:1.36,ai:'brute',sc:1.4,rad:95,xp:4.8,prov:{b:TANK[i%4],t:col,a:.85,sc:1.35}};
+  MOBS[k('f')]={n:R[3][1],biomes:[bi],lv:[base,base+8],hp:1.5,spd:1.3,dmg:1.36,ai:i%3===0?'charger':'fast',sc:1.15,xp:4.8,prov:{b:FAST[i%2],t:col,a:.75,sc:1.1}};
+  MOBS[k('r')]={n:R[3][2],biomes:[bi],lv:[base,base+8],hp:1.1,spd:1,dmg:1.62,ai:'ranged',sc:1.05,xp:4.9,prov:{b:RNG[i%4],t:col,a:.65,sc:1.05}};
+  MOBS[k('b')]={n:R[4],boss:'gr'+L+'2',lv:[base+10,base+10],hp:20,spd:.85,dmg:1.36,ai:'brute',sc:2.4+i*.01,rad:150,cd:1.6,xp:270,prov:{b:BOSS[i%5],t:col,a:.9,sc:2.4}};
+  ['t','f','r','b'].forEach(s=>{const m=MOBS[k(s)];m.id=k(s);m.reach=m.boss?150:112;m.rad=m.rad||66;m.cd=m.cd||1.8})})})();
+
 const BOSS_OF={};Object.values(MOBS).forEach(m=>{if(m.boss)BOSS_OF[m.boss]=m.id});
 const ZONE_BIOME={'Pradera Nevada':'meadow','Lago del Pescador':'lake','Bosque Helado':'frost','Bosque Antiguo':'forest','Pantano Podrido':'swamp','Marismas Podridas':'swamp','Costa Rota':'coast','Glaciar Eterno':'ice','Cordillera del Norte':'mount','Cordillera Este':'mount','Montaña del Vigía':'mount','Mina de Cristal (entrada)':'mount','Desierto Dorado':'desert','Cordillera Ígnea':'fire','Tierras Quemadas':'fire'};
 const DUNGEON_BIOME={nid:'nest',tem:'temple',mor:'fort',clo:'sewer',min:'mine',gru:'frostcave',tum:'tomb',nau:'wreck',cri:'crypt',for:'forge',grA:'riftA',grB:'riftB',grC:'riftC',grD:'riftD',grE:'riftE'};
+'FGHIJKLMNOPQRSTUVWXY'.split('').forEach(L=>{DUNGEON_BIOME['gr'+L]='rift'+L});
 function biomeOf(L,spw){
   const p=DUNGEON_BIOME[(L.id||'').slice(0,3)];if(p)return p;
   const tx=((spw.x0+spw.x1)/2)/TS,ty=((spw.y0+spw.y1)/2)/TS;

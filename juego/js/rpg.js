@@ -5,9 +5,10 @@
    (Todo se evalúa tarde: aquí solo hay funciones y tablas que no leen game.js al cargar.)
    ========================================================= */
 const DEV=/[?&]dev=1/.test(location.search);
-const MAXLV=100;
+const MAXLV=300;
 /* XP por nivel: (muertes necesarias por nivel) x (XP medio de un monstruo de ese nivel). Estilo Tibia de servidor privado: lv20 ~1.5 h, lv50 ~10 h, lv100 ~50 h (a 4 muertes/min). Pensado para crecer hasta el 300. */
-const xpKills=lv=>(5+1.1*lv+.014*lv*lv)*Math.min(1.4,.8+lv/50)*Math.min(1,.35+lv/12);
+const xpKills0=lv=>(5+1.1*lv+.014*lv*lv)*Math.min(1.4,.8+lv/50)*Math.min(1,.35+lv/12);
+const xpKills=lv=>lv<=100?xpKills0(lv):xpKills0(100)+(lv-100)*1.0; /* Nv 100-300: crece suave para que llegar al 300 sean ~250 h */
 const xpRef=lv=>(10+6*(lv+1))*Math.min(3,1+lv/10)*(1+.45*Math.max(0,Math.min(1,(lv-34)/20))); /* los monstruos de Nv 34+ dan mas XP (x4.2-4.8) */
 const xpNeed=lv=>Math.round(xpKills(lv)*xpRef(lv));
 const MOB_XP_K=1,MOB_DMG_K=1.35,STAM_MAX=42; /* MOB_XP_K = velocidad de XP del servidor (1 = normal; sube para un servidor más rápido) */
@@ -23,7 +24,7 @@ const gearOpt=id=>{const p=id.split(':');return {slot:p[0],i:+p[1],o:EQO(p[0])[+
 const gearTier=id=>gearOpt(id).o.t;
 /* precio base por pieza segun el nivel que pide el set (un set completo cuesta ~45% de lo que ganas mientras es el set de tu nivel) */
 const TIER_BASE=[20,270,1060,3010,9560,20560,31480,62500,96600,141000]; /* ~45% de lo que se gana mientras ese set es el de tu nivel */
-const tierBase=t=>t<=0?20:(TIER_BASE[t]||Math.round(97230*Math.pow(SETS[t].req/100,2)));
+const tierBase=t=>t<=0?20:(TIER_BASE[t]||Math.round(141000*Math.pow(SETS[t].req/100,2.2)));
 const gearBuy=id=>{const g=gearOpt(id);return Math.round(tierBase(Math.max(0,g.o.t))*SLOTW[g.slot])};
 const gearReq=id=>SETS[Math.max(0,gearTier(id))].req;
 const gearName=id=>gearOpt(id).o.n;
@@ -37,11 +38,11 @@ const MATS={
  hierba_venenosa:{n:'Hierba venenosa',ic:'☘️',p:14},pinza:{n:'Pinza de cangrejo',ic:'🦀',p:16},mena_hierro:{n:'Mena de hierro',ic:'⛏️',p:15},
  cristal:{n:'Cristal violeta',ic:'🔮',p:30},vendaje:{n:'Vendas antiguas',ic:'🧻',p:20},veneno_escorpion:{n:'Aguijón de escorpión',ic:'🦂',p:26},
  brasa:{n:'Brasa del Abismo',ic:'🔥',p:38},colmillo:{n:'Colmillo de chacal',ic:'🐾',p:24},
- esencia_vacio:{n:'Esencia del Vacío',ic:'🌀',p:70},corazon:{n:'Corazón de jefe',ic:'💠',p:150}
+ esencia_vacio:{n:'Esencia del Vacío',ic:'🌀',p:70},esquirla_abismo:{n:'Esquirla del Abismo',ic:'💎',p:120},corazon:{n:'Corazón de jefe',ic:'💠',p:150}
 };
 const POTS={
- hp1:{n:'Poción de vida pequeña',k:'hp',v:80,p:25,req:1,ic:'🧪'},hp2:{n:'Poción de vida mediana',k:'hp',v:200,p:70,req:20,ic:'🧪'},hp3:{n:'Poción de vida grande',k:'hp',v:400,p:170,req:45,ic:'🧪'},hp4:{n:'Poción de vida enorme',k:'hp',v:800,p:340,req:70,ic:'🧪',img:'hp3'},hp5:{n:'Poción de vida suprema',k:'hp',v:1400,p:640,req:90,ic:'🧪',img:'hp3'},
- mp1:{n:'Poción de maná pequeña',k:'mp',v:40,p:35,req:1,ic:'🔷'},mp2:{n:'Poción de maná mediana',k:'mp',v:90,p:90,req:20,ic:'🔷'},mp3:{n:'Poción de maná grande',k:'mp',v:160,p:210,req:45,ic:'🔷'},mp4:{n:'Poción de maná enorme',k:'mp',v:300,p:420,req:70,ic:'🔷',img:'mp3'},mp5:{n:'Poción de maná suprema',k:'mp',v:520,p:760,req:90,ic:'🔷',img:'mp3'}
+ hp1:{n:'Poción de vida pequeña',k:'hp',v:80,p:25,req:1,ic:'🧪'},hp2:{n:'Poción de vida mediana',k:'hp',v:200,p:70,req:20,ic:'🧪'},hp3:{n:'Poción de vida grande',k:'hp',v:400,p:170,req:45,ic:'🧪'},hp4:{n:'Poción de vida enorme',k:'hp',v:800,p:340,req:70,ic:'🧪',img:'hp3'},hp5:{n:'Poción de vida suprema',k:'hp',v:1400,p:640,req:90,ic:'🧪',img:'hp3'},hp6:{n:'Poción de vida mítica',k:'hp',v:2000,p:1100,req:110,ic:'🧪',img:'hp3'},hp7:{n:'Poción de vida celestial',k:'hp',v:3000,p:2000,req:160,ic:'🧪',img:'hp3'},hp8:{n:'Poción de vida eterna',k:'hp',v:4400,p:3400,req:220,ic:'🧪',img:'hp3'},hp9:{n:'Poción de vida primigenia',k:'hp',v:6000,p:5200,req:270,ic:'🧪',img:'hp3'},
+ mp1:{n:'Poción de maná pequeña',k:'mp',v:40,p:35,req:1,ic:'🔷'},mp2:{n:'Poción de maná mediana',k:'mp',v:90,p:90,req:20,ic:'🔷'},mp3:{n:'Poción de maná grande',k:'mp',v:160,p:210,req:45,ic:'🔷'},mp4:{n:'Poción de maná enorme',k:'mp',v:300,p:420,req:70,ic:'🔷',img:'mp3'},mp5:{n:'Poción de maná suprema',k:'mp',v:520,p:760,req:90,ic:'🔷',img:'mp3'},mp6:{n:'Poción de maná mítica',k:'mp',v:750,p:1300,req:110,ic:'🔷',img:'mp3'},mp7:{n:'Poción de maná celestial',k:'mp',v:1100,p:2300,req:160,ic:'🔷',img:'mp3'},mp8:{n:'Poción de maná eterna',k:'mp',v:1600,p:3900,req:220,ic:'🔷',img:'mp3'},mp9:{n:'Poción de maná primigenia',k:'mp',v:2200,p:6000,req:270,ic:'🔷',img:'mp3'}
 };
 const ITEM=id=>MATS[id]||POTS[id];
 /* ---------- iconos de arte (img/...) ---------- */
@@ -69,7 +70,9 @@ const MOB_DROPS={
  coloso_magma:[['brasa',.6],['mena_hierro',.4]],salamandra_ardiente:[['brasa',.55],['veneno_escorpion',.3]],invocador_brasas:[['brasa',.6],['esencia_vacio',.25]],
  guardian_titan:[['esencia_vacio',.35],['brasa',.3]],serafin_caido:[['esencia_vacio',.4],['cristal',.3]],bestia_primordial:[['esencia_vacio',.35],['esquirla_hielo',.3]]
 };
+'FGHIJKLMNOPQRSTUVWXY'.split('').forEach(L=>['t','f','r'].forEach(s=>{MOB_DROPS['ab'+L+s]=[['esquirla_abismo',.4]]}));
 const BIOME_PLACE={meadow:'Pradera Nevada',lake:'Lago del Pescador',frost:'Bosque Helado',forest:'Bosque Antiguo',swamp:'Pantano Podrido',coast:'Costa Rota',ice:'Glaciar Eterno',mount:'Montañas del norte y este',desert:'Desierto Dorado',fire:'Tierras Quemadas',sewer:'Cloacas',mine:'Mina de Cristal',frostcave:'Gruta Helada',tomb:'Tumba del Sol',wreck:'Cueva de los Naufragios',crypt:'Cripta Olvidada',forge:'Forja del Abismo',riftA:'Grieta · Umbral del Vacío',riftB:'Grieta · Cementerio de Gigantes',riftC:'Grieta · Fortaleza de Hielo Negro',riftD:'Grieta · Núcleo del Magma',riftE:'Grieta · Trono del Titán'};
+'FGHIJKLMNOPQRSTUVWXY'.split('').forEach((L,i)=>{BIOME_PLACE['rift'+L]='Abismo · '+ABISMO[i][0]});
 const mobPlaces=id=>[...new Set(MOBS[id].biomes.map(b=>BIOME_PLACE[b]))].slice(0,3).join(', ');
 const matSources=mid=>Object.keys(MOB_DROPS).filter(k=>MOB_DROPS[k].some(d=>d[0]===mid)).slice(0,3).map(k=>MOBS[k].n+' ('+mobPlaces(k).split(', ')[0]+')').join(' · ')||'jefes de mazmorra';
 const itemSell=id=>Math.max(1,Math.round(MATS[id].p*.8));
@@ -84,7 +87,7 @@ function recipe(slot,tier){const w=SLOTW[slot],big=w>2,m=({
  6:{cristal:4*w,veneno_escorpion:w,esencia_vacio:big?3:2},
  7:{brasa:4*w,esquirla_hielo:2*w,esencia_vacio:big?3:2,corazon:big?2:1},
  8:{brasa:6*w,esquirla_hielo:3*w,esencia_vacio:big?4:3,corazon:big?3:2},
- 9:{brasa:8*w,esquirla_hielo:4*w,esencia_vacio:big?5:4,corazon:big?4:3}})[tier];
+ 9:{brasa:8*w,esquirla_hielo:4*w,esencia_vacio:big?5:4,corazon:big?4:3}})[tier]||{esquirla_abismo:Math.round((5+tier*.5)*w),esencia_vacio:Math.round((big?5:4)+(tier-9)*.4),corazon:Math.round((big?4:3)+(tier-9)*.3)};
  return {mats:m,gold:Math.round(tierBase(tier)*w*.25)}}
 
 /* ---------- misiones ---------- */
@@ -149,6 +152,7 @@ function wearGear(kind,n){
   const sig=Object.keys(hero.dur).map(k=>Math.floor(hero.dur[k]/5)).join('.');if(sig!==_durSig){_durSig=sig;recalcStats(false);ui()}}
 const xpMult=mlv=>{const d=hero.lv-mlv;return d>6?Math.max(.1,1-(d-6)*.07):(d<-5?Math.min(1.35,1+(-d-5)*.03):1)};
 const LV_NOTES={8:'Ya puedes equipar el Set de Cuero (herrería).',15:'Ya puedes equipar el Set de Bronce. Desde ahora puedes combatir con otros jugadores fuera de las zonas seguras (calaveras).',20:'Ya puedes usar pociones medianas.',24:'Ya puedes equipar el Set de Hierro.',34:'Ya puedes equipar el Set de Acero.',45:'Pociones grandes y Set del Vacío.',58:'Ya puedes equipar el Set de Sombra.',70:'Pociones enormes y Set del Dragón.',85:'Ya puedes equipar el Set del Abismo.',90:'Pociones supremas.',100:'Set del Titán.'};
+const tierNote=lv=>{const t=SETS.findIndex((s,i)=>i>=10&&s.req===lv);return t>0?'Ya puedes equipar el '+SETS[t].n+' (herrería).':''};
 function addXp(n){
   const lv0=hero.lv;hero.xp+=n;let up=0;
   while(hero.lv<MAXLV&&hero.xp>=xpNeed(hero.lv)){hero.xp-=xpNeed(hero.lv);hero.lv++;up++}
@@ -156,7 +160,7 @@ function addXp(n){
   if(up){recalcStats(true);ui();rings.push({x:hero.x,y:hero.y,r:10,mr:240,t:0,c:'#ffe38a',w:8});
     for(let i=0;i<26;i++)parts.push({x:hero.x+rnd(-20,20),y:hero.y-rnd(0,50),vx:rnd(-60,60),vy:-rnd(60,160),l:rnd(.8,1.5),c:'#ffe38a',s:4,g:-30,add:1});
     const ns=kitOf(hero.race).filter(s=>s.lv>lv0&&s.lv<=hero.lv);if(ns.length&&lv0>=1&&!(lv0===1&&hero.lv===1)){hero.newSk=true;if(typeof paintHot==='function')paintHot()}
-    toast('⭐ ¡NIVEL '+hero.lv+'! Vida y maná al máximo.'+(LV_NOTES[hero.lv]?' '+LV_NOTES[hero.lv]:'')+(ns.length?'<br>🆕 Habilidad: '+ns.map(s=>s.ic+' '+s.n).join(', ')+' — colócala en 🛡️ Equipo → Habilidades':''),ns.length?6000:3600);saveGame()}}
+    toast('⭐ ¡NIVEL '+hero.lv+'! Vida y maná al máximo.'+((LV_NOTES[hero.lv]||tierNote(hero.lv))?' '+(LV_NOTES[hero.lv]||tierNote(hero.lv)):'')+(ns.length?'<br>🆕 Habilidad: '+ns.map(s=>s.ic+' '+s.n).join(', ')+' — colócala en 🛡️ Equipo → Habilidades':''),ns.length?6000:3600);saveGame()}}
 
 /* ---------- pociones ---------- */
 function usePotion(kind){
@@ -184,7 +188,7 @@ function dropLoot(b,m){
   if(m.pl){put('gold',null,Math.round((20+lv*8)*rnd(.6,1.4)));return}
   put("gold",null,Math.max(1,Math.round((3+lv*1.6)*2.6*(.6+.4*m.xp)*rnd(.6,1.4)*(boss?12:1))));
   (MOB_DROPS[m.id]||[]).forEach(d=>{if(Math.random()<d[1]*(boss?1.6:1))put('mat',d[0],1+(Math.random()<.25?1:0))});
-  if(Math.random()<(boss?.9:.07)){const k=Math.random()<.5?'hp':'mp',t=lv<20?1:lv<45?2:lv<70?3:lv<90?4:5;put('pot',k+t,boss?2:1)}
+  if(Math.random()<(boss?.9:.07)){const k=Math.random()<.5?'hp':'mp',t=lv<20?1:lv<45?2:lv<70?3:lv<90?4:lv<110?5:lv<160?6:lv<220?7:lv<270?8:9;put('pot',k+t,boss?2:1)}
   if(boss){put('mat','esencia_vacio',1+(Math.random()<.5?1:0));put('mat','corazon',1);const tb=bossTier(lv);put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1);if(Math.random()<.35)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1)}
   else if(Math.random()<.02){const tg=mobGearTier(lv);if(tg)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tg),1)}}
 const ALLSLOTS=['head','chest','legs','boots','weapon','shield','ring','amulet'];

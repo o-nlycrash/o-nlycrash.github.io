@@ -644,6 +644,11 @@ function buildWorld(){
   LV.grD1=genDungeon('grD1','Grieta · Núcleo del Magma · Piso 1',84,58,2031,{style:'crypt',floor:T.ASH,n:11,upFrom:'grC2',downTo:'grD2',spikes:3,fires:3,mobs:3,lv:[80,85],lvTxt:'Nv 80-90',minLv:78});
   LV.grD2=genDungeon('grD2','Grieta · Corazón del Núcleo',90,60,2032,{style:'crypt',floor:T.ASH,n:11,upFrom:'grD1',boss:1,spikes:4,fires:4,mobs:3,lv:[84,89],lvTxt:'Nv 80-90 · Jefe',minLv:78,downTo:'grE1'});
   LV.grE1=genDungeon('grE1','Grieta · Trono del Titán · Piso 1',84,58,2041,{style:'crypt',floor:T.BRICK,n:11,upFrom:'grD2',downTo:'grE2',spikes:3,fires:3,mobs:3,lv:[90,95],lvTxt:'Nv 90-100',minLv:88});
-  LV.grE2=genDungeon('grE2','Grieta · Cámara del Titán',90,60,2042,{style:'crypt',floor:T.BRICK,n:11,upFrom:'grE1',boss:1,spikes:4,fires:4,mobs:3,lv:[94,99],lvTxt:'Nv 90-100 · Jefe',minLv:88});
+  LV.grE2=genDungeon('grE2','Grieta · Cámara del Titán',90,60,2042,{style:'crypt',floor:T.BRICK,n:11,upFrom:'grE1',boss:1,spikes:4,fires:4,mobs:3,lv:[94,99],lvTxt:'Nv 90-100 · Jefe',minLv:88,downTo:'grF1'});
+
+  /* ---- Abismo Eterno: 20 reinos x 2 pisos (Nv 100-300), continúa la Grieta. Datos en ABISMO (bestiary.js) ---- */
+  ABISMO.forEach((R,i)=>{const Lt='FGHIJKLMNOPQRSTUVWXY'[i],base=100+10*i,id1='gr'+Lt+'1',id2='gr'+Lt+'2',prev=i===0?'grE2':'gr'+'FGHIJKLMNOPQRSTUVWXY'[i-1]+'2',next=i===19?null:'gr'+'FGHIJKLMNOPQRSTUVWXY'[i+1]+'1',fl=T[R[1]],ice=R[1]==='ICE';
+   LV[id1]=genDungeon(id1,'Abismo · '+R[0]+' · Piso 1',84,58,3000+i*10+1,{style:R[2],floor:fl,n:11,upFrom:prev,downTo:id2,spikes:3,fires:3,mobs:3,lv:[base,base+5],lvTxt:'Nv '+base+'-'+(base+10),minLv:base-2,nolava:ice?1:0});
+   LV[id2]=genDungeon(id2,'Abismo · '+R[0]+' · Guarida del jefe',90,60,3000+i*10+2,{style:R[2],floor:fl,n:11,upFrom:id1,boss:1,spikes:4,fires:4,mobs:3,lv:[base+4,base+9],lvTxt:'Nv '+base+'-'+(base+10)+' · Jefe',minLv:base-2,nolava:ice?1:0,downTo:next})});
   return LV;
 }
