@@ -40,7 +40,7 @@ const SETS=[
  RQ=[110,125,140,160,180,200,220,240,255,270,285,300],W=['Lanza','Espada solar','Guadaña','Bastón de guerra','Alabarda','Katana','Maza estelar','Hoja doble','Tridente','Martillo','Cimitarra','Espada colosal'],
  hsl=(h,s,l)=>{s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
  N.forEach((nm,k)=>{const req=RQ[k],h=(k*47+20)%360;SETS.push({n:'Set del '+nm[0],tag:'Nv '+req+' · Mítico',def:Math.round(96+(req-100)*.42),atk:Math.round(90+(req-100)*.9),aura:hsl(h,90,70),col:hsl(h,70,52),
-  pcs:['Yelmo '+nm[1],'Coraza '+nm[1],'Grebas '+nm[1],'Botas '+nm[1],W[k]+' '+nm[1],'Escudo '+nm[1],'Anillo '+nm[1],'Amuleto '+nm[1]],vis:({Eclipse:13,Aurora:14,Tormenta:15})[nm[0]]||3,req,buy:1})})})();
+  pcs:['Yelmo '+nm[1],'Coraza '+nm[1],'Grebas '+nm[1],'Botas '+nm[1],W[k]+' '+nm[1],'Escudo '+nm[1],'Anillo '+nm[1],'Amuleto '+nm[1]],vis:({Eclipse:13,Aurora:14,Tormenta:15,'Cristal Eterno':16,'Fénix':17,'Runa Ancestral':19,Nova:21,Cosmos:22,Eternidad:23})[nm[0]]||3,req,buy:1})})})();
 const SLOTN=['Casco','Armadura','Piernas','Botas','Arma','Escudo','Anillo','Amuleto'];
 const SP={
  ice:{n:'Escarchón',t:'Hielo ❄️',P:[140,200,235],S:[232,248,255],F:[190,235,255],alt:[240,170,220]},

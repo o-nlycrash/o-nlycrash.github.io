@@ -55,7 +55,16 @@ const PAL=[
  {b:'#d9481c',d:'#8a2208',l:'#ffa05a',k:'#3a0e04'}, /* 12 dragón */
  {b:'#3a3350',d:'#1c1730',l:'#f0c040',k:'#0c0a18'}, /* 13 eclipse */
  {b:'#bfe3ee',d:'#6f9fb0',l:'#f4fff8',k:'#2a4650'}, /* 14 aurora */
- {b:'#4a6280',d:'#26364f',l:'#ffe14a',k:'#101a2a'}  /* 15 tormenta */
+ {b:'#4a6280',d:'#26364f',l:'#ffe14a',k:'#101a2a'}, /* 15 tormenta */
+ {b:'#5aa8e8',d:'#2a60a0',l:'#c8f0ff',k:'#0e2444'}, /* 16 cristal */
+ {b:'#e8601c',d:'#a02808',l:'#ffd060',k:'#401004'}, /* 17 fénix */
+ {b:'#1a6a9a',d:'#0c3a5c',l:'#7ae0e8',k:'#061a2c'}, /* 18 leviatán */
+ {b:'#5a8a4a',d:'#2e5028',l:'#a0e890',k:'#14260e'}, /* 19 runa */
+ {b:'#f0e8d0',d:'#b0a070',l:'#ffffff',k:'#4a4020'}, /* 20 serafín */
+ {b:'#e0508a',d:'#8a2050',l:'#ffe0f0',k:'#3a0820'}, /* 21 nova */
+ {b:'#3a3a9a',d:'#1a1a58',l:'#a0a0ff',k:'#0a0a28'}, /* 22 cosmos */
+ {b:'#d8b890',d:'#987850',l:'#fff0d8',k:'#483018'}, /* 23 eternidad */
+ {b:'#9a9a9a',d:'#585858',l:'#f0f0f0',k:'#202020'}  /* 24 primigenio */
 ];
 
 /* ---------- medición del cuerpo (por raza/género, una vez) ---------- */
