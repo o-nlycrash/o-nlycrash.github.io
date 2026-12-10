@@ -663,7 +663,7 @@ function render(){
   const sx=x=>(x-cam.x)*z+W/2,sy=y=>(y-cam.y)*z+H/2;
   function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
   function plate(t,x,y,col,fs){ctx.font='700 '+fs+'px system-ui';const w=ctx.measureText(t).width+14;ctx.fillStyle='rgba(12,16,26,.72)';rr(x-w/2,y-fs,w,fs+8,6);ctx.fill();ctx.fillStyle=col;ctx.fillText(t,x,y+2)}
-  L.buildings.forEach(b=>{const al=b.img?b.ia:b.a;if(al<.4||!b.n)return;const x=sx((b.tx+b.w/2)*TS),y=sy(b.ty*TS-b.ht*ELEV-72+b.h*TS*.42);if(x>-100&&x<W+100&&y>-40&&y<H+40){ctx.globalAlpha=Math.min(1,b.a);plate(b.id==='casa'?'Casa':b.n,x,y,'#ffd98a',Math.max(12,14*Math.min(1,z+.2)));ctx.globalAlpha=1}});
+  L.buildings.forEach(b=>{const al=b.img?b.ia:b.a;if(al<.4||!b.n)return;const dx=(b.tx+(b.door||0)+(b.door2?1:.5))*TS,x=sx(dx),y=sy((b.ty+b.h-1)*TS-b.ht*ELEV-62);if(x>-100&&x<W+100&&y>-40&&y<H+40){ctx.globalAlpha=Math.min(1,b.a);plate(b.id==='casa'?'Casa':b.n,x,y,'#ffd98a',Math.max(12,14*Math.min(1,z+.2)));ctx.globalAlpha=1}});
   L.npcs.forEach(n=>{if(n.inside&&!n.inside.noroof&&(n.inside.img?n.inside.ia:n.inside.a)>.3)return;plate(n.n,sx(n.x),sy(n.y-heightAt(L,n.x,n.y)*ELEV-.56*130*(n.sc||1)-4),'#cfe8ff',11);const qm=questMark(n.n);if(qm){ctx.font='700 18px system-ui';ctx.fillStyle='#ffd24a';ctx.fillText(qm,sx(n.x),sy(n.y-heightAt(L,n.x,n.y)*ELEV-.56*130*(n.sc||1)-4)-16+Math.sin(T0*5)*2)}});
   ONL.list().forEach(p=>{const Rp=RACES.find(r=>r.id===(p.k||'').split('_')[0])||RACES[0];plate((p.sk?'☠ ':'')+(p.exp?'💤 ':'')+p.n+' · Nv '+p.lv,sx(p.x),sy(p.y-heightAt(L,p.x,p.y)*ELEV-.56*135*Rp.sc)-6,'#9fe3ff',11)});
   plate((hero.skull?'☠ ':'')+hero.name,sx(hero.x),sy(hero.y-hero.vh*ELEV-.56*135*R.sc)-6,hero.skull==='red'?'#ff6a6a':'#ffffff',12);
@@ -697,7 +697,7 @@ function drawBigMap(){const c=$('#bigmap'),x=c.getContext('2d'),L=LV,m=miniOf(L)
 let last=performance.now();
 let emaDt=.016,adT=0,goodT=0;
 function adapt(raw,dt){emaDt+=(Math.min(.1,raw)-emaDt)*.08;adT+=dt;
-  if(adT>1.2){adT=0;if(emaDt>.028&&resScale>.8){resScale=Math.max(.8,resScale-.1);resize();goodT=0}
+  if(adT>1.2){adT=0;if(emaDt>.028&&resScale>.9){resScale=Math.max(.9,resScale-.1);resize();goodT=0}
     else if(emaDt<.0185){goodT+=1.2;if(goodT>8&&resScale<1){resScale=Math.min(1,resScale+.1);resize();goodT=0}}else goodT=0}}
 function loop(now){if(window.__simPause){last=now;requestAnimationFrame(loop);return}
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;adapt(raw,dt);update(dt);flakeStep(dt);render();miniT+=dt;if(miniT>(IS_TOUCH?.4:.12)){miniT=0;drawMini()}requestAnimationFrame(loop)}
