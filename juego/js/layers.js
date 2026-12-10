@@ -222,7 +222,7 @@ function maskOf(key,W,Hh){let m=_mask.get(key);if(m)return m;
   if(LEFTY.has(key)){const t=document.createElement('canvas');t.width=W;t.height=Hh;t.getContext('2d').drawImage(c,0,0);for(const f of [4,5]){g.clearRect(f*132,0,132,Hh);g.save();g.translate(f*132+132,0);g.scale(-1,1);g.drawImage(t,f*132,0,132,Hh,0,0,132,Hh);g.restore()}}
   const md=g.getImageData(0,0,W,Hh).data,lab=new Uint8Array(W*Hh);for(let o=0;o<W*Hh;o++)lab[o]=Math.min(5,Math.round(md[o*4]/40));
   m={lab};_mask.set(key,m);return m}
-function applyLook(g,W,Hh,info,key,look){
+function applyLook(g,W,Hh,info,key,look,ov){
   const mk=maskOf(key,W,Hh);if(!mk)return false;
   const id=g.getImageData(0,0,W,Hh),d=id.data,lab=mk.lab,sk=LOOK_SKIN[look.skin|0]||LOOK_SKIN[0];
   const sum=new Float64Array(6),cnt=new Float64Array(6);
@@ -230,6 +230,7 @@ function applyLook(g,W,Hh,info,key,look){
   const pick=(idx,ok2)=>ok2&&idx>=0?lookPal(LOOK_COLS[idx]):null;
   const pal=[null,null,pick(look.hair,!!LOOK_HAIR[key]),pick(look.top,1),pick(look.legs,1),pick(look.boots,1)];
   if(sk.c)pal[1]=lookPal(sk.c);
+  if(ov)for(let q=3;q<=5;q++)if(ov[q])pal[q]=ov[q];
   const pc=pal.map(p=>p?[hex(p.k),hex(p.b),hex(p.l)]:null);
   /* luminancia suavizada dentro de cada parte (quita el ruido de la imagen original) */
   const Y0=new Float32Array(W*Hh),Ys=new Float32Array(W*Hh);
@@ -263,14 +264,16 @@ function handInfo(key,info,W,Hh){
 /* ---------- composición ---------- */
 const compCache=new Map();
 function composeStrip(key,eq,look,mode){mode=mode||0; /* 0 normal · 1 cuerpo sin arma · 2 solo el arma (para animar el ataque) */
-  const sig=key+'|w'+eq.weapon+'|'+lookSig(look)+(mode?'|m'+mode:''); /* el equipo NO se ve: solo el arma */
+  const aT=['head','chest','legs','boots'].map(sl=>{const t=eqTier(eq,sl);return t>=1?VIS(t):-1});
+  const sig=key+'|w'+eq.weapon+'|a'+aT.join(',')+'|'+lookSig(look)+(mode?'|m'+mode:'');
   let c=compCache.get(sig);if(c)return c;
   let im=IMG(BODY_SRC(key));if(!ok(im))return null;im=flipSides(im,key);
   const info=bodyInfo(key,im),W=im.naturalWidth,Hh=im.naturalHeight;
   c=document.createElement('canvas');c.width=W;c.height=Hh;
   const g=c.getContext('2d');g.imageSmoothingEnabled=false;if(mode!==2)g.drawImage(im,0,0);
-  if(mode!==2&&!lookIsDef(look)&&applyLook(g,W,Hh,info,key,look)===false)return null;
-  const tH=-1,tC=-1,tL=-1,tB=-1,tS=-1,tW=eqTier(eq,'weapon');
+  const armP=i=>aT[i]>=1?(PAL[aT[i]]||PAL[1]):null,ov=[null,null,null,armP(1)&&lookPal(armP(1).b),armP(2)&&lookPal(armP(2).b),armP(3)&&lookPal(armP(3).b)];
+  if(mode!==2){const hasA=aT[1]>=1||aT[2]>=1||aT[3]>=1;if((hasA||!lookIsDef(look))&&applyLook(g,W,Hh,info,key,look||defLook(),hasA?ov:null)===false&&!lookIsDef(look))return null}
+  const tH=aT[0],tC=-1,tL=-1,tB=-1,tS=-1,tW=eqTier(eq,'weapon');
   {const ws=tW>=0?gearSrc('weapon',tW):'';if(ws&&!IMG(ws).complete)return null}
   const HND=tW>=0&&mode!==1?handInfo(key,info,W,Hh):0;if(tW>=0&&mode!==1&&HND===null)return null;
   const BAND={chest:[.40,.62],legs:[.60,.82],boots:[.82,1.02]};
