@@ -104,7 +104,34 @@ function hexA(c,a){let h=(c||'#ffffff').replace('#','');if(h.length===3)h=h.spli
 function pack(){const a=hero.an;return a?[a.k,Math.round(Math.atan2(a.ay/.75,a.ax)*100)/100,Math.round(a.dist),a.c,Math.round(a.t0*1000)]:0}
 /* al recibir el paquete de otro jugador: si es un ataque nuevo y reciente, se anima en su personaje */
 function onRemote(p,pk,age){if(!pk)return;const a=Array.isArray(pk)?pk:[pk[0],pk[1],pk[2],pk[3],pk[4]];if(a[4]===p.anId||!K[a[0]])return;p.anId=a[4];if(age>1500)return;
-  playOn(p,a[0],{ang:+a[1]||0,dist:+a[2]||0,c:a[3]||'#ffffff'})}
+  const o={ang:+a[1]||0,dist:+a[2]||0,c:a[3]||'#ffffff'};playOn(p,a[0],o);try{remoteFx(p,a[0],o)}catch(e){}}
+
+
+/* efectos solo visuales (sin daño) del ataque de otro jugador, para que se vea igual que el tuyo */
+function remoteFx(p,k,o){const c=o.c,x=p.x,y=p.y,a=o.ang,dx=Math.cos(a),dy=Math.sin(a);
+  const later=(f,ms)=>setTimeout(()=>{try{f()}catch(e){}},ms);
+  switch(k){
+   case 'slashA':VFX.slash(x,y,a,'#ffffff',{v:0,r:60});break;
+   case 'slashB':VFX.slash(x,y,a,'#ffffff',{v:1,r:60});break;
+   case 'smash':case 'heavy':later(()=>{VFX.slash(x,y,a,c,{v:2,r:84,w:1.5});VFX.shock(x,y,110,c,{cr:0})},250);break;
+   case 'claw':VFX.slash(x,y,a,c,{v:0,r:62});later(()=>VFX.slash(x,y,a,c,{v:1,r:62}),200);break;
+   case 'spin':VFX.slash(x,y,a,c,{v:2,r:80,w:1.4});VFX.shock(x,y,150,c,{cr:0});break;
+   case 'thrust':VFX.slash(x,y,a,c,{v:0,r:70,w:1.3});break;
+   case 'dash':case 'thrustdash':VFX.streak(x-dx*o.dist,y-dy*o.dist,x,y,c,34);VFX.slash(x,y,a,c,{v:0,r:72,w:1.3});break;
+   case 'blink':VFX.smoke(x-dx*o.dist,y-dy*o.dist,c);later(()=>VFX.smoke(x,y,c),160);break;
+   case 'shoot':case 'pshoot':case 'throw':{const L=k==='shoot'?380:480,d=k==='pshoot'?280:120;later(()=>{VFX.proj(x,y,x+dx*L,y+dy*L,c,{arrow:k!=='throw'});VFX.burst(x+dx*30,y-30+dy*30,c,.5)},d);break}
+   case 'cast':later(()=>{VFX.shock(x,y,150,c,{cr:0,dust:c});VFX.puff(x,y-10,c,8,80)},250);break;
+   case 'castup':VFX.rune(x,y,120,c,.8);VFX.motes(x,y-20,c,14,1.2);break;
+   case 'raise':VFX.halo(x,y,c);VFX.crosses(x,y-10,c,10);break;
+   case 'buffflex':VFX.rune(x,y,62,c,.7);VFX.pillar(x,y,c,130,28);VFX.motes(x,y-20,c,16,1.2);break;
+   case 'guard':case 'cloak':VFX.dome(x,y,c);VFX.motes(x,y-20,c,10,1);break;
+   case 'kneel':case 'plant':later(()=>{VFX.shock(x,y,170,c,{cr:1,dust:c});VFX.rune(x,y,120,c,.7)},300);break;
+   case 'roar':VFX.shock(x,y,220,c);VFX.rune(x,y,150,c,.6);break;
+   case 'stomp':later(()=>{VFX.shock(x,y,200,c);VFX.shake(2,.1)},330);break;
+   case 'leap':later(()=>{VFX.shock(x,y,230,c);VFX.pillar(x,y,c,170,40)},560);break;
+   case 'bite':VFX.shock(x,y,150,c);break;
+   case 'sweep':later(()=>VFX.slash(x,y,a,c,{v:2,r:80}),200);break;
+   case 'drink':VFX.puff(x,y-30,c,8,50);break}}
 /* ---------- monstruos y jefes ---------- */
 function strike(b,t){if(!b.mob)return;const M=MOBS[b.mob]||{},dx=hero.x-b.x,dy=hero.y-b.y,d=Math.hypot(dx,dy)||1;
   b.an={k:'strike',t0:T0,d:M.boss?.42:.32,ax:dx/d,ay:dy/d*.75,rg:M.ai==='ranged'?1:0,boss:M.boss?1:0}}
