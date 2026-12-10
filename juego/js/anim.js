@@ -1,0 +1,133 @@
+/* ============================================================
+   Animaciones de combate (todo con código, sin imágenes nuevas).
+   · Héroe: el arma se separa del cuerpo mientras ataca y gira en la mano (anclada a la mano de cada cuadro);
+     el cuerpo se agacha, embiste, salta, gira… según el ataque o la habilidad.
+   · Monstruos y jefes: respiran, se inclinan al caminar, se agachan antes de golpear (aviso), embisten,
+     reaccionan a cada golpe, se aturden y caen al morir.
+   Cada movimiento = lista de poses clave [t, adelante px, arriba px, giro cuerpo, ancho, alto, giro arma, arma visible, brillo]
+   ============================================================ */
+const ANIM=(function(){
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const sm=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
+const I=[0,0,0,0,1,1,0,1,0];
+/* ---------- movimientos del héroe ---------- */
+const K={
+ slashA:{d:.34,k:[I,[.26,-4,0,-.07,1,1.02,-1.25,1,0],[.46,15,0,.13,1.07,.97,1.75,1,0],[.72,8,0,.05,1,1,1.25,1,0],[1,0,0,0,1,1,0,1,0]]},
+ slashB:{d:.34,k:[I,[.26,-3,0,.05,1,1,1.2,1,0],[.46,13,0,.1,1.06,.98,-1.45,1,0],[.72,7,0,.03,1,1,-.6,1,0],[1,0,0,0,1,1,0,1,0]]},
+ smash:{d:.62,k:[I,[.38,-5,4,-.12,.97,1.06,-1.55,1,0],[.5,11,0,.18,1.08,.9,2.2,1,0],[.7,8,0,.12,1.04,.95,2.0,1,0],[1,0,0,0,1,1,0,1,0]]},
+ heavy:{d:.7,k:[I,[.4,-8,5,-.16,.96,1.08,-1.8,1,.3],[.52,14,0,.22,1.1,.88,2.3,1,1],[.74,9,0,.12,1.05,.94,2.1,1,.4],[1,0,0,0,1,1,0,1,0]]},
+ thrust:{d:.42,k:[I,[.25,-8,0,-.1,.97,1,.9,1,0],[.45,20,0,.16,1.1,.96,1.15,1,0],[.7,14,0,.1,1.05,.98,1.1,1,0],[1,0,0,0,1,1,0,1,0]]},
+ spin:{d:.72,k:[I,[.12,0,2,-.1,.85,1,-.9,1,0],[.3,0,4,.05,1,1,1.9,1,.3],[.5,0,4,0,.85,1,4.0,1,.4],[.7,0,4,0,1,1,6.0,1,.3],[.88,0,0,.05,1,.96,7.2,1,0],[1,0,0,0,1,1,6.28,1,0]]},
+ cast:{d:.55,k:[I,[.3,-3,4,-.06,1,1.04,-.5,1,.6],[.5,6,0,.08,1,1,.9,1,1],[.75,3,0,0,1,1,.6,1,.5],[1,0,0,0,1,1,0,1,0]]},
+ castup:{d:.85,k:[I,[.3,0,6,-.1,1,1.06,-1.0,1,.6],[.6,0,8,-.05,1,1.07,-1.25,1,1],[.85,0,3,0,1,1.02,-.6,1,.6],[1,0,0,0,1,1,0,1,0]]},
+ raise:{d:.95,k:[I,[.4,0,10,0,.98,1.04,-.9,1,.7],[.7,0,12,0,.98,1.05,-.95,1,1],[1,0,0,0,1,1,0,1,0]]},
+ buffflex:{d:.75,k:[I,[.2,0,0,0,1.05,.93,-.2,1,.3],[.4,0,4,0,1.05,1.12,-1.4,1,1],[.55,0,0,0,1.04,.98,-1.2,1,1],[.75,0,3,0,1.03,1.06,-1.4,1,.8],[1,0,0,0,1,1,0,1,0]]},
+ roar:{d:.85,jit:2,k:[I,[.25,0,0,-.12,1.05,.92,-.6,1,0],[.45,0,3,-.2,1.12,1.14,-1.6,1,.8],[.7,0,2,-.14,1.09,1.09,-1.5,1,.6],[1,0,0,0,1,1,0,1,0]]},
+ guard:{d:.8,k:[I,[.15,3,0,.1,1.06,.9,1.0,1,.2],[.6,3,0,.08,1.06,.92,1.0,1,1],[1,0,0,0,1,1,0,1,0]]},
+ kneel:{d:.85,k:[I,[.25,0,0,.2,1.1,.78,1.2,1,0],[.6,4,0,.22,1.1,.78,1.3,1,.9],[.9,0,0,.05,1.02,.95,.3,1,.3],[1,0,0,0,1,1,0,1,0]]},
+ leap:{d:.8,k:[I,[.2,-3,0,0,1.08,.85,-1,1,0],[.4,12,38,.1,.95,1.1,-1.6,1,.4],[.58,20,22,.2,1,1,.6,1,.5],[.7,16,0,.3,1.15,.8,2.2,1,1],[.88,8,0,.05,1.03,1.02,1.6,1,.3],[1,0,0,0,1,1,0,1,0]]},
+ dash:{d:.45,dist:1,gh:1,k:[[0,0,0,.2,1.2,.92,1.25,1,0],[.5,0,0,.2,1.2,.92,1.3,1,0],[1,0,0,0,1,1,0,1,0]]},
+ thrustdash:{d:.42,dist:1,gh:1,k:[[0,0,0,.28,1.26,.9,1.15,1,0],[.5,0,0,.25,1.24,.9,1.1,1,0],[1,0,0,0,1,1,0,1,0]]},
+ blink:{d:.55,dist:2,k:[I,[1,0,0,0,1,1,0,1,0]]},
+ claw:{d:.52,k:[I,[.12,-3,0,-.05,1,1,-1.2,1,0],[.22,10,0,.1,1.06,.97,1.7,1,0],[.32,2,0,-.05,1,1,-1.3,1,0],[.44,12,0,.12,1.06,.96,1.8,1,0],[1,0,0,0,1,1,0,1,0]]},
+ stomp:{d:.78,k:[I,[.35,0,9,-.05,.98,1.07,-.8,1,0],[.5,0,0,0,1.1,.84,1.0,1,.8],[.64,0,0,0,1.05,.92,.6,1,.3],[1,0,0,0,1,1,0,1,0]]},
+ bite:{d:.72,k:[I,[.12,0,0,0,1,1,0,1,0],[.2,12,0,.08,1.05,.95,1.3,1,.5],[.32,2,0,0,1,1,.2,1,.3],[.42,12,0,.08,1.05,.95,1.3,1,.5],[.54,2,0,0,1,1,.2,1,.3],[.64,13,0,.1,1.06,.94,1.4,1,.6],[1,0,0,0,1,1,0,1,0]]},
+ throw:{d:.62,k:[I,[.3,-6,2,-.12,.98,1.02,-1.6,1,0],[.45,12,0,.15,1.06,.97,1.6,1,0],[.5,12,0,.15,1.05,.97,1.6,0,0],[.85,4,0,.05,1,1,1.2,0,0],[.93,1,0,0,1,1,.4,1,0],[1,0,0,0,1,1,0,1,0]]},
+ plant:{d:.82,k:[I,[.3,0,6,0,.98,1.06,-1.7,1,0],[.5,6,0,.1,1.07,.88,2.6,1,.5],[.8,6,0,.08,1.05,.9,2.6,1,1],[1,0,0,0,1,1,0,1,0]]},
+ pshoot:{d:.78,k:[I,[.4,-7,0,-.1,.97,1,.5,1,.2],[.6,-7,0,-.1,.97,1,.6,1,.6],[.7,3,0,.05,1.04,1,1.3,1,1],[1,0,0,0,1,1,0,1,0]]},
+ shoot:{d:.42,k:[I,[.18,-2,0,0,1,1,.4,1,0],[.3,-6,0,-.08,.98,1,1.3,1,.8],[1,0,0,0,1,1,0,1,0]]},
+ drink:{d:.82,k:[I,[.3,0,0,-.2,1,1.03,-.4,1,0],[.55,0,0,-.22,1,1.03,-.5,1,.4],[.8,0,0,-.02,1,1,-.1,1,0],[1,0,0,0,1,1,0,1,0]]},
+ cloak:{d:.72,k:[I,[.3,0,0,.15,.95,.88,1.4,1,.5],[.6,0,0,.12,.95,.9,1.4,1,.5],[1,0,0,0,1,1,0,1,0]]},
+ sweep:{d:.52,k:[I,[.2,0,0,-.15,1.04,.85,-1.0,1,0],[.45,10,0,.3,1.1,.82,1.9,1,0],[.7,6,0,.15,1.05,.92,1.2,1,0],[1,0,0,0,1,1,0,1,0]]},
+ uppercut:{d:.46,k:[I,[.2,-4,0,-.05,1,.92,1.4,1,0],[.45,8,6,.1,1.02,1.1,-1.2,1,.3],[.7,4,2,.05,1,1,-.5,1,0],[1,0,0,0,1,1,0,1,0]]}
+};
+/* ---------- qué movimiento usa cada habilidad ---------- */
+const SK={
+ 'Tajo en cruz':'claw','Escudo de fe':'guard','Voluntad':'raise','Carga heroica':'dash','Grito de guerra':'roar','Juicio sagrado':'smash','Bendición del rey':'buffflex','Estandarte':'plant','Ira del rey':'leap',
+ 'Flecha certera':'shoot','Lluvia de flechas':'castup','Paso del viento':'blink','Disparo perforante':'pshoot','Raíces vivas':'kneel','Savia viva':'raise','Ojo del halcón':'buffflex','Tormenta de espinas':'spin','Lluvia estelar':'cast',
+ 'Daga sombría':'thrustdash','Veneno':'cast','Velo de sombra':'cloak','Puñalada trasera':'thrust','Niebla ponzoñosa':'castup','Robo de vida':'bite','Pesadilla':'roar','Danza de cuchillas':'spin','Ejecución':'dash',
+ 'Martillazo':'smash','Piel de roca':'guard','Cerveza de hierro':'drink','Terremoto':'stomp','Lanzar hacha':'throw','Muro de piedra':'plant','Furia del forjador':'buffflex','Fisura':'sweep','Colapso de la montaña':'leap',
+ 'Zarpazo':'claw','Aullido':'drink','Instinto':'raise','Embestida':'dash','Mordisco feroz':'bite','Rugido':'roar','Piel de lobo':'buffflex','Salto depredador':'leap','Furia de la manada':'stomp',
+ 'Golpe brutal':'smash','Bramido orco':'roar','Sangre ardiente':'raise','Hachazo giratorio':'spin','Carga del jabalí':'dash','Piel de hierro':'guard','Ansia de sangre':'bite','Pisotón':'stomp','Waaagh':'leap',
+ 'Toque gélido':'cast','Hueso protector':'guard','Marchitar':'castup','Drenar alma':'bite','Aliento de tumba':'drink','Pacto oscuro':'raise','Plaga':'kneel','Lanza de huesos':'throw','Legión de muertos':'stomp',
+ 'Llamarada':'cast','Garra infernal':'thrustdash','Pacto de sangre':'bite','Bola de fuego':'shoot','Cadenas ardientes':'plant','Escudo de brasas':'guard','Alas oscuras':'blink','Lluvia de azufre':'castup','Apocalipsis':'leap'};
+const BY_FX={aoe:'smash',line:'thrust',shot:'shoot',heal:'raise',hot:'raise',buff:'buffflex',shield:'guard',dot:'cast',slow:'cast',stun:'roar',drain:'bite',blink:'blink',net:'shoot'};
+function kindOf(sk){if(!sk)return 'cast';if(SK[sk.n])return SK[sk.n];const f=sk.fx&&sk.fx[0];return BY_FX[f&&f.t]||'cast'}
+
+/* ---------- héroe ---------- */
+let dbgU=null;
+function play(kind,o){o=o||{};if(!K[kind])kind='slashA';const a=(o.ang===undefined?(typeof faceAngle==='function'?faceAngle():0):o.ang);
+  hero.an={k:kind,t0:T0,d:(o.d||K[kind].d),ax:Math.cos(a),ay:Math.sin(a)*.75,dist:o.dist||0,c:o.c||'#ffffff'}}
+/* pose del héroe en el instante u (0..1) de su movimiento actual */
+function poseAt(an,u){
+  const D=K[an.k],kf=D.k;let i=1;while(i<kf.length-1&&u>kf[i][0])i++;
+  const a=kf[i-1],b=kf[i],s=sm((u-a[0])/(b[0]-a[0]||1)),v=j=>a[j]+(b[j]-a[j])*s;
+  let fx=v(1),alpha=1,sx=v(4),sy=v(5);
+  if(D.dist===1){fx+=-an.dist*(1-sm(u/.55))}
+  if(D.dist===2){ /* parpadeo: se desvanece en el origen y aparece en el destino */
+    if(u<.3){const q=u/.3;fx=-an.dist;alpha=1-sm(q);sx=1-.7*q;sy=1+.5*q}
+    else{const q=sm((u-.3)/.3);alpha=q;sx=1.35-.35*q;sy=.75+.25*q}}
+  let dxj=0;if(D.jit&&u>.3&&u<.75)dxj=Math.sin(u*160)*D.jit;
+  return {dx:an.ax*fx+dxj,dy:an.ay*fx,up:v(2),rot:v(3),sx,sy,wr:v(6),ws:v(7),gl:v(8),alpha}}
+function heroPose(){
+  const an=hero.an;if(!an)return null;
+  let u=dbgU!==null?dbgU:(T0-an.t0)/an.d;if(u>=1&&dbgU===null){hero.an=null;return null}
+  const P=poseAt(an,clamp(u,0,1));P.an=an;P.u=u;return P}
+/* dibuja al héroe con el arma separada. Devuelve false si todavía no están listas las piezas */
+function drawHero(key,eq,dir,x,y,sc,alpha,P,look){
+  const tW=eqTier(eq,'weapon'),body=composeStrip(key,eq,look,1),wep=tW>=0?composeStrip(key,eq,look,2):null;
+  if(!body||(tW>=0&&!wep))return false;
+  const s=.56*sc,w=132*s,h=160*s,fr=FR[dir],flip=dir==='w',sg=P.an.ax>=0?1:-1,wsg=dir==='n'?-1:1,bob=Math.sin(performance.now()/500+x)*.8,piv=wep&&wep.piv&&wep.piv[fr];
+  const paint=(Q,al,withW,ghost)=>{
+    ctx.save();ctx.globalAlpha=al;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    ctx.translate(x+Q.dx,y+Q.dy-Q.up);ctx.rotate(Q.rot*sg);ctx.scale(Q.sx,Q.sy);ctx.translate(-x,-y);
+    ctx.save();if(flip){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(body,fr*132,0,132,160,-w/2,y-bob-h,w,h)}else ctx.drawImage(body,fr*132,0,132,160,x-w/2,y-bob-h,w,h);ctx.restore();
+    if(withW&&wep&&piv&&Q.ws>.02){
+      const px=(flip?-w/2:x-w/2)+piv[0]*s,py=y-bob-h+piv[1]*s;
+      const dw=(rr,aa)=>{ctx.save();ctx.globalAlpha=al*aa;if(flip){ctx.translate(x,0);ctx.scale(-1,1)}
+        ctx.translate(px-(flip?0:0),py);ctx.rotate(rr*wsg);ctx.scale(Q.ws,Q.ws);ctx.drawImage(wep,fr*132,0,132,160,-piv[0]*s,-piv[1]*s,w,h);ctx.restore()};
+      /* estela del arma cuando va rápido */
+      if(!ghost&&P.u!==undefined){for(let g=3;g>=1;g--){const q=poseAt(P.an,clamp(P.u-.035*g,0,1));if(Math.abs(q.wr-Q.wr)>.3&&q.ws>.5)dw(q.wr,.2/g)}}
+      dw(Q.wr,1)}
+    ctx.restore()};
+  shadowE(ctx,x+P.dx*.6,y+1,26*sc*.56*1.3*(1-P.up*.008),8*sc*.56*1.2,.28*(1-clamp(P.up/60,0,.5)));
+  if(P.an&&K[P.an.k].gh&&P.u<.8)for(let g=3;g>=1;g--){const q=poseAt(P.an,clamp(P.u-.07*g,0,1));paint(q,alpha*.2*(1-g/4),false,true)}
+  paint(P,alpha*P.alpha,true,false);
+  if(P.gl>.02){ctx.save();ctx.globalCompositeOperation='lighter';const cy=y-34*sc*.56*1.6-P.up,g=ctx.createRadialGradient(x+P.dx,cy,4,x+P.dx,cy,54);
+    const c=P.an.c||'#fff';g.addColorStop(0,hexA(c,.38*P.gl));g.addColorStop(1,hexA(c,0));ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x+P.dx,cy,40,58,0,0,7);ctx.fill();ctx.restore()}
+  return true}
+function hexA(c,a){let h=(c||'#ffffff').replace('#','');if(h.length===3)h=h.split('').map(q=>q+q).join('');return 'rgba('+(parseInt(h.substr(0,2),16)||255)+','+(parseInt(h.substr(2,2),16)||255)+','+(parseInt(h.substr(4,2),16)||255)+','+a.toFixed(3)+')'}
+
+/* ---------- monstruos y jefes ---------- */
+function strike(b,t){if(!b.mob)return;const M=MOBS[b.mob]||{},dx=hero.x-b.x,dy=hero.y-b.y,d=Math.hypot(dx,dy)||1;
+  b.an={k:'strike',t0:T0,d:M.boss?.42:.32,ax:dx/d,ay:dy/d*.75,rg:M.ai==='ranged'?1:0,boss:M.boss?1:0}}
+function hurt(b,mult){if(!b.mob)return;const dx=b.x-hero.x,dy=b.y-hero.y,d=Math.hypot(dx,dy)||1,M=MOBS[b.mob]||{};
+  b.an={k:'hit',t0:T0,d:.3,ax:dx/d,ay:dy/d*.75,amp:clamp((mult||1)/1.2,.6,2)*(M.boss?.55:1)}}
+function mobPose(b){
+  const M=MOBS[b.mob]||{},boss=!!M.boss,sc=M.sc||1,t=T0,P={dx:0,dy:0,up:0,rot:0,sx:1,sy:1};
+  const dirx=b.dir==='e'?1:b.dir==='w'?-1:0,br=Math.sin(t*(boss?1.5:2.3)+(b.bob||0)*.7);
+  P.sy+=br*(boss?.024:.017);P.sx-=br*(boss?.013:.009);if(boss)P.rot+=Math.sin(t*.9+(b.bob||0))*.012;
+  if(b.mv){const hp=Math.abs(Math.sin((b.ph||0)*Math.PI));P.rot+=dirx*.05;P.sy+=hp*.03;P.sx-=hp*.015;if(M.ai==='fast')P.up+=hp*5;else if(boss)P.up+=hp*1.5}
+  const sp=Math.hypot(b.kx||0,b.ky||0);if(sp>180){const e=clamp((sp-180)/300,0,1);P.sx+=.16*e;P.sy-=.1*e;P.rot+=dirx*.18*e}
+  if(b.stun>0){P.rot+=Math.sin(t*15)*.07;P.sx+=Math.sin(t*15)*.02;P.up+=Math.abs(Math.sin(t*7))*2}
+  if(b.tele){const k=clamp(b.tele.t/b.tele.dur,0,1),slam=boss&&b.tele.r>=190,cr=sm(k/.65),spr=sm((k-.65)/.35);
+    P.dx+=Math.sin(t*80)*(boss?1.8:1.2)*k;
+    if(slam){const rise=sm((k-.25)/.5)*(1-sm((k-.88)/.12));P.up+=22*rise;P.sy+=.14*rise-.1*cr*(1-sm((k-.25)/.2));P.sx-=.05*rise}
+    else{P.sy+=-.15*cr*(1-spr)+.1*spr;P.sx+=.07*cr*(1-spr)-.04*spr;P.rot-=dirx*.1*cr*(1-spr)}}
+  const A=b.an;
+  if(A){const u=(T0-A.t0)/A.d;
+    if(u>=1)b.an=null;
+    else if(A.k==='strike'){const env=Math.sin(Math.PI*u),L=(A.rg?0:(A.boss?30:20))*sc;P.dx+=A.ax*L*env;P.dy+=A.ay*L*env;P.sx+=(A.rg?-.06:.14)*env;P.sy+=(A.rg?.12:-.1)*env;P.rot+=dirx*(A.rg?-.05:.16)*env;P.up+=(A.rg?6:(A.boss?4:0))*env}
+    else{const e2=u<.15?u/.15:Math.pow(1-(u-.15)/.85,2);P.dx+=A.ax*7*A.amp*e2;P.dy+=A.ay*5*A.amp*e2;P.sx-=.1*A.amp*e2;P.sy+=.1*A.amp*e2;P.rot+=(A.ax>=0?1:-1)*.12*A.amp*e2}}
+  return P}
+/* muerte: se tambalea, cae hacia atrás y se desvanece */
+const dying=[];
+function die(b){if(!b.mob)return;const M=MOBS[b.mob]||{},dx=b.x-hero.x,dy=b.y-hero.y,d=Math.hypot(dx,dy)||1;
+  if(dying.length>24)dying.shift();
+  const o={mob:b.mob,x:b.x,y:b.y,dir:b.dir||'s',ph:b.ph||0,bob:b.bob||0,mv:false,flash:.14,stun:0,kx:0,ky:0,t0:T0,d:M.boss?1.5:.85,ax:dx/d,ay:dy/d*.75,lvl:(typeof LV!=='undefined'?LV.id:''),boss:!!M.boss};
+  dying.push(o);
+  setTimeout(()=>{try{VFX.puff(o.x,o.y,'#cfc4aa',o.boss?12:6,o.boss?110:60);if(o.boss)VFX.shake(5,.25)}catch(e){}},Math.round(o.d*430))}
+function deathPose(o){const u=clamp((T0-o.t0)/o.d,0,1);o.flash=u<.12?.1:0;const fall=sm((u-.12)/.55),P={dx:o.ax*16*sm(u),dy:o.ay*10*sm(u),up:6*Math.sin(Math.PI*clamp(u*4,0,1))*(1-fall),rot:(o.ax>=0?1:-1)*1.5*fall,sx:1+.1*fall,sy:1-.14*fall};
+  P.alpha=1-sm((u-.55)/.45);return P}
+function tick(){for(let i=dying.length-1;i>=0;i--)if(T0-dying[i].t0>dying[i].d||T0<dying[i].t0)dying.splice(i,1)}
+return{K,SK,kindOf,play,heroPose,drawHero,strike,hurt,mobPose,die,deathPose,dying,tick,dbg:v=>{dbgU=v}}})();

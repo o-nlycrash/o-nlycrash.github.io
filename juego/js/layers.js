@@ -123,6 +123,7 @@ function drawHelmet(g,fx,fi,tier,view){
   g.restore()}
 
 /* armas y escudos (piezas sueltas con anclaje en la mano) */
+let WPIV=null;
 function drawWeapon(g,fx,fi,tier,view,over){
   const pal=PAL[tier],H=fi.H,top=fi.top;
   g.save();g.translate(fx,0);
@@ -134,11 +135,13 @@ function drawWeapon(g,fx,fi,tier,view,over){
     const vx=HT[2]-HT[0],vy=HT[3]-HT[1],L=[H*.34,H*.46,H*.5,H*.44][tier],k=L/Math.hypot(vx,vy);
     const lean=view==='f'?.28:view==='b'?-.28:.55,rot=(-Math.PI/2+lean)-Math.atan2(vy,vx);
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    WPIV=[hx,hy];
     g.translate(hx,hy);g.rotate(rot);g.scale(k,k);g.drawImage(wim,-HT[0],-HT[1]);
     g.restore();return}
   if(view==='f'){hx=fi.tr+PXs*2;hy=top+H*.62;dx=PXs*1.5;dy=-1}
   else if(view==='b'){hx=fi.tl-PXs*2;hy=top+H*.62;dx=-PXs*1.5;dy=-1}
   else{hx=fi.cx+fi.tw*.35;hy=top+H*.6;dx=PXs*3.2;dy=-2}
+  WPIV=[hx,hy];
   const len=[H*.26,H*.5,H*.58,H*.6][tier];
   const ex=hx+dx*(len/PXs)*.22*(view==='s'?1.4:1),ey=hy-len*(view==='s'?.78:1);
   if(tier===3){ /* hacha */
@@ -218,14 +221,14 @@ function applyLook(g,W,Hh,info,key,look){
 
 /* ---------- composición ---------- */
 const compCache=new Map();
-function composeStrip(key,eq,look){
-  const sig=key+'|w'+eq.weapon+'|'+lookSig(look); /* el equipo NO se ve: solo el arma */
+function composeStrip(key,eq,look,mode){mode=mode||0; /* 0 normal · 1 cuerpo sin arma · 2 solo el arma (para animar el ataque) */
+  const sig=key+'|w'+eq.weapon+'|'+lookSig(look)+(mode?'|m'+mode:''); /* el equipo NO se ve: solo el arma */
   let c=compCache.get(sig);if(c)return c;
   let im=IMG(BODY_SRC(key));if(!ok(im))return null;im=flipSides(im,key);
   const info=bodyInfo(key,im),W=im.naturalWidth,Hh=im.naturalHeight;
   c=document.createElement('canvas');c.width=W;c.height=Hh;
-  const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
-  if(!lookIsDef(look)&&applyLook(g,W,Hh,info,key,look)===false)return null;
+  const g=c.getContext('2d');g.imageSmoothingEnabled=false;if(mode!==2)g.drawImage(im,0,0);
+  if(mode!==2&&!lookIsDef(look)&&applyLook(g,W,Hh,info,key,look)===false)return null;
   const tH=-1,tC=-1,tL=-1,tB=-1,tS=-1,tW=eqTier(eq,'weapon');
   {const ws=tW>=0?gearSrc('weapon',tW):'';if(ws&&!IMG(ws).complete)return null}
   const BAND={chest:[.40,.62],legs:[.60,.82],boots:[.82,1.02]};
@@ -244,6 +247,6 @@ function composeStrip(key,eq,look){
     if(tC>=1)tintBand(g,fx,Math.round(T+H*BAND.chest[0]),Math.round(T+H*BAND.chest[1]),PAL[tC],tC,view,fi,'chest');
     if(tH>=1)drawHelmet(g,fx,fi,tH,view);
     if(tS>=0&&view!=='s')drawShield(g,fx,fi,tS,view);
-    if(tW>=0)drawWeapon(g,fx,fi,tW,view)}
-  if(compCache.size>48)compCache.delete(compCache.keys().next().value);
+    if(tW>=0&&mode!==1){WPIV=null;drawWeapon(g,fx,fi,tW,view);if(mode===2){(c.piv=c.piv||[])[f]=WPIV}}}
+  if(compCache.size>64)compCache.delete(compCache.keys().next().value);
   compCache.set(sig,c);return c}
