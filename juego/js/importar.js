@@ -7,7 +7,7 @@ const IMP=(function(){
   function calc(p){const rpg=p.rpg||{},lvl=Math.max(1,Math.min(60,rpg.lvl|0||1)),pr=p.prem&&typeof p.prem==='object'?p.prem:{},prem=Object.keys(pr).filter(k=>pr[k]);
     const comp=prem.filter(k=>k.startsWith('cp_')).length,usd=prem.reduce((a,k)=>a+(CENT[k]||(k.startsWith('cp_')?999:0)),0)/100;
     const pay=prem.length>0||(+p.paid>0)||p.comprador===true,benef=prem.includes('apoyo')||p.benefactor===true||!!p.muro;
-    const gold=Math.min(60000,lvl*600)+(pay?Math.min(300000,20000*prem.length+5000*comp):0);
+    const gold=Math.min(5000,lvl*80)+(pay?Math.min(6000,1000*prem.length+500*comp):0); // simbólico: el valor real de las compras se paga con cosméticos de Fundador (hero.valorCompras)
     return{lvl,prem,pay,benef,usd,gold}}
   async function run(){const b=document.getElementById('impMsg');const say=t=>{if(b)b.textContent=t;else toast(t,3500)};
     if(hero.imp)return say('Ya trajiste tu progreso antes.');
