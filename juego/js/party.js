@@ -5,7 +5,7 @@
    - Jefes también se reparten; el botín y las misiones cuentan solo para quien mató. */
 const PT=(()=>{
   const MAXM=5,RANGE=1600,FRESH=12000;
-  let pid=null,members=new Map(),unsub=null,loop=null,lastHb=0,lastSeq=0,baseline=false,lastEv=new Map(),panel=null;
+  let pid=null,members=new Map(),unsub=null,loop=null,lastHb=0,lastSeq=0,baseline=false,lastEv=new Map(),lastHh=new Map(),hq=[],hqT=0,panel=null;
   const rt=()=>window.CLOUD&&CLOUD.rt&&CLOUD.rt.db?CLOUD.rt:null;
   const me=()=>(window.CLOUD&&CLOUD.uid&&CLOUD.uid())||(loop&&loop.uid)||null;
   // ---- transporte: Realtime Database, o BroadcastChannel para pruebas (?ptloop=1) ----
@@ -25,18 +25,20 @@ const PT=(()=>{
   // ---- grupo ----
   const code=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
   const active=()=>!!pid&&members.size>1;
-  function enter(id,isNew){pid=id;members.clear();lastEv.clear();baseline=false;if(unsub){try{unsub()}catch(e){}unsub=null}
+  function enter(id,isNew){pid=id;members.clear();lastEv.clear();lastHh.clear();hq=[];baseline=false;if(unsub){try{unsub()}catch(e){}unsub=null}
     unsub=T.watch(v=>{const now=performance.now(),mm=(v&&v.m)||{};
       for(const k in mm){const d=mm[k];if(!d)continue;let o=members.get(k);if(!o){o={id:k,seen:now,t:0};members.set(k,o)}if(d.t!==o.t){o.t=d.t;o.seen=now}Object.assign(o,{n:d.n,lv:d.lv|0,x:d.x,y:d.y,map:d.map})}
       for(const k of [...members.keys()])if(!(k in mm))members.delete(k);
       if(members.size>MAXM&&!members.has('__x')){const ids=[...members.keys()].sort();if(!ids.slice(0,MAXM).includes(me())){toast('👥 Ese grupo está lleno (máx. 5)',2500);leave(true);return}}
       const ev=(v&&v.ev)||{};
       for(const k in ev){const e=ev[k];if(!e)continue;const prev=lastEv.get(k);lastEv.set(k,e.seq);if(!baseline||k===me()||prev===undefined&&!baseline)continue;if(e.seq!==prev)onRemoteKill(k,e)}
+      const hh=(v&&v.hh)||{};
+      for(const k in hh){const e=hh[k];if(!e)continue;const prev=lastHh.get(k);lastHh.set(k,e.seq);if(!baseline||k===me()||e.seq===prev)continue;onRemoteHits(k,e)}
       baseline=true;panelRefresh()});
-    hb(true);T.od('m/'+me());T.od('ev/'+me());if(isNew)toast('👥 Grupo creado. Código: '+id+' (compártelo)',5000);panelRefresh()}
+    hb(true);T.od('m/'+me());T.od('ev/'+me());T.od('hh/'+me());if(isNew)toast('👥 Grupo creado. Código: '+id+' (compártelo)',5000);panelRefresh()}
   function create(){if(!me())return toast('👥 Necesitas conexión para crear un grupo',2500);enter(code(),true)}
   function join(c){c=String(c||'').trim().toUpperCase();if(c.length!==5)return toast('👥 El código tiene 5 letras/números',2200);if(!me())return toast('👥 Necesitas conexión',2200);enter(c,false);toast('👥 Te uniste al grupo '+c,3000)}
-  function leave(quiet){if(pid&&me()){try{T.del('m/'+me());T.del('ev/'+me())}catch(e){}}if(unsub){try{unsub()}catch(e){}unsub=null}pid=null;members.clear();lastEv.clear();baseline=false;if(!quiet)toast('👥 Saliste del grupo',2000);panelRefresh()}
+  function leave(quiet){if(pid&&me()){try{T.del('m/'+me());T.del('ev/'+me());T.del('hh/'+me())}catch(e){}}if(unsub){try{unsub()}catch(e){}unsub=null}pid=null;members.clear();lastEv.clear();lastHh.clear();hq=[];baseline=false;if(!quiet)toast('👥 Saliste del grupo',2000);panelRefresh()}
   function hb(force){const now=performance.now();if(!pid||!me()||(!force&&now-lastHb<2000))return;lastHb=now;T.set('m/'+me(),{n:String(hero.name||'Jugador').slice(0,14),lv:hero.lv,x:Math.round(hero.x),y:Math.round(hero.y),map:LV.id,t:Date.now()})}
   // ---- reparto ----
   const fresh=m=>m.id===me()||performance.now()-m.seen<FRESH;
@@ -46,10 +48,20 @@ const PT=(()=>{
   // lo llama killMob: devuelve la XP propia y avisa a los demás
   function onKill(b,raw){hb(true);const el=eligible(LV.id,b.x,b.y),mineIn=el.some(z=>z.id===me());
     if(!active()||!mineIn||el.length<2)return null;
-    T.set('ev/'+me(),{seq:(lastSeq=Date.now()),raw:Math.round(raw),mlv:b.lv,x:Math.round(b.x),y:Math.round(b.y),map:LV.id});
+    T.set('ev/'+me(),{seq:(lastSeq=Date.now()),raw:Math.round(raw),mob:b.mob||'',mlv:b.lv,x:Math.round(b.x),y:Math.round(b.y),map:LV.id});
     return{xp:share(raw,b.lv,el.length),n:el.length}}
-  function onRemoteKill(k,e){if(e.map!==LV.id)return;const el=eligible(e.map,e.x,e.y);if(el.length<2||!el.some(z=>z.id===me()))return;
+  function onRemoteKill(k,e){if(e.map!==LV.id)return;{const km0=members.get(k);if(km0&&fresh(km0)&&Math.hypot(km0.x-hero.x,km0.y-hero.y)<RANGE)onRemoteDeath(e)}const el=eligible(e.map,e.x,e.y);if(el.length<2||!el.some(z=>z.id===me()))return;
     const xp=share(e.raw,e.mlv,el.length);addXp(xp);const km=members.get(k);floaters.push({x:hero.x,y:hero.y-80,t:0,txt:'+'+xp+' XP 👥',c:'#b8f0a0'});if(km)toast('👥 +'+xp+' XP del grupo ('+km.n+')',1400)}
+  // ---- golpes compartidos: ves el daño que tus compañeros le hacen a "tu copia" del monstruo ----
+  // Los monstruos viven en cada pantalla; se emparejan por tipo, nivel y cercanía. El daño espejo nunca mata
+  // (deja 1 de vida) y la copia desaparece sola cuando el compañero lo remata; la XP ya se reparte aparte.
+  const near=(mob,lv,x,y,r)=>{let best=null,bd=r;for(const w of wild){if(w.mob!==mob||w.lvl!==LV.id||w.hp<=0||Math.abs(w.lv-lv)>1)continue;const d=Math.hypot(w.x-x,w.y-y);if(d<bd){bd=d;best=w}}return best};
+  function onHit(b,dmg,crit){if(!active()||!b.mob||b.pl)return;hq.push({m:b.mob,l:b.lv,x:Math.round(b.x),y:Math.round(b.y),d:dmg,c:crit?1:0});if(hq.length>8)hq.shift()}
+  function flush(){const now=performance.now();if(!hq.length||now-hqT<200||!pid||!me())return;hqT=now;T.set('hh/'+me(),{seq:Date.now(),map:LV.id,l:hq.splice(0,8)})}
+  function onRemoteHits(k,e){if(e.map!==LV.id)return;const m=members.get(k);if(!m||!fresh(m)||Math.hypot(m.x-hero.x,m.y-hero.y)>RANGE)return;
+    for(const h of e.l||[]){const w=near(h.m,h.l,h.x,h.y,230);if(!w)continue;w.hp=Math.max(1,w.hp-h.d);w.flash=.12;w.aggro=w.aggro||0;
+      floaters.push({x:w.x,y:w.y-60,t:0,txt:'-'+h.d,c:h.c?'#ffb070':'#c8e8ff',big:h.c?1:0,sx:Math.random()*20-10});VFX.burst(w.x,w.y-30,'#c8e8ff',.5)}}
+  function onRemoteDeath(e){if(!e.mob)return;const w=near(e.mob,e.mlv,e.x,e.y,260);if(w){const i=wild.indexOf(w);if(i>=0){ANIM.die(w);wild.splice(i,1);if(hero.target===w)hero.target=null;const L=w.homeL;if(L&&w.spw)setTimeout(()=>spawnOne(L,w.spw,MOBS[w.mob]),6000)}}}
   // ---- panel ----
   function panelRefresh(){if(!panel||panel.style.display==='none')return;const inP=!!pid;let h='<div style="display:flex;justify-content:space-between;align-items:center"><b>👥 Grupo</b><button class="sb" data-a="x">✕</button></div>';
     if(!inP)h+='<div class="note" style="margin:6px 0">Hasta 5 jugadores comparten la XP de cada monstruo. Todos deben estar cerca y tener al menos 2/3 del nivel del más alto.</div><button class="sb go" data-a="new">Crear grupo</button><div style="margin-top:8px"><input id="ptCode" maxlength="5" placeholder="CÓDIGO" style="width:90px;text-transform:uppercase;padding:5px;border-radius:6px;border:1px solid #888;background:#111;color:#fff"> <button class="sb" data-a="join">Unirme</button></div>';
@@ -60,8 +72,9 @@ const PT=(()=>{
   function openPanel(){if(!panel){panel=document.createElement('div');panel.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:rgba(18,22,32,.96);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px;min-width:250px;max-width:86vw;color:#fff;font-size:13px';document.body.appendChild(panel);
       panel.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x')panel.style.display='none';else if(k==='new')create();else if(k==='join'){join(panel.querySelector('#ptCode').value)}else if(k==='leave')leave();panelRefresh()})}
     panel.style.display=panel.style.display==='none'||!panel.style.display?'block':'none';panelRefresh()}
+  setInterval(flush,200);
   const iv=setInterval(()=>{hb();const b=document.getElementById('bPt');if(b&&!b._pt){b._pt=1;b.onclick=openPanel}if(b){b.style.opacity=pid?1:.8;b.style.display=(pid||hero.lv>=10)?'':'none'}if(panel&&panel.style.display==='block')panelRefresh()},1000);
   window.addEventListener('beforeunload',()=>{try{if(pid&&me()){T.del('m/'+me());T.del('ev/'+me())}}catch(e){}});
   {const u=new URLSearchParams(location.search).get('ptloop');if(u)useLoop(u)}
-  return{create,join,leave,onKill,active,useLoop,openPanel,get id(){return pid},members};
+  return{onHit,create,join,leave,onKill,active,useLoop,openPanel,get id(){return pid},members};
 })();

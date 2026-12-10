@@ -303,6 +303,7 @@ function hit(b,mult,kb){if(b.pl&&!pvpGate(b))return;wearGear('atk',.12);const dm
   VFX.burst(b.x,b.y-30,VFX.col||(mult>1.8?'#ffb04a':'#fff0d0'),mult>1.8?1.5:.8);if(mult>1.8){VFX.shake(3.5,.14);if(mult>2.2)VFX.hitstop(.05)}
   if(kb){const a=Math.atan2(b.y-hero.y,b.x-hero.x);b.kx=Math.cos(a)*kb;b.ky=Math.sin(a)*kb}
   hero.ult=Math.min(100,hero.ult+(mult>1.8?9:5));
+  if(typeof PT!=='undefined')PT.onHit(b,dmg,mult>1.8);
   if(b.mob&&b.hp<=0)killMob(b);
   if(b.hp<=b.max*.25&&!b.weak&&!b.pl){b.weak=1;floaters.push({x:b.x,y:b.y-84,t:0,txt:'¡Débil! 🕸️',c:'#8ff0a8'})}}
 function aoe(r,mult,kind,ult){const l=foes().filter(b=>Math.hypot(b.x-hero.x,b.y-hero.y)<r+20);hero.swing=.3;rings.push({x:hero.x,y:hero.y,r:10,mr:r,t:0,c:ult?'#ffd24a':'#fff',w:ult?8:5});
