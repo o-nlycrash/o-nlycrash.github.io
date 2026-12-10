@@ -49,7 +49,9 @@ const PAL=[
  {b:'#7b8794',d:'#4a5360',l:'#c5cfdb',k:'#262c36'}, /* 6 hierro */
  {b:'#5f86c8',d:'#34528a',l:'#bcd4f6',k:'#16254a'}, /* 7 acero */
  {b:'#7a42c9',d:'#3f1f78',l:'#c394ff',k:'#1e0c40'}, /* 8 vacío */
- {b:'#8a2330',d:'#4a0f18',l:'#e0505e',k:'#1a0508'}  /* 9 sombra */
+ {b:'#8a2330',d:'#4a0f18',l:'#e0505e',k:'#1a0508'}, /* 9 sombra */
+ {b:'#1f9fa8',d:'#0e5560',l:'#7ff0f5',k:'#06262c'}, /* 10 abismo */
+ {b:'#e0b83a',d:'#9a7414',l:'#fff0a0',k:'#4a3406'}  /* 11 titán */
 ];
 
 /* ---------- medición del cuerpo (por raza/género, una vez) ---------- */
