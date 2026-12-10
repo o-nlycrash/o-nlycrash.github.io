@@ -145,6 +145,59 @@ function drawHelmet(g,fx,fi,tier,view){
     R(g,cx-PXs,yTop-PXs,PXs*2,PXs,'#ffe29a')}
   g.restore()}
 
+
+/* ---------- adornos: cresta/cuernos/alas del casco, hombreras y capa (se pintan por código, cacheados) ---------- */
+const HORN_T={2:'spikes',5:'plume',6:'fin',7:'plume',8:'spikes',9:'horns',10:'fin',11:'crown',12:'horns',13:'crown',14:'wings',15:'fin',16:'crown',17:'wings',18:'fin',19:'plume',20:'halo',21:'crown',22:'halo',23:'halo',24:'horns'};
+function helmOrn(g,fx,fi,tier,view){
+  const kind=HORN_T[tier];if(!kind||tier===2)return;
+  const pal=PAL[tier]||PAL[1],hw=Math.max(fi.hw,fi.H*.30)+PXs,cx=fi.hcx+(view==='s'?-PXs:0),yT=fi.top-PXs,big=tier>=12?1:0;
+  g.save();g.translate(fx,0);
+  const sd=view==='s'?[1]:[-1,1];
+  if(kind==='plume'){
+    if(view==='s'){for(let i=0;i<6;i++)R(g,cx-PXs*(i+1),yT-PXs*(i<2?i+1:3-(i-2)*.4),PXs,PXs*2,i%2?pal.l:pal.b);R(g,cx,yT-PXs*2,PXs,PXs*2,pal.k)}
+    else{for(let i=0;i<4;i++){R(g,cx-PXs/2,yT-PXs*(i+1),PXs,PXs,i===3?pal.l:pal.b)}R(g,cx-PXs*1.5,yT-PXs*3,PXs,PXs*2,pal.d);R(g,cx+PXs/2,yT-PXs*3,PXs,PXs*2,pal.l)}}
+  else if(kind==='fin'){
+    const n=view==='s'?5:4;for(let i=0;i<n;i++){const hgt=PXs*(n-i);
+      if(view==='s')R(g,cx-PXs*i-PXs,yT-hgt*.6,PXs,hgt*.6+PXs,i?pal.b:pal.l);else R(g,cx-PXs/2,yT-PXs*(i+1),PXs*(n-i>2?1:1),PXs,i===n-1?pal.l:pal.b)}
+    if(view!=='s'){R(g,cx-PXs*1.5,yT-PXs,PXs,PXs,pal.d);R(g,cx+PXs/2,yT-PXs,PXs,PXs,pal.d)}}
+  else if(kind==='horns'||kind==='spikes'){
+    const L=PXs*(big?6:4);for(const d of sd){const bx=cx+d*hw/2.1;
+      LN(g,bx,yT+PXs*2,bx+d*PXs*(big?3:2),yT-L*.5,PXs,pal.d);LN(g,bx+d*PXs*(big?3:2),yT-L*.5,bx+d*PXs*(big?2:1),yT-L,PXs,pal.l);R(g,bx,yT+PXs,PXs,PXs,pal.k)}}
+  else if(kind==='crown'){
+    const n=view==='s'?3:5;for(let i=0;i<n;i++){const ox=view==='s'?(i-1)*PXs*2:(i-(n-1)/2)*PXs*2,h=PXs*(i%2?2:3);
+      R(g,cx+ox-PXs/2,yT-h+PXs,PXs,h,i%2?pal.b:pal.l)}R(g,cx-hw/2,yT+PXs,hw,PXs,pal.l)}
+  else if(kind==='wings'){
+    for(const d of sd){const bx=cx+d*hw/2.1;for(let i=0;i<4;i++){LN(g,bx+d*PXs*i*.8,yT+PXs*(2-i*.5),bx+d*PXs*(i*.8+2.5),yT-PXs*(i*1.6+1),PXs,i%2?pal.l:pal.b)}R(g,bx,yT+PXs,PXs,PXs,pal.k)}}
+  else if(kind==='halo'){
+    const hy=yT-PXs*3,hr=Math.max(hw*.55,PXs*5);g.globalAlpha=.9;
+    for(let a=0;a<=Math.PI*2;a+=.3)R(g,cx+Math.cos(a)*hr*.8,hy+Math.sin(a)*hr*.4,PXs,PXs,a>Math.PI?pal.l:'#ffffff');g.globalAlpha=.3;R(g,cx-hr*.6,hy-PXs,hr*1.2,PXs*2,pal.l)}
+  g.restore()}
+/* hombreras */
+const PAULD_T={2:'spike',3:'spike',8:'spike',9:'spike',12:'spike',24:'spike',14:'wing',17:'wing',20:'wing'};
+function drawPauldrons(g,fx,fi,tier,view){
+  if(tier<2)return;const pal=PAL[tier]||PAL[1],y0=fi.top+fi.H*.38,w=PXs*(tier>=14?5:tier>=8?4:3),h=PXs*(tier>=8?3:2),kind=PAULD_T[tier]||'round';
+  g.save();g.translate(fx,0);
+  const xs=view==='s'?[fi.cx-PXs]:[fi.tl-PXs*1.5,fi.tr+PXs*1.5-w];
+  for(let k=0;k<xs.length;k++){const x=xs[k],out=view==='s'?0:(k?1:-1);
+    R(g,x-PXs,y0-PXs,w+PXs*2,h+PXs,pal.k);R(g,x,y0-PXs,w,h,pal.b);R(g,x,y0-PXs,w,PXs,pal.l);R(g,x,y0+h-PXs*2,w,PXs,pal.d);
+    if(kind==='spike'){LN(g,x+w/2,y0-PXs*1.5,x+w/2+out*PXs,y0-PXs*4.5,PXs,pal.l)}
+    if(kind==='wing'){for(let i=0;i<3;i++)LN(g,x+w/2,y0-PXs,x+w/2+out*PXs*(i+2),y0-PXs*(2+i*1.4),PXs,i%2?pal.l:pal.b)}
+    if(tier>=11)R(g,x+w/2-PXs/2,y0,PXs,PXs,pal.l)}
+  g.restore()}
+/* capa: va detrás del cuerpo (destination-over) o sobre la espalda */
+function drawCape(g,fx,fi,tier,view){
+  if(tier<5)return;const pal=PAL[tier]||PAL[1],y0=fi.top+fi.H*.38,y1=fi.top+fi.H*(.80+(tier>=14?.08:0)),w=fi.tw+PXs*2;
+  g.save();g.translate(fx,0);
+  const body=view==='b';
+  if(!body)g.globalCompositeOperation='destination-over';
+  const x0=view==='s'?fi.cx-fi.tw*.62-PXs*3:fi.cx-w/2-PXs;
+  const ww=view==='s'?fi.tw*.62+PXs*2:w+PXs*2;
+  for(let y=y0;y<y1;y+=PXs){const t=(y-y0)/(y1-y0),flare=Math.round(t*2)*PXs*(view==='s'?1:.5),xa=x0-flare,wa=ww+flare*(view==='s'?.2:2);
+    R(g,xa,y,wa,PXs,pal.k);if(wa>PXs*2){R(g,xa+PXs,y,wa-PXs*2,PXs,t<.2?pal.b:pal.d);
+      if(body&&wa>PXs*8){const m=xa+wa/2;R(g,m-PXs*.5,y,PXs,PXs,pal.k);if(((y-y0)/PXs)%3===1){R(g,xa+PXs*2,y,PXs,PXs,pal.b);R(g,xa+wa-PXs*3,y,PXs,PXs,pal.b)}}}}
+  if(body){const m=fi.cx;R(g,m-PXs,y0+PXs*4,PXs*2,PXs*2,pal.l);R(g,m-PXs/2,y0+PXs*3,PXs,PXs,pal.l);R(g,m-PXs/2,y0+PXs*6,PXs,PXs,pal.l)}
+  g.restore()}
+
 /* armas y escudos (piezas sueltas con anclaje en la mano) */
 let WPIV=null;
 function drawWeapon(g,fx,fi,tier,view,over){
@@ -265,7 +318,7 @@ function handInfo(key,info,W,Hh){
 const compCache=new Map();
 function composeStrip(key,eq,look,mode){mode=mode||0; /* 0 normal · 1 cuerpo sin arma · 2 solo el arma (para animar el ataque) */
   const aT=['head','chest','legs','boots'].map(sl=>{const t=eqTier(eq,sl);return t>=1?VIS(t):-1});
-  const sig=key+'|w'+eq.weapon+'|a'+aT.join(',')+'|'+lookSig(look)+(mode?'|m'+mode:'');
+  const sig=key+'|o2|w'+eq.weapon+'|a'+aT.join(',')+'|'+lookSig(look)+(mode?'|m'+mode:'');
   let c=compCache.get(sig);if(c)return c;
   let im=IMG(BODY_SRC(key));if(!ok(im))return null;im=flipSides(im,key);
   const info=bodyInfo(key,im),W=im.naturalWidth,Hh=im.naturalHeight;
@@ -290,7 +343,9 @@ function composeStrip(key,eq,look,mode){mode=mode||0; /* 0 normal · 1 cuerpo si
     if(tL>=1)tintBand(g,fx,Math.round(T+H*BAND.legs[0]),Math.round(T+H*BAND.legs[1]),(PAL[tL]||PAL[1]),tL,view,fi,'legs');
     if(tB>=1)tintBand(g,fx,Math.round(T+H*BAND.boots[0]),fi.bot+PXs,PAL[tB],tB,view,fi,'boots');
     if(tC>=1)tintBand(g,fx,Math.round(T+H*BAND.chest[0]),Math.round(T+H*BAND.chest[1]),PAL[tC],tC,view,fi,'chest');
-    if(tH>=1)drawHelmet(g,fx,fi,tH,view);
+    if(aT[1]>=1){drawCape(g,fx,fi,aT[1],view);if(view==='b')drawPauldrons(g,fx,fi,aT[1],view)}
+    if(tH>=1){drawHelmet(g,fx,fi,tH,view);helmOrn(g,fx,fi,tH,view)}
+    if(aT[1]>=1&&view!=='b')drawPauldrons(g,fx,fi,aT[1],view);
     if(tS>=0&&view!=='s')drawShield(g,fx,fi,tS,view);
     if(tW>=0&&mode!==1){WPIV=null;drawWeapon(g,fx,HND&&HND[f]?Object.assign({},fi,{hand:HND[f]}):fi,tW,view);if(mode===2){(c.piv=c.piv||[])[f]=WPIV}}}
   if(compCache.size>64)compCache.delete(compCache.keys().next().value);
