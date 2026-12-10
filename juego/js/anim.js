@@ -56,8 +56,9 @@ function kindOf(sk){if(!sk)return 'cast';if(SK[sk.n])return SK[sk.n];const f=sk.
 
 /* ---------- héroe ---------- */
 let dbgU=null;
-function play(kind,o){o=o||{};if(!K[kind])kind='slashA';const a=(o.ang===undefined?(typeof faceAngle==='function'?faceAngle():0):o.ang);
-  hero.an={k:kind,t0:T0,d:(o.d||K[kind].d),ax:Math.cos(a),ay:Math.sin(a)*.75,dist:o.dist||0,c:o.c||'#ffffff'}}
+function play(kind,o){playOn(hero,kind,o)}
+function playOn(h,kind,o){o=o||{};if(!K[kind])kind='slashA';const a=(o.ang===undefined?(typeof faceAngle==='function'&&h===hero?faceAngle():0):o.ang);
+  h.an={k:kind,t0:T0,d:(o.d||K[kind].d),ax:Math.cos(a),ay:Math.sin(a)*.75,dist:o.dist||0,c:o.c||'#ffffff'}}
 /* pose del héroe en el instante u (0..1) de su movimiento actual */
 function poseAt(an,u){
   const D=K[an.k],kf=D.k;let i=1;while(i<kf.length-1&&u>kf[i][0])i++;
@@ -69,9 +70,9 @@ function poseAt(an,u){
     else{const q=sm((u-.3)/.3);alpha=q;sx=1.35-.35*q;sy=.75+.25*q}}
   let dxj=0;if(D.jit&&u>.3&&u<.75)dxj=Math.sin(u*160)*D.jit;
   return {dx:an.ax*fx+dxj,dy:an.ay*fx,up:v(2),rot:v(3),sx,sy,wr:v(6),ws:v(7),gl:v(8),alpha}}
-function heroPose(){
-  const an=hero.an;if(!an)return null;
-  let u=dbgU!==null?dbgU:(T0-an.t0)/an.d;if(u>=1&&dbgU===null){hero.an=null;return null}
+function heroPose(h){h=h||hero;
+  const an=h.an;if(!an)return null;
+  let u=dbgU!==null&&h===hero?dbgU:(T0-an.t0)/an.d;if(u>=1&&(dbgU===null||h!==hero)){h.an=null;return null}
   const P=poseAt(an,clamp(u,0,1));P.an=an;P.u=u;return P}
 /* dibuja al héroe con el arma separada. Devuelve false si todavía no están listas las piezas */
 function drawHero(key,eq,dir,x,y,sc,alpha,P,look){
@@ -98,6 +99,12 @@ function drawHero(key,eq,dir,x,y,sc,alpha,P,look){
   return true}
 function hexA(c,a){let h=(c||'#ffffff').replace('#','');if(h.length===3)h=h.split('').map(q=>q+q).join('');return 'rgba('+(parseInt(h.substr(0,2),16)||255)+','+(parseInt(h.substr(2,2),16)||255)+','+(parseInt(h.substr(4,2),16)||255)+','+a.toFixed(3)+')'}
 
+/* ---------- otros jugadores (en línea) ---------- */
+/* lo que se publica del ataque actual: [movimiento, ángulo, distancia, color, id] */
+function pack(){const a=hero.an;return a?[a.k,Math.round(Math.atan2(a.ay/.75,a.ax)*100)/100,Math.round(a.dist),a.c,Math.round(a.t0*1000)]:0}
+/* al recibir el paquete de otro jugador: si es un ataque nuevo y reciente, se anima en su personaje */
+function onRemote(p,pk,age){if(!pk)return;const a=Array.isArray(pk)?pk:[pk[0],pk[1],pk[2],pk[3],pk[4]];if(a[4]===p.anId||!K[a[0]])return;p.anId=a[4];if(age>1500)return;
+  playOn(p,a[0],{ang:+a[1]||0,dist:+a[2]||0,c:a[3]||'#ffffff'})}
 /* ---------- monstruos y jefes ---------- */
 function strike(b,t){if(!b.mob)return;const M=MOBS[b.mob]||{},dx=hero.x-b.x,dy=hero.y-b.y,d=Math.hypot(dx,dy)||1;
   b.an={k:'strike',t0:T0,d:M.boss?.42:.32,ax:dx/d,ay:dy/d*.75,rg:M.ai==='ranged'?1:0,boss:M.boss?1:0}}
@@ -130,4 +137,4 @@ function die(b){if(!b.mob)return;const M=MOBS[b.mob]||{},dx=b.x-hero.x,dy=b.y-he
 function deathPose(o){const u=clamp((T0-o.t0)/o.d,0,1);o.flash=u<.12?.1:0;const fall=sm((u-.12)/.55),P={dx:o.ax*16*sm(u),dy:o.ay*10*sm(u),up:6*Math.sin(Math.PI*clamp(u*4,0,1))*(1-fall),rot:(o.ax>=0?1:-1)*1.5*fall,sx:1+.1*fall,sy:1-.14*fall};
   P.alpha=1-sm((u-.55)/.45);return P}
 function tick(){for(let i=dying.length-1;i>=0;i--)if(T0-dying[i].t0>dying[i].d||T0<dying[i].t0)dying.splice(i,1)}
-return{K,SK,kindOf,play,heroPose,drawHero,strike,hurt,mobPose,die,deathPose,dying,tick,dbg:v=>{dbgU=v}}})();
+return{K,SK,kindOf,play,playOn,pack,onRemote,heroPose,drawHero,strike,hurt,mobPose,die,deathPose,dying,tick,dbg:v=>{dbgU=v}}})();
