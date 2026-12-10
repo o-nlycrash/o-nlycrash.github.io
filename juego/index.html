@@ -91,6 +91,7 @@ body.touch #hint{display:none}
 .eqs.empty canvas{opacity:.18}.eqs:not(.empty) i{display:none}.eqs.sel{border-color:#ffd98a;box-shadow:0 0 0 2px rgba(255,217,138,.35)}
 #eqwrap{display:flex;gap:12px;flex-wrap:wrap}#eqL{flex:0 0 290px;width:290px}#eqR{flex:1;min-width:210px}#eqList{max-height:250px;overflow:auto}.eqi{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:7px;border:1px solid rgba(255,255,255,.12);margin-bottom:4px;cursor:pointer;background:rgba(255,255,255,.04)}
 .eqi.on{border-color:#ffd98a;background:rgba(255,217,138,.12)}.eqi.lock{opacity:.5}.eqi .ic{width:30px;height:30px;flex:none;display:flex}.eqi .tx{display:flex;flex-direction:column;min-width:0}.eqi small{opacity:.75;font-size:10.5px}
+#bEq.dot{position:relative}#bEq.dot::after{content:'!';position:absolute;top:-4px;right:-4px;width:15px;height:15px;border-radius:50%;background:#e23b3b;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;animation:dotp 1s infinite}@keyframes dotp{50%{transform:scale(1.25)}}.skl{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.skb{background:rgba(255,255,255,.08);color:#eef2f7;border:1px solid rgba(255,255,255,.18);border-radius:7px;padding:5px 7px;font-size:11px;cursor:pointer;text-align:left}.skb small{opacity:.7}.skb.sel{border-color:#ffd98a;background:rgba(255,217,138,.2)}.skb.nw{border-color:#7fe08a}.skrow{display:flex;align-items:center;gap:5px;margin:3px 0;font-size:11px}.skrow b{width:52px}.sks{width:40px;height:40px;font-size:20px;position:relative;background:rgba(0,0,0,.35);color:#eef2f7;border:1px solid rgba(255,255,255,.25);border-radius:8px;cursor:pointer}.sks small{position:absolute;right:3px;bottom:1px;font-size:9px;opacity:.6}.skt{min-height:14px}
 details.more{margin-top:8px}details.more summary{cursor:pointer;color:#ffd98a;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
 @media (max-height:480px){#eqL{flex-basis:276px;width:276px}#pcimg{width:96px;min-width:96px;height:120px}#pcimg canvas{width:84px;height:102px}.eqs{max-height:40px}#eqList{max-height:calc(100vh - 110px)}}
 #pEq.panel{width:min(620px,calc(100vw - 20px))!important}
@@ -270,6 +271,7 @@ body:not(.touch) .dgrip{display:flex}
   <div class="stat"><span>🛡️ Defensa <b id="stDef"></b></span><span>⚔️ Ataque <b id="stAtk"></b></span></div>
   </div><div id="eqR">
   <div id="eqList"></div>
+  <details class="more" id="skDet"><summary>⚡ Habilidades</summary><div id="skPick"></div></details>
   <details class="more"><summary>Raza y apariencia</summary>
     <div class="races" id="races"></div>
     <div style="display:flex;gap:4px;margin-top:6px"><button class="btn" id="gM">♂ Hombre</button><button class="btn" id="gF">♀ Mujer</button></div>
@@ -297,23 +299,24 @@ body:not(.touch) .dgrip{display:flex}
 
 <script>
 /* aviso de versión nueva: en la pantalla de inicio recarga solo; jugando muestra un botón */
-window.BUILD='20261210s';
+window.BUILD='20261210t';
 (function(){var shown=0;function chk(){if(document.hidden||shown)return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===window.BUILD)return;try{if(sessionStorage.getItem('oc_b')===t)return}catch(e){}
  var intro=document.getElementById('intro');if(intro&&intro.style.display!=='none'){try{sessionStorage.setItem('oc_b',t)}catch(e){}location.replace(location.pathname+'?b='+t+Date.now());return}
  shown=1;var d=document.createElement('div');d.textContent='🔄 Actualizar juego';d.style.cssText='position:fixed;right:70px;top:12px;z-index:200;background:#e8a329;color:#2a1403;font:700 12px system-ui;padding:8px 12px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer';d.onclick=function(){try{sessionStorage.setItem('oc_b',t)}catch(e){}location.replace(location.pathname+'?b='+t+Date.now())};document.body.appendChild(d)}).catch(function(){})}
  setTimeout(chk,4000);setInterval(chk,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()})})();
 </script>
-<script src="js/world.js?v=20261210s"></script>
-<script src="js/engine.js?v=20261210s"></script>
-<script src="js/layers.js?v=20261210s"></script>
-<script src="js/bestiary.js?v=20261210s"></script>
-<script src="js/skills.js?v=20261210s"></script>
-<script src="js/vfx.js?v=20261210s"></script>
-<script src="js/anim.js?v=20261210s"></script>
-<script src="js/online.js?v=20261210s"></script>
-<script src="js/rpg.js?v=20261210s"></script>
-<script src="js/game.js?v=20261210s"></script>
-<script src="js/intro.js?v=20261210s"></script>
-<script type="module" src="js/cloud.js?v=20261210s"></script>
+<script src="js/world.js?v=20261210t"></script>
+<script src="js/engine.js?v=20261210t"></script>
+<script src="js/layers.js?v=20261210t"></script>
+<script src="js/bestiary.js?v=20261210t"></script>
+<script src="js/skills.js?v=20261210t"></script>
+<script src="js/vfx.js?v=20261210t"></script>
+<script src="js/anim.js?v=20261210t"></script>
+<script src="js/online.js?v=20261210t"></script>
+<script src="js/rpg.js?v=20261210t"></script>
+<script src="js/game.js?v=20261210t"></script>
+<script src="js/tutorial.js?v=20261210t"></script>
+<script src="js/intro.js?v=20261210t"></script>
+<script type="module" src="js/cloud.js?v=20261210t"></script>
 </body>
 </html>

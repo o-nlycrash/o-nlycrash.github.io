@@ -124,12 +124,13 @@ function wearGear(kind,n){
 const xpMult=mlv=>{const d=hero.lv-mlv;return d>6?Math.max(.1,1-(d-6)*.07):(d<-5?Math.min(1.35,1+(-d-5)*.03):1)};
 const LV_NOTES={15:'Desde ahora puedes combatir con otros jugadores fuera de las zonas seguras (calaveras).',20:'Ya puedes equipar el Set de Hierro y usar pociones medianas.',45:'Ya puedes equipar el Set del Vacío y usar pociones grandes.',70:'Ya puedes equipar el Set del Dragón.'};
 function addXp(n){
-  hero.xp+=n;let up=0;
+  const lv0=hero.lv;hero.xp+=n;let up=0;
   while(hero.lv<MAXLV&&hero.xp>=xpNeed(hero.lv)){hero.xp-=xpNeed(hero.lv);hero.lv++;up++}
   if(hero.lv>=MAXLV)hero.xp=Math.min(hero.xp,xpNeed(MAXLV)-1);
   if(up){recalcStats(true);ui();rings.push({x:hero.x,y:hero.y,r:10,mr:240,t:0,c:'#ffe38a',w:8});
     for(let i=0;i<26;i++)parts.push({x:hero.x+rnd(-20,20),y:hero.y-rnd(0,50),vx:rnd(-60,60),vy:-rnd(60,160),l:rnd(.8,1.5),c:'#ffe38a',s:4,g:-30,add:1});
-    toast('⭐ ¡NIVEL '+hero.lv+'! Vida y maná al máximo.'+(LV_NOTES[hero.lv]?' '+LV_NOTES[hero.lv]:''),3600);saveGame()}}
+    const ns=kitOf(hero.race).filter(s=>s.lv>lv0&&s.lv<=hero.lv);if(ns.length&&lv0>=1&&!(lv0===1&&hero.lv===1)){hero.newSk=true;if(typeof paintHot==='function')paintHot()}
+    toast('⭐ ¡NIVEL '+hero.lv+'! Vida y maná al máximo.'+(LV_NOTES[hero.lv]?' '+LV_NOTES[hero.lv]:'')+(ns.length?'<br>🆕 Habilidad: '+ns.map(s=>s.ic+' '+s.n).join(', ')+' — colócala en 🛡️ Equipo → Habilidades':''),ns.length?6000:3600);saveGame()}}
 
 /* ---------- pociones ---------- */
 function usePotion(kind){
@@ -277,13 +278,13 @@ function questMark(npcName){let mark='';QUESTS.forEach(q=>{if(q.g!==npcName)retu
 
 /* ---------- guardar / cargar ---------- */
 let _saveT=0;
-function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0,at:LV?{l:LV.id,x:Math.round(hero.x),y:Math.round(hero.y)}:null,mounts:hero.mounts,mnt:hero.mount||null,ghost:(hero.combatT>0&&T0-hero.lastHit<10&&!window.__exited)?{hp:hero.hp/hero.mhp}:null}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0,at:LV?{l:LV.id,x:Math.round(hero.x),y:Math.round(hero.y)}:null,mounts:hero.mounts,bar:hero.bar,tut:hero.tut,mnt:hero.mount||null,ghost:(hero.combatT>0&&T0-hero.lastHit<10&&!window.__exited)?{hp:hero.hp/hero.mhp}:null}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
 function loadGame(){
   if(/[?&]reset=1/.test(location.search)){try{localStorage.removeItem(SAVE_KEY)}catch(e){}return false}
   try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return false;
     hero.lv=Math.max(1,Math.min(MAXLV,s.lv|0||1));hero.xp=+s.xp||0;hero.gold=+s.gold||0;hero.bank=+s.bank||0;hero.items=s.items||{};hero.own=new Set((s.own||[]).concat(['weapon:1','ring:1']));
     Object.assign(hero.eq,s.eq||{});Object.assign(hero.dur,s.dur||{});hero.q=s.q||{};hero.fogStr=s.fog||{};hero.stam=Math.min(STAM_MAX,(s.stam==null?STAM_MAX:s.stam)+Math.max(0,(Date.now()-(s.savedAt||Date.now()))/3.6e6));hero.deaths=s.deaths|0;hero.soul=s.soul|0;hero.clock=+s.clock||0;hero.skull=s.skull||null;hero.skullUntil=+s.skullUntil||0;hero.unjust=s.unjust||[];hero.bags=s.bags||[];
-    if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;if(s.name)hero.name=s.name;if(s.look)hero.look=Object.assign(defLook(),s.look);hero.linked=s.linked||0;hero.mounts=Array.isArray(s.mounts)?s.mounts.filter(m=>MOUNTS[m]):[];hero.mount=null;if(s.at&&s.at.l)hero._resume=s.at;if(s.ghost)hero._ghost=s.ghost;recalcStats(true);return true}catch(e){return false}}
+    if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;if(s.name)hero.name=s.name;if(s.look)hero.look=Object.assign(defLook(),s.look);hero.linked=s.linked||0;hero.mounts=Array.isArray(s.mounts)?s.mounts.filter(m=>MOUNTS[m]):[];if(Array.isArray(s.bar))hero.bar=s.bar;else hero._oldSave=1;hero.tut=s.tut!==undefined?s.tut:((s.lv||1)>1||Object.keys(s.q||{}).length?99:0);hero.mount=null;if(s.at&&s.at.l)hero._resume=s.at;if(s.ghost)hero._ghost=s.ghost;recalcStats(true);return true}catch(e){return false}}
 
 /* ---------- dibujo del botín y las bolsas ---------- */
 const PK_COL={gold:'255,217,138',mat:'160,210,255',pot:'255,140,160',gear:'200,150,255'};
