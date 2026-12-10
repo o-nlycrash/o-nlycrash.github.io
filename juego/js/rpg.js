@@ -83,18 +83,22 @@ const QUESTS=[
  {id:'yetis',g:'Lyra · Guardiana',n:'Cacería de yetis',lv:20,o:[{t:'kill',id:'yeti',n:5}],r:{xp:3740,gold:600,gear:[gid('weapon',1)]},say:'Los yetis bajan del Glaciar y asustan al ganado. Derriba 5 y te daré una espada larga.'},
  {id:'escorpiones',g:'Khet · Mercader',n:'Aguijones del desierto',lv:24,o:[{t:'kill',id:'escorpion',n:8}],r:{xp:5100,gold:800,items:{hp2:4,mp2:4}},say:'Los escorpiones gigantes arruinan mis caravanas. Mata a 8 en el Desierto Dorado.'},
  {id:'brasas',g:'Brokk · Herrero',n:'El fuego del Abismo',lv:34,pre:'mena',o:[{t:'have',id:'brasa',n:10}],r:{xp:9350,gold:1500,gear:[gid('shield',2)]},say:'Una forja digna del Vacío pide 10 brasas del Abismo (diablillos y elementales de lava, Tierras Quemadas).'},
+ {id:'monta1',g:'Anciano Ventisca',hid:1,n:'El lobo huérfano',lv:14,o:[{t:'have',id:'piel_lobo',n:8},{t:'kill',id:'oso_polar',n:3}],r:{xp:2600,gold:250,items:{hp2:2}},say:'Hace años crié lobos blancos. Un lobo que confía en ti no te abandona. Trae 8 pieles de lobo para abrigar a la camada y aleja a 3 osos polares que acechan a los cachorros.'},
+ {id:'monta2',g:'Anciano Ventisca',hid:1,pre:'monta1',n:'El corcel de escarcha',lv:20,o:[{t:'kill',id:'yeti',n:3},{t:'have',id:'esquirla_hielo',n:6}],r:{xp:4800,gold:500,mount:'lobo_blanco'},say:'Ya confía en ti. Para sellar el vínculo necesito 6 esquirlas de hielo y que alejes a 3 yetis de su cueva. Después, el lobo blanco será tu montura.'},
  {id:'google',g:'Garrus · Guardia',n:'Respaldo de aventurero',lv:1,o:[{t:'link',n:1}],r:{xp:60,gold:150,soul:1},say:'Conecta tu cuenta de Google desde ⚙ Ajustes → ☁ Nube para que tu personaje no se borre. Premio: un Amuleto del Alma.'},
 ];
+const MOUNTS={lobo_blanco:{n:'Lobo blanco',spd:1.28,mob:'lobo_nieve',sc:1.5}};
 const questById=id=>QUESTS.find(q=>q.id===id);
 const NPC_INFO={
  'Mirela · Alquimista':{role:'shop',say:'Pociones para el valiente. Tu maná se regenera muy despacio… por eso las vendo.'},
  'Tesorero Aldric':{role:'bank',say:'El oro en mi banco está a salvo: si mueres, solo pierdes el que llevas encima.'},
  'Brokk · Herrero':{role:'smith',say:'Reparo, forjo y vendo. Tu equipo se desgasta con cada golpe; no lo descuides.'},
- 'Lirael · Taberna':{role:'quest',say:'¿Una bebida? Primero el trabajo. Los clientes están nerviosos.'},
+ 'Lirael · Taberna':{role:'quest',say:'¿Una bebida? Primero el trabajo. Los clientes están nerviosos. Y entre nosotros… dicen que un viejo en lo profundo del Bosque Antiguo, al oeste, cría lobos blancos.'},
  'Garrus · Guardia':{role:'quest',say:'Dentro de la ciudad nadie puede atacarte, y tú tampoco a nadie. Fuera, cada quien se cuida.'},
  'Gruk · Guardia':{role:'quest',say:'Vigilo la entrada oeste. Con calavera roja, los guardias te atacarán.'},
  'Vigía Dorian':{role:'quest',say:'Desde la torre se ve todo… incluso lo que no quisiera ver.'},
  'Lyra · Guardiana':{role:'shop',say:'Aldea Escarcha te da la bienvenida. Pociones y trueque para viajeros.'},
+ 'Anciano Ventisca':{role:'quest',say:'Shhh… no hables fuerte, los lobos se asustan. Pocos llegan hasta aquí.'},
  'Khet · Mercader':{role:'shop',say:'En el desierto todo tiene precio. Compro lo que traigas.'}
 };
 
@@ -264,21 +268,22 @@ function qAccept(id){_qm.t=-9;const q=questById(id);if(!q||!qAvailable(q))return
 function qTurn(id){_qm.t=-9;const q=questById(id),st=hero.q[id];if(!q||!st||st.s!=='a'||!qComplete(q))return;
   q.o.forEach(o=>{if(o.t==='have')addItem(o.id,-o.n)});
   st.s='d';const r=q.r;
+  if(r.mount&&!hero.mounts.includes(r.mount)){hero.mounts.push(r.mount);toast('🐺 ¡Nueva montura: '+MOUNTS[r.mount].n+'! Pulsa V (PC) o el botón 🐺 para montar',6000);if(typeof syncMountBtn==='function')syncMountBtn()}
   if(r.soul)hero.soul+=r.soul;if(r.gold)hero.gold+=r.gold;if(r.items)Object.keys(r.items).forEach(k=>addItem(k,r.items[k]));if(r.gear)r.gear.forEach(g=>giveGear(g,true));
   toast('✅ Misión cumplida: '+q.n+' · +'+money(r.xp)+' XP'+(r.gold?' · +'+money(r.gold)+' <i class="cn"></i>':'')+(r.gear?' · 🛡️ '+r.gear.map(gearName).join(', '):''),4200);
   addXp(r.xp);saveGame()}
 function questMark(npcName){let mark='';QUESTS.forEach(q=>{if(q.g!==npcName)return;const st=hero.q[q.id];
-  if(st&&st.s==='a'&&qComplete(q))mark='❓';else if(!mark&&qAvailable(q))mark='❗'});return mark}
+  if(st&&st.s==='a'&&qComplete(q))mark='❓';else if(!mark&&!q.hid&&qAvailable(q))mark='❗'});return mark}
 
 /* ---------- guardar / cargar ---------- */
 let _saveT=0;
-function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0,at:LV?{l:LV.id,x:Math.round(hero.x),y:Math.round(hero.y)}:null,mounts:hero.mounts,mnt:hero.mount||null,ghost:(hero.combatT>0&&T0-hero.lastHit<10&&!window.__exited)?{hp:hero.hp/hero.mhp}:null}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
 function loadGame(){
   if(/[?&]reset=1/.test(location.search)){try{localStorage.removeItem(SAVE_KEY)}catch(e){}return false}
   try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return false;
     hero.lv=Math.max(1,Math.min(MAXLV,s.lv|0||1));hero.xp=+s.xp||0;hero.gold=+s.gold||0;hero.bank=+s.bank||0;hero.items=s.items||{};hero.own=new Set((s.own||[]).concat(['weapon:1','ring:1']));
     Object.assign(hero.eq,s.eq||{});Object.assign(hero.dur,s.dur||{});hero.q=s.q||{};hero.fogStr=s.fog||{};hero.stam=Math.min(STAM_MAX,(s.stam==null?STAM_MAX:s.stam)+Math.max(0,(Date.now()-(s.savedAt||Date.now()))/3.6e6));hero.deaths=s.deaths|0;hero.soul=s.soul|0;hero.clock=+s.clock||0;hero.skull=s.skull||null;hero.skullUntil=+s.skullUntil||0;hero.unjust=s.unjust||[];hero.bags=s.bags||[];
-    if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;if(s.name)hero.name=s.name;if(s.look)hero.look=Object.assign(defLook(),s.look);hero.linked=s.linked||0;recalcStats(true);return true}catch(e){return false}}
+    if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;if(s.name)hero.name=s.name;if(s.look)hero.look=Object.assign(defLook(),s.look);hero.linked=s.linked||0;hero.mounts=Array.isArray(s.mounts)?s.mounts.filter(m=>MOUNTS[m]):[];hero.mount=null;if(s.at&&s.at.l)hero._resume=s.at;if(s.ghost)hero._ghost=s.ghost;recalcStats(true);return true}catch(e){return false}}
 
 /* ---------- dibujo del botín y las bolsas ---------- */
 const PK_COL={gold:'255,217,138',mat:'160,210,255',pot:'255,140,160',gear:'200,150,255'};
@@ -327,7 +332,7 @@ function qObjText(q,st,i){const o=q.o[i],n=qObjCount(q,st,i);
   if(o.t==='link')return 'Conecta tu cuenta de Google desde ⚙ Ajustes → ☁ Nube<span class="sub">Así tu personaje se guarda en la nube y no lo pierdes</span>';
   if(o.t==='kill')return (o.n>1?'Derrota a ':'Derrota a ')+MOBS[o.id].n+' '+n+'/'+o.n+'<span class="sub">Dónde: '+mobPlaces(o.id)+'</span>';
   return 'Reúne '+MATS[o.id].n+' '+n+'/'+o.n+'<span class="sub">Se consigue de: '+matSources(o.id)+'</span>'}
-function rewardText(r){const a=[];if(r.xp)a.push(money(r.xp)+' XP');if(r.soul)a.push('🪬 Amuleto del Alma');if(r.gold)a.push(money(r.gold)+' <i class="cn"></i>');if(r.items)a.push(Object.keys(r.items).map(k=>r.items[k]+'× '+POTS[k].n).join(', '));if(r.gear)a.push('🛡️ '+r.gear.map(gearName).join(', '));return a.join(' · ')}
+function rewardText(r){const a=[];if(r.xp)a.push(money(r.xp)+' XP');if(r.soul)a.push('🪬 Amuleto del Alma');if(r.mount)a.push('🐺 Montura: '+MOUNTS[r.mount].n);if(r.gold)a.push(money(r.gold)+' <i class="cn"></i>');if(r.items)a.push(Object.keys(r.items).map(k=>r.items[k]+'× '+POTS[k].n).join(', '));if(r.gear)a.push('🛡️ '+r.gear.map(gearName).join(', '));return a.join(' · ')}
 function qProgressHTML(q,withGiver){const st=hero.q[q.id]||{};
   return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b>'+(withGiver?' <span class="sub" style="display:inline">('+q.g+')</span>':'')+q.o.map((o,i)=>'<span style="display:block">'+(qObjCount(q,st,i)>=o.n?'✔ ':'• ')+qObjText(q,st,i)+'</span>').join('')+'<span class="sub">Premio: '+rewardText(q.r)+'</span></span></div>'}
 function questsOf(npcName){
@@ -463,7 +468,7 @@ function questMarks(L){
       q.o.forEach((o,i)=>{if(qObjCount(q,st,i)>=o.n)return;const ids=sourceMobs(o),cand=[];
         wild.forEach(b=>{if(b.lvl!==L.id||!b.mob||!ids.includes(b.mob)||!b.spw)return;const k=q.id+':'+((b.x/TS/14)|0)+':'+((b.y/TS/14)|0);if(seen.has(k))return;seen.add(k);cand.push({x:b.x,y:b.y,t:'hunt',n:q.n,d:Math.hypot(b.x-hero.x,b.y-hero.y)})});
         cand.sort((a,b)=>a.d-b.d).slice(0,3).forEach(c=>list.push(c))})}
-    else if(!st&&qAvailable(q)){const n=L.npcs.find(n=>n.n===q.g);if(n&&!list.some(m=>m.t==='give'&&m.x===n.x))list.push({x:n.x,y:n.y,t:'give',n:q.n})}});
+    else if(!st&&!q.hid&&qAvailable(q)){const n=L.npcs.find(n=>n.n===q.g);if(n&&!list.some(m=>m.t==='give'&&m.x===n.x))list.push({x:n.x,y:n.y,t:'give',n:q.n})}});
   _qm={t:now,L:L.id,list};return list}
 function drawMapMarks(c,L,ox,oy,sc,big){
   const T=performance.now()/1000,list=questMarks(L);
@@ -481,3 +486,6 @@ function mapClickWalk(e){
   if(!DEV&&!fogSeen(L,tx|0,ty|0)){toast('🌫️ Aún no has descubierto esa parte del mapa',1800);return}
   const wx=tx*TS,wy=ty*TS;setWalk(wx,wy);hero.target=null;showPanel('#pMap',false);
   toast('🚶 Caminando hacia allá… (muévete tú para cancelar)',1800)}
+
+addEventListener('pagehide',()=>{if(!window.__exited){try{saveGame()}catch(e){}}});
+addEventListener('beforeunload',e=>{if(!window.__exited&&hero&&(hero.combatT>0||hero.skull)){e.preventDefault();e.returnValue=''}});

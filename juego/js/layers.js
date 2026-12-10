@@ -46,6 +46,12 @@ const PAL=[
 
 /* ---------- medición del cuerpo (por raza/género, una vez) ---------- */
 const bodyInfoCache={};
+const LEFTY=new Set(['beast_m','demon_m','orc_f','orc_m','undead_f']); /* cuerpos cuya vista lateral mira a la izquierda: se voltean para que todos miren a la derecha */
+const _fs={};
+function flipSides(im,key){if(!LEFTY.has(key)||!im.naturalWidth)return im;if(_fs[key])return _fs[key];
+  const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
+  for(const f of [4,5]){g.clearRect(f*132,0,132,H);g.save();g.translate(f*132+132,0);g.scale(-1,1);g.drawImage(im,f*132,0,132,H,0,0,132,H);g.restore()}
+  c.naturalWidth=W;c.naturalHeight=H;c.complete=true;return _fs[key]=c}
 function bodyInfo(key,im){
   if(bodyInfoCache[key])return bodyInfoCache[key];
   const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;
@@ -214,7 +220,7 @@ const compCache=new Map();
 function composeStrip(key,eq,look){
   const sig=key+'|w'+eq.weapon+'|'+lookSig(look); /* el equipo NO se ve: solo el arma */
   let c=compCache.get(sig);if(c)return c;
-  const im=IMG(BODY_SRC(key));if(!ok(im))return null;
+  let im=IMG(BODY_SRC(key));if(!ok(im))return null;im=flipSides(im,key);
   const info=bodyInfo(key,im),W=im.naturalWidth,Hh=im.naturalHeight;
   c=document.createElement('canvas');c.width=W;c.height=Hh;
   const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);

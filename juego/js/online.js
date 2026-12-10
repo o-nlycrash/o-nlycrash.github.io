@@ -9,12 +9,14 @@ const ONL=(function(){
     myRef=D.ref(r.db,'live/m_'+z+'/'+id);
     try{D.onDisconnect(myRef).remove()}catch(e){}
     unsub=D.onValue(D.ref(r.db,'live/m_'+z),snap=>{const v=snap.val()||{},now=performance.now(),mid=me();status='ok';
-      for(const k in v){if(k===mid)continue;const d=v[k];if(!d||typeof d.x!=='number')continue;let p=peers.get(k);
+      for(const k in v){if(k===mid)continue;const d=v[k];if(!d||typeof d.x!=='number'||(d.exp&&Date.now()>d.exp))continue;let p=peers.get(k);
         if(!p){p={id:k,x:d.x,y:d.y,ph:0,seen:now,t:d.t};peers.set(k,p)}
         if(d.t!==p.t){p.t=d.t;p.seen=now;p.at=now}
-        p.bx=d.x;p.by=d.y;p.vx=d.vx||0;p.vy=d.vy||0;p.tx=d.x;p.ty=d.y;p.dir=d.d||'s';p.mv=!!d.mv;p.n=d.n||'Jugador';p.k=d.k||'human_m';p.lk=d.lk;p.w=d.w|0;p.lv=d.lv|0}
+        p.bx=d.x;p.by=d.y;p.vx=d.vx||0;p.vy=d.vy||0;p.tx=d.x;p.ty=d.y;p.dir=d.d||'s';p.mv=!!d.mv;p.n=d.n||'Jugador';p.k=d.k||'human_m';p.lk=d.lk;p.w=d.w|0;p.lv=d.lv|0;p.sk=d.sk|0;p.exp=d.exp||0}
       for(const k of [...peers.keys()])if(!(k in v)||k===mid)peers.delete(k)},e=>{status='err:'+((e&&e.code)||e)})}
   let px=null,py=null,pt=0;
+  let discMode='';
+  const tagged=()=>hero.combatT>0||!!hero.skull;
   function send(now){if(!myRef||now-lastSend<100)return;
     const x=Math.round(hero.x),y=Math.round(hero.y),mv=hero.moving?1:0;
     let vx=0,vy=0;if(px!==null&&now>pt){vx=Math.round((hero.x-px)/((now-pt)/1000));vy=Math.round((hero.y-py)/((now-pt)/1000))}px=hero.x;py=hero.y;pt=now;
@@ -22,7 +24,9 @@ const ONL=(function(){
     const sig=x+','+y+','+hero.dir+','+mv;
     if(sig===lastSig&&now-lastSend<2500)return;lastSig=sig;lastSend=now;
     const l=hero.look||{};
-    rt().DB.set(myRef,{n:String(hero.name||'Jugador').slice(0,14),x,y,vx,vy,d:hero.dir,mv,k:hero.race+'_'+hero.g,lk:[l.skin|0,l.hair===undefined?-1:l.hair,l.top===undefined?-1:l.top,l.legs===undefined?-1:l.legs,l.boots===undefined?-1:l.boots],w:hero.eq.weapon|0,lv:hero.lv,t:Date.now()}).catch(e=>{status='err:'+((e&&e.code)||e)})}
+    const pay={n:String(hero.name||'Jugador').slice(0,14),x,y,vx,vy,d:hero.dir,mv,k:hero.race+'_'+hero.g,lk:[l.skin|0,l.hair===undefined?-1:l.hair,l.top===undefined?-1:l.top,l.legs===undefined?-1:l.legs,l.boots===undefined?-1:l.boots],w:hero.eq.weapon|0,lv:hero.lv,t:Date.now(),sk:hero.skull?1:0};
+    rt().DB.set(myRef,pay).catch(e=>{status='err:'+((e&&e.code)||e)});
+    try{const D=rt().DB;if(tagged()){if(now-(send.od||0)>1200){send.od=now;D.onDisconnect(myRef).set(Object.assign({},pay,{mv:0,vx:0,vy:0,exp:Date.now()+15000}));discMode='ghost'}}else if(discMode==='ghost'){D.onDisconnect(myRef).remove();discMode=''}}catch(e){}}
   let toldErr=0,known=new Set();
   function tick(dt){const now=performance.now();
     if(!toldErr&&status.startsWith('err')){toldErr=1;toast('🌐 En línea: no pude conectar ('+status.slice(4)+')',3500)}
@@ -31,8 +35,8 @@ const ONL=(function(){
     if(!zone)return;send(now);
     for(const p of peers.values()){if(p.at!==undefined&&p.mv){const a=Math.min(.35,(now-p.at)/1000);p.tx=p.bx+p.vx*a;p.ty=p.by+p.vy*a}const k=Math.min(1,dt*16);if(Math.hypot(p.tx-p.x,p.ty-p.y)>600){p.x=p.tx;p.y=p.ty}else{p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}
       const mv=Math.hypot(p.tx-p.x,p.ty-p.y)>3||p.mv;p.mvNow=mv;if(mv)p.ph+=dt*6.2;if(!known.has(p.id)){known.add(p.id);toast('👥 '+p.n+' está aquí',1600)}}}
-  const list=()=>{const now=performance.now();return [...peers.values()].filter(p=>now-p.seen<9000)};
+  const list=()=>{const now=performance.now();return [...peers.values()].filter(p=>p.exp?Date.now()<p.exp:now-p.seen<9000)};
   function draw(p){const R=RACES.find(r=>r.id===(p.k||'').split('_')[0])||RACES[0],look=p.lk?{skin:p.lk[0],hair:p.lk[1],top:p.lk[2],legs:p.lk[3],boots:p.lk[4]}:defLook();
     drawHeroChar(p.k,{weapon:p.w,head:0,chest:0,legs:0,boots:0,shield:0,ring:0,amulet:0},p.dir,p.ph,p.x,p.y,R.sc,p.mvNow,1,look)}
-  window.addEventListener('beforeunload',()=>{try{myRef&&rt().DB.remove(myRef)}catch(e){}});
-  return {tick,list,draw,count:()=>list().length,get status(){return status||(rt()?'conectando':'sin conexión')}}})();
+  window.addEventListener('beforeunload',()=>{try{if(myRef&&!tagged())rt().DB.remove(myRef)}catch(e){}});
+  return {tick,list,draw,leave,count:()=>list().length,get status(){return status||(rt()?'conectando':'sin conexión')}}})();

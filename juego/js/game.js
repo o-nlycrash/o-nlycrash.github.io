@@ -5,7 +5,7 @@
 const cv=$('#c'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,resScale=1;
 const IS_TOUCH0='ontouchstart' in window||navigator.maxTouchPoints>0;
-const BASE_DPR=Math.min(IS_TOUCH0?2:2,window.devicePixelRatio||1);
+const BASE_DPR=Math.min(IS_TOUCH0?2.5:2,window.devicePixelRatio||1);
 function resize(){DPR=BASE_DPR*resScale;W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px'}
 addEventListener('resize',resize);resize();
 const IS_TOUCH=IS_TOUCH0;if(IS_TOUCH)LMS=.34;
@@ -74,7 +74,7 @@ function shade2(h,k){const m=h.match(/\w\w/g).map(v=>Math.min(255,Math.round(par
 /* ---------- estado ---------- */
 let LEVELS=null,LV=null;
 const hero={name:'Aventurero',look:defLook(),x:0,y:0,h:0,vh:0,dir:'s',phase:0,moving:false,race:'human',g:'m',set:0,hp:300,mhp:300,st:100,ult:0,
-  target:null,swing:0,vx:0,vy:0,cdA:0,combo:0,comboT:0,charge:0,charging:false,blocking:false,dodgeT:0,inv:0,stun:0,hurt:0,lastHit:0,trapCd:0,lockT:0,
+  target:null,swing:0,vx:0,vy:0,cdA:0,combo:0,comboT:0,charge:0,charging:false,blocking:false,dodgeT:0,inv:0,stun:0,hurt:0,lastHit:0,combatT:0,mounts:[],mount:null,trapCd:0,lockT:0,
   scheme:IS_TOUCH?'touch':'pc',ultCd:0,lv:1,xp:0,gold:0,bank:0,items:{},own:new Set(['weapon:1','ring:1']),dur:{head:100,chest:100,legs:100,boots:100,weapon:100,shield:100},q:{},deaths:0,clock:0,skull:null,skullUntil:0,unjust:[],bags:[],potCd:0,soul:0,stam:42,guardT:0,face:1,eq:newEq(),def:4,atk:6};
 function syncEq(){recalcStats(false)}
 syncEq();
@@ -149,7 +149,7 @@ $('#bMap').onclick=()=>{showPanel('#pEq',false);showPanel('#pBi',false);showPane
 
 $('#mini').onclick=()=>$('#bMap').click();
 $('#bSet').onclick=()=>showPanel('#pSet');$('#xSet').onclick=()=>showPanel('#pSet',false);
-$('#sGu').onclick=()=>{showPanel('#pSet',false);$('#bGu').click()};$('#sMap').onclick=()=>{showPanel('#pSet',false);$('#bMap').click()};$('#sCloud').onclick=()=>{showPanel('#pSet',false);const c=$('#bCloud');c&&c.click()};
+$('#sGu').onclick=()=>{showPanel('#pSet',false);$('#bGu').click()};$('#sCloud').onclick=()=>{showPanel('#pSet',false);const c=$('#bCloud');c&&c.click()};
 const MOODN=['Día','Atardecer','Noche','Ciclo'];
 $('#bAm')&&($('#bAm').onclick=()=>{mood=(mood+1)%4;$('#bAm').title='Ambiente: '+MOODN[mood];toast('🌗 Ambiente: '+MOODN[mood],1100)});
 
@@ -255,7 +255,7 @@ function tickFx(dt){const b=hero.bf;if(b.t>0){b.t-=dt;if(b.t<=0){b.atk=b.def=b.s
   if(hero.absT>0){hero.absT-=dt;if(hero.absT<=0)hero.abs=0}
   if(hero.hot&&hero.hot.left>0){hero.hot.left-=dt;hero.hp=Math.min(hero.mhp,hero.hp+hero.mhp*hero.hot.p/hero.hot.t*dt)}
   for(const k in hero.cds){hero.cds[k]=Math.max(0,hero.cds[k]-dt)}}
-function useSkill(s){if(!s){toast('Vacío: aquí irá una habilidad nueva al subir de nivel',1300);return}
+function useSkill(s){if(hero.mount&&s)hero.mount=null;if(!s){toast('Vacío: aquí irá una habilidad nueva al subir de nivel',1300);return}
   if(hero.stun>0||(hero.cds[s.id]||0)>0)return;if(hero.mp<s.mp){toast('Sin maná',700);return}
   VFX.col=(s.fx[0]&&s.fx[0].c)||null;const r=runFx(s);VFX.col=null;if(r===false)return;hero.mp-=s.mp;hero.cds[s.id]=s.cd}
 let _hsig='';
@@ -280,13 +280,13 @@ function faceAngle(){return hero.dir==='e'?0:hero.dir==='w'?Math.PI:hero.dir==='
 function turnTo(x,y){const dx=x-hero.x,dy=y-hero.y;hero.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'e':'w'):(dy>0?'s':'n')}
 function pickTarget(r){const t=hero.target;if(t&&wild.includes(t)&&t.lvl===LV.id&&Math.hypot(t.x-hero.x,t.y-hero.y)<r+60)return t;
   let best=null,bd=r;foes().forEach(b=>{const d=Math.hypot(b.x-hero.x,b.y-hero.y);if(d<bd){bd=d;best=b}});return best}
-function lightAttack(){if(hero.cdA>0||hero.stun>0||hero.blocking||cap||hero.dodgeT>0)return false;
+function lightAttack(){if(hero.mount)hero.mount=null;if(hero.cdA>0||hero.stun>0||hero.blocking||cap||hero.dodgeT>0)return false;
   const t=pickTarget(170);if(!t){hero.swing=.22;hero.cdA=.3;VFX.slash(hero.x,hero.y,faceAngle(),'#ffffff',{v:hero.combo&1,r:52});return false}
   hero.target=t;turnTo(t.x,t.y);hero.combo=hero.comboT>0?(hero.combo+1)%3:0;hero.comboT=1.1;hero.swing=.25;hero.cdA=.42;
   const last=hero.combo===2;VFX.slash(hero.x,hero.y,Math.atan2(t.y-hero.y,t.x-hero.x),last?'#ffe8b0':'#ffffff',{v:hero.combo,r:last?84:60,w:last?1.5:1});if(last)VFX.shock(hero.x,hero.y,120,'#ffe8b0',{cr:0});
   if(Math.hypot(t.x-hero.x,t.y-hero.y)>110){const a=Math.atan2(t.y-hero.y,t.x-hero.x);const nx=hero.x+Math.cos(a)*26,ny=hero.y+Math.sin(a)*26;if(!blocked(LV,nx,ny,hero.h)){hero.x=nx;hero.y=ny}}
   if(last){foes().forEach(b=>{if(Math.hypot(b.x-hero.x,b.y-hero.y)<120)hit(b,1.35,140)})}else hit(t,1,60);return true}
-function heavyAttack(){if(hero.cdA>0||hero.stun>0||hero.st<25||cap)return false;const t=pickTarget(200);hero.st-=25;hero.cdA=.9;hero.swing=.35;
+function heavyAttack(){if(hero.mount)hero.mount=null;if(hero.cdA>0||hero.stun>0||hero.st<25||cap)return false;const t=pickTarget(200);hero.st-=25;hero.cdA=.9;hero.swing=.35;
   if(t){turnTo(t.x,t.y);hero.target=t}VFX.slash(hero.x,hero.y,t?Math.atan2(t.y-hero.y,t.x-hero.x):faceAngle(),'#ffd0a0',{v:2,r:92,w:1.7});VFX.shock(hero.x,hero.y,125,'#ffd0a0');VFX.shake(4.5,.18);rings.push({x:hero.x,y:hero.y,r:8,mr:110,t:0,c:'#ffd0a0',w:5});foes().forEach(b=>{if(Math.hypot(b.x-hero.x,b.y-hero.y)<125)hit(b,2.3,340)});return true}
 function dodge(){if(hero.dodgeT>0||hero.stun>0)return;hero.dodgeT=.3;hero.inv=.34;
   let ix=0,iy=0;if(keys['a']||keys['arrowleft'])ix--;if(keys['d']||keys['arrowright'])ix++;if(keys['w']||keys['arrowup'])iy--;if(keys['s']||keys['arrowdown'])iy++;
@@ -344,7 +344,7 @@ function takeStairs(sp){const to=sp.to;if(!LEVELS[to])return;const a=arrive(LV.i
 function fallPit(sp){const to=sp.to,L2=LEVELS[to];let x,y;
   if(sp.tx2){x=sp.tx2;y=sp.ty2}else{const rs=L2.rooms.length?L2.rooms.slice(0,-1):[];const r=rs[Math.floor(Math.random()*rs.length)];if(r){x=(r.cx+.5)*TS;y=(r.cy+.5)*TS}else{const a=arrive(LV.id,to);x=a.x;y=a.y}}
   hurt(.07*hero.mhp,'¡Caíste por un hoyo!');goTo(to,x,y)}
-function hurt(d,msg,src){if(hero.inv>0&&!src)return;let dmg=src?d*60/(60+hero.def):d;dmg/=hero.bf.def;if(hero.abs>0){const ab=Math.min(hero.abs,dmg);hero.abs-=ab;dmg-=ab}if(hero.blocking&&hero.st>0&&src){dmg*=.25;hero.st=Math.max(0,hero.st-14);if(hero.st<=0){hero.blocking=false;hero.stun=.9;toast('¡Guardia rota!',900)}}
+function hurt(d,msg,src){if(hero.inv>0&&!src)return;if(hero.mount&&d>0){hero.mount=null;toast('Te caíste de la montura',1200)}let dmg=src?d*60/(60+hero.def):d;dmg/=hero.bf.def;if(hero.abs>0){const ab=Math.min(hero.abs,dmg);hero.abs-=ab;dmg-=ab}if(hero.blocking&&hero.st>0&&src){dmg*=.25;hero.st=Math.max(0,hero.st-14);if(hero.st<=0){hero.blocking=false;hero.stun=.9;toast('¡Guardia rota!',900)}}
   hero.hp-=dmg;hero.hurt=.25;hero.lastHit=T0;if(src)wearGear('def',.35);floaters.push({x:hero.x,y:hero.y-80,t:0,txt:'-'+Math.round(dmg),c:'#ff6a5a'});if(msg)toast(msg,1400);
   if(hero.hp<=0){hero.hp=0;die()}}
 function die(){onDeath()}
@@ -373,7 +373,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.repeat&&(k===' '
   if(k===' '){e.preventDefault();if(!atkKey){atkKey=performance.now();hero.charging=true}}
   if(k==='q'||k==='4')swapPage();
   if(k==='e')interact();
-  if(k==='tab'){e.preventDefault();cycleTarget()}if(k==='c')$('#bEq').click();if(k==='b')$('#bBi').click();if(k==='m')$('#bMap').click();if(k==='h')$('#bGu').click();
+  if(k==='v')toggleMount();if(k==='tab'){e.preventDefault();cycleTarget()}if(k==='c')$('#bEq').click();if(k==='b')$('#bBi').click();if(k==='m')$('#bMap').click();if(k==='h')$('#bGu').click();
   if('123'.includes(k)&&k.length===1&&!e.ctrlKey)useSkill(slotSkill(+k-1));if(k==='r')useUlt();
   if(DEV&&k==='['){applyPreset(hero.eq,(hero.set+3)%4);syncEq();ui()}if(DEV&&k===']'){applyPreset(hero.eq,(hero.set+1)%4);syncEq();ui()}
   if(k==='f')usePotion('hp');if(k==='g')usePotion('mp');if(k==='i')$('#bInv').click();if(k==='j')$('#bQu').click();
@@ -444,6 +444,11 @@ function update(dt){
   hero.cdA-=dt;hero.comboT-=dt;hero.inv-=dt;hero.stun-=dt;hero.hurt-=dt;hero.trapCd-=dt;hero.lockT-=dt;hero.dodgeT-=dt;tickFx(dt);hero.clock+=dt;hero.potCd-=dt;stamTick(dt);
   if(hero.charging)hero.charge=Math.min(1,(performance.now()-(atkKey||atkDown))/550);else hero.charge=0;
   hero.mp=Math.min(hero.mmp,hero.mp+dt*manaRegen());hero.st=Math.min(100,hero.st+(hero.blocking?-9:(hero.dodgeT>0?0:24))*dt);if(hero.blocking&&hero.st<=0){hero.blocking=false;hero.stun=.7}
+  if(hero.mount&&LV.under)hero.mount=null;
+  hero.combatT=Math.max(0,hero.combatT-dt);if(T0-hero.lastHit<10)hero.combatT=Math.max(hero.combatT,10-(T0-hero.lastHit));
+  if((frameNo&15)===0&&foes().some(b=>b.aggro&&Math.hypot(b.x-hero.x,b.y-hero.y)<480))hero.combatT=10;
+  if(exitWait){if(hero.combatT>0)exitT=Math.max(exitT,hero.combatT);exitT-=dt;if(Math.ceil(exitT)!==exitShown){exitShown=Math.ceil(exitT);if(exitT>0)toast('🚪 Saliendo en '+exitShown+' s… '+(hero.combatT>0?'estás en combate, aguanta':'no te muevas del peligro')+' (pulsa Salir otra vez para cancelar)',1100)}
+    if(exitT<=0){exitWait=false;doExit()}}
   if(T0-hero.lastHit>5&&hero.hp>0)hero.hp=Math.min(hero.mhp,hero.hp+dt*hero.mhp*.015);
   // movimiento
   let ix=0,iy=0;if(keys['a']||keys['arrowleft'])ix--;if(keys['d']||keys['arrowright'])ix++;if(keys['w']||keys['arrowup'])iy--;if(keys['s']||keys['arrowdown'])iy++;
@@ -454,7 +459,7 @@ function update(dt){
   const tg=hero.target,tgOk=tg&&wild.includes(tg)&&tg.lvl===LV.id;
   if(hero.scheme==='pc'&&tgOk&&!cap&&!ix&&!iy){const dx=tg.x-hero.x,dy=tg.y-hero.y,m=Math.hypot(dx,dy);if(m>100){ix=dx/m;iy=dy/m}else if(hero.cdA<=0&&hero.hp>0&&hero.stun<=0)lightAttack()}
   const tile=LV.t[((hero.y/TS)|0)*LV.w+((hero.x/TS)|0)],slow=SLOWT[tile]||1;
-  const maxS=(cap||frozen||hero.stun>0?0:1)*190*slow*raceSt().spd*hero.bf.spd*(hero.blocking?.5:1);
+  const maxS=(cap||frozen||hero.stun>0?0:1)*190*slow*raceSt().spd*hero.bf.spd*(hero.blocking?.5:1)*(hero.mount&&MOUNTS[hero.mount]?MOUNTS[hero.mount].spd:1);
   const m=Math.hypot(ix,iy),kk=Math.min(1,m);
   let tvx=m>.05?ix/m*maxS*kk:0,tvy=m>.05?iy/m*maxS*kk:0;
   if(hero.dodgeT>0){tvx=hero.dvx*(hero.dodgeT/.3);tvy=hero.dvy*(hero.dodgeT/.3)}
@@ -549,6 +554,25 @@ function drawHeroChar(key,eq,dir,phase,x,y,sc,mv,alpha,look){
   if(dir==='w'||so.m){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(st,fr*132,0,132,160,-w/2,y-bob-h,w,h)}else ctx.drawImage(st,fr*132,0,132,160,x-w/2,y-bob-h,w,h);ctx.restore()}
 const flashC=mk(132,160);
 function mobH(b){const m=MOBS[b.mob],st=mobStrip(b.mob);return 160*.56*(st&&!st.real?m.prov.sc:m.sc)*.92}
+let exitWait=false,exitT=0,exitShown=-1;
+function tryExit(){
+  if(exitWait){exitWait=false;toast('Salida cancelada',1200);return}
+  const need=Math.max(hero.combatT,hero.skull?15:0);
+  if(need<=0){doExit();return}
+  exitWait=true;exitT=need;exitShown=-1;toast('🚪 No puedes salir en combate ni con calavera: espera '+Math.ceil(need)+' s. Si cierras la pestaña igual, tu personaje se queda en el juego y puede morir',4200)}
+function doExit(){window.__exited=true;hero.combatT=0;try{saveGame()}catch(e){}try{ONL.leave()}catch(e){}
+  const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#05070bf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font:600 18px system-ui;text-align:center;padding:20px';
+  d.innerHTML='<div style="font-size:42px">🚪</div><div>Sesión guardada. ¡Hasta pronto!</div><div style="font:400 13px system-ui;opacity:.7">Puedes cerrar esta pestaña.</div><button style="padding:12px 22px;border-radius:12px;border:0;background:#ffd24a;font:700 15px system-ui" onclick="location.reload()">Volver al juego</button>';document.body.appendChild(d)}
+function toggleMount(){
+  if(hero.mount){hero.mount=null;toast('Desmontaste',900);return}
+  if(!hero.mounts.length){toast('Todavía no tienes montura… dicen que alguien en lo profundo del Bosque Antiguo sabe de lobos blancos',3200);return}
+  if(hero.combatT>0||T0-hero.lastHit<5){toast('No puedes montar en combate',1400);return}
+  if(LV.under){toast('No puedes montar bajo tierra',1400);return}
+  hero.mount=hero.mounts[0];toast('🐺 Montas al '+MOUNTS[hero.mount].n+' (+'+Math.round((MOUNTS[hero.mount].spd-1)*100)+'% velocidad). Atacar o recibir daño te desmonta',3000)}
+function syncMountBtn(){const b=$('#bMt');if(b)b.style.display=hero.mounts.length?'':'none'}
+function drawMount(id,x,y,dir,phase,mv){const M=MOUNTS[id],st=M&&mobStrip(M.mob);if(!st)return;const m=MOBS[M.mob],s=.56*(st.real?m.sc:m.prov.sc)*M.sc,w=132*s,h=160*s,so=stepOf(dir,phase,mv),fr=FR[dir]+so.f,bob=mv?Math.abs(Math.sin(phase*Math.PI))*3:Math.sin(T0*2)*.8;
+  shadowE(ctx,x,y+1,34*s*1.4,10*s*1.2,.3);ctx.save();ctx.imageSmoothingEnabled=false;
+  if(dir==='w'||so.m){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(st.im,fr*132,0,132,160,-w/2,y-bob-h,w,h)}else ctx.drawImage(st.im,fr*132,0,132,160,x-w/2,y-bob-h,w,h);ctx.restore()}
 function drawMob(b,wr){const m=MOBS[b.mob],st=mobStrip(b.mob);if(!st)return;
   const s=.56*(st.real?m.sc:m.prov.sc),w=132*s,h=160*s,so=stepOf(b.dir||'s',b.ph,b.mv),fr=FR[b.dir||'s']+so.f,bob=b.mv?Math.abs(Math.sin(b.ph*Math.PI))*2:Math.sin(T0*2+b.bob)*.7;
   shadowE(ctx,b.x,b.y+1,26*s*1.4,8*s*1.2,.28);ctx.save();ctx.imageSmoothingEnabled=false;swayFx(b.x,b.y,b.ph,b.mv);
@@ -620,6 +644,7 @@ function render(){
     else{const S=SETS[hero.set],hz=hero.vh*ELEV;ctx.save();ctx.translate(0,-hz);
       if(S.aura){const g=ctx.createRadialGradient(hero.x,hero.y,4,hero.x,hero.y,60);g.addColorStop(0,S.aura+'88');g.addColorStop(1,S.aura+'00');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(hero.x,hero.y,60,24,0,0,7);ctx.fill()}
       const al=hero.inv>0&&hero.dodgeT>0?.45:(hero.hurt>0&&Math.floor(hero.hurt*40)%2?.5:1);
+      if(hero.mount&&MOUNTS[hero.mount]){drawMount(hero.mount,hero.x,hero.y,hero.dir,hero.phase,hero.moving);ctx.translate(0,-30)}
       drawHeroChar(key,hero.eq,hero.dir,hero.phase,hero.x,hero.y,R.sc,hero.moving,al,hero.look);
       if(hero.blocking){ctx.strokeStyle='rgba(120,200,255,.9)';ctx.lineWidth=4;ctx.beginPath();const fa=faceAngle();ctx.ellipse(hero.x+Math.cos(fa)*22,hero.y-40+Math.sin(fa)*10,22,30,0,fa-1.2,fa+1.2);ctx.stroke()}
       if(hero.swing>0){const k=1-hero.swing/.3;ctx.save();ctx.strokeStyle='rgba(255,255,255,'+Math.max(0,1-k)+')';ctx.lineWidth=6;ctx.lineCap='round';const d=hero.dir==='w'?-1:1;ctx.beginPath();ctx.arc(hero.x+d*20,hero.y-36,36,(-1.1+k*2)+(d<0?3.14:0),(-0.2+k*2)+(d<0?3.14:0));ctx.stroke();ctx.restore()}
@@ -640,7 +665,7 @@ function render(){
   function plate(t,x,y,col,fs){ctx.font='700 '+fs+'px system-ui';const w=ctx.measureText(t).width+14;ctx.fillStyle='rgba(12,16,26,.72)';rr(x-w/2,y-fs,w,fs+8,6);ctx.fill();ctx.fillStyle=col;ctx.fillText(t,x,y+2)}
   L.buildings.forEach(b=>{const al=b.img?b.ia:b.a;if(al<.4||!b.n)return;const x=sx((b.tx+b.w/2)*TS),y=sy(b.ty*TS-b.ht*ELEV-72+b.h*TS*.42);if(x>-100&&x<W+100&&y>-40&&y<H+40){ctx.globalAlpha=Math.min(1,b.a);plate(b.id==='casa'?'Casa':b.n,x,y,'#ffd98a',Math.max(12,14*Math.min(1,z+.2)));ctx.globalAlpha=1}});
   L.npcs.forEach(n=>{if(n.inside&&!n.inside.noroof&&(n.inside.img?n.inside.ia:n.inside.a)>.3)return;plate(n.n,sx(n.x),sy(n.y-heightAt(L,n.x,n.y)*ELEV-.56*130*(n.sc||1)-4),'#cfe8ff',11);const qm=questMark(n.n);if(qm){ctx.font='700 18px system-ui';ctx.fillStyle='#ffd24a';ctx.fillText(qm,sx(n.x),sy(n.y-heightAt(L,n.x,n.y)*ELEV-.56*130*(n.sc||1)-4)-16+Math.sin(T0*5)*2)}});
-  ONL.list().forEach(p=>{const Rp=RACES.find(r=>r.id===(p.k||'').split('_')[0])||RACES[0];plate(p.n+' · Nv '+p.lv,sx(p.x),sy(p.y-heightAt(L,p.x,p.y)*ELEV-.56*135*Rp.sc)-6,'#9fe3ff',11)});
+  ONL.list().forEach(p=>{const Rp=RACES.find(r=>r.id===(p.k||'').split('_')[0])||RACES[0];plate((p.sk?'☠ ':'')+(p.exp?'💤 ':'')+p.n+' · Nv '+p.lv,sx(p.x),sy(p.y-heightAt(L,p.x,p.y)*ELEV-.56*135*Rp.sc)-6,'#9fe3ff',11)});
   plate((hero.skull?'☠ ':'')+hero.name,sx(hero.x),sy(hero.y-hero.vh*ELEV-.56*135*R.sc)-6,hero.skull==='red'?'#ff6a6a':'#ffffff',12);
   foes().forEach(b=>{if(Math.hypot(b.x-hero.x,b.y-hero.y)<460){const x=sx(b.x),y=sy(b.y-heightAt(L,b.x,b.y)*ELEV-(b.mob?mobH(b):3.1*22))-8;ctx.font='600 10px system-ui';const t=bName(b)+(b.shiny?'✨':'')+' Nv'+b.lv,w=ctx.measureText(t).width+10;ctx.fillStyle=b.pl?(b.skull?'rgba(110,12,12,.8)':'rgba(10,64,100,.8)'):'rgba(12,16,26,.6)';rr(x-w/2,y-10,w,15,5);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t,x,y+1);ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(x-w/2,y+6,w,3);ctx.fillStyle=b.hp/b.max>.5?'#4cd07a':b.hp/b.max>.25?'#e8c04a':'#e0554e';ctx.fillRect(x-w/2,y+6,w*b.hp/b.max,3)}});
   floaters.forEach(f=>{const x=sx(f.x),y=sy(f.y)-f.t*40;ctx.globalAlpha=Math.min(1,(1.2-f.t)*2.2);const pop=f.t<.12?1+(.12-f.t)*5:1;ctx.font='800 '+Math.round((f.big?26:19)*pop)+'px system-ui';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.85)';const fx=x+(f.sx||0)*Math.min(1,f.t*3);ctx.strokeText(f.txt,fx,y);ctx.fillStyle=f.c;ctx.fillText(f.txt,fx,y);if(f.coin){const w=ctx.measureText(f.txt).width;ctx.imageSmoothingEnabled=false;ctx.drawImage(COIN_CV,x+w/2+3,y-15,18,18)}ctx.globalAlpha=1});
@@ -672,7 +697,7 @@ function drawBigMap(){const c=$('#bigmap'),x=c.getContext('2d'),L=LV,m=miniOf(L)
 let last=performance.now();
 let emaDt=.016,adT=0,goodT=0;
 function adapt(raw,dt){emaDt+=(Math.min(.1,raw)-emaDt)*.08;adT+=dt;
-  if(adT>1.2){adT=0;if(emaDt>.025&&resScale>.5){resScale=Math.max(.5,resScale-.15);resize();goodT=0}
+  if(adT>1.2){adT=0;if(emaDt>.028&&resScale>.8){resScale=Math.max(.8,resScale-.1);resize();goodT=0}
     else if(emaDt<.0185){goodT+=1.2;if(goodT>8&&resScale<1){resScale=Math.min(1,resScale+.1);resize();goodT=0}}else goodT=0}}
 function loop(now){if(window.__simPause){last=now;requestAnimationFrame(loop);return}
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;adapt(raw,dt);update(dt);flakeStep(dt);render();miniT+=dt;if(miniT>(IS_TOUCH?.4:.12)){miniT=0;drawMini()}requestAnimationFrame(loop)}
@@ -687,6 +712,11 @@ function start(){if(LV)return;
   loadGame();{const q2=new URLSearchParams(location.search);if(q2.get('lv')){hero.lv=Math.max(1,Math.min(MAXLV,+q2.get('lv')));hero.xp=0}if(q2.get('gold'))hero.gold=+q2.get('gold');recalcStats(true)}
   if(!DEV){$('#sets').style.display='none';$('#setsH').style.display='none';$('#races').style.display='none';$('#gM').parentNode.style.display='none';$('#raceNote').style.display='none';$('#races').previousElementSibling.style.display='none'}
   initRpgUI();
+  {const bm=$('#bMt');if(bm)bm.onclick=toggleMount;const se=$('#sExit');if(se)se.onclick=()=>{showPanel('#pSet',false);tryExit()};syncMountBtn()}
+  if(!q.get('lvl')&&!q.get('tx')&&hero._resume&&LEVELS[hero._resume.l]){const rs=hero._resume;hero._resume=null;try{goTo(rs.l,rs.x,rs.y,true)}catch(e){}}
+  if(hero._ghost){const gh=hero._ghost;hero._ghost=null;
+    if(gh.hp<.6){setTimeout(()=>{toast('💀 Cerraste el juego en pleno combate: tu personaje se quedó ahí y cayó.',6000);onDeath()},900)}
+    else setTimeout(()=>{hero.hp=Math.max(1,hero.mhp*gh.hp*.7);toast('⚔ Cerraste el juego en combate: tu personaje se quedó peleando y salió herido. La próxima vez espera la cuenta para salir.',6000)},900)}
   hero.scheme=IS_TOUCH?'touch':'pc';applyScheme();paintHot();ui();renderBichos();$('#loading').style.display='none';
   window.__dbg={update,addXp,usePotion,onDeath,recalcStats,giveGear,giveSkull,pvpGate,pickups,saveGame,loadGame,npcAction,openNpc,qAccept,qTurn,questKill,dropLoot,xpNeed,spawnPlayer,killMob,hit,spawnOne,syncEq,hero,wild,team,cam,get LV(){return LV},LEVELS,goTo,blocked,findPath,heightAt,foes,lightAttack,heavyAttack,dodge,useSkill,useUlt,hurt,tryCatch,keys,get stats(){return{chunks:chunkCache.size,fr:frameNo}}};
   requestAnimationFrame(loop);
@@ -696,7 +726,7 @@ function start(){if(LV)return;
   setTimeout(()=>{if(!LV){resetTextures();start()}},5000)})();
 // ---- Guía / Ayuda ----
 const GUIDE={
- 'Empezar':`<p><b>⚙ Ajustes</b> (arriba a la derecha): cámara cerca/lejos, esta Guía, ☁ nube y mapa grande. El mapa pequeño también se toca para abrir el grande. El día, el atardecer y la noche cambian solos con la hora del juego. Los controles se eligen solos: celular = botones de pelea, PC = clic y atajos.</p><p><b>Controles PC:</b> WASD o clic para caminar · clic en un bicho = fijar y atacar · Espacio ataque (mantén = pesado) · E hablar · 1-3 habilidades · Q o 4 cambia la barra · R furia · Tab objetivo · M mapa · C equipo · B bichos · H esta guía.</p><p><b>Paneles (PC):</b> el mapa con sus iconos y la lista de batalla/misiones se mueven con el ✥ de su esquina y se bloquean con el 📌.</p><p><b>Móvil:</b> joystick a la izquierda y a la derecha el botón ⚔️ con 3 habilidades y el 🔄 para cambiar de página.</p><p><b>Cómo subes de nivel:</b> matando monstruos y jefes (más XP cuanto más fuertes) y completando mazmorras. Los humanos ganan +5% de XP.</p><p><b>Ciudad segura:</b> en las zonas verdes nadie te ataca; ahí están las tiendas, el banco y la taberna. Colores de los carteles: verde segura, amarillo caza (PvP desde Nv 15), rojo PvP libre.</p>`,
+ 'Empezar':`<p><b>⚙ Ajustes</b> (arriba a la derecha): cámara cerca/lejos, habilidades, esta Guía y ☁ nube. El mapa pequeño de la esquina se toca (o tecla M) para abrir el grande. El día, el atardecer y la noche cambian solos con la hora del juego. Los controles se eligen solos: celular = botones de pelea, PC = clic y atajos.</p><p><b>Controles PC:</b> WASD o clic para caminar · clic en un bicho = fijar y atacar · Espacio ataque (mantén = pesado) · E hablar · 1-3 habilidades · Q o 4 cambia la barra · R furia · Tab objetivo · M mapa · C equipo · B bichos · H esta guía.</p><p><b>Paneles (PC):</b> el mapa con sus iconos y la lista de batalla/misiones se mueven con el ✥ de su esquina y se bloquean con el 📌.</p><p><b>Móvil:</b> joystick a la izquierda y a la derecha el botón ⚔️ con 3 habilidades y el 🔄 para cambiar de página.</p><p><b>Cómo subes de nivel:</b> matando monstruos y jefes (más XP cuanto más fuertes) y completando mazmorras. Los humanos ganan +5% de XP.</p><p><b>Ciudad segura:</b> en las zonas verdes nadie te ataca; ahí están las tiendas, el banco y la taberna. Colores de los carteles: verde segura, amarillo caza (PvP desde Nv 15), rojo PvP libre.</p>`,
  'Razas':`<table><tr><th>Raza</th><th>Rol y estadísticas</th></tr>${RACES.map(r=>`<tr><td>${r.n}${r.nuevo?' <span class="tg">NUEVA</span>':''}</td><td><b>${r.role}</b>: ${r.bonus}<br>❤️${Math.round((r.st.hp-1)*100)}% ⚔️${Math.round((r.st.atk-1)*100)}% 🛡️${Math.round((r.st.def-1)*100)}% 🔷${Math.round((r.st.mp-1)*100)}% 💨${Math.round((r.st.spd-1)*100)}%</td></tr>`).join('')}</table><p>La raza y el género se eligen <b>una sola vez</b>, al crear tu personaje (cambiarlos será de pago más adelante). Las estadísticas son porcentajes respecto a un Humano.</p>`,
  'Tu personaje y la nube':`<p><b>Equipo (C):</b> tu personaje con las ranuras alrededor (amuleto, casco, arma, armadura, escudo, anillo, piernas, botas); toca una ranura y a la derecha sale la lista de lo que tienes para ponerte, con sus estadísticas y nivel requerido. <b>Compañeros y monturas:</b> los bichos atrapables se quitaron; más adelante se conseguirán por misiones (monturas y compañeros de pelea con estadísticas y habilidad propia). <b>Ventanas:</b> en PC se abren abajo a la izquierda y en el celular abajo (vertical) o a la izquierda (horizontal), para no taparte al personaje. <b>Combate:</b> los ataques y habilidades tienen animaciones propias (tajos, impactos, runas, proyectiles, escudo, auras y sacudida de cámara en golpes fuertes). Si sale 🔄 «Nueva versión», tócalo para actualizar.</p><p><b>Pantalla de inicio:</b> muestra cuevas, jefes y monstruos con personajes al azar, y tiene música de fondo. Toca la pantalla para activarla y usa el botón 🔊 de arriba a la derecha para silenciarla (se recuerda). La música se apaga al empezar a jugar.</p><p><b>Crear personaje:</b> al empezar eliges <b>nombre</b> (3-14 letras o números), <b>raza</b>, <b>género</b>, color de <b>piel</b>, de <b>pelo</b> (si tu personaje tiene pelo; los que llevan casco, capucha o cuernos no) y de <b>ropa</b> (arriba, pantalón/falda y botas). El botón 🎲 lo hace al azar. Tu armadura no se ve en el personaje: solo el arma.</p><p><b>Guardado:</b> el juego guarda solo, cada pocos segundos, <b>en este navegador</b>. Si borras los datos del navegador o juegas desde otro dispositivo, lo perderías. Por eso existe el botón <b>☁</b> del menú:</p><ul><li><b>Conectar con Google</b>: respalda tu personaje en la nube y lo recuperas en cualquier dispositivo (en la pantalla de inicio: «Entrar con Google»).</li><li><b>Código de guardado</b>: copia el código y guárdalo; pegándolo en otro dispositivo cargas tu personaje.</li></ul><p>La misión <b>Respaldo de aventurero</b> te regala un <b>Amuleto del Alma</b>, 150 de oro y XP cuando conectas Google. La moneda del juego es el <b>oro</b>: una moneda con runa de hielo y gema violeta.</p>`,
  'Equipo':`<table><tr><th>Set</th><th>Nivel</th><th>Def / Atq</th></tr>${SETS.map(s=>`<tr><td>${s.n}</td><td>${s.tag}</td><td>${s.def} / ${s.atk}</td></tr>`).join('')}</table><p><b>La armadura no se ve en el personaje</b>: tu aspecto lo define solo tu raza y género, y en el juego solo se ve el <b>arma</b>. En 🛡️ Equipo (C) pones cada pieza que compres, forjes o encuentres en su ranura (${SLOTN.join(', ')}) con las flechas ‹ ›, o usas un set rápido. Cada pieza solo da estadísticas. Si juntas las 4 piezas de armadura del mismo set, activas su <b>bonus</b> (+10% defensa) y su aura de color (Vacío y Dragón). Mezclar sets sí se puede, pero sin bonus.</p>`,
@@ -705,6 +735,7 @@ const GUIDE={
  'Progreso':`<p><b>Empiezas en Nv 1</b> con daga y anillo de cobre. Cada monstruo que matas da <b>XP</b>: depende de su nivel (si es mucho más débil que tú da casi nada; si es más fuerte, da extra). Al subir de nivel: <b>vida y maná al máximo</b>, +5 vida, +2 maná, +0.3 ataque y +0.2 defensa por nivel. Nivel máximo: ${MAXLV}.</p><p>XP para subir: Nv 1→2: ${xpNeed(1)} · 9→10: ${money(xpNeed(9))} · 19→20: ${money(xpNeed(19))} · 44→45: ${money(xpNeed(44))}.</p><p><b>⚡ Energía:</b> tienes 42 h; gastas 1 h por cada 2 h jugadas y recuperas 1 h por cada hora sin jugar. Con más de 36 h ganas <b>+25% de XP</b>; con 14 h o menos, <b>−25%</b>. Se ve en la mochila. No hay tope de XP ni de oro.</p><p><b>Maná:</b> se regenera <b>muy lento</b> (menos de 1 por segundo). Compra <b>pociones de maná</b> en la Alquimia y úsalas con 🔷 (tecla G). Pociones de vida 🧪: tecla F.</p><p><b>Requisitos de equipo:</b> Hierro Nv 20 · Vacío Nv 45 · Dragón Nv 70. <b>PvP:</b> desde el Nv 15.</p><p><b>Cámara:</b> dos vistas (rueda del mouse, + y −). En PC: Lejano (la normal) y Cerca (más acercada). En celular: Cerca y Lejos.</p>`,
  'Botín y muerte':`<p>Los monstruos sueltan <b><i class="cn"></i> oro</b>, <b>materiales</b>, a veces <b>pociones</b> y, rara vez, <b>equipo</b>. Camina sobre ellos para recogerlos. Los jefes de mazmorra sueltan mucho más: Esencia del Vacío, Corazón de jefe y 1-2 piezas de equipo.</p><p>Los materiales sirven para <b>misiones</b>, para <b>forjar equipo</b> con Brokk y para vender. En la mochila 🎒 (tecla I) ves de dónde sale cada uno.</p><p><b>🪬 Amuleto del Alma:</b> cómpralo en la Alquimia (el precio sube con tu nivel, máx. 3). Si mueres con uno no pierdes <b>nada</b> (XP, oro, mochila ni equipo) y el amuleto se consume. Con calavera roja no protege.</p><p><b>Sin amuleto, al morir:</b> pierdes el 10% de tu XP, algo de durabilidad, y sueltas una <b>💼 loot bag</b> con el 30-50% de tu oro y todos tus materiales y pociones. Tienes <b>5 minutos</b> para recuperarla (un chip arriba te marca la dirección). Con <b>calavera roja</b> sueltas todo, también el equipo.</p><p><b>Banco:</b> lo que depositas con Aldric no se pierde al morir. <b>Durabilidad:</b> el equipo se desgasta; con poca durabilidad da menos defensa/ataque (hasta −40%). Brokk lo repara por oro. La daga y el anillo de cobre no se rompen.</p>`,
  'PvP y calaveras':`<p><b>Zonas seguras</b> (ciudad, aldeas, muelle): nadie ataca a nadie. <b>Zonas de caza</b> (amarillo): si atacas a un jugador que no te atacó primero ganas <b>⚪ calavera blanca</b> (10 min sin entrar a ciudades ni al banco). <b>PvP libre</b> (rojo, Grieta del Vacío): sin castigo.</p><p>Si matas a 3 inocentes en 24 h recibes <b>🔴 calavera roja</b> (24 h): al morir lo sueltas todo y los guardias te atacan en las ciudades. Matar a alguien con calavera roja no tiene castigo. PvP desde el Nv 15. (Por ahora los "jugadores" son simulados, hasta que haya multijugador.)</p>`,
+ 'Monturas y salir':`<p><b>🐺 Monturas:</b> se consiguen con <b>misiones secretas</b> (nadie te las marca con ❗; hay que oír rumores en la taberna y explorar). Con una montura pulsas <b>V</b> (PC) o el botón 🐺 y corres hasta un 28% más. No se puede montar en combate ni bajo tierra, y <b>atacar o recibir daño te desmonta</b>: sirve para viajar, no para pelear.</p><p><b>📍 Dónde apareces:</b> al volver al juego sigues exactamente donde lo dejaste (mapa y posición).</p><p><b>🚪 Salir del juego:</b> en ⚙ Ajustes hay <b>Salir del juego</b>. Si estás en combate (10 s tras el último golpe) o tienes calavera, hay que esperar la cuenta. <b>Si cierras la pestaña en combate, tu personaje se queda en el juego</b>: al volver puede haber muerto o salir herido. Los demás jugadores ven a tu personaje dormido 💤 unos segundos.</p>`,
  'Misiones y tiendas':`<p>Los NPC con <b>❗</b> tienen una misión; <b>❓</b> = ya puedes entregarla. Tu lista: 📜 (tecla J). Hay ${QUESTS.length} misiones del Nv 1 al 34.</p><table><tr><th>Misión</th><th>Nv</th><th>Quién</th></tr>${QUESTS.map(q=>`<tr><td>${q.n}</td><td>${q.lv}</td><td>${q.g}</td></tr>`).join('')}</table><p><b>Mirela (Alquimia), Lyra y Khet:</b> pociones, Amuleto del Alma y compra de materiales. <b>Brokk (Herrería):</b> reparar, forjar, comprar piezas de hierro y vender. <b>Aldric:</b> banco.</p><table><tr><th>Poción</th><th>Restaura</th><th>Precio</th><th>Nv</th></tr>${Object.keys(POTS).map(k=>`<tr><td>${POTS[k].n}</td><td>${POTS[k].v}</td><td>${POTS[k].p} <i class="cn"></i></td><td>${POTS[k].req}</td></tr>`).join('')}</table>`,
  'Mapa y zonas':`<p>El continente mide 180×132 casillas. Abre el mapa grande con <b>M</b> (o tocando el minimapa). El mapa empieza <b>oculto</b> y se va descubriendo mientras caminas; los nombres de las zonas aparecen al explorarlas. <b>Toca un punto del mapa y tu personaje camina hasta allí</b>. Las misiones activas ponen marcas en el mapa: <b>❗ amarillo</b> = dónde cazar o conseguir lo que pide, <b>❓ verde</b> = entrega, <b>❗ azul</b> = misión disponible. Se ven aunque esa zona aún no esté descubierta.</p><table><tr><th>Zona</th><th>Nivel</th><th>Qué hay</th></tr>
  <tr><td>Ciudad de OnlyCrash</td><td><span class="tg">segura</span></td><td>Alquimia, banco, herrería, taberna, casas y torre del vigía</td></tr>
@@ -721,7 +752,10 @@ const GUIDE={
  <tr><td>Cloacas (2 niveles) · jefe: el Carcelero</td><td>5-20</td><td>Ciudad</td></tr><tr><td>Cueva de los Naufragios · jefe</td><td>12-18</td><td>Costa Rota</td></tr>
  <tr><td>Cripta Olvidada (2 niveles) · Rey Lich</td><td>20-32</td><td>Marismas, suroeste</td></tr><tr><td>Mina de Cristal (2 niveles) · jefe</td><td>20-32</td><td>Norte de la ciudad</td></tr>
  <tr><td>Gruta Helada (2 niveles) · Corazón de Hielo</td><td>26-36</td><td>Glaciar, norte</td></tr><tr><td>Tumba del Sol (2 niveles) · Faraón</td><td>28-40</td><td>Desierto Dorado</td></tr>
- <tr><td>Forja del Abismo (2 niveles) · Corazón de Magma</td><td>36-42+</td><td>Cordillera Ígnea</td></tr></table><p>Cuidado con las trampas: pinchos, fuego y fosos (un foso te baja al nivel de abajo). Villano de la historia: <b>Morgath, el Carcelero del Abismo</b>.</p>`,
+ <tr><td>Nido de la Reina Araña (2 niveles) · Reina Araña</td><td>14-24</td><td>Bosque Antiguo, suroeste (30,86)</td></tr>
+ <tr><td>Forja del Abismo (2 niveles) · Corazón de Magma</td><td>36-42+</td><td>Cordillera Ígnea</td></tr>
+ <tr><td>Templo Hundido (2 niveles) · Kraken Menor</td><td>40-52</td><td>Marismas Podridas (58,116)</td></tr>
+ <tr><td>Fortaleza de Morgath (3 pisos) · Morgath, el Señor Oscuro</td><td>46-60+</td><td>Cordillera del Norte (126,14)</td></tr></table><p>Cuidado con las trampas: pinchos, fuego y fosos (un foso te baja al nivel de abajo). Villano de la historia: <b>Morgath, el Carcelero del Abismo</b>.</p>`,
  'Ciudades y NPC':`<p>Habla con los NPC con <b>E</b> cuando estés cerca. Las puertas se abren al acercarte; los interiores tienen muebles, chimeneas y luz propia.</p><table><tr><th>Lugar</th><th>NPC</th></tr><tr><td>Alquimia</td><td>Mirela</td></tr><tr><td>Banco</td><td>Tesorero Aldric</td></tr><tr><td>Herrería</td><td>Brokk</td></tr><tr><td>Taberna</td><td>Lirael</td></tr><tr><td>Muelle</td><td>Capitán Ragnar: su barco llevará a otros mundos (aún no zarpa)</td></tr></table><p>Las tiendas y servicios de cada NPC llegan en la Fase 3.</p>`
 };
 (()=>{const tabs=$('#gtabs'),body=$('#gbody');Object.keys(GUIDE).forEach((k,i)=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{[...tabs.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');body.innerHTML=GUIDE[k]};tabs.appendChild(b);if(i===0)b.click()})})();

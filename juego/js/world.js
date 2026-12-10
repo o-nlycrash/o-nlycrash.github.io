@@ -407,6 +407,7 @@ function genSurface(){
   L.add({k:'fountain',x:34*TS,y:64.6*TS,hw:140,up:150,dn:60});L.light(34*TS,64.6*TS-40,170,[140,200,255],.25);
   [[20,64],[28,64],[37,64],[28,76]].forEach(p=>{L.add({k:'lamp',x:p[0]*TS,y:p[1]*TS,hw:30,up:100});L.light(p[0]*TS,p[1]*TS-74,150,[255,200,110],.5)});
   L.npcs.push({lvl:'sur',k:'elf_f',n:'Lyra · Guardiana',set:1,sc:1,x:36*TS,y:66*TS,home:[36*TS,66*TS]});
+  L.npcs.push({lvl:'sur',k:'dwarf_m',n:'Anciano Ventisca',set:1,sc:1,x:11*TS,y:66*TS,home:[11*TS,66*TS]});
   // ---- oasis de Khet (poblado del desierto) ----
   paint(L,147,67,160,69,T.COBBLE,{seed:64,j:1});
   placeB(L,'casa_c',146,60,6,6,2,{id:'casa'});placeB(L,'alquimia',153,59,9,7,3,{npcName:'Nefer · Alquimista'});
@@ -418,6 +419,9 @@ function genSurface(){
   ent('tum1',164,88,'cave','Tumba del Sol',T.BRICK,[255,200,110]);
   ent('nau1',104,117,'cave','Cueva de los Naufragios',T.BRICK,[120,200,230]);
   ent('cri1',50,110,'hatch','Cripta Olvidada',T.BRICK,[170,120,255]);
+  ent('nid1',30,86,'cave','Nido de la Reina Araña',T.BRICK,[170,110,230]);
+  ent('tem1',58,116,'hatch','Templo Hundido',T.BRICK,[90,220,200]);
+  ent('mor1',126,14,'cave','Fortaleza de Morgath',T.BRICK,[180,70,255]);
   ent('for1',150,105,'hatch','Forja del Abismo',T.BRICK,[255,110,50]);
   // naufragio (cubierta de madera)
   for(let y=112;y<=114;y++)for(let x=92;x<=100;x++)L.set(x,y,T.WOOD);
@@ -621,5 +625,12 @@ function buildWorld(){
   LV.for1=genDungeon('for1','Forja del Abismo · Nivel 1',76,56,1501,{style:'crypt',floor:T.ASH,n:10,upFrom:'sur',downTo:'for2',spikes:2,fires:3,mobs:2,lv:[20,28],lvTxt:'Nv 36-42'});
   LV.for2=genDungeon('for2','Forja del Abismo · Corazón de Magma',86,58,1502,{style:'crypt',floor:T.ASH,n:10,upFrom:'for1',boss:1,spikes:2,fires:3,mobs:2,lv:[24,32],lvTxt:'Nv 42+ · Jefe'});
   LV.min2=genDungeon('min2','Mina de Cristal · Corazón',84,58,902,{style:'mine',floor:T.CAVE,n:10,upFrom:'min1',boss:1,spikes:2,fires:2,mobs:2,lv:[7,12],lvTxt:'Nv 26-32 · Jefe'});
+  LV.nid1=genDungeon('nid1','Nido de la Reina Araña · Nivel 1',68,50,1601,{style:'mine',floor:T.CAVE,nolava:1,n:9,upFrom:'sur',downTo:'nid2',spikes:1,fires:1,mobs:2,lv:[9,15],lvTxt:'Nv 14-20'});
+  LV.nid2=genDungeon('nid2','Nido de la Reina Araña · Guarida',76,54,1602,{style:'mine',floor:T.CAVE,nolava:1,n:10,upFrom:'nid1',boss:1,spikes:2,fires:1,mobs:2,lv:[12,18],lvTxt:'Nv 18-24 · Jefe'});
+  LV.tem1=genDungeon('tem1','Templo Hundido · Nivel 1',76,56,1701,{style:'crypt',floor:T.SAND,n:10,upFrom:'sur',downTo:'tem2',spikes:2,fires:2,pits:1,pitTo:'tem2',mobs:2,lv:[26,32],lvTxt:'Nv 40-46'});
+  LV.tem2=genDungeon('tem2','Templo Hundido · Cámara del Kraken',84,58,1702,{style:'crypt',floor:T.SAND,n:10,upFrom:'tem1',boss:1,spikes:3,fires:2,mobs:2,lv:[30,38],lvTxt:'Nv 46-52 · Jefe'});
+  LV.mor1=genDungeon('mor1','Fortaleza de Morgath · Muros Exteriores',80,56,1801,{style:'crypt',floor:T.BRICK,n:10,upFrom:'sur',downTo:'mor2',spikes:3,fires:3,pits:1,pitTo:'mor2',mobs:2,lv:[34,40],lvTxt:'Nv 46-52'});
+  LV.mor2=genDungeon('mor2','Fortaleza de Morgath · Calabozos',86,58,1802,{style:'crypt',floor:T.ASH,n:11,upFrom:'mor1',downTo:'mor3',spikes:3,fires:3,pits:1,pitTo:'mor3',mobs:3,lv:[38,44],lvTxt:'Nv 52-56'});
+  LV.mor3=genDungeon('mor3','Fortaleza de Morgath · Sala del Trono',92,60,1803,{style:'crypt',floor:T.BRICK,n:11,upFrom:'mor2',boss:1,spikes:4,fires:4,mobs:3,lv:[40,46],lvTxt:'Nv 56-60+ · Jefe'});
   return LV;
 }

@@ -31,6 +31,20 @@ const MOBS={
  esqueleto:{n:'Esqueleto guerrero',biomes:['crypt','tomb'],lv:[18,34],hp:1.2,spd:1,dmg:1.25,ai:'melee',sc:1,xp:2.2,prov:{b:'undead_m',t:[235,235,225],a:.85,sc:1}},
  cultista:{n:'Cultista de Morgath',biomes:['sewer','crypt'],lv:[6,30],hp:.9,spd:.95,dmg:1.3,ai:'ranged',sc:1,xp:2,prov:{b:'darkelf_m',t:[170,60,60],a:.5,sc:1}},
  golem_cristal:{n:'Gólem de cristal',biomes:['mine'],lv:[8,28],hp:2.5,spd:.65,dmg:1.4,ai:'brute',sc:1.3,rad:84,xp:3,prov:{b:'dwarf_f',t:[170,140,255],a:.8,sc:1.2}},
+ /* ---- Nido de la Reina Araña (Nv 14-24) ---- */
+ arana_tejedora:{n:'Araña tejedora',biomes:['nest'],lv:[10,22],hp:.9,spd:.95,dmg:1.2,ai:'ranged',sc:1,xp:1.8,prov:{b:'beast_f',t:[110,70,150],a:.8,sc:1}},
+ cria_arana:{n:'Cría de araña',biomes:['nest'],lv:[8,18],hp:.6,spd:1.45,dmg:.8,ai:'fast',sc:.7,xp:1,prov:{b:'beast_f',t:[70,50,80],a:.85,sc:.65}},
+ reina_arana:{n:'Reina Araña',boss:'nid2',lv:[18,18],hp:11,spd:.85,dmg:1.2,ai:'brute',sc:2,rad:125,cd:1.8,xp:90,prov:{b:'beast_f',t:[90,40,130],a:.85,sc:1.95}},
+ /* ---- Templo Hundido (Nv 40-50) ---- */
+ sirena_corrupta:{n:'Sirena corrupta',biomes:['temple'],lv:[26,38],hp:.95,spd:1,dmg:1.45,ai:'ranged',sc:1,xp:3.4,prov:{b:'darkelf_f',t:[60,200,170],a:.65,sc:1}},
+ guardian_coral:{n:'Guardián de coral',biomes:['temple'],lv:[26,40],hp:2.6,spd:.65,dmg:1.5,ai:'brute',sc:1.3,rad:86,xp:3.8,prov:{b:'dwarf_m',t:[255,130,140],a:.8,sc:1.25}},
+ anguila_electrica:{n:'Anguila eléctrica',biomes:['temple'],lv:[26,40],hp:1.1,spd:1.35,dmg:1.3,ai:'fast',sc:1,xp:3.2,prov:{b:'beast_m',t:[120,220,255],a:.7,sc:.9}},
+ kraken_menor:{n:'Kraken Menor',boss:'tem2',lv:[38,38],hp:15,spd:.8,dmg:1.35,ai:'brute',sc:2.1,rad:135,cd:1.8,xp:200,prov:{b:'orc_f',t:[60,130,190],a:.85,sc:2}},
+ /* ---- Fortaleza de Morgath (Nv 46-60) ---- */
+ caballero_oscuro:{n:'Caballero oscuro',biomes:['fort'],lv:[34,48],hp:2.2,spd:.85,dmg:1.55,ai:'melee',sc:1.1,rad:70,xp:4.2,prov:{b:'dwarf_m',t:[60,55,80],a:.85,sc:1.1}},
+ inquisidor:{n:'Inquisidor de Morgath',biomes:['fort'],lv:[34,48],hp:1,spd:1,dmg:1.7,ai:'ranged',sc:1,xp:4,prov:{b:'darkelf_f',t:[190,40,60],a:.6,sc:1}},
+ perro_infernal:{n:'Perro infernal',biomes:['fort'],lv:[34,48],hp:1.2,spd:1.4,dmg:1.45,ai:'fast',sc:1,xp:3.8,prov:{b:'beast_m',t:[255,70,40],a:.65,sc:1}},
+ morgath:{n:'Morgath, el Señor Oscuro',boss:'mor3',lv:[48,48],hp:18,spd:.85,dmg:1.5,ai:'brute',sc:2.25,rad:145,cd:1.7,xp:320,prov:{b:'demon_m',t:[120,40,170],a:.9,sc:2.2}},
  /* ---- jefes: uno por mazmorra con jefe ---- */
  carcelero:{n:'El Carcelero',boss:'clo2',lv:[14,14],hp:14,spd:.8,dmg:1.3,ai:'brute',sc:1.9,rad:120,cd:1.7,xp:60,prov:{b:'orc_m',t:[90,80,95],a:.6,sc:1.8}},
  titan_cristal:{n:'Titán de cristal',boss:'min2',lv:[13,13],hp:13,spd:.7,dmg:1.3,ai:'brute',sc:2,rad:125,cd:1.7,xp:70,prov:{b:'dwarf_m',t:[150,120,255],a:.85,sc:1.9}},
@@ -43,7 +57,7 @@ const MOBS={
 Object.keys(MOBS).forEach(id=>{const m=MOBS[id];m.id=id;m.reach=m.reach||(m.boss?150:112);m.rad=m.rad||66;m.cd=m.cd||1.8});
 const BOSS_OF={};Object.values(MOBS).forEach(m=>{if(m.boss)BOSS_OF[m.boss]=m.id});
 const ZONE_BIOME={'Pradera Nevada':'meadow','Lago del Pescador':'lake','Bosque Helado':'frost','Bosque Antiguo':'forest','Pantano Podrido':'swamp','Marismas Podridas':'swamp','Costa Rota':'coast','Glaciar Eterno':'ice','Cordillera del Norte':'mount','Cordillera Este':'mount','Montaña del Vigía':'mount','Mina de Cristal (entrada)':'mount','Desierto Dorado':'desert','Cordillera Ígnea':'fire','Tierras Quemadas':'fire'};
-const DUNGEON_BIOME={clo:'sewer',min:'mine',gru:'frostcave',tum:'tomb',nau:'wreck',cri:'crypt',for:'forge'};
+const DUNGEON_BIOME={nid:'nest',tem:'temple',mor:'fort',clo:'sewer',min:'mine',gru:'frostcave',tum:'tomb',nau:'wreck',cri:'crypt',for:'forge'};
 function biomeOf(L,spw){
   const p=DUNGEON_BIOME[(L.id||'').slice(0,3)];if(p)return p;
   const tx=((spw.x0+spw.x1)/2)/TS,ty=((spw.y0+spw.y1)/2)/TS;
@@ -60,7 +74,7 @@ function mobStrip(id){
   const m=MOBS[id],real=IMG('a/mobs/'+id+'.webp');
   if(ok(real))return {im:real,real:1,k:1};
   if(mobSheets[id])return mobSheets[id];
-  const src=IMG(BODY_SRC(m.prov.b));if(!ok(src))return null;
+  let src=IMG(BODY_SRC(m.prov.b));if(!ok(src))return null;src=flipSides(src,m.prov.b);
   const c=mk(792,160),g=c.getContext('2d');g.drawImage(src,0,0);
   const d=g.getImageData(0,0,792,160),a=m.prov.a,t=m.prov.t,q=d.data;
   for(let i=0;i<q.length;i+=4){if(q[i+3]<8)continue;const l=Math.min(1.15,(q[i]*.3+q[i+1]*.59+q[i+2]*.11)/255*1.12);
