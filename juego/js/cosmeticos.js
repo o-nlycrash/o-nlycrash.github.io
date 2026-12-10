@@ -35,7 +35,7 @@ const COS=(function(){
   function tick(){const id=st().on.trail,c=CAT[id];if(!c||!hero.moving)return;const n=performance.now();if(n-lastTr<110)return;lastTr=n;
     try{VFX.burst(hero.x+(Math.random()-.5)*14,hero.y-4,c.c,.35)}catch(e){}}
   // puntos del pase
-  function pts(n){const p=ps(),l0=lvl();if(p.pts>=PTS*20)return;p.pts=Math.min(PTS*20,p.pts+n);const l1=lvl();if(l1>l0)toast('🎟 ¡Pase de temporada: nivel '+l1+'! Reclama tu premio en 🎨',3500)}
+  function pts(n){const p=ps(),l0=lvl();if(p.pts>=PTS*20)return;p.pts=Math.min(PTS*20,p.pts+n);const l1=lvl();if(l1>l0)toast('🎟 ¡Pase de temporada: nivel '+l1+'! Reclama tu premio en el botón 🎟',3500)}
   function claim(i,track){const p=ps(),key=i+track;if(p.done.includes(key)||lvl()<i)return;if(track==='p'&&!p.prem){toast('🔒 Es del pase Premium',1600);return}
     const r=PASS[i-1][track];if(!r)return;p.done.push(key);
     if(r.gold){hero.gold+=r.gold;toast('🪙 +'+r.gold.toLocaleString('es'),1800)}
@@ -68,5 +68,9 @@ const COS=(function(){
   (function(){const o=window.killMob;if(typeof o==='function')window.killMob=function(b){const r=o.apply(this,arguments);try{pts(MOBS[b.mob]&&MOBS[b.mob].boss?15:1)}catch(e){}return r}})();
   setInterval(()=>{try{tick()}catch(e){}},60);
   const sp=document.getElementById('pSet');if(sp){const h=document.createElement('div');h.innerHTML='<button id="sCos" style="padding:9px;font-size:13px;width:100%;margin-top:6px">🎨 Cosméticos y Pase de temporada</button>';sp.appendChild(h);h.querySelector('#sCos').onclick=()=>{showPanel('#pSet',false);open()}}
+  // botón 🎟 en el dock (aparece desde Nv 5 o al tener puntos); punto rojo si hay premio por reclamar
+  (function(){const dk=document.getElementById('dock'),q=document.getElementById('bQu');if(!dk||!q)return;const b=document.createElement('button');b.className='btn';b.id='bPass';b.title='Pase de temporada';b.style.cssText='display:none;position:relative';b.innerHTML='🎟<i id="bPassDot" style="display:none;position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px #0008"></i>';q.insertAdjacentElement('afterend',b);b.onclick=()=>open();
+    function claimable(){const p=ps(),l=lvl();return PASS.some((r,i)=>(i+1)<=l&&((r.f&&!p.done.includes((i+1)+'f'))||(p.prem&&r.p&&!p.done.includes((i+1)+'p'))))}
+    setInterval(()=>{try{const show=(hero.lv>=5||ps().pts>0);b.style.display=show?'':'none';document.getElementById('bPassDot').style.display=show&&claimable()?'block':'none'}catch(e){}},1000)})();
   return{sync,applyShop,CAT,give,equip,buy,pts,open,claim,aura,pack,nameExtra,titleOf,has,lvl,get state(){return{cos:st(),pass:ps()}},grantFounder(benef,pass){give('t_fundador',1);give('aura_fundador',1);give('tr_dorado',1);if(benef)give('t_benef',1);if(pass){ps().prem=1}}}
 })();
