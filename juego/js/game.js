@@ -31,7 +31,7 @@ const SETS=[
  {n:'Set de Acero',tag:'Nv 34',def:32,atk:28,aura:'#9fd0ff',col:'#8fa6c4',pcs:['Yelmo de acero', 'Peto de acero', 'Grebas de acero', 'Botas de acero', 'Mandoble de acero', 'Escudo de acero', 'Anillo de acero', 'Amuleto de acero'],vis:7,req:34,buy:1},
  {n:'Set del Vacío',tag:'Nv 45 · Épico',def:41,atk:37,aura:'#b06cff',col:'#8d4be0',pcs:['Corona del Vacío', 'Manto del Vacío', 'Pantalón del Vacío', 'Botas del Vacío', 'Espada del Vacío', 'Escudo de sombras', 'Anillo del Vacío', 'Amuleto abisal'],vis:8,req:45,buy:1},
  {n:'Set de Sombra',tag:'Nv 58 · Épico',def:55,atk:49,aura:'#7a5cff',col:'#5f3fc0',pcs:['Casco de sombra', 'Manto de sombra', 'Pantalón de sombra', 'Botas de sombra', 'Hoja de sombra', 'Escudo espectral', 'Anillo de sombra', 'Amuleto espectral'],vis:9,req:58,buy:1},
- {n:'Set del Dragón',tag:'Nv 70 · Legendario',def:68,atk:64,aura:'#ff8a2a',col:'#ef7a1c',pcs:['Yelmo de dragón', 'Coraza de dragón', 'Grebas de dragón', 'Botas de dragón', 'Hacha de fuego', 'Escudo escama', 'Anillo de brasa', 'Amuleto del dragón'],vis:3,req:70,buy:1},
+ {n:'Set del Dragón',tag:'Nv 70 · Legendario',def:68,atk:64,aura:'#ff8a2a',col:'#ef7a1c',pcs:['Yelmo de dragón', 'Coraza de dragón', 'Grebas de dragón', 'Botas de dragón', 'Hacha de fuego', 'Escudo escama', 'Anillo de brasa', 'Amuleto del dragón'],vis:12,req:70,buy:1},
  {n:'Set del Abismo',tag:'Nv 85 · Legendario',def:81,atk:76,aura:'#ff3a6a',col:'#c0204a',pcs:['Yelmo del Abismo', 'Coraza del Abismo', 'Grebas del Abismo', 'Botas del Abismo', 'Hacha del Abismo', 'Escudo del Abismo', 'Anillo del Abismo', 'Amuleto del Abismo'],vis:10,req:85,buy:1},
  {n:'Set del Titán',tag:'Nv 100 · Mítico',def:96,atk:90,aura:'#ffe066',col:'#d9a520',pcs:['Yelmo de titán', 'Coraza de titán', 'Grebas de titán', 'Botas de titán', 'Martillo de titán', 'Escudo de titán', 'Anillo de titán', 'Amuleto de titán'],vis:11,req:100,buy:1}
 ];
@@ -40,7 +40,7 @@ const SETS=[
  RQ=[110,125,140,160,180,200,220,240,255,270,285,300],W=['Lanza','Espada solar','Guadaña','Bastón de guerra','Alabarda','Katana','Maza estelar','Hoja doble','Tridente','Martillo','Cimitarra','Espada colosal'],
  hsl=(h,s,l)=>{s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
  N.forEach((nm,k)=>{const req=RQ[k],h=(k*47+20)%360;SETS.push({n:'Set del '+nm[0],tag:'Nv '+req+' · Mítico',def:Math.round(96+(req-100)*.42),atk:Math.round(90+(req-100)*.9),aura:hsl(h,90,70),col:hsl(h,70,52),
-  pcs:['Yelmo '+nm[1],'Coraza '+nm[1],'Grebas '+nm[1],'Botas '+nm[1],W[k]+' '+nm[1],'Escudo '+nm[1],'Anillo '+nm[1],'Amuleto '+nm[1]],vis:3,req,buy:1})})})();
+  pcs:['Yelmo '+nm[1],'Coraza '+nm[1],'Grebas '+nm[1],'Botas '+nm[1],W[k]+' '+nm[1],'Escudo '+nm[1],'Anillo '+nm[1],'Amuleto '+nm[1]],vis:({Eclipse:13,Aurora:14,Tormenta:15})[nm[0]]||3,req,buy:1})})})();
 const SLOTN=['Casco','Armadura','Piernas','Botas','Arma','Escudo','Anillo','Amuleto'];
 const SP={
  ice:{n:'Escarchón',t:'Hielo ❄️',P:[140,200,235],S:[232,248,255],F:[190,235,255],alt:[240,170,220]},

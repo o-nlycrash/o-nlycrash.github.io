@@ -51,7 +51,11 @@ const PAL=[
  {b:'#7a42c9',d:'#3f1f78',l:'#c394ff',k:'#1e0c40'}, /* 8 vacío */
  {b:'#8a2330',d:'#4a0f18',l:'#e0505e',k:'#1a0508'}, /* 9 sombra */
  {b:'#1f9fa8',d:'#0e5560',l:'#7ff0f5',k:'#06262c'}, /* 10 abismo */
- {b:'#e0b83a',d:'#9a7414',l:'#fff0a0',k:'#4a3406'}  /* 11 titán */
+ {b:'#e0b83a',d:'#9a7414',l:'#fff0a0',k:'#4a3406'}, /* 11 titán */
+ {b:'#d9481c',d:'#8a2208',l:'#ffa05a',k:'#3a0e04'}, /* 12 dragón */
+ {b:'#3a3350',d:'#1c1730',l:'#f0c040',k:'#0c0a18'}, /* 13 eclipse */
+ {b:'#bfe3ee',d:'#6f9fb0',l:'#f4fff8',k:'#2a4650'}, /* 14 aurora */
+ {b:'#4a6280',d:'#26364f',l:'#ffe14a',k:'#101a2a'}  /* 15 tormenta */
 ];
 
 /* ---------- medición del cuerpo (por raza/género, una vez) ---------- */
@@ -116,7 +120,7 @@ function tintBand(g,fx,y0,y1,pal,tier,view,fi,kind){
 
 /* casco (forma propia sobre la cabeza) */
 function drawHelmet(g,fx,fi,tier,view){
-  const pal=PAL[tier],top=fi.top,hh=fi.H*.36;
+  const pal=(PAL[tier]||PAL[1]),top=fi.top,hh=fi.H*.36;
   const hw=Math.max(fi.hw,fi.H*.30)+PXs,cx=fi.hcx+(view==='s'?-PXs:0);
   const yTop=top-PXs,yEnd=top+hh*(view==='b'?.80:.55),ry=yEnd-yTop,rx=hw/2+(view==='s'?PXs:0);
   g.save();g.translate(fx,0);
@@ -136,7 +140,7 @@ function drawHelmet(g,fx,fi,tier,view){
 let WPIV=null;
 function drawWeapon(g,fx,fi,tier,view,over){
   const tierR=tier;tier=VIS(tier);
-  const pal=PAL[tier],H=fi.H,top=fi.top;
+  const pal=(PAL[tier]||PAL[1]),H=fi.H,top=fi.top;
   g.save();g.translate(fx,0);
   let hx,hy,dx,dy;
   const wsrc=gearSrc('weapon',tierR),wim=wsrc?IMG(wsrc):null;
@@ -168,7 +172,7 @@ function drawWeapon(g,fx,fi,tier,view,over){
     R(g,ex-PXs/2,ey-PXs,PXs,PXs,pal.l)}
   g.restore()}
 function drawShield(g,fx,fi,tier,view){
-  const pal=PAL[tier],H=fi.H,top=fi.top,r=H*.15;
+  const pal=(PAL[tier]||PAL[1]),H=fi.H,top=fi.top,r=H*.15;
   let cx,cy=top+H*.55;
   if(view==='f'){cx=fi.tl-PXs*3}
   else if(view==='b'){cx=fi.tr+PXs*3}
@@ -246,14 +250,14 @@ function composeStrip(key,eq,look,mode){mode=mode||0; /* 0 normal · 1 cuerpo si
   if(tC>=1||tL>=1||tB>=1){ /* 1) mapa de color por pieza */
     const id=g.getImageData(0,0,W,Hh);
     for(let f=0;f<6;f++){const fi=info[f],T=fi.top,H=fi.H,fx=f*132;
-      if(tL>=1)gradBand(id,W,fx,Math.round(T+H*BAND.legs[0]),Math.round(T+H*BAND.legs[1]),PAL[tL]);
+      if(tL>=1)gradBand(id,W,fx,Math.round(T+H*BAND.legs[0]),Math.round(T+H*BAND.legs[1]),(PAL[tL]||PAL[1]));
       if(tB>=1)gradBand(id,W,fx,Math.round(T+H*BAND.boots[0]),fi.bot+PXs,PAL[tB]);
       if(tC>=1)gradBand(id,W,fx,Math.round(T+H*BAND.chest[0]),Math.round(T+H*BAND.chest[1]),PAL[tC])}
     g.putImageData(id,0,0)}
   for(let f=0;f<6;f++){
     const fi=info[f],fx=f*132,view=viewOf(f),T=fi.top,H=fi.H;
     if(tS>=0&&view==='s')drawShield(g,fx,fi,tS,view);
-    if(tL>=1)tintBand(g,fx,Math.round(T+H*BAND.legs[0]),Math.round(T+H*BAND.legs[1]),PAL[tL],tL,view,fi,'legs');
+    if(tL>=1)tintBand(g,fx,Math.round(T+H*BAND.legs[0]),Math.round(T+H*BAND.legs[1]),(PAL[tL]||PAL[1]),tL,view,fi,'legs');
     if(tB>=1)tintBand(g,fx,Math.round(T+H*BAND.boots[0]),fi.bot+PXs,PAL[tB],tB,view,fi,'boots');
     if(tC>=1)tintBand(g,fx,Math.round(T+H*BAND.chest[0]),Math.round(T+H*BAND.chest[1]),PAL[tC],tC,view,fi,'chest');
     if(tH>=1)drawHelmet(g,fx,fi,tH,view);
