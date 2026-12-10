@@ -188,9 +188,10 @@ function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;if(!s){const v=l*255;return[v,v,
    Aquí solo se tiñe lo que dice la máscara, conservando el sombreado: nada de adivinar colores. */
 const _mask=new Map();
 function maskOf(key,W,Hh){let m=_mask.get(key);if(m)return m;
-  const im=IMG('a/chars2/mask/'+key+'.png');if(!ok(im))return null;
-  const c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');g.drawImage(im,0,0);
-  const md=g.getImageData(0,0,W,Hh).data,lab=new Uint8Array(W*Hh);for(let o=0;o<W*Hh;o++)lab[o]=md[o*4];
+  const im=IMG('a/chars2/mask2/'+key+'.png');if(!ok(im))return null;
+  const c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
+  if(LEFTY.has(key)){const t=document.createElement('canvas');t.width=W;t.height=Hh;t.getContext('2d').drawImage(c,0,0);for(const f of [4,5]){g.clearRect(f*132,0,132,Hh);g.save();g.translate(f*132+132,0);g.scale(-1,1);g.drawImage(t,f*132,0,132,Hh,0,0,132,Hh);g.restore()}}
+  const md=g.getImageData(0,0,W,Hh).data,lab=new Uint8Array(W*Hh);for(let o=0;o<W*Hh;o++)lab[o]=Math.min(5,Math.round(md[o*4]/40));
   m={lab};_mask.set(key,m);return m}
 function applyLook(g,W,Hh,info,key,look){
   const mk=maskOf(key,W,Hh);if(!mk)return false;
@@ -210,7 +211,7 @@ function applyLook(g,W,Hh,info,key,look){
     const r=d[i],g2=d[i+1],b=d[i+2];
     if(l===1&&!sk.c){if(sk.l||sk.h||sk.s){let[h,s,li]=rgb2hsl(r,g2,b);const c2=hsl2rgb(h+(sk.h||0),Math.min(1,s*(sk.s||1)),Math.min(.97,li*(sk.l||1)));d[i]=c2[0];d[i+1]=c2[1];d[i+2]=c2[2]}continue}
     const P=pc[l];if(!P||!cnt[l])continue;
-    const Yp=Ys[o],t=Yp/Math.max(20,sum[l]/cnt[l]),sh=Math.round(Math.min(.9,Math.max(.04,.5+(t-1)*.6))*5)/5,K=P[0],B=P[1],Lh=P[2];
+    const avg=Math.max(20,sum[l]/cnt[l]),Yp=Y0[o]<avg*.55?Y0[o]:Ys[o],t=Yp/avg,sh=Math.round(Math.min(.9,Math.max(.04,.5+(t-1)*.6))*5)/5,K=P[0],B=P[1],Lh=P[2];
     let R,G,Bl;if(sh<.5){const u=sh*2;R=K[0]+(B[0]-K[0])*u;G=K[1]+(B[1]-K[1])*u;Bl=K[2]+(B[2]-K[2])*u}else{const u=(sh-.5)*2;R=B[0]+(Lh[0]-B[0])*u;G=B[1]+(Lh[1]-B[1])*u;Bl=B[2]+(Lh[2]-B[2])*u}
     d[i]=R;d[i+1]=G;d[i+2]=Bl}
   g.putImageData(id,0,0);return true}
