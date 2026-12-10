@@ -12,7 +12,7 @@ const MOB_XP_K=1,MOB_DMG_K=1.35,STAM_MAX=42; /* MOB_XP_K = velocidad de XP del s
 const stamMult=()=>hero.stam>36?1.25:hero.stam<=14?.75:1;
 function stamTick(dt){hero.stam=Math.max(0,hero.stam-dt/7200)}
 const money=n=>Math.round(n).toLocaleString('es');
-const manaRegen=()=>.3+hero.lv*.012;               /* maná por segundo: MUY lento, para eso están las pociones */
+const manaRegen=()=>.75+hero.lv*.04;               /* maná por segundo: MUY lento, para eso están las pociones */
 const SLOTW={head:2,chest:4,legs:3,boots:2,weapon:4,shield:3,ring:1,amulet:1};
 const gid=(slot,tier)=>slot+':'+((slot==='weapon'||slot==='ring')?tier+1:tier);
 const gearOpt=id=>{const p=id.split(':');return {slot:p[0],i:+p[1],o:EQO(p[0])[+p[1]]}};

@@ -1,14 +1,19 @@
 /* Nube del juego: inicio de sesión con Google + respaldo del personaje (Firebase del proyecto Ciudad OnlyCrash).
    La configuración de Firebase es pública (la seguridad está en las reglas). Si algo falla, el juego sigue guardando en el navegador. */
-const CFG={apiKey:"AIzaSyC-jg-0ZUwjVeDyP_8EWNSMPf6KNDFaXyQ",authDomain:"ciudad-onlycrash.firebaseapp.com",projectId:"ciudad-onlycrash",appId:"1:973301798555:web:22b39f9461658c0aa7183e"};
+const CFG={apiKey:"AIzaSyC-jg-0ZUwjVeDyP_8EWNSMPf6KNDFaXyQ",authDomain:"ciudad-onlycrash.firebaseapp.com",projectId:"ciudad-onlycrash",appId:"1:973301798555:web:22b39f9461658c0aa7183e",databaseURL:"https://ciudad-onlycrash-default-rtdb.firebaseio.com"};
 const V='10.14.1',B='https://www.gstatic.com/firebasejs/'+V+'/';
 window.CLOUD={user:null,ready:false,err:'',last:0,busy:false,_d:0,_cb:[],on(f){this._cb.push(f)},dirty(){this._d=1},
   async signIn(){throw new Error('nube no disponible')},async push(){return false},async pull(){return null},async signOut(){}};
 function fire(){CLOUD._cb.forEach(f=>{try{f(CLOUD.user)}catch(e){}})}
 try{
-  const [A,AU,FS]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const [A,AU,FS,DB]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js'),import(B+'firebase-database.js')]);
   const app=A.initializeApp(CFG,'tibia2'),auth=AU.getAuth(app),db=FS.getFirestore(app);
   CLOUD.ready=true;
+  /* en línea: todos entran como invitados anónimos (si no hay sesión) para verse en tiempo real */
+  CLOUD.uid=()=>auth.currentUser?auth.currentUser.uid:null;
+  auth.authStateReady().then(async()=>{if(!auth.currentUser){try{await AU.signInAnonymously(auth)}catch(e){CLOUD.rtErr=(e&&e.code)||String(e)}}
+    try{CLOUD.rt={db:DB.getDatabase(app),DB}}catch(e){CLOUD.rtErr=(e&&e.code)||String(e)}
+    window.dispatchEvent(new Event('rt-ready'))});
   const ref=()=>FS.doc(db,'tibia2',auth.currentUser.uid);
   AU.onAuthStateChanged(auth,u=>{CLOUD.user=u&&!u.isAnonymous?{uid:u.uid,name:u.displayName||'',email:u.email||''}:null;fire()});
   CLOUD.signIn=async()=>{const p=new AU.GoogleAuthProvider();

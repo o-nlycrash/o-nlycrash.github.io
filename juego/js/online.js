@@ -1,0 +1,34 @@
+/* En línea: ves a los demás jugadores en tiempo real (Realtime Database, ruta live/m_<mapa>/<uid>).
+   Cada jugador publica su posición ~4 veces por segundo (solo si cambia) y un latido cada 2.5 s; los demás se suavizan y se dibujan con su raza, apariencia y arma. */
+const ONL=(function(){
+  const peers=new Map();let zone=null,unsub=null,myRef=null,lastSend=0,lastSig='',lastChk=0,status='';
+  const rt=()=>window.CLOUD&&CLOUD.rt&&CLOUD.rt.db?CLOUD.rt:null;
+  const me=()=>(window.CLOUD&&CLOUD.uid&&CLOUD.uid())||null;
+  function leave(){try{unsub&&unsub()}catch(e){}unsub=null;if(myRef){try{rt().DB.remove(myRef)}catch(e){}myRef=null}peers.clear();zone=null}
+  function join(z){const r=rt(),id=me();if(!r||!id)return;leave();zone=z;const D=r.DB;
+    myRef=D.ref(r.db,'live/m_'+z+'/'+id);
+    try{D.onDisconnect(myRef).remove()}catch(e){}
+    unsub=D.onValue(D.ref(r.db,'live/m_'+z),snap=>{const v=snap.val()||{},now=performance.now(),mid=me();status='ok';
+      for(const k in v){if(k===mid)continue;const d=v[k];if(!d||typeof d.x!=='number')continue;let p=peers.get(k);
+        if(!p){p={id:k,x:d.x,y:d.y,ph:0,seen:now,t:d.t};peers.set(k,p)}
+        if(d.t!==p.t){p.t=d.t;p.seen=now}
+        p.tx=d.x;p.ty=d.y;p.dir=d.d||'s';p.mv=!!d.mv;p.n=d.n||'Jugador';p.k=d.k||'human_m';p.lk=d.lk;p.w=d.w|0;p.lv=d.lv|0}
+      for(const k of [...peers.keys()])if(!(k in v)||k===mid)peers.delete(k)},e=>{status='err:'+((e&&e.code)||e)})}
+  function send(now){if(!myRef||now-lastSend<250)return;
+    const x=Math.round(hero.x),y=Math.round(hero.y),mv=hero.moving?1:0,sig=x+','+y+','+hero.dir+','+mv;
+    if(sig===lastSig&&now-lastSend<2500)return;lastSig=sig;lastSend=now;
+    const l=hero.look||{};
+    rt().DB.set(myRef,{n:String(hero.name||'Jugador').slice(0,14),x,y,d:hero.dir,mv,k:hero.race+'_'+hero.g,lk:[l.skin|0,l.hair===undefined?-1:l.hair,l.top===undefined?-1:l.top,l.legs===undefined?-1:l.legs,l.boots===undefined?-1:l.boots],w:hero.eq.weapon|0,lv:hero.lv,t:Date.now()}).catch(e=>{status='err:'+((e&&e.code)||e)})}
+  let toldErr=0,known=new Set();
+  function tick(dt){const now=performance.now();
+    if(!toldErr&&status.startsWith('err')){toldErr=1;toast('🌐 En línea: no pude conectar ('+status.slice(4)+')',3500)}
+    if(!toldErr&&window.CLOUD&&CLOUD.rtErr&&!rt()){toldErr=1;toast('🌐 En línea: sin sesión de invitado ('+CLOUD.rtErr+')',3500)}
+    if(rt()&&me()&&(!zone||zone!==LV.id)&&now-lastChk>400){lastChk=now;join(LV.id)}
+    if(!zone)return;send(now);
+    for(const p of peers.values()){const k=Math.min(1,dt*9);if(Math.hypot(p.tx-p.x,p.ty-p.y)>600){p.x=p.tx;p.y=p.ty}else{p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}
+      const mv=Math.hypot(p.tx-p.x,p.ty-p.y)>3||p.mv;p.mvNow=mv;if(mv)p.ph+=dt*6.2;if(!known.has(p.id)){known.add(p.id);toast('👥 '+p.n+' está aquí',1600)}}}
+  const list=()=>{const now=performance.now();return [...peers.values()].filter(p=>now-p.seen<9000)};
+  function draw(p){const R=RACES.find(r=>r.id===(p.k||'').split('_')[0])||RACES[0],look=p.lk?{skin:p.lk[0],hair:p.lk[1],top:p.lk[2],legs:p.lk[3],boots:p.lk[4]}:defLook();
+    drawHeroChar(p.k,{weapon:p.w,head:0,chest:0,legs:0,boots:0,shield:0,ring:0,amulet:0},p.dir,p.ph,p.x,p.y,R.sc,p.mvNow,1,look)}
+  window.addEventListener('beforeunload',()=>{try{myRef&&rt().DB.remove(myRef)}catch(e){}});
+  return {tick,list,draw,count:()=>list().length,get status(){return status||(rt()?'conectando':'sin conexión')}}})();
