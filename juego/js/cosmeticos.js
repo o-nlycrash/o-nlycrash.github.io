@@ -1,0 +1,64 @@
+/* Cosméticos y Pase de temporada. Solo adornos: auras, estelas y títulos (nada que dé poder de combate).
+   - Se compran con oro (sumidero de economía), se ganan con el pase o los da el juego (Fundador/Benefactor).
+   - Los demás jugadores ven tu aura y tu título.
+   - Pase de temporada: puntos al matar monstruos (jefes valen más). Pista gratis (oro, pociones, cosméticos) y pista Premium (más cosméticos; los Fundadores con pase del juego anterior la tienen incluida). */
+const COS=(function(){
+  const CAT={
+    aura_hielo:{k:'aura',n:'Aura de hielo',c:'#9fe3ff',gold:20000},aura_brasa:{k:'aura',n:'Aura de brasas',c:'#ff7a3a',gold:25000},
+    aura_neon:{k:'aura',n:'Aura de neón',c:'#ff4dd8',gold:0},aura_vacio:{k:'aura',n:'Aura del Vacío',c:'#9a6bff',gold:60000},aura_fundador:{k:'aura',n:'Aura de Fundador',c:'#ffd24a',gold:0},
+    tr_nieve:{k:'trail',n:'Estela de nieve',c:'#ffffff',gold:12000},tr_dorado:{k:'trail',n:'Remolino dorado',c:'#ffd24a',gold:0},tr_neon:{k:'trail',n:'Estela de neón',c:'#ff4dd8',gold:0},tr_brasa:{k:'trail',n:'Estela de brasas',c:'#ff9a4a',gold:18000},
+    t_fundador:{k:'title',n:'Fundador',gold:0},t_benef:{k:'title',n:'Benefactor',gold:0},t_invierno:{k:'title',n:'Cazador de Invierno',gold:0},t_neon:{k:'title',n:'Rey del Neón',gold:0}};
+  const KIND={aura:'Auras',trail:'Estelas',title:'Títulos'};
+  // Pase de temporada 1 (Invierno/Neón): 20 niveles, 40 puntos por nivel. Matar = 1 punto, jefe = 15.
+  const PTS=40,SEASON='Temporada 1 · hasta el 28 de febrero de 2027';
+  const PASS=[];for(let i=1;i<=20;i++)PASS.push({f:null,p:null});
+  const F=(i,r)=>PASS[i-1].f=r,P=(i,r)=>PASS[i-1].p=r;
+  [[1,{gold:1500}],[3,{items:{hp3:5}}],[5,{cos:'tr_nieve'}],[7,{gold:3000}],[9,{items:{mp3:5}}],[11,{gold:4000}],[13,{cos:'aura_hielo'}],[15,{items:{hp4:6,mp4:6}}],[17,{gold:6000}],[20,{cos:'t_invierno'}]].forEach(a=>F(a[0],a[1]));
+  [[2,{cos:'tr_neon'}],[6,{cos:'aura_neon'}],[10,{cos:'tr_dorado'}],[14,{cos:'t_neon'}],[18,{cos:'aura_brasa'}],[20,{cos:'aura_vacio'}]].forEach(a=>P(a[0],a[1]));
+  const st=()=>{hero.cos=hero.cos||{own:[],on:{}};hero.cos.own=hero.cos.own||[];hero.cos.on=hero.cos.on||{};return hero.cos};
+  const ps=()=>{hero.pass=hero.pass||{pts:0,done:[],prem:0};hero.pass.done=hero.pass.done||[];return hero.pass};
+  const lvl=()=>Math.min(20,Math.floor(ps().pts/PTS));
+  const has=id=>st().own.includes(id);
+  function give(id,quiet){if(!CAT[id]||has(id))return false;st().own.push(id);if(!quiet)toast('🎨 Nuevo cosmético: '+CAT[id].n,3000);return true}
+  function equip(id){const c=CAT[id];if(!c||!has(id))return;const o=st().on;o[c.k]=o[c.k]===id?'':id}
+  function buy(id){const c=CAT[id];if(!c||!c.gold||has(id))return false;if(hero.gold<c.gold){toast('No te alcanza el oro',1500);return false}hero.gold-=c.gold;give(id);try{saveGame()}catch(e){}return true}
+  // lo que ven los demás
+  const pack=()=>{const o=st().on;return[o.aura||'',o.title||'']};
+  const titleOf=id=>CAT[id]&&CAT[id].n;
+  function nameExtra(titleId){const t=titleOf(titleId);return t?' ✦ '+t:''}
+  // aura bajo los pies
+  function aura(x,y,id){const c=CAT[id];if(!c||c.k!=='aura')return;const t=performance.now()/1000,r=52+Math.sin(t*2.4)*5;
+    const g=ctx.createRadialGradient(x,y,4,x,y,r);g.addColorStop(0,c.c+'99');g.addColorStop(.6,c.c+'33');g.addColorStop(1,c.c+'00');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,r,r*.4,0,0,7);ctx.fill();
+    ctx.fillStyle=c.c+'cc';for(let i=0;i<5;i++){const a=t*1.3+i*1.256,rr=r*.7;ctx.beginPath();ctx.arc(x+Math.cos(a)*rr,y+Math.sin(a)*rr*.4-6-((t*18+i*9)%22),1.8,0,7);ctx.fill()}}
+  // estela al caminar
+  let lastTr=0;
+  function tick(){const id=st().on.trail,c=CAT[id];if(!c||!hero.moving)return;const n=performance.now();if(n-lastTr<110)return;lastTr=n;
+    try{VFX.burst(hero.x+(Math.random()-.5)*14,hero.y-4,c.c,.35)}catch(e){}}
+  // puntos del pase
+  function pts(n){const p=ps(),l0=lvl();if(p.pts>=PTS*20)return;p.pts=Math.min(PTS*20,p.pts+n);const l1=lvl();if(l1>l0)toast('🎟 ¡Pase de temporada: nivel '+l1+'! Reclama tu premio en 🎨',3500)}
+  function claim(i,track){const p=ps(),key=i+track;if(p.done.includes(key)||lvl()<i)return;if(track==='p'&&!p.prem){toast('🔒 Es del pase Premium',1600);return}
+    const r=PASS[i-1][track];if(!r)return;p.done.push(key);
+    if(r.gold){hero.gold+=r.gold;toast('🪙 +'+r.gold.toLocaleString('es'),1800)}
+    if(r.items)for(const k in r.items)hero.items[k]=(hero.items[k]||0)+r.items[k];
+    if(r.cos)give(r.cos);try{saveGame()}catch(e){}}
+  // ---- panel ----
+  let panel=null,tab='cos';
+  const rtxt=r=>!r?'':[r.gold?'🪙 '+r.gold.toLocaleString('es'):'',r.items?Object.keys(r.items).map(k=>(r.items[k]+'× '+(/^hp/.test(k)?'poción de vida':/^mp/.test(k)?'poción de maná':k)+' '+(k.match(/\d+/)||[''])[0])).join(', '):'',r.cos?'🎨 '+CAT[r.cos].n:''].filter(Boolean).join(' · ');
+  function render(){if(!panel||panel.style.display==='none')return;const c=st(),p=ps(),l=lvl();
+    let h='<div style="display:flex;justify-content:space-between;align-items:center"><b>🎨 Cosméticos y Pase</b><button class="sb" data-a="x">✕</button></div><div style="display:flex;gap:6px;margin:6px 0"><button class="sb'+(tab==='cos'?' go':'')+'" data-a="t:cos">Cosméticos</button><button class="sb'+(tab==='pass'?' go':'')+'" data-a="t:pass">Pase</button></div>';
+    if(tab==='cos'){h+='<div class="note">Solo adornos: no dan poder. Tus aura y título los ven los demás jugadores. 🪙 '+hero.gold.toLocaleString('es')+'</div>';
+      for(const k in KIND){h+='<div style="margin-top:6px"><b>'+KIND[k]+'</b></div>';for(const id in CAT){const x=CAT[id];if(x.k!==k)continue;const own=has(id),on=c.on[k]===id;
+        h+='<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:2px 0"><span>'+(x.c?'<span style="color:'+x.c+'">●</span> ':'')+x.n+'</span>'+(own?'<button class="sb'+(on?' go':'')+'" data-a="e:'+id+'">'+(on?'Puesto':'Ponerme')+'</button>':(x.gold?'<button class="sb" data-a="b:'+id+'">🪙 '+x.gold.toLocaleString('es')+'</button>':'<span class="sub">Se gana en el pase/evento</span>'))+'</div>'}}}
+    else{const next=l>=20?'Completo':(p.pts%PTS)+' / '+PTS;h+='<div class="note"><b>'+SEASON+'</b><br>Nivel '+l+' / 20 · puntos al siguiente: '+next+'<br>Matar monstruos = 1 punto, jefes = 15.</div>'+(p.prem?'<div class="note">💎 Tienes el pase Premium</div>':'<div class="note">Pista Premium: más cosméticos. Aún no está a la venta (los Fundadores con pase del juego anterior la tienen).</div>');
+      h+='<div style="max-height:46vh;overflow:auto">';for(let i=1;i<=20;i++){const e=PASS[i-1];['f','p'].forEach(t=>{const r=e[t];if(!r)return;const done=p.done.includes(i+t),ok=l>=i&&(t==='f'||p.prem);
+        h+='<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:2px 0;opacity:'+(l>=i?1:.55)+'"><span>Nv '+i+(t==='p'?' 💎':'')+': '+rtxt(r)+'</span>'+(done?'<span class="sub">✔</span>':'<button class="sb'+(ok?' go':'')+'" data-a="c:'+i+':'+t+'">'+(ok?'Reclamar':'🔒')+'</button>')+'</div>'})}h+='</div>'}
+    panel.innerHTML=h}
+  function open(){if(!panel){panel=document.createElement('div');panel.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:rgba(18,22,32,.96);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px;min-width:270px;max-width:88vw;max-height:84vh;overflow:auto;color:#fff;font-size:13px;display:none';document.body.appendChild(panel);
+      panel.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const [k,x,y]=a.dataset.a.split(':');if(k==='x')panel.style.display='none';else if(k==='t')tab=x;else if(k==='e')equip(x);else if(k==='b')buy(x);else if(k==='c')claim(+x,y);render()})}
+    panel.style.display=panel.style.display==='block'?'none':'block';render()}
+  // engancha: puntos al matar y estela
+  (function(){const o=window.killMob;if(typeof o==='function')window.killMob=function(b){const r=o.apply(this,arguments);try{pts(MOBS[b.mob]&&MOBS[b.mob].boss?15:1)}catch(e){}return r}})();
+  setInterval(()=>{try{tick()}catch(e){}},60);
+  const sp=document.getElementById('pSet');if(sp){const h=document.createElement('div');h.innerHTML='<button id="sCos" style="padding:9px;font-size:13px;width:100%;margin-top:6px">🎨 Cosméticos y Pase de temporada</button>';sp.appendChild(h);h.querySelector('#sCos').onclick=()=>{showPanel('#pSet',false);open()}}
+  return{CAT,give,equip,buy,pts,open,claim,aura,pack,nameExtra,titleOf,has,lvl,get state(){return{cos:st(),pass:ps()}},grantFounder(benef,pass){give('t_fundador',1);give('aura_fundador',1);give('tr_dorado',1);if(benef)give('t_benef',1);if(pass){ps().prem=1}}}
+})();
