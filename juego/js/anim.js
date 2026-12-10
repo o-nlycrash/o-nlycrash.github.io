@@ -81,10 +81,18 @@ function drawHero(key,eq,dir,x,y,sc,alpha,P,look){
   const s=.56*sc,w=132*s,h=160*s,fr=FR[dir],flip=dir==='w',sg=P.an.ax>=0?1:-1,wsg=dir==='n'?-1:1,bob=Math.sin(performance.now()/500+x)*.8,piv=wep&&wep.piv&&wep.piv[fr];
   const paint=(Q,al,withW,ghost)=>{
     ctx.save();ctx.globalAlpha=al;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-    ctx.translate(x+Q.dx,y+Q.dy-Q.up);ctx.rotate(Q.rot*sg);ctx.scale(Q.sx,Q.sy);ctx.translate(-x,-y);
-    ctx.save();if(flip){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(body,fr*132,0,132,160,-w/2,y-bob-h,w,h)}else ctx.drawImage(body,fr*132,0,132,160,x-w/2,y-bob-h,w,h);ctx.restore();
+    const bi=(typeof bodyInfoCache!=='undefined'&&bodyInfoCache[key])?bodyInfoCache[key][fr]:null,mesh=bi&&!ghost&&MESH.n<16;
+    ctx.translate(x+Q.dx,y+Q.dy-Q.up);if(!mesh)ctx.rotate(Q.rot*sg);ctx.scale(Q.sx,Q.sy);ctx.translate(-x,-y);
+    let fld=null,hp0=null;
+    ctx.save();if(flip){ctx.translate(x,0);ctx.scale(-1,1)}
+    if(mesh){const bh=bi.bot-bi.top,pv=piv||[bi.cx+bi.tw*.3,bi.top+bh*.55],cxx=(bi.x0+bi.x1)/2,
+        pr={lean:Q.rot*sg*1.7,headL:Q.rot*sg*.7,arm:Math.abs(Q.rot)*.8,stance:clamp(Math.abs(Q.dx)/22,0,1)*.07*(Q.dx<0?-1:1)*(P.an&&K[P.an.k]&&K[P.an.k].dist?0:1),
+          hand:{x:pv[0],y:pv[1],sx:pv[0]+(cxx-pv[0])*.5,sy:bi.top+bh*.3,r:bh*.3,ang:(Q.wr||0)*wsg*.45*(Q.ws>.02?1:0)}};
+      fld=MESH.field(bi,pr,flip);hp0=piv?fld(piv[0],piv[1]):null;
+      MESH.draw(ctx,body,fr*132,MESH.boxOf(body,fr),flip?-w/2:x-w/2,y-bob-h,s,fld,5,9)}
+    else if(flip)ctx.drawImage(body,fr*132,0,132,160,-w/2,y-bob-h,w,h);else ctx.drawImage(body,fr*132,0,132,160,x-w/2,y-bob-h,w,h);ctx.restore();
     if(withW&&wep&&piv&&Q.ws>.02){
-      const px=(flip?-w/2:x-w/2)+piv[0]*s,py=y-bob-h+piv[1]*s;
+      const px=(flip?-w/2:x-w/2)+(piv[0]+(hp0?hp0[0]:0))*s,py=y-bob-h+(piv[1]+(hp0?hp0[1]:0))*s;
       const dw=(rr,aa)=>{ctx.save();ctx.globalAlpha=al*aa;if(flip){ctx.translate(x,0);ctx.scale(-1,1)}
         ctx.translate(px-(flip?0:0),py);ctx.rotate(rr*wsg);ctx.scale(Q.ws,Q.ws);ctx.drawImage(wep,fr*132,0,132,160,-piv[0]*s,-piv[1]*s,w,h);ctx.restore()};
       /* estela del arma cuando va rápido */
@@ -141,19 +149,46 @@ function mobPose(b){
   const M=MOBS[b.mob]||{},boss=!!M.boss,sc=M.sc||1,t=T0,P={dx:0,dy:0,up:0,rot:0,sx:1,sy:1};
   const dirx=b.dir==='e'?1:b.dir==='w'?-1:0,br=Math.sin(t*(boss?1.5:2.3)+(b.bob||0)*.7);
   P.sy+=br*(boss?.024:.017);P.sx-=br*(boss?.013:.009);if(boss)P.rot+=Math.sin(t*.9+(b.bob||0))*.012;
-  if(b.mv){const hp=Math.abs(Math.sin((b.ph||0)*Math.PI));P.rot+=dirx*.05;P.sy+=hp*.03;P.sx-=hp*.015;if(M.ai==='fast')P.up+=hp*5;else if(boss)P.up+=hp*1.5}
+  if(b.mv){const hp=Math.abs(Math.sin((b.ph||0)*Math.PI));P.sy+=hp*.02;P.sx-=hp*.01;if(M.ai==='fast')P.up+=hp*5;else if(boss)P.up+=hp*1.5}
   const sp=Math.hypot(b.kx||0,b.ky||0);if(sp>180){const e=clamp((sp-180)/300,0,1);P.sx+=.16*e;P.sy-=.1*e;P.rot+=dirx*.18*e}
   if(b.stun>0){P.rot+=Math.sin(t*15)*.07;P.sx+=Math.sin(t*15)*.02;P.up+=Math.abs(Math.sin(t*7))*2}
   if(b.tele){const k=clamp(b.tele.t/b.tele.dur,0,1),slam=boss&&b.tele.r>=190,cr=sm(k/.65),spr=sm((k-.65)/.35);
     P.dx+=Math.sin(t*80)*(boss?1.8:1.2)*k;
     if(slam){const rise=sm((k-.25)/.5)*(1-sm((k-.88)/.12));P.up+=22*rise;P.sy+=.14*rise-.1*cr*(1-sm((k-.25)/.2));P.sx-=.05*rise}
-    else{P.sy+=-.15*cr*(1-spr)+.1*spr;P.sx+=.07*cr*(1-spr)-.04*spr;P.rot-=dirx*.1*cr*(1-spr)}}
+    else{P.sy+=-.15*cr*(1-spr)+.1*spr;P.sx+=.07*cr*(1-spr)-.04*spr;P.rot-=dirx*.02*cr*(1-spr)}}
   const A=b.an;
   if(A){const u=(T0-A.t0)/A.d;
     if(u>=1)b.an=null;
-    else if(A.k==='strike'){const env=Math.sin(Math.PI*u),L=(A.rg?0:(A.boss?30:20))*sc;P.dx+=A.ax*L*env;P.dy+=A.ay*L*env;P.sx+=(A.rg?-.06:.14)*env;P.sy+=(A.rg?.12:-.1)*env;P.rot+=dirx*(A.rg?-.05:.16)*env;P.up+=(A.rg?6:(A.boss?4:0))*env}
-    else{const e2=u<.15?u/.15:Math.pow(1-(u-.15)/.85,2);P.dx+=A.ax*7*A.amp*e2;P.dy+=A.ay*5*A.amp*e2;P.sx-=.1*A.amp*e2;P.sy+=.1*A.amp*e2;P.rot+=(A.ax>=0?1:-1)*.12*A.amp*e2}}
+    else if(A.k==='strike'){const env=Math.sin(Math.PI*u),L=(A.rg?0:(A.boss?30:20))*sc;P.dx+=A.ax*L*env;P.dy+=A.ay*L*env;P.sx+=(A.rg?-.06:.14)*env;P.sy+=(A.rg?.12:-.1)*env;P.rot+=dirx*(A.rg?-.01:.03)*env;P.up+=(A.rg?6:(A.boss?4:0))*env}
+    else{const e2=u<.15?u/.15:Math.pow(1-(u-.15)/.85,2);P.dx+=A.ax*7*A.amp*e2;P.dy+=A.ay*5*A.amp*e2;P.sx-=.1*A.amp*e2;P.sy+=.1*A.amp*e2;P.rot+=(A.ax>=0?1:-1)*.03*A.amp*e2}}
   return P}
+
+/* ---------- deformación de la malla de cada monstruo (cuerpo que se dobla, brazos y patas) ---------- */
+const FLOATY=new Set(['gargola','diablillo','planidera','vidente_vacio','serafin_caido','acechador_vacio','anguila_electrica','sirena_corrupta','heraldo_vacio','kraken_menor','centinela_vacio']);
+function mobWarp(b,P){
+  const M=MOBS[b.mob]||{},boss=!!M.boss,t=T0,bb=b.bob||0,p={},fl=FLOATY.has(b.mob),dirx=b.dir==='e'?1:b.dir==='w'?-1:0,side=dirx!==0;
+  const idl=Math.sin(t*(boss?1.5:2.3)+bb*.7);
+  p.arm=.06+idl*.05;p.headL=Math.sin(t*1.6+bb)*.018;p.lean=Math.sin(t*.9+bb)*.008;p.sy=1+idl*.012;
+  if(fl){p.wave=.012+Math.sin(t*1.3+bb)*.012;p.wph=t*2.2+bb}
+  if(b.mv){const ls=Math.sin((b.ph||0)*Math.PI),k=boss?.6:1;
+    if(fl){p.wave=.05;p.wph=(b.ph||0)*Math.PI*2}
+    else{p.ls=ls;p.lift=.05*k;p.stride=(side?.06:.02)*k}
+    p.armL=ls*.22*k;p.armR=ls*.22*k;p.lean+=dirx*.035;p.headL=-dirx*.03*Math.abs(ls)+p.headL*.5}
+  const hx=hero.x-b.x,hy=hero.y-b.y,hd=Math.hypot(hx,hy)||1,tx=hx/hd,ty=hy/hd*.75;
+  const apply=(lean,arm,head,sy,sx)=>{p.lean+=tx*lean;p.pitch=(p.pitch||0)+ty*lean*1.2;p.arm+=arm;p.headL+=tx*head;p.headP=(p.headP||0)+ty*head;p.sy*=sy;p.sx=(p.sx||1)*sx};
+  if(b.tele){const k=clampN(b.tele.t/b.tele.dur,0,1),cr=MESH.sm(k/.7),slam=boss&&b.tele.r>=190;
+    apply(-.1*cr,(slam?.45:.35)*cr,-.04*cr,1-.07*cr+(slam?.1*cr:0),1+.04*cr)}
+  const A=b.an;
+  if(A&&A.k==='strike'){const u=clampN((T0-A.t0)/A.d,0,1),ant=MESH.sm(u/.28),thr=MESH.sm((u-.28)/.2),rec=Math.max(0,(u-.5)/.5);
+    const back=ant*(1-thr),fwd=thr*(rec<=0?1:Math.exp(-4.5*rec)*Math.cos(9*rec));
+    if(A.rg)apply(-.1*fwd+.04*back,.3*back-.4*fwd,-.05*fwd,1+.03*fwd,1)
+    else apply(.2*fwd-.1*back,.25*back-.32*fwd,.09*fwd-.04*back,1-.09*back+.06*fwd,1+.05*back-.03*fwd)}
+  else if(A&&A.k==='hit'){const u=clampN((T0-A.t0)/A.d,0,1),e2=u<.15?u/.15:Math.pow(1-(u-.15)/.85,2);
+    p.lean+=-A.ax*.1*A.amp*e2;p.headL+=-A.ax*.14*A.amp*e2;p.arm+=-.25*A.amp*e2;p.headP=(p.headP||0)-A.ay*.1*A.amp*e2}
+  if(b.stun>0){p.headL+=Math.sin(t*14)*.07;p.wave=(p.wave||0)+Math.sin(t*9)*.02;p.wph=t*5}
+  return p}
+const clampN=(v,a,b)=>v<a?a:v>b?b:v;
+
 /* muerte: se tambalea, cae hacia atrás y se desvanece */
 const dying=[];
 function die(b){if(!b.mob)return;const M=MOBS[b.mob]||{},dx=b.x-hero.x,dy=b.y-hero.y,d=Math.hypot(dx,dy)||1;
@@ -164,4 +199,4 @@ function die(b){if(!b.mob)return;const M=MOBS[b.mob]||{},dx=b.x-hero.x,dy=b.y-he
 function deathPose(o){const u=clamp((T0-o.t0)/o.d,0,1);o.flash=u<.12?.1:0;const fall=sm((u-.12)/.55),P={dx:o.ax*16*sm(u),dy:o.ay*10*sm(u),up:6*Math.sin(Math.PI*clamp(u*4,0,1))*(1-fall),rot:(o.ax>=0?1:-1)*1.5*fall,sx:1+.1*fall,sy:1-.14*fall};
   P.alpha=1-sm((u-.55)/.45);return P}
 function tick(){for(let i=dying.length-1;i>=0;i--)if(T0-dying[i].t0>dying[i].d||T0<dying[i].t0)dying.splice(i,1)}
-return{K,SK,kindOf,play,playOn,pack,onRemote,heroPose,drawHero,strike,hurt,mobPose,die,deathPose,dying,tick,dbg:v=>{dbgU=v}}})();
+return{K,SK,kindOf,play,playOn,pack,onRemote,heroPose,drawHero,strike,hurt,mobPose,mobWarp,die,deathPose,dying,tick,dbg:v=>{dbgU=v}}})();

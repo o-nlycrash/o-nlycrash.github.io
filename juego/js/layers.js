@@ -353,7 +353,7 @@ function handInfo(key,info,W,Hh){
 const compCache=new Map();
 function composeStrip(key,eq,look,mode){mode=mode||0; /* 0 normal · 1 cuerpo sin arma · 2 solo el arma (para animar el ataque) */
   const aT=['head','chest','legs','boots'].map(sl=>{const t=eqTier(eq,sl);return t>=1?VIS(t):-1});
-  const sig=key+'|o3|w'+eq.weapon+'|a'+aT.join(',')+'|'+lookSig(look)+(mode?'|m'+mode:'');
+  const sig=key+'|o4|w'+eq.weapon+'|a'+aT.join(',')+'|'+lookSig(look)+(mode?'|m'+mode:'');
   let c=compCache.get(sig);if(c)return c;
   let im=IMG(BODY_SRC(key));if(!ok(im))return null;im=flipSides(im,key);
   const info=bodyInfo(key,im),W=im.naturalWidth,Hh=im.naturalHeight;
@@ -378,9 +378,11 @@ function composeStrip(key,eq,look,mode){mode=mode||0; /* 0 normal · 1 cuerpo si
     if(tL>=1)tintBand(g,fx,Math.round(T+H*BAND.legs[0]),Math.round(T+H*BAND.legs[1]),(PAL[tL]||PAL[1]),tL,view,fi,'legs');
     if(tB>=1)tintBand(g,fx,Math.round(T+H*BAND.boots[0]),fi.bot+PXs,PAL[tB],tB,view,fi,'boots');
     if(tC>=1)tintBand(g,fx,Math.round(T+H*BAND.chest[0]),Math.round(T+H*BAND.chest[1]),PAL[tC],tC,view,fi,'chest');
+    if(mode!==2){
     if(aT[1]>=1){drawCape(g,fx,fi,aT[1],view);if(view==='b')drawPauldrons(g,fx,fi,aT[1],view)}
     if(tH>=1){drawHelmet(g,fx,fi,tH,view);helmOrn(g,fx,fi,tH,view)}
     if(aT[1]>=1&&view!=='b')drawPauldrons(g,fx,fi,aT[1],view);
+    }
     if(tS>=0&&view!=='s')drawShield(g,fx,fi,tS,view);
     if(tW>=0&&mode!==1){WPIV=null;drawWeapon(g,fx,HND&&HND[f]?Object.assign({},fi,{hand:HND[f]}):fi,tW,view);if(mode===2){(c.piv=c.piv||[])[f]=WPIV}}}
   if(compCache.size>64)compCache.delete(compCache.keys().next().value);

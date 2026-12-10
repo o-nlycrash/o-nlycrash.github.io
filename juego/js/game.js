@@ -589,8 +589,11 @@ function drawHeroChar(key,eq,dir,phase,x,y,sc,mv,alpha,look){
   const st=composeStrip(key,eq,look);if(!st)return;
   const so=stepOf(dir,phase,mv),stepF=so.f,bob=mv?Math.abs(Math.sin(phase*Math.PI))*2.4:Math.sin(performance.now()/500+x)*.8,fr=FR[dir]+stepF;
   shadowE(ctx,x,y+1,26*sc*.56*1.3,8*sc*.56*1.2,.28);
-  const w=132*.56*sc,h=160*.56*sc;ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';swayFx(x,y,phase,mv);
-  if(dir==='w'||so.m){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(st,fr*132,0,132,160,-w/2,y-bob-h,w,h)}else ctx.drawImage(st,fr*132,0,132,160,x-w/2,y-bob-h,w,h);ctx.restore()}
+  const w=132*.56*sc,h=160*.56*sc,flp=dir==='w'||so.m,bi=(mv&&MESH.n<16&&bodyInfoCache[key])?bodyInfoCache[key][fr]:null;ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(!bi)swayFx(x,y,phase,mv);
+  if(flp){ctx.translate(x,0);ctx.scale(-1,1)}
+  if(bi){const ls=Math.sin(phase*Math.PI),dx=dir==='e'?1:dir==='w'?-1:0,side=dx!==0;
+    MESH.draw(ctx,st,fr*132,MESH.boxOf(st,fr),flp?-w/2:x-w/2,y-bob-h,.56*sc,MESH.field(bi,{ls,lift:.035,stride:side?.05:.015,armL:ls*.2,armR:ls*.2,lean:dx*.022,headL:-dx*.015*Math.abs(ls)},flp),5,9)}
+  else ctx.drawImage(st,fr*132,0,132,160,flp?-w/2:x-w/2,y-bob-h,w,h);ctx.restore()}
 const flashC=mk(132,160);
 function mobH(b){const m=MOBS[b.mob],st=mobStrip(b.mob);return 160*.56*(st&&!st.real?m.prov.sc:m.sc)*.92}
 let exitWait=false,exitT=0,exitShown=-1;
@@ -619,7 +622,10 @@ function drawMob(b,wr,PP,alp){const m=MOBS[b.mob],st=mobStrip(b.mob);if(!st)retu
   let src=st.im,sx=fr*132;
   if(b.flash>0){const g=flashC.getContext('2d');g.clearRect(0,0,132,160);g.drawImage(st.im,sx,0,132,160,0,0,132,160);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,.7)';g.fillRect(0,0,132,160);g.globalCompositeOperation='source-over';src=flashC;sx=0}
   if(wr){ctx.translate(b.x,b.y);ctx.rotate(Math.sin(wr*18)*.12);ctx.translate(-b.x,-b.y)}
-  if(b.dir==='w'||so.m){ctx.translate(b.x,0);ctx.scale(-1,1);ctx.drawImage(src,sx,0,132,160,-w/2,b.y-bob-h,w,h)}else ctx.drawImage(src,sx,0,132,160,b.x-w/2,b.y-bob-h,w,h);ctx.restore()}
+  const flp=b.dir==='w'||so.m,wp=PP===undefined&&MESH.n<16?ANIM.mobWarp(b,P):null;
+  if(wp){const box=MESH.boxOf(st.im,fr),f=MESH.field(box,wp,flp),big=h>150;if(flp){ctx.translate(b.x,0);ctx.scale(-1,1)}
+    MESH.draw(ctx,src,sx,box,flp?-w/2:b.x-w/2,b.y-bob-h,s,f,big?8:7,big?11:9)}
+  else if(flp){ctx.translate(b.x,0);ctx.scale(-1,1);ctx.drawImage(src,sx,0,132,160,-w/2,b.y-bob-h,w,h)}else ctx.drawImage(src,sx,0,132,160,b.x-w/2,b.y-bob-h,w,h);ctx.restore()}
 function bichoDraw(sp,shiny,x,y,sc,flash,bob,wrap){const c=bichoCanvas(sp,shiny),s=3.1*sc;
   shadowE(ctx,x,y+1,18*sc,6*sc,.26);ctx.save();ctx.imageSmoothingEnabled=false;
   const bb=Math.abs(Math.sin(bob))*3;ctx.translate(x,y-bb);if(wrap)ctx.rotate(Math.sin(wrap*18)*.18);
@@ -634,7 +640,7 @@ function drawNet(){if(!cap)return;const b=cap.b,e=heightAt(LV,b.x,b.y)*ELEV;
     if(cap.ph==='fail'){ctx.strokeStyle='rgba(255,255,255,'+(1-cap.t*2)+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y-24-e,24+cap.t*70,0,7);ctx.stroke()}}}
 const E=[];
 function render(){
-  frameNo++;chunkBudget=Math.max(chunkBudget,CS<1?(IS_TOUCH?5:9):(IS_TOUCH?2:4));
+  frameNo++;MESH.reset();chunkBudget=Math.max(chunkBudget,CS<1?(IS_TOUCH?5:9):(IS_TOUCH?2:4));
   const L=LV,z=cam.z;
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05070b';ctx.fillRect(0,0,W,H);
   const zz=z*DPR;let ncs=CS;if(zz>.86)ncs=1;else if(zz<.66)ncs=.5;if(ncs!==CS){CS=ncs}
