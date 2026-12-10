@@ -211,7 +211,7 @@ function buildCr(){
    +'<h4>Piel</h4><div class="chs" id="chSkin">'+LOOK_SKIN.map((s,i)=>'<button data-v="'+i+'">'+(s.c?'<b style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(255,255,255,.5);background:'+s.c+'"></b>':'')+s.n+'</button>').join('')+'</div>'
    +'<h4 id="hHair">Pelo</h4><div id="hairBox"></div>'
    +'<h4>Ropa de arriba</h4>'+swatches('swTop',-1,1)+'<h4>Pantalón / falda</h4>'+swatches('swLegs',-1,1)+'<h4>Botas</h4>'+swatches('swBoots',-1,1)
-   +'<div class="note" style="font-size:11px;opacity:.65;margin-top:10px">Tu armadura no se ve en el personaje: solo tu arma. ¡Más peinados llegan pronto!</div>';
+   +'<div class="note" style="font-size:11px;opacity:.65;margin-top:10px">Tu equipo se ve en tu personaje. ¡Más peinados llegan pronto!</div>';
   const inp=$i('#inName');inp.oninput=()=>{ST.name=inp.value;inp.classList.remove('bad');$i('#crErr').textContent='';paintCr()};
   const tap=(sel,fn)=>$i(sel).addEventListener('click',e=>{const b=e.target.closest('button');if(b){fn(b.dataset.v);paintCr()}});
   tap('#chRace',v=>{ST.race=v;if(!LOOK_HAIR[v+'_'+ST.g])ST.look.hair=-1});tap('#chG',v=>{ST.g=v;if(!LOOK_HAIR[ST.race+'_'+v])ST.look.hair=-1});tap('#chSkin',v=>ST.look.skin=+v);

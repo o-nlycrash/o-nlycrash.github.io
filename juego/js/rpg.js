@@ -60,8 +60,8 @@ const GPV=(function(){let box=null,cvs=null,raf=0,cur=null;
   function close(){if(raf)cancelAnimationFrame(raf);raf=0;if(box){box.remove();box=null}cur=null}
   function loop(){if(!box)return;const c=cvs,g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;
     const R=RACES.find(r=>r.id===hero.race)||RACES[0],key=hero.race+'_'+hero.g,eq={weapon:0,head:0,chest:0,legs:0,boots:0,shield:0,ring:0,amulet:0},gi=gearOpt(cur);
-    eq.weapon=gi.slot==='weapon'?+cur.split(':')[1]:hero.eq.weapon;
-    const st=composeStrip(key,eq,hero.look||defLook());if(st){const t=performance.now()/1000,fr=(gi.slot==='weapon'?[4,5]:[0,1,2,3][0]===0?[4,5]:[4,5])[Math.floor(t*3)%2],sc=1.5;
+    eq.weapon=gi.slot==='weapon'?+cur.split(':')[1]:hero.eq.weapon;const AR=['head','chest','legs','boots'].includes(gi.slot);if(AR)eq[gi.slot]=+cur.split(':')[1];
+    const st=composeStrip(key,eq,hero.look||defLook());if(st){const t=performance.now()/1000,fr=(AR?[0,1]:[4,5])[Math.floor(t*3)%2],sc=1.5;
       g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(c.width/2,c.height-14,34,8,0,0,7);g.fill();
       g.drawImage(st,fr*132,0,132,160,c.width/2-66*sc,c.height-12-160*sc,132*sc,160*sc)}
     raf=requestAnimationFrame(loop)}
@@ -69,7 +69,7 @@ const GPV=(function(){let box=null,cvs=null,raf=0,cur=null;
     box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;background:#14110d;border:2px solid #c9a24a;border-radius:12px;padding:10px;text-align:center;color:#fff;font:13px system-ui;max-width:240px';
     box.innerHTML='<b>'+gearName(id)+'</b><div class="sub" style="opacity:.8;margin:2px 0 6px">'+gStat(id)+'</div>';
     cvs=document.createElement('canvas');cvs.width=200;cvs.height=220;cvs.style.cssText='background:linear-gradient(#2a3a4a,#1a2430);border-radius:8px;width:200px;height:220px';box.appendChild(cvs);
-    const n=document.createElement('div');n.style.cssText='font-size:11px;opacity:.75;margin:6px 0';n.textContent=gi.slot==='weapon'?'Así se ve en tu personaje.':'Las armaduras aún no se dibujan en el personaje (llegan con el arte nuevo).';box.appendChild(n);
+    const n=document.createElement('div');n.style.cssText='font-size:11px;opacity:.75;margin:6px 0';n.textContent=gi.slot==='weapon'?'Así se ve en tu personaje.':'Así se ve en tu personaje.';box.appendChild(n);
     const b=document.createElement('button');b.textContent='Cerrar';b.style.cssText='padding:6px 14px';b.onclick=close;box.appendChild(b);document.body.appendChild(box);loop()}
   document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pv]');if(t){e.stopPropagation();open(t.getAttribute('data-pv'))}},true);
   return{open,close}})();
