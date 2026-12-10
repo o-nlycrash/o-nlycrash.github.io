@@ -52,15 +52,34 @@ const COS=(function(){
   // ---- panel ----
   let panel=null,tab='cos';
   const rtxt=r=>!r?'':[r.gold?'🪙 '+r.gold.toLocaleString('es'):'',r.items?Object.keys(r.items).map(k=>(r.items[k]+'× '+(/^hp/.test(k)?'poción de vida':/^mp/.test(k)?'poción de maná':k)+' '+(k.match(/\d+/)||[''])[0])).join(', '):'',r.cos?'🎨 '+CAT[r.cos].n:''].filter(Boolean).join(' · ');
+
+  // vistas previas animadas (tu personaje con el aura / la estela / el título puesto)
+  const PW=64,PH=58;
+  function prevTag(id,x){return '<canvas class="cvp" data-id="'+id+'" width="'+PW*2+'" height="'+PH*2+'" style="width:'+PW+'px;height:'+PH+'px;border-radius:8px;background:rgba(255,255,255,.06);flex:none"></canvas>'}
+  let prevOn=0,prevP={};
+  function drawPrev(cv,t){const id=cv.dataset.id,c=CAT[id];if(!c)return;const g=cv.getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,PW,PH);g.imageSmoothingEnabled=false;
+    let st=null;try{st=composeStrip(hero.race+'_'+hero.g,hero.eq,hero.look||defLook())}catch(e){}
+    const sw=36,sh=43,fx=PW/2-sw/2,fy=PH-sh-5;
+    if(c.k==='title'){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(3,PH/2-11,PW-6,22);g.textAlign='center';g.fillStyle='#fff';g.font='bold 9px sans-serif';g.fillText(String(hero.name||'Tú').slice(0,12),PW/2,PH/2-1);g.fillStyle='#ffd24a';g.font='8px sans-serif';g.fillText('✦ '+(titleOf(id)||c.n).slice(0,14),PW/2,PH/2+8);return}
+    if(c.k==='aura'){const r=24+Math.sin(t*2.4)*2.5,cx=PW/2,cy=PH-9;
+      const gr=g.createRadialGradient(cx,cy,2,cx,cy,r);gr.addColorStop(0,c.c+'dd');gr.addColorStop(.6,c.c+'66');gr.addColorStop(1,c.c+'00');g.fillStyle=gr;g.beginPath();g.ellipse(cx,cy,r,r*.4,0,0,7);g.fill()}
+    let fr=0,bob=0,px=0;
+    if(c.k==='trail'){fr=4+(Math.floor(t*6)%2);bob=Math.abs(Math.sin(t*6))*1.5;px=3}
+    if(st)g.drawImage(st,fr*132,0,132,160,fx+px,fy-bob,sw,sh);
+    if(c.k==='aura'){const r=24+Math.sin(t*2.4)*2.5,cx=PW/2,cy=PH-9;g.fillStyle=c.c+'cc';for(let i=0;i<5;i++){const a=t*1.3+i*1.256,rr=r*.7;g.beginPath();g.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.4-3-((t*14+i*7)%18),1.3,0,7);g.fill()}}
+    if(c.k==='trail'){const P=prevP[id]||(prevP[id]=[]);if(!P.last||t-P.last>.09){P.last=t;P.push({x:PW/2-4+(Math.random()-.5)*8,y:PH-8+(Math.random()-.5)*4,vx:-8-Math.random()*8,vy:(Math.random()-.5)*10-(id==='tr_nieve'?-5:6),t:t})}
+      for(let i=P.length-1;i>=0;i--){const q=P[i],a=1-(t-q.t)/.7;if(a<=0){P.splice(i,1);continue}g.globalAlpha=a;g.fillStyle=c.c;const sz=id==='tr_nieve'?2.2:1.8;g.fillRect(q.x+q.vx*(t-q.t),q.y+q.vy*(t-q.t),sz,sz)}g.globalAlpha=1}}
+  function startPrev(){if(prevOn)return;prevOn=1;const loop=()=>{if(!panel||panel.style.display==='none'||tab!=='cos'){prevOn=0;return}
+    const t=performance.now()/1000;panel.querySelectorAll('canvas.cvp').forEach(cv=>drawPrev(cv,t));requestAnimationFrame(loop)};requestAnimationFrame(loop)}
   function render(){if(!panel||panel.style.display==='none')return;const c=st(),p=ps(),l=lvl();
     let h='<div style="display:flex;justify-content:space-between;align-items:center"><b>🎨 Cosméticos y Pase</b><button class="sb" data-a="x">✕</button></div><div style="display:flex;gap:6px;margin:6px 0"><button class="sb'+(tab==='cos'?' go':'')+'" data-a="t:cos">Cosméticos</button><button class="sb'+(tab==='pass'?' go':'')+'" data-a="t:pass">Pase</button></div>';
     if(tab==='cos'){h+='<div class="note">Solo adornos: no dan poder. Tus aura y título los ven los demás jugadores. 🪙 '+hero.gold.toLocaleString('es')+'</div>';
       for(const k in KIND){h+='<div style="margin-top:6px"><b>'+KIND[k]+'</b></div>';for(const id in CAT){const x=CAT[id];if(x.k!==k)continue;const own=has(id),on=c.on[k]===id;
-        h+='<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:2px 0"><span>'+(x.c?'<span style="color:'+x.c+'">●</span> ':'')+x.n+'</span>'+(own?'<button class="sb'+(on?' go':'')+'" data-a="e:'+id+'">'+(on?'Puesto':'Ponerme')+'</button>':(x.gold?'<button class="sb" data-a="b:'+id+'">🪙 '+x.gold.toLocaleString('es')+'</button>':'<span class="sub">Se gana en el pase/evento</span>')+(x.real?' <button class="sb go" data-a="r:'+x.real+'">💎 US$'+REAL[x.real].usd+'</button>':''))+'</div>'}}}
+        h+='<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:2px 0"><span style="display:flex;align-items:center;gap:6px">'+prevTag(id,x)+x.n+'</span>'+(own?'<button class="sb'+(on?' go':'')+'" data-a="e:'+id+'">'+(on?'Puesto':'Ponerme')+'</button>':(x.gold?'<button class="sb" data-a="b:'+id+'">🪙 '+x.gold.toLocaleString('es')+'</button>':'<span class="sub">Se gana en el pase/evento</span>')+(x.real?' <button class="sb go" data-a="r:'+x.real+'">💎 US$'+REAL[x.real].usd+'</button>':''))+'</div>'}}}
     else{const next=l>=20?'Completo':(p.pts%PTS)+' / '+PTS;h+='<div class="note"><b>'+SEASON+'</b><br>Nivel '+l+' / 20 · puntos al siguiente: '+next+'<br>Matar monstruos = 1 punto, jefes = 15.</div>'+(p.prem?'<div class="note">💎 Tienes el pase Premium</div>':'<div class="note">Pista Premium: más cosméticos, solo adorno. <button class="sb go" data-a="r:n_pase">💎 Comprar · US$4.99</button><br><span class="sub">Los Fundadores con pase del juego anterior ya la tienen.</span></div>');
       h+='<div style="max-height:46vh;overflow:auto">';for(let i=1;i<=20;i++){const e=PASS[i-1];['f','p'].forEach(t=>{const r=e[t];if(!r)return;const done=p.done.includes(i+t),ok=l>=i&&(t==='f'||p.prem);
         h+='<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:2px 0;opacity:'+(l>=i?1:.55)+'"><span>Nv '+i+(t==='p'?' 💎':'')+': '+rtxt(r)+'</span>'+(done?'<span class="sub">✔</span>':'<button class="sb'+(ok?' go':'')+'" data-a="c:'+i+':'+t+'">'+(ok?'Reclamar':'🔒')+'</button>')+'</div>'})}h+='</div>'}
-    panel.innerHTML=h}
+    panel.innerHTML=h;if(tab==='cos')startPrev()}
   function open(){if(!panel){panel=document.createElement('div');panel.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:rgba(18,22,32,.96);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px;min-width:270px;max-width:88vw;max-height:84vh;overflow:auto;color:#fff;font-size:13px;display:none';document.body.appendChild(panel);
       panel.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const [k,x,y]=a.dataset.a.split(':');if(k==='x')panel.style.display='none';else if(k==='t')tab=x;else if(k==='e')equip(x);else if(k==='b')buy(x);else if(k==='c')claim(+x,y);else if(k==='r')buyReal(x);render()})}
     panel.style.display=panel.style.display==='block'?'none':'block';render()}
