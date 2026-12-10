@@ -208,6 +208,27 @@
           }
         }
       }
+    },
+    "pt": {
+      "$code": {
+        ".read": "auth != null",
+        "m": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "!newData.exists() || (newData.child('x').isNumber() && newData.child('y').isNumber())"
+          }
+        },
+        "ev": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        },
+        "hh": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        }
+      }
     }
   }
 }

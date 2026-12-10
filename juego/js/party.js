@@ -10,7 +10,7 @@ const PT=(()=>{
   const me=()=>(window.CLOUD&&CLOUD.uid&&CLOUD.uid())||(loop&&loop.uid)||null;
   // ---- transporte: Realtime Database, o BroadcastChannel para pruebas (?ptloop=1) ----
   const T={
-    path:p=>'live/pt_'+pid+(p?'/'+p:''),
+    path:p=>'pt/'+pid+(p?'/'+p:''),
     set(p,v){if(loop)return loop.set(T.path(p),v);const r=rt();if(r)r.DB.set(r.DB.ref(r.db,T.path(p)),v).catch(()=>{})},
     del(p){if(loop)return loop.set(T.path(p),null);const r=rt();if(r)r.DB.remove(r.DB.ref(r.db,T.path(p))).catch(()=>{})},
     watch(cb){if(loop)return loop.watch(T.path(''),cb);const r=rt();if(!r)return null;return r.DB.onValue(r.DB.ref(r.db,T.path('')),s=>cb(s.val()))},

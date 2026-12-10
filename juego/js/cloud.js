@@ -28,6 +28,8 @@ try{
     try{CLOUD.busy=true;await FS.setDoc(ref(),{d:json,t:Date.now(),n:(meta&&meta.n)||'',lv:(meta&&meta.lv)||1});CLOUD.last=Date.now();CLOUD._d=0;CLOUD.err='';return true}
     catch(e){CLOUD.err=(e&&e.code)||String(e);return false}finally{CLOUD.busy=false}};
   CLOUD.pull=async()=>{if(!auth.currentUser)return null;try{const s=await FS.getDoc(ref());CLOUD.err='';return s.exists()?s.data():null}catch(e){CLOUD.err=(e&&e.code)||String(e);return null}};
+  /* perfil del juego anterior (colección players, solo lectura, del mismo usuario de Google) */
+  CLOUD.oldProfile=async()=>{if(!CLOUD.user||!auth.currentUser)return null;try{const s=await FS.getDoc(FS.doc(db,'players',auth.currentUser.uid));return s.exists()?s.data():null}catch(e){CLOUD.err=(e&&e.code)||String(e);return null}};
   try{await AU.getRedirectResult(auth)}catch(e){}
 }catch(e){CLOUD.err='offline';CLOUD.ready=false}
 window.dispatchEvent(new Event('cloud-ready'));
