@@ -130,6 +130,15 @@ const QUESTS=[
   ['comp3','Brokk · Herrero','El cometa domesticado',270,'abis15','cometa_vivo','abUf','abUt','En la Ciudadela Cósmica (Nv 270) vive un cometa que pelea por quien lo alimenta. Caza 10 cometas vivos y 10 centinelas cósmicos y trae 25 esquirlas del Abismo para atraerlo.']].forEach(c=>
   QUESTS.push({id:c[0],g:c[1],n:c[2],lv:c[3],pre:c[4],o:[{t:'kill',id:c[6],n:10},{t:'kill',id:c[7],n:10},{t:'have',id:'esquirla_abismo',n:10+(c[3]>200?10:5)+(c[3]>250?5:0)}],
    r:{xp:Math.round(.4*xpNeed(c[3])/100)*100,gold:c[3]*c[3]*6,comp:c[5]},say:c[8]}))})();
+/* Cacerías diarias: 1 por día cada una, por tramos de nivel (rellenan Nv 15-300). Se ven solo si tu nivel está en [lv, lv+35]. */
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+(function(){const GIV=['Garrus · Guardia','Lyra · Guardiana','Brokk · Herrero','Khet · Mercader'];let k=0;
+ [15,25,35,45,55,70,85,100,120,140,160,180,200,225,250,275].forEach(L=>{
+  const mid=L+8,cand=Object.keys(MOBS).filter(id=>!MOBS[id].boss&&MOBS[id].lv&&MOBS[id].lv[0]<=mid&&MOBS[id].lv[1]>=mid);
+  if(!cand.length)return;const id=cand[(L/5|0)%cand.length],n=30;
+  QUESTS.push({id:'dia'+L,daily:1,g:GIV[k++%4],n:'Cacería diaria: '+MOBS[id].n,lv:L,max:L+35,o:[{t:'kill',id,n}],
+   r:{xp:Math.round(.15*xpNeed(mid)/100)*100,gold:Math.round(mid*mid*1.5/50)*50},say:'Hay demasiados '+MOBS[id].n+'. Elimina '+n+' hoy y te pago bien. Puedes repetirlo cada día.'})})})();
+function qFresh(q){const st=hero.q[q.id];if(q.daily&&st&&st.s==='d'&&st.day!==dayKey())delete hero.q[q.id]}
 const MOUNTS={lobo_blanco:{n:'Lobo blanco',spd:1.28,mob:'lobo_nieve',sc:1.5}};
 const questById=id=>QUESTS.find(q=>q.id===id);
 const NPC_INFO={
@@ -311,7 +320,7 @@ function spawnPlayers(L){
 function qState(id){return hero.q[id]}
 function qObjCount(q,st,i){const o=q.o[i];if(o.t==='link')return (window.CLOUD&&CLOUD.user)?1:0;return o.t==='kill'?Math.min(o.n,(st&&st.k&&st.k[i])||0):Math.min(o.n,itemCount(o.id))}
 function qComplete(q){const st=hero.q[q.id];return !!st&&q.o.every((o,i)=>qObjCount(q,st,i)>=o.n)}
-function qAvailable(q){return !hero.q[q.id]&&hero.lv>=q.lv&&(!q.pre||(hero.q[q.pre]&&hero.q[q.pre].s==='d'))}
+function qAvailable(q){qFresh(q);return !hero.q[q.id]&&hero.lv>=q.lv&&(!q.max||hero.lv<=q.max)&&(!q.pre||(hero.q[q.pre]&&hero.q[q.pre].s==='d'))}
 function questKill(mobId){_qm.t=-9;
   QUESTS.forEach(q=>{const st=hero.q[q.id];if(!st||st.s!=='a')return;
     q.o.forEach((o,i)=>{if(o.t==='kill'&&o.id===mobId){st.k=st.k||{};if((st.k[i]||0)<o.n){st.k[i]=(st.k[i]||0)+1;
@@ -319,13 +328,13 @@ function questKill(mobId){_qm.t=-9;
 function qAccept(id){_qm.t=-9;const q=questById(id);if(!q||!qAvailable(q))return;hero.q[id]={s:'a',k:{}};toast('📜 Misión aceptada: '+q.n,2200);saveGame()}
 function qTurn(id){_qm.t=-9;const q=questById(id),st=hero.q[id];if(!q||!st||st.s!=='a'||!qComplete(q))return;
   q.o.forEach(o=>{if(o.t==='have')addItem(o.id,-o.n)});
-  st.s='d';const r=q.r;
+  st.s='d';if(q.daily)st.day=dayKey();const r=q.r;
   if(r.comp&&typeof CP!=='undefined')CP.give(r.comp);
   if(r.mount&&!hero.mounts.includes(r.mount)){hero.mounts.push(r.mount);toast('🐺 ¡Nueva montura: '+MOUNTS[r.mount].n+'! Pulsa V (PC) o el botón 🐺 para montar',6000);if(typeof syncMountBtn==='function')syncMountBtn()}
   if(r.soul)hero.soul+=r.soul;if(r.gold)hero.gold+=r.gold;if(r.items)Object.keys(r.items).forEach(k=>addItem(k,r.items[k]));if(r.gear)r.gear.forEach(g=>giveGear(g,true));
   toast('✅ Misión cumplida: '+q.n+' · +'+money(r.xp)+' XP'+(r.gold?' · +'+money(r.gold)+' <i class="cn"></i>':'')+(r.gear?' · 🛡️ '+r.gear.map(gearName).join(', '):''),4200);
   addXp(r.xp);saveGame()}
-function questMark(npcName){let mark='';QUESTS.forEach(q=>{if(q.g!==npcName)return;const st=hero.q[q.id];
+function questMark(npcName){let mark='';QUESTS.forEach(q=>{if(q.g!==npcName)return;qFresh(q);const st=hero.q[q.id];
   if(st&&st.s==='a'&&qComplete(q))mark='❓';else if(!mark&&!q.hid&&qAvailable(q))mark='❗'});return mark}
 
 /* ---------- guardar / cargar ---------- */
@@ -398,8 +407,8 @@ function qProgressHTML(q,withGiver){const st=hero.q[q.id]||{};
   return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b>'+(withGiver?' <span class="sub" style="display:inline">('+q.g+')</span>':'')+q.o.map((o,i)=>'<span style="display:block">'+(qObjCount(q,st,i)>=o.n?'✔ ':'• ')+qObjText(q,st,i)+'</span>').join('')+'<span class="sub">Premio: '+rewardText(q.r)+'</span></span></div>'}
 function questsOf(npcName){
   const list=QUESTS.filter(q=>q.g===npcName);if(!list.length)return '<div class="note">No tengo trabajos para ti por ahora.</div>';
-  return list.map(q=>{const st=hero.q[q.id];
-    if(st&&st.s==='d')return '<div class="row"><span class="nm">✔ '+q.n+'<span class="sub">Cumplida</span></span></div>';
+  return list.filter(q=>{qFresh(q);return !(q.daily&&(hero.lv>q.max)&&!hero.q[q.id])}).map(q=>{const st=hero.q[q.id];
+    if(st&&st.s==='d')return '<div class="row"><span class="nm">✔ '+q.n+'<span class="sub">'+(q.daily?'Hecha hoy · vuelve mañana':'Cumplida')+'</span></span></div>';
     if(st&&st.s==='a')return qProgressHTML(q)+'<div style="text-align:right;margin-bottom:4px">'+(qComplete(q)?'<button class="sb go" data-a="qturn:'+q.id+'">Entregar</button>':'<span class="note">En curso</span>')+'</div>';
     const pre=q.pre&&!(hero.q[q.pre]&&hero.q[q.pre].s==='d');
     if(hero.lv<q.lv||pre)return '<div class="row"><span class="nm" style="opacity:.55">🔒 '+q.n+'<span class="sub">'+(hero.lv<q.lv?'Requiere Nv '+q.lv:'Antes cumple "'+questById(q.pre).n+'"')+'</span></span></div>';
