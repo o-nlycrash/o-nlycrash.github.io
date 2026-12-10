@@ -229,6 +229,24 @@
           }
         }
       }
+    },
+    "pvp": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$id": {
+          ".write": "auth != null && (auth.uid === $to || newData.child('a').val() === auth.uid || newData.child('v').val() === auth.uid)",
+          ".validate": "!newData.exists() || (newData.child('t').isNumber() && newData.child('d').exists())"
+        }
+      }
+    },
+    "pvk": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$id": {
+          ".write": "auth != null && (auth.uid === $to || newData.child('a').val() === auth.uid || newData.child('v').val() === auth.uid)",
+          ".validate": "!newData.exists() || (newData.child('t').isNumber() && newData.child('v').exists())"
+        }
+      }
     }
   }
 }
