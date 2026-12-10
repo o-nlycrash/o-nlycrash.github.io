@@ -21,7 +21,7 @@ const ONL=(function(){
     unsub=D.onValue(D.ref(r.db,'live/m_'+z),snap=>{const v=snap.val()||{},now=performance.now(),mid=me();status='ok';
       for(const k in v){if(k===mid)continue;const d=v[k];if(!d||typeof d.x!=='number'||(d.exp&&Date.now()>d.exp))continue;
         if(isMine(k,d)){peers.delete(k);continue}
-        if(d.n===String(hero.name||'Jugador').slice(0,14)&&d.k===hero.race+'_'+hero.g&&(d.lv|0)===hero.lv){peers.delete(k);continue} /* mi propia sesión anterior (otro uid al entrar con Google): no mostrar */
+        if(d.n===String(hero.name||'Jugador').slice(0,14)&&d.k===hero.race+'_'+hero.g&&Math.abs((d.lv|0)-hero.lv)<=3){peers.delete(k);continue} /* mi propia sesión anterior (otro uid al entrar con Google): no mostrar */
         let p=peers.get(k);
         if(!p){p={id:k,x:d.x,y:d.y,ph:0,seen:now,t:d.t};peers.set(k,p)}
         if(d.t!==p.t){p.t=d.t;p.seen=now;p.at=now}
