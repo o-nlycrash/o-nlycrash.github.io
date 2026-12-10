@@ -154,9 +154,15 @@ let invDirty=false;
 function durMult(){const ar=['head','chest','legs','boots','shield'].filter(s=>hero.eq[s]>0&&!STARTER(s+':'+hero.eq[s]));
   const avg=ar.length?ar.reduce((a,s)=>a+hero.dur[s],0)/ar.length:100,w=(hero.eq.weapon>0&&!STARTER('weapon:'+hero.eq.weapon))?hero.dur.weapon:100;
   return {def:1-.4*(1-avg/100),atk:1-.4*(1-w/100)}}
+/* Afinado: +2.5% por nivel (máx. +10 = +25%); cuesta oro y no se pierde al morir ni al cambiar de pieza (va con la pieza) */
+const REF_MAX=10,REF_PCT=.025;
+const refLv=sl=>(hero.eq[sl]>0&&!STARTER(sl+':'+hero.eq[sl]))?((hero.ref||{})[sl+':'+hero.eq[sl]]||0):0;
+const refCost=(sl,n)=>Math.round(gearBuy(sl+':'+hero.eq[sl])*.3*Math.pow(n+1,1.5));
+function refBonus(){const ar=['head','chest','legs','boots','shield'].filter(sl=>hero.eq[sl]>0&&!STARTER(sl+':'+hero.eq[sl]));
+  return {def:1+REF_PCT*(ar.length?ar.reduce((a,sl)=>a+refLv(sl),0)/5:0),atk:1+REF_PCT*refLv('weapon')}}
 function recalcStats(full){
   const s=eqStats(hero.eq),dm=durMult();
-  const rs=raceSt();hero.def=Math.round((s.def*dm.def+hero.lv*.2)*rs.def);hero.atk=Math.round((s.atk*dm.atk+hero.lv*.3)*rs.atk);hero.set=s.full;
+  const rs=raceSt(),rf=refBonus();hero.def=Math.round((s.def*dm.def*rf.def+hero.lv*.2)*rs.def);hero.atk=Math.round((s.atk*dm.atk*rf.atk+hero.lv*.3)*rs.atk);hero.set=s.full;
   hero.mhp=Math.round((110+5*hero.lv)*rs.hp);hero.mmp=Math.round((30+Math.round(2.4*hero.lv))*rs.mp);
   if(full){hero.hp=hero.mhp;hero.mp=hero.mmp}else{hero.hp=Math.min(hero.hp,hero.mhp);hero.mp=Math.min(hero.mp,hero.mmp)}}
 let _durSig='';
@@ -324,7 +330,7 @@ function questMark(npcName){let mark='';QUESTS.forEach(q=>{if(q.g!==npcName)retu
 
 /* ---------- guardar / cargar ---------- */
 let _saveT=0;
-function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0,at:LV?{l:LV.id,x:Math.round(hero.x),y:Math.round(hero.y)}:null,mounts:hero.mounts,comps:hero.comps||[],comp:hero.comp||null,compZ:hero.compZ||{},gv:2,imp:hero.imp||null,cos:hero.cos||null,pass:hero.pass||null,fnd:hero.fundador?1:0,bnf:hero.benefactor?1:0,vc:hero.valorCompras||0,bar:hero.bar,tut:hero.tut,mnt:hero.mount||null,ghost:(hero.combatT>0&&T0-hero.lastHit<10&&!window.__exited)?{hp:hero.hp/hero.mhp}:null}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,rf:hero.ref||{},q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0,at:LV?{l:LV.id,x:Math.round(hero.x),y:Math.round(hero.y)}:null,mounts:hero.mounts,comps:hero.comps||[],comp:hero.comp||null,compZ:hero.compZ||{},gv:2,imp:hero.imp||null,cos:hero.cos||null,pass:hero.pass||null,fnd:hero.fundador?1:0,bnf:hero.benefactor?1:0,vc:hero.valorCompras||0,bar:hero.bar,tut:hero.tut,mnt:hero.mount||null,ghost:(hero.combatT>0&&T0-hero.lastHit<10&&!window.__exited)?{hp:hero.hp/hero.mhp}:null}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
 /* migracion v2: el equipo pasa de 4 a 10 sets (viejos: 0 novato, 1 hierro, 2 vacio, 3 dragon -> nuevos 0, 3, 5, 7) */
 function migGear(s){const T={0:0,1:3,2:5,3:7},wr=sl=>sl==='weapon'||sl==='ring';
  const mi=(sl,i)=>{i=+i;if(i<=0)return i;const o=wr(sl)?i-1:i,n=T[o];return n===undefined?i:(wr(sl)?n+1:n)};
@@ -338,7 +344,7 @@ function loadGame(){
   try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return false;if(!s.gv)migGear(s);
     hero.lv=Math.max(1,Math.min(MAXLV,s.lv|0||1));hero.xp=+s.xp||0;hero.gold=+s.gold||0;hero.bank=+s.bank||0;hero.items=s.items||{};hero.own=new Set((s.own||[]).concat(['weapon:1','ring:1']));
     Object.assign(hero.eq,s.eq||{});Object.assign(hero.dur,s.dur||{});hero.q=s.q||{};hero.fogStr=s.fog||{};hero.stam=Math.min(STAM_MAX,(s.stam==null?STAM_MAX:s.stam)+Math.max(0,(Date.now()-(s.savedAt||Date.now()))/3.6e6));hero.deaths=s.deaths|0;hero.soul=s.soul|0;hero.clock=+s.clock||0;hero.skull=s.skull||null;hero.skullUntil=+s.skullUntil||0;hero.unjust=s.unjust||[];hero.bags=s.bags||[];
-    if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;if(s.name)hero.name=s.name;if(s.look)hero.look=Object.assign(defLook(),s.look);hero.linked=s.linked||0;hero.imp=s.imp||null;hero.cos=s.cos||null;hero.pass=s.pass||null;hero.fundador=s.fnd?1:0;hero.benefactor=s.bnf?1:0;hero.valorCompras=s.vc||0;hero.mounts=Array.isArray(s.mounts)?s.mounts.filter(m=>MOUNTS[m]):[];hero.comps=Array.isArray(s.comps)?s.comps.filter(c=>typeof c==='string'):[];hero.comp=hero.comps.includes(s.comp)?s.comp:null;hero.compZ=(s.compZ&&typeof s.compZ==='object')?s.compZ:{};if(Array.isArray(s.bar))hero.bar=s.bar;else hero._oldSave=1;hero.tut=s.tut!==undefined?s.tut:((s.lv||1)>1||Object.keys(s.q||{}).length?99:0);hero.mount=null;if(s.at&&s.at.l)hero._resume=s.at;if(s.ghost)hero._ghost=s.ghost;recalcStats(true);return true}catch(e){return false}}
+    if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;if(s.name)hero.name=s.name;if(s.look)hero.look=Object.assign(defLook(),s.look);hero.linked=s.linked||0;hero.imp=s.imp||null;hero.ref=(s.rf&&typeof s.rf==='object')?s.rf:{};hero.cos=s.cos||null;hero.pass=s.pass||null;hero.fundador=s.fnd?1:0;hero.benefactor=s.bnf?1:0;hero.valorCompras=s.vc||0;hero.mounts=Array.isArray(s.mounts)?s.mounts.filter(m=>MOUNTS[m]):[];hero.comps=Array.isArray(s.comps)?s.comps.filter(c=>typeof c==='string'):[];hero.comp=hero.comps.includes(s.comp)?s.comp:null;hero.compZ=(s.compZ&&typeof s.compZ==='object')?s.compZ:{};if(Array.isArray(s.bar))hero.bar=s.bar;else hero._oldSave=1;hero.tut=s.tut!==undefined?s.tut:((s.lv||1)>1||Object.keys(s.q||{}).length?99:0);hero.mount=null;if(s.at&&s.at.l)hero._resume=s.at;if(s.ghost)hero._ghost=s.ghost;recalcStats(true);return true}catch(e){return false}}
 
 /* ---------- dibujo del botín y las bolsas ---------- */
 const PK_COL={gold:'255,217,138',mat:'160,210,255',pot:'255,140,160',gear:'200,150,255'};
@@ -400,7 +406,7 @@ function questsOf(npcName){
     return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b><span class="sub" style="opacity:.85">'+q.say+'</span><span class="sub">Premio: '+rewardText(q.r)+'</span></span><button class="sb go" data-a="qacc:'+q.id+'">Aceptar</button></div>'}).join('')}
 
 let npcUI=null;
-const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Misiones'],quest:['Misiones']};
+const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Misiones'],quest:['Misiones']};
 function nearestNpc(r){let best=null,bd=r;if(!LV)return null;LV.npcs.forEach(n=>{const d=Math.hypot(n.x-hero.x,n.y-hero.y);if(d<bd){bd=d;best=n}});return best}
 function openNpc(n){
   const info=NPC_INFO[n.n];
@@ -426,6 +432,10 @@ function renderNpc(){
     const rows=['head','chest','legs','boots','weapon','shield'].filter(s=>hero.eq[s]>0&&!STARTER(s+':'+hero.eq[s])),costOf=s=>Math.ceil((100-hero.dur[s])/100*gearBuy(s+':'+hero.eq[s])*.2);
     const total=rows.reduce((a,s)=>a+costOf(s),0);
     h+=rows.length?rows.map(s=>'<div class="row"><span class="nm">'+gIc(s+':'+hero.eq[s],26)+gearName(s+':'+hero.eq[s])+'<span class="sub">Desgaste: '+Math.round(hero.dur[s])+'% de durabilidad</span></span><b>'+costOf(s)+' <i class="cn"></i></b><button class="sb" data-a="rep:'+s+'" '+(costOf(s)<=0||hero.gold<costOf(s)?'disabled':'')+'>Reparar</button></div>').join('')+'<div style="text-align:right;margin-top:6px"><button class="sb go" data-a="rep:all" '+(total<=0||hero.gold<total?'disabled':'')+'>Reparar todo ('+total+' <i class="cn"></i>)</button></div>':'<div class="note">No llevas equipo que se desgaste (la daga y el anillo de cobre no se rompen).</div>'}
+  else if(tb==='Afinar'){
+    const rows=['weapon','head','chest','legs','boots','shield'].filter(sl=>hero.eq[sl]>0&&!STARTER(sl+':'+hero.eq[sl]));
+    h+='<div class="note">Afinar mejora una pieza <b>+2.5% por nivel</b> (hasta +10). El arma sube tu ataque; las 5 piezas de armadura, tu defensa (promedio). Se queda con la pieza aunque mueras o la cambies.</div>';
+    h+=rows.length?rows.map(sl=>{const n=refLv(sl),c=n<REF_MAX?refCost(sl,n):0;return '<div class="row"><span class="nm">'+gIc(sl+':'+hero.eq[sl],26)+gearName(sl+':'+hero.eq[sl])+' <b style="color:#ffd36b">+'+n+'</b><span class="sub">'+(n<REF_MAX?'Siguiente: +'+(n+1):'Máximo')+'</span></span>'+(n<REF_MAX?'<b>'+money(c)+' <i class="cn"></i></b><button class="sb" data-a="ref:'+sl+'" '+(hero.gold<c?'disabled':'')+'>Afinar</button>':'')+'</div>'}).join(''):'<div class="note">Equipa primero una pieza que no sea la básica (la daga y el anillo de cobre no se afinan).</div>'}
   else if(tb==='Forjar'){
     let rows='';for(let t=1;t<SETS.length;t++)if(SETS[t].req<=hero.lv+10&&SETS[t].req>=hero.lv-20)ALLSLOTS.forEach(s=>{const id=gid(s,t);if(hero.own.has(id))return;const rc=recipe(s,t),ok2=Object.keys(rc.mats).every(k=>itemCount(k)>=rc.mats[k])&&hero.gold>=rc.gold;
       rows+='<div class="row" style="align-items:flex-start"><span class="nm">'+gIc(id,30)+'<b>'+gearName(id)+'</b> <span class="sub" style="display:inline">Nv '+gearReq(id)+'</span><span class="sub">'+gStat(id)+'</span><span class="sub">'+Object.keys(rc.mats).map(k=>'<span style="color:'+(itemCount(k)>=rc.mats[k]?'#8ff0a8':'#ff9a9a')+'">'+icH(k,16)+itemCount(k)+'/'+rc.mats[k]+'</span>').join(' ')+' · <span style="color:'+(hero.gold>=rc.gold?'#8ff0a8':'#ff9a9a')+'">'+money(rc.gold)+' <i class="cn"></i></span></span></span><button class="sb '+(ok2?'go':'')+'" data-a="forge:'+s+':'+t+'" '+(ok2?'':'disabled')+'>Forjar</button></div>'});
@@ -449,6 +459,8 @@ function npcAction(a){
   else if(k==='rep'){const rows=p[1]==='all'?['head','chest','legs','boots','weapon','shield']:[p[1]];let tot=0;
     rows.forEach(s=>{if(hero.eq[s]>0&&!STARTER(s+':'+hero.eq[s]))tot+=Math.ceil((100-hero.dur[s])/100*gearBuy(s+':'+hero.eq[s])*.2)});
     if(hero.gold>=tot&&tot>0){hero.gold-=tot;rows.forEach(s=>{hero.dur[s]=100});recalcStats(false);ui();toast('🔧 Equipo reparado (−'+tot+' <i class="cn"></i>)',1600)}}
+  else if(k==='ref'){const sl=p[1];if(['weapon','head','chest','legs','boots','shield'].includes(sl)&&hero.eq[sl]>0&&!STARTER(sl+':'+hero.eq[sl])){const n=refLv(sl),c=refCost(sl,n);
+    if(n<REF_MAX&&hero.gold>=c){hero.gold-=c;hero.ref=hero.ref||{};hero.ref[sl+':'+hero.eq[sl]]=n+1;recalcStats(false);ui();toast('⚒ '+gearName(sl+':'+hero.eq[sl])+' ahora es +'+(n+1)+' (−'+money(c)+' <i class="cn"></i>)',2000)}}}
   else if(k==='forge'){const rc=recipe(p[1],+p[2]),id=gid(p[1],+p[2]);
     if(Object.keys(rc.mats).every(m=>itemCount(m)>=rc.mats[m])&&hero.gold>=rc.gold&&!hero.own.has(id)){Object.keys(rc.mats).forEach(m=>addItem(m,-rc.mats[m]));hero.gold-=rc.gold;giveGear(id);toast('🔨 ¡Forjaste '+gearName(id)+'!',2600)}}
   else if(k==='buyg'){const pr=gearBuy(p[1]+':'+p[2]);const id=p[1]+':'+p[2];if(hero.gold>=pr&&!hero.own.has(id)){hero.gold-=pr;giveGear(id)}}
