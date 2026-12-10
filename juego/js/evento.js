@@ -33,16 +33,16 @@ const EVT=(function(){
     const D=r.DB,s=boss.ev,u=uid(),cap=Math.floor(P*.08);const dd=Math.min(d,cap);
     D.runTransaction(D.ref(r.db,'ev/'+s+'/hp'),c=>(c==null?undefined:Math.max(0,c-dd))).catch(()=>{});
     if(u)D.runTransaction(D.ref(r.db,'ev/'+s+'/d/'+u),c=>Math.min((c||0)+dd,P)).catch(()=>{})}
-  function reward(b){const s=b.ev,bd=band(s);if(done)return;done=true;try{localStorage.setItem(doneKey(s),'1')}catch(e){}
+  function reward(b,part){const s=b.ev,bd=band(s);if(done)return;done=true;try{localStorage.setItem(doneKey(s),'1')}catch(e){}
     const P=poolOf(b),share=Math.min(1,mine/P*3);if(mine<P*MIN_SHARE){toast('🌍 El jefe cayó, pero no aportaste lo suficiente (mín. 1.5% de su vida) para el premio.',5000);return}
-    const lvX=Math.min(hero.lv,bd.lv),xp=Math.round(.5*xpNeed(lvX)/100)*100,gold=Math.round(bd.lv*bd.lv*5/100)*100;
-    addXp(xp);hero.gold+=gold;if(typeof COS!=='undefined')COS.pts(30);let g='';
-    if(Math.random()<.3+.4*Math.min(1,share)){let t=0;SETS.forEach((q,i)=>{if(q.req<=bd.lv)t=i});const sl=ALLSLOTS[(Math.random()*ALLSLOTS.length)|0],id=gid(sl,t);if(t>0&&!hero.own.has(id)){giveGear(id,true);g=' · 🛡️ '+gearName(id)}}
-    toast('🏆 ¡Jefe mundial derrotado entre todos! +'+money(xp)+' XP · +'+money(gold)+' <i class="cn"></i> · +30 pts del Pase'+g,7000);try{saveGame()}catch(e){}}
+    const lvX=Math.min(hero.lv,bd.lv),f=part?.4:1,xp=Math.round(.5*f*xpNeed(lvX)/100)*100,gold=Math.round(f*bd.lv*bd.lv*5/100)*100;
+    addXp(xp);hero.gold+=gold;if(typeof COS!=='undefined')COS.pts(part?10:30);let g='';
+    if(!part&&Math.random()<.3+.4*Math.min(1,share)){let t=0;SETS.forEach((q,i)=>{if(q.req<=bd.lv)t=i});const sl=ALLSLOTS[(Math.random()*ALLSLOTS.length)|0],id=gid(sl,t);if(t>0&&!hero.own.has(id)){giveGear(id,true);g=' · 🛡️ '+gearName(id)}}
+    toast(part?'🌍 El jefe se escapó, pero peleaste: +'+money(xp)+' XP · +'+money(gold)+' <i class="cn"></i> · +10 pts del Pase':'🏆 ¡Jefe mundial derrotado entre todos! +'+money(xp)+' XP · +'+money(gold)+' <i class="cn"></i> · +30 pts del Pase'+g,7000);try{saveGame()}catch(e){}}
   function tick(){try{
     if(typeof LV==='undefined'||!LV||LV.id!=='sur'){if(boss&&(!LV||boss.lvl!==LV.id)){/* sigue vivo en 'sur' */}return}
     const s=slotNow();
-    if(boss&&(boss.ev!==s||!active())){remove()}
+    if(boss&&(boss.ev!==s||!active())){const b=boss;remove();if(mine>=poolOf(b)*MIN_SHARE)reward(b,1);else done=true}
     if(!boss&&active()&&slotSpawned!==s&&!localStorage.getItem(doneKey(s))&&hero.hp>0)spawn(s);
     if(!boss)return;
     const P=poolOf(boss);
