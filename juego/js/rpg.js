@@ -116,6 +116,20 @@ const QUESTS=[
  {id:'cria3',g:'Garrus · Guardia',n:'La sombra del Vacío',lv:70,pre:'grieta2',o:[{t:'kill',id:'acechador_vacio',n:10},{t:'kill',id:'sabueso_osario',n:10}],r:{xp:130000,gold:60000,comp:'sombra_vacio'},say:'Una cría del Vacío vaga sin amo. Caza 10 acechadores y 10 sabuesos del osario y te seguirá como sombra leal.'},
  {id:'google',g:'Garrus · Guardia',n:'Respaldo de aventurero',lv:1,o:[{t:'link',n:1}],r:{xp:60,gold:150,soul:1},say:'Conecta tu cuenta de Google desde ⚙ Ajustes → ☁ Nube para que tu personaje no se borre. Premio: un Amuleto del Alma.'},
 ];
+
+/* ---- misiones del Abismo Eterno (Nv 100-300): una cacería de jefe por reino, y 3 compañeros ---- */
+(function(){const REQS=[1,8,15,24,34,45,58,70,85,100,110,125,140,160,180,200,220,240,255,270,285,300],tierAt=lv=>{let t=0;REQS.forEach((q,i)=>{if(q<=lv)t=i});return t},
+ GIV=['Garrus · Guardia','Brokk · Herrero','Lyra · Guardiana','Khet · Mercader'],SL=['shield','ring','amulet','chest','weapon','head','legs','boots'],
+ pot=lv=>lv<110?5:lv<160?6:lv<220?7:lv<270?8:9,L='FGHIJKLMNOPQRSTUVWXY';
+ ABISMO.forEach((R,i)=>{const base=100+10*i,id='abis'+i,bm='ab'+L[i]+'b',t=tierAt(Math.min(300,base+10)),slot=SL[i%8],g=gid(slot,t);
+  QUESTS.push({id,g:GIV[i%4],n:R[4],lv:base,pre:i===0?'grieta5':'abis'+(i-1),o:[{t:'kill',id:bm,n:1},{t:'have',id:'esquirla_abismo',n:6+i}],
+   r:{xp:Math.round(.4*xpNeed(base+5)/100)*100,gold:Math.round(base*base*6/100)*100,items:{['hp'+pot(base)]:4,['mp'+pot(base)]:4},gear:[g]},
+   say:'En el reino «'+R[0]+'» (Abismo Eterno, Nv '+base+') manda '+R[4]+'. Derrótalo en su guarida y tráeme '+(6+i)+' esquirlas del Abismo; a cambio te daré una pieza de equipo digna de tu nivel.'})});
+ [['comp1','Lyra · Guardiana','El grifo huérfano',140,'abis4','grifo_tormenta','abJf','abJt','Un grifo joven quedó solo en las Cumbres de la Tormenta (Nv 140). Aleja a 10 grifos tormentosos y 10 gigantes de rayos y trae 15 esquirlas del Abismo: te seguirá y atacará a tu lado.'],
+  ['comp2','Garrus · Guardia','La serpiente de la luna',220,'abis12','serpiente_lunar','abRf','abRt','Una serpiente lunar se escapó del Templo del Eclipse (Nv 220). Caza 10 serpientes lunares y 10 monjes del eclipse y trae 20 esquirlas del Abismo: aceptará seguirte.'],
+  ['comp3','Brokk · Herrero','El cometa domesticado',270,'abis15','cometa_vivo','abUf','abUt','En la Ciudadela Cósmica (Nv 270) vive un cometa que pelea por quien lo alimenta. Caza 10 cometas vivos y 10 centinelas cósmicos y trae 25 esquirlas del Abismo para atraerlo.']].forEach(c=>
+  QUESTS.push({id:c[0],g:c[1],n:c[2],lv:c[3],pre:c[4],o:[{t:'kill',id:c[6],n:10},{t:'kill',id:c[7],n:10},{t:'have',id:'esquirla_abismo',n:10+(c[3]>200?10:5)+(c[3]>250?5:0)}],
+   r:{xp:Math.round(.4*xpNeed(c[3])/100)*100,gold:c[3]*c[3]*6,comp:c[5]},say:c[8]}))})();
 const MOUNTS={lobo_blanco:{n:'Lobo blanco',spd:1.28,mob:'lobo_nieve',sc:1.5}};
 const questById=id=>QUESTS.find(q=>q.id===id);
 const NPC_INFO={
