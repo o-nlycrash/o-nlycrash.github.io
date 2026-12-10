@@ -16,7 +16,7 @@ try{
     window.dispatchEvent(new Event('rt-ready'))});
   const ref=()=>FS.doc(db,'tibia2',auth.currentUser.uid);
   AU.onAuthStateChanged(auth,u=>{CLOUD.user=u&&!u.isAnonymous?{uid:u.uid,name:u.displayName||'',email:u.email||''}:null;fire()});
-  CLOUD.signIn=async()=>{const p=new AU.GoogleAuthProvider();
+  CLOUD.signIn=async()=>{const p=new AU.GoogleAuthProvider();try{ONL.leave()}catch(e){}
     try{await AU.signInWithPopup(auth,p)}catch(e){
       if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))return AU.signInWithRedirect(auth,p);
       if(e&&(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'))return false;

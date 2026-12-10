@@ -156,6 +156,7 @@ function drawWeapon(g,fx,fi,tier,view,over){
   if(wim&&wim.complete&&wim.naturalWidth){ /* arma con el mismo arte del icono, rotada y sujeta en la mano */
     const HT=[[72,30,8,92],[48,70,48,4],[22,76,76,10],[14,80,62,14],[12,83,81,12],[12,83,81,12],[16,83,77,12],[16,83,77,12],[16,83,77,12],[17,82,81,13]][tier]||[16,83,77,12];
     if(view==='f'){hx=fi.tr+PXs*1.2;hy=top+H*.64}else if(view==='b'){hx=fi.tl-PXs*1.2;hy=top+H*.64}else{hx=fi.cx+fi.tw*.32;hy=top+H*.62}
+    if(fi.hand){hx=fi.hand[0];hy=fi.hand[1]}
     const vx=HT[2]-HT[0],vy=HT[3]-HT[1],L=([H*.34,H*.46,H*.5,H*.44][tier]||H*.46),k=L/Math.hypot(vx,vy);
     const lean=view==='f'?.28:view==='b'?-.28:.55,rot=(-Math.PI/2+lean)-Math.atan2(vy,vx);
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
@@ -165,6 +166,7 @@ function drawWeapon(g,fx,fi,tier,view,over){
   if(view==='f'){hx=fi.tr+PXs*2;hy=top+H*.62;dx=PXs*1.5;dy=-1}
   else if(view==='b'){hx=fi.tl-PXs*2;hy=top+H*.62;dx=-PXs*1.5;dy=-1}
   else{hx=fi.cx+fi.tw*.35;hy=top+H*.6;dx=PXs*3.2;dy=-2}
+  if(fi.hand){hx=fi.hand[0];hy=fi.hand[1]}
   WPIV=[hx,hy];
   const len=[H*.26,H*.5,H*.58,H*.6][tier]||H*.5;
   const ex=hx+dx*(len/PXs)*.22*(view==='s'?1.4:1),ey=hy-len*(view==='s'?.78:1);
@@ -243,6 +245,21 @@ function applyLook(g,W,Hh,info,key,look){
     d[i]=R;d[i+1]=G;d[i+2]=Bl}
   g.putImageData(id,0,0);return true}
 
+/* mano que empuña el arma, medida en la hoja del cuerpo con la máscara de piel (una vez por cuerpo y fotograma) */
+const _hands={};
+function handInfo(key,info,W,Hh){
+  if(_hands[key])return _hands[key];
+  const mi=IMG('a/chars2/mask2/'+key+'.png');if(!mi.complete)return null;
+  const mk=ok(mi)?maskOf(key,W,Hh):null,out=[];
+  for(let f=0;f<6;f++){const fi=info[f];let best=null;
+    if(mk){const view=viewOf(f),y0=Math.round(fi.top+fi.H*.38),y1=Math.round(fi.top+fi.H*.74);let ymax=-1;const pts=[];
+      for(let y=y0;y<=y1;y++)for(let x=0;x<132;x++){if(mk.lab[y*W+f*132+x]!==1)continue;
+        if(view==='f'&&x<=fi.cx)continue;if(view==='b'&&x>=fi.cx)continue;pts.push([x,y]);if(y>ymax)ymax=y}
+      const low=pts.filter(q=>q[1]>=ymax-5);
+      if(low.length>=3){let sx=0,sy=0;low.forEach(q=>{sx+=q[0];sy+=q[1]});best=[sx/low.length,sy/low.length]}}
+    out.push(best)}
+  _hands[key]=out;return out}
+
 /* ---------- composición ---------- */
 const compCache=new Map();
 function composeStrip(key,eq,look,mode){mode=mode||0; /* 0 normal · 1 cuerpo sin arma · 2 solo el arma (para animar el ataque) */
@@ -255,6 +272,7 @@ function composeStrip(key,eq,look,mode){mode=mode||0; /* 0 normal · 1 cuerpo si
   if(mode!==2&&!lookIsDef(look)&&applyLook(g,W,Hh,info,key,look)===false)return null;
   const tH=-1,tC=-1,tL=-1,tB=-1,tS=-1,tW=eqTier(eq,'weapon');
   {const ws=tW>=0?gearSrc('weapon',tW):'';if(ws&&!IMG(ws).complete)return null}
+  const HND=tW>=0&&mode!==1?handInfo(key,info,W,Hh):0;if(tW>=0&&mode!==1&&HND===null)return null;
   const BAND={chest:[.40,.62],legs:[.60,.82],boots:[.82,1.02]};
   if(tC>=1||tL>=1||tB>=1){ /* 1) mapa de color por pieza */
     const id=g.getImageData(0,0,W,Hh);
@@ -271,6 +289,6 @@ function composeStrip(key,eq,look,mode){mode=mode||0; /* 0 normal · 1 cuerpo si
     if(tC>=1)tintBand(g,fx,Math.round(T+H*BAND.chest[0]),Math.round(T+H*BAND.chest[1]),PAL[tC],tC,view,fi,'chest');
     if(tH>=1)drawHelmet(g,fx,fi,tH,view);
     if(tS>=0&&view!=='s')drawShield(g,fx,fi,tS,view);
-    if(tW>=0&&mode!==1){WPIV=null;drawWeapon(g,fx,fi,tW,view);if(mode===2){(c.piv=c.piv||[])[f]=WPIV}}}
+    if(tW>=0&&mode!==1){WPIV=null;drawWeapon(g,fx,HND&&HND[f]?Object.assign({},fi,{hand:HND[f]}):fi,tW,view);if(mode===2){(c.piv=c.piv||[])[f]=WPIV}}}
   if(compCache.size>64)compCache.delete(compCache.keys().next().value);
   compCache.set(sig,c);return c}

@@ -4,12 +4,23 @@ const ONL=(function(){
   const peers=new Map();let zone=null,unsub=null,myRef=null,lastSend=0,lastSig='',lastChk=0,status='';
   const rt=()=>window.CLOUD&&CLOUD.rt&&CLOUD.rt.db?CLOUD.rt:null;
   const me=()=>(window.CLOUD&&CLOUD.uid&&CLOUD.uid())||null;
+  /* cuentas propias: mis uids anteriores (este navegador) y mi cuenta de Google, para no verme a mí mismo duplicado */
+  const myUids=()=>{try{return JSON.parse(localStorage.getItem('oc_uids')||'[]')}catch(e){return[]}};
+  const acct=()=>((window.CLOUD&&CLOUD.user&&CLOUD.user.uid)||'').slice(0,8);
+  function noteUid(){const m=me();if(!m)return;try{const a=myUids();if(!a.includes(m)){a.push(m);localStorage.setItem('oc_uids',JSON.stringify(a.slice(-8)))}}catch(e){}}
+  const isMine=(k,d)=>{const mid=me()||'',mine=new Set(myUids().map(x=>x.slice(0,6))),ma=acct();
+    if(k.slice(0,6)!==mid.slice(0,6)&&mine.has(k.slice(0,6)))return true;
+    if(ma&&d.a&&d.a===ma)return true;
+    if(d.u&&String(d.u).split(',').some(x=>x&&(x===mid.slice(0,6)||mine.has(x))))return true;
+    return false};
+  let joinedUid=null;
   function leave(){try{unsub&&unsub()}catch(e){}unsub=null;if(myRef){try{rt().DB.remove(myRef)}catch(e){}myRef=null}peers.clear();zone=null}
-  function join(z){const r=rt(),id=me();if(!r||!id)return;leave();zone=z;const D=r.DB;
+  function join(z){const r=rt(),id=me();if(!r||!id)return;leave();zone=z;joinedUid=id;noteUid();const D=r.DB;
     myRef=D.ref(r.db,'live/m_'+z+'/'+id);
     try{D.onDisconnect(myRef).remove()}catch(e){}
     unsub=D.onValue(D.ref(r.db,'live/m_'+z),snap=>{const v=snap.val()||{},now=performance.now(),mid=me();status='ok';
       for(const k in v){if(k===mid)continue;const d=v[k];if(!d||typeof d.x!=='number'||(d.exp&&Date.now()>d.exp))continue;
+        if(isMine(k,d)){peers.delete(k);continue}
         if(d.n===String(hero.name||'Jugador').slice(0,14)&&d.k===hero.race+'_'+hero.g&&(d.lv|0)===hero.lv){peers.delete(k);continue} /* mi propia sesión anterior (otro uid al entrar con Google): no mostrar */
         let p=peers.get(k);
         if(!p){p={id:k,x:d.x,y:d.y,ph:0,seen:now,t:d.t};peers.set(k,p)}
@@ -26,7 +37,7 @@ const ONL=(function(){
     const an=ANIM.pack(),sig=x+','+y+','+hero.dir+','+mv+','+(an?an[4]:0)+','+Math.round(hero.hp/Math.max(1,hero.mhp)*20);
     if(sig===lastSig&&now-lastSend<2500)return;lastSig=sig;lastSend=now;
     const l=hero.look||{};
-    const pay={n:String(hero.name||'Jugador').slice(0,14),x,y,vx,vy,d:hero.dir,mv,k:hero.race+'_'+hero.g,lk:[l.skin|0,l.hair===undefined?-1:l.hair,l.top===undefined?-1:l.top,l.legs===undefined?-1:l.legs,l.boots===undefined?-1:l.boots],w:hero.eq.weapon|0,lv:hero.lv,t:Date.now(),sk:hero.skull?1:0,hp:Math.max(0,Math.round(hero.hp/Math.max(1,hero.mhp)*100)),an,cs:(typeof COS!=='undefined')?COS.pack():['','']};
+    const pay={a:acct(),u:myUids().slice(-4).map(x=>x.slice(0,6)).join(','),n:String(hero.name||'Jugador').slice(0,14),x,y,vx,vy,d:hero.dir,mv,k:hero.race+'_'+hero.g,lk:[l.skin|0,l.hair===undefined?-1:l.hair,l.top===undefined?-1:l.top,l.legs===undefined?-1:l.legs,l.boots===undefined?-1:l.boots],w:hero.eq.weapon|0,lv:hero.lv,t:Date.now(),sk:hero.skull?1:0,hp:Math.max(0,Math.round(hero.hp/Math.max(1,hero.mhp)*100)),an,cs:(typeof COS!=='undefined')?COS.pack():['','']};
     rt().DB.set(myRef,pay).catch(e=>{status='err:'+((e&&e.code)||e)});
     try{const D=rt().DB;if(tagged()){if(now-(send.od||0)>1200){send.od=now;D.onDisconnect(myRef).set(Object.assign({},pay,{mv:0,vx:0,vy:0,exp:Date.now()+15000}));discMode='ghost'}}else if(discMode==='ghost'){D.onDisconnect(myRef).remove();discMode=''}}catch(e){}}
   let toldErr=0,known=new Set();
@@ -34,6 +45,7 @@ const ONL=(function(){
     if(!toldErr&&status.startsWith('err')){toldErr=1;toast('🌐 En línea: no pude conectar ('+status.slice(4)+')',3500)}
     if(!toldErr&&window.CLOUD&&CLOUD.rtErr&&!rt()){toldErr=1;toast('🌐 En línea: sin sesión de invitado ('+CLOUD.rtErr+')',3500)}
     if(rt()&&me()&&(!zone||zone!==LV.id)&&now-lastChk>400){lastChk=now;join(LV.id)}
+    if(zone&&joinedUid&&me()&&me()!==joinedUid){leave();return}
     if(!zone)return;send(now);
     for(const p of peers.values()){if(p.at!==undefined&&p.mv){const a=Math.min(.35,(now-p.at)/1000);p.tx=p.bx+p.vx*a;p.ty=p.by+p.vy*a}const k=Math.min(1,dt*16);if(Math.hypot(p.tx-p.x,p.ty-p.y)>600){p.x=p.tx;p.y=p.ty}else{p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}
       const mv=Math.hypot(p.tx-p.x,p.ty-p.y)>3||p.mv;p.mvNow=mv;if(mv)p.ph+=dt*6.2;if(!known.has(p.id)){known.add(p.id);toast('👥 '+p.n+' está aquí',1600)}}}
