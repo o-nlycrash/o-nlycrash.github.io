@@ -539,7 +539,7 @@ const FR={s:0,n:2,e:4,w:4};
 function stepOf(dir,phase,mv){if(!mv)return {f:0,m:false};const i=Math.floor(phase)&3;return {f:i&1,m:i===3&&(dir==='s'||dir==='n')}}
 function swayFx(x,y,ph,mv){if(!mv)return;ctx.translate(x,y);ctx.rotate(Math.sin(ph*Math.PI/2)*.03);ctx.scale(1+Math.abs(Math.sin(ph*Math.PI))*.015,1.01-Math.abs(Math.sin(ph*Math.PI))*.035);ctx.translate(-x,-y)}
 function drawStrip(src,frame,x,y,sc,flip,alpha){const im=IMG(src);if(!ok(im))return;
-  const w=132*sc,h=160*sc;ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;ctx.imageSmoothingEnabled=false;
+  const w=132*sc,h=160*sc;ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   if(flip){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(im,frame*132,0,132,160,-w/2,y-h,w,h)}else ctx.drawImage(im,frame*132,0,132,160,x-w/2,y-h,w,h);ctx.restore()}
 const SETN=['novato','hierro','vacio','dragon'];
 function drawChar(key,setI,dir,phase,x,y,sc,mv,alpha){
@@ -550,7 +550,7 @@ function drawHeroChar(key,eq,dir,phase,x,y,sc,mv,alpha,look){
   const st=composeStrip(key,eq,look);if(!st)return;
   const so=stepOf(dir,phase,mv),stepF=so.f,bob=mv?Math.abs(Math.sin(phase*Math.PI))*2.4:Math.sin(performance.now()/500+x)*.8,fr=FR[dir]+stepF;
   shadowE(ctx,x,y+1,26*sc*.56*1.3,8*sc*.56*1.2,.28);
-  const w=132*.56*sc,h=160*.56*sc;ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;ctx.imageSmoothingEnabled=false;swayFx(x,y,phase,mv);
+  const w=132*.56*sc,h=160*.56*sc;ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';swayFx(x,y,phase,mv);
   if(dir==='w'||so.m){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(st,fr*132,0,132,160,-w/2,y-bob-h,w,h)}else ctx.drawImage(st,fr*132,0,132,160,x-w/2,y-bob-h,w,h);ctx.restore()}
 const flashC=mk(132,160);
 function mobH(b){const m=MOBS[b.mob],st=mobStrip(b.mob);return 160*.56*(st&&!st.real?m.prov.sc:m.sc)*.92}
@@ -571,11 +571,11 @@ function toggleMount(){
   hero.mount=hero.mounts[0];toast('🐺 Montas al '+MOUNTS[hero.mount].n+' (+'+Math.round((MOUNTS[hero.mount].spd-1)*100)+'% velocidad). Atacar o recibir daño te desmonta',3000)}
 function syncMountBtn(){const b=$('#bMt');if(b)b.style.display=hero.mounts.length?'':'none'}
 function drawMount(id,x,y,dir,phase,mv){const M=MOUNTS[id],st=M&&mobStrip(M.mob);if(!st)return;const m=MOBS[M.mob],s=.56*(st.real?m.sc:m.prov.sc)*M.sc,w=132*s,h=160*s,so=stepOf(dir,phase,mv),fr=FR[dir]+so.f,bob=mv?Math.abs(Math.sin(phase*Math.PI))*3:Math.sin(T0*2)*.8;
-  shadowE(ctx,x,y+1,34*s*1.4,10*s*1.2,.3);ctx.save();ctx.imageSmoothingEnabled=false;
+  shadowE(ctx,x,y+1,34*s*1.4,10*s*1.2,.3);ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   if(dir==='w'||so.m){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(st.im,fr*132,0,132,160,-w/2,y-bob-h,w,h)}else ctx.drawImage(st.im,fr*132,0,132,160,x-w/2,y-bob-h,w,h);ctx.restore()}
 function drawMob(b,wr){const m=MOBS[b.mob],st=mobStrip(b.mob);if(!st)return;
   const s=.56*(st.real?m.sc:m.prov.sc),w=132*s,h=160*s,so=stepOf(b.dir||'s',b.ph,b.mv),fr=FR[b.dir||'s']+so.f,bob=b.mv?Math.abs(Math.sin(b.ph*Math.PI))*2:Math.sin(T0*2+b.bob)*.7;
-  shadowE(ctx,b.x,b.y+1,26*s*1.4,8*s*1.2,.28);ctx.save();ctx.imageSmoothingEnabled=false;swayFx(b.x,b.y,b.ph,b.mv);
+  shadowE(ctx,b.x,b.y+1,26*s*1.4,8*s*1.2,.28);ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';swayFx(b.x,b.y,b.ph,b.mv);
   let src=st.im,sx=fr*132;
   if(b.flash>0){const g=flashC.getContext('2d');g.clearRect(0,0,132,160);g.drawImage(st.im,sx,0,132,160,0,0,132,160);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,.7)';g.fillRect(0,0,132,160);g.globalCompositeOperation='source-over';src=flashC;sx=0}
   if(wr){ctx.translate(b.x,b.y);ctx.rotate(Math.sin(wr*18)*.12);ctx.translate(-b.x,-b.y)}
