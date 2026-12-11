@@ -82,7 +82,7 @@ function heroPose(h){h=h||hero;
 function drawHero(key,eq,dir,x,y,sc,alpha,P,look){
   const ASK={bowshot:'bow',staffcast:'wand',slashA:'sword',slashB:'sword',stab:'sword',chop:'sword',smash:'sword',claw:'sword',sweep:'sword',thrust:'sword'};
   const RW={sword:'sword',bow:'bow',staff:'wand',dagger:'dagger',hammer:'hammer',claw:'claw',axe:'axe',scythe:'scythe'}[typeof WTYPE!=='undefined'?WTYPE[String(key).split('_')[0]]:''];/* la hoja solo se usa si el arma de la raza es esa (guadaña, hacha, martillo, dagas y garras usan el dibujo de siempre) */
-  const AS=(P.an&&ASK[P.an.k]&&RW&&(RW==='bow'||RW==='wand'?ASK[P.an.k]===RW:ASK[P.an.k]==='sword')&&(dir==='e'||dir==='w')&&typeof atkSheet==='function')?atkSheet(key,RW,look):null;
+  const AS=(P.an&&ASK[P.an.k]&&RW&&(RW==='bow'||RW==='wand'?ASK[P.an.k]===RW:ASK[P.an.k]==='sword')&&(dir==='e'||dir==='w'||dir==='s'||dir==='n')&&typeof atkSheet==='function')?atkSheet(key,RW+(dir==='s'?'_f':dir==='n'?'_b':''),look):null;
   const tW=eqTier(eq,'weapon'),body=composeStrip(key,eq,look,1),wep=tW>=0?composeStrip(key,eq,look,2):null;
   if(!body||(tW>=0&&!wep))return false;
   const s=.56*sc,w=132*s,h=160*s,fr=FR[dir],flip=dir==='w',sg=P.an.ax>=0?1:-1,wsg=dir==='n'?-1:1,bob=Math.sin(performance.now()/500+x)*.8,piv=wep&&wep.piv&&wep.piv[fr];
