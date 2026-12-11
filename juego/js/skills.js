@@ -92,7 +92,15 @@ const SPR_KW=[['blood',/vida|sangre|mordisco|drenar|alma|pacto de sangre|ansia/i
  ['poison',/veneno|niebla|ra[ií]ces|espinas|lluvia de flechas|plaga|marchitar|ponzo/i],['shadow',/sombr|pesadilla|velo|cuchillas|ejecuci|pu[ñn]alada|alas oscuras|legi[oó]n|hueso|pacto oscuro|apocalipsis|robo/i],
  ['fire',/fuego|llama|brasa|infernal|azufre|forjador|ardiente|ardientes|bola de|garra/i],['earth',/terremoto|martillazo|fisura|colapso|pisot[oó]n|muro|piedra|roca|golpe brutal|embestida|salto|carga del|hachazo/i],
  ['wind',/viento|instinto|aullido|disparo|flecha|lanza/i],['roar',/grito|rugido|bramido|waaagh|manada|piel de|cerveza|furia|hierro|lobo/i],['slash',/tajo|zarpazo|daga|hacha|tajo|cruz/i]];
-function sprKey(s){const t=s.n||'';for(const [k,r] of SPR_KW)if(r.test(t))return k;
+const SPR_MAP={'Tajo en cruz':'slash','Escudo de fe':'holy','Voluntad':'holy','Carga heroica':'wind','Grito de guerra':'roar','Juicio sagrado':'holy','Bendición del rey':'holy','Estandarte':'holy','Ira del rey':'roar',
+ 'Flecha certera':'slash','Lluvia de flechas':'wind','Paso del viento':'wind','Disparo perforante':'slash','Raíces vivas':'poison','Savia viva':'poison','Ojo del halcón':'holy','Tormenta de espinas':'poison','Lluvia estelar':'holy',
+ 'Daga sombría':'slash','Veneno':'poison','Velo de sombra':'shadow','Puñalada trasera':'slash','Niebla ponzoñosa':'poison','Robo de vida':'blood','Pesadilla':'shadow','Danza de cuchillas':'slash','Ejecución':'blood',
+ 'Martillazo':'earth','Piel de roca':'earth','Cerveza de hierro':'roar','Terremoto':'earth','Lanzar hacha':'slash','Muro de piedra':'earth','Furia del forjador':'fire','Fisura':'earth','Colapso de la montaña':'earth',
+ 'Zarpazo':'slash','Aullido':'wind','Instinto':'wind','Embestida':'earth','Mordisco feroz':'blood','Rugido':'roar','Piel de lobo':'roar','Salto depredador':'earth','Furia de la manada':'roar',
+ 'Golpe brutal':'earth','Bramido orco':'roar','Sangre ardiente':'blood','Hachazo giratorio':'slash','Carga del jabalí':'earth','Piel de hierro':'roar','Ansia de sangre':'blood','Pisotón':'earth','Waaagh':'fire',
+ 'Toque gélido':'ice','Hueso protector':'shadow','Marchitar':'poison','Drenar alma':'shadow','Aliento de tumba':'ice','Pacto oscuro':'shadow','Plaga':'poison','Lanza de huesos':'slash','Legión de muertos':'shadow',
+ 'Llamarada':'fire','Garra infernal':'slash','Pacto de sangre':'blood','Bola de fuego':'fire','Cadenas ardientes':'fire','Escudo de brasas':'fire','Alas oscuras':'shadow','Lluvia de azufre':'fire','Apocalipsis':'shadow'};
+function sprKey(s){if(SPR_MAP[s.n])return SPR_MAP[s.n];const t=s.n||'';for(const [k,r] of SPR_KW)if(r.test(t))return k;
   const c=(s.fx.find(e=>e.c)||{}).c||'#ffffff',h=c.replace('#','');const R=parseInt(h.substr(0,2),16)||255,G=parseInt(h.substr(2,2),16)||255,B=parseInt(h.substr(4,2),16)||255;
   if(R>200&&G>200&&B>200)return 'slash';if(B>R&&B>G)return G>130?'ice':'shadow';if(G>R&&G>B)return 'poison';if(R>G&&G>B+40)return G>170?'holy':'fire';return R>G?'blood':'earth'}
 function kitOf(race){const k=(RACE_KITS[race]||RACE_KITS.human).map((x,i)=>Object.assign({},x,{lv:SKILL_LV[i]}));return k.sort((a,b)=>a.lv-b.lv)}
