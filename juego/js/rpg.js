@@ -638,7 +638,7 @@ function fogOf(L){
   const s=hero.fogStr&&hero.fogStr[L.id];
   if(s&&s.length===cw*ch)for(let i=0;i<s.length;i++)if(s.charCodeAt(i)===49){f.bits[i]=1;f.n++;g.clearRect(i%cw,(i/cw)|0,1,1)}
   L.fog=f;return f}
-function fogSave(){const o={};if(!LEVELS)return o;Object.keys(LEVELS).forEach(id=>{const f=LEVELS[id].fog;if(f&&f.n)o[id]=Array.from(f.bits).join('')});return o}
+function fogSave(){const o=Object.assign({},hero.fogStr||{});if(!LEVELS)return o;Object.keys(LEVELS).forEach(id=>{const f=LEVELS[id].fog;if(f&&f.n)o[id]=Array.from(f.bits).join('')});return o}
 function revealTick(){
   if(!LV||hero.hp<=0)return;const f=fogOf(LV),cx=(hero.x/TS/FOG_CELL)|0,cy=(hero.y/TS/FOG_CELL)|0,key=cy*f.cw+cx;
   if(key===f.last)return;f.last=key;const R=Math.ceil(FOG_R);
