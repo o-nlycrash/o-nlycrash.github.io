@@ -290,6 +290,7 @@ async function afterSignIn(fromTitle){
     if(cs){const same=loc&&(loc.savedAt||0)>=(cs.savedAt||0)&&(loc.name===cs.name);
       if(!loc||(cs.lv|0)>(loc.lv|0)&&!same){
         if(loc){const c=await modal('<b>Encontré tu personaje en la nube</b><br>☁ '+(cs.name||'Aventurero')+' · Nv '+(cs.lv||1)+'<br>💾 Este dispositivo: '+(loc.name||'Aventurero')+' · Nv '+(loc.lv||1),[{t:'☁ Usar el de la nube',c:''},{t:'💾 Quedarme con este dispositivo',c:'s'}]);if(c===1){await CLOUD.push(localStorage.getItem(SAVE_KEY),{n:loc.name,lv:loc.lv});return}}
+        if(!loc&&fromTitle){const c=await modal('<b>Encontré un personaje en tu cuenta</b><br>☁ '+(cs.name||'Aventurero')+' · Nv '+(cs.lv||1),[{t:'☁ Continuar con '+(cs.name||'Aventurero'),c:''},{t:'✨ Crear un personaje nuevo<small>Al empezar uno nuevo, el de la nube se reemplaza</small>',c:'s'}]);if(c===1){if(typeof hero!=='undefined')hero.linked=1;return}}
         localStorage.setItem(SAVE_KEY,cloud.d);location.reload();return}
       if(loc&&(loc.lv|0)>(cs.lv|0)){await CLOUD.push(localStorage.getItem(SAVE_KEY),{n:loc.name,lv:loc.lv})}}}
   else if(loc){await CLOUD.push(localStorage.getItem(SAVE_KEY),{n:loc.name,lv:loc.lv})}
