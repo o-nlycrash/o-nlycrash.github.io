@@ -4,7 +4,7 @@
    Mapa por tiles de 64px, chunks de 8x8 tiles, varios pisos
    ========================================================= */
 const TS=64, ELEV=40, CHK=8, CHPX=TS*CHK;
-const T={VOID:0,SNOW:1,COBBLE:2,DIRT:3,TUNDRA:4,SWAMP:5,WATER:6,SAND:7,CAVE:8,WALL:9,LAVA:10,ASH:11,WOOD:12,ROCK:13,GRAVEL:14,BRICK:15,CARPET:16,ICE:17,STAIRS:18};
+const T={VOID:0,SNOW:1,COBBLE:2,DIRT:3,TUNDRA:4,SWAMP:5,WATER:6,SAND:7,CAVE:8,WALL:9,LAVA:10,ASH:11,WOOD:12,ROCK:13,GRAVEL:14,BRICK:15,CARPET:16,ICE:17,STAIRS:18,GRASS:19};
 const SOLIDT=new Uint8Array(32);[T.VOID,T.WATER,T.WALL,T.ROCK,T.LAVA].forEach(t=>SOLIDT[t]=1);
 const SLOWT=new Float32Array(32).fill(1);SLOWT[T.SWAMP]=.62;SLOWT[T.SAND]=.9;
 
@@ -443,6 +443,7 @@ function genSurface(){
     L.add({k:'lamp',x:(dx-1.6)*TS,y:(sy+2)*TS,hw:30,up:100});L.light((dx-1.6)*TS,(sy+2)*TS-74,150,[255,200,110],.5);
     L.add({k:'lamp',x:(dx+2.6)*TS,y:(sy+2)*TS,hw:30,up:100});L.light((dx+2.6)*TS,(sy+2)*TS-74,150,[255,200,110],.5);
     L.add({k:'sign',x:(dx-1.8)*TS,y:(sy-2.5)*TS,l1:'MUELLE · BARCO',l2:'Viajes a otros mundos',hw:90,up:90});
+    L.arr.ferry={x:(dx+.5)*TS,y:(sy+5.6)*TS};
     L.npcs.push({lvl:'sur',k:'dwarf_m',n:'Capitán Ragnar · Barco',set:3,sc:1.05,x:(dx+1.7)*TS,y:(sy+7.9)*TS,home:[(dx+1.7)*TS,(sy+7.9)*TS],
       say:'¡Todos a bordo cuando zarpemos! El barco llevará a otros mundos, pero aún no está listo (llega en una fase próxima).'});}
   // ---- zonas (lo específico primero; "Tierras Salvajes" al final) ----
@@ -610,12 +611,75 @@ function genTower2(){
 }
 
 /* =========================================================
+   ISLA ESMERALDA · primer mapa nuevo. Se llega en barco: el Capitán Ragnar (el mismo de siempre) espera en su puerto
+   ========================================================= */
+function genIsla(){
+  const W=84,H=68,L=new Level('esm1','Isla Esmeralda',W,H);L.wallStyle='city';L.zoneLabels=1;
+  const R=mulberry(9191),LAND=[T.GRASS];
+  L.t.fill(T.WATER);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot((x-42)/33,(y-30)/24),n=vnoise(x*.09,y*.09,11)*.7+vnoise(x*.22,y*.22,12)*.3;if(d+(n-.5)*.34<1)L.t[y*W+x]=T.GRASS}
+  // orilla de arena
+  const ring=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const t=L.t[y*W+x];if(t===T.WATER||t===T.SAND)continue;let near=false;
+    for(let dy=-2;dy<=2&&!near;dy++)for(let dx=-2;dx<=2;dx++)if(L.get(x+dx,y+dy)===T.WATER){near=true;break}if(near)ring.push(y*W+x)}
+  ring.forEach(i=>{L.t[i]=T.SAND});
+  // pantanos con charco (lejos del camino central)
+  for(let i=0;i<8;i++){const cx=12+R()*60,cy=16+R()*28;if(Math.abs(cx-42)<8)continue;disc(L,cx,cy,2+R()*2.2,T.SWAMP,{j:2,seed:700+i,only:LAND});disc(L,cx,cy,.9+R()*.8,T.WATER,{j:1,seed:720+i,only:[T.SWAMP]})}
+  paint(L,25,6,59,15,T.CAVE,{seed:71,j:3,only:LAND});                                   // ruinas del norte
+  // ---- puerto: muelle, barco y el Capitán Ragnar ----
+  const dx=42;let sy=36;while(sy<H-12&&L.get(dx,sy)!==T.WATER)sy++;
+  const road0=[[dx+.5,sy-3],[dx+.5,sy-10],[40,34],[43,24],[42,17]];
+  road(L,road0,1.1,T.DIRT);
+  for(let y=sy+3;y<=sy+10;y++)for(let x=dx+3;x<=dx+10;x++)L.set(x,y,T.WATER);
+  for(let y=sy-2;y<=sy+9;y++)for(let x=dx-1;x<=dx+2;x++)L.set(x,y,T.WOOD);
+  for(let y=sy+7;y<=sy+9;y++)for(let x=dx-2;x<=dx+3;x++)L.set(x,y,T.WOOD);
+  L.add({k:'ship',x:(dx+6.6)*TS,y:(sy+8.2)*TS,hw:260,up:300,dn:50});
+  L.light((dx+9)*TS,(sy+7)*TS-90,170,[255,200,110],.5);
+  for(let k=0;k<3;k++)L.add({k:'prop',t:'barrel',x:(dx-1.4+k*.9)*TS,y:(sy+7.3)*TS,w:40,d:26,hw:50,up:70,dn:10});
+  [[dx-1.6,sy+2],[dx+2.6,sy+2]].forEach(p=>{L.add({k:'lamp',x:p[0]*TS,y:p[1]*TS,hw:30,up:100});L.light(p[0]*TS,p[1]*TS-74,150,[255,200,110],.5)});
+  L.add({k:'sign',x:(dx-2.2)*TS,y:(sy-2.8)*TS,l1:'ISLA ESMERALDA',l2:'Selva y ruinas · Nv 22+',hw:90,up:90});
+  L.add({k:'prop',t:'crate',x:(dx-4)*TS,y:(sy-3.2)*TS,w:44,d:30,hw:50,up:70,dn:10});L.add({k:'prop',t:'sacks',x:(dx-3.1)*TS,y:(sy-3)*TS,w:54,d:30,hw:60,up:60,dn:10});
+  L.npcs.push({lvl:'esm1',k:'dwarf_m',n:'Capitán Ragnar · Barco',set:3,sc:1.05,x:(dx+1.7)*TS,y:(sy+7.9)*TS,home:[(dx+1.7)*TS,(sy+7.9)*TS]});
+  L.npcs.push({lvl:'esm1',k:'human_f',n:'Vigía Marisol',set:1,sc:1,x:(dx-3.2)*TS,y:(sy-5.4)*TS,home:[(dx-3.2)*TS,(sy-5.4)*TS],
+    say:'La selva está llena de panteras, gorilas y chamanes. Al norte hay ruinas de piratas malditos: ve con cuidado. Para volver, el Capitán Ragnar te lleva (cada viaje se paga).'});
+  L.arr.ferry={x:(dx+.5)*TS,y:(sy+5.6)*TS};L.arr.default=L.arr.ferry;L.start=L.arr.ferry;
+  // ---- ruinas: columnas, altar y luces ----
+  const col=(tx,ty)=>{if(L.get(tx,ty)===T.CAVE)L.add({k:'prop',t:'column',x:(tx+.5)*TS,y:(ty+.8)*TS,w:44,d:30,hw:50,up:150,dn:10})};
+  for(let k=0;k<5;k++){col(30+k*2,9);col(30+k*2,13);col(51-k*2+(k%2),11)}
+  L.add({k:'prop',t:'altar',x:42.5*TS,y:11*TS,w:130,d:60,hw:100,up:140,dn:10});L.light(42.5*TS,11*TS-40,230,[90,255,170],.5,1);
+  [[34,8],[50,8],[34,14],[50,14]].forEach(p=>L.light(p[0]*TS,p[1]*TS,150,[120,255,190],.28,1));
+  // ---- vegetación ----
+  const nearRoad=(px,py,d)=>{for(let i=0;i<road0.length-1;i++)if(segDist(px/TS,py/TS,road0[i],road0[i+1])<d)return true;return false};
+  const placed=[],near=(px,py,d)=>placed.some(q=>Math.hypot(q[0]-px,q[1]-py)<d);
+  const scatter=(n,types,mk,minD,area,rej)=>{let c=0;for(let tries=0;tries<n*16&&c<n;tries++){
+    const px=area[0]*TS+R()*(area[2]-area[0])*TS,py=area[1]*TS+R()*(area[3]-area[1])*TS,tx=px/TS|0,ty=py/TS|0;let ok=true;
+    for(let a=-1;a<=0&&ok;a++)for(let b=-1;b<=1;b++)if(!types.includes(L.get(tx+b,ty+a))){ok=false;break}
+    if(!ok||L.spec.has(ty*W+tx)||near(px,py,minD)||nearRoad(px,py,2.2)||(rej&&rej(px,py)))continue;
+    L.add(mk(px,py,tx,ty));placed.push([px,py]);c++}};
+  const inPort=(px,py)=>py/TS>sy-9;
+  scatter(210,[T.GRASS],(px,py,tx,ty)=>({k:'tree',jg:1,x:px,y:py,v:(R()*4|0),s:.9+R()*.55,hw:60,up:150,dn:10,h:L.H(tx,ty)}),70,[5,8,80,sy],inPort);
+  scatter(40,[T.SAND],(px,py,tx,ty)=>({k:'tree',jg:1,x:px,y:py,v:2+(R()*2|0),s:.8+R()*.4,hw:60,up:150,dn:10,h:L.H(tx,ty)}),150,[5,8,80,H-6],(px,py)=>inPort(px,py)&&Math.abs(px/TS-dx)<9);
+  scatter(26,[T.CAVE],(px,py,tx,ty)=>({k:'rock',moss:1,x:px,y:py,s:.9+R()*1.1,v:R()*3|0,hw:50,up:80,dn:10,h:L.H(tx,ty)}),100,[25,6,59,15]);
+  scatter(14,[T.SWAMP,T.GRASS],(px,py,tx,ty)=>({k:'rock',moss:1,x:px,y:py,s:.8+R()*.9,v:R()*3|0,hw:50,up:80,dn:10,h:L.H(tx,ty)}),150,[8,18,78,sy-6]);
+  // ---- zonas (lo específico primero) ----
+  const Z=(n,x0,y0,x1,y1,pvp,lv,ic)=>L.zones.push({n,x0,y0,x1,y1,pvp,lv,ic});
+  Z('Puerto Esmeralda',dx-14,sy-8,dx+14,H,'safe','Zona segura','🛡');
+  Z('Ruinas del Norte',22,3,62,17,'open','Nv 26-36','⚔');
+  Z('Selva Esmeralda',3,3,81,H,'open','Nv 22-32','⚔');
+  // ---- bichos (misma lógica que la superficie: el nivel sale de la zona) ----
+  const SP=(n,x0,y0,x1,y1,lo,hi)=>L.spawns.push({n,x0:x0*TS,y0:y0*TS,x1:x1*TS,y1:y1*TS,lv:[lo,hi]});
+  SP(16,9,19,76,sy-10,22,30);SP(9,26,5,58,16,26,34);
+  L.amb={day:true};
+  return L;
+}
+
+/* =========================================================
    CONSTRUCCIÓN DEL MUNDO
    ========================================================= */
 function buildWorld(){
   const LV={};
   LV.sur=genSurface();
   LV.torre2=genTower2();
+  LV.esm1=genIsla();
   LV.clo1=genDungeon('clo1','Cloacas · Nivel 1',72,54,777,{style:'sewer',floor:T.BRICK,n:9,upFrom:'sur',downTo:'clo2',spikes:1,fires:1,pits:2,pitTo:'clo2',mobs:2,lv:[3,8],lvTxt:'Nv 5-12'});
   LV.clo2=genDungeon('clo2','Cloacas · Nivel 2 (Guarida del Carcelero)',80,56,778,{style:'sewer',floor:T.BRICK,n:10,upFrom:'clo1',boss:1,spikes:2,fires:2,mobs:2,lv:[6,12],lvTxt:'Nv 12-20 · Jefe'});
   LV.min1=genDungeon('min1','Mina de Cristal · Nivel 1',76,56,901,{style:'mine',floor:T.CAVE,n:10,upFrom:'sur',downTo:'min2',spikes:1,fires:2,mobs:2,lv:[5,10],lvTxt:'Nv 20-26'});

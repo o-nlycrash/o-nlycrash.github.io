@@ -73,7 +73,13 @@ const MOBS={
  faraon:{n:'Faraón Eterno',boss:'tum2',lv:[26,26],hp:12,spd:.8,dmg:1.15,ai:'brute',sc:1.9,rad:125,cd:1.9,xp:120,prov:{b:'undead_m',t:[255,210,90],a:.8,sc:1.85}},
  capitan_naufrago:{n:'Capitán Naufragio',boss:'nau1',lv:[15,15],hp:10,spd:.9,dmg:1.15,ai:'brute',sc:1.8,rad:115,cd:1.9,xp:60,prov:{b:'undead_m',t:[90,160,170],a:.65,sc:1.75}},
  rey_lich:{n:'Rey Lich',boss:'cri2',lv:[24,24],hp:12,spd:.8,dmg:1.2,ai:'brute',sc:1.9,rad:130,cd:1.9,xp:130,prov:{b:'undead_f',t:[160,90,230],a:.8,sc:1.85}},
- senor_magma:{n:'Señor del Magma',boss:'for2',lv:[34,34],hp:15,spd:.75,dmg:1.3,ai:'brute',sc:2.1,rad:135,cd:1.8,xp:180,prov:{b:'demon_m',t:[255,100,30],a:.9,sc:2}}
+ senor_magma:{n:'Señor del Magma',boss:'for2',lv:[34,34],hp:15,spd:.75,dmg:1.3,ai:'brute',sc:2.1,rad:135,cd:1.8,xp:180,prov:{b:'demon_m',t:[255,100,30],a:.9,sc:2}},
+ /* ---- Isla Esmeralda (primer mapa nuevo, Nv 22-36). noq:1 = no entra en las cacerías diarias (así las de siempre no cambian) ---- */
+ pantera_selva:{n:'Pantera de la selva',biomes:['selva'],lv:[22,30],hp:1.2,spd:1.4,dmg:1.2,ai:'fast',sc:1,xp:2.6,noq:1,prov:{b:'beast_f',t:[40,80,70],a:.8,sc:1}},
+ gorila_esmeralda:{n:'Gorila esmeralda',biomes:['selva'],lv:[22,32],hp:2.4,spd:.75,dmg:1.45,ai:'brute',sc:1.3,rad:84,xp:3,noq:1,prov:{b:'beast_m',t:[70,140,85],a:.75,sc:1.25}},
+ chaman_selva:{n:'Chamán de la selva',biomes:['selva','ruinas_isla'],lv:[22,34],hp:.95,spd:.95,dmg:1.35,ai:'ranged',sc:1,xp:2.8,noq:1,prov:{b:'darkelf_m',t:[130,210,110],a:.55,sc:1}},
+ bucanero_maldito:{n:'Bucanero maldito',biomes:['ruinas_isla'],lv:[26,36],hp:1.6,spd:.95,dmg:1.35,ai:'melee',sc:1.05,xp:3.1,noq:1,prov:{b:'undead_m',t:[90,175,155],a:.6,sc:1.05}},
+ guardian_ruinas:{n:'Guardián de las ruinas',biomes:['ruinas_isla'],lv:[28,36],hp:2.6,spd:.65,dmg:1.5,ai:'brute',sc:1.3,rad:86,xp:3.5,noq:1,prov:{b:'dwarf_m',t:[150,175,130],a:.8,sc:1.25}}
 };
 Object.keys(MOBS).forEach(id=>{const m=MOBS[id];m.id=id;m.reach=m.reach||(m.boss?150:112);m.rad=m.rad||66;m.cd=m.cd||1.8});
 
@@ -109,7 +115,7 @@ const ABISMO=[
   ['t','f','r','b'].forEach(s=>{const m=MOBS[k(s)];m.id=k(s);m.reach=m.boss?150:112;m.rad=m.rad||66;m.cd=m.cd||1.8})})})();
 
 const BOSS_OF={};Object.values(MOBS).forEach(m=>{if(m.boss)BOSS_OF[m.boss]=m.id});
-const ZONE_BIOME={'Pradera Nevada':'meadow','Lago del Pescador':'lake','Bosque Helado':'frost','Bosque Antiguo':'forest','Pantano Podrido':'swamp','Marismas Podridas':'swamp','Costa Rota':'coast','Glaciar Eterno':'ice','Cordillera del Norte':'mount','Cordillera Este':'mount','Montaña del Vigía':'mount','Mina de Cristal (entrada)':'mount','Desierto Dorado':'desert','Cordillera Ígnea':'fire','Tierras Quemadas':'fire'};
+const ZONE_BIOME={'Pradera Nevada':'meadow','Lago del Pescador':'lake','Bosque Helado':'frost','Bosque Antiguo':'forest','Pantano Podrido':'swamp','Marismas Podridas':'swamp','Costa Rota':'coast','Glaciar Eterno':'ice','Cordillera del Norte':'mount','Cordillera Este':'mount','Montaña del Vigía':'mount','Mina de Cristal (entrada)':'mount','Desierto Dorado':'desert','Cordillera Ígnea':'fire','Tierras Quemadas':'fire','Selva Esmeralda':'selva','Ruinas del Norte':'ruinas_isla'};
 const DUNGEON_BIOME={nid:'nest',tem:'temple',mor:'fort',clo:'sewer',min:'mine',gru:'frostcave',tum:'tomb',nau:'wreck',cri:'crypt',for:'forge',grA:'riftA',grB:'riftB',grC:'riftC',grD:'riftD',grE:'riftE'};
 'FGHIJKLMNOPQRSTUVWXY'.split('').forEach(L=>{DUNGEON_BIOME['gr'+L]='rift'+L});
 function biomeOf(L,spw){

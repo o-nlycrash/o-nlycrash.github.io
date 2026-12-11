@@ -42,6 +42,7 @@ TEXDEF[T.SNOW]=()=>{const im=IMG('a/env/snow.webp');return ok(im)?mirrorTex(im,.
 TEXDEF[T.DIRT]=()=>{const im=IMG('a/env/dirt.webp');return ok(im)?mirrorTex(im,.7):speckTex({base:[140,110,80],noise:24,seed:2})};
 TEXDEF[T.COBBLE]=cobbleTex;
 TEXDEF[T.TUNDRA]=()=>speckTex({base:[190,204,190],noise:24,seed:3,specks:[{c:'#7f9a78',n:130,w:3,h:2},{c:'#6f8a68',n:50,w:2,h:4},{c:'#f3f8fa',n:70,w:4,h:2}]});
+TEXDEF[T.GRASS]=()=>speckTex({base:[88,150,78],noise:22,seed:19,specks:[{c:'#3f7a45',n:140,w:3,h:2},{c:'#6fb35a',n:90,w:2,h:3},{c:'#a6d878',n:40,w:2,h:2},{c:'#e8d85a',n:8,w:2,h:2}]});
 TEXDEF[T.SAND]=()=>speckTex({base:[214,196,152],noise:18,seed:4,specks:[{c:'#b79f70',n:110,w:3,h:2},{c:'#ecdcb2',n:60,w:3,h:2}]});
 TEXDEF[T.SWAMP]=()=>speckTex({base:[76,94,70],noise:30,seed:5,specks:[{c:'#3a5240',n:130,w:6,h:3},{c:'#4f7d86',n:26,w:14,h:5},{c:'#8aa05a',n:40,w:3,h:2}]});
 TEXDEF[T.WATER]=()=>speckTex({base:[48,108,160],noise:16,seed:6,specks:[{c:'#8cc8e8',n:60,w:10,h:2},{c:'#2f6aa6',n:50,w:12,h:3}]});
@@ -57,7 +58,7 @@ TEXDEF[T.WOOD]=()=>speckTex({base:[128,90,54],noise:16,seed:15,after:(x,N)=>{x.f
 TEXDEF[T.CARPET]=()=>speckTex({base:[150,46,54],noise:5,seed:16,specks:[{c:'#d8b858',n:5,w:3,h:3},{c:'#a8505a',n:40,w:6,h:2}]});
 TEXDEF[T.STAIRS]=TEXDEF[T.BRICK];
 const PRIO=new Int8Array(32).fill(-2);
-PRIO[T.WATER]=0;PRIO[T.LAVA]=1;PRIO[T.SWAMP]=2;PRIO[T.SAND]=3;PRIO[T.ASH]=4;PRIO[T.GRAVEL]=5;PRIO[T.SNOW]=6;PRIO[T.ICE]=6;PRIO[T.TUNDRA]=7;PRIO[T.DIRT]=8;PRIO[T.CAVE]=8;PRIO[T.CARPET]=9;PRIO[T.COBBLE]=10;PRIO[T.WOOD]=10;PRIO[T.BRICK]=10;PRIO[T.STAIRS]=10;
+PRIO[T.WATER]=0;PRIO[T.LAVA]=1;PRIO[T.SWAMP]=2;PRIO[T.SAND]=3;PRIO[T.ASH]=4;PRIO[T.GRAVEL]=5;PRIO[T.SNOW]=6;PRIO[T.ICE]=6;PRIO[T.TUNDRA]=7;PRIO[T.GRASS]=7;PRIO[T.DIRT]=8;PRIO[T.CAVE]=8;PRIO[T.CARPET]=9;PRIO[T.COBBLE]=10;PRIO[T.WOOD]=10;PRIO[T.BRICK]=10;PRIO[T.STAIRS]=10;
 const SC=mk(2,2).getContext('2d'),PAT=[],TEXC=[];
 function pat(t){if(!PAT[t]){const f=TEXDEF[t]||TEXDEF[T.ROCK];TEXC[t]=f();PAT[t]=SC.createPattern(TEXC[t],'repeat')}return PAT[t]}
 function resetTextures(){PAT.length=0;chunkCache.clear()}
@@ -184,6 +185,16 @@ function makeTree(seed){const r=mulberry(seed),w=44,h=64,c=mk(w,h),x=c.getContex
       if(r()<.25){x.fillStyle='#f4f9fc';x.fillRect(x0+Math.floor(r()*ww),top+y+ti*4,2,1)}}});
   return c}
 const treeVar=[0,1,2,3].map(i=>makeTree(100+i*17));
+/* árbol tropical (Isla Esmeralda): v 0-1 = copa redonda frondosa, v 2-3 = palmera. Sin nieve. */
+function makeJungleTree(seed,palm){const r=mulberry(seed),w=44,h=64,c=mk(w,h),x=c.getContext('2d');
+  const G=['#2f7a3a','#3f9a48','#5cba55'];
+  if(!palm){x.fillStyle='#5a3d26';x.fillRect(19,44,6,20);x.fillStyle='#3e2a1a';x.fillRect(19,44,2,20);
+    [[22,26,19,13],[11,34,12,10],[33,33,12,10],[22,14,16,12],[16,22,12,9],[29,21,12,9]].forEach((e,i)=>{x.fillStyle=G[i%2?0:1];x.beginPath();x.ellipse(e[0],e[1],e[2],e[3],0,0,7);x.fill()});
+    for(let i=0;i<70;i++){const px=6+r()*32,py=4+r()*38;x.fillStyle=r()<.5?G[2]:G[0];x.fillRect(px|0,py|0,3,2)}}
+  else{x.fillStyle='#7a5a38';[[21,64],[22,52],[23,42],[24,34]].forEach((p,i)=>x.fillRect(p[0],p[1]-12,i<2?5:4,13));x.fillStyle='#5a4028';[52,44,36].forEach(y=>x.fillRect(21,y,6,1));
+    [[-1,-.5],[1,-.5],[-1.2,.1],[1.2,.1],[0,-1],[-.6,.5],[.6,.5]].forEach(d=>{x.strokeStyle=r()<.5?G[1]:G[2];x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(24,30);x.quadraticCurveTo(24+d[0]*12,30+d[1]*14-8,24+d[0]*20,30+d[1]*10+8);x.stroke()})}
+  return c}
+const jungleVar=[makeJungleTree(301,0),makeJungleTree(318,0),makeJungleTree(335,1),makeJungleTree(352,1)];
 function shadowE(ctx,x,y,rx,ry,a){ctx.fillStyle='rgba(30,40,60,'+(a||.28)+')';ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()}
 
 /* ---------- props con arte pixel (img/props) ---------- */
@@ -236,7 +247,7 @@ const DRAW={
     // cuerda y proa
     c.strokeStyle='#cbb47a';c.lineWidth=2;c.beginPath();c.moveTo(x-6,y0-262);c.lineTo(x-190,y0-52);c.stroke();
     c.fillStyle='#e8d6a0';c.fillRect(x-200,y0-62,18,10)},
-  tree(c,o,T0){const s=2.0*o.s,im=treeVar[o.v];shadowE(c,o.x+4,o.y,16*o.s,5*o.s,.18);c.imageSmoothingEnabled=false;c.drawImage(im,o.x-22*s,o.y-64*s,44*s,64*s);c.imageSmoothingEnabled=true},
+  tree(c,o,T0){const s=2.0*o.s,im=(o.jg?jungleVar:treeVar)[o.v];shadowE(c,o.x+4,o.y,16*o.s,5*o.s,.18);c.imageSmoothingEnabled=false;c.drawImage(im,o.x-22*s,o.y-64*s,44*s,64*s);c.imageSmoothingEnabled=true},
   deadtree(c,o,T0){const s=o.s,x=o.x,y=o.y;shadowE(c,x,y,14*s,5*s,.22);c.strokeStyle=o.burnt?'#1c1a1a':'#4a3a2c';c.lineCap='round';
     c.lineWidth=7*s;c.beginPath();c.moveTo(x,y);c.lineTo(x+2*s,y-50*s);c.stroke();c.lineWidth=4*s;
     [[-22,-62,-6,-34],[20,-70,4,-40],[-12,-86,0,-54],[16,-52,3,-30]].forEach((b,i)=>{if(i<2+o.v){c.beginPath();c.moveTo(x+b[2]*s,y+b[3]*s);c.lineTo(x+b[0]*s,y+b[1]*s);c.stroke()}});
@@ -244,7 +255,7 @@ const DRAW={
   rock(c,o){const s=o.s,x=o.x,y=o.y,b=o.dark?[70,62,62]:[142,146,154];shadowE(c,x+3,y,28*s,8*s,.25);
     c.fillStyle=rgb(shade(b,.7));c.beginPath();c.moveTo(x-26*s,y);c.lineTo(x-22*s,y-20*s);c.lineTo(x-6*s,y-32*s);c.lineTo(x+14*s,y-28*s);c.lineTo(x+28*s,y-8*s);c.lineTo(x+26*s,y);c.fill();
     c.fillStyle=rgb(b);c.beginPath();c.moveTo(x-22*s,y-20*s);c.lineTo(x-6*s,y-32*s);c.lineTo(x+14*s,y-28*s);c.lineTo(x+4*s,y-14*s);c.lineTo(x-14*s,y-12*s);c.fill();
-    c.fillStyle=o.dark?'rgba(255,140,60,.25)':'rgba(255,255,255,.7)';c.fillRect(x-8*s,y-32*s,16*s,4*s)},
+    c.fillStyle=o.dark?'rgba(255,140,60,.25)':o.moss?'rgba(110,190,90,.75)':'rgba(255,255,255,.7)';c.fillRect(x-8*s,y-32*s,16*s,4*s)},
   crystal(c,o,T0){const s=o.s,x=o.x,y=o.y,col=o.c;shadowE(c,x,y,16*s,5*s,.2);
     [[-14,0,-8,-44],[0,0,2,-62],[14,0,10,-36]].forEach((p,i)=>{c.fillStyle=col;c.globalAlpha=.9;c.beginPath();c.moveTo(x+(p[0]-6)*s,y);c.lineTo(x+p[2]*s,y+p[3]*s);c.lineTo(x+(p[0]+7)*s,y);c.fill();
       c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.moveTo(x+(p[0]-6)*s,y);c.lineTo(x+p[2]*s,y+p[3]*s);c.lineTo(x+p[0]*s,y);c.fill();c.globalAlpha=1});
@@ -483,7 +494,7 @@ function renderLighting(ctx,L,cam,W,H,DPR,hero,T0){
 }
 
 /* ---------- minimapa ---------- */
-const MINIC=[];MINIC[T.SNOW]=[236,244,248];MINIC[T.TUNDRA]=[170,190,166];MINIC[T.COBBLE]=[160,148,130];MINIC[T.DIRT]=[150,116,84];MINIC[T.SWAMP]=[70,96,70];MINIC[T.WATER]=[52,110,170];MINIC[T.SAND]=[220,200,150];MINIC[T.CAVE]=[110,98,90];MINIC[T.WALL]=[94,90,102];MINIC[T.LAVA]=[236,90,30];MINIC[T.ASH]=[78,70,70];MINIC[T.WOOD]=[140,98,58];MINIC[T.ROCK]=[56,52,62];MINIC[T.GRAVEL]=[134,130,126];MINIC[T.BRICK]=[120,114,120];MINIC[T.CARPET]=[150,50,60];MINIC[T.STAIRS]=[255,235,80];MINIC[T.VOID]=[0,0,0];MINIC[T.ICE]=[190,225,242];
+const MINIC=[];MINIC[T.SNOW]=[236,244,248];MINIC[T.TUNDRA]=[170,190,166];MINIC[T.GRASS]=[92,150,82];MINIC[T.COBBLE]=[160,148,130];MINIC[T.DIRT]=[150,116,84];MINIC[T.SWAMP]=[70,96,70];MINIC[T.WATER]=[52,110,170];MINIC[T.SAND]=[220,200,150];MINIC[T.CAVE]=[110,98,90];MINIC[T.WALL]=[94,90,102];MINIC[T.LAVA]=[236,90,30];MINIC[T.ASH]=[78,70,70];MINIC[T.WOOD]=[140,98,58];MINIC[T.ROCK]=[56,52,62];MINIC[T.GRAVEL]=[134,130,126];MINIC[T.BRICK]=[120,114,120];MINIC[T.CARPET]=[150,50,60];MINIC[T.STAIRS]=[255,235,80];MINIC[T.VOID]=[0,0,0];MINIC[T.ICE]=[190,225,242];
 function miniOf(L){if(L.mini)return L.mini;const c=mk(L.w,L.h),x=c.getContext('2d'),id=x.createImageData(L.w,L.h);
   for(let i=0;i<L.w*L.h;i++){const col=MINIC[L.t[i]]||[0,0,0],h=L.ht[i];id.data[i*4]=Math.min(255,col[0]*(1+h*.06));id.data[i*4+1]=Math.min(255,col[1]*(1+h*.06));id.data[i*4+2]=Math.min(255,col[2]*(1+h*.06));id.data[i*4+3]=255}
   x.putImageData(id,0,0);L.buildings.forEach(b=>{x.fillStyle=rgb(b.roof);x.fillRect(b.tx,b.ty,b.w,b.h)});

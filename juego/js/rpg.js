@@ -88,8 +88,9 @@ const MOB_DROPS={
  coloso_magma:[['brasa',.6],['mena_hierro',.4]],salamandra_ardiente:[['brasa',.55],['veneno_escorpion',.3]],invocador_brasas:[['brasa',.6],['esencia_vacio',.25]],
  guardian_titan:[['esencia_vacio',.35],['brasa',.3]],serafin_caido:[['esencia_vacio',.4],['cristal',.3]],bestia_primordial:[['esencia_vacio',.35],['esquirla_hielo',.3]]
 };
+Object.assign(MOB_DROPS,{pantera_selva:[['colmillo',.5],['piel_lobo',.3]],gorila_esmeralda:[['garra_oso',.4],['piel_lobo',.25]],chaman_selva:[['hierba_venenosa',.45],['cristal',.1]],bucanero_maldito:[['hueso',.45],['mena_hierro',.25]],guardian_ruinas:[['mena_hierro',.5],['cristal',.15]]});
 'FGHIJKLMNOPQRSTUVWXY'.split('').forEach(L=>['t','f','r'].forEach(s=>{MOB_DROPS['ab'+L+s]=[['esquirla_abismo',.4]]}));
-const BIOME_PLACE={meadow:'Pradera Nevada',lake:'Lago del Pescador',frost:'Bosque Helado',forest:'Bosque Antiguo',swamp:'Pantano Podrido',coast:'Costa Rota',ice:'Glaciar Eterno',mount:'Montañas del norte y este',desert:'Desierto Dorado',fire:'Tierras Quemadas',sewer:'Cloacas',mine:'Mina de Cristal',frostcave:'Gruta Helada',tomb:'Tumba del Sol',wreck:'Cueva de los Naufragios',crypt:'Cripta Olvidada',forge:'Forja del Abismo',riftA:'Grieta · Umbral del Vacío',riftB:'Grieta · Cementerio de Gigantes',riftC:'Grieta · Fortaleza de Hielo Negro',riftD:'Grieta · Núcleo del Magma',riftE:'Grieta · Trono del Titán'};
+const BIOME_PLACE={meadow:'Pradera Nevada',lake:'Lago del Pescador',frost:'Bosque Helado',forest:'Bosque Antiguo',swamp:'Pantano Podrido',coast:'Costa Rota',ice:'Glaciar Eterno',mount:'Montañas del norte y este',desert:'Desierto Dorado',fire:'Tierras Quemadas',sewer:'Cloacas',mine:'Mina de Cristal',frostcave:'Gruta Helada',tomb:'Tumba del Sol',wreck:'Cueva de los Naufragios',crypt:'Cripta Olvidada',forge:'Forja del Abismo',riftA:'Grieta · Umbral del Vacío',riftB:'Grieta · Cementerio de Gigantes',riftC:'Grieta · Fortaleza de Hielo Negro',riftD:'Grieta · Núcleo del Magma',riftE:'Grieta · Trono del Titán',selva:'Isla Esmeralda · Selva',ruinas_isla:'Isla Esmeralda · Ruinas'};
 'FGHIJKLMNOPQRSTUVWXY'.split('').forEach((L,i)=>{BIOME_PLACE['rift'+L]='Abismo · '+ABISMO[i][0]});
 const mobPlaces=id=>[...new Set(MOBS[id].biomes.map(b=>BIOME_PLACE[b]))].slice(0,3).join(', ');
 const matSources=mid=>Object.keys(MOB_DROPS).filter(k=>MOB_DROPS[k].some(d=>d[0]===mid)).slice(0,3).map(k=>MOBS[k].n+' ('+mobPlaces(k).split(', ')[0]+')').join(' · ')||'jefes de mazmorra';
@@ -194,7 +195,7 @@ const QUESTS=[
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 (function(){const GIV=['Garrus · Guardia','Lyra · Guardiana','Brokk · Herrero','Khet · Mercader'];let k=0;
  [15,25,35,45,55,70,85,100,120,140,160,180,200,225,250,275].forEach(L=>{
-  const mid=L+8,cand=Object.keys(MOBS).filter(id=>!MOBS[id].boss&&MOBS[id].lv&&MOBS[id].lv[0]<=mid&&MOBS[id].lv[1]>=mid);
+  const mid=L+8,cand=Object.keys(MOBS).filter(id=>!MOBS[id].boss&&!MOBS[id].noq&&MOBS[id].lv&&MOBS[id].lv[0]<=mid&&MOBS[id].lv[1]>=mid);
   if(!cand.length)return;const id=cand[(L/5|0)%cand.length],n=30;
   QUESTS.push({id:'dia'+L,daily:1,g:GIV[k++%4],n:'Cacería diaria: '+MOBS[id].n,lv:L,max:L+35,o:[{t:'kill',id,n}],
    r:{xp:Math.round(.15*xpNeed(mid)/100)*100,gold:Math.round(mid*mid*1.5/50)*50},say:'Hay demasiados '+MOBS[id].n+'. Elimina '+n+' hoy y te pago bien. Puedes repetirlo cada día.'})})})();
@@ -212,7 +213,16 @@ function qFresh(q){const st=hero.q[q.id];if(q.daily&&st&&st.s==='d'&&st.day!==da
 const MOUNTS={lobo_blanco:{n:'Lobo blanco',spd:1.28,mob:'lobo_nieve',sc:1.5}};
 const questById=id=>QUESTS.find(q=>q.id===id);
 /* Barquero: viaja entre mapas. Cada mapa nuevo se registra aquí y su puerto lleva al mismo Capitán Ragnar (volver = pagar otra vez) */
-const FERRY={here:'costa',maps:[{id:'costa',n:'Muelle de Costa Rota',lv:1}],price:lv=>Math.max(50,Math.round((40+lv*16)/10)*10),go:null};
+const FERRY={
+  /* cada mapa nuevo = una línea aquí (+ su Level en world.js con arr.ferry y el mismo Capitán Ragnar en su puerto). lv = nivel mínimo para zarpar a él */
+  maps:[{id:'costa',n:'Muelle de Costa Rota',lvl:'sur',lv:1,info:'Ciudad y continente'},
+        {id:'esmeralda',n:'Isla Esmeralda',lvl:'esm1',lv:22,info:'Selva y ruinas · Nv 22-36'}],
+  get here(){const m=FERRY.maps.find(x=>LV&&x.lvl===LV.id);return m?m.id:null},
+  price:lv=>Math.max(50,Math.round((40+lv*16)/10)*10),
+  fare(a,b){return FERRY.price(Math.max(a.lv,b.lv))},               /* ida y vuelta cuestan igual: manda el mapa más difícil de los dos */
+  go(id){const m=FERRY.maps.find(x=>x.id===id),L=m&&LEVELS[m.lvl],sp=L&&L.arr.ferry;if(!sp)return false;
+    goTo(m.lvl,sp.x,sp.y);setTimeout(saveGame,1400);return true}
+};
 const NPC_INFO={
  'Capitán Ragnar · Barco':{role:'ferry',say:'El barco lleva a otros mundos. Cada viaje se paga; para volver, otra vez.'},
  'Mirela · Alquimista':{role:'shop',say:'Pociones para el valiente. Tu maná se regenera muy despacio… por eso las vendo.'},
@@ -325,12 +335,14 @@ function pickupTick(dt){
 /* ---------- muerte, loot bag ---------- */
 const BAG_SECS=300;
 function bagText(b){const parts=[];if(b.gold)parts.push(money(b.gold)+' <i class="cn"></i>');const n=Object.values(b.items).reduce((a,c)=>a+c,0);if(n)parts.push(n+' objetos');if(b.gear.length)parts.push(b.gear.length+' piezas de equipo');return parts.join(' · ')}
+/* al morir reapareces en el puerto del mapa donde estabas (si es un mapa nuevo) o en la ciudad */
+function respawnAt(){const m=FERRY.maps.find(x=>LV&&x.lvl===LV.id&&x.lvl!=='sur'),L=m&&LEVELS[m.lvl];if(L&&L.arr.ferry)goTo(m.lvl,L.arr.ferry.x,L.arr.ferry.y);else{const s=LEVELS.sur.start;goTo('sur',s.x,s.y+TS*2)}}
 const soulPrice=()=>Math.round(50+hero.lv*hero.lv*1.2);
 function onDeath(){
   hero.deaths=(hero.deaths||0)+1;
   if(hero.soul>0&&hero.skull!=='red'){hero.soul--;hero.hp=hero.mhp;hero.mp=Math.max(hero.mp,hero.mmp*.5);hero.ult=0;hero.target=null;invDirty=true;
     toast('🪬 ¡El Amuleto del Alma te protegió! No perdiste nada (XP, oro, mochila ni equipo). Se consumió'+(hero.soul?' · te quedan '+hero.soul:'')+'.',6000);
-    const s0=LEVELS.sur.start;goTo('sur',s0.x,s0.y+TS*2);saveGame();return}
+    respawnAt();saveGame();return}
   const red=hero.skull==='red',bag={lvl:LV.id,x:hero.x,y:hero.y,gold:0,items:{},gear:[],until:hero.clock+BAG_SECS,place:LV.name||LV.id};
   bag.gold=Math.floor(hero.gold*(red?1:rnd(.30,.50)));hero.gold-=bag.gold;
   Object.keys(hero.items).forEach(k=>{if(hero.items[k]>0)bag.items[k]=hero.items[k]});hero.items={};
@@ -341,7 +353,7 @@ function onDeath(){
   recalcStats(false);ui();
   hero.hp=hero.mhp;hero.mp=Math.max(hero.mp,hero.mmp*.5);hero.ult=0;hero.target=null;
   toast('💀 Moriste. '+(has?'Tu loot bag ('+bagText(bag)+') quedó en '+bag.place+': tienes 5 min para recuperarla. ':'')+(loss?'Perdiste '+money(loss)+' XP. ':'')+(red?'(Calavera roja: lo soltaste todo.) ':'')+'El equipo se desgastó un poco.',6000);
-  const s=LEVELS.sur.start;goTo('sur',s.x,s.y+TS*2);saveGame()}
+  respawnAt();saveGame()}
 function recoverBag(b){
   hero.gold+=b.gold;Object.keys(b.items).forEach(k=>addItem(k,b.items[k]));b.gear.forEach(id=>giveGear(id,true));
   toast('💼 ¡Recuperaste tu loot bag! '+bagText(b),3000);for(let i=0;i<20;i++)parts.push({x:b.x+rnd(-20,20),y:b.y-rnd(0,40),vx:rnd(-40,40),vy:-rnd(40,120),l:1,c:'#ffd98a',s:3,g:-20,add:1})}
@@ -516,9 +528,9 @@ function renderNpc(){
   else if(tb==='Vender'){
     const ks=Object.keys(MATS).filter(k=>itemCount(k)>0),tot=ks.reduce((a,k)=>a+itemCount(k)*itemSell(k),0);
     h+=ks.length?'<div style="text-align:right;margin-bottom:4px"><button class="sb go" data-a="sellall">Vender todo (+'+money(tot)+' <i class="cn"></i>)</button></div>'+ks.map(k=>'<div class="row"><span style="font-size:16px">'+MATS[k].ic+'</span><span class="nm">'+MATS[k].n+' ×'+itemCount(k)+'<span class="sub">'+itemSell(k)+' <i class="cn"></i> c/u</span></span><button class="sb" data-a="sell:'+k+':1">×1</button><button class="sb" data-a="sell:'+k+':all">Todo</button></div>').join(''):'<div class="note">No traes materiales para vender. Se sueltan al derrotar monstruos.</div>'}
-  else if(tb==='Viajes'){const dest=FERRY.maps.filter(m=>m.id!==FERRY.here);
-    h+='<div class="note">⚓ Estás en <b>'+(FERRY.maps.find(m=>m.id===FERRY.here)||{n:'este puerto'}).n+'</b>. Cada viaje cuesta oro (según el nivel del destino) y el mismo Capitán te espera en cada puerto: para volver, pagas otra vez.</div>';
-    h+=dest.length?dest.map(m=>{const p=FERRY.price(m.lv),ok=hero.lv>=m.lv&&hero.gold>=p;return '<div class="row"><span class="nm">'+m.n+'<span class="sub">Nivel mínimo '+m.lv+'</span></span><b>'+money(p)+' <i class="cn"></i></b><button class="sb go" data-a="ferry:'+m.id+'" '+(ok?'':'disabled')+'>Zarpar</button></div>'}).join(''):'<div class="note">🚧 Aún no hay otros destinos abiertos. Pronto zarparán rutas a nuevos mapas.</div>'}
+  else if(tb==='Viajes'){const cur=FERRY.maps.find(m=>m.id===FERRY.here),dest=FERRY.maps.filter(m=>m!==cur);
+    h+='<div class="note">⚓ Estás en <b>'+(cur?cur.n:'este puerto')+'</b>. Cada viaje se paga (según el nivel del mapa más difícil) y el mismo Capitán te espera en cada puerto: para volver o ir a otro mapa, pagas otra vez.</div>';
+    h+=dest.map(m=>{const p=cur?FERRY.fare(cur,m):FERRY.price(m.lv),ok=hero.lv>=m.lv&&hero.gold>=p;return '<div class="row"><span class="nm">'+m.n+'<span class="sub">'+m.info+' · Nivel mínimo '+m.lv+'</span></span><b>'+money(p)+' <i class="cn"></i></b><button class="sb go" data-a="ferry:'+m.id+'" '+(ok?'':'disabled')+'>Zarpar</button></div>'}).join('')}
   else if(tb==='Casa')h+=houseHTML();
   else if(tb==='Pescar')h+=fishHTML();
   else if(tb==='Vender pescado'){const ks=Object.keys(FISH).map(fishKey).filter(k=>itemCount(k)>0),tot=ks.reduce((a,k)=>a+itemCount(k)*itemSell(k),0);
@@ -562,7 +574,11 @@ function npcAction(a){
     else{const n=Math.min(p[2]==='all'?(hs.stash[p[1]]||0):1,hs.stash[p[1]]||0);if(n>0){addItem(p[1],n);hs.stash[p[1]]-=n;if(hs.stash[p[1]]<=0)delete hs.stash[p[1]]}}}}
   else if(k==='buyal'){const c=soulPrice();if(hero.gold>=c&&hero.soul<3){hero.gold-=c;hero.soul++;toast('🪬 Compraste un Amuleto del Alma',1500)}}
   else if(k==='sell')sellMats(p[1],p[2]==='all');
-  else if(k.startsWith('ferry:')){const m=FERRY.maps.find(x=>x.id===k.slice(6));if(m&&m.id!==FERRY.here){const p=FERRY.price(m.lv);if(hero.lv<m.lv)toast('⚓ Necesitas nivel '+m.lv,2200);else if(hero.gold<p)toast('⚓ Te faltan monedas para el pasaje',2200);else if(typeof FERRY.go!=='function')toast('🚧 Ese puerto aún no está abierto',2200);else{hero.gold-=p;FERRY.go(m.id)}}}
+  else if(k==='ferry'){const m=FERRY.maps.find(x=>x.id===p[1]),cur=FERRY.maps.find(x=>x.id===FERRY.here);
+    if(m&&cur&&m!==cur){const p=FERRY.fare(cur,m);
+      if(hero.lv<m.lv)toast('⚓ Necesitas nivel '+m.lv+' para ir a '+m.n,2400);else if(hero.gold<p)toast('⚓ Te faltan monedas para el pasaje ('+money(p)+')',2400);
+      else if(T0-(hero.lastHit||-99)<6)toast('⚓ No puedes zarpar en pleno combate',2200);
+      else if(FERRY.go(m.id)){hero.gold-=p;toast('⚓ Pagaste '+money(p)+' monedas · rumbo a '+m.n,3200);showPanel('#pNpc',false);npcUI=null}}}
   else if(k==='sellall'){let g=0;Object.keys(MATS).forEach(m=>{const c=itemCount(m);if(c>0){g+=c*itemSell(m);addItem(m,-c)}});hero.gold+=g;toast('Vendiste tus materiales por '+money(g)+' <i class="cn"></i>',1800)}
   else if(k==='bank'&&!hero.skull){if(p[1]==='dep'){const v=p[2]==='all'?hero.gold:Math.min(hero.gold,+p[2]);hero.gold-=v;hero.bank+=v}else{const v=p[2]==='all'?hero.bank:Math.min(hero.bank,+p[2]);hero.bank-=v;hero.gold+=v}}
   else if(k==='rep'){const rows=p[1]==='all'?['head','chest','legs','boots','weapon','shield']:[p[1]];let tot=0;
