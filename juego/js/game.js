@@ -707,6 +707,7 @@ MANIM.arana_bosque={cw:75,ch:56,k:1};MANIM.ghoul={cw:102,ch:101,k:1};MANIM.bruja
 MANIM.momia={cw:76,ch:92,k:1};MANIM.escorpion={cw:94,ch:71,k:1};MANIM.chacal={cw:73,ch:58,k:1};MANIM.diablillo={cw:78,ch:60,k:1};MANIM.elemental_lava={cw:123,ch:111,k:1};MANIM.esqueleto={cw:87,ch:94,k:1};MANIM.cultista={cw:98,ch:94,k:1};MANIM.golem_cristal={cw:122,ch:113,k:1};MANIM.sirena_corrupta={cw:98,ch:86,k:1};MANIM.guardian_coral={cw:101,ch:91,k:1};MANIM.anguila_electrica={cw:108,ch:101,k:1};MANIM.caballero_oscuro={cw:105,ch:100,k:1};
 MANIM.inquisidor={cw:109,ch:102,k:1};MANIM.perro_infernal={cw:80,ch:54,k:1};MANIM.acechador_vacio={cw:105,ch:93,k:1};
 MANIM.centinela_vacio={cw:118,ch:110,k:1};MANIM.vidente_vacio={cw:111,ch:92,k:1};MANIM.esqueleto_gigante={cw:121,ch:127,k:1};MANIM.planidera={cw:91,ch:88,k:1};MANIM.sabueso_osario={cw:76,ch:58,k:1};MANIM.guardian_escarcha={cw:111,ch:110,k:1};
+MANIM.hechicero_glacial={cw:110,ch:91,k:1};MANIM.coloso_magma={cw:124,ch:130,k:1};MANIM.salamandra_ardiente={cw:95,ch:62,k:1};MANIM.invocador_brasas={cw:112,ch:104,k:1};MANIM.guardian_titan={cw:128,ch:123,k:1};MANIM.serafin_caido={cw:115,ch:112,k:1};
 /*MANIM-END*/
 const MANIMG={};function manimImg(id){let i=MANIMG[id];if(!i){i=new Image();i.src='a/mobanim/'+id+'.webp?v='+(window.BUILD||'');MANIMG[id]=i}return i.complete&&i.naturalWidth>0?i:null}
 
