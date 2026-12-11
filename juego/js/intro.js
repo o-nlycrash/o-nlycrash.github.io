@@ -267,7 +267,7 @@ function begin(isNew){
 function startNew(){
   const had=hasSave();
   if(had&&!confirm('Ya tienes un personaje guardado. Si creas uno nuevo, se borra el actual. ¿Continuar?'))return;
-  if(had){try{localStorage.removeItem(SAVE_KEY);sessionStorage.setItem('tibia2_new','1')}catch(e){}if(hasSave())return;location.reload();return}
+  if(had){try{localStorage.removeItem(SAVE_KEY);sessionStorage.setItem('tibia2_new','1')}catch(e){}window.__exited=true;try{localStorage.removeItem(SAVE_KEY)}catch(e){}if(hasSave()){alert('No pude borrar el personaje anterior. Cierra otras pestañas del juego e intenta de nuevo.');window.__exited=false;return}location.reload();return}
   openCreator()}
 $i('#bPlay').onclick=startNew;
 $i('#bCont').onclick=()=>begin(false);
