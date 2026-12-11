@@ -173,7 +173,7 @@ function scene(){
   /* caminantes al azar sobre el suelo de la ilustración */
   const por=H>W,gy=H*(por?.87:.8);
   walkers.forEach(w=>{w.x+=w.v*.045*DT;if(w.x>1.15){w.x=-.15;w.l=randLook();w.k=pickKey()}
-    const eq={weapon:w.wp,head:0,chest:0,legs:0,boots:0,shield:0,ring:0,amulet:0},stp=composeStrip(w.k,eq,w.l);if(!stp)return;
+    const eq={weapon:w.wp,head:0,chest:0,legs:0,boots:0,shield:0,ring:0,amulet:0},stp=composeStrip(w.k,eq,w.l,1);if(!stp)return;
     const fr=4+(Math.floor(T*4+w.ph)%2),sz=Math.min(H/160*.33,W/160*.5)*w.s,px=w.x*W,py=gy+w.y*H*(por?.09:.13);
     cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(px,py,sz*28,sz*7,0,0,7);cx.fill();cx.imageSmoothingEnabled=false;cx.drawImage(stp,fr*132,0,132,160,px-66*sz,py-158*sz,132*sz,160*sz)});
   /* sombras para que el texto se lea */
@@ -228,7 +228,7 @@ function paintCr(){
 function drawPv(now){
   if(mode!=='cr')return;requestAnimationFrame(drawPv);if(now-pvLast<110)return;pvLast=now;
   const c=$i('#pvw'),g=c.getContext('2d');g.clearRect(0,0,132,160);
-  const st2=composeStrip(ST.race+'_'+ST.g,{weapon:1,head:0,chest:0,legs:0,boots:0,shield:0,ring:1,amulet:0},ST.look);
+  const st2=composeStrip(ST.race+'_'+ST.g,{weapon:1,head:0,chest:0,legs:0,boots:0,shield:0,ring:1,amulet:0},ST.look,1);
   if(rotAuto&&now-pvT>2600){pvT=now;rot=(rot+1)%3}
   if(st2){g.imageSmoothingEnabled=false;const f=DIRF[rot]+(rot===1?(Math.floor(now/260)%2):(rot===0?0:0));g.drawImage(st2,f*132,0,132,160,0,0,132,160)}}
 function randomize(){const r=RACES[rndI(RACES.length)];ST.race=r.id;ST.g=Math.random()<.5?'m':'f';const l=randLook();ST.look=Object.assign(defLook(),l,{boots:Math.random()<.5?-1:rndI(LOOK_COLS.length)});
