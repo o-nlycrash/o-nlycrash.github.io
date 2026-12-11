@@ -32,8 +32,16 @@ const SND=(function(){
     click:t=>tone(F(96),t,.04,'square',.04),
     party:t=>{tone(F(86),t,.15,'sine',.1,{send:.4});tone(F(91),t+.08,.2,'sine',.1,{send:.4})},
     zz:t=>tone(F(55),t,.5,'sine',.12,{to:F(48)}),
+    stepIce:t=>{noise(t,.07,.16,{f:3200,to:1800,q:1.2});tone(1500+Math.random()*500,t,.05,'triangle',.03)},
+    stepAsh:t=>noise(t,.1,.14,{f:900,to:500,q:.6}),
+    stepWood:t=>{tone(130+Math.random()*30,t,.09,'triangle',.2,{to:80});noise(t,.04,.1,{f:1200,q:1})},
+    stepSand:t=>noise(t,.12,.1,{type:'lowpass',f:1400,to:600}),
+    gust:t=>noise(t,1.6,.07,{f:400,to:1500,q:.4}),
+    pop:t=>{tone(180+Math.random()*120,t,.08,'sine',.12,{to:70});noise(t,.05,.1,{f:2500,q:3})},
+    gull:t=>{tone(1500,t,.22,'sine',.06,{to:2100});tone(2100,t+.2,.25,'sine',.05,{to:1300})},
+    wave:t=>noise(t,1.8,.09,{type:'lowpass',f:300,to:1200}),
     heal:t=>{[72,76,79].forEach((m,i)=>tone(F(m),t+i*.06,.3,'sine',.1,{send:.4}))}};
-  function sfx(n,a){if(!S.sv||!boot())return;if(ac.state==='suspended')ac.resume();const now=ac.currentTime,lim={hit:.05,swing:.08,coin:.04,pick:.04,hurt:.12,click:.03}[n]||.03;
+  function sfx(n,a){if(!S.sv||!boot())return;if(ac.state==='suspended')ac.resume();const now=ac.currentTime,lim={hit:.05,swing:.08,coin:.04,pick:.04,hurt:.12,click:.03,stepIce:.18,stepAsh:.18,stepWood:.18,stepSand:.18}[n]||.03;
     if(lastSfx[n]&&now-lastSfx[n]<lim)return;if(voices>18)return;lastSfx[n]=now;voices++;setTimeout(()=>voices--,160);try{R[n](now+.005,a)}catch(e){}}
   /* --- música por zona --- */
   const SC={city:{bpm:80,ch:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],wave:'triangle',mel:[0,4,7,12,7,4,0,-5]},
@@ -89,3 +97,16 @@ const SND=(function(){
   const ref=p.querySelector('h4:nth-of-type(2)');p.insertBefore(h,ref||null);
   const m=h.querySelector('#vMus'),s=h.querySelector('#vSfx');m.value=Math.round(SND.S.mv*100);s.value=Math.round(SND.S.sv*100);
   m.oninput=()=>SND.setVol('mv',m.value/100);s.oninput=()=>{SND.setVol('sv',s.value/100)};s.onchange=()=>SND.sfx('coin')})();
+
+/* --- pasos según el suelo y sonidos de ambiente de cada isla --- */
+(function(){
+  let lastStep=0,lastAmb=0;
+  const ISL={hie1:1,vol1:1,pir1:1,hid1:1,hid2:1,vod1:1,vod2:1,pid1:1,pid2:1};
+  setInterval(()=>{try{if(document.hidden||typeof hero==='undefined'||typeof LV==='undefined'||!LV||!ISL[LV.id]||hero.hp<=0)return;
+    const now=performance.now();
+    if(hero.moving&&now-lastStep>(hero.mount?230:330)){lastStep=now;const t=LV.get(hero.x/TS|0,hero.y/TS|0);
+      const n=(t===T.ICE||t===T.SNOW)?'stepIce':(t===T.ASH||t===T.GRAVEL||t===T.CAVE)?'stepAsh':t===T.WOOD?'stepWood':(t===T.SAND||t===T.GRASS||t===T.TUNDRA)?'stepSand':'';if(n)SND.sfx(n)}
+    if(now-lastAmb>(4000+Math.random()*5000)){lastAmb=now;const id=LV.id;
+      if(id==='hie1')SND.sfx('gust');else if(id==='vol1')SND.sfx('pop');else if(id==='pir1'){SND.sfx(Math.random()<.5?'wave':'gull')}else if(id==='vod1'||id==='vod2')SND.sfx('pop');else if(id==='pid1'||id==='pid2')SND.sfx('wave');else SND.sfx('gust')}
+  }catch(e){}},140);
+})();

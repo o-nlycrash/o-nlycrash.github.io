@@ -346,13 +346,33 @@ function bossTier(lv){let t=1;for(let i=1;i<SETS.length;i++)if(SETS[i].req<=lv+2
 function mobGearTier(lv){const c=[];for(let i=1;i<SETS.length;i++)if(SETS[i].req<=lv&&SETS[i].req>=lv-18)c.push(i);return c.length?c[(Math.random()*c.length)|0]:0}
 function dropLoot(b,m){
   const L=b.homeL,x=b.x,y=b.y,lv=b.lv,boss=!!m.boss,at=()=>({x:x+rnd(-36,36),y:y+rnd(-12,24)});
-  const put=(k,id,n)=>{const p=at();putPickup(L,p.x,p.y,k,id,n)};
+  const items=[];
+  const put=(k,id,n,rare)=>{if(m.pl){const p=at();putPickup(L,p.x,p.y,k,id,n)}else items.push({k,id,n,rare:rare?1:0})};
   if(m.pl){put('gold',null,Math.round((20+lv*8)*rnd(.6,1.4)));return}
   put("gold",null,Math.max(1,Math.round((3+lv*1.6)*2.6*(.6+.4*m.xp)*rnd(.6,1.4)*(boss?12:1))));
   (MOB_DROPS[m.id]||[]).forEach(d=>{if(Math.random()<d[1]*(boss?1.6:1))put('mat',d[0],1+(Math.random()<.25?1:0))});
   if(Math.random()<(boss?.9:.07)){const k=Math.random()<.5?'hp':'mp',t=lv<20?1:lv<45?2:lv<70?3:lv<90?4:lv<110?5:lv<160?6:lv<220?7:lv<270?8:9;put('pot',k+t,boss?2:1)}
   if(boss){put('mat','esencia_vacio',1+(Math.random()<.5?1:0));put('mat','corazon',1);const tb=bossTier(lv);put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1);if(m.wb){put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1);put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1);put('mat','esencia_vacio',2);put('mat','corazon',1)}if(Math.random()<.35)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1)}
-  else if(Math.random()<.02){const tg=mobGearTier(lv);if(tg)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tg),1)}}
+  else if(Math.random()<.02){const tg=mobGearTier(lv);if(tg)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tg),1)}
+  /* drop RARO de jefes y eventos: poca probabilidad, equipo 2 niveles de set por encima */
+  if(boss&&Math.random()<(m.wb?.08:.04)){const tr=Math.min(SETS.length-1,bossTier(lv)+2);put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tr),1,1)}
+  if(items.length)putCorpse(L,x,y,items,boss,m)}
+/* ---------- cadáveres: hay que lootear (E / botón 💀) ---------- */
+const corpses=[];
+function putCorpse(L,x,y,items,boss,m){let n=0;for(let i=corpses.length-1;i>=0;i--)if(corpses[i].lvl===L.id&&++n>24)corpses.splice(i,1);
+  corpses.push({lvl:L.id,x,y,items,t:0,boss:!!boss,ph:Math.random()*6,n:m.n,rare:items.some(i=>i.rare)})}
+function nearestCorpse(R){let b=null,bd=R||110;for(const c of corpses){if(c.lvl!==LV.id)continue;const d=Math.hypot(c.x-hero.x,c.y-hero.y);if(d<bd){bd=d;b=c}}return b}
+let lootC=null;
+function itemLine(it){if(it.k==='gold')return{ic:'<i class="cn"></i>',t:money(it.n)+' de oro'};if(it.k==='gear'){let nm='Equipo';try{nm=gearName(it.id)}catch(e){}return{ic:'🛡️',t:nm+(it.rare?' ⭐ RARO':'')}}const I=ITEM(it.id);return{ic:I.ic,t:it.n+'× '+I.n}}
+function renderLoot(){const p=$('#pLoot');if(!p||!lootC)return;
+  p.innerHTML='<h3 style="margin:0 0 6px">💀 '+lootC.n+'<span class="x" data-a="x" style="float:right;cursor:pointer">×</span></h3>'+
+   lootC.items.map((it,i)=>{const l=itemLine(it);return '<button class="btn" data-a="t'+i+'" style="display:flex;width:100%;gap:8px;align-items:center;justify-content:flex-start;margin:3px 0;padding:8px 10px;text-align:left'+(it.rare?';border-color:#ffd24a;box-shadow:0 0 8px #ffd24a88':'')+'"><span style="font-size:18px">'+l.ic+'</span><span>'+l.t+'</span></button>'}).join('')+
+   '<button class="btn" data-a="all" style="width:100%;margin-top:6px;padding:9px;border-color:#8ff0a8">✋ Tomar todo</button>'}
+function takeLoot(i){if(!lootC)return;const it=lootC.items[i];if(!it)return;collectPickup({kind:it.k,id:it.id,n:it.n});if(it.rare)toast('⭐ ¡Drop raro! '+itemLine(it).t,4000);lootC.items.splice(i,1);if(!lootC.items.length){corpses.splice(corpses.indexOf(lootC),1);lootC=null;showPanel('#pLoot',false)}else renderLoot()}
+function openLoot(c){lootC=c;if(!$('#pLoot')){const p=document.createElement('div');p.id='pLoot';p.className='panel card';p.style.cssText='position:fixed;left:50%;top:auto;right:auto;bottom:170px;transform:translateX(-50%);width:min(280px,86vw);height:auto;min-height:0;max-height:46vh;overflow:auto;z-index:30;display:none';
+    p.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x'){showPanel('#pLoot',false);lootC=null}else if(k==='all'){while(lootC&&lootC.items.length)takeLoot(0)}else takeLoot(+k.slice(1))});document.body.appendChild(p)}
+  renderLoot();showPanel('#pLoot',true)}
+function lootNearest(){const c=nearestCorpse(120);if(!c)return false;if($('#pLoot')&&$('#pLoot').style.display==='block'&&lootC===c){while(lootC&&lootC.items.length)takeLoot(0)}else openLoot(c);return true}
 const ALLSLOTS=['head','chest','legs','boots','weapon','shield','ring','amulet'];
 function giveGear(id,quiet){
   const g=gearOpt(id);
@@ -367,6 +387,8 @@ function collectPickup(p){
   else if(p.kind==='mat'||p.kind==='pot'){addItem(p.id,p.n);floaters.push({x:hero.x+rnd(-10,10),y:hero.y-70,t:0,txt:'+'+p.n+' '+ITEM(p.id).ic+' '+ITEM(p.id).n,c:'#cfe8ff'})}
   else if(p.kind==='gear')giveGear(p.id)}
 function pickupTick(dt){
+  for(let i=corpses.length-1;i>=0;i--){const c=corpses[i];c.t+=dt;if(c.t>(c.boss?420:150)){if(lootC===c){lootC=null;showPanel('#pLoot',false)}corpses.splice(i,1)}}
+  if(lootC&&(lootC.lvl!==LV.id||Math.hypot(lootC.x-hero.x,lootC.y-hero.y)>200)){lootC=null;showPanel('#pLoot',false)}
   for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];if(p.lvl!==LV.id)continue;p.t+=dt;
     if(p.t>150){pickups.splice(i,1);continue}
     const dx=hero.x-p.x,dy=hero.y-p.y,d=Math.hypot(dx,dy);
@@ -495,6 +517,10 @@ function loadGame(){
 const PK_COL={gold:'255,217,138',mat:'160,210,255',pot:'255,140,160',gear:'200,150,255'};
 function drawPickups(c,L,vx0,vx1,vy0,vy1,T){
   c.textAlign='center';c.textBaseline='alphabetic';
+  for(const k of corpses){if(k.lvl!==L.id||k.x<vx0-60||k.x>vx1+60||k.y<vy0-80||k.y>vy1+60)continue;
+    const e=heightAt(L,k.x,k.y)*ELEV,s=k.boss?1.7:1,fade=k.t>(k.boss?380:120)?.5+.5*Math.sin(T*10):1;c.save();c.translate(k.x,k.y-e);c.globalAlpha=fade;shadowE(c,0,3,15*s,6*s,.35);
+    c.fillStyle='#3a2f2a';c.beginPath();c.ellipse(0,-4*s,13*s,6*s,0,0,7);c.fill();c.fillStyle='#e8e2d2';c.fillRect(-5*s,-9*s,10*s,4*s);c.beginPath();c.arc(0,-12*s,5*s,0,7);c.fill();c.fillStyle='#222';c.fillRect(-3*s,-13*s,2*s,2*s);c.fillRect(1*s,-13*s,2*s,2*s);
+    c.globalAlpha=(.3+.25*Math.sin(T*4+k.ph))*fade;c.fillStyle=k.rare?'rgb(255,214,90)':k.boss?'rgb(255,190,110)':'rgb(160,230,255)';c.beginPath();c.arc(0,-8*s,(k.boss?22:15),0,7);c.fill();c.restore()}
   for(const p of pickups){if(p.lvl!==L.id||p.x<vx0-40||p.x>vx1+40||p.y<vy0-60||p.y>vy1+60)continue;
     const e=heightAt(L,p.x,p.y)*ELEV,bb=Math.sin(T*4+p.ph)*3,ic=p.kind==='gold'?'':p.kind==='gear'?'🛡️':ITEM(p.id).ic;
     c.save();c.translate(p.x,p.y-e);shadowE(c,0,2,9,3.5,.3);
@@ -638,7 +664,7 @@ function initRpgUI(){
   $('#bInv').onclick=()=>{renderInv();showPanel('#pInv')};$('#bQu').onclick=()=>{renderQuests();showPanel('#pQu')};
   $('#bPh').addEventListener('pointerdown',e=>{e.preventDefault();usePotion('hp')});$('#bPm').addEventListener('pointerdown',e=>{e.preventDefault();usePotion('mp')});
   const bm=$('#bigmap');bm.style.cursor='crosshair';bm.addEventListener('click',mapClickWalk);
-  $('#talk').addEventListener('pointerdown',e=>{e.preventDefault();const n=nearestNpc(140);if(n)openNpc(n)})}
+  $('#talk').addEventListener('pointerdown',e=>{e.preventDefault();if($('#talk').dataset.loot){lootNearest();return}const n=nearestNpc(140);if(n)openNpc(n)})}
 
 /* ---------- HUD: experiencia, oro, pociones, calavera, loot bag, misiones, botón Hablar ---------- */
 const ARROWS=['→','↘','↓','↙','←','↖','↑','↗'];
@@ -665,7 +691,9 @@ function rpgHud(){
     el.innerHTML=act.slice(0,3).map(q=>{const st=hero.q[q.id],ok2=qComplete(q);return '<div style="margin:2px 0'+(ok2?';color:#8ff0a8':'')+'">📜 <b>'+q.n+'</b>'+(ok2?' ✔ entrega a '+q.g.split(' · ')[0]:'<br><span style="opacity:.8">'+q.o.map((o,i)=>(o.t==='link'?'Conecta Google (botón ☁)':o.t==='kill'?MOBS[o.id].n+' '+qObjCount(q,st,i)+'/'+o.n:MATS[o.id].n+' '+qObjCount(q,st,i)+'/'+o.n)).join(', ')+'</span>')+'</div>'}).join('')}
   /* botón Hablar */
   const nn=nearestNpc(130),tk=$('#talk');
-  if(nn&&NPC_INFO[nn.n]){tk.style.display='flex';tk.textContent='💬 Hablar con '+nn.n.split(' · ')[0]+(IS_TOUCH?'':' (E)')}else tk.style.display='none';
+  const cp=nearestCorpse(110);
+  if(cp&&!(nn&&NPC_INFO[nn.n])){tk.style.display='flex';tk.dataset.loot=1;tk.textContent='💀 Lootear '+cp.n+' ('+cp.items.length+')'+(IS_TOUCH?'':' (E)')}
+  else if(nn&&NPC_INFO[nn.n]){tk.dataset.loot='';tk.style.display='flex';tk.textContent='💬 Hablar con '+nn.n.split(' · ')[0]+(IS_TOUCH?'':' (E)')}else{tk.dataset.loot='';tk.style.display='none'}
   if($('#pNpc').style.display==='block'&&(!npcUI||Math.hypot(npcUI.n.x-hero.x,npcUI.n.y-hero.y)>260))showPanel('#pNpc',false);
   if($('#pMap').style.display==='block')drawBigMap();
   if(invDirty){if($('#pInv').style.display==='block')renderInv();if($('#pNpc').style.display==='block')renderNpc();if($('#pQu').style.display==='block')renderQuests();invDirty=false}}
