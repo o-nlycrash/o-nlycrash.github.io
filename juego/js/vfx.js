@@ -27,8 +27,8 @@ function shock(x,y,r,c,o){o=o||{};add({k:'shock',x,y,r,c,dur:o.dur||.5,cr:o.cr!=
 function rune(x,y,r,c,dur){add({k:'rune',x,y,r,c,dur:dur||.7})}
 function pillar(x,y,c,h,w){add({k:'pillar',x,y,c,h:h||190,w:w||34,dur:.5})}
 /* arco tensándose y orbe de hechizo juntándose (se ven mientras el personaje apunta; rel = segundos hasta soltar) */
-function bowdraw(x,y,ang,rel){add({k:'bowdraw',x,y,ang,rel,dur:rel+.16})}
-function castorb(x,y,ang,rel,c){add({k:'castorb',x,y,ang,rel,c,dur:rel+.1})}
+function bowdraw(x,y,ang,rel){add({k:'bowdraw',x,y,ang,rel,fh:1,dur:rel+.16})}
+function castorb(x,y,ang,rel,c){add({k:'castorb',x,y,ang,rel,c,fh:1,dur:rel+.1})}
 function proj(x1,y1,x2,y2,c,o){o=o||{};const d=Math.hypot(x2-x1,y2-y1)||1;add({k:'proj',x:x1,y:y1,x2,y2,c,arrow:!!o.arrow,dur:clamp(d/1500,.1,.4),tr:[],pw:o.w||1,after:o.after})}
 /* ---------- cuadros de ataque propios (hojas de Flow, 4 cuadros en tira) ---------- */
 const SPR={};function sprImg(k){let i=SPR[k];if(!i){i=SPR[k]=new Image();i.src='img/fx/'+k+'.webp'+(window.BUILD?'?v='+window.BUILD:'')}return i}
@@ -105,7 +105,7 @@ function drawAir(ctx,T0){
       const g=ctx.createLinearGradient(0,Y-e.h,0,Y);g.addColorStop(0,rg(e.c,0));g.addColorStop(.7,rg(e.c,.5*a));g.addColorStop(1,rg('#ffffff',.8*a));ctx.fillStyle=g;
       ctx.beginPath();ctx.moveTo(e.x-w*.5,Y);ctx.lineTo(e.x-w*.3,Y-e.h);ctx.lineTo(e.x+w*.3,Y-e.h);ctx.lineTo(e.x+w*.5,Y);ctx.closePath();ctx.fill();
       ctx.fillStyle=rg('#ffffff',.5*a);ctx.beginPath();ctx.ellipse(e.x,Y,w*.9,w*.4,0,0,7);ctx.fill();ctx.restore()}
-    else if(e.k==='bowdraw'){const u=Math.cos(e.ang),w=Math.sin(e.ang),px=-w,py=u,cx=e.x+u*20,cy=e.y-36+w*10,rel=e.t>=e.rel,pull=rel?0:Math.min(1,e.t/(e.rel*.9)),fade=e.t>e.dur-.06?Math.max(0,(e.dur-e.t)/.06):1;
+    else if(e.k==='bowdraw'){const u=Math.cos(e.ang),w=Math.sin(e.ang),px=-w,py=u,fx0=(typeof hero!=='undefined'&&e.fh)?hero.x:e.x,fy0=(typeof hero!=='undefined'&&e.fh)?hero.y:e.y,cx=fx0+u*20,cy=fy0-36+w*10,rel=e.t>=e.rel,pull=rel?0:Math.min(1,e.t/(e.rel*.9)),fade=e.t>e.dur-.06?Math.max(0,(e.dur-e.t)/.06):1;
       ctx.save();ctx.globalAlpha=fade;ctx.lineCap='round';
       const ax=cx+px*27,ay=cy+py*27,bx=cx-px*27,by=cy-py*27,bu=9+pull*4,qx=cx+u*bu*2,qy=cy+w*bu*2;
       ctx.strokeStyle='#3a2410';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo(qx,qy,bx,by);ctx.stroke();
@@ -117,7 +117,7 @@ function drawAir(ctx,T0){
         ctx.strokeStyle='#d84a4a';ctx.lineWidth=2;for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(nx+u*3,ny+w*3);ctx.lineTo(nx-u*3+px*3.5*s,ny-w*3+py*3.5*s);ctx.stroke()}}
       else{const q=(e.t-e.rel)/.16,off=Math.sin(q*50)*(1-q)*5;ctx.moveTo(ax,ay);ctx.lineTo(cx+u*off,cy+w*off);ctx.lineTo(bx,by);ctx.stroke()}
       ctx.restore()}
-    else if(e.k==='castorb'){if(e.t>=e.rel)return;const u=Math.cos(e.ang),w=Math.sin(e.ang),k=e.t/e.rel,cx=e.x+u*26,cy=e.y-42+w*12,r=3+k*9;
+    else if(e.k==='castorb'){if(e.t>=e.rel)return;const u=Math.cos(e.ang),w=Math.sin(e.ang),k=e.t/e.rel,fx0=(typeof hero!=='undefined'&&e.fh)?hero.x:e.x,fy0=(typeof hero!=='undefined'&&e.fh)?hero.y:e.y,cx=fx0+u*26,cy=fy0-42+w*12,r=3+k*9;
       ctx.save();ctx.globalCompositeOperation='lighter';
       const gr=ctx.createRadialGradient(cx,cy,0,cx,cy,r*2.2);gr.addColorStop(0,rg(lite(e.c,.7),.95));gr.addColorStop(.4,rg(e.c,.6));gr.addColorStop(1,rg(e.c,0));ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,r*2.2,0,7);ctx.fill();
       ctx.strokeStyle=rg(e.c,.7);ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(cx,cy,r*1.7,r*.8,e.t*6,0,7);ctx.stroke();
