@@ -328,8 +328,10 @@ function turnTo(x,y){const dx=x-hero.x,dy=y-hero.y;hero.dir=Math.abs(dx)>Math.ab
 function pickTarget(r){const t=hero.target;if(t&&wild.includes(t)&&t.lvl===LV.id&&Math.hypot(t.x-hero.x,t.y-hero.y)<r+60&&sight(hero.x,hero.y,t.x,t.y))return t;
   let best=null,bd=r;foes().forEach(b=>{const d=Math.hypot(b.x-hero.x,b.y-hero.y);if(d<bd&&sight(hero.x,hero.y,b.x,b.y)){bd=d;best=b}});return best}
 /* efecto por tipo de arma: r=alcance, cd=velocidad (menor=mas rapido), d=dano, a=area del golpe final */
-const WMOD={sword:{r:1,cd:1,d:1,a:1},dagger:{r:.85,cd:.72,d:.8,a:.8},hammer:{r:1,cd:1.35,d:1.6,a:1.25},axe:{r:1,cd:1.2,d:1.45,a:1.1},claw:{r:.95,cd:.82,d:.92,a:.9},bow:{r:1.9,cd:1.1,d:1.05,a:.7,rg:1},staff:{r:1.7,cd:1.15,d:1.2,a:1,rg:1},scythe:{r:1.15,cd:1.1,d:1.15,a:1.3}};
+const WMOD={sword:{r:1,cd:1,d:1,a:1},dagger:{r:.85,cd:.72,d:.8,a:.8},hammer:{r:1,cd:1.35,d:1.6,a:1.25},axe:{r:1,cd:1.2,d:1.45,a:1.1},claw:{r:.95,cd:.82,d:.92,a:.9},bow:{r:1.4,cd:1.1,d:1.05,a:.7,rg:1},staff:{r:1.3,cd:1.15,d:1.2,a:1,rg:1},scythe:{r:1.15,cd:1.1,d:1.15,a:1.3}};
 const wMod=()=>WMOD[wType(hero.race)]||WMOD.sword;
+/* alcance real de cada ataque (px): ligero y pesado; el círculo de rango usa esto */
+function atkReach(heavy){const W=wMod(),ty=wType(hero.race);if(W.rg)return heavy?(ty==='bow'?300:270):170*W.r;return heavy?125*W.a:170*W.r}
 const ATK={sword:['slashA','slashB','smash'],dagger:['stab','stab','thrust'],hammer:['smash','smash','smash'],axe:['chop','chop','smash'],claw:['claw','claw','claw'],bow:['bowshot','bowshot','bowshot'],staff:['staffcast','staffcast','staffcast'],scythe:['sweep','sweep','smash']};
 /* efecto visual propio de cada arma cuerpo a cuerpo */
 function meleeFx(ty,a,combo,last){const x=hero.x,y=hero.y,dx=Math.cos(a),dy=Math.sin(a),later=(f,ms)=>setTimeout(()=>{try{f()}catch(e){}},ms);
@@ -341,11 +343,12 @@ function meleeFx(ty,a,combo,last){const x=hero.x,y=hero.y,dx=Math.cos(a),dy=Math
   else VFX.slash(x,y,a,last?'#ffe8b0':'#ffffff',{v:combo,r:last?84:60,w:last?1.5:1})}
 /* disparo a distancia: sale a mitad de la animación (al soltar la cuerda / lanzar el hechizo) y el daño llega cuando el proyectil llega */
 function fireRanged(ty,t,ang,last,W){const bow=ty==='bow',col=bow?'#e8dcb0':'#b48aff',d=bow?.27:.26;
-  setTimeout(()=>{if(hero.hp<=0)return;const a=t&&wild.includes(t)?Math.atan2(t.y-hero.y,t.x-hero.x):ang,L=t&&wild.includes(t)?Math.hypot(t.x-hero.x,t.y-hero.y):340,x0=hero.x+Math.cos(a)*24,y0=hero.y+Math.sin(a)*24;
+  {const aim=t&&wild.includes(t)?Math.atan2(t.y-hero.y,t.x-hero.x):ang;if(bow)VFX.bowdraw(hero.x,hero.y,aim,d);else VFX.castorb(hero.x,hero.y,aim,d,col)}
+  setTimeout(()=>{if(hero.hp<=0)return;const a=t&&wild.includes(t)?Math.atan2(t.y-hero.y,t.x-hero.x):ang,L=t&&wild.includes(t)?Math.hypot(t.x-hero.x,t.y-hero.y):170*W.r,x0=hero.x+Math.cos(a)*24,y0=hero.y+Math.sin(a)*24;
     const go=(off)=>{const aa=a+off,tx=hero.x+Math.cos(aa)*L,ty2=hero.y+Math.sin(aa)*L;
       VFX.proj(x0,y0-30,tx,ty2-30,col,{arrow:bow,w:last?1.6:1.15,after:()=>{if(off)return;if(t&&wild.includes(t)){hit(t,last?1.5*W.d:1*W.d,last?120:30);VFX.burst(t.x,t.y-30,col,.6)}}})};
     go(0);if(last&&bow){go(.12);go(-.12)}
-    VFX.burst(x0,y0-30,col,.5);if(!bow)VFX.shock(x0,y0,40,col,{cr:0})},d*1000)}
+    VFX.burst(x0,y0-30,col,bow?.12:.35);if(!bow)VFX.shock(x0,y0,40,col,{cr:0})},d*1000)}
 function lightAttack(){if(hero.mount)hero.mount=null;if(hero.cdA>0||hero.stun>0||hero.blocking||cap||hero.dodgeT>0)return false;
   const W=wMod(),ty=wType(hero.race),seq=ATK[ty]||ATK.sword,t=pickTarget(170*W.r);
   if(!t){hero.swing=.22;hero.cdA=.3*W.cd;const a=faceAngle();ANIM.play(seq[0],{d:W.rg?undefined:.3,ang:a});if(W.rg)fireRanged(ty,null,a,false,W);else meleeFx(ty,a,hero.combo,false);return false}
@@ -357,12 +360,13 @@ function lightAttack(){if(hero.mount)hero.mount=null;if(hero.cdA>0||hero.stun>0|
   if(Math.hypot(t.x-hero.x,t.y-hero.y)>110){const a=ang;const nx=hero.x+Math.cos(a)*26,ny=hero.y+Math.sin(a)*26;if(!blocked(LV,nx,ny,hero.h)){hero.x=nx;hero.y=ny}}
   if(last)foes().forEach(b=>{if(Math.hypot(b.x-hero.x,b.y-hero.y)<120*W.a)hit(b,1.35*W.d,140)});else{hit(t,1*W.d,60*Math.min(1.4,W.d));if(ty==='scythe')foes().forEach(b=>{if(b!==t&&Math.hypot(b.x-hero.x,b.y-hero.y)<115){let da=Math.atan2(b.y-hero.y,b.x-hero.x)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<1.2)hit(b,.7*W.d,80)}})}return true}
 function heavyAttack(){if(hero.mount)hero.mount=null;if(hero.cdA>0||hero.stun>0||hero.st<25||cap)return false;const W=wMod(),t=pickTarget(200*Math.min(1.6,W.r));hero.st-=25;hero.cdA=.9*W.cd;hero.swing=.35;
-  if(W.rg){const ty=wType(hero.race),bow=ty==='bow',tt=pickTarget(380),a=tt?Math.atan2(tt.y-hero.y,tt.x-hero.x):faceAngle(),col=bow?'#e8dcb0':'#b48aff';if(tt){turnTo(tt.x,tt.y);hero.target=tt}
+  if(W.rg){const ty=wType(hero.race),bow=ty==='bow',HRG=atkReach(true),tt=pickTarget(HRG),a=tt?Math.atan2(tt.y-hero.y,tt.x-hero.x):faceAngle(),col=bow?'#e8dcb0':'#b48aff';if(tt){turnTo(tt.x,tt.y);hero.target=tt}
     ANIM.play(bow?'bowshot':'staffcast',{ang:a,d:.6,c:col});
+    if(bow)VFX.bowdraw(hero.x,hero.y,a,.28);else VFX.castorb(hero.x,hero.y,a,.28,col);
     setTimeout(()=>{if(hero.hp<=0)return;const x0=hero.x+Math.cos(a)*24,y0=hero.y+Math.sin(a)*24;
-      if(bow){for(let k=-2;k<=2;k++){const aa=a+k*.16;VFX.proj(x0,y0-30,hero.x+Math.cos(aa)*360,hero.y+Math.sin(aa)*360-30,col,{arrow:true,w:1.3})}
-        foes().forEach(b=>{const d=Math.hypot(b.x-hero.x,b.y-hero.y);if(d<380){let da=Math.atan2(b.y-hero.y,b.x-hero.x)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<.45)hit(b,2*W.d,200)}})}
-      else{const tx=tt&&wild.includes(tt)?tt.x:hero.x+Math.cos(a)*260,ty2=tt&&wild.includes(tt)?tt.y:hero.y+Math.sin(a)*260;
+      if(bow){for(let k=-2;k<=2;k++){const aa=a+k*.16;VFX.proj(x0,y0-30,hero.x+Math.cos(aa)*HRG,hero.y+Math.sin(aa)*HRG-30,col,{arrow:true,w:1.3})}
+        foes().forEach(b=>{const d=Math.hypot(b.x-hero.x,b.y-hero.y);if(d<HRG){let da=Math.atan2(b.y-hero.y,b.x-hero.x)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<.45)hit(b,2*W.d,200)}})}
+      else{const tx=tt&&wild.includes(tt)?tt.x:hero.x+Math.cos(a)*HRG*.85,ty2=tt&&wild.includes(tt)?tt.y:hero.y+Math.sin(a)*HRG*.85;
         VFX.proj(x0,y0-30,tx,ty2-30,col,{w:2.2,after:()=>{VFX.shock(tx,ty2,150,col);VFX.shake(3.5,.15);rings.push({x:tx,y:ty2,r:8,mr:130,t:0,c:col,w:5});foes().forEach(b=>{if(Math.hypot(b.x-tx,b.y-ty2)<130)hit(b,2.3*W.d,300)})}})}},280);return true}
   if(t){turnTo(t.x,t.y);hero.target=t}ANIM.play('heavy',{ang:t?Math.atan2(t.y-hero.y,t.x-hero.x):undefined,c:'#ffd0a0'});VFX.slash(hero.x,hero.y,t?Math.atan2(t.y-hero.y,t.x-hero.x):faceAngle(),'#ffd0a0',{v:2,r:92,w:1.7});VFX.shock(hero.x,hero.y,125,'#ffd0a0');VFX.shake(4.5,.18);rings.push({x:hero.x,y:hero.y,r:8,mr:110,t:0,c:'#ffd0a0',w:5});foes().forEach(b=>{if(Math.hypot(b.x-hero.x,b.y-hero.y)<125*W.a)hit(b,2.3*W.d,340)});return true}
 function dodge(){if(hero.dodgeT>0||hero.stun>0)return;hero.dodgeT=.3;hero.inv=.34;
@@ -555,6 +559,7 @@ function update(dt){
   // timers
   ANIM.tick();hero.cdA-=dt;hero.comboT-=dt;hero.inv-=dt;hero.stun-=dt;hero.hurt-=dt;hero.trapCd-=dt;hero.lockT-=dt;hero.dodgeT-=dt;tickFx(dt);hero.clock+=dt;hero.potCd-=dt;stamTick(dt);
   if(hero.charging)hero.charge=Math.min(1,(performance.now()-(atkKey||atkDown))/550);else hero.charge=0;
+  if(hero.charging){hero.rng={r:atkReach(hero.charge>=1),h:hero.charge>=1,a:1}}else if(hero.rng){hero.rng.a-=dt*3.2;if(hero.rng.a<=0)hero.rng=null}
   hero.mp=Math.min(hero.mmp,hero.mp+dt*manaRegen());hero.st=Math.min(100,hero.st+(hero.blocking?-9:(hero.dodgeT>0?0:24))*dt);if(hero.blocking&&hero.st<=0){hero.blocking=false;hero.stun=.7}
   if(hero.mount&&LV.under)hero.mount=null;
   hero.combatT=Math.max(0,hero.combatT-dt);if(T0-hero.lastHit<10)hero.combatT=Math.max(hero.combatT,10-(T0-hero.lastHit));
@@ -781,6 +786,7 @@ function render(){
   if(clickTo&&hero.scheme==='pc'){const tt=(performance.now()%700)/700,tgp=path.length?path[path.length-1]:clickTo;ctx.save();ctx.strokeStyle='rgba(255,230,140,'+(1-tt*.6)+')';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(tgp[0],tgp[1]-heightAt(L,tgp[0],tgp[1])*ELEV,20-tt*8,8-tt*3,0,0,7);ctx.stroke();ctx.restore()}
   foes().forEach(b=>{if(b.tele){const k=b.tele.t/b.tele.dur,e=heightAt(L,b.tele.x,b.tele.y)*ELEV;ctx.fillStyle='rgba(255,60,50,'+(.12+.25*k)+')';ctx.strokeStyle='rgba(255,90,70,.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(b.tele.x,b.tele.y-e,b.tele.r,b.tele.r*.55,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,60,50,.4)';ctx.beginPath();ctx.ellipse(b.tele.x,b.tele.y-e,b.tele.r*k,b.tele.r*k*.55,0,0,7);ctx.fill()}});
   rings.forEach(r=>{const k=r.t/.4,rr=r.r+(r.mr-r.r)*k;ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle=r.c;ctx.lineWidth=r.w;ctx.beginPath();ctx.ellipse(r.x,r.y-heightAt(L,r.x,r.y)*ELEV,rr,rr*.55,0,0,7);ctx.stroke();ctx.restore()});
+  if(hero.rng){const q=hero.rng,e=heightAt(L,hero.x,hero.y)*ELEV;ctx.save();ctx.globalAlpha=Math.max(0,q.a)*(q.h?.46:.32);ctx.strokeStyle=q.h?'#ffd27a':'#ffffff';ctx.fillStyle=q.h?'#ffd27a':'#ffffff';ctx.lineWidth=2;ctx.setLineDash([12,10]);ctx.beginPath();ctx.ellipse(hero.x,hero.y-e,q.r,q.r*.55,0,0,7);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha*=.1;ctx.fill();ctx.restore()}
   VFX.drawGround(ctx);
   drawPickups(ctx,L,vx0,vx1,vy0,vy1,T0);
   // entidades
