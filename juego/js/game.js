@@ -699,9 +699,14 @@ function drawMount(id,x,y,dir,phase,mv){const M=MOUNTS[id],st=M&&mobStrip(M.mob)
   shadowE(ctx,x,y+1,34*s*1.4,10*s*1.2,.3);ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   if(dir==='w'||so.m){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(st.im,fr*132,0,132,160,-w/2,y-bob-h,w,h)}else ctx.drawImage(st.im,fr*132,0,132,160,x-w/2,y-bob-h,w,h);ctx.restore()}
 /* animación real (cuadros dibujados) de monstruos: a/mobanim/<id>.webp = 6 columnas x 2 filas (arriba caminar, abajo ataque), mirando a la derecha */
-const MANIM={lobo_nieve:{cw:88,ch:112,k:.9},lobo_ventisca:{cw:88,ch:112,k:.98}};
+const MANIM={};
+/*MANIM-START*/
+MANIM.lobo_nieve={cw:88,ch:112,k:.86};MANIM.lobo_ventisca={cw:88,ch:112,k:1.08};
+MANIM.rata_gigante={cw:59,ch:37,k:1};MANIM.cocodrilo={cw:112,ch:92,k:1};MANIM.oso_polar={cw:106,ch:103,k:1};MANIM.ahogado={cw:93,ch:87,k:1};MANIM.duende_hielo={cw:75,ch:67,k:1};MANIM.trasgo={cw:94,ch:89,k:1};
+MANIM.arana_bosque={cw:75,ch:56,k:1};MANIM.ghoul={cw:102,ch:101,k:1};MANIM.bruja_cienaga={cw:94,ch:91,k:1};MANIM.cangrejo={cw:69,ch:56,k:1};MANIM.pirata_muerto={cw:108,ch:100,k:1};MANIM.yeti={cw:122,ch:127,k:1};MANIM.golem_hielo={cw:128,ch:119,k:1};MANIM.gargola={cw:89,ch:84,k:1};MANIM.troll={cw:122,ch:125,k:1};MANIM.cria_arana={cw:41,ch:31,k:1};MANIM.arana_tejedora={cw:86,ch:64,k:1};
+/*MANIM-END*/
 const MANIMG={};function manimImg(id){let i=MANIMG[id];if(!i){i=new Image();i.src='a/mobanim/'+id+'.webp?v='+(window.BUILD||'');MANIMG[id]=i}return i.complete&&i.naturalWidth>0?i:null}
-Object.keys(MANIM).forEach(manimImg);
+
 const flashM=document.createElement('canvas');flashM.width=160;flashM.height=160;
 function manimFrame(b,MA){const A=b.an;
   if(A&&A.k==='strike'){const u=Math.min(.999,Math.max(0,(T0-A.t0)/A.d));return{r:1,c:Math.floor(u*6)}}
@@ -710,7 +715,7 @@ function manimFrame(b,MA){const A=b.an;
   if(b.mv)return{r:0,c:Math.floor((b.ph||0)*1.6)%6};
   return{r:0,c:Math.floor(T0*2.2+(b.bob||0))%6===0?1:0}}
 function drawMobAnim(b,m,MA,im,P,alp){
-  const s=MA.k*(m.sc||1),w=MA.cw*s,h=MA.ch*s;
+  const s=MA.k,w=MA.cw*s,h=MA.ch*s;
   if(b.dir==='e')b.fx=1;else if(b.dir==='w')b.fx=-1;else if(!b.fx)b.fx=hero.x>=b.x?1:-1;
   if(b.an&&b.an.k==='strike'&&Math.abs(b.an.ax)>.3)b.fx=b.an.ax>0?1:-1;
   const fr=manimFrame(b,MA),sx=fr.c*MA.cw,sy=fr.r*MA.ch,flp=b.fx<0,bob=b.mv?Math.abs(Math.sin(b.ph*Math.PI))*1.5:0;
