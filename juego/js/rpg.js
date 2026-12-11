@@ -433,7 +433,7 @@ function onDeath(){
   if(hero.soul>0&&hero.skull!=='red'){hero.soul--;hero.hp=hero.mhp;hero.mp=Math.max(hero.mp,hero.mmp*.5);hero.ult=0;hero.target=null;invDirty=true;
     toast('🪬 ¡El Amuleto del Alma te protegió! No perdiste nada (XP, oro, mochila ni equipo). Se consumió'+(hero.soul?' · te quedan '+hero.soul:'')+'.',6000);
     respawnAt();saveGame();return}
-  const red=hero.skull==='red',bag={lvl:LV.id,x:hero.x,y:hero.y,gold:0,items:{},gear:[],until:hero.clock+BAG_SECS,place:LV.name||LV.id};
+  const red=hero.skull==='red',bag={lvl:LV.id,x:hero.x,y:hero.y,gold:0,items:{},gear:[],until:hero.clock+BAG_SECS,place:LV.name||LV.id,armed:false};
   bag.gold=Math.floor(hero.gold*(red?1:rnd(.30,.50)));hero.gold-=bag.gold;
   Object.keys(hero.items).forEach(k=>{if(hero.items[k]>0)bag.items[k]=hero.items[k]});hero.items={};
   if(red)ALLSLOTS.forEach(s=>{const o=hero.eq[s],id=s+':'+o;if(o>0&&!STARTER(id)){bag.gear.push(id);hero.own.delete(id);hero.eq[s]=(s==='weapon'||s==='ring')?1:0}});
@@ -450,7 +450,7 @@ function recoverBag(b){
 function bagTick(){
   for(let i=hero.bags.length-1;i>=0;i--){const b=hero.bags[i];
     if(hero.clock>=b.until){hero.bags.splice(i,1);toast('💼 Tu loot bag de '+b.place+' se perdió para siempre…',3500);continue}
-    if(b.lvl===LV.id&&hero.hp>0&&Math.hypot(b.x-hero.x,b.y-hero.y)<46){recoverBag(b);hero.bags.splice(i,1)}}}
+    if(b.lvl===LV.id&&hero.hp>0){const d=Math.hypot(b.x-hero.x,b.y-hero.y);if(b.armed===false&&d>140)b.armed=true;if(b.armed!==false&&d<46){recoverBag(b);hero.bags.splice(i,1)}}}}
 
 /* ---------- PvP: calaveras ---------- */
 const SKULL_WHITE=600,SKULL_RED=86400,PVP_LV=15;
