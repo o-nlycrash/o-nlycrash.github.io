@@ -322,13 +322,15 @@ function genCity(){
   scatter(16,[T.TUNDRA,T.SNOW],tree,90,[44,23,61,36],(px,py)=>Math.hypot(px-42*TS,py-26.5*TS)<360);
   scatter(70,[T.TUNDRA,T.SNOW,T.DIRT],tree,100,[52,42,82,60],(px,py)=>(py/TS<46&&px/TS<62));
   // árboles muertos en pantano / tierras quemadas
-  scatter(40,[T.SWAMP],(px,py)=>({k:'deadtree',x:px,y:py,s:.9+R()*.4,v:R()*3|0,hw:50,up:130,dn:10}),88,[6,63,42,73]);
+  scatter(40,[T.SWAMP],(px,py)=>({k:'deadtree',sw:1,x:px,y:py,s:.9+R()*.4,v:R()*3|0,hw:50,up:130,dn:10}),88,[6,63,42,73]);
   scatter(22,[T.ASH],(px,py)=>({k:'deadtree',x:px,y:py,s:.9+R()*.5,v:R()*3|0,burnt:1,hw:50,up:130,dn:10}),110,[68,55,102,74]);
   // rocas
-  scatter(60,[T.SNOW,T.TUNDRA,T.GRAVEL],(px,py,tx,ty)=>({k:'rock',x:px,y:py,s:.9+R()*1.2,v:R()*3|0,hw:50,up:80,dn:10,h:L.H(tx,ty)}),120,[2,2,104,76],(px,py)=>inCityOpen(px,py));
+  scatter(60,[T.SNOW,T.TUNDRA,T.GRAVEL],(px,py,tx,ty)=>({k:'rock',sn:1,x:px,y:py,s:.9+R()*1.2,v:R()*3|0,hw:50,up:80,dn:10,h:L.H(tx,ty)}),120,[2,2,104,76],(px,py)=>inCityOpen(px,py));
   scatter(30,[T.ASH],(px,py)=>({k:'rock',x:px,y:py,s:1+R()*1.2,v:R()*3|0,dark:1,hw:50,up:80,dn:10}),120,[68,55,102,74]);
   // cristales en la meseta
   scatter(16,[T.GRAVEL],(px,py,tx,ty)=>({k:'crystal',x:px,y:py,s:.8+R()*.8,c:['#7fd6ff','#c58bff','#7dffb0'][R()*3|0],hw:50,up:110,dn:10,h:L.H(tx,ty)}),130,[84,6,96,13]);
+  // arbustos con nieve (decoración)
+  scatter(70,[T.TUNDRA,T.SNOW],(px,py,tx,ty)=>({k:'bush',kind:'snow',x:px,y:py,s:.85+R()*.5,v:R()*3|0,hw:50,up:60,dn:10,h:L.H(tx,ty)}),90,[2,2,104,76],(px,py)=>inCityOpen(px,py));
   // luces ambientales de la lava y el portal
   for(let i=0;i<22;i++){const tx=70+R()*30|0,ty=57+R()*16|0;if(L.get(tx,ty)===T.LAVA)L.light(tx*TS+32,ty*TS+32,150,[255,110,40],.38,1)}
   L.light(90*TS+32,66*TS+32,260,[170,90,255],.55,1);
@@ -485,16 +487,20 @@ function genSurface(){
   scatter(230,[T.TUNDRA,T.SNOW],tree,64,[6,30,40,98],inTown);                         // Bosque Antiguo denso
   scatter(60,[T.TUNDRA,T.SNOW],tree,96,[6,4,134,130],(px,py)=>inTown(px,py)||(px/TS>70&&py/TS>96));
   scatter(26,[T.TUNDRA],tree,80,[160,72,172,84]);                                      // palmeras/árboles del oasis
-  scatter(70,[T.SWAMP],dead(0),84,[6,98,80,130]);
+  scatter(70,[T.SWAMP],(px,py)=>{const o=dead(0)(px,py);o.sw=1;return o},84,[6,98,80,130]);
   scatter(34,[T.SAND],dead(0),130,[134,60,178,96],inTown);
   scatter(38,[T.SAND,T.DIRT],dead(0),120,[76,100,136,130]);
   scatter(60,[T.GRAVEL,T.SAND],rock(0),104,[134,28,178,96],inTown);
-  scatter(40,[T.ICE,T.SNOW],rock(0),110,[8,4,98,30]);
+  scatter(40,[T.ICE,T.SNOW],(px,py,tx,ty)=>{const o=rock(0)(px,py,tx,ty);o.sn=1;return o},110,[8,4,98,30]);
   scatter(36,[T.GRAVEL],rock(0),110,[98,4,160,30]);
   scatter(40,[T.ASH],dead(1),104,[134,94,178,130]);
   scatter(40,[T.ASH],rock(1),110,[134,94,178,130]);
   scatter(24,[T.SAND,T.DIRT],rock(0),130,[76,100,136,130]);
   scatter(22,[T.ICE,T.SNOW],(px,py,tx,ty)=>({k:'crystal',x:px,y:py,s:.8+R()*.8,c:['#7fd6ff','#c58bff','#7dffb0'][R()*3|0],hw:50,up:110,dn:10,h:L.H(tx,ty)}),130,[10,6,96,30]);
+  // arbustos (decoración)
+  scatter(60,[T.TUNDRA,T.SNOW],(px,py,tx,ty)=>({k:'bush',kind:'snow',x:px,y:py,s:.85+R()*.5,v:R()*3|0,hw:50,up:60,dn:10,h:L.H(tx,ty)}),90,[6,30,40,98],inTown);
+  scatter(30,[T.SWAMP],(px,py,tx,ty)=>({k:'bush',kind:'swamp',x:px,y:py,s:.85+R()*.5,v:R()*3|0,hw:50,up:60,dn:10,h:L.H(tx,ty)}),90,[6,98,80,130]);
+  scatter(24,[T.SAND,T.DIRT],(px,py,tx,ty)=>({k:'bush',kind:'dry',x:px,y:py,s:.85+R()*.5,v:R()*3|0,hw:50,up:60,dn:10,h:L.H(tx,ty)}),120,[76,100,136,130]);
   // ---- bichos de las zonas nuevas ----
   const SP=(n,x0,y0,x1,y1,lo,hi)=>L.spawns.push({n,x0:x0*TS,y0:y0*TS,x1:x1*TS,y1:y1*TS,lv:[lo,hi]});
   /* bichos por zona: el nivel sale de la etiqueta de cada zona y la cantidad, de su tamaño */
@@ -665,6 +671,9 @@ function genIsla(){
   scatter(40,[T.SAND],(px,py,tx,ty)=>({k:'tree',jg:1,x:px,y:py,v:2+(R()*2|0),s:.8+R()*.4,hw:60,up:150,dn:10,h:L.H(tx,ty)}),150,[5,8,80,H-6],(px,py)=>inPort(px,py)&&Math.abs(px/TS-dx)<9);
   scatter(26,[T.CAVE],(px,py,tx,ty)=>({k:'rock',moss:1,x:px,y:py,s:.9+R()*1.1,v:R()*3|0,hw:50,up:80,dn:10,h:L.H(tx,ty)}),100,[25,6,59,15]);
   scatter(14,[T.SWAMP,T.GRASS],(px,py,tx,ty)=>({k:'rock',moss:1,x:px,y:py,s:.8+R()*.9,v:R()*3|0,hw:50,up:80,dn:10,h:L.H(tx,ty)}),150,[8,18,78,sy-6]);
+  // arbustos de selva (decoración)
+  scatter(110,[T.GRASS],(px,py,tx,ty)=>({k:'bush',kind:'green',x:px,y:py,s:.85+R()*.5,v:R()*3|0,hw:50,up:60,dn:10,h:L.H(tx,ty)}),60,[5,8,80,sy],inPort);
+  scatter(20,[T.SWAMP],(px,py,tx,ty)=>({k:'bush',kind:'swamp',x:px,y:py,s:.85+R()*.5,v:R()*3|0,hw:50,up:60,dn:10,h:L.H(tx,ty)}),90,[8,18,78,sy-6]);
   // ---- zonas (lo específico primero) ----
   const Z=(n,x0,y0,x1,y1,pvp,lv,ic)=>L.zones.push({n,x0,y0,x1,y1,pvp,lv,ic});
   Z('Puerto Esmeralda',dx-14,sy-8,dx+14,H,'safe','Zona segura','🛡');
