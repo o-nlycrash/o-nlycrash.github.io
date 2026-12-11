@@ -522,7 +522,7 @@ function update(dt){
       if(ax+ay>1){if(horiz){if(ay>ax*1.7)hero.dir=hero.vy>0?'s':'n';else hero.dir=hero.vx>0?'e':'w'}else{if(ax>ay*.75)hero.dir=hero.vx>0?'e':'w';else hero.dir=hero.vy>0?'s':'n'}}}
     hero.phase+=dt*(spd/190)*6.2}
   else{hero.phase=0;if(spd<18){hero.vx=0;hero.vy=0}}
-  skullBlock(px0,py0);hero.h=heightAt(LV,hero.x,hero.y);hero.vh+=(hero.h-hero.vh)*Math.min(1,dt*14);
+  skullBlock(px0,py0);hero.h=heightAt(LV,hero.x,hero.y);hero.vh+=(hero.h-hero.vh)*Math.min(1,dt*24);
   if(hero.swing>0)hero.swing-=dt;
   revealTick();pickupTick(dt);bagTick();skullTick(dt);_saveT+=dt;if(_saveT>6){_saveT=0;saveGame()}
   // escaleras / trampas
@@ -552,7 +552,10 @@ function update(dt){
   if(team.length){const p=team[0];p.x=p.x===undefined?hero.x-30:p.x;p.y=p.y===undefined?hero.y:p.y;const dx=hero.x-30-p.x,dy=hero.y+8-p.y,d=Math.hypot(dx,dy);if(d>400){p.x=hero.x-30;p.y=hero.y}else if(d>40){p.x+=dx*Math.min(1,dt*3);p.y+=dy*Math.min(1,dt*3)}p.b=(p.b||0)+dt*6}
   updateCap(dt);
   const S=SETS[hero.set];
-  if(Math.random()<.5&&(S.aura||hero.race==='demon'||hero.race==='undead')){const col=S.aura||(hero.race==='demon'?'#ff5a3a':'#7dffb0');parts.push({x:hero.x+rnd(-18,18),y:hero.y-hero.vh*ELEV-rnd(0,20),vx:rnd(-12,12),vy:-rnd(30,70),l:rnd(.6,1.2),c:col,s:rnd(2,4),g:-20,add:1})}
+  if(S.aura&&Math.random()<.5){parts.push({x:hero.x+rnd(-18,18),y:hero.y-hero.vh*ELEV-rnd(0,20),vx:rnd(-12,12),vy:-rnd(30,70),l:rnd(.6,1.2),c:S.aura,s:rnd(2,4),g:-20,add:1})}
+  /* aura natural de cada raza: motitas suaves alrededor de los pies (no tapan al personaje) */
+  if(Math.random()<Math.min(1,dt*24)){const RC={human:['#ffe08a','#fff3c4'],elf:['#9dffb0','#d6ffa8'],darkelf:['#b07cff','#7a5cff'],dwarf:['#ffb04a','#e8e0d0'],beast:['#d9a066','#ffd9a0'],orc:['#ff6a4a','#9be05a'],undead:['#7dffb0','#bfe8ff'],demon:['#ff5a3a','#ffb04a']}[hero.race];
+    if(RC){const a=Math.random()*6.283,rr=rnd(19,30);parts.push({x:hero.x+Math.cos(a)*rr,y:hero.y-2+Math.sin(a)*rr*.32,vx:-Math.sin(a)*14,vy:-rnd(16,38),l:rnd(.8,1.5),c:RC[Math.random()<.6?0:1],s:Math.random()<.3?3:2,g:-6,add:1,am:.7})}}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g||0)*dt;if(p.l<=0)parts.splice(i,1)}
   for(let i=floaters.length-1;i>=0;i--){floaters[i].t+=dt;if(floaters[i].t>1.2)floaters.splice(i,1)}
   for(let i=rings.length-1;i>=0;i--){const r=rings[i];r.t+=dt;if(r.t>.4)rings.splice(i,1)}
@@ -713,7 +716,7 @@ function render(){
   // techos
   L.buildings.forEach(b=>{if(b.img||b.noroof)return;const X=b.tx*TS,Y=b.ty*TS;if(X+b.w*TS>vx0-60&&X<vx1+60&&Y+b.h*TS>vy0-200&&Y<vy1+60)drawRoof(ctx,L,b)});
   // partículas
-  ctx.save();ctx.globalCompositeOperation='lighter';parts.filter(p=>p.add).forEach(p=>{ctx.globalAlpha=Math.max(0,Math.min(1,p.l*1.6));ctx.fillStyle=p.c;ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)});ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='lighter';parts.filter(p=>p.add).forEach(p=>{ctx.globalAlpha=Math.max(0,Math.min(p.am||1,p.l*1.6));ctx.fillStyle=p.c;ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)});ctx.restore();
   parts.filter(p=>!p.add).forEach(p=>{ctx.globalAlpha=Math.max(0,Math.min(1,p.l*2));ctx.fillStyle=p.c;ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)});ctx.globalAlpha=1;
   // luces
   renderLighting(ctx,L,cam,W,H,DPR,hero,T0);

@@ -49,7 +49,11 @@ const ONL=(function(){
     if(!zone)return;send(now);
     for(const p of peers.values()){if(p.at!==undefined&&p.mv){const a=Math.min(.35,(now-p.at)/1000);p.tx=p.bx+p.vx*a;p.ty=p.by+p.vy*a}const k=Math.min(1,dt*16);if(Math.hypot(p.tx-p.x,p.ty-p.y)>600){p.x=p.tx;p.y=p.ty}else{p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}
       const mv=Math.hypot(p.tx-p.x,p.ty-p.y)>3||p.mv;p.mvNow=mv;if(mv)p.ph+=dt*6.2;if(!known.has(p.id)){known.add(p.id);toast('👥 '+p.n+' está aquí',1600)}}}
-  const list=()=>{const now=performance.now();return [...peers.values()].filter(p=>p.exp?Date.now()<p.exp:now-p.seen<9000)};
+  const list=()=>{const now=performance.now(),W=Date.now(),best=new Map();
+    for(const p of peers.values()){if(!(p.exp?W<p.exp:(now-p.seen<9000&&(!p.t||W-p.t<45000))))continue;
+      /* mismo personaje (nombre+raza+apariencia) con dos uids (PC con Google + sesión vieja): dejar solo el más reciente */
+      const key=p.n+'|'+p.k+'|'+(p.lk||[]).join(','),o=best.get(key);if(!o||(p.t||0)>(o.t||0))best.set(key,p)}
+    return [...best.values()]};
   function draw(p){if(typeof COS!=='undefined'&&p.cs){COS.aura(p.x,p.y,p.cs[0]);COS.trail('p_'+(p.id||p.n),p.x,p.y,p.cs[2])}const R=RACES.find(r=>r.id===(p.k||'').split('_')[0])||RACES[0],look=p.lk?{skin:p.lk[0],hair:p.lk[1],top:p.lk[2],legs:p.lk[3],boots:p.lk[4]}:defLook();
     const eq={weapon:p.w,head:0,chest:0,legs:0,boots:0,shield:0,ring:0,amulet:0},P=ANIM.heroPose(p);
     if(P&&ANIM.drawHero(p.k,eq,p.dir,p.x,p.y,R.sc,1,P,look))return;
