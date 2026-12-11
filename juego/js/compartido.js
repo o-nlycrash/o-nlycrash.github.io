@@ -124,8 +124,8 @@ const SHM=(function(){
         floaters.push({x:b.x,y:b.y-60,t:0,txt:'-'+d,c:'#c8e8ff',sx:rnd(-14,14)});VFX.burst(b.x,b.y-30,'#c8e8ff',.5);ANIM.hurt(b,1);if(b.hp<=0){killMob(b)}}
       for(const e of s.dc||[]){if(!nseen('dc:'+p.id,e[4])||now-e[5]>10000)continue;mkDeath(e[0],e[1],e[2],e[3],p.id)}
       for(const e of s.tk||[]){if(!nseen('tk:'+p.id,e[2])||now-e[3]>4000)continue;const c=corpses.find(k=>k.cid===e[0]);
-        if(!c){continue}const okk=canLootBy(c,p.id)&&Math.hypot(p.x-c.x,p.y-c.y)<260;
-        if(!okk){gvL.push([p.id,e[1],'deny','',0,0,++gvSeq,now]);if(gvL.length>KEEP)gvL.shift();continue}
+        if(!c){continue}const okk=canLootBy(c,p.id)&&Math.hypot(p.x-c.x,p.y-c.y)<480;
+        if(!okk){gvL.push([p.id,e[1],canLootBy(c,p.id)?'far':'deny','',0,0,++gvSeq,now]);if(gvL.length>KEEP)gvL.shift();continue}
         const i=c.items.findIndex(x=>x.iid===e[1]);if(i<0)continue;const it=c.items.splice(i,1)[0];gvL.push([p.id,it.iid,it.k,it.id||'',it.n,it.rare|0,++gvSeq,now]);if(gvL.length>KEEP)gvL.shift();cpv++;
         if(!c.items.length){corpses.splice(corpses.indexOf(c),1);if(typeof lootC!=='undefined'&&lootC===c){showPanel('#pLoot',false)}}else if(typeof lootC!=='undefined'&&lootC===c)renderLoot()}}}
   function canLootBy(c,uid){return !c.prot||Date.now()>c.prot||!c.own||c.own===uid}
@@ -135,7 +135,7 @@ const SHM=(function(){
     for(const e of s.k||[]){if(!nseen('k:'+hostId,e[0]))continue;const g=wild.find(w=>w.gh&&w.id===e[1]);if(g){ANIM.die(g);const i=wild.indexOf(g);if(i>=0)wild.splice(i,1);ghosts.delete(g.id);if(hero.target===g)hero.target=null}
       if(e[6].includes(me())&&now-e[8]<20000){const m=MOBS[e[2]];if(m)rewardKill({lv:e[3],mob:e[2],x:e[4],y:e[5],id:e[1]},m,true,e[6])}}
     for(const e of s.gv||[]){if(e[0]!==me()||!nseen('gv:'+hostId,e[6])||now-e[7]>6000)continue;
-      if(e[2]==='deny'){toast('🔒 Ese cadáver todavía es de otro jugador',1600);continue}
+      if(e[2]==='deny'){toast('🔒 Ese cadáver todavía es de otro jugador',1600);continue}if(e[2]==='far'){toast('📍 Acércate un poco más a la mochila',1400);const cc=corpses.find(k=>k.items.some(x=>x.iid===e[1]));if(cc){const ii=cc.items.find(x=>x.iid===e[1]);if(ii)ii.pend=0}continue}
       collectPickup({kind:e[2],id:e[3]||null,n:e[4]});if(e[5])toast('⭐ ¡Drop raro!',3000)}
     /* monstruos */
     if(s.q!==lastSnapQ){lastSnapQ=s.q;netStat(s.ts);const cur=new Set();
