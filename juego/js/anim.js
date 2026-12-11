@@ -82,15 +82,15 @@ function heroPose(h){h=h||hero;
 function drawHero(key,eq,dir,x,y,sc,alpha,P,look){
   const ASK={bowshot:'bow',staffcast:'wand',slashA:'sword',slashB:'sword',stab:'sword',chop:'sword',smash:'sword',claw:'sword',sweep:'sword',thrust:'sword'};
   const RW={sword:'sword',bow:'bow',staff:'wand',dagger:'dagger',hammer:'hammer',claw:'claw',axe:'axe',scythe:'scythe'}[typeof WTYPE!=='undefined'?WTYPE[String(key).split('_')[0]]:''];/* la hoja solo se usa si el arma de la raza es esa (guadaña, hacha, martillo, dagas y garras usan el dibujo de siempre) */
-  const NWK=typeof ATK_NW!=='undefined'?ATK_NW[key]:null;
-  const AS=(P.an&&ASK[P.an.k]==='sword'&&NWK&&(dir==='e'||dir==='w')&&typeof atkSheet==='function')?atkSheet(key,'nw',look):null;/* hoja sin arma: se dibuja el cuerpo de la hoja y encima el arma equipada del jugador */
+  const SN=dir==='s'||dir==='n',NWK=SN?(typeof ATK_NWD!=='undefined'&&ATK_NWD[key+'_'+dir]?{h:ATK_NWD[key+'_'+dir]}:null):(typeof ATK_NW!=='undefined'?ATK_NW[key]:null);
+  const AS=(P.an&&ASK[P.an.k]==='sword'&&NWK&&typeof atkSheet==='function')?atkSheet(key,SN?'nw'+dir:'nw',look):null;/* hoja sin arma: se dibuja el cuerpo de la hoja y encima el arma equipada del jugador */
   const tW=eqTier(eq,'weapon'),body=composeStrip(key,eq,look,1),wep=tW>=0?composeStrip(key,eq,look,2):null;
   if(!body||(tW>=0&&!wep))return false;
   const s=.56*sc,w=132*s,h=160*s,fr=FR[dir],flip=dir==='w',sg=P.an.ax>=0?1:-1,wsg=dir==='n'?-1:1,bob=Math.sin(performance.now()/500+x)*.8,piv=wep&&wep.piv&&wep.piv[fr];
   const paint=(Q,al,withW,ghost)=>{
-    if(AS&&!ghost){const f=Math.min(5,Math.max(0,Math.floor(clamp(P.u,0,.999)*6))),k=.56*sc;ctx.save();ctx.globalAlpha=al;ctx.imageSmoothingEnabled=false;ctx.translate(x+Q.dx*.5,y+Q.dy*.5-Q.up*.5);
+    if(AS&&!ghost){const f=Math.min(5,Math.max(0,Math.floor(clamp(P.u,0,.999)*6))),k=.56*sc;ctx.save();ctx.globalAlpha=al;ctx.imageSmoothingEnabled=false;ctx.translate(x+(SN?0:Q.dx*.5),y+Q.dy*.5-Q.up*.5);
       if(flip){ctx.scale(-1,1)}ctx.drawImage(AS,f*220,0,220,160,-110*k,-bob-160*k,220*k,160*k);
-      if(wep&&piv&&Q.ws>.02){const hd=NWK.h[f];ctx.translate((-110+hd[0])*k,-bob-160*k+hd[1]*k);ctx.rotate(Q.wr);ctx.scale(Q.ws,Q.ws);ctx.drawImage(wep,fr*132,0,132,160,-piv[0]*k,-piv[1]*k,132*k,160*k)}
+      if(wep&&piv&&Q.ws>.02){const hd=NWK.h[f];ctx.translate((-110+hd[0])*k,-bob-160*k+hd[1]*k);if(SN){const A=[0,-.2,-.3,2.1,3.0,.15][f],S=[1,1,1.05,.85,.7,1][f];ctx.rotate(A);ctx.scale(Q.ws*S,Q.ws*S)}else{ctx.rotate(Q.wr);ctx.scale(Q.ws,Q.ws)}ctx.drawImage(wep,fr*132,0,132,160,-piv[0]*k,-piv[1]*k,132*k,160*k)}
       ctx.restore();return}
     ctx.save();ctx.globalAlpha=al;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
     const bi=(typeof bodyInfoCache!=='undefined'&&bodyInfoCache[key])?bodyInfoCache[key][fr]:null,mesh=false&&bi&&!ghost&&MESH.n<16;
