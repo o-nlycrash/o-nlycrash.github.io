@@ -39,6 +39,10 @@ const K={
  drink:{d:.82,k:[I,[.3,0,0,-.2,1,1.03,-.4,1,0],[.55,0,0,-.22,1,1.03,-.5,1,.4],[.8,0,0,-.02,1,1,-.1,1,0],[1,0,0,0,1,1,0,1,0]]},
  cloak:{d:.72,k:[I,[.3,0,0,.15,.95,.88,1.4,1,.5],[.6,0,0,.12,.95,.9,1.4,1,.5],[1,0,0,0,1,1,0,1,0]]},
  sweep:{d:.52,k:[I,[.2,0,0,-.15,1.04,.85,-1.0,1,0],[.45,10,0,.3,1.1,.82,1.9,1,0],[.7,6,0,.15,1.05,.92,1.2,1,0],[1,0,0,0,1,1,0,1,0]]},
+ bowshot:{d:.5,k:[I,[.28,-5,0,-.1,.98,1.02,-.4,1,.2],[.5,-7,0,-.13,.97,1.02,-.5,1,.7],[.6,3,0,.05,1.04,1,-.35,1,1],[.8,1,0,0,1,1,-.15,1,.2],[1,0,0,0,1,1,0,1,0]]},
+ staffcast:{d:.5,k:[I,[.3,-4,4,-.08,1,1.04,-.9,1,.6],[.52,7,0,.1,1,1,.55,1,1],[.78,3,0,.03,1,1,.3,1,.4],[1,0,0,0,1,1,0,1,0]]},
+ stab:{d:.3,k:[I,[.22,-6,0,-.09,.98,1,.8,1,0],[.42,16,0,.15,1.08,.97,1.25,1,0],[.7,8,0,.06,1.02,1,1.0,1,0],[1,0,0,0,1,1,0,1,0]]},
+ chop:{d:.5,k:[I,[.34,-5,5,-.12,.97,1.07,-1.9,1,0],[.52,12,0,.17,1.09,.9,1.7,1,0],[.74,8,0,.09,1.03,.96,1.5,1,0],[1,0,0,0,1,1,0,1,0]]},
  uppercut:{d:.46,k:[I,[.2,-4,0,-.05,1,.92,1.4,1,0],[.45,8,6,.1,1.02,1.1,-1.2,1,.3],[.7,4,2,.05,1,1,-.5,1,0],[1,0,0,0,1,1,0,1,0]]}
 };
 /* ---------- qué movimiento usa cada habilidad ---------- */
@@ -127,6 +131,10 @@ function remoteFx(p,k,o){const c=o.c,x=p.x,y=p.y,a=o.ang,dx=Math.cos(a),dy=Math.
    case 'thrust':VFX.slash(x,y,a,c,{v:0,r:70,w:1.3});break;
    case 'dash':case 'thrustdash':VFX.streak(x-dx*o.dist,y-dy*o.dist,x,y,c,34);VFX.slash(x,y,a,c,{v:0,r:72,w:1.3});break;
    case 'blink':VFX.smoke(x-dx*o.dist,y-dy*o.dist,c);later(()=>VFX.smoke(x,y,c),160);break;
+   case 'bowshot':later(()=>{VFX.proj(x,y-30,x+dx*380,y-30+dy*380,'#e8dcb0',{arrow:true});VFX.burst(x+dx*30,y-30+dy*30,'#e8dcb0',.4)},230);break;
+   case 'staffcast':later(()=>{VFX.proj(x,y-30,x+dx*340,y-30+dy*340,c==='#ffffff'?'#b48aff':c);VFX.burst(x+dx*30,y-30+dy*30,'#b48aff',.6)},250);break;
+   case 'stab':VFX.slash(x,y,a,'#ffffff',{v:0,r:50});break;
+   case 'chop':later(()=>VFX.slash(x,y,a,c,{v:2,r:72,w:1.3}),200);break;
    case 'shoot':case 'pshoot':case 'throw':{const L=k==='shoot'?380:480,d=k==='pshoot'?280:120;later(()=>{VFX.proj(x,y,x+dx*L,y+dy*L,c,{arrow:k!=='throw'});VFX.burst(x+dx*30,y-30+dy*30,c,.5)},d);break}
    case 'cast':later(()=>{VFX.shock(x,y,150,c,{cr:0,dust:c});VFX.puff(x,y-10,c,8,80)},250);break;
    case 'castup':VFX.rune(x,y,120,c,.8);VFX.motes(x,y-20,c,14,1.2);break;

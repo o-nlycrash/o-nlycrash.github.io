@@ -328,14 +328,40 @@ function pickTarget(r){const t=hero.target;if(t&&wild.includes(t)&&t.lvl===LV.id
 /* efecto por tipo de arma: r=alcance, cd=velocidad (menor=mas rapido), d=dano, a=area del golpe final */
 const WMOD={sword:{r:1,cd:1,d:1,a:1},dagger:{r:.85,cd:.72,d:.8,a:.8},hammer:{r:1,cd:1.35,d:1.6,a:1.25},axe:{r:1,cd:1.2,d:1.45,a:1.1},claw:{r:.95,cd:.82,d:.92,a:.9},bow:{r:1.9,cd:1.1,d:1.05,a:.7,rg:1},staff:{r:1.7,cd:1.15,d:1.2,a:1,rg:1},scythe:{r:1.15,cd:1.1,d:1.15,a:1.3}};
 const wMod=()=>WMOD[wType(hero.race)]||WMOD.sword;
+const ATK={sword:['slashA','slashB','smash'],dagger:['stab','stab','thrust'],hammer:['smash','smash','smash'],axe:['chop','chop','smash'],claw:['claw','claw','claw'],bow:['bowshot','bowshot','bowshot'],staff:['staffcast','staffcast','staffcast'],scythe:['sweep','sweep','smash']};
+/* efecto visual propio de cada arma cuerpo a cuerpo */
+function meleeFx(ty,a,combo,last){const x=hero.x,y=hero.y,dx=Math.cos(a),dy=Math.sin(a),later=(f,ms)=>setTimeout(()=>{try{f()}catch(e){}},ms);
+  if(ty==='dagger'){VFX.slash(x,y,a-.15,'#d8f0ff',{v:0,r:46,dur:.18});later(()=>VFX.slash(x,y,a+.15,'#d8f0ff',{v:1,r:46,dur:.18}),70)}
+  else if(ty==='hammer'){later(()=>{VFX.shock(x+dx*70,y+dy*70,last?130:95,'#ffd9a0');VFX.shake(last?4:2.5,.14);rings.push({x:x+dx*70,y:y+dy*70,r:6,mr:last?100:70,t:0,c:'#ffd9a0',w:4})},200)}
+  else if(ty==='axe'){later(()=>VFX.slash(x,y,a,'#ffb080',{v:2,r:last?84:70,w:1.4}),140)}
+  else if(ty==='claw'){for(let k=-1;k<=1;k++)VFX.slash(x+dx*6,y+dy*6+k*7,a+k*.22,'#ffd0d0',{v:combo&1,r:50,dur:.2})}
+  else if(ty==='scythe'){VFX.slash(x,y,a,'#b0ffd0',{v:2,r:110,w:1.7,dur:.34});if(last)VFX.shock(x,y,150,'#b0ffd0',{cr:0})}
+  else VFX.slash(x,y,a,last?'#ffe8b0':'#ffffff',{v:combo,r:last?84:60,w:last?1.5:1})}
+/* disparo a distancia: sale a mitad de la animación (al soltar la cuerda / lanzar el hechizo) y el daño llega cuando el proyectil llega */
+function fireRanged(ty,t,ang,last,W){const bow=ty==='bow',col=bow?'#e8dcb0':'#b48aff',d=bow?.27:.26;
+  setTimeout(()=>{if(hero.hp<=0)return;const a=t&&wild.includes(t)?Math.atan2(t.y-hero.y,t.x-hero.x):ang,L=t&&wild.includes(t)?Math.hypot(t.x-hero.x,t.y-hero.y):340,x0=hero.x+Math.cos(a)*24,y0=hero.y+Math.sin(a)*24;
+    const go=(off)=>{const aa=a+off,tx=hero.x+Math.cos(aa)*L,ty2=hero.y+Math.sin(aa)*L;
+      VFX.proj(x0,y0-30,tx,ty2-30,col,{arrow:bow,w:last?1.6:1.15,after:()=>{if(off)return;if(t&&wild.includes(t)){hit(t,last?1.5*W.d:1*W.d,last?120:30);VFX.burst(t.x,t.y-30,col,.6)}}})};
+    go(0);if(last&&bow){go(.12);go(-.12)}
+    VFX.burst(x0,y0-30,col,.5);if(!bow)VFX.shock(x0,y0,40,col,{cr:0})},d*1000)}
 function lightAttack(){if(hero.mount)hero.mount=null;if(hero.cdA>0||hero.stun>0||hero.blocking||cap||hero.dodgeT>0)return false;
-  const W=wMod(),t=pickTarget(170*W.r);if(!t){hero.swing=.22;hero.cdA=.3*W.cd;ANIM.play('slashA',{d:.3});VFX.slash(hero.x,hero.y,faceAngle(),'#ffffff',{v:hero.combo&1,r:52});return false}
-  hero.target=t;turnTo(t.x,t.y);hero.combo=hero.comboT>0?(hero.combo+1)%3:0;hero.comboT=1.1;hero.swing=.25;hero.cdA=.42*W.cd;ANIM.play(['slashA','slashB','smash'][hero.combo],{ang:Math.atan2(t.y-hero.y,t.x-hero.x),d:hero.combo===2?.5:.34});
-  const last=hero.combo===2;VFX.slash(hero.x,hero.y,Math.atan2(t.y-hero.y,t.x-hero.x),last?'#ffe8b0':'#ffffff',{v:hero.combo,r:last?84:60,w:last?1.5:1});if(last)VFX.shock(hero.x,hero.y,120,'#ffe8b0',{cr:0});
-  if(W.rg)VFX.proj(hero.x,hero.y-30,t.x,t.y-30,wType(hero.race)==='bow'?'#e8dcb0':'#b48aff',{arrow:wType(hero.race)==='bow',w:last?1.5:1});
-  if(!W.rg&&Math.hypot(t.x-hero.x,t.y-hero.y)>110){const a=Math.atan2(t.y-hero.y,t.x-hero.x);const nx=hero.x+Math.cos(a)*26,ny=hero.y+Math.sin(a)*26;if(!blocked(LV,nx,ny,hero.h)){hero.x=nx;hero.y=ny}}
-  if(last){if(W.rg)hit(t,1.5*W.d,120);else foes().forEach(b=>{if(Math.hypot(b.x-hero.x,b.y-hero.y)<120*W.a)hit(b,1.35*W.d,140)})}else hit(t,1*W.d,W.rg?30:60*Math.min(1.4,W.d));return true}
+  const W=wMod(),ty=wType(hero.race),seq=ATK[ty]||ATK.sword,t=pickTarget(170*W.r);
+  if(!t){hero.swing=.22;hero.cdA=.3*W.cd;const a=faceAngle();ANIM.play(seq[0],{d:W.rg?undefined:.3,ang:a});if(W.rg)fireRanged(ty,null,a,false,W);else meleeFx(ty,a,hero.combo,false);return false}
+  hero.target=t;turnTo(t.x,t.y);hero.combo=hero.comboT>0?(hero.combo+1)%3:0;hero.comboT=1.1;hero.swing=.25;hero.cdA=.42*W.cd;
+  const ang=Math.atan2(t.y-hero.y,t.x-hero.x),last=hero.combo===2;
+  ANIM.play(seq[hero.combo],{ang,d:W.rg?undefined:(hero.combo===2?.5:.34)});
+  if(W.rg){fireRanged(ty,t,ang,last,W);return true}
+  meleeFx(ty,ang,hero.combo,last);if(last&&ty!=='scythe')VFX.shock(hero.x,hero.y,120,'#ffe8b0',{cr:0});
+  if(Math.hypot(t.x-hero.x,t.y-hero.y)>110){const a=ang;const nx=hero.x+Math.cos(a)*26,ny=hero.y+Math.sin(a)*26;if(!blocked(LV,nx,ny,hero.h)){hero.x=nx;hero.y=ny}}
+  if(last)foes().forEach(b=>{if(Math.hypot(b.x-hero.x,b.y-hero.y)<120*W.a)hit(b,1.35*W.d,140)});else{hit(t,1*W.d,60*Math.min(1.4,W.d));if(ty==='scythe')foes().forEach(b=>{if(b!==t&&Math.hypot(b.x-hero.x,b.y-hero.y)<115){let da=Math.atan2(b.y-hero.y,b.x-hero.x)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<1.2)hit(b,.7*W.d,80)}})}return true}
 function heavyAttack(){if(hero.mount)hero.mount=null;if(hero.cdA>0||hero.stun>0||hero.st<25||cap)return false;const W=wMod(),t=pickTarget(200*Math.min(1.6,W.r));hero.st-=25;hero.cdA=.9*W.cd;hero.swing=.35;
+  if(W.rg){const ty=wType(hero.race),bow=ty==='bow',tt=pickTarget(380),a=tt?Math.atan2(tt.y-hero.y,tt.x-hero.x):faceAngle(),col=bow?'#e8dcb0':'#b48aff';if(tt){turnTo(tt.x,tt.y);hero.target=tt}
+    ANIM.play(bow?'bowshot':'staffcast',{ang:a,d:.6,c:col});
+    setTimeout(()=>{if(hero.hp<=0)return;const x0=hero.x+Math.cos(a)*24,y0=hero.y+Math.sin(a)*24;
+      if(bow){for(let k=-2;k<=2;k++){const aa=a+k*.16;VFX.proj(x0,y0-30,hero.x+Math.cos(aa)*360,hero.y+Math.sin(aa)*360-30,col,{arrow:true,w:1.3})}
+        foes().forEach(b=>{const d=Math.hypot(b.x-hero.x,b.y-hero.y);if(d<380){let da=Math.atan2(b.y-hero.y,b.x-hero.x)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<.45)hit(b,2*W.d,200)}})}
+      else{const tx=tt&&wild.includes(tt)?tt.x:hero.x+Math.cos(a)*260,ty2=tt&&wild.includes(tt)?tt.y:hero.y+Math.sin(a)*260;
+        VFX.proj(x0,y0-30,tx,ty2-30,col,{w:2.2,after:()=>{VFX.shock(tx,ty2,150,col);VFX.shake(3.5,.15);rings.push({x:tx,y:ty2,r:8,mr:130,t:0,c:col,w:5});foes().forEach(b=>{if(Math.hypot(b.x-tx,b.y-ty2)<130)hit(b,2.3*W.d,300)})}})}},280);return true}
   if(t){turnTo(t.x,t.y);hero.target=t}ANIM.play('heavy',{ang:t?Math.atan2(t.y-hero.y,t.x-hero.x):undefined,c:'#ffd0a0'});VFX.slash(hero.x,hero.y,t?Math.atan2(t.y-hero.y,t.x-hero.x):faceAngle(),'#ffd0a0',{v:2,r:92,w:1.7});VFX.shock(hero.x,hero.y,125,'#ffd0a0');VFX.shake(4.5,.18);rings.push({x:hero.x,y:hero.y,r:8,mr:110,t:0,c:'#ffd0a0',w:5});foes().forEach(b=>{if(Math.hypot(b.x-hero.x,b.y-hero.y)<125*W.a)hit(b,2.3*W.d,340)});return true}
 function dodge(){if(hero.dodgeT>0||hero.stun>0)return;hero.dodgeT=.3;hero.inv=.34;
   let ix=0,iy=0;if(keys['a']||keys['arrowleft'])ix--;if(keys['d']||keys['arrowright'])ix++;if(keys['w']||keys['arrowup'])iy--;if(keys['s']||keys['arrowdown'])iy++;

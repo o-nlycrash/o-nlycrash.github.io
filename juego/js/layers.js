@@ -203,7 +203,7 @@ function drawCape(g,fx,fi,tier,view){
 /* ---------- armas por raza (mismo ataque, distinto tipo): se dibujan por código en la paleta del set ---------- */
 const WTYPE={human:'sword',elf:'bow',darkelf:'dagger',dwarf:'hammer',beast:'claw',orc:'axe',undead:'scythe',demon:'staff'};
 const WNOUN={bow:'Arco',dagger:'Dagas',hammer:'Martillo',claw:'Garras',axe:'Hacha',scythe:'Guadaña',staff:'Bastón'};
-const WHT={bow:[34,50,34,8],dagger:[48,84,48,10],hammer:[48,80,48,6],claw:[48,78,48,8],axe:[48,80,48,6],scythe:[48,76,48,4],staff:[48,76,48,6]};
+const WHT={bow:[60,50,60,8],dagger:[48,84,48,10],hammer:[48,80,48,6],claw:[48,78,48,8],axe:[48,80,48,6],scythe:[48,76,48,4],staff:[48,76,48,6]};
 let CUR_WRACE='human';
 const wType=race=>WTYPE[race]||'sword';
 function wpnName(t,race){race=race||(typeof hero!=='undefined'&&hero&&hero.race)||'human';const ty=wType(race),s=SETS[t];if(!s)return '';
@@ -221,8 +221,8 @@ function weaponArt(vis,ty){const k=ty+'|'+vis;if(_wArt[k])return _wArt[k];
   else if(ty==='claw'){r(7,14,10,6,p.d);r(7,14,10,1,p.l);r(8,20,8,2,p.b);r(7,17,10,1,p.k);
     for(const x of[8,11,14]){const d=x<11?1:x>11?-1:0;for(let i=0;i<11;i++){const cx=x+Math.round(i*i/40*d);r(cx,13-i,1,1,i>8?p.l:p.b);if(i<9)r(cx+1,13-i,1,1,p.d)}}}
   else if(ty==='bow'){
-    for(let y=2;y<=22;y++){const t=(y-2)/20,x=Math.round(14-6*Math.sin(Math.PI*t));r(x,y,2,1,y<8?p.l:y>16?p.d:p.b);r(x+2,y,1,1,woodD)}
-    r(7,10,3,4,wood);r(7,10,1,4,woodD);r(14,2,1,21,'#e8e8e8');r(14,2,2,1,p.l);r(14,22,2,1,p.d)}
+    for(let y=2;y<=22;y++){const t=(y-2)/20,x=Math.round(8+6*Math.sin(Math.PI*t));r(x,y,2,1,y<8?p.l:y>16?p.d:p.b);r(x+2,y,1,1,woodD)}
+    r(13,10,4,4,wood);r(13,10,1,4,woodD);r(8,2,1,21,'#e8e8e8');r(8,2,2,1,p.l);r(8,22,2,1,p.d)}
   else if(ty==='scythe'){shaft(4,23);r(11,23,2,1,p.d);r(10,3,4,2,p.d);
     for(let i=0;i<10;i++){const y=2+Math.round(i*i/12),th=i>7?1:2;r(13+i,y,1,th,p.b);r(13+i,y,1,1,p.l);if(i>5)r(13+i,y+th-1,1,1,p.d)}}
   else if(ty==='staff'){shaft(8,23);r(11,23,2,1,p.d);r(9,4,1,5,p.d);r(14,4,1,5,p.d);r(10,8,4,1,p.d);

@@ -63,7 +63,7 @@ const CHAT=(function(){
         return '<div>'+nm+': '+(e.k==='inv'?'te invita a su grupo <button class="sb go" data-a="j:'+esc(e.m)+'">Unirme</button>':esc(e.m))+'</div>'}).join(''):'<div class="note">'+(tab==='d'?'Aquí llegan tus susurros. Toca a un jugador en el mundo y elige Susurrar.':'Aún no hay mensajes. ¡Saluda!')+'</div>')+'</div>';
       if(tab==='d')h+='<div class="sub" style="margin:2px 0">'+(to?'Para: <b>'+esc(to.n)+'</b> <span data-a="u" style="cursor:pointer;opacity:.7">(cambiar)</span>':'Sin destinatario: toca a un jugador y elige Susurrar.')+'</div>';
       h+='<div style="display:flex;gap:6px"><input id="chIn" maxlength="'+MAXL+'" placeholder="'+(tab==='d'?'Susurro…':'Escribe un mensaje…')+'" style="flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid #fff3;background:#0008;color:#fff;font-size:14px"><button class="sb go" data-a="s">Enviar</button></div>'}
-    const keep=panel.querySelector('#chIn'),v=keep?keep.value:'',f=keep&&document.activeElement===keep;panel.innerHTML=h;const inp=panel.querySelector('#chIn');if(inp){inp.value=v;if(f)inp.focus();inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){send(inp.value);inp.value='';render()}if(e.key==='Escape')showPanel('#pChat',false)};inp.onkeyup=e=>e.stopPropagation()}
+    const keep=panel.querySelector('#chIn'),v=keep?keep.value:'',f=keep&&document.activeElement===keep;panel.innerHTML=h;const inp=panel.querySelector('#chIn');if(inp){inp.value=v;if(f)inp.focus();inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){const tx=inp.value;inp.value='';send(tx);const n=panel.querySelector('#chIn');if(n)n.value='';render()}if(e.key==='Escape')showPanel('#pChat',false)};inp.onkeyup=e=>e.stopPropagation()}
     const lg=panel.querySelector('#chLog');if(lg)lg.scrollTop=1e6}
   function open(t){if(!panel)return;if(t)tab=t;const want=panel.style.display!=='block'||!!t;showPanel('#pChat',want);if(panel.style.display==='block'){unread=0;paintPill();render()}}
   function whisper(p){to={u:p.id,n:p.n};open('d');setTimeout(()=>{const i=panel&&panel.querySelector('#chIn');if(i)i.focus()},50)}
@@ -78,7 +78,7 @@ const CHAT=(function(){
     panel=document.createElement('div');panel.id='pChat';panel.className='panel card';panel.style.maxHeight='50vh';panel.style.height='auto';document.body.appendChild(panel);
     panel.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const[k,x]=a.dataset.a.split(':');
       if(k==='x')showPanel('#pChat',false);else if(k==='t'){tab=x;if(x!=='n')unread=0;paintPill();render()}
-      else if(k==='s'){const i=panel.querySelector('#chIn');send(i.value);i.value='';render()}
+      else if(k==='s'){const i=panel.querySelector('#chIn'),tx=i.value;i.value='';send(tx);const n=panel.querySelector('#chIn');if(n)n.value='';render()}
       else if(k==='w'){const p=peerById(x);if(p)whisper(p)}else if(k==='i'){const p=peerById(x);if(p)invite(p)}else if(k==='m'){const p=peerById(x);if(p){mute(p);render()}}
       else if(k==='u'){to=null;render()}else if(k==='j'){PT.join(x);showPanel('#pChat',false)}});
     pill=document.createElement('button');pill.id='onlPill';pill.title='Chat';pill.style.cssText='position:fixed;z-index:9;display:none;padding:3px 4px;font-size:11px;border-radius:7px;border:1px solid rgba(255,255,255,.2);background:rgba(14,20,30,.85);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer';pill.onclick=()=>open();document.body.appendChild(pill);paintPill();
