@@ -371,13 +371,14 @@ let lootC=null;
 function itemLine(it){if(it.k==='mount')return{ic:'🐾',t:'MONTURA: '+MOUNTS[it.id].n+' ⭐'};if(it.k==='pet')return{ic:'🐾',t:'MASCOTA: '+COMPANIONS[it.id].n+' ⭐'};if(it.k==='gold')return{ic:'<i class="cn"></i>',t:money(it.n)+' de oro'};if(it.k==='gear'){let nm='Equipo';try{nm=gearName(it.id)}catch(e){}return{ic:'🛡️',t:nm+(it.rare?' ⭐ RARO':'')}}const I=ITEM(it.id);return{ic:I.ic,t:it.n+'× '+I.n}}
 function renderLoot(){const p=$('#pLoot');if(!p||!lootC)return;
   p.innerHTML='<h3 style="margin:0 0 6px">💀 '+lootC.n+(lootC.prot&&Date.now()<lootC.prot&&lootC.own&&lootC.own!==(window.CLOUD&&CLOUD.uid&&CLOUD.uid())?' 🔒':'')+'<span class="x" data-a="x" style="float:right;cursor:pointer">×</span></h3>'+
+   '<button class="btn" data-a="all" style="width:100%;margin:0 0 4px;padding:9px;border-color:#8ff0a8">✋ Tomar todo</button>'+
    lootC.items.map((it,i)=>{const l=itemLine(it);return '<button class="btn" data-a="t'+i+'" style="'+(it.pend&&Date.now()-it.pend<3000?'opacity:.45;':'')+'display:flex;width:100%;gap:8px;align-items:center;justify-content:flex-start;margin:3px 0;padding:8px 10px;text-align:left'+(it.rare?';border-color:#ffd24a;box-shadow:0 0 8px #ffd24a88':'')+'"><span style="font-size:18px">'+l.ic+'</span><span>'+l.t+'</span></button>'}).join('')+
-   '<button class="btn" data-a="all" style="width:100%;margin-top:6px;padding:9px;border-color:#8ff0a8">✋ Tomar todo</button>'}
+   ''}
 function takeLoot(i){if(!lootC)return;const it=lootC.items[i];if(!it)return;
   if(lootC.m){if(!it.pend||Date.now()-it.pend>3000)SHM.take(lootC,it);return}
   if(typeof SHM!=='undefined'&&!SHM.canLoot(lootC)){toast('🔒 Ese cadáver todavía es de otro jugador ('+Math.ceil((lootC.prot-Date.now())/1000)+' s)',1600);return}
   collectPickup({kind:it.k,id:it.id,n:it.n});if(it.rare)toast('⭐ ¡Drop raro! '+itemLine(it).t,4000);lootC.items.splice(i,1);if(!lootC.items.length){corpses.splice(corpses.indexOf(lootC),1);lootC=null;showPanel('#pLoot',false)}else renderLoot()}
-function openLoot(c){if(lootC!==c)rareFx('bag',c.x,c.y,!/^Mochila/.test(c.n||''));lootC=c;if(!$('#pLoot')){const p=document.createElement('div');p.id='pLoot';p.className='panel card';p.style.cssText='position:fixed;left:50%;top:auto;right:auto;bottom:170px;transform:translateX(-50%);width:min(280px,86vw);height:auto;min-height:0;max-height:46vh;overflow:auto;z-index:30;display:none';
+function openLoot(c){if(lootC!==c)rareFx('bag',c.x,c.y,!/^Mochila/.test(c.n||''));lootC=c;if(!$('#pLoot')){const p=document.createElement('div');p.id='pLoot';p.className='panel card';p.style.cssText='position:fixed;left:50%;top:6px;right:auto;bottom:auto;transform:translateX(-50%);width:min(280px,86vw);height:auto;min-height:0;max-height:calc(100vh - 12px);overflow:auto;z-index:40;display:none';
     p.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x'){showPanel('#pLoot',false);lootC=null}else if(k==='all'){if(lootC&&lootC.m){for(let j=0;j<lootC.items.length;j++)takeLoot(j)}else while(lootC&&lootC.items.length){const n0=lootC.items.length;takeLoot(0);if(lootC&&lootC.items.length>=n0)break}}else takeLoot(+k.slice(1))});document.body.appendChild(p)}
   renderLoot();showPanel('#pLoot',true)}
 function lootNearest(){const c=nearestCorpse(120);if(!c)return false;if($('#pLoot')&&$('#pLoot').style.display==='block'&&lootC===c){if(c.m){for(let j=0;j<c.items.length;j++)takeLoot(j)}else while(lootC&&lootC.items.length){const n0=lootC.items.length;takeLoot(0);if(lootC&&lootC.items.length>=n0)break}}else openLoot(c);return true}
@@ -737,7 +738,7 @@ function rpgHud(){
   /* botón Hablar */
   const nn=nearestNpc(130),tk=$('#talk');
   const cp=nearestCorpse(110);
-  if(cp&&!(nn&&NPC_INFO[nn.n])){tk.style.display='flex';tk.dataset.loot=1;tk.textContent='💀 Lootear '+cp.n+' ('+cp.items.length+')'+(IS_TOUCH?'':' (E)')}
+  if(cp&&!(nn&&NPC_INFO[nn.n])&&!(lootC===cp&&$('#pLoot')&&$('#pLoot').style.display==='block')){tk.style.display='flex';tk.dataset.loot=1;tk.textContent='💀 Lootear '+cp.n+' ('+cp.items.length+')'+(IS_TOUCH?'':' (E)')}
   else if(nn&&NPC_INFO[nn.n]){tk.dataset.loot='';tk.style.display='flex';tk.textContent='💬 Hablar con '+nn.n.split(' · ')[0]+(IS_TOUCH?'':' (E)')}else{tk.dataset.loot='';tk.style.display='none'}
   if($('#pNpc').style.display==='block'&&(!npcUI||Math.hypot(npcUI.n.x-hero.x,npcUI.n.y-hero.y)>260))showPanel('#pNpc',false);
   if($('#pMap').style.display==='block')drawBigMap();
