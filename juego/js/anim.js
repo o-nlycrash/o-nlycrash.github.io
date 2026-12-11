@@ -85,7 +85,7 @@ function drawHero(key,eq,dir,x,y,sc,alpha,P,look){
   const s=.56*sc,w=132*s,h=160*s,fr=FR[dir],flip=dir==='w',sg=P.an.ax>=0?1:-1,wsg=dir==='n'?-1:1,bob=Math.sin(performance.now()/500+x)*.8,piv=wep&&wep.piv&&wep.piv[fr];
   const paint=(Q,al,withW,ghost)=>{
     ctx.save();ctx.globalAlpha=al;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-    const bi=(typeof bodyInfoCache!=='undefined'&&bodyInfoCache[key])?bodyInfoCache[key][fr]:null,mesh=bi&&!ghost&&MESH.n<16;
+    const bi=(typeof bodyInfoCache!=='undefined'&&bodyInfoCache[key])?bodyInfoCache[key][fr]:null,mesh=false&&bi&&!ghost&&MESH.n<16;
     ctx.translate(x+Q.dx,y+Q.dy-Q.up);if(!mesh)ctx.rotate(Q.rot*sg);ctx.scale(Q.sx,Q.sy);ctx.translate(-x,-y);
     let fld=null,hp0=null;
     ctx.save();if(flip){ctx.translate(x,0);ctx.scale(-1,1)}
