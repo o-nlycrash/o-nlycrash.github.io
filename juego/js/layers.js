@@ -305,7 +305,7 @@ function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;if(!s){const v=l*255;return[v,v,
    Aquí solo se tiñe lo que dice la máscara, conservando el sombreado: nada de adivinar colores. */
 const _mask=new Map();
 function maskOf(key,W,Hh){let m=_mask.get(key);if(m)return m;
-  const im=IMG('a/chars2/mask2/'+key+'.png');if(!ok(im))return null;
+  const im=IMG(key.slice(0,4)==='atk:'?'a/atk/'+key.slice(4)+'_m.png':'a/chars2/mask2/'+key+'.png');if(!ok(im))return null;
   const c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
   if(LEFTY.has(key)){const t=document.createElement('canvas');t.width=W;t.height=Hh;t.getContext('2d').drawImage(c,0,0);for(const f of [4,5]){g.clearRect(f*132,0,132,Hh);g.save();g.translate(f*132+132,0);g.scale(-1,1);g.drawImage(t,f*132,0,132,Hh,0,0,132,Hh);g.restore()}}
   const md=g.getImageData(0,0,W,Hh).data,lab=new Uint8Array(W*Hh);for(let o=0;o<W*Hh;o++)lab[o]=Math.min(5,Math.round(md[o*4]/40));
@@ -316,7 +316,7 @@ function applyLook(g,W,Hh,info,key,look,ov){
   const sum=new Float64Array(6),cnt=new Float64Array(6);
   for(let o=0;o<W*Hh;o++){const l=lab[o];if(!l||l>5)continue;const i=o*4;if(d[i+3]<60)continue;sum[l]+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;cnt[l]++}
   const pick=(idx,ok2)=>ok2&&idx>=0?lookPal(LOOK_COLS[idx]):null;
-  const pal=[null,null,pick(look.hair,!!LOOK_HAIR[key]),pick(look.top,1),pick(look.legs,1),pick(look.boots,1)];
+  const pal=[null,null,pick(look.hair,!!LOOK_HAIR[key.replace(/^atk:/,'').replace(/_(bow|wand|sword)$/,'')]),pick(look.top,1),pick(look.legs,1),pick(look.boots,1)];
   if(sk.c)pal[1]=lookPal(sk.c);
   if(ov)for(let q=3;q<=5;q++)if(ov[q])pal[q]=ov[q];
   const pc=pal.map(p=>p?[hex(p.k),hex(p.b),hex(p.l)]:null);
@@ -349,6 +349,13 @@ function handInfo(key,info,W,Hh){
     out.push(best)}
   _hands[key]=out;return out}
 
+/* hojas de ataque (arco / varita / espada): 6 poses de 220x160 de perfil mirando a la derecha, recoloreadas con su máscara según el aspecto del jugador */
+const _atkC=new Map();
+function atkSheet(key,wp,look){const im=IMG('a/atk/'+key+'_'+wp+'.png');if(!ok(im))return null;
+  const sig=key+'_'+wp+'|'+lookSig(look);let c=_atkC.get(sig);if(c)return c;
+  c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
+  if(look&&!lookIsDef(look)){const mi=IMG('a/atk/'+key+'_'+wp+'_m.png');if(!ok(mi))return null;try{applyLook(g,c.width,c.height,null,'atk:'+key+'_'+wp,look,null)}catch(e){}}
+  if(_atkC.size>48)_atkC.delete(_atkC.keys().next().value);_atkC.set(sig,c);return c}
 /* ---------- composición ---------- */
 const compCache=new Map();
 /* como en Tibia-estilo del dueño: solo se ve el arma en el personaje; casco, peto, grebas, botas y escudo no se dibujan */

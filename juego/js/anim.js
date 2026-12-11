@@ -80,10 +80,14 @@ function heroPose(h){h=h||hero;
   const P=poseAt(an,clamp(u,0,1));P.an=an;P.u=u;return P}
 /* dibuja al héroe con el arma separada. Devuelve false si todavía no están listas las piezas */
 function drawHero(key,eq,dir,x,y,sc,alpha,P,look){
+  const ASK={bowshot:'bow',staffcast:'wand',slashA:'sword',slashB:'sword',stab:'sword',chop:'sword',smash:'sword',claw:'sword',sweep:'sword',thrust:'sword'};
+  const AS=(P.an&&ASK[P.an.k]&&(dir==='e'||dir==='w')&&typeof atkSheet==='function')?atkSheet(key,ASK[P.an.k],look):null;
   const tW=eqTier(eq,'weapon'),body=composeStrip(key,eq,look,1),wep=tW>=0?composeStrip(key,eq,look,2):null;
   if(!body||(tW>=0&&!wep))return false;
   const s=.56*sc,w=132*s,h=160*s,fr=FR[dir],flip=dir==='w',sg=P.an.ax>=0?1:-1,wsg=dir==='n'?-1:1,bob=Math.sin(performance.now()/500+x)*.8,piv=wep&&wep.piv&&wep.piv[fr];
   const paint=(Q,al,withW,ghost)=>{
+    if(AS&&!ghost){const f=Math.min(5,Math.max(0,Math.floor(clamp(P.u,0,.999)*6))),k=.56*sc;ctx.save();ctx.globalAlpha=al;ctx.imageSmoothingEnabled=false;ctx.translate(x+Q.dx*.5,y+Q.dy*.5-Q.up*.5);
+      if(flip){ctx.scale(-1,1)}ctx.drawImage(AS,f*220,0,220,160,-110*k,-bob-160*k,220*k,160*k);ctx.restore();return}
     ctx.save();ctx.globalAlpha=al;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
     const bi=(typeof bodyInfoCache!=='undefined'&&bodyInfoCache[key])?bodyInfoCache[key][fr]:null,mesh=false&&bi&&!ghost&&MESH.n<16;
     ctx.translate(x+Q.dx,y+Q.dy-Q.up);if(!mesh)ctx.rotate(Q.rot*sg);ctx.scale(Q.sx,Q.sy);ctx.translate(-x,-y);
