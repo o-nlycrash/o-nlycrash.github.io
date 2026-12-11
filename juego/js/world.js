@@ -695,6 +695,12 @@ function buildWorld(){
   LV.torre2=genTower2();
   LV.esm1=genIsla();
   LV.hie1=genIslaHielo();LV.vol1=genIslaVolcan();LV.pir1=genArchipielago();
+  LV.hid1=genDungeon('hid1','Cripta de la Ventisca · Nivel 1',72,54,3101,{style:'mine',floor:T.ICE,nolava:1,n:9,upFrom:'hie1',downTo:'hid2',spikes:1,fires:1,mobs:2,lv:[32,38],lvTxt:'Nv 34-40',minLv:30});
+  LV.hid2=genDungeon('hid2','Cripta de la Ventisca · Trono de la Reina',80,56,3102,{style:'mine',floor:T.ICE,nolava:1,n:10,upFrom:'hid1',boss:1,spikes:2,fires:1,mobs:2,lv:[36,42],lvTxt:'Nv 38-44 · Jefe',minLv:30});
+  LV.vod1=genDungeon('vod1','Cámaras de Obsidiana · Nivel 1',76,56,3201,{style:'crypt',floor:T.ASH,n:10,upFrom:'vol1',downTo:'vod2',spikes:2,fires:3,mobs:2,lv:[38,44],lvTxt:'Nv 40-46',minLv:36});
+  LV.vod2=genDungeon('vod2','Cámaras de Obsidiana · Corazón del Volcán',84,58,3202,{style:'crypt',floor:T.ASH,n:10,upFrom:'vod1',boss:1,spikes:2,fires:3,mobs:2,lv:[42,48],lvTxt:'Nv 44-50 · Jefe',minLv:36});
+  LV.pid1=genDungeon('pid1','Bodega del Naufragio · Nivel 1',72,54,3301,{style:'crypt',floor:T.WOOD,nolava:1,n:9,upFrom:'pir1',downTo:'pid2',spikes:1,fires:2,mobs:2,lv:[36,42],lvTxt:'Nv 38-44',minLv:34});
+  LV.pid2=genDungeon('pid2','Bodega del Naufragio · Tesoro del Capitán',80,56,3302,{style:'crypt',floor:T.WOOD,nolava:1,n:10,upFrom:'pid1',boss:1,spikes:2,fires:2,mobs:2,lv:[40,46],lvTxt:'Nv 42-48 · Jefe',minLv:34});
   LV.clo1=genDungeon('clo1','Cloacas · Nivel 1',72,54,777,{style:'sewer',floor:T.BRICK,n:9,upFrom:'sur',downTo:'clo2',spikes:1,fires:1,pits:2,pitTo:'clo2',mobs:2,lv:[3,8],lvTxt:'Nv 5-12'});
   LV.clo2=genDungeon('clo2','Cloacas · Nivel 2 (Guarida del Carcelero)',80,56,778,{style:'sewer',floor:T.BRICK,n:10,upFrom:'clo1',boss:1,spikes:2,fires:2,mobs:2,lv:[6,12],lvTxt:'Nv 12-20 · Jefe'});
   LV.min1=genDungeon('min1','Mina de Cristal · Nivel 1',76,56,901,{style:'mine',floor:T.CAVE,n:10,upFrom:'sur',downTo:'min2',spikes:1,fires:2,mobs:2,lv:[5,10],lvTxt:'Nv 20-26'});

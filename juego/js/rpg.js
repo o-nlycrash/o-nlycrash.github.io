@@ -88,7 +88,10 @@ const MOB_DROPS={
  coloso_magma:[['brasa',.6],['mena_hierro',.4]],salamandra_ardiente:[['brasa',.55],['veneno_escorpion',.3]],invocador_brasas:[['brasa',.6],['esencia_vacio',.25]],
  guardian_titan:[['esencia_vacio',.35],['brasa',.3]],serafin_caido:[['esencia_vacio',.4],['cristal',.3]],bestia_primordial:[['esencia_vacio',.35],['esquirla_hielo',.3]]
 };
-Object.assign(MOB_DROPS,{pantera_selva:[['colmillo',.5],['piel_lobo',.3]],gorila_esmeralda:[['garra_oso',.4],['piel_lobo',.25]],chaman_selva:[['hierba_venenosa',.45],['cristal',.1]],bucanero_maldito:[['hueso',.45],['mena_hierro',.25]],guardian_ruinas:[['mena_hierro',.5],['cristal',.15]]});
+Object.assign(MOB_DROPS,{pantera_selva:[['colmillo',.5],['piel_lobo',.3]],gorila_esmeralda:[['garra_oso',.4],['piel_lobo',.25]],chaman_selva:[['hierba_venenosa',.45],['cristal',.1]],bucanero_maldito:[['hueso',.45],['mena_hierro',.25]],guardian_ruinas:[['mena_hierro',.5],['cristal',.15]],
+ lobo_artico:[['piel_lobo',.5],['colmillo',.2]],oso_escarcha:[['garra_oso',.4],['piel_lobo',.3]],espectro_escarcha:[['esquirla_hielo',.4],['esencia_vacio',.15]],yeti_ventisca:[['esquirla_hielo',.5],['garra_oso',.3]],coloso_cristal:[['esquirla_hielo',.55],['cristal',.3]],
+ salamandra_ceniza:[['brasa',.5],['veneno_escorpion',.25]],diablillo_fuego:[['brasa',.5]],golem_obsidiana:[['mena_hierro',.5],['cristal',.2]],elemental_magma:[['brasa',.6],['mena_hierro',.3]],
+ cangrejo_gigante:[['pinza',.55]],contrabandista:[['mena_hierro',.2],['alga',.2]],sirena_maldita:[['alga',.5],['cristal',.2]],pirata_esqueleto:[['hueso',.5],['mena_hierro',.2]],capitan_espectral:[['hueso',.4],['esencia_vacio',.25]]});
 'FGHIJKLMNOPQRSTUVWXY'.split('').forEach(L=>['t','f','r'].forEach(s=>{MOB_DROPS['ab'+L+s]=[['esquirla_abismo',.4]]}));
 const BIOME_PLACE={meadow:'Pradera Nevada',lake:'Lago del Pescador',frost:'Bosque Helado',forest:'Bosque Antiguo',swamp:'Pantano Podrido',coast:'Costa Rota',ice:'Glaciar Eterno',mount:'Montañas del norte y este',desert:'Desierto Dorado',fire:'Tierras Quemadas',sewer:'Cloacas',mine:'Mina de Cristal',frostcave:'Gruta Helada',tomb:'Tumba del Sol',wreck:'Cueva de los Naufragios',crypt:'Cripta Olvidada',forge:'Forja del Abismo',riftA:'Grieta · Umbral del Vacío',riftB:'Grieta · Cementerio de Gigantes',riftC:'Grieta · Fortaleza de Hielo Negro',riftD:'Grieta · Núcleo del Magma',riftE:'Grieta · Trono del Titán',selva:'Isla Esmeralda · Selva',ruinas_isla:'Isla Esmeralda · Ruinas'};
 'FGHIJKLMNOPQRSTUVWXY'.split('').forEach((L,i)=>{BIOME_PLACE['rift'+L]='Abismo · '+ABISMO[i][0]});
@@ -212,6 +215,17 @@ const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)
 function qFresh(q){const st=hero.q[q.id];if(q.daily&&st&&st.s==='d'&&st.day!==dayKey())delete hero.q[q.id]}
 const MOUNTS={lobo_blanco:{n:'Lobo blanco',spd:1.28,mob:'lobo_nieve',sc:1.5}};
 const questById=id=>QUESTS.find(q=>q.id===id);
+/* ---------- misiones de las islas (3 por isla, en cadena; las da el guía del puerto) ---------- */
+(()=>{const I=(id,g,n,lv,pre,o,say,x)=>QUESTS.push({id,g,n,lv,pre,isla:1,o,r:Object.assign({xp:Math.round(.22*xpNeed(lv)/100)*100,gold:Math.round(lv*lv*2.4/50)*50},x||{}),say});
+ I('hie1q','Cazadora Ingrid','Lobos del hambre',30,null,[{t:'kill',id:'lobo_artico',n:10}],'Los lobos árticos bajaron de la Taiga Helada (la parte de nieve al norte del puerto) y ya no le temen a nadie. Cázame 10; sus pieles se venden bien.',{items:{hp3:3}});
+ I('hie2q','Cazadora Ingrid','Susurros en el glaciar',33,'hie1q',[{t:'kill',id:'espectro_escarcha',n:8},{t:'kill',id:'yeti_ventisca',n:4},{t:'have',id:'esquirla_hielo',n:8}],'Algo despertó en el Glaciar Cristalino, al norte: espectros de escarcha y yetis cada vez más bravos. Elimina a 8 espectros y 4 yetis, y tráeme 8 esquirlas de hielo (las sueltan los yetis y los colosos de cristal).',{items:{hp3:3,mp3:3}});
+ I('hie3q','Cazadora Ingrid','La Reina de la Ventisca',38,'hie2q',[{t:'kill',id:'reina_ventisca',n:1}],'Bajo el templo helado, en la Cripta de la Ventisca (entrada en el glaciar, cerca del altar), una reina antigua duerme encadenada: Morgath la usó para congelar el mar. Llega al Trono, en el segundo piso, y rompe esas cadenas.',{gold:6000,items:{hp4:3,mp4:3},gear:[gid('chest',4)]});
+ I('vol1q','Vigía Cenizo','Fuego en las laderas',36,null,[{t:'kill',id:'salamandra_ceniza',n:10}],'Las salamandras de ceniza salen de las Laderas de Ceniza, al norte del puerto, y queman las barcas. Mata 10 antes de que lleguen al muelle.',{items:{hp3:3}});
+ I('vol2q','Vigía Cenizo','El pulso del volcán',40,'vol1q',[{t:'kill',id:'diablillo_fuego',n:8},{t:'kill',id:'elemental_magma',n:4},{t:'have',id:'brasa',n:10}],'En el Cráter del Volcán, junto a la forja, los diablillos avivan el fuego y los elementales de magma lo protegen. Mata a 8 diablillos y 4 elementales, y tráeme 10 brasas (las sueltan salamandras, diablillos y elementales).',{items:{hp3:3,mp3:3}});
+ I('vol3q','Vigía Cenizo','El Coloso de Lava',44,'vol2q',[{t:'kill',id:'coloso_lava',n:1}],'La forja se alimenta de un Coloso de Lava que duerme bajo el cráter. Entra a las Cámaras de Obsidiana (la entrada está en el cráter, al oeste de la forja), baja al Corazón del Volcán y apágalo antes de que explote.',{gold:8000,items:{hp4:3,mp4:3},gear:[gid('legs',5)]});
+ I('pir1q','Contramaestre Bruno','Cangrejos del tamaño de botes',34,null,[{t:'kill',id:'cangrejo_gigante',n:10},{t:'have',id:'pinza',n:6}],'Los cangrejos gigantes rondan los Islotes Piratas (cruza los puentes de madera hacia el este u oeste). Mata 10 y tráeme 6 pinzas: las suelta cada cangrejo.',{items:{hp3:3}});
+ I('pir2q','Contramaestre Bruno','Sirenas y contrabandistas',38,'pir1q',[{t:'kill',id:'sirena_maldita',n:6},{t:'kill',id:'contrabandista',n:6},{t:'kill',id:'pirata_esqueleto',n:6}],'Las sirenas malditas atraen a los barcos y los contrabandistas se quedan con el botín; en la Isla Calavera, al norte, los piratas esqueleto no dejan de levantarse. Elimina a 6 de cada uno.',{items:{hp3:3,mp3:3}});
+ I('pir3q','Contramaestre Bruno','Barbaverde el Condenado',42,'pir2q',[{t:'kill',id:'barbaverde',n:1}],'Barbaverde hundió su propio barco con tal de no compartir el tesoro, y ahora no puede morir. La Bodega del Naufragio se abre en la Isla Calavera, al este del altar: baja al segundo piso y termina su maldición.',{gold:7000,items:{hp4:3,mp4:3},gear:[gid('head',4)]})})();
 /* Barquero: viaja entre mapas. Cada mapa nuevo se registra aquí y su puerto lleva al mismo Capitán Ragnar (volver = pagar otra vez) */
 const FERRY={
   /* cada mapa nuevo = una línea aquí (+ su Level en world.js con arr.ferry y el mismo Capitán Ragnar en su puerto). lv = nivel mínimo para zarpar a él */
@@ -236,6 +250,9 @@ const NPC_INFO={
  'Brokk · Herrero':{role:'smith',say:'Reparo, forjo y vendo. Tu equipo se desgasta con cada golpe; no lo descuides.'},
  'Lirael · Taberna':{role:'quest',say:'¿Una bebida? Primero el trabajo. Los clientes están nerviosos. Y entre nosotros… dicen que un viejo en lo profundo del Bosque Antiguo, al oeste, cría lobos blancos.'},
  'Garrus · Guardia':{role:'quest',say:'Dentro de la ciudad nadie puede atacarte, y tú tampoco a nadie. Fuera, cada quien se cuida.'},
+ 'Cazadora Ingrid':{role:'quest',say:'El frío mata más que los lobos… y los lobos matan bastante. Tengo trabajo para quien no se congele.'},
+ 'Vigía Cenizo':{role:'quest',say:'El volcán lleva despierto tres noches. Si buscas trabajo, aquí sobra.'},
+ 'Contramaestre Bruno':{role:'quest',say:'Los puentes aguantan, los piratas no. Si te sobra valor, tengo encargos.'},
  'Gruk · Guardia':{role:'quest',say:'Vigilo la entrada oeste. Con calavera roja, los guardias te atacarán.'},
  'Vigía Dorian':{role:'quest',say:'Desde la torre se ve todo… incluso lo que no quisiera ver.'},
  'Lyra · Guardiana':{role:'shop',say:'Aldea Escarcha te da la bienvenida. Pociones y trueque para viajeros.'},

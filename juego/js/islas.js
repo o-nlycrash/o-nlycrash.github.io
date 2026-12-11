@@ -27,8 +27,8 @@ function islaPuerto(L,o){
   L.arr.ferry={x:(dx+.5)*TS,y:(sy+5.6)*TS};L.arr.default=L.arr.ferry;L.start=L.arr.ferry;
 }
 /* esparcidor de decoración con semilla (igual que el de la Isla Esmeralda) */
-function islaScatter(L,R,road0){const W=L.w,placed=[];
-  const nearRoad=(px,py,d)=>{for(let i=0;i<road0.length-1;i++)if(segDist(px/TS,py/TS,road0[i],road0[i+1])<d)return true;return false};
+function islaScatter(L,R,road0,pts){const W=L.w,placed=[];
+  const nearRoad=(px,py,d)=>{for(let i=0;i<road0.length-1;i++)if(segDist(px/TS,py/TS,road0[i],road0[i+1])<d)return true;return !!(pts&&pts.some(p=>Math.hypot(px/TS-p[0],py/TS-p[1])<d+1))};
   const near=(px,py,d)=>placed.some(q=>Math.hypot(q[0]-px,q[1]-py)<d);
   return (n,types,mk,minD,area,rej)=>{let c=0;for(let tries=0;tries<n*16&&c<n;tries++){
     const px=area[0]*TS+R()*(area[2]-area[0])*TS,py=area[1]*TS+R()*(area[3]-area[1])*TS,tx=px/TS|0,ty=py/TS|0;let ok=true;
@@ -37,6 +37,7 @@ function islaScatter(L,R,road0){const W=L.w,placed=[];
     L.add(mk(px,py,tx,ty));placed.push([px,py]);c++}}}
 const islaZ=L=>(n,x0,y0,x1,y1,pvp,lv,ic)=>L.zones.push({n,x0,y0,x1,y1,pvp,lv,ic});
 const islaSP=L=>(n,x0,y0,x1,y1,lo,hi)=>L.spawns.push({n,x0:x0*TS,y0:y0*TS,x1:x1*TS,y1:y1*TS,lv:[lo,hi]});
+function islaEntrada(L,id,x,y,label,glow){disc(L,x,y,2.3,T.BRICK,{});L.set(x,y,T.STAIRS);L.setSpec(x,y,{k:'stairs',dir:'down',to:id,look:'cave',label});L.arr[id]={x:(x+.5)*TS,y:(y+1.6)*TS};L.light((x+.5)*TS,(y+.5)*TS,130,glow,.32);return [x,y]}
 function islaPuertoY(L,dx,y0){let sy=y0;while(sy<L.h-12&&L.get(dx,sy)!==T.WATER)sy++;return sy}
 
 /* ---------------------------------------------------------
@@ -58,7 +59,7 @@ function genIslaHielo(){
   L.add({k:'prop',t:'altar',x:42.5*TS,y:11*TS,w:130,d:60,hw:100,up:140,dn:10});L.light(42.5*TS,11*TS-40,240,[120,200,255],.55,1);
   [[34,8],[50,8],[34,14],[50,14]].forEach(p=>L.light(p[0]*TS,p[1]*TS,160,[150,220,255],.3,1));
   // vegetación: pinos nevados, árboles secos, rocas y arbustos de nieve
-  const scatter=islaScatter(L,R,road0),inPort=(px,py)=>py/TS>sy-9;
+  const ent=islaEntrada(L,'hid1',47,15,'Cripta de la Ventisca',[130,200,255]);const scatter=islaScatter(L,R,road0,[ent]),inPort=(px,py)=>py/TS>sy-9;
   scatter(190,[T.SNOW,T.TUNDRA],(px,py,tx,ty)=>({k:'tree',x:px,y:py,v:(R()*4|0),s:.9+R()*.55,hw:60,up:150,dn:10,h:L.H(tx,ty)}),70,[5,6,80,sy],inPort);
   scatter(26,[T.SNOW,T.TUNDRA],(px,py)=>({k:'deadtree',x:px,y:py,s:.9+R()*.4,v:R()*3|0,hw:50,up:130,dn:10}),110,[6,18,78,sy-8],inPort);
   scatter(46,[T.SNOW,T.TUNDRA,T.ICE],(px,py,tx,ty)=>({k:'rock',sn:1,x:px,y:py,s:.9+R()*1.2,v:R()*3|0,hw:50,up:80,dn:10,h:L.H(tx,ty)}),100,[5,5,80,sy],inPort);
@@ -91,7 +92,7 @@ function genIslaVolcan(){
   L.add({k:'prop',t:'anvil',x:40*TS,y:14.4*TS,w:50,d:30,hw:50,up:60,dn:10});L.add({k:'prop',t:'coal',x:45*TS,y:14.4*TS,w:50,d:30,hw:50,up:50,dn:10});
   const fireAt=(t,x,y,r,c)=>{L.add({k:'fire',t,x,y,hw:40,up:110,dn:10});L.light(x,y-30,r||170,c||[255,160,70],.6,1)};
   fireAt('brazier',38.5*TS,12.2*TS,190,[255,120,50]);fireAt('brazier',46.5*TS,12.2*TS,190,[255,120,50]);
-  const scatter=islaScatter(L,R,road0),inPort=(px,py)=>py/TS>sy-9;
+  const ent=islaEntrada(L,'vod1',34,18,'Cámaras de Obsidiana',[255,120,50]);const scatter=islaScatter(L,R,road0,[ent]),inPort=(px,py)=>py/TS>sy-9;
   scatter(60,[T.ASH,T.GRAVEL],(px,py)=>({k:'deadtree',x:px,y:py,s:.9+R()*.5,v:R()*3|0,burnt:1,hw:50,up:130,dn:10}),90,[5,5,80,sy],inPort);
   scatter(70,[T.ASH,T.GRAVEL,T.CAVE],(px,py,tx,ty)=>({k:'rock',dark:1,x:px,y:py,s:1+R()*1.3,v:R()*3|0,hw:50,up:80,dn:10,h:L.H(tx,ty)}),90,[5,5,80,sy],inPort);
   scatter(40,[T.ASH,T.GRAVEL],(px,py,tx,ty)=>({k:'bush',kind:'dry',x:px,y:py,s:.85+R()*.5,v:R()*3|0,hw:50,up:60,dn:10,h:L.H(tx,ty)}),90,[5,5,80,sy],inPort);
@@ -127,7 +128,7 @@ function genArchipielago(){
   // campamentos piratas en las islas laterales (barriles, cajas, hoguera)
   [[20,40],[76,40],[16,16],[80,16]].forEach((p,i)=>{fireAt('camp',p[0]*TS,p[1]*TS,190);
     L.add({k:'prop',t:'barrel',x:(p[0]-2.2)*TS,y:(p[1]+.8)*TS,w:40,d:26,hw:50,up:70,dn:10});L.add({k:'prop',t:'crate',x:(p[0]+2.4)*TS,y:(p[1]+.4)*TS,w:44,d:30,hw:50,up:70,dn:10})});
-  const scatter=islaScatter(L,R,road0),inPort=(px,py)=>py/TS>sy-9&&Math.abs(px/TS-dx)<14;
+  const ent=islaEntrada(L,'pid1',55,28,'Bodega del Naufragio',[110,255,190]);const scatter=islaScatter(L,R,road0,[ent]),inPort=(px,py)=>py/TS>sy-9&&Math.abs(px/TS-dx)<14;
   scatter(70,[T.SAND],(px,py,tx,ty)=>({k:'tree',jg:1,x:px,y:py,v:2+(R()*2|0),s:.8+R()*.4,hw:60,up:150,dn:10,h:L.H(tx,ty)}),90,[4,6,92,sy],inPort);
   scatter(50,[T.GRASS],(px,py,tx,ty)=>({k:'tree',jg:1,x:px,y:py,v:2+(R()*2|0),s:.85+R()*.4,hw:60,up:150,dn:10,h:L.H(tx,ty)}),80,[4,6,92,sy],inPort);
   scatter(34,[T.SAND,T.GRASS,T.CAVE],(px,py,tx,ty)=>({k:'rock',x:px,y:py,s:.9+R()*1.1,v:R()*3|0,hw:50,up:80,dn:10,h:L.H(tx,ty)}),100,[4,6,92,sy],inPort);
