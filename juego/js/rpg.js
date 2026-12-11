@@ -344,7 +344,7 @@ const pickups=[];
 function putPickup(L,x,y,kind,id,n){pickups.push({lvl:L.id,x,y,kind,id,n,t:0,ph:Math.random()*6})}
 function bossTier(lv){let t=1;for(let i=1;i<SETS.length;i++)if(SETS[i].req<=lv+2)t=i;return t}
 function mobGearTier(lv){const c=[];for(let i=1;i<SETS.length;i++)if(SETS[i].req<=lv&&SETS[i].req>=lv-18)c.push(i);return c.length?c[(Math.random()*c.length)|0]:0}
-function dropLoot(b,m){
+function dropLoot(b,m,S){
   const L=b.homeL,x=b.x,y=b.y,lv=b.lv,boss=!!m.boss,at=()=>({x:x+rnd(-36,36),y:y+rnd(-12,24)});
   const items=[];
   const put=(k,id,n,rare)=>{if(m.pl){const p=at();putPickup(L,p.x,p.y,k,id,n)}else items.push({k,id,n,rare:rare?1:0})};
@@ -356,23 +356,26 @@ function dropLoot(b,m){
   else if(Math.random()<.02){const tg=mobGearTier(lv);if(tg)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tg),1)}
   /* drop RARO de jefes y eventos: poca probabilidad, equipo 2 niveles de set por encima */
   if(boss&&Math.random()<(m.wb?.08:.04)){const tr=Math.min(SETS.length-1,bossTier(lv)+2);put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tr),1,1)}
-  if(items.length)putCorpse(L,x,y,items,boss,m)}
+  if(items.length)putCorpse(L,x,y,items,boss,m,S)}
 /* ---------- cadáveres: hay que lootear (E / botón 💀) ---------- */
 const corpses=[];
-function putCorpse(L,x,y,items,boss,m){let n=0;for(let i=corpses.length-1;i>=0;i--)if(corpses[i].lvl===L.id&&++n>24)corpses.splice(i,1);
-  corpses.push({lvl:L.id,x,y,items,t:0,boss:!!boss,ph:Math.random()*6,n:m.n,rare:items.some(i=>i.rare)})}
+function putCorpse(L,x,y,items,boss,m,S){let n=0;for(let i=corpses.length-1;i>=0;i--)if(corpses[i].lvl===L.id&&++n>24)corpses.splice(i,1);
+  const c={lvl:L.id,x,y,items,t:0,boss:!!boss,ph:Math.random()*6,n:m.n,rare:items.some(i=>i.rare)};if(typeof SHM!=='undefined')SHM.tagCorpse(c,S);corpses.push(c)}
 function nearestCorpse(R){let b=null,bd=R||110;for(const c of corpses){if(c.lvl!==LV.id)continue;const d=Math.hypot(c.x-hero.x,c.y-hero.y);if(d<bd){bd=d;b=c}}return b}
 let lootC=null;
 function itemLine(it){if(it.k==='gold')return{ic:'<i class="cn"></i>',t:money(it.n)+' de oro'};if(it.k==='gear'){let nm='Equipo';try{nm=gearName(it.id)}catch(e){}return{ic:'🛡️',t:nm+(it.rare?' ⭐ RARO':'')}}const I=ITEM(it.id);return{ic:I.ic,t:it.n+'× '+I.n}}
 function renderLoot(){const p=$('#pLoot');if(!p||!lootC)return;
-  p.innerHTML='<h3 style="margin:0 0 6px">💀 '+lootC.n+'<span class="x" data-a="x" style="float:right;cursor:pointer">×</span></h3>'+
-   lootC.items.map((it,i)=>{const l=itemLine(it);return '<button class="btn" data-a="t'+i+'" style="display:flex;width:100%;gap:8px;align-items:center;justify-content:flex-start;margin:3px 0;padding:8px 10px;text-align:left'+(it.rare?';border-color:#ffd24a;box-shadow:0 0 8px #ffd24a88':'')+'"><span style="font-size:18px">'+l.ic+'</span><span>'+l.t+'</span></button>'}).join('')+
+  p.innerHTML='<h3 style="margin:0 0 6px">💀 '+lootC.n+(lootC.prot&&Date.now()<lootC.prot&&lootC.own&&lootC.own!==(window.CLOUD&&CLOUD.uid&&CLOUD.uid())?' 🔒':'')+'<span class="x" data-a="x" style="float:right;cursor:pointer">×</span></h3>'+
+   lootC.items.map((it,i)=>{const l=itemLine(it);return '<button class="btn" data-a="t'+i+'" style="'+(it.pend&&Date.now()-it.pend<3000?'opacity:.45;':'')+'display:flex;width:100%;gap:8px;align-items:center;justify-content:flex-start;margin:3px 0;padding:8px 10px;text-align:left'+(it.rare?';border-color:#ffd24a;box-shadow:0 0 8px #ffd24a88':'')+'"><span style="font-size:18px">'+l.ic+'</span><span>'+l.t+'</span></button>'}).join('')+
    '<button class="btn" data-a="all" style="width:100%;margin-top:6px;padding:9px;border-color:#8ff0a8">✋ Tomar todo</button>'}
-function takeLoot(i){if(!lootC)return;const it=lootC.items[i];if(!it)return;collectPickup({kind:it.k,id:it.id,n:it.n});if(it.rare)toast('⭐ ¡Drop raro! '+itemLine(it).t,4000);lootC.items.splice(i,1);if(!lootC.items.length){corpses.splice(corpses.indexOf(lootC),1);lootC=null;showPanel('#pLoot',false)}else renderLoot()}
+function takeLoot(i){if(!lootC)return;const it=lootC.items[i];if(!it)return;
+  if(lootC.m){if(!it.pend||Date.now()-it.pend>3000)SHM.take(lootC,it);return}
+  if(typeof SHM!=='undefined'&&!SHM.canLoot(lootC)){toast('🔒 Ese cadáver todavía es de otro jugador ('+Math.ceil((lootC.prot-Date.now())/1000)+' s)',1600);return}
+  collectPickup({kind:it.k,id:it.id,n:it.n});if(it.rare)toast('⭐ ¡Drop raro! '+itemLine(it).t,4000);lootC.items.splice(i,1);if(!lootC.items.length){corpses.splice(corpses.indexOf(lootC),1);lootC=null;showPanel('#pLoot',false)}else renderLoot()}
 function openLoot(c){lootC=c;if(!$('#pLoot')){const p=document.createElement('div');p.id='pLoot';p.className='panel card';p.style.cssText='position:fixed;left:50%;top:auto;right:auto;bottom:170px;transform:translateX(-50%);width:min(280px,86vw);height:auto;min-height:0;max-height:46vh;overflow:auto;z-index:30;display:none';
-    p.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x'){showPanel('#pLoot',false);lootC=null}else if(k==='all'){while(lootC&&lootC.items.length)takeLoot(0)}else takeLoot(+k.slice(1))});document.body.appendChild(p)}
+    p.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x'){showPanel('#pLoot',false);lootC=null}else if(k==='all'){if(lootC&&lootC.m){for(let j=0;j<lootC.items.length;j++)takeLoot(j)}else while(lootC&&lootC.items.length){const n0=lootC.items.length;takeLoot(0);if(lootC&&lootC.items.length>=n0)break}}else takeLoot(+k.slice(1))});document.body.appendChild(p)}
   renderLoot();showPanel('#pLoot',true)}
-function lootNearest(){const c=nearestCorpse(120);if(!c)return false;if($('#pLoot')&&$('#pLoot').style.display==='block'&&lootC===c){while(lootC&&lootC.items.length)takeLoot(0)}else openLoot(c);return true}
+function lootNearest(){const c=nearestCorpse(120);if(!c)return false;if($('#pLoot')&&$('#pLoot').style.display==='block'&&lootC===c){if(c.m){for(let j=0;j<c.items.length;j++)takeLoot(j)}else while(lootC&&lootC.items.length){const n0=lootC.items.length;takeLoot(0);if(lootC&&lootC.items.length>=n0)break}}else openLoot(c);return true}
 const ALLSLOTS=['head','chest','legs','boots','weapon','shield','ring','amulet'];
 function giveGear(id,quiet){
   const g=gearOpt(id);

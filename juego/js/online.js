@@ -25,7 +25,7 @@ const ONL=(function(){
         let p=peers.get(k);
         if(!p){p={id:k,x:d.x,y:d.y,ph:0,seen:now,t:d.t};peers.set(k,p)}
         if(d.t!==p.t){p.t=d.t;p.seen=now;p.at=now}
-        p.bx=d.x;p.by=d.y;p.vx=d.vx||0;p.vy=d.vy||0;p.tx=d.x;p.ty=d.y;p.dir=d.d||'s';p.mv=!!d.mv;p.n=d.n||'Jugador';p.k=d.k||'human_m';p.lk=d.lk;p.w=d.w|0;p.lv=d.lv|0;p.sk=d.sk|0;p.hp=typeof d.hp==='number'?d.hp:100;p.cs=Array.isArray(d.cs)?d.cs:null;p.exp=d.exp||0;ANIM.onRemote(p,d.an,Date.now()-(d.t||0))}
+        p.bx=d.x;p.by=d.y;p.vx=d.vx||0;p.vy=d.vy||0;p.tx=d.x;p.ty=d.y;p.dir=d.d||'s';p.mv=!!d.mv;p.n=d.n||'Jugador';p.k=d.k||'human_m';p.lk=d.lk;p.sh=d.sh||null;p.w=d.w|0;p.lv=d.lv|0;p.sk=d.sk|0;p.hp=typeof d.hp==='number'?d.hp:100;p.cs=Array.isArray(d.cs)?d.cs:null;p.exp=d.exp||0;ANIM.onRemote(p,d.an,Date.now()-(d.t||0))}
       for(const k of [...peers.keys()])if(!(k in v)||k===mid)peers.delete(k)},e=>{status='err:'+((e&&e.code)||e)})}
   let px=null,py=null,pt=0;
   let discMode='';
@@ -34,10 +34,10 @@ const ONL=(function(){
     const x=Math.round(hero.x),y=Math.round(hero.y),mv=hero.moving?1:0;
     let vx=0,vy=0;if(px!==null&&now>pt){vx=Math.round((hero.x-px)/((now-pt)/1000));vy=Math.round((hero.y-py)/((now-pt)/1000))}px=hero.x;py=hero.y;pt=now;
     if(Math.abs(vx)>400)vx=0;if(Math.abs(vy)>400)vy=0;
-    const an=ANIM.pack(),sig=x+','+y+','+hero.dir+','+mv+','+(an?an[4]:0)+','+Math.round(hero.hp/Math.max(1,hero.mhp)*20);
+    const an=ANIM.pack(),sig=x+','+y+','+hero.dir+','+mv+','+(an?an[4]:0)+','+Math.round(hero.hp/Math.max(1,hero.mhp)*20)+','+(typeof SHM!=='undefined'?SHM.sig():'');
     if(sig===lastSig&&now-lastSend<2500)return;lastSig=sig;lastSend=now;
     const l=hero.look||{};
-    const pay={a:acct(),u:myUids().slice(-4).map(x=>x.slice(0,6)).join(','),n:String(hero.name||'Jugador').slice(0,14),x,y,vx,vy,d:hero.dir,mv,k:hero.race+'_'+hero.g,lk:[l.skin|0,l.hair===undefined?-1:l.hair,l.top===undefined?-1:l.top,l.legs===undefined?-1:l.legs,l.boots===undefined?-1:l.boots],w:hero.eq.weapon|0,lv:hero.lv,t:Date.now(),sk:hero.skull?1:0,hp:Math.max(0,Math.round(hero.hp/Math.max(1,hero.mhp)*100)),an,cs:(typeof COS!=='undefined')?COS.pack():['','']};
+    const pay={sh:(typeof SHM!=='undefined')?SHM.out(now):{v:1},a:acct(),u:myUids().slice(-4).map(x=>x.slice(0,6)).join(','),n:String(hero.name||'Jugador').slice(0,14),x,y,vx,vy,d:hero.dir,mv,k:hero.race+'_'+hero.g,lk:[l.skin|0,l.hair===undefined?-1:l.hair,l.top===undefined?-1:l.top,l.legs===undefined?-1:l.legs,l.boots===undefined?-1:l.boots],w:hero.eq.weapon|0,lv:hero.lv,t:Date.now(),sk:hero.skull?1:0,hp:Math.max(0,Math.round(hero.hp/Math.max(1,hero.mhp)*100)),an,cs:(typeof COS!=='undefined')?COS.pack():['','']};
     rt().DB.set(myRef,pay).catch(e=>{status='err:'+((e&&e.code)||e)});
     try{const D=rt().DB;if(tagged()){if(now-(send.od||0)>1200){send.od=now;D.onDisconnect(myRef).set(Object.assign({},pay,{mv:0,vx:0,vy:0,exp:Date.now()+15000}));discMode='ghost'}}else if(discMode==='ghost'){D.onDisconnect(myRef).remove();discMode=''}}catch(e){}}
   let toldErr=0,known=new Set();

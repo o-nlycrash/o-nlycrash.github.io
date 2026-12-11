@@ -75,4 +75,4 @@ const EVT=(function(){
     if(Date.now()-lastAnn>300000){lastAnn=Date.now();if(hero.lv>=band(s).min-10)toast('🌍 Jefe mundial activo: '+band(s).zone+' ('+Math.ceil(leftMs()/60000)+' min). Mapa principal.',4000)}
   }catch(e){}}
   setInterval(tick,400);
-  return{hit,tick,active,get boss(){return boss},get shared(){return sh},BANDS,reward,slotNow}})();
+  return{bandOf:band,hit,tick,active,get boss(){return boss},get shared(){return sh},BANDS,reward,slotNow}})();

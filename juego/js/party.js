@@ -58,10 +58,10 @@ const PT=(()=>{
   const near=(mob,lv,x,y,r)=>{let best=null,bd=r;for(const w of wild){if(w.mob!==mob||w.lvl!==LV.id||w.hp<=0||Math.abs(w.lv-lv)>1)continue;const d=Math.hypot(w.x-x,w.y-y);if(d<bd){bd=d;best=w}}return best};
   function onHit(b,dmg,crit){if(!active()||!b.mob||b.pl)return;hq.push({m:b.mob,l:b.lv,x:Math.round(b.x),y:Math.round(b.y),d:dmg,c:crit?1:0});if(hq.length>8)hq.shift()}
   function flush(){const now=performance.now();if(!hq.length||now-hqT<200||!pid||!me())return;hqT=now;T.set('hh/'+me(),{seq:Date.now(),map:LV.id,l:hq.splice(0,8)})}
-  function onRemoteHits(k,e){if(e.map!==LV.id)return;const m=members.get(k);if(!m||!fresh(m)||Math.hypot(m.x-hero.x,m.y-hero.y)>RANGE)return;
+  function onRemoteHits(k,e){if(e.map!==LV.id||(typeof SHM!=='undefined'&&SHM.active()))return;const m=members.get(k);if(!m||!fresh(m)||Math.hypot(m.x-hero.x,m.y-hero.y)>RANGE)return;
     for(const h of e.l||[]){const w=near(h.m,h.l,h.x,h.y,230);if(!w)continue;w.hp=Math.max(1,w.hp-h.d);w.flash=.12;w.aggro=w.aggro||0;
       floaters.push({x:w.x,y:w.y-60,t:0,txt:'-'+h.d,c:h.c?'#ffb070':'#c8e8ff',big:h.c?1:0,sx:Math.random()*20-10});VFX.burst(w.x,w.y-30,'#c8e8ff',.5)}}
-  function onRemoteDeath(e){if(!e.mob)return;const w=near(e.mob,e.mlv,e.x,e.y,260);if(w){const i=wild.indexOf(w);if(i>=0){ANIM.die(w);wild.splice(i,1);if(hero.target===w)hero.target=null;const L=w.homeL;if(L&&w.spw)setTimeout(()=>spawnOne(L,w.spw,MOBS[w.mob]),6000)}}}
+  function onRemoteDeath(e){if(!e.mob||(typeof SHM!=='undefined'&&SHM.active()))return;const w=near(e.mob,e.mlv,e.x,e.y,260);if(w){const i=wild.indexOf(w);if(i>=0){ANIM.die(w);wild.splice(i,1);if(hero.target===w)hero.target=null;const L=w.homeL;if(L&&w.spw)setTimeout(()=>spawnOne(L,w.spw,MOBS[w.mob]),6000)}}}
   // ---- panel ----
   function panelRefresh(){if(!panel||panel.style.display==='none')return;const inP=!!pid;let h='<div style="display:flex;justify-content:space-between;align-items:center"><b>👥 Grupo</b><button class="sb" data-a="x">✕</button></div>';
     if(!inP)h+='<div class="note" style="margin:6px 0">Hasta 5 jugadores comparten la XP de cada monstruo. Todos deben estar cerca y tener al menos 2/3 del nivel del más alto.</div><button class="sb go" data-a="new">Crear grupo</button><div style="margin-top:8px"><input id="ptCode" maxlength="5" placeholder="CÓDIGO" style="width:90px;text-transform:uppercase;padding:5px;border-radius:6px;border:1px solid #888;background:#111;color:#fff"> <button class="sb" data-a="join">Unirme</button></div>';
