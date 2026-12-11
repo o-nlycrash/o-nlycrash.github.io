@@ -6,6 +6,7 @@
    - Pruebas sin internet: ?chatloop=<uid> usa BroadcastChannel. */
 const CHAT=(function(){
   const MAXL=120,RATE=2000,KEEP=60;
+  let lastRead=0;try{lastRead=+localStorage.getItem('oc_chat_read')||0}catch(e){}const markRead=()=>{lastRead=Date.now();try{localStorage.setItem('oc_chat_read',String(lastRead))}catch(e){}};
   let log=[],count=0,unread=0,panel=null,menu=null,pill=null,tab='g',to=null,lastSend=0,started=false,loop=null,startT=Date.now(),mine=[];
   let muted=new Set();try{muted=new Set(JSON.parse(localStorage.getItem('oc_mute')||'[]'))}catch(e){}
   const rt=()=>window.CLOUD&&CLOUD.rt&&CLOUD.rt.db?CLOUD.rt:null;
@@ -40,8 +41,8 @@ const CHAT=(function(){
     if(m.k==='inv'){e.m=String(m.m).slice(0,5).toUpperCase().replace(/[^A-Z0-9]/g,'')}
     log.push(e);if(log.length>KEEP)log.shift();
     const open=panel&&panel.style.display==='block';
-    if(!e.own&&(!open||(dm?tab!=='d':tab!=='g'))){unread++;if(dm&&fresh)toast(m.k==='inv'?'👥 '+esc(e.n)+' te invita a su grupo (toca 🟢 para aceptar)':'✉ '+esc(e.n)+': '+esc(e.m),3500)}
-    paintPill();if(open)render()}
+    if(!e.own&&(!open||(dm?tab!=='d':tab!=='g'))&&(e.t||0)>lastRead){unread++;if(dm&&fresh)toast(m.k==='inv'?'👥 '+esc(e.n)+' te invita a su grupo (toca 🟢 para aceptar)':'✉ '+esc(e.n)+': '+esc(e.m),3500)}
+    if(open&&!e.own&&(dm?tab==='d':tab==='g'))markRead();paintPill();if(open)render()}
   function send(text){const all=clean(text,360);if(!all)return;const now0=Date.now();if(now0-lastSend<RATE)return toast('💬 Espera un momento entre mensajes',1200);if(!me())return toast('💬 Sin conexión',1500);
     if(tab==='d'&&!to)return toast('💬 Elige a quién susurrar (toca a un jugador)',2200);
     const parts=[];let r=all;while(r.length>115){let k=r.lastIndexOf(' ',115);if(k<60)k=115;parts.push(r.slice(0,k).trim());r=r.slice(k).trim()}if(r)parts.push(r);
@@ -70,7 +71,7 @@ const CHAT=(function(){
       h+='<div style="display:flex;gap:6px"><input id="chIn" maxlength="360" placeholder="'+(tab==='d'?'Susurro…':'Escribe un mensaje…')+'" style="flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid #fff3;background:#0008;color:#fff;font-size:14px"><button class="sb go" data-a="s">Enviar</button></div>'}
     const keep=panel.querySelector('#chIn'),v=keep?keep.value:'',f=keep&&document.activeElement===keep;panel.innerHTML=h;const inp=panel.querySelector('#chIn');if(inp){inp.value=v;if(f)inp.focus();inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){const tx=inp.value;inp.value='';send(tx);const n=panel.querySelector('#chIn');if(n)n.value='';render()}if(e.key==='Escape')showPanel('#pChat',false)};inp.onkeyup=e=>e.stopPropagation()}
     const lg=panel.querySelector('#chLog');if(lg)lg.scrollTop=1e6}
-  function open(t){if(!panel)return;if(t)tab=t;const want=panel.style.display!=='block'||!!t;showPanel('#pChat',want);if(panel.style.display==='block'){unread=0;paintPill();render()}}
+  function open(t){if(!panel)return;if(t)tab=t;const want=panel.style.display!=='block'||!!t;showPanel('#pChat',want);if(panel.style.display==='block'){unread=0;markRead();paintPill();render()}}
   function whisper(p){to={u:p.id,n:p.n};open('d');setTimeout(()=>{const i=panel&&panel.querySelector('#chIn');if(i)i.focus()},50)}
   const peerById=id=>(typeof ONL!=='undefined'?ONL.list():[]).find(p=>p.id===id);
   function showMenu(p,x,y){hideMenu();menu=document.createElement('div');menu.style.cssText='position:fixed;z-index:70;background:rgba(14,17,26,.96);border:1px solid #fff4;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:130px;color:#fff;font-size:13px';
@@ -82,7 +83,7 @@ const CHAT=(function(){
   function init(){
     panel=document.createElement('div');panel.id='pChat';panel.className='panel card';panel.style.maxHeight='50vh';panel.style.height='auto';document.body.appendChild(panel);
     panel.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const[k,x]=a.dataset.a.split(':');
-      if(k==='x')showPanel('#pChat',false);else if(k==='t'){tab=x;if(x!=='n')unread=0;paintPill();render()}
+      if(k==='x')showPanel('#pChat',false);else if(k==='t'){tab=x;if(x!=='n')unread=0;markRead();paintPill();render()}
       else if(k==='s'){const i=panel.querySelector('#chIn'),tx=i.value;i.value='';send(tx);const n=panel.querySelector('#chIn');if(n)n.value='';render()}
       else if(k==='w'){const p=peerById(x);if(p)whisper(p)}else if(k==='i'){const p=peerById(x);if(p)invite(p)}else if(k==='m'){const p=peerById(x);if(p){mute(p);render()}}
       else if(k==='u'){to=null;render()}else if(k==='j'){PT.join(x);showPanel('#pChat',false)}});
