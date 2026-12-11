@@ -87,6 +87,14 @@ demon:[
 const SKILL_LV=[1,2,6,10,15,22,30,40,50];   /* nivel de cada habilidad de combate (la 1ª es la básica) */
 const RACE_NET={human:['Red de cazador','🕸️'],elf:['Lazo de enredaderas','🌿'],darkelf:['Telaraña de sombras','🕷️'],dwarf:['Cadena de hierro','⛓️'],beast:['Trampa de instinto','🪤'],orc:['Lazo de huesos','🪢'],undead:['Mano de tumba','🖐️'],demon:['Grilletes infernales','🔗']};
 const raceNet=r=>{const n=RACE_NET[r]||RACE_NET.human;return {id:'Red',n:n[0],ic:n[1],lv:4,cd:1,mp:0,fx:[{t:'net'}],cap:1}};
+/* Hoja de efectos (img/fx) que usa cada habilidad: por palabra del nombre, o por color si no hay */
+const SPR_KW=[['blood',/vida|sangre|mordisco|drenar|alma|pacto de sangre|ansia/i],['ice',/gélid|hielo|tumba|escarcha|congel|nieve/i],['holy',/juicio|bendici|voluntad|fe\b|estandarte|ira del rey|estelar|savia|carga heroica|sagrad|halc[oó]n/i],
+ ['poison',/veneno|niebla|ra[ií]ces|espinas|lluvia de flechas|plaga|marchitar|ponzo/i],['shadow',/sombr|pesadilla|velo|cuchillas|ejecuci|pu[ñn]alada|alas oscuras|legi[oó]n|hueso|pacto oscuro|apocalipsis|robo/i],
+ ['fire',/fuego|llama|brasa|infernal|azufre|forjador|ardiente|ardientes|bola de|garra/i],['earth',/terremoto|martillazo|fisura|colapso|pisot[oó]n|muro|piedra|roca|golpe brutal|embestida|salto|carga del|hachazo/i],
+ ['wind',/viento|instinto|aullido|disparo|flecha|lanza/i],['roar',/grito|rugido|bramido|waaagh|manada|piel de|cerveza|furia|hierro|lobo/i],['slash',/tajo|zarpazo|daga|hacha|tajo|cruz/i]];
+function sprKey(s){const t=s.n||'';for(const [k,r] of SPR_KW)if(r.test(t))return k;
+  const c=(s.fx.find(e=>e.c)||{}).c||'#ffffff',h=c.replace('#','');const R=parseInt(h.substr(0,2),16)||255,G=parseInt(h.substr(2,2),16)||255,B=parseInt(h.substr(4,2),16)||255;
+  if(R>200&&G>200&&B>200)return 'slash';if(B>R&&B>G)return G>130?'ice':'shadow';if(G>R&&G>B)return 'poison';if(R>G&&G>B+40)return G>170?'holy':'fire';return R>G?'blood':'earth'}
 function kitOf(race){const k=(RACE_KITS[race]||RACE_KITS.human).map((x,i)=>Object.assign({},x,{lv:SKILL_LV[i]}));return k.sort((a,b)=>a.lv-b.lv)}
 function fxDesc(f){const x=[];f.forEach(e=>{
   if(e.t==='aoe')x.push('Daño en área ×'+e.m);else if(e.t==='line')x.push('Embiste en línea ×'+e.m);else if(e.t==='shot')x.push((e.pierce?'Disparo que atraviesa ':'Disparo ')+'×'+e.m);

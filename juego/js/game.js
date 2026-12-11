@@ -291,12 +291,17 @@ function tickFx(dt){const b=hero.bf;if(b.t>0){b.t-=dt;if(b.t<=0){b.atk=b.def=b.s
   if(hero.absT>0){hero.absT-=dt;if(hero.absT<=0)hero.abs=0}
   if(hero.hot&&hero.hot.left>0){hero.hot.left-=dt;hero.hp=Math.min(hero.mhp,hero.hp+hero.mhp*hero.hot.p/hero.hot.t*dt)}
   for(const k in hero.cds){hero.cds[k]=Math.max(0,hero.cds[k]-dt)}}
+function skSpr(s,x0,y0){try{const key=sprKey(s),p=s.fx.find(e=>['aoe','stun','slow','dot','drain'].includes(e.t)),l=s.fx.find(e=>e.t==='shot'||e.t==='line');
+  if(p)VFX.spr(hero.x,hero.y-8,key,Math.min(560,p.r*2.3),{dur:.7});
+  else if(l){const a=lastAim===null?0:lastAim,len=l.t==='line'&&l.dash?Math.hypot(hero.x-x0,hero.y-y0)||l.len:Math.min(l.len,460),n=Math.max(2,Math.min(4,Math.round(len/130))),sz=l.t==='shot'?130:Math.max(120,l.w*2);
+    for(let i=0;i<n;i++){const t=(i+.6)/n,px=(l.dash?x0:hero.x)+Math.cos(a)*len*t,py=(l.dash?y0:hero.y)+Math.sin(a)*len*t-24;VFX.spr(px,py,key,sz,{delay:i*.05,dur:.45,ang:key==='slash'?a:0})}}
+  else VFX.spr(hero.x,hero.y-34,key,190,{dur:.7})}catch(e){}}
 function useSkill(s){if(hero.mount&&s)hero.mount=null;if(!s){toast('Vacío: elige tu habilidad en 🛡️ Equipo → Habilidades',1500);return}
   if(hero.stun>0||(hero.cds[s.id]||0)>0)return;if(hero.mp<s.mp){toast('Sin maná',700);return}
-  VFX.col=(s.fx[0]&&s.fx[0].c)||null;const x0=hero.x,y0=hero.y,r=runFx(s);VFX.col=null;if(r===false)return;hero.mp-=s.mp;hero.cds[s.id]=s.cd;
+  VFX.col=(s.fx[0]&&s.fx[0].c)||null;const x0=hero.x,y0=hero.y,r=runFx(s);VFX.col=null;if(r===false)return;hero.mp-=s.mp;hero.cds[s.id]=s.cd;skSpr(s,x0,y0);
   const dist=Math.hypot(hero.x-x0,hero.y-y0),ka=ANIM.kindOf(s);ANIM.play(ka,{ang:dist>8?Math.atan2(hero.y-y0,hero.x-x0):(lastAim===null?undefined:lastAim),dist,c:(s.fx[0]&&s.fx[0].c)||'#ffffff'})}
 let _hsig='';
-function useUlt(){if(hero.stun>0)return;if(hero.ult<100){toast('Furia: '+Math.floor(hero.ult)+'/100',800);return}hero.ult=0;ANIM.play('leap',{c:'#ffd24a',d:.9});VFX.col='#ffd24a';aoe(270,3.6,'ult',true);VFX.col=null;VFX.pillar(hero.x,hero.y,'#ffd24a',230,56);VFX.rune(hero.x,hero.y,230,'#ffd24a',.9);VFX.shock(hero.x,hero.y,290,'#ffd24a');VFX.slash(hero.x,hero.y,faceAngle(),'#ffe48a',{v:2,r:100,w:1.8});VFX.shake(9,.35);VFX.hitstop(.09)}
+function useUlt(){if(hero.stun>0)return;if(hero.ult<100){toast('Furia: '+Math.floor(hero.ult)+'/100',800);return}hero.ult=0;ANIM.play('leap',{c:'#ffd24a',d:.9});try{VFX.spr(hero.x,hero.y-8,'holy',560,{dur:.9})}catch(e){}VFX.col='#ffd24a';aoe(270,3.6,'ult',true);VFX.col=null;VFX.pillar(hero.x,hero.y,'#ffd24a',230,56);VFX.rune(hero.x,hero.y,230,'#ffd24a',.9);VFX.shock(hero.x,hero.y,290,'#ffd24a');VFX.slash(hero.x,hero.y,faceAngle(),'#ffe48a',{v:2,r:100,w:1.8});VFX.shake(9,.35);VFX.hitstop(.09)}
 function dmgBase(){return hero.atk*hero.bf.atk*rnd(.7,1.1)+rnd(3,8)}
 function hit(b,mult,kb){if(b.pl&&!pvpGate(b))return;wearGear('atk',.12);const dmg=Math.round(dmgBase()*mult);if(b.rp&&typeof PVPR!=='undefined')PVPR.hit(b,dmg,mult);if(b.ev&&typeof EVT!=='undefined'){if(hero.lv<EVT.BANDS[b.ev%3].min-10){EVT.hit(b,dmg);return}EVT.hit(b,dmg);b.lastHit=T0}b.hp=(b.rp||b.ev)?Math.max(1,b.hp-dmg):(b.mob&&!MOBS[b.mob].tame)?b.hp-dmg:Math.max(Math.ceil(b.max*.04),b.hp-dmg);b.flash=.18;b.flee=0;b.aggro=1;ANIM.hurt(b,mult);
   floaters.push({x:b.x,y:b.y-60,t:0,txt:(mult>1.8?'💥':'')+'-'+dmg,c:mult>1.8?'#ff8a2a':'#fff0d0',big:mult>1.8?1:0,sx:rnd(-14,14)});

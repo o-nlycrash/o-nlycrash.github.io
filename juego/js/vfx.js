@@ -27,6 +27,9 @@ function shock(x,y,r,c,o){o=o||{};add({k:'shock',x,y,r,c,dur:o.dur||.5,cr:o.cr!=
 function rune(x,y,r,c,dur){add({k:'rune',x,y,r,c,dur:dur||.7})}
 function pillar(x,y,c,h,w){add({k:'pillar',x,y,c,h:h||190,w:w||34,dur:.5})}
 function proj(x1,y1,x2,y2,c,o){o=o||{};const d=Math.hypot(x2-x1,y2-y1)||1;add({k:'proj',x:x1,y:y1,x2,y2,c,arrow:!!o.arrow,dur:clamp(d/1500,.1,.4),tr:[],pw:o.w||1,after:o.after})}
+/* ---------- cuadros de ataque propios (hojas de Flow, 4 cuadros en tira) ---------- */
+const SPR={};function sprImg(k){let i=SPR[k];if(!i){i=SPR[k]=new Image();i.src='img/fx/'+k+'.webp'+(window.BUILD?'?v='+window.BUILD:'')}return i}
+function spr(x,y,key,size,o){o=o||{};sprImg(key);const d=o.delay||0,dur=o.dur||.55;add({k:'spr',x,y,key,size,ang:o.ang||0,delay:d,d0:dur,dur:d+dur,fl:o.fl||0})}
 function streak(x1,y1,x2,y2,c,w){add({k:'streak',x:x1,y:y1,x2,y2,c,w:w||26,dur:.3})}
 function puff(x,y,c,n,spread){n=n||6;for(let i=0;i<n;i++)spark({k:'puff',x:x+rnd(-8,8),y:y+rnd(-4,4),vx:rnd(-1,1)*(spread||60),vy:rnd(-30,-8),l:rnd(.4,.7),c:c||'#d6d0c4',r:rnd(5,10),g:0,a:.4})}
 function crosses(x,y,c,n){for(let i=0;i<(n||10);i++)spark({k:'cross',x:x+rnd(-24,24),y:y-rnd(0,36),vx:rnd(-12,12),vy:-rnd(40,90),l:rnd(.7,1.1),c:c||'#7dffb0',r:rnd(3,5),g:-10})}
@@ -75,6 +78,12 @@ function drawGround(ctx){
 /* ---------- dibujo en el aire (sobre los personajes) ---------- */
 function drawAir(ctx,T0){
   E.forEach(e=>{const k=clamp(e.t/e.dur,0,1),Y=e.y-gy(e.x,e.y);
+    if(e.k==='spr'){const u=clamp((e.t-e.delay)/e.d0,0,1);if(e.t<e.delay)return;const im=SPR[e.key];if(!im||!im.complete||!im.naturalWidth)return;
+      const f=u*3.999,i0=Math.floor(f),fr=f-i0,pop=.72+.28*ease(Math.min(1,u*2.2)),S2=e.size*pop,fade=u>.82?1-(u-.82)/.18:1;
+      ctx.save();ctx.translate(e.x,Y);if(e.ang)ctx.rotate(e.ang);if(e.fl)ctx.scale(1,-1);
+      ctx.globalAlpha=fade*(1-fr*.6);ctx.drawImage(im,i0*256,0,256,256,-S2/2,-S2/2,S2,S2);
+      if(i0<3){ctx.globalAlpha=fade*fr;ctx.drawImage(im,(i0+1)*256,0,256,256,-S2/2,-S2/2,S2,S2)}
+      ctx.restore();return}
     if(e.k==='slash'){const p=ease(k/.62),tail=Math.max(0,p-.62),a=1-Math.max(0,(k-.45)/.55);if(a<=0)return;
       const full=e.v===2,span=full?5.2:2.5,base=e.v===1?e.ang+span/2:e.ang-span/2,dir=e.v===1?-1:1,R=e.r*(full?1.15:1),c=e.c;
       ctx.save();ctx.translate(e.x,Y);ctx.scale(1,.8);ctx.globalCompositeOperation='lighter';
@@ -124,4 +133,4 @@ function drawAir(ctx,T0){
     if(b.dot&&b.dot.t>0&&Math.random()<.16)spark({k:'dot',x:bx+rnd(-14,14),y:by-rnd(10,50),vx:0,vy:-rnd(20,50),l:.6,c:'#8fe06a',r:rnd(2,4),g:0,add:1})})}
 }
 
-return{E,S,out,update,drawGround,drawAir,scale,shake,hitstop,slash,burst,shock,rune,pillar,proj,streak,puff,crosses,halo,dome,motes,smoke,stars,ease}})();
+return{spr,E,S,out,update,drawGround,drawAir,scale,shake,hitstop,slash,burst,shock,rune,pillar,proj,streak,puff,crosses,halo,dome,motes,smoke,stars,ease}})();
