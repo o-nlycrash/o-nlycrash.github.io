@@ -156,6 +156,16 @@ const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)
   if(!cand.length)return;const id=cand[(L/5|0)%cand.length],n=30;
   QUESTS.push({id:'dia'+L,daily:1,g:GIV[k++%4],n:'Cacería diaria: '+MOBS[id].n,lv:L,max:L+35,o:[{t:'kill',id,n}],
    r:{xp:Math.round(.15*xpNeed(mid)/100)*100,gold:Math.round(mid*mid*1.5/50)*50},say:'Hay demasiados '+MOBS[id].n+'. Elimina '+n+' hoy y te pago bien. Puedes repetirlo cada día.'})})})();
+/* ---------- Historia: la saga de Morgath (5 capítulos + epílogo). Cada capítulo se desbloquea por nivel y por el anterior; usa jefes que ya existen. ---------- */
+(()=>{const H=(id,g,n,lv,pre,o,say,x)=>QUESTS.push({id,g,n,lv,pre,story:1,o,r:Object.assign({xp:Math.round(.3*xpNeed(lv)/100)*100,gold:Math.round(lv*lv*3/50)*50},x||{}),say});
+ H('hist1','Garrus · Guardia','Cap. 1 · El sello del ojo',14,'carcelero',[{t:'kill',id:'cultista',n:8}],'El Carcelero llevaba un sello con un ojo: la marca de Morgath. Sus cultistas lo imitan en las Cloacas. Elimina a 8 y sabremos cuántos hay.');
+ H('hist2','Anciano Ventisca','Cap. 2 · El rey encadenado',22,'hist1',[{t:'kill',id:'rey_hielo',n:1}],'Los cultistas buscaban a los reyes antiguos. Morgath encadenó a uno en la Gruta: el Rey del Hielo, que ya no recuerda quién fue. Libéralo de su tormento.',{items:{hp2:3,mp2:3}});
+ H('hist3','Lirael · Taberna','Cap. 3 · Los que no descansan',24,'hist2',[{t:'kill',id:'rey_lich',n:1}],'Dicen que el Rey Lich fue un rey bueno. Morgath le robó el descanso y hoy levanta a los muertos de la Cripta. Dale la paz que merece.',{items:{hp2:4,mp2:4}});
+ H('hist4','Brokk · Herrero','Cap. 4 · El corazón de fuego',34,'hist3',[{t:'kill',id:'senor_magma',n:1}],'La forja de Morgath se alimenta del Señor del Magma. Si lo derrotas, sus armas dejarán de templarse. Y yo te haré un buen pago.',{items:{hp3:3,mp3:3}});
+ H('hist5','Vigía Dorian','Cap. 4 · La marea obedece',38,'hist4',[{t:'kill',id:'kraken_menor',n:1}],'Desde la torre vi cómo el mar se ponía en contra nuestra. Un Kraken Menor obedece a Morgath y hunde los barcos. Acaba con él.',{items:{hp3:4,mp3:4}});
+ H('hist6','Garrus · Guardia','Cap. 5 · La Fortaleza',46,'hist5',[{t:'kill',id:'inquisidor',n:10}],'Morgath espera en su Fortaleza, en la Cordillera del Norte. Antes de llegar a él hay que pasar a sus Inquisidores. Mata a 10 y abre el camino.',{items:{hp4:3,mp4:3}});
+ H('hist7','Garrus · Guardia','Cap. 5 · Morgath, el Señor Oscuro',48,'hist6',[{t:'kill',id:'morgath',n:1}],'Es la hora. Derrota a Morgath y cierra la grieta que abrió hace tres inviernos. Ciudad OnlyCrash te recordará como un héroe.',{soul:0,cos:'nm_heroe',xp:Math.round(.6*xpNeed(48)/100)*100,gold:20000});
+ H('hist8','Vigía Dorian','Epílogo · Más allá de la grieta',60,'hist7',[{t:'kill',id:'heraldo_vacio',n:1}],'Morgath solo era un carcelero. Desde el Vacío algo respondió a su llamada: un Heraldo. La historia no ha terminado…',{items:{hp4:5,mp4:5}})})();
 function qFresh(q){const st=hero.q[q.id];if(q.daily&&st&&st.s==='d'&&st.day!==dayKey())delete hero.q[q.id]}
 const MOUNTS={lobo_blanco:{n:'Lobo blanco',spd:1.28,mob:'lobo_nieve',sc:1.5}};
 const questById=id=>QUESTS.find(q=>q.id===id);
@@ -355,7 +365,7 @@ function qTurn(id){_qm.t=-9;const q=questById(id),st=hero.q[id];if(!q||!st||st.s
   q.o.forEach(o=>{if(o.t==='have')addItem(o.id,-o.n)});
   st.s='d';if(q.daily)st.day=dayKey();const r=q.r;
   if(r.comp&&typeof CP!=='undefined')CP.give(r.comp);
-  if(r.mount&&!hero.mounts.includes(r.mount)){hero.mounts.push(r.mount);toast('🐺 ¡Nueva montura: '+MOUNTS[r.mount].n+'! Pulsa V (PC) o el botón 🐺 para montar',6000);if(typeof syncMountBtn==='function')syncMountBtn()}
+  if(r.cos&&typeof COS!=='undefined')COS.give(r.cos);if(r.mount&&!hero.mounts.includes(r.mount)){hero.mounts.push(r.mount);toast('🐺 ¡Nueva montura: '+MOUNTS[r.mount].n+'! Pulsa V (PC) o el botón 🐺 para montar',6000);if(typeof syncMountBtn==='function')syncMountBtn()}
   if(r.soul)hero.soul+=r.soul;if(r.gold)hero.gold+=r.gold;if(r.items)Object.keys(r.items).forEach(k=>addItem(k,r.items[k]));if(r.gear)r.gear.forEach(g=>giveGear(g,true));
   toast('✅ Misión cumplida: '+q.n+' · +'+money(r.xp)+' XP'+(r.gold?' · +'+money(r.gold)+' <i class="cn"></i>':'')+(r.gear?' · 🛡️ '+r.gear.map(gearName).join(', '):''),4200);
   addXp(r.xp);saveGame()}
@@ -427,7 +437,7 @@ function qObjText(q,st,i){const o=q.o[i],n=qObjCount(q,st,i);
   if(o.t==='link')return 'Conecta tu cuenta de Google desde ⚙ Ajustes → ☁ Nube<span class="sub">Así tu personaje se guarda en la nube y no lo pierdes</span>';
   if(o.t==='kill')return (o.n>1?'Derrota a ':'Derrota a ')+MOBS[o.id].n+' '+n+'/'+o.n+'<span class="sub">Dónde: '+mobPlaces(o.id)+'</span>';
   return 'Reúne '+MATS[o.id].n+' '+n+'/'+o.n+'<span class="sub">Se consigue de: '+matSources(o.id)+'</span>'}
-function rewardText(r){const a=[];if(r.xp)a.push(money(r.xp)+' XP');if(r.soul)a.push('🪬 Amuleto del Alma');if(r.comp)a.push('🐾 Compañero: '+COMPANIONS[r.comp].n);if(r.mount)a.push('🐺 Montura: '+MOUNTS[r.mount].n);if(r.gold)a.push(money(r.gold)+' <i class="cn"></i>');if(r.items)a.push(Object.keys(r.items).map(k=>r.items[k]+'× '+POTS[k].n).join(', '));if(r.gear)a.push('🛡️ '+r.gear.map(gearName).join(', '));return a.join(' · ')}
+function rewardText(r){const a=[];if(r.xp)a.push(money(r.xp)+' XP');if(r.soul)a.push('🪬 Amuleto del Alma');if(r.comp)a.push('🐾 Compañero: '+COMPANIONS[r.comp].n);if(r.mount)a.push('🐺 Montura: '+MOUNTS[r.mount].n);if(r.cos&&typeof COS!=='undefined'&&COS.CAT[r.cos])a.push('🎨 '+COS.CAT[r.cos].n);if(r.gold)a.push(money(r.gold)+' <i class="cn"></i>');if(r.items)a.push(Object.keys(r.items).map(k=>r.items[k]+'× '+POTS[k].n).join(', '));if(r.gear)a.push('🛡️ '+r.gear.map(gearName).join(', '));return a.join(' · ')}
 function qProgressHTML(q,withGiver){const st=hero.q[q.id]||{};
   return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b>'+(withGiver?' <span class="sub" style="display:inline">('+q.g+')</span>':'')+q.o.map((o,i)=>'<span style="display:block">'+(qObjCount(q,st,i)>=o.n?'✔ ':'• ')+qObjText(q,st,i)+'</span>').join('')+'<span class="sub">Premio: '+rewardText(q.r)+'</span></span></div>'}
 function questsOf(npcName){
