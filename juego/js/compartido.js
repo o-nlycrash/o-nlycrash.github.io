@@ -55,9 +55,9 @@ const SHM=(function(){
     it.pend=Date.now();tkL.push([c.cid,it.iid,++tkSeq,Date.now()]);if(tkL.length>KEEP)tkL.shift()}
   function tagCorpse(c,S){c.cid=(me()||'x')+':'+(++cidN);c.items.forEach(i=>{i.iid=++iidN});if(S&&S.own){c.own=S.own;c.prot=S.prot}cpv++}
   /* ---- mochila al morir: cadáver visible y saqueable por todos (el dueño tiene prioridad unos segundos) ---- */
-  const DEATH_PROT=30000,DEATH_LIFE=300;
+  const DEATH_PROT=0,DEATH_LIFE=300;
   function mkDeath(x,y,name,items,own){const c={lvl:LV.id,x,y,items:items.map(i=>({k:i[0],id:i[1]||null,n:i[2],rare:0})),t:0,boss:false,ph:Math.random()*6,n:'Mochila de '+name,rare:false,life:DEATH_LIFE};
-    c.cid=(me()||'x')+':'+(++cidN);c.items.forEach(i=>{i.iid=++iidN});c.own=own;c.prot=Date.now()+DEATH_PROT;cpv++;corpses.push(c);return c}
+    c.cid=(me()||'x')+':'+(++cidN);c.items.forEach(i=>{i.iid=++iidN});c.own=own;c.prot=0;c.own=null;cpv++;corpses.push(c);return c}
   function deathCorpse(bag,name){if(role==='solo')return false;const items=[];if(bag.gold)items.push(['gold','',bag.gold]);
     Object.keys(bag.items).forEach(k=>items.push(['mat',k,bag.items[k]]));bag.gear.forEach(id=>items.push(['gear',id,1]));
     if(!items.length)return true;

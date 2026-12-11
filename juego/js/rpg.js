@@ -424,7 +424,7 @@ function onDeath(){
   const has=bag.gold>0||Object.keys(bag.items).length||bag.gear.length;let shd=false;if(has&&typeof SHM!=='undefined')shd=SHM.deathCorpse(bag,hero.name);if(has&&!shd)hero.bags.push(bag);
   recalcStats(false);ui();
   hero.hp=hero.mhp;hero.mp=Math.max(hero.mp,hero.mmp*.5);hero.ult=0;hero.target=null;
-  toast('💀 Moriste. '+(has?(shd?'Tu mochila ('+bagText(bag)+') quedó en '+bag.place+' y OTROS JUGADORES la pueden saquear (tú tienes 30 s de prioridad). ':'Tu loot bag ('+bagText(bag)+') quedó en '+bag.place+': tienes 5 min para recuperarla. '):'')+(loss?'Perdiste '+money(loss)+' XP. ':'')+(red?'(Calavera roja: lo soltaste todo.) ':'')+'El equipo se desgastó un poco.',6000);
+  toast('💀 Moriste. '+(has?(shd?'Tu mochila ('+bagText(bag)+') quedó en '+bag.place+' y OTROS JUGADORES la pueden saquear (como en Tibia, el primero que llegue). ':'Tu loot bag ('+bagText(bag)+') quedó en '+bag.place+': tienes 5 min para recuperarla. '):'')+(loss?'Perdiste '+money(loss)+' XP. ':'')+(red?'(Calavera roja: lo soltaste todo.) ':'')+'El equipo se desgastó un poco.',6000);
   respawnAt();saveGame()}
 function recoverBag(b){
   hero.gold+=b.gold;Object.keys(b.items).forEach(k=>addItem(k,b.items[k]));b.gear.forEach(id=>giveGear(id,true));

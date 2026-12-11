@@ -75,5 +75,11 @@ const EVT=(function(){
     if(sh.hp<=0){const b=boss;remove();reward(b);return}
     if(Date.now()-lastAnn>300000){lastAnn=Date.now();if(hero.lv>=band(s).min-10)toast('🌍 Jefe mundial activo: '+band(s).zone+' ('+Math.ceil(leftMs()/60000)+' min). Mapa principal.',4000)}
   }catch(e){}}
+  /* aviso antes del evento: 10 min y 1 min */
+  let warnK='';
+  setInterval(()=>{try{if(FORCE||typeof hero==='undefined'||hero.hp<=0)return;const n=sched().next;if(!n)return;const d=n.start-Date.now(),bn=band(n.slot);
+    const k10=n.slot+':10',k1=n.slot+':1';
+    if(d>0&&d<=600000&&d>540000&&warnK!==k10&&warnK!==k1){warnK=k10;toast('⏰ En 10 min sale un JEFE MUNDIAL ('+bn.zone+'). ¡Prepárate y junta gente!',6000)}
+    else if(d>0&&d<=60000&&warnK!==k1){warnK=k1;toast('⏰ ¡En 1 minuto sale el JEFE MUNDIAL! ('+bn.zone+')',6000)}}catch(e){}},5000);
   setInterval(tick,400);
   return{bandOf:band,hit,tick,active,get boss(){return boss},get shared(){return sh},BANDS,reward,slotNow}})();
