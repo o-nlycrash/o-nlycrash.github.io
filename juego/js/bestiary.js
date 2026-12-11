@@ -79,7 +79,24 @@ const MOBS={
  gorila_esmeralda:{n:'Gorila esmeralda',biomes:['selva'],lv:[22,32],hp:2.4,spd:.75,dmg:1.45,ai:'brute',sc:1.3,rad:84,xp:3,noq:1,prov:{b:'beast_m',t:[70,140,85],a:.75,sc:1.25}},
  chaman_selva:{n:'Chamán de la selva',biomes:['selva','ruinas_isla'],lv:[22,34],hp:.95,spd:.95,dmg:1.35,ai:'ranged',sc:1,xp:2.8,noq:1,prov:{b:'darkelf_m',t:[130,210,110],a:.55,sc:1}},
  bucanero_maldito:{n:'Bucanero maldito',biomes:['ruinas_isla'],lv:[26,36],hp:1.6,spd:.95,dmg:1.35,ai:'melee',sc:1.05,xp:3.1,noq:1,prov:{b:'undead_m',t:[90,175,155],a:.6,sc:1.05}},
- guardian_ruinas:{n:'Guardián de las ruinas',biomes:['ruinas_isla'],lv:[28,36],hp:2.6,spd:.65,dmg:1.5,ai:'brute',sc:1.3,rad:86,xp:3.5,noq:1,prov:{b:'dwarf_m',t:[150,175,130],a:.8,sc:1.25}}
+ guardian_ruinas:{n:'Guardián de las ruinas',biomes:['ruinas_isla'],lv:[28,36],hp:2.6,spd:.65,dmg:1.5,ai:'brute',sc:1.3,rad:86,xp:3.5,noq:1,prov:{b:'dwarf_m',t:[150,175,130],a:.8,sc:1.25}},
+ /* ---- Isla de Hielo (Nv 30-42) ---- */
+ lobo_artico:{n:'Lobo ártico',biomes:['taiga_hielo'],lv:[30,38],hp:1.1,spd:1.45,dmg:1.25,ai:'fast',sc:1,xp:3.4,noq:1,prov:{b:'beast_m',t:[200,225,245],a:.7,sc:1}},
+ oso_polar:{n:'Oso polar',biomes:['taiga_hielo'],lv:[31,40],hp:2.8,spd:.7,dmg:1.55,ai:'brute',sc:1.35,rad:88,xp:4,noq:1,prov:{b:'beast_m',t:[235,240,250],a:.8,sc:1.3}},
+ espectro_escarcha:{n:'Espectro de escarcha',biomes:['taiga_hielo','glaciar'],lv:[32,40],hp:.95,spd:.95,dmg:1.4,ai:'ranged',sc:1,xp:3.6,noq:1,prov:{b:'undead_f',t:[140,210,255],a:.55,sc:1}},
+ yeti:{n:'Yeti',biomes:['glaciar'],lv:[34,42],hp:3.2,spd:.7,dmg:1.6,ai:'brute',sc:1.5,rad:96,xp:4.6,noq:1,prov:{b:'orc_m',t:[225,235,245],a:.8,sc:1.45}},
+ golem_hielo:{n:'Gólem de hielo',biomes:['glaciar'],lv:[33,41],hp:3,spd:.6,dmg:1.5,ai:'brute',sc:1.35,rad:90,xp:4.2,noq:1,prov:{b:'dwarf_m',t:[150,215,255],a:.85,sc:1.35}},
+ /* ---- Isla Volcánica (Nv 36-48) ---- */
+ salamandra_ceniza:{n:'Salamandra de ceniza',biomes:['ceniza'],lv:[36,44],hp:1.2,spd:1.4,dmg:1.3,ai:'fast',sc:1,xp:3.8,noq:1,prov:{b:'beast_f',t:[230,90,40],a:.75,sc:1}},
+ diablillo_fuego:{n:'Diablillo de fuego',biomes:['ceniza','crater'],lv:[37,46],hp:.95,spd:.95,dmg:1.45,ai:'ranged',sc:1,xp:4,noq:1,prov:{b:'demon_f',t:[255,120,40],a:.6,sc:1}},
+ golem_obsidiana:{n:'Gólem de obsidiana',biomes:['ceniza','crater'],lv:[38,46],hp:3.2,spd:.6,dmg:1.55,ai:'brute',sc:1.4,rad:92,xp:4.6,noq:1,prov:{b:'dwarf_m',t:[60,50,75],a:.85,sc:1.4}},
+ elemental_magma:{n:'Elemental de magma',biomes:['crater'],lv:[39,48],hp:3,spd:.65,dmg:1.6,ai:'brute',sc:1.4,rad:90,xp:5,noq:1,prov:{b:'demon_m',t:[255,90,20],a:.9,sc:1.35}},
+ /* ---- Archipiélago Pirata (Nv 34-46) ---- */
+ cangrejo_gigante:{n:'Cangrejo gigante',biomes:['archi'],lv:[34,42],hp:1.7,spd:.85,dmg:1.35,ai:'melee',sc:1.15,xp:3.6,noq:1,prov:{b:'beast_m',t:[220,110,80],a:.75,sc:1.1}},
+ contrabandista:{n:'Contrabandista',biomes:['archi'],lv:[34,42],hp:.95,spd:.95,dmg:1.4,ai:'ranged',sc:1,xp:3.7,noq:1,prov:{b:'human_m',t:[150,70,60],a:.5,sc:1}},
+ sirena_maldita:{n:'Sirena maldita',biomes:['archi'],lv:[36,44],hp:1,spd:.95,dmg:1.45,ai:'ranged',sc:1,xp:4,noq:1,prov:{b:'elf_f',t:[70,200,200],a:.6,sc:1}},
+ pirata_esqueleto:{n:'Pirata esqueleto',biomes:['archi','calavera'],lv:[35,44],hp:1.6,spd:.95,dmg:1.4,ai:'melee',sc:1.05,xp:4,noq:1,prov:{b:'undead_m',t:[220,215,190],a:.6,sc:1.05}},
+ capitan_espectral:{n:'Capitán espectral',biomes:['calavera'],lv:[38,46],hp:3,spd:.7,dmg:1.6,ai:'brute',sc:1.35,rad:88,xp:5,noq:1,prov:{b:'undead_m',t:[120,200,190],a:.7,sc:1.3}}
 };
 Object.keys(MOBS).forEach(id=>{const m=MOBS[id];m.id=id;m.reach=m.reach||(m.boss?150:112);m.rad=m.rad||66;m.cd=m.cd||1.8});
 
@@ -115,7 +132,7 @@ const ABISMO=[
   ['t','f','r','b'].forEach(s=>{const m=MOBS[k(s)];m.id=k(s);m.reach=m.boss?150:112;m.rad=m.rad||66;m.cd=m.cd||1.8})})})();
 
 const BOSS_OF={};Object.values(MOBS).forEach(m=>{if(m.boss)BOSS_OF[m.boss]=m.id});
-const ZONE_BIOME={'Pradera Nevada':'meadow','Lago del Pescador':'lake','Bosque Helado':'frost','Bosque Antiguo':'forest','Pantano Podrido':'swamp','Marismas Podridas':'swamp','Costa Rota':'coast','Glaciar Eterno':'ice','Cordillera del Norte':'mount','Cordillera Este':'mount','Montaña del Vigía':'mount','Mina de Cristal (entrada)':'mount','Desierto Dorado':'desert','Cordillera Ígnea':'fire','Tierras Quemadas':'fire','Selva Esmeralda':'selva','Ruinas del Norte':'ruinas_isla'};
+const ZONE_BIOME={'Pradera Nevada':'meadow','Lago del Pescador':'lake','Bosque Helado':'frost','Bosque Antiguo':'forest','Pantano Podrido':'swamp','Marismas Podridas':'swamp','Costa Rota':'coast','Glaciar Eterno':'ice','Cordillera del Norte':'mount','Cordillera Este':'mount','Montaña del Vigía':'mount','Mina de Cristal (entrada)':'mount','Desierto Dorado':'desert','Cordillera Ígnea':'fire','Tierras Quemadas':'fire','Selva Esmeralda':'selva','Ruinas del Norte':'ruinas_isla','Taiga Helada':'taiga_hielo','Glaciar Cristalino':'glaciar','Laderas de Ceniza':'ceniza','Cráter del Volcán':'crater','Islotes Piratas':'archi','Isla Calavera':'calavera'};
 const DUNGEON_BIOME={nid:'nest',tem:'temple',mor:'fort',clo:'sewer',min:'mine',gru:'frostcave',tum:'tomb',nau:'wreck',cri:'crypt',for:'forge',grA:'riftA',grB:'riftB',grC:'riftC',grD:'riftD',grE:'riftE'};
 'FGHIJKLMNOPQRSTUVWXY'.split('').forEach(L=>{DUNGEON_BIOME['gr'+L]='rift'+L});
 function biomeOf(L,spw){

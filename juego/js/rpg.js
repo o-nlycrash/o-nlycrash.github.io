@@ -216,7 +216,10 @@ const questById=id=>QUESTS.find(q=>q.id===id);
 const FERRY={
   /* cada mapa nuevo = una línea aquí (+ su Level en world.js con arr.ferry y el mismo Capitán Ragnar en su puerto). lv = nivel mínimo para zarpar a él */
   maps:[{id:'costa',n:'Muelle de Costa Rota',lvl:'sur',lv:1,info:'Ciudad y continente'},
-        {id:'esmeralda',n:'Isla Esmeralda',lvl:'esm1',lv:22,info:'Selva y ruinas · Nv 22-36'}],
+        {id:'esmeralda',n:'Isla Esmeralda',lvl:'esm1',lv:22,info:'Selva y ruinas · Nv 22-36'},
+        {id:'hielo',n:'Isla de Hielo',lvl:'hie1',lv:30,info:'Taiga y glaciar · Nv 30-42'},
+        {id:'piratas',n:'Archipiélago Pirata',lvl:'pir1',lv:34,info:'Islotes y puentes · Nv 34-46'},
+        {id:'volcan',n:'Isla Volcánica',lvl:'vol1',lv:36,info:'Ceniza y lava · Nv 36-48'}],
   get here(){const m=FERRY.maps.find(x=>LV&&x.lvl===LV.id);return m?m.id:null},
   price:lv=>Math.max(50,Math.round((40+lv*16)/10)*10),
   fare(a,b){return FERRY.price(Math.max(a.lv,b.lv))},               /* ida y vuelta cuestan igual: manda el mapa más difícil de los dos */

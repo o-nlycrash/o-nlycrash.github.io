@@ -694,6 +694,7 @@ function buildWorld(){
   LV.sur=genSurface();
   LV.torre2=genTower2();
   LV.esm1=genIsla();
+  LV.hie1=genIslaHielo();LV.vol1=genIslaVolcan();LV.pir1=genArchipielago();
   LV.clo1=genDungeon('clo1','Cloacas · Nivel 1',72,54,777,{style:'sewer',floor:T.BRICK,n:9,upFrom:'sur',downTo:'clo2',spikes:1,fires:1,pits:2,pitTo:'clo2',mobs:2,lv:[3,8],lvTxt:'Nv 5-12'});
   LV.clo2=genDungeon('clo2','Cloacas · Nivel 2 (Guarida del Carcelero)',80,56,778,{style:'sewer',floor:T.BRICK,n:10,upFrom:'clo1',boss:1,spikes:2,fires:2,mobs:2,lv:[6,12],lvTxt:'Nv 12-20 · Jefe'});
   LV.min1=genDungeon('min1','Mina de Cristal · Nivel 1',76,56,901,{style:'mine',floor:T.CAVE,n:10,upFrom:'sur',downTo:'min2',spikes:1,fires:2,mobs:2,lv:[5,10],lvTxt:'Nv 20-26'});
