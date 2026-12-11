@@ -278,6 +278,8 @@ function genCity(){
   // guardias y vecinos
   L.npcs.push({lvl:'sur',k:'beast_m',n:'Garrus · Guardia',set:1,sc:1,x:42*TS-140,y:23*TS,home:[42*TS-140,23*TS]});
   L.npcs.push({lvl:'sur',k:'dwarf_m',n:'Maestro Kael · Entrenador',set:1,sc:1.05,x:46*TS,y:23*TS,home:[46*TS,23*TS]});
+  L.npcs.push({lvl:'sur',k:'human_f',n:'Brisa · Inmobiliaria',set:1,sc:1,x:44*TS,y:25*TS,home:[44*TS,25*TS]});
+  L.npcs.push({lvl:'sur',k:'human_m',n:'Teo · Pescador',set:1,sc:1,x:5.5*TS,y:11.5*TS,home:[5.5*TS,11.5*TS]});
   L.npcs.push({lvl:'sur',k:'orc_m',n:'Gruk · Guardia',set:1,sc:1.1,x:23*TS+10,y:18.6*TS,home:[23*TS+10,18.6*TS]});
   L.npcs.push({lvl:'sur',k:'human_m',n:'Vigía Dorian',set:1,sc:1,x:41*TS,y:38.7*TS,home:[41*TS,38.7*TS]});
   // torre del vigía sobre la meseta
