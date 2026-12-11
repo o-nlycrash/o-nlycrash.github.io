@@ -69,7 +69,7 @@ const GPV=(function(){let box=null,cvs=null,raf=0,cur=null;
     box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;background:#14110d;border:2px solid #c9a24a;border-radius:12px;padding:10px;text-align:center;color:#fff;font:13px system-ui;max-width:240px';
     box.innerHTML='<b>'+gearName(id)+'</b><div class="sub" style="opacity:.8;margin:2px 0 6px">'+gStat(id)+'</div>';
     cvs=document.createElement('canvas');cvs.width=200;cvs.height=220;cvs.style.cssText='background:linear-gradient(#2a3a4a,#1a2430);border-radius:8px;width:200px;height:220px';box.appendChild(cvs);
-    const n=document.createElement('div');n.style.cssText='font-size:11px;opacity:.75;margin:6px 0';n.textContent=gi.slot==='weapon'?'Así se ve en tu personaje.':'Así se ve en tu personaje.';box.appendChild(n);
+    const n=document.createElement('div');n.style.cssText='font-size:11px;opacity:.75;margin:6px 0';n.textContent=gi.slot==='weapon'?'Así se ve en tu personaje.':'Esta pieza da estadísticas, pero no se dibuja en el personaje.';box.appendChild(n);
     const b=document.createElement('button');b.textContent='Cerrar';b.style.cssText='padding:6px 14px';b.onclick=close;box.appendChild(b);document.body.appendChild(box);loop()}
   document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pv]');if(t){e.stopPropagation();open(t.getAttribute('data-pv'))}},true);
   return{open,close}})();

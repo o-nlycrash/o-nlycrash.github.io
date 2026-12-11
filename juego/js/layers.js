@@ -351,8 +351,10 @@ function handInfo(key,info,W,Hh){
 
 /* ---------- composición ---------- */
 const compCache=new Map();
+/* como en Tibia-estilo del dueño: solo se ve el arma en el personaje; casco, peto, grebas, botas y escudo no se dibujan */
+const SHOW_ARMOR=false;
 function composeStrip(key,eq,look,mode){mode=mode||0; /* 0 normal · 1 cuerpo sin arma · 2 solo el arma (para animar el ataque) */
-  const aT=['head','chest','legs','boots'].map(sl=>{const t=eqTier(eq,sl);return t>=1?VIS(t):-1});
+  const aT=['head','chest','legs','boots'].map(sl=>{const t=SHOW_ARMOR?eqTier(eq,sl):-1;return t>=1?VIS(t):-1});
   const sig=key+'|o4|w'+eq.weapon+'|a'+aT.join(',')+'|'+lookSig(look)+(mode?'|m'+mode:'');
   let c=compCache.get(sig);if(c)return c;
   let im=IMG(BODY_SRC(key));if(!ok(im))return null;im=flipSides(im,key);
