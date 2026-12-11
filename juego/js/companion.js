@@ -1,6 +1,7 @@
 // Compañeros de combate: se consiguen por misión, siguen al héroe y atacan a su objetivo.
 let CP_ERR=0;
 const COMPANIONS={
+ lobito_escarcha:{n:'Lobito de escarcha',mob:'lobo_nieve',sc:.5,atk:.06,cd:1.6,rng:200,col:'#bfe9ff',txt:'te acompaña y muerde suave (exclusivo del Pase)'},
  lobo_cachorro:{n:'Cachorro de lobo',mob:'lobo_nieve',sc:.62,atk:.20,cd:1.5,rng:210,col:'#e8f4ff',txt:'muerde a tu objetivo'},
  diablillo_fiel:{n:'Diablillo fiel',mob:'diablillo',sc:.75,atk:.30,cd:1.3,rng:300,col:'#ff8a2a',txt:'lanza llamas a distancia'},
  grifo_tormenta:{n:'Grifo de tormenta',mob:'abJf',sc:.7,atk:.46,cd:1.1,rng:240,hpF:1.3,col:'#9fd6ff',txt:'ataca con rayos y garras'},

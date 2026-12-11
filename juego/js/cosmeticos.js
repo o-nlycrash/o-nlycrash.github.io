@@ -54,6 +54,7 @@ const COS=(function(){
   const F=(i,r)=>PASS[i-1].f=r,P=(i,r)=>PASS[i-1].p=r;
   [[1,{gold:1500}],[3,{items:{hp3:5}}],[5,{cos:'tr_nieve'}],[7,{gold:3000}],[9,{items:{mp3:5}}],[11,{gold:4000}],[13,{cos:'aura_hielo'}],[15,{items:{hp4:6,mp4:6}}],[17,{gold:6000}],[20,{cos:'nm_invierno'}]].forEach(a=>F(a[0],a[1]));
   [[1,{gold:2000}],[3,{items:{hp3:8}}],[4,{gold:2500}],[5,{items:{mp3:8}}],[7,{items:{hp3:10,mp3:10}}],[8,{gold:3500}],[9,{items:{hp4:5}}],[11,{items:{mp4:5}}],[12,{gold:4500}],[13,{items:{hp4:6,mp4:6}}],[15,{items:{hp4:8,mp4:8}}],[16,{gold:5500}],[17,{items:{hp4:10,mp4:10}}],[19,{gold:7000}]].forEach(a=>P(a[0],a[1]));
+  P(8,{gold:3500,comp:'lobito_escarcha'});P(16,{gold:5000,soul:1});
   [[2,{cos:'tr_cometa'}],[6,{cos:'aura_eclipse'}],[10,{gold:8000,items:{hp4:4,mp4:4}}],[14,{cos:'nm_temporada'}],[18,{cos:'tr_aurora'}],[20,{cos:'aura_celeste'}]].forEach(a=>P(a[0],a[1]));
   const st=()=>{const c=hero.cos=hero.cos||{own:[],on:{}};c.own=c.own||[];c.on=c.on||{};
     if(!c.mig){c.mig=1;c.own=c.own.map(x=>OLD[x]||x).filter((x,i,a)=>a.indexOf(x)===i);if(c.on.title){c.on.name=OLD[c.on.title]||c.on.name||'';delete c.on.title}}
@@ -206,6 +207,7 @@ const COS=(function(){
     const r=PASS[i-1][track];if(!r)return;p.done.push(key);
     if(r.gold){hero.gold+=r.gold;toast('🪙 +'+r.gold.toLocaleString('es'),1800)}
     if(r.items)for(const k in r.items)hero.items[k]=(hero.items[k]||0)+r.items[k];
+    if(r.comp&&typeof CP!=='undefined')CP.give(r.comp);if(r.soul){hero.soul=Math.min(3,(hero.soul||0)+r.soul);toast('🪬 +1 Amuleto del Alma',2200)}
     if(r.cos)give(r.cos);try{saveGame()}catch(e){}}
   // ---- dinero real (Stripe): paquete 'n_<id>' ----
   const realOf=k=>k==='n_pase'?{n:'Pase Premium de temporada 1',usd:PASS_USD}:PACKS[k.slice(2)]?{n:PACKS[k.slice(2)].n,usd:PACKS[k.slice(2)].usd}:CAT[k.slice(2)]&&CAT[k.slice(2)].usd?{n:CAT[k.slice(2)].n,usd:CAT[k.slice(2)].usd}:null;
@@ -219,7 +221,7 @@ const COS=(function(){
   // ---------- panel ----------
   let panel=null,tab='cos';
   const POT={hp:'🧪',mp:'🧴'};
-  const rtxt=r=>!r?'':[r.gold?'🪙 '+r.gold.toLocaleString('es'):'',r.items?Object.keys(r.items).map(k=>(r.items[k]+'× '+(/^hp/.test(k)?'poción de vida':/^mp/.test(k)?'poción de maná':k)+' '+(k.match(/\d+/)||[''])[0])).join(', '):'',r.cos?'🎨 '+CAT[r.cos].n:''].filter(Boolean).join(' · ');
+  const rtxt=r=>!r?'':[r.gold?'🪙 '+r.gold.toLocaleString('es'):'',r.items?Object.keys(r.items).map(k=>(r.items[k]+'× '+(/^hp/.test(k)?'poción de vida':/^mp/.test(k)?'poción de maná':k)+' '+(k.match(/\d+/)||[''])[0])).join(', '):'',r.cos?'🎨 '+CAT[r.cos].n:'',r.comp?'🐾 Compañero: Lobito de escarcha':'',r.soul?'🪬 Amuleto del Alma':''].filter(Boolean).join(' · ');
   // vistas previas animadas (tu personaje con el aura / la estela / el nombre puesto; oro y pociones del pase)
   const PW=72,PH=62;
   const prevTag=(d,w,h)=>{w=w||PW;h=h||PH;return '<canvas class="cvp" '+d+' width="'+w*2+'" height="'+h*2+'" style="width:'+w+'px;height:'+h+'px;border-radius:9px;background:radial-gradient(circle at 50% 70%,rgba(255,255,255,.12),rgba(255,255,255,.03));flex:none"></canvas>'};
@@ -263,7 +265,7 @@ const COS=(function(){
           h+=row('<span style="display:flex;align-items:center;gap:8px">'+prevTag('data-id="'+id+'"',x.k==='trail'||x.k==='name'?104:0)+'<b>'+x.n+'</b></span>'+(own?'<button class="sb'+(on?' go':'')+'" style="'+btn+'" data-a="e:'+id+'">'+(on?'✔ Puesto':'Ponerme')+'</button>':(x.usd?'<button class="sb go" style="'+btn+'" data-a="r:n_'+id+'">💎 US$'+x.usd+'</button>':'<span class="sub" style="text-align:right">'+(x.src==='pase'?'Solo en el<br>Pase Premium':x.src==='pack'?'Solo dentro<br>de un Pack':'Se gana<br>en el juego')+'</span>')))}}}
     else{const next=l>=20?'Completo':(p.pts%PTS)+' / '+PTS;h+='<div class="note"><b>'+SEASON+'</b><br>Nivel '+l+' / 20 · puntos al siguiente: '+next+'<br>Matar monstruos = 1 punto, jefes = 15.</div>'+(p.prem?'<div class="note">💎 Tienes el pase Premium</div>':'<div class="note">Pista Premium: <b>un premio en casi todos los niveles</b> (20 en total), incluidos 4 cosméticos <b>exclusivos</b> que no se venden en la tienda. <button class="sb go" style="'+btn+'" data-a="r:n_pase">💎 Comprar · US$'+PASS_USD+'</button><br><span class="sub">Los Fundadores con pase del juego anterior ya la tienen.</span></div>');
       h+='<div style="max-height:52vh;overflow:auto">';for(let i=1;i<=20;i++){const e=PASS[i-1];['f','p'].forEach(t=>{const r=e[t];if(!r)return;const done=p.done.includes(i+t),ok=l>=i&&(t==='f'||p.prem);
-        const ic=r.cos?prevTag('data-id="'+r.cos+'"',CAT[r.cos].k==='trail'||CAT[r.cos].k==='name'?104:0):r.gold?prevTag('data-rw="gold|'+r.gold+'"'):prevTag('data-rw="it|'+Object.keys(r.items)[0]+'"');
+        const ic=r.comp?'<span style="font-size:28px">🐾</span>':(r.soul&&!r.gold)?'<span style="font-size:28px">🪬</span>':r.cos?prevTag('data-id="'+r.cos+'"',CAT[r.cos].k==='trail'||CAT[r.cos].k==='name'?104:0):r.gold?prevTag('data-rw="gold|'+r.gold+'"'):prevTag('data-rw="it|'+Object.keys(r.items)[0]+'"');
         h+=row('<span style="display:flex;align-items:center;gap:8px">'+ic+'<span><b>Nv '+i+(t==='p'?' 💎 Premium':' · Gratis')+'</b><br><span style="font-size:12px">'+rtxt(r)+'</span></span></span>'+(done?'<span class="sub">✔</span>':'<button class="sb'+(ok?' go':'')+'" style="'+btn+'" data-a="c:'+i+':'+t+'">'+(ok?'Reclamar':'🔒')+'</button>'),l>=i?1:.6)})}h+='</div>'}
     const sc=panel.scrollTop;panel.innerHTML=h;panel.scrollTop=sc;startPrev()}
   function open(){if(!panel){panel=document.createElement('div');panel.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:rgba(18,22,32,.97);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px;width:min(420px,92vw);max-height:86vh;overflow:auto;color:#fff;font-size:13px;display:none';document.body.appendChild(panel);
