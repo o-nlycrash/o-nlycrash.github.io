@@ -354,7 +354,7 @@ const _atkC=new Map();
 function atkSheet(key,wp,look){const im=IMG('a/atk/'+key+'_'+wp+'.png');if(!ok(im))return null;
   const sig=key+'_'+wp+'|'+lookSig(look);let c=_atkC.get(sig);if(c)return c;
   c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
-  if(look&&!lookIsDef(look)){const mi=IMG('a/atk/'+key+'_'+wp+'_m.png');if(!ok(mi))return null;try{applyLook(g,c.width,c.height,null,'atk:'+key+'_'+wp,look,null)}catch(e){}}
+  if(look&&!lookIsDef(look)){const mi=IMG('a/atk/'+key+'_'+wp+'_m.png');if(!ok(mi))return null;let r2=false;try{r2=applyLook(g,c.width,c.height,null,'atk:'+key+'_'+wp,look,null)}catch(e){}if(r2===false)return null}
   if(_atkC.size>48)_atkC.delete(_atkC.keys().next().value);_atkC.set(sig,c);return c}
 /* ---------- composición ---------- */
 const compCache=new Map();
