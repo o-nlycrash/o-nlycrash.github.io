@@ -57,6 +57,7 @@ const EVT=(function(){
     const lvX=Math.min(hero.lv,bd.lv),f=part?.4:1,xp=Math.round(.5*f*xpNeed(lvX)/100)*100,gold=Math.round(f*bd.lv*bd.lv*5/100)*100;
     addXp(xp);hero.gold+=gold;if(typeof COS!=='undefined')COS.pts(part?10:30);let g='';
     if(!part&&Math.random()<.3+.4*Math.min(1,share)){let t=0;SETS.forEach((q,i)=>{if(q.req<=bd.lv)t=i});const sl=ALLSLOTS[(Math.random()*ALLSLOTS.length)|0],id=gid(sl,t);if(t>0&&!hero.own.has(id)){giveGear(id,true);g=' · 🛡️ '+gearName(id)}}
+    if(!part&&typeof WBRARE!=='undefined'&&WBRARE[bd.mob]){const R=WBRARE[bd.mob];if(!hero.mounts.includes(R.mount)&&Math.random()<.04+.04*Math.min(1,share)){collectPickup({kind:'mount',id:R.mount,n:1})}else if(!(hero.comps||[]).includes(R.pet)&&Math.random()<.06+.06*Math.min(1,share)){collectPickup({kind:'pet',id:R.pet,n:1})}}
     if(!part&&Math.random()<.06+.06*Math.min(1,share)){const sl=ALLSLOTS[(Math.random()*ALLSLOTS.length)|0],t2=Math.min(SETS.length-1,bossTier(bd.lv)+2),id=gid(sl,t2);if(!hero.own.has(id)){giveGear(id,true);g+=' · ⭐ RARO: '+gearName(id)}}
     toast(part?'🌍 El jefe se escapó, pero peleaste: +'+money(xp)+' XP · +'+money(gold)+' <i class="cn"></i> · +10 pts del Pase':'🏆 ¡Jefe mundial derrotado entre todos! +'+money(xp)+' XP · +'+money(gold)+' <i class="cn"></i> · +30 pts del Pase'+g,7000);try{saveGame()}catch(e){}}
   function tick(){try{

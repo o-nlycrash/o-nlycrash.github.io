@@ -217,7 +217,10 @@ const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)
  H('isla4q','Vigía Dorian','Epílogo II · Los tres sellos',48,['hie3q','vol3q','pir3q'],[{t:'have',id:'esencia_vacio',n:10}],'Ingrid, Cenizo y Bruno me escribieron lo mismo: la Reina de la Ventisca, el Coloso de Lava y Barbaverde llevaban cada uno un sello con el ojo de Morgath, y los tres lo usaban para alimentar algo en el Vacío. Rotos los sellos, queda su esencia: tráeme 10 esencias del Vacío (las sueltan los jefes, los espectros de escarcha y los capitanes espectrales) y la sellamos para siempre.',{gold:15000,items:{hp5:3,mp5:3},gear:[gid('chest',5)]});
  H('hist8','Vigía Dorian','Epílogo · Más allá de la grieta',60,'hist7',[{t:'kill',id:'heraldo_vacio',n:1}],'Morgath solo era un carcelero. Desde el Vacío algo respondió a su llamada: un Heraldo. La historia no ha terminado…',{items:{hp4:5,mp4:5}})})();
 function qFresh(q){const st=hero.q[q.id];if(q.daily&&st&&st.s==='d'&&st.day!==dayKey())delete hero.q[q.id]}
-const MOUNTS={lobo_blanco:{n:'Lobo blanco',spd:1.28,mob:'lobo_nieve',sc:1.5}};
+const MOUNTS={lobo_blanco:{n:'Lobo blanco',spd:1.28,mob:'lobo_nieve',sc:1.5},
+  oso_hielo:{n:'Oso de escarcha',spd:1.24,mob:'oso_escarcha',sc:1.4},salamandra_ceniza:{n:'Salamandra de ceniza',spd:1.26,mob:'salamandra_ceniza',sc:1.4},cangrejo_pirata:{n:'Cangrejo pirata',spd:1.22,mob:'cangrejo_gigante',sc:1.3}};
+/* premios MUY raros de los jefes mundiales de las islas */
+const WBRARE={yeti_alfa:{mount:'oso_hielo',pet:'cria_yeti'},titan_ceniza:{mount:'salamandra_ceniza',pet:'cria_magma'},cangrejo_rey:{mount:'cangrejo_pirata',pet:'cangrejito'}};
 const questById=id=>QUESTS.find(q=>q.id===id);
 /* ---------- misiones de las islas (3 por isla, en cadena; las da el guía del puerto) ---------- */
 (()=>{const I=(id,g,n,lv,pre,o,say,x)=>QUESTS.push({id,g,n,lv,pre,isla:1,o,r:Object.assign({xp:Math.round(.22*xpNeed(lv)/100)*100,gold:Math.round(lv*lv*2.4/50)*50},x||{}),say});
@@ -355,6 +358,7 @@ function dropLoot(b,m,S){
   if(boss){put('mat','esencia_vacio',1+(Math.random()<.5?1:0));put('mat','corazon',1);const tb=bossTier(lv);put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1);if(m.wb){put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1);put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1);put('mat','esencia_vacio',2);put('mat','corazon',1)}if(Math.random()<.35)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1)}
   else if(Math.random()<.02){const tg=mobGearTier(lv);if(tg)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tg),1)}
   /* drop RARO de jefes y eventos: poca probabilidad, equipo 2 niveles de set por encima */
+  {const R=WBRARE[m.id];if(R&&boss){if(!hero.mounts.includes(R.mount)&&Math.random()<.03)put('mount',R.mount,1,1);if(!(hero.comps||[]).includes(R.pet)&&Math.random()<.05)put('pet',R.pet,1,1)}}
   if(boss&&Math.random()<(m.wb?.08:.04)){const tr=Math.min(SETS.length-1,bossTier(lv)+2);put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tr),1,1)}
   if(items.length)putCorpse(L,x,y,items,boss,m,S)}
 /* ---------- cadáveres: hay que lootear (E / botón 💀) ---------- */
@@ -363,7 +367,7 @@ function putCorpse(L,x,y,items,boss,m,S){let n=0;for(let i=corpses.length-1;i>=0
   const c={lvl:L.id,x,y,items,t:0,boss:!!boss,ph:Math.random()*6,n:m.n,rare:items.some(i=>i.rare)};if(typeof SHM!=='undefined')SHM.tagCorpse(c,S);corpses.push(c)}
 function nearestCorpse(R){let b=null,bd=R||110;for(const c of corpses){if(c.lvl!==LV.id)continue;const d=Math.hypot(c.x-hero.x,c.y-hero.y);if(d<bd){bd=d;b=c}}return b}
 let lootC=null;
-function itemLine(it){if(it.k==='gold')return{ic:'<i class="cn"></i>',t:money(it.n)+' de oro'};if(it.k==='gear'){let nm='Equipo';try{nm=gearName(it.id)}catch(e){}return{ic:'🛡️',t:nm+(it.rare?' ⭐ RARO':'')}}const I=ITEM(it.id);return{ic:I.ic,t:it.n+'× '+I.n}}
+function itemLine(it){if(it.k==='mount')return{ic:'🐾',t:'MONTURA: '+MOUNTS[it.id].n+' ⭐'};if(it.k==='pet')return{ic:'🐾',t:'MASCOTA: '+COMPANIONS[it.id].n+' ⭐'};if(it.k==='gold')return{ic:'<i class="cn"></i>',t:money(it.n)+' de oro'};if(it.k==='gear'){let nm='Equipo';try{nm=gearName(it.id)}catch(e){}return{ic:'🛡️',t:nm+(it.rare?' ⭐ RARO':'')}}const I=ITEM(it.id);return{ic:I.ic,t:it.n+'× '+I.n}}
 function renderLoot(){const p=$('#pLoot');if(!p||!lootC)return;
   p.innerHTML='<h3 style="margin:0 0 6px">💀 '+lootC.n+(lootC.prot&&Date.now()<lootC.prot&&lootC.own&&lootC.own!==(window.CLOUD&&CLOUD.uid&&CLOUD.uid())?' 🔒':'')+'<span class="x" data-a="x" style="float:right;cursor:pointer">×</span></h3>'+
    lootC.items.map((it,i)=>{const l=itemLine(it);return '<button class="btn" data-a="t'+i+'" style="'+(it.pend&&Date.now()-it.pend<3000?'opacity:.45;':'')+'display:flex;width:100%;gap:8px;align-items:center;justify-content:flex-start;margin:3px 0;padding:8px 10px;text-align:left'+(it.rare?';border-color:#ffd24a;box-shadow:0 0 8px #ffd24a88':'')+'"><span style="font-size:18px">'+l.ic+'</span><span>'+l.t+'</span></button>'}).join('')+
@@ -386,11 +390,13 @@ function giveGear(id,quiet){
   if(!quiet)toast('🛡️ ¡Equipo nuevo: '+g.o.n+'! '+(auto?'Se equipó solo.':'Nv '+gearReq(id)+' · míralo en 🛡️ Equipo'),3000);
   invDirty=true;return true}
 function collectPickup(p){
+  if(p.kind==='mount'){if(!hero.mounts.includes(p.id)){hero.mounts.push(p.id);syncMountBtn();toast('🐾 ¡NUEVA MONTURA: '+MOUNTS[p.id].n+'! Pulsa V para montar (si tienes varias, V las cambia)',6000)}return}
+  if(p.kind==='pet'){if(typeof CP!=='undefined')CP.give(p.id);return}
   if(p.kind==='gold'){hero.gold+=p.n;floaters.push({x:hero.x+rnd(-10,10),y:hero.y-60,t:0,txt:'+'+p.n,coin:1,c:'#ffd98a'})}
   else if(p.kind==='mat'||p.kind==='pot'){addItem(p.id,p.n);floaters.push({x:hero.x+rnd(-10,10),y:hero.y-70,t:0,txt:'+'+p.n+' '+ITEM(p.id).ic+' '+ITEM(p.id).n,c:'#cfe8ff'})}
   else if(p.kind==='gear')giveGear(p.id)}
 function pickupTick(dt){
-  for(let i=corpses.length-1;i>=0;i--){const c=corpses[i];c.t+=dt;if(c.t>(c.boss?420:150)){if(lootC===c){lootC=null;showPanel('#pLoot',false)}corpses.splice(i,1)}}
+  for(let i=corpses.length-1;i>=0;i--){const c=corpses[i];c.t+=dt;if(c.t>(c.life||(c.boss?420:150))){if(lootC===c){lootC=null;showPanel('#pLoot',false)}corpses.splice(i,1)}}
   if(lootC&&(lootC.lvl!==LV.id||Math.hypot(lootC.x-hero.x,lootC.y-hero.y)>200)){lootC=null;showPanel('#pLoot',false)}
   for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];if(p.lvl!==LV.id)continue;p.t+=dt;
     if(p.t>150){pickups.splice(i,1);continue}
@@ -415,10 +421,10 @@ function onDeath(){
   if(red)ALLSLOTS.forEach(s=>{const o=hero.eq[s],id=s+':'+o;if(o>0&&!STARTER(id)){bag.gear.push(id);hero.own.delete(id);hero.eq[s]=(s==='weapon'||s==='ring')?1:0}});
   const loss=Math.floor(hero.xp*.10);hero.xp-=loss;
   ['head','chest','legs','boots','weapon','shield'].forEach(s=>{hero.dur[s]=Math.max(0,hero.dur[s]-5)});
-  const has=bag.gold>0||Object.keys(bag.items).length||bag.gear.length;if(has)hero.bags.push(bag);
+  const has=bag.gold>0||Object.keys(bag.items).length||bag.gear.length;let shd=false;if(has&&typeof SHM!=='undefined')shd=SHM.deathCorpse(bag,hero.name);if(has&&!shd)hero.bags.push(bag);
   recalcStats(false);ui();
   hero.hp=hero.mhp;hero.mp=Math.max(hero.mp,hero.mmp*.5);hero.ult=0;hero.target=null;
-  toast('💀 Moriste. '+(has?'Tu loot bag ('+bagText(bag)+') quedó en '+bag.place+': tienes 5 min para recuperarla. ':'')+(loss?'Perdiste '+money(loss)+' XP. ':'')+(red?'(Calavera roja: lo soltaste todo.) ':'')+'El equipo se desgastó un poco.',6000);
+  toast('💀 Moriste. '+(has?(shd?'Tu mochila ('+bagText(bag)+') quedó en '+bag.place+' y OTROS JUGADORES la pueden saquear (tú tienes 30 s de prioridad). ':'Tu loot bag ('+bagText(bag)+') quedó en '+bag.place+': tienes 5 min para recuperarla. '):'')+(loss?'Perdiste '+money(loss)+' XP. ':'')+(red?'(Calavera roja: lo soltaste todo.) ':'')+'El equipo se desgastó un poco.',6000);
   respawnAt();saveGame()}
 function recoverBag(b){
   hero.gold+=b.gold;Object.keys(b.items).forEach(k=>addItem(k,b.items[k]));b.gear.forEach(id=>giveGear(id,true));
@@ -521,7 +527,7 @@ const PK_COL={gold:'255,217,138',mat:'160,210,255',pot:'255,140,160',gear:'200,1
 function drawPickups(c,L,vx0,vx1,vy0,vy1,T){
   c.textAlign='center';c.textBaseline='alphabetic';
   for(const k of corpses){if(k.lvl!==L.id||k.x<vx0-60||k.x>vx1+60||k.y<vy0-80||k.y>vy1+60)continue;
-    const e=heightAt(L,k.x,k.y)*ELEV,s=k.boss?1.7:1,fade=k.t>(k.boss?380:120)?.5+.5*Math.sin(T*10):1;c.save();c.translate(k.x,k.y-e);c.globalAlpha=fade;shadowE(c,0,3,15*s,6*s,.35);
+    const e=heightAt(L,k.x,k.y)*ELEV,s=k.boss?1.7:1,fade=k.t>((k.life||(k.boss?420:150))-40)?.5+.5*Math.sin(T*10):1;c.save();c.translate(k.x,k.y-e);c.globalAlpha=fade;shadowE(c,0,3,15*s,6*s,.35);
     c.fillStyle='#3a2f2a';c.beginPath();c.ellipse(0,-4*s,13*s,6*s,0,0,7);c.fill();c.fillStyle='#e8e2d2';c.fillRect(-5*s,-9*s,10*s,4*s);c.beginPath();c.arc(0,-12*s,5*s,0,7);c.fill();c.fillStyle='#222';c.fillRect(-3*s,-13*s,2*s,2*s);c.fillRect(1*s,-13*s,2*s,2*s);
     c.globalAlpha=(.3+.25*Math.sin(T*4+k.ph))*fade;c.fillStyle=k.rare?'rgb(255,214,90)':k.boss?'rgb(255,190,110)':'rgb(160,230,255)';c.beginPath();c.arc(0,-8*s,(k.boss?22:15),0,7);c.fill();c.restore()}
   for(const p of pickups){if(p.lvl!==L.id||p.x<vx0-40||p.x>vx1+40||p.y<vy0-60||p.y>vy1+60)continue;

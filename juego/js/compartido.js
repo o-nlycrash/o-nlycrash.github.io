@@ -8,9 +8,9 @@ const SHM=(function(){
   const MINSHARE=.08,PROT_MS=10000,KEEP=8;
   let role='solo',hostId=null,roleLv='',stash=[],q=0,lastPub=0,lastSnapQ=-1,lastHostQ={},told='';
   let dmSeq=0,hhSeq=0,kSeq=0,tkSeq=0,gvSeq=0,cpv=0,cidN=0,iidN=0;
-  let dmL=[],hhL=[],kL=[],tkL=[],gvL=[];
+  let dmL=[],hhL=[],kL=[],tkL=[],gvL=[],dcL=[],dcSeq=0;
   const seen=new Map();let snap=null,ghosts=new Map();
-  const ok=()=>!OFF&&typeof LV!=='undefined'&&LV&&!LV.under&&!/^gr[A-Y]/.test(LV.id)&&!!me();
+  const ok=()=>!OFF&&typeof LV!=='undefined'&&LV&&!/^gr[A-Y]/.test(LV.id)&&!!me();
   const caps=()=>{if(!ok())return[];try{return ONL.list().filter(p=>p.sh&&p.sh.v)}catch(e){return[]}};
   const peerById=id=>caps().find(p=>p.id===id);
   const fresh=t=>Date.now()-t<4000;
@@ -46,7 +46,7 @@ const SHM=(function(){
     if(role!=='host'||!b.id||!tot||!ids.some(u=>u!==mu))return{reward:true};
     const arr=ids.map(u=>[u,con[u]]).sort((a,c)=>c[1]-a[1]),parts=arr.filter(x=>x[1]/tot>=MINSHARE).map(x=>x[0]),owner=arr[0][0];
     kL.push([++kSeq,b.id,b.mob,b.lv,Math.round(b.x),Math.round(b.y),parts,owner,Date.now()]);if(kL.length>KEEP)kL.shift();
-    return{reward:parts.includes(mu),own:owner,prot:Date.now()+PROT_MS}}
+    return{reward:parts.includes(mu),own:owner,prot:Date.now()+PROT_MS,parts}}
   /* ---- guest: daño hacia el anfitrión ---- */
   function sendDmg(b,dmg){if(role!=='guest')return;dmL.push([b.id,Math.round(dmg),++dmSeq,Date.now()]);if(dmL.length>KEEP+4)dmL.shift()}
   /* ---- cadáveres compartidos ---- */
@@ -54,18 +54,28 @@ const SHM=(function(){
   function take(c,it){if(!canLoot(c)){toast('🔒 Ese cadáver todavía es de otro jugador ('+Math.ceil((c.prot-Date.now())/1000)+' s)',1600);return}
     it.pend=Date.now();tkL.push([c.cid,it.iid,++tkSeq,Date.now()]);if(tkL.length>KEEP)tkL.shift()}
   function tagCorpse(c,S){c.cid=(me()||'x')+':'+(++cidN);c.items.forEach(i=>{i.iid=++iidN});if(S&&S.own){c.own=S.own;c.prot=S.prot}cpv++}
+  /* ---- mochila al morir: cadáver visible y saqueable por todos (el dueño tiene prioridad unos segundos) ---- */
+  const DEATH_PROT=30000,DEATH_LIFE=300;
+  function mkDeath(x,y,name,items,own){const c={lvl:LV.id,x,y,items:items.map(i=>({k:i[0],id:i[1]||null,n:i[2],rare:0})),t:0,boss:false,ph:Math.random()*6,n:'Mochila de '+name,rare:false,life:DEATH_LIFE};
+    c.cid=(me()||'x')+':'+(++cidN);c.items.forEach(i=>{i.iid=++iidN});c.own=own;c.prot=Date.now()+DEATH_PROT;cpv++;corpses.push(c);return c}
+  function deathCorpse(bag,name){if(role==='solo')return false;const items=[];if(bag.gold)items.push(['gold','',bag.gold]);
+    Object.keys(bag.items).forEach(k=>items.push(['mat',k,bag.items[k]]));bag.gear.forEach(id=>items.push(['gear',id,1]));
+    if(!items.length)return true;
+    if(role==='host')mkDeath(bag.x,bag.y,name,items,me());
+    else{dcL.push([Math.round(bag.x),Math.round(bag.y),String(name).slice(0,14),items,++dcSeq,Date.now()]);if(dcL.length>3)dcL.shift()}
+    return true}
   /* ---- publicación (se llama desde ONL.send) ---- */
   function build(){const ps=[{x:hero.x,y:hero.y}].concat(caps().map(p=>({x:p.x,y:p.y}))),o=[];
     for(const b of wild){if(b.lvl!==LV.id||!b.id||b.gh||b.hp<=0||b.ev)continue;let near=false;for(const p of ps){if((b.x-p.x)*(b.x-p.x)+(b.y-p.y)*(b.y-p.y)<1100*1100){near=true;break}}if(!near)continue;
       const T=b.tele;o.push([b.id,b.mob,Math.round(b.x),Math.round(b.y),Math.round(b.hp),b.max,b.lv,b.dir==='e'?1:b.dir==='w'?2:0,(b.aggro?1:0)|(b.stun>0?2:0)|(b.mv?4:0),T?[Math.round(T.x),Math.round(T.y),T.r,Math.round(T.t*100)/100,T.dur,b.n|0]:0]);if(o.length>=50)break}
     return o}
-  function packCorpses(){const o=[];for(const c of corpses){if(c.lvl!==LV.id||!c.cid)continue;o.push([c.cid,Math.round(c.x),Math.round(c.y),c.own||'',c.prot?Math.max(0,Math.round(c.prot-Date.now())):0,c.boss?1:0,c.n||'',Math.round(c.t),c.items.map(i=>[i.iid,i.k,i.id||'',i.n,i.rare|0])])}return o}
+  function packCorpses(){const o=[];for(const c of corpses){if(c.lvl!==LV.id||!c.cid)continue;o.push([c.cid,Math.round(c.x),Math.round(c.y),c.own||'',c.prot?Math.max(0,Math.round(c.prot-Date.now())):0,c.boss?1:0,c.n||'',Math.round(c.t),c.items.map(i=>[i.iid,i.k,i.id||'',i.n,i.rare|0]),c.life||0])}return o}
   function out(now){const o={v:1};
     if(role==='host'){if(now-lastPub>190){lastPub=now;snapC=build();q++;cpC=packCorpses()}o.h=1;o.q=q;o.m=snapC||[];o.c=cpC||[];o.k=kL;o.hh=hhL;o.gv=gvL}
-    else if(role==='guest'){o.dm=dmL;o.tk=tkL}
+    else if(role==='guest'){o.dm=dmL;o.tk=tkL;o.dc=dcL}
     return o}
   let snapC=null,cpC=null;
-  const sig=()=>role+q+'.'+dmSeq+'.'+hhSeq+'.'+kSeq+'.'+tkSeq+'.'+gvSeq+'.'+cpv;
+  const sig=()=>role+q+'.'+dmSeq+'.'+hhSeq+'.'+kSeq+'.'+tkSeq+'.'+gvSeq+'.'+cpv+'.'+dcSeq;
   /* ---- tick ---- */
   function mkGhost(e){const sp={x0:e[2]-40,x1:e[2]+40,y0:e[3]-40,y1:e[3]+40,lv:[e[6],e[6]],n:1};
     return{gh:1,id:e[0],mob:e[1],sp:null,lv:e[6],shiny:false,x:e[2],y:e[3],tx:e[2],ty:e[3],hp:e[4],max:e[5],vx:0,vy:0,t:0,flash:0,frozen:false,flee:0,bob:Math.random()*6,lvl:LV.id,spw:sp,homeL:LV,st:'idle',stun:0,tele:null,cdE:0,kx:0,ky:0,aggro:0,ph:Math.random()*4,dir:'s',n:0,sx:e[2],sy:e[3]}}
@@ -74,6 +84,7 @@ const SHM=(function(){
       for(const e of s.dm||[]){if(!nseen('dm:'+p.id,e[2])||now-e[3]>3500)continue;const b=wild.find(w=>w.id===e[0]&&w.lvl===LV.id&&!w.gh);if(!b||b.hp<=0)continue;
         const d=Math.min(e[1],Math.round(b.max*.3));b.hp-=d;b.flash=.14;b.aggro=1;b.tgt=p.id;b.flee=0;b.con=b.con||{};b.con[p.id]=(b.con[p.id]||0)+d;
         floaters.push({x:b.x,y:b.y-60,t:0,txt:'-'+d,c:'#c8e8ff',sx:rnd(-14,14)});VFX.burst(b.x,b.y-30,'#c8e8ff',.5);ANIM.hurt(b,1);if(b.hp<=0){killMob(b)}}
+      for(const e of s.dc||[]){if(!nseen('dc:'+p.id,e[4])||now-e[5]>10000)continue;mkDeath(e[0],e[1],e[2],e[3],p.id)}
       for(const e of s.tk||[]){if(!nseen('tk:'+p.id,e[2])||now-e[3]>4000)continue;const c=corpses.find(k=>k.cid===e[0]);
         if(!c){continue}const okk=canLootBy(c,p.id)&&Math.hypot(p.x-c.x,p.y-c.y)<260;
         if(!okk){gvL.push([p.id,e[1],'deny','',0,0,++gvSeq,now]);if(gvL.length>KEEP)gvL.shift();continue}
@@ -84,7 +95,7 @@ const SHM=(function(){
     /* daño recibido, XP por muertes y botín concedido */
     for(const e of s.hh||[]){if(e[0]!==me()||!nseen('hh:'+hostId,e[2])||now-e[5]>3500)continue;hurt(e[1],null,true);hero.vx+=e[3]*220;hero.vy+=e[4]*220}
     for(const e of s.k||[]){if(!nseen('k:'+hostId,e[0]))continue;const g=wild.find(w=>w.gh&&w.id===e[1]);if(g){ANIM.die(g);const i=wild.indexOf(g);if(i>=0)wild.splice(i,1);ghosts.delete(g.id);if(hero.target===g)hero.target=null}
-      if(e[6].includes(me())&&now-e[8]<20000){const m=MOBS[e[2]];if(m)rewardKill({lv:e[3],mob:e[2],x:e[4],y:e[5],id:e[1]},m,true)}}
+      if(e[6].includes(me())&&now-e[8]<20000){const m=MOBS[e[2]];if(m)rewardKill({lv:e[3],mob:e[2],x:e[4],y:e[5],id:e[1]},m,true,e[6])}}
     for(const e of s.gv||[]){if(e[0]!==me()||!nseen('gv:'+hostId,e[6])||now-e[7]>6000)continue;
       if(e[2]==='deny'){toast('🔒 Ese cadáver todavía es de otro jugador',1600);continue}
       collectPickup({kind:e[2],id:e[3]||null,n:e[4]});if(e[5])toast('⭐ ¡Drop raro!',3000)}
@@ -96,7 +107,7 @@ const SHM=(function(){
       for(const [id,g] of [...ghosts]){if(!cur.has(id)){const i=wild.indexOf(g);if(i>=0)wild.splice(i,1);ghosts.delete(id);if(hero.target===g)hero.target=null}}
       /* cadáveres espejo */
       const have=new Set();for(const e of s.c||[]){have.add(e[0]);let c=corpses.find(k=>k.cid===e[0]);
-        if(!c){c={lvl:LV.id,x:e[1],y:e[2],items:[],t:e[7],boss:!!e[5],ph:Math.random()*6,n:e[6],rare:false,cid:e[0],m:1};corpses.push(c)}
+        if(!c){c={lvl:LV.id,x:e[1],y:e[2],items:[],t:e[7],boss:!!e[5],ph:Math.random()*6,n:e[6],rare:false,cid:e[0],m:1,life:e[9]||0};corpses.push(c)}
         c.x=e[1];c.y=e[2];c.own=e[3]||null;c.prot=e[4]?Date.now()+e[4]:0;c.t=e[7];c.items=e[8].map(i=>({iid:i[0],k:i[1],id:i[2]||null,n:i[3],rare:i[4]}));c.rare=c.items.some(i=>i.rare);
         if(typeof lootC!=='undefined'&&lootC===c){if(!c.items.length){showPanel('#pLoot',false)}else renderLoot()}}
       for(let i=corpses.length-1;i>=0;i--){const c=corpses[i];if(c.m&&c.lvl===LV.id&&!have.has(c.cid)){if(typeof lootC!=='undefined'&&lootC===c){showPanel('#pLoot',false)}corpses.splice(i,1)}}}}
@@ -111,5 +122,5 @@ const SHM=(function(){
       setRole(e.r,e.h)}
     else hostId=e.h;
     if(role==='host')hostTick();else if(role==='guest')guestTick(dt)}
-  return{tick,target,teleHit,contrib,kill,sendDmg,take,tagCorpse,canLoot,admit,ghostTick,out,sig,hitPeer,canLootBy,
+  return{deathCorpse,tick,target,teleHit,contrib,kill,sendDmg,take,tagCorpse,canLoot,admit,ghostTick,out,sig,hitPeer,canLootBy,
     active:()=>role!=='solo',get role(){return role},get ghosts(){return ghosts},get stashN(){return stash.length}}})();

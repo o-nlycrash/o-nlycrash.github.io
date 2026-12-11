@@ -92,5 +92,6 @@ const PT=(()=>{
   const iv=setInterval(()=>{hb();const b=document.getElementById('bPt');if(b&&!b._pt){b._pt=1;b.onclick=openPanel}if(b){b.style.opacity=pid?1:.8;b.style.display=(pid||hero.lv>=10)?'':'none'}if(panel&&panel.style.display==='block')panelRefresh()},1000);
   window.addEventListener('beforeunload',()=>{try{if(pid&&me()){T.del('m/'+me());T.del('ev/'+me())}}catch(e){}});
   {const u=new URLSearchParams(location.search).get('ptloop');if(u)useLoop(u)}
-  return{onHit,create,join,leave,onKill,active,useLoop,openPanel,get id(){return pid},members};
+  function inParty(uids){if(!active())return 1;let n=0;uids.forEach(u=>{if(u===me()||(members.has(u)&&fresh(members.get(u))))n++});return Math.max(1,n)}
+  return{inParty,onHit,create,join,leave,onKill,active,useLoop,openPanel,get id(){return pid},members};
 })();

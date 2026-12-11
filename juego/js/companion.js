@@ -7,6 +7,9 @@ const COMPANIONS={
  grifo_tormenta:{n:'Grifo de tormenta',mob:'abJf',sc:.7,atk:.46,cd:1.1,rng:240,hpF:1.3,col:'#9fd6ff',txt:'ataca con rayos y garras'},
  serpiente_lunar:{n:'Serpiente lunar',mob:'abRf',sc:.8,atk:.56,cd:1.0,rng:320,hpF:1.4,col:'#e8e0ff',txt:'escupe luz lunar a distancia'},
  cometa_vivo:{n:'Cometa vivo',mob:'abUf',sc:.8,atk:.68,cd:.95,rng:340,hpF:1.6,col:'#ffd98a',txt:'lanza estelas de fuego cósmico'},
+ cria_yeti:{n:'Cría de yeti',mob:'yeti_ventisca',sc:.55,atk:.5,cd:1.0,rng:260,hpF:1.5,col:'#dff6ff',txt:'lanza bolas de nieve (rara de jefe)'},
+ cria_magma:{n:'Cría de magma',mob:'salamandra_ceniza',sc:.6,atk:.52,cd:1.0,rng:280,hpF:1.5,col:'#ff8a2a',txt:'escupe brasas (rara de jefe)'},
+ cangrejito:{n:'Cangrejito pirata',mob:'cangrejo_gigante',sc:.5,atk:.5,cd:1.0,rng:240,hpF:1.5,col:'#ff6a4a',txt:'pellizca fuerte (rara de jefe)'},
  sombra_vacio:{n:'Sombra del Vacío',mob:'acechador_vacio',sc:.8,atk:.38,cd:1.1,rng:260,col:'#b06cff',txt:'desgarra con zarpas de sombra'}
 };
 const CP=(()=>{
