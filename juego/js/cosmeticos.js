@@ -203,7 +203,6 @@ const COS=(function(){
     panel.style.display=panel.style.display==='block'?'none':'block';render()}
   // engancha: puntos al matar
   (function(){const o=window.killMob;if(typeof o==='function')window.killMob=function(b){const r=o.apply(this,arguments);try{pts(MOBS[b.mob]&&MOBS[b.mob].boss?15:1)}catch(e){}return r}})();
-  const sp=document.getElementById('pSet');if(sp){const h=document.createElement('div');h.innerHTML='<button id="sCos" style="padding:9px;font-size:13px;width:100%;margin-top:6px">🎨 Cosméticos y Pase de temporada</button>';sp.appendChild(h);h.querySelector('#sCos').onclick=()=>{showPanel('#pSet',false);open()}}
   // botón 🎟 en el dock (aparece desde Nv 5 o al tener puntos); punto rojo si hay premio por reclamar
   (function(){const dk=document.getElementById('dock'),q=document.getElementById('bQu');if(!dk||!q)return;const b=document.createElement('button');b.className='btn';b.id='bPass';b.title='Pase de temporada';b.style.cssText='display:none;position:relative';b.innerHTML='🎟<i id="bPassDot" style="display:none;position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px #0008"></i>';q.insertAdjacentElement('afterend',b);b.onclick=()=>open();
     function claimable(){const p=ps(),l=lvl();return PASS.some((r,i)=>(i+1)<=l&&((r.f&&!p.done.includes((i+1)+'f'))||(p.prem&&r.p&&!p.done.includes((i+1)+'p'))))}
