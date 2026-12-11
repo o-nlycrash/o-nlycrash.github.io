@@ -1,5 +1,31 @@
 {
   "rules": {
+    "n2": {
+      "on": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length <= 14)"
+        }
+      },
+      "chat": {
+        ".read": "auth != null",
+        ".indexOn": ["t"],
+        "$id": {
+          ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('u').val() === auth.uid))",
+          ".validate": "!newData.exists() || (newData.child('m').isString() && newData.child('m').val().length <= 120 && newData.child('n').isString() && newData.child('n').val().length <= 14 && newData.child('u').val() === auth.uid)"
+        }
+      },
+      "dm": {
+        "$to": {
+          ".read": "auth != null && auth.uid === $to",
+          "$id": {
+            ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.exists() && !newData.exists() && auth.uid === $to))",
+            ".validate": "!newData.exists() || (newData.child('m').isString() && newData.child('m').val().length <= 120 && newData.child('n').isString() && newData.child('n').val().length <= 14 && newData.child('u').val() === auth.uid)"
+          }
+        }
+      }
+    },
     "live": {
       "$zone": {
         ".read": "auth != null",
