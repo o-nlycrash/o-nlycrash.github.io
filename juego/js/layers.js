@@ -316,7 +316,7 @@ function applyLook(g,W,Hh,info,key,look,ov){
   const sum=new Float64Array(6),cnt=new Float64Array(6);
   for(let o=0;o<W*Hh;o++){const l=lab[o];if(!l||l>5)continue;const i=o*4;if(d[i+3]<60)continue;sum[l]+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;cnt[l]++}
   const pick=(idx,ok2)=>ok2&&idx>=0?lookPal(LOOK_COLS[idx]):null;
-  const pal=[null,null,pick(look.hair,!!LOOK_HAIR[key.replace(/^atk:/,'').replace(/_(bow|wand|sword|dagger|hammer|claw|axe|scythe)(_[fb])?$/,'')]),pick(look.top,1),pick(look.legs,1),pick(look.boots,1)];
+  const pal=[null,null,pick(look.hair,!!LOOK_HAIR[key.replace(/^atk:/,'').replace(/_(bow|wand|sword|dagger|hammer|claw|axe|scythe|nw)(_[fb])?$/,'')]),pick(look.top,1),pick(look.legs,1),pick(look.boots,1)];
   if(sk.c)pal[1]=lookPal(sk.c);
   if(ov)for(let q=3;q<=5;q++)if(ov[q])pal[q]=ov[q];
   const pc=pal.map(p=>p?[hex(p.k),hex(p.b),hex(p.l)]:null);
