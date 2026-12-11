@@ -52,7 +52,7 @@ const SLOT_ES={head:'casco',chest:'armadura',legs:'piernas',boots:'botas',weapon
 const gearSrc=(slot,t,race)=>{if(t<0)return '';const v=VIS(t);if(slot==='weapon'){const ty=wType(race||hero.race);if(ty!=='sword')return weaponArt(v,ty)}return (v===0&&(slot==='shield'||slot==='amulet'))?'':'img/gear/'+v+'_'+SLOT_ES[slot]+'.png'};
 const imgTag=(src,px,alt)=>'<img src="'+src+'" width="'+px+'" height="'+px+'" alt="'+(alt||'')+'" style="vertical-align:middle;object-fit:contain">';
 const MOB_ART={lobo_nieve:'lobo',rata_gigante:'rata',trasgo:'goblin',arana_bosque:'arana',esqueleto:'esqueleto',golem_hielo:'golem',golem_cristal:'golem',yeti:'troll',troll:'troll',elemental_lava:'elemental',gargola:'demonio',diablillo:'demonio',carcelero:'orco',titan_cristal:'golem',rey_hielo:'troll',rey_lich:'caballero',cultista:'caballero'};
-const NPC_ART={'Mirela · Alquimista':'pociones','Tesorero Aldric':'banquero','Brokk · Herrero':'herrero','Garrus · Guardia':'guardia','Gruk · Guardia':'guardia','Lyra · Guardiana':'pociones','Khet · Mercader':'mercader'};
+const NPC_ART={'Mirela · Alquimista':'pociones','Tesorero Aldric':'banquero','Brokk · Herrero':'herrero','Garrus · Guardia':'guardia','Gruk · Guardia':'guardia','Lyra · Guardiana':'pociones','Khet · Mercader':'mercader','Maestro Kael · Entrenador':'guardia'};
 const icH=(id,px)=>{const it=ITEM(id);if(!it)return '';return (MATS[id]||POTS[id])?imgTag('img/'+(MATS[id]?'mats':'pots')+'/'+((POTS[id]&&POTS[id].img)||id)+'.png',px||22,it.n):it.ic};
 const gIc=(id,px)=>{const g=gearOpt(id),src=gearSrc(g.slot,g.o.t);return src?'<span data-pv="'+id+'" style="cursor:pointer" title="Toca para ver cómo se ve en tu personaje">'+imgTag(src,px||26,g.o.n)+'</span> ':''};
 /* vista previa viva: tu personaje con la pieza (hoy solo el arma se dibuja en el cuerpo) */
@@ -161,6 +161,7 @@ const MOUNTS={lobo_blanco:{n:'Lobo blanco',spd:1.28,mob:'lobo_nieve',sc:1.5}};
 const questById=id=>QUESTS.find(q=>q.id===id);
 const NPC_INFO={
  'Mirela · Alquimista':{role:'shop',say:'Pociones para el valiente. Tu maná se regenera muy despacio… por eso las vendo.'},
+ 'Maestro Kael · Entrenador':{role:'trainer',say:'El que entrena hoy sobrevive mañana. Cada nivel te hace un poco más fuerte, y esa fuerza no se pierde al morir.'},
  'Tesorero Aldric':{role:'bank',say:'El oro en mi banco está a salvo: si mueres, solo pierdes el que llevas encima.'},
  'Brokk · Herrero':{role:'smith',say:'Reparo, forjo y vendo. Tu equipo se desgasta con cada golpe; no lo descuides.'},
  'Lirael · Taberna':{role:'quest',say:'¿Una bebida? Primero el trabajo. Los clientes están nerviosos. Y entre nosotros… dicen que un viejo en lo profundo del Bosque Antiguo, al oeste, cría lobos blancos.'},
@@ -187,10 +188,16 @@ const refLv=sl=>(hero.eq[sl]>0&&!STARTER(sl+':'+hero.eq[sl]))?((hero.ref||{})[sl
 const refCost=(sl,n)=>Math.round(gearBuy(sl+':'+hero.eq[sl])*.3*Math.pow(n+1,1.5));
 function refBonus(){const ar=['head','chest','legs','boots','shield'].filter(sl=>hero.eq[sl]>0&&!STARTER(sl+':'+hero.eq[sl]));
   return {def:1+REF_PCT*(ar.length?ar.reduce((a,sl)=>a+refLv(sl),0)/5:0),atk:1+REF_PCT*refLv('weapon')}}
+/* Entrenador: sube vida, maná, ataque o defensa pagando oro. +1.5% por nivel, hasta 15 niveles (+22.5%). Se queda aunque mueras. */
+const TRAIN_MAX=15,TRAIN_PCT=.015,TRAIN_STATS={hp:['❤️','Vida'],mp:['🔷','Maná'],atk:['⚔️','Ataque'],def:['🛡️','Defensa']};
+const trainLv=k=>((hero.train||{})[k])|0;
+const trainCost=n=>Math.round(2500*Math.pow(n+1,1.6)/50)*50;
+const trainReq=n=>8+4*n;
+function trainB(){const o={};for(const k in TRAIN_STATS)o[k]=1+TRAIN_PCT*trainLv(k);return o}
 function recalcStats(full){
   const s=eqStats(hero.eq),dm=durMult();
-  const rs=raceSt(),rf=refBonus();hero.def=Math.round((s.def*dm.def*rf.def+hero.lv*.2)*rs.def);hero.atk=Math.round((s.atk*dm.atk*rf.atk+hero.lv*.3)*rs.atk);hero.set=s.full;
-  hero.mhp=Math.round((110+5*hero.lv)*rs.hp);hero.mmp=Math.round((30+Math.round(2.4*hero.lv))*rs.mp);
+  const rs=raceSt(),rf=refBonus();const tb=trainB();hero.def=Math.round((s.def*dm.def*rf.def+hero.lv*.2)*rs.def*tb.def);hero.atk=Math.round((s.atk*dm.atk*rf.atk+hero.lv*.3)*rs.atk*tb.atk);hero.set=s.full;
+  hero.mhp=Math.round((110+5*hero.lv)*rs.hp*tb.hp);hero.mmp=Math.round((30+Math.round(2.4*hero.lv))*rs.mp*tb.mp);
   if(full){hero.hp=hero.mhp;hero.mp=hero.mmp}else{hero.hp=Math.min(hero.hp,hero.mhp);hero.mp=Math.min(hero.mp,hero.mmp)}}
 let _durSig='';
 function wearGear(kind,n){
@@ -357,7 +364,7 @@ function questMark(npcName){let mark='';QUESTS.forEach(q=>{if(q.g!==npcName)retu
 
 /* ---------- guardar / cargar ---------- */
 let _saveT=0;
-function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,rf:hero.ref||{},q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0,at:LV?{l:LV.id,x:Math.round(hero.x),y:Math.round(hero.y)}:null,mounts:hero.mounts,comps:hero.comps||[],comp:hero.comp||null,compZ:hero.compZ||{},gv:2,imp:hero.imp||null,cos:hero.cos||null,pass:hero.pass||null,fnd:hero.fundador?1:0,bnf:hero.benefactor?1:0,vc:hero.valorCompras||0,bar:hero.bar,tut:hero.tut,mnt:hero.mount||null,ghost:(hero.combatT>0&&T0-hero.lastHit<10&&!window.__exited)?{hp:hero.hp/hero.mhp}:null}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,rf:hero.ref||{},q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0,at:LV?{l:LV.id,x:Math.round(hero.x),y:Math.round(hero.y)}:null,mounts:hero.mounts,comps:hero.comps||[],comp:hero.comp||null,compZ:hero.compZ||{},gv:2,imp:hero.imp||null,tr:hero.train||{},cos:hero.cos||null,pass:hero.pass||null,fnd:hero.fundador?1:0,bnf:hero.benefactor?1:0,vc:hero.valorCompras||0,bar:hero.bar,tut:hero.tut,mnt:hero.mount||null,ghost:(hero.combatT>0&&T0-hero.lastHit<10&&!window.__exited)?{hp:hero.hp/hero.mhp}:null}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
 /* migracion v2: el equipo pasa de 4 a 10 sets (viejos: 0 novato, 1 hierro, 2 vacio, 3 dragon -> nuevos 0, 3, 5, 7) */
 function migGear(s){const T={0:0,1:3,2:5,3:7},wr=sl=>sl==='weapon'||sl==='ring';
  const mi=(sl,i)=>{i=+i;if(i<=0)return i;const o=wr(sl)?i-1:i,n=T[o];return n===undefined?i:(wr(sl)?n+1:n)};
@@ -371,7 +378,7 @@ function loadGame(){
   try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return false;if(!s.gv)migGear(s);
     hero.lv=Math.max(1,Math.min(MAXLV,s.lv|0||1));hero.xp=+s.xp||0;hero.gold=+s.gold||0;hero.bank=+s.bank||0;hero.items=s.items||{};hero.own=new Set((s.own||[]).concat(['weapon:1','ring:1']));
     Object.assign(hero.eq,s.eq||{});Object.assign(hero.dur,s.dur||{});hero.q=s.q||{};hero.fogStr=s.fog||{};hero.stam=Math.min(STAM_MAX,(s.stam==null?STAM_MAX:s.stam)+Math.max(0,(Date.now()-(s.savedAt||Date.now()))/3.6e6));hero.deaths=s.deaths|0;hero.soul=s.soul|0;hero.clock=+s.clock||0;hero.skull=s.skull||null;hero.skullUntil=+s.skullUntil||0;hero.unjust=s.unjust||[];hero.bags=s.bags||[];
-    if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;if(s.name)hero.name=s.name;if(s.look)hero.look=Object.assign(defLook(),s.look);hero.linked=s.linked||0;hero.imp=s.imp||null;hero.ref=(s.rf&&typeof s.rf==='object')?s.rf:{};hero.cos=s.cos||null;hero.pass=s.pass||null;hero.fundador=s.fnd?1:0;hero.benefactor=s.bnf?1:0;hero.valorCompras=s.vc||0;hero.mounts=Array.isArray(s.mounts)?s.mounts.filter(m=>MOUNTS[m]):[];hero.comps=Array.isArray(s.comps)?s.comps.filter(c=>typeof c==='string'):[];hero.comp=hero.comps.includes(s.comp)?s.comp:null;hero.compZ=(s.compZ&&typeof s.compZ==='object')?s.compZ:{};if(Array.isArray(s.bar))hero.bar=s.bar;else hero._oldSave=1;hero.tut=s.tut!==undefined?s.tut:((s.lv||1)>1||Object.keys(s.q||{}).length?99:0);hero.mount=null;if(s.at&&s.at.l)hero._resume=s.at;if(s.ghost)hero._ghost=s.ghost;recalcStats(true);return true}catch(e){return false}}
+    if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;if(s.name)hero.name=s.name;if(s.look)hero.look=Object.assign(defLook(),s.look);hero.linked=s.linked||0;hero.imp=s.imp||null;hero.ref=(s.rf&&typeof s.rf==='object')?s.rf:{};hero.cos=s.cos||null;hero.train=(s.tr&&typeof s.tr==='object')?s.tr:{};hero.pass=s.pass||null;hero.fundador=s.fnd?1:0;hero.benefactor=s.bnf?1:0;hero.valorCompras=s.vc||0;hero.mounts=Array.isArray(s.mounts)?s.mounts.filter(m=>MOUNTS[m]):[];hero.comps=Array.isArray(s.comps)?s.comps.filter(c=>typeof c==='string'):[];hero.comp=hero.comps.includes(s.comp)?s.comp:null;hero.compZ=(s.compZ&&typeof s.compZ==='object')?s.compZ:{};if(Array.isArray(s.bar))hero.bar=s.bar;else hero._oldSave=1;hero.tut=s.tut!==undefined?s.tut:((s.lv||1)>1||Object.keys(s.q||{}).length?99:0);hero.mount=null;if(s.at&&s.at.l)hero._resume=s.at;if(s.ghost)hero._ghost=s.ghost;recalcStats(true);return true}catch(e){return false}}
 
 /* ---------- dibujo del botín y las bolsas ---------- */
 const PK_COL={gold:'255,217,138',mat:'160,210,255',pot:'255,140,160',gear:'200,150,255'};
@@ -433,7 +440,7 @@ function questsOf(npcName){
     return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b><span class="sub" style="opacity:.85">'+q.say+'</span><span class="sub">Premio: '+rewardText(q.r)+'</span></span><button class="sb go" data-a="qacc:'+q.id+'">Aceptar</button></div>'}).join('')}
 
 let npcUI=null;
-const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Misiones'],quest:['Misiones']};
+const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Misiones'],quest:['Misiones'],trainer:['Entrenar','Misiones']};
 function nearestNpc(r){let best=null,bd=r;if(!LV)return null;LV.npcs.forEach(n=>{const d=Math.hypot(n.x-hero.x,n.y-hero.y);if(d<bd){bd=d;best=n}});return best}
 function openNpc(n){
   const info=NPC_INFO[n.n];
@@ -452,6 +459,9 @@ function renderNpc(){
   else if(tb==='Vender'){
     const ks=Object.keys(MATS).filter(k=>itemCount(k)>0),tot=ks.reduce((a,k)=>a+itemCount(k)*itemSell(k),0);
     h+=ks.length?'<div style="text-align:right;margin-bottom:4px"><button class="sb go" data-a="sellall">Vender todo (+'+money(tot)+' <i class="cn"></i>)</button></div>'+ks.map(k=>'<div class="row"><span style="font-size:16px">'+MATS[k].ic+'</span><span class="nm">'+MATS[k].n+' ×'+itemCount(k)+'<span class="sub">'+itemSell(k)+' <i class="cn"></i> c/u</span></span><button class="sb" data-a="sell:'+k+':1">×1</button><button class="sb" data-a="sell:'+k+':all">Todo</button></div>').join(''):'<div class="note">No traes materiales para vender. Se sueltan al derrotar monstruos.</div>'}
+  else if(tb==='Entrenar'){
+    h+='<div class="note">Cada nivel da <b>+1.5%</b> a esa estadística (hasta '+TRAIN_MAX+' niveles). Se pagan con oro, piden nivel mínimo y se conservan aunque mueras.</div>';
+    h+=Object.keys(TRAIN_STATS).map(k=>{const n=trainLv(k),c=trainCost(n),rq=trainReq(n),max=n>=TRAIN_MAX;return '<div class="row"><span class="nm">'+TRAIN_STATS[k][0]+' '+TRAIN_STATS[k][1]+' <b style="color:#ffd36b">+'+(n*TRAIN_PCT*100).toFixed(1).replace('.0','')+'%</b><span class="sub">Nivel '+n+' / '+TRAIN_MAX+(max?' · Máximo':' · pide Nv '+rq)+'</span></span>'+(max?'':'<b>'+money(c)+' <i class="cn"></i></b><button class="sb" data-a="train:'+k+'" '+(hero.gold<c||hero.lv<rq?'disabled':'')+'>Entrenar</button>')+'</div>'}).join('')}
   else if(tb==='Banco'){
     if(hero.skull){h+='<div class="note">🚫 El banco no atiende a criminales con calavera.</div>'}
     else h+='<div class="row"><span class="nm">Depositar<span class="sub">Lo que guardes aquí NO se pierde si mueres.</span></span><button class="sb" data-a="bank:dep:100">100</button><button class="sb" data-a="bank:dep:1000">1,000</button><button class="sb go" data-a="bank:dep:all">Todo</button></div><div class="row"><span class="nm">Retirar</span><button class="sb" data-a="bank:wd:100">100</button><button class="sb" data-a="bank:wd:1000">1,000</button><button class="sb go" data-a="bank:wd:all">Todo</button></div>'}
@@ -479,6 +489,7 @@ function npcAction(a){
   if(!npcUI)return;
   if(k==='tab')npcUI.tab=p[1];
   else if(k==='buy'){const P=POTS[p[1]],n=+p[2],c=P.p*n;if(hero.gold>=c&&hero.lv>=P.req){hero.gold-=c;addItem(p[1],n);toast('Compraste '+n+'× '+P.n,1200)}}
+  else if(k==='train'){const st=p[1];if(TRAIN_STATS[st]){const n=trainLv(st),c=trainCost(n);if(n<TRAIN_MAX&&hero.gold>=c&&hero.lv>=trainReq(n)){hero.gold-=c;hero.train=hero.train||{};hero.train[st]=n+1;recalcStats();toast(TRAIN_STATS[st][0]+' ¡'+TRAIN_STATS[st][1]+' entrenada! +'+((n+1)*TRAIN_PCT*100).toFixed(1).replace('.0','')+'%',1800);try{saveGame()}catch(e){}}}}
   else if(k==='buyal'){const c=soulPrice();if(hero.gold>=c&&hero.soul<3){hero.gold-=c;hero.soul++;toast('🪬 Compraste un Amuleto del Alma',1500)}}
   else if(k==='sell')sellMats(p[1],p[2]==='all');
   else if(k==='sellall'){let g=0;Object.keys(MATS).forEach(m=>{const c=itemCount(m);if(c>0){g+=c*itemSell(m);addItem(m,-c)}});hero.gold+=g;toast('Vendiste tus materiales por '+money(g)+' <i class="cn"></i>',1800)}
