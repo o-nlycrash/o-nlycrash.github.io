@@ -294,7 +294,7 @@ async function afterSignIn(fromTitle){
         localStorage.setItem(SAVE_KEY,cloud.d);location.reload();return}
       if(loc&&(loc.lv|0)>(cs.lv|0)){await CLOUD.push(localStorage.getItem(SAVE_KEY),{n:loc.name,lv:loc.lv})}}}
   else if(loc){await CLOUD.push(localStorage.getItem(SAVE_KEY),{n:loc.name,lv:loc.lv})}
-  if(typeof hero!=='undefined')hero.linked=1}
+  if(typeof hero!=='undefined'){hero.linked=1;if(!hero.imp&&CLOUD.oldProfile)CLOUD.oldProfile().then(p=>{if(p&&typeof toast==='function')toast('🎁 Encontré tu progreso del juego anterior: ⚙ Ajustes → "Traer mi progreso"',6000)}).catch(()=>{})}}
 
 /* ---------- panel ☁ dentro del juego ---------- */
 function buildCloudPanel(){
