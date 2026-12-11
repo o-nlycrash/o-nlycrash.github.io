@@ -710,6 +710,7 @@ MANIM.centinela_vacio={cw:118,ch:110,k:1};MANIM.vidente_vacio={cw:111,ch:92,k:1}
 MANIM.hechicero_glacial={cw:110,ch:91,k:1};MANIM.coloso_magma={cw:124,ch:130,k:1};MANIM.salamandra_ardiente={cw:95,ch:62,k:1};MANIM.invocador_brasas={cw:112,ch:104,k:1};MANIM.guardian_titan={cw:128,ch:123,k:1};MANIM.serafin_caido={cw:115,ch:112,k:1};
 MANIM.bestia_primordial={cw:128,ch:110,k:1};MANIM.pantera_selva={cw:83,ch:60,k:1};MANIM.gorila_esmeralda={cw:109,ch:116,k:1};
 MANIM.chaman_selva={cw:100,ch:92,k:1};MANIM.bucanero_maldito={cw:96,ch:99,k:1};MANIM.guardian_ruinas={cw:118,ch:125,k:1};
+MANIM.capitan_naufrago={cw:152,ch:150,k:1};MANIM.carcelero={cw:176,ch:164,k:1};MANIM.emperatriz_escarcha={cw:171,ch:166,k:1};MANIM.faraon={cw:156,ch:141,k:1};MANIM.heraldo_vacio={cw:186,ch:170,k:1};MANIM.kraken_menor={cw:182,ch:153,k:1};MANIM.morgath={cw:200,ch:201,k:1};MANIM.reina_arana={cw:201,ch:191,k:1};MANIM.rey_hielo={cw:162,ch:151,k:1};
 /*MANIM-END*/
 const MANIMG={};function manimImg(id){let i=MANIMG[id];if(!i){i=new Image();i.src='a/mobanim/'+id+'.webp?v='+(window.BUILD||'');MANIMG[id]=i}return i.complete&&i.naturalWidth>0?i:null}
 
