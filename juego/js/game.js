@@ -657,23 +657,17 @@ function drawStrip(src,frame,x,y,sc,flip,alpha){const im=IMG(src);if(!ok(im))ret
   const w=132*sc,h=160*sc;ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   if(flip){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(im,frame*132,0,132,160,-w/2,y-h,w,h)}else ctx.drawImage(im,frame*132,0,132,160,x-w/2,y-h,w,h);ctx.restore()}
 const SETN=['novato','hierro','vacio','dragon'];
-/* colores propios de cada NPC: set de arte + tinte (multiplicado, en caché) para que no se vean todos grises */
-const TINTC={};
-function tintedSrc(src,col){const k=src+'|'+col,c=TINTC[k];if(c)return c;const im=IMG(src);if(!ok(im))return null;
-  const cv=document.createElement('canvas');cv.width=im.naturalWidth||im.width;cv.height=im.naturalHeight||im.height;const g=cv.getContext('2d');
-  g.drawImage(im,0,0);g.globalCompositeOperation='multiply';g.fillStyle=col;g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='destination-in';g.drawImage(im,0,0);
-  TINTC[k]=cv;return cv}
-const NPC_LOOK={'Garrus':[1,'#9fb4e8'],'Maestro Kael':[3,'#ffd9a0'],'Brisa':[1,'#f0a8c8'],'Teo':[1,'#8fc4ff'],'Gruk':[1,'#d98c7a'],'Vigía Dorian':[1,'#9ed49a'],'Lyra':[1,'#b6e88f'],'Anciano Ventisca':[1,'#d8e6ff'],'Khet':[2,'#ffffff'],'Capitán Ragnar':[3,'#a9c8ff'],'Vigía Marisol':[1,'#ffb48a']};
-const NPC_PAL=['#e8a0a0','#a0c8e8','#a8e0a0','#e8d090','#c8a0e8','#e8b080','#90d8d0','#e090c0'];
-function npcLook(n){if(n._lk)return n._lk;const nm=(n.n||'').split(' · ')[0];let l=NPC_LOOK[nm];
-  if(!l){let h=0;for(let i=0;i<nm.length;i++)h=(h*31+nm.charCodeAt(i))>>>0;l=[n.set,NPC_PAL[h%NPC_PAL.length]]}
-  return n._lk=l}
-function drawChar(key,setI,dir,phase,x,y,sc,mv,alpha,tn){
+/* cada NPC tiene su propia ropa y colores (piel, pelo, camisa, pantalón, botas) sacados de su nombre: nunca se repiten y los NPC nuevos se ven distintos solos. Se puede fijar uno a mano con n.look={skin,hair,top,legs,boots} */
+const EMPTYEQ={head:0,chest:0,legs:0,boots:0,weapon:0,shield:0,ring:0,amulet:0};
+function npcLook(n){if(n._lk)return n._lk;if(n.look)return n._lk=Object.assign(defLook(),n.look);
+  const nm=String(n.n||'').split(' · ')[0],mix=(m)=>{let h=2166136261>>>0;for(let i=0;i<nm.length;i++){h^=nm.charCodeAt(i);h=Math.imul(h,16777619)>>>0}h^=m;h=Math.imul(h^(h>>>15),2246822519)>>>0;h=Math.imul(h^(h>>>13),3266489917)>>>0;return (h^(h>>>16))>>>0};
+  const key=n.k,human=/^(human|elf|darkelf|dwarf)_/.test(key),C=LOOK_COLS.length;
+  const top=mix(3)%C;let legs=mix(5)%C;if(legs===top)legs=(legs+4)%C;
+  return n._lk=Object.assign(defLook(),{skin:human?[0,1,2,3,4][mix(1)%5]:0,hair:LOOK_HAIR[key]?mix(2)%6:-1,top,legs,boots:mix(7)%3===0?-1:mix(7)%C})}
+function drawChar(key,setI,dir,phase,x,y,sc,mv,alpha){
   const stepF=mv?(Math.floor(phase)%2):0,bob=mv?Math.abs(Math.sin(phase*Math.PI))*3:Math.sin(performance.now()/500+x)*.8,base=FR[dir]+stepF;
   shadowE(ctx,x,y+1,26*sc*.56*1.3,8*sc*.56*1.2,.28);
-  ctx.save();swayFx(x,y,phase,mv);const src='a/chars/'+key+'_'+SETN[setI]+'.webp',tc=tn&&tintedSrc(src,tn);
-  if(tc){const w=132*.56*sc,h=160*.56*sc;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(alpha!==undefined)ctx.globalAlpha=alpha;if(dir==='w'){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(tc,base*132,0,132,160,-w/2,y-bob-h,w,h)}else ctx.drawImage(tc,base*132,0,132,160,x-w/2,y-bob-h,w,h)}
-  else drawStrip(src,base,x,y-bob,.56*sc,dir==='w',alpha);ctx.restore()}
+  ctx.save();swayFx(x,y,phase,mv);drawStrip('a/chars/'+key+'_'+SETN[setI]+'.webp',base,x,y-bob,.56*sc,dir==='w',alpha);ctx.restore()}
 function drawHeroChar(key,eq,dir,phase,x,y,sc,mv,alpha,look){
   const st=composeStrip(key,eq,look);if(!st)return;
   const so=stepOf(dir,phase,mv),stepF=so.f,bob=mv?Math.abs(Math.sin(phase*Math.PI))*2.4:Math.sin(performance.now()/500+x)*.8,fr=FR[dir]+stepF;
@@ -771,7 +765,7 @@ function render(){
     else if(e[1]===1){const d=e[2];let a=1;if(d.b){a=d.b.wa===undefined?1:d.b.wa;}if(a>.02)drawDoor(ctx,L,d,a)}
     else if(e[1]===2){const o=e[2],f=DRAW[o.k];if(o.k==='bld')continue;if(f){ctx.save();if(o.h)ctx.translate(0,-o.h*ELEV);f(ctx,o,T0);ctx.restore()}}
     else if(e[1]===7){drawBldImg(ctx,e[2])}
-    else if(e[1]===3){const n=e[2],hz=heightAt(L,n.x,n.y)*ELEV;ctx.save();ctx.translate(0,-hz);{const lk=npcLook(n);drawChar(n.k,lk[0],n.dir||'s',n.ph||0,n.x,n.y,n.sc,n.mv,undefined,lk[1])};ctx.restore()}
+    else if(e[1]===3){const n=e[2],hz=heightAt(L,n.x,n.y)*ELEV;ctx.save();ctx.translate(0,-hz);{const lk=npcLook(n);if(composeStrip(n.k,EMPTYEQ,lk))drawHeroChar(n.k,EMPTYEQ,n.dir||'s',n.ph||0,n.x,n.y,n.sc,n.mv,1,lk);else drawChar(n.k,n.set,n.dir||'s',n.ph||0,n.x,n.y,n.sc,n.mv)};ctx.restore()}
     else if(e[1]===4){const b=e[2],hz=heightAt(L,b.x,b.y)*ELEV;ctx.save();ctx.translate(0,-hz);const wr=(cap&&cap.b===b&&cap.ph!=='throw')?cap.t:0;
       if(hero.target===b){ctx.strokeStyle='#ff4d4d';ctx.lineWidth=2.5;ctx.setLineDash([6,4]);ctx.beginPath();ctx.ellipse(b.x,b.y+2,30,11,0,0,7);ctx.stroke();ctx.setLineDash([])}
       if(b.rp){}else if(b.mob)drawMob(b,wr);else bichoDraw(b.sp,b.shiny,b.x,b.y,1,b.flash,b.bob,wr);if(b.stun>0){ctx.fillStyle='#ffd24a';ctx.font='700 16px system-ui';ctx.textAlign='center';ctx.fillText('✦',b.x+Math.sin(T0*8)*12,b.y-(b.mob?mobH(b)+6:74))}ctx.restore()}
