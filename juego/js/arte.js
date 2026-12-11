@@ -116,13 +116,16 @@ function bush(kind,v){const r=rnd(900+v*53+kind.length*11),W=84,H=56,c=mkc(W,H),
   if(kind==='swamp'){x.fillStyle='#4de0cf';for(let k=0;k<3;k++)x.fillRect(22+r()*40|0,36+r()*10|0,2,2)}
   return finish(c,kind==='dry'?'#17110a':'#0d1710')}
 
+/* arte real (hojas de Gemini en a/env/arte/): se pinta encima del dibujo por código en cuanto carga; si falla, queda el de código */
+const BV=(typeof window!=='undefined'&&window.BUILD)?'?v='+window.BUILD:'';
+function real(c,name){const im=new Image();im.onload=()=>{try{const x=c.getContext('2d'),s=Math.min(c.width/im.naturalWidth,(c.height-3)/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;x.clearRect(0,0,c.width,c.height);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,(c.width-w)/2,c.height-3-h,w,h)}catch(e){}};im.src='a/env/arte/'+name+'.webp'+BV;return c}
 const cache={};
-function get(key,fn){return cache[key]||(cache[key]=fn())}
+function get(key,fn,name){return cache[key]||(cache[key]=name?real(fn(),name):fn())}
 return{
-  snowPine:v=>get('sp'+v,()=>snowPine(100+(v%4)*17,v)),
-  palm:v=>get('pl'+v,()=>palm(335+(v%2)*17)),
-  swamp:v=>get('sw'+v,()=>swamp(41+(v%3)*13)),
-  dead:(b,v)=>get('de'+(b?1:0)+v,()=>dead(7+(v%3)*19+(b?5:0),b)),
-  rock:(k,v)=>get('ro'+k+v,()=>rock(k,v%3)),
-  bush:(k,v)=>get('bu'+k+v,()=>bush(k,v%3))
+  snowPine:v=>get('sp'+v,()=>snowPine(100+(v%4)*17,v),'snow'+(v%4)),
+  palm:v=>get('pl'+v,()=>palm(335+(v%2)*17),'palm'+(v%3)),
+  swamp:v=>get('sw'+v,()=>swamp(41+(v%3)*13),'swamp'+(v%3)),
+  dead:(b,v)=>get('de'+(b?1:0)+v,()=>dead(7+(v%3)*19+(b?5:0),b),(b?'burnt':'dead')+(v%3)),
+  rock:(k,v)=>get('ro'+k+v,()=>rock(k,v%3),'rock_'+k+(v%3)),
+  bush:(k,v)=>get('bu'+k+v,()=>bush(k,v%3),'bush_'+k+(v%3))
 }})();
