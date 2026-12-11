@@ -100,7 +100,11 @@ const MOBS={
  /* ---- jefes de las islas ---- */
  reina_ventisca:{n:'Reina de la Ventisca',boss:'hid2',lv:[42,42],hp:15.5,spd:.85,dmg:1.4,ai:'brute',sc:2,rad:130,cd:1.8,xp:240,prov:{b:'elf_f',t:[170,225,255],a:.75,sc:1.9}},
  coloso_lava:{n:'Coloso de Lava',boss:'vod2',lv:[48,48],hp:18,spd:.75,dmg:1.5,ai:'brute',sc:2.1,rad:135,cd:1.8,xp:280,prov:{b:'demon_m',t:[255,110,30],a:.9,sc:2.05}},
- barbaverde:{n:'Barbaverde el Condenado',boss:'pid2',lv:[46,46],hp:16.5,spd:.9,dmg:1.45,ai:'brute',sc:1.95,rad:125,cd:1.8,xp:260,prov:{b:'undead_m',t:[90,200,160],a:.75,sc:1.9}}
+ barbaverde:{n:'Barbaverde el Condenado',boss:'pid2',lv:[46,46],hp:16.5,spd:.9,dmg:1.45,ai:'brute',sc:1.95,rad:125,cd:1.8,xp:260,prov:{b:'undead_m',t:[90,200,160],a:.75,sc:1.9}},
+ /* ---- jefes mundiales de grupo (wb:1): vagan por la isla, reaparecen a los 10 min; pensados para 3-5 jugadores ---- */
+ yeti_alfa:{n:'Yeti Alfa, Rey de la Taiga',boss:'hie1',wb:1,lv:[40,40],hp:36,spd:.8,dmg:1.45,ai:'brute',sc:2.2,rad:140,cd:1.7,xp:600,prov:{b:'orc_m',t:[225,235,245],a:.85,sc:2.15}},
+ titan_ceniza:{n:'Titán de Ceniza',boss:'vol1',wb:1,lv:[46,46],hp:40,spd:.75,dmg:1.55,ai:'brute',sc:2.3,rad:145,cd:1.7,xp:700,prov:{b:'demon_m',t:[95,75,75],a:.9,sc:2.2}},
+ cangrejo_rey:{n:'Rey Cangrejo Abisal',boss:'pir1',wb:1,lv:[42,42],hp:38,spd:.85,dmg:1.5,ai:'brute',sc:2.2,rad:140,cd:1.7,xp:640,prov:{b:'beast_m',t:[200,80,60],a:.85,sc:2.15}}
 };
 Object.keys(MOBS).forEach(id=>{const m=MOBS[id];m.id=id;m.reach=m.reach||(m.boss?150:112);m.rad=m.rad||66;m.cd=m.cd||1.8});
 

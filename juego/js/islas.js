@@ -22,6 +22,9 @@ function islaPuerto(L,o){
   L.add({k:'prop',t:'crate',x:(dx-4)*TS,y:(sy-3.2)*TS,w:44,d:30,hw:50,up:70,dn:10});L.add({k:'prop',t:'sacks',x:(dx-3.1)*TS,y:(sy-3)*TS,w:54,d:30,hw:60,up:60,dn:10});
   L.npcs.push({lvl:id,k:'dwarf_m',n:'Capitán Ragnar · Barco',set:3,sc:1.05,x:(dx+1.7)*TS,y:(sy+7.9)*TS,home:[(dx+1.7)*TS,(sy+7.9)*TS]});
   L.npcs.push({lvl:id,k:o.gk||'human_f',n:o.gn,set:o.gs||1,sc:1,x:(dx-3.2)*TS,y:(sy-5.4)*TS,home:[(dx-3.2)*TS,(sy-5.4)*TS],say:o.say});
+  if(o.fish){const ok=(x,y)=>!SOLIDT[L.get(Math.floor(x),Math.floor(y))]&&!SOLIDT[L.get(Math.floor(x)+1,Math.floor(y))]&&!SOLIDT[L.get(Math.floor(x)-1,Math.floor(y))]&&!SOLIDT[L.get(Math.floor(x),Math.floor(y)+1)],
+    c=[[dx-6.4,sy-.2],[dx-5.4,sy-4.4],[dx-6.2,sy-6.4],[dx+6.2,sy-5.2],[dx-4.6,sy-7]].find(p=>ok(p[0],p[1]))||[dx-4,sy-5];
+    L.npcs.push({lvl:id,k:o.fish.k,n:o.fish.n,set:o.fish.set||1,sc:1,x:c[0]*TS,y:c[1]*TS,home:[c[0]*TS,c[1]*TS],say:o.fish.say})}
   if(o.n2)L.npcs.push({lvl:id,k:o.n2.k,n:o.n2.n,set:o.n2.set||1,sc:1,x:(dx+2.8)*TS,y:(sy-6.2)*TS,home:[(dx+2.8)*TS,(sy-6.2)*TS],say:o.n2.say});
   const fireAt=(t,x,y,r,c)=>{L.add({k:'fire',t,x,y,hw:40,up:110,dn:10});L.light(x,y-30,r||170,c||[255,160,70],.6,1)};
   fireAt('camp',(dx-2.4)*TS,(sy-3.1)*TS,200);fireAt('bonfire',(dx+4.4)*TS,(sy-2.2)*TS,240);
@@ -53,7 +56,7 @@ function genIslaHielo(){
   paint(L,23,5,61,17,T.ICE,{seed:81,j:3,only:LAND});                                  // glaciar del norte
   const dx=42,sy=islaPuertoY(L,dx,36),road0=[[dx+.5,sy-3],[dx+.5,sy-10],[40,34],[43,24],[42,17]];
   road(L,road0,1.1,T.GRAVEL);
-  islaPuerto(L,{dx,sy,s1:'ISLA DE HIELO',s2:'Taiga y glaciar · Nv 30+',n2:{k:'dwarf_m',n:'Anciano Skarn',set:2,say:'La reina Isolde gobernó esta isla antes de Morgath. Él le prometió salvar a su pueblo del frío y, a cambio, le clavó un sello con un ojo en el corazón. Ahora congela todo lo que ama. Si la liberas, no la odies: dile al Vigía Dorian, en la ciudad, que el sello de aquí es solo uno de tres.'},gn:'Cazadora Ingrid',say:'Aquí el frío mata más que los lobos… y los lobos matan bastante. Al norte hay un glaciar con yetis y un templo helado donde algo antiguo todavía vigila. Abrígate y cuida tu espalda. Para volver, el Capitán Ragnar te lleva (cada viaje se paga).'});
+  islaPuerto(L,{dx,sy,s1:'ISLA DE HIELO',s2:'Taiga y glaciar · Nv 30+',fish:{k:'human_f',n:'Ulla · Pescadora',set:2,say:'Pesca con paciencia.'},n2:{k:'dwarf_m',n:'Anciano Skarn',set:2,say:'La reina Isolde gobernó esta isla antes de Morgath. Él le prometió salvar a su pueblo del frío y, a cambio, le clavó un sello con un ojo en el corazón. Ahora congela todo lo que ama. Si la liberas, no la odies: dile al Vigía Dorian, en la ciudad, que el sello de aquí es solo uno de tres.'},gn:'Cazadora Ingrid',say:'Aquí el frío mata más que los lobos… y los lobos matan bastante. Al norte hay un glaciar con yetis y un templo helado donde algo antiguo todavía vigila. Abrígate y cuida tu espalda. Para volver, el Capitán Ragnar te lleva (cada viaje se paga).'});
   // templo helado: columnas, altar y luces azules
   const col=(tx,ty)=>{if(L.get(tx,ty)===T.ICE)L.add({k:'prop',t:'column',x:(tx+.5)*TS,y:(ty+.8)*TS,w:44,d:30,hw:50,up:150,dn:10})};
   for(let k=0;k<5;k++){col(31+k*2,9);col(31+k*2,13);col(51-k*2+(k%2),11)}
@@ -69,6 +72,7 @@ function genIslaHielo(){
   Z('Puerto Escarcha',dx-14,sy-8,dx+14,H,'safe','Zona segura','🛡');
   Z('Glaciar Cristalino',21,3,63,18,'open','Nv 34-42','⚔');
   Z('Taiga Helada',3,3,81,H,'open','Nv 30-38','⚔');
+  L.wb={mob:'yeti_alfa',x:38,y:16};
   const SP=islaSP(L);SP(16,9,19,76,sy-10,30,38);SP(9,24,5,60,17,34,42);
   L.amb={day:true};return L}
 
@@ -87,7 +91,7 @@ function genIslaVolcan(){
   lava.forEach((p,i)=>{disc(L,p[0],p[1],p[2],T.LAVA,{j:2,seed:1050+i,only:LAND});L.light(p[0]*TS,p[1]*TS,p[2]*TS*1.7+70,[255,110,40],.5,1)});
   for(let i=0;i<7;i++){const cx=10+R()*64,cy=22+R()*20;if(Math.abs(cx-42)<9)continue;disc(L,cx,cy,1.2+R()*1.6,T.LAVA,{j:2,seed:1080+i,only:[T.ASH,T.GRAVEL]});L.light(cx*TS,cy*TS,150,[255,110,40],.4,1)}
   road(L,road0,1.1,T.GRAVEL);
-  islaPuerto(L,{dx,sy,s1:'ISLA VOLCÁNICA',s2:'Ceniza y lava · Nv 36+',n2:{k:'human_f',n:'Herrera Brasa',set:3,say:'Mi abuelo forjó al Coloso para proteger el pueblo del volcán. Morgath le puso un sello con un ojo y desde entonces solo sabe quemar. Ese sello alimenta algo más allá de la grieta. Cuando lo rompas, cuéntaselo al Vigía Dorian: los tres sellos son una sola cerradura.'},gn:'Vigía Cenizo',gk:'dwarf_m',gs:2,say:'El volcán lleva despierto tres noches. Los salamandras salen a cazar de las laderas y en el cráter, junto a la forja, caminan elementales de magma. No pises la lava: no es una forma de hablar. Para volver, el Capitán Ragnar te lleva (cada viaje se paga).'});
+  islaPuerto(L,{dx,sy,s1:'ISLA VOLCÁNICA',s2:'Ceniza y lava · Nv 36+',fish:{k:'dwarf_m',n:'Brasco · Pescador',set:1,say:'Pesca con cuidado.'},n2:{k:'human_f',n:'Herrera Brasa',set:3,say:'Mi abuelo forjó al Coloso para proteger el pueblo del volcán. Morgath le puso un sello con un ojo y desde entonces solo sabe quemar. Ese sello alimenta algo más allá de la grieta. Cuando lo rompas, cuéntaselo al Vigía Dorian: los tres sellos son una sola cerradura.'},gn:'Vigía Cenizo',gk:'dwarf_m',gs:2,say:'El volcán lleva despierto tres noches. Los salamandras salen a cazar de las laderas y en el cráter, junto a la forja, caminan elementales de magma. No pises la lava: no es una forma de hablar. Para volver, el Capitán Ragnar te lleva (cada viaje se paga).'});
   // forja del volcán en el cráter
   L.add({k:'prop',t:'forge',x:42.5*TS,y:13*TS,w:110,d:56,hw:90,up:130,dn:10});L.light(42.5*TS,13*TS-40,230,[255,130,50],.6,1);
   L.add({k:'prop',t:'anvil',x:40*TS,y:14.4*TS,w:50,d:30,hw:50,up:60,dn:10});L.add({k:'prop',t:'coal',x:45*TS,y:14.4*TS,w:50,d:30,hw:50,up:50,dn:10});
@@ -101,6 +105,7 @@ function genIslaVolcan(){
   Z('Puerto Ceniza',dx-14,sy-8,dx+14,H,'safe','Zona segura','🛡');
   Z('Cráter del Volcán',22,3,62,24,'open','Nv 40-48','⚔');
   Z('Laderas de Ceniza',3,3,81,H,'open','Nv 36-44','⚔');
+  L.wb={mob:'titan_ceniza',x:42,y:21};
   const SP=islaSP(L);SP(16,9,25,76,sy-10,36,44);SP(10,24,4,60,23,40,48);
   L.amb={day:true};return L}
 
@@ -118,7 +123,7 @@ function genArchipielago(){
   [[[44,46],[26,43]],[[52,46],[70,43]],[[24,34],[40,27]],[[72,34],[56,27]],[[40,17],[21,16]],[[56,17],[75,16]]].forEach(s=>bridge(s[0],s[1]));
   const dx=48,sy=islaPuertoY(L,dx,50),road0=[[dx+.5,sy-3],[dx+.5,sy-8],[48,44]];
   road(L,road0,1.1,T.DIRT);
-  islaPuerto(L,{dx,sy,s1:'ARCHIPIÉLAGO PIRATA',s2:'Islotes y puentes · Nv 34+',n2:{k:'orc_m',n:'Marinero Tuerto',set:2,say:'Barbaverde era un capitán honrado hasta que Morgath le ofreció no morir nunca. Aceptó. El sello con el ojo le cierra el pecho y no lo deja descansar. Hunde el sello, hunde la maldición, y avisa al Vigía Dorian: ya van dos islas con la misma marca.'},gn:'Contramaestre Bruno',gk:'orc_m',gs:2,say:'Cuidado con los puentes: del otro lado te esperan cangrejos grandes como botes, sirenas que no cantan por gusto y piratas que ya no respiran. En la Isla Calavera, al norte, manda un capitán que no quiere irse. Para volver, el Capitán Ragnar te lleva (cada viaje se paga).'});
+  islaPuerto(L,{dx,sy,s1:'ARCHIPIÉLAGO PIRATA',s2:'Islotes y puentes · Nv 34+',fish:{k:'human_m',n:'Rufo · Pescador',set:1,say:'Pesca y calla.'},n2:{k:'orc_m',n:'Marinero Tuerto',set:2,say:'Barbaverde era un capitán honrado hasta que Morgath le ofreció no morir nunca. Aceptó. El sello con el ojo le cierra el pecho y no lo deja descansar. Hunde el sello, hunde la maldición, y avisa al Vigía Dorian: ya van dos islas con la misma marca.'},gn:'Contramaestre Bruno',gk:'orc_m',gs:2,say:'Cuidado con los puentes: del otro lado te esperan cangrejos grandes como botes, sirenas que no cantan por gusto y piratas que ya no respiran. En la Isla Calavera, al norte, manda un capitán que no quiere irse. Para volver, el Capitán Ragnar te lleva (cada viaje se paga).'});
   // Isla Calavera: columnas, altar y luces verdosas
   const col=(tx,ty)=>{if(L.get(tx,ty)===T.CAVE)L.add({k:'prop',t:'column',x:(tx+.5)*TS,y:(ty+.8)*TS,w:44,d:30,hw:50,up:150,dn:10})};
   [[43,19],[53,19],[43,25],[53,25]].forEach(p=>col(p[0],p[1]));
@@ -138,5 +143,6 @@ function genArchipielago(){
   Z('Puerto Pirata',dx-14,sy-8,dx+14,H,'safe','Zona segura','🛡');
   Z('Isla Calavera',34,8,62,36,'open','Nv 38-46','⚔');
   Z('Islotes Piratas',2,2,94,H,'open','Nv 34-42','⚔');
+  L.wb={mob:'cangrejo_rey',x:46,y:30};
   const SP=islaSP(L);SP(5,10,31,30,50,34,42);SP(5,66,31,86,50,34,42);SP(3,9,9,23,23,36,42);SP(3,73,9,87,23,36,42);SP(8,36,10,60,34,38,46);
   L.amb={day:true};return L}

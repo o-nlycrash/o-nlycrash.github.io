@@ -99,14 +99,17 @@ const mobPlaces=id=>[...new Set(MOBS[id].biomes.map(b=>BIOME_PLACE[b]))].slice(0
 const matSources=mid=>Object.keys(MOB_DROPS).filter(k=>MOB_DROPS[k].some(d=>d[0]===mid)).slice(0,3).map(k=>MOBS[k].n+' ('+mobPlaces(k).split(', ')[0]+')').join(' · ')||'jefes de mazmorra';
 const itemSell=id=>Math.max(1,Math.round(MATS[id].p*.8));
 /* ---------- Pesca (Teo · Pescador, orilla del Lago) y Casa con baúl (Brisa · Inmobiliaria, plaza) ---------- */
-const FISH={sardina:{n:'Sardina',ic:'🐟',p:4,lv:1,w:50},trucha:{n:'Trucha',ic:'🐟',p:8,lv:1,w:30},anguila:{n:'Anguila',ic:'🐍',p:22,lv:5,w:16},salmon:{n:'Salmón',ic:'🍣',p:14,lv:3,w:20},pez_dorado:{n:'Pez dorado',ic:'🐠',p:45,lv:8,w:8},pulpo:{n:'Pulpo',ic:'🐙',p:60,lv:12,w:5}};
+const FISH={sardina:{n:'Sardina',ic:'🐟',p:4,lv:1,w:50},trucha:{n:'Trucha',ic:'🐟',p:8,lv:1,w:30},anguila:{n:'Anguila',ic:'🐍',p:22,lv:5,w:16},salmon:{n:'Salmón',ic:'🍣',p:14,lv:3,w:20},pez_dorado:{n:'Pez dorado',ic:'🐠',p:45,lv:8,w:8},pulpo:{n:'Pulpo',ic:'🐙',p:60,lv:12,w:5},
+  trucha_glaciar:{n:'Trucha de glaciar',ic:'🐟',p:90,lv:2,w:34,isl:'hie1'},pez_cristal:{n:'Pez cristal',ic:'🔹',p:230,lv:8,w:8,isl:'hie1'},
+  pez_magma:{n:'Pez de magma',ic:'🐡',p:100,lv:2,w:34,isl:'vol1'},anguila_lava:{n:'Anguila de lava',ic:'🐍',p:250,lv:8,w:8,isl:'vol1'},
+  atun_pirata:{n:'Atún pirata',ic:'🐟',p:95,lv:2,w:34,isl:'pir1'},langosta_roja:{n:'Langosta roja',ic:'🦞',p:240,lv:8,w:8,isl:'pir1'}};
 Object.keys(FISH).forEach(k=>{MATS['pez_'+k.replace('pez_','')]={n:FISH[k].n,ic:FISH[k].ic,p:FISH[k].p}});
 const fishKey=k=>k.startsWith('pez_')?k:'pez_'+k;
 const fishLv=()=>Math.min(30,1+Math.floor(Math.sqrt(((hero.fish||{}).n|0)/2)));
 function fishRoll(){const lv=fishLv(),r=Math.random();
   if(r<.03&&lv>=5)return{gold:Math.round((100+rnd(0,40))*lv/2)};
   if(r<.10)return{junk:1};
-  const pool=Object.keys(FISH).filter(k=>FISH[k].lv<=lv),tot=pool.reduce((a,k)=>a+FISH[k].w,0);let x=Math.random()*tot;for(const k of pool){x-=FISH[k].w;if(x<=0)return{id:fishKey(k)}}return{id:fishKey(pool[0])}}
+  const pool=Object.keys(FISH).filter(k=>FISH[k].lv<=lv&&(!FISH[k].isl||(typeof LV!=='undefined'&&LV&&LV.id===FISH[k].isl))),tot=pool.reduce((a,k)=>a+FISH[k].w,0);let x=Math.random()*tot;for(const k of pool){x-=FISH[k].w;if(x<=0)return{id:fishKey(k)}}return{id:fishKey(pool[0])}}
 let fishSt={st:'idle',msg:'',t:0,bite:0,iv:0};
 const HOUSE={cap:400,d7:4000,d30:14000};
 const houseOn=()=>!!(hero.house&&hero.house.until>Date.now());
@@ -131,7 +134,7 @@ function fishHTML(){const f=hero.fish||{n:0},lv=fishLv(),next=Math.pow(lv,2)*2-(
 function fishStop(){clearInterval(fishSt.iv);fishSt.iv=0}
 function fishCast(){if(fishSt.st==='wait'||fishSt.st==='bite')return;fishSt={st:'wait',msg:'',t:performance.now(),bite:2500+Math.random()*4500,iv:0};
   fishSt.iv=setInterval(()=>{const S=fishSt,dt=performance.now()-S.t;
-    if(typeof npcUI==='undefined'||!npcUI||npcUI.n.n.indexOf('Teo')<0){fishStop();fishSt.st='idle';return}
+    if(typeof npcUI==='undefined'||!npcUI||!NPC_INFO[npcUI.n.n]||NPC_INFO[npcUI.n.n].role!=='fish'){fishStop();fishSt.st='idle';return}
     if(S.st==='wait'&&dt>=S.bite){S.st='bite';S.t=performance.now();renderNpc()}
     else if(S.st==='bite'&&dt>1700){fishStop();S.st='idle';S.msg='🐟 Se escapó… ¡sé más rápido!';renderNpc()}},120);renderNpc()}
 function fishReel(){if(fishSt.st!=='bite')return;fishStop();fishSt.st='idle';hero.fish=hero.fish||{n:0};hero.fish.n=(hero.fish.n|0)+1;const L0=fishLv(),c=fishRoll();
@@ -226,7 +229,18 @@ const questById=id=>QUESTS.find(q=>q.id===id);
  I('vol3q','Vigía Cenizo','El Coloso de Lava',44,'vol2q',[{t:'kill',id:'coloso_lava',n:1}],'La forja se alimenta de un Coloso de Lava que duerme bajo el cráter. Entra a las Cámaras de Obsidiana (la entrada está en el cráter, al oeste de la forja), baja al Corazón del Volcán y apágalo antes de que explote.',{gold:8000,items:{hp4:3,mp4:3},gear:[gid('legs',5)]});
  I('pir1q','Contramaestre Bruno','Cangrejos del tamaño de botes',34,null,[{t:'kill',id:'cangrejo_gigante',n:10},{t:'have',id:'pinza',n:6}],'Los cangrejos gigantes rondan los Islotes Piratas (cruza los puentes de madera hacia el este u oeste). Mata 10 y tráeme 6 pinzas: las suelta cada cangrejo.',{items:{hp3:3}});
  I('pir2q','Contramaestre Bruno','Sirenas y contrabandistas',38,'pir1q',[{t:'kill',id:'sirena_maldita',n:6},{t:'kill',id:'contrabandista',n:6},{t:'kill',id:'pirata_esqueleto',n:6}],'Las sirenas malditas atraen a los barcos y los contrabandistas se quedan con el botín; en la Isla Calavera, al norte, los piratas esqueleto no dejan de levantarse. Elimina a 6 de cada uno.',{items:{hp3:3,mp3:3}});
- I('pir3q','Contramaestre Bruno','Barbaverde el Condenado',42,'pir2q',[{t:'kill',id:'barbaverde',n:1}],'Barbaverde hundió su propio barco con tal de no compartir el tesoro, y ahora no puede morir. La Bodega del Naufragio se abre en la Isla Calavera, al este del altar: baja al segundo piso y termina su maldición.',{gold:7000,items:{hp4:3,mp4:3},gear:[gid('head',4)]})})();
+ I('pir3q','Contramaestre Bruno','Barbaverde el Condenado',42,'pir2q',[{t:'kill',id:'barbaverde',n:1}],'Barbaverde hundió su propio barco con tal de no compartir el tesoro, y ahora no puede morir. La Bodega del Naufragio se abre en la Isla Calavera, al este del altar: baja al segundo piso y termina su maldición.',{gold:7000,items:{hp4:3,mp4:3},gear:[gid('head',4)]});
+ /* secundarias: pesca y encargos de los NPC de historia */
+ I('hie4q','Anciano Skarn','Pesca para el invierno',30,null,[{t:'have',id:'pez_trucha_glaciar',n:8}],'Mi nieta no quiere comer otra cosa que trucha de glaciar. Ulla, la pescadora del puerto, te enseña: habla con ella, lanza la caña y trae 8 truchas de glaciar (solo pican en esta isla).',{items:{hp3:2}});
+ I('hie5q','Anciano Skarn','El relicario de Isolde',34,'hie4q',[{t:'have',id:'esquirla_hielo',n:10},{t:'kill',id:'oso_escarcha',n:5}],'Quiero rehacer el relicario de la reina. Necesito 10 esquirlas de hielo (las sueltan los yetis y los colosos de cristal del glaciar) y que ahuyentes 5 osos de escarcha de la Taiga Helada.',{gold:4000,items:{hp3:3,mp3:3}});
+ I('vol4q','Herrera Brasa','Cena para la forja',36,null,[{t:'have',id:'pez_magma',n:6}],'Los herreros comemos pescado de magma antes del turno. Brasco, el pescador del puerto, te presta la caña: trae 6 peces de magma (solo pican en esta isla).',{items:{hp3:2}});
+ I('vol5q','Herrera Brasa','Hierro para la tumba del abuelo',40,'vol4q',[{t:'have',id:'mena_hierro',n:8},{t:'have',id:'brasa',n:8}],'Quiero forjar la lápida de mi abuelo. Necesito 8 menas de hierro (las sueltan los gólems de obsidiana) y 8 brasas (salamandras, diablillos y elementales).',{gold:5000,items:{hp3:3,mp3:3}});
+ I('pir4q','Marinero Tuerto','Ron y pescado',34,null,[{t:'have',id:'pez_atun_pirata',n:6}],'Un marinero sin atún no sirve. Rufo, el pescador del puerto, te enseña: trae 6 atunes piratas (solo pican en estas aguas).',{items:{hp3:2}});
+ I('pir5q','Marinero Tuerto','Huesos para la bodega',38,'pir4q',[{t:'have',id:'hueso',n:12},{t:'have',id:'alga',n:6}],'Quiero enterrar a mis compañeros como se debe. Trae 12 huesos (los sueltan los piratas esqueleto de las islas) y 6 algas (las sueltan las sirenas malditas).',{gold:4500,items:{hp3:3,mp3:3}});
+ /* cacerías de grupo: jefes mundiales (3-5 jugadores) */
+ I('hie6q','Cazadora Ingrid','Cacería: el Yeti Alfa',40,'hie3q',[{t:'kill',id:'yeti_alfa',n:1}],'El Yeti Alfa, Rey de la Taiga, vaga por el glaciar al norte. Nadie lo mata solo: llama a 3 o 4 aliados (toca 👥 y crea un grupo) y vayan juntos. Reaparece cada 10 minutos.',{gold:12000,items:{hp5:3,mp5:3}});
+ I('vol6q','Vigía Cenizo','Cacería: el Titán de Ceniza',46,'vol3q',[{t:'kill',id:'titan_ceniza',n:1}],'Un Titán de Ceniza camina por el cráter cada vez que el volcán se agita. Es de grupo: lleva 3 o 4 aliados (👥 Crear grupo) y no se separen. Reaparece cada 10 minutos.',{gold:14000,items:{hp5:3,mp5:3}});
+ I('pir6q','Contramaestre Bruno','Cacería: el Rey Cangrejo',42,'pir3q',[{t:'kill',id:'cangrejo_rey',n:1}],'El Rey Cangrejo Abisal sale a la Isla Calavera de vez en cuando y se lleva puentes enteros. Es de grupo: reúne 3 o 4 aliados (👥 Crear grupo). Reaparece cada 10 minutos.',{gold:13000,items:{hp5:3,mp5:3}})})();
 /* Barquero: viaja entre mapas. Cada mapa nuevo se registra aquí y su puerto lleva al mismo Capitán Ragnar (volver = pagar otra vez) */
 const FERRY={
   /* cada mapa nuevo = una línea aquí (+ su Level en world.js con arr.ferry y el mismo Capitán Ragnar en su puerto). lv = nivel mínimo para zarpar a él */
@@ -251,6 +265,12 @@ const NPC_INFO={
  'Brokk · Herrero':{role:'smith',say:'Reparo, forjo y vendo. Tu equipo se desgasta con cada golpe; no lo descuides.'},
  'Lirael · Taberna':{role:'quest',say:'¿Una bebida? Primero el trabajo. Los clientes están nerviosos. Y entre nosotros… dicen que un viejo en lo profundo del Bosque Antiguo, al oeste, cría lobos blancos.'},
  'Garrus · Guardia':{role:'quest',say:'Dentro de la ciudad nadie puede atacarte, y tú tampoco a nadie. Fuera, cada quien se cuida.'},
+ 'Ulla · Pescadora':{role:'fish',say:'En el hielo se pesca esperando, y la espera es la mitad del oficio. Las truchas de glaciar y los peces cristal solo pican aquí.'},
+ 'Brasco · Pescador':{role:'fish',say:'Sí, se pesca en el agua que hierve junto a la costa. Peces de magma y anguilas de lava: solo en esta isla.'},
+ 'Rufo · Pescador':{role:'fish',say:'Atún pirata y langosta roja, solo en estas aguas. Lanza la caña y no mires atrás: los esqueletos odian que se pesque.'},
+ 'Anciano Skarn':{role:'quest',say:'Un anciano recuerda lo que el hielo ya olvidó.'},
+ 'Herrera Brasa':{role:'quest',say:'El volcán no perdona, pero la forja es honesta.'},
+ 'Marinero Tuerto':{role:'quest',say:'Ya he visto morir a mucha gente, y a Barbaverde dos veces.'},
  'Cazadora Ingrid':{role:'quest',say:'El frío mata más que los lobos… y los lobos matan bastante. Tengo trabajo para quien no se congele.'},
  'Vigía Cenizo':{role:'quest',say:'El volcán lleva despierto tres noches. Si buscas trabajo, aquí sobra.'},
  'Contramaestre Bruno':{role:'quest',say:'Los puentes aguantan, los piratas no. Si te sobra valor, tengo encargos.'},
@@ -331,7 +351,7 @@ function dropLoot(b,m){
   put("gold",null,Math.max(1,Math.round((3+lv*1.6)*2.6*(.6+.4*m.xp)*rnd(.6,1.4)*(boss?12:1))));
   (MOB_DROPS[m.id]||[]).forEach(d=>{if(Math.random()<d[1]*(boss?1.6:1))put('mat',d[0],1+(Math.random()<.25?1:0))});
   if(Math.random()<(boss?.9:.07)){const k=Math.random()<.5?'hp':'mp',t=lv<20?1:lv<45?2:lv<70?3:lv<90?4:lv<110?5:lv<160?6:lv<220?7:lv<270?8:9;put('pot',k+t,boss?2:1)}
-  if(boss){put('mat','esencia_vacio',1+(Math.random()<.5?1:0));put('mat','corazon',1);const tb=bossTier(lv);put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1);if(Math.random()<.35)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1)}
+  if(boss){put('mat','esencia_vacio',1+(Math.random()<.5?1:0));put('mat','corazon',1);const tb=bossTier(lv);put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1);if(m.wb){put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1);put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1);put('mat','esencia_vacio',2);put('mat','corazon',1)}if(Math.random()<.35)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tb),1)}
   else if(Math.random()<.02){const tg=mobGearTier(lv);if(tg)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tg),1)}}
 const ALLSLOTS=['head','chest','legs','boots','weapon','shield','ring','amulet'];
 function giveGear(id,quiet){
