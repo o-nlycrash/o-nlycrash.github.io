@@ -21,7 +21,7 @@ const CHAT=(function(){
       const r=rt();if(!r)return false;const D=r.DB,db=r.db,id=me();
       const pr=D.ref(db,'n2/on/'+id);const pub=()=>D.set(pr,{n:String(hero.name||'Jugador').slice(0,14),lv:hero.lv|0,t:Date.now()}).catch(()=>{});
       try{D.onDisconnect(pr).remove()}catch(e){}pub();setInterval(pub,60000);
-      D.onValue(D.ref(db,'n2/on'),s=>{const v=s.val();setCount(v?Object.keys(v).length:0)},()=>{});
+      D.onValue(D.ref(db,'n2/on'),s=>{const v=s.val()||{},W=Date.now(),mn=String(hero.name||'Jugador').slice(0,14),seen=new Set([mn]);let c=1;for(const k in v){if(k===id)continue;const o=v[k];if(!o||(o.t&&W-o.t>150000))continue;const nm=String(o.n||k);if(seen.has(nm))continue;seen.add(nm);c++}setCount(c)},()=>{});
       D.onChildAdded(D.query(D.ref(db,'n2/chat'),D.limitToLast(30)),s=>{const m=s.val();if(m)onMsg(m,false,s.key)},()=>toast('💬 El chat no está disponible por ahora',2500));
       D.onChildAdded(D.ref(db,'n2/dm/'+id),s=>{const m=s.val();if(m)onMsg(m,true,s.key);try{D.remove(s.ref)}catch(e){}},()=>{});
       return true},

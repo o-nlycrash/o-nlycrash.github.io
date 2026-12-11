@@ -130,9 +130,9 @@ function tintBand(g,fx,y0,y1,pal,tier,view,fi,kind){
 
 /* casco (forma propia sobre la cabeza) */
 function drawHelmet(g,fx,fi,tier,view){
-  const pal=(PAL[tier]||PAL[1]),top=fi.top,hh=fi.H*.36;
-  const hw=Math.max(fi.hw,fi.H*.30)+PXs,cx=fi.hcx+(view==='s'?-PXs:0);
-  const yTop=top-PXs,yEnd=top+hh*(view==='b'?.80:.55),ry=yEnd-yTop,rx=hw/2+(view==='s'?PXs:0);
+  const pal=(PAL[tier]||PAL[1]),top=fi.top,hh=fi.H*.23;
+  const hw=Math.min(Math.max(fi.hw,fi.H*.17)+PXs*2,fi.H*.30),cx=fi.hcx+(view==='s'?-PXs:0);
+  const yTop=top-PXs,yEnd=top+hh*(view==='b'?.85:.5),ry=yEnd-yTop,rx=hw/2+(view==='s'?PXs:0);
   g.save();g.translate(fx,0);
   for(let y=yTop;y<=yEnd;y+=PXs){
     const k=Math.min(1,(yEnd-y)/ry),half=rx*Math.sqrt(Math.max(0,1-k*k))+(y>yEnd-PXs*2?PXs:0);
@@ -151,7 +151,7 @@ function drawHelmet(g,fx,fi,tier,view){
 const HORN_T={2:'spikes',5:'plume',6:'fin',7:'plume',8:'spikes',9:'horns',10:'fin',11:'crown',12:'horns',13:'crown',14:'wings',15:'fin',16:'crown',17:'wings',18:'fin',19:'plume',20:'halo',21:'crown',22:'halo',23:'halo',24:'horns'};
 function helmOrn(g,fx,fi,tier,view){
   const kind=HORN_T[tier];if(!kind||tier===2)return;
-  const pal=PAL[tier]||PAL[1],hw=Math.max(fi.hw,fi.H*.30)+PXs,cx=fi.hcx+(view==='s'?-PXs:0),yT=fi.top-PXs,big=tier>=12?1:0;
+  const pal=PAL[tier]||PAL[1],hw=Math.min(Math.max(fi.hw,fi.H*.17)+PXs*2,fi.H*.30),cx=fi.hcx+(view==='s'?-PXs:0),yT=fi.top-PXs,big=tier>=12?1:0;
   g.save();g.translate(fx,0);
   const sd=view==='s'?[1]:[-1,1];
   if(kind==='plume'){
