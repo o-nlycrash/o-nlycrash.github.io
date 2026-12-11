@@ -119,11 +119,11 @@ const SHM=(function(){
     return{gh:1,id:e[0],mob:e[1],sp:null,lv:e[6],shiny:false,x:e[2],y:e[3],tx:e[2],ty:e[3],hp:e[4],max:e[5],vx:0,vy:0,t:0,flash:0,frozen:false,flee:0,bob:Math.random()*6,lvl:LV.id,spw:sp,homeL:LV,st:'idle',stun:0,tele:null,cdE:0,kx:0,ky:0,aggro:0,ph:Math.random()*4,dir:'s',n:0,sx:e[2],sy:e[3]}}
   function hostTick(){const now=Date.now();
     for(const p of caps()){const s=p.sh;
-      for(const e of s.dm||[]){if(!nseen('dm:'+p.id,e[2])||now-e[3]>3500)continue;const b=wild.find(w=>w.id===e[0]&&w.lvl===LV.id&&!w.gh);if(!b||b.hp<=0)continue;
+      for(const e of s.dm||[]){if(!nseen('dm:'+p.id,e[2])||now-e[3]>15000)continue;const b=wild.find(w=>w.id===e[0]&&w.lvl===LV.id&&!w.gh);if(!b||b.hp<=0)continue;
         const d=Math.min(e[1],Math.round(b.max*.3));b.hp-=d;b.flash=.14;b.aggro=1;b.tgt=p.id;b.flee=0;b.con=b.con||{};b.con[p.id]=(b.con[p.id]||0)+d;
         floaters.push({x:b.x,y:b.y-60,t:0,txt:'-'+d,c:'#c8e8ff',sx:rnd(-14,14)});VFX.burst(b.x,b.y-30,'#c8e8ff',.5);ANIM.hurt(b,1);if(b.hp<=0){killMob(b)}}
-      for(const e of s.dc||[]){if(!nseen('dc:'+p.id,e[4])||now-e[5]>10000)continue;mkDeath(e[0],e[1],e[2],e[3],p.id)}
-      for(const e of s.tk||[]){if(!nseen('tk:'+p.id,e[2])||now-e[3]>4000)continue;const c=corpses.find(k=>k.cid===e[0]);
+      for(const e of s.dc||[]){if(!nseen('dc:'+p.id,e[4])||now-e[5]>60000)continue;mkDeath(e[0],e[1],e[2],e[3],p.id)}
+      for(const e of s.tk||[]){if(!nseen('tk:'+p.id,e[2])||now-e[3]>60000)continue;const c=corpses.find(k=>k.cid===e[0]);
         if(!c){continue}const okk=canLootBy(c,p.id)&&Math.hypot(p.x-c.x,p.y-c.y)<480;
         if(!okk){gvL.push([p.id,e[1],canLootBy(c,p.id)?'far':'deny','',0,0,++gvSeq,now]);if(gvL.length>KEEP)gvL.shift();continue}
         const i=c.items.findIndex(x=>x.iid===e[1]);if(i<0)continue;const it=c.items.splice(i,1)[0];gvL.push([p.id,it.iid,it.k,it.id||'',it.n,it.rare|0,++gvSeq,now]);if(gvL.length>KEEP)gvL.shift();cpv++;
@@ -131,10 +131,10 @@ const SHM=(function(){
   function canLootBy(c,uid){return !c.prot||Date.now()>c.prot||!c.own||c.own===uid}
   function guestTick(dt){const hp=peerById(hostId);if(!hp||!hp.sh||!hp.sh.h)return;const s=hp.sh,now=Date.now();
     /* daño recibido, XP por muertes y botín concedido */
-    for(const e of s.hh||[]){if(e[0]!==me()||!nseen('hh:'+hostId,e[2])||now-e[5]>3500)continue;hurt(e[1],null,true);hero.vx+=e[3]*220;hero.vy+=e[4]*220}
+    for(const e of s.hh||[]){if(e[0]!==me()||!nseen('hh:'+hostId,e[2])||now-e[5]>15000)continue;hurt(e[1],null,true);hero.vx+=e[3]*220;hero.vy+=e[4]*220}
     for(const e of s.k||[]){if(!nseen('k:'+hostId,e[0]))continue;const g=wild.find(w=>w.gh&&w.id===e[1]);if(g){ANIM.die(g);const i=wild.indexOf(g);if(i>=0)wild.splice(i,1);ghosts.delete(g.id);if(hero.target===g)hero.target=null}
-      if(e[6].includes(me())&&now-e[8]<20000){const m=MOBS[e[2]];if(m)rewardKill({lv:e[3],mob:e[2],x:e[4],y:e[5],id:e[1]},m,true,e[6])}}
-    for(const e of s.gv||[]){if(e[0]!==me()||!nseen('gv:'+hostId,e[6])||now-e[7]>6000)continue;
+      if(e[6].includes(me())&&now-e[8]<120000){const m=MOBS[e[2]];if(m)rewardKill({lv:e[3],mob:e[2],x:e[4],y:e[5],id:e[1]},m,true,e[6])}}
+    for(const e of s.gv||[]){if(e[0]!==me()||!nseen('gv:'+hostId,e[6])||now-e[7]>60000)continue;
       if(e[2]==='deny'){toast('🔒 Ese cadáver todavía es de otro jugador',1600);continue}if(e[2]==='far'){toast('📍 Acércate un poco más a la mochila',1400);const cc=corpses.find(k=>k.items.some(x=>x.iid===e[1]));if(cc){const ii=cc.items.find(x=>x.iid===e[1]);if(ii)ii.pend=0}continue}
       collectPickup({kind:e[2],id:e[3]||null,n:e[4]});if(e[5])toast('⭐ ¡Drop raro!',3000)}
     /* monstruos */
