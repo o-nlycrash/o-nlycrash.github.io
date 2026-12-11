@@ -293,6 +293,8 @@ function genCity(){
   for(let lx=-3;lx<=3;lx++){const px=42*TS+lx*330;if(Math.abs(lx)===0)continue;L.add({k:'lamp',x:px,y:22*TS-10,hw:30,up:100});L.light(px,22*TS-74,150,[255,200,110],.5)}
   L.add({k:'lamp',x:42*TS-190,y:27*TS+30,hw:30,up:100});L.light(42*TS-190,27*TS+30-74,150,[255,200,110],.5);
   L.add({k:'lamp',x:42*TS+190,y:27*TS+30,hw:30,up:100});L.light(42*TS+190,27*TS+30-74,150,[255,200,110],.5);
+  const fireAt=(t,x,y,r,c)=>{L.add({k:'fire',t,x,y,hw:40,up:110,dn:10});L.light(x,y-30,r||170,c||[255,160,70],.6,1)};
+  fireAt('brazier',42*TS-330,27*TS+80,190);fireAt('brazier',42*TS+330,27*TS+80,190);
   // ---- cartel de zonas ----
   const sign=(tx,ty,l1,l2)=>L.add({k:'sign',x:tx*TS,y:ty*TS,l1,l2,hw:90,up:90});
   sign(48,40,'PRADERA NEVADA','Bichos Nv 2-6 →');
@@ -647,6 +649,9 @@ function genIsla(){
   for(let k=0;k<5;k++){col(30+k*2,9);col(30+k*2,13);col(51-k*2+(k%2),11)}
   L.add({k:'prop',t:'altar',x:42.5*TS,y:11*TS,w:130,d:60,hw:100,up:140,dn:10});L.light(42.5*TS,11*TS-40,230,[90,255,170],.5,1);
   [[34,8],[50,8],[34,14],[50,14]].forEach(p=>L.light(p[0]*TS,p[1]*TS,150,[120,255,190],.28,1));
+  const fireAt=(t,x,y,r,c)=>{L.add({k:'fire',t,x,y,hw:40,up:110,dn:10});L.light(x,y-30,r||170,c||[255,160,70],.6,1)};
+  if(L.get(37,10)===T.CAVE)fireAt('brazier',37.5*TS,10.8*TS,190);if(L.get(47,10)===T.CAVE)fireAt('brazier',47.5*TS,10.8*TS,190);
+  fireAt('camp',(dx-2.4)*TS,(sy-3.1)*TS,200);fireAt('bonfire',(dx+4.4)*TS,(sy-2.2)*TS,240);
   // ---- vegetación ----
   const nearRoad=(px,py,d)=>{for(let i=0;i<road0.length-1;i++)if(segDist(px/TS,py/TS,road0[i],road0[i+1])<d)return true;return false};
   const placed=[],near=(px,py,d)=>placed.some(q=>Math.hypot(q[0]-px,q[1]-py)<d);

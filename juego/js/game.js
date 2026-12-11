@@ -698,7 +698,32 @@ function syncMountBtn(){const b=$('#bMt');if(b)b.style.display=hero.mounts.lengt
 function drawMount(id,x,y,dir,phase,mv){const M=MOUNTS[id],st=M&&mobStrip(M.mob);if(!st)return;const m=MOBS[M.mob],s=.56*(st.real?m.sc:m.prov.sc)*M.sc,w=132*s,h=160*s,so=stepOf(dir,phase,mv),fr=FR[dir]+so.f,bob=mv?Math.abs(Math.sin(phase*Math.PI))*3:Math.sin(T0*2)*.8;
   shadowE(ctx,x,y+1,34*s*1.4,10*s*1.2,.3);ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   if(dir==='w'||so.m){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(st.im,fr*132,0,132,160,-w/2,y-bob-h,w,h)}else ctx.drawImage(st.im,fr*132,0,132,160,x-w/2,y-bob-h,w,h);ctx.restore()}
+/* animación real (cuadros dibujados) de monstruos: a/mobanim/<id>.webp = 6 columnas x 2 filas (arriba caminar, abajo ataque), mirando a la derecha */
+const MANIM={lobo_nieve:{cw:88,ch:112,k:.9},lobo_ventisca:{cw:88,ch:112,k:.98}};
+const MANIMG={};function manimImg(id){let i=MANIMG[id];if(!i){i=new Image();i.src='a/mobanim/'+id+'.webp?v='+(window.BUILD||'');MANIMG[id]=i}return i.complete&&i.naturalWidth>0?i:null}
+Object.keys(MANIM).forEach(manimImg);
+const flashM=document.createElement('canvas');flashM.width=160;flashM.height=160;
+function manimFrame(b,MA){const A=b.an;
+  if(A&&A.k==='strike'){const u=Math.min(.999,Math.max(0,(T0-A.t0)/A.d));return{r:1,c:Math.floor(u*6)}}
+  if(b.tele){const k=Math.min(1,Math.max(0,b.tele.t/b.tele.dur));return{r:1,c:k<.5?0:1}}
+  if(A&&A.k==='hit')return{r:0,c:2};
+  if(b.mv)return{r:0,c:Math.floor((b.ph||0)*1.6)%6};
+  return{r:0,c:Math.floor(T0*2.2+(b.bob||0))%6===0?1:0}}
+function drawMobAnim(b,m,MA,im,P,alp){
+  const s=MA.k*(m.sc||1),w=MA.cw*s,h=MA.ch*s;
+  if(b.dir==='e')b.fx=1;else if(b.dir==='w')b.fx=-1;else if(!b.fx)b.fx=hero.x>=b.x?1:-1;
+  if(b.an&&b.an.k==='strike'&&Math.abs(b.an.ax)>.3)b.fx=b.an.ax>0?1:-1;
+  const fr=manimFrame(b,MA),sx=fr.c*MA.cw,sy=fr.r*MA.ch,flp=b.fx<0,bob=b.mv?Math.abs(Math.sin(b.ph*Math.PI))*1.5:0;
+  shadowE(ctx,b.x+P.dx*.6,b.y+1,w*.36*(1-P.up*.01),w*.1,.28*(alp===undefined?1:alp));
+  ctx.save();if(alp!==undefined)ctx.globalAlpha=alp;ctx.imageSmoothingEnabled=false;
+  ctx.translate(b.x+P.dx,b.y+P.dy-P.up);ctx.rotate(P.rot);ctx.scale(P.sx,P.sy);ctx.translate(-b.x,-b.y);
+  let src=im,qx=sx,qy=sy;
+  if(b.flash>0){const g=flashM.getContext('2d');g.clearRect(0,0,160,160);g.drawImage(im,sx,sy,MA.cw,MA.ch,0,0,MA.cw,MA.ch);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,.7)';g.fillRect(0,0,MA.cw,MA.ch);g.globalCompositeOperation='source-over';src=flashM;qx=0;qy=0}
+  if(flp){ctx.translate(b.x,0);ctx.scale(-1,1);ctx.drawImage(src,qx,qy,MA.cw,MA.ch,-w/2,b.y+3*s-bob-h,w,h)}
+  else ctx.drawImage(src,qx,qy,MA.cw,MA.ch,b.x-w/2,b.y+3*s-bob-h,w,h);
+  ctx.restore()}
 function drawMob(b,wr,PP,alp){const m=MOBS[b.mob],st=mobStrip(b.mob);if(!st)return;const P=PP||ANIM.mobPose(b);
+  {const MA=MANIM[b.mob],mi=MA&&manimImg(b.mob);if(mi){drawMobAnim(b,m,MA,mi,P,alp);return}}
   const s=.56*(st.real?m.sc:m.prov.sc),w=132*s,h=160*s,so=stepOf(b.dir||'s',b.ph,b.mv),fr=FR[b.dir||'s']+so.f,bob=b.mv?Math.abs(Math.sin(b.ph*Math.PI))*2:Math.sin(T0*2+b.bob)*.7;
   shadowE(ctx,b.x+P.dx*.6,b.y+1,26*s*1.4*(1-P.up*.01),8*s*1.2,.28*(alp===undefined?1:alp));ctx.save();if(alp!==undefined)ctx.globalAlpha=alp;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';swayFx(b.x,b.y,b.ph,b.mv);
   ctx.translate(b.x+P.dx,b.y+P.dy-P.up);ctx.rotate(P.rot);ctx.scale(P.sx,P.sy);ctx.translate(-b.x,-b.y);
