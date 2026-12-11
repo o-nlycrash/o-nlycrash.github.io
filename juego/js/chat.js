@@ -46,10 +46,10 @@ const CHAT=(function(){
   function send(text){const all=clean(text,360);if(!all)return;const now0=Date.now();if(now0-lastSend<RATE)return toast('💬 Espera un momento entre mensajes',1200);if(!me())return toast('💬 Sin conexión',1500);
     if(tab==='d'&&!to)return toast('💬 Elige a quién susurrar (toca a un jugador)',2200);
     const parts=[];let r=all;while(r.length>115){let k=r.lastIndexOf(' ',115);if(k<60)k=115;parts.push(r.slice(0,k).trim());r=r.slice(k).trim()}if(r)parts.push(r);
-    parts.forEach((p,i)=>setTimeout(()=>sendOne(p,i>0),i*500));lastSend=now0+(parts.length-1)*500}
+    parts.forEach((p,i)=>{if(i===0)sendOne(p,false);else setTimeout(()=>sendOne(p,true),i*500)});lastSend=now0+(parts.length-1)*500}
   function sendOne(t,more){const now=Date.now();
     const m={u:me(),n:String(hero.name||'Jugador').slice(0,14),lv:hero.lv|0,m:t,t:Date.now()};
-    if(tab==='d'){if(!to)return toast('💬 Elige a quién susurrar (toca a un jugador)',2200);T.pubD(to.u,m);log.push({key:'o'+now,u:me(),n:'Tú → '+to.n,lv:hero.lv,m:t,dm:true,own:true,t:now})}
+    if(tab==='d'){if(!to)return toast('💬 Elige a quién susurrar (toca a un jugador)',2200);T.pubD(to.u,m);log.push({key:'o'+now,u:me(),n:'Tú → '+to.n,lv:hero.lv,m:t,dm:true,own:true,t:now});try{if(panel)render()}catch(e){}}
     else T.pubG(Object.assign({},m,{t:firebaseTs()}))}
   const firebaseTs=()=>{try{return rt()?rt().DB.serverTimestamp():Date.now()}catch(e){return Date.now()}};
   function invite(p){let id=PT.id;if(!id){PT.create();id=PT.id}if(!id)return toast('👥 Necesitas conexión para invitar',2000);
