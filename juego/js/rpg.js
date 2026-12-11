@@ -377,7 +377,7 @@ function renderLoot(){const p=$('#pLoot');if(!p||!lootC)return;
 function takeLoot(i){if(!lootC)return;const it=lootC.items[i];if(!it)return;
   if(lootC.m){if(!it.pend||Date.now()-it.pend>3000)SHM.take(lootC,it);return}
   if(typeof SHM!=='undefined'&&!SHM.canLoot(lootC)){toast('🔒 Ese cadáver todavía es de otro jugador ('+Math.ceil((lootC.prot-Date.now())/1000)+' s)',1600);return}
-  collectPickup({kind:it.k,id:it.id,n:it.n});if(it.rare)toast('⭐ ¡Drop raro! '+itemLine(it).t,4000);lootC.items.splice(i,1);if(!lootC.items.length){corpses.splice(corpses.indexOf(lootC),1);lootC=null;showPanel('#pLoot',false)}else renderLoot()}
+  collectPickup({kind:it.k,id:it.id,n:it.n});if(lootC.bagRef)bagTake(lootC,it);if(it.rare)toast('⭐ ¡Drop raro! '+itemLine(it).t,4000);lootC.items.splice(i,1);if(!lootC.items.length){corpses.splice(corpses.indexOf(lootC),1);lootC=null;showPanel('#pLoot',false)}else renderLoot()}
 function openLoot(c){if(lootC!==c)rareFx('bag',c.x,c.y,!/^Mochila/.test(c.n||''));lootC=c;if(!$('#pLoot')){const p=document.createElement('div');p.id='pLoot';p.className='panel card';p.style.cssText='position:fixed;left:50%;top:6px;right:auto;bottom:auto;transform:translateX(-50%);width:min(280px,86vw);height:auto;min-height:0;max-height:calc(100vh - 12px);overflow:auto;z-index:40;display:none';
     p.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x'){showPanel('#pLoot',false);lootC=null}else if(k==='all'){if(lootC&&lootC.m){for(let j=0;j<lootC.items.length;j++)takeLoot(j)}else while(lootC&&lootC.items.length){const n0=lootC.items.length;takeLoot(0);if(lootC&&lootC.items.length>=n0)break}}else takeLoot(+k.slice(1))});document.body.appendChild(p)}
   renderLoot();showPanel('#pLoot',true)}
@@ -449,8 +449,17 @@ function recoverBag(b){
   toast('💼 ¡Recuperaste tu loot bag! '+bagText(b),3000);for(let i=0;i<20;i++)parts.push({x:b.x+rnd(-20,20),y:b.y-rnd(0,40),vx:rnd(-40,40),vy:-rnd(40,120),l:1,c:'#ffd98a',s:3,g:-20,add:1})}
 function bagTick(){
   for(let i=hero.bags.length-1;i>=0;i--){const b=hero.bags[i];
-    if(hero.clock>=b.until){hero.bags.splice(i,1);toast('💼 Tu loot bag de '+b.place+' se perdió para siempre…',3500);continue}
-    if(b.lvl===LV.id&&hero.hp>0){const d=Math.hypot(b.x-hero.x,b.y-hero.y);if(b.armed===false&&d>140)b.armed=true;if(b.armed!==false&&d<46){recoverBag(b);hero.bags.splice(i,1)}}}}
+    if(hero.clock>=b.until){const ce=BAGCP.get(b);if(ce){const k=corpses.indexOf(ce);if(k>=0)corpses.splice(k,1);if(lootC===ce){lootC=null;showPanel('#pLoot',false)}BAGCP.delete(b)}hero.bags.splice(i,1);toast('💼 Tu loot bag de '+b.place+' se perdió para siempre…',3500);continue}
+    if(b.lvl===LV.id&&hero.hp>0){const d=Math.hypot(b.x-hero.x,b.y-hero.y);if(b.armed===false&&d>140)b.armed=true;
+      const cp0=BAGCP.get(b);if(b.armed!==false&&d<110&&!cp0){BAGCP.set(b,bagCorpse(b))}
+      else if(cp0&&d>320){const k=corpses.indexOf(cp0);if(k>=0)corpses.splice(k,1);if(lootC===cp0){lootC=null;showPanel('#pLoot',false)}BAGCP.delete(b)}}
+    const cp1=BAGCP.get(b);if(cp1&&!corpses.includes(cp1))BAGCP.delete(b)}}
+const BAGCP=new Map();
+/* tu mochila al volver por ella: se abre como un cadáver (💀 Lootear): eliges "Tomar todo" o objeto por objeto, como en Tibia */
+function bagCorpse(b){const it=[];if(b.gold)it.push({k:'gold',id:null,n:b.gold,rare:0});Object.keys(b.items).forEach(k=>it.push({k:'mat',id:k,n:b.items[k],rare:0}));b.gear.forEach(id=>it.push({k:'gear',id:id,n:1,rare:0}));
+  const c={lvl:b.lvl,x:b.x,y:b.y,items:it,t:0,boss:false,ph:Math.random()*6,n:'Tu mochila',rare:false,life:1e9,bagRef:b};corpses.push(c);return c}
+function bagTake(c,it){const b=c.bagRef;if(!b)return;if(it.k==='gold')b.gold=0;else if(it.k==='mat')delete b.items[it.id];else if(it.k==='gear'){const j=b.gear.indexOf(it.id);if(j>=0)b.gear.splice(j,1)}
+  if(!b.gold&&!Object.keys(b.items).length&&!b.gear.length){const k=hero.bags.indexOf(b);if(k>=0)hero.bags.splice(k,1);toast('💼 ¡Recuperaste tu mochila!',2200)}}
 
 /* ---------- PvP: calaveras ---------- */
 const SKULL_WHITE=600,SKULL_RED=86400,PVP_LV=15;
