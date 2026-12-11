@@ -433,6 +433,8 @@ function onDeath(){
   if(hero.soul>0&&hero.skull!=='red'){hero.soul--;hero.hp=hero.mhp;hero.mp=Math.max(hero.mp,hero.mmp*.5);hero.ult=0;hero.target=null;invDirty=true;
     toast('🪬 ¡El Amuleto del Alma te protegió! No perdiste nada (XP, oro, mochila ni equipo). Se consumió'+(hero.soul?' · te quedan '+hero.soul:'')+'.',6000);
     respawnAt();saveGame();return}
+  if(hero.lv<NOVICE_LV&&typeof PVPR!=='undefined'&&PVPR.diedByPlayer()){hero.hp=hero.mhp;hero.mp=Math.max(hero.mp,hero.mmp*.5);hero.ult=0;hero.target=null;
+    toast('🛡 Te mató otro jugador, pero como eres novato (menos de Nv '+NOVICE_LV+') no perdiste nada: ni mochila, ni oro, ni XP.',6000);respawnAt();saveGame();return}
   const red=hero.skull==='red',bag={lvl:LV.id,x:hero.x,y:hero.y,gold:0,items:{},gear:[],until:hero.clock+BAG_SECS,place:LV.name||LV.id,armed:false};
   bag.gold=Math.floor(hero.gold*(red?1:rnd(.30,.50)));hero.gold-=bag.gold;
   Object.keys(hero.items).forEach(k=>{if(hero.items[k]>0)bag.items[k]=hero.items[k]});hero.items={};
@@ -462,7 +464,7 @@ function bagTake(c,it){const b=c.bagRef;if(!b)return;if(it.k==='gold')b.gold=0;e
   if(!b.gold&&!Object.keys(b.items).length&&!b.gear.length){const k=hero.bags.indexOf(b);if(k>=0)hero.bags.splice(k,1);toast('💼 ¡Recuperaste tu mochila!',2200)}}
 
 /* ---------- PvP: calaveras ---------- */
-const SKULL_WHITE=600,SKULL_RED=86400,PVP_LV=15;
+const SKULL_WHITE=600,SKULL_RED=86400,PVP_LV=1,NOVICE_LV=15;
 const zoneNow=()=>zoneAt(LV,hero.x/TS|0,hero.y/TS|0)||{pvp:'open'};
 const safeAt=(x,y)=>{const z=zoneAt(LV,x/TS|0,y/TS|0);return !!z&&z.pvp==='safe'};
 let _hintT=0;function hintOnce(t){const n=performance.now();if(n-_hintT>2500){_hintT=n;toast(t,1600)}}
@@ -472,9 +474,8 @@ function giveSkull(kind){
 function pvpGate(b){
   const z=zoneNow();
   if(z.pvp==='safe'){hintOnce('Zona segura: aquí no se puede atacar a otros jugadores');return false}
-  if(hero.lv<PVP_LV){hintOnce('Aún eres novato: puedes combatir con jugadores desde el Nv '+PVP_LV);return false}
   if(!b.fh){b.fh=(b.hostile||b.skull)?'bot':'hero';
-    if(b.fh==='hero'&&z.pvp!=='free'){b.unj=1;giveSkull('white')}}
+    if(b.fh==='hero'&&(z.pvp!=='free'||(b.lv||99)<NOVICE_LV)){b.unj=1;giveSkull('white')}}
   else if(b.unj&&hero.skull==='white')hero.skullUntil=hero.clock+SKULL_WHITE;
   return true}
 function pvpKill(b){

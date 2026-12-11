@@ -47,7 +47,7 @@ const EVT=(function(){
     toast('🌍 ¡JEFE MUNDIAL! '+m.n+' apareció en '+bd.zone+' ('+bd.tag+'). Dura '+Math.ceil(leftMs()/60000)+' min, su vida es de TODOS los jugadores y habrá ranking de daño.',7000);watch(s,b)}
   function remove(){if(!boss)return;const i=wild.indexOf(boss);if(i>=0)wild.splice(i,1);if(hero.target===boss)hero.target=null;boss=null}
   /* llamado desde hit() */
-  function hit(b,dmg){if(!b.ev)return;if(hero.lv<band(b.ev).min-10){toast('Este jefe es demasiado fuerte para tu nivel (mín. Nv '+(band(b.ev).min-10)+')',1500);return}
+  function hit(b,dmg){if(!b.ev)return;
     const k=evK();pend+=dmg*k;mine+=dmg*k}
   function flush(){if(!boss||!pend)return;const d=Math.round(pend);pend=0;const r=rt(),P=poolOf(boss);
     if(!r||FORCE){sh.hp=(sh.hp==null?P:sh.hp)-d;sh.mx=P;if(sh.hp<0)sh.hp=0;return}

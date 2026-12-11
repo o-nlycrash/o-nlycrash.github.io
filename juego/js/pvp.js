@@ -4,7 +4,7 @@
    - Calaveras: las reglas son las de siempre (pvpGate/pvpKill en rpg.js). Si el defensor muere, avisa por pvk/<atacante> y el atacante recibe el crédito (sin botín: el botín lo suelta el defensor en su propia bolsa).
    - Prueba sin internet: PVPR.useLoop(uid) usa BroadcastChannel. */
 const PVPR=(function(){
-  const gapOk=(a,b)=>Math.abs(a-b)<=20||Math.min(a,b)>=Math.max(a,b)*.6;
+  const gapOk=(a,b)=>true; /* pelea libre: cualquier nivel puede atacar a cualquiera (la calavera castiga al agresor) */
   const DMG_K=.5,CAP=.35,HIT_RATE=8,RANGE=760,FRESH=8000;
   let loop=null,started=false,subs=[],lastRec=0;const st=new Map(),hits=new Map(),last={from:null};
   const rt=()=>window.CLOUD&&CLOUD.rt&&CLOUD.rt.db?CLOUD.rt:null;
@@ -45,7 +45,7 @@ const PVPR=(function(){
     const s=st.get(v.a)||{};s.fh='bot';s.t=Date.now();st.set(v.a,s);const g=wild.find(b=>b.rp===v.a);if(g){g.fh='bot';g.aggro=1}
     hurt(d,null,true)}
   /* aviso de muerte */
-  function onMyDeath(){const f=last.from;last.from=null;if(!f||Date.now()-f.t>12000)return;T.send('pvk/'+f.id,{v:me(),n:String(hero.name||'Jugador').slice(0,14),t:Date.now()})}
+  let pdie=false;function onMyDeath(){const f=last.from;last.from=null;pdie=!!(f&&Date.now()-f.t<=12000);if(!f||Date.now()-f.t>12000)return;T.send('pvk/'+f.id,{v:me(),n:String(hero.name||'Jugador').slice(0,14),t:Date.now()})}
   function recvKill(v){if(!v||typeof v.v!=='string'||Math.abs(Date.now()-v.t)>15000)return;const s=st.get(v.v);
     if(!s||!s.hit||Date.now()-s.hit>15000||s.kd&&Date.now()-s.kd<60000)return;s.kd=Date.now();
     pvpKill({pl:1,nm:v.n||'un jugador',skull:s.fh==='bot'&&!s.unj?'red':null,unj:s.unj,fh:s.fh})}
@@ -54,4 +54,4 @@ const PVPR=(function(){
   window.addEventListener('rt-ready',()=>{try{start()}catch(e){}});
   /* si muero, aviso al último atacante */
   (function(){const o=window.onDeath;if(typeof o==='function')window.onDeath=function(){try{onMyDeath()}catch(e){}return o.apply(this,arguments)}})();
-  return{sync,hit,recv,recvKill,useLoop,start,st,get active(){return started}}})();
+  return{sync,hit,recv,recvKill,useLoop,start,st,diedByPlayer(){const v=pdie;pdie=false;return v},get active(){return started}}})();
