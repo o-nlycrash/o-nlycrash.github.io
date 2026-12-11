@@ -211,7 +211,10 @@ const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)
 function qFresh(q){const st=hero.q[q.id];if(q.daily&&st&&st.s==='d'&&st.day!==dayKey())delete hero.q[q.id]}
 const MOUNTS={lobo_blanco:{n:'Lobo blanco',spd:1.28,mob:'lobo_nieve',sc:1.5}};
 const questById=id=>QUESTS.find(q=>q.id===id);
+/* Barquero: viaja entre mapas. Cada mapa nuevo se registra aquí y su puerto lleva al mismo Capitán Ragnar (volver = pagar otra vez) */
+const FERRY={here:'costa',maps:[{id:'costa',n:'Muelle de Costa Rota',lv:1}],price:lv=>Math.max(50,Math.round((40+lv*16)/10)*10),go:null};
 const NPC_INFO={
+ 'Capitán Ragnar · Barco':{role:'ferry',say:'El barco lleva a otros mundos. Cada viaje se paga; para volver, otra vez.'},
  'Mirela · Alquimista':{role:'shop',say:'Pociones para el valiente. Tu maná se regenera muy despacio… por eso las vendo.'},
  'Maestro Kael · Entrenador':{role:'trainer',say:'El que entrena hoy sobrevive mañana. Cada nivel te hace un poco más fuerte, y esa fuerza no se pierde al morir.'},
  'Teo · Pescador':{role:'fish',say:'Aquí junto al Lago hay peces para quien tenga paciencia. Lanza la caña y no te distraigas cuando pique.'},
@@ -494,7 +497,7 @@ function questsOf(npcName){
     return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b><span class="sub" style="opacity:.85">'+q.say+'</span><span class="sub">Premio: '+rewardText(q.r)+'</span></span><button class="sb go" data-a="qacc:'+q.id+'">Aceptar</button></div>'}).join('')}
 
 let npcUI=null;
-const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Misiones'],quest:['Misiones'],trainer:['Entrenar','Misiones'],fish:['Pescar','Vender pescado'],house:['Casa']};
+const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Misiones'],quest:['Misiones'],trainer:['Entrenar','Misiones'],fish:['Pescar','Vender pescado'],house:['Casa'],ferry:['Viajes']};
 function nearestNpc(r){let best=null,bd=r;if(!LV)return null;LV.npcs.forEach(n=>{const d=Math.hypot(n.x-hero.x,n.y-hero.y);if(d<bd){bd=d;best=n}});return best}
 function openNpc(n){
   const info=NPC_INFO[n.n];
@@ -513,6 +516,9 @@ function renderNpc(){
   else if(tb==='Vender'){
     const ks=Object.keys(MATS).filter(k=>itemCount(k)>0),tot=ks.reduce((a,k)=>a+itemCount(k)*itemSell(k),0);
     h+=ks.length?'<div style="text-align:right;margin-bottom:4px"><button class="sb go" data-a="sellall">Vender todo (+'+money(tot)+' <i class="cn"></i>)</button></div>'+ks.map(k=>'<div class="row"><span style="font-size:16px">'+MATS[k].ic+'</span><span class="nm">'+MATS[k].n+' ×'+itemCount(k)+'<span class="sub">'+itemSell(k)+' <i class="cn"></i> c/u</span></span><button class="sb" data-a="sell:'+k+':1">×1</button><button class="sb" data-a="sell:'+k+':all">Todo</button></div>').join(''):'<div class="note">No traes materiales para vender. Se sueltan al derrotar monstruos.</div>'}
+  else if(tb==='Viajes'){const dest=FERRY.maps.filter(m=>m.id!==FERRY.here);
+    h+='<div class="note">⚓ Estás en <b>'+(FERRY.maps.find(m=>m.id===FERRY.here)||{n:'este puerto'}).n+'</b>. Cada viaje cuesta oro (según el nivel del destino) y el mismo Capitán te espera en cada puerto: para volver, pagas otra vez.</div>';
+    h+=dest.length?dest.map(m=>{const p=FERRY.price(m.lv),ok=hero.lv>=m.lv&&hero.gold>=p;return '<div class="row"><span class="nm">'+m.n+'<span class="sub">Nivel mínimo '+m.lv+'</span></span><b>'+money(p)+' <i class="cn"></i></b><button class="sb go" data-a="ferry:'+m.id+'" '+(ok?'':'disabled')+'>Zarpar</button></div>'}).join(''):'<div class="note">🚧 Aún no hay otros destinos abiertos. Pronto zarparán rutas a nuevos mapas.</div>'}
   else if(tb==='Casa')h+=houseHTML();
   else if(tb==='Pescar')h+=fishHTML();
   else if(tb==='Vender pescado'){const ks=Object.keys(FISH).map(fishKey).filter(k=>itemCount(k)>0),tot=ks.reduce((a,k)=>a+itemCount(k)*itemSell(k),0);
@@ -556,6 +562,7 @@ function npcAction(a){
     else{const n=Math.min(p[2]==='all'?(hs.stash[p[1]]||0):1,hs.stash[p[1]]||0);if(n>0){addItem(p[1],n);hs.stash[p[1]]-=n;if(hs.stash[p[1]]<=0)delete hs.stash[p[1]]}}}}
   else if(k==='buyal'){const c=soulPrice();if(hero.gold>=c&&hero.soul<3){hero.gold-=c;hero.soul++;toast('🪬 Compraste un Amuleto del Alma',1500)}}
   else if(k==='sell')sellMats(p[1],p[2]==='all');
+  else if(k.startsWith('ferry:')){const m=FERRY.maps.find(x=>x.id===k.slice(6));if(m&&m.id!==FERRY.here){const p=FERRY.price(m.lv);if(hero.lv<m.lv)toast('⚓ Necesitas nivel '+m.lv,2200);else if(hero.gold<p)toast('⚓ Te faltan monedas para el pasaje',2200);else if(typeof FERRY.go!=='function')toast('🚧 Ese puerto aún no está abierto',2200);else{hero.gold-=p;FERRY.go(m.id)}}}
   else if(k==='sellall'){let g=0;Object.keys(MATS).forEach(m=>{const c=itemCount(m);if(c>0){g+=c*itemSell(m);addItem(m,-c)}});hero.gold+=g;toast('Vendiste tus materiales por '+money(g)+' <i class="cn"></i>',1800)}
   else if(k==='bank'&&!hero.skull){if(p[1]==='dep'){const v=p[2]==='all'?hero.gold:Math.min(hero.gold,+p[2]);hero.gold-=v;hero.bank+=v}else{const v=p[2]==='all'?hero.bank:Math.min(hero.bank,+p[2]);hero.bank-=v;hero.gold+=v}}
   else if(k==='rep'){const rows=p[1]==='all'?['head','chest','legs','boots','weapon','shield']:[p[1]];let tot=0;
