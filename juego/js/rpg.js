@@ -364,7 +364,8 @@ function dropLoot(b,m,S){
 /* ---------- cadáveres: hay que lootear (E / botón 💀) ---------- */
 const corpses=[];
 function putCorpse(L,x,y,items,boss,m,S){let n=0;for(let i=corpses.length-1;i>=0;i--)if(corpses[i].lvl===L.id&&++n>24)corpses.splice(i,1);
-  const c={lvl:L.id,x,y,items,t:0,boss:!!boss,ph:Math.random()*6,n:m.n,rare:items.some(i=>i.rare)};if(typeof SHM!=='undefined')SHM.tagCorpse(c,S);corpses.push(c)}
+  const c={lvl:L.id,x,y,items,t:0,boss:!!boss,ph:Math.random()*6,n:m.n,rare:items.some(i=>i.rare)};if(typeof SHM!=='undefined')SHM.tagCorpse(c,S);corpses.push(c);
+  if(items.some(i=>i.k==='mount'||i.k==='pet')){c.fxR=1;if(Math.hypot(x-hero.x,y-hero.y)<1100){rareFx('rare',x,y);toast('🐾 ¡'+m.n+' soltó una RAREZA! Lootea el cadáver',5000)}}}
 function nearestCorpse(R){let b=null,bd=R||110;for(const c of corpses){if(c.lvl!==LV.id)continue;const d=Math.hypot(c.x-hero.x,c.y-hero.y);if(d<bd){bd=d;b=c}}return b}
 let lootC=null;
 function itemLine(it){if(it.k==='mount')return{ic:'🐾',t:'MONTURA: '+MOUNTS[it.id].n+' ⭐'};if(it.k==='pet')return{ic:'🐾',t:'MASCOTA: '+COMPANIONS[it.id].n+' ⭐'};if(it.k==='gold')return{ic:'<i class="cn"></i>',t:money(it.n)+' de oro'};if(it.k==='gear'){let nm='Equipo';try{nm=gearName(it.id)}catch(e){}return{ic:'🛡️',t:nm+(it.rare?' ⭐ RARO':'')}}const I=ITEM(it.id);return{ic:I.ic,t:it.n+'× '+I.n}}
@@ -376,7 +377,7 @@ function takeLoot(i){if(!lootC)return;const it=lootC.items[i];if(!it)return;
   if(lootC.m){if(!it.pend||Date.now()-it.pend>3000)SHM.take(lootC,it);return}
   if(typeof SHM!=='undefined'&&!SHM.canLoot(lootC)){toast('🔒 Ese cadáver todavía es de otro jugador ('+Math.ceil((lootC.prot-Date.now())/1000)+' s)',1600);return}
   collectPickup({kind:it.k,id:it.id,n:it.n});if(it.rare)toast('⭐ ¡Drop raro! '+itemLine(it).t,4000);lootC.items.splice(i,1);if(!lootC.items.length){corpses.splice(corpses.indexOf(lootC),1);lootC=null;showPanel('#pLoot',false)}else renderLoot()}
-function openLoot(c){lootC=c;if(!$('#pLoot')){const p=document.createElement('div');p.id='pLoot';p.className='panel card';p.style.cssText='position:fixed;left:50%;top:auto;right:auto;bottom:170px;transform:translateX(-50%);width:min(280px,86vw);height:auto;min-height:0;max-height:46vh;overflow:auto;z-index:30;display:none';
+function openLoot(c){if(lootC!==c)rareFx('bag',c.x,c.y,!/^Mochila/.test(c.n||''));lootC=c;if(!$('#pLoot')){const p=document.createElement('div');p.id='pLoot';p.className='panel card';p.style.cssText='position:fixed;left:50%;top:auto;right:auto;bottom:170px;transform:translateX(-50%);width:min(280px,86vw);height:auto;min-height:0;max-height:46vh;overflow:auto;z-index:30;display:none';
     p.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x'){showPanel('#pLoot',false);lootC=null}else if(k==='all'){if(lootC&&lootC.m){for(let j=0;j<lootC.items.length;j++)takeLoot(j)}else while(lootC&&lootC.items.length){const n0=lootC.items.length;takeLoot(0);if(lootC&&lootC.items.length>=n0)break}}else takeLoot(+k.slice(1))});document.body.appendChild(p)}
   renderLoot();showPanel('#pLoot',true)}
 function lootNearest(){const c=nearestCorpse(120);if(!c)return false;if($('#pLoot')&&$('#pLoot').style.display==='block'&&lootC===c){if(c.m){for(let j=0;j<c.items.length;j++)takeLoot(j)}else while(lootC&&lootC.items.length){const n0=lootC.items.length;takeLoot(0);if(lootC&&lootC.items.length>=n0)break}}else openLoot(c);return true}
@@ -389,9 +390,25 @@ function giveGear(id,quiet){
   let auto=false;if(curStarter&&hero.lv>=gearReq(id)){hero.eq[g.slot]=g.i;auto=true;recalcStats(false);ui()}
   if(!quiet)toast('🛡️ ¡Equipo nuevo: '+g.o.n+'! '+(auto?'Se equipó solo.':'Nv '+gearReq(id)+' · míralo en 🛡️ Equipo'),3000);
   invDirty=true;return true}
+/* ---------- rarezas y mochilas: sonido + destello ---------- */
+function rareFx(kind,x,y,noFlash){
+  try{
+    if(typeof SND!=='undefined')SND.sfx(kind==='bag'?'bag':'rare');
+    const px=x==null?hero.x:x,py=y==null?hero.y:y;
+    if(typeof VFX!=='undefined'){
+      if(kind==='bag'){VFX.burst(px,py-26,'#cfe8ff',.9);VFX.shock(px,py-8,70,'#bfe0ff',{cr:0})}
+      else{VFX.burst(px,py-34,'#ffe066',2.2);VFX.shock(px,py-8,170,'#ffd24a',{cr:0});setTimeout(()=>{VFX.shock(px,py-8,120,'#fff3a8',{cr:0});VFX.burst(px,py-40,'#ffffff',1.4)},180)}}
+    if(typeof parts!=='undefined')for(let k=0;k<(kind==='bag'?8:26);k++)parts.push({x:px,y:py-30,vx:rnd(-130,130),vy:rnd(-200,-30),l:kind==='bag'?.6:1.1,c:kind==='bag'?'#dfeaf2':(k%2?'#ffe066':'#ffffff'),s:3,g:260,add:1});
+    if(!noFlash)screenFlash(kind==='bag'?'rgba(190,225,255,.22)':'rgba(255,224,102,.42)',kind==='bag'?260:700);
+  }catch(e){}}
+/* destello de pantalla (div fijo, se desvanece solo; no bloquea toques) */
+function screenFlash(col,ms){try{let d=document.getElementById('oc-flash');
+  if(!d){d=document.createElement('div');d.id='oc-flash';d.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:25;opacity:0';document.body.appendChild(d)}
+  d.style.transition='none';d.style.background='radial-gradient(ellipse at center,'+col+' 0%,'+col.replace(/[\d.]+\)$/,'0)')+' 75%)';d.style.opacity='1';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transition='opacity '+ms+'ms ease-out';d.style.opacity='0'}))}catch(e){}}
 function collectPickup(p){
-  if(p.kind==='mount'){if(!hero.mounts.includes(p.id)){hero.mounts.push(p.id);syncMountBtn();toast('🐾 ¡NUEVA MONTURA: '+MOUNTS[p.id].n+'! Pulsa V para montar (si tienes varias, V las cambia)',6000)}return}
-  if(p.kind==='pet'){if(typeof CP!=='undefined')CP.give(p.id);return}
+  if(p.kind==='mount'){if(!hero.mounts.includes(p.id)){hero.mounts.push(p.id);syncMountBtn();rareFx('rare');toast('🐾 ¡NUEVA MONTURA: '+MOUNTS[p.id].n+'! Pulsa V para montar (si tienes varias, V las cambia)',6000)}return}
+  if(p.kind==='pet'){if(typeof CP!=='undefined'){CP.give(p.id);rareFx('rare')}return}
   if(p.kind==='gold'){hero.gold+=p.n;floaters.push({x:hero.x+rnd(-10,10),y:hero.y-60,t:0,txt:'+'+p.n,coin:1,c:'#ffd98a'})}
   else if(p.kind==='mat'||p.kind==='pot'){addItem(p.id,p.n);floaters.push({x:hero.x+rnd(-10,10),y:hero.y-70,t:0,txt:'+'+p.n+' '+ITEM(p.id).ic+' '+ITEM(p.id).n,c:'#cfe8ff'})}
   else if(p.kind==='gear')giveGear(p.id)}
@@ -545,6 +562,25 @@ function drawPickups(c,L,vx0,vx1,vy0,vy1,T){
     c.font='26px system-ui';c.fillText('💼',0,-7+bb);c.restore()}}
 function drawMiniMarks(mx2,L,ox,oy,sc){
   hero.bags.forEach(b=>{if(b.lvl!==L.id)return;mx2.fillStyle='#ffd24a';mx2.fillRect(ox+b.x/TS*sc-3,oy+b.y/TS*sc-3,6,6);mx2.strokeStyle='#000';mx2.lineWidth=1;mx2.strokeRect(ox+b.x/TS*sc-3,oy+b.y/TS*sc-3,6,6)})}
+
+/* Marcas en vivo del minimapa y del mapa grande: 💀 jefe del evento mundial (rojo, pulsa) y 🎒 mochilas de OTROS jugadores que murieron (celeste; las tuyas siguen en dorado) */
+function drawLiveMarks(c,L,ox,oy,sc,big){
+  const T=performance.now()/1000,pulse=.5+.5*Math.sin(T*5);c.save();c.textAlign='center';c.textBaseline='middle';
+  try{
+    for(const k of corpses){if(k.lvl!==L.id||!/^Mochila/.test(k.n||'')||!k.items||!k.items.length)continue;
+      if(hero.bags.some(b=>b.lvl===L.id&&Math.hypot(b.x-k.x,b.y-k.y)<48))continue;
+      const x=ox+k.x/TS*sc,y=oy+k.y/TS*sc,r=big?6:3.5;
+      c.globalAlpha=.3+.25*pulse;c.fillStyle='#7fd8ff';c.beginPath();c.arc(x,y,r+(big?4:2.5),0,7);c.fill();c.globalAlpha=1;
+      c.fillStyle='#7fd8ff';c.fillRect(x-r,y-r,r*2,r*2);c.strokeStyle='#06121a';c.lineWidth=big?1.8:1;c.strokeRect(x-r,y-r,r*2,r*2);
+      if(big){c.fillStyle='#06121a';c.font='800 10px system-ui';c.fillText('🎒',x,y+.5)}}
+    const eb=(typeof EVT!=='undefined')?EVT.boss:null;
+    if(eb&&eb.hp>0&&(eb.lvl||'sur')===L.id){const x=ox+eb.x/TS*sc,y=oy+eb.y/TS*sc,r=(big?9:5.5)+pulse*(big?3:1.5);
+      c.globalAlpha=.4+.3*pulse;c.fillStyle='#ff3b3b';c.beginPath();c.arc(x,y,r+(big?7:4),0,7);c.fill();c.globalAlpha=1;
+      c.fillStyle='#2a0508';c.strokeStyle='#ff5a4a';c.lineWidth=big?2.5:1.6;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
+      c.fillStyle='#ffd0c8';c.font='800 '+(big?13:8)+'px system-ui';c.fillText('☠',x,y+.5);
+      if(big){c.font='700 11px system-ui';const t='Jefe del evento',w=c.measureText(t).width+10;c.fillStyle='rgba(40,6,8,.85)';c.fillRect(x-w/2,y-r-20,w,15);c.fillStyle='#ffb0a8';c.fillText(t,x,y-r-12)}}
+  }catch(e){}
+  c.restore()}
 
 /* ---------- ventanas: mochila, misiones, PNJ ---------- */
 const itemRow=(id,n)=>{const it=ITEM(id);return '<div class="row"><span style="font-size:16px;width:28px;text-align:center">'+icH(id,26)+'</span><span class="nm">'+it.n+(MATS[id]?'<span class="sub">'+matSources(id)+'</span>':'<span class="sub">Restaura '+it.v+(it.k==='hp'?' de vida':' de maná')+' · Nv '+it.req+'</span>')+'</span><b>×'+n+'</b></div>'};

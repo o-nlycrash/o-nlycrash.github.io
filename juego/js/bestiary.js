@@ -169,3 +169,7 @@ function mobStrip(id){
 const mobIcons={};
 function mobIcon(id){const st=mobStrip(id);if(!st)return mk(22,22);if(mobIcons[id]&&mobIcons[id].r===st.real)return mobIcons[id].c;
   const c=mk(22,22),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(st.im,0,0,132,160,2,0,18,22);mobIcons[id]={c,r:st.real};return c}
+/* Escala de los jefes según los jugadores que peleen juntos (compartido.js y evento.js).
+   La vida del jefe = base × N^alfa (N = jugadores cerca): con más gente cae más rápido pero no se derrite.
+   WB_HP: los jefes mundiales de grupo (wb) tienen 1.5× la vida de antes porque están pensados para 3-5 jugadores. */
+const WB_HP=1.5,BOSS_ALPHA={wb:.8,boss:.7},BOSS_SC_R=1000,EVT_ALPHA=.75;

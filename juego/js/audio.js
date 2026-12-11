@@ -40,8 +40,12 @@ const SND=(function(){
     pop:t=>{tone(180+Math.random()*120,t,.08,'sine',.12,{to:70});noise(t,.05,.1,{f:2500,q:3})},
     gull:t=>{tone(1500,t,.22,'sine',.06,{to:2100});tone(2100,t+.2,.25,'sine',.05,{to:1300})},
     wave:t=>noise(t,1.8,.09,{type:'lowpass',f:300,to:1200}),
-    heal:t=>{[72,76,79].forEach((m,i)=>tone(F(m),t+i*.06,.3,'sine',.1,{send:.4}))}};
-  function sfx(n,a){if(!S.sv||!boot())return;if(ac.state==='suspended')ac.resume();const now=ac.currentTime,lim={hit:.05,swing:.08,coin:.04,pick:.04,hurt:.12,click:.03,stepIce:.18,stepAsh:.18,stepWood:.18,stepSand:.18}[n]||.03;
+    heal:t=>{[72,76,79].forEach((m,i)=>tone(F(m),t+i*.06,.3,'sine',.1,{send:.4}))},
+    /* rareza (montura o mascota rara): fanfarria brillante que sube + destello agudo */
+    rare:t=>{[67,71,74,79,83,86,91].forEach((m,i)=>tone(F(m),t+i*.075,.6,'triangle',.17,{send:.7}));tone(F(55),t,1.3,'sine',.16);tone(F(79),t+.45,.9,'sine',.08,{send:.8});noise(t+.5,.6,.06,{type:'highpass',f:5200})},
+    /* mochila / cadáver que se abre: crujido de tela + tintineo */
+    bag:t=>{noise(t,.2,.2,{f:1000,to:450,q:.7});noise(t+.1,.12,.12,{f:1900,q:1.6});tone(F(81),t+.15,.14,'triangle',.09);tone(F(86),t+.22,.2,'triangle',.07)}};
+  function sfx(n,a){if(!S.sv||!boot())return;if(ac.state==='suspended')ac.resume();const now=ac.currentTime,lim={hit:.05,swing:.08,coin:.04,pick:.04,hurt:.12,click:.03,rare:.8,bag:.25,stepIce:.18,stepAsh:.18,stepWood:.18,stepSand:.18}[n]||.03;
     if(lastSfx[n]&&now-lastSfx[n]<lim)return;if(voices>18)return;lastSfx[n]=now;voices++;setTimeout(()=>voices--,160);try{R[n](now+.005,a)}catch(e){}}
   /* --- música por zona --- */
   const SC={city:{bpm:80,ch:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],wave:'triangle',mel:[0,4,7,12,7,4,0,-5]},

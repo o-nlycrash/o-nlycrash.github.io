@@ -4,10 +4,10 @@
    Sin conexión funciona en solitario (vida local). Prueba: ?evt=1 lo activa siempre. */
 const EVT=(function(){
   const LIVE_MS=1200000,POOL_K=15,MIN_SHARE=.015;
-  const BANDS=[{mob:'kraken_menor',zone:'Pantano Podrido',lv:40,min:25,tag:'Nv 25-70'},{mob:'titan',zone:'Tierras Quemadas',lv:100,min:75,tag:'Nv 75-160'},{mob:'senor_nucleo',zone:'Montaña del Vigía',lv:220,min:150,tag:'Nv 150-300'},
-    {mob:'yeti_alfa',zone:'Glaciar Cristalino',lvl:'hie1',x:38,y:16,lv:40,min:30,tag:'Nv 30-70 · Isla de Hielo'},
-    {mob:'titan_ceniza',zone:'Cráter del Volcán',lvl:'vol1',x:42,y:21,lv:46,min:36,tag:'Nv 36-80 · Isla Volcánica'},
-    {mob:'cangrejo_rey',zone:'Isla Calavera',lvl:'pir1',x:46,y:30,lv:42,min:32,tag:'Nv 32-75 · Archipiélago'}];
+  const BANDS=[{mob:'kraken_menor',zone:'Pantano Podrido',lv:40,min:25,K:20,tag:'Nv 25-70'},{mob:'titan',zone:'Tierras Quemadas',lv:100,min:75,K:16,tag:'Nv 75-160'},{mob:'senor_nucleo',zone:'Montaña del Vigía',lv:220,min:150,K:18,tag:'Nv 150-300'},
+    {mob:'yeti_alfa',zone:'Glaciar Cristalino',lvl:'hie1',x:38,y:16,lv:40,min:30,K:8,tag:'Nv 30-70 · Isla de Hielo'},
+    {mob:'titan_ceniza',zone:'Cráter del Volcán',lvl:'vol1',x:42,y:21,lv:46,min:36,K:7,tag:'Nv 36-80 · Isla Volcánica'},
+    {mob:'cangrejo_rey',zone:'Isla Calavera',lvl:'pir1',x:46,y:30,lv:42,min:32,K:8,tag:'Nv 32-75 · Archipiélago'}];
   const FORCE=/[?&]evt=1/.test(location.search);
   let nameSent=0,boss=null,slotSpawned=-1,sh={hp:null,mx:null},mine=0,pend=0,lastFlush=0,unsub=null,subSlot=-1,lastAnn=0,done=false;
   const rt=()=>window.CLOUD&&CLOUD.rt&&CLOUD.rt.db?CLOUD.rt:null;
@@ -30,7 +30,12 @@ const EVT=(function(){
     ev:()=>{if(FORCE)return'🌍 Evento activo';const s=sched(),n=Date.now();if(s.cur)return'🌍 ¡Jefe activo! '+Math.ceil(leftMs()/60000)+' min';const e=s.next,d=e.start-n,h=Math.floor(d/36e5),m=Math.floor(d%36e5/6e4),t=etp(n),same=etp(e.start).d===t.d;
       return'🌍 Jefe '+(same?'hoy':WDN[e.dow])+' '+fmtET(e.start)+(d<864e5?' ('+(h?h+'h ':'')+m+'m)':'')}};
   const doneKey=s=>'oc_evd_'+s;
-  function poolOf(b){return Math.round(b.localMax*POOL_K)}
+  /* Reserva de vida compartida = vida local × K de la banda (K calculado con tools/sim-jefes.js para que 3 jugadores tarden ~10 min, 5 ~7 min y 1 solo no alcance en 20 min). */
+  function poolOf(b){return Math.round(b.localMax*((band(b.ev)||{}).K||POOL_K))}
+  /* Con más jugadores peleando contra el jefe, cada golpe resta menos de la reserva (N^(alfa-1)): la reserva rinde N^alfa, no N. */
+  function nEvt(){if(!boss)return 1;let n=(hero.hp>0&&Math.hypot(hero.x-boss.x,hero.y-boss.y)<BOSS_SC_R*1.3)?1:0;
+    try{for(const p of ONL.list())if(p.hp>0&&Math.hypot(p.x-boss.x,p.y-boss.y)<BOSS_SC_R*1.3)n++}catch(e){}return Math.max(1,Math.min(25,n))}
+  const evK=()=>Math.pow(nEvt(),EVT_ALPHA-1);
   function watch(s,b){if(subSlot===s)return;subSlot=s;try{unsub&&unsub()}catch(e){}unsub=null;sh={hp:null,mx:null};mine=0;
     const r=rt();if(!r||FORCE)return;const D=r.DB,ref=D.ref(r.db,'ev/'+s);
     unsub=D.onValue(ref,snap=>{const v=snap.val();if(!v)return;sh.hp=v.hp;sh.mx=v.mx;const u=uid();if(u&&v.d&&typeof v.d[u]==='number')mine=Math.max(mine,v.d[u])});
@@ -43,7 +48,7 @@ const EVT=(function(){
   function remove(){if(!boss)return;const i=wild.indexOf(boss);if(i>=0)wild.splice(i,1);if(hero.target===boss)hero.target=null;boss=null}
   /* llamado desde hit() */
   function hit(b,dmg){if(!b.ev)return;if(hero.lv<band(b.ev).min-10){toast('Este jefe es demasiado fuerte para tu nivel (mín. Nv '+(band(b.ev).min-10)+')',1500);return}
-    pend+=dmg;mine+=dmg}
+    const k=evK();pend+=dmg*k;mine+=dmg*k}
   function flush(){if(!boss||!pend)return;const d=Math.round(pend);pend=0;const r=rt(),P=poolOf(boss);
     if(!r||FORCE){sh.hp=(sh.hp==null?P:sh.hp)-d;sh.mx=P;if(sh.hp<0)sh.hp=0;return}
     const D=r.DB,s=boss.ev,u=uid(),cap=Math.floor(P*.08);const dd=Math.min(d,cap);
@@ -82,4 +87,4 @@ const EVT=(function(){
     if(d>0&&d<=600000&&d>540000&&warnK!==k10&&warnK!==k1){warnK=k10;toast('⏰ En 10 min sale un JEFE MUNDIAL ('+bn.zone+'). ¡Prepárate y junta gente!',6000)}
     else if(d>0&&d<=60000&&warnK!==k1){warnK=k1;toast('⏰ ¡En 1 minuto sale el JEFE MUNDIAL! ('+bn.zone+')',6000)}}catch(e){}},5000);
   setInterval(tick,400);
-  return{bandOf:band,hit,tick,active,get boss(){return boss},get shared(){return sh},BANDS,reward,slotNow}})();
+  return{bandOf:band,hit,tick,active,get boss(){return boss},get shared(){return sh},BANDS,reward,slotNow,nEvt,evK}})();
