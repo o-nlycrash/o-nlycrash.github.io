@@ -355,6 +355,16 @@ function atkSheet(key,wp,look){const im=IMG('a/atk/'+key+'_'+wp+'.png');if(!ok(i
   const sig=key+'_'+wp+'|'+lookSig(look);let c=_atkC.get(sig);if(c)return c;
   c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
   if(look&&!lookIsDef(look)){const mi=IMG('a/atk/'+key+'_'+wp+'_m.png');if(!ok(mi))return null;let r2=false;try{r2=applyLook(g,c.width,c.height,null,'atk:'+key+'_'+wp,look,null)}catch(e){}if(r2===false)return null}
+  else{/* aspecto original: igualar los colores de la hoja a los del cuerpo (la hoja se dibujó aparte y puede salir con otros tonos) */
+    const bim=IMG(BODY_SRC(key));if(!ok(bim))return null;const bm=maskOf(key,bim.naturalWidth,bim.naturalHeight),sm=maskOf('atk:'+key+'_'+wp,c.width,c.height);if(!bm||!sm)return null;
+    const bc=document.createElement('canvas');bc.width=bim.naturalWidth;bc.height=bim.naturalHeight;const bg=bc.getContext('2d');bg.drawImage(bim,0,0);const bd=bg.getImageData(0,0,bc.width,bc.height).data;
+    const bs=new Float64Array(24),cn=new Float64Array(6);
+    for(let y=0;y<bc.height;y++)for(let x=528;x<660&&x<bc.width;x++){const o=y*bc.width+x,l=bm.lab[o];if(!l||l>5||bd[o*4+3]<60)continue;bs[l*4]+=bd[o*4];bs[l*4+1]+=bd[o*4+1];bs[l*4+2]+=bd[o*4+2];bs[l*4+3]+=bd[o*4]*.3+bd[o*4+1]*.59+bd[o*4+2]*.11;cn[l]++}
+    const id=g.getImageData(0,0,c.width,c.height),d=id.data,ss=new Float64Array(6),sc2=new Float64Array(6);
+    for(let o=0;o<c.width*c.height;o++){const l=sm.lab[o];if(!l||l>5||d[o*4+3]<60)continue;ss[l]+=d[o*4]*.3+d[o*4+1]*.59+d[o*4+2]*.11;sc2[l]++}
+    for(let o=0;o<c.width*c.height;o++){const l=sm.lab[o];if(!l||l>5||d[o*4+3]<60||!cn[l]||!sc2[l])continue;const i=o*4,Y=d[i]*.3+d[i+1]*.59+d[i+2]*.11,k=Math.min(2.2,Math.max(.25,Y/Math.max(15,ss[l]/sc2[l])));
+      d[i]=Math.min(255,bs[l*4]/cn[l]*k);d[i+1]=Math.min(255,bs[l*4+1]/cn[l]*k);d[i+2]=Math.min(255,bs[l*4+2]/cn[l]*k)}
+    g.putImageData(id,0,0)}
   if(_atkC.size>48)_atkC.delete(_atkC.keys().next().value);_atkC.set(sig,c);return c}
 /* ---------- composición ---------- */
 const compCache=new Map();
