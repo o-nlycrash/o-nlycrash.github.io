@@ -98,9 +98,9 @@ const MOBS={
  pirata_esqueleto:{n:'Pirata esqueleto',biomes:['archi','calavera'],lv:[35,44],hp:1.6,spd:.95,dmg:1.4,ai:'melee',sc:1.05,xp:4,noq:1,prov:{b:'undead_m',t:[220,215,190],a:.6,sc:1.05}},
  capitan_espectral:{n:'Capitán espectral',biomes:['calavera'],lv:[38,46],hp:3,spd:.7,dmg:1.6,ai:'brute',sc:1.35,rad:88,xp:5,noq:1,prov:{b:'undead_m',t:[120,200,190],a:.7,sc:1.3}},
  /* ---- jefes de las islas ---- */
- reina_ventisca:{n:'Reina de la Ventisca',boss:'hid2',lv:[42,42],hp:17,spd:.85,dmg:1.4,ai:'brute',sc:2,rad:130,cd:1.8,xp:240,prov:{b:'elf_f',t:[170,225,255],a:.75,sc:1.9}},
- coloso_lava:{n:'Coloso de Lava',boss:'vod2',lv:[48,48],hp:19,spd:.75,dmg:1.5,ai:'brute',sc:2.1,rad:135,cd:1.8,xp:280,prov:{b:'demon_m',t:[255,110,30],a:.9,sc:2.05}},
- barbaverde:{n:'Barbaverde el Condenado',boss:'pid2',lv:[46,46],hp:18,spd:.9,dmg:1.45,ai:'brute',sc:1.95,rad:125,cd:1.8,xp:260,prov:{b:'undead_m',t:[90,200,160],a:.75,sc:1.9}}
+ reina_ventisca:{n:'Reina de la Ventisca',boss:'hid2',lv:[42,42],hp:15.5,spd:.85,dmg:1.4,ai:'brute',sc:2,rad:130,cd:1.8,xp:240,prov:{b:'elf_f',t:[170,225,255],a:.75,sc:1.9}},
+ coloso_lava:{n:'Coloso de Lava',boss:'vod2',lv:[48,48],hp:18,spd:.75,dmg:1.5,ai:'brute',sc:2.1,rad:135,cd:1.8,xp:280,prov:{b:'demon_m',t:[255,110,30],a:.9,sc:2.05}},
+ barbaverde:{n:'Barbaverde el Condenado',boss:'pid2',lv:[46,46],hp:16.5,spd:.9,dmg:1.45,ai:'brute',sc:1.95,rad:125,cd:1.8,xp:260,prov:{b:'undead_m',t:[90,200,160],a:.75,sc:1.9}}
 };
 Object.keys(MOBS).forEach(id=>{const m=MOBS[id];m.id=id;m.reach=m.reach||(m.boss?150:112);m.rad=m.rad||66;m.cd=m.cd||1.8});
 

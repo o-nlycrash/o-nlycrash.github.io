@@ -211,6 +211,7 @@ const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)
  H('hist5','Vigía Dorian','Cap. 4 · La marea obedece',38,'hist4',[{t:'kill',id:'kraken_menor',n:1}],'Desde la torre vi cómo el mar se ponía en contra nuestra. Un Kraken Menor obedece a Morgath y hunde los barcos. Acaba con él.',{items:{hp3:4,mp3:4}});
  H('hist6','Garrus · Guardia','Cap. 5 · La Fortaleza',46,'hist5',[{t:'kill',id:'inquisidor',n:10}],'Morgath espera en su Fortaleza, en la Cordillera del Norte. Antes de llegar a él hay que pasar a sus Inquisidores. Mata a 10 y abre el camino.',{items:{hp4:3,mp4:3}});
  H('hist7','Garrus · Guardia','Cap. 5 · Morgath, el Señor Oscuro',48,'hist6',[{t:'kill',id:'morgath',n:1}],'Es la hora. Derrota a Morgath y cierra la grieta que abrió hace tres inviernos. Ciudad OnlyCrash te recordará como un héroe.',{soul:0,cos:'nm_heroe',xp:Math.round(.6*xpNeed(48)/100)*100,gold:20000});
+ H('isla4q','Vigía Dorian','Epílogo II · Los tres sellos',48,['hie3q','vol3q','pir3q'],[{t:'have',id:'esencia_vacio',n:10}],'Ingrid, Cenizo y Bruno me escribieron lo mismo: la Reina de la Ventisca, el Coloso de Lava y Barbaverde llevaban cada uno un sello con el ojo de Morgath, y los tres lo usaban para alimentar algo en el Vacío. Rotos los sellos, queda su esencia: tráeme 10 esencias del Vacío (las sueltan los jefes, los espectros de escarcha y los capitanes espectrales) y la sellamos para siempre.',{gold:15000,items:{hp5:3,mp5:3},gear:[gid('chest',5)]});
  H('hist8','Vigía Dorian','Epílogo · Más allá de la grieta',60,'hist7',[{t:'kill',id:'heraldo_vacio',n:1}],'Morgath solo era un carcelero. Desde el Vacío algo respondió a su llamada: un Heraldo. La historia no ha terminado…',{items:{hp4:5,mp4:5}})})();
 function qFresh(q){const st=hero.q[q.id];if(q.daily&&st&&st.s==='d'&&st.day!==dayKey())delete hero.q[q.id]}
 const MOUNTS={lobo_blanco:{n:'Lobo blanco',spd:1.28,mob:'lobo_nieve',sc:1.5}};
@@ -434,7 +435,8 @@ function spawnPlayers(L){
 function qState(id){return hero.q[id]}
 function qObjCount(q,st,i){const o=q.o[i];if(o.t==='link')return (window.CLOUD&&CLOUD.user)?1:0;return o.t==='kill'?Math.min(o.n,(st&&st.k&&st.k[i])||0):Math.min(o.n,itemCount(o.id))}
 function qComplete(q){const st=hero.q[q.id];return !!st&&q.o.every((o,i)=>qObjCount(q,st,i)>=o.n)}
-function qAvailable(q){qFresh(q);return !hero.q[q.id]&&hero.lv>=q.lv&&(!q.max||hero.lv<=q.max)&&(!q.pre||(hero.q[q.pre]&&hero.q[q.pre].s==='d'))}
+const preList=q=>q.pre?[].concat(q.pre):[],preDone=q=>preList(q).every(p=>hero.q[p]&&hero.q[p].s==='d');
+function qAvailable(q){qFresh(q);return !hero.q[q.id]&&hero.lv>=q.lv&&(!q.max||hero.lv<=q.max)&&preDone(q)}
 function questKill(mobId){_qm.t=-9;
   QUESTS.forEach(q=>{const st=hero.q[q.id];if(!st||st.s!=='a')return;
     q.o.forEach((o,i)=>{if(o.t==='kill'&&o.id===mobId){st.k=st.k||{};if((st.k[i]||0)<o.n){st.k[i]=(st.k[i]||0)+1;
@@ -524,8 +526,8 @@ function questsOf(npcName){
   return list.filter(q=>{qFresh(q);return !(q.daily&&(hero.lv>q.max)&&!hero.q[q.id])}).map(q=>{const st=hero.q[q.id];
     if(st&&st.s==='d')return '<div class="row"><span class="nm">✔ '+q.n+'<span class="sub">'+(q.daily?'Hecha hoy · vuelve mañana':'Cumplida')+'</span></span></div>';
     if(st&&st.s==='a')return qProgressHTML(q)+'<div style="text-align:right;margin-bottom:4px">'+(qComplete(q)?'<button class="sb go" data-a="qturn:'+q.id+'">Entregar</button>':'<span class="note">En curso</span>')+'</div>';
-    const pre=q.pre&&!(hero.q[q.pre]&&hero.q[q.pre].s==='d');
-    if(hero.lv<q.lv||pre)return '<div class="row"><span class="nm" style="opacity:.55">🔒 '+q.n+'<span class="sub">'+(hero.lv<q.lv?'Requiere Nv '+q.lv:'Antes cumple "'+questById(q.pre).n+'"')+'</span></span></div>';
+    const pre=!preDone(q),preQ=preList(q).find(p=>!(hero.q[p]&&hero.q[p].s==='d'));
+    if(hero.lv<q.lv||pre)return '<div class="row"><span class="nm" style="opacity:.55">🔒 '+q.n+'<span class="sub">'+(hero.lv<q.lv?'Requiere Nv '+q.lv:'Antes cumple "'+questById(preQ).n+'"')+'</span></span></div>';
     return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b><span class="sub" style="opacity:.85">'+q.say+'</span><span class="sub">Premio: '+rewardText(q.r)+'</span></span><button class="sb go" data-a="qacc:'+q.id+'">Aceptar</button></div>'}).join('')}
 
 let npcUI=null;
