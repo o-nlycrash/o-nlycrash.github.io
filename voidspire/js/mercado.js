@@ -74,7 +74,7 @@ function html(){const t=town();refresh(false);
   h+='<h4>Tus ofertas ('+mine.length+'/'+MAXO+')</h4>'+(mine.length?mine.map(o=>'<div class="row"><span class="nm">'+stashInfo(o.i).ic+' '+nameOf(o.i)+' ×'+o.q+'<span class="sub">'+money(o.p)+' <i class="cn"></i></span></span><button class="sb" data-a="mcancel:'+o.id+'">Cancelar</button></div>').join(''):'<div class="note">No tienes ofertas activas.</div>');
   h+='<h4>Ofertas de otros jugadores</h4>'+(open.length?open.slice(0,60).map(o=>'<div class="row"><span class="nm">'+stashInfo(o.i).ic+' '+nameOf(o.i)+' ×'+o.q+'<span class="sub">'+o.n+' · '+money(o.p)+' <i class="cn"></i></span></span><button class="sb go" data-a="mbuy:'+o.id+'" '+(hero.gold<o.p||S.busy?'disabled':'')+'>Comprar</button></div>').join(''):'<div class="note">'+(S.busy?'Buscando…':'No hay ofertas por ahora.')+'</div>');
   const d=D(t),ks=Object.keys(d).filter(k=>d[k]>0&&stashIds().includes(k));
-  h+='<h4>Vender desde tu depot</h4>'+(ks.length?ks.map(k=>'<div class="row"><span class="nm">'+stashInfo(k).ic+' '+nameOf(k)+' ×'+d[k]+'</span><button class="sb" data-a="msell:'+k+'" '+(S.busy?'disabled':'')+'>Vender</button></div>').join(''):'<div class="note">Tu depot de aquí está vacío. Guarda materiales en la pestaña Depot.</div>');
+  h+='<h4>Vender desde tu depot</h4>'+(ks.length?ks.map(k=>'<div class="row"><span class="nm">'+stashInfo(k).ic+' '+nameOf(k)+' ×'+d[k]+'</span><button class="sb" data-a="msell:'+k+'" '+(S.busy?'disabled':'')+'>Vender</button></div>').join(''):'<div class="note">Tu depot de aquí está vacío. Guarda cosas en la Sala del Depot de esta ciudad.</div>');
   return h}
 return {html,refresh,buy,sell,cancel};
 })();

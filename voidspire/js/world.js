@@ -138,6 +138,24 @@ function buildDepots(L){
     d[3].forEach(r=>{for(let y=r[1];y<=r[3];y++)for(let x=r[0];x<=r[2];x++)if(L.get(x,y)!==T.WATER&&L.get(x,y)!==T.WALL)L.set(x,y,T.COBBLE)});
     const lx=(d[0]+4.5)*TS,ly=(d[1]+10.2)*TS;L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.5)});
   L.noSpawn=(L.noSpawn||[]).concat([[36,52,50,66],[160,173,52,67]].map(r=>[r[0]*TS,r[1]*TS,r[2]*TS,r[3]*TS]))}
+/* ---------- Sala del Depot (una por ciudad): casillas con cofre; pares de casillas con mostrador en medio para intercambiar ---------- */
+const SALAS=[{town:'ciudad',tx:82,ty:57,w:17,h:6,door:8,pairs:4},{town:'escarcha',tx:42,ty:65,w:17,h:6,door:8,pairs:4},{town:'khet',tx:153,ty:82,w:11,h:6,door:5,pairs:2}];
+/* par p: casilla A = ix 4p, mostrador 4p+1, casilla B = 4p+2; separador 4p+3. Cofres en iy 0, de pie en iy 1 */
+function salaStand(s,p,side){return {x:s.tx+1+p*4+(side==='b'?2:0),y:s.ty+2}}
+function buildSalas(L){
+  SALAS.forEach(s=>{
+    L.objs.slice().forEach(o=>{if((o.k==='tree'||o.k==='rock'||o.k==='deadtree'||o.k==='bush'||o.k==='crystal')&&o.x>(s.tx-2)*TS&&o.x<(s.tx+s.w+2)*TS&&o.y>(s.ty-2)*TS&&o.y<(s.ty+s.h+4)*TS)removeObj(L,o)});
+    const b=buildHouse(L,s.tx,s.ty,s.w,s.h,{id:'sala',n:'Sala del Depot',roof:[190,160,70],roof2:[150,124,50],wall:[196,186,150],floor:T.BRICK,door:s.door,fac:{s:'B',pal:{wall:'#a2a2ae',roof:'#444'}},rugs:[[0,2,s.w-2,1]]});
+    const pr=[];
+    for(let p=0;p<s.pairs;p++){const c=p*4;
+      pr.push({t:'chest',ix:c,iy:0,w:56,d:34},{t:'chest',ix:c+2,iy:0,w:56,d:34});
+      for(let iy=0;iy<2;iy++){pr.push({t:'counter',ix:c+1,iy,w:64,d:64});if(p<s.pairs-1)pr.push({t:'column',ix:c+3,iy,w:44,d:64,up:150})}
+      const lx=(s.tx+1+c+1.5)*TS,ly=(s.ty+2)*TS;L.light(lx,ly,170,[255,210,120],.55,1)}
+    pr.push({t:'plant',ix:0,iy:3,w:36,d:28},{t:'plant',ix:s.w-3,iy:3,w:36,d:28});
+    furnish(L,b,pr);
+    const dx=s.tx+s.door;for(let y=s.ty+s.h;y<=s.ty+s.h+1;y++)for(let x=dx-1;x<=dx+1;x++)if(L.get(x,y)!==T.WATER&&L.get(x,y)!==T.WALL)L.set(x,y,T.COBBLE);
+    const lx=(dx+2)*TS,ly=(s.ty+s.h+1.9)*TS;L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.5)});
+  L.noSpawn=(L.noSpawn||[]).concat(SALAS.map(s=>[(s.tx-2)*TS,(s.tx+s.w+2)*TS,(s.ty-2)*TS,(s.ty+s.h+5)*TS]))}
 function buildLots(L){
   const STY=['casa_a','casa_b','casa_c','casa_d'],rows={};let n=0;
   HOUSE_LOTS.filter(l=>l.n).forEach(l=>{
@@ -492,6 +510,9 @@ function genSurface(){
   const Z=(n,x0,y0,x1,y1,pvp,lv,ic)=>L.zones.push({n,x0,y0,x1,y1,pvp,lv,ic});
   Z('Aldea Escarcha',16,50,40,80,'safe','Zona segura','🛡');
   Z('Oasis de Khet',145,57,164,72,'safe','Zona segura','🛡');
+  [[36,50,60,76],[8,77,60,97]].forEach(r=>Z('Aldea Escarcha',r[0],r[1],r[2],r[3],'safe','Zona segura','🛡'));
+  Z('Oasis de Khet',137,57,178,99,'safe','Zona segura','🛡');
+  Z('Ciudad de OnlyCrash',58,66,102,87,'safe','Zona segura','🛡');
   Z('Glaciar Eterno',8,4,98,30,'open','Nv 22-32','⚔');
   Z('Cordillera del Norte',98,4,160,30,'open','Nv 18-28','⚔');
   Z('Cordillera Este',140,28,172,60,'open','Nv 20-30','⚔');
@@ -546,7 +567,7 @@ function genSurface(){
     'Montaña del Vigía':[18,28],'Cordillera del Norte':[18,28],'Cordillera Este':[20,30],'Glaciar Eterno':[22,32],'Desierto Dorado':[25,35],'Tierras Quemadas':[30,40],'Cordillera Ígnea':[35,46]};
    L.zones.forEach(z=>{const lv=ZL[z.n];if(!lv)return;const A=(z.x1-z.x0)*(z.y1-z.y0);const PR=L.zones.find(q=>q.n==='Pradera Nevada'),x0=z.n==='Tierras Quemadas'?PR.x1+2:z.x0+1; /* así no invade la Pradera Nevada (zona de novatos) */
      SP(Math.max(3,Math.min(18,Math.round((A*(z.x1-x0)/(z.x1-z.x0))/(lv[1]<=6?60:95)))),x0,z.y0+1,z.x1-1,z.y1-1,lv[0],lv[1])})}
-  buildLots(L);buildHall(L);buildDepots(L);
+  buildLots(L);buildHall(L);buildDepots(L);buildSalas(L);
   L.npcs.push({lvl:'sur',k:'human_f',n:'Ruth · Inmobiliaria',set:1,sc:1,x:28*TS,y:76.5*TS,home:[28*TS,76.5*TS]});
   L.npcs.push({lvl:'sur',k:'human_m',n:'Zaid · Inmobiliario',set:1,sc:1,x:156*TS,y:68.5*TS,home:[156*TS,68.5*TS]});
   L.amb={day:true};

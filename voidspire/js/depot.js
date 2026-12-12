@@ -8,7 +8,8 @@ const DEPOT=(()=>{
 const CAP=1000;
 const TOWN_OF={'Tesorero Aldric':'ciudad','Tesorera Wyn':'escarcha','Tesorero Amun':'khet'};
 const TN={ciudad:'Ciudad de OnlyCrash',escarcha:'Aldea Escarcha',khet:'Oasis de Khet'};
-const town=()=>(typeof npcUI!=='undefined'&&npcUI&&TOWN_OF[npcUI.n.n])||'ciudad';
+let force=null;
+const town=()=>force||(typeof npcUI!=='undefined'&&npcUI&&TOWN_OF[npcUI.n.n])||'ciudad';
 const D=t=>{const d=hero.depot||(hero.depot={});return d[t]||(d[t]={})};
 const tot=t=>Object.values(D(t)).reduce((a,b)=>a+b,0);
 function dep(id,n){const t=town();if(!stashIds().includes(id))return;const c=itemCount(id);
@@ -28,5 +29,5 @@ function html(){const t=town(),d=D(t),n=tot(t);
   const others=Object.keys(TN).filter(x=>x!==t&&tot(x)>0);
   if(others.length)h+='<div class="note">También tienes cosas en: '+others.map(x=>TN[x]+' ('+tot(x)+')').join(', ')+'.</div>';
   return h}
-return {html,dep,wd,depAll};
+return {html,dep,wd,depAll,setTown:t=>{force=t||null},D,tot};
 })();

@@ -304,6 +304,18 @@
           ".validate": "!newData.exists() || (newData.hasChildren(['u','n','i','q','p','t']) && newData.child('u').isString() && newData.child('n').isString() && newData.child('n').val().length <= 14 && newData.child('i').isString() && newData.child('i').val().length <= 40 && newData.child('q').isNumber() && newData.child('q').val() >= 1 && newData.child('q').val() <= 9999 && newData.child('p').isNumber() && newData.child('p').val() >= 1 && newData.child('p').val() <= 100000000 && newData.child('t').isNumber())"
         }
       }
+    },
+    "tr": {
+      "$town": {
+        "$pair": {
+          "$side": {
+            ".read": "auth != null",
+            ".write": "auth != null && (newData.exists() ? (newData.child('u').val() === auth.uid && (!data.exists() || data.child('u').val() === auth.uid || data.child('t').val() < now - 300000)) : (data.child('u').val() === auth.uid || data.child('t').val() < now - 300000))",
+            ".validate": "($side === 'a' || $side === 'b') && newData.hasChildren(['u','n','t']) && newData.child('n').isString() && newData.child('n').val().length <= 14 && newData.child('g').isNumber() && newData.child('g').val() >= 0 && newData.child('g').val() <= 1000000000"
+          }
+        },
+        ".read": "auth != null"
+      }
     }
   }
 }
