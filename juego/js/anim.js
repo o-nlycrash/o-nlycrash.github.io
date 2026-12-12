@@ -80,7 +80,7 @@ function heroPose(h){h=h||hero;
   const P=poseAt(an,clamp(u,0,1));P.an=an;P.u=u;return P}
 /* dibuja al héroe con el arma separada. Devuelve false si todavía no están listas las piezas */
 function drawHero(key,eq,dir,x,y,sc,alpha,P,look){
-  const ASK={bowshot:'bow',staffcast:'wand',slashA:'sword',slashB:'sword',stab:'sword',chop:'sword',smash:'sword',claw:'sword',sweep:'sword',thrust:'sword'};
+  const ASK={bowshot:'bow',staffcast:'wand',heavy:'sword',slashA:'sword',slashB:'sword',stab:'sword',chop:'sword',smash:'sword',claw:'sword',sweep:'sword',thrust:'sword'};
   const RW={sword:'sword',bow:'bow',staff:'wand',dagger:'dagger',hammer:'hammer',claw:'claw',axe:'axe',scythe:'scythe'}[typeof WTYPE!=='undefined'?WTYPE[String(key).split('_')[0]]:''];/* la hoja solo se usa si el arma de la raza es esa (guadaña, hacha, martillo, dagas y garras usan el dibujo de siempre) */
   const SN=dir==='s'||dir==='n',NWK=SN?(typeof ATK_NWD!=='undefined'&&ATK_NWD[key+'_'+dir]?{h:ATK_NWD[key+'_'+dir]}:null):(typeof ATK_NW!=='undefined'?ATK_NW[key]:null);
   const AS=(P.an&&ASK[P.an.k]==='sword'&&NWK&&typeof atkSheet==='function')?atkSheet(key,SN?'nw'+dir:'nw',look):null;/* hoja sin arma: se dibuja el cuerpo de la hoja y encima el arma equipada del jugador */
