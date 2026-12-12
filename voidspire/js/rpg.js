@@ -263,6 +263,9 @@ const NPC_INFO={
  'Mirela · Alquimista':{role:'shop',say:'Pociones para el valiente. Tu maná se regenera muy despacio… por eso las vendo.'},
  'Maestro Kael · Entrenador':{role:'trainer',say:'El que entrena hoy sobrevive mañana. Cada nivel te hace un poco más fuerte, y esa fuerza no se pierde al morir.'},
  'Teo · Pescador':{role:'fish',say:'Aquí junto al Lago hay peces para quien tenga paciencia. Lanza la caña y no te distraigas cuando pique.'},
+ 'Padre Elián · Templo':{role:'temple',say:'Que la luz te guíe, viajero. Aquí puedes atar tu alma: si caes, despertarás en este templo.'},
+ 'Hermana Selene · Templo':{role:'temple',say:'El frío no perdona a los descuidados. Ata tu alma a Escarcha y volverás aquí si caes.'},
+ 'Sacerdote Anhur · Templo':{role:'temple',say:'El desierto guarda a los suyos. Ata tu alma al Oasis y despertarás bajo mi techo.'},
  'Brisa · Inmobiliaria':{role:'house',say:'¿Cansado de cargar con todo? Alquila una casa en la ciudad y guarda tus cosas a salvo en su baúl.'},
  'Ruth · Inmobiliaria':{role:'house',say:'Casas con jardín en la Aldea Escarcha: baratas, tranquilas y con baúl propio.'},
  'Zaid · Inmobiliario':{role:'house',say:'Casas frescas en el Oasis de Khet, a buen precio. Con baúl para tus tesoros.'},
@@ -430,7 +433,7 @@ function pickupTick(dt){
 const BAG_SECS=300;
 function bagText(b){const parts=[];if(b.gold)parts.push(money(b.gold)+' <i class="cn"></i>');const n=Object.values(b.items).reduce((a,c)=>a+c,0);if(n)parts.push(n+' objetos');if(b.gear.length)parts.push(b.gear.length+' piezas de equipo');return parts.join(' · ')}
 /* al morir reapareces en el puerto del mapa donde estabas (si es un mapa nuevo) o en la ciudad */
-function respawnAt(){const m=FERRY.maps.find(x=>LV&&x.lvl===LV.id&&x.lvl!=='sur'),L=m&&LEVELS[m.lvl];if(L&&L.arr.ferry)goTo(m.lvl,L.arr.ferry.x,L.arr.ferry.y);else{const s=LEVELS.sur.start;goTo('sur',s.x,s.y+TS*2)}}
+function respawnAt(){const m=FERRY.maps.find(x=>LV&&x.lvl===LV.id&&x.lvl!=='sur'),L=m&&LEVELS[m.lvl];if(L&&L.arr.ferry)goTo(m.lvl,L.arr.ferry.x,L.arr.ferry.y);else{const tp=hero.temple&&hero.temple!=='ciudad'&&TEMPLE_SPAWN[hero.temple];if(tp)goTo('sur',tp.x,tp.y);else{const s=LEVELS.sur.start;goTo('sur',s.x,s.y+TS*2)}}}
 const soulPrice=()=>Math.round(50+hero.lv*hero.lv*1.2);
 function onDeath(){
   hero.deaths=(hero.deaths||0)+1;
@@ -538,7 +541,7 @@ function questMark(npcName){let mark='';QUESTS.forEach(q=>{if(q.g!==npcName)retu
 
 /* ---------- guardar / cargar ---------- */
 let _saveT=0;
-function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,rf:hero.ref||{},q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0,at:LV?{l:LV.id,x:Math.round(hero.x),y:Math.round(hero.y)}:null,mounts:hero.mounts,comps:hero.comps||[],comp:hero.comp||null,compZ:hero.compZ||{},gv:2,imp:hero.imp||null,tr:hero.train||{},hs:hero.house||null,dp:hero.depot||null,tq:hero.tradeP||null,fs:hero.fish||null,cos:hero.cos||null,pass:hero.pass||null,fnd:hero.fundador?1:0,bnf:hero.benefactor?1:0,vc:hero.valorCompras||0,bar:hero.bar,tut:hero.tut,mnt:hero.mount||null,ghost:(hero.combatT>0&&T0-hero.lastHit<10&&!window.__exited)?{hp:hero.hp/hero.mhp}:null}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,rf:hero.ref||{},q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0,at:LV?{l:LV.id,x:Math.round(hero.x),y:Math.round(hero.y)}:null,mounts:hero.mounts,comps:hero.comps||[],comp:hero.comp||null,compZ:hero.compZ||{},gv:2,imp:hero.imp||null,tr:hero.train||{},hs:hero.house||null,dp:hero.depot||null,tm:hero.temple||null,tq:hero.tradeP||null,fs:hero.fish||null,cos:hero.cos||null,pass:hero.pass||null,fnd:hero.fundador?1:0,bnf:hero.benefactor?1:0,vc:hero.valorCompras||0,bar:hero.bar,tut:hero.tut,mnt:hero.mount||null,ghost:(hero.combatT>0&&T0-hero.lastHit<10&&!window.__exited)?{hp:hero.hp/hero.mhp}:null}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
 /* migracion v2: el equipo pasa de 4 a 10 sets (viejos: 0 novato, 1 hierro, 2 vacio, 3 dragon -> nuevos 0, 3, 5, 7) */
 function migGear(s){const T={0:0,1:3,2:5,3:7},wr=sl=>sl==='weapon'||sl==='ring';
  const mi=(sl,i)=>{i=+i;if(i<=0)return i;const o=wr(sl)?i-1:i,n=T[o];return n===undefined?i:(wr(sl)?n+1:n)};
@@ -552,7 +555,7 @@ function loadGame(){
   try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return false;if(!s.gv)migGear(s);
     hero.lv=Math.max(1,Math.min(MAXLV,s.lv|0||1));hero.xp=+s.xp||0;hero.gold=+s.gold||0;hero.bank=+s.bank||0;hero.items=s.items||{};hero.own=new Set((s.own||[]).concat(['weapon:1','ring:1']));
     Object.assign(hero.eq,s.eq||{});Object.assign(hero.dur,s.dur||{});hero.q=s.q||{};hero.fogStr=s.fog||{};hero.stam=Math.min(STAM_MAX,(s.stam==null?STAM_MAX:s.stam)+Math.max(0,(Date.now()-(s.savedAt||Date.now()))/3.6e6));hero.deaths=s.deaths|0;hero.soul=s.soul|0;hero.clock=+s.clock||0;hero.skull=s.skull||null;hero.skullUntil=+s.skullUntil||0;hero.unjust=s.unjust||[];hero.bags=s.bags||[];
-    if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;if(s.name)hero.name=s.name;if(s.look)hero.look=Object.assign(defLook(),s.look);hero.linked=s.linked||0;hero.imp=s.imp||null;hero.ref=(s.rf&&typeof s.rf==='object')?s.rf:{};hero.cos=s.cos||null;hero.train=(s.tr&&typeof s.tr==='object')?s.tr:{};hero.house=(s.hs&&typeof s.hs==='object')?s.hs:null;hero.depot=(s.dp&&typeof s.dp==='object')?s.dp:null;hero.tradeP=(s.tq&&typeof s.tq==='object')?s.tq:null;hero.fish=(s.fs&&typeof s.fs==='object')?s.fs:null;hero.pass=s.pass||null;hero.fundador=s.fnd?1:0;hero.benefactor=s.bnf?1:0;hero.valorCompras=s.vc||0;hero.mounts=Array.isArray(s.mounts)?s.mounts.filter(m=>MOUNTS[m]):[];hero.comps=Array.isArray(s.comps)?s.comps.filter(c=>typeof c==='string'):[];hero.comp=hero.comps.includes(s.comp)?s.comp:null;hero.compZ=(s.compZ&&typeof s.compZ==='object')?s.compZ:{};if(Array.isArray(s.bar))hero.bar=s.bar;else hero._oldSave=1;hero.tut=s.tut!==undefined?s.tut:((s.lv||1)>1||Object.keys(s.q||{}).length?99:0);hero.mount=null;if(s.at&&s.at.l)hero._resume=s.at;if(s.ghost)hero._ghost=s.ghost;recalcStats(true);return true}catch(e){return false}}
+    if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;if(s.name)hero.name=s.name;if(s.look)hero.look=Object.assign(defLook(),s.look);hero.linked=s.linked||0;hero.imp=s.imp||null;hero.ref=(s.rf&&typeof s.rf==='object')?s.rf:{};hero.cos=s.cos||null;hero.train=(s.tr&&typeof s.tr==='object')?s.tr:{};hero.house=(s.hs&&typeof s.hs==='object')?s.hs:null;hero.depot=(s.dp&&typeof s.dp==='object')?s.dp:null;hero.temple=(s.tm&&TEMPLE_SPAWN[s.tm])?s.tm:null;hero.tradeP=(s.tq&&typeof s.tq==='object')?s.tq:null;hero.fish=(s.fs&&typeof s.fs==='object')?s.fs:null;hero.pass=s.pass||null;hero.fundador=s.fnd?1:0;hero.benefactor=s.bnf?1:0;hero.valorCompras=s.vc||0;hero.mounts=Array.isArray(s.mounts)?s.mounts.filter(m=>MOUNTS[m]):[];hero.comps=Array.isArray(s.comps)?s.comps.filter(c=>typeof c==='string'):[];hero.comp=hero.comps.includes(s.comp)?s.comp:null;hero.compZ=(s.compZ&&typeof s.compZ==='object')?s.compZ:{};if(Array.isArray(s.bar))hero.bar=s.bar;else hero._oldSave=1;hero.tut=s.tut!==undefined?s.tut:((s.lv||1)>1||Object.keys(s.q||{}).length?99:0);hero.mount=null;if(s.at&&s.at.l)hero._resume=s.at;if(s.ghost)hero._ghost=s.ghost;recalcStats(true);return true}catch(e){return false}}
 
 /* ---------- dibujo del botín y las bolsas ---------- */
 const PK_COL={gold:'255,217,138',mat:'160,210,255',pot:'255,140,160',gear:'200,150,255'};
@@ -637,7 +640,7 @@ function questsOf(npcName){
     return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b><span class="sub" style="opacity:.85">'+q.say+'</span><span class="sub">Premio: '+rewardText(q.r)+'</span></span><button class="sb go" data-a="qacc:'+q.id+'">Aceptar</button></div>'}).join('')}
 
 let npcUI=null;
-const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Mercado','Misiones'],quest:['Misiones'],trainer:['Entrenar','Estatuas','Misiones'],fish:['Pescar','Vender pescado'],house:['Casa','Muebles'],ferry:['Viajes']};
+const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Mercado','Misiones'],quest:['Misiones'],trainer:['Entrenar','Estatuas','Misiones'],fish:['Pescar','Vender pescado'],temple:['Templo'],house:['Casa','Muebles'],ferry:['Viajes']};
 function nearestNpc(r){let best=null,bd=r;if(!LV)return null;LV.npcs.forEach(n=>{const d=Math.hypot(n.x-hero.x,n.y-hero.y);if(d<bd){bd=d;best=n}});return best}
 function openNpc(n){
   const info=NPC_INFO[n.n];
@@ -659,6 +662,8 @@ function renderNpc(){
   else if(tb==='Viajes'){const cur=FERRY.maps.find(m=>m.id===FERRY.here),dest=FERRY.maps.filter(m=>m!==cur);
     h+='<div class="note">⚓ Estás en <b>'+(cur?cur.n:'este puerto')+'</b>. Cada viaje se paga (según el nivel del mapa más difícil) y el mismo Capitán te espera en cada puerto: para volver o ir a otro mapa, pagas otra vez.</div>';
     h+=dest.map(m=>{const p=cur?FERRY.fare(cur,m):FERRY.price(m.lv),ok=hero.lv>=m.lv&&hero.gold>=p;return '<div class="row"><span class="nm">'+m.n+'<span class="sub">'+m.info+' · Nivel mínimo '+m.lv+'</span></span><b>'+money(p)+' <i class="cn"></i></b><button class="sb go" data-a="ferry:'+m.id+'" '+(ok?'':'disabled')+'>Zarpar</button></div>'}).join('')}
+  else if(tb==='Templo'){const tw=TEMPLOS.find(x=>x.npc===n.n)||TEMPLOS[0],mine=(hero.temple||'ciudad')===tw.town;
+    h+='<div class="note">⛪ Tu alma está atada a: <b>'+HOUSE_TOWNS[hero.temple||'ciudad'].n+'</b>. Al morir despiertas en el templo de esa ciudad (con las mismas pérdidas de siempre).</div>'+(mine?'<div class="note">Ya estás atado a este templo.</div>':'<div class="row"><span class="nm">Atar mi alma a '+HOUSE_TOWNS[tw.town].n+'<span class="sub">Gratis. Puedes cambiarlo cuando quieras.</span></span><button class="sb go" data-a="tbind:'+tw.town+'">Atar</button></div>')}
   else if(tb==='Casa')h+=houseHTML();
   else if(tb==='Muebles')h+=CASA.shopHTML();
   else if(tb==='Estatuas')h+=CASA.hallHTML();
@@ -703,6 +708,7 @@ function npcAction(a){
   else if(k==='hrent')CASA.rent(p[1],+p[2]);
   else if(k==='dbuy')CASA.buy(p[1]);
   else if(k==='hstat')CASA.startTrain(p[1],'s');
+  else if(k==='tbind'){if(TEMPLE_SPAWN[p[1]]){hero.temple=p[1];toast('⛪ Tu alma quedó atada a '+HOUSE_TOWNS[p[1]].n,2200);try{saveGame()}catch(e){}}}
   else if(k==='ddep')DEPOT.dep(p[1],p[2]);
   else if(k==='dwd')DEPOT.wd(p[1],p[2]);
   else if(k==='ddepall')DEPOT.depAll();
