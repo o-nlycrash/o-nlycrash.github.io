@@ -742,9 +742,17 @@ function manimFrame(b,MA){const A=b.an;
   if(A&&A.k==='hit')return{r:0,c:2};
   if(b.mv)return{r:0,c:Math.floor((b.ph||0)*1.6)%6};
   return{r:0,c:Math.floor(T0*2.2+(b.bob||0))%6===0?1:0}}
-function drawMobAnim(b,m,MA,im,P,alp){
+const MANIMV={};
+/*MANIMV-START*/MANIMV.barbaverde={f:{cw:89,ch:140,k:1}};MANIMV.coloso_lava={b:{cw:103,ch:143,k:1},f:{cw:114,ch:155,k:1}};MANIMV.reina_ventisca={b:{cw:153,ch:135,k:1},f:{cw:85,ch:133,k:1}};/*MANIMV-END*/
+function drawMobAnim(b,m,MA,im,P,alp){const V=MANIMV[b.mob];
+  if(V){const A=b.an;let vd=null;
+    if(A&&A.k==='strike'){if(Math.abs(A.ay)*1.33>Math.abs(A.ax))vd=A.ay>0?'f':'b'}
+    else if(!(A&&A.k==='hit')&&b.mv&&b.vd)vd=b.vd;
+    if(vd&&V[vd]){const vi=manimImg(b.mob+'_'+vd);if(vi){drawMobAnim0(b,m,V[vd],vi,P,alp,1);return}}}
+  drawMobAnim0(b,m,MA,im,P,alp,0)}
+function drawMobAnim0(b,m,MA,im,P,alp,vert){
   const s=MA.k,w=MA.cw*s,h=MA.ch*s;
-  {const MV=MVIEW[b.mob];if(MV&&b.vd&&b.mv&&!b.tele&&!(b.an&&(b.an.k==='strike'||b.an.k==='hit'))){const vi=mvImg(b.mob,b.vd);if(vi){
+  {const MV=!vert&&MVIEW[b.mob];if(MV&&b.vd&&b.mv&&!b.tele&&!(b.an&&(b.an.k==='strike'||b.an.k==='hit'))){const vi=mvImg(b.mob,b.vd);if(vi){
     const hh=MV[0]*s,ww=vi.naturalWidth/2*(hh/(vi.naturalHeight/2))/1,bob=Math.abs(Math.sin(b.ph*Math.PI))*1.5,by=b.y+3*s-MV[1]*s-bob,sw=Math.sin(b.ph*Math.PI*2)*.035;
     shadowE(ctx,b.x+P.dx*.6,b.y+1,w*.36*(1-P.up*.01),w*.1,.28*(alp===undefined?1:alp));
     ctx.save();if(alp!==undefined)ctx.globalAlpha=alp;ctx.imageSmoothingEnabled=false;
@@ -755,7 +763,7 @@ function drawMobAnim(b,m,MA,im,P,alp){
     ctx.restore();return}}}
   if(b.dir==='e')b.fx=1;else if(b.dir==='w')b.fx=-1;else if(!b.fx)b.fx=hero.x>=b.x?1:-1;
   if(b.an&&b.an.k==='strike'&&Math.abs(b.an.ax)>.3)b.fx=b.an.ax>0?1:-1;
-  const fr=manimFrame(b,MA),sx=fr.c*MA.cw,sy=fr.r*MA.ch,flp=b.fx<0,bob=b.mv?Math.abs(Math.sin(b.ph*Math.PI))*1.5:0;
+  const fr=manimFrame(b,MA),sx=fr.c*MA.cw,sy=fr.r*MA.ch,flp=!vert&&b.fx<0,bob=b.mv?Math.abs(Math.sin(b.ph*Math.PI))*1.5:0;
   shadowE(ctx,b.x+P.dx*.6,b.y+1,w*.36*(1-P.up*.01),w*.1,.28*(alp===undefined?1:alp));
   ctx.save();if(alp!==undefined)ctx.globalAlpha=alp;ctx.imageSmoothingEnabled=false;
   ctx.translate(b.x+P.dx,b.y+P.dy-P.up);ctx.rotate(P.rot);ctx.scale(P.sx,P.sy);ctx.translate(-b.x,-b.y);
