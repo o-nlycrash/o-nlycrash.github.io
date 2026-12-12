@@ -52,7 +52,7 @@ const SLOT_ES={head:'casco',chest:'armadura',legs:'piernas',boots:'botas',weapon
 const gearSrc=(slot,t,race)=>{if(t<0)return '';const v=VIS(t);if(slot==='weapon'){const ty=wType(race||hero.race);if(ty!=='sword')return weaponArt(v,ty)}return (v===0&&(slot==='shield'||slot==='amulet'))?'':'img/gear/'+v+'_'+SLOT_ES[slot]+'.png'};
 const imgTag=(src,px,alt)=>'<img src="'+src+'" width="'+px+'" height="'+px+'" alt="'+(alt||'')+'" style="vertical-align:middle;object-fit:contain">';
 const MOB_ART={lobo_nieve:'lobo',rata_gigante:'rata',trasgo:'goblin',arana_bosque:'arana',esqueleto:'esqueleto',golem_hielo:'golem',golem_cristal:'golem',yeti:'troll',troll:'troll',elemental_lava:'elemental',gargola:'demonio',diablillo:'demonio',carcelero:'orco',titan_cristal:'golem',rey_hielo:'troll',rey_lich:'caballero',cultista:'caballero'};
-const NPC_ART={'Mirela · Alquimista':'pociones','Tesorero Aldric':'banquero','Brokk · Herrero':'herrero','Garrus · Guardia':'guardia','Gruk · Guardia':'guardia','Lyra · Guardiana':'pociones','Khet · Mercader':'mercader','Maestro Kael · Entrenador':'guardia','Teo · Pescador':'mercader','Brisa · Inmobiliaria':'banquero'};
+const NPC_ART={'Mirela · Alquimista':'pociones','Tesorero Aldric':'banquero','Tesorera Wyn':'banquero','Tesorero Amun':'banquero','Brokk · Herrero':'herrero','Garrus · Guardia':'guardia','Gruk · Guardia':'guardia','Lyra · Guardiana':'pociones','Khet · Mercader':'mercader','Maestro Kael · Entrenador':'guardia','Teo · Pescador':'mercader','Brisa · Inmobiliaria':'banquero'};
 const icH=(id,px)=>{const it=ITEM(id);if(!it)return '';return (MATS[id]||POTS[id])?imgTag('img/'+(MATS[id]?'mats':'pots')+'/'+((POTS[id]&&POTS[id].img)||id)+'.png',px||22,it.n):it.ic};
 const gIc=(id,px)=>{const g=gearOpt(id),src=gearSrc(g.slot,g.o.t);return src?'<span data-pv="'+id+'" style="cursor:pointer" title="Toca para ver cómo se ve en tu personaje">'+imgTag(src,px||26,g.o.n)+'</span> ':''};
 /* vista previa viva: tu personaje con la pieza (hoy solo el arma se dibuja en el cuerpo) */
@@ -266,7 +266,9 @@ const NPC_INFO={
  'Brisa · Inmobiliaria':{role:'house',say:'¿Cansado de cargar con todo? Alquila una casa en la ciudad y guarda tus cosas a salvo en su baúl.'},
  'Ruth · Inmobiliaria':{role:'house',say:'Casas con jardín en la Aldea Escarcha: baratas, tranquilas y con baúl propio.'},
  'Zaid · Inmobiliario':{role:'house',say:'Casas frescas en el Oasis de Khet, a buen precio. Con baúl para tus tesoros.'},
- 'Tesorero Aldric':{role:'bank',say:'El oro en mi banco está a salvo: si mueres, solo pierdes el que llevas encima.'},
+ 'Tesorero Aldric':{role:'bank',say:'El oro en mi banco está a salvo: si mueres, solo pierdes el que llevas encima. Y en el depot guardo tus materiales.'},
+ 'Tesorera Wyn':{role:'bank',say:'Banco y depot de la Aldea Escarcha. Tu oro es el mismo en todas las ciudades; el depot, no.'},
+ 'Tesorero Amun':{role:'bank',say:'Banco y depot del Oasis. Guarda aquí lo que no quieras perder en el desierto.'},
  'Brokk · Herrero':{role:'smith',say:'Reparo, forjo y vendo. Tu equipo se desgasta con cada golpe; no lo descuides.'},
  'Lirael · Taberna':{role:'quest',say:'¿Una bebida? Primero el trabajo. Los clientes están nerviosos. Y entre nosotros… dicen que un viejo en lo profundo del Bosque Antiguo, al oeste, cría lobos blancos.'},
  'Garrus · Guardia':{role:'quest',say:'Dentro de la ciudad nadie puede atacarte, y tú tampoco a nadie. Fuera, cada quien se cuida.'},
@@ -536,7 +538,7 @@ function questMark(npcName){let mark='';QUESTS.forEach(q=>{if(q.g!==npcName)retu
 
 /* ---------- guardar / cargar ---------- */
 let _saveT=0;
-function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,rf:hero.ref||{},q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0,at:LV?{l:LV.id,x:Math.round(hero.x),y:Math.round(hero.y)}:null,mounts:hero.mounts,comps:hero.comps||[],comp:hero.comp||null,compZ:hero.compZ||{},gv:2,imp:hero.imp||null,tr:hero.train||{},hs:hero.house||null,fs:hero.fish||null,cos:hero.cos||null,pass:hero.pass||null,fnd:hero.fundador?1:0,bnf:hero.benefactor?1:0,vc:hero.valorCompras||0,bar:hero.bar,tut:hero.tut,mnt:hero.mount||null,ghost:(hero.combatT>0&&T0-hero.lastHit<10&&!window.__exited)?{hp:hero.hp/hero.mhp}:null}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,own:[...hero.own],eq:hero.eq,dur:hero.dur,rf:hero.ref||{},q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0,at:LV?{l:LV.id,x:Math.round(hero.x),y:Math.round(hero.y)}:null,mounts:hero.mounts,comps:hero.comps||[],comp:hero.comp||null,compZ:hero.compZ||{},gv:2,imp:hero.imp||null,tr:hero.train||{},hs:hero.house||null,dp:hero.depot||null,fs:hero.fish||null,cos:hero.cos||null,pass:hero.pass||null,fnd:hero.fundador?1:0,bnf:hero.benefactor?1:0,vc:hero.valorCompras||0,bar:hero.bar,tut:hero.tut,mnt:hero.mount||null,ghost:(hero.combatT>0&&T0-hero.lastHit<10&&!window.__exited)?{hp:hero.hp/hero.mhp}:null}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
 /* migracion v2: el equipo pasa de 4 a 10 sets (viejos: 0 novato, 1 hierro, 2 vacio, 3 dragon -> nuevos 0, 3, 5, 7) */
 function migGear(s){const T={0:0,1:3,2:5,3:7},wr=sl=>sl==='weapon'||sl==='ring';
  const mi=(sl,i)=>{i=+i;if(i<=0)return i;const o=wr(sl)?i-1:i,n=T[o];return n===undefined?i:(wr(sl)?n+1:n)};
@@ -550,7 +552,7 @@ function loadGame(){
   try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return false;if(!s.gv)migGear(s);
     hero.lv=Math.max(1,Math.min(MAXLV,s.lv|0||1));hero.xp=+s.xp||0;hero.gold=+s.gold||0;hero.bank=+s.bank||0;hero.items=s.items||{};hero.own=new Set((s.own||[]).concat(['weapon:1','ring:1']));
     Object.assign(hero.eq,s.eq||{});Object.assign(hero.dur,s.dur||{});hero.q=s.q||{};hero.fogStr=s.fog||{};hero.stam=Math.min(STAM_MAX,(s.stam==null?STAM_MAX:s.stam)+Math.max(0,(Date.now()-(s.savedAt||Date.now()))/3.6e6));hero.deaths=s.deaths|0;hero.soul=s.soul|0;hero.clock=+s.clock||0;hero.skull=s.skull||null;hero.skullUntil=+s.skullUntil||0;hero.unjust=s.unjust||[];hero.bags=s.bags||[];
-    if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;if(s.name)hero.name=s.name;if(s.look)hero.look=Object.assign(defLook(),s.look);hero.linked=s.linked||0;hero.imp=s.imp||null;hero.ref=(s.rf&&typeof s.rf==='object')?s.rf:{};hero.cos=s.cos||null;hero.train=(s.tr&&typeof s.tr==='object')?s.tr:{};hero.house=(s.hs&&typeof s.hs==='object')?s.hs:null;hero.fish=(s.fs&&typeof s.fs==='object')?s.fs:null;hero.pass=s.pass||null;hero.fundador=s.fnd?1:0;hero.benefactor=s.bnf?1:0;hero.valorCompras=s.vc||0;hero.mounts=Array.isArray(s.mounts)?s.mounts.filter(m=>MOUNTS[m]):[];hero.comps=Array.isArray(s.comps)?s.comps.filter(c=>typeof c==='string'):[];hero.comp=hero.comps.includes(s.comp)?s.comp:null;hero.compZ=(s.compZ&&typeof s.compZ==='object')?s.compZ:{};if(Array.isArray(s.bar))hero.bar=s.bar;else hero._oldSave=1;hero.tut=s.tut!==undefined?s.tut:((s.lv||1)>1||Object.keys(s.q||{}).length?99:0);hero.mount=null;if(s.at&&s.at.l)hero._resume=s.at;if(s.ghost)hero._ghost=s.ghost;recalcStats(true);return true}catch(e){return false}}
+    if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;if(s.name)hero.name=s.name;if(s.look)hero.look=Object.assign(defLook(),s.look);hero.linked=s.linked||0;hero.imp=s.imp||null;hero.ref=(s.rf&&typeof s.rf==='object')?s.rf:{};hero.cos=s.cos||null;hero.train=(s.tr&&typeof s.tr==='object')?s.tr:{};hero.house=(s.hs&&typeof s.hs==='object')?s.hs:null;hero.depot=(s.dp&&typeof s.dp==='object')?s.dp:null;hero.fish=(s.fs&&typeof s.fs==='object')?s.fs:null;hero.pass=s.pass||null;hero.fundador=s.fnd?1:0;hero.benefactor=s.bnf?1:0;hero.valorCompras=s.vc||0;hero.mounts=Array.isArray(s.mounts)?s.mounts.filter(m=>MOUNTS[m]):[];hero.comps=Array.isArray(s.comps)?s.comps.filter(c=>typeof c==='string'):[];hero.comp=hero.comps.includes(s.comp)?s.comp:null;hero.compZ=(s.compZ&&typeof s.compZ==='object')?s.compZ:{};if(Array.isArray(s.bar))hero.bar=s.bar;else hero._oldSave=1;hero.tut=s.tut!==undefined?s.tut:((s.lv||1)>1||Object.keys(s.q||{}).length?99:0);hero.mount=null;if(s.at&&s.at.l)hero._resume=s.at;if(s.ghost)hero._ghost=s.ghost;recalcStats(true);return true}catch(e){return false}}
 
 /* ---------- dibujo del botín y las bolsas ---------- */
 const PK_COL={gold:'255,217,138',mat:'160,210,255',pot:'255,140,160',gear:'200,150,255'};
@@ -635,7 +637,7 @@ function questsOf(npcName){
     return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b><span class="sub" style="opacity:.85">'+q.say+'</span><span class="sub">Premio: '+rewardText(q.r)+'</span></span><button class="sb go" data-a="qacc:'+q.id+'">Aceptar</button></div>'}).join('')}
 
 let npcUI=null;
-const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Misiones'],quest:['Misiones'],trainer:['Entrenar','Estatuas','Misiones'],fish:['Pescar','Vender pescado'],house:['Casa','Muebles'],ferry:['Viajes']};
+const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Depot','Misiones'],quest:['Misiones'],trainer:['Entrenar','Estatuas','Misiones'],fish:['Pescar','Vender pescado'],house:['Casa','Muebles'],ferry:['Viajes']};
 function nearestNpc(r){let best=null,bd=r;if(!LV)return null;LV.npcs.forEach(n=>{const d=Math.hypot(n.x-hero.x,n.y-hero.y);if(d<bd){bd=d;best=n}});return best}
 function openNpc(n){
   const info=NPC_INFO[n.n];
@@ -660,6 +662,7 @@ function renderNpc(){
   else if(tb==='Casa')h+=houseHTML();
   else if(tb==='Muebles')h+=CASA.shopHTML();
   else if(tb==='Estatuas')h+=CASA.hallHTML();
+  else if(tb==='Depot')h+=DEPOT.html();
   else if(tb==='Pescar')h+=fishHTML();
   else if(tb==='Vender pescado'){const ks=Object.keys(FISH).map(fishKey).filter(k=>itemCount(k)>0),tot=ks.reduce((a,k)=>a+itemCount(k)*itemSell(k),0);
     h+=ks.length?'<div style="text-align:right;margin-bottom:4px"><button class="sb go" data-a="sellfish">Vender todo el pescado (+'+money(tot)+' <i class="cn"></i>)</button></div>'+ks.map(k=>'<div class="row"><span style="font-size:16px">'+MATS[k].ic+'</span><span class="nm">'+MATS[k].n+' ×'+itemCount(k)+'<span class="sub">'+itemSell(k)+' <i class="cn"></i> c/u</span></span><button class="sb" data-a="sell:'+k+':1">×1</button></div>').join(''):'<div class="note">No llevas pescado. ¡Lanza la caña!</div>'}
@@ -699,6 +702,9 @@ function npcAction(a){
   else if(k==='hrent')CASA.rent(p[1],+p[2]);
   else if(k==='dbuy')CASA.buy(p[1]);
   else if(k==='hstat')CASA.startTrain(p[1],'s');
+  else if(k==='ddep')DEPOT.dep(p[1],p[2]);
+  else if(k==='dwd')DEPOT.wd(p[1],p[2]);
+  else if(k==='ddepall')DEPOT.depAll();
   else if(k==='hclaim')CASA.claim();
   else if(k==='hdep'||k==='hwd'){const hs=hero.house;if(hs&&houseOn()&&stashIds().includes(p[1])){hs.stash=hs.stash||{};const tot=Object.values(hs.stash).reduce((a,b)=>a+b,0);
     if(k==='hdep'){const n=Math.min(p[2]==='all'?itemCount(p[1]):1,itemCount(p[1]),HOUSE.cap-tot);if(n>0){addItem(p[1],-n);hs.stash[p[1]]=(hs.stash[p[1]]||0)+n}else if(tot>=HOUSE.cap)toast('El baúl está lleno',1500)}

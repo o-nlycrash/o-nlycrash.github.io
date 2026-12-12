@@ -131,6 +131,13 @@ function buildHall(L){
   L.npcs.push({lvl:'sur',k:'dwarf_m',n:'Maestro Kael · Entrenador',set:1,sc:1.05,x:(tx+1+4.5)*TS,y:(ty+1+4)*TS,home:[(tx+1+4.5)*TS,(ty+1+4)*TS],inside:b});
   for(let y=ty+h;y<=ty+9;y++)L.set(tx+door,y,T.COBBLE);for(let x=79;x<=96;x++)if(L.get(x,ty+9)!==T.WATER)L.set(x,ty+9,T.COBBLE);
   [86,92].forEach(x=>{const lx=x*TS,ly=(ty+9.9)*TS;L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.5)})}
+function buildDepots(L){
+  [[40,52,'Tesorera Wyn',[[44,61,44,64],[39,64,44,64]]],[164,55,'Tesorero Amun',[[168,64,168,65],[160,65,168,65],[160,65,160,67]]]].forEach(d=>{
+    L.objs.slice().forEach(o=>{if((o.k==='tree'||o.k==='rock'||o.k==='deadtree'||o.k==='bush'||o.k==='crystal')&&o.x>(d[0]-2)*TS&&o.x<(d[0]+11)*TS&&o.y>(d[1]-2)*TS&&o.y<(d[1]+12)*TS)removeObj(L,o)});
+    placeB(L,'banco',d[0],d[1],9,9,4,{door2:1,npcName:d[2]});
+    d[3].forEach(r=>{for(let y=r[1];y<=r[3];y++)for(let x=r[0];x<=r[2];x++)if(L.get(x,y)!==T.WATER&&L.get(x,y)!==T.WALL)L.set(x,y,T.COBBLE)});
+    const lx=(d[0]+4.5)*TS,ly=(d[1]+10.2)*TS;L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.5)});
+  L.noSpawn=(L.noSpawn||[]).concat([[36,52,50,66],[160,173,52,67]].map(r=>[r[0]*TS,r[1]*TS,r[2]*TS,r[3]*TS]))}
 function buildLots(L){
   const STY=['casa_a','casa_b','casa_c','casa_d'],rows={};let n=0;
   HOUSE_LOTS.filter(l=>l.n).forEach(l=>{
@@ -539,7 +546,7 @@ function genSurface(){
     'Montaña del Vigía':[18,28],'Cordillera del Norte':[18,28],'Cordillera Este':[20,30],'Glaciar Eterno':[22,32],'Desierto Dorado':[25,35],'Tierras Quemadas':[30,40],'Cordillera Ígnea':[35,46]};
    L.zones.forEach(z=>{const lv=ZL[z.n];if(!lv)return;const A=(z.x1-z.x0)*(z.y1-z.y0);const PR=L.zones.find(q=>q.n==='Pradera Nevada'),x0=z.n==='Tierras Quemadas'?PR.x1+2:z.x0+1; /* así no invade la Pradera Nevada (zona de novatos) */
      SP(Math.max(3,Math.min(18,Math.round((A*(z.x1-x0)/(z.x1-z.x0))/(lv[1]<=6?60:95)))),x0,z.y0+1,z.x1-1,z.y1-1,lv[0],lv[1])})}
-  buildLots(L);buildHall(L);
+  buildLots(L);buildHall(L);buildDepots(L);
   L.npcs.push({lvl:'sur',k:'human_f',n:'Ruth · Inmobiliaria',set:1,sc:1,x:28*TS,y:76.5*TS,home:[28*TS,76.5*TS]});
   L.npcs.push({lvl:'sur',k:'human_m',n:'Zaid · Inmobiliario',set:1,sc:1,x:156*TS,y:68.5*TS,home:[156*TS,68.5*TS]});
   L.amb={day:true};
