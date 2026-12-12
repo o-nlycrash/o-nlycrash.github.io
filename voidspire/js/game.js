@@ -12,12 +12,12 @@ const IS_TOUCH=IS_TOUCH0;if(IS_TOUCH)LMS=.34;
 
 /* ---------- datos ---------- */
 const RACES=[
- {id:'human',n:'Humano',sc:1.0,role:'Paladín',st:{hp:1,atk:1,def:1,mp:1,spd:1},bonus:'Paladín equilibrado: sin puntos débiles y +5% de experiencia.'},
- {id:'elf',n:'Elfo',sc:1.04,role:'Arquero',st:{hp:.9,atk:1.1,def:.85,mp:1.1,spd:1.05},bonus:'Arquero a distancia: más daño y velocidad, menos vida.'},
+ {id:'human',n:'Humano',sc:1.0,role:'Paladín',st:{hp:1,atk:1.06,def:1,mp:1,spd:1},bonus:'Paladín equilibrado: sin puntos débiles y +5% de experiencia.'},
+ {id:'elf',n:'Elfo',sc:1.04,role:'Arquero',st:{hp:.9,atk:1.18,def:.85,mp:1.1,spd:1.05},bonus:'Arquero a distancia: más daño y velocidad, menos vida.'},
  {id:'darkelf',n:'Elfo oscuro',sc:1.0,role:'Asesino',st:{hp:.85,atk:1.25,def:.8,mp:1,spd:1.12},bonus:'Asesino: el mayor daño y velocidad, pero frágil.'},
  {id:'dwarf',n:'Enano',sc:0.8,role:'Tanque',st:{hp:1.2,atk:.95,def:1.3,mp:.8,spd:.88},bonus:'Tanque: mucha vida y defensa, lento y poco maná.'},
  {id:'beast',n:'Bestia',sc:1.0,role:'Cazador veloz',st:{hp:1.05,atk:1.1,def:.95,mp:.85,spd:1.1},bonus:'Cazador veloz: rápido y ágil, buen daño cuerpo a cuerpo.'},
- {id:'orc',n:'Orco',sc:1.1,nuevo:1,role:'Berserker',st:{hp:1.3,atk:1.2,def:1,mp:.7,spd:.95},bonus:'Berserker: la mayor vida y mucho daño, casi sin maná.'},
+ {id:'orc',n:'Orco',sc:1.1,nuevo:1,role:'Berserker',st:{hp:1.2,atk:1.12,def:1,mp:.7,spd:.95},bonus:'Berserker: mucha vida y mucho daño, casi sin maná.'},
  {id:'undead',n:'No muerto',sc:1.0,nuevo:1,role:'Nigromante',st:{hp:1,atk:.9,def:1,mp:1.3,spd:.95},bonus:'Nigromante: mucho maná, roba vida y envenena; regenera de noche.'},
  {id:'demon',n:'Demonio',sc:1.04,nuevo:1,role:'Mago de fuego',st:{hp:.85,atk:1.15,def:.85,mp:1.4,spd:1},bonus:'Mago de fuego: el mayor maná y daño en área, poca defensa.'}
 ];

@@ -104,7 +104,7 @@ const PACKS = {
   nm_arcoiris: { coins: 0, cents: 599, name: "Nombre Arcoíris", item: "nm_arcoiris" },
   nm_galaxia: { coins: 0, cents: 699, name: "Nombre Galaxia", item: "nm_galaxia" },
   nm_corona: { coins: 0, cents: 999, name: "Nombre de Realeza", item: "nm_corona" },
-  // ===== Ciudad OnlyCrash 2 (juego nuevo, /juego/): solo cosméticos (auras, estelas, diseños de nombre y packs). n2 = se guarda en tienda2/{uid}, no necesita el perfil del juego viejo =====
+  // ===== Ciudad OnlyCrash 2 (juego nuevo, /voidspire/): solo cosméticos (auras, estelas, diseños de nombre y packs). n2 = se guarda en tienda2/{uid}, no necesita el perfil del juego viejo =====
   n_pase: { coins: 0, cents: 999, name: "Pase Premium de temporada 1 (Ciudad OnlyCrash 2)", item: "n_pase", n2: true },
   n_aura_hielo: { coins: 0, cents: 299, name: "Aura de hielo (Ciudad OnlyCrash 2)", item: "n_aura_hielo", n2: true },
   n_aura_brasa: { coins: 0, cents: 299, name: "Aura de brasas (Ciudad OnlyCrash 2)", item: "n_aura_brasa", n2: true },
@@ -207,8 +207,8 @@ exports.crearPago = onCall(opts, async (req) => {
     client_reference_id: uid,
     metadata: { uid, nick, pack: packId },
     payment_intent_data: { metadata: { uid, nick, pack: packId } },
-    success_url: SITE + (pack.n2 ? "juego/" : "") + "?pago=ok",
-    cancel_url: SITE + (pack.n2 ? "juego/" : "") + "?pago=cancelado",
+    success_url: SITE + (pack.n2 ? "voidspire/" : "") + "?pago=ok",
+    cancel_url: SITE + (pack.n2 ? "voidspire/" : "") + "?pago=cancelado",
     expires_at: Math.floor(Date.now() / 1000) + 3600, // la página de pago dura 1 hora
   });
 
