@@ -171,8 +171,8 @@ function buildSalas(L){
   L.noSpawn=(L.noSpawn||[]).concat(SALAS.map(s=>[(s.tx-2)*TS,(s.tx+s.w+2)*TS,(s.ty-2)*TS,(s.ty+s.h+5)*TS]))}
 /* ---------- Murallas redondeadas: cada ciudad queda dentro de su muro, con puertas y torres ---------- */
 const TOWN_WALLS=[
- {town:'ciudad',n:'Ciudad de OnlyCrash',x0:59,y0:33,x1:101,y1:91,r:[12,12,12,12],gates:[['w',62,64],['e',52,54],['s',79,81],['n',78,80]]},
- {town:'escarcha',n:'Aldea Escarcha',x0:7,y0:49,x1:58,y1:98,r:[16,7,16,14],gates:[['e',62,64],['n',32,34],['s',26,28]]},
+ {town:'ciudad',n:'Ciudad de OnlyCrash',avenues:[[78,81]],x0:59,y0:33,x1:101,y1:91,r:[12,12,12,12],gates:[['w',62,64],['e',52,54],['s',79,81],['n',78,80]]},
+ {town:'escarcha',n:'Aldea Escarcha',avenues:[[27,29]],x0:7,y0:49,x1:58,y1:98,r:[16,7,16,14],gates:[['e',62,64],['n',32,34],['s',26,28]]},
  {town:'khet',n:'Oasis de Khet',x0:137,y0:51,x1:176,y1:99,r:[9,5,9,9],gates:[['w',60,62],['s',164,166],['n',150,152]]}];
 function buildWalls(L,Z){
   TOWN_WALLS.forEach(w=>{
@@ -196,6 +196,20 @@ function buildWalls(L,Z){
         if(L.winfo.has(y*L.w+x)||L.get(x,y)===T.WATER&&d>0)continue;L.set(x,y,T.COBBLE)}
       const m=Math.round((a+b)/2),lx=side==='w'||side==='e'?(side==='w'?w.x0-1.2:w.x1+2.2)*TS:(a-.8)*TS,ly=side==='w'||side==='e'?(a-.8)*TS:(side==='n'?w.y0-1.2:w.y1+2.2)*TS;
       [0,1].forEach(i=>{const px=side==='w'||side==='e'?lx:(a-.8+i*(b-a+2.6))*TS,py=side==='w'||side==='e'?(a-.8+i*(b-a+2.6))*TS:ly;L.add({k:'lamp',x:px,y:py,hw:30,up:100});L.light(px,py-74,150,[255,200,110],.5)})});
+    // ---- orden: sin letreros de zona dentro, suelo limpio, avenidas y calles empedradas ----
+    L.objs.slice().forEach(o=>{if(o.k==='sign'&&o.x>w.x0*TS&&o.x<(w.x1+1)*TS&&o.y>w.y0*TS&&o.y<(w.y1+1)*TS)removeObj(L,o)});
+    const GR=new Set([T.SNOW,T.TUNDRA,T.SAND,T.DIRT,T.ASH,T.GRAVEL,T.SWAMP,T.GRASS,T.ICE]),base=w.town==='ciudad'?T.SNOW:w.town==='escarcha'?T.TUNDRA:T.SAND;
+    const free=(x,y)=>inside(x,y)&&!L.winfo.has(y*L.w+x)&&GR.has(L.get(x,y));
+    for(let y=w.y0+1;y<w.y1;y++)for(let x=w.x0+1;x<w.x1;x++)if(free(x,y)&&L.get(x,y)!==base&&L.get(x,y)!==T.DIRT)L.set(x,y,base);
+    const pv=(x,y)=>{if(free(x,y)||(inside(x,y)&&L.get(x,y)===T.DIRT&&!L.winfo.has(y*L.w+x)))L.set(x,y,T.COBBLE)};
+    (w.avenues||[]).forEach(a=>{for(let y=w.y0+1;y<w.y1;y++)for(let x=a[0];x<=a[1];x++)pv(x,y)});
+    const rowsY=new Set();L.buildings.forEach(b=>{if(b.tx>=w.x0&&b.tx<=w.x1&&b.ty>=w.y0&&b.ty<=w.y1&&b.id!=='sala'&&b.id!=='templo')rowsY.add(b.ty+b.h)});
+    rowsY.forEach(y=>{for(let x=w.x0+1;x<w.x1;x++)pv(x,y)});
+    // entradas de mazmorra dentro del muro: el parche de piedra pasa a calle
+    for(let y=w.y0;y<=w.y1;y++)for(let x=w.x0;x<=w.x1;x++)if(inside(x,y)&&L.get(x,y)===T.STAIRS)for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const px=x+dx,py=y+dy,t=L.get(px,py);
+      if(dx*dx+dy*dy<=11&&(t===T.BRICK||t===T.GRAVEL||t===T.ROCK||t===T.CAVE)&&!L.winfo.has(py*L.w+px)&&!L.buildings.some(b=>px>=b.tx&&px<b.tx+b.w&&py>=b.ty&&py<b.ty+b.h))L.set(px,py,T.COBBLE)}
+    // farolas a lo largo de las avenidas
+    (w.avenues||[]).forEach(a=>{for(let y=w.y0+6;y<w.y1-4;y+=9){[a[0]-1,a[1]+1].forEach(x=>{if(inside(x,y)&&!L.winfo.has(y*L.w+x)&&L.get(x,y)!==T.WALL){const lx=(x+.5)*TS,ly=(y+.5)*TS;L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.45)}})}});
     L.noSpawn=(L.noSpawn||[]).concat([[(w.x0-1)*TS,(w.x1+3)*TS,(w.y0-1)*TS,(w.y1+3)*TS]]);
     L.zones.unshift({n:w.n,x0:w.x0,y0:w.y0,x1:w.x1+1,y1:w.y1+1,pvp:'safe',lv:'Zona segura',ic:'🛡'})});
 }
