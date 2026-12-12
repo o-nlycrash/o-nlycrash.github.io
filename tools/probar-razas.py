@@ -1,6 +1,6 @@
 # Bot de balance de razas (arena fija: trolls y arañas del mismo nivel, sin ruido de zona).
-# Uso: python3 tools/probar-razas.py 10,30 120 3   (niveles, segundos de juego, repeticiones)
-# Limitaciones: usa el auto-ataque cuerpo a cuerpo del juego (el elfo no hace kiting) y a veces falla con darkelf/demonio al morir. Sirve para ver tendencias.
+# Uso: python3 tools/probar-razas.py 10,30 120 3 [razas]   (niveles, segundos de juego, repeticiones)
+# Usa reloj virtual para los temporizadores del arco/báculo y sigue al personaje tras morir. Limitación: no hace kiting.
 import json,subprocess,time,sys
 from playwright.sync_api import sync_playwright
 RACES=['human','elf','darkelf','dwarf','beast','orc','undead','demon']
@@ -11,7 +11,7 @@ ONLY=sys.argv[4].split(',') if len(sys.argv)>4 else RACES
 JS=r"""
 ([race,L,secs,seed])=>{
  let s=seed;Math.random=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296};
- window.__simPause=true;const D=__dbg,hero=D.hero;
+ window.__simPause=true;const __q=[];let __vt=0;const __ost=window.setTimeout.bind(window);window.setTimeout=(f,ms,...a)=>{if(typeof f!=='function'||(ms||0)>2000)return __ost(f,ms,...a);__q.push([__vt+(ms||0)/1000,f,a]);return 0};const D=__dbg,hero=D.hero;
  hero.race=race;hero.g='m';hero.lv=L;hero.xp=0;
  let k=0;SETS.forEach((st,i)=>{if(st.req<=L)k=i});
  hero.eq=newEq();if(k>=1)applyPreset(hero.eq,k);else hero.eq.weapon=1;
@@ -33,16 +33,16 @@ JS=r"""
  D.goTo("sur",cx,cy,true);
  const steps=Math.round(secs/0.05);let t=0;
  for(let i=0;i<steps;i++){
-   if(hero.hp<hero.mhp*.45&&hero.hp>0){hero.hp=hero.mhp;pots++}
+   if(hero.hp<hero.mhp*.55&&hero.hp>0){hero.hp=hero.mhp;pots++}
    if(hero.hp<=0){hero.hp=hero.mhp;pots+=3}
    if(hero.mp<hero.mmp*.15){hero.mp=hero.mmp*.6;}
-   if(D.LV.id!=='sur'||hero.deaths>deaths){deaths=hero.deaths;D.goTo('sur',cx,cy,true);hero.hp=hero.mhp;hero.mp=hero.mmp;hero.bags=[]}
+   if(D.LV.id!=='sur'||hero.deaths>deaths){deaths=hero.deaths;try{fadeCb=null;fade=0;fadeDir=0}catch(e){}hero.stun=0;hero.lockT=0;hero.inv=0;hero.dodgeT=0;try{cap=null}catch(e){}D.goTo('sur',cx,cy,true);hero.hp=hero.mhp;hero.mp=hero.mmp;hero.bags=[];hero.target=null}
    fill();let tg=hero.target&&D.wild.includes(hero.target)&&hero.target.hp>0?hero.target:pick();
    hero.target=tg;
    if(tg){const d=Math.hypot(tg.x-hero.x,tg.y-hero.y);
      if(d<420){for(const x of sk){if((hero.cds[x.id]||0)<=0&&hero.mp>=x.mp){const m0=hero.mp;D.useSkill(x);if(hero.mp<m0)skillUses++}}}}
    const hp0=hero.hp;
-   D.update(0.05);t+=0.05;
+   D.update(0.05);t+=0.05;__vt+=0.05;for(let j=__q.length-1;j>=0;j--){if(__q[j][0]<=__vt){const [,f,a]=__q.splice(j,1)[0];try{f(...a)}catch(e){}}}
    if(hero.hp<hp0)dmgTaken+=hp0-hero.hp;
  }
  return {race,L,secs,deaths,kills,xp:Math.round(xpGain),dmgTaken:Math.round(dmgTaken),pots,tele,skillUses,atk:hero.atk,def:hero.def,mhp:hero.mhp,mmp:hero.mmp,set:k,nsk:sk.length};
