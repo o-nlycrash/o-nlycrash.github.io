@@ -364,7 +364,7 @@ function lightAttack(){if(hero.mount)hero.mount=null;if(hero.cdA>0||hero.stun>0|
 function heavyAttack(){if(hero.mount)hero.mount=null;if(hero.cdA>0||hero.stun>0||hero.st<25||cap)return false;const W=wMod(),t=pickTarget(200*Math.min(1.6,W.r));hero.st-=25;hero.cdA=.9*W.cd;hero.swing=.35;
   if(W.rg){const ty=wType(hero.race),bow=ty==='bow',HRG=atkReach(true),tt=pickTarget(HRG),a=tt?Math.atan2(tt.y-hero.y,tt.x-hero.x):faceAngle(),col=bow?'#e8dcb0':'#b48aff';if(tt){turnTo(tt.x,tt.y);hero.target=tt}
     ANIM.play(bow?'bowshot':'staffcast',{ang:a,d:.6,c:col});
-    if(bow)VFX.bowdraw(hero.x,hero.y,a,.28);else VFX.castorb(hero.x,hero.y,a,.28,col);
+    if(!bow)VFX.castorb(hero.x,hero.y,a,.28,col);
     setTimeout(()=>{if(hero.hp<=0)return;const x0=hero.x+Math.cos(a)*24,y0=hero.y+Math.sin(a)*24;
       if(bow){for(let k=-2;k<=2;k++){const aa=a+k*.16;VFX.proj(x0,y0-30,hero.x+Math.cos(aa)*HRG,hero.y+Math.sin(aa)*HRG-30,col,{arrow:true,w:1.3})}
         foes().forEach(b=>{const d=Math.hypot(b.x-hero.x,b.y-hero.y);if(d<HRG){let da=Math.atan2(b.y-hero.y,b.x-hero.x)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<.45)hit(b,2*W.d,200)}})}
