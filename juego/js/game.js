@@ -676,8 +676,9 @@ const EMPTYEQ={head:0,chest:0,legs:0,boots:0,weapon:0,shield:0,ring:0,amulet:0};
 function npcLook(n){if(n._lk)return n._lk;if(n.look)return n._lk=Object.assign(defLook(),n.look);
   const nm=String(n.n||'').split(' · ')[0],mix=(m)=>{let h=2166136261>>>0;for(let i=0;i<nm.length;i++){h^=nm.charCodeAt(i);h=Math.imul(h,16777619)>>>0}h^=m;h=Math.imul(h^(h>>>15),2246822519)>>>0;h=Math.imul(h^(h>>>13),3266489917)>>>0;return (h^(h>>>16))>>>0};
   const key=n.k,human=/^(human|elf|darkelf|dwarf)_/.test(key),C=LOOK_COLS.length;
-  const top=mix(3)%C;let legs=mix(5)%C;if(legs===top)legs=(legs+4)%C;
-  return n._lk=Object.assign(defLook(),{skin:human?[0,1,2,3,4][mix(1)%5]:0,hair:LOOK_HAIR[key]?mix(2)%6:-1,top,legs,boots:mix(7)%3===0?-1:mix(7)%C})}
+  const TOPS=[1,5,1,5,0],LEGS=[0,1,0],top=TOPS[mix(3)%TOPS.length];let legs=LEGS[mix(5)%LEGS.length];if(legs===top)legs=legs===0?1:0;
+  /* NPC: ropa apagada (marrones/grises) para que los colores de los jugadores resalten */
+  return n._lk=Object.assign(defLook(),{skin:human?[0,1,2,3,4][mix(1)%5]:0,hair:LOOK_HAIR[key]?mix(2)%6:-1,top,legs,boots:mix(7)%2===0?-1:0})}
 function drawChar(key,setI,dir,phase,x,y,sc,mv,alpha){
   const stepF=mv?(Math.floor(phase)%2):0,bob=mv?Math.abs(Math.sin(phase*Math.PI))*3:Math.sin(performance.now()/500+x)*.8,base=FR[dir]+stepF;
   shadowE(ctx,x,y+1,26*sc*.56*1.3,8*sc*.56*1.2,.28);
