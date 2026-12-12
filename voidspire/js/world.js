@@ -121,6 +121,16 @@ const HOUSE_LOTS=[
  {id:'k1',town:'khet',tx:146,ty:60,w:6,h:6},
  {id:'k2',town:'khet',tx:139,ty:67,w:5,h:4,n:1},{id:'k3',town:'khet',tx:164,ty:67,w:7,h:5,n:1},{id:'k4',town:'khet',tx:139,ty:75,w:5,h:5,n:1},{id:'k5',town:'khet',tx:146,ty:75,w:6,h:5,n:1},{id:'k6',town:'khet',tx:154,ty:75,w:8,h:6,n:1},{id:'k7',town:'khet',tx:139,ty:83,w:6,h:6,n:1},{id:'k8',town:'khet',tx:147,ty:83,w:5,h:4,n:1},{id:'k9',town:'khet',tx:147,ty:91,w:7,h:6,n:1},{id:'k10',town:'khet',tx:156,ty:91,w:6,h:5,n:1}];
 function removeObj(L,o){const i=L.objs.indexOf(o);if(i>=0)L.objs.splice(i,1);L.buckets.forEach(a=>{const j=a.indexOf(o);if(j>=0)a.splice(j,1)})}
+function buildHall(L){
+  const tx=83,ty=77,w=12,h=8,door=6;
+  L.objs.slice().forEach(o=>{if((o.k==='tree'||o.k==='rock'||o.k==='deadtree'||o.k==='bush'||o.k==='crystal')&&o.x>(tx-2)*TS&&o.x<(tx+w+2)*TS&&o.y>(ty-2)*TS&&o.y<(ty+h+4)*TS)removeObj(L,o)});
+  const b=buildHouse(L,tx,ty,w,h,{id:'salon',n:'Salón de Entrenamiento',roof:[100,100,112],roof2:[76,76,88],wall:[132,132,144],floor:T.BRICK,chim:1,door,fac:{s:'F',pal:{wall:'#8f93a6',roof:'#4a5a7a',shut:'#4a4a5a'}},rugs:[[3,3,4,2]]});
+  furnish(L,b,[{t:'dummy',ix:1,iy:1,w:50,d:40},{t:'dummy',ix:3,iy:1,w:50,d:40},{t:'dummy',ix:6,iy:1,w:50,d:40},{t:'dummy',ix:8,iy:1,w:50,d:40},
+    {t:'statue',ix:0,iy:0,w:46,d:38,col:'#9a9aa8'},{t:'statue',ix:9,iy:0,w:46,d:38,col:'#d9b640'},{t:'banner',ix:2,iy:0,w:40,up:130,col:'#c9a64a'},{t:'banner',ix:5,iy:0,w:40,up:130,col:'#c9a64a'},{t:'banner',ix:7,iy:0,w:40,up:130,col:'#c9a64a'},
+    {t:'barrel',ix:0,iy:4,w:40,d:30},{t:'rack',ix:9,iy:4,w:60}]);
+  L.npcs.push({lvl:'sur',k:'dwarf_m',n:'Maestro Kael · Entrenador',set:1,sc:1.05,x:(tx+1+4.5)*TS,y:(ty+1+4)*TS,home:[(tx+1+4.5)*TS,(ty+1+4)*TS],inside:b});
+  for(let y=ty+h;y<=ty+9;y++)L.set(tx+door,y,T.COBBLE);for(let x=79;x<=96;x++)if(L.get(x,ty+9)!==T.WATER)L.set(x,ty+9,T.COBBLE);
+  [86,92].forEach(x=>{const lx=x*TS,ly=(ty+9.9)*TS;L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.5)})}
 function buildLots(L){
   const STY=['casa_a','casa_b','casa_c','casa_d'],rows={};let n=0;
   HOUSE_LOTS.filter(l=>l.n).forEach(l=>{
@@ -299,7 +309,6 @@ function genCity(){
   place('casa_a',23,22,6,5,2,{id:'casa',rent:'ha'});place('casa_b',31,22,7,6,3,{id:'casa',rent:'hb'});place('casa_c',48,22,6,6,2,{id:'casa',rent:'hc'});place('casa_d',55,22,7,5,3,{id:'casa',rent:'hd'});
   // guardias y vecinos
   L.npcs.push({lvl:'sur',k:'beast_m',n:'Garrus · Guardia',set:1,sc:1,x:42*TS-140,y:23*TS,home:[42*TS-140,23*TS]});
-  L.npcs.push({lvl:'sur',k:'dwarf_m',n:'Maestro Kael · Entrenador',set:1,sc:1.05,x:46*TS,y:23*TS,home:[46*TS,23*TS]});
   L.npcs.push({lvl:'sur',k:'human_f',n:'Brisa · Inmobiliaria',set:1,sc:1,x:44*TS,y:25*TS,home:[44*TS,25*TS]});
   L.npcs.push({lvl:'sur',k:'human_m',n:'Teo · Pescador',set:1,sc:1,x:5.5*TS,y:11.5*TS,home:[5.5*TS,11.5*TS]});
   L.npcs.push({lvl:'sur',k:'orc_m',n:'Gruk · Guardia',set:1,sc:1.1,x:23*TS+10,y:18.6*TS,home:[23*TS+10,18.6*TS]});
@@ -530,7 +539,7 @@ function genSurface(){
     'Montaña del Vigía':[18,28],'Cordillera del Norte':[18,28],'Cordillera Este':[20,30],'Glaciar Eterno':[22,32],'Desierto Dorado':[25,35],'Tierras Quemadas':[30,40],'Cordillera Ígnea':[35,46]};
    L.zones.forEach(z=>{const lv=ZL[z.n];if(!lv)return;const A=(z.x1-z.x0)*(z.y1-z.y0);const PR=L.zones.find(q=>q.n==='Pradera Nevada'),x0=z.n==='Tierras Quemadas'?PR.x1+2:z.x0+1; /* así no invade la Pradera Nevada (zona de novatos) */
      SP(Math.max(3,Math.min(18,Math.round((A*(z.x1-x0)/(z.x1-z.x0))/(lv[1]<=6?60:95)))),x0,z.y0+1,z.x1-1,z.y1-1,lv[0],lv[1])})}
-  buildLots(L);
+  buildLots(L);buildHall(L);
   L.npcs.push({lvl:'sur',k:'human_f',n:'Ruth · Inmobiliaria',set:1,sc:1,x:28*TS,y:76.5*TS,home:[28*TS,76.5*TS]});
   L.npcs.push({lvl:'sur',k:'human_m',n:'Zaid · Inmobiliario',set:1,sc:1,x:156*TS,y:68.5*TS,home:[156*TS,68.5*TS]});
   L.amb={day:true};

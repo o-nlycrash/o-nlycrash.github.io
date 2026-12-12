@@ -95,20 +95,34 @@ function buy(k){const D=DECOR[k];if(!D)return;if(!active()&&!(hero.house&&hero.h
 function save(){try{saveGame()}catch(e){}}
 
 /* ---------- muñeco de entrenamiento (offline) ---------- */
-const trainHours=()=>{const h=hero.house,t=h&&h.tr;if(!t||!active())return 0;return Math.max(0,Math.min(TR_MAXH,(Date.now()-t.since)/36e5))};
-function startTrain(st){const h=hs();if(!TRAIN_STATS[st]||!active())return;
-  if(!h.items.some(it=>it.k==='dummy')){toast('Coloca un muñeco de entrenamiento en tu casa',1800);return}
+const RATE={h:1,s:.5};               // puntos de entrenamiento por hora: muñeco de casa 1, estatuas del Salón .5
+const trainHours=()=>{const h=hero.house,t=h&&h.tr;if(!t)return 0;return Math.max(0,Math.min(TR_MAXH,(Date.now()-t.since)/36e5))};
+const hallB=()=>{const L=surf();return L&&L.buildings.find(b=>b.id==='salon')};
+const inHall=()=>inside(hallB());
+function startTrain(st,w){w=w||'h';const h=hs();if(!TRAIN_STATS[st])return;
+  if(w==='h'){if(!active()||!h.items.some(it=>it.k==='dummy')){toast('Coloca un muñeco de entrenamiento en tu casa',1800);return}}
+  else if(!inHall()){toast('Entra al Salón de Entrenamiento para usar las estatuas',2000);return}
   if(hero.stam<2){toast('Estás sin Energía: descansa para poder entrenar',2000);return}
   if(trainLv(st)>=TRAIN_MAX){toast('Esa stat ya está al máximo',1500);return}
-  if(h.tr)claim();h.tr={st,since:Date.now()};save();toast('🎯 Entrenando '+TRAIN_STATS[st][1]+'. Puedes cerrar el juego (hasta '+TR_MAXH+' h).',3200);paint()}
-function claim(silent){const h=hero.house;if(!h||!h.tr)return;const st=h.tr.st;let hrs=trainHours();
+  if(h.tr)claim(true);h.tr={st,since:Date.now(),w};save();toast('🎯 Entrenando '+TRAIN_STATS[st][1]+'. Puedes cerrar el juego (hasta '+TR_MAXH+' h).',3200);paint()}
+function claim(silent){const h=hero.house;if(!h||!h.tr)return;const st=h.tr.st,w=h.tr.w||'h';let hrs=trainHours();
   hrs=Math.min(hrs,hero.stam/ECOST);hero.stam=Math.max(0,hero.stam-hrs*ECOST);h.tr=null;
   if(hrs<=0){if(!silent)toast('Aún no acumulaste entrenamiento',1500);save();paint();return}
-  h.tp=h.tp||{};h.tp[st]=(h.tp[st]||0)+hrs;hero.train=hero.train||{};let up=0;
+  const pts=hrs*RATE[w];
+  h.tp=h.tp||{};h.tp[st]=(h.tp[st]||0)+pts;hero.train=hero.train||{};let up=0;
   while(trainLv(st)<TRAIN_MAX&&hero.lv>=trainReq(trainLv(st))&&h.tp[st]>=trCost(trainLv(st))){h.tp[st]-=trCost(trainLv(st));hero.train[st]=trainLv(st)+1;up++}
   if(up)recalcStats(false);
-  toast('🎯 Entrenaste '+hrs.toFixed(1)+' h: '+TRAIN_STATS[st][0]+' '+TRAIN_STATS[st][1]+(up?' ¡subió '+up+' nivel'+(up>1?'es':'')+'! (ahora '+trainLv(st)+'/'+TRAIN_MAX+')':' (te faltan '+Math.max(0,Math.ceil(trCost(trainLv(st))-h.tp[st]))+' h para el siguiente nivel)'),5000);
+  toast('🎯 Entrenaste '+hrs.toFixed(1)+' h: '+TRAIN_STATS[st][0]+' '+TRAIN_STATS[st][1]+(up?' ¡subió '+up+' nivel'+(up>1?'es':'')+'! (ahora '+trainLv(st)+'/'+TRAIN_MAX+')':' (te faltan '+Math.max(0,Math.ceil((trCost(trainLv(st))-h.tp[st])/RATE[w]))+' h para el siguiente nivel)'),5000);
   save();try{ui()}catch(e){}paint()}
+/* pestaña "Estatuas" de Maestro Kael (solo se empieza dentro del Salón; la casa rinde el doble) */
+function hallHTML(){const h=hs(),ins=inHall();
+  let o='<div class="note">Las estatuas del Salón entrenan <b>mientras estás desconectado</b> (hasta '+TR_MAXH+' h). Entrenas la mitad de rápido que con un muñeco en tu casa y gastas media hora de Energía por hora. Para empezar debes estar dentro del Salón. Mismo tope de '+TRAIN_MAX+' niveles que Kael.</div>';
+  if(h.tr){const hr=trainHours(),pre=Math.min(hr,hero.stam/ECOST);
+    o+='<div class="row"><span class="nm">Entrenando '+TRAIN_STATS[h.tr.st][0]+' '+TRAIN_STATS[h.tr.st][1]+(h.tr.w==='s'?' (estatua)':' (muñeco de casa)')+'<span class="sub">Llevas '+hr.toFixed(1)+' h · gastará '+(pre*ECOST).toFixed(1)+' de Energía</span></span><button class="sb go" data-a="hclaim">Cobrar</button></div>'}
+  Object.keys(TRAIN_STATS).forEach(st=>{const n=trainLv(st),tp=(h.tp&&h.tp[st])||0;
+    o+='<div class="row"><span class="nm">🗿 '+TRAIN_STATS[st][0]+' '+TRAIN_STATS[st][1]+' <b>'+n+'/'+TRAIN_MAX+'</b><span class="sub">'+(n>=TRAIN_MAX?'Máximo':'Siguiente nivel: '+Math.ceil(trCost(n)/RATE.s)+' h en estatua · llevas '+(tp/RATE.s).toFixed(1)+' h'+(hero.lv<trainReq(n)?' · pide Nv '+trainReq(n):''))+'</span></span><button class="sb" data-a="hstat:'+st+'" '+(n>=TRAIN_MAX||!ins?'disabled':'')+'>Entrenar</button></div>'});
+  if(!ins)o+='<div class="note">Estás fuera del Salón: los botones se activan al entrar.</div>';
+  return o}
 
 /* ---------- alquiler ---------- */
 function rent(id,d){const H0=HOUSES[id];if(!H0||(d!==7&&d!==30))return;const h=hs();
@@ -160,7 +174,7 @@ function init(){
   if(!P){P=document.createElement('div');P.id='pCasa';P.className='panel card';document.body.appendChild(P)}
   P.addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(!t)return;const a=t.dataset.c.split(':');
     if(a[0]==='close')showPanel('#pCasa',false);else if(a[0]==='place')place(a[1]);else if(a[0]==='pick')pick();
-    else if(a[0]==='train')startTrain(a[1]);else if(a[0]==='claim'){claim();}paint()});
+    else if(a[0]==='train')startTrain(a[1],'h');else if(a[0]==='claim'){claim();}paint()});
   BTN=document.createElement('button');BTN.id='casaBtn';BTN.textContent='🏠';BTN.title='Decorar mi casa';
   BTN.style.cssText='position:fixed;right:8px;top:52%;width:44px;height:44px;border-radius:50%;border:2px solid #ffd98a;background:rgba(30,24,16,.82);color:#fff;font-size:22px;z-index:9;display:none';
   BTN.onclick=()=>openPanel();document.body.appendChild(BTN);
@@ -171,5 +185,5 @@ function init(){
 }
 /* entrar al juego: espera a que exista el mundo */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-return {HOUSES,DECOR,price,owns,active,rent,buy,rentRows,shopHTML,sync,claim,place,pick,startTrain,inside,myB};
+return {hallHTML,inHall,HOUSES,DECOR,price,owns,active,rent,buy,rentRows,shopHTML,sync,claim,place,pick,startTrain,inside,myB};
 })();
