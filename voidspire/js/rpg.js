@@ -213,7 +213,7 @@ const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)
  H('hist4','Brokk · Herrero','Cap. 4 · El corazón de fuego',34,'hist3',[{t:'kill',id:'senor_magma',n:1}],'La forja de Morgath se alimenta del Señor del Magma. Si lo derrotas, sus armas dejarán de templarse. Y yo te haré un buen pago.',{items:{hp3:3,mp3:3}});
  H('hist5','Vigía Dorian','Cap. 4 · La marea obedece',38,'hist4',[{t:'kill',id:'kraken_menor',n:1}],'Desde la torre vi cómo el mar se ponía en contra nuestra. Un Kraken Menor obedece a Morgath y hunde los barcos. Acaba con él.',{items:{hp3:4,mp3:4}});
  H('hist6','Garrus · Guardia','Cap. 5 · La Fortaleza',46,'hist5',[{t:'kill',id:'inquisidor',n:10}],'Morgath espera en su Fortaleza, en la Cordillera del Norte. Antes de llegar a él hay que pasar a sus Inquisidores. Mata a 10 y abre el camino.',{items:{hp4:3,mp4:3}});
- H('hist7','Garrus · Guardia','Cap. 5 · Morgath, el Señor Oscuro',48,'hist6',[{t:'kill',id:'morgath',n:1}],'Es la hora. Derrota a Morgath y cierra la grieta que abrió hace tres inviernos. Ciudad OnlyCrash te recordará como un héroe.',{soul:0,cos:'nm_heroe',xp:Math.round(.6*xpNeed(48)/100)*100,gold:20000});
+ H('hist7','Garrus · Guardia','Cap. 5 · Morgath, el Señor Oscuro',48,'hist6',[{t:'kill',id:'morgath',n:1}],'Es la hora. Derrota a Morgath y cierra la grieta que abrió hace tres inviernos. VoidSpire te recordará como un héroe.',{soul:0,cos:'nm_heroe',xp:Math.round(.6*xpNeed(48)/100)*100,gold:20000});
  H('isla4q','Vigía Dorian','Epílogo II · Los tres sellos',48,['hie3q','vol3q','pir3q'],[{t:'have',id:'esencia_vacio',n:10}],'Ingrid, Cenizo y Bruno me escribieron lo mismo: la Reina de la Ventisca, el Coloso de Lava y Barbaverde llevaban cada uno un sello con el ojo de Morgath, y los tres lo usaban para alimentar algo en el Vacío. Rotos los sellos, queda su esencia: tráeme 10 esencias del Vacío (las sueltan los jefes, los espectros de escarcha y los capitanes espectrales) y la sellamos para siempre.',{gold:15000,items:{hp5:3,mp5:3},gear:[gid('chest',5)]});
  H('hist8','Vigía Dorian','Epílogo · Más allá de la grieta',60,'hist7',[{t:'kill',id:'heraldo_vacio',n:1}],'Morgath solo era un carcelero. Desde el Vacío algo respondió a su llamada: un Heraldo. La historia no ha terminado…',{items:{hp4:5,mp4:5}})})();
 function qFresh(q){const st=hero.q[q.id];if(q.daily&&st&&st.s==='d'&&st.day!==dayKey())delete hero.q[q.id]}
@@ -637,7 +637,7 @@ const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','
 function nearestNpc(r){let best=null,bd=r;if(!LV)return null;LV.npcs.forEach(n=>{const d=Math.hypot(n.x-hero.x,n.y-hero.y);if(d<bd){bd=d;best=n}});return best}
 function openNpc(n){
   const info=NPC_INFO[n.n];
-  if(!info){turnTo(n.x,n.y);toast('💬 '+n.n+': «'+(n.say||'¡Bienvenido a Ciudad OnlyCrash!')+'»',4200);return}
+  if(!info){turnTo(n.x,n.y);toast('💬 '+n.n+': «'+(n.say||'¡Bienvenido a VoidSpire!')+'»',4200);return}
   turnTo(n.x,n.y);npcUI={n,tab:NPC_TABS[info.role][0]};renderNpc();showPanel('#pNpc',true)}
 function sellMats(id,all){const c=itemCount(id);if(c<=0)return;const n=all?c:1;addItem(id,-n);hero.gold+=n*itemSell(id)}
 function renderNpc(){

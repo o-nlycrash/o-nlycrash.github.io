@@ -72,13 +72,14 @@ const st=document.createElement('style');st.textContent=`
 #bCloud.pulse{animation:ibp 1.6s ease-in-out infinite;box-shadow:0 0 0 2px #ffe08a}
 .cmodal{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center}
 .cmodal>div{background:#101a2a;border:1px solid #34506e;border-radius:14px;padding:16px;max-width:360px;width:88vw;color:#eef2f7;text-align:center;font-size:13.5px;line-height:1.4}
+@media (min-width:900px) and (min-height:560px){#logo{font-size:clamp(70px,8vw,128px);letter-spacing:.09em}#logo small{font-size:.26em;margin-top:12px;letter-spacing:.6em}#tag{max-width:760px;font-size:clamp(16px,1.5vw,22px);margin:18px auto 24px}.ib{width:clamp(340px,26vw,460px);padding:16px 18px;font-size:clamp(19px,1.6vw,25px);margin:10px auto;border-radius:14px}#who{font-size:15px;margin-top:6px}#feat{max-width:900px;gap:10px;margin-top:22px}#feat span{font-size:clamp(14px,1.1vw,17px);padding:7px 15px}#foot{font-size:13px;bottom:12px}#cap{font-size:15px}#mus{width:46px;height:46px;font-size:21px}#musHint{font-size:14px;bottom:44px}}
 `;document.head.appendChild(st);
 
 /* ---------- DOM ---------- */
 const root=document.createElement('div');root.id='intro';
 root.innerHTML=`<canvas id="ic"></canvas>
 <div class="scr" id="sTitle">
-  <div id="cap"></div><div id="logo">CIUDAD ONLYCRASH<small>RPG DE MAZMORRAS</small></div>
+  <div id="cap"></div><div id="logo">VOIDSPIRE<small>RPG DE MAZMORRAS</small></div>
   <div id="tag">Baja a cuevas malditas, derrota jefes legendarios y forma tu leyenda. <b>Morgath te está esperando.</b></div>
   <button class="ib pulse" id="bPlay">⚔ NUEVA AVENTURA<small>Crea tu héroe en 1 minuto · gratis</small></button>
   <button class="ib" id="bCont" style="display:none"></button>
@@ -243,7 +244,7 @@ function story(){
   const n=hero.name,L=[
    'Hace tres inviernos, el Carcelero del Abismo, <b>Morgath</b>, abrió una grieta bajo el reino.',
    'Desde entonces las bestias bajan de las montañas… y los valientes desaparecen, encerrados en su prisión sin fin.',
-   '<b>'+n+'</b>, la Guardia de Ciudad OnlyCrash necesita manos nuevas. Habla con <b>Garrus</b>, junto a la plaza. Y respalda tu aventura con Google (☁): perder tu progreso sería <b>peor que morir</b>.'];
+   '<b>'+n+'</b>, la Guardia de VoidSpire necesita manos nuevas. Habla con <b>Garrus</b>, junto a la plaza. Y respalda tu aventura con Google (☁): perder tu progreso sería <b>peor que morir</b>.'];
   let i=0,timer=0;const el=$i('#story');show('story');
   const type=()=>{clearInterval(timer);const html=L[i];let p=0;el.innerHTML='';const tmp=document.createElement('div');tmp.innerHTML=html;const txt=tmp.textContent;
     el.dataset.full=html;timer=setInterval(()=>{p+=2;if(p>=txt.length){clearInterval(timer);el.innerHTML=html;el.dataset.done=1;return}
