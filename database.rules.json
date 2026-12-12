@@ -10,7 +10,9 @@
       },
       "chat": {
         ".read": "auth != null",
-        ".indexOn": ["t"],
+        ".indexOn": [
+          "t"
+        ],
         "$id": {
           ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('u').val() === auth.uid))",
           ".validate": "!newData.exists() || (newData.child('m').isString() && newData.child('m').val().length <= 120 && newData.child('n').isString() && newData.child('n').val().length <= 14 && newData.child('u').val() === auth.uid)"
@@ -288,6 +290,18 @@
             ".write": "auth != null && auth.uid === $uid",
             ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() - (data.exists() ? data.val() : 0) <= data.parent().parent().child('mx').val() * 0.081"
           }
+        }
+      }
+    },
+    "mk": {
+      "$town": {
+        ".read": "auth != null",
+        ".indexOn": [
+          "t"
+        ],
+        "$id": {
+          ".write": "auth != null && ((!data.exists() && newData.child('u').val()===auth.uid && !newData.child('b').exists()) || (data.exists() && newData.exists() && newData.child('u').val()===data.child('u').val() && newData.child('i').val()===data.child('i').val() && newData.child('q').val()===data.child('q').val() && newData.child('p').val()===data.child('p').val() && newData.child('t').val()===data.child('t').val() && newData.child('n').val()===data.child('n').val() && ((!data.child('b').exists() && newData.child('b').val()===auth.uid && data.child('u').val()!==auth.uid && !newData.child('bd').exists() && !newData.child('sc').exists()) || (data.child('b').val()===auth.uid && newData.child('b').val()===auth.uid && newData.child('sc').val()===data.child('sc').val()) || (data.child('u').val()===auth.uid && data.child('b').exists() && newData.child('b').val()===data.child('b').val() && newData.child('bd').val()===data.child('bd').val()))) || (data.exists() && !newData.exists() && ((data.child('u').val()===auth.uid && !data.child('b').exists()) || ((data.child('u').val()===auth.uid || data.child('b').val()===auth.uid) && data.child('bd').val()===true && data.child('sc').val()===true))))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['u','n','i','q','p','t']) && newData.child('u').isString() && newData.child('n').isString() && newData.child('n').val().length <= 14 && newData.child('i').isString() && newData.child('i').val().length <= 40 && newData.child('q').isNumber() && newData.child('q').val() >= 1 && newData.child('q').val() <= 9999 && newData.child('p').isNumber() && newData.child('p').val() >= 1 && newData.child('p').val() <= 100000000 && newData.child('t').isNumber())"
         }
       }
     }

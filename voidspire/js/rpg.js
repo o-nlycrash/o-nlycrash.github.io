@@ -637,7 +637,7 @@ function questsOf(npcName){
     return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b><span class="sub" style="opacity:.85">'+q.say+'</span><span class="sub">Premio: '+rewardText(q.r)+'</span></span><button class="sb go" data-a="qacc:'+q.id+'">Aceptar</button></div>'}).join('')}
 
 let npcUI=null;
-const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Depot','Misiones'],quest:['Misiones'],trainer:['Entrenar','Estatuas','Misiones'],fish:['Pescar','Vender pescado'],house:['Casa','Muebles'],ferry:['Viajes']};
+const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Depot','Mercado','Misiones'],quest:['Misiones'],trainer:['Entrenar','Estatuas','Misiones'],fish:['Pescar','Vender pescado'],house:['Casa','Muebles'],ferry:['Viajes']};
 function nearestNpc(r){let best=null,bd=r;if(!LV)return null;LV.npcs.forEach(n=>{const d=Math.hypot(n.x-hero.x,n.y-hero.y);if(d<bd){bd=d;best=n}});return best}
 function openNpc(n){
   const info=NPC_INFO[n.n];
@@ -663,6 +663,7 @@ function renderNpc(){
   else if(tb==='Muebles')h+=CASA.shopHTML();
   else if(tb==='Estatuas')h+=CASA.hallHTML();
   else if(tb==='Depot')h+=DEPOT.html();
+  else if(tb==='Mercado')h+=MKT.html();
   else if(tb==='Pescar')h+=fishHTML();
   else if(tb==='Vender pescado'){const ks=Object.keys(FISH).map(fishKey).filter(k=>itemCount(k)>0),tot=ks.reduce((a,k)=>a+itemCount(k)*itemSell(k),0);
     h+=ks.length?'<div style="text-align:right;margin-bottom:4px"><button class="sb go" data-a="sellfish">Vender todo el pescado (+'+money(tot)+' <i class="cn"></i>)</button></div>'+ks.map(k=>'<div class="row"><span style="font-size:16px">'+MATS[k].ic+'</span><span class="nm">'+MATS[k].n+' ×'+itemCount(k)+'<span class="sub">'+itemSell(k)+' <i class="cn"></i> c/u</span></span><button class="sb" data-a="sell:'+k+':1">×1</button></div>').join(''):'<div class="note">No llevas pescado. ¡Lanza la caña!</div>'}
@@ -705,6 +706,10 @@ function npcAction(a){
   else if(k==='ddep')DEPOT.dep(p[1],p[2]);
   else if(k==='dwd')DEPOT.wd(p[1],p[2]);
   else if(k==='ddepall')DEPOT.depAll();
+  else if(k==='mrefresh')MKT.refresh(true);
+  else if(k==='mbuy')MKT.buy(p[1]);
+  else if(k==='msell')MKT.sell(p[1]);
+  else if(k==='mcancel')MKT.cancel(p[1]);
   else if(k==='hclaim')CASA.claim();
   else if(k==='hdep'||k==='hwd'){const hs=hero.house;if(hs&&houseOn()&&stashIds().includes(p[1])){hs.stash=hs.stash||{};const tot=Object.values(hs.stash).reduce((a,b)=>a+b,0);
     if(k==='hdep'){const n=Math.min(p[2]==='all'?itemCount(p[1]):1,itemCount(p[1]),HOUSE.cap-tot);if(n>0){addItem(p[1],-n);hs.stash[p[1]]=(hs.stash[p[1]]||0)+n}else if(tot>=HOUSE.cap)toast('El baúl está lleno',1500)}
