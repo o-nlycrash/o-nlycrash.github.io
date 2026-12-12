@@ -163,7 +163,8 @@ body.touch #zone{top:calc(8px + var(--st))}
 }
 @media (orientation:portrait) and (pointer:coarse){
   body.touch #pots{right:calc(14px + var(--sr));bottom:calc(205px + var(--sb));max-width:104px}
-  body.touch #zone{top:262px}
+  body.touch #zone{left:auto;right:62px;top:calc(8px + var(--st));transform:translateY(-140px);font-size:12px;padding:5px 10px;max-width:calc(100vw - 235px);white-space:normal;text-align:center}
+  body.touch #zone.show{transform:translateY(0)}
   body.touch #right{width:130px}#right .card:nth-child(2){display:none}
   body.touch #hot{bottom:calc(190px + var(--sb));transform:translateX(-50%) scale(.92)}
   body.touch #cmb{transform-origin:100% 100%;transform:scale(.85);bottom:calc(14px + var(--sb))}
@@ -315,42 +316,42 @@ body:not(.touch) .dgrip{display:flex}
 
 <script>
 /* aviso de versión nueva: en la pantalla de inicio recarga solo; jugando muestra un botón */
-window.BUILD='20261213zzk';
+window.BUILD='20261213zzl';
 (function(){var shown=0;function chk(){if(document.hidden||shown)return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===window.BUILD)return;try{if(sessionStorage.getItem('oc_b')===t)return}catch(e){}
  var intro=document.getElementById('intro');if(intro&&intro.style.display!=='none'){try{sessionStorage.setItem('oc_b',t)}catch(e){}location.replace(location.pathname+'?b='+t+Date.now());return}
  shown=1;var d=document.createElement('div');d.textContent='🔄 Actualizar juego';d.style.cssText='position:fixed;right:70px;top:12px;z-index:200;background:#e8a329;color:#2a1403;font:700 12px system-ui;padding:8px 12px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer';d.onclick=function(){try{sessionStorage.setItem('oc_b',t)}catch(e){}location.replace(location.pathname+'?b='+t+Date.now())};document.body.appendChild(d)}).catch(function(){})}
  setTimeout(chk,4000);setInterval(chk,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()})})();
 </script>
-<script src="js/world.js?v=20261213zzk"></script>
-<script src="js/islas.js?v=20261213zzk"></script>
-<script src="js/arte.js?v=20261213zzk"></script>
-<script src="js/engine.js?v=20261213zzk"></script>
-<script src="js/layers.js?v=20261213zzk"></script>
-<script src="js/bestiary.js?v=20261213zzk"></script>
-<script src="js/skills.js?v=20261213zzk"></script>
-<script src="js/vfx.js?v=20261213zzk"></script>
-<script src="js/mesh.js?v=20261213zzk"></script>
-<script src="js/atknw.js?v=20261213zzk"></script>
-<script src="js/atknwd.js?v=20261213zzk"></script>
-<script src="js/anim.js?v=20261213zzk"></script>
-<script src="js/online.js?v=20261213zzk"></script>
-<script src="js/compartido.js?v=20261213zzk"></script>
-<script src="js/rpg.js?v=20261213zzk"></script>
-<script src="js/game.js?v=20261213zzk"></script>
-<script src="js/casa.js?v=20261213zzk"></script>
-<script src="js/depot.js?v=20261213zzk"></script>
-<script src="js/mercado.js?v=20261213zzk"></script>
-<script src="js/depotsala.js?v=20261213zzk"></script>
-<script src="js/audio.js?v=20261213zzk"></script>
-<script src="js/companion.js?v=20261213zzk"></script>
-<script src="js/cosmeticos.js?v=20261213zzk"></script>
-<script src="js/party.js?v=20261213zzk"></script>
-<script src="js/pvp.js?v=20261213zzk"></script>
-<script src="js/chat.js?v=20261213zzk"></script>
-<script src="js/evento.js?v=20261213zzk"></script>
-<script src="js/importar.js?v=20261213zzk"></script>
-<script src="js/tutorial.js?v=20261213zzk"></script>
-<script src="js/intro.js?v=20261213zzk"></script>
-<script type="module" src="js/cloud.js?v=20261213zzk"></script>
+<script src="js/world.js?v=20261213zzl"></script>
+<script src="js/islas.js?v=20261213zzl"></script>
+<script src="js/arte.js?v=20261213zzl"></script>
+<script src="js/engine.js?v=20261213zzl"></script>
+<script src="js/layers.js?v=20261213zzl"></script>
+<script src="js/bestiary.js?v=20261213zzl"></script>
+<script src="js/skills.js?v=20261213zzl"></script>
+<script src="js/vfx.js?v=20261213zzl"></script>
+<script src="js/mesh.js?v=20261213zzl"></script>
+<script src="js/atknw.js?v=20261213zzl"></script>
+<script src="js/atknwd.js?v=20261213zzl"></script>
+<script src="js/anim.js?v=20261213zzl"></script>
+<script src="js/online.js?v=20261213zzl"></script>
+<script src="js/compartido.js?v=20261213zzl"></script>
+<script src="js/rpg.js?v=20261213zzl"></script>
+<script src="js/game.js?v=20261213zzl"></script>
+<script src="js/casa.js?v=20261213zzl"></script>
+<script src="js/depot.js?v=20261213zzl"></script>
+<script src="js/mercado.js?v=20261213zzl"></script>
+<script src="js/depotsala.js?v=20261213zzl"></script>
+<script src="js/audio.js?v=20261213zzl"></script>
+<script src="js/companion.js?v=20261213zzl"></script>
+<script src="js/cosmeticos.js?v=20261213zzl"></script>
+<script src="js/party.js?v=20261213zzl"></script>
+<script src="js/pvp.js?v=20261213zzl"></script>
+<script src="js/chat.js?v=20261213zzl"></script>
+<script src="js/evento.js?v=20261213zzl"></script>
+<script src="js/importar.js?v=20261213zzl"></script>
+<script src="js/tutorial.js?v=20261213zzl"></script>
+<script src="js/intro.js?v=20261213zzl"></script>
+<script type="module" src="js/cloud.js?v=20261213zzl"></script>
 </body>
 </html>
