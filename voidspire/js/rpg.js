@@ -116,9 +116,9 @@ const houseOn=()=>!!(hero.house&&hero.house.until>Date.now());
 const stashIds=()=>Object.keys(MATS).concat(Object.keys(POTS));
 const stashInfo=id=>MATS[id]?{n:MATS[id].n,ic:MATS[id].ic}:POTS[id]?{n:POTS[id].n,ic:POTS[id].ic||'🧪'}:{n:id,ic:'📦'};
 function houseHTML(){const hs=hero.house||(hero.house={until:0,stash:{}});hs.stash=hs.stash||{};const on=houseOn(),days=on?Math.ceil((hs.until-Date.now())/864e5):0,tot=Object.values(hs.stash).reduce((a,b)=>a+b,0);
-  let h='<div class="note">Alquila una casa y usa su <b>baúl</b> para guardar materiales y pociones (hasta '+HOUSE.cap+'). Lo guardado <b>no se pierde al morir</b>. Si se vence el alquiler, tus cosas se quedan y las sacas al renovar.</div>';
+  let h='<div class="note">Alquila una casa, decórala con muebles y usa su <b>baúl</b> para guardar materiales y pociones (hasta '+HOUSE.cap+'). Lo guardado <b>no se pierde al morir</b>. Si se vence el alquiler, tus cosas se quedan y las sacas al renovar.</div>';
   h+='<div class="row"><span class="nm">'+(on?'🏠 Casa alquilada<span class="sub">Quedan '+days+' día(s) · baúl '+tot+' / '+HOUSE.cap+'</span>':'🏠 Sin casa alquilada'+(tot?'<span class="sub">Tu baúl guarda '+tot+' objetos: renueva para sacarlos</span>':''))+'</span></div>';
-  h+='<div class="row"><span class="nm">Alquilar / renovar</span><button class="sb" data-a="hrent:7" '+(hero.gold<HOUSE.d7?'disabled':'')+'>7 días · '+money(HOUSE.d7)+' <i class="cn"></i></button><button class="sb go" data-a="hrent:30" '+(hero.gold<HOUSE.d30?'disabled':'')+'>30 días · '+money(HOUSE.d30)+' <i class="cn"></i></button></div>';
+  h+='<h4>Casas en alquiler</h4>'+CASA.rentRows();
   if(on){const inv=stashIds().filter(k=>itemCount(k)>0),box=Object.keys(hs.stash).filter(k=>hs.stash[k]>0);
     h+='<h4>Guardar desde tu mochila</h4>'+(inv.length?inv.map(k=>{const i=stashInfo(k);return '<div class="row"><span class="nm">'+i.ic+' '+i.n+' ×'+itemCount(k)+'</span><button class="sb" data-a="hdep:'+k+':1">×1</button><button class="sb" data-a="hdep:'+k+':all">Todo</button></div>'}).join(''):'<div class="note">No llevas nada que guardar.</div>');
     h+='<h4>En el baúl</h4>'+(box.length?box.map(k=>{const i=stashInfo(k);return '<div class="row"><span class="nm">'+i.ic+' '+i.n+' ×'+hs.stash[k]+'</span><button class="sb" data-a="hwd:'+k+':1">×1</button><button class="sb" data-a="hwd:'+k+':all">Todo</button></div>'}).join(''):'<div class="note">El baúl está vacío.</div>')}
@@ -633,7 +633,7 @@ function questsOf(npcName){
     return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b><span class="sub" style="opacity:.85">'+q.say+'</span><span class="sub">Premio: '+rewardText(q.r)+'</span></span><button class="sb go" data-a="qacc:'+q.id+'">Aceptar</button></div>'}).join('')}
 
 let npcUI=null;
-const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Misiones'],quest:['Misiones'],trainer:['Entrenar','Misiones'],fish:['Pescar','Vender pescado'],house:['Casa'],ferry:['Viajes']};
+const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Misiones'],quest:['Misiones'],trainer:['Entrenar','Misiones'],fish:['Pescar','Vender pescado'],house:['Casa','Muebles'],ferry:['Viajes']};
 function nearestNpc(r){let best=null,bd=r;if(!LV)return null;LV.npcs.forEach(n=>{const d=Math.hypot(n.x-hero.x,n.y-hero.y);if(d<bd){bd=d;best=n}});return best}
 function openNpc(n){
   const info=NPC_INFO[n.n];
@@ -656,6 +656,7 @@ function renderNpc(){
     h+='<div class="note">⚓ Estás en <b>'+(cur?cur.n:'este puerto')+'</b>. Cada viaje se paga (según el nivel del mapa más difícil) y el mismo Capitán te espera en cada puerto: para volver o ir a otro mapa, pagas otra vez.</div>';
     h+=dest.map(m=>{const p=cur?FERRY.fare(cur,m):FERRY.price(m.lv),ok=hero.lv>=m.lv&&hero.gold>=p;return '<div class="row"><span class="nm">'+m.n+'<span class="sub">'+m.info+' · Nivel mínimo '+m.lv+'</span></span><b>'+money(p)+' <i class="cn"></i></b><button class="sb go" data-a="ferry:'+m.id+'" '+(ok?'':'disabled')+'>Zarpar</button></div>'}).join('')}
   else if(tb==='Casa')h+=houseHTML();
+  else if(tb==='Muebles')h+=CASA.shopHTML();
   else if(tb==='Pescar')h+=fishHTML();
   else if(tb==='Vender pescado'){const ks=Object.keys(FISH).map(fishKey).filter(k=>itemCount(k)>0),tot=ks.reduce((a,k)=>a+itemCount(k)*itemSell(k),0);
     h+=ks.length?'<div style="text-align:right;margin-bottom:4px"><button class="sb go" data-a="sellfish">Vender todo el pescado (+'+money(tot)+' <i class="cn"></i>)</button></div>'+ks.map(k=>'<div class="row"><span style="font-size:16px">'+MATS[k].ic+'</span><span class="nm">'+MATS[k].n+' ×'+itemCount(k)+'<span class="sub">'+itemSell(k)+' <i class="cn"></i> c/u</span></span><button class="sb" data-a="sell:'+k+':1">×1</button></div>').join(''):'<div class="note">No llevas pescado. ¡Lanza la caña!</div>'}
@@ -692,7 +693,8 @@ function npcAction(a){
   else if(k==='train'){const st=p[1];if(TRAIN_STATS[st]){const n=trainLv(st),c=trainCost(n);if(n<TRAIN_MAX&&hero.gold>=c&&hero.lv>=trainReq(n)){hero.gold-=c;hero.train=hero.train||{};hero.train[st]=n+1;recalcStats();toast(TRAIN_STATS[st][0]+' ¡'+TRAIN_STATS[st][1]+' entrenada! +'+((n+1)*TRAIN_PCT*100).toFixed(1).replace('.0','')+'%',1800);try{saveGame()}catch(e){}}}}
   else if(k==='cast')fishCast();else if(k==='reel')fishReel();else if(k==='fcancel'){fishStop();fishSt.st='idle';fishSt.msg=''}
   else if(k==='sellfish'){let g=0;Object.keys(FISH).map(fishKey).forEach(m=>{const c=itemCount(m);if(c>0){g+=c*itemSell(m);addItem(m,-c)}});hero.gold+=g;if(g)toast('Vendiste tu pescado por '+money(g)+' <i class="cn"></i>',1800)}
-  else if(k==='hrent'){const d=+p[1],c=d===30?HOUSE.d30:HOUSE.d7;if((d===7||d===30)&&hero.gold>=c){hero.gold-=c;const hs=hero.house=hero.house||{until:0,stash:{}};hs.until=Math.max(Date.now(),hs.until||0)+d*864e5;toast('🏠 Casa alquilada por '+d+' días',2000)}}
+  else if(k==='hrent')CASA.rent(p[1],+p[2]);
+  else if(k==='dbuy')CASA.buy(p[1]);
   else if(k==='hdep'||k==='hwd'){const hs=hero.house;if(hs&&houseOn()&&stashIds().includes(p[1])){hs.stash=hs.stash||{};const tot=Object.values(hs.stash).reduce((a,b)=>a+b,0);
     if(k==='hdep'){const n=Math.min(p[2]==='all'?itemCount(p[1]):1,itemCount(p[1]),HOUSE.cap-tot);if(n>0){addItem(p[1],-n);hs.stash[p[1]]=(hs.stash[p[1]]||0)+n}else if(tot>=HOUSE.cap)toast('El baúl está lleno',1500)}
     else{const n=Math.min(p[2]==='all'?(hs.stash[p[1]]||0):1,hs.stash[p[1]]||0);if(n>0){addItem(p[1],n);hs.stash[p[1]]-=n;if(hs.stash[p[1]]<=0)delete hs.stash[p[1]]}}}}

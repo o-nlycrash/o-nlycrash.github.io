@@ -94,7 +94,7 @@ function setH(L,x0,y0,x1,y1,h){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(
 /* ---------- edificios por piezas (por piezas): paredes + suelo + techo que se vuelve transparente ---------- */
 function hexRGB(c){c=c.replace('#','');return[parseInt(c.slice(0,2),16),parseInt(c.slice(2,4),16),parseInt(c.slice(4,6),16)]}
 function buildHouse(L,tx,ty,w,h,o){
-  const b={tx,ty,w,h,n:o.n,id:o.id,roof:o.roof,roof2:o.roof2,wall:o.wall||[150,140,130],a:1,ht:o.ht||0,chim:o.chim,door:o.door,door2:!!o.door2,img:null,fac:null,ws:o.fac?o.fac.s:null,wc:o.fac&&o.fac.pal&&o.fac.pal.wall?hexRGB(o.fac.pal.wall):null,rc:o.fac&&o.fac.pal&&o.fac.pal.roof?hexRGB(o.fac.pal.roof):null,noroof:false,ia:1};
+  const b={tx,ty,w,h,n:o.n,id:o.id,roof:o.roof,roof2:o.roof2,wall:o.wall||[150,140,130],a:1,ht:o.ht||0,chim:o.chim,door:o.door,door2:!!o.door2,rent:o.rent,img:null,fac:null,ws:o.fac?o.fac.s:null,wc:o.fac&&o.fac.pal&&o.fac.pal.wall?hexRGB(o.fac.pal.wall):null,rc:o.fac&&o.fac.pal&&o.fac.pal.roof?hexRGB(o.fac.pal.roof):null,noroof:false,ia:1};
   L.buildings.push(b);
   for(let y=ty;y<ty+h;y++)for(let x=tx;x<tx+w;x++){
     const edge=x===tx||x===tx+w-1||y===ty||y===ty+h-1;
@@ -272,9 +272,9 @@ function genCity(){
   Z('Tierras Salvajes',0,0,104,76,'open','Nv 1+','⚔');
   // ---- edificios de la ciudad (por piezas, por piezas) ----
   const place=(key,tx,ty,w,h,door,extra)=>{const st=HOUSE_STYLES[key];const b=buildHouse(L,tx,ty,w,h,Object.assign({id:key,n:st.n,roof:st.roof,roof2:st.roof2,wall:st.wall,floor:st.floor,chim:st.chim,door,fac:st.fac,rugs:st.rugs},extra||{}));
-    furnish(L,b,st.props);if(st.npc){const n=st.npc;L.npcs.push({lvl:'sur',k:n.k,n:n.n,set:n.set,sc:n.sc,x:(tx+1+n.ix)*TS,y:(ty+1+n.iy)*TS,home:[(tx+1+n.ix)*TS,(ty+1+n.iy)*TS],inside:b});}return b};
+    furnish(L,b,extra&&extra.rent?[]:st.props);if(st.npc){const n=st.npc;L.npcs.push({lvl:'sur',k:n.k,n:n.n,set:n.set,sc:n.sc,x:(tx+1+n.ix)*TS,y:(ty+1+n.iy)*TS,home:[(tx+1+n.ix)*TS,(ty+1+n.iy)*TS],inside:b});}return b};
   place('alquimia',22,9,9,7,3);place('banco',32,9,9,9,4,{door2:1});place('herreria',42,9,9,8,3);place('taberna',52,9,9,9,2);
-  place('casa_a',23,22,6,5,2,{id:'casa'});place('casa_b',31,22,7,6,3,{id:'casa'});place('casa_c',48,22,6,6,2,{id:'casa'});place('casa_d',55,22,7,5,3,{id:'casa'});
+  place('casa_a',23,22,6,5,2,{id:'casa',rent:'ha'});place('casa_b',31,22,7,6,3,{id:'casa',rent:'hb'});place('casa_c',48,22,6,6,2,{id:'casa',rent:'hc'});place('casa_d',55,22,7,5,3,{id:'casa',rent:'hd'});
   // guardias y vecinos
   L.npcs.push({lvl:'sur',k:'beast_m',n:'Garrus · Guardia',set:1,sc:1,x:42*TS-140,y:23*TS,home:[42*TS-140,23*TS]});
   L.npcs.push({lvl:'sur',k:'dwarf_m',n:'Maestro Kael · Entrenador',set:1,sc:1.05,x:46*TS,y:23*TS,home:[46*TS,23*TS]});
