@@ -743,7 +743,7 @@ function manimFrame(b,MA){const A=b.an;
   if(b.mv)return{r:0,c:Math.floor((b.ph||0)*1.6)%6};
   return{r:0,c:Math.floor(T0*2.2+(b.bob||0))%6===0?1:0}}
 const MANIMV={};
-/*MANIMV-START*/MANIMV.barbaverde={f:{cw:89,ch:140,k:1}};MANIMV.coloso_lava={b:{cw:103,ch:143,k:1},f:{cw:114,ch:155,k:1}};MANIMV.reina_ventisca={b:{cw:153,ch:135,k:1},f:{cw:85,ch:133,k:1}};/*MANIMV-END*/
+/*MANIMV-START*/MANIMV.barbaverde={b:{cw:100,ch:135,k:1},f:{cw:89,ch:140,k:1}};MANIMV.cangrejo_rey={b:{cw:185,ch:169,k:0.82},f:{cw:162,ch:150,k:0.82}};MANIMV.coloso_lava={b:{cw:103,ch:143,k:1},f:{cw:114,ch:155,k:1}};MANIMV.reina_ventisca={b:{cw:153,ch:135,k:1},f:{cw:85,ch:133,k:1}};MANIMV.titan_ceniza={b:{cw:140,ch:164,k:1},f:{cw:130,ch:159,k:1}};MANIMV.yeti_alfa={b:{cw:124,ch:156,k:1},f:{cw:135,ch:156,k:1}};/*MANIMV-END*/
 function drawMobAnim(b,m,MA,im,P,alp){const V=MANIMV[b.mob];
   if(V){const A=b.an;let vd=null;
     if(A&&A.k==='strike'){if(Math.abs(A.ay)*1.33>Math.abs(A.ax))vd=A.ay>0?'f':'b'}
