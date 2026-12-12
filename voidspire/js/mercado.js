@@ -32,7 +32,7 @@ async function settle(t,a){const {DB}=CLOUD.rt,u=me();
     if(o.b===u&&!o.bd){const r=await DB.runTransaction(rf(t,o.id),c=>(c&&c.b===u&&!c.bd)?Object.assign(c,{bd:true}):undefined);
       if(r.committed){D(t)[o.i]=(D(t)[o.i]||0)+o.q;save();toast('📦 Te llegó al depot: '+nameOf(o.i)+' ×'+o.q,2600)}}
     if(o.u===u&&o.b&&!o.sc){const r=await DB.runTransaction(rf(t,o.id),c=>(c&&c.u===u&&c.b&&!c.sc)?Object.assign(c,{sc:true}):undefined);
-      if(r.committed){hero.gold+=o.p;save();toast('💰 Vendiste '+nameOf(o.i)+' ×'+o.q+' por '+money(o.p)+' <i class="cn"></i>',3000);try{ui()}catch(e){}}}
+      if(r.committed){hero.gold+=o.p;save();toast('💰 Vendiste '+nameOf(o.i)+' ×'+o.q+' por '+gp(o.p)+' <i class="cn"></i>',3000);try{ui()}catch(e){}}}
     if(o.bd&&o.sc&&(o.u===u||o.b===u)){try{await DB.remove(rf(t,o.id))}catch(e){}}}
   S.offers=S.offers.filter(o=>!(o.bd&&o.sc))}
 const nameOf=i=>stashInfo(i).n;
@@ -51,12 +51,12 @@ async function sell(i){const t=town();if(!ok()){toast('Inicia sesión con Google
   const have=D(t)[i]||0;if(!have)return;
   if(S.offers.filter(o=>o.u===me()&&!o.b).length>=MAXO){toast('Máximo '+MAXO+' ofertas activas',1800);return}
   let q=parseInt(prompt('¿Cuántas unidades vendes? (tienes '+have+')',String(have)),10);if(!q||q<1)return;q=Math.min(q,have);
-  let p=parseInt(prompt('Precio TOTAL por las '+q+' unidades (oro). Comisión 2%.','100'),10);if(!p||p<1)return;p=Math.min(p,100000000);
+  let pg=parseInt(String(prompt('Precio TOTAL por las '+q+' unidades, en gp (oro). Comisión 2%.',String(100*GM))).replace(/[^0-9]/g,''),10);if(!pg||pg<1)return;let p=Math.max(1,Math.round(pg/GM));p=Math.min(p,100000000);
   const fee=Math.max(1,Math.round(p*FEE));if(hero.gold<fee){toast('Necesitas '+fee+' de oro para la comisión',1800);return}
   S.busy=1;redraw();
   D(t)[i]-=q;if(D(t)[i]<=0)delete D(t)[i];hero.gold-=fee;
   try{const {DB}=CLOUD.rt;const nr=DB.push(rf(t));await DB.set(nr,{u:me(),n:nm(),i,q,p,t:Date.now()});save();try{ui()}catch(e){}
-    toast('🏷 Oferta publicada: '+nameOf(i)+' ×'+q+' por '+money(p),2600)}
+    toast('🏷 Oferta publicada: '+nameOf(i)+' ×'+q+' por '+gp(p)+' gp',2600)}
   catch(e){D(t)[i]=(D(t)[i]||0)+q;hero.gold+=fee;fail(e)}
   S.busy=0;await refresh(true)}
 async function cancel(id){const t=town(),o=S.offers.find(x=>x.id===id);if(!o||!ok()||S.busy)return;
@@ -71,8 +71,8 @@ function html(){const t=town();refresh(false);
   h+='<div style="text-align:right;margin:4px 0"><button class="sb" data-a="mrefresh">'+(S.busy?'Cargando…':'↻ Actualizar')+'</button></div>';
   if(S.err)h+='<div class="note" style="color:#ff9a8a">'+S.err+'</div>';
   const u=me(),mine=S.offers.filter(o=>o.u===u&&!o.b&&S.loadedTown===t),open=S.offers.filter(o=>!o.b&&o.u!==u&&S.loadedTown===t);
-  h+='<h4>Tus ofertas ('+mine.length+'/'+MAXO+')</h4>'+(mine.length?mine.map(o=>'<div class="row"><span class="nm">'+stashInfo(o.i).ic+' '+nameOf(o.i)+' ×'+o.q+'<span class="sub">'+money(o.p)+' <i class="cn"></i></span></span><button class="sb" data-a="mcancel:'+o.id+'">Cancelar</button></div>').join(''):'<div class="note">No tienes ofertas activas.</div>');
-  h+='<h4>Ofertas de otros jugadores</h4>'+(open.length?open.slice(0,60).map(o=>'<div class="row"><span class="nm">'+stashInfo(o.i).ic+' '+nameOf(o.i)+' ×'+o.q+'<span class="sub">'+o.n+' · '+money(o.p)+' <i class="cn"></i></span></span><button class="sb go" data-a="mbuy:'+o.id+'" '+(hero.gold<o.p||S.busy?'disabled':'')+'>Comprar</button></div>').join(''):'<div class="note">'+(S.busy?'Buscando…':'No hay ofertas por ahora.')+'</div>');
+  h+='<h4>Tus ofertas ('+mine.length+'/'+MAXO+')</h4>'+(mine.length?mine.map(o=>'<div class="row"><span class="nm">'+stashInfo(o.i).ic+' '+nameOf(o.i)+' ×'+o.q+'<span class="sub">'+gp(o.p)+' <i class="cn"></i></span></span><button class="sb" data-a="mcancel:'+o.id+'">Cancelar</button></div>').join(''):'<div class="note">No tienes ofertas activas.</div>');
+  h+='<h4>Ofertas de otros jugadores</h4>'+(open.length?open.slice(0,60).map(o=>'<div class="row"><span class="nm">'+stashInfo(o.i).ic+' '+nameOf(o.i)+' ×'+o.q+'<span class="sub">'+o.n+' · '+gp(o.p)+' <i class="cn"></i></span></span><button class="sb go" data-a="mbuy:'+o.id+'" '+(hero.gold<o.p||S.busy?'disabled':'')+'>Comprar</button></div>').join(''):'<div class="note">'+(S.busy?'Buscando…':'No hay ofertas por ahora.')+'</div>');
   const d=D(t),ks=Object.keys(d).filter(k=>d[k]>0&&stashIds().includes(k));
   h+='<h4>Vender desde tu depot</h4>'+(ks.length?ks.map(k=>'<div class="row"><span class="nm">'+stashInfo(k).ic+' '+nameOf(k)+' ×'+d[k]+'</span><button class="sb" data-a="msell:'+k+'" '+(S.busy?'disabled':'')+'>Vender</button></div>').join(''):'<div class="note">Tu depot de aquí está vacío. Guarda cosas en la Sala del Depot de esta ciudad.</div>');
   return h}

@@ -140,14 +140,14 @@ function rentRows(){const h=hs(),on=active(),cur=hid();let o='';
   Object.keys(HOUSES).filter(id=>HOUSES[id].town===town).sort((a,b)=>HOUSES[a].cells-HOUSES[b].cells).forEach(id=>{const sz=HOUSES[id].cells;const mine=on&&cur===id;
     const dis=(on&&!mine)?'disabled':'';
     o+='<div class="row"><span class="nm">🏠 '+HOUSES[id].n+(mine?' <b>(tuya)</b>':'')+'<span class="sub">'+sz+' casillas'+(sz<=12?' · pequeña':sz>=25?' · grande':' · mediana')+(mine?' · quedan '+Math.ceil((h.until-Date.now())/864e5)+' día(s)':'')+'</span></span>'
-     +'<button class="sb" data-a="hrent:'+id+':7" '+(dis||hero.gold<price(id,7)?'disabled':'')+'>7 d · '+money(price(id,7))+'</button>'
-     +'<button class="sb go" data-a="hrent:'+id+':30" '+(dis||hero.gold<price(id,30)?'disabled':'')+'>30 d · '+money(price(id,30))+'</button></div>'});
+     +'<button class="sb" data-a="hrent:'+id+':7" '+(dis||hero.gold<price(id,7)?'disabled':'')+'>7 d · '+gp(price(id,7))+'</button>'
+     +'<button class="sb go" data-a="hrent:'+id+':30" '+(dis||hero.gold<price(id,30)?'disabled':'')+'>30 d · '+gp(price(id,30))+'</button></div>'});
   if(on&&HOUSES[cur]&&HOUSES[cur].town!==town)o+='<div class="note">Tienes alquilada una casa en '+HOUSE_TOWNS[HOUSES[cur].town].n+'.</div>';
   return o}
 function shopHTML(){let o='<div class="note">Muebles y decoraciones para tu casa. Cómpralos aquí y colócalos desde dentro con el botón 🏠 que aparece al entrar a tu casa.</div>';
   const grp=[['Muebles','f'],['Alfombras','r'],['Pared','w']];
   grp.forEach(g=>{o+='<h4>'+g[0]+'</h4>';Object.keys(DECOR).filter(k=>DECOR[k].layer===g[1]).forEach(k=>{const D=DECOR[k],n=(hs().inv[k]||0);
-    o+='<div class="row"><span class="nm">'+D.ic+' '+D.n+(n?'<span class="sub">Tienes '+n+' sin colocar</span>':'')+'</span><button class="sb" data-a="dbuy:'+k+'" '+(hero.gold<D.p?'disabled':'')+'>'+money(D.p)+' <i class="cn"></i></button></div>'})});
+    o+='<div class="row"><span class="nm">'+D.ic+' '+D.n+(n?'<span class="sub">Tienes '+n+' sin colocar</span>':'')+'</span><button class="sb" data-a="dbuy:'+k+'" '+(hero.gold<D.p?'disabled':'')+'>'+gp(D.p)+' <i class="cn"></i></button></div>'})});
   return o}
 
 /* ---------- panel dentro de la casa ---------- */

@@ -64,7 +64,7 @@ const EVT=(function(){
     if(!part&&Math.random()<.3+.4*Math.min(1,share)){let t=0;SETS.forEach((q,i)=>{if(q.req<=bd.lv)t=i});const sl=ALLSLOTS[(Math.random()*ALLSLOTS.length)|0],id=gid(sl,t);if(t>0&&!hero.own.has(id)){giveGear(id,true);g=' · 🛡️ '+gearName(id)}}
     if(!part&&typeof WBRARE!=='undefined'&&WBRARE[bd.mob]){const R=WBRARE[bd.mob];if(!hero.mounts.includes(R.mount)&&Math.random()<.04+.04*Math.min(1,share)){collectPickup({kind:'mount',id:R.mount,n:1})}else if(!(hero.comps||[]).includes(R.pet)&&Math.random()<.06+.06*Math.min(1,share)){collectPickup({kind:'pet',id:R.pet,n:1})}}
     if(!part&&Math.random()<.06+.06*Math.min(1,share)){const sl=ALLSLOTS[(Math.random()*ALLSLOTS.length)|0],t2=Math.min(SETS.length-1,bossTier(bd.lv)+2),id=gid(sl,t2);if(!hero.own.has(id)){giveGear(id,true);g+=' · ⭐ RARO: '+gearName(id)}}
-    toast(part?'🌍 El jefe se escapó, pero peleaste: +'+money(xp)+' XP · +'+money(gold)+' <i class="cn"></i> · +10 pts del Pase':'🏆 ¡Jefe mundial derrotado entre todos! +'+money(xp)+' XP · +'+money(gold)+' <i class="cn"></i> · +30 pts del Pase'+g,7000);try{saveGame()}catch(e){}}
+    toast(part?'🌍 El jefe se escapó, pero peleaste: +'+money(xp)+' XP · +'+gp(gold)+' <i class="cn"></i> · +10 pts del Pase':'🏆 ¡Jefe mundial derrotado entre todos! +'+money(xp)+' XP · +'+gp(gold)+' <i class="cn"></i> · +30 pts del Pase'+g,7000);try{saveGame()}catch(e){}}
   function tick(){try{
     if(typeof LV==='undefined'||!LV)return;
     const s=slotNow(),bn=band(s);

@@ -100,10 +100,10 @@ function tradeHTML(){
   if(!both())return '<div class="note">🤝 Esperando a otro jugador en la casilla de <b>enfrente</b> (al otro lado del mostrador). Cuando llegue, los dos ponen lo que ofrecen y confirman.</div>';
   const c=canon(),mOk=m.okh===c,oOk=o.okh===c,busy=hero.tradeP&&hero.tradeP.c===c;
   let h='<div class="note">🤝 Intercambiando con <b>'+(o.n||'?')+'</b>. Si cualquiera cambia su oferta, hay que volver a confirmar.</div>';
-  h+='<h4>Tu oferta'+(mOk?' ✔':'')+'</h4>'+listOf(m.it)+'<div class="row"><span class="nm"><i class="cn"></i> Oro: <b>'+money(m.g||0)+'</b></span>'+[['+100','100'],['+1000','1000'],['+10k','10000']].map(x=>'<button class="sb" data-s="og:'+x[1]+'" '+(mOk?'disabled':'')+'>'+x[0]+'</button>').join('')+'<button class="sb" data-s="og:clear" '+(mOk?'disabled':'')+'>0</button></div>';
+  h+='<h4>Tu oferta'+(mOk?' ✔':'')+'</h4>'+listOf(m.it)+'<div class="row"><span class="nm"><i class="cn"></i> Oro: <b>'+gp(m.g||0)+'</b></span>'+[['+100','10'],['+1.000','100'],['+10.000','1000']].map(x=>'<button class="sb" data-s="og:'+x[1]+'" '+(mOk?'disabled':'')+'>'+x[0]+'</button>').join('')+'<button class="sb" data-s="og:clear" '+(mOk?'disabled':'')+'>0</button></div>';
   const ks=Object.keys(sortIt(m.it||{}));
   if(ks.length&&!mOk)h+=ks.map(k=>'<div class="row"><span class="nm" style="opacity:.8">quitar '+ico(k)+' '+name(k)+'</span><button class="sb" data-s="or:'+k+':1">−1</button><button class="sb" data-s="or:'+k+':all">Quitar</button></div>').join('');
-  h+='<h4>Oferta de '+(o.n||'?')+(oOk?' ✔':'')+'</h4>'+listOf(o.it)+'<div class="row"><span class="nm"><i class="cn"></i> Oro: <b>'+money(o.g||0)+'</b></span></div>';
+  h+='<h4>Oferta de '+(o.n||'?')+(oOk?' ✔':'')+'</h4>'+listOf(o.it)+'<div class="row"><span class="nm"><i class="cn"></i> Oro: <b>'+gp(o.g||0)+'</b></span></div>';
   h+='<div style="text-align:center;margin:8px 0">'+(busy?'<span class="note">Intercambiando…</span>':mOk?'<button class="sb" data-s="unok">Quitar mi confirmación</button> <span class="note">Esperando al otro…</span>':'<button class="sb go" data-s="ok">✔ Confirmar intercambio</button>')+'</div>';
   const d=dd(t),inv=Object.keys(d).filter(k=>d[k]>0&&!(m.it&&m.it[k]>=d[k]));
   if(!mOk)h+='<h4>Tu depot de '+TN[t]+' (toca para ofrecer)</h4>'+(inv.length?inv.map(k=>row(k,d[k]-((m.it&&m.it[k])||0),'oa')).join(''):'<div class="note">No queda nada por ofrecer. Guarda cosas en la pestaña Depot.</div>');

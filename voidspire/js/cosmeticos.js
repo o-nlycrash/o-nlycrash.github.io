@@ -208,7 +208,7 @@ const COS=(function(){
   function pts(n){const p=ps(),l0=lvl();if(p.pts>=PTS*20)return;p.pts=Math.min(PTS*20,p.pts+n);const l1=lvl();if(l1>l0)toast('🎟 ¡Pase de temporada: nivel '+l1+'! Reclama tu premio en el botón 🎟',3500)}
   function claim(i,track){const p=ps(),key=i+track;if(p.done.includes(key)||lvl()<i)return;if(track==='p'&&!p.prem){toast('🔒 Es del pase Premium',1600);return}
     const r=PASS[i-1][track];if(!r)return;p.done.push(key);
-    if(r.gold){hero.gold+=r.gold;toast('🪙 +'+r.gold.toLocaleString('es'),1800)}
+    if(r.gold){hero.gold+=r.gold;toast('🪙 +'+gp(r.gold),1800)}
     if(r.items)for(const k in r.items)hero.items[k]=(hero.items[k]||0)+r.items[k];
     if(r.comp&&typeof CP!=='undefined')CP.give(r.comp);if(r.soul){hero.soul=Math.min(3,(hero.soul||0)+r.soul);toast('🪬 +1 Amuleto del Alma',2200)}
     if(r.cos)give(r.cos);try{saveGame()}catch(e){}}
@@ -224,7 +224,7 @@ const COS=(function(){
   // ---------- panel ----------
   let panel=null,tab='cos';
   const POT={hp:'🧪',mp:'🧴'};
-  const rtxt=r=>!r?'':[r.gold?'🪙 '+r.gold.toLocaleString('es'):'',r.items?Object.keys(r.items).map(k=>(r.items[k]+'× '+(/^hp/.test(k)?'poción de vida':/^mp/.test(k)?'poción de maná':k)+' '+(k.match(/\d+/)||[''])[0])).join(', '):'',r.cos?'🎨 '+CAT[r.cos].n:'',r.comp?'🐾 Compañero: Lobito de escarcha':'',r.soul?'🪬 Amuleto del Alma':''].filter(Boolean).join(' · ');
+  const rtxt=r=>!r?'':[r.gold?'🪙 '+gp(r.gold):'',r.items?Object.keys(r.items).map(k=>(r.items[k]+'× '+(/^hp/.test(k)?'poción de vida':/^mp/.test(k)?'poción de maná':k)+' '+(k.match(/\d+/)||[''])[0])).join(', '):'',r.cos?'🎨 '+CAT[r.cos].n:'',r.comp?'🐾 Compañero: Lobito de escarcha':'',r.soul?'🪬 Amuleto del Alma':''].filter(Boolean).join(' · ');
   // vistas previas animadas (tu personaje con el aura / la estela / el nombre puesto; oro y pociones del pase)
   const PW=72,PH=62;
   const prevTag=(d,w,h)=>{w=w||PW;h=h||PH;return '<canvas class="cvp" '+d+' width="'+w*2+'" height="'+h*2+'" style="width:'+w+'px;height:'+h+'px;border-radius:9px;background:radial-gradient(circle at 50% 70%,rgba(255,255,255,.12),rgba(255,255,255,.03));flex:none"></canvas>'};
