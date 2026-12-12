@@ -169,6 +169,36 @@ function buildSalas(L){
     const dx=s.tx+s.door;for(let y=s.ty+s.h;y<=s.ty+s.h+1;y++)for(let x=dx-1;x<=dx+1;x++)if(L.get(x,y)!==T.WATER&&L.get(x,y)!==T.WALL)L.set(x,y,T.COBBLE);
     const lx=(dx+2)*TS,ly=(s.ty+s.h+1.9)*TS;L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.5)});
   L.noSpawn=(L.noSpawn||[]).concat(SALAS.map(s=>[(s.tx-2)*TS,(s.tx+s.w+2)*TS,(s.ty-2)*TS,(s.ty+s.h+5)*TS]))}
+/* ---------- Murallas redondeadas: cada ciudad queda dentro de su muro, con puertas y torres ---------- */
+const TOWN_WALLS=[
+ {town:'ciudad',n:'Ciudad de OnlyCrash',x0:59,y0:33,x1:101,y1:91,r:[12,12,12,12],gates:[['w',62,64],['e',52,54],['s',79,81],['n',78,80]]},
+ {town:'escarcha',n:'Aldea Escarcha',x0:7,y0:49,x1:58,y1:98,r:[16,7,16,14],gates:[['e',62,64],['n',32,34],['s',26,28]]},
+ {town:'khet',n:'Oasis de Khet',x0:137,y0:51,x1:176,y1:99,r:[9,5,9,9],gates:[['w',60,62],['s',164,166],['n',150,152]]}];
+function buildWalls(L,Z){
+  TOWN_WALLS.forEach(w=>{
+    const inside=(x,y)=>{if(x<w.x0||x>w.x1||y<w.y0||y>w.y1)return false;const R=w.r,rr=y<(w.y0+w.y1)/2?(x<(w.x0+w.x1)/2?R[0]:R[1]):(x<(w.x0+w.x1)/2?R[3]:R[2]),right=x>(w.x0+w.x1)/2,top=y<(w.y0+w.y1)/2,cx=!right?(x<w.x0+rr?w.x0+rr:x):(x>w.x1-rr?w.x1-rr:x),cy=top?(y<w.y0+rr?w.y0+rr:y):(y>w.y1-rr?w.y1-rr:y);return (x-cx)*(x-cx)+(y-cy)*(y-cy)<=rr*rr+.5};
+    // limpiar muros viejos, árboles y rocas dentro
+    L.objs.slice().forEach(o=>{if((o.k==='tree'||o.k==='rock'||o.k==='deadtree'||o.k==='bush'||o.k==='crystal')&&o.x>w.x0*TS&&o.x<(w.x1+1)*TS&&o.y>w.y0*TS&&o.y<(w.y1+1)*TS)removeObj(L,o)});
+    for(let y=w.y0;y<=w.y1;y++)for(let x=w.x0;x<=w.x1;x++){if(!inside(x,y))continue;
+      if(L.get(x,y)===T.WALL&&!L.winfo.has(y*L.w+x))L.set(x,y,T.COBBLE)}
+    const wall=[];
+    for(let y=w.y0;y<=w.y1;y++)for(let x=w.x0;x<=w.x1;x++){if(!inside(x,y))continue;
+      let edge=false;for(let dy=-1;dy<=1&&!edge;dy++)for(let dx=-1;dx<=1;dx++)if(!inside(x+dx,y+dy)){edge=true;break}
+      if(edge&&!L.winfo.has(y*L.w+x)){L.set(x,y,T.WALL);wall.push([x,y])}}
+    // torres en las esquinas redondeadas
+    [[w.x0+w.r[0],w.y0+w.r[0],-1,-1,w.r[0]],[w.x1-w.r[1],w.y0+w.r[1],1,-1,w.r[1]],[w.x1-w.r[2],w.y1-w.r[2],1,1,w.r[2]],[w.x0+w.r[3],w.y1-w.r[3],-1,1,w.r[3]]].forEach(c=>{
+      const tx=Math.round(c[0]+c[2]*c[4]*.707),ty=Math.round(c[1]+c[3]*c[4]*.707);
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inside(tx+dx-c[2],ty+dy-c[3])&&!L.winfo.has((ty+dy-c[3])*L.w+tx+dx-c[2]))L.set(tx+dx-c[2],ty+dy-c[3],T.WALL);
+      const lx=(tx-c[2]*3+.5)*TS,ly=(ty-c[3]*3+.5)*TS;L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.5)});
+    // puertas (3 casillas) + camino empedrado que sale
+    w.gates.forEach(g=>{const side=g[0],a=g[1],b=g[2];
+      for(let t=a;t<=b;t++)for(let d=-2;d<=3;d++){let x,y;if(side==='w'){x=w.x0+d-1;y=t}else if(side==='e'){x=w.x1-d+1;y=t}else if(side==='n'){x=t;y=w.y0+d-1}else{x=t;y=w.y1-d+1}
+        if(L.winfo.has(y*L.w+x)||L.get(x,y)===T.WATER&&d>0)continue;L.set(x,y,T.COBBLE)}
+      const m=Math.round((a+b)/2),lx=side==='w'||side==='e'?(side==='w'?w.x0-1.2:w.x1+2.2)*TS:(a-.8)*TS,ly=side==='w'||side==='e'?(a-.8)*TS:(side==='n'?w.y0-1.2:w.y1+2.2)*TS;
+      [0,1].forEach(i=>{const px=side==='w'||side==='e'?lx:(a-.8+i*(b-a+2.6))*TS,py=side==='w'||side==='e'?(a-.8+i*(b-a+2.6))*TS:ly;L.add({k:'lamp',x:px,y:py,hw:30,up:100});L.light(px,py-74,150,[255,200,110],.5)})});
+    L.noSpawn=(L.noSpawn||[]).concat([[(w.x0-1)*TS,(w.x1+3)*TS,(w.y0-1)*TS,(w.y1+3)*TS]]);
+    L.zones.unshift({n:w.n,x0:w.x0,y0:w.y0,x1:w.x1+1,y1:w.y1+1,pvp:'safe',lv:'Zona segura',ic:'🛡'})});
+}
 function buildLots(L){
   const STY=['casa_a','casa_b','casa_c','casa_d'],rows={};let n=0;
   HOUSE_LOTS.filter(l=>l.n).forEach(l=>{
@@ -580,7 +610,7 @@ function genSurface(){
     'Montaña del Vigía':[18,28],'Cordillera del Norte':[18,28],'Cordillera Este':[20,30],'Glaciar Eterno':[22,32],'Desierto Dorado':[25,35],'Tierras Quemadas':[30,40],'Cordillera Ígnea':[35,46]};
    L.zones.forEach(z=>{const lv=ZL[z.n];if(!lv)return;const A=(z.x1-z.x0)*(z.y1-z.y0);const PR=L.zones.find(q=>q.n==='Pradera Nevada'),x0=z.n==='Tierras Quemadas'?PR.x1+2:z.x0+1; /* así no invade la Pradera Nevada (zona de novatos) */
      SP(Math.max(3,Math.min(18,Math.round((A*(z.x1-x0)/(z.x1-z.x0))/(lv[1]<=6?60:95)))),x0,z.y0+1,z.x1-1,z.y1-1,lv[0],lv[1])})}
-  buildLots(L);buildHall(L);buildDepots(L);buildSalas(L);buildTemplos(L);
+  buildLots(L);buildHall(L);buildDepots(L);buildSalas(L);buildTemplos(L);buildWalls(L,Z);
   L.npcs.push({lvl:'sur',k:'human_f',n:'Ruth · Inmobiliaria',set:1,sc:1,x:28*TS,y:76.5*TS,home:[28*TS,76.5*TS]});
   L.npcs.push({lvl:'sur',k:'human_m',n:'Zaid · Inmobiliario',set:1,sc:1,x:156*TS,y:68.5*TS,home:[156*TS,68.5*TS]});
   L.amb={day:true};
