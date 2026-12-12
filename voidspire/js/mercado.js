@@ -16,7 +16,7 @@ const me=()=>CLOUD.uid();
 const nm=()=>(hero.name||'Jugador').slice(0,14);
 const D=t=>{const d=hero.depot||(hero.depot={});return d[t]||(d[t]={})};
 const redraw=()=>{try{if(npcUI&&npcUI.tab==='Mercado')renderNpc()}catch(e){}};
-const rf=(t,id)=>CLOUD.rt.DB.ref(CLOUD.rt.db,'mk/'+t+(id?'/'+id:''));
+const rf=(t,id)=>CLOUD.rt.DB.ref(CLOUD.rt.db,'mk/global'+(id?'/'+id:''));
 const save=()=>{try{saveGame()}catch(e){}};
 const fail=e=>{const c=(e&&e.code)||String(e);S.err=/PERMISSION/i.test(c)?'El Mercado aún no está activado en el servidor.':'No se pudo conectar ('+c+')';};
 async function refresh(force){const t=town();if(!ok()||S.busy)return;if(!force&&S.loadedTown===t&&Date.now()-S.at<15000)return;
@@ -66,7 +66,7 @@ async function cancel(id){const t=town(),o=S.offers.find(x=>x.id===id);if(!o||!o
   catch(e){fail(e)}
   S.busy=0;await refresh(true)}
 function html(){const t=town();refresh(false);
-  let h='<div class="note">🏪 <b>Mercado de '+TN[t]+'</b>: compra y vende a otros jugadores. Vendes desde el <b>depot de esta ciudad</b> y lo que compras llega a este mismo depot. Comisión de 2% al publicar. Las ofertas son por ciudad.</div>';
+  let h='<div class="note">🏪 <b>Mercado global</b>: lo ven jugadores de todas las ciudades. Vendes desde el <b>depot de '+TN[t]+'</b> y lo que compras llega al depot de la ciudad donde lo recojas. Comisión de 2% al publicar.</div>';
   if(!ok())return h+'<div class="note">🔒 Para usar el Mercado inicia sesión con Google en <b>Ajustes → Nube</b>.</div>';
   h+='<div style="text-align:right;margin:4px 0"><button class="sb" data-a="mrefresh">'+(S.busy?'Cargando…':'↻ Actualizar')+'</button></div>';
   if(S.err)h+='<div class="note" style="color:#ff9a8a">'+S.err+'</div>';
