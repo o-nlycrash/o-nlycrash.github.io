@@ -1,12 +1,13 @@
 'use strict';
 /* =========================================================
-   CASAS · las 4 casas de la plaza se alquilan con Brisa. Cada jugador ve su propia decoración.
+   CASAS · 10+ casas por ciudad (30 en total) que se alquilan con Brisa (Ciudad), Ruth (Escarcha) y Zaid (Khet). Cada jugador ve su propia decoración.
    Muebles comprables con oro, modo decorar (colocar/recoger frente a ti) y muñeco de entrenamiento offline.
    Datos en hero.house = {id, until, stash, items:[{k,ix,iy}], inv:{k:n}, tp:{stat:puntos}, tr:{st,since}}
    ========================================================= */
 const CASA=(()=>{
-const HOUSES={ha:{n:'Casa del Arce',m:1},hb:{n:'Casa Grande',m:1.6},hc:{n:'Casa del Mirador',m:1.3},hd:{n:'Casa Rosa',m:1.2}};
-const price=(id,d)=>Math.round((d===30?HOUSE.d30:HOUSE.d7)*HOUSES[id].m/50)*50;
+const HOUSES={};HOUSE_LOTS.forEach((l,i)=>{const num=HOUSE_LOTS.filter((q,j)=>q.town===l.town&&j<=i).length;HOUSES[l.id]={n:'Casa '+num,town:l.town,cells:(l.w-2)*(l.h-2),m:HOUSE_TOWNS[l.town].mul}});
+const price=(id,d)=>{const H0=HOUSES[id],p7=Math.round(330*H0.cells*H0.m/50)*50;return d===30?Math.round(p7*3.5/50)*50:p7};
+const TOWN_OF={'Brisa · Inmobiliaria':'ciudad','Ruth · Inmobiliaria':'escarcha','Zaid · Inmobiliario':'khet'};
 /* layer: f = suelo (ocupa casillas), r = alfombra (se pisa), w = pared (solo en la fila de arriba) */
 const DECOR={
  cama_azul:{n:'Cama azul',ic:'🛏️',p:600,t:'bed',w:60,d:90,fw:1,fh:2,col:'#4a6ab0'},
@@ -114,17 +115,20 @@ function rent(id,d){const H0=HOUSES[id];if(!H0||(d!==7&&d!==30))return;const h=h
   if(active()&&hid()!==id){toast('Ya tienes alquilada otra casa. Espera a que venza.',2200);return}
   const c=price(id,d);if(hero.gold<c){toast('No te alcanza el oro',1200);return}
   const first=!h.id;hero.gold-=c;h.id=id;h.until=Math.max(Date.now(),h.until||0)+d*864e5;
-  if(first&&!h.gift){h.gift=1;h.inv.cama_azul=(h.inv.cama_azul||0)+1;h.inv.mesa=(h.inv.mesa||0)+1;h.inv.taburete=(h.inv.taburete||0)+1;toast('🏠 '+H0.n+' alquilada por '+d+' días. Brisa te regala una cama, una mesa y un taburete.',3600)}
+  if(first&&!h.gift){h.gift=1;h.inv.cama_azul=(h.inv.cama_azul||0)+1;h.inv.mesa=(h.inv.mesa||0)+1;h.inv.taburete=(h.inv.taburete||0)+1;toast('🏠 '+H0.n+' alquilada por '+d+' días. Te regalan una cama, una mesa y un taburete.',3600)}
   else toast('🏠 '+H0.n+' alquilada por '+d+' días',2200);
   sync();save()}
 
 /* ---------- HTML de Brisa ---------- */
 function rentRows(){const h=hs(),on=active(),cur=hid();let o='';
-  Object.keys(HOUSES).forEach(id=>{const b=bOf(id),sz=b?(b.w-2)+'×'+(b.h-2):'';const mine=on&&cur===id;
+  const town=(typeof npcUI!=='undefined'&&npcUI&&TOWN_OF[npcUI.n.n])||'ciudad';
+  o+='<h4>'+HOUSE_TOWNS[town].n+' · '+Object.keys(HOUSES).filter(k=>HOUSES[k].town===town).length+' casas</h4>';
+  Object.keys(HOUSES).filter(id=>HOUSES[id].town===town).sort((a,b)=>HOUSES[a].cells-HOUSES[b].cells).forEach(id=>{const sz=HOUSES[id].cells;const mine=on&&cur===id;
     const dis=(on&&!mine)?'disabled':'';
-    o+='<div class="row"><span class="nm">🏠 '+HOUSES[id].n+(mine?' <b>(tuya)</b>':'')+'<span class="sub">Interior '+sz+' casillas'+(mine?' · quedan '+Math.ceil((h.until-Date.now())/864e5)+' día(s)':'')+'</span></span>'
+    o+='<div class="row"><span class="nm">🏠 '+HOUSES[id].n+(mine?' <b>(tuya)</b>':'')+'<span class="sub">'+sz+' casillas'+(sz<=12?' · pequeña':sz>=25?' · grande':' · mediana')+(mine?' · quedan '+Math.ceil((h.until-Date.now())/864e5)+' día(s)':'')+'</span></span>'
      +'<button class="sb" data-a="hrent:'+id+':7" '+(dis||hero.gold<price(id,7)?'disabled':'')+'>7 d · '+money(price(id,7))+'</button>'
      +'<button class="sb go" data-a="hrent:'+id+':30" '+(dis||hero.gold<price(id,30)?'disabled':'')+'>30 d · '+money(price(id,30))+'</button></div>'});
+  if(on&&HOUSES[cur]&&HOUSES[cur].town!==town)o+='<div class="note">Tienes alquilada una casa en '+HOUSE_TOWNS[HOUSES[cur].town].n+'.</div>';
   return o}
 function shopHTML(){let o='<div class="note">Muebles y decoraciones para tu casa. Cómpralos aquí y colócalos desde dentro con el botón 🏠 que aparece al entrar a tu casa.</div>';
   const grp=[['Muebles','f'],['Alfombras','r'],['Pared','w']];
@@ -135,12 +139,12 @@ function shopHTML(){let o='<div class="note">Muebles y decoraciones para tu casa
 /* ---------- panel dentro de la casa ---------- */
 let P=null,BTN=null;
 function paint(){if(!P||P.style.display!=='block')return;const h=hs(),b=myB(),ins=inside(b);
-  let o='<h3>🏠 '+(hid()?HOUSES[hid()].n:'Mi casa')+'<span class="x" data-c="close">×</span></h3>';
+  let o='<h3>🏠 '+(hid()&&HOUSES[hid()]?HOUSES[hid()].n+' · '+HOUSE_TOWNS[HOUSES[hid()].town].n:'Mi casa')+'<span class="x" data-c="close">×</span></h3>';
   if(!ins){o+='<div class="note">Entra a tu casa para decorar.</div>';P.innerHTML=o;return}
   o+='<div class="note">Mira hacia donde quieres colocar (camina hacia esa dirección) y toca <b>Colocar</b>. Los objetos de pared van en la fila de arriba. Cada jugador ve su propia decoración.</div>';
   o+='<div class="row"><span class="nm">Recoger lo que tienes enfrente</span><button class="sb go" data-c="pick">✋ Recoger</button></div>';
   const inv=Object.keys(h.inv).filter(k=>h.inv[k]>0&&DECOR[k]);
-  o+='<h4>Mis muebles sin colocar</h4>'+(inv.length?inv.map(k=>'<div class="row"><span class="nm">'+DECOR[k].ic+' '+DECOR[k].n+' ×'+h.inv[k]+'</span><button class="sb go" data-c="place:'+k+'">Colocar</button></div>').join(''):'<div class="note">No tienes muebles sin colocar. Compra en Brisa (pestaña Muebles).</div>');
+  o+='<h4>Mis muebles sin colocar</h4>'+(inv.length?inv.map(k=>'<div class="row"><span class="nm">'+DECOR[k].ic+' '+DECOR[k].n+' ×'+h.inv[k]+'</span><button class="sb go" data-c="place:'+k+'">Colocar</button></div>').join(''):'<div class="note">No tienes muebles sin colocar. Compra con un inmobiliario (pestaña Muebles).</div>');
   const hasD=h.items.some(it=>it.k==='dummy');
   if(hasD){o+='<h4>🎯 Entrenamiento</h4>';
     if(h.tr){const hr=trainHours(),pre=Math.min(hr,hero.stam/ECOST);
@@ -148,7 +152,7 @@ function paint(){if(!P||P.style.display!=='block')return;const h=hs(),b=myB(),in
     else{o+='<div class="note">Elige qué entrenar y cierra el juego: sigues entrenando hasta '+TR_MAXH+' h. Gasta media hora de Energía por hora entrenada y comparte el tope de '+TRAIN_MAX+' niveles con Kael.</div>';
       Object.keys(TRAIN_STATS).forEach(st=>{const n=trainLv(st),tp=(h.tp&&h.tp[st])||0;
         o+='<div class="row"><span class="nm">'+TRAIN_STATS[st][0]+' '+TRAIN_STATS[st][1]+' <b>'+n+'/'+TRAIN_MAX+'</b><span class="sub">'+(n>=TRAIN_MAX?'Máximo':'Siguiente nivel: '+trCost(n)+' h de entrenamiento · llevas '+tp.toFixed(1)+' h'+(hero.lv<trainReq(n)?' · pide Nv '+trainReq(n):''))+'</span></span><button class="sb" data-c="train:'+st+'" '+(n>=TRAIN_MAX?'disabled':'')+'>Entrenar</button></div>'})}}
-  else o+='<h4>🎯 Entrenamiento</h4><div class="note">Compra un <b>Muñeco de entrenamiento</b> en Brisa y colócalo en tu casa para entrenar mientras estás desconectado.</div>';
+  else o+='<h4>🎯 Entrenamiento</h4><div class="note">Compra un <b>Muñeco de entrenamiento</b> con un inmobiliario (pestaña Muebles) y colócalo en tu casa para entrenar mientras estás desconectado.</div>';
   P.innerHTML=o}
 function openPanel(){showPanel('#pCasa',true);paint()}
 function init(){

@@ -111,6 +111,28 @@ function buildHouse(L,tx,ty,w,h,o){
   L.light((tx+o.door+.5)*TS,(dy+1.2)*TS,120,[255,190,100],.35);
   return b;
 }
+/* ---------- casas en alquiler de cada ciudad (tx,ty = esquina; w,h con paredes). Las marcadas n:1 se construyen al final de genSurface ---------- */
+const HOUSE_TOWNS={ciudad:{n:'Ciudad de OnlyCrash',mul:1},escarcha:{n:'Aldea Escarcha',mul:.8},khet:{n:'Oasis de Khet',mul:.9}};
+const HOUSE_LOTS=[
+ {id:'ha',town:'ciudad',tx:61,ty:50,w:6,h:5},{id:'hb',town:'ciudad',tx:69,ty:50,w:7,h:6},{id:'hc',town:'ciudad',tx:86,ty:50,w:6,h:6},{id:'hd',town:'ciudad',tx:93,ty:50,w:7,h:5},
+ {id:'c5',town:'ciudad',tx:60,ty:68,w:5,h:4,n:1},{id:'c6',town:'ciudad',tx:75,ty:68,w:7,h:5,n:1},{id:'c7',town:'ciudad',tx:84,ty:68,w:6,h:5,n:1},{id:'c8',town:'ciudad',tx:92,ty:68,w:8,h:6,n:1},{id:'c9',town:'ciudad',tx:60,ty:77,w:6,h:6,n:1},{id:'c10',town:'ciudad',tx:68,ty:77,w:9,h:7,n:1},
+ {id:'e1',town:'escarcha',tx:30,ty:54,w:6,h:5},{id:'e2',town:'escarcha',tx:30,ty:67,w:7,h:6},
+ {id:'e3',town:'escarcha',tx:9,ty:79,w:5,h:4,n:1},{id:'e4',town:'escarcha',tx:16,ty:79,w:7,h:5,n:1},{id:'e5',town:'escarcha',tx:34,ty:79,w:5,h:5,n:1},{id:'e6',town:'escarcha',tx:41,ty:79,w:6,h:5,n:1},{id:'e7',town:'escarcha',tx:49,ty:79,w:8,h:6,n:1},{id:'e8',town:'escarcha',tx:11,ty:87,w:6,h:6,n:1},{id:'e9',town:'escarcha',tx:19,ty:87,w:5,h:4,n:1},{id:'e10',town:'escarcha',tx:34,ty:87,w:7,h:6,n:1},
+ {id:'k1',town:'khet',tx:146,ty:60,w:6,h:6},
+ {id:'k2',town:'khet',tx:139,ty:67,w:5,h:4,n:1},{id:'k3',town:'khet',tx:164,ty:67,w:7,h:5,n:1},{id:'k4',town:'khet',tx:139,ty:75,w:5,h:5,n:1},{id:'k5',town:'khet',tx:146,ty:75,w:6,h:5,n:1},{id:'k6',town:'khet',tx:154,ty:75,w:8,h:6,n:1},{id:'k7',town:'khet',tx:139,ty:83,w:6,h:6,n:1},{id:'k8',town:'khet',tx:147,ty:83,w:5,h:4,n:1},{id:'k9',town:'khet',tx:147,ty:91,w:7,h:6,n:1},{id:'k10',town:'khet',tx:156,ty:91,w:6,h:5,n:1}];
+function removeObj(L,o){const i=L.objs.indexOf(o);if(i>=0)L.objs.splice(i,1);L.buckets.forEach(a=>{const j=a.indexOf(o);if(j>=0)a.splice(j,1)})}
+function buildLots(L){
+  const STY=['casa_a','casa_b','casa_c','casa_d'],rows={};let n=0;
+  HOUSE_LOTS.filter(l=>l.n).forEach(l=>{
+    L.objs.slice().forEach(o=>{if((o.k==='tree'||o.k==='rock'||o.k==='deadtree'||o.k==='bush'||o.k==='crystal')&&o.x>(l.tx-2)*TS&&o.x<(l.tx+l.w+2)*TS&&o.y>(l.ty-2)*TS&&o.y<(l.ty+l.h+4)*TS)removeObj(L,o)});
+    const door=Math.max(1,Math.min(l.w-2,Math.floor(l.w/2)));
+    placeB(L,STY[n++%4],l.tx,l.ty,l.w,l.h,door,{id:'casa',rent:l.id});
+    for(let y=l.ty+l.h;y<=l.ty+7;y++)if(L.get(l.tx+door,y)!==T.WATER)L.set(l.tx+door,y,T.COBBLE);
+    (rows[l.town+':'+l.ty]=rows[l.town+':'+l.ty]||[]).push(l)});
+  Object.values(rows).forEach(r=>{const x0=Math.min(...r.map(l=>l.tx))-1,x1=Math.max(...r.map(l=>l.tx+l.w))+1,y=r[0].ty+7;
+    for(let x=x0;x<=x1;x++)if(L.get(x,y)!==T.WATER&&L.get(x,y)!==T.WALL)L.set(x,y,T.COBBLE);
+    r.forEach((l,i)=>{if(i%2===0){const lx=(l.tx+Math.floor(l.w/2)+2)*TS,ly=(y+.9)*TS;L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.5)}})});
+  L.noSpawn=[[58,102,66,86],[8,60,77,97],[137,178,65,98]].map(r=>[r[0]*TS,r[1]*TS,r[2]*TS,r[3]*TS])}
 const LIGHTP={fireplace:[210,[255,150,60],.8],forge:[210,[255,130,40],.85],candles:[150,[255,200,110],.6],chandelier:[260,[255,205,120],.65],cauldron:[150,[120,255,170],.5],potions:[130,[200,140,255],.45],lantern:[150,[255,200,110],.55],goldpile:[110,[255,220,110],.35],stove:[130,[255,150,60],.5]};
 const EXTRA={
   alquimia:[{t:'curtain',ix:1,iy:0,w:60,col:'#5a3a8a'},{t:'pelt',ix:1,iy:3,w:70,d:44,col:'#5a4a70'}],
@@ -365,7 +387,7 @@ function embedLevel(B,S,ox,oy,m){
 }
 function placeB(L,key,tx,ty,w,h,door,extra){const st=HOUSE_STYLES[key];
   const b=buildHouse(L,tx,ty,w,h,Object.assign({id:key,n:st.n,roof:st.roof,roof2:st.roof2,wall:st.wall,floor:st.floor,chim:st.chim,door,fac:st.fac,rugs:st.rugs},extra||{}));
-  furnish(L,b,st.props);if(st.npc){const n=st.npc;L.npcs.push({lvl:'sur',k:n.k,n:n.n,set:n.set,sc:n.sc,x:(tx+1+n.ix)*TS,y:(ty+1+n.iy)*TS,home:[(tx+1+n.ix)*TS,(ty+1+n.iy)*TS],inside:b});if(extra&&extra.npcName)L.npcs[L.npcs.length-1].n=extra.npcName}return b}
+  furnish(L,b,extra&&extra.rent?[]:st.props);if(st.npc){const n=st.npc;L.npcs.push({lvl:'sur',k:n.k,n:n.n,set:n.set,sc:n.sc,x:(tx+1+n.ix)*TS,y:(ty+1+n.iy)*TS,home:[(tx+1+n.ix)*TS,(ty+1+n.iy)*TS],inside:b});if(extra&&extra.npcName)L.npcs[L.npcs.length-1].n=extra.npcName}return b}
 function genSurface(){
   const W=CW,H=CH,L=new Level('sur','Superficie',W,H);L.wallStyle='city';
   const R=mulberry(4242),S1=[T.SNOW];
@@ -408,8 +430,8 @@ function genSurface(){
   const placed=[];L.objs.forEach(o=>{if(o.k==='tree'||o.k==='rock'||o.k==='deadtree')placed.push([o.x,o.y])});
   // ---- aldea Escarcha (poblado seguro del oeste) ----
   paint(L,17,63,39,65,T.COBBLE,{seed:61,j:1});paint(L,30,59,33,62,T.COBBLE,{seed:62,j:0});paint(L,17,75,39,77,T.COBBLE,{seed:63,j:1});
-  placeB(L,'taberna',18,54,9,9,2,{npcName:'Berta · Taberna'});placeB(L,'casa_a',30,54,6,5,2,{id:'casa'});
-  placeB(L,'herreria',18,67,9,8,3,{npcName:'Thrain · Herrero'});placeB(L,'casa_b',30,67,7,6,3,{id:'casa'});
+  placeB(L,'taberna',18,54,9,9,2,{npcName:'Berta · Taberna'});placeB(L,'casa_a',30,54,6,5,2,{id:'casa',rent:'e1'});
+  placeB(L,'herreria',18,67,9,8,3,{npcName:'Thrain · Herrero'});placeB(L,'casa_b',30,67,7,6,3,{id:'casa',rent:'e2'});
   road(L,[[22,76],[22,80]],1,T.COBBLE);
   L.add({k:'fountain',x:34*TS,y:64.6*TS,hw:140,up:150,dn:60});L.light(34*TS,64.6*TS-40,170,[140,200,255],.25);
   [[20,64],[28,64],[37,64],[28,76]].forEach(p=>{L.add({k:'lamp',x:p[0]*TS,y:p[1]*TS,hw:30,up:100});L.light(p[0]*TS,p[1]*TS-74,150,[255,200,110],.5)});
@@ -417,7 +439,7 @@ function genSurface(){
   L.npcs.push({lvl:'sur',k:'dwarf_m',n:'Anciano Ventisca',set:1,sc:1,x:11*TS,y:66*TS,home:[11*TS,66*TS]});
   // ---- oasis de Khet (poblado del desierto) ----
   paint(L,147,67,160,69,T.COBBLE,{seed:64,j:1});
-  placeB(L,'casa_c',146,60,6,6,2,{id:'casa'});placeB(L,'alquimia',153,59,9,7,3,{npcName:'Nefer · Alquimista'});
+  placeB(L,'casa_c',146,60,6,6,2,{id:'casa',rent:'k1'});placeB(L,'alquimia',153,59,9,7,3,{npcName:'Nefer · Alquimista'});
   L.npcs.push({lvl:'sur',k:'darkelf_m',n:'Khet · Mercader',set:1,sc:1,x:152*TS,y:68.5*TS,home:[152*TS,68.5*TS]});
   [[150,68],[160,68]].forEach(p=>{L.add({k:'lamp',x:p[0]*TS,y:p[1]*TS,hw:30,up:100});L.light(p[0]*TS,p[1]*TS-74,150,[255,200,110],.5)});
   // ---- entradas a mazmorras nuevas ----
@@ -508,6 +530,9 @@ function genSurface(){
     'Montaña del Vigía':[18,28],'Cordillera del Norte':[18,28],'Cordillera Este':[20,30],'Glaciar Eterno':[22,32],'Desierto Dorado':[25,35],'Tierras Quemadas':[30,40],'Cordillera Ígnea':[35,46]};
    L.zones.forEach(z=>{const lv=ZL[z.n];if(!lv)return;const A=(z.x1-z.x0)*(z.y1-z.y0);const PR=L.zones.find(q=>q.n==='Pradera Nevada'),x0=z.n==='Tierras Quemadas'?PR.x1+2:z.x0+1; /* así no invade la Pradera Nevada (zona de novatos) */
      SP(Math.max(3,Math.min(18,Math.round((A*(z.x1-x0)/(z.x1-z.x0))/(lv[1]<=6?60:95)))),x0,z.y0+1,z.x1-1,z.y1-1,lv[0],lv[1])})}
+  buildLots(L);
+  L.npcs.push({lvl:'sur',k:'human_f',n:'Ruth · Inmobiliaria',set:1,sc:1,x:28*TS,y:76.5*TS,home:[28*TS,76.5*TS]});
+  L.npcs.push({lvl:'sur',k:'human_m',n:'Zaid · Inmobiliario',set:1,sc:1,x:156*TS,y:68.5*TS,home:[156*TS,68.5*TS]});
   L.amb={day:true};
   return L;
 }
