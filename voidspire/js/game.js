@@ -345,7 +345,7 @@ function meleeFx(ty,a,combo,last){const x=hero.x,y=hero.y,dx=Math.cos(a),dy=Math
   else VFX.slash(x,y,a,last?'#ffe8b0':'#ffffff',{v:combo,r:last?84:60,w:last?1.5:1})}
 /* disparo a distancia: sale a mitad de la animación (al soltar la cuerda / lanzar el hechizo) y el daño llega cuando el proyectil llega */
 function fireRanged(ty,t,ang,last,W){const bow=ty==='bow',col=bow?'#e8dcb0':'#b48aff',d=bow?.27:.26;
-  {const aim=t&&wild.includes(t)?Math.atan2(t.y-hero.y,t.x-hero.x):ang;if(bow)VFX.bowdraw(hero.x,hero.y,aim,d);else VFX.castorb(hero.x,hero.y,aim,d,col)}
+  {const aim=t&&wild.includes(t)?Math.atan2(t.y-hero.y,t.x-hero.x):ang;if(!bow)VFX.castorb(hero.x,hero.y,aim,d,col)}
   setTimeout(()=>{if(hero.hp<=0)return;const a=t&&wild.includes(t)?Math.atan2(t.y-hero.y,t.x-hero.x):ang,L=t&&wild.includes(t)?Math.hypot(t.x-hero.x,t.y-hero.y):170*W.r,x0=hero.x+Math.cos(a)*24,y0=hero.y+Math.sin(a)*24;
     const go=(off)=>{const aa=a+off,tx=hero.x+Math.cos(aa)*L,ty2=hero.y+Math.sin(aa)*L;
       VFX.proj(x0,y0-30,tx,ty2-30,col,{arrow:bow,w:last?1.6:1.15,after:()=>{if(off)return;if(t&&wild.includes(t)){hit(t,last?1.5*W.d:1*W.d,last?120:30);VFX.burst(t.x,t.y-30,col,.6)}}})};
