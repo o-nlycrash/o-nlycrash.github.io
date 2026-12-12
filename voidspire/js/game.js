@@ -354,7 +354,7 @@ function fireRanged(ty,t,ang,last,W){const bow=ty==='bow',col=bow?'#e8dcb0':'#b4
 function lightAttack(){if(hero.mount)hero.mount=null;if(hero.cdA>0||hero.stun>0||hero.blocking||cap||hero.dodgeT>0)return false;
   const W=wMod(),ty=wType(hero.race),seq=ATK[ty]||ATK.sword,t=pickTarget(170*W.r);
   if(!t){hero.swing=.22;hero.cdA=.3*W.cd;const a=faceAngle();ANIM.play(seq[0],{d:W.rg?undefined:.3,ang:a});if(W.rg)fireRanged(ty,null,a,false,W);else meleeFx(ty,a,hero.combo,false);return false}
-  hero.target=t;turnTo(t.x,t.y);hero.combo=hero.comboT>0?(hero.combo+1)%3:0;hero.comboT=1.1;hero.swing=.25;hero.cdA=.42*W.cd;
+  hero.target=t;turnTo(t.x,t.y);hero.aimT=.6;hero.combo=hero.comboT>0?(hero.combo+1)%3:0;hero.comboT=1.1;hero.swing=.25;hero.cdA=.42*W.cd;
   const ang=Math.atan2(t.y-hero.y,t.x-hero.x),last=hero.combo===2;
   ANIM.play(seq[hero.combo],{ang,d:W.rg?undefined:(hero.combo===2?.5:.34)});
   if(W.rg){fireRanged(ty,t,ang,last,W);return true}
@@ -362,7 +362,7 @@ function lightAttack(){if(hero.mount)hero.mount=null;if(hero.cdA>0||hero.stun>0|
   if(Math.hypot(t.x-hero.x,t.y-hero.y)>110){const a=ang;const nx=hero.x+Math.cos(a)*26,ny=hero.y+Math.sin(a)*26;if(!blocked(LV,nx,ny,hero.h)){hero.x=nx;hero.y=ny}}
   if(last)foes().forEach(b=>{if(Math.hypot(b.x-hero.x,b.y-hero.y)<120*W.a)hit(b,1.35*W.d,140)});else{hit(t,1*W.d,60*Math.min(1.4,W.d));if(ty==='scythe')foes().forEach(b=>{if(b!==t&&Math.hypot(b.x-hero.x,b.y-hero.y)<115){let da=Math.atan2(b.y-hero.y,b.x-hero.x)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<1.2)hit(b,.7*W.d,80)}})}return true}
 function heavyAttack(){if(hero.mount)hero.mount=null;if(hero.cdA>0||hero.stun>0||hero.st<25||cap)return false;const W=wMod(),t=pickTarget(200*Math.min(1.6,W.r));hero.st-=25;hero.cdA=.9*W.cd;hero.swing=.35;
-  if(W.rg){const ty=wType(hero.race),bow=ty==='bow',HRG=atkReach(true),tt=pickTarget(HRG),a=tt?Math.atan2(tt.y-hero.y,tt.x-hero.x):faceAngle(),col=bow?'#e8dcb0':'#b48aff';if(tt){turnTo(tt.x,tt.y);hero.target=tt}
+  if(W.rg){const ty=wType(hero.race),bow=ty==='bow',HRG=atkReach(true),tt=pickTarget(HRG),a=tt?Math.atan2(tt.y-hero.y,tt.x-hero.x):faceAngle(),col=bow?'#e8dcb0':'#b48aff';if(tt){turnTo(tt.x,tt.y);hero.target=tt;hero.aimT=.8}
     ANIM.play(bow?'bowshot':'staffcast',{ang:a,d:.6,c:col});
     if(!bow)VFX.castorb(hero.x,hero.y,a,.28,col);
     setTimeout(()=>{if(hero.hp<=0)return;const x0=hero.x+Math.cos(a)*24,y0=hero.y+Math.sin(a)*24;
@@ -595,12 +595,12 @@ function update(dt){
   if(hero.moving){const mx=hero.x+hero.vx*dt,my=hero.y+hero.vy*dt,hh=hero.h,nud=[5,-5,10,-10,16,-16];
     if(!blocked(LV,mx,hero.y,hh))hero.x=mx;else{let okk=false;if(Math.abs(hero.vx)>Math.abs(hero.vy)*.5){for(const d of nud){if(!blocked(LV,mx,hero.y+d,hh)&&!blocked(LV,hero.x,hero.y+d*.5,hh)){hero.x=mx;hero.y+=Math.sign(d)*Math.min(Math.abs(hero.vx)*dt*.9,Math.abs(d));okk=true;break}}}if(!okk){hero.vx=0;if(clickTo&&!path.length)clickTo=null}}
     if(!blocked(LV,hero.x,my,hero.h))hero.y=my;else{let okk=false;if(Math.abs(hero.vy)>Math.abs(hero.vx)*.5){for(const d of nud){if(!blocked(LV,hero.x+d,my,hero.h)&&!blocked(LV,hero.x+d*.5,hero.y,hero.h)){hero.y=my;hero.x+=Math.sign(d)*Math.min(Math.abs(hero.vy)*dt*.9,Math.abs(d));okk=true;break}}}if(!okk){hero.vy=0;if(clickTo&&!path.length)clickTo=null}}
-    if(hero.dodgeT<=0){const ax=Math.abs(hero.vx),ay=Math.abs(hero.vy),horiz=hero.dir==='e'||hero.dir==='w';
+    if(hero.dodgeT<=0&&!(hero.aimT>0&&hero.target&&wild.includes(hero.target))){const ax=Math.abs(hero.vx),ay=Math.abs(hero.vy),horiz=hero.dir==='e'||hero.dir==='w';
       if(ax+ay>1){if(horiz){if(ay>ax*1.7)hero.dir=hero.vy>0?'s':'n';else hero.dir=hero.vx>0?'e':'w'}else{if(ax>ay*.75)hero.dir=hero.vx>0?'e':'w';else hero.dir=hero.vy>0?'s':'n'}}}
     hero.phase+=dt*(spd/190)*6.2}
   else{hero.phase=0;if(spd<18){hero.vx=0;hero.vy=0}}
   skullBlock(px0,py0);hero.h=heightAt(LV,hero.x,hero.y);hero.vh+=(hero.h-hero.vh)*Math.min(1,dt*24);
-  if(hero.swing>0)hero.swing-=dt;
+  if(hero.swing>0)hero.swing-=dt;if(hero.aimT>0)hero.aimT-=dt;
   revealTick();pickupTick(dt);bagTick();skullTick(dt);_saveT+=dt;if(_saveT>6){_saveT=0;saveGame()}
   // escaleras / trampas
   const tx=hero.x/TS|0,ty=hero.y/TS|0,sp=LV.sp(tx,ty);
