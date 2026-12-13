@@ -6,8 +6,8 @@
    - Comisión 2% al publicar (mín. 1). Máx. 10 ofertas activas por jugador. Requiere sesión de Google (Ajustes → Nube).
    ========================================================= */
 const MKT=(()=>{
-const TOWN_OF={'Tesorero Aldric':'ciudad','Tesorera Wyn':'escarcha','Tesorero Amun':'khet','Tesorero Hakim':'ankra','Tesorera Mara':'pantano','Tesorero Elarion':'bosque'};
-const TN={ciudad:'Ciudad de OnlyCrash',escarcha:'Aldea Escarcha',khet:'Oasis de Khet',pantano:'Puerto Cieno',bosque:'Villa Fronda'};
+const TOWN_OF={'Tesorero Aldric':'ciudad','Tesorera Wyn':'escarcha','Tesorero Amun':'khet','Tesorero Hakim':'ankra','Tesorera Mara':'pantano','Tesorero Elarion':'bosque','Tesorero Marino':'brisa','Tesorera Nalani':'palma','Tesorero Jamal':'darashia','Tesorero Durgan':'montana'};
+const TN={ciudad:'Ciudad de OnlyCrash',escarcha:'Aldea Escarcha',khet:'Oasis de Khet',pantano:'Puerto Cieno',bosque:'Villa Fronda',brisa:'Isla Brisa',palma:'Puerto Palma',darashia:'Darashia',montana:'Kar-Dun'};
 const MAXO=10,FEE=.02;
 const S={offers:[],busy:0,err:'',town:'ciudad',at:0,loadedTown:''};
 const town=()=>(typeof npcUI!=='undefined'&&npcUI&&TOWN_OF[npcUI.n.n])||'ciudad';

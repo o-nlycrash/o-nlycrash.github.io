@@ -56,7 +56,7 @@ const SLOT_ES={head:'casco',chest:'armadura',legs:'piernas',boots:'botas',weapon
 const gearSrc=(slot,t,race)=>{if(t<0)return '';const v=VIS(t);if(slot==='weapon'){const ty=wType(race||hero.race);if(ty!=='sword')return weaponArt(v,ty)}return (v===0&&(slot==='shield'||slot==='amulet'))?'':'img/gear/'+v+'_'+SLOT_ES[slot]+'.png'};
 const imgTag=(src,px,alt)=>'<img src="'+src+'" width="'+px+'" height="'+px+'" alt="'+(alt||'')+'" style="vertical-align:middle;object-fit:contain">';
 const MOB_ART={lobo_nieve:'lobo',rata_gigante:'rata',trasgo:'goblin',arana_bosque:'arana',esqueleto:'esqueleto',golem_hielo:'golem',golem_cristal:'golem',yeti:'troll',troll:'troll',elemental_lava:'elemental',gargola:'demonio',diablillo:'demonio',carcelero:'orco',titan_cristal:'golem',rey_hielo:'troll',rey_lich:'caballero',cultista:'caballero'};
-const NPC_ART={'Mirela · Alquimista':'pociones','Tesorero Aldric':'banquero','Tesorera Wyn':'banquero','Tesorero Amun':'banquero','Tesorero Hakim':'banquero','Tesorera Mara':'banquero','Tesorero Elarion':'banquero','Brokk · Herrero':'herrero','Garrus · Guardia':'guardia','Gruk · Guardia':'guardia','Lyra · Guardiana':'pociones','Khet · Mercader':'mercader','Maestro Kael · Entrenador':'guardia','Teo · Pescador':'mercader','Brisa · Inmobiliaria':'banquero'};
+const NPC_ART={'Mirela · Alquimista':'pociones','Tesorero Aldric':'banquero','Tesorera Wyn':'banquero','Tesorero Amun':'banquero','Tesorero Hakim':'banquero','Tesorera Mara':'banquero','Tesorero Elarion':'banquero','Tesorero Marino':'banquero','Tesorera Nalani':'banquero','Tesorero Jamal':'banquero','Tesorero Durgan':'banquero','Brokk · Herrero':'herrero','Garrus · Guardia':'guardia','Gruk · Guardia':'guardia','Lyra · Guardiana':'pociones','Khet · Mercader':'mercader','Maestro Kael · Entrenador':'guardia','Teo · Pescador':'mercader','Brisa · Inmobiliaria':'banquero'};
 const icH=(id,px)=>{const it=ITEM(id);if(!it)return '';return (MATS[id]||POTS[id])?imgTag('img/'+(MATS[id]?'mats':'pots')+'/'+((POTS[id]&&POTS[id].img)||id)+'.png',px||22,it.n):it.ic};
 const gIc=(id,px)=>{const g=gearOpt(id),src=gearSrc(g.slot,g.o.t);return src?'<span data-pv="'+id+'" style="cursor:pointer" title="Toca para ver cómo se ve en tu personaje">'+imgTag(src,px||26,g.o.n)+'</span> ':''};
 /* vista previa viva: tu personaje con la pieza (hoy solo el arma se dibuja en el cuerpo) */
@@ -269,6 +269,7 @@ const NPC_INFO={
  'Teo · Pescador':{role:'fish',say:'Aquí junto al Lago hay peces para quien tenga paciencia. Lanza la caña y no te distraigas cuando pique.'},
  'Padre Elián · Templo':{role:'temple',say:'Que la luz te guíe, viajero. Aquí puedes atar tu alma: si caes, despertarás en este templo.'},
  'Hermana Selene · Templo':{role:'temple',say:'El frío no perdona a los descuidados. Ata tu alma a Escarcha y volverás aquí si caes.'},
+ 'Sacerdote Khepri · Templo':{role:'temple',say:'Las arenas guardan a los suyos. Ata tu alma a Ankrahmun y despertarás entre sus tumbas.'},
  'Sacerdote Anhur · Templo':{role:'temple',say:'El desierto guarda a los suyos. Ata tu alma al Oasis y despertarás bajo mi techo.'},
  'Brisa · Inmobiliaria':{role:'house',say:'¿Cansado de cargar con todo? Alquila una casa en la ciudad y guarda tus cosas a salvo en su baúl.'},
  'Ruth · Inmobiliaria':{role:'house',say:'Casas con jardín en la Aldea Escarcha: baratas, tranquilas y con baúl propio.'},
@@ -276,6 +277,18 @@ const NPC_INFO={
  'Tesorero Aldric':{role:'bank',say:'El oro en mi banco está a salvo: si mueres, solo pierdes el que llevas encima. Y en el depot guardo tus materiales.'},
  'Tesorera Wyn':{role:'bank',say:'Banco y depot de la Aldea Escarcha. Tu oro es el mismo en todas las ciudades; el depot, no.'},
  'Tesorero Hakim':{role:'bank',say:'Banco y depot de Ankrahmun. Tu oro está a salvo entre las tumbas.'},
+ 'Tesorero Durgan':{role:'bank',say:'Entre roca y fuego, tu oro duerme en la montaña.'},
+ 'Brunhilda · Inmobiliaria':{role:'house',say:'Casas talladas en la roca de Kar-Dun: seguras y con baúl.'},
+ 'Sacerdote Thrain · Templo':{role:'temple',say:'La piedra no olvida. Ata tu alma a Kar-Dun y volverás bajo esta montaña si caes.'},
+ 'Tesorero Jamal':{role:'bank',say:'Banco y depot de Darashia, bajo el sol del desierto.'},
+ 'Samira · Inmobiliaria':{role:'house',say:'Casas frescas de adobe en Darashia, con baúl.'},
+ 'Sacerdote Rashid · Templo':{role:'temple',say:'Las dunas guardan secretos. Ata tu alma a Darashia y despertarás aquí.'},
+ 'Tesorera Nalani':{role:'bank',say:'Banco y depot de Puerto Palma, junto a las olas.'},
+ 'Lani · Inmobiliaria':{role:'house',say:'Casas de palma frente al mar en Puerto Palma, con baúl.'},
+ 'Sacerdotisa Moana · Templo':{role:'temple',say:'El mar da y quita. Ata tu alma a Puerto Palma y volverás a esta orilla si caes.'},
+ 'Tesorero Marino':{role:'bank',say:'Banco y depot de Isla Brisa, con brisa y calma.'},
+ 'Brisa Mar · Inmobiliaria':{role:'house',say:'Casas ligeras en Isla Brisa, con baúl.'},
+ 'Sacerdote Coral · Templo':{role:'temple',say:'La brisa te guía. Ata tu alma a Isla Brisa y despertarás en este templo.'},
  'Tesorero Elarion':{role:'bank',say:'Banco y depot de Villa Fronda. Las raíces guardan tu oro mejor que cualquier cerradura.'},
  'Elia · Inmobiliaria':{role:'house',say:'Casas entre los árboles de Villa Fronda: frescas, silenciosas y con baúl.'},
  'Sacerdote Faelan · Templo':{role:'temple',say:'El bosque recuerda a todos sus hijos. Ata tu alma a Villa Fronda y volverás aquí si caes.'},
