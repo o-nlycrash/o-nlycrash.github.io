@@ -20,7 +20,7 @@ const money=n=>Math.round(n).toLocaleString('es');
 const GM=10;
 const gp=n=>Math.round(n*GM).toLocaleString('es');
 const coinsTxt=n=>{const g=Math.round(n*GM),c=Math.floor(g/10000),p=Math.floor(g%10000/100),o=g%100,a=[];if(c)a.push(c+' cristal');if(p)a.push(p+' platino');if(o||!a.length)a.push(o+' oro');return a.join(' · ')};
-const manaRegen=()=>(.75+hero.lv*.04)*((hero.food||0)>0?2.5:1);               /* maná por segundo: MUY lento, para eso están las pociones */
+const manaRegen=()=>(.5+hero.lv*.03)*((hero.food||0)>0?2.5:1);               /* maná por segundo: MUY lento, para eso están las pociones */
 const SLOTW={head:2,chest:4,legs:3,boots:2,weapon:4,shield:3,ring:1,amulet:1};
 const gStat=id=>{const p=id.split(':'),sl=p[0],ix=+p[1],t=(sl==='weapon'||sl==='ring')?ix-1:ix;return typeof eqItemStat==='function'?eqItemStat(sl,t):''};
 const gid=(slot,tier)=>slot+':'+((slot==='weapon'||slot==='ring')?tier+1:tier);
@@ -368,7 +368,7 @@ function trainB(){const o={};for(const k in TRAIN_STATS)o[k]=1+TRAIN_PCT*trainLv
 function recalcStats(full){
   const s=eqStats(hero.eq),dm=durMult();
   const rs=raceSt(),rf=refBonus();const tb=trainB();hero.def=Math.round((s.def*dm.def*rf.def+hero.lv*.2)*rs.def*tb.def);hero.atk=Math.round((s.atk*dm.atk*rf.atk+hero.lv*.3)*rs.atk*tb.atk);hero.set=s.full;
-  hero.mhp=Math.round((110+5*hero.lv)*rs.hp*tb.hp);hero.mmp=Math.round((30+Math.round(2.4*hero.lv))*rs.mp*tb.mp);
+  hero.mhp=Math.round((110+5*hero.lv)*rs.hp*tb.hp);hero.mmp=Math.round((40+6*hero.lv)*rs.mp*tb.mp);
   if(full){hero.hp=hero.mhp;hero.mp=hero.mmp}else{hero.hp=Math.min(hero.hp,hero.mhp);hero.mp=Math.min(hero.mp,hero.mmp)}}
 let _durSig='';
 function wearGear(kind,n){

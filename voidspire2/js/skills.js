@@ -111,3 +111,6 @@ function fxDesc(f){const x=[];f.forEach(e=>{
   else if(e.t==='shield')x.push('Escudo de '+Math.round(e.abs*100)+'% de tu vida ('+e.s+' s)');else if(e.t==='dot')x.push('Daño continuo '+e.s+' s');else if(e.t==='slow')x.push('Ralentiza '+e.s+' s');
   else if(e.t==='stun')x.push('Aturde '+e.s+' s');else if(e.t==='drain')x.push('Roba vida ×'+e.m+' ('+Math.round(e.pct*100)+'%)');else if(e.t==='blink')x.push('Salto de '+e.d+' px');else if(e.t==='net')x.push('Lanza la red para atrapar bichos')});
   return x.join(' · ')}
+
+/* costo de maná estilo Tibia: pozo grande y poderes baratos (se aplica una sola vez) */
+Object.values(RACE_KITS).forEach(k=>k.forEach(s=>{s.mp=Math.max(3,Math.round(s.mp*.4))}));
