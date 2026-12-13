@@ -205,10 +205,10 @@ function shadowE(ctx,x,y,rx,ry,a){ctx.fillStyle='rgba(30,40,60,'+(a||.28)+')';ct
 
 /* ---------- props con arte pixel (img/props) ---------- */
 const PROP_ART={barrel:['barrel','h',46,0],crate:['crate','h',46,0],cask:['cask','h',48,0],sacks:['sacks','h',42,0],table:['table','w',1.05,0],stool:['stool','h',38,0],chest:['chest','w',1.05,0],goldpile:['goldpile','h',36,0],
- anvil:['anvil','h',46,0],forge:['forge','h',118,0],bellows:['bellows','h',32,0],coal:['coal','h',30,0],cauldron:['cauldron','h',54,0],potions:['potiontable','w',1.05,0],plant:['fern','h',58,0],candles:['candelabra','h',84,0],
+ anvil:['anvil','h',46,0],forge:['forge','h',118,0],bellows:['bellows','h',32,0],coal:['coal','h',30,0],cauldron:['cauldron','h',54,0],plant:['fern','h',58,0],candles:['candelabra','h',84,0],
  bookshelf:['bookshelf','h',132,0],shelf:['wizshelf','w',1.0,34],rack:['rack','h',100,0],herbs:['herbs','h',92,52],fireplace:['fireplace','h',136,0],stove:['stove','h',100,0],column:['column','h',140,0],altar:['altar','h',104,0],
- bed:['bed','w',1.0,0],desk:['desk','w',1.0,0],counter:['shopcounter','w',1.05,0],trough:['trough','w',1.0,0],vault:['vault','h',130,0],banner:['banner','h',104,34],shield:['shield','h',70,56],painting:['painting','w',1.25,74],clock:['clock','h',104,0],
- curtain:['curtain','w',1.7,52],map:['map','w',1.0,72],lantern:['lantern','h',88,0],chandelier:['chandelier','w',1.9,150],mat:['rug','flat',1,0],pelt:['pelt','flat',1,0]};
+ bed:['bed','w',1.0,0],vault:['vault','h',130,0],banner:['banner','h',104,34],shield:['shield','h',70,56],painting:['painting','w',1.25,74],clock:['clock','h',104,0],
+ curtain:['curtain','w',1.7,52],map:['map','w',1.0,72],lantern:['lantern','h',88,0],chandelier:['chandelier','w',1.9,150]};
 const PROP_HANG={herbs:1,shield:1,painting:1,clock:0,curtain:1,map:1,banner:1,chandelier:1,mat:1,pelt:1};
 const PIMG={};
 (function(){const v=window.BUILD||'';Object.keys(PROP_ART).forEach(k=>{const n=PROP_ART[k][0];if(!PIMG[n]){const i=new Image();i.onload=()=>{try{chunkCache.clear()}catch(e){}};i.src='img/props/'+n+'.png?v='+v;PIMG[n]=i}})})();
@@ -297,8 +297,8 @@ const DRAW={
       c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1;for(let k=1;k<4;k++){c.beginPath();c.moveTo(x-bw/2,y-k*7.5);c.lineTo(x+bw/2,y-k*7.5);c.stroke()}
       c.fillStyle='#34343c';c.fillRect(x-bw/2+3,y-44,5,44);c.fillRect(x+bw/2-8,y-44,5,44);c.fillRect(x-bw/2,y-31,bw,3);
       c.fillStyle='#e0b840';c.fillRect(x-3,y-34,6,8);c.fillStyle='#5a4210';c.fillRect(x-1,y-31,2,3)}
-    else if(t==='dcounter'){/* mostrador recto de depot: tabla de madera de frente */
-      const bw=Math.min(w,66),g=c.createLinearGradient(0,y-34,0,y);g.addColorStop(0,'#a8743c');g.addColorStop(1,'#6a4424');
+    else if(t==='dcounter'||t==='counter'){/* mostrador recto: tabla de madera de frente */
+      const bw=t==='counter'?w:Math.min(w,66),g=c.createLinearGradient(0,y-34,0,y);g.addColorStop(0,'#a8743c');g.addColorStop(1,'#6a4424');
       c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x-bw/2+2,y-2,bw,5);
       c.fillStyle=g;c.fillRect(x-bw/2,y-26,bw,26);c.fillStyle='#c48c4c';c.fillRect(x-bw/2-3,y-32,bw+6,8);c.fillStyle='#e0aa66';c.fillRect(x-bw/2-3,y-32,bw+6,2);
       c.fillStyle='rgba(0,0,0,.3)';c.fillRect(x-bw/2,y-24,bw,2);c.fillRect(x-bw/2+bw/3,y-22,2,22);c.fillRect(x-bw/2+2*bw/3,y-22,2,22)}
