@@ -203,11 +203,14 @@ function paintTitle(){
 const ST={name:'',race:'human',g:'m',look:defLook()};
 let rot=0,rotAuto=1,pvT=0,pvLast=0;
 const DIRF=[0,4,2];/* frente, lado, espalda */
+/* apariencias de pago: solo bloqueadas para personajes NUEVOS (los ya creados conservan la suya). Se desbloquean con hero.cos.own 'race_<id>' */
+const PAID_RACES=['undead','demon'];
+const raceOpen=id=>!PAID_RACES.includes(id)||((hero.cos&&hero.cos.own)||[]).includes('race_'+id);
 function buildCr(){
   const R=$i('#crR');
   const swatches=(id,sel,orig)=>'<div class="sw" id="'+id+'">'+(orig?'<button class="o'+(sel<0?' on':'')+'" data-v="-1" title="Original">↺</button>':'')+LOOK_COLS.map((c,i)=>'<button data-v="'+i+'" title="'+LOOK_COLN[i]+'" style="background:'+c+'"'+(sel===i?' class="on"':'')+'></button>').join('')+'</div>';
   R.innerHTML='<h4>Nombre</h4><input type="text" id="inName" maxlength="14" autocomplete="off" placeholder="Tu nombre de aventurero"><div id="crErr"></div>'
-   +'<h4>Raza</h4><div class="chs" id="chRace">'+RACES.map(r=>'<button data-v="'+r.id+'">'+r.n+(r.nuevo?'<i>NUEVA</i>':'')+'</button>').join('')+'</div><div id="rn"></div>'
+   +'<h4>Raza</h4><div class="chs" id="chRace">'+RACES.map(r=>'<button data-v="'+r.id+'">'+(raceOpen(r.id)?'':'🔒 ')+r.n+(r.nuevo?'<i>NUEVA</i>':'')+'</button>').join('')+'</div><div id="rn"></div>'
    +'<h4>Vocación</h4><div class="chs" id="chVoc">'+Object.keys(VOCS).map(k=>'<button data-v="'+k+'">'+VOCS[k].ic+' '+VOCS[k].n+'</button>').join('')+'</div><div id="vn" style="font-size:12px;opacity:.85;margin-top:4px"></div>'
    +'<h4>Género</h4><div class="chs" id="chG"><button data-v="m">♂ Hombre</button><button data-v="f">♀ Mujer</button></div>'
    +'<h4>Piel</h4><div class="chs" id="chSkin">'+LOOK_SKIN.map((s,i)=>'<button data-v="'+i+'">'+(s.c?'<b style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(255,255,255,.5);background:'+s.c+'"></b>':'')+s.n+'</button>').join('')+'</div>'
@@ -216,7 +219,7 @@ function buildCr(){
    +'<div class="note" style="font-size:11px;opacity:.65;margin-top:10px">Tu equipo se ve en tu personaje. ¡Más peinados llegan pronto!</div>';
   const inp=$i('#inName');inp.oninput=()=>{ST.name=inp.value;inp.classList.remove('bad');$i('#crErr').textContent='';paintCr()};
   const tap=(sel,fn)=>$i(sel).addEventListener('click',e=>{const b=e.target.closest('button');if(b){fn(b.dataset.v);paintCr()}});
-  tap('#chRace',v=>{ST.race=v;if(!LOOK_HAIR[v+'_'+ST.g])ST.look.hair=-1});tap('#chVoc',v=>{ST.voc=v});tap('#chG',v=>{ST.g=v;if(!LOOK_HAIR[ST.race+'_'+v])ST.look.hair=-1});tap('#chSkin',v=>ST.look.skin=+v);
+  tap('#chRace',v=>{if(!raceOpen(v)){toast('🔒 Esta apariencia será de pago (próximamente). Las razas ya creadas siguen igual.',2600);return}ST.race=v;if(!LOOK_HAIR[v+'_'+ST.g])ST.look.hair=-1});tap('#chVoc',v=>{ST.voc=v});tap('#chG',v=>{ST.g=v;if(!LOOK_HAIR[ST.race+'_'+v])ST.look.hair=-1});tap('#chSkin',v=>ST.look.skin=+v);
   tap('#swTop',v=>ST.look.top=+v);tap('#swLegs',v=>ST.look.legs=+v);tap('#swBoots',v=>ST.look.boots=+v);
   $i('#hairBox').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ST.look.hair=+b.dataset.v;paintCr()}})}
 function paintCr(){
@@ -233,7 +236,7 @@ function drawPv(now){
   const st2=composeStrip(ST.race+'_'+ST.g,{weapon:1,head:0,chest:0,legs:0,boots:0,shield:0,ring:1,amulet:0},ST.look,1);
   if(rotAuto&&now-pvT>2600){pvT=now;rot=(rot+1)%3}
   if(st2){g.imageSmoothingEnabled=false;const f=DIRF[rot]+(rot===1?(Math.floor(now/260)%2):(rot===0?0:0));g.drawImage(st2,f*132,0,132,160,0,0,132,160)}}
-function randomize(){const r=RACES[rndI(RACES.length)];ST.race=r.id;ST.voc=Object.keys(VOCS)[rndI(5)];ST.g=Math.random()<.5?'m':'f';const l=randLook();ST.look=Object.assign(defLook(),l,{boots:Math.random()<.5?-1:rndI(LOOK_COLS.length)});
+function randomize(){const op=RACES.filter(x=>raceOpen(x.id)),r=op[rndI(op.length)];ST.race=r.id;ST.voc=Object.keys(VOCS)[rndI(5)];ST.g=Math.random()<.5?'m':'f';const l=randLook();ST.look=Object.assign(defLook(),l,{boots:Math.random()<.5?-1:rndI(LOOK_COLS.length)});
   if(!LOOK_HAIR[ST.race+'_'+ST.g])ST.look.hair=-1;if(!ST.name.trim()){ST.name=RNAMES[rndI(RNAMES.length)];$i('#inName').value=ST.name}paintCr()}
 function openCreator(){
   if(!$i('#inName'))buildCr();ST.look=defLook();ST.name='';$i('#inName').value='';ST.race='human';ST.voc='knight';ST.g='m';

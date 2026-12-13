@@ -359,6 +359,13 @@ const SAVE_KEY='voidspire2_v1';
 function ownsGear(id){return DEV||hero.own.has(id)}
 function addItem(id,n){hero.items[id]=(hero.items[id]||0)+n;if(hero.items[id]<=0)delete hero.items[id];invDirty=true}
 const itemCount=id=>hero.items[id]||0;
+/* capacidad (peso) estilo Tibia: más con Caballero/Monje, menos con magos; con la mochila llena no recoges más */
+const ITEM_W=id=>{const it=ITEM(id);return it&&it.w!=null?it.w:(POTS[id]?1.5:1)};
+const CAP_G={knight:30,monk:25,paladin:25,druid:15,sorcerer:15};
+const capMax=()=>Math.round(200+(CAP_G[VOC()]||20)*hero.lv);
+function bagW(){let w=0;for(const id in hero.items)w+=hero.items[id]*ITEM_W(id);for(const sl in hero.eq){const t=hero.eq[sl];if(typeof t==='number'&&t>=0)w+=4+1.2*t}return Math.round(w)}
+const canCarry=(id,n)=>bagW()+ITEM_W(id)*n<=capMax();
+let _capT=0;const capWarn=()=>{if(T0-_capT>2){_capT=T0;toast('🎒 Mochila llena ('+bagW()+'/'+capMax()+'): vende o guarda cosas en el depot',2200)}};
 let invDirty=false;
 function durMult(){const ar=['head','chest','legs','boots','shield'].filter(s=>hero.eq[s]>0&&!STARTER(s+':'+hero.eq[s]));
   const avg=ar.length?ar.reduce((a,s)=>a+hero.dur[s],0)/ar.length:100,w=(hero.eq.weapon>0&&!STARTER('weapon:'+hero.eq.weapon))?hero.dur.weapon:100;
@@ -489,8 +496,8 @@ function pickupTick(dt){
   for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];if(p.lvl!==LV.id)continue;p.t+=dt;
     if(p.t>150){pickups.splice(i,1);continue}
     const dx=hero.x-p.x,dy=hero.y-p.y,d=Math.hypot(dx,dy);
-    if(d<130&&p.t>.5){const s=Math.min(d,420*dt);p.x+=dx/d*s;p.y+=dy/d*s}
-    if(d<34&&p.t>.35){collectPickup(p);pickups.splice(i,1)}}}
+    if(d<130&&p.t>.5&&!((p.kind==='mat'||p.kind==='pot')&&!canCarry(p.id,p.n))){const s=Math.min(d,420*dt);p.x+=dx/d*s;p.y+=dy/d*s}
+    if(d<34&&p.t>.35){if((p.kind==='mat'||p.kind==='pot')&&!canCarry(p.id,p.n)){capWarn();continue}collectPickup(p);pickups.splice(i,1)}}}
 
 /* ---------- muerte, loot bag ---------- */
 const BAG_SECS=300;
@@ -673,7 +680,7 @@ function renderInv(){
   h+='<div class="note" style="margin:2px 0">⚡ Energía '+hero.stam.toFixed(1)+' / '+STAM_MAX+' h · XP ×'+stamMult()+(hero.stam<=14?' (descansa para recuperarla)':'')+'</div>';
   h+='<div class="bar" style="height:8px"><i style="width:'+pct+'%;background:#e8c04a"></i></div><div class="note" style="margin-top:2px">XP '+money(hero.xp)+' / '+money(need)+' · Muertes: '+hero.deaths+'</div>';
   h+='<div class="row"><span style="width:28px;text-align:center">'+imgTag('img/mats/amuleto_alma.png',26,'')+'</span><span class="nm">Amuleto del Alma<span class="sub">Si mueres no pierdes nada. Se consume. Con calavera roja no sirve.</span></span><b>×'+hero.soul+'</b></div>';
-  h+='<div class="note" style="margin:2px 0">⚔ Combate '+SKS().arma[0]+' · 🔮 Nv mágico '+SKS().mag[0]+' · 🛡 Escudo '+SKS().esc[0]+'</div>';h+='<div class="note" style="margin:2px 0">🍖 Comida: '+((hero.food||0)>0?'regeneras más rápido · '+Math.ceil(hero.food/60)+' min':'sin comer (cómprala en la Alquimia)')+'</div>';
+  h+='<div class="note" style="margin:2px 0">🎒 Capacidad '+bagW()+' / '+capMax()+'</div>';h+='<div class="note" style="margin:2px 0">⚔ Combate '+SKS().arma[0]+' · 🔮 Nv mágico '+SKS().mag[0]+' · 🛡 Escudo '+SKS().esc[0]+'</div>';h+='<div class="note" style="margin:2px 0">🍖 Comida: '+((hero.food||0)>0?'regeneras más rápido · '+Math.ceil(hero.food/60)+' min':'sin comer (cómprala en la Alquimia)')+'</div>';
   h+='<h4>Pociones</h4>';const pk=Object.keys(POTS).filter(k=>itemCount(k)>0);
   h+=pk.length?pk.map(k=>itemRow(k,itemCount(k))).join(''):'<div class="note">No tienes pociones. En la Alquimia las venden. Tu maná se regenera muy despacio: las pociones de maná son tu aliada.</div>';
   h+='<div style="display:flex;gap:6px;margin-top:6px"><button class="sb" data-a="pot:hp">🧪 Usar vida (F)</button><button class="sb" data-a="pot:mp">🔷 Usar maná (G)</button></div>';
@@ -768,7 +775,7 @@ function npcAction(a){
   if(!npcUI)return;
   if(k==='tab')npcUI.tab=p[1];
   else if(k==='eat'){const f=FOODS.find(x=>x.id===p[1]);if(f&&hero.gold>=f.p&&(hero.food||0)<FOOD_MAX){hero.gold-=f.p;hero.food=Math.min(FOOD_MAX,(hero.food||0)+f.t);toast(f.ic+' Comiste '+f.n.toLowerCase()+' · regeneras más rápido ('+Math.ceil(hero.food/60)+' min)',1500)}}
-  else if(k==='buy'){const P=POTS[p[1]],n=+p[2],c=P.p*n;if(hero.gold>=c&&hero.lv>=P.req){hero.gold-=c;addItem(p[1],n);toast('Compraste '+n+'× '+P.n,1200)}}
+  else if(k==='buy'){const P=POTS[p[1]],n=+p[2],c=P.p*n;if(hero.gold>=c&&hero.lv>=P.req){if(!canCarry(p[1],n)){toast('🎒 No te cabe: capacidad '+bagW()+'/'+capMax(),1600);return}hero.gold-=c;addItem(p[1],n);toast('Compraste '+n+'× '+P.n,1200)}}
   else if(k==='train'){const st=p[1];if(TRAIN_STATS[st]){const n=trainLv(st),c=trainCost(n);if(n<TRAIN_MAX&&hero.gold>=c&&hero.lv>=trainReq(n)){hero.gold-=c;hero.train=hero.train||{};hero.train[st]=n+1;recalcStats();toast(TRAIN_STATS[st][0]+' ¡'+TRAIN_STATS[st][1]+' entrenada! +'+((n+1)*TRAIN_PCT*100).toFixed(1).replace('.0','')+'%',1800);try{saveGame()}catch(e){}}}}
   else if(k==='cast')fishCast();else if(k==='reel')fishReel();else if(k==='fcancel'){fishStop();fishSt.st='idle';fishSt.msg=''}
   else if(k==='sellfish'){let g=0;Object.keys(FISH).map(fishKey).forEach(m=>{const c=itemCount(m);if(c>0){g+=c*itemSell(m);addItem(m,-c)}});hero.gold+=g;if(g)toast('Vendiste tu pescado por '+gp(g)+' <i class="cn"></i>',1800)}
