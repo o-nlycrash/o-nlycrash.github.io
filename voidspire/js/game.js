@@ -579,6 +579,7 @@ function update(dt){
     if(exitT<=0){exitWait=false;doExit()}}
   if(T0-hero.lastHit>5&&hero.hp>0)hero.hp=Math.min(hero.mhp,hero.hp+dt*hero.mhp*.015);
   // movimiento
+  if(!isFinite(hero.vx))hero.vx=0;if(!isFinite(hero.vy))hero.vy=0;if(!isFinite(hero.x)||!isFinite(hero.y)){const st=LV&&LV.start;if(st){hero.x=st.x;hero.y=st.y}}
   let ix=0,iy=0;if(keys['a']||keys['arrowleft'])ix--;if(keys['d']||keys['arrowright'])ix++;if(keys['w']||keys['arrowup'])iy--;if(keys['s']||keys['arrowdown'])iy++;
   if(joyV){ix=joyV[0];iy=joyV[1]}
   if(ix||iy){clickTo=null;path=[]}
@@ -925,7 +926,7 @@ function adapt(raw,dt){if(HQ){if(resScale<1){resScale=1;resize()}return}emaDt+=(
   if(adT>1.2){adT=0;if(emaDt>.028&&resScale>.55){resScale=Math.max(.55,resScale-.1);resize();goodT=0}
     else if(emaDt<.0185){goodT+=1.2;if(goodT>8&&resScale<1){resScale=Math.min(1,resScale+.1);resize();goodT=0}}else goodT=0}}
 function loop(now){if(window.__simPause){last=now;requestAnimationFrame(loop);return}
-  const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;adapt(raw,dt);update(dt);flakeStep(dt);render();miniT+=dt;if(miniT>(IS_TOUCH?.4:.12)){miniT=0;drawMini()}requestAnimationFrame(loop)}
+  let raw=(now-last)/1000;if(!isFinite(raw)||raw<0)raw=.016;const dt=Math.min(.05,raw);last=now;/* si el reloj trae un valor raro el personaje no se queda congelado (velocidad NaN) */adapt(raw,dt);update(dt);flakeStep(dt);render();miniT+=dt;if(miniT>(IS_TOUCH?.4:.12)){miniT=0;drawMini()}requestAnimationFrame(loop)}
 function start(){if(LV)return;
   LEVELS=buildWorld();Object.values(LEVELS).forEach(computeEdges);
   window.LEVELS=LEVELS;

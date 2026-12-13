@@ -18,7 +18,8 @@ function shake(a,t){if(a>shakeA||shakeT<=0){shakeA=a}shakeT=Math.max(shakeT,t||.
 function hitstop(t){stopT=Math.max(stopT,t)}
 
 /* ---------- creadores ---------- */
-function slash(x,y,ang,c,o){o=o||{};add({k:'slash',x,y:y-34,ang,c:c||'#ffffff',r:o.r||62,v:o.v||0,dur:o.dur||.26,w:o.w||1})}
+let _sl={t:0,x:0,y:0,a:0,v:-1};
+function slash(x,y,ang,c,o){o=o||{};const nw=performance.now();/* un mismo golpe no dibuja dos arcos encimados */if(nw-_sl.t<110&&Math.hypot(_sl.x-x,_sl.y-y)<24&&Math.abs(Math.atan2(Math.sin(_sl.a-ang),Math.cos(_sl.a-ang)))<.6&&(o.v||0)===_sl.v)return;_sl={t:nw,x,y,a:ang,v:o.v||0};add({k:'slash',x,y:y-34,ang,c:c||'#ffffff',r:o.r||62,v:o.v||0,dur:o.dur||.26,w:o.w||1})}
 function burst(x,y,c,size){size=size||1;c=c||'#fff0d0';add({k:'burst',x,y,c,s:size,dur:.3+.06*size});
   const n=Math.round(7+5*size);for(let i=0;i<n;i++){const a=rnd(0,6.283),v=rnd(120,300)*(.8+size*.4);spark({k:'line',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7-60,l:rnd(.22,.45),c:i%3?c:'#ffffff',g:420})}
   for(let i=0;i<3;i++)spark({k:'dot',x:x+rnd(-8,8),y:y+rnd(-8,8),vx:rnd(-40,40),vy:rnd(-70,-20),l:.35,c,r:rnd(3,6),g:0,add:1})}
@@ -88,12 +89,12 @@ function drawAir(ctx,T0){
       if(i0<3){ctx.globalAlpha=fade*fr;ctx.drawImage(im,(i0+1)*256,0,256,256,-S2/2,-S2/2,S2,S2)}
       ctx.restore();return}
     if(e.k==='slash'){const p=ease(k/.62),tail=Math.max(0,p-.62),a=1-Math.max(0,(k-.45)/.55);if(a<=0)return;
-      const full=e.v===2,span=full?5.2:2.5,base=e.v===1?e.ang+span/2:e.ang-span/2,dir=e.v===1?-1:1,R=e.r*(full?1.15:1),c=e.c;
+      const full=e.v===2,span=full?4.4:2.2,base=e.v===1?e.ang+span/2:e.ang-span/2,dir=e.v===1?-1:1,R=e.r*(full?1.05:.9),c=e.c;
       ctx.save();ctx.translate(e.x,Y);ctx.scale(1,.8);ctx.globalCompositeOperation='lighter';
       const a0=base+dir*span*tail,a1=base+dir*span*p;
-      ctx.beginPath();ctx.arc(0,0,R,a0,a1,dir<0);ctx.arc(0,0,R*.62,a1,a0,dir>0);ctx.closePath();
-      ctx.fillStyle=rg(c,.5*a);ctx.fill();
-      ctx.lineCap='round';ctx.strokeStyle=rg('#ffffff',.95*a);ctx.lineWidth=5*e.w;ctx.beginPath();ctx.arc(0,0,R,Math.max(a0,a1-dir*1.1)*1,a1,dir<0);ctx.stroke();
+      ctx.beginPath();ctx.arc(0,0,R,a0,a1,dir<0);ctx.arc(0,0,R*.8,a1,a0,dir>0);ctx.closePath();
+      ctx.fillStyle=rg(c,.26*a);ctx.fill();
+      ctx.lineCap='round';ctx.strokeStyle=rg('#ffffff',.95*a);ctx.lineWidth=3*e.w;ctx.beginPath();ctx.arc(0,0,R,Math.max(a0,a1-dir*1.1)*1,a1,dir<0);ctx.stroke();
       ctx.strokeStyle=rg(lite(c,.5),.7*a);ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,R*.62,a0,a1,dir<0);ctx.stroke();
       const hx=Math.cos(a1)*R,hy=Math.sin(a1)*R;const g=ctx.createRadialGradient(hx,hy,0,hx,hy,16);g.addColorStop(0,rg('#ffffff',.95*a));g.addColorStop(1,rg(c,0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(hx,hy,16,0,7);ctx.fill();
       ctx.restore()}
