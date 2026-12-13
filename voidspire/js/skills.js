@@ -106,10 +106,10 @@ paladin:[
  mkSk('Misil sagrado','✨',1,5,18,{t:'shot',len:380,m:1.7,c:'#ffe48a'}),
  mkSk('Rayo divino','☀️',50,30,112,{t:'shot',len:600,m:2.7,pierce:1,c:'#fff3a8'},{t:'stun',r:120,s:1.4,c:'#fff3a8'})],
 druid:[
- mkSk('Golpe de hielo','❄️',1,3.5,10,{t:'shot',len:360,m:1.89,c:'#a8e8ff'},{t:'slow',r:90,f:.5,s:2,at:'tgt'}),
+ mkSk('Golpe de hielo','❄️',1,3.5,10,{t:'shot',len:360,m:2.9,c:'#a8e8ff'},{t:'slow',r:90,f:.5,s:2,at:'tgt'}),
  mkSk('Ola de hielo','🌊',8,12,30,{t:'aoe',r:190,m:1.39,c:'#9ad8ff',at:'cone'},{t:'slow',r:190,f:.4,s:3,at:'tgt'}),
  mkSk('Curación intensa','💚',1,10,26,{t:'heal',p:.5}),
- mkSk('Golpe de tierra','🌿',1,5,14,{t:'shot',len:360,m:1.56,c:'#8ad070'},{t:'dot',r:90,dps:0.25,s:4,c:'#8ad070',at:'tgt'}),
+ mkSk('Golpe de tierra','🌿',1,5,14,{t:'shot',len:360,m:2.3,c:'#8ad070'},{t:'dot',r:90,dps:0.25,s:4,c:'#8ad070',at:'tgt'}),
  mkSk('Raíces vivas','🌱',14,15,36,{t:'slow',r:240,f:.15,s:3.5,c:'#6fbf5a',at:'tgt'}),
  mkSk('Savia vital','🍃',20,22,46,{t:'hot',p:.7,s:8}),
  mkSk('Escudo mágico','🔮',28,26,54,{t:'shield',abs:.5,s:12,c:'#b8a8ff'}),
