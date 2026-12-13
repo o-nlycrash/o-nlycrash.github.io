@@ -134,7 +134,7 @@ const CAP={cx:285,cy:290,hw:45,hh:40,rr:20,
   [[287,313],[296,320],[304,326]],                                                    // rama sur-este
   [[283,312],[274,318],[266,322]]],                                                   // rama sur-oeste
  fixed:[ /* x,y,w,h */
-  [273,253,24,12],[247,262,9,9],[261,256,9,6],[299,258,19,9],[316,272,9,7],[248,298,9,8],[264,296,9,9]],
+  [242,283,5,5],[242,294,5,5],[320,283,5,5],[320,294,5,5],[276,322,5,5],[291,323,5,5],[273,253,24,12],[247,262,9,9],[261,256,9,6],[299,258,19,9],[316,272,9,7],[248,298,9,8],[264,296,9,9]],
  plaza:[285,290,7],market:[306,311,6],
  stalls:[[296,316,5,4],[303,319,5,4],[311,319,5,4],[316,311,5,4],[298,303,5,4]]};
 function capRoadTiles(){const set=new Set(),cr=(p0,p1,p2,p3,t)=>[0,1].map(i=>.5*((2*p1[i])+(-p0[i]+p2[i])*t+(2*p0[i]-5*p1[i]+4*p2[i]-p3[i])*t*t+(-p0[i]+3*p1[i]-3*p2[i]+p3[i])*t*t*t));
@@ -941,6 +941,9 @@ function buildCapital(L){
   CAP.stalls.forEach((q,i)=>{const cols=[[200,90,60],[70,130,90],[60,100,170],[190,150,50],[150,70,130]],c=cols[i%5];
     const b=buildHouse(L,q[0],q[1],q[2],q[3],{id:'puesto',n:'Puesto del Mercado',roof:c,roof2:c.map(v=>Math.max(0,v-40)),wall:[170,140,100],floor:T.WOOD,door:2,fac:{s:'B',pal:{wall:'#aa8c64',roof:'#c85a3c'}}});
     furnish(L,b,[{t:i%2?'sacks':'barrel',ix:0,iy:0,w:46,d:30},{t:'crate',ix:2,iy:0,w:46,d:30}])});
+  /* torres de guardia en las puertas */
+  [[242,283],[242,294],[320,283],[320,294],[276,322],[291,323]].forEach((q,i)=>{const b=buildHouse(L,q[0],q[1],5,5,{id:'torre',n:'Torre de Guardia',roof:[96,100,116],roof2:[70,74,90],wall:[150,146,152],floor:T.BRICK,door:2,fac:{s:'F',pal:{wall:'#969298',roof:'#4a5a7a'}}});
+    furnish(L,b,[{t:'rack',ix:0,iy:0,w:60},{t:'barrel',ix:2,iy:1,w:40,d:30}])});
   buildWalls(L,null,[w]);
   /* calles curvas */
   const road=capRoadTiles(),blocked=(x,y)=>L.winfo.has(y*L.w+x)||L.get(x,y)===T.WALL||L.buildings.some(b=>x>=b.tx&&x<b.tx+b.w&&y>=b.ty&&y<b.ty+b.h);
@@ -964,6 +967,13 @@ function buildCapital(L){
    for(let y=w.y0+4;y<w.y1-3;y++)for(let x=w.x0+4;x<w.x1-3;x++){if(R()>.06||!capInside(x,y,3)||L.get(x,y)!==T.GRASS||blocked(x,y))continue;
      if(near(x,y,2,(a,b)=>L.get(a,b)===T.COBBLE||blocked(a,b)))continue;
      L.add({k:'tree',x:(x+.5)*TS,y:(y+.9)*TS,v:(x+y)&1,s:.95+R()*.2,hw:60,up:150,dn:10,h:L.H(x,y)})}}
+  /* letreros con el nombre de cada edificio */
+  {const NM={banco:['BANCO','Depósito y mercado'],templo:['TEMPLO','Ata tu alma'],sala:['DEPOT','Tus cofres'],alquimia:['ALQUIMIA','Pociones'],herreria:['HERRERÍA','Armas y armaduras'],taberna:['TABERNA','Comida y rumores'],palacio:['PALACIO REAL','Ciudad de OnlyCrash']};
+   L.buildings.forEach(b=>{const t=NM[b.id];if(!t)return;const sx=(b.tx+b.door-1+.5)*TS,sy=(b.ty+b.h+.9)*TS;if(!blocked(b.tx+b.door-1,b.ty+b.h))L.add({k:'sign',x:sx,y:sy,l1:t[0],l2:t[1],hw:90,up:90})});
+   const mk=CAP.market;L.add({k:'sign',x:(mk[0]-2+.5)*TS,y:(mk[1]-2+.5)*TS,l1:'MERCADO',l2:'Puestos y ofertas',hw:90,up:90});
+   [['w',241,288,'OESTE'],['e',328,288,'ESTE'],['s',283,328,'SUR']].forEach(q=>L.add({k:'sign',x:(q[1]+.5)*TS,y:(q[2]+.5)*TS,l1:'CIUDAD DE ONLYCRASH',l2:'Puerta '+q[3],hw:90,up:90}))}
+  /* gente: guardias y la reina */
+  [['Garrus · Guardia','human_m',292,292],['Gruk · Guardia','orc_m',243,292],['Reina Aurelia · Palacio','human_f',285,258]].forEach(q=>L.npcs.push({lvl:'sur',k:q[1],n:q[0],set:q[0][0]==='R'?1:0,sc:1,x:q[2]*TS,y:q[3]*TS,home:[q[2]*TS,q[3]*TS]}));
   L.noSpawn=(L.noSpawn||[]).concat([[(w.x0-6)*TS,(w.x1+6)*TS,(w.y0-6)*TS,(w.y1+6)*TS]]);
 }
 function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle='city';L.noSpawn=[];

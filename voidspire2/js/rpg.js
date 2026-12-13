@@ -280,6 +280,7 @@ const NPC_INFO={
  'Tesorero Amun':{role:'bank',say:'Banco y depot del Oasis. Guarda aquí lo que no quieras perder en el desierto.'},
  'Brokk · Herrero':{role:'smith',say:'Reparo, forjo y vendo. Tu equipo se desgasta con cada golpe; no lo descuides.'},
  'Lirael · Taberna':{role:'quest',say:'¿Una bebida? Primero el trabajo. Los clientes están nerviosos. Y entre nosotros… dicen que un viejo en lo profundo del Bosque Antiguo, al oeste, cría lobos blancos.'},
+ 'Reina Aurelia · Palacio':{role:'quest',say:'Bienvenido a mi ciudad, viajero. Aquí tendrás tu hogar; ahí fuera, el mundo es tuyo para conquistarlo.'},
  'Garrus · Guardia':{role:'quest',say:'Dentro de la ciudad nadie puede atacarte, y tú tampoco a nadie. Fuera, cada quien se cuida.'},
  'Ulla · Pescadora':{role:'fish',say:'En el hielo se pesca esperando, y la espera es la mitad del oficio. Las truchas de glaciar y los peces cristal solo pican aquí.'},
  'Brasco · Pescador':{role:'fish',say:'Sí, se pesca en el agua que hierve junto a la costa. Peces de magma y anguilas de lava: solo en esta isla.'},
