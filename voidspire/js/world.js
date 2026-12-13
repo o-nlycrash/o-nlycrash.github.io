@@ -106,7 +106,7 @@ function buildHouse(L,tx,ty,w,h,o){
   for(let x=tx+1;x<tx+w-1;x++){const wi=L.winfo.get(dy*L.w+x);if(wi&&Math.abs(x-(tx+o.door))>1&&(x-tx)%2===0)wi.win=true}
   for(let y=ty+2;y<ty+h-2;y+=2){const wi=L.winfo.get(y*L.w+tx);if(wi)wi.win=true;const wj=L.winfo.get(y*L.w+tx+w-1);if(wj)wj.win=true}
   (o.door2?[tx+o.door,tx+o.door+1]:[tx+o.door]).forEach(x=>{L.set(x,dy,o.floor||T.WOOD);L.winfo.delete(dy*L.w+x);L.setSpec(x,dy,{k:'door',dir:'ns',wood:1,house:1,b})});
-  (o.rugs||[]).forEach(r=>{for(let y=0;y<r[3];y++)for(let x=0;x<r[2];x++)L.set(tx+1+r[0]+x,ty+1+r[1]+y,T.CARPET)});
+  (o.rugs||[]).forEach(r=>{for(let y=0;y<r[3];y++)for(let x=0;x<r[2];x++){const px=tx+1+r[0]+x,py=ty+1+r[1]+y;if(px<=tx||px>=tx+w-1||py<=ty||py>=ty+h-1)continue;L.set(px,py,T.CARPET)}});
   const cx=(tx+w/2)*TS,cy=(ty+h/2+.5)*TS;
   L.light(cx,cy,w*TS*.62,o.lightc||[255,190,100],.5,1);
   L.light((tx+o.door+.5)*TS,(dy+1.2)*TS,120,[255,190,100],.35);
