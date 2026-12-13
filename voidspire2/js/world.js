@@ -899,8 +899,8 @@ function genIsla(){
    ========================================================= */
 /* Continentes del mundo (cx,cy,rx,ry,bioma). Ciudades: Principal 4, Norte 1, Darama 3, islas 2. */
 const CONTS=[
-  {id:'main',cx:250,cy:285,rx:205,ry:175,b:'grass'},
-  {id:'norte',cx:300,cy:62,rx:165,ry:50,b:'snow'},
+  {id:'main',cx:250,cy:305,rx:205,ry:165,b:'grass'},
+  {id:'norte',cx:290,cy:70,rx:170,ry:62,b:'snow'},
   {id:'darama',cx:600,cy:300,rx:112,ry:190,b:'desert'},
   {id:'islaSO',cx:95,cy:455,rx:70,ry:48,b:'jungle'},
   {id:'islaSE',cx:430,cy:470,rx:58,ry:38,b:'jungle'}];
@@ -909,7 +909,7 @@ function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle=
   L.t.fill(T.WATER);
   const cid=new Int8Array(W*H).fill(-1);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){let best=-1,bv=1;
-    CONTS.forEach((c,k)=>{const d=Math.hypot((x-c.cx)/c.rx,(y-c.cy)/c.ry),n=vnoise(x*.035,y*.035,21+k)*.65+vnoise(x*.09,y*.09,31+k)*.25+vnoise(x*.25,y*.25,41+k)*.1,v=d+(n-.5)*.4;if(v<bv){bv=v;best=k}});
+    CONTS.forEach((c,k)=>{const d=Math.hypot((x-c.cx)/c.rx,(y-c.cy)/c.ry),n=vnoise(x*.035,y*.035,21+k)*.65+vnoise(x*.09,y*.09,31+k)*.25+vnoise(x*.25,y*.25,41+k)*.1,v=d+(n-.5)*.55;if(v<bv){bv=v;best=k}});
     if(best>=0){cid[y*W+x]=best;L.t[y*W+x]=T.SAND}}
   const nearWater=(x,y,r)=>{for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const v=L.get(x+dx,y+dy);if(v===T.WATER)return true}return false};
   const isLand=(x,y)=>{const v=L.get(x,y);return v!==undefined&&v!==T.WATER};
@@ -919,16 +919,27 @@ function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle=
       if(u>.25&&v>.2&&b>.45)L.t[i]=T.SWAMP;               // pantano al sureste
       else if(v<-.35&&u<.1&&a>.4)L.t[i]=T.GRAVEL;          // montañas al noroeste
       else if(v<-.55&&a>.55)L.t[i]=T.ROCK;
+      else if(a>.66&&b>.5)L.t[i]=T.GRAVEL;                 // colinas
       else L.t[i]=T.GRASS}
-    else if(c.b==='snow'){ if(coast){L.t[i]=T.ICE;continue}L.t[i]=a>.58?T.TUNDRA:(b>.7?T.ICE:T.SNOW)}
+    else if(c.b==='snow'){ if(coast){L.t[i]=T.ICE;continue}L.t[i]=(a>.62&&b>.45)?T.ROCK:(a>.55?T.TUNDRA:(b>.72?T.ICE:T.SNOW))}
     else if(c.b==='desert'){ if(coast)continue;
       if(u<-.35&&a>.52)L.t[i]=T.DIRT;else if(v<-.45&&b>.55)L.t[i]=T.GRAVEL;else if(u>.3&&v>.25&&a>.6)L.t[i]=T.DIRT}
     else if(c.b==='jungle'){ if(coast){L.t[i]=T.SAND;continue}L.t[i]=a>.7?T.SWAMP:T.GRASS}}
-  // Darama: oasis y un rio al mar
+  // rios: nacen en un lago y terminan en otro lago (nunca cortan el continente en dos)
+  const river=(x0,y0,x1,y1,seed)=>{let x=x0,y=y0;const n=Math.hypot(x1-x0,y1-y0)|0;for(let k=0;k<n;k++){const t=k/n,bx=x0+(x1-x0)*t,by=y0+(y1-y0)*t,w=(vnoise(k*.045,seed,71)-.5)*60*Math.sin(Math.PI*t);x=bx+w*.7;y=by+w*.3;const xi=Math.round(x),yi=Math.round(y);
+    for(let dx=-1;dx<=1;dx++)if(isLand(xi+dx,yi))L.t[yi*W+xi+dx]=T.WATER}};
+  const lake=(x,y,r,sd,ring)=>{disc(L,x,y,r+4,ring||T.GRASS,{j:2,seed:sd,only:[T.SAND,T.DIRT,T.GRAVEL,T.GRASS,T.SWAMP,T.TUNDRA,T.SNOW]});disc(L,x,y,r,T.WATER,{j:1.5,seed:sd+30,only:[T.GRASS,T.SAND,T.DIRT,T.GRAVEL,T.SWAMP,T.TUNDRA,T.SNOW]})};
+  // continente central
+  [[170,250,9],[330,215,8],[120,340,7],[290,400,9],[380,330,7],[210,170,6]].forEach(([x,y,r],i)=>lake(x,y,r,900+i));
+  river(170,259,290,391,1);river(330,223,380,323,2);river(210,176,330,207,3);river(120,347,170,241,4);
+  // Darama: oasis unidos por un rio que no llega al mar
   const D=CONTS[2],oasis=[[D.cx-30,D.cy-60,7],[D.cx+40,D.cy+70,6],[D.cx-50,D.cy+110,5]];
-  oasis.forEach(([ox,oy,r],i)=>{disc(L,ox,oy,r+4,T.GRASS,{j:2,seed:800+i,only:[T.SAND,T.DIRT,T.GRAVEL]});disc(L,ox,oy,r,T.WATER,{j:1.5,seed:820+i,only:[T.GRASS,T.SAND,T.DIRT,T.GRAVEL]})});
-  {let x=oasis[0][0],y=oasis[0][1]+7;for(let k=0;k<400&&y<H-3;k++){y+=1;x+=(vnoise(k*.08,3,61)-.5)*2.2+.35;const xi=Math.round(x),yi=Math.round(y);if(!isLand(xi,yi)&&k>12)break;
-    for(let dx=-1;dx<=1;dx++)if(isLand(xi+dx,yi))L.t[yi*W+xi+dx]=T.WATER}}
+  oasis.forEach(([ox,oy,r],i)=>lake(ox,oy,r,800+i));
+  river(oasis[0][0],oasis[0][1]+7,oasis[1][0],oasis[1][1]-6,5);
+  // norte: lagos helados
+  [[220,70,7],[360,85,8]].forEach(([x,y,r],i)=>lake(x,y,r,950+i,T.ICE));
+  // istmo (paso por tierra) entre el continente central y Darama
+  for(let x=430;x<=505;x++){const yy=Math.round(270+Math.sin(x*.12)*4);for(let dy=-4;dy<=4;dy++){const i=(yy+dy)*W+x;if(L.t[i]===T.WATER||Math.abs(dy)>=3)L.t[i]=Math.abs(dy)>=3?T.GRAVEL:T.DIRT}}
   const M=CONTS[0];L.start={x:(M.cx+.5)*TS,y:(M.cy+.5)*TS};
   L.t[Math.round(M.cy)*W+Math.round(M.cx)]=T.GRASS;
   L.arr.default=L.start;return L}
