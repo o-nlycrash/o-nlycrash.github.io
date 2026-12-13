@@ -968,10 +968,12 @@ function buildCity(L,d){
   /* palacio (capital) o ayuntamiento */
   {const P=N.palacio;
    if(CAPITAL){const b=buildHouse(L,P[0],P[1],P[2],P[3],{id:'palacio',n:'Palacio Real',roof:[190,150,60],roof2:[150,110,40],wall:[226,218,200],floor:T.BRICK,door:11,door2:1,chim:1,fac:{s:'B',pal:{wall:'#e2dac8',roof:'#b89a3c'}},rugs:[[10,0,2,10]]});
+    L.npcs.push({lvl:'sur',k:'human_m',n:'Maestro del Gremio',set:2,sc:1,x:(P[0]+1+4.5)*TS,y:(P[1]+1+6)*TS,home:[(P[0]+1+4.5)*TS,(P[1]+1+6)*TS],inside:b});
     furnish(L,b,[{t:'altar',ix:10,iy:0,w:110,d:44},{t:'banner',ix:2,iy:0,w:40,up:130,col:'#b8332a'},{t:'banner',ix:6,iy:0,w:40,up:130,col:'#b8332a'},{t:'banner',ix:15,iy:0,w:40,up:130,col:'#b8332a'},{t:'banner',ix:19,iy:0,w:40,up:130,col:'#b8332a'},
      {t:'statue',ix:0,iy:0,w:46,d:38,col:'#d9b640'},{t:'statue',ix:21,iy:0,w:46,d:38,col:'#d9b640'},{t:'chandelier',ix:6,iy:4,w:40},{t:'chandelier',ix:16,iy:4,w:40},
      {t:'candles',ix:8,iy:0,w:30,d:24},{t:'candles',ix:13,iy:0,w:30,d:24},{t:'plant',ix:0,iy:8,w:36,d:28},{t:'plant',ix:21,iy:8,w:36,d:28},{t:'plant',ix:4,iy:8,w:36,d:28},{t:'plant',ix:17,iy:8,w:36,d:28}])}
    else{const b=buildHouse(L,P[0],P[1],P[2],P[3],{id:'ayuntamiento',n:'Ayuntamiento',roof:[150,86,70],roof2:[118,64,52],wall:[214,200,176],floor:T.BRICK,door:6,door2:1,chim:1,fac:{s:'B',pal:{wall:'#d6c8b0',roof:'#96564a'}},rugs:[[5,0,2,8]]});
+    L.npcs.push({lvl:'sur',k:'human_m',n:'Maestro del Gremio',set:2,sc:1,x:(P[0]+1+6.5)*TS,y:(P[1]+1+4.2)*TS,home:[(P[0]+1+6.5)*TS,(P[1]+1+4.2)*TS],inside:b});
     furnish(L,b,[{t:'altar',ix:5,iy:0,w:100,d:44},{t:'banner',ix:2,iy:0,w:40,up:130,col:'#3a6a8a'},{t:'banner',ix:9,iy:0,w:40,up:130,col:'#3a6a8a'},{t:'chandelier',ix:6,iy:3,w:40},{t:'plant',ix:0,iy:6,w:36,d:28},{t:'plant',ix:11,iy:6,w:36,d:28}])}}
   /* puestos del mercado */
   G.stalls.forEach((q,i)=>{const cols=[[200,90,60],[70,130,90],[60,100,170],[190,150,50],[150,70,130]],c=cols[i%5];

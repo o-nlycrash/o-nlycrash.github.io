@@ -327,6 +327,7 @@ const NPC_INFO={
  'Anciano Ventisca':{role:'quest',say:'Shhh… no hables fuerte, los lobos se asustan. Pocos llegan hasta aquí.'},
  'Khet · Mercader':{role:'shop',say:'En el desierto todo tiene precio. Compro lo que traigas.'}
 };
+NPC_INFO['Maestro del Gremio']={role:'guild',say:'Cada vocación tiene sus poderes. Te muestro los tuyos y cuándo los desbloqueas: sube de nivel y los tendrás.'};NPC_ART['Maestro del Gremio']='guardia';
 /* NPC propios por ciudad: mismos servicios, nombre y voz distintos */
 if(typeof CAP_NPCS!=='undefined'){const SAY={'Alquimista':['Pociones frescas, hechas con lo que da esta tierra.',"Aquí el maná se paga con pociones. Y con comida."],'Herrero':['Acero local, buen precio. ¿Qué necesitas forjar?'],'Taberna':['Siéntate, viajero. Aquí se oyen las mejores historias de la región.']};
  Object.keys(CAP_NPCS).forEach(id=>{const c=CAP_NPCS[id],nm=(CITY_DEFS.find(d=>d.id===id)||{}).name||id;
@@ -685,7 +686,7 @@ function questsOf(npcName){
     return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b><span class="sub" style="opacity:.85">'+q.say+'</span><span class="sub">Premio: '+rewardText(q.r)+'</span></span><button class="sb go" data-a="qacc:'+q.id+'">Aceptar</button></div>'}).join('')}
 
 let npcUI=null;
-const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Mercado','Misiones'],quest:['Misiones'],trainer:['Entrenar','Estatuas','Misiones'],fish:['Pescar','Vender pescado'],temple:['Templo'],house:['Casa','Muebles'],ferry:['Viajes']};
+const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Mercado','Misiones'],quest:['Misiones'],trainer:['Entrenar','Estatuas','Misiones'],fish:['Pescar','Vender pescado'],temple:['Templo'],house:['Casa','Muebles'],ferry:['Viajes'],guild:['Poderes']};
 function nearestNpc(r){let best=null,bd=r;if(!LV)return null;LV.npcs.forEach(n=>{const d=Math.hypot(n.x-hero.x,n.y-hero.y);if(d<bd){bd=d;best=n}});return best}
 function openNpc(n){
   const info=NPC_INFO[n.n];
@@ -707,6 +708,8 @@ function renderNpc(){
   else if(tb==='Viajes'){const cur=FERRY.maps.find(m=>m.id===FERRY.here),dest=FERRY.maps.filter(m=>m!==cur&&FERRY.ok(m));
     h+='<div class="note">⚓ Estás en <b>'+(cur?cur.n:'este puerto')+'</b>. Cada viaje se paga (según el nivel del mapa más difícil) y el mismo Capitán te espera en cada puerto: para volver o ir a otro mapa, pagas otra vez.</div>';
     h+=dest.map(m=>{const p=cur?FERRY.fare(cur,m):FERRY.price(m.lv),ok=hero.lv>=m.lv&&hero.gold>=p;return '<div class="row"><span class="nm">'+m.n+'<span class="sub">'+m.info+' · Nivel mínimo '+m.lv+'</span></span><b>'+gp(p)+' <i class="cn"></i></b><button class="sb go" data-a="ferry:'+m.id+'" '+(ok?'':'disabled')+'>Zarpar</button></div>'}).join('')}
+  else if(tb==='Poderes'){const R=RACES.find(x=>x.id===hero.race)||RACES[0],K=RACE_KITS[hero.race]||[],FXN={aoe:'daño en área',shot:'disparo',line:'embestida/línea',heal:'cura',shield:'escudo',buff:'mejora',stun:'aturde',slow:'ralentiza',hot:'cura con el tiempo',dot:'daño con el tiempo',blink:'salto',drain:'roba vida'};
+    h+='<div class="note">⚔ Vocación: <b>'+R.role+'</b> ('+R.n+'). '+R.bonus+' Aquí ves los poderes que tendrás y a qué nivel se desbloquean. Los usas en tu barra de habilidades.</div>'+K.map(s=>{const lock=hero.lv<s.lv,fx=[...new Set(s.fx.map(e=>FXN[e.t]||e.t))].join(' + ');return '<div class="row"><span style="font-size:16px">'+s.ic+'</span><span class="nm">'+s.n+'<span class="sub">'+fx+' · maná '+s.mp+' · recarga '+s.cd+' s'+(lock?' · 🔒 Nv '+s.lv:' · ✔ disponible')+'</span></span></div>'}).join('')}
   else if(tb==='Templo'){const tw=TEMPLOS.find(x=>x.npc===n.n)||TEMPLOS[0],mine=(hero.temple||'ciudad')===tw.town;
     h+='<div class="note">⛪ Eres residente de: <b>'+HOUSE_TOWNS[hero.temple||'ciudad'].n+'</b>. Al morir despiertas en el templo de tu ciudad (con las mismas pérdidas de siempre). Habla con el sacerdote de otra ciudad para mudarte allí.</div>'+(mine?'<div class="note">Ya eres residente de esta ciudad.</div>':'<div class="row"><span class="nm">Hacerme residente de '+HOUSE_TOWNS[tw.town].n+'<span class="sub">Gratis. Mientras no te mudes, siempre reapareces aquí.</span></span><button class="sb go" data-a="tbind:'+tw.town+'">Ser residente</button></div>')}
   else if(tb==='Casa')h+=houseHTML();
