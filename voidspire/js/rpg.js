@@ -453,11 +453,18 @@ function putCorpse(L,x,y,items,boss,m,S){let n=0;for(let i=corpses.length-1;i>=0
   if(items.some(i=>i.k==='mount'||i.k==='pet')){c.fxR=1;if(Math.hypot(x-hero.x,y-hero.y)<1100){rareFx('rare',x,y);toast('🐾 ¡'+m.n+' soltó una RAREZA! Lootea el cadáver',5000)}}}
 function nearestCorpse(R){let b=null,bd=R||110;for(const c of corpses){if(c.lvl!==LV.id)continue;const d=Math.hypot(c.x-hero.x,c.y-hero.y);if(d<bd){bd=d;b=c}}return b}
 let lootC=null;
+/* filtro de loot: materiales ignorados (🚫) no se toman con "Tomar todo" */
+const LOOTIGN=(()=>{try{return new Set(JSON.parse(localStorage.getItem('vs_lootign')||'[]'))}catch(e){return new Set()}})();
+function saveLootIgn(){try{localStorage.setItem('vs_lootign',JSON.stringify([...LOOTIGN]))}catch(e){}}
+const isIgn=it=>it&&it.k==='mat'&&LOOTIGN.has(it.id);
+function takeAllLoot(c){if(!c)return;if(c.m){for(let j=0;j<c.items.length;j++)if(!isIgn(c.items[j]))takeLoot(j)}
+  else{for(let j=c.items.length-1;j>=0&&lootC===c;j--)if(c.items[j]&&!isIgn(c.items[j]))takeLoot(j)}
+  if(lootC===c&&c.items&&c.items.length&&c.items.every(isIgn))renderLoot()}
 function itemLine(it){if(it.k==='mount')return{ic:'🐾',t:'MONTURA: '+MOUNTS[it.id].n+' ⭐'};if(it.k==='pet')return{ic:'🐾',t:'MASCOTA: '+COMPANIONS[it.id].n+' ⭐'};if(it.k==='gold')return{ic:'<i class="cn"></i>',t:gp(it.n)+' de oro'};if(it.k==='gear'){let nm='Equipo';try{nm=gearName(it.id)}catch(e){}return{ic:'🛡️',t:nm+(it.rare?' ⭐ RARO':'')}}const I=ITEM(it.id);return{ic:I.ic,t:it.n+'× '+I.n}}
 function renderLoot(){const p=$('#pLoot');if(!p||!lootC)return;
   p.innerHTML='<h3 style="margin:0 0 6px">💀 '+lootC.n+(lootC.prot&&Date.now()<lootC.prot&&lootC.own&&lootC.own!==(window.CLOUD&&CLOUD.uid&&CLOUD.uid())?' 🔒':'')+'<span class="x" data-a="x" style="float:right;cursor:pointer">×</span></h3>'+
    '<button class="btn" data-a="all" style="width:100%;margin:0 0 4px;padding:9px;border-color:#8ff0a8">✋ Tomar todo</button>'+
-   lootC.items.map((it,i)=>{const l=itemLine(it);return '<button class="btn" data-a="t'+i+'" style="'+(it.pend&&Date.now()-it.pend<3000?'opacity:.45;':'')+'display:flex;width:100%;gap:8px;align-items:center;justify-content:flex-start;margin:3px 0;padding:8px 10px;text-align:left'+(it.rare?';border-color:#ffd24a;box-shadow:0 0 8px #ffd24a88':'')+'"><span style="font-size:18px">'+l.ic+'</span><span>'+l.t+'</span></button>'}).join('')+
+   lootC.items.map((it,i)=>{const l=itemLine(it),ig=isIgn(it);return '<div style="display:flex;gap:4px;align-items:stretch;margin:3px 0"><button class="btn" data-a="t'+i+'" style="'+(it.pend&&Date.now()-it.pend<3000||ig?'opacity:.45;':'')+'display:flex;flex:1;width:auto;min-width:0;gap:8px;align-items:center;justify-content:flex-start;margin:0;padding:8px 10px;text-align:left'+(it.rare?';border-color:#ffd24a;box-shadow:0 0 8px #ffd24a88':'')+'"><span style="font-size:18px">'+l.ic+'</span><span>'+l.t+(ig?' · ignorado':'')+'</span></button>'+(it.k==='mat'?'<button class="btn" data-a="i'+i+'" title="'+(ig?'Volver a tomarlo con Tomar todo':'Ignorar este material en Tomar todo')+'" style="margin:0;padding:0 11px;width:auto;flex:none">'+(ig?'↩':'🚫')+'</button>':'')+'</div>'}).join('')+
    ''}
 function takeLoot(i){if(!lootC)return;const it=lootC.items[i];if(!it)return;
   if(lootC.m){if(!it.pend||Date.now()-it.pend>3000)SHM.take(lootC,it);return}
@@ -465,9 +472,9 @@ function takeLoot(i){if(!lootC)return;const it=lootC.items[i];if(!it)return;
   if((it.k==='mat'||it.k==='pot')&&!canCarry(it.id,it.n)){capWarn();return}
   collectPickup({kind:it.k,id:it.id,n:it.n});if(lootC.bagRef)bagTake(lootC,it);if(it.rare)toast('⭐ ¡Drop raro! '+itemLine(it).t,4000);lootC.items.splice(i,1);if(!lootC.items.length){corpses.splice(corpses.indexOf(lootC),1);lootC=null;showPanel('#pLoot',false)}else renderLoot()}
 function openLoot(c){if(lootC!==c)rareFx('bag',c.x,c.y,!/^Mochila/.test(c.n||''));lootC=c;if(!$('#pLoot')){const p=document.createElement('div');p.id='pLoot';p.className='panel card';p.style.cssText='position:fixed;left:50%;top:6px;right:auto;bottom:auto;transform:translateX(-50%);width:min(280px,86vw);height:auto;min-height:0;max-height:calc(100vh - 12px);overflow:auto;z-index:40;display:none';
-    p.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x'){showPanel('#pLoot',false);lootC=null}else if(k==='all'){if(lootC&&lootC.m){for(let j=0;j<lootC.items.length;j++)takeLoot(j)}else while(lootC&&lootC.items.length){const n0=lootC.items.length;takeLoot(0);if(lootC&&lootC.items.length>=n0)break}}else takeLoot(+k.slice(1))});document.body.appendChild(p)}
+    p.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x'){showPanel('#pLoot',false);lootC=null}else if(k==='all'){takeAllLoot(lootC)}else if(k[0]==='i'){const it=lootC&&lootC.items[+k.slice(1)];if(it&&it.k==='mat'){LOOTIGN.has(it.id)?LOOTIGN.delete(it.id):LOOTIGN.add(it.id);saveLootIgn();renderLoot()}}else takeLoot(+k.slice(1))});document.body.appendChild(p)}
   renderLoot();showPanel('#pLoot',true)}
-function lootNearest(){const c=nearestCorpse(120);if(!c)return false;if($('#pLoot')&&$('#pLoot').style.display==='block'&&lootC===c){if(c.m){for(let j=0;j<c.items.length;j++)takeLoot(j)}else while(lootC&&lootC.items.length){const n0=lootC.items.length;takeLoot(0);if(lootC&&lootC.items.length>=n0)break}}else openLoot(c);return true}
+function lootNearest(){const c=nearestCorpse(120);if(!c)return false;if($('#pLoot')&&$('#pLoot').style.display==='block'&&lootC===c){takeAllLoot(c)}else openLoot(c);return true}
 const ALLSLOTS=['head','chest','legs','boots','weapon','shield','ring','amulet'];
 function giveGear(id,quiet){
   const g=gearOpt(id);
