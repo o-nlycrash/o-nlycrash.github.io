@@ -346,7 +346,7 @@ function useSkill(s){if(hero.mount&&s)hero.mount=null;if(!s){if(unplacedSk()){op
   const dist=Math.hypot(hero.x-x0,hero.y-y0),ka=ANIM.kindOf(s);ANIM.play(ka,{ang:dist>8?Math.atan2(hero.y-y0,hero.x-x0):(lastAim===null?undefined:lastAim),dist,c:(s.fx[0]&&s.fx[0].c)||'#ffffff'})}
 let _hsig='';
 function useUlt(){if(hero.stun>0)return;if(hero.ult<100){toast('Furia: '+Math.floor(hero.ult)+'/100',800);return}hero.ult=0;ANIM.play('leap',{c:'#ffd24a',d:.9});try{VFX.spr(hero.x,hero.y-8,'holy',560,{dur:.9})}catch(e){}VFX.col='#ffd24a';aoe(270,3.6,'ult',true);VFX.col=null;VFX.pillar(hero.x,hero.y,'#ffd24a',230,56);VFX.rune(hero.x,hero.y,230,'#ffd24a',.9);VFX.shock(hero.x,hero.y,290,'#ffd24a');VFX.slash(hero.x,hero.y,faceAngle(),'#ffe48a',{v:2,r:100,w:1.8});VFX.shake(9,.35);VFX.hitstop(.09)}
-const VOC_BK={knight:2.4,paladin:2.0,monk:1.5,druid:.8,sorcerer:.8}; /* como Tibia: caballero y paladín viven del básico; los magos de sus hechizos */
+const VOC_BK={knight:2.4,paladin:2.2,monk:1.7,druid:1.1,sorcerer:1.1}; /* como Tibia: caballero y paladín viven del básico; los magos de sus hechizos */
 const BK=()=>BASIC_K*(VOC_BK[VOC()]||1)*skArma(),hitB=(b,m,k)=>{hero._bas=1;try{hit(b,m,k)}finally{hero._bas=0}};
 const BASIC_K=.6; /* ataque básico base; cada vocación lo multiplica (VOC_BK): caballero/paladín viven del básico, los magos de sus poderes */
 function gapK(b){const d=(b&&b.lv||0)-hero.lv;return d>6?Math.max(.15,1-(d-6)*.045):1}
