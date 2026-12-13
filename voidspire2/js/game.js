@@ -669,7 +669,7 @@ function uiRefresh(){
   $('#hp').style.width=Math.round(hero.hp/hero.mhp*100)+'%';
   $('#hpn').textContent=Math.ceil(hero.hp)+'/'+hero.mhp;$('#bn').textContent=team.length;
   {const sg=hero.race+'|'+hero.lv+'|'+hero.page+'|'+ensureBar().join(',')+'|'+(hero.newSk?1:0);if(sg!==_hsig){_hsig=sg;paintHot()}}
-  for(let j=0;j<3;j++){const s=slotSkill(j),h=s?Math.round(Math.max(0,Math.min(1,(hero.cds[s.id]||0)/s.cd))*100)+'%':'100%',low=!s||hero.mp<s.mp;
+  for(let j=0;j<3;j++){const s=slotSkill(j),h=s?Math.round(Math.max(0,Math.min(1,Math.max((hero.cds[s.id]||0)/s.cd,((hero.grpT[skGrp(s)]||0)-T0)/GRP_CD[skGrp(s)])))*100)+'%':'100%',low=!s||hero.mp<s.mp;
 
     hotEl[j].firstElementChild.style.height=h;skBtn[j].firstElementChild.style.height=h;hotEl[j].classList.toggle('dis',low);skBtn[j].classList.toggle('dis',low)}
   const ur=hero.ult>=100;hotEl[4].firstElementChild.style.height=ur?'0%':'100%';hotEl[4].classList.toggle('rdy',ur);$('#bUlt').classList.toggle('rdy',ur);
