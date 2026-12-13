@@ -958,6 +958,7 @@ let emaDt=.016,adT=0,goodT=0;
 let csMax=IS_TOUCH?1.5:2,lagT=0,lagE=.016;
 /* contador de FPS (prueba): fps, peor cuadro del último segundo, resolución del suelo y DPR */
 const FPSB=document.createElement('div');FPSB.style.cssText='position:fixed;right:6px;top:calc(max(8px,env(safe-area-inset-top)) + 42px);z-index:60;pointer-events:none;font:700 11px/1.2 system-ui;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:9px;white-space:nowrap';document.body.appendChild(FPSB);
+const VERB=document.createElement('div');VERB.textContent='v'+String(window.BUILD||'');VERB.style.cssText='position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:60;pointer-events:none;font:600 9px/1 system-ui;color:#fff;opacity:.35;text-shadow:0 0 2px #000';document.body.appendChild(VERB);
 let fpsN=0,fpsT=0,fpsW=0;function fpsTick(raw){fpsN++;fpsT+=raw;if(raw>fpsW)fpsW=raw;if(fpsT>=1){const f=Math.round(fpsN/fpsT);FPSB.textContent=String(window.BUILD||'').slice(-3)+' · '+f+' fps · '+Math.round(fpsW*1000)+'ms · x'+CS+' · d'+DPR.toFixed(1);FPSB.style.color=f>=50?'#9f9':f>=30?'#fd6':'#f88';fpsN=0;fpsT=0;fpsW=0}}
 function adapt(raw,dt){if(HQ){if(resScale<1){resScale=1;resize()}
   /* si el suelo nítido hace ir lento, vuelve solo al suelo normal (la calidad alta del resto no cambia) */
