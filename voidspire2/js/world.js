@@ -1138,6 +1138,21 @@ function buildWorld(){
   LV.mor1=genDungeon('mor1','Fortaleza de Morgath · Muros Exteriores',80,56,1801,{style:'crypt',floor:T.BRICK,n:10,upFrom:'sur',downTo:'mor2',spikes:3,fires:3,pits:1,pitTo:'mor2',mobs:2,lv:[34,40],lvTxt:'Nv 46-52'});
   LV.mor2=genDungeon('mor2','Fortaleza de Morgath · Calabozos',86,58,1802,{style:'crypt',floor:T.ASH,n:11,upFrom:'mor1',downTo:'mor3',spikes:3,fires:3,pits:1,pitTo:'mor3',mobs:3,lv:[38,44],lvTxt:'Nv 52-56'});
   LV.mor3=genDungeon('mor3','Fortaleza de Morgath · Sala del Trono',92,60,1803,{style:'crypt',floor:T.BRICK,n:11,upFrom:'mor2',boss:1,spikes:4,fires:4,mobs:3,lv:[40,46],lvTxt:'Nv 56-60+ · Jefe'});
+  /* letreros de camino y detalles únicos de plaza por ciudad */
+  {const S=LV.sur,free=(x,y)=>{const q=S.get(x,y);return q!==T.WATER&&q!==T.WALL&&q!==T.ROCK&&q!==T.VOID&&!S.winfo.has(y*S.w+x)&&!S.spec.get(y*S.w+x)&&!S.buildings.some(b=>x>=b.tx-1&&x<b.tx+b.w+1&&y>=b.ty-1&&y<b.ty+b.h+1)&&!S.objs.some(o=>Math.abs(o.x-(x+.5)*TS)<TS*.7&&Math.abs(o.y-(y+.5)*TS)<TS*.7)};
+    const near=(x,y,rad)=>{for(let r=0;r<=rad;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(Math.max(Math.abs(dx),Math.abs(dy))===r&&free(x+dx,y+dy))return[x+dx,y+dy];return null};
+    const AR=['→','↘','↓','↙','←','↖','↑','↗'];
+    CITY_DEFS.forEach(d=>{try{const G=GEOM[d.id],w=G.wall;
+      CITY_DEFS.filter(e=>e!==d).map(e=>({e,dist:Math.hypot(e.cx-d.cx,e.cy-d.cy)})).sort((a,b)=>a.dist-b.dist).slice(0,3).forEach(o=>{
+        const dx=o.e.cx-d.cx,dy=o.e.cy-d.cy,hw=(w.x1-w.x0)/2,hh=(w.y1-w.y0)/2,tt=Math.min(hw/Math.max(1e-6,Math.abs(dx)),hh/Math.max(1e-6,Math.abs(dy)))*o.dist,k=(tt+7)/o.dist,
+          p=near(Math.round(d.cx+dx*k),Math.round(d.cy+dy*k),4);if(!p)return;
+        const ang=Math.atan2(dy,dx),ar=AR[(Math.round(ang/(Math.PI/4))+8)%8],sea=!!(typeof PORT_IDS!=='undefined'&&PORT_IDS.includes(o.e.id)&&o.dist>300);
+        S.add({k:'sign',x:(p[0]+.5)*TS,y:(p[1]+.5)*TS,l1:ar+' '+o.e.name.toUpperCase(),l2:'~'+Math.round(o.dist)+' pasos',hw:90,up:90})});
+      const pz=G.plaza,r=pz[2]+1,put=(f)=>{[[-r,-r],[r,-r],[-r,r],[r,r]].forEach(q=>{const x=pz[0]+q[0],y=pz[1]+q[1];if(free(x,y))f(x,y)})};
+      if(d.theme==='snow'||d.theme==='rock')put((x,y)=>{S.add({k:'fire',t:'brazier',x:(x+.5)*TS,y:(y+.8)*TS,hw:40,up:110,dn:10});S.light((x+.5)*TS,(y+.8)*TS-30,170,[255,170,80],.55,1)});
+      else if(d.theme==='desert'||d.theme==='tropic')put((x,y)=>S.add({k:'tree',jg:1,x:(x+.5)*TS,y:(y+.9)*TS,v:2+((x+y)&1),s:1.05,hw:60,up:150,dn:10,h:S.H(x,y)}));
+      else if(d.theme==='swamp'||d.theme==='forest')put((x,y)=>{S.add({k:'prop',t:'barrel',x:(x+.5)*TS,y:(y+.7)*TS,w:40,d:26,hw:50,up:70,dn:10});if(free(x+1,y))S.add({k:'prop',t:'crate',x:(x+1.5)*TS,y:(y+.7)*TS,w:44,d:30,hw:50,up:70,dn:10})});
+    }catch(e){console.warn('extras',d.id,e)}})}
   /* alcantarillas bajo cada ciudad: primer lugar de caza (como en Tibia) */
   CITY_DEFS.forEach((d,k)=>{try{const G=GEOM[d.id],N=G.named,S=LV.sur,RG=REGIONES['w_'+d.id],lv=RG?[Math.max(1,RG.lv[0]),Math.max(3,RG.lv[0]+3)]:[2,6],id='sw_'+d.id;
     LV[id]=genDungeon(id,'Alcantarillas de '+d.name,56,42,5200+k,{style:'sewer',floor:T.BRICK,n:6,upFrom:'sur',spikes:0,fires:0,mobs:2,lv:lv,lvTxt:'Nv '+lv[0]+'-'+lv[1]});
