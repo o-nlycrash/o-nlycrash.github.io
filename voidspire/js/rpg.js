@@ -374,7 +374,7 @@ function dropLoot(b,m,S){
   if(items.length)putCorpse(L,x,y,items,boss,m,S)}
 /* ---------- cadáveres: hay que lootear (E / botón 💀) ---------- */
 const corpses=[];
-function putCorpse(L,x,y,items,boss,m,S){let n=0;for(let i=corpses.length-1;i>=0;i--)if(corpses[i].lvl===L.id&&++n>24)corpses.splice(i,1);
+function putCorpse(L,x,y,items,boss,m,S){let n=0;for(let i=corpses.length-1;i>=0;i--)if(corpses[i].lvl===L.id&&++n>40)corpses.splice(i,1);
   const c={lvl:L.id,x,y,items,t:0,boss:!!boss,ph:Math.random()*6,n:m.n,rare:items.some(i=>i.rare)};if(typeof SHM!=='undefined')SHM.tagCorpse(c,S);corpses.push(c);
   if(items.some(i=>i.k==='mount'||i.k==='pet')){c.fxR=1;if(Math.hypot(x-hero.x,y-hero.y)<1100){rareFx('rare',x,y);toast('🐾 ¡'+m.n+' soltó una RAREZA! Lootea el cadáver',5000)}}}
 function nearestCorpse(R){let b=null,bd=R||110;for(const c of corpses){if(c.lvl!==LV.id)continue;const d=Math.hypot(c.x-hero.x,c.y-hero.y);if(d<bd){bd=d;b=c}}return b}
@@ -425,7 +425,7 @@ function collectPickup(p){
   else if(p.kind==='mat'||p.kind==='pot'){addItem(p.id,p.n);floaters.push({x:hero.x+rnd(-10,10),y:hero.y-70,t:0,txt:'+'+p.n+' '+ITEM(p.id).ic+' '+ITEM(p.id).n,c:'#cfe8ff'})}
   else if(p.kind==='gear')giveGear(p.id)}
 function pickupTick(dt){
-  for(let i=corpses.length-1;i>=0;i--){const c=corpses[i];c.t+=dt;if(c.t>(c.life||(c.boss?420:150))){if(lootC===c){lootC=null;showPanel('#pLoot',false)}corpses.splice(i,1)}}
+  for(let i=corpses.length-1;i>=0;i--){const c=corpses[i];c.t+=dt;if(c.t>(c.life||(c.boss?900:600))){if(lootC===c){lootC=null;showPanel('#pLoot',false)}corpses.splice(i,1)}}
   if(lootC&&(lootC.lvl!==LV.id||Math.hypot(lootC.x-hero.x,lootC.y-hero.y)>200)){lootC=null;showPanel('#pLoot',false)}
   for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];if(p.lvl!==LV.id)continue;p.t+=dt;
     if(p.t>150){pickups.splice(i,1);continue}
@@ -566,8 +566,8 @@ const PK_COL={gold:'255,217,138',mat:'160,210,255',pot:'255,140,160',gear:'200,1
 function drawPickups(c,L,vx0,vx1,vy0,vy1,T){
   c.textAlign='center';c.textBaseline='alphabetic';
   for(const k of corpses){if(k.lvl!==L.id||k.x<vx0-60||k.x>vx1+60||k.y<vy0-80||k.y>vy1+60)continue;
-    const e=heightAt(L,k.x,k.y)*ELEV,s=k.boss?1.7:1,fade=k.t>((k.life||(k.boss?420:150))-40)?.5+.5*Math.sin(T*10):1;c.save();c.translate(k.x,k.y-e);c.globalAlpha=fade;shadowE(c,0,3,15*s,6*s,.35);
-    c.fillStyle='#3a2f2a';c.beginPath();c.ellipse(0,-4*s,13*s,6*s,0,0,7);c.fill();c.fillStyle='#e8e2d2';c.fillRect(-5*s,-9*s,10*s,4*s);c.beginPath();c.arc(0,-12*s,5*s,0,7);c.fill();c.fillStyle='#222';c.fillRect(-3*s,-13*s,2*s,2*s);c.fillRect(1*s,-13*s,2*s,2*s);
+    const e=heightAt(L,k.x,k.y)*ELEV,s=k.boss?1.7:1,fade=k.t>((k.life||(k.boss?900:600))-40)?.5+.5*Math.sin(T*10):1;c.save();c.translate(k.x,k.y-e);c.globalAlpha=fade;shadowE(c,0,3,15*s,6*s,.35);
+    if(!ANIM.bodies.some(q=>q.lvl===L.id&&Math.abs(q.x-k.x)<60&&Math.abs(q.y-k.y)<50)){c.fillStyle='#3a2f2a';c.beginPath();c.ellipse(0,-4*s,13*s,6*s,0,0,7);c.fill();c.fillStyle='#e8e2d2';c.fillRect(-5*s,-9*s,10*s,4*s);c.beginPath();c.arc(0,-12*s,5*s,0,7);c.fill();c.fillStyle='#222';c.fillRect(-3*s,-13*s,2*s,2*s);c.fillRect(1*s,-13*s,2*s,2*s);}
     c.globalAlpha=(.3+.25*Math.sin(T*4+k.ph))*fade;c.fillStyle=k.rare?'rgb(255,214,90)':k.boss?'rgb(255,190,110)':'rgb(160,230,255)';c.beginPath();c.arc(0,-8*s,(k.boss?22:15),0,7);c.fill();c.restore()}
   for(const p of pickups){if(p.lvl!==L.id||p.x<vx0-40||p.x>vx1+40||p.y<vy0-60||p.y>vy1+60)continue;
     const e=heightAt(L,p.x,p.y)*ELEV,bb=Math.sin(T*4+p.ph)*3,ic=p.kind==='gold'?'':p.kind==='gear'?'🛡️':ITEM(p.id).ic;

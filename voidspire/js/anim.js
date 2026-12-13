@@ -207,13 +207,15 @@ function mobWarp(b,P){
 const clampN=(v,a,b)=>v<a?a:v>b?b:v;
 
 /* muerte: se tambalea, cae hacia atrás y se desvanece */
-const dying=[];
+const dying=[],bodies=[];/* cadáveres que se quedan (como Tibia): fresco 5 min, podrido 5 min, huesos 1 min */
 function die(b){if(!b.mob)return;const M=MOBS[b.mob]||{},dx=b.x-hero.x,dy=b.y-hero.y,d=Math.hypot(dx,dy)||1;
   if(dying.length>24)dying.shift();
   const o={mob:b.mob,x:b.x,y:b.y,dir:b.dir||'s',ph:b.ph||0,bob:b.bob||0,mv:false,flash:.14,stun:0,kx:0,ky:0,t0:T0,d:M.boss?1.5:.85,ax:dx/d,ay:dy/d*.75,lvl:(typeof LV!=='undefined'?LV.id:''),boss:!!M.boss};
   dying.push(o);
+  if(!M.pl){let n=0;for(let i=bodies.length-1;i>=0;i--)if(bodies[i].lvl===o.lvl&&++n>=30)bodies.splice(i,1);if(bodies.length>90)bodies.shift();
+    bodies.push({o:{mob:o.mob,x:o.x+o.ax*16,y:o.y+o.ay*10,dir:o.dir,ph:0,bob:o.bob,mv:false,flash:0,stun:0,kx:0,ky:0},x:o.x+o.ax*16,y:o.y+o.ay*10,lvl:o.lvl,born:T0+o.d,boss:o.boss,sg:o.ax>=0?1:-1,seed:Math.random()*6})}
   setTimeout(()=>{try{VFX.puff(o.x,o.y,'#cfc4aa',o.boss?12:6,o.boss?110:60);if(o.boss)VFX.shake(5,.25)}catch(e){}},Math.round(o.d*430))}
 function deathPose(o){const u=clamp((T0-o.t0)/o.d,0,1);o.flash=u<.12?.1:0;const fall=sm((u-.12)/.55),P={dx:o.ax*16*sm(u),dy:o.ay*10*sm(u),up:6*Math.sin(Math.PI*clamp(u*4,0,1))*(1-fall),rot:(o.ax>=0?1:-1)*1.5*fall,sx:1+.1*fall,sy:1-.14*fall};
   P.alpha=1-sm((u-.55)/.45);return P}
-function tick(){for(let i=dying.length-1;i>=0;i--)if(T0-dying[i].t0>dying[i].d||T0<dying[i].t0)dying.splice(i,1)}
-return{K,SK,kindOf,play,playOn,pack,onRemote,heroPose,drawHero,strike,hurt,mobPose,mobWarp,die,deathPose,dying,tick,dbg:v=>{dbgU=v}}})();
+function tick(){for(let i=bodies.length-1;i>=0;i--)if(T0-bodies[i].born>660)bodies.splice(i,1);for(let i=dying.length-1;i>=0;i--)if(T0-dying[i].t0>dying[i].d||T0<dying[i].t0)dying.splice(i,1)}
+return{K,SK,kindOf,play,playOn,pack,onRemote,heroPose,drawHero,strike,hurt,mobPose,mobWarp,die,deathPose,dying,bodies,tick,dbg:v=>{dbgU=v}}})();
