@@ -856,6 +856,19 @@ function drawMapMarks(c,L,ox,oy,sc,big){
     c.fillStyle='#10131c';c.strokeStyle=col;c.lineWidth=big?2:1.5;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
     c.fillStyle=col;c.font='800 '+(big?13:8)+'px system-ui';c.fillText(m.t==='turn'?'?':'!',x,y+.5)});
   c.restore()}
+/* Iconos de lugares con motivo (banco/depot, templo, herrería, alquimia, entrenamiento, inmobiliaria, puerto). Solo aparecen donde ya descubriste el mapa (niebla). Las casas no llevan icono. */
+const PLACE_IC={bank:'🏦',temple:'⛪',smith:'⚒',shop:'⚗',trainer:'⚔',house:'🔑',ferry:'⚓',fish:'🎣'};
+function placeIcons(L){
+  if(L._pic)return L._pic;const out=[];
+  (L.npcs||[]).forEach(n=>{if(n.lvl&&n.lvl!==L.id)return;const inf=NPC_INFO[n.n];if(!inf)return;let ic=PLACE_IC[inf.role];if(inf.role==='quest'&&/Palacio/.test(n.n))ic='👑';if(!ic)return;
+    const tx=n.x/TS,ty=n.y/TS;if(out.some(o=>o.ic===ic&&Math.hypot(o.tx-tx,o.ty-ty)<7))return;out.push({ic,tx,ty})});
+  return L._pic=out}
+function drawPlaceIcons(c,L,ox,oy,sc,big){
+  if(L.id!=='sur')return;const list=placeIcons(L),s=big?13:9,w=c.canvas.width,h=c.canvas.height;
+  c.save();c.textAlign='center';c.textBaseline='middle';c.font=s+'px system-ui, "Apple Color Emoji", "Segoe UI Emoji"';
+  list.forEach(p=>{const x=ox+p.tx*sc,y=oy+p.ty*sc;if(x<-10||y<-10||x>w+10||y>h+10)return;if(!DEV&&!fogSeen(L,p.tx|0,p.ty|0))return;
+    c.fillStyle='rgba(10,14,22,.78)';c.beginPath();c.arc(x,y,s*.62,0,7);c.fill();c.fillStyle='#fff';c.fillText(p.ic,x,y+.5)});
+  c.restore()}
 function mapClickWalk(e){
   const c=$('#bigmap'),r=c.getBoundingClientRect(),px=(e.clientX-r.left)*c.width/r.width,py=(e.clientY-r.top)*c.height/r.height,L=LV,
     sc=Math.min(c.width/L.w,c.height/L.h),ox=(c.width-L.w*sc)/2,oy=(c.height-L.h*sc)/2,tx=(px-ox)/sc,ty=(py-oy)/sc;

@@ -581,7 +581,7 @@ function update(dt){
   if(T0-hero.lastHit>5&&hero.hp>0)hero.hp=Math.min(hero.mhp,hero.hp+dt*hero.mhp*.015);
   // movimiento
   if(!isFinite(hero.vx))hero.vx=0;if(!isFinite(hero.vy))hero.vy=0;if(!isFinite(hero.x)||!isFinite(hero.y)){const st=LV&&LV.start;if(st){hero.x=st.x;hero.y=st.y}}
-  if(LV&&!(hero.lockT>0)&&blocked(LV,hero.x,hero.y,hero.h)){let f=null;for(let r=1;r<=60&&!f;r++)for(let k=0;k<r*8&&!f;k++){const an=k/(r*8)*6.2832,nx=hero.x+Math.cos(an)*r*TS,ny=hero.y+Math.sin(an)*r*TS;if(!blocked(LV,nx,ny,hero.h))f={x:nx,y:ny}}const st=f||LV.start;if(st){hero.x=st.x;hero.y=st.y;hero.vx=hero.vy=0;clickTo=null;path=[]}}
+  if(LV&&!(hero.lockT>0)&&blocked(LV,hero.x,hero.y,hero.h)){hero.stuckT=(hero.stuckT||0)+dt;if(hero.stuckT>1.5){let f=null;for(let r=8;r<=TS*60&&!f;r+=r<TS?8:TS)for(let k=0;k<24&&!f;k++){const an=k/24*6.2832,nx=hero.x+Math.cos(an)*r,ny=hero.y+Math.sin(an)*r;if(!blocked(LV,nx,ny,hero.h))f={x:nx,y:ny}}const st=f||LV.start;if(st){hero.x=st.x;hero.y=st.y;hero.vx=hero.vy=0;clickTo=null;path=[]}hero.stuckT=0}}else hero.stuckT=0;
   let ix=0,iy=0;if(keys['a']||keys['arrowleft'])ix--;if(keys['d']||keys['arrowright'])ix++;if(keys['w']||keys['arrowup'])iy--;if(keys['s']||keys['arrowdown'])iy++;
   if(joyV){ix=joyV[0];iy=joyV[1]}
   if(ix||iy){clickTo=null;path=[]}
@@ -909,15 +909,15 @@ function flakeStep(dt){flakes.forEach(f=>{f.y+=f.v*dt;f.w+=dt;f.x+=Math.sin(f.w)
 
 /* ---------- minimapa y mapa grande ---------- */
 const mini=$('#mini'),mx=mini.getContext('2d');
-function drawMini(){const L=LV,m=miniOf(L),cw=mini.width,ch=mini.height,sc=Math.min(cw/L.w,ch/L.h),ox=(cw-L.w*sc)/2,oy=(ch-L.h*sc)/2;
+function drawMini(){const L=LV,m=miniOf(L),cw=mini.width,ch=mini.height,big=L.w>260,sc=big?cw/110:Math.min(cw/L.w,ch/L.h),ox=big?cw/2-hero.x/TS*sc:(cw-L.w*sc)/2,oy=big?ch/2-hero.y/TS*sc:(ch-L.h*sc)/2;
   mx.fillStyle='#05070b';mx.fillRect(0,0,cw,ch);mx.imageSmoothingEnabled=false;mx.drawImage(m,ox,oy,L.w*sc,L.h*sc);drawFog(mx,L,ox,oy,sc);
   mx.strokeStyle='rgba(255,255,255,.5)';mx.lineWidth=1;const vw=W/cam.z/TS,vh=H/cam.z/TS;mx.strokeRect(ox+(cam.x/TS-vw/2)*sc,oy+(cam.y/TS-vh/2)*sc,vw*sc,vh*sc);
-  drawMiniMarks(mx,L,ox,oy,sc);drawMapMarks(mx,L,ox,oy,sc,false);drawLiveMarks(mx,L,ox,oy,sc,false);mx.fillStyle='#ff3b3b';mx.beginPath();mx.arc(ox+hero.x/TS*sc,oy+hero.y/TS*sc,3,0,7);mx.fill();mx.strokeStyle='#fff';mx.lineWidth=1.5;mx.stroke()}
+  drawMiniMarks(mx,L,ox,oy,sc);drawPlaceIcons(mx,L,ox,oy,sc,false);drawMapMarks(mx,L,ox,oy,sc,false);drawLiveMarks(mx,L,ox,oy,sc,false);mx.fillStyle='#ff3b3b';mx.beginPath();mx.arc(ox+hero.x/TS*sc,oy+hero.y/TS*sc,3,0,7);mx.fill();mx.strokeStyle='#fff';mx.lineWidth=1.5;mx.stroke()}
 function drawBigMap(){const c=$('#bigmap'),x=c.getContext('2d'),L=LV,m=miniOf(L),sc=Math.min(c.width/L.w,c.height/L.h),ox=(c.width-L.w*sc)/2,oy=(c.height-L.h*sc)/2;
   x.fillStyle='#05070b';x.fillRect(0,0,c.width,c.height);x.imageSmoothingEnabled=false;x.drawImage(m,ox,oy,L.w*sc,L.h*sc);drawFog(x,L,ox,oy,sc);
   x.font='700 11px system-ui';x.textAlign='center';
   if(L.id==='sur'||L.zoneLabels){const sn=new Set();L.zones.forEach(z=>{if(z.n==='Tierras Salvajes'||sn.has(z.n))return;sn.add(z.n);if(!fogSeen(L,((z.x0+z.x1)/2)|0,((z.y0+z.y1)/2)|0)&&!DEV)return;const cx=ox+(z.x0+z.x1)/2*sc,cy=oy+(z.y0+z.y1)/2*sc,w=x.measureText(z.n).width+10;x.fillStyle='rgba(10,14,24,.7)';x.fillRect(cx-w/2,cy-9,w,15);x.fillStyle=z.pvp==='safe'?'#8ff0a8':z.pvp==='free'?'#ff8a8a':'#ffd98a';x.fillText(z.n,cx,cy+3)})}
-  drawMapMarks(x,L,ox,oy,sc,true);drawLiveMarks(x,L,ox,oy,sc,true);
+  drawPlaceIcons(x,L,ox,oy,sc,true);drawMapMarks(x,L,ox,oy,sc,true);drawLiveMarks(x,L,ox,oy,sc,true);
   x.fillStyle='#ff3b3b';x.beginPath();x.arc(ox+hero.x/TS*sc,oy+hero.y/TS*sc,5,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();
   $('#mapTitle').textContent=L.name}
 
