@@ -609,11 +609,25 @@ F(xa,xb,dc,B,top,p,b){const wh=34,wy=B-wh,wl=hex(p.wall||'#a7a0b8'),rc=hex(p.roo
  poly([[xa-6,wy+3],[xb+6,wy+3],[cx,apex]],()=>shingles(xa-8,apex,xb+8,wy+4,rc));x.strokeStyle='#201822';x.lineWidth=1;x.beginPath();x.moveTo(xa-6,wy+3);x.lineTo(cx,apex);x.lineTo(xb+6,wy+3);x.stroke();R(xa-6,wy+3,xb+6,wy+5,mix(rc,.55));
  x.fillStyle='#3c2450';x.beginPath();x.arc(cx,wy-12,8,0,7);x.fill();x.fillStyle='#c896ff';x.beginPath();x.arc(cx,wy-12,6,0,7);x.fill();x.fillStyle='#fff0ff';x.fillRect(cx-3,wy-15,4,4)}
 };
+
+/* ---- estilo T (tipo Tibia): zócalo de piedra, muro de yeso con vigas de madera, ventanas con postigos y macetas, puerta con farol ---- */
+S.T=function(xa,xb,dc,B,top,p,b){const wh=38,wy=B-wh,id=b.id,stoneH=id==='herreria'?wh:13,pl=hex(p.wall||'#e8d8b8'),sh=hex(p.shut||'#3a6a8a'),wood=[92,58,38],stone=id==='herreria'?[128,126,132]:[150,144,138];
+ R(xa,wy,xb,B,pl);for(let k=0;k<60;k++){const sx=xa+ri(0,xb-xa-2),sy=wy+ri(2,wh-stoneH-2);R(sx,sy,sx+2,sy+1,mix(pl,.9+rnd()*.12))}
+ if(id!=='herreria'){for(let xx=xa;xx<xb;xx+=24)R(xx,wy,xx+3,B-stoneH,wood);R(xb-3,wy,xb,B-stoneH,wood);R(xa,wy+17,xb,wy+20,wood);
+  for(let xx=xa;xx<xb-24;xx+=48){x.strokeStyle='#5a3a26';x.lineWidth=2;x.beginPath();x.moveTo(xx+3,wy+17);x.lineTo(xx+24,wy+3);x.lineTo(xx+45,wy+17);x.stroke()}}
+ R(xa,wy,xb,wy+4,wood);R(xa,wy+4,xb,wy+6,mix(wood,.6));
+ bricks(xa,B-stoneH,xb,B,stone,mix(stone,.62),9,5);R(xa,B-stoneH,xb,B-stoneH+1,mix(stone,1.3));R(xa,B-1,xb,B,mix(stone,.5));
+ door(dc-4,B-3);R(dc+8,B-30,dc+9,B-26,[60,46,40]);R(dc+8,B-26,dc+12,B-20,[255,214,120]);R(dc+9,B-25,dc+11,B-22,[255,244,190]);
+ for(let cx=xa+16;cx<xb-10;cx+=26){if(Math.abs(cx-dc)<15)continue;const wy2=id==='herreria'?wy+10:wy+9;win(cx-3,wy2+6,7,9,sh);
+  if(id!=='herreria'){R(cx-5,wy2+17,cx+9,wy2+20,[96,64,40]);for(let q=0;q<4;q++)R(cx-4+q*3,wy2+15,cx-3+q*3,wy2+17,q%2?[226,90,90]:[240,206,80])}}
+ if(id==='taberna'){R(dc+22,B-30,dc+24,B-20,[90,60,40]);R(dc+16,B-34,dc+34,B-24,[196,150,70]);R(dc+18,B-32,dc+32,B-26,[226,184,90]);R(dc+22,B-30,dc+28,B-28,[120,70,30])}
+};
+const pickS=b=>(b.id==='torre'||b.id==='templo'||b.ws==='B')?(b.ws||'A'):'T';
 function render(b){const f=b.fac;let p=f.pal||{};NOSNOW=!!p.sand;
  if(p.sand){const h=((b.tx*13+b.ty*7)>>>0)%5,W=['#e6cd92','#dcc088','#e9d3a0','#d8b97c','#e2c58a'],Rf=['#b5683a','#c99a4a','#3a8a8a','#a8532e','#d0a24c'],Sh=['#3a7a8a','#8a4a2a','#5a3a2a','#2f6a7a','#7a4a2a'];p=Object.assign({},p,{wall:W[h],roof:Rf[(h*3+b.tx)%5],shut:Sh[h]})}
  seed=(b.tx*7919+b.ty*104729+(f.s.charCodeAt(0)*31))>>>0;
  const Wd=b.w*16+16,Hd=BOX?90:b.h*16+16,B=Hd-5,top=BOX?B-60:3,xa=8,xb=8+b.w*16,dc=8+(b.door+(b.door2?1:.5))*16;
- const lo=mk(Wd,Hd);x=lo.getContext('2d');(S[f.s]||S.A)(xa,xb,dc,B,top,p,b);
+ const lo=mk(Wd,Hd);x=lo.getContext('2d');(S[pickS(b)]||S.A)(xa,xb,dc,B,top,p,b);
  const id=x.getImageData(0,0,Wd,Hd),d=id.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]>110?255:0;x.putImageData(id,0,0);
  const sil=mk(Wd,Hd),sx=sil.getContext('2d');sx.drawImage(lo,0,0);sx.globalCompositeOperation='source-in';sx.fillStyle=OUTL;sx.fillRect(0,0,Wd,Hd);
  const fin=mk(Wd,Hd),fx=fin.getContext('2d');fx.fillStyle='rgba(30,30,50,.28)';fx.beginPath();fx.ellipse((xa+xb)/2,B+1,(xb-xa)/2+6,4,0,0,7);fx.fill();
@@ -667,9 +681,23 @@ F(X0,X1,Y0,Y1,b,c1){const cx=(X0+X1)>>1,Ym=((Y0+Y1)/2)|0,fc=[[[X0-4,Y1+2],[X1+4,
  [.3,.7].forEach(f=>{const lx=(X0+(X1-X0)*f-4)|0,ly=Y1-18;R(lx,ly,lx+8,ly+8,[236,222,200]);win(lx+1,ly+1,6,6,null,[255,200,110])});
  if(b.id==='torre'){R(cx-1,Ym-20,cx+1,Ym-4,[70,50,40]);R(cx+1,Ym-20,cx+11,Ym-14,[200,60,50])}}
 };
+
+function TC(b,c1){if(b.sand)return c1;const id=b.id,T={taberna:[160,72,52],alquimia:[112,84,146],herreria:[88,92,108],ayuntamiento:[168,104,72],puesto:null};
+ if(id==='casa'||id==='casa_b'||!T[id]&&!b.id){const P=[[172,80,56],[134,94,64],[92,108,136],[100,126,92],[150,70,64]];return P[((b.tx*13+b.ty*7)>>>0)%P.length]}
+ return T[id]||c1}
+RF.T=function(X0,X1,Y0,Y1,b,c1){c1=TC(b,c1);const Ym=((Y0+Y1)/2)|0;
+ const tiles=(ya,yb,base,rh,tw)=>{R(X0-4,ya,X1+4,yb,mix(base,.7));let row=0;for(let y=ya;y<yb;y+=rh,row++){const off=(row&1)*(tw>>1);for(let xx=X0-4-off;xx<X1+4;xx+=tw){const q=mix(base,.93+rnd()*.14),a=Math.max(X0-4,xx+1),z=Math.min(X1+4,xx+tw);if(z<=a)continue;
+   R(a,y,z,Math.min(yb,y+rh-1),q);R(a,y,z,y+1,mix(q,1.12));R(a,Math.min(yb,y+rh-1),z,Math.min(yb,y+rh),mix(base,.62));R(a,y,a+1,y+rh,mix(base,.72))}}};
+ tiles(Y0,Ym,mix(c1,.82),4,6);tiles(Ym,Y1+1,c1,4,6);
+ for(let k=0;k<(b.id==='casa'?10:4);k++){const mx=X0+ri(2,X1-X0-4),my=Y0+ri(3,Y1-Y0-6);if(rnd()<.5){R(mx,my,mx+3,my+2,[96,128,84]);R(mx+1,my,mx+2,my+1,[134,164,112])}}
+ R(X0-5,Ym-2,X1+5,Ym+2,mix(c1,1.22));R(X0-5,Ym-2,X1+5,Ym-1,mix(c1,1.5));R(X0-5,Ym+1,X1+5,Ym+2,mix(c1,.55));x.fillStyle=col(mix(c1,1.1));[X0-5,X1+5].forEach(ex=>{x.beginPath();x.arc(ex,Ym,3,0,7);x.fill()});
+ snow(X0+2,X1-2,Ym-3);snow(X0+4,X1-4,Y0+1,false);R(X0-4,Y1,X1+4,Y1+3,mix(c1,.42));
+ if(b.id!=='herreria'&&b.w>=7){[.28,.72].forEach(f=>{const dx=(X0+(X1-X0)*f-8)|0,cr=[236,222,190];R(dx,Ym+9,dx+16,Ym+23,cr);R(dx,Ym+9,dx+2,Ym+23,[96,60,38]);R(dx+14,Ym+9,dx+16,Ym+23,[96,60,38]);win(dx+4,Ym+12,8,9,null,[255,200,110]);
+   poly([[dx-3,Ym+10],[dx+19,Ym+10],[dx+8,Ym-2]],()=>tiles(dx-4,Ym-3,mix(c1,.9),4,7))})}
+ chim(X1-26,Ym-20,14,b.id==='herreria'?[96,92,96]:[132,118,112]);b._sm=[X1-23,Ym-22]};
 function roof(b){seed=(b.tx*7919+b.ty*104729+(b.ws.charCodeAt(0)*31))>>>0;NOSNOW=!!b.sand;
  const w=b.w*16,h=b.h*16,Wd=w+16,Hd=h+RFM+28,X0=8,X1=8+w,Y0=RFM+14,Y1=Y0+h,c1=b.sand?b.rc:(({B:[160,162,182],C:[92,146,84],E:[100,108,128]})[b.ws]||b.rc||b.roof);
- const lo=mk(Wd,Hd);x=lo.getContext('2d');b._sm=null;try{(RF[b.ws]||RF.A)(X0,X1,Y0,Y1,b,c1)}catch(er){console.error(er)}
+ const lo=mk(Wd,Hd);x=lo.getContext('2d');b._sm=null;try{(RF[pickS(b)]||RF.A)(X0,X1,Y0,Y1,b,c1)}catch(er){console.error(er)}
  const id=x.getImageData(0,0,Wd,Hd),dd=id.data;for(let i=3;i<dd.length;i+=4)dd[i]=dd[i]>110?255:0;x.putImageData(id,0,0);
  const sil=mk(Wd,Hd),sx=sil.getContext('2d');sx.drawImage(lo,0,0);sx.globalCompositeOperation='source-in';sx.fillStyle=OUTL;sx.fillRect(0,0,Wd,Hd);
  const fin=mk(Wd,Hd),fx=fin.getContext('2d');fx.fillStyle='rgba(20,24,40,.22)';fx.fillRect(X0-2,Y0+8,w+4,h);
