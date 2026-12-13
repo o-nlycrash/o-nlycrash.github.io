@@ -500,12 +500,16 @@ function collectPickup(p){
   else if(p.kind==='mat'||p.kind==='pot'){addItem(p.id,p.n);floaters.push({x:hero.x+rnd(-10,10),y:hero.y-70,t:0,txt:'+'+p.n+' '+ITEM(p.id).ic+' '+ITEM(p.id).n,c:'#cfe8ff'})}
   else if(p.kind==='gear')giveGear(p.id)}
 /* looteo rápido: al pasar junto a un cadáver toma solo el oro, materiales y pociones (el equipo y las rarezas los eliges tú) */
-let QLOOT=false;try{QLOOT=localStorage.getItem('vs_qloot')==='1'}catch(e){}
-function setQloot(v){QLOOT=v;try{localStorage.setItem('vs_qloot',v?'1':'0')}catch(e){}}
+/* modos: 0 apagado · 1 oro+materiales+pociones · 2 oro+materiales · 3 solo oro */
+let QLMODE=0;try{const m=localStorage.getItem('vs_qmode');QLMODE=m!==null?(+m||0):(localStorage.getItem('vs_qloot')==='1'?1:0)}catch(e){}
+let QLOOT=QLMODE>0;
+const QL_NAMES=['NO','oro, materiales y pociones','oro y materiales','solo oro'],QL_KINDS=[[],['gold','mat','pot'],['gold','mat'],['gold']];
+function setQlMode(m){QLMODE=((m%4)+4)%4;QLOOT=QLMODE>0;try{localStorage.setItem('vs_qmode',QLMODE);localStorage.setItem('vs_qloot',QLOOT?'1':'0')}catch(e){}}
+function setQloot(v){setQlMode(v?1:0)}
 let _ql=0;
 function qlootTick(dt){if(!QLOOT||hero.hp<=0)return;_ql+=dt;if(_ql<.35)return;_ql=0;
   const c=nearestCorpse(95);if(!c||c.m||c.bagRef||(typeof SHM!=='undefined'&&!SHM.canLoot(c)))return;
-  const keep=lootC;lootC=c;try{for(let i=c.items.length-1;i>=0;i--){const it=c.items[i];if(it&&(it.k==='gold'||it.k==='mat'||it.k==='pot')){const n0=c.items.length;takeLoot(i);if(c.items.length===n0)break}}}finally{lootC=(keep&&corpses.includes(keep))?keep:null}
+  const keep=lootC;lootC=c;try{for(let i=c.items.length-1;i>=0;i--){const it=c.items[i];if(it&&QL_KINDS[QLMODE].includes(it.k)){const n0=c.items.length;takeLoot(i);if(c.items.length===n0)break}}}finally{lootC=(keep&&corpses.includes(keep))?keep:null}
   if(lootC&&lootC!==keep)lootC=keep||null}
 function pickupTick(dt){qlootTick(dt);
   for(let i=corpses.length-1;i>=0;i--){const c=corpses[i];c.t+=dt;if(c.t>(c.life||(c.boss?900:600))){if(lootC===c){lootC=null;showPanel('#pLoot',false)}corpses.splice(i,1)}}
@@ -533,7 +537,7 @@ const dayIdx=()=>Math.floor(Date.now()/864e5);
 function bossDay(){const ids=Object.keys(MOBS).filter(id=>MOBS[id].boss&&!MOBS[id].pl);if(!ids.length)return null;return ids[(dayIdx()*7+3)%ids.length]}
 function preyKill(id){hero.kc=hero.kc||{};hero.kc[id]=(hero.kc[id]|0)+1;const k=hero.kc[id];
   if(k===25||k===100||k===250){const g=Math.round((k/25)*(100+hero.lv*20));hero.gold+=g;toast('📖 Bestiario: '+MOBS[id].n+' ×'+k+' · bono de daño +'+(k>=250?15:k>=100?10:5)+'% y '+gp(g)+' de oro',4200)}
-  const p=preyOf(id);if(p){p.kills=(p.kills|0)+1}}
+  const p=preyOf(id);if(p){p.kills=(p.kills|0)+1;try{const T=PREY_TYPES[p.type];floaters.push({x:hero.x+rnd(-14,14),y:hero.y-96,t:0,txt:'🎯 Prey '+T[1]+' '+T[0],c:'#9fe6ff'})}catch(e){}}}
 function rollPrey(slot){const pool=PREY_MOBS();if(pool.length<3)return null;const o=[];while(o.length<3){const id=pool[Math.floor(Math.random()*pool.length)];if(!o.includes(id))o.push(id)}return o}
 const blessPrice=()=>Math.round(100+hero.lv*hero.lv*.8);
 const soulPrice=()=>Math.round(50+hero.lv*hero.lv*1.2);
