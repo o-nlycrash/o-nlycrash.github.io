@@ -745,7 +745,7 @@ function questsOf(npcName){
 
 let npcUI=null;
 const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Mercado','Misiones'],quest:['Misiones'],trainer:['Entrenar','Estatuas','Misiones'],fish:['Pescar','Vender pescado'],temple:['Templo'],house:['Casa','Muebles'],ferry:['Viajes'],guild:['Poderes','Bendiciones','Prey','Bestiario']};
-function nearestNpc(r){let best=null,bd=r;if(!LV)return null;LV.npcs.forEach(n=>{const d=Math.hypot(n.x-hero.x,n.y-hero.y);if(d<bd){bd=d;best=n}});return best}
+function nearestNpc(r){let best=null,bd=r;if(!LV)return null;LV.npcs.forEach(n=>{if(n.amb)return;const d=Math.hypot(n.x-hero.x,n.y-hero.y);if(d<bd){bd=d;best=n}});return best}
 function openNpc(n){
   const info=NPC_INFO[n.n];
   if(!info){turnTo(n.x,n.y);toast('💬 '+n.n+': «'+(n.say||'¡Bienvenido a VoidSpire!')+'»',4200);return}

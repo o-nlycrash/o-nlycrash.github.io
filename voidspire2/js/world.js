@@ -1002,6 +1002,12 @@ function buildCity(L,d){
      let n=false;for(let dy=-2;dy<=2&&!n;dy++)for(let dx=-2;dx<=2;dx++)if(isC(x+dx,y+dy)){n=true;break}
      if(n||nearB(x,y))pv.push([x,y])}
    pv.forEach(q=>L.set(q[0],q[1],T.COBBLE))}
+  /* vecinos que pasean y mercaderes frente a los puestos */
+  {const G0=GEOM[d.id],R2=mulberry(d.seed+303),pts=[],ring=pz[2]+3;for(let k=0;k<8;k++){const an=k/8*Math.PI*2;pts.push([(pz[0]+.5+Math.cos(an)*ring)*TS,(pz[1]+.5+Math.sin(an)*ring)*TS])}
+    pts.push([(mk[0]+.5)*TS,(mk[1]+2.5)*TS]);G0.roads.forEach(r=>r.forEach(q=>pts.push([(q[0]+.5)*TS,(q[1]+.5)*TS])));
+    const ok=pts.filter(q=>{const tx=Math.floor(q[0]/TS),ty=Math.floor(q[1]/TS);return capInside(G0,tx,ty,2)});const ks=['human_m','human_f','human_m','dwarf_m','elf_f','human_f'];
+    if(ok.length>4)for(let i=0;i<(d.capital?8:6);i++){const w=ok[(R2()*ok.length)|0];L.npcs.push({lvl:'sur',amb:1,k:ks[i%ks.length],n:'Vecino',set:i%2,sc:.96+R2()*.1,x:w[0],y:w[1],home:[w[0],w[1]],pts:ok})}
+    G0.stalls.forEach((r,i)=>{const x=(r[0]+r[2]/2)*TS,y=(r[1]+r[3]+1.2)*TS;L.npcs.push({lvl:'sur',amb:1,k:ks[(i+2)%ks.length],n:'Mercader',set:1,sc:1,x,y,home:[x,y],pts:[[x,y]]})})}
   /* fuente en la plaza y hoguera en el mercado */
   L.add({k:'fountain',x:(pz[0]+.5)*TS,y:(pz[1]+.5)*TS,hw:140,up:150,dn:60});L.light((pz[0]+.5)*TS,(pz[1]+.5)*TS-40,190,[140,200,255],.3);
   [[-pz[2],0],[pz[2],0],[0,-pz[2]],[0,pz[2]]].forEach(o=>{const lx=(pz[0]+o[0]+.5)*TS,ly=(pz[1]+o[1]+.5)*TS;L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.5)});
