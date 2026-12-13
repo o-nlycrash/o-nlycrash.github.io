@@ -276,9 +276,9 @@ const NPC_INFO={
  'Mirela · Alquimista':{role:'shop',say:'Pociones para el valiente. Tu maná se regenera muy despacio… por eso las vendo.'},
  'Maestro Kael · Entrenador':{role:'trainer',say:'El que entrena hoy sobrevive mañana. Cada nivel te hace un poco más fuerte, y esa fuerza no se pierde al morir.'},
  'Teo · Pescador':{role:'fish',say:'Aquí junto al Lago hay peces para quien tenga paciencia. Lanza la caña y no te distraigas cuando pique.'},
- 'Padre Elián · Templo':{role:'temple',say:'Que la luz te guíe, viajero. Aquí puedes atar tu alma: si caes, despertarás en este templo.'},
+ 'Padre Elián · Templo':{role:'temple',say:'Que la luz te guíe, viajero. Aquí puedes hacerte residente: si caes, despertarás en este templo.'},
  'Hermana Selene · Templo':{role:'temple',say:'El frío no perdona a los descuidados. Ata tu alma a Escarcha y volverás aquí si caes.'},
- 'Sacerdote Khepri · Templo':{role:'temple',say:'Las arenas guardan a los suyos. Ata tu alma a Ankrahmun y despertarás entre sus tumbas.'},
+ 'Sacerdote Khepri · Templo':{role:'temple',say:'Las arenas guardan a los suyos. Hazte residente de Ankrahmun y despertarás entre sus tumbas.'},
  'Sacerdote Anhur · Templo':{role:'temple',say:'El desierto guarda a los suyos. Ata tu alma al Oasis y despertarás bajo mi techo.'},
  'Brisa · Inmobiliaria':{role:'house',say:'¿Cansado de cargar con todo? Alquila una casa en la ciudad y guarda tus cosas a salvo en su baúl.'},
  'Ruth · Inmobiliaria':{role:'house',say:'Casas con jardín en la Aldea Escarcha: baratas, tranquilas y con baúl propio.'},
@@ -291,19 +291,19 @@ const NPC_INFO={
  'Sacerdote Thrain · Templo':{role:'temple',say:'La piedra no olvida. Ata tu alma a Kar-Dun y volverás bajo esta montaña si caes.'},
  'Tesorero Jamal':{role:'bank',say:'Banco y depot de Darashia, bajo el sol del desierto.'},
  'Samira · Inmobiliaria':{role:'house',say:'Casas frescas de adobe en Darashia, con baúl.'},
- 'Sacerdote Rashid · Templo':{role:'temple',say:'Las dunas guardan secretos. Ata tu alma a Darashia y despertarás aquí.'},
+ 'Sacerdote Rashid · Templo':{role:'temple',say:'Las dunas guardan secretos. Hazte residente de Darashia y despertarás aquí.'},
  'Tesorera Nalani':{role:'bank',say:'Banco y depot de Puerto Palma, junto a las olas.'},
  'Lani · Inmobiliaria':{role:'house',say:'Casas de palma frente al mar en Puerto Palma, con baúl.'},
  'Sacerdotisa Moana · Templo':{role:'temple',say:'El mar da y quita. Ata tu alma a Puerto Palma y volverás a esta orilla si caes.'},
  'Tesorero Marino':{role:'bank',say:'Banco y depot de Isla Brisa, con brisa y calma.'},
  'Brisa Mar · Inmobiliaria':{role:'house',say:'Casas ligeras en Isla Brisa, con baúl.'},
- 'Sacerdote Coral · Templo':{role:'temple',say:'La brisa te guía. Ata tu alma a Isla Brisa y despertarás en este templo.'},
+ 'Sacerdote Coral · Templo':{role:'temple',say:'La brisa te guía. Hazte residente de Isla Brisa y despertarás en este templo.'},
  'Tesorero Elarion':{role:'bank',say:'Banco y depot de Villa Fronda. Las raíces guardan tu oro mejor que cualquier cerradura.'},
  'Elia · Inmobiliaria':{role:'house',say:'Casas entre los árboles de Villa Fronda: frescas, silenciosas y con baúl.'},
  'Sacerdote Faelan · Templo':{role:'temple',say:'El bosque recuerda a todos sus hijos. Ata tu alma a Villa Fronda y volverás aquí si caes.'},
  'Tesorera Mara':{role:'bank',say:'Banco y depot de Puerto Cieno. Entre la niebla del pantano, tu oro está a salvo.'},
  'Cora · Inmobiliaria':{role:'house',say:'Casas sobre el pantano en Puerto Cieno: húmedas, pero con baúl y buen precio.'},
- 'Sacerdotisa Nerea · Templo':{role:'temple',say:'La niebla oculta muchas cosas, viajero. Ata tu alma a Puerto Cieno y despertarás aquí si caes.'},
+ 'Sacerdotisa Nerea · Templo':{role:'temple',say:'La niebla oculta muchas cosas, viajero. Hazte residente de Puerto Cieno y despertarás aquí si caes.'},
  'Nefer · Inmobiliaria':{role:'house',say:'Casas de arena en Ankrahmun, frescas y con baúl.'},
  'Tesorero Amun':{role:'bank',say:'Banco y depot del Oasis. Guarda aquí lo que no quieras perder en el desierto.'},
  'Brokk · Herrero':{role:'smith',say:'Reparo, forjo y vendo. Tu equipo se desgasta con cada golpe; no lo descuides.'},
@@ -698,7 +698,7 @@ function renderNpc(){
     h+='<div class="note">⚓ Estás en <b>'+(cur?cur.n:'este puerto')+'</b>. Cada viaje se paga (según el nivel del mapa más difícil) y el mismo Capitán te espera en cada puerto: para volver o ir a otro mapa, pagas otra vez.</div>';
     h+=dest.map(m=>{const p=cur?FERRY.fare(cur,m):FERRY.price(m.lv),ok=hero.lv>=m.lv&&hero.gold>=p;return '<div class="row"><span class="nm">'+m.n+'<span class="sub">'+m.info+' · Nivel mínimo '+m.lv+'</span></span><b>'+gp(p)+' <i class="cn"></i></b><button class="sb go" data-a="ferry:'+m.id+'" '+(ok?'':'disabled')+'>Zarpar</button></div>'}).join('')}
   else if(tb==='Templo'){const tw=TEMPLOS.find(x=>x.npc===n.n)||TEMPLOS[0],mine=(hero.temple||'ciudad')===tw.town;
-    h+='<div class="note">⛪ Tu alma está atada a: <b>'+HOUSE_TOWNS[hero.temple||'ciudad'].n+'</b>. Al morir despiertas en el templo de esa ciudad (con las mismas pérdidas de siempre).</div>'+(mine?'<div class="note">Ya estás atado a este templo.</div>':'<div class="row"><span class="nm">Atar mi alma a '+HOUSE_TOWNS[tw.town].n+'<span class="sub">Gratis. Puedes cambiarlo cuando quieras.</span></span><button class="sb go" data-a="tbind:'+tw.town+'">Atar</button></div>')}
+    h+='<div class="note">⛪ Eres residente de: <b>'+HOUSE_TOWNS[hero.temple||'ciudad'].n+'</b>. Al morir despiertas en el templo de tu ciudad (con las mismas pérdidas de siempre). Habla con el sacerdote de otra ciudad para mudarte allí.</div>'+(mine?'<div class="note">Ya eres residente de esta ciudad.</div>':'<div class="row"><span class="nm">Hacerme residente de '+HOUSE_TOWNS[tw.town].n+'<span class="sub">Gratis. Mientras no te mudes, siempre reapareces aquí.</span></span><button class="sb go" data-a="tbind:'+tw.town+'">Ser residente</button></div>')}
   else if(tb==='Casa')h+=houseHTML();
   else if(tb==='Muebles')h+=CASA.shopHTML();
   else if(tb==='Estatuas')h+=CASA.hallHTML();
@@ -743,7 +743,7 @@ function npcAction(a){
   else if(k==='hrent')CASA.rent(p[1],+p[2]);
   else if(k==='dbuy')CASA.buy(p[1]);
   else if(k==='hstat')CASA.startTrain(p[1],'s');
-  else if(k==='tbind'){if(TEMPLE_SPAWN[p[1]]){hero.temple=p[1];toast('⛪ Tu alma quedó atada a '+HOUSE_TOWNS[p[1]].n,2200);try{saveGame()}catch(e){}}}
+  else if(k==='tbind'){if(TEMPLE_SPAWN[p[1]]){hero.temple=p[1];toast('⛪ Ahora eres residente de '+HOUSE_TOWNS[p[1]].n,2200);try{saveGame()}catch(e){}}}
   else if(k==='ddep')DEPOT.dep(p[1],p[2]);
   else if(k==='dwd')DEPOT.wd(p[1],p[2]);
   else if(k==='ddepall')DEPOT.depAll();
