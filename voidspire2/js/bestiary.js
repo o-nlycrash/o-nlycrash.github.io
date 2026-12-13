@@ -107,6 +107,20 @@ const MOBS={
  cangrejo_rey:{n:'Rey Cangrejo Abisal',boss:'pir1',wb:1,lv:[42,42],hp:38,spd:.85,dmg:1.5,ai:'brute',sc:2.2,rad:140,cd:1.7,xp:640,prov:{b:'beast_m',t:[200,80,60],a:.85,sc:2.15}}
 };
 Object.keys(MOBS).forEach(id=>{const m=MOBS[id];m.id=id;m.reach=m.reach||(m.boss?150:112);m.rad=m.rad||66;m.cd=m.cd||1.8});
+/* ---- Mundo nuevo: cada ciudad/región tiene SUS monstruos (ninguno se repite en otra). [id, nombre, cuerpo, color, ia, hp, vel, daño, tamaño, xp, botín] ---- */
+const REGIONES={
+ w_ciudad:{place:'Llanuras del Reino',lv:[1,6],mobs:[['venado_bravo','Venado bravo','beast_m',[190,140,90],'charger',1.1,1.05,.9,1,.9,[['piel_lobo',.4],['colmillo',.15]]],['avispa_gigante','Avispa gigante','beast_f',[240,210,70],'fast',.7,1.4,.8,.8,.8,[['veneno_escorpion',.3]]],['bandido_camino','Bandido del camino','human_m',[150,120,100],'melee',1,1,1,.95,1.1,[['mena_hierro',.2],['hueso',.2]]]]},
+ w_bosque:{place:'Bosque de Villa Fronda',lv:[6,15],mobs:[['ent_joven','Ent joven','dwarf_m',[110,140,70],'brute',1.8,.7,1.1,1.3,1.6,[['hierba_venenosa',.3],['garra_oso',.2]]],['hada_traviesa','Hada traviesa','elf_f',[200,255,170],'ranged',.7,1.1,1.1,.75,1.5,[['cristal',.15],['hierba_venenosa',.3]]],['oso_pardo','Oso pardo','beast_m',[120,85,55],'brute',1.9,.8,1.2,1.3,1.7,[['garra_oso',.45],['piel_lobo',.3]]]]},
+ w_pantano:{place:'Ciénagas de Puerto Cieno',lv:[9,19],mobs:[['sapo_venenoso','Sapo venenoso','beast_f',[90,170,80],'ranged',.9,1,1.15,.9,1.5,[['veneno_escorpion',.4]]],['sanguijuela','Sanguijuela gigante','beast_m',[110,60,70],'fast',1,1.3,1.1,1,1.5,[['alga',.3],['colmillo',.2]]],['zombi_lodo','Zombi del lodo','undead_m',[110,120,70],'melee',1.4,.75,1.1,1.05,1.7,[['hueso',.4],['alga',.2]]]]},
+ w_montana:{place:'Cumbres de Kar-Dun',lv:[14,26],mobs:[['enano_renegado','Enano renegado','dwarf_m',[170,120,90],'melee',1.4,.95,1.3,.9,2.2,[['mena_hierro',.45]]],['golem_roca','Gólem de roca','dwarf_m',[130,130,140],'brute',2.6,.6,1.5,1.4,2.6,[['mena_hierro',.4],['cristal',.15]]],['murcielago_cueva','Murciélago de cueva','beast_f',[70,60,90],'fast',.8,1.5,1.1,.8,1.9,[['colmillo',.3]]]]},
+ w_escarcha:{place:'Tundra de Escarcha',lv:[20,31],mobs:[['mamut_lanudo','Mamut lanudo','beast_m',[150,120,100],'brute',2.7,.65,1.5,1.5,3,[['piel_lobo',.4],['colmillo',.4]]],['elfo_nieve','Elfo de la nieve','elf_f',[200,230,255],'ranged',.9,1,1.45,.95,3,[['esquirla_hielo',.4]]],['zorro_artico','Zorro ártico','beast_f',[245,245,255],'fast',.9,1.45,1.2,.8,2.6,[['piel_lobo',.5]]]]},
+ w_ankra:{place:'Dunas de Ankrahmun',lv:[22,34],mobs:[['cobra_real','Cobra real','beast_f',[120,170,70],'fast',1,1.35,1.35,.95,2.8,[['veneno_escorpion',.5]]],['sacerdote_momia','Sacerdote momificado','undead_m',[215,195,140],'ranged',1.2,.85,1.5,1.05,3,[['hueso',.4],['esencia_vacio',.1]]],['escarabajo_carronero','Escarabajo carroñero','beast_m',[60,80,70],'melee',1.5,.9,1.3,1,2.7,[['pinza',.45]]]]},
+ w_khet:{place:'Oasis de Khet',lv:[26,36],mobs:[['nomada_saqueador','Nómada saqueador','human_m',[200,160,100],'melee',1.4,1.1,1.45,1,3.2,[['mena_hierro',.3],['hueso',.2]]],['genio_oasis','Genio del oasis','demon_m',[90,190,230],'ranged',1,1,1.65,1.1,3.5,[['cristal',.25]]],['camello_salvaje','Camello salvaje','beast_m',[210,170,110],'charger',1.8,.95,1.3,1.25,3,[['piel_lobo',.4]]]]},
+ w_darashia:{place:'Sierras de Darashia',lv:[30,41],mobs:[['esfinge_menor','Esfinge menor','beast_m',[225,200,130],'brute',2.6,.7,1.6,1.35,3.8,[['cristal',.2],['mena_hierro',.3]]],['serpiente_arena','Serpiente de arena','beast_f',[230,190,100],'charger',1.4,1.1,1.55,1.1,3.6,[['veneno_escorpion',.45]]],['brujo_desierto','Brujo del desierto','darkelf_f',[180,110,60],'ranged',1.1,.95,1.8,1,4,[['esencia_vacio',.15],['cristal',.2]]]]},
+ w_palma:{place:'Selvas de Puerto Palma',lv:[10,20],mobs:[['cangrejo_coco','Cangrejo de coco','dwarf_m',[200,90,60],'brute',1.7,.75,1.2,1,1.7,[['pinza',.5]]],['pirata_isla','Pirata de isla','human_m',[90,130,180],'melee',1.2,1,1.2,1,1.8,[['mena_hierro',.25],['alga',.2]]],['mono_saqueador','Mono saqueador','beast_f',[150,100,60],'fast',.9,1.45,1.05,.85,1.6,[['colmillo',.25]]]]},
+ w_brisa:{place:'Costas de Isla Brisa',lv:[16,27],mobs:[['tortuga_gigante','Tortuga gigante','dwarf_m',[90,150,110],'brute',2.5,.55,1.3,1.4,2.4,[['pinza',.35],['alga',.3]]],['gaviota_gigante','Gaviota gigante','beast_f',[235,240,245],'fast',.8,1.5,1.2,.9,2.2,[['colmillo',.3]]],['chaman_brisa','Chamán de la brisa','elf_m',[120,200,220],'ranged',1,1,1.55,1,2.7,[['alga',.4],['cristal',.15]]]]}};
+Object.keys(REGIONES).forEach(bi=>REGIONES[bi].mobs.forEach(r=>{MOBS[r[0]]={id:r[0],n:r[1],biomes:[bi],lv:REGIONES[bi].lv,hp:r[5],spd:r[6],dmg:r[7],ai:r[4],sc:r[8],xp:r[9],noq:1,reach:112,rad:66,cd:1.8,prov:{b:r[2],t:r[3],a:.7,sc:r[8]}}}));
+
 
 /* ---- Abismo Eterno: 20 reinos de 2 pisos (Nv 100-300), generados con esta tabla. Cada reino: 3 monstruos + 1 jefe ---- */
 const ABISMO=[
@@ -144,6 +158,7 @@ const ZONE_BIOME={'Pradera Nevada':'meadow','Lago del Pescador':'lake','Bosque H
 const DUNGEON_BIOME={nid:'nest',hid:'glaciar',vod:'crater',pid:'calavera',tem:'temple',mor:'fort',clo:'sewer',min:'mine',gru:'frostcave',tum:'tomb',nau:'wreck',cri:'crypt',for:'forge',grA:'riftA',grB:'riftB',grC:'riftC',grD:'riftD',grE:'riftE'};
 'FGHIJKLMNOPQRSTUVWXY'.split('').forEach(L=>{DUNGEON_BIOME['gr'+L]='rift'+L});
 function biomeOf(L,spw){
+  if(spw.bi)return spw.bi;
   const p=DUNGEON_BIOME[(L.id||'').slice(0,3)];if(p)return p;
   const tx=((spw.x0+spw.x1)/2)/TS,ty=((spw.y0+spw.y1)/2)/TS;
   for(const z of L.zones||[]){if(ZONE_BIOME[z.n]&&tx>=z.x0&&tx<=z.x1&&ty>=z.y0&&ty<=z.y1)return ZONE_BIOME[z.n]}

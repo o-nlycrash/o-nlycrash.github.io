@@ -1097,7 +1097,14 @@ function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle=
   L.arr.default=L.start;return L}
 function buildWorld(){
   const LV={};
-  LV.sur=emptySurface();CITY_DEFS.forEach(d=>buildCity(LV.sur,d));buildRoads(LV.sur);CITY_DEFS.forEach(d=>{if(PORT_IDS.includes(d.id)&&!buildPort(LV.sur,d))console.warn('sin puerto',d.id)});[['Selvas del Suroeste',0,395,160,528,'Nv 10+'],['Selvas del Sureste',390,385,505,528,'Nv 10+'],['Glaciar del Norte',100,0,480,138,'Nv 20+'],['Desierto de Darama',482,60,720,528,'Nv 15+'],['Tierras Salvajes',0,0,720,528,'Nv 1+']].forEach(z=>LV.sur.zones.push({n:z[0],x0:z[1],y0:z[2],x1:z[3],y1:z[4],pvp:'open',lv:z[5],ic:'⚔'}));/* mundo nuevo: mapa vacio, se construye por partes (empezando por el suelo) */
+  LV.sur=emptySurface();CITY_DEFS.forEach(d=>buildCity(LV.sur,d));buildRoads(LV.sur);/*SPAWN*/CITY_DEFS.forEach(d=>{if(PORT_IDS.includes(d.id)&&!buildPort(LV.sur,d))console.warn('sin puerto',d.id)});  /* monstruos por región: 4 manchas alrededor de cada ciudad, cada ciudad con sus propias especies (ver REGIONES) */
+  {const S=LV.sur;S.spawns=S.spawns||[];S.noSpawn=S.noSpawn||[];
+   const BI={ciudad:'w_ciudad',bosque:'w_bosque',pantano:'w_pantano',montana:'w_montana',escarcha:'w_escarcha',ankra:'w_ankra',khet:'w_khet',darashia:'w_darashia',palma:'w_palma',brisa:'w_brisa'};
+   CITY_DEFS.forEach(d=>{S.noSpawn.push([(d.cx-49)*TS,(d.cx+49)*TS,(d.cy-44)*TS,(d.cy+44)*TS]);
+     const R=REGIONES[BI[d.id]];if(!R)return;
+     [[d.cx-45,d.cy-78,d.cx+45,d.cy-46],[d.cx-45,d.cy+46,d.cx+45,d.cy+78],[d.cx+52,d.cy-36,d.cx+92,d.cy+36],[d.cx-92,d.cy-36,d.cx-52,d.cy+36]].forEach(r=>{
+       S.spawns.push({n:6,x0:r[0]*TS,y0:r[1]*TS,x1:r[2]*TS,y1:r[3]*TS,lv:R.lv,bi:BI[d.id]})})})}
+[['Selvas del Suroeste',0,395,160,528,'Nv 10+'],['Selvas del Sureste',390,385,505,528,'Nv 10+'],['Glaciar del Norte',100,0,480,138,'Nv 20+'],['Desierto de Darama',482,60,720,528,'Nv 15+'],['Tierras Salvajes',0,0,720,528,'Nv 1+']].forEach(z=>LV.sur.zones.push({n:z[0],x0:z[1],y0:z[2],x1:z[3],y1:z[4],pvp:'open',lv:z[5],ic:'⚔'}));/* mundo nuevo: mapa vacio, se construye por partes (empezando por el suelo) */
   LV.torre2=genTower2();
   LV.esm1=genIsla();
   LV.hie1=genIslaHielo();LV.vol1=genIslaVolcan();LV.pir1=genArchipielago();
