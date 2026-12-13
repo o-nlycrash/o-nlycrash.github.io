@@ -2,7 +2,7 @@
 (function(){
 const card=document.createElement('div');card.id='tut';card.className='card';card.style.display='none';
 card.innerHTML='<div id="tutT"></div><div id="tutS">Omitir tutorial</div>';document.body.appendChild(card);
-const st=document.createElement('style');st.textContent='#tut{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:30;max-width:min(340px,calc(100vw - 150px));padding:7px 10px;font-size:12px;text-align:center;border:1px solid #ffd98a;pointer-events:none}#tut b{color:#ffd98a}#tutS{pointer-events:auto;cursor:pointer;opacity:.6;font-size:10px;margin-top:3px;text-decoration:underline}body.touch #tut{top:6px;max-width:calc(100vw - 300px);font-size:11px}';document.head.appendChild(st);
+const st=document.createElement('style');st.textContent='body.touch #tut{top:228px!important;max-width:calc(100vw - 36px)!important}#tut{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:30;max-width:min(340px,calc(100vw - 150px));padding:7px 10px;font-size:12px;text-align:center;border:1px solid #ffd98a;pointer-events:none}#tut b{color:#ffd98a}#tutS{pointer-events:auto;cursor:pointer;opacity:.6;font-size:10px;margin-top:3px;text-decoration:underline}body.touch #tut{top:6px;max-width:calc(100vw - 300px);font-size:11px}';document.head.appendChild(st);
 let kills=0,x0=null,eqOpened=false,shown=-1;
 const _k=window.killMob;if(typeof _k==='function')window.killMob=function(b){const r=_k.apply(this,arguments);kills++;return r};
 const bEq=document.getElementById('bEq');if(bEq)bEq.addEventListener('click',()=>{eqOpened=true});

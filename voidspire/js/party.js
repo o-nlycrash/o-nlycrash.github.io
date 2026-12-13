@@ -44,7 +44,7 @@ const PT=(()=>{
   const fresh=m=>m.id===me()||performance.now()-m.seen<FRESH;
   function eligible(map,x,y){const c=[];members.forEach(m=>{const mine=m.id===me();const mm=mine?{map:LV.id,x:hero.x,y:hero.y,lv:hero.lv}:m;if(fresh(m)&&mm.map===map&&Math.hypot(mm.x-x,mm.y-y)<RANGE)c.push({id:m.id,lv:mine?hero.lv:m.lv})});
     if(!c.length)return c;const hi=Math.max(...c.map(z=>z.lv)),min=Math.ceil(hi*2/3);return c.filter(z=>z.lv>=min)}
-  const share=(raw,mlv,N)=>Math.max(1,Math.round(raw*Math.min(1,xpMult(mlv))*stamMult()*(hero.race==='human'?1.05:1)*(1+.1*(N-1))/N));
+  const share=(raw,mlv,N)=>Math.max(1,Math.round(raw*Math.min(1,xpMult(mlv))*stamMult()*(1+.1*(N-1))/N));
   // lo llama killMob: devuelve la XP propia y avisa a los demás
   function onKill(b,raw){hb(true);const el=eligible(LV.id,b.x,b.y),mineIn=el.some(z=>z.id===me());
     if(!active()||!mineIn||el.length<2)return null;
