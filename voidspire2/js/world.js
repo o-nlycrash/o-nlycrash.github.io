@@ -897,7 +897,27 @@ function genIsla(){
 /* =========================================================
    CONSTRUCCIÓN DEL MUNDO
    ========================================================= */
-function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle='city';L.t.fill(T.SAND);L.noSpawn=[];L.start={x:(CW/2+.5)*TS,y:(CH/2+.5)*TS};L.arr.default=L.start;return L}
+function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle='city';L.noSpawn=[];
+  const R=mulberry(4242),W=CW,H=CH,CX=W/2,CY=H/2;
+  L.t.fill(T.WATER);
+  const land=(x,y)=>{const d=Math.hypot((x-CX)/150,(y-CY)/104),n=vnoise(x*.035,y*.035,21)*.65+vnoise(x*.09,y*.09,22)*.25+vnoise(x*.25,y*.25,23)*.1;return d+(n-.5)*.42<1};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(land(x,y))L.t[y*W+x]=T.SAND;
+  const isLand=(x,y)=>L.get(x,y)!==T.WATER&&L.get(x,y)!==undefined;
+  const nearWater=(x,y,r)=>{for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(L.get(x+dx,y+dy)===T.WATER)return true;return false};
+  // zonas de suelo: tierra seca al oeste, roca/grava al norte (badlands), dunas = arena
+  for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){if(L.t[y*W+x]!==T.SAND||nearWater(x,y,4))continue;
+    const a=vnoise(x*.06,y*.06,31),b=vnoise(x*.07,y*.07,32);
+    if(x<CX-60&&a>.52)L.t[y*W+x]=T.DIRT;
+    else if(y<CY-50&&b>.55)L.t[y*W+x]=T.GRAVEL;
+    else if(x>CX+70&&y>CY+20&&a>.6)L.t[y*W+x]=T.DIRT}
+  // oasis (agua + anillo de pasto) y un rio que baja al mar
+  const oasis=[[CX-40,CY-30,7],[CX+60,CY+40,6],[CX-70,CY+45,5]];
+  oasis.forEach(([ox,oy,r],i)=>{disc(L,ox,oy,r+4,T.GRASS,{j:2,seed:800+i,only:[T.SAND,T.DIRT,T.GRAVEL]});disc(L,ox,oy,r,T.WATER,{j:1.5,seed:820+i,only:[T.GRASS,T.SAND,T.DIRT,T.GRAVEL]})});
+  {let x=CX-40,y=CY-30+7;for(let k=0;k<260&&y<H-3;k++){y+=1;x+=(vnoise(k*.08,3,41)-.5)*2.2+.35;const xi=Math.round(x),yi=Math.round(y);if(L.get(xi,yi)===T.WATER&&k>12)break;
+    for(let dx=-1;dx<=1;dx++)if(isLand(xi+dx,yi))L.t[yi*W+xi+dx]=T.WATER}}
+  L.start={x:(CX+.5)*TS,y:(CY+.5)*TS};
+  if(!isLand(CX,CY)){L.t[CY*W+CX]=T.SAND}
+  L.arr.default=L.start;return L}
 function buildWorld(){
   const LV={};
   LV.sur=emptySurface();/* mundo nuevo: mapa vacio, se construye por partes (empezando por el suelo) */
