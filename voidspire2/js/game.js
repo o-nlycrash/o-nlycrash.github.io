@@ -837,7 +837,7 @@ function render(){
   frameNo++;MESH.reset();chunkBudget=Math.max(chunkBudget,CS<1?(IS_TOUCH?5:9):CS>1?(IS_TOUCH?1:2):(IS_TOUCH?2:4));
   const L=LV,z=cam.z;
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05070b';ctx.fillRect(0,0,W,H);
-  const zz=z*DPR;let ncs=CS;if(zz>1.6||(CS===2&&zz>1.3))ncs=2;else if(zz>.86)ncs=1;else if(zz<.66)ncs=.5;if(ncs!==CS){CS=ncs}
+  const zz=z*DPR;let ncs=CS;if(csMax>1&&(zz>1.6||(CS>1&&zz>1.3)))ncs=csMax;else if(zz>.86)ncs=1;else if(zz<.66)ncs=.5;if(ncs!==CS){CS=ncs}
   const OX=Math.round(DPR*(W/2-cam.x*z+VFX.out.sx)),OY=Math.round(DPR*(H/2-cam.y*z+VFX.out.sy)),SS=DPR*z;ctx.setTransform(SS,0,0,SS,OX,OY);
   const vx0=cam.x-W/2/z,vx1=cam.x+W/2/z,vy0=cam.y-H/2/z,vy1=cam.y+H/2/z;
   envUpdate(L,T0);
@@ -942,7 +942,10 @@ function drawBigMap(){const c=$('#bigmap'),x=c.getContext('2d'),L=LV,m=miniOf(L)
 /* ---------- arranque ---------- */
 let last=performance.now();
 let emaDt=.016,adT=0,goodT=0;
-function adapt(raw,dt){if(HQ){if(resScale<1){resScale=1;resize()}return}emaDt+=(Math.min(.1,raw)-emaDt)*.08;adT+=dt;
+let csMax=IS_TOUCH?1.5:2,lagT=0,lagE=.016;
+function adapt(raw,dt){if(HQ){if(resScale<1){resScale=1;resize()}
+  /* si el suelo nítido hace ir lento, vuelve solo al suelo normal (la calidad alta del resto no cambia) */
+  if(csMax>1){lagE+=(Math.min(.1,raw)-lagE)*.05;if(CS>1&&lagE>.034){lagT+=raw;if(lagT>2.5){csMax=1;lagT=0}}else lagT=Math.max(0,lagT-raw)}return}emaDt+=(Math.min(.1,raw)-emaDt)*.08;adT+=dt;
   if(adT>1.2){adT=0;if(emaDt>.028&&resScale>.55){resScale=Math.max(.55,resScale-.1);resize();goodT=0}
     else if(emaDt<.0185){goodT+=1.2;if(goodT>8&&resScale<1){resScale=Math.min(1,resScale+.1);resize();goodT=0}}else goodT=0}}
 function loop(now){if(window.__simPause){last=now;requestAnimationFrame(loop);return}

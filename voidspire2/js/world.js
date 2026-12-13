@@ -95,7 +95,7 @@ function setH(L,x0,y0,x1,y1,h){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(
 /* ---------- edificios por piezas (por piezas): paredes + suelo + techo que se vuelve transparente ---------- */
 function hexRGB(c){c=c.replace('#','');return[parseInt(c.slice(0,2),16),parseInt(c.slice(2,4),16),parseInt(c.slice(4,6),16)]}
 function buildHouse(L,tx,ty,w,h,o){
-  const b={tx,ty,w,h,n:o.n,id:o.id,roof:o.roof,roof2:o.roof2,wall:o.wall||[150,140,130],a:1,ht:o.ht||0,chim:o.chim,door:o.door,door2:!!o.door2,rent:o.rent,img:null,fac:null,ws:o.fac?o.fac.s:null,wc:o.fac&&o.fac.pal&&o.fac.pal.wall?hexRGB(o.fac.pal.wall):null,rc:o.fac&&o.fac.pal&&o.fac.pal.roof?hexRGB(o.fac.pal.roof):null,noroof:false,ia:1};
+  const b={tx,ty,w,h,n:o.n,id:o.id,roof:o.roof,roof2:o.roof2,wall:o.wall||[150,140,130],a:1,ht:o.ht||0,chim:o.chim,door:o.door,door2:!!o.door2,rent:o.rent,img:null,fac:null,ws:o.fac?o.fac.s:null,wc:o.fac&&o.fac.pal&&o.fac.pal.wall?hexRGB(o.fac.pal.wall):null,rc:o.fac&&o.fac.pal&&o.fac.pal.roof?hexRGB(o.fac.pal.roof):null,noroof:false,ia:1,th:o.theme||null};
   L.buildings.push(b);
   for(let y=ty;y<ty+h;y++)for(let x=tx;x<tx+w;x++){
     const edge=x===tx||x===tx+w-1||y===ty||y===ty+h-1;
