@@ -620,6 +620,11 @@ S.T=function(xa,xb,dc,B,top,p,b){const wh=38,wy=B-wh,id=b.id,stoneH=id==='herrer
  door(dc-4,B-3);R(dc+8,B-30,dc+9,B-26,[60,46,40]);R(dc+8,B-26,dc+12,B-20,[255,214,120]);R(dc+9,B-25,dc+11,B-22,[255,244,190]);
  for(let cx=xa+16;cx<xb-10;cx+=26){if(Math.abs(cx-dc)<15)continue;const wy2=id==='herreria'?wy+10:wy+9;win(cx-3,wy2+6,7,9,sh);
   if(id!=='herreria'){R(cx-5,wy2+17,cx+9,wy2+20,[96,64,40]);for(let q=0;q<4;q++)R(cx-4+q*3,wy2+15,cx-3+q*3,wy2+17,q%2?[226,90,90]:[240,206,80])}}
+ const hv=((b.tx*13+b.ty*7)>>>0)%4;
+ if(id==='casa'||id==='casa_b'||!id){
+  if(hv===1){for(let q=0;q<10;q++)R(dc-6+q*2,B-36,dc-4+q*2,B-30,q%2?[236,226,200]:[184,60,52]);R(dc-7,B-30,dc+15,B-29,[96,40,34])}
+  else if(hv===2){R(xa+4,wy+15,xb-4,wy+17,[110,74,46]);for(let xx=xa+6;xx<xb-5;xx+=6)R(xx,wy+10,xx+1,wy+15,[110,74,46]);R(xa+4,wy+10,xb-4,wy+11,[130,90,56])}
+  else if(hv===3){for(let k=0;k<7;k++){const gx=xa+3+ri(0,6),gy=wy+ri(8,wh-14);R(gx,gy,gx+3,gy+4,[80,128,70]);R(gx+1,gy+1,gx+2,gy+3,[110,160,90])}R(xb-12,B-12,xb-5,B-3,[110,74,46]);R(xb-12,B-12,xb-5,B-10,[140,100,64])}}
  if(id==='taberna'){R(dc+22,B-30,dc+24,B-20,[90,60,40]);R(dc+16,B-34,dc+34,B-24,[196,150,70]);R(dc+18,B-32,dc+32,B-26,[226,184,90]);R(dc+22,B-30,dc+28,B-28,[120,70,30])}
 };
 const pickS=b=>(b.id==='torre'||b.id==='templo'||b.ws==='B')?(b.ws||'A'):'T';
@@ -692,9 +697,10 @@ RF.T=function(X0,X1,Y0,Y1,b,c1){c1=TC(b,c1);const Ym=((Y0+Y1)/2)|0;
  for(let k=0;k<(b.id==='casa'?10:4);k++){const mx=X0+ri(2,X1-X0-4),my=Y0+ri(3,Y1-Y0-6);if(rnd()<.5){R(mx,my,mx+3,my+2,[96,128,84]);R(mx+1,my,mx+2,my+1,[134,164,112])}}
  R(X0-5,Ym-2,X1+5,Ym+2,mix(c1,1.22));R(X0-5,Ym-2,X1+5,Ym-1,mix(c1,1.5));R(X0-5,Ym+1,X1+5,Ym+2,mix(c1,.55));x.fillStyle=col(mix(c1,1.1));[X0-5,X1+5].forEach(ex=>{x.beginPath();x.arc(ex,Ym,3,0,7);x.fill()});
  snow(X0+2,X1-2,Ym-3);snow(X0+4,X1-4,Y0+1,false);R(X0-4,Y1,X1+4,Y1+3,mix(c1,.42));
- if(b.id!=='herreria'&&b.w>=7){[.28,.72].forEach(f=>{const dx=(X0+(X1-X0)*f-8)|0,cr=[236,222,190];R(dx,Ym+9,dx+16,Ym+23,cr);R(dx,Ym+9,dx+2,Ym+23,[96,60,38]);R(dx+14,Ym+9,dx+16,Ym+23,[96,60,38]);win(dx+4,Ym+12,8,9,null,[255,200,110]);
+ const hv=((b.tx*13+b.ty*7)>>>0)%4,DF=hv===1?[.5]:hv===2?[]:[.28,.72];
+ if(b.id!=='herreria'&&b.w>=7){DF.forEach(f=>{const dx=(X0+(X1-X0)*f-8)|0,cr=[236,222,190];R(dx,Ym+9,dx+16,Ym+23,cr);R(dx,Ym+9,dx+2,Ym+23,[96,60,38]);R(dx+14,Ym+9,dx+16,Ym+23,[96,60,38]);win(dx+4,Ym+12,8,9,null,[255,200,110]);
    poly([[dx-3,Ym+10],[dx+19,Ym+10],[dx+8,Ym-2]],()=>tiles(dx-4,Ym-3,mix(c1,.9),4,7))})}
- chim(X1-26,Ym-20,14,b.id==='herreria'?[96,92,96]:[132,118,112]);b._sm=[X1-23,Ym-22]};
+ const cxp=hv===3?X0+14:X1-26;chim(cxp,Ym-20,14,b.id==='herreria'?[96,92,96]:[132,118,112]);b._sm=[cxp+3,Ym-22];if(hv===2){const lx=((X0+X1)/2)|0;R(lx-6,Ym+4,lx+6,Ym+12,[150,196,220]);R(lx-6,Ym+4,lx+6,Ym+5,[240,244,250]);R(lx-6,Ym+11,lx+6,Ym+12,[70,90,110]);R(lx,Ym+4,lx+1,Ym+12,[70,90,110])}};
 function roof(b){seed=(b.tx*7919+b.ty*104729+(b.ws.charCodeAt(0)*31))>>>0;NOSNOW=!!b.sand||!!b.nosn;
  const w=b.w*16,h=b.h*16,Wd=w+16,Hd=h+RFM+28,X0=8,X1=8+w,Y0=RFM+14,Y1=Y0+h,c1=b.sand?b.rc:(({B:[160,162,182],C:[92,146,84],E:[100,108,128]})[b.ws]||b.rc||b.roof);
  const lo=mk(Wd,Hd);x=lo.getContext('2d');b._sm=null;try{(RF[pickS(b)]||RF.A)(X0,X1,Y0,Y1,b,c1)}catch(er){console.error(er)}
