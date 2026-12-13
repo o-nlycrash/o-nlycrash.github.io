@@ -897,9 +897,10 @@ function genIsla(){
 /* =========================================================
    CONSTRUCCIÓN DEL MUNDO
    ========================================================= */
+function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle='city';L.t.fill(T.SAND);L.noSpawn=[];L.start={x:(CW/2+.5)*TS,y:(CH/2+.5)*TS};L.arr.default=L.start;return L}
 function buildWorld(){
   const LV={};
-  LV.sur=genSurface();sandCity(LV.sur);sandCity(LV.sur,TOWN_WALLS[3]);
+  LV.sur=emptySurface();/* mundo nuevo: mapa vacio, se construye por partes (empezando por el suelo) */
   LV.torre2=genTower2();
   LV.esm1=genIsla();
   LV.hie1=genIslaHielo();LV.vol1=genIslaVolcan();LV.pir1=genArchipielago();
