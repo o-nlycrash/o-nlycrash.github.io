@@ -229,6 +229,14 @@ const MOUNTS={lobo_blanco:{n:'Lobo blanco',spd:1.28,mob:'lobo_nieve',sc:1.5},
 /* premios MUY raros de los jefes mundiales de las islas */
 const WBRARE={yeti_alfa:{mount:'oso_hielo',pet:'cria_yeti'},titan_ceniza:{mount:'salamandra_ceniza',pet:'cria_magma'},cangrejo_rey:{mount:'cangrejo_pirata',pet:'cangrejito'}};
 const questById=id=>QUESTS.find(q=>q.id===id);
+/* misiones de taberna: 3 por ciudad secundaria, con los monstruos de su región */
+if(typeof CAP_NPCS!=='undefined')Object.keys(CAP_NPCS).forEach(cid=>{const R=REGIONES['w_'+cid],g=CAP_NPCS[cid][2],cd=CITY_DEFS.find(d=>d.id===cid);if(!R||!g)return;
+ const M=R.mobs.map(m=>m[0]),L0=R.lv[0],nm=i=>(MOBS[M[i]]||{}).n,loot=(R.mobs[0][10]||[])[0],rw=(lv,f)=>({xp:Math.round(f*xpNeed(lv)/100)*100,gold:Math.round(lv*lv*2.4/50)*50,items:{hp2:3}});
+ const P=(n,lv,pre,o,say,f)=>QUESTS.push({id:'tav_'+cid+n,g,n:say[0],lv,pre,story:1,o,r:rw(lv,f),say:say[1]});
+ P(1,L0,null,[{t:'kill',id:M[0],n:10}],['Plaga de '+nm(0),'Los '+nm(0)+' no dejan en paz los caminos de '+cd.name+'. Mata 10 y los viajeros te lo agradecerán.'],.15);
+ if(M[1])P(2,L0+3,'tav_'+cid+'1',[{t:'kill',id:M[1],n:8}].concat(M[2]?[{t:'kill',id:M[2],n:6}]:[]),['Los que acechan de noche','Ahora son '+nm(1)+(M[2]?' y '+nm(2):'')+' los que asustan al pueblo. Acaba con ellos: 8 y 6.'],.2);
+ if(loot&&M[1])P(3,L0+5,'tav_'+cid+'2',[{t:'have',id:loot[0],n:8},{t:'kill',id:M[M.length-1],n:5}],['Encargo del tabernero','Necesito 8 botines de la región ('+(ITEM(loot[0])||{n:loot[0]}).n+') para el banquete, y que despejes 5 '+nm(M.length-1)+' que rondan por ahí.'],.25)});
+
 /* ---------- misiones de las islas (3 por isla, en cadena; las da el guía del puerto) ---------- */
 (()=>{const I=(id,g,n,lv,pre,o,say,x)=>QUESTS.push({id,g,n,lv,pre,isla:1,o,r:Object.assign({xp:Math.round(.22*xpNeed(lv)/100)*100,gold:Math.round(lv*lv*2.4/50)*50},x||{}),say});
  I('hie1q','Cazadora Ingrid','Lobos del hambre',30,null,[{t:'kill',id:'lobo_artico',n:10}],'Los lobos árticos bajaron de la Taiga Helada (la parte de nieve al norte del puerto) y ya no le temen a nadie. Cázame 10; sus pieles se venden bien.',{items:{hp3:3}});
