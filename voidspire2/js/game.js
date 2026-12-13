@@ -943,13 +943,16 @@ function drawBigMap(){const c=$('#bigmap'),x=c.getContext('2d'),L=LV,m=miniOf(L)
 let last=performance.now();
 let emaDt=.016,adT=0,goodT=0;
 let csMax=IS_TOUCH?1.5:2,lagT=0,lagE=.016;
+/* contador de FPS (prueba): fps, peor cuadro del último segundo, resolución del suelo y DPR */
+const FPSB=document.createElement('div');FPSB.style.cssText='position:fixed;right:6px;top:calc(max(8px,env(safe-area-inset-top)) + 42px);z-index:60;pointer-events:none;font:700 11px/1.2 system-ui;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:9px;white-space:nowrap';document.body.appendChild(FPSB);
+let fpsN=0,fpsT=0,fpsW=0;function fpsTick(raw){fpsN++;fpsT+=raw;if(raw>fpsW)fpsW=raw;if(fpsT>=1){const f=Math.round(fpsN/fpsT);FPSB.textContent=f+' fps · '+Math.round(fpsW*1000)+'ms · x'+CS+' · d'+DPR.toFixed(1);FPSB.style.color=f>=50?'#9f9':f>=30?'#fd6':'#f88';fpsN=0;fpsT=0;fpsW=0}}
 function adapt(raw,dt){if(HQ){if(resScale<1){resScale=1;resize()}
   /* si el suelo nítido hace ir lento, vuelve solo al suelo normal (la calidad alta del resto no cambia) */
   if(csMax>1){lagE+=(Math.min(.1,raw)-lagE)*.05;if(CS>1&&lagE>.034){lagT+=raw;if(lagT>2.5){csMax=1;lagT=0}}else lagT=Math.max(0,lagT-raw)}return}emaDt+=(Math.min(.1,raw)-emaDt)*.08;adT+=dt;
   if(adT>1.2){adT=0;if(emaDt>.028&&resScale>.55){resScale=Math.max(.55,resScale-.1);resize();goodT=0}
     else if(emaDt<.0185){goodT+=1.2;if(goodT>8&&resScale<1){resScale=Math.min(1,resScale+.1);resize();goodT=0}}else goodT=0}}
 function loop(now){if(window.__simPause){last=now;requestAnimationFrame(loop);return}
-  let raw=(now-last)/1000;if(!isFinite(raw)||raw<0)raw=.016;const dt=Math.min(.05,raw);last=now;/* si el reloj trae un valor raro el personaje no se queda congelado (velocidad NaN) */adapt(raw,dt);update(dt);flakeStep(dt);render();miniT+=dt;if(miniT>(IS_TOUCH?.4:.12)){miniT=0;drawMini()}requestAnimationFrame(loop)}
+  let raw=(now-last)/1000;if(!isFinite(raw)||raw<0)raw=.016;const dt=Math.min(.05,raw);last=now;/* si el reloj trae un valor raro el personaje no se queda congelado (velocidad NaN) */adapt(raw,dt);fpsTick(raw);update(dt);flakeStep(dt);render();miniT+=dt;if(miniT>(IS_TOUCH?.4:.12)){miniT=0;drawMini()}requestAnimationFrame(loop)}
 function start(){if(LV)return;
   LEVELS=buildWorld();Object.values(LEVELS).forEach(computeEdges);
   window.LEVELS=LEVELS;
