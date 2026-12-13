@@ -1138,6 +1138,13 @@ function buildWorld(){
   LV.mor1=genDungeon('mor1','Fortaleza de Morgath · Muros Exteriores',80,56,1801,{style:'crypt',floor:T.BRICK,n:10,upFrom:'sur',downTo:'mor2',spikes:3,fires:3,pits:1,pitTo:'mor2',mobs:2,lv:[34,40],lvTxt:'Nv 46-52'});
   LV.mor2=genDungeon('mor2','Fortaleza de Morgath · Calabozos',86,58,1802,{style:'crypt',floor:T.ASH,n:11,upFrom:'mor1',downTo:'mor3',spikes:3,fires:3,pits:1,pitTo:'mor3',mobs:3,lv:[38,44],lvTxt:'Nv 52-56'});
   LV.mor3=genDungeon('mor3','Fortaleza de Morgath · Sala del Trono',92,60,1803,{style:'crypt',floor:T.BRICK,n:11,upFrom:'mor2',boss:1,spikes:4,fires:4,mobs:3,lv:[40,46],lvTxt:'Nv 56-60+ · Jefe'});
+  /* alcantarillas bajo cada ciudad: primer lugar de caza (como en Tibia) */
+  CITY_DEFS.forEach((d,k)=>{try{const G=GEOM[d.id],N=G.named,S=LV.sur,RG=REGIONES['w_'+d.id],lv=RG?[Math.max(1,RG.lv[0]),Math.max(3,RG.lv[0]+3)]:[2,6],id='sw_'+d.id;
+    LV[id]=genDungeon(id,'Alcantarillas de '+d.name,56,42,5200+k,{style:'sewer',floor:T.BRICK,n:6,upFrom:'sur',spikes:0,fires:0,mobs:2,lv:lv,lvTxt:'Nv '+lv[0]+'-'+lv[1]});
+    const t=N.templo,ok=(x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const q=S.get(x+dx,y+dy);if(q!==T.COBBLE&&q!==T.GRASS&&q!==T.SAND&&q!==T.SNOW&&q!==T.DIRT&&q!==T.TUNDRA)return false;if(S.buildings.some(b=>x+dx>=b.tx-1&&x+dx<b.tx+b.w+1&&y+dy>=b.ty-1&&y+dy<b.ty+b.h+1))return false}return !S.spec.get(y*S.w+x)};
+    let px=null;for(let r=0;r<14&&!px;r++)for(let dy=-r;dy<=r&&!px;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=t[0]-4+dx,y=t[1]+t[3]+3+dy;if(ok(x,y)){px=[x,y];break}}
+    if(px){S.setSpec(px[0],px[1],{k:'stairs',dir:'down',to:id,look:'hatch',label:'Alcantarilla'});S.arr[id]={x:(px[0]+.5)*TS,y:(px[1]+1.6)*TS};LV[id].minLv=0}
+  }catch(e){console.warn('sewer',d.id,e)}});
 
   /* ---- Grieta del Vacío: 5 reinos x 2 pisos (Nv 50-100). La salida del jefe lleva al siguiente reino ---- */
   LV.grA1=genDungeon('grA1','Grieta · Umbral del Vacío · Piso 1',84,58,2001,{style:'crypt',floor:T.ASH,n:11,upFrom:'sur',downTo:'grA2',spikes:3,fires:3,mobs:3,lv:[50,55],lvTxt:'Nv 50-60',minLv:48});
