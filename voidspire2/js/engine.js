@@ -306,6 +306,16 @@ const DRAW={
       const g=c.createLinearGradient(x-8,0,x+8,0);g.addColorStop(0,'#3e2614');g.addColorStop(.5,'#6a4426');g.addColorStop(1,'#3e2614');
       c.fillStyle=g;c.fillRect(x-8,y-92,16,92);c.fillStyle='#7c5230';c.fillRect(x-9,y-96,18,6);
       c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1;for(let k=1;k<6;k++){c.beginPath();c.moveTo(x-8,y-k*15);c.lineTo(x+8,y-k*15);c.stroke()}}
+    else if(t==='planter'){/* jardinera frontal con flores */
+      const bw=Math.min(w,38);c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x-bw/2+2,y-2,bw,4);
+      c.fillStyle='#3f7a34';c.beginPath();c.ellipse(x,y-18,bw/2-1,9,0,0,7);c.fill();
+      const fc=o.col?[o.col,'#f4e46a','#f08ac0']:['#e0504a','#f4e46a','#f08ac0'];[-10,0,10].forEach((dx,i)=>{c.fillStyle=fc[i%3];c.beginPath();c.arc(x+dx,y-23-(i===1?3:0),3.4,0,7);c.fill()});
+      c.fillStyle='#7a4e2a';c.fillRect(x-bw/2,y-14,bw,14);c.fillStyle='#96663a';c.fillRect(x-bw/2,y-14,bw,3);c.fillStyle='rgba(0,0,0,.28)';c.fillRect(x-bw/2,y-9,bw,1);c.fillRect(x-bw/2,y-4,bw,1)}
+    else if(t==='bench'){/* banca de plaza, de frente */
+      const bw=Math.min(w,64);c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x-bw/2+2,y-2,bw,5);
+      c.fillStyle='#4a2f18';c.fillRect(x-bw/2+4,y-14,6,14);c.fillRect(x+bw/2-10,y-14,6,14);
+      c.fillStyle='#8a5a30';c.fillRect(x-bw/2,y-20,bw,8);c.fillStyle='#a9743e';c.fillRect(x-bw/2,y-20,bw,3);
+      c.fillStyle='#6a4426';c.fillRect(x-bw/2,y-34,bw,9);c.fillStyle='#855a34';c.fillRect(x-bw/2,y-34,bw,3);c.fillStyle='#4a2f18';c.fillRect(x-bw/2+4,y-27,5,8);c.fillRect(x+bw/2-9,y-27,5,8)}
     else if(t==='barrel'){c.fillStyle='#6a4426';c.fillRect(x-w/2,y-36,w,36);c.fillStyle='#855a34';c.fillRect(x-w/2+4,y-36,w/2-4,36);c.fillStyle='#3a3a42';c.fillRect(x-w/2,y-26,w,3);c.fillRect(x-w/2,y-10,w,3);c.fillStyle='#9a6a3e';c.beginPath();c.ellipse(x,y-36,w/2,7,0,0,7);c.fill()}
     else if(t==='crate'){box(c,x,y,w,32,12,'#b0834e','#8a5f34')}
     else if(t==='table'){const col=o.col||'#8a5a30';c.fillStyle='#4a2f18';c.fillRect(x-w/2+6,y-20,6,20);c.fillRect(x+w/2-12,y-20,6,20);box(c,x,y-14,w,8,d*.75,shadeCss(col,1.2),col);
