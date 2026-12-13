@@ -13,6 +13,8 @@ const xpRef=lv=>(10+6*(lv+1))*Math.min(3,1+lv/10)*(1+.45*Math.max(0,Math.min(1,(
 const xpNeed=lv=>Math.round(xpKills(lv)*xpRef(lv));
 const MOB_XP_K=1,MOB_DMG_K=1.35,STAM_MAX=42; /* MOB_XP_K = velocidad de XP del servidor (1 = normal; sube para un servidor más rápido) */
 /* Energía (sistema de energía suave): +25% XP si está casi llena, -25% si baja de 14 h. Gasta 1 h por cada 2 h jugadas y se recupera 1 h por cada hora sin jugar. */
+/* vida y maná por nivel según la raza (como las vocaciones de Tibia: caballero 15/5, paladín 10/15, mago 5/30) */
+const RACE_GAIN={human:[5.5,6],elf:[4.5,8],darkelf:[4.8,7.2],dwarf:[6.5,5],beast:[6,5.5],orc:[7,4.5],undead:[4,10],demon:[4.2,9]};
 /* habilidades que suben con el uso (como Tibia): Combate (golpes básicos), Nivel mágico (maná gastado), Escudo (golpes recibidos) */
 const SK_DEF={arma:{n:'Combate',ic:'⚔',base:10,k:100,g:1.17,d:'sube con cada golpe básico · más daño básico'},mag:{n:'Nivel mágico',ic:'🔮',base:0,k:100,g:1.18,d:'sube con el maná que gastas · más daño de poderes'},esc:{n:'Escudo',ic:'🛡',base:10,k:80,g:1.16,d:'sube al recibir golpes · menos daño recibido'}};
 const SK_RATE={human:{arma:1.1,mag:1,esc:1.1},elf:{arma:1.25,mag:1.15,esc:.8},darkelf:{arma:1.3,mag:1.1,esc:.8},dwarf:{arma:1.1,mag:.7,esc:1.5},beast:{arma:1.25,mag:.7,esc:1},orc:{arma:1.4,mag:.6,esc:1.2},undead:{arma:.8,mag:1.5,esc:.9},demon:{arma:.9,mag:1.4,esc:.8}};
@@ -376,7 +378,7 @@ function trainB(){const o={};for(const k in TRAIN_STATS)o[k]=1+TRAIN_PCT*trainLv
 function recalcStats(full){
   const s=eqStats(hero.eq),dm=durMult();
   const rs=raceSt(),rf=refBonus();const tb=trainB();hero.def=Math.round((s.def*dm.def*rf.def+hero.lv*.2)*rs.def*tb.def);hero.atk=Math.round((s.atk*dm.atk*rf.atk+hero.lv*.3)*rs.atk*tb.atk);hero.set=s.full;
-  hero.mhp=Math.round((110+5*hero.lv)*rs.hp*tb.hp);hero.mmp=Math.round((40+6*hero.lv)*rs.mp*tb.mp);
+  const RG=RACE_GAIN[hero.race]||[5,6];hero.mhp=Math.round((110+RG[0]*hero.lv)*rs.hp*tb.hp);hero.mmp=Math.round((40+RG[1]*hero.lv)*rs.mp*tb.mp);
   if(full){hero.hp=hero.mhp;hero.mp=hero.mmp}else{hero.hp=Math.min(hero.hp,hero.mhp);hero.mp=Math.min(hero.mp,hero.mmp)}}
 let _durSig='';
 function wearGear(kind,n){
