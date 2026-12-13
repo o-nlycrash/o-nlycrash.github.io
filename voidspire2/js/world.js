@@ -235,11 +235,11 @@ function buildWalls(L,Z,cfg){
     const wall=[];
     for(let y=w.y0;y<=w.y1;y++)for(let x=w.x0;x<=w.x1;x++){if(!inside(x,y))continue;
       let edge=false;for(let dy=-1;dy<=1&&!edge;dy++)for(let dx=-1;dx<=1;dx++)if(!inside(x+dx,y+dy)){edge=true;break}
-      if(edge&&!L.winfo.has(y*L.w+x)&&L.get(x,y)!==T.WOOD){L.set(x,y,T.WALL);wall.push([x,y])}}
+      if(edge&&!w.nowall&&!L.winfo.has(y*L.w+x)&&L.get(x,y)!==T.WOOD){L.set(x,y,T.WALL);wall.push([x,y])}}
     // torres en las esquinas redondeadas
     [[w.x0+w.r[0],w.y0+w.r[0],-1,-1,w.r[0]],[w.x1-w.r[1],w.y0+w.r[1],1,-1,w.r[1]],[w.x1-w.r[2],w.y1-w.r[2],1,1,w.r[2]],[w.x0+w.r[3],w.y1-w.r[3],-1,1,w.r[3]]].forEach(c=>{
       const tx=Math.round(c[0]+c[2]*c[4]*.707),ty=Math.round(c[1]+c[3]*c[4]*.707);
-      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inside(tx+dx-c[2],ty+dy-c[3])&&!L.winfo.has((ty+dy-c[3])*L.w+tx+dx-c[2]))L.set(tx+dx-c[2],ty+dy-c[3],T.WALL);
+      if(!w.nowall)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inside(tx+dx-c[2],ty+dy-c[3])&&!L.winfo.has((ty+dy-c[3])*L.w+tx+dx-c[2]))L.set(tx+dx-c[2],ty+dy-c[3],T.WALL);
       const lx=(tx-c[2]*3+.5)*TS,ly=(ty-c[3]*3+.5)*TS;L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.5)});
     // puertas (3 casillas) + camino empedrado que sale
     w.gates.forEach(g=>{const side=g[0],a=g[1],b=g[2];
@@ -975,9 +975,10 @@ function buildCity(L,d){
     const b=buildHouse(L,q[0],q[1],q[2],q[3],{id:'puesto',n:'Puesto del Mercado',roof:c,roof2:c.map(v=>Math.max(0,v-40)),wall:[170,140,100],floor:T.WOOD,door:2,fac:{s:'B',pal:{wall:'#aa8c64',roof:'#c85a3c'}}});
     furnish(L,b,[{t:i%2?'sacks':'barrel',ix:0,iy:0,w:46,d:30},{t:'crate',ix:2,iy:0,w:46,d:30}])});
   /* torres de guardia en las puertas */
+  if(!d.towers)G.towers.length=0;
   G.towers.forEach(q=>{const b=buildHouse(L,q[0],q[1],5,5,{id:'torre',n:'Torre de Guardia',roof:[96,100,116],roof2:[70,74,90],wall:[150,146,152],floor:T.BRICK,door:2,fac:{s:'F',pal:{wall:'#969298',roof:'#4a5a7a'}}});
     furnish(L,b,[{t:'rack',ix:0,iy:0,w:60},{t:'barrel',ix:2,iy:1,w:40,d:30}])});
-  buildWalls(L,null,[w]);
+  w.nowall=1;buildWalls(L,null,[w]);
   /* calles curvas */
   const road=capRoadTiles(G),blocked=(x,y)=>L.winfo.has(y*L.w+x)||L.get(x,y)===T.WALL||L.buildings.some(b=>x>=b.tx&&x<b.tx+b.w&&y>=b.ty&&y<b.ty+b.h);
   road.forEach(k=>{const y=Math.floor(k/1000),x=k%1000;if(!blocked(x,y)&&L.get(x,y)!==T.WATER)L.set(x,y,T.COBBLE)});
@@ -1070,10 +1071,10 @@ function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle=
     if(c.b==='grass'){ if(coast){L.t[i]=T.SAND;continue}
       if(u>.25&&v>.2&&b>.45)L.t[i]=T.SWAMP;               // pantano al sureste
       else if(v<-.35&&u<.1&&a>.4)L.t[i]=T.GRAVEL;          // montañas al noroeste
-      else if(v<-.55&&a>.55)L.t[i]=T.ROCK;
+      else if(v<-.55&&a>.55)L.t[i]=T.GRAVEL;
       else if(a>.66&&b>.5)L.t[i]=T.GRAVEL;                 // colinas
       else L.t[i]=T.GRASS}
-    else if(c.b==='snow'){ if(coast){L.t[i]=T.ICE;continue}L.t[i]=(a>.62&&b>.45)?T.ROCK:(a>.55?T.TUNDRA:(b>.72?T.ICE:T.SNOW))}
+    else if(c.b==='snow'){ if(coast){L.t[i]=T.ICE;continue}L.t[i]=(a>.62&&b>.45)?T.GRAVEL:(a>.55?T.TUNDRA:(b>.72?T.ICE:T.SNOW))}
     else if(c.b==='desert'){ if(coast)continue;
       if(u<-.35&&a>.52)L.t[i]=T.DIRT;else if(v<-.45&&b>.55)L.t[i]=T.GRAVEL;else if(u>.3&&v>.25&&a>.6)L.t[i]=T.DIRT}
     else if(c.b==='jungle'){ if(coast){L.t[i]=T.SAND;continue}L.t[i]=a>.7?T.SWAMP:T.GRASS}}
