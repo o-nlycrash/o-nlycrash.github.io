@@ -832,6 +832,7 @@ function revealTick(){
   if(!LV||hero.hp<=0)return;const f=fogOf(LV),cx=(hero.x/TS/FOG_CELL)|0,cy=(hero.y/TS/FOG_CELL)|0,key=cy*f.cw+cx;
   if(key===f.last)return;f.last=key;const R=Math.ceil(FOG_R);
   for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=f.cw||y>=f.ch||dx*dx+dy*dy>FOG_R*FOG_R)continue;const i=y*f.cw+x;if(!f.bits[i]){f.bits[i]=1;f.n++;f.g.clearRect(x,y,1,1)}}}
+function revealRect(L,x0,y0,x1,y1){const f=fogOf(L);for(let cy=Math.max(0,(y0/FOG_CELL)|0);cy<=Math.min(f.ch-1,(y1/FOG_CELL)|0);cy++)for(let cx=Math.max(0,(x0/FOG_CELL)|0);cx<=Math.min(f.cw-1,(x1/FOG_CELL)|0);cx++){const i=cy*f.cw+cx;if(!f.bits[i]){f.bits[i]=1;f.n++;f.g.clearRect(cx,cy,1,1)}}}
 const fogSeen=(L,tx,ty)=>{const f=fogOf(L);return !!f.bits[((ty/FOG_CELL)|0)*f.cw+((tx/FOG_CELL)|0)]};
 function drawFog(c,L,ox,oy,sc){
   if(DEV&&/[?&]nofog=1/.test(location.search))return;

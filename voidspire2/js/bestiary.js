@@ -8,6 +8,7 @@
    ========================================================= */
 const MOBS={
  lobo_nieve:{n:'Lobo de nieve',biomes:['meadow','frost','forest'],lv:[1,10],hp:1,spd:1.25,dmg:.9,ai:'fast',sc:.95,xp:1,prov:{b:'beast_m',t:[235,240,255],a:.55,sc:.9}},
+ muneco:{n:'Muñeco de entrenamiento',biomes:[],lv:[1,1],hp:5e7,spd:0,dmg:0,ai:'melee',sc:1,xp:0,noq:1,prov:{b:'dwarf_m',t:[190,160,100],a:.4,sc:1}},
  rata_gigante:{n:'Rata gigante',biomes:['meadow','sewer'],lv:[1,9],hp:.8,spd:1.2,dmg:.8,ai:'fast',sc:.8,xp:.8,prov:{b:'beast_f',t:[140,120,105],a:.7,sc:.75}},
  cocodrilo:{n:'Cocodrilo del lago',biomes:['lake','swamp','coast'],lv:[3,18],hp:1.5,spd:.85,dmg:1.05,ai:'charger',sc:1.15,xp:1.4,prov:{b:'orc_f',t:[95,150,90],a:.75,sc:1.05}},
  ahogado:{n:'Ahogado',biomes:['lake','swamp','wreck'],lv:[4,18],hp:1.1,spd:.8,dmg:1,ai:'melee',sc:1,xp:1.2,prov:{b:'undead_m',t:[90,150,190],a:.6,sc:1}},

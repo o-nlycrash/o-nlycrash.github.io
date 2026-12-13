@@ -1148,6 +1148,7 @@ function buildWorld(){
           p=near(Math.round(d.cx+dx*k),Math.round(d.cy+dy*k),4);if(!p)return;
         const ang=Math.atan2(dy,dx),ar=AR[(Math.round(ang/(Math.PI/4))+8)%8],sea=!!(typeof PORT_IDS!=='undefined'&&PORT_IDS.includes(o.e.id)&&o.dist>300);
         S.add({k:'sign',x:(p[0]+.5)*TS,y:(p[1]+.5)*TS,l1:ar+' '+o.e.name.toUpperCase(),l2:'~'+Math.round(o.dist)+' pasos',hw:90,up:90})});
+      {const t=G.named.templo;S.dummies=S.dummies||[];[[t[0]-3,t[1]+t[3]+2],[t[0]+t[2]+2,t[1]+t[3]+2]].forEach(q=>{const p=near(q[0],q[1],4);if(p)S.dummies.push({x:(p[0]+.5)*TS,y:(p[1]+.5)*TS})});S.dummies.slice(-2).forEach(q=>S.add({k:'sign',x:q.x,y:q.y+TS*.9,l1:'ENTRENAMIENTO',l2:'Prueba tu daño aquí',hw:90,up:90}))}
       const pz=G.plaza,r=pz[2]+1,put=(f)=>{[[-r,-r],[r,-r],[-r,r],[r,r]].forEach(q=>{const x=pz[0]+q[0],y=pz[1]+q[1];if(free(x,y))f(x,y)})};
       if(d.theme==='snow'||d.theme==='rock')put((x,y)=>{S.add({k:'fire',t:'brazier',x:(x+.5)*TS,y:(y+.8)*TS,hw:40,up:110,dn:10});S.light((x+.5)*TS,(y+.8)*TS-30,170,[255,170,80],.55,1)});
       else if(d.theme==='desert'||d.theme==='tropic')put((x,y)=>S.add({k:'tree',jg:1,x:(x+.5)*TS,y:(y+.9)*TS,v:2+((x+y)&1),s:1.05,hw:60,up:150,dn:10,h:S.H(x,y)}));
