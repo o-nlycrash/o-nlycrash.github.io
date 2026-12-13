@@ -900,7 +900,7 @@ function genIsla(){
 function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle='city';L.noSpawn=[];
   const R=mulberry(4242),W=CW,H=CH,CX=W/2,CY=H/2;
   L.t.fill(T.WATER);
-  const land=(x,y)=>{const d=Math.hypot((x-CX)/150,(y-CY)/104),n=vnoise(x*.035,y*.035,21)*.65+vnoise(x*.09,y*.09,22)*.25+vnoise(x*.25,y*.25,23)*.1;return d+(n-.5)*.42<1};
+  const land=(x,y)=>{const d=Math.hypot((x-CX)/176,(y-CY)/128),n=vnoise(x*.035,y*.035,21)*.65+vnoise(x*.09,y*.09,22)*.25+vnoise(x*.25,y*.25,23)*.1;return d+(n-.5)*.36<1};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(land(x,y))L.t[y*W+x]=T.SAND;
   const isLand=(x,y)=>L.get(x,y)!==T.WATER&&L.get(x,y)!==undefined;
   const nearWater=(x,y,r)=>{for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(L.get(x+dx,y+dy)===T.WATER)return true;return false};
