@@ -5,7 +5,7 @@
 const cv=$('#c'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,resScale=1;let HQ=true;try{HQ=localStorage.getItem('vs_hq')!=='0'}catch(e){}
 const IS_TOUCH0='ontouchstart' in window||navigator.maxTouchPoints>0;
-const BASE_DPR=Math.min(IS_TOUCH0?3:2,window.devicePixelRatio||1);
+const BASE_DPR=Math.min(+(new URLSearchParams(location.search).get('dpr'))||2,window.devicePixelRatio||1); /* tope 2: a 3x el iPhone iba a ~12 fps; con ?dpr=3 se prueba la resolución completa */
 function resize(){DPR=BASE_DPR*resScale;W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px'}
 addEventListener('resize',resize);resize();
 const IS_TOUCH=IS_TOUCH0;if(IS_TOUCH)LMS=.34;
