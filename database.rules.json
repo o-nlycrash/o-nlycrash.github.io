@@ -316,6 +316,37 @@
         },
         ".read": "auth != null"
       }
+    },
+    "gld": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "t"
+      ],
+      "$g": {
+        ".write": "auth != null && ((!data.exists() && newData.child('o').val() === auth.uid) || (data.exists() && data.child('o').val() === auth.uid))",
+        ".validate": "!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length >= 3 && newData.child('n').val().length <= 16 && newData.child('o').isString())"
+      }
+    },
+    "gm": {
+      "$g": {
+        ".read": "auth != null",
+        "$u": {
+          ".write": "auth != null && (auth.uid === $u || root.child('gld/'+$g+'/o').val() === auth.uid)",
+          ".validate": "!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length <= 14)"
+        }
+      }
+    },
+    "gc": {
+      "$g": {
+        ".read": "auth != null && root.child('gm/'+$g+'/'+auth.uid).exists()",
+        "$id": {
+          ".write": "auth != null && root.child('gm/'+$g+'/'+auth.uid).exists() && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('u').val() === auth.uid))",
+          ".validate": "!newData.exists() || (newData.child('m').isString() && newData.child('m').val().length <= 120 && newData.child('n').isString() && newData.child('n').val().length <= 14 && newData.child('u').val() === auth.uid)"
+        },
+        ".indexOn": [
+          "t"
+        ]
+      }
     }
   }
 }
