@@ -581,6 +581,7 @@ function update(dt){
   if(T0-hero.lastHit>5&&hero.hp>0)hero.hp=Math.min(hero.mhp,hero.hp+dt*hero.mhp*.015);
   // movimiento
   if(!isFinite(hero.vx))hero.vx=0;if(!isFinite(hero.vy))hero.vy=0;if(!isFinite(hero.x)||!isFinite(hero.y)){const st=LV&&LV.start;if(st){hero.x=st.x;hero.y=st.y}}
+  if(LV&&!(hero.lockT>0)&&blocked(LV,hero.x,hero.y,hero.h)){let f=null;for(let r=1;r<=60&&!f;r++)for(let k=0;k<r*8&&!f;k++){const an=k/(r*8)*6.2832,nx=hero.x+Math.cos(an)*r*TS,ny=hero.y+Math.sin(an)*r*TS;if(!blocked(LV,nx,ny,hero.h))f={x:nx,y:ny}}const st=f||LV.start;if(st){hero.x=st.x;hero.y=st.y;hero.vx=hero.vy=0;clickTo=null;path=[]}}
   let ix=0,iy=0;if(keys['a']||keys['arrowleft'])ix--;if(keys['d']||keys['arrowright'])ix++;if(keys['w']||keys['arrowup'])iy--;if(keys['s']||keys['arrowdown'])iy++;
   if(joyV){ix=joyV[0];iy=joyV[1]}
   if(ix||iy){clickTo=null;path=[]}
