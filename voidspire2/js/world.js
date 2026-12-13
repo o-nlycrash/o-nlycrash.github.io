@@ -1098,7 +1098,7 @@ function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle=
   [[220,70,7],[360,85,8]].forEach(([x,y,r],i)=>lake(x,y,r,950+i,T.ICE));
   // istmo (paso por tierra) entre el continente central y Darama
   for(let x=430;x<=505;x++){const yy=Math.round(270+Math.sin(x*.12)*4);for(let dy=-4;dy<=4;dy++){const i=(yy+dy)*W+x;if(L.t[i]===T.WATER||Math.abs(dy)>=3)L.t[i]=Math.abs(dy)>=3?T.GRAVEL:T.DIRT}}
-  const M=CONTS[0];L.start={x:(M.cx+.5)*TS,y:(M.cy+.5)*TS};
+  const M=CONTS[0];L.start={x:281.5*TS,y:286.5*TS};/* plaza libre de la capital (antes caía en la puerta de la herrería) */
   L.t[Math.round(M.cy)*W+Math.round(M.cx)]=T.GRASS;
   L.arr.default=L.start;return L}
 function buildWorld(){

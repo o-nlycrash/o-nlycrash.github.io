@@ -5,7 +5,7 @@
 const cv=$('#c'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,resScale=1;let HQ=true;try{HQ=localStorage.getItem('vs_hq')!=='0'}catch(e){}
 const IS_TOUCH0='ontouchstart' in window||navigator.maxTouchPoints>0;
-const BASE_DPR=Math.min(IS_TOUCH0?2.5:2,window.devicePixelRatio||1);
+const BASE_DPR=Math.min(IS_TOUCH0?3:2,window.devicePixelRatio||1);
 function resize(){DPR=BASE_DPR*resScale;W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px'}
 addEventListener('resize',resize);resize();
 const IS_TOUCH=IS_TOUCH0;if(IS_TOUCH)LMS=.34;
@@ -895,7 +895,7 @@ function render(){
   birdsDraw(sx,sy,z);
   function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
   function plate(t,x,y,col,fs){ctx.font='700 '+fs+'px system-ui';const w=ctx.measureText(t).width+14;ctx.fillStyle='rgba(12,16,26,.72)';rr(x-w/2,y-fs,w,fs+8,6);ctx.fill();ctx.fillStyle=col;ctx.fillText(t,x,y+2)}
-  L.buildings.forEach(b=>{if(!b.n)return;const dx=(b.tx+(b.door||0)+(b.door2?1:.5))*TS,x=sx(dx),y=sy((b.ty+b.h-1)*TS-b.ht*ELEV-62);if(x>-100&&x<W+100&&y>-40&&y<H+40){plate(b.id==='casa'?'Casa':b.n,x,y,'#ffd98a',Math.max(12,14*Math.min(1,z+.2)))}});
+  L.buildings.forEach(b=>{if(!b.n)return;const dx=(b.tx+(b.door||0)+(b.door2?1:.5))*TS,x=sx(dx),y=sy((b.ty+b.h-1)*TS-b.ht*ELEV-62);if(x>-100&&x<W+100&&y>-40&&y<H+40&&Math.hypot(sx(hero.x)-x,sy(hero.y)-y)>84){plate(b.id==='casa'?'Casa':b.n,x,y,'#ffd98a',Math.max(12,14*Math.min(1,z+.2)))}});
   L.npcs.forEach(n=>{if(n.inside&&!n.inside.noroof&&(n.inside.img?n.inside.ia:n.inside.a)>.3)return;plate(n.n,sx(n.x),sy(n.y-heightAt(L,n.x,n.y)*ELEV-.56*130*(n.sc||1)-4),'#cfe8ff',11);const qm=questMark(n.n);if(qm){ctx.font='700 18px system-ui';ctx.fillStyle='#ffd24a';ctx.fillText(qm,sx(n.x),sy(n.y-heightAt(L,n.x,n.y)*ELEV-.56*130*(n.sc||1)-4)-16+Math.sin(T0*5)*2)}});
   ONL.list().forEach(p=>{if(wild.some(w=>w.rp===p.id&&w.lvl===L.id))return;const Rp=RACES.find(r=>r.id===(p.k||'').split('_')[0])||RACES[0];{const tx=(p.sk?'☠ ':'')+(p.exp?'💤 ':'')+p.n,px=sx(p.x),py=sy(p.y-heightAt(L,p.x,p.y)*ELEV-.56*135*Rp.sc)-6;if(typeof COS!=='undefined')COS.nameplate(tx,px,py,'#9fe3ff',11,p.lv,p.cs&&p.cs[1]);else plate(tx+' · Nv '+p.lv,px,py,'#9fe3ff',11)}});
   {const tx=(hero.skull?'☠ ':'')+hero.name,px=sx(hero.x),py=sy(hero.y-hero.vh*ELEV-.56*135*R.sc)-6,cl=hero.skull==='red'?'#ff6a6a':'#ffffff';if(typeof COS!=='undefined')COS.nameplate(tx,px,py,cl,12,hero.lv,hero.cos&&hero.cos.on&&hero.cos.on.name);else plate(tx,px,py,cl,12)}
