@@ -24,7 +24,7 @@ const me=()=>R.data[R.b.side],ot=()=>R.data[oth()];
 function boothAt(){
   if(!surf()||typeof SALAS==='undefined')return null;
   const tx=Math.floor(hero.x/TS),ty=Math.floor((hero.y-4)/TS);
-  for(const s of SALAS)for(let p=0;p<s.pairs;p++)for(const side of ['a','b']){const c=salaStand(s,p,side);if(c.x===tx&&c.y===ty)return {town:s.town,p,side,key:s.town+p+side}}
+  for(const s of SALAS)for(let p=0;p<s.pairs*(s.rows||1);p++)for(const side of ['a','b']){const c=salaStand(s,p,side);if(c.x===tx&&c.y===ty)return {town:s.town,p,side,key:s.town+p+side}}
   return null}
 const sortIt=it=>{const o={};Object.keys(it||{}).sort().forEach(k=>{if(it[k]>0)o[k]=it[k]});return o};
 const sideStr=d=>d?JSON.stringify(sortIt(d.it))+':'+(d.g||0):'-';
