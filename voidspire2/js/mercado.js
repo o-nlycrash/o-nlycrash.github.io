@@ -6,8 +6,8 @@
    - Comisión 2% al publicar (mín. 1). Máx. 10 ofertas activas por jugador. Requiere sesión de Google (Ajustes → Nube).
    ========================================================= */
 const MKT=(()=>{
-const TOWN_OF={'Tesorero Aldric':'ciudad','Tesorera Wyn':'escarcha','Tesorero Amun':'khet','Tesorero Hakim':'ankra'};
-const TN={ciudad:'Ciudad de OnlyCrash',escarcha:'Aldea Escarcha',khet:'Oasis de Khet'};
+const TOWN_OF={'Tesorero Aldric':'ciudad','Tesorera Wyn':'escarcha','Tesorero Amun':'khet','Tesorero Hakim':'ankra','Tesorera Mara':'pantano'};
+const TN={ciudad:'Ciudad de OnlyCrash',escarcha:'Aldea Escarcha',khet:'Oasis de Khet',pantano:'Puerto Cieno'};
 const MAXO=10,FEE=.02;
 const S={offers:[],busy:0,err:'',town:'ciudad',at:0,loadedTown:''};
 const town=()=>(typeof npcUI!=='undefined'&&npcUI&&TOWN_OF[npcUI.n.n])||'ciudad';
