@@ -83,6 +83,67 @@ demon:[
  mkSk('Lluvia de azufre','🌧️',38,18,78,{t:'aoe',r:240,m:2.3,c:'#e8d03a'},{t:'dot',r:240,dps:.55,s:5,c:'#e8d03a'}),
  mkSk('Apocalipsis','🌑',50,28,125,{t:'aoe',r:300,m:4.2,kb:460,c:'#ff3a2a'})]
 };
+/* ===== VOCACIONES (como Tibia): el kit depende de la vocación, no de la raza ===== */
+const VOC_KITS={
+knight:[
+ mkSk('Golpe de caballero','⚔️',1,4,12,{t:'aoe',r:110,m:1.6,c:'#fff'}),
+ mkSk('Guardia de acero','🛡️',1,16,24,{t:'shield',abs:.35,s:9,c:'#bfe0ff'},{t:'buff',def:1.2,s:9,c:'#bfe0ff'}),
+ mkSk('Curación leve','💚',1,12,22,{t:'heal',p:.25}),
+ mkSk('Torbellino','🌀',8,8,30,{t:'aoe',r:170,m:2,kb:280,c:'#e8c8a0'}),
+ mkSk('Provocación','📣',14,16,34,{t:'stun',r:240,s:2.2,c:'#ffb04a'}),
+ mkSk('Carga imparable','🐎',20,10,36,{t:'line',len:240,w:64,m:2.3,kb:260,dash:1,c:'#cfe3ff'}),
+ mkSk('Furia del guerrero','😠',28,26,56,{t:'buff',atk:1.35,s:12,c:'#ff9a5a'}),
+ mkSk('Protector','🏰',38,28,62,{t:'shield',abs:.6,s:12,c:'#9aa0a8'},{t:'buff',def:1.35,s:12,c:'#9aa0a8'}),
+ mkSk('Golpe de titán','💥',50,18,102,{t:'aoe',r:230,m:3.2,kb:360,c:'#d8b080'})],
+paladin:[
+ mkSk('Flecha certera','🏹',1,4,12,{t:'shot',len:420,m:1.8,c:'#bff0a8'}),
+ mkSk('Misil sagrado','✨',1,7,18,{t:'shot',len:380,m:2,c:'#ffe48a'}),
+ mkSk('Curación divina','💛',1,12,28,{t:'heal',p:.3}),
+ mkSk('Disparo perforante','🎯',8,8,30,{t:'shot',len:520,m:2.3,pierce:1,c:'#d8ffb0'}),
+ mkSk('Salvación','🙏',14,22,46,{t:'hot',p:.5,s:8}),
+ mkSk('Pie ligero','👟',20,16,32,{t:'blink',d:190},{t:'buff',spd:1.3,s:4,c:'#bff0e8'}),
+ mkSk('Tirador experto','🦅',28,26,56,{t:'buff',atk:1.4,s:14,c:'#ffe9a8'}),
+ mkSk('Lluvia de flechas','🌧️',38,16,74,{t:'aoe',r:230,m:2.2,c:'#9be07a'},{t:'dot',r:230,dps:.4,s:4,c:'#9be07a'}),
+ mkSk('Rayo divino','☀️',50,22,112,{t:'shot',len:600,m:3.5,pierce:1,c:'#fff3a8'},{t:'stun',r:120,s:1.4,c:'#fff3a8'})],
+druid:[
+ mkSk('Golpe de hielo','❄️',1,4,12,{t:'shot',len:360,m:1.6,c:'#a8e8ff'},{t:'slow',r:90,f:.5,s:2}),
+ mkSk('Golpe de tierra','🌿',1,6,16,{t:'shot',len:360,m:1.5,c:'#8ad070'},{t:'dot',r:90,dps:.3,s:4,c:'#8ad070'}),
+ mkSk('Curación intensa','💚',1,10,26,{t:'heal',p:.4}),
+ mkSk('Ola de hielo','🌊',8,9,30,{t:'aoe',r:190,m:1.7,c:'#9ad8ff'},{t:'slow',r:190,f:.4,s:3}),
+ mkSk('Raíces vivas','🌱',14,15,36,{t:'slow',r:240,f:.15,s:3.5,c:'#6fbf5a'}),
+ mkSk('Savia vital','🍃',20,22,46,{t:'hot',p:.55,s:8}),
+ mkSk('Escudo mágico','🔮',28,26,54,{t:'shield',abs:.5,s:12,c:'#b8a8ff'}),
+ mkSk('Ira de la naturaleza','🌳',38,16,76,{t:'aoe',r:250,m:2.4,c:'#7fd05a'},{t:'dot',r:250,dps:.5,s:5,c:'#7fd05a'}),
+ mkSk('Invierno eterno','🌨️',50,24,118,{t:'aoe',r:300,m:3.6,c:'#cfeaff'},{t:'stun',r:300,s:2,c:'#cfeaff'},{t:'slow',r:300,f:.4,s:4})],
+sorcerer:[
+ mkSk('Golpe de fuego','🔥',1,4,12,{t:'shot',len:400,m:1.8,c:'#ff9a3a'},{t:'dot',r:80,dps:.25,s:3,c:'#ff7a2a'}),
+ mkSk('Golpe de energía','⚡',1,6,16,{t:'shot',len:420,m:1.9,c:'#8ab8ff'}),
+ mkSk('Curación leve','💚',1,12,24,{t:'heal',p:.3}),
+ mkSk('Ola de fuego','🌋',8,8,30,{t:'aoe',r:180,m:1.9,c:'#ff8a2a'}),
+ mkSk('Rayo de energía','🌩️',14,10,38,{t:'line',len:420,w:50,m:2.5,kb:100,c:'#a8c8ff'}),
+ mkSk('Golpe de muerte','💀',20,9,34,{t:'drain',r:170,m:1.9,pct:.35,c:'#b090d0'}),
+ mkSk('Escudo mágico','🔮',28,26,52,{t:'shield',abs:.5,s:12,c:'#b8a8ff'}),
+ mkSk('Rabia de los cielos','⚡',38,16,78,{t:'aoe',r:250,m:2.7,c:'#8ab8ff'},{t:'stun',r:250,s:1.2,c:'#8ab8ff'}),
+ mkSk('Núcleo infernal','☄️',50,24,125,{t:'aoe',r:310,m:4.2,kb:400,c:'#ff3a2a'},{t:'dot',r:310,dps:.5,s:5,c:'#ff6a3a'})],
+monk:[
+ mkSk('Puño veloz','👊',1,3,10,{t:'aoe',r:105,m:1.4,c:'#ffd0a0'}),
+ mkSk('Respiración','🧘',1,14,22,{t:'heal',p:.2},{t:'buff',spd:1.2,s:6,c:'#e0ffc0'}),
+ mkSk('Palma de energía','🖐️',1,8,18,{t:'shot',len:260,m:1.8,c:'#ffe9a8'}),
+ mkSk('Patada giratoria','🌀',8,8,28,{t:'aoe',r:165,m:2,kb:220,c:'#e8c8a0'}),
+ mkSk('Paso de la grulla','🕊️',14,12,30,{t:'blink',d:220},{t:'aoe',r:120,m:1.5,c:'#fff'}),
+ mkSk('Cuerpo de hierro','🪨',20,22,44,{t:'shield',abs:.45,s:10,c:'#c9b79a'},{t:'buff',def:1.3,s:10,c:'#c9b79a'}),
+ mkSk('Ráfaga de puños','🥊',28,12,52,{t:'line',len:200,w:60,m:2.8,kb:160,dash:1,c:'#ffb070'}),
+ mkSk('Chi interior','✨',38,26,62,{t:'buff',atk:1.35,spd:1.2,s:12,c:'#ffe48a'},{t:'heal',p:.2}),
+ mkSk('Dragón ascendente','🐉',50,22,106,{t:'aoe',r:240,m:3.6,kb:360,c:'#ff8a4a'},{t:'stun',r:240,s:1.4,c:'#ff8a4a'})]
+};
+const VOCS={
+ knight:{n:'Caballero',ic:'🛡️',w:null,gain:[7,4.5],sr:{arma:1.4,mag:.6,esc:1.5},d:'Tanque cuerpo a cuerpo: la mayor vida, poco maná. Sube rápido Combate y Escudo.'},
+ paladin:{n:'Paladín',ic:'🏹',w:'bow',gain:[5.5,6.5],sr:{arma:1.3,mag:.9,esc:1.1},d:'Arquero con magia sagrada: ataca de lejos, cura un poco. Vida y maná medios.'},
+ druid:{n:'Druida',ic:'🌿',w:'staff',gain:[4,10],sr:{arma:.7,mag:1.5,esc:.8},d:'Mago de hielo y tierra: cura y controla. Mucho maná, poca vida.'},
+ sorcerer:{n:'Hechicero',ic:'🔥',w:'staff',gain:[4,10],sr:{arma:.7,mag:1.5,esc:.8},d:'Mago de fuego, energía y muerte: el mayor daño en área. Mucho maná, poca vida.'},
+ monk:{n:'Monje',ic:'👊',w:'claw',gain:[6,7],sr:{arma:1.3,mag:1.1,esc:1},d:'Puños y magia: cuerpo a cuerpo rápido con más maná que un caballero.'}};
+const RACE_VOC={human:'knight',elf:'paladin',darkelf:'monk',dwarf:'knight',beast:'monk',orc:'knight',undead:'druid',demon:'sorcerer'};
+const VOC=()=>(typeof hero!=='undefined'&&hero.voc&&VOCS[hero.voc]?hero.voc:RACE_VOC[typeof hero!=='undefined'?hero.race:'human']||'knight');
 /* Cada raza: 9 habilidades de combate + 1 de captura propia (Nv 4) = 10, ninguna igual entre razas. La 1ª (Nv 1) es la básica. */
 const SKILL_LV=[1,2,6,10,15,22,30,40,50];   /* nivel de cada habilidad de combate (la 1ª es la básica) */
 const RACE_NET={human:['Red de cazador','🕸️'],elf:['Lazo de enredaderas','🌿'],darkelf:['Telaraña de sombras','🕷️'],dwarf:['Cadena de hierro','⛓️'],beast:['Trampa de instinto','🪤'],orc:['Lazo de huesos','🪢'],undead:['Mano de tumba','🖐️'],demon:['Grilletes infernales','🔗']};
@@ -103,7 +164,7 @@ const SPR_MAP={'Tajo en cruz':'slash','Escudo de fe':'holy','Voluntad':'holy','C
 function sprKey(s){if(SPR_MAP[s.n])return SPR_MAP[s.n];const t=s.n||'';for(const [k,r] of SPR_KW)if(r.test(t))return k;
   const c=(s.fx.find(e=>e.c)||{}).c||'#ffffff',h=c.replace('#','');const R=parseInt(h.substr(0,2),16)||255,G=parseInt(h.substr(2,2),16)||255,B=parseInt(h.substr(4,2),16)||255;
   if(R>200&&G>200&&B>200)return 'slash';if(B>R&&B>G)return G>130?'ice':'shadow';if(G>R&&G>B)return 'poison';if(R>G&&G>B+40)return G>170?'holy':'fire';return R>G?'blood':'earth'}
-function kitOf(race){const k=(RACE_KITS[race]||RACE_KITS.human).map((x,i)=>Object.assign({},x,{lv:SKILL_LV[i]}));return k.sort((a,b)=>a.lv-b.lv)}
+function kitOf(race){const mine=typeof hero!=='undefined'&&race===hero.race;const k=(mine?VOC_KITS[VOC()]:(RACE_KITS[race]||RACE_KITS.human)).map((x,i)=>Object.assign({},x,{lv:SKILL_LV[i]}));return k.sort((a,b)=>a.lv-b.lv)}
 function fxDesc(f){const x=[];f.forEach(e=>{
   if(e.t==='aoe')x.push('Daño en área ×'+e.m);else if(e.t==='line')x.push('Embiste en línea ×'+e.m);else if(e.t==='shot')x.push((e.pierce?'Disparo que atraviesa ':'Disparo ')+'×'+e.m);
   else if(e.t==='heal')x.push('Cura '+Math.round(e.p*100)+'% de vida');else if(e.t==='hot')x.push('Cura '+Math.round(e.p*100)+'% durante '+e.s+' s');
@@ -113,4 +174,4 @@ function fxDesc(f){const x=[];f.forEach(e=>{
   return x.join(' · ')}
 
 /* costo de maná estilo Tibia: pozo grande y poderes baratos (se aplica una sola vez) */
-Object.values(RACE_KITS).forEach(k=>k.forEach(s=>{s.mp=Math.max(3,Math.round(s.mp*.4))}));
+Object.values(RACE_KITS).concat(Object.values(VOC_KITS)).forEach(k=>k.forEach(s=>{s.mp=Math.max(3,Math.round(s.mp*.4))}));

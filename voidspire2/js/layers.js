@@ -205,7 +205,7 @@ const WTYPE={human:'sword',elf:'bow',darkelf:'dagger',dwarf:'hammer',beast:'claw
 const WNOUN={bow:'Arco',dagger:'Dagas',hammer:'Martillo',claw:'Garras',axe:'Hacha',scythe:'Guadaña',staff:'Bastón'};
 const WHT={bow:[60,50,60,8],dagger:[48,84,48,10],hammer:[48,80,48,6],claw:[48,78,48,8],axe:[48,80,48,6],scythe:[48,76,48,4],staff:[48,76,48,6]};
 let CUR_WRACE='human';
-const wType=race=>WTYPE[race]||'sword';
+const wType=race=>{if(typeof hero!=='undefined'&&race===hero.race&&typeof VOCS!=='undefined'){const v=VOCS[VOC()];if(v&&v.w)return v.w;if(v&&!v.w&&['bow','staff'].includes(WTYPE[race]))return 'sword'}return WTYPE[race]||'sword'};
 function wpnName(t,race){race=race||(typeof hero!=='undefined'&&hero&&hero.race)||'human';const ty=wType(race),s=SETS[t];if(!s)return '';
   if(ty==='sword')return s.pcs[4];return WNOUN[ty]+' '+(t===0?'de novato':s.pcs[3].replace(/^Botas /,''))}
 const _wArt={};
