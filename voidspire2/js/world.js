@@ -536,7 +536,7 @@ function genCity(){
    EL CONTINENTE (Fase 1 · mapa completo): 180x132 tiles = el triple del mapa anterior.
    La ciudad y la región original se incrustan en el centro (desplazadas SOX,SOY).
    ========================================================= */
-const CW=360,CH=264,SOX=38,SOY=28;
+const CW=720,CH=528,SOX=38,SOY=28;
 function embedLevel(B,S,ox,oy,m){
   for(let y=m;y<S.h-m;y++)for(let x=m;x<S.w-m;x++){const i=(y+oy)*B.w+x+ox,j=y*S.w+x;B.t[i]=S.t[j];B.ht[i]=S.ht[j]}
   const px=ox*TS,py=oy*TS;
@@ -897,26 +897,40 @@ function genIsla(){
 /* =========================================================
    CONSTRUCCIÓN DEL MUNDO
    ========================================================= */
+/* Continentes del mundo (cx,cy,rx,ry,bioma). Ciudades: Principal 4, Norte 1, Darama 3, islas 2. */
+const CONTS=[
+  {id:'main',cx:250,cy:285,rx:205,ry:175,b:'grass'},
+  {id:'norte',cx:300,cy:62,rx:165,ry:50,b:'snow'},
+  {id:'darama',cx:600,cy:300,rx:112,ry:190,b:'desert'},
+  {id:'islaSO',cx:95,cy:455,rx:70,ry:48,b:'jungle'},
+  {id:'islaSE',cx:430,cy:470,rx:58,ry:38,b:'jungle'}];
 function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle='city';L.noSpawn=[];
-  const R=mulberry(4242),W=CW,H=CH,CX=W/2,CY=H/2;
+  const W=CW,H=CH;
   L.t.fill(T.WATER);
-  const land=(x,y)=>{const d=Math.hypot((x-CX)/176,(y-CY)/128),n=vnoise(x*.035,y*.035,21)*.65+vnoise(x*.09,y*.09,22)*.25+vnoise(x*.25,y*.25,23)*.1;return d+(n-.5)*.36<1};
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(land(x,y))L.t[y*W+x]=T.SAND;
-  const isLand=(x,y)=>L.get(x,y)!==T.WATER&&L.get(x,y)!==undefined;
-  const nearWater=(x,y,r)=>{for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(L.get(x+dx,y+dy)===T.WATER)return true;return false};
-  // zonas de suelo: tierra seca al oeste, roca/grava al norte (badlands), dunas = arena
-  for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){if(L.t[y*W+x]!==T.SAND||nearWater(x,y,4))continue;
-    const a=vnoise(x*.06,y*.06,31),b=vnoise(x*.07,y*.07,32);
-    if(x<CX-60&&a>.52)L.t[y*W+x]=T.DIRT;
-    else if(y<CY-50&&b>.55)L.t[y*W+x]=T.GRAVEL;
-    else if(x>CX+70&&y>CY+20&&a>.6)L.t[y*W+x]=T.DIRT}
-  // oasis (agua + anillo de pasto) y un rio que baja al mar
-  const oasis=[[CX-40,CY-30,7],[CX+60,CY+40,6],[CX-70,CY+45,5]];
+  const cid=new Int8Array(W*H).fill(-1);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let best=-1,bv=1;
+    CONTS.forEach((c,k)=>{const d=Math.hypot((x-c.cx)/c.rx,(y-c.cy)/c.ry),n=vnoise(x*.035,y*.035,21+k)*.65+vnoise(x*.09,y*.09,31+k)*.25+vnoise(x*.25,y*.25,41+k)*.1,v=d+(n-.5)*.4;if(v<bv){bv=v;best=k}});
+    if(best>=0){cid[y*W+x]=best;L.t[y*W+x]=T.SAND}}
+  const nearWater=(x,y,r)=>{for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const v=L.get(x+dx,y+dy);if(v===T.WATER)return true}return false};
+  const isLand=(x,y)=>{const v=L.get(x,y);return v!==undefined&&v!==T.WATER};
+  for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){const k=cid[y*W+x];if(k<0)continue;const c=CONTS[k],i=y*W+x,coast=nearWater(x,y,3);
+    const a=vnoise(x*.05,y*.05,51),b=vnoise(x*.07,y*.07,52),u=(x-c.cx)/c.rx+(vnoise(x*.03,y*.03,53)-.5)*.7,v=(y-c.cy)/c.ry+(vnoise(x*.03,y*.03,54)-.5)*.7;
+    if(c.b==='grass'){ if(coast){L.t[i]=T.SAND;continue}
+      if(u>.25&&v>.2&&b>.45)L.t[i]=T.SWAMP;               // pantano al sureste
+      else if(v<-.35&&u<.1&&a>.4)L.t[i]=T.GRAVEL;          // montañas al noroeste
+      else if(v<-.55&&a>.55)L.t[i]=T.ROCK;
+      else L.t[i]=T.GRASS}
+    else if(c.b==='snow'){ if(coast){L.t[i]=T.ICE;continue}L.t[i]=a>.58?T.TUNDRA:(b>.7?T.ICE:T.SNOW)}
+    else if(c.b==='desert'){ if(coast)continue;
+      if(u<-.35&&a>.52)L.t[i]=T.DIRT;else if(v<-.45&&b>.55)L.t[i]=T.GRAVEL;else if(u>.3&&v>.25&&a>.6)L.t[i]=T.DIRT}
+    else if(c.b==='jungle'){ if(coast){L.t[i]=T.SAND;continue}L.t[i]=a>.7?T.SWAMP:T.GRASS}}
+  // Darama: oasis y un rio al mar
+  const D=CONTS[2],oasis=[[D.cx-30,D.cy-60,7],[D.cx+40,D.cy+70,6],[D.cx-50,D.cy+110,5]];
   oasis.forEach(([ox,oy,r],i)=>{disc(L,ox,oy,r+4,T.GRASS,{j:2,seed:800+i,only:[T.SAND,T.DIRT,T.GRAVEL]});disc(L,ox,oy,r,T.WATER,{j:1.5,seed:820+i,only:[T.GRASS,T.SAND,T.DIRT,T.GRAVEL]})});
-  {let x=CX-40,y=CY-30+7;for(let k=0;k<260&&y<H-3;k++){y+=1;x+=(vnoise(k*.08,3,41)-.5)*2.2+.35;const xi=Math.round(x),yi=Math.round(y);if(L.get(xi,yi)===T.WATER&&k>12)break;
+  {let x=oasis[0][0],y=oasis[0][1]+7;for(let k=0;k<400&&y<H-3;k++){y+=1;x+=(vnoise(k*.08,3,61)-.5)*2.2+.35;const xi=Math.round(x),yi=Math.round(y);if(!isLand(xi,yi)&&k>12)break;
     for(let dx=-1;dx<=1;dx++)if(isLand(xi+dx,yi))L.t[yi*W+xi+dx]=T.WATER}}
-  L.start={x:(CX+.5)*TS,y:(CY+.5)*TS};
-  if(!isLand(CX,CY)){L.t[CY*W+CX]=T.SAND}
+  const M=CONTS[0];L.start={x:(M.cx+.5)*TS,y:(M.cy+.5)*TS};
+  L.t[Math.round(M.cy)*W+Math.round(M.cx)]=T.GRASS;
   L.arr.default=L.start;return L}
 function buildWorld(){
   const LV={};
