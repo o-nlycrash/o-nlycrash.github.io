@@ -659,7 +659,7 @@ function uiRefresh(){
     d.insertAdjacentHTML('beforeend','<div class="n">'+bName(b)+(b.shiny?'✨':'')+' <span style="opacity:.6">Nv'+b.lv+'</span><div class="bar" style="margin-top:2px"><i style="width:'+Math.round(b.hp/b.max*100)+'%;background:'+(b.hp/b.max>.5?'#4cd07a':b.hp/b.max>.25?'#e8c04a':'#e0554e')+'"></i></div></div>');bl.appendChild(d)})}
   const t=hero.target,tgE=$('#target');
   if(t&&wild.includes(t)&&t.lvl===LV.id){tgE.style.display='block';tgE.innerHTML=(MOB_ART[t.mob]?'<img src="img/mobs/'+MOB_ART[t.mob]+'.png" width="46" height="46" alt="" style="float:left;margin:0 6px 2px 0;object-fit:contain">':'')+'<b>'+bName(t)+(t.shiny?' ✨':'')+'</b> · Nv '+t.lv+'<div class="bar"><i style="width:'+Math.round(t.hp/t.max*100)+'%;background:#e0554e"></i></div>'+(t.mob&&!MOBS[t.mob].tame?'':'<div style="font-size:11px;opacity:.85;margin-top:3px">Captura: <b>'+Math.round(chance(t)*100)+'%</b> '+(chance(t)<.4?'(bájale la vida)':'')+'</div>')}else tgE.style.display='none';
-  $('#hp').style.width=Math.round(hero.hp/hero.mhp*100)+'%';$('#sta').style.width=Math.round(hero.st)+'%';
+  $('#hp').style.width=Math.round(hero.hp/hero.mhp*100)+'%';
   $('#hpn').textContent=Math.ceil(hero.hp)+'/'+hero.mhp;$('#bn').textContent=team.length;
   {const sg=hero.race+'|'+hero.lv+'|'+hero.page+'|'+ensureBar().join(',')+'|'+(hero.newSk?1:0);if(sg!==_hsig){_hsig=sg;paintHot()}}
   for(let j=0;j<3;j++){const s=slotSkill(j),h=s?Math.round(Math.max(0,Math.min(1,(hero.cds[s.id]||0)/s.cd))*100)+'%':'100%',low=!s||hero.mp<s.mp;
