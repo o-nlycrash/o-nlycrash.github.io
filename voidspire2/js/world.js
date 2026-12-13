@@ -1020,6 +1020,34 @@ function buildRoads(L){
     for(let k=1;k<P.length-2;k++)for(let t=0;t<1;t+=.03){const q=cr(P[k-1],P[k],P[k+1],P[k+2],t);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx*dx+dy*dy<=2)set.add((Math.round(q[1])+dy)*1000+Math.round(q[0])+dx)}
     set.forEach(k=>{const y=Math.floor(k/1000),x=k%1000,t=L.get(x,y);if(t===undefined||t===T.WALL||L.winfo.has(y*L.w+x)||L.buildings.some(b=>x>=b.tx&&x<b.tx+b.w&&y>=b.ty&&y<b.ty+b.h))return;
       if(t===T.WATER)L.set(x,y,T.WOOD);else if(t!==T.COBBLE&&t!==T.WOOD)L.set(x,y,T.DIRT)})})}
+/* ---------- Puertos: muelle + barco + Capitán Ragnar en las ciudades costeras (mira al mar por el lado más cercano) ---------- */
+const PORT_IDS=['pantano','escarcha','ankra','darashia','palma','brisa'];
+function buildPort(L,d){
+  const W=L.w,H=L.h,dirs=[[0,1],[1,0],[-1,0],[0,-1]];let best=null;
+  [.6,.35].forEach(TH=>{if(best)return;dirs.forEach(([ux,uy])=>{const px=uy,py=-ux,ext=ux?47:42;
+    for(let i=ext;i<ext+70;i++){const x=d.cx+ux*i,y=d.cy+uy*i;if(x<4||y<4||x>=W-4||y>=H-4)break;
+      if(L.get(x,y)===T.WATER){
+        let ok=1,wat=0,tot=0;
+        for(let a=-3;a<=10;a++)for(let b=-3;b<=10;b++){const wx=x+a*ux+b*px,wy=y+a*uy+b*py;if(wx<2||wy<2||wx>=W-2||wy>=H-2){ok=0;break}
+          if(a>=3&&b>=3){tot++;if(L.get(wx,wy)===T.WATER)wat++}}
+        if(ok&&wat/tot>=TH&&(!best||i<best.i))best={i,sx:x,sy:y,ux,uy,px,py};
+        break}}})});
+  if(!best)return false;
+  const {sx,sy,ux,uy,px,py}=best,T_=(a,b)=>[sx+a*ux+b*px,sy+a*uy+b*py],pos=(u,v)=>[(sx+.5+(u-.5)*ux+(v-.5)*px)*TS,(sy+.5+(u-.5)*uy+(v-.5)*py)*TS];
+  for(let a=3;a<=10;a++)for(let b=3;b<=10;b++){const q=T_(a,b);L.set(q[0],q[1],T.WATER)}
+  /* camino de tierra desde la muralla hasta el muelle */
+  for(let i=(ux?47:42);i<best.i-2;i++)for(let b=-1;b<=1;b++){const x=d.cx+ux*i+b*px,y=d.cy+uy*i+b*py,t=L.get(x,y);if(t!==T.WATER&&t!==T.WOOD&&t!==T.WALL)L.set(x,y,T.DIRT)}
+  for(let a=-2;a<=9;a++)for(let b=-1;b<=2;b++){const q=T_(a,b);L.set(q[0],q[1],T.WOOD)}
+  for(let a=7;a<=9;a++)for(let b=-2;b<=3;b++){const q=T_(a,b);L.set(q[0],q[1],T.WOOD)}
+  let q=pos(8.2,6.6);L.add({k:'ship',x:q[0],y:q[1],hw:260,up:300,dn:50});
+  q=pos(7,9);L.light(q[0],q[1]-90,170,[255,200,110],.5);
+  for(let k=0;k<3;k++){q=pos(7.3,-1.4+k*.9);L.add({k:'prop',t:'barrel',x:q[0],y:q[1],w:40,d:26,hw:50,up:70,dn:10})}
+  [-1.6,2.6].forEach(v=>{q=pos(2,v);L.add({k:'lamp',x:q[0],y:q[1],hw:30,up:100});L.light(q[0],q[1]-74,150,[255,200,110],.5)});
+  q=pos(-2.5,-1.8);L.add({k:'sign',x:q[0],y:q[1],l1:'MUELLE · BARCO',l2:d.name,hw:90,up:90});
+  q=pos(7.9,1.7);L.npcs.push({lvl:'sur',k:'dwarf_m',n:'Capitán Ragnar · Barco',set:3,sc:1.05,x:q[0],y:q[1],home:[q[0],q[1]]});
+  q=pos(5.6,.5);(L.ports=L.ports||{})[d.id]={x:q[0],y:q[1]};
+  const c=[T_(-3,-3),T_(10,10)];L.zones.unshift({n:'Muelle de '+d.name,x0:Math.min(c[0][0],c[1][0]),y0:Math.min(c[0][1],c[1][1]),x1:Math.max(c[0][0],c[1][0]),y1:Math.max(c[0][1],c[1][1]),pvp:'safe',lv:'Zona segura',ic:'⚓'});
+  return true}
 function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle='city';L.noSpawn=[];
   const W=CW,H=CH;
   L.t.fill(T.WATER);
@@ -1061,7 +1089,7 @@ function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle=
   L.arr.default=L.start;return L}
 function buildWorld(){
   const LV={};
-  LV.sur=emptySurface();CITY_DEFS.forEach(d=>buildCity(LV.sur,d));buildRoads(LV.sur);/* mundo nuevo: mapa vacio, se construye por partes (empezando por el suelo) */
+  LV.sur=emptySurface();CITY_DEFS.forEach(d=>buildCity(LV.sur,d));buildRoads(LV.sur);CITY_DEFS.forEach(d=>{if(PORT_IDS.includes(d.id)&&!buildPort(LV.sur,d))console.warn('sin puerto',d.id)});/* mundo nuevo: mapa vacio, se construye por partes (empezando por el suelo) */
   LV.torre2=genTower2();
   LV.esm1=genIsla();
   LV.hie1=genIslaHielo();LV.vol1=genIslaVolcan();LV.pir1=genArchipielago();

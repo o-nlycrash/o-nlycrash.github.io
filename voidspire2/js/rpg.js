@@ -251,15 +251,23 @@ const questById=id=>QUESTS.find(q=>q.id===id);
 /* Barquero: viaja entre mapas. Cada mapa nuevo se registra aquí y su puerto lleva al mismo Capitán Ragnar (volver = pagar otra vez) */
 const FERRY={
   /* cada mapa nuevo = una línea aquí (+ su Level en world.js con arr.ferry y el mismo Capitán Ragnar en su puerto). lv = nivel mínimo para zarpar a él */
-  maps:[{id:'costa',n:'Muelle de Costa Rota',lvl:'sur',lv:1,info:'Ciudad y continente'},
+  maps:[{id:'pt_pantano',n:'Puerto Cieno',lvl:'sur',lv:1,info:'Pantano · continente',port:'pantano'},
+        {id:'pt_escarcha',n:'Aldea Escarcha',lvl:'sur',lv:1,info:'Nieve · norte',port:'escarcha'},
+        {id:'pt_ankra',n:'Ankrahmun',lvl:'sur',lv:1,info:'Desierto · Darama',port:'ankra'},
+        {id:'pt_darashia',n:'Darashia',lvl:'sur',lv:1,info:'Desierto · sur de Darama',port:'darashia'},
+        {id:'pt_palma',n:'Puerto Palma',lvl:'sur',lv:1,info:'Isla suroeste',port:'palma'},
+        {id:'pt_brisa',n:'Isla Brisa',lvl:'sur',lv:1,info:'Isla sureste',port:'brisa'},
         {id:'esmeralda',n:'Isla Esmeralda',lvl:'esm1',lv:22,info:'Selva y ruinas · Nv 22-36'},
         {id:'hielo',n:'Isla de Hielo',lvl:'hie1',lv:30,info:'Taiga y glaciar · Nv 30-42'},
         {id:'piratas',n:'Archipiélago Pirata',lvl:'pir1',lv:34,info:'Islotes y puentes · Nv 34-46'},
         {id:'volcan',n:'Isla Volcánica',lvl:'vol1',lv:36,info:'Ceniza y lava · Nv 36-48'}],
-  get here(){const m=FERRY.maps.find(x=>LV&&x.lvl===LV.id);return m?m.id:null},
+  get here(){if(!LV)return null;if(LV.id==='sur'){let b=null,bd=1e18;FERRY.maps.forEach(m=>{const p=m.port&&LV.ports&&LV.ports[m.port];if(p){const d=(p.x-hero.x)**2+(p.y-hero.y)**2;if(d<bd){bd=d;b=m}}});return b?b.id:null}
+    const m=FERRY.maps.find(x=>x.lvl===LV.id);return m?m.id:null},
+  ok(m){return !m.port||!!(LEVELS.sur&&LEVELS.sur.ports&&LEVELS.sur.ports[m.port])},
   price:lv=>Math.max(50,Math.round((40+lv*16)/10)*10),
-  fare(a,b){return FERRY.price(Math.max(a.lv,b.lv))},               /* ida y vuelta cuestan igual: manda el mapa más difícil de los dos */
-  go(id){const m=FERRY.maps.find(x=>x.id===id),L=m&&LEVELS[m.lvl],sp=L&&L.arr.ferry;if(!sp)return false;
+  fare(a,b){if(a.port&&b.port){const P=LEVELS.sur.ports,pa=P[a.port],pb=P[b.port];if(pa&&pb)return Math.max(30,Math.round((20+Math.hypot(pa.x-pb.x,pa.y-pb.y)/TS*.5)/10)*10)}
+    return FERRY.price(Math.max(a.lv,b.lv))},               /* ida y vuelta cuestan igual: manda el mapa más difícil de los dos */
+  go(id){const m=FERRY.maps.find(x=>x.id===id),L=m&&LEVELS[m.lvl],sp=m&&m.port?(L.ports&&L.ports[m.port]):(L&&L.arr.ferry);if(!sp)return false;
     goTo(m.lvl,sp.x,sp.y);setTimeout(saveGame,1400);return true}
 };
 const NPC_INFO={
@@ -685,7 +693,7 @@ function renderNpc(){
   else if(tb==='Vender'){
     const ks=Object.keys(MATS).filter(k=>itemCount(k)>0),tot=ks.reduce((a,k)=>a+itemCount(k)*itemSell(k),0);
     h+=ks.length?'<div style="text-align:right;margin-bottom:4px"><button class="sb go" data-a="sellall">Vender todo (+'+gp(tot)+' <i class="cn"></i>)</button></div>'+ks.map(k=>'<div class="row"><span style="font-size:16px">'+MATS[k].ic+'</span><span class="nm">'+MATS[k].n+' ×'+itemCount(k)+'<span class="sub">'+gp(itemSell(k))+' <i class="cn"></i> c/u</span></span><button class="sb" data-a="sell:'+k+':1">×1</button><button class="sb" data-a="sell:'+k+':all">Todo</button></div>').join(''):'<div class="note">No traes materiales para vender. Se sueltan al derrotar monstruos.</div>'}
-  else if(tb==='Viajes'){const cur=FERRY.maps.find(m=>m.id===FERRY.here),dest=FERRY.maps.filter(m=>m!==cur);
+  else if(tb==='Viajes'){const cur=FERRY.maps.find(m=>m.id===FERRY.here),dest=FERRY.maps.filter(m=>m!==cur&&FERRY.ok(m));
     h+='<div class="note">⚓ Estás en <b>'+(cur?cur.n:'este puerto')+'</b>. Cada viaje se paga (según el nivel del mapa más difícil) y el mismo Capitán te espera en cada puerto: para volver o ir a otro mapa, pagas otra vez.</div>';
     h+=dest.map(m=>{const p=cur?FERRY.fare(cur,m):FERRY.price(m.lv),ok=hero.lv>=m.lv&&hero.gold>=p;return '<div class="row"><span class="nm">'+m.n+'<span class="sub">'+m.info+' · Nivel mínimo '+m.lv+'</span></span><b>'+gp(p)+' <i class="cn"></i></b><button class="sb go" data-a="ferry:'+m.id+'" '+(ok?'':'disabled')+'>Zarpar</button></div>'}).join('')}
   else if(tb==='Templo'){const tw=TEMPLOS.find(x=>x.npc===n.n)||TEMPLOS[0],mine=(hero.temple||'ciudad')===tw.town;
