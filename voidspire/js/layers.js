@@ -365,7 +365,7 @@ function atkSheet(key,wp,look){const im=IMG('a/atk/'+key+'_'+wp+'.png');if(!ok(i
     for(let o=0;o<c.width*c.height;o++){const l=sm.lab[o];if(!l||l>5||d[o*4+3]<60||!cn[l]||!sc2[l])continue;const i=o*4,Y=d[i]*.3+d[i+1]*.59+d[i+2]*.11,k=Math.min(2.2,Math.max(.25,Y/Math.max(15,ss[l]/sc2[l])));
       d[i]=Math.min(255,bs[l*4]/cn[l]*k);d[i+1]=Math.min(255,bs[l*4+1]/cn[l]*k);d[i+2]=Math.min(255,bs[l*4+2]/cn[l]*k)}
     g.putImageData(id,0,0)}
-  if(_atkC.size>48)_atkC.delete(_atkC.keys().next().value);_atkC.set(sig,c);return c}
+  if(_atkC.size>160)_atkC.delete(_atkC.keys().next().value);_atkC.set(sig,c);return c}
 /* ---------- composición ---------- */
 const compCache=new Map();
 /* como en Tibia-estilo del dueño: solo se ve el arma en el personaje; casco, peto, grebas, botas y escudo no se dibujan */
@@ -404,5 +404,5 @@ function composeStrip(key,eq,look,mode){mode=mode||0; /* 0 normal · 1 cuerpo si
     }
     if(tS>=0&&view!=='s')drawShield(g,fx,fi,tS,view);
     if(tW>=0&&mode!==1){WPIV=null;drawWeapon(g,fx,HND&&HND[f]?Object.assign({},fi,{hand:HND[f]}):fi,tW,view);if(mode===2){(c.piv=c.piv||[])[f]=WPIV}}}
-  if(compCache.size>64)compCache.delete(compCache.keys().next().value);
+  if(compCache.size>400)compCache.delete(compCache.keys().next().value);
   compCache.set(sig,c);return c}
