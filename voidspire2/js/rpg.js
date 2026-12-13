@@ -454,6 +454,7 @@ function renderLoot(){const p=$('#pLoot');if(!p||!lootC)return;
 function takeLoot(i){if(!lootC)return;const it=lootC.items[i];if(!it)return;
   if(lootC.m){if(!it.pend||Date.now()-it.pend>3000)SHM.take(lootC,it);return}
   if(typeof SHM!=='undefined'&&!SHM.canLoot(lootC)){toast('🔒 Ese cadáver todavía es de otro jugador ('+Math.ceil((lootC.prot-Date.now())/1000)+' s)',1600);return}
+  if((it.k==='mat'||it.k==='pot')&&!canCarry(it.id,it.n)){capWarn();return}
   collectPickup({kind:it.k,id:it.id,n:it.n});if(lootC.bagRef)bagTake(lootC,it);if(it.rare)toast('⭐ ¡Drop raro! '+itemLine(it).t,4000);lootC.items.splice(i,1);if(!lootC.items.length){corpses.splice(corpses.indexOf(lootC),1);lootC=null;showPanel('#pLoot',false)}else renderLoot()}
 function openLoot(c){if(lootC!==c)rareFx('bag',c.x,c.y,!/^Mochila/.test(c.n||''));lootC=c;if(!$('#pLoot')){const p=document.createElement('div');p.id='pLoot';p.className='panel card';p.style.cssText='position:fixed;left:50%;top:6px;right:auto;bottom:auto;transform:translateX(-50%);width:min(280px,86vw);height:auto;min-height:0;max-height:calc(100vh - 12px);overflow:auto;z-index:40;display:none';
     p.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x'){showPanel('#pLoot',false);lootC=null}else if(k==='all'){if(lootC&&lootC.m){for(let j=0;j<lootC.items.length;j++)takeLoot(j)}else while(lootC&&lootC.items.length){const n0=lootC.items.length;takeLoot(0);if(lootC&&lootC.items.length>=n0)break}}else takeLoot(+k.slice(1))});document.body.appendChild(p)}
@@ -490,7 +491,15 @@ function collectPickup(p){
   if(p.kind==='gold'){hero.gold+=p.n;floaters.push({x:hero.x+rnd(-10,10),y:hero.y-60,t:0,txt:'+'+gp(p.n),coin:1,c:'#ffd98a'})}
   else if(p.kind==='mat'||p.kind==='pot'){addItem(p.id,p.n);floaters.push({x:hero.x+rnd(-10,10),y:hero.y-70,t:0,txt:'+'+p.n+' '+ITEM(p.id).ic+' '+ITEM(p.id).n,c:'#cfe8ff'})}
   else if(p.kind==='gear')giveGear(p.id)}
-function pickupTick(dt){
+/* looteo rápido: al pasar junto a un cadáver toma solo el oro, materiales y pociones (el equipo y las rarezas los eliges tú) */
+let QLOOT=false;try{QLOOT=localStorage.getItem('vs_qloot')==='1'}catch(e){}
+function setQloot(v){QLOOT=v;try{localStorage.setItem('vs_qloot',v?'1':'0')}catch(e){}}
+let _ql=0;
+function qlootTick(dt){if(!QLOOT||hero.hp<=0)return;_ql+=dt;if(_ql<.35)return;_ql=0;
+  const c=nearestCorpse(95);if(!c||c.m||c.bagRef||(typeof SHM!=='undefined'&&!SHM.canLoot(c)))return;
+  const keep=lootC;lootC=c;try{for(let i=c.items.length-1;i>=0;i--){const it=c.items[i];if(it&&(it.k==='gold'||it.k==='mat'||it.k==='pot')){const n0=c.items.length;takeLoot(i);if(c.items.length===n0)break}}}finally{lootC=(keep&&corpses.includes(keep))?keep:null}
+  if(lootC&&lootC!==keep)lootC=keep||null}
+function pickupTick(dt){qlootTick(dt);
   for(let i=corpses.length-1;i>=0;i--){const c=corpses[i];c.t+=dt;if(c.t>(c.life||(c.boss?900:600))){if(lootC===c){lootC=null;showPanel('#pLoot',false)}corpses.splice(i,1)}}
   if(lootC&&(lootC.lvl!==LV.id||Math.hypot(lootC.x-hero.x,lootC.y-hero.y)>200)){lootC=null;showPanel('#pLoot',false)}
   for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];if(p.lvl!==LV.id)continue;p.t+=dt;
