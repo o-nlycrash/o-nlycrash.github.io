@@ -173,7 +173,9 @@ CITY_DEFS.forEach(d=>{const G=GEOM[d.id],R=mulberry(d.seed),road=capRoadTiles(G)
   const K=d.capital?[6,12,8,18]:[4,8,5,12];for(let tries=0;tries<(d.capital?6000:9000)&&n<(d.capital?14:11);tries++){const w=5+(R()*4|0),h=4+(R()*3|0);let x=Math.floor(G.cx-G.hw+K[0]+R()*(G.hw*2-K[1])),y=Math.floor(G.cy-G.hh+K[2]+R()*(G.hh*2-K[3]));
     if(!ok(x,y,w,h))continue;
     /* torreón pegado a la casa (silueta en L): se comprueba antes de registrar la casa */
-    if(w>=6&&R()<.3){const ax=x+w,ay=y+h-5;if(ok(ax,ay,4,5)){rects.push([ax,ay,4,5]);TORREONES.push({town:d.id,tx:ax,ty:ay,w:4,h:5})}}
+    if(w>=6&&R()<.4){const okT=(tx,ty,tw,th)=>[[tx,ty],[tx+tw,ty],[tx,ty+th+2],[tx+tw,ty+th+2]].every(c=>capInside(G,c[0],c[1],2))&&!hitRoad(tx,ty,tw,th+1,1)&&!hitB(tx,ty,tw,th,1)&&!hitB(tx,ty+th,tw,2,0);
+      const side=R()<.5?[[x+w,y+h-5],[x-4,y+h-5]]:[[x-4,y+h-5],[x+w,y+h-5]];
+      for(const c of side){if(okT(c[0],c[1],4,5)){rects.push([c[0],c[1],4,5]);TORREONES.push({town:d.id,tx:c[0],ty:c[1],w:4,h:5});break}}}
     rects.push([x,y,w,h]);HOUSE_LOTS.push({id:d.pre+(++n),town:d.id,tx:x,ty:y,w,h,n:1,gen:1})}});
 function removeObj(L,o){const i=L.objs.indexOf(o);if(i>=0)L.objs.splice(i,1);L.buckets.forEach(a=>{const j=a.indexOf(o);if(j>=0)a.splice(j,1)})}
 function buildHall(L){
