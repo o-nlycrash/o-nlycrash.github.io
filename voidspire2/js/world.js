@@ -1112,7 +1112,7 @@ function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle=
   L.arr.default=L.start;return L}
 function buildWorld(){
   const LV={};
-  LV.sur=emptySurface();CITY_DEFS.forEach(d=>buildCity(LV.sur,d));buildRoads(LV.sur);/*SPAWN*/CITY_DEFS.forEach(d=>{if(PORT_IDS.includes(d.id)&&!buildPort(LV.sur,d))console.warn('sin puerto',d.id)});  /* monstruos por región: 4 manchas alrededor de cada ciudad, cada ciudad con sus propias especies (ver REGIONES) */
+  LV.sur=emptySurface();CITY_DEFS.forEach(d=>{const n0=LV.sur.buildings.length;buildCity(LV.sur,d);if(d.theme!=='snow')for(let i=n0;i<LV.sur.buildings.length;i++)LV.sur.buildings[i].nosn=1});buildRoads(LV.sur);/*SPAWN*/CITY_DEFS.forEach(d=>{if(PORT_IDS.includes(d.id)&&!buildPort(LV.sur,d))console.warn('sin puerto',d.id)});  /* monstruos por región: 4 manchas alrededor de cada ciudad, cada ciudad con sus propias especies (ver REGIONES) */
   {const S=LV.sur;S.spawns=S.spawns||[];S.noSpawn=S.noSpawn||[];
    const BI={ciudad:'w_ciudad',bosque:'w_bosque',pantano:'w_pantano',montana:'w_montana',escarcha:'w_escarcha',ankra:'w_ankra',khet:'w_khet',darashia:'w_darashia',palma:'w_palma',brisa:'w_brisa'};
    CITY_DEFS.forEach(d=>{S.noSpawn.push([(d.cx-49)*TS,(d.cx+49)*TS,(d.cy-44)*TS,(d.cy+44)*TS]);

@@ -623,7 +623,7 @@ S.T=function(xa,xb,dc,B,top,p,b){const wh=38,wy=B-wh,id=b.id,stoneH=id==='herrer
  if(id==='taberna'){R(dc+22,B-30,dc+24,B-20,[90,60,40]);R(dc+16,B-34,dc+34,B-24,[196,150,70]);R(dc+18,B-32,dc+32,B-26,[226,184,90]);R(dc+22,B-30,dc+28,B-28,[120,70,30])}
 };
 const pickS=b=>(b.id==='torre'||b.id==='templo'||b.ws==='B')?(b.ws||'A'):'T';
-function render(b){const f=b.fac;let p=f.pal||{};NOSNOW=!!p.sand;
+function render(b){const f=b.fac;let p=f.pal||{};NOSNOW=!!p.sand||!!b.nosn;
  if(p.sand){const h=((b.tx*13+b.ty*7)>>>0)%5,W=['#e6cd92','#dcc088','#e9d3a0','#d8b97c','#e2c58a'],Rf=['#b5683a','#c99a4a','#3a8a8a','#a8532e','#d0a24c'],Sh=['#3a7a8a','#8a4a2a','#5a3a2a','#2f6a7a','#7a4a2a'];p=Object.assign({},p,{wall:W[h],roof:Rf[(h*3+b.tx)%5],shut:Sh[h]})}
  seed=(b.tx*7919+b.ty*104729+(f.s.charCodeAt(0)*31))>>>0;
  const Wd=b.w*16+16,Hd=BOX?90:b.h*16+16,B=Hd-5,top=BOX?B-60:3,xa=8,xb=8+b.w*16,dc=8+(b.door+(b.door2?1:.5))*16;
@@ -695,7 +695,7 @@ RF.T=function(X0,X1,Y0,Y1,b,c1){c1=TC(b,c1);const Ym=((Y0+Y1)/2)|0;
  if(b.id!=='herreria'&&b.w>=7){[.28,.72].forEach(f=>{const dx=(X0+(X1-X0)*f-8)|0,cr=[236,222,190];R(dx,Ym+9,dx+16,Ym+23,cr);R(dx,Ym+9,dx+2,Ym+23,[96,60,38]);R(dx+14,Ym+9,dx+16,Ym+23,[96,60,38]);win(dx+4,Ym+12,8,9,null,[255,200,110]);
    poly([[dx-3,Ym+10],[dx+19,Ym+10],[dx+8,Ym-2]],()=>tiles(dx-4,Ym-3,mix(c1,.9),4,7))})}
  chim(X1-26,Ym-20,14,b.id==='herreria'?[96,92,96]:[132,118,112]);b._sm=[X1-23,Ym-22]};
-function roof(b){seed=(b.tx*7919+b.ty*104729+(b.ws.charCodeAt(0)*31))>>>0;NOSNOW=!!b.sand;
+function roof(b){seed=(b.tx*7919+b.ty*104729+(b.ws.charCodeAt(0)*31))>>>0;NOSNOW=!!b.sand||!!b.nosn;
  const w=b.w*16,h=b.h*16,Wd=w+16,Hd=h+RFM+28,X0=8,X1=8+w,Y0=RFM+14,Y1=Y0+h,c1=b.sand?b.rc:(({B:[160,162,182],C:[92,146,84],E:[100,108,128]})[b.ws]||b.rc||b.roof);
  const lo=mk(Wd,Hd);x=lo.getContext('2d');b._sm=null;try{(RF[pickS(b)]||RF.A)(X0,X1,Y0,Y1,b,c1)}catch(er){console.error(er)}
  const id=x.getImageData(0,0,Wd,Hd),dd=id.data;for(let i=3;i<dd.length;i+=4)dd[i]=dd[i]>110?255:0;x.putImageData(id,0,0);
