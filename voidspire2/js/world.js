@@ -137,6 +137,8 @@ const CAP={cx:285,cy:290,hw:45,hh:40,rr:20,
  towers:[[242,283,5,5],[242,294,5,5],[320,283,5,5],[320,294,5,5],[276,322,5,5],[291,323,5,5]],
  plaza:[285,290,7],market:[306,311,6],
  stalls:[[296,316,5,4],[303,319,5,4],[311,319,5,4],[316,311,5,4],[298,303,5,4]]};
+const CAP_NPCS={pantano:['Ondina · Alquimista','Marek · Herrero','Bruno · Taberna'],bosque:['Silvana · Alquimista','Torvin · Herrero','Aldara · Taberna'],montana:['Gimra · Alquimista','Bofur · Herrero','Dorin · Taberna'],escarcha:['Yara · Alquimista','Skald · Herrero','Helga · Taberna'],ankra:['Nefertari · Alquimista','Khnum · Herrero','Mentu · Taberna'],khet:['Sabah · Alquimista','Idris · Herrero','Layla · Taberna'],darashia:['Zahra · Alquimista','Tariq · Herrero','Karim · Taberna'],palma:['Kaia · Alquimista','Makoa · Herrero','Noa · Taberna'],brisa:['Perla · Alquimista','Ciro · Herrero','Coral Mar · Taberna']};
+const CITY_SC=.75; /* ciudades secundarias: 75% del tamaño de la capital */
 const CITY_DEFS=[
  {id:'ciudad',name:'Ciudad de OnlyCrash',cx:285,cy:290,mx:0,capital:1,pre:'p',base:'GRASS',clear:6,bank:'Tesorero Aldric',temple:{n:'Padre Elián · Templo',k:'human_m'},realtor:'Brisa · Inmobiliaria',mul:1,seed:777},
  {id:'pantano',theme:'swamp',name:'Puerto Cieno',cx:368,cy:372,mx:1,pre:'q',base:'GRASS',clear:0,bank:'Tesorera Mara',temple:{n:'Sacerdotisa Nerea · Templo',k:'elf_f'},realtor:'Cora · Inmobiliaria',mul:.9,seed:913},
@@ -148,14 +150,15 @@ const CITY_DEFS=[
  {id:'darashia',theme:'desert',name:'Darashia',cx:579,cy:439,mx:1,pre:'s',base:'SAND',clear:0,jg:1,tree:0.03,bank:'Tesorero Jamal',temple:{n:'Sacerdote Rashid · Templo',k:'human_m'},realtor:'Samira · Inmobiliaria',mul:1,seed:7705},
  {id:'palma',theme:'tropic',name:'Puerto Palma',cx:82,cy:464,mx:0,pre:'t',base:'GRASS',clear:0,jg:1,tree:0.1,bank:'Tesorera Nalani',temple:{n:'Sacerdotisa Moana · Templo',k:'human_f'},realtor:'Lani · Inmobiliaria',mul:0.9,seed:8806},
  {id:'brisa',theme:'tropic',name:'Isla Brisa',cx:448,cy:464,mx:1,pre:'u',base:'GRASS',clear:0,jg:1,tree:0.1,bank:'Tesorero Marino',temple:{n:'Sacerdote Coral · Templo',k:'elf_f'},realtor:'Brisa Mar · Inmobiliaria',mul:0.9,seed:9907}];
-function cityGeom(d){const mx=d.mx?-1:1,X=x=>d.cx+mx*(x-CAP.cx),Y=y=>d.cy+(y-CAP.cy),R=r=>[mx>0?X(r[0]):X(r[0])-r[2]+0,Y(r[1]),r[2],r[3]];
-  const rect=r=>[mx>0?X(r[0]):X(r[0]+r[2]-0)-0,Y(r[1]),r[2],r[3]];
-  const rr=r=>{const x=mx>0?d.cx+(r[0]-CAP.cx):d.cx-(r[0]-CAP.cx)-r[2];return [x,Y(r[1]),r[2],r[3]]};
-  const G={d,cx:d.cx,cy:d.cy,hw:CAP.hw,hh:CAP.hh,rr:CAP.rr,roads:CAP.roads.map(r=>r.map(p=>[X(p[0]),Y(p[1])])),named:{},towers:CAP.towers.map(rr),plaza:[X(CAP.plaza[0]),Y(CAP.plaza[1]),CAP.plaza[2]],market:[X(CAP.market[0]),Y(CAP.market[1]),CAP.market[2]],stalls:CAP.stalls.map(rr)};
+function cityGeom(d){const mx=d.mx?-1:1,sc=d.capital?1:CITY_SC,X=x=>d.cx+mx*(x-CAP.cx)*sc,Y=y=>d.cy+(y-CAP.cy)*sc;
+  const rr=r=>{const x=mx>0?d.cx+(r[0]-CAP.cx)*sc:d.cx-(r[0]-CAP.cx)*sc-r[2];return [Math.round(x),Math.round(Y(r[1])),r[2],r[3]]};
+  const G={d,cx:d.cx,cy:d.cy,hw:CAP.hw*sc,hh:CAP.hh*sc,rr:CAP.rr*sc,roads:CAP.roads.map(r=>r.map(p=>[Math.round(X(p[0])),Math.round(Y(p[1]))])),named:{},towers:CAP.towers.map(rr),plaza:[Math.round(X(CAP.plaza[0])),Math.round(Y(CAP.plaza[1])),CAP.plaza[2]],market:[Math.round(X(CAP.market[0])),Math.round(Y(CAP.market[1])),CAP.market[2]],stalls:CAP.stalls.map(rr)};
   Object.keys(CAP.named).forEach(k=>{G.named[k]=rr(CAP.named[k])});
-  if(!d.capital){const J=mulberry(d.seed+1),j=n=>Math.round((J()-.5)*2*n);G.roads.forEach(r=>{for(let k=1;k<r.length-1;k++){r[k][0]+=j(3);r[k][1]+=j(3)}});Object.keys(G.named).forEach(k=>{if(k==='palacio')return;const q=G.named[k];q[0]+=j(2);q[1]+=j(1)})}
+  if(!d.capital){const J=mulberry(d.seed+1),j=n=>Math.round((J()-.5)*2*n);G.roads.forEach(r=>{for(let k=1;k<r.length-1;k++){r[k][0]+=j(2);r[k][1]+=j(2)}});Object.keys(G.named).forEach(k=>{if(k==='palacio')return;const q=G.named[k];q[0]+=j(1);q[1]+=j(1)})}
   if(!d.capital){const p=G.named.palacio;G.named.palacio=[p[0]+Math.floor((p[2]-14)/2),p[1]+2,14,10]}
-  G.wall={town:d.id,n:d.name,avenues:[],x0:d.cx-45,y0:d.cy-40,x1:d.cx+45,y1:d.cy+40,r:[20,20,20,20],gates:[['w',d.cy-1,d.cy+1],['e',d.cy-1,d.cy+1],['s',d.cx-1,d.cx+1]],base:d.base};
+  if(!d.capital){const p=G.named.palacio;Object.keys(G.named).forEach(k=>{if(k==='palacio')return;const q=G.named[k];if(p[0]<q[0]+q[2]&&q[0]<p[0]+p[2]&&p[1]<q[1]+q[3]&&q[1]<p[1]+p[3]){if(p[0]>=q[0])p[0]=q[0]+q[2]+1;else p[0]=q[0]-p[2]-1}})}
+  const hw=Math.round(CAP.hw*sc),hh=Math.round(CAP.hh*sc),rd=Math.round(20*sc);
+  G.wall={town:d.id,n:d.name,avenues:[],x0:d.cx-hw,y0:d.cy-hh,x1:d.cx+hw,y1:d.cy+hh,r:[rd,rd,rd,rd],gates:[['w',d.cy-1,d.cy+1],['e',d.cy-1,d.cy+1],['s',d.cx-1,d.cx+1]],base:d.base};
   return G}
 const GEOM={};CITY_DEFS.forEach(d=>{GEOM[d.id]=cityGeom(d)});
 function capRoadTiles(G){const set=new Set(),cr=(p0,p1,p2,p3,t)=>[0,1].map(i=>.5*((2*p1[i])+(-p0[i]+p2[i])*t+(2*p0[i]-5*p1[i]+4*p2[i]-p3[i])*t*t+(-p0[i]+3*p1[i]-3*p2[i]+p3[i])*t*t*t));
@@ -165,9 +168,9 @@ function capInside(G,x,y,m){const dx=Math.max(Math.abs(x-G.cx)-(G.hw-G.rr),0),dy
 CITY_DEFS.forEach(d=>{const G=GEOM[d.id],R=mulberry(d.seed),road=capRoadTiles(G),rects=Object.values(G.named).concat(G.towers,G.stalls).map(r=>r.slice());let n=0;
   const hitRoad=(x,y,w,h,m)=>{for(let yy=y-m;yy<y+h+m;yy++)for(let xx=x-m;xx<x+w+m;xx++)if(road.has(yy*1000+xx))return true;return false};
   const hitB=(x,y,w,h,m)=>rects.some(r=>x-m<r[0]+r[2]&&x+w+m>r[0]&&y-m<r[1]+r[3]&&y+h+m>r[1]);
-  for(let tries=0;tries<4000&&n<16;tries++){const w=5+(R()*4|0),h=4+(R()*3|0),x=Math.floor(G.cx-G.hw+6+R()*(G.hw*2-12)),y=Math.floor(G.cy-G.hh+8+R()*(G.hh*2-18));
-    if(![[x,y],[x+w,y],[x,y+h+3],[x+w,y+h+3]].every(c=>capInside(G,c[0],c[1],3)))continue;
-    if(hitRoad(x,y,w,h,1)||hitB(x,y,w,h,2))continue;
+  const K=d.capital?[6,12,8,18]:[4,8,5,12];for(let tries=0;tries<(d.capital?4000:9000)&&n<(d.capital?16:12);tries++){const w=5+(R()*4|0),h=4+(R()*3|0),x=Math.floor(G.cx-G.hw+K[0]+R()*(G.hw*2-K[1])),y=Math.floor(G.cy-G.hh+K[2]+R()*(G.hh*2-K[3]));
+    if(![[x,y],[x+w,y],[x,y+h+(d.capital?3:2)],[x+w,y+h+(d.capital?3:2)]].every(c=>capInside(G,c[0],c[1],d.capital?3:2)))continue;
+    if(hitRoad(x,y,w,h,1)||hitB(x,y,w,h,d.capital?2:1))continue;
     rects.push([x,y,w,h]);HOUSE_LOTS.push({id:d.pre+(++n),town:d.id,tx:x,ty:y,w,h,n:1,gen:1})}});
 function removeObj(L,o){const i=L.objs.indexOf(o);if(i>=0)L.objs.splice(i,1);L.buckets.forEach(a=>{const j=a.indexOf(o);if(j>=0)a.splice(j,1)})}
 function buildHall(L){
@@ -959,9 +962,9 @@ function buildCity(L,d){
   for(let y=w.y0-Mg;y<=w.y1+Mg;y++)for(let x=w.x0-Mg;x<=w.x1+Mg;x++)if(L.get(x,y)===T.WATER&&(Mg>0||capInside(G,x,y,0)))L.set(x,y,T.GRASS);
   buildLots(L,d.id,d.theme);buildSalas(L,d.id);buildTemplos(L,d.id);
   placeB(L,'banco',N.banco[0],N.banco[1],9,9,4,{theme:d.theme,door2:1,npcName:d.bank});
-  placeB(L,'alquimia',N.alquimia[0],N.alquimia[1],9,7,3,{theme:d.theme});
-  placeB(L,'herreria',N.herreria[0],N.herreria[1],9,8,3,{theme:d.theme});
-  placeB(L,'taberna',N.taberna[0],N.taberna[1],9,9,2,{theme:d.theme});
+  placeB(L,'alquimia',N.alquimia[0],N.alquimia[1],9,7,3,{theme:d.theme,npcName:CAP_NPCS[d.id]&&CAP_NPCS[d.id][0]});
+  placeB(L,'herreria',N.herreria[0],N.herreria[1],9,8,3,{theme:d.theme,npcName:CAP_NPCS[d.id]&&CAP_NPCS[d.id][1]});
+  placeB(L,'taberna',N.taberna[0],N.taberna[1],9,9,2,{theme:d.theme,npcName:CAP_NPCS[d.id]&&CAP_NPCS[d.id][2]});
   /* palacio (capital) o ayuntamiento */
   {const P=N.palacio;
    if(CAPITAL){const b=buildHouse(L,P[0],P[1],P[2],P[3],{id:'palacio',n:'Palacio Real',roof:[190,150,60],roof2:[150,110,40],wall:[226,218,200],floor:T.BRICK,door:11,door2:1,chim:1,fac:{s:'B',pal:{wall:'#e2dac8',roof:'#b89a3c'}},rugs:[[10,0,2,10]]});

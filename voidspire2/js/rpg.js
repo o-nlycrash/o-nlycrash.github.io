@@ -327,6 +327,13 @@ const NPC_INFO={
  'Anciano Ventisca':{role:'quest',say:'Shhh… no hables fuerte, los lobos se asustan. Pocos llegan hasta aquí.'},
  'Khet · Mercader':{role:'shop',say:'En el desierto todo tiene precio. Compro lo que traigas.'}
 };
+/* NPC propios por ciudad: mismos servicios, nombre y voz distintos */
+if(typeof CAP_NPCS!=='undefined'){const SAY={'Alquimista':['Pociones frescas, hechas con lo que da esta tierra.',"Aquí el maná se paga con pociones. Y con comida."],'Herrero':['Acero local, buen precio. ¿Qué necesitas forjar?'],'Taberna':['Siéntate, viajero. Aquí se oyen las mejores historias de la región.']};
+ Object.keys(CAP_NPCS).forEach(id=>{const c=CAP_NPCS[id],nm=(CITY_DEFS.find(d=>d.id===id)||{}).name||id;
+  const a=c[0],h=c[1],t=c[2];
+  NPC_INFO[a]=Object.assign({},NPC_INFO['Mirela · Alquimista'],{say:'Bienvenido a '+nm+'. '+SAY.Alquimista[id.length%2]});NPC_ART[a]='pociones';
+  NPC_INFO[h]=Object.assign({},NPC_INFO['Brokk · Herrero'],{say:'Herrería de '+nm+'. '+SAY.Herrero[0]});NPC_ART[h]='herrero';
+  NPC_INFO[t]={role:'quest',say:SAY.Taberna[0]+' (Taberna de '+nm+')'};NPC_ART[t]='mercader'})}
 
 /* ---------- estado del héroe ---------- */
 const SAVE_KEY='voidspire2_v1';
