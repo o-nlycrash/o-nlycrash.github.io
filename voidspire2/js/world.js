@@ -139,15 +139,15 @@ const CAP={cx:285,cy:290,hw:45,hh:40,rr:20,
  stalls:[[296,316,5,4],[303,319,5,4],[311,319,5,4],[316,311,5,4],[298,303,5,4]]};
 const CITY_DEFS=[
  {id:'ciudad',name:'Ciudad de OnlyCrash',cx:285,cy:290,mx:0,capital:1,pre:'p',base:'GRASS',clear:6,bank:'Tesorero Aldric',temple:{n:'Padre Elián · Templo',k:'human_m'},realtor:'Brisa · Inmobiliaria',mul:1,seed:777},
- {id:'pantano',name:'Puerto Cieno',cx:368,cy:372,mx:1,pre:'q',base:'GRASS',clear:0,bank:'Tesorera Mara',temple:{n:'Sacerdotisa Nerea · Templo',k:'elf_f'},realtor:'Cora · Inmobiliaria',mul:.9,seed:913},
- {id:'bosque',name:'Villa Fronda',cx:175,cy:360,mx:0,pre:'r',base:'GRASS',clear:0,tree:.15,bank:'Tesorero Elarion',temple:{n:'Sacerdote Faelan · Templo',k:'elf_m'},realtor:'Elia · Inmobiliaria',mul:.95,seed:2087},
- {id:'montana',name:'Kar-Dun',cx:203,cy:196,mx:1,pre:'r2',base:'GRAVEL',clear:0,bank:'Tesorero Durgan',temple:{n:'Sacerdote Thrain · Templo',k:'dwarf_m'},realtor:'Brunhilda · Inmobiliaria',mul:0.95,seed:3301},
- {id:'escarcha',name:'Aldea Escarcha',cx:230,cy:66,mx:0,pre:'e',base:'SNOW',clear:0,tree:0.05,bank:'Tesorera Wyn',temple:{n:'Hermana Selene · Templo',k:'human_f'},realtor:'Ruth · Inmobiliaria',mul:0.8,seed:4402},
- {id:'ankra',name:'Ankrahmun',cx:580,cy:190,mx:1,pre:'a',base:'SAND',clear:0,jg:1,tree:0.03,bank:'Tesorero Hakim',temple:{n:'Sacerdote Khepri · Templo',k:'human_m'},realtor:'Nefer · Inmobiliaria',mul:1.1,seed:5503},
- {id:'khet',name:'Oasis de Khet',cx:560,cy:346,mx:0,pre:'k',base:'SAND',clear:0,jg:1,tree:0.04,bank:'Tesorero Amun',temple:{n:'Sacerdote Anhur · Templo',k:'human_m'},realtor:'Zaid · Inmobiliario',mul:0.9,seed:6604},
- {id:'darashia',name:'Darashia',cx:579,cy:439,mx:1,pre:'s',base:'SAND',clear:0,jg:1,tree:0.03,bank:'Tesorero Jamal',temple:{n:'Sacerdote Rashid · Templo',k:'human_m'},realtor:'Samira · Inmobiliaria',mul:1,seed:7705},
- {id:'palma',name:'Puerto Palma',cx:82,cy:464,mx:0,pre:'t',base:'GRASS',clear:0,jg:1,tree:0.1,bank:'Tesorera Nalani',temple:{n:'Sacerdotisa Moana · Templo',k:'human_f'},realtor:'Lani · Inmobiliaria',mul:0.9,seed:8806},
- {id:'brisa',name:'Isla Brisa',cx:448,cy:464,mx:1,pre:'u',base:'GRASS',clear:0,jg:1,tree:0.1,bank:'Tesorero Marino',temple:{n:'Sacerdote Coral · Templo',k:'elf_f'},realtor:'Brisa Mar · Inmobiliaria',mul:0.9,seed:9907}];
+ {id:'pantano',theme:'swamp',name:'Puerto Cieno',cx:368,cy:372,mx:1,pre:'q',base:'GRASS',clear:0,bank:'Tesorera Mara',temple:{n:'Sacerdotisa Nerea · Templo',k:'elf_f'},realtor:'Cora · Inmobiliaria',mul:.9,seed:913},
+ {id:'bosque',theme:'forest',name:'Villa Fronda',cx:175,cy:360,mx:0,pre:'r',base:'GRASS',clear:0,tree:.15,bank:'Tesorero Elarion',temple:{n:'Sacerdote Faelan · Templo',k:'elf_m'},realtor:'Elia · Inmobiliaria',mul:.95,seed:2087},
+ {id:'montana',theme:'rock',name:'Kar-Dun',cx:203,cy:196,mx:1,pre:'r2',base:'GRAVEL',clear:0,bank:'Tesorero Durgan',temple:{n:'Sacerdote Thrain · Templo',k:'dwarf_m'},realtor:'Brunhilda · Inmobiliaria',mul:0.95,seed:3301},
+ {id:'escarcha',theme:'snow',name:'Aldea Escarcha',cx:230,cy:66,mx:0,pre:'e',base:'SNOW',clear:0,tree:0.05,bank:'Tesorera Wyn',temple:{n:'Hermana Selene · Templo',k:'human_f'},realtor:'Ruth · Inmobiliaria',mul:0.8,seed:4402},
+ {id:'ankra',theme:'desert',name:'Ankrahmun',cx:580,cy:190,mx:1,pre:'a',base:'SAND',clear:0,jg:1,tree:0.03,bank:'Tesorero Hakim',temple:{n:'Sacerdote Khepri · Templo',k:'human_m'},realtor:'Nefer · Inmobiliaria',mul:1.1,seed:5503},
+ {id:'khet',theme:'desert',name:'Oasis de Khet',cx:560,cy:346,mx:0,pre:'k',base:'SAND',clear:0,jg:1,tree:0.04,bank:'Tesorero Amun',temple:{n:'Sacerdote Anhur · Templo',k:'human_m'},realtor:'Zaid · Inmobiliario',mul:0.9,seed:6604},
+ {id:'darashia',theme:'desert',name:'Darashia',cx:579,cy:439,mx:1,pre:'s',base:'SAND',clear:0,jg:1,tree:0.03,bank:'Tesorero Jamal',temple:{n:'Sacerdote Rashid · Templo',k:'human_m'},realtor:'Samira · Inmobiliaria',mul:1,seed:7705},
+ {id:'palma',theme:'tropic',name:'Puerto Palma',cx:82,cy:464,mx:0,pre:'t',base:'GRASS',clear:0,jg:1,tree:0.1,bank:'Tesorera Nalani',temple:{n:'Sacerdotisa Moana · Templo',k:'human_f'},realtor:'Lani · Inmobiliaria',mul:0.9,seed:8806},
+ {id:'brisa',theme:'tropic',name:'Isla Brisa',cx:448,cy:464,mx:1,pre:'u',base:'GRASS',clear:0,jg:1,tree:0.1,bank:'Tesorero Marino',temple:{n:'Sacerdote Coral · Templo',k:'elf_f'},realtor:'Brisa Mar · Inmobiliaria',mul:0.9,seed:9907}];
 function cityGeom(d){const mx=d.mx?-1:1,X=x=>d.cx+mx*(x-CAP.cx),Y=y=>d.cy+(y-CAP.cy),R=r=>[mx>0?X(r[0]):X(r[0])-r[2]+0,Y(r[1]),r[2],r[3]];
   const rect=r=>[mx>0?X(r[0]):X(r[0]+r[2]-0)-0,Y(r[1]),r[2],r[3]];
   const rr=r=>{const x=mx>0?d.cx+(r[0]-CAP.cx):d.cx-(r[0]-CAP.cx)-r[2];return [x,Y(r[1]),r[2],r[3]]};
@@ -337,11 +337,11 @@ function buildAnkraCity(L){
   /* calle este-oeste principal */
   for(let y=99;y<=101;y++)for(let x=226;x<=314;x++)if(!L.winfo.has(y*L.w+x)&&L.get(x,y)!==T.WALL&&L.get(x,y)!==T.WATER)L.set(x,y,T.COBBLE);
   L.noSpawn=(L.noSpawn||[]).concat([[224*TS,317*TS,61*TS,144*TS]])}
-function buildLots(L,town){
+function buildLots(L,town,theme){
   const STY=['casa_a','casa_b','casa_c','casa_d'];let n=0;
   HOUSE_LOTS.filter(l=>l.n&&l.town===town).forEach(l=>{
     const door=Math.max(1,Math.min(l.w-2,Math.floor(l.w/2)+((l.tx*7+l.ty*3)%3-1)));
-    placeB(L,STY[(n++ + l.tx)%4],l.tx,l.ty,l.w,l.h,door,{id:'casa',rent:l.id})})}
+    placeB(L,STY[(n++ + l.tx)%4],l.tx,l.ty,l.w,l.h,door,{id:'casa',rent:l.id,theme})})}
 const LIGHTP={fireplace:[210,[255,150,60],.8],forge:[210,[255,130,40],.85],candles:[150,[255,200,110],.6],chandelier:[260,[255,205,120],.65],cauldron:[150,[120,255,170],.5],potions:[130,[200,140,255],.45],lantern:[150,[255,200,110],.55],goldpile:[110,[255,220,110],.35],stove:[130,[255,150,60],.5]};
 const EXTRA={
   alquimia:[{t:'curtain',ix:1,iy:0,w:60,col:'#5a3a8a'},{t:'pelt',ix:1,iy:3,w:70,d:44,col:'#5a4a70'}],
@@ -593,7 +593,15 @@ function embedLevel(B,S,ox,oy,m){
   const seen=new Set();for(const k in S.arr){const a=S.arr[k];if(seen.has(a))continue;seen.add(a);a.x+=px;a.y+=py;B.arr[k]=a}
   B.start={x:S.start.x+px,y:S.start.y+py};B.amb=S.amb;
 }
-function placeB(L,key,tx,ty,w,h,door,extra){const st=HOUSE_STYLES[key];
+const THEMES={
+ snow:{roof:[226,234,244],roof2:[190,204,222],pal:{wall:'#9a7048',roof:'#e4ecf6',shut:'#3a5a8a'}},
+ desert:{roof:[214,176,116],roof2:[186,148,92],chim:0,pal:{wall:'#e0c48c',roof:'#cfa468',shut:'#2a8a8a'}},
+ tropic:{roof:[88,150,84],roof2:[66,120,64],pal:{wall:'#c9a870',roof:'#4f9a50',shut:'#d06a4a'}},
+ rock:{roof:[96,96,110],roof2:[72,72,86],pal:{wall:'#8c8c98',roof:'#60606e',shut:'#b07a3a'}},
+ swamp:{roof:[70,96,70],roof2:[50,72,52],pal:{wall:'#5e6c48',roof:'#3e5a3e',shut:'#8a6a3a'}},
+ forest:{roof:[58,110,70],roof2:[40,86,52],pal:{wall:'#7e5a38',roof:'#3a7448',shut:'#c0a050'}}};
+function placeB(L,key,tx,ty,w,h,door,extra){let st=HOUSE_STYLES[key];const TH=extra&&extra.theme&&THEMES[extra.theme];
+  if(TH)st=Object.assign({},st,{roof:TH.roof,roof2:TH.roof2,chim:TH.chim===undefined?st.chim:TH.chim,fac:st.fac&&Object.assign({},st.fac,{pal:Object.assign({},st.fac.pal,TH.pal)})});
   const b=buildHouse(L,tx,ty,w,h,Object.assign({id:key,n:st.n,roof:st.roof,roof2:st.roof2,wall:st.wall,floor:st.floor,chim:st.chim,door,fac:st.fac,rugs:st.rugs},extra||{}));
   furnish(L,b,extra&&extra.rent?[]:st.props);if(st.npc){const n=st.npc;L.npcs.push({lvl:'sur',k:n.k,n:n.n,set:n.set,sc:n.sc,x:(tx+1+n.ix)*TS,y:(ty+1+n.iy)*TS,home:[(tx+1+n.ix)*TS,(ty+1+n.iy)*TS],inside:b});if(extra&&extra.npcName)L.npcs[L.npcs.length-1].n=extra.npcName}return b}
 function genSurface(){
@@ -949,11 +957,11 @@ const CONTS=[
 function buildCity(L,d){
   const G=GEOM[d.id],w=G.wall,N=G.named,CAPITAL=!!d.capital,Mg=d.clear,pz=G.plaza,mk=G.market;
   for(let y=w.y0-Mg;y<=w.y1+Mg;y++)for(let x=w.x0-Mg;x<=w.x1+Mg;x++)if(L.get(x,y)===T.WATER&&(Mg>0||capInside(G,x,y,0)))L.set(x,y,T.GRASS);
-  buildLots(L,d.id);buildSalas(L,d.id);buildTemplos(L,d.id);
-  placeB(L,'banco',N.banco[0],N.banco[1],9,9,4,{door2:1,npcName:d.bank});
-  placeB(L,'alquimia',N.alquimia[0],N.alquimia[1],9,7,3);
-  placeB(L,'herreria',N.herreria[0],N.herreria[1],9,8,3);
-  placeB(L,'taberna',N.taberna[0],N.taberna[1],9,9,2);
+  buildLots(L,d.id,d.theme);buildSalas(L,d.id);buildTemplos(L,d.id);
+  placeB(L,'banco',N.banco[0],N.banco[1],9,9,4,{theme:d.theme,door2:1,npcName:d.bank});
+  placeB(L,'alquimia',N.alquimia[0],N.alquimia[1],9,7,3,{theme:d.theme});
+  placeB(L,'herreria',N.herreria[0],N.herreria[1],9,8,3,{theme:d.theme});
+  placeB(L,'taberna',N.taberna[0],N.taberna[1],9,9,2,{theme:d.theme});
   /* palacio (capital) o ayuntamiento */
   {const P=N.palacio;
    if(CAPITAL){const b=buildHouse(L,P[0],P[1],P[2],P[3],{id:'palacio',n:'Palacio Real',roof:[190,150,60],roof2:[150,110,40],wall:[226,218,200],floor:T.BRICK,door:11,door2:1,chim:1,fac:{s:'B',pal:{wall:'#e2dac8',roof:'#b89a3c'}},rugs:[[10,0,2,10]]});
