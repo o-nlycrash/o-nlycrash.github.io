@@ -37,12 +37,12 @@ const CHAT=(function(){
   // ---------- mensajes ----------
   function onMsg(m,dm,key){if(!m||typeof m.m!=='string'||typeof m.u!=='string')return;if(muted.has(m.u))return;
     const fresh=Date.now()-(m.t||0)<20000;if(!dm&&m.u===me()&&log.some(x=>x.key===key))return;
-    const e={key,u:m.u,n:String(m.n||'?').slice(0,14),lv:m.lv|0,m:clean(m.m||'').slice(0,MAXL),dm,k:m.k||'',t:m.t||Date.now(),own:m.u===me()};
+    const e={key,u:m.u,n:String(m.n||'?').slice(0,14),lv:m.lv|0,m:clean(m.m||'').slice(0,MAXL),dm,k:m.k||'',ch:(['g','c','a','e'].includes(m.ch)?m.ch:'g'),t:m.t||Date.now(),own:m.u===me()};
     if(m.k==='inv'){e.m=String(m.m).slice(0,5).toUpperCase().replace(/[^A-Z0-9]/g,'')}
     log.push(e);if(log.length>KEEP)log.shift();
     const open=panel&&panel.style.display==='block';
-    if(!e.own&&(!open||(dm?tab!=='d':tab!=='g'))&&(e.t||0)>lastRead){unread++;if(dm&&fresh)toast(m.k==='inv'?'👥 '+esc(e.n)+' te invita a su grupo (toca 🟢 para aceptar)':'✉ '+esc(e.n)+': '+esc(e.m),3500)}
-    if(open&&!e.own&&(dm?tab==='d':tab==='g'))markRead();paintPill();if(open)render()}
+    if(!e.own&&(!open||(dm?tab!=='d':tab!==e.ch))&&(e.t||0)>lastRead){unread++;if(dm&&fresh)toast(m.k==='inv'?'👥 '+esc(e.n)+' te invita a su grupo (toca 🟢 para aceptar)':'✉ '+esc(e.n)+': '+esc(e.m),3500)}
+    if(open&&!e.own&&(dm?tab==='d':tab===e.ch))markRead();paintPill();if(open)render()}
   function send(text){const all=clean(text,360);if(!all)return;const now0=Date.now();if(now0-lastSend<RATE)return toast('💬 Espera un momento entre mensajes',1200);if(!me())return toast('💬 Sin conexión',1500);
     if(tab==='d'&&!to)return toast('💬 Elige a quién susurrar (toca a un jugador)',2200);
     const parts=[];let r=all;while(r.length>115){let k=r.lastIndexOf(' ',115);if(k<60)k=115;parts.push(r.slice(0,k).trim());r=r.slice(k).trim()}if(r)parts.push(r);
@@ -50,10 +50,12 @@ const CHAT=(function(){
   function sendOne(t,more){const now=Date.now();
     const m={u:me(),n:String(hero.name||'Jugador').slice(0,14),lv:hero.lv|0,m:t,t:Date.now()};
     if(tab==='d'){if(!to)return toast('💬 Elige a quién susurrar (toca a un jugador)',2200);T.pubD(to.u,m);log.push({key:'o'+now,u:me(),n:'Tú → '+to.n,lv:hero.lv,m:t,dm:true,own:true,t:now});try{if(panel)render()}catch(e){}}
-    else T.pubG(Object.assign({},m,{t:firebaseTs()}))}
+    else T.pubG(Object.assign({},m,{t:firebaseTs(),ch:['g','c','a','e'].includes(tab)?tab:'g'}))}
   const firebaseTs=()=>{try{return rt()?rt().DB.serverTimestamp():Date.now()}catch(e){return Date.now()}};
   function invite(p){let id=PT.id;if(!id){PT.create();id=PT.id}if(!id)return toast('👥 Necesitas conexión para invitar',2000);
     T.pubD(p.id,{u:me(),n:String(hero.name||'Jugador').slice(0,14),lv:hero.lv|0,m:id,k:'inv',t:Date.now()});toast('👥 Invitación enviada a '+esc(p.n),2000)}
+  function findGroup(){if(!me())return toast('💬 Sin conexión',1500);const now=Date.now();if(now-lastSend<RATE)return toast('💬 Espera un momento',1200);let id=PT.id;if(!id){PT.create();id=PT.id}if(!id)return toast('👥 Necesitas conexión',2000);lastSend=now;
+    T.pubG({u:me(),n:String(hero.name||'Jugador').slice(0,14),lv:hero.lv|0,m:id,k:'inv',ch:'e',t:firebaseTs()});toast('📢 Anunciaste tu grupo en el canal Equipo',2000)}
   function mute(p){if(muted.has(p.id)){muted.delete(p.id);toast('🔔 Ya ves de nuevo a '+esc(p.n),1500)}else{muted.add(p.id);toast('🔇 Silenciaste a '+esc(p.n),1500)}try{localStorage.setItem('oc_mute',JSON.stringify([...muted].slice(-60)))}catch(e){}}
   // ---------- interfaz ----------
   function paintPill(){if(!pill)return;if(!document.getElementById('chBadgeCss')){const st=document.createElement('style');st.id='chBadgeCss';st.textContent='@keyframes chB{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}';document.head.appendChild(st)}
@@ -63,11 +65,12 @@ const CHAT=(function(){
     if(lc&&!document.body.classList.contains('touch')){if(pill.parentNode!==lc)lc.appendChild(pill);pill.style.position='static';pill.style.width='100%';pill.style.left=pill.style.top='auto';return}
     if(pill.parentNode!==document.body)document.body.appendChild(pill);pill.style.position='fixed';pill.style.left=r.left+'px';pill.style.top=(r.bottom+3)+'px';pill.style.width=r.width+'px'}
   function render(){if(!panel||panel.style.display!=='block')return;
-    let h='<h3>💬 Chat <span style="font-weight:400;font-size:11px;opacity:.8">🟢 '+Math.max(1,count)+' en línea</span><span class="x" data-a="x">×</span></h3><div class="tabs"><button class="'+(tab==='g'?'on':'')+'" data-a="t:g">Global</button><button class="'+(tab==='d'?'on':'')+'" data-a="t:d">Privado</button><button class="'+(tab==='n'?'on':'')+'" data-a="t:n">Cerca</button></div>';
+    let h='<h3>💬 Chat <span style="font-weight:400;font-size:11px;opacity:.8">🟢 '+Math.max(1,count)+' en línea</span><span class="x" data-a="x">×</span></h3><div class="tabs"><button class="'+(tab==='g'?'on':'')+'" data-a="t:g">Global</button><button class="'+(tab==='c'?'on':'')+'" data-a="t:c">Comercio</button><button class="'+(tab==='a'?'on':'')+'" data-a="t:a">Ayuda</button><button class="'+(tab==='e'?'on':'')+'" data-a="t:e">Equipo</button><button class="'+(tab==='d'?'on':'')+'" data-a="t:d">Privado</button><button class="'+(tab==='n'?'on':'')+'" data-a="t:n">Cerca</button></div>';
     if(tab==='n'){const L=(typeof ONL!=='undefined'?ONL.list():[]);h+=L.length?L.map(p=>'<div class="row"><span class="nm">'+esc(p.n)+'<span class="sub">Nv '+(p.lv|0)+'</span></span><button class="sb" data-a="w:'+p.id+'">Susurrar</button><button class="sb" data-a="i:'+p.id+'">Invitar</button><button class="sb" data-a="m:'+p.id+'">'+(muted.has(p.id)?'Oír':'Silenciar')+'</button></div>').join(''):'<div class="note">No hay jugadores cerca. En tu mapa solo ves a quienes están contigo; el chat global llega a todos.</div>'}
-    else{const rows=log.filter(e=>tab==='d'?e.dm:!e.dm);
+    else{const rows=log.filter(e=>tab==='d'?e.dm:(!e.dm&&e.ch===tab));
       h+='<div id="chLog" style="max-height:'+(IS_TOUCH0?'16vh':'220px')+';overflow-y:auto;overflow-x:hidden;word-break:break-word;overflow-wrap:anywhere;padding:0 4px 6px 0;margin:4px 0;line-height:1.35">'+(rows.length?rows.map(e=>{const nm='<b style="color:'+(e.own?'#9fe3ff':e.dm?'#d8a8ff':'#ffd98a')+'">'+esc(e.n)+(e.lv&&!e.own?' <span style="opacity:.6;font-weight:400">Nv'+e.lv+'</span>':'')+'</b>';
-        return '<div>'+nm+': '+(e.k==='inv'?'te invita a su grupo <button class="sb go" data-a="j:'+esc(e.m)+'">Unirme</button>':esc(e.m))+'</div>'}).join(''):'<div class="note">'+(tab==='d'?'Aquí llegan tus susurros. Toca a un jugador en el mundo y elige Susurrar.':'Aún no hay mensajes. ¡Saluda!')+'</div>')+'</div>';
+        return '<div>'+nm+': '+(e.k==='inv'?(e.dm?'te invita a su grupo ':'busca grupo ')+'<button class="sb go" data-a="j:'+esc(e.m)+'">Unirme</button>':esc(e.m))+'</div>'}).join(''):'<div class="note">'+(tab==='d'?'Aquí llegan tus susurros. Toca a un jugador en el mundo y elige Susurrar.':tab==='c'?'Canal de COMERCIO: aquí se compra y vende. Ej: "Vendo espada Nv20, 500 oro".':tab==='a'?'Canal de AYUDA: pregunta dudas del juego y los veteranos te responden.':tab==='e'?'Canal de EQUIPO: toca "Buscar grupo" para anunciar tu grupo y que otros se unan con un toque.':'Aún no hay mensajes. ¡Saluda!')+'</div>')+'</div>';
+      if(tab==='e')h+='<div style="margin:2px 0"><button class="sb go" data-a="f">📢 Buscar grupo</button></div>';
       if(tab==='d')h+='<div class="sub" style="margin:2px 0">'+(to?'Para: <b>'+esc(to.n)+'</b> <span data-a="u" style="cursor:pointer;opacity:.7">(cambiar)</span>':'Sin destinatario: toca a un jugador y elige Susurrar.')+'</div>';
       h+='<div style="display:flex;gap:6px"><input id="chIn" maxlength="360" placeholder="'+(tab==='d'?'Susurro…':'Escribe un mensaje…')+'" style="flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid #fff3;background:#0008;color:#fff;font-size:14px"><button class="sb go" data-a="s">Enviar</button></div>'}
     const keep=panel.querySelector('#chIn'),v=keep?keep.value:'',f=keep&&document.activeElement===keep;panel.innerHTML=h;const inp=panel.querySelector('#chIn');if(inp){inp.value=v;if(f)inp.focus();inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){const tx=inp.value;inp.value='';send(tx);const n=panel.querySelector('#chIn');if(n){n.value='';if(!document.body.classList.contains('touch'))n.blur()}render();if(!document.body.classList.contains('touch')){const a=document.activeElement;if(a&&a.blur)a.blur()}}if(e.key==='Escape')showPanel('#pChat',false)};inp.onkeyup=e=>e.stopPropagation();inp.onfocus=()=>{try{for(const k in keys)keys[k]=false}catch(er){}}}
@@ -87,7 +90,7 @@ const CHAT=(function(){
       if(k==='x')showPanel('#pChat',false);else if(k==='t'){tab=x;if(x!=='n')unread=0;markRead();paintPill();render()}
       else if(k==='s'){const i=panel.querySelector('#chIn'),tx=i.value;i.value='';send(tx);const n=panel.querySelector('#chIn');if(n)n.value='';render()}
       else if(k==='w'){const p=peerById(x);if(p)whisper(p)}else if(k==='i'){const p=peerById(x);if(p)invite(p)}else if(k==='m'){const p=peerById(x);if(p){mute(p);render()}}
-      else if(k==='u'){to=null;render()}else if(k==='j'){PT.join(x);showPanel('#pChat',false)}});
+      else if(k==='f'){findGroup()}else if(k==='u'){to=null;render()}else if(k==='j'){PT.join(x);showPanel('#pChat',false)}});
     pill=document.createElement('button');pill.id='onlPill';pill.title='Chat';pill.style.cssText='position:fixed;z-index:9;display:none;padding:3px 4px;font-size:11px;border-radius:7px;border:1px solid rgba(255,255,255,.2);background:rgba(14,20,30,.85);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left';pill.onclick=()=>open();document.body.appendChild(pill);paintPill();
     addEventListener('keydown',e=>{if(e.key==='Enter'&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'')&&!document.body.classList.contains('touch')){e.preventDefault();open('g');setTimeout(()=>{const i=panel.querySelector('#chIn');if(i)i.focus()},30)}});
     document.addEventListener('pointerdown',e=>{if(menu&&!menu.contains(e.target))hideMenu()},true);
