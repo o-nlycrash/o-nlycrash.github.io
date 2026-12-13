@@ -139,12 +139,14 @@ const CAP={cx:285,cy:290,hw:45,hh:40,rr:20,
  stalls:[[296,316,5,4],[303,319,5,4],[311,319,5,4],[316,311,5,4],[298,303,5,4]]};
 const CITY_DEFS=[
  {id:'ciudad',name:'Ciudad de OnlyCrash',cx:285,cy:290,mx:0,capital:1,pre:'p',base:'GRASS',clear:6,bank:'Tesorero Aldric',temple:{n:'Padre Elián · Templo',k:'human_m'},realtor:'Brisa · Inmobiliaria',mul:1,seed:777},
- {id:'pantano',name:'Puerto Cieno',cx:368,cy:372,mx:1,pre:'q',base:'GRASS',clear:0,bank:'Tesorera Mara',temple:{n:'Sacerdotisa Nerea · Templo',k:'elf_f'},realtor:'Cora · Inmobiliaria',mul:.9,seed:913}];
+ {id:'pantano',name:'Puerto Cieno',cx:368,cy:372,mx:1,pre:'q',base:'GRASS',clear:0,bank:'Tesorera Mara',temple:{n:'Sacerdotisa Nerea · Templo',k:'elf_f'},realtor:'Cora · Inmobiliaria',mul:.9,seed:913},
+ {id:'bosque',name:'Villa Fronda',cx:175,cy:360,mx:0,pre:'r',base:'GRASS',clear:0,tree:.15,bank:'Tesorero Elarion',temple:{n:'Sacerdote Faelan · Templo',k:'elf_m'},realtor:'Elia · Inmobiliaria',mul:.95,seed:2087}];
 function cityGeom(d){const mx=d.mx?-1:1,X=x=>d.cx+mx*(x-CAP.cx),Y=y=>d.cy+(y-CAP.cy),R=r=>[mx>0?X(r[0]):X(r[0])-r[2]+0,Y(r[1]),r[2],r[3]];
   const rect=r=>[mx>0?X(r[0]):X(r[0]+r[2]-0)-0,Y(r[1]),r[2],r[3]];
   const rr=r=>{const x=mx>0?d.cx+(r[0]-CAP.cx):d.cx-(r[0]-CAP.cx)-r[2];return [x,Y(r[1]),r[2],r[3]]};
   const G={d,cx:d.cx,cy:d.cy,hw:CAP.hw,hh:CAP.hh,rr:CAP.rr,roads:CAP.roads.map(r=>r.map(p=>[X(p[0]),Y(p[1])])),named:{},towers:CAP.towers.map(rr),plaza:[X(CAP.plaza[0]),Y(CAP.plaza[1]),CAP.plaza[2]],market:[X(CAP.market[0]),Y(CAP.market[1]),CAP.market[2]],stalls:CAP.stalls.map(rr)};
   Object.keys(CAP.named).forEach(k=>{G.named[k]=rr(CAP.named[k])});
+  if(!d.capital){const J=mulberry(d.seed+1),j=n=>Math.round((J()-.5)*2*n);G.roads.forEach(r=>{for(let k=1;k<r.length-1;k++){r[k][0]+=j(3);r[k][1]+=j(3)}});Object.keys(G.named).forEach(k=>{if(k==='palacio')return;const q=G.named[k];q[0]+=j(2);q[1]+=j(1)})}
   if(!d.capital){const p=G.named.palacio;G.named.palacio=[p[0]+Math.floor((p[2]-14)/2),p[1]+2,14,10]}
   G.wall={town:d.id,n:d.name,avenues:[],x0:d.cx-45,y0:d.cy-40,x1:d.cx+45,y1:d.cy+40,r:[20,20,20,20],gates:[['w',d.cy-1,d.cy+1],['e',d.cy-1,d.cy+1],['s',d.cx-1,d.cx+1]],base:d.base};
   return G}
@@ -980,7 +982,7 @@ function buildCity(L,d){
   {let c=0;[...road].forEach(k=>{const y=Math.floor(k/1000),x=k%1000;if(++c%53)return;const lx=(x+1.5)*TS,ly=(y+.5)*TS,gx=x+2;if(!blocked(gx,y)&&L.get(gx,y)!==T.COBBLE&&capInside(G,gx,y,3)){L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.5)}})}
   /* árboles en los jardines */
   {const R=mulberry(d.seed+5),near=(x,y,m,f)=>{for(let dy=-m;dy<=m;dy++)for(let dx=-m;dx<=m;dx++)if(f(x+dx,y+dy))return true;return false};
-   for(let y=w.y0+4;y<w.y1-3;y++)for(let x=w.x0+4;x<w.x1-3;x++){if(R()>.06||!capInside(G,x,y,3)||L.get(x,y)!==T.GRASS||blocked(x,y))continue;
+   for(let y=w.y0+4;y<w.y1-3;y++)for(let x=w.x0+4;x<w.x1-3;x++){if(R()>(d.tree||.06)||!capInside(G,x,y,3)||L.get(x,y)!==T.GRASS||blocked(x,y))continue;
      if(near(x,y,2,(a,b)=>L.get(a,b)===T.COBBLE||blocked(a,b)))continue;
      L.add({k:'tree',x:(x+.5)*TS,y:(y+.9)*TS,v:(x+y)&1,s:.95+R()*.2,hw:60,up:150,dn:10,h:L.H(x,y)})}}
   /* letreros */

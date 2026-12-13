@@ -7,7 +7,7 @@
 const CASA=(()=>{
 const HOUSES={};HOUSE_LOTS.forEach((l,i)=>{const num=HOUSE_LOTS.filter((q,j)=>q.town===l.town&&j<=i).length;HOUSES[l.id]={n:'Casa '+num,town:l.town,cells:(l.w-2)*(l.h-2),m:HOUSE_TOWNS[l.town].mul}});
 const price=(id,d)=>{const H0=HOUSES[id],p7=Math.round(330*H0.cells*H0.m/50)*50;return d===30?Math.round(p7*3.5/50)*50:p7};
-const TOWN_OF={'Brisa · Inmobiliaria':'ciudad','Ruth · Inmobiliaria':'escarcha','Zaid · Inmobiliario':'khet','Nefer · Inmobiliaria':'ankra','Cora · Inmobiliaria':'pantano'};
+const TOWN_OF={'Brisa · Inmobiliaria':'ciudad','Ruth · Inmobiliaria':'escarcha','Zaid · Inmobiliario':'khet','Nefer · Inmobiliaria':'ankra','Cora · Inmobiliaria':'pantano','Elia · Inmobiliaria':'bosque'};
 /* layer: f = suelo (ocupa casillas), r = alfombra (se pisa), w = pared (solo en la fila de arriba) */
 const DECOR={
  cama_azul:{n:'Cama azul',ic:'🛏️',p:600,t:'bed',w:60,d:90,fw:1,fh:2,col:'#4a6ab0'},
