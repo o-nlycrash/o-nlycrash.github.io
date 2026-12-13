@@ -834,10 +834,10 @@ function drawNet(){if(!cap)return;const b=cap.b,e=heightAt(LV,b.x,b.y)*ELEV;
     if(cap.ph==='fail'){ctx.strokeStyle='rgba(255,255,255,'+(1-cap.t*2)+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y-24-e,24+cap.t*70,0,7);ctx.stroke()}}}
 const E=[];
 function render(){
-  frameNo++;MESH.reset();chunkBudget=Math.max(chunkBudget,CS<1?(IS_TOUCH?5:9):(IS_TOUCH?2:4));
+  frameNo++;MESH.reset();chunkBudget=Math.max(chunkBudget,CS<1?(IS_TOUCH?5:9):CS>1?(IS_TOUCH?1:2):(IS_TOUCH?2:4));
   const L=LV,z=cam.z;
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05070b';ctx.fillRect(0,0,W,H);
-  const zz=z*DPR;let ncs=CS;if(zz>.86)ncs=1;else if(zz<.66)ncs=.5;if(ncs!==CS){CS=ncs}
+  const zz=z*DPR;let ncs=CS;if(zz>1.6||(CS===2&&zz>1.3))ncs=2;else if(zz>.86)ncs=1;else if(zz<.66)ncs=.5;if(ncs!==CS){CS=ncs}
   const OX=Math.round(DPR*(W/2-cam.x*z+VFX.out.sx)),OY=Math.round(DPR*(H/2-cam.y*z+VFX.out.sy)),SS=DPR*z;ctx.setTransform(SS,0,0,SS,OX,OY);
   const vx0=cam.x-W/2/z,vx1=cam.x+W/2/z,vy0=cam.y-H/2/z,vy1=cam.y+H/2/z;
   envUpdate(L,T0);

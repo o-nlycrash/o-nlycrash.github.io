@@ -170,7 +170,7 @@ function getChunk(L,cx,cy,force){
   let tot=0;chunkCache.forEach(v=>tot+=v.width*v.height);if(tot>MAXPX){const arr=[...chunkCache.entries()].sort((a,b)=>a[1].u-b[1].u);for(const [k,v] of arr){if(tot<=MAXPX*.8||frameNo-v.u<2)break;tot-=v.width*v.height;chunkCache.delete(k)}}
   return c;
 }
-function chunkFor(L,cx,cy){let c=getChunk(L,cx,cy);if(c)return c;const k=L.id+'|'+(CS===1?.5:1)+'|'+cx+'|'+cy;c=chunkCache.get(k);if(c){c.u=frameNo;return c}return null}
+function chunkFor(L,cx,cy){let c=getChunk(L,cx,cy);if(c)return c;for(const s of [1,2,.5]){if(s===CS)continue;c=chunkCache.get(L.id+'|'+s+'|'+cx+'|'+cy);if(c){c.u=frameNo;return c}}return null}
 function computeEdges(L){const e=new Uint8Array(L.w*L.h);
   for(let y=0;y<L.h;y++)for(let x=0;x<L.w;x++){const t=L.t[y*L.w+x];if(t!==T.WALL&&t!==T.ROCK)continue;
     let ed=0;for(let dy=-1;dy<=1&&!ed;dy++)for(let dx=-1;dx<=1;dx++){const n=L.get(x+dx,y+dy);if(n!==T.WALL&&n!==T.ROCK&&n!==T.VOID){ed=1;break}}e[y*L.w+x]=ed?1:2}
