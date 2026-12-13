@@ -115,10 +115,10 @@ function buildHouse(L,tx,ty,w,h,o){
 const HOUSE_TOWNS={ciudad:{n:'Ciudad de OnlyCrash',mul:1},escarcha:{n:'Aldea Escarcha',mul:.8},khet:{n:'Oasis de Khet',mul:.9}};
 const HOUSE_LOTS=[
  {id:'ha',town:'ciudad',tx:61,ty:50,w:6,h:5},{id:'hb',town:'ciudad',tx:69,ty:50,w:7,h:6},{id:'hc',town:'ciudad',tx:86,ty:50,w:6,h:6},{id:'hd',town:'ciudad',tx:93,ty:50,w:7,h:5},
- {id:'c5',town:'ciudad',tx:60,ty:68,w:5,h:4,n:1},{id:'c6',town:'ciudad',tx:75,ty:68,w:7,h:5,n:1},{id:'c7',town:'ciudad',tx:84,ty:68,w:6,h:5,n:1},{id:'c8',town:'ciudad',tx:92,ty:68,w:8,h:6,n:1},{id:'c9',town:'ciudad',tx:60,ty:77,w:6,h:6,n:1},{id:'c10',town:'ciudad',tx:68,ty:77,w:9,h:7,n:1},
+ {id:'c5',town:'ciudad',tx:60,ty:68,w:5,h:4,n:1},{id:'c6',town:'ciudad',tx:66,ty:68,w:7,h:5,n:1},{id:'c7',town:'ciudad',tx:84,ty:68,w:6,h:5,n:1},{id:'c8',town:'ciudad',tx:92,ty:68,w:8,h:6,n:1},{id:'c9',town:'ciudad',tx:60,ty:77,w:6,h:6,n:1},{id:'c10',town:'ciudad',tx:68,ty:77,w:9,h:7,n:1},
  {id:'e1',town:'escarcha',tx:30,ty:54,w:6,h:5},{id:'e2',town:'escarcha',tx:30,ty:67,w:7,h:6},
  {id:'e3',town:'escarcha',tx:9,ty:79,w:5,h:4,n:1},{id:'e4',town:'escarcha',tx:16,ty:79,w:7,h:5,n:1},{id:'e5',town:'escarcha',tx:34,ty:79,w:5,h:5,n:1},{id:'e6',town:'escarcha',tx:41,ty:79,w:6,h:5,n:1},{id:'e7',town:'escarcha',tx:49,ty:79,w:8,h:6,n:1},{id:'e8',town:'escarcha',tx:11,ty:87,w:6,h:6,n:1},{id:'e9',town:'escarcha',tx:19,ty:87,w:5,h:4,n:1},{id:'e10',town:'escarcha',tx:34,ty:87,w:7,h:6,n:1},
- {id:'k1',town:'khet',tx:146,ty:60,w:6,h:6},
+ {id:'k1',town:'khet',tx:142,ty:53,w:6,h:6},
  {id:'k2',town:'khet',tx:139,ty:67,w:5,h:4,n:1},{id:'k3',town:'khet',tx:164,ty:67,w:7,h:5,n:1},{id:'k4',town:'khet',tx:139,ty:75,w:5,h:5,n:1},{id:'k5',town:'khet',tx:146,ty:75,w:6,h:5,n:1},{id:'k6',town:'khet',tx:154,ty:75,w:8,h:6,n:1},{id:'k7',town:'khet',tx:139,ty:83,w:6,h:6,n:1},{id:'k8',town:'khet',tx:147,ty:83,w:5,h:4,n:1},{id:'k9',town:'khet',tx:147,ty:91,w:7,h:6,n:1},{id:'k10',town:'khet',tx:156,ty:91,w:6,h:5,n:1}];
 function removeObj(L,o){const i=L.objs.indexOf(o);if(i>=0)L.objs.splice(i,1);L.buckets.forEach(a=>{const j=a.indexOf(o);if(j>=0)a.splice(j,1)})}
 function buildHall(L){
@@ -173,9 +173,9 @@ function buildSalas(L){
 const TOWN_WALLS=[
  {town:'ciudad',n:'Ciudad de OnlyCrash',avenues:[[78,81]],x0:59,y0:33,x1:101,y1:91,r:[12,12,12,12],gates:[['w',62,64],['e',52,54],['s',79,81],['n',78,80]]},
  {town:'escarcha',n:'Aldea Escarcha',avenues:[[27,29]],x0:7,y0:49,x1:58,y1:98,r:[16,7,16,14],gates:[['e',62,64],['n',32,34],['s',26,28]]},
- {town:'khet',n:'Oasis de Khet',x0:137,y0:51,x1:176,y1:99,r:[9,5,9,9],gates:[['w',60,62],['s',164,166],['n',150,152]]}];
-function buildWalls(L,Z){
-  TOWN_WALLS.forEach(w=>{
+ {town:'khet',n:'Oasis de Khet',avenues:[[150,152,52,66]],x0:137,y0:51,x1:176,y1:99,r:[9,5,9,9],gates:[['w',60,62],['s',164,166],['n',150,152]]}];
+function buildWalls(L,Z,cfg){
+  (cfg||TOWN_WALLS).forEach(w=>{
     const inside=(x,y)=>{if(x<w.x0||x>w.x1||y<w.y0||y>w.y1)return false;const R=w.r,rr=y<(w.y0+w.y1)/2?(x<(w.x0+w.x1)/2?R[0]:R[1]):(x<(w.x0+w.x1)/2?R[3]:R[2]),right=x>(w.x0+w.x1)/2,top=y<(w.y0+w.y1)/2,cx=!right?(x<w.x0+rr?w.x0+rr:x):(x>w.x1-rr?w.x1-rr:x),cy=top?(y<w.y0+rr?w.y0+rr:y):(y>w.y1-rr?w.y1-rr:y);return (x-cx)*(x-cx)+(y-cy)*(y-cy)<=rr*rr+.5};
     // limpiar muros viejos, árboles y rocas dentro
     L.objs.slice().forEach(o=>{if((o.k==='tree'||o.k==='rock'||o.k==='deadtree'||o.k==='bush'||o.k==='crystal')&&o.x>w.x0*TS&&o.x<(w.x1+1)*TS&&o.y>w.y0*TS&&o.y<(w.y1+1)*TS)removeObj(L,o)});
@@ -184,7 +184,7 @@ function buildWalls(L,Z){
     const wall=[];
     for(let y=w.y0;y<=w.y1;y++)for(let x=w.x0;x<=w.x1;x++){if(!inside(x,y))continue;
       let edge=false;for(let dy=-1;dy<=1&&!edge;dy++)for(let dx=-1;dx<=1;dx++)if(!inside(x+dx,y+dy)){edge=true;break}
-      if(edge&&!L.winfo.has(y*L.w+x)){L.set(x,y,T.WALL);wall.push([x,y])}}
+      if(edge&&!L.winfo.has(y*L.w+x)&&L.get(x,y)!==T.WOOD){L.set(x,y,T.WALL);wall.push([x,y])}}
     // torres en las esquinas redondeadas
     [[w.x0+w.r[0],w.y0+w.r[0],-1,-1,w.r[0]],[w.x1-w.r[1],w.y0+w.r[1],1,-1,w.r[1]],[w.x1-w.r[2],w.y1-w.r[2],1,1,w.r[2]],[w.x0+w.r[3],w.y1-w.r[3],-1,1,w.r[3]]].forEach(c=>{
       const tx=Math.round(c[0]+c[2]*c[4]*.707),ty=Math.round(c[1]+c[3]*c[4]*.707);
@@ -202,16 +202,34 @@ function buildWalls(L,Z){
     const free=(x,y)=>inside(x,y)&&!L.winfo.has(y*L.w+x)&&GR.has(L.get(x,y));
     for(let y=w.y0+1;y<w.y1;y++)for(let x=w.x0+1;x<w.x1;x++)if(free(x,y)&&L.get(x,y)!==base&&L.get(x,y)!==T.DIRT)L.set(x,y,base);
     const pv=(x,y)=>{if(free(x,y)||(inside(x,y)&&L.get(x,y)===T.DIRT&&!L.winfo.has(y*L.w+x)))L.set(x,y,T.COBBLE)};
-    (w.avenues||[]).forEach(a=>{for(let y=w.y0+1;y<w.y1;y++)for(let x=a[0];x<=a[1];x++)pv(x,y)});
+    (w.avenues||[]).forEach(a=>{for(let y=a[2]||w.y0+1;y<=(a[3]||w.y1-1);y++)for(let x=a[0];x<=a[1];x++)pv(x,y)});
     const rowsY=new Set();L.buildings.forEach(b=>{if(b.tx>=w.x0&&b.tx<=w.x1&&b.ty>=w.y0&&b.ty<=w.y1&&b.id!=='sala'&&b.id!=='templo')rowsY.add(b.ty+b.h)});
     rowsY.forEach(y=>{for(let x=w.x0+1;x<w.x1;x++)pv(x,y)});
     // entradas de mazmorra dentro del muro: el parche de piedra pasa a calle
     for(let y=w.y0;y<=w.y1;y++)for(let x=w.x0;x<=w.x1;x++)if(inside(x,y)&&L.get(x,y)===T.STAIRS)for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const px=x+dx,py=y+dy,t=L.get(px,py);
       if(dx*dx+dy*dy<=11&&(t===T.BRICK||t===T.GRAVEL||t===T.ROCK||t===T.CAVE)&&!L.winfo.has(py*L.w+px)&&!L.buildings.some(b=>px>=b.tx&&px<b.tx+b.w&&py>=b.ty&&py<b.ty+b.h))L.set(px,py,T.COBBLE)}
     // farolas a lo largo de las avenidas
-    (w.avenues||[]).forEach(a=>{for(let y=w.y0+6;y<w.y1-4;y+=9){[a[0]-1,a[1]+1].forEach(x=>{if(inside(x,y)&&!L.winfo.has(y*L.w+x)&&L.get(x,y)!==T.WALL){const lx=(x+.5)*TS,ly=(y+.5)*TS;L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.45)}})}});
+    (w.avenues||[]).forEach(a=>{for(let y=(a[2]||w.y0)+6;y<(a[3]||w.y1)-4;y+=9){[a[0]-1,a[1]+1].forEach(x=>{if(inside(x,y)&&!L.winfo.has(y*L.w+x)&&L.get(x,y)!==T.WALL){const lx=(x+.5)*TS,ly=(y+.5)*TS;L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.45)}})}});
     L.noSpawn=(L.noSpawn||[]).concat([[(w.x0-1)*TS,(w.x1+3)*TS,(w.y0-1)*TS,(w.y1+3)*TS]]);
     L.zones.unshift({n:w.n,x0:w.x0,y0:w.y0,x1:w.x1+1,y1:w.y1+1,pvp:'safe',lv:'Zona segura',ic:'🛡'})});
+}
+/* ---------- plazas: cada ciudad tiene un centro distinto (fuente, hoguera de hielo, estanque del oasis) ---------- */
+const PLAZAS=[
+ {town:'ciudad',x0:73,y0:65,x1:83,y1:73,k:'fountain',cx:78.5,cy:69.5},
+ {town:'escarcha',x0:23,y0:75,x1:33,y1:78,k:'bonfire',cx:28.5,cy:76.6},
+ {town:'khet',x0:145,y0:67,x1:153,y1:74,k:'pond',cx:149.5,cy:70.5}];
+function buildPlazas(L){
+  PLAZAS.forEach(p=>{
+    const ok=(x,y)=>!L.winfo.has(y*L.w+x)&&!L.buildings.some(b=>x>=b.tx&&x<b.tx+b.w&&y>=b.ty&&y<b.ty+b.h)&&L.get(x,y)!==T.WALL;
+    for(let y=p.y0;y<=p.y1;y++)for(let x=p.x0;x<=p.x1;x++){
+      if((x===p.x0||x===p.x1)&&(y===p.y0||y===p.y1))continue;/* esquinas cortadas */
+      if(ok(x,y)&&L.get(x,y)!==T.WATER)L.set(x,y,T.COBBLE)}
+    L.objs.slice().forEach(o=>{if((o.k==='tree'||o.k==='rock'||o.k==='deadtree'||o.k==='bush'||o.k==='crystal'||o.k==='sign')&&o.x>(p.x0-1)*TS&&o.x<(p.x1+2)*TS&&o.y>(p.y0-1)*TS&&o.y<(p.y1+2)*TS)removeObj(L,o)});
+    const x=p.cx*TS,y=p.cy*TS;
+    if(p.k==='fountain'){L.add({k:'fountain',x,y,hw:140,up:150,dn:60});L.light(x,y-40,190,[140,200,255],.3)}
+    else if(p.k==='bonfire'){L.add({k:'fire',t:'bonfire',x,y,hw:40,up:110,dn:10});L.light(x,y-30,260,[255,170,80],.65,1)}
+    else{for(let yy=p.cy-1.5|0;yy<=(p.cy+.5|0);yy++)for(let xx=p.cx-1.5|0;xx<=(p.cx+1.5|0);xx++)L.set(xx,yy,T.WATER);L.light(x,y-20,200,[120,200,255],.3)}
+    [[p.x0+.5,p.y0+.5],[p.x1+.5,p.y0+.5],[p.x0+.5,p.y1+.5],[p.x1+.5,p.y1+.5]].forEach(q=>{L.add({k:'lamp',x:q[0]*TS,y:q[1]*TS,hw:30,up:100});L.light(q[0]*TS,q[1]*TS-74,150,[255,200,110],.5)})});
 }
 function buildLots(L){
   const STY=['casa_a','casa_b','casa_c','casa_d'],rows={};let n=0;
@@ -530,7 +548,7 @@ function genSurface(){
   L.npcs.push({lvl:'sur',k:'dwarf_m',n:'Anciano Ventisca',set:1,sc:1,x:11*TS,y:66*TS,home:[11*TS,66*TS]});
   // ---- oasis de Khet (poblado del desierto) ----
   paint(L,147,67,160,69,T.COBBLE,{seed:64,j:1});
-  placeB(L,'casa_c',146,60,6,6,2,{id:'casa',rent:'k1'});placeB(L,'alquimia',153,59,9,7,3,{npcName:'Nefer · Alquimista'});
+  placeB(L,'casa_c',142,53,6,6,2,{id:'casa',rent:'k1'});placeB(L,'alquimia',153,59,9,7,3,{npcName:'Nefer · Alquimista'});
   L.npcs.push({lvl:'sur',k:'darkelf_m',n:'Khet · Mercader',set:1,sc:1,x:152*TS,y:68.5*TS,home:[152*TS,68.5*TS]});
   [[150,68],[160,68]].forEach(p=>{L.add({k:'lamp',x:p[0]*TS,y:p[1]*TS,hw:30,up:100});L.light(p[0]*TS,p[1]*TS-74,150,[255,200,110],.5)});
   // ---- entradas a mazmorras nuevas ----
@@ -624,7 +642,7 @@ function genSurface(){
     'Montaña del Vigía':[18,28],'Cordillera del Norte':[18,28],'Cordillera Este':[20,30],'Glaciar Eterno':[22,32],'Desierto Dorado':[25,35],'Tierras Quemadas':[30,40],'Cordillera Ígnea':[35,46]};
    L.zones.forEach(z=>{const lv=ZL[z.n];if(!lv)return;const A=(z.x1-z.x0)*(z.y1-z.y0);const PR=L.zones.find(q=>q.n==='Pradera Nevada'),x0=z.n==='Tierras Quemadas'?PR.x1+2:z.x0+1; /* así no invade la Pradera Nevada (zona de novatos) */
      SP(Math.max(3,Math.min(18,Math.round((A*(z.x1-x0)/(z.x1-z.x0))/(lv[1]<=6?60:95)))),x0,z.y0+1,z.x1-1,z.y1-1,lv[0],lv[1])})}
-  buildLots(L);buildHall(L);buildDepots(L);buildSalas(L);buildTemplos(L);buildWalls(L,Z);
+  buildLots(L);buildHall(L);buildDepots(L);buildSalas(L);buildTemplos(L);buildWalls(L,Z);buildPlazas(L);
   L.npcs.push({lvl:'sur',k:'human_f',n:'Ruth · Inmobiliaria',set:1,sc:1,x:28*TS,y:76.5*TS,home:[28*TS,76.5*TS]});
   L.npcs.push({lvl:'sur',k:'human_m',n:'Zaid · Inmobiliario',set:1,sc:1,x:156*TS,y:68.5*TS,home:[156*TS,68.5*TS]});
   L.amb={day:true};
@@ -801,6 +819,7 @@ function genIsla(){
   // ---- bichos (misma lógica que la superficie: el nivel sale de la zona) ----
   const SP=(n,x0,y0,x1,y1,lo,hi)=>L.spawns.push({n,x0:x0*TS,y0:y0*TS,x1:x1*TS,y1:y1*TS,lv:[lo,hi]});
   SP(16,9,19,76,sy-10,22,30);SP(9,26,5,58,16,26,34);
+  buildWalls(L,null,[{town:'puerto',n:'Puerto Esmeralda',x0:dx-13,y0:sy-10,x1:dx+13,y1:sy+1,r:[8,8,2,2],gates:[['n',dx-1,dx+1]]}]);
   L.amb={day:true};
   return L;
 }
