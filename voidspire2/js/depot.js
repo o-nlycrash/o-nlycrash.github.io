@@ -6,7 +6,7 @@
    ========================================================= */
 const DEPOT=(()=>{
 const CAP=1000;
-const TOWN_OF={'Tesorero Aldric':'ciudad','Tesorera Wyn':'escarcha','Tesorero Amun':'khet'};
+const TOWN_OF={'Tesorero Aldric':'ciudad','Tesorera Wyn':'escarcha','Tesorero Amun':'khet','Tesorero Hakim':'ankra'};
 const TN={ciudad:'Ciudad de OnlyCrash',escarcha:'Aldea Escarcha',khet:'Oasis de Khet'};
 let force=null;
 const town=()=>force||(typeof npcUI!=='undefined'&&npcUI&&TOWN_OF[npcUI.n.n])||'ciudad';

@@ -113,10 +113,11 @@ function buildHouse(L,tx,ty,w,h,o){
   return b;
 }
 /* ---------- casas en alquiler de cada ciudad (tx,ty = esquina; w,h con paredes). Las marcadas n:1 se construyen al final de genSurface ---------- */
-const HOUSE_TOWNS={ciudad:{n:'Ciudad de OnlyCrash',mul:1},escarcha:{n:'Aldea Escarcha',mul:.8},khet:{n:'Oasis de Khet',mul:.9}};
+const HOUSE_TOWNS={ciudad:{n:'Ciudad de OnlyCrash',mul:1},escarcha:{n:'Aldea Escarcha',mul:.8},khet:{n:'Oasis de Khet',mul:.9},ankra:{n:'Ankrahmun',mul:1.1}};
 const HOUSE_LOTS=[
  {id:'ha',town:'ciudad',tx:61,ty:51,w:6,h:5},{id:'hb',town:'ciudad',tx:69,ty:50,w:7,h:6},{id:'hc',town:'ciudad',tx:86,ty:50,w:6,h:6},{id:'hd',town:'ciudad',tx:93,ty:51,w:7,h:5},
  {id:'c5',town:'ciudad',tx:60,ty:69,w:5,h:4,n:1},{id:'c6',town:'ciudad',tx:66,ty:69,w:5,h:4,n:1},{id:'c7',town:'ciudad',tx:84,ty:68,w:6,h:5,n:1},{id:'c8',town:'ciudad',tx:92,ty:68,w:8,h:6,n:1},{id:'c9',town:'ciudad',tx:60,ty:77,w:6,h:6,n:1},{id:'c10',town:'ciudad',tx:68,ty:77,w:9,h:7,n:1},
+ {id:'a1',town:'ankra',tx:230,ty:105,w:6,h:5,n:1},{id:'a2',town:'ankra',tx:238,ty:105,w:7,h:6,n:1},{id:'a3',town:'ankra',tx:247,ty:105,w:6,h:5,n:1},{id:'a4',town:'ankra',tx:256,ty:105,w:7,h:5,n:1},{id:'a5',town:'ankra',tx:276,ty:105,w:6,h:5,n:1},{id:'a6',town:'ankra',tx:284,ty:105,w:7,h:6,n:1},{id:'a7',town:'ankra',tx:293,ty:105,w:6,h:5,n:1},{id:'a8',town:'ankra',tx:302,ty:105,w:8,h:6,n:1},{id:'a9',town:'ankra',tx:230,ty:119,w:6,h:5,n:1},{id:'a10',town:'ankra',tx:238,ty:119,w:7,h:6,n:1},{id:'a11',town:'ankra',tx:247,ty:119,w:6,h:5,n:1},{id:'a12',town:'ankra',tx:256,ty:119,w:7,h:5,n:1},{id:'a13',town:'ankra',tx:276,ty:119,w:6,h:5,n:1},{id:'a14',town:'ankra',tx:284,ty:119,w:7,h:6,n:1},{id:'a15',town:'ankra',tx:293,ty:119,w:6,h:5,n:1},{id:'a16',town:'ankra',tx:302,ty:119,w:8,h:6,n:1},
  {id:'e1',town:'escarcha',tx:30,ty:54,w:6,h:5},{id:'e2',town:'escarcha',tx:30,ty:67,w:7,h:6},
  {id:'e3',town:'escarcha',tx:9,ty:79,w:5,h:4,n:1},{id:'e4',town:'escarcha',tx:16,ty:79,w:7,h:5,n:1},{id:'e5',town:'escarcha',tx:34,ty:79,w:5,h:5,n:1},{id:'e6',town:'escarcha',tx:41,ty:79,w:6,h:5,n:1},{id:'e7',town:'escarcha',tx:49,ty:79,w:8,h:6,n:1},{id:'e8',town:'escarcha',tx:11,ty:87,w:6,h:6,n:1},{id:'e9',town:'escarcha',tx:19,ty:87,w:5,h:4,n:1},{id:'e10',town:'escarcha',tx:34,ty:87,w:7,h:6,n:1},
  {id:'k1',town:'khet',tx:142,ty:53,w:6,h:6},
@@ -140,7 +141,7 @@ function buildDepots(L){
     const lx=(d[0]+4.5)*TS,ly=(d[1]+10.2)*TS;L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.5)});
   L.noSpawn=(L.noSpawn||[]).concat([[36,52,50,66],[160,173,52,67]].map(r=>[r[0]*TS,r[1]*TS,r[2]*TS,r[3]*TS]))}
 /* ---------- Templo de cada ciudad: sacerdote que vincula tu alma (aquí revives al morir) ---------- */
-const TEMPLOS=[{town:'ciudad',tx:62,ty:57,w:9,h:6,door:4,npc:'Padre Elián · Templo',k:'human_m'},{town:'escarcha',tx:50,ty:56,w:9,h:6,door:4,npc:'Hermana Selene · Templo',k:'human_f'},{town:'khet',tx:154,ty:67,w:9,h:6,door:4,npc:'Sacerdote Anhur · Templo',k:'human_m'}];
+const TEMPLOS=[{town:'ciudad',tx:62,ty:57,w:9,h:6,door:4,npc:'Padre Elián · Templo',k:'human_m'},{town:'escarcha',tx:50,ty:56,w:9,h:6,door:4,npc:'Hermana Selene · Templo',k:'human_f'},{town:'khet',tx:154,ty:67,w:9,h:6,door:4,npc:'Sacerdote Anhur · Templo',k:'human_m'},{town:'ankra',tx:232,ty:66,w:9,h:6,door:4,npc:'Sacerdote Khepri · Templo',k:'human_m'}];
 const TEMPLE_SPAWN={};TEMPLOS.forEach(s=>{TEMPLE_SPAWN[s.town]={x:(s.tx+s.door+.5)*TS,y:(s.ty+s.h+1.6)*TS}});
 function buildTemplos(L){
   TEMPLOS.forEach(s=>{
@@ -153,7 +154,7 @@ function buildTemplos(L){
     const lx=(dx+2)*TS,ly=(s.ty+s.h+1.9)*TS;L.add({k:'lamp',x:lx,y:ly,hw:30,up:100});L.light(lx,ly-74,150,[255,200,110],.5)});
   L.noSpawn=(L.noSpawn||[]).concat(TEMPLOS.map(s=>[(s.tx-2)*TS,(s.tx+s.w+2)*TS,(s.ty-2)*TS,(s.ty+s.h+4)*TS]))}
 /* ---------- Sala del Depot (una por ciudad): casillas con cofre; pares de casillas con mostrador en medio para intercambiar ---------- */
-const SALAS=[{town:'ciudad',tx:82,ty:57,w:19,h:9,door:10,pairs:4,rows:2},{town:'escarcha',tx:38,ty:65,w:19,h:9,door:10,pairs:4,rows:2},{town:'khet',tx:153,ty:82,w:11,h:6,door:5,pairs:2,rows:1}];
+const SALAS=[{town:'ciudad',tx:82,ty:57,w:19,h:9,door:10,pairs:4,rows:2},{town:'escarcha',tx:38,ty:65,w:19,h:9,door:10,pairs:4,rows:2},{town:'khet',tx:153,ty:82,w:11,h:6,door:5,pairs:2,rows:1},{town:'ankra',tx:274,ty:66,w:19,h:9,door:10,pairs:4,rows:2}];
 /* par p: casilla A = ix 4p, mostrador 4p+1, casilla B = 4p+2; separador 4p+3. Cofres en iy 0, de pie en iy 1 */
 const SALA_AISLE=2;
 function salaCol(s,col){return col*4+(col>=Math.ceil(s.pairs/2)&&s.pairs>2?SALA_AISLE:0)}
@@ -175,8 +176,9 @@ function buildSalas(L){
 const TOWN_WALLS=[
  {town:'ciudad',n:'Ciudad de OnlyCrash',avenues:[[78,81]],x0:59,y0:33,x1:101,y1:91,r:[12,12,12,12],gates:[['w',45,47],['e',45,47],['s',79,81]]},
  {town:'escarcha',n:'Aldea Escarcha',avenues:[[27,29]],x0:7,y0:49,x1:58,y1:98,r:[16,7,16,14],gates:[['e',62,64],['n',32,34],['s',26,28]]},
- {town:'khet',n:'Oasis de Khet',avenues:[[150,152,52,66]],x0:137,y0:51,x1:176,y1:99,r:[9,5,9,9],gates:[['w',60,62],['s',164,166],['n',150,152]]}];
-function sandCity(L){const w=TOWN_WALLS[0];L.buildings.forEach(b=>{if(b.ws&&b.tx>=w.x0&&b.tx<=w.x1&&b.ty>=w.y0&&b.ty<=w.y1){const h=((b.tx*13+b.ty*7)>>>0)%5;b.sand=1;b.wc=[[230,205,146],[220,192,136],[233,211,160],[216,185,124],[226,197,138]][h];b.rc=[[181,104,58],[201,154,74],[58,138,138],[168,83,46],[208,162,76]][(h*3+b.tx)%5];b._rc=null}})}
+ {town:'khet',n:'Oasis de Khet',avenues:[[150,152,52,66]],x0:137,y0:51,x1:176,y1:99,r:[9,5,9,9],gates:[['w',60,62],['s',164,166],['n',150,152]]},
+ {town:'ankra',n:'Ankrahmun',avenues:[[269,271]],x0:225,y0:62,x1:315,y1:142,r:[10,10,10,10],gates:[['w',99,101],['e',99,101],['n',269,271],['s',269,271]]}];
+function sandCity(L,w){w=w||TOWN_WALLS[0];L.buildings.forEach(b=>{if(b.ws&&b.tx>=w.x0&&b.tx<=w.x1&&b.ty>=w.y0&&b.ty<=w.y1){const h=((b.tx*13+b.ty*7)>>>0)%5;b.sand=1;b.wc=[[230,205,146],[220,192,136],[233,211,160],[216,185,124],[226,197,138]][h];b.rc=[[181,104,58],[201,154,74],[58,138,138],[168,83,46],[208,162,76]][(h*3+b.tx)%5];b._rc=null}})}
 function buildWalls(L,Z,cfg){
   (cfg||TOWN_WALLS).forEach(w=>{
     const inside=(x,y)=>{if(x<w.x0||x>w.x1||y<w.y0||y>w.y1)return false;const R=w.r,rr=y<(w.y0+w.y1)/2?(x<(w.x0+w.x1)/2?R[0]:R[1]):(x<(w.x0+w.x1)/2?R[3]:R[2]),right=x>(w.x0+w.x1)/2,top=y<(w.y0+w.y1)/2,cx=!right?(x<w.x0+rr?w.x0+rr:x):(x>w.x1-rr?w.x1-rr:x),cy=top?(y<w.y0+rr?w.y0+rr:y):(y>w.y1-rr?w.y1-rr:y);return (x-cx)*(x-cx)+(y-cy)*(y-cy)<=rr*rr+.5};
@@ -212,7 +214,7 @@ function buildWalls(L,Z,cfg){
     const pv=(x,y)=>{if(free(x,y)||(inside(x,y)&&L.get(x,y)===T.DIRT&&!L.winfo.has(y*L.w+x)))L.set(x,y,T.COBBLE)};
     (w.avenues||[]).forEach(a=>{for(let y=a[2]||w.y0+1;y<=(a[3]||w.y1-1);y++)for(let x=a[0];x<=a[1];x++)pv(x,y)});
     const rowsY=new Set();L.buildings.forEach(b=>{if(b.tx>=w.x0&&b.tx<=w.x1&&b.ty>=w.y0&&b.ty<=w.y1&&b.id!=='sala'&&b.id!=='templo'||b.id==='sala'||b.id==='templo')rowsY.add(b.ty+b.h)});
-    rowsY.forEach(y=>{for(let x=w.x0+1;x<w.x1;x++)pv(x,y)});
+    if(w.town!=='ankra')rowsY.forEach(y=>{for(let x=w.x0+1;x<w.x1;x++)pv(x,y)});
     // entradas de mazmorra dentro del muro: el parche de piedra pasa a calle
     for(let y=w.y0;y<=w.y1;y++)for(let x=w.x0;x<=w.x1;x++)if(inside(x,y)&&L.get(x,y)===T.STAIRS)for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const px=x+dx,py=y+dy,t=L.get(px,py);
       if(dx*dx+dy*dy<=11&&(t===T.BRICK||t===T.GRAVEL||t===T.ROCK||t===T.CAVE)&&!L.winfo.has(py*L.w+px)&&!L.buildings.some(b=>px>=b.tx&&px<b.tx+b.w&&py>=b.ty&&py<b.ty+b.h))L.set(px,py,T.COBBLE)}
@@ -225,7 +227,8 @@ function buildWalls(L,Z,cfg){
 const PLAZAS=[
  {town:'ciudad',x0:76,y0:48,x1:85,y1:56,k:'none',cx:80.5,cy:52},
  {town:'escarcha',x0:23,y0:75,x1:33,y1:78,k:'bonfire',cx:28.5,cy:76.6},
- {town:'khet',x0:145,y0:67,x1:153,y1:74,k:'pond',cx:149.5,cy:70.5}];
+ {town:'khet',x0:145,y0:67,x1:153,y1:74,k:'pond',cx:149.5,cy:70.5},
+ {town:'ankra',x0:262,y0:94,x1:278,y1:104,k:'none',cx:270,cy:99}];
 /* ---------- Terrazas de la ciudad: muros de contención con rampas ---------- */
 const TERRAZAS=[{y:67,ramps:[[65,65],[70,72],[78,81],[91,93]]}];
 function buildTerrazas(L){
@@ -273,6 +276,19 @@ function buildPlazas(L){
     else{for(let yy=p.cy-1.5|0;yy<=(p.cy+.5|0);yy++)for(let xx=p.cx-1.5|0;xx<=(p.cx+1.5|0);xx++)L.set(xx,yy,T.WATER);L.light(x,y-20,200,[120,200,255],.3)}
     [[p.x0+.5,p.y0+.5],[p.x1+.5,p.y0+.5],[p.x0+.5,p.y1+.5],[p.x1+.5,p.y1+.5]].forEach(q=>{L.add({k:'lamp',x:q[0]*TS,y:q[1]*TS,hw:30,up:100});L.light(q[0]*TS,q[1]*TS-74,150,[255,200,110],.5)})});
 }
+function buildAnkraCity(L){
+  placeB(L,'banco',244,66,9,9,4,{door2:1,npcName:'Tesorero Hakim'});
+  placeB(L,'alquimia',256,66,9,7,3);
+  placeB(L,'herreria',296,66,9,8,3);
+  placeB(L,'taberna',296,80,9,9,2);
+  /* calle norte (y76-77) y accesos rectos de cada puerta */
+  const pv=(x,y)=>{if(!L.winfo.has(y*L.w+x)&&L.get(x,y)!==T.WALL&&L.get(x,y)!==T.WATER&&!L.buildings.some(b=>x>=b.tx&&x<b.tx+b.w&&y>=b.ty&&y<b.ty+b.h))L.set(x,y,T.COBBLE)};
+  for(let y=76;y<=77;y++)for(let x=226;x<=314;x++)pv(x,y);
+  L.buildings.forEach(b=>{if(b.tx>=225&&b.tx<=315&&b.ty>=62&&b.ty<=90&&!b.rent&&b.door!==undefined){const y1=b.ty>=78?98:76;for(let y=b.ty+b.h;y<=y1;y++){pv(b.tx+b.door,y);if(b.door2)pv(b.tx+b.door+1,y)}}});
+  L.npcs.push({lvl:'sur',k:'human_f',n:'Nefer · Inmobiliaria',set:1,sc:1,x:266*TS,y:102.5*TS,home:[266*TS,102.5*TS]});
+  /* calle este-oeste principal */
+  for(let y=99;y<=101;y++)for(let x=226;x<=314;x++)if(!L.winfo.has(y*L.w+x)&&L.get(x,y)!==T.WALL&&L.get(x,y)!==T.WATER)L.set(x,y,T.COBBLE);
+  L.noSpawn=(L.noSpawn||[]).concat([[224*TS,317*TS,61*TS,144*TS]])}
 function buildLots(L){
   const STY=['casa_a','casa_b','casa_c','casa_d'],rows={};let n=0;
   HOUSE_LOTS.filter(l=>l.n).forEach(l=>{
@@ -687,7 +703,7 @@ function genSurface(){
     'Montaña del Vigía':[18,28],'Cordillera del Norte':[18,28],'Cordillera Este':[20,30],'Glaciar Eterno':[22,32],'Desierto Dorado':[25,35],'Tierras Quemadas':[30,40],'Cordillera Ígnea':[35,46]};
    L.zones.forEach(z=>{const lv=ZL[z.n];if(!lv)return;const A=(z.x1-z.x0)*(z.y1-z.y0);const PR=L.zones.find(q=>q.n==='Pradera Nevada'),x0=z.n==='Tierras Quemadas'?PR.x1+2:z.x0+1; /* así no invade la Pradera Nevada (zona de novatos) */
      SP(Math.max(3,Math.min(18,Math.round((A*(z.x1-x0)/(z.x1-z.x0))/(lv[1]<=6?60:95)))),x0,z.y0+1,z.x1-1,z.y1-1,lv[0],lv[1])})}
-  buildLots(L);buildHall(L);buildDepots(L);buildSalas(L);buildTemplos(L);buildWalls(L,Z);buildPlazas(L);buildTerrazas(L);buildAnkra(L);
+  buildLots(L);buildHall(L);buildDepots(L);buildSalas(L);buildTemplos(L);buildAnkraCity(L);buildWalls(L,Z);buildPlazas(L);buildTerrazas(L);buildAnkra(L);
   L.npcs.push({lvl:'sur',k:'human_f',n:'Ruth · Inmobiliaria',set:1,sc:1,x:28*TS,y:76.5*TS,home:[28*TS,76.5*TS]});
   L.npcs.push({lvl:'sur',k:'human_m',n:'Zaid · Inmobiliario',set:1,sc:1,x:156*TS,y:68.5*TS,home:[156*TS,68.5*TS]});
   L.amb={day:true};
@@ -883,7 +899,7 @@ function genIsla(){
    ========================================================= */
 function buildWorld(){
   const LV={};
-  LV.sur=genSurface();sandCity(LV.sur);
+  LV.sur=genSurface();sandCity(LV.sur);sandCity(LV.sur,TOWN_WALLS[3]);
   LV.torre2=genTower2();
   LV.esm1=genIsla();
   LV.hie1=genIslaHielo();LV.vol1=genIslaVolcan();LV.pir1=genArchipielago();

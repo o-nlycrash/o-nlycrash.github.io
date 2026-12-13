@@ -56,7 +56,7 @@ const SLOT_ES={head:'casco',chest:'armadura',legs:'piernas',boots:'botas',weapon
 const gearSrc=(slot,t,race)=>{if(t<0)return '';const v=VIS(t);if(slot==='weapon'){const ty=wType(race||hero.race);if(ty!=='sword')return weaponArt(v,ty)}return (v===0&&(slot==='shield'||slot==='amulet'))?'':'img/gear/'+v+'_'+SLOT_ES[slot]+'.png'};
 const imgTag=(src,px,alt)=>'<img src="'+src+'" width="'+px+'" height="'+px+'" alt="'+(alt||'')+'" style="vertical-align:middle;object-fit:contain">';
 const MOB_ART={lobo_nieve:'lobo',rata_gigante:'rata',trasgo:'goblin',arana_bosque:'arana',esqueleto:'esqueleto',golem_hielo:'golem',golem_cristal:'golem',yeti:'troll',troll:'troll',elemental_lava:'elemental',gargola:'demonio',diablillo:'demonio',carcelero:'orco',titan_cristal:'golem',rey_hielo:'troll',rey_lich:'caballero',cultista:'caballero'};
-const NPC_ART={'Mirela · Alquimista':'pociones','Tesorero Aldric':'banquero','Tesorera Wyn':'banquero','Tesorero Amun':'banquero','Brokk · Herrero':'herrero','Garrus · Guardia':'guardia','Gruk · Guardia':'guardia','Lyra · Guardiana':'pociones','Khet · Mercader':'mercader','Maestro Kael · Entrenador':'guardia','Teo · Pescador':'mercader','Brisa · Inmobiliaria':'banquero'};
+const NPC_ART={'Mirela · Alquimista':'pociones','Tesorero Aldric':'banquero','Tesorera Wyn':'banquero','Tesorero Amun':'banquero','Tesorero Hakim':'banquero','Brokk · Herrero':'herrero','Garrus · Guardia':'guardia','Gruk · Guardia':'guardia','Lyra · Guardiana':'pociones','Khet · Mercader':'mercader','Maestro Kael · Entrenador':'guardia','Teo · Pescador':'mercader','Brisa · Inmobiliaria':'banquero'};
 const icH=(id,px)=>{const it=ITEM(id);if(!it)return '';return (MATS[id]||POTS[id])?imgTag('img/'+(MATS[id]?'mats':'pots')+'/'+((POTS[id]&&POTS[id].img)||id)+'.png',px||22,it.n):it.ic};
 const gIc=(id,px)=>{const g=gearOpt(id),src=gearSrc(g.slot,g.o.t);return src?'<span data-pv="'+id+'" style="cursor:pointer" title="Toca para ver cómo se ve en tu personaje">'+imgTag(src,px||26,g.o.n)+'</span> ':''};
 /* vista previa viva: tu personaje con la pieza (hoy solo el arma se dibuja en el cuerpo) */
@@ -275,6 +275,8 @@ const NPC_INFO={
  'Zaid · Inmobiliario':{role:'house',say:'Casas frescas en el Oasis de Khet, a buen precio. Con baúl para tus tesoros.'},
  'Tesorero Aldric':{role:'bank',say:'El oro en mi banco está a salvo: si mueres, solo pierdes el que llevas encima. Y en el depot guardo tus materiales.'},
  'Tesorera Wyn':{role:'bank',say:'Banco y depot de la Aldea Escarcha. Tu oro es el mismo en todas las ciudades; el depot, no.'},
+ 'Tesorero Hakim':{role:'bank',say:'Banco y depot de Ankrahmun. Tu oro está a salvo entre las tumbas.'},
+ 'Nefer · Inmobiliaria':{role:'house',say:'Casas de arena en Ankrahmun, frescas y con baúl.'},
  'Tesorero Amun':{role:'bank',say:'Banco y depot del Oasis. Guarda aquí lo que no quieras perder en el desierto.'},
  'Brokk · Herrero':{role:'smith',say:'Reparo, forjo y vendo. Tu equipo se desgasta con cada golpe; no lo descuides.'},
  'Lirael · Taberna':{role:'quest',say:'¿Una bebida? Primero el trabajo. Los clientes están nerviosos. Y entre nosotros… dicen que un viejo en lo profundo del Bosque Antiguo, al oeste, cría lobos blancos.'},
