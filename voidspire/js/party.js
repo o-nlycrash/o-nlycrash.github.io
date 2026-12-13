@@ -5,7 +5,7 @@
    - Jefes también se reparten; el botín y las misiones cuentan solo para quien mató. */
 const PT=(()=>{
   const MAXM=5,RANGE=1600,FRESH=12000;
-  let pid=null,members=new Map(),unsub=null,loop=null,lastHb=0,lastSeq=0,baseline=false,lastEv=new Map(),lastHh=new Map(),hq=[],hqT=0,panel=null;
+  let pid=null,members=new Map(),unsub=null,loop=null,lastHb=0,lastSeq=0,baseline=false,lastEv=new Map(),lastHh=new Map(),lastHl=new Map(),hq=[],hqT=0,panel=null;
   const rt=()=>window.CLOUD&&CLOUD.rt&&CLOUD.rt.db?CLOUD.rt:null;
   const me=()=>(window.CLOUD&&CLOUD.uid&&CLOUD.uid())||(loop&&loop.uid)||null;
   // ---- transporte: Realtime Database, o BroadcastChannel para pruebas (?ptloop=1) ----
@@ -25,7 +25,7 @@ const PT=(()=>{
   // ---- grupo ----
   const code=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
   const active=()=>!!pid&&members.size>1;
-  function enter(id,isNew){pid=id;members.clear();lastEv.clear();lastHh.clear();hq=[];baseline=false;if(unsub){try{unsub()}catch(e){}unsub=null}
+  function enter(id,isNew){pid=id;members.clear();lastEv.clear();lastHh.clear();lastHl.clear();hq=[];baseline=false;if(unsub){try{unsub()}catch(e){}unsub=null}
     unsub=T.watch(v=>{const now=performance.now(),mm=(v&&v.m)||{};
       for(const k in mm){const d=mm[k];if(!d)continue;let o=members.get(k);if(!o){o={id:k,seen:now,t:0};members.set(k,o)}if(d.t!==o.t){o.t=d.t;o.seen=now}Object.assign(o,{n:d.n,lv:d.lv|0,x:d.x,y:d.y,map:d.map,hp:d.hp,mh:d.mh})}
       for(const k of [...members.keys()])if(!(k in mm))members.delete(k);
@@ -34,11 +34,13 @@ const PT=(()=>{
       for(const k in ev){const e=ev[k];if(!e)continue;const prev=lastEv.get(k);lastEv.set(k,e.seq);if(!baseline||k===me()||prev===undefined&&!baseline)continue;if(e.seq!==prev)onRemoteKill(k,e)}
       const hh=(v&&v.hh)||{};
       for(const k in hh){const e=hh[k];if(!e)continue;const prev=lastHh.get(k);lastHh.set(k,e.seq);if(!baseline||k===me()||e.seq===prev)continue;onRemoteHits(k,e)}
+      const hl=(v&&v.hl)||{};
+      for(const k in hl){const e=hl[k];if(!e)continue;const prev=lastHl.get(k);lastHl.set(k,e.seq);if(!baseline||k===me()||e.seq===prev)continue;onRemoteHeal(k,e)}
       baseline=true;panelRefresh()});
-    hb(true);T.od('m/'+me());T.od('ev/'+me());T.od('hh/'+me());if(isNew)toast('👥 Grupo creado. Código: '+id+' (compártelo)',5000);panelRefresh()}
+    hb(true);T.od('m/'+me());T.od('ev/'+me());T.od('hh/'+me());T.od('hl/'+me());if(isNew)toast('👥 Grupo creado. Código: '+id+' (compártelo)',5000);panelRefresh()}
   function create(){if(!me())return toast('👥 Necesitas conexión para crear un grupo',2500);enter(code(),true)}
   function join(c){c=String(c||'').trim().toUpperCase();if(c.length!==5)return toast('👥 El código tiene 5 letras/números',2200);if(!me())return toast('👥 Necesitas conexión',2200);enter(c,false);toast('👥 Te uniste al grupo '+c,3000)}
-  function leave(quiet){if(pid&&me()){try{T.del('m/'+me());T.del('ev/'+me());T.del('hh/'+me())}catch(e){}}if(unsub){try{unsub()}catch(e){}unsub=null}pid=null;members.clear();lastEv.clear();lastHh.clear();hq=[];baseline=false;if(!quiet)toast('👥 Saliste del grupo',2000);panelRefresh()}
+  function leave(quiet){if(pid&&me()){try{T.del('m/'+me());T.del('ev/'+me());T.del('hh/'+me());T.del('hl/'+me())}catch(e){}}if(unsub){try{unsub()}catch(e){}unsub=null}pid=null;members.clear();lastEv.clear();lastHh.clear();lastHl.clear();hq=[];baseline=false;if(!quiet)toast('👥 Saliste del grupo',2000);panelRefresh()}
   let lastHs=-1;function hb(force){const now=performance.now();if(!pid||!me())return;const hs=Math.round(hero.hp/Math.max(1,hero.mhp)*40);if(!force&&now-lastHb<(hs!==lastHs?700:2000))return;lastHb=now;lastHs=hs;T.set('m/'+me(),{n:String(hero.name||'Jugador').slice(0,14),lv:hero.lv,x:Math.round(hero.x),y:Math.round(hero.y),map:LV.id,t:Date.now(),hp:Math.max(0,Math.round(hero.hp)),mh:Math.round(hero.mhp)})}
   // ---- reparto ----
   const fresh=m=>m.id===me()||performance.now()-m.seen<FRESH;
@@ -62,6 +64,11 @@ const PT=(()=>{
     for(const h of e.l||[]){const w=near(h.m,h.l,h.x,h.y,230);if(!w)continue;w.hp=Math.max(1,w.hp-h.d);w.flash=.12;w.aggro=w.aggro||0;
       floaters.push({x:w.x,y:w.y-60,t:0,txt:'-'+h.d,c:h.c?'#ffb070':'#c8e8ff',big:h.c?1:0,sx:Math.random()*20-10});VFX.burst(w.x,w.y-30,'#c8e8ff',.5)}}
   function onRemoteDeath(e){if(!e.mob||(typeof SHM!=='undefined'&&SHM.active()))return;const w=near(e.mob,e.mlv,e.x,e.y,260);if(w){const i=wild.indexOf(w);if(i>=0){ANIM.die(w);wild.splice(i,1);if(hero.target===w)hero.target=null;const L=w.homeL;if(L&&w.spw)setTimeout(()=>spawnOne(L,w.spw,MOBS[w.mob]),6000)}}}
+  // ---- curas de grupo: las curaciones del Druida también curan a sus compañeros cercanos (80% de su efecto, % de la vida de cada uno) ----
+  const HEAL_RANGE=520,HEAL_K=.8;
+  function healParty(p,hotS){if(!active()||!pid||!me())return;T.set('hl/'+me(),{seq:Date.now(),map:LV.id,x:Math.round(hero.x),y:Math.round(hero.y),p:Math.round(p*1000)/1000,hot:hotS||0})}
+  function onRemoteHeal(k,e){const m=members.get(k);if(!m||e.map!==LV.id||!fresh(m)||hero.hp<=0)return;if(Math.hypot((e.x||m.x)-hero.x,(e.y||m.y)-hero.y)>HEAL_RANGE)return;const p=(+e.p||0)*HEAL_K;if(p<=0)return;
+    if(e.hot>0){hero.hot={p,t:e.hot,left:e.hot};VFX.halo(hero.x,hero.y,'#7dffb0')}else heal(p);toast('💚 '+(m.n||'Druida')+' te cura',1200)}
   // ---- panel ----
   function panelRefresh(){if(!panel||panel.style.display==='none')return;const inP=!!pid;let h='<div style="display:flex;justify-content:space-between;align-items:center"><b>👥 Grupo</b><button class="sb" data-a="x">✕</button></div>';
     if(!inP)h+='<div class="note" style="margin:6px 0">Hasta 5 jugadores comparten la XP de cada monstruo. Todos deben estar cerca y tener al menos 2/3 del nivel del más alto.</div><button class="sb go" data-a="new">Crear grupo</button><div style="margin-top:8px"><input id="ptCode" maxlength="5" placeholder="CÓDIGO" style="width:90px;text-transform:uppercase;padding:5px;border-radius:6px;border:1px solid #888;background:#111;color:#fff"> <button class="sb" data-a="join">Unirme</button></div>';
@@ -93,5 +100,5 @@ const PT=(()=>{
   window.addEventListener('beforeunload',()=>{try{if(pid&&me()){T.del('m/'+me());T.del('ev/'+me())}}catch(e){}});
   {const u=new URLSearchParams(location.search).get('ptloop');if(u)useLoop(u)}
   function inParty(uids){if(!active())return 1;let n=0;uids.forEach(u=>{if(u===me()||(members.has(u)&&fresh(members.get(u))))n++});return Math.max(1,n)}
-  return{inParty,onHit,create,join,leave,onKill,active,useLoop,openPanel,get id(){return pid},members};
+  return{inParty,healParty,onHit,create,join,leave,onKill,active,useLoop,openPanel,get id(){return pid},members};
 })();
