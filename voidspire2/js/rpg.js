@@ -504,6 +504,7 @@ const BAG_SECS=300;
 function bagText(b){const parts=[];if(b.gold)parts.push(gp(b.gold)+' <i class="cn"></i>');const n=Object.values(b.items).reduce((a,c)=>a+c,0);if(n)parts.push(n+' objetos');if(b.gear.length)parts.push(b.gear.length+' piezas de equipo');return parts.join(' · ')}
 /* al morir reapareces en el puerto del mapa donde estabas (si es un mapa nuevo) o en la ciudad */
 function respawnAt(){const m=FERRY.maps.find(x=>LV&&x.lvl===LV.id&&x.lvl!=='sur'),L=m&&LEVELS[m.lvl];if(L&&L.arr.ferry)goTo(m.lvl,L.arr.ferry.x,L.arr.ferry.y);else{const tp=hero.temple&&hero.temple!=='ciudad'&&TEMPLE_SPAWN[hero.temple];if(tp)goTo('sur',tp.x,tp.y);else{const s=LEVELS.sur.start;goTo('sur',s.x,s.y+TS*2)}}}
+const blessPrice=()=>Math.round(100+hero.lv*hero.lv*.8);
 const soulPrice=()=>Math.round(50+hero.lv*hero.lv*1.2);
 function onDeath(){
   hero.deaths=(hero.deaths||0)+1;
@@ -514,9 +515,10 @@ function onDeath(){
     toast('🛡 Te mató otro jugador, pero como eres novato (menos de Nv '+NOVICE_LV+') no perdiste nada: ni mochila, ni oro, ni XP.',6000);respawnAt();saveGame();return}
   const red=hero.skull==='red',bag={lvl:LV.id,x:hero.x,y:hero.y,gold:0,items:{},gear:[],until:hero.clock+BAG_SECS,place:LV.name||LV.id,armed:false};
   bag.gold=Math.floor(hero.gold*(red?1:rnd(.30,.50)));hero.gold-=bag.gold;
-  Object.keys(hero.items).forEach(k=>{if(hero.items[k]>0)bag.items[k]=hero.items[k]});hero.items={};
+  const bl=red?0:(hero.bless|0),keepP=bl*.15;
+  Object.keys(hero.items).forEach(k=>{const n=hero.items[k];if(n>0){let lost=0;for(let q=0;q<n;q++)if(Math.random()>=keepP)lost++;if(lost)bag.items[k]=lost;if(n-lost>0)hero.items[k]=n-lost;else delete hero.items[k]}});
   if(red)ALLSLOTS.forEach(s=>{const o=hero.eq[s],id=s+':'+o;if(o>0&&!STARTER(id)){bag.gear.push(id);hero.own.delete(id);hero.eq[s]=(s==='weapon'||s==='ring')?1:0}});
-  const loss=Math.floor(hero.xp*.10);hero.xp-=loss;
+  const loss=Math.floor(hero.xp*.10*(1-.2*bl));hero.xp-=loss;hero.bless=0;
   ['head','chest','legs','boots','weapon','shield'].forEach(s=>{hero.dur[s]=Math.max(0,hero.dur[s]-5)});
   const has=bag.gold>0||Object.keys(bag.items).length||bag.gear.length;let shd=false;if(has&&typeof SHM!=='undefined')shd=SHM.deathCorpse(bag,hero.name);if(has&&!shd)hero.bags.push(bag);
   recalcStats(false);ui();
@@ -611,7 +613,7 @@ function questMark(npcName){let mark='';QUESTS.forEach(q=>{if(q.g!==npcName)retu
 
 /* ---------- guardar / cargar ---------- */
 let _saveT=0;
-function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,fd:Math.round(hero.food||0),sk:SKS(),voc:VOC(),own:[...hero.own],eq:hero.eq,dur:hero.dur,rf:hero.ref||{},q:hero.q,deaths:hero.deaths,soul:hero.soul,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0,at:LV?{l:LV.id,x:Math.round(hero.x),y:Math.round(hero.y)}:null,mounts:hero.mounts,comps:hero.comps||[],comp:hero.comp||null,compZ:hero.compZ||{},gv:2,imp:hero.imp||null,tr:hero.train||{},hs:hero.house||null,dp:hero.depot||null,tm:hero.temple||null,tq:hero.tradeP||null,fs:hero.fish||null,cos:hero.cos||null,pass:hero.pass||null,fnd:hero.fundador?1:0,bnf:hero.benefactor?1:0,vc:hero.valorCompras||0,bar:hero.bar,tut:hero.tut,mnt:hero.mount||null,ghost:(hero.combatT>0&&T0-hero.lastHit<10&&!window.__exited)?{hp:hero.hp/hero.mhp}:null}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lv:hero.lv,xp:hero.xp,gold:hero.gold,bank:hero.bank,items:hero.items,fd:Math.round(hero.food||0),sk:SKS(),voc:VOC(),own:[...hero.own],eq:hero.eq,dur:hero.dur,rf:hero.ref||{},q:hero.q,deaths:hero.deaths,soul:hero.soul,bless:hero.bless|0,stam:hero.stam,savedAt:Date.now(),fog:fogSave(),clock:hero.clock,skull:hero.skull,skullUntil:hero.skullUntil,unjust:hero.unjust,bags:hero.bags,race:hero.race,g:hero.g,name:hero.name,look:hero.look,linked:hero.linked||0,at:LV?{l:LV.id,x:Math.round(hero.x),y:Math.round(hero.y)}:null,mounts:hero.mounts,comps:hero.comps||[],comp:hero.comp||null,compZ:hero.compZ||{},gv:2,imp:hero.imp||null,tr:hero.train||{},hs:hero.house||null,dp:hero.depot||null,tm:hero.temple||null,tq:hero.tradeP||null,fs:hero.fish||null,cos:hero.cos||null,pass:hero.pass||null,fnd:hero.fundador?1:0,bnf:hero.benefactor?1:0,vc:hero.valorCompras||0,bar:hero.bar,tut:hero.tut,mnt:hero.mount||null,ghost:(hero.combatT>0&&T0-hero.lastHit<10&&!window.__exited)?{hp:hero.hp/hero.mhp}:null}));if(window.CLOUD&&CLOUD.dirty)CLOUD.dirty()}catch(e){}}
 /* migracion v2: el equipo pasa de 4 a 10 sets (viejos: 0 novato, 1 hierro, 2 vacio, 3 dragon -> nuevos 0, 3, 5, 7) */
 function migGear(s){const T={0:0,1:3,2:5,3:7},wr=sl=>sl==='weapon'||sl==='ring';
  const mi=(sl,i)=>{i=+i;if(i<=0)return i;const o=wr(sl)?i-1:i,n=T[o];return n===undefined?i:(wr(sl)?n+1:n)};
@@ -624,7 +626,7 @@ function loadGame(){
   if(/[?&]reset=1/.test(location.search)){try{localStorage.removeItem(SAVE_KEY)}catch(e){}return false}
   try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return false;if(!s.gv)migGear(s);
     hero.lv=Math.max(1,Math.min(MAXLV,s.lv|0||1));hero.xp=+s.xp||0;hero.gold=+s.gold||0;hero.bank=+s.bank||0;hero.items=s.items||{};hero.own=new Set((s.own||[]).concat(['weapon:1','ring:1']));
-    Object.assign(hero.eq,s.eq||{});Object.assign(hero.dur,s.dur||{});hero.q=s.q||{};hero.food=s.fd||0;hero.sk=s.sk||null;hero.voc=s.voc||null;hero.fogStr=s.fog||{};hero.stam=Math.min(STAM_MAX,(s.stam==null?STAM_MAX:s.stam)+Math.max(0,(Date.now()-(s.savedAt||Date.now()))/3.6e6));hero.deaths=s.deaths|0;hero.soul=s.soul|0;hero.clock=+s.clock||0;hero.skull=s.skull||null;hero.skullUntil=+s.skullUntil||0;hero.unjust=s.unjust||[];hero.bags=s.bags||[];
+    Object.assign(hero.eq,s.eq||{});Object.assign(hero.dur,s.dur||{});hero.q=s.q||{};hero.food=s.fd||0;hero.sk=s.sk||null;hero.voc=s.voc||null;hero.fogStr=s.fog||{};hero.stam=Math.min(STAM_MAX,(s.stam==null?STAM_MAX:s.stam)+Math.max(0,(Date.now()-(s.savedAt||Date.now()))/3.6e6));hero.deaths=s.deaths|0;hero.soul=s.soul|0;hero.bless=s.bless|0;hero.clock=+s.clock||0;hero.skull=s.skull||null;hero.skullUntil=+s.skullUntil||0;hero.unjust=s.unjust||[];hero.bags=s.bags||[];
     if(s.race)hero.race=s.race;if(s.g)hero.g=s.g;if(s.name)hero.name=s.name;if(s.look)hero.look=Object.assign(defLook(),s.look);hero.linked=s.linked||0;hero.imp=s.imp||null;hero.ref=(s.rf&&typeof s.rf==='object')?s.rf:{};hero.cos=s.cos||null;hero.train=(s.tr&&typeof s.tr==='object')?s.tr:{};hero.house=(s.hs&&typeof s.hs==='object')?s.hs:null;hero.depot=(s.dp&&typeof s.dp==='object')?s.dp:null;hero.temple=(s.tm&&TEMPLE_SPAWN[s.tm])?s.tm:null;hero.tradeP=(s.tq&&typeof s.tq==='object')?s.tq:null;hero.fish=(s.fs&&typeof s.fs==='object')?s.fs:null;hero.pass=s.pass||null;hero.fundador=s.fnd?1:0;hero.benefactor=s.bnf?1:0;hero.valorCompras=s.vc||0;hero.mounts=Array.isArray(s.mounts)?s.mounts.filter(m=>MOUNTS[m]):[];hero.comps=Array.isArray(s.comps)?s.comps.filter(c=>typeof c==='string'):[];hero.comp=hero.comps.includes(s.comp)?s.comp:null;hero.compZ=(s.compZ&&typeof s.compZ==='object')?s.compZ:{};if(Array.isArray(s.bar))hero.bar=s.bar;else hero._oldSave=1;hero.tut=s.tut!==undefined?s.tut:((s.lv||1)>1||Object.keys(s.q||{}).length?99:0);hero.mount=null;if(s.at&&s.at.l)hero._resume=s.at;if(s.ghost)hero._ghost=s.ghost;recalcStats(true);return true}catch(e){return false}}
 
 /* ---------- dibujo del botín y las bolsas ---------- */
@@ -711,7 +713,7 @@ function questsOf(npcName){
     return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b><span class="sub" style="opacity:.85">'+q.say+'</span><span class="sub">Premio: '+rewardText(q.r)+'</span></span><button class="sb go" data-a="qacc:'+q.id+'">Aceptar</button></div>'}).join('')}
 
 let npcUI=null;
-const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Mercado','Misiones'],quest:['Misiones'],trainer:['Entrenar','Estatuas','Misiones'],fish:['Pescar','Vender pescado'],temple:['Templo'],house:['Casa','Muebles'],ferry:['Viajes'],guild:['Poderes']};
+const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Mercado','Misiones'],quest:['Misiones'],trainer:['Entrenar','Estatuas','Misiones'],fish:['Pescar','Vender pescado'],temple:['Templo'],house:['Casa','Muebles'],ferry:['Viajes'],guild:['Poderes','Bendiciones']};
 function nearestNpc(r){let best=null,bd=r;if(!LV)return null;LV.npcs.forEach(n=>{const d=Math.hypot(n.x-hero.x,n.y-hero.y);if(d<bd){bd=d;best=n}});return best}
 function openNpc(n){
   const info=NPC_INFO[n.n];
@@ -735,6 +737,9 @@ function renderNpc(){
     h+=dest.map(m=>{const p=cur?FERRY.fare(cur,m):FERRY.price(m.lv),ok=hero.lv>=m.lv&&hero.gold>=p;return '<div class="row"><span class="nm">'+m.n+'<span class="sub">'+m.info+' · Nivel mínimo '+m.lv+'</span></span><b>'+gp(p)+' <i class="cn"></i></b><button class="sb go" data-a="ferry:'+m.id+'" '+(ok?'':'disabled')+'>Zarpar</button></div>'}).join('')}
   else if(tb==='Poderes'){const R=RACES.find(x=>x.id===hero.race)||RACES[0],K=kitOf(hero.race),FXN={aoe:'daño en área',shot:'disparo',line:'embestida/línea',heal:'cura',shield:'escudo',buff:'mejora',stun:'aturde',slow:'ralentiza',hot:'cura con el tiempo',dot:'daño con el tiempo',blink:'salto',drain:'roba vida'};
     h+='<div class="note">⚔ Vocación: <b>'+VOCS[VOC()].ic+' '+VOCS[VOC()].n+'</b> ('+R.n+'). '+VOCS[VOC()].d+' Aquí ves los poderes que tendrás y a qué nivel se desbloquean. Los usas en tu barra de habilidades.</div>'+'<h4>Habilidades (suben con el uso)</h4>'+skHTML()+'<h4>Poderes</h4>'+K.map(s=>{const lock=hero.lv<s.lv,fx=[...new Set(s.fx.map(e=>FXN[e.t]||e.t))].join(' + ');return '<div class="row"><span style="font-size:16px">'+s.ic+'</span><span class="nm">'+s.n+'<span class="sub">'+fx+' · maná '+s.mp+' · recarga '+s.cd+' s'+(lock?' · 🔒 Nv '+s.lv:' · ✔ disponible')+'</span></span></div>'}).join('')}
+  else if(tb==='Bendiciones'){const b=hero.bless|0,pr=blessPrice();
+    h+='<div class="note">🙏 Las bendiciones protegen al morir, como en Tibia: cada una reduce la pérdida de XP un 20% y da un 15% de probabilidad de conservar cada objeto de tu mochila (con 5: sin pérdida de XP y 75% de conservar). <b>Se pierden al morir.</b> No cubren al calavera roja. Tienes <b>'+b+'/5</b>.</div>';
+    h+='<div class="row"><span class="nm">🙏 Bendición<span class="sub">'+gp(pr)+' de oro cada una</span></span><button class="sb go" data-a="bless:1"'+(b>=5?' disabled':'')+'>Comprar 1</button><button class="sb" data-a="bless:5"'+(b>=5?' disabled':'')+'>Completar</button></div>'}
   else if(tb==='Templo'){const tw=TEMPLOS.find(x=>x.npc===n.n)||TEMPLOS[0],mine=(hero.temple||'ciudad')===tw.town;
     h+='<div class="note">⛪ Eres residente de: <b>'+HOUSE_TOWNS[hero.temple||'ciudad'].n+'</b>. Al morir despiertas en el templo de tu ciudad (con las mismas pérdidas de siempre). Habla con el sacerdote de otra ciudad para mudarte allí.</div>'+(mine?'<div class="note">Ya eres residente de esta ciudad.</div>':'<div class="row"><span class="nm">Hacerme residente de '+HOUSE_TOWNS[tw.town].n+'<span class="sub">Gratis. Mientras no te mudes, siempre reapareces aquí.</span></span><button class="sb go" data-a="tbind:'+tw.town+'">Ser residente</button></div>')}
   else if(tb==='Casa')h+=houseHTML();
@@ -801,6 +806,7 @@ function npcAction(a){
       if(hero.lv<m.lv)toast('⚓ Necesitas nivel '+m.lv+' para ir a '+m.n,2400);else if(hero.gold<p)toast('⚓ Te faltan monedas para el pasaje ('+gp(p)+')',2400);
       else if(T0-(hero.lastHit||-99)<6)toast('⚓ No puedes zarpar en pleno combate',2200);
       else if(FERRY.go(m.id)){hero.gold-=p;toast('⚓ Pagaste '+gp(p)+' monedas · rumbo a '+m.n,3200);showPanel('#pNpc',false);npcUI=null}}}
+  else if(k==='bless'){const want=Math.min(+p[1],5-(hero.bless|0)),c=want*blessPrice();if(want<=0)toast('Ya tienes las 5 bendiciones',1400);else if(hero.gold<c)toast('Necesitas '+gp(c)+' de oro',1600);else{hero.gold-=c;hero.bless=(hero.bless|0)+want;toast('🙏 Recibiste '+want+' bendición(es). Tienes '+hero.bless+'/5',2200);saveGame()}}
   else if(k==='sellall'){let g=0;Object.keys(MATS).forEach(m=>{const c=itemCount(m);if(c>0){g+=c*itemSell(m);addItem(m,-c)}});hero.gold+=g;toast('Vendiste tus materiales por '+gp(g)+' <i class="cn"></i>',1800)}
   else if(k==='bank'&&!hero.skull){if(p[1]==='dep'){const v=p[2]==='all'?hero.gold:Math.min(hero.gold,+p[2]);hero.gold-=v;hero.bank+=v}else{const v=p[2]==='all'?hero.bank:Math.min(hero.bank,+p[2]);hero.bank-=v;hero.gold+=v}}
   else if(k==='rep'){const rows=p[1]==='all'?['head','chest','legs','boots','weapon','shield']:[p[1]];let tot=0;
