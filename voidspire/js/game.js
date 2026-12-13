@@ -5,7 +5,7 @@
 const cv=$('#c'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,resScale=1;let HQ=true;try{HQ=localStorage.getItem('vs_hq')!=='0'}catch(e){}
 const IS_TOUCH0='ontouchstart' in window||navigator.maxTouchPoints>0;
-const BASE_DPR=Math.min(+(new URLSearchParams(location.search).get('dpr'))||2,window.devicePixelRatio||1); /* tope 2: a 3x el iPhone iba a ~12 fps; con ?dpr=3 se prueba la resolución completa */
+const BASE_DPR=Math.min(+(new URLSearchParams(location.search).get('dpr'))||3,window.devicePixelRatio||1); /* tope 3 (resolución completa del iPhone); ?dpr=2 la baja si algún celular va lento */
 function resize(){DPR=BASE_DPR*resScale;W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px'}
 addEventListener('resize',resize);resize();
 const IS_TOUCH=IS_TOUCH0;if(IS_TOUCH)LMS=.34;
@@ -850,7 +850,7 @@ function render(){
   frameNo++;MESH.reset();chunkBudget=Math.max(chunkBudget,CS<1?(IS_TOUCH?5:9):CS>1?(IS_TOUCH?1:2):(IS_TOUCH?2:4));
   const L=LV,z=cam.z;
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05070b';ctx.fillRect(0,0,W,H);
-  const zz=z*DPR;let ncs=CS;if(csMax>1&&(zz>1.6||(CS>1&&zz>1.3)))ncs=csMax;else if(zz>.86)ncs=1;else if(zz<.66)ncs=.5;if(ncs!==CS){CS=ncs}
+  const zz=z*DPR;let ncs=CS;if(csMax>1&&(zz>1.15||(CS>1&&zz>1.0)))ncs=Math.min(csMax,zz>1.9||(CS>=2&&zz>1.7)?2:1.5);else if(zz>.86)ncs=1;else if(zz<.66)ncs=.5;if(ncs!==CS){CS=ncs}
   const OX=Math.round(DPR*(W/2-cam.x*z+VFX.out.sx)),OY=Math.round(DPR*(H/2-cam.y*z+VFX.out.sy)),SS=DPR*z;ctx.setTransform(SS,0,0,SS,OX,OY);
   const vx0=cam.x-W/2/z,vx1=cam.x+W/2/z,vy0=cam.y-H/2/z,vy1=cam.y+H/2/z;
   envUpdate(L,T0);
@@ -955,7 +955,7 @@ function drawBigMap(){const c=$('#bigmap'),x=c.getContext('2d'),L=LV,m=miniOf(L)
 /* ---------- arranque ---------- */
 let last=performance.now();
 let emaDt=.016,adT=0,goodT=0;
-let csMax=IS_TOUCH?1.5:2,lagT=0,lagE=.016;
+let csMax=2,lagT=0,lagE=.016;
 /* contador de FPS (prueba): fps, peor cuadro del último segundo, resolución del suelo y DPR */
 const FPSB=document.createElement('div');FPSB.style.cssText='position:fixed;right:6px;top:calc(max(8px,env(safe-area-inset-top)) + 42px);z-index:60;pointer-events:none;font:700 11px/1.2 system-ui;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:9px;white-space:nowrap';document.body.appendChild(FPSB);
 const VERB=document.createElement('div');VERB.textContent='v'+String(window.BUILD||'');VERB.style.cssText='position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:60;pointer-events:none;font:600 9px/1 system-ui;color:#fff;opacity:.35;text-shadow:0 0 2px #000';document.body.appendChild(VERB);
