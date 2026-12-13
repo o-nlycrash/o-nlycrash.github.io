@@ -627,7 +627,7 @@ function update(dt){
   cam.x=WPX<hw*2?WPX/2:Math.max(hw,Math.min(WPX-hw,cam.x));cam.y=HPX<hh2*2?HPX/2:Math.max(hh2,Math.min(HPX-hh2,cam.y));
   // zona
   const z=zoneAt(LV,tx,ty);if(z&&z.n!==zoneName){zoneName=z.n;showZone(z)}
-  {const nz=LV.id==='sur'&&z&&NOSNOW.includes(z.n)?0:1;snowK+=(nz-snowK)*Math.min(1,dt*1.2)}
+  {const nz=LV.id==='sur'&&z&&(z.n==='Glaciar del Norte'||z.n==='Aldea Escarcha'||z.n==='Muelle de Aldea Escarcha')?1:0;snowK+=(nz-snowK)*Math.min(1,dt*1.2)}
   // enemigos, npcs
   if(!frozen){if(typeof SHM!=='undefined')SHM.tick(dt);updateEnemies(dt)}
   if(hero.target&&(!wild.includes(hero.target)||hero.target.lvl!==LV.id))hero.target=null;

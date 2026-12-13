@@ -1097,7 +1097,7 @@ function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle=
   L.arr.default=L.start;return L}
 function buildWorld(){
   const LV={};
-  LV.sur=emptySurface();CITY_DEFS.forEach(d=>buildCity(LV.sur,d));buildRoads(LV.sur);CITY_DEFS.forEach(d=>{if(PORT_IDS.includes(d.id)&&!buildPort(LV.sur,d))console.warn('sin puerto',d.id)});/* mundo nuevo: mapa vacio, se construye por partes (empezando por el suelo) */
+  LV.sur=emptySurface();CITY_DEFS.forEach(d=>buildCity(LV.sur,d));buildRoads(LV.sur);CITY_DEFS.forEach(d=>{if(PORT_IDS.includes(d.id)&&!buildPort(LV.sur,d))console.warn('sin puerto',d.id)});[['Selvas del Suroeste',0,395,160,528,'Nv 10+'],['Selvas del Sureste',390,385,505,528,'Nv 10+'],['Glaciar del Norte',100,0,480,138,'Nv 20+'],['Desierto de Darama',482,60,720,528,'Nv 15+'],['Tierras Salvajes',0,0,720,528,'Nv 1+']].forEach(z=>LV.sur.zones.push({n:z[0],x0:z[1],y0:z[2],x1:z[3],y1:z[4],pvp:'open',lv:z[5],ic:'⚔'}));/* mundo nuevo: mapa vacio, se construye por partes (empezando por el suelo) */
   LV.torre2=genTower2();
   LV.esm1=genIsla();
   LV.hie1=genIslaHielo();LV.vol1=genIslaVolcan();LV.pir1=genArchipielago();
