@@ -628,7 +628,7 @@ function update(dt){
       if(sp.type==='pit'){hero.trapCd=1;fallPit(sp)}else if(st===2){hero.trapCd=1.1;hurt(sp.type==='fire'?.17*hero.mhp:.12*hero.mhp,sp.type==='fire'?'🔥 ¡Quemadura!':'⚠ ¡Espinas!')}}}
   // puertas y techos
   LV.doors.forEach(d=>{const dist=Math.hypot((d.tx+.5)*TS-hero.x,(d.ty+.5)*TS-hero.y);let tgt=dist<TS*1.9?1:0;if(tgt&&d.b&&d.b.rent&&hero.y>(d.ty+.5)*TS&&!(typeof CASA!=='undefined'&&CASA.owns(d.b.rent))){tgt=0;if(dist<TS*1.4&&performance.now()>(window.__casaT||0)){window.__casaT=performance.now()+4000;toast('🔒 Casa en alquiler: habla con Brisa en la plaza',2200)}}d.open+=(tgt-d.open)*Math.min(1,dt*7);if(Math.abs(d.open-tgt)<.02)d.open=tgt});
-  LV.buildings.forEach(b=>{if(b.img){const r=bldRect(b),nx0=b.tx*TS-70,nx1=(b.tx+b.w)*TS+70,ny0=b.ty*TS-40,ny1=(b.ty+b.h)*TS+96,near=hero.x>nx0&&hero.x<nx1&&hero.y>ny0&&hero.y<ny1;b.ia+=((near?0:1)-b.ia)*Math.min(1,dt*6);if(b.ia<.01)b.ia=0}
+  LV.buildings.forEach(b=>{if(b.img){const r=bldRect(b),nx0=b.tx*TS,nx1=(b.tx+b.w)*TS,ny0=b.ty*TS,ny1=(b.ty+b.h)*TS,near=hero.x>nx0&&hero.x<nx1&&hero.y>ny0&&hero.y<ny1;b.ia+=((near?0:1)-b.ia)*Math.min(1,dt*6);if(b.ia<.01)b.ia=0}
   const inside=b.ws?(hero.x>b.tx*TS-90&&hero.x<(b.tx+b.w)*TS+90&&hero.y>b.ty*TS-40&&hero.y<(b.ty+b.h)*TS+150):(tx>=b.tx&&tx<b.tx+b.w&&ty>=b.ty&&ty<b.ty+b.h);b.a+=((inside?0:1)-b.a)*Math.min(1,dt*6);b.wa=b.wa===undefined?1:b.wa;b.wa+=((inside?.28:1)-b.wa)*Math.min(1,dt*6)});
   // cámara
   const zf=(H>W)?Math.max(.62,Math.min(1,W/760)):1;{const qz=Math.max(.25/DPR,Math.round(Math.max(IS_TOUCH?.46:0,cam.tz*zf)*DPR*4)/4/DPR);cam.z+=(qz-cam.z)*Math.min(1,dt*7);if(Math.abs(qz-cam.z)<.003)cam.z=qz};
