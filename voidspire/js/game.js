@@ -598,7 +598,9 @@ function update(dt){
     if(!blocked(LV,mx,hero.y,hh))hero.x=mx;else{let okk=false;if(Math.abs(hero.vx)>Math.abs(hero.vy)*.5){for(const d of nud){if(!blocked(LV,mx,hero.y+d,hh)&&!blocked(LV,hero.x,hero.y+d*.5,hh)){hero.x=mx;hero.y+=Math.sign(d)*Math.min(Math.abs(hero.vx)*dt*.9,Math.abs(d));okk=true;break}}}if(!okk){hero.vx=0;if(clickTo&&!path.length)clickTo=null}}
     if(!blocked(LV,hero.x,my,hero.h))hero.y=my;else{let okk=false;if(Math.abs(hero.vy)>Math.abs(hero.vx)*.5){for(const d of nud){if(!blocked(LV,hero.x+d,my,hero.h)&&!blocked(LV,hero.x+d*.5,hero.y,hero.h)){hero.y=my;hero.x+=Math.sign(d)*Math.min(Math.abs(hero.vy)*dt*.9,Math.abs(d));okk=true;break}}}if(!okk){hero.vy=0;if(clickTo&&!path.length)clickTo=null}}
     if(hero.dodgeT<=0&&!(hero.aimT>0&&hero.target&&wild.includes(hero.target))){const ax=Math.abs(hero.vx),ay=Math.abs(hero.vy),horiz=hero.dir==='e'||hero.dir==='w';
-      if(ax+ay>1){if(horiz){if(ay>ax*1.7)hero.dir=hero.vy>0?'s':'n';else hero.dir=hero.vx>0?'e':'w'}else{if(ax>ay*.75)hero.dir=hero.vx>0?'e':'w';else hero.dir=hero.vy>0?'s':'n'}}}
+      if(ax+ay>1){let cd;if(horiz){if(ay>ax*2.2)cd=hero.vy>0?'s':'n';else cd=hero.vx>0?'e':'w'}else{if(ax>ay*.75)cd=hero.vx>0?'e':'w';else cd=hero.vy>0?'s':'n'}
+        /* la cara solo cambia si la nueva direccion se mantiene un instante: evita parpadeos de espaldas/frente al caminar de lado o en diagonal */
+        if(cd===hero.dir){hero._cd=null;hero._ct=0}else if(hero._cd===cd){hero._ct+=dt;if(hero._ct>=.16){hero.dir=cd;hero._cd=null;hero._ct=0}}else{hero._cd=cd;hero._ct=0}}}
     hero.phase+=dt*(spd/190)*6.2}
   else{hero.phase=0;if(spd<18){hero.vx=0;hero.vy=0}}
   skullBlock(px0,py0);hero.h=heightAt(LV,hero.x,hero.y);hero.vh+=(hero.h-hero.vh)*Math.min(1,dt*24);
