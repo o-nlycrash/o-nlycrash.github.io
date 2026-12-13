@@ -166,9 +166,12 @@ function capInside(G,x,y,m){const dx=Math.max(Math.abs(x-G.cx)-(G.hw-G.rr),0),dy
 CITY_DEFS.forEach(d=>{const G=GEOM[d.id],R=mulberry(d.seed),road=capRoadTiles(G),rects=Object.values(G.named).concat(G.towers,G.stalls).map(r=>r.slice());let n=0;
   const hitRoad=(x,y,w,h,m)=>{for(let yy=y-m;yy<y+h+m;yy++)for(let xx=x-m;xx<x+w+m;xx++)if(road.has(yy*1000+xx))return true;return false};
   const hitB=(x,y,w,h,m)=>rects.some(r=>x-m<r[0]+r[2]&&x+w+m>r[0]&&y-m<r[1]+r[3]&&y+h+m>r[1]);
-  const K=d.capital?[6,12,8,18]:[4,8,5,12];for(let tries=0;tries<(d.capital?4000:9000)&&n<(d.capital?16:12);tries++){const w=5+(R()*4|0),h=4+(R()*3|0),x=Math.floor(G.cx-G.hw+K[0]+R()*(G.hw*2-K[1])),y=Math.floor(G.cy-G.hh+K[2]+R()*(G.hh*2-K[3]));
-    if(![[x,y],[x+w,y],[x,y+h+(d.capital?3:2)],[x+w,y+h+(d.capital?3:2)]].every(c=>capInside(G,c[0],c[1],d.capital?3:2)))continue;
-    if(hitRoad(x,y,w,h,1)||hitB(x,y,w,h,d.capital?2:1))continue;
+  const stripHit=(x,y,w,h)=>rects.some(r=>x<r[0]+r[2]&&x+w>r[0]&&y<r[1]+r[3]+2&&y+h>r[1]+r[3]);
+  const ok=(x,y,w,h)=>{const sm=d.capital?3:2;if(![[x,y],[x+w,y],[x,y+h+sm],[x+w,y+h+sm]].every(c=>capInside(G,c[0],c[1],sm)))return false;
+    if(hitRoad(x,y,w,h+1,1)||hitB(x,y,w,h,0)||hitB(x,y+h,w,2,0)||stripHit(x,y,w,h))return false;return true};
+  const K=d.capital?[6,12,8,18]:[4,8,5,12];for(let tries=0;tries<(d.capital?6000:9000)&&n<(d.capital?24:16);tries++){const w=5+(R()*4|0),h=4+(R()*3|0);let x=Math.floor(G.cx-G.hw+K[0]+R()*(G.hw*2-K[1])),y=Math.floor(G.cy-G.hh+K[2]+R()*(G.hh*2-K[3]));
+    if(!ok(x,y,w,h))continue;
+    for(let s2=0;s2<14&&ok(x-1,y,w,h);s2++)x--; /* se pega al vecino de la izquierda: casas en bloques */
     rects.push([x,y,w,h]);HOUSE_LOTS.push({id:d.pre+(++n),town:d.id,tx:x,ty:y,w,h,n:1,gen:1})}});
 function removeObj(L,o){const i=L.objs.indexOf(o);if(i>=0)L.objs.splice(i,1);L.buckets.forEach(a=>{const j=a.indexOf(o);if(j>=0)a.splice(j,1)})}
 function buildHall(L){
