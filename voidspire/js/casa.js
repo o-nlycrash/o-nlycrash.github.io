@@ -42,7 +42,9 @@ const trCost=n=>(n+1)*3;             // horas de entrenamiento por nivel (Kael s
 let RT=[];                           // objetos dibujados en el mundo (no se guardan)
 
 const H=()=>hero.house;
-const active=()=>{const h=hero.house;return !!(h&&h.until>Date.now())};
+const GRACE=typeof HOUSE_GRACE!=='undefined'?HOUSE_GRACE:7*864e5;   // una semana de gracia tras vencer
+const active=()=>{const h=hero.house;return !!(h&&h.until>0&&h.until+GRACE>Date.now())};
+const overdue=()=>{const h=hero.house;return !!(h&&h.until>0&&h.until<=Date.now()&&active())};
 const hid=()=>{const h=hero.house;if(!h)return null;if(!h.id&&h.until>0)h.id='ha';return h.id||null};
 const owns=id=>active()&&hid()===id;
 const surf=()=>(typeof LEVELS!=='undefined'&&LEVELS&&LEVELS.sur)||null;
@@ -124,11 +126,24 @@ function hallHTML(){const h=hs(),ins=inHall();
   if(!ins)o+='<div class="note">Estás fuera del Salón: los botones se activan al entrar.</div>';
   return o}
 
+/* ---------- cobro automático del banco (estilo Tibia) ----------
+   Al vencer, si hay oro en el BANCO se cobran 30 días solos. Si no alcanza, empieza 1 semana de gracia (la casa sigue abierta)
+   y el cobro se reintenta cada pocos segundos: basta con depositar oro. Pasada la semana, la casa se cierra. */
+let warned=0;
+function toggleAuto(){const h=hs();h.auto=h.auto===false;toast(h.auto===false?'Cobro automático del banco: NO':'Cobro automático del banco: SÍ',1600);save()}
+function rentTick(){const h=hero.house;if(!h||!h.id||!(h.until>0))return;const now=Date.now();
+  if(h.until>now){warned=0;return}
+  if(h.until+GRACE<=now)return;
+  const c=price(h.id,30);
+  if(h.auto!==false&&hero.bank>=c){hero.bank-=c;h.until+=30*864e5;warned=0;toast('🏦 Alquiler de '+HOUSES[h.id].n+' cobrado del banco: '+gp(c)+' (30 días)',3800);sync();save();return}
+  if(!warned){warned=1;toast('⚠️ Alquiler vencido. Deposita '+gp(c)+' en el banco'+(h.auto===false?' y paga en la inmobiliaria':'')+'. Te quedan '+Math.ceil((h.until+GRACE-now)/864e5)+' día(s) de gracia.',6000)}}
+setInterval(rentTick,20000);setTimeout(rentTick,4000);
+
 /* ---------- alquiler ---------- */
 function rent(id,d){const H0=HOUSES[id];if(!H0||(d!==7&&d!==30))return;const h=hs();
   if(active()&&hid()!==id){toast('Ya tienes alquilada otra casa. Espera a que venza.',2200);return}
   const c=price(id,d);if(hero.gold<c){toast('No te alcanza el oro',1200);return}
-  const first=!h.id;hero.gold-=c;h.id=id;h.until=Math.max(Date.now(),h.until||0)+d*864e5;
+  const first=!h.id;hero.gold-=c;h.id=id;h.until=((h.until>0&&Date.now()<h.until+GRACE)?h.until:Date.now())+d*864e5;   // si estaba en gracia, el pago cubre esos días
   if(first&&!h.gift){h.gift=1;h.inv.cama_azul=(h.inv.cama_azul||0)+1;h.inv.mesa=(h.inv.mesa||0)+1;h.inv.taburete=(h.inv.taburete||0)+1;toast('🏠 '+H0.n+' alquilada por '+d+' días. Te regalan una cama, una mesa y un taburete.',3600)}
   else toast('🏠 '+H0.n+' alquilada por '+d+' días',2200);
   sync();save()}
@@ -139,9 +154,10 @@ function rentRows(){const h=hs(),on=active(),cur=hid();let o='';
   o+='<h4>'+HOUSE_TOWNS[town].n+' · '+Object.keys(HOUSES).filter(k=>HOUSES[k].town===town).length+' casas</h4>';
   Object.keys(HOUSES).filter(id=>HOUSES[id].town===town).sort((a,b)=>HOUSES[a].cells-HOUSES[b].cells).forEach(id=>{const sz=HOUSES[id].cells;const mine=on&&cur===id;
     const dis=(on&&!mine)?'disabled':'';
-    o+='<div class="row"><span class="nm">🏠 '+HOUSES[id].n+(mine?' <b>(tuya)</b>':'')+'<span class="sub">'+sz+' casillas'+(sz<=12?' · pequeña':sz>=25?' · grande':' · mediana')+(mine?' · quedan '+Math.ceil((h.until-Date.now())/864e5)+' día(s)':'')+'</span></span>'
+    o+='<div class="row"><span class="nm">🏠 '+HOUSES[id].n+(mine?' <b>(tuya)</b>':'')+'<span class="sub">'+sz+' casillas'+(sz<=12?' · pequeña':sz>=25?' · grande':' · mediana')+(mine?(overdue()?' · ⚠️ vencido, gracia: '+Math.ceil((h.until+GRACE-Date.now())/864e5)+' día(s)':' · quedan '+Math.ceil((h.until-Date.now())/864e5)+' día(s)'):'')+'</span></span>'
      +'<button class="sb" data-a="hrent:'+id+':7" '+(dis||hero.gold<price(id,7)?'disabled':'')+'>7 d · '+gp(price(id,7))+'</button>'
      +'<button class="sb go" data-a="hrent:'+id+':30" '+(dis||hero.gold<price(id,30)?'disabled':'')+'>30 d · '+gp(price(id,30))+'</button></div>'});
+  if(h.id)o+='<div class="row"><span class="nm">🏦 Cobro automático del banco (30 días)<span class="sub">'+(h.auto===false?'Desactivado: renueva tú':'Al vencer se cobra solo si hay oro en el banco')+'</span></span><button class="sb" data-a="hauto">'+(h.auto===false?'Activar':'Desactivar')+'</button></div>';
   if(on&&HOUSES[cur]&&HOUSES[cur].town!==town)o+='<div class="note">Tienes alquilada una casa en '+HOUSE_TOWNS[HOUSES[cur].town].n+'.</div>';
   return o}
 function shopHTML(){let o='<div class="note">Muebles y decoraciones para tu casa. Cómpralos aquí y colócalos desde dentro con el botón 🏠 que aparece al entrar a tu casa.</div>';
@@ -185,5 +201,5 @@ function init(){
 }
 /* entrar al juego: espera a que exista el mundo */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-return {hallHTML,inHall,HOUSES,DECOR,price,owns,active,rent,buy,rentRows,shopHTML,sync,claim,place,pick,startTrain,inside,myB};
+return {toggleAuto,rentTick,overdue,hallHTML,inHall,HOUSES,DECOR,price,owns,active,rent,buy,rentRows,shopHTML,sync,claim,place,pick,startTrain,inside,myB};
 })();
