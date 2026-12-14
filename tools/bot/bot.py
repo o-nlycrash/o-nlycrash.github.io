@@ -49,7 +49,8 @@ def job_farm(a):
 DUEL=r"""async({voc,lv,gear,mobs,n,secs})=>{const D=window.__dbg,h=D.hero,out=[];const R=BOT.runner();
  for(const id of mobs){
   const m=MOBS[id];if(!m)continue;
-  h.voc=voc;h.lv=lv;h.xp=0;h.deaths=0;if(gear==='tier'){let T=0;SETS.forEach((st,i)=>{if(st.req<=lv)T=i});const e=h.eq;e.head=e.chest=e.legs=e.boots=T;e.shield=T;e.weapon=T+1;e.ring=T+1;e.amulet=T}
+  h.voc=voc;h.lv=lv;h.xp=0;h.deaths=0;if(gear.startsWith('tier')){let T=0;SETS.forEach((st,i)=>{if(st.req<=lv)T=i});const e=h.eq;e.head=e.chest=e.legs=e.boots=T;e.shield=T;e.weapon=T+1;e.ring=T+1;e.amulet=T}
+  if(gear==='tier+imb'){h.gold=1e8;IMB.apply('arma','vamp',3);IMB.apply('arm','ward',3)}
   D.recalcStats(true);h.cds={};h.grpT={a:0,h:0,s:0};h.hp=h.mhp;h.mp=h.mmp;h.st=100;h.ult=0;h.stun=0;h.inv=0;h.bf={atk:1,def:1,spd:1,t:0};
   // inventario: pociones del nivel
   for(const k of Object.keys(POTS)){if(POTS[k].req<=lv){const have=itemCount(k);if(have<10)addItem(k,10-have)}}
