@@ -30,3 +30,7 @@ python3 voidspire/cine/grabar.py voidspire/cine/ejemplo.json salida.mp4 [--ss 2]
 Eventos de cámara 3D (`tl`): `{"cam3":{"fp":"hero","fov":72,"bob":1.4}}` primera persona · `{"cam3":{"chase":"hero","d":3,"h":1.9,"side":.8}}` hombro · `{"cam3":{"orbit":{"around":"actor"|[tx,ty],"r":3.2,"h":1.5,"from":200,"turns":.35,"dur":3}}}` órbita real · `{"cam3":{"pos":[tx,ty,altura],"look":[tx,ty,altura]|"actor","dur":2}}` travelling.
 Faltan en 3D: árboles y objetos del mapa, gente de la ciudad y efectos de habilidades (solo anillos de luz). Tarda ~1,5 min por cada 9 s a 1080×1920.
 Opciones nuevas: `"npcs":false` oculta a la gente de la ciudad; `"mood"` 0/1/2 día/atardecer/noche.
+
+
+## Personajes 3D (x39)
+En modo 3D los héroes y monstruos son figuras articuladas hechas con código (cabeza, torso, brazos, piernas, arma) con colores tomados del sprite del juego. Caminan, respiran, atacan, reciben golpe y mueren. Para volver a los sprites planos usa `"chars":"sprite"` en el guion.
