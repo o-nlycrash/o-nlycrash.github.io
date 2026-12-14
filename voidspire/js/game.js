@@ -598,7 +598,7 @@ function updateEnemies(dt){
     b.cdE-=dt;
     b.sT=(b.sT||0)-dt;if(b.sT<=0){b.sT=.2+Math.random()*.1;b.see=(d>700)?false:sight(b.x,b.y,tX,tY)}
     if(b.aggro&&!b.see&&!b.pl){b.lost=(b.lost||0)+dt;if(b.lost>3.5){b.aggro=0;b.lost=0}}else b.lost=0;
-    if(!safe&&((d<340&&b.see)||b.aggro)&&tHp>0&&(!b.pl||b.hostile||b.aggro)){b.aggro=d<620?1:0;
+    if(!safe&&((d<((b.mob&&!b.pl&&!b.aggro&&b.lv>hero.lv+12&&hero.lv<18&&!MOBS[b.mob].boss)?170:340)&&b.see)||b.aggro)&&tHp>0&&(!b.pl||b.hostile||b.aggro)){b.aggro=d<620?1:0;
       const M=b.mob?MOBS[b.mob]:null,rg=M&&M.ai==='ranged',want=rg?240:(M?36*M.sc+40:78),spm=M?M.spd:1;
       if(d>want){const sp=(b.hp<b.max*.22?70:105)*spm*sl,nx=b.x+dx/d*sp*dt,ny=b.y+dy/d*sp*dt;if(!blocked(LV,nx,b.y))b.x=nx;if(!blocked(LV,b.x,ny))b.y=ny}
       else if(rg&&d<160){const sp=85*spm,nx=b.x-dx/d*sp*dt,ny=b.y-dy/d*sp*dt;if(!blocked(LV,nx,b.y))b.x=nx;if(!blocked(LV,b.x,ny))b.y=ny}

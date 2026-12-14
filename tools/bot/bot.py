@@ -117,7 +117,7 @@ def show_farm(r):
     print(f"{r['voc']:9} nv {r['lv']:3} oro {r['gold']} muertes {r['deaths']} atascos {r['stuck']} esq {r['dodges']} pesado {r['heavy']} ligero {r['light']} pots {r['pots']} compras {r['bought']} forjado {r['forged']} misiones {r['quests']} · {r['real_s']}s")
     print('    poderes:',{k:v for k,v in sorted(r['casts'].items(),key=lambda x:-x[1])[:6]},'| vida',r['mhp'],'atk',r['atk'],'def',r['def'])
     lt=r['lvTimes'];ks=sorted(map(int,lt));print('    min por nivel:',{k:round(lt[str(k)]/60,1) for k in ks[::max(1,len(ks)//8)]})
-    if r.get('cause'):print('    muertes por:',dict(sorted(r['cause'].items(),key=lambda x:-x[1])[:6]))
+    if r.get('cause'):print('    muertes por:',dict(sorted(r['cause'].items(),key=lambda x:-x[1])[:14]))
     for k in('viol','exc','errs'):
         if r.get(k):print('   ⚠',k,r[k])
 def ensure_server():
