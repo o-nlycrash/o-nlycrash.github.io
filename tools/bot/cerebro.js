@@ -36,7 +36,10 @@ window.BOT=(function(){
   const mgOf=()=>Math.max(3,Math.floor(h.lv*.25))+2;
   const dangerAt=(x,y,r)=>D.wild.some(b=>b.hp>0&&b.mob&&!b.pl&&b.lv>h.lv+mgOf()&&Math.hypot(b.x-x,b.y-y)<r);
   /* ---- zona de caza ---- */
-  function pickGoal(){const sp=(L().spawns||[]).filter(s=>s.lv[0]<=h.lv+3&&s.lv[1]>=h.lv-5);const pool=(sp.length?sp:(L().spawns||[])).slice().sort((a,b)=>Math.hypot((a.x0+a.x1)/2-h.x,(a.y0+a.y1)/2-h.y)-Math.hypot((b.x0+b.x1)/2-h.x,(b.y0+b.y1)/2-h.y)).slice(0,3);if(!pool.length)return null;
+  function pickGoal(){const mgx=mgOf();const sp=(L().spawns||[]).filter(s=>s.lv[0]<=h.lv+3&&s.lv[1]>=h.lv-5);const pool=(sp.length?sp:(L().spawns||[])).slice().sort((a,b)=>Math.hypot((a.x0+a.x1)/2-h.x,(a.y0+a.y1)/2-h.y)-Math.hypot((b.x0+b.x1)/2-h.x,(b.y0+b.y1)/2-h.y)).slice(0,10);if(!pool.length)return null;
+   const hot=(L().spawns||[]).filter(s=>s.lv[0]>h.lv+mgx+6);
+   const safePath=(x,y)=>{let p=null;try{p=findPath(L(),h.x,h.y,x,y)}catch(e){}if(!p)return true;for(let i=0;i<p.length;i+=3){const q=p[i];if(hot.some(s=>q[0]>s.x0-120&&q[0]<s.x1+120&&q[1]>s.y0-120&&q[1]<s.y1+120)||dangerAt(q[0],q[1],350))return false}return true};
+   for(let i=0;i<pool.length;i++){const s=pool[i];for(let k=0;k<4;k++){const x=s.x0+rnd()*(s.x1-s.x0),y=s.y0+rnd()*(s.y1-s.y0);if(!D.blocked(L(),x,y,h.h)&&!dangerAt(x,y,450)){if(safePath(x,y))return[x,y];break}}}
    for(let i=0;i<30;i++){const s=pool[(rnd()*pool.length)|0],x=s.x0+rnd()*(s.x1-s.x0),y=s.y0+rnd()*(s.y1-s.y0);if(!D.blocked(L(),x,y,h.h)&&!dangerAt(x,y,450))return[x,y]}return null}
   function walk(to){if(!to){clickTo=null;path=[];S.lastTo=null;return}if(!S.lastTo||Math.hypot(S.lastTo[0]-to[0],S.lastTo[1]-to[1])>40||S.i%30===0){setWalk(to[0],to[1]);S.lastTo=to}}
   /* ---- combate ---- */
