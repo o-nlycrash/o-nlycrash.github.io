@@ -66,7 +66,7 @@ const relicOf=(slot,idx)=>{const o=EQO(slot)[idx];return o&&o.rk?RELICS.find(r=>
 const relicOk=r=>!r||!r.v||r.v===VOC();
 const RB_TXT={atk:'ataque',def:'defensa',hp:'vida',mp:'maná'};
 const relicTxt=o=>{const r=o&&o.rk?RELICS.find(x=>x.k===o.rk):null;return r?' · ✨ '+Object.keys(r.b).map(k=>'+'+Math.round(r.b[k]*100)+'% '+RB_TXT[k]).join(' ')+(r.v?' · solo '+VOCS[r.v].n:''):''};
-function relicB(eq){const o={atk:0,def:0,hp:0,mp:0};for(const s of EQ_SLOTS){const r=relicOf(s,eq[s]);if(r&&relicOk(r))for(const k in r.b)o[k]+=r.b[k]}const CAP={atk:.20,def:.20,hp:.15,mp:.20};for(const k in o)o[k]=Math.min(CAP[k],o[k]);return o}
+function relicB(eq){const o={atk:0,def:0,hp:0,mp:0};for(const s of EQ_SLOTS){const r=relicOf(s,eq[s]);if(r&&relicOk(r))for(const k in r.b)o[k]+=r.b[k]}const CAP={atk:.15,def:.20,hp:.15,mp:.20};for(const k in o)o[k]=Math.min(CAP[k],o[k]);return o}
 const EQ_OPTS={};
 function EQO(slot){return EQ_OPTS[slot]||(EQ_OPTS[slot]=eqOptions(slot))}
 const ringAtk=t=>Math.round(SETS[t].atk*.12)+1,amuDef=t=>Math.round(SETS[t].def*.12);
