@@ -52,6 +52,13 @@ const RELICS=[
  {k:'abismo_s',slot:'weapon',v:'sorcerer',t:16,n:'Cetro del Eclipse Negro',b:{atk:.14,mp:.08},src:'Misión «Sumo Sacerdote Eclipse»'},
  {k:'abismo_m',slot:'weapon',v:'monk',t:16,n:'Garras del Eclipse Negro',b:{atk:.12,hp:.05,mp:.05},src:'Misión «Sumo Sacerdote Eclipse»'}];
 const RELIC_DROP={guardian_sello:['sello_amu',.15],rey_lich:['lich_head',.12]};
+/* ---- reliquias de jefes del Abismo (Nv 110-300): 1 pieza universal por jefe, 6% al matarlo; tier = el set de su nivel. SOLO AGREGAR AL FINAL. ---- */
+(function(){const REQ=[1,8,15,24,34,45,58,70,85,100,110,125,140,160,180,200,220,240,255,270,285,300],
+ SL=[['head','Yelmo',{def:.05,mp:.06}],['chest','Coraza',{def:.08,hp:.05}],['legs','Grebas',{def:.06,hp:.04}],['boots','Botas',{hp:.05,atk:.03}],['shield','Escudo',{def:.08,hp:.04}],['ring','Anillo',{atk:.08}],['amulet','Amuleto',{hp:.05,mp:.08}]],
+ B=[['abFb',110,'del Rey Ceniciento'],['abGb',120,'de la Madre Raíz'],['abHb',130,'del Faraón de Vidrio'],['abIb',140,'del Kraken Cadavérico'],['abJb',150,'del Señor de la Tormenta'],['abKb',160,'del Gran Reflejo'],['abLb',170,'de la Reina Pantera'],['abMb',180,'del Archidemonio'],['abNb',190,'del Arcángel Roto'],['abOb',200,'del Leviatán Helado'],['abPb',210,'del Herrero del Infierno'],['abQb',220,'de la Flor Primordial'],['abRb',230,'del Sumo Sacerdote'],['abSb',240,'del Devorador de Luz'],['abTb',250,'del Rey Minotauro'],['abUb',260,'del Emperador Estelar'],['abVb',270,'del Rey Carmesí'],['abWb',280,'del Latido del Vacío'],['abXb',290,'del Señor del Tiempo'],['abYb',300,'del Primigenio']];
+ B.forEach((b,i)=>{const s=SL[i%7],t=REQ.reduce((a,r,j)=>r<=b[1]?j:a,0);RELICS.push({k:'ab_'+b[0],slot:s[0],v:null,t,n:s[1]+' '+b[2],b:s[2],src:'Jefe del Abismo Nv '+b[1]+' (6%)'});RELIC_DROP[b[0]]=['ab_'+b[0],.06]});
+ const V=[['k','Hoja'],['p','Arco'],['d','Bastón'],['s','Cetro'],['m','Garras']],BN={k:{atk:.10,hp:.08},p:{atk:.15},d:{atk:.10,mp:.12},s:{atk:.14,mp:.08},m:{atk:.12,hp:.05,mp:.05}},VN={k:'knight',p:'paladin',d:'druid',s:'sorcerer',m:'monk'};
+ [['tormenta',12,'de la Tormenta','Misión «Señor de la Tormenta»'],['primigenio',20,'del Primigenio','Misión «El Primigenio»']].forEach(g=>V.forEach(v=>RELICS.push({k:g[0]+'_'+v[0],slot:'weapon',v:VN[v[0]],t:g[1],n:v[1]+' '+g[2],b:BN[v[0]],src:g[3]})))})();
 const RELIC_SFX={knight:'k',paladin:'p',druid:'d',sorcerer:'s',monk:'m'};
 const relicKey=k=>/_w$/.test(k)?k.slice(0,-1)+RELIC_SFX[VOC()]:k;  /* 'sello_w' -> arma única de tu vocación */
 const relicIdOf=k=>{const r=RELICS.find(x=>x.k===k);return r.slot+':'+(100+RELICS.filter(x=>x.slot===r.slot).indexOf(r))};

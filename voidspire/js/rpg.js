@@ -301,6 +301,7 @@ MOB_DROPS.guardian_sello=[['cristal',.9],['mena_hierro',.6]];
 /* reliquias de ciudad y armas únicas de nivel alto, como premio extra de misiones ya existentes */
 ['ciudad','bosque','pantano','palma','montana','brisa','escarcha','ankra','khet','darashia'].forEach(c=>{const q=QUESTS.find(x=>x.id==='prof_'+c+'3');if(q)(q.r.relic=q.r.relic||[]).push('c_'+c)});
 {const a=QUESTS.find(x=>x.id==='grieta5'),b=QUESTS.find(x=>x.id==='abis12');if(a)(a.r.relic=a.r.relic||[]).push('grieta_w');if(b)(b.r.relic=b.r.relic||[]).push('abismo_w')}
+{const a=QUESTS.find(x=>x.id==='abis4'),b=QUESTS.find(x=>x.id==='abis19');if(a)(a.r.relic=a.r.relic||[]).push('tormenta_w');if(b)(b.r.relic=b.r.relic||[]).push('primigenio_w')}
 /* ---------- misiones de las islas (3 por isla, en cadena; las da el guía del puerto) ---------- */
 (()=>{const I=(id,g,n,lv,pre,o,say,x)=>QUESTS.push({id,g,n,lv,pre,isla:1,o,r:Object.assign({xp:Math.round(.22*xpNeed(lv)/100)*100,gold:Math.round(lv*lv*2.4/50)*50},x||{}),say});
  I('hie1q','Cazadora Ingrid','Lobos del hambre',30,null,[{t:'kill',id:'lobo_artico',n:10}],'Los lobos árticos bajaron de la Taiga Helada (la parte de nieve al norte del puerto) y ya no le temen a nadie. Cázame 10; sus pieles se venden bien.',{items:{hp3:3}});
