@@ -93,7 +93,7 @@ for(const k in sets){const r=document.createElement('div');r.className='row';r.i
   b.onclick=()=>{tint[k].u.set(c);r.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));b.classList.add('on');};r.appendChild(b);});
  ui.appendChild(r);}
 addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();});
-let zoom=1;const zs=d=>zoom=Math.min(1.6,Math.max(.35,zoom*d));
+let zoom=1.9;const zs=d=>zoom=Math.min(3.2,Math.max(.5,zoom*d));
 addEventListener('wheel',e=>zs(e.deltaY>0?1.1:.9),{passive:true});
 let pd=0;addEventListener('touchmove',e=>{if(e.touches.length==2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pd)zs(pd/d);pd=d;}},{passive:true});addEventListener('touchend',()=>pd=0);
 const zb=document.createElement('div');zb.className='row';zb.style.cssText='position:fixed;top:30px;right:8px;flex-direction:column';zb.innerHTML='<button class=sw id=zp style="background:#222;color:#fff;font-size:18px">+</button><button class=sw id=zm style="background:#222;color:#fff;font-size:18px">−</button>';document.body.appendChild(zb);
