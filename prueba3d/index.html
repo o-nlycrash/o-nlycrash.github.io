@@ -93,6 +93,11 @@ for(const k in sets){const r=document.createElement('div');r.className='row';r.i
   b.onclick=()=>{tint[k].u.set(c);r.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));b.classList.add('on');};r.appendChild(b);});
  ui.appendChild(r);}
 addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();});
+let zoom=1;const zs=d=>zoom=Math.min(1.6,Math.max(.35,zoom*d));
+addEventListener('wheel',e=>zs(e.deltaY>0?1.1:.9),{passive:true});
+let pd=0;addEventListener('touchmove',e=>{if(e.touches.length==2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pd)zs(pd/d);pd=d;}},{passive:true});addEventListener('touchend',()=>pd=0);
+const zb=document.createElement('div');zb.className='row';zb.style.cssText='position:fixed;top:30px;right:8px;flex-direction:column';zb.innerHTML='<button class=sw id=zp style="background:#222;color:#fff;font-size:18px">+</button><button class=sw id=zm style="background:#222;color:#fff;font-size:18px">−</button>';document.body.appendChild(zb);
+zp.onclick=e=>{e.stopPropagation();zs(.8)};zm.onclick=e=>{e.stopPropagation();zs(1.25)};
 const clk=new THREE.Clock();const camPos=new THREE.Vector3();
 window.__T={S,get elf(){return elf},cam,tint,setPos:(x,z)=>elf&&elf.position.set(x,0,z)};
 function loop(){
@@ -111,7 +116,7 @@ function loop(){
   sun.position.set(elf.position.x-6,12,elf.position.z+8);sun.target.position.copy(elf.position);
   camPos.set(elf.position.x,0,elf.position.z);
  }
- const asp=innerWidth/innerHeight,dist=asp<1?10:8;
+ const asp=innerWidth/innerHeight,dist=(asp<1?26:19)*zoom;
  cam.position.lerp(new THREE.Vector3(camPos.x,dist*.8,camPos.z+dist*.6),.1);cam.lookAt(camPos.x,.9,camPos.z);
  R.render(S,cam);requestAnimationFrame(loop);
 }
