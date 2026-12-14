@@ -594,6 +594,8 @@ function bagText(b){const parts=[];if(b.gold)parts.push(gp(b.gold)+' <i class="c
 /* al morir reapareces en el puerto del mapa donde estabas (si es un mapa nuevo) o en la ciudad */
 /* ---------- elegir ciudad de residencia al terminar el tutorial (4 ciudades de nivel bajo; luego se puede mudar con cualquier sacerdote) ---------- */
 const CITY_PICK=[['ciudad','🏰','Pasto y colinas · empiezas aquí'],['bosque','🌲','Bosque antiguo · elfos y lobos'],['pantano','🐸','Pantano y puerto · ranas y ahogados'],['palma','🌴','Isla tropical · piratas y cangrejos']];
+const portalCost=(a,b)=>Math.round((80+Math.hypot(a.x-b.x,a.y-b.y)/TS*2.5)*(1+Math.min(hero.lv,100)/40)/10)*10;
+const portalSeen=d=>{try{return !!LV&&LV.id==='sur'&&(DEV||fogSeen(LV,(d.x/TS)|0,(d.y/TS)|0))}catch(e){return false}};
 function cityPick(){const el=$('#pNpc');if(!el||typeof TEMPLE_SPAWN==='undefined')return;npcUI={city:1,n:{n:'_',x:0,y:0},tab:''};
   el.innerHTML='<h3>🗺 ¿Dónde quieres vivir? <span class="x" data-a="close">×</span></h3><div class="note">Elige tu <b>ciudad de residencia</b>: ahí despertarás cada vez que mueras. Puedes mudarte cuando quieras hablando con el sacerdote de cualquier ciudad.</div>'+
   CITY_PICK.map(c=>{const d=CITY_DEFS.find(x=>x.id===c[0]),R=REGIONES['w_'+c[0]];return '<div class="row"><span class="nm">'+c[1]+' '+d.name+'<span class="sub">'+c[2]+(R?' · zona Nv '+R.lv[0]+'–'+R.lv[1]:'')+'</span></span><button class="sb go" data-a="cpick:'+c[0]+'">'+(c[0]==='ciudad'?'Quedarme':'Ir allí')+'</button></div>'}).join('');
@@ -605,7 +607,7 @@ const PREY_H=2*3600,PREY_TYPES={xp:['+XP','⭐',[.25,.4]],dmg:['+Daño','⚔',[.
 const PREY_MOBS=()=>Object.keys(MOBS).filter(id=>{const m=MOBS[id];return m&&!m.boss&&!m.pl&&!m.noq&&m.biomes&&m.biomes.length&&m.lv[0]<=hero.lv+8&&m.lv[1]>=Math.max(1,hero.lv-12)});
 const preyPrice=()=>Math.round(300+hero.lv*80);
 const preyOf=id=>{const t=(hero.clock||0);return (hero.prey||[]).find(p=>p&&p.mob===id&&p.until>t)};
-const preyK=(id,type)=>{const p=preyOf(id);return p&&p.type===type?p.b:0};
+const preyK=(id,type)=>{const p=preyOf(id);return (p&&p.type===type?p.b:0)+(typeof TAREAS!=='undefined'?TAREAS.kBonus(id,type):0)};
 function bestK(id){const k=(hero.kc||{})[id]|0;return k>=250?.15:k>=100?.1:k>=25?.05:0}
 const dayIdx=()=>Math.floor(Date.now()/864e5);
 function bossDay(){const ids=Object.keys(MOBS).filter(id=>MOBS[id].boss&&!MOBS[id].pl);if(!ids.length)return null;return ids[(dayIdx()*7+3)%ids.length]}
@@ -823,7 +825,7 @@ function questsOf(npcName){
     return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b><span class="sub" style="opacity:.85">'+q.say+'</span><span class="sub">Premio: '+rewardText(q.r)+'</span></span><button class="sb go" data-a="qacc:'+q.id+'">Aceptar</button></div>'}).join('')}
 
 let npcUI=null;
-const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Mercado','Misiones'],quest:['Misiones'],trainer:['Entrenar','Estatuas','Misiones'],fish:['Pescar','Vender pescado'],temple:['Templo','Amuleto'],house:['Casa','Muebles'],ferry:['Viajes'],guild:['Poderes','Prey','Bestiario']};
+const NPC_TABS={shop:['Comprar','Vender','Misiones'],smith:['Reparar','Afinar','Forjar','Comprar','Vender','Misiones'],bank:['Banco','Mercado','Misiones'],quest:['Misiones'],trainer:['Entrenar','Estatuas','Misiones'],fish:['Pescar','Vender pescado'],temple:['Templo','Portales','Amuleto'],house:['Casa','Muebles'],ferry:['Viajes'],guild:['Poderes','Prey','Bestiario']};
 function nearestNpc(r){let best=null,bd=r;if(!LV)return null;LV.npcs.forEach(n=>{if(n.amb)return;const d=Math.hypot(n.x-hero.x,n.y-hero.y);if(d<bd){bd=d;best=n}});return best}
 function openNpc(n){
   const info=NPC_INFO[n.n];
@@ -840,6 +842,10 @@ function renderNpc(){
   else if(tb==='Historia')h+=loreHTML(n.n);
   else if(tb==='Comprar'&&info.role==='shop'){
     h+=Object.keys(POTS).map(k=>{const P=POTS[k],lock=hero.lv<P.req;return '<div class="row"><span style="font-size:16px">'+P.ic+'</span><span class="nm">'+P.n+'<span class="sub">Restaura '+P.v+(P.k==='hp'?' de vida':' de maná')+(lock?' · 🔒 Nv '+P.req:'')+' · tienes '+itemCount(k)+'</span></span><b>'+gp(P.p)+' <i class="cn"></i></b><button class="sb" data-a="buy:'+k+':1" '+(lock||hero.gold<P.p?'disabled':'')+'>×1</button><button class="sb" data-a="buy:'+k+':5" '+(lock||hero.gold<P.p*5?'disabled':'')+'>×5</button></div>'}).join('')+FOODS.map(f=>'<div class="row"><span style="font-size:16px">'+f.ic+'</span><span class="nm">'+f.n+'<span class="sub">Comer: regeneras vida y maná más rápido durante '+Math.round(f.t/60*10)/10+' min</span></span><b>'+gp(f.p)+' <i class="cn"></i></b><button class="sb" data-a="eat:'+f.id+'" '+(hero.gold<f.p||(hero.food||0)>=FOOD_MAX?'disabled':'')+'>Comer</button></div>').join('')}
+  else if(tb==='Portales'){const tw=TEMPLOS.find(x=>x.npc===n.n)||TEMPLOS[0],here=TEMPLE_SPAWN[tw.town];
+    h+='<div class="note">🌀 Portales del Vacío: cada templo tiene uno. Solo llevan a templos de ciudades que ya descubriste (camina hasta ellas una vez). El precio sube con la distancia y tu nivel. No se usan en combate ni con calavera.</div>';
+    h+=TEMPLOS.filter(x=>x.town!==tw.town&&TEMPLE_SPAWN[x.town]).map(x=>{const d=TEMPLE_SPAWN[x.town],c=portalCost(here,d),seen=portalSeen(d),ok=seen&&hero.gold>=c&&!hero.skull&&T0-(hero.lastHit||-99)>=6;
+      return '<div class="row"><span class="nm">🌀 '+HOUSE_TOWNS[x.town].n+'<span class="sub">'+(seen?gp(c)+' <i class="cn"></i>':'🌫️ Aún no la has descubierto')+'</span></span><button class="sb'+(ok?' go':'')+'" data-a="ptp:'+x.town+':'+tw.town+'" '+(ok?'':'disabled')+'>Viajar</button></div>'}).join('')}
   else if(tb==='Amuleto'){h+='<div class="note">🪬 El sacerdote vende el Amuleto del Alma: si mueres con él puesto no pierdes nada.</div>'+'<div class="row"><span style="width:28px;text-align:center">'+imgTag('img/mats/amuleto_alma.png',26,'')+'</span><span class="nm">Amuleto del Alma<span class="sub">Al morir no pierdes XP, oro, mochila ni equipo. Se consume. Sin efecto con calavera roja · tienes '+hero.soul+' (máx. 3)</span></span><b>'+gp(soulPrice())+' <i class="cn"></i></b><button class="sb" data-a="buyal" '+(hero.gold<soulPrice()||hero.soul>=3?'disabled':'')+'>Comprar</button></div>'}
   else if(tb==='Vender'){
     const ks=Object.keys(MATS).filter(k=>itemCount(k)>0),tot=ks.reduce((a,k)=>a+itemCount(k)*itemSell(k),0);
@@ -907,6 +913,9 @@ function npcAction(a){
   else if(k==='dbuy')CASA.buy(p[1]);
   else if(k==='hstat')CASA.startTrain(p[1],'s');
   else if(k==='cpick'){const id=p[1],tp=TEMPLE_SPAWN[id];if(!CITY_PICK.some(c=>c[0]===id))return;hero.temple=id;showPanel('#pNpc',false);if(id!=='ciudad'&&tp)goTo('sur',tp.x,tp.y);toast('⛪ Ahora vives en '+HOUSE_TOWNS[id].n+'. Si mueres, despertarás en su templo.',4200);try{saveGame()}catch(e){}}
+  else if(k==='ptp'){const dst=TEMPLE_SPAWN[p[1]],src=TEMPLE_SPAWN[p[2]];if(!dst||!src||!LV||LV.id!=='sur')return;const c=portalCost(src,dst);
+    if(!portalSeen(dst))toast('🌫️ Aún no has descubierto esa ciudad',2000);else if(hero.skull)toast('☠ No puedes usar portales con calavera',2000);else if(T0-(hero.lastHit||-99)<6)toast('🌀 No puedes usar el portal en pleno combate',2200);else if(hero.gold<c)toast('🌀 Te faltan monedas ('+gp(c)+')',2200);
+    else{hero.gold-=c;hero.x=dst.x;hero.y=dst.y+TS;hero.target=null;toast('🌀 El portal te llevó a '+HOUSE_TOWNS[p[1]].n,3000);showPanel('#pNpc',false);npcUI=null;try{saveGame()}catch(e){}}}
   else if(k==='tbind'){if(TEMPLE_SPAWN[p[1]]){hero.temple=p[1];toast('⛪ Ahora eres residente de '+HOUSE_TOWNS[p[1]].n,2200);try{saveGame()}catch(e){}}}
   else if(k==='ddep')DEPOT.dep(p[1],p[2]);
   else if(k==='dwd')DEPOT.wd(p[1],p[2]);
