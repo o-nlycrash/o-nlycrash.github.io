@@ -117,7 +117,7 @@ function loop(){
   camPos.set(elf.position.x,0,elf.position.z);
  }
  const asp=innerWidth/innerHeight,dist=(asp<1?26:19)*zoom;
- cam.position.lerp(new THREE.Vector3(camPos.x,dist*.8,camPos.z+dist*.6),.1);cam.lookAt(camPos.x,.9,camPos.z);
+ S.fog.near=dist*1.5;S.fog.far=dist*3.2;cam.position.lerp(new THREE.Vector3(camPos.x,dist*.8,camPos.z+dist*.6),.1);cam.lookAt(camPos.x,.9,camPos.z);
  R.render(S,cam);requestAnimationFrame(loop);
 }
 loop();
