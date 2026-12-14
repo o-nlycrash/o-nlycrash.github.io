@@ -283,7 +283,7 @@ const PLAZAS=[
  {town:'khet',x0:145,y0:67,x1:153,y1:74,k:'pond',cx:149.5,cy:70.5},
  {town:'ankra',x0:262,y0:94,x1:278,y1:104,k:'none',cx:270,cy:99}];
 CITY_DEFS.forEach(d=>{const G=GEOM[d.id],n=G.named;[[TOWN_WALLS,0],[TEMPLOS,0],[SALAS,0]].forEach(q=>{for(let i=q[0].length-1;i>=0;i--)if(q[0][i].town===d.id)q[0].splice(i,1)});for(let i=HOUSE_LOTS.length-1;i>=0;i--)if(HOUSE_LOTS[i].town===d.id&&!HOUSE_LOTS[i].gen)HOUSE_LOTS.splice(i,1);TOWN_WALLS.push(G.wall);
-  TEMPLOS.push({town:d.id,tx:n.templo[0],ty:n.templo[1],w:9,h:6,door:4,npc:d.temple.n,k:d.temple.k});TEMPLE_SPAWN[d.id]={x:(n.templo[0]+4+.5)*TS,y:(n.templo[1]+6+1.6)*TS};
+  TEMPLOS.push({town:d.id,tx:n.templo[0],ty:n.templo[1],w:9,h:6,door:4,npc:d.temple.n,k:d.temple.k});TEMPLE_SPAWN[d.id]={x:(n.templo[0]+1+4.6)*TS,y:(n.templo[1]+1+2.8)*TS};
   SALAS.push({town:d.id,tx:n.sala[0],ty:n.sala[1],w:19,h:9,door:10,pairs:4,rows:2});HOUSE_TOWNS[d.id]={n:d.name,mul:d.mul}});
 /* ---------- Terrazas de la ciudad: muros de contención con rampas ---------- */
 const TERRAZAS=[{y:67,ramps:[[65,65],[70,72],[78,81],[91,93]]}];
