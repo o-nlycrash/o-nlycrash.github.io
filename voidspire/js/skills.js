@@ -197,11 +197,16 @@ monk:[
  mkQ('abis4','Chi de tormenta','⚡',140,195,120,{t:'buff',atk:1.4,spd:1.3,s:10,c:'#bfe0ff'},{t:'heal',p:.25}),
  mkQ('abis12','Ráfaga del eclipse','🥊',220,109,160,{t:'line',len:260,w:70,m:3.13,kb:160,dash:1,c:'#8a5cff'}),
  mkQ('abis19','Dragón primigenio','🐲',290,140,200,{t:'aoe',r:280,m:4.08,kb:480,c:'#ffe066'},{t:'stun',r:280,s:1.4,c:'#ffe066'})]};
+/* hechizos de utilidad (para todas las vocaciones): se aprenden con misiones del Camino del novato */
+const USK=[
+ mkQ('hz_prisa','Carrera','💨',3,30,25,{t:'haste',m:1.7,s:15,c:'#bff0e8'}),
+ mkQ('hz_luz','Luz','💡',4,20,20,{t:'light',s:90,c:'#fff3b0'})];
 const skOk=s=>!s.q||(typeof hero!=='undefined'&&hero.q&&hero.q[s.q]&&hero.q[s.q].s==='d');   /* ¿ya aprendiste este poder de misión? */
-function kitOf(race){const mine=typeof hero!=='undefined'&&race===hero.race;const k=(mine?VOC_KITS[VOC()]:(RACE_KITS[race]||RACE_KITS.human)).map((x,i)=>Object.assign({},x,{lv:SKILL_LV[i]}));if(mine)(QSK[VOC()]||[]).forEach(x=>k.push(Object.assign({},x)));return k.sort((a,b)=>a.lv-b.lv)}
+function kitOf(race){const mine=typeof hero!=='undefined'&&race===hero.race;const k=(mine?VOC_KITS[VOC()]:(RACE_KITS[race]||RACE_KITS.human)).map((x,i)=>Object.assign({},x,{lv:SKILL_LV[i]}));if(mine)(QSK[VOC()]||[]).concat(USK).forEach(x=>k.push(Object.assign({},x)));return k.sort((a,b)=>a.lv-b.lv)}
 function fxDesc(f){const x=[];f.forEach(e=>{
   if(e.t==='aoe')x.push('Daño en área ×'+e.m);else if(e.t==='line')x.push('Embiste en línea ×'+e.m);else if(e.t==='shot')x.push((e.pierce?'Disparo que atraviesa ':'Disparo ')+'×'+e.m);
   else if(e.t==='heal')x.push('Cura '+Math.round(e.p*100)+'% de vida');else if(e.t==='hot')x.push('Cura '+Math.round(e.p*100)+'% durante '+e.s+' s');
+  else if(e.t==='haste')x.push('Velocidad +'+Math.round((e.m-1)*100)+'% ('+e.s+' s)');else if(e.t==='light')x.push('Luz a tu alrededor ('+e.s+' s)');
   else if(e.t==='buff'){const b=[];if(e.atk)b.push('daño +'+Math.round((e.atk-1)*100)+'%');if(e.def)b.push('defensa +'+Math.round((e.def-1)*100)+'%');if(e.spd)b.push('velocidad +'+Math.round((e.spd-1)*100)+'%');x.push(b.join(', ')+' ('+e.s+' s)')}
   else if(e.t==='shield')x.push('Escudo de '+Math.round(e.abs*100)+'% de tu vida ('+e.s+' s)');else if(e.t==='dot')x.push('Daño continuo '+e.s+' s');else if(e.t==='slow')x.push('Ralentiza '+e.s+' s');
   else if(e.t==='stun')x.push('Aturde '+e.s+' s');else if(e.t==='drain')x.push('Roba vida ×'+e.m+' ('+Math.round(e.pct*100)+'%)');else if(e.t==='blink')x.push('Salto de '+e.d+' px');else if(e.t==='net')x.push('Lanza la red para atrapar bichos')});

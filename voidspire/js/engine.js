@@ -542,7 +542,7 @@ function renderLighting(ctx,L,cam,W,H,DPR,hero,T0){
   L.lights.forEach(l=>{if(l.x>vx0&&l.x<vx1&&l.y>vy0&&l.y<vy1)lights.push(l)});
   lights.forEach(l=>{const fl=l.fl?(.88+.12*Math.sin(T0*9+l.x)):1,r=l.r*z*fl,sp=lightSprite(l.c);lmc.globalAlpha=Math.min(1,l.a*1.7*(ENV.d>.5?1:.7));lmc.drawImage(sp,l.x*z+ox-r,l.y*z+oy-r,r*2,r*2)});
   // luz del héroe
-  const hc=(L.amb&&L.amb.hero)||[255,220,160],hr=((L.amb&&L.amb.under)?300:(ENV.d>.5?210:140))*z;
+  const hc=(L.amb&&L.amb.hero)||[255,220,160],hr=((L.amb&&L.amb.under)?300:(ENV.d>.5?210:140))*z*(hero.lightT>0?1.9:1);
   lmc.globalAlpha=(L.amb&&L.amb.under)?.9:.7;lmc.drawImage(lightSprite(hc),hx-hr,hy-hr,hr*2,hr*2);
   const aur=SETS[hero.set].aura;if(aur){lmc.globalAlpha=.4;const rr=140*z;lmc.drawImage(lightSprite(aur.length===7?[parseInt(aur.slice(1,3),16),parseInt(aur.slice(3,5),16),parseInt(aur.slice(5,7),16)]:[200,200,255]),hx-rr,hy-rr,rr*2,rr*2)}
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='multiply';ctx.imageSmoothingEnabled=true;ctx.drawImage(LM,0,0,W*DPR,H*DPR);
