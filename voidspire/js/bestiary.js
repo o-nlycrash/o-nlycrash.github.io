@@ -100,6 +100,7 @@ const MOBS={
  capitan_espectral:{n:'Capitán espectral',biomes:['calavera'],lv:[38,46],hp:3,spd:.7,dmg:1.6,ai:'brute',sc:1.35,rad:88,xp:5,noq:1,prov:{b:'undead_m',t:[120,200,190],a:.7,sc:1.3}},
  /* ---- jefes de las islas ---- */
  reina_ventisca:{n:'Reina de la Ventisca',boss:'hid2',lv:[42,42],hp:15.5,spd:.85,dmg:1.4,ai:'brute',sc:2,rad:130,cd:1.8,xp:240,prov:{b:'elf_f',t:[170,225,255],a:.75,sc:1.9}},
+ guardian_sello:{n:'Guardián del Décimo Sello',boss:'sel2',lv:[44,44],hp:20,spd:.8,dmg:1.6,ai:'brute',sc:2.1,rad:135,cd:1.8,xp:320,prov:{b:'undead_m',t:[120,170,255],a:.85,sc:2.05}},
  coloso_lava:{n:'Coloso de Lava',boss:'vod2',lv:[48,48],hp:18,spd:.75,dmg:1.5,ai:'brute',sc:2.1,rad:135,cd:1.8,xp:280,prov:{b:'demon_m',t:[255,110,30],a:.9,sc:2.05}},
  barbaverde:{n:'Barbaverde el Condenado',boss:'pid2',lv:[46,46],hp:16.5,spd:.9,dmg:1.45,ai:'brute',sc:1.95,rad:125,cd:1.8,xp:260,prov:{b:'undead_m',t:[90,200,160],a:.75,sc:1.9}},
  /* ---- jefes mundiales de grupo (wb:1): vagan por la isla, reaparecen a los 10 min; pensados para 3-5 jugadores ---- */
@@ -176,7 +177,7 @@ const ABISMO=[
 
 const BOSS_OF={};Object.values(MOBS).forEach(m=>{if(m.boss)BOSS_OF[m.boss]=m.id});
 const ZONE_BIOME={'Pradera Nevada':'meadow','Lago del Pescador':'lake','Bosque Helado':'frost','Bosque Antiguo':'forest','Pantano Podrido':'swamp','Marismas Podridas':'swamp','Costa Rota':'coast','Glaciar Eterno':'ice','Cordillera del Norte':'mount','Cordillera Este':'mount','Montaña del Vigía':'mount','Mina de Cristal (entrada)':'mount','Desierto Dorado':'desert','Cordillera Ígnea':'fire','Tierras Quemadas':'fire','Selva Esmeralda':'selva','Ruinas del Norte':'ruinas_isla','Taiga Helada':'taiga_hielo','Glaciar Cristalino':'glaciar','Laderas de Ceniza':'ceniza','Cráter del Volcán':'crater','Islotes Piratas':'archi','Isla Calavera':'calavera'};
-const DUNGEON_BIOME={nid:'nest',hid:'glaciar',vod:'crater',pid:'calavera',tem:'temple',mor:'fort',clo:'sewer',min:'mine',gru:'frostcave',tum:'tomb',nau:'wreck',cri:'crypt',for:'forge',grA:'riftA',grB:'riftB',grC:'riftC',grD:'riftD',grE:'riftE'};
+const DUNGEON_BIOME={sel:'crypt',nid:'nest',hid:'glaciar',vod:'crater',pid:'calavera',tem:'temple',mor:'fort',clo:'sewer',min:'mine',gru:'frostcave',tum:'tomb',nau:'wreck',cri:'crypt',for:'forge',grA:'riftA',grB:'riftB',grC:'riftC',grD:'riftD',grE:'riftE'};
 'FGHIJKLMNOPQRSTUVWXY'.split('').forEach(L=>{DUNGEON_BIOME['gr'+L]='rift'+L});
 function biomeOf(L,spw){
   if(spw.bi)return spw.bi;

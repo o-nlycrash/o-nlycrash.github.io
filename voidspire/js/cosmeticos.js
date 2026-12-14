@@ -34,6 +34,9 @@ const COS=(function(){
     nm_benef:{k:'name',n:'Nombre de Benefactor',c:'#ff8fc8',usd:null},
     nm_invierno:{k:'name',n:'Nombre de Invierno',c:'#cfeeff',usd:null},
     nm_heroe:{k:'name',n:'Nombre de Héroe (historia)',c:'#ffd24a',usd:null},
+    aura_sellos:{k:'aura',n:'Aura de los Sellos (misión)',c:'#9ad0ff',usd:null},
+    tr_cronista:{k:'trail',n:'Estela de Cronista (misión)',c:'#c8a0ff',usd:null},
+    nm_cronista:{k:'name',n:'Nombre de Guardián de los Sellos (misión)',c:'#9ad0ff',usd:null},
     // exclusivos del Pase Premium (no se venden)
     tr_cometa:{k:'trail',n:'Estela de cometa',c:'#bfe4ff',usd:null,src:'pase'},
     tr_aurora:{k:'trail',n:'Estela de aurora',c:'#7affc0',usd:null,src:'pase'},

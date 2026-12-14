@@ -1215,6 +1215,15 @@ function buildWorld(){
     if(px){S.setSpec(px[0],px[1],{k:'stairs',dir:'down',to:id,look:'hatch',label:'Alcantarilla'});S.arr[id]={x:(px[0]+.5)*TS,y:(px[1]+1.6)*TS};LV[id].minLv=0}
   }catch(e){console.warn('sewer',d.id,e)}});
 
+  /* ---- Cámara de los Sellos: zona SELLADA en la capital, solo se abre al terminar las Crónicas del Vacío (crn11) ---- */
+  try{const d=CITY_DEFS[0],G=GEOM[d.id],N=G.named,S=LV.sur,t=N.templo;
+    LV.sel1=genDungeon('sel1','Cámara de los Sellos · Nivel 1',76,56,6101,{style:'crypt',floor:T.BRICK,n:10,upFrom:'sur',downTo:'sel2',spikes:2,fires:3,mobs:2,lv:[36,42],lvTxt:'Nv 36-42',minLv:34});
+    LV.sel2=genDungeon('sel2','Cámara de los Sellos · El Décimo Sello',84,58,6102,{style:'crypt',floor:T.BRICK,n:10,upFrom:'sel1',boss:1,spikes:3,fires:3,mobs:2,lv:[40,46],lvTxt:'Nv 40-46 · Jefe',minLv:34});
+    const ok=(x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const q=S.get(x+dx,y+dy);if(q!==T.COBBLE&&q!==T.GRASS&&q!==T.DIRT)return false;if(S.buildings.some(b=>x+dx>=b.tx-1&&x+dx<b.tx+b.w+1&&y+dy>=b.ty-1&&y+dy<b.ty+b.h+1))return false}return !S.spec.get(y*S.w+x)};
+    let px=null;for(let r=0;r<16&&!px;r++)for(let dy=-r;dy<=r&&!px;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=t[0]+12+dx,y=t[1]+t[3]+3+dy;if(ok(x,y)){px=[x,y];break}}
+    if(px){S.setSpec(px[0],px[1],{k:'stairs',dir:'down',to:'sel1',look:'hatch',label:'Cámara de los Sellos',req:'crn11'});S.arr.sel1={x:(px[0]+.5)*TS,y:(px[1]+1.6)*TS}}
+  }catch(e){console.warn('sellos',e)}
+
   /* ---- Grieta del Vacío: 5 reinos x 2 pisos (Nv 50-100). La salida del jefe lleva al siguiente reino ---- */
   LV.grA1=genDungeon('grA1','Grieta · Umbral del Vacío · Piso 1',84,58,2001,{style:'crypt',floor:T.ASH,n:11,upFrom:'sur',downTo:'grA2',spikes:3,fires:3,mobs:3,lv:[50,55],lvTxt:'Nv 50-60',minLv:48});
   LV.grA2=genDungeon('grA2','Grieta · Cámara del Heraldo',90,60,2002,{style:'crypt',floor:T.ASH,n:11,upFrom:'grA1',boss:1,spikes:4,fires:4,mobs:3,lv:[54,59],lvTxt:'Nv 50-60 · Jefe',minLv:48,downTo:'grB1'});
