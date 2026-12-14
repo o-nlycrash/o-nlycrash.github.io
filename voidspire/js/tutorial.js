@@ -15,7 +15,7 @@ const steps=[
  ()=>'<b>5/5</b> ¡Subiste de nivel! Abre <b>🛡️ Equipo → ⚡ Habilidades</b> y elige dónde poner tu nueva habilidad'
 ];
 function done(){return typeof hero!=='undefined'&&hero.tut>=99}
-function finish(msg){hero.tut=99;card.style.display='none';if(msg&&typeof toast==='function')toast('🎉 ¡Tutorial completo! Sigue explorando; irás desbloqueando más cosas al subir de nivel.',5000);try{saveGame()}catch(e){}gate()}
+function finish(msg){hero.tut=99;card.style.display='none';if(msg&&typeof toast==='function')toast('🎉 ¡Tutorial completo! Sigue explorando; irás desbloqueando más cosas al subir de nivel.',5000);try{saveGame()}catch(e){}gate();if(typeof cityPick==='function')setTimeout(cityPick,1500)}
 document.getElementById('tutS').onclick=()=>finish(false);
 function gate(){const lv=hero.lv,fin=done();
  const inv=document.getElementById('bInv'),qu=document.getElementById('bQu');

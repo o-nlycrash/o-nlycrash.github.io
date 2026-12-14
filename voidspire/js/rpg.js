@@ -567,6 +567,12 @@ function pickupTick(dt){qlootTick(dt);
 const BAG_SECS=300;
 function bagText(b){const parts=[];if(b.gold)parts.push(gp(b.gold)+' <i class="cn"></i>');const n=Object.values(b.items).reduce((a,c)=>a+c,0);if(n)parts.push(n+' objetos');if(b.gear.length)parts.push(b.gear.length+' piezas de equipo');return parts.join(' · ')}
 /* al morir reapareces en el puerto del mapa donde estabas (si es un mapa nuevo) o en la ciudad */
+/* ---------- elegir ciudad de residencia al terminar el tutorial (4 ciudades de nivel bajo; luego se puede mudar con cualquier sacerdote) ---------- */
+const CITY_PICK=[['ciudad','🏰','Pasto y colinas · empiezas aquí'],['bosque','🌲','Bosque antiguo · elfos y lobos'],['pantano','🐸','Pantano y puerto · ranas y ahogados'],['palma','🌴','Isla tropical · piratas y cangrejos']];
+function cityPick(){const el=$('#pNpc');if(!el||typeof TEMPLE_SPAWN==='undefined')return;npcUI={city:1,n:{n:'_',x:0,y:0},tab:''};
+  el.innerHTML='<h3>🗺 ¿Dónde quieres vivir? <span class="x" data-a="close">×</span></h3><div class="note">Elige tu <b>ciudad de residencia</b>: ahí despertarás cada vez que mueras. Puedes mudarte cuando quieras hablando con el sacerdote de cualquier ciudad.</div>'+
+  CITY_PICK.map(c=>{const d=CITY_DEFS.find(x=>x.id===c[0]),R=REGIONES['w_'+c[0]];return '<div class="row"><span class="nm">'+c[1]+' '+d.name+'<span class="sub">'+c[2]+(R?' · zona Nv '+R.lv[0]+'–'+R.lv[1]:'')+'</span></span><button class="sb go" data-a="cpick:'+c[0]+'">'+(c[0]==='ciudad'?'Quedarme':'Ir allí')+'</button></div>'}).join('');
+  showPanel('#pNpc',true)}
 function respawnAt(){const m=FERRY.maps.find(x=>LV&&x.lvl===LV.id&&x.lvl!=='sur'),L=m&&LEVELS[m.lvl];if(L&&L.arr.ferry)goTo(m.lvl,L.arr.ferry.x,L.arr.ferry.y);else{const tp=hero.temple&&hero.temple!=='ciudad'&&TEMPLE_SPAWN[hero.temple];if(tp)goTo('sur',tp.x,tp.y);else{const s=LEVELS.sur.start;goTo('sur',s.x,s.y+TS*2)}}}
 let preyOpts=[];
 /* ---------- Prey, bestiario y jefe del día (estilo Tibia) ---------- */
@@ -799,7 +805,7 @@ function openNpc(n){
   turnTo(n.x,n.y);npcUI={n,tab:NPC_TABS[info.role][0]};renderNpc();showPanel('#pNpc',true)}
 function sellMats(id,all){const c=itemCount(id);if(c<=0)return;const n=all?c:1;addItem(id,-n);hero.gold+=n*itemSell(id)}
 function renderNpc(){
-  const el=$('#pNpc');if(!el||!npcUI)return;const n=npcUI.n,info=NPC_INFO[n.n],tabs=NPC_TABS[info.role].concat(info.role==='quest'&&loreCity(n.n)?['Historia']:[]);
+  const el=$('#pNpc');if(!el||!npcUI||npcUI.city)return;const n=npcUI.n,info=NPC_INFO[n.n],tabs=NPC_TABS[info.role].concat(info.role==='quest'&&loreCity(n.n)?['Historia']:[]);
   let h='<h3>'+n.n+' <span class="x" data-a="close">×</span></h3><div style="display:flex;gap:10px;align-items:flex-end;margin:0 0 4px">'+(NPC_ART[n.n]?'<img src="img/npc/'+NPC_ART[n.n]+'.png" width="84" height="84" alt="" style="flex:none;object-fit:contain;filter:drop-shadow(0 2px 4px #000a)">':'')+'<div class="note" style="margin:0;opacity:.9">«'+info.say+'»</div></div>';
   h+='<div class="stat"><span><i class="cn"></i> <b>'+gp(hero.gold)+'</b></span>'+(info.role==='bank'||info.role==='smith'?'<span>🏦 <b>'+gp(hero.bank)+'</b></span>':'')+'</div><div class="note" style="margin:0 0 4px;opacity:.8">'+coinsTxt(hero.gold)+(info.role==='bank'?' · banco: '+coinsTxt(hero.bank):'')+'</div>';
   h+='<div class="tabs">'+tabs.map(t=>'<button class="'+(t===npcUI.tab?'on':'')+'" data-a="tab:'+t+'">'+t+'</button>').join('')+'</div>';
@@ -875,6 +881,7 @@ function npcAction(a){
   else if(k==='hrent')CASA.rent(p[1],+p[2]);
   else if(k==='dbuy')CASA.buy(p[1]);
   else if(k==='hstat')CASA.startTrain(p[1],'s');
+  else if(k==='cpick'){const id=p[1],tp=TEMPLE_SPAWN[id];if(!CITY_PICK.some(c=>c[0]===id))return;hero.temple=id;showPanel('#pNpc',false);if(id!=='ciudad'&&tp)goTo('sur',tp.x,tp.y);toast('⛪ Ahora vives en '+HOUSE_TOWNS[id].n+'. Si mueres, despertarás en su templo.',4200);try{saveGame()}catch(e){}}
   else if(k==='tbind'){if(TEMPLE_SPAWN[p[1]]){hero.temple=p[1];toast('⛪ Ahora eres residente de '+HOUSE_TOWNS[p[1]].n,2200);try{saveGame()}catch(e){}}}
   else if(k==='ddep')DEPOT.dep(p[1],p[2]);
   else if(k==='dwd')DEPOT.wd(p[1],p[2]);
@@ -944,7 +951,7 @@ function rpgHud(){
   const cp=nearestCorpse(110);
   if(cp&&!(nn&&NPC_INFO[nn.n])&&!(lootC===cp&&$('#pLoot')&&$('#pLoot').style.display==='block')){tk.style.display='flex';tk.dataset.loot=1;tk.textContent='💀 Lootear '+cp.n+' ('+cp.items.length+')'+(IS_TOUCH?'':' (E)')}
   else if(nn&&NPC_INFO[nn.n]){tk.dataset.loot='';tk.style.display='flex';tk.textContent='💬 Hablar con '+nn.n.split(' · ')[0]+(IS_TOUCH?'':' (E)')}else{tk.dataset.loot='';tk.style.display='none'}
-  if($('#pNpc').style.display==='block'&&(!npcUI||Math.hypot(npcUI.n.x-hero.x,npcUI.n.y-hero.y)>260))showPanel('#pNpc',false);
+  if($('#pNpc').style.display==='block'&&(!npcUI||(!npcUI.city&&Math.hypot(npcUI.n.x-hero.x,npcUI.n.y-hero.y)>260)))showPanel('#pNpc',false);
   if($('#pMap').style.display==='block')drawBigMap();
   if(invDirty){if($('#pInv').style.display==='block')renderInv();if($('#pNpc').style.display==='block')renderNpc();if($('#pQu').style.display==='block')renderQuests();invDirty=false}}
 
