@@ -456,7 +456,7 @@ function addXp(n){
   if(hero.lv>=MAXLV)hero.xp=Math.min(hero.xp,xpNeed(MAXLV)-1);
   if(up){recalcStats(true);ui();rings.push({x:hero.x,y:hero.y,r:10,mr:240,t:0,c:'#ffe38a',w:8});
     for(let i=0;i<26;i++)parts.push({x:hero.x+rnd(-20,20),y:hero.y-rnd(0,50),vx:rnd(-60,60),vy:-rnd(60,160),l:rnd(.8,1.5),c:'#ffe38a',s:4,g:-30,add:1});
-    const ns=kitOf(hero.race).filter(s=>s.lv>lv0&&s.lv<=hero.lv);if(ns.length&&lv0>=1&&!(lv0===1&&hero.lv===1)){hero.newSk=true;if(typeof paintHot==='function')paintHot()}
+    const ns=kitOf(hero.race).filter(s=>s.lv>lv0&&s.lv<=hero.lv&&!s.q);if(ns.length&&lv0>=1&&!(lv0===1&&hero.lv===1)){hero.newSk=true;if(typeof paintHot==='function')paintHot()}
     toast('⭐ ¡NIVEL '+hero.lv+'! Vida y maná al máximo.'+((LV_NOTES[hero.lv]||tierNote(hero.lv))?' '+(LV_NOTES[hero.lv]||tierNote(hero.lv)):'')+(ns.length?'<br>🆕 Habilidad: '+ns.map(s=>s.ic+' '+s.n).join(', ')+' — colócala en 🛡️ Equipo → Habilidades':''),ns.length?6000:3600);saveGame()}}
 
 /* ---------- pociones ---------- */
@@ -701,7 +701,8 @@ function qTurn(id){_qm.t=-9;const q=questById(id),st=hero.q[id];if(!q||!st||st.s
   st.s='d';if(q.daily)st.day=dayKey();const r=q.r;
   if(r.comp&&typeof CP!=='undefined')CP.give(r.comp);
   if(r.cos&&typeof COS!=='undefined')COS.give(r.cos);if(r.mount&&!hero.mounts.includes(r.mount)){hero.mounts.push(r.mount);toast('🐺 ¡Nueva montura: '+MOUNTS[r.mount].n+'! Pulsa V (PC) o el botón 🐺 para montar',6000);if(typeof syncMountBtn==='function')syncMountBtn()}
-  if(r.soul)hero.soul+=r.soul;if(r.gold)hero.gold+=r.gold;if(r.items)Object.keys(r.items).forEach(k=>addItem(k,r.items[k]));const rl=(r.relic||[]).map(k=>relicIdOf(relicKey(k)));if(r.gear)r.gear.forEach(g=>giveGear(g,true));rl.forEach(g=>giveGear(g,true));
+  if(r.soul)hero.soul+=r.soul;if(r.gold)hero.gold+=r.gold;if(r.items)Object.keys(r.items).forEach(k=>addItem(k,r.items[k]));{const lp=(QSK[VOC()]||[]).filter(s=>s.q===id);if(lp.length){hero.newSk=true;setTimeout(()=>toast('🆕 ¡Poder aprendido: '+lp.map(s=>s.ic+' '+s.n).join(', ')+'! Colócalo en 🛡️ Equipo → Habilidades'+(hero.lv<lp[0].lv?' (lo podrás usar al Nv '+lp[0].lv+')':''),5200),4300)}}
+  const rl=(r.relic||[]).map(k=>relicIdOf(relicKey(k)));if(r.gear)r.gear.forEach(g=>giveGear(g,true));rl.forEach(g=>giveGear(g,true));
   toast('✅ Misión cumplida: '+q.n+' · +'+money(r.xp)+' XP'+(r.gold?' · +'+gp(r.gold)+' <i class="cn"></i>':'')+(r.gear||rl.length?' · 🛡️ '+(r.gear||[]).concat(rl).map(gearName).join(', '):''),4200);
   addXp(r.xp);saveGame()}
 function questMark(npcName){let mark='';QUESTS.forEach(q=>{if(q.g!==npcName)return;qFresh(q);const st=hero.q[q.id];
@@ -834,7 +835,7 @@ function renderNpc(){
     h+='<div class="note">⚓ Estás en <b>'+(cur?cur.n:'este puerto')+'</b>. Cada viaje se paga (según el nivel del mapa más difícil) y el mismo Capitán te espera en cada puerto: para volver o ir a otro mapa, pagas otra vez.</div>';
     h+=dest.map(m=>{const p=cur?FERRY.fare(cur,m):FERRY.price(m.lv),ok=hero.lv>=m.lv&&hero.gold>=p;return '<div class="row"><span class="nm">'+m.n+'<span class="sub">'+m.info+' · Nivel mínimo '+m.lv+'</span></span><b>'+gp(p)+' <i class="cn"></i></b><button class="sb go" data-a="ferry:'+m.id+'" '+(ok?'':'disabled')+'>Zarpar</button></div>'}).join('')}
   else if(tb==='Poderes'){const R=RACES.find(x=>x.id===hero.race)||RACES[0],K=kitOf(hero.race),FXN={aoe:'daño en área',shot:'disparo',line:'embestida/línea',heal:'cura',shield:'escudo',buff:'mejora',stun:'aturde',slow:'ralentiza',hot:'cura con el tiempo',dot:'daño con el tiempo',blink:'salto',drain:'roba vida'};
-    h+='<div class="note">⚔ Vocación: <b>'+VOCS[VOC()].ic+' '+VOCS[VOC()].n+'</b> ('+R.n+'). '+VOCS[VOC()].d+' Aquí ves los poderes que tendrás y a qué nivel se desbloquean. Los usas en tu barra de habilidades.</div>'+'<h4>Habilidades (suben con el uso)</h4>'+skHTML()+'<h4>Poderes</h4>'+K.map(s=>{const lock=hero.lv<s.lv,fx=[...new Set(s.fx.map(e=>FXN[e.t]||e.t))].join(' + ');return '<div class="row"><span style="font-size:16px">'+s.ic+'</span><span class="nm">'+s.n+'<span class="sub">'+fx+' · maná '+s.mp+' · recarga '+s.cd+' s'+(lock?' · 🔒 Nv '+s.lv:' · ✔ disponible')+'</span></span></div>'}).join('')}
+    h+='<div class="note">⚔ Vocación: <b>'+VOCS[VOC()].ic+' '+VOCS[VOC()].n+'</b> ('+R.n+'). '+VOCS[VOC()].d+' Aquí ves los poderes que tendrás y a qué nivel se desbloquean. Los usas en tu barra de habilidades.</div>'+'<h4>Habilidades (suben con el uso)</h4>'+skHTML()+'<h4>Poderes</h4>'+K.map(s=>{const lock=hero.lv<s.lv||!skOk(s),fx=[...new Set(s.fx.map(e=>FXN[e.t]||e.t))].join(' + ');return '<div class="row"><span style="font-size:16px">'+s.ic+'</span><span class="nm">'+s.n+(s.q?' 📜':'')+'<span class="sub">'+fx+' · maná '+s.mp+' · recarga '+s.cd+' s'+(lock?' · 🔒 Nv '+s.lv+(s.q?' + misión «'+((QUESTS.find(x=>x.id===s.q)||{}).n||s.q)+'»':''):' · ✔ disponible')+'</span></span></div>'}).join('')}
   else if(tb==='Prey'){hero.prey=hero.prey||[];const t=hero.clock||0,pr=preyPrice();
     h+='<div class="note">🎯 Elige una criatura: durante 2 h de juego tienes un bono contra ella (+XP, +daño o -daño recibido). Tienes 2 casillas. Cambiar cuesta '+gp(pr)+'.</div>';
     for(let s=0;s<2;s++){const p=hero.prey[s];

@@ -164,7 +164,41 @@ const SPR_MAP={'Tajo en cruz':'slash','Escudo de fe':'holy','Voluntad':'holy','C
 function sprKey(s){if(SPR_MAP[s.n])return SPR_MAP[s.n];const t=s.n||'';for(const [k,r] of SPR_KW)if(r.test(t))return k;
   const c=(s.fx.find(e=>e.c)||{}).c||'#ffffff',h=c.replace('#','');const R=parseInt(h.substr(0,2),16)||255,G=parseInt(h.substr(2,2),16)||255,B=parseInt(h.substr(4,2),16)||255;
   if(R>200&&G>200&&B>200)return 'slash';if(B>R&&B>G)return G>130?'ice':'shadow';if(G>R&&G>B)return 'poison';if(R>G&&G>B+40)return G>170?'holy':'fire';return R>G?'blood':'earth'}
-function kitOf(race){const mine=typeof hero!=='undefined'&&race===hero.race;const k=(mine?VOC_KITS[VOC()]:(RACE_KITS[race]||RACE_KITS.human)).map((x,i)=>Object.assign({},x,{lv:SKILL_LV[i]}));return k.sort((a,b)=>a.lv-b.lv)}
+/* ===== PODERES DE MISIÓN: 5 por vocación, se aprenden al cumplir una misión (además de tener el nivel). Valores en maná reales (no pasan por el ×0.4 de arriba). ===== */
+const mkQ=(q,n,ic,lv,cd,mp,...fx)=>Object.assign(mkSk(n,ic,lv,cd,mp,...fx),{q});
+const QSK={
+knight:[
+ mkQ('sel3','Sello de acero','🛡️',42,156,40,{t:'shield',abs:.7,s:10,c:'#bfe0ff'},{t:'buff',def:1.4,s:10,c:'#bfe0ff'}),
+ mkQ('grieta5','Martillo del Titán','🔨',90,109,70,{t:'aoe',r:260,m:3.91,kb:420,c:'#d8b080',at:'self'},{t:'stun',r:260,s:1.2,c:'#d8b080',at:'self'}),
+ mkQ('abis4','Muro del Guardián','🏯',140,234,120,{t:'shield',abs:.9,s:8,c:'#9aa0a8'},{t:'buff',def:1.5,s:8,c:'#9aa0a8'},{t:'heal',p:.15}),
+ mkQ('abis12','Ira del Eclipse','🌘',220,176,160,{t:'buff',atk:1.6,s:12,c:'#8a5cff'},{t:'aoe',r:260,m:2.72,c:'#8a5cff',at:'self'}),
+ mkQ('abis19','Embestida primigenia','🐗',290,125,200,{t:'line',len:320,w:80,m:4.08,kb:420,dash:1,c:'#ffe066'})],
+paladin:[
+ mkQ('sel3','Flecha sellada','🏹',42,86,32,{t:'shot',len:560,m:2.89,pierce:1,c:'#9ad0ff'}),
+ mkQ('grieta5','Salva del Titán','🎯',90,117,70,{t:'aoe',r:260,m:3.4,c:'#bff0a8',at:'tgt'}),
+ mkQ('abis4','Bendición de tormenta','⛈️',140,195,110,{t:'hot',p:.7,s:8},{t:'buff',spd:1.3,s:8,c:'#bfe0ff'}),
+ mkQ('abis12','Lluvia del eclipse','🌑',220,140,150,{t:'aoe',r:300,m:2.99,c:'#8a5cff',at:'tgt'}),
+ mkQ('abis19','Rayo primigenio','☀️',290,133,190,{t:'shot',len:700,m:4.08,pierce:1,c:'#ffe066'},{t:'stun',r:140,s:1.2,c:'#ffe066'})],
+druid:[
+ mkQ('sel3','Escarcha del sello','🧊',42,94,40,{t:'aoe',r:220,m:2.21,c:'#9ad8ff',at:'tgt'},{t:'slow',r:220,f:.4,s:3,at:'tgt'}),
+ mkQ('grieta5','Savia del Titán','🌲',90,156,90,{t:'hot',p:1,s:8}),
+ mkQ('abis4','Tormenta de espinas','🌵',140,117,120,{t:'aoe',r:280,m:2.89,c:'#7fd05a',at:'tgt'},{t:'dot',r:280,dps:.5,s:5,c:'#7fd05a',at:'tgt'}),
+ mkQ('abis12','Eclipse helado','❄️',220,156,170,{t:'aoe',r:320,m:2.86,c:'#cfeaff',at:'tgt'},{t:'stun',r:320,s:1.5,c:'#cfeaff',at:'tgt'}),
+ mkQ('abis19','Renacer primigenio','🌱',290,273,220,{t:'heal',p:.8},{t:'shield',abs:.5,s:10,c:'#b8ffb0'})],
+sorcerer:[
+ mkQ('sel3','Rayo del sello','⚡',42,78,40,{t:'line',len:460,w:56,m:3.06,kb:100,c:'#a8c8ff'}),
+ mkQ('grieta5','Meteoro del Titán','☄️',90,125,90,{t:'aoe',r:280,m:4.08,kb:300,c:'#ff8a2a',at:'tgt'}),
+ mkQ('abis4','Cadena de tormenta','🌩️',140,117,130,{t:'aoe',r:300,m:3.57,c:'#8ab8ff',at:'tgt'},{t:'stun',r:300,s:1,c:'#8ab8ff',at:'tgt'}),
+ mkQ('abis12','Eclipse ardiente','🌑',220,172,190,{t:'aoe',r:340,m:3.81,c:'#ff3a2a',at:'tgt'},{t:'dot',r:340,dps:.5,s:5,c:'#ff6a3a',at:'tgt'}),
+ mkQ('abis19','Núcleo primigenio','🌌',290,195,260,{t:'aoe',r:360,m:4.76,kb:500,c:'#ffe066'},{t:'dot',r:360,dps:.55,s:5,c:'#ffe066'})],
+monk:[
+ mkQ('sel3','Palma del sello','🖐️',42,78,36,{t:'shot',len:300,m:2.55,c:'#ffe9a8'},{t:'stun',r:100,s:.8,c:'#ffe9a8',at:'tgt'}),
+ mkQ('grieta5','Puño del Titán','👊',90,101,70,{t:'aoe',r:230,m:3.74,kb:400,c:'#ff8a4a',at:'self'}),
+ mkQ('abis4','Chi de tormenta','⚡',140,195,120,{t:'buff',atk:1.4,spd:1.3,s:10,c:'#bfe0ff'},{t:'heal',p:.25}),
+ mkQ('abis12','Ráfaga del eclipse','🥊',220,109,160,{t:'line',len:260,w:70,m:3.13,kb:160,dash:1,c:'#8a5cff'}),
+ mkQ('abis19','Dragón primigenio','🐲',290,140,200,{t:'aoe',r:280,m:4.08,kb:480,c:'#ffe066'},{t:'stun',r:280,s:1.4,c:'#ffe066'})]};
+const skOk=s=>!s.q||(typeof hero!=='undefined'&&hero.q&&hero.q[s.q]&&hero.q[s.q].s==='d');   /* ¿ya aprendiste este poder de misión? */
+function kitOf(race){const mine=typeof hero!=='undefined'&&race===hero.race;const k=(mine?VOC_KITS[VOC()]:(RACE_KITS[race]||RACE_KITS.human)).map((x,i)=>Object.assign({},x,{lv:SKILL_LV[i]}));if(mine)(QSK[VOC()]||[]).forEach(x=>k.push(Object.assign({},x)));return k.sort((a,b)=>a.lv-b.lv)}
 function fxDesc(f){const x=[];f.forEach(e=>{
   if(e.t==='aoe')x.push('Daño en área ×'+e.m);else if(e.t==='line')x.push('Embiste en línea ×'+e.m);else if(e.t==='shot')x.push((e.pierce?'Disparo que atraviesa ':'Disparo ')+'×'+e.m);
   else if(e.t==='heal')x.push('Cura '+Math.round(e.p*100)+'% de vida');else if(e.t==='hot')x.push('Cura '+Math.round(e.p*100)+'% durante '+e.s+' s');
