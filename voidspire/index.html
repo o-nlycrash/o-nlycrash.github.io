@@ -120,6 +120,7 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:#ffd98a;fo
 #bichos .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #bichos .b{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:6px;text-align:center;font-size:11px}
 #bichos .b canvas{width:56px;height:56px;image-rendering:pixelated}
+#mapLeg{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0;font-size:11px;line-height:1.25}#mapLeg span{white-space:nowrap}
 #pMap{width:min(600px,calc(100vw - 20px));left:50%;top:50%;transform:translate(-50%,-50%);max-height:calc(100vh - 20px)}
 #bigmap{width:100%;height:auto;border-radius:8px;border:1px solid rgba(255,255,255,.2);display:block;image-rendering:pixelated}
 #joy{position:fixed;z-index:28;touch-action:none;left:24px;bottom:86px;width:116px;height:116px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);display:none}
@@ -312,46 +313,52 @@ body:not(.touch) .dgrip{display:flex}
 <div id="pMap" class="panel card">
   <h3><span id="mapTitle">Mapa</span> <span class="x" id="xMap">×</span></h3>
   <canvas id="bigmap" width="780" height="560"></canvas>
-  <div class="note">👆 Toca el mapa para caminar hasta allí · ❗ amarillo = misión (dónde ir) · ❓ verde = entregar · 🟡 = escaleras · 🟣 = Grieta del Vacío · 🔴 = tú. Los colores de los carteles: verde zona segura, amarillo caza (PvP desde Nv 15), rojo PvP libre.</div>
+  <div class="note">👆 Toca el mapa para caminar hasta allí.</div>
+  <div id="mapLeg">
+    <span>🔴 Tú</span><span>❗ Misión: dónde ir</span><span>❓ Misión: entregar</span><span>🟡 Escaleras</span><span>🟣 Grieta del Vacío</span>
+    <span>🏦 Banco</span><span>⛪ Templo</span><span>⚒ Herrería</span><span>⚗ Alquimia</span><span>⚔ Entrenador</span><span>🔑 Inmobiliaria</span><span>⚓ Puerto</span><span>🎣 Pesca</span><span>👑 Palacio</span>
+    <span>🎒 Mochila caída</span><span>☠ Jefe del evento</span>
+  </div>
+  <div class="note">Carteles de zona: <b style="color:#8ff0a8">verde</b> segura · <b style="color:#ffd98a">amarillo</b> caza (PvP desde Nv 15) · <b style="color:#ff8a8a">rojo</b> PvP libre.</div>
 </div>
 
 <script>
 /* aviso de versión nueva: en la pantalla de inicio recarga solo; jugando muestra un botón */
-window.BUILD='20261213x35';
+window.BUILD='20261213x36';
 (function(){var shown=0;function chk(){if(document.hidden||shown)return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===window.BUILD)return;try{if(sessionStorage.getItem('oc_b')===t)return}catch(e){}
  var intro=document.getElementById('intro');if(intro&&intro.style.display!=='none'){try{sessionStorage.setItem('oc_b',t)}catch(e){}location.replace(location.pathname+'?b='+t+Date.now());return}
  shown=1;var d=document.createElement('div');d.textContent='🔄 Actualizar juego';d.style.cssText='position:fixed;right:70px;top:12px;z-index:200;background:#e8a329;color:#2a1403;font:700 12px system-ui;padding:8px 12px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer';d.onclick=function(){try{sessionStorage.setItem('oc_b',t)}catch(e){}location.replace(location.pathname+'?b='+t+Date.now())};document.body.appendChild(d)}).catch(function(){})}
  setTimeout(chk,4000);setInterval(chk,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()})})();
 </script>
-<script src="js/world.js?v=20261213x35"></script>
-<script src="js/islas.js?v=20261213x35"></script>
-<script src="js/arte.js?v=20261213x35"></script>
-<script src="js/engine.js?v=20261213x35"></script>
-<script src="js/layers.js?v=20261213x35"></script>
-<script src="js/bestiary.js?v=20261213x35"></script>
-<script src="js/skills.js?v=20261213x35"></script>
-<script src="js/vfx.js?v=20261213x35"></script>
-<script src="js/mesh.js?v=20261213x35"></script>
-<script src="js/atknw.js?v=20261213x35"></script>
-<script src="js/atknwd.js?v=20261213x35"></script>
-<script src="js/anim.js?v=20261213x35"></script>
-<script src="js/online.js?v=20261213x35"></script>
-<script src="js/compartido.js?v=20261213x35"></script>
-<script src="js/rpg.js?v=20261213x35"></script>
-<script src="js/game.js?v=20261213x35"></script>
-<script src="js/casa.js?v=20261213x35"></script>
-<script src="js/depot.js?v=20261213x35"></script>
-<script src="js/mercado.js?v=20261213x35"></script>
-<script src="js/depotsala.js?v=20261213x35"></script>
-<script src="js/audio.js?v=20261213x35"></script>
-<script src="js/companion.js?v=20261213x35"></script>
-<script src="js/cosmeticos.js?v=20261213x35"></script>
-<script src="js/party.js?v=20261213x35"></script>
-<script src="js/pvp.js?v=20261213x35"></script>
-<script src="js/chat.js?v=20261213x35"></script>
-<script src="js/evento.js?v=20261213x35"></script>
-<script src="js/importar.js?v=20261213x35"></script>
-<script src="js/tutorial.js?v=20261213x35"></script>
-<script src="js/intro.js?v=20261213x35"></script>
+<script src="js/world.js?v=20261213x36"></script>
+<script src="js/islas.js?v=20261213x36"></script>
+<script src="js/arte.js?v=20261213x36"></script>
+<script src="js/engine.js?v=20261213x36"></script>
+<script src="js/layers.js?v=20261213x36"></script>
+<script src="js/bestiary.js?v=20261213x36"></script>
+<script src="js/skills.js?v=20261213x36"></script>
+<script src="js/vfx.js?v=20261213x36"></script>
+<script src="js/mesh.js?v=20261213x36"></script>
+<script src="js/atknw.js?v=20261213x36"></script>
+<script src="js/atknwd.js?v=20261213x36"></script>
+<script src="js/anim.js?v=20261213x36"></script>
+<script src="js/online.js?v=20261213x36"></script>
+<script src="js/compartido.js?v=20261213x36"></script>
+<script src="js/rpg.js?v=20261213x36"></script>
+<script src="js/game.js?v=20261213x36"></script>
+<script src="js/casa.js?v=20261213x36"></script>
+<script src="js/depot.js?v=20261213x36"></script>
+<script src="js/mercado.js?v=20261213x36"></script>
+<script src="js/depotsala.js?v=20261213x36"></script>
+<script src="js/audio.js?v=20261213x36"></script>
+<script src="js/companion.js?v=20261213x36"></script>
+<script src="js/cosmeticos.js?v=20261213x36"></script>
+<script src="js/party.js?v=20261213x36"></script>
+<script src="js/pvp.js?v=20261213x36"></script>
+<script src="js/chat.js?v=20261213x36"></script>
+<script src="js/evento.js?v=20261213x36"></script>
+<script src="js/importar.js?v=20261213x36"></script>
+<script src="js/tutorial.js?v=20261213x36"></script>
+<script src="js/intro.js?v=20261213x36"></script>
 </body>
 </html>
