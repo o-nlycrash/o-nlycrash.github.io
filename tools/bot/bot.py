@@ -87,11 +87,11 @@ RAID=r"""async({voc,lv,mins,seed})=>{const D=window.__dbg,h=D.hero;h.voc=voc;h.l
  let T=0;SETS.forEach((st,i)=>{if(st.req<=lv)T=i});const e=h.eq;e.head=e.chest=e.legs=e.boots=T;e.shield=T;e.weapon=T+1;e.ring=T+1;e.amulet=T;D.recalcStats(true);
  for(const k of Object.keys(POTS)){if(POTS[k].req<=lv)addItem(k,20)}
  const w=await new Promise(r=>setTimeout(r,1500));
- const c=RAID.cur();if(!c)return {err:'sin raid activa'};const city=c.city;hero_to:{h.x=city.cx*TS+250;h.y=city.cy*TS+250}
- const g0=h.gold,x0=h.xp,l0=h.lv;const bot=BOT.make({seed,noShop:true,bosses:true});bot.S.deaths0=h.deaths||0;const R=BOT.runner();let t=0,maxAlive=0;
+ const c=RAID.cur();if(!c)return {err:'sin raid activa'};const city=c.city;hero_to:{h.x=(city.cx+30)*TS;h.y=(city.cy+.5)*TS}
+ const g0=h.gold,x0=h.xp,l0=h.lv;const bot=BOT.make({seed,noShop:true,bosses:true,raidOnly:true});bot.S.deaths0=h.deaths||0;const R=BOT.runner(true);let t=0,maxAlive=0;
  while(t<mins*60){bot.step(.05);R.tick(.05);t+=.05;if(t%10<.05)maxAlive=Math.max(maxAlive,D.wild.filter(b=>b.raid!=null).length);try{RAID.tick()}catch(e){}}
  R.restore();const st=RAID.state?RAID.state():null;
- return {kills:st&&st.kills,paid:st&&st.paid,goldGain:Math.round(h.gold-g0),lvUp:h.lv-l0,deaths:(h.deaths||0),maxAlive,rep:bot.report(),city:city.name||''}}"""
+ const rm=D.wild.filter(b=>b.raid!=null).slice(0,6).map(b=>({m:b.mob,lv:b.lv,hp:Math.round(b.hp),max:Math.round(b.max),d:Math.round(Math.hypot(b.x-h.x,b.y-h.y)/TS)}));return {rm,hatk:Math.round(h.atk),hlv:h.lv,kills:st&&st.kills,paid:st&&st.paid,goldGain:Math.round(h.gold-g0),lvUp:h.lv-l0,deaths:(h.deaths||0),maxAlive,rep:bot.report(),city:city.name||''}}"""
 def job_raid(a):
     voc,lv,mins,seed=a
     with sync_playwright() as p:

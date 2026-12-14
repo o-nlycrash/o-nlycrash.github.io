@@ -13,7 +13,7 @@ window.BOT=(function(){
   const L=()=>D.LV,kit=()=>kitOf(h.race).filter(s=>s.lv<=h.lv&&skOk(s));
   const isR=()=>h.voc==='paladin'||h.voc==='druid'||h.voc==='sorcerer';
   const fxs=s=>s.fx.map(f=>f.t);
-  const alive=()=>D.wild.filter(b=>b.hp>0&&b.mob&&!b.pl&&!b.ally&&b.mob!=='muneco');
+  const alive=()=>D.wild.filter(b=>b.hp>0&&b.mob&&!b.pl&&!b.ally&&b.mob!=='muneco'&&(!cfg.raidOnly||b.raid!=null));
   /* ---- tienda ---- */
   const npcOf=role=>Object.keys(NPC_INFO).find(n=>NPC_INFO[n].role===role);
   const act=(role,tab,a)=>{const n=npcOf(role);if(!n)return;const keep=typeof npcUI!=='undefined'?npcUI:null;npcUI={n:{n,x:h.x,y:h.y},tab:tab||''};try{npcAction(a)}finally{npcUI=keep}};
@@ -99,9 +99,9 @@ window.BOT=(function(){
   return{S,step,shop,quests,setGearBest,report(){return{voc:h.voc,lv:h.lv,gold:Math.round(h.gold),deaths:(h.deaths||0)-S.deaths0,stuck:S.stuck,casts:S.casts,pots:S.pots,dodges:S.dodges,heavy:S.heavy,light:S.light,trips:S.trips,bought:S.bought,forged:S.forged,quests:S.quests,lvTimes:S.lvTimes,samples:S.samples,viol:S.viol,exc:S.exc,sdbg:S.sdbg,cause:S.cause,dpos:S.dpos,dmgIn:Math.round(S.dmgIn),mhp:Math.round(h.mhp),atk:Math.round(h.atk),def:Math.round(h.def)}}}
  }
  /* avance con tiempo virtual: los setTimeout del juego se simulan */
- function runner(){const _st=window.setTimeout,q=[];let vt=0;window.__simPause=true;
+ function runner(clock){const _st=window.setTimeout,_dn=Date.now,b0=_dn(),q=[];let vt=0;if(clock)Date.now=()=>b0+vt*1000;window.__simPause=true;
   window.setTimeout=(fn,ms)=>{q.push({t:vt+(ms||0)/1000,fn});return 0};
   const tick=dt=>{D.update(dt);if(window.VFX)VFX.update(dt);vt+=dt;for(let k=q.length-1;k>=0;k--)if(q[k].t<=vt){const e=q.splice(k,1)[0];try{e.fn()}catch(_){}}};
-  return{tick,restore(){window.setTimeout=_st}}}
+  return{tick,restore(){window.setTimeout=_st;Date.now=_dn}}}
  return{make,runner}
 })();

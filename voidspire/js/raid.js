@@ -27,7 +27,7 @@ const RAID=(function(){
       spawnOne(L,{x0:p[0]-4,x1:p[0]+4,y0:p[1]-4,y1:p[1]+4,lv:[lv0,lv1]},m,p[0],p[1],null);if(wild.length===before)continue;const b=wild[wild.length-1];b.raid=state.id;b.aggro=1;k++;
       if(boss&&i===0){b.lv=lv1+3;b.max=b.hp=Math.round(b.max*6);b.raidBoss=1;b.raidN='👹 Cabecilla de la banda ('+MOBS[b.mob].n+')';state.boss=b}}return k}
   function clear(){for(let i=wild.length-1;i>=0;i--)if(wild[i].raid!=null){if(hero.target===wild[i])hero.target=null;wild.splice(i,1)}state.boss=null}
-  function pay(full){if(state.paid)return;state.paid=1;const c=cur()?cur().city:null,sp=LV.sur?nearSp(LV.sur,c||cities()[0]):null,lvz=sp?Math.round((sp.lv[0]+sp.lv[1])/2):hero.lv;
+  function pay(full){if(state.paid)return;state.paid=1;const c=cur()?cur().city:null,sp=LV.sur?nearSp(LV.sur,c||cities()[0]):null,lvz=sp?(()=>{const l0=Math.max(8,sp.lv[0]),l1=Math.max(l0+4,sp.lv[1]);return Math.round((l0+l1)/2)})():hero.lv;
     if(state.kills<NEED){toast('⚔ La banda se retiró. Mataste '+state.kills+'; hacen falta '+NEED+' para el premio.',5000);return}
     const f=full?1:.4,lvX=Math.min(hero.lv,Math.max(5,lvz)),xp=Math.round(.35*f*xpNeed(lvX)/100)*100,gold=Math.round(f*lvz*lvz*4/100)*100;addXp(xp);hero.gold+=gold;if(typeof COS!=='undefined')COS.pts(full?20:8);let g='';
     if(full&&Math.random()<.35){let t=0;SETS.forEach((q,i)=>{if(q.req<=lvz)t=i});const sl=ALLSLOTS[(Math.random()*ALLSLOTS.length)|0],id=gid(sl,t);if(t>0&&!hero.own.has(id)){giveGear(id,true);g=' · 🛡️ '+gearName(id)}}
