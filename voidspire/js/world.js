@@ -95,7 +95,7 @@ function setH(L,x0,y0,x1,y1,h){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(
 /* ---------- edificios por piezas (por piezas): paredes + suelo + techo que se vuelve transparente ---------- */
 function hexRGB(c){c=c.replace('#','');return[parseInt(c.slice(0,2),16),parseInt(c.slice(2,4),16),parseInt(c.slice(4,6),16)]}
 function buildHouse(L,tx,ty,w,h,o){
-  const b={tx,ty,w,h,n:o.n,id:o.id,roof:o.roof,roof2:o.roof2,wall:o.wall||[150,140,130],a:1,ht:o.ht||0,chim:o.chim,door:o.door,door2:!!o.door2,rent:o.rent,img:null,fac:null,ws:o.fac?o.fac.s:null,wc:o.fac&&o.fac.pal&&o.fac.pal.wall?hexRGB(o.fac.pal.wall):null,rc:o.fac&&o.fac.pal&&o.fac.pal.roof?hexRGB(o.fac.pal.roof):null,noroof:false,ia:1,th:o.theme||null};
+  const b={tx,ty,w,h,n:o.n,id:o.id,roof:o.roof,roof2:o.roof2,wall:o.wall||[150,140,130],a:1,ht:o.ht||0,chim:o.chim,door:o.door,door2:!!o.door2,rent:o.rent,img:null,fac:null,ws:o.fac?o.fac.s:null,wc:o.fac&&o.fac.pal&&o.fac.pal.wall?hexRGB(o.fac.pal.wall):null,rc:o.fac&&o.fac.pal&&o.fac.pal.roof?hexRGB(o.fac.pal.roof):null,noroof:false,ia:1,th:o.theme||null,lc:o.lc||null};
   L.buildings.push(b);
   for(let y=ty;y<ty+h;y++)for(let x=tx;x<tx+w;x++){
     const edge=x===tx||x===tx+w-1||y===ty||y===ty+h-1;
@@ -201,7 +201,7 @@ const TEMPLE_SPAWN={};TEMPLOS.forEach(s=>{TEMPLE_SPAWN[s.town]={x:(s.tx+s.door+.
 function buildTemplos(L,town){
   TEMPLOS.filter(s=>s.town===town).forEach(s=>{
     L.objs.slice().forEach(o=>{if((o.k==='tree'||o.k==='rock'||o.k==='deadtree'||o.k==='bush'||o.k==='crystal')&&o.x>(s.tx-2)*TS&&o.x<(s.tx+s.w+2)*TS&&o.y>(s.ty-2)*TS&&o.y<(s.ty+s.h+4)*TS)removeObj(L,o)});
-    const b=buildHouse(L,s.tx,s.ty,s.w,s.h,{id:'templo',n:'Templo',roof:[206,212,232],roof2:[170,178,206],wall:[220,218,230],floor:T.BRICK,door:s.door,fac:{s:'B',pal:{wall:'#d6d4e2',roof:'#8a9ac8'}},rugs:[[3,0,1,4]]});
+    const LK=cityLook(town,'templo',0),b=buildHouse(L,s.tx,s.ty,s.w,s.h,{id:'templo',n:'Templo',lc:LK&&LK.r,roof:[206,212,232],roof2:[170,178,206],wall:[220,218,230],floor:T.BRICK,door:s.door,fac:{s:'B',pal:LK?{wall:LK.wall,roof:LK.roof}:{wall:'#d6d4e2',roof:'#8a9ac8'}},rugs:[[3,0,1,4]]});
     furnish(L,b,[{t:'altar',ix:3,iy:0,w:90,d:40},{t:'candles',ix:1,iy:0,w:30,d:24},{t:'candles',ix:5,iy:0,w:30,d:24},{t:'banner',ix:2,iy:0,w:40,up:130,col:'#8a9ac8'},{t:'banner',ix:4,iy:0,w:40,up:130,col:'#8a9ac8'},
       {t:'stool',ix:1,iy:2,w:34,d:28},{t:'stool',ix:5,iy:2,w:34,d:28},{t:'plant',ix:0,iy:3,w:36,d:28},{t:'plant',ix:6,iy:3,w:36,d:28},{t:'chandelier',ix:3,iy:2,w:40}]);
     L.npcs.push({lvl:'sur',k:s.k,n:s.npc,set:s.town==='escarcha'?2:0,sc:1,x:(s.tx+1+4.6)*TS,y:(s.ty+1+1.4)*TS,home:[(s.tx+1+4.6)*TS,(s.ty+1+1.4)*TS],inside:b});
@@ -217,7 +217,7 @@ function salaStand(s,p,side){const col=p%s.pairs,row=Math.floor(p/s.pairs);retur
 function buildSalas(L,town){
   SALAS.filter(s=>s.town===town).forEach(s=>{
     L.objs.slice().forEach(o=>{if((o.k==='tree'||o.k==='rock'||o.k==='deadtree'||o.k==='bush'||o.k==='crystal')&&o.x>(s.tx-2)*TS&&o.x<(s.tx+s.w+2)*TS&&o.y>(s.ty-2)*TS&&o.y<(s.ty+s.h+4)*TS)removeObj(L,o)});
-    const b=buildHouse(L,s.tx,s.ty,s.w,s.h,{id:'sala',n:'Sala del Depot',roof:[190,160,70],roof2:[150,124,50],wall:[150,108,64],floor:T.WOOD,door:s.door,fac:{s:'B',pal:{wall:'#8a6a40',roof:'#444'}},rugs:[]});
+    const LK=cityLook(town,'sala',0),b=buildHouse(L,s.tx,s.ty,s.w,s.h,{id:'sala',n:'Sala del Depot',lc:LK&&LK.r,roof:[190,160,70],roof2:[150,124,50],wall:[150,108,64],floor:T.WOOD,door:s.door,fac:{s:'B',pal:{wall:'#8a6a40',roof:'#444'}},rugs:[]});
     const pr=[];
     for(let r=0;r<(s.rows||1);r++)for(let q=0;q<s.pairs;q++){const c=salaCol(s,q),y0=r*4;
       pr.push({t:'mat',ix:c,iy:y0+1,w:50,d:40,col:'#b0382a'},{t:'mat',ix:c+2,iy:y0+1,w:50,d:40,col:'#b0382a'},{t:'locker',ix:c,iy:y0,w:56,d:34},{t:'locker',ix:c+2,iy:y0,w:56,d:34});
@@ -350,7 +350,7 @@ function buildLots(L,town,theme){
   TORREONES.filter(q=>q.town===town).forEach(q=>{const bt=buildHouse(L,q.tx,q.ty,q.w,q.h,{id:'torre',n:'Torreón',roof:[96,100,116],roof2:[70,74,90],wall:[150,146,152],floor:T.BRICK,door:1+((q.tx+q.ty)&1),fac:{s:'F',pal:{wall:'#969298',roof:'#5a4a7a'}}});furnish(L,bt,[{t:'barrel',ix:0,iy:0,w:40,d:30}])});
   HOUSE_LOTS.filter(l=>l.n&&l.town===town).forEach(l=>{
     const door=Math.max(1,Math.min(l.w-2,Math.floor(l.w/2)+((l.tx*7+l.ty*3)%3-1)));
-    placeB(L,STY[(n++ + l.tx)%4],l.tx,l.ty,l.w,l.h,door,{id:'casa',rent:l.id,theme})})}
+    placeB(L,STY[(n++ + l.tx)%4],l.tx,l.ty,l.w,l.h,door,{id:'casa',rent:l.id,theme,town})})}
 const LIGHTP={fireplace:[210,[255,150,60],.8],forge:[210,[255,130,40],.85],candles:[150,[255,200,110],.6],chandelier:[260,[255,205,120],.65],cauldron:[150,[120,255,170],.5],potions:[130,[200,140,255],.45],lantern:[150,[255,200,110],.55],goldpile:[110,[255,220,110],.35],stove:[130,[255,150,60],.5]};
 const EXTRA={
   alquimia:[{t:'curtain',ix:1,iy:0,w:60,col:'#5a3a8a'},{t:'pelt',ix:1,iy:3,w:70,d:44,col:'#5a4a70'}],
@@ -609,9 +609,26 @@ const THEMES={
  rock:{roof:[96,96,110],roof2:[72,72,86],pal:{wall:'#8c8c98',roof:'#60606e',shut:'#b07a3a'}},
  swamp:{roof:[70,96,70],roof2:[50,72,52],pal:{wall:'#5e6c48',roof:'#3e5a3e',shut:'#8a6a3a'}},
  forest:{roof:[58,110,70],roof2:[40,86,52],pal:{wall:'#7e5a38',roof:'#3a7448',shut:'#c0a050'}}};
+/* ---------- Look propio por ciudad: material de fachada (letra de WSTY), color de pared, de techo y de postigos para cada edificio ---------- */
+const CITY_LOOK={
+ pantano:{banco:['G','#6f8a5a','#3e5a3e','#d8c070',[58,92,66]],alquimia:['C','#8a6a42','#5a3a6a','#7ac0a0',[92,62,110]],herreria:['E','#6a6a64','#7a3a2a','#c08a3a',[110,60,44]],taberna:['C','#9a7a4a','#a85a2a','#2a6a5a',[150,80,40]],ayuntamiento:['B','#7e8a70','#4a6a52','#e0c060',[70,104,80]],casas:[['C','#8a7048','#4a6a3a','#6a8a3a'],['G','#76805e','#6a4a2a','#c0a050'],['A','#b8a878','#3e5a46','#3a6a6a']]},
+ bosque:{banco:['B','#9aa090','#2e6a3e','#e0c060',[46,100,60]],alquimia:['G','#6a8a6a','#7a4a8a','#8ad0a0',[110,70,130]],herreria:['E','#7a746a','#6a4a30','#c07a3a',[100,70,46]],taberna:['C','#a07a4a','#c0702e','#3a7a4a',[190,110,46]],ayuntamiento:['A','#e0d2a8','#2a5a38','#3a6a8a',[40,86,56]],casas:[['C','#9a7448','#2e6a3e','#d0b050'],['A','#d8c898','#4a7a3a','#4a7a5a'],['D','#c89a7a','#2a5a3a','#6a4a2a']]},
+ montana:{banco:['E','#9a9aa6','#6a6a7a','#e0b84a',[92,92,108]],alquimia:['I','#8a84a0','#5a4a8a','#a090d0',[96,80,140]],herreria:['E','#76747c','#8a3a2a','#e08a3a',[130,60,44]],taberna:['D','#b88a72','#4a4a5a','#d0a050',[84,84,100]],ayuntamiento:['B','#a8a8b8','#44546e','#e0c060',[70,86,116]],casas:[['E','#8c8c98','#5a5a6a','#b07a3a'],['D','#b0806a','#6a5a5a','#8a6a4a'],['B','#a2a2b0','#4a566e','#c0a050']]},
+ escarcha:{banco:['H','#9ab0c4','#d8e4f0','#6ac0e0',[220,232,244]],alquimia:['I','#a09ac0','#8ab0e0','#a0d0f0',[150,176,220]],herreria:['E','#8a8a94','#7a4a3a','#e09a4a',[190,200,214]],taberna:['C','#a07a52','#e8f0f8','#c04a3a',[236,242,250]],ayuntamiento:['B','#b0b8c8','#5a7aa6','#e8d070',[110,140,184]],casas:[['C','#9a7450','#e4ecf6','#3a5a8a'],['H','#a8bccc','#c8d8ea','#5a8ac0'],['A','#d8ccb0','#d0dcec','#8a4a4a']]},
+ ankra:{banco:['B','#e0cc98','#c8a040','#2a8a8a',[212,170,70]],alquimia:['F','#d8b8a0','#7a4a9a','#6a3a8a',[126,84,150]],herreria:['D','#c89870','#8a4a2a','#3a6a7a',[150,80,44]],taberna:['A','#ecd8a8','#b8503a','#2a7a8a',[190,84,60]],ayuntamiento:['B','#ead8a8','#2a8a8a','#e0b040',[44,140,140]],casas:[['A','#e6cd92','#b5683a','#3a7a8a'],['D','#d8b080','#a8532e','#2a6a7a'],['A','#ead3a0','#3a8a8a','#8a4a2a']]},
+ khet:{banco:['A','#e4d4a0','#3a9a7a','#d8b040',[58,150,120]],alquimia:['G','#a8c0a0','#2a7a6a','#e0d080',[40,120,104]],herreria:['E','#a8987a','#7a3a2a','#d89a3a',[120,60,44]],taberna:['D','#d4a880','#c0803a','#2a7a6a',[200,130,60]],ayuntamiento:['B','#e0d0a0','#3a6aa8','#e8c050',[60,104,166]],casas:[['A','#e2c88a','#4a9a7a','#3a6a8a'],['D','#d0a47a','#b8803a','#2a7a6a'],['A','#ecdab0','#3a6aa8','#8a5a2a']]},
+ darashia:{banco:['D','#d09a78','#8a3a2a','#e0c060',[140,60,44]],alquimia:['I','#b8a0b8','#6a3a7a','#d0a0d0',[100,60,120]],herreria:['E','#9a8c80','#5a4a3a','#d8883a',[96,76,60]],taberna:['A','#f0dca8','#d09a30','#a04a3a',[220,160,50]],ayuntamiento:['B','#e8d4a4','#a83a3a','#e8c850',[160,56,56]],casas:[['D','#d2a07e','#9a4a30','#2a6a7a'],['A','#e8d29a','#c8963a','#8a4a3a'],['A','#dcc08a','#6a4a8a','#3a7a7a']]},
+ palma:{banco:['B','#e0d4b0','#3a9a6a','#e8c050',[52,150,104]],alquimia:['G','#a0c4a0','#d0603a','#f0d070',[200,96,60]],herreria:['E','#a89a84','#7a4a30','#d8903a',[120,76,52]],taberna:['C','#b8885a','#e0703a','#2a8a8a',[230,120,60]],ayuntamiento:['A','#f0e4c0','#2a8a9a','#d8503a',[44,140,154]],casas:[['C','#c09a62','#4a9a50','#d06a4a'],['A','#ecdcb0','#e08a4a','#3a8a8a'],['A','#d8e4c0','#3a8a7a','#c0503a']]},
+ brisa:{banco:['A','#ece4cc','#3a7ab0','#e8c050',[58,122,176]],alquimia:['F','#b8a8c8','#c05a8a','#e0a0c0',[190,90,138]],herreria:['E','#a89c90','#6a5a4a','#e09a3a',[110,92,76]],taberna:['C','#c0925a','#d0803a','#2a7aa0',[210,130,56]],ayuntamiento:['B','#e8e0c8','#d0903a','#3a7ab0',[210,150,60]],casas:[['A','#f0e6c8','#3a8ac0','#d06a4a'],['C','#c49a60','#4aa070','#2a7a9a'],['A','#e8d8b8','#e08a50','#3a8a8a']]}};
+function cityLook(town,key,seed){const c=CITY_LOOK[town];if(!c)return null;
+  if(key==='casa'){const q=c.casas[seed%c.casas.length];return {s:q[0],wall:q[1],roof:q[2],shut:q[3],r:hexRGB(q[2]),r2:hexRGB(q[2]).map(v=>Math.max(0,v-34))}}
+  if(key==='templo'||key==='sala'){const base=key==='templo'?c.alquimia[4].map(v=>Math.min(255,v+75)):c.taberna[4].map(v=>Math.max(0,v-26)),hx='#'+base.map(v=>v.toString(16).padStart(2,'0')).join('');return {s:'B',wall:hx,roof:hx,shut:'#e0c060',r:base,r2:base.map(v=>Math.max(0,v-34))}}
+  const q=c[key];if(!q)return null;return {s:q[0],wall:q[1],roof:q[2],shut:q[3],r:q[4],r2:q[4].map(v=>Math.max(0,v-34))}}
 function placeB(L,key,tx,ty,w,h,door,extra){let st=HOUSE_STYLES[key];const TH=extra&&extra.theme&&THEMES[extra.theme];
   if(TH)st=Object.assign({},st,{roof:TH.roof,roof2:TH.roof2,chim:TH.chim===undefined?st.chim:TH.chim,fac:st.fac&&Object.assign({},st.fac,{pal:Object.assign({},st.fac.pal,TH.pal)})});
-  const b=buildHouse(L,tx,ty,w,h,Object.assign({id:key,n:st.n,roof:st.roof,roof2:st.roof2,wall:st.wall,floor:st.floor,chim:st.chim,door,fac:st.fac,rugs:st.rugs},extra||{}));
+  const LK=extra&&extra.town?cityLook(extra.town,key.indexOf('casa')===0?'casa':key,(tx*7+ty*3)):null;
+  if(LK)st=Object.assign({},st,{lc:LK.r,roof:LK.r,roof2:LK.r2,fac:Object.assign({},st.fac,{s:LK.s,pal:Object.assign({},st.fac&&st.fac.pal,{wall:LK.wall,roof:LK.roof,shut:LK.shut})})});
+  const b=buildHouse(L,tx,ty,w,h,Object.assign({id:key,n:st.n,lc:st.lc,roof:st.roof,roof2:st.roof2,wall:st.wall,floor:st.floor,chim:st.chim,door,fac:st.fac,rugs:st.rugs},extra||{}));
   furnish(L,b,extra&&extra.rent?[]:st.props);if(st.npc){const n=st.npc;L.npcs.push({lvl:'sur',k:n.k,n:n.n,set:n.set,sc:n.sc,x:(tx+1+n.ix)*TS,y:(ty+1+n.iy)*TS,home:[(tx+1+n.ix)*TS,(ty+1+n.iy)*TS],inside:b});if(extra&&extra.npcName)L.npcs[L.npcs.length-1].n=extra.npcName}return b}
 function genSurface(){
   const W=CW,H=CH,L=new Level('sur','Superficie',W,H);L.wallStyle='city';
@@ -968,10 +985,10 @@ function buildCity(L,d){
   const G=GEOM[d.id],w=G.wall,N=G.named,CAPITAL=!!d.capital,Mg=d.clear,pz=G.plaza,mk=G.market;
   for(let y=w.y0-Mg;y<=w.y1+Mg;y++)for(let x=w.x0-Mg;x<=w.x1+Mg;x++)if(L.get(x,y)===T.WATER&&(Mg>0||capInside(G,x,y,0)))L.set(x,y,T.GRASS);
   buildLots(L,d.id,d.theme);buildSalas(L,d.id);buildTemplos(L,d.id);
-  placeB(L,'banco',N.banco[0],N.banco[1],9,9,4,{theme:d.theme,door2:1,npcName:d.bank});
-  placeB(L,'alquimia',N.alquimia[0],N.alquimia[1],9,7,3,{theme:d.theme,npcName:CAP_NPCS[d.id]&&CAP_NPCS[d.id][0]});
-  placeB(L,'herreria',N.herreria[0],N.herreria[1],9,8,3,{theme:d.theme,npcName:CAP_NPCS[d.id]&&CAP_NPCS[d.id][1]});
-  placeB(L,'taberna',N.taberna[0],N.taberna[1],9,9,2,{theme:d.theme,npcName:CAP_NPCS[d.id]&&CAP_NPCS[d.id][2]});
+  placeB(L,'banco',N.banco[0],N.banco[1],9,9,4,{theme:d.theme,town:d.id,door2:1,npcName:d.bank});
+  placeB(L,'alquimia',N.alquimia[0],N.alquimia[1],9,7,3,{theme:d.theme,town:d.id,npcName:CAP_NPCS[d.id]&&CAP_NPCS[d.id][0]});
+  placeB(L,'herreria',N.herreria[0],N.herreria[1],9,8,3,{theme:d.theme,town:d.id,npcName:CAP_NPCS[d.id]&&CAP_NPCS[d.id][1]});
+  placeB(L,'taberna',N.taberna[0],N.taberna[1],9,9,2,{theme:d.theme,town:d.id,npcName:CAP_NPCS[d.id]&&CAP_NPCS[d.id][2]});
   /* palacio (capital) o ayuntamiento */
   {const P=N.palacio;
    if(CAPITAL){const b=buildHouse(L,P[0],P[1],P[2],P[3],{id:'palacio',n:'Palacio Real',roof:[190,150,60],roof2:[150,110,40],wall:[226,218,200],floor:T.BRICK,door:11,door2:1,chim:1,fac:{s:'B',pal:{wall:'#e2dac8',roof:'#b89a3c'}},rugs:[[10,0,2,10]]});
@@ -979,7 +996,7 @@ function buildCity(L,d){
     furnish(L,b,[{t:'altar',ix:10,iy:0,w:110,d:44},{t:'banner',ix:2,iy:0,w:40,up:130,col:'#b8332a'},{t:'banner',ix:6,iy:0,w:40,up:130,col:'#b8332a'},{t:'banner',ix:15,iy:0,w:40,up:130,col:'#b8332a'},{t:'banner',ix:19,iy:0,w:40,up:130,col:'#b8332a'},
      {t:'statue',ix:0,iy:0,w:46,d:38,col:'#d9b640'},{t:'statue',ix:21,iy:0,w:46,d:38,col:'#d9b640'},{t:'chandelier',ix:6,iy:4,w:40},{t:'chandelier',ix:16,iy:4,w:40},
      {t:'candles',ix:8,iy:0,w:30,d:24},{t:'candles',ix:13,iy:0,w:30,d:24},{t:'plant',ix:0,iy:8,w:36,d:28},{t:'plant',ix:21,iy:8,w:36,d:28},{t:'plant',ix:4,iy:8,w:36,d:28},{t:'plant',ix:17,iy:8,w:36,d:28}])}
-   else{const b=buildHouse(L,P[0],P[1],P[2],P[3],{id:'ayuntamiento',n:'Ayuntamiento',roof:[150,86,70],roof2:[118,64,52],wall:[214,200,176],floor:T.BRICK,door:6,door2:1,chim:1,fac:{s:'B',pal:{wall:'#d6c8b0',roof:'#96564a'}},rugs:[[5,0,2,8]]});
+   else{const LK=cityLook(d.id,'ayuntamiento',0)||{s:'B',wall:'#d6c8b0',roof:'#96564a',r:[150,86,70],r2:[118,64,52],shut:'#3a6a8a'};const b=buildHouse(L,P[0],P[1],P[2],P[3],{id:'ayuntamiento',n:'Ayuntamiento',lc:LK.r,roof:LK.r,roof2:LK.r2,wall:[214,200,176],floor:T.BRICK,door:6,door2:1,chim:1,fac:{s:LK.s,pal:{wall:LK.wall,roof:LK.roof,shut:LK.shut}},rugs:[[5,0,2,8]]});
     L.npcs.push({lvl:'sur',k:'human_m',n:'Maestro del Gremio',set:2,sc:1,x:(P[0]+1+6.5)*TS,y:(P[1]+1+4.2)*TS,home:[(P[0]+1+6.5)*TS,(P[1]+1+4.2)*TS],inside:b});
     furnish(L,b,[{t:'altar',ix:5,iy:0,w:100,d:44},{t:'banner',ix:2,iy:0,w:40,up:130,col:'#3a6a8a'},{t:'banner',ix:9,iy:0,w:40,up:130,col:'#3a6a8a'},{t:'chandelier',ix:6,iy:3,w:40},{t:'plant',ix:0,iy:6,w:36,d:28},{t:'plant',ix:11,iy:6,w:36,d:28}])}}
   /* puestos del mercado */
