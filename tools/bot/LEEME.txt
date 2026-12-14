@@ -12,3 +12,7 @@ Modos:
 Detecta: excepciones de JS (con pila), NaN/oro negativo/vida>máxima/monstruos de más, atascos, muertes y qué las causó, errores de consola.
 Límites: cada jugador es independiente (no hay servidor compartido en el sandbox); los monstruos/jefes de otros mapas (islas, abismo) no se pueden probar con "duel".
 Detalle: /tmp/bot_report.json
+
+Notas v2.1: el bot se detiene si el servidor local no está (lo levanta solo). Los atascos bajaron de ~70-130 a ~8-16 por 30 min.
+Las muertes de nivel bajo ocurren casi todas al cruzar zonas de nivel 20-44 rumbo a una zona de caza lejana (la zona de nivel 1-6 más cercana está a ~3700 px de la ciudad):
+puede ser un hueco de diseño (no hay zona de principiante cerca) o simplemente el bot sin mapa; ver "muertes por" en el reporte de farm.

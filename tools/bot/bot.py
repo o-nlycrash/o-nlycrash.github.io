@@ -34,7 +34,7 @@ SETUP=r"""({voc,lv,gear})=>{const D=window.__dbg,h=D.hero;h.voc=voc;h.lv=lv;h.xp
  const L=D.LV,sp=(L.spawns||[]).filter(s=>s.lv[0]<=lv+3&&s.lv[1]>=lv-4)[0];if(sp){const x=(sp.x0+sp.x1)/2,y=(sp.y0+sp.y1)/2;for(let r=0;r<400;r+=40)for(let a=0;a<6.3;a+=.7){const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(!D.blocked(L,px,py,h.h)){h.x=px;h.y=py;return {ok:1,at:[px|0,py|0]}}}}
  return {ok:0}}"""
 FARM=r"""async({voc,mins,seed,gear,chunk})=>{const D=window.__dbg;
- if(!window.__bot){window.__bot=BOT.make({seed,noShop:gear==='tier'});window.__run=BOT.runner()}
+ if(!window.__bot){window.__bot=BOT.make({seed,noShop:gear==='tier',dbg:true});window.__run=BOT.runner()}
  const n=Math.round(chunk*20);for(let i=0;i<n;i++){window.__bot.step(.05);window.__run.tick(.05)}
  return window.__bot.report()}"""
 def job_farm(a):
@@ -120,7 +120,14 @@ def show_farm(r):
     if r.get('cause'):print('    muertes por:',dict(sorted(r['cause'].items(),key=lambda x:-x[1])[:6]))
     for k in('viol','exc','errs'):
         if r.get(k):print('   ⚠',k,r[k])
+def ensure_server():
+    import socket,subprocess
+    try: socket.create_connection(('localhost',8765),1).close();return
+    except Exception: pass
+    root=os.path.abspath(os.path.join(HERE,'..','..'))
+    subprocess.Popen([sys.executable,'-m','http.server','8765'],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True);time.sleep(1.5)
 def main():
+    ensure_server()
     ap=argparse.ArgumentParser();ap.add_argument('mode',choices=['farm','duel','raid','smoke','party']);ap.add_argument('--min',type=float,default=15)
     ap.add_argument('--vocs',default='knight,paladin,druid,sorcerer,monk');ap.add_argument('--start',type=int,default=1);ap.add_argument('--gear',default='real')
     ap.add_argument('--lvs',default='5,15,30,60,100');ap.add_argument('--per',type=int,default=3);ap.add_argument('--n',type=int,default=2);ap.add_argument('--secs',type=int,default=90)
