@@ -255,6 +255,17 @@ if(typeof CAP_NPCS!=='undefined')Object.keys(CAP_NPCS).forEach(cid=>{const R=REG
  if(M[1])P(2,L0+3,'tav_'+cid+'1',[{t:'kill',id:M[1],n:8}].concat(M[2]?[{t:'kill',id:M[2],n:6}]:[]),['Los que acechan de noche','Ahora son '+nm(1)+(M[2]?' y '+nm(2):'')+' los que asustan al pueblo. Acaba con ellos: 8 y 6.'],.2);
  if(loot&&M[1])P(3,L0+5,'tav_'+cid+'2',[{t:'have',id:loot[0],n:8},{t:'kill',id:M[M.length-1],n:5}],['Encargo del tabernero','Necesito 8 botines de la región ('+(ITEM(loot[0])||{n:loot[0]}).n+') para el banquete, y que despejes 5 '+nm(M.length-1)+' que rondan por ahí.'],.25)});
 
+/* misiones de zona profunda: 3 más por ciudad (cadena tras las de taberna), con los monstruos de la zona lejana (wd_) */
+if(typeof CAP_NPCS!=='undefined'||1)CITY_DEFS.forEach(cd=>{const cid=cd.id,R=REGIONES['wd_'+cid];if(!R)return;
+ const g=cd.capital?'Garrus · Guardia':(CAP_NPCS[cid]||[])[2];if(!g)return;
+ const M=R.mobs.map(m=>m[0]),L0=R.lv[0],nm=i=>(MOBS[M[i]]||{}).n||M[i],loot=(R.mobs[0][10]||[])[0]||(R.mobs[R.mobs.length-1][10]||[])[0];
+ const pre3=cd.capital?null:'tav_'+cid+'3',tg=Math.max(1,Math.min(9,Math.round((L0+6)/9)));
+ const rw=(lv,f,x)=>Object.assign({xp:Math.round(f*xpNeed(lv)/100)*100,gold:Math.round(lv*lv*3/50)*50,items:{hp2:4,mp2:3}},x||{});
+ const P=(n,lv,pre,o,t,say,f,x)=>QUESTS.push({id:'prof_'+cid+n,g,n:t,lv,pre,story:1,o,r:rw(lv,f,x),say});
+ P(1,L0,pre3,[{t:'kill',id:M[0],n:10}].concat(M[1]?[{t:'kill',id:M[1],n:8}]:[]),'Más allá de '+cd.name,'Pasando '+R.place+' las cosas se ponen feas: '+nm(0)+(M[1]?' y '+nm(1):'')+' dominan la zona. Mata 10'+(M[1]?' y 8':'')+' y me dirás qué hay ahí.',.2);
+ if(loot)P(2,L0+3,'prof_'+cid+'1',[{t:'have',id:loot[0],n:10}].concat(M[2]?[{t:'kill',id:M[2],n:8}]:[{t:'kill',id:M[0],n:10}]),'Botín de la zona profunda','Necesito 10 botines de '+R.place+' ('+(ITEM(loot[0])||{n:loot[0]}).n+')'+(M[2]?' y que despejes 8 '+nm(2):'')+'. Es peligroso: ve bien curado.',.25);
+ P(3,L0+6,loot?'prof_'+cid+'2':'prof_'+cid+'1',[{t:'kill',id:M[M.length-1],n:12}],'Cacería mayor en '+R.place,'El peor de la zona es '+nm(M.length-1)+'. Mata 12 y la ruta quedará abierta. Te pagaré muy bien.',.35,tg?{gear:[gid(['head','chest','legs','boots','weapon','shield','ring','amulet'][(L0*7+cid.length)%8],tg)]}:{})});
+
 /* ---------- misiones de las islas (3 por isla, en cadena; las da el guía del puerto) ---------- */
 (()=>{const I=(id,g,n,lv,pre,o,say,x)=>QUESTS.push({id,g,n,lv,pre,isla:1,o,r:Object.assign({xp:Math.round(.22*xpNeed(lv)/100)*100,gold:Math.round(lv*lv*2.4/50)*50},x||{}),say});
  I('hie1q','Cazadora Ingrid','Lobos del hambre',30,null,[{t:'kill',id:'lobo_artico',n:10}],'Los lobos árticos bajaron de la Taiga Helada (la parte de nieve al norte del puerto) y ya no le temen a nadie. Cázame 10; sus pieles se venden bien.',{items:{hp3:3}});
