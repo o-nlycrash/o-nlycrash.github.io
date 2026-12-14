@@ -24,3 +24,9 @@ python3 voidspire/cine/grabar.py voidspire/cine/ejemplo.json salida.mp4 [--ss 2]
 ## Límites conocidos
 - La cámara es 2D con vista de arriba: paneo, zoom, órbita circular y cámara lenta sí; giro real en 3D o primera persona no.
 - Los monstruos del guion no pelean solos (su IA está apagada): todo lo mandas tú.
+
+## Modo 3D (prueba)
+`"out":{"mode":"3d"}` en el guion usa el mismo mapa y los mismos actores con una cámara 3D real (three.js): suelo con las losas del juego, edificios como cajas con techo, personajes como cartones que miran a la cámara (ven de frente, espalda o lado según hacia dónde caminan). Ejemplo: `historia3d.json`.
+Eventos de cámara 3D (`tl`): `{"cam3":{"fp":"hero","fov":72,"bob":1.4}}` primera persona · `{"cam3":{"chase":"hero","d":3,"h":1.9,"side":.8}}` hombro · `{"cam3":{"orbit":{"around":"actor"|[tx,ty],"r":3.2,"h":1.5,"from":200,"turns":.35,"dur":3}}}` órbita real · `{"cam3":{"pos":[tx,ty,altura],"look":[tx,ty,altura]|"actor","dur":2}}` travelling.
+Faltan en 3D: árboles y objetos del mapa, gente de la ciudad y efectos de habilidades (solo anillos de luz). Tarda ~1,5 min por cada 9 s a 1080×1920.
+Opciones nuevas: `"npcs":false` oculta a la gente de la ciudad; `"mood"` 0/1/2 día/atardecer/noche.

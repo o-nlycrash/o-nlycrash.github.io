@@ -22,7 +22,7 @@ if not url:  # servidor local sobre la carpeta del repo
     url='http://127.0.0.1:%d/voidspire/index.html'%srv.server_address[1]
 ss=a.ss
 with sync_playwright() as p:
-    kw={'args':['--no-sandbox','--use-gl=swiftshader','--ignore-gpu-blocklist']}
+    kw={'args':['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}
     if a.chrome:kw['executable_path']=a.chrome
     elif os.path.exists('/usr/bin/google-chrome'):kw['executable_path']='/usr/bin/google-chrome'
     b=p.chromium.launch(**kw);pg=b.new_page(viewport={'width':W,'height':H},device_scale_factor=ss)
@@ -33,7 +33,7 @@ with sync_playwright() as p:
     try:pg.get_by_text('Saltar').first.click(timeout=3000)
     except Exception:pass
     pg.wait_for_timeout(1200)
-    info=pg.evaluate("sc=>{try{return CINE.load(sc)}catch(e){return {error:String(e.message||e)}}}",sc)
+    info=pg.evaluate("async sc=>{try{return sc.out&&sc.out.mode==='3d'?await CINE.load3d(sc):CINE.load(sc)}catch(e){return {error:String(e.message||e)}}}",sc)
     if 'error' in info:print('ERROR en el guion:',info['error']);sys.exit(1)
     n=a.solo or info['frames'];print('cuadros:',n,'fps:',fps,'lienzo:',info['w'],'x',info['h'])
     stills=set(int(x) for x in a.stills.split(',') if x)
