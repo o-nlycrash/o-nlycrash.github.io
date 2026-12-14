@@ -40,7 +40,7 @@ const TAREAS=(function(){
   function unassign(k){const x=X();delete x.ch[k];try{saveGame()}catch(e){}}
   /* bonus que aplica el juego (se suma a los de Prey y Bestiario) */
   function kBonus(id,type){try{const x=X();let v=0;if(x.ch[type]===id&&CH[type]&&x.ch.own.includes(type))v+=CH[type].v;
-      if(type==='dmg'&&isB(id)){const t=btTier(x.bt[id]|0);if(t)v+=BT_B[t-1]}return v}catch(e){return 0}}
+      if(type==='xp'&&typeof FOSA!=='undefined'&&FOSA.mastery(id))v+=.10;if(type==='dmg'&&isB(id)){const t=btTier(x.bt[id]|0);if(t)v+=BT_B[t-1]}return v}catch(e){return 0}}
   /* conteos */
   (function(){const o=window.killMob;if(typeof o==='function')window.killMob=function(b){const r=o.apply(this,arguments);try{if(b&&b.mob){const w=gen();w.tasks.forEach(t=>{if(t.t==='k'&&t.id===b.mob&&t.h<t.n)t.h++});
       if(isB(b.mob)){const x=X(),old=btTier(x.bt[b.mob]|0);x.bt[b.mob]=(x.bt[b.mob]|0)+1;const nw=btTier(x.bt[b.mob]);if(nw>old)toast('👑 Bosstiary: '+MOBS[b.mob].n+' ×'+x.bt[b.mob]+' · +'+(BT_B[nw-1]*100)+'% de daño y '+BT_PTS[nw-1]+' pts de charm',4500)}}}catch(e){}return r}})();

@@ -843,6 +843,7 @@ function renderNpc(){
   else if(tb==='Comprar'&&info.role==='shop'){
     h+=Object.keys(POTS).map(k=>{const P=POTS[k],lock=hero.lv<P.req;return '<div class="row"><span style="font-size:16px">'+P.ic+'</span><span class="nm">'+P.n+'<span class="sub">Restaura '+P.v+(P.k==='hp'?' de vida':' de maná')+(lock?' · 🔒 Nv '+P.req:'')+' · tienes '+itemCount(k)+'</span></span><b>'+gp(P.p)+' <i class="cn"></i></b><button class="sb" data-a="buy:'+k+':1" '+(lock||hero.gold<P.p?'disabled':'')+'>×1</button><button class="sb" data-a="buy:'+k+':5" '+(lock||hero.gold<P.p*5?'disabled':'')+'>×5</button></div>'}).join('')+FOODS.map(f=>'<div class="row"><span style="font-size:16px">'+f.ic+'</span><span class="nm">'+f.n+'<span class="sub">Comer: regeneras vida y maná más rápido durante '+Math.round(f.t/60*10)/10+' min</span></span><b>'+gp(f.p)+' <i class="cn"></i></b><button class="sb" data-a="eat:'+f.id+'" '+(hero.gold<f.p||(hero.food||0)>=FOOD_MAX?'disabled':'')+'>Comer</button></div>').join('')}
   else if(tb==='Portales'){const tw=TEMPLOS.find(x=>x.npc===n.n)||TEMPLOS[0],here=TEMPLE_SPAWN[tw.town];
+    h+=(typeof FOSA!=='undefined'?FOSA.html(here,tw.town):'');
     h+='<div class="note">🌀 Portales del Vacío: cada templo tiene uno. Solo llevan a templos de ciudades que ya descubriste (camina hasta ellas una vez). El precio sube con la distancia y tu nivel. No se usan en combate ni con calavera.</div>';
     h+=TEMPLOS.filter(x=>x.town!==tw.town&&TEMPLE_SPAWN[x.town]).map(x=>{const d=TEMPLE_SPAWN[x.town],c=portalCost(here,d),seen=portalSeen(d),ok=seen&&hero.gold>=c&&!hero.skull&&T0-(hero.lastHit||-99)>=6;
       return '<div class="row"><span class="nm">🌀 '+HOUSE_TOWNS[x.town].n+'<span class="sub">'+(seen?gp(c)+' <i class="cn"></i>':'🌫️ Aún no la has descubierto')+'</span></span><button class="sb'+(ok?' go':'')+'" data-a="ptp:'+x.town+':'+tw.town+'" '+(ok?'':'disabled')+'>Viajar</button></div>'}).join('')}
@@ -913,6 +914,7 @@ function npcAction(a){
   else if(k==='dbuy')CASA.buy(p[1]);
   else if(k==='hstat')CASA.startTrain(p[1],'s');
   else if(k==='cpick'){const id=p[1],tp=TEMPLE_SPAWN[id];if(!CITY_PICK.some(c=>c[0]===id))return;hero.temple=id;showPanel('#pNpc',false);if(id!=='ciudad'&&tp)goTo('sur',tp.x,tp.y);toast('⛪ Ahora vives en '+HOUSE_TOWNS[id].n+'. Si mueres, despertarás en su templo.',4200);try{saveGame()}catch(e){}}
+  else if(k==='fosa'){const tw=TEMPLE_SPAWN[p[2]];if(tw&&typeof FOSA!=='undefined'&&FOSA.start(p[1],tw)){showPanel('#pNpc',false);npcUI=null}}
   else if(k==='ptp'){const dst=TEMPLE_SPAWN[p[1]],src=TEMPLE_SPAWN[p[2]];if(!dst||!src||!LV||LV.id!=='sur')return;const c=portalCost(src,dst);
     if(!portalSeen(dst))toast('🌫️ Aún no has descubierto esa ciudad',2000);else if(hero.skull)toast('☠ No puedes usar portales con calavera',2000);else if(T0-(hero.lastHit||-99)<6)toast('🌀 No puedes usar el portal en pleno combate',2200);else if(hero.gold<c)toast('🌀 Te faltan monedas ('+gp(c)+')',2200);
     else{hero.gold-=c;hero.x=dst.x;hero.y=dst.y+TS;hero.target=null;toast('🌀 El portal te llevó a '+HOUSE_TOWNS[p[1]].n,3000);showPanel('#pNpc',false);npcUI=null;try{saveGame()}catch(e){}}}
