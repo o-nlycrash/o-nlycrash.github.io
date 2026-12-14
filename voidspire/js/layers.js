@@ -28,15 +28,38 @@ const RELICS=[
  {k:'sello_ring',slot:'ring',v:null,t:4,n:'Anillo del Cronista',b:{atk:.08},src:'Misión «La Cámara de los Sellos»'},
  {k:'sello_shield',slot:'shield',v:null,t:4,n:'Escudo del Décimo Sello',b:{def:.10,hp:.06},src:'Misión «El Décimo Sello»'},
  {k:'sello_amu',slot:'amulet',v:null,t:4,n:'Amuleto del Guardián',b:{hp:.08,mp:.08},src:'Jefe: Guardián del Décimo Sello (15%)'},
- {k:'lich_head',slot:'head',v:null,t:3,n:'Corona del Rey Lich',b:{mp:.10,def:.04},src:'Jefe: Rey Lich (12%)'}];
+ {k:'lich_head',slot:'head',v:null,t:3,n:'Corona del Rey Lich',b:{mp:.10,def:.04},src:'Jefe: Rey Lich (12%)'},
+ /* reliquias de ciudad (premio de la última «Cacería mayor» de cada ciudad) */
+ {k:'c_ciudad',slot:'head',v:null,t:2,n:'Yelmo del Monte Alto',b:{def:.06,hp:.04},src:'Cacería mayor · Monte Alto del Reino'},
+ {k:'c_bosque',slot:'boots',v:null,t:3,n:'Botas del Corazón Verde',b:{hp:.06,def:.04},src:'Cacería mayor · Corazón del Bosque'},
+ {k:'c_pantano',slot:'legs',v:null,t:3,n:'Grebas del Fango Profundo',b:{def:.08},src:'Cacería mayor · Fango Profundo'},
+ {k:'c_palma',slot:'ring',v:null,t:3,n:'Anillo de la Jungla Honda',b:{atk:.08},src:'Cacería mayor · Jungla Honda de Palma'},
+ {k:'c_montana',slot:'head',v:null,t:4,n:'Yelmo de Kar-Dun',b:{def:.06,hp:.06},src:'Cacería mayor · Picos Rotos de Kar-Dun'},
+ {k:'c_brisa',slot:'boots',v:null,t:4,n:'Botas del Acantilado',b:{atk:.04,hp:.06},src:'Cacería mayor · Acantilados de Brisa'},
+ {k:'c_escarcha',slot:'chest',v:null,t:4,n:'Peto del Glaciar Negro',b:{def:.10,hp:.05},src:'Cacería mayor · Glaciar Negro'},
+ {k:'c_ankra',slot:'amulet',v:null,t:4,n:'Amuleto de las Tumbas',b:{mp:.10,hp:.05},src:'Cacería mayor · Tumbas de Ankrahmun'},
+ {k:'c_khet',slot:'legs',v:null,t:5,n:'Grebas de Khet Hundido',b:{def:.08,mp:.05},src:'Cacería mayor · Ruinas Hundidas de Khet'},
+ {k:'c_darashia',slot:'ring',v:null,t:5,n:'Anillo de las Dunas Malditas',b:{atk:.10},src:'Cacería mayor · Dunas Malditas'},
+ /* armas únicas por vocación de nivel alto: Titán (Nv 90) y Eclipse Negro (Nv 220) */
+ {k:'grieta_k',slot:'weapon',v:'knight',t:8,n:'Hoja del Titán Caído',b:{atk:.10,hp:.08},src:'Misión «El Titán»'},
+ {k:'grieta_p',slot:'weapon',v:'paladin',t:8,n:'Arco del Titán Caído',b:{atk:.15},src:'Misión «El Titán»'},
+ {k:'grieta_d',slot:'weapon',v:'druid',t:8,n:'Bastón Rúnico del Titán',b:{atk:.10,mp:.12},src:'Misión «El Titán»'},
+ {k:'grieta_s',slot:'weapon',v:'sorcerer',t:8,n:'Cetro del Titán Caído',b:{atk:.14,mp:.08},src:'Misión «El Titán»'},
+ {k:'grieta_m',slot:'weapon',v:'monk',t:8,n:'Puños del Titán',b:{atk:.12,hp:.05,mp:.05},src:'Misión «El Titán»'},
+ {k:'abismo_k',slot:'weapon',v:'knight',t:16,n:'Hoja del Eclipse Negro',b:{atk:.10,hp:.08},src:'Misión «Sumo Sacerdote Eclipse»'},
+ {k:'abismo_p',slot:'weapon',v:'paladin',t:16,n:'Arco del Eclipse Negro',b:{atk:.15},src:'Misión «Sumo Sacerdote Eclipse»'},
+ {k:'abismo_d',slot:'weapon',v:'druid',t:16,n:'Bastón del Eclipse Negro',b:{atk:.10,mp:.12},src:'Misión «Sumo Sacerdote Eclipse»'},
+ {k:'abismo_s',slot:'weapon',v:'sorcerer',t:16,n:'Cetro del Eclipse Negro',b:{atk:.14,mp:.08},src:'Misión «Sumo Sacerdote Eclipse»'},
+ {k:'abismo_m',slot:'weapon',v:'monk',t:16,n:'Garras del Eclipse Negro',b:{atk:.12,hp:.05,mp:.05},src:'Misión «Sumo Sacerdote Eclipse»'}];
 const RELIC_DROP={guardian_sello:['sello_amu',.15],rey_lich:['lich_head',.12]};
-const RELIC_W={knight:'sello_k',paladin:'sello_p',druid:'sello_d',sorcerer:'sello_s',monk:'sello_m'};
+const RELIC_SFX={knight:'k',paladin:'p',druid:'d',sorcerer:'s',monk:'m'};
+const relicKey=k=>/_w$/.test(k)?k.slice(0,-1)+RELIC_SFX[VOC()]:k;  /* 'sello_w' -> arma única de tu vocación */
 const relicIdOf=k=>{const r=RELICS.find(x=>x.k===k);return r.slot+':'+(100+RELICS.filter(x=>x.slot===r.slot).indexOf(r))};
 const relicOf=(slot,idx)=>{const o=EQO(slot)[idx];return o&&o.rk?RELICS.find(r=>r.k===o.rk):null};
 const relicOk=r=>!r||!r.v||r.v===VOC();
 const RB_TXT={atk:'ataque',def:'defensa',hp:'vida',mp:'maná'};
 const relicTxt=o=>{const r=o&&o.rk?RELICS.find(x=>x.k===o.rk):null;return r?' · ✨ '+Object.keys(r.b).map(k=>'+'+Math.round(r.b[k]*100)+'% '+RB_TXT[k]).join(' ')+(r.v?' · solo '+VOCS[r.v].n:''):''};
-function relicB(eq){const o={atk:0,def:0,hp:0,mp:0};for(const s of EQ_SLOTS){const r=relicOf(s,eq[s]);if(r&&relicOk(r))for(const k in r.b)o[k]+=r.b[k]}return o}
+function relicB(eq){const o={atk:0,def:0,hp:0,mp:0};for(const s of EQ_SLOTS){const r=relicOf(s,eq[s]);if(r&&relicOk(r))for(const k in r.b)o[k]+=r.b[k]}for(const k in o)o[k]=Math.min(.25,o[k]);return o}
 const EQ_OPTS={};
 function EQO(slot){return EQ_OPTS[slot]||(EQ_OPTS[slot]=eqOptions(slot))}
 const ringAtk=t=>Math.round(SETS[t].atk*.12)+1,amuDef=t=>Math.round(SETS[t].def*.12);
