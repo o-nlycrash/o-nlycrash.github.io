@@ -32,7 +32,7 @@ const gp=n=>Math.round(n*GM).toLocaleString('es');
 const coinsTxt=n=>{const g=Math.round(n*GM),c=Math.floor(g/10000),p=Math.floor(g%10000/100),o=g%100,a=[];if(c)a.push(c+' cristal');if(p)a.push(p+' platino');if(o||!a.length)a.push(o+' oro');return a.join(' · ')};
 const manaRegen=()=>(.5+hero.lv*.03)*((hero.food||0)>0?2.5:1);               /* maná por segundo: MUY lento, para eso están las pociones */
 const SLOTW={head:2,chest:4,legs:3,boots:2,weapon:4,shield:3,ring:1,amulet:1};
-const gStat=id=>{const p=id.split(':'),sl=p[0],ix=+p[1],t=(sl==='weapon'||sl==='ring')?ix-1:ix;return typeof eqItemStat==='function'?eqItemStat(sl,t):''};
+const gStat=id=>{const p=id.split(':'),sl=p[0],ix=+p[1],o=EQO(sl)[ix],t=o?o.t:-1;return typeof eqItemStat==='function'?eqItemStat(sl,t)+relicTxt(o):''};
 const gid=(slot,tier)=>slot+':'+((slot==='weapon'||slot==='ring')?tier+1:tier);
 const gearOpt=id=>{const p=id.split(':');return {slot:p[0],i:+p[1],o:EQO(p[0])[+p[1]]}};
 const gearTier=id=>gearOpt(id).o.t;
@@ -295,9 +295,9 @@ function loreHTML(npc){const c=loreCity(npc),L=LORE[c];if(!L)return '';const don
 MOB_DROPS.guardian_sello=[['cristal',.9],['mena_hierro',.6]];
 (()=>{const rw=(lv,f,x)=>Object.assign({xp:Math.round(f*xpNeed(lv)/100)*100,gold:Math.round(lv*lv*3/50)*50,items:{hp3:4,mp3:4}},x||{});
  const g=(sl,lv)=>gid(sl,Math.max(1,Math.min(9,Math.round((lv+6)/9))));
- QUESTS.push({id:'sel1',g:'Garrus · Guardia',n:'La Cámara de los Sellos',lv:34,pre:'crn11',story:1,o:[{t:'kill',id:'esqueleto',n:20}],r:rw(34,.3,{cos:'aura_sellos'}),say:'Los nueve sellos aguantan, pero el décimo está bajo mi ciudad. Terminaste las Crónicas, así que la entrada de la Cámara (al este del templo) ya se abrió para ti. Limpia a 20 esqueletos de sus pasillos.'});
+ QUESTS.push({id:'sel1',g:'Garrus · Guardia',n:'La Cámara de los Sellos',lv:34,pre:'crn11',story:1,o:[{t:'kill',id:'esqueleto',n:20}],r:rw(34,.3,{cos:'aura_sellos',relic:['sello_ring']}),say:'Los nueve sellos aguantan, pero el décimo está bajo mi ciudad. Terminaste las Crónicas, así que la entrada de la Cámara (al este del templo) ya se abrió para ti. Limpia a 20 esqueletos de sus pasillos.'});
  QUESTS.push({id:'sel2',g:'Garrus · Guardia',n:'Los Guardianes corrompidos',lv:38,pre:'sel1',story:1,o:[{t:'kill',id:'cultista',n:20},{t:'kill',id:'ghoul',n:15}],r:rw(38,.35,{cos:'tr_cronista',gear:[g('chest',38)]}),say:'Los cultistas de Morgath y los ghouls custodian el sello como si fuera suyo. Mata a 20 cultistas y 15 ghouls en la Cámara.'});
- QUESTS.push({id:'sel3',g:'Garrus · Guardia',n:'El Décimo Sello',lv:42,pre:'sel2',story:1,o:[{t:'kill',id:'guardian_sello',n:1}],r:rw(42,.6,{cos:'nm_cronista',soul:1,gear:[g('weapon',42),g('shield',42)]}),say:'Al fondo espera el Guardián del Décimo Sello, corrompido por la grieta. Derrótalo y el sello quedará a salvo. Serás recordado como Guardián de los Sellos.'})})();
+ QUESTS.push({id:'sel3',g:'Garrus · Guardia',n:'El Décimo Sello',lv:42,pre:'sel2',story:1,o:[{t:'kill',id:'guardian_sello',n:1}],r:rw(42,.6,{cos:'nm_cronista',soul:1,relic:['sello_w','sello_shield']}),say:'Al fondo espera el Guardián del Décimo Sello, corrompido por la grieta. Derrótalo y el sello quedará a salvo. Serás recordado como Guardián de los Sellos.'})})();
 /* ---------- misiones de las islas (3 por isla, en cadena; las da el guía del puerto) ---------- */
 (()=>{const I=(id,g,n,lv,pre,o,say,x)=>QUESTS.push({id,g,n,lv,pre,isla:1,o,r:Object.assign({xp:Math.round(.22*xpNeed(lv)/100)*100,gold:Math.round(lv*lv*2.4/50)*50},x||{}),say});
  I('hie1q','Cazadora Ingrid','Lobos del hambre',30,null,[{t:'kill',id:'lobo_artico',n:10}],'Los lobos árticos bajaron de la Taiga Helada (la parte de nieve al norte del puerto) y ya no le temen a nadie. Cázame 10; sus pieles se venden bien.',{items:{hp3:3}});
@@ -434,9 +434,9 @@ const trainCost=n=>Math.round(2500*Math.pow(n+1,1.6)/50)*50;
 const trainReq=n=>8+4*n;
 function trainB(){const o={};for(const k in TRAIN_STATS)o[k]=1+TRAIN_PCT*trainLv(k);return o}
 function recalcStats(full){
-  const s=eqStats(hero.eq),dm=durMult();
-  const rs=raceSt(),rf=refBonus();const tb=trainB();hero.def=Math.round((s.def*dm.def*rf.def+hero.lv*.2)*rs.def*tb.def);hero.atk=Math.round((s.atk*dm.atk*rf.atk+hero.lv*.3)*rs.atk*tb.atk);hero.set=s.full;
-  const RG=(VOCS[VOC()]||{}).gain||[5,6];hero.mhp=Math.round((110+RG[0]*hero.lv)*rs.hp*tb.hp);hero.mmp=Math.round((40+RG[1]*hero.lv)*rs.mp*tb.mp);
+  const s=eqStats(hero.eq),dm=durMult(),rb=relicB(hero.eq);
+  const rs=raceSt(),rf=refBonus();const tb=trainB();hero.def=Math.round((s.def*dm.def*rf.def+hero.lv*.2)*rs.def*tb.def*(1+rb.def));hero.atk=Math.round((s.atk*dm.atk*rf.atk+hero.lv*.3)*rs.atk*tb.atk*(1+rb.atk));hero.set=s.full;
+  const RG=(VOCS[VOC()]||{}).gain||[5,6];hero.mhp=Math.round((110+RG[0]*hero.lv)*rs.hp*tb.hp*(1+rb.hp));hero.mmp=Math.round((40+RG[1]*hero.lv)*rs.mp*tb.mp*(1+rb.mp));
   if(full){hero.hp=hero.mhp;hero.mp=hero.mmp}else{hero.hp=Math.min(hero.hp,hero.mhp);hero.mp=Math.min(hero.mp,hero.mmp)}}
 let _durSig='';
 function wearGear(kind,n){
@@ -487,6 +487,7 @@ function dropLoot(b,m,S){
   else if(Math.random()<.02){const tg=mobGearTier(lv);if(tg)put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tg),1)}
   /* drop RARO de jefes y eventos: poca probabilidad, equipo 2 niveles de set por encima */
   {const R=WBRARE[m.id];if(R&&boss){if(!hero.mounts.includes(R.mount)&&Math.random()<.03)put('mount',R.mount,1,1);if(!(hero.comps||[]).includes(R.pet)&&Math.random()<.05)put('pet',R.pet,1,1)}}
+  {const RD=boss&&RELIC_DROP[m.id];if(RD&&Math.random()<RD[1])put('gear',relicIdOf(RD[0]),1,1)}
   if(boss&&Math.random()<(m.wb?.08:.04)){const tr=Math.min(SETS.length-1,bossTier(lv)+2);put('gear',gid(ALLSLOTS[(Math.random()*8)|0],tr),1,1)}
   if(items.length)putCorpse(L,x,y,items,boss,m,S)}
 /* ---------- cadáveres: hay que lootear (E / botón 💀) ---------- */
@@ -524,7 +525,7 @@ function giveGear(id,quiet){
   if(hero.own.has(id)){const v=Math.round(gearBuy(id)*.1);hero.gold+=v;if(!quiet)toast('Ya tenías '+g.o.n+': vendido por '+gp(v)+' <i class="cn"></i>',1800);return false}
   hero.own.add(id);
   const cur=hero.eq[g.slot],curStarter=cur===0||STARTER(g.slot+':'+cur);
-  let auto=false;if(curStarter&&hero.lv>=gearReq(id)){hero.eq[g.slot]=g.i;auto=true;recalcStats(false);ui()}
+  let auto=false;if(curStarter&&hero.lv>=gearReq(id)&&relicOk(relicOf(g.slot,g.i))){hero.eq[g.slot]=g.i;auto=true;recalcStats(false);ui()}
   if(!quiet)toast('🛡️ ¡Equipo nuevo: '+g.o.n+'! '+(auto?'Se equipó solo.':'Nv '+gearReq(id)+' · míralo en 🛡️ Equipo'),3000);
   invDirty=true;return true}
 /* ---------- rarezas y mochilas: sonido + destello ---------- */
@@ -696,8 +697,8 @@ function qTurn(id){_qm.t=-9;const q=questById(id),st=hero.q[id];if(!q||!st||st.s
   st.s='d';if(q.daily)st.day=dayKey();const r=q.r;
   if(r.comp&&typeof CP!=='undefined')CP.give(r.comp);
   if(r.cos&&typeof COS!=='undefined')COS.give(r.cos);if(r.mount&&!hero.mounts.includes(r.mount)){hero.mounts.push(r.mount);toast('🐺 ¡Nueva montura: '+MOUNTS[r.mount].n+'! Pulsa V (PC) o el botón 🐺 para montar',6000);if(typeof syncMountBtn==='function')syncMountBtn()}
-  if(r.soul)hero.soul+=r.soul;if(r.gold)hero.gold+=r.gold;if(r.items)Object.keys(r.items).forEach(k=>addItem(k,r.items[k]));if(r.gear)r.gear.forEach(g=>giveGear(g,true));
-  toast('✅ Misión cumplida: '+q.n+' · +'+money(r.xp)+' XP'+(r.gold?' · +'+gp(r.gold)+' <i class="cn"></i>':'')+(r.gear?' · 🛡️ '+r.gear.map(gearName).join(', '):''),4200);
+  if(r.soul)hero.soul+=r.soul;if(r.gold)hero.gold+=r.gold;if(r.items)Object.keys(r.items).forEach(k=>addItem(k,r.items[k]));const rl=(r.relic||[]).map(k=>relicIdOf(k==='sello_w'?RELIC_W[VOC()]:k));if(r.gear)r.gear.forEach(g=>giveGear(g,true));rl.forEach(g=>giveGear(g,true));
+  toast('✅ Misión cumplida: '+q.n+' · +'+money(r.xp)+' XP'+(r.gold?' · +'+gp(r.gold)+' <i class="cn"></i>':'')+(r.gear||rl.length?' · 🛡️ '+(r.gear||[]).concat(rl).map(gearName).join(', '):''),4200);
   addXp(r.xp);saveGame()}
 function questMark(npcName){let mark='';QUESTS.forEach(q=>{if(q.g!==npcName)return;qFresh(q);const st=hero.q[q.id];
   if(st&&st.s==='a'&&qComplete(q))mark='❓';else if(!mark&&!q.hid&&qAvailable(q))mark='❗'});return mark}
@@ -791,7 +792,7 @@ function qObjText(q,st,i){const o=q.o[i],n=qObjCount(q,st,i);
   if(o.t==='link')return 'Conecta tu cuenta de Google desde ⚙ Ajustes → ☁ Nube<span class="sub">Así tu personaje se guarda en la nube y no lo pierdes</span>';
   if(o.t==='kill')return (o.n>1?'Derrota a ':'Derrota a ')+MOBS[o.id].n+' '+n+'/'+o.n+'<span class="sub">Dónde: '+mobPlaces(o.id)+'</span>';
   return 'Reúne '+MATS[o.id].n+' '+n+'/'+o.n+'<span class="sub">Se consigue de: '+matSources(o.id)+'</span>'}
-function rewardText(r){const a=[];if(r.xp)a.push(money(r.xp)+' XP');if(r.soul)a.push('🪬 Amuleto del Alma');if(r.comp)a.push('🐾 Compañero: '+COMPANIONS[r.comp].n);if(r.mount)a.push('🐺 Montura: '+MOUNTS[r.mount].n);if(r.cos&&typeof COS!=='undefined'&&COS.CAT[r.cos])a.push('🎨 '+COS.CAT[r.cos].n);if(r.gold)a.push(gp(r.gold)+' <i class="cn"></i>');if(r.items)a.push(Object.keys(r.items).map(k=>r.items[k]+'× '+POTS[k].n).join(', '));if(r.gear)a.push('🛡️ '+r.gear.map(gearName).join(', '));return a.join(' · ')}
+function rewardText(r){const a=[];if(r.xp)a.push(money(r.xp)+' XP');if(r.soul)a.push('🪬 Amuleto del Alma');if(r.comp)a.push('🐾 Compañero: '+COMPANIONS[r.comp].n);if(r.mount)a.push('🐺 Montura: '+MOUNTS[r.mount].n);if(r.cos&&typeof COS!=='undefined'&&COS.CAT[r.cos])a.push('🎨 '+COS.CAT[r.cos].n);if(r.gold)a.push(gp(r.gold)+' <i class="cn"></i>');if(r.items)a.push(Object.keys(r.items).map(k=>r.items[k]+'× '+POTS[k].n).join(', '));if(r.gear)a.push('🛡️ '+r.gear.map(gearName).join(', '));if(r.relic)a.push('✨ Reliquia: '+r.relic.map(k=>k==='sello_w'?'arma única de tu vocación':RELICS.find(x=>x.k===k).n).join(', '));return a.join(' · ')}
 function qProgressHTML(q,withGiver){const st=hero.q[q.id]||{};
   return '<div class="row" style="align-items:flex-start"><span class="nm"><b>'+q.n+'</b>'+(withGiver?' <span class="sub" style="display:inline">('+q.g+')</span>':'')+q.o.map((o,i)=>'<span style="display:block">'+(qObjCount(q,st,i)>=o.n?'✔ ':'• ')+qObjText(q,st,i)+'</span>').join('')+'<span class="sub">Premio: '+rewardText(q.r)+'</span></span></div>'}
 function questsOf(npcName){

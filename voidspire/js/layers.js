@@ -10,12 +10,33 @@ const EQ_LABEL={head:'Casco',chest:'Armadura',legs:'Piernas',boots:'Botas',weapo
 /* de dónde sale el cuerpo base de cada raza/género (provisional: hoja actual) */
 const BODY_SRC=key=>'a/chars2/'+key+'_novato.webp';
 /* opciones de cada ranura (la 0 siempre es "nada") */
-function eqOptions(slot){
+function eqOptions(slot){const a=eqOptions0(slot);RELICS.filter(r=>r.slot===slot).forEach((r,j)=>{a[100+j]={n:r.n,t:r.t,rk:r.k}});return a}
+function eqOptions0(slot){
   const i=EQ_IDX[slot];
   if(slot==='weapon')return [{n:'—',t:-1}].concat(SETS.map((s,k)=>({get n(){return wpnName(k)},t:k})));
   if(slot==='ring')return [{n:'—',t:-1}].concat(SETS.map((s,k)=>({n:s.pcs[i],t:k})));
   return [{n:'—',t:-1}].concat(SETS.slice(1).map((s,k)=>({n:s.pcs[i],t:k+1})));
 }
+/* ---- RELIQUIAS: piezas únicas (solo por misión o jefe, no se compran). Van en posiciones fijas 100+ de cada ranura para no romper partidas guardadas si se agregan sets.
+   t = set base (da sus stats), b = bonus extra en %, v = vocación exclusiva (null = todas) ---- */
+const RELICS=[
+ {k:'sello_k',slot:'weapon',v:'knight',t:4,n:'Espada del Sello Roto',b:{atk:.10,hp:.08},src:'Misión «El Décimo Sello»'},
+ {k:'sello_p',slot:'weapon',v:'paladin',t:4,n:'Arco del Último Centinela',b:{atk:.15},src:'Misión «El Décimo Sello»'},
+ {k:'sello_d',slot:'weapon',v:'druid',t:4,n:'Bastón Verde de los Sellos',b:{atk:.10,mp:.12},src:'Misión «El Décimo Sello»'},
+ {k:'sello_s',slot:'weapon',v:'sorcerer',t:4,n:'Bastón Ígneo del Sello',b:{atk:.14,mp:.08},src:'Misión «El Décimo Sello»'},
+ {k:'sello_m',slot:'weapon',v:'monk',t:4,n:'Garras del Guardián',b:{atk:.12,hp:.05,mp:.05},src:'Misión «El Décimo Sello»'},
+ {k:'sello_ring',slot:'ring',v:null,t:4,n:'Anillo del Cronista',b:{atk:.08},src:'Misión «La Cámara de los Sellos»'},
+ {k:'sello_shield',slot:'shield',v:null,t:4,n:'Escudo del Décimo Sello',b:{def:.10,hp:.06},src:'Misión «El Décimo Sello»'},
+ {k:'sello_amu',slot:'amulet',v:null,t:4,n:'Amuleto del Guardián',b:{hp:.08,mp:.08},src:'Jefe: Guardián del Décimo Sello (15%)'},
+ {k:'lich_head',slot:'head',v:null,t:3,n:'Corona del Rey Lich',b:{mp:.10,def:.04},src:'Jefe: Rey Lich (12%)'}];
+const RELIC_DROP={guardian_sello:['sello_amu',.15],rey_lich:['lich_head',.12]};
+const RELIC_W={knight:'sello_k',paladin:'sello_p',druid:'sello_d',sorcerer:'sello_s',monk:'sello_m'};
+const relicIdOf=k=>{const r=RELICS.find(x=>x.k===k);return r.slot+':'+(100+RELICS.filter(x=>x.slot===r.slot).indexOf(r))};
+const relicOf=(slot,idx)=>{const o=EQO(slot)[idx];return o&&o.rk?RELICS.find(r=>r.k===o.rk):null};
+const relicOk=r=>!r||!r.v||r.v===VOC();
+const RB_TXT={atk:'ataque',def:'defensa',hp:'vida',mp:'maná'};
+const relicTxt=o=>{const r=o&&o.rk?RELICS.find(x=>x.k===o.rk):null;return r?' · ✨ '+Object.keys(r.b).map(k=>'+'+Math.round(r.b[k]*100)+'% '+RB_TXT[k]).join(' ')+(r.v?' · solo '+VOCS[r.v].n:''):''};
+function relicB(eq){const o={atk:0,def:0,hp:0,mp:0};for(const s of EQ_SLOTS){const r=relicOf(s,eq[s]);if(r&&relicOk(r))for(const k in r.b)o[k]+=r.b[k]}return o}
 const EQ_OPTS={};
 function EQO(slot){return EQ_OPTS[slot]||(EQ_OPTS[slot]=eqOptions(slot))}
 const ringAtk=t=>Math.round(SETS[t].atk*.12)+1,amuDef=t=>Math.round(SETS[t].def*.12);
