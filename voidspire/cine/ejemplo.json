@@ -1,0 +1,36 @@
+{
+  "out": {"fps": 30},
+  "dur": 9,
+  "level": "sur",
+  "start": {"tx": 290, "ty": 293},
+  "bars": 0.1,
+  "actors": {
+    "lobo": {"mob": "lobo_nieve", "tx": 296, "ty": 293, "dir": "w", "lv": 4}
+  },
+  "cam0": {"z": 1.6},
+  "tl": [
+    {"t": 0, "fade": {"to": 0}},
+    {"t": 0, "cam": {"follow": "hero", "z": 1.6, "k": 4}},
+    {"t": 3, "cam": {"orbit": {"around": "hero", "r": 2.5, "turns": 0.5, "dur": 3, "z": 2}}},
+    {"t": 5.2, "speed": {"to": 0.25, "dur": 0.3}},
+    {"t": 6.4, "speed": {"to": 1, "dur": 0.4}},
+    {"t": 8, "fade": {"to": 1, "dur": 1}}
+  ],
+  "script": {
+    "hero": [
+      {"move": [293, 293], "speed": 120},
+      {"say": "¿Qué fue eso?"},
+      {"wait": 1},
+      {"attack": "lobo", "hit": "lobo", "anim": "slashA"},
+      {"wait": 0.5},
+      {"attack": "lobo", "hit": "lobo", "anim": "slashB"}
+    ],
+    "lobo": [
+      {"wait": 2},
+      {"move": [294, 293], "speed": 90},
+      {"attack": "hero"},
+      {"wait": 2.5},
+      {"die": true, "from": "hero"}
+    ]
+  }
+}
