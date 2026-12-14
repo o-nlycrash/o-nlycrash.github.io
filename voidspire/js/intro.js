@@ -285,7 +285,7 @@ function begin(isNew){
 function startNew(){
   const had=hasSave();
   if(had&&!confirm('Ya tienes un personaje guardado. Si creas uno nuevo, se borra el actual. ¿Continuar?'))return;
-  if(had){try{localStorage.removeItem(SAVE_KEY);sessionStorage.setItem('tibia2_new','1')}catch(e){}window.__exited=true;try{localStorage.removeItem(SAVE_KEY)}catch(e){}if(hasSave()){alert('No pude borrar el personaje anterior. Cierra otras pestañas del juego e intenta de nuevo.');window.__exited=false;return}location.reload();return}
+  if(had){try{localStorage.removeItem(SAVE_KEY);sessionStorage.setItem('vs_new','1')}catch(e){}window.__exited=true;try{localStorage.removeItem(SAVE_KEY)}catch(e){}if(hasSave()){alert('No pude borrar el personaje anterior. Cierra otras pestañas del juego e intenta de nuevo.');window.__exited=false;return}location.reload();return}
   openCreator()}
 $i('#bPlay').onclick=startNew;
 $i('#bCont').onclick=()=>begin(false);
@@ -350,7 +350,7 @@ window.__simPause=true;root.style.display='block';size();last=performance.now();
 $('#loading').style.display='none';
 waitFor(()=>typeof LV!=='undefined'&&LV,()=>{
   buildCloudPanel();refreshPulse();
-  if(sessionStorage.getItem('tibia2_new')){sessionStorage.removeItem('tibia2_new');openCreator()}
+  if(sessionStorage.getItem('vs_new')){sessionStorage.removeItem('vs_new');openCreator()}
   else{show('title');paintTitle()}
   if(window.CLOUD)CLOUD.on(()=>{paintTitle();refreshPulse()});
   addEventListener('cloud-ready',paintTitle)});

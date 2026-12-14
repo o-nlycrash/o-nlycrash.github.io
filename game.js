@@ -10645,7 +10645,7 @@ try{if(location.pathname.indexOf('/prueba/')>=0&&/[?&]dbg=1/.test(location.searc
   if(lastWrite&&lastWrite!==lw){lw=lastWrite;n++;L('guardado#'+n+' tut '+JSON.stringify(PG().tut||null))}}catch(_){}},1000)}
  {const _rs=rescueSave;rescueSave=async function(f,q){L('rescate…');const r=await _rs.apply(this,arguments);L('rescate fin err='+(window.__saveErr||'-'));return r}}
 }}catch(e){}
-// ===================== v191: edificios de la ciudad y la casa como base (estilo Tibia) =====================
+// ===================== v191: edificios de la ciudad y la casa como base =====================
 // Armería = comprar armas, armaduras y poderes · Herrería = mejorar y craftear · Botica = pociones · Tienda de ropa = ropa y skins.
 // Mi equipo se queda para EQUIPAR; lo demás te lleva al edificio (o lo abres desde tu casa si tienes el mueble).
 const BOT=[['p_vida',50,1],['p_vel',90,3],['p_fuerza',100,5],['p_escudo',120,8],['p_suerte',160,10]];

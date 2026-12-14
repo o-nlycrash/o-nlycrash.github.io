@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   DEPOT por ciudad (como Tibia): cofre personal en el banco de cada ciudad. Lo guardado NO se pierde al morir.
+   DEPOT por ciudad: cofre personal en el banco de cada ciudad. Lo guardado NO se pierde al morir.
    Cada ciudad tiene el suyo: para sacar algo hay que ir a esa ciudad. El oro del banco sigue siendo uno solo.
    hero.depot = {ciudad:{id:n}, escarcha:{}, khet:{}}
    ========================================================= */

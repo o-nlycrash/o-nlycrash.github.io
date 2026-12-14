@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   SALA DEL DEPOT (como Tibia): en cada ciudad hay un edificio con casillas. Al pararte en una casilla (frente a un cofre)
+   SALA DEL DEPOT: en cada ciudad hay un edificio con casillas. Al pararte en una casilla (frente a un cofre)
    abres TU depot de esa ciudad. Las casillas van en pares con un mostrador en medio: dos jugadores se paran cada uno en su lado
    y se pasan objetos y oro (intercambio con confirmación de los dos, en tiempo real por Firebase).
    Nodo RTDB: tr/<ciudad>/p<par>/<a|b> = {u,n,it:{id:n},g,okh,sent,got,t}

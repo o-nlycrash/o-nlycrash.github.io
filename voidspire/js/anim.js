@@ -207,7 +207,7 @@ function mobWarp(b,P){
 const clampN=(v,a,b)=>v<a?a:v>b?b:v;
 
 /* muerte: se tambalea, cae hacia atrás y se desvanece */
-const dying=[],bodies=[];/* cadáveres que se quedan (como Tibia): fresco 5 min, podrido 5 min, huesos 1 min */
+const dying=[],bodies=[];/* cadáveres que se quedan: fresco 5 min, podrido 5 min, huesos 1 min */
 function die(b){if(!b.mob)return;const M=MOBS[b.mob]||{},dx=b.x-hero.x,dy=b.y-hero.y,d=Math.hypot(dx,dy)||1;
   if(dying.length>24)dying.shift();
   const o={mob:b.mob,x:b.x,y:b.y,dir:b.dir||'s',ph:b.ph||0,bob:b.bob||0,mv:false,flash:.14,stun:0,kx:0,ky:0,t0:T0,d:M.boss?1.5:.85,ax:dx/d,ay:dy/d*.75,lvl:(typeof LV!=='undefined'?LV.id:''),boss:!!M.boss};

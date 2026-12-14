@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   MERCADO de jugadores por ciudad (como el Market de Tibia). Se usa desde el banco (pestaña Mercado).
+   MERCADO de jugadores por ciudad. Se usa desde el banco (pestaña Mercado).
    - Vendes desde el depot de la ciudad; lo comprado llega al depot de esa ciudad.
    - Ofertas en Realtime Database: mk/<ciudad>/<id> = {u,n,i,q,p,t,[b,bn,bd,sc]}. Pago por oferta completa.
    - Comisión 2% al publicar (mín. 1). Máx. 10 ofertas activas por jugador. Requiere sesión de Google (Ajustes → Nube).

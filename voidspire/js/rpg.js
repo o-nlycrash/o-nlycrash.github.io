@@ -6,16 +6,16 @@
    ========================================================= */
 const DEV=/[?&]dev=1/.test(location.search);
 const MAXLV=300;
-/* XP por nivel: (muertes necesarias por nivel) x (XP medio de un monstruo de ese nivel). Estilo Tibia de servidor privado: lv20 ~1.5 h, lv50 ~10 h, lv100 ~50 h (a 4 muertes/min). Pensado para crecer hasta el 300. */
+/* XP por nivel: (muertes necesarias por nivel) x (XP medio de un monstruo de ese nivel). Ritmo: lv20 ~1.5 h, lv50 ~10 h, lv100 ~50 h (a 4 muertes/min). Pensado para crecer hasta el 300. */
 const xpKills0=lv=>(5+1.1*lv+.014*lv*lv)*Math.min(1.4,.8+lv/50)*Math.min(1,.35+lv/12);
 const xpKills=lv=>lv<=100?xpKills0(lv):xpKills0(100)+(lv-100)*1.0; /* Nv 100-300: crece suave para que llegar al 300 sean ~250 h */
 const xpRef=lv=>(10+6*(lv+1))*Math.min(3,1+lv/10)*(1+.45*Math.max(0,Math.min(1,(lv-34)/20))); /* los monstruos de Nv 34+ dan mas XP (x4.2-4.8) */
 const xpNeed=lv=>Math.round(xpKills(lv)*xpRef(lv));
 const MOB_XP_K=1,MOB_DMG_K=1.35,STAM_MAX=42; /* MOB_XP_K = velocidad de XP del servidor (1 = normal; sube para un servidor más rápido) */
 /* Energía (sistema de energía suave): +25% XP si está casi llena, -25% si baja de 14 h. Gasta 1 h por cada 2 h jugadas y se recupera 1 h por cada hora sin jugar. */
-/* vida y maná por nivel según la raza (como las vocaciones de Tibia: caballero 15/5, paladín 10/15, mago 5/30) */
+/* vida y maná por nivel según la raza (caballero 15/5, paladín 10/15, mago 5/30) */
 const RACE_GAIN={human:[5.5,6],elf:[4.5,8],darkelf:[4.8,7.2],dwarf:[6.5,5],beast:[6,5.5],orc:[7,4.5],undead:[4,10],demon:[4.2,9]};
-/* habilidades que suben con el uso (como Tibia): Combate (golpes básicos), Nivel mágico (maná gastado), Escudo (golpes recibidos) */
+/* habilidades que suben con el uso: Combate (golpes básicos), Nivel mágico (maná gastado), Escudo (golpes recibidos) */
 const SK_DEF={arma:{n:'Combate',ic:'⚔',base:10,k:100,g:1.17,d:'sube con cada golpe básico · más daño básico'},mag:{n:'Nivel mágico',ic:'🔮',base:0,k:100,g:1.18,d:'sube con el maná que gastas · más daño de poderes'},esc:{n:'Escudo',ic:'🛡',base:10,k:80,g:1.16,d:'sube al recibir golpes · menos daño recibido'}};
 const SK_RATE={human:{arma:1.1,mag:1,esc:1.1},elf:{arma:1.25,mag:1.15,esc:.8},darkelf:{arma:1.3,mag:1.1,esc:.8},dwarf:{arma:1.1,mag:.7,esc:1.5},beast:{arma:1.25,mag:.7,esc:1},orc:{arma:1.4,mag:.6,esc:1.2},undead:{arma:.8,mag:1.5,esc:.9},demon:{arma:.9,mag:1.4,esc:.8}};
 const SKS=()=>hero.sk||(hero.sk={arma:[10,0],mag:[0,0],esc:[10,0]});
@@ -26,7 +26,7 @@ const skHTML=()=>Object.keys(SK_DEF).map(id=>{const d=SK_DEF[id],s=SKS()[id],p=M
 const stamMult=()=>hero.stam>36?1.25:hero.stam<=14?.75:1;
 function stamTick(dt){hero.stam=Math.max(0,hero.stam-dt/7200)}
 const money=n=>Math.round(n).toLocaleString('es');
-/* ORO estilo Tibia: 1 unidad interna = GM gp. Todo lo guardado/comparado sigue en unidades internas; solo se MUESTRA ×GM. Monedas: oro 1, platino 100, cristal 10.000 */
+/* ORO: 1 unidad interna = GM gp. Todo lo guardado/comparado sigue en unidades internas; solo se MUESTRA ×GM. Monedas: oro 1, platino 100, cristal 10.000 */
 const GM=10;
 const gp=n=>Math.round(n*GM).toLocaleString('es');
 const coinsTxt=n=>{const g=Math.round(n*GM),c=Math.floor(g/10000),p=Math.floor(g%10000/100),o=g%100,a=[];if(c)a.push(c+' cristal');if(p)a.push(p+' platino');if(o||!a.length)a.push(o+' oro');return a.join(' · ')};
@@ -241,6 +241,16 @@ const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)
  E('epic4','Garrus · Guardia','Ojos del Vacío',52,'epic3',[{t:'kill',id:'vidente_vacio',n:12},{t:'kill',id:'centinela_vacio',n:12},{t:'have',id:'esencia_vacio',n:15}],'El Vacío nos vigila. Ciega a 12 videntes, derriba a 12 centinelas y tráeme 15 esencias: así sabremos qué quiere.',{items:{hp4:4,mp4:4},gear:[gid('ring',5)]});
  E('epic5','Vigía Dorian','Guerra de los guardianes',72,'epic4',[{t:'kill',id:'guardian_escarcha',n:15},{t:'kill',id:'hechicero_glacial',n:15},{t:'have',id:'cristal',n:20}],'Desde la torre veo a los guardianes de hielo marchar. Rompe sus filas: 15 guardianes, 15 hechiceros y 20 cristales para la defensa.',{items:{hp5:4,mp5:4},gear:[gid('amulet',7)]});
  E('epic6','Garrus · Guardia','Leyenda viva',90,'epic5',[{t:'kill',id:'guardian_titan',n:10},{t:'kill',id:'serafin_caido',n:10},{t:'kill',id:'bestia_primordial',n:10}],'Esta es la última gran hazaña. Derrota a titanes, serafines caídos y bestias primordiales. Si lo logras, tu nombre se cantará mil años.',{items:{hp6:4,mp6:4},gear:[gid('weapon',8)]})})();
+/* ---------- Camino del novato (Nv 2-6): te lleva de la mano por la ciudad. Objetivo 'visit' = acércate a ese NPC ---------- */
+QUESTS.push(
+ {id:'nov1',g:'Garrus · Guardia',n:'Conoce la ciudad',lv:2,pre:'lobos',story:1,o:[{t:'visit',n:1,npc:'Mirela · Alquimista',where:'Capital, la tienda de pociones'},{t:'visit',n:1,npc:'Brokk · Herrero',where:'Capital, la herrería'}],r:{xp:90,gold:80,items:{hp1:3,mp1:2}},say:'Ya sabes pelear un poco. Ahora conoce a quienes te mantienen vivo: Mirela (pociones) y Brokk (repara y vende equipo). Sigue la flecha.'},
+ {id:'nov2',g:'Brokk · Herrero',n:'Banco y templo',lv:2,pre:'nov1',story:1,o:[{t:'visit',n:1,npc:'Tesorero Aldric',where:'Capital, el banco'},{t:'visit',n:1,npc:'Padre Elián · Templo',where:'Capital, el templo'}],r:{xp:150,gold:120,items:{hp1:3}},say:'Dos lugares que salvan tu botín: el Tesorero Aldric guarda tu oro (si mueres, solo pierdes el que llevas encima) y el Padre Elián te ata al templo para renacer ahí.'},
+ {id:'nov3',g:'Mirela · Alquimista',n:'El Gremio y las ratas',lv:3,pre:'nov2',story:1,o:[{t:'visit',n:1,npc:'Maestro del Gremio',where:'Capital, el Gremio (poderes, prey y bestiario)'},{t:'kill',id:'rata_gigante',n:4}],r:{xp:240,gold:160,items:{hp1:4,mp1:3}},say:'Pasa por el Maestro del Gremio (ahí eliges tus poderes) y, de paso, aleja a 4 ratas gigantes. Después el mundo es tuyo: busca los ❗ y sube de nivel.'}
+);
+setInterval(()=>{try{if(typeof hero==='undefined'||!hero||!hero.q||!LV)return;let ch=false;
+  QUESTS.forEach(q=>{const st=hero.q[q.id];if(!st||st.s!=='a')return;q.o.forEach((o,i)=>{if(o.t!=='visit'||(st.k&&st.k[i]))return;const n=nearestNpc(150);if(n&&n.n===o.npc){st.k=st.k||{};st.k[i]=1;ch=true;_qm.t=-9;
+    if(qComplete(q))toast('📜 Misión lista: '+q.n+'. Vuelve con '+q.g.split(' · ')[0]+'.',3200);else toast('📍 '+o.npc.split(' · ')[0]+' ✔',1800)}})});
+  if(ch)saveGame()}catch(e){}},500);
 function qFresh(q){const st=hero.q[q.id];if(q.daily&&st&&st.s==='d'&&st.day!==dayKey())delete hero.q[q.id]}
 const MOUNTS={lobo_blanco:{n:'Lobo blanco',spd:1.28,mob:'lobo_nieve',sc:1.5},
   oso_hielo:{n:'Oso de escarcha',spd:1.24,mob:'oso_escarcha',sc:1.4},salamandra_ceniza:{n:'Salamandra de ceniza',spd:1.26,mob:'salamandra_ceniza',sc:1.4},cangrejo_pirata:{n:'Cangrejo pirata',spd:1.22,mob:'cangrejo_gigante',sc:1.3}};
@@ -414,7 +424,7 @@ const SAVE_KEY='voidspire2_v1';
 function ownsGear(id){return DEV||hero.own.has(id)}
 function addItem(id,n){hero.items[id]=(hero.items[id]||0)+n;if(hero.items[id]<=0)delete hero.items[id];invDirty=true}
 const itemCount=id=>hero.items[id]||0;
-/* capacidad (peso) estilo Tibia: más con Caballero/Monje, menos con magos; con la mochila llena no recoges más */
+/* capacidad (peso): más con Caballero/Monje, menos con magos; con la mochila llena no recoges más */
 const ITEM_W=id=>{const it=ITEM(id);return it&&it.w!=null?it.w:(POTS[id]?1.5:1)};
 const CAP_G={knight:30,monk:25,paladin:25,druid:15,sorcerer:15};
 const capMax=()=>Math.round(200+(CAP_G[VOC()]||20)*hero.lv);
@@ -587,7 +597,7 @@ function cityPick(){const el=$('#pNpc');if(!el||typeof TEMPLE_SPAWN==='undefined
   showPanel('#pNpc',true)}
 function respawnAt(){const m=FERRY.maps.find(x=>LV&&x.lvl===LV.id&&x.lvl!=='sur'),L=m&&LEVELS[m.lvl];if(L&&L.arr.ferry)goTo(m.lvl,L.arr.ferry.x,L.arr.ferry.y);else{const tp=TEMPLE_SPAWN[hero.temple||'ciudad'];if(tp)goTo('sur',tp.x,tp.y);else{const s=LEVELS.sur.start;goTo('sur',s.x,s.y+TS*2)}}}
 let preyOpts=[];
-/* ---------- Prey, bestiario y jefe del día (estilo Tibia) ---------- */
+/* ---------- Prey, bestiario y jefe del día ---------- */
 const PREY_H=2*3600,PREY_TYPES={xp:['+XP','⭐',[.25,.4]],dmg:['+Daño','⚔',[.15,.25]],def:['-Daño recibido','🛡',[.12,.2]]};
 const PREY_MOBS=()=>Object.keys(MOBS).filter(id=>{const m=MOBS[id];return m&&!m.boss&&!m.pl&&!m.noq&&m.biomes&&m.biomes.length&&m.lv[0]<=hero.lv+8&&m.lv[1]>=Math.max(1,hero.lv-12)});
 const preyPrice=()=>Math.round(300+hero.lv*80);
@@ -619,7 +629,7 @@ function onDeath(){
   const has=bag.gold>0||Object.keys(bag.items).length||bag.gear.length;let shd=false;if(has&&typeof SHM!=='undefined')shd=SHM.deathCorpse(bag,hero.name);if(has&&!shd)hero.bags.push(bag);
   recalcStats(false);ui();
   hero.hp=hero.mhp;hero.mp=Math.max(hero.mp,hero.mmp*.5);hero.ult=0;hero.target=null;
-  toast('💀 Moriste. '+(has?(shd?'Tu mochila ('+bagText(bag)+') quedó en '+bag.place+' y OTROS JUGADORES la pueden saquear (como en Tibia, el primero que llegue). ':'Tu loot bag ('+bagText(bag)+') quedó en '+bag.place+': tienes 5 min para recuperarla. '):'')+(loss?'Perdiste '+money(loss)+' XP. ':'')+(red?'(Calavera roja: lo soltaste todo.) ':'')+'El equipo se desgastó un poco.',6000);
+  toast('💀 Moriste. '+(has?(shd?'Tu mochila ('+bagText(bag)+') quedó en '+bag.place+' y OTROS JUGADORES la pueden saquear (el primero que llegue). ':'Tu loot bag ('+bagText(bag)+') quedó en '+bag.place+': tienes 5 min para recuperarla. '):'')+(loss?'Perdiste '+money(loss)+' XP. ':'')+(red?'(Calavera roja: lo soltaste todo.) ':'')+'El equipo se desgastó un poco.',6000);
   respawnAt();saveGame()}
 function recoverBag(b){
   hero.gold+=b.gold;Object.keys(b.items).forEach(k=>addItem(k,b.items[k]));b.gear.forEach(id=>giveGear(id,true));
@@ -632,7 +642,7 @@ function bagTick(){
       else if(cp0&&d>320){const k=corpses.indexOf(cp0);if(k>=0)corpses.splice(k,1);if(lootC===cp0){lootC=null;showPanel('#pLoot',false)}BAGCP.delete(b)}}
     const cp1=BAGCP.get(b);if(cp1&&!corpses.includes(cp1))BAGCP.delete(b)}}
 const BAGCP=new Map();
-/* tu mochila al volver por ella: se abre como un cadáver (💀 Lootear): eliges "Tomar todo" o objeto por objeto, como en Tibia */
+/* tu mochila al volver por ella: se abre como un cadáver (💀 Lootear): eliges "Tomar todo" o objeto por objeto */
 function bagCorpse(b){const it=[];if(b.gold)it.push({k:'gold',id:null,n:b.gold,rare:0});Object.keys(b.items).forEach(k=>it.push({k:'mat',id:k,n:b.items[k],rare:0}));b.gear.forEach(id=>it.push({k:'gear',id:id,n:1,rare:0}));
   const c={lvl:b.lvl,x:b.x,y:b.y,items:it,t:0,boss:false,ph:Math.random()*6,n:'Tu mochila',rare:false,life:1e9,bagRef:b};corpses.push(c);return c}
 function bagTake(c,it){const b=c.bagRef;if(!b)return;if(it.k==='gold')b.gold=0;else if(it.k==='mat')delete b.items[it.id];else if(it.k==='gear'){const j=b.gear.indexOf(it.id);if(j>=0)b.gear.splice(j,1)}
@@ -687,7 +697,7 @@ function spawnPlayers(L){
 
 /* ---------- misiones: estado ---------- */
 function qState(id){return hero.q[id]}
-function qObjCount(q,st,i){const o=q.o[i];if(o.t==='link')return (window.CLOUD&&CLOUD.user)?1:0;return o.t==='kill'?Math.min(o.n,(st&&st.k&&st.k[i])||0):Math.min(o.n,itemCount(o.id))}
+function qObjCount(q,st,i){const o=q.o[i];if(o.t==='link')return (window.CLOUD&&CLOUD.user)?1:0;if(o.t==='visit')return (st&&st.k&&st.k[i])?1:0;return o.t==='kill'?Math.min(o.n,(st&&st.k&&st.k[i])||0):Math.min(o.n,itemCount(o.id))}
 function qComplete(q){const st=hero.q[q.id];return !!st&&q.o.every((o,i)=>qObjCount(q,st,i)>=o.n)}
 const preList=q=>q.pre?[].concat(q.pre):[],preDone=q=>preList(q).every(p=>hero.q[p]&&hero.q[p].s==='d');
 function qAvailable(q){qFresh(q);return !hero.q[q.id]&&hero.lv>=q.lv&&(!q.max||hero.lv<=q.max)&&preDone(q)}
@@ -795,6 +805,7 @@ function renderQuests(){
   el.innerHTML=h}
 function qObjText(q,st,i){const o=q.o[i],n=qObjCount(q,st,i);
   if(o.t==='link')return 'Conecta tu cuenta de Google desde ⚙ Ajustes → ☁ Nube<span class="sub">Así tu personaje se guarda en la nube y no lo pierdes</span>';
+  if(o.t==='visit')return 'Visita a '+o.npc.split(' · ')[0]+(o.npc.includes(' · ')?' ('+o.npc.split(' · ')[1]+')':'')+'<span class="sub">'+(o.where||'En la ciudad')+' · acércate hasta poder hablarle</span>';
   if(o.t==='kill')return (o.n>1?'Derrota a ':'Derrota a ')+MOBS[o.id].n+' '+n+'/'+o.n+'<span class="sub">Dónde: '+mobPlaces(o.id)+'</span>';
   return 'Reúne '+MATS[o.id].n+' '+n+'/'+o.n+'<span class="sub">Se consigue de: '+matSources(o.id)+'</span>'}
 function rewardText(r){const a=[];if(r.xp)a.push(money(r.xp)+' XP');if(r.soul)a.push('🪬 Amuleto del Alma');if(r.comp)a.push('🐾 Compañero: '+COMPANIONS[r.comp].n);if(r.mount)a.push('🐺 Montura: '+MOUNTS[r.mount].n);if(r.cos&&typeof COS!=='undefined'&&COS.CAT[r.cos])a.push('🎨 '+COS.CAT[r.cos].n);if(r.gold)a.push(gp(r.gold)+' <i class="cn"></i>');if(r.items)a.push(Object.keys(r.items).map(k=>r.items[k]+'× '+POTS[k].n).join(', '));if(r.gear)a.push('🛡️ '+r.gear.map(gearName).join(', '));if(r.relic)a.push('✨ Reliquia: '+r.relic.map(k=>/_w$/.test(k)?'arma única de tu vocación':RELICS.find(x=>x.k===k).n).join(', '));return a.join(' · ')}
@@ -846,7 +857,7 @@ function renderNpc(){
     h+='<div class="note">📖 Cada criatura que mates cuenta: a 25 / 100 / 250 bajas ganas +5 / +10 / +15% de daño contra ella y oro.</div>';
     h+=ks.length?ks.slice(0,30).map(id=>{const k=hero.kc[id],nx=k<25?25:k<100?100:k<250?250:0;return '<div class="row"><span class="nm">'+MOBS[id].n+'<span class="sub">'+k+' bajas'+(nx?' · próximo bono a '+nx:' · ¡completo! +15% daño')+'</span></span></div>'}).join(''):'<div class="note">Aún no has derrotado ninguna criatura.</div>'}
   else if(tb==='Bendiciones'){const b=hero.bless|0,pr=blessPrice();
-    h+='<div class="note">🙏 Las bendiciones protegen al morir, como en Tibia: cada una reduce la pérdida de XP un 20% y da un 15% de probabilidad de conservar cada objeto de tu mochila (con 5: sin pérdida de XP y 75% de conservar). <b>Se pierden al morir.</b> No cubren al calavera roja. Tienes <b>'+b+'/5</b>.</div>';
+    h+='<div class="note">🙏 Las bendiciones protegen al morir, cada una reduce la pérdida de XP un 20% y da un 15% de probabilidad de conservar cada objeto de tu mochila (con 5: sin pérdida de XP y 75% de conservar). <b>Se pierden al morir.</b> No cubren al calavera roja. Tienes <b>'+b+'/5</b>.</div>';
     h+='<div class="row"><span class="nm">🙏 Bendición<span class="sub">'+gp(pr)+' de oro cada una</span></span><button class="sb go" data-a="bless:1"'+(b>=5?' disabled':'')+'>Comprar 1</button><button class="sb" data-a="bless:5"'+(b>=5?' disabled':'')+'>Completar</button></div>'}
   else if(tb==='Templo'){const tw=TEMPLOS.find(x=>x.npc===n.n)||TEMPLOS[0],mine=(hero.temple||'ciudad')===tw.town;
     h+='<div class="note">⛪ Eres residente de: <b>'+HOUSE_TOWNS[hero.temple||'ciudad'].n+'</b>. Al morir despiertas en el templo de tu ciudad (con las mismas pérdidas de siempre). Habla con el sacerdote de otra ciudad para mudarte allí.</div>'+(mine?'<div class="note">Ya eres residente de esta ciudad.</div>':'<div class="row"><span class="nm">Hacerme residente de '+HOUSE_TOWNS[tw.town].n+'<span class="sub">Gratis. Mientras no te mudes, siempre reapareces aquí.</span></span><button class="sb go" data-a="tbind:'+tw.town+'">Ser residente</button></div>')}
@@ -959,7 +970,7 @@ function rpgHud(){
   const act=QUESTS.filter(q=>q.id!=='google'&&hero.q[q.id]&&hero.q[q.id].s==='a');
   const qs=act.map(q=>q.n+q.o.map((o,i)=>qObjCount(q,hero.q[q.id],i)+'/'+o.n).join(' ')).join('|');
   if(qs!==_qSig){_qSig=qs;const el=$('#qtrack');el.style.display=act.length?'block':'none';
-    el.innerHTML=act.slice(0,3).map(q=>{const st=hero.q[q.id],ok2=qComplete(q);return '<div style="margin:2px 0'+(ok2?';color:#8ff0a8':'')+'">📜 <b>'+q.n+'</b>'+(ok2?' ✔ entrega a '+q.g.split(' · ')[0]:'<br><span style="opacity:.8">'+q.o.map((o,i)=>(o.t==='link'?'Conecta Google (botón ☁)':o.t==='kill'?MOBS[o.id].n+' '+qObjCount(q,st,i)+'/'+o.n:MATS[o.id].n+' '+qObjCount(q,st,i)+'/'+o.n)).join(', ')+'</span>')+'</div>'}).join('')}
+    el.innerHTML=act.slice(0,3).map(q=>{const st=hero.q[q.id],ok2=qComplete(q);return '<div style="margin:2px 0'+(ok2?';color:#8ff0a8':'')+'">📜 <b>'+q.n+'</b>'+(ok2?' ✔ entrega a '+q.g.split(' · ')[0]:'<br><span style="opacity:.8">'+q.o.map((o,i)=>(o.t==='link'?'Conecta Google (botón ☁)':o.t==='visit'?'Visita a '+o.npc.split(' · ')[0]+' '+qObjCount(q,st,i)+'/1':o.t==='kill'?MOBS[o.id].n+' '+qObjCount(q,st,i)+'/'+o.n:MATS[o.id].n+' '+qObjCount(q,st,i)+'/'+o.n)).join(', ')+'</span>')+'</div>'}).join('')}
   /* botón Hablar */
   const nn=nearestNpc(130),tk=$('#talk');
   const cp=nearestCorpse(110);
@@ -999,7 +1010,7 @@ function questMarks(L){
   QUESTS.forEach(q=>{const st=hero.q[q.id];
     if(st&&st.s==='a'){
       if(qComplete(q)){const n=L.npcs.find(n=>n.n===q.g);if(n)list.push({x:n.x,y:n.y,t:'turn',n:q.n});return}
-      q.o.forEach((o,i)=>{if(qObjCount(q,st,i)>=o.n)return;const ids=sourceMobs(o),cand=[];
+      q.o.forEach((o,i)=>{if(qObjCount(q,st,i)>=o.n)return;if(o.t==='visit'){const n=L.npcs.find(n=>n.n===o.npc);if(n)list.push({x:n.x,y:n.y,t:'visit',n:q.n});return}const ids=sourceMobs(o),cand=[];
         wild.forEach(b=>{if(b.lvl!==L.id||!b.mob||!ids.includes(b.mob)||!b.spw)return;const k=q.id+':'+((b.x/TS/14)|0)+':'+((b.y/TS/14)|0);if(seen.has(k))return;seen.add(k);cand.push({x:b.x,y:b.y,t:'hunt',n:q.n,d:Math.hypot(b.x-hero.x,b.y-hero.y)})});
         cand.sort((a,b)=>a.d-b.d).slice(0,3).forEach(c=>list.push(c))})}
     else if(!st&&!q.hid&&qAvailable(q)){const n=L.npcs.find(n=>n.n===q.g);if(n&&!list.some(m=>m.t==='give'&&m.x===n.x))list.push({x:n.x,y:n.y,t:'give',n:q.n})}});

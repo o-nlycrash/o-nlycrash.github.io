@@ -1,4 +1,4 @@
-/* Monstruos compartidos (como Tibia): en cada mapa abierto, UN jugador (el "anfitrión": el uid menor entre los que están ahí) simula
+/* Monstruos compartidos: en cada mapa abierto, UN jugador (el "anfitrión": el uid menor entre los que están ahí) simula
    a los monstruos y publica su estado; los demás los ven (fantasmas "gh"), los dañan mandando el daño al anfitrión y reciben XP por daño aportado.
    Todo viaja por el nodo de presencia live/m_<mapa>/<uid>.sh (ya permitido por las reglas): no hace falta tocar las reglas de la base de datos.
    Si estás solo en el mapa, nada cambia: todo es local como antes. Apagar: ?solo=1 (o localStorage oc_solo=1). */

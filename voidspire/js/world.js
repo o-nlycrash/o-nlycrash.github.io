@@ -1019,7 +1019,7 @@ function buildCity(L,d){
         [[0,1],[1,0],[-1,0],[0,-1]].forEach(dd=>{const nx=c[0]+dd[0],ny=c[1]+dd[1],k=ny*1000+nx;if(prev.has(k)||!capInside(G,nx,ny,1)||blocked(nx,ny)||L.get(nx,ny)===T.WATER)return;prev.set(k,c);q.push([nx,ny])})}
       for(let c=end;c;c=prev.get(c[1]*1000+c[0]))if(!blocked(c[0],c[1]))L.set(c[0],c[1],T.COBBLE);
       if(!end)L.set(s0[0],s0[1],T.COBBLE)})});
-  /* adoquinado denso (como las ciudades de Tibia): el suelo junto a calles y fachadas se pavimenta; el verde queda solo en jardines pequeños */
+  /* adoquinado denso: el suelo junto a calles y fachadas se pavimenta; el verde queda solo en jardines pequeños */
   {const pv=[],isC=(x,y)=>L.get(x,y)===T.COBBLE,nearB=(x,y)=>L.buildings.some(b=>x>=b.tx-1&&x<b.tx+b.w+1&&y>=b.ty-1&&y<b.ty+b.h+2);
    for(let y=w.y0+2;y<w.y1-1;y++)for(let x=w.x0+2;x<w.x1-1;x++){if(L.get(x,y)!==T[d.base]||blocked(x,y)||!capInside(G,x,y,2))continue;
      let n=false;for(let dy=-2;dy<=2&&!n;dy++)for(let dx=-2;dx<=2;dx++)if(isC(x+dx,y+dy)){n=true;break}
@@ -1044,7 +1044,7 @@ function buildCity(L,d){
   {const R=mulberry(d.seed+5),nearBld=(x,y)=>L.buildings.some(b=>x>=b.tx-2&&x<b.tx+b.w+2&&y>=b.ty-3&&y<b.ty+b.h+3);
    [w.y0+3,w.y1-3].forEach(y=>{for(let x=w.x0+7;x<w.x1-5;x+=7){if(!capInside(G,x,y,3)||blocked(x,y)||road.has(y*1000+x)||nearBld(x,y)||L.get(x,y)===T.WATER||L.get(x,y)===T.WALL)continue;
      L.add(d.jg?{k:'tree',jg:1,x:(x+.5)*TS,y:(y+.9)*TS,v:2+((x+y)&1),s:1.05,hw:60,up:150,dn:10,h:L.H(x,y)}:{k:'tree',x:(x+.5)*TS,y:(y+.9)*TS,v:(x+y)&1,s:.95+R()*.2,hw:60,up:150,dn:10,h:L.H(x,y)})}})}
-  /* detalle de calle (estilo Tibia): barriles, cajas y sacos junto a cada fachada, y faroles en las esquinas */
+  /* detalle de calle: barriles, cajas y sacos junto a cada fachada, y faroles en las esquinas */
   {const R2=mulberry(d.seed+77),KS=['barrel','crate','sacks','barrel','crate'];let n=0;
    L.buildings.forEach(b=>{if(b.door===undefined||b.tx<w.x0||b.tx>w.x1||b.ty<w.y0||b.ty>w.y1||b.id==='torre')return;
      [1,b.w-2].forEach((ox,si)=>{if(R2()<.25)return;const x=b.tx+ox,y=b.ty+b.h;if(Math.abs(x-(b.tx+b.door))<2||(b.door2&&Math.abs(x-(b.tx+b.door+1))<2))return;if(blocked(x,y)||L.get(x,y)===T.COBBLE||L.get(x,y)===T.WATER||!capInside(G,x,y,1))return;
@@ -1207,7 +1207,7 @@ function buildWorld(){
       else if(d.theme==='desert'||d.theme==='tropic')put((x,y)=>S.add({k:'tree',jg:1,x:(x+.5)*TS,y:(y+.9)*TS,v:2+((x+y)&1),s:1.05,hw:60,up:150,dn:10,h:S.H(x,y)}));
       else if(d.theme==='swamp'||d.theme==='forest')put((x,y)=>{S.add({k:'prop',t:'barrel',x:(x+.5)*TS,y:(y+.7)*TS,w:40,d:26,hw:50,up:70,dn:10});if(free(x+1,y))S.add({k:'prop',t:'crate',x:(x+1.5)*TS,y:(y+.7)*TS,w:44,d:30,hw:50,up:70,dn:10})});
     }catch(e){console.warn('extras',d.id,e)}})}
-  /* alcantarillas bajo cada ciudad: primer lugar de caza (como en Tibia) */
+  /* alcantarillas bajo cada ciudad: primer lugar de caza */
   CITY_DEFS.forEach((d,k)=>{try{const G=GEOM[d.id],N=G.named,S=LV.sur,RG=REGIONES['w_'+d.id],lv=RG?[Math.max(1,RG.lv[0]),Math.max(3,RG.lv[0]+3)]:[2,6],id='sw_'+d.id;
     LV[id]=genDungeon(id,'Alcantarillas de '+d.name,56,42,5200+k,{style:'sewer',floor:T.BRICK,n:6,upFrom:'sur',spikes:0,fires:0,mobs:2,lv:lv,lvTxt:'Nv '+lv[0]+'-'+lv[1]});
     const t=N.templo,ok=(x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const q=S.get(x+dx,y+dy);if(q!==T.COBBLE&&q!==T.GRASS&&q!==T.SAND&&q!==T.SNOW&&q!==T.DIRT&&q!==T.TUNDRA)return false;if(S.buildings.some(b=>x+dx>=b.tx-1&&x+dx<b.tx+b.w+1&&y+dy>=b.ty-1&&y+dy<b.ty+b.h+1))return false}return !S.spec.get(y*S.w+x)};

@@ -291,7 +291,7 @@ const DRAW={
     c.fillStyle='#a49d8d';c.fillRect(x-10,y-70,20,66);c.fillStyle='#c6bfae';c.fillRect(x-10,y-70,8,66);c.fillStyle='#b4ad9d';c.beginPath();c.ellipse(x,y-72,34,13,0,0,7);c.fill();c.fillStyle='#7fd2f0';c.beginPath();c.ellipse(x,y-73,27,9,0,0,7);c.fill();
     c.fillStyle='rgba(190,235,255,.8)';for(let i=0;i<10;i++){const a=i/10*6.28+T0*.3,rr=(T0*1.4+i*.3)%1;c.fillRect(x+Math.cos(a)*rr*40-1,y-78-Math.sin(rr*3.14)*34+rr*22,3,3)}},
   prop(c,o,T0){const x=o.x,y=o.y,w=o.w,d=o.d,t=o.t;if(drawPropArt(c,o,T0))return;shadowE(c,x,y,w*.55,d*.3,.22);
-    if(t==='locker'){/* cofre de depot estilo Tibia: baúl de madera con bandas de hierro */
+    if(t==='locker'){/* cofre de depot: baúl de madera con bandas de hierro */
       const bw=Math.min(w,58),g=c.createLinearGradient(0,y-30,0,y);g.addColorStop(0,'#8a5a2c');g.addColorStop(1,'#5a3a1c');
       c.fillStyle=g;c.fillRect(x-bw/2,y-30,bw,30);c.fillStyle='#9a6a36';c.beginPath();c.moveTo(x-bw/2,y-30);c.quadraticCurveTo(x,y-52,x+bw/2,y-30);c.fill();
       c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1;for(let k=1;k<4;k++){c.beginPath();c.moveTo(x-bw/2,y-k*7.5);c.lineTo(x+bw/2,y-k*7.5);c.stroke()}
@@ -620,7 +620,7 @@ F(xa,xb,dc,B,top,p,b){const wh=34,wy=B-wh,wl=hex(p.wall||'#a7a0b8'),rc=hex(p.roo
  x.fillStyle='#3c2450';x.beginPath();x.arc(cx,wy-12,8,0,7);x.fill();x.fillStyle='#c896ff';x.beginPath();x.arc(cx,wy-12,6,0,7);x.fill();x.fillStyle='#fff0ff';x.fillRect(cx-3,wy-15,4,4)}
 };
 
-/* ---- estilo T (tipo Tibia): zócalo de piedra, muro de yeso con vigas de madera, ventanas con postigos y macetas, puerta con farol ---- */
+/* ---- estilo T: zócalo de piedra, muro de yeso con vigas de madera, ventanas con postigos y macetas, puerta con farol ---- */
 S.T=function(xa,xb,dc,B,top,p,b){const th=b.th||'',wh=38,wy=B-wh,id=b.id,stoneH=(id==='herreria'||th==='rock')?wh:13,pl=hex(p.wall||'#e8d8b8'),sh=hex(p.shut||'#3a6a8a'),wood=[92,58,38],stone=id==='herreria'?[128,126,132]:th==='swamp'?[92,74,54]:th==='tropic'?[160,128,86]:th==='desert'?[204,180,134]:[150,144,138];
  R(xa,wy,xb,B,pl);for(let k=0;k<60;k++){const sx=xa+ri(0,xb-xa-2),sy=wy+ri(2,Math.max(3,wh-stoneH-2));R(sx,sy,sx+2,sy+1,mix(pl,.9+rnd()*.12))}
  /* paredes propias de cada bioma */

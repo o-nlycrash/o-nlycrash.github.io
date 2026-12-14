@@ -121,7 +121,7 @@ const REGIONES={
  w_darashia:{place:'Sierras de Darashia',lv:[30,41],mobs:[['esfinge_menor','Esfinge menor','beast_m',[225,200,130],'brute',1.51,.7,0.93,1.35,3.8,[['cristal',.2],['mena_hierro',.3]]],['serpiente_arena','Serpiente de arena','beast_f',[230,190,100],'charger',0.9,1.1,0.99,1.1,3.6,[['veneno_escorpion',.45]]],['brujo_desierto','Brujo del desierto','darkelf_f',[180,110,60],'ranged',0.74,.95,1.21,1,4,[['esencia_vacio',.15],['cristal',.2]]]]},
  w_palma:{place:'Selvas de Puerto Palma',lv:[10,20],mobs:[['cangrejo_coco','Cangrejo de coco','dwarf_m',[200,90,60],'brute',1.61,.75,1.14,1,1.7,[['pinza',.5]]],['pirata_isla','Pirata de isla','human_m',[90,130,180],'melee',1.08,1,1.08,1,1.8,[['mena_hierro',.25],['alga',.2]]],['mono_saqueador','Mono saqueador','beast_f',[150,100,60],'fast',1,1.45,1.16,.85,1.6,[['colmillo',.25]]]]},
  w_brisa:{place:'Costas de Isla Brisa',lv:[16,27],mobs:[['tortuga_gigante','Tortuga gigante','dwarf_m',[90,150,110],'brute',1.55,.55,0.81,1.4,2.4,[['pinza',.35],['alga',.3]]],['gaviota_gigante','Gaviota gigante','beast_f',[235,240,245],'fast',0.73,1.5,1.1,.9,2.2,[['colmillo',.3]]],['chaman_brisa','Chamán de la brisa','elf_m',[120,200,220],'ranged',0.72,1,1.11,1,2.7,[['alga',.4],['cristal',.15]]]]}};
-/* zona lejana de cada ciudad (estilo Tibia: más lejos = más peligro): especies propias, más fuertes */
+/* zona lejana de cada ciudad (más lejos = más peligro): especies propias, más fuertes */
 Object.assign(REGIONES,{
  wd_ciudad:{place:'Monte Alto del Reino',lv:[12,24],mobs:[['huargo_llanura','Huargo de la llanura','beast_m',[110,100,100],'charger',1.82,1.1,1.28,1.3,2.4,[['piel_lobo',.5],['colmillo',.3]]],['capitan_bandido','Capitán bandido','human_m',[120,70,60],'melee',1.93,1,1.21,1.1,2.8,[['mena_hierro',.4],['hueso',.2]]]]},
  wd_bosque:{place:'Corazón del Bosque',lv:[18,30],mobs:[['ent_anciano','Ent anciano','dwarf_m',[80,110,60],'brute',2.55,.6,1.28,1.6,3.2,[['hierba_venenosa',.4],['garra_oso',.3]]],['reina_hadas','Reina de las hadas','elf_f',[255,170,230],'ranged',1.32,1.05,1.68,1.1,3.6,[['cristal',.3]]]]},
@@ -137,7 +137,7 @@ Object.keys(REGIONES).forEach(bi=>REGIONES[bi].mobs.forEach(r=>{MOBS[r[0]]={id:r
 
 
 
-/* Estilo Tibia: algunas especies viven en varias regiones (las únicas de cada región siguen siendo solo suyas) */
+/* Algunas especies viven en varias regiones (las únicas de cada región siguen siendo solo suyas) */
 const COMPARTIDOS={w_ciudad:['rata_gigante','lobo_nieve'],wd_ciudad:['trasgo','troll'],w_bosque:['lobo_nieve','trasgo','arana_bosque'],wd_bosque:['arana_bosque','troll'],
  w_pantano:['cocodrilo','ahogado','rata_gigante'],wd_pantano:['ghoul','bruja_cienaga','cocodrilo'],w_montana:['trasgo','arana_bosque'],wd_montana:['troll','gargola'],
  w_escarcha:['lobo_nieve','oso_polar'],wd_escarcha:['yeti','golem_hielo','oso_polar'],w_ankra:['escorpion','chacal'],wd_ankra:['momia','ghoul'],

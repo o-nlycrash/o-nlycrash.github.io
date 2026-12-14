@@ -1,4 +1,4 @@
-/* Grupos: hasta 5 jugadores comparten la XP de cada monstruo que mate cualquiera del grupo (estilo Tibia).
+/* Grupos: hasta 5 jugadores comparten la XP de cada monstruo que mate cualquiera del grupo.
    - Reciben XP los miembros del grupo en el mismo mapa y a menos de 1600 px de quien mató.
    - Nivel mínimo para compartir: 2/3 del nivel más alto cercano (evita subir a un nivel bajo "de mochila").
    - Cada uno recibe: XP base x su penalización de nivel (sin bonus por monstruos más fuertes) x (1 + 10% por compañero extra) / N.

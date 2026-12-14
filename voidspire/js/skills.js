@@ -83,7 +83,7 @@ demon:[
  mkSk('Lluvia de azufre','🌧️',38,18,78,{t:'aoe',r:240,m:2.3,c:'#e8d03a',at:'tgt'},{t:'dot',r:240,dps:.55,s:5,c:'#e8d03a',at:'tgt'}),
  mkSk('Apocalipsis','🌑',50,28,125,{t:'aoe',r:300,m:4.2,kb:460,c:'#ff3a2a'})]
 };
-/* ===== VOCACIONES (como Tibia): el kit depende de la vocación, no de la raza ===== */
+/* ===== VOCACIONES: el kit depende de la vocación, no de la raza ===== */
 const VOC_KITS={
 knight:[
  mkSk('Golpe de caballero','⚔️',1,3,12,{t:'aoe',r:110,m:1.6,c:'#fff',at:'self'}),
@@ -207,5 +207,5 @@ function fxDesc(f){const x=[];f.forEach(e=>{
   else if(e.t==='stun')x.push('Aturde '+e.s+' s');else if(e.t==='drain')x.push('Roba vida ×'+e.m+' ('+Math.round(e.pct*100)+'%)');else if(e.t==='blink')x.push('Salto de '+e.d+' px');else if(e.t==='net')x.push('Lanza la red para atrapar bichos')});
   return x.join(' · ')}
 
-/* costo de maná estilo Tibia: pozo grande y poderes baratos (se aplica una sola vez) */
+/* costo de maná: pozo grande y poderes baratos (se aplica una sola vez) */
 Object.values(RACE_KITS).concat(Object.values(VOC_KITS)).forEach(k=>k.forEach(s=>{s.mp=Math.max(3,Math.round(s.mp*.4))}));
