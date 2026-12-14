@@ -1,0 +1,14 @@
+JUGADOR VIRTUAL v2 (tools/bot/bot.py + cerebro.js)
+Prepara: (setsid nohup python3 -m http.server 8765 &) desde la raíz del repo.
+Modos:
+  farm  : progresión real por vocación (cuenta nueva): caza, esquiva, poderes (sanación/escudo/ataque/aturdir), pociones, furia, kitea si es a distancia,
+          huye de monstruos muy fuertes, lootea, compra pociones, forja/compra equipo, vende materiales, acepta/entrega misiones, equipa lo mejor, repara.
+          python3 tools/bot/bot.py farm --min 30 --vocs knight,druid [--start 30] [--gear real|tier]
+  duel  : matriz de equilibrio. Cada vocación a un nivel contra criaturas típicas (y jefes con --bosses) con IA real: gana/pierde, segundos, vida mínima, pociones.
+          python3 tools/bot/bot.py duel --lvs 10,30,60 --per 3 --n 2 --secs 60 --bosses
+  raid  : raid forzada, el bot defiende la ciudad: bajas, oro, muertes.  python3 tools/bot/bot.py raid --vocs knight,druid --start 20 --min 15
+  smoke : abre las pestañas de los 80 NPC, revisa mobs/equipo y los sistemas nuevos; imprime errores de consola.
+  party : varios jugadores a la vez (un navegador por jugador, en paralelo): --n 4 --submode farm|raid --min 20
+Detecta: excepciones de JS (con pila), NaN/oro negativo/vida>máxima/monstruos de más, atascos, muertes y qué las causó, errores de consola.
+Límites: cada jugador es independiente (no hay servidor compartido en el sandbox); los monstruos/jefes de otros mapas (islas, abismo) no se pueden probar con "duel".
+Detalle: /tmp/bot_report.json
