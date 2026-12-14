@@ -1,0 +1,6 @@
+JUGADOR VIRTUAL (tools/jugador-virtual.py)
+Bot que juega VoidSpire con cuentas nuevas (una por vocación): se mueve por caminos, caza, usa poderes, lootea, sube de nivel, muere.
+El tiempo es virtual (20 min de juego ≈ 20 s reales). Reporta: nivel por minuto, muertes, atascos, oro, excepciones de JS (con pila),
+invariantes rotas (NaN, oro negativo, HP > máximo, monstruos de más) y pruebas de humo de los sistemas nuevos (diario, logros, tareas, charms, raids, ecos, fosa, casas, portales).
+Uso:  (python3 -m http.server 8765 &)  y luego  python3 tools/jugador-virtual.py --min 20 --vocs knight,paladin,druid,sorcerer,monk [--start 30] [--gear tier|none]
+Detalle completo: /tmp/jv_report.json
