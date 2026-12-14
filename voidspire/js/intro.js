@@ -205,7 +205,20 @@ let rot=0,rotAuto=1,pvT=0,pvLast=0;
 const DIRF=[0,4,2];/* frente, lado, espalda */
 /* apariencias de pago: solo bloqueadas para personajes NUEVOS (los ya creados conservan la suya). Se desbloquean con hero.cos.own 'race_<id>' */
 const PAID_RACES=['undead','demon'];
-const raceOpen=id=>!PAID_RACES.includes(id)||((hero.cos&&hero.cos.own)||[]).includes('race_'+id);
+const raceOpen=id=>!PAID_RACES.includes(id)||((hero.cos&&hero.cos.own)||[]).includes('race_'+id)||(window.ACC_PREM||[]).some(k=>k==='n_race_'+id||k==='n_race_both');
+const RACE_USD={one:'4.99',both:'7.99'};
+function raceBuyDialog(id){
+  const R=RACES.find(r=>r.id===id)||{n:id},signed=!!(window.CLOUD&&CLOUD.user&&CLOUD.buy);
+  let o=document.getElementById('raceBuy');if(o)o.remove();
+  o=document.createElement('div');o.id='raceBuy';o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px';
+  const btn='display:block;width:100%;margin:8px 0 0;padding:11px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#2b2540;color:#fff;font:600 14px system-ui;text-align:center';
+  o.innerHTML='<div style="max-width:340px;width:100%;background:#17141f;border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:16px;color:#fff;font:13px/1.45 system-ui"><b style="font-size:16px">🔒 Apariencia '+R.n+'</b><div style="opacity:.85;margin-top:6px">Solo cambia cómo se ve tu personaje: no da ventaja en combate. Es para personajes <b>nuevos</b>; los que ya existen conservan la suya. Pago único con Stripe, sin reembolso por cambio de opinión. Si eres menor de edad, pide permiso a un adulto.</div>'
+   +(signed?'<button data-p="n_race_'+id+'" style="'+btn+'">Solo '+R.n+' — US$'+RACE_USD.one+'</button><button data-p="n_race_both" style="'+btn+'">No muerto + Demonio — US$'+RACE_USD.both+'</button>':'<div style="margin-top:10px;padding:9px;border-radius:9px;background:#3a2a14">Para comprar necesitas entrar con Google (botón ☁ de la pantalla de inicio).</div>')
+   +'<button data-p="" style="'+btn+';background:transparent">Cancelar</button></div>';
+  document.body.appendChild(o);
+  o.addEventListener('click',async e=>{if(e.target===o){o.remove();return}const b=e.target.closest('button');if(!b)return;const p=b.dataset.p;o.remove();if(!p)return;
+    try{const url=await CLOUD.buy(p,(ST.name||'Nuevo').slice(0,14));if(url)location.href=url}catch(er){toast(er&&er.code==='functions/already-exists'?(er.message||'Ya lo tienes'):er&&er.code==='functions/resource-exhausted'?er.message:'No se pudo abrir el pago ('+((er&&er.code)||'error')+')',3500)}})}
+window.addEventListener('acc-prem',()=>{try{const b=document.querySelectorAll('#chRace button');RACES.forEach((r,i)=>{if(b[i])b[i].innerHTML=(raceOpen(r.id)?'':'🔒 ')+r.n+(r.nuevo?'<i>NUEVA</i>':'')})}catch(e){}});
 function buildCr(){
   const R=$i('#crR');
   const swatches=(id,sel,orig)=>'<div class="sw" id="'+id+'">'+(orig?'<button class="o'+(sel<0?' on':'')+'" data-v="-1" title="Original">↺</button>':'')+LOOK_COLS.map((c,i)=>'<button data-v="'+i+'" title="'+LOOK_COLN[i]+'" style="background:'+c+'"'+(sel===i?' class="on"':'')+'></button>').join('')+'</div>';
@@ -219,7 +232,7 @@ function buildCr(){
    +'<div class="note" style="font-size:11px;opacity:.65;margin-top:10px">Tu equipo se ve en tu personaje. ¡Más peinados llegan pronto!</div>';
   const inp=$i('#inName');inp.oninput=()=>{ST.name=inp.value;inp.classList.remove('bad');$i('#crErr').textContent='';paintCr()};
   const tap=(sel,fn)=>$i(sel).addEventListener('click',e=>{const b=e.target.closest('button');if(b){fn(b.dataset.v);paintCr()}});
-  tap('#chRace',v=>{if(!raceOpen(v)){toast('🔒 Esta apariencia será de pago (próximamente). Las razas ya creadas siguen igual.',2600);return}ST.race=v;if(!LOOK_HAIR[v+'_'+ST.g])ST.look.hair=-1});tap('#chVoc',v=>{ST.voc=v});tap('#chG',v=>{ST.g=v;if(!LOOK_HAIR[ST.race+'_'+v])ST.look.hair=-1});tap('#chSkin',v=>ST.look.skin=+v);
+  tap('#chRace',v=>{if(!raceOpen(v)){raceBuyDialog(v);return}ST.race=v;if(!LOOK_HAIR[v+'_'+ST.g])ST.look.hair=-1});tap('#chVoc',v=>{ST.voc=v});tap('#chG',v=>{ST.g=v;if(!LOOK_HAIR[ST.race+'_'+v])ST.look.hair=-1});tap('#chSkin',v=>ST.look.skin=+v);
   tap('#swTop',v=>ST.look.top=+v);tap('#swLegs',v=>ST.look.legs=+v);tap('#swBoots',v=>ST.look.boots=+v);
   $i('#hairBox').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ST.look.hair=+b.dataset.v;paintCr()}})}
 function paintCr(){

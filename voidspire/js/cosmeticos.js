@@ -218,7 +218,7 @@ const COS=(function(){
   // ---- dinero real (Stripe): paquete 'n_<id>' ----
   const realOf=k=>k==='n_pase'?{n:'Pase Premium de temporada 1',usd:PASS_USD}:PACKS[k.slice(2)]?{n:PACKS[k.slice(2)].n,usd:PACKS[k.slice(2)].usd}:CAT[k.slice(2)]&&CAT[k.slice(2)].usd?{n:CAT[k.slice(2)].n,usd:CAT[k.slice(2)].usd}:null;
   function applyShop(list){if(!Array.isArray(list))return;let n=0;list.forEach(k=>{if(k==='n_pase'){if(!ps().prem){ps().prem=1;n++}}else{if(/^n_pack_/.test(k)&&PACKS[k.slice(2)])(PACKS[k.slice(2)].bonus||[]).forEach(b=>{if(give(b,1))n++});if(/^n_/.test(k)&&give(k.slice(2),1))n++}});if(n){toast('💎 Compra entregada. ¡Gracias por apoyar el juego!',4000);try{saveGame()}catch(e){}render()}}
-  async function sync(){if(!window.CLOUD||!CLOUD.user||!CLOUD.shopSync)return;applyShop(await CLOUD.shopSync())}
+  async function sync(){if(!window.CLOUD||!CLOUD.user||!CLOUD.shopSync)return;const l=await CLOUD.shopSync();if(Array.isArray(l)){window.ACC_PREM=l;try{window.dispatchEvent(new Event('acc-prem'))}catch(e){}}applyShop(l)}
   async function buyReal(k){const r=realOf(k);if(!r)return;if(!window.CLOUD||!CLOUD.user||!CLOUD.buy)return toast('Conecta tu cuenta de Google (☁) para comprar',2600);
     if(!confirm(r.n+' — US$'+r.usd+'\n\nEs un objeto virtual del juego (cosmético, sin ventaja en combate), se paga una sola vez por Stripe y no se reembolsa por cambio de opinión. Si eres menor de edad, pide permiso a un adulto. Se abrirá la página de pago.\n\n¿Continuar?'))return;
     try{const url=await CLOUD.buy(k,hero.name);if(url)location.href=url}catch(e){toast(e&&e.code==='functions/resource-exhausted'?e.message:e&&e.code==='functions/already-exists'?'Ya lo tienes':'No se pudo abrir el pago ('+((e&&e.code)||'error')+')',3500)}}

@@ -105,6 +105,10 @@ const PACKS = {
   nm_galaxia: { coins: 0, cents: 699, name: "Nombre Galaxia", item: "nm_galaxia" },
   nm_corona: { coins: 0, cents: 999, name: "Nombre de Realeza", item: "nm_corona" },
   // ===== Ciudad OnlyCrash 2 (juego nuevo, /voidspire/): solo cosméticos (auras, estelas, diseños de nombre y packs). n2 = se guarda en tienda2/{uid}, no necesita el perfil del juego viejo =====
+  // apariencias de pago (razas No muerto y Demonio) para personajes NUEVOS; los personajes ya creados las conservan gratis
+  n_race_undead: { coins: 0, cents: 499, name: "Apariencia No muerto (Ciudad OnlyCrash 2)", item: "n_race_undead", n2: true },
+  n_race_demon: { coins: 0, cents: 499, name: "Apariencia Demonio (Ciudad OnlyCrash 2)", item: "n_race_demon", n2: true },
+  n_race_both: { coins: 0, cents: 799, name: "Apariencias No muerto + Demonio (Ciudad OnlyCrash 2)", item: "n_race_both", items: ["n_race_both", "n_race_undead", "n_race_demon"], n2: true, blocks: ["n_race_undead", "n_race_demon"] },
   n_pase: { coins: 0, cents: 999, name: "Pase Premium de temporada 1 (Ciudad OnlyCrash 2)", item: "n_pase", n2: true },
   n_aura_hielo: { coins: 0, cents: 299, name: "Aura de hielo (Ciudad OnlyCrash 2)", item: "n_aura_hielo", n2: true },
   n_aura_brasa: { coins: 0, cents: 299, name: "Aura de brasas (Ciudad OnlyCrash 2)", item: "n_aura_brasa", n2: true },
@@ -167,6 +171,8 @@ exports.crearPago = onCall(opts, async (req) => {
   }
   if (pack.item && !pack.repeat && prem.includes(pack.item))
     throw new HttpsError("already-exists", "Ya tienes eso.");
+  if (pack.blocks && pack.blocks.some((k) => prem.includes(k)))
+    throw new HttpsError("already-exists", "Ya tienes una de las dos apariencias: compra la otra por separado.");
   if (pack.lim !== undefined && Math.floor(Date.now() / 6048e5) % 4 !== pack.lim)
     throw new HttpsError("failed-precondition", "Esa estela ya no está a la venta esta semana.");
   if (pack.needs && !pack.needs.some((k) => prem.includes(k)))
