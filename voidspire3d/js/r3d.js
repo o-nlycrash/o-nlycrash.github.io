@@ -202,6 +202,39 @@ const BMAP={templo:'templo',taberna:'taberna',herreria:'herreria',alquimia:'alqu
 const pool=new Map();const used=new Set();
 function freeEnt(e){e.m.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose();if(o.isMesh&&o.material)o.material.dispose()})}
 function clip(g,names){for(const n of names){const c=g.animations.find(c=>c.name===n);if(c)return c}return g.animations[0]||new THREE.AnimationClip('vacio',1,[])}
+
+/* ---- colores por parte (piel, pelo, ropa, pantalon, botas) ---- */
+const SKH={human:.07,elf:.07,dwarf:.07,undead:.08,darkelf:.76,orc:.25,beast:.08,demon:.0};
+function lookKey(l){return l?[l.skin,l.hair,l.top,l.legs,l.boots].join():''}
+function setLook(m,race,look,g){
+  const l=look||{};const key=race+'|'+lookKey(l);if(m.userData.lkKey===key)return;m.userData.lkKey=key;
+  const col=i=>(i>=0&&typeof LOOK_COLS!=='undefined'&&LOOK_COLS[i])?new THREE.Color(LOOK_COLS[i]):null;
+  const sk=(l.skin>0&&typeof LOOK_SKIN!=='undefined'&&LOOK_SKIN[l.skin])?new THREE.Color(LOOK_SKIN[l.skin].c):null;
+  const hairOK=typeof LOOK_HAIR==='undefined'||LOOK_HAIR[race+'_'+(g||'m')];
+  const cs={skin:sk,hair:race==='beast'?sk:(hairOK?col(l.hair):null),top:col(l.top),legs:col(l.legs),boots:col(l.boots)};
+  m.traverse(o=>{if(!o.isMesh||!o.material)return;const mt=o.material;
+    if(!mt.userData.lk){const U={uY0:{value:0},uY1:{value:1},uSH:{value:SKH[race]??.07}};for(const k of['skin','hair','top','legs','boots']){U['u_'+k]={value:new THREE.Vector3()};U['uo_'+k]={value:0}}
+      o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox;U.uY0.value=bb.min.y;U.uY1.value=bb.max.y;mt.userData.lk=U;
+      mt.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
+        sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vLY;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLY=position.y;');
+        sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vLY;uniform float uY0,uY1,uSH;uniform vec3 u_skin,u_hair,u_top,u_legs,u_boots;uniform float uo_skin,uo_hair,uo_top,uo_legs,uo_boots;')
+        .replace('#include <map_fragment>',`#include <map_fragment>
+{vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),d=mx-mn,h=0.;
+ if(d>1e-4){if(mx==c.r)h=mod((c.g-c.b)/d,6.);else if(mx==c.g)h=(c.b-c.r)/d+2.;else h=(c.r-c.g)/d+4.;h/=6.;}
+ float hd=abs(h-uSH);hd=min(hd,1.-hd);float sat=d/max(mx,1e-3);
+ float y=clamp((vLY-uY0)/(uY1-uY0),0.,1.);
+ bool isSkin=hd<(y>.84?.05:.085)&&sat>(y>.84?.36:.2)&&mx>.05;
+ float lum=dot(c,vec3(.299,.587,.114));float k=clamp(pow(lum,.55)*1.5,.18,1.35);
+ vec3 T=vec3(0.);float on=0.;
+ if(isSkin){if(uo_skin>0.){T=u_skin;on=1.;}if(y>.84&&uo_hair>0.&&false){T=u_hair;on=1.;}}
+ else if(y>.82){if(uo_hair>0.){T=u_hair;on=1.;}}
+ else if(y>.5){if(uo_top>0.){T=u_top;on=1.;}}
+ else if(y>.14){if(uo_legs>0.){T=u_legs;on=1.;}}
+ else{if(uo_boots>0.){T=u_boots;on=1.;}}
+ diffuseColor.rgb=mix(c,T*k,.92*on);}`)};
+      mt.customProgramCacheKey=()=>'lk'+race;mt.needsUpdate=true}
+    const U=mt.userData.lk;for(const k of['skin','hair','top','legs','boots']){const c=cs[k];U['uo_'+k].value=c?1:0;if(c)U['u_'+k].value.set(c.r,c.g,c.b)}});
+}
 function spawn(kind,tint,hgt){const g=G[kind]||G.elf;const m=SU.clone(g.scene);const k=Math.min(hgt/g.userData.h,Math.max(1.8,hgt*1.3)/(g.userData.w||1));m.scale.setScalar(k);m.position.y=-g.userData.minY*k;m.rotation.y=-Math.PI/2;
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;o.material=o.material.clone();if(tint)o.material.color.setRGB(tint[0],tint[1],tint[2])}});
   const hd=new THREE.Group();hd.add(m);scene.add(hd);const mx=new THREE.AnimationMixer(m);
@@ -328,7 +361,7 @@ window.render=function(){
   NEAR=Math.max(15,Math.min(34,dist*1.05));FAR=NEAR+7;
   used.clear();frameN++;
   // heroe
-  {const hk=hero.race+(hero.g==='f'?'f':''),rm=raceModel(hero.race,hero.g);let e=ent('hero:'+hk,rm[0],rm[1],1.85*rm[2],hero.x,hero.y);if(pool.has('hero:'+hk)===false)return;for(const[kk,vv]of[...pool]){if(typeof kk==='string'&&kk.startsWith('hero:')&&kk!=='hero:'+hk){scene.remove(vv.g);freeEnt(vv);pool.delete(kk)}}if(!e)return;giveWeapon(e);const fa=faceAngle();if(hero.swing>0&&!(window.__sw>0)){playAct(e,['druid','sorcerer','mage'].includes(hero.voc)?e.cast:e.slash)}window.__sw=hero.swing;place(e,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt);
+  {const hk=hero.race+(hero.g==='f'?'f':''),rm=raceModel(hero.race,hero.g);let e=ent('hero:'+hk,rm[0],rm[1],1.85*rm[2],hero.x,hero.y);if(pool.has('hero:'+hk)===false)return;for(const[kk,vv]of[...pool]){if(typeof kk==='string'&&kk.startsWith('hero:')&&kk!=='hero:'+hk){scene.remove(vv.g);freeEnt(vv);pool.delete(kk)}}if(!e)return;setLook(e.m,hero.race,hero.look,hero.g);giveWeapon(e);const fa=faceAngle();if(hero.swing>0&&!(window.__sw>0)){playAct(e,['druid','sorcerer','mage'].includes(hero.voc)?e.cast:e.slash)}window.__sw=hero.swing;place(e,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt);
     if(typeof hero.mount==='string'&&hero.mount&&typeof MOUNTS!=='undefined'&&MOUNTS[hero.mount]){const M=MOUNTS[hero.mount],mk=mobKind({mob:M.mob}),me=ent('mount',mk[0],mk[1],mk[2]*(M.sc||1)*.9,hero.x,hero.y);if(me){place(me,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt);e.g.position.y+=.75}}
     if(typeof CP!=='undefined'&&CP.on()){const C=COMPANIONS[hero.comp],ck=mobKind({mob:C.mob}),ce=ent('comp',ck[0],ck[1],Math.max(.7,ck[2]*(C.sc||.6)),CP.s.x,CP.s.y);if(ce)place(ce,CP.s.x,CP.s.y,!!CP.s.mv,{s:0,n:Math.PI,e:Math.PI/2,w:-Math.PI/2}[CP.s.dir]||0,dt)}}
   // monstruos
@@ -407,6 +440,7 @@ window.drawPreview=function(){const cv=document.getElementById('pcv');if(!cv||!c
   if(pvKey!==key||!pvEnt){if(pvEnt){pvScene.remove(pvEnt.g);freeEnt(pvEnt)}const g=G[rm[0]]||G.elf,m=SU.clone(g.scene),k=1.85*rm[2]/g.userData.h;m.scale.setScalar(k);m.position.y=-g.userData.minY*k;m.rotation.y=-Math.PI/2;
     m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.material=o.material.clone();if(rm[1])o.material.color.setRGB(rm[1][0],rm[1][1],rm[1][2])}});
     const hd=new THREE.Group();hd.add(m);hd.rotation.y=.35;pvScene.add(hd);const mx=new THREE.AnimationMixer(m),c=clip(g,['idle','standing_relax']);mx.clipAction(c).play();mx.update(.4);pvEnt={g:hd,m,mx};pvKey=key}
+  setLook(pvEnt.m,hero.race,hero.look,hero.g);
   pvCam.position.set(0,1.05,5.2);pvCam.lookAt(0,.92,0);
   const oc=renderer.getClearColor(new THREE.Color()),oa=renderer.getClearAlpha(),ot=renderer.toneMapping;renderer.setClearColor(0x000000,0);renderer.setRenderTarget(pvRT);renderer.clear();renderer.render(pvScene,pvCam);renderer.readRenderTargetPixels(pvRT,0,0,264,320,pvBuf);renderer.setRenderTarget(null);renderer.setClearColor(oc,oa);
   const id=new ImageData(264,320);for(let y=0;y<320;y++)id.data.set(pvBuf.subarray((319-y)*264*4,(320-y)*264*4),y*264*4);pvC.getContext('2d').putImageData(id,0,0);
@@ -433,8 +467,9 @@ try{const pv=document.getElementById('pvw');
     const st=mkStage(c3,132,160,28);st.r.setPixelRatio(2);st.sc.add(new THREE.HemisphereLight(0xffffff,0x666677,2.2));const dl=new THREE.DirectionalLight(0xffffff,2.4);dl.position.set(2,4,5);st.sc.add(dl);
     let cur='',hd=null,t0=performance.now();const loop=now=>{requestAnimationFrame(loop);if(!pv.offsetParent){c3.style.display='none';return}c3.style.cssText='position:absolute;pointer-events:none;filter:drop-shadow(0 8px 6px rgba(0,0,0,.6));left:'+pv.offsetLeft+'px;top:'+pv.offsetTop+'px;width:'+pv.offsetWidth+'px;height:'+pv.offsetHeight+'px';const dt=Math.min(.05,(now-t0)/1000);t0=now;
       const b=document.querySelector('#chRace button.on'),id=b?b.dataset.v:'human';
-      const gk=id+(hero.g||'m');if(gk!==cur||!hd){cur=gk;if(hd){st.sc.remove(hd);st.mix.length=0}const rm=raceModel(id,hero.g);hd=stageModel(st,rm[0],rm[1],1.85*rm[2],0,0,0)}
+      const dv=q=>{const b=document.querySelector(q+' button.on');return b?+b.dataset.v:-1},gb=document.querySelector('#chG button.on'),cg=(gb&&gb.dataset.v)||'m',gk=id+cg;if(gk!==cur||!hd){cur=gk;if(hd){st.sc.remove(hd);st.mix.length=0}const rm=raceModel(id,cg);hd=stageModel(st,rm[0],rm[1],1.85*rm[2],0,0,0)}
+      if(hd)setLook(hd.children[0],id,{skin:Math.max(0,dv('#chSkin')),hair:dv('#hairBox'),top:dv('#swTop'),legs:dv('#swLegs'),boots:dv('#swBoots')},cg);
       st.mix.forEach(m=>m.update(dt));hd.rotation.y=now/2200;st.cm.position.set(0,1.05,5.2);st.cm.lookAt(0,.92,0);st.r.render(st.sc,st.cm)};requestAnimationFrame(loop)}
 }catch(e){console.warn('creador3d',e)}
-window.__r3d={raceModel,spawn,G,mobKind,scene,cam3,renderer,pool,chunks,proj};
+window.__r3d={setLook,raceModel,spawn,G,mobKind,scene,cam3,renderer,pool,chunks,proj};
 console.log('VoidSpire 3D listo');
