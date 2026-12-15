@@ -12,6 +12,19 @@ const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.sli
 const P={g:['#376f2c','#3f7d32','#4a8f3a','#58a043'].map(rgb),gl:rgb('#7dc84f'),d:['#6a4a2e','#7a5638','#8a6342','#9a7450'].map(rgb),c:['#58544c','#6b665c','#807a6e','#948d7e'].map(rgb),cm:rgb('#403c35'),s:['#c8b074','#d9c28a','#e6d29b','#efdca8'].map(rgb),w:['#265f9f','#2f6fb5','#3a82ca','#5aa0e0'].map(rgb),dp:['#194376','#1f4f8f','#2a5fa3','#3470b8'].map(rgb),dry:['#7d7a36','#8c8a3e','#9c9848','#aaa656'].map(rgb),tall:['#2b5c26','#336a2c','#3c7a33','#478a3b'].map(rgb),mead:['#4e9a3c','#5aa843','#68b84e','#7cc85c'].map(rgb),sav:['#8a8a3a','#9a9440','#a89c48','#b8a856'].map(rgb),snow:['#cfdcea','#dfe9f2','#eef4fa','#ffffff'].map(rgb),red:['#7a3e2a','#8a4a32','#9c5a3c','#b06a48'].map(rgb),sw:['#26402a','#2f4a2a','#3a5a30','#4a6a3a'].map(rgb),swp:rgb('#1f3a3a'),rock:['#58585e','#6a6a6e','#7a7a80','#8c8c92'].map(rgb),foam:rgb('#e6f4ff'),wet:rgb('#a88f58')};
 function height(px,py){const u=px/16,v=py/16;const d=Math.hypot((u-128)/128,(v-128)/128);return fbm(u/28,v/28,7)*1.15-d*.85+.35+(fbm(u/3,v/3,90)-.5)*.05}
 function pick(a,t){return a[Math.max(0,Math.min(a.length-1,t|0))]}
+
+Object.assign(P,{fo:['#1f4d22','#2a6a2c','#3a8a38','#58b048'].map(rgb),pi:['#17352c','#1f4a3a','#2e6650','#4a8470'].map(rgb),mt:['#4a463f','#625d52','#7d7668','#9a927f','#b5ad98'].map(rgb),bas:['#2a2528','#352f33','#403a3e','#4c454a'].map(rgb),lava:['#7a1a08','#c8380e','#f07a1e','#ffc850'].map(rgb)});
+function walk(sx,sy,seed){const pts=[[sx,sy]];let x=sx,y=sy,dx=0,dy=0;for(let i=0;i<700;i++){const e=20,gx=height(x+e,y)-height(x-e,y),gy=height(x,y+e)-height(x,y-e);const m=Math.hypot(gx,gy)||1;let ax=-gx/m,ay=-gy/m;const ox=x-CX,oy=y-CY,om=Math.hypot(ox,oy)||1;ax+=ox/om*.9;ay+=oy/om*.9;const w=(fbm(i/9,seed,seed)-.5)*1.5,ca=Math.cos(w),sa=Math.sin(w);const bx=ax*ca-ay*sa,by=ax*sa+ay*ca;dx=dx*.75+bx*.25;dy=dy*.75+by*.25;const dm=Math.hypot(dx,dy)||1;x+=dx/dm*12;y+=dy/dm*12;pts.push([x,y]);if(height(x,y)<.17||x<0||y<0||x>PX||y>PX)break}return pts}
+function winding(a,b,seed){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,n=Math.max(8,Math.ceil(L/14)),pts=[];for(let i=0;i<=n;i++){const t=i/n,off=(fbm(t*5,seed,seed)-.5)*L*.35*Math.sin(Math.PI*t)+Math.sin(t*9+seed)*L*.02;let x=a[0]+dx*t+nx*off,y=a[1]+dy*t+ny*off,k=0;while(height(x,y)<.26&&k++<60){const ox=CX-x,oy=CY-y,om=Math.hypot(ox,oy)||1;x+=ox/om*10;y+=oy/om*10}pts.push([x,y])}for(let p=0;p<3;p++)for(let i=1;i<n;i++)pts[i]=[(pts[i-1][0]+pts[i][0]*2+pts[i+1][0])/4,(pts[i-1][1]+pts[i][1]*2+pts[i+1][1])/4];return pts}
+function buildGrid(polys,w0,w1,mg){const G=new Map();for(const pl of polys){for(let i=0;i<pl.length-1;i++){const a=pl[i],b=pl[i+1],w=w0+(w1-w0)*i/pl.length,sg=[a[0],a[1],b[0],b[1],w],m=w+mg;const x0=(Math.min(a[0],b[0])-m)>>6,x1=(Math.max(a[0],b[0])+m)>>6,y0=(Math.min(a[1],b[1])-m)>>6,y1=(Math.max(a[1],b[1])+m)>>6;for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const k=cx*1000+cy;let l=G.get(k);if(!l)G.set(k,l=[]);l.push(sg)}}}return G}
+function gridDist(G,x,y){const l=G.get((x>>6)*1000+(y>>6));if(!l)return 1e9;let r=1e9;for(const s of l){const d=dseg(x,y,s)-s[4];if(d<r)r=d}return r}
+const RIVERS=[];{const cand=[];for(let v=24;v<232;v+=6)for(let u=24;u<232;u+=6){const h=height(u*16,v*16);if(h>.68&&h<.82&&!CITIES.some(c=>Math.hypot(c[0]-u*16,c[1]-v*16)<c[2]+240))cand.push([u*16,v*16,hash(u,v,77)])}
+ cand.sort((a,b)=>a[2]-b[2]);const st=[];for(const c of cand){if(st.every(q=>Math.hypot(q[0]-c[0],q[1]-c[1])>520)){st.push(c);if(st.length>=9)break}}
+ st.forEach((q,i)=>{const w=walk(q[0],q[1],500+i*7);if(w.length>14&&w.length<400)RIVERS.push(w)})}
+const RING=[1,0,2,3,4,5,1],PATHS=[];for(let i=0;i<RING.length-1;i++)PATHS.push(winding(CITIES[RING[i]],CITIES[RING[i+1]],600+i*11));
+const RIVG=buildGrid(RIVERS,3,8,14),PATHG=buildGrid(PATHS,0,0,24);
+let VOL=[CX,CY*1.6];{let bh=-9;for(let v=176;v<240;v+=3)for(let u=24;u<232;u+=3){if(CITIES.some(c=>Math.hypot(c[0]-u*16,c[1]-v*16)<c[2]+420))continue;const h=height(u*16,v*16);if(h>bh){bh=h;VOL=[u*16,v*16]}}}
+const VR=300;
 let LOD=1;
 function sample(px,py,out){out[3]=0;
  const h=height(px,py),nz=LOD>1?.5:hash(px,py,1),nz2=LOD>1?.5:hash(px>>1,py>>1,2);
@@ -19,17 +32,32 @@ function sample(px,py,out){out[3]=0;
  if(h<.15){out[3]=1;const w=fbm(px/22+.5,py/22,8);let c=pick(P.w,w*2.4+nz*.7);if(((px+(py>>2)*7)&15)<5&&hash(px>>3,py>>1,4)<.1)c=P.w[3];if(h>.125){const f=(h-.125)/.025;if(f>.6+nz*.25)c=P.foam}out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
  const sandEdge=.205+(fbm(px/30,py/30,12)-.5)*.03;
  if(h<sandEdge){let c=pick(P.s,fbm(px/18,py/18,13)*2.2+nz*1.6);if(h<.158)c=P.wet;out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
- let rd=1e9;for(const s of ROADS){const d=dseg(px+(fbm(px/50,py/50,20)-.5)*70,py+(fbm(px/50+7,py/50,21)-.5)*70,s);if(d<rd)rd=d}
+ const rd=gridDist(PATHG,px+(fbm(px/50,py/50,20)-.5)*30,py+(fbm(px/50+7,py/50,21)-.5)*30);
  let cd=1e9;for(const c of CITIES){const d=(Math.hypot(px-c[0],py-c[1])-c[2])+(fbm(px/24,py/24,40)-.5)*95;if(d<cd)cd=d}
  let st=false;if(cd<0){const wx=px+(fbm(px/60,py/60,41)-.5)*40,wy=py+(fbm(px/60+9,py/60,42)-.5)*40,gx=((wx%112)+112)%112,gy=((wy%112)+112)%112;st=gx<14||gy<14||cd>-14}
  if(cd<0&&!st){const c=pick(P.d,fbm(px/12,py/12,23)*2.2+nz*1.6);out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
  if(cd<0&&LOD>1){const c=P.c[1];out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
  if(cd<0){const sx=((py>>3)&1)?4:0,bx=((px+sx)&7),by=py&7,sid=hash((px+sx)>>3,py>>3,50);let c;if(bx===0||by===0)c=P.cm;else{c=pick(P.c,sid*3.2);if(bx===1||by===1)c=P.c[3];else if(bx===7||by===7)c=P.c[0]}out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
+ const rv=gridDist(RIVG,px+(fbm(px/18,py/18,430)-.5)*6,py+(fbm(px/18+5,py/18,431)-.5)*6);
+ if(rv<2.5){if(rd<5){const c=((py>>1)&1)?[154,106,58]:[122,78,42];out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
+  if(rv<0){out[3]=1;let c=pick(P.w,fbm(px/16,py/16,8)*2+nz*.7+.7);if(rv>-1.3)c=P.w[3];out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
+  const c=P.wet;out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
  const vv=py/16,nzf=(a,sc,sd)=>fbm(px/sc,py/sc,sd)+(a?0:0);
  const cold=Math.max(0,Math.min(1,(78-vv+(fbm(px/60,py/60,200)-.5)*46)/22)),hot=Math.max(0,Math.min(1,(vv-168+(fbm(px/60,py/60,201)-.5)*46)/22));
- const dirt=fbm(px/230,py/230,31)+(nz2-.5)*.06,isR=rd<14+(fbm(px/30,py/30,22)-.5)*10;
+ const dirt=fbm(px/230,py/230,31)+(nz2-.5)*.06,isR=rd<5.5+(fbm(px/20,py/20,22)-.5)*3;
  const dp=hot>nz2?P.red:P.d;
- if(isR||dirt>.64){let c=pick(dp,fbm(px/12,py/12,23)*2.2+nz*1.6);if(isR&&rd>10)c=dp[0];if(cold>nz*.9+.05&&cold>.2)c=pick(P.snow,fbm(px/10,py/10,25)*2+nz);out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
+ const vd=Math.hypot(px-VOL[0],py-VOL[1])/VR+(fbm(px/40,py/40,440)-.5)*.35;
+ if(vd<.92+nz*.08&&!isR){let c;const core=vd<.2,ch=Math.abs(fbm(px/38,py/38,441)-.5)<.03+(1-vd)*.02;
+  if(core||(ch&&vd<.85))c=pick(P.lava,fbm(px/10,py/10,442)*2.4+nz*1.2+(core?.6:0));
+  else{c=pick(P.bas,fbm(px/14,py/14,443)*2.6+nz*1.4);if(LOD===1&&hash(px>>1,py>>1,444)<.012)c=P.lava[2]}
+  out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
+ const RG=(a,b)=>1-Math.abs(fbm(a/60,b/60,447)*2-1),mhf=(a,b)=>RG(a,b)*.9+height(a,b)*.25,m0=h+(fbm(px/40,py/40,430)-.5)*.4;
+ if(m0>.84+nz*.04&&!isR){const e=LOD>1?10:5,sl=mhf(px-e,py-e)-mhf(px+e,py+e),rg=RG(px,py);
+  let c=pick(P.mt,1.9+sl*9+(rg-.5)*1.4+nz*.55);
+  if(m0>1.02&&rg>.8)c=pick(P.snow,1.4+sl*9+nz*.5);
+  else if(LOD===1&&Math.abs(fbm(px/8,py/8,445)-.5)<.012&&sl>-.05)c=P.mt[0];
+  out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
+ if(isR||dirt>.64){let c=pick(dp,fbm(px/12,py/12,23)*2.2+nz*1.6);if(isR&&rd>4.2)c=dp[0];if(cold>nz*.9+.05&&cold>.2)c=pick(P.snow,fbm(px/10,py/10,25)*2+nz);out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
  const sw=h<sandEdge+.075&&fbm(px/36,py/36,320)>.56,rk=h>.3&&fbm(px/80,py/80,330)>.7;
  let c;
  if(sw){c=pick(P.sw,fbm(px/12,py/12,322)*2.4+nz*1.4);if(fbm(px/16,py/16,321)>.63&&nz<.9)c=P.swp;else if(hash(px>>1,py>>2,323)<.03&&LOD===1)c=P.tall[3]}
@@ -47,6 +75,12 @@ function sample(px,py,out){out[3]=0;
   const fl=LOD>1?1:hash(px>>4,py>>4,77);if(pal!==P.sav&&fl<.07){const fx=(hash(px>>4,py>>4,78)*12|0)+2,fy=(hash(px>>4,py>>4,79)*12|0)+2,lx=px&15,ly=py&15;if(ly===fy&&(lx===fx||lx===fx+1)){const cs=[[242,228,106],[255,143,176],[188,212,255]];c=cs[(fl*3/.07)|0]}}
  }
  if(cold>nz*.9+.05&&cold>.2)c=pick(P.snow,fbm(px/10,py/10,25)*2+nz);
+ if(!sw&&!rk&&!(dirt>.585)){const fo=fbm(px/100,py/100,410);
+  if(fo>.56&&!(hot>nz2)){const pal2=cold>.3?P.pi:P.fo;
+   if(LOD>1){c=pick(pal2,1.2+nz*1.2)}
+   else{const dn=Math.min(.93,(fo-.53)*5),CS=12,x0=Math.floor(px/CS),y0=Math.floor(py/CS);let bd=1e9,bx=0,by=0,br=1,sh=false;
+    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const cx=x0+i,cy=y0+j;if(hash(cx,cy,60)>=dn)continue;const tx=cx*CS+3+hash(cx,cy,61)*6,ty=cy*CS+3+hash(cx,cy,62)*6,r=5.2+hash(cx,cy,63)*2.2,dx=px-tx,dy=py-ty,d=Math.hypot(dx,dy);if(d<r){if(d<bd){bd=d;bx=dx;by=dy;br=r}}else if(Math.hypot(dx-3,dy-3)<r)sh=true}
+    if(bd<1e9){const t=(bx+by)/(2*br);c=pick(pal2,2.2-t*1.7+nz*.6);if(bd>br-1.2)c=pal2[0]}else if(sh){c=[c[0]*.72,c[1]*.78,c[2]*.72]}}}}
  out[0]=c[0];out[1]=c[1];out[2]=c[2]}
 const CH=128,chunks=new Map();let budget=0;
 function chunk(cx,cy,step){const k=step+':'+cx+':'+cy;let c=chunks.get(k);if(c)return c;if(budget<=0)return null;budget--;
@@ -70,8 +104,8 @@ const cloud=document.createElement('canvas');cloud.width=cloud.height=256;{const
 const off=document.createElement('canvas'),og=off.getContext('2d'),offm=document.createElement('canvas'),om=offm.getContext('2d');
 const SKY=[[0,[255,255,255,0]],[.35,[255,255,255,0]],[.5,[255,140,60,.13]],[.62,[30,40,100,.24]],[.84,[30,40,100,.24]],[.94,[255,170,100,.12]],[1,[255,255,255,0]]];
 function sky(p){for(let i=1;i<SKY.length;i++){if(p<=SKY[i][0]){const a=SKY[i-1],b=SKY[i],f=(p-a[0])/(b[0]-a[0]);return a[1].map((v,k)=>v+(b[1][k]-v)*f)}}return SKY[0][1]}
-let patW=null;
-function frame(now){const t=now/1000;budget=4;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b0e14';g.fillRect(0,0,cv.width,cv.height);
+let patW=null;const NAMES=['Puerto Alba','Costa Este','Bahía Sur','Cala Oeste','Puerto Hielo','Faro Norte'];
+function frame(now){const t=now/1000;budget=2;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b0e14';g.fillRect(0,0,cv.width,cv.height);
  const step=Z>=1.4?1:Z>=.5?2:4,span=CH*step;g.imageSmoothingEnabled=step>1&&Z<1;g.setTransform(Z,0,0,Z,-cam.x*Z,-cam.y*Z);
  const x0=Math.max(0,Math.floor(cam.x/span)),y0=Math.max(0,Math.floor(cam.y/span)),x1=Math.min(PX/span-1,Math.floor((cam.x+cv.width/Z)/span)),y1=Math.min(PX/span-1,Math.floor((cam.y+cv.height/Z)/span));
  const vis=[];
@@ -89,5 +123,10 @@ function frame(now){const t=now/1000;budget=4;g.setTransform(1,0,0,1,0,0);g.fill
  g.setTransform(Z,0,0,Z,-cam.x*Z,-cam.y*Z);g.imageSmoothingEnabled=true;
  g.save();g.beginPath();g.rect(0,0,PX,PX);g.clip();g.translate(Math.sin(t*.02)*500+t*8,Math.cos(t*.017)*400+t*3);g.drawImage(cloud,-PX*.4,-PX*.4,PX*1.8,PX*1.8);g.restore();
  g.setTransform(1,0,0,1,0,0);const k=sky((t/240)%1);g.fillStyle='rgba('+(k[0]|0)+','+(k[1]|0)+','+(k[2]|0)+','+k[3].toFixed(3)+')';g.fillRect(0,0,cv.width,cv.height);
+
+ if(Z<.9){g.setTransform(1,0,0,1,0,0);g.font='600 11px system-ui,sans-serif';g.textAlign='center';g.lineJoin='round';
+  CITIES.forEach((c,i)=>{const x=(c[0]-cam.x)*Z,y=(c[1]-cam.y)*Z;if(x<-60||y<-30||x>cv.width+60||y>cv.height+30)return;
+   g.fillStyle='#fff';g.strokeStyle='#201810';g.lineWidth=2.5;g.beginPath();g.arc(x,y,i?4:6,0,7);g.stroke();g.fill();g.fillStyle='#d03a2a';g.beginPath();g.arc(x,y,i?2:3.4,0,7);g.fill();
+   g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.75)';g.fillStyle='#fff';g.strokeText(NAMES[i],x,y-10);g.fillText(NAMES[i],x,y-10)})}
  requestAnimationFrame(frame)}requestAnimationFrame(frame);
 </script></body></html>
