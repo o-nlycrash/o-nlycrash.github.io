@@ -46,7 +46,7 @@ function buildChunk(L,cx,cy){
   if(!P.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();
   const m=new THREE.Mesh(g,groundMat);m.receiveShadow=true;m.castShadow=false;return m}
 function syncGround(L,cxT,cyT){
-  if(curLv!==L){for(const m of chunks.values()){if(m){gGroup.remove(m);m.geometry.dispose()}}chunks.clear();curLv=L;bGroup.clear();bMeshes.clear();for(const e of pool.values())scene.remove(e.g);pool.clear()}
+  if(curLv!==L){pGroup.clear();propMap.clear();for(const m of chunks.values()){if(m){gGroup.remove(m);m.geometry.dispose()}}chunks.clear();curLv=L;bGroup.clear();bMeshes.clear();for(const e of pool.values())scene.remove(e.g);pool.clear()}
   const R=3,ccx=Math.floor(cxT/CH),ccy=Math.floor(cyT/CH),want=new Set();
   for(let cy=ccy-R;cy<=ccy+R;cy++)for(let cx=ccx-R;cx<=ccx+R;cx++){if(cx<0||cy<0||cx*CH>=L.w||cy*CH>=L.h)continue;const k=cx+','+cy;want.add(k);if(!chunks.has(k)){const m=buildChunk(L,cx,cy);chunks.set(k,m);if(m)gGroup.add(m)}}
   for(const[k,m]of chunks){if(!want.has(k)){if(m){gGroup.remove(m);m.geometry.dispose()}chunks.delete(k)}}}
@@ -76,7 +76,7 @@ for(const n of['elf','golem','oso','croc','bruja','caballero']){try{const g=awai
   for(const c of g.animations)for(const t of c.tracks){if(t.name.endsWith('.position')){const nd=g.scene.getObjectByName(t.name.split('.')[0]),v=t.values,a=nd?nd.position.x:v[0],b=nd?nd.position.y:v[1],d=nd?nd.position.z:v[2];for(let j=0;j<v.length;j+=3){v[j]=a;v[j+1]=b;v[j+2]=d}}}
   const bx=new THREE.Box3().setFromObject(g.scene);g.userData.h=bx.max.y-bx.min.y;g.userData.minY=bx.min.y;G[n]=g}catch(e){console.error('modelo',n,e)}}
 const BG={};
-for(const n of['templo','taberna','herreria','alquimia','banco','torre','palacio','ayuntamiento','house','puesto','sala']){try{const g=await load(n);const bx=new THREE.Box3().setFromObject(g.scene);g.userData.bx=bx;BG[n]=g}catch(e){console.warn('edificio',n,'no disponible')}}
+for(const n of['tree','templo','taberna','herreria','alquimia','banco','torre','palacio','ayuntamiento','house','puesto','sala']){try{const g=await load(n);const bx=new THREE.Box3().setFromObject(g.scene);g.userData.bx=bx;BG[n]=g}catch(e){console.warn('edificio',n,'no disponible')}}
 const BMAP={templo:'templo',taberna:'taberna',herreria:'herreria',alquimia:'alquimia',banco:'banco',torre:'torre',palacio:'palacio',ayuntamiento:'ayuntamiento',casa:'house',puesto:'puesto',sala:'sala'};
 const pool=new Map();const used=new Set();
 function clip(g,names){for(const n of names){const c=g.animations.find(c=>c.name===n);if(c)return c}return g.animations[0]}
@@ -98,6 +98,28 @@ function mobKind(b){const m=MOBS[b.mob];if(!m)return['elf',null,1.4];const n=(m.
   const bd=(m.prov&&m.prov.b)||'',t=m.prov&&m.prov.t?m.prov.t.map(v=>.45+v/255*.55):null;
   if(/^beast/.test(bd))return['oso',t,hgt*.85];if(/^undead/.test(bd))return['caballero',t,hgt];if(/^orc|^dwarf/.test(bd))return['golem',t,hgt*.95];if(/^demon|^darkelf/.test(bd))return['bruja',t,hgt];return['elf',t,hgt]}
 
+// ---------- props y arboles (solo los cercanos)
+const propMap=new Map();const pGroup=new THREE.Group();scene.add(pGroup);
+const PCOL={barrel:0x6a4a2c,crate:0x7a5a34,chest:0x7a4a22,sacks:0xa89a74,table:0x6a4a2c,desk:0x5a3c24,counter:0x6a4a2c,dcounter:0x6a4a2c,stool:0x6a4a2c,bench:0x6a4a2c,planter:0x5a7a3a,plant:0x3f7a3a,locker:0x5a5a64,shelf:0x5a3c24,bookshelf:0x5a3c24,rack:0x5a5048,anvil:0x44464e,forge:0x70483a,coal:0x1c1c20,column:0xb5b0a0,statue:0xa8a8a0,altar:0xc8c0b0,vault:0x777c8c,goldpile:0xe0b040,cask:0x6a4a2c,trough:0x5a4a38,fireplace:0x70483a,banner:0xa83a3a,lantern:0xffc060,candles:0xf0e0b0,shield:0x909aa8,clock:0x8a6a3a,herbs:0x4a8a44,potions:0x8a50c0,cauldron:0x2a2a30,bellows:0x5a4030,divider:0x6a4a2c,mat:0x8a3a3a,pelt:0x8a7a68,painting:0x6a5a40,curtain:0x8a2a2a,chandelier:0xd0a040};
+const FLAT=new Set(['mat','pelt','painting','banner','curtain','chandelier','divider']);
+const boxG=new THREE.BoxGeometry(1,1,1),cylG=new THREE.CylinderGeometry(.5,.5,1,10);
+const matCache=new Map();const pm=c=>{let m=matCache.get(c);if(!m){m=new THREE.MeshStandardMaterial({color:c,roughness:.9});matCache.set(c,m)}return m};
+function makeProp(o){const g=new THREE.Group(),t=o.t;
+  if(o.k==='tree'&&BG.tree){const m=SU.clone(BG.tree.scene),bx=BG.tree.userData.bx,sz=bx.getSize(new THREE.Vector3()),k=(3.2+hsh(o.x|0,o.y|0)*1.2)/sz.y;m.scale.setScalar(k);const c=bx.getCenter(new THREE.Vector3());m.position.set(-c.x*k,-bx.min.y*k,-c.z*k);m.rotation.y=hsh(o.y|0,o.x|0)*6.28;m.traverse(q=>{if(q.isMesh)q.castShadow=true});g.add(m);return g}
+  if(o.k==='lamp'){const pole=new THREE.Mesh(cylG,pm(0x2a2a30));pole.scale.set(.12,2.4,.12);pole.position.y=1.2;const lt=new THREE.Mesh(boxG,new THREE.MeshBasicMaterial({color:0xffd27a}));lt.scale.set(.3,.35,.3);lt.position.y=2.5;g.add(pole,lt);return g}
+  if(o.k==='fountain'){const b=new THREE.Mesh(cylG,pm(0x8a8a90));b.scale.set(3,.5,3);b.position.y=.25;const w=new THREE.Mesh(cylG,new THREE.MeshStandardMaterial({color:0x4a8ab0,roughness:.2}));w.scale.set(2.6,.1,2.6);w.position.y=.52;const c=new THREE.Mesh(cylG,pm(0x9a9aa0));c.scale.set(.4,1.4,.4);c.position.y=.9;g.add(b,w,c);return g}
+  if(o.k==='ship'){const h=new THREE.Mesh(boxG,pm(0x5a3c24));h.scale.set(6,1.2,2);h.position.y=.6;const ms=new THREE.Mesh(cylG,pm(0x3a2a1c));ms.scale.set(.2,5,.2);ms.position.y=3;const sl=new THREE.Mesh(boxG,pm(0xd8d0b8));sl.scale.set(.05,3,2);sl.position.set(0,3.2,0);g.add(h,ms,sl);return g}
+  if(o.k==='fire'){const m=new THREE.Mesh(new THREE.ConeGeometry(.35,.9,6),new THREE.MeshBasicMaterial({color:0xff8a30}));m.position.y=.45;g.add(m);return g}
+  if(o.k==='sign'){const pole=new THREE.Mesh(cylG,pm(0x4a3a28));pole.scale.set(.1,1.4,.1);pole.position.y=.7;const bd=new THREE.Mesh(boxG,pm(0x7a5a34));bd.scale.set(.9,.5,.1);bd.position.y=1.3;g.add(pole,bd);return g}
+  const w=Math.max(.3,(o.w||40)/TS*1.1),d=Math.max(.3,(o.d||30)/TS*1.1),hh=FLAT.has(t)?.06:Math.max(.4,Math.min(2.6,(o.up||60)/TS*.85));const col=PCOL[t]||0x6a5a48;
+  const round=t==='barrel'||t==='cask'||t==='column'||t==='cauldron'||t==='plant';
+  const m=new THREE.Mesh(round?cylG:boxG,pm(col));m.scale.set(w,hh,d);m.position.y=FLAT.has(t)&&(t==='banner'||t==='painting'||t==='curtain')?1.2:hh/2;if(t==='chandelier')m.position.y=2.6;m.castShadow=!FLAT.has(t);g.add(m);return g}
+function syncProps(L){
+  const hx=hero.x/TS,hy=hero.y/TS;
+  for(const o of L.objs){const k=o.k;if(k==='prop'&&o.t==='mat'&&false)continue;const x=o.x/TS,y=o.y/TS;const dd=Math.hypot(x-hx,y-hy);
+    let e=propMap.get(o);if(dd>NEAR+4){if(e)e.visible=false;continue}
+    if(!e){e=makeProp(o);if(!e)continue;pGroup.add(e);propMap.set(o,e);e.position.set(x,heightAt(L,o.x,o.y)*EL,y)}e.visible=true}}
+
 // ---------- proyeccion y camara
 const V=new THREE.Vector3();const PITCH=56*Math.PI/180;
 function proj(x3,y3,z3){V.set(x3,y3,z3).project(cam3);return[(V.x+1)/2*W,(1-V.y)/2*H,V.z]}
@@ -113,7 +135,7 @@ window.render=function(){
   scene.fog.near=dist*1.1;scene.fog.far=dist*2.6;
   sun.position.set(hero.x/TS-14,24,hero.y/TS+18);sun.target.position.set(hero.x/TS,0,hero.y/TS);sun.target.updateMatrixWorld();
   const night=(typeof ENV!=='undefined'&&ENV.d)||0;hemi.intensity=.85-.35*Math.min(1,night);sun.intensity=2.1-1.2*Math.min(1,night);
-  syncGround(L,hero.x/TS,hero.y/TS);syncBuildings(L);
+  syncGround(L,hero.x/TS,hero.y/TS);syncBuildings(L);syncProps(L);
   used.clear();frameN++;
   // heroe
   {const e=ent('hero','elf',null,1.85,hero.x,hero.y);const fa=faceAngle();if(hero.swing>0&&!(window.__sw>0)){playAct(e,['druid','sorcerer','mage'].includes(hero.voc)?e.cast:e.slash)}window.__sw=hero.swing;place(e,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt)}
