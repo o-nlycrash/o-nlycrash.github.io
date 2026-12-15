@@ -10,11 +10,11 @@ const CH=16;                 // tiles por chunk de suelo
 const M=u=>new URL('../models/'+u,import.meta.url).href;
 
 // ---------- renderer y escena
-const cv3=document.createElement('canvas');cv3.id='c3';cv3.style.cssText='position:fixed;inset:0;display:block;touch-action:none;z-index:0';
-const c2=document.getElementById('c');c2.style.zIndex='1';c2.style.background='transparent';c2.style.pointerEvents=c2.style.pointerEvents;document.body.insertBefore(cv3,c2);
+const cv3=document.createElement('canvas');cv3.id='c3';cv3.style.cssText='position:fixed;inset:0;display:block;touch-action:none;z-index:-2';
+const c2=document.getElementById('c');c2.style.zIndex='-1';document.body.style.background='transparent';c2.style.background='transparent';c2.style.pointerEvents=c2.style.pointerEvents;document.body.insertBefore(cv3,c2);
 const renderer=new THREE.WebGLRenderer({canvas:cv3,antialias:!IS_TOUCH,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_TOUCH?1.6:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;cv3.style.filter='saturate(.82) contrast(1.14) sepia(.12) brightness(.96)';{const vg=document.createElement('div');vg.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 48%,rgba(10,6,4,.55) 100%)';document.body.appendChild(vg)}
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;cv3.style.filter='saturate(.82) contrast(1.14) sepia(.12) brightness(.96)';{const vg=document.createElement('div');vg.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:-2;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 48%,rgba(10,6,4,.55) 100%)';document.body.appendChild(vg)}
 const scene=new THREE.Scene();const FOG=0x1c1a1a;scene.background=new THREE.Color(0x05070b);scene.fog=new THREE.Fog(FOG,40,110);
 const cam3=new THREE.PerspectiveCamera(32,1,.5,300);
 const hemi=new THREE.HemisphereLight(0xaab4cc,0x4a3e32,.72);scene.add(hemi);
@@ -467,7 +467,7 @@ const R2D=window.render;
 const fxd=document.createElement('div');fxd.style.cssText='position:fixed;inset:0;background:#0a0806;opacity:0;pointer-events:none;z-index:1;transition:opacity .35s ease-out';document.body.appendChild(fxd);
 const HYBRID=false;let in2d=false,t2d=0,INT=false,lowK=0,pitK=0;
 const STUB=['drawHeroChar','drawChar','drawMob','bichoDraw','drawBody','drawMount'];
-function setInt(on){INT=on;gGroup.visible=bGroup.visible=pGroup.visible=dGroup.visible=!on;scene.background=on?null:new THREE.Color(0x05070b);renderer.setClearColor(0x05070b,on?0:1);cv3.style.zIndex=on?'2':'0';cv3.style.pointerEvents=on?'none':'';
+function setInt(on){INT=on;gGroup.visible=bGroup.visible=pGroup.visible=dGroup.visible=!on;scene.background=on?null:new THREE.Color(0x05070b);renderer.setClearColor(0x05070b,on?0:1);cv3.style.zIndex=on?'-1':'-2';c2.style.zIndex=on?'-2':'-1';cv3.style.pointerEvents=on?'none':'';
   if(!on){cam3.position.set(0,0,0);cam3.updateProjectionMatrix()}}
 function draw2D(){const sv={};STUB.forEach(n=>{sv[n]=window[n];window[n]=()=>{}});const d1=ONL.draw,d2=ANIM.drawHero,d3=CP.draw;ONL.draw=()=>{};ANIM.drawHero=()=>true;CP.draw=()=>{};
   try{R2D()}finally{STUB.forEach(n=>{window[n]=sv[n]});ONL.draw=d1;ANIM.drawHero=d2;CP.draw=d3}
