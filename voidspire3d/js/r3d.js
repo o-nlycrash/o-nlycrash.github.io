@@ -426,20 +426,30 @@ window.screenToWorld=function(sx,sy){const nx=sx/W*2-1,ny=-(sy/H*2-1);const o=ca
 let last=performance.now();
 const R2D=window.render;
 const fxd=document.createElement('div');fxd.style.cssText='position:fixed;inset:0;background:#0a0806;opacity:0;pointer-events:none;z-index:1;transition:opacity .35s ease-out';document.body.appendChild(fxd);
-let in2d=false,t2d=0;
+let in2d=false,t2d=0,INT=false;
+const STUB=['drawHeroChar','drawChar','drawMob','bichoDraw','drawBody','drawMount'];
+function setInt(on){INT=on;gGroup.visible=bGroup.visible=pGroup.visible=dGroup.visible=!on;scene.background=on?null:new THREE.Color(0x05070b);renderer.setClearColor(0x05070b,on?0:1);cv3.style.zIndex=on?'2':'0';cv3.style.pointerEvents=on?'none':'';
+  if(!on){cam3.position.set(0,0,0);cam3.updateProjectionMatrix()}}
+function draw2D(){const sv={};STUB.forEach(n=>{sv[n]=window[n];window[n]=()=>{}});const d1=ONL.draw,d2=ANIM.drawHero,d3=CP.draw;ONL.draw=()=>{};ANIM.drawHero=()=>true;CP.draw=()=>{};
+  try{R2D()}finally{STUB.forEach(n=>{window[n]=sv[n]});ONL.draw=d1;ANIM.drawHero=d2;CP.draw=d3}
+  const L=LV,z=cam.z,sx=(x)=>(x-cam.x)*z+W/2+VFX.out.sx,sy=(y)=>(y-cam.y)*z+H/2+VFX.out.sy;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='rgba(0,0,0,.28)';
+  const sh=(x,y,r)=>{ctx.beginPath();ctx.ellipse(sx(x),sy(y)+2,r*z,r*.38*z,0,0,7);ctx.fill()};
+  sh(hero.x,hero.y,22);L.npcs.forEach(n=>{if(!n.amb&&Math.abs(n.x-hero.x)<700&&Math.abs(n.y-hero.y)<500)sh(n.x,n.y,20*(n.sc||1))});foes().forEach(b=>{if(Math.abs(b.x-hero.x)<700&&Math.abs(b.y-hero.y)<500)sh(b.x,b.y,24)});ctx.restore()}
 window.render=function(){
   {const L0=LV,hx=hero.x/TS,hy=hero.y/TS,want=L0.id==='sur'&&((L0.buildings&&L0.buildings.some(b=>!b.noroof&&hx>=b.tx&&hx<b.tx+b.w&&hy>=b.ty&&hy<b.ty+b.h))||(L0.doors&&L0.doors.some(d=>d.open>.35&&d.b&&!d.b.noroof))),nw=performance.now();
    if(want)t2d=nw;const ins=want||(in2d&&nw-t2d<700);
-   if(ins!==in2d){in2d=ins;fxd.style.transition='none';fxd.style.opacity='.75';void fxd.offsetWidth;fxd.style.transition='opacity .4s ease-out';fxd.style.opacity='0';cv3.style.visibility=ins?'hidden':'visible'}
-   if(ins){try{return R2D()}catch(e){console.warn('2d interior',e)}}}
+   if(ins!==in2d){in2d=ins;fxd.style.transition='none';fxd.style.opacity='.5';void fxd.offsetWidth;fxd.style.transition='opacity .3s ease-out';fxd.style.opacity='0';setInt(ins)}
+   if(ins){try{draw2D()}catch(e){console.warn('2d interior',e);setInt(false);in2d=false}}}
   const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;const L=LV,z=cam.z;
   const cx=cam.x/TS,cy=cam.y/TS;
   const Hv=H/(z*TS)*1.45,dist=(Hv/2)/Math.tan(cam3.fov*Math.PI/360);
-  cam3.position.set(cx,Math.sin(PITCH)*dist,cy+Math.cos(PITCH)*dist);cam3.lookAt(cx,0,cy);cam3.far=dist*3;cam3.updateProjectionMatrix();cam3.updateMatrixWorld();
-  scene.fog.near=dist*1.1;scene.fog.far=dist*2.6;
+  if(INT){const kx=TS*z/(W/2),ky=TS*z/(H/2),kz=.001,shx=VFX.out.sx*2/W,shy=VFX.out.sy*2/H;cam3.position.set(0,0,0);cam3.quaternion.identity();cam3.updateMatrixWorld(true);
+    cam3.projectionMatrix.set(kx,0,0,-kx*cx+shx,0,ky,-ky,ky*cy-shy,0,0,-kz,kz*cy,0,0,0,1);cam3.projectionMatrixInverse.copy(cam3.projectionMatrix).invert();scene.fog.near=1e6;scene.fog.far=2e6}
+  else{cam3.position.set(cx,Math.sin(PITCH)*dist,cy+Math.cos(PITCH)*dist);cam3.lookAt(cx,0,cy);cam3.far=dist*3;cam3.updateProjectionMatrix();cam3.updateMatrixWorld();
+  scene.fog.near=dist*1.1;scene.fog.far=dist*2.6}
   {const q=44/(IS_TOUCH?1024:1536)*4,sx=Math.round(hero.x/TS/q)*q,sz=Math.round(hero.y/TS/q)*q;sun.position.set(sx-14,24,sz+18);sun.target.position.set(sx,0,sz)}sun.target.updateMatrixWorld();
   const night=(typeof ENV!=='undefined'&&ENV.d)||0;hemi.intensity=.85-.35*Math.min(1,night);sun.intensity=2.1-1.2*Math.min(1,night);
-  syncGround(L,hero.x/TS,hero.y/TS);syncBuildings(L);syncProps(L);syncDoors(L);
+  if(!INT){syncGround(L,hero.x/TS,hero.y/TS);syncBuildings(L);syncProps(L);syncDoors(L)}
   NEAR=Math.max(15,Math.min(34,dist*1.05));FAR=NEAR+7;
   used.clear();frameN++;
   // heroe
@@ -456,7 +466,7 @@ window.render=function(){
   L.npcs.forEach(n=>{if(n.amb||(n.inside&&!n.inside.noroof&&(n.inside.img?n.inside.ia:n.inside.a)>.3))return;const t=[.55+hsh(n.x|0,1)*.45,.55+hsh(n.y|0,2)*.45,.55+hsh(n.x|0,n.y|0)*.45];const nk=npcKind(n);const e=ent(n,nk,nk==='elf'?t:null,1.7*(n.sc||1),n.x,n.y);if(!e)return;place(e,n.x,n.y,false,Math.atan2(hero.x-n.x,hero.y-n.y)*.0+e.yaw,dt)});
   for(const[k,e]of pool){if(!used.has(k)){scene.remove(e.g);freeEnt(e);pool.delete(k)}}
   if(groundMat.userData.sh)groundMat.userData.sh.uniforms.uT.value=T0;adaptQ();renderer.render(scene,cam3);
-  overlay(L,z);
+  if(!INT)overlay(L,z);
 };
 
 // ---------- capa de pantalla (nombres, barras de vida, numeros de dano) sobre el 3D
