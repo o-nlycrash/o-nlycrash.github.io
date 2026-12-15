@@ -76,7 +76,7 @@ vec3 pat(float t,vec2 p){
  if(t==10.){float w=.7+.5*vn(p*4.+uT*.5)+.4*vn(p*11.-uT*.8);return vec3(w*1.3,w*.75,w*.3);}
  if(t==16.){float s=step(.5,fract(p.x*4.));return vec3(.9+.14*s,.9,.9)*(.93+.1*n3);}
  return vec3(.88+.18*n2);
-}`).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=pat(vT,vP);')
+}`).replace('#include <color_fragment>','#include <color_fragment>\n{vec2 q=vP+(vec2(vn(vP*.35),vn(vP*.35+9.))-.5)*1.4;float big=vn(q*.045)*.55+vn(q*.13)*.45;float tint=vn(q*.021+4.);vec3 warm=vec3(1.06,1.0,.9),cool=vec3(.92,.98,1.04);diffuseColor.rgb*=pat(vT,q)*(.8+.4*big)*mix(cool,warm,smoothstep(.35,.65,tint));}')
 .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {if(vT>.5&&vT!=6.&&vT!=10.){float hh=hgt(vT,vP);vec3 dpx=dFdx(-vViewPosition),dpy=dFdy(-vViewPosition);float dhx=dFdx(hh),dhy=dFdy(hh);vec3 R1=cross(dpy,normal),R2=cross(normal,dpx);float det=dot(dpx,R1);float fade=1.-smoothstep(14.,40.,length(vViewPosition));vec3 gr=sign(det)*(dhx*R1+dhy*R2);normal=normalize(abs(det)*normal-gr*.55*fade);}}`);};
 const scatterMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide});const dispC=m=>{m.traverse(o=>{if(o.geometry)o.geometry.dispose()})};
