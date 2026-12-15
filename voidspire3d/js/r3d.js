@@ -57,6 +57,7 @@ vec3 pat(float t,vec2 p){
  if(t==16.){float s=step(.5,fract(p.x*4.));return vec3(.9+.14*s,.9,.9)*(.93+.1*n3);}
  return vec3(.88+.18*n2);
 }`).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=pat(vT,vP);');};
+const scatterMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide});const dispC=m=>{m.traverse(o=>{if(o.geometry)o.geometry.dispose()})};
 const chunks=new Map();let curLv=null;const gGroup=new THREE.Group();scene.add(gGroup);
 function buildChunk(L,cx,cy){
   const P=[],C=[],TT=[],PP=[];let curT=0,mode=0;const quad=(a,b,c,d,col,k=1)=>{const r=col[0]*k/255,g=col[1]*k/255,bl=col[2]*k/255;for(const v of [a,b,c,a,c,d]){P.push(v[0],v[1],v[2]);C.push(r,g,bl);TT.push(curT);if(mode===0)PP.push(v[0],v[2]);else if(mode===1)PP.push(v[2],v[1]);else PP.push(v[0],v[1])}};
@@ -73,13 +74,25 @@ function buildChunk(L,cx,cy){
       else if(dx===-1)quad([x,h,y+1],[x,h,y],[x,lo,y],[x,lo,y+1],col,k*j);
       else if(dz===1)quad([x+1,h,y+1],[x,h,y+1],[x,lo,y+1],[x+1,lo,y+1],col,k*j);
       else quad([x,h,y],[x+1,h,y],[x+1,lo,y],[x,lo,y],col,k*j)}}
+  const SP=[],SC=[];const tri=(a,b,c,col)=>{for(const v of[a,b,c]){SP.push(v[0],v[1],v[2]);SC.push(col[0],col[1],col[2])}};
+  const lc=(r,g,b)=>{const c=new THREE.Color().setRGB(r/255,g/255,b/255,THREE.SRGBColorSpace);return[c.r,c.g,c.b]};
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*L.w+x,t=L.t[i];if(L.spec&&L.spec.has&&L.spec.has(i))continue;const h0=hsh(x*7+3,y*13+1);
+    const gr=t===T.GRASS||t===T.TUNDRA||t===T.SWAMP,ro=gr||t===T.DIRT||t===T.GRAVEL||t===T.SAND||t===T.ASH;if(!ro)continue;const hy=L.ht[i]*EL;
+    if(gr&&h0<.55){const n=h0<.2?3:h0<.4?2:1;for(let k=0;k<n;k++){const px=x+.1+hsh(x*3+k,y*5)*.8,pz=y+.1+hsh(x*5,y*3+k)*.8,hh=.22+hsh(x+k,y*9)*.28,w=.09+hsh(x*2,y+k)*.05,an=hsh(x*11+k,y*17)*3.14;const g=t===T.SWAMP?[70,92,52]:t===T.TUNDRA?[120,128,88]:[70+hsh(x,k)*40,118+hsh(k,y)*50,50+hsh(x,y)*30];const col=lc(g[0],g[1],g[2]),cb=lc(g[0]*.8,g[1]*.8,g[2]*.8);
+        for(let b=0;b<3;b++){const a=an+b*1.05,dx=Math.cos(a)*w,dz=Math.sin(a)*w,lean=(hsh(x+b,y*k+2)-.5)*.14;const A=[px-dx,hy,pz-dz],B=[px+dx,hy,pz+dz],Tp=[px+lean,hy+hh,pz+lean*.5];SP.push(A[0],A[1],A[2],B[0],B[1],B[2],Tp[0],Tp[1],Tp[2]);SC.push(cb[0],cb[1],cb[2],cb[0],cb[1],cb[2],col[0],col[1],col[2])}}}
+    if(gr&&h0>.93){const px=x+.2+hsh(x,y*2)*.6,pz=y+.2+hsh(x*2,y)*.6,fc=[[250,250,240],[250,220,70],[240,130,170],[230,70,70],[150,150,250]][Math.floor(hsh(x*9,y*4)*5)];const col=lc(fc[0],fc[1],fc[2]),st=lc(60,110,50),r=.07;
+      tri([px-.015,hy,pz],[px+.015,hy,pz],[px,hy+.2,pz+.01],st);tri([px-r,hy+.2,pz],[px+r,hy+.2,pz],[px,hy+.26,pz+r*.8],col);tri([px-r,hy+.2,pz],[px,hy+.26,pz-r*.8],[px+r,hy+.2,pz],col)}
+    if(h0>.965&&t!==T.SAND){const px=x+.2+hsh(x,y*7)*.6,pz=y+.2+hsh(x*7,y)*.6,r=.11+hsh(x*3,y*3)*.12,v=110+hsh(x,y)*50,col=lc(v,v-4,v-10),dk=lc(v*.7,v*.68,v*.65);const P0=[px-r,hy,pz-r],P1=[px+r,hy,pz-r],P2=[px+r,hy,pz+r],P3=[px-r,hy,pz+r],Tp=[px,hy+r*1.2,pz];
+      tri(P3,P2,Tp,col);tri(P2,P1,Tp,dk);tri(P1,P0,Tp,col);tri(P0,P3,Tp,dk)}
+  }
+  let sm=null;if(SP.length){const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(SP,3));sg.setAttribute('color',new THREE.Float32BufferAttribute(SC,3));sg.computeVertexNormals();sm=new THREE.Mesh(sg,scatterMat);sm.castShadow=false;sm.receiveShadow=true}
   if(!P.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('tt',new THREE.Float32BufferAttribute(TT,1));g.setAttribute('pp',new THREE.Float32BufferAttribute(PP,2));g.computeVertexNormals();
-  const m=new THREE.Mesh(g,groundMat);m.receiveShadow=true;m.castShadow=false;return m}
+  const m=new THREE.Mesh(g,groundMat);m.receiveShadow=true;m.castShadow=false;if(sm)m.add(sm);return m}
 function syncGround(L,cxT,cyT){
-  if(curLv!==L){pGroup.clear();propMap.clear();for(const m of chunks.values()){if(m){gGroup.remove(m);m.geometry.dispose()}}chunks.clear();curLv=L;for(const g of bGroup.children)disposeBuilding(g);bGroup.clear();bMeshes.clear();for(const e of pool.values()){scene.remove(e.g);freeEnt(e)}pool.clear()}
+  if(curLv!==L){pGroup.clear();propMap.clear();for(const m of chunks.values()){if(m){gGroup.remove(m);dispC(m)}}chunks.clear();curLv=L;for(const g of bGroup.children)disposeBuilding(g);bGroup.clear();bMeshes.clear();for(const e of pool.values()){scene.remove(e.g);freeEnt(e)}pool.clear()}
   const R=3,ccx=Math.floor(cxT/CH),ccy=Math.floor(cyT/CH),want=new Set();
   for(let cy=ccy-R;cy<=ccy+R;cy++)for(let cx=ccx-R;cx<=ccx+R;cx++){if(cx<0||cy<0||cx*CH>=L.w||cy*CH>=L.h)continue;const k=cx+','+cy;want.add(k);if(!chunks.has(k)){const m=buildChunk(L,cx,cy);chunks.set(k,m);if(m)gGroup.add(m)}}
-  for(const[k,m]of chunks){if(!want.has(k)){if(m){gGroup.remove(m);m.geometry.dispose()}chunks.delete(k)}}}
+  for(const[k,m]of chunks){if(!want.has(k)){if(m){gGroup.remove(m);dispC(m)}chunks.delete(k)}}}
 
 const bGroup=new THREE.Group();scene.add(bGroup);const bMeshes=new Map();
 // ---------- edificios procedurales (paredes con textura, techo de dos aguas, puerta, ventanas, chimenea)
