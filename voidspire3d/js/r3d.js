@@ -132,9 +132,17 @@ const FLAT=new Set(['mat','pelt','painting','banner','curtain','chandelier','div
 const boxG=new THREE.BoxGeometry(1,1,1),cylG=new THREE.CylinderGeometry(.5,.5,1,10);
 const matCache=new Map();const pm=c=>{let m=matCache.get(c);if(!m){m=new THREE.MeshStandardMaterial({color:c,roughness:.9});matCache.set(c,m)}return m};
 const PMAP={barrel:'barrel',cask:'barrel',crate:'crate',chest:'chest',table:'table',desk:'table',counter:'table',anvil:'anvil',bookshelf:'bookshelf',shelf:'bookshelf',column:'column',statue:'statue',altar:'altar',forge:'forge',cauldron:'cauldron',sacks:'sacks',goldpile:'goldpile',bench:'bench'},PUNI=new Set(['barrel','anvil','lamp','fountain','statue','cauldron','column','sacks','goldpile']);
+const PH={barrel:.95,crate:.8,chest:.75,table:1,anvil:.85,bookshelf:1.9,forge:1.7,column:2.4,statue:2.3,altar:1.15,cauldron:.95,sacks:.75,goldpile:.55,bench:.8,fountain:1.6,lamp:2.6};
+const PWIDE=new Set(['table','bookshelf','forge','altar','bench','crate','chest']);
 function fitProp(g,name,w,h,d){const src=BG[name];if(!src)return false;const m=SU.clone(src.scene),bx=src.userData.bx,sz=bx.getSize(new THREE.Vector3()),c=bx.getCenter(new THREE.Vector3());
-  let sx=w/sz.x,sy=h/sz.y,sz2=d/sz.z;if(PUNI.has(name)){const u=name==='lamp'?sy:Math.min(sx,sz2,sy*1.4);sx=sy=sz2=u}
-  m.scale.set(sx,sy,sz2);m.position.set(-c.x*sx,-bx.min.y*sy,-c.z*sz2);m.traverse(q=>{if(q.isMesh)q.castShadow=true});g.add(m);return true}
+  const rot=name==='bench'&&sz.z>sz.x;const X=rot?sz.z:sz.x,Z=rot?sz.x:sz.z;
+  let u=(PH[name]||h)/sz.y,sx=u,sz2=u;
+  if(name==='fountain'||name==='lamp'){u=name==='lamp'?2.6/sz.y:Math.min(3/X,3/Z,1.6/sz.y*1.4);sx=sz2=u}
+  else if(PWIDE.has(name)){sx=Math.max(u*.8,Math.min(u*2.5,w/X));if(name==='bookshelf'||name==='forge')sx=Math.max(sx,u*1)}
+  const sy=name==='fountain'?Math.min(u,1.6/sz.y*1.4):u;
+  m.scale.set(rot?sz2:sx,sy,rot?sx:sz2);
+  const wrap=new THREE.Group();m.position.set(-c.x*m.scale.x,-bx.min.y*sy,-c.z*m.scale.z);wrap.add(m);if(rot)wrap.rotation.y=Math.PI/2;
+  m.traverse(q=>{if(q.isMesh)q.castShadow=true});g.add(wrap);return true}
 function makeProp(o){const g=new THREE.Group(),t=o.t;
   {const pk=o.k==='lamp'?'lamp':o.k==='fountain'?'fountain':PMAP[t];if(pk&&BG[pk]){const w=Math.max(.3,(o.w||40)/TS*1.1),d=Math.max(.3,(o.d||30)/TS*1.1),hh=Math.max(.4,Math.min(2.6,(o.up||60)/TS*.85));
     if(pk==='lamp'){if(fitProp(g,pk,.6,2.6,.6))return g}else if(pk==='fountain'){if(fitProp(g,pk,3,1.6,3))return g}else if(fitProp(g,pk,w,hh,d))return g}}
