@@ -169,7 +169,7 @@ function makeBuilding(b,L){
   tb(T1,0,.14,0,w+.14,.28,d+.14,vc(112,108,100));tb(T1,0,wh-.06,0,w+.2,.14,d+.2,stone?lite:vc(120,90,64));
   for(const sx of[-1,1])for(const sz of[-1,1])tb(T1,sx*w/2,wh/2,sz*d/2,.26,wh,.26,stone?lite:dark);
   // techo
-  let roofM=null;const rl=(rc[0]+rc[1]+rc[2])/3,rd=(v)=>Math.min(255,(rl+(v-rl)*.55)*.82);const rcol=sRGB(rd(rc[0]),rd(rc[1]),rd(rc[2]));
+  let roofM=null;const rl=(rc[0]+rc[1]+rc[2])/3,rd=(v)=>Math.min(255,(rl+(v-rl)*.85)*1.0);const rcol=sRGB(rd(rc[0]),rd(rc[1]),rd(rc[2]));
   if(id==='torre'){const r=Math.hypot(w,d)/2*1.12,rh=2.6,cg=new THREE.ConeGeometry(r,rh,4,1);cg.rotateY(Math.PI/4);const uv=cg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*4,uv.getY(i)*2);
     roofM=bmat('roof',rcol,texShingle()).clone();const rm=new THREE.Mesh(cg,roofM);rm.position.y=wh+rh/2;rm.castShadow=true;g.add(rm);
     for(const sx of[-1,1])for(const sz of[-1,1])tb(T1,sx*(w/2-.08),wh+.22,sz*(d/2-.08),.3,.44,.3,lite)}
@@ -191,7 +191,8 @@ function makeBuilding(b,L){
   tb(T1,dxw,.8,fz+.03,dw+.34,1.6,.1,dark);tb(T1,dxw,.78,fz+.09,dw,1.5,.08,wood);tb(T1,dxw,1.45,fz+.1,dw+.5,.2,.22,stoneC);tb(T1,dxw,.07,fz+.35,dw+.6,.14,.5,stoneC);
   tb(T1,dxw+dw*.32,.75,fz+.16,.08,.08,.08,vc(220,190,80));
   // ventanas y faroles (brillan)
-  const win=(x,z,side)=>{const sx=side?.1:.58,sz=side?.58:.1,y=Math.min(wh*.58,1.6);const dx=side?(side>0?.03:-.03):0,dz=side?0:.03;tb(T1,x+dx,y,z+dz,sx+.14*(side?0:1),.72,sz+.14*(side?1:0),dark);tb(GL,x+dx*3,y,z+dz*3,sx*.8+(side?.04:0),.54,sz*.8+(side?0:.04),vc(255,208,120));tb(T1,x+dx*3,y,z+dz*3,side?.04:.05,.58,side?.05:.04,dark);if(wh>2)tb(T1,x+dx*4,y-.5,z+dz*4,side?.18:.74,.1,side?.74:.18,wood)};
+  const shc=(()=>{const h=b.fac&&b.fac.pal&&b.fac.pal.shut;if(typeof h==='string'&&/^#[0-9a-f]{6}$/i.test(h))return vc(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16));return vc(70,110,100)})();
+  const win=(x,z,side)=>{if(!side&&wh>2){const y0=Math.min(wh*.58,1.6);tb(T1,x-.42,y0,z+.07,.2,.74,.06,shc);tb(T1,x+.42,y0,z+.07,.2,.74,.06,shc);tb(T1,x,y0-.5,z+.14,.8,.12,.2,wood);for(const q of[-.28,0,.28])tb(T1,x+q,y0-.4,z+.22,.12,.14,.12,vc(210,90,110))}const sx=side?.1:.58,sz=side?.58:.1,y=Math.min(wh*.58,1.6);const dx=side?(side>0?.03:-.03):0,dz=side?0:.03;tb(T1,x+dx,y,z+dz,sx+.14*(side?0:1),.72,sz+.14*(side?1:0),dark);tb(GL,x+dx*3,y,z+dz*3,sx*.8+(side?.04:0),.54,sz*.8+(side?0:.04),vc(255,208,120));tb(T1,x+dx*3,y,z+dz*3,side?.04:.05,.58,side?.05:.04,dark);if(wh>2)tb(T1,x+dx*4,y-.5,z+dz*4,side?.18:.74,.1,side?.74:.18,wood)};
   const dy=b.ty+d-1;
   for(let x=b.tx+1;x<b.tx+w-1;x++){const wi=L.winfo.get(dy*L.w+x);if(wi&&wi.win)win(x+.5-b.tx-w/2,fz,0)}
   for(let y=b.ty+2;y<b.ty+d-2;y+=2){const a1=L.winfo.get(y*L.w+b.tx),a2=L.winfo.get(y*L.w+b.tx+w-1);if(a1&&a1.win)win(-w/2,y+.5-b.ty-d/2,-1);if(a2&&a2.win)win(w/2,y+.5-b.ty-d/2,1)}
