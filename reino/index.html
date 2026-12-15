@@ -87,12 +87,22 @@ const T={DEEP:0,WATER:1,LAVA:2,SAND:3,WET:4,MUD:5,DIRT:6,GRASS:7,TALL:8,DRY:9,ME
 const pk=(a,i)=>a[Math.max(0,Math.min(a.length-1,i|0))];
 const kind=t=>t>>3,cit=t=>t&7;           // 4 camino, 5 plaza, 6 casa, 7 puerta (t>=32)
 const gnd=t=>t>=48?40+(t&7):t;           // suelo bajo casa/puerta = plaza
-const BLK=new Uint8Array(64);[T.DEEP,T.WATER,T.LAVA,T.MOUNT,T.MSNOW].forEach(t=>BLK[t]=1);for(let i=0;i<8;i++)BLK[48+i]=1;
-const PRI=t=>{if(t>=32)return kind(t)===4?20:4;return[0,1,1,3,2,2,4,6,6,6,6,6,7,4,6,5,0,0,30,30,20][t]??6};
+const BLK=new Uint8Array(64);[T.DEEP,T.WATER,T.LAVA,T.MOUNT,T.MSNOW,21,22].forEach(t=>BLK[t]=1);for(let i=0;i<8;i++)BLK[48+i]=1;
+const PRI=t=>{if(t>=32)return kind(t)===4?20:4;return[0,1,1,3,2,2,4,6.1,6.2,6.3,6.4,6.5,7,4.5,6.6,5,4,4.2,30,30,20,30,30][t]??6};
 const ANIM=t=>t===T.WATER||t===T.DEEP||t===T.LAVA;
 const tm=new Uint8Array(NT*NT).fill(255),ob=new Uint8Array(NT*NT);
-const HS=new Map();   // casas
+const HS=new Map(),isW=t=>t===18||t===19||t===21||t===22;   // casas
 function cityD(px,py){let cd=1e9,ci=0;CITIES.forEach((c,k)=>{const d=(Math.hypot(px-c[0],py-c[1])-c[2])+(fbm(px/24,py/24,40)-.5)*95;if(d<cd){cd=d;ci=k}});return[cd,ci]}
+const FC=new Map(),FCS=34;
+function feat(cu,cv){const k=cu+':'+cv;if(FC.has(k))return FC.get(k);let f=null;
+ if(hash(cu,cv,500)<.6){const cx=cu*FCS+7+hash(cu,cv,501)*(FCS-14),cy=cv*FCS+7+hash(cu,cv,502)*(FCS-14),R=5+hash(cu,cv,503)*4,ry=.72+hash(cu,cv,504)*.4,px=cx*16+8,py=cy*16+8,h=height(px,py);
+  if(h>.25&&h<.62&&cityD(px,py)[0]>16*(R+12)&&gridDist(RIVG,px,py)>16*(R+3)&&gridDist(PATHG,px,py)>16*(R+3)&&Math.hypot(px-VOL[0],py-VOL[1])>VR*1.5){
+   const g1=hash(cu,cv,505)*6.283;f={cx,cy,R,ry,cold:cy<80,g1,g2:g1+2.4+hash(cu,cv,506)*1.6}}}
+ FC.set(k,f);return f}
+function featTile(u,v){const cu=Math.floor(u/FCS),cv=Math.floor(v/FCS);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const f=feat(cu+a,cv+b);if(!f)continue;const dx=u-f.cx,dy=v-f.cy;if(Math.abs(dx)>f.R*1.5||Math.abs(dy)>f.R*f.ry*1.5)continue;
+ const rr=Math.hypot(dx/f.R,dy/(f.R*f.ry))+(fbm(u*.35,v*.35,77)-.5)*.3,th=1.9/f.R;if(rr>=1)continue;
+ if(rr>1-th){const an=Math.atan2(dy,dx),gp=x=>{let d=Math.abs(an-x)%6.283;return d>3.1416?6.283-d:d},gw=1.7/f.R;if(gp(f.g1)<gw||gp(f.g2)<gw)return f.cold?16:17;return f.cold?21:22}
+ return f.cold?16:17}return null}
 function calc(u,v){const px=u*16+8,py=v*16+8,h=height(px,py),nz=hash(u,v,1),nz2=hash(u,v,2);
  if(h<.05)return T.DEEP;if(h<.15)return T.WATER;
  const sandEdge=.205+(fbm(px/30,py/30,12)-.5)*.03;
@@ -107,6 +117,7 @@ function calc(u,v){const px=u*16+8,py=v*16+8,h=height(px,py),nz=hash(u,v,1),nz2=
     hs=good?{ci,x0,y0,w:W,d:D,door:x0+Math.floor(W/2)-((hash(bu,bv,5)<.5)?1:0),v:(hash(bu,bv,6)*3)|0}:null;HS.set(key,hs)}
    if(hs){return(u===hs.door&&v===hs.y0+hs.d-1)?56+ci:48+ci}}
   return 40+ci}
+ {const FT=featTile(u,v);if(FT!==null){if((FT===16||FT===17)&&hash(u,v,67)<.06)ob[u+v*NT]=FT===16?9:12;return FT}}
  const rv=gridDist(RIVG,px,py);
  if(rv<11){if(rd<12)return T.BRIDGE;if(rv<5)return T.WATER;return T.MUD}
  const vv=v,cold=Math.max(0,Math.min(1,(78-vv+(fbm(px/60,py/60,200)-.5)*46)/22)),hot=Math.max(0,Math.min(1,(vv-168+(fbm(px/60,py/60,201)-.5)*46)/22));
@@ -117,7 +128,7 @@ function calc(u,v){const px=u*16+8,py=v*16+8,h=height(px,py),nz=hash(u,v,1),nz2=
  if(m0>.84+nz*.04&&!isR){return(m0>1.02&&RG(px,py)>.8)?T.MSNOW:T.MOUNT}
  if(isR||dirt>.64){return cold>nz*.9+.05&&cold>.2?T.SNOW:T.DIRT}
  const sw=h<sandEdge+.075&&fbm(px/36,py/36,320)>.56,rk=h>.3&&fbm(px/80,py/80,330)>.7;
- if(sw)return T.SWAMP;if(rk)return T.ROCKG;
+ if(sw){if(hash(u,v,63)<.07)ob[u+v*NT]=11;return T.SWAMP}if(rk){const q=hash(u,v,63);if(q<.1)ob[u+v*NT]=12;else if(q<.14)ob[u+v*NT]=8;return T.ROCKG}
  let t=T.GRASS;const wT=fbm(px/70,py/70,300),wD=fbm(px/90,py/90,310),wM=fbm(px/80,py/80,340);
  if(wT>.6+nz*.08)t=T.TALL;else if(wD>.62+nz*.08)t=T.DRY;else if(wM>.62+nz*.08)t=T.MEAD;
  if(hot>nz2)t=T.SAV;
@@ -125,13 +136,16 @@ function calc(u,v){const px=u*16+8,py=v*16+8,h=height(px,py),nz=hash(u,v,1),nz2=
  const isCold=cold>nz*.9+.05&&cold>.2;if(isCold)t=T.SNOW;
  const i=u+v*NT,fo=fbm(px/100,py/100,410);
  if(fo>.54&&!(hot>nz2)){const pr=Math.min(.86,(fo-.5)*4.2);if(hash(u,v,61)<pr)ob[i]=(cold>.3?4:1)+((hash(u,v,64)*3)|0)}
- else if(!ob[i]){const q=hash(u,v,62);if(q<.025)ob[i]=7;else if(q<.04&&t!==T.SNOW)ob[i]=8}
+ else if(!ob[i]){const q=hash(u,v,62),qq=hash(u,v,66);
+ if(t===T.SNOW){if(q<.03)ob[i]=9;else if(q<.05)ob[i]=4+((qq*3)|0);else if(q<.065)ob[i]=8}
+ else if(t===T.SAV||t===T.DRY){if(q<.035)ob[i]=10;else if(q<.05)ob[i]=11;else if(q<.065)ob[i]=8}
+ else{if(q<.03)ob[i]=1+((qq*3)|0);else if(q<.07)ob[i]=7;else if(q<.085)ob[i]=12;else if(q<.095)ob[i]=8}}
  return t}
 function tinfo(u,v){if(u<0||v<0||u>=NT||v>=NT)return T.DEEP;const i=u+v*NT;let t=tm[i];if(t===255){t=calc(u,v);tm[i]=t}return t}
-function blockedTile(u,v){if(u<0||v<0||u>=NT||v>=NT)return true;const t=tinfo(u,v);if(t<64&&BLK[t])return true;const o=ob[u+v*NT];return o>=1&&o<=6}
+function blockedTile(u,v){if(u<0||v<0||u>=NT||v>=NT)return true;const t=tinfo(u,v);if(t<64&&BLK[t])return true;return ob[u+v*NT]>0}
 
 /* ---- texturas de casilla (generadas por codigo) ---- */
-const TEX={},TAV={};
+const TEX={},TAV={},ICEP=[[60,112,156],[104,164,206],[164,212,238],[224,244,255]],RWP=[[34,32,36],[54,52,58],[80,78,86],[108,106,114]];
 const vnp=(i,j,per,sd)=>{const a=i/per,b=j/per,xi=Math.floor(a),yi=Math.floor(b),xf=a-xi,yf=b-yi,N=Math.ceil(TS/per),u=xf*xf*(3-2*xf),w=yf*yf*(3-2*yf),H=(x,y)=>hash(((x%N)+N)%N,((y%N)+N)%N,sd);return(H(xi,yi)*(1-u)+H(xi+1,yi)*u)*(1-w)+(H(xi,yi+1)*(1-u)+H(xi+1,yi+1)*u)*w};
 function mkTex(t,k){const c=document.createElement('canvas');c.width=c.height=TS;const x=c.getContext('2d'),im=x.createImageData(TS,TS),d=im.data,sd=t*131+k*17+5,TAU=Math.PI*2;
  const put=(i,j,col)=>{if(i<0||j<0||i>=TS||j>=TS)return;const o=(j*TS+i)*4;d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255};
@@ -150,9 +164,11 @@ function mkTex(t,k){const c=document.createElement('canvas');c.width=c.height=TS
  else if(t===T.BASALT){soft(P.bas,8,0,.1);if(k%2===0)for(let q=0;q<3;q++)put(3+(hash(q,k,sd+1)*26|0),3+(hash(q,k,sd+2)*26|0),P.lava[2])}
  else if(t===T.WATER||t===T.DEEP){const pl=t===T.WATER?P.w:P.dp,fr=k%8,ph=(k>>3)*1.7;fill((i,j)=>{const n=Math.sin(TAU*(i+4*fr)/32+ph)*.5+Math.sin(TAU*(2*j+i)/32+fr*.78+ph)*.5;let ix=n>.8?3:n>.15?2:n>-.55?1:0;if(t===T.DEEP)ix=n>.9?2:n>-.2?1:0;if(hash(i>>2,j>>1,sd)<.06&&t===T.WATER)ix=Math.min(3,ix+1);return pk(pl,ix)})}
  else if(t===T.LAVA){const fr=k%8,pl=P.lava;fill((i,j)=>{const n=Math.sin(TAU*(i+2*fr)/32)+Math.sin(TAU*(2*j-3*fr)/32+1)+Math.sin(TAU*(i+j)/32+fr*.8)*.8;return pk(pl,((n+2.6)/5.2)*pl.length)})}
- else if(t===T.MOUNT||t===T.MSNOW){const cells=4,cs=TS/cells,pts=[];for(let a=0;a<cells;a++)for(let b=0;b<cells;b++)pts.push([a*cs+hash(a,b,sd)*cs,b*cs+hash(a,b,sd+1)*cs,hash(a,b,sd+2)]);
+ else if(t===16){soft([[196,224,240],[214,236,250],[232,246,255],[246,252,255]],8,0,.05);for(let q=0;q<3;q++){let a=hash(q,k,sd+1)*28|0,b=hash(q,k,sd+2)*28|0;for(let i=0;i<7;i++){put(a,b,[150,196,226]);a+=hash(i,q,sd+3)<.5?1:0;b+=1}}}
+ else if(t===17){soft([[66,58,52],[80,72,64],[94,86,76],[108,100,88]],8,0,.09);for(let q=0;q<5;q++)put(2+(hash(q,k,sd+1)*28|0),2+(hash(q,k,sd+2)*28|0),[44,38,34])}
+ else if(t===T.MOUNT||t===T.MSNOW||t===21||t===22){const pm=t===21?ICEP:t===22?RWP:P.mt,cells=4,cs=TS/cells,pts=[];for(let a=0;a<cells;a++)for(let b=0;b<cells;b++)pts.push([a*cs+hash(a,b,sd)*cs,b*cs+hash(a,b,sd+1)*cs,hash(a,b,sd+2)]);
   fill((i,j)=>{let b1=1e9,b2=1e9,bp=null;for(const p of pts)for(const ox of[-TS,0,TS])for(const oy of[-TS,0,TS]){const dx=i-(p[0]+ox),dy=j-(p[1]+oy),dd=dx*dx+dy*dy;if(dd<b1){b2=b1;b1=dd;bp=[p,dx,dy]}else if(dd<b2)b2=dd}
-   const[p,dx,dy]=bp,edge=Math.sqrt(b2)-Math.sqrt(b1);if(edge<1.5)return pk(P.mt,0);let ix=1+((p[2]*2.4)|0)+((dx+dy)<-3?1:(dx+dy)>4?-1:0);let col=pk(t===T.MSNOW?(p[2]>.35?P.snow:P.mt):P.mt,ix);if(t===T.MSNOW&&p[2]>.35)col=pk(P.snow,2+((dx+dy)<0?1:0));return col})}
+   const[p,dx,dy]=bp,edge=Math.sqrt(b2)-Math.sqrt(b1);if(edge<1.5)return pk(pm,0);let ix=1+((p[2]*2.4)|0)+((dx+dy)<-3?1:(dx+dy)>4?-1:0);let col=pk(t===T.MSNOW?(p[2]>.35?P.snow:pm):pm,ix);if(t===T.MSNOW&&p[2]>.35)col=pk(P.snow,2+((dx+dy)<0?1:0));return col})}
  else if(kind(t)===4||kind(t)===5||t===T.BRIDGE){
   if(t===T.BRIDGE){fill((i,j)=>{const pl=(i>>3)&1?[154,106,58]:[134,88,46];let col=pl;if(i%8===0)col=[84,52,26];if(j<3||j>28)col=[70,44,22];if(hash(i,j,sd)<.06)col=[110,72,38];return col})}
   else{const sp=CST[cit(t)];if(kind(t)===5){soft(sp.pl,9,0,.08);for(let q=0;q<4;q++)put(3+(hash(q,k,sd+1)*26|0),3+(hash(q,k,sd+2)*26|0),pk(sp.pl,3))}
@@ -164,12 +180,12 @@ const avgc={};function avgColor(t){const g=gnd(t);if(avgc[g])return avgc[g];cons
 
 /* ---- bordes suaves entre suelos ---- */
 const MASK={},FR={};
-function sideMask(side,mv){const k=side*8+mv;if(MASK[k])return MASK[k];const dep=[];for(let a=0;a<TS;a++)dep.push(2+Math.round(vnp(a,0,5,40+mv*7+side)*6));const m=new Uint8Array(TS*TS);
+function sideMask(side,mv){const k=side*8+mv;if(MASK[k])return MASK[k];const dep=[];for(let a=0;a<TS;a++)dep.push(3+Math.round(vnp(a,0,5,40+mv*7+side)*7));const m=new Uint8Array(TS*TS);
  for(let j=0;j<TS;j++)for(let i=0;i<TS;i++){const s=side===0?j:side===1?TS-1-j:side===2?i:TS-1-i,a=side<2?i:j,dd=dep[a];m[j*TS+i]=(s<dd||(s<dd+3&&hash(i,j,70+mv)<.34))?255:0}return MASK[k]=m}
 function fringe(gn,vn,side,mv){const key=gn+':'+vn+':'+side+':'+mv;let f=FR[key];if(f)return f;const src=tex(gn,vn),c=document.createElement('canvas');c.width=c.height=TS;const x=c.getContext('2d');x.drawImage(src,0,0);const im=x.getImageData(0,0,TS,TS),m=sideMask(side,mv);for(let i=0;i<TS*TS;i++)im.data[i*4+3]=m[i];x.putImageData(im,0,0);return FR[key]=c}
 
 /* ---- objetos: arboles, arbustos, rocas ---- */
-function mkObj(kind_,k){const W=kind_===7?24:kind_===8?22:44,H=kind_===7?16:kind_===8?18:58,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+function mkObj(kind_,k){const SZ={7:[24,16],8:[22,18],9:[28,40],10:[24,44],11:[40,52],12:[34,28]}[kind_]||[44,58],W=SZ[0],H=SZ[1],c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
  const R=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};const disc=(cx,cy,r,col)=>{x.fillStyle=col;for(let j=-r;j<=r;j++){const w=Math.floor(Math.sqrt(r*r-j*j));x.fillRect(cx-w,cy+j,2*w+1,1)}};
  const fo=P.fo.map(a=>'rgb('+a+')'),pi=P.pi.map(a=>'rgb('+a+')');
  if(kind_<=3){const cx=W/2;R('#4a2e18',cx-3,H-16,6,16);R('#2e1a0c',cx+1,H-16,2,16);R('#5e3c20',cx-3,H-16,2,14);R('#2e1a0c',cx-5,H-3,10,3);
@@ -183,6 +199,10 @@ function mkObj(kind_,k){const W=kind_===7?24:kind_===8?22:44,H=kind_===7?16:kind
   for(let L=0;L<5;L++){const y=H-10-L*10,w=18-L*3;for(let r=0;r<12;r++){const ww=Math.max(1,Math.round(w*(r/12)+1));R(pi[0],cx+ww-2,y-12+r,2,1);R(pi[3],cx-ww,y-12+r,2,1)}}
   if(k>=5){for(let q=0;q<22;q++){R('#eef6ff',cx-16+((hash(q,k,95)*32)|0),6+((hash(q,k,96)*44)|0),3,2)}}}
  else if(kind_===7){disc(12,10,6,fo[0]);disc(12,9,5,fo[1]);disc(10,7,3,fo[2]);disc(16,11,4,fo[1]);R(fo[3],8,6,2,2)}
+ else if(kind_===9){R('rgba(0,0,0,.25)',2,H-4,24,3);for(const[cx,by,h,w]of[[10,H-2,32,7],[19,H-2,24,6],[5,H-2,18,5]])for(let r=0;r<h;r++){const ww=Math.max(1,Math.round(w*(1-r/h)));R('#9fd0ea',cx-ww,by-r,ww*2,1);R('#e2f6ff',cx-ww,by-r,Math.max(1,ww),1);R('#5a9cc4',cx+ww-2,by-r,2,1)}}
+ else if(kind_===10){R('rgba(0,0,0,.22)',5,H-4,16,3);R('#245f2c',8,6,8,H-8);R('#3a9a48',9,6,5,H-8);R('#58bc66',10,8,2,H-14);R('#245f2c',2,18,4,10);R('#3a9a48',3,18,3,10);R('#245f2c',2,26,10,4);R('#245f2c',17,12,4,12);R('#3a9a48',18,12,3,12);R('#245f2c',12,22,9,3);R('#e8e0a0',11,10,1,1);R('#e8e0a0',14,18,1,1);R('#e8e0a0',4,22,1,1)}
+ else if(kind_===11){R('rgba(0,0,0,.22)',10,H-4,22,3);R('#3e3128',17,20,3,H-22);R('#6b5a4a',20,20,4,H-22);R('#3e3128',14,H-5,12,4);for(const[x,y,dx,dy,len]of[[19,26,-1,-1,10],[21,20,1,-1,13],[19,34,1,-1,8],[19,32,-1,-1,8]])for(let i=0;i<len;i++)R(i<len/2?'#5a4a3c':'#6b5a4a',x+dx*i*1.4|0,y+dy*i*1.6|0,3,3)}
+ else if(kind_===12){R('rgba(0,0,0,.25)',3,H-5,28,4);disc(17,17,10,'#26242a');disc(17,16,9,'#6e6d74');disc(13,13,5,'#8e8e96');disc(22,18,4,'#5a5960');R('#b0b0b8',11,10,3,2)}
  else{disc(11,11,7,'#2a2830');disc(11,10,6,'#6b6a70');disc(9,8,3,'#8a8a92');R('#a8a8b0',8,6,2,1)}
  return c}
 const OBJ={};function objSpr(o){return OBJ[o]||(OBJ[o]=mkObj(o<=3?1:o<=6?4:o,o))}
@@ -210,9 +230,18 @@ function chunk(cx,cy){const k=cx+':'+cy;let c=CHK.get(k);if(c){c.t=now_;return c
   if(!ANIM(g))x.drawImage(tex(g,vi),dx,dy);
   const nb=[[0,-1],[0,1],[-1,0],[1,0]];
   for(let s=0;s<4;s++){const nu=u+nb[s][0],nv=v+nb[s][1],gn=gnd(tinfo(nu,nv));if(gn===g)continue;const pn=PRI(gn),pg=PRI(g);if(pn>pg&&pn<20&&nu>=0&&nv>=0&&nu<NT&&nv<NT){x.drawImage(fringe(gn,(hash(nu,nv,3)*nvar(gn))|0,s,(hash(u,v,9)*4)|0),dx,dy)}}
-  if(g===T.MOUNT||g===T.MSNOW){const dn=tinfo(u,v+1),up=tinfo(u,v-1);if(!(dn===T.MOUNT||dn===T.MSNOW)){x.fillStyle='rgba(20,16,12,.55)';x.fillRect(dx,dy+TS-4,TS,4);x.fillStyle='rgba(255,255,255,.08)';x.fillRect(dx,dy+TS-6,TS,2)}if(!(up===T.MOUNT||up===T.MSNOW)){x.fillStyle='rgba(255,255,255,.22)';x.fillRect(dx,dy,TS,2)}}}
+  if(false){const dn=tinfo(u,v+1),up=tinfo(u,v-1);if(!isW(dn)){x.fillStyle='rgba(20,16,12,.55)';x.fillRect(dx,dy+TS-4,TS,4);x.fillStyle='rgba(255,255,255,.08)';x.fillRect(dx,dy+TS-6,TS,2)}if(!isW(up)){x.fillStyle='rgba(255,255,255,.22)';x.fillRect(dx,dy,TS,2)}}}
  CHK.set(k,c);if(CHK.size>60){let oc=null,ok=null;for(const[kk,cc]of CHK)if(!oc||cc.t<oc.t){oc=cc;ok=kk}CHK.delete(ok)}return c}
 let now_=0;
+const WH=14,FCH={};
+function wallFace(g,vi){const k=g+':'+vi;if(FCH[k])return FCH[k];const c=document.createElement('canvas');c.width=TS;c.height=WH;const x=c.getContext('2d');x.drawImage(tex(g,vi),0,TS-WH,TS,WH,0,0,TS,WH);
+ const gr=x.createLinearGradient(0,0,0,WH);gr.addColorStop(0,'rgba(0,0,0,.42)');gr.addColorStop(1,'rgba(0,0,0,.72)');x.fillStyle=gr;x.fillRect(0,0,TS,WH);
+ x.fillStyle='rgba(0,0,0,.35)';for(let i=0;i<4;i++){const a=(hash(i,vi,g+9)*30)|0;x.fillRect(a,0,1,WH)}x.fillStyle='rgba(255,255,255,.18)';x.fillRect(0,0,TS,1);return FCH[k]=c}
+function wallDraw(u,v,g,cx,cy){const vi=(hash(u,v,3)*6)|0,x=u*TS-cx,y=v*TS-cy;og.drawImage(tex(g,vi),x,y-WH);
+ if(!isW(tinfo(u,v-1))){og.fillStyle='rgba(255,255,255,.3)';og.fillRect(x,y-WH,TS,2)}
+ if(!isW(tinfo(u-1,v))){og.fillStyle='rgba(0,0,0,.3)';og.fillRect(x,y-WH,2,TS)}
+ if(!isW(tinfo(u+1,v))){og.fillStyle='rgba(0,0,0,.3)';og.fillRect(x+TS-2,y-WH,2,TS)}
+ if(!isW(tinfo(u,v+1)))og.drawImage(wallFace(g,vi),x,y+TS-WH)}
 
 
 /* =====================  JUGADOR, COLISIONES, DIBUJO  ===================== */
@@ -243,7 +272,7 @@ function frame(nowMs){const t=nowMs/1000;now_=t;bud=2;const dt=Math.min(.05,Math
  for(let v=v0;v<=v1;v++)for(let u=u0;u<=u1;u++){const tt=tinfo(u,v),g=gnd(tt);if(ANIM(g))og.drawImage(tex(g,(((hash(u,v,4)*2)|0)*8)+fr),u*TS-cx,v*TS-cy)}
  for(let ky=Math.floor(v0/CHN);ky<=Math.floor(v1/CHN);ky++)for(let kx=Math.floor(u0/CHN);kx<=Math.floor(u1/CHN);kx++){if(kx<0||ky<0||kx>=NT/CHN||ky>=NT/CHN)continue;const c=chunk(kx,ky);if(c)og.drawImage(c,kx*CHS-cx,ky*CHS-cy)}
  const L=[{y:PL.y+(tinfo(Math.floor(PL.x/TS),Math.floor(PL.y/TS))>>3===7?TS:0),f:()=>drawPlayer(cx,cy)}];
- for(let v=v0;v<=v1+1;v++)for(let u=u0-1;u<=u1+1;u++){if(u<0||v<0||u>=NT||v>=NT)continue;const o=ob[u+v*NT];if(o){const s=objSpr(o);L.push({y:(v+1)*TS,f:()=>og.drawImage(s,u*TS+TS/2-s.width/2-cx,(v+1)*TS+2-s.height-cy)})}}
+ for(let v=v0;v<=v1+1;v++)for(let u=u0-1;u<=u1+1;u++){if(u<0||v<0||u>=NT||v>=NT)continue;const tw=tinfo(u,v);if(isW(tw)){L.push({y:(v+1)*TS,f:()=>wallDraw(u,v,tw,cx,cy)});continue}const o=ob[u+v*NT];if(o){const s=objSpr(o);L.push({y:(v+1)*TS,f:()=>og.drawImage(s,u*TS+TS/2-s.width/2-cx,(v+1)*TS+2-s.height-cy)})}}
  for(const h of HS.values()){if(!h)continue;const x=h.x0*TS,y=h.y0*TS;if(x+h.w*TS<cx||x>cx+vw||y+h.d*TS<cy||y>cy+vh)continue;const s=houseSpr(h);L.push({y:(h.y0+h.d)*TS-1,f:()=>og.drawImage(s,x-cx,y-cy)})}
  L.sort((a,b)=>a.y-b.y);for(const e of L)e.f();
  g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.fillStyle='#0b0e14';g.fillRect(0,0,W,H);g.drawImage(off,0,0,vw,vh,-(cam.x-cx)*Z,-(cam.y-cy)*Z,vw*Z,vh*Z);
