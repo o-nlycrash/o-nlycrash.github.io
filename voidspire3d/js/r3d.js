@@ -73,7 +73,7 @@ function syncBuildings(L,cxT,cyT){
 const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
 const load=n=>new Promise((res,rej)=>loader.load(M(n+'.glb'),res,undefined,rej));
 const G={};
-for(const n of['elf','golem','oso','croc','bruja','caballero','wolf','orc','skeleton','arana','insecto','serpiente','ent','demonio','murcielago','cangrejo']){try{const g=await load(n);
+for(const n of['elf','golem','oso','croc','bruja','caballero','wolf','orc','skeleton','arana','insecto','serpiente','ent','demonio','murcielago','cangrejo','dragon','fantasma']){try{const g=await load(n);
   for(const c of g.animations)for(const t of c.tracks){if(t.name.endsWith('.position')){const nd=g.scene.getObjectByName(t.name.split('.')[0]),v=t.values,a=nd?nd.position.x:v[0],b=nd?nd.position.y:v[1],d=nd?nd.position.z:v[2];for(let j=0;j<v.length;j+=3){v[j]=a;v[j+1]=b;v[j+2]=d}}}
   const bx=new THREE.Box3().setFromObject(g.scene);g.userData.h=bx.max.y-bx.min.y;g.userData.minY=bx.min.y;G[n]=g}catch(e){console.error('modelo',n,e)}}
 const BG={};
@@ -99,7 +99,9 @@ function mobKind(b){const m=MOBS[b.mob];if(!m)return['elf',null,1.4];const n=(m.
   let kind='elf',t=null;
   const has=r=>r.test(n);
   if(has(/demonio|archidemonio|morgath|rey carmesi|senor del abismo/))kind='demonio';
-  else if(has(/murcielago|gaviota|wyvern/))kind='murcielago';
+  else if(has(/dragon|wyvern|drake|salamandra|hidra/))kind='dragon';
+  else if(has(/espectr|planidera|fantasma|sombra|reflejo|banshee|alma/))kind='fantasma';
+  else if(has(/murcielago|gaviota/))kind='murcielago';
   else if(has(/cangrejo/))kind='cangrejo';
   else if(has(/(^|\s)ent(\s|$)|madre raiz|driade|jardinero de/))kind='ent';
   else if(has(/arana|escorpion/))kind='arana';
