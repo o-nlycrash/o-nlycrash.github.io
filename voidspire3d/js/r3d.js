@@ -174,7 +174,7 @@ window.render=function(){
   NEAR=Math.max(15,Math.min(34,dist*1.05));FAR=NEAR+7;
   used.clear();frameN++;
   // heroe
-  {const rm=raceModel(hero.race);let e=ent('hero:'+hero.race,rm[0],rm[1],1.85*rm[2],hero.x,hero.y);if(pool.has('hero:'+hero.race)===false)return;for(const[kk,vv]of[...pool]){if(typeof kk==='string'&&kk.startsWith('hero:')&&kk!=='hero:'+hero.race){scene.remove(vv.g);freeEnt(vv);pool.delete(kk)}}if(!e)return;const fa=faceAngle();if(hero.swing>0&&!(window.__sw>0)){playAct(e,['druid','sorcerer','mage'].includes(hero.voc)?e.cast:e.slash)}window.__sw=hero.swing;place(e,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt);
+  {const rm=raceModel(hero.race);let e=ent('hero:'+hero.race,rm[0],rm[1],1.85*rm[2],hero.x,hero.y);if(pool.has('hero:'+hero.race)===false)return;for(const[kk,vv]of[...pool]){if(typeof kk==='string'&&kk.startsWith('hero:')&&kk!=='hero:'+hero.race){scene.remove(vv.g);freeEnt(vv);pool.delete(kk)}}if(!e)return;giveWeapon(e);const fa=faceAngle();if(hero.swing>0&&!(window.__sw>0)){playAct(e,['druid','sorcerer','mage'].includes(hero.voc)?e.cast:e.slash)}window.__sw=hero.swing;place(e,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt);
     if(typeof hero.mount==='string'&&hero.mount&&typeof MOUNTS!=='undefined'&&MOUNTS[hero.mount]){const M=MOUNTS[hero.mount],mk=mobKind({mob:M.mob}),me=ent('mount',mk[0],mk[1],mk[2]*(M.sc||1)*.9,hero.x,hero.y);if(me){place(me,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt);e.g.position.y+=.75}}
     if(typeof CP!=='undefined'&&CP.on()){const C=COMPANIONS[hero.comp],ck=mobKind({mob:C.mob}),ce=ent('comp',ck[0],ck[1],Math.max(.7,ck[2]*(C.sc||.6)),CP.s.x,CP.s.y);if(ce)place(ce,CP.s.x,CP.s.y,!!CP.s.mv,{s:0,n:Math.PI,e:Math.PI/2,w:-Math.PI/2}[CP.s.dir]||0,dt)}}
   // monstruos
@@ -231,6 +231,20 @@ function overlay(L,z){
   if(fade>0){ctx.fillStyle='rgba(0,0,0,'+Math.min(1,fade)+')';ctx.fillRect(0,0,W,H)}
 }
 
+
+// ---------- arma en la mano del heroe (segun el arma de su raza)
+const wMat=new THREE.MeshStandardMaterial({color:0xcfd6e0,metalness:.8,roughness:.35}),wWood=new THREE.MeshStandardMaterial({color:0x6a4a2c,roughness:.8}),wGlow=new THREE.MeshBasicMaterial({color:0x9fd6ff});
+function makeWeapon(t){const g=new THREE.Group(),bx=(w,h,d,m,y)=>{const q=new THREE.Mesh(boxG,m);q.scale.set(w,h,d);q.position.y=y;g.add(q);return q},cy=(r,h,m,y)=>{const q=new THREE.Mesh(cylG,m);q.scale.set(r*2,h,r*2);q.position.y=y;g.add(q);return q};
+  if(t==='sword'){cy(.03,.3,wWood,0);bx(.3,.05,.06,wMat,.17);bx(.07,1.0,.02,wMat,.72)}
+  else if(t==='dagger'){cy(.025,.22,wWood,0);bx(.2,.04,.05,wMat,.12);bx(.06,.55,.02,wMat,.42)}
+  else if(t==='hammer'){cy(.035,1.1,wWood,.5);bx(.4,.28,.28,wMat,1.1)}
+  else if(t==='axe'){cy(.035,1.0,wWood,.45);bx(.34,.3,.05,wMat,.92)}
+  else if(t==='scythe'){cy(.03,1.5,wWood,.7);bx(.5,.06,.03,wMat,1.45).position.x=.22}
+  else if(t==='bow'){const q=new THREE.Mesh(new THREE.TorusGeometry(.5,.025,6,16,Math.PI),wWood);q.rotation.z=-Math.PI/2;q.position.y=.5;g.add(q);bx(.01,1.0,.01,wMat,.5)}
+  else if(t==='staff'){cy(.03,1.5,wWood,.7);const o=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),wGlow);o.position.y=1.5;g.add(o)}
+  return g}
+function giveWeapon(e){const t=(typeof wType==='function'?wType(hero.race):'sword');if(e.wT===t)return;e.wT=t;if(e.wm&&e.wm.parent)e.wm.parent.remove(e.wm);if(t==='claw'||!t){e.wm=null;return}
+  let hand=null;e.m.traverse(o=>{if(o.isBone&&o.name==='R_Hand')hand=o});if(!hand)return;const w=makeWeapon(t),k=e.m.scale.x||1;w.scale.setScalar(.9/k);w.rotation.set(Math.PI/2,0,0);w.position.set(0,0,0);hand.add(w);e.wm=w}
 // ---------- vista previa 3D del personaje (panel de equipo)
 const pvScene=new THREE.Scene(),pvCam=new THREE.PerspectiveCamera(28,132/160,.1,50),pvRT=new THREE.WebGLRenderTarget(264,320),pvBuf=new Uint8Array(264*320*4),pvC=document.createElement('canvas');pvC.width=264;pvC.height=320;
 pvScene.add(new THREE.HemisphereLight(0xffffff,0x666677,2.2));{const dl=new THREE.DirectionalLight(0xffffff,2.4);dl.position.set(2,4,5);pvScene.add(dl)}
