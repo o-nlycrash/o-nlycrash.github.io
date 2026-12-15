@@ -22,7 +22,8 @@ document.body.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x2a2d33);
 const cam=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,.1,100);
 const portrait=innerHeight>innerWidth;
-cam.position.set(0,portrait?9:6,portrait?13:9);cam.lookAt(0,1,0);
+const COLS=portrait?2:6,SP=portrait?2.3:2.05,ROWS=Math.ceil(6/COLS);
+cam.position.set(0,portrait?15:6.5,portrait?16:11.5);cam.lookAt(0,portrait?.6:1,0);
 scene.add(new THREE.HemisphereLight(0xcfd8ff,0x40362a,.9));
 const sun=new THREE.DirectionalLight(0xffe2b0,2.2);sun.position.set(-4,9,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9});scene.add(sun);
@@ -37,19 +38,19 @@ for(const[k,label]of names){
   const m=SU.clone(g.scene);
   const box=new THREE.Box3().setFromObject(m);const h=box.max.y-box.min.y;const s=1.9/h;m.scale.setScalar(s);
   const hold=new THREE.Group();m.rotation.y=-Math.PI/2;hold.add(m);
-  hold.position.set((i-(names.length-1)/2)*2.3,0,0);hold.rotation.order='YXZ';hold.rotation.y=0.35;
+  hold.position.set(((i%COLS)-(COLS-1)/2)*SP,0,(Math.floor(i/COLS)-(ROWS-1)/2)*(portrait?3.4:0));const bx0=new THREE.Box3().setFromObject(hold.add(m)&&hold);const back=Math.max(0,hold.position.z-bx0.min.z);hold.rotation.order='YXZ';hold.rotation.y=0.35;
   m.traverse(o=>{if(o.isMesh){o.castShadow=true}});
   scene.add(hold);
   const mx=new THREE.AnimationMixer(m);
-  items.push({k,label,g,m,mx,hold,cur:null,fx:null,bx:hold.position.x});i++;
+  items.push({k,label,g,m,mx,hold,cur:null,fx:null,back});mx.addEventListener('finished',()=>{const it=items.find(o=>o.mx===mx);if(it&&it.once&&!(it.fx&&it.fx.k==='die')){it.once=false;const c=g.animations.find(c=>c.name===(k==='elf'?'standing_relax':'idle'));const a=mx.clipAction(c);a.reset().setLoop(THREE.LoopRepeat,Infinity).play();if(it.cur)a.crossFadeFrom(it.cur,.3,false);it.cur=a}});i++;
 }
 function play(it,name,loop=true){
   const c=it.g.animations.find(c=>c.name===name);if(!c)return;
-  const a=it.mx.clipAction(c);it.mx.stopAllAction();a.reset();a.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,1);a.clampWhenFinished=true;a.play();it.cur=a;
+  const a=it.mx.clipAction(c);it.mx.stopAllAction();a.reset();a.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,1);a.clampWhenFinished=true;a.play();it.cur=a;it.once=!loop;it.mx.timeScale=1;
 }
 function nm(it,pref){return it.g.animations.map(c=>c.name).find(n=>n===pref)}
 const bar=document.getElementById('bar');
-for(const[txt,fn]of[['Caminar',it=>play(it,it.k==='elf'?'walk':'walk')],['Quieto',it=>play(it,it.k==='elf'?'standing_relax':'idle')],['Atacar',it=>play(it,it.k==='elf'?'pitch_baseball':it.k==='bruja'?'cast_a_spell':it.k==='caballero'?'pitch_baseball':'box_02',false)],['Daño',it=>{if(it.fx&&it.fx.k==='die')return;play(it,it.k==='elf'?'standing_relax':'idle');it.fx={k:'hurt',t:0}}],['Morir',it=>{play(it,it.k==='elf'?'standing_relax':'idle');it.fx={k:'die',t:0}}],['Revivir',it=>{it.fx=null;it.hold.rotation.x=0;it.hold.position.y=0;it.hold.position.z=0;it.hold.scale.setScalar(1);play(it,it.k==='elf'?'standing_relax':'idle')}]]){
+for(const[txt,fn]of[['Caminar',it=>play(it,it.k==='elf'?'walk':'walk')],['Quieto',it=>play(it,it.k==='elf'?'standing_relax':'idle')],['Atacar',it=>play(it,it.k==='elf'?'pitch_baseball':it.k==='bruja'?'cast_a_spell':it.k==='caballero'?'pitch_baseball':'box_02',false)],['Daño',it=>{if(it.fx)return;it.fx={k:'hurt',t:0}}],['Morir',it=>{if(it.fx&&it.fx.k==='die')return;it.hold.rotation.x=0;it.hold.position.z=it.hold.position.z;it.fx={k:'die',t:0,z0:it.hold.position.z}}],['Revivir',it=>{it.fx=null;it.hold.rotation.x=0;it.hold.position.y=0;if(it.fx&&it.fx.z0!==undefined)it.hold.position.z=it.fx.z0;it.hold.scale.setScalar(1);it.hold.visible=true;it.mx.timeScale=1;play(it,it.k==='elf'?'standing_relax':'idle')}]]){
   const b=document.createElement('button');b.textContent=txt;b.onclick=()=>items.forEach(fn);bar.appendChild(b)}
 items.forEach(it=>play(it,it.k==='elf'?'standing_relax':'idle'));
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
@@ -57,11 +58,12 @@ window.__I=items;window.__fx=fx;window.__play=play;
 const clock=new THREE.Clock();
 const ease=x=>x*x*(3-2*x);
 function fx(it,dt){const f=it.fx;if(!f)return;f.t+=dt;const h=it.hold,t=f.t;
-  if(f.k==='hurt'){const D=.45;if(t>=D){h.rotation.x=0;h.position.z=0;it.fx=null;return}const u=t/D,w=Math.sin(u*Math.PI);h.rotation.x=-.28*w;h.position.z=-.22*w;h.position.y=0}
+  if(f.k==='hurt'){const D=.45;if(t>=D){h.rotation.x=0;h.position.y=0;it.fx=null;return}const u=t/D,w=Math.sin(u*Math.PI);h.rotation.x=-.28*w;h.position.y=0}
   else{ // morir: cae hacia atras, rebota, se queda y se encoge
-    const F=.55;if(t<F){const u=ease(t/F);h.rotation.x=-1.5*u;h.position.y=.1*u;h.position.z=-.5*u}
-    else if(t<F+.18){const u=(t-F)/.18;h.rotation.x=-1.5+.12*Math.sin(u*Math.PI);h.position.y=.1+.05*Math.sin(u*Math.PI)}
-    else{h.rotation.x=-1.5;h.position.y=.1;h.position.z=-.5}
+    const F=.55,Y=it.back+.04;if(t<F){const u=ease(t/F);h.rotation.x=-1.5*u;h.position.y=Y*u}
+    else if(t<F+.18){const u=(t-F)/.18;h.rotation.x=-1.5+.12*Math.sin(u*Math.PI);h.position.y=Y+.05*Math.sin(u*Math.PI)}
+    else{h.rotation.x=-1.5;h.position.y=Y}
+    if(t>.05)it.mx.timeScale=Math.max(0,1-t/.4);
     const V=2.2;if(t>V){const u=Math.min(1,(t-V)/.6);h.scale.setScalar(1-ease(u));if(u>=1){h.visible=false}}else{h.visible=true}}}
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);items.forEach(it=>{it.mx.update(dt);fx(it,dt)});renderer.render(scene,cam)});
 </script></body></html>
