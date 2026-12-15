@@ -378,11 +378,17 @@ vec2 push=wp.xz-uP;float d=length(push);float pf=smoothstep(1.3,.0,d);vec2 pd=pu
 transformed.x+=bend*(gu*.45*.5)/max(hh,.2)*2.;transformed.z+=bend*(gu*.25)/max(hh,.2)*2.;
 transformed.x+=bend*pd.x*pf*1.6/max(hh,.2);transformed.z+=bend*pd.y*pf*1.6/max(hh,.2);transformed.y-=bend*pf*.5;`);
  sh.fragmentShader='varying float vY;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(.5,1.2,vY);')};
+const GK=g=>g===7||g===8||g===10?0:g===9||g===11?1:g===13?2:-1;
 function grassMesh(cx,cy){const L=[];const d=new THREE.Object3D();
- for(let j=0;j<CHN;j++)for(let i=0;i<CHN;i++){const u=cx*CHN+i,v=cy*CHN+j,g=gnd(tinfo(u,v));if(g!==7&&g!==8&&g!==10)continue;if(ob[u+v*NT])continue;
-  const nb=g===8?9:7;for(let k=0;k<nb;k++){const x=u+hash(u,v,31+k),z=v+hash(u,v,57+k),h=.3+hash(u,v,83+k)*.35*(g===8?1.5:1);d.position.set(x,hgt(x,z),z);d.rotation.set(0,hash(u,v,101+k)*6.28,0);d.scale.set(.1+hash(u,v,7+k)*.05,h,1);d.updateMatrix();L.push([d.matrix.clone(),hash(u,v,131+k)])}}
+ for(let j=0;j<CHN;j++)for(let i=0;i<CHN;i++){const u=cx*CHN+i,v=cy*CHN+j;if(ob[u+v*NT])continue;const g0=gnd(tinfo(u,v));if(!NATU(g0))continue;
+  let near=false;for(let a=-1;a<=1&&!near;a++)for(let b2=-1;b2<=1;b2++)if(GK(gnd(tinfo(u+a,v+b2)))>=0){near=true;break}if(!near)continue;
+  for(let k=0;k<8;k++){const x=u+hash(u,v,31+k),z=v+hash(u,v,57+k);
+   const fx=x-.5,fz=z-.5,iu=Math.floor(fx),iv=Math.floor(fz),tx=fx-iu,tz=fz-iv;const W=[0,0,0];const q=[[iu,iv,(1-tx)*(1-tz)],[iu+1,iv,tx*(1-tz)],[iu,iv+1,(1-tx)*tz],[iu+1,iv+1,tx*tz]];
+   for(const[qu,qv,w]of q){const kk=GK(gnd(tinfo(qu,qv)));if(kk>=0)W[kk]+=w}
+   const tot=W[0]+W[1]+W[2];if(tot<.55)continue;const gi=W[1]>=W[0]&&W[1]>=W[2]?1:W[2]>W[0]?2:0;
+   const h=(.3+hash(u,v,83+k)*.35)*(gi===1?1.6:g0===8?1.5:1);d.position.set(x,hgt(x,z),z);d.rotation.set(0,hash(u,v,101+k)*6.28,0);d.scale.set((.1+hash(u,v,7+k)*.05)*(gi===1?1.5:1),h,1);d.updateMatrix();L.push([d.matrix.clone(),hash(u,v,131+k),gi])}}
  if(!L.length)return null;const im=new THREE.InstancedMesh(BLG,BLM,L.length);const col=new THREE.Color();
- L.forEach(([m,r],i)=>{im.setMatrixAt(i,m);col.setRGB(.32+r*.22,.66+r*.24,.2+r*.1);im.setColorAt(i,col)});im.frustumCulled=false;return im}
+ L.forEach(([m,r,t],i)=>{im.setMatrixAt(i,m);if(t===1)col.setRGB(.95+r*.1,.7+r*.2,.2+r*.1);else if(t===2)col.setRGB(.22+r*.15,.4+r*.2,.12+r*.06);else col.setRGB(.32+r*.22,.66+r*.24,.2+r*.1);im.setColorAt(i,col)});im.frustumCulled=false;return im}
 const GMAT=new THREE.MeshLambertMaterial({color:0xffffff});const CHM=new Map();let bud3=2;
 const BASEC={};
 function baseC(g){let b=BASEC[g];if(b)return b;const c=document.createElement('canvas');c.width=c.height=TS;const x=c.getContext('2d');x.drawImage(tex(g,0),0,0);const d=x.getImageData(0,0,TS,TS).data;let r=0,gg=0,bb=0;const n=TS*TS;for(let i=0;i<n;i++){r+=d[i*4];gg+=d[i*4+1];bb+=d[i*4+2]}return BASEC[g]=[r/n,gg/n,bb/n]}
