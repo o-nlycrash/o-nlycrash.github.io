@@ -72,7 +72,7 @@ function syncBuildings(L,cxT,cyT){
 const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
 const load=n=>new Promise((res,rej)=>loader.load(M(n+'.glb'),res,undefined,rej));
 const G={};
-for(const n of['elf','golem','oso','croc','bruja','caballero']){try{const g=await load(n);
+for(const n of['elf','golem','oso','croc','bruja','caballero','wolf','orc','skeleton']){try{const g=await load(n);
   for(const c of g.animations)for(const t of c.tracks){if(t.name.endsWith('.position')){const nd=g.scene.getObjectByName(t.name.split('.')[0]),v=t.values,a=nd?nd.position.x:v[0],b=nd?nd.position.y:v[1],d=nd?nd.position.z:v[2];for(let j=0;j<v.length;j+=3){v[j]=a;v[j+1]=b;v[j+2]=d}}}
   const bx=new THREE.Box3().setFromObject(g.scene);g.userData.h=bx.max.y-bx.min.y;g.userData.minY=bx.min.y;G[n]=g}catch(e){console.error('modelo',n,e)}}
 const BG={};
@@ -84,7 +84,7 @@ function clip(g,names){for(const n of names){const c=g.animations.find(c=>c.name
 function spawn(kind,tint,hgt){const g=G[kind]||G.elf;const m=SU.clone(g.scene);const k=hgt/g.userData.h;m.scale.setScalar(k);m.position.y=-g.userData.minY*k;m.rotation.y=-Math.PI/2;
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;o.material=o.material.clone();if(tint)o.material.color.setRGB(tint[0],tint[1],tint[2])}});
   const hd=new THREE.Group();hd.add(m);scene.add(hd);const mx=new THREE.AnimationMixer(m);
-  const idle=mx.clipAction(clip(g,['idle','standing_relax'])),walk=mx.clipAction(clip(g,['walk','run']));idle.play();
+  const idle=mx.clipAction(clip(g,['idle','standing_relax'])),walk=mx.clipAction(clip(g,['walk','run','preset:quadruped:walk']));if(idle.getClip()===walk.getClip())idle.timeScale=.0001;idle.play();
   const mk=(ns,ts)=>{const c=g.animations.find(c=>ns.includes(c.name));if(!c)return null;const a=mx.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=false;a.timeScale=ts;return a};
   return{g:hd,mx,idle,walk,mode:'idle',m,yaw:0,slash:mk(['slash','box_02'],2.4),cast:mk(['cast_a_spell','box_02'],2.0),hit:mk(['box_02','slash'],2.0),act:0}}
 function playAct(e,a){if(!a)return;a.reset().fadeIn(.06).play();e.act=Math.min(.75,a.getClip().duration/a.timeScale);a.setEffectiveTimeScale(Math.max(a.timeScale,a.getClip().duration/.75));e.mode='act'}
@@ -92,12 +92,23 @@ function setMode(e,md){if(e.act>0){return}if(e.mode===md)return;const a=md==='wa
 let NEAR=15,FAR=22;let frameN=0;
 function ent(key,kind,tint,hgt,x,y){const d=Math.hypot(x-hero.x,y-hero.y)/TS;let e=pool.get(key);if(!e){if(d>NEAR)return null;e=spawn(kind,tint,hgt);pool.set(key,e)}else if(d>FAR){return null}used.add(key);e.d=d;return e}
 function place(e,x,y,moving,yaw,dt){const h=heightAt(LV,x,y)*EL;e.g.position.set(x/TS,h,y/TS);let d=yaw-e.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));e.yaw+=d*Math.min(1,dt*12);e.g.rotation.y=e.yaw;if(e.act>0){e.act-=dt;if(e.act<=0){e.act=0;e.mode='';}}setMode(e,moving?'walk':'idle');const ed=e.d||0;if(ed<7||(frameN+e.g.id)%2===0)e.mx.update(ed<7?dt:dt*2)}
-function mobKind(b){const m=MOBS[b.mob];if(!m)return['elf',null,1.4];const n=(m.n||'').toLowerCase(),sc=(m.sc||1);
-  const hgt=Math.max(.9,Math.min(3.4,1.8*sc*1.05));
-  if(/gólem|golem/.test(n))return['golem',null,Math.max(2.4,hgt*1.3)];if(/oso\b|osezno|yeti/.test(n))return['oso',null,hgt*1.1];if(/cocodril|lagart|reptil/.test(n))return['croc',null,hgt];
-  if(/bruja|hechic|maga|chaman|chamán|nigromante/.test(n))return['bruja',null,hgt];if(/caballero|paladín|templario|guardián|centinela|soldado/.test(n))return['caballero',null,hgt];
-  const bd=(m.prov&&m.prov.b)||'',t=m.prov&&m.prov.t?m.prov.t.map(v=>.45+v/255*.55):null;
-  if(/^beast/.test(bd))return['oso',t,hgt*.85];if(/^undead/.test(bd))return['caballero',t,hgt];if(/^orc|^dwarf/.test(bd))return['golem',t,hgt*.95];if(/^demon|^darkelf/.test(bd))return['bruja',t,hgt];return['elf',t,hgt]}
+function mobKind(b){const m=MOBS[b.mob];if(!m)return['elf',null,1.4];const n=(m.n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),sc=(m.sc||1);
+  let hgt=Math.max(.9,Math.min(4,1.8*sc*1.05));
+  const C={ice:[.75,.9,1.25],fire:[1.5,.75,.45],lava:[1.6,.7,.4],dark:[.55,.45,.7],ghost:[.7,1.0,1.1],green:[.7,1.1,.6],sand:[1.2,1,.7],none:null};
+  let kind='elf',t=null;
+  const has=r=>r.test(n);
+  if(has(/golem|coloso|titan|centinela|faraon|carcelero|senor del nucleo|muneco|elemental|ent |yunque|gargola|esfinge|gigante de|tortuga|escarabajo de cristal|leviatan|flor|madre raiz|senor|minotauro|devorador|latido|reloj|cometa|emperador|quimera/))kind='golem';
+  else if(has(/oso|yeti|gorila|bestia|barbaverde|mamut|venado|camello|mono|mastodonte/))kind='oso';
+  else if(has(/cocodril|salamandra|anguila|escorpion|cangrejo|kraken|rata|arana|avispa|escarabajo|sanguijuela|gusano|serpiente|cobra|hidra|murcielago|gaviota|mariposa|wyvern|hada/))kind='croc';
+  else if(has(/lobo|chacal|perro|sabueso|pantera|acechador|huargo|zorro|tigre|mastin/))kind='wolf';
+  else if(has(/esqueleto|momia|ghoul|ahogado|rey de los huesos|rey lich|pirata|planidera|espectr|capitan|bucanero|inquisidor|serafin|zombi|errante|ceniciento|angel|sombra/))kind='skeleton';
+  else if(has(/trasgo|troll|duende|diablillo|orco|bandido|enano|nomada|saqueador/))kind='orc';
+  else if(has(/bruja|hechicer|chaman|invocador|vidente|heraldo|cultista|sirena|emperatriz|reina|morgath|maga|genio|efrit|brujo|sacerdote|nigromante|clerigo|oraculo|ilusionista|monje|jardinero|driade|archidemonio|elfo|condesa|astronomo|cronomante|voz|reflejo/))kind='bruja';
+  else if(has(/caballero|contrabandista|rey del hielo|guardian|paladin|herrero|maestro|cazador|verdugo/))kind='caballero';
+  if(has(/hielo|escarcha|glacial|ventisca|nieve|artico|polar|cristal/))t=C.ice;else if(has(/lava|magma|brasas|ardiente|ceniza|fuego|obsidiana|infernal|diablillo|nucleo/))t=C.fire;
+  else if(has(/vacio|oscur|morgath|espectr|planidera|ghoul/))t=C.dark;else if(has(/selva|esmeralda|pantano|cienaga|ahogado|trasgo|coral/))t=C.green;else if(has(/desierto|momia|faraon|chacal|escorpion/))t=C.sand;
+  if(has(/cria|rata|diablillo|duende/))hgt*=.65;if(has(/gigante|rey|reina|titan|coloso|colosal|alfa|primordial|morgath/))hgt*=1.3;
+  return[kind,t,hgt]}
 
 // ---------- props y arboles (solo los cercanos)
 const propMap=new Map();const pGroup=new THREE.Group();scene.add(pGroup);
@@ -192,5 +203,5 @@ function overlay(L,z){
   if(hero.hurt>0){ctx.fillStyle='rgba(200,0,0,'+Math.min(.35,hero.hurt*1.4)+')';ctx.fillRect(0,0,W,H)}
   if(fade>0){ctx.fillStyle='rgba(0,0,0,'+Math.min(1,fade)+')';ctx.fillRect(0,0,W,H)}
 }
-window.__r3d={scene,cam3,renderer,pool,chunks,proj};
+window.__r3d={mobKind,scene,cam3,renderer,pool,chunks,proj};
 console.log('VoidSpire 3D listo');
