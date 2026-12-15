@@ -58,7 +58,7 @@ function modelBuilding(b){const key=BMAP[b.id],g=key&&BG[key];if(!g)return null;
   const fw=Math.max(1,b.w-.5),fd=Math.max(1,b.h-.5);const sx=fw/sz.x,sz2=fd/sz.z,k=Math.min(sx,sz2);const sy=Math.min(Math.max(sx,sz2)*.95,(fw+fd)*.32/sz.y);
   const c=bx.getCenter(new THREE.Vector3());m.scale.set(sx,sy,sz2);m.position.set(-c.x*m.scale.x,-bx.min.y*sy,-c.z*m.scale.z);
   const tint=b.roof&&Array.isArray(b.roof)?b.roof:null;
-  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.material=o.material.clone();if(false)o.material.color.setRGB(.55+tint[0]/255*.45,.55+tint[1]/255*.45,.55+tint[2]/255*.45)}});
+  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.material=o.material.clone();o.material.color.multiplyScalar(1.9);if(false)o.material.color.setRGB(.55+tint[0]/255*.45,.55+tint[1]/255*.45,.55+tint[2]/255*.45)}});
   const g2=new THREE.Group();g2.add(m);return g2}
 function syncBuildings(L,cxT,cyT){
   for(const b of L.buildings){const near=Math.hypot(b.tx+b.w/2-hero.x/TS,b.ty+b.h/2-hero.y/TS)<26;if(bMeshes.has(b)){bMeshes.get(b).visible=near;continue}if(!near)continue;const mm=modelBuilding(b);if(mm){mm.position.set(b.tx+b.w/2,(b.ht||0)*EL,b.ty+b.h/2);bGroup.add(mm);bMeshes.set(b,mm);continue}const w=b.w-.3,d=b.h-.3,wh=3+((b.h>3)?.8:0);const g=new THREE.Group();
