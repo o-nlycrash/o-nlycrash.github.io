@@ -63,14 +63,22 @@ const ZT={snow:[1.28,1.3,1.4],desert:[1.5,1.32,.98],tropic:[1.05,1.22,.92],rock:
 const zoneMap=new WeakMap();
 function zoneAt(L,x,y){let z=zoneMap.get(L);if(!z){z={cells:new Map(),bs:(L.buildings||[]).filter(b=>b.th&&ZT[b.th])};zoneMap.set(L,z)}
   if(!z.bs.length)return null;const k=(x>>3)+','+(y>>3);if(z.cells.has(k))return z.cells.get(k);let best=null,bd=28;for(const b of z.bs){const d=Math.hypot(b.tx+b.w/2-x,b.ty+b.h/2-y);if(d<bd){bd=d;best=ZT[b.th]}}z.cells.set(k,best);return best}
+const lawnMap=new WeakMap();
+function visT(L,x,y){const i=y*L.w+x,t=L.t[i];if(t!==T.COBBLE&&t!==2||L.id!=='sur')return t;
+  if(x<246||x>326||y<258||y>322)return t;let m=lawnMap.get(L);
+  if(!m){m=new Uint8Array(L.w*L.h);const occ=new Uint8Array(L.w*L.h);for(const b of L.buildings)for(let yy=b.ty-1;yy<b.ty+b.h+1;yy++)for(let xx=b.tx-1;xx<b.tx+b.w+1;xx++)if(xx>=0&&yy>=0&&xx<L.w&&yy<L.h)occ[yy*L.w+xx]=1;
+    for(let yy=258;yy<=322;yy++)for(let xx=246;xx<=326;xx++){const k=yy*L.w+xx;if(L.t[k]!==2){m[k]=0;continue}let near=0;for(let dy=-3;dy<=3&&!near;dy++)for(let dx=-3;dx<=3;dx++){const X=xx+dx,Y=yy+dy;if(X<0||Y<0||X>=L.w||Y>=L.h)continue;const q=Y*L.w+X;if(occ[q]||L.t[q]===9||L.t[q]===6){near=1;break}}
+      const path=(xx%11===0||xx%11===1||yy%11===0||yy%11===1);m[k]=near||path?0:1}
+    lawnMap.set(L,m)}
+  return m[i]?T.GRASS:t}
 function buildChunk(L,cx,cy){
   const P=[],C=[],TT=[],PP=[];let curT=0,mode=0;const quad=(a,b,c,d,col,k=1)=>{const r=col[0]*k/255,g=col[1]*k/255,bl=col[2]*k/255;for(const v of [a,b,c,a,c,d]){P.push(v[0],v[1],v[2]);C.push(r,g,bl);TT.push(curT);if(mode===0)PP.push(v[0],v[2]);else if(mode===1)PP.push(v[2],v[1]);else PP.push(v[0],v[1])}};
   const x0=cx*CH,y0=cy*CH,x1=Math.min(L.w,x0+CH),y1=Math.min(L.h,y0+CH);
   const topH=(x,y)=>{if(x<0||y<0||x>=L.w||y>=L.h)return 0;const i=y*L.w+x,t=L.t[i];let h=L.ht[i]*EL;if((t===T.WALL||t===T.ROCK))h+=WALLH;if(t===T.WATER)h-=.12;return h};
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
-    const i=y*L.w+x,t=L.t[i];const wall=(t===T.WALL||t===T.ROCK);if(wall&&L.edge&&L.edge[i]!==1)continue;
+    const i=y*L.w+x,t=visT(L,x,y);const wall=(t===T.WALL||t===T.ROCK);if(wall&&L.edge&&L.edge[i]!==1)continue;
     const col=TC[t]||TC[0],j=.9+sn(x,y)*.14+hsh(x,y)*.06,h=topH(x,y);curT=t;mode=0;
-    {const own=!(t===T.WALL||t===T.ROCK||t===0);const cc=(cx,cy)=>{if(!own)return col;let r=0,g=0,b=0,n=0;for(const[ox,oy]of[[-1,-1],[0,-1],[-1,0],[0,0]]){const X=cx+ox,Y=cy+oy;if(X<0||Y<0||X>=L.w||Y>=L.h)continue;const tt2=L.t[Y*L.w+X];if(tt2===T.WALL||tt2===T.ROCK||tt2===0)continue;let c=TC[tt2]||TC[0];if(tt2===2||tt2===14||tt2===15){const zt=zoneAt(L,X,Y);if(zt)c=[c[0]*zt[0],c[1]*zt[1],c[2]*zt[2]]}r+=c[0];g+=c[1];b+=c[2];n++}return n?[r/n,g/n,b/n]:col};
+    {const own=!(t===T.WALL||t===T.ROCK||t===0);const cc=(cx,cy)=>{if(!own)return col;let r=0,g=0,b=0,n=0;for(const[ox,oy]of[[-1,-1],[0,-1],[-1,0],[0,0]]){const X=cx+ox,Y=cy+oy;if(X<0||Y<0||X>=L.w||Y>=L.h)continue;const tt2=visT(L,X,Y);if(tt2===T.WALL||tt2===T.ROCK||tt2===0)continue;let c=TC[tt2]||TC[0];if(tt2===2||tt2===14||tt2===15){const zt=zoneAt(L,X,Y);if(zt)c=[c[0]*zt[0],c[1]*zt[1],c[2]*zt[2]]}r+=c[0];g+=c[1];b+=c[2];n++}return n?[r/n,g/n,b/n]:col};
     const vs=[[x,h,y],[x,h,y+1],[x+1,h,y+1],[x+1,h,y]],cs=[cc(x,y),cc(x,y+1),cc(x+1,y+1),cc(x+1,y)];for(const i of [0,1,2,0,2,3]){const v=vs[i],c=cs[i];P.push(v[0],v[1],v[2]);C.push(c[0]*j/255,c[1]*j/255,c[2]*j/255);TT.push(curT);PP.push(v[0],v[2])}}
     // caras laterales cuando el vecino es mas bajo
     for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nh=topH(x+dx,y+dz);if(nh>=h-.01)continue;const lo=Math.min(nh,h-.02);const k=.62;mode=dx?1:2;
@@ -80,7 +88,7 @@ function buildChunk(L,cx,cy){
       else quad([x,h,y],[x+1,h,y],[x+1,lo,y],[x,lo,y],col,k*j)}}
   const SP=[],SC=[];const tri=(a,b,c,col)=>{for(const v of[a,b,c]){SP.push(v[0],v[1],v[2]);SC.push(col[0],col[1],col[2])}};
   const lc=(r,g,b)=>{const c=new THREE.Color().setRGB(r/255,g/255,b/255,THREE.SRGBColorSpace);return[c.r,c.g,c.b]};
-  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*L.w+x,t=L.t[i];if(L.spec&&L.spec.has&&L.spec.has(i))continue;const h0=hsh(x*7+3,y*13+1);
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*L.w+x,t=visT(L,x,y);if(L.spec&&L.spec.has&&L.spec.has(i))continue;const h0=hsh(x*7+3,y*13+1);
     const gr=t===T.GRASS||t===T.TUNDRA||t===T.SWAMP,ro=gr||t===T.DIRT||t===T.GRAVEL||t===T.SAND||t===T.ASH;if(!ro)continue;const hy=L.ht[i]*EL;
     if(gr&&h0<.55){const n=h0<.2?3:h0<.4?2:1;for(let k=0;k<n;k++){const px=x+.1+hsh(x*3+k,y*5)*.8,pz=y+.1+hsh(x*5,y*3+k)*.8,hh=.22+hsh(x+k,y*9)*.28,w=.09+hsh(x*2,y+k)*.05,an=hsh(x*11+k,y*17)*3.14;const g=t===T.SWAMP?[70,92,52]:t===T.TUNDRA?[120,128,88]:[70+hsh(x,k)*40,118+hsh(k,y)*50,50+hsh(x,y)*30];const col=lc(g[0],g[1],g[2]),cb=lc(g[0]*.8,g[1]*.8,g[2]*.8);
         for(let b=0;b<3;b++){const a=an+b*1.05,dx=Math.cos(a)*w,dz=Math.sin(a)*w,lean=(hsh(x+b,y*k+2)-.5)*.14;const A=[px-dx,hy,pz-dz],B=[px+dx,hy,pz+dz],Tp=[px+lean,hy+hh,pz+lean*.5];SP.push(A[0],A[1],A[2],B[0],B[1],B[2],Tp[0],Tp[1],Tp[2]);SC.push(cb[0],cb[1],cb[2],cb[0],cb[1],cb[2],col[0],col[1],col[2])}}}
