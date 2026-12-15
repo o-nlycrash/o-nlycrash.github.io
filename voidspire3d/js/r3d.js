@@ -14,10 +14,10 @@ const cv3=document.createElement('canvas');cv3.id='c3';cv3.style.cssText='positi
 const c2=document.getElementById('c');c2.style.zIndex='1';c2.style.background='transparent';c2.style.pointerEvents=c2.style.pointerEvents;document.body.insertBefore(cv3,c2);
 const renderer=new THREE.WebGLRenderer({canvas:cv3,antialias:!IS_TOUCH,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_TOUCH?1.6:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;cv3.style.filter='saturate(1.22) contrast(1.05)';
 const scene=new THREE.Scene();const FOG=0x1c1a1a;scene.background=new THREE.Color(0x05070b);scene.fog=new THREE.Fog(FOG,40,110);
 const cam3=new THREE.PerspectiveCamera(32,1,.5,300);
-const hemi=new THREE.HemisphereLight(0x9aa6c0,0x2c241c,.62);scene.add(hemi);
+const hemi=new THREE.HemisphereLight(0xc4d2f0,0x6a5a48,.9);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffd49a,2.0);sun.castShadow=true;sun.shadow.mapSize.set(IS_TOUCH?1024:1536,IS_TOUCH?1024:1536);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:90});sun.shadow.bias=-.0012;sun.shadow.normalBias=.09;scene.add(sun,sun.target);
 let QL=IS_TOUCH?1:0,QT=0,QN=0,QA=performance.now();
 function setQ(l){QL=l;const base=Math.min(window.devicePixelRatio||1,IS_TOUCH?1.6:1.5);renderer.setPixelRatio([base,Math.min(base,1.1),.85,.7][l]);sun.castShadow=l<2;renderer.setSize(innerWidth,innerHeight,false)}
@@ -155,7 +155,8 @@ function bmat(kind,col,tex){const k=kind+col.getHexString();let m=bMatCache.get(
 function makeBuilding(b,L){
   const id=b.id||'casa',w=b.w,d=b.h,g=new THREE.Group();
   const stone=/torre|banco|palacio|ayuntamiento|templo|sala|herreria|salon/.test(id),timber=/^casa|taberna/.test(id)||!b.id;
-  const wc=(b.wc||b.wall||[170,150,130]),rc=(b.rc||b.roof||[130,80,64]);
+  const wc0=(b.wc||b.wall||[170,150,130]),wc=wc0.map(v=>Math.min(255,v*1.08));let rc=(b.rc||b.roof||[130,80,64]);
+  if(!/torre|templo|palacio/.test(id)&&(rc[0]+rc[1]+rc[2])/3<105){const WR=[[176,84,56],[160,104,64],[196,124,64],[132,64,54],[96,128,88],[170,96,70]];rc=WR[((b.tx*7+b.ty*13)>>>0)%WR.length]}
   const wh=id==='torre'?5.6:id==='palacio'||id==='ayuntamiento'?3.4:id==='templo'?3.6:timber?2.5+(d>=6?.3:0):2.8;
   const wallTex=stone?texStone():timber?texTimber():texPlaster();
   const wcol=sRGB(Math.min(255,wc[0]*.95),Math.min(255,wc[1]*.93),Math.min(255,wc[2]*.9));
@@ -450,7 +451,7 @@ window.render=function(){
   else{{const PI2=PITCH+lowK*(15*Math.PI/180);cam3.position.set(cx,Math.sin(PI2)*dist,cy+Math.cos(PI2)*dist)}cam3.lookAt(cx,0,cy);cam3.far=dist*3;cam3.updateProjectionMatrix();cam3.updateMatrixWorld();
   scene.fog.near=dist*1.1;scene.fog.far=dist*2.6}
   {const q=44/(IS_TOUCH?1024:1536)*4,sx=Math.round(hero.x/TS/q)*q,sz=Math.round(hero.y/TS/q)*q;sun.position.set(sx-14,24,sz+18);sun.target.position.set(sx,0,sz)}sun.target.updateMatrixWorld();
-  const night=(typeof ENV!=='undefined'&&ENV.d)||0;hemi.intensity=.85-.35*Math.min(1,night);sun.intensity=2.1-1.2*Math.min(1,night);
+  const night=(typeof ENV!=='undefined'&&ENV.d)||0;hemi.intensity=1.0-.45*Math.min(1,night);sun.intensity=2.5-1.5*Math.min(1,night);
   if(!INT){syncGround(L,hero.x/TS,hero.y/TS);syncBuildings(L);syncProps(L);syncDoors(L)}
   NEAR=Math.max(15,Math.min(34,dist*1.05));FAR=NEAR+7;
   used.clear();frameN++;
