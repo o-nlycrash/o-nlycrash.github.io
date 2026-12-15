@@ -290,7 +290,7 @@ function damageMon(o,n,dir=null,kb=4){if(o.dead)return;o.hp-=n;o.hurtT=.45;o.fla
  if(o.hp<=0){o.dead=true;o.t=0;o.state='dead';monAnim(o,o.idle);o.mx.timeScale=1;o.bar.style.display='none';burst(c,34,o.kind==='golem'?0x9fe0ff:0xffc070,6,null,3.5);sfx.boom();shake=.4;hitStop=.1}}
 function slashHit(){const yaw=player.m.rotation.y,fx=Math.sin(yaw),fz=Math.cos(yaw);arc(yaw);for(const o of mons){if(o.dead)continue;const dx=o.m.position.x-px,dz=o.m.position.z-pz,dd=Math.hypot(dx,dz);if(dd<2.6+o.d.h*.12&&(dx*fx+dz*fz)/Math.max(dd,.01)>.2)damageMon(o,30,{x:dx/Math.max(dd,.01),z:dz/Math.max(dd,.01)},6)}}
 function monTick(o,dt){const h=o.m,d=o.d;
- if(o.dead){o.t+=dt;const t=o.t,F=.55,Y=o.back+.04,e=x=>x*x*(3-2*x);if(t<F){const u=e(t/F);h.rotation.x=-1.5*u;h.position.y=hgt(h.position.x,h.position.z)+Y*u}else{h.rotation.x=-1.5;h.position.y=hgt(h.position.x,h.position.z)+Y}
+ if(o.dead){o.flashT=0;o.burn=0;o.slow=0;o.mats.forEach(m=>m.emissive.setRGB(0,0,0));o.t+=dt;const t=o.t,F=.55,Y=o.back+.04,e=x=>x*x*(3-2*x);if(t<F){const u=e(t/F);h.rotation.x=-1.5*u;h.position.y=hgt(h.position.x,h.position.z)+Y*u}else{h.rotation.x=-1.5;h.position.y=hgt(h.position.x,h.position.z)+Y}
   if(t>.05)o.mx.timeScale=Math.max(0,1-t/.4);if(t>2.4){const u=Math.min(1,(t-2.4)/.6);h.scale.setScalar(1-e(u));if(u>=1)h.visible=false}
   if(t>7){h.visible=true;h.scale.setScalar(1);h.rotation.x=0;h.position.set(o.hx,hgt(o.hx,o.hz),o.hz);o.hp=d.hp;o.dead=false;o.state='idle';o.cd=2;o.mx.timeScale=1;o.bar.firstChild.style.width='100%';o.bar.style.display='';monAnim(o,o.idle)}return}
  if(o.flashT>0){o.flashT-=dt;if(o.flashT<=0)o.mats.forEach(m=>m.emissive.setRGB(0,0,0))}

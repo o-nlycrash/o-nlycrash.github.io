@@ -14,7 +14,7 @@ const cv3=document.createElement('canvas');cv3.id='c3';cv3.style.cssText='positi
 const c2=document.getElementById('c');c2.style.zIndex='1';c2.style.background='transparent';c2.style.pointerEvents=c2.style.pointerEvents;document.body.insertBefore(cv3,c2);
 const renderer=new THREE.WebGLRenderer({canvas:cv3,antialias:!IS_TOUCH,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_TOUCH?1.25:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
 const scene=new THREE.Scene();const FOG=0x1a1e26;scene.background=new THREE.Color(0x05070b);scene.fog=new THREE.Fog(FOG,40,110);
 const cam3=new THREE.PerspectiveCamera(32,1,.5,300);
 const hemi=new THREE.HemisphereLight(0xb8c4e0,0x3a3228,.85);scene.add(hemi);
@@ -54,8 +54,14 @@ function syncGround(L,cxT,cyT){
 // ---------- edificios (cajas con techo; la fachada pixel-art del 2D se apaga)
 const bGroup=new THREE.Group();scene.add(bGroup);const bMeshes=new Map();
 const wallMat=new THREE.MeshStandardMaterial({color:0xb09a7a,roughness:.95}),roofMat=new THREE.MeshStandardMaterial({color:0x6a4a40,roughness:.8});
+function modelBuilding(b){const key=BMAP[b.id],g=key&&BG[key];if(!g)return null;const m=SU.clone(g.scene),bx=g.userData.bx,sz=new THREE.Vector3();bx.getSize(sz);
+  const fw=Math.max(1,b.w-.5),fd=Math.max(1,b.h-.5);const sx=fw/sz.x,sz2=fd/sz.z,k=Math.min(sx,sz2);const sy=Math.min(Math.max(sx,sz2)*.95,(fw+fd)*.32/sz.y);
+  const c=bx.getCenter(new THREE.Vector3());m.scale.set(sx,sy,sz2);m.position.set(-c.x*m.scale.x,-bx.min.y*sy,-c.z*m.scale.z);
+  const tint=b.roof&&Array.isArray(b.roof)?b.roof:null;
+  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.material=o.material.clone();if(false)o.material.color.setRGB(.55+tint[0]/255*.45,.55+tint[1]/255*.45,.55+tint[2]/255*.45)}});
+  const g2=new THREE.Group();g2.add(m);return g2}
 function syncBuildings(L,cxT,cyT){
-  for(const b of L.buildings){const near=Math.hypot(b.tx+b.w/2-hero.x/TS,b.ty+b.h/2-hero.y/TS)<26;if(bMeshes.has(b)){bMeshes.get(b).visible=near;continue}if(!near)continue;const w=b.w-.3,d=b.h-.3,wh=3+((b.h>3)?.8:0);const g=new THREE.Group();
+  for(const b of L.buildings){const near=Math.hypot(b.tx+b.w/2-hero.x/TS,b.ty+b.h/2-hero.y/TS)<26;if(bMeshes.has(b)){bMeshes.get(b).visible=near;continue}if(!near)continue;const mm=modelBuilding(b);if(mm){mm.position.set(b.tx+b.w/2,(b.ht||0)*EL,b.ty+b.h/2);bGroup.add(mm);bMeshes.set(b,mm);continue}const w=b.w-.3,d=b.h-.3,wh=3+((b.h>3)?.8:0);const g=new THREE.Group();
     const col=new THREE.Color().setRGB(.55+hsh(b.tx,b.ty)*.2,.47+hsh(b.ty,b.tx)*.12,.36);const wm=wallMat.clone();wm.color=col;
     const box=new THREE.Mesh(new THREE.BoxGeometry(w,wh,d),wm);box.position.y=wh/2;box.castShadow=box.receiveShadow=true;g.add(box);
     const rc=new THREE.Color().setRGB(.34+hsh(b.tx+3,b.ty)*.12,.22,.2);const rm=roofMat.clone();rm.color=rc;
@@ -69,6 +75,9 @@ const G={};
 for(const n of['elf','golem','oso','croc','bruja','caballero']){try{const g=await load(n);
   for(const c of g.animations)for(const t of c.tracks){if(t.name.endsWith('.position')){const nd=g.scene.getObjectByName(t.name.split('.')[0]),v=t.values,a=nd?nd.position.x:v[0],b=nd?nd.position.y:v[1],d=nd?nd.position.z:v[2];for(let j=0;j<v.length;j+=3){v[j]=a;v[j+1]=b;v[j+2]=d}}}
   const bx=new THREE.Box3().setFromObject(g.scene);g.userData.h=bx.max.y-bx.min.y;g.userData.minY=bx.min.y;G[n]=g}catch(e){console.error('modelo',n,e)}}
+const BG={};
+for(const n of['templo','taberna','herreria','alquimia','banco','torre','palacio','ayuntamiento','house','puesto','sala']){try{const g=await load(n);const bx=new THREE.Box3().setFromObject(g.scene);g.userData.bx=bx;BG[n]=g}catch(e){console.warn('edificio',n,'no disponible')}}
+const BMAP={templo:'templo',taberna:'taberna',herreria:'herreria',alquimia:'alquimia',banco:'banco',torre:'torre',palacio:'palacio',ayuntamiento:'ayuntamiento',casa:'house',puesto:'puesto',sala:'sala'};
 const pool=new Map();const used=new Set();
 function clip(g,names){for(const n of names){const c=g.animations.find(c=>c.name===n);if(c)return c}return g.animations[0]}
 function spawn(kind,tint,hgt){const g=G[kind]||G.elf;const m=SU.clone(g.scene);const k=hgt/g.userData.h;m.scale.setScalar(k);m.position.y=-g.userData.minY*k;m.rotation.y=-Math.PI/2;
