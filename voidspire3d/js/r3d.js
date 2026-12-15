@@ -44,7 +44,7 @@ float hgt(float t,vec2 p){
  if(t==2.||t==15.||t==14.||t==9.||t==13.||t==8.||t==11.){
   float sc=t==15.?4.:(t==2.?3.:(t==14.?7.:(t==13.?2.:2.5)));
   vec2 q=p*sc;float row=floor(q.y);q.x+=mod(row,2.)*.5;
-  if(t==2.||t==13.)q+=(vec2(vn(p*5.),vn(p*5.+7.))-.5)*.45;
+  if(t==2.||t==13.)q+=(vec2(vn(p*5.),vn(p*5.+7.))-.5)*.12;
   vec2 id=floor(q),f=fract(q);float d=min(min(f.x,1.-f.x),min(f.y,1.-f.y));
   float dome=smoothstep(0.,.3,d);return dome*(.55+.45*h21(id));}
  if(t==3.)return vn(p*2.5)*.6+vn(p*7.)*.4;
@@ -59,8 +59,8 @@ vec3 pat(float t,vec2 p){
  if(t==2.||t==15.||t==14.||t==9.||t==13.||t==8.||t==11.){
   float sc=t==15.?4.:(t==2.?3.:(t==14.?7.:(t==13.?2.:2.5)));
   vec2 q=p*sc;float row=floor(q.y);q.x+=mod(row,2.)*.5;
-  if(t==2.||t==13.)q+=(vec2(vn(p*5.),vn(p*5.+7.))-.5)*.45;
-  vec2 id=floor(q),f=fract(q);float m=edge(f,t==14.?.12:.09);
+  if(t==2.||t==13.)q+=(vec2(vn(p*5.),vn(p*5.+7.))-.5)*.12;
+  vec2 id=floor(q),f=fract(q);float m=edge(f,t==14.?.12:.09);m=mix(m,.82,smoothstep(.1,.35,fw*sc));
   float tone=.8+.32*h21(id);
   vec3 base=vec3(mix(.26,1.,m)*tone*(.88+.22*n3)*(t==13.?.95+.1*n1:1.));
   float moss=smoothstep(.58,.8,vn(p*1.1+11.))*(1.-.5*m);float grime=smoothstep(.55,.85,vn(p*.45+2.))*.28;
@@ -76,7 +76,7 @@ vec3 pat(float t,vec2 p){
  if(t==10.){float w=.7+.5*vn(p*4.+uT*.5)+.4*vn(p*11.-uT*.8);return vec3(w*1.3,w*.75,w*.3);}
  if(t==16.){float s=step(.5,fract(p.x*4.));return vec3(.9+.14*s,.9,.9)*(.93+.1*n3);}
  return vec3(.88+.18*n2);
-}`).replace('#include <color_fragment>','#include <color_fragment>\n{vec2 q=vP+(vec2(vn(vP*.35),vn(vP*.35+9.))-.5)*1.4;float big=vn(q*.045)*.55+vn(q*.13)*.45;float tint=vn(q*.021+4.);vec3 warm=vec3(1.06,1.0,.9),cool=vec3(.92,.98,1.04);diffuseColor.rgb*=pat(vT,q)*(.8+.4*big)*mix(cool,warm,smoothstep(.35,.65,tint));}')
+}`).replace('#include <color_fragment>','#include <color_fragment>\n{bool tl=(vT==2.||vT==15.||vT==14.||vT==9.||vT==13.||vT==8.||vT==11.||vT==12.);vec2 q=vP+(tl?vec2(0.):(vec2(vn(vP*.35),vn(vP*.35+9.))-.5)*.5);float big=vn(q*.045)*.55+vn(q*.13)*.45;float tint=vn(q*.021+4.);vec3 warm=vec3(1.06,1.0,.9),cool=vec3(.92,.98,1.04);diffuseColor.rgb*=pat(vT,q)*(.8+.4*big)*mix(cool,warm,smoothstep(.35,.65,tint));}')
 .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {if(vT>.5&&vT!=6.&&vT!=10.){float hh=hgt(vT,vP);vec3 dpx=dFdx(-vViewPosition),dpy=dFdy(-vViewPosition);float dhx=dFdx(hh),dhy=dFdy(hh);vec3 R1=cross(dpy,normal),R2=cross(normal,dpx);float det=dot(dpx,R1);float fade=1.-smoothstep(14.,40.,length(vViewPosition));vec3 gr=sign(det)*(dhx*R1+dhy*R2);normal=normalize(abs(det)*normal-gr*.55*fade);}}`);};
 const scatterMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide});const dispC=m=>{m.traverse(o=>{if(o.geometry)o.geometry.dispose()})};
@@ -144,7 +144,7 @@ function tb(A,cx,cy,cz,sx,sy,sz,c){const hx=sx/2,hy=sy/2,hz=sz/2;const F=[[1,0,0
 function tg(A,geo,x,y,z,c,ry){const m=new THREE.Matrix4().makeRotationY(ry||0).setPosition(x,y,z);let g=geo.clone();g=g.index?g.toNonIndexed():g;g.applyMatrix4(m);const p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i++){A.P.push(p[i]);A.N.push(n[i])}for(let i=0;i<p.length/3;i++)A.C.push(c[0],c[1],c[2]);g.dispose()}
 function mkMesh(A,mat){if(!A.P.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(A.N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(A.C,3));const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=true;return m}
 function boxUVs(geo,w,h,d,tw){const uv=geo.attributes.uv,fs=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++)for(let v=0;v<4;v++){const i=f*4+v;uv.setXY(i,uv.getX(i)*fs[f][0]/tw,uv.getY(i)*fs[f][1]/tw)}}
-function gableRoof(a,b,tw){const ox=.35,oz=.42,L=a+2*ox,s=b/2+oz,rise=Math.min(2.2,Math.max(.9,s*.7)),sl=Math.hypot(s,rise),P=[],U=[];
+function gableRoof(a,b,tw,pf){const ox=.35,oz=.42,L=a+2*ox,s=b/2+oz,rise=Math.min(2.6,Math.max(.9,s*.7))*(pf||1),sl=Math.hypot(s,rise),P=[],U=[];
   const quad=(p,uv)=>{for(const i of [0,1,2,0,2,3]){P.push(p[i][0],p[i][1],p[i][2]);U.push(uv[i][0],uv[i][1])}};const u0=-L/2/tw,u1=L/2/tw,v1=sl/tw;
   quad([[-L/2,0,s],[L/2,0,s],[L/2,rise,0],[-L/2,rise,0]],[[u0,0],[u1,0],[u1,v1],[u0,v1]]);
   quad([[L/2,0,-s],[-L/2,0,-s],[-L/2,rise,0],[L/2,rise,0]],[[u1,0],[u0,0],[u0,v1],[u1,v1]]);
@@ -153,12 +153,12 @@ function gableRoof(a,b,tw){const ox=.35,oz=.42,L=a+2*ox,s=b/2+oz,rise=Math.min(2
 const bMatCache=new Map();
 function bmat(kind,col,tex){const k=kind+col.getHexString();let m=bMatCache.get(k);if(!m){m=kind==='trim'?new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9}):new THREE.MeshStandardMaterial({map:tex,color:col,roughness:.92});bMatCache.set(k,m)}return m}
 function makeBuilding(b,L){
-  const id=b.id||'casa',w=b.w,d=b.h,g=new THREE.Group();
+  const id=b.id||'casa',w=b.w,d=b.h,g=new THREE.Group();const VV=((b.tx*7+b.ty*13)>>>0)%6;
   const stone=/torre|banco|palacio|ayuntamiento|templo|sala|herreria|salon/.test(id),timber=/^casa|taberna/.test(id)||!b.id;
   const wc0=(b.wc||b.wall||[170,150,130]),wc=wc0.map(v=>Math.min(255,v*1.08));let rc=(b.rc||b.roof||[130,80,64]);
   if(!/torre|templo|palacio/.test(id)&&(rc[0]+rc[1]+rc[2])/3<105){const WR=[[176,84,56],[160,104,64],[196,124,64],[132,64,54],[96,128,88],[170,96,70]];rc=WR[((b.tx*7+b.ty*13)>>>0)%WR.length]}
-  const wh=id==='torre'?5.6:id==='palacio'||id==='ayuntamiento'?3.4:id==='templo'?3.6:timber?2.5+(d>=6?.3:0):2.8;
-  const wallTex=stone?texStone():timber?texTimber():texPlaster();
+  const wh0=id==='torre'?5.6:id==='palacio'||id==='ayuntamiento'?3.4:id==='templo'?3.6:timber?2.5+(d>=6?.3:0):2.8,wh=wh0+((!b.id||/^casa/.test(id))&&(VV===2||VV===5)?1.1:0)+(id==='sala'?-.3:0)+(id==='banco'?.5:0);
+  const isCasa=/^casa/.test(id)||!b.id,wallTex=stone?texStone():timber?(isCasa&&(VV===1||VV===4)?texPlaster():isCasa&&VV===3?texStone():texTimber()):texPlaster();
   const wcol=sRGB(Math.min(255,wc[0]*.95),Math.min(255,wc[1]*.93),Math.min(255,wc[2]*.9));
   const tw=stone?2.2:2.6;
   const wg=new THREE.BoxGeometry(w+.06,wh,d+.06);boxUVs(wg,w+.06,wh,d+.06,tw);
@@ -174,7 +174,7 @@ function makeBuilding(b,L){
   if(id==='torre'){const r=Math.hypot(w,d)/2*1.12,rh=2.6,cg=new THREE.ConeGeometry(r,rh,4,1);cg.rotateY(Math.PI/4);const uv=cg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*4,uv.getY(i)*2);
     roofM=bmat('roof',rcol,texShingle()).clone();const rm=new THREE.Mesh(cg,roofM);rm.position.y=wh+rh/2;rm.castShadow=true;g.add(rm);
     for(const sx of[-1,1])for(const sz of[-1,1])tb(T1,sx*(w/2-.08),wh+.22,sz*(d/2-.08),.3,.44,.3,lite)}
-  else{const a=Math.max(w,d),bb=Math.min(w,d),R=gableRoof(a,bb,1.7);roofM=bmat('roof',rcol,texShingle()).clone();
+  else{const a=Math.max(w,d),bb=Math.min(w,d),R=gableRoof(a,bb,1.7,[1,1.4,.75,1.2,.95,1.55][VV]);roofM=bmat('roof',rcol,texShingle()).clone();
     const rg=new THREE.Group();const rm=new THREE.Mesh(R.geo,roofM);rm.castShadow=true;rm.receiveShadow=true;rg.add(rm);
     // frontones (triangulos de pared en los extremos)
     const GA={P:[],N:[],C:[]},cw=vc(wc[0]*.9,wc[1]*.9,wc[2]*.9);const tri=(p0,p1,p2,nx)=>{for(const p of nx>0?[p0,p1,p2]:[p0,p2,p1]){GA.P.push(p[0],p[1],p[2]);GA.N.push(nx>0?1:-1,0,0);GA.C.push(cw[0],cw[1],cw[2])}};
@@ -192,6 +192,23 @@ function makeBuilding(b,L){
   const dw=b.door2?1.7:.9,dxw=(b.door||1)+(b.door2?1:.5)-w/2,fz=d/2;
   tb(T1,dxw,.8,fz+.03,dw+.34,1.6,.1,dark);tb(T1,dxw,.78,fz+.09,dw,1.5,.08,wood);tb(T1,dxw,1.45,fz+.1,dw+.5,.2,.22,stoneC);tb(T1,dxw,.07,fz+.35,dw+.6,.14,.5,stoneC);
   tb(T1,dxw+dw*.32,.75,fz+.16,.08,.08,.08,vc(220,190,80));
+  // ---- identidad de cada edificio
+  {const gold=vc(214,176,70),lite2=vc(222,214,198),wcv=vc(wc[0],wc[1],wc[2]);
+   if(isCasa){
+     if(VV===1){for(const sx of[-1,1])tb(T1,dxw+sx*1.0,.85,fz+.95,.14,1.7,.14,dark);tb(T1,dxw,1.75,fz+.95,2.3,.12,.2,dark);tb(T1,dxw,1.9,fz+.55,2.5,.1,1.5,rcv)}
+     else if(VV===2){tb(T1,0,wh*.56,0,w+.5,.2,d+.5,dark);for(const sx of[-1,1])for(const sz of[-1,1])tb(T1,sx*(w/2+.2),wh*.28,sz*(d/2+.2),.2,wh*.56,.2,dark)}
+     else if(VV===3){tb(T1,w/2+.9,.95,-d/4,1.8,1.9,d/2,wcv);tb(T1,w/2+.9,2.0,-d/4,2.1,.14,d/2+.3,rcv)}
+     else if(VV===4){const cg=new THREE.CylinderGeometry(.8,.85,wh+1.1,10),cc=new THREE.ConeGeometry(1.1,1.5,10);tg(T1,cg,-w/2,(wh+1.1)/2,d/2,lite2);tg(T1,cc,-w/2,wh+1.1+.75,d/2,rcv)}
+     else if(VV===5){for(let i=0;i<4;i++)tb(T1,dxw-1.2+i*.62,1.95-i*0,fz+.5,.6,.1,1.0,i%2?vc(235,230,215):vc(190,60,50));tb(T1,dxw,.35,fz+1.1,2.2,.5,.4,wood)}
+     else{tb(T1,dxw,.3,fz+.8,1.8,.4,.5,wood)}
+   }
+   if(id==='banco'){tb(T1,0,wh-.05,0,w+.4,.24,d+.4,gold);for(let i=0;i<4;i++){const x=(-w/2+1.2)+(w-2.4)*i/3;tb(T1,x,wh/2,d/2+.3,.4,wh,.4,lite2);tb(T1,x,.12,d/2+.3,.7,.24,.7,stoneC)}tb(T1,0,wh+.15,d/2+.3,w-.6,.3,.5,gold)}
+   if(id==='taberna'){tb(T1,0,wh*.6,0,w+.5,.2,d+.5,dark);const bg=new THREE.CylinderGeometry(.3,.3,.7,10);tg(T1,bg,dxw+dw/2+.9,.35,fz+.9,wood);tg(T1,bg,dxw-dw/2-.9,.35,fz+.9,wood);tb(T1,dxw-dw/2-1.6,.5,fz+.8,.7,1.0,.6,wood)}
+   if(id==='herreria'){tb(T1,w/2-1.2,wh+1.3,-d/2+1.2,1.0,3.4,1.0,vc(96,90,86));tb(T1,w/2-1.2,wh+3.05,-d/2+1.2,1.3,.2,1.3,dark);tb(GL,dxw-1.9,1.0,fz+.1,.9,.7,.1,vc(255,120,40));tb(T1,dxw+dw/2+1.3,.35,fz+.9,.7,.5,.4,dark);tb(T1,dxw+dw/2+1.3,.65,fz+.9,.9,.12,.3,vc(120,120,130))}
+   if(id==='alquimia'){const cg=new THREE.CylinderGeometry(.95,1.0,wh+1.6,12),cc=new THREE.ConeGeometry(1.25,1.8,12);tg(T1,cg,w/2,(wh+1.6)/2,d/2,lite2);tg(T1,cc,w/2,wh+1.6+.9,d/2,vc(120,70,160));tb(GL,dxw+dw/2+.9,1.5,fz+.12,.5,.7,.08,vc(120,255,160));tb(GL,w/2-.8,wh+.6,d/2+.9,.45,.7,.08,vc(150,255,170))}
+   if(id==='sala'){tb(T1,dxw-1.7,.38,fz+.9,.76,.76,.76,wood);tb(T1,dxw+1.7,.38,fz+.9,.76,.76,.76,wood);tb(T1,dxw-1.7,1.05,fz+.9,.6,.6,.6,vc(150,104,64));tb(T1,0,wh-.05,0,w+.3,.2,d+.3,dark)}
+   if(id==='templo'){const cc=new THREE.ConeGeometry(.9,3.0,8);tb(T1,0,wh+1.4,d/2-1.6,1.4,2.8,1.4,lite2);tg(T1,cc,0,wh+2.8+1.5,d/2-1.6,vc(150,110,190));tb(GL,0,wh+2.0,d/2-.85,.4,.7,.06,vc(255,230,150))}
+  }
   // ventanas y faroles (brillan)
   const shc=(()=>{const h=b.fac&&b.fac.pal&&b.fac.pal.shut;if(typeof h==='string'&&/^#[0-9a-f]{6}$/i.test(h))return vc(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16));return vc(70,110,100)})();
   const win=(x,z,side)=>{if(!side&&wh>2){const y0=Math.min(wh*.58,1.6);tb(T1,x-.42,y0,z+.07,.2,.74,.06,shc);tb(T1,x+.42,y0,z+.07,.2,.74,.06,shc);tb(T1,x,y0-.5,z+.14,.8,.12,.2,wood);for(const q of[-.28,0,.28])tb(T1,x+q,y0-.4,z+.22,.12,.14,.12,vc(210,90,110))}const sx=side?.1:.58,sz=side?.58:.1,y=Math.min(wh*.58,1.6);const dx=side?(side>0?.03:-.03):0,dz=side?0:.03;tb(T1,x+dx,y,z+dz,sx+.14*(side?0:1),.72,sz+.14*(side?1:0),dark);tb(GL,x+dx*3,y,z+dz*3,sx*.8+(side?.04:0),.54,sz*.8+(side?0:.04),vc(255,208,120));tb(T1,x+dx*3,y,z+dz*3,side?.04:.05,.58,side?.05:.04,dark);if(wh>2)tb(T1,x+dx*4,y-.5,z+dz*4,side?.18:.74,.1,side?.74:.18,wood)};
