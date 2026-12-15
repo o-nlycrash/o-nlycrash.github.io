@@ -238,7 +238,7 @@ function syncBuildings(L,cxT,cyT){
   for(const b of L.buildings){const near=Math.hypot(b.tx+b.w/2-hx,b.ty+b.h/2-hy)<(NEAR+11);let g=bMeshes.get(b);
     if(!g){if(!near)continue;g=makeBuilding(b,L);g.position.set(b.tx+b.w/2,(b.ht||0)*EL,b.ty+b.h/2);bGroup.add(g);bMeshes.set(b,g)}
     const ba=b.img?(b.ia===undefined?1:b.ia):(b.a===undefined?1:b.a);g.visible=near&&ba>.5;if(!g.visible)continue;
-    const behind=hy<b.ty+.5&&hy>b.ty-3.6&&hx>b.tx-1.2&&hx<b.tx+b.w+1.2;const tgt=behind?.22:1;g.userData.f+=(tgt-g.userData.f)*.18;const f=g.userData.f;
+    const behind=hy<b.ty+.5&&hy>b.ty-3.6&&hx>b.tx-1.2&&hx<b.tx+b.w+1.2;const close=hx>b.tx-3&&hx<b.tx+b.w+3&&hy>b.ty-3&&hy<b.ty+b.h+4.5;const tgt=behind?.22:close?.1:1;g.userData.f+=(tgt-g.userData.f)*.18;const f=g.userData.f;
     for(const m of g.userData.mats){const tr=f<.97;if(m.transparent!==tr){m.transparent=tr;m.depthWrite=!tr;m.needsUpdate=true}m.opacity=f}
     if(g.userData.glow)g.userData.glow.visible=f>.6}}
 
