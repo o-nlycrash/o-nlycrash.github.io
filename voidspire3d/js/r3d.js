@@ -73,11 +73,11 @@ function syncBuildings(L,cxT,cyT){
 const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
 const load=n=>new Promise((res,rej)=>loader.load(M(n+'.glb'),res,undefined,rej));
 const G={};
-for(const n of['elf','golem','oso','croc','bruja','caballero','wolf','orc','skeleton','arana','insecto','serpiente','ent','demonio','murcielago','cangrejo','dragon','fantasma']){try{const g=await load(n);
+await Promise.all(['elf','golem','oso','croc','bruja','caballero','wolf','orc','skeleton','arana','insecto','serpiente','ent','demonio','murcielago','cangrejo','dragon','fantasma'].map(async n=>{try{const g=await load(n);
   for(const c of g.animations)for(const t of c.tracks){if(t.name.endsWith('.position')){const nd=g.scene.getObjectByName(t.name.split('.')[0]),v=t.values,a=nd?nd.position.x:v[0],b=nd?nd.position.y:v[1],d=nd?nd.position.z:v[2];for(let j=0;j<v.length;j+=3){v[j]=a;v[j+1]=b;v[j+2]=d}}}
-  const bx=new THREE.Box3().setFromObject(g.scene);g.userData.h=bx.max.y-bx.min.y;g.userData.minY=bx.min.y;G[n]=g}catch(e){console.error('modelo',n,e)}}
+  const bx=new THREE.Box3().setFromObject(g.scene);g.userData.h=bx.max.y-bx.min.y;g.userData.minY=bx.min.y;G[n]=g}catch(e){console.error('modelo',n,e)}}));
 const BG={};
-for(const n of['tree','templo','taberna','herreria','alquimia','banco','torre','palacio','ayuntamiento','house','casa2','puesto','sala']){try{const g=await load(n);g.scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map)o.material.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())});const bx=new THREE.Box3().setFromObject(g.scene);g.userData.bx=bx;BG[n]=g}catch(e){console.warn('edificio',n,'no disponible')}}
+await Promise.all(['tree','templo','taberna','herreria','alquimia','banco','torre','palacio','ayuntamiento','casa2','puesto','sala'].map(async n=>{try{const g=await load(n);g.scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map)o.material.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())});const bx=new THREE.Box3().setFromObject(g.scene);g.userData.bx=bx;BG[n]=g}catch(e){console.warn('edificio',n,'no disponible')}}));
 const BMAP={templo:'templo',taberna:'taberna',herreria:'herreria',alquimia:'alquimia',banco:'banco',torre:'torre',palacio:'palacio',ayuntamiento:'ayuntamiento',casa:'casa2',puesto:'puesto',sala:'sala'};
 const pool=new Map();const used=new Set();
 function freeEnt(e){e.m.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose();if(o.isMesh&&o.material)o.material.dispose()})}
