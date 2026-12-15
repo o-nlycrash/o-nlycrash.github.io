@@ -72,7 +72,7 @@ function syncBuildings(L,cxT,cyT){
 const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
 const load=n=>new Promise((res,rej)=>loader.load(M(n+'.glb'),res,undefined,rej));
 const G={};
-for(const n of['elf','golem','oso','croc','bruja','caballero','wolf','orc','skeleton']){try{const g=await load(n);
+for(const n of['elf','golem','oso','croc','bruja','caballero','wolf','orc','skeleton','arana','insecto','serpiente','ent']){try{const g=await load(n);
   for(const c of g.animations)for(const t of c.tracks){if(t.name.endsWith('.position')){const nd=g.scene.getObjectByName(t.name.split('.')[0]),v=t.values,a=nd?nd.position.x:v[0],b=nd?nd.position.y:v[1],d=nd?nd.position.z:v[2];for(let j=0;j<v.length;j+=3){v[j]=a;v[j+1]=b;v[j+2]=d}}}
   const bx=new THREE.Box3().setFromObject(g.scene);g.userData.h=bx.max.y-bx.min.y;g.userData.minY=bx.min.y;G[n]=g}catch(e){console.error('modelo',n,e)}}
 const BG={};
@@ -97,7 +97,11 @@ function mobKind(b){const m=MOBS[b.mob];if(!m)return['elf',null,1.4];const n=(m.
   const C={ice:[.75,.9,1.25],fire:[1.5,.75,.45],lava:[1.6,.7,.4],dark:[.55,.45,.7],ghost:[.7,1.0,1.1],green:[.7,1.1,.6],sand:[1.2,1,.7],none:null};
   let kind='elf',t=null;
   const has=r=>r.test(n);
-  if(has(/golem|coloso|titan|centinela|faraon|carcelero|senor del nucleo|muneco|elemental|ent |yunque|gargola|esfinge|gigante de|tortuga|escarabajo de cristal|leviatan|flor|madre raiz|senor|minotauro|devorador|latido|reloj|cometa|emperador|quimera/))kind='golem';
+  if(has(/(^|\s)ent(\s|$)|madre raiz|driade|jardinero de/))kind='ent';
+  else if(has(/arana|escorpion|cangrejo/))kind='arana';
+  else if(has(/avispa|escarabajo|mariposa|sanguijuela|hada/))kind='insecto';
+  else if(has(/serpiente|cobra|hidra|anguila|gusano|kraken/))kind='serpiente';
+  else if(has(/golem|coloso|titan|centinela|faraon|carcelero|senor del nucleo|muneco|elemental|ent |yunque|gargola|esfinge|gigante de|tortuga|escarabajo de cristal|leviatan|flor|madre raiz|senor|minotauro|devorador|latido|reloj|cometa|emperador|quimera/))kind='golem';
   else if(has(/oso|yeti|gorila|bestia|barbaverde|mamut|venado|camello|mono|mastodonte/))kind='oso';
   else if(has(/cocodril|salamandra|anguila|escorpion|cangrejo|kraken|rata|arana|avispa|escarabajo|sanguijuela|gusano|serpiente|cobra|hidra|murcielago|gaviota|mariposa|wyvern|hada/))kind='croc';
   else if(has(/lobo|chacal|perro|sabueso|pantera|acechador|huargo|zorro|tigre|mastin/))kind='wolf';
@@ -203,5 +207,5 @@ function overlay(L,z){
   if(hero.hurt>0){ctx.fillStyle='rgba(200,0,0,'+Math.min(.35,hero.hurt*1.4)+')';ctx.fillRect(0,0,W,H)}
   if(fade>0){ctx.fillStyle='rgba(0,0,0,'+Math.min(1,fade)+')';ctx.fillRect(0,0,W,H)}
 }
-window.__r3d={mobKind,scene,cam3,renderer,pool,chunks,proj};
+window.__r3d={spawn,G,mobKind,scene,cam3,renderer,pool,chunks,proj};
 console.log('VoidSpire 3D listo');
