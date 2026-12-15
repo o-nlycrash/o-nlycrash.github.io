@@ -14,10 +14,10 @@ const cv3=document.createElement('canvas');cv3.id='c3';cv3.style.cssText='positi
 const c2=document.getElementById('c');c2.style.zIndex='1';c2.style.background='transparent';c2.style.pointerEvents=c2.style.pointerEvents;document.body.insertBefore(cv3,c2);
 const renderer=new THREE.WebGLRenderer({canvas:cv3,antialias:!IS_TOUCH,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_TOUCH?1.6:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;cv3.style.filter='saturate(1.22) contrast(1.05)';
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;cv3.style.filter='saturate(.82) contrast(1.14) sepia(.12) brightness(.96)';{const vg=document.createElement('div');vg.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 48%,rgba(10,6,4,.55) 100%)';document.body.appendChild(vg)}
 const scene=new THREE.Scene();const FOG=0x1c1a1a;scene.background=new THREE.Color(0x05070b);scene.fog=new THREE.Fog(FOG,40,110);
 const cam3=new THREE.PerspectiveCamera(32,1,.5,300);
-const hemi=new THREE.HemisphereLight(0xc4d2f0,0x6a5a48,.9);scene.add(hemi);
+const hemi=new THREE.HemisphereLight(0xaab4cc,0x4a3e32,.72);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffd49a,2.0);sun.castShadow=true;sun.shadow.mapSize.set(IS_TOUCH?1024:1536,IS_TOUCH?1024:1536);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:90});sun.shadow.bias=-.0012;sun.shadow.normalBias=.09;scene.add(sun,sun.target);
 let QL=IS_TOUCH?1:0,QT=0,QN=0,QA=performance.now();
 function setQ(l){QL=l;const base=Math.min(window.devicePixelRatio||1,IS_TOUCH?1.6:1.5);renderer.setPixelRatio([base,Math.min(base,1.1),.85,.7][l]);sun.castShadow=l<2;renderer.setSize(innerWidth,innerHeight,false)}
@@ -100,6 +100,17 @@ function buildChunk(L,cx,cy){
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
     const i=y*L.w+x,t=visT(L,x,y);const wall=(t===T.WALL||t===T.ROCK);if(wall&&L.edge&&L.edge[i]!==1)continue;
     const col=TC[t]||TC[0],j=.9+sn(x,y)*.14+hsh(x,y)*.06,h=topH(x,y);curT=t;mode=0;
+    if(t===T.WALL&&L.winfo&&L.winfo.has(i)){const wb=L.winfo.get(i).b;
+      if(wb&&wb.w>=3&&wb.h>=3){const fl=L.ht[i]*EL,ix=Math.min(wb.tx+wb.w-2,Math.max(wb.tx+1,x)),iy=Math.min(wb.ty+wb.h-2,Math.max(wb.ty+1,y));let ft=visT(L,ix,iy);if(ft===T.WALL||ft===0)ft=T.WOOD;
+        const fc=TC[ft]||TC[0];curT=ft;mode=0;quad([x,fl,y],[x,fl,y+1],[x+1,fl,y+1],[x+1,fl,y],fc,j);
+        const TH=.34,hi=fl+WALLH,lo=fl;curT=t;
+        const bx=[x,x+1],bz=[y,y+1];if(x===wb.tx)bx[1]=x+TH;if(x===wb.tx+wb.w-1)bx[0]=x+1-TH;if(y===wb.ty)bz[1]=y+TH;if(y===wb.ty+wb.h-1)bz[0]=y+1-TH;
+        const boxes=[];const ox=(x===wb.tx||x===wb.tx+wb.w-1),oz=(y===wb.ty||y===wb.ty+wb.h-1);
+        if(ox)boxes.push([bx[0],bx[1],y,y+1]);if(oz)boxes.push([x,x+1,bz[0],bz[1]]);
+        for(const[x0b,x1b,z0b,z1b]of boxes){mode=0;quad([x0b,hi,z0b],[x0b,hi,z1b],[x1b,hi,z1b],[x1b,hi,z0b],col,j);
+          mode=1;quad([x1b,hi,z0b],[x1b,hi,z1b],[x1b,lo,z1b],[x1b,lo,z0b],col,.7*j);quad([x0b,hi,z1b],[x0b,hi,z0b],[x0b,lo,z0b],[x0b,lo,z1b],col,.7*j);
+          mode=2;quad([x1b,hi,z1b],[x0b,hi,z1b],[x0b,lo,z1b],[x1b,lo,z1b],col,.62*j);quad([x0b,hi,z0b],[x1b,hi,z0b],[x1b,lo,z0b],[x0b,lo,z0b],col,.62*j)}
+        continue}}
     {const own=!(t===T.WALL||t===T.ROCK||t===0);const cc=(cx,cy)=>{if(!own)return col;let r=0,g=0,b=0,n=0;for(const[ox,oy]of[[-1,-1],[0,-1],[-1,0],[0,0]]){const X=cx+ox,Y=cy+oy;if(X<0||Y<0||X>=L.w||Y>=L.h)continue;const tt2=visT(L,X,Y);if(tt2===T.WALL||tt2===T.ROCK||tt2===0)continue;let c=TC[tt2]||TC[0];if(tt2===2||tt2===14||tt2===15){const zt=zoneAt(L,X,Y);if(zt)c=[c[0]*zt[0],c[1]*zt[1],c[2]*zt[2]]}r+=c[0];g+=c[1];b+=c[2];n++}return n?[r/n,g/n,b/n]:col};
     const vs=[[x,h,y],[x,h,y+1],[x+1,h,y+1],[x+1,h,y]],cs=[cc(x,y),cc(x,y+1),cc(x+1,y+1),cc(x+1,y)];for(const i of [0,1,2,0,2,3]){const v=vs[i],c=cs[i];P.push(v[0],v[1],v[2]);C.push(c[0]*j/255,c[1]*j/255,c[2]*j/255);TT.push(curT);PP.push(v[0],v[2])}}
     // caras laterales cuando el vecino es mas bajo
@@ -469,7 +480,7 @@ window.render=function(){
   else{{const PI2=PITCH+lowK*(15*Math.PI/180);cam3.position.set(cx,Math.sin(PI2)*dist,cy+Math.cos(PI2)*dist)}cam3.lookAt(cx,0,cy);cam3.far=dist*3;cam3.updateProjectionMatrix();cam3.updateMatrixWorld();
   scene.fog.near=dist*1.1;scene.fog.far=dist*2.6}
   {const q=44/(IS_TOUCH?1024:1536)*4,sx=Math.round(hero.x/TS/q)*q,sz=Math.round(hero.y/TS/q)*q;sun.position.set(sx-14,24,sz+18);sun.target.position.set(sx,0,sz)}sun.target.updateMatrixWorld();
-  const night=(typeof ENV!=='undefined'&&ENV.d)||0;hemi.intensity=1.0-.45*Math.min(1,night);sun.intensity=2.5-1.5*Math.min(1,night);
+  const night=(typeof ENV!=='undefined'&&ENV.d)||0;hemi.intensity=.8-.4*Math.min(1,night);sun.intensity=2.0-1.3*Math.min(1,night);
   if(!INT){syncGround(L,hero.x/TS,hero.y/TS);syncBuildings(L);syncProps(L);syncDoors(L)}
   NEAR=Math.max(15,Math.min(34,dist*1.05));FAR=NEAR+7;
   used.clear();frameN++;
