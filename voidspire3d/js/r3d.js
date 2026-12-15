@@ -239,5 +239,30 @@ window.drawPreview=function(){const cv=document.getElementById('pcv');if(!cv||!c
   const oc=renderer.getClearColor(new THREE.Color()),oa=renderer.getClearAlpha(),ot=renderer.toneMapping;renderer.setClearColor(0x000000,0);renderer.setRenderTarget(pvRT);renderer.clear();renderer.render(pvScene,pvCam);renderer.readRenderTargetPixels(pvRT,0,0,264,320,pvBuf);renderer.setRenderTarget(null);renderer.setClearColor(oc,oa);
   const id=new ImageData(264,320);for(let y=0;y<320;y++)id.data.set(pvBuf.subarray((319-y)*264*4,(320-y)*264*4),y*264*4);pvC.getContext('2d').putImageData(id,0,0);
   const x=cv.getContext('2d');x.clearRect(0,0,132,160);x.imageSmoothingEnabled=true;x.drawImage(pvC,0,0,132,160)};
+
+// ---------- pantalla de inicio y creador de personaje en 3D
+function mkStage(cv,w,h,fov){const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:!IS_TOUCH});r.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_TOUCH?1.5:2));r.setSize(w,h,false);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.3;
+  const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(fov,w/h,.1,200);return{r,sc,cm,mix:[]}}
+function stageModel(st,kind,tint,hgt,x,z,ry,slow){const g=G[kind]||G.elf,m=SU.clone(g.scene),k=hgt/g.userData.h;m.scale.setScalar(k);m.position.y=-g.userData.minY*k;m.rotation.y=-Math.PI/2;
+  m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.material=o.material.clone();if(tint)o.material.color.setRGB(tint[0],tint[1],tint[2])}});
+  const hd=new THREE.Group();hd.add(m);hd.position.set(x,0,z);hd.rotation.y=ry||0;st.sc.add(hd);const mx=new THREE.AnimationMixer(m),a=mx.clipAction(clip(g,['idle','standing_relax','walk']));if(slow)a.timeScale=slow;a.play();mx.update(Math.random()*2);st.mix.push(mx);return hd}
+try{const ic=document.getElementById('ic'),I=document.getElementById('intro');
+  if(ic&&I){const c3=document.createElement('canvas');c3.id='ic3';c3.style.cssText='position:absolute;inset:0;width:100%;height:100%';ic.after(c3);ic.style.display='none';
+    const st=mkStage(c3,innerWidth,innerHeight,38);st.sc.fog=new THREE.Fog(0x070a14,9,34);st.sc.add(new THREE.HemisphereLight(0x7f9bd0,0x1a1410,1.5));
+    const mn=new THREE.DirectionalLight(0xbfd2ff,2.6);mn.position.set(-4,8,6);st.sc.add(mn);const wl=new THREE.PointLight(0xff8a3a,60,16);wl.position.set(2,2.2,4);st.sc.add(wl);
+    const gr=new THREE.Mesh(new THREE.CircleGeometry(40,48),new THREE.MeshStandardMaterial({color:0x2a2c34,roughness:1}));gr.rotation.x=-Math.PI/2;st.sc.add(gr);
+    stageModel(st,'caballero',null,1.9,0,2,0);stageModel(st,'bruja',null,1.85,-2.3,1.4,.3);stageModel(st,'demonio',[1.2,.8,.7],2.1,2.4,1.2,-.3);stageModel(st,'elf',null,1.85,-4.4,.2,.5);stageModel(st,'skeleton',null,1.85,4.5,.4,-.5);stageModel(st,'dragon',null,5.5,0,-6,0,.25);
+    let t0=performance.now(),lastW=0;const loop=now=>{requestAnimationFrame(loop);if(I.style.display==='none')return;const dt=Math.min(.05,(now-t0)/1000);t0=now;
+      if(innerWidth!==lastW){lastW=innerWidth;st.r.setSize(innerWidth,innerHeight,false);st.cm.aspect=innerWidth/innerHeight;st.cm.updateProjectionMatrix()}
+      st.mix.forEach(m=>m.update(dt));const a=now/6000;st.cm.position.set(Math.sin(a)*1.6,1.5+Math.sin(a*.7)*.15,9.5);st.cm.lookAt(0,1.3,0);st.r.render(st.sc,st.cm)};requestAnimationFrame(loop)}
+}catch(e){console.warn('inicio3d',e)}
+try{const pv=document.getElementById('pvw');
+  if(pv){const c3=document.createElement('canvas');c3.id='pvw3';c3.width=pv.width;c3.height=pv.height;pv.parentNode.style.position='relative';pv.after(c3);pv.style.opacity='0';
+    const st=mkStage(c3,132,160,28);st.r.setPixelRatio(2);st.sc.add(new THREE.HemisphereLight(0xffffff,0x666677,2.2));const dl=new THREE.DirectionalLight(0xffffff,2.4);dl.position.set(2,4,5);st.sc.add(dl);
+    let cur='',hd=null,t0=performance.now();const loop=now=>{requestAnimationFrame(loop);if(!pv.offsetParent){c3.style.display='none';return}c3.style.cssText='position:absolute;pointer-events:none;filter:drop-shadow(0 8px 6px rgba(0,0,0,.6));left:'+pv.offsetLeft+'px;top:'+pv.offsetTop+'px;width:'+pv.offsetWidth+'px;height:'+pv.offsetHeight+'px';const dt=Math.min(.05,(now-t0)/1000);t0=now;
+      const b=document.querySelector('#chRace button.on'),id=b?b.dataset.v:'human';
+      if(id!==cur||!hd){cur=id;if(hd){st.sc.remove(hd);st.mix.length=0}const rm=raceModel(id);hd=stageModel(st,rm[0],rm[1],1.85*rm[2],0,0,0)}
+      st.mix.forEach(m=>m.update(dt));hd.rotation.y=now/2200;st.cm.position.set(0,1.05,5.2);st.cm.lookAt(0,.92,0);st.r.render(st.sc,st.cm)};requestAnimationFrame(loop)}
+}catch(e){console.warn('creador3d',e)}
 window.__r3d={spawn,G,mobKind,scene,cam3,renderer,pool,chunks,proj};
 console.log('VoidSpire 3D listo');
