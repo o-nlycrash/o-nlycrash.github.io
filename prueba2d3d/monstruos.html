@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Monstruos de prueba</title>
+<style>
+html,body{margin:0;height:100%;background:#1a1d22;overflow:hidden;font-family:system-ui,sans-serif}
+canvas{display:block}
+#bar{position:fixed;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 8px}
+#bar button{padding:10px 14px;border-radius:10px;border:1px solid #fff4;background:#000b;color:#fff;font:600 14px sans-serif}
+#tt{position:fixed;left:50%;top:10px;transform:translateX(-50%);color:#d8ccb0;font-size:12px;background:rgba(20,18,14,.6);padding:6px 9px;border-radius:6px}
+</style></head><body>
+<div id="tt">Monstruos: toca un botón para ver su animación</div>
+<div id="bar"></div>
+<script type="module">
+import * as THREE from './lib/three.module.js';
+import {GLTFLoader} from './lib/GLTFLoader.js';
+import {MeshoptDecoder} from './lib/meshopt_decoder.module.js';
+import * as SU from './lib/SkeletonUtils.js';
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x2a2d33);
+const cam=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,.1,100);
+const portrait=innerHeight>innerWidth;
+cam.position.set(0,portrait?9:6,portrait?13:9);cam.lookAt(0,1,0);
+scene.add(new THREE.HemisphereLight(0xcfd8ff,0x40362a,.9));
+const sun=new THREE.DirectionalLight(0xffe2b0,2.2);sun.position.set(-4,9,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9});scene.add(sun);
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x4a4538,roughness:1}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
+const loadG=u=>new Promise(r=>{const l=new GLTFLoader();l.setMeshoptDecoder(MeshoptDecoder);l.load(u,r)});
+const names=[['elf','Elfo'],['golem','Golem'],['oso','Oso'],['croc','Cocodrilo'],['bruja','Bruja'],['caballero','Caballero']];
+const items=[];
+let i=0;
+for(const[k,label]of names){
+  const g=await loadG('tripo/'+k+'.glb');
+  for(const c of g.animations)for(const t of c.tracks){if(t.name.endsWith('.position')){const nd=g.scene.getObjectByName(t.name.split('.')[0]),v=t.values,a=nd?nd.position.x:v[0],b=nd?nd.position.y:v[1],d=nd?nd.position.z:v[2];for(let j=0;j<v.length;j+=3){v[j]=a;v[j+1]=b;v[j+2]=d}}}
+  const m=SU.clone(g.scene);
+  const box=new THREE.Box3().setFromObject(m);const h=box.max.y-box.min.y;const s=1.9/h;m.scale.setScalar(s);
+  const hold=new THREE.Group();m.rotation.y=-Math.PI/2;hold.add(m);
+  hold.position.set((i-(names.length-1)/2)*2.3,0,0);hold.rotation.y=0.35;
+  m.traverse(o=>{if(o.isMesh){o.castShadow=true}});
+  scene.add(hold);
+  const mx=new THREE.AnimationMixer(m);
+  items.push({k,label,g,m,mx,hold,cur:null});i++;
+}
+function play(it,name,loop=true){
+  const c=it.g.animations.find(c=>c.name===name);if(!c)return;
+  const a=it.mx.clipAction(c);it.mx.stopAllAction();a.reset();a.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,1);a.clampWhenFinished=true;a.play();it.cur=a;
+}
+function nm(it,pref){return it.g.animations.map(c=>c.name).find(n=>n===pref)}
+const bar=document.getElementById('bar');
+for(const[txt,fn]of[['Caminar',it=>play(it,it.k==='elf'?'walk':'walk')],['Quieto',it=>play(it,it.k==='elf'?'standing_relax':'idle')],['Atacar',it=>play(it,it.k==='elf'?'pitch_baseball':it.k==='bruja'?'cast_a_spell':it.k==='caballero'?'pitch_baseball':'box_02',false)],['Daño',it=>play(it,'hurt',false)],['Morir',it=>play(it,'defeat_02',false)]]){
+  const b=document.createElement('button');b.textContent=txt;b.onclick=()=>items.forEach(fn);bar.appendChild(b)}
+items.forEach(it=>play(it,it.k==='elf'?'standing_relax':'idle'));
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+window.__I=items;window.__play=play;
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);items.forEach(it=>it.mx.update(dt));renderer.render(scene,cam)});
+</script></body></html>
