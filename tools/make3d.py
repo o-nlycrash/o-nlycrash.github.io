@@ -5,7 +5,7 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 s=open(R+'/voidspire/index.html').read()
 s=s.replace('<head>','<head>\n<base href="../voidspire/">',1)
 s=s.replace('<title>VoidSpire — RPG de mazmorras</title>','<title>VoidSpire 3D</title>',1)
-tag='<script type="module" src="../voidspire3d/js/r3d.js?v=20261215c"></script>\n'
+tag='<script type="module" src="../voidspire3d/js/r3d.js?v=20261215e"></script>\n'
 i=s.rindex('</body>')
 s=s[:i]+tag+s[i:]
 open(R+'/voidspire3d/index.html','w').write(s)
