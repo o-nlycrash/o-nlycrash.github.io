@@ -316,11 +316,11 @@ function buildHouse(h){if(LM.house)return buildHouseG(h);const m=new MB(),ci=h.c
  for(let a=0;a<w;a++){const cx=x0+a+.5;if(x0+a===h.door){m.quad([cx-.28,0,zf],[cx+.28,0,zf],[cx+.28,.95,zf],[cx-.28,.95,zf],dk,dk,dk,dk)}else{m.quad([cx-.22,.6,zf],[cx+.22,.6,zf],[cx+.22,1.15,zf],[cx-.22,1.15,zf],gl,gl,gl,gl)}}
  const ms=m.mesh();ms.userData.house=1;sc.add(ms);h.mesh=ms}
 /* ---- trozos de mapa ---- */
-const LM={},LDEF={oak:2.3,pine:2.8,snowpine:2.8,cactus:1.6,deadtree:1.9,boulder:1.1,icecrystal:1.2,house:1},LSINK={oak:.07,deadtree:.05,pine:.02,snowpine:.02};
-function loadModels(){const L=new THREE.GLTFLoader();L.setMeshoptDecoder(THREE.MeshoptDecoder);return Promise.all(Object.keys(LDEF).map(n=>new Promise(r=>L.load('models/lo/'+n+'.glb',g=>{try{g.scene.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g.scene),ctr=new THREE.Vector3();bb.getCenter(ctr);const h=bb.max.y-bb.min.y,k=LDEF[n]/h,parts=[];
- g.scene.traverse(o=>{if(o.isMesh){const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);geo.translate(-ctr.x,-bb.min.y-(LSINK[n]||0)*h,-ctr.z);geo.scale(k,k,k);parts.push({geo,mat:new THREE.MeshLambertMaterial({map:o.material.map,side:THREE.DoubleSide})})}});
- LM[n]={parts,w:(bb.max.x-bb.min.x)*k,d:(bb.max.z-bb.min.z)*k}}catch(e){console.error('glb',n,e)}r()},undefined,()=>r()))))}
-const OMAP={1:'oak',2:'oak',3:'oak',4:'pine',5:'snowpine',6:'snowpine',8:'boulder',9:'icecrystal',10:'cactus',11:'deadtree',12:'boulder'},OSC={8:.5,12:1,9:.9,10:1,11:1};
+const LM={},LDEF={oak:2.3,pine:2.8,snowpine:2.8,cactus:1.6,deadtree:1.9,boulder:1.1,icecrystal:1.2,house:1,bush:.85,icecliff:1,rockwall:1},LSINK={oak:.07,deadtree:.05,pine:.02,snowpine:.02};
+function loadModels(){const L=new THREE.GLTFLoader();L.setMeshoptDecoder(THREE.MeshoptDecoder);return Promise.all(Object.keys(LDEF).map(n=>new Promise(r=>L.load('models/lo/'+n+'.glb',g=>{try{g.scene.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g.scene),ctr=new THREE.Vector3();bb.getCenter(ctr);const h=bb.max.y-bb.min.y,k=LDEF[n]/h,parts=[],WL=n==='icecliff'||n==='rockwall',kx=WL?1.2/(bb.max.x-bb.min.x):k,kz=WL?1.2/(bb.max.z-bb.min.z):k,ky=WL?1.0/h:k;
+ g.scene.traverse(o=>{if(o.isMesh){const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);geo.translate(-ctr.x,-bb.min.y-(LSINK[n]||0)*h,-ctr.z);geo.scale(kx,ky,kz);parts.push({geo,mat:new THREE.MeshLambertMaterial({map:o.material.map,side:THREE.DoubleSide})})}});
+ LM[n]={parts,w:(bb.max.x-bb.min.x)*kx,d:(bb.max.z-bb.min.z)*kz}}catch(e){console.error('glb',n,e)}r()},undefined,()=>r()))))}
+const OMAP={7:'bush',1:'oak',2:'oak',3:'oak',4:'pine',5:'snowpine',6:'snowpine',8:'boulder',9:'icecrystal',10:'cactus',11:'deadtree',12:'boulder'},OSC={8:.5,12:1,9:.9,10:1,11:1};
 const SHG=new THREE.CircleGeometry(1,14).rotateX(-Math.PI/2),SHM_=new THREE.MeshBasicMaterial({color:0x10140a,transparent:true,opacity:.2,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 const _d=new THREE.Object3D(),OUT=/o=1/.test(location.search);
 const OM=new THREE.MeshBasicMaterial({color:0x14110f,side:THREE.BackSide});OM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normalize(normal)*0.03;')};
@@ -425,7 +425,7 @@ function composeChunk(c,fr,full){const x=c.x;if(full)for(const[u,v,i,j]of c.base
 function getChunk(cx,cy,t){const k=cx+':'+cy;let c=CHM.get(k);if(c){c.t=t;return c}if(bud3<=0)return null;bud3--;
  const cn=document.createElement('canvas');cn.width=cn.height=CHS;const x=cn.getContext('2d'),anim=[],base=[],crisp=[],fr=Math.floor(t*2)%8,mb=new MB(),inst={};SHI=[];
  for(let j=0;j<CHN;j++)for(let i=0;i<CHN;i++){const u=cx*CHN+i,v=cy*CHN+j,tt=tinfo(u,v),g=gnd(tt);base.push([u,v,i,j]);if(ANIM(g))anim.push([u,v,i,j]);if(CRISP(g))crisp.push([u,v,i,j]);
-  if(isW(tt))wallTile(mb,u,v,tt);else{const o=ob[u+v*NT];if(o&&!placeModel(inst,o,u,v))objAt(mb,o,u,v)}}
+  if(isW(tt)){const wn=(tt===19||tt===21)?'icecliff':'rockwall';if(LM[wn]){_d.position.set(u+.5,0,v+.5);_d.rotation.set(0,Math.floor(hash(u,v,9)*4)*1.5708,0);const sc_=.98+hash(u,v,10)*.1;_d.scale.set(sc_,.9+hash(u,v,11)*.25,sc_);_d.updateMatrix();(inst[wn]=inst[wn]||[]).push(_d.matrix.clone())}else wallTile(mb,u,v,tt)}else{const o=ob[u+v*NT];if(o&&!placeModel(inst,o,u,v))objAt(mb,o,u,v)}}
  const sm=smoothChunk(cx,cy);
  const tx=new THREE.CanvasTexture(cn);tx.colorSpace=THREE.SRGBColorSpace;tx.magFilter=THREE.LinearFilter;tx.minFilter=THREE.LinearFilter;tx.generateMipmaps=false;tx.anisotropy=4;
  const gg=new THREE.PlaneGeometry(CHN,CHN,CHN*2,CHN*2);gg.rotateX(-Math.PI/2);gg.translate(cx*CHN+CHN/2,0,cy*CHN+CHN/2);{const P=gg.attributes.position,N=new Float32Array(P.count*3),e=.3;for(let i=0;i<P.count;i++){const X=P.getX(i),Z=P.getZ(i);P.setY(i,hgt(X,Z));const dx=hgt(X+e,Z)-hgt(X-e,Z),dz=hgt(X,Z+e)-hgt(X,Z-e),l=Math.hypot(dx,2*e,dz);N[i*3]=-dx/l;N[i*3+1]=2*e/l;N[i*3+2]=-dz/l}gg.setAttribute('normal',new THREE.BufferAttribute(N,3));gg.computeBoundingSphere()}
