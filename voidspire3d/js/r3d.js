@@ -12,13 +12,13 @@ const M=u=>new URL('../models/'+u,import.meta.url).href;
 // ---------- renderer y escena
 const cv3=document.createElement('canvas');cv3.id='c3';cv3.style.cssText='position:fixed;inset:0;display:block;touch-action:none;z-index:0';
 const c2=document.getElementById('c');c2.style.zIndex='1';c2.style.background='transparent';c2.style.pointerEvents=c2.style.pointerEvents;document.body.insertBefore(cv3,c2);
-const renderer=new THREE.WebGLRenderer({canvas:cv3,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const renderer=new THREE.WebGLRenderer({canvas:cv3,antialias:!IS_TOUCH,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_TOUCH?1.25:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 const scene=new THREE.Scene();const FOG=0x1a1e26;scene.background=new THREE.Color(0x05070b);scene.fog=new THREE.Fog(FOG,40,110);
 const cam3=new THREE.PerspectiveCamera(32,1,.5,300);
 const hemi=new THREE.HemisphereLight(0xb8c4e0,0x3a3228,.85);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffe2b0,2.1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:90});sun.shadow.bias=-.0006;scene.add(sun,sun.target);
+const sun=new THREE.DirectionalLight(0xffe2b0,2.1);sun.castShadow=true;sun.shadow.mapSize.set(IS_TOUCH?1024:1536,IS_TOUCH?1024:1536);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:90});sun.shadow.bias=-.0006;scene.add(sun,sun.target);
 function resize(){renderer.setSize(innerWidth,innerHeight,false);cv3.style.width=innerWidth+'px';cv3.style.height=innerHeight+'px';cam3.aspect=innerWidth/innerHeight;cam3.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
@@ -44,7 +44,7 @@ function buildChunk(L,cx,cy){
       else if(dz===1)quad([x+1,h,y+1],[x,h,y+1],[x,lo,y+1],[x+1,lo,y+1],col,k*j);
       else quad([x,h,y],[x+1,h,y],[x+1,lo,y],[x,lo,y],col,k*j)}}
   if(!P.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();
-  const m=new THREE.Mesh(g,groundMat);m.receiveShadow=true;m.castShadow=true;return m}
+  const m=new THREE.Mesh(g,groundMat);m.receiveShadow=true;m.castShadow=false;return m}
 function syncGround(L,cxT,cyT){
   if(curLv!==L){for(const m of chunks.values()){if(m){gGroup.remove(m);m.geometry.dispose()}}chunks.clear();curLv=L;bGroup.clear();bMeshes.clear();for(const e of pool.values())scene.remove(e.g);pool.clear()}
   const R=3,ccx=Math.floor(cxT/CH),ccy=Math.floor(cyT/CH),want=new Set();
@@ -55,7 +55,7 @@ function syncGround(L,cxT,cyT){
 const bGroup=new THREE.Group();scene.add(bGroup);const bMeshes=new Map();
 const wallMat=new THREE.MeshStandardMaterial({color:0xb09a7a,roughness:.95}),roofMat=new THREE.MeshStandardMaterial({color:0x6a4a40,roughness:.8});
 function syncBuildings(L,cxT,cyT){
-  for(const b of L.buildings){if(bMeshes.has(b))continue;const w=b.w-.3,d=b.h-.3,wh=3+((b.h>3)?.8:0);const g=new THREE.Group();
+  for(const b of L.buildings){const near=Math.hypot(b.tx+b.w/2-hero.x/TS,b.ty+b.h/2-hero.y/TS)<26;if(bMeshes.has(b)){bMeshes.get(b).visible=near;continue}if(!near)continue;const w=b.w-.3,d=b.h-.3,wh=3+((b.h>3)?.8:0);const g=new THREE.Group();
     const col=new THREE.Color().setRGB(.55+hsh(b.tx,b.ty)*.2,.47+hsh(b.ty,b.tx)*.12,.36);const wm=wallMat.clone();wm.color=col;
     const box=new THREE.Mesh(new THREE.BoxGeometry(w,wh,d),wm);box.position.y=wh/2;box.castShadow=box.receiveShadow=true;g.add(box);
     const rc=new THREE.Color().setRGB(.34+hsh(b.tx+3,b.ty)*.12,.22,.2);const rm=roofMat.clone();rm.color=rc;
@@ -77,8 +77,9 @@ function spawn(kind,tint,hgt){const g=G[kind]||G.elf;const m=SU.clone(g.scene);c
   const idle=mx.clipAction(clip(g,['idle','standing_relax'])),walk=mx.clipAction(clip(g,['walk','run']));idle.play();
   return{g:hd,mx,idle,walk,mode:'idle',m,yaw:0}}
 function setMode(e,md){if(e.mode===md)return;const a=md==='walk'?e.walk:e.idle,b=md==='walk'?e.idle:e.walk;a.reset().play();b.crossFadeTo(a,.2,false);e.mode=md}
-function ent(key,kind,tint,hgt){used.add(key);let e=pool.get(key);if(!e){e=spawn(kind,tint,hgt);pool.set(key,e)}return e}
-function place(e,x,y,moving,yaw,dt){const h=heightAt(LV,x,y)*EL;e.g.position.set(x/TS,h,y/TS);let d=yaw-e.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));e.yaw+=d*Math.min(1,dt*12);e.g.rotation.y=e.yaw;setMode(e,moving?'walk':'idle');e.mx.update(dt)}
+const NEAR=15,FAR=22;let frameN=0;
+function ent(key,kind,tint,hgt,x,y){const d=Math.hypot(x-hero.x,y-hero.y)/TS;let e=pool.get(key);if(!e){if(d>NEAR)return null;e=spawn(kind,tint,hgt);pool.set(key,e)}else if(d>FAR){return null}used.add(key);e.d=d;return e}
+function place(e,x,y,moving,yaw,dt){const h=heightAt(LV,x,y)*EL;e.g.position.set(x/TS,h,y/TS);let d=yaw-e.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));e.yaw+=d*Math.min(1,dt*12);e.g.rotation.y=e.yaw;setMode(e,moving?'walk':'idle');const ed=e.d||0;if(ed<7||(frameN+e.g.id)%2===0)e.mx.update(ed<7?dt:dt*2)}
 function mobKind(b){const m=MOBS[b.mob];if(!m)return['elf',null,1.4];const n=(m.n||'').toLowerCase(),sc=(m.sc||1);
   const hgt=Math.max(.9,Math.min(3.4,1.8*sc*1.05));
   if(/gólem|golem/.test(n))return['golem',null,Math.max(2.4,hgt*1.3)];if(/oso\b|osezno|yeti/.test(n))return['oso',null,hgt*1.1];if(/cocodril|lagart|reptil/.test(n))return['croc',null,hgt];
@@ -102,14 +103,14 @@ window.render=function(){
   sun.position.set(hero.x/TS-14,24,hero.y/TS+18);sun.target.position.set(hero.x/TS,0,hero.y/TS);sun.target.updateMatrixWorld();
   const night=(typeof ENV!=='undefined'&&ENV.d)||0;hemi.intensity=.85-.35*Math.min(1,night);sun.intensity=2.1-1.2*Math.min(1,night);
   syncGround(L,hero.x/TS,hero.y/TS);syncBuildings(L);
-  used.clear();
+  used.clear();frameN++;
   // heroe
-  {const e=ent('hero','elf',null,1.85);const fa=faceAngle();place(e,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt)}
+  {const e=ent('hero','elf',null,1.85,hero.x,hero.y);const fa=faceAngle();place(e,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt)}
   // monstruos
-  foes().forEach(b=>{if(b.rp)return;const[k,t,h]=mobKind(b);const e=ent(b,k,t,h);const dx=hero.x-b.x,dy=hero.y-b.y;const mv=b.mv||b.moving||(b.vx||b.vy)&&Math.hypot(b.vx||0,b.vy||0)>4;place(e,b.x,b.y,!!mv,Math.atan2(dx,dy),dt)});
+  foes().forEach(b=>{if(b.rp)return;const[k,t,h]=mobKind(b);const e=ent(b,k,t,h,b.x,b.y);if(!e)return;const dx=hero.x-b.x,dy=hero.y-b.y;const mv=b.mv||b.moving||(b.vx||b.vy)&&Math.hypot(b.vx||0,b.vy||0)>4;place(e,b.x,b.y,!!mv,Math.atan2(dx,dy),dt)});
   // npcs
-  L.npcs.forEach(n=>{if(n.amb||(n.inside&&!n.inside.noroof))return;const t=[.55+hsh(n.x|0,1)*.45,.55+hsh(n.y|0,2)*.45,.55+hsh(n.x|0,n.y|0)*.45];const e=ent(n,'elf',t,1.7*(n.sc||1));place(e,n.x,n.y,false,Math.atan2(hero.x-n.x,hero.y-n.y)*.0+e.yaw,dt)});
-  for(const[k,e]of pool){if(!used.has(k)){scene.remove(e.g);pool.delete(k)}}
+  L.npcs.forEach(n=>{if(n.amb||(n.inside&&!n.inside.noroof))return;const t=[.55+hsh(n.x|0,1)*.45,.55+hsh(n.y|0,2)*.45,.55+hsh(n.x|0,n.y|0)*.45];const e=ent(n,'elf',t,1.7*(n.sc||1),n.x,n.y);if(!e)return;place(e,n.x,n.y,false,Math.atan2(hero.x-n.x,hero.y-n.y)*.0+e.yaw,dt)});
+  for(const[k,e]of pool){if(!used.has(k)){scene.remove(e.g);e.m.traverse(o=>{if(o.isMesh&&o.material)o.material.dispose()});pool.delete(k)}}
   renderer.render(scene,cam3);
   overlay(L,z);
 };
