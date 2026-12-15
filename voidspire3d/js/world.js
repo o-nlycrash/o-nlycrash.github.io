@@ -136,7 +136,7 @@ const CAP={cx:285,cy:290,hw:33,hh:27,rr:7,
  plaza:[285,289,3],market:[303,309,3],
  stalls:[[293,304,5,4],[309,304,5,4],[293,313,5,4],[309,313,5,4]]};
 const CAP_NPCS={pantano:['Ondina · Alquimista','Marek · Herrero','Bruno · Taberna'],bosque:['Silvana · Alquimista','Torvin · Herrero','Aldara · Taberna'],montana:['Gimra · Alquimista','Bofur · Herrero','Dorin · Taberna'],escarcha:['Yara · Alquimista','Skald · Herrero','Helga · Taberna'],ankra:['Nefertari · Alquimista','Khnum · Herrero','Mentu · Taberna'],khet:['Sabah · Alquimista','Idris · Herrero','Layla · Taberna'],darashia:['Zahra · Alquimista','Tariq · Herrero','Karim · Taberna'],palma:['Kaia · Alquimista','Makoa · Herrero','Noa · Taberna'],brisa:['Perla · Alquimista','Ciro · Herrero','Coral Mar · Taberna']};
-const MS=1.41;const SPREAD=1,CAP_SC=1; /* la capital se achica solo a lo alto: la fila de edificios grandes ya está pegada */const CITY_SC=1; /* ciudades secundarias: 75% del tamaño de la capital */
+const GROW={banco:[4,3],alquimia:[3,3],herreria:[3,3],taberna:[4,3]};const MS=1.41;const SPREAD=1.3,CAP_SC=1.3; /* la capital se achica solo a lo alto: la fila de edificios grandes ya está pegada */const CITY_SC=1.3; /* ciudades secundarias: 75% del tamaño de la capital */
 const CITY_DEFS=[
  {id:'ciudad',name:'Ciudad de OnlyCrash',cx:285,cy:290,mx:0,capital:1,pre:'p',base:'GRASS',clear:6,bank:'Tesorero Aldric',temple:{n:'Padre Elián · Templo',k:'human_m'},realtor:'Brisa · Inmobiliaria',mul:1,seed:777},
  {id:'pantano',theme:'swamp',name:'Puerto Cieno',cx:368,cy:372,mx:1,pre:'q',base:'GRASS',clear:0,bank:'Tesorera Mara',temple:{n:'Sacerdotisa Nerea · Templo',k:'elf_f'},realtor:'Cora · Inmobiliaria',mul:.9,seed:913},
@@ -156,6 +156,8 @@ function cityGeom(d){const mx=d.mx?-1:1,sx=SPREAD,sy=d.capital?CAP_SC:CITY_SC*(1
   if(!d.capital){const J=mulberry(d.seed+1),j=n=>Math.round((J()-.5)*2*n);G.roads.forEach(r=>{for(let k=1;k<r.length-1;k++){r[k][0]+=j(3);r[k][1]+=j(3)}});if(J()<.5){const a=G.named.banco,b=G.named.taberna,t=[a[0],a[1]];a[0]=b[0];a[1]=b[1];b[0]=t[0];b[1]=t[1]}if(J()<.5){const a=G.named.alquimia,b=G.named.herreria,t0=a[0],t1=a[1],h=a[3];a[0]=b[0];a[1]=b[1]+b[3]-a[3];b[0]=t0;b[1]=t1+h-b[3]}G.plaza[0]+=j(4);G.plaza[1]+=j(2);G.market[0]+=j(5);G.market[1]+=j(2);Object.keys(G.named).forEach(k=>{if(k==='palacio')return;const q=G.named[k];q[0]+=j(1);q[1]+=j(1)})}
   if(!d.capital){const p=G.named.palacio;G.named.palacio=[p[0]+Math.floor((p[2]-14)/2),p[1]+2,14,10]}
   if(!d.capital){const p=G.named.palacio;Object.keys(G.named).forEach(k=>{if(k==='palacio')return;const q=G.named[k];if(p[0]<q[0]+q[2]&&q[0]<p[0]+p[2]&&p[1]<q[1]+q[3]&&q[1]<p[1]+p[3]){if(p[0]>=q[0])p[0]=q[0]+q[2]+1;else p[0]=q[0]-p[2]-1}})}
+  Object.keys(GROW).forEach(k=>{const q=G.named[k],g=GROW[k];if(q)G.named[k]=[q[0]-(g[0]>>1),q[1]-g[1],q[2]+g[0],q[3]+g[1]]});
+  {const ks=Object.keys(G.named).filter(k=>k!=='palacio');for(let it=0;it<4;it++)for(const k of ks)for(const m of ks){if(k>=m)continue;const A=G.named[k],B=G.named[m];if(A[0]<B[0]+B[2]+1&&B[0]<A[0]+A[2]+1&&A[1]<B[1]+B[3]+1&&B[1]<A[1]+A[3]+1){const ov=Math.min(A[0]+A[2],B[0]+B[2])-Math.max(A[0],B[0])+1;if(A[0]+A[2]/2<B[0]+B[2]/2)B[0]+=ov;else B[0]-=ov}}}
   const hw=Math.round(CAP.hw*sc),hh=Math.round(CAP.hh*sy),rd=Math.round(CAP.rr*sc);
   G.wall={town:d.id,n:d.name,avenues:[],x0:d.cx-hw,y0:d.cy-hh,x1:d.cx+hw,y1:d.cy+hh,r:[rd,rd,rd,rd],gates:[['w',d.cy-1,d.cy+1],['e',d.cy-1,d.cy+1],['s',d.cx-1,d.cx+1]],base:d.base};
   return G}
@@ -373,7 +375,7 @@ const EXTRA={
   casa_d:[{t:'painting',ix:1,iy:0,w:50,col:'#b05a8a'},{t:'clock',ix:2,iy:0,w:30}],
   torre:[{t:'pelt',ix:3,iy:3,w:80,d:46,col:'#5a5a64'},{t:'painting',ix:3,iy:0,w:46,col:'#4a5a7a'}]};
 function furnish(L,b,props){
-  props=(props||[]).concat(EXTRA[b.id]||[],[{t:'mat',ix:b.door-1+(b.door2?.5:0),iy:b.h-3,w:b.door2?120:60,d:26,col:'#8a3a3a'}]);
+  props=(props||[]).concat((EXTRA[b.id]||[]).map(p=>b.gf?Object.assign({},p,{ix:p.ix*b.gf[0],iy:p.iy*b.gf[1]}):p),[{t:'mat',ix:b.door-1+(b.door2?.5:0),iy:b.h-3,w:b.door2?120:60,d:26,col:'#8a3a3a'}]);
   props.forEach(p=>{const x=(b.tx+1+p.ix+.5)*TS,y=(b.ty+1+p.iy+1)*TS-8;
     L.add({k:'prop',t:p.t,x,y,w:p.w||60,d:p.d||34,hw:(p.w||60)+30,up:p.up||(p.t==='chandelier'?190:120),dn:20,col:p.col,mugs:p.mugs,h:b.ht,nb:p.nb||(p.t==='chandelier'||p.t==='herbs'||p.t==='shield'||p.t==='map'||p.t==='rugdeco'||p.t==='mat'||p.t==='pelt'||p.t==='painting'||p.t==='clock'||p.t==='curtain')?1:undefined});
     const lp=LIGHTP[p.t];if(lp)L.light(x,y-(p.t==='chandelier'?120:50),lp[0],lp[1],lp[2],1)});
@@ -522,7 +524,7 @@ function genCity(){
   Z('Tierras Salvajes',0,0,104,76,'open','Nv 1+','⚔');
   // ---- edificios de la ciudad (por piezas, por piezas) ----
   const place=(key,tx,ty,w,h,door,extra)=>{const st=HOUSE_STYLES[key];const b=buildHouse(L,tx,ty,w,h,Object.assign({id:key,n:st.n,roof:st.roof,roof2:st.roof2,wall:st.wall,floor:st.floor,chim:st.chim,door,fac:st.fac,rugs:st.rugs},extra||{}));
-    furnish(L,b,extra&&extra.rent?[]:st.props);if(st.npc){const n=st.npc;L.npcs.push({lvl:'sur',k:n.k,n:n.n,set:n.set,sc:n.sc,x:(tx+1+n.ix)*TS,y:(ty+1+n.iy)*TS,home:[(tx+1+n.ix)*TS,(ty+1+n.iy)*TS],inside:b});}return b};
+    b.gf=gf;furnish(L,b,extra&&extra.rent?[]:st.props);if(st.npc){const n=st.npc;L.npcs.push({lvl:'sur',k:n.k,n:n.n,set:n.set,sc:n.sc,x:(tx+1+n.ix)*TS,y:(ty+1+n.iy)*TS,home:[(tx+1+n.ix)*TS,(ty+1+n.iy)*TS],inside:b});}return b};
   place('alquimia',22,9,9,7,3);place('banco',31,7,9,9,4,{door2:1});place('herreria',44,8,9,8,3);place('taberna',53,7,9,9,2);
   place('casa_a',23,22,6,5,2,{id:'casa',rent:'ha'});place('casa_b',31,22,7,6,3,{id:'casa',rent:'hb'});place('casa_c',48,22,6,6,2,{id:'casa',rent:'hc'});place('casa_d',55,22,7,5,3,{id:'casa',rent:'hd'});
   // guardias y vecinos
@@ -634,7 +636,11 @@ function cityLook(town,key,seed){const c=CITY_LOOK[town];if(!c)return null;
   if(key==='casa'){const q=c.casas[seed%c.casas.length];return {s:q[0],wall:q[1],roof:q[2],shut:q[3],r:hexRGB(q[2]),r2:hexRGB(q[2]).map(v=>Math.max(0,v-34))}}
   if(key==='templo'||key==='sala'){const base=key==='templo'?c.alquimia[4].map(v=>Math.min(255,v+75)):c.taberna[4].map(v=>Math.max(0,v-26)),hx='#'+base.map(v=>v.toString(16).padStart(2,'0')).join('');return {s:'B',wall:hx,roof:hx,shut:'#e0c060',r:base,r2:base.map(v=>Math.max(0,v-34))}}
   const q=c[key];if(!q)return null;return {s:q[0],wall:q[1],roof:q[2],shut:q[3],r:q[4],r2:q[4].map(v=>Math.max(0,v-34))}}
-function placeB(L,key,tx,ty,w,h,door,extra){let st=HOUSE_STYLES[key];const TH=extra&&extra.theme&&THEMES[extra.theme];
+function placeB(L,key,tx,ty,w,h,door,extra){let st=HOUSE_STYLES[key],gf=null;
+  {const gr=GROW[key];if(gr&&!(extra&&extra.rent)){const fx=(w+gr[0]-2)/(w-2),fy=(h+gr[1]-2)/(h-2),sh=gr[0]>>1,m=p=>Object.assign({},p,{ix:p.ix*fx,iy:p.iy*fy});
+    st=Object.assign({},st,{props:(st.props||[]).map(m),rugs:(st.rugs||[]).map(r=>[Math.round(r[0]*fx),Math.round(r[1]*fy),Math.round(r[2]*fx),Math.round(r[3]*fy)]),npc:st.npc&&Object.assign({},st.npc,{ix:st.npc.ix*fx,iy:st.npc.iy*fy})});
+    gf=[fx,fy];tx-=sh;ty-=gr[1];w+=gr[0];h+=gr[1];door+=sh}}
+const TH=extra&&extra.theme&&THEMES[extra.theme];
   if(TH)st=Object.assign({},st,{roof:TH.roof,roof2:TH.roof2,chim:TH.chim===undefined?st.chim:TH.chim,fac:st.fac&&Object.assign({},st.fac,{pal:Object.assign({},st.fac.pal,TH.pal)})});
   const LK=extra&&extra.town?cityLook(extra.town,key.indexOf('casa')===0?'casa':key,(tx*7+ty*3)):null;
   if(LK)st=Object.assign({},st,{lc:LK.r,roof:LK.r,roof2:LK.r2,fac:Object.assign({},st.fac,{s:LK.s,pal:Object.assign({},st.fac&&st.fac.pal,{wall:LK.wall,roof:LK.roof,shut:LK.shut})})});
@@ -995,10 +1001,10 @@ function buildCity(L,d){
   const G=GEOM[d.id],w=G.wall,N=G.named,CAPITAL=!!d.capital,Mg=d.clear,pz=G.plaza,mk=G.market;
   for(let y=w.y0-Mg;y<=w.y1+Mg;y++)for(let x=w.x0-Mg;x<=w.x1+Mg;x++)if(L.get(x,y)===T.WATER&&(Mg>0||capInside(G,x,y,0)))L.set(x,y,T.GRASS);
   buildLots(L,d.id,d.theme);buildSalas(L,d.id);buildTemplos(L,d.id);
-  placeB(L,'banco',N.banco[0],N.banco[1],9,9,4,{theme:d.theme,town:d.id,door2:1,npcName:d.bank});
-  placeB(L,'alquimia',N.alquimia[0],N.alquimia[1],9,7,3,{theme:d.theme,town:d.id,npcName:CAP_NPCS[d.id]&&CAP_NPCS[d.id][0]});
-  placeB(L,'herreria',N.herreria[0],N.herreria[1],9,8,3,{theme:d.theme,town:d.id,npcName:CAP_NPCS[d.id]&&CAP_NPCS[d.id][1]});
-  placeB(L,'taberna',N.taberna[0],N.taberna[1],9,9,2,{theme:d.theme,town:d.id,npcName:CAP_NPCS[d.id]&&CAP_NPCS[d.id][2]});
+  placeB(L,'banco',N.banco[0]+(GROW.banco[0]>>1),N.banco[1]+GROW.banco[1],9,9,4,{theme:d.theme,town:d.id,door2:1,npcName:d.bank});
+  placeB(L,'alquimia',N.alquimia[0]+(GROW.alquimia[0]>>1),N.alquimia[1]+GROW.alquimia[1],9,7,3,{theme:d.theme,town:d.id,npcName:CAP_NPCS[d.id]&&CAP_NPCS[d.id][0]});
+  placeB(L,'herreria',N.herreria[0]+(GROW.herreria[0]>>1),N.herreria[1]+GROW.herreria[1],9,8,3,{theme:d.theme,town:d.id,npcName:CAP_NPCS[d.id]&&CAP_NPCS[d.id][1]});
+  placeB(L,'taberna',N.taberna[0]+(GROW.taberna[0]>>1),N.taberna[1]+GROW.taberna[1],9,9,2,{theme:d.theme,town:d.id,npcName:CAP_NPCS[d.id]&&CAP_NPCS[d.id][2]});
   /* palacio (capital) o ayuntamiento */
   {const P=N.palacio;
    if(CAPITAL){const b=buildHouse(L,P[0],P[1],P[2],P[3],{id:'palacio',n:'Palacio Real',roof:[190,150,60],roof2:[150,110,40],wall:[226,218,200],floor:T.BRICK,door:11,door2:1,chim:1,fac:{s:'B',pal:{wall:'#e2dac8',roof:'#b89a3c'}},rugs:[[10,0,2,10]]});
