@@ -73,7 +73,7 @@ function syncBuildings(L,cxT,cyT){
 const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
 const load=n=>new Promise((res,rej)=>loader.load(M(n+'.glb'),res,undefined,rej));
 const G={};
-for(const n of['elf','golem','oso','croc','bruja','caballero','wolf','orc','skeleton','arana','insecto','serpiente','ent']){try{const g=await load(n);
+for(const n of['elf','golem','oso','croc','bruja','caballero','wolf','orc','skeleton','arana','insecto','serpiente','ent','demonio','murcielago','cangrejo']){try{const g=await load(n);
   for(const c of g.animations)for(const t of c.tracks){if(t.name.endsWith('.position')){const nd=g.scene.getObjectByName(t.name.split('.')[0]),v=t.values,a=nd?nd.position.x:v[0],b=nd?nd.position.y:v[1],d=nd?nd.position.z:v[2];for(let j=0;j<v.length;j+=3){v[j]=a;v[j+1]=b;v[j+2]=d}}}
   const bx=new THREE.Box3().setFromObject(g.scene);g.userData.h=bx.max.y-bx.min.y;g.userData.minY=bx.min.y;G[n]=g}catch(e){console.error('modelo',n,e)}}
 const BG={};
@@ -81,25 +81,28 @@ for(const n of['tree','templo','taberna','herreria','alquimia','banco','torre','
 const BMAP={templo:'templo',taberna:'taberna',herreria:'herreria',alquimia:'alquimia',banco:'banco',torre:'torre',palacio:'palacio',ayuntamiento:'ayuntamiento',casa:'house',puesto:'puesto',sala:'sala'};
 const pool=new Map();const used=new Set();
 function freeEnt(e){e.m.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose();if(o.isMesh&&o.material)o.material.dispose()})}
-function clip(g,names){for(const n of names){const c=g.animations.find(c=>c.name===n);if(c)return c}return g.animations[0]}
+function clip(g,names){for(const n of names){const c=g.animations.find(c=>c.name===n);if(c)return c}return g.animations[0]||new THREE.AnimationClip('vacio',1,[])}
 function spawn(kind,tint,hgt){const g=G[kind]||G.elf;const m=SU.clone(g.scene);const k=hgt/g.userData.h;m.scale.setScalar(k);m.position.y=-g.userData.minY*k;m.rotation.y=-Math.PI/2;
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;o.material=o.material.clone();if(tint)o.material.color.setRGB(tint[0],tint[1],tint[2])}});
   const hd=new THREE.Group();hd.add(m);scene.add(hd);const mx=new THREE.AnimationMixer(m);
   const idle=mx.clipAction(clip(g,['idle','standing_relax'])),walk=mx.clipAction(clip(g,['walk','run','preset:quadruped:walk']));if(idle.getClip()===walk.getClip())idle.timeScale=.0001;idle.play();
   const mk=(ns,ts)=>{const c=g.animations.find(c=>ns.includes(c.name));if(!c)return null;const a=mx.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=false;a.timeScale=ts;return a};
-  return{g:hd,mx,idle,walk,mode:'idle',m,yaw:0,slash:mk(['slash','box_02'],2.4),cast:mk(['cast_a_spell','box_02'],2.0),hit:mk(['box_02','slash'],2.0),act:0}}
+  return{g:hd,mx,idle,walk,mode:'idle',m,yaw:0,slash:mk(['slash','box_02'],2.4),cast:mk(['cast_a_spell','box_02'],2.0),hit:mk(['box_02','slash'],2.0),act:0,fly:kind==='murcielago'}}
 function playAct(e,a){if(!a)return;a.reset().fadeIn(.06).play();e.act=Math.min(.75,a.getClip().duration/a.timeScale);a.setEffectiveTimeScale(Math.max(a.timeScale,a.getClip().duration/.75));e.mode='act'}
 function setMode(e,md){if(e.act>0){return}if(e.mode===md)return;const a=md==='walk'?e.walk:e.idle,b=md==='walk'?e.idle:e.walk;a.reset().play();b.crossFadeTo(a,.2,false);e.mode=md}
 let NEAR=15,FAR=22;let frameN=0;
 function ent(key,kind,tint,hgt,x,y){const d=Math.hypot(x-hero.x,y-hero.y)/TS;let e=pool.get(key);if(!e){if(d>NEAR)return null;e=spawn(kind,tint,hgt);pool.set(key,e)}else if(d>FAR){return null}used.add(key);e.d=d;return e}
-function place(e,x,y,moving,yaw,dt){const h=heightAt(LV,x,y)*EL;e.g.position.set(x/TS,h,y/TS);let d=yaw-e.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));e.yaw+=d*Math.min(1,dt*12);e.g.rotation.y=e.yaw;if(e.act>0){e.act-=dt;if(e.act<=0){e.act=0;e.mode='';}}setMode(e,moving?'walk':'idle');const ed=e.d||0;if(ed<7||(frameN+e.g.id)%2===0)e.mx.update(ed<7?dt:dt*2)}
+function place(e,x,y,moving,yaw,dt){const h=heightAt(LV,x,y)*EL;e.g.position.set(x/TS,h+(e.fly?1.1+Math.sin(T0*6+e.g.id)*.25:0),y/TS);let d=yaw-e.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));e.yaw+=d*Math.min(1,dt*12);e.g.rotation.y=e.yaw;if(e.act>0){e.act-=dt;if(e.act<=0){e.act=0;e.mode='';}}setMode(e,moving?'walk':'idle');const ed=e.d||0;if(ed<7||(frameN+e.g.id)%2===0)e.mx.update(ed<7?dt:dt*2)}
 function mobKind(b){const m=MOBS[b.mob];if(!m)return['elf',null,1.4];const n=(m.n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),sc=(m.sc||1);
   let hgt=Math.max(.9,Math.min(4,1.8*sc*1.05));
   const C={ice:[.75,.9,1.25],fire:[1.5,.75,.45],lava:[1.6,.7,.4],dark:[.55,.45,.7],ghost:[.7,1.0,1.1],green:[.7,1.1,.6],sand:[1.2,1,.7],none:null};
   let kind='elf',t=null;
   const has=r=>r.test(n);
-  if(has(/(^|\s)ent(\s|$)|madre raiz|driade|jardinero de/))kind='ent';
-  else if(has(/arana|escorpion|cangrejo/))kind='arana';
+  if(has(/demonio|archidemonio|morgath|rey carmesi|senor del abismo/))kind='demonio';
+  else if(has(/murcielago|gaviota|wyvern/))kind='murcielago';
+  else if(has(/cangrejo/))kind='cangrejo';
+  else if(has(/(^|\s)ent(\s|$)|madre raiz|driade|jardinero de/))kind='ent';
+  else if(has(/arana|escorpion/))kind='arana';
   else if(has(/avispa|escarabajo|mariposa|sanguijuela|hada/))kind='insecto';
   else if(has(/serpiente|cobra|hidra|anguila|gusano|kraken/))kind='serpiente';
   else if(has(/golem|coloso|titan|centinela|faraon|carcelero|senor del nucleo|muneco|elemental|ent |yunque|gargola|esfinge|gigante de|tortuga|escarabajo de cristal|leviatan|flor|madre raiz|senor|minotauro|devorador|latido|reloj|cometa|emperador|quimera/))kind='golem';
@@ -115,6 +118,8 @@ function mobKind(b){const m=MOBS[b.mob];if(!m)return['elf',null,1.4];const n=(m.
   if(has(/cria|rata|diablillo|duende/))hgt*=.65;if(has(/gigante|rey|reina|titan|coloso|colosal|alfa|primordial|morgath/))hgt*=1.3;
   return[kind,t,hgt]}
 
+const RM={human:['caballero',null,.95],elf:['elf',null,1],darkelf:['elf',[.55,.5,.75],1],dwarf:['orc',[1.1,.9,.7],.8],beast:['oso',null,1],orc:['orc',[.7,1.1,.6],1.1],undead:['skeleton',null,1],demon:['demonio',[1.4,.7,.6],1.04]};
+function raceModel(id){const r=RM[id]||RM.human;let k=r[0];if(!G[k])k=k==='demonio'?'orc':'elf';return[k,r[1],r[2]]}
 function npcKind(n){const q=((n.n||'')+' '+(n.role||'')+' '+(n.title||'')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(/guardia|capitan|soldado|paladin|caballero|comandante|reina|rey/.test(q))return'caballero';if(/bruj|mag|alquim|sacerdot|clerig|oraculo|vidente|chaman|sabio|astronom/.test(q))return'bruja';if(/herrero|herreria|minero|forjador/.test(q))return'orc';return'elf'}
 // ---------- props y arboles (solo los cercanos)
 const propMap=new Map();const pGroup=new THREE.Group();scene.add(pGroup);
@@ -157,11 +162,11 @@ window.render=function(){
   NEAR=Math.max(15,Math.min(34,dist*1.05));FAR=NEAR+7;
   used.clear();frameN++;
   // heroe
-  {const e=ent('hero','elf',null,1.85,hero.x,hero.y);const fa=faceAngle();if(hero.swing>0&&!(window.__sw>0)){playAct(e,['druid','sorcerer','mage'].includes(hero.voc)?e.cast:e.slash)}window.__sw=hero.swing;place(e,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt)}
+  {const rm=raceModel(hero.race);let e=ent('hero:'+hero.race,rm[0],rm[1],1.85*rm[2],hero.x,hero.y);if(pool.has('hero:'+hero.race)===false)return;for(const[kk,vv]of[...pool]){if(typeof kk==='string'&&kk.startsWith('hero:')&&kk!=='hero:'+hero.race){scene.remove(vv.g);freeEnt(vv);pool.delete(kk)}}if(!e)return;const fa=faceAngle();if(hero.swing>0&&!(window.__sw>0)){playAct(e,['druid','sorcerer','mage'].includes(hero.voc)?e.cast:e.slash)}window.__sw=hero.swing;place(e,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt)}
   // monstruos
   foes().forEach(b=>{if(b.rp)return;const[k,t,h]=mobKind(b);const e=ent(b,k,t,h,b.x,b.y);if(!e)return;const dx=hero.x-b.x,dy=hero.y-b.y;const mv=b.mv||b.moving||(b.vx||b.vy)&&Math.hypot(b.vx||0,b.vy||0)>4;if(b.tele&&!b.__t){playAct(e,e.hit)}b.__t=!!b.tele;place(e,b.x,b.y,!!mv,Math.atan2(dx,dy),dt)});
   // jugadores en linea
-  ONL.list().forEach(q=>{if(wild.some(w=>w.rp===q.id&&w.lvl===L.id))return;const k='p'+q.id,t=[.55+hsh(q.id.length*7|0,q.n.length)*.45,.55+hsh(q.n.length,3)*.45,.6+hsh(q.n.charCodeAt(0),9)*.4];const e=ent(k,'elf',t,1.85,q.x,q.y);if(!e)return;const mv=e.lx!==undefined&&Math.hypot(q.x-e.lx,q.y-e.ly)>.4;e.lx=q.x;e.ly=q.y;const dx=q.x-(e.px||q.x),dy=q.y-(e.py||q.y);if(Math.hypot(dx,dy)>.5)e.fy=Math.atan2(dx,dy);e.px=q.x;e.py=q.y;place(e,q.x,q.y,mv,e.fy||0,dt)});
+  ONL.list().forEach(q=>{if(wild.some(w=>w.rp===q.id&&w.lvl===L.id))return;const k='p'+q.id,t=[.55+hsh(q.id.length*7|0,q.n.length)*.45,.55+hsh(q.n.length,3)*.45,.6+hsh(q.n.charCodeAt(0),9)*.4];const rm=raceModel((q.k||'human').split('_')[0]);const e=ent(k+rm[0],rm[0],rm[0]==='elf'?t:rm[1],1.85*rm[2],q.x,q.y);if(!e)return;const mv=e.lx!==undefined&&Math.hypot(q.x-e.lx,q.y-e.ly)>.4;e.lx=q.x;e.ly=q.y;const dx=q.x-(e.px||q.x),dy=q.y-(e.py||q.y);if(Math.hypot(dx,dy)>.5)e.fy=Math.atan2(dx,dy);e.px=q.x;e.py=q.y;place(e,q.x,q.y,mv,e.fy||0,dt)});
   // monstruos muriendo
   ANIM.dying.forEach(d=>{if(d.lvl!==L.id)return;const[k,t,h]=mobKind(d);const e=ent(d,k,t,h,d.x,d.y);if(!e)return;e.dt=(e.dt||0)+dt;const u=Math.min(1,e.dt/.5);e.g.rotation.order='YXZ';e.g.position.set(d.x/TS,heightAt(L,d.x,d.y)*EL,d.y/TS);e.g.rotation.z=-1.5*u*u*(3-2*u);e.g.rotation.y=e.yaw;e.m.position.y=-G[k].userData.minY*(h/G[k].userData.h)+Math.sin(u*3.14)*0;e.idle.paused=true;e.walk.paused=true});
   // npcs
