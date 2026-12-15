@@ -266,7 +266,7 @@ const TILE_W=TS;
 const rd=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});rd.setPixelRatio(Math.min(devicePixelRatio||1,2));rd.domElement.id='gl';document.body.insertBefore(rd.domElement,document.body.firstChild);
 const sc=new THREE.Scene();sc.background=new THREE.Color('#0b0e14');
 const camr=new THREE.PerspectiveCamera(32,1,.5,200);
-sc.add(new THREE.HemisphereLight(0xffffff,0x7d8794,.5));const sun=new THREE.DirectionalLight(0xfff3dc,.95);sun.position.set(-1,.8,.5);sc.add(sun);
+sc.add(new THREE.HemisphereLight(0xfff6e6,0x8a8fa8,.55));const sun=new THREE.DirectionalLight(0xfff3dc,.95);sun.position.set(-1,.8,.5);sc.add(sun);
 const TILT=62*Math.PI/180;
 const C3=(r,g,b)=>{const c=new THREE.Color().setRGB(r/255,g/255,b/255);return[c.r,c.g,c.b]};
 const MAT=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide});
@@ -384,7 +384,7 @@ for(int yy=-1;yy<=1;yy++)for(int xx=-1;xx<=1;xx++){vec2 g=vec2(float(xx),float(y
 float mt=smoothstep(.0,.16,f2-f1);vec3 stc=mix(vec3(.17,.15,.13),vec3(.3,.26,.21),cid)*(.85+.3*vn2(vWP*4.));stc=mix(stc,stc*1.12,smoothstep(.15,.45,f1));
 vec3 cob=mix(vec3(.05,.045,.04),stc,mt);
 vec3 cc=mk.a>.5?lc:wc;sp*=mix(.8,1.,smoothstep(.0,.9,mk.r));
-diffuseColor.rgb*=mix(mix(sp,cc,1.-mk.r),cob,smoothstep(.35,.65,mk.g));`;
+diffuseColor.rgb*=mix(mix(sp,cc,1.-mk.r),cob,smoothstep(.35,.65,mk.g));{float lu=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=clamp(mix(vec3(lu),diffuseColor.rgb,1.35),0.,1.)*1.06;}`;
 function splatMat(m,sm){m.customProgramCacheKey=()=>'gsplat';m.onBeforeCompile=sh=>{sh.uniforms.tW1={value:sm.a};sh.uniforms.tW2={value:sm.b};sh.uniforms.tM={value:sm.k};sh.uniforms.uT=UT;for(let i=0;i<8;i++)sh.uniforms['tG'+i]={value:GTX[i]};
  sh.vertexShader='varying vec2 vWP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=position.xz;');
  sh.fragmentShader=SPF+'\n'+sh.fragmentShader.replace('#include <map_fragment>',SPM)}}
