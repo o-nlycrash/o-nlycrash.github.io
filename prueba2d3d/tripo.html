@@ -62,7 +62,7 @@ const blobT=(()=>{const c=cnv(64,64),x=c.getContext('2d'),g=x.createRadialGradie
 
 // ---------- suelo pintado desde la cuadricula real
 const TS=24;const gc=cnv(W*TS,H*TS),g=gc.getContext('2d');
-const BASE={19:[58,72,42],2:[104,98,90],14:[108,98,80],3:[98,78,54],4:[90,98,84],5:[52,64,50],6:[44,74,92],7:[150,134,98],12:[92,66,44],9:[78,74,70],15:[112,76,62],16:[118,44,46],1:[200,206,214],17:[170,196,210],13:[84,82,80],0:[40,44,40]};
+const BASE={19:[78,96,54],2:[104,98,90],14:[108,98,80],3:[98,78,54],4:[90,98,84],5:[52,64,50],6:[44,74,92],7:[150,134,98],12:[92,66,44],9:[78,74,70],15:[112,76,62],16:[118,44,46],1:[200,206,214],17:[170,196,210],13:[84,82,80],0:[40,44,40]};
 function cl(a,j=6){const d=(R()-.5)*j*2;return`rgb(${a[0]+d|0},${a[1]+d|0},${a[2]+d|0})`}
 const grp=id=>id===19?'g':(id===2||id===14||id===15?'c':'o');
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){const id=T[y][x],b=BASE[id]||BASE[0],px=x*TS,py=y*TS;g.fillStyle=cl(b,5);g.fillRect(px,py,TS,TS);
@@ -78,8 +78,21 @@ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const a=T[y][x];for(const[dx,dy]of[[1,0
  const b=BASE[n];for(let i=0;i<9;i++){const t=R()*TS,d=R()*5;let bx=x*TS+(dx?(dx>0?TS-d:d):t),by=y*TS+(dy?(dy>0?TS-d:d):t);g.fillStyle=cl(b,10);g.beginPath();g.arc(bx,by,1.5+R()*3,0,7);g.fill()}}}}
 // sombra de contacto (AO falso) alrededor de edificios
 g.save();g.filter='blur(7px)';g.fillStyle='rgba(8,8,10,.55)';for(const b of city.bs){g.fillRect((b.tx-.15)*TS,(b.ty-.1)*TS,(b.w+.3)*TS,(b.h+.35)*TS)}g.restore();
+// ---------- relieve: solo sobre hierba y tierra, lejos de calles y edificios (mascara suave)
+const gm=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)gm[y*W+x]=(T[y][x]===19||T[y][x]===14||T[y][x]===3)?1:0;
+function blurM(a,r){const o=new Float32Array(a.length);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let t=0,n=0;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;t+=a[yy*W+xx];n++}o[y*W+x]=t/n}return o}
+let gmk=gm;for(let i=0;i<2;i++)gmk=blurM(gmk,2);for(let i=0;i<gmk.length;i++){const solidTile=!(gm[i]);gmk[i]=solidTile?0:Math.pow(Math.max(0,(gmk[i]-.55)/.45),1.4)}
+function hash2(i,j){let h=(i*374761393+j*668265263+1013904223)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296}
+function vnoise(x,y){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return hash2(i,j)*(1-u)*(1-v)+hash2(i+1,j)*u*(1-v)+hash2(i,j+1)*(1-u)*v+hash2(i+1,j+1)*u*v}
+function mask(x,z){const fx=Math.max(0,Math.min(W-1.001,x-.5)),fz=Math.max(0,Math.min(H-1.001,z-.5)),i=fx|0,j=fz|0,u=fx-i,v=fz-j;return gmk[j*W+i]*(1-u)*(1-v)+gmk[j*W+i+1]*u*(1-v)+gmk[(j+1)*W+i]*(1-u)*v+gmk[(j+1)*W+i+1]*u*v}
+const MOUNDS=[[18,20,5,.9],[96,14,6,1.1],[100,80,5,.8],[14,78,6,1],[70,86,4,.6],[30,48,3,.5],[88,50,3.5,.55]];
+function hgt(x,z){const m=mask(x,z);if(m<=0)return 0;let h=(vnoise(x/7,z/7)*.7+vnoise(x/3,z/3)*.3-.45)*1.7;for(const[mx,mz,r,a]of MOUNDS){const d=Math.hypot(x-mx,z-mz);if(d<r)h+=a*1.6*Math.cos(d/r*Math.PI/2)**2}return h*m}
+// manchas grandes de tierra, musgo y hierba clara para romper el patron de cuadricula
+{const s2=rng(77);const ink=[[96,78,52],[44,66,34],[92,110,58],[70,60,42]];for(let k=0;k<260;k++){const x=s2()*W,y=s2()*H;if(mask(x,y)<.5)continue;const c=ink[k%4],r=(1.2+s2()*3.2)*TS;const gr=g.createRadialGradient(x*TS,y*TS,0,x*TS,y*TS,r);gr.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},.34)`);gr.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);g.fillStyle=gr;g.save();g.translate(x*TS,y*TS);g.scale(1,.7+s2()*.6);g.translate(-x*TS,-y*TS);g.beginPath();g.arc(x*TS,y*TS,r,0,7);g.fill();g.restore()}
+ for(let k=0;k<900;k++){const x=s2()*W,y=s2()*H;if(mask(x,y)<.5)continue;g.fillStyle=k%3?'rgba(120,116,108,.8)':'rgba(70,66,60,.8)';g.beginPath();g.ellipse(x*TS,y*TS,1.5+s2()*3,1+s2()*2,s2()*3,0,7);g.fill()}}
 const groundT=tex(gc);groundT.anisotropy=16;
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMaterial({map:groundT,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(W/2,0,H/2);ground.receiveShadow=true;scene.add(ground);
+const gGeo=new THREE.PlaneGeometry(W,H,W*2,H*2);{const ps=gGeo.attributes.position;for(let i=0;i<ps.count;i++)ps.setZ(i,hgt(ps.getX(i)+W/2,H/2-ps.getY(i)));gGeo.computeVertexNormals()}
+const ground=new THREE.Mesh(gGeo,new THREE.MeshStandardMaterial({map:groundT,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(W/2,0,H/2);ground.receiveShadow=true;scene.add(ground);
 const far=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:0x34452a,roughness:1}));far.rotation.x=-Math.PI/2;far.position.set(W/2,-.05,H/2);far.receiveShadow=true;scene.add(far);
 
 // ---------- materiales
@@ -230,7 +243,7 @@ for(const k in G)for(const c of G[k].animations)for(const t of c.tracks){if(t.na
 window.__G=G;
 const mixers=[];
 function measure(g){const b=new THREE.Box3().setFromObject(g.scene);return b}
-function spawn(x,z,tint,sc,kind='elf',h=1.85){const g=G[kind];const b=measure(g);const m=SU.clone(g.scene);const k=h*sc/(b.max.y-b.min.y);m.scale.setScalar(k);m.position.set(x,-b.min.y*k,z);m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;if(tint){o.material=o.material.clone();o.material.color.setRGB(tint[0],tint[1],tint[2])}}});const holder=new THREE.Group();holder.position.set(x,0,z);m.position.set(0,-b.min.y*k,0);m.rotation.y=-Math.PI/2;holder.add(m);scene.add(holder);
+function spawn(x,z,tint,sc,kind='elf',h=1.85){const g=G[kind];const b=measure(g);const m=SU.clone(g.scene);const k=h*sc/(b.max.y-b.min.y);m.scale.setScalar(k);m.position.set(x,-b.min.y*k,z);m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;if(tint){o.material=o.material.clone();o.material.color.setRGB(tint[0],tint[1],tint[2])}}});const holder=new THREE.Group();holder.position.set(x,hgt(x,z),z);m.position.set(0,-b.min.y*k,0);m.rotation.y=-Math.PI/2;holder.add(m);scene.add(holder);
  const mx=new THREE.AnimationMixer(m);const cl=g.animations;const idleC=kind==='wolf'?cl[0]:(cl[1]||cl[0]),walkC=cl[0];const idle=mx.clipAction(idleC),walk=mx.clipAction(walkC);walk.timeScale=2;idle.play();idle.time=Math.random()*2;mixers.push(mx);return{m:holder,idle,walk,mx,mode:'idle'}}
 function setMode(o,md){if(o.mode===md)return;const a=md==='walk'?o.walk:o.idle,b=md==='walk'?o.idle:o.walk;a.reset().play();b.crossFadeTo(a,.2,false);o.mode=md}
 const nmDivs=[];
@@ -256,7 +269,7 @@ for(const o of city.objs){if(o.k==='lamp')lamp(o.x,o.y);else if(o.k==='sign')sig
 
 
 // ---- piezas de Tripo para comparar
-function place(kind,x,z,h,rot=0){const g=G[kind];const b=measure(g);const m=SU.clone(g.scene);const k=h/(b.max.y-b.min.y);m.scale.setScalar(k);const c=new THREE.Vector3();b.getCenter(c);m.position.set(-c.x*k,-b.min.y*k,-c.z*k);m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false}});const hd=new THREE.Group();hd.position.set(x,0,z);hd.rotation.y=rot;hd.add(m);scene.add(hd);return hd}
+function place(kind,x,z,h,rot=0){const g=G[kind];const b=measure(g);const m=SU.clone(g.scene);const k=h/(b.max.y-b.min.y);m.scale.setScalar(k);const c=new THREE.Vector3();b.getCenter(c);m.position.set(-c.x*k,-b.min.y*k,-c.z*k);m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false}});const hd=new THREE.Group();hd.position.set(x,hgt(x,z),z);hd.rotation.y=rot;hd.add(m);scene.add(hd);return hd}
 const bst=[['wolf',51.5,55.5,1.0],['skeleton',54.0,55.5,1.85],['orc',57.2,55.5,2.7]];
 const mons=bst.map(a=>{const o=spawn(a[1],a[2],null,1,a[0],a[3]);o.m.rotation.y=0;return o});
 for(const o of mons){o.walk.reset().play();o.idle.stop();o.mode='walk'}
@@ -305,7 +318,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(tgt&&player.mode!=='act'){const dx=tgt.x-px,dz=tgt.z-pz,dd=Math.hypot(dx,dz);if(dd<.12)tgt=null;else{const sp=3.6*dt,nx=px+dx/dd*sp,nz=pz+dz/dd*sp;let mv=false;if(!blocked(nx,pz)){px=nx;mv=true}if(!blocked(px,nz)){pz=nz;mv=true}if(!mv)tgt=null;
   pyaw=Math.atan2(dx,dz)}}
  }
- if(player.mode!=='act'||(player.acting&&player.acting.time>=player.actEnd)||(player.proc&&player.procT>=player.proc.dur)||now>player.actUntil){if(player.proc){player.proc=null;player.mode='idle'}if(player.acting){if(player.shotT){player.shotT=null;shoot()}if(window.__sw){__sw.visible=true;if(__sw.rotation.x!==0)player.swFade=.4}player.acting.fadeOut(.4);player.idle.reset().fadeIn(.35).play();player.mode='idle';player.acting=null}setMode(player,(tgt||held.size)?'walk':'idle')}player.m.position.set(px,0,pz);let dy=pyaw-player.m.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));player.m.rotation.y+=dy*Math.min(1,dt*18);
+ if(player.mode!=='act'||(player.acting&&player.acting.time>=player.actEnd)||(player.proc&&player.procT>=player.proc.dur)||now>player.actUntil){if(player.proc){player.proc=null;player.mode='idle'}if(player.acting){if(player.shotT){player.shotT=null;shoot()}if(window.__sw){__sw.visible=true;if(__sw.rotation.x!==0)player.swFade=.4}player.acting.fadeOut(.4);player.idle.reset().fadeIn(.35).play();player.mode='idle';player.acting=null}setMode(player,(tgt||held.size)?'walk':'idle')}player.m.position.set(px,hgt(px,pz),pz);let dy=pyaw-player.m.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));player.m.rotation.y+=dy*Math.min(1,dt*18);
  for(const mx of mixers)mx.update(dt);
  if(player.swFade>0&&window.__sw){player.swFade=Math.max(0,player.swFade-dt);const f=player.swFade/.4;__sw.rotation.x=-1.5*f;__sw.rotation.z=-.8*f}
  if(player.proc){player.procT+=dt;procApply(player.proc.name,Math.min(player.procT,player.proc.dur))}
@@ -323,4 +336,4 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 window.__P=player;window.__doAct=(n,d,c)=>doAct(n,d,c);window.__T={freeze:false,setP(x,z){px=x;pz=z;camT.set(x,0,z);tgt=null},setZoom(z){zoom=z},get cam(){return cam}};
 if(q.get('x')){window.__T.setP(+q.get('x'),+q.get('y'))}
 requestAnimationFrame(frame);
-</script><div style="position:fixed;left:50%;top:46px;transform:translateX(-50%);padding:4px 10px;background:rgba(200,0,0,.8);color:#fff;font:12px sans-serif;border-radius:6px;z-index:9">VERSION 15 · espada</div></body></html>
+</script><div style="position:fixed;left:50%;top:46px;transform:translateX(-50%);padding:4px 10px;background:rgba(200,0,0,.8);color:#fff;font:12px sans-serif;border-radius:6px;z-index:9">VERSION 16 · suelo con relieve</div></body></html>
