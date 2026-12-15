@@ -99,7 +99,7 @@ function chunk(cx,cy,step){const k=step+':'+cx+':'+cy;let c=chunks.get(k);if(c)r
  for(let y=0;y<CH;y++)for(let x=0;x<CH;x++){sample(cx*span+x*step,cy*span+y*step,o);const i=(y*CH+x)*4;d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2];d[i+3]=255;if(o[3]===2){ml[i+3]=255;anyL=true}else if(o[3]){md[i+3]=255;anyW=true}}
  g.putImageData(im,0,0);cv.lmask=null;if(anyL&&step===1){const m=document.createElement('canvas');m.width=m.height=CH;m.getContext('2d').putImageData(new ImageData(ml,CH,CH),0,0);cv.lmask=m}cv.mask=null;if(anyW&&step===1){const m=document.createElement('canvas');m.width=m.height=CH;m.getContext('2d').putImageData(new ImageData(md,CH,CH),0,0);cv.mask=m}chunks.set(k,cv);return cv}
 const cv=document.getElementById('c'),g=cv.getContext('2d');
-let follow=true,Z=3,cam={x:CITIES[0][0]-innerWidth/6,y:CITIES[0][1]-innerHeight/6},ptr=new Map(),pd=0;
+let follow=true,Z=2.2,cam={x:CITIES[0][0]-innerWidth/6,y:CITIES[0][1]-innerHeight/6},ptr=new Map(),pd=0;
 const ZMIN=()=>Math.min(innerWidth,innerHeight)/PX*.95,ZMAX=6;
 function size(){cv.width=innerWidth;cv.height=innerHeight}size();addEventListener('resize',size);
 function setZ(nz,fx,fy){nz=Math.max(ZMIN(),Math.min(ZMAX,nz));const wx=cam.x+fx/Z,wy=cam.y+fy/Z;Z=nz;cam.x=wx-fx/Z;cam.y=wy-fy/Z}
@@ -114,7 +114,7 @@ cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
   else if(!follow){cam.x-=(e.clientX-p[0])/Z;cam.y-=(e.clientY-p[1])/Z;p[0]=e.clientX;p[1]=e.clientY}}
  else{joyHide();p[0]=e.clientX;p[1]=e.clientY;const a=[...ptr.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),mx=(a[0][0]+a[1][0])/2,my=(a[0][1]+a[1][1])/2;if(pd)setZ(Z*d/pd,mx,my);pd=d}});
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=1});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});document.addEventListener('visibilitychange',()=>{for(const k in keys)keys[k]=0});
-zi.onclick=()=>setZ(Z*1.5,innerWidth/2,innerHeight/2);zo.onclick=()=>setZ(Z/1.5,innerWidth/2,innerHeight/2);zf.onclick=()=>{follow=true;if(Z<1.4){Z=3;cam.x=PL.x-cv.width/Z/2;cam.y=PL.y-18-cv.height/Z/2}};zm.onclick=()=>{follow=false;joyHide();Z=ZMIN();cam.x=PX/2-innerWidth/2/Z;cam.y=PX/2-innerHeight/2/Z};
+zi.onclick=()=>setZ(Z*1.5,innerWidth/2,innerHeight/2);zo.onclick=()=>setZ(Z/1.5,innerWidth/2,innerHeight/2);zf.onclick=()=>{follow=true;if(Z<1.4){Z=2.2;cam.x=PL.x-cv.width/Z/2;cam.y=PL.y-18-cv.height/Z/2}};zm.onclick=()=>{follow=false;joyHide();Z=ZMIN();cam.x=PX/2-innerWidth/2/Z;cam.y=PX/2-innerHeight/2/Z};
 const rip=document.createElement('canvas');rip.width=rip.height=128;{const r=rip.getContext('2d');for(let i=0;i<46;i++){const x=Math.floor(hash(i,1,500)*128),y=Math.floor(hash(i,2,500)*128),w=3+Math.floor(hash(i,3,500)*5);r.fillStyle=hash(i,4,500)<.5?'rgba(255,255,255,.55)':'rgba(190,225,255,.5)';for(const dx of[0,-128,128])r.fillRect(x+dx,y,w,1);r.fillRect(x+1,y+1,Math.max(1,w-2),1)}}
 const cloud=document.createElement('canvas');cloud.width=cloud.height=256;{const c=cloud.getContext('2d'),im=c.createImageData(256,256);for(let y=0;y<256;y++)for(let x=0;x<256;x++){const n=fbm(x/38,y/38,600),a=Math.max(0,Math.min(1,(n-.52)/.14));const i=(y*256+x)*4;im.data[i]=5;im.data[i+1]=12;im.data[i+2]=30;im.data[i+3]=a*60}c.putImageData(im,0,0)}
 const off=document.createElement('canvas'),og=off.getContext('2d'),offm=document.createElement('canvas'),om=offm.getContext('2d');
@@ -125,7 +125,7 @@ const offl=document.createElement('canvas'),ol=offl.getContext('2d');const NAMES
 
 
 /* ---------- personaje ---------- */
-const SC=.45,CW=54,CHH=56,PL={x:CITIES[0][0],y:CITIES[0][1],dir:0,fx:false,moving:false,t:0};
+const SC=.36,CW=54,CHH=56,PL={x:CITIES[0][0],y:CITIES[0][1],dir:0,fx:false,moving:false,t:0};
 const OPT={
  steel:['Armadura',[['Acero',null,'#8c9db0'],['Dorada',[45,.6,1.05],'#d4b25a'],['Oscura',[260,.18,.55],'#4a4452'],['Azul',[215,.45,1],'#5a86c0'],['Verde',[135,.4,.9],'#4f9a64'],['Roja',[5,.55,.95],'#b0443c']]],
  red:['Capa y pluma',[['Roja',null,'#c8302a'],['Azul',[215,.8,.8],'#2f5fb8'],['Verde',[130,.7,.85],'#2aa04a'],['Morada',[280,.7,.75],'#7a2fa0'],['Negra',[260,.25,.3],'#2a2630'],['Blanca',[40,.08,1.7],'#e8e4da'],['Dorada',[40,.75,1.1],'#e0a832']]],
