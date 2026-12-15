@@ -135,11 +135,12 @@ function buildChunk(L,cx,cy){
   if(!P.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('tt',new THREE.Float32BufferAttribute(TT,1));g.setAttribute('pp',new THREE.Float32BufferAttribute(PP,2));g.setAttribute('nbt',new THREE.Float32BufferAttribute(NB,4));g.computeVertexNormals();
   const m=new THREE.Mesh(g,groundMat);m.receiveShadow=true;m.castShadow=false;if(sm)m.add(sm);return m}
 function syncGround(L,cxT,cyT){
-  if(curLv!==L){pGroup.clear();propMap.clear();for(const m of chunks.values()){if(m){gGroup.remove(m);dispC(m)}}chunks.clear();curLv=L;for(const g of bGroup.children)disposeBuilding(g);bGroup.clear();bMeshes.clear();for(const e of pool.values()){scene.remove(e.g);freeEnt(e)}pool.clear()}
+  if(curLv!==L){try{revealRect(L,0,0,L.w,L.h)}catch(e){}pGroup.clear();propMap.clear();for(const m of chunks.values()){if(m){gGroup.remove(m);dispC(m)}}chunks.clear();curLv=L;for(const g of bGroup.children)disposeBuilding(g);bGroup.clear();bMeshes.clear();for(const e of pool.values()){scene.remove(e.g);freeEnt(e)}pool.clear()}
   const R=3,ccx=Math.floor(cxT/CH),ccy=Math.floor(cyT/CH),want=new Set();
   for(let cy=ccy-R;cy<=ccy+R;cy++)for(let cx=ccx-R;cx<=ccx+R;cx++){if(cx<0||cy<0||cx*CH>=L.w||cy*CH>=L.h)continue;const k=cx+','+cy;want.add(k);if(!chunks.has(k)){const m=buildChunk(L,cx,cy);chunks.set(k,m);if(m)gGroup.add(m)}}
   for(const[k,m]of chunks){if(!want.has(k)){if(m){gGroup.remove(m);dispC(m)}chunks.delete(k)}}}
 
+try{const bm=document.getElementById('bigmap');if(bm)bm.addEventListener('click',e=>e.stopImmediatePropagation(),true)}catch(e){}
 const bGroup=new THREE.Group();scene.add(bGroup);const bMeshes=new Map();
 // ---------- edificios procedurales (paredes con textura, techo de dos aguas, puerta, ventanas, chimenea)
 const TXC={};let rs=12345;const rnd=()=>(rs=(rs*1664525+1013904223)>>>0)/4294967296;
