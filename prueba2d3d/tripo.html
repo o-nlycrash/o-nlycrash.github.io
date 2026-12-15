@@ -292,7 +292,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  const tt=now/1000;for(let i=0;i<glows.length;i++)glows[i].material.opacity=(glows[i].material.opacity>.75?.8+Math.sin(tt*9+i)*.08:.55+Math.sin(tt*3+i*2)*.05);
  for(const n of nmDivs){tv.set(n.x,n.h,n.z).project(cam);n.d.style.left=((tv.x+1)/2*innerWidth)+'px';n.d.style.top=((1-tv.y)/2*innerHeight)+'px';n.d.style.display=(Math.abs(tv.x)<1&&Math.abs(tv.y)<1&&Math.hypot(n.x-px,n.z-pz)<16)?'block':'none'}
  renderer.render(scene,cam);requestAnimationFrame(frame)}
-window.__T={freeze:false,setP(x,z){px=x;pz=z;camT.set(x,0,z);tgt=null},setZoom(z){zoom=z},get cam(){return cam}};
+window.__P=player;window.__T={freeze:false,setP(x,z){px=x;pz=z;camT.set(x,0,z);tgt=null},setZoom(z){zoom=z},get cam(){return cam}};
 if(q.get('x')){window.__T.setP(+q.get('x'),+q.get('y'))}
 requestAnimationFrame(frame);
-</script><div style="position:fixed;left:8px;bottom:8px;padding:3px 8px;background:rgba(0,0,0,.55);color:#fff;font:12px sans-serif;border-radius:6px;z-index:9">v3 · cadera fija</div></body></html>
+</script><div style="position:fixed;left:50%;top:8px;transform:translateX(-50%);padding:4px 10px;background:rgba(200,0,0,.8);color:#fff;font:12px sans-serif;border-radius:6px;z-index:9">VERSION 4 · cadera fija</div></body></html>
