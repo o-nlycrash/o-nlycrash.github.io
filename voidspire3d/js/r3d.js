@@ -203,6 +203,13 @@ const pool=new Map();const used=new Set();
 function freeEnt(e){e.m.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose();if(o.isMesh&&o.material)o.material.dispose()})}
 function clip(g,names){for(const n of names){const c=g.animations.find(c=>c.name===n);if(c)return c}return g.animations[0]||new THREE.AnimationClip('vacio',1,[])}
 
+
+function boneZone(n){n=n.toLowerCase();if(/head|facial|eye|neck|jaw|tongue/.test(n))return 0;if(/toe|foot|ankle/.test(n))return 5;if(/thigh|calf|knee|pelvis|hip|leg/.test(n))return 4;if(/hand|pinky|ring|mid[0-9]|index|thumb|finger/.test(n))return 3;if(/upperarm|forearm|elbow|arm/.test(n))return 2;if(/spine|waist|clavicle|chest|shoulder|root|bone_?root/.test(n))return 1;return -1}
+function zoneAttr(mesh){const geo=mesh.geometry;if(geo.attributes.zn!==undefined)return geo.attributes.zn.count>0;if(!mesh.isSkinnedMesh||!geo.attributes.skinIndex){geo.setAttribute('zn',new THREE.BufferAttribute(new Float32Array(0),1));return false}
+  const bz=mesh.skeleton.bones.map(b=>boneZone(b.name)),SI=geo.attributes.skinIndex,SW=geo.attributes.skinWeight,n=SI.count,Z=new Float32Array(n);let hit=0;
+  for(let i=0;i<n;i++){const acc=[0,0,0,0,0,0];for(let k=0;k<4;k++){const w=SW.getComponent(i,k),zz=bz[SI.getComponent(i,k)];if(w>0&&zz>=0)acc[zz]+=w}let b=-1,bw=0;for(let q=0;q<6;q++)if(acc[q]>bw){bw=acc[q];b=q}Z[i]=b;if(b>=0)hit++}
+  if(hit<n*.6){geo.setAttribute('zn',new THREE.BufferAttribute(new Float32Array(0),1));return false}
+  geo.setAttribute('zn',new THREE.BufferAttribute(Z,1));return true}
 /* ---- colores por parte (piel, pelo, ropa, pantalon, botas) ---- */
 const SKH={human:.07,elf:.07,dwarf:.07,undead:.08,darkelf:.76,orc:.25,beast:.08,demon:.0};
 function lookKey(l){return l?[l.skin,l.hair,l.top,l.legs,l.boots].join():''}
@@ -214,10 +221,10 @@ function setLook(m,race,look,g){
   const cs={skin:sk,hair:race==='beast'?sk:(hairOK?col(l.hair):null),top:col(l.top),legs:col(l.legs),boots:col(l.boots)};
   m.traverse(o=>{if(!o.isMesh||!o.material)return;const mt=o.material;
     if(!mt.userData.lk){const U={uY0:{value:0},uY1:{value:1},uSH:{value:SKH[race]??.07},uBroad:{value:(race==='beast'||race==='orc'||race==='demon'||race==='undead')?1:0},uAx:{value:new THREE.Vector2(1,0)},uCL:{value:0},uHL:{value:1}};for(const k of['skin','hair','top','legs','boots']){U['u_'+k]={value:new THREE.Vector3()};U['uo_'+k]={value:0}}
-      o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox;U.uY0.value=bb.min.y;U.uY1.value=bb.max.y;{const ex=bb.max.x-bb.min.x,ez=bb.max.z-bb.min.z;if(ex>=ez){U.uAx.value.set(1,0);U.uCL.value=(bb.max.x+bb.min.x)/2;U.uHL.value=ex/2}else{U.uAx.value.set(0,1);U.uCL.value=(bb.max.z+bb.min.z)/2;U.uHL.value=ez/2}}mt.userData.lk=U;
+      const hasZ=zoneAttr(o);o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox;if(hasZ)mt.defines=Object.assign(mt.defines||{},{LKZ:1});U.uY0.value=bb.min.y;U.uY1.value=bb.max.y;{const ex=bb.max.x-bb.min.x,ez=bb.max.z-bb.min.z;if(ex>=ez){U.uAx.value.set(1,0);U.uCL.value=(bb.max.x+bb.min.x)/2;U.uHL.value=ex/2}else{U.uAx.value.set(0,1);U.uCL.value=(bb.max.z+bb.min.z)/2;U.uHL.value=ez/2}}mt.userData.lk=U;
       mt.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
-        sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vLY;varying vec3 vLP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLY=position.y;vLP=position;');
-        sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vLY;varying vec3 vLP;uniform float uBroad,uCL,uHL;uniform vec2 uAx;uniform float uY0,uY1,uSH;uniform vec3 u_skin,u_hair,u_top,u_legs,u_boots;uniform float uo_skin,uo_hair,uo_top,uo_legs,uo_boots;')
+        sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vLY;varying vec3 vLP;\n#ifdef LKZ\nattribute float zn;flat varying float vZ;\n#endif').replace('#include <begin_vertex>','#include <begin_vertex>\nvLY=position.y;vLP=position;\n#ifdef LKZ\nvZ=zn;\n#endif');
+        sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vLY;varying vec3 vLP;\n#ifdef LKZ\nflat varying float vZ;\n#endif\nuniform float uBroad,uCL,uHL;uniform vec2 uAx;uniform float uY0,uY1,uSH;uniform vec3 u_skin,u_hair,u_top,u_legs,u_boots;uniform float uo_skin,uo_hair,uo_top,uo_legs,uo_boots;')
         .replace('#include <map_fragment>',`#include <map_fragment>
 {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),d=mx-mn,h=0.;
  if(d>1e-4){if(mx==c.r)h=mod((c.g-c.b)/d,6.);else if(mx==c.g)h=(c.b-c.r)/d+2.;else h=(c.r-c.g)/d+4.;h/=6.;}
@@ -227,13 +234,26 @@ function setLook(m,race,look,g){
  bool isSkin=zoneOK&&hd<(y>.84?.05:.085)&&sat>(y>.84?.36:.2)&&mx>.05;
  float lum=dot(c,vec3(.299,.587,.114));float k=clamp(pow(lum,.55)*1.5,.18,1.35);
  vec3 T=vec3(0.);float on=0.;
+#ifdef LKZ
+ if(vZ>-.5){bool sp=hd<.085&&sat>.2&&mx>.05;
+  if(vZ<.5){bool fc=hd<.05&&sat>.36&&mx>.05;if(fc){if(uo_skin>0.){T=u_skin;on=1.;}}else if(uo_hair>0.){T=u_hair;on=1.;}}
+  else if(vZ<1.5){if(uBroad>.5&&sp){if(uo_skin>0.){T=u_skin;on=1.;}}else if(uo_top>0.){T=u_top;on=1.;}}
+  else if(vZ<2.5){if(sp){if(uo_skin>0.){T=u_skin;on=1.;}}else if(uo_top>0.){T=u_top;on=1.;}}
+  else if(vZ<3.5){if(sp||uBroad>.5){if(uo_skin>0.){T=u_skin;on=1.;}}else if(uo_top>0.){T=u_top;on=1.;}}
+  else if(vZ<4.5){if(uBroad>.5&&sp){if(uo_skin>0.){T=u_skin;on=1.;}}else if(uo_legs>0.){T=u_legs;on=1.;}}
+  else{if(uo_boots>0.){T=u_boots;on=1.;}}
+ } else {
+#endif
  if(isSkin){if(uo_skin>0.){T=u_skin;on=1.;}if(y>.84&&uo_hair>0.&&false){T=u_hair;on=1.;}}
  else if(y>.82){if(uo_hair>0.){T=u_hair;on=1.;}}
  else if(y>.5){if(uo_top>0.){T=u_top;on=1.;}}
  else if(y>.14){if(uo_legs>0.){T=u_legs;on=1.;}}
  else{if(uo_boots>0.){T=u_boots;on=1.;}}
+#ifdef LKZ
+ }
+#endif
  diffuseColor.rgb=mix(c,T*k,.92*on);}`)};
-      mt.customProgramCacheKey=()=>'lk'+race;mt.needsUpdate=true}
+      mt.customProgramCacheKey=()=>'lk'+(hasZ?'z':'n');mt.needsUpdate=true}
     const U=mt.userData.lk;for(const k of['skin','hair','top','legs','boots']){const c=cs[k];U['uo_'+k].value=c?1:0;if(c)U['u_'+k].value.set(c.r,c.g,c.b)}});
 }
 function spawn(kind,tint,hgt){const g=G[kind]||G.elf;const m=SU.clone(g.scene);const k=Math.min(hgt/g.userData.h,Math.max(1.8,hgt*1.3)/(g.userData.w||1));m.scale.setScalar(k);m.position.y=-g.userData.minY*k;m.rotation.y=-Math.PI/2;
