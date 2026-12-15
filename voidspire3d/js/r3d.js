@@ -422,7 +422,10 @@ window.screenToWorld=function(sx,sy){const nx=sx/W*2-1,ny=-(sy/H*2-1);const o=ca
 
 // ---------- render (reemplaza el del juego)
 let last=performance.now();
+const R2D=window.render;
 window.render=function(){
+  {const L0=LV,hx=hero.x/TS,hy=hero.y/TS,ins=L0.id==='sur'&&((L0.buildings&&L0.buildings.some(b=>!b.noroof&&hx>=b.tx&&hx<b.tx+b.w&&hy>=b.ty&&hy<b.ty+b.h))||(L0.doors&&L0.doors.some(d=>d.open>.35&&d.b&&!d.b.noroof)));
+   if(ins){if(cv3.style.visibility!=='hidden')cv3.style.visibility='hidden';try{return R2D()}catch(e){console.warn('2d interior',e)}}else if(cv3.style.visibility==='hidden')cv3.style.visibility='visible'}
   const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;const L=LV,z=cam.z;
   const cx=cam.x/TS,cy=cam.y/TS;
   const Hv=H/(z*TS)*1.45,dist=(Hv/2)/Math.tan(cam3.fov*Math.PI/360);

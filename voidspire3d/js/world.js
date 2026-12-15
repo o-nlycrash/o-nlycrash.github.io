@@ -136,7 +136,7 @@ const CAP={cx:285,cy:290,hw:33,hh:27,rr:7,
  plaza:[285,289,3],market:[303,309,3],
  stalls:[[293,304,5,4],[309,304,5,4],[293,313,5,4],[309,313,5,4]]};
 const CAP_NPCS={pantano:['Ondina · Alquimista','Marek · Herrero','Bruno · Taberna'],bosque:['Silvana · Alquimista','Torvin · Herrero','Aldara · Taberna'],montana:['Gimra · Alquimista','Bofur · Herrero','Dorin · Taberna'],escarcha:['Yara · Alquimista','Skald · Herrero','Helga · Taberna'],ankra:['Nefertari · Alquimista','Khnum · Herrero','Mentu · Taberna'],khet:['Sabah · Alquimista','Idris · Herrero','Layla · Taberna'],darashia:['Zahra · Alquimista','Tariq · Herrero','Karim · Taberna'],palma:['Kaia · Alquimista','Makoa · Herrero','Noa · Taberna'],brisa:['Perla · Alquimista','Ciro · Herrero','Coral Mar · Taberna']};
-const SPREAD=1,CAP_SC=1; /* la capital se achica solo a lo alto: la fila de edificios grandes ya está pegada */const CITY_SC=1; /* ciudades secundarias: 75% del tamaño de la capital */
+const MS=1.41;const SPREAD=1,CAP_SC=1; /* la capital se achica solo a lo alto: la fila de edificios grandes ya está pegada */const CITY_SC=1; /* ciudades secundarias: 75% del tamaño de la capital */
 const CITY_DEFS=[
  {id:'ciudad',name:'Ciudad de OnlyCrash',cx:285,cy:290,mx:0,capital:1,pre:'p',base:'GRASS',clear:6,bank:'Tesorero Aldric',temple:{n:'Padre Elián · Templo',k:'human_m'},realtor:'Brisa · Inmobiliaria',mul:1,seed:777},
  {id:'pantano',theme:'swamp',name:'Puerto Cieno',cx:368,cy:372,mx:1,pre:'q',base:'GRASS',clear:0,bank:'Tesorera Mara',temple:{n:'Sacerdotisa Nerea · Templo',k:'elf_f'},realtor:'Cora · Inmobiliaria',mul:.9,seed:913},
@@ -148,6 +148,7 @@ const CITY_DEFS=[
  {id:'darashia',theme:'desert',name:'Darashia',cx:579,cy:439,mx:1,pre:'s',base:'SAND',clear:0,jg:1,tree:0.03,bank:'Tesorero Jamal',temple:{n:'Sacerdote Rashid · Templo',k:'human_m'},realtor:'Samira · Inmobiliaria',mul:1,seed:7705},
  {id:'palma',theme:'tropic',name:'Puerto Palma',cx:82,cy:464,mx:0,pre:'t',base:'GRASS',clear:0,jg:1,tree:0.1,bank:'Tesorera Nalani',temple:{n:'Sacerdotisa Moana · Templo',k:'human_f'},realtor:'Lani · Inmobiliaria',mul:0.9,seed:8806},
  {id:'brisa',theme:'tropic',name:'Isla Brisa',cx:448,cy:464,mx:1,pre:'u',base:'GRASS',clear:0,jg:1,tree:0.1,bank:'Tesorero Marino',temple:{n:'Sacerdote Coral · Templo',k:'elf_f'},realtor:'Brisa Mar · Inmobiliaria',mul:0.9,seed:9907}];
+CITY_DEFS.forEach(d=>{d.ox=d.cx;d.oy=d.cy;d.cx=Math.round(d.cx*MS);d.cy=Math.round(d.cy*MS)});
 function cityGeom(d){const mx=d.mx?-1:1,sx=SPREAD,sy=d.capital?CAP_SC:CITY_SC*(1+((d.seed%7)/7)*.12),sc=sx,X=x=>d.cx+mx*(x-CAP.cx)*sx,Y=y=>d.cy+(y-CAP.cy)*sy;
   const rr=r=>{const x=mx>0?d.cx+(r[0]-CAP.cx)*sc:d.cx-(r[0]-CAP.cx)*sc-r[2];return [Math.round(x),Math.round(Y(r[1])),r[2],r[3]]};
   const G={d,cx:d.cx,cy:d.cy,hw:CAP.hw*sc,hh:CAP.hh*sy,rr:CAP.rr*sc,roads:CAP.roads.map(r=>r.map(p=>[Math.round(X(p[0])),Math.round(Y(p[1]))])),named:{},towers:CAP.towers.map(rr),plaza:[Math.round(X(CAP.plaza[0])),Math.round(Y(CAP.plaza[1])),CAP.plaza[2]],market:[Math.round(X(CAP.market[0])),Math.round(Y(CAP.market[1])),CAP.market[2]],stalls:CAP.stalls.map(rr)};
@@ -595,7 +596,7 @@ function genCity(){
    EL CONTINENTE (Fase 1 · mapa completo): 180x132 tiles = el triple del mapa anterior.
    La ciudad y la región original se incrustan en el centro (desplazadas SOX,SOY).
    ========================================================= */
-const CW=720,CH=528,SOX=38,SOY=28;
+const CW=Math.round(720*MS),CH=Math.round(528*MS),SOX=38,SOY=28;
 function embedLevel(B,S,ox,oy,m){
   for(let y=m;y<S.h-m;y++)for(let x=m;x<S.w-m;x++){const i=(y+oy)*B.w+x+ox,j=y*S.w+x;B.t[i]=S.t[j];B.ht[i]=S.ht[j]}
   const px=ox*TS,py=oy*TS;
@@ -987,7 +988,7 @@ const CONTS=[
   {id:'norte',cx:290,cy:70,rx:170,ry:62,b:'snow'},
   {id:'darama',cx:600,cy:300,rx:112,ry:190,b:'desert'},
   {id:'islaSO',cx:78,cy:462,rx:74,ry:60,b:'jungle'},
-  {id:'islaSE',cx:455,cy:452,rx:64,ry:62,b:'jungle'}];
+  {id:'islaSE',cx:455,cy:452,rx:64,ry:62,b:'jungle'}];CONTS.forEach(c=>{c.cx=Math.round(c.cx*MS);c.cy=Math.round(c.cy*MS);c.rx=Math.round(c.rx*MS);c.ry=Math.round(c.ry*MS)});
 /* ---------- Capital: Ciudad de OnlyCrash (continente central), se construye por partes ---------- */
 const CITY_GROUND={ciudad:'COBBLE',pantano:'DIRT',bosque:'DIRT',montana:'GRAVEL',palma:'SAND',brisa:'SAND'};
 function buildCity(L,d){
@@ -1085,6 +1086,9 @@ const INTERCITY=[
  [[505,270],[560,258],[580,231]],            // istmo -> Ankrahmun
  [[505,270],[500,310],[515,346]],            // istmo -> Khet
  [[560,387],[545,412],[534,439]]];           // Khet -> Darashia
+const _INT0=INTERCITY.map(r=>r.map(q=>q.slice()));
+(function(){const R=mulberry(5151);INTERCITY.length=0;_INT0.forEach(r=>{const mp=q=>{let b=null,bd=46;CITY_DEFS.forEach(d=>{const e=Math.hypot(q[0]-d.ox,q[1]-d.oy);if(e<bd){bd=e;b=d}});return b?[b.cx+(q[0]-b.ox),b.cy+(q[1]-b.oy)]:[q[0]*MS,q[1]*MS]};
+  const P=r.map(mp),out=[P[0]];for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i],L=Math.hypot(c[0]-a[0],c[1]-a[1]),n=Math.max(1,Math.round(L/26));for(let k=1;k<n;k++){const t=k/n,nx=-(c[1]-a[1])/L,ny=(c[0]-a[0])/L,w=(R()-.5)*16;out.push([Math.round(a[0]+(c[0]-a[0])*t+nx*w),Math.round(a[1]+(c[1]-a[1])*t+ny*w)])}out.push([Math.round(c[0]),Math.round(c[1])])}INTERCITY.push(out)})})();
 function buildRoads(L){
   const cr=(p0,p1,p2,p3,t)=>[0,1].map(i=>.5*((2*p1[i])+(-p0[i]+p2[i])*t+(2*p0[i]-5*p1[i]+4*p2[i]-p3[i])*t*t+(-p0[i]+3*p1[i]-3*p2[i]+p3[i])*t*t*t));
   INTERCITY.forEach(r=>{const P=[r[0],...r,r[r.length-1]],set=new Set();
@@ -1096,7 +1100,7 @@ const PORT_IDS=['pantano','escarcha','ankra','darashia','palma','brisa'];
 function buildPort(L,d){
   const W=L.w,H=L.h,dirs=[[0,1],[1,0],[-1,0],[0,-1]];let best=null;
   [.6,.35].forEach(TH=>{if(best)return;dirs.forEach(([ux,uy])=>{const px=uy,py=-ux,ext=ux?47:42;
-    for(let i=ext;i<ext+70;i++){const x=d.cx+ux*i,y=d.cy+uy*i;if(x<4||y<4||x>=W-4||y>=H-4)break;
+    for(let i=ext;i<ext+140;i++){const x=d.cx+ux*i,y=d.cy+uy*i;if(x<4||y<4||x>=W-4||y>=H-4)break;
       if(L.get(x,y)===T.WATER){
         let ok=1,wat=0,tot=0;
         for(let a=-3;a<=10;a++)for(let b=-3;b<=10;b++){const wx=x+a*ux+b*px,wy=y+a*uy+b*py;if(wx<2||wy<2||wx>=W-2||wy>=H-2){ok=0;break}
@@ -1120,7 +1124,7 @@ function buildPort(L,d){
   const c=[T_(-3,-3),T_(10,10)];L.zones.unshift({n:'Muelle de '+d.name,x0:Math.min(c[0][0],c[1][0]),y0:Math.min(c[0][1],c[1][1]),x1:Math.max(c[0][0],c[1][0]),y1:Math.max(c[0][1],c[1][1]),pvp:'safe',lv:'Zona segura',ic:'⚓'});
   return true}
 function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle='city';L.noSpawn=[];
-  const W=CW,H=CH;
+  const W=CW,H=CH,Q=v=>Math.round(v*MS);
   L.t.fill(T.WATER);
   const cid=new Int8Array(W*H).fill(-1);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){let best=-1,bv=1;
@@ -1145,17 +1149,17 @@ function emptySurface(){const L=new Level('sur','Superficie',CW,CH);L.wallStyle=
     for(let dx=-1;dx<=1;dx++)if(isLand(xi+dx,yi))L.t[yi*W+xi+dx]=T.WATER}};
   const lake=(x,y,r,sd,ring)=>{disc(L,x,y,r+4,ring||T.GRASS,{j:2,seed:sd,only:[T.SAND,T.DIRT,T.GRAVEL,T.GRASS,T.SWAMP,T.TUNDRA,T.SNOW]});disc(L,x,y,r,T.WATER,{j:1.5,seed:sd+30,only:[T.GRASS,T.SAND,T.DIRT,T.GRAVEL,T.SWAMP,T.TUNDRA,T.SNOW]})};
   // continente central
-  [[170,250,9],[330,215,8],[120,340,7],[290,400,9],[380,330,7],[210,170,6]].forEach(([x,y,r],i)=>lake(x,y,r,900+i));
-  river(170,259,290,391,1);river(330,223,380,323,2);river(210,176,330,207,3);river(120,347,170,241,4);
+  [[170,250,9],[330,215,8],[120,340,7],[290,400,9],[380,330,7],[210,170,6]].forEach(([x,y,r],i)=>lake(Q(x),Q(y),Math.round(r*1.2),900+i));
+  river(Q(170),Q(259),Q(290),Q(391),1);river(Q(330),Q(223),Q(380),Q(323),2);river(Q(210),Q(176),Q(330),Q(207),3);river(Q(120),Q(347),Q(170),Q(241),4);
   // Darama: oasis unidos por un rio que no llega al mar
   const D=CONTS[2],oasis=[[D.cx-30,D.cy-60,7],[D.cx+40,D.cy+70,6],[D.cx-50,D.cy+110,5]];
   oasis.forEach(([ox,oy,r],i)=>lake(ox,oy,r,800+i));
   river(oasis[0][0],oasis[0][1]+7,oasis[1][0],oasis[1][1]-6,5);
   // norte: lagos helados
-  [[220,70,7],[360,85,8]].forEach(([x,y,r],i)=>lake(x,y,r,950+i,T.ICE));
+  [[220,70,7],[360,85,8]].forEach(([x,y,r],i)=>lake(Q(x),Q(y),Math.round(r*1.2),950+i,T.ICE));
   // istmo (paso por tierra) entre el continente central y Darama
-  for(let x=430;x<=505;x++){const yy=Math.round(270+Math.sin(x*.12)*4);for(let dy=-4;dy<=4;dy++){const i=(yy+dy)*W+x;if(L.t[i]===T.WATER||Math.abs(dy)>=3)L.t[i]=Math.abs(dy)>=3?T.GRAVEL:T.DIRT}}
-  const M=CONTS[0];L.start={x:290.5*TS,y:293.5*TS};/* plaza libre de la capital (antes caía en la puerta de la herrería) */
+  for(let x=Q(430);x<=Q(505);x++){const yy=Math.round(Q(270)+Math.sin(x*.12)*4);for(let dy=-4;dy<=4;dy++){const i=(yy+dy)*W+x;if(L.t[i]===T.WATER||Math.abs(dy)>=3)L.t[i]=Math.abs(dy)>=3?T.GRAVEL:T.DIRT}}
+  const M=CONTS[0];L.start={x:(CITY_DEFS[0].cx+5.5)*TS,y:(CITY_DEFS[0].cy+3.5)*TS};/* plaza libre de la capital (antes caía en la puerta de la herrería) */
   L.t[Math.round(M.cy)*W+Math.round(M.cx)]=T.GRASS;
   L.arr.default=L.start;return L}
 function buildWorld(){
@@ -1170,7 +1174,7 @@ function buildWorld(){
      const bd='wd_'+BI[d.id].slice(2),RD=REGIONES[bd];
      if(RD)[[d.cx-50,d.cy-130,d.cx+50,d.cy-88],[d.cx-50,d.cy+88,d.cx+50,d.cy+130],[d.cx+96,d.cy-42,d.cx+145,d.cy+42],[d.cx-145,d.cy-42,d.cx-96,d.cy+42]].forEach(r=>{
        S.spawns.push({n:5,x0:r[0]*TS,y0:r[1]*TS,x1:r[2]*TS,y1:r[3]*TS,lv:RD.lv,bi:bd})})})}
-[['Selvas del Suroeste',0,395,160,528,'Nv 10+'],['Selvas del Sureste',390,385,505,528,'Nv 10+'],['Glaciar del Norte',100,0,480,138,'Nv 20+'],['Desierto de Darama',482,60,720,528,'Nv 15+'],['Tierras Salvajes',0,0,720,528,'Nv 1+']].forEach(z=>LV.sur.zones.push({n:z[0],x0:z[1],y0:z[2],x1:z[3],y1:z[4],pvp:'open',lv:z[5],ic:'⚔'}));/* mundo nuevo: mapa vacio, se construye por partes (empezando por el suelo) */
+[['Selvas del Suroeste',0,395,160,528,'Nv 10+'],['Selvas del Sureste',390,385,505,528,'Nv 10+'],['Glaciar del Norte',100,0,480,138,'Nv 20+'],['Desierto de Darama',482,60,720,528,'Nv 15+'],['Tierras Salvajes',0,0,720,528,'Nv 1+']].forEach(z=>LV.sur.zones.push({n:z[0],x0:Math.round(z[1]*MS),y0:Math.round(z[2]*MS),x1:Math.round(z[3]*MS),y1:Math.round(z[4]*MS),pvp:'open',lv:z[5],ic:'⚔'}));/* mundo nuevo: mapa vacio, se construye por partes (empezando por el suelo) */
   LV.torre2=genTower2();
   LV.esm1=genIsla();
   LV.hie1=genIslaHielo();LV.vol1=genIslaVolcan();LV.pir1=genArchipielago();
