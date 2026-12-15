@@ -59,6 +59,10 @@ vec3 pat(float t,vec2 p){
 }`).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=pat(vT,vP);');};
 const scatterMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide});const dispC=m=>{m.traverse(o=>{if(o.geometry)o.geometry.dispose()})};
 const chunks=new Map();let curLv=null;const gGroup=new THREE.Group();scene.add(gGroup);
+const ZT={snow:[1.28,1.3,1.4],desert:[1.5,1.32,.98],tropic:[1.05,1.22,.92],rock:[.82,.82,.9],swamp:[.78,.92,.72],forest:[.86,1.1,.8]};
+const zoneMap=new WeakMap();
+function zoneAt(L,x,y){let z=zoneMap.get(L);if(!z){z={cells:new Map(),bs:(L.buildings||[]).filter(b=>b.th&&ZT[b.th])};zoneMap.set(L,z)}
+  if(!z.bs.length)return null;const k=(x>>3)+','+(y>>3);if(z.cells.has(k))return z.cells.get(k);let best=null,bd=28;for(const b of z.bs){const d=Math.hypot(b.tx+b.w/2-x,b.ty+b.h/2-y);if(d<bd){bd=d;best=ZT[b.th]}}z.cells.set(k,best);return best}
 function buildChunk(L,cx,cy){
   const P=[],C=[],TT=[],PP=[];let curT=0,mode=0;const quad=(a,b,c,d,col,k=1)=>{const r=col[0]*k/255,g=col[1]*k/255,bl=col[2]*k/255;for(const v of [a,b,c,a,c,d]){P.push(v[0],v[1],v[2]);C.push(r,g,bl);TT.push(curT);if(mode===0)PP.push(v[0],v[2]);else if(mode===1)PP.push(v[2],v[1]);else PP.push(v[0],v[1])}};
   const x0=cx*CH,y0=cy*CH,x1=Math.min(L.w,x0+CH),y1=Math.min(L.h,y0+CH);
@@ -66,7 +70,7 @@ function buildChunk(L,cx,cy){
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
     const i=y*L.w+x,t=L.t[i];const wall=(t===T.WALL||t===T.ROCK);if(wall&&L.edge&&L.edge[i]!==1)continue;
     const col=TC[t]||TC[0],j=.9+sn(x,y)*.14+hsh(x,y)*.06,h=topH(x,y);curT=t;mode=0;
-    {const own=!(t===T.WALL||t===T.ROCK||t===0);const cc=(cx,cy)=>{if(!own)return col;let r=0,g=0,b=0,n=0;for(const[ox,oy]of[[-1,-1],[0,-1],[-1,0],[0,0]]){const X=cx+ox,Y=cy+oy;if(X<0||Y<0||X>=L.w||Y>=L.h)continue;const tt2=L.t[Y*L.w+X];if(tt2===T.WALL||tt2===T.ROCK||tt2===0)continue;const c=TC[tt2]||TC[0];r+=c[0];g+=c[1];b+=c[2];n++}return n?[r/n,g/n,b/n]:col};
+    {const own=!(t===T.WALL||t===T.ROCK||t===0);const cc=(cx,cy)=>{if(!own)return col;let r=0,g=0,b=0,n=0;for(const[ox,oy]of[[-1,-1],[0,-1],[-1,0],[0,0]]){const X=cx+ox,Y=cy+oy;if(X<0||Y<0||X>=L.w||Y>=L.h)continue;const tt2=L.t[Y*L.w+X];if(tt2===T.WALL||tt2===T.ROCK||tt2===0)continue;let c=TC[tt2]||TC[0];if(tt2===2||tt2===14||tt2===15){const zt=zoneAt(L,X,Y);if(zt)c=[c[0]*zt[0],c[1]*zt[1],c[2]*zt[2]]}r+=c[0];g+=c[1];b+=c[2];n++}return n?[r/n,g/n,b/n]:col};
     const vs=[[x,h,y],[x,h,y+1],[x+1,h,y+1],[x+1,h,y]],cs=[cc(x,y),cc(x,y+1),cc(x+1,y+1),cc(x+1,y)];for(const i of [0,1,2,0,2,3]){const v=vs[i],c=cs[i];P.push(v[0],v[1],v[2]);C.push(c[0]*j/255,c[1]*j/255,c[2]*j/255);TT.push(curT);PP.push(v[0],v[2])}}
     // caras laterales cuando el vecino es mas bajo
     for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nh=topH(x+dx,y+dz);if(nh>=h-.01)continue;const lo=Math.min(nh,h-.02);const k=.62;mode=dx?1:2;
