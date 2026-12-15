@@ -218,6 +218,13 @@ await Promise.all(['elf','golem','oso','croc','bruja','caballero','wolf','orc','
 const BG={};
 await Promise.all(['tree','barrel','crate','chest','table','anvil','bookshelf','fountain','lamp','column','statue','altar','forge','cauldron','sacks','goldpile','bench'].map(async n=>{try{const g=await load(n);g.scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map)o.material.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())});const bx=new THREE.Box3().setFromObject(g.scene);g.userData.bx=bx;BG[n]=g}catch(e){console.warn('edificio',n,'no disponible')}}));
 const BMAP={templo:'templo',taberna:'taberna',herreria:'herreria',alquimia:'alquimia',banco:'banco',torre:'torre',palacio:'palacio',ayuntamiento:'ayuntamiento',casa:'casa2',puesto:'puesto',sala:'sala'};
+const WG={};
+{const WL={sword:1.2,dagger:.65,mace:1.25,axe:1.15,bow:1.15,staff:1.7};
+await Promise.all(Object.keys(WL).map(async n=>{try{const g=await load('w_'+n),r=g.scene,b0=new THREE.Box3().setFromObject(r),sz=b0.getSize(new THREE.Vector3());
+ const w=new THREE.Group();w.add(r);if(sz.x>=sz.y&&sz.x>=sz.z)w.rotation.z=Math.PI/2;else if(sz.z>=sz.y&&sz.z>=sz.x)w.rotation.x=Math.PI/2;w.updateMatrixWorld(true);
+ const b1=new THREE.Box3().setFromObject(w),L=b1.max.y-b1.min.y,k=WL[n]/L,o=new THREE.Group();o.add(w);o.scale.setScalar(k);w.position.y-=b1.min.y;
+ w.position.x-=(b1.max.x+b1.min.x)/2;w.position.z-=(b1.max.z+b1.min.z)/2;if(n==='bow')w.position.y-=L/2;
+ o.traverse(q=>{if(q.isMesh)q.castShadow=true});WG[n]=o}catch(e){console.error('arma',n,e)}}))}
 const pool=new Map();const used=new Set();
 function freeEnt(e){e.m.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose();if(o.isMesh&&o.material)o.material.dispose()})}
 function clip(g,names){for(const n of names){const c=g.animations.find(c=>c.name===n);if(c)return c}return g.animations[0]||new THREE.AnimationClip('vacio',1,[])}
@@ -484,7 +491,7 @@ function overlay(L,z){
 
 // ---------- arma en la mano del heroe (segun el arma de su raza)
 const wMat=new THREE.MeshStandardMaterial({color:0xcfd6e0,metalness:.8,roughness:.35}),wWood=new THREE.MeshStandardMaterial({color:0x6a4a2c,roughness:.8}),wGlow=new THREE.MeshBasicMaterial({color:0x9fd6ff});
-function makeWeapon(t){const g=new THREE.Group(),bx=(w,h,d,m,y)=>{const q=new THREE.Mesh(boxG,m);q.scale.set(w,h,d);q.position.y=y;g.add(q);return q},cy=(r,h,m,y)=>{const q=new THREE.Mesh(cylG,m);q.scale.set(r*2,h,r*2);q.position.y=y;g.add(q);return q};
+function makeWeapon(t){const WN={sword:'sword',dagger:'dagger',hammer:'mace',axe:'axe',bow:'bow',staff:'staff'}[t];if(WN&&WG[WN])return WG[WN].clone(true);const g=new THREE.Group(),bx=(w,h,d,m,y)=>{const q=new THREE.Mesh(boxG,m);q.scale.set(w,h,d);q.position.y=y;g.add(q);return q},cy=(r,h,m,y)=>{const q=new THREE.Mesh(cylG,m);q.scale.set(r*2,h,r*2);q.position.y=y;g.add(q);return q};
   if(t==='sword'){cy(.03,.3,wWood,0);bx(.3,.05,.06,wMat,.17);bx(.07,1.0,.02,wMat,.72)}
   else if(t==='dagger'){cy(.025,.22,wWood,0);bx(.2,.04,.05,wMat,.12);bx(.06,.55,.02,wMat,.42)}
   else if(t==='hammer'){cy(.035,1.1,wWood,.5);bx(.4,.28,.28,wMat,1.1)}
@@ -534,5 +541,5 @@ try{const pv=document.getElementById('pvw');
       if(hd)setLook(hd.children[0],id,{skin:Math.max(0,dv('#chSkin')),hair:dv('#hairBox'),top:dv('#swTop'),legs:dv('#swLegs'),boots:dv('#swBoots')},cg);
       st.mix.forEach(m=>m.update(dt));hd.rotation.y=now/2200;st.cm.position.set(0,1.05,5.2);st.cm.lookAt(0,.92,0);st.r.render(st.sc,st.cm)};requestAnimationFrame(loop)}
 }catch(e){console.warn('creador3d',e)}
-window.__r3d={setLook,raceModel,spawn,G,mobKind,scene,cam3,renderer,pool,chunks,proj};
+window.__r3d={WG,setLook,raceModel,spawn,G,mobKind,scene,cam3,renderer,pool,chunks,proj};
 console.log('VoidSpire 3D listo');
