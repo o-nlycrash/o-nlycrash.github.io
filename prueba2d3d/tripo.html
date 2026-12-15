@@ -291,7 +291,7 @@ function doAct(name){if(player.mode==='act')return;tgt=null;const c=ACT[name],a=
  if(isP){player.walk.fadeOut(.2);player.idle.reset().fadeIn(.2).play();player.proc={name,dur:PK[name].dur};player.procT=0;player.acting=null;player.shotT=null;player.mode='act';player.actUntil=performance.now()+PK[name].dur*3000+800;if(window.__sw)window.__sw.visible=true;return}
  player.idle.fadeOut(.25);player.walk.fadeOut(.25);a.reset();a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.timeScale=c.ts;a.time=c.start;a.fadeIn(.25).play();
  player.acting=a;player.actEnd=c.start+c.span;player.mode='act';player.actUntil=performance.now()+c.span/c.ts*3000+800;player.shotT=c.shot||null;
- if(window.__sw){__sw.visible=(name==='slash');__sw.rotation.x=(name==='slash')?-1.5:0}}
+ if(window.__sw){__sw.visible=(name==='slash');__sw.rotation.x=(name==='slash')?-1.5:0;__sw.rotation.z=(name==='slash')?.3:0;player.swFade=0}}
 const orbs=[];window.__orbs=orbs;window.__OL=orbLight;
 function shoot(){const g=new THREE.Mesh(new THREE.SphereGeometry(.18,16,12),new THREE.MeshBasicMaterial({color:0x9fd8ff}));
  const hp=new THREE.Vector3();(window.__hand||player.m).getWorldPosition(hp);const yaw=player.m.rotation.y;const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
@@ -305,8 +305,9 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(tgt&&player.mode!=='act'){const dx=tgt.x-px,dz=tgt.z-pz,dd=Math.hypot(dx,dz);if(dd<.12)tgt=null;else{const sp=3.6*dt,nx=px+dx/dd*sp,nz=pz+dz/dd*sp;let mv=false;if(!blocked(nx,pz)){px=nx;mv=true}if(!blocked(px,nz)){pz=nz;mv=true}if(!mv)tgt=null;
   pyaw=Math.atan2(dx,dz)}}
  }
- if(player.mode!=='act'||(player.acting&&player.acting.time>=player.actEnd)||(player.proc&&player.procT>=player.proc.dur)||now>player.actUntil){if(player.proc){player.proc=null;player.mode='idle'}if(player.acting){if(player.shotT){player.shotT=null;shoot()}if(window.__sw){__sw.visible=true;__sw.rotation.x=0}player.acting.fadeOut(.4);player.idle.reset().fadeIn(.35).play();player.mode='idle';player.acting=null}setMode(player,(tgt||held.size)?'walk':'idle')}player.m.position.set(px,0,pz);let dy=pyaw-player.m.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));player.m.rotation.y+=dy*Math.min(1,dt*18);
+ if(player.mode!=='act'||(player.acting&&player.acting.time>=player.actEnd)||(player.proc&&player.procT>=player.proc.dur)||now>player.actUntil){if(player.proc){player.proc=null;player.mode='idle'}if(player.acting){if(player.shotT){player.shotT=null;shoot()}if(window.__sw){__sw.visible=true;if(__sw.rotation.x!==0)player.swFade=.4}player.acting.fadeOut(.4);player.idle.reset().fadeIn(.35).play();player.mode='idle';player.acting=null}setMode(player,(tgt||held.size)?'walk':'idle')}player.m.position.set(px,0,pz);let dy=pyaw-player.m.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));player.m.rotation.y+=dy*Math.min(1,dt*18);
  for(const mx of mixers)mx.update(dt);
+ if(player.swFade>0&&window.__sw){player.swFade=Math.max(0,player.swFade-dt);const f=player.swFade/.4;__sw.rotation.x=-1.5*f;__sw.rotation.z=.3*f}
  if(player.proc){player.procT+=dt;procApply(player.proc.name,Math.min(player.procT,player.proc.dur))}
  if(player.shotT&&player.acting&&player.acting.time>=player.shotT){player.shotT=null;shoot()}
  let lit=null;for(let i=orbs.length-1;i>=0;i--){const o=orbs[i];o.t+=dt;o.g.position.addScaledVector(o.dir,dt*10);const sc=Math.min(1,o.t/.1,Math.max(0,(.8-o.t)/.15));o.g.scale.setScalar(Math.max(.01,sc));let hit=false;for(const m of mons){if(Math.hypot(m.m.position.x-o.g.position.x,m.m.position.z-o.g.position.z)<1)hit=true}if(o.t>.8||hit){scene.remove(o.g);orbs.splice(i,1)}else lit=o}
@@ -322,4 +323,4 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 window.__P=player;window.__doAct=(n,d,c)=>doAct(n,d,c);window.__T={freeze:false,setP(x,z){px=x;pz=z;camT.set(x,0,z);tgt=null},setZoom(z){zoom=z},get cam(){return cam}};
 if(q.get('x')){window.__T.setP(+q.get('x'),+q.get('y'))}
 requestAnimationFrame(frame);
-</script><div style="position:fixed;left:50%;top:8px;transform:translateX(-50%);padding:4px 10px;background:rgba(200,0,0,.8);color:#fff;font:12px sans-serif;border-radius:6px;z-index:9">VERSION 13 · espada hacia adelante</div></body></html>
+</script><div style="position:fixed;left:50%;top:46px;transform:translateX(-50%);padding:4px 10px;background:rgba(200,0,0,.8);color:#fff;font:12px sans-serif;border-radius:6px;z-index:9">VERSION 14 · espada</div></body></html>
