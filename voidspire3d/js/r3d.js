@@ -34,9 +34,9 @@ const sn=(x,y)=>{const f=.22,u=x*f,v=y*f,i=Math.floor(u),k=Math.floor(v),a=u-i,b
 const groundMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0});
 
 groundMat.onBeforeCompile=sh=>{sh.uniforms.uT={value:0};sh.uniforms.uBox={value:new THREE.Vector4(0,0,0,0)};sh.uniforms.uLow={value:0};sh.uniforms.uY0={value:0};groundMat.userData.sh=sh;
-sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float tt;attribute vec2 pp;varying float vT;varying vec2 vP;uniform vec4 uBox;uniform float uLow,uY0;').replace('#include <begin_vertex>','#include <begin_vertex>\nvT=tt;vP=pp;if(uLow>0.&&transformed.y>uY0+.45&&transformed.x>uBox.x&&transformed.x<uBox.z&&transformed.z>uBox.y&&transformed.z<uBox.w)transformed.y=uY0+(transformed.y-uY0)*(1.-.6*uLow);');
+sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float tt;attribute vec2 pp;attribute vec4 nbt;varying float vT;varying vec2 vP;varying vec4 vNb;uniform vec4 uBox;uniform float uLow,uY0;').replace('#include <begin_vertex>','#include <begin_vertex>\nvT=tt;vP=pp;vNb=nbt;if(uLow>0.&&transformed.y>uY0+.45&&transformed.x>uBox.x&&transformed.x<uBox.z&&transformed.z>uBox.y&&transformed.z<uBox.w)transformed.y=uY0+(transformed.y-uY0)*(1.-.6*uLow);');
 sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-varying float vT;varying vec2 vP;uniform float uT;
+varying float vT;varying vec2 vP;varying vec4 vNb;uniform float uT;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float edge(vec2 f,float w){return smoothstep(0.,w,f.x)*smoothstep(0.,w,f.y)*smoothstep(0.,w,1.-f.x)*smoothstep(0.,w,1.-f.y);}
@@ -76,7 +76,7 @@ vec3 pat(float t,vec2 p){
  if(t==10.){float w=.7+.5*vn(p*4.+uT*.5)+.4*vn(p*11.-uT*.8);return vec3(w*1.3,w*.75,w*.3);}
  if(t==16.){float s=step(.5,fract(p.x*4.));return vec3(.9+.14*s,.9,.9)*(.93+.1*n3);}
  return vec3(.88+.18*n2);
-}`).replace('#include <color_fragment>','#include <color_fragment>\n{bool tl=(vT==2.||vT==15.||vT==14.||vT==9.||vT==13.||vT==8.||vT==11.||vT==12.);vec2 q=vP+(tl?vec2(0.):(vec2(vn(vP*.35),vn(vP*.35+9.))-.5)*.5);float big=vn(q*.045)*.55+vn(q*.13)*.45;float tint=vn(q*.021+4.);vec3 warm=vec3(1.06,1.0,.9),cool=vec3(.92,.98,1.04);diffuseColor.rgb*=pat(vT,q)*(.8+.4*big)*mix(cool,warm,smoothstep(.35,.65,tint));}')
+}`).replace('#include <color_fragment>','#include <color_fragment>\n{bool tl=(vT==2.||vT==15.||vT==14.||vT==9.||vT==13.||vT==8.||vT==11.||vT==12.);vec2 q=vP+(tl?vec2(0.):(vec2(vn(vP*.35),vn(vP*.35+9.))-.5)*.5);float big=vn(q*.045)*.55+vn(q*.13)*.45;float tint=vn(q*.021+4.);vec3 warm=vec3(1.06,1.0,.9),cool=vec3(.92,.98,1.04);vec3 pc=pat(vT,vT==0.?q:q);{vec2 fq=fract(vP);float ed[4];ed[0]=fq.y;ed[1]=1.-fq.x;ed[2]=1.-fq.y;ed[3]=fq.x;float nz=vn(vP*7.+3.)-.5;for(int si=0;si<4;si++){float nt=floor((si==0?vNb.x:si==1?vNb.y:si==2?vNb.z:vNb.w)+.5);if(nt>.5&&ed[si]<.5){float bb=1.-smoothstep(0.,.5,ed[si]);float sg=nt>vT?1.:-1.;float kk=smoothstep(.35,.65,.5*bb+nz*sg*1.1*bb);pc=mix(pc,pat(nt,q),kk);}}}diffuseColor.rgb*=pc*(.8+.4*big)*mix(cool,warm,smoothstep(.35,.65,tint));}')
 .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {if(vT>.5&&vT!=6.&&vT!=10.){float hh=hgt(vT,vP);vec3 dpx=dFdx(-vViewPosition),dpy=dFdy(-vViewPosition);float dhx=dFdx(hh),dhy=dFdy(hh);vec3 R1=cross(dpy,normal),R2=cross(normal,dpx);float det=dot(dpx,R1);float fade=1.-smoothstep(14.,40.,length(vViewPosition));vec3 gr=sign(det)*(dhx*R1+dhy*R2);normal=normalize(abs(det)*normal-gr*.55*fade);}}`);};
 const scatterMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide});const dispC=m=>{m.traverse(o=>{if(o.geometry)o.geometry.dispose()})};
@@ -94,7 +94,7 @@ function visT(L,x,y){const i=y*L.w+x,t=L.t[i];if(t!==T.COBBLE&&t!==2||L.id!=='su
     lawnMap.set(L,m)}
   return m[i]?T.GRASS:t}
 function buildChunk(L,cx,cy){
-  const P=[],C=[],TT=[],PP=[];let curT=0,mode=0;const quad=(a,b,c,d,col,k=1)=>{const r=col[0]*k/255,g=col[1]*k/255,bl=col[2]*k/255;for(const v of [a,b,c,a,c,d]){P.push(v[0],v[1],v[2]);C.push(r,g,bl);TT.push(curT);if(mode===0)PP.push(v[0],v[2]);else if(mode===1)PP.push(v[2],v[1]);else PP.push(v[0],v[1])}};
+  const P=[],C=[],TT=[],PP=[],NB=[];let curT=0,mode=0;const quad=(a,b,c,d,col,k=1)=>{const r=col[0]*k/255,g=col[1]*k/255,bl=col[2]*k/255;for(const v of [a,b,c,a,c,d]){P.push(v[0],v[1],v[2]);C.push(r,g,bl);TT.push(curT);NB.push(0,0,0,0);if(mode===0)PP.push(v[0],v[2]);else if(mode===1)PP.push(v[2],v[1]);else PP.push(v[0],v[1])}};
   const x0=cx*CH,y0=cy*CH,x1=Math.min(L.w,x0+CH),y1=Math.min(L.h,y0+CH);
   const topH=(x,y)=>{if(x<0||y<0||x>=L.w||y>=L.h)return 0;const i=y*L.w+x,t=L.t[i];let h=L.ht[i]*EL;if((t===T.WALL||t===T.ROCK))h+=WALLH;if(t===T.WATER)h-=.12;return h};
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
@@ -111,8 +111,9 @@ function buildChunk(L,cx,cy){
           mode=1;quad([x1b,hi,z0b],[x1b,hi,z1b],[x1b,lo,z1b],[x1b,lo,z0b],col,.7*j);quad([x0b,hi,z1b],[x0b,hi,z0b],[x0b,lo,z0b],[x0b,lo,z1b],col,.7*j);
           mode=2;quad([x1b,hi,z1b],[x0b,hi,z1b],[x0b,lo,z1b],[x1b,lo,z1b],col,.62*j);quad([x0b,hi,z0b],[x1b,hi,z0b],[x1b,lo,z0b],[x0b,lo,z0b],col,.62*j)}
         continue}}
+    const nbv=[0,0,0,0];if(!wall&&t!==0){[[0,-1],[1,0],[0,1],[-1,0]].forEach((d,k)=>{const X=x+d[0],Y=y+d[1];if(X<0||Y<0||X>=L.w||Y>=L.h)return;const tn=visT(L,X,Y);if(tn!==t&&tn!==T.WALL&&tn!==T.ROCK&&tn!==0&&tn!==10&&t!==10)nbv[k]=tn})}
     {const own=!(t===T.WALL||t===T.ROCK||t===0);const cc=(cx,cy)=>{if(!own)return col;let r=0,g=0,b=0,n=0;for(const[ox,oy]of[[-1,-1],[0,-1],[-1,0],[0,0]]){const X=cx+ox,Y=cy+oy;if(X<0||Y<0||X>=L.w||Y>=L.h)continue;const tt2=visT(L,X,Y);if(tt2===T.WALL||tt2===T.ROCK||tt2===0)continue;let c=TC[tt2]||TC[0];if(tt2===2||tt2===14||tt2===15){const zt=zoneAt(L,X,Y);if(zt)c=[c[0]*zt[0],c[1]*zt[1],c[2]*zt[2]]}r+=c[0];g+=c[1];b+=c[2];n++}return n?[r/n,g/n,b/n]:col};
-    const vs=[[x,h,y],[x,h,y+1],[x+1,h,y+1],[x+1,h,y]],cs=[cc(x,y),cc(x,y+1),cc(x+1,y+1),cc(x+1,y)];for(const i of [0,1,2,0,2,3]){const v=vs[i],c=cs[i];P.push(v[0],v[1],v[2]);C.push(c[0]*j/255,c[1]*j/255,c[2]*j/255);TT.push(curT);PP.push(v[0],v[2])}}
+    const vs=[[x,h,y],[x,h,y+1],[x+1,h,y+1],[x+1,h,y]],cs=[cc(x,y),cc(x,y+1),cc(x+1,y+1),cc(x+1,y)];for(const i of [0,1,2,0,2,3]){const v=vs[i],c=cs[i];P.push(v[0],v[1],v[2]);C.push(c[0]*j/255,c[1]*j/255,c[2]*j/255);TT.push(curT);PP.push(v[0],v[2]);NB.push(...nbv)}}
     // caras laterales cuando el vecino es mas bajo
     for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nh=topH(x+dx,y+dz);if(nh>=h-.01)continue;const lo=Math.min(nh,h-.02);const k=.62;mode=dx?1:2;
       if(dx===1)quad([x+1,h,y],[x+1,h,y+1],[x+1,lo,y+1],[x+1,lo,y],col,k*j);
@@ -131,7 +132,7 @@ function buildChunk(L,cx,cy){
       tri(P3,P2,Tp,col);tri(P2,P1,Tp,dk);tri(P1,P0,Tp,col);tri(P0,P3,Tp,dk)}
   }
   let sm=null;if(SP.length){const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(SP,3));sg.setAttribute('color',new THREE.Float32BufferAttribute(SC,3));sg.computeVertexNormals();sm=new THREE.Mesh(sg,scatterMat);sm.castShadow=false;sm.receiveShadow=true}
-  if(!P.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('tt',new THREE.Float32BufferAttribute(TT,1));g.setAttribute('pp',new THREE.Float32BufferAttribute(PP,2));g.computeVertexNormals();
+  if(!P.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('tt',new THREE.Float32BufferAttribute(TT,1));g.setAttribute('pp',new THREE.Float32BufferAttribute(PP,2));g.setAttribute('nbt',new THREE.Float32BufferAttribute(NB,4));g.computeVertexNormals();
   const m=new THREE.Mesh(g,groundMat);m.receiveShadow=true;m.castShadow=false;if(sm)m.add(sm);return m}
 function syncGround(L,cxT,cyT){
   if(curLv!==L){pGroup.clear();propMap.clear();for(const m of chunks.values()){if(m){gGroup.remove(m);dispC(m)}}chunks.clear();curLv=L;for(const g of bGroup.children)disposeBuilding(g);bGroup.clear();bMeshes.clear();for(const e of pool.values()){scene.remove(e.g);freeEnt(e)}pool.clear()}
