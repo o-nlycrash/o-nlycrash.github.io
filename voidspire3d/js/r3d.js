@@ -13,7 +13,7 @@ const M=u=>new URL('../models/'+u,import.meta.url).href;
 const cv3=document.createElement('canvas');cv3.id='c3';cv3.style.cssText='position:fixed;inset:0;display:block;touch-action:none;z-index:0';
 const c2=document.getElementById('c');c2.style.zIndex='1';c2.style.background='transparent';c2.style.pointerEvents=c2.style.pointerEvents;document.body.insertBefore(cv3,c2);
 const renderer=new THREE.WebGLRenderer({canvas:cv3,antialias:!IS_TOUCH,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_TOUCH?1.25:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_TOUCH?1.6:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
 const scene=new THREE.Scene();const FOG=0x1a1e26;scene.background=new THREE.Color(0x05070b);scene.fog=new THREE.Fog(FOG,40,110);
 const cam3=new THREE.PerspectiveCamera(32,1,.5,300);
@@ -26,6 +26,7 @@ addEventListener('resize',resize);resize();
 const TC=[[10,12,16],[206,212,222],[104,98,90],[98,78,54],[96,104,92],[52,64,50],[44,74,92],[150,134,98],[70,66,72],[90,86,92],[200,72,30],[70,66,64],[92,66,44],[84,82,80],[108,98,80],[112,76,62],[118,44,46],[170,196,210],[120,114,106],[78,96,54]];
 const hsh=(a,b)=>{let h=(a*374761393+b*668265263)>>>0;h=((h^(h>>>13))*1274126177)>>>0;return(h&1023)/1023};
 
+const sn=(x,y)=>{const f=.22,u=x*f,v=y*f,i=Math.floor(u),k=Math.floor(v),a=u-i,b=v-k,sm=t=>t*t*(3-2*t),p=sm(a),q=sm(b);return(hsh(i,k)*(1-p)+hsh(i+1,k)*p)*(1-q)+(hsh(i,k+1)*(1-p)+hsh(i+1,k+1)*p)*q};
 // ---------- suelo por chunks
 const groundMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0});
 const chunks=new Map();let curLv=null;const gGroup=new THREE.Group();scene.add(gGroup);
@@ -35,7 +36,7 @@ function buildChunk(L,cx,cy){
   const topH=(x,y)=>{if(x<0||y<0||x>=L.w||y>=L.h)return 0;const i=y*L.w+x,t=L.t[i];let h=L.ht[i]*EL;if((t===T.WALL||t===T.ROCK))h+=WALLH;if(t===T.WATER)h-=.12;return h};
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
     const i=y*L.w+x,t=L.t[i];const wall=(t===T.WALL||t===T.ROCK);if(wall&&L.edge&&L.edge[i]!==1)continue;
-    const col=TC[t]||TC[0],j=.86+hsh(x,y)*.28,h=topH(x,y);
+    const col=TC[t]||TC[0],j=.9+sn(x,y)*.14+hsh(x,y)*.06,h=topH(x,y);
     quad([x,h,y],[x,h,y+1],[x+1,h,y+1],[x+1,h,y],col,j);
     // caras laterales cuando el vecino es mas bajo
     for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nh=topH(x+dx,y+dz);if(nh>=h-.01)continue;const lo=Math.min(nh,h-.02);const k=.62;
@@ -76,7 +77,7 @@ for(const n of['elf','golem','oso','croc','bruja','caballero','wolf','orc','skel
   for(const c of g.animations)for(const t of c.tracks){if(t.name.endsWith('.position')){const nd=g.scene.getObjectByName(t.name.split('.')[0]),v=t.values,a=nd?nd.position.x:v[0],b=nd?nd.position.y:v[1],d=nd?nd.position.z:v[2];for(let j=0;j<v.length;j+=3){v[j]=a;v[j+1]=b;v[j+2]=d}}}
   const bx=new THREE.Box3().setFromObject(g.scene);g.userData.h=bx.max.y-bx.min.y;g.userData.minY=bx.min.y;G[n]=g}catch(e){console.error('modelo',n,e)}}
 const BG={};
-for(const n of['tree','templo','taberna','herreria','alquimia','banco','torre','palacio','ayuntamiento','house','puesto','sala']){try{const g=await load(n);const bx=new THREE.Box3().setFromObject(g.scene);g.userData.bx=bx;BG[n]=g}catch(e){console.warn('edificio',n,'no disponible')}}
+for(const n of['tree','templo','taberna','herreria','alquimia','banco','torre','palacio','ayuntamiento','house','puesto','sala']){try{const g=await load(n);g.scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map)o.material.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())});const bx=new THREE.Box3().setFromObject(g.scene);g.userData.bx=bx;BG[n]=g}catch(e){console.warn('edificio',n,'no disponible')}}
 const BMAP={templo:'templo',taberna:'taberna',herreria:'herreria',alquimia:'alquimia',banco:'banco',torre:'torre',palacio:'palacio',ayuntamiento:'ayuntamiento',casa:'house',puesto:'puesto',sala:'sala'};
 const pool=new Map();const used=new Set();
 function freeEnt(e){e.m.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose();if(o.isMesh&&o.material)o.material.dispose()})}
