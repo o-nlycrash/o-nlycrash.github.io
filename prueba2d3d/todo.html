@@ -67,8 +67,8 @@ const grp=id=>id===19?'g':(id===2||id===14||id===15?'c':'o');
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){const id=T[y][x],b=BASE[id]||BASE[0],px=x*TS,py=y*TS;g.fillStyle=cl(b,5);g.fillRect(px,py,TS,TS);
  if(id===19){for(let i=0;i<16;i++){g.strokeStyle=R()<.5?'rgba(120,150,70,.55)':'rgba(30,48,24,.55)';g.lineWidth=1;const bx=px+R()*TS,by=py+R()*TS;g.beginPath();g.moveTo(bx,by);g.lineTo(bx+(R()-.5)*3,by-2-R()*3);g.stroke()}
   if(R()<.05){g.fillStyle=R()<.5?'#c8b6e0':'#e6d878';g.fillRect(px+R()*TS,py+R()*TS,2,2)}}
- else if(id===2||id===15){const n=id===15?4:3,hh=TS/n;for(let r=0;r<n;r++){let sx=px-R()*6;while(sx<px+TS){const w=7+R()*7,v=b[0]+(R()-.5)*34|0;g.fillStyle=`rgb(${v},${v-4},${v-10})`;g.beginPath();g.roundRect(Math.max(sx,px)+.5,py+r*hh+.5,Math.min(w,px+TS-sx)-1,hh-1,2);g.fill();sx+=w}}
-  g.strokeStyle='rgba(20,16,12,.45)';g.lineWidth=1;g.strokeRect(px+.5,py+.5,TS-1,TS-1)}
+ else if(id===2||id===15){const n=id===15?4:3,hh=TS/n;for(let r=0;r<n;r++){let sx=px-R()*6;while(sx<px+TS){const w=7+R()*7,v=b[0]+(R()-.5)*34|0;g.fillStyle=`rgb(${v+6},${v+2},${v-4})`;g.beginPath();g.roundRect(Math.max(sx,px)+.2,py+r*hh+.2,Math.min(w,px+TS-sx)-.4,hh-.4,2);g.fill();sx+=w}}
+  g.strokeStyle='rgba(20,16,12,.12)';g.lineWidth=1;g.strokeRect(px+.5,py+.5,TS-1,TS-1)}
  else if(id===14||id===3||id===7||id===13){for(let i=0;i<22;i++){const v=R()<.5?-26:22;g.fillStyle=`rgba(${v>0?255:0},${v>0?240:0},${v>0?220:0},.22)`;g.fillRect(px+R()*TS,py+R()*TS,1+R()*2.5,1+R()*2)}}
  else if(id===6){for(let i=0;i<6;i++){g.strokeStyle='rgba(170,210,230,.3)';g.beginPath();const wy=py+R()*TS;g.moveTo(px,wy);g.lineTo(px+TS,wy+(R()-.5)*3);g.stroke()}}
  else if(id===12){for(let r=0;r<4;r++){g.fillStyle=cl(b,10);g.fillRect(px,py+r*6,TS,5)}}}
@@ -83,8 +83,8 @@ const far=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandard
 
 // ---------- materiales
 const M=(c,t,r=.9)=>new THREE.MeshStandardMaterial({color:c,map:t||null,roughness:r});
-const mWood=M(0x4a3524,woodT),mWoodL=M(0x7a5a3a,woodT),mStone=M(0x8a857c,stoneT),mDoor=M(0x5a3d26,woodT);
-const mGlass=new THREE.MeshStandardMaterial({color:0x201a10,emissive:0xffa648,emissiveIntensity:1.5,roughness:.4});
+const mWood=M(0x7a5a3c,woodT),mWoodL=M(0x7a5a3a,woodT),mStone=M(0x8a857c,stoneT),mDoor=M(0x5a3d26,woodT);
+const mGlass=new THREE.MeshStandardMaterial({color:0x5a4020,emissive:0xffa648,emissiveIntensity:1.5,roughness:.4});
 const mShut=M(0x2e4636,woodT);
 const box=(w,h,d,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.castShadow=o.receiveShadow=true;return o};
 function put(o,x,y,z,p){o.position.set(x,y,z);p.add(o);return o}
@@ -121,8 +121,8 @@ function house(b){
  const rh=Math.min(d/2*.95,big?3.6:2.3),ov=.4;
  const rf=roofMesh(w,d,rh,ov,roofc);rf.position.y=Hh;P.add(rf);
  put(box(w+ov*2+.05,.18,.3,M(roof2,roofT)),0,Hh+rh+.05,0,P);
- for(const sx of[-1,1]){const gb=gable(sx*(w/2+.01),d,rh,wall);gb.position.y=Hh;P.add(gb);put(box(.12,.14,Math.hypot(d/2,rh)*2*0.0+.1,mWood),sx*(w/2+.03),Hh+.1,0,P)}
- for(const sx of[-1,1]){const sl=Math.hypot(d/2,rh);for(const sz of[-1,1]){const bm=box(.12,.12,sl,mWood);bm.position.set(sx*(w/2+.05),Hh+rh/2,sz*d/4);bm.rotation.x=sz*Math.atan2(rh,d/2);P.add(bm)}}
+ for(const sx of[-1,1]){const gb=gable(sx*(w/2+.01),d,rh,wall);gb.position.y=Hh;P.add(gb);0}
+ for(const sx of[-1,1]){const sl=Math.hypot(d/2,rh);for(const sz of[-1,1]){0}}
  // puerta (al sur)
  const dx=big?0:Math.min(w/2-1.3,Math.max(-w/2+1.3,(b.door%2?-1:1)*w*.18));
  put(box(1.15,1.95,.14,mDoor),dx,bh+.95,d/2+.04,P);put(box(1.4,.2,.2,mWood),dx,bh+2.05,d/2+.06,P);
