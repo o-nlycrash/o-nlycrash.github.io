@@ -313,15 +313,47 @@ function buildHouse(h){const m=new MB(),ci=h.ci,wl=WALL[ci].map(a=>C3(...a)),rf=
  const ms=m.mesh();ms.userData.house=1;sc.add(ms);h.mesh=ms}
 /* ---- trozos de mapa ---- */
 const CHM=new Map();let bud3=2;
-function drawTile(x,u,v,dx,dy,fr){const t=tinfo(u,v),g=gnd(t);if(ANIM(g))x.drawImage(tex(g,(((hash(u,v,4)*2)|0)*8)+fr),dx,dy);else x.drawImage(tex(g,(hash(u,v,3)*nvar(g)|0)),dx,dy);
- const nb=[[0,-1],[0,1],[-1,0],[1,0]];for(let s=0;s<4;s++){const nu=u+nb[s][0],nv=v+nb[s][1],gn=gnd(tinfo(nu,nv));if(gn===g)continue;const pn=PRI(gn),pg=PRI(g);if(pn>pg&&pn<20&&nu>=0&&nv>=0&&nu<NT&&nv<NT)x.drawImage(fringe(gn,(hash(nu,nv,3)*nvar(gn))|0,s,(hash(u,v,9)*4)|0),dx,dy)}}
+const BASEC={};
+function baseC(g){let b=BASEC[g];if(b)return b;const c=document.createElement('canvas');c.width=c.height=TS;const x=c.getContext('2d');x.drawImage(tex(g,0),0,0);const d=x.getImageData(0,0,TS,TS).data;let r=0,gg=0,bb=0;const n=TS*TS;for(let i=0;i<n;i++){r+=d[i*4];gg+=d[i*4+1];bb+=d[i*4+2]}return BASEC[g]=[r/n,gg/n,bb/n]}
+const CRISP=g=>g>=32||g===20,WAT=g=>g<=2,NATU=g=>g>2&&g<32&&g!==20;
+const GRS={7:1,8:1,10:1,11:.8,13:.8,9:.6};
+function drawTile(x,u,v,dx,dy,fr){const g=gnd(tinfo(u,v));if(ANIM(g))x.drawImage(tex(g,(((hash(u,v,4)*2)|0)*8)+fr),dx,dy);else if(CRISP(g))x.drawImage(tex(g,(hash(u,v,3)*nvar(g)|0)),dx,dy);
+ else if(NATU(g)){const nb=[[0,-1],[0,1],[-1,0],[1,0]];for(const[a,b]of nb){const gn=gnd(tinfo(u+a,v+b));if(WAT(gn)){x.drawImage(tex(gn,(((hash(u,v,4)*2)|0)*8)+fr),dx,dy);break}}}}
+const SR=8,SN=CHN*SR,smTmp=document.createElement('canvas');smTmp.width=smTmp.height=SN;const smx=smTmp.getContext('2d');
+function smoothChunk(cx,cy){
+ const M=CHN+2,col=new Float32Array(M*M*3),cov=new Float32Array(M*M),gg=new Uint8Array(M*M);
+ for(let j=0;j<M;j++)for(let i=0;i<M;i++){const u=cx*CHN+i-1,v=cy*CHN+j-1,g=gnd(tinfo(u,v)),k=j*M+i;gg[k]=g;const wt=WAT(g);const c=baseC(wt?T.SAND:g);col[k*3]=c[0];col[k*3+1]=c[1];col[k*3+2]=c[2];cov[k]=wt?0:1}
+ const im=smx.createImageData(SN,SN),d=im.data;const ox=cx*CHN,oy=cy*CHN;
+ for(let py=0;py<SN;py++)for(let px=0;px<SN;px++){
+  let wx=ox+(px+.5)/SR,wy=oy+(py+.5)/SR;
+  const qx=wx+(vn(wx*1.6,wy*1.6,5)-.5)*.7,qy=wy+(vn(wx*1.6+9,wy*1.6+9,6)-.5)*.7;
+  const lx=qx-ox-.5+1,ly=qy-oy-.5+1;let i0=Math.floor(lx),j0=Math.floor(ly);if(i0<0)i0=0;else if(i0>M-2)i0=M-2;if(j0<0)j0=0;else if(j0>M-2)j0=M-2;
+  let tx=lx-i0,ty=ly-j0;tx=tx<0?0:tx>1?1:tx;ty=ty<0?0:ty>1?1:ty;
+  const ux=Math.min(1,Math.max(0,(tx-.28)/.44)),uy=Math.min(1,Math.max(0,(ty-.28)/.44)),sx=ux*ux*(3-2*ux),sy=uy*uy*(3-2*uy);
+  const k00=j0*M+i0,k10=k00+1,k01=k00+M,k11=k01+1;
+  const nu=Math.min(M-1,Math.max(0,Math.round(lx))),nv=Math.min(M-1,Math.max(0,Math.round(ly))),kn=nv*M+nu;
+  const w00=(1-sx)*(1-sy),w10=sx*(1-sy),w01=(1-sx)*sy,w11=sx*sy;
+  let r=0,g=0,b=0,ws=0;const ks=[k00,k10,k01,k11],ww=[w00,w10,w01,w11];
+  for(let q=0;q<4;q++){const kk=ks[q];if(CRISP(gg[kk])&&kk!==kn)continue;const w=ww[q]*(WAT(gg[kk])?0:1);if(w<=0)continue;r+=col[kk*3]*w;g+=col[kk*3+1]*w;b+=col[kk*3+2]*w;ws+=w}
+  if(ws<=0){r=col[kn*3];g=col[kn*3+1];b=col[kn*3+2]}else{r/=ws;g/=ws;b/=ws}
+  const cv=cov[k00]*w00+cov[k10]*w10+cov[k01]*w01+cov[k11]*w11;
+  const n1=vn(wx*2.6,wy*2.6,11),n2=vn(wx*7,wy*7,12),h0=vn(wx/5,wy/5,21)*.6+vn(wx/2.2,wy/2.2,22)*.4,h1=vn((wx+.45)/5,(wy+.45)/5,21)*.6+vn((wx+.45)/2.2,(wy+.45)/2.2,22)*.4;
+  const gk=gg[kn];const n3=vn(wx*15,wy*15,13);let m=1+(n1-.5)*.22+(n2-.5)*.2+(n3-.5)*.14+(h0-h1)*2.4;
+  const sp=hash(px+ox*SR,py+oy*SR,7),gs=GRS[gk]||0;if(gs){if(sp>.86)m+=.16*gs;else if(sp<.1)m-=.14*gs}
+  const o=(py*SN+px)*4;
+  d[o]=Math.max(0,Math.min(255,r*m));d[o+1]=Math.max(0,Math.min(255,g*m));d[o+2]=Math.max(0,Math.min(255,b*m));
+  const al=(cv-.42)*9;d[o+3]=al<=0?0:al>=1?255:al*255}
+ smx.putImageData(im,0,0);const out=document.createElement('canvas');out.width=out.height=SN;out.getContext('2d').drawImage(smTmp,0,0);return out}
+function composeChunk(c,fr,full){const x=c.x;if(full)for(const[u,v,i,j]of c.base)drawTile(x,u,v,i*TS,j*TS,fr);else for(const[u,v,i,j]of c.anim)drawTile(x,u,v,i*TS,j*TS,fr);
+ x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c.sm,0,0,CHS,CHS);for(const[u,v,i,j]of c.crisp)drawTile(x,u,v,i*TS,j*TS,fr)}
 function getChunk(cx,cy,t){const k=cx+':'+cy;let c=CHM.get(k);if(c){c.t=t;return c}if(bud3<=0)return null;bud3--;
- const cn=document.createElement('canvas');cn.width=cn.height=CHS;const x=cn.getContext('2d'),anim=[],fr=Math.floor(t*2)%8,mb=new MB();
- for(let j=0;j<CHN;j++)for(let i=0;i<CHN;i++){const u=cx*CHN+i,v=cy*CHN+j;drawTile(x,u,v,i*TS,j*TS,fr);const tt=tinfo(u,v),g=gnd(tt);if(ANIM(g))anim.push([u,v,i,j]);
+ const cn=document.createElement('canvas');cn.width=cn.height=CHS;const x=cn.getContext('2d'),anim=[],base=[],crisp=[],fr=Math.floor(t*2)%8,mb=new MB();
+ for(let j=0;j<CHN;j++)for(let i=0;i<CHN;i++){const u=cx*CHN+i,v=cy*CHN+j,tt=tinfo(u,v),g=gnd(tt);base.push([u,v,i,j]);if(ANIM(g))anim.push([u,v,i,j]);if(CRISP(g))crisp.push([u,v,i,j]);
   if(isW(tt))wallTile(mb,u,v,tt);else{const o=ob[u+v*NT];if(o)objAt(mb,o,u,v)}}
- const tx=new THREE.CanvasTexture(cn);tx.colorSpace=THREE.SRGBColorSpace;tx.magFilter=THREE.NearestFilter;tx.minFilter=THREE.LinearFilter;tx.generateMipmaps=false;tx.anisotropy=4;
+ const sm=smoothChunk(cx,cy);
+ const tx=new THREE.CanvasTexture(cn);tx.colorSpace=THREE.SRGBColorSpace;tx.magFilter=THREE.LinearFilter;tx.minFilter=THREE.LinearFilter;tx.generateMipmaps=false;tx.anisotropy=4;
  const gm=new THREE.Mesh(new THREE.PlaneGeometry(CHN,CHN),new THREE.MeshBasicMaterial({map:tx}));gm.rotation.x=-Math.PI/2;gm.position.set(cx*CHN+CHN/2,0,cy*CHN+CHN/2);sc.add(gm);
- const om=mb.mesh();if(om)sc.add(om);c={cx,cy,cn,x,tx,gm,om,anim,fr,t};CHM.set(k,c);
+ const om=mb.mesh();if(om)sc.add(om);c={cx,cy,cn,x,tx,gm,om,anim,base,crisp,sm,fr,t};composeChunk(c,fr,true);tx.needsUpdate=true;CHM.set(k,c);
  for(const h of HS.values())if(h&&!h.mesh)buildHouse(h);return c}
 function freeChunk(k){const c=CHM.get(k);sc.remove(c.gm);c.gm.geometry.dispose();c.gm.material.dispose();c.tx.dispose();if(c.om){sc.remove(c.om);c.om.geometry.dispose()}CHM.delete(k)}
 /* ---- jugador ---- */
@@ -340,7 +372,7 @@ function frame(ms){const t=ms/1000,dt=Math.min(.05,Math.max(0,t-(lastT||t)));las
  const x0=Math.floor((tx-visW*.8-3)/CHN),x1=Math.floor((tx+visW*.8+3)/CHN),z0=Math.floor((tz-visH*1.25-4)/CHN),z1=Math.floor((tz+visH*.75+3)/CHN);
  for(let cy=Math.max(0,z0);cy<=Math.min(NT/CHN-1,z1);cy++)for(let cx=Math.max(0,x0);cx<=Math.min(NT/CHN-1,x1);cx++)getChunk(cx,cy,t);
  if(CHM.size>70){let n=0;const ks=[...CHM.entries()].sort((a,b)=>a[1].t-b[1].t);for(const[kk,c]of ks){if(CHM.size<=56)break;if(c.t<t-1)freeChunk(kk)}}
- const fr=Math.floor(t*2)%8;let upd=0;for(const c of CHM.values()){if(c.fr!==fr&&c.anim.length&&c.t>=t-.05&&upd<3){for(const[u,v,i,j]of c.anim)drawTile(c.x,u,v,i*TS,j*TS,fr);c.fr=fr;c.tx.needsUpdate=true;upd++}else if(!c.anim.length)c.fr=fr}
+ const fr=Math.floor(t*2)%8;let upd=0;for(const c of CHM.values()){if(c.fr!==fr&&c.anim.length&&c.t>=t-.05&&upd<3){composeChunk(c,fr,false);c.fr=fr;c.tx.needsUpdate=true;upd++}else if(!c.anim.length)c.fr=fr}
  spr.position.set(PL.x/TS,0.02,PL.y/TS);{const d0=camr.position.distanceTo(spr.position),sv=1.1;spr.position.addScaledVector(camr.position.clone().sub(spr.position).normalize(),sv);const k2=(d0-sv)/d0;spr.scale.set(1.5*k2,1.56*k2,1)}shd.position.x=PL.x/TS;shd.position.z=PL.y/TS;
  const pf=PL.dir*10+(PL.moving?Math.floor(PL.t*7)%4:1)+(PL.fx?100:0)+(SHEET?1000:0);if(pf!==aq){aq=pf;playerFrame()}
  rd.render(sc,camr);
