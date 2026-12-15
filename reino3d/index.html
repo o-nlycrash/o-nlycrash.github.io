@@ -303,7 +303,11 @@ function objAt(m,o,u,v){const r=hash(u,v,71),r2=hash(u,v,72),r3=hash(u,v,73),x=u
  else if(o===11){const d=C3(110,96,80),d2=C3(60,48,38);m.add('cyl',x,0,z,.18*s,1.2*s,.18*s,d,d2,ry);m.add('cyl',x,.7*s,z,.1*s,.7*s,.1*s,d,d2,ry,.8);m.add('cyl',x,.55*s,z,.1*s,.6*s,.1*s,d,d2,ry,-.9);m.add('cyl',x,.95*s,z,.08*s,.5*s,.08*s,d,d2,ry,.3)}
  else if(o===12){const g=C3(126,126,134),g2=C3(50,48,56);m.add('ico',x,0,z,1.1*s,.85*s,.95*s,g,g2,ry);m.add('ico',x+.3,0,z-.2,.6*s,.5*s,.6*s,g,g2,ry+1)}}
 /* ---- casas ---- */
-function buildHouse(h){const m=new MB(),ci=h.ci,wl=WALL[ci].map(a=>C3(...a)),rf=ROOF[ci].map(a=>C3(...a));const x0=h.x0,z0=h.y0,w=h.w,d=h.d,H=1.5;
+function buildHouseG(h){const g=new THREE.Group(),Hm=LM.house,w=h.w,d=h.d,x0=h.x0,z0=h.y0,sx=w/Hm.w*.98,sz=d/Hm.d*.98,sy=2.5;
+ for(const p of Hm.parts){const ms=new THREE.Mesh(p.geo,p.mat);ms.scale.set(sx,sy,sz);ms.position.set(x0+w/2,0,z0+d/2);g.add(ms);if(OUT){const mo=new THREE.Mesh(p.geo,OM);mo.scale.copy(ms.scale);mo.position.copy(ms.position);g.add(mo)}}
+ const m=new MB(),zf=z0+d+.003,dk=C3(80,48,22);const cx=h.door+.5;m.quad([cx-.3,0,zf],[cx+.3,0,zf],[cx+.3,1.0,zf],[cx-.3,1.0,zf],dk,dk,dk,dk);const dm=m.mesh();if(dm)g.add(dm);
+ g.userData.house=1;sc.add(g);h.mesh=g}
+function buildHouse(h){if(LM.house)return buildHouseG(h);const m=new MB(),ci=h.ci,wl=WALL[ci].map(a=>C3(...a)),rf=ROOF[ci].map(a=>C3(...a));const x0=h.x0,z0=h.y0,w=h.w,d=h.d,H=1.5;
  m.add('box',x0+w/2,0,z0+d/2,w-.08,H,d-.08,wl[0],sh(wl[1],.7));
  const rh=1.0,ov=.22,X0=x0-ov,X1=x0+w+ov,Z0=z0-ov,Z1=z0+d+ov,zm=z0+d/2;
  m.quad([X0,H,Z0],[X1,H,Z0],[X1,H+rh,zm],[X0,H+rh,zm],rf[1],rf[1],rf[2],rf[2]);m.quad([X0,H+rh,zm],[X1,H+rh,zm],[X1,H,Z1],[X0,H,Z1],rf[2],rf[2],rf[0],rf[0]);
@@ -312,6 +316,15 @@ function buildHouse(h){const m=new MB(),ci=h.ci,wl=WALL[ci].map(a=>C3(...a)),rf=
  for(let a=0;a<w;a++){const cx=x0+a+.5;if(x0+a===h.door){m.quad([cx-.28,0,zf],[cx+.28,0,zf],[cx+.28,.95,zf],[cx-.28,.95,zf],dk,dk,dk,dk)}else{m.quad([cx-.22,.6,zf],[cx+.22,.6,zf],[cx+.22,1.15,zf],[cx-.22,1.15,zf],gl,gl,gl,gl)}}
  const ms=m.mesh();ms.userData.house=1;sc.add(ms);h.mesh=ms}
 /* ---- trozos de mapa ---- */
+const LM={},LDEF={oak:2.3,pine:2.8,snowpine:2.8,cactus:1.6,deadtree:1.9,boulder:1.1,icecrystal:1.2,house:1},LSINK={oak:.07,deadtree:.05,pine:.02,snowpine:.02};
+function loadModels(){const L=new THREE.GLTFLoader();L.setMeshoptDecoder(THREE.MeshoptDecoder);return Promise.all(Object.keys(LDEF).map(n=>new Promise(r=>L.load('models/lo/'+n+'.glb',g=>{try{g.scene.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g.scene),ctr=new THREE.Vector3();bb.getCenter(ctr);const h=bb.max.y-bb.min.y,k=LDEF[n]/h,parts=[];
+ g.scene.traverse(o=>{if(o.isMesh){const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);geo.translate(-ctr.x,-bb.min.y-(LSINK[n]||0)*h,-ctr.z);geo.scale(k,k,k);parts.push({geo,mat:new THREE.MeshLambertMaterial({map:o.material.map,side:THREE.DoubleSide})})}});
+ LM[n]={parts,w:(bb.max.x-bb.min.x)*k,d:(bb.max.z-bb.min.z)*k}}catch(e){console.error('glb',n,e)}r()},undefined,()=>r()))))}
+const OMAP={1:'oak',2:'oak',3:'oak',4:'pine',5:'snowpine',6:'snowpine',8:'boulder',9:'icecrystal',10:'cactus',11:'deadtree',12:'boulder'},OSC={8:.5,12:1,9:.9,10:1,11:1};
+const _d=new THREE.Object3D(),OUT=/o=1/.test(location.search);
+const OM=new THREE.MeshBasicMaterial({color:0x14110f,side:THREE.BackSide});OM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normalize(normal)*0.03;')};
+
+function placeModel(inst,o,u,v){const n=OMAP[o];if(!n||!LM[n])return false;const r=hash(u,v,71),r2=hash(u,v,72),r3=hash(u,v,73),s=(.85+r3*.35)*(OSC[o]||1);_d.position.set(u+.5+(r-.5)*.4,0,v+.5+(r2-.5)*.4);_d.rotation.set(0,r*6.28,0);_d.scale.set(s,s,s);_d.updateMatrix();(inst[n]=inst[n]||[]).push(_d.matrix.clone());return true}
 const CHM=new Map();let bud3=2;
 const BASEC={};
 function baseC(g){let b=BASEC[g];if(b)return b;const c=document.createElement('canvas');c.width=c.height=TS;const x=c.getContext('2d');x.drawImage(tex(g,0),0,0);const d=x.getImageData(0,0,TS,TS).data;let r=0,gg=0,bb=0;const n=TS*TS;for(let i=0;i<n;i++){r+=d[i*4];gg+=d[i*4+1];bb+=d[i*4+2]}return BASEC[g]=[r/n,gg/n,bb/n]}
@@ -347,15 +360,15 @@ function smoothChunk(cx,cy){
 function composeChunk(c,fr,full){const x=c.x;if(full)for(const[u,v,i,j]of c.base)drawTile(x,u,v,i*TS,j*TS,fr);else for(const[u,v,i,j]of c.anim)drawTile(x,u,v,i*TS,j*TS,fr);
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c.sm,0,0,CHS,CHS);for(const[u,v,i,j]of c.crisp)drawTile(x,u,v,i*TS,j*TS,fr)}
 function getChunk(cx,cy,t){const k=cx+':'+cy;let c=CHM.get(k);if(c){c.t=t;return c}if(bud3<=0)return null;bud3--;
- const cn=document.createElement('canvas');cn.width=cn.height=CHS;const x=cn.getContext('2d'),anim=[],base=[],crisp=[],fr=Math.floor(t*2)%8,mb=new MB();
+ const cn=document.createElement('canvas');cn.width=cn.height=CHS;const x=cn.getContext('2d'),anim=[],base=[],crisp=[],fr=Math.floor(t*2)%8,mb=new MB(),inst={};
  for(let j=0;j<CHN;j++)for(let i=0;i<CHN;i++){const u=cx*CHN+i,v=cy*CHN+j,tt=tinfo(u,v),g=gnd(tt);base.push([u,v,i,j]);if(ANIM(g))anim.push([u,v,i,j]);if(CRISP(g))crisp.push([u,v,i,j]);
-  if(isW(tt))wallTile(mb,u,v,tt);else{const o=ob[u+v*NT];if(o)objAt(mb,o,u,v)}}
+  if(isW(tt))wallTile(mb,u,v,tt);else{const o=ob[u+v*NT];if(o&&!placeModel(inst,o,u,v))objAt(mb,o,u,v)}}
  const sm=smoothChunk(cx,cy);
  const tx=new THREE.CanvasTexture(cn);tx.colorSpace=THREE.SRGBColorSpace;tx.magFilter=THREE.LinearFilter;tx.minFilter=THREE.LinearFilter;tx.generateMipmaps=false;tx.anisotropy=4;
  const gm=new THREE.Mesh(new THREE.PlaneGeometry(CHN,CHN),new THREE.MeshBasicMaterial({map:tx}));gm.rotation.x=-Math.PI/2;gm.position.set(cx*CHN+CHN/2,0,cy*CHN+CHN/2);sc.add(gm);
- const om=mb.mesh();if(om)sc.add(om);c={cx,cy,cn,x,tx,gm,om,anim,base,crisp,sm,fr,t};composeChunk(c,fr,true);tx.needsUpdate=true;CHM.set(k,c);
+ const om=mb.mesh();if(om)sc.add(om);const ims=[];for(const n in inst){const ls=inst[n];for(const p of LM[n].parts){const im=new THREE.InstancedMesh(p.geo,p.mat,ls.length);ls.forEach((m,i)=>im.setMatrixAt(i,m));im.frustumCulled=false;sc.add(im);ims.push(im);if(OUT){const io=new THREE.InstancedMesh(p.geo,OM,ls.length);io.instanceMatrix=im.instanceMatrix;io.frustumCulled=false;sc.add(io);ims.push(io)}}}c={cx,cy,cn,x,tx,gm,om,ims,anim,base,crisp,sm,fr,t};composeChunk(c,fr,true);tx.needsUpdate=true;CHM.set(k,c);
  for(const h of HS.values())if(h&&!h.mesh)buildHouse(h);return c}
-function freeChunk(k){const c=CHM.get(k);sc.remove(c.gm);c.gm.geometry.dispose();c.gm.material.dispose();c.tx.dispose();if(c.om){sc.remove(c.om);c.om.geometry.dispose()}CHM.delete(k)}
+function freeChunk(k){const c=CHM.get(k);sc.remove(c.gm);c.gm.geometry.dispose();c.gm.material.dispose();c.tx.dispose();if(c.om){sc.remove(c.om);c.om.geometry.dispose()}for(const im of c.ims){sc.remove(im);im.dispose()}CHM.delete(k)}
 /* ---- jugador ---- */
 const pcv=document.createElement('canvas');pcv.width=CW;pcv.height=CHH;const pg=pcv.getContext('2d');
 const ptx=new THREE.CanvasTexture(pcv);ptx.colorSpace=THREE.SRGBColorSpace;ptx.magFilter=THREE.NearestFilter;ptx.minFilter=THREE.NearestFilter;
@@ -378,7 +391,7 @@ function frame(ms){const t=ms/1000,dt=Math.min(.05,Math.max(0,t-(lastT||t)));las
  rd.render(sc,camr);
  const o=document.getElementById('c');if(o){if(o.width!==W)o.width=W;if(o.height!==H)o.height=H;g.clearRect(0,0,W,H);const kk=sky((t/240)%1);if(kk[3]>0){g.fillStyle='rgba('+(kk[0]|0)+','+(kk[1]|0)+','+(kk[2]|0)+','+kk[3].toFixed(3)+')';g.fillRect(0,0,W,H)}}
  requestAnimationFrame(frame)}
-requestAnimationFrame(frame);
+loadModels().then(()=>{requestAnimationFrame(frame)});
 
 /* mapa completo */
 let mapImg=null;const mo=document.createElement('div');mo.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;background:#0b0e14ee;display:none;z-index:5;align-items:center;justify-content:center;color:#fff;font:600 14px system-ui';const mcv=document.createElement('canvas');mcv.width=mcv.height=768;mcv.style.cssText='height:min(92vh,92vw);width:min(92vh,92vw);image-rendering:pixelated;border:2px solid #fff3;border-radius:8px';mo.appendChild(mcv);document.body.appendChild(mo);
