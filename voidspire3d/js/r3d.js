@@ -18,7 +18,7 @@ renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFi
 const scene=new THREE.Scene();const FOG=0x1a1e26;scene.background=new THREE.Color(0x05070b);scene.fog=new THREE.Fog(FOG,40,110);
 const cam3=new THREE.PerspectiveCamera(32,1,.5,300);
 const hemi=new THREE.HemisphereLight(0xb8c4e0,0x3a3228,.85);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffe2b0,2.1);sun.castShadow=true;sun.shadow.mapSize.set(IS_TOUCH?1024:1536,IS_TOUCH?1024:1536);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:90});sun.shadow.bias=-.0006;scene.add(sun,sun.target);
+const sun=new THREE.DirectionalLight(0xffe2b0,2.1);sun.castShadow=true;sun.shadow.mapSize.set(IS_TOUCH?1024:1536,IS_TOUCH?1024:1536);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:90});sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;scene.add(sun,sun.target);
 function resize(){renderer.setSize(innerWidth,innerHeight,false);cv3.style.width=innerWidth+'px';cv3.style.height=innerHeight+'px';cam3.aspect=innerWidth/innerHeight;cam3.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
@@ -126,7 +126,7 @@ function makeBuilding(b,L){
   const wallTex=stone?texStone():timber?texTimber():texPlaster();
   const wcol=sRGB(Math.min(255,wc[0]*1.12),Math.min(255,wc[1]*1.12),Math.min(255,wc[2]*1.12));
   const tw=stone?2.2:2.6;
-  const wg=new THREE.BoxGeometry(w,wh,d);boxUVs(wg,w,wh,d,tw);
+  const wg=new THREE.BoxGeometry(w+.06,wh,d+.06);boxUVs(wg,w+.06,wh,d+.06,tw);
   const wallM=bmat('wall',wcol,wallTex).clone(),wm=new THREE.Mesh(wg,wallM);wm.position.y=wh/2;wm.castShadow=wm.receiveShadow=true;g.add(wm);
   const mats=[wallM];
   const T1={P:[],N:[],C:[]},GL={P:[],N:[],C:[]};
@@ -251,7 +251,26 @@ function fitProp(g,name,w,h,d){const src=BG[name];if(!src)return false;const m=S
   m.scale.set(rot?sz2:sx,sy,rot?sx:sz2);
   const wrap=new THREE.Group();m.position.set(-c.x*m.scale.x,-bx.min.y*sy,-c.z*m.scale.z);wrap.add(m);if(rot)wrap.rotation.y=Math.PI/2;
   m.traverse(q=>{if(q.isMesh)q.castShadow=true});g.add(wrap);return true}
-function makeProp(o){const g=new THREE.Group(),t=o.t;
+
+// ---------- arboles por bioma (modelos procedurales de pocos poligonos)
+const treeProto=new Map();const treeMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true});
+function tgm(A,geo,mx,c){let g=geo.index?geo.toNonIndexed():geo.clone();g.applyMatrix4(mx);g.computeVertexNormals();const p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i++){A.P.push(p[i]);A.N.push(n[i])}for(let i=0;i<p.length/3;i++)A.C.push(c[0],c[1],c[2]);g.dispose()}
+const M4=(x,y,z,rx,ry,rz,sx,sy,sz)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(sx||1,sy||1,sz||1));
+function buildTree(kind,v){const A={P:[],N:[],C:[]},r=(a)=>hsh(v*17+a,kind.length*31+a);
+  if(kind==='palm'){const lean=.18+r(1)*.2,segs=6,H=3.8;let x=0,y=0;const bark=vc(150,112,70),bark2=vc(120,88,54);for(let i=0;i<segs;i++){const h=H/segs,w0=.2-.02*i,w1=.2-.02*(i+1);const cg=new THREE.CylinderGeometry(Math.max(.07,w1),Math.max(.08,w0),h*1.12,6);tgm(A,cg,M4(x,y+h/2,0,0,0,-lean*.55,1,1,1),i%2?bark:bark2);x+=Math.sin(lean*.55)*h;y+=Math.cos(lean*.55)*h*.95}
+    const top=[x,y];for(let i=0;i<8;i++){const a=i/8*6.283+r(i)*.4,fl=1.9+r(i+9)*.6;const lg=new THREE.ConeGeometry(.26,fl,4);lg.translate(0,fl/2,0);const col=vc(40+r(i)*30,120+r(i+3)*50,40);tgm(A,lg,M4(top[0],top[1],0,0,0,0,1,1,1).multiply(new THREE.Matrix4().makeRotationY(-a)).multiply(new THREE.Matrix4().makeRotationZ(-1.25+r(i+5)*.25)),col)}
+    const cg2=new THREE.IcosahedronGeometry(.13,0);for(let i=0;i<3;i++)tgm(A,cg2,M4(top[0]+Math.cos(i*2.1)*.2,top[1]-.18,Math.sin(i*2.1)*.2),vc(110,76,40))}
+  else if(kind==='pine'){const H=4.1;tgm(A,new THREE.CylinderGeometry(.14,.2,1.2,6),M4(0,.6,0),vc(96,66,40));const L=5;for(let i=0;i<L;i++){const k=1-i/L,rad=1.25*k+.25,h=1.15,y=.8+i*.62;tgm(A,new THREE.ConeGeometry(rad,h,8),M4(0,y+h/2,0),vc(34+r(i)*14,84+r(i)*20,64));tgm(A,new THREE.ConeGeometry(rad*.78,h*.55,8),M4(0,y+h*.72,0),vc(236,242,250))}}
+  else if(kind==='jungle'){tgm(A,new THREE.CylinderGeometry(.2,.3,2.2,7),M4(0,1.1,0,0,0,.08),vc(104,78,48));const ic=new THREE.IcosahedronGeometry(1,1);const pts=[[0,2.9,0,1.3],[.8,2.4,.3,.95],[-.8,2.5,-.3,1],[.1,3.5,-.5,.85],[-.2,2.3,.9,.8]];pts.forEach((p,i)=>tgm(A,ic,M4(p[0],p[1],p[2],0,0,0,p[3],p[3]*.8,p[3]),vc(34+r(i)*20,126+r(i)*40,40+r(i)*14)));tgm(A,new THREE.CylinderGeometry(.04,.04,1.4,4),M4(.7,2,.5),vc(60,130,50))}
+  else{const sw=kind==='deadsw',bk=sw?vc(86,92,66):vc(98,84,70);tgm(A,new THREE.CylinderGeometry(.12,.26,2.6,6),M4(0,1.3,0,0,0,.05*(r(1)-.5)*4),bk);const nb=4+Math.floor(r(2)*3);for(let i=0;i<nb;i++){const a=i/nb*6.283+r(i)*.8,y=1.2+r(i+4)*1.4,l=.9+r(i+7)*.7;const bg=new THREE.CylinderGeometry(.02,.08,l,5);bg.translate(0,l/2,0);tgm(A,bg,M4(0,y,0).multiply(new THREE.Matrix4().makeRotationY(a)).multiply(new THREE.Matrix4().makeRotationZ(-.9-r(i)*.5)),bk)}
+    if(sw)for(let i=0;i<3;i++)tgm(A,new THREE.IcosahedronGeometry(.3,0),M4(Math.cos(i*2.4)*.5,1.9+i*.2,Math.sin(i*2.4)*.5),vc(70,110,60))}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(A.N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(A.C,3));const m=new THREE.Mesh(g,treeMat);m.castShadow=false;m.receiveShadow=false;return m}
+function biomeTree(o){let kind=null,v=o.v|0;
+  if(o.k==='deadtree')kind=o.sw?'deadsw':'dead';
+  else if(o.k==='tree'){if(o.jg)kind=v>=2?'palm':'jungle';else{const L=LV,tx=Math.floor(o.x/TS),ty=Math.floor(o.y/TS),t=L.t[ty*L.w+tx];if(t===T.SNOW||t===T.TUNDRA||t===T.ICE)kind='pine'}}
+  if(!kind)return null;const key=kind+(v&3);let p=treeProto.get(key);if(!p){p=buildTree(kind,v&3);treeProto.set(key,p)}
+  const g=new THREE.Group(),m=p.clone();m.rotation.y=hsh(o.x|0,o.y|0)*6.28;const k=(o.s||1)*(kind==='pine'?.95:1)*.95;m.scale.setScalar(k);g.add(m);return g}
+function makeProp(o){const bt=biomeTree(o);if(bt)return bt;const g=new THREE.Group(),t=o.t;
   {const pk=o.k==='lamp'?'lamp':o.k==='fountain'?'fountain':PMAP[t];if(pk&&BG[pk]){const w=Math.max(.3,(o.w||40)/TS*1.1),d=Math.max(.3,(o.d||30)/TS*1.1),hh=Math.max(.4,Math.min(2.6,(o.up||60)/TS*.85));
     if(pk==='lamp'){if(fitProp(g,pk,.6,2.6,.6))return g}else if(pk==='fountain'){if(fitProp(g,pk,3,1.6,3))return g}else if(fitProp(g,pk,w,hh,d))return g}}
   if(o.k==='tree'&&BG.tree){const m=SU.clone(BG.tree.scene),bx=BG.tree.userData.bx,sz=bx.getSize(new THREE.Vector3()),k=(3.2+hsh(o.x|0,o.y|0)*1.2)/sz.y;m.scale.setScalar(k);const c=bx.getCenter(new THREE.Vector3());m.position.set(-c.x*k,-bx.min.y*k,-c.z*k);m.rotation.y=hsh(o.y|0,o.x|0)*6.28;m.traverse(q=>{if(q.isMesh)q.castShadow=false});g.add(m);return g}
@@ -290,7 +309,7 @@ window.render=function(){
   const Hv=H/(z*TS)*1.45,dist=(Hv/2)/Math.tan(cam3.fov*Math.PI/360);
   cam3.position.set(cx,Math.sin(PITCH)*dist,cy+Math.cos(PITCH)*dist);cam3.lookAt(cx,0,cy);cam3.far=dist*3;cam3.updateProjectionMatrix();cam3.updateMatrixWorld();
   scene.fog.near=dist*1.1;scene.fog.far=dist*2.6;
-  sun.position.set(hero.x/TS-14,24,hero.y/TS+18);sun.target.position.set(hero.x/TS,0,hero.y/TS);sun.target.updateMatrixWorld();
+  {const q=44/(IS_TOUCH?1024:1536)*4,sx=Math.round(hero.x/TS/q)*q,sz=Math.round(hero.y/TS/q)*q;sun.position.set(sx-14,24,sz+18);sun.target.position.set(sx,0,sz)}sun.target.updateMatrixWorld();
   const night=(typeof ENV!=='undefined'&&ENV.d)||0;hemi.intensity=.85-.35*Math.min(1,night);sun.intensity=2.1-1.2*Math.min(1,night);
   syncGround(L,hero.x/TS,hero.y/TS);syncBuildings(L);syncProps(L);syncDoors(L);
   NEAR=Math.max(15,Math.min(34,dist*1.05));FAR=NEAR+7;
