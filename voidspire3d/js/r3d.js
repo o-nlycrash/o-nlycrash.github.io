@@ -139,6 +139,14 @@ function makeProp(o){const g=new THREE.Group(),t=o.t;
   const w=Math.max(.3,(o.w||40)/TS*1.1),d=Math.max(.3,(o.d||30)/TS*1.1),hh=FLAT.has(t)?.06:Math.max(.4,Math.min(2.6,(o.up||60)/TS*.85));const col=PCOL[t]||0x6a5a48;
   const round=t==='barrel'||t==='cask'||t==='column'||t==='cauldron'||t==='plant';
   const m=new THREE.Mesh(round?cylG:boxG,pm(col));m.scale.set(w,hh,d);m.position.y=FLAT.has(t)&&(t==='banner'||t==='painting'||t==='curtain')?1.2:hh/2;if(t==='chandelier')m.position.y=2.6;m.castShadow=!FLAT.has(t);g.add(m);return g}
+const dGroup=new THREE.Group();scene.add(dGroup);const dMesh=new Map();
+const dMatW=new THREE.MeshStandardMaterial({color:0x6a4a2c,roughness:.9}),dMatI=new THREE.MeshStandardMaterial({color:0x4a4e58,roughness:.6,metalness:.4});
+function syncDoors(L){if(!L.doors)return;if(dMesh._lv!==L){dGroup.clear();dMesh.clear();dMesh._lv=L}
+  const hx=hero.x/TS,hy=hero.y/TS;
+  for(const d of L.doors){const k=d.tx+','+d.ty;let m=dMesh.get(k);const near=Math.abs(d.tx+.5-hx)<26&&Math.abs(d.ty+.5-hy)<26;
+    if(!m){if(!near)continue;m=new THREE.Mesh(boxG,d.k==='gate'?dMatI:dMatW);m.castShadow=true;dGroup.add(m);dMesh.set(k,m)}
+    m.visible=near;if(!near)continue;const H=WALLH*.92,o=Math.max(0,Math.min(1,d.open||0)),sy=Math.max(.04,H*(1-o));
+    m.scale.set(.96,sy,.96);m.position.set(d.tx+.5,heightAt(L,(d.tx+.5)*TS,(d.ty+.5)*TS)*EL+sy/2,d.ty+.5)}}
 function syncProps(L){
   const hx=hero.x/TS,hy=hero.y/TS;
   for(const o of L.objs){const k=o.k;if(k==='prop'&&o.t==='mat'&&false)continue;const x=o.x/TS,y=o.y/TS;const dd=Math.hypot(x-hx,y-hy);
@@ -160,11 +168,13 @@ window.render=function(){
   scene.fog.near=dist*1.1;scene.fog.far=dist*2.6;
   sun.position.set(hero.x/TS-14,24,hero.y/TS+18);sun.target.position.set(hero.x/TS,0,hero.y/TS);sun.target.updateMatrixWorld();
   const night=(typeof ENV!=='undefined'&&ENV.d)||0;hemi.intensity=.85-.35*Math.min(1,night);sun.intensity=2.1-1.2*Math.min(1,night);
-  syncGround(L,hero.x/TS,hero.y/TS);syncBuildings(L);syncProps(L);
+  syncGround(L,hero.x/TS,hero.y/TS);syncBuildings(L);syncProps(L);syncDoors(L);
   NEAR=Math.max(15,Math.min(34,dist*1.05));FAR=NEAR+7;
   used.clear();frameN++;
   // heroe
-  {const rm=raceModel(hero.race);let e=ent('hero:'+hero.race,rm[0],rm[1],1.85*rm[2],hero.x,hero.y);if(pool.has('hero:'+hero.race)===false)return;for(const[kk,vv]of[...pool]){if(typeof kk==='string'&&kk.startsWith('hero:')&&kk!=='hero:'+hero.race){scene.remove(vv.g);freeEnt(vv);pool.delete(kk)}}if(!e)return;const fa=faceAngle();if(hero.swing>0&&!(window.__sw>0)){playAct(e,['druid','sorcerer','mage'].includes(hero.voc)?e.cast:e.slash)}window.__sw=hero.swing;place(e,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt)}
+  {const rm=raceModel(hero.race);let e=ent('hero:'+hero.race,rm[0],rm[1],1.85*rm[2],hero.x,hero.y);if(pool.has('hero:'+hero.race)===false)return;for(const[kk,vv]of[...pool]){if(typeof kk==='string'&&kk.startsWith('hero:')&&kk!=='hero:'+hero.race){scene.remove(vv.g);freeEnt(vv);pool.delete(kk)}}if(!e)return;const fa=faceAngle();if(hero.swing>0&&!(window.__sw>0)){playAct(e,['druid','sorcerer','mage'].includes(hero.voc)?e.cast:e.slash)}window.__sw=hero.swing;place(e,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt);
+    if(typeof hero.mount==='string'&&hero.mount&&typeof MOUNTS!=='undefined'&&MOUNTS[hero.mount]){const M=MOUNTS[hero.mount],mk=mobKind({mob:M.mob}),me=ent('mount',mk[0],mk[1],mk[2]*(M.sc||1)*.9,hero.x,hero.y);if(me){place(me,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt);e.g.position.y+=.75}}
+    if(typeof CP!=='undefined'&&CP.on()){const C=COMPANIONS[hero.comp],ck=mobKind({mob:C.mob}),ce=ent('comp',ck[0],ck[1],Math.max(.7,ck[2]*(C.sc||.6)),CP.s.x,CP.s.y);if(ce)place(ce,CP.s.x,CP.s.y,!!CP.s.mv,{s:0,n:Math.PI,e:Math.PI/2,w:-Math.PI/2}[CP.s.dir]||0,dt)}}
   // monstruos
   foes().forEach(b=>{if(b.rp)return;const[k,t,h]=mobKind(b);const e=ent(b,k,t,h,b.x,b.y);if(!e)return;const dx=hero.x-b.x,dy=hero.y-b.y;const mv=b.mv||b.moving||(b.vx||b.vy)&&Math.hypot(b.vx||0,b.vy||0)>4;if(b.tele&&!b.__t){playAct(e,e.hit)}b.__t=!!b.tele;place(e,b.x,b.y,!!mv,Math.atan2(dx,dy),dt)});
   // jugadores en linea
