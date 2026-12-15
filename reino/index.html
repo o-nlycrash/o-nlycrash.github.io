@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Reino</title>
-<style>html,body{margin:0;height:100%;background:#0b0e14;overflow:hidden;font-family:system-ui,sans-serif}canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated;touch-action:none}#h{position:fixed;left:8px;top:8px;color:#fff;font-size:12px;background:#0009;padding:4px 8px;border-radius:6px}</style></head><body><canvas id="c"></canvas><div id="h">Arrastra para recorrer el mapa</div>
+<style>html,body{margin:0;height:100%;background:#0b0e14;overflow:hidden;font-family:system-ui,sans-serif}canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated;touch-action:none}#h{position:fixed;left:8px;top:8px;color:#fff;font-size:12px;background:#0009;padding:4px 8px;border-radius:6px}#b{position:fixed;right:8px;top:8px;display:flex;gap:6px}#b button{font:600 16px system-ui;min-width:44px;height:44px;border-radius:10px;border:1px solid #fff4;background:#000a;color:#fff;padding:0 10px}</style></head><body><canvas id="c"></canvas><div id="h">Arrastra, pellizca o usa +/− para alejar</div><div id="b"><button id="zi">+</button><button id="zo">−</button><button id="zm">Mapa completo</button></div>
 <script>
-const T=16,Z=3,MW=256,MH=256;
+const T=16,MW=256,MH=256;
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const hash=(x,y,s)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(s,2147483647);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 function vnoise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return(hash(xi,yi,s)*(1-u)+hash(xi+1,yi,s)*u)*(1-v)+(hash(xi,yi+1,s)*(1-u)+hash(xi+1,yi+1,s)*u)*v}
@@ -33,11 +33,24 @@ function drawTile(g,x,y,px0,py0){const t=at(x,y),v=(hash(x,y,3)*tiles[NM[t]].len
  for(let k=0;k<4;k++){const n=at(x+nb[k][0],y+nb[k][1]);if(n===t)continue;const on=rank.indexOf(n);
   if(t===4||t===5||n===4||n===5){ if((t===3||t===0||t===1)&&(n===4||n===5)){g.fillStyle='#a88f58';const[ex,ey,ew,eh]=[[0,0,T,1],[T-1,0,1,T],[0,T-1,T,1],[0,0,1,T]][k];g.fillRect(px0+ex,py0+ey,ew,eh)}if(t===4&&n!==5&&n!==4){g.fillStyle='rgba(235,248,255,.75)';const[ex,ey,ew,eh]=[[0,0,T,2],[T-2,0,2,T],[0,T-2,T,2],[0,0,2,T]][k];g.fillRect(px0+ex,py0+ey,ew,eh)}continue}
   if(on>o){const src=tiles[NM[n]][(hash(x+k,y,9)*4)|0],[ex,ey,ew,eh]=[[0,0,T,3],[T-3,0,3,T],[0,T-3,T,3],[0,0,3,T]][k];for(let i=0;i<ew;i++)for(let j=0;j<eh;j++){const d=k===0?j:k===2?eh-1-j:k===1?ew-1-i:i;if(hash(x*16+i+ex,y*16+j+ey,k)<(2.2-d)/3)g.drawImage(src,ex+i,ey+j,1,1,px0+ex+i,py0+ey+j,1,1)}}}}
-const cv=document.getElementById('c'),g=cv.getContext('2d');let cam={x:cx*T-100,y:cy*T-80},dr=null;
-function size(){cv.width=Math.ceil(innerWidth/Z);cv.height=Math.ceil(innerHeight/Z)}size();addEventListener('resize',size);
-cv.addEventListener('pointerdown',e=>dr=[e.clientX,e.clientY]);addEventListener('pointerup',()=>dr=null);
-addEventListener('pointermove',e=>{if(dr){cam.x-=(e.clientX-dr[0])/Z;cam.y-=(e.clientY-dr[1])/Z;dr=[e.clientX,e.clientY]}});
-function frame(){g.imageSmoothingEnabled=false;g.fillStyle='#0b0e14';g.fillRect(0,0,cv.width,cv.height);const x0=Math.floor(cam.x/T),y0=Math.floor(cam.y/T);
- for(let y=y0;y<=y0+cv.height/T+1;y++)for(let x=x0;x<=x0+cv.width/T+1;x++){if(x<0||y<0||x>=MW||y>=MH)continue;drawTile(g,x,y,Math.round(x*T-cam.x),Math.round(y*T-cam.y))}
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+let Z=3,cam={x:cx*T-innerWidth/6,y:cy*T-innerHeight/6},ptr=new Map(),pd=0,cache=null;
+const ZMIN=()=>Math.min(innerWidth,innerHeight)/(MW*T)*.95,ZMAX=5;
+function size(){cv.width=innerWidth;cv.height=innerHeight}size();addEventListener('resize',size);
+function buildCache(){if(cache)return;cache=document.createElement('canvas');cache.width=MW*8;cache.height=MH*8;const c=cache.getContext('2d');c.imageSmoothingEnabled=false;const tmp=document.createElement('canvas');tmp.width=tmp.height=T;const tg=tmp.getContext('2d');for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){tg.clearRect(0,0,T,T);drawTile(tg,x,y,0,0);c.drawImage(tmp,0,0,T,T,x*8,y*8,8,8)}}
+function setZ(nz,fx,fy){nz=Math.max(ZMIN(),Math.min(ZMAX,nz));const wx=cam.x+fx/Z,wy=cam.y+fy/Z;Z=nz;cam.x=wx-fx/Z;cam.y=wy-fy/Z}
+cv.addEventListener('wheel',e=>{e.preventDefault();setZ(Z*Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);pd=0});
+const up=e=>{ptr.delete(e.pointerId);pd=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
+ if(ptr.size===1){cam.x-=(e.clientX-p[0])/Z;cam.y-=(e.clientY-p[1])/Z;p[0]=e.clientX;p[1]=e.clientY}
+ else{p[0]=e.clientX;p[1]=e.clientY;const a=[...ptr.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),mx=(a[0][0]+a[1][0])/2,my=(a[0][1]+a[1][1])/2;if(pd)setZ(Z*d/pd,mx,my);pd=d}});
+document.getElementById('zi').onclick=()=>setZ(Z*1.5,innerWidth/2,innerHeight/2);
+document.getElementById('zo').onclick=()=>setZ(Z/1.5,innerWidth/2,innerHeight/2);
+document.getElementById('zm').onclick=()=>setZ(0,innerWidth/2,innerHeight/2);
+function frame(){g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b0e14';g.fillRect(0,0,cv.width,cv.height);
+ if(Z<2.5){buildCache();g.imageSmoothingEnabled=Z<1;g.setTransform(Z,0,0,Z,-cam.x*Z,-cam.y*Z);g.drawImage(cache,0,0,MW*T,MH*T)}
+ else{g.imageSmoothingEnabled=false;const x0=Math.floor(cam.x/T),y0=Math.floor(cam.y/T),nx=Math.ceil(cv.width/Z/T)+1,ny=Math.ceil(cv.height/Z/T)+1;g.setTransform(Z,0,0,Z,0,0);
+  for(let y=y0;y<=y0+ny;y++)for(let x=x0;x<=x0+nx;x++){if(x<0||y<0||x>=MW||y>=MH)continue;drawTile(g,x,y,Math.round(x*T-cam.x),Math.round(y*T-cam.y))}}
  requestAnimationFrame(frame)}frame();
 </script></body></html>
