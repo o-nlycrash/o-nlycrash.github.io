@@ -127,8 +127,24 @@ window.render=function(){
 // ---------- capa de pantalla (nombres, barras de vida, numeros de dano) sobre el 3D
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function plate(t,x,y,col,fs){ctx.font='700 '+fs+'px system-ui';const w=ctx.measureText(t).width+14;ctx.fillStyle='rgba(12,16,26,.72)';rr(x-w/2,y-fs,w,fs+8,6);ctx.fill();ctx.fillStyle=col;ctx.fillText(t,x,y)}
+function fxLayer(L){
+  // dibuja los efectos ORIGINALES del juego (hechizos, golpes, anillos, particulas) sobre el 3D con una proyeccion afin local alrededor del heroe
+  const hx=hero.x,hy=hero.y,g0=heightAt(L,hx,hy)*ELEV,hh=heightAt(L,hx,hy)*EL;
+  const P0=proj(hx/TS,hh,(hy-g0)/TS),P1=proj((hx+TS)/TS,hh,(hy-g0)/TS),P2=proj(hx/TS,hh,(hy-g0+TS)/TS);
+  const a=(P1[0]-P0[0])/TS,b=(P1[1]-P0[1])/TS,c=(P2[0]-P0[0])/TS,d=(P2[1]-P0[1])/TS,e=P0[0]-a*hx-c*(hy-g0),f=P0[1]-b*hx-d*(hy-g0);
+  ctx.save();ctx.setTransform(DPR*a,DPR*b,DPR*c,DPR*d,DPR*e,DPR*f);
+  try{
+    foes().forEach(q=>{if(q.tele&&!q.tele.hide){const k=q.tele.t/q.tele.dur,eh=heightAt(L,q.tele.x,q.tele.y)*ELEV;ctx.fillStyle='rgba(255,60,50,'+(.12+.25*k)+')';ctx.strokeStyle='rgba(255,90,70,.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(q.tele.x,q.tele.y-eh,q.tele.r,q.tele.r*.55,0,0,7);ctx.fill();ctx.stroke()}});
+    drawAimV();
+    rings.forEach(r=>{const k=r.t/.4,rr=r.r+(r.mr-r.r)*k;ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle=r.c;ctx.lineWidth=r.w;ctx.beginPath();ctx.ellipse(r.x,r.y-heightAt(L,r.x,r.y)*ELEV,rr,rr*.55,0,0,7);ctx.stroke();ctx.restore()});
+    VFX.drawGround(ctx);VFX.drawAir(ctx,T0);
+    ctx.save();ctx.globalCompositeOperation='lighter';parts.filter(p=>p.add).forEach(p=>{ctx.globalAlpha=Math.max(0,Math.min(p.am||1,p.l*1.6));ctx.fillStyle=p.c;ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)});ctx.restore();
+    parts.filter(p=>!p.add).forEach(p=>{ctx.globalAlpha=Math.max(0,Math.min(1,p.l*2));ctx.fillStyle=p.c;ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)});ctx.globalAlpha=1;
+  }catch(err){if(!fxLayer.w){fxLayer.w=1;console.warn('fx3d',err)}}
+  ctx.restore();ctx.setTransform(DPR,0,0,DPR,0,0)}
 function overlay(L,z){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);ctx.textAlign='center';
+  fxLayer(L);
   const top=(x,y,h)=>proj(x/TS,heightAt(L,x,y)*EL+h,y/TS);
   L.buildings.forEach(b=>{if(!b.n)return;const p=proj(b.tx+(b.door||0)+(b.door2?1:.5),(b.ht||0)*EL+4.2,b.ty+b.h-1);if(p[0]>-100&&p[0]<W+100&&p[1]>-40&&p[1]<H+40)plate(b.id==='casa'?'Casa':b.n,p[0],p[1],'#ffd98a',Math.max(12,14*Math.min(1,z+.2)))});
   L.npcs.forEach(n=>{if(n.amb||(n.inside&&!n.inside.noroof))return;const p=top(n.x,n.y,2.1*(n.sc||1));plate(n.n,p[0],p[1],'#cfe8ff',11)});
