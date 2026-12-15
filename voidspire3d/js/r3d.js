@@ -226,5 +226,18 @@ function overlay(L,z){
   if(hero.hurt>0){ctx.fillStyle='rgba(200,0,0,'+Math.min(.35,hero.hurt*1.4)+')';ctx.fillRect(0,0,W,H)}
   if(fade>0){ctx.fillStyle='rgba(0,0,0,'+Math.min(1,fade)+')';ctx.fillRect(0,0,W,H)}
 }
+
+// ---------- vista previa 3D del personaje (panel de equipo)
+const pvScene=new THREE.Scene(),pvCam=new THREE.PerspectiveCamera(28,132/160,.1,50),pvRT=new THREE.WebGLRenderTarget(264,320),pvBuf=new Uint8Array(264*320*4),pvC=document.createElement('canvas');pvC.width=264;pvC.height=320;
+pvScene.add(new THREE.HemisphereLight(0xffffff,0x666677,2.2));{const dl=new THREE.DirectionalLight(0xffffff,2.4);dl.position.set(2,4,5);pvScene.add(dl)}
+let pvKey='',pvEnt=null,pvT=0;
+window.drawPreview=function(){const cv=document.getElementById('pcv');if(!cv||!cv.offsetParent)return;const rm=raceModel(hero.race),key=hero.race;
+  if(pvKey!==key||!pvEnt){if(pvEnt){pvScene.remove(pvEnt.g);freeEnt(pvEnt)}const g=G[rm[0]]||G.elf,m=SU.clone(g.scene),k=1.85*rm[2]/g.userData.h;m.scale.setScalar(k);m.position.y=-g.userData.minY*k;m.rotation.y=-Math.PI/2;
+    m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.material=o.material.clone();if(rm[1])o.material.color.setRGB(rm[1][0],rm[1][1],rm[1][2])}});
+    const hd=new THREE.Group();hd.add(m);hd.rotation.y=.35;pvScene.add(hd);const mx=new THREE.AnimationMixer(m),c=clip(g,['idle','standing_relax']);mx.clipAction(c).play();mx.update(.4);pvEnt={g:hd,m,mx};pvKey=key}
+  pvCam.position.set(0,1.05,5.2);pvCam.lookAt(0,.92,0);
+  const oc=renderer.getClearColor(new THREE.Color()),oa=renderer.getClearAlpha(),ot=renderer.toneMapping;renderer.setClearColor(0x000000,0);renderer.setRenderTarget(pvRT);renderer.clear();renderer.render(pvScene,pvCam);renderer.readRenderTargetPixels(pvRT,0,0,264,320,pvBuf);renderer.setRenderTarget(null);renderer.setClearColor(oc,oa);
+  const id=new ImageData(264,320);for(let y=0;y<320;y++)id.data.set(pvBuf.subarray((319-y)*264*4,(320-y)*264*4),y*264*4);pvC.getContext('2d').putImageData(id,0,0);
+  const x=cv.getContext('2d');x.clearRect(0,0,132,160);x.imageSmoothingEnabled=true;x.drawImage(pvC,0,0,132,160)};
 window.__r3d={spawn,G,mobKind,scene,cam3,renderer,pool,chunks,proj};
 console.log('VoidSpire 3D listo');
