@@ -226,7 +226,7 @@ for(const[x,z]of[[56,31],[61,31],[54,57],[61,57],[66,48],[50,46],[85,47],[88,36]
 
 const loadG=u=>new Promise(r=>{const l=new GLTFLoader();l.setMeshoptDecoder(MeshoptDecoder);l.load(u,r)});
 const G={};for(const n of['elf','wolf','orc','skeleton','house','tree'])G[n]=await loadG('tripo/'+n+'.glb');
-for(const k in G)for(const c of G[k].animations)for(const t of c.tracks){if(t.name.endsWith('.position')){const v=t.values,a=v[0],b=v[1],c=v[2];for(let i=0;i<v.length;i+=3){v[i]=a;v[i+1]=b;v[i+2]=c}}}
+for(const k in G)for(const c of G[k].animations)for(const t of c.tracks){if(t.name.endsWith('.position')){const nd=G[k].scene.getObjectByName(t.name.split('.')[0]),v=t.values,a=nd?nd.position.x:v[0],b=nd?nd.position.y:v[1],c=nd?nd.position.z:v[2];for(let i=0;i<v.length;i+=3){v[i]=a;v[i+1]=b;v[i+2]=c}}}
 window.__G=G;
 const mixers=[];
 function measure(g){const b=new THREE.Box3().setFromObject(g.scene);return b}
@@ -305,4 +305,4 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 window.__P=player;window.__doAct=(n,d,c)=>doAct(n,d,c);window.__T={freeze:false,setP(x,z){px=x;pz=z;camT.set(x,0,z);tgt=null},setZoom(z){zoom=z},get cam(){return cam}};
 if(q.get('x')){window.__T.setP(+q.get('x'),+q.get('y'))}
 requestAnimationFrame(frame);
-</script><div style="position:fixed;left:50%;top:8px;transform:translateX(-50%);padding:4px 10px;background:rgba(200,0,0,.8);color:#fff;font:12px sans-serif;border-radius:6px;z-index:9">VERSION 6 · cadera fija</div></body></html>
+</script><div style="position:fixed;left:50%;top:8px;transform:translateX(-50%);padding:4px 10px;background:rgba(200,0,0,.8);color:#fff;font:12px sans-serif;border-radius:6px;z-index:9">VERSION 7 · cadera fija</div></body></html>
