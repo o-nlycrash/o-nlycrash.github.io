@@ -33,8 +33,8 @@ const sn=(x,y)=>{const f=.22,u=x*f,v=y*f,i=Math.floor(u),k=Math.floor(v),a=u-i,b
 // ---------- suelo por chunks
 const groundMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0});
 
-groundMat.onBeforeCompile=sh=>{sh.uniforms.uT={value:0};sh.uniforms.uBox={value:new THREE.Vector4(0,0,0,0)};sh.uniforms.uLow={value:0};groundMat.userData.sh=sh;
-sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float tt;attribute vec2 pp;varying float vT;varying vec2 vP;uniform vec4 uBox;uniform float uLow;').replace('#include <begin_vertex>','#include <begin_vertex>\nvT=tt;vP=pp;if(uLow>0.&&transformed.y>.05&&transformed.x>uBox.x&&transformed.x<uBox.z&&transformed.z>uBox.y&&transformed.z<uBox.w)transformed.y*=1.-.6*uLow;');
+groundMat.onBeforeCompile=sh=>{sh.uniforms.uT={value:0};sh.uniforms.uBox={value:new THREE.Vector4(0,0,0,0)};sh.uniforms.uLow={value:0};sh.uniforms.uY0={value:0};groundMat.userData.sh=sh;
+sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float tt;attribute vec2 pp;varying float vT;varying vec2 vP;uniform vec4 uBox;uniform float uLow,uY0;').replace('#include <begin_vertex>','#include <begin_vertex>\nvT=tt;vP=pp;if(uLow>0.&&transformed.y>uY0+.45&&transformed.x>uBox.x&&transformed.x<uBox.z&&transformed.z>uBox.y&&transformed.z<uBox.w)transformed.y=uY0+(transformed.y-uY0)*(1.-.6*uLow);');
 sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
 varying float vT;varying vec2 vP;uniform float uT;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -288,7 +288,8 @@ function setLook(m,race,look,g){
       mt.customProgramCacheKey=()=>'lk'+(hasZ?'z':'n');mt.needsUpdate=true}
     const U=mt.userData.lk;for(const k of['skin','hair','top','legs','boots']){const c=cs[k];U['uo_'+k].value=c?1:0;if(c)U['u_'+k].value.set(c.r,c.g,c.b)}});
 }
-function spawn(kind,tint,hgt){const g=G[kind]||G.elf;const m=SU.clone(g.scene);const k=Math.min(hgt/g.userData.h,Math.max(1.8,hgt*1.3)/(g.userData.w||1));m.scale.setScalar(k);m.position.y=-g.userData.minY*k;m.rotation.y=-Math.PI/2;
+const CHS=.74;
+function spawn(kind,tint,hgt){hgt*=CHS;const g=G[kind]||G.elf;const m=SU.clone(g.scene);const k=Math.min(hgt/g.userData.h,Math.max(1.8,hgt*1.3)/(g.userData.w||1));m.scale.setScalar(k);m.position.y=-g.userData.minY*k;m.rotation.y=-Math.PI/2;
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;o.material=o.material.clone();if(tint)o.material.color.setRGB(tint[0],tint[1],tint[2])}});
   const hd=new THREE.Group();hd.add(m);scene.add(hd);const mx=new THREE.AnimationMixer(m);
   const idle=mx.clipAction(clip(g,['idle','standing_relax'])),walk=mx.clipAction(clip(g,['walk','run','preset:quadruped:walk']));if(idle.getClip()===walk.getClip())idle.timeScale=.0001;idle.play();
@@ -443,7 +444,7 @@ window.render=function(){
    if(ins){try{draw2D()}catch(e){console.warn('2d interior',e);setInt(false);in2d=false}}}
   const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;const L=LV,z=cam.z;
   {const hx=hero.x/TS,hy=hero.y/TS,bi=L.id==='sur'?L.buildings.find(b=>!b.noroof&&hx>=b.tx&&hx<b.tx+b.w&&hy>=b.ty&&hy<b.ty+b.h):null,sh=groundMat.userData.sh;
-   if(bi&&sh)sh.uniforms.uBox.value.set(bi.tx-.2,bi.ty-.2,bi.tx+bi.w+.2,bi.ty+bi.h+.2);lowK+=((bi?1:0)-lowK)*Math.min(1,dt*5);if(lowK<.01&&!bi)lowK=0;if(sh)sh.uniforms.uLow.value=lowK}
+   if(bi&&sh){sh.uniforms.uBox.value.set(bi.tx-.2,bi.ty-.2,bi.tx+bi.w+.2,bi.ty+bi.h+.2);sh.uniforms.uY0.value=heightAt(L,hero.x,hero.y)*EL}lowK+=((bi?1:0)-lowK)*Math.min(1,dt*5);if(lowK<.01&&!bi)lowK=0;if(sh)sh.uniforms.uLow.value=lowK;const sc2=QL<2&&lowK<.5;if(sun.castShadow!==sc2)sun.castShadow=sc2}
   const cx=cam.x/TS,cy=cam.y/TS;
   const Hv=H/(z*TS)*1.45,dist=(Hv/2)/Math.tan(cam3.fov*Math.PI/360);
   if(INT){const kx=TS*z/(W/2),ky=TS*z/(H/2),kz=.001,shx=VFX.out.sx*2/W,shy=VFX.out.sy*2/H;cam3.position.set(0,0,0);cam3.quaternion.identity();cam3.updateMatrixWorld(true);
@@ -500,7 +501,7 @@ function fxLayer(L){
 function overlay(L,z){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);ctx.textAlign='center';
   fxLayer(L);
-  const top=(x,y,h)=>proj(x/TS,heightAt(L,x,y)*EL+h,y/TS);
+  const top=(x,y,h)=>proj(x/TS,heightAt(L,x,y)*EL+h*CHS,y/TS);
   L.buildings.forEach(b=>{if(!b.n)return;const p=proj(b.tx+(b.door||0)+(b.door2?1:.5),(b.ht||0)*EL+4.2,b.ty+b.h-1);if(p[0]>-100&&p[0]<W+100&&p[1]>-40&&p[1]<H+40)plate(b.id==='casa'?'Casa':b.n,p[0],p[1],'#ffd98a',Math.max(12,14*Math.min(1,z+.2)))});
   L.npcs.forEach(n=>{if(n.amb||(n.inside&&!n.inside.noroof&&(n.inside.img?n.inside.ia:n.inside.a)>.3))return;const p=top(n.x,n.y,2.1*(n.sc||1));plate(n.n,p[0],p[1],'#cfe8ff',11);const qm=typeof questMark==='function'?questMark(n.n):null;if(qm){ctx.font='700 18px system-ui';ctx.fillStyle='#ffd24a';ctx.fillText(qm,p[0],p[1]-16+Math.sin(T0*5)*2)}});
   {const p=top(hero.x,hero.y,2.2);const tx=(hero.skull?'☠ ':'')+hero.name+' · Nv '+hero.lv+(hero.guild&&typeof CHAT!=='undefined'&&CHAT.GU&&CHAT.GU.name?' ‹'+CHAT.GU.name+'›':''),cl=hero.skull==='red'?'#ff6a6a':'#ffffff';plate(tx,p[0],p[1]-4,cl,12)}

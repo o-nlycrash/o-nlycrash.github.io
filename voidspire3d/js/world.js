@@ -177,10 +177,10 @@ CITY_DEFS.forEach(d=>{const G=GEOM[d.id],R=mulberry(d.seed),road=capRoadTiles(G)
    const maxN=d.capital?44:26;
    let dbg=[0,0,0,0,0];
    G.roads.forEach(r=>{const P=[r[0],...r,r[r.length-1]],pts=[];for(let k=1;k<P.length-2;k++)for(let t=0;t<1;t+=.05)pts.push(cr(P[k-1],P[k],P[k+1],P[k+2],t));
-    for(let side=0;side<2;side++){let i=0;while(i<pts.length-2&&n<maxN){const p=pts[i],q=pts[Math.min(pts.length-1,i+2)],tx=q[0]-p[0],ty=q[1]-p[1];const w=5+(R()*4|0),h=4+(R()*3|0);let x,y;
+    for(let side=0;side<2;side++){let i=0;while(i<pts.length-2&&n<maxN){const p=pts[i],q=pts[Math.min(pts.length-1,i+2)],tx=q[0]-p[0],ty=q[1]-p[1];const w=7+(R()*4|0),h=6+(R()*3|0);let x,y;
        if(Math.abs(tx)>=Math.abs(ty)){x=Math.round(p[0]);y=side?Math.round(p[1])+3:Math.round(p[1])-3-h}else{y=Math.round(p[1]);x=side?Math.round(p[0])+3:Math.round(p[0])-3-w}
        dbg[0]++;if(!(([[x,y],[x+w,y],[x,y+h+1],[x+w,y+h+1]].every(c=>capInside(G,c[0],c[1],1)))))dbg[1]++;else if(hitRoad(x,y,w,h+1,0))dbg[2]++;else if(hitB(x,y,w,h,1))dbg[3]++;if(ok2(x,y,w,h)){rects.push([x,y,w,h]);HOUSE_LOTS.push({id:d.pre+(++n),town:d.id,tx:x,ty:y,w,h,n:1,gen:1});i+=Math.max(2,Math.round((w+(R()<.3?2:1))/.45))}else i+=2}}})}
-  const K=d.capital?[6,12,8,18]:[4,8,5,12];for(let tries=0;tries<(d.capital?14000:12000)&&n<(d.capital?52:30);tries++){const w=5+(R()*4|0),h=4+(R()*3|0);let x=Math.floor(G.cx-G.hw+K[0]+R()*(G.hw*2-K[1])),y=Math.floor(G.cy-G.hh+K[2]+R()*(G.hh*2-K[3]));
+  const K=d.capital?[6,12,8,18]:[4,8,5,12];for(let tries=0;tries<(d.capital?14000:12000)&&n<(d.capital?52:30);tries++){const w=7+(R()*4|0),h=6+(R()*3|0);let x=Math.floor(G.cx-G.hw+K[0]+R()*(G.hw*2-K[1])),y=Math.floor(G.cy-G.hh+K[2]+R()*(G.hh*2-K[3]));
     if(!ok2(x,y,w,h))continue;
     /* torreón pegado a la casa (silueta en L): se comprueba antes de registrar la casa */
     if(w>=6&&R()<.4){const okT=(tx,ty,tw,th)=>[[tx,ty],[tx+tw,ty],[tx,ty+th+2],[tx+tw,ty+th+2]].every(c=>capInside(G,c[0],c[1],2))&&!hitRoad(tx,ty,tw,th+1,1)&&!hitB(tx,ty,tw,th,1)&&!hitB(tx,ty+th,tw,2,0);
