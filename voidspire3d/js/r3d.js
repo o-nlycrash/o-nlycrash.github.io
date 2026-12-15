@@ -115,6 +115,7 @@ function mobKind(b){const m=MOBS[b.mob];if(!m)return['elf',null,1.4];const n=(m.
   if(has(/cria|rata|diablillo|duende/))hgt*=.65;if(has(/gigante|rey|reina|titan|coloso|colosal|alfa|primordial|morgath/))hgt*=1.3;
   return[kind,t,hgt]}
 
+function npcKind(n){const q=((n.n||'')+' '+(n.role||'')+' '+(n.title||'')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(/guardia|capitan|soldado|paladin|caballero|comandante|reina|rey/.test(q))return'caballero';if(/bruj|mag|alquim|sacerdot|clerig|oraculo|vidente|chaman|sabio|astronom/.test(q))return'bruja';if(/herrero|herreria|minero|forjador/.test(q))return'orc';return'elf'}
 // ---------- props y arboles (solo los cercanos)
 const propMap=new Map();const pGroup=new THREE.Group();scene.add(pGroup);
 const PCOL={barrel:0x6a4a2c,crate:0x7a5a34,chest:0x7a4a22,sacks:0xa89a74,table:0x6a4a2c,desk:0x5a3c24,counter:0x6a4a2c,dcounter:0x6a4a2c,stool:0x6a4a2c,bench:0x6a4a2c,planter:0x5a7a3a,plant:0x3f7a3a,locker:0x5a5a64,shelf:0x5a3c24,bookshelf:0x5a3c24,rack:0x5a5048,anvil:0x44464e,forge:0x70483a,coal:0x1c1c20,column:0xb5b0a0,statue:0xa8a8a0,altar:0xc8c0b0,vault:0x777c8c,goldpile:0xe0b040,cask:0x6a4a2c,trough:0x5a4a38,fireplace:0x70483a,banner:0xa83a3a,lantern:0xffc060,candles:0xf0e0b0,shield:0x909aa8,clock:0x8a6a3a,herbs:0x4a8a44,potions:0x8a50c0,cauldron:0x2a2a30,bellows:0x5a4030,divider:0x6a4a2c,mat:0x8a3a3a,pelt:0x8a7a68,painting:0x6a5a40,curtain:0x8a2a2a,chandelier:0xd0a040};
@@ -164,7 +165,7 @@ window.render=function(){
   // monstruos muriendo
   ANIM.dying.forEach(d=>{if(d.lvl!==L.id)return;const[k,t,h]=mobKind(d);const e=ent(d,k,t,h,d.x,d.y);if(!e)return;e.dt=(e.dt||0)+dt;const u=Math.min(1,e.dt/.5);e.g.rotation.order='YXZ';e.g.position.set(d.x/TS,heightAt(L,d.x,d.y)*EL,d.y/TS);e.g.rotation.z=-1.5*u*u*(3-2*u);e.g.rotation.y=e.yaw;e.m.position.y=-G[k].userData.minY*(h/G[k].userData.h)+Math.sin(u*3.14)*0;e.idle.paused=true;e.walk.paused=true});
   // npcs
-  L.npcs.forEach(n=>{if(n.amb||(n.inside&&!n.inside.noroof&&(n.inside.img?n.inside.ia:n.inside.a)>.3))return;const t=[.55+hsh(n.x|0,1)*.45,.55+hsh(n.y|0,2)*.45,.55+hsh(n.x|0,n.y|0)*.45];const e=ent(n,'elf',t,1.7*(n.sc||1),n.x,n.y);if(!e)return;place(e,n.x,n.y,false,Math.atan2(hero.x-n.x,hero.y-n.y)*.0+e.yaw,dt)});
+  L.npcs.forEach(n=>{if(n.amb||(n.inside&&!n.inside.noroof&&(n.inside.img?n.inside.ia:n.inside.a)>.3))return;const t=[.55+hsh(n.x|0,1)*.45,.55+hsh(n.y|0,2)*.45,.55+hsh(n.x|0,n.y|0)*.45];const nk=npcKind(n);const e=ent(n,nk,nk==='elf'?t:null,1.7*(n.sc||1),n.x,n.y);if(!e)return;place(e,n.x,n.y,false,Math.atan2(hero.x-n.x,hero.y-n.y)*.0+e.yaw,dt)});
   for(const[k,e]of pool){if(!used.has(k)){scene.remove(e.g);freeEnt(e);pool.delete(k)}}
   renderer.render(scene,cam3);
   overlay(L,z);
