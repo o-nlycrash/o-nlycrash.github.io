@@ -230,8 +230,8 @@ for(const k in G)for(const c of G[k].animations)for(const t of c.tracks){if(t.na
 window.__G=G;
 const mixers=[];
 function measure(g){const b=new THREE.Box3().setFromObject(g.scene);return b}
-function spawn(x,z,tint,sc,kind='elf',h=1.85){const g=G[kind];const b=measure(g);const m=SU.clone(g.scene);const k=h*sc/(b.max.y-b.min.y);m.scale.setScalar(k);m.position.set(x,-b.min.y*k,z);m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;if(tint){o.material=o.material.clone();o.material.color.setRGB(tint[0],tint[1],tint[2])}}});const holder=new THREE.Group();holder.position.set(x,0,z);m.position.set(0,-b.min.y*k,0);holder.add(m);scene.add(holder);
- const mx=new THREE.AnimationMixer(m);const cl=g.animations;const idleC=kind==='wolf'?cl[0]:(cl[1]||cl[0]),walkC=cl[0];const idle=mx.clipAction(idleC),walk=mx.clipAction(walkC);idle.play();idle.time=Math.random()*2;mixers.push(mx);return{m:holder,idle,walk,mx,mode:'idle'}}
+function spawn(x,z,tint,sc,kind='elf',h=1.85){const g=G[kind];const b=measure(g);const m=SU.clone(g.scene);const k=h*sc/(b.max.y-b.min.y);m.scale.setScalar(k);m.position.set(x,-b.min.y*k,z);m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;if(tint){o.material=o.material.clone();o.material.color.setRGB(tint[0],tint[1],tint[2])}}});const holder=new THREE.Group();holder.position.set(x,0,z);m.position.set(0,-b.min.y*k,0);m.rotation.y=-Math.PI/2;holder.add(m);scene.add(holder);
+ const mx=new THREE.AnimationMixer(m);const cl=g.animations;const idleC=kind==='wolf'?cl[0]:(cl[1]||cl[0]),walkC=cl[0];const idle=mx.clipAction(idleC),walk=mx.clipAction(walkC);walk.timeScale=2;idle.play();idle.time=Math.random()*2;mixers.push(mx);return{m:holder,idle,walk,mx,mode:'idle'}}
 function setMode(o,md){if(o.mode===md)return;const a=md==='walk'?o.walk:o.idle,b=md==='walk'?o.idle:o.walk;a.reset().play();b.crossFadeTo(a,.2,false);o.mode=md}
 const nmDivs=[];
 function addName(txt,x,z,h){const d=document.createElement('div');d.className='nm';d.textContent=txt;document.body.appendChild(d);nmDivs.push({d,x,z,h})}
@@ -279,7 +279,7 @@ const blocked=(x,z)=>{const ix=x|0,iz=z|0;if(ix<0||iz<0||ix>=W||iz>=H)return tru
 let last=performance.now();const tv=new THREE.Vector3();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!window.__T.freeze){
- if(tgt){const dx=tgt.x-px,dz=tgt.z-pz,dd=Math.hypot(dx,dz);if(dd<.12)tgt=null;else{const sp=4.6*dt,nx=px+dx/dd*sp,nz=pz+dz/dd*sp;let mv=false;if(!blocked(nx,pz)){px=nx;mv=true}if(!blocked(px,nz)){pz=nz;mv=true}if(!mv)tgt=null;
+ if(tgt){const dx=tgt.x-px,dz=tgt.z-pz,dd=Math.hypot(dx,dz);if(dd<.12)tgt=null;else{const sp=2.8*dt,nx=px+dx/dd*sp,nz=pz+dz/dd*sp;let mv=false;if(!blocked(nx,pz)){px=nx;mv=true}if(!blocked(px,nz)){pz=nz;mv=true}if(!mv)tgt=null;
   pyaw=Math.atan2(dx,dz)}}
  }
  setMode(player,tgt?'walk':'idle');player.m.position.set(px,0,pz);let dy=pyaw-player.m.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));player.m.rotation.y+=dy*Math.min(1,dt*10);
@@ -295,4 +295,4 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 window.__P=player;window.__T={freeze:false,setP(x,z){px=x;pz=z;camT.set(x,0,z);tgt=null},setZoom(z){zoom=z},get cam(){return cam}};
 if(q.get('x')){window.__T.setP(+q.get('x'),+q.get('y'))}
 requestAnimationFrame(frame);
-</script><div style="position:fixed;left:50%;top:8px;transform:translateX(-50%);padding:4px 10px;background:rgba(200,0,0,.8);color:#fff;font:12px sans-serif;border-radius:6px;z-index:9">VERSION 4 · cadera fija</div></body></html>
+</script><div style="position:fixed;left:50%;top:8px;transform:translateX(-50%);padding:4px 10px;background:rgba(200,0,0,.8);color:#fff;font:12px sans-serif;border-radius:6px;z-index:9">VERSION 5 · cadera fija</div></body></html>
