@@ -213,17 +213,18 @@ function setLook(m,race,look,g){
   const hairOK=typeof LOOK_HAIR==='undefined'||LOOK_HAIR[race+'_'+(g||'m')];
   const cs={skin:sk,hair:race==='beast'?sk:(hairOK?col(l.hair):null),top:col(l.top),legs:col(l.legs),boots:col(l.boots)};
   m.traverse(o=>{if(!o.isMesh||!o.material)return;const mt=o.material;
-    if(!mt.userData.lk){const U={uY0:{value:0},uY1:{value:1},uSH:{value:SKH[race]??.07}};for(const k of['skin','hair','top','legs','boots']){U['u_'+k]={value:new THREE.Vector3()};U['uo_'+k]={value:0}}
-      o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox;U.uY0.value=bb.min.y;U.uY1.value=bb.max.y;mt.userData.lk=U;
+    if(!mt.userData.lk){const U={uY0:{value:0},uY1:{value:1},uSH:{value:SKH[race]??.07},uBroad:{value:(race==='beast'||race==='orc'||race==='demon'||race==='undead')?1:0},uAx:{value:new THREE.Vector2(1,0)},uCL:{value:0},uHL:{value:1}};for(const k of['skin','hair','top','legs','boots']){U['u_'+k]={value:new THREE.Vector3()};U['uo_'+k]={value:0}}
+      o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox;U.uY0.value=bb.min.y;U.uY1.value=bb.max.y;{const ex=bb.max.x-bb.min.x,ez=bb.max.z-bb.min.z;if(ex>=ez){U.uAx.value.set(1,0);U.uCL.value=(bb.max.x+bb.min.x)/2;U.uHL.value=ex/2}else{U.uAx.value.set(0,1);U.uCL.value=(bb.max.z+bb.min.z)/2;U.uHL.value=ez/2}}mt.userData.lk=U;
       mt.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
-        sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vLY;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLY=position.y;');
-        sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vLY;uniform float uY0,uY1,uSH;uniform vec3 u_skin,u_hair,u_top,u_legs,u_boots;uniform float uo_skin,uo_hair,uo_top,uo_legs,uo_boots;')
+        sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vLY;varying vec3 vLP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLY=position.y;vLP=position;');
+        sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vLY;varying vec3 vLP;uniform float uBroad,uCL,uHL;uniform vec2 uAx;uniform float uY0,uY1,uSH;uniform vec3 u_skin,u_hair,u_top,u_legs,u_boots;uniform float uo_skin,uo_hair,uo_top,uo_legs,uo_boots;')
         .replace('#include <map_fragment>',`#include <map_fragment>
 {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),d=mx-mn,h=0.;
  if(d>1e-4){if(mx==c.r)h=mod((c.g-c.b)/d,6.);else if(mx==c.g)h=(c.b-c.r)/d+2.;else h=(c.r-c.g)/d+4.;h/=6.;}
  float hd=abs(h-uSH);hd=min(hd,1.-hd);float sat=d/max(mx,1e-3);
  float y=clamp((vLY-uY0)/(uY1-uY0),0.,1.);
- bool isSkin=hd<(y>.84?.05:.085)&&sat>(y>.84?.36:.2)&&mx>.05;
+ float lat=abs(dot(vLP.xz,uAx)-uCL)/uHL;bool zoneOK=uBroad>.5||y>.84||(lat>.4&&y>.42);
+ bool isSkin=zoneOK&&hd<(y>.84?.05:.085)&&sat>(y>.84?.36:.2)&&mx>.05;
  float lum=dot(c,vec3(.299,.587,.114));float k=clamp(pow(lum,.55)*1.5,.18,1.35);
  vec3 T=vec3(0.);float on=0.;
  if(isSkin){if(uo_skin>0.){T=u_skin;on=1.;}if(y>.84&&uo_hair>0.&&false){T=u_hair;on=1.;}}
