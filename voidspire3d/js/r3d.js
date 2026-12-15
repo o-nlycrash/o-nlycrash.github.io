@@ -77,7 +77,7 @@ await Promise.all(['elf','golem','oso','croc','bruja','caballero','wolf','orc','
   for(const c of g.animations)for(const t of c.tracks){if(t.name.endsWith('.position')){const nd=g.scene.getObjectByName(t.name.split('.')[0]),v=t.values,a=nd?nd.position.x:v[0],b=nd?nd.position.y:v[1],d=nd?nd.position.z:v[2];for(let j=0;j<v.length;j+=3){v[j]=a;v[j+1]=b;v[j+2]=d}}}
   const bx=new THREE.Box3().setFromObject(g.scene);g.userData.h=bx.max.y-bx.min.y;g.userData.minY=bx.min.y+(({cangrejo:.3,dragon:.06,arana:.05})[n]||0)*(bx.max.y-bx.min.y);g.userData.w=Math.max(bx.max.x-bx.min.x,bx.max.z-bx.min.z);G[n]=g}catch(e){console.error('modelo',n,e)}}));
 const BG={};
-await Promise.all(['tree','templo','taberna','herreria','alquimia','banco','torre','palacio','ayuntamiento','casa2','puesto','sala'].map(async n=>{try{const g=await load(n);g.scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map)o.material.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())});const bx=new THREE.Box3().setFromObject(g.scene);g.userData.bx=bx;BG[n]=g}catch(e){console.warn('edificio',n,'no disponible')}}));
+await Promise.all(['tree','templo','taberna','herreria','alquimia','banco','torre','palacio','ayuntamiento','casa2','puesto','sala','barrel','crate','chest','table','anvil','bookshelf','fountain','lamp'].map(async n=>{try{const g=await load(n);g.scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map)o.material.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())});const bx=new THREE.Box3().setFromObject(g.scene);g.userData.bx=bx;BG[n]=g}catch(e){console.warn('edificio',n,'no disponible')}}));
 const BMAP={templo:'templo',taberna:'taberna',herreria:'herreria',alquimia:'alquimia',banco:'banco',torre:'torre',palacio:'palacio',ayuntamiento:'ayuntamiento',casa:'casa2',puesto:'puesto',sala:'sala'};
 const pool=new Map();const used=new Set();
 function freeEnt(e){e.m.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose();if(o.isMesh&&o.material)o.material.dispose()})}
@@ -131,7 +131,13 @@ const PCOL={barrel:0x6a4a2c,crate:0x7a5a34,chest:0x7a4a22,sacks:0xa89a74,table:0
 const FLAT=new Set(['mat','pelt','painting','banner','curtain','chandelier','divider']);
 const boxG=new THREE.BoxGeometry(1,1,1),cylG=new THREE.CylinderGeometry(.5,.5,1,10);
 const matCache=new Map();const pm=c=>{let m=matCache.get(c);if(!m){m=new THREE.MeshStandardMaterial({color:c,roughness:.9});matCache.set(c,m)}return m};
+const PMAP={barrel:'barrel',cask:'barrel',crate:'crate',chest:'chest',table:'table',desk:'table',counter:'table',anvil:'anvil',bookshelf:'bookshelf',shelf:'bookshelf'},PUNI=new Set(['barrel','anvil','lamp','fountain']);
+function fitProp(g,name,w,h,d){const src=BG[name];if(!src)return false;const m=SU.clone(src.scene),bx=src.userData.bx,sz=bx.getSize(new THREE.Vector3()),c=bx.getCenter(new THREE.Vector3());
+  let sx=w/sz.x,sy=h/sz.y,sz2=d/sz.z;if(PUNI.has(name)){const u=name==='lamp'?sy:Math.min(sx,sz2,sy*1.4);sx=sy=sz2=u}
+  m.scale.set(sx,sy,sz2);m.position.set(-c.x*sx,-bx.min.y*sy,-c.z*sz2);m.traverse(q=>{if(q.isMesh)q.castShadow=true});g.add(m);return true}
 function makeProp(o){const g=new THREE.Group(),t=o.t;
+  {const pk=o.k==='lamp'?'lamp':o.k==='fountain'?'fountain':PMAP[t];if(pk&&BG[pk]){const w=Math.max(.3,(o.w||40)/TS*1.1),d=Math.max(.3,(o.d||30)/TS*1.1),hh=Math.max(.4,Math.min(2.6,(o.up||60)/TS*.85));
+    if(pk==='lamp'){if(fitProp(g,pk,.6,2.6,.6))return g}else if(pk==='fountain'){if(fitProp(g,pk,3,1.6,3))return g}else if(fitProp(g,pk,w,hh,d))return g}}
   if(o.k==='tree'&&BG.tree){const m=SU.clone(BG.tree.scene),bx=BG.tree.userData.bx,sz=bx.getSize(new THREE.Vector3()),k=(3.2+hsh(o.x|0,o.y|0)*1.2)/sz.y;m.scale.setScalar(k);const c=bx.getCenter(new THREE.Vector3());m.position.set(-c.x*k,-bx.min.y*k,-c.z*k);m.rotation.y=hsh(o.y|0,o.x|0)*6.28;m.traverse(q=>{if(q.isMesh)q.castShadow=false});g.add(m);return g}
   if(o.k==='lamp'){const pole=new THREE.Mesh(cylG,pm(0x2a2a30));pole.scale.set(.12,2.4,.12);pole.position.y=1.2;const lt=new THREE.Mesh(boxG,new THREE.MeshBasicMaterial({color:0xffd27a}));lt.scale.set(.3,.35,.3);lt.position.y=2.5;g.add(pole,lt);return g}
   if(o.k==='fountain'){const b=new THREE.Mesh(cylG,pm(0x8a8a90));b.scale.set(3,.5,3);b.position.y=.25;const w=new THREE.Mesh(cylG,new THREE.MeshStandardMaterial({color:0x4a8ab0,roughness:.2}));w.scale.set(2.6,.1,2.6);w.position.y=.52;const c=new THREE.Mesh(cylG,pm(0x9a9aa0));c.scale.set(.4,1.4,.4);c.position.y=.9;g.add(b,w,c);return g}
