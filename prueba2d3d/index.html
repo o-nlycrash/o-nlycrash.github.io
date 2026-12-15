@@ -258,7 +258,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  const tx=player.t;tx.offset.x=fr/6;player.mesh.scale.x=Math.abs(player.mesh.scale.x)*(face===2?-flip*1:1)*(Math.sign(player.mesh.scale.x)||1)*0+Math.abs(player.mesh.scale.x)*(face===2&&flip<0?-1:1);
  camT.x+=(px-camT.x)*Math.min(1,dt*4);camT.z+=(pz-camT.z)*Math.min(1,dt*4);
  const d=62*zoom*(innerWidth<innerHeight?1.15:1);
- cam.position.set(camT.x,Math.sin(PITCH)*d,camT.z+Math.cos(PITCH)*d);cam.lookAt(camT.x,0,camT.z);cam.updateMatrixWorld();
+ scene.fog.near=d*1.15;scene.fog.far=d*2.9;cam.far=d*4;cam.updateProjectionMatrix();cam.position.set(camT.x,Math.sin(PITCH)*d,camT.z+Math.cos(PITCH)*d);cam.lookAt(camT.x,0,camT.z);cam.updateMatrixWorld();
  camQ.copy(cam.quaternion);for(const o of spr){o.mesh.quaternion.copy(camQ)}
  sun.position.set(camT.x+SUNDIR.x,SUNDIR.y,camT.z+SUNDIR.z);sun.target.position.set(camT.x,0,camT.z);sun.target.updateMatrixWorld();
  const tt=now/1000;for(let i=0;i<glows.length;i++)glows[i].material.opacity=(glows[i].material.opacity>.75?.8+Math.sin(tt*9+i)*.08:.55+Math.sin(tt*3+i*2)*.05);
