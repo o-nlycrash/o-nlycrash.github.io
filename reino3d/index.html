@@ -305,10 +305,9 @@ function objAt(m,o,u,v){const r=hash(u,v,71),r2=hash(u,v,72),r3=hash(u,v,73),x=u
  else if(o===12){const g=C3(126,126,134),g2=C3(50,48,56);m.add('ico',x,0,z,1.1*s,.85*s,.95*s,g,g2,ry);m.add('ico',x+.3,0,z-.2,.6*s,.5*s,.6*s,g,g2,ry+1)}}
 /* ---- casas ---- */
 function buildHouseG(h){const g=new THREE.Group(),vn_=['houseB','houseC','houseD'],hv=vn_.filter(n=>LM[n]),Hm=hv.length?LM[hv[h.v%hv.length]]:LM.house,w=h.w,d=h.d,x0=h.x0,z0=h.y0;
- let s=Math.min(1.8,w/Hm.w*.96,d/Hm.d*.96);const sx=Math.min(w/Hm.w*.96,s*1.7),sz=Math.min(d/Hm.d*.96,s*1.5),sy=s,cz=z0+d-Hm.d*sz/2-.02,cx0=x0+w/2;
- for(const p of Hm.parts){const ms=new THREE.Mesh(p.geo,p.mat);ms.scale.set(sx,sy,sz);ms.position.set(cx0,0,cz);ms.updateMatrix();g.add(ms);if(OUT){const mo=new THREE.Mesh(p.geo,OM);mo.scale.copy(ms.scale);mo.position.copy(ms.position);g.add(mo)}}
- const zf=cz+Hm.d*sz/2,hx=Hm.w*sx/2,dx=Math.max(cx0-hx+.4,Math.min(cx0+hx-.4,h.door+.5)),m=new MB(),fr=C3(70,44,24),fr2=C3(40,24,12),dk=C3(116,74,38),dk2=C3(70,42,20),kn=C3(220,184,80);
- m.add('box',h.door+.5,0,z0+d-.5,.94,.05,.9,dk,dk2);
+ const kx=d*.99/Hm.w,kz=w*.99/Hm.d,ky=Math.min(2.2,Math.sqrt(kx*kz)),cx0=x0+w/2,cz=z0+d/2;
+ for(const p of Hm.parts){const ms=new THREE.Mesh(p.geo,p.mat);ms.rotation.y=Math.PI/2;ms.scale.set(kx,ky,kz);ms.position.set(cx0,0,cz);ms.updateMatrix();g.add(ms);if(OUT){const mo=new THREE.Mesh(p.geo,OM);mo.rotation.copy(ms.rotation);mo.scale.copy(ms.scale);mo.position.copy(ms.position);g.add(mo)}}
+ const m=new MB(),dk=C3(116,74,38),dk2=C3(70,42,20);m.add('box',h.door+.5,0,z0+d-.5,.94,.05,.9,dk,dk2);
  const dm=m.mesh();if(dm)g.add(dm);g.userData.house=1;sc.add(g);h.mesh=g;buildInterior(h)}
 let ITX=null;function itex(n,rx,ry){if(!ITX)ITX={};const t=new THREE.TextureLoader().load('tex/'+n+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.repeat.set(rx,ry);return t}
 function furn(g,n,x,z,ry,k){const Fm=LM[n];if(!Fm)return false;for(const p of Fm.parts){const ms=new THREE.Mesh(p.geo,p.mat);ms.scale.set(k||1,k||1,k||1);ms.rotation.y=ry||0;ms.position.set(x,.03,z);g.add(ms)}return true}
