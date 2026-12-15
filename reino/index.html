@@ -5,8 +5,8 @@ const WT=256,PX=WT*16,CX=PX/2,CY=PX/2;
 const hash=(x,y,s)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s,2147483647);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 function vn(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return(hash(xi,yi,s)*(1-u)+hash(xi+1,yi,s)*u)*(1-v)+(hash(xi,yi+1,s)*(1-u)+hash(xi+1,yi+1,s)*u)*v}
 const fbm=(x,y,s)=>vn(x,y,s)*.55+vn(x*2,y*2,s+1)*.28+vn(x*4,y*4,s+2)*.17;
-const CITIES=[[128,128,11],[90,100,7],[170,95,7],[100,165,7],[165,160,7]].map(([x,y,r])=>[x*16,y*16,r*16]);
-const ROADS=[];for(let i=1;i<CITIES.length;i++)ROADS.push([CITIES[0][0],CITIES[0][1],CITIES[i][0],CITIES[i][1]]);
+const CITIES=[[204,204,9],[230,128,6],[128,238,6],[55,201,6],[65,65,6],[172,53,6]].map(([x,y,r])=>[x*16,y*16,r*16]);
+const ROADS=[];
 function dseg(px,py,s){const dx=s[2]-s[0],dy=s[3]-s[1],t=Math.max(0,Math.min(1,((px-s[0])*dx+(py-s[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(px-(s[0]+dx*t),py-(s[1]+dy*t))}
 const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const P={g:['#376f2c','#3f7d32','#4a8f3a','#58a043'].map(rgb),gl:rgb('#7dc84f'),d:['#6a4a2e','#7a5638','#8a6342','#9a7450'].map(rgb),c:['#58544c','#6b665c','#807a6e','#948d7e'].map(rgb),cm:rgb('#403c35'),s:['#c8b074','#d9c28a','#e6d29b','#efdca8'].map(rgb),w:['#265f9f','#2f6fb5','#3a82ca','#5aa0e0'].map(rgb),dp:['#194376','#1f4f8f','#2a5fa3','#3470b8'].map(rgb),dry:['#7d7a36','#8c8a3e','#9c9848','#aaa656'].map(rgb),tall:['#2b5c26','#336a2c','#3c7a33','#478a3b'].map(rgb),mead:['#4e9a3c','#5aa843','#68b84e','#7cc85c'].map(rgb),sav:['#8a8a3a','#9a9440','#a89c48','#b8a856'].map(rgb),snow:['#cfdcea','#dfe9f2','#eef4fa','#ffffff'].map(rgb),red:['#7a3e2a','#8a4a32','#9c5a3c','#b06a48'].map(rgb),sw:['#26402a','#2f4a2a','#3a5a30','#4a6a3a'].map(rgb),swp:rgb('#1f3a3a'),rock:['#58585e','#6a6a6e','#7a7a80','#8c8c92'].map(rgb),foam:rgb('#e6f4ff'),wet:rgb('#a88f58')};
@@ -20,7 +20,9 @@ function sample(px,py,out){out[3]=0;
  const sandEdge=.205+(fbm(px/30,py/30,12)-.5)*.03;
  if(h<sandEdge){let c=pick(P.s,fbm(px/18,py/18,13)*2.2+nz*1.6);if(h<.158)c=P.wet;out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
  let rd=1e9;for(const s of ROADS){const d=dseg(px+(fbm(px/50,py/50,20)-.5)*70,py+(fbm(px/50+7,py/50,21)-.5)*70,s);if(d<rd)rd=d}
- let cd=1e9;for(const c of CITIES){const d=(Math.hypot(px-c[0],py-c[1])-c[2])+(fbm(px/24,py/24,40)-.5)*60;if(d<cd)cd=d}
+ let cd=1e9;for(const c of CITIES){const d=(Math.hypot(px-c[0],py-c[1])-c[2])+(fbm(px/24,py/24,40)-.5)*95;if(d<cd)cd=d}
+ let st=false;if(cd<0){const wx=px+(fbm(px/60,py/60,41)-.5)*40,wy=py+(fbm(px/60+9,py/60,42)-.5)*40,gx=((wx%112)+112)%112,gy=((wy%112)+112)%112;st=gx<14||gy<14||cd>-14}
+ if(cd<0&&!st){const c=pick(P.d,fbm(px/12,py/12,23)*2.2+nz*1.6);out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
  if(cd<0&&LOD>1){const c=P.c[1];out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
  if(cd<0){const sx=((py>>3)&1)?4:0,bx=((px+sx)&7),by=py&7,sid=hash((px+sx)>>3,py>>3,50);let c;if(bx===0||by===0)c=P.cm;else{c=pick(P.c,sid*3.2);if(bx===1||by===1)c=P.c[3];else if(bx===7||by===7)c=P.c[0]}out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
  const vv=py/16,nzf=(a,sc,sd)=>fbm(px/sc,py/sc,sd)+(a?0:0);
@@ -52,7 +54,7 @@ function chunk(cx,cy,step){const k=step+':'+cx+':'+cy;let c=chunks.get(k);if(c)r
  for(let y=0;y<CH;y++)for(let x=0;x<CH;x++){sample(cx*span+x*step,cy*span+y*step,o);const i=(y*CH+x)*4;d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2];d[i+3]=255;if(o[3]){md[i+3]=255;anyW=true}}
  g.putImageData(im,0,0);cv.mask=null;if(anyW&&step===1){const m=document.createElement('canvas');m.width=m.height=CH;m.getContext('2d').putImageData(new ImageData(md,CH,CH),0,0);cv.mask=m}chunks.set(k,cv);return cv}
 const cv=document.getElementById('c'),g=cv.getContext('2d');
-let Z=3,cam={x:CX-innerWidth/6,y:CY-innerHeight/6},ptr=new Map(),pd=0;
+let Z=3,cam={x:CITIES[0][0]-innerWidth/6,y:CITIES[0][1]-innerHeight/6},ptr=new Map(),pd=0;
 const ZMIN=()=>Math.min(innerWidth,innerHeight)/PX*.95,ZMAX=6;
 function size(){cv.width=innerWidth;cv.height=innerHeight}size();addEventListener('resize',size);
 function setZ(nz,fx,fy){nz=Math.max(ZMIN(),Math.min(ZMAX,nz));const wx=cam.x+fx/Z,wy=cam.y+fy/Z;Z=nz;cam.x=wx-fx/Z;cam.y=wy-fy/Z}
@@ -62,7 +64,7 @@ const up=e=>{ptr.delete(e.pointerId);pd=0};cv.addEventListener('pointerup',up);c
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
  if(ptr.size===1){cam.x-=(e.clientX-p[0])/Z;cam.y-=(e.clientY-p[1])/Z;p[0]=e.clientX;p[1]=e.clientY}
  else{p[0]=e.clientX;p[1]=e.clientY;const a=[...ptr.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),mx=(a[0][0]+a[1][0])/2,my=(a[0][1]+a[1][1])/2;if(pd)setZ(Z*d/pd,mx,my);pd=d}});
-zi.onclick=()=>setZ(Z*1.5,innerWidth/2,innerHeight/2);zo.onclick=()=>setZ(Z/1.5,innerWidth/2,innerHeight/2);zm.onclick=()=>setZ(0,innerWidth/2,innerHeight/2);
+zi.onclick=()=>setZ(Z*1.5,innerWidth/2,innerHeight/2);zo.onclick=()=>setZ(Z/1.5,innerWidth/2,innerHeight/2);zm.onclick=()=>{Z=ZMIN();cam.x=PX/2-innerWidth/2/Z;cam.y=PX/2-innerHeight/2/Z};
 const rip=document.createElement('canvas');rip.width=rip.height=128;{const r=rip.getContext('2d');for(let i=0;i<46;i++){const x=Math.floor(hash(i,1,500)*128),y=Math.floor(hash(i,2,500)*128),w=3+Math.floor(hash(i,3,500)*5);r.fillStyle=hash(i,4,500)<.5?'rgba(255,255,255,.55)':'rgba(190,225,255,.5)';for(const dx of[0,-128,128])r.fillRect(x+dx,y,w,1);r.fillRect(x+1,y+1,Math.max(1,w-2),1)}}
 const cloud=document.createElement('canvas');cloud.width=cloud.height=256;{const c=cloud.getContext('2d'),im=c.createImageData(256,256);for(let y=0;y<256;y++)for(let x=0;x<256;x++){const n=fbm(x/38,y/38,600),a=Math.max(0,Math.min(1,(n-.52)/.14));const i=(y*256+x)*4;im.data[i]=5;im.data[i+1]=12;im.data[i+2]=30;im.data[i+3]=a*60}c.putImageData(im,0,0)}
 const off=document.createElement('canvas'),og=off.getContext('2d'),offm=document.createElement('canvas'),om=offm.getContext('2d');
