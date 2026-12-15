@@ -179,8 +179,9 @@ function makeBuilding(b,L){
     const GA={P:[],N:[],C:[]},cw=vc(wc[0]*.9,wc[1]*.9,wc[2]*.9);const tri=(p0,p1,p2,nx)=>{for(const p of nx>0?[p0,p1,p2]:[p0,p2,p1]){GA.P.push(p[0],p[1],p[2]);GA.N.push(nx>0?1:-1,0,0);GA.C.push(cw[0],cw[1],cw[2])}};
     for(const sx of[-1,1]){const x=sx*a/2,y0=R.yb,hb=bb/2;if(sx>0){tri([x,0,-hb],[x,0,hb],[x,y0,hb],1);tri([x,0,-hb],[x,y0,hb],[x,R.rise,0],1);tri([x,0,-hb],[x,R.rise,0],[x,y0,-hb],1)}else{tri([x,0,-hb],[x,0,hb],[x,y0,hb],-1);tri([x,0,-hb],[x,y0,hb],[x,R.rise,0],-1);tri([x,0,-hb],[x,R.rise,0],[x,y0,-hb],-1)}}
     const gm=mkMesh(GA,bmat('trim',new THREE.Color(1,1,1)).clone());if(gm){rg.add(gm);mats.push(gm.material)}
+    {const RD={P:[],N:[],C:[]};tb(RD,0,R.rise+.04,0,a+.9,.14,.2,vc(70,46,30));for(const sx of[-1,1])tb(RD,sx*(a/2+.3),R.rise*.5,0,.12,.16,bb+.9,vc(70,46,30));const rdm=mkMesh(RD,bmat('trim',new THREE.Color(1,1,1)).clone());if(rdm){rg.add(rdm);mats.push(rdm.material)}}
     rg.position.y=wh-.02;if(d>w)rg.rotation.y=Math.PI/2;g.add(rg);
-    if(b.chim||id==='herreria'||id==='taberna'){const lx=a*.26,lz=-bb*.2,py=wh+R.rise*.55;const wx=d>w?lz:lx,wz=d>w?-lx:lz;tb(T1,wx,py,wz,.55,R.rise*1.1+1.2,.55,vc(122,112,104));tb(T1,wx,py+R.rise*.55+.65,wz,.7,.14,.7,vc(90,84,78))}
+    if(b.chim||timber||id==='herreria'||id==='taberna'){const lx=a*.26,lz=-bb*.2,py=wh+R.rise*.55;const wx=d>w?lz:lx,wz=d>w?-lx:lz;tb(T1,wx,py,wz,.55,R.rise*1.1+1.2,.55,vc(122,112,104));tb(T1,wx,py+R.rise*.55+.65,wz,.7,.14,.7,vc(90,84,78))}
   }
   // turrets palacio/ayuntamiento
   if(id==='palacio'||id==='ayuntamiento'){const cg=new THREE.CylinderGeometry(.55,.62,wh+1.2,10),cc=new THREE.ConeGeometry(.78,1.3,10);for(const sx of[-1,1]){tg(T1,cg,sx*(w/2-.1),(wh+1.2)/2,d/2-.1,lite);tg(T1,cc,sx*(w/2-.1),wh+1.2+.65,d/2-.1,rcv)}}
@@ -424,9 +425,13 @@ window.screenToWorld=function(sx,sy){const nx=sx/W*2-1,ny=-(sy/H*2-1);const o=ca
 // ---------- render (reemplaza el del juego)
 let last=performance.now();
 const R2D=window.render;
+const fxd=document.createElement('div');fxd.style.cssText='position:fixed;inset:0;background:#0a0806;opacity:0;pointer-events:none;z-index:1;transition:opacity .35s ease-out';document.body.appendChild(fxd);
+let in2d=false,t2d=0;
 window.render=function(){
-  {const L0=LV,hx=hero.x/TS,hy=hero.y/TS,ins=L0.id==='sur'&&((L0.buildings&&L0.buildings.some(b=>!b.noroof&&hx>=b.tx&&hx<b.tx+b.w&&hy>=b.ty&&hy<b.ty+b.h))||(L0.doors&&L0.doors.some(d=>d.open>.35&&d.b&&!d.b.noroof)));
-   if(ins){if(cv3.style.visibility!=='hidden')cv3.style.visibility='hidden';try{return R2D()}catch(e){console.warn('2d interior',e)}}else if(cv3.style.visibility==='hidden')cv3.style.visibility='visible'}
+  {const L0=LV,hx=hero.x/TS,hy=hero.y/TS,want=L0.id==='sur'&&((L0.buildings&&L0.buildings.some(b=>!b.noroof&&hx>=b.tx&&hx<b.tx+b.w&&hy>=b.ty&&hy<b.ty+b.h))||(L0.doors&&L0.doors.some(d=>d.open>.35&&d.b&&!d.b.noroof))),nw=performance.now();
+   if(want)t2d=nw;const ins=want||(in2d&&nw-t2d<700);
+   if(ins!==in2d){in2d=ins;fxd.style.transition='none';fxd.style.opacity='.75';void fxd.offsetWidth;fxd.style.transition='opacity .4s ease-out';fxd.style.opacity='0';cv3.style.visibility=ins?'hidden':'visible'}
+   if(ins){try{return R2D()}catch(e){console.warn('2d interior',e)}}}
   const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;const L=LV,z=cam.z;
   const cx=cam.x/TS,cy=cam.y/TS;
   const Hv=H/(z*TS)*1.45,dist=(Hv/2)/Math.tan(cam3.fov*Math.PI/360);
