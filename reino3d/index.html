@@ -489,4 +489,8 @@ function drawMap(){const x=mcv.getContext('2d');x.imageSmoothingEnabled=false;x.
 zm.onclick=()=>{if(mo.style.display==='flex'){mo.style.display='none';return}mo.style.display='flex';if(!mapImg){mo.firstChild.style.opacity=.3;setTimeout(()=>{const c=document.createElement('canvas');c.width=c.height=NT/SS;const x=c.getContext('2d');for(let v=0;v<NT/SS;v++)for(let u=0;u<NT/SS;u++){x.fillStyle=avgColor(tinfo(u*SS+2,v*SS+2));x.fillRect(u,v,1,1)}mapImg=c;mo.firstChild.style.opacity=1;drawMap()},30)}else drawMap()};
 mo.onclick=()=>{mo.style.display='none'};
 
+/* filtro de color RPG */
+{const f=document.createElement('div');f.id='rpgf';f.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 46%,rgba(255,238,200,0) 45%,rgba(40,24,52,.42) 100%),linear-gradient(180deg,rgba(255,200,120,.16),rgba(70,90,170,.14));mix-blend-mode:soft-light';document.body.appendChild(f);
+const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 58%,rgba(10,6,20,.38) 100%)';document.body.appendChild(v);
+let on=true;addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F'){on=!on;f.style.display=v.style.display=on?'':'none'}})}
 </script></body></html>
