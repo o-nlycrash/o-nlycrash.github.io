@@ -33,8 +33,8 @@ const sn=(x,y)=>{const f=.22,u=x*f,v=y*f,i=Math.floor(u),k=Math.floor(v),a=u-i,b
 // ---------- suelo por chunks
 const groundMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0});
 
-groundMat.onBeforeCompile=sh=>{sh.uniforms.uT={value:0};groundMat.userData.sh=sh;
-sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float tt;attribute vec2 pp;varying float vT;varying vec2 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvT=tt;vP=pp;');
+groundMat.onBeforeCompile=sh=>{sh.uniforms.uT={value:0};sh.uniforms.uBox={value:new THREE.Vector4(0,0,0,0)};sh.uniforms.uLow={value:0};groundMat.userData.sh=sh;
+sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float tt;attribute vec2 pp;varying float vT;varying vec2 vP;uniform vec4 uBox;uniform float uLow;').replace('#include <begin_vertex>','#include <begin_vertex>\nvT=tt;vP=pp;if(uLow>0.&&transformed.y>.05&&transformed.x>uBox.x&&transformed.x<uBox.z&&transformed.z>uBox.y&&transformed.z<uBox.w)transformed.y*=1.-.6*uLow;');
 sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
 varying float vT;varying vec2 vP;uniform float uT;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -426,7 +426,7 @@ window.screenToWorld=function(sx,sy){const nx=sx/W*2-1,ny=-(sy/H*2-1);const o=ca
 let last=performance.now();
 const R2D=window.render;
 const fxd=document.createElement('div');fxd.style.cssText='position:fixed;inset:0;background:#0a0806;opacity:0;pointer-events:none;z-index:1;transition:opacity .35s ease-out';document.body.appendChild(fxd);
-let in2d=false,t2d=0,INT=false;
+const HYBRID=false;let in2d=false,t2d=0,INT=false,lowK=0,pitK=0;
 const STUB=['drawHeroChar','drawChar','drawMob','bichoDraw','drawBody','drawMount'];
 function setInt(on){INT=on;gGroup.visible=bGroup.visible=pGroup.visible=dGroup.visible=!on;scene.background=on?null:new THREE.Color(0x05070b);renderer.setClearColor(0x05070b,on?0:1);cv3.style.zIndex=on?'2':'0';cv3.style.pointerEvents=on?'none':'';
   if(!on){cam3.position.set(0,0,0);cam3.updateProjectionMatrix()}}
@@ -436,16 +436,18 @@ function draw2D(){const sv={};STUB.forEach(n=>{sv[n]=window[n];window[n]=()=>{}}
   const sh=(x,y,r)=>{ctx.beginPath();ctx.ellipse(sx(x),sy(y)+2,r*z,r*.38*z,0,0,7);ctx.fill()};
   sh(hero.x,hero.y,22);L.npcs.forEach(n=>{if(!n.amb&&Math.abs(n.x-hero.x)<700&&Math.abs(n.y-hero.y)<500)sh(n.x,n.y,20*(n.sc||1))});foes().forEach(b=>{if(Math.abs(b.x-hero.x)<700&&Math.abs(b.y-hero.y)<500)sh(b.x,b.y,24)});ctx.restore()}
 window.render=function(){
-  {const L0=LV,hx=hero.x/TS,hy=hero.y/TS,want=L0.id==='sur'&&((L0.buildings&&L0.buildings.some(b=>!b.noroof&&hx>=b.tx&&hx<b.tx+b.w&&hy>=b.ty&&hy<b.ty+b.h))||(L0.doors&&L0.doors.some(d=>d.open>.35&&d.b&&!d.b.noroof))),nw=performance.now();
+  {const L0=LV,hx=hero.x/TS,hy=hero.y/TS,want=HYBRID&&L0.id==='sur'&&((L0.buildings&&L0.buildings.some(b=>!b.noroof&&hx>=b.tx&&hx<b.tx+b.w&&hy>=b.ty&&hy<b.ty+b.h))||(L0.doors&&L0.doors.some(d=>d.open>.35&&d.b&&!d.b.noroof))),nw=performance.now();
    if(want)t2d=nw;const ins=want||(in2d&&nw-t2d<700);
    if(ins!==in2d){in2d=ins;fxd.style.transition='none';fxd.style.opacity='.5';void fxd.offsetWidth;fxd.style.transition='opacity .3s ease-out';fxd.style.opacity='0';setInt(ins)}
    if(ins){try{draw2D()}catch(e){console.warn('2d interior',e);setInt(false);in2d=false}}}
   const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;const L=LV,z=cam.z;
+  {const hx=hero.x/TS,hy=hero.y/TS,bi=L.id==='sur'?L.buildings.find(b=>!b.noroof&&hx>=b.tx&&hx<b.tx+b.w&&hy>=b.ty&&hy<b.ty+b.h):null,sh=groundMat.userData.sh;
+   if(bi&&sh)sh.uniforms.uBox.value.set(bi.tx-.2,bi.ty-.2,bi.tx+bi.w+.2,bi.ty+bi.h+.2);lowK+=((bi?1:0)-lowK)*Math.min(1,dt*5);if(lowK<.01&&!bi)lowK=0;if(sh)sh.uniforms.uLow.value=lowK}
   const cx=cam.x/TS,cy=cam.y/TS;
   const Hv=H/(z*TS)*1.45,dist=(Hv/2)/Math.tan(cam3.fov*Math.PI/360);
   if(INT){const kx=TS*z/(W/2),ky=TS*z/(H/2),kz=.001,shx=VFX.out.sx*2/W,shy=VFX.out.sy*2/H;cam3.position.set(0,0,0);cam3.quaternion.identity();cam3.updateMatrixWorld(true);
     cam3.projectionMatrix.set(kx,0,0,-kx*cx+shx,0,ky,-ky,ky*cy-shy,0,0,-kz,kz*cy,0,0,0,1);cam3.projectionMatrixInverse.copy(cam3.projectionMatrix).invert();scene.fog.near=1e6;scene.fog.far=2e6}
-  else{cam3.position.set(cx,Math.sin(PITCH)*dist,cy+Math.cos(PITCH)*dist);cam3.lookAt(cx,0,cy);cam3.far=dist*3;cam3.updateProjectionMatrix();cam3.updateMatrixWorld();
+  else{{const PI2=PITCH+lowK*(15*Math.PI/180);cam3.position.set(cx,Math.sin(PI2)*dist,cy+Math.cos(PI2)*dist)}cam3.lookAt(cx,0,cy);cam3.far=dist*3;cam3.updateProjectionMatrix();cam3.updateMatrixWorld();
   scene.fog.near=dist*1.1;scene.fog.far=dist*2.6}
   {const q=44/(IS_TOUCH?1024:1536)*4,sx=Math.round(hero.x/TS/q)*q,sz=Math.round(hero.y/TS/q)*q;sun.position.set(sx-14,24,sz+18);sun.target.position.set(sx,0,sz)}sun.target.updateMatrixWorld();
   const night=(typeof ENV!=='undefined'&&ENV.d)||0;hemi.intensity=.85-.35*Math.min(1,night);sun.intensity=2.1-1.2*Math.min(1,night);
