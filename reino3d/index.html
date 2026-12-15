@@ -83,7 +83,7 @@ document.getElementById('pb').onclick=()=>{pn.classList.toggle('o');if(pn.classL
 
 
 /* =====================  MAPA POR CASILLAS (estilo Tibia)  ===================== */
-const TS=32,NT=256,PX=NT*TS;
+const TS=32,SS=9,NT=256*SS,PX=NT*TS;
 const T={DEEP:0,WATER:1,LAVA:2,SAND:3,WET:4,MUD:5,DIRT:6,GRASS:7,TALL:8,DRY:9,MEAD:10,SAV:11,SNOW:12,SWAMP:13,ROCKG:14,BASALT:15,MOUNT:18,MSNOW:19,BRIDGE:20};
 const pk=(a,i)=>a[Math.max(0,Math.min(a.length-1,i|0))];
 const kind=t=>t>>3,cit=t=>t&7;           // 4 camino, 5 plaza, 6 casa, 7 puerta (t>=32)
@@ -93,49 +93,50 @@ const PRI=t=>{if(t>=32)return kind(t)===4?20:4;return[0,1,1,3,2,2,4,6.1,6.2,6.3,
 const ANIM=t=>t===T.WATER||t===T.DEEP||t===T.LAVA;
 const tm=new Uint8Array(NT*NT).fill(255),ob=new Uint8Array(NT*NT);
 const HS=new Map(),isW=t=>t===18||t===19||t===21||t===22;   // casas
+function cityT(u,v){let cd=1e9,ci=0;CITIES.forEach((c,k)=>{const d=Math.hypot(u-c[0]/16*SS,v-c[1]/16*SS)-c[2]/16+(fbm(u*.667,v*.667,40)-.5)*5.94;if(d<cd){cd=d;ci=k}});return[cd,ci]}
 function cityD(px,py){let cd=1e9,ci=0;CITIES.forEach((c,k)=>{const d=(Math.hypot(px-c[0],py-c[1])-c[2])+(fbm(px/24,py/24,40)-.5)*95;if(d<cd){cd=d;ci=k}});return[cd,ci]}
 const FC=new Map(),FCS=34;
 function feat(cu,cv){const k=cu+':'+cv;if(FC.has(k))return FC.get(k);let f=null;
- if(hash(cu,cv,500)<.6){const cx=cu*FCS+7+hash(cu,cv,501)*(FCS-14),cy=cv*FCS+7+hash(cu,cv,502)*(FCS-14),R=5+hash(cu,cv,503)*4,ry=.72+hash(cu,cv,504)*.4,px=cx*16+8,py=cy*16+8,h=height(px,py);
-  if(h>.25&&h<.62&&cityD(px,py)[0]>16*(R+12)&&gridDist(RIVG,px,py)>16*(R+3)&&gridDist(PATHG,px,py)>16*(R+3)&&Math.hypot(px-VOL[0],py-VOL[1])>VR*1.5){
-   const g1=hash(cu,cv,505)*6.283;f={cx,cy,R,ry,cold:cy<80,g1,g2:g1+2.4+hash(cu,cv,506)*1.6}}}
+ if(hash(cu,cv,500)<.4){const cx=cu*FCS+7+hash(cu,cv,501)*(FCS-14),cy=cv*FCS+7+hash(cu,cv,502)*(FCS-14),R=5+hash(cu,cv,503)*4,ry=.72+hash(cu,cv,504)*.4,px=(cx+.5)*16/SS,py=(cy+.5)*16/SS,h=height(px,py);
+  if(h>.25&&h<.62&&cityT(cx,cy)[0]>R+12&&gridDist(RIVG,px,py)>(R+3)*16/SS&&gridDist(PATHG,px,py)>(R+3)*16/SS&&Math.hypot(px-VOL[0],py-VOL[1])>VR*1.5){
+   const g1=hash(cu,cv,505)*6.283;f={cx,cy,R,ry,cold:cy<80*SS,g1,g2:g1+2.4+hash(cu,cv,506)*1.6}}}
  FC.set(k,f);return f}
 function featTile(u,v){const cu=Math.floor(u/FCS),cv=Math.floor(v/FCS);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const f=feat(cu+a,cv+b);if(!f)continue;const dx=u-f.cx,dy=v-f.cy;if(Math.abs(dx)>f.R*1.5||Math.abs(dy)>f.R*f.ry*1.5)continue;
  const rr=Math.hypot(dx/f.R,dy/(f.R*f.ry))+(fbm(u*.35,v*.35,77)-.5)*.3,th=1.9/f.R;if(rr>=1)continue;
  if(rr>1-th){const an=Math.atan2(dy,dx),gp=x=>{let d=Math.abs(an-x)%6.283;return d>3.1416?6.283-d:d},gw=1.7/f.R;if(gp(f.g1)<gw||gp(f.g2)<gw)return f.cold?16:17;return f.cold?21:22}
  return f.cold?16:17}return null}
-function calc(u,v){const px=u*16+8,py=v*16+8,h=height(px,py),nz=hash(u,v,1),nz2=hash(u,v,2);
+function calc(u,v){const px=(u+.5)*16/SS,py=(v+.5)*16/SS,fx=u*16+8,fy=v*16+8,h=height(px,py)+(fbm(fx/48,fy/48,91)-.5)*.05,nz=hash(u,v,1),nz2=hash(u,v,2);
  if(h<.05)return T.DEEP;if(h<.15)return T.WATER;
- const sandEdge=.205+(fbm(px/30,py/30,12)-.5)*.03;
+ const sandEdge=.205+(fbm(fx/30,fy/30,12)-.5)*.03;
  if(h<sandEdge)return h<.158?T.WET:T.SAND;
  const rd=gridDist(PATHG,px,py);
- const[cd,ci]=cityD(px,py);
- if(cd<0){const sp=CST[ci],c=CITIES[ci],cu=Math.round(c[0]/16),cv=Math.round(c[1]/16),P_=Math.round(sp.gs/16),du=u-cu,dv=v-cv,mu=((du%P_)+P_)%P_,mv=((dv%P_)+P_)%P_;
-  if(mu===0||mv===0||cd>-16)return 32+ci;
+ const[cd,ci]=cityT(u,v);
+ if(cd<0){const sp=CST[ci],c=CITIES[ci],cu=Math.round(c[0]/16*SS),cv=Math.round(c[1]/16*SS),P_=Math.round(sp.gs/16),du=u-cu,dv=v-cv,mu=((du%P_)+P_)%P_,mv=((dv%P_)+P_)%P_;
+  if(mu===0||mv===0||cd>-1)return 32+ci;
   const B=P_-1,ox=mu-1,oy=mv-1,bu=Math.floor(du/P_),bv=Math.floor(dv/P_),D=Math.min(4,B-2),W=B-2;
   if(!(bu===0&&bv===0)&&ox>=1&&ox<=W&&oy>=B-D&&oy<=B-1){const key=ci+':'+bu+':'+bv;let hs=HS.get(key);
-   if(hs===undefined){const x0=cu+bu*P_+1+1,y0=cv+bv*P_+1+(B-D),ok=hash(bu,bv,300+ci)<.86;let good=ok;if(good)for(let a=x0;a<x0+W&&good;a++)for(let b=y0;b<y0+D;b++){const q=cityD(a*16+8,b*16+8);if(q[0]>-24||q[1]!==ci||height(a*16+8,b*16+8)<.21){good=false;break}}
+   if(hs===undefined){const x0=cu+bu*P_+1+1,y0=cv+bv*P_+1+(B-D),ok=hash(bu,bv,300+ci)<.86;let good=ok;if(good)for(let a=x0;a<x0+W&&good;a++)for(let b=y0;b<y0+D;b++){const q=cityT(a,b);if(q[0]>-1.5||q[1]!==ci||height((a+.5)*16/SS,(b+.5)*16/SS)<.21){good=false;break}}
     hs=good?{ci,x0,y0,w:W,d:D,door:x0+Math.floor(W/2)-((hash(bu,bv,5)<.5)?1:0),v:(hash(bu,bv,6)*3)|0}:null;HS.set(key,hs)}
    if(hs){return(u===hs.door&&v===hs.y0+hs.d-1)?56+ci:48+ci}}
   return 40+ci}
  {const FT=featTile(u,v);if(FT!==null){if((FT===16||FT===17)&&hash(u,v,67)<.06)ob[u+v*NT]=FT===16?9:12;return FT}}
  const rv=gridDist(RIVG,px,py);
- if(rv<11){if(rd<12)return T.BRIDGE;if(rv<5)return T.WATER;return T.MUD}
- const vv=v,cold=Math.max(0,Math.min(1,(78-vv+(fbm(px/60,py/60,200)-.5)*46)/22)),hot=Math.max(0,Math.min(1,(vv-168+(fbm(px/60,py/60,201)-.5)*46)/22));
- const dirt=fbm(px/230,py/230,31)+(nz2-.5)*.06,isR=rd<10;
- const vd=Math.hypot(px-VOL[0],py-VOL[1])/VR+(fbm(px/40,py/40,440)-.5)*.35;
- if(vd<.92+nz*.08&&!isR){const core=vd<.2,ch=Math.abs(fbm(px/38,py/38,441)-.5)<.065+(1-vd)*.03;return(core||(ch&&vd<.85))?T.LAVA:T.BASALT}
- const RG=(a,b)=>1-Math.abs(fbm(a/60,b/60,447)*2-1),m0=h+(fbm(px/40,py/40,430)-.5)*.4;
- if(m0>.84+nz*.04&&!isR){return(m0>1.02&&RG(px,py)>.8)?T.MSNOW:T.MOUNT}
+ if(rv<11){if(rd<5)return T.BRIDGE;if(rv<5)return T.WATER;return T.MUD}
+ const vv=v/SS,cold=Math.max(0,Math.min(1,(78-vv+(fbm(fx/60,fy/60,200)-.5)*46)/22)),hot=Math.max(0,Math.min(1,(vv-168+(fbm(fx/60,fy/60,201)-.5)*46)/22));
+ const dirt=fbm(fx/230,fy/230,31)+(nz2-.5)*.06,isR=rd<3.4;
+ const vd=Math.hypot(px-VOL[0],py-VOL[1])/VR+(fbm(fx/40,fy/40,440)-.5)*.35;
+ if(vd<.92+nz*.08&&!isR){const core=vd<.2,ch=Math.abs(fbm(fx/38,fy/38,441)-.5)<.065+(1-vd)*.03;return(core||(ch&&vd<.85))?T.LAVA:T.BASALT}
+ const RG=(a,b)=>1-Math.abs(fbm(a/60,b/60,447)*2-1),m0=h+(fbm(fx/40,fy/40,430)-.5)*.4;
+ if(m0>.84+nz*.04&&!isR){return(m0>1.02&&RG(fx,fy)>.8)?T.MSNOW:T.MOUNT}
  if(isR||dirt>.64){return cold>nz*.9+.05&&cold>.2?T.SNOW:T.DIRT}
- const sw=h<sandEdge+.075&&fbm(px/36,py/36,320)>.56,rk=h>.3&&fbm(px/80,py/80,330)>.7;
+ const sw=h<sandEdge+.075&&fbm(fx/36,fy/36,320)>.56,rk=h>.3&&fbm(fx/80,fy/80,330)>.7;
  if(sw){if(hash(u,v,63)<.07)ob[u+v*NT]=11;return T.SWAMP}if(rk){const q=hash(u,v,63);if(q<.1)ob[u+v*NT]=12;else if(q<.14)ob[u+v*NT]=8;return T.ROCKG}
- let t=T.GRASS;const wT=fbm(px/70,py/70,300),wD=fbm(px/90,py/90,310),wM=fbm(px/80,py/80,340);
+ let t=T.GRASS;const wT=fbm(fx/70,fy/70,300),wD=fbm(fx/90,fy/90,310),wM=fbm(fx/80,fy/80,340);
  if(wT>.6+nz*.08)t=T.TALL;else if(wD>.62+nz*.08)t=T.DRY;else if(wM>.62+nz*.08)t=T.MEAD;
  if(hot>nz2)t=T.SAV;
  if(dirt>.585&&nz<(dirt-.585)/.055*.55)return cold>.3?T.SNOW:T.DIRT;
  const isCold=cold>nz*.9+.05&&cold>.2;if(isCold)t=T.SNOW;
- const i=u+v*NT,fo=fbm(px/100,py/100,410);
+ const i=u+v*NT,fo=fbm(fx/100,fy/100,410);
  if(fo>.54&&!(hot>nz2)){const pr=Math.min(.86,(fo-.5)*4.2);if(hash(u,v,61)<pr)ob[i]=(cold>.3?4:1)+((hash(u,v,64)*3)|0)}
  else if(!ob[i]){const q=hash(u,v,62),qq=hash(u,v,66);
  if(t===T.SNOW){if(q<.03)ob[i]=9;else if(q<.05)ob[i]=4+((qq*3)|0);else if(q<.065)ob[i]=8}
@@ -247,9 +248,9 @@ function wallDraw(u,v,g,cx,cy){const vi=(hash(u,v,3)*6)|0,x=u*TS-cx,y=v*TS-cy;og
 
 
 /* =====================  JUGADOR, COLISIONES, DIBUJO  ===================== */
-PL.x=CITIES[0][0]*2;PL.y=CITIES[0][1]*2;
+PL.x=CITIES[0][0]*2*SS;PL.y=CITIES[0][1]*2*SS;
 function blocked(x,y){for(const[a,b]of[[-6,0],[6,0],[-6,-5],[6,-5]])if(blockedTile(Math.floor((x+a)/TS),Math.floor((y+b)/TS)))return true;return false}
-{let found=!blocked(PL.x,PL.y);for(let r=16;!found&&r<1600;r+=16){for(let a=0;a<24&&!found;a++){const x=CITIES[0][0]*2+Math.cos(a*.2618)*r,y=CITIES[0][1]*2+Math.sin(a*.2618)*r;if(!blocked(x,y)){PL.x=x;PL.y=y;found=true}}}}
+{let found=!blocked(PL.x,PL.y);for(let r=16;!found&&r<1600;r+=16){for(let a=0;a<24&&!found;a++){const x=CITIES[0][0]*2*SS+Math.cos(a*.2618)*r,y=CITIES[0][1]*2*SS+Math.sin(a*.2618)*r;if(!blocked(x,y)){PL.x=x;PL.y=y;found=true}}}}
 const SPEED=92;
 function stepPlayer(dt){let vx=inp.x,vy=inp.y;if(!joy){vx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);vy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)}
  const m=Math.hypot(vx,vy);if(m>1){vx/=m;vy/=m}
@@ -350,9 +351,9 @@ requestAnimationFrame(frame);
 /* mapa completo */
 let mapImg=null;const mo=document.createElement('div');mo.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;background:#0b0e14ee;display:none;z-index:5;align-items:center;justify-content:center;color:#fff;font:600 14px system-ui';const mcv=document.createElement('canvas');mcv.width=mcv.height=768;mcv.style.cssText='height:min(92vh,92vw);width:min(92vh,92vw);image-rendering:pixelated;border:2px solid #fff3;border-radius:8px';mo.appendChild(mcv);document.body.appendChild(mo);
 function drawMap(){const x=mcv.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(mapImg,0,0,768,768);const S=768/NT;
- x.font='600 18px system-ui';x.textAlign='center';x.lineJoin='round';CITIES.forEach((c,i)=>{const mx=c[0]*2/TS*S,my=c[1]*2/TS*S;x.fillStyle='#fff';x.beginPath();x.arc(mx,my,5,0,7);x.fill();x.lineWidth=4;x.strokeStyle='#000c';x.fillStyle='#fff';x.strokeText(NAMES[i],mx,my-10);x.fillText(NAMES[i],mx,my-10)});
+ x.font='600 18px system-ui';x.textAlign='center';x.lineJoin='round';CITIES.forEach((c,i)=>{const mx=c[0]/16*SS*S,my=c[1]/16*SS*S;x.fillStyle='#fff';x.beginPath();x.arc(mx,my,5,0,7);x.fill();x.lineWidth=4;x.strokeStyle='#000c';x.fillStyle='#fff';x.strokeText(NAMES[i],mx,my-10);x.fillText(NAMES[i],mx,my-10)});
  const px=PL.x/TS*S,py=PL.y/TS*S;x.fillStyle='#fff';x.beginPath();x.arc(px,py,7,0,7);x.fill();x.fillStyle='#2f6bff';x.beginPath();x.arc(px,py,4.5,0,7);x.fill()}
-zm.onclick=()=>{if(mo.style.display==='flex'){mo.style.display='none';return}mo.style.display='flex';if(!mapImg){mo.firstChild.style.opacity=.3;setTimeout(()=>{const c=document.createElement('canvas');c.width=c.height=NT;const x=c.getContext('2d');for(let v=0;v<NT;v++)for(let u=0;u<NT;u++){x.fillStyle=avgColor(tinfo(u,v));x.fillRect(u,v,1,1)}mapImg=c;mo.firstChild.style.opacity=1;drawMap()},30)}else drawMap()};
+zm.onclick=()=>{if(mo.style.display==='flex'){mo.style.display='none';return}mo.style.display='flex';if(!mapImg){mo.firstChild.style.opacity=.3;setTimeout(()=>{const c=document.createElement('canvas');c.width=c.height=NT/SS;const x=c.getContext('2d');for(let v=0;v<NT/SS;v++)for(let u=0;u<NT/SS;u++){x.fillStyle=avgColor(tinfo(u*SS+2,v*SS+2));x.fillRect(u,v,1,1)}mapImg=c;mo.firstChild.style.opacity=1;drawMap()},30)}else drawMap()};
 mo.onclick=()=>{mo.style.display='none'};
 
 </script></body></html>
