@@ -226,7 +226,7 @@ for(const[x,z]of[[56,31],[61,31],[54,57],[61,57],[66,48],[50,46],[85,47],[88,36]
 
 const loadG=u=>new Promise(r=>{const l=new GLTFLoader();l.setMeshoptDecoder(MeshoptDecoder);l.load(u,r)});
 const G={};for(const n of['elf','wolf','orc','skeleton','house','tree'])G[n]=await loadG('tripo/'+n+'.glb');
-for(const k in G)for(const c of G[k].animations)for(const t of c.tracks){if(t.name.endsWith('.position')){const v=t.values,sx=v[0],sz=v[2];for(let i=0;i<v.length;i+=3){v[i]=sx;v[i+2]=sz}}}
+for(const k in G)for(const c of G[k].animations)for(const t of c.tracks){if(t.name.endsWith('.position')){const v=t.values,a=v[0],b=v[1],c=v[2];for(let i=0;i<v.length;i+=3){v[i]=a;v[i+1]=b;v[i+2]=c}}}
 window.__G=G;
 const mixers=[];
 function measure(g){const b=new THREE.Box3().setFromObject(g.scene);return b}
