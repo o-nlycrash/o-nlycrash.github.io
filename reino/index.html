@@ -158,13 +158,13 @@ cam.x=PL.x-cv.width/Z/2;cam.y=PL.y-24-cv.height/Z/2;
 const SPEED=48;
 function stepPlayer(dt){let vx=inp.x,vy=inp.y;if(!joy){vx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);vy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)}
  const m=Math.hypot(vx,vy);if(m>1){vx/=m;vy/=m}
- if(m>.12){const ax=Math.abs(vx),ay=Math.abs(vy);if(ax>ay*1.1){PL.dir=2;PL.fx=vx>0}else{PL.dir=vy>0?0:1}
+ if(m>.12){const ax=Math.abs(vx),ay=Math.abs(vy);const r=ax/Math.max(ay,1e-6);if(r>2.2){PL.dir=2;PL.fx=vx>0}else if(r>.45){PL.dir=vy>0?3:4;PL.fx=vx>0}else{PL.dir=vy>0?0:1}
   const n=Math.max(1,Math.ceil(SPEED*dt/2.5)),sd=dt/n;let mv=false;for(let i=0;i<n;i++){const nx=PL.x+vx*SPEED*sd;if(!blocked(nx,PL.y)){PL.x=nx;mv=true}const ny=PL.y+vy*SPEED*sd;if(!blocked(PL.x,ny)){PL.y=ny;mv=true}}
   PL.moving=mv}else PL.moving=false;
  if(PL.moving)PL.t+=dt;else PL.t=0}
-function drawPlayer(){if(Z<.5){g.setTransform(1,0,0,1,0,0);const mx=(PL.x-cam.x)*Z,my=(PL.y-cam.y)*Z;g.fillStyle='#fff';g.beginPath();g.arc(mx,my,5,0,7);g.fill();g.fillStyle='#2f6bff';g.beginPath();g.arc(mx,my,3,0,7);g.fill();return}if(!SHEET)return;const f=PL.moving?Math.floor(PL.t*7)%4:1;const x=Math.round(PL.x*Z)/Z;let y=Math.round(PL.y*Z)/Z;if(CFG.sex==='m'&&PL.moving&&!(f%2))y-=1;
+function drawPlayer(){if(Z<.5){g.setTransform(1,0,0,1,0,0);const mx=(PL.x-cam.x)*Z,my=(PL.y-cam.y)*Z;g.fillStyle='#fff';g.beginPath();g.arc(mx,my,5,0,7);g.fill();g.fillStyle='#2f6bff';g.beginPath();g.arc(mx,my,3,0,7);g.fill();return}if(!SHEET)return;const f=PL.moving?Math.floor(PL.t*7)%4:1;const x=Math.round(PL.x*Z)/Z;let y=Math.round(PL.y*Z)/Z;if(CFG.sex==='m'&&PL.dir===2&&PL.moving&&!(f%2))y-=1;
  g.setTransform(Z,0,0,Z,-cam.x*Z,-cam.y*Z);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x,y-1,8,3,0,0,7);g.fill();
- const sxp=f*CW,syp=PL.dir*CHH;const w=CW*SC,h=CHH*SC;if(PL.dir===2&&PL.fx){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(SHEET,sxp,syp,CW,CHH,-w/2,y-h,w,h);g.restore()}else g.drawImage(SHEET,sxp,syp,CW,CHH,x-w/2,y-h,w,h)}
+ const sxp=f*CW,syp=PL.dir*CHH;const w=CW*SC,h=CHH*SC;if(PL.dir>=2&&PL.fx){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(SHEET,sxp,syp,CW,CHH,-w/2,y-h,w,h);g.restore()}else g.drawImage(SHEET,sxp,syp,CW,CHH,x-w/2,y-h,w,h)}
 function camFollow(dt){if(!follow)return;const tx=PL.x-cv.width/Z/2,ty=PL.y-18-cv.height/Z/2,k=1-Math.exp(-9*dt);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k}
 let lastT=0;
 function frame(now){const t=now/1000;budget=2;const dt=Math.min(.05,Math.max(0,t-(lastT||t)));lastT=t;stepPlayer(dt);camFollow(dt);g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b0e14';g.fillRect(0,0,cv.width,cv.height);
