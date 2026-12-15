@@ -84,11 +84,13 @@ function spawn(kind,tint,hgt){const g=G[kind]||G.elf;const m=SU.clone(g.scene);c
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;o.material=o.material.clone();if(tint)o.material.color.setRGB(tint[0],tint[1],tint[2])}});
   const hd=new THREE.Group();hd.add(m);scene.add(hd);const mx=new THREE.AnimationMixer(m);
   const idle=mx.clipAction(clip(g,['idle','standing_relax'])),walk=mx.clipAction(clip(g,['walk','run']));idle.play();
-  return{g:hd,mx,idle,walk,mode:'idle',m,yaw:0}}
-function setMode(e,md){if(e.mode===md)return;const a=md==='walk'?e.walk:e.idle,b=md==='walk'?e.idle:e.walk;a.reset().play();b.crossFadeTo(a,.2,false);e.mode=md}
+  const mk=(ns,ts)=>{const c=g.animations.find(c=>ns.includes(c.name));if(!c)return null;const a=mx.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=false;a.timeScale=ts;return a};
+  return{g:hd,mx,idle,walk,mode:'idle',m,yaw:0,slash:mk(['slash','box_02'],2.4),cast:mk(['cast_a_spell','box_02'],2.0),hit:mk(['box_02','slash'],2.0),act:0}}
+function playAct(e,a){if(!a)return;a.reset().fadeIn(.06).play();e.act=Math.min(.75,a.getClip().duration/a.timeScale);a.setEffectiveTimeScale(Math.max(a.timeScale,a.getClip().duration/.75));e.mode='act'}
+function setMode(e,md){if(e.act>0){return}if(e.mode===md)return;const a=md==='walk'?e.walk:e.idle,b=md==='walk'?e.idle:e.walk;a.reset().play();b.crossFadeTo(a,.2,false);e.mode=md}
 const NEAR=15,FAR=22;let frameN=0;
 function ent(key,kind,tint,hgt,x,y){const d=Math.hypot(x-hero.x,y-hero.y)/TS;let e=pool.get(key);if(!e){if(d>NEAR)return null;e=spawn(kind,tint,hgt);pool.set(key,e)}else if(d>FAR){return null}used.add(key);e.d=d;return e}
-function place(e,x,y,moving,yaw,dt){const h=heightAt(LV,x,y)*EL;e.g.position.set(x/TS,h,y/TS);let d=yaw-e.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));e.yaw+=d*Math.min(1,dt*12);e.g.rotation.y=e.yaw;setMode(e,moving?'walk':'idle');const ed=e.d||0;if(ed<7||(frameN+e.g.id)%2===0)e.mx.update(ed<7?dt:dt*2)}
+function place(e,x,y,moving,yaw,dt){const h=heightAt(LV,x,y)*EL;e.g.position.set(x/TS,h,y/TS);let d=yaw-e.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));e.yaw+=d*Math.min(1,dt*12);e.g.rotation.y=e.yaw;if(e.act>0){e.act-=dt;if(e.act<=0){e.act=0;e.mode='';}}setMode(e,moving?'walk':'idle');const ed=e.d||0;if(ed<7||(frameN+e.g.id)%2===0)e.mx.update(ed<7?dt:dt*2)}
 function mobKind(b){const m=MOBS[b.mob];if(!m)return['elf',null,1.4];const n=(m.n||'').toLowerCase(),sc=(m.sc||1);
   const hgt=Math.max(.9,Math.min(3.4,1.8*sc*1.05));
   if(/gólem|golem/.test(n))return['golem',null,Math.max(2.4,hgt*1.3)];if(/oso\b|osezno|yeti/.test(n))return['oso',null,hgt*1.1];if(/cocodril|lagart|reptil/.test(n))return['croc',null,hgt];
@@ -114,9 +116,9 @@ window.render=function(){
   syncGround(L,hero.x/TS,hero.y/TS);syncBuildings(L);
   used.clear();frameN++;
   // heroe
-  {const e=ent('hero','elf',null,1.85,hero.x,hero.y);const fa=faceAngle();place(e,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt)}
+  {const e=ent('hero','elf',null,1.85,hero.x,hero.y);const fa=faceAngle();if(hero.swing>0&&!(window.__sw>0)){playAct(e,['druid','sorcerer','mage'].includes(hero.voc)?e.cast:e.slash)}window.__sw=hero.swing;place(e,hero.x,hero.y,hero.moving,Math.atan2(Math.cos(fa),Math.sin(fa)),dt)}
   // monstruos
-  foes().forEach(b=>{if(b.rp)return;const[k,t,h]=mobKind(b);const e=ent(b,k,t,h,b.x,b.y);if(!e)return;const dx=hero.x-b.x,dy=hero.y-b.y;const mv=b.mv||b.moving||(b.vx||b.vy)&&Math.hypot(b.vx||0,b.vy||0)>4;place(e,b.x,b.y,!!mv,Math.atan2(dx,dy),dt)});
+  foes().forEach(b=>{if(b.rp)return;const[k,t,h]=mobKind(b);const e=ent(b,k,t,h,b.x,b.y);if(!e)return;const dx=hero.x-b.x,dy=hero.y-b.y;const mv=b.mv||b.moving||(b.vx||b.vy)&&Math.hypot(b.vx||0,b.vy||0)>4;if(b.tele&&!b.__t){playAct(e,e.hit)}b.__t=!!b.tele;place(e,b.x,b.y,!!mv,Math.atan2(dx,dy),dt)});
   // npcs
   L.npcs.forEach(n=>{if(n.amb||(n.inside&&!n.inside.noroof))return;const t=[.55+hsh(n.x|0,1)*.45,.55+hsh(n.y|0,2)*.45,.55+hsh(n.x|0,n.y|0)*.45];const e=ent(n,'elf',t,1.7*(n.sc||1),n.x,n.y);if(!e)return;place(e,n.x,n.y,false,Math.atan2(hero.x-n.x,hero.y-n.y)*.0+e.yaw,dt)});
   for(const[k,e]of pool){if(!used.has(k)){scene.remove(e.g);e.m.traverse(o=>{if(o.isMesh&&o.material)o.material.dispose()});pool.delete(k)}}
