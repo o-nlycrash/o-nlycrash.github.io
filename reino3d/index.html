@@ -389,7 +389,7 @@ function buildHouseG(h){if(MOD.ok&&h.ci===0)return buildHouseM(h);const g=new TH
  const dm=m.mesh();if(dm)g.add(dm);if(SIGN[h.kind]){signG(g,h);propsG(g,h)}g.userData.house=1;sc.add(g);h.mesh=g;buildInterior(h)}
 
 /* ===== Edificios modulares: piezas pintadas unidas por codigo ===== */
-const MOD={P:{},ok:0},MRAW={wall:[.31,1,1],win:[.44,.86,1],door:[.26,.78,1],gate:[.28,.98,1],corner:[.49,1,.49],roof:[.37,.45,1],stairs:[1,.91,.48],batt:[.95,.9,1]},MFILE={wall:'mWall',win:'mWin',door:'mDoor2',gate:'mGate',corner:'mCorner',roof:'mRoof2',stairs:'mStairs',batt:'mBatt'},MMT=new Map(),MHC={},MWT=.42;let MWF='';
+const MOD={P:{},ok:0},MRAW={wall:[.31,1,1],win:[.44,.86,1],door:[.26,.78,1],gate:[.28,.98,1],corner:[.49,1,.49],roof:[.364,.357,1],stairs:[1,.91,.48],batt:[.95,.9,1]},MFILE={wall:'mWall',win:'mWin',door:'mDoor2',gate:'mGate',corner:'mCorner',roof:'mRoof2',stairs:'mStairs',batt:'mBatt'},MMT=new Map(),MHC={},MWT=.42;let MWF='';
 function loadMod(){const L=new THREE.GLTFLoader();L.setMeshoptDecoder(THREE.MeshoptDecoder);return Promise.all(Object.keys(MFILE).map(k=>new Promise(r=>L.load('models/mod/'+MFILE[k]+'.glb',g=>{try{g.scene.updateMatrixWorld(true);MOD.P[k]=g.scene}catch(e){}r()},undefined,()=>r())))).then(()=>{MOD.ok=Object.keys(MFILE).every(k=>MOD.P[k])?1:0})}
 function mrnd(a){return()=>(a=(a*16807)%2147483647)/2147483647}
 function mxcv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]}
@@ -434,7 +434,7 @@ function mroofG(cfg,yTop){const g=new THREE.Group(),{NX,NZ,SEG}=cfg,WW=NX*SEG,WD
  if(cfg.ridgeZ)g.rotation.y=Math.PI/2;return g}
 
 function mrow(R,ax,fix,a,b,ry,y,H,c,fl){const L=b-a;if(L<.3)return;const n=Math.max(1,Math.round(L/3.4)),w=L/n;for(let i=0;i<n;i++){const p=a+w*(i+.5);mput(R,((i+c.v+fl)%2===0)?'win':'wall',ax==='x'?p:fix,y,ax==='x'?fix:p,ry,w,H,MWT)}}
-function mwalls(R,c){const W=c.W,D=c.D,H=c.H,dw=c.gate?3.8:2.6,lim=Math.max(0,W/2-dw/2-1.2),dx=Math.max(-lim,Math.min(lim,c.dx));
+function mwalls(R,c){const W=c.W,D=c.D,H=c.H,dw=c.gate?2.4:1.9,lim=Math.max(0,W/2-dw/2-.05),dx=Math.max(-lim,Math.min(lim,c.dx));
  for(let f=0;f<c.floors;f++){const y=f*H;
   mrow(R,'x',D/2,-W/2,dx-dw/2,Math.PI/2,y,H,c,f);mrow(R,'x',D/2,dx+dw/2,W/2,Math.PI/2,y,H,c,f+1);
   mput(R,f===0?(c.gate?'gate':'door'):'win',dx,y,D/2,Math.PI/2,dw,H,MWT);
@@ -447,7 +447,7 @@ function mbake(R,g){R.updateMatrixWorld(true);const B=new Map(),v=new THREE.Vect
  for(const[mat,b]of B){const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));ge.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));ge.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));ge.setIndex(new THREE.BufferAttribute(new Uint32Array(b.i),1));ge.computeBoundingBox();const ms=new THREE.Mesh(ge,mat);g.add(ms);if(OUT){const mo=new THREE.Mesh(ge,OM);g.add(mo)}}}
 /* estilo por bioma (ciudad): filtro de paredes, filtros de techos y formas permitidas */
 const MBIO=[
- {wf:'',rf:['hue-rotate(-10deg) saturate(1.1)','hue-rotate(35deg) saturate(.7) brightness(1.15)','hue-rotate(-15deg) saturate(.5) brightness(.85)','hue-rotate(-20deg) saturate(1.2) brightness(.9)','hue-rotate(160deg) saturate(.6) brightness(.9)','hue-rotate(-30deg) saturate(1.1) brightness(.95)','hue-rotate(140deg) saturate(.7)'],homes:['gable','hip','shed','cross','hip','gable','mansard']}];
+ {wf:'',rf:['hue-rotate(-12deg) saturate(.7) brightness(.92)','hue-rotate(-12deg) saturate(.7) brightness(.92)','hue-rotate(160deg) saturate(.3) brightness(.85)','hue-rotate(30deg) saturate(.5) brightness(1)','hue-rotate(-15deg) saturate(.4) brightness(.78)','hue-rotate(-12deg) saturate(.7) brightness(.92)','hue-rotate(160deg) saturate(.3) brightness(.85)'],homes:['gable','hip','shed','cross','hip','gable','mansard']}];
 function mcfg(h){const B=MBIO[h.ci]||MBIO[0],hv=Math.abs((h.x0*73856093)^(h.y0*19349663))%997,W=h.w,D=h.d,k=h.kind;let rt,fl=1,H=3.1,gate=0,fi=hv;
  const K={temple:['cross',1,3.8],depot:['hip',1,3.6],bank:['flat',2,3.1],guild:['mansard',2,3.0],tools:['shed',1,3.1],magic:['pyramid',2,3.0],armas:['hip',1,3.1],food:['gable',1,3.1],inn:['cross',2,3.0],library:['gable',2,3.1],ships:['shed',1,3.1],tower:['pyramid',2,3.3]};
  if(K[k]){rt=K[k][0];fl=K[k][1];H=K[k][2];gate=k==='depot'?1:0;fi=hv+k.length*3}else{rt=B.homes[hv%B.homes.length];fl=(hv%5===0&&D>=7)?2:1;fi=hv>>1}
