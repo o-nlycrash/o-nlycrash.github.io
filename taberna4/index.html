@@ -28,6 +28,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 /* Modelos Tripo del juego Reino 3D (mismos archivos, sin duplicarlos) */
@@ -56,7 +57,7 @@ function piece(parent, file, o, fadeMats, fader) {
       n.castShadow = true; n.receiveShadow = true;
       if (fader) fader().casters.push(n);
     });
-    parent.add(h);
+    parent.add(h); if (o.onReady) o.onReady(h);
   }).catch(e => console.warn('pieza no cargó', file, e));
 }
 /* Coloca un GLB: 'h' = alto objetivo (o 'w' = ancho), apoyado en el suelo (y), centrado en x,z */
@@ -492,8 +493,12 @@ const stoneF = stoneSet(Mf), woodF = woodSet(Mf), mortarF = Mf(0x2a2622);
 
   // Muros SUR (con puerta) y ESTE: piezas de troncos que se desvanecen
   const LX = 8.8 / 3, T = 0.5, H = WALL_H;
-  [[-LX, 'cab/cab_ventana.glb'], [0, 'cab/cab_puerta.glb'], [LX, 'cab/cab_ventana.glb']].forEach(([x, f]) =>
+  [[-LX, 'cab/cab_ventana.glb'], [LX, 'cab/cab_ventana.glb']].forEach(([x, f]) =>
     piece(g, f, { x, z: HALF_Z, t: T, h: H, l: LX, ry: -Math.PI / 2 }, frontFade, () => frontFader));
+  // Puerta con bisagra: se abre hacia afuera cuando el jugador se acerca
+  const doorPivot = new THREE.Group(); doorPivot.position.set(-LX / 2, 0, HALF_Z); g.add(doorPivot);
+  window.__door = { pivot: doorPivot, a: 0, x: 0, z: HALF_Z };
+  piece(doorPivot, 'cab/cab_puerta.glb', { x: LX / 2, z: 0, t: T, h: H, l: LX, ry: -Math.PI / 2 }, null, null);
   [[-1.5, 'cab/cab_pared.glb'], [1.5, 'cab/cab_ventana.glb']].forEach(([z, f]) =>
     piece(g, f, { x: HALF_X, z, t: T, h: H, l: 3, ry: 0 }, frontFade, () => frontFader));
 
@@ -550,18 +555,48 @@ const roofSmoke = [];
 /* =====================================================================
  *  7. PERSONAJE DE BLOQUES
  * ===================================================================== */
+let zSp = 0;
 const player = new THREE.Group();
 const dummy = () => ({ rotation: { x: 0 } });
-const limbs = { legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy() };   // sin esqueleto: el zombi se mece
+const limbs = { legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy() };   // (sin uso: el zombi usa su esqueleto)
 const zWrap = new THREE.Group(); player.add(zWrap);
-loadModel('cab/zombie.glb').then(src => {
-  const m = src.clone(true);
-  const b = new THREE.Box3().setFromObject(m), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+const zb = {};   // huesos del zombi + pose de reposo
+loadModel('cab/zombie_rig.glb').then(src => {
+  const m = SkeletonUtils.clone(src); m.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(m, true), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
   const k = 1.35 / sz.y;
   m.scale.setScalar(k); m.position.set(-c.x * k, -b.min.y * k, -c.z * k);
-  m.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; } });
+  m.traverse(n => {
+    if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; n.frustumCulled = false; }
+    if (n.isBone) zb[n.name] = { b: n, q: n.quaternion.clone(), p: n.position.clone() };
+  });
   zWrap.add(m);
 });
+const _qe = new THREE.Quaternion(), _eu = new THREE.Euler();
+function zRot(name, x, y, z) {   // rotación extra (radianes) sobre la pose de reposo
+  const r = zb[name]; if (!r) return;
+  _eu.set(x || 0, y || 0, z || 0); _qe.setFromEuler(_eu);
+  r.b.quaternion.copy(r.q).multiply(_qe);
+}
+/* Animaciones por código: sp = velocidad 0..1, ph = fase de la zancada, t = tiempo */
+function zAnimate(ph, sp, t) {
+  if (!zb.Hip) return;
+  const S = Math.sin(ph), C = Math.cos(ph), A = 0.42 * sp;
+  // piernas: muslo adelante/atrás y rodilla que se dobla al levantar el pie
+  zRot('L_Thigh',  S * A), zRot('R_Thigh', -S * A);
+  zRot('L_Calf', Math.max(0, -Math.cos(ph + 0.6)) * 0.55 * sp), zRot('R_Calf', Math.max(0, Math.cos(ph + 0.6)) * 0.55 * sp);
+  zRot('L_Foot', -S * A * 0.4), zRot('R_Foot', S * A * 0.4);
+  // brazos contrarios a las piernas (estilo zombi: algo levantados) + codos
+  const lift = 0.25 * sp;
+  zRot('L_Upperarm', -S * 0.35 * sp - lift), zRot('R_Upperarm', S * 0.35 * sp - lift);
+  zRot('L_Forearm', -0.5 * sp - 0.1), zRot('R_Forearm', -0.5 * sp - 0.1);
+  // torso: giro contrario, leve inclinación al frente y respiración en reposo
+  const br = Math.sin(t * 2.2) * 0.025 * (1 - sp);
+  zRot('Spine01', 0.06 * sp + br, S * 0.12 * sp), zRot('Spine02', 0.05 * sp + br, -S * 0.12 * sp);
+  zRot('Head', -0.05 * sp, -S * 0.1 * sp + Math.sin(t * 0.9) * 0.05 * (1 - sp));
+  // rebote vertical de la cadera
+  zb.Hip.b.position.y = zb.Hip.p.y + Math.abs(C) * 0.012 * sp - 0.006 * sp;
+}
 player.position.set(0, 0, 9);
 worldGroup.add(player);
 
@@ -660,7 +695,7 @@ function tick() {
   limbs.legL.rotation.x =  swing; limbs.legR.rotation.x = -swing;
   limbs.armL.rotation.x = -swing; limbs.armR.rotation.x =  swing;
   const bob = moving ? Math.abs(Math.sin(walkPhase)) * 0.05 : 0;
-  zWrap.rotation.z = swing * 0.12; zWrap.rotation.x = moving ? 0.07 : 0;
+  zSp += ((moving ? 1 : 0) - zSp) * Math.min(1, dt * 8); zAnimate(window.__zph !== undefined ? window.__zph : walkPhase, window.__zph !== undefined ? 1 : zSp, performance.now() / 1000);
 
   /* ---- Altura del suelo (escalón al entrar) ---- */
   const px = player.position.x, pz = player.position.z;
@@ -678,6 +713,7 @@ function tick() {
   roofFader.target = frontFader.target = hide ? 0 : 1;
   roofFader.update(dt);
   frontFader.update(dt);
+  if (window.__door) { const d = window.__door, near = Math.hypot(player.position.x - d.x, player.position.z - d.z) < 2.6; d.a += ((near ? -Math.PI * 0.55 : 0) - d.a) * Math.min(1, dt * 5); d.pivot.rotation.y = d.a; }
   stateEl.textContent = inside ? 'interior (techo oculto)' : nearDoor ? 'en la puerta' : 'exterior';
 
   /* ---- Cámara que sigue suavemente al jugador ---- */
