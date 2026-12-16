@@ -495,10 +495,8 @@ const stoneF = stoneSet(Mf), woodF = woodSet(Mf), mortarF = Mf(0x2a2622);
   const LX = 8.8 / 3, T = 0.5, H = WALL_H;
   [[-LX, 'cab/cab_ventana.glb'], [LX, 'cab/cab_ventana.glb']].forEach(([x, f]) =>
     piece(g, f, { x, z: HALF_Z, t: T, h: H, l: LX, ry: -Math.PI / 2 }, frontFade, () => frontFader));
-  // Puerta con bisagra: se abre hacia afuera cuando el jugador se acerca
-  const doorPivot = new THREE.Group(); doorPivot.position.set(-LX / 2, 0, HALF_Z); g.add(doorPivot);
-  window.__door = { pivot: doorPivot, a: 0, x: 0, z: HALF_Z };
-  piece(doorPivot, 'cab/cab_puerta.glb', { x: LX / 2, z: 0, t: T, h: H, l: LX, ry: -Math.PI / 2 }, null, null);
+  // Entrada sin puerta: hueco de 1.5 de ancho flanqueado por dos tramos de pared lisa
+  [-1.12, 1.12].forEach(x => piece(g, 'cab/cab_pared.glb', { x, z: HALF_Z, t: T, h: H, l: 0.7, ry: -Math.PI / 2 }, frontFade, () => frontFader));
   [[-1.5, 'cab/cab_pared.glb'], [1.5, 'cab/cab_ventana.glb']].forEach(([z, f]) =>
     piece(g, f, { x: HALF_X, z, t: T, h: H, l: 3, ry: 0 }, frontFade, () => frontFader));
 
@@ -570,8 +568,10 @@ loadModel('cab/zombie_rig.glb').then(src => {
     if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; n.frustumCulled = false; }
     if (n.isBone) zb[n.name] = { b: n, q: n.quaternion.clone(), p: n.position.clone() };
   });
+  zWrap.rotation.y = -Math.PI / 2;   // el modelo mira a +X; el juego avanza hacia +Z
   zWrap.add(m);
 });
+window.__zb = zb;
 const _qe = new THREE.Quaternion(), _eu = new THREE.Euler();
 function zRot(name, x, y, z) {   // rotación extra (radianes) sobre la pose de reposo
   const r = zb[name]; if (!r) return;
@@ -579,21 +579,22 @@ function zRot(name, x, y, z) {   // rotación extra (radianes) sobre la pose de 
   r.b.quaternion.copy(r.q).multiply(_qe);
 }
 /* Animaciones por código: sp = velocidad 0..1, ph = fase de la zancada, t = tiempo */
+const KS = 1;  // signo de flexión de rodillas/codos
 function zAnimate(ph, sp, t) {
   if (!zb.Hip) return;
   const S = Math.sin(ph), C = Math.cos(ph), A = 0.42 * sp;
   // piernas: muslo adelante/atrás y rodilla que se dobla al levantar el pie
-  zRot('L_Thigh',  S * A), zRot('R_Thigh', -S * A);
-  zRot('L_Calf', Math.max(0, -Math.cos(ph + 0.6)) * 0.55 * sp), zRot('R_Calf', Math.max(0, Math.cos(ph + 0.6)) * 0.55 * sp);
-  zRot('L_Foot', -S * A * 0.4), zRot('R_Foot', S * A * 0.4);
+  zRot('L_Thigh', 0,0, S * A), zRot('R_Thigh', 0,0, -S * A);
+  zRot('L_Calf', 0,0, KS * Math.max(0, -Math.cos(ph + 0.6)) * 0.55 * sp), zRot('R_Calf', 0,0, KS * Math.max(0, Math.cos(ph + 0.6)) * 0.55 * sp);
+  zRot('L_Foot', 0,0, -S * A * 0.4), zRot('R_Foot', 0,0, S * A * 0.4);
   // brazos contrarios a las piernas (estilo zombi: algo levantados) + codos
   const lift = 0.25 * sp;
-  zRot('L_Upperarm', -S * 0.35 * sp - lift), zRot('R_Upperarm', S * 0.35 * sp - lift);
-  zRot('L_Forearm', -0.5 * sp - 0.1), zRot('R_Forearm', -0.5 * sp - 0.1);
+  zRot('L_Upperarm', 0,0, -S * 0.35 * sp - lift), zRot('R_Upperarm', 0,0, S * 0.35 * sp - lift);
+  zRot('L_Forearm', 0,0, KS * (-0.5 * sp - 0.1)), zRot('R_Forearm', 0,0, KS * (-0.5 * sp - 0.1));
   // torso: giro contrario, leve inclinación al frente y respiración en reposo
   const br = Math.sin(t * 2.2) * 0.025 * (1 - sp);
-  zRot('Spine01', 0.06 * sp + br, S * 0.12 * sp), zRot('Spine02', 0.05 * sp + br, -S * 0.12 * sp);
-  zRot('Head', -0.05 * sp, -S * 0.1 * sp + Math.sin(t * 0.9) * 0.05 * (1 - sp));
+  zRot('Spine01', 0, S * 0.12 * sp, 0.06 * sp + br), zRot('Spine02', 0, -S * 0.12 * sp, 0.05 * sp + br);
+  zRot('Head', 0, -S * 0.1 * sp + Math.sin(t * 0.9) * 0.05 * (1 - sp), -0.05 * sp);
   // rebote vertical de la cadera
   zb.Hip.b.position.y = zb.Hip.p.y + Math.abs(C) * 0.012 * sp - 0.006 * sp;
 }
@@ -611,16 +612,17 @@ function makeFader(group, mats) {
     apply(v) {
       this.value = v;
       const translucent = v < 0.999;
-      for (const m of this.mats) { m.opacity = v; m.transparent = translucent; m.depthWrite = v > 0.5; }
+      const e = v * v * (3 - 2 * v);
+      for (const m of this.mats) { m.opacity = e; m.transparent = translucent; m.depthWrite = !translucent; }
       this.group.visible = v > 0.01;
       // Las sombras no entienden de opacidad: se apagan cuando el elemento "desaparece"
-      const sh = v > 0.5;
+      const sh = v > 0.35;
       for (const c of this.casters) c.castShadow = sh;
     },
     update(dt) {
       const d = this.target - this.value;
       if (Math.abs(d) < 0.003) { if (this.value !== this.target) this.apply(this.target); return; }
-      this.apply(this.value + d * (1 - Math.exp(-dt * 5.5)));
+      this.apply(this.value + Math.sign(d) * Math.min(Math.abs(d), dt * 0.9));
     }
   };
 }
@@ -713,7 +715,6 @@ function tick() {
   roofFader.target = frontFader.target = hide ? 0 : 1;
   roofFader.update(dt);
   frontFader.update(dt);
-  if (window.__door) { const d = window.__door, near = Math.hypot(player.position.x - d.x, player.position.z - d.z) < 2.6; d.a += ((near ? -Math.PI * 0.55 : 0) - d.a) * Math.min(1, dt * 5); d.pivot.rotation.y = d.a; }
   stateEl.textContent = inside ? 'interior (techo oculto)' : nearDoor ? 'en la puerta' : 'exterior';
 
   /* ---- Cámara que sigue suavemente al jugador ---- */
