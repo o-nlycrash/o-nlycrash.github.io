@@ -146,9 +146,12 @@ function cityLay(ci){if(CLAY[ci])return CLAY[ci];const L=new Map();CLAY[ci]=L;
   rdT=rl;
   pzT=(x,y)=>{const[a,b]=lt(x,y);return Math.hypot(a/13,b/8.2)<1+(fbm((cu+x)*.15,(cv+y)*.15,48)-.5)*.2};
   const prx=SP.wt==='oasis'?11:24,pry=SP.wt==='oasis'?4:5.3;
-  const pe=(x,y)=>{const[a,b]=lt(x,y);return Math.hypot(a/prx,(b-18)/pry)+(fbm((cu+x)*.2,(cv+y)*.2,50)-.5)*.2};
+  const pe=(x,y)=>{const[a,b]=lt(x,y),X=cu+x,Y=cv+y;
+  const aa=a+(fbm(X*.07,Y*.07,52)-.5)*9+(fbm(X*.18,Y*.18,53)-.5)*2.4,bb=b-18+(fbm(X*.09+5,Y*.09,54)-.5)*5.5+Math.sin(a*.19+ci)*1.4;
+  const ry=pry*(.62+.95*fbm(X*.06,Y*.06+3,55)),rx=prx*(.86+.28*fbm(X*.05+9,Y*.05,56));
+  return Math.hypot(aa/rx,bb/ry)+(fbm(X*.2,Y*.2,50)-.5)*.34+(fbm(X*.5,Y*.5,57)-.5)*.1};
   const wTile=SP.wt==='ice'?16:1,shore=SP.wt==='ice'?12:3;
-  WT=(a,b)=>{const[la,lb]=lt(a,b);for(const r of PR)if(inR(r,la,lb))return 20;const e=pe(a,b);if(e<1)return rdT(a,b)?(SP.wt==='ice'?32+ci:20):wTile;if(e<1.14&&!rdT(a,b))return shore;return 0};
+  WT=(a,b)=>{const[la,lb]=lt(a,b);for(const r of PR)if(inR(r,la,lb))return 20;const e=pe(a,b);if(e<1)return rdT(a,b)?(SP.wt==='ice'?32+ci:20):wTile;if(e<1.1+(fbm((cu+a)*.3,(cv+b)*.3,58)-.5)*.22&&!rdT(a,b))return shore;return 0};
   const tr=(x,y,w,d,face,dx)=>({x:mx?-(x+w-1):x,y:my?-(y+d-1):y,face:my?(face==='s'?'n':'s'):face,dx:mx?w-1-dx:dx});
   const put=(x,y,w,d,dx,face,kind,shell,sp)=>{if(kind!=='home'){w+=1;d+=1;if(face==='s')y-=1}const t=tr(x,y,w,d,face,dx);if(okR(t.x,t.y,w,d,!!sp)){add(t.x,t.y,w,d,t.dx,!!sp,t.face,kind,shell);return true}return false};
   put(-6,-17,13,8,6,'s','temple','houseC',true);
@@ -639,17 +642,68 @@ function smoothChunk(cx,cy){
  return {a:mk(A),b:mk(B),k:mk(K)}}
 function composeChunk(c,fr,full){const x=c.x;if(full)for(const[u,v,i,j]of c.base)drawTile(x,u,v,i*TS,j*TS,fr);else for(const[u,v,i,j]of c.anim)drawTile(x,u,v,i*TS,j*TS,fr);
  for(const[u,v,i,j]of c.crisp)drawTile(x,u,v,i*TS,j*TS,fr)}
+
+/* ---- agua / lava 3D ---- */
+const _wr=(u,v)=>{const g=gnd(tinfo(u,v));return g<=1?1:0},_lr=(u,v)=>gnd(tinfo(u,v))===2?1:0,_bi=(u,v)=>gnd(tinfo(u,v))===20?1:0;
+const _blur=f=>(u,v)=>{let a=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)a+=f(u+i,v+j)*(i?1:2)*(j?1:2);return a/16};
+const _wi=_blur(_wr),_li=_blur(_lr);
+const _wob=(X,Z)=>[X+(vn(X*1.6,Z*1.6,5)-.5)*.9+(vn(X*5,Z*5,8)-.5)*.25,Z+(vn(X*1.6+9,Z*1.6+9,6)-.5)*.9+(vn(X*5+3,Z*5+3,9)-.5)*.25];
+function _bil(f,X,Z){const fx=X-.5,fz=Z-.5,i=Math.floor(fx),j=Math.floor(fz),tx=fx-i,tz=fz-j;return(f(i,j)*(1-tx)+f(i+1,j)*tx)*(1-tz)+(f(i,j+1)*(1-tx)+f(i+1,j+1)*tx)*tz}
+const _ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+function sinkAt(X,Z){const q=_wob(X,Z),w=_bil(_wi,q[0],q[1]),l=_bil(_li,q[0],q[1]);if(w<.2&&l<.2)return 0;const b=_bil(_bi,X,Z);return(_ss(.25,.9,w)*.34+_ss(.25,.9,l)*.2)*(1-Math.min(1,b*2.2))}
+const _lg=(u,v)=>{let a=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)a+=_lr(u+i,v+j);return a/25};
+const WATM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:UT},
+ vertexShader:'attribute vec3 aux;varying vec3 vP;varying vec3 vA;void main(){vP=position;vA=aux;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform float uT;varying vec3 vP;varying vec3 vA;
+float h2(vec2 i){return fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);}
+float vn2(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+float wave(vec2 p){return vn2(p*.9+vec2(uT*.35,uT*.2))*.5+vn2(p*2.1-vec2(uT*.3,-uT*.25)+7.)*.3+vn2(p*4.3+uT*.5)*.15;}
+vec4 over(vec4 a,vec4 b){float al=b.a+a.a*(1.-b.a);return vec4((b.rgb*b.a+a.rgb*a.a*(1.-b.a))/max(al,1e-4),al);}
+void main(){vec2 p=vP.xz;float aW=vA.x,aL=vA.y,aG=vA.z;
+ vec4 G=vec4(vec3(1.,.3,.03),aG*(.42+.12*sin(uT*1.5+vn2(p*.4)*5.))*(1.-smoothstep(.4,.7,aL)));
+ vec4 W=vec4(0.);
+ if(aW>.02){float e=.07,h0=wave(p),gx=(wave(p+vec2(e,0.))-h0)/e,gz=(wave(p+vec2(0.,e))-h0)/e;
+  vec3 n=normalize(vec3(-gx*.28,1.,-gz*.28)),v=normalize(cameraPosition-vP),sd=normalize(vec3(-1.,.8,.5));
+  float fr=pow(1.-max(dot(n,v),0.),3.),dp=smoothstep(.45,1.,aW);
+  vec3 col=mix(vec3(.03,.27,.3),vec3(.012,.07,.2),dp);col=mix(col,vec3(.2,.38,.6),fr*.65+.05);
+  col+=vec3(1.,.9,.7)*pow(max(dot(n,normalize(sd+v)),0.),80.)*.8;
+  float fn=vn2(p*3.+uT*.4)*.6+vn2(p*7.-uT*.3)*.4;
+  float fo=(1.-smoothstep(0.,.14,abs(aW-(.55+.07*sin(uT*1.3+p.x*.4+p.y*.3)))))*smoothstep(.3,.62,fn);
+  fo+=(1.-smoothstep(0.,.07,abs(aW-.5)))*.35;
+  col=mix(col,vec3(.9,.95,.97),clamp(fo,0.,1.)*.85);
+  float al=smoothstep(.3,.55,aW)*(.6+.32*dp);al=max(al,clamp(fo,0.,1.)*.7*smoothstep(.2,.4,aW));
+  W=vec4(col,al);}
+ vec4 L=vec4(0.);
+ if(aL>.05){float lv=smoothstep(.42,.78,vn2(p*.8+vec2(uT*.12,-uT*.08))*.6+vn2(p*1.9-uT*.1)*.5);
+  float br=.88+.14*sin(uT*1.6+vn2(p*.3)*6.);
+  vec3 lc=mix(vec3(.14,.01,0.),vec3(.95,.2,.015),lv)*br;lc+=vec3(.6,.3,.04)*smoothstep(.86,.98,lv);
+  L=vec4(lc,smoothstep(.3,.55,aL));}
+ vec4 o=over(over(G,W),L);if(o.a<.004)discard;gl_FragColor=vec4(o.rgb,o.a);
+ #include <colorspace_fragment>
+}`});
+function waterMesh(cx,cy){const N=CHN*2,V=N+1,ox=cx*CHN,oy=cy*CHN;
+ let any=false;for(let j=-2;j<CHN+2&&!any;j++)for(let i=-2;i<CHN+2;i++){const g=gnd(tinfo(ox+i,oy+j));if(g<=2){any=true;break}}if(!any)return null;
+ const P=new Float32Array(V*V*3),A=new Float32Array(V*V*3),use=new Uint8Array(V*V);let hasL=false;
+ for(let j=-2;j<CHN+2&&!hasL;j++)for(let i=-2;i<CHN+2;i++)if(_li(ox+i,oy+j)){hasL=true;break}
+ for(let j=0;j<V;j++)for(let i=0;i<V;i++){const X=ox+i/2,Z=oy+j/2,k=j*V+i,q=_wob(X,Z),w=_bil(_wi,q[0],q[1]),l=_bil(_li,q[0],q[1]),gl=hasL?_bil(_lg,X,Z):0;
+  A[k*3]=w;A[k*3+1]=l;A[k*3+2]=gl;use[k]=(w>.02||l>.02||gl>.03)?1:0;
+  const y=(w>.02||l>.02)?(l>w?-.03:-.06):hgt(X,Z)+.035;P[k*3]=X;P[k*3+1]=y;P[k*3+2]=Z}
+ const ix=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*V+i,b=a+1,c=a+V,d=c+1;if(use[a]||use[b]||use[c]||use[d])ix.push(a,c,b,b,c,d)}
+ if(!ix.length)return null;
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('aux',new THREE.BufferAttribute(A,3));g.setIndex(ix);g.computeBoundingSphere();
+ const m=new THREE.Mesh(g,WATM);m.frustumCulled=false;m.renderOrder=2;return m}
 function getChunk(cx,cy,t){const k=cx+':'+cy;let c=CHM.get(k);if(c){c.t=t;return c}if(bud3<=0)return null;bud3--;
  const cn=document.createElement('canvas');cn.width=cn.height=CHS;const x=cn.getContext('2d'),anim=[],base=[],crisp=[],fr=Math.floor(t*2)%8,mb=new MB(),inst={};SHI=[];
  for(let j=0;j<CHN;j++)for(let i=0;i<CHN;i++){const u=cx*CHN+i,v=cy*CHN+j,tt=tinfo(u,v),g=gnd(tt);base.push([u,v,i,j]);if(ANIM(g))anim.push([u,v,i,j]);if(CRISP(g))crisp.push([u,v,i,j]);
   if(isW(tt)){const wn=(tt===19||tt===21)?'icecliff':'rockwall';if(LM[wn]){_d.position.set(u+.5,0,v+.5);_d.rotation.set(0,Math.floor(hash(u,v,9)*4)*1.5708,0);const sc_=.98+hash(u,v,10)*.1;_d.scale.set(sc_,.9+hash(u,v,11)*.25,sc_);_d.updateMatrix();(inst[wn]=inst[wn]||[]).push(_d.matrix.clone())}else wallTile(mb,u,v,tt)}else{const o=ob[u+v*NT];if(o&&!placeModel(inst,o,u,v))objAt(mb,o,u,v)}}
  const sm=smoothChunk(cx,cy);
  const tx=new THREE.CanvasTexture(cn);tx.colorSpace=THREE.SRGBColorSpace;tx.magFilter=THREE.LinearFilter;tx.minFilter=THREE.LinearFilter;tx.generateMipmaps=false;tx.anisotropy=4;
- const gg=new THREE.PlaneGeometry(CHN,CHN,CHN*2,CHN*2);gg.rotateX(-Math.PI/2);gg.translate(cx*CHN+CHN/2,0,cy*CHN+CHN/2);{const P=gg.attributes.position,N=new Float32Array(P.count*3),e=.3;for(let i=0;i<P.count;i++){const X=P.getX(i),Z=P.getZ(i);P.setY(i,hgt(X,Z));const dx=hgt(X+e,Z)-hgt(X-e,Z),dz=hgt(X,Z+e)-hgt(X,Z-e),l=Math.hypot(dx,2*e,dz);N[i*3]=-dx/l;N[i*3+1]=2*e/l;N[i*3+2]=-dz/l}gg.setAttribute('normal',new THREE.BufferAttribute(N,3));gg.computeBoundingSphere()}
- const gm=new THREE.Mesh(gg,GMAT.clone());gm.material.map=tx;splatMat(gm.material,sm);sc.add(gm);
- const om=mb.mesh();if(om)sc.add(om);const ims=[];for(const n in inst){const ls=inst[n];for(const p of LM[n].parts){const im=new THREE.InstancedMesh(p.geo,p.mat,ls.length);ls.forEach((m,i)=>im.setMatrixAt(i,m));im.frustumCulled=false;sc.add(im);ims.push(im);if(OUT){const io=new THREE.InstancedMesh(p.geo,OM,ls.length);io.instanceMatrix=im.instanceMatrix;io.frustumCulled=false;sc.add(io);ims.push(io)}}}if(SHI.length){const sm_=new THREE.InstancedMesh(SHG,SHM_,SHI.length);const dd=new THREE.Object3D();SHI.forEach((q,i)=>{dd.position.set(q[0],q[1]+.04,q[2]);dd.scale.set(q[3],q[3],q[3]);dd.updateMatrix();sm_.setMatrixAt(i,dd.matrix)});sm_.frustumCulled=false;sm_.renderOrder=1;sc.add(sm_);ims.push(sm_)}SHI=null;c={cx,cy,cn,x,tx,gm,om,ims,anim,base,crisp,sm,fr,t};composeChunk(c,fr,true);tx.needsUpdate=true;{const gmsh=grassMesh(cx,cy);if(gmsh){sc.add(gmsh);c.ims.push(gmsh)}}CHM.set(k,c);
+ let cw=false;for(let j=-2;j<CHN+2&&!cw;j++)for(let i=-2;i<CHN+2;i++)if(gnd(tinfo(cx*CHN+i,cy*CHN+j))<=2){cw=true;break}
+ const gg=new THREE.PlaneGeometry(CHN,CHN,CHN*2,CHN*2);gg.rotateX(-Math.PI/2);gg.translate(cx*CHN+CHN/2,0,cy*CHN+CHN/2);{const P=gg.attributes.position,N=new Float32Array(P.count*3),e=.3;for(let i=0;i<P.count;i++){const X=P.getX(i),Z=P.getZ(i);P.setY(i,hgt(X,Z)-(cw?sinkAt(X,Z):0));const dx=hgt(X+e,Z)-hgt(X-e,Z),dz=hgt(X,Z+e)-hgt(X,Z-e),l=Math.hypot(dx,2*e,dz);N[i*3]=-dx/l;N[i*3+1]=2*e/l;N[i*3+2]=-dz/l}gg.setAttribute('normal',new THREE.BufferAttribute(N,3));gg.computeBoundingSphere()}
+ const gm=new THREE.Mesh(gg,GMAT.clone());gm.material.map=tx;splatMat(gm.material,sm);sc.add(gm);const wm=waterMesh(cx,cy);if(wm)sc.add(wm);
+ const om=mb.mesh();if(om)sc.add(om);const ims=[];for(const n in inst){const ls=inst[n];for(const p of LM[n].parts){const im=new THREE.InstancedMesh(p.geo,p.mat,ls.length);ls.forEach((m,i)=>im.setMatrixAt(i,m));im.frustumCulled=false;sc.add(im);ims.push(im);if(OUT){const io=new THREE.InstancedMesh(p.geo,OM,ls.length);io.instanceMatrix=im.instanceMatrix;io.frustumCulled=false;sc.add(io);ims.push(io)}}}if(SHI.length){const sm_=new THREE.InstancedMesh(SHG,SHM_,SHI.length);const dd=new THREE.Object3D();SHI.forEach((q,i)=>{dd.position.set(q[0],q[1]+.04,q[2]);dd.scale.set(q[3],q[3],q[3]);dd.updateMatrix();sm_.setMatrixAt(i,dd.matrix)});sm_.frustumCulled=false;sm_.renderOrder=1;sc.add(sm_);ims.push(sm_)}SHI=null;c={cx,cy,cn,x,tx,gm,om,wm,ims,anim,base,crisp,sm,fr,t};composeChunk(c,fr,true);tx.needsUpdate=true;{const gmsh=grassMesh(cx,cy);if(gmsh){sc.add(gmsh);c.ims.push(gmsh)}}CHM.set(k,c);
  for(const h of HS.values())if(h&&!h.mesh&&Math.floor(h.x0/CHN)===cx&&Math.floor(h.y0/CHN)===cy)buildHouse(h);return c}
-function freeChunk(k){const c=CHM.get(k);sc.remove(c.gm);c.gm.geometry.dispose();c.gm.material.dispose();c.tx.dispose();c.sm.a.dispose();c.sm.b.dispose();c.sm.k.dispose();if(c.om){sc.remove(c.om);c.om.geometry.dispose()}for(const im of c.ims){sc.remove(im);im.dispose()}CHM.delete(k)}
+function freeChunk(k){const c=CHM.get(k);sc.remove(c.gm);c.gm.geometry.dispose();c.gm.material.dispose();c.tx.dispose();c.sm.a.dispose();c.sm.b.dispose();c.sm.k.dispose();if(c.wm){sc.remove(c.wm);c.wm.geometry.dispose()}if(c.om){sc.remove(c.om);c.om.geometry.dispose()}for(const im of c.ims){sc.remove(im);im.dispose()}CHM.delete(k)}
 /* ---- jugador ---- */
 const pcv=document.createElement('canvas');pcv.width=CW;pcv.height=CHH;const pg=pcv.getContext('2d');
 const ptx=new THREE.CanvasTexture(pcv);ptx.colorSpace=THREE.SRGBColorSpace;ptx.magFilter=THREE.NearestFilter;ptx.minFilter=THREE.NearestFilter;
