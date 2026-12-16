@@ -604,16 +604,18 @@ worldGroup.add(player);
 /* =====================================================================
  *  8. SISTEMA DE DESVANECIMIENTO (CUTAWAY)
  * ===================================================================== */
-function makeFader(group, mats) {
+function makeFader(group, mats, mode) {
   const casters = [];
   group.traverse(o => { if (o.isMesh && o.castShadow) { casters.push(o); o.castShadow = false; } });
   return {
-    group, mats, casters, value: 1, target: 1,
+    group, mats, casters, mode, value: 1, target: 1,
     apply(v) {
       this.value = v;
       const translucent = v < 0.999;
       const e = v * v * (3 - 2 * v);
-      for (const m of this.mats) { m.opacity = e; m.transparent = translucent; m.depthWrite = !translucent; }
+      if (this.mode === 'sink') this.group.position.y = -3.4 * (1 - e);
+      else { this.group.position.y = 1.0 * (1 - e);
+        for (const m of this.mats) { m.opacity = e; if (m.alphaHash !== translucent) { m.alphaHash = translucent; m.needsUpdate = true; } } }
       this.group.visible = v > 0.01;
       // Las sombras no entienden de opacidad: se apagan cuando el elemento "desaparece"
       const sh = false;
@@ -626,8 +628,8 @@ function makeFader(group, mats) {
     }
   };
 }
-const roofFader  = makeFader(roofGroup, roofFade);
-const frontFader = makeFader(frontWallsGroup, frontFade);
+const roofFader  = makeFader(roofGroup, roofFade, 'dissolve');
+const frontFader = makeFader(frontWallsGroup, frontFade, 'sink');
 
 /* =====================================================================
  *  9. ENTRADA, COLISIONES Y MOVIMIENTO
