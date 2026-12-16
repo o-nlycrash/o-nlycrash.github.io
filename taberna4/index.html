@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cabaña RPG v4 — estilo suavizado (Tripo) + cutaway isométrico</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0f14; overflow: hidden; font-family: system-ui, sans-serif; }
+  canvas { display: block; }
+  #hud {
+    position: fixed; left: 14px; bottom: 14px; color: #e8d9b8; font-size: 13px; line-height: 1.55;
+    background: rgba(13, 15, 20, .68); padding: 9px 13px; border: 1px solid rgba(255, 190, 110, .28);
+    border-radius: 8px; pointer-events: none; user-select: none;
+  }
+  #hud b { color: #ffb35c; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="hud">
+  <b>WASD</b> / <b>Flechas</b>: mover al aventurero<br>
+  Acércate a la puerta o entra: el techo y los muros frontales se ocultan.<br>
+  Estado: <span id="state">exterior</span>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+/* Modelos Tripo del juego Reino 3D (mismos archivos, sin duplicarlos) */
+const MODELS = (location.hostname === 'localhost' ? '/models/' : 'https://o-nlycrash.github.io/reino3d/models/');
+const MODELS_NEW = (location.hostname === 'localhost' ? '/models/lo/' : './models/');
+const gltf = new GLTFLoader(); gltf.setMeshoptDecoder(MeshoptDecoder);
+const modelCache = new Map();
+function loadModel(file) {
+  if (!modelCache.has(file)) modelCache.set(file, new Promise((ok, no) => gltf.load((file.startsWith('cab/') ? (location.hostname === 'localhost' ? '/models/' : './models/') + file : file.startsWith('new/') ? MODELS_NEW + file.slice(4) : MODELS + file), g => ok(g.scene), undefined, no)));
+  return modelCache.get(file);
+}
+/* Pieza modular de la cabaña: tamaño final (t = grosor X, h = alto Y, l = largo Z del modelo), con giro ry.
+   Los materiales se clonan y se registran para desvanecerse (techo / muros frontales). */
+function piece(parent, file, o, fadeMats, fader) {
+  loadModel(file).then(src => {
+    const m = src.clone(true);
+    const b = new THREE.Box3().setFromObject(m), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+    m.scale.set(o.t / sz.x, o.h / sz.y, o.l / sz.z);
+    m.position.set(-c.x * m.scale.x, -b.min.y * m.scale.y, -c.z * m.scale.z);
+    const h = new THREE.Group(); h.add(m);
+    h.position.set(o.x, o.y || 0, o.z); h.rotation.y = o.ry || 0;
+    m.traverse(n => {
+      if (!n.isMesh) return;
+      n.material = n.material.clone();
+      if (fadeMats) fadeMats.push(n.material);
+      n.castShadow = true; n.receiveShadow = true;
+      if (fader) fader().casters.push(n);
+    });
+    parent.add(h);
+  }).catch(e => console.warn('pieza no cargó', file, e));
+}
+/* Coloca un GLB: 'h' = alto objetivo (o 'w' = ancho), apoyado en el suelo (y), centrado en x,z */
+function place(parent, file, o) {
+  loadModel(file).then(src => {
+    const m = src.clone(true); if (o.rz) m.rotation.z = o.rz; if (o.rx) m.rotation.x = o.rx;
+    const b = new THREE.Box3().setFromObject(m), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+    const k = o.h ? o.h / sz.y : o.w ? o.w / sz.x : o.d / sz.z;
+    m.scale.setScalar(k);
+    m.position.set(-c.x * k, -b.min.y * k, o.back ? -b.min.z * k : -c.z * k);
+    console.log('MODEL', file, (sz.x*k).toFixed(2), (sz.y*k).toFixed(2), (sz.z*k).toFixed(2));
+    const h = new THREE.Group(); h.add(m);
+    h.position.set(o.x, o.y || 0, o.z); h.rotation.y = o.ry || 0;
+    m.traverse(n => { if (n.isMesh) { n.castShadow = o.cast !== false; n.receiveShadow = true; if (n.material) { n.material.envMapIntensity = 0.6; } } });
+    parent.add(h);
+  }).catch(e => console.warn('modelo no cargó', file, e));
+}
+
+
+/* =====================================================================
+ *  0. UTILIDADES
+ * ===================================================================== */
+
+// Generador pseudoaleatorio con semilla: el diorama se ve igual en cada carga.
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rnd = mulberry32(20241216);
+const rr = (a, b) => a + (b - a) * rnd();
+
+// Caché de geometrías de caja: muchas piezas comparten dimensiones.
+const geoCache = new Map();
+function boxGeo(w, h, d) {
+  const k = `${w.toFixed(3)}_${h.toFixed(3)}_${d.toFixed(3)}`;
+  if (!geoCache.has(k)) geoCache.set(k, new THREE.BoxGeometry(w, h, d));
+  return geoCache.get(k);
+}
+
+/** Crea una caja (bloque) y la añade a `parent`. Posición = centro de la caja. */
+function box(parent, w, h, d, material, x, y, z, o = {}) {
+  const m = new THREE.Mesh(boxGeo(w, h, d), material);
+  m.position.set(x, y, z);
+  if (o.rx) m.rotation.x = o.rx;
+  if (o.ry) m.rotation.y = o.ry;
+  if (o.rz) m.rotation.z = o.rz;
+  m.castShadow = o.cast !== false;
+  m.receiveShadow = o.receive !== false;
+  parent.add(m);
+  return m;
+}
+
+/** Cilindro de pocos lados (look low-poly). */
+function cyl(parent, rTop, rBot, h, seg, material, x, y, z, o = {}) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, seg), material);
+  m.position.set(x, y, z);
+  if (o.rx) m.rotation.x = o.rx;
+  if (o.ry) m.rotation.y = o.ry;
+  if (o.rz) m.rotation.z = o.rz;
+  m.castShadow = o.cast !== false;
+  m.receiveShadow = o.receive !== false;
+  parent.add(m);
+  return m;
+}
+
+/**
+ * "Kit" de materiales: devuelve una función que cachea MeshStandardMaterial por color/parámetros.
+ * Si se le pasa `fadeList`, todos los materiales creados se registran ahí para poder
+ * animar su opacidad (así el techo y los muros frontales se desvanecen sin tocar el interior).
+ */
+function makeKit(fadeList) {
+  const cache = new Map();
+  return function mat(color, { rough = 0.85, metal = 0, emissive = 0x000000, ei = 0 } = {}) {
+    const key = `${color}|${rough}|${metal}|${emissive}|${ei}`;
+    if (!cache.has(key)) {
+      const m = new THREE.MeshStandardMaterial({
+        color, roughness: rough, metalness: metal,
+        emissive, emissiveIntensity: ei, flatShading: true
+      });
+      if (fadeList) fadeList.push(m);
+      cache.set(key, m);
+    }
+    return cache.get(key);
+  };
+}
+
+/**
+ * Mampostería: rellena un volumen con hiladas de bloques de piedra desfasadas.
+ * Detrás lleva un "núcleo" oscuro para que las juntas no dejen ver a través del muro.
+ */
+function masonry(parent, x0, x1, y0, y1, z0, z1, mats, mortar, axis = 'x', bw = 0.6, bh = 0.3) {
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2;
+  box(parent, x1 - x0 - 0.04, y1 - y0 - 0.04, z1 - z0 - 0.04, mortar, cx, cy, cz);
+  const rows = Math.max(1, Math.round((y1 - y0) / bh));
+  const rh = (y1 - y0) / rows;
+  const a0 = axis === 'x' ? x0 : z0, a1 = axis === 'x' ? x1 : z1;
+  for (let r = 0; r < rows; r++) {
+    const yc = y0 + rh * (r + 0.5);
+    let a = a0, first = true;
+    while (a < a1 - 0.001) {
+      let len = bw * rr(0.8, 1.25);
+      if (first && r % 2) len *= 0.5;           // desfase entre hiladas
+      first = false;
+      if (a + len > a1 - 0.15) len = a1 - a;     // la última pieza rellena el resto
+      const m = mats[Math.floor(rnd() * mats.length)];
+      const c = a + len / 2;
+      if (axis === 'x') box(parent, len - 0.03, rh - 0.03, z1 - z0, m, c, yc, cz);
+      else              box(parent, x1 - x0, rh - 0.03, len - 0.03, m, cx, yc, c);
+      a += len;
+    }
+  }
+}
+
+/** Muro de tablas verticales (a lo largo de `axis`), con núcleo oscuro detrás. */
+function planks(parent, axis, fixed, a0, a1, y0, y1, thick, mats, mortar, pw = 0.45) {
+  const h = y1 - y0, yc = (y0 + y1) / 2;
+  const n = Math.max(1, Math.round((a1 - a0) / pw));
+  const w = (a1 - a0) / n;
+  if (axis === 'x') box(parent, a1 - a0 - 0.02, h - 0.02, thick - 0.05, mortar, (a0 + a1) / 2, yc, fixed);
+  else              box(parent, thick - 0.05, h - 0.02, a1 - a0 - 0.02, mortar, fixed, yc, (a0 + a1) / 2);
+  for (let i = 0; i < n; i++) {
+    const c = a0 + w * (i + 0.5);
+    const m = mats[(i + Math.floor(rnd() * 2)) % mats.length];
+    if (axis === 'x') box(parent, w - 0.03, h, thick, m, c, yc, fixed);
+    else              box(parent, thick, h, w - 0.03, m, fixed, yc, c);
+  }
+}
+
+/** Ventana: marco oscuro + cristal emisivo cálido + cruceta. `alongX` = muro paralelo al eje X. */
+function windowFrame(parent, kit, cx, cy, cz, alongX, w, h) {
+  const frame = kit(0x3a2412), glass = kit(0x6a4a22, { emissive: 0xffb45a, ei: 0.9, rough: 0.3 });
+  const T = 0.42;
+  if (alongX) {
+    box(parent, w + 0.2, h + 0.2, T, frame, cx, cy, cz);
+    box(parent, w, h, T + 0.04, glass, cx, cy, cz, { cast: false });
+    box(parent, 0.07, h, T + 0.08, frame, cx, cy, cz);
+    box(parent, w, 0.07, T + 0.08, frame, cx, cy, cz);
+  } else {
+    box(parent, T, h + 0.2, w + 0.2, frame, cx, cy, cz);
+    box(parent, T + 0.04, h, w, glass, cx, cy, cz, { cast: false });
+    box(parent, T + 0.08, h, 0.07, frame, cx, cy, cz);
+    box(parent, T + 0.08, 0.07, w, frame, cx, cy, cz);
+  }
+}
+
+/* =====================================================================
+ *  1. RENDERER, ESCENA, CÁMARA ISOMÉTRICA E ILUMINACIÓN
+ * ===================================================================== */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;      // sombras suaves
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0d0f14');          // fondo oscuro
+scene.fog = new THREE.Fog('#0d0f14', 45, 95);
+
+// Cámara ortográfica isométrica: la dirección (1,1,1) equivale a
+// ~35.26° de inclinación en X y 45° de giro en Y.
+const VIEW_HEIGHT = 15;                                  // unidades de mundo visibles en vertical
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+const CAM_OFFSET = new THREE.Vector3(1, 1, 1).normalize().multiplyScalar(40);
+const camTarget = new THREE.Vector3(0, 0.6, 9);          // punto que sigue la cámara (suavizado)
+
+function onResize() {
+  const w = window.innerWidth, h = window.innerHeight, aspect = w / h;
+  const vh = aspect < 1.2 ? VIEW_HEIGHT * 1.2 / aspect : VIEW_HEIGHT;   // en pantallas estrechas, ver más
+  camera.left = -vh * aspect / 2; camera.right = vh * aspect / 2;
+  camera.top = vh / 2;            camera.bottom = -vh / 2;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', onResize);
+onResize();
+
+// Luz ambiental tenue (cielo azulado / suelo cálido oscuro)
+const hemi = new THREE.HemisphereLight(0x5a70b0, 0x251c14, 1.0);
+scene.add(hemi);
+
+// Luz de luna: da volumen a los bloques y proyecta las sombras exteriores
+const moon = new THREE.DirectionalLight(0x9db3ee, 1.8);
+moon.position.set(-9, 16, 12);
+moon.castShadow = true;
+moon.shadow.mapSize.set(2048, 2048);
+Object.assign(moon.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 60 });
+moon.shadow.bias = -0.0004;
+moon.shadow.normalBias = 0.04;
+scene.add(moon);
+
+// Luz de relleno fría desde el lado este (sin sombras) para que las fachadas oscuras no se pierdan
+const fill = new THREE.DirectionalLight(0x6a7ab0, 0.7);
+fill.position.set(14, 8, 4);
+scene.add(fill);
+
+/* =====================================================================
+ *  2. GRUPOS PRINCIPALES Y REGISTRO DE DESVANECIMIENTO
+ * ===================================================================== */
+const worldGroup       = new THREE.Group();   // terreno, camino, árboles, props exteriores
+const interiorGroup    = new THREE.Group();   // suelo, paredes N y O, muebles, chimenea, luces cálidas
+const frontWallsGroup  = new THREE.Group();   // paredes S y E + marco de puerta (se ocultan)
+const roofGroup        = new THREE.Group();   // techo a dos aguas + chimenea superior (se oculta)
+scene.add(worldGroup, interiorGroup, frontWallsGroup, roofGroup);
+
+const frontFade = [], roofFade = [];
+const Mw = makeKit(null);          // materiales del mundo exterior
+const Mi = makeKit(null);          // materiales del interior (nunca se desvanecen)
+const Mf = makeKit(frontFade);     // materiales de muros frontales (se desvanecen)
+const Mr = makeKit(roofFade);      // materiales del techo (se desvanecen)
+
+// Lista de colisionadores AABB en el plano XZ (el hueco de la puerta queda libre)
+const colliders = [];
+const addCol = (x0, x1, z0, z1) => colliders.push({ x0, x1, z0, z1 });
+
+// Medidas del edificio (centrado en el origen)
+const HALF_X = 4, HALF_Z = 3;       // ejes de los muros (el interior útil es ±3.8 x ±2.8)
+const WALL_H = 2.6;                 // altura de los muros laterales
+const FY = 0.1;                     // altura de la superficie del suelo interior
+const DOOR_HALF = 0.8;              // medio ancho del hueco de la puerta
+
+const woodSet  = (k) => [k(0x8d5d34), k(0x7d5230), k(0x9a6a3c), k(0x86572f)];
+const stoneSet = (k) => [k(0x7b7f86), k(0x6c7077), k(0x8a8e94), k(0x5f636a)];
+
+/* =====================================================================
+ *  3. TERRENO EXTERIOR Y CAMINO DE PIEDRA  (worldGroup)
+ * ===================================================================== */
+{
+  // Base tipo diorama: losa de hierba sobre capa de tierra, con bordes visibles
+  box(worldGroup, 28, 0.25, 28, Mw(0x24402a, { rough: 1 }), 0, -0.125, 2);
+  box(worldGroup, 28, 0.7, 28, Mw(0x3b2a1c, { rough: 1 }), 0, -0.6, 2, { cast: false });
+
+  // Camino de losas de piedra desde la puerta hacia el sur
+  const pathMats = stoneSet(Mw);
+  for (let z = 3.9; z < 14.6; z += 0.82) {
+    const wob = Math.sin(z * 0.55) * 0.35;               // pequeño serpenteo
+    for (let c = -1; c <= 1; c++) {
+      const w = rr(0.62, 0.78), d = rr(0.58, 0.7);
+      box(worldGroup, w, 0.08, d, pathMats[Math.floor(rnd() * 4)],
+          c * 0.82 + wob + rr(-0.05, 0.05), 0.02, z + rr(-0.06, 0.06), { ry: rr(-0.08, 0.08) });
+    }
+  }
+  // Escalón de entrada
+  box(worldGroup, 2.0, 0.1, 0.7, Mw(0x7b7f86), 0, 0.03, 3.55);
+
+  // Briznas de hierba (instanciadas: 1 sola draw call)
+  const blades = new THREE.InstancedMesh(boxGeo(0.05, 1, 0.05), Mw(0xffffff, { rough: 1 }), 520);
+  const dummy = new THREE.Object3D(), col = new THREE.Color();
+  const greens = [0x2f5a35, 0x3a6b3e, 0x28502f, 0x467a45];
+  let n = 0;
+  while (n < 520) {
+    const x = rr(-13.5, 13.5), z = rr(-11.5, 15.5);
+    if (Math.abs(x) < 5.4 && Math.abs(z) < 4.6) continue;             // dentro/alrededor del edificio
+    if (Math.abs(x) < 1.9 && z > 3) continue;                          // camino
+    const h = rr(0.18, 0.45);
+    dummy.position.set(x, h / 2, z);
+    dummy.scale.set(1, h, 1);
+    dummy.rotation.set(rr(-0.15, 0.15), rr(0, 3), rr(-0.15, 0.15));
+    dummy.updateMatrix();
+    blades.setMatrixAt(n, dummy.matrix);
+    blades.setColorAt(n, col.setHex(greens[Math.floor(rnd() * 4)]));
+    n++;
+  }
+  blades.receiveShadow = true;
+  worldGroup.add(blades);
+
+  // Árboles (modelos Tripo)
+  const treeSpots = [[-8, -6], [-10.5, 2], [9, -5], [10.5, 3.5], [-6.5, 8], [7.5, 9],
+                     [-11, 9.5], [11.5, 10.5], [-9, -9], [5.5, -9.5], [-4.5, -8], [12, -8]];
+  treeSpots.forEach(([x, z], i) => {
+    const s = rr(0.9, 1.25);
+    place(worldGroup, i % 3 === 1 ? 'lo/pine.glb' : 'lo/oak.glb', { x, z, h: (i % 3 === 1 ? 5.2 : 4.2) * s, ry: rr(0, 6) });
+    addCol(x - 0.35, x + 0.35, z - 0.35, z + 0.35);
+  });
+
+  // Rocas y arbustos (modelos Tripo)
+  for (const [x, z, s] of [[-5.6, 5.5, 1], [6.2, 6.4, 1.3], [-3.2, 9.5, 0.8], [4.2, 12.5, 1.1], [7.5, -3.5, 1.4], [-7.5, -2, 1.2]]) {
+    place(worldGroup, 'lo/boulder.glb', { x, z, w: 1.5 * s, ry: rr(0, 6) });
+    addCol(x - 0.5 * s, x + 0.5 * s, z - 0.45 * s, z + 0.45 * s);
+  }
+  for (const [x, z] of [[-4.6, 4.9], [4.7, 4.7], [-5.1, -1.2], [5.3, -4.4]]) {
+    place(worldGroup, 'lo/bush.glb', { x, z, w: 1.3, ry: rr(0, 6) });
+    addCol(x - 0.45, x + 0.45, z - 0.45, z + 0.45);
+  }
+
+  // Barriles y cajas junto a la fachada
+  const barrelW = Mw(0x7a4d2b), hoop = Mw(0x2b2b30, { metal: 0.6, rough: 0.5 });
+  for (const [x, z] of [[4.9, 3.6], [5.7, 3.1]]) {
+    place(worldGroup, 'new/barril.glb', { x, z, h: 1.0, rx: Math.PI / 2, ry: rr(0, 6) });
+    addCol(x - 0.4, x + 0.4, z - 0.4, z + 0.4);
+  }
+  const crateW = Mw(0x9a6a3c), crateD = Mw(0x5a3a22);
+  function crate(x, y, z, s, ry) {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
+    box(g, s, s, s, crateW, 0, s / 2, 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, 0.1, s + 0.02, 0.1, crateD, sx * (s / 2 - 0.04), s / 2, sz * (s / 2 - 0.04));
+    box(g, s + 0.02, 0.08, s + 0.02, crateD, 0, s - 0.04, 0);
+    worldGroup.add(g);
+  }
+  crate(-5.0, 0, 3.7, 0.8, 0.2); crate(-5.1, 0.8, 3.6, 0.6, -0.3); crate(-5.9, 0, 3.1, 0.7, 0.5);
+  addCol(-5.5, -4.5, 3.2, 4.2); addCol(-6.3, -5.5, 2.7, 3.5);
+
+  // Montón de leña pegado al muro este
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 4 - i; j++)
+    cyl(worldGroup, 0.14, 0.14, 1.3, 7, Mw(i % 2 ? 0x7a4d2b : 0x8d5d34), 4.6 + i * 0.0, 0.16 + i * 0.26, -3.6 + j * 0.3 + i * 0.15, { rx: Math.PI / 2 });
+  addCol(4.4, 4.8, -4.4, -3.0);
+
+  // Valla de madera a ambos lados del camino
+  const fenceM = Mw(0x8d5d34), fenceD = Mw(0x6a4527);
+  for (const side of [-1, 1]) {
+    const x = side * 2.35;
+    for (let z = 6.2; z <= 12.2; z += 1.2) box(worldGroup, 0.16, 1.0, 0.16, fenceD, x, 0.5, z);
+    box(worldGroup, 0.08, 0.1, 6.2, fenceM, x, 0.85, 9.2);
+    box(worldGroup, 0.08, 0.1, 6.2, fenceM, x, 0.5, 9.2);
+    addCol(x - 0.1, x + 0.1, 6.1, 12.3);
+  }
+
+  // Farolillos junto a la puerta (luz cálida exterior, sin sombra para ahorrar coste)
+  const lampPost = Mw(0x2a2420), lampGlow = Mw(0x5a3a1a, { emissive: 0xffa24a, ei: 1.6 });
+  for (const x of [-1.9, 1.9]) {
+    box(worldGroup, 0.14, 2.0, 0.14, lampPost, x, 1.0, 4.3);
+    box(worldGroup, 0.5, 0.08, 0.5, lampPost, x, 2.04, 4.3);
+    box(worldGroup, 0.32, 0.4, 0.32, lampGlow, x, 2.3, 4.3, { cast: false });
+    box(worldGroup, 0.46, 0.08, 0.46, lampPost, x, 2.54, 4.3);
+    const l = new THREE.PointLight(0xffa24a, 16, 10, 2);
+    l.position.set(x, 2.3, 4.3);
+    worldGroup.add(l);
+    addCol(x - 0.12, x + 0.12, 4.18, 4.42);
+  }
+}
+
+/* =====================================================================
+ *  4. INTERIOR: SUELO, PAREDES TRASERAS, MUEBLES  (interiorGroup)
+ * ===================================================================== */
+const stoneI = stoneSet(Mi), woodI = woodSet(Mi), mortarI = Mi(0x2a2622);
+let fireLight, sconceLight, candleLight;
+const flames = [];       // llamas animadas
+let candleFlame;
+
+{
+  const g = interiorGroup;
+  const darkWood = Mi(0x4b2f1a), midWood = Mi(0x7a4d2b), lightWood = Mi(0xa0703f);
+
+  /* ---- Suelo: tablas de madera + losetas ---- */
+  const floorMats = [Mi(0xa0703f), Mi(0x93663a), Mi(0x835a33), Mi(0x9a6a3c)];
+  for (let i = 0; i < 14; i++) {
+    const z = -2.8 + 0.4 * (i + 0.5);
+    box(g, 7.6, 0.1, 0.38, floorMats[i % 4], 0, 0.05, z, { cast: false });
+  }
+  // Desfase de juntas: bloques de testa aleatorios
+  for (let i = 0; i < 14; i++) box(g, 0.03, 0.101, 0.4, Mi(0x4b2f1a), rr(-3.4, 3.4), 0.05, -2.8 + 0.4 * (i + 0.5), { cast: false });
+  // Losetas de piedra delante de la chimenea (ajedrez)
+  for (let ix = 0; ix < 5; ix++) for (let iz = 0; iz < 2; iz++)
+    box(g, 0.49, 0.12, 0.49, (ix + iz) % 2 ? Mi(0x6c7077) : Mi(0x8a8e94), -2.25 + 0.5 * (ix + 0.5), 0.06, -2.05 + 0.5 * (iz + 0.5), { cast: false });
+  // Losetas de entrada y umbral
+  for (let ix = 0; ix < 3; ix++) box(g, 0.49, 0.12, 0.49, ix % 2 ? Mi(0x6c7077) : Mi(0x8a8e94), -0.75 + 0.5 * (ix + 0.5), 0.06, 2.55, { cast: false });
+  box(g, 1.6, 0.1, 0.5, Mi(0x7b7f86), 0, 0.05, 3.0, { cast: false });
+
+  // Alfombra con borde
+  box(g, 3.1, 0.02, 2.3, Mi(0x8c2f2a), 1.4, 0.115, 0.2, { cast: false });
+  box(g, 2.7, 0.025, 1.9, Mi(0xb8923c), 1.4, 0.117, 0.2, { cast: false });
+  box(g, 2.5, 0.03, 1.7, Mi(0x7a2a26), 1.4, 0.119, 0.2, { cast: false });
+
+  /* ---- Paredes traseras NORTE (z = -3) y OESTE (x = -4): piezas de troncos ---- */
+  const LX = 8.8 / 3, T = 0.5, H = WALL_H;
+  [[-LX, 'cab/cab_pared.glb'], [0, 'cab/cab_ventana.glb'], [LX, 'cab/cab_pared.glb']].forEach(([x, f]) =>
+    piece(g, f, { x, z: -3.0, t: T, h: H, l: LX, ry: Math.PI / 2 }));
+  [[-1.5, 'cab/cab_ventana.glb'], [1.5, 'cab/cab_pared.glb']].forEach(([z, f]) =>
+    piece(g, f, { x: -4.0, z, t: T, h: H, l: 3, ry: Math.PI }));
+
+  /* ---- Chimenea (modelo Tripo, adosada al muro norte, x = -1) ---- */
+  const FX = -1.9;
+  place(g, 'lo/ffire.glb', { x: FX, y: FY, z: -2.8, h: 2.3, ry: 0, back: true });
+  // Luz de la chimenea (la principal, proyecta sombras)
+  fireLight = new THREE.PointLight(0xff7a2e, 40, 16, 2);
+  fireLight.position.set(FX, 1.0, -1.9);
+  fireLight.castShadow = true;
+  fireLight.shadow.mapSize.set(1024, 1024);
+  fireLight.shadow.camera.near = 0.25;
+  fireLight.shadow.camera.far = 16;
+  fireLight.shadow.bias = -0.002;
+  fireLight.shadow.normalBias = 0.03;
+  g.add(fireLight);
+  addCol(FX - 0.7, FX + 0.7, -2.8, -2.0);
+
+  /* ---- Mesa con bancos (modelo Tripo) y vela ---- */
+  const TX = 1.4, TZ = 0.2;
+  place(g, 'lo/ftable.glb', { x: TX, y: FY, z: TZ, w: 2.0, ry: 0 });
+  candleFlame = box(g, 0.05, 0.09, 0.05, Mi(0xffd24a, { emissive: 0xffc04a, ei: 3 }), TX + 0.4, FY + 0.95, TZ + 0.2, { cast: false });
+  candleLight = new THREE.PointLight(0xffc080, 9, 7, 2);
+  candleLight.position.set(TX, FY + 1.5, TZ + 0.05);
+  g.add(candleLight);
+  addCol(TX - 1.0, TX + 1.0, TZ - 1.05, TZ + 1.05);
+
+  /* ---- Cama (modelo Tripo, esquina oeste) ---- */
+  place(g, 'lo/fbed.glb', { x: -2.75, y: FY, z: 1.9, w: 2.0, ry: 0 });
+  addCol(-3.8, -1.75, 1.2, 2.6);
+
+  /* ---- Cofre (modelo Tripo) ---- */
+  place(g, 'lo/fchest.glb', { x: -3.4, y: FY, z: -1.0, d: 0.9, ry: Math.PI / 2 });
+  addCol(-3.8, -3.0, -1.45, -0.55);
+
+  /* ---- Estantería (modelo Tripo nuevo) ---- */
+  place(g, 'new/estanteria.glb', { x: 2.7, y: FY, z: -2.8, h: 2.3, ry: 0, back: true });
+  addCol(2.7 - 0.8, 2.7 + 0.8, -2.8, -2.35);
+
+  /* ---- Candelabro de pared (lado oeste) ---- */
+  {
+    const m = Mi(0x2a2420, { metal: 0.5 });
+    box(g, 0.1, 0.34, 0.1, m, -3.7, 2.1, 0.2);
+    box(g, 0.2, 0.06, 0.2, m, -3.65, 1.92, 0.2);
+    box(g, 0.1, 0.18, 0.1, Mi(0xf0e6c8), -3.65, 2.04, 0.2);
+    box(g, 0.08, 0.1, 0.08, Mi(0xffd24a, { emissive: 0xffc04a, ei: 3 }), -3.65, 2.18, 0.2, { cast: false });
+    sconceLight = new THREE.PointLight(0xffa04a, 12, 9, 2);
+    sconceLight.position.set(-3.4, 2.1, 0.2);
+    g.add(sconceLight);
+  }
+}
+
+/* =====================================================================
+ *  5. MUROS FRONTALES: SUR (z = +3) Y ESTE (x = +4) + MARCO DE PUERTA
+ * ===================================================================== */
+const stoneF = stoneSet(Mf), woodF = woodSet(Mf), mortarF = Mf(0x2a2622);
+{
+  const g = frontWallsGroup;
+  const darkWood = Mf(0x4b2f1a);
+
+  // Muros SUR (con puerta) y ESTE: piezas de troncos que se desvanecen
+  const LX = 8.8 / 3, T = 0.5, H = WALL_H;
+  [[-LX, 'cab/cab_ventana.glb'], [0, 'cab/cab_puerta.glb'], [LX, 'cab/cab_ventana.glb']].forEach(([x, f]) =>
+    piece(g, f, { x, z: HALF_Z, t: T, h: H, l: LX, ry: -Math.PI / 2 }, frontFade, () => frontFader));
+  [[-1.5, 'cab/cab_pared.glb'], [1.5, 'cab/cab_ventana.glb']].forEach(([z, f]) =>
+    piece(g, f, { x: HALF_X, z, t: T, h: H, l: 3, ry: 0 }, frontFade, () => frontFader));
+
+  // Colisiones sólidas (el hueco de la puerta queda libre)
+  addCol(-4.2, -DOOR_HALF, 2.8, 3.2);
+  addCol(DOOR_HALF, 4.2, 2.8, 3.2);
+  addCol(3.8, 4.2, -2.8, 2.8);
+  addCol(-4.2, 4.2, -3.2, -2.8);     // norte
+  addCol(-4.2, -3.8, -2.8, 2.8);     // oeste
+
+  // Cartel de la taberna (textura dibujada con canvas)
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const cx = c.getContext('2d');
+  cx.fillStyle = '#6b4423'; cx.fillRect(0, 0, 256, 128);
+  cx.strokeStyle = '#4e2f18'; cx.lineWidth = 3;
+  for (let y = 16; y < 128; y += 22) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(256, y); cx.stroke(); }
+  cx.strokeStyle = '#2f1b0c'; cx.lineWidth = 10; cx.strokeRect(5, 5, 246, 118);
+  cx.fillStyle = '#f3d9a0'; cx.font = 'bold 50px Georgia, serif';
+  cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('TABERNA', 128, 66);
+  const signTex = new THREE.CanvasTexture(c); signTex.colorSpace = THREE.SRGBColorSpace;
+  const signMat = new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.9 });
+  frontFade.push(signMat);
+  const sign = new THREE.Mesh(boxGeo(1.3, 0.65, 0.08), signMat);
+  sign.position.set(2.5, 2.25, HALF_Z + 0.3);
+  sign.castShadow = true; g.add(sign);
+  box(g, 0.05, 0.3, 0.05, darkWood, 1.9, 2.8, HALF_Z + 0.3);
+  box(g, 0.05, 0.3, 0.05, darkWood, 2.9, 2.8, HALF_Z + 0.3);
+  box(g, 1.4, 0.07, 0.07, darkWood, 2.4, 2.72, HALF_Z + 0.3);
+}
+
+/* =====================================================================
+ *  6. TECHO A DOS AGUAS CON TEJAS EN BLOQUES  (roofGroup)
+ * ===================================================================== */
+const roofSmoke = [];
+{
+  const g = roofGroup;
+  // Techo a dos aguas: una sola pieza de tejas estirada a lo largo de la cabaña (cumbrera en X)
+  piece(g, 'cab/cab_techo.glb', { x: 0, y: WALL_H - 0.05, z: 0, t: 6.9, h: 2.5, l: 9.8, ry: Math.PI / 2 }, roofFade, () => roofFader);
+
+  // Chimenea superior (continúa la del interior, x = -1, z ≈ -2.65)
+  masonry(g, -2.6, -1.2, WALL_H, 5.8, -3.1, -2.2, stoneSet(Mr), Mr(0x2a2622), 'x', 0.5, 0.32);
+  box(g, 1.6, 0.18, 1.1, Mr(0x5f636a), -1.9, 5.9, -2.65);
+  box(g, 1.0, 0.12, 0.5, Mr(0x15110e), -1.9, 6.0, -2.65, { cast: false });
+
+  // Humo (materiales propios: su opacidad se multiplica por el desvanecimiento del techo)
+  for (let i = 0; i < 6; i++) {
+    const m = new THREE.MeshStandardMaterial({ color: 0x9aa0aa, roughness: 1, transparent: true, opacity: 0.3, depthWrite: false });
+    const p = new THREE.Mesh(boxGeo(1, 1, 1), m);
+    g.add(p);
+    roofSmoke.push({ mesh: p, mat: m, off: i / 6, rot: rr(-1, 1) });
+  }
+}
+
+/* =====================================================================
+ *  7. PERSONAJE DE BLOQUES
+ * ===================================================================== */
+const player = new THREE.Group();
+const dummy = () => ({ rotation: { x: 0 } });
+const limbs = { legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy() };   // sin esqueleto: el zombi se mece
+const zWrap = new THREE.Group(); player.add(zWrap);
+loadModel('cab/zombie.glb').then(src => {
+  const m = src.clone(true);
+  const b = new THREE.Box3().setFromObject(m), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+  const k = 1.35 / sz.y;
+  m.scale.setScalar(k); m.position.set(-c.x * k, -b.min.y * k, -c.z * k);
+  m.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; } });
+  zWrap.add(m);
+});
+player.position.set(0, 0, 9);
+worldGroup.add(player);
+
+/* =====================================================================
+ *  8. SISTEMA DE DESVANECIMIENTO (CUTAWAY)
+ * ===================================================================== */
+function makeFader(group, mats) {
+  const casters = [];
+  group.traverse(o => { if (o.isMesh && o.castShadow) casters.push(o); });
+  return {
+    group, mats, casters, value: 1, target: 1,
+    apply(v) {
+      this.value = v;
+      const translucent = v < 0.999;
+      for (const m of this.mats) { m.opacity = v; m.transparent = translucent; m.depthWrite = v > 0.5; }
+      this.group.visible = v > 0.01;
+      // Las sombras no entienden de opacidad: se apagan cuando el elemento "desaparece"
+      const sh = v > 0.5;
+      for (const c of this.casters) c.castShadow = sh;
+    },
+    update(dt) {
+      const d = this.target - this.value;
+      if (Math.abs(d) < 0.003) { if (this.value !== this.target) this.apply(this.target); return; }
+      this.apply(this.value + d * (1 - Math.exp(-dt * 5.5)));
+    }
+  };
+}
+const roofFader  = makeFader(roofGroup, roofFade);
+const frontFader = makeFader(frontWallsGroup, frontFade);
+
+/* =====================================================================
+ *  9. ENTRADA, COLISIONES Y MOVIMIENTO
+ * ===================================================================== */
+const keys = Object.create(null);
+const GAME_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+window.addEventListener('keydown', e => { keys[e.code] = true; if (GAME_KEYS.includes(e.code)) e.preventDefault(); });
+window.addEventListener('keyup',   e => { keys[e.code] = false; });
+window.addEventListener('blur',    () => { for (const k in keys) keys[k] = false; });
+
+const PLAYER_R = 0.28, SPEED = 3.8;
+const BOUNDS = { x0: -13.4, x1: 13.4, z0: -11.4, z1: 15.4 };
+
+function hits(x, z) {
+  for (const b of colliders) {
+    const cx = Math.max(b.x0, Math.min(x, b.x1));
+    const cz = Math.max(b.z0, Math.min(z, b.z1));
+    const dx = x - cx, dz = z - cz;
+    if (dx * dx + dz * dz < PLAYER_R * PLAYER_R) return true;
+  }
+  return false;
+}
+
+// Ejes de pantalla proyectados sobre el suelo (cámara isométrica en (1,1,1))
+const SCREEN_RIGHT = new THREE.Vector3(1, 0, -1).normalize();
+const SCREEN_UP    = new THREE.Vector3(-1, 0, -1).normalize();
+const moveVec = new THREE.Vector3();
+
+let facing = Math.PI;      // el personaje empieza mirando hacia la casa (-Z)
+let walkPhase = 0;
+const stateEl = document.getElementById('state');
+
+/* =====================================================================
+ *  10. BUCLE PRINCIPAL
+ * ===================================================================== */
+const clock = new THREE.Clock();
+let flickerNoise = 0;
+
+function tick() {
+  requestAnimationFrame(tick);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  /* ---- Movimiento con colisiones por eje (deslizamiento contra paredes) ---- */
+  const ix = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+  const iy = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+  moveVec.set(0, 0, 0).addScaledVector(SCREEN_RIGHT, ix).addScaledVector(SCREEN_UP, iy);
+  const moving = moveVec.lengthSq() > 0;
+  if (moving) {
+    moveVec.normalize().multiplyScalar(SPEED * dt);
+    let nx = player.position.x + moveVec.x;
+    let nz = player.position.z + moveVec.z;
+    nx = Math.max(BOUNDS.x0, Math.min(BOUNDS.x1, nx));
+    nz = Math.max(BOUNDS.z0, Math.min(BOUNDS.z1, nz));
+    if (!hits(nx, player.position.z)) player.position.x = nx;
+    if (!hits(player.position.x, nz)) player.position.z = nz;
+    // Girar suavemente hacia la dirección de movimiento
+    const want = Math.atan2(moveVec.x, moveVec.z);
+    let diff = ((want - facing + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    facing += diff * (1 - Math.exp(-dt * 14));
+    player.rotation.y = facing;
+  }
+
+  // Animación de caminata
+  walkPhase += moving ? dt * 11 : 0;
+  const swing = moving ? Math.sin(walkPhase) * 0.75 : 0;
+  limbs.legL.rotation.x =  swing; limbs.legR.rotation.x = -swing;
+  limbs.armL.rotation.x = -swing; limbs.armR.rotation.x =  swing;
+  const bob = moving ? Math.abs(Math.sin(walkPhase)) * 0.05 : 0;
+  zWrap.rotation.z = swing * 0.12; zWrap.rotation.x = moving ? 0.07 : 0;
+
+  /* ---- Altura del suelo (escalón al entrar) ---- */
+  const px = player.position.x, pz = player.position.z;
+  const inside   = Math.abs(px) < 3.75 && Math.abs(pz) < 2.75;                  // perímetro interior
+  const onDoor   = Math.abs(px) < 0.9 && pz >= 2.75 && pz <= 3.4;               // umbral
+  const nearDoor = Math.abs(px) < 1.7 && pz > 2.75 && pz < 4.8;                 // acercándose a la puerta
+  const groundY = (inside || onDoor) ? FY : 0;
+  const baseY = player.position.y - (player.userData.bob || 0);
+  const newBase = baseY + (groundY - baseY) * (1 - Math.exp(-dt * 16));
+  player.userData.bob = bob;
+  player.position.y = newBase + bob;
+
+  /* ---- Cutaway: ocultar techo y muros frontales al entrar o acercarse a la puerta ---- */
+  const hide = inside || nearDoor;
+  roofFader.target = frontFader.target = hide ? 0 : 1;
+  roofFader.update(dt);
+  frontFader.update(dt);
+  stateEl.textContent = inside ? 'interior (techo oculto)' : nearDoor ? 'en la puerta' : 'exterior';
+
+  /* ---- Cámara que sigue suavemente al jugador ---- */
+  camTarget.x += (px - camTarget.x) * (1 - Math.exp(-dt * 4));
+  camTarget.z += (pz - camTarget.z) * (1 - Math.exp(-dt * 4));
+  camTarget.y += (0.6 - camTarget.y) * (1 - Math.exp(-dt * 4));
+  camera.position.copy(camTarget).add(CAM_OFFSET);
+  camera.lookAt(camTarget);
+
+  /* ---- Fuego: luz parpadeante y llamas animadas ---- */
+  flickerNoise += (Math.random() - 0.5) * 0.9;
+  flickerNoise *= 0.86;
+  fireLight.intensity = 40 + 7 * Math.sin(t * 13) + 5 * Math.sin(t * 23.7 + 1.3) + flickerNoise * 9;
+  fireLight.position.x = -1.0 + Math.sin(t * 7.3) * 0.06;
+  sconceLight.intensity = 12 + 1.5 * Math.sin(t * 9.1) + flickerNoise * 1.5;
+  candleLight.intensity = 9 + 1.2 * Math.sin(t * 11.7 + 2) + flickerNoise * 1.2;
+  for (const f of flames) {
+    const u = f.userData;
+    const s = 0.75 + 0.55 * Math.abs(Math.sin(t * (8 + u.phase) + u.phase));
+    f.scale.y = s;
+    f.position.y = u.baseY - 0.22 + 0.22 * s;
+    f.position.x = u.baseX + Math.sin(t * 6 + u.phase) * 0.03;
+  }
+  candleFlame.scale.y = 0.8 + 0.4 * Math.sin(t * 15);
+
+  /* ---- Humo de la chimenea (se desvanece junto con el techo) ---- */
+  for (const p of roofSmoke) {
+    const k = (t * 0.28 + p.off) % 1;
+    p.mesh.position.set(-1.0 + k * 0.9 + Math.sin(k * 6 + p.off * 9) * 0.1, 6.1 + k * 2.4, -2.65 - k * 0.3);
+    const s = 0.25 + k * 0.55;
+    p.mesh.scale.setScalar(s);
+    p.mesh.rotation.set(k * 2, k * p.rot * 3, 0);
+    p.mat.opacity = Math.sin(k * Math.PI) * 0.32 * roofFader.value;
+  }
+
+  renderer.render(scene, camera);
+}
+
+// Referencia para depuración desde la consola del navegador
+window.__game = { player, roofFader, frontFader, camera, scene, renderer };
+
+tick();
+</script>
+</body>
+</html>
