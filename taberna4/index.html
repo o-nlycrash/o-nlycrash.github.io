@@ -54,7 +54,7 @@ function piece(parent, file, o, fadeMats, fader) {
       if (!n.isMesh) return;
       n.material = n.material.clone();
       if (fadeMats) fadeMats.push(n.material);
-      n.castShadow = true; n.receiveShadow = true;
+      n.castShadow = !fadeMats; n.receiveShadow = true;
       if (fader) fader().casters.push(n);
     });
     parent.add(h); if (o.onReady) o.onReady(h);
@@ -588,9 +588,9 @@ function zAnimate(ph, sp, t) {
   zRot('L_Calf', 0,0, KS * Math.max(0, -Math.cos(ph + 0.6)) * 0.55 * sp), zRot('R_Calf', 0,0, KS * Math.max(0, Math.cos(ph + 0.6)) * 0.55 * sp);
   zRot('L_Foot', 0,0, -S * A * 0.4), zRot('R_Foot', 0,0, S * A * 0.4);
   // brazos contrarios a las piernas (estilo zombi: algo levantados) + codos
-  const lift = 0.25 * sp;
+  const lift = 0.05 * sp;
   zRot('L_Upperarm', 0,0, -S * 0.35 * sp - lift), zRot('R_Upperarm', 0,0, S * 0.35 * sp - lift);
-  zRot('L_Forearm', 0,0, KS * (-0.5 * sp - 0.1)), zRot('R_Forearm', 0,0, KS * (-0.5 * sp - 0.1));
+  zRot('L_Forearm', 0,0, KS * (-0.12 * sp)), zRot('R_Forearm', 0,0, KS * (-0.12 * sp));
   // torso: giro contrario, leve inclinación al frente y respiración en reposo
   const br = Math.sin(t * 2.2) * 0.025 * (1 - sp);
   zRot('Spine01', 0, S * 0.12 * sp, 0.06 * sp + br), zRot('Spine02', 0, -S * 0.12 * sp, 0.05 * sp + br);
@@ -606,7 +606,7 @@ worldGroup.add(player);
  * ===================================================================== */
 function makeFader(group, mats) {
   const casters = [];
-  group.traverse(o => { if (o.isMesh && o.castShadow) casters.push(o); });
+  group.traverse(o => { if (o.isMesh && o.castShadow) { casters.push(o); o.castShadow = false; } });
   return {
     group, mats, casters, value: 1, target: 1,
     apply(v) {
@@ -616,7 +616,7 @@ function makeFader(group, mats) {
       for (const m of this.mats) { m.opacity = e; m.transparent = translucent; m.depthWrite = !translucent; }
       this.group.visible = v > 0.01;
       // Las sombras no entienden de opacidad: se apagan cuando el elemento "desaparece"
-      const sh = v > 0.35;
+      const sh = false;
       for (const c of this.casters) c.castShadow = sh;
     },
     update(dt) {
