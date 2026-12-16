@@ -640,7 +640,7 @@ window.addEventListener('keydown', e => { keys[e.code] = true; if (GAME_KEYS.inc
 window.addEventListener('keyup',   e => { keys[e.code] = false; });
 window.addEventListener('blur',    () => { for (const k in keys) keys[k] = false; });
 
-const PLAYER_R = 0.28, SPEED = 3.8;
+const PLAYER_R = 0.28, SPEED = 3.2;
 const BOUNDS = { x0: -13.4, x1: 13.4, z0: -11.4, z1: 15.4 };
 
 function hits(x, z) {
@@ -694,7 +694,7 @@ function tick() {
   }
 
   // Animación de caminata
-  walkPhase += moving ? dt * 11 : 0;
+  walkPhase += moving ? dt * 7.2 : 0;
   const swing = moving ? Math.sin(walkPhase) * 0.75 : 0;
   limbs.legL.rotation.x =  swing; limbs.legR.rotation.x = -swing;
   limbs.armL.rotation.x = -swing; limbs.armR.rotation.x =  swing;
