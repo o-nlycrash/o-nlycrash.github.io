@@ -171,8 +171,8 @@ document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#2f84b9');
 scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x8f6c48, 1.05));
 const sun = new THREE.DirectionalLight(0xffdcae, 2.6);
-sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05;
-Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 120 });
+sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.005;
+Object.assign(sun.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 1, far: 120 });
 scene.add(sun, sun.target);
 const SUN_DIR = new THREE.Vector3(-0.9, 1.1, 0.55).normalize();
 
@@ -210,20 +210,17 @@ const _qe = new THREE.Quaternion(), _eu = new THREE.Euler();
 function zRot(name, x, y, z) { const r = zb[name]; if (!r) return; _eu.set(x || 0, y || 0, z || 0); _qe.setFromEuler(_eu); r.b.quaternion.copy(r.q).multiply(_qe); }
 function zAnimate(ph, sp, t) {
   if (!zb.Hip) return;
-  // caminata de zombi: brazos al frente, cuerpo inclinado, piernas tiesas que arrastran
-  const S = Math.sin(ph), C = Math.cos(ph), A = 0.42 * sp, id = 1 - sp;
+  const S = Math.sin(ph), C = Math.cos(ph), A = 0.6 * sp;
   zRot('L_Thigh', 0, 0, S * A); zRot('R_Thigh', 0, 0, -S * A);
-  zRot('L_Calf', 0, 0, Math.max(0, -Math.cos(ph + 0.3)) * 0.35 * sp); zRot('R_Calf', 0, 0, Math.max(0, Math.cos(ph + 0.3)) * 0.35 * sp);
-  zRot('L_Foot', 0, 0, -S * A * 0.3 + 0.15 * sp); zRot('R_Foot', 0, 0, S * A * 0.3 + 0.15 * sp);
-  const up = -(1.35 * sp + 0.12 * id);                       // brazos levantados al frente
-  const sway = Math.sin(ph * 0.5) * 0.1 * sp, shk = Math.sin(t * 3.1) * 0.03 * id;
-  zRot('L_Upperarm', 0.18 * sp, 0, up + sway + shk); zRot('R_Upperarm', -0.18 * sp, 0, up - sway - shk);
-  zRot('L_Forearm', 0, 0, -0.25 * sp + Math.sin(ph) * 0.08 * sp); zRot('R_Forearm', 0, 0, -0.25 * sp - Math.sin(ph) * 0.08 * sp);
-  zRot('L_Hand', 0, 0, 0.25 * sp); zRot('R_Hand', 0, 0, 0.25 * sp);
-  zRot('Spine01', 0, S * 0.1 * sp, -0.16 * sp + Math.sin(t * 2.2) * 0.02 * id);
-  zRot('Spine02', 0, -S * 0.1 * sp, -0.12 * sp);
-  zRot('Head', 0, -S * 0.08 * sp, 0.12 * sp + Math.sin(t * 0.9) * 0.05 * id + Math.sin(ph * 0.5) * 0.06 * sp);
-  zb.Hip.b.position.y = zb.Hip.p.y - 0.01 * sp - Math.abs(C) * 0.008 * sp;
+  zRot('L_Calf', 0, 0, Math.max(0, -Math.cos(ph + 0.6)) * 0.75 * sp); zRot('R_Calf', 0, 0, Math.max(0, Math.cos(ph + 0.6)) * 0.75 * sp);
+  zRot('L_Foot', 0, 0, -S * A * 0.4); zRot('R_Foot', 0, 0, S * A * 0.4);
+  const lift = 0.05 * sp;
+  zRot('L_Upperarm', 0, 0, -S * 0.35 * sp - lift); zRot('R_Upperarm', 0, 0, S * 0.35 * sp - lift);
+  zRot('L_Forearm', 0, 0, -0.12 * sp); zRot('R_Forearm', 0, 0, -0.12 * sp);
+  const br = Math.sin(t * 2.2) * 0.025 * (1 - sp);
+  zRot('Spine01', 0, S * 0.12 * sp, 0.06 * sp + br); zRot('Spine02', 0, -S * 0.12 * sp, 0.05 * sp + br);
+  zRot('Head', 0, -S * 0.1 * sp + Math.sin(t * 0.9) * 0.05 * (1 - sp), -0.05 * sp);
+  zb.Hip.b.position.y = zb.Hip.p.y + Math.abs(C) * 0.012 * sp - 0.006 * sp;
 }
 
 /* ------------------------------------------------------------------ *
@@ -259,12 +256,12 @@ cv.addEventListener('pointermove', e => {
     if (pinchD) viewTarget = clampV(viewTarget * pinchD / d); pinchD = d;
   }
 });
-const clampV = v => Math.max(12, Math.min(3300, v));
+const clampV = v => Math.max(1.2, Math.min(3300, v));
 const $ = id => document.getElementById(id);
 $('bz+').onclick = () => viewTarget = clampV(viewTarget / 1.5);
 $('bz-').onclick = () => viewTarget = clampV(viewTarget * 1.5);
 $('bfar').onclick = () => { follow = false; $('bfol').classList.remove('on'); viewTarget = 3000; camT.set(NT / 2, 0, NT / 2); };
-$('bfol').onclick = () => { follow = true; camT.copy(player.position); if (viewTarget > 120) viewTarget = 22; };
+$('bfol').onclick = () => { follow = true; camT.copy(player.position); if (viewTarget > 120) viewTarget = 2.2; };
 $('brun').onclick = () => { running = !running; $('brun').classList.toggle('on', running); };
 const cities = $('cities');
 cities.innerHTML = NAMES.map((n, i) => `<button data-i="${i}">${n}</button>`).join('') + '<button data-i="v">Volcán</button>';
@@ -287,7 +284,7 @@ function teleport(u, v) {
  * ------------------------------------------------------------------ */
 const chunks = new Map();          // key -> mesh
 const farKeys = [];
-function levelFor(vh) { return vh <= 48 ? 1 : vh <= 110 ? 2 : vh <= 240 ? 4 : vh <= 520 ? 8 : 0; }
+function levelFor(vh) { return vh <= 60 ? 1 : vh <= 130 ? 2 : vh <= 260 ? 4 : vh <= 520 ? 8 : 0; }
 function addChunk(k, cx, cz) { const key = k + ':' + cx + ':' + cz; if (chunks.has(key)) return; const m = buildChunk(k, cx, cz); chunks.set(key, m); scene.add(m); }
 function dropChunk(key) { const m = chunks.get(key); scene.remove(m); m.geometry.dispose(); chunks.delete(key); }
 let pendingLevel = 0;
@@ -324,7 +321,7 @@ function frame() {
   if (keys['w'] || keys['arrowup']) sy -= 1; if (keys['s'] || keys['arrowdown']) sy += 1;
   const sl = Math.hypot(sx, sy); if (sl > 1) { sx /= sl; sy /= sl; }
   const mvx = (sx + sy) * 0.7071, mvz = (-sx + sy) * 0.7071, moving = sl > 0.12;
-  const SPEED = running ? 9 : 2.1;
+  const SPEED = running ? 5 : 0.5;
   if (moving) {
     const px = player.position.x, pz = player.position.z, nx = px + mvx * SPEED * dt, nz = pz + mvz * SPEED * dt;
     if (walkable(nx, pz)) player.position.x = nx; if (walkable(player.position.x, nz)) player.position.z = nz;
@@ -340,9 +337,9 @@ function frame() {
   camera.left = -viewH * asp / 2; camera.right = viewH * asp / 2; camera.top = viewH / 2; camera.bottom = -viewH / 2; camera.updateProjectionMatrix();
   camPos.copy(camT).addScaledVector(CAM_DIR, 3000); camera.position.copy(camPos); camera.lookAt(camT);
   // personaje: se achica visualmente al alejar? se mantiene su escala real; sombra solo de cerca
-  const near = viewH < 70; sun.castShadow = near; renderer.shadowMap.autoUpdate = near;
+  const near = viewH < 8; sun.castShadow = near; renderer.shadowMap.autoUpdate = near;
   sun.position.copy(player.position).addScaledVector(SUN_DIR, 60); sun.target.position.copy(player.position); sun.target.updateMatrixWorld();
-  const big = Math.max(1, viewH / 55); player.scale.setScalar(big);     // visible incluso de lejos
+  const big = 0.1 * Math.max(1, viewH / 6); player.scale.setScalar(big);     // visible incluso de lejos
   updateChunks(near ? 2 : 1);
   renderer.render(scene, camera);
   if (t - lastInfo > .5) { lastInfo = t; $('info').textContent = 'u ' + Math.floor(player.position.x) + ' · v ' + Math.floor(player.position.z) + ' · vista ' + Math.round(viewH); }
@@ -357,7 +354,7 @@ function frame() {
   let n = 0;
   for (const [cx, cz] of far) { addChunk(16, cx, cz); n++; $('load').textContent = 'Generando el mapa… ' + Math.round(n / far.length * 100) + '%'; await new Promise(r => setTimeout(r)); }
   teleport(CITIES[0][0] / 16 * SS, CITIES[0][1] / 16 * SS);
-  camT.copy(player.position); viewH = viewTarget = 22; $('bfol').classList.add('on');
+  camT.copy(player.position); viewH = viewTarget = 2.2; $('bfol').classList.add('on');
   for (let i = 0; i < 6; i++) updateChunks(8);
   $('load').remove(); frame();
 })();
