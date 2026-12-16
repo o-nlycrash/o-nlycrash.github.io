@@ -435,7 +435,7 @@ let candleFlame;
     piece(g, f, { x: -4.0, z, t: T, h: H, l: 3, ry: Math.PI }));
 
   /* ---- Chimenea (modelo Tripo, adosada al muro norte, x = -1) ---- */
-  const FX = -1.9;
+  const FX = -2.7;
   place(g, 'lo/ffire.glb', { x: FX, y: FY, z: -2.8, h: 2.3, ry: 0, back: true });
   // Luz de la chimenea (la principal, proyecta sombras)
   fireLight = new THREE.PointLight(0xff7a2e, 40, 16, 2);
@@ -467,8 +467,8 @@ let candleFlame;
   addCol(-3.8, -3.0, -1.45, -0.55);
 
   /* ---- Estantería (modelo Tripo nuevo) ---- */
-  place(g, 'new/estanteria.glb', { x: 2.7, y: FY, z: -2.8, h: 2.3, ry: 0, back: true });
-  addCol(2.7 - 0.8, 2.7 + 0.8, -2.8, -2.35);
+  place(g, 'new/estanteria.glb', { x: 2.45, y: FY, z: -2.8, h: 2.3, ry: 0, back: true });
+  addCol(2.45 - 0.8, 2.45 + 0.8, -2.8, -2.35);
 
   /* ---- Candelabro de pared (lado oeste) ---- */
   {
@@ -537,9 +537,9 @@ const roofSmoke = [];
   piece(g, 'cab/cab_techo.glb', { x: 0, y: WALL_H - 0.05, z: 0, t: 6.9, h: 2.5, l: 9.8, ry: Math.PI / 2 }, roofFade, () => roofFader);
 
   // Chimenea superior (continúa la del interior, x = -1, z ≈ -2.65)
-  masonry(g, -2.6, -1.2, WALL_H, 5.8, -3.1, -2.2, stoneSet(Mr), Mr(0x2a2622), 'x', 0.5, 0.32);
-  box(g, 1.6, 0.18, 1.1, Mr(0x5f636a), -1.9, 5.9, -2.65);
-  box(g, 1.0, 0.12, 0.5, Mr(0x15110e), -1.9, 6.0, -2.65, { cast: false });
+  masonry(g, -3.4, -2.0, WALL_H, 5.8, -3.1, -2.2, stoneSet(Mr), Mr(0x2a2622), 'x', 0.5, 0.32);
+  box(g, 1.6, 0.18, 1.1, Mr(0x5f636a), -2.7, 5.9, -2.65);
+  box(g, 1.0, 0.12, 0.5, Mr(0x15110e), -2.7, 6.0, -2.65, { cast: false });
 
   // Humo (materiales propios: su opacidad se multiplica por el desvanecimiento del techo)
   for (let i = 0; i < 6; i++) {
@@ -582,10 +582,10 @@ function zRot(name, x, y, z) {   // rotación extra (radianes) sobre la pose de 
 const KS = 1;  // signo de flexión de rodillas/codos
 function zAnimate(ph, sp, t) {
   if (!zb.Hip) return;
-  const S = Math.sin(ph), C = Math.cos(ph), A = 0.42 * sp;
+  const S = Math.sin(ph), C = Math.cos(ph), A = 0.6 * sp;
   // piernas: muslo adelante/atrás y rodilla que se dobla al levantar el pie
   zRot('L_Thigh', 0,0, S * A), zRot('R_Thigh', 0,0, -S * A);
-  zRot('L_Calf', 0,0, KS * Math.max(0, -Math.cos(ph + 0.6)) * 0.55 * sp), zRot('R_Calf', 0,0, KS * Math.max(0, Math.cos(ph + 0.6)) * 0.55 * sp);
+  zRot('L_Calf', 0,0, KS * Math.max(0, -Math.cos(ph + 0.6)) * 0.75 * sp), zRot('R_Calf', 0,0, KS * Math.max(0, Math.cos(ph + 0.6)) * 0.75 * sp);
   zRot('L_Foot', 0,0, -S * A * 0.4), zRot('R_Foot', 0,0, S * A * 0.4);
   // brazos contrarios a las piernas (estilo zombi: algo levantados) + codos
   const lift = 0.05 * sp;
@@ -640,7 +640,7 @@ window.addEventListener('keydown', e => { keys[e.code] = true; if (GAME_KEYS.inc
 window.addEventListener('keyup',   e => { keys[e.code] = false; });
 window.addEventListener('blur',    () => { for (const k in keys) keys[k] = false; });
 
-const PLAYER_R = 0.28, SPEED = 3.2;
+const PLAYER_R = 0.28, SPEED = 2.1;
 const BOUNDS = { x0: -13.4, x1: 13.4, z0: -11.4, z1: 15.4 };
 
 function hits(x, z) {
@@ -694,7 +694,7 @@ function tick() {
   }
 
   // Animación de caminata
-  walkPhase += moving ? dt * 7.2 : 0;
+  walkPhase += moving ? dt * 8.4 : 0;
   const swing = moving ? Math.sin(walkPhase) * 0.75 : 0;
   limbs.legL.rotation.x =  swing; limbs.legR.rotation.x = -swing;
   limbs.armL.rotation.x = -swing; limbs.armR.rotation.x =  swing;
@@ -745,7 +745,7 @@ function tick() {
   /* ---- Humo de la chimenea (se desvanece junto con el techo) ---- */
   for (const p of roofSmoke) {
     const k = (t * 0.28 + p.off) % 1;
-    p.mesh.position.set(-1.0 + k * 0.9 + Math.sin(k * 6 + p.off * 9) * 0.1, 6.1 + k * 2.4, -2.65 - k * 0.3);
+    p.mesh.position.set(-1.8 + k * 0.9 + Math.sin(k * 6 + p.off * 9) * 0.1, 6.1 + k * 2.4, -2.65 - k * 0.3);
     const s = 0.25 + k * 0.55;
     p.mesh.scale.setScalar(s);
     p.mesh.rotation.set(k * 2, k * p.rot * 3, 0);
