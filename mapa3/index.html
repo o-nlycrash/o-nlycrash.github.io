@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Reino — mapa grande (estilo suave)</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1b4f86; font-family: system-ui, sans-serif; }
+  canvas { display: block; touch-action: none; }
+  #ui { position: fixed; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+  #ui button { font: 700 16px system-ui; min-width: 46px; height: 46px; border-radius: 12px; border: 1px solid #fff5;
+    background: #1d2440cc; color: #fff; padding: 0 10px; touch-action: manipulation; }
+  #ui button.on { background: #b08a20cc; }
+  #cities { position: fixed; right: 62px; top: 8px; display: none; flex-direction: column; gap: 5px; z-index: 3; }
+  #cities.o { display: flex; }
+  #cities button { font: 600 13px system-ui; height: 38px; border-radius: 10px; border: 1px solid #fff5; background: #1d2440e8; color: #fff; padding: 0 12px; text-align: left; }
+  #info { position: fixed; left: 8px; bottom: 8px; color: #fff; font: 600 12px system-ui; background: #0008; padding: 5px 9px; border-radius: 8px; z-index: 3; pointer-events: none; }
+  #load { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; background: #14325a; color: #fff; font: 600 16px system-ui; }
+  #vg { position: fixed; inset: 0; pointer-events: none; z-index: 2;
+    background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 60%, rgba(20,10,30,.30) 100%); }
+</style>
+<script src="gen.js"></script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="vg"></div>
+<div id="ui">
+  <button id="bz+">+</button><button id="bz-">−</button>
+  <button id="bfar" title="Vista lejana">🌍</button>
+  <button id="bfol" title="Seguir al personaje">🎯</button>
+  <button id="brun" title="Correr">🏃</button>
+  <button id="bcity" title="Ir a una ciudad">🏙</button>
+</div>
+<div id="cities"></div>
+<div id="info">Cargando…</div>
+<div id="load">Generando el mapa…</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const { tinfo, NT, T, CITIES, SS, VOL, VR, BLK, kind, cit, vn } = window.G;
+const LOCAL = location.hostname === 'localhost';
+const NAMES = ['Puerto Alba', 'Costa Este', 'Bahía Sur', 'Cala Oeste', 'Puerto Hielo', 'Faro Norte'];
+
+/* ------------------------------------------------------------------ *
+ *  1. TERRENO: color y altura por tipo de casilla
+ * ------------------------------------------------------------------ */
+const COL = { 0:'#2a7cb4', 1:'#3b9ad6', 2:'#ff8a2a', 3:'#f2d68f', 4:'#d3bf8c', 5:'#7e5d3c', 6:'#ab7e4e', 7:'#62b043',
+  8:'#4c9a3a', 9:'#b8ae4c', 10:'#88c850', 11:'#d8b456', 12:'#f4f9fc', 13:'#56825c', 14:'#928b80', 15:'#4d434b',
+  16:'#c2e9f7', 17:'#3b9ad6', 18:'#a69480', 19:'#eaf1f7', 20:'#8a6038', 21:'#dde7ef', 22:'#4f7d3d' };
+const ROAD = '#d6bc8c';
+const PLAZA = ['#dccb9f', '#ecdba6', '#dcbd80', '#bdb7ad', '#f0f5fa', '#d9d2a2'];
+const COLC = {}; for (const k in COL) COLC[k] = new THREE.Color(COL[k]);
+const ROADC = new THREE.Color(ROAD), PLAZAC = PLAZA.map(c => new THREE.Color(c));
+const _c = new THREE.Color();
+
+function colorOf(t, u, v) {
+  let c;
+  if (t >= 32) { const kd = kind(t); c = kd === 4 ? ROADC : PLAZAC[cit(t) % 6]; }
+  else c = COLC[t] || COLC[7];
+  const f = 0.95 + 0.1 * vn(u / 23, v / 23, 300);
+  return _c.copy(c).multiplyScalar(f);
+}
+const rel = (u, v) => (vn(u / 40, v / 40, 201) - .5) * 2.2 + (vn(u / 13, v / 13, 202) - .5) * .7;
+function hv(t, u, v) {
+  if (t >= 32) return .3;
+  switch (t) {
+    case 0: return -2.4; case 1: case 17: return -1; case 2: return -.15; case 3: return .12; case 4: return -.2;
+    case 5: return -.05; case 20: return .32; case 16: return .1; case 21: return .55; case 22: return .35;
+    case 15: return .6 + (vn(u / 6, v / 6, 211) - .5) * 1.2;
+    case 18: return 2.4 + vn(u / 10, v / 10, 212) * 3.6 + rel(u, v) * .3;
+    case 19: return 4.5 + vn(u / 10, v / 10, 212) * 3.6;
+    default: return .3 + rel(u, v) * .4;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  2. CHUNKS: malla de 32x32 celdas; cada celda = k casillas
+ * ------------------------------------------------------------------ */
+const N = 32, MG = 4, CW = N + 2 * MG, V1 = N + 1;
+const idx = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+  const a = j * V1 + i; idx.push(a, a + V1, a + 1, a + 1, a + V1, a + V1 + 1);
+}
+const IDX = new THREE.BufferAttribute(new Uint16Array(idx), 1);
+
+function chunkData(k, cx, cz) {
+  const x0 = cx * N * k, z0 = cz * N * k;
+  const ts = new Int16Array(CW * CW), h = new Float32Array(CW * CW);
+  for (let b = 0; b < CW; b++) for (let a = 0; a < CW; a++) {
+    const u = x0 + (a - MG) * k + (k >> 1), v = z0 + (b - MG) * k + (k >> 1);
+    const t = tinfo(u, v); ts[b * CW + a] = t; h[b * CW + a] = hv(t, u, v);
+  }
+  let src = h, dst = new Float32Array(CW * CW);
+  for (let pass = 0; pass < 2; pass++) {
+    for (let b = 1; b < CW - 1; b++) for (let a = 1; a < CW - 1; a++) {
+      let s = 0; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) s += src[(b + q) * CW + a + p];
+      dst[b * CW + a] = s / 9;
+    }
+    const tmp = src; src = dst; dst = tmp;
+  }
+  // alturas de vertice (con 1 vertice de margen para las normales)
+  const VM = N + 3, H = new Float32Array(VM * VM);
+  for (let vj = -1; vj <= N + 1; vj++) for (let vi = -1; vi <= N + 1; vi++) {
+    const a = vi + MG, b = vj + MG;
+    H[(vj + 1) * VM + vi + 1] = (src[(b - 1) * CW + a - 1] + src[(b - 1) * CW + a] + src[b * CW + a - 1] + src[b * CW + a]) / 4;
+  }
+  return { k, cx, cz, ts, H, VM, x0, z0 };
+}
+const hcache = new Map();      // alturas del nivel 1 (para el personaje)
+function getData1(cx, cz) {
+  const key = cx + ',' + cz; let d = hcache.get(key);
+  if (!d) { d = chunkData(1, cx, cz); hcache.set(key, d); if (hcache.size > 40) hcache.delete(hcache.keys().next().value); }
+  return d;
+}
+function heightAt(x, z) {
+  const cx = Math.floor(x / N), cz = Math.floor(z / N);
+  if (x < 0 || z < 0 || x >= NT || z >= NT) return -1;
+  const d = getData1(cx, cz), fx = x - d.x0, fz = z - d.z0, i = Math.floor(fx), j = Math.floor(fz), tx = fx - i, tz = fz - j, VM = d.VM;
+  const g = (a, b) => d.H[(b + 1) * VM + a + 1];
+  return (g(i, j) * (1 - tx) + g(i + 1, j) * tx) * (1 - tz) + (g(i, j + 1) * (1 - tx) + g(i + 1, j + 1) * tx) * tz;
+}
+
+const LEVEL_MATS = {};
+function matFor(k) {
+  if (!LEVEL_MATS[k]) {
+    const off = { 1: -4, 2: -3, 4: -2, 8: -1, 16: 0 }[k];
+    LEVEL_MATS[k] = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: off, polygonOffsetUnits: off });
+  }
+  return LEVEL_MATS[k];
+}
+function buildChunk(k, cx, cz) {
+  const d = k === 1 ? getData1(cx, cz) : chunkData(k, cx, cz);
+  const pos = new Float32Array(V1 * V1 * 3), nor = new Float32Array(V1 * V1 * 3), col = new Float32Array(V1 * V1 * 3), VM = d.VM, H = d.H;
+  for (let vj = 0; vj <= N; vj++) for (let vi = 0; vi <= N; vi++) {
+    const o = (vj * V1 + vi) * 3, gh = (a, b) => H[(b + 1) * VM + a + 1];
+    pos[o] = d.x0 + vi * k; pos[o + 1] = gh(vi, vj); pos[o + 2] = d.z0 + vj * k;
+    let nx = gh(vi - 1, vj) - gh(vi + 1, vj), nz = gh(vi, vj - 1) - gh(vi, vj + 1); const ny = 2 * k;
+    const l = Math.hypot(nx, ny, nz); nor[o] = nx / l; nor[o + 1] = ny / l; nor[o + 2] = nz / l;
+    // color: promedio de las 4 casillas que rodean el vertice
+    let r = 0, g = 0, b2 = 0;
+    for (const [dx, dz] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) {
+      const a = vi + MG + dx, b = vj + MG + dz, t = d.ts[b * CW + a];
+      const c = colorOf(t, d.x0 + (a - MG) * k, d.z0 + (b - MG) * k); r += c.r; g += c.g; b2 += c.b;
+    }
+    col[o] = r / 4; col[o + 1] = g / 4; col[o + 2] = b2 / 4;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setIndex(IDX);
+  const m = new THREE.Mesh(geo, matFor(k)); m.frustumCulled = false; m.receiveShadow = true;
+  m.userData = { k, cx, cz };
+  return m;
+}
+
+/* ------------------------------------------------------------------ *
+ *  3. ESCENA, LUCES, CAMARA ISOMETRICA
+ * ------------------------------------------------------------------ */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#2f84b9');
+scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x8f6c48, 1.05));
+const sun = new THREE.DirectionalLight(0xffdcae, 2.6);
+sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05;
+Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 120 });
+scene.add(sun, sun.target);
+const SUN_DIR = new THREE.Vector3(-0.9, 1.1, 0.55).normalize();
+
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 9000);
+const CAM_DIR = new THREE.Vector3(1, 1, 1).normalize();
+let viewH = 34, viewTarget = 34;
+const camPos = new THREE.Vector3();
+function onResize() { renderer.setSize(innerWidth, innerHeight); }
+addEventListener('resize', onResize); onResize();
+
+// agua
+const water = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000),
+  new THREE.MeshPhongMaterial({ color: 0x3aa0de, transparent: true, opacity: 0.62, shininess: 90, specular: 0xbfe6ff, depthWrite: false }));
+water.rotation.x = -Math.PI / 2; water.position.set(NT / 2, -0.22, NT / 2); water.renderOrder = 5;
+scene.add(water);
+
+/* ------------------------------------------------------------------ *
+ *  4. PERSONAJE (zombi con esqueleto, caminata por codigo)
+ * ------------------------------------------------------------------ */
+const player = new THREE.Group(); scene.add(player);
+const blob = new THREE.Mesh(new THREE.CircleGeometry(.55, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .28, depthWrite: false }));
+blob.rotation.x = -Math.PI / 2; blob.position.y = .03; player.add(blob);
+const zWrap = new THREE.Group(); player.add(zWrap);
+const zb = {};
+new Promise((ok, no) => { const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
+  L.load(LOCAL ? '/models/cab/zombie_rig.glb' : './models/zombie_rig.glb', g => ok(g.scene), undefined, no); })
+.then(src => {
+  const m = SkeletonUtils.clone(src); m.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(m, true), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+  const k = 1.35 / sz.y; m.scale.setScalar(k); m.position.set(-c.x * k, -b.min.y * k, -c.z * k);
+  m.traverse(n => { if (n.isMesh) { n.castShadow = true; n.frustumCulled = false; } if (n.isBone) zb[n.name] = { b: n, q: n.quaternion.clone(), p: n.position.clone() }; });
+  zWrap.rotation.y = -Math.PI / 2; zWrap.add(m);
+}).catch(e => console.warn('zombi no cargó', e));
+const _qe = new THREE.Quaternion(), _eu = new THREE.Euler();
+function zRot(name, x, y, z) { const r = zb[name]; if (!r) return; _eu.set(x || 0, y || 0, z || 0); _qe.setFromEuler(_eu); r.b.quaternion.copy(r.q).multiply(_qe); }
+function zAnimate(ph, sp, t) {
+  if (!zb.Hip) return;
+  // caminata de zombi: brazos al frente, cuerpo inclinado, piernas tiesas que arrastran
+  const S = Math.sin(ph), C = Math.cos(ph), A = 0.42 * sp, id = 1 - sp;
+  zRot('L_Thigh', 0, 0, S * A); zRot('R_Thigh', 0, 0, -S * A);
+  zRot('L_Calf', 0, 0, Math.max(0, -Math.cos(ph + 0.3)) * 0.35 * sp); zRot('R_Calf', 0, 0, Math.max(0, Math.cos(ph + 0.3)) * 0.35 * sp);
+  zRot('L_Foot', 0, 0, -S * A * 0.3 + 0.15 * sp); zRot('R_Foot', 0, 0, S * A * 0.3 + 0.15 * sp);
+  const up = -(1.35 * sp + 0.12 * id);                       // brazos levantados al frente
+  const sway = Math.sin(ph * 0.5) * 0.1 * sp, shk = Math.sin(t * 3.1) * 0.03 * id;
+  zRot('L_Upperarm', 0.18 * sp, 0, up + sway + shk); zRot('R_Upperarm', -0.18 * sp, 0, up - sway - shk);
+  zRot('L_Forearm', 0, 0, -0.25 * sp + Math.sin(ph) * 0.08 * sp); zRot('R_Forearm', 0, 0, -0.25 * sp - Math.sin(ph) * 0.08 * sp);
+  zRot('L_Hand', 0, 0, 0.25 * sp); zRot('R_Hand', 0, 0, 0.25 * sp);
+  zRot('Spine01', 0, S * 0.1 * sp, -0.16 * sp + Math.sin(t * 2.2) * 0.02 * id);
+  zRot('Spine02', 0, -S * 0.1 * sp, -0.12 * sp);
+  zRot('Head', 0, -S * 0.08 * sp, 0.12 * sp + Math.sin(t * 0.9) * 0.05 * id + Math.sin(ph * 0.5) * 0.06 * sp);
+  zb.Hip.b.position.y = zb.Hip.p.y - 0.01 * sp - Math.abs(C) * 0.008 * sp;
+}
+
+/* ------------------------------------------------------------------ *
+ *  5. ENTRADA (teclado, joystick tactil, pinch/rueda) Y BOTONES
+ * ------------------------------------------------------------------ */
+const keys = Object.create(null);
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase())) e.preventDefault(); });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
+const ptrs = new Map(); let joy = null, pinchD = 0, follow = true, running = false;
+const jin = { x: 0, y: 0 }, camT = new THREE.Vector3();
+const cv = renderer.domElement;
+cv.addEventListener('wheel', e => { e.preventDefault(); viewTarget = clampV(viewTarget * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); pinchD = 0;
+  if (ptrs.size === 1) joy = { id: e.pointerId, x: e.clientX, y: e.clientY }; else joy = null;
+});
+const pup = e => { ptrs.delete(e.pointerId); pinchD = 0; if (joy && joy.id === e.pointerId) { joy = null; jin.x = jin.y = 0; } };
+cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', pup);
+cv.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  if (ptrs.size === 1) {
+    if (follow && joy && joy.id === e.pointerId) {
+      let dx = e.clientX - joy.x, dy = e.clientY - joy.y; const R = 46, l = Math.hypot(dx, dy);
+      if (l > R) { dx *= R / l; dy *= R / l; } jin.x = l < 8 ? 0 : dx / R; jin.y = l < 8 ? 0 : dy / R;
+    } else if (!follow) {
+      const s = viewH / innerHeight, dx = e.clientX - p[0], dy = e.clientY - p[1];
+      camT.x -= (dx + dy) * s * 0.7071 * 1.0; camT.z -= (-dx + dy) * s * 0.7071 * 1.0; p[0] = e.clientX; p[1] = e.clientY;
+    }
+  } else {
+    p[0] = e.clientX; p[1] = e.clientY; jin.x = jin.y = 0; joy = null;
+    const a = [...ptrs.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]);
+    if (pinchD) viewTarget = clampV(viewTarget * pinchD / d); pinchD = d;
+  }
+});
+const clampV = v => Math.max(12, Math.min(3300, v));
+const $ = id => document.getElementById(id);
+$('bz+').onclick = () => viewTarget = clampV(viewTarget / 1.5);
+$('bz-').onclick = () => viewTarget = clampV(viewTarget * 1.5);
+$('bfar').onclick = () => { follow = false; $('bfol').classList.remove('on'); viewTarget = 3000; camT.set(NT / 2, 0, NT / 2); };
+$('bfol').onclick = () => { follow = true; camT.copy(player.position); if (viewTarget > 120) viewTarget = 22; };
+$('brun').onclick = () => { running = !running; $('brun').classList.toggle('on', running); };
+const cities = $('cities');
+cities.innerHTML = NAMES.map((n, i) => `<button data-i="${i}">${n}</button>`).join('') + '<button data-i="v">Volcán</button>';
+$('bcity').onclick = () => cities.classList.toggle('o');
+cities.onclick = e => { const b = e.target.closest('button'); if (!b) return; cities.classList.remove('o');
+  let u, v; if (b.dataset.i === 'v') { u = VOL[0] / 16 * SS; v = VOL[1] / 16 * SS; } else { const c = CITIES[+b.dataset.i]; u = c[0] / 16 * SS; v = c[1] / 16 * SS; }
+  teleport(u, v); };
+function walkable(u, v) { const t = tinfo(Math.floor(u), Math.floor(v)); return !(t < 64 && BLK[t]); }
+function teleport(u, v) {
+  let best = null;
+  for (let r = 0; r < 60 && !best; r++) for (let a = -r; a <= r && !best; a++) for (let b = -r; b <= r; b++) {
+    if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue;
+    if (walkable(u + a, v + b)) { best = [u + a + .5, v + b + .5]; break; }
+  }
+  if (!best) return; player.position.set(best[0], 0, best[1]); follow = true; $('bfol').classList.add('on'); camT.copy(player.position); viewTarget = 34;
+}
+
+/* ------------------------------------------------------------------ *
+ *  6. BUCLE: movimiento, camara, chunks por nivel de zoom
+ * ------------------------------------------------------------------ */
+const chunks = new Map();          // key -> mesh
+const farKeys = [];
+function levelFor(vh) { return vh <= 48 ? 1 : vh <= 110 ? 2 : vh <= 240 ? 4 : vh <= 520 ? 8 : 0; }
+function addChunk(k, cx, cz) { const key = k + ':' + cx + ':' + cz; if (chunks.has(key)) return; const m = buildChunk(k, cx, cz); chunks.set(key, m); scene.add(m); }
+function dropChunk(key) { const m = chunks.get(key); scene.remove(m); m.geometry.dispose(); chunks.delete(key); }
+let pendingLevel = 0;
+function updateChunks(budget) {
+  const k = levelFor(viewH); pendingLevel = 0;
+  if (!k) { for (const [key, m] of [...chunks]) if (m.userData.k !== 16) dropChunk(key); return; }
+  const size = N * k, asp = innerWidth / innerHeight, R = 0.5 * Math.hypot(viewH * asp, viewH * 1.75) + size * 0.8;
+  const cx0 = Math.floor((camT.x - R) / size), cx1 = Math.floor((camT.x + R) / size), cz0 = Math.floor((camT.z - R) / size), cz1 = Math.floor((camT.z + R) / size);
+  const need = [];
+  for (let cz = cz0; cz <= cz1; cz++) for (let cx = cx0; cx <= cx1; cx++) {
+    if (cx < 0 || cz < 0 || cx * size >= NT || cz * size >= NT) continue;
+    const dx = (cx + .5) * size - camT.x, dz = (cz + .5) * size - camT.z;
+    if (Math.hypot(dx, dz) > R + size * .75) continue;
+    need.push([cx, cz, dx * dx + dz * dz]);
+  }
+  need.sort((a, b) => a[2] - b[2]);
+  const have = new Set(); let built = 0;
+  for (const [cx, cz] of need) { const key = k + ':' + cx + ':' + cz; have.add(key);
+    if (!chunks.has(key)) { if (built < budget) { addChunk(k, cx, cz); built++; } else pendingLevel++; } }
+  // descartar: niveles viejos cuando el nuevo ya esta completo; chunks lejanos del nivel actual
+  for (const [key, m] of [...chunks]) {
+    const mk = m.userData.k; if (mk === 16) continue;
+    if (mk !== k) { if (pendingLevel === 0) dropChunk(key); }
+    else if (!have.has(key)) { const dx = (m.userData.cx + .5) * size - camT.x, dz = (m.userData.cz + .5) * size - camT.z; if (Math.hypot(dx, dz) > R + size * 1.8) dropChunk(key); }
+  }
+}
+
+const clock = new THREE.Clock(); let walkPhase = 0, zSp = 0, facing = 0, lastInfo = 0;
+function frame() {
+  const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
+  // entrada
+  let sx = jin.x, sy = jin.y;
+  if (keys['a'] || keys['arrowleft']) sx -= 1; if (keys['d'] || keys['arrowright']) sx += 1;
+  if (keys['w'] || keys['arrowup']) sy -= 1; if (keys['s'] || keys['arrowdown']) sy += 1;
+  const sl = Math.hypot(sx, sy); if (sl > 1) { sx /= sl; sy /= sl; }
+  const mvx = (sx + sy) * 0.7071, mvz = (-sx + sy) * 0.7071, moving = sl > 0.12;
+  const SPEED = running ? 9 : 2.1;
+  if (moving) {
+    const px = player.position.x, pz = player.position.z, nx = px + mvx * SPEED * dt, nz = pz + mvz * SPEED * dt;
+    if (walkable(nx, pz)) player.position.x = nx; if (walkable(player.position.x, nz)) player.position.z = nz;
+    const want = Math.atan2(mvx, mvz); let d = ((want - facing + Math.PI * 3) % (Math.PI * 2)) - Math.PI; facing += d * (1 - Math.exp(-dt * 14));
+    player.rotation.y = facing; walkPhase += dt * 8.4 * (running ? 3.2 : 1);
+  }
+  player.position.y = heightAt(player.position.x, player.position.z);
+  zSp += ((moving ? 1 : 0) - zSp) * Math.min(1, dt * 8); zAnimate(walkPhase, zSp, t);
+  if (follow) camT.lerp(player.position, 1 - Math.exp(-dt * 8));
+  // zoom suave
+  viewH += (viewTarget - viewH) * (1 - Math.exp(-dt * 9));
+  const asp = innerWidth / innerHeight;
+  camera.left = -viewH * asp / 2; camera.right = viewH * asp / 2; camera.top = viewH / 2; camera.bottom = -viewH / 2; camera.updateProjectionMatrix();
+  camPos.copy(camT).addScaledVector(CAM_DIR, 3000); camera.position.copy(camPos); camera.lookAt(camT);
+  // personaje: se achica visualmente al alejar? se mantiene su escala real; sombra solo de cerca
+  const near = viewH < 70; sun.castShadow = near; renderer.shadowMap.autoUpdate = near;
+  sun.position.copy(player.position).addScaledVector(SUN_DIR, 60); sun.target.position.copy(player.position); sun.target.updateMatrixWorld();
+  const big = Math.max(1, viewH / 55); player.scale.setScalar(big);     // visible incluso de lejos
+  updateChunks(near ? 2 : 1);
+  renderer.render(scene, camera);
+  if (t - lastInfo > .5) { lastInfo = t; $('info').textContent = 'u ' + Math.floor(player.position.x) + ' · v ' + Math.floor(player.position.z) + ' · vista ' + Math.round(viewH); }
+  requestAnimationFrame(frame);
+}
+
+/* ------------------------------------------------------------------ *
+ *  7. ARRANQUE: malla lejana de toda la isla, luego el juego
+ * ------------------------------------------------------------------ */
+(async function boot() {
+  const far = []; const FS = N * 16; for (let cz = 0; cz * FS < NT; cz++) for (let cx = 0; cx * FS < NT; cx++) far.push([cx, cz]);
+  let n = 0;
+  for (const [cx, cz] of far) { addChunk(16, cx, cz); n++; $('load').textContent = 'Generando el mapa… ' + Math.round(n / far.length * 100) + '%'; await new Promise(r => setTimeout(r)); }
+  teleport(CITIES[0][0] / 16 * SS, CITIES[0][1] / 16 * SS);
+  camT.copy(player.position); viewH = viewTarget = 22; $('bfol').classList.add('on');
+  for (let i = 0; i < 6; i++) updateChunks(8);
+  $('load').remove(); frame();
+})();
+window.__game = { player, camT, get viewH() { return viewH; }, set viewTarget(v) { viewTarget = v; }, chunks };
+</script>
+</body>
+</html>
