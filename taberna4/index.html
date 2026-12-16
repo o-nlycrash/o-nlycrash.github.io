@@ -42,8 +42,6 @@ function loadModel(file) {
 }
 /* Pieza modular de la cabaña: tamaño final (t = grosor X, h = alto Y, l = largo Z del modelo), con giro ry.
    Los materiales se clonan y se registran para desvanecerse (techo / muros frontales). */
-const PRE_MAT = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
-const roofPre = [];
 function piece(parent, file, o, fadeMats, fader) {
   loadModel(file).then(src => {
     const m = src.clone(true);
@@ -59,7 +57,6 @@ function piece(parent, file, o, fadeMats, fader) {
       n.castShadow = !fadeMats; n.receiveShadow = true;
       if (fader) fader().casters.push(n);
     });
-    if (o.pre) { const ms = []; m.traverse(n => { if (n.isMesh) ms.push(n); }); ms.forEach(n => { { const pm = new THREE.Mesh(n.geometry, PRE_MAT); pm.renderOrder = -1; pm.castShadow = false; n.add(pm); o.pre.push(pm); } }); }
     parent.add(h); if (o.onReady) o.onReady(h);
   }).catch(e => console.warn('pieza no cargó', file, e));
 }
@@ -537,7 +534,7 @@ const roofSmoke = [];
 {
   const g = roofGroup;
   // Techo a dos aguas: una sola pieza de tejas estirada a lo largo de la cabaña (cumbrera en X)
-  piece(g, 'cab/cab_techo.glb', { x: 0, y: WALL_H - 0.05, z: 0, t: 6.9, h: 2.5, l: 9.8, ry: Math.PI / 2, pre: roofPre }, roofFade, () => roofFader);
+  piece(g, 'cab/cab_techo.glb', { x: 0, y: WALL_H - 0.05, z: 0, t: 6.9, h: 2.5, l: 9.8, ry: Math.PI / 2 }, roofFade, () => roofFader);
 
   // Chimenea superior (continúa la del interior, x = -1, z ≈ -2.65)
   masonry(g, -2.6, -1.2, WALL_H, 5.8, -3.1, -2.2, stoneSet(Mr), Mr(0x2a2622), 'x', 0.5, 0.32);
@@ -617,8 +614,8 @@ function makeFader(group, mats, mode) {
       const translucent = v < 0.999;
       const e = v * v * (3 - 2 * v);
       if (this.mode === 'sink') this.group.position.y = -3.4 * (1 - e);
-      else { this.group.position.y = 0.5 * (1 - e); for (const p of roofPre) p.visible = e > 0.4;
-        for (const m of this.mats) { m.opacity = e; m.transparent = translucent; m.depthWrite = false; } }
+      else { this.group.position.y = 1.0 * (1 - e);
+        for (const m of this.mats) { m.opacity = e; if (m.alphaHash !== translucent) { m.alphaHash = translucent; m.needsUpdate = true; } } }
       this.group.visible = v > 0.01;
       // Las sombras no entienden de opacidad: se apagan cuando el elemento "desaparece"
       const sh = false;
@@ -627,7 +624,7 @@ function makeFader(group, mats, mode) {
     update(dt) {
       const d = this.target - this.value;
       if (Math.abs(d) < 0.003) { if (this.value !== this.target) this.apply(this.target); return; }
-      this.apply(this.value + Math.sign(d) * Math.min(Math.abs(d), dt * 0.9));
+      this.apply(this.value + Math.sign(d) * Math.min(Math.abs(d), dt * 1.7));
     }
   };
 }
