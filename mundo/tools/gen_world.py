@@ -686,6 +686,57 @@ for by_, bx_ in zip(*np.nonzero(cells)):
     add_prop(pid, x0 + 1 + (rcr.random() - .5) * .3, y0 + 1 + (rcr.random() - .5) * .3, rcr.randint(0, 359), PROPS[pid]['scale'][0] + rcr.random() * (PROPS[pid]['scale'][1] - PROPS[pid]['scale'][0]), rcr.randint(0, 9))
     occ_all[y0:y0 + 2, x0:x0 + 2] = True; ncrag += 1
 print('riscos:', ncrag)
+
+# --- fronteras guiadas: regiones por ciudad separadas por cordilleras; solo se cruza por los pasos donde hay camino
+if os.environ.get('NOGUIDE') != '1':
+    wts = {'capital': 1.35, 'large': 1.15, 'medium': 1.0, 'small': .85}
+    reg_d = np.full((N, N), 1e12, np.float32); reg = np.zeros((N, N), np.int16)
+    for ci, c in enumerate(cities):
+        tw = next((t for t in towns if t['id'] == c.get('id')), None) if c.get('id') else None
+        wgt = wts.get((tw or {}).get('tier'), 1.0)
+        dd = (np.hypot(XX + warp_x * .55 - c['x'], YY + warp_y * .55 - c['y']) / wgt).astype(np.float32)
+        m_ = dd < reg_d; reg_d[m_] = dd[m_]; reg[m_] = ci
+    edge = np.zeros((N, N), bool); pair = np.zeros((N, N), np.int32)
+    for dy_, dx_ in ((0, 1), (1, 0)):
+        a_ = reg[:N - dy_, :N - dx_]; b_ = reg[dy_:, dx_:]; df = a_ != b_
+        edge[:N - dy_, :N - dx_] |= df
+        pk = np.minimum(a_, b_).astype(np.int32) * 64 + np.maximum(a_, b_)
+        pair[:N - dy_, :N - dx_] = np.where(df, pk, pair[:N - dy_, :N - dx_])
+    road_dil = cv2.dilate(road_mask.astype(np.uint8), np.ones((15, 15), np.uint8)).astype(bool)
+    keep = np.zeros((N, N), bool)
+    nseal = nopen = 0
+    for k in np.unique(pair[edge]):
+        sel = edge & (pair == k)
+        if road_dil[sel].any():
+            keep |= sel; nseal += 1          # hay camino cruzando: se cierra todo menos el paso
+        else:
+            nopen += 1                        # sin camino (agua/mar): se deja abierto para no encerrar a nadie
+    # anillos de dificultad alrededor de la capital (la zona inicial queda cerrada; se sale por caminos)
+    rr_ = np.hypot(XX + warp_x * .4 - cx0, YY + warp_y * .4 - cy0) / (380.0 * S / S)
+    ri_ = np.floor(rr_).astype(np.int16)
+    for dy_, dx_ in ((0, 1), (1, 0)):
+        a_ = ri_[:N - dy_, :N - dx_]; b_ = ri_[dy_:, dx_:]
+        ed_ = np.zeros((N, N), bool); ed_[:N - dy_, :N - dx_] = a_ != b_
+        for kk in np.unique(ri_[ed_])[:3]:
+            sel_ = ed_ & (np.minimum(ri_, np.roll(ri_, -dx_, 1) if dx_ else np.roll(ri_, -dy_, 0)) == kk)
+            if road_dil[sel_].any(): keep |= sel_
+    keep &= ~road_dil
+    for t in towns:                           # cuevas y ruinas siempre accesibles
+        r_ = 14 if (t.get('cave') or t.get('ruin')) else 30
+        y0_, y1_ = max(0, int(t['y']) - r_), min(N, int(t['y']) + r_); x0_, x1_ = max(0, int(t['x']) - r_), min(N, int(t['x']) + r_)
+        keep[y0_:y1_, x0_:x1_] = False
+    keep &= ~water
+    keep = cv2.dilate(keep.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+    gc = keep[:N // 2 * 2, :N // 2 * 2].reshape(N // 2, 2, N // 2, 2).any((1, 3))
+    rg2 = random.Random(SEED + 31); ng = 0
+    for by_, bx_ in zip(*np.nonzero(gc)):
+        x0, y0 = int(bx_) * 2, int(by_) * 2
+        if occ_all[y0:y0 + 2, x0:x0 + 2].any() or blocked[y0:y0 + 2, x0:x0 + 2].any() or (ground[y0:y0 + 2, x0:x0 + 2] == WATER).any():
+            continue
+        pid = 'crag_snow' if ground[y0, x0] == SNOW else 'crag'
+        add_prop(pid, x0 + 1 + (rg2.random() - .5) * .25, y0 + 1 + (rg2.random() - .5) * .25, rg2.randint(0, 359), PROPS[pid]['scale'][0] + rg2.random() * (PROPS[pid]['scale'][1] - PROPS[pid]['scale'][0]), rg2.randint(0, 9))
+        occ_all[y0:y0 + 2, x0:x0 + 2] = True; ng += 1
+    print('fronteras guiadas: pares con paso', nseal, '· abiertos', nopen, '· riscos', ng)
 for b in range(8):
     for ent in BIOMES[str(b)]['props']:
         pid, dens, field, thr = ent[:4]
@@ -729,6 +780,14 @@ for b in range(8):
             else:
                 occ_all[yy, xx] = True
 
+# --- informe: todo alcanzable desde la capital
+_walk = ~(blocked | (ground == WATER)); _nl, _lab = cv2.connectedComponents(_walk.astype(np.uint8), connectivity=4)
+_sp = _lab[cy0, cx0]; _bad = []
+for t in towns:
+    ty_, tx_ = int(min(N - 1, t['y'] + (1 if t.get('cave') else 4))), int(min(N - 1, t['x']))
+    win = _lab[max(0, ty_ - 6):ty_ + 7, max(0, tx_ - 6):tx_ + 7]
+    if not (win == _sp).any(): _bad.append(t['id'])
+print('sitios inalcanzables desde la capital:', len(_bad), _bad[:12])
 # ------------------------------------------------------------------ biomas por rejilla de 8 casillas (para niebla/luz/clima)
 gs = max(2, N // 64)
 bgrid = []
