@@ -644,10 +644,14 @@ function flatAt(u,v){const k=u+v*(NT+1);let f=FLC[k];if(f!==255)return f/254;
  if(FLATT(tinfo(u-1,v-1))||FLATT(tinfo(u,v-1))||FLATT(tinfo(u-1,v))||FLATT(tinfo(u,v))){FLC[k]=0;return 0}
  let c=0;for(let j=-2;j<2;j++)for(let i=-2;i<2;i++)if(!FLATT(tinfo(u+i,v+j)))c++;const q=Math.max(0,(c-10)/6);FLC[k]=Math.round(q*254);return q}
 const RELIEF=(x,z)=>(vn(x/34,z/34,201)-.5)*6+(vn(x/13,z/13,202)-.5)*2+(vn(x/5.5,z/5.5,203)-.5)*.45;
-function hgt(x,z){const u=Math.floor(x),v=Math.floor(z);if(u<0||v<0||u>=NT||v>=NT)return 0;const fx=x-u,fz=z-v,a=flatAt(u,v),b=flatAt(u+1,v),c=flatAt(u,v+1),d=flatAt(u+1,v+1);let f=(a*(1-fx)+b*fx)*(1-fz)+(c*(1-fx)+d*fx)*fz;if(f<=0)return 0;f=f*f*(3-2*f);return f*RELIEF(x,z)}
+/* relieve grande: mapa de alturas hecho en Blender (tex/height.png) */
+const MN=1024,ELV=34;let MAC=null;
+function macro(x,z){if(!MAC)return 0;const fx=Math.max(0,Math.min(MN-1.001,x/NT*MN-.5)),fz=Math.max(0,Math.min(MN-1.001,z/NT*MN-.5)),i=fx|0,j=fz|0,a=fx-i,b=fz-j,k=j*MN+i;return((MAC[k]*(1-a)+MAC[k+1]*a)*(1-b)+(MAC[k+MN]*(1-a)+MAC[k+MN+1]*a)*b)*ELV}
+function loadMacro(){return new Promise(r=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=MN;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(im,0,0);const d=q.getImageData(0,0,MN,MN).data,A=new Float32Array(MN*MN);for(let i=0;i<A.length;i++)A[i]=(d[i*4]*256+d[i*4+1])/65535;MAC=A}catch(e){console.error('macro',e)}r()};im.onerror=()=>r();im.src='tex/height.png'})}
+function hgt(x,z){const u=Math.floor(x),v=Math.floor(z);if(u<0||v<0||u>=NT||v>=NT)return 0;const M0=macro(x,z);const fx=x-u,fz=z-v,a=flatAt(u,v),b=flatAt(u+1,v),c=flatAt(u,v+1),d=flatAt(u+1,v+1);let f=(a*(1-fx)+b*fx)*(1-fz)+(c*(1-fx)+d*fx)*fz;if(f<=0)return M0;f=f*f*(3-2*f);return M0+f*RELIEF(x,z)}
 
 const GTN=['grass','dirt','sand','snow','savanna','rock','swamp','basalt'],GTX=[];
-function loadGround(){const L=new THREE.TextureLoader();return Promise.all(GTN.map((n,i)=>new Promise(r=>{const t=L.load('tex/'+n+'.jpg',()=>r(),()=>r());t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;GTX[i]=t})))}
+function loadGround(){const L=new THREE.TextureLoader();return Promise.all([loadMacro()].concat(GTN.map((n,i)=>new Promise(r=>{const t=L.load('tex/'+n+'.jpg',()=>r(),()=>r());t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;GTX[i]=t}))))}
 const TEXS=5,UT={value:0};
 const SPF=`
 varying vec2 vWP;uniform float uT;uniform sampler2D tW1,tW2,tM,tG0,tG1,tG2,tG3,tG4,tG5,tG6,tG7;
@@ -790,7 +794,7 @@ function waterMesh(cx,cy){const N=CHN*2,V=N+1,ox=cx*CHN,oy=cy*CHN;
 function getChunk(cx,cy,t){const k=cx+':'+cy;let c=CHM.get(k);if(c){c.t=t;return c}if(bud3<=0)return null;bud3--;
  const cn=document.createElement('canvas');cn.width=cn.height=CHS;const x=cn.getContext('2d'),anim=[],base=[],crisp=[],fr=Math.floor(t*2)%8,mb=new MB(),inst={};SHI=[];
  for(let j=0;j<CHN;j++)for(let i=0;i<CHN;i++){const u=cx*CHN+i,v=cy*CHN+j,tt=tinfo(u,v),g=gnd(tt);base.push([u,v,i,j]);if(ANIM(g))anim.push([u,v,i,j]);if(CRISP(g))crisp.push([u,v,i,j]);
-  if(isW(tt)){const wn=(tt===19||tt===21)?'icecliff':'rockwall';if(LM[wn]){_d.position.set(u+.5,0,v+.5);_d.rotation.set(0,Math.floor(hash(u,v,9)*4)*1.5708,0);const sc_=.98+hash(u,v,10)*.1;_d.scale.set(sc_,.9+hash(u,v,11)*.25,sc_);_d.updateMatrix();(inst[wn]=inst[wn]||[]).push(_d.matrix.clone())}else wallTile(mb,u,v,tt)}else{const o=ob[u+v*NT];if(o&&!placeModel(inst,o,u,v))objAt(mb,o,u,v)}}
+  if(isW(tt)){const wn=(tt===19||tt===21)?'icecliff':'rockwall';if(LM[wn]){_d.position.set(u+.5,hgt(u+.5,v+.5),v+.5);_d.rotation.set(0,Math.floor(hash(u,v,9)*4)*1.5708,0);const sc_=.98+hash(u,v,10)*.1;_d.scale.set(sc_,.9+hash(u,v,11)*.25,sc_);_d.updateMatrix();(inst[wn]=inst[wn]||[]).push(_d.matrix.clone())}else wallTile(mb,u,v,tt)}else{const o=ob[u+v*NT];if(o&&!placeModel(inst,o,u,v))objAt(mb,o,u,v)}}
  const sm=smoothChunk(cx,cy);
  const tx=new THREE.CanvasTexture(cn);tx.colorSpace=THREE.SRGBColorSpace;tx.magFilter=THREE.LinearFilter;tx.minFilter=THREE.LinearFilter;tx.generateMipmaps=false;tx.anisotropy=4;
  let cw=false;for(let j=-2;j<CHN+2&&!cw;j++)for(let i=-2;i<CHN+2;i++)if(gnd(tinfo(cx*CHN+i,cy*CHN+j))<=2){cw=true;break}
