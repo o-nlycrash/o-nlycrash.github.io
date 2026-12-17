@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Reino · prueba de terreno</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#cfd9c8;font-family:system-ui,sans-serif;touch-action:none}
+canvas{display:block}
+#ui{position:fixed;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;z-index:5}
+#ui button{background:#2a2118d9;color:#f3e6c8;border:1px solid #8a6d3b;border-radius:8px;padding:8px 12px;font-size:15px}
+#msg{position:fixed;left:8px;bottom:8px;color:#fff;background:#0008;padding:6px 10px;border-radius:8px;font-size:13px;z-index:5}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head><body>
+<div id="ui"><button id="bA">Aldea</button><button id="bM">Montaña</button><button id="bC">Costa</button><button id="bG">Todo</button></div>
+<div id="msg">Cargando…</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const T=256,SEG=512,HS=48,MODELS='../reino3d/models/lo/',TEX='../reino3d/tex/';
+const $=id=>document.getElementById(id), msg=$('msg');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x5a9a9c);
+const viewH=60;let aspect=innerWidth/innerHeight;
+const cam=new THREE.OrthographicCamera(-viewH*aspect/2,viewH*aspect/2,viewH/2,-viewH/2,-400,900);
+const ctl=new OrbitControls(cam,renderer.domElement);
+ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.maxPolarAngle=1.25;ctl.minPolarAngle=.45;ctl.minZoom=.12;ctl.maxZoom=8;
+function look(x,z,zoom,az=Math.PI/4){const y=hAt(x,z);ctl.target.set(x,y,z);const d=300;cam.position.set(x+Math.sin(az)*d*.8,y+d*.58,z+Math.cos(az)*d*.8);cam.zoom=zoom;cam.updateProjectionMatrix();ctl.update()}
+// luces
+scene.add(new THREE.HemisphereLight(0xfff1d6,0x6f7a58,1.35));
+const sun=new THREE.DirectionalLight(0xffe2b0,2.1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sc=sun.shadow.camera;sc.left=-46;sc.right=46;sc.top=46;sc.bottom=-46;sc.near=1;sc.far=500;sun.shadow.bias=-.0006;sun.shadow.normalBias=.15;
+scene.add(sun,sun.target);
+// datos
+const load=(u,t)=>fetch(u).then(r=>r.arrayBuffer()).then(b=>t==='f'?new Float32Array(b):new Uint8Array(b));
+const [hm,spA,spB,OBJ]=await Promise.all([load('hm.bin','f'),load('spA.bin','u'),load('spB.bin','u'),fetch('objs.json').then(r=>r.json())]);
+const SEA=OBJ.sea,N1=SEG+1;
+function hAt(x,z){const fx=Math.min(Math.max(x/T*SEG,0),SEG-.001),fz=Math.min(Math.max(z/T*SEG,0),SEG-.001),ix=fx|0,iz=fz|0,a=fx-ix,b=fz-iz;
+ const h=hm[iz*N1+ix]*(1-a)*(1-b)+hm[iz*N1+ix+1]*a*(1-b)+hm[(iz+1)*N1+ix]*(1-a)*b+hm[(iz+1)*N1+ix+1]*a*b;return (h-SEA)*HS}
+// terreno
+const geo=new THREE.PlaneGeometry(T,T,SEG,SEG);geo.rotateX(-Math.PI/2);
+const pos=geo.attributes.position,uv=geo.attributes.uv;
+for(let i=0;i<=SEG;i++)for(let j=0;j<=SEG;j++){const k=i*N1+j;pos.setXYZ(k,j/SEG*T,(hm[k]-SEA)*HS,i/SEG*T);uv.setXY(k,j/SEG,i/SEG)}
+geo.computeVertexNormals();
+const tl=new THREE.TextureLoader();
+const tx=n=>{const t=tl.load(TEX+n+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
+const dt=(d)=>{const t=new THREE.DataTexture(d,1024,1024,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.flipY=false;t.needsUpdate=true;return t};
+const U={tA:{value:dt(spA)},tB:{value:dt(spB)},tG:{value:tx('grass')},tD:{value:tx('dirt')},tR:{value:tx('rock')},tS:{value:tx('sand')},tN:{value:tx('snow')}};
+const mat=new THREE.MeshLambertMaterial({color:0xffffff});
+mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vSp;varying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSp=uv;vW=position;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+varying vec2 vSp;varying vec3 vW;uniform sampler2D tA,tB,tG,tD,tR,tS,tN;
+vec3 tri(sampler2D t,vec2 p){return mix(texture2D(t,p*.115).rgb,texture2D(t,p*.037+.37).rgb,.45);}`).replace('#include <map_fragment>',`
+vec4 A=texture2D(tA,vSp),B=texture2D(tB,vSp);vec2 p=vW.xz;
+vec3 col=tri(tG,p);
+float mac=B.a;col*=.82+.36*mac;
+col=mix(col,col*vec3(.55,.66,.5),B.g);
+col=mix(col,tri(tD,p),A.g);
+col=mix(col,tri(tR,p),A.b);
+col=mix(col,tri(tS,p),A.a);
+col=mix(col,tri(tN,p)*1.05+.06,B.r);
+col=mix(col,vec3(.14,.40,.52),smoothstep(.12,.55,B.b)*.95);
+float dep=clamp(-vW.y/5.5,0.,1.);
+col=mix(col,mix(vec3(.30,.62,.62),vec3(.10,.30,.37),dep),step(vW.y,-.05)*smoothstep(.0,.6,-vW.y)+0.0);
+diffuseColor.rgb*=col;`);};
+const terrain=new THREE.Mesh(geo,mat);terrain.receiveShadow=true;scene.add(terrain);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x3b8fa8,transparent:true,opacity:.58,depthWrite:false}));
+water.position.set(T/2,-.12,T/2);scene.add(water);
+const bed=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x527e7a}));bed.position.set(T/2,-8,T/2);scene.add(bed);
+// modelos
+const LDEF={oak:2.3,pine:2.8,snowpine:2.8,boulder:1.1,bush:.85,house:1,houseB:2.6,houseC:2.6,houseD:2.6,houseE1:2.6,houseE2:3.2,houseE3:2.2,houseE4:2.6,houseE5:3.0,fountain:1.5,stall:1.9,tower:3.4},LSINK={oak:.07,pine:.02,snowpine:.02};
+const LM={};const gl=new GLTFLoader();gl.setMeshoptDecoder(MeshoptDecoder);
+await Promise.all(Object.keys(LDEF).map(n=>new Promise(r=>gl.load(MODELS+n+'.glb',g=>{try{g.scene.updateMatrixWorld(true);
+ const bb=new THREE.Box3().setFromObject(g.scene),c=new THREE.Vector3();bb.getCenter(c);const h=bb.max.y-bb.min.y,k=LDEF[n]/h,parts=[];
+ g.scene.traverse(o=>{if(o.isMesh){const ge=o.geometry.clone();ge.applyMatrix4(o.matrixWorld);ge.translate(-c.x,-bb.min.y-(LSINK[n]||0)*h,-c.z);ge.scale(k,k,k);
+  const m=new THREE.MeshLambertMaterial({map:o.material.map,side:THREE.DoubleSide});parts.push({ge,m})}});LM[n]={parts,w:(bb.max.x-bb.min.x)*k,d:(bb.max.z-bb.min.z)*k}}catch(e){console.error(n,e)}r()},undefined,()=>r()))));
+const CELL=32,cells=new Map();
+function place(name,list){const M=LM[name];if(!M)return;const groups=new Map();
+ for(const o of list){const key=((o[0]/CELL)|0)+'_'+((o[1]/CELL)|0);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o)}
+ const d=new THREE.Object3D();
+ for(const arr of groups.values())for(const P of M.parts){const im=new THREE.InstancedMesh(P.ge,P.m,arr.length);
+  arr.forEach((o,i)=>{const y=o[4]!==undefined?o[4]:hAt(o[0],o[1])-.05;d.position.set(o[0],y,o[1]);d.rotation.set(0,o[3],0);d.scale.setScalar(o[2]);d.updateMatrix();im.setMatrixAt(i,d.matrix)});
+  im.castShadow=true;im.receiveShadow=true;im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere();scene.add(im)}}
+for(const k of ['oak','pine','snowpine','boulder','bush'])place(k,(OBJ.objs[k]||[]).filter(o=>hAt(o[0],o[1])>.15).map(o=>[o[0],o[1],o[2]*(k==='oak'||k==='pine'?.9:1),o[3]]));
+// aldea
+const [vx,vz]=OBJ.village,vy=hAt(vx,vz);const V=[];
+const slots=[[-9,-9,'houseB',0],[0,-10,'houseE1',0],[9,-9,'houseC',0],[-11,0,'houseE2',1],[11,0,'houseD',3],[-9,9,'houseE3',2],[0,10,'houseE4',2],[9,9,'houseE5',2],[-1,-1,'fountain',0],[4,2.5,'stall',1],[-5,2.5,'stall',3]];
+const byN={};for(const[sx,sz,n,r]of slots){(byN[n]=byN[n]||[]).push([vx+sx,vz+sz,1,r*Math.PI/2,vy])}
+for(const n in byN)place(n,byN[n]);
+place('tower',[[vx+15,vz-1,1,Math.PI,vy]]);
+// ui
+const spots={A:[vx,vz,2.2],M:[118,34,.7],C:[vx+14,vz+24,1.5],G:[T/2,T/2+20,.2]};
+for(const k in spots)$('b'+k).onclick=()=>look(...spots[k]);
+const q=new URLSearchParams(location.search);
+const s0=q.get('p')?spots[q.get('p')]:spots.A;look(s0[0],s0[1],q.get('z')?+q.get('z'):s0[2],q.get('az')?+q.get('az'):Math.PI/4);
+addEventListener('resize',()=>{aspect=innerWidth/innerHeight;cam.left=-viewH*aspect/2;cam.right=viewH*aspect/2;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+msg.textContent='Arrastra para girar · rueda/pellizco para zoom';setTimeout(()=>msg.remove(),6000);
+function frame(){ctl.update();sun.position.copy(ctl.target).add(new THREE.Vector3(60,110,40));sun.target.position.copy(ctl.target);renderer.render(scene,cam);requestAnimationFrame(frame)}
+window.__ready=true;
+if(q.get('still')){renderer.render(scene,cam)}else frame();
+window.__r=()=>{ctl.update();sun.position.copy(ctl.target).add(new THREE.Vector3(60,110,40));sun.target.position.copy(ctl.target);renderer.render(scene,cam)};
+window.__look=look;window.__hAt=hAt;
+</script></body></html>
