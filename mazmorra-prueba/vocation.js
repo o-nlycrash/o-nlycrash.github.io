@@ -38,6 +38,7 @@ function prepare(root){
   return mats;
 }
 const ZN=['head','torso','legs','feet'];
+const ATK_D=.75,_a=new T.Quaternion(),_b=new T.Quaternion(),_c=new T.Quaternion(),_v=new T.Vector3(),AX_Z=new T.Vector3(0,0,1),AX_Y=new T.Vector3(0,1,0);
 class V{
   constructor(gltf){this.root=gltf.scene;this.mats=prepare(this.root);this.mixer=new T.AnimationMixer(this.root);this.actions={};this.stride={};
     for(const a of gltf.animations){
@@ -49,7 +50,23 @@ class V{
     this.cur=null}
   setZones(o){for(const m of this.mats){const U=m.userData.U;ZN.forEach((k,i)=>{const c=o[k];if(c){U.uC.value[i].set(c);U.uOn.value.setComponent(i,1)}else U.uOn.value.setComponent(i,0)})}}
   play(name,fade=.2,loop=true){const a=this.actions[name];if(!a||this.cur===a)return;a.reset();a.setLoop(loop?T.LoopRepeat:T.LoopOnce,Infinity);a.clampWhenFinished=!loop;if(this.cur)this.cur.crossFadeTo(a,fade,false);a.play();this.cur=a}
-  update(dt){this.mixer.update(dt)}
+  /* Tajo procedural: el clip chop del rig es un hachazo hacia abajo; aquí el brazo derecho sube y baja hacia el FRENTE (+x del modelo) */
+  startAtk(){this.atkT=0;this.atkOn=true;this.AD=ATK_D}
+  _bones(){if(this.B)return this.B;const g=n=>this.root.getObjectByName(n);this.B={s1:g('Spine01'),s2:g('Spine02'),ua:g('R_Upperarm'),fa:g('R_Forearm'),lua:g('L_Upperarm'),hd:g('Head')};return this.B}
+  _rot(b,ax,ang){if(!b||!b.parent)return;this.root.updateWorldMatrix(true,false);b.parent.updateWorldMatrix(true,false);
+    this.root.getWorldQuaternion(_a);_v.copy(ax).applyQuaternion(_a);b.parent.getWorldQuaternion(_b);_v.applyQuaternion(_b.invert());_c.setFromAxisAngle(_v,ang);b.quaternion.premultiply(_c);b.updateMatrixWorld(true)}
+  _slash(t){const B=this._bones(),D=ATK_D,u=t/D,r=Math.PI/180;
+    const ph=(a,b)=>Math.min(1,Math.max(0,(u-a)/(b-a))),ez=x=>x*x*(3-2*x),eo=x=>1-Math.pow(1-x,3);
+    // 0-.30 preparación (brazo arriba, torso atrás) · .30-.48 golpe rápido al frente · .48-.62 sostén · .62-1 vuelta
+    const up=ez(ph(0,.3)),hit=eo(ph(.3,.48)),back=ez(ph(.62,1)),w=(up-hit)*(1-back),f=hit*(1-back);
+    const arm=(150*up-(150-85)*hit)*(1-back);                 // 0 (reposo) -> 150° arriba -> 85° al frente
+    const lean=(11*w-14*f),twist=(-26*w+24*f);
+    this._rot(B.s1,AX_Y,twist*.5*r);this._rot(B.s2,AX_Y,twist*.5*r);
+    this._rot(B.s1,AX_Z,lean*.5*r);this._rot(B.s2,AX_Z,lean*.5*r);
+    this._rot(B.ua,AX_Z,arm*r);this._rot(B.fa,AX_Z,-(40*w+10*f)*r);
+    this._rot(B.lua,AX_Z,(-18*w+10*f)*r);
+    if(B.hd)this._rot(B.hd,AX_Z,-(6*w)*r)}
+  update(dt){this.mixer.update(dt);if(this.atkOn){this.atkT+=dt;if(this.atkT>=ATK_D){this.atkOn=false;this.atkT=0}else this._slash(this.atkT)}}
 }
 window.Vocation={async load(buf){const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);const g=await new Promise((ok,no)=>GL.parse(buf,'',ok,no));return new V(g)}};
 })();
