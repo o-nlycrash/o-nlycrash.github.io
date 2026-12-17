@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Reino — mapa suave</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #3f8fb0; font-family: system-ui, sans-serif; }
+  canvas { display: block; touch-action: none; }
+  #ui { position: fixed; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+  #ui button { font: 700 16px system-ui; min-width: 46px; height: 46px; border-radius: 12px; border: 1px solid #fff5; background: #3a2a1ecc; color: #fff; padding: 0 10px; touch-action: manipulation; }
+  #ui button.on { background: #b57a1fcc; }
+  #bio { position: fixed; right: 62px; top: 8px; display: none; flex-direction: column; gap: 4px; z-index: 3; max-height: 92vh; overflow: auto; }
+  #bio.o { display: flex; }
+  #bio button { font: 600 13px system-ui; height: 36px; border-radius: 10px; border: 1px solid #fff5; background: #3a2a1ee8; color: #fff; padding: 0 12px; text-align: left; }
+  #info { position: fixed; left: 8px; bottom: 8px; color: #fff; font: 600 12px system-ui; background: #0008; padding: 5px 9px; border-radius: 8px; z-index: 3; pointer-events: none; }
+  #load { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; background: #2c5f78; color: #fff; font: 600 16px system-ui; }
+  #vg { position: fixed; inset: 0; pointer-events: none; z-index: 2; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 62%, rgba(40,15,5,.2) 100%); }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="vg"></div>
+<div id="ui">
+  <button id="bz+">+</button><button id="bz-">−</button>
+  <button id="bfar" title="Vista lejana">🌍</button>
+  <button id="bfol" title="Seguir al personaje">🎯</button>
+  <button id="brun" title="Correr">🏃</button>
+  <button id="bcity" title="Ir a un bioma">🧭</button>
+</div>
+<div id="bio"></div>
+<div id="info">Cargando…</div>
+<div id="load">Generando el mapa…</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
+
+const LOCAL = location.hostname === 'localhost';
+const NT = 2304;                                   // 2304 x 2304 casillas (como el mapa original)
+const PH = 1.4;                                    // altura del personaje en casillas
+
+/* ================================================================== *
+ *  1. GENERADOR DEL MUNDO (desde cero)
+ * ================================================================== */
+const H32 = (x, y, s) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+const vn = (x, y, s) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const a = H32(xi, yi, s), b = H32(xi + 1, yi, s), c = H32(xi, yi + 1, s), d = H32(xi + 1, yi + 1, s); return (a + (b - a) * u) + ((c + (d - c) * u) - (a + (b - a) * u)) * v; };
+const fbm = (x, y, s) => (vn(x, y, s) * .5 + vn(x * 2, y * 2, s + 1) * .25 + vn(x * 4, y * 4, s + 2) * .125 + vn(x * 8, y * 8, s + 3) * .0625) / .9375;
+const sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+
+// ids de bioma
+const B = { DEEP: 0, SHALLOW: 1, BEACH: 2, PLAINS: 3, FOREST: 4, AUTUMN: 5, JUNGLE: 6, SAVANNA: 7, DESERT: 8, TAIGA: 9, TUNDRA: 10, SWAMP: 11, MOUNTAIN: 12, VOLCANIC: 13, CHERRY: 14, LAVA: 15 };
+const BNAME = { 3: 'Llanura', 4: 'Bosque', 5: 'Bosque de otoño', 14: 'Cerezos', 6: 'Jungla', 7: 'Sabana', 8: 'Desierto', 9: 'Taiga', 10: 'Tundra nevada', 11: 'Pantano', 2: 'Playa', 12: 'Montañas', 13: 'Tierras volcánicas' };
+const VX = Math.floor(NT * .71), VZ = Math.floor(NT * .73);
+
+const BIO = new Uint8Array(NT * NT).fill(255), HGT = new Int8Array(NT * NT);
+const landH = e => e < .04 ? 0 : e < .4 ? (e - .04) * 7 : 2.5 + (e - .4) * 14;
+function elev(u, v) {
+  const nx = (u - NT / 2) / (NT / 2), nz = (v - NT / 2) / (NT / 2);
+  const wx = (fbm(u / 520, v / 520, 11) - .5) * .4, wz = (fbm(u / 520, v / 520, 15) - .5) * .4, r = Math.pow(Math.pow(Math.abs(nx + wx), 4) + Math.pow(Math.abs(nz + wz), 4), .25);
+  let e = .56 - r * .58 + (fbm(u / 350, v / 350, 12) - .5) * .6 + (fbm(u / 70, v / 70, 13) - .5) * .16;
+  const dv = Math.hypot(u - VX, v - VZ); if (dv < 230) e += .62 * Math.pow(1 - dv / 230, 1.25);
+  if (e > .08) { const rg = 1 - Math.abs(fbm(u / 260, v / 260, 14) * 2 - 1); e += .22 * rg * rg * rg * sm(.08, .28, e); }
+  return e;
+}
+function gen(u, v) {
+  const e = elev(u, v); let b, h;
+  if (e <= 0) { if (e > -.07) { b = B.SHALLOW; h = -.5; } else { b = B.DEEP; h = -1.5; } return [b, h]; }
+  const dv = Math.hypot(u - VX, v - VZ);
+  if (dv < 17) return [B.LAVA, Math.floor(landH(elev(VX + 17, VZ)) * 2) / 2 - 1];
+  h = Math.floor(landH(e) * 2) / 2;
+  if (e > .05 && e < .3 && dv > 230 && Math.abs(fbm(u / 320, v / 320, 31) - .5) < .0075) return [B.SHALLOW, -.5];
+  if (e < .036) return [B.BEACH, 0];
+  if (dv < 200) return [B.VOLCANIC, h];
+  if (e > .45) return [B.MOUNTAIN, h];
+  let T = .02 + .92 * (v / NT) + (fbm(u / 700, v / 700, 41) - .5) * .4 - Math.max(0, e - .2) * .5;
+  const M = fbm(u / 450, v / 450, 51), AU = fbm(u / 300, v / 300, 61);
+  if (T < .3) b = M > .45 ? B.TAIGA : B.TUNDRA;
+  else if (T < .62) { if (M < .38) b = B.PLAINS; else if (M < .56) b = AU > .6 ? B.AUTUMN : B.FOREST; else if (M < .66) b = AU > .5 ? B.AUTUMN : B.FOREST; else b = e < .14 && AU < .55 ? B.SWAMP : (AU > .5 ? B.CHERRY : B.FOREST); }
+  else b = M < .32 ? B.DESERT : M < .52 ? B.SAVANNA : B.JUNGLE;
+  if (b === B.DESERT && fbm(u / 80, v / 80, 71) > .62) h += 1.5;           // mesetas
+  if (b === B.SWAMP) h = Math.min(h, .5);
+  // relieve fino: colinas, dunas, rocas, estanques
+  const rl = fbm(u / 28, v / 28, 81) - .5;
+  if (b === B.DESERT) h += Math.floor((Math.sin((u + v) / 11 + fbm(u / 40, v / 40, 82) * 6) * .5 + .5) * 3) / 2;
+  else if (b === B.PLAINS || b === B.FOREST || b === B.AUTUMN || b === B.CHERRY || b === B.SAVANNA || b === B.JUNGLE) h = Math.floor((h + rl * 3.2 + 1) * 2) / 2 - .5;
+  else if (b === B.TAIGA || b === B.TUNDRA) h = Math.floor((h + rl * 2.4 + .6) * 2) / 2 - .3;
+  if (b === B.MOUNTAIN) h = Math.max(1, h + Math.floor((fbm(u / 30, v / 30, 83) - .5) * 8) / 2);
+  if (b === B.VOLCANIC) h += Math.floor((fbm(u / 24, v / 24, 84) - .5) * 4) / 2;
+  if (h < .5 && e > .06 && e < .3 && rl < -.2 && (b === B.PLAINS || b === B.FOREST || b === B.CHERRY || b === B.TAIGA || b === B.JUNGLE || b === B.AUTUMN)) return [B.SHALLOW, -.5];
+  if (b !== B.BEACH && b !== B.SWAMP && h < .5) h = .5;
+  return [b, h];
+}
+function tile(u, v) {
+  if (u < 0 || v < 0 || u >= NT || v >= NT) return -1;
+  const k = v * NT + u; if (BIO[k] === 255) { const [b, h] = gen(u, v); BIO[k] = b; HGT[k] = h * 2; } return k;
+}
+const bioAt = (u, v) => { const k = tile(u, v); return k < 0 ? B.DEEP : BIO[k]; };
+const hAt = (u, v) => { const k = tile(u, v); return k < 0 ? -1.5 : HGT[k] / 2; };
+
+/* paleta calida por bioma */
+const PAL = { 0: '#2f6f93', 1: '#4ba7c2', 2: '#f0d99e', 3: '#a2bd52', 4: '#86a846', 5: '#cc8c3c', 6: '#5f9d3c', 7: '#dcb95f', 8: '#e8c47e', 9: '#6f945c',
+  10: '#f6f1e8', 11: '#6f8450', 12: '#ad9a85', 13: '#5f4944', 14: '#b3c761', 15: '#ff7a2a' };
+const PALC = {}; for (const k in PAL) PALC[k] = new THREE.Color(PAL[k]);
+const DIRT = new THREE.Color('#b08a54'), STEEP = new THREE.Color('#9a8978'), SNOWC = new THREE.Color('#f6f1e8'), ROCKHI = new THREE.Color('#bfae9b'), _t = new THREE.Color();
+function colors(b, h, u, v) {
+  _t.copy(PALC[b]);
+  if (b === B.MOUNTAIN) { if (h >= 6.5) _t.copy(SNOWC); else if (h >= 5) _t.copy(ROCKHI).lerp(SNOWC, (h - 5) / 1.5); else if (h < 3) _t.copy(PALC[B.PLAINS]).lerp(PALC[12], h / 3); }
+  if (b === B.VOLCANIC && h > 5) _t.set('#4a3835');
+  if (b >= 3 && b <= 7 || b === B.CHERRY || b === B.TAIGA) { const pn = vn(u / 13, v / 13, 88); if (pn > .66) _t.lerp(DIRT, Math.min(.75, (pn - .66) * 5)); else if (pn < .3) _t.multiplyScalar(.9 + pn / 3); }
+  if (b === B.DESERT) { const pn = vn(u / 10, v / 10, 89); if (pn > .62) _t.lerp(DIRT, .35); }
+  if (b === B.SAVANNA && vn(u / 16, v / 16, 90) > .66) _t.lerp(DIRT, .4);
+  _t.multiplyScalar(0.96 + 0.08 * H32(u, v, 5) + 0.06 * (vn(u / 9, v / 9, 77) - .5));
+}
+
+/* ================================================================== *
+ *  2. TERRENO SUAVE: alturas suavizadas + color mezclado entre casillas
+ * ================================================================== */
+const SHT = new Float32Array(NT * NT).fill(NaN);
+const cl = i => i < 0 ? 0 : i >= NT ? NT - 1 : i;
+const s1 = (i, j) => { let s = 0; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) s += hAt(cl(i + p), cl(j + q)); return s / 9; };
+function sH(i, j) {
+  i = cl(i); j = cl(j); const k = j * NT + i; let h = SHT[k];
+  if (h !== h) { let s = 0; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) s += s1(i + p, j + q); h = s / 9; SHT[k] = h; }
+  return h;
+}
+function bilH(x, z) {
+  const fx = x - .5, fz = z - .5, i = Math.floor(fx), j = Math.floor(fz), tx = fx - i, tz = fz - j;
+  return (sH(i, j) * (1 - tx) + sH(i + 1, j) * tx) * (1 - tz) + (sH(i, j + 1) * (1 - tx) + sH(i + 1, j + 1) * tx) * tz;
+}
+const ssm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+function fineColor(x, z, out) {
+  const fx = x - .5, fz = z - .5, i = Math.floor(fx), j = Math.floor(fz), sx = ssm(.2, .8, fx - i), sz = ssm(.2, .8, fz - j);
+  let r = 0, g = 0, b = 0;
+  for (let q = 0; q < 2; q++) for (let p = 0; p < 2; p++) {
+    const w = (p ? sx : 1 - sx) * (q ? sz : 1 - sz); if (w < 1e-4) continue;
+    const a = cl(i + p), c = cl(j + q), kk = tile(a, c); colors(BIO[kk], HGT[kk] / 2, a, c); r += _t.r * w; g += _t.g * w; b += _t.b * w;
+  }
+  const m = 0.95 + 0.1 * vn(x * 1.4, z * 1.4, 310);
+  out[0] = r * m; out[1] = g * m; out[2] = b * m;
+}
+
+/* ================================================================== *
+ *  3. MALLA POR CHUNK (33x33 vertices; cada celda = k casillas, k puede ser 0.25)
+ * ================================================================== */
+const N = 32, V1 = N + 1;
+const IDXA = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * V1 + i; IDXA.push(a, a + V1, a + 1, a + 1, a + V1, a + V1 + 1); }
+const IDX = new THREE.BufferAttribute(new Uint16Array(IDXA), 1);
+const LVLMAT = {}; const matFor = k => LVLMAT[k] || (LVLMAT[k] = new THREE.MeshLambertMaterial({ vertexColors: true }));
+function buildChunk(k, cx, cz) {
+  const pos = new Float32Array(V1 * V1 * 3), nor = new Float32Array(V1 * V1 * 3), col = new Float32Array(V1 * V1 * 3), x0 = cx * N * k, z0 = cz * N * k, tc = [0, 0, 0], e = Math.max(k * .75, .5), c5 = [0, 0, 0];
+  for (let vj = 0; vj <= N; vj++) for (let vi = 0; vi <= N; vi++) {
+    const o = (vj * V1 + vi) * 3, x = Math.min(NT, x0 + vi * k), z = Math.min(NT, z0 + vj * k);
+    pos[o] = x; pos[o + 1] = bilH(x, z); pos[o + 2] = z;
+    const nx = bilH(x - e, z) - bilH(x + e, z), nz = bilH(x, z - e) - bilH(x, z + e), ny = 2 * e, l = Math.hypot(nx, ny, nz);
+    nor[o] = nx / l; nor[o + 1] = ny / l; nor[o + 2] = nz / l;
+    if (k < 2) { fineColor(x, z, tc); const st = ssm(.2, .5, 1 - ny / l) * (pos[o + 1] > .3 ? .75 : 0), sn = pos[o + 1] > 6.3 ? 1 : 0; tc[0] += (STEEP.r - tc[0]) * st * (1 - sn); tc[1] += (STEEP.g - tc[1]) * st * (1 - sn); tc[2] += (STEEP.b - tc[2]) * st * (1 - sn); col[o] = tc[0]; col[o + 1] = tc[1]; col[o + 2] = tc[2]; }
+    else { c5[0] = c5[1] = c5[2] = 0; const d = k * .35; for (const [dx, dz] of [[0, 0], [d, d], [-d, d], [d, -d], [-d, -d]]) { fineColor(x + dx, z + dz, tc); c5[0] += tc[0]; c5[1] += tc[1]; c5[2] += tc[2]; } col[o] = c5[0] / 5; col[o + 1] = c5[1] / 5; col[o + 2] = c5[2] / 5; }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(IDX);
+  const m = new THREE.Mesh(g, matFor(k)); m.frustumCulled = false; m.receiveShadow = true; m.userData = { k, cx, cz };
+  if (k <= 1) m.add(makeObjects(x0, z0, N * k, shadowOn));
+  return m;
+}
+
+/* ================================================================== *
+ *  4. NATURALEZA SUAVE (formas redondeadas, estilo figura de vinilo)
+ * ================================================================== */
+const GEO = {};
+function part(g, col, x, y, z, sx, sy, sz, rx, ry, rz) {
+  g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv');
+  g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)), new THREE.Vector3(sx || 1, sy || 1, sz || 1)));
+  const c = new THREE.Color(col), n = g.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
+}
+const SPH = () => new THREE.SphereGeometry(1, 14, 10), CYL = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 8), CON = (r, h) => new THREE.ConeGeometry(r, h, 12);
+const mk = (arr, S) => { const g = BufferGeometryUtils.mergeGeometries(arr); g.scale(S || 10, S || 10, S || 10); return g; };
+const treeR = (c1, c2, c3, c4, trunk) => mk([part(CYL(.022, .038, .2), trunk, 0, .1, 0), part(SPH(), c1, 0, .31, 0, .17, .15, .17), part(SPH(), c2, .09, .27, .04, .115, .105, .115), part(SPH(), c3, -.085, .28, -.05, .12, .11, .12), part(SPH(), c4, .01, .41, 0, .105, .095, .105)]);
+GEO.oak = treeR('#62ac3e', '#72bd4a', '#58a238', '#80c955', '#8a5a30');
+GEO.autumn = treeR('#d9822b', '#e8a23c', '#c8702a', '#f0b44a', '#7a4a2a');
+GEO.cherry = treeR('#f0a8b8', '#f8c8d3', '#e892a6', '#fbd6df', '#7d5238');
+GEO.pine = mk([part(CYL(.016, .024, .1), '#7a5330', 0, .05, 0), part(CON(.17, .24), '#35844c', 0, .2, 0), part(CON(.135, .22), '#3f9356', 0, .33, 0), part(CON(.095, .2), '#4aa361', 0, .45, 0)]);
+GEO.snowpine = mk([part(CYL(.016, .024, .1), '#6b4a30', 0, .05, 0), part(CON(.17, .24), '#32785a', 0, .2, 0), part(CON(.15, .15), '#f6f1e8', 0, .235, 0), part(CON(.135, .22), '#37845f', 0, .33, 0),
+  part(CON(.118, .14), '#f6f1e8', 0, .365, 0), part(CON(.095, .2), '#3c9066', 0, .45, 0), part(CON(.08, .12), '#ffffff', 0, .475, 0)]);
+GEO.jungle = mk([part(CYL(.03, .048, .52), '#6f4a2c', 0, .26, 0), part(SPH(), '#3f8f3a', 0, .56, 0, .22, .08, .22), part(SPH(), '#52a443', .02, .62, 0, .14, .07, .14), part(SPH(), '#4a9a3e', .15, .5, .08, .1, .06, .1), part(CYL(.015, .022, .22), '#7a5230', -.12, .11, .09)]);
+{ const p = [];
+  for (let i = 0; i < 5; i++) p.push(part(CYL(.016 - i * .0014, .02 - i * .0014, .1), '#b9854e', i * i * .007, .05 + i * .09, 0, 1, 1, 1, 0, 0, -i * .035));
+  for (let i = 0; i < 7; i++) { const a = i * Math.PI * 2 / 7; p.push(part(SPH(), i % 2 ? '#52b83c' : '#63c845', 0.05 + Math.cos(a) * .1, .48, Math.sin(a) * .1, .13, .018, .045, 0, -a, Math.PI * .08)); }
+  p.push(part(SPH(), '#4a3828', .048, .45, .02, .018, .018, .018), part(SPH(), '#4a3828', .055, .45, -.02, .018, .018, .018)); GEO.palm = mk(p); }
+GEO.acacia = mk([part(CYL(.014, .026, .26), '#7a5a38', 0, .13, 0, 1, 1, 1, 0, 0, .08), part(SPH(), '#b4b94e', .02, .285, 0, .23, .05, .21), part(SPH(), '#c6cc5e', .02, .315, 0, .14, .04, .13)]);
+GEO.cactus = mk([part(new THREE.CapsuleGeometry(.04, .2, 4, 10), '#5ea64f', 0, .15, 0), part(new THREE.CapsuleGeometry(.022, .05, 4, 8), '#54994a', .065, .13, 0, 1, 1, 1, 0, 0, Math.PI / 2), part(new THREE.CapsuleGeometry(.022, .07, 4, 8), '#54994a', .105, .18, 0)]);
+GEO.dead = mk([part(CYL(.012, .03, .3), '#5a4a40', 0, .15, 0), part(CYL(.007, .014, .14), '#5a4a40', .05, .26, 0, 1, 1, 1, 0, 0, -.9), part(CYL(.006, .012, .12), '#5a4a40', -.045, .2, .01, 1, 1, 1, 0, 0, .95), part(CYL(.005, .009, .08), '#5a4a40', .085, .31, 0, 1, 1, 1, 0, 0, -.3)]);
+const bushR = (a, b, c) => mk([part(SPH(), a, 0, .05, 0, .075, .06, .075), part(SPH(), b, .065, .04, .02, .052, .045, .052), part(SPH(), c, -.055, .04, -.03, .058, .05, .058)]);
+GEO.bush = bushR('#47a03c', '#55b048', '#3b8f36'); GEO.bushAu = bushR('#d17a2a', '#e49a3a', '#bf6a28'); GEO.bushDry = bushR('#bda04c', '#cfb35c', '#a98f40');
+const flower = c => mk([part(CYL(.004, .004, .06), '#5f9a3a', 0, .03, 0), part(SPH(), c, 0, .07, 0, .022, .014, .022), part(SPH(), '#f6c845', 0, .078, 0, .01, .008, .01)]);
+GEO.flowerA = flower('#ff6f91'); GEO.flowerB = flower('#fff3a8'); GEO.flowerC = flower('#a98cff'); GEO.flowerD = flower('#ffffff');
+GEO.mush = mk([part(CYL(.012, .016, .05), '#f1e6d0', 0, .025, 0), part(SPH(), '#d8453a', 0, .055, 0, .042, .026, .042), part(SPH(), '#ffffff', .015, .074, .01, .009, .006, .009)]);
+GEO.reed = mk([part(CYL(.004, .005, .15), '#7f9a4a', 0, .075, 0), part(CYL(.004, .005, .11), '#6f8a3e', .03, .055, .01, 1, 1, 1, 0, 0, .1), part(CYL(.004, .005, .18), '#8aa456', -.025, .09, -.01, 1, 1, 1, 0, 0, -.1), part(SPH(), '#6a4a2a', 0, .16, 0, .008, .02, .008)]);
+const rockR = (a, b) => mk([part(SPH(), a, 0, .03, 0, .075, .055, .065), part(SPH(), b, .05, .02, .02, .045, .035, .04), part(SPH(), b, -.03, .02, -.04, .035, .03, .035)]);
+GEO.rock = rockR('#9d8d7c', '#ae9f8d'); GEO.rockD = rockR('#4f4240', '#625250'); GEO.rockI = rockR('#b7dff0', '#d2eef9');
+GEO.mound = mk([part(SPH(), '#f6f1e8', 0, 0, 0, .12, .045, .09), part(SPH(), '#e8eff6', .08, -.005, .03, .07, .03, .06)]);
+GEO.ember = mk([part(CON(.03, .13), '#e8683a', 0, .065, 0), part(CON(.02, .08), '#f58a4a', .03, .04, .015)]);
+GEO.crystal = mk([part(CON(.03, .22), '#9ad7e6', 0, .11, 0), part(CON(.02, .14), '#bfe8f2', .05, .07, .02)]);
+GEO.tuft = mk([0, 1, 2, 3, 4].map(i => part(CON(.012, .075 + (i % 2) * .03), '#86d25c', Math.cos(i * 1.26) * .018, .04, Math.sin(i * 1.26) * .018, 1, 1, 1, Math.sin(i * 1.26) * .35, 0, -Math.cos(i * 1.26) * .35)));
+GEO.stump = mk([part(CYL(.035, .045, .07), '#7a5230', 0, .035, 0), part(CYL(.033, .033, .008), '#c79a62', 0, .072, 0)]);
+GEO.log = mk([part(CYL(.025, .025, .22), '#7a5230', 0, .028, 0, 1, 1, 1, 0, 0, Math.PI / 2), part(CYL(.024, .024, .004), '#c79a62', .11, .028, 0, 1, 1, 1, 0, 0, Math.PI / 2), part(SPH(), '#5f9d3c', -.02, .055, 0, .03, .012, .03)]);
+GEO.boulder = mk([part(SPH(), '#968675', 0, .08, 0, .17, .11, .15), part(SPH(), '#a89886', .12, .05, .06, .09, .07, .08), part(SPH(), '#a89886', -.09, .045, -.08, .08, .06, .07)]);
+GEO.boulderD = mk([part(SPH(), '#4a3c39', 0, .08, 0, .17, .11, .15), part(SPH(), '#5c4a46', .12, .05, .06, .09, .07, .08), part(SPH(), '#5c4a46', -.09, .045, -.08, .08, .06, .07)]);
+GEO.fern = mk([0, 1, 2, 3, 4, 5].map(i => part(SPH(), '#4f9a3e', Math.cos(i * 1.047) * .05, .03, Math.sin(i * 1.047) * .05, .06, .012, .022, 0, -i * 1.047, .35)));
+GEO.pebbles = mk([part(SPH(), '#b9a98f', 0, .008, 0, .03, .014, .025), part(SPH(), '#a89880', .05, .006, .02, .02, .01, .018), part(SPH(), '#c8b99f', -.03, .006, -.04, .022, .01, .02)]);
+GEO.tuftDry = GEO.tuft.clone();
+{ const c = GEO.tuftDry.attributes.color; for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * 1.5, c.getY(i) * 1.15, c.getZ(i) * .6); }
+const OBJ_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0 });
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _sc = new THREE.Vector3(), _e = new THREE.Euler(), _ic = new THREE.Color();
+const TREES = new Set(['oak', 'autumn', 'cherry', 'pine', 'snowpine', 'jungle', 'palm', 'acacia', 'cactus', 'dead']);
+
+function spawnTile(u, v, b, h, add) {
+  const R = s => H32(u, v, s), grid = (u % 5 === 2 && v % 5 === 2), f = fbm(u / 60, v / 60, 21), flw = () => R(9) < .25 ? 'flowerA' : R(9) < .5 ? 'flowerB' : R(9) < .75 ? 'flowerC' : 'flowerD';
+  switch (b) {
+    case B.PLAINS: if (grid && R(1) < (f > .58 ? .5 : .06)) add('oak', 1); if (R(2) < .05) add('bush', 2); if (R(3) < .09) add(flw(), 3); if (R(4) < .006) add('rock', 4); if (R(6) < .35) add('tuft', 6); if (R(7) < .005) add('stump', 7); if (R(8) < .004) add('log', 8); break;
+    case B.FOREST: if (grid && R(1) < .85) add(R(2) < .2 ? 'pine' : 'oak', 1); if (R(3) < .08) add('bush', 2); if (R(4) < .012) add('mush', 3); if (R(7) < .02) add('stump', 7); if (R(8) < .02) add('log', 8); if (R(10) < .1) add('fern', 10); if (R(6) < .3) add('tuft', 6); break;
+    case B.AUTUMN: if (grid && R(1) < .8) add('autumn', 1); if (R(3) < .07) add('bushAu', 2); if (R(4) < .01) add('mush', 3); if (R(6) < .2) add('tuftDry', 6); break;
+    case B.CHERRY: if (grid && R(1) < .7) add('cherry', 1); if (R(3) < .14) add(R(9) < .5 ? 'flowerA' : 'flowerD', 3); if (R(4) < .04) add('bush', 4); if (R(6) < .3) add('tuft', 6); break;
+    case B.JUNGLE: if (R(10) < .2) add('fern', 10); if (grid && R(1) < .35) add('jungle', 1); if (R(3) < .15) add('bush', 2); if (R(4) < .02) add('mush', 3); if (R(6) < .3) add('tuft', 6); break;
+    case B.SAVANNA: if (grid && R(1) < .1) add('acacia', 1); if (R(2) < .04) add('bushDry', 2); if (R(3) < .012) add('rock', 3); if (R(6) < .35) add('tuftDry', 6); break;
+    case B.DESERT: if (R(9) < .05) add('pebbles', 9); if (grid && R(1) < .07) add('cactus', 1); if (R(2) < .015) add('cactus', 2); if (R(3) < .02) add('rock', 3); if (R(4) < .02) add('bushDry', 4); if (R(6) < .06) add('tuftDry', 6); break;
+    case B.TAIGA: if (R(7) < .01) add('stump', 7); if (R(8) < .012) add('log', 8); if (R(10) < .06) add('fern', 10); if (grid && R(1) < .8) add('pine', 1); if (R(2) < .03) add('bush', 2); if (R(3) < .012) add('rock', 3); if (R(6) < .15) add('tuft', 6); break;
+    case B.TUNDRA: if (grid && R(1) < (f > .52 ? .5 : .1)) add('snowpine', 1); if (R(2) < .06) add('mound', 2); if (R(3) < .012) add('rockI', 3); break;
+    case B.SWAMP: if (grid && R(1) < .16) add('dead', 1); if (R(2) < .07) add('mush', 2); if (R(3) < .16) add('reed', 3); if (R(4) < .06) add('bush', 4); if (R(6) < .2) add('tuft', 6); break;
+    case B.BEACH: if (R(9) < .06) add('pebbles', 9); if (grid && R(1) < .07) add('palm', 1); if (R(2) < .012) add('rock', 2); if (R(6) < .04) add('tuftDry', 6); break;
+    case B.MOUNTAIN: if (R(9) < .025 ) add('boulder', 9); if (R(1) < .1) add('rock', 1); if (grid && h < 6 && R(2) < .12) add('snowpine', 2); if (R(3) < .006) add('crystal', 3); break;
+    case B.VOLCANIC: if (R(9) < .03) add('boulderD', 9); if (R(1) < .16) add('rockD', 1); if (grid && R(2) < .05) add('dead', 2); if (R(3) < .025) add('ember', 3); break;
+  }
+}
+const SMALL = new Set(['boulderD', 'stump', 'log', 'fern', 'pebbles', 'flowerA', 'flowerB', 'flowerC', 'flowerD', 'reed', 'mush', 'bush', 'bushAu', 'bushDry', 'rock', 'rockD', 'rockI', 'mound', 'tuft', 'tuftDry', 'ember', 'crystal']);
+function makeObjects(x0, z0, size, shadows) {
+  const L = {}, x1 = Math.min(NT, x0 + size), z1 = Math.min(NT, z0 + size);
+  for (let v = Math.floor(z0); v < z1; v++) for (let u = Math.floor(x0); u < x1; u++) {
+    const k = tile(u, v), b = BIO[k]; if (b <= 1 || b === B.LAVA) continue; const h = HGT[k] / 2;
+    spawnTile(u, v, b, h, (type, sd) => {
+      if (!TREES.has(type) && type !== 'tuft' && type !== 'tuftDry' && H32(u, v, sd * 13 + 5) > .4) return;
+      const j = SMALL.has(type) ? .8 : 0; (L[type] || (L[type] = [])).push([u + .5 + (H32(u, v, sd * 7 + 1) - .5) * j, v + .5 + (H32(u, v, sd * 7 + 2) - .5) * j, H32(u, v, sd * 7 + 3), H32(u, v, sd * 7 + 4)]);
+    });
+  }
+  const grp = new THREE.Group();
+  for (const type in L) {
+    const A = L[type], im = new THREE.InstancedMesh(GEO[type], OBJ_MAT, A.length);
+    for (let i = 0; i < A.length; i++) {
+      const [x, z, r, r2] = A[i], s = .88 + .3 * r2; _p.set(x, bilH(x, z) - .02, z); _e.set(0, r * 6.283, 0); _q.setFromEuler(_e); _sc.set(s, s * (.9 + .25 * r), s); _m.compose(_p, _q, _sc); im.setMatrixAt(i, _m);
+      const sh = .92 + .16 * r2; _ic.setRGB(sh, sh * (.97 + .06 * r), sh); im.setColorAt(i, _ic);
+    }
+    im.frustumCulled = false; im.castShadow = shadows; im.instanceMatrix.needsUpdate = true; grp.add(im);
+  }
+  return grp;
+}
+
+/* ================================================================== *
+ *  4. ESCENA, LUCES, CAMARA ISOMETRICA
+ * ================================================================== */
+const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#3f8fb0');
+scene.add(new THREE.HemisphereLight(0xffe9cc, 0x8a6a4a, 1.0));
+const sun = new THREE.DirectionalLight(0xffd9a0, 2.7);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
+Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 160 });
+scene.add(sun, sun.target);
+const SUN_DIR = new THREE.Vector3(-0.9, 1.1, 0.55).normalize();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 9000);
+const CAM_DIR = new THREE.Vector3(1, 1, 1).normalize();
+let viewH = 16, viewTarget = 16, shadowOn = true;
+function onResize() { renderer.setSize(innerWidth, innerHeight); }
+addEventListener('resize', onResize); onResize();
+const water = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000), new THREE.MeshPhongMaterial({ color: 0x3fa6cf, transparent: true, opacity: .6, shininess: 70, specular: 0xffe7c0, depthWrite: false }));
+water.rotation.x = -Math.PI / 2; water.position.set(NT / 2, -.2, NT / 2); water.renderOrder = 5; scene.add(water);
+
+/* ================================================================== *
+ *  5. PERSONAJE (zombi con esqueleto, caminata por codigo)
+ * ================================================================== */
+const player = new THREE.Group(); scene.add(player);
+const blob = new THREE.Mesh(new THREE.CircleGeometry(.5, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .25, depthWrite: false }));
+blob.rotation.x = -Math.PI / 2; blob.position.y = .03; player.add(blob);
+const zWrap = new THREE.Group(); player.add(zWrap); const zb = {};
+new Promise((ok, no) => { const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder); L.load(LOCAL ? '/models/cab/zombie_rig.glb' : './zombie_rig.glb', g => ok(g.scene), undefined, no); })
+.then(src => {
+  const m = SkeletonUtils.clone(src); m.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(m, true), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), k = PH / sz.y;
+  m.scale.setScalar(k); m.position.set(-c.x * k, -b.min.y * k, -c.z * k);
+  const xr = new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: .5, depthFunc: THREE.GreaterDepth, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp });
+  const sk = []; m.traverse(n => { if (n.isSkinnedMesh) sk.push(n); });
+  for (const n of sk) { n.material = n.material.clone(); Object.assign(n.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }); }
+  for (const n of sk) { const x = new THREE.SkinnedMesh(n.geometry, xr); x.bind(n.skeleton, n.bindMatrix); x.renderOrder = 10; x.frustumCulled = false; n.parent.add(x); }
+  m.traverse(n => { if (n.isMesh) { n.castShadow = n.material !== xr; n.frustumCulled = false; } if (n.isBone) zb[n.name] = { b: n, q: n.quaternion.clone(), p: n.position.clone() }; });
+  zWrap.rotation.y = -Math.PI / 2; zWrap.add(m);
+}).catch(e => console.warn('zombi no cargó', e));
+const _qe = new THREE.Quaternion(), _eu = new THREE.Euler();
+function zRot(n, x, y, z) { const r = zb[n]; if (!r) return; _eu.set(x || 0, y || 0, z || 0); _qe.setFromEuler(_eu); r.b.quaternion.copy(r.q).multiply(_qe); }
+function zAnimate(ph, sp, t) {
+  if (!zb.Hip) return;
+  const S = Math.sin(ph), C = Math.cos(ph), A = 0.6 * sp;
+  zRot('L_Thigh', 0, 0, S * A); zRot('R_Thigh', 0, 0, -S * A);
+  zRot('L_Calf', 0, 0, Math.max(0, -Math.cos(ph + 0.6)) * 0.75 * sp); zRot('R_Calf', 0, 0, Math.max(0, Math.cos(ph + 0.6)) * 0.75 * sp);
+  zRot('L_Foot', 0, 0, -S * A * 0.4); zRot('R_Foot', 0, 0, S * A * 0.4);
+  const lift = 0.05 * sp;
+  zRot('L_Upperarm', 0, 0, -S * 0.35 * sp - lift); zRot('R_Upperarm', 0, 0, S * 0.35 * sp - lift);
+  zRot('L_Forearm', 0, 0, -0.12 * sp); zRot('R_Forearm', 0, 0, -0.12 * sp);
+  const br = Math.sin(t * 2.2) * 0.025 * (1 - sp);
+  zRot('Spine01', 0, S * 0.12 * sp, 0.06 * sp + br); zRot('Spine02', 0, -S * 0.12 * sp, 0.05 * sp + br);
+  zRot('Head', 0, -S * 0.1 * sp + Math.sin(t * 0.9) * 0.05 * (1 - sp), -0.05 * sp);
+  zb.Hip.b.position.y = zb.Hip.p.y + Math.abs(C) * 0.012 * sp - 0.006 * sp;
+}
+
+/* ================================================================== *
+ *  6. ENTRADA Y BOTONES
+ * ================================================================== */
+const keys = Object.create(null);
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase())) e.preventDefault(); });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
+const ptrs = new Map(); let joy = null, pinchD = 0, follow = true, running = false; const jin = { x: 0, y: 0 }, camT = new THREE.Vector3(); const cv = renderer.domElement;
+const clampV = v => Math.max(6, Math.min(3300, v));
+cv.addEventListener('wheel', e => { e.preventDefault(); viewTarget = clampV(viewTarget * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); pinchD = 0; joy = ptrs.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null; });
+const pup = e => { ptrs.delete(e.pointerId); pinchD = 0; if (joy && joy.id === e.pointerId) { joy = null; jin.x = jin.y = 0; } };
+cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', pup);
+cv.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  if (ptrs.size === 1) {
+    if (follow && joy && joy.id === e.pointerId) { let dx = e.clientX - joy.x, dy = e.clientY - joy.y; const R = 46, l = Math.hypot(dx, dy); if (l > R) { dx *= R / l; dy *= R / l; } jin.x = l < 8 ? 0 : dx / R; jin.y = l < 8 ? 0 : dy / R; }
+    else if (!follow) { const s = viewH / innerHeight, dx = e.clientX - p[0], dy = e.clientY - p[1]; camT.x -= (dx + dy) * s * 0.7071; camT.z -= (-dx + dy) * s * 0.7071; p[0] = e.clientX; p[1] = e.clientY; }
+  } else { p[0] = e.clientX; p[1] = e.clientY; jin.x = jin.y = 0; joy = null; const a = [...ptrs.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (pinchD) viewTarget = clampV(viewTarget * pinchD / d); pinchD = d; }
+});
+const $ = id => document.getElementById(id);
+$('bz+').onclick = () => viewTarget = clampV(viewTarget / 1.5); $('bz-').onclick = () => viewTarget = clampV(viewTarget * 1.5);
+$('bfar').onclick = () => { follow = false; $('bfol').classList.remove('on'); viewTarget = 3000; camT.set(NT / 2, 0, NT / 2); };
+$('bfol').onclick = () => { follow = true; camT.copy(player.position); if (viewTarget > 120) viewTarget = 16; $('bfol').classList.add('on'); };
+$('brun').onclick = () => { running = !running; $('brun').classList.toggle('on', running); };
+const bio = $('bio'); bio.innerHTML = Object.keys(BNAME).map(i => `<button data-i="${i}">${BNAME[i]}</button>`).join('');
+$('bcity').onclick = () => bio.classList.toggle('o');
+const found = {};
+function findBiome(id) {
+  if (found[id]) return found[id];
+  for (let i = 0; i < 600000; i++) {
+    const u = (H32(i, 1, 99) * NT) | 0, v = (H32(i, 2, 99) * NT) | 0; if (bioAt(u, v) !== id) continue;
+    let ok = 1; for (let a = -4; a <= 4 && ok; a += 2) for (let b = -4; b <= 4; b += 2) if (bioAt(u + a, v + b) !== id) { ok = 0; break; }
+    if (ok) return found[id] = [u, v];
+  }
+  return null;
+}
+bio.onclick = e => { const b = e.target.closest('button'); if (!b) return; bio.classList.remove('o'); const r = findBiome(+b.dataset.i); if (r) teleport(r[0], r[1]); };
+const walkable = (u, v, fromH) => { const b = bioAt(Math.floor(u), Math.floor(v)); if (b <= 1 || b === B.LAVA) return false; return hAt(Math.floor(u), Math.floor(v)) - fromH <= 1.01; };
+function teleport(u, v) {
+  let best = null; for (let r = 0; r < 60 && !best; r++) for (let a = -r; a <= r && !best; a++) for (let b = -r; b <= r; b++) { if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue; const bb = bioAt(u + a, v + b); if (bb > 1 && bb !== B.LAVA) { best = [u + a + .5, v + b + .5]; break; } }
+  if (!best) return; player.position.set(best[0], bilH(best[0], best[1]), best[1]); follow = true; $('bfol').classList.add('on'); camT.copy(player.position); viewTarget = 22;
+}
+
+/* ================================================================== *
+ *  7. CHUNKS POR NIVEL DE ZOOM + BUCLE
+ * ================================================================== */
+const chunks = new Map(); let pendingLevel = 0, activeK = 1;
+const levelFor = vh => vh <= 10 ? .25 : vh <= 22 ? .5 : vh <= 60 ? 1 : vh <= 130 ? 2 : vh <= 260 ? 4 : vh <= 520 ? 8 : 0;
+const farGroup = new THREE.Group(); scene.add(farGroup);
+function addChunk(k, cx, cz) { const key = k + ':' + cx + ':' + cz; if (chunks.has(key)) return; const m = buildChunk(k, cx, cz); chunks.set(key, m); (k === 16 ? farGroup : scene).add(m); }
+function dropChunk(key) { const m = chunks.get(key); m.parent.remove(m); m.geometry.dispose(); chunks.delete(key); }
+function updateChunks(budget) {
+  const k = levelFor(viewH); activeK = k; pendingLevel = 0;
+  farGroup.position.y = k ? -16 : 0;
+  if (!k) { for (const [key, m] of [...chunks]) if (m.userData.k !== 16) dropChunk(key); return; }
+  const size = N * k, asp = innerWidth / innerHeight, R = 0.5 * Math.hypot(viewH * asp, viewH * 1.75) + size * 0.8;
+  const cx0 = Math.floor((camT.x - R) / size), cx1 = Math.floor((camT.x + R) / size), cz0 = Math.floor((camT.z - R) / size), cz1 = Math.floor((camT.z + R) / size), need = [];
+  for (let cz = cz0; cz <= cz1; cz++) for (let cx = cx0; cx <= cx1; cx++) {
+    if (cx < 0 || cz < 0 || cx * size >= NT || cz * size >= NT) continue;
+    const dx = (cx + .5) * size - camT.x, dz = (cz + .5) * size - camT.z; if (Math.hypot(dx, dz) > R + size * .75) continue; need.push([cx, cz, dx * dx + dz * dz]);
+  }
+  need.sort((a, b) => a[2] - b[2]); const have = new Set(); let built = 0;
+  for (const [cx, cz] of need) { const key = k + ':' + cx + ':' + cz; have.add(key); if (!chunks.has(key)) { if (built < budget) { addChunk(k, cx, cz); built++; } else pendingLevel++; } }
+  for (const [key, m] of [...chunks]) {
+    const mk = m.userData.k; if (mk === 16) continue;
+    if (mk !== k) dropChunk(key);
+    else if (!have.has(key)) { const dx = (m.userData.cx + .5) * size - camT.x, dz = (m.userData.cz + .5) * size - camT.z; if (Math.hypot(dx, dz) > R + size * 1.8) dropChunk(key); }
+  }
+}
+const clock = new THREE.Clock(); let walkPhase = 0, zSp = 0, facing = 0, lastInfo = 0;
+function frame() {
+  const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
+  let sx = jin.x, sy = jin.y;
+  if (keys['a'] || keys['arrowleft']) sx -= 1; if (keys['d'] || keys['arrowright']) sx += 1; if (keys['w'] || keys['arrowup']) sy -= 1; if (keys['s'] || keys['arrowdown']) sy += 1;
+  const sl = Math.hypot(sx, sy); if (sl > 1) { sx /= sl; sy /= sl; }
+  const mvx = (sx + sy) * 0.7071, mvz = (-sx + sy) * 0.7071, moving = sl > 0.12, SPEED = running ? 12 : 2.4;
+  const ph = hAt(Math.floor(player.position.x), Math.floor(player.position.z));
+  if (moving) {
+    const nx = player.position.x + mvx * SPEED * dt, nz = player.position.z + mvz * SPEED * dt;
+    if (walkable(nx, player.position.z, ph)) player.position.x = nx; if (walkable(player.position.x, nz, ph)) player.position.z = nz;
+    const want = Math.atan2(mvx, mvz); const d = ((want - facing + Math.PI * 3) % (Math.PI * 2)) - Math.PI; facing += d * (1 - Math.exp(-dt * 14));
+    player.rotation.y = facing; walkPhase += dt * SPEED * 5.4;
+  }
+  player.position.y = bilH(player.position.x, player.position.z);
+  zSp += ((moving ? 1 : 0) - zSp) * Math.min(1, dt * 8); zAnimate(walkPhase, zSp, t);
+  if (follow) camT.lerp(player.position, 1 - Math.exp(-dt * 8));
+  viewH += (viewTarget - viewH) * (1 - Math.exp(-dt * 9));
+  const asp = innerWidth / innerHeight; camera.left = -viewH * asp / 2; camera.right = viewH * asp / 2; camera.top = viewH / 2; camera.bottom = -viewH / 2; camera.updateProjectionMatrix();
+  camera.position.copy(camT).addScaledVector(CAM_DIR, 3000); camera.lookAt(camT);
+  shadowOn = viewH < 45; sun.castShadow = shadowOn; renderer.shadowMap.autoUpdate = shadowOn;
+  sun.position.copy(player.position).addScaledVector(SUN_DIR, 70); sun.target.position.copy(player.position); sun.target.updateMatrixWorld();
+  player.scale.setScalar(Math.max(1, viewH / 40));
+  updateChunks(pendingLevel > 0 || !chunks.size ? 5 : 3);
+  renderer.render(scene, camera);
+  if (t - lastInfo > .5) { lastInfo = t; $('info').textContent = (BNAME[bioAt(Math.floor(player.position.x), Math.floor(player.position.z))] || 'Costa') + ' · ' + Math.floor(player.position.x) + ',' + Math.floor(player.position.z) + ' · vista ' + Math.round(viewH); }
+  requestAnimationFrame(frame);
+}
+(async function boot() {
+  const FS = N * 16; let n = 0; const tot = Math.ceil(NT / FS) ** 2;
+  for (let cz = 0; cz * FS < NT; cz++) for (let cx = 0; cx * FS < NT; cx++) { addChunk(16, cx, cz); n++; $('load').textContent = 'Generando el mapa… ' + Math.round(n / tot * 100) + '%'; await new Promise(r => setTimeout(r)); }
+  // punto de inicio: una llanura cerca del centro
+  let sp = null; for (let r = 0; r < 700 && !sp; r += 4) for (let a = 0; a < 16 && !sp; a++) { const u = Math.floor(NT / 2 + Math.cos(a * .39) * r), v = Math.floor(NT / 2 + Math.sin(a * .39) * r); if (bioAt(u, v) === B.PLAINS && bioAt(u + 3, v) === B.PLAINS && bioAt(u, v + 3) === B.PLAINS) sp = [u, v]; }
+  if (!sp) sp = findBiome(B.FOREST) || [NT / 2, NT / 2]; teleport(sp[0], sp[1]); viewH = viewTarget = 16; camT.copy(player.position);
+  for (let i = 0; i < 8; i++) updateChunks(9);
+  $('load').remove(); frame();
+})();
+window.__game = { player, camT, get viewH() { return viewH; }, set viewTarget(v) { viewTarget = v; }, findBiome, teleport, B, bioAt, hAt };
+</script>
+</body>
+</html>
