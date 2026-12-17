@@ -127,7 +127,7 @@ const CLAY=[],CPAR=[
  {w:[6,11],d:[5,6],dens:.93,wall:22,sp:13,amp:2.4,pl:10,hand:1},
  {w:[6,8],d:[5,6],dens:.8,wall:0,sp:13,amp:3,pl:9,tr:.11,hand:1}];
 const CSP=[{mx:0,my:0,wt:'pond',tree:1},{mx:1,my:0,wt:'oasis',tree:10},{mx:0,my:1,wt:'pond',tree:11},{mx:1,my:1,wt:'pond',tree:11},{mx:0,my:0,wt:'ice',tree:5},{mx:1,my:0,wt:'pond',tree:1}];
-function cityLay(ci){if(CLAY[ci])return CLAY[ci];const L=new Map();CLAY[ci]=L;
+function cityLay(ci){if(CLAY[ci])return CLAY[ci];const L=new Map();CLAY[ci]=L;return L;/* sin construcciones: solo terreno */
  const P=CPAR[ci],c=CITIES[ci],cu=Math.round(c[0]/16*SS),cv=Math.round(c[1]/16*SS),R=Math.round(c[2]/16),Rw=R-9,Rin=(P.wall?Rw:R-6)-3,H=Math.max(1,Math.floor(Rin/P.sp)),hy=[],vx=[],occ=new Set(),hl=[];
  for(let k=-H;k<=H;k++)hy.push({b:k*P.sp+(hash(k,ci,801)-.5)*2,ph:hash(k,ci,802)*6.28,ph2:hash(k,ci,803)*6.28,w:k===0?4:3});const HV=Math.max(1,Math.floor(Rin/22));for(let k=-HV;k<=HV;k++)vx.push({b:k*22+(hash(k,ci,804)-.5)*8,ph:hash(k,ci,805)*6.28,ph2:hash(k,ci,806)*6.28,w:k===0?4:3,sk:k===0||(k!==0&&hash(k,ci,807)<.3)})
  const yo=(s_,x)=>s_.b+P.amp*Math.sin(x*.06+s_.ph)+P.amp*.35*Math.sin(x*.17+s_.ph2),xo=(s_,y)=>s_.b+P.amp*1.6*Math.sin(y*.05+s_.ph)+P.amp*.5*Math.sin(y*.15+s_.ph2);
@@ -856,7 +856,7 @@ function cbBlk(u,v,sp){if(u<0||v<0||u>=NT||v>=NT)return true;const t=tinfo(u,v);
 function cbFace(vx,vy){PL.ang=Math.atan2(vy,vx);const ax=Math.abs(vx),ay=Math.abs(vy),r=ax/Math.max(ay,1e-6);if(r>2.2){PL.dir=2;PL.fx=vx>0}else if(r>.45){PL.dir=vy>0?3:4;PL.fx=vx>0}else PL.dir=vy>0?0:1}
 function cbWalk(){const S=CB;if(S.dead||!S.tgt||S.tgt.dead)return null;const dx=S.tgt.x*TS-PL.x,dy=S.tgt.z*TS-PL.y,d=Math.hypot(dx,dy)/TS;if(d<=cbRng()*.8)return null;return[dx/(d*TS),dy/(d*TS)]}
 /* ---- monstruos ---- */
-function cbSpawn(pr){const S=CB,a=Math.random()*6.283,r=pr?4+Math.random()*4:9+Math.random()*9,u=Math.floor(PL.x/TS+Math.cos(a)*r),v=Math.floor(PL.y/TS+Math.sin(a)*r);
+function cbSpawn(pr){return;/* sin monstruos por ahora */const S=CB,a=Math.random()*6.283,r=pr?4+Math.random()*4:9+Math.random()*9,u=Math.floor(PL.x/TS+Math.cos(a)*r),v=Math.floor(PL.y/TS+Math.sin(a)*r);
  if(!CHM.has(Math.floor(u/CHN)+':'+Math.floor(v/CHN))||(pr?cbBlkG(u,v):cbBlk(u,v,1)))return;
  const d=Math.hypot(u-CBC[0][0],v-CBC[0][1]),tier=pr?0:Math.min(2,Math.floor(d/200)),type=['limo','goblin','lobo'][tier],lv=pr?1:[1,3,6][tier]+Math.floor(Math.random()*(tier?3:2))+Math.max(0,Math.floor((d-600)/150)),t=tinfo(u,v),vr=(t===T.SNOW||t===T.MSNOW||t===16)?1:0,T_=CBT[type];
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:cbMt(type,vr,0),transparent:true,alphaTest:.3}));sp.center.set(.5,.04);sc.add(sp);
