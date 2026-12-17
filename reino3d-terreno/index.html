@@ -25,6 +25,7 @@ canvas{display:block}
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 const T=256,SEG=512,HS=48,MODELS='../reino3d/models/lo/',TEX='../reino3d/tex/';
 const $=id=>document.getElementById(id), msg=$('msg');
@@ -83,7 +84,7 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000).rotateX(-Math.PI/2
 water.position.set(T/2,-.12,T/2);scene.add(water);
 const bed=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x2f6f7a}));bed.position.set(T/2,-8,T/2);scene.add(bed);
 // modelos
-const LDEF={oak:2.3,pine:2.8,snowpine:2.8,boulder:1.1,bush:.85,house:1,houseB:2.6,houseC:2.6,houseD:2.6,houseE1:2.6,houseE2:3.2,houseE3:2.2,houseE4:2.6,houseE5:3.0,fountain:1.5,stall:1.9,tower:3.4},LSINK={oak:.07,pine:.02,snowpine:.02};
+const LDEF={oak:2.3,pine:2.8,snowpine:2.8,boulder:1.1,bush:.85,},LSINK={oak:.07,pine:.02,snowpine:.02};
 const LM={};const gl=new GLTFLoader();gl.setMeshoptDecoder(MeshoptDecoder);
 await Promise.all(Object.keys(LDEF).map(n=>new Promise(r=>gl.load(MODELS+n+'.glb',g=>{try{g.scene.updateMatrixWorld(true);
  const bb=new THREE.Box3().setFromObject(g.scene),c=new THREE.Vector3();bb.getCenter(c);const h=bb.max.y-bb.min.y,k=LDEF[n]/h,parts=[];
@@ -97,24 +98,144 @@ function place(name,list){const M=LM[name];if(!M)return;const groups=new Map();
   arr.forEach((o,i)=>{const y=o[4]!==undefined?o[4]:hAt(o[0],o[1])-.05;d.position.set(o[0],y,o[1]);d.rotation.set(0,o[3],0);d.scale.setScalar(o[2]);d.updateMatrix();im.setMatrixAt(i,d.matrix)});
   im.castShadow=true;im.receiveShadow=true;im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere();scene.add(im)}}
 for(const k of ['oak','pine','snowpine','boulder','bush'])place(k,(OBJ.objs[k]||[]).filter(o=>hAt(o[0],o[1])>.15).map(o=>[o[0],o[1],o[2]*(k==='oak'||k==='pine'?.9:1),o[3]]));
-// aldea
-const [vx,vz]=OBJ.village,vy=hAt(vx,vz);const V=[];
-const slots=[[-9,-9,'houseB',0],[0,-10,'houseE1',0],[9,-9,'houseC',0],[-11,0,'houseE2',1],[11,0,'houseD',3],[-9,9,'houseE3',2],[0,10,'houseE4',2],[9,9,'houseE5',2],[-1,-1,'fountain',0],[4,2.5,'stall',1],[-5,2.5,'stall',3]];
-const byN={};for(const[sx,sz,n,r]of slots){(byN[n]=byN[n]||[]).push([vx+sx,vz+sz,1,r*Math.PI/2,vy])}
-for(const n in byN)place(n,byN[n]);
-place('tower',[[vx+15,vz-1,1,Math.PI,vy]]);
+// aldea: edificios hechos por código (formas suaves y texturas pintadas)
+function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function ctex(seed, draw) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); draw(g, rng(seed)); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+const speck = (g, r, n, cols, a) => { for (let i = 0; i < n; i++) { g.fillStyle = cols[(r() * cols.length) | 0]; g.globalAlpha = a; g.fillRect(r() * 256, r() * 256, 1 + r() * 2, 1 + r() * 2); } g.globalAlpha = 1; };
+const wrapRect = (g, x, y, w, h) => { g.fillRect(x, y, w, h); if (x + w > 256) g.fillRect(x - 256, y, w, h); };
+const stoneTex = () => ctex(1, (g, r) => {
+  g.fillStyle = '#6a5f52'; g.fillRect(0, 0, 256, 256); const rows = 6, rh = 256 / rows;
+  for (let j = 0; j < rows; j++) { const ws = [0, 1, 2, 3, 4].map(() => 40 + r() * 30), sum = ws.reduce((a, b) => a + b, 0); let x = (j % 2) * ws[0] / 2;
+    for (const w0 of ws) { const w = w0 / sum * 256; g.fillStyle = `hsl(${28 + r() * 10},${10 + r() * 10}%,${58 + r() * 16}%)`; wrapRect(g, x + 2, j * rh + 2, w - 3, rh - 3); x += w; } }
+  speck(g, r, 700, ['#fff', '#000'], .07); });
+const plasterTex = (c1) => ctex(2, (g, r) => { g.fillStyle = c1; g.fillRect(0, 0, 256, 256); speck(g, r, 1200, ['#fff', '#7a6a50', '#000'], .06); for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(90,70,40,.05)'; g.fillRect(r() * 256, 0, 6 + r() * 14, 256); } });
+const plankTex = () => ctex(3, (g, r) => { for (let i = 0; i < 8; i++) { g.fillStyle = `hsl(${26 + r() * 8},${40 + r() * 10}%,${30 + r() * 12}%)`; g.fillRect(i * 32, 0, 32, 256); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(i * 32, 0, 2, 256); for (let k = 0; k < 7; k++) { g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(i * 32 + 4 + r() * 24, r() * 256, 1, 20 + r() * 60); } } });
+const tileTex = (cols, line) => ctex(4, (g, r) => { g.fillStyle = line; g.fillRect(0, 0, 256, 256); for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const x = i * 32 + (j % 2) * 16, y = j * 32; g.fillStyle = cols[(r() * cols.length) | 0]; for (const dx of [0, -256]) { g.beginPath(); g.moveTo(x + dx + 1, y); g.lineTo(x + dx + 31, y); g.lineTo(x + dx + 31, y + 22); g.arc(x + dx + 16, y + 22, 15, 0, Math.PI); g.lineTo(x + dx + 1, y); g.fill(); } } speck(g, r, 500, ['#fff', '#000'], .05); });
+const thatchTex = () => ctex(5, (g, r) => { g.fillStyle = '#b5923f'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 1500; i++) { g.strokeStyle = ['#d3b25a', '#9c7c34', '#c9a64c', '#8a6c2c'][(r() * 4) | 0]; g.globalAlpha = .7; g.lineWidth = 1.5; const x = r() * 256, y = r() * 256; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 4, y + 12 + r() * 16); g.stroke(); } g.globalAlpha = 1; });
+const TEXW = { stone: 3, plasterC: 4, plasterS: 4, plasterW: 4, planks: 3, roofRed: 3, roofSlate: 3, roofSnow: 3, roofThatch: 3, roofClay: 3 };
+const MAT = {};
+const stdm = (map, extra) => new THREE.MeshStandardMaterial(Object.assign({ map, roughness: .92, metalness: 0 }, extra || {}));
+MAT.stone = stdm(stoneTex()); MAT.plasterC = stdm(plasterTex('#e8d5a8')); MAT.plasterS = stdm(plasterTex('#dcb985')); MAT.plasterW = stdm(plasterTex('#ebe8e0')); MAT.planks = stdm(plankTex());
+const DS = { side: THREE.DoubleSide };
+MAT.roofRed = stdm(tileTex(['#b5503a', '#c4623f', '#a84632', '#bd5a3c'], '#5a2a20'), DS); MAT.roofSlate = stdm(tileTex(['#5d6672', '#6b7480', '#525b66'], '#2a2f36'), DS);
+MAT.roofSnow = stdm(tileTex(['#eef2f6', '#dfe8f0', '#f6f9fb'], '#9fb2c4'), DS); MAT.roofClay = stdm(tileTex(['#c8794a', '#d68a54', '#b96a40'], '#6a3a22'), DS); MAT.roofThatch = stdm(thatchTex(), DS);
+MAT.glow = new THREE.MeshBasicMaterial({ color: '#ffd27a' }); MAT.dark = new THREE.MeshStandardMaterial({ color: '#241c18', roughness: 1 });
+MAT.clothR = new THREE.MeshStandardMaterial({ color: '#b03a32', roughness: 1, side: THREE.DoubleSide }); MAT.clothB = new THREE.MeshStandardMaterial({ color: '#3a62a8', roughness: 1, side: THREE.DoubleSide }); MAT.clothY = new THREE.MeshStandardMaterial({ color: '#d8b43c', roughness: 1, side: THREE.DoubleSide });
+MAT.water = new THREE.MeshStandardMaterial({ color: '#3f9bc4', roughness: .3 });
+function planar(g, tw) {
+  g = g.index ? g.toNonIndexed() : g; const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); let u, v; if (ay >= ax && ay >= az) { u = p.getX(i); v = p.getZ(i); } else if (ax >= az) { u = p.getZ(i); v = p.getY(i); } else { u = p.getX(i); v = p.getY(i); } uv[i * 2] = u / tw; uv[i * 2 + 1] = v / tw; }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return g;
+}
+function cylUV(g, circ, hgt, tw) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * circ / tw, uv.getY(i) * hgt / tw); }
+function rawGeo(pos, uvs) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uvs), 2)); g.computeVertexNormals(); return g; }
+const warp = (g, a) => { a = a || 1; const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); p.setXYZ(i, x + (Math.sin(x * .9 + z * .7 + y * .5) * .05 + Math.sin(y * 1.7 + z * 1.1) * .03) * a, y + Math.sin(x * 1.1 + z * 1.3) * .03 * a, z + (Math.sin(z * .8 + x * .6 - y * .4) * .05 + Math.sin(y * 1.5 + x * 1.2) * .03) * a); } return g; };
+function rboxGeo(w, h, d, r) {
+  r = Math.min(r, w / 2.2, h / 2.2, d / 2.2); const g = new THREE.BoxGeometry(2, 2, 2, 4, 4, 4), p = g.attributes.position, hx = w / 2 - r, hy = h / 2 - r, hz = d / 2 - r;
+  for (let i = 0; i < p.count; i++) { const sx = Math.sign(p.getX(i)) * Math.sin(Math.abs(p.getX(i)) * Math.PI / 2), sy = Math.sign(p.getY(i)) * Math.sin(Math.abs(p.getY(i)) * Math.PI / 2), sz = Math.sign(p.getZ(i)) * Math.sin(Math.abs(p.getZ(i)) * Math.PI / 2);
+    const X = sx * (w / 2), Y = sy * (h / 2), Z = sz * (d / 2), cx = Math.max(-hx, Math.min(hx, X)), cy = Math.max(-hy, Math.min(hy, Y)), cz = Math.max(-hz, Math.min(hz, Z)), dx = X - cx, dy = Y - cy, dz = Z - cz, l = Math.hypot(dx, dy, dz) || 1, k = Math.min(1, r / l);
+    p.setXYZ(i, cx + dx * (l > r ? k : 1), cy + dy * (l > r ? k : 1), cz + dz * (l > r ? k : 1)); }
+  g.deleteAttribute('uv'); g.deleteAttribute('normal'); return BufferGeometryUtils.mergeVertices(g, 1e-3);
+}
+function B3() {
+  const P = {}, o = {
+    push(m, g) { (P[m] || (P[m] = [])).push(g.index ? g.toNonIndexed() : g); return o; },
+    rbox(m, x, y, z, w, h, d, r, ry, wa) { const g = rboxGeo(w, h, d, r || .25); if (ry) g.rotateY(ry); g.translate(x, y, z); warp(g, wa === undefined ? 1 : wa); g.computeVertexNormals(); return o.push(m, planar(g, TEXW[m] || 3)); },
+    box(m, x, y, z, w, h, d, ry) { const g = new THREE.BoxGeometry(w, h, d); if (ry) g.rotateY(ry); g.translate(x, y, z); return o.push(m, planar(g, TEXW[m] || 3)); },
+    cyl(m, x, y, z, r1, r2, h, seg) { const g = new THREE.CylinderGeometry(r1, r2, h, seg || 12, h > 2.5 ? 5 : 1); g.translate(x, y, z); if (h > 2.5) { warp(g, 1.3); g.computeVertexNormals(); } cylUV(g, (r1 + r2) * Math.PI, h, TEXW[m] || 3); return o.push(m, g); },
+    cone(m, x, y, z, r, h, seg, ry) { const g = new THREE.ConeGeometry(r, h, seg || 4); if (ry) g.rotateY(ry); g.translate(x, y, z); cylUV(g, 2 * Math.PI * r * ((seg || 4) === 4 ? .8 : 1), Math.hypot(h, r), TEXW[m] || 3); return o.push(m, g); },
+    gable(w, d, T, rh, ov, roof, gab) {
+      const L = w + 2 * ov, hd = d / 2 + ov, y0 = T - rh * ov / (d / 2), y1 = T + rh, tw = TEXW[roof] || 3, NU = 8, NV = 4;
+      for (const sg of [1, -1]) { const pos = [], uv = [];
+        for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) for (const [a, b] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]) { const fu = a / NU, fv = b / NV, x = (fu - .5) * L * sg, curl = (1 - fv) ** 3 * .35 - Math.sin(fu * Math.PI) * .12 * Math.sin(fv * Math.PI), y = y0 + (y1 - y0) * fv + curl + (fv > .9 ? .12 : 0), z = hd * (1 - fv) * sg; pos.push(x, y, z); uv.push(fu * L / tw, fv * Math.hypot(hd, y1 - y0) / tw); }
+        const g = rawGeo(pos, uv); const q = g.attributes.position; for (let k = 0; k < q.count; k++) { const x = q.getX(k), y = q.getY(k), z = q.getZ(k); q.setXYZ(k, x + Math.sin(z * .9 + y) * .06, y + Math.sin(x * .8 + z * .7) * .05, z + Math.sin(x * .7 - y * .5) * .05); } g.computeVertexNormals(); o.push(roof, g); }
+      const gt = TEXW[gab] || 4;
+      o.push(gab, rawGeo([w / 2, T, d / 2, w / 2, T, -d / 2, w / 2, y1, 0], [d / 2 / gt, T / gt, -d / 2 / gt, T / gt, 0, y1 / gt]));
+      o.push(gab, rawGeo([-w / 2, T, -d / 2, -w / 2, T, d / 2, -w / 2, y1, 0], [-d / 2 / gt, T / gt, d / 2 / gt, T / gt, 0, y1 / gt])); return o;
+    },
+    done() { const out = []; for (const m in P) out.push([BufferGeometryUtils.mergeGeometries(P[m]), MAT[m]]); return out; }
+  };
+  return o;
+}
+const GEOT = {};
+const PALS = {
+  castle: { wall: 'plasterC', roof: 'roofRed' }, wood: { wall: 'planks', roof: 'roofSlate' }, snow: { wall: 'plasterW', roof: 'roofSnow' },
+  swamp: { wall: 'planks', roof: 'roofThatch' }, desert: { wall: 'plasterS', roof: 'roofClay' }, stone: { wall: 'stone', roof: 'roofSlate' }, port: { wall: 'plasterW', roof: 'roofRed' }
+};
+function houseGeo(w, d, fl, pn) {
+  const key = `H|${w}|${d}|${fl}|${pn}`; if (GEOT[key]) return key; const pal = PALS[pn], b = B3(), H = fl * 2.5 + .5, T = .1 + H, rh = Math.min(d * .55, 4) + .4;
+  b.rbox('stone', 0, -.85, 0, w + .3, 1.9, d + .3, .3).rbox(pal.wall, 0, .1 + H / 2, 0, w, H, d, .35);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.rbox('planks', sx * w / 2, .1 + H / 2, sz * d / 2, .34, H, .34, .12);
+  for (let f = 1; f <= fl; f++) { const y = .1 + (fl === 1 ? H * .62 : f * 2.5); b.box('planks', 0, y, d / 2 + .03, w, .22, .07).box('planks', 0, y, -d / 2 - .03, w, .22, .07).box('planks', w / 2 + .03, y, 0, .07, .22, d).box('planks', -w / 2 - .03, y, 0, .07, .22, d); }
+  b.box('dark', 0, 1.2, d / 2 + .02, 1.6, 2.4, .05).box('planks', 0, 1.2, d / 2 + .07, 1.3, 2.2, .1).box('stone', 0, .12, d / 2 + .5, 2, .24, .9);
+  for (let f = 1; f <= fl; f++) { const y = f === 1 ? 2 : .1 + (f - 1) * 2.5 + 1.7; for (const sx of f === 1 ? [-1, 1] : [-1, 0, 1]) { const x = sx * w * .3; b.box('planks', x, y, d / 2 + .04, 1.1, 1.2, .05).box('glow', x, y, d / 2 + .08, .8, .9, .05).box('planks', x, y, -d / 2 - .04, 1.1, 1.2, .05).box('glow', x, y, -d / 2 - .08, .8, .9, .05); }
+    b.box('planks', w / 2 + .04, y, 0, .05, 1.2, 1.1).box('glow', w / 2 + .08, y, 0, .05, .9, .8).box('planks', -w / 2 - .04, y, 0, .05, 1.2, 1.1).box('glow', -w / 2 - .08, y, 0, .05, .9, .8); }
+  b.gable(w, d, T, rh, .5, pal.roof, pal.wall === 'planks' ? 'planks' : pal.wall).rbox('stone', w * .28, T + (rh + 1.2) / 2 - .2, -d * .12, .9, rh + 1.2, .9, .2);
+  return (GEOT[key] = b.done(), key);
+}
+function churchGeo(pn) {
+  const key = 'CH|' + pn; if (GEOT[key]) return key; const b = B3(), w = 14, d = 9, H = 7, T = H + .1, rh = 4.4;
+  b.rbox('stone', 0, -.85, 0, w + .3, 1.9, d + .3, .3).rbox('stone', 0, .1 + H / 2, 0, w, H, d, .4).gable(w, d, T, rh, .5, 'roofSlate', 'stone');
+  for (const x of [-4.5, -1.5, 1.5, 4.5]) b.box('stone', x, 3.4, d / 2 + .05, .5, 7, .3).box('dark', x + 0, 3.4, d / 2 + .04, 1.1, 2.8, .05).box('glow', x, 3.4, d / 2 + .09, .6, 2.4, .05);
+  b.box('dark', 0, 1.4, d / 2 + .06, 2, 2.8, .1).box('planks', 0, 1.4, d / 2 + .11, 1.7, 2.6, .1);
+  b.rbox('stone', w / 2 + 1.4, -.85, 0, 4.6, 1.9, 4.6, .3).rbox('stone', w / 2 + 1.4, 6.2, 0, 4.2, 14, 4.2, .5).cone('roofSlate', w / 2 + 1.4, 14.2 + 3, 0, 3.2, 6, 4, Math.PI / 4);
+  b.box('glow', w / 2 + 1.4, 11.5, 2.15, 1, 1.8, .06).box('glow', w / 2 + 3.55, 11.5, 0, .06, 1.8, 1).box('glow', w / 2 + 1.4, 11.5, -2.15, 1, 1.8, .06);
+  b.box('stone', w / 2 + 1.4, 20.6, 0, .25, 1.8, .25).box('stone', w / 2 + 1.4, 21, 0, 1.1, .25, .25);
+  return (GEOT[key] = b.done(), key);
+}
+function keepGeo() {
+  const key = 'KEEP'; if (GEOT[key]) return key; const b = B3(), W = 13, H = 11;
+  b.rbox('stone', 0, -.85, 0, W + .4, 1.9, W + .4, .4).rbox('stone', 0, .1 + H / 2, 0, W, H, W, .5);
+  for (let i = -3; i <= 3; i++) for (const [x, z, rx] of [[i * 1.8, W / 2, 0], [i * 1.8, -W / 2, 0], [W / 2, i * 1.8, 1], [-W / 2, i * 1.8, 1]]) if (Math.abs(i) < 3 || true) b.box('stone', x, H + .6, z, rx ? 1.1 : 1.1, 1.2, 1.1);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { b.cyl('stone', sx * W / 2, 5.2, sz * W / 2, 2.4, 2.6, 13.4, 12).cone('roofRed', sx * W / 2, 13.5 + 2.8, sz * W / 2, 3.1, 5.6, 12).box('glow', sx * W / 2 + sx * 2.45, 8, sz * W / 2, .1, 1.5, .5); }
+  b.box('dark', 0, 2.2, W / 2 + .06, 3.4, 4.4, .12).box('planks', 0, 2.2, W / 2 + .12, 3, 4.2, .1).box('stone', 0, .12, W / 2 + 1, 5, .3, 2);
+  for (const x of [-3.8, 3.8]) for (const y of [4.5, 8]) b.box('glow', x, y, W / 2 + .06, 1, 1.6, .06);
+  for (const sx of [-1, 1]) b.box('clothR', sx * 2.9, 6.2, W / 2 + .1, 1, 3.4, .08);
+  b.rbox('stone', 0, H + 3, 0, 5, 5, 5, .5).cone('roofRed', 0, H + 6.2 + 1.6, 0, 4, 3.4, 4, Math.PI / 4);
+  return (GEOT[key] = b.done(), key);
+}
+function cwallGeo() { const key = 'CW'; if (GEOT[key]) return key; const b = B3(); b.rbox('stone', 0, 1.25, 0, 4.1, 5.5, 1.3, .35); for (const x of [-1.4, 1.4]) b.rbox('stone', x, 4.45, 0, 1.1, 1, 1.3, .3); return (GEOT[key] = b.done(), key); }
+function ctowerGeo(pn) {
+  const key = 'CT|' + pn; if (GEOT[key]) return key; const b = B3(), pal = PALS[pn];
+  b.cyl('stone', 0, 3, 0, 2.1, 2.4, 9, 14).cyl('stone', 0, 7.7, 0, 2.5, 2.4, .6, 14).cone(pal.roof, 0, 8 + 2.1, 0, 2.9, 4.4, 14);
+  for (const s of [-1, 1]) b.box('glow', s * 2.12, 5, 0, .1, .9, .28).box('glow', 0, 5, s * 2.12, .28, .9, .1);
+  return (GEOT[key] = b.done(), key);
+}
+function gateGeo() { const key = 'CG'; if (GEOT[key]) return key; const b = B3(); b.rbox('stone', 0, 3.6, 0, 6.4, 1.7, 1.6, .5).box('planks', -2.3, 1.7, .1, .35, 3.4, .5).box('planks', 2.3, 1.7, .1, .35, 3.4, .5); for (const x of [-2.4, 0, 2.4]) b.rbox('stone', x, 4.8, 0, 1.2, .9, 1.5, .3); return (GEOT[key] = b.done(), key); }
+function fountainGeo() { const key = 'FO'; if (GEOT[key]) return key; const b = B3(); b.cyl('stone', 0, .1, 0, 2.5, 2.6, 1.8, 16).cyl('water', 0, .93, 0, 2.1, 2.1, .06, 16).cyl('stone', 0, 1.8, 0, .4, .5, 2.8, 10).cyl('stone', 0, 3.1, 0, 1.2, .8, .35, 12).cyl('water', 0, 3.3, 0, 1, 1, .05, 12); return (GEOT[key] = b.done(), key); }
+function stallGeo(c) {
+  const key = 'ST|' + c; if (GEOT[key]) return key; const b = B3();
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box('planks', sx * 1.1, 1.2, sz * 1.1, .2, 2.4, .2);
+  b.rbox('planks', 0, .8, .9, 2.4, .9, .7, .15).box('cloth' + c, 0, 2.55, 0, 2.9, .12, 2.9).box('cloth' + c, 0, 2.3, 1.45, 2.9, .5, .08).box('stone', .6, .2, -.5, .7, .4, .7).box('planks', -.5, .3, -.6, .6, .6, .6);
+  return (GEOT[key] = b.done(), key);
+}
+function lampGeo() { const key = 'LA'; if (GEOT[key]) return key; const b = B3(); b.cyl('planks', 0, 1.6, 0, .12, .16, 3.2, 6).box('planks', .3, 3.1, 0, .7, .1, .1).box('glow', .6, 2.85, 0, .32, .42, .32).box('dark', .6, 3.15, 0, .42, .08, .42); return (GEOT[key] = b.done(), key); }
+function deckGeo() { const key = 'DK'; if (GEOT[key]) return key; const b = B3(); b.box('planks', 0, 0, 0, 1.02, .28, 1.02); for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box('planks', sx * .4, -.7, sz * .4, .2, 1.5, .2); return (GEOT[key] = b.done(), key); }
+function railGeo() { const key = 'RL'; if (GEOT[key]) return key; const b = B3(); b.box('planks', 0, .75, 0, 1.02, .12, .14).box('planks', 0, .25, 0, .14, .9, .14); return (GEOT[key] = b.done(), key); }
+function boatGeo() { const key = 'BO'; if (GEOT[key]) return key; const b = B3(); b.box('planks', 0, .2, 0, 6, .9, 2).box('planks', 3.3, .55, 0, .8, .5, 1.4).box('planks', -3.2, .55, 0, .8, .5, 1.4).cyl('planks', 0, 3, 0, .12, .14, 5.4, 6).box('clothY', .3, 3.4, 0, 2.6, 3, .06); return (GEOT[key] = b.done(), key); }
+function crateGeo() { const key = 'CR'; if (GEOT[key]) return key; const b = B3(); b.box('planks', 0, .5, 0, 1, 1, 1).box('planks', 1.1, .4, .2, .8, .8, .8).box('planks', .3, 1.4, .1, .8, .8, .8); return (GEOT[key] = b.done(), key); }
+function signGeo() { const key = 'SI'; if (GEOT[key]) return key; const b = B3(); b.cyl('planks', 0, 1.4, 0, .08, .1, 2.8, 6).box('planks', .6, 2.5, 0, 1.2, .1, .1).box('clothR', 1.1, 2.05, 0, .9, .8, .06); return (GEOT[key] = b.done(), key); }
+const BS=.62,[vx,vz]=OBJ.village,vy=hAt(vx,vz);
+function putGeo(key,x,z,ry){const sc=BS;for(const [geo,mat] of GEOT[key]){const m=new THREE.Mesh(geo,mat);m.position.set(x,vy,z);m.rotation.y=ry;m.scale.setScalar(sc);m.castShadow=true;m.receiveShadow=true;scene.add(m)}}
+const Q=Math.PI/2;
+const V=[ // [geo, dx, dz, giro]
+ [houseGeo(6,5,1,'castle'),-9,-7,0],[houseGeo(6,5,2,'wood'),-1.5,-7.5,0],[houseGeo(7,5,1,'stone'),7,-7,0],
+ [houseGeo(6,5,1,'wood'),-8,7,Math.PI],[houseGeo(6,6,2,'castle'),1,7.5,Math.PI],[houseGeo(7,5,1,'swamp'),9.5,7,Math.PI],
+ [houseGeo(5,6,1,'swamp'),-11,.5,Q],[houseGeo(5,6,1,'castle'),11.5,0,-Q],
+ [churchGeo('stone'),-4,-15.5,0],[ctowerGeo('stone'),12.5,-10.5,0],
+ [fountainGeo(),0,0,0],[stallGeo('R'),4.5,2.5,Math.PI*1.5],[stallGeo('B'),-5,2.5,Q],[stallGeo('Y'),3,-3,Math.PI],
+ [lampGeo(),-4.5,-4.5,0],[lampGeo(),4.5,-4.5,Math.PI],[lampGeo(),-4.5,4.5,0],[lampGeo(),4.5,4.5,Math.PI]
+];
+for(const [k,dx,dz,ry] of V)putGeo(k,vx+dx,vz+dz,ry);
 // ui
 
 const STY={
- pint:{n:'Pintado',bg:0x5a9a9c,fog:0,hemi:[0xfff1d6,0x6f7a58,1.35],sun:[0xffe2b0,2.1,[60,110,40]],exp:1,fil:'none',water:0x3b8fa8,deep:0x2f6f7a,vig:.18},
  atar:{n:'Atardecer',bg:0xe3a877,fog:420,hemi:[0xffcf9a,0x5d4a6e,1.0],sun:[0xff9a4a,3.0,[120,38,30]],exp:1.05,fil:'saturate(1.18) contrast(1.06) sepia(.10)',water:0x6fa0a8,deep:0x3c6672,vig:.28},
- vivo:{n:'Fantasía vivo',bg:0x9fd6ec,fog:0,hemi:[0xe4f2ff,0x7a9a4a,1.55],sun:[0xfff6dc,2.5,[50,130,60]],exp:1.0,fil:'saturate(1.4) contrast(1.1)',water:0x2fb0d0,deep:0x1f7f96,vig:.12},
  somb:{n:'Sombrío',bg:0x8a9096,fog:230,hemi:[0xb9c2cc,0x4a4e44,.95],sun:[0xd5deee,1.1,[40,90,70]],exp:.95,fil:'saturate(.55) contrast(1.12) brightness(.95)',water:0x4f6a74,deep:0x2f434b,vig:.4},
  bruma:{n:'Mañana de bruma',bg:0xdfe7e0,fog:170,hemi:[0xfff8ec,0x9aa88a,1.7],sun:[0xfff0d0,1.3,[90,80,20]],exp:1.0,fil:'saturate(.85) brightness(1.06) contrast(.96)',water:0x7ab4b8,deep:0x5f8f94,vig:.08},
- noche:{n:'Noche',bg:0x0e1424,fog:300,hemi:[0x5a6aa0,0x1a2030,.95],sun:[0x8fa8ff,1.2,[70,100,30]],exp:1.0,fil:'saturate(.85) contrast(1.05)',water:0x1d3a63,deep:0x0f2038,vig:.45,lights:true}
 };
-const vg=document.getElementById('vig');let fogR=0,curS='pint';
-const NL=[];[[0,0],[-9,-9],[9,-9],[-11,0],[11,0],[-9,9],[9,9],[0,10]].forEach(([x,z])=>{const L=new THREE.PointLight(0xffb15a,0,22,1.6);L.position.set(vx+x,vy+3.2,vz+z);scene.add(L);NL.push(L)});
+const vg=document.getElementById('vig');let fogR=0,curS='atar';
+const NL=[];
 function applyStyle(k){const S=STY[k];curS=k;
  scene.background=new THREE.Color(S.bg);scene.fog.color.set(S.bg);fogR=S.fog;
  hemi.color.set(S.hemi[0]);hemi.groundColor.set(S.hemi[1]);hemi.intensity=S.hemi[2];
@@ -126,7 +247,7 @@ function applyStyle(k){const S=STY[k];curS=k;
 const stBox=document.getElementById('st');for(const k in STY){const b=document.createElement('button');b.textContent=STY[k].n;b.dataset.k=k;b.onclick=()=>applyStyle(k);stBox.appendChild(b)}
 const spots={A:[vx,vz,2.2],M:[118,34,.7],C:[vx+14,vz+24,1.5],G:[T/2,T/2+20,.2]};
 for(const k in spots)$('b'+k).onclick=()=>look(...spots[k]);
-const q=new URLSearchParams(location.search);applyStyle(q.get('s')&&STY[q.get('s')]?q.get('s'):'pint');
+const q=new URLSearchParams(location.search);applyStyle(q.get('s')&&STY[q.get('s')]?q.get('s'):'atar');
 const s0=q.get('p')?spots[q.get('p')]:spots.A;look(s0[0],s0[1],q.get('z')?+q.get('z'):s0[2],q.get('az')?+q.get('az'):Math.PI/4);
 addEventListener('resize',()=>{aspect=innerWidth/innerHeight;cam.left=-viewH*aspect/2;cam.right=viewH*aspect/2;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 msg.textContent='Arrastra para girar · rueda/pellizco para zoom';setTimeout(()=>msg.remove(),6000);
