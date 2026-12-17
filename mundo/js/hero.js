@@ -18,15 +18,16 @@ const CFG={
    leat:{h:[8,40],s:.2,v:[0,1],m:2,ref:.07},
    hair:{h:[-10,370],s:0,v:[0,.2],m:1,ref:.03}}},
  caballero:{file:'models/caballero.glb',name:'Caballero',atk:'slash',drop:-62,zones:{
-   tab :{h:[338,376],s:.4,v:[0,1],m:0,ref:.035},
-   met :{h:[180,262],s:.05,v:[0,1],m:0,ref:.25},
-   leat:{h:[14,42],s:.3,v:[0,1],m:2,ref:.07}}},
+   tab :{h:[338,376],s:.4,v:[0,1],m:0,ref:.035,isl:1},
+   met :{h:[180,262],s:.05,v:[0,1],m:0,ref:.25,isl:1},
+   leat:{h:[14,42],s:.3,v:[0,1],m:2,ref:.07,isl:1}},
+   cls:(h,s,v)=>(s>.35&&(h>=335||h<=12)&&v>.2)?0:(s>.28?2:(v>.12?1:-1))},
  druida:{file:'models/druida.glb',name:'Druida',atk:'cast',drop:-62,zones:{
-   robe:{h:[70,175],s:.1,v:[0,1],m:0,ref:.08},
+   robe:{h:[70,175],s:.1,v:[0,1],m:0,ref:.08,isl:1},
    leat:{h:[8,40],s:.2,v:[0,1],m:2,ref:.07},
    hair:{h:[-10,370],s:0,v:[0,.2],m:1,ref:.03}}},
  monje:{file:'models/monje.glb',name:'Monje',atk:'slash',drop:-62,zones:{
-   tun :{h:[12,45],s:.4,v:[0,1],m:2,ref:.2},
+   tun :{h:[12,45],s:.4,v:[0,1],m:2,ref:.2,isl:1},
    hair:{h:[-10,370],s:0,v:[0,.2],m:1,ref:.03}}},
  paladin:{file:'models/paladin.glb',name:'Paladin',atk:'slash',zones:{
    tab :{h:[192,250],s:.1,v:[0,1],m:0,ref:.4},
@@ -34,6 +35,37 @@ const CFG={
    hair:{h:[8,40],s:.2,v:[0,.34],m:1,ref:.04}}}
 };
 const ZK=o=>Object.keys(o.zones).slice(0,4);
+/* Zonas por TELA: la textura de Tripo es un mosaico; decidir el color pixel a pixel sale a manchas.
+   Se clasifica cada triangulo por el color medio de su trocito de textura, se alisa con los triangulos vecinos
+   (quita las motas) y cada vertice guarda cuanto pertenece a cada zona (4 pesos): bordes suaves y telas uniformes. */
+function islandZones(g,map,cfg,keys,rg){
+  const n=g.attributes.position.count,out=new Float32Array(n*4),img=map&&map.image;
+  if(!img||!g.index||!g.attributes.uv)return out;
+  const W=512,cv=document.createElement('canvas');cv.width=cv.height=W;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,W,W);const px=cx.getImageData(0,0,W,W).data;
+  const idx=g.index.array,uv=g.attributes.uv,nt=idx.length/3,tc=new Int8Array(nt).fill(-1);
+  const rd=(u,v)=>{const x=Math.min(W-1,Math.max(0,(u*W)|0)),y=Math.min(W-1,Math.max(0,(v*W)|0)),o=(y*W+x)*4;return[px[o],px[o+1],px[o+2]]};
+  const pick=(h,sat,mx)=>{if(cfg.cls)return cfg.cls(h,sat,mx);
+    for(let i=0;i<4;i++){const d=cfg.zones[keys[i]];if(!d||!d.isl)continue;
+      const hh=(d.h[0]>=0&&d.h[1]>360)?(h<180?h+360:h):h;
+      if(hh>=d.h[0]&&hh<=d.h[1]&&sat>=d.s*.8&&mx>=d.v[0]&&mx<=d.v[1])return i}return -1};
+  for(let t=0;t<nt;t++){const A=idx[3*t],B=idx[3*t+1],C=idx[3*t+2],ua=uv.getX(A),va=uv.getY(A),ub=uv.getX(B),vb=uv.getY(B),uc=uv.getX(C),vc=uv.getY(C),cu=(ua+ub+uc)/3,cw=(va+vb+vc)/3;
+    let r=0,gg=0,b=0;for(const[u,v]of[[cu,cw],[(2*cu+ua)/3,(2*cw+va)/3],[(2*cu+ub)/3,(2*cw+vb)/3],[(2*cu+uc)/3,(2*cw+vc)/3]]){const c=rd(u,v);r+=c[0];gg+=c[1];b+=c[2]}
+    const R=r/1020,G=gg/1020,B2=b/1020,mx=Math.max(R,G,B2),mn=Math.min(R,G,B2),d=mx-mn,sat=mx?d/mx:0;
+    let h=0;if(d>1e-4){if(mx===R)h=((G-B2)/d+6)%6;else if(mx===G)h=(B2-R)/d+2;else h=(R-G)/d+4}h*=60;
+    tc[t]=pick(h,sat,mx)}
+  // triangulos que tocan cada vertice
+  const vt=Array.from({length:n},()=>[]);for(let t=0;t<nt;t++){vt[idx[3*t]].push(t);vt[idx[3*t+1]].push(t);vt[idx[3*t+2]].push(t)}
+  let cur=tc;
+  for(let it=0;it<3;it++){const nx=new Int8Array(nt);
+    for(let t=0;t<nt;t++){const cnt=[0,0,0,0,0];cnt[cur[t]+1]+=1.5;
+      for(let k=0;k<3;k++)for(const q of vt[idx[3*t+k]])cnt[cur[q]+1]++;
+      let b=0;for(let k=1;k<5;k++)if(cnt[k]>cnt[b])b=k;nx[t]=b-1}
+    cur=nx}
+  for(let v=0;v<n;v++){const L=vt[v];if(!L.length)continue;const w=[0,0,0,0];for(const t of L)if(cur[t]>=0)w[cur[t]]++;
+    for(let i=0;i<4;i++){let f=w[i]/L.length;const d=cfg.zones[keys[i]];
+      if(d){if(d.m===2&&rg[v]<2)f=0;else if(d.m===1&&rg[v]!==0)f=0}
+      out[4*v+i]=f}}
+  return out}
 function prepare(root,cfg){
   const keys=ZK(cfg),mats=[];
   root.traverse(o=>{
@@ -42,16 +74,18 @@ function prepare(root,cfg){
     const rg=bones.map(b=>region(b.name)),n=si.count,z=new Float32Array(n);
     for(let i=0;i<n;i++){const w=[0,0,0,0,0];for(let k=0;k<4;k++)w[rg[si.getComponent(i,k)]]+=sw.getComponent(i,k);let b=0;for(let k=1;k<5;k++)if(w[k]>w[b])b=k;z[i]=b}
     g.setAttribute('rg',new T.BufferAttribute(z,1));
+    g.setAttribute('zw',g.attributes._zw||new T.BufferAttribute(islandZones(g,o.material.map,cfg,keys,z),4));
     const m=o.material;m.roughness=.9;m.metalness=0;
     const zA=[],zB=[],zC=[];
     for(let i=0;i<4;i++){const d=cfg.zones[keys[i]];
       zA.push(d?new T.Vector4(d.h[0],d.h[1],d.s,d.ref):new T.Vector4(0,0,9,1));
       zB.push(d?new T.Vector4(d.v[0],d.v[1],d.m,0):new T.Vector4(0,0,0,0));
       zC.push(new T.Color(1,1,1))}
-    const U={zA:{value:zA},zB:{value:zB},zC:{value:zC}};m.userData.U=U;
-    m.onBeforeCompile=s=>{s.uniforms.zA=U.zA;s.uniforms.zB=U.zB;s.uniforms.zC=U.zC;
-      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float rg;varying float vRg;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRg=rg;');
-      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRg;uniform vec4 zA[4];uniform vec4 zB[4];uniform vec3 zC[4];')
+    const zD=[0,1,2,3].map(i=>{const d=cfg.zones[keys[i]];return d&&d.isl?1:0});
+    const U={zA:{value:zA},zB:{value:zB},zC:{value:zC},zD:{value:zD}};m.userData.U=U;
+    m.onBeforeCompile=s=>{s.uniforms.zA=U.zA;s.uniforms.zB=U.zB;s.uniforms.zC=U.zC;s.uniforms.zD=U.zD;
+      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float rg;varying float vRg;attribute vec4 zw;varying vec4 vZw;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRg=rg;vZw=zw;');
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRg;varying vec4 vZw;uniform float zD[4];uniform vec4 zA[4];uniform vec4 zB[4];uniform vec3 zC[4];')
        .replace('#include <map_fragment>',`#include <map_fragment>
 { vec3 c=diffuseColor.rgb; vec3 sv=pow(c,vec3(1./2.2)); float mx=max(sv.r,max(sv.g,sv.b)),mn=min(sv.r,min(sv.g,sv.b)),d=mx-mn,sat=d/(mx+1e-4);
   float h=0.; if(d>1e-4){ if(mx==sv.r)h=mod((sv.g-sv.b)/d,6.); else if(mx==sv.g)h=(sv.b-sv.r)/d+2.; else h=(sv.r-sv.g)/d+4.; } h*=60.; if(h<0.)h+=360.;
@@ -59,9 +93,9 @@ function prepare(root,cfg){
   for(int i=0;i<4;i++){ if(zB[i].w<.5)continue;
     float hh=(zA[i].x>=0.&&zA[i].y>360.)?(h<180.?h+360.:h):h; float mk=smoothstep(zA[i].x-10.,zA[i].x+4.,hh)*(1.-smoothstep(zA[i].y-4.,zA[i].y+10.,hh))*smoothstep(zA[i].z*.6,zA[i].z,sat)*smoothstep(zB[i].x-.03,zB[i].x+.001,mx)*(1.-smoothstep(zB[i].y,zB[i].y+.07,mx));
     float md=zB[i].z; float rm=(md<.5)?1.:((md<1.5)?(vRg<.5?1.:0.):(vRg>1.5?1.:0.));
-    float f=mk*rm; if(f>0.) outc=mix(outc,zC[i]*clamp(lum/zA[i].w,.25,2.2),f); }
+    float f=(zD[i]>.5)?vZw[i]:mk*rm; if(f>0.) outc=mix(outc,zC[i]*clamp(lum/zA[i].w,.25,2.2),f); }
   diffuseColor.rgb=outc; }`);};
-    m.customProgramCacheKey=()=>'heroZones'+keys.join('');m.needsUpdate=true;mats.push(m);
+    m.customProgramCacheKey=()=>'heroZones2'+keys.join('');m.needsUpdate=true;mats.push(m);
   });
   return mats;
 }
