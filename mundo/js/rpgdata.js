@@ -183,6 +183,7 @@ D.partyShare=(mem,base)=>{const top=Math.max(...mem.map(m=>m.lvl)),min=Math.ceil
 /* ---------- cadaveres, viajes, casas ---------- */
 D.CORPSE={own:10,life:150};
 D.travelCost=d=>Math.max(10,Math.round((10+d*.05)/5)*5);
+D.boatCost=d=>Math.max(10,Math.round((8+d*.03)/5)*5);
 D.houseRent=b=>Math.round(b.w*b.d*7);D.HOUSE_WEEK=7*86400e3;
 /* ---------- combate: formulas ---------- */
 D.calc={

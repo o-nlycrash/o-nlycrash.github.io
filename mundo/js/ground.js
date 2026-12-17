@@ -58,6 +58,7 @@ vec3 gcol(int id,vec2 w,vec2 dx,vec2 dy){
   if(id==6){return nat(t6,w,5.,dx,dy,.7);}
   if(id==10){vec3 b=nat(t3,w,6.,dx,dy,.3)*vec3(.9,.94,1.04); float m=vn(w*.35)*.55+vn(w*1.3)*.3+vn(w*5.)*.15; b*=.68+.62*m; float cr=1.-smoothstep(.0,.04,abs(vn(w*.5+3.)-.5)); return b*(1.-.32*cr);}
   if(id==11){vec3 b=nat(t3,w,6.,dx,dy,.3)*vec3(.38,.33,.33); float m=vn(w*.4)*.6+vn(w*1.7)*.3+vn(w*6.)*.1; b*=.65+.7*m; float cr=1.-smoothstep(.0,.04,abs(vn(w*.5+9.)-.5)); return b*(1.-.3*cr);}
+  if(id==16){return nat(t3,w,6.,dx,dy,.3)*vec3(.15,.14,.17);}
   if(id==13){vec3 j=nat(t0,w,4.2,dx,dy,.42)*vec3(.55,.80,.60); float lf=vn(w*1.6); j*=.78+.4*lf; return mix(j,vec3(.10,.17,.07),smoothstep(.7,.95,vn(w*.5+7.))*.5);}
   if(id==14){ // losas de piedra clara (deposito / banco): ajedrezado suave, juntas, grietas
     vec2 c=floor(w), f=fract(w); float ck=mod(c.x+c.y,2.), hs=h21(c+3.7);

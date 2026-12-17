@@ -89,7 +89,7 @@ X.near=P=>{const C=CC(),S=SS();let best=null,bd=3.6;
  for(const cp of CP){if(cpEmpty(cp))continue;const d=Math.hypot(cp.x-P.x,cp.z-P.z)-.7;if(d<bd&&d<2.4){bd=d;best={k:'loot',cp,d,label:cp.name,verb:'Saquear',key:'c'+cp.x+cp.z}}}
  if(C.objs)for(const o of C.objs()){const K=KIND[o.id];if(!K)continue;const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<bd){bd=d;best=Object.assign({d,key:o.id+o.x+o.z,o},K)}}
  if(C.homes)for(const [id,b] of C.homes()){const[dx,dz]=doorPos(b),d=Math.hypot(dx-P.x,dz-P.z);if(d<bd&&d<3.4){bd=d;const own=S.houses[id]&&S.houses[id].until>Date.now();best={k:'house',id,b,d,label:own?'Tu casa':'Casa',verb:own?'Entrar a':'Ver',key:'h'+id}}}
- for(const o of DYN){const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<bd){bd=d;best={k:o.k,d,label:o.label,verb:o.verb,key:o.k+o.x+o.z}}}
+ for(const o of DYN){const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<bd){bd=d;best={k:o.k,d,label:o.label,verb:o.verb,key:o.k+o.x+o.z,port:o.port}}}
  return best};
 X.open=t=>{const S=SS();if(S.dead)return;
  if(t.k==='loot')openLoot(t.cp);else if(t.k==='depot'){const tn=townNear(CC().PL,90);P2={k:'stor',name:'Depósito de '+(tn?tn.name:'la ciudad'),arr:(S.depot[tn?tn.id:'x']=S.depot[tn?tn.id:'x']||[]),cap:600,mode:'dep',f:'all'};storUI()}
@@ -98,7 +98,8 @@ X.open=t=>{const S=SS();if(S.dead)return;
  else if(t.k==='alq')Q().openDialog({id:'alq',label:'Mesa de alquimia'});
  else if(t.k==='house'){P2={k:'house',id:t.id,b:t.b};houseUI()}
  else if(t.k==='dummy'){P2={k:'dummy'};dummyUI()}
- else if(t.k==='statue'){P2={k:'statue'};statueUI()}};
+ else if(t.k==='statue'){P2={k:'statue'};statueUI()}
+ else if(t.k==='boat'){P2={k:'boat',port:t.port};boatUI(t.port)}};
 X.close=()=>{P2=null};
 X.cancel=()=>{if(TR){TR=null;toast('Entrenamiento interrumpido','#ccc')}};
 /* ---------- deposito / cofre de casa ---------- */
@@ -132,6 +133,21 @@ function portalUI(){const S=SS(),C=CC(),P=C.PL;let h='<h3>Portal del templo</h3>
  Q().setPanel(h+'</div>')}
 function portalGo(id){const S=SS(),C=CC(),t=C.towns.find(z=>z.id===id);if(!t||S.dead)return;if(S.cmb>0){toast('No puedes viajar en combate ('+Math.ceil(S.cmb)+' s)','#f88');return}
  const c=D.travelCost(Math.hypot(t.x-C.PL.x,t.y-C.PL.z));if(S.gold<c){toast('No te alcanza el oro','#f88');return}S.gold-=c;Q().closeP();C.travel(t.x+1,t.y+6);toast('Viajaste a '+t.name,'#9cf');Q().save()}
+
+/* ---------- barcos ---------- */
+const portsOf=()=>(CC().ports||[]);
+function boatUI(pt){const S=SS(),C=CC(),P=C.PL;let h='<h3>Barco · '+pt.name+'</h3><p>El capitán te lleva a otro muelle que ya conozcas. Cuesta menos que el portal y no se puede usar en combate.</p><div class="gold">Oro: <b>'+S.gold+'</b></div><div class="lst">';
+ const list=portsOf().filter(o=>o.id!==pt.id&&S.vis['p:'+o.id]).map(o=>({o,d:Math.hypot(o.x-pt.x,o.y-pt.y)})).sort((a,b)=>a.d-b.d);
+ for(const e of list){const c=D.boatCost(e.d);h+='<div class="row"><span class="it">'+e.o.name+'<br><small>'+Math.round(e.d)+' casillas</small></span><button data-x="bt:'+e.o.id+'"'+(S.gold>=c?'':' disabled')+'>'+c+' oro</button></div>'}
+ if(!list.length)h+='<p>Aún no conoces otros muelles. Llega a pie a la orilla de otras ciudades para desbloquearlos.</p>';
+ Q().setPanel(h+'</div>')}
+function boatGo(id){const S=SS(),C=CC(),o=portsOf().find(z=>z.id===id),pt=P2&&P2.port;if(!o||!pt||S.dead)return;if(S.cmb>0){toast('No puedes zarpar en combate ('+Math.ceil(S.cmb)+' s)','#f88');return}
+ const c=D.boatCost(Math.hypot(o.x-pt.x,o.y-pt.y));if(S.gold<c){toast('No te alcanza el oro','#f88');return}S.gold-=c;Q().closeP();Q().save();
+ if(C.sail)C.sail(o.x,o.y,o.name);else C.travel(o.x,o.y);toast('Zarpaste hacia '+o.name,'#9cf')}
+function ensurePorts(){const C=CC(),P=C.PL;if(!C.makeProp||!C.blockedAt)return;
+ for(const o of portsOf()){if(PDONE.has(o.id)||Math.hypot(P.x-o.x,P.z-o.y)>70)continue;if(C.blockedAt(o.x,o.y))continue;PDONE.add(o.id);
+  const m=C.makeProp('dock_boat',o.x+.5,o.y+.5,Math.atan2(o.dx,o.dy));DYN.push({k:'boat',label:o.name,verb:'Subir al barco en',x:o.x+.5+o.dx*.9,z:o.y+.5+o.dy*.9,m,port:o})}}
+const PDONE=new Set();
 /* ---------- casas ---------- */
 const WEEK=D.HOUSE_WEEK,dstr=ms=>{const d=Math.max(0,ms-Date.now()),dd=Math.floor(d/864e5),hh=Math.floor(d%864e5/36e5);return dd+' d '+hh+' h'};
 function houseUI(){const S=SS(),p=P2,id=p.id,b=p.b,rent=D.houseRent(b),own=S.houses[id]&&S.houses[id].until>Date.now(),other=!own&&Object.keys(S.houses).some(k=>S.houses[k].until>Date.now());
@@ -195,7 +211,7 @@ X.tab=name=>{const S=SS(),V=Q().VOC;let h='';
 X.chExtra=()=>{const S=SS(),m=D.stamMul(S.stam);return'<div style="margin-top:6px">Stamina: <b>'+hm(S.stam)+'</b> / 42:00 · experiencia ×'+m+(m>1?' (bono)':m<1?' (agotada: descansa)':'')+'</div>'};
 X.help=()=>'<h3>Más sistemas</h3><p><b>Cadáveres:</b> al matar a un monstruo queda un cadáver con brillo dorado. Acércate y pulsa E (o el botón) para saquearlo. Si otro jugador hizo más daño, tiene 10 s de ventaja. Se desvanece a los 2 minutos y medio.</p>'+
  '<p><b>Depósito:</b> en el edificio del Depósito, abre un cofre para guardar o retirar objetos de esa ciudad. <b>Buzón:</b> recibe lo que no te cupo en la mochila.</p><p><b>Portales:</b> en el templo, viaja a ciudades que ya visitaste pagando oro (no en combate).</p>'+
- '<p><b>Casas:</b> en cada casa del pueblo, alquila una por semana. Dentro recuperas stamina y vida más rápido y tienes un cofre propio.</p><p><b>Stamina:</b> baja mientras ganas experiencia en cacerías. Por encima de 39 h ganas +50%; por debajo de 14 h, la mitad. Se recupera descansando en casa, templo, taberna o depósito, o con el juego cerrado (tras 10 min).</p>'+
+ '<p><b>Barcos:</b> cada ciudad tiene un muelle en la orilla de un lago o del mar (a unos minutos a pie). Al llegar lo descubres; desde cualquier muelle descubierto, el capitán te lleva a otro por menos oro que el portal.</p><p><b>Cuevas:</b> las entradas con nombre del mapa llevan a cuevas de 1 o 2 pisos. Dentro hay más monstruos que fuera (un nivel de peligro más) y un jefe en la sala más lejana. Las escaleras te llevan al otro piso, la salida a la superficie está donde apareces. El mapa de la esquina muestra lo que ya exploraste (verde: salida, dorado: bajar, azul: subir). Si mueres, vuelves a la capital.</p><p><b>Casas:</b> en cada casa del pueblo, alquila una por semana. Dentro recuperas stamina y vida más rápido y tienes un cofre propio.</p><p><b>Stamina:</b> baja mientras ganas experiencia en cacerías. Por encima de 39 h ganas +50%; por debajo de 14 h, la mitad. Se recupera descansando en casa, templo, taberna o depósito, o con el juego cerrado (tras 10 min).</p>'+
  '<p><b>Alquimia:</b> en las mesas de alquimia compras pociones, frascos vacíos y runas. Las pociones devuelven un frasco que puedes vender. Los magos conjuran runas con maná, alma y una runa vacía.</p><p><b>Entrenamiento:</b> arma de entrenamiento + muñeco en las ciudades, o la estatua para entrenar con el juego cerrado.</p>';
 /* ---------- clics ---------- */
 X.click=c=>{const S=SS(),[a,b]=c.split(':');
@@ -204,6 +220,7 @@ X.click=c=>{const S=SS(),[a,b]=c.split(':');
  if(a==='sm'||a==='sf'||a==='sd'||a==='sr'){if(P2&&P2.k==='stor')storAct(c);return}
  if(a==='ml'){mailAct(c);return}
  if(a==='tv'){portalGo(b);return}
+ if(a==='bt'){boatGo(b);return}
  if(a==='hs'){houseAct(c);return}
  if(a==='tr'){if(b==='stop'){TR=null;dummyUI()}else{trainStart(+b)}return}
  if(a==='of'){S.off={k:b,t:Date.now()};Q().save();Q().closeP();$('offov').style.display='flex';return}
@@ -226,7 +243,7 @@ X.update=dt=>{const S=SS(),C=CC();if(!S||S.dead&&!S.set)return;clk+=dt;if(runeCd
  trainStep(dt);
  visT-=dt;if(visT<=0){visT=1;const P=C.PL;for(const t of C.towns){if(t.cave||t.ruin||S.vis[t.id])continue;if(Math.hypot(P.x-t.x,P.z-t.y)<t.radius*.9){S.vis[t.id]=1;toast('Portal desbloqueado: '+t.name,'#9cf')}}}
  houseT-=dt;if(houseT<=0){houseT=5;const now=Date.now();for(const id in S.houses){if(S.houses[id].until<=now){const b=C.homes&&C.homes().get(id),tn=b?townNear({x:b.x0,z:b.y0},200):null,dep=S.depot[tn?tn.id:'x']=S.depot[tn?tn.id:'x']||[];for(const x of S.houses[id].items||[])stash(dep,x);delete S.houses[id];toast('Se venció el alquiler de tu casa; tus cosas pasaron al depósito','#fa8')}}}
- placeT-=dt;if(placeT<=0){placeT=2;ensureTraining()}
+ placeT-=dt;if(placeT<=0){placeT=2;ensureTraining();ensurePorts();const P=C.PL;for(const o of portsOf()){if(!S.vis['p:'+o.id]&&Math.hypot(P.x-o.x,P.z-o.y)<9){S.vis['p:'+o.id]=1;toast('Muelle descubierto: '+o.name,'#9cf')}}}
  // paneles abiertos que dependen del tiempo
  if(P2&&P2.k==='loot'&&!canLoot(P2.cp)&&R.I.isOpen()&&Math.floor(P2.cp.t*2)%2===0)lootUI(P2.cp)};
 /* ---------- munecos y estatuas por ciudad ---------- */
