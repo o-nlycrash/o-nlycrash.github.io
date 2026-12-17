@@ -50,7 +50,7 @@ function partyXp(base){PARTY.members[0].lvl=SS().lvl;PARTY.members[0].voc=Q().VO
  for(const m of PARTY.members)if(m.sim){m.act=Math.random()*40;m.d=Math.random()*20}
  const r=D.partyShare(PARTY.members,base);return{xp:r.on?r.each:base,info:r}}
 X.onKill=o=>{const S=SS(),m=o.md,P=CC().PL;
- let base=Math.round(m.xp*D.XPMUL*(S.lvl>m.tier*8+12?.5:1));const sm=D.stamMul(S.stam);base=Math.round(base*sm);
+ let base=Math.round(m.xp*D.XPMUL);const sm=D.stamMul(S.stam);base=Math.round(base*sm);
  const pr=partyXp(base);Q().addXp(pr.xp);xpWin=60;
  if(pr.info&&pr.info.on)toast('Experiencia compartida: +'+Math.round(pr.info.bonus*100)+'% con '+pr.info.n+' miembros','#9fd');
  // botin en el cadaver

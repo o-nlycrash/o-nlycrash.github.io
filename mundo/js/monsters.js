@@ -133,7 +133,7 @@ function remove(o){const i=LIST.indexOf(o);if(i<0)return;LIST.splice(i,1);if(C.o
  o.root.traverse(x=>{if(x.isMesh){x.geometry.dispose();const m=x.material;if(m){if(m.map)m.map.dispose();m.dispose()}}})}
 // ---- aparicion por zonas ----
 const SM={t:.5,max:9,on:true};
-function pickDef(tier){const pool=[];for(const id in RPGD.MON){const m=RPGD.MON[id];if(m.tier===tier)pool.push([id,m.w]);else if(m.tier===tier-1)pool.push([id,m.w*.5])}
+function pickDef(tier){const pool=[];for(const id in RPGD.MON){const m=RPGD.MON[id];if(m.boss&&m.hp>1500)continue;if(m.tier===tier)pool.push([id,m.w]);else if(m.tier===tier-1)pool.push([id,m.w*.5])}
  if(!pool.length)return null;let t=0;for(const p of pool)t+=p[1];let r=Math.random()*t;for(const p of pool){r-=p[1];if(r<=0)return p[0]}return pool[0][0]}
 function manage(dt){
  if(!SM.on||!C.zone||!window.RPGD)return;SM.t-=dt;if(SM.t>0)return;SM.t=1.1;const P=C.PL;let n=0;

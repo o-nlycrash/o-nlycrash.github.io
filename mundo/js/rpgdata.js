@@ -224,8 +224,6 @@ D.partyShare=(mem,base)=>{const top=Math.max(...mem.map(m=>m.lvl)),min=Math.ceil
 /* ---------- cadaveres, viajes, casas ---------- */
 D.CORPSE={own:10,life:150};
 D.travelCost=d=>Math.max(10,Math.round((10+d*.05)/5)*5);
-/* peligro: del tier 1 en adelante los monstruos pegan 50% más fuerte (el tier 0 queda suave para quien empieza) */
-for(const k in D.MON){const m=D.MON[k];if(m.tier>=1&&!m._d){m.dmin=Math.round(m.dmin*1.5);m.dmax=Math.round(m.dmax*1.5);m._d=1}}
 D.boatCost=d=>Math.max(15,Math.round((12+d*.045)/5)*5);
 D.houseRent=b=>Math.round(b.w*b.d*14);D.HOUSE_WEEK=7*86400e3;
 /* ---------- combate: formulas ---------- */
@@ -238,6 +236,153 @@ D.calc={
  blockChance:(shieldSk,def)=>def?Math.min(.5,shieldSk*def/(shieldSk*def+300)):0,
  rnd:(lo,hi)=>lo+Math.random()*(hi-lo)
 };
+/* ================= progresión extendida: niveles 1–500 =================
+   Curva de experiencia cúbica, 11 zonas de peligro, 12 escalones de equipo, monstruos, jefes, invasiones y botín. */
+D.MAXLV=500;D.MAXT=10;
+D.xpFor=l=>l<=1?0:Math.round(50/3*l*l*l-100*l*l+850/3*l-200);
+D.lvlFromXp=xp=>{let lo=1,hi=D.MAXLV;while(lo<hi){const m=(lo+hi+1)>>1;if(D.xpFor(m)<=xp)lo=m;else hi=m-1}return lo};
+D.XPMUL=1;D.GOLDMUL=1;
+{const V=D.VOC;
+Object.assign(V.caballero,{hp:15,mp:5,cap:25,h0:150,m0:25});Object.assign(V.paladin,{hp:10,mp:15,cap:20,h0:140,m0:45});
+Object.assign(V.hechicero,{hp:5,mp:30,cap:10,h0:130,m0:90});Object.assign(V.druida,{hp:5,mp:30,cap:10,h0:130,m0:90});Object.assign(V.monje,{hp:14,mp:10,cap:22,h0:145,m0:40})}
+// multiplicador de daño y curación del jugador según su nivel (entrenamiento avanzado, golpes críticos, afinidad con el arma)
+D.lvMul=l=>1+Math.max(0,l-50)/140;
+// peligro por zona: región = lejanía respecto a la ciudad inicial; cerca de una ciudad el peligro baja
+D.tierAt=(ds,dc)=>Math.max(0,Math.min(D.MAXT,Math.floor(ds/100))-(dc<70?3:dc<150?1:0));
+/* ---- equipo por escalones (nivel requerido) ---- */
+D.EL=[40,55,70,90,110,135,160,200,250,300,380,450];
+D.MATS=['de obsidiana','de dragón','de meteorito','del abismo','del cielo','del infierno','de runa antigua','del eclipse','de la aurora','del vacío','del origen','de la eternidad'];
+D.GEAR=[];   // ids por escalón
+{const price=(L,m)=>Math.round(9*L*L*m/50)*50,all=['caballero','paladin','monje'],mel=['caballero','paladin','monje'],mg=['hechicero','druida'];
+ for(let k=0;k<12;k++){const L=D.EL[k],m=D.MATS[k],A=Math.round(37+k*3.7),g=D.GEAR[k]=[],add=(id,o,b)=>{id=id+'_e'+k;I[id]=Object.assign({lv:L,b:price(L,b),w:20},o);I[id].s=Math.floor(I[id].b*.15);g.push(id);return I[id]};
+  const wp=(id,n,cls,atk,rng,spd,voc,w,ex)=>add(id,Object.assign({n:n+' '+m,t:'arma',sl:'arma',cls,atk,rng,spd,vs:'Arma de gran nivel.',voc,w},ex||{}),1);
+  wp('espada','Espada','melee',A,1.9,1.15,mel,55+k*2);wp('hacha','Hacha','melee',Math.round(A*1.1),1.9,1.3,mel,75+k*2);
+  wp('garras','Garras','melee',Math.round(A*1.0),1.7,.95,['monje'],40+k);wp('arco','Arco','dist',Math.round(A*.95),8.5,1.2,['paladin'],35+k,{amo:'flecha'});
+  wp('vara_fuego','Báculo de fuego','vara',Math.round(A*.9),7,1.2,['hechicero'],25+k);wp('vara_hielo','Báculo de hielo','vara',Math.round(A*.9),7,1.2,['druida'],25+k);
+  const ar=(id,n,sl,arm,voc,w,b,ex)=>add(id,Object.assign({n:n+' '+m,t:'armadura',sl,arm,voc,vs:'Equipo de gran nivel.',w},ex||{}),b);
+  ar('casco','Yelmo','casco',Math.round(4+k*.9),mel,40+k,.6);ar('capucha','Capucha','casco',Math.round(2+k*.5),mg,8,.6,{mp:25+k*22});
+  ar('peto','Peto','peto',Math.round(8+k*1.5),mel,120+k*3,1.2);ar('tunica','Túnica','peto',Math.round(3+k*.8),mg.concat(['monje']),22,1.2,{mp:40+k*30});
+  ar('grebas','Grebas','piernas',Math.round(4+k*.9),mel,70+k*2,.8);ar('pantalon','Pantalón','piernas',Math.round(2+k*.4),mg,14,.8,{mp:20+k*12});
+  ar('botas','Botas','botas',Math.round(2+k*.6),null,35,.4);
+  add('escudo',{n:'Escudo '+m,t:'escudo',sl:'escudo',def:Math.round(30+k*4.5),voc:mel,vs:'Escudo de gran nivel.',w:90+k*3},.9);
+  add('anillo',{n:'Anillo '+m,t:'anillo',sl:'anillo',atk:Math.round(4+k*1.4),hp:60+k*60,vs:'Anillo de poder.',w:2},.5);
+  add('amuleto',{n:'Amuleto '+m,t:'amuleto',sl:'amuleto',arm:Math.round(3+k*.7),hp:100+k*120,mp:50+k*60,vs:'Amuleto de poder.',w:3},.6)}
+ I.mochila_refor={n:'Mochila reforzada',t:'mochila',sl:'mochila',slots:36,lv:40,w:35,b:9000,s:3500,vs:'+36 espacios.'};I.mochila_runa={n:'Mochila rúnica',t:'mochila',sl:'mochila',slots:42,lv:100,w:40,b:60000,s:20000,vs:'+42 espacios.'};
+ I.mochila_vacio={n:'Mochila del vacío',t:'mochila',sl:'mochila',slots:50,lv:200,w:45,b:300000,s:100000,vs:'+50 espacios.'};I.mochila_eterna={n:'Mochila eterna',t:'mochila',sl:'mochila',slots:60,lv:300,w:50,b:900000,s:300000,vs:'+60 espacios.'}}
+/* ---- pociones de alto nivel ---- */
+{const P=(id,n,o)=>I[id]=Object.assign({n,t:'pocion',cd:1.5,st:1,w:20},o);
+ P('pocion_vida_d','Poción de vida definitiva',{heal:1500,b:650,s:210,lv:120,voc:['caballero','paladin','monje'],vs:'Recupera 1500 de vida.'});
+ P('pocion_vida_x','Poción de vida divina',{heal:2800,b:1300,s:430,lv:240,voc:['caballero','paladin','monje'],vs:'Recupera 2800 de vida.'});
+ P('pocion_mana_s','Poción de maná suprema',{mana:650,b:380,s:120,lv:90,voc:['hechicero','druida','paladin','monje'],vs:'Recupera 650 de maná.'});
+ P('pocion_mana_d','Poción de maná definitiva',{mana:1200,b:700,s:230,lv:180,voc:['hechicero','druida','paladin','monje'],vs:'Recupera 1200 de maná.'});
+ P('pocion_mana_x','Poción de maná divina',{mana:2200,b:1300,s:430,lv:300,voc:['hechicero','druida','paladin','monje'],vs:'Recupera 2200 de maná.'});
+ P('pocion_esp_s','Poción de espíritu suprema',{heal:700,mana:380,b:560,s:180,lv:100,voc:['paladin','monje'],vs:'Recupera 700 de vida y 380 de maná.'});
+ P('pocion_esp_d','Poción de espíritu definitiva',{heal:1400,mana:800,b:1000,s:330,lv:200,voc:['paladin','monje'],vs:'Recupera 1400 de vida y 800 de maná.'});
+ P('pocion_vida_s','Poción de vida mágica',{heal:900,b:420,s:140,lv:100,voc:['hechicero','druida'],vs:'Recupera 900 de vida.'});
+ P('pocion_vida_s2','Poción de vida mágica mayor',{heal:2000,b:900,s:300,lv:220,voc:['hechicero','druida'],vs:'Recupera 2000 de vida.'});
+ const gem=(id,n,s,vs)=>I[id]={n,t:'misc',st:1,w:1,s,vs};gem('gema_rubi','Rubí',900);gem('gema_zafiro','Zafiro',2500);gem('gema_diamante','Diamante',6500);gem('gema_origen','Gema del origen',16000)}
+/* ---- monstruos ---- */
+// fila: id, nombre, modelo, escala, tinte, zona, vida, exp, armadura, [trofeo común, trofeo raro], opciones
+{D.DMGK=.135;const kHP=L=>150+(L-1)*15,MID=[4,14,27,45,68,95,130,175,230,305,420],TM=[1,.7,1,1,1,1,1,1,1,1,1];
+ const dmg=(t,dn)=>{const x=Math.round(kHP(MID[t])*D.DMGK*TM[t]*dn);return[Math.max(2,Math.round(x*.3)),x]};
+ const gemFor=t=>t>=9?'gema_origen':t>=7?'gema_diamante':t>=5?'gema_zafiro':'gema_rubi';
+ const gearK={3:[0],4:[0,1],5:[1,2,3],6:[3,4],7:[4,5,6],8:[6,7],9:[7,8,9],10:[9,10,11]};
+ const potFor=t=>t<=3?['pocion_vida_g','pocion_vida_u']:t<=5?['pocion_vida_u','pocion_mana_g','pocion_esp_g']:t<=7?['pocion_vida_d','pocion_mana_s','pocion_esp_s']:['pocion_vida_x','pocion_mana_d','pocion_esp_d'];
+ const build=(r,boss)=>{const [id,n,base,sc,tint,t,hp,xp,arm,tr,o]=r,op=o||{},dn=op.dn||1,[dmin,dmax]=dmg(t,dn*(boss?1.5:1));
+  const ids=tr.map((nm,i)=>{const tid=id+'_tr'+i;I[tid]={n:nm,t:'misc',st:1,w:i?4:3,s:Math.max(2,Math.round(xp*(i?.55:.07))),vs:'Se vende a un mercader.'};return tid});
+  const loot=[[ids[0],.65,1,2],[ids[1],boss?1:.12,1,1]];
+  if(t>=3){const pool=[];for(const k of gearK[t]||[])for(const g of D.GEAR[k])pool.push(g);for(let i=0;i<(boss?5:3);i++)loot.push([pool[(Math.random()*pool.length)|0],boss?.08:.004,1,1]);loot.push([gemFor(t),boss?.9:.012,1,boss?3:1]);const ps=potFor(t);loot.push([ps[(Math.random()*ps.length)|0],.06,1,2])}
+  D.MON[id]={n,base,sc,hp,dmin,dmax,arm,xp,tier:t,w:boss?1:(op.w||8),tint,gold:[Math.round(xp*.05),Math.round(xp*(boss?.9:.22))],loot};if(boss)D.MON[id].boss=1};
+ // ajustes de los monstruos que ya existían
+ const old={esqueleto:[1,80,42,2],orco:[1,95,48,2],lobo_alfa:[2,220,120,4],esqueleto_guerrero:[2,250,135,6],orco_bruto:[2,300,150,6],lobo_sombra:[3,520,320,8],esqueleto_noble:[3,700,450,11],orco_destructor:[3,950,640,14],rey_esqueleto:[3,900,650,12,1.3],jefe_orco:[3,800,580,12,1.3]};
+ for(const id in old){const m=D.MON[id],[t,hp,xp,arm,dn]=old[id];m.tier=t;m.hp=hp;m.xp=xp;m.arm=arm;const d=dmg(t,dn||1);m.dmin=d[0];m.dmax=d[1];if(t>=3){const x=D.MON[id].gold;m.gold=[Math.round(xp*.05),Math.round(xp*.22)];if(m.boss)m.gold=[Math.round(xp*.2),Math.round(xp*.9)]}}
+ const R=[
+ ['goblin','Goblin','orco',.72,0x78b04c,1,55,22,1,['Oreja de goblin','Daga mellada']],
+ ['orco_lancero','Orco lancero','orco',1.05,0xc9b27a,1,150,78,3,['Lanza astillada','Brazalete de cuero']],
+ ['zombi','Zombi','esqueleto',1.1,0x7a9a5a,2,280,120,3,['Carne podrida','Mortaja vieja']],
+ ['ciclope','Cíclope','orco',1.5,0xb08d6a,2,320,170,8,['Ojo de cíclope','Garrote roto']],
+ ['minotauro','Minotauro','orco',1.2,0x7a4b32,2,360,190,8,['Cuerno de minotauro','Hacha mellada']],
+ ['gigante_colinas','Gigante de las colinas','orco',1.9,0x8a9a6a,3,1100,520,12,['Dedo de gigante','Maza de piedra']],
+ ['minotauro_mago','Minotauro mago','orco',1.25,0x4a5a9a,3,720,470,8,['Bastón de minotauro','Amuleto tosco'],{dn:1.25}],
+ ['arana_gigante','Araña gigante','lobo',1.6,0x1a1a1a,4,1300,900,12,['Veneno de araña','Seda reforzada'],{dn:1.1}],
+ ['senor_orco','Señor orco','orco',1.5,0x6a1f1f,4,1000,700,15,['Estandarte orco','Colmillo de jefe']],
+ ['nigromante','Nigromante','esqueleto',1.25,0x5a2a6a,4,900,750,8,['Grimorio quemado','Cráneo ritual'],{dn:1.3}],
+ ['troll_piedra','Troll de piedra','orco',1.7,0x8a8a8a,4,1500,1000,18,['Piedra viva','Núcleo de roca']],
+ ['dragon_verde','Dragón verde','lobo',2,0x2f8a3a,5,1700,1300,20,['Escama de dragón','Corazón de dragón'],{dn:1.1}],
+ ['golem_piedra','Gólem de piedra','orco',1.9,0x77777a,5,2200,1500,28,['Fragmento de gólem','Núcleo rúnico']],
+ ['caballero_oscuro','Caballero oscuro','esqueleto',1.35,0x303040,5,2000,1450,22,['Hoja ennegrecida','Sello oscuro'],{dn:1.2}],
+ ['dragon_senor','Dragón señor','lobo',2.3,0x7a1a1a,6,2600,2300,26,['Colmillo de dragón señor','Escama carmesí'],{dn:1.15}],
+ ['hidra','Hidra','lobo',2.2,0x2a7a6a,6,3000,2300,24,['Cabeza de hidra','Veneno de hidra']],
+ ['liche_menor','Liche menor','esqueleto',1.5,0x6a8aff,6,2800,2200,18,['Filacteria agrietada','Corona de huesos'],{dn:1.3}],
+ ['behemot','Behemot','orco',2.4,0x6a5a4a,7,5200,3600,34,['Cuerno de behemot','Piel de behemot']],
+ ['hechicero_oscuro','Hechicero oscuro','esqueleto',1.5,0x7a1a9a,7,4200,3800,20,['Orbe oscuro','Túnica rasgada'],{dn:1.3}],
+ ['perro_infernal','Perro infernal','lobo',2,0xaa2a1a,7,6500,3500,30,['Colmillo infernal','Brasa viva']],
+ ['demonio','Demonio','orco',2.2,0xaa1a1a,8,8200,6000,40,['Cuerno de demonio','Tridente herrumbroso'],{dn:1.1}],
+ ['coloso_hierro','Coloso de hierro','orco',2.8,0x55606a,8,11000,6500,60,['Placa de coloso','Engranaje rúnico']],
+ ['dragon_antiguo','Dragón antiguo','lobo',2.8,0x3a2a1a,8,9000,6200,42,['Garra de dragón antiguo','Escama ancestral'],{dn:1.15}],
+ ['demonio_abisal','Demonio abisal','orco',2.4,0x3a0a3a,9,12500,9500,50,['Ala abisal','Sello del abismo'],{dn:1.1}],
+ ['liche_ancestral','Liche ancestral','esqueleto',1.9,0x44aaff,9,11500,9800,36,['Filacteria ancestral','Cetro de huesos'],{dn:1.3}],
+ ['bestia_vacio','Bestia del vacío','lobo',3,0x181028,9,14000,9200,52,['Ojo del vacío','Garra espectral']],
+ ['arconte','Arconte','orco',2.7,0xdd8822,10,21000,15000,60,['Corona de arconte','Llama eterna'],{dn:1.1}],
+ ['dragon_primordial','Dragón primordial','lobo',3.3,0xc03a1a,10,24000,16000,62,['Escama primordial','Aliento solidificado'],{dn:1.15}],
+ ['titan_ceniza','Titán de ceniza','orco',3.2,0x888888,10,28000,18000,70,['Corazón de ceniza','Fragmento de titán']]];
+ for(const r of R)build(r,false);
+ const B=[
+ ['reina_arana','Reina araña','lobo',2.4,0x2a1a3a,4,6500,5200,18,['Ponzoña real','Corona de seda']],
+ ['gran_golem','Gran gólem','orco',2.6,0x66666a,5,10000,8000,32,['Corazón de gólem','Runa colosal']],
+ ['hidra_madre','Hidra madre','lobo',3,0x1a6a5a,6,15000,12000,30,['Cabeza de hidra madre','Veneno ancestral']],
+ ['rey_infernal','Rey infernal','orco',2.9,0x8a1010,7,30000,22000,42,['Corona infernal','Cetro de fuego']],
+ ['principe_demonio','Príncipe demonio','orco',3,0x4a0a2a,8,50000,40000,52,['Cuerno del príncipe','Sello demoníaco']],
+ ['emperador_abisal','Emperador abisal','orco',3.2,0x200a3a,9,80000,70000,60,['Trono astillado','Corona abisal']],
+ ['devorador_mundos','Devorador de mundos','lobo',4,0x100810,10,140000,120000,72,['Colmillo del fin','Núcleo del vacío']]];
+ for(const r of B)build(r,true)}
+/* ---- invasiones por nivel ---- */
+D.RAIDS=[
+ {id:'r_manada',n:'Manada hambrienta',lv:[1,15],warn:'Una manada de lobos ronda',waves:[['lobo',8],['lobo_alfa',3]]},
+ {id:'r_orcos',n:'Invasión orca',lv:[5,30],warn:'Una horda de orcos se acerca a',waves:[['orco',6],['orco_bruto',3],['jefe_orco',1]]},
+ {id:'r_huesos',n:'Alzamiento de huesos',lv:[10,40],warn:'Los muertos despiertan cerca de',waves:[['esqueleto',7],['esqueleto_guerrero',3],['rey_esqueleto',1]]},
+ {id:'r_gigantes',n:'Marcha de gigantes',lv:[30,70],warn:'Gigantes y cíclopes marchan hacia',waves:[['ciclope',6],['minotauro',4],['gigante_colinas',3],['minotauro_mago',2]]},
+ {id:'r_aranas',n:'Nido de arañas',lv:[50,90],warn:'Un enjambre de arañas cae sobre',waves:[['arana_gigante',6],['senor_orco',3],['reina_arana',1]]},
+ {id:'r_dragones',n:'Vuelo de dragones',lv:[75,130],warn:'Dragones sobrevuelan',waves:[['dragon_verde',5],['golem_piedra',3],['gran_golem',1]]},
+ {id:'r_hidras',n:'Pantano hirviente',lv:[105,170],warn:'Hidras y liches emergen cerca de',waves:[['hidra',5],['dragon_senor',4],['liche_menor',3],['hidra_madre',1]]},
+ {id:'r_infierno',n:'Puertas del infierno',lv:[150,230],warn:'Las puertas del infierno se abren en',waves:[['perro_infernal',6],['behemot',4],['hechicero_oscuro',4],['rey_infernal',1]]},
+ {id:'r_demonios',n:'Legión demoníaca',lv:[200,300],warn:'Una legión demoníaca asedia',waves:[['demonio',6],['coloso_hierro',3],['dragon_antiguo',3],['principe_demonio',1]]},
+ {id:'r_abismo',n:'Marea del abismo',lv:[260,380],warn:'El abismo se desborda sobre',waves:[['demonio_abisal',6],['liche_ancestral',4],['bestia_vacio',4],['emperador_abisal',1]]},
+ {id:'r_fin',n:'El fin de los tiempos',lv:[340,500],warn:'El cielo se parte sobre',waves:[['arconte',5],['dragon_primordial',4],['titan_ceniza',3],['devorador_mundos',1]]}];
+/* ---- hechizos de alto nivel ---- */
+{const S=D.SPELLS,add=(v,a)=>{for(const s of a)S[v].push(s)};
+ add('caballero',[{id:'golpe_titan',n:'Golpe de titán',lv:60,mp:140,cd:6,k:'strike',mul:3,vs:'Un golpe con 300% de daño.'},{id:'ira_acero',n:'Ira de acero',lv:100,mp:300,cd:9,k:'aoe',r:3,mul:2.6,melee:1,vs:'Una oleada de golpes a todos cerca.'},{id:'carga_heroica',n:'Carga heroica',lv:150,mp:260,cd:7,k:'strike',mul:4.5,vs:'Un golpe devastador con 450% de daño.'},{id:'furia_ancestral',n:'Furia ancestral',lv:220,mp:600,cd:30,k:'buff',buff:{atk:.8},dur:12,vs:'+80% de daño durante 12 s.'}]);
+ add('paladin',[{id:'flecha_sagrada',n:'Flecha sagrada',lv:60,mp:150,cd:5,k:'strike',mul:3,ranged:1,vs:'Un disparo sagrado con 300% de daño.'},{id:'luz_curativa',n:'Luz curativa',lv:90,mp:220,cd:3,k:'heal',a:450,b:9,vs:'Recupera muchísima vida.'},{id:'tormenta_luz',n:'Tormenta de luz',lv:130,mp:340,cd:8,k:'aoe',r:3.6,mul:2.6,ranged:1,vs:'Una lluvia de luz sobre un grupo.'},{id:'sentencia',n:'Sentencia final',lv:200,mp:520,cd:6,k:'dmg',lo:3,hi:5,a:120,vs:'Un juicio devastador a distancia.'}]);
+ add('hechicero',[{id:'tormenta_almas',n:'Tormenta de almas',lv:60,mp:420,cd:10,k:'aoe',r:4.6,mul:4.2,self:1,vs:'Almas ardientes a tu alrededor.'},{id:'aniquilar',n:'Aniquilar',lv:100,mp:500,cd:4,k:'dmg',lo:3,hi:5.2,a:90,vs:'Un rayo devastador a distancia.'},{id:'cometa',n:'Cometa',lv:150,mp:900,cd:12,k:'aoe',r:5.5,mul:6,self:1,vs:'Un cometa cae a tu alrededor.'},{id:'fin_tiempos',n:'Fin de los tiempos',lv:220,mp:1600,cd:18,k:'aoe',r:6.2,mul:9,self:1,vs:'Una explosión inmensa.'}]);
+ add('druida',[{id:'tormenta_hielo2',n:'Gran ventisca',lv:60,mp:420,cd:10,k:'aoe',r:4.6,mul:4.2,self:1,vs:'Hielo sobre todo lo cercano.'},{id:'cura_gran',n:'Gran curación',lv:80,mp:280,cd:3,k:'heal',a:520,b:10,vs:'Recupera muchísima vida.'},{id:'espina_gran',n:'Espina colosal',lv:110,mp:500,cd:4,k:'dmg',lo:3,hi:5.2,a:90,vs:'Una espina de hielo enorme.'},{id:'invierno_eterno',n:'Invierno eterno',lv:200,mp:1500,cd:18,k:'aoe',r:6.2,mul:9,self:1,vs:'Un invierno que lo cubre todo.'}]);
+ add('monje',[{id:'puño_dragon',n:'Puño de dragón',lv:60,mp:130,cd:6,k:'strike',mul:3,vs:'Un golpe con 300% de daño.'},{id:'meditar_profundo',n:'Meditación profunda',lv:90,mp:200,cd:4,k:'heal',a:420,b:8.5,vs:'Recupera muchísima vida.'},{id:'danza_tempestad',n:'Danza de la tempestad',lv:140,mp:320,cd:8,k:'aoe',r:3,mul:2.8,melee:1,vs:'Una danza de golpes a todos cerca.'},{id:'cuerpo_diamante',n:'Cuerpo de diamante',lv:200,mp:500,cd:30,k:'buff',buff:{arm:40},dur:14,vs:'+40 de armadura durante 14 s.'}])}
+/* ---- tiendas con el primer escalón de equipo ---- */
+{const sm=D.SHOP,g0=D.GEAR[0];const only=f=>g0.filter(f);
+ sm.npc_smith.buy=sm.npc_smith.buy.concat(only(x=>/^(espada|hacha|garras|casco|peto|grebas|botas|escudo)_/.test(x)));
+ sm.npc_mage.buy=sm.npc_mage.buy.concat(only(x=>/^(vara_|capucha|tunica|pantalon|botas)/.test(x)),['pocion_mana_s','pocion_vida_s']);
+ sm.npc_keeper.buy=sm.npc_keeper.buy.concat(only(x=>/^arco_/.test(x)));
+ sm.npc_merchant.buy=sm.npc_merchant.buy.concat(['pocion_vida_d','pocion_mana_d','pocion_esp_s','pocion_esp_d','mochila_refor','mochila_runa'])}
+/* ---- misiones de nivel medio y alto ---- */
+{const mq=(id,npc,n,lv,txt,m,cnt,item,done)=>{const xp=Math.round(cnt*D.MON[m[0]].xp*.8);D.QUESTS.push({id,npc,n,lv,txt,kind:'kill',m,cnt,xp,gold:Math.round(xp*.5),item,done})};
+ mq('q_minotauros','npc_merchant','Cuernos y caravanas',30,'Unos minotauros atacan las caravanas. Elimina 12.',['minotauro'],12,['pocion_vida_g',6],'Las rutas vuelven a ser seguras.');
+ mq('q_gigantes','npc_guard','Gigantes en la cordillera',32,'Los gigantes de las colinas bajan al valle. Derrota a 8.',['gigante_colinas'],8,['pocion_vida_u',5],'El valle respira tranquilo.');
+ mq('q_aranas','npc_keeper','Telarañas en las cuevas',55,'Un nido de arañas gigantes bloquea el paso. Mata a 12.',['arana_gigante'],12,['botas_e0',1],'El paso quedó libre.');
+ mq('q_nigros','npc_librarian','Rituales prohibidos',62,'Unos nigromantes profanan las tumbas. Destruye a 10.',['nigromante'],10,['amuleto_e0',1],'Las tumbas descansan en paz.');
+ mq('q_trolls','npc_guard','Trolls de piedra',70,'Los trolls de piedra derrumban las minas. Elimina 12.',['troll_piedra'],12,['anillo_e1',1],'Las minas vuelven a abrir.');
+ mq('q_dragones','npc_merchant','Cazadores de dragones',85,'Los dragones verdes arrasan los caminos. Derrota a 15.',['dragon_verde'],15,['mochila_runa',1],'Una hazaña digna de cantar.');
+ mq('q_golems','npc_smith','Gólems rebeldes',95,'Gólems fuera de control vagan por la región. Destruye 15.',['golem_piedra'],15,['botas_e3',1],'Buen trabajo con el martillo.');
+ mq('q_hidras','npc_keeper','El pantano hirviente',120,'Las hidras infestan los pantanos. Elimina 15.',['hidra'],15,['anillo_e4',1],'Los pantanos quedaron en calma.');
+ mq('q_behemot','npc_guard','Gigantes de cuerno',160,'Los behemots destrozan las aldeas. Derrota a 15.',['behemot'],15,['amuleto_e6',1],'Las aldeas se reconstruyen.');
+ mq('q_demonios','npc_guard','Puertas del infierno',215,'Demonios cruzan las puertas. Elimina 20.',['demonio'],20,['amuleto_e7',1],'El infierno retrocede.');
+ mq('q_abismo','npc_merchant','Marea del abismo',280,'Demonios del abismo emergen sin parar. Derrota a 20.',['demonio_abisal'],20,['anillo_e9',1],'El abismo se cierra por ahora.');
+ mq('q_arconte','npc_keeper','La caída de los arcontes',360,'Los arcontes marchan sobre el reino. Elimina 20.',['arconte'],20,['amuleto_e10',1],'Tu leyenda será eterna.')}
+/* ---- daño y curación del jugador escalan con el nivel ---- */
+{const C0=D.calc,LM=D.lvMul;
+ D.calc=Object.assign({},C0,{
+  meleeMax:(a,s,l,b)=>Math.max(1,Math.round(C0.meleeMax(a,s,l,b)*LM(l))),
+  wandMax:(a,m,l)=>Math.max(1,Math.round(C0.wandMax(a,m,l)*LM(l))),
+  spellRange:(sp,m,l)=>{const r=C0.spellRange(sp,m,l),k=LM(l);return[Math.max(1,Math.round(r[0]*k)),Math.max(2,Math.round(r[1]*k))]},
+  healRange:(sp,m,l)=>{const r=C0.healRange(sp,m,l),k=LM(l);return[Math.round(r[0]*k),Math.round(r[1]*k)]}})}
 D.RARITY=[{n:'',m:1,c:'#fff'},{n:'Fino',m:1.12,c:'#6ec6ff'},{n:'Raro',m:1.25,c:'#c68bff'},{n:'Épico',m:1.45,c:'#ffb347'}];
 D.rollRarity=()=>{const r=Math.random();return r<.008?3:r<.05?2:r<.18?1:0};
 if(typeof module!=='undefined')module.exports=D;else root.RPGD=D;

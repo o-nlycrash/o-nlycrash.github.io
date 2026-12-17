@@ -33,7 +33,7 @@ function toast(t,c){const e=document.createElement('div');e.textContent=t;if(c)e
 R.toast=toast;
 const num=(t,x,z,c,dy)=>C.ftext(t,x,dy||2.2,z,c);
 /* ================= experiencia y habilidades ================= */
-function addXp(n){if(n<=0)return;S.xp+=n;let up=false;while(S.xp>=D.xpFor(S.lvl+1)){S.lvl++;up=true;}
+function addXp(n){if(n<=0)return;S.xp+=n;let up=false;while(S.lvl<D.MAXLV&&S.xp>=D.xpFor(S.lvl+1)){S.lvl++;up=true;}
  if(up){snd('level');S.hp=maxHp();S.mp=maxMp();C.banner('Nivel '+S.lvl,'¡Subiste de nivel!');toast('Nivel '+S.lvl+': vida y maná al máximo','#ffe27a');
   const sp=D.SPELLS[VOC].filter(s=>s.lv===S.lvl);for(const s of sp)toast('Nuevo hechizo: '+s.n,'#b8e0ff')}
  num('+'+n+' xp',C.PL.x,C.PL.z,'#9cf',2.8)}
@@ -182,13 +182,13 @@ function dlgClick(e){const b=e.target.closest('button');if(!b)return;const dd=b.
  if(dd.fin){const q=qDef(dd.fin);if(q.kind==='talk'||qReady(q)){finishQ(q);renderDialog()}return}}
 /* ================= invasiones ================= */
 let raid=null;
-function raidCheck(){if(!raid)return;const left=C.Mon.list.filter(o=>o.raid&&!o.dead).length;if(left===0){const g=300+S.lvl*40;S.gold+=g;addXp(150+S.lvl*40);C.banner('Invasión repelida','Recompensa: '+g+' oro');raid=null;save()}}
+function raidCheck(){if(!raid)return;const left=C.Mon.list.filter(o=>o.raid&&!o.dead).length;if(left===0){const g=300+S.lvl*S.lvl*6;S.gold+=g;addXp(150+S.lvl*S.lvl*8);C.banner('Invasión repelida','Recompensa: '+g+' oro');raid=null;save()}}
 function startRaid(force){if(raid)return;const P=C.PL;let best=null,bd=1e9;for(const t of C.towns){if(t.cave||t.ruin)continue;const d=Math.hypot(t.x-P.x,t.y-P.z);if(d<bd&&d<260){bd=d;best=t}}
  if(!best){if(force)toast('No hay ciudad cerca para una invasión','#f88');return}
- const lvl=S.lvl,list=D.RAIDS.filter(r=>lvl>=10||r.id==='r_manada'||r.id==='r_orcos'),def=list[ri(0,list.length-1)];
+ const lvl=S.lvl,list=D.RAIDS.filter(r=>lvl>=r.lv[0]&&lvl<=r.lv[1]),def=list[ri(0,list.length-1)];
  const f=Math.min(1,.35+lvl/14);let n=0;raid={t:0,def,town:best};
  C.banner(def.n,def.warn+' '+best.name+'!');toast(def.n+': defiende '+best.name,'#ff9a5a');
- for(const w of def.waves){const c=Math.max(1,Math.round(w[1]*f));if(w[0].includes('jefe')||w[0].includes('rey')){if(lvl<14)continue}
+ for(const w of def.waves){const c=Math.max(1,Math.round(w[1]*f));if(w[1]===1&&lvl<def.lv[0]+4)continue
   for(let k=0;k<c;k++){const a=Math.random()*6.283,r=best.radius+20+Math.random()*10;C.Mon.spawnWhenReady(w[0],best.x+Math.cos(a)*r,best.y+Math.sin(a)*r,{raid:true,hx:best.x,hz:best.y});n++}}
  raid.n=n;raid.t=0}
 R.startRaid=startRaid;
@@ -281,7 +281,9 @@ function renderPanel(){let h='';const tabs=[['inv','Mochila'],['ch','Personaje']
  $('pbody').innerHTML=h;openPanel()}
 function helpHtml(){return'<h3>Guía rápida</h3><p><b>Moverte:</b> WASD o flechas (en el celular, el joystick). <b>Atacar:</b> Espacio o el botón Atacar: golpea al monstruo más cercano al alcance de tu arma.</p>'+
  '<p><b>Hechizos:</b> teclas 1 a 4 (o toca los botones de abajo). Cuestan maná y se desbloquean por nivel. <b>Pociones:</b> H vida, J maná.</p>'+
- '<p><b>Subir de nivel:</b> derrota monstruos. Cuanto más lejos de las ciudades, más peligrosos y más experiencia dan. Tu arma, escudo y magia también suben usándolos.</p>'+
+ '<p><b>Subir de nivel:</b> derrota monstruos. Cuanto más lejos de Puerto Alba, más peligrosos y más experiencia dan. Tu arma, escudo y magia también suben usándolos.</p>'+
+ '<p><b>Niveles hasta 500:</b> cada nivel cuesta más que el anterior. Hasta el nivel 20 avanzas rápido; a partir del 100 hacen falta cientos de horas. Con cada nivel ganas vida, maná y capacidad según tu vocación, y tu daño y curación aumentan.</p>'+
+ '<p><b>Zonas de peligro:</b> cerca de las ciudades hay criaturas suaves; las cuevas y las tierras lejanas guardan monstruos fuertes y jefes. El equipo de nivel 40 en adelante solo lo sueltan los monstruos y los jefes. Cuando sube de nivel tu personaje, llegan invasiones a las ciudades que se ajustan a tu nivel.</p>'+
  '<p><b>Botín y oro:</b> los monstruos sueltan oro y objetos que van directo a tu mochila (si hay espacio y peso). Véndelos a los mercaderes, herreros y taberneros.</p>'+
  '<p><b>Equipo:</b> abre la Mochila (tecla I), toca un objeto y elige Equipar. Algunos son raros y más fuertes. Cada objeto pide nivel y vocación.</p>'+
  '<p><b>Misiones:</b> habla con los habitantes (E). <b>Invasiones:</b> de vez en cuando una horda ataca una ciudad: defiéndela para ganar recompensa.</p>'+

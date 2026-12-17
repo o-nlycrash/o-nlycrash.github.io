@@ -22,6 +22,7 @@
   };
   const floorsOf = (link, tier) => { const h = hs(link.id || link.name || 'x') % 4; return h === 0 || (tier >= 2 && h === 1) ? 2 : 1 };
 
+  const MAXT = (window.RPGD && RPGD.MAXT) || 3;
   function make(link, floor, tier, PROPS) {
     const th = THEMES[themeOf(link)], floors = floorsOf(link, tier);
     const R = rng(hs((link.id || link.name) + ':' + floor));
@@ -103,14 +104,14 @@
     const spawns = [];
     const MON = (window.RPGD && RPGD.MON) || {};
     const pick = (t, boss) => { const pool = []; for (const id in MON) { const m = MON[id]; if (!!m.boss !== !!boss && boss !== undefined) continue; if (m.tier === t) pool.push([id, m.w || 1]); else if (!boss && m.tier === t - 1) pool.push([id, (m.w || 1) * .5]) } if (!pool.length) return null; let s = 0; for (const p of pool) s += p[1]; let r = R() * s; for (const p of pool) { r -= p[1]; if (r <= 0) return p[0] } return pool[0][0] };
-    const mt = Math.min(3, tier + floor);
+    const mt = Math.min(MAXT, tier + floor);
     let bossPos = null;
     for (const o of live) {
       if (o === live[0]) continue;
       const isBoss = (o === far && floor === floors);
       const area = Math.PI * o.rx * o.ry, n = isBoss ? 3 : Math.max(1, Math.min(5, Math.floor(area / 60)));
       for (let k = 0; k < n; k++) { const a = R() * 6.28, r = R() * Math.min(o.rx, o.ry) * .7, p = nearFree(o.x + Math.cos(a) * r, o.y + Math.sin(a) * r); const id = pick(mt, false); if (id) spawns.push({ id, x: p[0] + OX + .5, z: p[1] + OY + .5, room: live.indexOf(o) }) }
-      if (isBoss) { const t2 = Math.min(3, mt + 1); let id = pick(t2, true) || pick(t2, false) || pick(mt, false); const p = nearOpen(o.x, o.y); if (id) { spawns.push({ id, x: p[0] + OX + .5, z: p[1] + OY + .5, boss: 1, room: live.indexOf(o) }); bossPos = [p[0], p[1]] } }
+      if (isBoss) { const t2 = Math.min(MAXT, mt + 1); let id = pick(t2, true) || pick(t2, false) || pick(mt, false); const p = nearOpen(o.x, o.y); if (id) { spawns.push({ id, x: p[0] + OX + .5, z: p[1] + OY + .5, boss: 1, room: live.indexOf(o) }); bossPos = [p[0], p[1]] } }
     }
     // datos de chunk
     const chunks = new Map();
