@@ -28,12 +28,12 @@ canvas#c{display:block;width:100vw;height:100vh;filter:saturate(1.16) contrast(1
 <div id="dvig"></div><div id="dfade"></div><div id="ui"></div><canvas id="mm" width="336" height="336"></canvas><div id="banner"></div>
 <div id="dbg"></div><div id="hint">WASD/flechas: mover · Espacio: atacar · Rueda: zoom · M: mapa grande · Shift: correr · Enter: chat</div>
 <div id="stick"><i></i></div><button id="atk">Atacar</button><div id="load">Cargando mundo…</div>
-<script src="three.min.js"></script><script src="vocation.js?v=1"></script><script src="js/hero.js?v=20261219c"></script>
-<script src="js/props.js?v=20261219c"></script><script src="js/interiors.js?v=20261219c"></script><script src="js/world2.js?v=20261219c"></script><script src="js/buildings.js?v=20261219c"></script><script src="js/ground.js?v=20261219c"></script><script src="js/rpgdata.js?v=20261219c"></script><script src="js/monsters.js?v=20261219c"></script><script src="js/dungeon.js?v=20261219c"></script><script src="js/audio.js?v=20261219c"></script><script src="js/rpg.js?v=20261219c"></script><script src="js/rpg2.js?v=20261219c"></script><script src="js/chat.js?v=20261219c"></script><script src="js/net.js?v=20261219c"></script>
+<script src="three.min.js"></script><script src="vocation.js?v=1"></script><script src="js/hero.js?v=20261219e"></script>
+<script src="js/props.js?v=20261219e"></script><script src="js/interiors.js?v=20261219e"></script><script src="js/world2.js?v=20261219e"></script><script src="js/buildings.js?v=20261219e"></script><script src="js/ground.js?v=20261219e"></script><script src="js/rpgdata.js?v=20261219e"></script><script src="js/monsters.js?v=20261219e"></script><script src="js/dungeon.js?v=20261219e"></script><script src="js/audio.js?v=20261219e"></script><script src="js/rpg.js?v=20261219e"></script><script src="js/rpg2.js?v=20261219e"></script><script src="js/chat.js?v=20261219e"></script><script src="js/net.js?v=20261219e"></script>
 <script>
 (async function(){
 if(window.NET)await NET.ready;
-const T=THREE,$=id=>document.getElementById(id),Q=(window.NET&&NET.q)||new URLSearchParams(location.search),VER='20261219c';
+const T=THREE,$=id=>document.getElementById(id),Q=(window.NET&&NET.q)||new URLSearchParams(location.search),VER='20261219e';
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let k=0;k<d.data.length;k+=4){const v=Math.random()*255;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}g.putImageData(d,0,0);$('grain').style.backgroundImage='url('+c.toDataURL()+')'}
@@ -121,8 +121,8 @@ let lastPcx=0,lastPcy=0;
 const NPCS=new Map();const MIX=[],CHR=[];let FACE=0;
 function hullMat(th){const m=new T.MeshBasicMaterial({color:0x2a211d,side:T.BackSide});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normalize(normal)*'+th.toFixed(4)+';')};m.customProgramCacheKey=()=>'hull'+th;return m}
 const hm=th=>hullMat(th);
-async function spawnVoc(o){const HV=o.voc||Q.get('voc'),HC=HV&&Hero.CFG[HV];const buf=await (await fetch((HC?HC.file:'models/knight2.glb')+'?v='+VER)).arrayBuffer();const V=HC?await Hero.load(buf,HV):await Vocation.load(buf);
- {const cl=o.cl||{};if(!o.cl)(Q.get('cl')||'').split(',').forEach(p=>{const [k,v]=p.split(':');if(k&&v)cl[k]='#'+v});if(HC)V.setColors(cl);else if(V.setZones&&Object.keys(cl).length)V.setZones(Object.assign({head:null,torso:null,legs:null,feet:null},cl))}const g=V.root;g.rotation.y=-Math.PI/2;g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(g);const k=(o.h||2.3)/(bb.max.y-bb.min.y);g.scale.setScalar(k);g.position.y=-bb.min.y*k;const root=new T.Group();root.add(g);
+async function spawnVoc(o){const HV=o.voc||Q.get('voc');const cl=o.cl||{};if(!o.cl)(Q.get('cl')||'').split(',').forEach(p=>{const [k,v]=p.split(':');if(k&&v)cl[k]='#'+v});const HC=HV&&Hero.resolve(HV,cl);const buf=await (await fetch((HC?HC.file:'models/knight2.glb')+'?v='+VER)).arrayBuffer();const V=HC?await Hero.load(buf,HC.cfg,HC.atk,HV):await Vocation.load(buf);
+ {if(HC)V.setColors(cl);else if(V.setZones&&Object.keys(cl).length)V.setZones(Object.assign({head:null,torso:null,legs:null,feet:null},cl))}const g=V.root;g.rotation.y=-Math.PI/2;g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(g);const k=(o.h||2.3)/(bb.max.y-bb.min.y);g.scale.setScalar(k);g.position.y=-bb.min.y*k;const root=new T.Group();root.add(g);
  const ao=new T.Mesh(aoGeo,aoMat);ao.scale.set(1.5,1,1.5);ao.position.y=.04;root.add(ao);
  g.traverse(m=>{if(m.isMesh){m.frustumCulled=false;if(m.isSkinnedMesh){const h=new T.SkinnedMesh(m.geometry,hm(.009/k));h.bind(m.skeleton,m.bindMatrix);h.frustumCulled=false;h.position.copy(m.position);h.quaternion.copy(m.quaternion);h.scale.copy(m.scale);m.parent.add(h)}}});
  const A={idle:V.actions.idle,walk:V.actions.walk};const spd=o.spd||2.6,st=((V.stride&&V.stride.walk)||.4)*k;if(A.walk)A.walk.timeScale=spd/st;

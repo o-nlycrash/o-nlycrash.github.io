@@ -61,6 +61,9 @@ function css(){const s=document.createElement('style');s.textContent=`
 #auth .vs button b{display:block;font-size:22px;margin-bottom:2px}#auth .vs button.on{background:#8a6b3a;color:#fff;border-color:#ffe27a}
 #auth .vd{min-height:36px;color:#cdbd9a;font-size:13px}
 #auth .sw{display:flex;flex-wrap:wrap;gap:6px}
+#auth .lk{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+#auth .lk button{padding:7px 4px;border-radius:9px;border:2px solid #0006;background:#241d14;color:#e8dcc0;font:600 13px inherit;cursor:pointer}
+#auth .lk button.on{border-color:#ffe27a;background:#4a3a1c}
 #auth .sw button{width:26px;height:26px;border-radius:50%;border:2px solid #0006;cursor:pointer;padding:0}
 #auth .sw button.on{border-color:#fff;box-shadow:0 0 0 2px #ffe27a}
 #auth .sw button.orig{background:conic-gradient(#b3322a,#e8c12c,#3f9e48,#2f78c4,#7a45b8,#b3322a);}
@@ -80,18 +83,18 @@ function Preview(box){const T=THREE;let R,sc,cam,cur=null,raf=0,ok=true,rot=0,bu
  size();addEventListener('resize',size);
  let token=0;
  async function set(voc,cl){const my=++token;try{
-   const HC=Hero.CFG[voc],file=HC?HC.file:'models/knight2.glb';
+   const HC=Hero.resolve(voc,cl),file=HC?HC.file:'models/knight2.glb';
    if(!bufs[file])bufs[file]=await (await fetch(file)).arrayBuffer();
    if(my!==token)return;
    if(cur&&cur.voc===voc&&cur.file===file&&cur.cfgOK){apply(cur.V,voc,cl);return}
-   const buf=bufs[file].slice(0);const V=HC?await Hero.load(buf,voc):await Vocation.load(buf);if(my!==token)return;
+   const buf=bufs[file].slice(0);const V=HC?await Hero.load(buf,HC.cfg,HC.atk,voc):await Vocation.load(buf);if(my!==token)return;
    if(cur){sc.remove(cur.holder);cur=null}
    const g=V.root;g.rotation.y=-Math.PI/2;g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(g),k=2.3/(bb.max.y-bb.min.y);g.scale.setScalar(k);g.position.y=-bb.min.y*k;
    const holder=new T.Group();holder.add(g);sc.add(holder);V.holder=holder;
    if(V.play)try{V.play('idle')}catch(e){}
    cur={V,voc,file,cfgOK:true,holder};apply(V,voc,cl);
   }catch(e){console.warn('preview',e)}}
- function apply(V,voc,cl){const HC=Hero.CFG[voc];if(HC&&V.setColors)V.setColors(cl||{});else if(V.setZones){V.setZones(Object.assign({head:null,torso:null,legs:null,feet:null},cl||{}))}}
+ function apply(V,voc,cl){const HC=Hero.resolve(voc,cl);if(HC&&V.setColors)V.setColors(cl||{});else if(V.setZones){V.setZones(Object.assign({head:null,torso:null,legs:null,feet:null},cl||{}))}}
  function loop(){raf=requestAnimationFrame(loop);const dt=Math.min(.05,clk.getDelta());if(cur){rot+=dt*.55;cur.V.holder.rotation.y=Math.sin(rot)*.8;try{cur.V.update(dt)}catch(e){}}R.render(sc,cam)}
  loop();
  return{set,stop(){cancelAnimationFrame(raf);removeEventListener('resize',size);try{R.dispose();R.domElement.remove()}catch(e){}}}}
@@ -128,16 +131,15 @@ function run(){return new Promise(async resolve=>{
   creator();
  }
  function creator(){
-  let voc='hechicero',cl={},name='';
+  let voc='hechicero',look=0,cl={lk:'#000000'},name='';
   wrap.innerHTML='<div class="mk"><div class="pv" id="pv"><i>Arrastra… o solo míralo girar</i></div><div class="card"><h2>Crea tu personaje</h2><label>Nombre</label><input type="text" id="cn" maxlength="14" placeholder="Ej: Aldara" autocomplete="off" spellcheck="false"><label>Vocación</label><div class="vs" id="vs"></div><div class="vd" id="vd"></div><div id="cc"></div><div class="err" id="ce"></div><button class="go" id="cg">¡EMPEZAR AVENTURA!</button></div></div>';
   pv=Preview($('pv'));
   const vs=$('vs');VOCS.forEach(v=>{const b=document.createElement('button');b.dataset.k=v.k;b.innerHTML='<b>'+v.i+'</b>'+v.n;vs.appendChild(b)});
   function draw(){for(const b of vs.children)b.classList.toggle('on',b.dataset.k===voc);const V=VOCS.find(v=>v.k===voc);$('vd').textContent=V.d;
-   const cc=$('cc');cc.innerHTML='';for(const[k,lab]of V.c){const l=document.createElement('label');l.textContent=lab;cc.appendChild(l);const d=document.createElement('div');d.className='sw';
-    const o=document.createElement('button');o.className='orig'+(!cl[k]?' on':'');o.title='Original';o.onclick=()=>{delete cl[k];draw();pv.set(voc,cl)};d.appendChild(o);
-    for(const c of (/hair|head/.test(k)?PALH.concat(PAL.slice(0,4)):PAL)){const b=document.createElement('button');b.style.background=c;if(cl[k]===c)b.classList.add('on');b.onclick=()=>{cl[k]=c;draw();pv.set(voc,cl)};d.appendChild(b)}cc.appendChild(d)}
+   const cc=$('cc');cc.innerHTML='<label>Aspecto</label><div class="lk" id="lk"></div>';const lk=$('lk');
+   Hero.LOOKS.forEach((L,i)=>{const b=document.createElement('button');b.textContent=(L.g==='f'?'♀ ':'♂ ')+L.n;if(look===i)b.classList.add('on');b.onclick=()=>{look=i;cl={lk:'#'+('0000'+i.toString(16).padStart(2,'0'))};draw()};lk.appendChild(b)});
    pv.set(voc,cl)}
-  vs.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;voc=b.dataset.k;cl={};draw()};
+  vs.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;voc=b.dataset.k;draw()};
   draw();
   $('cg').onclick=async()=>{const e=$('ce'),n=$('cn').value.trim().replace(/\s+/g,' ');if(n.length<3){e.textContent='Escribe un nombre de al menos 3 letras';return}
    const g=$('cg');g.disabled=true;e.textContent='Creando…';

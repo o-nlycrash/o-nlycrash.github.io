@@ -37,6 +37,14 @@ const CFG={
    leat:{h:[0,360],s:0,v:[0,1],m:0,ref:.35,isl:1},
    hair:{h:[8,40],s:.2,v:[0,.34],m:1,ref:.04}}}
 };
+/* Aspectos (modelos sin vocacion): cualquier aspecto va con cualquier vocacion. El aspecto viaja en cl.lk ('#0000NN' = indice). */
+const LOOKS=[{k:'m1',drop:-28,n:'Aventurero',g:'m'},{k:'m2',drop:-62,n:'Montaraz',g:'m'},{k:'m3',drop:0,n:'Guerrero',g:'m'},{k:'m4',drop:-62,n:'Erudito',g:'m'},
+ {k:'f1',drop:-62,n:'Aventurera',g:'f'},{k:'f2',drop:-22,n:'Exploradora',g:'f'},{k:'f3',drop:-50,n:'Sanadora',g:'f'},{k:'f4',drop:-45,n:'Noble',g:'f'}];
+LOOKS.forEach(l=>{CFG['look_'+l.k]={file:'models/look_'+l.k+'.glb',name:l.n,zones:{},drop:l.drop||0,look:1}});
+const lookOf=cl=>{const v=cl&&cl.lk;if(!v)return null;const i=parseInt(String(v).replace('#',''),16);return LOOKS[i]||null};
+function resolve(voc,cl){const L=lookOf(cl),B=CFG[voc];
+  if(L){const c=CFG['look_'+L.k];return{cfg:'look_'+L.k,file:c.file,atk:B?B.atk:'slash',look:L}}
+  return B?{cfg:voc,file:B.file,atk:B.atk}:null}
 const ZK=o=>Object.keys(o.zones).slice(0,4);
 /* Zonas por TELA: la textura de Tripo es un mosaico; decidir el color pixel a pixel sale a manchas.
    Se clasifica cada triangulo por el color medio de su trocito de textura, se alisa con los triangulos vecinos
@@ -156,5 +164,17 @@ class H{
   }
 }
 function R2(o,n,ax,deg){o._rot(o.B[n],ax,deg*D2R)}
-window.Hero={CFG,async load(buf,name){const cfg=CFG[name];const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);const g=await new Promise((ok,no)=>GL.parse(buf,'',ok,no));return new H(g,cfg)}};
+window.Hero={CFG,LOOKS,resolve,lookOf,async load(buf,name,atk,voc){const cfg=atk?Object.assign({},CFG[name],{atk}):CFG[name];const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);const g=await new Promise((ok,no)=>GL.parse(buf,'',ok,no));const V=new H(g,cfg);if(cfg.look)Hero.armar(V,voc);return V},
+ armar(V,voc){const hd=V.H0,M=(c,r,m)=>new T.MeshStandardMaterial({color:c,roughness:r==null?.6:r,metalness:m||0});const grp=new T.Group();let hand='R_Hand';
+  const box=(w,h,d,y,mt)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mt);m.position.y=y;grp.add(m);return m};
+  if(voc==='caballero'){const s=hd;box(.02*s,.08*s,.02*s,0,M(0x5a3b22));box(.1*s,.02*s,.03*s,.05*s,M(0xd0b060,.4,.6));const bl=box(.045*s,.3*s,.012*s,.21*s,new T.MeshStandardMaterial({color:0xdfe6ec,roughness:.3,metalness:.5,emissive:0x556070,emissiveIntensity:.5}))}
+  else if(voc==='hechicero'||voc==='druida'){const s=hd,c=voc==='druida'?0x56c27a:0x7ab6ff;const st=new T.Mesh(new T.CylinderGeometry(.011*s,.013*s,.62*s,8),M(0x8a6238));st.position.y=.16*s;grp.add(st);
+   const o=new T.Mesh(new T.SphereGeometry(.03*s,12,10),new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.9,roughness:.3}));o.position.y=.5*s;grp.add(o)}
+  else if(voc==='paladin'){hand='L_Hand';const s=hd,a=new T.Mesh(new T.TorusGeometry(.17*s,.012*s,6,18,Math.PI),M(0x8a6238));a.position.y=0;grp.add(a);const cr=new T.Mesh(new T.CylinderGeometry(.0015*s,.0015*s,.4*s,4),M(0xe8e0c8));cr.position.y=0;grp.add(cr)}
+  else return;
+  const hb=V.root.getObjectByName(hand);if(!hb)return;
+  V.update&&V.update(0);V.root.updateMatrixWorld(true);const q=new T.Quaternion(),rq=new T.Quaternion();hb.getWorldQuaternion(q);V.root.getWorldQuaternion(rq);
+  grp.quaternion.copy(q.invert().multiply(rq));
+  if(voc==='paladin')grp.quaternion.multiply(new T.Quaternion().setFromAxisAngle(AX_Z,Math.PI/2));
+  grp.traverse(m=>{if(m.isMesh)m.frustumCulled=false});hb.add(grp);V.wpnG=grp}};
 })();
