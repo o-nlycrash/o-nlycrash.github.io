@@ -20,7 +20,7 @@ const CFG={
  paladin:{file:'models/paladin.glb',name:'Paladin',atk:'slash',zones:{
    tab :{h:[192,250],s:.1,v:[0,1],m:0,ref:.4},
    leat:{h:[8,40],s:.2,v:[0,1],m:2,ref:.07},
-   hair:{h:[8,40],s:.2,v:[0,.5],m:1,ref:.05}}}
+   hair:{h:[8,40],s:.2,v:[0,.34],m:1,ref:.04}}}
 };
 const ZK=o=>Object.keys(o.zones).slice(0,4);
 function prepare(root,cfg){
