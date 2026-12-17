@@ -65,7 +65,7 @@ X.removed=o=>{const cp=o.cp;if(!cp)return;const i=CP.indexOf(cp);if(i>=0)CP.spli
 const cpEmpty=cp=>!cp.items.length&&!cp.gold;
 function cpDone(cp){if(cp.mk){cp.mk.visible=false}cp.o.cp.life=Math.min(cp.life,cp.o.dt+5);cp.life=cp.o.cp.life}
 const canLoot=cp=>cp.owner==='me'||partyIds().includes(cp.owner)||cp.t>=D.CORPSE.own;
-function lootTake(cp,idx){const S=SS();let got=[];
+function lootTake(cp,idx){const S=SS();R.tutFlag('loot');let got=[];
  if(idx==='g'||idx==='all'){if(cp.gold){S.gold+=cp.gold;got.push(cp.gold+' oro');num('+'+cp.gold+' oro',cp.x,cp.z,'#ffd54a',1.8);cp.gold=0}}
  if(idx==='all'){for(const x of cp.items.slice()){if(place(x)){got.push(Q().itemName(x));cp.items.splice(cp.items.indexOf(x),1)}}}
  else if(idx!=='g'){const x=cp.items[idx];if(x&&place(x)){got.push(Q().itemName(x));cp.items.splice(idx,1)}}
