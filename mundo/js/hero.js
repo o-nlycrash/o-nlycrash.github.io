@@ -4,7 +4,7 @@
    Misma interfaz que Vocation: Hero.load(buf,cfgName) -> {root,actions,stride,setColors,startAtk,update}. */
 (function(){
 const T=THREE,D2R=Math.PI/180,ATK_D=.75;
-const AX_Y=new T.Vector3(0,1,0),AX_Z=new T.Vector3(0,0,1);
+const AX_X=new T.Vector3(1,0,0),AX_Y=new T.Vector3(0,1,0),AX_Z=new T.Vector3(0,0,1);
 const _a=new T.Quaternion(),_b=new T.Quaternion(),_c=new T.Quaternion(),_v=new T.Vector3();
 const ez=x=>x*x*(3-2*x),eo=x=>1-Math.pow(1-x,3);
 // region del cuerpo por hueso: 0 cabeza, 1 manos/antebrazos, 2 torso/brazos, 3 piernas, 4 pies
@@ -16,6 +16,13 @@ const CFG={
    robe:{h:[240,345],s:.06,v:[0,1],m:0,ref:.065},
    tun :{h:[192,250],s:.15,v:[0,1],m:0,ref:.035},
    leat:{h:[8,40],s:.2,v:[0,1],m:2,ref:.07},
+   hair:{h:[-10,370],s:0,v:[0,.2],m:1,ref:.03}}},
+ druida:{file:'models/druida.glb',name:'Druida',atk:'cast',drop:-62,zones:{
+   robe:{h:[70,175],s:.1,v:[0,1],m:0,ref:.08},
+   leat:{h:[8,40],s:.2,v:[0,1],m:2,ref:.07},
+   hair:{h:[-10,370],s:0,v:[0,.2],m:1,ref:.03}}},
+ monje:{file:'models/monje.glb',name:'Monje',atk:'slash',drop:-62,zones:{
+   tun :{h:[12,45],s:.4,v:[0,1],m:2,ref:.2},
    hair:{h:[-10,370],s:0,v:[0,.2],m:1,ref:.03}}},
  paladin:{file:'models/paladin.glb',name:'Paladin',atk:'slash',zones:{
    tab :{h:[192,250],s:.1,v:[0,1],m:0,ref:.4},
@@ -102,6 +109,7 @@ class H{
     this.t+=dt;for(const [b,q] of this.rest)b.quaternion.copy(q);
     const tg=this.state==='walk'?1:0;this.wk+=(tg-this.wk)*Math.min(1,dt*12);
     if(this.state==='walk')this.ph+=dt*Math.PI*2*this.actions.walk.timeScale;
+    if(this.cfg.drop){R2(this,'L_Upperarm',AX_X,this.cfg.drop);R2(this,'R_Upperarm',AX_X,-this.cfg.drop)}
     this._pose();
     if(this.atkOn){this.atkT+=dt;if(this.atkT>=ATK_D){this.atkOn=false;this.atkT=0}else if(this.cfg.atk==='cast')this._cast(this.atkT);else this._slash(this.atkT)}
   }
