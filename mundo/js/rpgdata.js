@@ -78,6 +78,8 @@ I.flecha={n:'Flecha',t:'municion',st:1,w:1,b:2,s:1,vs:'Munición de arco y balle
 // botin sin uso directo (se vende)
 const M=(id,n,s,w,vs)=>I[id]=({n,t:'misc',st:1,w,s,vs:vs||'Se vende a un mercader.'});
 M('piel_lobo','Piel de lobo',9,6);M('colmillo_lobo','Colmillo de lobo',14,2);M('hueso_viejo','Hueso viejo',6,4);M('craneo_roto','Cráneo roto',18,5);M('colmillo_orco','Colmillo de orco',22,3);M('trapo_sucio','Trapo sucio',3,2);M('hierro_chatarra','Chatarra de hierro',12,8);M('gema_turbia','Gema turbia',60,1);M('gema_clara','Gema clara',220,1);M('corona_rota','Corona rota',900,10,'Una joya de un rey caído.');M('carta_sellada','Carta sellada',0,1,'Una carta para entregar.');M('cuerno_orco','Cuerno de jefe orco',250,5);
+/* economía: precios de venta más bajos y pociones algo más caras */
+for(const k in I){const d=I[k];if(d.t==='misc')d.s=Math.max(1,Math.round(d.s*.6));else if(d.t==='pocion')d.b=Math.round(d.b*1.4);else if(d.s)d.s=Math.max(1,Math.round(d.s*.65))}
 /* ---------- hechizos ---------- */
 // k: dmg (rango) | aoe | heal | strike (golpe cuerpo a cuerpo potenciado) | buff. cd en segundos, mp = coste
 D.SPELLS={
@@ -222,8 +224,8 @@ D.partyShare=(mem,base)=>{const top=Math.max(...mem.map(m=>m.lvl)),min=Math.ceil
 /* ---------- cadaveres, viajes, casas ---------- */
 D.CORPSE={own:10,life:150};
 D.travelCost=d=>Math.max(10,Math.round((10+d*.05)/5)*5);
-D.boatCost=d=>Math.max(10,Math.round((8+d*.03)/5)*5);
-D.houseRent=b=>Math.round(b.w*b.d*7);D.HOUSE_WEEK=7*86400e3;
+D.boatCost=d=>Math.max(15,Math.round((12+d*.045)/5)*5);
+D.houseRent=b=>Math.round(b.w*b.d*14);D.HOUSE_WEEK=7*86400e3;
 /* ---------- combate: formulas ---------- */
 D.calc={
  meleeMax:(atk,skill,lvl,bonus)=>Math.max(1,Math.round((atk+(bonus||0))*(.6+skill/30)+lvl*.25)),
