@@ -126,9 +126,9 @@ function update(dt){
 
 // ---- muerte, dano, retirada ----
 function kill(o){if(o.dead)return;o.dead=true;o.dt=0;if(C.onKill)C.onKill(o)}
-function damage(o,amt){if(o.dead)return;o.hp-=amt;if(o.hp<=0){o.hp=0;kill(o);return}if(o.st==='idle'||o.st==='back'){o.st='chase'}o.homeR=Math.max(o.homeR,28)}
+function damage(o,amt,who){if(o.dead)return;const w=who||'me';o.dm=o.dm||{};o.dm[w]=(o.dm[w]||0)+Math.min(amt,o.hp);o.lastHit=w;o.hp-=amt;if(o.hp<=0){o.hp=0;kill(o);return}if(o.st==='idle'||o.st==='back'){o.st='chase'}o.homeR=Math.max(o.homeR,28)}
 function deadStep(o,dt){o.dt+=dt;const k=clamp01(o.dt/.5),e=ez(k);o.root.rotation.x=-1.45*e*(o.d.atk==='bite'?.7:1);o.root.position.y=.05*e;
- if(o.dt>5){const f=clamp01(o.dt-5);o.root.scale.setScalar(1-f);if(f>=1)remove(o)}}
+ const life=o.cp?o.cp.life:5;if(o.dt>life){const f=clamp01(o.dt-life);o.root.scale.setScalar(1-f);if(f>=1)remove(o)}}
 function remove(o){const i=LIST.indexOf(o);if(i<0)return;LIST.splice(i,1);if(C.onRemove)C.onRemove(o);C.scene.remove(o.root);
  o.root.traverse(x=>{if(x.isMesh){x.geometry.dispose();const m=x.material;if(m){if(m.map)m.map.dispose();m.dispose()}}})}
 // ---- aparicion por zonas ----

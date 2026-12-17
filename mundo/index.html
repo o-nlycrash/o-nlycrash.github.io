@@ -24,13 +24,13 @@ canvas#c{display:block;width:100vw;height:100vh;filter:saturate(1.16) contrast(1
 </style></head><body>
 <canvas id="c"></canvas><div id="vig"></div><div id="grain"></div><div id="lab"></div>
 <div id="ui"></div><canvas id="mm" width="336" height="336"></canvas><div id="banner"></div>
-<div id="dbg"></div><div id="hint">WASD/flechas: mover · Espacio: atacar · Rueda: zoom · M: mapa grande (clic = ir ahí) · Shift: correr · F3: datos</div>
+<div id="dbg"></div><div id="hint">WASD/flechas: mover · Espacio: atacar · Rueda: zoom · M: mapa grande · Shift: correr · Enter: chat</div>
 <div id="stick"><i></i></div><button id="atk">Atacar</button><div id="load">Cargando mundo…</div>
-<script src="three.min.js"></script><script src="vocation.js?v=1"></script><script src="js/hero.js?v=20261217l"></script>
-<script src="js/props.js?v=20261217l"></script><script src="js/interiors.js?v=20261217l"></script><script src="js/buildings.js?v=20261217l"></script><script src="js/ground.js?v=20261217l"></script><script src="js/rpgdata.js?v=20261217l"></script><script src="js/monsters.js?v=20261217l"></script><script src="js/rpg.js?v=20261217l"></script>
+<script src="three.min.js"></script><script src="vocation.js?v=1"></script><script src="js/hero.js?v=20261218a"></script>
+<script src="js/props.js?v=20261218a"></script><script src="js/interiors.js?v=20261218a"></script><script src="js/world2.js?v=20261218a"></script><script src="js/buildings.js?v=20261218a"></script><script src="js/ground.js?v=20261218a"></script><script src="js/rpgdata.js?v=20261218a"></script><script src="js/monsters.js?v=20261218a"></script><script src="js/rpg.js?v=20261218a"></script><script src="js/rpg2.js?v=20261218a"></script><script src="js/chat.js?v=20261218a"></script>
 <script>
 (async function(){
-const T=THREE,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search),VER='20261217l';
+const T=THREE,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search),VER='20261218a';
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let k=0;k<d.data.length;k+=4){const v=Math.random()*255;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}g.putImageData(d,0,0);$('grain').style.backgroundImage='url('+c.toDataURL()+')'}
@@ -68,7 +68,8 @@ const key=(x,y)=>x+'_'+y;
 function request(cx,cy){const k=key(cx,cy);if(CK.has(k)||cx<0||cy<0||cx>=NC||cy>=NC)return;const c={k,cx,cy,state:'load',dist:0};CK.set(k,c);pending++;
  fetch('data/chunks/0/'+k+'.json?v='+VER).then(r=>r.json()).then(d=>{c.data=d;c.state='ready';pending--;readyQ.push(c)}).catch(()=>{pending--;CK.delete(k)})}
 const LBT=new Map();
-function labelSprite(txt){let t=LBT.get(txt);if(!t){const c=document.createElement('canvas');c.width=256;c.height=48;const g=c.getContext('2d');g.font='700 26px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='rgba(10,20,10,.95)';g.strokeText(txt,128,26);g.fillStyle='#8dff6a';g.fillText(txt,128,26);t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;LBT.set(txt,t)}
+function labelTex(txt){let t=LBT.get(txt);if(!t){const c=document.createElement('canvas');c.width=256;c.height=48;const g=c.getContext('2d');g.font='700 26px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='rgba(10,20,10,.95)';g.strokeText(txt,128,26);g.fillStyle='#8dff6a';g.fillText(txt,128,26);t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;LBT.set(txt,t)}return t}
+function labelSprite(txt){const t=labelTex(txt);
  const sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));sp.scale.set(2.4,.45,1);sp.renderOrder=5;return sp}
 const BNAME={depot:'Depósito',temple:'Templo',magic:'Tienda de Magia',smith:'Herrería',tavern:'Taberna',bank:'Banco',shop:'Tienda General',library:'Biblioteca',home:'Casa'},BLT=new Map();
 function bnameSprite(txt){let t=BLT.get(txt);if(!t){const c=document.createElement('canvas');c.width=320;c.height=56;const g=c.getContext('2d');g.font='700 28px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=6;g.strokeStyle='rgba(30,16,6,.9)';g.lineJoin='round';g.strokeText(txt,160,30);g.fillStyle='#fff1c8';g.fillText(txt,160,30);t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;BLT.set(txt,t)}
@@ -100,10 +101,13 @@ function build(c){
   for(const r of RB.roofs){const o={b:r.b,ms:[],mats:[],op:1,tg:1};for(const k in r.geoms){const mat=BM[k].m.clone();mat.transparent=true;const m=new T.Mesh(r.geoms[k],mat);m.castShadow=k!=='glow';m.userData.sh=k!=='glow';m.receiveShadow=true;g.add(m);o.ms.push(m);o.mats.push(mat);tris+=r.geoms[k].attributes.position.count/3;c.meshes.push(m)}if(BNAME[o.b.k]){const sp=bnameSprite(BNAME[o.b.k]);sp.position.set(o.b.x0+o.b.w/2,o.b.h+(o.b.spire?3.4:2.2),o.b.y0+o.b.d/2+(o.b.door==='s'?o.b.d*.25:-o.b.d*.25));g.add(sp);o.nm=sp}c.roofs.push(o)}}
  // nombres sobre los NPC (solo visibles con el techo abierto si estan dentro de un edificio)
  for(const id in by){const P=PROPS[id];if(!P.label)continue;for(const o of by[id]){const sp=labelSprite(P.label);NPCS.set(id+'@'+o[1]+','+o[2],{id,label:P.label,x:o[1],z:o[2]});sp.position.set(o[1],2.35,o[2]);g.add(sp);const L_={sp,x:o[1],z:o[2],r:null};for(const r of c.roofs){const b=r.b;if(o[1]>b.x0&&o[1]<b.x0+b.w&&o[2]>b.y0&&o[2]<b.y0+b.d){L_.r=r;break}}c.labels.push(L_)}}
+ for(const o of d.o)if(INTER.has(o[0]))OBJS.set(o[0]+'@'+o[1]+','+o[2],{id:o[0],x:o[1],z:o[2]});
+ for(const b of d.b){if(b.k!=='home')continue;const id=b.x0+','+b.y0;HOMES.set(id,b);const dx=b.x0+b.dt+b.dw/2,dz=b.door==='n'?b.y0-.6:b.y0+b.d+.6,S_=window.RPG&&RPG.I&&RPG.I.S,own=S_&&S_.houses&&S_.houses[id]&&S_.houses[id].until>Date.now();const sp=labelSprite(own?'Tu casa':'Casa en alquiler');sp.position.set(dx,2.3,dz);g.add(sp);HSP.set(id,sp);c.labels.push({sp,x:dx,z:dz,r:null})}
  scene.add(g);c.group=g;c.state='built';
 }
 function unload(c){if(c.roofs)for(const r of c.roofs){for(const m of r.mats)m.dispose();if(r.nm)r.nm.material.dispose()}if(c.labels)for(const l of c.labels)l.sp.material.dispose();if(c.group){scene.remove(c.group);c.group.traverse(o=>{if(o.isInstancedMesh){o.dispose();inst-=o.count;tris-=(o.geometry.attributes.position.count/3)*o.count}else if(o.isMesh&&o.material&&o.material.isShaderMaterial)tris-=2;else if(o.isMesh&&o.geometry&&o!==undefined&&o.geometry!==planeGeo){tris-=o.geometry.attributes.position.count/3;o.geometry.dispose()}});c.tex&&c.tex.dispose();c.gm&&c.gm.dispose()}CK.delete(c.k)}
-function blockedAt(tx,tz){if(tx<0||tz<0||tx>=WN||tz>=WN)return true;const c=CK.get(key(tx>>5,tz>>5));if(!c||c.state!=='built')return true;return ((c.kb[tz&31]>>>(tx&31))&1)===1}
+const DYNB=new Set(),INTER=new Set(['depot_chest','mailbox','holy_portal','rune_table','table_flasks','cauldron']),OBJS=new Map(),HOMES=new Map(),HSP=new Map();
+function blockedAt(tx,tz){if(tx<0||tz<0||tx>=WN||tz>=WN)return true;if(DYNB.size&&DYNB.has(tx+','+tz))return true;const c=CK.get(key(tx>>5,tz>>5));if(!c||c.state!=='built')return true;return ((c.kb[tz&31]>>>(tx&31))&1)===1}
 let lastPC='';
 function streamChunks(px,pz,force){const pcx=Math.floor(px/CH),pcy=Math.floor(pz/CH),s=pcx+','+pcy;if(s===lastPC&&!force)return;lastPC=s;
  const need=[];for(let dy=-RAD;dy<=RAD;dy++)for(let dx=-RAD;dx<=RAD;dx++)need.push([pcx+dx,pcy+dy,dx*dx+dy*dy]);need.sort((a,b)=>a[2]-b[2]);for(const n of need)request(n[0],n[1]);
@@ -126,8 +130,8 @@ const FXL=[];function slashFx(c){const m=new T.MeshBasicMaterial({color:0xffe6a8
 function updFx(dt){for(let i=FXL.length-1;i>=0;i--){const f=FXL[i];f.t+=dt;if(f.t<0)continue;const k=f.t/.36;f.mesh.material.opacity=Math.sin(Math.min(1,k)*Math.PI)*.9;f.mesh.rotation.z=.75-k*1.5;if(k>=1){f.mesh.parent.remove(f.mesh);f.mesh.geometry.dispose();f.mesh.material.dispose();FXL.splice(i,1)}}}
 const FT=[];function ftext(txt,x,y,z,color){const e=document.createElement('div');e.className='ft';e.textContent=txt;e.style.color=color;$('lab').appendChild(e);FT.push({e,x,y,z,t:0})}
 /* ---------- entrada ---------- */
-const K={};let atkT=0,PL=null,Dsp=21;const DMAX=80;const tgt=new T.Vector3();
-addEventListener('keydown',e=>{K[e.code]=1;if(e.code==='Space'){e.preventDefault();attack()}if(e.code==='KeyM')$('mm').classList.toggle('big');if(e.code==='Escape')$('mm').classList.remove('big');if(e.code==='F3'){e.preventDefault();$('dbg').style.display=$('dbg').style.display==='none'?'':'none'}});addEventListener('keyup',e=>K[e.code]=0);
+const DEV=Q.get('dev')==='1';const K={};let atkT=0,PL=null,Dsp=21;const DMAX=DEV?80:34;const tgt=new T.Vector3();
+addEventListener('keydown',e=>{K[e.code]=1;if(e.code==='Space'){e.preventDefault();attack()}if(e.code==='KeyM')$('mm').classList.toggle('big');if(e.code==='Escape')$('mm').classList.remove('big');if(e.code==='F3'&&DEV){e.preventDefault();$('dbg').style.display=$('dbg').style.display==='none'?'':'none'}});addEventListener('keyup',e=>K[e.code]=0);
 addEventListener('wheel',e=>{Dsp=Math.min(DMAX,Math.max(9,Dsp*(1+Math.sign(e.deltaY)*.1)))},{passive:true});
 {let lt=0;const stop=e=>e.preventDefault();document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&e.cancelable)e.preventDefault();lt=n},{passive:false});
  for(const ev of ['gesturestart','gesturechange','gestureend','dblclick','contextmenu'])document.addEventListener(ev,stop,{passive:false});
@@ -164,12 +168,12 @@ function tp(x,y){PL.tx=Math.floor(x);PL.tz=Math.floor(y);PL.x=PL.tx+.5;PL.z=PL.t
 function safeTp(x,y){tp(x,y);const t0=performance.now(),iv=setInterval(()=>{pump(3);const c=CK.get(key(Math.floor(PL.x/CH),Math.floor(PL.z/CH)));if(!(c&&c.state==='built')&&performance.now()-t0<4000)return;clearInterval(iv);
   for(let r=0;r<40;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const X=Math.floor(x)+dx,Z=Math.floor(y)+dy;if(!blockedAt(X,Z)){PL.tx=X;PL.tz=Z;PL.x=X+.5;PL.z=Z+.5;PL.root.position.set(PL.x,0,PL.z);tgt.set(PL.x,0,PL.z);streamChunks(PL.x,PL.z,true);return}}},40)}
 mm.addEventListener('mousemove',e=>{const r=mm.getBoundingClientRect();mm.title='x '+Math.floor((e.clientX-r.left)/r.width*WN)+', y '+Math.floor((e.clientY-r.top)/r.height*WN)});
-mm.addEventListener('click',e=>{const r=mm.getBoundingClientRect();if(mm.classList.contains('big'))mm.classList.remove('big');safeTp((e.clientX-r.left)/r.width*WN,(e.clientY-r.top)/r.height*WN)});
-{const ui=$('ui');const mk=(txt,fn)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=fn;ui.appendChild(b)};
+mm.addEventListener('click',e=>{if(!DEV){mm.classList.toggle('big');return}const r=mm.getBoundingClientRect();if(mm.classList.contains('big'))mm.classList.remove('big');safeTp((e.clientX-r.left)/r.width*WN,(e.clientY-r.top)/r.height*WN)});
+{const ui=$('ui');ui.style.cssText+=';max-width:min(62vw,560px)';const tg=document.createElement('button');tg.textContent='🧭 Ir a ▾';if(DEV)ui.appendChild(tg);const box=document.createElement('div');box.style.cssText='display:none;flex-wrap:wrap;gap:6px;margin-top:6px';ui.appendChild(box);tg.onclick=()=>{box.style.display=box.style.display==='none'?'flex':'none'};const mk=(txt,fn)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=()=>{fn();box.style.display='none'};if(!DEV&&!txt.startsWith('Mapa'))return;(txt.startsWith('Mapa')||txt.startsWith('Zoom')?ui:box).appendChild(b)};
  for(const t of WORLD.towns){if(!t.main||t.cave||t.ruin)continue;mk(t.name,()=>safeTp(t.x+1,t.y+6))}
  const vils=WORLD.towns.filter(t=>!t.cave&&!t.ruin&&!t.capital);
  mk('Ciudad al azar',()=>{const t=vils[Math.floor(Math.random()*vils.length)];safeTp(t.x,t.y+7)});
- mk('Mapa grande (M)',()=>mm.classList.toggle('big'));mk('Zoom lejos',()=>Dsp=DMAX)}
+ mk('Mapa (M)',()=>mm.classList.toggle('big'));mk('Zoom lejos',()=>Dsp=DMAX)}
 /* ---------- arranque ---------- */
 const sx=Q.get('at')?+Q.get('at').split(',')[0]:WORLD.spawn.x,sz=Q.get('at')?+Q.get('at').split(',')[1]:WORLD.spawn.y;
 lastPcx=Math.floor(sx/CH);lastPcy=Math.floor(sz/CH);streamChunks(sx,sz,true);
@@ -181,12 +185,16 @@ function zone(x,z){let md=1e9,safe=false;for(const t of CITIES){const d=Math.hyp
 function teleport(x,z){PL.x=x;PL.z=z;PL.tx=Math.floor(x);PL.tz=Math.floor(z);PL.mv=null;tgt.set(x,0,z);streamChunks(x,z,true)}
 RPG.init({voc:VOCK,PL,Mon:MUNDO.Mon,scene,proj,ftext,banner,towns:WORLD.towns,spawn:[WORLD.spawn.x+.5,WORLD.spawn.y+.5],teleport,zone,
  face:a=>{PL.yaw=a;PL.root.rotation.y=a+FACE},npcs:()=>NPCS.values(),npcName:id=>(PROPS[id]&&PROPS[id].label)||id,
- monCfg:{scene,PL,blockedAt,VER,zone}});
+ monCfg:{scene,PL,blockedAt,VER,zone},
+ objs:()=>OBJS.values(),homes:()=>HOMES,blockedAt,block:(x,z,v)=>{const k=x+','+z;if(v)DYNB.add(k);else DYNB.delete(k)},travel:(x,y)=>safeTp(x,y),homeLabel:(id,txt)=>{const sp=HSP.get(id);if(sp&&sp.material)sp.material.map=labelTex(txt)},
+ bAt:(x,z)=>{const cx=Math.floor(x/CH),cz=Math.floor(z/CH);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=CK.get(key(cx+a,cz+b));if(!c||!c.roofs)continue;for(const r of c.roofs){const q=r.b;if(x>=q.x0&&x<=q.x0+q.w&&z>=q.y0&&z<=q.y0+q.d)return q}}return null},
+ makeProp:(id,x,z,ry)=>{const m=new T.Mesh(PG[id],propMat);m.position.set(x,0,z);m.rotation.y=ry||0;m.castShadow=true;m.receiveShadow=true;const ao=new T.Mesh(aoGeo,aoMat);ao.scale.set(1.8,1,1.8);ao.position.y=.04;ao.rotation.y=-(ry||0);m.add(ao);scene.add(m);return m}});
 if(Q.get('mon')==='near'){const bx=Math.floor(sx);MUNDO.Mon.spawnWhenReady('orco',bx+9,Math.floor(sz)+3);MUNDO.Mon.spawnWhenReady('esqueleto',bx-9,Math.floor(sz)+3);MUNDO.Mon.spawnWhenReady('lobo',bx,Math.floor(sz)+9)}
 MUNDO.Mon.SM.on=Q.get('mon')!=='0';
-tgt.set(PL.x,0,PL.z);Dsp=Q.get('d')?+Q.get('d'):21;
-function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
-$('load').style.display='none';if(Q.get('dbg')==='0')$('dbg').style.display='none';
+tgt.set(PL.x,0,PL.z);Dsp=Q.get('d')?+Q.get('d'):baseD();
+let lastAsp=0;function baseD(){const a=innerWidth/innerHeight;return a<.75?31:a<1.1?27:a<1.5?23:21}
+function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();const a=innerWidth/innerHeight,c=a<1?0:1;if(lastAsp&&c!==lastAsp&&!Q.get('d'))Dsp=baseD();lastAsp=c}addEventListener('resize',resize);resize();
+$('load').style.display='none';if(Q.get('dbg')==='0'||!DEV)$('dbg').style.display='none';
 function updRoofs(dt){const px=PL.x,pz=PL.z;
  for(const c of CK.values()){if(c.state!=='built'||!c.roofs)continue;
   for(const r of c.roofs){const b=r.b,dn=b.door==='n',g0=b.x0+b.dt,g1=g0+b.dw,dzC=dn?b.y0:b.y0+b.d;

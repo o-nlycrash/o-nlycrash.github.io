@@ -146,6 +146,44 @@ D.RAIDS=[
  {id:'r_huesos',n:'Alzamiento de huesos',warn:'Los muertos despiertan cerca de',waves:[['esqueleto',7],['esqueleto_guerrero',3],['rey_esqueleto',1]],xp:0},
  {id:'r_manada',n:'Manada hambrienta',warn:'Una manada de lobos ronda',waves:[['lobo',8],['lobo_alfa',3]],xp:0}
 ];
+/* ---------- alquimia, runas, entrenamiento ---------- */
+I.frasco_vacio={n:'Frasco vacío',t:'frasco',st:1,w:3,b:5,s:5,vs:'Se vende de vuelta a la mesa de alquimia por 5 de oro.'};
+I.pocion_vida_u={n:'Poción de vida suprema',t:'pocion',heal:800,cd:1.5,st:1,w:20,b:380,s:120,lv:40,voc:['caballero','paladin','monje'],vs:'Recupera 800 de vida.'};
+I.pocion_mana_g={n:'Poción de maná grande',t:'pocion',mana:340,cd:1.5,st:1,w:15,b:190,s:60,lv:30,voc:['hechicero','druida','paladin','monje'],vs:'Recupera 340 de maná.'};
+I.pocion_esp_m={n:'Poción de espíritu',t:'pocion',heal:130,mana:70,cd:1.5,st:1,w:12,b:120,s:40,lv:18,voc:['paladin','monje'],vs:'Recupera 130 de vida y 70 de maná.'};
+I.pocion_esp_g={n:'Poción de espíritu grande',t:'pocion',heal:320,mana:170,cd:1.5,st:1,w:15,b:270,s:90,lv:32,voc:['paladin','monje'],vs:'Recupera 320 de vida y 170 de maná.'};
+I.runa_vacia={n:'Runa vacía',t:'misc',st:1,w:2,b:10,s:3,vs:'Se convierte en runa con un hechizo de conjuro (pestaña Magia).'};
+// rk: heal | aoe | dmg. mlv = nivel mágico mínimo para usarla
+I.runa_cura={n:'Runa de curación',t:'runa',st:1,w:2,b:45,s:20,rk:'heal',a:60,rb:4,mlv:6,vs:'Cura vida según tu nivel mágico.'};
+I.runa_explosion={n:'Runa de explosión',t:'runa',st:1,w:2,b:70,s:30,rk:'aoe',a:14,r:2.6,mul:1.4,mlv:8,vs:'Explota sobre el objetivo y los cercanos.'};
+I.runa_muerte={n:'Runa de muerte súbita',t:'runa',st:1,w:2,b:180,s:70,rk:'dmg',a:50,mul:2.6,mlv:14,vs:'Un golpe devastador a un objetivo.'};
+D.CONJ=[
+ {id:'c_cura',n:'Runa de curación',rune:'runa_cura',lv:12,mp:70,soul:1,voc:['druida','paladin']},
+ {id:'c_expl',n:'Runa de explosión',rune:'runa_explosion',lv:16,mp:110,soul:2,voc:['hechicero','druida','paladin']},
+ {id:'c_muerte',n:'Runa de muerte súbita',rune:'runa_muerte',lv:28,mp:250,soul:3,voc:['hechicero','druida']}];
+D.SOUL={max:100,regen:60};   // 1 punto de alma cada 60 s
+// armas de entrenamiento: 500 cargas, una carga cada 2 s sobre el muñeco
+const TW=(id,n,k,b)=>I[id]={n,t:'entren',k,ch:500,w:25,b,s:Math.floor(b*.2),vs:'Úsala en un muñeco de entrenamiento: 500 cargas.'};
+TW('ent_melee','Espada de entrenamiento','melee',4500);TW('ent_dist','Arco de entrenamiento','dist',4500);TW('ent_escudo','Escudo de entrenamiento','shield',4500);TW('ent_vara','Vara de entrenamiento','mag',5200);
+D.trainPts=(v,k,l)=>D.skNeed(v,k,l)/(40+8*l);          // puntos por carga (a nivel l de la habilidad)
+D.OFF={rate:250,maxH:12,minMin:10};                      // entrenamiento fuera de linea: cargas-equivalentes por hora
+D.SHOP.npc_merchant.buy=['pan','manzana','carne','pocion_vida_p','pocion_mana_p','flecha','mochila_tela','mochila_cuero','mochila_viajero','amuleto_hueso','anillo_cobre'];
+D.SHOP.npc_smith.buy.push('ent_melee','ent_dist','ent_escudo');D.SHOP.npc_mage.buy.push('ent_vara');
+D.SHOP.alq={n:'Mesa de alquimia',buy:['frasco_vacio','pocion_vida_p','pocion_vida_m','pocion_vida_g','pocion_vida_u','pocion_mana_p','pocion_mana_m','pocion_mana_g','pocion_esp_m','pocion_esp_g','runa_vacia','runa_cura','runa_explosion','runa_muerte'],sell:['pocion','runa','frasco']};
+/* ---------- stamina (minutos; 42 h) ---------- */
+D.STAM={max:2520,full:2340,low:840};
+D.stamMul=m=>m>=D.STAM.full?1.5:m<=D.STAM.low?.5:1;
+D.stamOffline=(m,mins)=>{if(mins<10)return m;let t=mins-10,x=m;while(t>0&&x<D.STAM.max){const lim=x<D.STAM.full?D.STAM.full:D.STAM.max,r=x<D.STAM.full?3:6,need=(lim-x)*r;if(t>=need){t-=need;x=lim}else{x+=t/r;t=0}}return Math.min(D.STAM.max,x)};
+/* ---------- grupos: experiencia compartida ---------- */
+// miembros: [{id,lvl,voc,act (s desde su ultima accion util),d (distancia al lider)}]
+D.partyBonus=n=>[0,.2,.3,.6,1][Math.min(4,n)];
+D.partyShare=(mem,base)=>{const top=Math.max(...mem.map(m=>m.lvl)),min=Math.ceil(top*2/3),ok=mem.filter(m=>m.lvl>=min&&m.act<=120&&m.d<=30);
+ if(ok.length<2||base<20)return{n:ok.length,bonus:0,each:base,ids:ok.map(m=>m.id),on:false};
+ const nv=new Set(ok.map(m=>m.voc)).size,bonus=D.partyBonus(nv);return{n:ok.length,bonus,each:Math.floor(base*(1+bonus)/ok.length),ids:ok.map(m=>m.id),on:true}};
+/* ---------- cadaveres, viajes, casas ---------- */
+D.CORPSE={own:10,life:150};
+D.travelCost=d=>Math.max(10,Math.round((10+d*.05)/5)*5);
+D.houseRent=b=>Math.round(b.w*b.d*7);D.HOUSE_WEEK=7*86400e3;
 /* ---------- combate: formulas ---------- */
 D.calc={
  meleeMax:(atk,skill,lvl,bonus)=>Math.max(1,Math.round((atk+(bonus||0))*(.6+skill/30)+lvl*.25)),
