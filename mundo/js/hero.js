@@ -164,17 +164,32 @@ class H{
   }
 }
 function R2(o,n,ax,deg){o._rot(o.B[n],ax,deg*D2R)}
-window.Hero={CFG,LOOKS,resolve,lookOf,async load(buf,name,atk,voc){const cfg=atk?Object.assign({},CFG[name],{atk}):CFG[name];const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);const g=await new Promise((ok,no)=>GL.parse(buf,'',ok,no));const V=new H(g,cfg);/* armas por código desactivadas: se verán feas; esperar armas modeladas */;return V},
- armar(V,voc){const hd=V.H0,M=(c,r,m)=>new T.MeshStandardMaterial({color:c,roughness:r==null?.6:r,metalness:m||0});const grp=new T.Group();let hand='R_Hand';
-  const box=(w,h,d,y,mt)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mt);m.position.y=y;grp.add(m);return m};
-  if(voc==='caballero'){const s=hd;box(.02*s,.08*s,.02*s,0,M(0x5a3b22));box(.1*s,.02*s,.03*s,.05*s,M(0xd0b060,.4,.6));const bl=box(.045*s,.3*s,.012*s,.21*s,new T.MeshStandardMaterial({color:0xdfe6ec,roughness:.3,metalness:.5,emissive:0x556070,emissiveIntensity:.5}))}
-  else if(voc==='hechicero'||voc==='druida'){const s=hd,c=voc==='druida'?0x56c27a:0x7ab6ff;const st=new T.Mesh(new T.CylinderGeometry(.011*s,.013*s,.62*s,8),M(0x8a6238));st.position.y=.16*s;grp.add(st);
-   const o=new T.Mesh(new T.SphereGeometry(.03*s,12,10),new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.9,roughness:.3}));o.position.y=.5*s;grp.add(o)}
-  else if(voc==='paladin'){hand='L_Hand';const s=hd,a=new T.Mesh(new T.TorusGeometry(.17*s,.012*s,6,18,Math.PI),M(0x8a6238));a.position.y=0;grp.add(a);const cr=new T.Mesh(new T.CylinderGeometry(.0015*s,.0015*s,.4*s,4),M(0xe8e0c8));cr.position.y=0;grp.add(cr)}
-  else return;
-  const hb=V.root.getObjectByName(hand);if(!hb)return;
-  V.update&&V.update(0);V.root.updateMatrixWorld(true);const q=new T.Quaternion(),rq=new T.Quaternion();hb.getWorldQuaternion(q);V.root.getWorldQuaternion(rq);
-  grp.quaternion.copy(q.invert().multiply(rq));
-  if(voc==='paladin')grp.quaternion.multiply(new T.Quaternion().setFromAxisAngle(AX_Z,Math.PI/2));
-  grp.traverse(m=>{if(m.isMesh)m.frustumCulled=false});hb.add(grp);V.wpnG=grp}};
+window.Hero={CFG,LOOKS,resolve,lookOf,async load(buf,name,atk,voc){const cfg=atk?Object.assign({},CFG[name],{atk}):CFG[name];const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);const g=await new Promise((ok,no)=>GL.parse(buf,'',ok,no));const V=new H(g,cfg);if(cfg.look)V.setWeapon=id=>Hero.arma(V,id);return V},
+ _wc:{},
+ async _wload(id){if(!Hero._wc[id])Hero._wc[id]=new Promise((ok,no)=>{const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);GL.load('models/armas/'+id+'.glb?v='+(window.GVER||'1'),g=>ok(g.scene),undefined,no)});return Hero._wc[id]},
+ /* arma equipada en la mano: id del objeto del juego; null = manos vacias */
+ async arma(V,id){if(V.wId===id)return;V.wId=id;const tk=V.wTk=(V.wTk||0)+1;
+  if(V.wpnG){V.wpnG.parent&&V.wpnG.parent.remove(V.wpnG);V.wpnG=null}
+  const W=Hero.WPN[id];if(!id||!W)return;
+  let src;try{src=await Hero._wload(id)}catch(e){return}
+  if(V.wTk!==tk)return;
+  const kind=W[2]||'melee',hand=kind==='bow'?'L_Hand':'R_Hand',hb=V.root.getObjectByName(hand);if(!hb)return;
+  const o=src.clone(true);if(kind==='xbow')o.rotation.z=Math.PI/2;o.updateMatrixWorld(true);
+  const bb=new T.Box3().setFromObject(o),sz=new T.Vector3(),c=new T.Vector3();bb.getSize(sz);bb.getCenter(c);
+  const k=W[0]*V.H0/Math.max(sz.x,sz.y,sz.z),gy=bb.min.y+W[1]*sz.y;
+  const inner=new T.Group();inner.add(o);inner.scale.setScalar(k);o.position.set(-c.x,-gy,-c.z);
+  const grp=new T.Group();grp.add(inner);
+  V.update&&V.update(0);V.root.updateMatrixWorld(true);
+  const q=new T.Quaternion(),rq=new T.Quaternion();hb.getWorldQuaternion(q);V.root.getWorldQuaternion(rq);
+  const tilt=new T.Quaternion().setFromAxisAngle(AX_X,(W[3]==null?25:W[3])*D2R);
+  let want=rq.clone().multiply(tilt);
+  if(kind==='bow')want.multiply(new T.Quaternion().setFromAxisAngle(AX_Y,Math.PI/2));
+  if(kind==='xbow')want=rq.clone().multiply(new T.Quaternion().setFromAxisAngle(AX_X,Math.PI/2));
+  grp.quaternion.copy(q.invert().multiply(want));
+  grp.traverse(m=>{if(m.isMesh)m.frustumCulled=false});hb.add(grp);V.wpnG=grp},
+ /* [largo como fraccion de la altura, punto de agarre (0=base,1=punta), tipo, inclinacion] */
+ WPN:{daga_oxidada:[.2,.15],espada_corta:[.32,.2],hacha_lena:[.42,.22],maza_hierro:[.4,.22],espada_larga:[.44,.18],espada_acero:[.48,.17],hacha_guerra:[.48,.22],martillo_runico:[.48,.22],
+  garras_hierro:[.26,.1],garras_acero:[.28,.1],garras_runicas:[.3,.1],garras_sombrias:[.3,.1],
+  arco_corto:[.5,.5,'bow',0],arco_largo:[.68,.5,'bow',0],arco_cazador:[.68,.5,'bow',0],ballesta:[.3,.45,'xbow'],
+  vara_roble:[.8,.35,'staff',8],vara_fuego:[.85,.35,'staff',8],vara_escarcha:[.85,.35,'staff',8],baculo_ceniza:[.9,.35,'staff',8],baculo_hielo:[.9,.35,'staff',8],baculo_tormenta:[.95,.35,'staff',8]}};
 })();

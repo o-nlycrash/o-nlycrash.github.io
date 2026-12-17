@@ -13,7 +13,7 @@ function fresh(v){const V=D.VOC[v];const s={v,xp:0,lvl:1,hp:D.maxHp(v,1),mp:D.ma
  const add=(id,q)=>{s.inv[s.inv.findIndex(x=>!x)]=I[id].st?{id,q}:{id,r:0}};
  add('pocion_vida_p',5);add('pan',4);if(v==='hechicero'||v==='druida'||v==='paladin'||v==='monje')add('pocion_mana_p',3);if(v==='paladin')add('flecha',80);
  return s}
-function save(){try{S.t=S.t||0;S.last=Date.now();localStorage.setItem('mundo_rpg_'+VOC,JSON.stringify(S))}catch(e){}}
+function save(){try{const _P=C&&C.PL;if(_P&&_P.V&&_P.V.setWeapon)_P.V.setWeapon(S.eq&&S.eq.arma?S.eq.arma.id:null)}catch(e){}try{S.t=S.t||0;S.last=Date.now();localStorage.setItem('mundo_rpg_'+VOC,JSON.stringify(S))}catch(e){}}
 function load(v){try{const j=localStorage.getItem('mundo_rpg_'+v);if(j){const s=JSON.parse(j);if(s&&s.v===v&&s.sk&&s.inv)return s}}catch(e){}return fresh(v)}
 /* ================= calculos ================= */
 const itm=x=>x?I[x.id]:null,rar=x=>x&&x.r?D.RARITY[x.r].m:1;
@@ -282,7 +282,7 @@ function renderPanel(){let h='';const tabs=[['inv','Mochila'],['ch','Personaje']
  else if(panelTab==='magia'||panelTab==='grupo'||panelTab==='aj')h+=R.X.tab(panelTab);
  else h+=helpHtml()+(R.X.help?R.X.help():'');
  $('pbody').innerHTML=h;openPanel()}
-function helpHtml(){return'<h3>Guía rápida</h3><p><b>Tu personaje:</b> al crearlo eliges un aspecto (4 masculinos y 4 femeninos) y, aparte, tu vocación. Cualquier aspecto sirve con cualquier vocación; la vocación define tus armas y habilidades.</p><p><b>Moverte:</b> WASD o flechas (en el celular, el joystick). <b>Atacar:</b> Espacio o el botón Atacar: golpea al monstruo más cercano al alcance de tu arma.</p>'+
+function helpHtml(){return'<h3>Guía rápida</h3><p><b>Tu personaje:</b> al crearlo eliges un aspecto (4 masculinos y 4 femeninos) y, aparte, tu vocación. Cualquier aspecto sirve con cualquier vocación; la vocación define tus armas y habilidades. El arma que tienes equipada se ve en la mano de tu personaje.</p><p><b>Moverte:</b> WASD o flechas (en el celular, el joystick). <b>Atacar:</b> Espacio o el botón Atacar: golpea al monstruo más cercano al alcance de tu arma.</p>'+
  '<p><b>Hechizos:</b> teclas 1 a 4 (o toca los botones de abajo). Cuestan maná y se desbloquean por nivel. <b>Pociones:</b> H vida, J maná.</p>'+
  '<p><b>Subir de nivel:</b> derrota monstruos. Cuanto más lejos de Puerto Alba, más peligrosos y más experiencia dan. Tu arma, escudo y magia también suben usándolos.</p>'+
  '<p><b>Niveles hasta 500:</b> cada nivel cuesta más que el anterior. Hasta el nivel 20 avanzas rápido; a partir del 100 hacen falta cientos de horas. Con cada nivel ganas vida, maná y capacidad según tu vocación, y tu daño y curación aumentan.</p>'+
