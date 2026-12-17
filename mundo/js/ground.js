@@ -29,21 +29,22 @@ vec3 iceCol(vec2 w){
   return s2l(c);
 }
 /* dos muestras rotadas y mezcladas por ruido: rompe la repeticion del patron */
-vec3 nat(sampler2D T_,vec2 w,float s,vec2 dx,vec2 dy){
+vec3 nat(sampler2D T_,vec2 w,float s,vec2 dx,vec2 dy,float k){
   mat2 R=mat2(.8,.6,-.6,.8);
   vec3 a=textureGrad(T_,w/s,dx/s,dy/s).rgb;
   vec3 b=textureGrad(T_,R*w/(s*1.31)+vec2(.37,.71),R*dx/(s*1.31),R*dy/(s*1.31)).rgb;
   float m=smoothstep(.25,.75,vn(w*.11+3.));
-  return mix(a,b,m)*1.06;
+  vec3 c=mix(a,b,m); vec3 mu=textureLod(T_,vec2(.5),9.).rgb;
+  return (mu+(c-mu)*k)*1.06;
 }
 vec3 gcol(int id,vec2 w,vec2 dx,vec2 dy){
-  if(id==0){return nat(t0,w,4.6,dx,dy);}
-  if(id==1){return nat(t1,w,5.2,dx,dy);}
+  if(id==0){return nat(t0,w,4.6,dx,dy,.5);}
+  if(id==1){return nat(t1,w,5.2,dx,dy,.75);}
   if(id==2){return textureGrad(t2,w/5.,dx/5.,dy/5.).rgb;}
   if(id==3){return textureGrad(t3,w/3.4,dx/3.4,dy/3.4).rgb;}
-  if(id==4){return nat(t4,w,6.,dx,dy);}
-  if(id==5){return nat(t5,w,6.,dx,dy);}
-  if(id==6){return nat(t6,w,5.,dx,dy);}
+  if(id==4){return nat(t4,w,6.,dx,dy,.8);}
+  if(id==5){return nat(t5,w,6.,dx,dy,.8);}
+  if(id==6){return nat(t6,w,5.,dx,dy,.7);}
   if(id==7){return waterCol(w);}
   if(id==8){return iceCol(w);}
   return textureGrad(t7,w/4.,dx/4.,dy/4.).rgb;
@@ -144,7 +145,7 @@ int idAt(ivec2 c){ return int(texelFetch(uData,clamp(c,ivec2(0),ivec2(33)),0).r*
       s.fragmentShader = s.fragmentShader.replace('void main() {', FS_DECL + 'void main() {')
         .replace('#include <map_fragment>', FS_MAP);
     };
-    m.customProgramCacheKey = () => 'mundoground2';
+    m.customProgramCacheKey = () => 'mundoground3';
     m.uniforms = u;
     return m;
   };
