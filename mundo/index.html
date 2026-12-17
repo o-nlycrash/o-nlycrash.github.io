@@ -29,7 +29,7 @@ canvas#c{display:block;width:100vw;height:100vh;filter:saturate(1.16) contrast(1
 <script src="js/props.js?v=1"></script><script src="js/buildings.js?v=1"></script><script src="js/ground.js?v=1"></script>
 <script>
 (async function(){
-const T=THREE,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search),VER='20261216g';
+const T=THREE,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search),VER='20261216h';
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let k=0;k<d.data.length;k+=4){const v=Math.random()*255;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}g.putImageData(d,0,0);$('grain').style.backgroundImage='url('+c.toDataURL()+')'}
@@ -182,7 +182,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clk.getDelta
  MIX.forEach(m=>m.update(dt));updFx(dt);
  // camara
  tgt.x+=(PL.x-tgt.x)*Math.min(1,dt*5);tgt.z+=(PL.z-tgt.z)*Math.min(1,dt*5);const tilt=17*Math.PI/180;cam.position.set(tgt.x,Dsp*Math.cos(tilt),tgt.z+Dsp*Math.sin(tilt));cam.lookAt(tgt.x,0,tgt.z);
- {const ts=48/2048,_d=SD.d,_r=SD.r,_u=SD.u;SD.t.set(PL.x,0,PL.z);const aa=SD.t.dot(_r),bb=SD.t.dot(_u);SD.t.addScaledVector(_r,Math.round(aa/ts)*ts-aa).addScaledVector(_u,Math.round(bb/ts)*ts-bb);
+ {const H=Math.max(24,Dsp*.55+4),sc=sun.shadow.camera;if(Math.abs(sc.right-H)>.3){sc.left=-H;sc.right=H;sc.top=H*.83;sc.bottom=-H*.83;sc.updateProjectionMatrix()}const ts=2*H/2048,_d=SD.d,_r=SD.r,_u=SD.u;SD.t.set(PL.x,0,PL.z);const aa=SD.t.dot(_r),bb=SD.t.dot(_u);SD.t.addScaledVector(_r,Math.round(aa/ts)*ts-aa).addScaledVector(_u,Math.round(bb/ts)*ts-bb);
   sun.position.set(SD.t.x-8,16,SD.t.z-5);sun.target.position.copy(SD.t);sun.target.updateMatrixWorld()}
  for(const c of CHR){const p=proj(c.x,2.6,c.z);c.el.style.display=p[2]?'':'none';c.el.style.left=p[0]+'px';c.el.style.top=p[1]+'px'}
  for(let i=FT.length-1;i>=0;i--){const f=FT[i];f.t+=dt;const p=proj(f.x,f.y+f.t*.8,f.z);f.e.style.left=p[0]+'px';f.e.style.top=p[1]+'px';f.e.style.opacity=Math.max(0,1.2-f.t);if(f.t>1.3){f.e.remove();FT.splice(i,1)}}
