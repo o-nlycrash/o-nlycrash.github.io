@@ -28,7 +28,7 @@ PROPS = json.load(open(os.path.join(DATA, 'props.json')))
 PROPS = {k: v for k, v in PROPS.items() if not k.startswith('_')}
 
 # ids de suelo
-GRASS, DIRT, COBBLE, STONE, SAND, SNOW, SWAMP, WATER, ICE, PLANK, ROCK, BASALT, LAVA, JUNG = range(14)
+GRASS, DIRT, COBBLE, STONE, SAND, SNOW, SWAMP, WATER, ICE, PLANK, ROCK, BASALT, LAVA, JUNG, TILE, TILEB = range(16)
 FOREST, DESERT, ICEB, SWAMPB, SEA, MOUNTB, VOLCB, JUNB = range(8)
 
 S = N / 512.0  # factor de escala para que el mapa crezca con N
@@ -258,127 +258,251 @@ def road_line(a, b, width=1.6, g=DIRT, wobble=7):
 
 occupied_b = np.zeros((N, N), bool)   # casillas con edificios/props solidos que los caminos evitan
 
-# --- capital: Puerto Alba (con muralla) ---
+# ------------------------------------------------------------------ ciudades (edificios con interior)
+BK = {   # w, d, alto, suelo, puerta (inicio, ancho), muro, estandarte, emblema, chimenea, aguja, etiqueta
+    'depot':   dict(w=15, d=11, h=4.4, floor=TILE,  dt=6, dw=3, wall='stone', ban=('#244a9a', '#4a78d8'), emb='#e8c850', chim=False, spire=False),
+    'temple':  dict(w=12, d=10, h=5.0, floor=TILEB, dt=5, dw=2, wall='stone', ban=('#cfc8b0', '#f8f4e4'), emb='#4a78d8', chim=False, spire=True),
+    'magic':   dict(w=11, d=8,  h=4.0, floor=PLANK, dt=4, dw=3, wall='plaster', ban=('#4a2a7a', '#8a4ac8'), emb='#e8c850', chim=True, spire=False),
+    'smith':   dict(w=10, d=8,  h=4.0, floor=STONE, dt=4, dw=2, wall='cobble', ban=('#7a2a1a', '#c8642e'), emb='#9a9aa6', chim=True, spire=False),
+    'tavern':  dict(w=13, d=11, h=4.0, floor=PLANK, dt=5, dw=3, wall='plaster', ban=('#7a4a14', '#d8902e'), emb='#f4e8a0', chim=True, spire=False),
+    'bank':    dict(w=12, d=9,  h=4.0, floor=TILE,  dt=5, dw=2, wall='stone', ban=('#1e5a38', '#3a9a58'), emb='#f0c850', chim=False, spire=False),
+    'shop':    dict(w=10, d=8,  h=4.0, floor=PLANK, dt=4, dw=2, wall='plaster', ban=('#8a5a1a', '#d8a040'), emb='#b8703a', chim=False, spire=False),
+    'library': dict(w=11, d=9,  h=4.0, floor=PLANK, dt=4, dw=3, wall='stone', ban=('#243a6a', '#4a6aa8'), emb='#e8e0c0', chim=False, spire=True),
+    'home':    dict(w=8,  d=6,  h=3.8, floor=PLANK, dt=3, dw=2, wall='plaster', ban=None, emb=None, chim=True, spire=False),
+}
+# (pid, x, y, rot) con la puerta abajo (sur); rot 0 mira al sur, 90 al este, 180 al norte, 270 al oeste
+LAY = {
+ 'depot': [('depot_chest', x, 1, 0) for x in (2, 3, 4, 10, 11, 12)] + [('vault_door', 6, 1, 0), ('iron_bars', 8, 1, 0),
+     ('mailbox', 13, 3, 270), ('mailbox', 13, 5, 270), ('mailbox', 1, 3, 90), ('mailbox', 1, 5, 90), ('counter4', 5, 4, 0), ('npc_postmaster', 6, 3, 0),
+     ('npc_guard', 2, 8, 0), ('column', 4, 7, 0), ('column', 10, 7, 0), ('banner_blue', 1, 9, 0), ('banner_blue', 13, 9, 0), ('brazier', 1, 7, 0), ('brazier', 13, 7, 0)],
+ 'temple': [('altar', 4, 1, 0), ('holy_portal', 5, 3, 0), ('candelabra', 3, 1, 0), ('candelabra', 8, 1, 0), ('statue', 1, 2, 0), ('statue', 10, 2, 0),
+     ('npc_monk', 4, 3, 0), ('npc_monk', 7, 3, 0), ('pew', 2, 5, 0), ('pew', 8, 5, 0), ('pew', 2, 7, 0), ('pew', 8, 7, 0),
+     ('holy_font', 4, 8, 0), ('holy_font', 7, 8, 0), ('banner_white', 1, 4, 0), ('banner_white', 10, 4, 0)],
+ 'magic': [('shelf_potions', x, 1, 0) for x in (1, 3, 5, 7)] + [('counter3', 3, 3, 0), ('npc_mage', 4, 2, 0), ('cauldron', 9, 2, 0), ('rune_table', 7, 5, 0),
+     ('table_flasks', 1, 5, 0), ('rug_purple', 4, 5, 0), ('plant_pot', 9, 4, 0)],
+ 'smith': [('forge', 1, 1, 0), ('coal_pile', 3, 1, 0), ('anvil', 4, 3, 0), ('npc_smith', 5, 3, 0), ('weapon_rack', 6, 1, 0), ('armor_stand', 8, 1, 0),
+     ('armor_stand', 8, 3, 0), ('water_barrel', 1, 4, 0), ('ore_pile', 1, 5, 0), ('crate', 8, 5, 0), ('barrel', 7, 6, 0)],
+ 'tavern': [('counter5', 1, 3, 0), ('npc_keeper', 3, 2, 0), ('keg_rack', 1, 1, 0), ('keg_rack', 4, 1, 0), ('fireplace2', 6, 1, 0),
+     ('table_long', 2, 6, 0), ('stool', 2, 5, 0), ('stool', 3, 5, 0), ('stool', 4, 5, 0), ('stool', 2, 7, 0), ('stool', 3, 7, 0), ('stool', 4, 7, 0),
+     ('table2', 6, 5, 0), ('stool', 6, 6, 0), ('stool', 7, 6, 0), ('bed', 11, 1, 0), ('chest_private', 9, 1, 0), ('plant_pot', 9, 4, 0),
+     ('bed', 11, 6, 0), ('chest_private', 9, 9, 0), ('stool', 10, 8, 0), ('barrel', 1, 9, 0), ('barrel', 2, 9, 0)],
+ 'bank': [('bank_counter', 2, 3, 0), ('npc_banker', 4, 2, 0), ('gold_chest', 2, 1, 0), ('gold_chest', 3, 1, 0), ('coin_bags', 5, 1, 0), ('vault_door', 7, 1, 0),
+     ('iron_bars', 9, 1, 0), ('scale', 8, 3, 0), ('column', 3, 6, 0), ('column', 8, 6, 0), ('brazier', 1, 6, 0), ('brazier', 10, 6, 0), ('banner_green', 1, 4, 0), ('banner_green', 10, 4, 0)],
+ 'shop': [('shelf_goods', 1, 1, 0), ('shelf_goods', 3, 1, 0), ('tool_rack', 5, 1, 0), ('tool_rack', 7, 1, 0), ('counter3', 5, 3, 0), ('npc_merchant', 6, 2, 0),
+     ('crate', 1, 3, 0), ('crate', 1, 4, 0), ('sacks', 8, 3, 0), ('sacks', 8, 4, 0), ('rope_coil', 1, 6, 0), ('backpack', 2, 6, 0), ('barrel', 8, 6, 0)],
+ 'library': [('bookshelf', x, 1, 0) for x in (1, 3, 5, 7)] + [('globe', 9, 1, 0), ('bookshelf', 1, 3, 90), ('bookshelf', 1, 5, 90), ('bookshelf', 9, 3, 270), ('bookshelf', 9, 5, 270),
+     ('map_table', 4, 3, 0), ('lectern', 7, 3, 0), ('npc_librarian', 7, 2, 0), ('study_table', 2, 6, 0), ('study_table', 7, 6, 0), ('candelabra', 1, 7, 0), ('candelabra', 9, 7, 0)],
+ 'home': [('bed', 1, 1, 0), ('chest_private', 2, 1, 0), ('fireplace2', 4, 1, 0), ('plant_pot', 6, 1, 0), ('table2', 4, 3, 0), ('stool', 6, 3, 0)],
+}
+PARTS = {'tavern': [('v', 8, 1, 3), ('v', 8, 4, 7), ('v', 8, 8, 10), ('h', 5, 9, 12)]}
+NPCTYPES = {'npc_monk', 'npc_postmaster', 'npc_guard', 'npc_mage', 'npc_smith', 'npc_keeper', 'npc_banker', 'npc_merchant', 'npc_librarian'}
+
+
+def foot(pid, rot):
+    P = PROPS[pid]
+    w, d = P['solid'] if P['solid'] else P.get('fp', (1, 1))
+    return (d, w) if rot % 180 == 90 else (w, d)
+
+
+def bstyle(kind, biome, rr):
+    stone_k = kind in ('depot', 'temple', 'bank', 'library')
+    if biome == DESERT: wall, roof = ('sandstone', 'sand')
+    elif biome == ICEB: wall, roof = ('stone' if stone_k else rr.choice(['plaster', 'stone']), 'snow')
+    elif biome in (SWAMPB, JUNB): wall, roof = ('stone' if stone_k else 'wood', 'moss')
+    elif biome in (MOUNTB, VOLCB): wall, roof = (('stone' if stone_k or kind == 'smith' else rr.choice(['stone', 'cobble'])), 'dark')
+    else:
+        wall = {'smith': 'cobble'}.get(kind, 'stone' if stone_k else 'plaster'); roof = 'dark' if kind in ('depot', 'temple', 'bank', 'library', 'smith') else 'red'
+    return wall, roof
+
+
+def place_building(kind, x0, y0, fx, fy, biome, rr):
+    sp = BK[kind]; w, d = sp['w'], sp['d']
+    dt = sp['dt']
+    if fx: dt = w - dt - sp['dw']
+    if fy: dt = w - dt - sp['dw']
+    # suelo interior + anillo de muros con la puerta libre
+    ground[y0:y0 + d, x0:x0 + w] = sp['floor']; water[y0:y0 + d, x0:x0 + w] = False
+    blocked[y0:y0 + d, x0:x0 + w] = False
+    ring = np.zeros((d, w), bool); ring[0, :] = ring[-1, :] = True; ring[:, 0] = ring[:, -1] = True
+    dr = d - 1 if not fy else 0
+    ring[dr, dt:dt + sp['dw']] = False
+    blocked[y0:y0 + d, x0:x0 + w] |= ring
+    occupied[y0 - 2:y0 + d + 2, x0 - 2:x0 + w + 2] = True
+    civ[y0 - 2:y0 + d + 2, x0 - 2:x0 + w + 2] = True
+    # tabiques interiores
+    parts = []
+    for ax, fixed, a, b_ in PARTS.get(kind, []):
+        if ax == 'v':
+            fxx = fixed; a2, b2 = a, b_
+            if fx: fxx = w - 1 - fxx
+            if fy: fxx = w - 1 - fxx; a2, b2 = d - b_, d - a
+            cells = [(fxx, yy) for yy in range(a2, b2)]
+            parts.append([x0 + fxx + .25, y0 + a2, x0 + fxx + .75, y0 + b2])
+        else:
+            fyy = fixed; a2, b2 = a, b_
+            if fx: a2, b2 = w - b_, w - a
+            if fy: fyy = d - 1 - fyy; a2, b2 = w - b_, w - a
+            cells = [(xx, fyy) for xx in range(a2, b2)]
+            parts.append([x0 + a2, y0 + fyy + .25, x0 + b2, y0 + fyy + .75])
+        for cx_, cy_ in cells: blocked[y0 + cy_, x0 + cx_] = True
+    # muebles y NPC
+    for pid, lx, ly, rot in LAY[kind]:
+        fw, fd = foot(pid, rot)
+        if fx:
+            lx = w - lx - fw; rot = {90: 270, 270: 90}.get(rot, rot)
+        if fy:
+            lx = w - lx - fw; ly = d - ly - fd; rot = (rot + 180) % 360
+        tx, ty = x0 + lx, y0 + ly
+        objs.append([pid, round(tx + fw / 2, 2), round(ty + fd / 2, 2), rot, 100, 5])
+        if PROPS[pid]['solid']:
+            blocked[ty:ty + fd, tx:tx + fw] = True
+    # accesibilidad: todas las casillas libres del interior deben conectar con la puerta
+    free = ~blocked[y0 + 1:y0 + d - 1, x0 + 1:x0 + w - 1]
+    sy_ = 0 if fy else d - 3
+    start = (sy_, dt - 1 + sp['dw'] // 2) if False else (None, None)
+    seen = np.zeros_like(free); st = []
+    ds = (dt + sp['dw'] // 2 - 1)
+    p0 = (0 if fy else d - 3, ds)
+    if free[p0]: st.append(p0); seen[p0] = True
+    while st:
+        yy, xx = st.pop()
+        for ddy, ddx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ny, nx_ = yy + ddy, xx + ddx
+            if 0 <= ny < free.shape[0] and 0 <= nx_ < free.shape[1] and free[ny, nx_] and not seen[ny, nx_]:
+                seen[ny, nx_] = True; st.append((ny, nx_))
+    unreach = int((free & ~seen).sum())
+    if unreach > 0 and kind not in CHK_SEEN:
+        CHK_SEEN.add(kind); print('  aviso: %s tiene %d casillas libres inalcanzables (fy=%s)' % (kind, unreach, fy))
+        for yy_ in range(free.shape[0]): print('    ' + ''.join('x' if (free[yy_, xx_] and not seen[yy_, xx_]) else ('.' if free[yy_, xx_] else '#') for xx_ in range(free.shape[1])))
+    wall_, roof_ = bstyle(kind, biome, rr)
+    b = dict(t='bld', k=kind, x0=int(x0), y0=int(y0), w=w, d=d, x=round(x0 + w / 2, 2), y=round(y0 + d / 2, 2), h=sp['h'], door='n' if fy else 's', dt=int(dt), dw=sp['dw'],
+             wall=wall_, roof=roof_)
+    if wall_ == 'plaster': b['wc'] = rr.choice(['#fff6e4', '#f4e8d0', '#ffffff', '#f0e2c4'])
+    if sp['ban']: b['ban'] = list(sp['ban']); b['emb'] = sp['emb']
+    if sp['chim']: b['chim'] = 1
+    if sp['spire']: b['spire'] = 1
+    if kind == 'home': b['leaf'] = 1
+    if parts: b['parts'] = [[round(v, 2) for v in p] for p in parts]
+    buildings.append(b)
+    # umbral pavimentado hacia la calle
+    for k_ in range(1, 4):
+        yy = y0 + d - 1 + k_ if not fy else y0 - k_
+        for xx in range(x0 + dt, x0 + dt + sp['dw']):
+            if 0 <= yy < N and not blocked[yy, xx] and ground[yy, xx] not in (COBBLE, WATER): ground[yy, xx] = COBBLE
+    return b
+
+
+CHK_SEEN = set()
+civ = np.zeros((N, N), bool)        # huella de edificios + margen (para decoracion)
+cities = []
+HOMES = [(-30, 2), (22, 2), (-38, -8), (33, -8), (-38, 2), (30, 2)]
+SLOTS = {'temple': (-6, -21, False), 'library': (-20, -20, False), 'magic': (10, -19, False), 'smith': (-30, -10, False), 'shop': (23, -10, False),
+         'tavern': (-22, 11, True), 'bank': (-6, 11, True), 'depot': (9, 11, True)}
+TIER = {'capital': (['temple', 'library', 'magic', 'smith', 'shop', 'tavern', 'bank', 'depot'], 6, 44, 30),
+        'large': (['temple', 'library', 'magic', 'smith', 'shop', 'tavern', 'bank', 'depot'], 5, 40, 24),
+        'medium': (['temple', 'magic', 'smith', 'shop', 'tavern', 'depot'], 3, 36, 24),
+        'small': (['temple', 'shop', 'tavern', 'depot'], 2, 34, 24)}
+DECO = {FOREST: ['oak', 'oak', 'bush', 'flowers'], DESERT: ['cactus_small', 'dune_tuft', 'rock_sand'], ICEB: ['pine_snow', 'pine_snow', 'snow_mound', 'rock_snow'],
+        SWAMPB: ['bush_dark', 'reeds', 'mushroom_big'], MOUNTB: ['pine', 'boulder', 'bush'], VOLCB: ['burnt_tree', 'lava_rock', 'ash_mound'], JUNB: ['palm', 'fern', 'big_leaf', 'bush_dark']}
+BASEG = {FOREST: GRASS, DESERT: SAND, ICEB: SNOW, SWAMPB: DIRT, MOUNTB: ROCK, VOLCB: ROCK, JUNB: JUNG}
+
+
+def make_city(cid, name, cx, cy, biome_, tier, seed):
+    rr = random.Random(seed)
+    sets, nh, ext, ymax = TIER[tier]
+    fcx, fcy = rr.random() < .5, rr.random() < .5
+    if tier == 'capital': fcx = fcy = False
+    mx = (lambda a, b: (-b, -a)) if fcx else (lambda a, b: (a, b))
+    my = (lambda a, b: (-b, -a)) if fcy else (lambda a, b: (a, b))
+
+    def R(xa, ya, xb, yb, g=COBBLE):   # rectangulo local [xa,xb) x [ya,yb) con espejo de ciudad
+        a, b = mx(xa, xb); c, e = my(ya, yb)
+        rect(cx + a, cy + c, cx + b, cy + e, g)
+    # despejar el area y arreglar agua/lava
+    ax0, ax1, ay0, ay1 = cx - ext - 4, cx + ext + 5, cy - ymax - 3, cy + ymax + 4
+    sub = ground[ay0:ay1, ax0:ax1]; bad = (sub == WATER) | (sub == LAVA)
+    sub[bad] = BASEG.get(biome_, GRASS); water[ay0:ay1, ax0:ax1] &= False; blocked[ay0:ay1, ax0:ax1] = False
+    if biome_ == SWAMPB: ground[ay0:ay1, ax0:ax1] = DIRT
+    rect(ax0, ay0, ax1, ay1, None, False, True)
+    # calles y plaza
+    R(-ext, -2, ext, 2); R(-2, -12, 2, 12); R(-17, -8, 17, 8); R(-18, -11, 18, -8); R(-18, 9, 24, 11); R(-9, -ymax, -6, -11); R(-9, 11, -6, ymax)
+    # edificios
+    for k in sets:
+        lx, ly, ifly = SLOTS[k]; w, d = BK[k]['w'], BK[k]['d']
+        a, _ = mx(lx, lx + w); c, _ = my(ly, ly + d)
+        place_building(k, cx + a, cy + c, fcx, ifly != fcy, biome_, rr)
+    for lx, ly in HOMES[:nh]:
+        if abs(lx) + 8 > ext + 3: continue
+        w, d = 8, 6; a, _ = mx(lx, lx + w); c, _ = my(ly, ly + d)
+        place_building('home', cx + a, cy + c, fcx, (ly >= 0) != fcy, biome_, rr)
+    # plaza: fuente, puestos, farolas, bancos
+    add_prop('fountain', cx + .5, cy + .5, 0, 1, 5)
+    for dx, dy, pid in [(-8, -6, 'stall_red'), (8, -6, 'stall_green'), (-8, 6, 'stall_blue'), (8, 6, 'stall_red')]:
+        add_prop(pid, cx + dx + .5, cy + dy + .5, 0, 1, 5)
+    for dx, dy in [(-4, -5), (5, -5), (-4, 5), (5, 5), (-12, -3), (12, 3), (-14, -10), (14, -10), (-14, 9), (18, 9), (-1, -13), (-26, -2), (26, 1)]:
+        if not blocked[cy + dy, cx + dx] and ground[cy + dy, cx + dx] == COBBLE: add_prop('lamp', cx + dx + .5, cy + dy + .5, 0, 1, 5)
+    for dx, dy, rot in [(-7, -3, 0), (6, -3, 0), (-7, 3, 180), (6, 3, 180)]:
+        tx, ty = cx + dx, cy + dy
+        if not blocked[ty:ty + 1, tx:tx + 2].any():
+            objs.append(['bench', tx + 1.0, ty + .5, rot, 100, 5]); blocked[ty:ty + 1, tx:tx + 2] = True
+    for dx, dy in [(-3, 4), (3, -4), (10, -2), (-10, 3)]:
+        if not blocked[cy + dy, cx + dx]: add_prop('crate', cx + dx + .5, cy + dy + .5, rr.randint(0, 359), 1, 5)
+        if not blocked[cy + dy, cx + dx + 1]: add_prop('barrel', cx + dx + 1.5, cy + dy + .5, rr.randint(0, 359), 1, 5)
+    # decoracion natural entre edificios
+    pool = DECO.get(biome_, ['bush'])
+    for _ in range(int(ext * ymax * .05)):
+        x = cx + rr.randint(-ext - 2, ext + 2); y = cy + rr.randint(-ymax - 1, ymax + 1); pid = rr.choice(pool); P = PROPS[pid]
+        sw = P['solid']; w_, d_ = sw if sw else (1, 1)
+        if civ[y - 1:y + d_ + 1, x - 1:x + w_ + 1].any() or blocked[y:y + d_, x:x + w_].any() or (ground[y:y + d_, x:x + w_] == COBBLE).any(): continue
+        if abs(x - cx) < 12 and abs(y - cy) < 9: continue
+        scl = P['scale'][0] + rr.random() * (P['scale'][1] - P['scale'][0])
+        objs.append([pid, round(x + w_ / 2, 2), round(y + d_ / 2, 2), rr.randint(0, 359), int(scl * 100), rr.randint(0, 9)])
+        if sw: blocked[y:y + d_, x:x + w_] = True
+        civ[y:y + d_, x:x + w_] = True
+    # muralla (solo la capital)
+    if tier == 'capital':
+        th_ = 2
+        def wall(x1, y1, x2, y2, h=3.6):
+            buildings.append(dict(t='wall', x1=x1, y1=y1, x2=x2, y2=y2, h=h, th=th_, wall='cobble'))
+            xa, xb = sorted((x1, x2)); ya, yb = sorted((y1, y2))
+            rect(xa - th_ / 2, ya - th_ / 2, xb + th_ / 2, yb + th_ / 2, None, True, True)
+        HWc, HHc, G = ext, ymax, 3; gx = cx - 8
+        for (a_, b_, c_, d_) in [(cx - HWc, cy - HHc, gx - G, cy - HHc), (gx + G, cy - HHc, cx + HWc, cy - HHc), (cx - HWc, cy + HHc, gx - G, cy + HHc), (gx + G, cy + HHc, cx + HWc, cy + HHc),
+                                 (cx - HWc, cy - HHc, cx - HWc, cy - G), (cx - HWc, cy + G, cx - HWc, cy + HHc), (cx + HWc, cy - HHc, cx + HWc, cy - G), (cx + HWc, cy + G, cx + HWc, cy + HHc)]:
+            wall(a_, b_, c_, d_)
+        R(-ext - 2, -2, -ext, 2); R(ext, -2, ext + 3, 2)
+        for sx_, sy_ in [(-1, -1), (1, -1), (-1, 1), (1, 1)]:
+            add_house(cx + sx_ * HWc, cy + sy_ * HHc, 6, 6, 7.5, 'cobble', 'red', door='s', kind='tower')
+        for px_, py_ in [(gx - G - 2.5, cy - HHc), (gx + G + 2.5, cy - HHc), (gx - G - 2.5, cy + HHc), (gx + G + 2.5, cy + HHc), (cx - HWc, cy - G - 2.5), (cx - HWc, cy + G + 2.5), (cx + HWc, cy - G - 2.5), (cx + HWc, cy + G + 2.5)]:
+            add_house(px_, py_, 4, 4, 6, 'cobble', 'red', door='s', kind='tower')
+    # puertas de la ciudad para los caminos
+    gates = [(cx + ext + 2, cy), (cx - ext - 2, cy), (cx + (8 if fcx else -8), cy - ymax - 2), (cx + (8 if fcx else -8), cy + ymax + 2)]
+    if tier == 'capital': gates = [(cx + ext + 3, cy), (cx - ext - 3, cy), (cx - 8, cy - ymax - 3), (cx - 8, cy + ymax + 3)]
+    cities.append(dict(id=cid, name=name, x=cx, y=cy, gates=gates))
+    towns.append(dict(id=cid, name=name, x=cx, y=cy, biome=int(biome_), radius=max(ext, ymax), main=True, city=True, tier=tier, capital=(tier == 'capital')))
+
+
+def find_site(b, ext, ymax, sites_, dmin, frac, badmax, rng_):
+    hx, hy = ext + 5, ymax + 4
+    ok_b = (biome == b).astype(np.float32); bad_ = ((ground == WATER) | (ground == LAVA) | blocked).astype(np.float32)
+    ib, ibad = cv2.integral(ok_b), cv2.integral(bad_)
+    def bsum(I, x0_, y0_, x1_, y1_): return I[y1_, x1_] - I[y0_, x1_] - I[y1_, x0_] + I[y0_, x0_]
+    pts = [(rng_.randint(hx + 30, N - hx - 30), rng_.randint(hy + 30, N - hy - 30)) for _ in range(30000)]
+    area = (2 * hx) * (2 * hy)
+    for x, y in pts:
+        if biome[y, x] != b: continue
+        if any((x - sx) ** 2 + (y - sy) ** 2 < dmin * dmin for sx, sy in sites_): continue
+        if bsum(ib, x - hx, y - hy, x + hx, y + hy) < frac * area: continue
+        if bsum(ibad, x - hx, y - hy, x + hx, y + hy) > badmax * area: continue
+        return x, y
+    return None
+
+
+# capital: Puerto Alba
 CC = (sc(258), sc(322))
 cx0, cy0 = CC
-HW, HH = sc(44), sc(34)
-GATE = 3
-# suelo de empedrado: calles y plaza
-rect(cx0 - HW, cy0 - HH, cx0 + HW, cy0 + HH, GRASS, False, True)
-rect(cx0 - HW, cy0 - 2, cx0 + HW, cy0 + 2, COBBLE)           # calle E-O
-rect(cx0 - 2, cy0 - HH, cx0 + 2, cy0 + HH, COBBLE)           # calle N-S
-rect(cx0 - 12, cy0 - 9, cx0 + 12, cy0 + 9, COBBLE)           # plaza
-for i in range(8):                                           # empedrado irregular en los bordes de la plaza
-    pass
-# muralla con 4 puertas
-th = 2
-def wall(x1, y1, x2, y2, h=3.6):
-    buildings.append(dict(t='wall', x1=x1, y1=y1, x2=x2, y2=y2, h=h, th=th, wall='cobble'))
-    xa, xb = sorted((x1, x2)); ya, yb = sorted((y1, y2))
-    rect(xa - th / 2, ya - th / 2, xb + th / 2, yb + th / 2, None, True, True)
-for (ax, ay, bx, by) in [
-    (cx0 - HW, cy0 - HH, cx0 - GATE, cy0 - HH), (cx0 + GATE, cy0 - HH, cx0 + HW, cy0 - HH),
-    (cx0 - HW, cy0 + HH, cx0 - GATE, cy0 + HH), (cx0 + GATE, cy0 + HH, cx0 + HW, cy0 + HH),
-    (cx0 - HW, cy0 - HH, cx0 - HW, cy0 - GATE), (cx0 - HW, cy0 + GATE, cx0 - HW, cy0 + HH),
-    (cx0 + HW, cy0 - HH, cx0 + HW, cy0 - GATE), (cx0 + HW, cy0 + GATE, cx0 + HW, cy0 + HH)]:
-    wall(ax, ay, bx, by)
-for sx, sy in [(-1, -1), (1, -1), (-1, 1), (1, 1)]:      # torres de esquina
-    add_house(cx0 + sx * HW, cy0 + sy * HH, 6, 6, 7.5, 'cobble', 'red', door='s', kind='tower')
-for sx, sy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:        # torres de puerta
-    for k in (-1, 1):
-        px = cx0 + (sx * HW if sx else k * (GATE + 2.5))
-        py = cy0 + (sy * HH if sy else k * (GATE + 2.5))
-        add_house(px, py, 4, 4, 6, 'cobble', 'red', door='s', kind='tower')
+make_city('puerto_alba', 'Puerto Alba', cx0, cy0, FOREST, 'capital', 1)
 
-fnt = (cx0, cy0 - 1)
-add_prop('fountain', fnt[0] + .5, fnt[1] + .5, 0, 1, 5)
-# puestos de mercado alrededor de la fuente
-for i, (dx, dy, pid) in enumerate([(-8, -6, 'stall_red'), (8, -6, 'stall_green'), (-8, 6, 'stall_blue'), (8, 6, 'stall_red'), (0, -7, 'stall_blue'), (0, 7, 'stall_green')]):
-    add_prop(pid, cx0 + dx + .5, cy0 + dy + .5, 0, 1, 5)
-for dx, dy in [(-4, -4), (5, -4), (-4, 4), (5, 4), (-11, 0), (12, 0)]:
-    add_prop('lamp', cx0 + dx + .5, cy0 + dy + .5, 0, 1, 5)
-for dx, dy in [(-3, 3), (3, 3), (10, -2), (-10, 3)]:
-    add_prop('crate', cx0 + dx + .5, cy0 + dy + .5, random.randint(0, 359), 1, 5)
-    add_prop('barrel', cx0 + dx + 1.5, cy0 + dy + .5, random.randint(0, 359), 1, 5)
-# casas en lotes
-lot_x = [14, 25, 36]
-lot_y = [11, 21, 29]
-for sx in (-1, 1):
-    for sy in (-1, 1):
-        for ix, lx in enumerate(lot_x):
-            for iy, ly in enumerate(lot_y):
-                if random.random() < .22:
-                    continue
-                x = cx0 + sx * lx + random.randint(-1, 1)
-                y = cy0 + sy * ly + random.randint(-1, 1)
-                if abs(x - cx0) < 14 and abs(y - cy0) < 12:
-                    continue
-                if abs(x - cx0) > HW - 5 or abs(y - cy0) > HH - 4:
-                    continue
-                w = random.randint(7, 9); d = random.randint(6, 8); h = round(3 + random.random() * 1.3, 1)
-                wall_ = random.choice(['cobble', 'cobble', 'plaster', 'plaster', 'stone'])
-                roof = random.choice(['red', 'red', 'red', 'dark'])
-                door = 'n' if sy > 0 else 's'
-                if abs(y - cy0) < 6: door = 'e' if sx < 0 else 'w'
-                if free_spot(x, y, w, d): add_house(x, y, w, d, h, wall_, roof, door)
-# castillo
-add_house(cx0 + 26, cy0 - 20, 16, 11, 7.5, 'stone', 'dark', door='s', kind='keep')
-towns.append(dict(id='puerto_alba', name='Puerto Alba', x=cx0, y=cy0, biome=FOREST, radius=max(HW, HH), capital=True, main=True))
-# trampilla a las alcantarillas (mazmorra) en la plaza
-hx, hy = cx0 + 15, cy0 + 8
-objs.append(['hatch', hx + .5, hy + .5, 0, 100, 5])
-links.append(dict(id='alcantarillas', name='Alcantarillas de Puerto Alba', x=hx, y=hy, z=0, to=dict(dungeon='alcantarillas', floor=1, x=0, y=0)))
-
-# --- aldeas ---
-STYLES = {
-    FOREST: dict(wall=['plaster', 'plaster', 'cobble'], roof=['red', 'red', 'dark'], plaza=COBBLE, hs=(6, 8)),
-    DESERT: dict(wall=['sandstone'], roof=['sand'], plaza=STONE, hs=(6, 9)),
-    ICEB: dict(wall=['plaster', 'stone'], roof=['snow'], plaza=STONE, hs=(6, 8)),
-    SWAMPB: dict(wall=['wood'], roof=['moss'], plaza=PLANK, hs=(5, 7)),
-    MOUNTB: dict(wall=['stone', 'cobble', 'stone'], roof=['dark', 'dark', 'snow'], plaza=STONE, hs=(6, 8)),
-    VOLCB: dict(wall=['stone', 'stone', 'cobble'], roof=['dark'], plaza=STONE, hs=(6, 8)),
-    JUNB: dict(wall=['wood', 'wood', 'plaster'], roof=['moss', 'moss', 'red'], plaza=PLANK, hs=(5, 7)),
-}
-
-
-def make_village(v):
-    vx, vy = (v['x'], v['y']) if v.get('abs') else (sc(v['x']), sc(v['y']))
-    st = STYLES[v['biome']]
-    rect(vx - 20, vy - 17, vx + 20, vy + 17, None, False, True)
-    rect(vx - 8, vy - 6, vx + 8, vy + 6, st['plaza'])
-    if st['plaza'] == PLANK:  # pasarelas de madera en la cienaga
-        rect(vx - 24, vy - 1, vx + 24, vy + 2, PLANK)
-        rect(vx - 1, vy - 20, vx + 2, vy + 20, PLANK)
-    add_prop('well', vx + .0, vy + .0, 0, 1, 5)
-    lots = [(-14, -9), (-14, 9), (14, -9), (14, 9), (0, -14), (0, 14), (-1, -14), (-26, 0), (24, 0), (-22, -12), (22, 12)]
-    random.shuffle(lots)
-    n = 0
-    for lx, ly in lots:
-        if n >= v.get('houses', 7): break
-        x, y = vx + lx, vy + ly
-        w = random.randint(*st['hs']); d = random.randint(*st['hs']) - 1
-        if abs(lx) < 3: w = max(w, 6)
-        h = round(2.8 + random.random() * 1.0, 1)
-        door = 's' if ly < 0 else 'n'
-        if abs(ly) < 4: door = 'e' if lx < 0 else 'w'
-        if not free_spot(x, y, w, d): continue
-        add_house(x, y, w, d, h, random.choice(st['wall']), random.choice(st['roof']), door)
-        n += 1
-    for dx, dy in [(-6, -5), (6, -5), (-6, 5), (6, 5)]:
-        add_prop('lamp', vx + dx + .5, vy + dy + .5, 0, 1, 5)
-    add_prop('barrel', vx + 4.5, vy + 1.5, 20, 1, 5); add_prop('crate', vx - 4.5, vy + 2.5, 70, 1, 5)
-    towns.append(dict(id=v['id'], name=v['name'], x=vx, y=vy, biome=v['biome'], radius=22, main=bool(v.get('main'))))
-    SETTLE.append((vx, vy))
-
-
-SETTLE = []
-for v in [
-    dict(id='robledal', name='Robledal', x=330, y=205, biome=FOREST, main=1),
-    dict(id='arenal', name='Arenal', x=442, y=308, biome=DESERT, main=1),
-    dict(id='villablanca', name='Villablanca', x=262, y=92, biome=ICEB, main=1),
-    dict(id='cienaga', name='Pasarela de la Ciénaga', x=84, y=338, biome=SWAMPB, main=1),
-]:
-    make_village(v)
 
 def make_ruins(rx, ry, rid, name, main=False, seed=5):
     rect(rx - 12, ry - 9, rx + 12, ry + 9, None, False, True)
@@ -416,6 +540,29 @@ for c in [
 ]:
     make_cave(c)
 
+# --- ciudades nuevas (20 en total, con la capital): tamano segun nivel, bioma preferido ---
+CITY_LIST = [
+    ('robledal', 'Robledal', FOREST, 'large'), ('granitor', 'Granitor', MOUNTB, 'large'), ('arenal', 'Arenal', DESERT, 'large'),
+    ('villablanca', 'Villablanca', ICEB, 'large'), ('selvaverde', 'Selvaverde', JUNB, 'large'), ('cienagal', 'Cienagal', SWAMPB, 'large'),
+    ('valdoro', 'Valdoro', FOREST, 'medium'), ('cumbrenieve', 'Cumbrenieve', ICEB, 'medium'), ('dunadorada', 'Dunadorada', DESERT, 'medium'),
+    ('pasarela', 'Pasarela', SWAMPB, 'medium'), ('riscoalto', 'Riscoalto', MOUNTB, 'medium'), ('esmeralda', 'Esmeralda', JUNB, 'medium'),
+    ('brasaviva', 'Brasaviva', VOLCB, 'medium'), ('lunamar', 'Lunamar', FOREST, 'medium'),
+    ('pinoclaro', 'Pinoclaro', FOREST, 'small'), ('hierrobajo', 'Hierrobajo', MOUNTB, 'small'), ('sedalta', 'Sedalta', DESERT, 'small'),
+    ('escarcha', 'Escarcha', ICEB, 'small'), ('lianar', 'Lianar', JUNB, 'small')]
+csites = [(cx0, cy0)] + [(t['x'], t['y']) for t in towns if t.get('ruin') or t.get('cave')]
+rsite = random.Random(SEED + 77)
+for i, (cid, cname, cb, tier) in enumerate(CITY_LIST):
+    _, _, ext_, ymax_ = TIER[tier]
+    pos = None
+    for dmin_, frac_, bad_ in [(190, .82, .01), (160, .7, .02), (130, .55, .04), (100, .4, .08)]:
+        pos = find_site(cb, ext_, ymax_, csites, dmin_, frac_, bad_, rsite)
+        if pos: break
+    if not pos:
+        print('  SIN SITIO para', cname); continue
+    make_city(cid, cname, pos[0], pos[1], cb, tier, 100 + i)
+    csites.append(pos)
+print('ciudades:', len(cities))
+
 # --- asentamientos y cuevas procedurales (Poisson): la densidad no depende del tamano del mundo ---
 PRE = {FOREST: ['Roble', 'Pino', 'Prado', 'Valle', 'Río', 'Piedra', 'Monte', 'Cuervo', 'Lobo', 'Sol', 'Luna', 'Nueva'],
        DESERT: ['Arena', 'Oasis', 'Duna', 'Sol', 'Sed', 'Cobre', 'Roca', 'Palma', 'Sal'],
@@ -448,13 +595,8 @@ for _ in range(tries):
     if any((x - sx) ** 2 + (y - sy) ** 2 < dmin * dmin for sx, sy in sites): continue
     patch = water[y - 22:y + 22, x - 26:x + 26]
     if patch.any() or blocked[y - 22:y + 22, x - 26:x + 26].any() or (biome[y - 22:y + 22, x - 26:x + 26] != b).any(): continue
-    roll = random.random()
-    if roll < .16 and b in (SWAMPB, DESERT, FOREST, VOLCB, MOUNTB, JUNB):
-        make_ruins(x, y, 'ruinas_%d' % len(towns), 'Ruinas de ' + gen_name(b), False); n_r += 1
-    else:
-        nm = gen_name(b)
-        make_village(dict(id='v%d' % len(towns), name=nm, x=x, y=y, biome=b, abs=True, houses=random.choice([5, 6, 7, 8, 9])))
-        n_v += 1
+    if b not in (SWAMPB, DESERT, FOREST, VOLCB, MOUNTB, JUNB) or n_r >= 22: continue
+    make_ruins(x, y, 'ruinas_%d' % len(towns), 'Ruinas de ' + gen_name(b), False); n_r += 1
     sites.append((x, y))
 # cuevas sueltas en la naturaleza (entradas a mazmorras)
 cave_sites = []
@@ -466,26 +608,12 @@ for _ in range(int(4000 * S * S)):
     if water[y - 6:y + 8, x - 7:x + 8].any() or blocked[y - 6:y + 8, x - 7:x + 8].any(): continue
     nm = {FOREST: 'Cueva', DESERT: 'Tumba', ICEB: 'Gruta', SWAMPB: 'Cripta', MOUNTB: 'Mina', VOLCB: 'Forja', JUNB: 'Templo'}[b] + ' de ' + gen_name(b)
     make_cave(dict(id='cave%d' % len(links), name=nm, x=x, y=y, biome=b, abs=True)); cave_sites.append((x, y)); n_c += 1
-print('procedurales: aldeas %d, ruinas %d, cuevas %d' % (n_v, n_r, n_c))
+print('procedurales: ruinas %d, cuevas %d' % (n_r, n_c))
 
 # ------------------------------------------------------------------ caminos (con puentes sobre el rio)
 for k in range(N):
     pass
 occupied_b |= blocked & ~water
-roads = [
-    ((cx0 + HW, cy0), (sc(442) - 8, sc(308))),
-    ((cx0, cy0 - HH), (sc(262), sc(92) + 17)),
-    ((cx0 - HW, cy0), (sc(84) + 8, sc(338))),
-    ((cx0 + 30, cy0 - HH), (sc(330) - 8, sc(205) + 8)),
-    ((cx0, cy0 + HH), (sc(262), sc(470))),
-    ((sc(330), sc(205) + 8), (sc(300), sc(262))),
-    ((sc(442), sc(308)), (sc(468), sc(352))),
-    ((sc(262), sc(92)), (sc(312), sc(60))),
-    ((sc(84), sc(338)), (sc(58), sc(392))),
-    ((sc(84), sc(338)), (sc(92), sc(432))),
-]
-for a, b in roads:
-    road_line(a, b)
 
 
 def sea_water_on(a, b):
@@ -499,23 +627,30 @@ def sea_water_on(a, b):
     return sea, wat
 
 
-vil = [(t['x'], t['y']) for t in towns if not t.get('cave') and not t.get('ruin')]
-done = set()
-for i, a in enumerate(vil):
-    near = sorted(range(len(vil)), key=lambda j: (vil[j][0] - a[0]) ** 2 + (vil[j][1] - a[1]) ** 2)[1:3]
-    for j in near:
-        key_ = (min(i, j), max(i, j))
-        b = vil[j]
-        if key_ in done or math.hypot(b[0] - a[0], b[1] - a[1]) > 260: continue
-        done.add(key_)
-        sea, wat = sea_water_on(a, b)
-        if sea == 0 and wat < 14:
-            road_line(a, b)
-# cuevas y ruinas: ramal al asentamiento mas cercano
-for t in towns:
+def best_gates(ca, cb):
+    return min(((g1, g2) for g1 in ca['gates'] for g2 in cb['gates']), key=lambda p: (p[0][0] - p[1][0]) ** 2 + (p[0][1] - p[1][1]) ** 2)
+
+
+par = list(range(len(cities)))
+def fnd(i):
+    while par[i] != i:
+        par[i] = par[par[i]]; i = par[i]
+    return i
+pairs = sorted(((math.hypot(a['x'] - b['x'], a['y'] - b['y']), i, j) for i, a in enumerate(cities) for j, b in enumerate(cities) if i < j))
+done = set(); nroad = 0
+for dist_, i, j in pairs:                       # arbol de caminos minimo + vecinas cercanas
+    near = sorted(range(len(cities)), key=lambda k: math.hypot(cities[k]['x'] - cities[i]['x'], cities[k]['y'] - cities[i]['y']))[1:3]
+    if fnd(i) == fnd(j) and not (j in near and dist_ < 330): continue
+    ga, gb = best_gates(cities[i], cities[j])
+    sea, wat = sea_water_on(ga, gb)
+    if sea > 0 or wat >= 24: continue
+    par[fnd(i)] = fnd(j); road_line(ga, gb); nroad += 1
+print('caminos entre ciudades:', nroad)
+allg = [g for c in cities for g in c['gates']]
+for t in towns:     # cuevas y ruinas: ramal a la puerta mas cercana
     if t.get('cave') or t.get('ruin'):
-        c = (t['x'], t['y']); j = min(vil, key=lambda p: (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2)
-        if math.hypot(j[0] - c[0], j[1] - c[1]) < 140:
+        c = (t['x'], t['y']); j = min(allg, key=lambda p: (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2)
+        if math.hypot(j[0] - c[0], j[1] - c[1]) < 160:
             sea, wat = sea_water_on(c, j)
             if sea == 0 and wat < 10: road_line(c, j)
 # conexion: calles internas hacia puertas
@@ -648,7 +783,7 @@ json.dump(world, open(os.path.join(DATA, 'world.json'), 'w', encoding='utf-8'), 
 # minimapa
 colors = {GRASS: (104, 156, 64), DIRT: (150, 112, 70), COBBLE: (186, 178, 160), STONE: (120, 120, 124), SAND: (226, 194, 124),
           SNOW: (240, 246, 255), SWAMP: (58, 74, 48), WATER: (62, 122, 204), ICE: (196, 228, 246), PLANK: (140, 100, 60),
-          ROCK: (122, 122, 134), BASALT: (62, 50, 48), LAVA: (255, 112, 24), JUNG: (34, 104, 52)}
+          ROCK: (122, 122, 134), BASALT: (62, 50, 48), LAVA: (255, 112, 24), JUNG: (34, 104, 52), TILE: (176, 170, 160), TILEB: (120, 150, 210)}
 img = np.zeros((N, N, 3), np.uint8)
 for gid, c in colors.items():
     img[ground == gid] = c

@@ -119,7 +119,7 @@
       const e = this.get(k), s = M[k] || M.plain; su = su || s.su; sv = sv || s.sv;
       A.set(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]); Bv.set(p3[0] - p0[0], p3[1] - p0[1], p3[2] - p0[2]); Cv.crossVectors(A, Bv);
       const flip = Cv.dot(Nv.set(n[0], n[1], n[2])) < 0, lu = A.length() / su, lv = Bv.length() / sv;
-      const pts = [p0, p1, p2, p3], uv = [[0, 0], [lu, 0], [lu, lv], [0, lv]], cs = [cb, cb, ct, ct];
+      const vo = (this.vbase || 0) / sv, pts = [p0, p1, p2, p3], uv = [[0, vo], [lu, vo], [lu, vo + lv], [0, vo + lv]], cs = [cb, cb, ct, ct];
       const idx = flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3];
       for (const i of idx) { e.P.push(...pts[i]); e.N.push(n[0], n[1], n[2]); e.U.push(uv[i][0], uv[i][1]); e.C.push(cs[i].r, cs[i].g, cs[i].b); }
     }
@@ -131,8 +131,8 @@
       for (const i of (flip ? [0, 2, 1] : [0, 1, 2])) { e.P.push(...pts[i]); e.N.push(n[0], n[1], n[2]); e.U.push(uv[i][0], uv[i][1]); e.C.push(cs[i].r, cs[i].g, cs[i].b); }
     }
     /* caja con 4 laterales + tapa (sin fondo). key de pared, key de tapa */
-    box(M, kw, kt, x0, z0, x1, z1, y0, y1, c, ctop) {
-      const cb = c.clone().multiplyScalar(.7), ct = c;
+    box(M, kw, kt, x0, z0, x1, z1, y0, y1, c, ctop, bm) {
+      const cb = c.clone().multiplyScalar(bm == null ? .7 : bm), ct = c;
       this.quad(kw, M, [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [0, 0, -1], cb, ct);
       this.quad(kw, M, [x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0], [1, 0, 0], cb, ct);
       this.quad(kw, M, [x1, y0, z1], [x0, y0, z1], [x0, y1, z1], [x1, y1, z1], [0, 0, 1], cb, ct);
@@ -248,15 +248,94 @@
     }
   }
 
+
+  /* ---------- edificios con interior (dos capas) ----------
+     shell  (siempre visible): muros bajos hasta CUT con corte a la vista, marco de puerta, zocalo, tabiques interiores.
+     roof   (exterior_roof, se desvanece al entrar): muros altos, dintel, ventanas, estandartes, tejado, chimenea, aleros. */
+  const CUT = 1.3, WT = .7, DOORH = 2.3;
+  function bld(B, R, M, b) {
+    const { x0, y0, w, d, h } = b, x1 = x0 + w, z1 = y0 + d, cx = x0 + w / 2, cz = y0 + d / 2;
+    const kw = 'w_' + b.wall, wt = col(b.wc || WALLTINT[b.wall] || '#fff'), white = col('#ffffff'), capc = col('#d9d1bf'), dark = col('#4a3220'), dark2 = col('#5a4632');
+    const dn = b.door === 'n', dz0 = dn ? y0 : z1 - WT, dz1 = dn ? y0 + WT : z1, g0 = x0 + b.dt, g1 = g0 + b.dw;
+    const segs = [];
+    const horiz = (za, zb, door) => { if (!door) segs.push([x0, za, x1, zb, 'h']); else { segs.push([x0, za, g0, zb, 'h']); segs.push([g1, za, x1, zb, 'h']); } };
+    horiz(y0, y0 + WT, dn); horiz(z1 - WT, z1, !dn);
+    segs.push([x0, y0 + WT, x0 + WT, z1 - WT, 'v']); segs.push([x1 - WT, y0 + WT, x1, z1 - WT, 'v']);
+    // ---- shell
+    for (const s of segs) {
+      B.box(M, kw, 'plain', s[0], s[1], s[2], s[3], 0, CUT, wt, capc, .72);
+      B.box(M, 'w_stone', 'plain', s[0] - .07, s[1] - .07, s[2] + .07, s[3] + .07, 0, .5, white, col('#a29e94'));
+    }
+    for (const p of (b.parts || [])) B.box(M, kw === 'w_stone' ? 'w_stone' : 'w_wood', 'plain', p[0], p[1], p[2], p[3], 0, CUT, col(kw === 'w_stone' ? '#ffffff' : '#e8d8c0'), capc, .78);
+    // marco de puerta (parte baja)
+    for (const [a, c] of [[g0, g0 + .18], [g1 - .18, g1]]) B.box(M, 'plain', 'plain', a, dz0 - .05, c, dz1 + .05, 0, CUT, dark, dark2);
+    if (b.wall === 'plaster' || b.wall === 'wood') for (const sx of [0, 1]) for (const sz of [0, 1]) { const px = sx ? x1 - .24 : x0, pz = sz ? z1 - .24 : y0; B.box(M, 'plain', 'plain', px - .03, pz - .03, px + .27, pz + .27, 0, CUT, dark, dark2); }
+    // ---- capa del techo
+    R.vbase = CUT;
+    for (const s of segs) R.box(M, kw, null, s[0], s[1], s[2], s[3], CUT, h, wt, null, 1);
+    R.box(M, kw, null, g0, dz0, g1, dz1, DOORH, h, wt, null, 1);                                 // dintel
+    R.box(M, 'plain', 'plain', g0 - .05, dz0 - .06, g1 + .05, dz1 + .06, DOORH, DOORH + .26, dark, dark2);
+    for (const [a, c] of [[g0, g0 + .18], [g1 - .18, g1]]) R.box(M, 'plain', 'plain', a, dz0 - .05, c, dz1 + .05, CUT, DOORH, dark, dark2, 1);
+    R.vbase = 0;
+    R.box(M, 'plain', 'plain', x0 - .07, y0 - .07, x1 + .07, y0, h - .34, h, dark2, dark2, 1); R.box(M, 'plain', 'plain', x0 - .07, z1, x1 + .07, z1 + .07, h - .34, h, dark2, dark2, 1);
+    R.box(M, 'plain', 'plain', x0 - .07, y0, x0, z1, h - .34, h, dark2, dark2, 1); R.box(M, 'plain', 'plain', x1, y0, x1 + .07, z1, h - .34, h, dark2, dark2, 1);
+    if (b.wall === 'plaster' || b.wall === 'wood') for (const sx of [0, 1]) for (const sz of [0, 1]) { const px = sx ? x1 - .24 : x0, pz = sz ? z1 - .24 : y0; R.box(M, 'plain', 'plain', px - .03, pz - .03, px + .27, pz + .27, CUT, h, dark, dark2, 1); }
+    // ventanas
+    const win = (pos, ya, yb, wd, ax, az, nx, nz, o) => {
+      const px = pos[0] + nx * o, pz = pos[1] + nz * o, a = [px - ax * wd / 2, ya, pz - az * wd / 2], bb = [px + ax * wd / 2, ya, pz + az * wd / 2];
+      return [a, bb, [bb[0], yb, bb[2]], [a[0], yb, a[2]]];
+    };
+    const wy0 = 1.75, wy1 = Math.min(3.0, h - .7);
+    const addWin = (pos, ax, az, nx, nz) => {
+      let q = win(pos, wy0 - .12, wy1 + .12, 1.14, ax, az, nx, nz, .012); R.quad('plain', M, q[0], q[1], q[2], q[3], [nx, 0, nz], dark, dark2, 1, 1);
+      q = win(pos, wy0, wy1, .9, ax, az, nx, nz, .03); R.quad('glow', M, q[0], q[1], q[2], q[3], [nx, 0, nz], col('#cf9a46'), col('#ffe9a0'), 1, 1);
+      q = win(pos, wy0 - .2, wy0 - .1, 1.3, ax, az, nx, nz, .06); R.quad('plain', M, q[0], q[1], q[2], q[3], [nx, 0, nz], col('#8d8a82'), col('#b0ada4'), 1, 1);
+    };
+    for (let x = x0 + 2.2; x < x1 - 1.6; x += 3.3) {
+      if (!dn || Math.abs(x - (g0 + g1) / 2) > b.dw / 2 + 1.1) addWin([x, y0], 1, 0, 0, -1);
+      if (dn || Math.abs(x - (g0 + g1) / 2) > b.dw / 2 + 1.1) addWin([x, z1], 1, 0, 0, 1);
+    }
+    for (let z = y0 + 2.2; z < z1 - 1.6; z += 3.3) { addWin([x0, z], 0, 1, -1, 0); addWin([x1, z], 0, 1, 1, 0); }
+    // estandartes junto a la puerta
+    if (b.ban) for (const [xx, s] of [[g0 - .75, 0], [g1 + .75, 1]]) {
+      const zf = dn ? y0 - .06 : z1 + .06, nz = dn ? -1 : 1;
+      R.quad('plain', M, [xx - .34, 2.0, zf], [xx + .34, 2.0, zf], [xx + .34, 3.55, zf], [xx - .34, 3.55, zf], [0, 0, nz], col(b.ban[0]).multiplyScalar(.8), col(b.ban[1]), 1, 1);
+      R.quad('plain', M, [xx - .34, 2.0, zf], [xx, 1.62, zf], [xx + .34, 2.0, zf], [xx, 2.0, zf], [0, 0, nz], col(b.ban[0]).multiplyScalar(.8), col(b.ban[0]).multiplyScalar(.8), 1, 1);
+      if (b.emb) R.quad('plain', M, [xx - .15, 2.6, zf + nz * .01], [xx + .15, 2.6, zf + nz * .01], [xx + .15, 3.0, zf + nz * .01], [xx - .15, 3.0, zf + nz * .01], [0, 0, nz], col(b.emb), col(b.emb), 1, 1);
+      R.box(M, 'plain', 'plain', xx - .42, zf - .04 * nz - .03, xx + .42, zf - .04 * nz + .03, 3.55, 3.66, col('#c8a050'), col('#e8c878'), 1);
+    }
+    // hoja de puerta entreabierta + cerradura (casas)
+    if (b.leaf) {
+      const hx = g0 + .1, zf = dn ? y0 : z1, sg = dn ? -1 : 1, L = b.dw * .92, ang = 1.15, ex = hx + Math.cos(ang) * L, ez = zf + sg * Math.sin(ang) * L;
+      const ddx = ex - hx, ddz = ez - zf, ll = Math.hypot(ddx, ddz), n1 = [-ddz / ll, 0, ddx / ll], n2 = [ddz / ll, 0, -ddx / ll];
+      for (const nn of [n1, n2]) R.quad('w_wood', M, [hx, 0, zf], [ex, 0, ez], [ex, 2.1, ez], [hx, 2.1, zf], nn, col('#ffffff'), col('#ffffff'), 1, 1);
+      R.box(M, 'plain', 'plain', ex - .06, ez - .06, ex + .06, ez + .06, .95, 1.15, col('#2c2d34'), col('#8a8a96'), 1);
+    }
+    // tejado a dos aguas
+    const hw = w / 2, hd = d / 2, ov = .45, rk = 'r_' + b.roof, rc = col(b.rc || '#ffffff'), rh = Math.min(hw, hd) * .85 + .4, ridgeX = w >= d;
+    const P = (a, y, v) => ridgeX ? [cx + a, y, cz + v] : [cx + v, y, cz + a], Nn = s => ridgeX ? [0, .75, s * .65] : [s * .65, .75, 0];
+    const A_ = (ridgeX ? hw : hd) + ov, V_ = (ridgeX ? hd : hw) + ov, gab = ridgeX ? hd : hw, wb = wt.clone().multiplyScalar(.68);
+    for (const s of [-1, 1]) R.quad(rk, M, P(-A_, h - .08, s * V_), P(A_, h - .08, s * V_), P(A_, h + rh, 0), P(-A_, h + rh, 0), Nn(s), rc.clone().multiplyScalar(.78), rc);
+    for (const s of [-1, 1]) R.tri(kw, M, P(s * (ridgeX ? hw : hd), h, -gab), P(s * (ridgeX ? hw : hd), h, gab), P(s * (ridgeX ? hw : hd), h + rh, 0), ridgeX ? [s, 0, 0] : [0, 0, s], wb, wb, wt);
+    if (b.chim) { const chx = cx + (ridgeX ? hw * .5 : 0), chz = cz + (ridgeX ? 0 : hd * .5); R.box(M, 'w_stone', 'plain', chx - .4, chz - .4, chx + .4, chz + .4, h + rh * .3, h + rh + 1.0, col('#ffffff'), col('#5a524a')); R.box(M, 'plain', 'plain', chx - .5, chz - .5, chx + .5, chz + .5, h + rh + .9, h + rh + 1.1, col('#6a625a'), col('#8a8278')); }
+    if (b.spire) { const sy = h + rh - .05, sw = Math.min(1.5, Math.min(hw, hd) * .4), ap = [cx, sy + 3.6, cz], sc = [[cx - sw, cz - sw], [cx + sw, cz - sw], [cx + sw, cz + sw], [cx - sw, cz + sw]], rr = col('#ffffff');
+      for (let i = 0; i < 4; i++) { const a = sc[i], bb = sc[(i + 1) % 4], mx = (a[0] + bb[0]) / 2 - cx, mz = (a[1] + bb[1]) / 2 - cz, l = Math.hypot(mx, mz);
+        R.tri('r_dark', M, [a[0], sy, a[1]], [bb[0], sy, bb[1]], ap, [mx / l * .6, .8, mz / l * .6], rr.clone().multiplyScalar(.8), rr.clone().multiplyScalar(.8), rr); }
+      R.box(M, 'plain', 'plain', cx - .12, cz - .12, cx + .12, cz + .12, sy + 3.5, sy + 4.1, col('#c8a050'), col('#f0d070'), 1); }
+    const rcap = col('#3a2a22');
+    if (ridgeX) R.box(M, 'plain', 'plain', cx - A_, cz - .1, cx + A_, cz + .1, h + rh - .08, h + rh + .1, rcap); else R.box(M, 'plain', 'plain', cx - .1, cz - A_, cx + .1, cz + A_, h + rh - .08, h + rh + .1, rcap);
+  }
+
   MUNDO.buildBuildings = (list, M) => {
-    const B = new Bucket();
+    const B = new Bucket(), roofs = [];
     for (const b of list) {
-      if (b.t === 'wall') wall(B, M, b);
+      if (b.t === 'bld') { const R = new Bucket(); bld(B, R, M, b); roofs.push({ b, geoms: R.geoms() }); }
+      else if (b.t === 'wall') wall(B, M, b);
       else if (b.t === 'tower') tower(B, M, b);
       else if (b.t === 'ruin') ruin(B, M, b);
       else if (b.t === 'keep') { house(B, M, b); for (const sx of [-1, 1]) for (const sz of [-1, 1]) tower(B, M, { x: b.x + sx * b.w / 2, y: b.y + sz * b.d / 2, w: 3, d: 3, h: b.h + 2.5, wall: 'stone', roof: 'dark' }); }
       else house(B, M, b);
     }
-    return B.geoms();
+    return { main: B.geoms(), roofs };
   };
 })();

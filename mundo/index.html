@@ -26,10 +26,10 @@ canvas#c{display:block;width:100vw;height:100vh;filter:saturate(1.16) contrast(1
 <div id="dbg"></div><div id="hint">WASD/flechas: mover · Espacio: atacar · Rueda: zoom · M: mapa grande (clic = ir ahí) · Shift: correr · F3: datos</div>
 <div id="stick"><i></i></div><button id="atk">Atacar</button><div id="load">Cargando mundo…</div>
 <script src="three.min.js"></script><script src="vocation.js?v=1"></script>
-<script src="js/props.js?v=1"></script><script src="js/buildings.js?v=1"></script><script src="js/ground.js?v=1"></script>
+<script src="js/props.js?v=20261217b"></script><script src="js/interiors.js?v=20261217b"></script><script src="js/buildings.js?v=20261217b"></script><script src="js/ground.js?v=20261217b"></script>
 <script>
 (async function(){
-const T=THREE,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search),VER='20261216j';
+const T=THREE,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search),VER='20261217b';
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let k=0;k<d.data.length;k+=4){const v=Math.random()*255;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}g.putImageData(d,0,0);$('grain').style.backgroundImage='url('+c.toDataURL()+')'}
@@ -66,6 +66,9 @@ const CK=new Map(),readyQ=[];let pending=0,tris=0,inst=0;
 const key=(x,y)=>x+'_'+y;
 function request(cx,cy){const k=key(cx,cy);if(CK.has(k)||cx<0||cy<0||cx>=NC||cy>=NC)return;const c={k,cx,cy,state:'load',dist:0};CK.set(k,c);pending++;
  fetch('data/chunks/0/'+k+'.json?v='+VER).then(r=>r.json()).then(d=>{c.data=d;c.state='ready';pending--;readyQ.push(c)}).catch(()=>{pending--;CK.delete(k)})}
+const LBT=new Map();
+function labelSprite(txt){let t=LBT.get(txt);if(!t){const c=document.createElement('canvas');c.width=256;c.height=48;const g=c.getContext('2d');g.font='700 26px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='rgba(10,20,10,.95)';g.strokeText(txt,128,26);g.fillStyle='#8dff6a';g.fillText(txt,128,26);t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;LBT.set(txt,t)}
+ const sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));sp.scale.set(2.4,.45,1);sp.renderOrder=5;return sp}
 function build(c){
  const d=c.data,g=new T.Group();g.name='chunk'+c.k;const ox=c.cx*CH,oz=c.cy*CH;
  // suelo
@@ -87,10 +90,15 @@ function build(c){
  if(aoL.length){const im=new T.InstancedMesh(aoGeo,aoMat,aoL.length);aoL.forEach((a,i)=>{Pp.set(a[0],.035,a[1]);Sc.set(a[2],1,a[2]);Qt.identity();M4.compose(Pp,Qt,Sc);im.setMatrixAt(i,M4)});im.renderOrder=1;im.computeBoundingSphere();g.add(im);c.meshes.push(im)}
  if(poolL.length){const im=new T.InstancedMesh(aoGeo,poolMat,poolL.length);poolL.forEach((a,i)=>{Pp.set(a[0],.05,a[1]);Sc.set(a[2],1,a[2]);Qt.identity();M4.compose(Pp,Qt,Sc);im.setMatrixAt(i,M4)});im.renderOrder=2;im.computeBoundingSphere();g.add(im);c.meshes.push(im)}
  // edificios
- if(d.b.length){const gs=MUNDO.buildBuildings(d.b,BM);for(const k in gs){const m=new T.Mesh(gs[k],BM[k].m);m.castShadow=k!=='glow';m.receiveShadow=true;g.add(m);tris+=gs[k].attributes.position.count/3;c.meshes.push(m)}}
+ c.roofs=[];c.labels=[];
+ if(d.b.length){const RB=MUNDO.buildBuildings(d.b,BM),gs=RB.main;for(const k in gs){const m=new T.Mesh(gs[k],BM[k].m);m.castShadow=k!=='glow';m.receiveShadow=true;g.add(m);tris+=gs[k].attributes.position.count/3;c.meshes.push(m)}
+  // exterior_roof: una malla por edificio con material propio para animar la opacidad
+  for(const r of RB.roofs){const o={b:r.b,ms:[],mats:[],op:1,tg:1};for(const k in r.geoms){const mat=BM[k].m.clone();mat.transparent=false;const m=new T.Mesh(r.geoms[k],mat);m.castShadow=k!=='glow';m.userData.sh=k!=='glow';m.receiveShadow=true;g.add(m);o.ms.push(m);o.mats.push(mat);tris+=r.geoms[k].attributes.position.count/3;c.meshes.push(m)}c.roofs.push(o)}}
+ // nombres sobre los NPC (solo visibles con el techo abierto si estan dentro de un edificio)
+ for(const id in by){const P=PROPS[id];if(!P.label)continue;for(const o of by[id]){const sp=labelSprite(P.label);sp.position.set(o[1],2.35,o[2]);g.add(sp);const L_={sp,x:o[1],z:o[2],r:null};for(const r of c.roofs){const b=r.b;if(o[1]>b.x0&&o[1]<b.x0+b.w&&o[2]>b.y0&&o[2]<b.y0+b.d){L_.r=r;break}}c.labels.push(L_)}}
  scene.add(g);c.group=g;c.state='built';
 }
-function unload(c){if(c.group){scene.remove(c.group);c.group.traverse(o=>{if(o.isInstancedMesh){o.dispose();inst-=o.count;tris-=(o.geometry.attributes.position.count/3)*o.count}else if(o.isMesh&&o.material&&o.material.isShaderMaterial)tris-=2;else if(o.isMesh&&o.geometry&&o!==undefined&&o.geometry!==planeGeo){tris-=o.geometry.attributes.position.count/3;o.geometry.dispose()}});c.tex&&c.tex.dispose();c.gm&&c.gm.dispose()}CK.delete(c.k)}
+function unload(c){if(c.roofs)for(const r of c.roofs)for(const m of r.mats)m.dispose();if(c.labels)for(const l of c.labels)l.sp.material.dispose();if(c.group){scene.remove(c.group);c.group.traverse(o=>{if(o.isInstancedMesh){o.dispose();inst-=o.count;tris-=(o.geometry.attributes.position.count/3)*o.count}else if(o.isMesh&&o.material&&o.material.isShaderMaterial)tris-=2;else if(o.isMesh&&o.geometry&&o!==undefined&&o.geometry!==planeGeo){tris-=o.geometry.attributes.position.count/3;o.geometry.dispose()}});c.tex&&c.tex.dispose();c.gm&&c.gm.dispose()}CK.delete(c.k)}
 function blockedAt(tx,tz){if(tx<0||tz<0||tx>=WN||tz>=WN)return true;const c=CK.get(key(tx>>5,tz>>5));if(!c||c.state!=='built')return true;return ((c.kb[tz&31]>>>(tx&31))&1)===1}
 let lastPC='';
 function streamChunks(px,pz,force){const pcx=Math.floor(px/CH),pcy=Math.floor(pz/CH),s=pcx+','+pcy;if(s===lastPC&&!force)return;lastPC=s;
@@ -150,9 +158,9 @@ function safeTp(x,y){tp(x,y);const t0=performance.now(),iv=setInterval(()=>{pump
 mm.addEventListener('mousemove',e=>{const r=mm.getBoundingClientRect();mm.title='x '+Math.floor((e.clientX-r.left)/r.width*WN)+', y '+Math.floor((e.clientY-r.top)/r.height*WN)});
 mm.addEventListener('click',e=>{const r=mm.getBoundingClientRect();if(mm.classList.contains('big'))mm.classList.remove('big');safeTp((e.clientX-r.left)/r.width*WN,(e.clientY-r.top)/r.height*WN)});
 {const ui=$('ui');const mk=(txt,fn)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=fn;ui.appendChild(b)};
- for(const t of WORLD.towns){if(!t.main||t.cave||t.ruin)continue;mk(t.name.replace('Pasarela de la ',''),()=>tp(t.x+(t.capital?1:0),t.y+(t.capital?6:7)))}
+ for(const t of WORLD.towns){if(!t.main||t.cave||t.ruin)continue;mk(t.name,()=>safeTp(t.x+1,t.y+6))}
  const vils=WORLD.towns.filter(t=>!t.cave&&!t.ruin&&!t.capital);
- mk('Aldea al azar',()=>{const t=vils[Math.floor(Math.random()*vils.length)];safeTp(t.x,t.y+7)});
+ mk('Ciudad al azar',()=>{const t=vils[Math.floor(Math.random()*vils.length)];safeTp(t.x,t.y+7)});
  mk('Mapa grande (M)',()=>mm.classList.toggle('big'));mk('Zoom lejos',()=>Dsp=DMAX)}
 /* ---------- arranque ---------- */
 const sx=Q.get('at')?+Q.get('at').split(',')[0]:WORLD.spawn.x,sz=Q.get('at')?+Q.get('at').split(',')[1]:WORLD.spawn.y;
@@ -161,6 +169,15 @@ await new Promise(r=>{const t=setInterval(()=>{pump(3);let ok=true;for(let dy=-1
 PL=await spawnVoc({x:Math.floor(sx)+.5,z:Math.floor(sz)+.5,name:'Caballero',h:2.3,spd:4.8});scene.add(PL.root);PL.tx=Math.floor(sx);PL.tz=Math.floor(sz);tgt.set(PL.x,0,PL.z);Dsp=Q.get('d')?+Q.get('d'):21;
 function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 $('load').style.display='none';if(Q.get('dbg')==='0')$('dbg').style.display='none';
+function updRoofs(dt){const px=PL.x,pz=PL.z;
+ for(const c of CK.values()){if(c.state!=='built'||!c.roofs)continue;
+  for(const r of c.roofs){const b=r.b,dn=b.door==='n',g0=b.x0+b.dt,g1=g0+b.dw,dzC=dn?b.y0:b.y0+b.d;
+   if(Math.abs(px-(b.x0+b.w/2))>b.w/2+4||Math.abs(pz-(b.y0+b.d/2))>b.d/2+4){if(r.op!==1&&r.tg!==1)r.tg=1;if(r.op===1)continue}
+   const inside=px>b.x0&&px<b.x0+b.w&&pz>b.y0&&pz<b.y0+b.d,near=px>g0-.5&&px<g1+.5&&(dn?(pz<dzC&&pz>dzC-2.2):(pz>dzC&&pz<dzC+2.2));
+   r.tg=(inside||near)?0:1;
+   if(r.op!==r.tg){const st=dt/.18;r.op=r.op<r.tg?Math.min(r.tg,r.op+st):Math.max(r.tg,r.op-st);
+    for(let i=0;i<r.mats.length;i++){const m=r.mats[i];m.opacity=r.op;m.transparent=r.op<.999;r.ms[i].visible=r.op>.01;r.ms[i].castShadow=r.ms[i].userData.sh&&r.op>.5}}}
+  for(const l of c.labels){const o=l.r?1-l.r.op:1;l.sp.material.opacity=o;l.sp.visible=o>.03}}}
 const clk=new T.Clock();let TT=0,acc=0,fpsE=60,dbgT=0,mmT=0;
 function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clk.getDelta());TT+=dt;SH.uT.value=TT;fpsE+=(1/Math.max(dt,1e-4)-fpsE)*.05;
  let ix=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),iz=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0);if(!ix&&!iz){if(Math.abs(JS.x)>.35)ix=Math.sign(JS.x);if(Math.abs(JS.z)>.35)iz=Math.sign(JS.z)}
@@ -173,11 +190,11 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clk.getDelta
  // bioma y luz
  const bi=biomeAt(PL.x,PL.z);if(bi!==curB){curB=bi;if(bi!==4)banner(BIOMES[bi].name,'Región')}
  let town=null;for(const t of WORLD.towns){if(t.cave)continue;const d=Math.hypot(PL.x-t.x,PL.z-t.y);if(d<(t.ruin?t.radius:t.radius*.9)){town=t;break}}
- if(town!==curTown){curTown=town;if(town)banner(town.name,town.ruin?'Ruinas':(town.capital?'Capital':'Aldea'))}
+ if(town!==curTown){curTown=town;if(town)banner(town.name,town.ruin?'Ruinas':(town.capital?'Capital':'Ciudad'))}
  const L=lightOf(curB),k=Math.min(1,dt*.7);LT.sky.lerp(L.sky,k);LT.ground.lerp(L.ground,k);LT.sun.lerp(L.sun,k);LT.fog.lerp(L.fog,k);LT.sunI+=(L.sunI-LT.sunI)*k;LT.hemiI+=(L.hemiI-LT.hemiI)*k;LT.fogN+=(Math.max(L.fogN,Dsp*1.5)-LT.fogN)*k;LT.fogF+=(Math.max(L.fogF,Dsp*3.2)-LT.fogF)*k;
  hemi.color.copy(LT.sky);hemi.groundColor.copy(LT.ground);hemi.intensity=LT.hemiI;sun.color.copy(LT.sun);sun.intensity=LT.sunI;scene.fog.color.copy(LT.fog);scene.fog.near=LT.fogN;scene.fog.far=LT.fogF;scene.background=LT.fog;
  SH.uFogC.value.copy(LT.fog);SH.uFogR.value.set(LT.fogN,LT.fogF);SH.uLight.value.set(1,1,1).lerp(new T.Vector3(LT.sun.r,LT.sun.g,LT.sun.b),.25).multiplyScalar(1.02);
- weather(dt,TT,PL.x,PL.z);
+ weather(dt,TT,PL.x,PL.z);updRoofs(dt);
  MIX.forEach(m=>m.update(dt));updFx(dt);
  // camara
  tgt.x+=(PL.x-tgt.x)*Math.min(1,dt*5);tgt.z+=(PL.z-tgt.z)*Math.min(1,dt*5);const tilt=17*Math.PI/180;cam.position.set(tgt.x,Dsp*Math.cos(tilt),tgt.z+Dsp*Math.sin(tilt));cam.lookAt(tgt.x,0,tgt.z);

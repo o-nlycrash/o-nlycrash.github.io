@@ -59,12 +59,24 @@ vec3 gcol(int id,vec2 w,vec2 dx,vec2 dy){
   if(id==10){vec3 b=nat(t3,w,6.,dx,dy,.3)*vec3(.9,.94,1.04); float m=vn(w*.35)*.55+vn(w*1.3)*.3+vn(w*5.)*.15; b*=.68+.62*m; float cr=1.-smoothstep(.0,.04,abs(vn(w*.5+3.)-.5)); return b*(1.-.32*cr);}
   if(id==11){vec3 b=nat(t3,w,6.,dx,dy,.3)*vec3(.38,.33,.33); float m=vn(w*.4)*.6+vn(w*1.7)*.3+vn(w*6.)*.1; b*=.65+.7*m; float cr=1.-smoothstep(.0,.04,abs(vn(w*.5+9.)-.5)); return b*(1.-.3*cr);}
   if(id==13){vec3 j=nat(t0,w,4.2,dx,dy,.42)*vec3(.55,.80,.60); float lf=vn(w*1.6); j*=.78+.4*lf; return mix(j,vec3(.10,.17,.07),smoothstep(.7,.95,vn(w*.5+7.))*.5);}
+  if(id==14){ // losas de piedra clara (deposito / banco): ajedrezado suave, juntas, grietas
+    vec2 c=floor(w), f=fract(w); float ck=mod(c.x+c.y,2.), hs=h21(c+3.7);
+    vec3 b=mix(vec3(.68,.66,.63),vec3(.58,.57,.55),ck)*(.9+.16*hs)*(.86+.28*vn(w*2.6)+.0);
+    float j=min(min(f.x,1.-f.x),min(f.y,1.-f.y)); b*=mix(.5,1.,smoothstep(.0,.05,j)); b=mix(b,b*1.12+vec3(.03),smoothstep(.05,.1,j)*(1.-smoothstep(.1,.16,j))*.5);
+    float cr=1.-smoothstep(.0,.03,abs(vn(w*1.3+hs*9.)-.5)); b*=1.-.22*cr*step(.55,hs);
+    return s2l(b);}
+  if(id==15){ // suelo del templo: rombos azules y blancos con filete
+    vec2 q=vec2(w.x+w.y,w.x-w.y)*.5; vec2 c=floor(q), f=fract(q); float ck=mod(c.x+c.y,2.);
+    vec3 bl=vec3(.30,.46,.76), wh=vec3(.88,.90,.94); vec3 b=mix(wh,bl,ck);
+    float inn=max(abs(f.x-.5),abs(f.y-.5)); b=mix(b,mix(bl,wh,ck)*.95,smoothstep(.30,.26,inn)*(1.-smoothstep(.2,.16,inn))*.7);
+    float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y)); b=mix(vec3(.16,.22,.40),b,smoothstep(.0,.05,e));
+    b*=.92+.14*vn(w*3.1); return s2l(b);}
   if(id==7){return waterCol(w);}
   if(id==8){return iceCol(w);}
   return textureGrad(t7,w/4.,dx/4.,dy/4.).rgb;
 }
-float hgt(int id){ if(id==9)return 3.5; if(id==3)return 3.2; if(id==2)return 3.; if(id==1)return 1.8; if(id==6)return 1.; if(id==4)return 1.5; if(id==8)return 1.2; return 2.; }
-bool urb(int id){return id==2||id==3||id==9;}
+float hgt(int id){ if(id==15)return 3.4; if(id==14)return 3.3; if(id==9)return 3.5; if(id==3)return 3.2; if(id==2)return 3.; if(id==1)return 1.8; if(id==6)return 1.; if(id==4)return 1.5; if(id==8)return 1.2; return 2.; }
+bool urb(int id){return id==2||id==3||id==9||id==14||id==15;}
 int idAt(ivec2 c){ return int(texelFetch(uData,clamp(c,ivec2(0),ivec2(33)),0).r*255.+.5); }
 `;
   const FS_MAP = `{
@@ -170,7 +182,7 @@ int idAt(ivec2 c){ return int(texelFetch(uData,clamp(c,ivec2(0),ivec2(33)),0).r*
         .replace('#include <map_fragment>', FS_MAP)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=gEm;');
     };
-    m.customProgramCacheKey = () => 'mundoground5';
+    m.customProgramCacheKey = () => 'mundoground6';
     m.uniforms = u;
     return m;
   };

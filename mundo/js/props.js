@@ -201,7 +201,7 @@
 
   window.MUNDO = window.MUNDO || {};
   MUNDO.propGeoms = () => { const o = {}; for (const k in B) o[k] = B[k](); return o; };
-  MUNDO.GB = GB;
+  MUNDO.GB = GB; MUNDO.B = B;
 
   /* Material de props: estandar (luz + sombras) con detalle pintado por codigo segun el "kind" de cada vertice:
      1 tablas de madera, 2 bloques de piedra, 3 follaje (manchas de hojas), 4 roca (grietas), 5 tela (pliegues), 6 corteza/duelas, 7 agua animada, 8 emisivo (farol). */
