@@ -69,7 +69,7 @@ let CFG={sex:'f',steel:0,red:0,gold:0,skin:0,hair:0};try{Object.assign(CFG,JSON.
 const BASE={};let SHEET=null;
 function rgb2hsv(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,mx?d/mx:0,mx]}
 function hsv2rgb(h,s,v){const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c,k=Math.floor(h/60)%6,t=[[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][k];return[(t[0]+m)*255,(t[1]+m)*255,(t[2]+m)*255]}
-function loadSex(sx){const a=new Image(),z=new Image();let n=0;const done=()=>{if(++n<2)return;const c=document.createElement('canvas');c.width=a.width;c.height=a.height;const q=c.getContext('2d');q.drawImage(a,0,0);const ia=q.getImageData(0,0,c.width,c.height);q.clearRect(0,0,c.width,c.height);q.drawImage(z,0,0);const iz=q.getImageData(0,0,c.width,c.height),zz=new Uint8Array(c.width*c.height);for(let i=0;i<zz.length;i++)zz[i]=Math.round(iz.data[i*4+2]/40);BASE[sx]={ia,zz,w:c.width,h:c.height};if(CFG.sex===sx)buildSheet()};
+function loadSex(sx){return;const a=new Image(),z=new Image();let n=0;const done=()=>{if(++n<2)return;const c=document.createElement('canvas');c.width=a.width;c.height=a.height;const q=c.getContext('2d');q.drawImage(a,0,0);const ia=q.getImageData(0,0,c.width,c.height);q.clearRect(0,0,c.width,c.height);q.drawImage(z,0,0);const iz=q.getImageData(0,0,c.width,c.height),zz=new Uint8Array(c.width*c.height);for(let i=0;i<zz.length;i++)zz[i]=Math.round(iz.data[i*4+2]/40);BASE[sx]={ia,zz,w:c.width,h:c.height};if(CFG.sex===sx)buildSheet()};
  a.onload=z.onload=done;a.src='spr_'+sx+'.png';z.src='spr_'+sx+'_z.png'}
 function buildSheet(){const B=BASE[CFG.sex];if(!B)return;const d=new Uint8ClampedArray(B.ia.data),tr={};for(const k in ZID){const o=OPT[k][1][CFG[k]]||OPT[k][1][0];tr[ZID[k]]=o[1]}
  for(let i=0;i<B.zz.length;i++){const t=tr[B.zz[i]];if(!t)continue;const j=i*4;if(!d[j+3])continue;const hv=rgb2hsv(d[j],d[j+1],d[j+2]);if(hv[2]*255<=45)continue;const rgb=hsv2rgb(t[0],Math.min(1,t[1]*Math.max(.35,Math.min(1,hv[2]*1.2))),Math.min(1,hv[2]*t[2]));d[j]=rgb[0];d[j+1]=rgb[1];d[j+2]=rgb[2]}
@@ -802,7 +802,7 @@ function freeChunk(k){const c=CHM.get(k);sc.remove(c.gm);c.gm.geometry.dispose()
 /* ---- jugador ---- */
 const pcv=document.createElement('canvas');pcv.width=CW;pcv.height=CHH;const pg=pcv.getContext('2d');
 const ptx=new THREE.CanvasTexture(pcv);ptx.colorSpace=THREE.SRGBColorSpace;ptx.magFilter=THREE.NearestFilter;ptx.minFilter=THREE.NearestFilter;
-const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:ptx,transparent:true,alphaTest:.3}));spr.center.set(.5,.04);spr.scale.set(1.5,1.56,1);sc.add(spr);
+const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:ptx,transparent:true,alphaTest:.3}));spr.center.set(.5,.04);spr.scale.set(1.5,1.56,1);spr.visible=false;sc.add(spr);
 const shd=new THREE.Mesh(new THREE.CircleGeometry(.4,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.3,depthWrite:false}));shd.rotation.x=-Math.PI/2;shd.position.y=.02;shd.scale.set(1,.65,1);sc.add(shd);
 function playerFrame(){if(!SHEET)return;for(const n of NPCP)if(!n.ok)paintNPC(n);const f=PL.moving?Math.floor(PL.t*7)%4:1;pg.clearRect(0,0,CW,CHH);const flip=PL.dir>=2&&PL.fx;pg.save();if(flip){pg.translate(CW,0);pg.scale(-1,1)}pg.drawImage(SHEET,f*CW,PL.dir*CHH,CW,CHH,0,0,CW,CHH);pg.restore();ptx.needsUpdate=true}
 Z=Math.max(.5,innerWidth/(Math.max(9,Math.min(17,innerWidth/45))*TS));const Z0=Z;zf.onclick=()=>{follow=true;Z=Z0};
@@ -911,7 +911,7 @@ function pjSet(){if(!VK[CFG.voc])CFG.voc='v';{const w=CB.eq&&CB.eq.w,d=w&&IT[w];
    r.visible=false;sc.add(r);const mix=new THREE.AnimationMixer(g),A={};
    gl.animations.forEach((a,i)=>{const k=i===0?'idle':i===1?'walk':'cast',ac=mix.clipAction(a);if(k==='cast'){ac.setLoop(THREE.LoopOnce,1);ac.clampWhenFinished=true;ac.timeScale=1.4}if(k==='walk')ac.timeScale=4;A[k]=ac});
    PJ.M[key]={g,root:r,sc0:r.scale.x,mix,A,tint:'',names:gl.animations.map(a=>a.name)};PJ.loading=false;pjSet()},undefined,()=>{PJ.loading=false})}}
- const M=PJ.M[PJ.key];spr.visible=!(M&&M.root.visible);pjTint()}
+ const M=PJ.M[PJ.key];spr.visible=false;pjTint()}
 function pjParts(M,sm,W,H){const g=sm.geometry,bn=sm.skeleton.bones,si=g.attributes.skinIndex,sw_=g.attributes.skinWeight,uv=g.attributes.uv,ix=g.index,n=si.count,pv=new Uint8Array(n);
  const pa=nm=>/Head|Neck|Eye|Facial/.test(nm)?0:/Foot|Toe/.test(nm)?4:/Thigh|Calf|Knee|Pelvis|Hip/.test(nm)?3:/Hand|Pinky|Ring|Mid|Index|Thumb|Forearm|Upperarm|Elbow/.test(nm)?2:1;
  for(let i=0;i<n;i++){let bw=-1,bi=0;for(let k=0;k<4;k++){const w=sw_.getComponent(i,k);if(w>bw){bw=w;bi=si.getComponent(i,k)}}pv[i]=pa(bn[bi]?bn[bi].name:'')}
