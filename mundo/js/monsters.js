@@ -26,7 +26,7 @@ function bone(o,n){return o.m.getObjectByName(n)}
 // angulo hacia donde mira el modelo (segun huesos), para alinearlo a +z
 function facing(m){
  m.updateMatrixWorld(true);const g=n=>m.getObjectByName(n);let b,c;
- if(g('L_Foot')&&g('L_ToeBase')){b=g('L_Foot');c=g('L_ToeBase')}else{b=g('tripo::Spine_0')||g('tripo::Root');c=g('tripo::Head_3')||g('tripo::Head_0')}
+ if(g('L_Foot')&&g('L_ToeBase')){b=g('L_Foot');c=g('L_ToeBase')}else{b=g('tripoSpine_0')||g('tripoRoot');c=g('tripoHead_3')||g('tripoHead_0')}
  if(!b||!c)return 0;b.getWorldPosition(_p);c.getWorldPosition(_q);return Math.atan2(_q.x-_p.x,_q.z-_p.z)}
 
 async function spawn(id,x,z){
@@ -44,6 +44,10 @@ async function spawn(id,x,z){
   else stride=d.h*1.9/a.duration;
   a.tracks=a.tracks.filter(t=>!/^(BoneRoot|Hip|Root)\.position$/.test(t.name));
   walk=mix.clipAction(a);
+  const ft=m.getObjectByName('L_Foot')||m.getObjectByName('tripo0_Left_Limb_3')||m.getObjectByName('tripo1_Left_Limb_3');
+  if(ft){walk.play();const N=32,zs=[];for(let i=0;i<=N;i++){walk.time=a.duration*i/N;mix.update(0);m.updateMatrixWorld(true);ft.getWorldPosition(_p);zs.push(_p.z)}
+   let sum=0,c=0;for(let i=0;i<N;i++){const v=(zs[i+1]-zs[i])/(a.duration/N);if(v<0){sum+=-v;c++}}
+   if(c>2)stride=sum/c;walk.time=0;mix.update(0)}
  }
  if(walk){walk.play();walk.paused=true}
  const o={id,d,root,m,mix,walk,stride:stride||2,k,x,z,hx:x,hz:z,yaw:Math.random()*6.28,st:'idle',t:Math.random()*2,cd:0,au:0,go:false,ph:Math.random()*6,lunge:0,lastL:0,dip:0};
@@ -54,7 +58,7 @@ function freeAt(x,z){return !C.blockedAt(Math.floor(x),Math.floor(z))}
 function freeNear(x,z){for(let r=0;r<=6;r++){const n=r?8*r:1;for(let a=0;a<n;a++){const t=a/n*6.283,px=x+Math.cos(t)*r,pz=z+Math.sin(t)*r;if(freeAt(px,pz)&&freeAt(px+1,pz)&&freeAt(px-1,pz)&&freeAt(px,pz+1)&&freeAt(px,pz-1))return[Math.floor(px)+.5,Math.floor(pz)+.5]}}return null}
 function step(o,dx,dz){const nx=o.x+dx,nz=o.z+dz;if(freeAt(nx,o.z))o.x=nx;if(freeAt(o.x,nz))o.z=nz}
 function turn(o,tg,dt){let d=tg-o.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));o.yaw+=d*Math.min(1,dt*8)}
-function walkAnim(o,speed){if(!o.walk)return;o.walk.paused=false;o.walk.timeScale=Math.min(3,Math.max(.25,speed/o.stride))}
+function walkAnim(o,speed){if(!o.walk)return;o.walk.paused=false;o.walk.timeScale=Math.min(5,Math.max(.25,speed/o.stride))}
 function idleAnim(o){if(o.walk)o.walk.paused=true}
 
 const R=Math.PI/180;
@@ -63,20 +67,20 @@ function applyAtk(o,u,bones){
  const rot=bones?rotB:()=>{},ph=(a,b)=>clamp01((u-a)/(b-a)),mt=o.d.atk,B=n=>bones?bone(o,n):null;
  if(mt==='swing'){ // orco: barrido horizontal con la maza, giro de torso y paso al frente
   const wind=ez(ph(0,.38)),hit=eo(ph(.38,.58)),back=ez(ph(.72,1)),w=(wind-hit)*(1-back),f=hit*(1-back),s=wind*(1-back);
-  const tw=(-48*w+46*f);
+  const tw=(-14*w+14*f);o.yawOff=(-22*w+24*f)*R;
   rot(o,B('Spine01'),AX_Y,tw*.5*R);rot(o,B('Spine02'),AX_Y,tw*.5*R);rot(o,B('Spine01'),AX_X,(-10*w+8*f)*R);rot(o,B('Spine02'),AX_X,(-8*w+8*f)*R);
-  rot(o,B('R_Upperarm'),AX_L,(105*s-15*hit*(1-back))*R);rot(o,B('R_Forearm'),AX_L,-(45*w+8*f)*R);rot(o,B('L_Upperarm'),AX_L,(-20*w+25*f)*R);rot(o,B('Head'),AX_Y,-tw*.5*R);
+  rot(o,B('R_Upperarm'),AX_L,(120*s-10*hit*(1-back))*R);rot(o,B('R_Forearm'),AX_L,-(45*w+8*f)*R);rot(o,B('L_Upperarm'),AX_L,(-20*w+25*f)*R);rot(o,B('Head'),AX_Y,-tw*.5*R);
   o.lunge=f*.55;o.dip=0;
  }else if(mt==='stab'){ // esqueleto: estocada recta con la espada
   const wind=ez(ph(0,.35)),hit=eo(ph(.35,.5)),back=ez(ph(.65,1)),w=(wind-hit)*(1-back),f=hit*(1-back);
-  const tw=(-30*w+24*f);
+  const tw=(-10*w+8*f);o.yawOff=(-12*w+10*f)*R;
   rot(o,B('Spine01'),AX_Y,tw*.5*R);rot(o,B('Spine02'),AX_Y,tw*.5*R);rot(o,B('Spine01'),AX_X,(-8*w+12*f)*R);rot(o,B('Spine02'),AX_X,(-6*w+10*f)*R);
   rot(o,B('R_Upperarm'),AX_L,(35*w+82*f)*R);rot(o,B('R_Forearm'),AX_L,-(95*w+4*f)*R);rot(o,B('L_Upperarm'),AX_L,(-40*w+30*f)*R);rot(o,B('Head'),AX_X,6*f*R);
   o.lunge=f*.7;o.dip=0;
  }else{ // lobo: agacharse, saltar hacia adelante y morder
   const crouch=ez(ph(0,.3)),jump=eo(ph(.3,.5)),back=ez(ph(.62,1)),c=(crouch-jump)*(1-back),f=jump*(1-back);
-  rot(o,B('tripo::Head_3'),AX_X,(-18*c+38*f)*R);rot(o,B('tripo::Head_2'),AX_X,(-12*c+22*f)*R);rot(o,B('tripo::Head_1'),AX_X,(-6*c+10*f)*R);
-  rot(o,B('tripo::Spine_1'),AX_X,(10*c-8*f)*R);rot(o,B('tripo::Spine_2'),AX_X,(8*c-6*f)*R);
+  rot(o,B('tripoHead_3'),AX_X,(-18*c+38*f)*R);rot(o,B('tripoHead_2'),AX_X,(-12*c+22*f)*R);rot(o,B('tripoHead_1'),AX_X,(-6*c+10*f)*R);
+  rot(o,B('tripoSpine_1'),AX_X,(10*c-8*f)*R);rot(o,B('tripoSpine_2'),AX_X,(8*c-6*f)*R);
   o.lunge=f*1.5;o.dip=-.12*c;
  }
 }
@@ -85,7 +89,7 @@ function update(dt){
  for(let i=PEND.length-1;i>=0;i--){const e=PEND[i];if(e.busy)continue;const f=freeNear(e.x,e.z);if(f){e.busy=true;spawn(e.id,f[0],f[1]).then(()=>{PEND.splice(PEND.indexOf(e),1)})}}
  for(const o of LIST){
   const dx=P.x-o.x,dz=P.z-o.z,dist=Math.hypot(dx,dz),home=Math.hypot(o.hx-o.x,o.hz-o.z);
-  let spd=0;o.dip=0;
+  let spd=0;o.dip=0;if(o.st!=='atk')o.yawOff=0;
   if(o.cd>0)o.cd-=dt;
   if(o.st==='atk'){
    o.au+=dt/.85;applyAtk(o,Math.min(1,o.au),false);
@@ -110,7 +114,7 @@ function update(dt){
    if(spd>0)walkAnim(o,spd);else idleAnim(o);
   }
   o.ph+=dt*2;o.m.scale.y=o.k*(1+.012*Math.sin(o.ph));
-  o.root.position.set(o.x,0,o.z);o.root.rotation.y=o.yaw;o.root.rotation.x=o.dip;
+  o.root.position.set(o.x,0,o.z);o.root.rotation.y=o.yaw+(o.yawOff||0);o.root.rotation.x=o.dip;
   o.mix.update(dt);
   if(o.st==='atk')applyAtk(o,Math.min(1,o.au),true);   // el mixer reescribe los huesos: se aplica el ataque encima
  }
