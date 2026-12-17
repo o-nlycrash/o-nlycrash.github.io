@@ -96,7 +96,7 @@ function prepare(root,cfg){
   for(int i=0;i<4;i++){ if(zB[i].w<.5)continue;
     float hh=(zA[i].x>=0.&&zA[i].y>360.)?(h<180.?h+360.:h):h; float mk=smoothstep(zA[i].x-10.,zA[i].x+4.,hh)*(1.-smoothstep(zA[i].y-4.,zA[i].y+10.,hh))*smoothstep(zA[i].z*.6,zA[i].z,sat)*smoothstep(zB[i].x-.03,zB[i].x+.001,mx)*(1.-smoothstep(zB[i].y,zB[i].y+.07,mx));
     float md=zB[i].z; float rm=(md<.5)?1.:((md<1.5)?(vRg<.5?1.:0.):(vRg>1.5?1.:0.));
-    float f=(zD[i]>.5)?vZw[i]:mk*rm; if(f>0.) outc=mix(outc,zC[i]*(1.+(clamp(lum/zA[i].w,.35,2.)-1.)*.5),f); }
+    float f=(zD[i]>.5)?vZw[i]:mk*rm; if(f>0.) outc=mix(outc,zC[i]*(1.+(clamp(lum/zA[i].w,.5,1.7)-1.)*.22),f); }
   diffuseColor.rgb=outc; }`);};
     m.customProgramCacheKey=()=>'heroZones2'+keys.join('');m.needsUpdate=true;mats.push(m);
   });
