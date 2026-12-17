@@ -6,7 +6,13 @@ const T=THREE;window.MUNDO=window.MUNDO||{};
 const BASE={
  orco:{f:'orco',h:2.5,spd:1.7,atk:'swing',aggro:6,rng:1.7},
  esqueleto:{f:'esqueleto',h:2.3,spd:1.9,atk:'stab',aggro:6,rng:1.7},
- lobo:{f:'lobo',h:1.25,spd:3.1,atk:'bite',aggro:6,rng:1.5}
+ lobo:{f:'lobo',h:1.25,spd:3.1,atk:'bite',aggro:6,rng:1.5},
+ dragon:{f:'dragon',h:1.3,spd:2.2,atk:'bite',aggro:7,rng:2},
+ hidra:{f:'hidra',h:1.2,spd:2.2,atk:'bite',aggro:7,rng:2},
+ arana:{f:'arana',h:.75,spd:2.8,atk:'bite',aggro:6,rng:1.6},
+ demonio:{f:'demonio',h:1.8,spd:2,atk:'swing',aggro:7,rng:2},
+ golem:{f:'golem',h:2,spd:1.5,atk:'swing',aggro:6,rng:2},
+ gigante:{f:'gigante',h:2.2,spd:1.6,atk:'swing',aggro:6,rng:2}
 };
 // DEF[id] devuelve la definicion de combate (de RPGD.MON) mezclada con el modelo base
 const DEF=new Proxy({},{get(_,id){const M=window.RPGD&&RPGD.MON[id];if(M){const b=BASE[M.base];return Object.assign({},b,{id,nom:M.n,h:b.h*M.sc,md:M})}return BASE[id]}});
