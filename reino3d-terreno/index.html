@@ -18,7 +18,7 @@ canvas{display:block}
                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
 </script>
 </head><body>
-<div id="ui"><button id="bA">Aldea</button><button id="bM">Montaña</button><button id="bC">Costa</button><button id="bG">Todo</button></div>
+<div id="ui"><button id="bA">Aldea</button><button id="bD">Desierto</button><button id="bM">Montaña</button><button id="bC">Costa</button><button id="bG">Todo</button></div>
 <div id="st"></div><div id="vig"></div>
 <div id="msg">Cargando…</div>
 <script type="module">
@@ -84,7 +84,7 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000).rotateX(-Math.PI/2
 water.position.set(T/2,-.12,T/2);scene.add(water);
 const bed=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x2f6f7a}));bed.position.set(T/2,-8,T/2);scene.add(bed);
 // modelos
-const LDEF={oak:2.3,pine:2.8,snowpine:2.8,boulder:1.1,bush:.85,},LSINK={oak:.07,pine:.02,snowpine:.02};
+const LDEF={oak:2.3,pine:2.8,snowpine:2.8,boulder:1.1,bush:.85,cactus:1.6,deadtree:1.9,},LSINK={oak:.07,pine:.02,snowpine:.02,deadtree:.05};
 const LM={};const gl=new GLTFLoader();gl.setMeshoptDecoder(MeshoptDecoder);
 await Promise.all(Object.keys(LDEF).map(n=>new Promise(r=>gl.load(MODELS+n+'.glb',g=>{try{g.scene.updateMatrixWorld(true);
  const bb=new THREE.Box3().setFromObject(g.scene),c=new THREE.Vector3();bb.getCenter(c);const h=bb.max.y-bb.min.y,k=LDEF[n]/h,parts=[];
@@ -97,7 +97,7 @@ function place(name,list){const M=LM[name];if(!M)return;const groups=new Map();
  for(const arr of groups.values())for(const P of M.parts){const im=new THREE.InstancedMesh(P.ge,P.m,arr.length);
   arr.forEach((o,i)=>{const y=o[4]!==undefined?o[4]:hAt(o[0],o[1])-.05;d.position.set(o[0],y,o[1]);d.rotation.set(0,o[3],0);d.scale.setScalar(o[2]);d.updateMatrix();im.setMatrixAt(i,d.matrix)});
   im.castShadow=true;im.receiveShadow=true;im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere();scene.add(im)}}
-for(const k of ['oak','pine','snowpine','boulder','bush'])place(k,(OBJ.objs[k]||[]).filter(o=>hAt(o[0],o[1])>.15).map(o=>[o[0],o[1],o[2]*(k==='oak'||k==='pine'?.9:1),o[3]]));
+for(const k of ['oak','pine','snowpine','boulder','bush','cactus','deadtree'])place(k,(OBJ.objs[k]||[]).filter(o=>hAt(o[0],o[1])>.15).map(o=>[o[0],o[1],o[2]*(k==='oak'||k==='pine'?.9:1),o[3]]));
 // aldea: edificios hechos por código (formas suaves y texturas pintadas)
 function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function ctex(seed, draw) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); draw(g, rng(seed)); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
@@ -216,7 +216,7 @@ function boatGeo() { const key = 'BO'; if (GEOT[key]) return key; const b = B3()
 function crateGeo() { const key = 'CR'; if (GEOT[key]) return key; const b = B3(); b.box('planks', 0, .5, 0, 1, 1, 1).box('planks', 1.1, .4, .2, .8, .8, .8).box('planks', .3, 1.4, .1, .8, .8, .8); return (GEOT[key] = b.done(), key); }
 function signGeo() { const key = 'SI'; if (GEOT[key]) return key; const b = B3(); b.cyl('planks', 0, 1.4, 0, .08, .1, 2.8, 6).box('planks', .6, 2.5, 0, 1.2, .1, .1).box('clothR', 1.1, 2.05, 0, .9, .8, .06); return (GEOT[key] = b.done(), key); }
 const BS=.62,[vx,vz]=OBJ.village,vy=hAt(vx,vz);
-function putGeo(key,x,z,ry){const sc=BS;for(const [geo,mat] of GEOT[key]){const m=new THREE.Mesh(geo,mat);m.position.set(x,vy,z);m.rotation.y=ry;m.scale.setScalar(sc);m.castShadow=true;m.receiveShadow=true;scene.add(m)}}
+function putGeo(key,x,z,ry,yy=vy){const sc=BS;for(const [geo,mat] of GEOT[key]){const m=new THREE.Mesh(geo,mat);m.position.set(x,yy,z);m.rotation.y=ry;m.scale.setScalar(sc);m.castShadow=true;m.receiveShadow=true;scene.add(m)}}
 const Q=Math.PI/2;
 const V=[ // [geo, dx, dz, giro]
  [houseGeo(6,5,1,'castle'),-9,-7,0],[houseGeo(6,5,2,'wood'),-1.5,-7.5,0],[houseGeo(7,5,1,'stone'),7,-7,0],
@@ -227,6 +227,40 @@ const V=[ // [geo, dx, dz, giro]
  [lampGeo(),-4.5,-4.5,0],[lampGeo(),4.5,-4.5,Math.PI],[lampGeo(),-4.5,4.5,0],[lampGeo(),4.5,4.5,Math.PI]
 ];
 for(const [k,dx,dz,ry] of V)putGeo(k,vx+dx,vz+dz,ry);
+
+// ---- distrito del desierto: casas de adobe, domo, obeliscos y pirámide escalonada ----
+MAT.sand=stdm(stoneTex(),{color:'#f2dca4'});MAT.sandWall=stdm(plasterTex('#e6c98f'));MAT.sandDark=stdm(plasterTex('#c99f62'));
+MAT.gold=new THREE.MeshStandardMaterial({color:'#e0b43c',roughness:.45,metalness:.45});
+function sandHouseGeo(w,d,fl){const key=`SH|${w}|${d}|${fl}`;if(GEOT[key])return key;const b=B3(),H=fl*2.7+.3;
+ b.rbox('sand',0,-.85,0,w+.3,1.9,d+.3,.3).rbox('sandWall',0,.1+H/2,0,w,H,d,.55,0,1.5).rbox('sandDark',0,H+.35,0,w+.15,.55,d+.15,.25,0,1.2);
+ b.rbox('sandWall',-w*.22,H+1.2,-d*.18,w*.38,1.6,d*.38,.35).rbox('sandDark',-w*.22,H+2.1,-d*.18,w*.42,.3,d*.42,.15);
+ b.box('dark',0,1.15,d/2+.04,1.5,2.3,.06).rbox('sandDark',0,2.5,d/2+.12,2.1,.5,.3,.15).box('planks',0,1.1,d/2+.09,1.2,2.1,.08);
+ for(let f=1;f<=fl;f++){const y=f===1?2.2:.1+(f-1)*2.7+1.7;for(const sx of f===1?[-1,1]:[-1,0,1]){const x=sx*w*.3;b.box('dark',x,y,d/2+.04,.8,1.0,.06).rbox('sandDark',x,y+.62,d/2+.1,1.1,.25,.2,.1)}}
+ for(const x of [-w*.32,0,w*.32])b.box('planks',x,H-.15,d/2+.28,.2,.2,.6);
+ b.rbox('clothR',w*.3,2.9,d/2+.55,1.9,.12,1.1,.05,0,0);
+ return (GEOT[key]=b.done(),key)}
+function domeGeo(){const key='DOME';if(GEOT[key])return key;const b=B3(),r=3.4;
+ b.rbox('sand',0,-.85,0,r*2+.8,1.9,r*2+.8,.4).cyl('sandWall',0,3.2,0,r,r*1.05,6.4,16);
+ const g=new THREE.SphereGeometry(r*1.12,18,10,0,Math.PI*2,0,Math.PI/2);g.translate(0,6.4,0);warp(g,.7);g.computeVertexNormals();b.push('sandDark',planar(g,3));
+ b.cyl('gold',0,6.4+r*1.12+.9,0,.16,.22,1.8,8).cone('gold',0,6.4+r*1.12+2.3,0,.38,.9,8)
+  .box('dark',0,1.4,r+.02,1.6,2.8,.08).rbox('sandDark',0,2.95,r+.14,2.2,.5,.34,.15);
+ for(const a of [-.7,.7])b.box('dark',Math.sin(a)*r*1.03,4.4,Math.cos(a)*r*1.03,.7,1.2,.1);
+ return (GEOT[key]=b.done(),key)}
+function obeliskGeo(){const key='OBE';if(GEOT[key])return key;const b=B3();
+ b.rbox('sand',0,-.6,0,2.4,1.6,2.4,.3).rbox('sandWall',0,3.4,0,1.5,6.2,1.5,.25,0,1.3).cone('gold',0,7.3,0,1.05,1.5,4,Math.PI/4);return (GEOT[key]=b.done(),key)}
+function pyramidGeo(){const key='PYR';if(GEOT[key])return key;const b=B3(),n=6,base=18,hs=2.05;
+ b.rbox('sand',0,-.9,0,base+.8,2.0,base+.8,.5,0,1.4);
+ for(let i=0;i<n;i++){const sz=base*(1-i/n*.86),y=i*hs+hs/2+.1;b.rbox(i%2?'sandWall':'sand',0,y,0,sz,hs+.22,sz,.35,0,2.0)}
+ b.cone('gold',0,n*hs+1.5,0,1.9,3.1,4,Math.PI/4);
+ for(let i=0;i<3;i++){const sz=base*(1-i/n*.86);b.rbox('sandDark',0,i*hs+hs/2-.35,sz/2+.55,3.6,hs+.1,1.2,.2,0,1.2)}
+ b.box('dark',0,1.7,base/2+.03,2.8,3.2,.08).rbox('sandDark',0,3.5,base/2+.15,3.8,.6,.4,.2);
+ return (GEOT[key]=b.done(),key)}
+const [dxc,dzc]=OBJ.desert,dyc=hAt(dxc,dzc);
+const D=[[pyramidGeo(),0,-12.5,0],[obeliskGeo(),-5.5,-4.6,0],[obeliskGeo(),5.5,-4.6,0],[domeGeo(),13.5,-8,-Q],
+ [fountainGeo(),0,2.5,0],[sandHouseGeo(6,5,2),-11.5,2,Q],[sandHouseGeo(6,5,1),11.8,2.5,-Q],
+ [sandHouseGeo(6,5,1),-6,9.5,Math.PI],[sandHouseGeo(7,5,2),2.5,10.5,Math.PI],[sandHouseGeo(5,5,1),10,9.5,Math.PI],
+ [stallGeo('R'),4.5,4.5,Math.PI*1.5],[stallGeo('Y'),-4.5,5,Q],[lampGeo(),-4.5,0,0],[lampGeo(),4.5,0,Math.PI]];
+for(const [k,dx,dz,ry] of D)putGeo(k,dxc+dx,dzc+dz,ry,dyc);
 // ui
 
 const STY={
@@ -245,7 +279,7 @@ function applyStyle(k){const S=STY[k];curS=k;
  NL.forEach(L=>L.intensity=S.lights?3.2:0);
  document.querySelectorAll('#st button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
 const stBox=document.getElementById('st');for(const k in STY){const b=document.createElement('button');b.textContent=STY[k].n;b.dataset.k=k;b.onclick=()=>applyStyle(k);stBox.appendChild(b)}
-const spots={A:[vx,vz,2.2],M:[118,34,.7],C:[vx+14,vz+24,1.5],G:[T/2,T/2+20,.2]};
+const spots={A:[vx,vz,2.2],D:[dxc,dzc-2,1.7],M:[118,34,.7],C:[vx+14,vz+24,1.5],G:[T/2,T/2+20,.2]};
 for(const k in spots)$('b'+k).onclick=()=>look(...spots[k]);
 const q=new URLSearchParams(location.search);applyStyle(q.get('s')&&STY[q.get('s')]?q.get('s'):'atar');
 const s0=q.get('p')?spots[q.get('p')]:spots.A;look(s0[0],s0[1],q.get('z')?+q.get('z'):s0[2],q.get('az')?+q.get('az'):Math.PI/4);
