@@ -134,3 +134,4 @@ export class World {
   async webSocketClose(ws) { const a = ws.deserializeAttachment(); if (a) { this.broadcast({ t: 'leave', name: a.name }, ws); this.broadcast({ t: 'chat', k: 's', x: a.name + ' se desconectó.' }, ws); } }
   async webSocketError(ws) { await this.webSocketClose(ws); }
 }
+
