@@ -158,7 +158,20 @@ D.QUESTS=[
  {id:'q_gemas',npc:'npc_mage',n:'Polvo de gema',lv:10,txt:'Tráeme 3 gemas turbias para mis experimentos.',kind:'item',i:'gema_turbia',cnt:3,xp:900,gold:700,item:['anillo_vigor',1],done:'Perfectas. Toma tu pago.'},
  {id:'q_esqueletos',npc:'npc_librarian',n:'Archivo profanado',lv:12,txt:'Destruye 12 esqueletos de cualquier tipo que merodean por las ruinas.',kind:'kill',m:['esqueleto','esqueleto_guerrero','rey_esqueleto'],cnt:12,xp:1800,gold:1100,item:['pocion_mana_m',5],done:'Los archivos están a salvo.'},
  {id:'q_alfa',npc:'npc_merchant',n:'El alfa de la manada',lv:15,txt:'Un lobo alfa ataca mis caravanas. Acaba con 2 de ellos.',kind:'kill',m:['lobo_alfa'],cnt:2,xp:2600,gold:1800,item:['mochila_viajero',1],done:'Mis caravanas te deben la vida.'},
- {id:'q_rey',npc:'npc_guard',n:'La corona rota',lv:22,txt:'Un Rey esqueleto vaga lejos de la ciudad. Tráeme su corona rota.',kind:'item',i:'corona_rota',cnt:1,xp:9000,gold:6000,item:['yelmo_runico',1],done:'Eres un héroe de Alba.'}
+ {id:'q_rey',npc:'npc_guard',n:'La corona rota',lv:22,txt:'Un Rey esqueleto vaga lejos de la ciudad. Tráeme su corona rota.',kind:'item',i:'corona_rota',cnt:1,xp:9000,gold:6000,item:['yelmo_runico',1],done:'Eres un héroe de Alba.'},
+ {id:'q_lobeznos',npc:'npc_merchant',n:'Crías en el camino',lv:1,txt:'Los lobeznos asustan a mis mulas. Elimina 8 lobeznos.',kind:'kill',m:['lobezno'],cnt:8,xp:80,gold:60,item:['pan',2],done:'Mis mulas por fin descansan.'},
+ {id:'q_pieles',npc:'npc_smith',n:'Pieles para el curtidor',lv:2,txt:'Necesito 6 pieles de lobo para unos forros.',kind:'item',i:'piel_lobo',cnt:6,xp:140,gold:100,item:['gorro_cuero',1],done:'Buenas pieles. Toma tu paga.'},
+ {id:'q_colmillos',npc:'npc_mage',n:'Colmillos para tinturas',lv:4,txt:'Tráeme 5 colmillos de lobo para mis tinturas.',kind:'item',i:'colmillo_lobo',cnt:5,xp:260,gold:180,item:['pocion_mana_p',3],done:'Justo lo que necesitaba.'},
+ {id:'q_carta2',npc:'npc_banker',n:'Respuesta del comerciante',lv:3,txt:'Lleva este sobre al Comerciante. Pagará tu esfuerzo.',kind:'talk',to:'npc_merchant',give:['carta_sellada',1],xp:120,gold:90,done:'Gracias por la entrega.'},
+ {id:'q_craneos',npc:'npc_monk',n:'Cráneos que reposar',lv:7,txt:'Reúne 4 cráneos rotos para enterrarlos con honra.',kind:'item',i:'craneo_roto',cnt:4,xp:480,gold:330,item:['amuleto_hueso',1],done:'La paz vuelve al cementerio.'},
+ {id:'q_colmillos_orco',npc:'npc_merchant',n:'Trofeos de guerra',lv:9,txt:'Los mercenarios pagan bien por 8 colmillos de orco.',kind:'item',i:'colmillo_orco',cnt:8,xp:760,gold:560,item:['pocion_vida_m',3],done:'Negocio cerrado. Aquí tienes.'},
+ {id:'q_guerreros',npc:'npc_guard',n:'Guerreros sin descanso',lv:11,txt:'Destruye 6 esqueletos guerreros que patrullan fuera de la ciudad.',kind:'kill',m:['esqueleto_guerrero'],cnt:6,xp:1300,gold:900,item:['casco_hierro',1],done:'La frontera respira.'},
+ {id:'q_jefe_orco',npc:'npc_guard',n:'El jefe de la horda',lv:18,txt:'Derrota a un jefe orco y trae su cuerno como prueba.',kind:'item',i:'cuerno_orco',cnt:1,xp:4200,gold:3000,item:['hacha_guerra',1],done:'La horda queda sin líder.'},
+ {id:'q_gemas_claras',npc:'npc_mage',n:'Gemas de poder',lv:20,txt:'Consigue 2 gemas claras. Las llevan los jefes más fuertes.',kind:'item',i:'gema_clara',cnt:2,xp:5200,gold:3600,item:['anillo_poder',1],done:'Con esto, mi magia será mayor.'},
+ {id:'q_alfas',npc:'npc_keeper',n:'Manadas de las cuevas',lv:24,txt:'Elimina 6 lobos alfa que vigilan las cuevas.',kind:'kill',m:['lobo_alfa'],cnt:6,xp:7600,gold:5000,item:['pocion_vida_g',4],done:'Las cuevas quedan despejadas.'},
+ {id:'q_brutos',npc:'npc_guard',n:'Fuerzas de choque',lv:27,txt:'Elimina 15 orcos brutos antes de que reúnan otra horda.',kind:'kill',m:['orco_bruto'],cnt:15,xp:11000,gold:7000,item:['peto_acero',1],done:'Una amenaza menos.'},
+ {id:'q_archivo2',npc:'npc_librarian',n:'Guardia eterna',lv:31,txt:'Destruye 20 esqueletos guerreros que custodian criptas olvidadas.',kind:'kill',m:['esqueleto_guerrero'],cnt:20,xp:16000,gold:10000,item:['pocion_mana_g',4],done:'El archivo queda protegido.'},
+ {id:'q_dos_jefes',npc:'npc_keeper',n:'Cazador de jefes',lv:36,txt:'Derrota a 2 jefes orcos.',kind:'kill',m:['jefe_orco'],cnt:2,xp:26000,gold:16000,item:['escudo_runico',1],done:'Tu nombre se cantará en Alba.'}
 ];
 /* ---------- invasiones ---------- */
 D.RAIDS=[

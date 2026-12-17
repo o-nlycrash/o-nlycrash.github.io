@@ -146,7 +146,7 @@ const price=(id)=>I[id].b||0;
 function buyCost(id,n){const d=I[id];let c=d.b*n;if(d.t==='pocion')c+=Math.max(0,n-count('frasco_vacio'))*5;return c}
 function sellVal(x){return Math.floor((I[x.id].s||0)*(x.q||1)*rar(x))}
 function canSell(shop,id){const d=I[id];if(!d.s)return false;if(shop.sellAll)return true;return shop.sell&&shop.sell.includes(d.t)}
-function renderDialog(){const n=dlg.npc,id=n.id,sh=D.SHOP[id],name=n.label||id,quests=D.QUESTS.filter(q=>q.npc===id);
+function renderDialog(){const n=dlg.npc,id=n.id,sh=D.SHOP[id],name=n.label||id,quests=D.QUESTS.filter(q=>q.npc===id).sort((a,b)=>a.lv-b.lv);
  let h='<h3>'+name+'</h3><div class="dtx">';const tabs=[['main','Hablar']];if(sh)tabs.push(['buy','Comprar'],['sell','Vender']);if(id==='npc_banker')tabs.push(['bank','Banco']);if(id==='npc_monk')tabs.push(['heal','Curación']);
  h+='</div><div class="tabs">'+tabs.map(t=>'<button data-t="'+t[0]+'" class="'+(dlg.tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
  h+='<div class="gold">Oro: <b>'+S.gold+'</b> · Peso: '+Math.round(weight())+'/'+cap()+'</div>';
