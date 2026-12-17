@@ -6,14 +6,14 @@
 <label>Torso <input type=color id=c1 value=#2a58c8><input type=checkbox id=o1></label>
 <label>Piernas <input type=color id=c2 value=#3a8a3a><input type=checkbox id=o2></label>
 <label>Pies <input type=color id=c3 value=#7a4a1c><input type=checkbox id=o3></label></div>
-<script src="../reino3d/three.min.js"></script><script src="vocation.js?v=20261216d"></script>
+<script src="../reino3d/three.min.js"></script><script src="vocation.js?v=20261216e"></script>
 <script>
 const T=THREE,R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);document.body.appendChild(R.domElement);
 const S=new T.Scene();S.background=new T.Color(0x4a4036);S.add(new T.HemisphereLight(0xfff0dd,0x665544,1.7));const d=new T.DirectionalLight(0xffe6c0,2.2);d.position.set(3,8,5);S.add(d);
 const fl=new T.Mesh(new T.CircleGeometry(2.5,40),new T.MeshStandardMaterial({color:0x6a5d4d}));fl.rotation.x=-Math.PI/2;S.add(fl);
 const C=new T.PerspectiveCamera(32,innerWidth/innerHeight,.1,100);const Q=new URLSearchParams(location.search);const el=+(Q.get('el')||28)*Math.PI/180;C.position.set(0,Math.sin(el)*7,Math.cos(el)*7);C.lookAt(0,.9,0);
 let V;const clock=new T.Clock();
-(async()=>{V=await Vocation.load(await (await fetch('models/knight2.glb?v=20261216d')).arrayBuffer());
+(async()=>{V=await Vocation.load(await (await fetch('models/knight2.glb?v=20261216e')).arrayBuffer());
  const bb=new T.Box3().setFromObject(V.root),k=2.1/(bb.max.y-bb.min.y);V.root.scale.setScalar(k);V.root.rotation.y=-Math.PI/2;
  const b2=new T.Box3().setFromObject(V.root);V.root.position.y-=b2.min.y;S.add(V.root);
  const bx=document.getElementById('b');Object.keys(V.actions).forEach(n=>{const e=document.createElement('button');e.textContent=n;e.onclick=()=>V.play(n);bx.appendChild(e)});V.play(Q.get('a')||'idle');
