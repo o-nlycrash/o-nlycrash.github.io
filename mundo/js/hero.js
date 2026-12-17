@@ -17,6 +17,10 @@ const CFG={
    tun :{h:[192,250],s:.15,v:[0,1],m:0,ref:.035},
    leat:{h:[8,40],s:.2,v:[0,1],m:2,ref:.07},
    hair:{h:[-10,370],s:0,v:[0,.2],m:1,ref:.03}}},
+ caballero:{file:'models/caballero.glb',name:'Caballero',atk:'slash',drop:-62,zones:{
+   tab :{h:[338,376],s:.4,v:[0,1],m:0,ref:.035},
+   met :{h:[180,262],s:.05,v:[0,1],m:0,ref:.25},
+   leat:{h:[14,42],s:.3,v:[0,1],m:2,ref:.07}}},
  druida:{file:'models/druida.glb',name:'Druida',atk:'cast',drop:-62,zones:{
    robe:{h:[70,175],s:.1,v:[0,1],m:0,ref:.08},
    leat:{h:[8,40],s:.2,v:[0,1],m:2,ref:.07},
@@ -53,7 +57,7 @@ function prepare(root,cfg){
   float h=0.; if(d>1e-4){ if(mx==sv.r)h=mod((sv.g-sv.b)/d,6.); else if(mx==sv.g)h=(sv.b-sv.r)/d+2.; else h=(sv.r-sv.g)/d+4.; } h*=60.; if(h<0.)h+=360.;
   float lum=dot(c,vec3(.2126,.7152,.0722)); vec3 outc=c;
   for(int i=0;i<4;i++){ if(zB[i].w<.5)continue;
-    float mk=smoothstep(zA[i].x-10.,zA[i].x+4.,h)*(1.-smoothstep(zA[i].y-4.,zA[i].y+10.,h))*smoothstep(zA[i].z*.6,zA[i].z,sat)*smoothstep(zB[i].x-.03,zB[i].x+.001,mx)*(1.-smoothstep(zB[i].y,zB[i].y+.07,mx));
+    float hh=(zA[i].x>=0.&&zA[i].y>360.)?(h<180.?h+360.:h):h; float mk=smoothstep(zA[i].x-10.,zA[i].x+4.,hh)*(1.-smoothstep(zA[i].y-4.,zA[i].y+10.,hh))*smoothstep(zA[i].z*.6,zA[i].z,sat)*smoothstep(zB[i].x-.03,zB[i].x+.001,mx)*(1.-smoothstep(zB[i].y,zB[i].y+.07,mx));
     float md=zB[i].z; float rm=(md<.5)?1.:((md<1.5)?(vRg<.5?1.:0.):(vRg>1.5?1.:0.));
     float f=mk*rm; if(f>0.) outc=mix(outc,zC[i]*clamp(lum/zA[i].w,.25,2.2),f); }
   diffuseColor.rgb=outc; }`);};

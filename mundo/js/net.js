@@ -8,11 +8,11 @@ const SERVER=(P.get('server')||'https://mundo-online.mashauriona.workers.dev').r
 NET.server=SERVER;
 const $=id=>document.getElementById(id);
 const VOCS=[
- {k:'caballero',n:'Caballero',i:'🛡️',d:'Guerrero resistente: pega fuerte de cerca y aguanta mucho daño.',c:[['head','Casco / pelo'],['torso','Armadura'],['legs','Piernas']]},
+ {k:'caballero',n:'Caballero',i:'🛡️',d:'Guerrero resistente: pega fuerte de cerca y aguanta mucho daño.',c:[['tab','Tabardo'],['met','Armadura'],['leat','Cuero']]},
  {k:'paladin',n:'Paladín',i:'🏹',d:'Combate a distancia con apoyo de luz. Equilibrado y versátil.',c:[['tab','Tabardo'],['leat','Cuero'],['hair','Pelo']]},
  {k:'hechicero',n:'Hechicero',i:'🔮',d:'Magia de daño devastador. Frágil, pero el que más pega.',c:[['robe','Túnica'],['leat','Cuero'],['hair','Pelo']]},
- {k:'druida',n:'Druida',i:'🌿',d:'Sanador y mago de la naturaleza: cura al grupo y controla.',c:[['head','Capucha / pelo'],['torso','Túnica'],['legs','Piernas']]},
- {k:'monje',n:'Monje',i:'👊',d:'Luchador veloz de puños. Esquiva y golpea rápido.',c:[['head','Pelo'],['torso','Ropa'],['legs','Pantalón']]}
+ {k:'druida',n:'Druida',i:'🌿',d:'Sanador y mago de la naturaleza: cura al grupo y controla.',c:[['robe','Túnica'],['leat','Cuero'],['hair','Pelo']]},
+ {k:'monje',n:'Monje',i:'👊',d:'Luchador veloz de puños. Esquiva y golpea rápido.',c:[['tun','Ropa'],['hair','Pelo']]}
 ];
 const PAL=['#b3322a','#e07a1f','#e8c12c','#3f9e48','#1f9d8a','#2f78c4','#7a45b8','#c44fa8','#eeeeee','#8a8a94','#2b3447','#6b4a34'];
 const PALH=['#1c1410','#4a2f1d','#8a5a2d','#d8b05a','#e6dcc2','#a3331f','#6f6f80','#3b2a6a'];
@@ -85,7 +85,7 @@ function Preview(box){const T=THREE;let R,sc,cam,cur=null,raf=0,ok=true,rot=0,bu
    if(my!==token)return;
    if(cur&&cur.voc===voc&&cur.file===file&&cur.cfgOK){apply(cur.V,voc,cl);return}
    const buf=bufs[file].slice(0);const V=HC?await Hero.load(buf,voc):await Vocation.load(buf);if(my!==token)return;
-   if(cur){sc.remove(cur.V.root)}
+   if(cur){sc.remove(cur.holder);cur=null}
    const g=V.root;g.rotation.y=-Math.PI/2;g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(g),k=2.3/(bb.max.y-bb.min.y);g.scale.setScalar(k);g.position.y=-bb.min.y*k;
    const holder=new T.Group();holder.add(g);sc.add(holder);V.holder=holder;
    if(V.play)try{V.play('idle')}catch(e){}
