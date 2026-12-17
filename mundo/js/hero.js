@@ -17,10 +17,10 @@ const CFG={
    tun :{h:[0,360],s:0,v:[0,1],m:0,ref:.06,isl:1},
    leat:{h:[0,360],s:0,v:[0,1],m:0,ref:.07,isl:1},
    hair:{h:[-10,370],s:0,v:[0,.2],m:1,ref:.03}}},
- caballero:{file:'models/caballero.glb',name:'Caballero',atk:'slash',drop:-62,zones:{
-   tab :{h:[338,376],s:.4,v:[0,1],m:0,ref:.035,isl:1},
-   met :{h:[180,262],s:.05,v:[0,1],m:0,ref:.25,isl:1},
-   leat:{h:[14,42],s:.3,v:[0,1],m:2,ref:.07,isl:1}},
+ caballero:{file:'models/caballero.glb',name:'Caballero',atk:'slash',drop:0,zones:{
+   met :{h:[0,360],s:0,v:[0,1],m:0,ref:.35,isl:1},
+   tab :{h:[338,376],s:.4,v:[0,1],m:0,ref:.12},
+   leat:{h:[0,360],s:0,v:[0,1],m:0,ref:.2,isl:1}},
    cls:(h,s,v)=>(s>.35&&(h>=335||h<=12)&&v>.2)?0:(s>.28?2:(v>.12?1:-1))},
  druida:{file:'models/druida.glb',name:'Druida',atk:'cast',drop:-62,zones:{
    robe:{h:[70,175],s:.1,v:[0,1],m:0,ref:.08,isl:1},

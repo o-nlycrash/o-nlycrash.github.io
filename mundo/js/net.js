@@ -8,7 +8,7 @@ const SERVER=(P.get('server')||'https://mundo-online.mashauriona.workers.dev').r
 NET.server=SERVER;
 const $=id=>document.getElementById(id);
 const VOCS=[
- {k:'caballero',n:'Caballero',i:'🛡️',d:'Guerrero resistente: pega fuerte de cerca y aguanta mucho daño.',c:[['tab','Tabardo'],['met','Armadura'],['leat','Cuero']]},
+ {k:'caballero',n:'Caballero',i:'🛡️',d:'Guerrero resistente: pega fuerte de cerca y aguanta mucho daño.',c:[['met','Armadura'],['tab','Tabardo'],['leat','Botas']]},
  {k:'paladin',n:'Paladín',i:'🏹',d:'Combate a distancia con apoyo de luz. Equilibrado y versátil.',c:[['tab','Tabardo'],['met','Armadura'],['leat','Cuero'],['hair','Pelo']]},
  {k:'hechicero',n:'Hechicero',i:'🔮',d:'Magia de daño devastador. Frágil, pero el que más pega.',c:[['robe','Túnica'],['tun','Falda'],['leat','Cuero'],['hair','Pelo']]},
  {k:'druida',n:'Druida',i:'🌿',d:'Sanador y mago de la naturaleza: cura al grupo y controla.',c:[['robe','Túnica'],['leat','Cuero'],['hair','Pelo']]},
