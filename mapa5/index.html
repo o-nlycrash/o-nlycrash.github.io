@@ -15,7 +15,8 @@
   #bio button { font: 600 13px system-ui; height: 36px; border-radius: 10px; border: 1px solid #fff5; background: #3a2a1ee8; color: #fff; padding: 0 12px; text-align: left; }
   #info { position: fixed; left: 8px; bottom: 8px; color: #fff; font: 600 12px system-ui; background: #0008; padding: 5px 9px; border-radius: 8px; z-index: 3; pointer-events: none; }
   #load { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; background: #2c5f78; color: #fff; font: 600 16px system-ui; }
-  #vg { position: fixed; inset: 0; pointer-events: none; z-index: 2; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 62%, rgba(40,15,5,.2) 100%); }
+  #vg { position: fixed; inset: 0; pointer-events: none; z-index: 2; background: radial-gradient(ellipse at 50% 45%, rgba(255,200,120,.06) 0%, rgba(0,0,0,0) 55%, rgba(60,20,0,.34) 100%); }
+  #gr { position: fixed; inset: 0; pointer-events: none; z-index: 2; background: linear-gradient(180deg, rgba(255,175,90,.09), rgba(150,60,10,.08)); mix-blend-mode: soft-light; }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -23,7 +24,7 @@
 </script>
 </head>
 <body>
-<div id="vg"></div>
+<div id="vg"></div><div id="gr"></div>
 <div id="ui">
   <button id="bz+">+</button><button id="bz-">−</button>
   <button id="bfar" title="Vista lejana">🌍</button>
@@ -67,6 +68,8 @@ function elev(u, v) {
   let e = .56 - r * .58 + (fbm(u / 350, v / 350, 12) - .5) * .6 + (fbm(u / 70, v / 70, 13) - .5) * .16;
   const dv = Math.hypot(u - VX, v - VZ); if (dv < 230) e += .62 * Math.pow(1 - dv / 230, 1.25);
   if (e > .08) { const rg = 1 - Math.abs(fbm(u / 260, v / 260, 14) * 2 - 1); e += .22 * rg * rg * rg * sm(.08, .28, e); }
+  const de = Math.min(u, v, NT - 1 - u, NT - 1 - v);
+  if (de < 130) { const w = sm(130, 15, de); e += w * 1.0 + w * (fbm(u / 18, v / 18, 91) - .5) * .5; }   // muralla de montañas en el borde
   return e;
 }
 function gen(u, v) {
@@ -75,6 +78,7 @@ function gen(u, v) {
   const dv = Math.hypot(u - VX, v - VZ);
   if (dv < 17) return [B.LAVA, Math.floor(landH(elev(VX + 17, VZ)) * 2) / 2 - 1];
   h = Math.floor(landH(e) * 2) / 2;
+  if (Math.min(u, v, NT - 1 - u, NT - 1 - v) < 110) return [B.MOUNTAIN, Math.max(h, 1)];
   if (e > .05 && e < .3 && dv > 230 && Math.abs(fbm(u / 320, v / 320, 31) - .5) < .0075) return [B.SHALLOW, -.5];
   if (e < .036) return [B.BEACH, 0];
   if (dv < 200) return [B.VOLCANIC, h];
@@ -111,7 +115,7 @@ const PALC = {}; for (const k in PAL) PALC[k] = new THREE.Color(PAL[k]);
 const DIRT = new THREE.Color('#b08a54'), STEEP = new THREE.Color('#9a8978'), SNOWC = new THREE.Color('#f6f1e8'), ROCKHI = new THREE.Color('#bfae9b'), _t = new THREE.Color();
 function colors(b, h, u, v) {
   _t.copy(PALC[b]);
-  if (b === B.MOUNTAIN) { if (h >= 6.5) _t.copy(SNOWC); else if (h >= 5) _t.copy(ROCKHI).lerp(SNOWC, (h - 5) / 1.5); else if (h < 3) _t.copy(PALC[B.PLAINS]).lerp(PALC[12], h / 3); }
+  if (b === B.MOUNTAIN) { if (h >= 9) _t.copy(SNOWC); else if (h >= 6.5) _t.copy(ROCKHI).lerp(SNOWC, (h - 6.5) / 2.5); else if (h >= 4) _t.copy(PALC[12]).lerp(ROCKHI, (h - 4) / 2.5); else if (h < 3) _t.copy(PALC[B.PLAINS]).lerp(PALC[12], h / 3); }
   if (b === B.VOLCANIC && h > 5) _t.set('#4a3835');
   if (b >= 3 && b <= 7 || b === B.CHERRY || b === B.TAIGA) { const pn = vn(u / 13, v / 13, 88); if (pn > .66) _t.lerp(DIRT, Math.min(.75, (pn - .66) * 5)); else if (pn < .3) _t.multiplyScalar(.9 + pn / 3); }
   if (b === B.DESERT) { const pn = vn(u / 10, v / 10, 89); if (pn > .62) _t.lerp(DIRT, .35); }
@@ -160,7 +164,7 @@ function buildChunk(k, cx, cz) {
     pos[o] = x; pos[o + 1] = bilH(x, z); pos[o + 2] = z;
     const nx = bilH(x - e, z) - bilH(x + e, z), nz = bilH(x, z - e) - bilH(x, z + e), ny = 2 * e, l = Math.hypot(nx, ny, nz);
     nor[o] = nx / l; nor[o + 1] = ny / l; nor[o + 2] = nz / l;
-    if (k < 2) { fineColor(x, z, tc); const st = ssm(.2, .5, 1 - ny / l) * (pos[o + 1] > .3 ? .75 : 0), sn = pos[o + 1] > 6.3 ? 1 : 0; tc[0] += (STEEP.r - tc[0]) * st * (1 - sn); tc[1] += (STEEP.g - tc[1]) * st * (1 - sn); tc[2] += (STEEP.b - tc[2]) * st * (1 - sn); col[o] = tc[0]; col[o + 1] = tc[1]; col[o + 2] = tc[2]; }
+    if (k < 2) { fineColor(x, z, tc); const st = ssm(.2, .5, 1 - ny / l) * (pos[o + 1] > .3 ? .75 : 0), sn = pos[o + 1] > 9 ? 1 : 0; tc[0] += (STEEP.r - tc[0]) * st * (1 - sn); tc[1] += (STEEP.g - tc[1]) * st * (1 - sn); tc[2] += (STEEP.b - tc[2]) * st * (1 - sn); col[o] = tc[0]; col[o + 1] = tc[1]; col[o + 2] = tc[2]; }
     else { c5[0] = c5[1] = c5[2] = 0; const d = k * .35; for (const [dx, dz] of [[0, 0], [d, d], [-d, d], [d, -d], [-d, -d]]) { fineColor(x + dx, z + dz, tc); c5[0] += tc[0]; c5[1] += tc[1]; c5[2] += tc[2]; } col[o] = c5[0] / 5; col[o + 1] = c5[1] / 5; col[o + 2] = c5[2] / 5; }
   }
   const g = new THREE.BufferGeometry();
@@ -267,16 +271,18 @@ function makeObjects(x0, z0, size, shadows) {
  * ================================================================== */
 const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#3f8fb0');
-scene.add(new THREE.HemisphereLight(0xffe9cc, 0x8a6a4a, 1.0));
-const sun = new THREE.DirectionalLight(0xffd9a0, 2.7);
+scene.add(new THREE.HemisphereLight(0xffe2bc, 0x8a5a3a, .95));
+const sun = new THREE.DirectionalLight(0xffc888, 2.5);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
 Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 160 });
 scene.add(sun, sun.target);
-const SUN_DIR = new THREE.Vector3(-0.9, 1.1, 0.55).normalize();
+const SUN_DIR = new THREE.Vector3(-1.0, .8, 0.5).normalize();
+const rim = new THREE.DirectionalLight(0xff8a50, .55); rim.position.set(60, 30, -40); scene.add(rim);
+const torch = new THREE.PointLight(0xffa24a, 18, 16, 1.6); scene.add(torch);
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 9000);
 const CAM_DIR = new THREE.Vector3(1, 1, 1).normalize();
 let viewH = 16, viewTarget = 16, shadowOn = true;
@@ -358,7 +364,7 @@ function findBiome(id) {
   return null;
 }
 bio.onclick = e => { const b = e.target.closest('button'); if (!b) return; bio.classList.remove('o'); const r = findBiome(+b.dataset.i); if (r) teleport(r[0], r[1]); };
-const walkable = (u, v, fromH) => { const b = bioAt(Math.floor(u), Math.floor(v)); if (b <= 1 || b === B.LAVA) return false; return hAt(Math.floor(u), Math.floor(v)) - fromH <= 1.01; };
+const walkable = (u, v, fromH) => { if (Math.min(u, v, NT - 1 - u, NT - 1 - v) < 42) return false; const b = bioAt(Math.floor(u), Math.floor(v)); if (b <= 1 || b === B.LAVA) return false; return hAt(Math.floor(u), Math.floor(v)) - fromH <= 1.01; };
 function teleport(u, v) {
   let best = null; for (let r = 0; r < 60 && !best; r++) for (let a = -r; a <= r && !best; a++) for (let b = -r; b <= r; b++) { if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue; const bb = bioAt(u + a, v + b); if (bb > 1 && bb !== B.LAVA) { best = [u + a + .5, v + b + .5]; break; } }
   if (!best) return; player.position.set(best[0], bilH(best[0], best[1]), best[1]); follow = true; $('bfol').classList.add('on'); camT.copy(player.position); viewTarget = 22;
@@ -413,6 +419,7 @@ function frame() {
   shadowOn = viewH < 45; sun.castShadow = shadowOn; renderer.shadowMap.autoUpdate = shadowOn;
   sun.position.copy(player.position).addScaledVector(SUN_DIR, 70); sun.target.position.copy(player.position); sun.target.updateMatrixWorld();
   player.scale.setScalar(Math.max(1, viewH / 40));
+  torch.position.set(player.position.x, player.position.y + 3, player.position.z); torch.intensity = (18 + Math.sin(t * 7.3) * .9 + Math.sin(t * 11.1) * .6) * (1 - ssm(30, 90, viewH));
   updateChunks(pendingLevel > 0 || !chunks.size ? 5 : 3);
   renderer.render(scene, camera);
   if (t - lastInfo > .5) { lastInfo = t; $('info').textContent = (BNAME[bioAt(Math.floor(player.position.x), Math.floor(player.position.z))] || 'Costa') + ' · ' + Math.floor(player.position.x) + ',' + Math.floor(player.position.z) + ' · vista ' + Math.round(viewH); }
