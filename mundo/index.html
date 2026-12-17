@@ -27,10 +27,10 @@ canvas#c{display:block;width:100vw;height:100vh;filter:saturate(1.16) contrast(1
 <div id="dbg"></div><div id="hint">WASD/flechas: mover · Espacio: atacar · Rueda: zoom · M: mapa grande (clic = ir ahí) · Shift: correr · F3: datos</div>
 <div id="stick"><i></i></div><button id="atk">Atacar</button><div id="load">Cargando mundo…</div>
 <script src="three.min.js"></script><script src="vocation.js?v=1"></script>
-<script src="js/props.js?v=20261217c"></script><script src="js/interiors.js?v=20261217c"></script><script src="js/buildings.js?v=20261217c"></script><script src="js/ground.js?v=20261217c"></script>
+<script src="js/props.js?v=20261217d"></script><script src="js/interiors.js?v=20261217d"></script><script src="js/buildings.js?v=20261217d"></script><script src="js/ground.js?v=20261217d"></script><script src="js/monsters.js?v=20261217d"></script>
 <script>
 (async function(){
-const T=THREE,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search),VER='20261217c';
+const T=THREE,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search),VER='20261217d';
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let k=0;k<d.data.length;k+=4){const v=Math.random()*255;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}g.putImageData(d,0,0);$('grain').style.backgroundImage='url('+c.toDataURL()+')'}
@@ -173,7 +173,7 @@ mm.addEventListener('click',e=>{const r=mm.getBoundingClientRect();if(mm.classLi
 const sx=Q.get('at')?+Q.get('at').split(',')[0]:WORLD.spawn.x,sz=Q.get('at')?+Q.get('at').split(',')[1]:WORLD.spawn.y;
 lastPcx=Math.floor(sx/CH);lastPcy=Math.floor(sz/CH);streamChunks(sx,sz,true);
 await new Promise(r=>{const t=setInterval(()=>{pump(3);let ok=true;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const c=CK.get(key(lastPcx+dx,lastPcy+dy));if(c&&c.state!=='built')ok=false}if(ok&&CK.size>0){clearInterval(t);r()}},30)});
-PL=await spawnVoc({x:Math.floor(sx)+.5,z:Math.floor(sz)+.5,name:'Caballero',h:2.3,spd:4.8});scene.add(PL.root);PL.tx=Math.floor(sx);PL.tz=Math.floor(sz);tgt.set(PL.x,0,PL.z);Dsp=Q.get('d')?+Q.get('d'):21;
+PL=await spawnVoc({x:Math.floor(sx)+.5,z:Math.floor(sz)+.5,name:'Caballero',h:2.3,spd:4.8});scene.add(PL.root);PL.tx=Math.floor(sx);PL.tz=Math.floor(sz);MUNDO.Mon.init({scene,PL,blockedAt,VER});if(Q.get('mon')!=='0'){const mx=Math.floor(sx),mz=Math.floor(sz);MUNDO.Mon.spawn('orco',mx+9.5,mz+3.5);MUNDO.Mon.spawn('esqueleto',mx-9.5,mz+3.5);MUNDO.Mon.spawn('lobo',mx+.5,mz+9.5)};tgt.set(PL.x,0,PL.z);Dsp=Q.get('d')?+Q.get('d'):21;
 function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 $('load').style.display='none';if(Q.get('dbg')==='0')$('dbg').style.display='none';
 function updRoofs(dt){const px=PL.x,pz=PL.z;
@@ -208,7 +208,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clk.getDelta
  hemi.color.copy(LT.sky);hemi.groundColor.copy(LT.ground);hemi.intensity=LT.hemiI;sun.color.copy(LT.sun);sun.intensity=LT.sunI;scene.fog.color.copy(LT.fog);scene.fog.near=LT.fogN;scene.fog.far=LT.fogF;scene.background=LT.fog;
  SH.uFogC.value.copy(LT.fog);SH.uFogR.value.set(LT.fogN,LT.fogF);SH.uLight.value.set(1,1,1).lerp(new T.Vector3(LT.sun.r,LT.sun.g,LT.sun.b),.25).multiplyScalar(1.02);
  weather(dt,TT,PL.x,PL.z);updRoofs(dt);
- MIX.forEach(m=>m.update(dt));updFx(dt);
+ MIX.forEach(m=>m.update(dt));MUNDO.Mon.update(dt);updFx(dt);
  // camara
  tgt.x+=(PL.x-tgt.x)*Math.min(1,dt*5);tgt.z+=(PL.z-tgt.z)*Math.min(1,dt*5);const tilt=17*Math.PI/180;cam.position.set(tgt.x,Dsp*Math.cos(tilt),tgt.z+Dsp*Math.sin(tilt));cam.lookAt(tgt.x,0,tgt.z);
  {const H=Math.max(24,Dsp*.55+4),sc=sun.shadow.camera;if(Math.abs(sc.right-H)>.3){sc.left=-H;sc.right=H;sc.top=H*.83;sc.bottom=-H*.83;sc.updateProjectionMatrix()}const ts=2*H/2048,_d=SD.d,_r=SD.r,_u=SD.u;SD.t.set(PL.x,0,PL.z);const aa=SD.t.dot(_r),bb=SD.t.dot(_u);SD.t.addScaledVector(_r,Math.round(aa/ts)*ts-aa).addScaledVector(_u,Math.round(bb/ts)*ts-bb);
