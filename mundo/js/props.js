@@ -1,0 +1,141 @@
+/* Constructores de props por codigo (low-poly pintado): cada uno devuelve una BufferGeometry con color por vertice.
+   Se instancian con InstancedMesh por chunk. Sin contorno negro: la forma se lee por color y sombra de contacto. */
+(function () {
+  const T = THREE;
+  const hash3 = (x, y, z) => { let h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return h - Math.floor(h); };
+  const col = h => new T.Color(h);
+  const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _p = new T.Vector3(), _s = new T.Vector3(), _v = new T.Vector3(), _n = new T.Vector3();
+
+  class GB {
+    constructor() { this.P = []; this.N = []; this.C = []; }
+    push(geo, m4, c0, c1, jit = .07) {
+      const g = geo.index ? geo.toNonIndexed() : geo;
+      const pos = g.attributes.position, nor = g.attributes.normal;
+      g.computeBoundingBox();
+      const bb = g.boundingBox, hgt = (bb.max.y - bb.min.y) || 1;
+      const nm = new T.Matrix3().getNormalMatrix(m4);
+      const a = col(c0), b = col(c1);
+      for (let i = 0; i < pos.count; i++) {
+        _v.fromBufferAttribute(pos, i);
+        _n.fromBufferAttribute(nor, i);
+        const t = Math.min(1, Math.max(0, (_v.y - bb.min.y) / hgt));
+        const j = 1 + (hash3(_v.x * 3.1, _v.y * 3.1, _v.z * 3.1) - .5) * 2 * jit;
+        this.C.push((a.r + (b.r - a.r) * t) * j, (a.g + (b.g - a.g) * t) * j, (a.b + (b.b - a.b) * t) * j);
+        _v.applyMatrix4(m4); _n.applyMatrix3(nm).normalize();
+        this.P.push(_v.x, _v.y, _v.z); this.N.push(_n.x, _n.y, _n.z);
+      }
+    }
+    mat(x, y, z, sx, sy, sz, rx, ry, rz) {
+      _e.set(rx || 0, ry || 0, rz || 0, 'YXZ'); _q.setFromEuler(_e); _p.set(x, y, z); _s.set(sx, sy, sz);
+      return _m.compose(_p, _q, _s).clone();
+    }
+    /* blob organico (icosaedro desplazado, normales radiales = sombreado suave) */
+    blob(r, x, y, z, c0, c1, o = {}) {
+      const g = new T.IcosahedronGeometry(1, o.detail == null ? 1 : o.detail);
+      const pos = g.attributes.position, nor = g.attributes.normal, disp = o.disp == null ? .22 : o.disp;
+      for (let i = 0; i < pos.count; i++) {
+        _v.fromBufferAttribute(pos, i).normalize();
+        const f = 1 + (hash3(_v.x * 2.3 + (o.seed || 0), _v.y * 2.3, _v.z * 2.3) - .5) * disp;
+        nor.setXYZ(i, _v.x, _v.y, _v.z); pos.setXYZ(i, _v.x * f, _v.y * f, _v.z * f);
+      }
+      this.push(g, this.mat(x, y, z, r * (o.sx || 1), r * (o.sy || 1), r * (o.sz || 1), o.rx, o.ry, o.rz), c0, c1, o.jit == null ? .09 : o.jit);
+    }
+    /* cilindro/cono con la base en y */
+    cyl(rt, rb, h, seg, x, y, z, c0, c1, o = {}) {
+      const g = new T.CylinderGeometry(rt, rb, h, seg, 1, !!o.open);
+      g.translate(0, h / 2, 0);
+      this.push(g, this.mat(x, y, z, 1, 1, 1, o.rx, o.ry, o.rz), c0, c1, o.jit == null ? .06 : o.jit);
+    }
+    box(w, h, d, x, y, z, c0, c1, o = {}) {
+      const g = new T.BoxGeometry(w, h, d); g.translate(0, h / 2, 0);
+      this.push(g, this.mat(x, y, z, 1, 1, 1, o.rx, o.ry, o.rz), c0, c1, o.jit == null ? .05 : o.jit);
+    }
+    geo() {
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(this.P, 3));
+      g.setAttribute('normal', new T.Float32BufferAttribute(this.N, 3));
+      g.setAttribute('color', new T.Float32BufferAttribute(this.C, 3));
+      g.computeBoundingSphere();
+      return g;
+    }
+  }
+
+  const B = {};
+  const greens = ['#3a7a2c', '#8dc24a'];
+  B.oak = () => { const g = new GB(); g.cyl(.13, .2, 1.4, 7, 0, 0, 0, '#4c3322', '#6e4a2e');
+    g.blob(.95, 0, 1.95, 0, '#2f6a2a', '#86bd46', { sy: .85, seed: 1 }); g.blob(.7, .62, 1.5, .25, '#2f6a2a', '#7cb843', { seed: 2 });
+    g.blob(.66, -.58, 1.55, -.3, '#2c6428', '#78b440', { seed: 3 }); g.blob(.52, .1, 2.55, -.12, '#3a7a2e', '#9fd157', { seed: 4 }); return g.geo(); };
+  B.pine = () => { const g = new GB(); g.cyl(.1, .16, .8, 6, 0, 0, 0, '#4a3322', '#5e4430');
+    g.cyl(0, 1.05, 1.2, 9, 0, .5, 0, '#1d5236', '#3c8248'); g.cyl(0, .8, 1.1, 9, 0, 1.25, 0, '#1f5a3a', '#44894c'); g.cyl(0, .55, 1.0, 9, 0, 1.95, 0, '#22623e', '#4e9654'); return g.geo(); };
+  B.pine_snow = () => { const g = new GB(); g.cyl(.1, .16, .8, 6, 0, 0, 0, '#4a3322', '#5e4430');
+    g.cyl(0, 1.05, 1.2, 9, 0, .5, 0, '#2a5c44', '#e8f0fa'); g.cyl(0, .8, 1.1, 9, 0, 1.25, 0, '#2e6a4c', '#f0f6ff'); g.cyl(0, .55, 1.0, 9, 0, 1.95, 0, '#33724f', '#ffffff'); return g.geo(); };
+  B.dead_tree = () => { const g = new GB(); g.cyl(.07, .2, 2.0, 6, 0, 0, 0, '#3e342e', '#6a5c50');
+    g.cyl(.03, .09, 1.0, 5, 0, 1.2, 0, '#42382f', '#6a5c50', { rz: -.9, ry: .4 }); g.cyl(.03, .08, .9, 5, 0, 1.0, 0, '#42382f', '#6a5c50', { rz: .8, ry: 2.2 });
+    g.cyl(.02, .06, .7, 5, 0, 1.6, 0, '#42382f', '#6a5c50', { rz: -.6, ry: 4.0 }); return g.geo(); };
+  B.cactus = () => { const g = new GB(); g.cyl(.17, .19, 1.45, 8, 0, 0, 0, '#3f8238', '#78b04e'); g.blob(.17, 0, 1.45, 0, '#6aa44a', '#86bd5a', { disp: .05, jit: .04 });
+    g.cyl(.1, .11, .5, 7, .2, .55, 0, '#3f8238', '#6aa44a', { rz: -1.5708 }); g.cyl(.1, .1, .6, 7, .62, .55, 0, '#3f8238', '#78b04e'); g.blob(.1, .62, 1.15, 0, '#6aa44a', '#86bd5a', { disp: .05, jit: .03 });
+    g.cyl(.09, .1, .45, 7, -.2, .8, 0, '#3f8238', '#6aa44a', { rz: 1.5708 }); g.cyl(.09, .09, .5, 7, -.58, .8, 0, '#3f8238', '#78b04e'); g.blob(.09, -.58, 1.3, 0, '#6aa44a', '#86bd5a', { disp: .05, jit: .03 });
+    g.blob(.06, .05, 1.62, .08, '#e8668a', '#ff8aa8', { disp: 0, jit: 0 }); return g.geo(); };
+  B.cactus_small = () => { const g = new GB(); g.blob(.28, 0, .18, 0, '#3f8238', '#7ab552', { sy: .8, disp: .1 }); g.blob(.2, .3, .12, .1, '#3f8238', '#7ab552', { sy: .8, disp: .1 });
+    g.blob(.05, 0, .5, 0, '#e8b84a', '#ffd86a', { disp: 0, jit: 0 }); return g.geo(); };
+  const rockB = (c0, c1, c2) => () => { const g = new GB(); g.blob(.62, 0, .32, 0, c0, c1, { sy: .8, sx: 1.05, disp: .42, seed: 3, jit: .1 }); g.blob(.3, .55, .15, .25, c0, c1, { sy: .8, disp: .4, seed: 9, jit: .1 });
+    if (c2) g.blob(.4, 0, .6, 0, c2, c2, { sy: .42, disp: .3, seed: 4, jit: .06 }); return g.geo(); };
+  B.rock = rockB('#5e5e64', '#a6a49e'); B.rock_sand = rockB('#9c7e52', '#d9b97c'); B.rock_snow = rockB('#656a74', '#b8bcc6', '#f4f8ff'); B.rock_moss = rockB('#575c58', '#9a9d94', '#5f8a45');
+  B.ice_spike = () => { const g = new GB(); g.cyl(0, .22, 1.5, 6, 0, 0, 0, '#7cc0ea', '#eaf9ff'); g.cyl(0, .16, 1.0, 6, .25, 0, .1, '#86c6ee', '#eaf9ff', { rz: -.22 }); g.cyl(0, .14, .8, 6, -.22, 0, -.1, '#86c6ee', '#eaf9ff', { rz: .28 }); return g.geo(); };
+  B.bush = () => { const g = new GB(); g.blob(.42, 0, .28, 0, '#2f6a2a', '#7ab544', { sy: .8, seed: 5 }); g.blob(.3, .34, .22, .1, '#2f6a2a', '#86c04a', { sy: .8, seed: 6 }); g.blob(.28, -.3, .2, -.1, '#2c6428', '#78b440', { sy: .8, seed: 7 });
+    g.blob(.05, .1, .62, .2, '#f06a8a', '#ff8aa8', { disp: 0, jit: 0 }); g.blob(.05, -.2, .5, -.2, '#fff0a0', '#fff0a0', { disp: 0, jit: 0 }); return g.geo(); };
+  B.bush_dark = () => { const g = new GB(); g.blob(.42, 0, .28, 0, '#1f3f26', '#4d7a3c', { sy: .8, seed: 5 }); g.blob(.3, .3, .2, .1, '#1f3f26', '#5a8844', { sy: .8, seed: 6 }); return g.geo(); };
+  B.flowers = () => { const g = new GB(); const cs = ['#ffffff', '#ffe066', '#ff8aa8', '#8ab8ff', '#ffb25a'];
+    for (let i = 0; i < 6; i++) { const a = i * 2.4, r = .1 + (i % 3) * .1, x = Math.cos(a) * r, z = Math.sin(a) * r; g.cyl(.012, .012, .2, 4, x, 0, z, '#3f7a30', '#5a9a3a'); g.blob(.055, x, .24, z, cs[i % 5], cs[i % 5], { disp: .1, jit: .05 }); } return g.geo(); };
+  const tuft = (a, b) => () => { const g = new GB(); for (let i = 0; i < 6; i++) { const ang = i * 1.05; g.cyl(0, .03, .34 + (i % 3) * .1, 4, Math.cos(ang) * .06, 0, Math.sin(ang) * .06, a, b, { rz: Math.cos(ang) * .35, rx: Math.sin(ang) * .35 }); } return g.geo(); };
+  B.grass_tuft = tuft('#3f7a30', '#9ed05a'); B.dune_tuft = tuft('#a08440', '#e0c474');
+  B.snow_mound = () => { const g = new GB(); g.blob(.5, 0, .05, 0, '#cfe0f2', '#ffffff', { sy: .4, disp: .18, seed: 8 }); g.blob(.3, .4, .03, .1, '#cfe0f2', '#ffffff', { sy: .4, disp: .18, seed: 2 }); return g.geo(); };
+  B.reeds = () => { const g = new GB(); for (let i = 0; i < 8; i++) { const a = i * 2.1, r = .08 + (i % 4) * .07, h = .8 + (i % 3) * .3; g.cyl(0, .025, h, 4, Math.cos(a) * r, 0, Math.sin(a) * r, '#6a7a3a', '#b4c060', { rz: Math.cos(a) * .12, rx: Math.sin(a) * .12 });
+      if (i % 3 === 0) g.cyl(.04, .04, .16, 5, Math.cos(a) * r, h - .08, Math.sin(a) * r, '#5a3a22', '#7a5230'); } return g.geo(); };
+  B.mushroom_big = () => { const g = new GB(); g.cyl(.14, .2, .9, 7, 0, 0, 0, '#cfc2a0', '#f2e8cc'); g.blob(.75, 0, 1.05, 0, '#6a3a98', '#b57ae0', { sy: .5, disp: .1 });
+    for (let i = 0; i < 5; i++) { const a = i * 1.3; g.blob(.09, Math.cos(a) * .42, 1.28 + (i % 2) * .05, Math.sin(a) * .42, '#f2e8cc', '#f2e8cc', { disp: 0, jit: 0 }); } return g.geo(); };
+  B.stump = () => { const g = new GB(); g.cyl(.32, .4, .5, 9, 0, 0, 0, '#4c3322', '#7a5634'); g.cyl(.3, .3, .02, 9, 0, .5, 0, '#b88a56', '#d4a870'); return g.geo(); };
+  B.log = () => { const g = new GB(); g.cyl(.2, .22, 1.7, 8, -.8, .22, 0, '#4c3322', '#7a5634', { rz: -1.5708 }); g.blob(.2, .1, .3, .12, '#3f7a30', '#7ab544', { sy: .5 }); return g.geo(); };
+  B.bone = () => { const g = new GB(); g.cyl(.04, .04, .7, 5, 0, .04, 0, '#d8ccb0', '#f2ead4', { rz: -1.5708, ry: .6 }); g.cyl(.04, .04, .5, 5, .1, .08, .1, '#d8ccb0', '#f2ead4', { rz: -1.5708, ry: -.9 }); g.blob(.16, -.3, .14, .2, '#d8ccb0', '#f2ead4', { sy: .85, disp: .1 }); return g.geo(); };
+  B.pillar = () => { const g = new GB(); g.box(.95, .22, .95, 0, 0, 0, '#6a6a64', '#8c8a82'); g.cyl(.36, .42, 1.9, 9, 0, .22, 0, '#76766e', '#b8b4a6'); g.cyl(.45, .4, .14, 9, 0, 2.12, 0, '#8a8a82', '#bcb8aa');
+    g.blob(.38, 0, .32, 0, '#4f7a3a', '#5f8a45', { sy: .35, disp: .3, jit: .08 }); return g.geo(); };
+  B.fountain = () => { const g = new GB(); g.cyl(2.3, 2.4, .55, 22, 0, 0, 0, '#8e887c', '#c4beb0', { open: true }); g.cyl(1.9, 1.9, .55, 22, 0, 0, 0, '#9a9488', '#b8b2a4', { open: true });
+    { const r = new T.RingGeometry(1.9, 2.3, 22).rotateX(-Math.PI / 2); g.push(r, g.mat(0, .55, 0, 1, 1, 1), '#c8c2b4', '#d6d0c2', .04); }
+    { const r = new T.CircleGeometry(1.92, 22).rotateX(-Math.PI / 2); g.push(r, g.mat(0, .36, 0, 1, 1, 1), '#2a72b0', '#4fb0e8', .03); }
+    g.cyl(.45, .55, 1.05, 10, 0, .4, 0, '#8e887c', '#c4beb0'); g.cyl(1.0, .5, .3, 14, 0, 1.4, 0, '#8e887c', '#c8c2b4'); g.cyl(.95, .95, .03, 14, 0, 1.68, 0, '#3a8ac8', '#5cc0f0', { jit: .02 });
+    g.cyl(.07, .22, 1.0, 8, 0, 1.68, 0, '#7cc4ee', '#e8faff', { jit: .03 }); g.blob(.2, 0, 2.7, 0, '#9ad4f4', '#f0fcff', { disp: .1 }); return g.geo(); };
+  B.well = () => { const g = new GB(); g.cyl(.95, 1.0, .75, 12, 0, 0, 0, '#8e887c', '#c4beb0'); g.cyl(.72, .72, .02, 12, 0, .74, 0, '#151a22', '#151a22');
+    g.cyl(.06, .06, 1.7, 6, -.9, 0, 0, '#5a3d24', '#7a5634'); g.cyl(.06, .06, 1.7, 6, .9, 0, 0, '#5a3d24', '#7a5634'); g.cyl(.04, .04, 1.8, 6, 0, 1.55, 0, '#5a3d24', '#7a5634', { rz: 1.5708, rx: 0 });
+    g.cyl(0, 1.25, .5, 4, 0, 1.7, 0, '#8a3a2e', '#c4604a', { ry: .785 }); return g.geo(); };
+  B.lamp = () => { const g = new GB(); g.cyl(.06, .09, 2.3, 6, 0, 0, 0, '#2a2622', '#4a4540'); g.box(.28, .34, .28, 0, 2.25, 0, '#e8b050', '#ffe9a0', { jit: .02 }); g.cyl(0, .26, .2, 4, 0, 2.6, 0, '#3a2a22', '#5a463a', { ry: .785 }); return g.geo(); };
+  const stall = (c1, c2) => () => { const g = new GB();
+    g.box(2.7, .7, .9, 0, 0, .35, '#7a5230', '#a87a48'); g.box(2.8, .08, 1.0, 0, .7, .35, '#a07044', '#c89a60');
+    for (const x of [-1.4, 1.4]) { g.cyl(.05, .05, 2.2, 5, x, 0, -.2, '#5a3d24', '#7a5634'); g.cyl(.05, .05, 1.8, 5, x, 0, 1.0, '#5a3d24', '#7a5634'); }
+    const n = 8, w = 3.0 / n;
+    for (let i = 0; i < n; i++) { const c = i % 2 ? c1 : c2; const x0 = -1.5 + i * w; const p = new T.PlaneGeometry(w, 1.6, 1, 1); p.translate(0, .8, 0);
+      const gm = g.mat(x0 + w / 2, 0, 0, 1, 1, 1, .0, 0, 0); // quad inclinado
+      const a = new T.BufferGeometry(); const y0 = 2.2, y1 = 1.75, z0 = -.25, z1 = 1.25;
+      const vs = [x0, y0, z0, x0 + w, y0, z0, x0 + w, y1, z1, x0, y0, z0, x0 + w, y1, z1, x0, y1, z1];
+      a.setAttribute('position', new T.Float32BufferAttribute(vs, 3)); a.computeVertexNormals();
+      g.push(a, new T.Matrix4(), c, c, .03); }
+    for (let i = 0; i < n; i++) { const c = i % 2 ? c1 : c2; const x0 = -1.5 + i * w;
+      const a = new T.BufferGeometry(); const vs = [x0, 1.75, 1.25, x0 + w, 1.75, 1.25, x0 + w, 1.5, 1.25, x0, 1.75, 1.25, x0 + w, 1.5, 1.25, x0, 1.5, 1.25];
+      a.setAttribute('position', new T.Float32BufferAttribute(vs, 3)); a.computeVertexNormals(); g.push(a, new T.Matrix4(), c, c, .03); }
+    for (let i = 0; i < 5; i++) g.blob(.14, -1 + i * .5, .98, .35 + (i % 2) * .2, ['#e05a3a', '#f0c040', '#7cc04a', '#e05a3a', '#f0a030'][i], ['#ff7a5a', '#ffe060', '#9ee060', '#ff7a5a', '#ffc050'][i], { disp: .1 });
+    return g.geo(); };
+  B.stall_red = stall('#c43a2e', '#f4ecd8'); B.stall_green = stall('#2f9a4a', '#f4ecd8'); B.stall_blue = stall('#2f62c4', '#f4ecd8');
+  B.crate = () => { const g = new GB(); g.box(.8, .8, .8, 0, 0, 0, '#8a5c30', '#b78650'); g.box(.86, .1, .86, 0, .02, 0, '#5a3d24', '#6e4a2e'); g.box(.86, .1, .86, 0, .68, 0, '#5a3d24', '#6e4a2e'); return g.geo(); };
+  B.barrel = () => { const g = new GB(); g.cyl(.36, .34, .95, 12, 0, 0, 0, '#7a5230', '#a87a48'); g.cyl(.39, .39, .07, 12, 0, .2, 0, '#3a3430', '#4a4540'); g.cyl(.39, .39, .07, 12, 0, .66, 0, '#3a3430', '#4a4540'); return g.geo(); };
+  B.hatch = () => { const g = new GB(); g.cyl(.55, .55, .06, 12, 0, 0, 0, '#2a2a30', '#4a4a52'); g.cyl(.08, .08, .1, 6, 0, .04, 0, '#8a7a50', '#b8a870'); return g.geo(); };
+  B.post = () => { const g = new GB(); g.cyl(.06, .08, 1, 6, 0, 0, 0, '#5a3d24', '#7a5634'); return g.geo(); };
+  B.cave = () => { const g = new GB();
+    g.blob(1.5, 0, .9, -.4, '#585860', '#9a9890', { sy: .9, sx: 1.55, sz: 1.0, disp: .5, seed: 2, detail: 2 });
+    g.blob(1.0, -1.7, .5, -.2, '#585860', '#9a9890', { sy: .8, disp: .5, seed: 5 }); g.blob(1.0, 1.7, .5, -.2, '#585860', '#9a9890', { sy: .8, disp: .5, seed: 7 });
+    g.blob(.8, -.7, 1.9, -.7, '#606068', '#b0aea6', { sy: .6, disp: .5, seed: 11 });
+    g.box(.5, 1.7, .6, -.95, 0, 1.2, '#4a4a50', '#8a8880'); g.box(.5, 1.7, .6, .95, 0, 1.2, '#4a4a50', '#8a8880'); g.box(2.6, .45, .7, 0, 1.6, 1.2, '#4a4a50', '#8a8880');
+    g.box(1.5, 1.6, .1, 0, 0, 1.15, '#050404', '#120e0c', { jit: 0 }); return g.geo(); };
+
+  window.MUNDO = window.MUNDO || {};
+  MUNDO.propGeoms = () => { const o = {}; for (const k in B) o[k] = B[k](); return o; };
+  MUNDO.GB = GB;
+})();
