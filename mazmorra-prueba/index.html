@@ -23,7 +23,7 @@ canvas{display:block;width:100vw;height:100vh}
 <div id="hint">WASD / flechas: mover · Espacio: atacar · Rueda: zoom</div>
 <div id="stick"><i></i></div><button id="atk">Atacar</button>
 <div id="load">Cargando…</div>
-<script src="../reino3d/three.min.js"></script><script src="vocation.js"></script>
+<script src="../reino3d/three.min.js"></script><script src="vocation.js?v=20261216c"></script>
 <script>
 (async function(){
 const T=THREE,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search);
@@ -57,7 +57,7 @@ const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64
 function glow(color,s,op=.9){const sp=new T.Sprite(new T.SpriteMaterial({map:glowTex,color,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false}));sp.scale.set(s,s,1);return sp}
 /* ---------- cargador GLB ---------- */
 const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);
-const BUF={};const getBuf=u=>BUF[u]||(BUF[u]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}));
+const BUF={};const VER='20261216c';const getBuf=u=>BUF[u]||(BUF[u]=fetch(u+(u.indexOf('mazmorra')<0&&u.indexOf('models/')===0?'?v='+VER:'')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}));
 const parse=b=>new Promise((ok,no)=>GL.parse(b.slice(0),'',ok,no));
 const PROP={};
 async function loadProp(name,h,ol=.03){try{const gl=await parse(await getBuf('models/'+name+'.glb'));const g=gl.scene;const bb=new T.Box3().setFromObject(g),c=new T.Vector3();bb.getCenter(c);const k=h/(bb.max.y-bb.min.y);g.position.set(-c.x,-bb.min.y,-c.z);const root=new T.Group();root.add(g);root.scale.setScalar(k);g.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;m.material.roughness=.9;m.material.metalness=0;const o=new T.Mesh(m.geometry,hm(ol/k));o.position.copy(m.position);o.quaternion.copy(m.quaternion);o.scale.copy(m.scale);m.parent.add(o)}});const w=new T.Group();w.add(root);return w}catch(e){return null}}
@@ -72,7 +72,7 @@ async function loadBig(name,maxd,ol=.03){try{const gl=await parse(await getBuf('
 const MIX=[],CHR=[];
 async function spawnVoc(key,o){const V=await Vocation.load(await getBuf('models/'+key+'.glb'));const g=V.root;g.rotation.y=-Math.PI/2;g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(g);const k=(o.h||2.3)/(bb.max.y-bb.min.y);g.scale.setScalar(k);g.position.y=-bb.min.y*k;const root=new T.Group();root.add(g);
  g.traverse(m=>{if(m.isMesh){m.frustumCulled=false;m.castShadow=m.receiveShadow=true;if(m.isSkinnedMesh){const h=new T.SkinnedMesh(m.geometry,hm(.03/k));h.bind(m.skeleton,m.bindMatrix);h.frustumCulled=false;h.position.copy(m.position);h.quaternion.copy(m.quaternion);h.scale.copy(m.scale);m.parent.add(h)}}});
- if(o.zones)V.setZones(o.zones);const mx=V.mixer,A={idle:V.actions.idle,walk:V.actions.walk,atk:V.actions.chop||V.actions.slash};const spd=o.spd||2.6;/* casillas/s */const st=(V.stride.walk||.4)*k;if(A.walk)A.walk.timeScale=spd/st;if(A.idle)A.idle.timeScale=1;if(A.atk)A.atk.timeScale=3;
+ if(o.zones)V.setZones(o.zones);const mx=V.mixer,A={idle:V.actions.idle,walk:V.actions.walk,atk:V.actions.chop||V.actions.slash};const spd=o.spd||2.6;/* casillas/s */const st=((V.stride&&V.stride.walk)||.4)*k;if(A.walk)A.walk.timeScale=spd/st;if(A.idle)A.idle.timeScale=1;if(A.atk)A.atk.timeScale=3;
  const c={root,mx,A,V,spd,cur:null,x:o.x,z:o.z,yaw:o.yaw||0,name:o.name,hp:o.hp==null?1:o.hp,say:o.say,vx:0,vz:0};root.position.set(o.x,0,o.z);root.rotation.y=c.yaw+FACE;
  c.play=n=>{if(c.cur===n||!A[n])return;const a=A[n];a.reset().fadeIn(.15).play();if(c.cur&&A[c.cur])A[c.cur].fadeOut(.15);c.cur=n;if(n==='atk'){a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true}};c.play('idle');
  MIX.push(mx);CHR.push(c);if(o.name){const e=document.createElement('div');e.className='nm';e.innerHTML=o.name+(o.hp!=null?'<i><b style="width:'+(o.hp*100)+'%"></b></i>':'')+(o.say?'<em>'+o.say+'</em>':'');$('lab').appendChild(e);c.el=e}
