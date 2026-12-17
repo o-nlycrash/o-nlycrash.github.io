@@ -65,12 +65,11 @@ const R=Math.PI/180;
 // ataques por codigo (u = 0..1). bones=false solo calcula el avance (lunge); bones=true mueve los huesos
 function applyAtk(o,u,bones){
  const rot=bones?rotB:()=>{},ph=(a,b)=>clamp01((u-a)/(b-a)),mt=o.d.atk,B=n=>bones?bone(o,n):null;
- if(mt==='swing'){ // orco: barrido horizontal con la maza, giro de torso y paso al frente
-  const wind=ez(ph(0,.38)),hit=eo(ph(.38,.58)),back=ez(ph(.72,1)),w=(wind-hit)*(1-back),f=hit*(1-back),s=wind*(1-back);
-  const tw=(-14*w+14*f);o.yawOff=(-22*w+24*f)*R;
-  rot(o,B('Spine01'),AX_Y,tw*.5*R);rot(o,B('Spine02'),AX_Y,tw*.5*R);rot(o,B('Spine01'),AX_X,(-10*w+8*f)*R);rot(o,B('Spine02'),AX_X,(-8*w+8*f)*R);
-  rot(o,B('R_Upperarm'),AX_L,(120*s-10*hit*(1-back))*R);rot(o,B('R_Forearm'),AX_L,-(45*w+8*f)*R);rot(o,B('L_Upperarm'),AX_L,(-20*w+25*f)*R);rot(o,B('Head'),AX_Y,-tw*.5*R);
-  o.lunge=f*.55;o.dip=0;
+ if(mt==='swing'){ // orco: tajo de arriba hacia abajo con la maza, inclinando el torso y dando un paso
+  const wind=ez(ph(0,.4)),hit=eo(ph(.4,.55)),back=ez(ph(.7,1)),w=(wind-hit)*(1-back),f=hit*(1-back),s=wind*(1-back);
+  rot(o,B('Spine01'),AX_X,(-14*w+16*f)*R);rot(o,B('Spine02'),AX_X,(-12*w+18*f)*R);rot(o,B('Head'),AX_X,(6*w+4*f)*R);
+  rot(o,B('R_Upperarm'),AX_L,(165*w+35*f)*R);rot(o,B('R_Forearm'),AX_L,-(50*w+15*f)*R);rot(o,B('L_Upperarm'),AX_L,(50*w-10*f)*R);
+  o.yawOff=0;o.lunge=f*.6;o.dip=0;
  }else if(mt==='stab'){ // esqueleto: estocada recta con la espada
   const wind=ez(ph(0,.35)),hit=eo(ph(.35,.5)),back=ez(ph(.65,1)),w=(wind-hit)*(1-back),f=hit*(1-back);
   const tw=(-10*w+8*f);o.yawOff=(-12*w+10*f)*R;
