@@ -224,6 +224,8 @@ D.partyShare=(mem,base)=>{const top=Math.max(...mem.map(m=>m.lvl)),min=Math.ceil
 /* ---------- cadaveres, viajes, casas ---------- */
 D.CORPSE={own:10,life:150};
 D.travelCost=d=>Math.max(10,Math.round((10+d*.05)/5)*5);
+/* peligro: del tier 1 en adelante los monstruos pegan 50% más fuerte (el tier 0 queda suave para quien empieza) */
+for(const k in D.MON){const m=D.MON[k];if(m.tier>=1&&!m._d){m.dmin=Math.round(m.dmin*1.5);m.dmax=Math.round(m.dmax*1.5);m._d=1}}
 D.boatCost=d=>Math.max(15,Math.round((12+d*.045)/5)*5);
 D.houseRent=b=>Math.round(b.w*b.d*14);D.HOUSE_WEEK=7*86400e3;
 /* ---------- combate: formulas ---------- */
