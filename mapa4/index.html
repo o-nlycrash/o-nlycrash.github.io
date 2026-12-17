@@ -43,7 +43,7 @@ import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 
 const LOCAL = location.hostname === 'localhost';
 const NT = 2304;                                   // 2304 x 2304 casillas (como el mapa original)
-const PH = 1.0;                                    // altura del personaje en casillas
+const PH = 1.4;                                    // altura del personaje en casillas
 
 /* ================================================================== *
  *  1. GENERADOR DEL MUNDO (desde cero)
@@ -183,13 +183,13 @@ const OBJ_MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _sc = new THREE.Vector3(), _e = new THREE.Euler(), _ic = new THREE.Color();
 
 function spawnTile(u, v, b, h, add) {
-  const R = s => H32(u, v, s), grid = (u % 4 === 1 && v % 4 === 1), f = fbm(u / 60, v / 60, 21), flw = () => R(9) < .25 ? 'flowerA' : R(9) < .5 ? 'flowerB' : R(9) < .75 ? 'flowerC' : 'flowerD';
+  const R = s => H32(u, v, s), grid = (u % 5 === 2 && v % 5 === 2), f = fbm(u / 60, v / 60, 21), flw = () => R(9) < .25 ? 'flowerA' : R(9) < .5 ? 'flowerB' : R(9) < .75 ? 'flowerC' : 'flowerD';
   switch (b) {
     case B.PLAINS: if (grid && R(1) < (f > .58 ? .5 : .06)) add('oak', 1); if (R(2) < .05) add('bush', 2); if (R(3) < .09) add(flw(), 3); if (R(4) < .006) add('rock', 4); break;
     case B.FOREST: if (grid && R(1) < .85) add(R(2) < .2 ? 'pine' : 'oak', 1); if (R(3) < .08) add('bush', 2); if (R(4) < .012) add('mush', 3); break;
     case B.AUTUMN: if (grid && R(1) < .8) add('autumn', 1); if (R(3) < .07) add('bushAu', 2); if (R(4) < .01) add('mush', 3); break;
     case B.CHERRY: if (grid && R(1) < .7) add('cherry', 1); if (R(3) < .14) add(R(9) < .5 ? 'flowerA' : 'flowerD', 3); if (R(4) < .04) add('bush', 4); break;
-    case B.JUNGLE: if (grid && R(1) < .55) add('jungle', 1); if (R(3) < .15) add('bush', 2); if (R(4) < .02) add('mush', 3); break;
+    case B.JUNGLE: if (grid && R(1) < .35) add('jungle', 1); if (R(3) < .15) add('bush', 2); if (R(4) < .02) add('mush', 3); break;
     case B.SAVANNA: if (grid && R(1) < .1) add('acacia', 1); if (R(2) < .04) add('bushDry', 2); if (R(3) < .012) add('rock', 3); break;
     case B.DESERT: if (grid && R(1) < .07) add('cactus', 1); if (R(2) < .015) add('cactus', 2); if (R(3) < .02) add('rock', 3); if (R(4) < .02) add('bushDry', 4); break;
     case B.TAIGA: if (grid && R(1) < .8) add('pine', 1); if (R(2) < .03) add('bush', 2); if (R(3) < .012) add('rock', 3); break;
@@ -200,11 +200,12 @@ function spawnTile(u, v, b, h, add) {
     case B.VOLCANIC: if (R(1) < .16) add('rockD', 1); if (grid && R(2) < .05) add('dead', 2); if (R(3) < .025) add('ember', 3); break;
   }
 }
+const TREES = new Set(['oak', 'autumn', 'cherry', 'pine', 'snowpine', 'jungle', 'palm', 'acacia', 'cactus', 'dead']);
 function makeObjects(x0, z0, size, shadows) {
   const L = {}, x1 = Math.min(NT, x0 + size), z1 = Math.min(NT, z0 + size);
   for (let v = z0; v < z1; v++) for (let u = x0; u < x1; u++) {
     const k = tile(u, v), b = BIO[k]; if (b <= 1 || b === B.LAVA) continue; const h = HGT[k] / 2;
-    spawnTile(u, v, b, h, (type, sd) => { (L[type] || (L[type] = [])).push([u + .5 + (type.startsWith('flower') || type === 'reed' || type === 'mush' || type === 'bush' || type.startsWith('rock') || type === 'mound' ? (H32(u, v, sd * 7 + 1) - .5) * .7 : 0),
+    spawnTile(u, v, b, h, (type, sd) => { if (!TREES.has(type) && H32(u, v, sd * 13 + 5) > .4) return; (L[type] || (L[type] = [])).push([u + .5 + (type.startsWith('flower') || type === 'reed' || type === 'mush' || type === 'bush' || type.startsWith('rock') || type === 'mound' ? (H32(u, v, sd * 7 + 1) - .5) * .7 : 0),
       v + .5 + (type.startsWith('flower') || type === 'reed' || type === 'mush' || type === 'bush' || type.startsWith('rock') || type === 'mound' ? (H32(u, v, sd * 7 + 2) - .5) * .7 : 0), h, H32(u, v, sd * 7 + 3), H32(u, v, sd * 7 + 4)]); });
   }
   const grp = new THREE.Group();
@@ -236,7 +237,7 @@ scene.add(sun, sun.target);
 const SUN_DIR = new THREE.Vector3(-0.9, 1.1, 0.55).normalize();
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 9000);
 const CAM_DIR = new THREE.Vector3(1, 1, 1).normalize();
-let viewH = 22, viewTarget = 22, shadowOn = true;
+let viewH = 16, viewTarget = 16, shadowOn = true;
 function onResize() { renderer.setSize(innerWidth, innerHeight); }
 addEventListener('resize', onResize); onResize();
 const water = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000), new THREE.MeshPhongMaterial({ color: 0x3fa6cf, transparent: true, opacity: .6, shininess: 70, specular: 0xffe7c0, depthWrite: false }));
@@ -254,7 +255,10 @@ new Promise((ok, no) => { const L = new GLTFLoader(); L.setMeshoptDecoder(Meshop
   const m = SkeletonUtils.clone(src); m.updateMatrixWorld(true);
   const b = new THREE.Box3().setFromObject(m, true), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), k = PH / sz.y;
   m.scale.setScalar(k); m.position.set(-c.x * k, -b.min.y * k, -c.z * k);
-  m.traverse(n => { if (n.isMesh) { n.castShadow = true; n.frustumCulled = false; } if (n.isBone) zb[n.name] = { b: n, q: n.quaternion.clone(), p: n.position.clone() }; });
+  const xr = new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: .5, depthFunc: THREE.GreaterDepth, depthWrite: false });
+  const sk = []; m.traverse(n => { if (n.isSkinnedMesh) sk.push(n); });
+  for (const n of sk) { const x = new THREE.SkinnedMesh(n.geometry, xr); x.bind(n.skeleton, n.bindMatrix); x.renderOrder = 10; x.frustumCulled = false; n.parent.add(x); }
+  m.traverse(n => { if (n.isMesh) { n.castShadow = n.material !== xr; n.frustumCulled = false; } if (n.isBone) zb[n.name] = { b: n, q: n.quaternion.clone(), p: n.position.clone() }; });
   zWrap.rotation.y = -Math.PI / 2; zWrap.add(m);
 }).catch(e => console.warn('zombi no cargó', e));
 const _qe = new THREE.Quaternion(), _eu = new THREE.Euler();
@@ -296,7 +300,7 @@ cv.addEventListener('pointermove', e => {
 const $ = id => document.getElementById(id);
 $('bz+').onclick = () => viewTarget = clampV(viewTarget / 1.5); $('bz-').onclick = () => viewTarget = clampV(viewTarget * 1.5);
 $('bfar').onclick = () => { follow = false; $('bfol').classList.remove('on'); viewTarget = 3000; camT.set(NT / 2, 0, NT / 2); };
-$('bfol').onclick = () => { follow = true; camT.copy(player.position); if (viewTarget > 120) viewTarget = 22; $('bfol').classList.add('on'); };
+$('bfol').onclick = () => { follow = true; camT.copy(player.position); if (viewTarget > 120) viewTarget = 16; $('bfol').classList.add('on'); };
 $('brun').onclick = () => { running = !running; $('brun').classList.toggle('on', running); };
 const bio = $('bio'); bio.innerHTML = Object.keys(BNAME).map(i => `<button data-i="${i}">${BNAME[i]}</button>`).join('');
 $('bcity').onclick = () => bio.classList.toggle('o');
@@ -376,7 +380,7 @@ function frame() {
   for (let cz = 0; cz * FS < NT; cz++) for (let cx = 0; cx * FS < NT; cx++) { addChunk(16, cx, cz); n++; $('load').textContent = 'Generando el mapa… ' + Math.round(n / tot * 100) + '%'; await new Promise(r => setTimeout(r)); }
   // punto de inicio: una llanura cerca del centro
   let sp = null; for (let r = 0; r < 700 && !sp; r += 4) for (let a = 0; a < 16 && !sp; a++) { const u = Math.floor(NT / 2 + Math.cos(a * .39) * r), v = Math.floor(NT / 2 + Math.sin(a * .39) * r); if (bioAt(u, v) === B.PLAINS && bioAt(u + 3, v) === B.PLAINS && bioAt(u, v + 3) === B.PLAINS) sp = [u, v]; }
-  if (!sp) sp = findBiome(B.FOREST) || [NT / 2, NT / 2]; teleport(sp[0], sp[1]); viewH = viewTarget = 22; camT.copy(player.position);
+  if (!sp) sp = findBiome(B.FOREST) || [NT / 2, NT / 2]; teleport(sp[0], sp[1]); viewH = viewTarget = 16; camT.copy(player.position);
   for (let i = 0; i < 8; i++) updateChunks(9);
   $('load').remove(); frame();
 })();
