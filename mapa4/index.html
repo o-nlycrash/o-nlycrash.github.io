@@ -223,7 +223,7 @@ function makeObjects(x0, z0, size, shadows) {
 /* ================================================================== *
  *  4. ESCENA, LUCES, CAMARA ISOMETRICA
  * ================================================================== */
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -255,8 +255,9 @@ new Promise((ok, no) => { const L = new GLTFLoader(); L.setMeshoptDecoder(Meshop
   const m = SkeletonUtils.clone(src); m.updateMatrixWorld(true);
   const b = new THREE.Box3().setFromObject(m, true), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), k = PH / sz.y;
   m.scale.setScalar(k); m.position.set(-c.x * k, -b.min.y * k, -c.z * k);
-  const xr = new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: .5, depthFunc: THREE.GreaterDepth, depthWrite: false });
+  const xr = new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: .5, depthFunc: THREE.GreaterDepth, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp });
   const sk = []; m.traverse(n => { if (n.isSkinnedMesh) sk.push(n); });
+  for (const n of sk) { n.material = n.material.clone(); Object.assign(n.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }); }
   for (const n of sk) { const x = new THREE.SkinnedMesh(n.geometry, xr); x.bind(n.skeleton, n.bindMatrix); x.renderOrder = 10; x.frustumCulled = false; n.parent.add(x); }
   m.traverse(n => { if (n.isMesh) { n.castShadow = n.material !== xr; n.frustumCulled = false; } if (n.isBone) zb[n.name] = { b: n, q: n.quaternion.clone(), p: n.position.clone() }; });
   zWrap.rotation.y = -Math.PI / 2; zWrap.add(m);
