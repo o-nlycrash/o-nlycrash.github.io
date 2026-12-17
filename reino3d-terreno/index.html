@@ -22,6 +22,7 @@ canvas{display:block}
 <div id="st"></div><div id="vig"></div>
 <div id="msg">Cargando…</div>
 <script type="module">
+addEventListener('error',e=>{const m=document.getElementById('msg');if(m)m.textContent='Error: '+(e.message||'carga')});addEventListener('unhandledrejection',e=>{const m=document.getElementById('msg');if(m)m.textContent='Error: '+(e.reason&&e.reason.message||e.reason)});
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -47,8 +48,9 @@ const sunOff=new THREE.Vector3(60,110,40);const sun=new THREE.DirectionalLight(0
 const sc=sun.shadow.camera;sc.left=-46;sc.right=46;sc.top=46;sc.bottom=-46;sc.near=1;sc.far=500;sun.shadow.bias=-.0006;sun.shadow.normalBias=.15;
 scene.add(sun,sun.target);
 // datos
-const load=(u,t)=>fetch(u).then(r=>r.arrayBuffer()).then(b=>t==='f'?new Float32Array(b):new Uint8Array(b));
-const [hm,spA,spB,OBJ]=await Promise.all([load('hm.bin','f'),load('spA.bin','u'),load('spB.bin','u'),fetch('objs.json').then(r=>r.json())]);
+const VER='?v=20261216b';
+const load=(u,t)=>fetch(u+VER,{cache:'no-cache'}).then(r=>r.arrayBuffer()).then(b=>t==='f'?new Float32Array(b):new Uint8Array(b));
+const [hm,spA,spB,OBJ]=await Promise.all([load('hm.bin','f'),load('spA.bin','u'),load('spB.bin','u'),fetch('objs.json'+VER,{cache:'no-cache'}).then(r=>r.json())]);
 const SEA=OBJ.sea,N1=SEG+1;
 function hAt(x,z){const fx=Math.min(Math.max(x/T*SEG,0),SEG-.001),fz=Math.min(Math.max(z/T*SEG,0),SEG-.001),ix=fx|0,iz=fz|0,a=fx-ix,b=fz-iz;
  const h=hm[iz*N1+ix]*(1-a)*(1-b)+hm[iz*N1+ix+1]*a*(1-b)+hm[(iz+1)*N1+ix]*(1-a)*b+hm[(iz+1)*N1+ix+1]*a*b;return (h-SEA)*HS}
@@ -255,7 +257,7 @@ function pyramidGeo(){const key='PYR';if(GEOT[key])return key;const b=B3(),n=6,b
  for(let i=0;i<3;i++){const sz=base*(1-i/n*.86);b.rbox('sandDark',0,i*hs+hs/2-.35,sz/2+.55,3.6,hs+.1,1.2,.2,0,1.2)}
  b.box('dark',0,1.7,base/2+.03,2.8,3.2,.08).rbox('sandDark',0,3.5,base/2+.15,3.8,.6,.4,.2);
  return (GEOT[key]=b.done(),key)}
-const [dxc,dzc]=OBJ.desert,dyc=hAt(dxc,dzc);
+const [dxc,dzc]=OBJ.desert||[47.75,136.5],dyc=hAt(dxc,dzc);
 const D=[[pyramidGeo(),0,-12.5,0],[obeliskGeo(),-5.5,-4.6,0],[obeliskGeo(),5.5,-4.6,0],[domeGeo(),13.5,-8,-Q],
  [fountainGeo(),0,2.5,0],[sandHouseGeo(6,5,2),-11.5,2,Q],[sandHouseGeo(6,5,1),11.8,2.5,-Q],
  [sandHouseGeo(6,5,1),-6,9.5,Math.PI],[sandHouseGeo(7,5,2),2.5,10.5,Math.PI],[sandHouseGeo(5,5,1),10,9.5,Math.PI],
