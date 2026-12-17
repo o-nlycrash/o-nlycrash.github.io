@@ -83,27 +83,47 @@ D.SPELLS={
   {id:'golpe_brutal',n:'Golpe brutal',lv:8,mp:25,cd:5,k:'strike',mul:1.8,vs:'Un golpe cuerpo a cuerpo con 180% de daño.'},
   {id:'grito_guerra',n:'Grito de guerra',lv:14,mp:40,cd:20,k:'buff',buff:{atk:.3},dur:10,vs:'+30% de daño durante 10 s.'},
   {id:'piel_roca',n:'Piel de roca',lv:20,mp:50,cd:25,k:'buff',buff:{arm:8},dur:12,vs:'+8 de armadura durante 12 s.'},
-  {id:'torbellino',n:'Torbellino',lv:28,mp:80,cd:8,k:'aoe',r:2.2,mul:1.1,melee:1,vs:'Golpea a todos a tu alrededor.'}],
+  {id:'torbellino',n:'Torbellino',lv:28,mp:80,cd:8,k:'aoe',r:2.2,mul:1.1,melee:1,vs:'Golpea a todos a tu alrededor.'},
+  {id:'tajo_grave',n:'Tajo grave',lv:34,mp:60,cd:6,k:'strike',mul:2.4,vs:'Un tajo con 240% de daño.'},
+  {id:'muro_acero',n:'Muro de acero',lv:38,mp:90,cd:30,k:'buff',buff:{arm:14},dur:12,vs:'+14 de armadura durante 12 s.'},
+  {id:'furia',n:'Furia',lv:42,mp:100,cd:28,k:'buff',buff:{atk:.5},dur:10,vs:'+50% de daño durante 10 s.'},
+  {id:'terremoto',n:'Terremoto',lv:46,mp:140,cd:10,k:'aoe',r:3,mul:1.7,melee:1,vs:'Sacude el suelo y golpea fuerte a todos cerca.'}],
  paladin:[
   {id:'disparo_certero',n:'Disparo certero',lv:8,mp:25,cd:5,k:'strike',mul:1.7,ranged:1,vs:'Un disparo con 170% de daño.'},
   {id:'cura_menor',n:'Cura menor',lv:10,mp:30,cd:2,k:'heal',a:30,b:2.2,vs:'Recupera vida.'},
   {id:'lluvia_flechas',n:'Lluvia de flechas',lv:20,mp:70,cd:8,k:'aoe',r:3,mul:1,ranged:1,vs:'Flechas sobre un grupo.'},
-  {id:'rayo_luz',n:'Rayo de luz',lv:26,mp:60,cd:4,k:'dmg',lo:.8,hi:1.9,a:20,vs:'Daño sagrado a distancia.'}],
+  {id:'rayo_luz',n:'Rayo de luz',lv:26,mp:60,cd:4,k:'dmg',lo:.8,hi:1.9,a:20,vs:'Daño sagrado a distancia.'},
+  {id:'tiro_doble',n:'Tiro doble',lv:32,mp:60,cd:6,k:'strike',mul:2.2,ranged:1,vs:'Dos flechas juntas, 220% de daño.'},
+  {id:'curacion_santa',n:'Curación santa',lv:34,mp:80,cd:3,k:'heal',a:120,b:4.5,vs:'Recupera mucha vida.'},
+  {id:'granizo_flechas',n:'Granizo de flechas',lv:40,mp:120,cd:8,k:'aoe',r:3.4,mul:1.6,ranged:1,vs:'Una lluvia densa de flechas.'},
+  {id:'juicio',n:'Juicio',lv:46,mp:130,cd:5,k:'dmg',lo:1.5,hi:2.8,a:40,vs:'Daño sagrado muy fuerte a distancia.'}],
  hechicero:[
   {id:'dardo_arcano',n:'Dardo arcano',lv:1,mp:10,cd:2,k:'dmg',lo:.9,hi:1.5,a:3,vs:'Un dardo de energía.'},
   {id:'llamarada',n:'Llamarada',lv:8,mp:35,cd:3,k:'dmg',lo:1.3,hi:2.4,a:10,vs:'Fuego a distancia.'},
   {id:'onda_choque',n:'Onda de choque',lv:15,mp:70,cd:6,k:'aoe',r:3.2,mul:1.4,self:1,vs:'Explosión a tu alrededor.'},
-  {id:'tormenta_fuego',n:'Tormenta de fuego',lv:26,mp:130,cd:8,k:'aoe',r:4,mul:2.2,self:1,vs:'Un mar de fuego.'}],
+  {id:'tormenta_fuego',n:'Tormenta de fuego',lv:26,mp:130,cd:8,k:'aoe',r:4,mul:2.2,self:1,vs:'Un mar de fuego.'},
+  {id:'rayo_hielo',n:'Rayo de hielo',lv:32,mp:80,cd:4,k:'dmg',lo:1.9,hi:3.2,a:20,vs:'Un rayo helado a distancia.'},
+  {id:'meteoro',n:'Meteoro',lv:36,mp:180,cd:10,k:'aoe',r:4.4,mul:2.8,self:1,vs:'Una lluvia de rocas ardientes.'},
+  {id:'escudo_mana',n:'Escudo mágico',lv:40,mp:100,cd:30,k:'buff',buff:{arm:10},dur:12,vs:'+10 de armadura durante 12 s.'},
+  {id:'cataclismo',n:'Cataclismo arcano',lv:46,mp:260,cd:12,k:'aoe',r:5,mul:3.4,self:1,vs:'Una explosión enorme a tu alrededor.'}],
  druida:[
   {id:'espina_helada',n:'Espina helada',lv:1,mp:10,cd:2,k:'dmg',lo:.9,hi:1.5,a:3,vs:'Una espina de hielo.'},
   {id:'sanar',n:'Sanar',lv:4,mp:25,cd:2,k:'heal',a:40,b:3,vs:'Recupera vida.'},
   {id:'tormenta_escarcha',n:'Tormenta de escarcha',lv:15,mp:70,cd:6,k:'aoe',r:3.2,mul:1.4,self:1,vs:'Hielo a tu alrededor.'},
-  {id:'sanar_mucho',n:'Sanación profunda',lv:22,mp:70,cd:3,k:'heal',a:140,b:5,vs:'Recupera mucha vida.'}],
+  {id:'sanar_mucho',n:'Sanación profunda',lv:22,mp:70,cd:3,k:'heal',a:140,b:5,vs:'Recupera mucha vida.'},
+  {id:'enredadera',n:'Enredadera',lv:30,mp:60,cd:4,k:'dmg',lo:1.6,hi:2.8,a:16,vs:'Raíces que golpean a distancia.'},
+  {id:'lluvia_curativa',n:'Lluvia curativa',lv:34,mp:90,cd:4,k:'heal',a:170,b:5.5,vs:'Recupera mucha vida.'},
+  {id:'ventisca',n:'Ventisca',lv:40,mp:150,cd:8,k:'aoe',r:4.4,mul:2.6,self:1,vs:'Una tormenta de hielo a tu alrededor.'},
+  {id:'regeneracion_total',n:'Regeneración total',lv:46,mp:160,cd:5,k:'heal',a:260,b:7,vs:'Recupera una enorme cantidad de vida.'}],
  monje:[
   {id:'punio_ardiente',n:'Puño ardiente',lv:8,mp:25,cd:5,k:'strike',mul:1.7,vs:'Golpe con fuego, 170% de daño.'},
   {id:'sanar_monje',n:'Respiro',lv:6,mp:25,cd:3,k:'heal',a:30,b:2.4,vs:'Recupera vida.'},
   {id:'rafaga',n:'Ráfaga',lv:16,mp:50,cd:7,k:'aoe',r:2.2,mul:1.2,melee:1,vs:'Golpea a todos cerca de ti.'},
-  {id:'piel_hierro',n:'Piel de hierro',lv:24,mp:60,cd:25,k:'buff',buff:{arm:7},dur:12,vs:'+7 de armadura durante 12 s.'}]
+  {id:'piel_hierro',n:'Piel de hierro',lv:24,mp:60,cd:25,k:'buff',buff:{arm:7},dur:12,vs:'+7 de armadura durante 12 s.'},
+  {id:'palma_trueno',n:'Palma de trueno',lv:30,mp:55,cd:6,k:'strike',mul:2.2,vs:'Golpe con 220% de daño.'},
+  {id:'meditar',n:'Meditar',lv:34,mp:70,cd:4,k:'heal',a:100,b:4,vs:'Recupera vida.'},
+  {id:'torbellino_monje',n:'Danza del viento',lv:40,mp:100,cd:8,k:'aoe',r:2.8,mul:1.8,melee:1,vs:'Golpea fuerte a todos cerca de ti.'},
+  {id:'cuerpo_piedra',n:'Cuerpo de piedra',lv:46,mp:110,cd:30,k:'buff',buff:{arm:14},dur:14,vs:'+14 de armadura durante 14 s.'}]
 };
 /* ---------- monstruos ---------- */
 // base = modelo (orco|esqueleto|lobo), sc = escala extra, tint = color multiplicado, tier = zona de peligro (0..3)

@@ -194,21 +194,30 @@ function startRaid(force){if(raid)return;const P=C.PL;let best=null,bd=1e9;for(c
 R.startRaid=startRaid;
 /* ================= UI ================= */
 const CSS=`
-#hud{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);width:min(520px,96vw);z-index:3;display:flex;gap:6px;align-items:center;pointer-events:none}
-#hud .lv{font:800 13px system-ui;color:#ffe27a;text-shadow:0 1px 2px #000;min-width:40px;text-align:center}
+#hud{position:fixed;left:8px;top:8px;width:min(172px,44vw);z-index:3;display:flex;gap:6px;align-items:center;pointer-events:none;background:#000b;border:1px solid #fff3;border-radius:12px;padding:5px 8px 6px}
+#hud .lv{font:800 12px system-ui;color:#ffe27a;text-shadow:0 1px 2px #000;min-width:30px;text-align:center;line-height:1.05}
 #hud .bars{flex:1;display:flex;flex-direction:column;gap:3px}
 .bar{position:relative;height:14px;background:#000b;border:1px solid #fff4;border-radius:7px;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;width:50%;transition:width .12s}
 .bar span{position:absolute;inset:0;text-align:center;font:700 10px/13px system-ui;color:#fff;text-shadow:0 1px 2px #000}
+#hud .bar{height:12px;border-radius:6px}#hud .bar span{font-size:9px;line-height:11px}#hud .bar.mp{height:10px}#hud .bar.mp span{font-size:8px;line-height:9px}
 .hp i{background:linear-gradient(#e0534a,#9c2a24)}.mp i{background:linear-gradient(#4e8df0,#274b9c)}.xp{height:6px}.xp i{background:linear-gradient(#ffd45a,#b8861c)}
-#hot{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);display:flex;gap:5px;z-index:3}
-#hot button{position:relative;width:46px;height:46px;border-radius:10px;border:1px solid #fff6;background:#000b;color:#fff;font:700 9px/1.05 system-ui;padding:11px 1px 1px;overflow:hidden;word-break:break-word}
-#hot button small{position:absolute;left:3px;top:1px;font-size:9px;opacity:.7}
-#hot button b{position:absolute;left:0;right:0;bottom:0;background:#0009;height:0;transition:height .1s}
-#hot button.lock{opacity:.35}
-#hot button .cdv{position:absolute;left:0;right:0;bottom:0;background:#000a;height:0}
+#hot{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;z-index:3;align-items:center}
+#hot button{position:relative;width:48px;height:48px;border-radius:12px;border:2px solid #e8cf8a99;background:radial-gradient(circle at 50% 35%,#3b3226ee,#14100cee);color:#fff;font:700 9px/1 system-ui;padding:0;overflow:hidden;box-shadow:0 2px 6px #000a;touch-action:none}
+#hot button small{position:absolute;left:4px;top:2px;font-size:9px;opacity:.75;font-weight:800}
+#hot button .ic{position:absolute;left:0;right:0;top:7px;font-style:normal;font-size:20px;line-height:22px;text-align:center}
+#hot button em{position:absolute;left:0;right:0;bottom:3px;font-style:normal;font-size:8.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip;color:#f3e6c2;text-shadow:0 1px 2px #000}
+#hot button.lock{opacity:.4}#hot button.empty{border:2px dashed #fff4;background:#0006;box-shadow:none}#hot button.empty .ic{opacity:.35;font-size:18px}
+#hot button .cdv{position:absolute;left:0;right:0;bottom:0;background:#000b;height:0}
+#hot .pt{border-radius:50%;width:42px;height:42px;border-color:#fff7}#hot .pt .ic{top:4px;font-size:17px}#hot .pt em{bottom:2px;font-size:10px;font-weight:800;color:#fff}
+#hot .pt.hp{background:radial-gradient(circle at 50% 35%,#a8322cee,#3a0c0aee)}#hot .pt.mp{background:radial-gradient(circle at 50% 35%,#3a6ad8ee,#0e1c50ee)}#hot .pt.rn{background:radial-gradient(circle at 50% 35%,#7a46c8ee,#241044ee)}
+#hot .sw{width:38px;height:38px;border-radius:50%;border-color:#9fd0ff99;background:radial-gradient(circle at 50% 35%,#2c4a78ee,#0e1828ee)}#hot .sw .ic{top:3px;font-size:16px}#hot .sw em{bottom:1px;font-size:9px;font-weight:800;color:#cfe6ff}
+#hot.t{position:fixed;left:0;top:0;right:0;bottom:0;transform:none;display:block;pointer-events:none}
+#hot.t button{position:absolute;pointer-events:auto}
+#hot.t .sk{width:var(--sk,42px);height:var(--sk,42px);border-radius:50%}#hot.t .sk .ic{top:calc(var(--sk,42px)*.14);font-size:calc(var(--sk,42px)*.42)}#hot.t .sk em{bottom:calc(var(--sk,42px)*.09);font-size:7.5px;letter-spacing:-.2px}#hot.t .sk small{left:50%;top:-1px;transform:translateX(-50%);font-size:8px}
+#hot.t .pt{width:var(--pt,38px);height:var(--pt,38px)}
 #menu{position:fixed;right:8px;top:186px;display:flex;flex-direction:column;gap:5px;z-index:3}
-#menu button{width:44px;height:36px;border-radius:9px;border:1px solid #fff5;background:#000b;color:#fff;font:700 11px system-ui}
+#menu button{width:46px;height:40px;border-radius:10px;border:1px solid #fff5;background:#000b;color:#fff;font:700 9px/1.05 system-ui;padding:2px 0 0}#menu button i{display:block;font-style:normal;font-size:16px;line-height:18px}
 #toast{position:fixed;left:50%;top:120px;transform:translateX(-50%);z-index:5;pointer-events:none;text-align:center;font:700 13px system-ui;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;max-width:90vw}
 #talk{position:fixed;left:50%;transform:translateX(-50%);bottom:108px;z-index:4;display:none;padding:10px 14px;border-radius:12px;border:1px solid #ffe27a;background:#000c;color:#ffe27a;font:700 14px system-ui}
 @media (pointer:coarse){#talk{bottom:250px}}
@@ -221,7 +230,7 @@ const CSS=`
 #pbody{padding:10px 12px;overflow:auto;max-height:calc(80vh - 50px);-webkit-overflow-scrolling:touch;touch-action:pan-y}
 #pbody button{font:700 12px system-ui;padding:6px 10px;border-radius:8px;border:1px solid #8a6b3a;background:#3a2d1c;color:#ffe9b8;margin:2px}
 #pbody button:disabled{opacity:.4}
-#pbody .tabs{display:flex;gap:4px;margin:6px 0}#pbody .tabs .on{background:#8a6b3a;color:#fff}
+#pbody .tabs{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}#pbody .tabs button{padding:5px 8px;font-size:11px}#pbody .tabs .on{background:#8a6b3a;color:#fff}
 #pbody .gold{font-size:12px;color:#ffd75a;margin:4px 0}
 #pbody .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid #fff1}
 #pbody .row small,#pbody small{color:#b9a98a}#pbody .x{color:#f88}
@@ -237,15 +246,18 @@ const CSS=`
 .mon{position:absolute;transform:translate(-50%,-100%);text-align:center;font:700 11px system-ui;color:#fff;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;white-space:nowrap;pointer-events:none}
 .mon .mb{width:46px;height:5px;background:#000a;border:1px solid #000;margin:1px auto 0;border-radius:3px;overflow:hidden}.mon .mb i{display:block;height:100%;background:#4cd04c}
 @media (pointer:fine){#hint{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:96px!important;transition:opacity 1s}#dbg{bottom:44px!important}}
-@media (pointer:coarse){#stick{bottom:62px!important}#atk{bottom:72px!important}#hot{bottom:192px!important}}
-@media (pointer:coarse) and (max-height:520px){#hot{bottom:48px!important}#hot button{width:40px;height:40px;padding-top:9px}#talk{bottom:100px!important;left:50%!important;right:auto!important}#menu{bottom:auto!important;top:8px;right:186px;width:140px;flex-direction:row;flex-wrap:wrap}#menu button{width:32px;height:28px;font-size:9px}#stick{bottom:30px!important}#atk{bottom:34px!important}}
+@media (pointer:coarse){#stick{bottom:62px!important}#atk{bottom:72px!important;width:88px!important;height:88px!important;right:26px!important;font-size:14px!important;border-radius:50%!important;background:radial-gradient(circle at 50% 35%,#e0504a,#8a1c1a)!important;border:3px solid #ffd9a0aa!important;box-shadow:0 3px 10px #000a}}
+#stm{top:60px!important}#sbar{top:88px!important}
+@media (max-width:760px),(max-height:520px){#chb{top:118px!important}}
+@media (pointer:coarse) and (max-height:520px){#talk{bottom:100px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:44vw}#menu{bottom:auto!important;top:8px;right:186px;width:152px;flex-direction:row;flex-wrap:wrap;justify-content:flex-end}#menu button{width:34px;height:32px;font-size:0;padding:0}#menu button i{font-size:17px;line-height:30px}#stick{bottom:30px!important}#atk{bottom:30px!important;width:80px!important;height:80px!important}}
+body.noft .ft{display:none!important}body.nonames .mon{font-size:0!important}body.nonames .nm{display:none!important}
 `;
 let panelTab='inv',selSlot=null;
 function closeP(){$('pnl').style.display='none';dlg=null;R.X.close()}
 function openPanel(){$('pnl').style.display='block'}
 function slotHtml(x,attr){if(!x)return'<div class="slot" '+attr+'></div>';const d=I[x.id],r=x.r?D.RARITY[x.r]:null;return'<div class="slot'+(attr.includes('data-i="'+selSlot+'"')&&selSlot!==null?' sel':'')+'" '+attr+' style="'+(r?'border-color:'+r.c:'')+'">'+d.n+(x.q>1?'<em>'+x.q+'</em>':'')+'</div>'}
 const EQN={arma:'Arma',escudo:'Escudo',casco:'Casco',peto:'Peto',piernas:'Piernas',botas:'Botas',anillo:'Anillo',amuleto:'Amuleto',mochila:'Mochila'};
-function renderPanel(){let h='';const tabs=[['inv','Mochila'],['ch','Personaje'],['q','Misiones'],['magia','Magia'],['grupo','Grupo'],['help','Ayuda']];
+function renderPanel(){let h='';const tabs=[['inv','Mochila'],['ch','Personaje'],['q','Misiones'],['magia','Magia'],['grupo','Grupo'],['help','Ayuda'],['aj','Ajustes']];
  $('ptitle').innerHTML='';h+='<div class="tabs">'+tabs.map(t=>'<button data-pt="'+t[0]+'" class="'+(panelTab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
  if(panelTab==='inv'){fitInv();h+='<div class="gold">Oro: <b>'+S.gold+'</b> · Peso '+Math.round(weight())+'/'+cap()+' · Armadura '+Math.round(armor()*10)/10+'</div><div class="eqrow">';
   for(const sl of Object.keys(EQN))h+='<div class="slot" data-e="'+sl+'">'+(S.eq[sl]?I[S.eq[sl].id].n+(S.eq[sl].r?' ('+D.RARITY[S.eq[sl].r].n+')':''):'<span style="opacity:.4">'+EQN[sl]+'</span>')+'</div>';
@@ -261,7 +273,7 @@ function renderPanel(){let h='';const tabs=[['inv','Mochila'],['ch','Personaje']
   h+='<div style="margin-top:8px"><small>Monstruos derrotados: '+S.kills+' · Muertes: '+S.deaths+'</small></div>'}
  else if(panelTab==='q'){let any=false;for(const q of D.QUESTS){const st=S.q[q.id];if(!st)continue;any=true;h+='<div class="q"><b>'+q.n+'</b> '+(st.st==='done'?'<small>(completada)</small>':'')+'<br>'+(st.st==='done'?q.done:q.txt+(q.kind==='kill'?'<br>Progreso: '+(st.p||0)+'/'+q.cnt:q.kind==='item'?'<br>Tienes '+count(q.i)+'/'+q.cnt:''))+'<br><small>Dada por: '+(C.npcName(q.npc))+(q.kind==='talk'?' · entregar a: '+C.npcName(q.to):'')+'</small></div>'}
   if(!any)h+='<p>No tienes misiones. Habla con los habitantes de las ciudades (acércate y pulsa E o el botón Hablar).</p>'}
- else if(panelTab==='magia'||panelTab==='grupo')h+=R.X.tab(panelTab);
+ else if(panelTab==='magia'||panelTab==='grupo'||panelTab==='aj')h+=R.X.tab(panelTab);
  else h+=helpHtml()+(R.X.help?R.X.help():'');
  $('pbody').innerHTML=h;openPanel()}
 function helpHtml(){return'<h3>Guía rápida</h3><p><b>Moverte:</b> WASD o flechas (en el celular, el joystick). <b>Atacar:</b> Espacio o el botón Atacar: golpea al monstruo más cercano al alcance de tu arma.</p>'+
@@ -271,7 +283,7 @@ function helpHtml(){return'<h3>Guía rápida</h3><p><b>Moverte:</b> WASD o flech
  '<p><b>Equipo:</b> abre la Mochila (tecla I), toca un objeto y elige Equipar. Algunos son raros y más fuertes. Cada objeto pide nivel y vocación.</p>'+
  '<p><b>Misiones:</b> habla con los habitantes (E). <b>Invasiones:</b> de vez en cuando una horda ataca una ciudad: defiéndela para ganar recompensa.</p>'+
  '<p><b>Si mueres:</b> pierdes el 10% de tu experiencia y vuelves a la capital. Las ciudades son zonas seguras.</p>'+
- '<p><small>Atajos: I mochila · C personaje · L misiones · E hablar · Esc cerrar.</small></p>'}
+ '<p><b>Habilidades:</b> alrededor del botón de ataque (o abajo en PC) están tus 4 habilidades, el botón 🔁 cambia de barra (tecla Q) y las pociones. Ordénalas en ⚙ Ajustes. Teclas 1–4, H, J, R.</p><p><small>Atajos: I mochila · C personaje · L misiones · M mapa · Q cambiar barra · E hablar · Esc cerrar.</small></p>'}
 function panelClick(e){const b=e.target.closest('button,.slot');if(!b)return;const dd=b.dataset;
  if(dd.x!==undefined){R.X.click(dd.x);return}
  if(dlg){dlgClick(e);return}
@@ -281,22 +293,52 @@ function panelClick(e){const b=e.target.closest('button,.slot');if(!b)return;con
  if(dd.use&&selSlot!==null){useItem(selSlot);selSlot=null;renderPanel();return}
  if(dd.drop&&selSlot!==null){dropItem(selSlot);selSlot=null;renderPanel()}}
 function buildUI(){const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);const d=document.createElement('div');
- d.innerHTML='<div id="hud"><div class="lv" id="hlv">Nv 1</div><div class="bars"><div class="bar hp"><i id="hpi"></i><span id="hpt"></span></div><div class="bar mp"><i id="mpi"></i><span id="mpt"></span></div><div class="bar xp"><i id="xpi"></i></div></div></div>'+
- '<div id="hot"></div><div id="menu"><button data-m="inv">Mochila</button><button data-m="ch">Perso</button><button data-m="q">Misión</button><button data-m="magia">Magia</button><button data-m="grupo">Grupo</button><button data-m="help">Ayuda</button></div><div id="toast"></div><button id="talk">Hablar (E)</button>'+
+ d.innerHTML='<div id="hud"><div class="lv" id="hlv">Nv 1</div><div class="bars"><div class="bar hp"><i id="hpi"></i><span id="hpt"></span></div><div class="bar mp"><i id="mpi"></i><span id="mpt"></span></div><div class="bar xp" style="height:4px;border-radius:2px"><i id="xpi"></i></div></div></div>'+
+ '<div id="hot"></div><div id="menu"><button data-m="inv" title="Mochila"><i>🎒</i>Mochila</button><button data-m="ch" title="Personaje"><i>👤</i>Perso</button><button data-m="q" title="Misiones"><i>📜</i>Misión</button><button data-m="magia" title="Magia"><i>✨</i>Magia</button><button data-m="grupo" title="Grupo"><i>👥</i>Grupo</button><button data-m="help" title="Ayuda"><i>❓</i>Ayuda</button><button data-m="aj" title="Ajustes"><i>⚙️</i>Ajustes</button></div><div id="toast"></div><button id="talk">Hablar (E)</button>'+
  '<div id="pnl"><div id="phd"><span id="ptitle"></span><button id="pclose">✕</button></div><div id="pbody"></div></div>'+
  '<div id="death"><div>Has muerto</div><div id="deathTxt" style="font:600 15px system-ui;margin-top:8px"></div><button id="respawn">Volver a la capital</button></div>';
  while(d.firstChild)document.body.appendChild(d.firstChild);
  $('phd').firstChild.textContent='Mochila y personaje';
  $('pbody').addEventListener('click',panelClick);$('pclose').onclick=closeP;$('respawn').onclick=R.respawn;$('talk').onclick=R.interact;
  $('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if($('pnl').style.display==='block'&&panelTab===b.dataset.m&&!dlg){closeP();return}dlg=null;panelTab=b.dataset.m;selSlot=null;renderPanel()});
- // barra rapida: hechizos + pociones
- const hot=$('hot');hot.innerHTML='';D.SPELLS[VOC].forEach((sp,i)=>{const b=document.createElement('button');b.dataset.s=i;b.innerHTML='<small>'+(i+1)+'</small>'+sp.n+'<span class="cdv"></span>';hot.appendChild(b)});
- for(const[k,l,key]of[['hp','Vida','H'],['mp','Maná','J'],['rn','Runa','R']]){const b=document.createElement('button');b.dataset.p=k;b.innerHTML='<small>'+key+'</small>'+l+'<br><span class="pc"></span>';hot.appendChild(b)}
- hot.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();if(b.dataset.s!==undefined)R.cast(+b.dataset.s);else if(b.dataset.p==='rn')R.X.rune();else usePot(b.dataset.p)})}
+ buildHot();addEventListener('resize',()=>setTimeout(layoutHot,60));addEventListener('orientationchange',()=>setTimeout(layoutHot,300));setTimeout(layoutHot,400);setTimeout(layoutHot,1500)}
+/* ---------- barras de habilidades ---------- */
+const ICO_S=[[/golpe|punio|palma|tajo/,'⚔️'],[/grito|furia/,'📣'],[/piel|muro|cuerpo_piedra|escudo/,'🛡️'],[/torbellino|rafaga/,'🌀'],[/terremoto/,'💥'],[/disparo|flecha|tiro|granizo/,'🏹'],[/cura|sanar|curativa|regener|meditar/,'💚'],[/rayo_luz|juicio/,'☀️'],[/dardo|arcan|cataclismo/,'🔮'],[/llamarada|fuego|meteoro/,'🔥'],[/espina|escarcha|hielo|ventisca/,'❄️'],[/enredadera/,'🌿'],[/onda/,'💫']];
+function spIcon(sp){for(const[re,ic]of ICO_S)if(re.test(sp.id))return ic;return sp.k==='heal'?'💚':sp.k==='buff'?'🛡️':sp.k==='aoe'?'🌀':'✨'}
+function ensureBars(){const n=D.SPELLS[VOC].length;let b=S.set.bars;
+ if(!b||!b.slots){b=S.set.bars={cur:0,n,slots:[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]]};for(let i=0;i<12&&i<n;i++)b.slots[Math.floor(i/4)][i%4]=i}
+ else if((b.n||0)<n){const used=new Set(b.slots.flat());for(let i=b.n||0;i<n;i++){if(used.has(i))continue;outer:for(const r of b.slots)for(let k=0;k<4;k++)if(r[k]<0){r[k]=i;break outer}}b.n=n}
+ b.cur=Math.min(Math.max(b.cur||0,0),2);return b}
+const barUsed=b=>b.slots[b.cur].some(x=>x>=0);
+R.bars=()=>ensureBars();R.rebuildHot=()=>{buildHot()};R.spIcon=spIcon;
+R.setSlot=(bar,k,idx)=>{const b=ensureBars();b.slots[bar][k]=idx;save();buildHot()};
+R.castSlot=k=>{const b=ensureBars(),i=b.slots[b.cur][k];if(i>=0)R.cast(i);else{toast('Casilla vacía: elige una habilidad en Ajustes','#ccc')}};
+R.swapBar=()=>{const b=ensureBars();let nx=b.cur;for(let t=1;t<=3;t++){const c=(b.cur+t)%3;if(b.slots[c].some(x=>x>=0)){nx=c;break}}if(nx===b.cur){toast('No tienes otra barra con habilidades. Configúralas en Ajustes','#ccc');return}b.cur=nx;save();buildHot();toast('Barra '+(nx+1),'#9fd0ff')};
+function buildHot(){let hot=$('hot');if(hot)hot.remove();hot=document.createElement('div');hot.id='hot';document.body.appendChild(hot);
+ const b=ensureBars(),sp=D.SPELLS[VOC];
+ for(let k=0;k<4;k++){const i=b.slots[b.cur][k],e=document.createElement('button');e.className='sk';e.dataset.k=k;
+  if(i<0||!sp[i]){e.classList.add('empty');e.innerHTML='<small>'+(k+1)+'</small><i class="ic">＋</i>'}
+  else{const q=sp[i];e.dataset.s=i;e.title=q.n+' · '+q.mp+' maná';e.innerHTML='<small>'+(k+1)+'</small><i class="ic">'+spIcon(q)+'</i><em>'+q.n.split(' ').filter(w=>!/^(de|del|la|el)$/i.test(w))[0].slice(0,9)+'</em><span class="cdv"></span>'}
+  hot.appendChild(e)}
+ const sw=document.createElement('button');sw.className='sw';sw.dataset.sw=1;sw.title='Cambiar barra de habilidades (Q)';sw.innerHTML='<i class="ic">🔁</i><em>Barra '+(b.cur+1)+'</em>';hot.appendChild(sw);
+ for(const[k,ic,l,key]of[['hp','🧪','Vida','H'],['mp','🧪','Maná','J'],['rn','🔷','Runa','R']]){const e=document.createElement('button');e.className='pt '+k;e.dataset.p=k;e.title=l+' ('+key+')';e.innerHTML='<small>'+key+'</small><i class="ic">'+ic+'</i><em class="pc">0</em>';hot.appendChild(e)}
+ hot.addEventListener('pointerdown',e=>{const t=e.target.closest('button');if(!t)return;e.preventDefault();
+  if(t.dataset.sw)R.swapBar();else if(t.dataset.k!==undefined){if(t.classList.contains('empty')){panelTab='aj';selSlot=null;renderPanel()}else R.cast(+t.dataset.s)}else if(t.dataset.p==='rn')R.X.rune();else usePot(t.dataset.p)});
+ layoutHot()}
+function layoutHot(){const hot=$('hot'),atk=$('atk');if(!hot)return;const coarse=matchMedia('(pointer:coarse)').matches&&atk&&getComputedStyle(atk).display!=='none';
+ hot.classList.toggle('t',coarse);const bs=[...hot.children];
+ if(!coarse){bs.forEach(e=>{e.style.left=e.style.top='';});return}
+ const r=atk.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,sc=Math.max(.78,Math.min(1,innerHeight/430)),R1=r.width/2+40*sc,R2=R1+44*sc;
+ hot.style.setProperty('--sk',Math.round(42*sc)+'px');hot.style.setProperty('--pt',Math.round(38*sc)+'px');
+ const put=(e,ang,rad,sz)=>{const a=ang*Math.PI/180;e.style.left=Math.round(cx+Math.cos(a)*rad-sz/2)+'px';e.style.top=Math.round(cy-Math.sin(a)*rad-sz/2)+'px'};
+ const sk=bs.filter(e=>e.classList.contains('sk')),pt=bs.filter(e=>e.classList.contains('pt')),sw=bs.find(e=>e.classList.contains('sw'));
+ sk.forEach((e,i)=>put(e,[180,150,120,90][i],R1,42*sc));
+ if(sw){sw.style.width=sw.style.height=Math.round(36*sc)+'px';put(sw,57,R1+2,36*sc)}
+ pt.forEach((e,i)=>put(e,[172,143,114][i],R2+4*sc,38*sc))}
 function keys(e){if(e.target&&/input|textarea/i.test(e.target.tagName))return;const c=e.code;
  if(c==='KeyI'||c==='KeyC'||c==='KeyL'){const t=c==='KeyI'?'inv':c==='KeyC'?'ch':'q';if($('pnl').style.display==='block'&&panelTab===t&&!dlg){closeP();return}dlg=null;panelTab=t;selSlot=null;renderPanel()}
  else if(c==='KeyE')R.interact();else if(c==='Escape')closeP();
- else if(c==='Digit1'||c==='Digit2'||c==='Digit3'||c==='Digit4')R.cast(+c.slice(5)-1);
+ else if(c==='Digit1'||c==='Digit2'||c==='Digit3'||c==='Digit4')R.castSlot(+c.slice(5)-1);else if(c==='KeyQ')R.swapBar();
  else if(c==='KeyH')usePot('hp');else if(c==='KeyJ')usePot('mp');else if(c==='KeyR')R.X.rune()}
 /* ================= bucle ================= */
 let hudT=0,regT=0,saveT=0,lastNpc=null;
@@ -319,13 +361,13 @@ R.update=dt=>{if(!S)return;S.t+=dt;
  monLabels();
  hudT+=dt;if(hudT>.08){hudT=0;const hm=maxHp(),mm=maxMp(),nx=D.xpFor(S.lvl+1),pr=D.xpFor(S.lvl);
   $('hlv').textContent='Nv '+S.lvl;$('hpi').style.width=Math.max(0,S.hp/hm*100)+'%';$('hpt').textContent=Math.ceil(S.hp)+' / '+hm;$('mpi').style.width=S.mp/mm*100+'%';$('mpt').textContent=Math.floor(S.mp)+' / '+mm;$('xpi').style.width=Math.min(100,(S.xp-pr)/(nx-pr)*100)+'%';
-  const bs=$('hot').children;D.SPELLS[VOC].forEach((sp,i)=>{const b=bs[i];b.classList.toggle('lock',S.lvl<sp.lv||S.mp<sp.mp);const c=Math.max(cds[sp.id]||0,gcd);b.querySelector('.cdv').style.height=c>0?Math.min(100,c/Math.max(sp.cd,1.1)*100)+'%':'0'});
+  for(const e of $('hot').querySelectorAll('.sk[data-s]')){const sp=D.SPELLS[VOC][+e.dataset.s];e.classList.toggle('lock',S.lvl<sp.lv||S.mp<sp.mp);const c=Math.max(cds[sp.id]||0,gcd);e.querySelector('.cdv').style.height=c>0?Math.min(100,c/Math.max(sp.cd,1.1)*100)+'%':'0'}
   const n=(S.dead||$('pnl').style.display==='block')?null:nearTarget(),nk=n?n.key:'';if(nk!==lastNpc){lastNpc=nk;$('talk').style.display=n?'block':'none';if(n)$('talk').textContent=(n.verb||'Hablar con')+' '+(n.label||'')+' (E)'}
   const nh=S.inv.reduce((a,x)=>a+(x&&I[x.id].heal?x.q:0),0),nm=S.inv.reduce((a,x)=>a+(x&&I[x.id].mana?x.q:0),0),nr=S.inv.reduce((a,x)=>a+(x&&I[x.id].t==='runa'?x.q:0),0);$('hot').querySelector('[data-p=hp] .pc').textContent=nh;$('hot').querySelector('[data-p=mp] .pc').textContent=nm;$('hot').querySelector('[data-p=rn] .pc').textContent=nr;R.X.hud();
   if($('pnl').style.display==='block'&&!dlg&&panelTab==='ch')renderPanel()}};
 R.init=o=>{C=o;VOC=o.voc;mkFx();if(new URLSearchParams(location.search).get('reset')==='1')try{localStorage.removeItem('mundo_rpg_'+VOC)}catch(e){}S=load(VOC);S.buf=S.buf||{};{const df=fresh(VOC);for(const k of ['stam','soul','depot','mail','houses','vis','set','off','last'])if(S[k]===undefined)S[k]=df[k]}cds={};if(S.dead){S.dead=false;S.hp=Math.max(S.hp,1)}fitInv();buildUI();addEventListener('keydown',keys);R.X.init();
  C.Mon.init(Object.assign({},C.monCfg,{onMonHit:R.hurt,onKill:R.onKill,onRemove:R.onRemove}));
  window.addEventListener('beforeunload',save);setTimeout(()=>{const h=$('hint');if(h)h.style.opacity=0},14000)};
-R.I={get S(){return S},get C(){return C},get VOC(){return VOC},D,I,$,ri,rnd,toast,num,addItem,takeItem,count,itemName,save,addXp,train,weight,cap,maxHp,maxMp,eqBonus,weapon,rar,mitigate,dealt,faceTo,nearest,openDialog,renderPanel,closeP,statTxt,sellVal,fitInv,nSlots,setPanel:h=>{dlg=null;$('pbody').innerHTML=h;$('ptitle').textContent='';openPanel()},setTab:t=>{panelTab=t},isOpen:()=>$('pnl').style.display==='block'};
+R.I={get S(){return S},get C(){return C},get VOC(){return VOC},D,I,$,ri,rnd,toast,num,addItem,takeItem,count,itemName,save,addXp,train,weight,cap,maxHp,maxMp,eqBonus,weapon,rar,mitigate,dealt,faceTo,nearest,openDialog,renderPanel,closeP,statTxt,sellVal,fitInv,nSlots,setPanel:h=>{dlg=null;$('pbody').innerHTML=h;$('ptitle').textContent='';openPanel()},setTab:t=>{panelTab=t},spIcon,bars:()=>ensureBars(),isOpen:()=>$('pnl').style.display==='block'};
 R.Dd=D;R.C=()=>C;R.reset=()=>{localStorage.removeItem('mundo_rpg_'+VOC);location.reload()};
 })();

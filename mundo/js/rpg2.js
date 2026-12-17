@@ -31,6 +31,7 @@ X.init=()=>{const S=SS(),C=CC(),now=Date.now(),mins=S.last?(now-S.last)/60000:0;
  S.last=now;
  const e=document.createElement('div');e.id='stm';document.body.appendChild(e);
  const css=document.createElement('style');css.textContent=`#stm{position:fixed;left:8px;top:50px;background:#000a;border:1px solid #fff3;border-radius:8px;padding:3px 8px;z-index:3;pointer-events:none;font:700 10px system-ui;color:#cfe;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap}
+#pbody .seg{display:flex;gap:4px;margin:4px 0 8px}#pbody .seg button{flex:1;margin:0}#pbody button.on{background:#8a6b3a;color:#fff}#pbody .aj{background:#0004;border:1px solid #fff2;border-radius:10px;padding:8px;margin:8px 0}#pbody .brow{display:flex;gap:4px;align-items:center;margin:5px 0}#pbody .brow span{width:56px;font-size:11px;color:#b9a98a}#pbody .bs{flex:1;margin:0;padding:4px 2px;font-size:10px;line-height:1.1}#pbody .bs i{display:block;font-style:normal;font-size:16px}
 #stm.hi{color:#9dff7a}#stm.lo{color:#ffb35a}#stm i{font-style:normal;color:#ffe27a}
 #hot [data-p=rn]{border-color:#c68bff88}
 #offov{position:fixed;inset:0;z-index:9;background:#0b0b14ee;color:#eadfc8;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;font:600 16px/1.4 system-ui}
@@ -195,7 +196,25 @@ function conjure(id){const S=SS(),c=D.CONJ.find(z=>z.id===id),V=Q().VOC;if(!c||S
  if(S.mp<c.mp){toast('Sin maná','#8cf');return}if(S.soul<c.soul){toast('Sin puntos de alma','#f88');return}if(Q().count('runa_vacia')<1){toast('Necesitas una runa vacía','#f88');return}
  S.mp-=c.mp;S.soul-=c.soul;Q().takeItem('runa_vacia',1);if(!place({id:c.rune,q:1}))X.mail(c.rune,1,0);Q().train('mag',c.mp);toast('Conjuraste: '+c.n,'#d9b8ff');R.ring(CC().PL.x,CC().PL.z,1.2,0xc68bff);Q().save()}
 /* ---------- pestanas ---------- */
+/* ---------- ajustes de pantalla (por dispositivo) ---------- */
+const GS=window.GS={v:{view:1,tilt:1,ft:1,nm:1},on:null,
+ load(){try{Object.assign(GS.v,JSON.parse(localStorage.getItem('mundo_ui_v1')||'{}'))}catch(e){}GS.apply()},
+ set(k,x){GS.v[k]=x;try{localStorage.setItem('mundo_ui_v1',JSON.stringify(GS.v))}catch(e){}GS.apply()},
+ apply(){document.body.classList.toggle('noft',!GS.v.ft);document.body.classList.toggle('nonames',!GS.v.nm);if(GS.on)GS.on(GS.v)}};
+GS.load();
+let AJ={sel:null};
+const VIEWS=['Cerca','Normal','Lejos'],TILTS=['Baja','Media','Alta'];
+function ajTab(){const S=SS(),V=Q().VOC,sp=D.SPELLS[V],b=Q().bars?Q().bars():R.bars(),v=GS.v;
+ const seg=(k,arr)=>'<div class="seg">'+arr.map((t,i)=>'<button data-x="ui:'+k+':'+i+'" class="'+(v[k]===i?'on':'')+'">'+t+'</button>').join('')+'</div>';
+ const tog=(k,t)=>'<div class="row"><span>'+t+'</span><button data-x="ui:'+k+':'+(v[k]?0:1)+'" class="'+(v[k]?'on':'')+'">'+(v[k]?'Sí':'No')+'</button></div>';
+ let h='<h3>Ajustes</h3><div class="aj"><b>Vista</b><br><small>Distancia de la cámara</small>'+seg('view',VIEWS)+'<small>Inclinación</small>'+seg('tilt',TILTS)+'</div>';
+ h+='<div class="aj"><b>Pantalla</b>'+tog('ft','Números de daño')+tog('nm','Nombres sobre monstruos y lugares')+'<div class="row"><span>Recoger botín automático</span><button data-x="ql" class="'+(S.set.ql?'on':'')+'">'+(S.set.ql?'Sí':'No')+'</button></div></div>';
+ h+='<div class="aj"><b>Barras de habilidades</b><br><small>Toca una casilla y luego la habilidad que quieres ahí. El botón 🔁 (o la tecla Q) cambia de barra.</small>';
+ for(let r=0;r<3;r++){h+='<div class="brow"><span>Barra '+(r+1)+(b.cur===r?' ✓':'')+'</span>';for(let k=0;k<4;k++){const i=b.slots[r][k],on=AJ.sel&&AJ.sel[0]===r&&AJ.sel[1]===k;h+='<button data-x="ui:s:'+r+':'+k+'" class="bs'+(on?' on':'')+'">'+(i>=0&&sp[i]?'<i>'+Q().spIcon(sp[i])+'</i>'+sp[i].n.split(' ')[0].slice(0,8):'<i>＋</i>vacía')+'</button>'}h+='</div>'}
+ if(AJ.sel){h+='<div class="lst">';sp.forEach((q,i)=>{h+='<div class="row"><span class="it">'+Q().spIcon(q)+' '+q.n+'<br><small>nivel '+q.lv+' · '+q.mp+' maná · '+q.vs+'</small></span><button data-x="ui:p:'+i+'">Poner</button></div>'});h+='<button class="wide" data-x="ui:p:-1">Dejar casilla vacía</button></div>'}
+ h+='</div><button class="wide" data-x="ui:reset">Restablecer pantalla y barras</button>';return h}
 X.tab=name=>{const S=SS(),V=Q().VOC;let h='';
+ if(name==='aj')return ajTab();
  if(name==='magia'){h+='<h3>Magia</h3><div class="gold">Maná: '+Math.floor(S.mp)+'/'+Q().maxMp()+' · Alma: <b>'+Math.floor(S.soul)+'</b>/'+D.SOUL.max+' <small>(recupera 1 por minuto)</small> · Runas vacías: '+Q().count('runa_vacia')+'</div>';
   const mine=D.CONJ.filter(c=>c.voc.includes(V));
   if(!mine.length)h+='<p>Tu vocación no conjura runas, pero puedes comprarlas y usarlas con nivel mágico suficiente en la mesa de alquimia.</p>';
@@ -215,6 +234,12 @@ X.help=()=>'<h3>Más sistemas</h3><p><b>Cadáveres:</b> al matar a un monstruo q
  '<p><b>Alquimia:</b> en las mesas de alquimia compras pociones, frascos vacíos y runas. Las pociones devuelven un frasco que puedes vender. Los magos conjuran runas con maná, alma y una runa vacía.</p><p><b>Entrenamiento:</b> arma de entrenamiento + muñeco en las ciudades, o la estatua para entrenar con el juego cerrado.</p>';
 /* ---------- clics ---------- */
 X.click=c=>{const S=SS(),[a,b]=c.split(':');
+ if(a==='ui'){const p=c.split(':');
+  if(p[1]==='view'||p[1]==='tilt')GS.set(p[1],+p[2]);else if(p[1]==='ft'||p[1]==='nm')GS.set(p[1],+p[2]);
+  else if(p[1]==='s'){AJ.sel=(AJ.sel&&AJ.sel[0]===+p[2]&&AJ.sel[1]===+p[3])?null:[+p[2],+p[3]]}
+  else if(p[1]==='p'&&AJ.sel){const i=+p[2],bs=R.bars();if(i>=0)for(const r of bs.slots)for(let k=0;k<4;k++)if(r[k]===i)r[k]=-1;bs.slots[AJ.sel[0]][AJ.sel[1]]=i;Q().save();AJ.sel=null;R.rebuildHot()}
+  else if(p[1]==='reset'){GS.v={view:1,tilt:1,ft:1,nm:1};GS.set('view',1);S.set.bars=null;AJ.sel=null;Q().save();R.rebuildHot()}
+  R.I.renderPanel();return}
  if(a==='lt'){const cp=P2&&P2.cp;if(!cp)return;lootTake(cp,b==='all'||b==='g'?b:+b);if(cpEmpty(cp)){P2=null;Q().closeP()}else lootUI(cp);return}
  if(a==='ql'){S.set.ql=S.set.ql?0:1;Q().save();return}
  if(a==='sm'||a==='sf'||a==='sd'||a==='sr'){if(P2&&P2.k==='stor')storAct(c);return}
