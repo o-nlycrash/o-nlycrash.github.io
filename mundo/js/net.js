@@ -12,7 +12,7 @@ const VOCS=[
  {k:'paladin',n:'Paladín',i:'🏹',d:'Combate a distancia con apoyo de luz. Equilibrado y versátil.',c:[['tab','Tabardo'],['leat','Cuero'],['hair','Pelo']]},
  {k:'hechicero',n:'Hechicero',i:'🔮',d:'Magia de daño devastador. Frágil, pero el que más pega.',c:[['robe','Túnica'],['leat','Cuero'],['hair','Pelo']]},
  {k:'druida',n:'Druida',i:'🌿',d:'Sanador y mago de la naturaleza: cura al grupo y controla.',c:[['robe','Túnica'],['leat','Cuero'],['hair','Pelo']]},
- {k:'monje',n:'Monje',i:'👊',d:'Luchador veloz de puños. Esquiva y golpea rápido.',c:[['tun','Ropa'],['hair','Pelo']]}
+ {k:'monje',n:'Monje',i:'👊',d:'Luchador veloz de puños. Esquiva y golpea rápido.',c:[['tun','Ropa'],['pant','Pantalón'],['sash','Faja'],['hair','Pelo']]}
 ];
 const PAL=['#b3322a','#e07a1f','#e8c12c','#3f9e48','#1f9d8a','#2f78c4','#7a45b8','#c44fa8','#eeeeee','#8a8a94','#2b3447','#6b4a34'];
 const PALH=['#1c1410','#4a2f1d','#8a5a2d','#d8b05a','#e6dcc2','#a3331f','#6f6f80','#3b2a6a'];

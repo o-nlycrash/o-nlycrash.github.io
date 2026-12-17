@@ -24,10 +24,12 @@ const CFG={
    cls:(h,s,v)=>(s>.35&&(h>=335||h<=12)&&v>.2)?0:(s>.28?2:(v>.12?1:-1))},
  druida:{file:'models/druida.glb',name:'Druida',atk:'cast',drop:-62,zones:{
    robe:{h:[70,175],s:.1,v:[0,1],m:0,ref:.08,isl:1},
-   leat:{h:[8,40],s:.2,v:[0,1],m:2,ref:.07},
+   leat:{h:[8,40],s:.2,v:[0,1],m:2,ref:.07,isl:1},
    hair:{h:[-10,370],s:0,v:[0,.2],m:1,ref:.03}}},
  monje:{file:'models/monje.glb',name:'Monje',atk:'slash',drop:-62,zones:{
    tun :{h:[12,45],s:.4,v:[0,1],m:2,ref:.2,isl:1},
+   pant:{h:[0,360],s:0,v:[0,1],m:2,ref:.2,isl:1},
+   sash:{h:[0,360],s:0,v:[0,1],m:2,ref:.2,isl:1},
    hair:{h:[-10,370],s:0,v:[0,.2],m:1,ref:.03}}},
  paladin:{file:'models/paladin.glb',name:'Paladin',atk:'slash',zones:{
    tab :{h:[192,250],s:.1,v:[0,1],m:0,ref:.4},
