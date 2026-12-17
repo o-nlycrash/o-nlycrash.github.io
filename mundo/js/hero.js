@@ -164,7 +164,7 @@ class H{
   }
 }
 function R2(o,n,ax,deg){o._rot(o.B[n],ax,deg*D2R)}
-window.Hero={CFG,LOOKS,resolve,lookOf,async load(buf,name,atk,voc){const cfg=atk?Object.assign({},CFG[name],{atk}):CFG[name];const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);const g=await new Promise((ok,no)=>GL.parse(buf,'',ok,no));const V=new H(g,cfg);if(cfg.look)Hero.armar(V,voc);return V},
+window.Hero={CFG,LOOKS,resolve,lookOf,async load(buf,name,atk,voc){const cfg=atk?Object.assign({},CFG[name],{atk}):CFG[name];const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);const g=await new Promise((ok,no)=>GL.parse(buf,'',ok,no));const V=new H(g,cfg);/* armas por código desactivadas: se verán feas; esperar armas modeladas */;return V},
  armar(V,voc){const hd=V.H0,M=(c,r,m)=>new T.MeshStandardMaterial({color:c,roughness:r==null?.6:r,metalness:m||0});const grp=new T.Group();let hand='R_Hand';
   const box=(w,h,d,y,mt)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mt);m.position.y=y;grp.add(m);return m};
   if(voc==='caballero'){const s=hd;box(.02*s,.08*s,.02*s,0,M(0x5a3b22));box(.1*s,.02*s,.03*s,.05*s,M(0xd0b060,.4,.6));const bl=box(.045*s,.3*s,.012*s,.21*s,new T.MeshStandardMaterial({color:0xdfe6ec,roughness:.3,metalness:.5,emissive:0x556070,emissiveIntensity:.5}))}

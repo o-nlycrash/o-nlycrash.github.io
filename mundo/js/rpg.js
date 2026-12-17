@@ -282,7 +282,7 @@ function renderPanel(){let h='';const tabs=[['inv','Mochila'],['ch','Personaje']
  else if(panelTab==='magia'||panelTab==='grupo'||panelTab==='aj')h+=R.X.tab(panelTab);
  else h+=helpHtml()+(R.X.help?R.X.help():'');
  $('pbody').innerHTML=h;openPanel()}
-function helpHtml(){return'<h3>Guía rápida</h3><p><b>Tu personaje:</b> al crearlo eliges un aspecto (4 masculinos y 4 femeninos) y, aparte, tu vocación. Cualquier aspecto sirve con cualquier vocación; tu arma (espada, vara o arco) se ve en la mano según la vocación.</p><p><b>Moverte:</b> WASD o flechas (en el celular, el joystick). <b>Atacar:</b> Espacio o el botón Atacar: golpea al monstruo más cercano al alcance de tu arma.</p>'+
+function helpHtml(){return'<h3>Guía rápida</h3><p><b>Tu personaje:</b> al crearlo eliges un aspecto (4 masculinos y 4 femeninos) y, aparte, tu vocación. Cualquier aspecto sirve con cualquier vocación; la vocación define tus armas y habilidades.</p><p><b>Moverte:</b> WASD o flechas (en el celular, el joystick). <b>Atacar:</b> Espacio o el botón Atacar: golpea al monstruo más cercano al alcance de tu arma.</p>'+
  '<p><b>Hechizos:</b> teclas 1 a 4 (o toca los botones de abajo). Cuestan maná y se desbloquean por nivel. <b>Pociones:</b> H vida, J maná.</p>'+
  '<p><b>Subir de nivel:</b> derrota monstruos. Cuanto más lejos de Puerto Alba, más peligrosos y más experiencia dan. Tu arma, escudo y magia también suben usándolos.</p>'+
  '<p><b>Niveles hasta 500:</b> cada nivel cuesta más que el anterior. Hasta el nivel 20 avanzas rápido; a partir del 100 hacen falta cientos de horas. Con cada nivel ganas vida, maná y capacidad según tu vocación, y tu daño y curación aumentan.</p>'+
