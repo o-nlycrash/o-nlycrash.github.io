@@ -1,0 +1,111 @@
+/* Personajes de vocacion (Hechicero, Paladin...): modelos Tripo con rig SIN clips.
+   - Caminar / reposo / ataque hechos con codigo moviendo huesos (sin patinar: la fase avanza con la velocidad real).
+   - Colores por zonas: se reconoce la zona por el color de la textura (matiz) + la region del cuerpo (huesos).
+   Misma interfaz que Vocation: Hero.load(buf,cfgName) -> {root,actions,stride,setColors,startAtk,update}. */
+(function(){
+const T=THREE,D2R=Math.PI/180,ATK_D=.75;
+const AX_Y=new T.Vector3(0,1,0),AX_Z=new T.Vector3(0,0,1);
+const _a=new T.Quaternion(),_b=new T.Quaternion(),_c=new T.Quaternion(),_v=new T.Vector3();
+const ez=x=>x*x*(3-2*x),eo=x=>1-Math.pow(1-x,3);
+// region del cuerpo por hueso: 0 cabeza, 1 manos/antebrazos, 2 torso/brazos, 3 piernas, 4 pies
+const region=n=>/^(Head|NeckTwist|FacialBone|L_Eye|R_Eye)/.test(n)?0:/(Hand|Forearm|Pinky|Ring|Mid[0-9]|Index|Thumb)/.test(n)?1:/(Foot|ToeBase)/.test(n)?4:/(Thigh|Calf|KneeShare|Pelvis|Hip$)/.test(n)?3:2;
+/* zonas: h=[matiz min,max] (grados), s=saturacion minima, v=[brillo min,max], m=modo de region
+   (0 cualquiera, 1 solo cabeza, 2 todo menos cabeza y manos), ref=luminosidad media de la zona en la textura */
+const CFG={
+ hechicero:{file:'models/hechicero.glb',name:'Hechicero',atk:'cast',zones:{
+   robe:{h:[240,345],s:.06,v:[0,1],m:0,ref:.065},
+   tun :{h:[192,250],s:.15,v:[0,1],m:0,ref:.035},
+   leat:{h:[8,40],s:.2,v:[0,1],m:2,ref:.07},
+   hair:{h:[-10,370],s:0,v:[0,.2],m:1,ref:.03}}},
+ paladin:{file:'models/paladin.glb',name:'Paladin',atk:'slash',zones:{
+   tab :{h:[192,250],s:.1,v:[0,1],m:0,ref:.4},
+   leat:{h:[8,40],s:.2,v:[0,1],m:2,ref:.07},
+   hair:{h:[8,40],s:.2,v:[0,.5],m:1,ref:.05}}}
+};
+const ZK=o=>Object.keys(o.zones).slice(0,4);
+function prepare(root,cfg){
+  const keys=ZK(cfg),mats=[];
+  root.traverse(o=>{
+    if(!o.isSkinnedMesh)return;
+    const g=o.geometry,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,bones=o.skeleton.bones;
+    const rg=bones.map(b=>region(b.name)),n=si.count,z=new Float32Array(n);
+    for(let i=0;i<n;i++){const w=[0,0,0,0,0];for(let k=0;k<4;k++)w[rg[si.getComponent(i,k)]]+=sw.getComponent(i,k);let b=0;for(let k=1;k<5;k++)if(w[k]>w[b])b=k;z[i]=b}
+    g.setAttribute('rg',new T.BufferAttribute(z,1));
+    const m=o.material;m.roughness=.9;m.metalness=0;
+    const zA=[],zB=[],zC=[];
+    for(let i=0;i<4;i++){const d=cfg.zones[keys[i]];
+      zA.push(d?new T.Vector4(d.h[0],d.h[1],d.s,d.ref):new T.Vector4(0,0,9,1));
+      zB.push(d?new T.Vector4(d.v[0],d.v[1],d.m,0):new T.Vector4(0,0,0,0));
+      zC.push(new T.Color(1,1,1))}
+    const U={zA:{value:zA},zB:{value:zB},zC:{value:zC}};m.userData.U=U;
+    m.onBeforeCompile=s=>{s.uniforms.zA=U.zA;s.uniforms.zB=U.zB;s.uniforms.zC=U.zC;
+      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float rg;varying float vRg;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRg=rg;');
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRg;uniform vec4 zA[4];uniform vec4 zB[4];uniform vec3 zC[4];')
+       .replace('#include <map_fragment>',`#include <map_fragment>
+{ vec3 c=diffuseColor.rgb; vec3 sv=pow(c,vec3(1./2.2)); float mx=max(sv.r,max(sv.g,sv.b)),mn=min(sv.r,min(sv.g,sv.b)),d=mx-mn,sat=d/(mx+1e-4);
+  float h=0.; if(d>1e-4){ if(mx==sv.r)h=mod((sv.g-sv.b)/d,6.); else if(mx==sv.g)h=(sv.b-sv.r)/d+2.; else h=(sv.r-sv.g)/d+4.; } h*=60.; if(h<0.)h+=360.;
+  float lum=dot(c,vec3(.2126,.7152,.0722)); vec3 outc=c;
+  for(int i=0;i<4;i++){ if(zB[i].w<.5)continue;
+    float mk=smoothstep(zA[i].x-10.,zA[i].x+4.,h)*(1.-smoothstep(zA[i].y-4.,zA[i].y+10.,h))*smoothstep(zA[i].z*.6,zA[i].z,sat)*smoothstep(zB[i].x-.03,zB[i].x+.001,mx)*(1.-smoothstep(zB[i].y,zB[i].y+.07,mx));
+    float md=zB[i].z; float rm=(md<.5)?1.:((md<1.5)?(vRg<.5?1.:0.):(vRg>1.5?1.:0.));
+    float f=mk*rm; if(f>0.) outc=mix(outc,zC[i]*clamp(lum/zA[i].w,.25,2.2),f); }
+  diffuseColor.rgb=outc; }`);};
+    m.customProgramCacheKey=()=>'heroZones'+keys.join('');m.needsUpdate=true;mats.push(m);
+  });
+  return mats;
+}
+const NAMES=['Spine01','Spine02','Head','Waist','L_Thigh','R_Thigh','L_Calf','R_Calf','L_Foot','R_Foot','L_Upperarm','R_Upperarm','L_Forearm','R_Forearm'];
+class H{
+  constructor(gltf,cfg){
+    this.cfg=cfg;this.root=gltf.scene;this.mixer=new T.AnimationMixer(this.root);this.mats=prepare(this.root,cfg);
+    this.B={};this.rest=new Map();
+    for(const n of NAMES){const b=this.root.getObjectByName(n);if(b){this.B[n]=b;this.rest.set(b,b.quaternion.clone())}}
+    const bb=new T.Box3().setFromObject(this.root);this.H0=bb.max.y-bb.min.y;
+    this.stride={walk:.91*this.H0};   // largo de un ciclo completo (2 pasos) en unidades del modelo
+    this.state='idle';this.ph=0;this.wk=0;this.t=0;this.atkOn=false;this.atkT=0;
+    const me=this,mk=n=>({timeScale:1,reset(){return this},fadeIn(){return this},fadeOut(){return this},play(){me.state=n;return this}});
+    this.actions={idle:mk('idle'),walk:mk('walk')};
+  }
+  setColors(o){const keys=ZK(this.cfg);for(const m of this.mats){const U=m.userData.U;keys.forEach((k,i)=>{if(o&&o[k]){U.zC.value[i].set(o[k]);U.zB.value[i].w=1}else U.zB.value[i].w=0})}}
+  startAtk(){this.atkT=0;this.atkOn=true}
+  _rot(b,ax,ang){if(!b||!b.parent)return;this.root.updateWorldMatrix(true,false);b.parent.updateWorldMatrix(true,false);
+    this.root.getWorldQuaternion(_a);_v.copy(ax).applyQuaternion(_a);b.parent.getWorldQuaternion(_b);_v.applyQuaternion(_b.invert());_c.setFromAxisAngle(_v,ang);b.quaternion.premultiply(_c);b.updateMatrixWorld(true)}
+  _R(n,ax,deg){this._rot(this.B[n],ax,deg*D2R)}
+  _pose(){
+    const w=this.wk,s=Math.sin(this.ph),c=Math.cos(this.ph),br=Math.sin(this.t*1.9),R=(n,ax,d)=>this._R(n,ax,d);
+    const iw=1-w;
+    R('Spine01',AX_Z,-.8*br*iw);R('Spine02',AX_Z,-1.2*br*iw);R('Head',AX_Z,.6*br*iw);
+    if(w>.01){
+      const A=30*w,K=50*w,mL=Math.max(0,c),mR=Math.max(0,-c);
+      R('L_Thigh',AX_Z,A*s);R('R_Thigh',AX_Z,-A*s);
+      R('L_Calf',AX_Z,-K*mL);R('R_Calf',AX_Z,-K*mR);
+      R('L_Foot',AX_Z,-(A*s-K*mL)*.6);R('R_Foot',AX_Z,-(-A*s-K*mR)*.6);
+      R('L_Upperarm',AX_Z,-24*w*s);R('R_Upperarm',AX_Z,24*w*s);
+      R('L_Forearm',AX_Z,12*w);R('R_Forearm',AX_Z,12*w);
+      R('Spine01',AX_Y,-5*w*c);R('Spine02',AX_Y,-4*w*c);R('Spine01',AX_Z,4*w);
+    }
+  }
+  /* tajo vertical sin giros del cuerpo: brazo derecho sube y baja al frente */
+  _slash(t){const u=t/ATK_D,ph=(a,b)=>Math.min(1,Math.max(0,(u-a)/(b-a)));
+    const up=ez(ph(0,.3)),hit=eo(ph(.3,.48)),back=ez(ph(.62,1)),w=(up-hit)*(1-back),f=hit*(1-back);
+    const arm=(150*up-(150-85)*hit)*(1-back);
+    R2(this,'Spine01',AX_Z,.5*(9*w-12*f));R2(this,'Spine02',AX_Z,.5*(9*w-12*f));
+    R2(this,'R_Upperarm',AX_Z,arm);R2(this,'R_Forearm',AX_Z,-(40*w+10*f));R2(this,'L_Upperarm',AX_Z,-14*w+8*f);R2(this,'Head',AX_Z,-5*w)}
+  /* conjuro: las dos manos suben al pecho y empujan al frente */
+  _cast(t){const u=t/ATK_D,ph=(a,b)=>Math.min(1,Math.max(0,(u-a)/(b-a)));
+    const up=ez(ph(0,.35)),hit=eo(ph(.35,.5)),back=ez(ph(.65,1)),w=(up-hit)*(1-back),f=hit*(1-back);
+    const ua=50*w+88*f,fa=70*w+8*f,lean=.5*(8*w-12*f);
+    R2(this,'Spine01',AX_Z,lean);R2(this,'Spine02',AX_Z,lean);
+    for(const s of ['L','R']){R2(this,s+'_Upperarm',AX_Z,ua);R2(this,s+'_Forearm',AX_Z,fa)}
+    R2(this,'Head',AX_Z,-6*f)}
+  update(dt){
+    this.t+=dt;for(const [b,q] of this.rest)b.quaternion.copy(q);
+    const tg=this.state==='walk'?1:0;this.wk+=(tg-this.wk)*Math.min(1,dt*12);
+    if(this.state==='walk')this.ph+=dt*Math.PI*2*this.actions.walk.timeScale;
+    this._pose();
+    if(this.atkOn){this.atkT+=dt;if(this.atkT>=ATK_D){this.atkOn=false;this.atkT=0}else if(this.cfg.atk==='cast')this._cast(this.atkT);else this._slash(this.atkT)}
+  }
+}
+function R2(o,n,ax,deg){o._rot(o.B[n],ax,deg*D2R)}
+window.Hero={CFG,async load(buf,name){const cfg=CFG[name];const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);const g=await new Promise((ok,no)=>GL.parse(buf,'',ok,no));return new H(g,cfg)}};
+})();
