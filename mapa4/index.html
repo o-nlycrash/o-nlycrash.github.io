@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Reino — mapa de bloques</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #3f8fb0; font-family: system-ui, sans-serif; }
+  canvas { display: block; touch-action: none; }
+  #ui { position: fixed; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+  #ui button { font: 700 16px system-ui; min-width: 46px; height: 46px; border-radius: 12px; border: 1px solid #fff5; background: #3a2a1ecc; color: #fff; padding: 0 10px; touch-action: manipulation; }
+  #ui button.on { background: #b57a1fcc; }
+  #bio { position: fixed; right: 62px; top: 8px; display: none; flex-direction: column; gap: 4px; z-index: 3; max-height: 92vh; overflow: auto; }
+  #bio.o { display: flex; }
+  #bio button { font: 600 13px system-ui; height: 36px; border-radius: 10px; border: 1px solid #fff5; background: #3a2a1ee8; color: #fff; padding: 0 12px; text-align: left; }
+  #info { position: fixed; left: 8px; bottom: 8px; color: #fff; font: 600 12px system-ui; background: #0008; padding: 5px 9px; border-radius: 8px; z-index: 3; pointer-events: none; }
+  #load { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; background: #2c5f78; color: #fff; font: 600 16px system-ui; }
+  #vg { position: fixed; inset: 0; pointer-events: none; z-index: 2; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 62%, rgba(40,15,5,.2) 100%); }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="vg"></div>
+<div id="ui">
+  <button id="bz+">+</button><button id="bz-">−</button>
+  <button id="bfar" title="Vista lejana">🌍</button>
+  <button id="bfol" title="Seguir al personaje">🎯</button>
+  <button id="brun" title="Correr">🏃</button>
+  <button id="bcity" title="Ir a un bioma">🧭</button>
+</div>
+<div id="bio"></div>
+<div id="info">Cargando…</div>
+<div id="load">Generando el mapa…</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
+
+const LOCAL = location.hostname === 'localhost';
+const NT = 2304;                                   // 2304 x 2304 casillas (como el mapa original)
+const PH = 1.0;                                    // altura del personaje en casillas
+
+/* ================================================================== *
+ *  1. GENERADOR DEL MUNDO (desde cero)
+ * ================================================================== */
+const H32 = (x, y, s) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+const vn = (x, y, s) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const a = H32(xi, yi, s), b = H32(xi + 1, yi, s), c = H32(xi, yi + 1, s), d = H32(xi + 1, yi + 1, s); return (a + (b - a) * u) + ((c + (d - c) * u) - (a + (b - a) * u)) * v; };
+const fbm = (x, y, s) => (vn(x, y, s) * .5 + vn(x * 2, y * 2, s + 1) * .25 + vn(x * 4, y * 4, s + 2) * .125 + vn(x * 8, y * 8, s + 3) * .0625) / .9375;
+const sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+
+// ids de bioma
+const B = { DEEP: 0, SHALLOW: 1, BEACH: 2, PLAINS: 3, FOREST: 4, AUTUMN: 5, JUNGLE: 6, SAVANNA: 7, DESERT: 8, TAIGA: 9, TUNDRA: 10, SWAMP: 11, MOUNTAIN: 12, VOLCANIC: 13, CHERRY: 14, LAVA: 15 };
+const BNAME = { 3: 'Llanura', 4: 'Bosque', 5: 'Bosque de otoño', 14: 'Cerezos', 6: 'Jungla', 7: 'Sabana', 8: 'Desierto', 9: 'Taiga', 10: 'Tundra nevada', 11: 'Pantano', 2: 'Playa', 12: 'Montañas', 13: 'Tierras volcánicas' };
+const VX = Math.floor(NT * .71), VZ = Math.floor(NT * .73);
+
+const BIO = new Uint8Array(NT * NT).fill(255), HGT = new Int8Array(NT * NT);
+const landH = e => e < .04 ? 0 : e < .4 ? (e - .04) * 7 : 2.5 + (e - .4) * 14;
+function elev(u, v) {
+  const nx = (u - NT / 2) / (NT / 2), nz = (v - NT / 2) / (NT / 2);
+  const wx = (fbm(u / 520, v / 520, 11) - .5) * .4, wz = (fbm(u / 520, v / 520, 15) - .5) * .4, r = Math.pow(Math.pow(Math.abs(nx + wx), 4) + Math.pow(Math.abs(nz + wz), 4), .25);
+  let e = .56 - r * .58 + (fbm(u / 350, v / 350, 12) - .5) * .6 + (fbm(u / 70, v / 70, 13) - .5) * .16;
+  const dv = Math.hypot(u - VX, v - VZ); if (dv < 230) e += .62 * Math.pow(1 - dv / 230, 1.25);
+  if (e > .08) { const rg = 1 - Math.abs(fbm(u / 260, v / 260, 14) * 2 - 1); e += .22 * rg * rg * rg * sm(.08, .28, e); }
+  return e;
+}
+function gen(u, v) {
+  const e = elev(u, v); let b, h;
+  if (e <= 0) { if (e > -.07) { b = B.SHALLOW; h = -.5; } else { b = B.DEEP; h = -1.5; } return [b, h]; }
+  const dv = Math.hypot(u - VX, v - VZ);
+  if (dv < 17) return [B.LAVA, Math.floor(landH(elev(VX + 17, VZ)) * 2) / 2 - 1];
+  h = Math.floor(landH(e) * 2) / 2;
+  if (e > .05 && e < .3 && dv > 230 && Math.abs(fbm(u / 320, v / 320, 31) - .5) < .0075) return [B.SHALLOW, -.5];
+  if (e < .036) return [B.BEACH, 0];
+  if (dv < 200) return [B.VOLCANIC, h];
+  if (e > .45) return [B.MOUNTAIN, h];
+  let T = .02 + .92 * (v / NT) + (fbm(u / 700, v / 700, 41) - .5) * .4 - Math.max(0, e - .2) * .5;
+  const M = fbm(u / 450, v / 450, 51), AU = fbm(u / 300, v / 300, 61);
+  if (T < .3) b = M > .45 ? B.TAIGA : B.TUNDRA;
+  else if (T < .62) { if (M < .38) b = B.PLAINS; else if (M < .56) b = AU > .6 ? B.AUTUMN : B.FOREST; else if (M < .66) b = AU > .5 ? B.AUTUMN : B.FOREST; else b = e < .14 && AU < .55 ? B.SWAMP : (AU > .5 ? B.CHERRY : B.FOREST); }
+  else b = M < .32 ? B.DESERT : M < .52 ? B.SAVANNA : B.JUNGLE;
+  if (b === B.DESERT && fbm(u / 80, v / 80, 71) > .62) h += 1.5;           // mesetas
+  if (b === B.SWAMP) h = Math.min(h, .5);
+  return [b, h];
+}
+function tile(u, v) {
+  if (u < 0 || v < 0 || u >= NT || v >= NT) return -1;
+  const k = v * NT + u; if (BIO[k] === 255) { const [b, h] = gen(u, v); BIO[k] = b; HGT[k] = h * 2; } return k;
+}
+const bioAt = (u, v) => { const k = tile(u, v); return k < 0 ? B.DEEP : BIO[k]; };
+const hAt = (u, v) => { const k = tile(u, v); return k < 0 ? -1.5 : HGT[k] / 2; };
+
+/* paleta calida por bioma */
+const PAL = { 0: '#2f6f93', 1: '#4ba7c2', 2: '#ecd49a', 3: '#9cb84f', 4: '#82a243', 5: '#c58a3b', 6: '#5f9a3a', 7: '#d6b45c', 8: '#e4c07a', 9: '#6e905a',
+  10: '#f3eee4', 11: '#6d7f4b', 12: '#a99580', 13: '#5d4742', 14: '#adc15f', 15: '#ff7a2a' };
+const PALC = {}; for (const k in PAL) PALC[k] = new THREE.Color(PAL[k]);
+const EARTH = new THREE.Color('#79542f'), SNOWC = new THREE.Color('#f4efe6'), ROCKHI = new THREE.Color('#bba995'), _t = new THREE.Color(), _s = new THREE.Color();
+function colors(b, h, u, v, k) {
+  _t.copy(PALC[b]);
+  if (b === B.MOUNTAIN) { if (h >= 6.5) _t.copy(SNOWC); else if (h >= 4.5) _t.copy(ROCKHI); else if (h < 3) _t.copy(PALC[B.PLAINS]).lerp(PALC[12], h / 3); }
+  if (b === B.VOLCANIC && h > 5) _t.set('#4a3835');
+  const jit = 0.93 + 0.1 * H32(u, v, 5) + (((u + v) & 1) ? .02 : 0) + 0.05 * (vn(u / 9, v / 9, 77) - .5);
+  _t.multiplyScalar(jit);
+  _s.copy(_t).lerp(b === B.TUNDRA || (b === B.MOUNTAIN && h >= 6.5) ? new THREE.Color('#bdb2a2') : EARTH, .42).multiplyScalar(.82);
+}
+
+/* ================================================================== *
+ *  2. MALLA DE BLOQUES POR CHUNK (32x32 celdas; cada celda = k casillas)
+ * ================================================================== */
+const N = 32;
+const LVLMAT = {};
+const matFor = k => LVLMAT[k] || (LVLMAT[k] = new THREE.MeshLambertMaterial({ vertexColors: true }));
+function buildChunk(k, cx, cz) {
+  const P = [], Nn = [], C = [], I = []; let vc = 0;
+  const quad = (a, b, c, d, n, col) => {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2];
+    const cr = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx], flip = cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] < 0;
+    for (const p of [a, b, c, d]) { P.push(p[0], p[1], p[2]); Nn.push(n[0], n[1], n[2]); C.push(col.r, col.g, col.b); }
+    if (flip) I.push(vc, vc + 2, vc + 1, vc, vc + 3, vc + 2); else I.push(vc, vc + 1, vc + 2, vc, vc + 2, vc + 3); vc += 4;
+  };
+  const half = k >> 1, ci = cx * N, cj = cz * N;
+  const sampleH = (i, j) => hAt((ci + i) * k + half, (cj + j) * k + half);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const u = (ci + i) * k + half, v = (cj + j) * k + half; if (u >= NT || v >= NT) continue;
+    const b = bioAt(u, v), h = hAt(u, v); colors(b, h, u, v, k);
+    const x0 = (ci + i) * k, z0 = (cj + j) * k, x1 = x0 + k, z1 = z0 + k, top = _t.clone(), side = _s.clone();
+    quad([x0, h, z0], [x0, h, z1], [x1, h, z1], [x1, h, z0], [0, 1, 0], top);
+    const hE = sampleH(i + 1, j), hW = sampleH(i - 1, j), hS = sampleH(i, j + 1), hN = sampleH(i, j - 1);
+    if (hE < h) quad([x1, h, z1], [x1, h, z0], [x1, hE, z0], [x1, hE, z1], [1, 0, 0], side);
+    if (hW < h) quad([x0, h, z0], [x0, h, z1], [x0, hW, z1], [x0, hW, z0], [-1, 0, 0], side);
+    if (hS < h) quad([x0, h, z1], [x1, h, z1], [x1, hS, z1], [x0, hS, z1], [0, 0, 1], side);
+    if (hN < h) quad([x1, h, z0], [x0, h, z0], [x0, hN, z0], [x1, hN, z0], [0, 0, -1], side);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
+  const m = new THREE.Mesh(g, matFor(k)); m.frustumCulled = false; m.receiveShadow = true; m.castShadow = k === 1; m.userData = { k, cx, cz };
+  if (k === 1) m.add(makeObjects(cx * N, cz * N, N, shadowOn));
+  return m;
+}
+
+/* ================================================================== *
+ *  3. NATURALEZA DE BLOQUES (arboles, rocas, cactus...) con materiales calidos
+ * ================================================================== */
+const GEO = {};
+function bx(w, h, d, x, y, z, col, ry) {
+  let g = new THREE.BoxGeometry(w, h, d).toNonIndexed(); g.deleteAttribute('uv');
+  if (ry) g.rotateY(ry); g.translate(x, y, z); const c = new THREE.Color(col), n = g.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
+}
+const mg = a => BufferGeometryUtils.mergeGeometries(a);
+const tree = (leaf1, leaf2, trunk) => mg([bx(.6, 2.2, .6, 0, 1.1, 0, trunk), bx(2.6, 1.5, 2.6, 0, 2.95, 0, leaf1), bx(1.7, 1, 1.7, 0, 4.2, 0, leaf2), bx(.9, .6, 2.9, 0, 2.6, 0, leaf2), bx(2.9, .6, .9, 0, 3.3, 0, leaf1)]);
+GEO.oak = tree('#6fa83c', '#86bd4a', '#7a5230');
+GEO.autumn = tree('#d9822b', '#e8a23c', '#76492a');
+GEO.cherry = tree('#f0a8b8', '#f8c8d3', '#7d5238');
+GEO.pine = mg([bx(.5, 1.2, .5, 0, .6, 0, '#6b4a2e'), bx(3, .8, 3, 0, 1.6, 0, '#3f7a45'), bx(2.3, .8, 2.3, 0, 2.4, 0, '#468650'), bx(1.6, .8, 1.6, 0, 3.2, 0, '#3f7a45'), bx(.8, .9, .8, 0, 4.05, 0, '#4f9459')]);
+GEO.snowpine = mg([bx(.5, 1.2, .5, 0, .6, 0, '#6b4a2e'), bx(3, .8, 3, 0, 1.6, 0, '#3d7455'), bx(3.1, .22, 3.1, 0, 2.06, 0, '#f4efe6'), bx(2.3, .8, 2.3, 0, 2.4, 0, '#437c5b'), bx(2.4, .22, 2.4, 0, 2.86, 0, '#f4efe6'),
+  bx(1.6, .8, 1.6, 0, 3.2, 0, '#3d7455'), bx(.8, .9, .8, 0, 4.05, 0, '#f4efe6')]);
+GEO.jungle = mg([bx(.8, 5, .8, 0, 2.5, 0, '#6f4a2c'), bx(3.5, 1.1, 3.5, 0, 5.3, 0, '#3f8f3a'), bx(2.3, .9, 2.3, 0, 6.3, 0, '#52a443'), bx(1.1, 2.4, 1.1, 1.4, 1.6, 0, '#5a8f38'), bx(.5, 1.4, .5, -1.2, .7, .9, '#7a5230')]);
+GEO.palm = mg([bx(.5, 1.4, .5, 0, .7, 0, '#b78850'), bx(.5, 1.4, .5, .25, 2.1, 0, '#b78850'), bx(.5, 1.4, .5, .5, 3.5, 0, '#b78850'), bx(3.4, .22, .7, .5, 4.3, 0, '#5aaa3c'), bx(.7, .22, 3.4, .5, 4.3, 0, '#4a9a34'),
+  bx(2.4, .22, .7, .5, 4.5, 0, '#68b846', .78), bx(2.4, .22, .7, .5, 4.5, 0, '#68b846', -.78), bx(.5, .5, .5, .45, 4.0, .35, '#5a4028')]);
+GEO.acacia = mg([bx(.45, 2.6, .45, 0, 1.3, 0, '#7a5a38'), bx(.4, 1, .4, .5, 2.9, 0, '#7a5a38', .5), bx(4.4, .6, 4.4, 0, 3.3, 0, '#b4b24a'), bx(2.6, .5, 2.6, 0, 3.8, 0, '#c4c25a')]);
+GEO.cactus = mg([bx(.7, 2.6, .7, 0, 1.3, 0, '#5a9a4c'), bx(.8, .5, .5, .65, 1.5, 0, '#4f9144'), bx(.5, 1.2, .5, 1.0, 2.0, 0, '#4f9144'), bx(.5, .5, .5, -.6, 1.1, 0, '#4f9144'), bx(.5, .9, .5, -.9, 1.5, 0, '#4f9144')]);
+GEO.dead = mg([bx(.5, 3, .5, 0, 1.5, 0, '#4a3b33'), bx(1.5, .35, .35, .7, 2.4, 0, '#4a3b33'), bx(.35, 1.1, .35, 1.4, 2.8, 0, '#4a3b33'), bx(1.2, .3, .3, -.6, 1.8, 0, '#4a3b33'), bx(.3, .9, .3, -1.1, 2.2, 0, '#4a3b33')]);
+GEO.bush = mg([bx(1.2, .8, 1.2, 0, .4, 0, '#6a9d3a'), bx(.8, .5, .8, .35, .95, .1, '#7cb046')]);
+GEO.bushAu = mg([bx(1.2, .8, 1.2, 0, .4, 0, '#c8782c'), bx(.8, .5, .8, .35, .95, .1, '#e09a3a')]);
+GEO.bushDry = mg([bx(1.2, .7, 1.2, 0, .35, 0, '#b79b4a'), bx(.7, .4, .7, .3, .85, .1, '#c9ad5a')]);
+const flower = c => mg([bx(.12, .5, .12, 0, .25, 0, '#5f9a3a'), bx(.42, .22, .42, 0, .6, 0, c), bx(.16, .16, .16, 0, .72, 0, '#f6d04d')]);
+GEO.flowerA = flower('#e8607a'); GEO.flowerB = flower('#f7e08a'); GEO.flowerC = flower('#a58be0'); GEO.flowerD = flower('#ffffff');
+GEO.mush = mg([bx(.32, .5, .32, 0, .25, 0, '#f1e6d0'), bx(.9, .35, .9, 0, .67, 0, '#d8453a'), bx(.2, .1, .2, .2, .86, .1, '#ffffff')]);
+GEO.reed = mg([bx(.14, 1.5, .14, 0, .75, 0, '#7f9a4a'), bx(.14, 1.1, .14, .3, .55, .1, '#6f8a3e'), bx(.14, 1.8, .14, -.25, .9, -.1, '#8aa456'), bx(.22, .35, .22, 0, 1.6, 0, '#6a4a2a')]);
+const rock = (a, b) => mg([bx(1.4, .9, 1.2, 0, .45, 0, a), bx(.8, .6, .8, .7, .3, .35, b), bx(.7, .5, .7, -.5, .25, -.5, b)]);
+GEO.rock = rock('#9d8b78', '#b3a08c'); GEO.rockD = rock('#4a3c38', '#5c4a45'); GEO.rockI = rock('#bfe0e8', '#dff1f5');
+GEO.mound = mg([bx(1.8, .45, 1.4, 0, .22, 0, '#f4efe6'), bx(1, .3, .9, .5, .55, .1, '#fbf8f1')]);
+GEO.ember = mg([bx(.5, 1.3, .5, 0, .65, 0, '#e8683a'), bx(.35, .8, .35, .3, .4, .15, '#f58a4a')]);
+GEO.crystal = mg([bx(.6, 2.2, .6, 0, 1.1, 0, '#9ad7e6', .4), bx(.4, 1.4, .4, .5, .7, .2, '#bfe8f2', .8)]);
+const OBJ_MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _sc = new THREE.Vector3(), _e = new THREE.Euler(), _ic = new THREE.Color();
+
+function spawnTile(u, v, b, h, add) {
+  const R = s => H32(u, v, s), grid = (u % 4 === 1 && v % 4 === 1), f = fbm(u / 60, v / 60, 21), flw = () => R(9) < .25 ? 'flowerA' : R(9) < .5 ? 'flowerB' : R(9) < .75 ? 'flowerC' : 'flowerD';
+  switch (b) {
+    case B.PLAINS: if (grid && R(1) < (f > .58 ? .5 : .06)) add('oak', 1); if (R(2) < .05) add('bush', 2); if (R(3) < .09) add(flw(), 3); if (R(4) < .006) add('rock', 4); break;
+    case B.FOREST: if (grid && R(1) < .85) add(R(2) < .2 ? 'pine' : 'oak', 1); if (R(3) < .08) add('bush', 2); if (R(4) < .012) add('mush', 3); break;
+    case B.AUTUMN: if (grid && R(1) < .8) add('autumn', 1); if (R(3) < .07) add('bushAu', 2); if (R(4) < .01) add('mush', 3); break;
+    case B.CHERRY: if (grid && R(1) < .7) add('cherry', 1); if (R(3) < .14) add(R(9) < .5 ? 'flowerA' : 'flowerD', 3); if (R(4) < .04) add('bush', 4); break;
+    case B.JUNGLE: if (grid && R(1) < .55) add('jungle', 1); if (R(3) < .15) add('bush', 2); if (R(4) < .02) add('mush', 3); break;
+    case B.SAVANNA: if (grid && R(1) < .1) add('acacia', 1); if (R(2) < .04) add('bushDry', 2); if (R(3) < .012) add('rock', 3); break;
+    case B.DESERT: if (grid && R(1) < .07) add('cactus', 1); if (R(2) < .015) add('cactus', 2); if (R(3) < .02) add('rock', 3); if (R(4) < .02) add('bushDry', 4); break;
+    case B.TAIGA: if (grid && R(1) < .8) add('pine', 1); if (R(2) < .03) add('bush', 2); if (R(3) < .012) add('rock', 3); break;
+    case B.TUNDRA: if (grid && R(1) < (f > .52 ? .5 : .1)) add('snowpine', 1); if (R(2) < .06) add('mound', 2); if (R(3) < .012) add('rockI', 3); break;
+    case B.SWAMP: if (grid && R(1) < .16) add('dead', 1); if (R(2) < .07) add('mush', 2); if (R(3) < .16) add('reed', 3); if (R(4) < .06) add('bush', 4); break;
+    case B.BEACH: if (grid && R(1) < .07) add('palm', 1); if (R(2) < .012) add('rock', 2); break;
+    case B.MOUNTAIN: if (R(1) < .1) add('rock', 1); if (grid && h < 6 && R(2) < .12) add('snowpine', 2); if (R(3) < .006) add('crystal', 3); break;
+    case B.VOLCANIC: if (R(1) < .16) add('rockD', 1); if (grid && R(2) < .05) add('dead', 2); if (R(3) < .025) add('ember', 3); break;
+  }
+}
+function makeObjects(x0, z0, size, shadows) {
+  const L = {}, x1 = Math.min(NT, x0 + size), z1 = Math.min(NT, z0 + size);
+  for (let v = z0; v < z1; v++) for (let u = x0; u < x1; u++) {
+    const k = tile(u, v), b = BIO[k]; if (b <= 1 || b === B.LAVA) continue; const h = HGT[k] / 2;
+    spawnTile(u, v, b, h, (type, sd) => { (L[type] || (L[type] = [])).push([u + .5 + (type.startsWith('flower') || type === 'reed' || type === 'mush' || type === 'bush' || type.startsWith('rock') || type === 'mound' ? (H32(u, v, sd * 7 + 1) - .5) * .7 : 0),
+      v + .5 + (type.startsWith('flower') || type === 'reed' || type === 'mush' || type === 'bush' || type.startsWith('rock') || type === 'mound' ? (H32(u, v, sd * 7 + 2) - .5) * .7 : 0), h, H32(u, v, sd * 7 + 3), H32(u, v, sd * 7 + 4)]); });
+  }
+  const grp = new THREE.Group();
+  for (const type in L) {
+    const A = L[type], im = new THREE.InstancedMesh(GEO[type], OBJ_MAT, A.length);
+    for (let i = 0; i < A.length; i++) {
+      const [x, z, h, r, r2] = A[i], s = .88 + .3 * r2; _p.set(x, h, z); _e.set(0, Math.floor(r * 4) * Math.PI / 2, 0); _q.setFromEuler(_e); _sc.set(s, s * (.9 + .25 * r), s); _m.compose(_p, _q, _sc); im.setMatrixAt(i, _m);
+      const sh = .92 + .16 * r2; _ic.setRGB(sh, sh, sh); im.setColorAt(i, _ic);
+    }
+    im.frustumCulled = false; im.castShadow = shadows; im.instanceMatrix.needsUpdate = true; grp.add(im);
+  }
+  return grp;
+}
+
+/* ================================================================== *
+ *  4. ESCENA, LUCES, CAMARA ISOMETRICA
+ * ================================================================== */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#3f8fb0');
+scene.add(new THREE.HemisphereLight(0xffe9cc, 0x8a6a4a, 1.0));
+const sun = new THREE.DirectionalLight(0xffd9a0, 2.7);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
+Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 160 });
+scene.add(sun, sun.target);
+const SUN_DIR = new THREE.Vector3(-0.9, 1.1, 0.55).normalize();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 9000);
+const CAM_DIR = new THREE.Vector3(1, 1, 1).normalize();
+let viewH = 22, viewTarget = 22, shadowOn = true;
+function onResize() { renderer.setSize(innerWidth, innerHeight); }
+addEventListener('resize', onResize); onResize();
+const water = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000), new THREE.MeshPhongMaterial({ color: 0x3fa6cf, transparent: true, opacity: .6, shininess: 70, specular: 0xffe7c0, depthWrite: false }));
+water.rotation.x = -Math.PI / 2; water.position.set(NT / 2, -.2, NT / 2); water.renderOrder = 5; scene.add(water);
+
+/* ================================================================== *
+ *  5. PERSONAJE (zombi con esqueleto, caminata por codigo)
+ * ================================================================== */
+const player = new THREE.Group(); scene.add(player);
+const blob = new THREE.Mesh(new THREE.CircleGeometry(.5, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .25, depthWrite: false }));
+blob.rotation.x = -Math.PI / 2; blob.position.y = .03; player.add(blob);
+const zWrap = new THREE.Group(); player.add(zWrap); const zb = {};
+new Promise((ok, no) => { const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder); L.load(LOCAL ? '/models/cab/zombie_rig.glb' : './zombie_rig.glb', g => ok(g.scene), undefined, no); })
+.then(src => {
+  const m = SkeletonUtils.clone(src); m.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(m, true), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), k = PH / sz.y;
+  m.scale.setScalar(k); m.position.set(-c.x * k, -b.min.y * k, -c.z * k);
+  m.traverse(n => { if (n.isMesh) { n.castShadow = true; n.frustumCulled = false; } if (n.isBone) zb[n.name] = { b: n, q: n.quaternion.clone(), p: n.position.clone() }; });
+  zWrap.rotation.y = -Math.PI / 2; zWrap.add(m);
+}).catch(e => console.warn('zombi no cargó', e));
+const _qe = new THREE.Quaternion(), _eu = new THREE.Euler();
+function zRot(n, x, y, z) { const r = zb[n]; if (!r) return; _eu.set(x || 0, y || 0, z || 0); _qe.setFromEuler(_eu); r.b.quaternion.copy(r.q).multiply(_qe); }
+function zAnimate(ph, sp, t) {
+  if (!zb.Hip) return;
+  const S = Math.sin(ph), C = Math.cos(ph), A = 0.6 * sp;
+  zRot('L_Thigh', 0, 0, S * A); zRot('R_Thigh', 0, 0, -S * A);
+  zRot('L_Calf', 0, 0, Math.max(0, -Math.cos(ph + 0.6)) * 0.75 * sp); zRot('R_Calf', 0, 0, Math.max(0, Math.cos(ph + 0.6)) * 0.75 * sp);
+  zRot('L_Foot', 0, 0, -S * A * 0.4); zRot('R_Foot', 0, 0, S * A * 0.4);
+  const lift = 0.05 * sp;
+  zRot('L_Upperarm', 0, 0, -S * 0.35 * sp - lift); zRot('R_Upperarm', 0, 0, S * 0.35 * sp - lift);
+  zRot('L_Forearm', 0, 0, -0.12 * sp); zRot('R_Forearm', 0, 0, -0.12 * sp);
+  const br = Math.sin(t * 2.2) * 0.025 * (1 - sp);
+  zRot('Spine01', 0, S * 0.12 * sp, 0.06 * sp + br); zRot('Spine02', 0, -S * 0.12 * sp, 0.05 * sp + br);
+  zRot('Head', 0, -S * 0.1 * sp + Math.sin(t * 0.9) * 0.05 * (1 - sp), -0.05 * sp);
+  zb.Hip.b.position.y = zb.Hip.p.y + Math.abs(C) * 0.012 * sp - 0.006 * sp;
+}
+
+/* ================================================================== *
+ *  6. ENTRADA Y BOTONES
+ * ================================================================== */
+const keys = Object.create(null);
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase())) e.preventDefault(); });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
+const ptrs = new Map(); let joy = null, pinchD = 0, follow = true, running = false; const jin = { x: 0, y: 0 }, camT = new THREE.Vector3(); const cv = renderer.domElement;
+const clampV = v => Math.max(6, Math.min(3300, v));
+cv.addEventListener('wheel', e => { e.preventDefault(); viewTarget = clampV(viewTarget * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); pinchD = 0; joy = ptrs.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null; });
+const pup = e => { ptrs.delete(e.pointerId); pinchD = 0; if (joy && joy.id === e.pointerId) { joy = null; jin.x = jin.y = 0; } };
+cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', pup);
+cv.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  if (ptrs.size === 1) {
+    if (follow && joy && joy.id === e.pointerId) { let dx = e.clientX - joy.x, dy = e.clientY - joy.y; const R = 46, l = Math.hypot(dx, dy); if (l > R) { dx *= R / l; dy *= R / l; } jin.x = l < 8 ? 0 : dx / R; jin.y = l < 8 ? 0 : dy / R; }
+    else if (!follow) { const s = viewH / innerHeight, dx = e.clientX - p[0], dy = e.clientY - p[1]; camT.x -= (dx + dy) * s * 0.7071; camT.z -= (-dx + dy) * s * 0.7071; p[0] = e.clientX; p[1] = e.clientY; }
+  } else { p[0] = e.clientX; p[1] = e.clientY; jin.x = jin.y = 0; joy = null; const a = [...ptrs.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (pinchD) viewTarget = clampV(viewTarget * pinchD / d); pinchD = d; }
+});
+const $ = id => document.getElementById(id);
+$('bz+').onclick = () => viewTarget = clampV(viewTarget / 1.5); $('bz-').onclick = () => viewTarget = clampV(viewTarget * 1.5);
+$('bfar').onclick = () => { follow = false; $('bfol').classList.remove('on'); viewTarget = 3000; camT.set(NT / 2, 0, NT / 2); };
+$('bfol').onclick = () => { follow = true; camT.copy(player.position); if (viewTarget > 120) viewTarget = 22; $('bfol').classList.add('on'); };
+$('brun').onclick = () => { running = !running; $('brun').classList.toggle('on', running); };
+const bio = $('bio'); bio.innerHTML = Object.keys(BNAME).map(i => `<button data-i="${i}">${BNAME[i]}</button>`).join('');
+$('bcity').onclick = () => bio.classList.toggle('o');
+const found = {};
+function findBiome(id) {
+  if (found[id]) return found[id];
+  for (let i = 0; i < 600000; i++) {
+    const u = (H32(i, 1, 99) * NT) | 0, v = (H32(i, 2, 99) * NT) | 0; if (bioAt(u, v) !== id) continue;
+    let ok = 1; for (let a = -4; a <= 4 && ok; a += 2) for (let b = -4; b <= 4; b += 2) if (bioAt(u + a, v + b) !== id) { ok = 0; break; }
+    if (ok) return found[id] = [u, v];
+  }
+  return null;
+}
+bio.onclick = e => { const b = e.target.closest('button'); if (!b) return; bio.classList.remove('o'); const r = findBiome(+b.dataset.i); if (r) teleport(r[0], r[1]); };
+const walkable = (u, v, fromH) => { const b = bioAt(Math.floor(u), Math.floor(v)); if (b <= 1 || b === B.LAVA) return false; return hAt(Math.floor(u), Math.floor(v)) - fromH <= 1.01; };
+function teleport(u, v) {
+  let best = null; for (let r = 0; r < 60 && !best; r++) for (let a = -r; a <= r && !best; a++) for (let b = -r; b <= r; b++) { if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue; const bb = bioAt(u + a, v + b); if (bb > 1 && bb !== B.LAVA) { best = [u + a + .5, v + b + .5]; break; } }
+  if (!best) return; player.position.set(best[0], hAt(best[0] | 0, best[1] | 0), best[1]); follow = true; $('bfol').classList.add('on'); camT.copy(player.position); viewTarget = 22;
+}
+
+/* ================================================================== *
+ *  7. CHUNKS POR NIVEL DE ZOOM + BUCLE
+ * ================================================================== */
+const chunks = new Map(); let pendingLevel = 0, activeK = 1;
+const levelFor = vh => vh <= 60 ? 1 : vh <= 130 ? 2 : vh <= 260 ? 4 : vh <= 520 ? 8 : 0;
+const farGroup = new THREE.Group(); scene.add(farGroup);
+function addChunk(k, cx, cz) { const key = k + ':' + cx + ':' + cz; if (chunks.has(key)) return; const m = buildChunk(k, cx, cz); chunks.set(key, m); (k === 16 ? farGroup : scene).add(m); }
+function dropChunk(key) { const m = chunks.get(key); m.parent.remove(m); m.geometry.dispose(); chunks.delete(key); }
+function updateChunks(budget) {
+  const k = levelFor(viewH); activeK = k; pendingLevel = 0;
+  farGroup.position.y = k ? -16 : 0;
+  if (!k) { for (const [key, m] of [...chunks]) if (m.userData.k !== 16) dropChunk(key); return; }
+  const size = N * k, asp = innerWidth / innerHeight, R = 0.5 * Math.hypot(viewH * asp, viewH * 1.75) + size * 0.8;
+  const cx0 = Math.floor((camT.x - R) / size), cx1 = Math.floor((camT.x + R) / size), cz0 = Math.floor((camT.z - R) / size), cz1 = Math.floor((camT.z + R) / size), need = [];
+  for (let cz = cz0; cz <= cz1; cz++) for (let cx = cx0; cx <= cx1; cx++) {
+    if (cx < 0 || cz < 0 || cx * size >= NT || cz * size >= NT) continue;
+    const dx = (cx + .5) * size - camT.x, dz = (cz + .5) * size - camT.z; if (Math.hypot(dx, dz) > R + size * .75) continue; need.push([cx, cz, dx * dx + dz * dz]);
+  }
+  need.sort((a, b) => a[2] - b[2]); const have = new Set(); let built = 0;
+  for (const [cx, cz] of need) { const key = k + ':' + cx + ':' + cz; have.add(key); if (!chunks.has(key)) { if (built < budget) { addChunk(k, cx, cz); built++; } else pendingLevel++; } }
+  for (const [key, m] of [...chunks]) {
+    const mk = m.userData.k; if (mk === 16) continue;
+    if (mk !== k) dropChunk(key);
+    else if (!have.has(key)) { const dx = (m.userData.cx + .5) * size - camT.x, dz = (m.userData.cz + .5) * size - camT.z; if (Math.hypot(dx, dz) > R + size * 1.8) dropChunk(key); }
+  }
+}
+const clock = new THREE.Clock(); let walkPhase = 0, zSp = 0, facing = 0, lastInfo = 0;
+function frame() {
+  const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
+  let sx = jin.x, sy = jin.y;
+  if (keys['a'] || keys['arrowleft']) sx -= 1; if (keys['d'] || keys['arrowright']) sx += 1; if (keys['w'] || keys['arrowup']) sy -= 1; if (keys['s'] || keys['arrowdown']) sy += 1;
+  const sl = Math.hypot(sx, sy); if (sl > 1) { sx /= sl; sy /= sl; }
+  const mvx = (sx + sy) * 0.7071, mvz = (-sx + sy) * 0.7071, moving = sl > 0.12, SPEED = running ? 12 : 2.4;
+  const ph = hAt(Math.floor(player.position.x), Math.floor(player.position.z));
+  if (moving) {
+    const nx = player.position.x + mvx * SPEED * dt, nz = player.position.z + mvz * SPEED * dt;
+    if (walkable(nx, player.position.z, ph)) player.position.x = nx; if (walkable(player.position.x, nz, ph)) player.position.z = nz;
+    const want = Math.atan2(mvx, mvz); const d = ((want - facing + Math.PI * 3) % (Math.PI * 2)) - Math.PI; facing += d * (1 - Math.exp(-dt * 14));
+    player.rotation.y = facing; walkPhase += dt * SPEED * 5.4;
+  }
+  const gy = hAt(Math.floor(player.position.x), Math.floor(player.position.z)); player.position.y += (gy - player.position.y) * (1 - Math.exp(-dt * 20));
+  zSp += ((moving ? 1 : 0) - zSp) * Math.min(1, dt * 8); zAnimate(walkPhase, zSp, t);
+  if (follow) camT.lerp(player.position, 1 - Math.exp(-dt * 8));
+  viewH += (viewTarget - viewH) * (1 - Math.exp(-dt * 9));
+  const asp = innerWidth / innerHeight; camera.left = -viewH * asp / 2; camera.right = viewH * asp / 2; camera.top = viewH / 2; camera.bottom = -viewH / 2; camera.updateProjectionMatrix();
+  camera.position.copy(camT).addScaledVector(CAM_DIR, 3000); camera.lookAt(camT);
+  shadowOn = viewH < 45; sun.castShadow = shadowOn; renderer.shadowMap.autoUpdate = shadowOn;
+  sun.position.copy(player.position).addScaledVector(SUN_DIR, 70); sun.target.position.copy(player.position); sun.target.updateMatrixWorld();
+  player.scale.setScalar(Math.max(1, viewH / 40));
+  updateChunks(pendingLevel > 0 || !chunks.size ? 5 : 3);
+  renderer.render(scene, camera);
+  if (t - lastInfo > .5) { lastInfo = t; $('info').textContent = (BNAME[bioAt(Math.floor(player.position.x), Math.floor(player.position.z))] || 'Costa') + ' · ' + Math.floor(player.position.x) + ',' + Math.floor(player.position.z) + ' · vista ' + Math.round(viewH); }
+  requestAnimationFrame(frame);
+}
+(async function boot() {
+  const FS = N * 16; let n = 0; const tot = Math.ceil(NT / FS) ** 2;
+  for (let cz = 0; cz * FS < NT; cz++) for (let cx = 0; cx * FS < NT; cx++) { addChunk(16, cx, cz); n++; $('load').textContent = 'Generando el mapa… ' + Math.round(n / tot * 100) + '%'; await new Promise(r => setTimeout(r)); }
+  // punto de inicio: una llanura cerca del centro
+  let sp = null; for (let r = 0; r < 700 && !sp; r += 4) for (let a = 0; a < 16 && !sp; a++) { const u = Math.floor(NT / 2 + Math.cos(a * .39) * r), v = Math.floor(NT / 2 + Math.sin(a * .39) * r); if (bioAt(u, v) === B.PLAINS && bioAt(u + 3, v) === B.PLAINS && bioAt(u, v + 3) === B.PLAINS) sp = [u, v]; }
+  if (!sp) sp = findBiome(B.FOREST) || [NT / 2, NT / 2]; teleport(sp[0], sp[1]); viewH = viewTarget = 22; camT.copy(player.position);
+  for (let i = 0; i < 8; i++) updateChunks(9);
+  $('load').remove(); frame();
+})();
+window.__game = { player, camT, get viewH() { return viewH; }, set viewTarget(v) { viewTarget = v; }, findBiome, teleport, B, bioAt, hAt };
+</script>
+</body>
+</html>
