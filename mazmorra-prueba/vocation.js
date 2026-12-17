@@ -39,7 +39,14 @@ function prepare(root){
 }
 const ZN=['head','torso','legs','feet'];
 class V{
-  constructor(gltf){this.root=gltf.scene;this.mats=prepare(this.root);this.mixer=new T.AnimationMixer(this.root);this.actions={};for(const a of gltf.animations)this.actions[a.name]=this.mixer.clipAction(a);this.cur=null}
+  constructor(gltf){this.root=gltf.scene;this.mats=prepare(this.root);this.mixer=new T.AnimationMixer(this.root);this.actions={};this.stride={};
+    for(const a of gltf.animations){
+      // quitar root motion: el desplazamiento lo hace el juego, el clip se reproduce en el sitio
+      const hp=a.tracks.find(t=>t.name==='Hip.position');
+      if(hp){const v=hp.values,n=hp.times.length;this.stride[a.name]=Math.hypot(v[(n-1)*3]-v[0],v[(n-1)*3+1]-v[1],v[(n-1)*3+2]-v[2])/a.duration}   // unidades de modelo por segundo
+      a.tracks=a.tracks.filter(t=>!/^(BoneRoot|Hip)\.position$/.test(t.name));
+      this.actions[a.name]=this.mixer.clipAction(a)}
+    this.cur=null}
   setZones(o){for(const m of this.mats){const U=m.userData.U;ZN.forEach((k,i)=>{const c=o[k];if(c){U.uC.value[i].set(c);U.uOn.value.setComponent(i,1)}else U.uOn.value.setComponent(i,0)})}}
   play(name,fade=.2,loop=true){const a=this.actions[name];if(!a||this.cur===a)return;a.reset();a.setLoop(loop?T.LoopRepeat:T.LoopOnce,Infinity);a.clampWhenFinished=!loop;if(this.cur)this.cur.crossFadeTo(a,fade,false);a.play();this.cur=a}
   update(dt){this.mixer.update(dt)}

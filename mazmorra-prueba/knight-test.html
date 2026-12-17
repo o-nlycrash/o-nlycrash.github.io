@@ -13,7 +13,7 @@ const S=new T.Scene();S.background=new T.Color(0x4a4036);S.add(new T.HemisphereL
 const fl=new T.Mesh(new T.CircleGeometry(2.5,40),new T.MeshStandardMaterial({color:0x6a5d4d}));fl.rotation.x=-Math.PI/2;S.add(fl);
 const C=new T.PerspectiveCamera(32,innerWidth/innerHeight,.1,100);const Q=new URLSearchParams(location.search);const el=+(Q.get('el')||28)*Math.PI/180;C.position.set(0,Math.sin(el)*7,Math.cos(el)*7);C.lookAt(0,.9,0);
 let V;const clock=new T.Clock();
-(async()=>{V=await Vocation.load(await (await fetch('models/knight.glb')).arrayBuffer());
+(async()=>{V=await Vocation.load(await (await fetch('models/knight2.glb')).arrayBuffer());
  const bb=new T.Box3().setFromObject(V.root),k=2.1/(bb.max.y-bb.min.y);V.root.scale.setScalar(k);V.root.rotation.y=-Math.PI/2;
  const b2=new T.Box3().setFromObject(V.root);V.root.position.y-=b2.min.y;S.add(V.root);
  const bx=document.getElementById('b');Object.keys(V.actions).forEach(n=>{const e=document.createElement('button');e.textContent=n;e.onclick=()=>V.play(n);bx.appendChild(e)});V.play(Q.get('a')||'idle');

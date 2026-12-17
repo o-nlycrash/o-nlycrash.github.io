@@ -72,8 +72,8 @@ async function loadBig(name,maxd,ol=.03){try{const gl=await parse(await getBuf('
 const MIX=[],CHR=[];
 async function spawnVoc(key,o){const V=await Vocation.load(await getBuf('models/'+key+'.glb'));const g=V.root;g.rotation.y=-Math.PI/2;g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(g);const k=(o.h||2.3)/(bb.max.y-bb.min.y);g.scale.setScalar(k);g.position.y=-bb.min.y*k;const root=new T.Group();root.add(g);
  g.traverse(m=>{if(m.isMesh){m.frustumCulled=false;m.castShadow=m.receiveShadow=true;if(m.isSkinnedMesh){const h=new T.SkinnedMesh(m.geometry,hm(.03/k));h.bind(m.skeleton,m.bindMatrix);h.frustumCulled=false;h.position.copy(m.position);h.quaternion.copy(m.quaternion);h.scale.copy(m.scale);m.parent.add(h)}}});
- if(o.zones)V.setZones(o.zones);const mx=V.mixer,A={idle:V.actions.idle,walk:V.actions.walk,atk:V.actions.slash};if(A.atk)A.atk.timeScale=2.4;if(A.idle)A.idle.timeScale=1.6;
- const c={root,mx,A,V,cur:null,x:o.x,z:o.z,yaw:o.yaw||0,name:o.name,hp:o.hp==null?1:o.hp,say:o.say,vx:0,vz:0};root.position.set(o.x,0,o.z);root.rotation.y=c.yaw+FACE;
+ if(o.zones)V.setZones(o.zones);const mx=V.mixer,A={idle:V.actions.idle,walk:V.actions.walk,atk:V.actions.chop||V.actions.slash};const spd=o.spd||2.6;/* casillas/s */const st=(V.stride.walk||.4)*k;if(A.walk)A.walk.timeScale=spd/st;if(A.idle)A.idle.timeScale=1;if(A.atk)A.atk.timeScale=3;
+ const c={root,mx,A,V,spd,cur:null,x:o.x,z:o.z,yaw:o.yaw||0,name:o.name,hp:o.hp==null?1:o.hp,say:o.say,vx:0,vz:0};root.position.set(o.x,0,o.z);root.rotation.y=c.yaw+FACE;
  c.play=n=>{if(c.cur===n||!A[n])return;const a=A[n];a.reset().fadeIn(.15).play();if(c.cur&&A[c.cur])A[c.cur].fadeOut(.15);c.cur=n;if(n==='atk'){a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true}};c.play('idle');
  MIX.push(mx);CHR.push(c);if(o.name){const e=document.createElement('div');e.className='nm';e.innerHTML=o.name+(o.hp!=null?'<i><b style="width:'+(o.hp*100)+'%"></b></i>':'')+(o.say?'<em>'+o.say+'</em>':'');$('lab').appendChild(e);c.el=e}
  c.face=(x,z)=>{c.yaw=Math.atan2(x-c.x,z-c.z);root.rotation.y=c.yaw+FACE};return c}
@@ -208,7 +208,7 @@ async function buildDng(){const Zn=newZone();Zn.W=26;Zn.H=15;Zn.D=19;Zn.dark=tru
  Zn.g.add(place('chest',...S(14.9,4.9),0,1),place('chest',...S(9.5,10.3),.1,1));Zn.g.add(place('chestopen',...S(15.8,3.2),0,1),place('crate',...S(2.2,2.3),.2,1),place('crate',...S(3.1,2.5),-.3,.85),place('crate',...S(17.6,5.4),.4,1),place('meat',...S(11.2,5.1),.8,1,.02));for(const p of[[8.5,5.1],[9.5,5.0],[7.0,7.6],[2.6,9.6]])Zn.g.add(place('bag',...S(p[0],p[1]),Math.random()*6,.9));
  for(const p of[[6.8,2.2,40,.6],[6.3,1.1,24,.4],[19.5,5.2,46,.7],[2.9,9.3,34,.5],[10.1,10.5,40,.55],[11.5,10.6,22,.4],[14.8,5.4,16,.4]])coins(Zn,...S(p[0],p[1]),p[2],p[3]);
  Zn.chars=[
-  ['knight',11.8,5.9,{name:'Caballero',hp:1,h:2.2,player:1,yaw:1.57,voc:1,zones:{torso:'#3a64c8',legs:'#8a2a2a'}}],
+  ['knight2',11.8,5.9,{name:'Caballero',hp:1,h:2.2,player:1,yaw:1.57,voc:1,zones:{torso:'#3a64c8',legs:'#8a2a2a'}}],
   ['cazador_m',9.6,2.2,{name:'Cazador Real',hp:1,yaw:2.4}],
   ['chaman_m',12.6,1.7,{name:'Chamán Anciano',hp:1,yaw:2.2}],
   ['arcanista_m',15.4,10.4,{name:'Arcanista Eldon',hp:1,say:'¡Fuego gran umbra!',yaw:-2.4}]];
@@ -225,7 +225,7 @@ addEventListener('keydown',e=>{K[e.code]=1;if(e.code==='Space'){e.preventDefault
 addEventListener('wheel',e=>{Dsp=Math.min(34,Math.max(9,Dsp*(1+Math.sign(e.deltaY)*.08)))},{passive:true});
 const JS={x:0,z:0};{const st=$('stick'),kn=st.firstElementChild;let act=null;const mv=e=>{const t=[...e.touches].find(t=>t.identifier===act);if(!t)return;const b=st.getBoundingClientRect(),dx=t.clientX-b.left-60,dz=t.clientY-b.top-60,l=Math.hypot(dx,dz)||1,k=Math.min(1,l/50);JS.x=dx/l*k;JS.z=dz/l*k;kn.style.transform=`translate(${JS.x*30}px,${JS.z*30}px)`};st.addEventListener('touchstart',e=>{act=e.changedTouches[0].identifier;mv(e)});st.addEventListener('touchmove',mv);st.addEventListener('touchend',()=>{act=null;JS.x=JS.z=0;kn.style.transform=''});$('atk').addEventListener('touchstart',e=>{e.preventDefault();attack()})}
 function ftext(txt,x,y,z,color){const e=document.createElement('div');e.className='ft';e.textContent=txt;e.style.color=color;$('lab').appendChild(e);FT.push({e,x,y,z,t:0})}
-let atkT=0;function attack(){if(!PL||atkT>0)return;atkT=.9;PL.play('atk');if(PL.A.atk)PL.A.atk.reset().play();const o=CHR.find(c=>c!==PL&&c.name&&Math.hypot(c.x-PL.x,c.z-PL.z)<4);ftext('¡Tajo!',PL.x,2.1,PL.z,'#ff5a4a');if(o){ftext('-'+(60+Math.floor(Math.random()*40)),o.x,2.0,o.z,'#ff3a3a')}}
+let atkT=0;function attack(){if(!PL||atkT>0)return;atkT=PL.A.atk&&PL.V?1.6:.9;PL.play('atk');if(PL.A.atk)PL.A.atk.reset().play();const o=CHR.find(c=>c!==PL&&c.name&&Math.hypot(c.x-PL.x,c.z-PL.z)<4);ftext('¡Tajo!',PL.x,2.1,PL.z,'#ff5a4a');if(o){ftext('-'+(60+Math.floor(Math.random()*40)),o.x,2.0,o.z,'#ff3a3a')}}
 const v3=new T.Vector3();function proj(x,y,z){v3.set(x,y,z).project(cam);return[(v3.x*.5+.5)*innerWidth,(-v3.y*.5+.5)*innerHeight,v3.z<1]}
 async function enter(name){$('load').style.display='flex';await new Promise(r=>setTimeout(r,30));if(!zones[name]){zones[name]=await(name==='plaza'?buildPlaza():buildDng());const Zn=zones[name];for(const c of Zn.chars){const o=Object.assign({},c[3],{x:c[1]+Zn.offs[0],z:c[2]+Zn.offs[1]});const ch=await spawnChar(c[0],o);ch.zone=name;ch.isP=!!c[3].player;if(ch.el)ch.el.style.display='none';Zn.g.add(ch.root);(Zn.cs||(Zn.cs=[])).push(ch)}if(Zn.spiders)for(const s of Zn.spiders)spider(Zn,s[0]+Zn.offs[0],s[1]+Zn.offs[1])}
  if(Z){scene.remove(Z.g);Z.cs.forEach(c=>c.el&&(c.el.style.display='none'))}Z=zones[name];scene.add(Z.g);scene.background=new T.Color(Z.dark?0x000000:Z.bg);PL=Z.cs.find(c=>c.isP);PL.tx=Math.floor(PL.x);PL.tz=Math.floor(PL.z);PL.x=PL.tx+.5;PL.z=PL.tz+.5;PL.mv=null;PL.root.position.set(PL.x,0,PL.z);Z.cs.forEach(c=>c.el&&(c.el.style.display=''));Dsp=Q.get('d')?+Q.get('d'):Z.D;tgt.set(PL.x,0,PL.z);document.querySelectorAll('#ui button').forEach(b=>b.classList.toggle('a',b.dataset.z===name));$('load').style.display='none'}
@@ -237,7 +237,7 @@ function frame(){requestAnimationFrame(frame);if(!Z)return;const dt=Math.min(.05
  // movimiento por casillas (SQM)
  let ix=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),iz=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0);if(!ix&&!iz){if(Math.abs(JS.x)>.35)ix=Math.sign(JS.x);if(Math.abs(JS.z)>.35)iz=Math.sign(JS.z)}
  if(atkT>0)atkT-=dt;
- if(!PL.mv&&atkT<=0&&(ix||iz)){const nx=PL.tx+ix,nz=PL.tz+iz,ok=(x,z)=>Z.walk(x+.5,z+.5);if(ok(nx,nz)&&(!(ix&&iz)||(ok(PL.tx+ix,PL.tz)&&ok(PL.tx,PL.tz+iz)))){PL.mv={fx:PL.x,fz:PL.z,tx:nx+.5,tz:nz+.5,t:0,d:(ix&&iz)?.3:.22};PL.tx=nx;PL.tz=nz;PL.yaw=Math.atan2(ix,iz);PL.root.rotation.y=PL.yaw+FACE}else if(ix||iz){PL.yaw=Math.atan2(ix,iz);PL.root.rotation.y=PL.yaw+FACE}}
+ if(!PL.mv&&atkT<=0&&(ix||iz)){const nx=PL.tx+ix,nz=PL.tz+iz,ok=(x,z)=>Z.walk(x+.5,z+.5);if(ok(nx,nz)&&(!(ix&&iz)||(ok(PL.tx+ix,PL.tz)&&ok(PL.tx,PL.tz+iz)))){PL.mv={fx:PL.x,fz:PL.z,tx:nx+.5,tz:nz+.5,t:0,d:((ix&&iz)?1.4142:1)/(PL.spd||4.5)};PL.tx=nx;PL.tz=nz;PL.yaw=Math.atan2(ix,iz);PL.root.rotation.y=PL.yaw+FACE}else if(ix||iz){PL.yaw=Math.atan2(ix,iz);PL.root.rotation.y=PL.yaw+FACE}}
  if(PL.mv){const m=PL.mv;m.t+=dt;const k=Math.min(1,m.t/m.d);PL.x=m.fx+(m.tx-m.fx)*k;PL.z=m.fz+(m.tz-m.fz)*k;PL.play('walk');if(k>=1){PL.mv=null;if(!(ix||iz))PL.play('idle')}}else if(atkT<=0)PL.play('idle');
  PL.root.position.set(PL.x,0,PL.z);
  MIX.forEach(m=>m.update(dt));Z.upd.forEach(f=>f(TT));
