@@ -28,8 +28,8 @@ PROPS = json.load(open(os.path.join(DATA, 'props.json')))
 PROPS = {k: v for k, v in PROPS.items() if not k.startswith('_')}
 
 # ids de suelo
-GRASS, DIRT, COBBLE, STONE, SAND, SNOW, SWAMP, WATER, ICE, PLANK = range(10)
-FOREST, DESERT, ICEB, SWAMPB, SEA = range(5)
+GRASS, DIRT, COBBLE, STONE, SAND, SNOW, SWAMP, WATER, ICE, PLANK, ROCK, BASALT, LAVA, JUNG = range(14)
+FOREST, DESERT, ICEB, SWAMPB, SEA, MOUNTB, VOLCB, JUNB = range(8)
 
 S = N / 512.0  # factor de escala para que el mapa crezca con N
 
@@ -59,7 +59,9 @@ YY, XX = np.mgrid[0:N, 0:N].astype(np.float32)
 warp_x = (fbm(11, (96, 48, 24), (.5, .3, .2)) - .5) * 90 * S
 warp_y = (fbm(12, (96, 48, 24), (.5, .3, .2)) - .5) * 90 * S
 centers = [  # (bioma, x, y)  en coordenadas 512
-    (FOREST, 256, 320), (FOREST, 340, 205), (FOREST, 205, 445), (FOREST, 330, 440),
+    (FOREST, 256, 320), (FOREST, 340, 205), (JUNB, 205, 445), (JUNB, 330, 440), (JUNB, 255, 485),
+    (MOUNTB, 150, 235), (MOUNTB, 200, 175), (MOUNTB, 425, 190), (MOUNTB, 325, 135), (MOUNTB, 330, 385), (MOUNTB, 60, 150),
+    (VOLCB, 460, 470), (VOLCB, 415, 492), (VOLCB, 487, 425), (JUNB, 165, 492), (JUNB, 395, 455),
     (DESERT, 440, 305), (DESERT, 410, 420),
     (ICEB, 260, 80), (ICEB, 385, 105), (ICEB, 130, 105),
     (SWAMPB, 80, 335), (SWAMPB, 110, 435), (SWAMPB, 60, 230),
@@ -68,10 +70,11 @@ if S > 1:   # mundo grande: mas regiones para que haya variedad (el norte sigue 
     rr0 = random.Random(77)
     for _ in range(int(14 * S * S)):
         x = rr0.uniform(40, 472); y = rr0.uniform(40, 472); pr = rr0.random()
-        if y < 150: b = ICEB if pr < .82 else FOREST
-        elif x > 360: b = DESERT if pr < .82 else FOREST
-        elif x < 150: b = SWAMPB if pr < .82 else FOREST
-        else: b = FOREST if pr < .78 else rr0.choice([DESERT, ICEB, SWAMPB])
+        if y < 150: b = ICEB if pr < .72 else (MOUNTB if pr < .88 else FOREST)
+        elif x > 360: b = DESERT if pr < .62 else (VOLCB if (pr < .8 and y > 330) else (MOUNTB if pr < .9 else FOREST))
+        elif x < 150: b = SWAMPB if pr < .72 else (MOUNTB if pr < .86 else FOREST)
+        elif y > 390: b = JUNB if pr < .6 else FOREST
+        else: b = FOREST if pr < .66 else rr0.choice([MOUNTB, MOUNTB, JUNB, DESERT, ICEB, SWAMPB])
         centers.append((b, x, y))
 best = np.full((N, N), 1e9, np.float32)
 biome = np.zeros((N, N), np.uint8)
@@ -81,15 +84,18 @@ for b, cx, cy in centers:
     best[m] = d[m]
     biome[m] = b
 edge = np.minimum(np.minimum(XX, YY), np.minimum(N - 1 - XX, N - 1 - YY))
+_cv = fbm(19, (48, 24, 12), (.5, .3, .2))
+for _b, _x, _y, _r in [(VOLCB, 470, 445, 62), (VOLCB, 405, 485, 50), (JUNB, 255, 468, 66)]:   # regiones garantizadas
+    biome[(np.hypot(XX - _x * S, YY - _y * S) + (_cv - .5) * 70 * S) < _r * S] = _b
 coast = edge < (13 + 11 * fbm(21, (32, 16), (.6, .4))) * S
 biome[coast] = SEA
 
 ground = np.zeros((N, N), np.uint8)
-base_ground = {FOREST: GRASS, DESERT: SAND, ICEB: SNOW, SWAMPB: SWAMP, SEA: WATER}
+base_ground = {FOREST: GRASS, DESERT: SAND, ICEB: SNOW, SWAMPB: SWAMP, SEA: WATER, MOUNTB: ROCK, VOLCB: BASALT, JUNB: JUNG}
 for b, g in base_ground.items():
     ground[biome == b] = g
 # playas (anillo de arena junto al mar, salvo en el hielo)
-beach = (~coast) & (edge < (13 + 11 * fbm(21, (32, 16), (.6, .4)) + 4 * S) * S) & (biome != ICEB)
+beach = (~coast) & (edge < (13 + 11 * fbm(21, (32, 16), (.6, .4)) + 4 * S) * S) & (biome != ICEB) & (biome != VOLCB)
 ground[beach & (biome != DESERT)] = SAND
 
 n_a, n_b, n_c = fbm(31), fbm(32), fbm(33, (24, 12), (.6, .4))
@@ -98,6 +104,13 @@ ground[(biome == FOREST) & (n_a > .78) & (ground == GRASS)] = DIRT
 ground[(biome == DESERT) & (n_b > .72)] = STONE
 ground[(biome == ICEB) & (n_b > .74)] = STONE
 ground[(biome == SWAMPB) & (n_a > .66)] = GRASS      # islotes de hierba oscura
+alt = fbm(83, (64, 32, 16), (.5, .3, .2))
+ground[(biome == MOUNTB) & (alt > .74)] = SNOW         # cumbres nevadas
+ground[(biome == MOUNTB) & (n_a > .8) & (ground == ROCK)] = DIRT
+ground[(biome == MOUNTB) & (n_c > .72) & (alt < .46) & (ground == ROCK)] = GRASS   # praderas de altura
+ground[(biome == VOLCB) & (n_b > .7)] = ROCK           # cenizas grises
+ground[(biome == JUNB) & (n_a > .82)] = DIRT           # barro
+ground[(biome == JUNB) & (n_b > .82)] = GRASS          # claros
 variant = np.clip((fbm(41, (24, 12, 6), (.4, .35, .25)) * 10), 0, 9).astype(np.uint8)
 
 # ------------------------------------------------------------------ agua: rio, lagos, charcas
@@ -134,13 +147,23 @@ if S > 1:
         cx, cy, r = rl.uniform(40, 472), rl.uniform(40, 472), rl.uniform(3.5, 8)
         d = np.hypot(XX - cx * S, YY - cy * S) + (lk - .5) * 10 * S
         water |= d < r * S * .55
+water &= ~(biome == VOLCB)
+lava = np.zeros((N, N), bool)
+lava |= (biome == VOLCB) & (fbm(71, (40, 20, 10), (.5, .3, .2)) > .69) & (edge > 18 * S)
+_w = water.copy(); water[:] = False
+draw_river(465, 22, 46.0, 1.0, 400, 498, 77, w0=1.0)
+draw_river(420, 18, 40.0, 2.0, 430, 498, 78, w0=.9)
+lava |= water & (biome == VOLCB) & (edge > 12 * S)
+water[:] = _w
+water &= ~lava
 water &= ~coast
 frozen = water & (biome == ICEB)
 ground[water & ~frozen] = WATER
 ground[frozen] = ICE
+ground[lava] = LAVA
 
 blocked = np.zeros((N, N), bool)
-blocked |= (ground == WATER)
+blocked |= (ground == WATER) | (ground == LAVA)
 blocked[edge < 2] = True
 
 # ------------------------------------------------------------------ ciudades / aldeas
@@ -224,12 +247,12 @@ def road_line(a, b, width=1.6, g=DIRT, wobble=7):
                     if dx * dx + dy * dy <= width * width:
                         xx, yy = int(cx) + dx, int(cy) + dy
                         if 2 <= xx < N - 2 and 2 <= yy < N - 2 and not occupied_b[yy, xx]:
-                            if ground[yy, xx] == WATER or ground[yy, xx] == ICE or water[yy, xx]:
+                            if ground[yy, xx] == WATER or ground[yy, xx] == ICE or ground[yy, xx] == LAVA or water[yy, xx]:
                                 ground[yy, xx] = PLANK if not frozen[yy, xx] else ground[yy, xx]
                                 water[yy, xx] = False
                                 blocked[yy, xx] = False
                             elif ground[yy, xx] not in (PLANK, COBBLE):
-                                ground[yy, xx] = g
+                                ground[yy, xx] = ROCK if biome[yy, xx] == VOLCB else g
                             road_mask[yy, xx] = True
 
 
@@ -312,6 +335,9 @@ STYLES = {
     DESERT: dict(wall=['sandstone'], roof=['sand'], plaza=STONE, hs=(6, 9)),
     ICEB: dict(wall=['plaster', 'stone'], roof=['snow'], plaza=STONE, hs=(6, 8)),
     SWAMPB: dict(wall=['wood'], roof=['moss'], plaza=PLANK, hs=(5, 7)),
+    MOUNTB: dict(wall=['stone', 'cobble', 'stone'], roof=['dark', 'dark', 'snow'], plaza=STONE, hs=(6, 8)),
+    VOLCB: dict(wall=['stone', 'stone', 'cobble'], roof=['dark'], plaza=STONE, hs=(6, 8)),
+    JUNB: dict(wall=['wood', 'wood', 'plaster'], roof=['moss', 'moss', 'red'], plaza=PLANK, hs=(5, 7)),
 }
 
 
@@ -394,7 +420,10 @@ for c in [
 PRE = {FOREST: ['Roble', 'Pino', 'Prado', 'Valle', 'Río', 'Piedra', 'Monte', 'Cuervo', 'Lobo', 'Sol', 'Luna', 'Nueva'],
        DESERT: ['Arena', 'Oasis', 'Duna', 'Sol', 'Sed', 'Cobre', 'Roca', 'Palma', 'Sal'],
        ICEB: ['Nieve', 'Hielo', 'Cumbre', 'Escarcha', 'Frío', 'Cima', 'Ventisca', 'Alto'],
-       SWAMPB: ['Musgo', 'Lodo', 'Bruma', 'Sapo', 'Junco', 'Fango', 'Niebla', 'Cañaveral']}
+       SWAMPB: ['Musgo', 'Lodo', 'Bruma', 'Sapo', 'Junco', 'Fango', 'Niebla', 'Cañaveral'],
+       MOUNTB: ['Granito', 'Risco', 'Cantera', 'Cumbre', 'Peña', 'Trueno', 'Águila', 'Hierro'],
+       VOLCB: ['Brasa', 'Ceniza', 'Fragua', 'Magma', 'Azufre', 'Obsidiana', 'Humo', 'Cráter'],
+       JUNB: ['Liana', 'Selva', 'Esmeralda', 'Jaguar', 'Orquídea', 'Bambú', 'Palma', 'Colibrí']}
 SUF = ['blanca', 'dorada', 'verde', 'mar', 'real', 'hondo', 'seca', 'nuevo', 'fuerte', 'alto', 'bravo', 'oscuro', 'viejo', 'claro', 'bajo', 'grande']
 used_names = set(t['name'] for t in towns)
 
@@ -420,7 +449,7 @@ for _ in range(tries):
     patch = water[y - 22:y + 22, x - 26:x + 26]
     if patch.any() or blocked[y - 22:y + 22, x - 26:x + 26].any() or (biome[y - 22:y + 22, x - 26:x + 26] != b).any(): continue
     roll = random.random()
-    if roll < .16 and b in (SWAMPB, DESERT, FOREST):
+    if roll < .16 and b in (SWAMPB, DESERT, FOREST, VOLCB, MOUNTB, JUNB):
         make_ruins(x, y, 'ruinas_%d' % len(towns), 'Ruinas de ' + gen_name(b), False); n_r += 1
     else:
         nm = gen_name(b)
@@ -435,7 +464,7 @@ for _ in range(int(4000 * S * S)):
     if b == SEA: continue
     if any((x - sx) ** 2 + (y - sy) ** 2 < 150 * 150 for sx, sy in sites + cave_sites): continue
     if water[y - 6:y + 8, x - 7:x + 8].any() or blocked[y - 6:y + 8, x - 7:x + 8].any(): continue
-    nm = {FOREST: 'Cueva', DESERT: 'Tumba', ICEB: 'Gruta', SWAMPB: 'Cripta'}[b] + ' de ' + gen_name(b)
+    nm = {FOREST: 'Cueva', DESERT: 'Tumba', ICEB: 'Gruta', SWAMPB: 'Cripta', MOUNTB: 'Mina', VOLCB: 'Forja', JUNB: 'Templo'}[b] + ' de ' + gen_name(b)
     make_cave(dict(id='cave%d' % len(links), name=nm, x=x, y=y, biome=b, abs=True)); cave_sites.append((x, y)); n_c += 1
 print('procedurales: aldeas %d, ruinas %d, cuevas %d' % (n_v, n_r, n_c))
 
@@ -502,8 +531,30 @@ spawn_clear = np.zeros((N, N), bool)
 spawn_clear[cy0 - 6:cy0 + 8, cx0 - 8:cx0 + 8] = True
 occ_all = (occupied | blocked | (ground == WATER) | (ground == ICE) | (ground == PLANK) | spawn_clear)
 placed = {}
-for b in range(4):
-    for pid, dens, field, thr in BIOMES[str(b)]['props']:
+# --- cordilleras: crestas de riscos (crag) siguiendo curvas de nivel, con pasos abiertos
+alt2 = fbm(81, (56, 28, 14), (.5, .3, .2)); pas = fbm(82, (44, 22), (.6, .4))
+ridge = np.zeros((N, N), bool)
+_gy, _gx = np.gradient(alt2)
+_gm = np.hypot(_gx, _gy) + 1e-6
+for lv_ in (.38, .5, .62):
+    ridge |= (np.abs(alt2 - lv_) / _gm < 1.1) & (np.abs(alt2 - lv_) < .03)
+ridge &= (biome == MOUNTB) & (pas < .6) & ~water
+ridge = cv2.dilate(ridge.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+cells = ridge[:N // 2 * 2, :N // 2 * 2].reshape(N // 2, 2, N // 2, 2).any((1, 3))
+ncrag = 0
+rcr = random.Random(SEED + 9)
+for by_, bx_ in zip(*np.nonzero(cells)):
+    x0, y0 = int(bx_) * 2, int(by_) * 2
+    if occ_all[y0:y0 + 2, x0:x0 + 2].any() or blocked[y0:y0 + 2, x0:x0 + 2].any() or rcr.random() < .07:
+        continue
+    pid = 'crag_snow' if ground[y0, x0] == SNOW else 'crag'
+    add_prop(pid, x0 + 1 + (rcr.random() - .5) * .3, y0 + 1 + (rcr.random() - .5) * .3, rcr.randint(0, 359), PROPS[pid]['scale'][0] + rcr.random() * (PROPS[pid]['scale'][1] - PROPS[pid]['scale'][0]), rcr.randint(0, 9))
+    occ_all[y0:y0 + 2, x0:x0 + 2] = True; ncrag += 1
+print('riscos:', ncrag)
+for b in range(8):
+    for ent in BIOMES[str(b)]['props']:
+        pid, dens, field, thr = ent[:4]
+        gset = ent[4] if len(ent) > 4 else None
         P = PROPS[pid]
         if field == 'forest':
             f = np.clip((pn['forest'] - thr) / (1 - thr + 1e-6), 0, 1) ** 1.3
@@ -519,7 +570,7 @@ for b in range(4):
             p = p * (0.2 + 3 * near_water)
         cand = (biome == b) & (np.random.default_rng(SEED + zlib.crc32(pid.encode()) % 99991).random((N, N)) < p) & ~occ_all
         # solo suelos naturales
-        okg = np.isin(ground, [GRASS, DIRT, SAND, SNOW, SWAMP, STONE])
+        okg = np.isin(ground, gset if gset else [GRASS, DIRT, SAND, SNOW, SWAMP, STONE, ROCK, BASALT, JUNG])
         cand &= okg
         ys_, xs_ = np.nonzero(cand)
         order = np.random.default_rng(SEED + 5).permutation(len(ys_))
@@ -550,7 +601,7 @@ for gy in range(N // gs):
     row = ''
     for gx in range(N // gs):
         blk = biome[gy * gs:(gy + 1) * gs, gx * gs:(gx + 1) * gs]
-        row += str(int(np.bincount(blk.ravel(), minlength=5).argmax()))
+        row += str(int(np.bincount(blk.ravel(), minlength=8).argmax()))
     bgrid.append(row)
 
 # ------------------------------------------------------------------ escribir chunks
@@ -582,7 +633,7 @@ for cy in range(NC):
         vv = [vpad[y0 + r, x0:x0 + CH + 2].tobytes().decode() for r in range(CH + 2)]
         bl = np.packbits(blocked[y0:y0 + CH, x0:x0 + CH], axis=1, bitorder='little')   # 4 bytes por fila, bit i = casilla x0+i
         k = ['%08x' % int.from_bytes(bl[r].tobytes(), 'little') for r in range(CH)]
-        bio = int(np.bincount(biome[y0:y0 + CH, x0:x0 + CH].ravel(), minlength=5).argmax())
+        bio = int(np.bincount(biome[y0:y0 + CH, x0:x0 + CH].ravel(), minlength=8).argmax())
         data = dict(cx=cx, cy=cy, z=0, bi=bio, g=g, v=vv, k=k, o=obj_by.get((cx, cy), []), b=bld_by.get((cx, cy), []), l=lnk_by.get((cx, cy), []))
         s_ = json.dumps(data, separators=(',', ':'), ensure_ascii=False)
         tot += len(s_)
@@ -596,12 +647,13 @@ json.dump(world, open(os.path.join(DATA, 'world.json'), 'w', encoding='utf-8'), 
 
 # minimapa
 colors = {GRASS: (104, 156, 64), DIRT: (150, 112, 70), COBBLE: (186, 178, 160), STONE: (120, 120, 124), SAND: (226, 194, 124),
-          SNOW: (240, 246, 255), SWAMP: (58, 74, 48), WATER: (62, 122, 204), ICE: (196, 228, 246), PLANK: (140, 100, 60)}
+          SNOW: (240, 246, 255), SWAMP: (58, 74, 48), WATER: (62, 122, 204), ICE: (196, 228, 246), PLANK: (140, 100, 60),
+          ROCK: (122, 122, 134), BASALT: (62, 50, 48), LAVA: (255, 112, 24), JUNG: (34, 104, 52)}
 img = np.zeros((N, N, 3), np.uint8)
 for gid, c in colors.items():
     img[ground == gid] = c
 for o in objs:
-    if o[0] in ('oak', 'pine', 'pine_snow'):
+    if o[0] in ('oak', 'pine', 'pine_snow', 'jungle_tree', 'palm'):
         x, y = int(o[1]), int(o[2]); img[y, x] = (img[y, x] * .55 + np.array([30, 80, 30]) * .45).astype(np.uint8)
 for b in buildings:
     if b['t'] == 'wall':
@@ -613,4 +665,4 @@ if N > 512:
     img = cv2.resize(img, (512, 512), interpolation=cv2.INTER_AREA)
 Image.fromarray(img).save(os.path.join(DATA, 'minimap.png'), optimize=True)
 print('mundo %dx%d  chunks %d  objetos %d  edificios %d  datos %.1f MB' % (N, N, NC * NC, len(objs), len(buildings), tot / 1e6))
-print('biomas (casillas):', {BIOMES[str(i)]['name']: int((biome == i).sum()) for i in range(5)})
+print('biomas (casillas):', {BIOMES[str(i)]['name']: int((biome == i).sum()) for i in range(8)})

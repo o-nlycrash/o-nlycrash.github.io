@@ -1,21 +1,527 @@
 {
- "0":{"name":"Praderas de Alba","minimap":[96,150,60],
-  "light":{"sky":"#f0f4ff","ground":"#a8987f","sun":"#fff0d0","sunI":2.4,"hemiI":1.65,"fog":"#b9d6e8","fogN":38,"fogF":90},
-  "weather":"pollen",
-  "props":[["oak",0.030,"forest",0.30],["pine",0.006,"forest",0.12],["bush",0.012,"open",0],["flowers",0.050,"patch",0],["grass_tuft",0.07,"open",0],["rock",0.0035,"open",0],["stump",0.0015,"open",0],["log",0.0015,"open",0]]},
- "1":{"name":"Desierto de Arenal","minimap":[224,190,120],
-  "light":{"sky":"#ffe9c2","ground":"#c8a064","sun":"#fff0c0","sunI":2.7,"hemiI":1.8,"fog":"#efd9ae","fogN":34,"fogF":80},
-  "weather":"dust",
-  "props":[["cactus",0.011,"patch",0.04],["cactus_small",0.012,"open",0],["rock_sand",0.008,"open",0],["dead_tree",0.0018,"open",0],["bone",0.0012,"open",0],["dune_tuft",0.05,"open",0]]},
- "2":{"name":"Cumbres Heladas","minimap":[236,244,255],
-  "light":{"sky":"#d6e8ff","ground":"#a8c0dc","sun":"#e6efff","sunI":2.0,"hemiI":2.1,"fog":"#dce8f6","fogN":30,"fogF":72},
-  "weather":"snow",
-  "props":[["pine_snow",0.032,"forest",0.28],["rock_snow",0.008,"open",0],["ice_spike",0.004,"patch",0.1],["snow_mound",0.035,"open",0],["dead_tree",0.002,"open",0]]},
- "3":{"name":"Ciénaga de Bruma","minimap":[64,84,52],
-  "light":{"sky":"#a8c0b0","ground":"#4a5a3c","sun":"#d8e8c0","sunI":1.7,"hemiI":1.6,"fog":"#8aa090","fogN":22,"fogF":58},
-  "weather":"spores",
-  "props":[["dead_tree",0.020,"forest",0.2],["reeds",0.060,"open",0],["mushroom_big",0.007,"patch",0],["bush_dark",0.020,"open",0],["rock_moss",0.008,"open",0],["stump",0.008,"open",0],["pillar",0.0015,"open",0]]},
- "4":{"name":"Mar de las Gaviotas","minimap":[60,120,200],
-  "light":{"sky":"#f0f4ff","ground":"#8a98a8","sun":"#fff0d0","sunI":2.2,"hemiI":1.65,"fog":"#b9d6e8","fogN":38,"fogF":90},
-  "weather":"none","props":[]}
+ "0": {
+  "name": "Praderas de Alba",
+  "minimap": [
+   96,
+   150,
+   60
+  ],
+  "light": {
+   "sky": "#f0f4ff",
+   "ground": "#a8987f",
+   "sun": "#fff0d0",
+   "sunI": 2.4,
+   "hemiI": 1.65,
+   "fog": "#b9d6e8",
+   "fogN": 38,
+   "fogF": 90
+  },
+  "weather": "pollen",
+  "props": [
+   [
+    "oak",
+    0.03,
+    "forest",
+    0.3
+   ],
+   [
+    "pine",
+    0.006,
+    "forest",
+    0.12
+   ],
+   [
+    "bush",
+    0.012,
+    "open",
+    0
+   ],
+   [
+    "flowers",
+    0.05,
+    "patch",
+    0
+   ],
+   [
+    "grass_tuft",
+    0.07,
+    "open",
+    0
+   ],
+   [
+    "rock",
+    0.0035,
+    "open",
+    0
+   ],
+   [
+    "stump",
+    0.0015,
+    "open",
+    0
+   ],
+   [
+    "log",
+    0.0015,
+    "open",
+    0
+   ]
+  ]
+ },
+ "1": {
+  "name": "Desierto de Arenal",
+  "minimap": [
+   224,
+   190,
+   120
+  ],
+  "light": {
+   "sky": "#ffe9c2",
+   "ground": "#c8a064",
+   "sun": "#fff0c0",
+   "sunI": 2.7,
+   "hemiI": 1.8,
+   "fog": "#efd9ae",
+   "fogN": 34,
+   "fogF": 80
+  },
+  "weather": "dust",
+  "props": [
+   [
+    "cactus",
+    0.011,
+    "patch",
+    0.04
+   ],
+   [
+    "cactus_small",
+    0.012,
+    "open",
+    0
+   ],
+   [
+    "rock_sand",
+    0.008,
+    "open",
+    0
+   ],
+   [
+    "dead_tree",
+    0.0018,
+    "open",
+    0
+   ],
+   [
+    "bone",
+    0.0012,
+    "open",
+    0
+   ],
+   [
+    "dune_tuft",
+    0.05,
+    "open",
+    0
+   ]
+  ]
+ },
+ "2": {
+  "name": "Cumbres Heladas",
+  "minimap": [
+   236,
+   244,
+   255
+  ],
+  "light": {
+   "sky": "#d6e8ff",
+   "ground": "#a8c0dc",
+   "sun": "#e6efff",
+   "sunI": 2.0,
+   "hemiI": 2.1,
+   "fog": "#dce8f6",
+   "fogN": 30,
+   "fogF": 72
+  },
+  "weather": "snow",
+  "props": [
+   [
+    "pine_snow",
+    0.032,
+    "forest",
+    0.28
+   ],
+   [
+    "rock_snow",
+    0.008,
+    "open",
+    0
+   ],
+   [
+    "ice_spike",
+    0.004,
+    "patch",
+    0.1
+   ],
+   [
+    "snow_mound",
+    0.035,
+    "open",
+    0
+   ],
+   [
+    "dead_tree",
+    0.002,
+    "open",
+    0
+   ]
+  ]
+ },
+ "3": {
+  "name": "Ciénaga de Bruma",
+  "minimap": [
+   64,
+   84,
+   52
+  ],
+  "light": {
+   "sky": "#a8c0b0",
+   "ground": "#4a5a3c",
+   "sun": "#d8e8c0",
+   "sunI": 1.7,
+   "hemiI": 1.6,
+   "fog": "#8aa090",
+   "fogN": 22,
+   "fogF": 58
+  },
+  "weather": "spores",
+  "props": [
+   [
+    "dead_tree",
+    0.02,
+    "forest",
+    0.2
+   ],
+   [
+    "reeds",
+    0.06,
+    "open",
+    0
+   ],
+   [
+    "mushroom_big",
+    0.007,
+    "patch",
+    0
+   ],
+   [
+    "bush_dark",
+    0.02,
+    "open",
+    0
+   ],
+   [
+    "rock_moss",
+    0.008,
+    "open",
+    0
+   ],
+   [
+    "stump",
+    0.008,
+    "open",
+    0
+   ],
+   [
+    "pillar",
+    0.0015,
+    "open",
+    0
+   ]
+  ]
+ },
+ "4": {
+  "name": "Mar de las Gaviotas",
+  "minimap": [
+   60,
+   120,
+   200
+  ],
+  "light": {
+   "sky": "#f0f4ff",
+   "ground": "#8a98a8",
+   "sun": "#fff0d0",
+   "sunI": 2.2,
+   "hemiI": 1.65,
+   "fog": "#b9d6e8",
+   "fogN": 38,
+   "fogF": 90
+  },
+  "weather": "none",
+  "props": []
+ },
+ "5": {
+  "name": "Sierra de Piedra",
+  "minimap": [
+   130,
+   130,
+   140
+  ],
+  "light": {
+   "sky": "#e4ecff",
+   "ground": "#a0a4b0",
+   "sun": "#fff2dc",
+   "sunI": 2.3,
+   "hemiI": 1.7,
+   "fog": "#c8d4e6",
+   "fogN": 36,
+   "fogF": 88
+  },
+  "weather": "dust2",
+  "props": [
+   [
+    "pine",
+    0.014,
+    "forest",
+    0.3,
+    [
+     0,
+     1,
+     10,
+     13
+    ]
+   ],
+   [
+    "boulder",
+    0.006,
+    "open",
+    0,
+    [
+     10,
+     1,
+     0,
+     5
+    ]
+   ],
+   [
+    "rock",
+    0.012,
+    "open",
+    0,
+    [
+     10,
+     1,
+     0,
+     5
+    ]
+   ],
+   [
+    "rock_snow",
+    0.006,
+    "open",
+    0,
+    [
+     5
+    ]
+   ],
+   [
+    "pine_snow",
+    0.012,
+    "forest",
+    0.3,
+    [
+     5
+    ]
+   ],
+   [
+    "dead_tree",
+    0.0015,
+    "open",
+    0,
+    [
+     10,
+     1
+    ]
+   ],
+   [
+    "grass_tuft",
+    0.04,
+    "open",
+    0,
+    [
+     0
+    ]
+   ],
+   [
+    "bush",
+    0.008,
+    "open",
+    0,
+    [
+     0
+    ]
+   ],
+   [
+    "flowers",
+    0.03,
+    "patch",
+    0,
+    [
+     0
+    ]
+   ],
+   [
+    "snow_mound",
+    0.02,
+    "open",
+    0,
+    [
+     5
+    ]
+   ]
+  ]
+ },
+ "6": {
+  "name": "Tierras Ardientes",
+  "minimap": [
+   90,
+   50,
+   40
+  ],
+  "light": {
+   "sky": "#ffd6b4",
+   "ground": "#6e4e40",
+   "sun": "#ffc890",
+   "sunI": 2.2,
+   "hemiI": 1.55,
+   "fog": "#85584a",
+   "fogN": 24,
+   "fogF": 64
+  },
+  "weather": "embers",
+  "props": [
+   [
+    "basalt_col",
+    0.004,
+    "patch",
+    0.1
+   ],
+   [
+    "lava_rock",
+    0.01,
+    "open",
+    0
+   ],
+   [
+    "obsidian",
+    0.004,
+    "patch",
+    0.1
+   ],
+   [
+    "lava_vent",
+    0.0016,
+    "open",
+    0
+   ],
+   [
+    "burnt_tree",
+    0.004,
+    "forest",
+    0.25
+   ],
+   [
+    "ash_mound",
+    0.03,
+    "open",
+    0
+   ]
+  ]
+ },
+ "7": {
+  "name": "Jungla de Esmeralda",
+  "minimap": [
+   40,
+   110,
+   60
+  ],
+  "light": {
+   "sky": "#d8f0d4",
+   "ground": "#4c6c3e",
+   "sun": "#fff2c8",
+   "sunI": 2.2,
+   "hemiI": 1.6,
+   "fog": "#98c6a2",
+   "fogN": 24,
+   "fogF": 64
+  },
+  "weather": "spores",
+  "props": [
+   [
+    "jungle_tree",
+    0.03,
+    "forest",
+    0.25
+   ],
+   [
+    "palm",
+    0.012,
+    "open",
+    0
+   ],
+   [
+    "fern",
+    0.12,
+    "open",
+    0
+   ],
+   [
+    "big_leaf",
+    0.05,
+    "open",
+    0
+   ],
+   [
+    "bamboo",
+    0.01,
+    "patch",
+    0.1
+   ],
+   [
+    "bush_dark",
+    0.014,
+    "open",
+    0
+   ],
+   [
+    "rock_moss",
+    0.004,
+    "open",
+    0
+   ],
+   [
+    "mushroom_big",
+    0.002,
+    "patch",
+    0
+   ],
+   [
+    "flowers",
+    0.02,
+    "patch",
+    0
+   ],
+   [
+    "stump",
+    0.002,
+    "open",
+    0
+   ],
+   [
+    "log",
+    0.003,
+    "open",
+    0
+   ]
+  ]
+ }
 }

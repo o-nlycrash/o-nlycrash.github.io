@@ -150,6 +150,55 @@
     g.box(.5, 1.7, .6, -.95, 0, 1.2, '#4a4a50', '#8a8880'); g.box(.5, 1.7, .6, .95, 0, 1.2, '#4a4a50', '#8a8880'); g.box(2.6, .45, .7, 0, 1.6, 1.2, '#4a4a50', '#8a8880');
     g.box(1.5, 1.6, .1, 0, 0, 1.15, '#050404', '#120e0c', { jit: 0 }); return g.geo(); };
 
+  /* ---- montana ---- */
+  const spire = (g, x, z, h, rb, tilt, ry, c0, c1) => g.cyl(rb * .22, rb, h, 6, x, 0, z, c0, c1, { rz: tilt, ry: ry, k: 4, jit: .1 });
+  B.crag = () => { const g = new GB();
+    g.blob(1.15, 0, .35, 0, '#4c4c54', '#8e8c88', { sy: .55, sx: 1.3, disp: .4, seed: 21, jit: .1 });
+    spire(g, 0, 0, 3.4, .95, 0, 0, '#52525a', '#a4a29e'); spire(g, .7, .3, 2.4, .62, -.16, 1.2, '#505058', '#9a9894'); spire(g, -.7, -.2, 2.0, .55, .2, 2.5, '#4e4e56', '#96948f');
+    g.blob(.5, 0, 3.3, 0, '#7a7874', '#a09d98', { sy: .6, disp: .35, seed: 4, jit: .08 }); return g.geo(); };
+  B.crag_snow = () => { const g = new GB();
+    g.blob(1.15, 0, .35, 0, '#50525c', '#9498a0', { sy: .55, sx: 1.3, disp: .4, seed: 22, jit: .1 });
+    spire(g, 0, 0, 3.4, .95, 0, 0, '#585a64', '#b8bcc6'); spire(g, .7, .3, 2.4, .62, -.16, 1.2, '#565862', '#aab0bc'); spire(g, -.7, -.2, 2.0, .55, .2, 2.5, '#545660', '#a4aab6');
+    g.blob(.62, 0, 3.15, 0, '#e6eef8', '#ffffff', { sy: .7, disp: .3, seed: 6, jit: .04, k: 0 }); g.blob(.4, .7, 2.1, .3, '#e6eef8', '#ffffff', { sy: .6, disp: .3, seed: 8, jit: .04, k: 0 }); return g.geo(); };
+  B.boulder = rockB('#56565c', '#9c9a96', '#6f8a52');
+  /* ---- volcan ---- */
+  const blk = ['#26211f', '#5a4f4a'];
+  B.basalt_col = () => { const g = new GB(); const cs = [[0, 0, 1.9], [.62, .2, 1.3], [-.55, .35, 1.0], [.2, -.62, 1.55], [-.4, -.5, .8], [.85, -.35, .7]];
+    cs.forEach(([x, z, h], i) => g.cyl(.3, .34, h, 6, x, 0, z, blk[0], blk[1], { ry: i, k: 4, jit: .08 })); g.blob(.18, .1, .05, .1, '#ff8a2a', '#ffc060', { sy: .3, disp: .1, k: 8, jit: 0 }); return g.geo(); };
+  B.lava_rock = () => { const g = new GB(); g.blob(.6, 0, .3, 0, '#171312', '#463c38', { sy: .75, sx: 1.1, disp: .45, seed: 12, jit: .08 });
+    g.blob(.38, .5, .14, .2, '#1a1514', '#463c38', { sy: .8, disp: .4, seed: 15, jit: .08 });
+    g.blob(.17, .1, .6, .2, '#ff6a14', '#ffb040', { sy: .5, disp: .12, k: 8, jit: 0 }); g.blob(.12, -.25, .44, -.3, '#ff7a1c', '#ffc050', { sy: .5, disp: .12, k: 8, jit: 0 }); return g.geo(); };
+  B.obsidian = () => { const g = new GB();
+    g.cyl(0, .3, 1.7, 5, 0, 0, 0, '#17121f', '#5a4a80', { k: 0, jit: .1 }); g.cyl(0, .22, 1.1, 5, .32, 0, .1, '#1a1424', '#54447a', { rz: -.28, k: 0, jit: .1 }); g.cyl(0, .2, .85, 5, -.3, 0, -.12, '#1a1424', '#54447a', { rz: .3, ry: 1, k: 0, jit: .1 }); return g.geo(); };
+  B.lava_vent = () => { const g = new GB(); g.cyl(.32, .8, .55, 9, 0, 0, 0, '#2a2321', '#5c504a', { k: 4 });
+    g.blob(.34, 0, .52, 0, '#ff6a14', '#ffd060', { sy: .35, disp: .14, k: 8, jit: 0, seed: 3 }); g.blob(.14, .1, .66, .05, '#ffc050', '#fff0a0', { sy: .6, disp: .1, k: 8, jit: 0, seed: 5 }); return g.geo(); };
+  B.burnt_tree = () => { const g = new GB(); g.cyl(.08, .22, 2.1, 6, 0, 0, 0, '#171413', '#3a322e', { k: 6 });
+    g.cyl(.03, .09, 1.0, 5, 0, 1.2, 0, '#1b1715', '#3a322e', { rz: -.9, ry: .4, k: 6 }); g.cyl(.03, .08, .85, 5, 0, 1.0, 0, '#1b1715', '#3a322e', { rz: .8, ry: 2.2, k: 6 });
+    g.blob(.07, .35, 1.7, .1, '#ff7a1c', '#ffc050', { disp: .1, k: 8, jit: 0 }); return g.geo(); };
+  B.ash_mound = () => { const g = new GB(); g.blob(.55, 0, .04, 0, '#3a3331', '#6a5f5a', { sy: .32, disp: .2, seed: 30, k: 0 }); g.blob(.3, .5, .03, .2, '#3a3331', '#6a5f5a', { sy: .3, disp: .2, seed: 31, k: 0 }); return g.geo(); };
+  /* ---- jungla ---- */
+  B.jungle_tree = () => { const g = new GB();
+    g.cyl(.17, .3, 2.7, 7, 0, 0, 0, '#4e3422', '#76523a');
+    for (let i = 0; i < 3; i++) { const a = i * 2.1 + .4; g.cyl(.04, .16, .7, 5, Math.cos(a) * .12, 0, Math.sin(a) * .12, '#4e3422', '#6a4830', { rz: Math.cos(a) * .6, rx: Math.sin(a) * .6 }); }
+    g.blob(1.05, 0, 3.0, 0, '#123f22', '#3c8236', { sy: .55, seed: 41 }); g.blob(.8, .75, 2.75, .3, '#144626', '#388030', { sy: .55, seed: 42 });
+    g.blob(.75, -.7, 2.8, -.35, '#113c20', '#367c2e', { sy: .55, seed: 43 }); g.blob(.75, .1, 3.5, -.2, '#1a5028', '#47903a', { sy: .55, seed: 44 });
+    for (let i = 0; i < 3; i++) { const a = i * 2.4 + 1; g.cyl(.02, .03, 1.0 + i * .2, 4, Math.cos(a) * .95, 1.7 - i * .1, Math.sin(a) * .95, '#2f7a30', '#5ea63c', { k: 3 }); }
+    return g.geo(); };
+  B.palm = () => { const g = new GB();
+    g.cyl(.08, .15, 1.2, 7, 0, 0, 0, '#7a5a38', '#a07e52'); g.cyl(.07, .08, 1.0, 7, .12, 1.15, 0, '#7a5a38', '#9c7a50', { rz: -.18 }); g.cyl(.06, .07, .9, 7, .38, 2.05, 0, '#7a5a38', '#96744a', { rz: -.1 });
+    const cx = .42, cy = 2.95;
+    for (let i = 0; i < 7; i++) { const a = i * 0.8976, d = .55; g.blob(.62, cx + Math.cos(a) * d, cy - .1, -Math.sin(a) * d, '#1f6428', '#5fa83e', { sx: 1.25, sy: .09, sz: .34, disp: .08, ry: a, rz: -.42, seed: i, k: 3, jit: .07 }); }
+    g.blob(.12, cx, cy - .05, 0, '#6a4a2a', '#8a6a42', { disp: .1, k: 0 }); return g.geo(); };
+  B.fern = () => { const g = new GB();
+    for (let i = 0; i < 6; i++) { const a = i * 1.047 + .3, d = .3; g.blob(.4, Math.cos(a) * d, .2, -Math.sin(a) * d, '#1d5c26', '#58a03c', { sx: 1.2, sy: .07, sz: .3, disp: .08, ry: a, rz: -.6, seed: i, k: 3, jit: .07 }); } return g.geo(); };
+  B.big_leaf = () => { const g = new GB();
+    for (let i = 0; i < 4; i++) { const a = i * 1.57 + .6, d = .26; g.blob(.42, Math.cos(a) * d, .34, -Math.sin(a) * d, '#17562a', '#4c9a3e', { sx: 1.1, sy: .06, sz: .55, disp: .06, ry: a, rz: -.95, seed: i + 3, k: 3, jit: .05 }); }
+    g.blob(.08, 0, .55, 0, '#e8402a', '#ff8a4a', { disp: .05, jit: 0, k: 0 }); g.blob(.06, .1, .46, .08, '#ffc830', '#fff08a', { disp: .05, jit: 0, k: 0 }); return g.geo(); };
+  B.bamboo = () => { const g = new GB();
+    [[0, 0, 2.6], [.2, .14, 2.2], [-.18, .1, 2.9], [.08, -.2, 2.0], [-.1, -.18, 2.4]].forEach(([x, z, h], i) => { g.cyl(.05, .06, h, 6, x, 0, z, '#6a9a34', '#b5d46a', { k: 0, jit: .06, rz: (i - 2) * .04 });
+      g.blob(.36, x, h * .8, z, '#2e7a2e', '#8ac84a', { sx: 1.2, sy: .12, sz: .4, disp: .1, k: 3, ry: i * 1.3, rz: -.5 }); });
+    return g.geo(); };
+
   window.MUNDO = window.MUNDO || {};
   MUNDO.propGeoms = () => { const o = {}; for (const k in B) o[k] = B[k](); return o; };
   MUNDO.GB = GB;

@@ -13,6 +13,17 @@ varying vec3 vWp;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 vec3 s2l(vec3 c){return c*c;}
+vec3 gEm=vec3(0.);
+vec3 lavaCol(vec2 w,float crust){
+  float n=vn(w*.22+vec2(uT*.015,-uT*.01)), n2=vn(w*.7+vec2(-uT*.03,uT*.02));
+  float veins=1.-smoothstep(.0,.14,abs(vn(w*.55+vec2(uT*.02,0.)+n*2.)-.5));
+  vec3 c=mix(vec3(.62,.10,.02),vec3(.95,.36,.04),n*.6+n2*.4);
+  c=mix(c,vec3(1.,.62,.12),veins*.5);
+  float cr=smoothstep(.5,.85,vn(w*.9+n*3.))*.8;      // placas de corteza oscura flotando
+  c=mix(c,vec3(.10,.045,.035),max(cr,crust));
+  gEm=c*(1.-max(cr,crust)*.95)*.55;
+  return s2l(c)*.8;
+}
 vec3 waterCol(vec2 w){
   float n=vn(w*.18+vec2(uT*.02,0.)), n2=vn(w*.5-vec2(0.,uT*.03));
   vec3 c=mix(vec3(.10,.34,.58),vec3(.22,.58,.80),n*.7+n2*.3);
@@ -45,6 +56,9 @@ vec3 gcol(int id,vec2 w,vec2 dx,vec2 dy){
   if(id==4){return nat(t4,w,6.,dx,dy,.8);}
   if(id==5){return nat(t5,w,6.,dx,dy,.8);}
   if(id==6){return nat(t6,w,5.,dx,dy,.7);}
+  if(id==10){vec3 b=nat(t3,w,6.,dx,dy,.3)*vec3(.9,.94,1.04); float m=vn(w*.35)*.55+vn(w*1.3)*.3+vn(w*5.)*.15; b*=.68+.62*m; float cr=1.-smoothstep(.0,.04,abs(vn(w*.5+3.)-.5)); return b*(1.-.32*cr);}
+  if(id==11){vec3 b=nat(t3,w,6.,dx,dy,.3)*vec3(.38,.33,.33); float m=vn(w*.4)*.6+vn(w*1.7)*.3+vn(w*6.)*.1; b*=.65+.7*m; float cr=1.-smoothstep(.0,.04,abs(vn(w*.5+9.)-.5)); return b*(1.-.3*cr);}
+  if(id==13){vec3 j=nat(t0,w,4.2,dx,dy,.42)*vec3(.55,.80,.60); float lf=vn(w*1.6); j*=.78+.4*lf; return mix(j,vec3(.10,.17,.07),smoothstep(.7,.95,vn(w*.5+7.))*.5);}
   if(id==7){return waterCol(w);}
   if(id==8){return iceCol(w);}
   return textureGrad(t7,w/4.,dx/4.,dy/4.).rgb;
@@ -75,9 +89,11 @@ int idAt(ivec2 c){ return int(texelFetch(uData,clamp(c,ivec2(0),ivec2(33)),0).r*
   int k0=idAt(gb),k1=idAt(gb+ivec2(1,0)),k2=idAt(gb+ivec2(0,1)),k3=idAt(gb+ivec2(1,1));
   float wl=mix(mix(k0==7?1.:0.,k1==7?1.:0.,gf.x),mix(k2==7?1.:0.,k3==7?1.:0.,gf.x),gf.y);
   float wm=smoothstep(.42,.58,wl+(vn(wp*1.7)-.5)*.34+(vn(wp*.6+4.)-.5)*.2);
+  float ll=mix(mix(k0==12?1.:0.,k1==12?1.:0.,gf.x),mix(k2==12?1.:0.,k3==12?1.:0.,gf.x),gf.y);
+  float lm=smoothstep(.42,.58,ll+(vn(wp*1.9+9.)-.5)*.3+(vn(wp*.7+2.)-.5)*.2);
   // esquinas urbanas o de agua -> el suelo natural de al lado
-  int fb=0; if(!urb(k0)&&k0!=7)fb=k0; else if(!urb(k1)&&k1!=7)fb=k1; else if(!urb(k2)&&k2!=7)fb=k2; else if(!urb(k3)&&k3!=7)fb=k3;
-  if(urb(k0)||k0==7)k0=fb; if(urb(k1)||k1==7)k1=fb; if(urb(k2)||k2==7)k2=fb; if(urb(k3)||k3==7)k3=fb;
+  int fb=0; if(!urb(k0)&&k0!=7&&k0!=12)fb=k0; else if(!urb(k1)&&k1!=7&&k1!=12)fb=k1; else if(!urb(k2)&&k2!=7&&k2!=12)fb=k2; else if(!urb(k3)&&k3!=7&&k3!=12)fb=k3;
+  if(urb(k0)||k0==7||k0==12)k0=fb; if(urb(k1)||k1==7||k1==12)k1=fb; if(urb(k2)||k2==7||k2==12)k2=fb; if(urb(k3)||k3==7||k3==12)k3=fb;
   float W0=(1.-gf.x)*(1.-gf.y),W1=gf.x*(1.-gf.y),W2=(1.-gf.x)*gf.y,W3=gf.x*gf.y;
   float S0=W0+(k1==k0?W1:0.)+(k2==k0?W2:0.)+(k3==k0?W3:0.);
   float S1=W1+(k0==k1?W0:0.)+(k2==k1?W2:0.)+(k3==k1?W3:0.);
@@ -119,6 +135,7 @@ int idAt(ivec2 c){ return int(texelFetch(uData,clamp(c,ivec2(0),ivec2(33)),0).r*
       col=mix(col,s2l(fc),fm*.95);
     }
   }
+  if(!Ua&&i1==11&&lm<.5){ float ck=1.-smoothstep(.0,.035,abs(vn(wp*.42+5.)-.5)); float ck2=1.-smoothstep(.0,.03,abs(vn(wp*.9+1.)-.5)); float cr=max(ck*.9,ck2*.5)*smoothstep(.45,.7,vn(wp*.12+3.)); col=mix(col,s2l(vec3(1.,.5,.1)),cr*.8); gEm+=vec3(1.,.38,.06)*cr*.55; }
   col*=.9+.2*vn(wp*.07);                                   // variacion de gran escala
   // agua + orilla
   if(wm>.001){
@@ -129,6 +146,13 @@ int idAt(ivec2 c){ return int(texelFetch(uData,clamp(c,ivec2(0),ivec2(33)),0).r*
     col=mix(col,col*.78,shore*.6);
     col=mix(col,wc,wm);
     col=mix(col,vec3(.92,.97,1.),shore*(.30+.18*sin(uT*1.6+wp.x*1.7+wp.y*1.3)));
+  }
+  if(lm>.001){
+    float crust=1.-smoothstep(.0,.42,lm);                       // borde enfriado alrededor de la lava
+    float glowb=smoothstep(.0,.5,lm)*(1.-smoothstep(.5,1.,lm));
+    vec3 lc=lavaCol(wp,crust*.85);
+    col=mix(col*.8,lc,smoothstep(.0,.35,lm));
+    gEm*=smoothstep(.05,.5,lm); gEm+=vec3(1.,.4,.05)*glowb*.35;
   }
   col*=.94+.1*vn(wp*.035+vec2(uT*.015,uT*.008));          // sombra de nubes
   diffuseColor.rgb=col;
@@ -143,9 +167,10 @@ int idAt(ivec2 c){ return int(texelFetch(uData,clamp(c,ivec2(0),ivec2(33)),0).r*
       s.vertexShader = s.vertexShader.replace('void main() {', VS_DECL + 'void main() {')
         .replace('#include <project_vertex>', '#include <project_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
       s.fragmentShader = s.fragmentShader.replace('void main() {', FS_DECL + 'void main() {')
-        .replace('#include <map_fragment>', FS_MAP);
+        .replace('#include <map_fragment>', FS_MAP)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=gEm;');
     };
-    m.customProgramCacheKey = () => 'mundoground3';
+    m.customProgramCacheKey = () => 'mundoground5';
     m.uniforms = u;
     return m;
   };
