@@ -251,7 +251,7 @@ const CSS=`
 @media (max-width:760px),(max-height:520px){#chb{top:118px!important}}
 @media (pointer:coarse) and (max-height:520px){#talk{bottom:100px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:44vw}#menu{bottom:auto!important;top:8px;right:186px;width:152px;flex-direction:row;flex-wrap:wrap;justify-content:flex-end}#menu button{width:34px;height:32px;font-size:0;padding:0}#menu button i{font-size:17px;line-height:30px}#stick{bottom:30px!important}#atk{bottom:30px!important;width:80px!important;height:80px!important}}
 #tut{position:fixed;left:8px;top:158px;width:min(210px,52vw);z-index:3;background:#000c;border:1px solid #ffe27a88;border-radius:12px;padding:7px 28px 8px 10px;color:#f3e6c2;font:600 12px/1.35 system-ui}#tut b{color:#ffe27a;display:block;font-size:11px;margin-bottom:2px}#tut button{position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:50%;border:1px solid #fff4;background:#0008;color:#fff;font-size:12px;padding:0}#tut i{font-style:normal;color:#9dff7a}
-@media (min-width:761px) and (pointer:fine){#tut{top:70px}}
+@media (min-width:761px) and (pointer:fine){#tut{top:96px}}
 body.noft .ft{display:none!important}body.nonames .mon{font-size:0!important}body.nonames .nm{display:none!important}
 `;
 const snd=(n,g)=>{if(window.SFX)SFX.play(n,g)};R.snd=snd;

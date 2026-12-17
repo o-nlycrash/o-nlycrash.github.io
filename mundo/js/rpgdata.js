@@ -33,6 +33,8 @@ W('hacha_guerra','Hacha de guerra','melee',28,1.9,1.3,18,70,2200,'Para quien no 
 W('martillo_runico','Martillo rúnico','melee',36,2.0,1.35,28,90,7500,'Runas antiguas brillan en el mango.',['caballero']);
 W('garras_hierro','Garras de hierro','melee',9,1.7,.9,1,12,40,'Puñales para los monjes.',['monje']);
 W('garras_acero','Garras de acero','melee',20,1.7,.95,10,18,720,'Afiladas y rápidas.',['monje']);
+W('garras_runicas','Garras rúnicas','melee',31,1.7,.95,24,24,5200,'Runas grabadas en cada filo.',['monje']);
+W('garras_sombrias','Garras sombrías','melee',40,1.7,.95,38,28,12000,'Cortan antes de que las veas.',['monje']);
 W('arco_corto','Arco corto','dist',11,6.5,1.2,1,15,45,'Usa flechas.',['paladin'],{amo:'flecha'});
 W('arco_largo','Arco largo','dist',16,7.5,1.25,8,22,420,'Más alcance y fuerza.',['paladin'],{amo:'flecha'});
 W('ballesta','Ballesta','dist',22,7.5,1.5,14,40,1300,'Lenta pero potente.',['paladin'],{amo:'flecha'});
@@ -136,6 +138,9 @@ D.MON={
  rey_esqueleto:{n:'Rey esqueleto',base:'esqueleto',sc:1.35,hp:620,dmin:22,dmax:52,arm:9,xp:480,tier:3,w:1,tint:0xd9c27a,gold:[80,260],boss:1,loot:[['corona_rota',.5,1,1],['gema_clara',.4,1,2],['yelmo_acero',.12,1,1],['peto_acero',.1,1,1],['espada_acero',.1,1,1],['pocion_vida_g',.3,1,2]]},
  orco:{n:'Orco',base:'orco',sc:1,hp:95,dmin:5,dmax:14,arm:2,xp:48,tier:1,w:8,gold:[3,22],loot:[['colmillo_orco',.5,1,2],['trapo_sucio',.4,1,2],['hacha_lena',.06,1,1],['pan',.3,1,2],['jubon_acolchado',.05,1,1],['pocion_vida_p',.08,1,1]]},
  orco_bruto:{n:'Orco bruto',base:'orco',sc:1.12,hp:230,dmin:10,dmax:26,arm:4,xp:140,tier:2,w:5,tint:0xe0a79a,gold:[15,70],loot:[['colmillo_orco',.8,1,3],['hierro_chatarra',.4,1,2],['maza_hierro',.06,1,1],['cota_malla',.06,1,1],['grebas_hierro',.06,1,1],['pocion_vida_m',.12,1,1]]},
+ lobo_sombra:{n:'Lobo sombrío',base:'lobo',sc:1.5,hp:480,dmin:18,dmax:40,arm:7,xp:300,tier:3,w:6,tint:0x2a2a3a,gold:[20,90],loot:[['piel_lobo',1,2,4],['colmillo_lobo',.9,1,3],['amuleto_lobo',.06,1,1],['gema_turbia',.15,1,1],['pocion_vida_m',.15,1,1]]},
+ esqueleto_noble:{n:'Esqueleto noble',base:'esqueleto',sc:1.25,hp:650,dmin:24,dmax:52,arm:11,xp:430,tier:3,w:6,tint:0xb7a8d8,gold:[40,160],loot:[['hueso_viejo',.9,2,5],['craneo_roto',.5,1,2],['gema_turbia',.3,1,1],['gema_clara',.06,1,1],['yelmo_acero',.07,1,1],['peto_reforzado',.04,1,1],['pocion_mana_g',.1,1,1]]},
+ orco_destructor:{n:'Orco destructor',base:'orco',sc:1.3,hp:820,dmin:30,dmax:62,arm:14,xp:560,tier:3,w:6,tint:0x8c3a30,gold:[50,200],loot:[['colmillo_orco',.9,2,4],['hierro_chatarra',.6,1,3],['hacha_guerra',.05,1,1],['escudo_acero',.06,1,1],['grebas_acero',.06,1,1],['pocion_vida_g',.12,1,1],['gema_clara',.05,1,1]]},
  jefe_orco:{n:'Jefe orco',base:'orco',sc:1.3,hp:560,dmin:20,dmax:46,arm:8,xp:420,tier:3,w:1,tint:0xb06a50,gold:[60,220],boss:1,loot:[['cuerno_orco',.8,1,1],['hacha_guerra',.12,1,1],['peto_acero',.1,1,1],['escudo_acero',.1,1,1],['gema_clara',.3,1,1],['pocion_vida_g',.3,1,2]]}
 };
 // peso por zona: que monstruos aparecen en cada nivel de peligro (tier 0 cerca de ciudades; 3 lejos)
@@ -143,12 +148,13 @@ D.tierOf=d=>d<70?0:d<150?1:d<280?2:3;
 /* ---------- tiendas ---------- */
 D.SHOP={
  npc_merchant:{n:'Mercader',buy:['pan','manzana','carne','pocion_vida_p','pocion_vida_m','pocion_mana_p','pocion_mana_m','pocion_vida_g','flecha','mochila_tela','mochila_cuero','mochila_viajero','amuleto_hueso','anillo_cobre'],sellAll:1},
- npc_smith:{n:'Herrero',buy:['espada_corta','hacha_lena','maza_hierro','espada_larga','espada_acero','hacha_guerra','garras_hierro','garras_acero','escudo_madera','escudo_hierro','escudo_acero','casco_hierro','yelmo_acero','cota_malla','peto_acero','grebas_hierro','grebas_acero','botas_hierro'],sell:['arma','escudo','armadura','misc']},
+ npc_smith:{n:'Herrero',buy:['espada_corta','hacha_lena','maza_hierro','espada_larga','espada_acero','hacha_guerra','garras_hierro','garras_acero','garras_runicas','garras_sombrias','escudo_madera','escudo_hierro','escudo_acero','casco_hierro','yelmo_acero','cota_malla','peto_acero','grebas_hierro','grebas_acero','botas_hierro'],sell:['arma','escudo','armadura','misc']},
  npc_mage:{n:'Maga',buy:['vara_roble','vara_fuego','vara_escarcha','baculo_ceniza','baculo_hielo','capucha_lana','capucha_encantada','tunica_lana','tunica_encantada','tunica_monje','pocion_mana_p','pocion_mana_m','anillo_vigor'],sell:['arma','armadura','anillo','amuleto','misc']},
  npc_keeper:{n:'Tabernero',buy:['pan','carne','manzana','gorro_cuero','jubon_acolchado','pantalon_cuero','botas_cuero','arco_corto','arco_largo','ballesta','flecha'],sell:['comida','misc']}
 };
 /* ---------- misiones ---------- */
 // npc: quien la da y la recibe. kind: kill {m:id|[ids],n} | item {i,n} | talk (entregar carta a otro npc)
+D.XPMUL=.5;D.GOLDMUL=.4;   // ritmo del juego: experiencia y oro de monstruos (ajustado con el simulador)
 D.QUESTS=[
  {id:'q_lobos',npc:'npc_keeper',n:'Lobos en el camino',lv:1,txt:'Los lobos acechan a los viajeros. Elimina 6 lobos grises o lobeznos.',kind:'kill',m:['lobo','lobezno'],cnt:6,xp:120,gold:90,item:['pan',3],done:'Gracias, las rutas estarán más tranquilas.'},
  {id:'q_huesos',npc:'npc_monk',n:'Descanso para los muertos',lv:3,txt:'Trae 8 huesos viejos para darles sepultura.',kind:'item',i:'hueso_viejo',cnt:8,xp:220,gold:140,item:['pocion_vida_p',3],done:'Que descansen en paz.'},

@@ -50,12 +50,12 @@ function partyXp(base){PARTY.members[0].lvl=SS().lvl;PARTY.members[0].voc=Q().VO
  for(const m of PARTY.members)if(m.sim){m.act=Math.random()*40;m.d=Math.random()*20}
  const r=D.partyShare(PARTY.members,base);return{xp:r.on?r.each:base,info:r}}
 X.onKill=o=>{const S=SS(),m=o.md,P=CC().PL;
- let base=Math.round(m.xp*(S.lvl>m.tier*8+12?.5:1));const sm=D.stamMul(S.stam);base=Math.round(base*sm);
+ let base=Math.round(m.xp*D.XPMUL*(S.lvl>m.tier*8+12?.5:1));const sm=D.stamMul(S.stam);base=Math.round(base*sm);
  const pr=partyXp(base);Q().addXp(pr.xp);xpWin=60;
  if(pr.info&&pr.info.on)toast('Experiencia compartida: +'+Math.round(pr.info.bonus*100)+'% con '+pr.info.n+' miembros','#9fd');
  // botin en el cadaver
  const items=[];for(const l of m.loot){if(Math.random()<l[1]){const id=l[0],d=I[id],n=ri(l[2],l[3]);if(d.st)items.push({id,q:n});else for(let k=0;k<n;k++){const r=d.sl?D.rollRarity():0;items.push(d.ch?{id,r,c:d.ch}:{id,r})}}}
- const gold=ri(m.gold[0],m.gold[1]);
+ const gold=Math.round(ri(m.gold[0],m.gold[1])*D.GOLDMUL);
  let owner='me',bv=-1;for(const k in (o.dm||{}))if(o.dm[k]>bv){bv=o.dm[k];owner=k}
  const cp={o,items,gold,owner,t:0,name:m.n,life:D.CORPSE.life,x:o.x,z:o.z};o.cp=cp;CP.push(cp);
  if(!items.length&&!gold){cp.life=6;return}
