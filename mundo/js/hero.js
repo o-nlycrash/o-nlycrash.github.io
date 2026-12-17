@@ -96,7 +96,7 @@ function prepare(root,cfg){
   for(int i=0;i<4;i++){ if(zB[i].w<.5)continue;
     float hh=(zA[i].x>=0.&&zA[i].y>360.)?(h<180.?h+360.:h):h; float mk=smoothstep(zA[i].x-10.,zA[i].x+4.,hh)*(1.-smoothstep(zA[i].y-4.,zA[i].y+10.,hh))*smoothstep(zA[i].z*.6,zA[i].z,sat)*smoothstep(zB[i].x-.03,zB[i].x+.001,mx)*(1.-smoothstep(zB[i].y,zB[i].y+.07,mx));
     float md=zB[i].z; float rm=(md<.5)?1.:((md<1.5)?(vRg<.5?1.:0.):(vRg>1.5?1.:0.));
-    float f=(zD[i]>.5)?vZw[i]:mk*rm; if(f>0.) outc=mix(outc,zC[i]*(1.+(clamp(lum/zA[i].w,.5,1.7)-1.)*.22),f); }
+    float f=(zD[i]>.5)?vZw[i]:mk*rm; if(f>0.) outc=mix(outc,zC[i]*(1.+(clamp(lum/zA[i].w,.4,1.8)-1.)*.4),f); }
   diffuseColor.rgb=outc; }`);};
     m.customProgramCacheKey=()=>'heroZones2'+keys.join('');m.needsUpdate=true;mats.push(m);
   });
@@ -114,7 +114,7 @@ class H{
     const me=this,mk=n=>({timeScale:1,reset(){return this},fadeIn(){return this},fadeOut(){return this},play(){me.state=n;return this}});
     this.actions={idle:mk('idle'),walk:mk('walk')};
   }
-  setColors(o){const keys=ZK(this.cfg);for(const m of this.mats){const U=m.userData.U;keys.forEach((k,i)=>{if(o&&o[k]){U.zC.value[i].set(o[k]);U.zB.value[i].w=1}else U.zB.value[i].w=0})}}
+  setColors(o){const keys=ZK(this.cfg);for(const m of this.mats){const U=m.userData.U;keys.forEach((k,i)=>{if(o&&o[k]&&k!=='leat'&&k!=='sash'){U.zC.value[i].set(o[k]);U.zB.value[i].w=1}else U.zB.value[i].w=0})}}
   startAtk(){this.atkT=0;this.atkOn=true}
   _rot(b,ax,ang){if(!b||!b.parent)return;this.root.updateWorldMatrix(true,false);b.parent.updateWorldMatrix(true,false);
     this.root.getWorldQuaternion(_a);_v.copy(ax).applyQuaternion(_a);b.parent.getWorldQuaternion(_b);_v.applyQuaternion(_b.invert());_c.setFromAxisAngle(_v,ang);b.quaternion.premultiply(_c);b.updateMatrixWorld(true)}
