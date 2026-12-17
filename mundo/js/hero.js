@@ -13,9 +13,9 @@ const region=n=>/^(Head|NeckTwist|FacialBone|L_Eye|R_Eye)/.test(n)?0:/(Hand|Fore
    (0 cualquiera, 1 solo cabeza, 2 todo menos cabeza y manos), ref=luminosidad media de la zona en la textura */
 const CFG={
  hechicero:{file:'models/hechicero.glb',name:'Hechicero',atk:'cast',zones:{
-   robe:{h:[240,345],s:.06,v:[0,1],m:0,ref:.065},
-   tun :{h:[192,250],s:.15,v:[0,1],m:0,ref:.035},
-   leat:{h:[8,40],s:.2,v:[0,1],m:2,ref:.07},
+   robe:{h:[0,360],s:0,v:[0,1],m:0,ref:.065,isl:1},
+   tun :{h:[0,360],s:0,v:[0,1],m:0,ref:.06,isl:1},
+   leat:{h:[0,360],s:0,v:[0,1],m:0,ref:.07,isl:1},
    hair:{h:[-10,370],s:0,v:[0,.2],m:1,ref:.03}}},
  caballero:{file:'models/caballero.glb',name:'Caballero',atk:'slash',drop:-62,zones:{
    tab :{h:[338,376],s:.4,v:[0,1],m:0,ref:.035,isl:1},

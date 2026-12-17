@@ -10,7 +10,7 @@ const $=id=>document.getElementById(id);
 const VOCS=[
  {k:'caballero',n:'Caballero',i:'🛡️',d:'Guerrero resistente: pega fuerte de cerca y aguanta mucho daño.',c:[['tab','Tabardo'],['met','Armadura'],['leat','Cuero']]},
  {k:'paladin',n:'Paladín',i:'🏹',d:'Combate a distancia con apoyo de luz. Equilibrado y versátil.',c:[['tab','Tabardo'],['met','Armadura'],['leat','Cuero'],['hair','Pelo']]},
- {k:'hechicero',n:'Hechicero',i:'🔮',d:'Magia de daño devastador. Frágil, pero el que más pega.',c:[['robe','Túnica'],['leat','Cuero'],['hair','Pelo']]},
+ {k:'hechicero',n:'Hechicero',i:'🔮',d:'Magia de daño devastador. Frágil, pero el que más pega.',c:[['robe','Túnica'],['tun','Falda'],['leat','Cuero'],['hair','Pelo']]},
  {k:'druida',n:'Druida',i:'🌿',d:'Sanador y mago de la naturaleza: cura al grupo y controla.',c:[['robe','Túnica'],['leat','Cuero'],['hair','Pelo']]},
  {k:'monje',n:'Monje',i:'👊',d:'Luchador veloz de puños. Esquiva y golpea rápido.',c:[['tun','Ropa'],['pant','Pantalón'],['sash','Faja'],['hair','Pelo']]}
 ];
