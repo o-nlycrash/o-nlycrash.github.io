@@ -29,7 +29,7 @@ canvas#c{display:block;width:100vw;height:100vh;filter:saturate(1.16) contrast(1
 <script src="js/props.js?v=1"></script><script src="js/buildings.js?v=1"></script><script src="js/ground.js?v=1"></script>
 <script>
 (async function(){
-const T=THREE,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search),VER='20261216h';
+const T=THREE,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search),VER='20261216i';
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let k=0;k<d.data.length;k+=4){const v=Math.random()*255;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}g.putImageData(d,0,0);$('grain').style.backgroundImage='url('+c.toDataURL()+')'}
@@ -116,7 +116,6 @@ const FT=[];function ftext(txt,x,y,z,color){const e=document.createElement('div'
 const K={};let atkT=0,PL=null,Dsp=21;const DMAX=80;const tgt=new T.Vector3();
 addEventListener('keydown',e=>{K[e.code]=1;if(e.code==='Space'){e.preventDefault();attack()}if(e.code==='KeyM')$('mm').classList.toggle('big');if(e.code==='Escape')$('mm').classList.remove('big');if(e.code==='F3'){e.preventDefault();$('dbg').style.display=$('dbg').style.display==='none'?'':'none'}});addEventListener('keyup',e=>K[e.code]=0);
 addEventListener('wheel',e=>{Dsp=Math.min(DMAX,Math.max(9,Dsp*(1+Math.sign(e.deltaY)*.1)))},{passive:true});
-$('mm').addEventListener('click',()=>$('mm').classList.toggle('big'));
 const JS={x:0,z:0};{const st=$('stick'),kn=st.firstElementChild;let act=null;const mv=e=>{const t=[...e.touches].find(t=>t.identifier===act);if(!t)return;const b=st.getBoundingClientRect(),dx=t.clientX-b.left-60,dz=t.clientY-b.top-60,l=Math.hypot(dx,dz)||1,k=Math.min(1,l/50);JS.x=dx/l*k;JS.z=dz/l*k;kn.style.transform=`translate(${JS.x*30}px,${JS.z*30}px)`};st.addEventListener('touchstart',e=>{act=e.changedTouches[0].identifier;mv(e)});st.addEventListener('touchmove',mv);st.addEventListener('touchend',()=>{act=null;JS.x=JS.z=0;kn.style.transform=''});$('atk').addEventListener('touchstart',e=>{e.preventDefault();attack()})}
 function attack(){if(!PL||atkT>0)return;atkT=.75;PL.play('atk');ftext('¡Tajo!',PL.x,2.1,PL.z,'#ff5a4a')}
 const v3=new T.Vector3();function proj(x,y,z){v3.set(x,y,z).project(cam);return[(v3.x*.5+.5)*innerWidth,(-v3.y*.5+.5)*innerHeight,v3.z<1]}
