@@ -194,7 +194,7 @@ function startRaid(force){if(raid)return;const P=C.PL;let best=null,bd=1e9;for(c
 R.startRaid=startRaid;
 /* ================= UI ================= */
 const CSS=`
-#hud{position:fixed;left:8px;top:8px;width:min(172px,44vw);z-index:3;display:flex;gap:6px;align-items:center;pointer-events:none;background:#000b;border:1px solid #fff3;border-radius:12px;padding:5px 8px 6px}
+#hud{position:fixed;left:8px;top:8px;width:min(172px,calc(100vw - 192px));z-index:3;display:flex;gap:6px;align-items:center;pointer-events:none;background:#000b;border:1px solid #fff3;border-radius:12px;padding:5px 8px 6px}
 #hud .lv{font:800 12px system-ui;color:#ffe27a;text-shadow:0 1px 2px #000;min-width:30px;text-align:center;line-height:1.05}
 #hud .bars{flex:1;display:flex;flex-direction:column;gap:3px}
 .bar{position:relative;height:14px;background:#000b;border:1px solid #fff4;border-radius:7px;overflow:hidden}
@@ -220,7 +220,7 @@ const CSS=`
 #menu button{width:46px;height:40px;border-radius:10px;border:1px solid #fff5;background:#000b;color:#fff;font:700 9px/1.05 system-ui;padding:2px 0 0}#menu button i{display:block;font-style:normal;font-size:16px;line-height:18px}
 #toast{position:fixed;left:50%;top:120px;transform:translateX(-50%);z-index:5;pointer-events:none;text-align:center;font:700 13px system-ui;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;max-width:90vw}
 #talk{position:fixed;left:50%;transform:translateX(-50%);bottom:108px;z-index:4;display:none;padding:10px 14px;border-radius:12px;border:1px solid #ffe27a;background:#000c;color:#ffe27a;font:700 14px system-ui}
-@media (pointer:coarse){#talk{bottom:250px}}
+@media (pointer:coarse){#talk{bottom:300px}}
 @media (max-height:520px){#menu{top:auto;bottom:60px;right:8px;flex-direction:row;flex-wrap:wrap;width:150px;justify-content:flex-end}#menu button{width:46px;height:30px;font-size:10px}#toast{top:70px}#talk{bottom:100px}}
 @media (max-height:520px) and (pointer:coarse){#menu{bottom:150px}#talk{bottom:150px;left:auto;right:100px;transform:none}}
 #pnl{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,540px);max-height:80vh;display:none;z-index:7;background:#1a1612f2;border:2px solid #8a6b3a;border-radius:14px;color:#eadfc8;font:14px system-ui;box-shadow:0 10px 40px #000}
@@ -250,8 +250,11 @@ const CSS=`
 #stm{top:60px!important}#sbar{top:88px!important}
 @media (max-width:760px),(max-height:520px){#chb{top:118px!important}}
 @media (pointer:coarse) and (max-height:520px){#talk{bottom:100px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:44vw}#menu{bottom:auto!important;top:8px;right:186px;width:152px;flex-direction:row;flex-wrap:wrap;justify-content:flex-end}#menu button{width:34px;height:32px;font-size:0;padding:0}#menu button i{font-size:17px;line-height:30px}#stick{bottom:30px!important}#atk{bottom:30px!important;width:80px!important;height:80px!important}}
-#tut{position:fixed;left:8px;top:158px;width:min(210px,52vw);z-index:3;background:#000c;border:1px solid #ffe27a88;border-radius:12px;padding:7px 28px 8px 10px;color:#f3e6c2;font:600 12px/1.35 system-ui}#tut b{color:#ffe27a;display:block;font-size:11px;margin-bottom:2px}#tut button{position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:50%;border:1px solid #fff4;background:#0008;color:#fff;font-size:12px;padding:0}#tut i{font-style:normal;color:#9dff7a}
+#tut{box-sizing:border-box;position:fixed;left:8px;top:158px;width:min(210px,max(120px,calc(100vw - 192px)));z-index:3;background:#000c;border:1px solid #ffe27a88;border-radius:12px;padding:7px 28px 8px 10px;color:#f3e6c2;font:600 12px/1.35 system-ui}#tut b{color:#ffe27a;display:block;font-size:11px;margin-bottom:2px}#tut button{position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:50%;border:1px solid #fff4;background:#0008;color:#fff;font-size:12px;padding:0}#tut i{font-style:normal;color:#9dff7a}
 @media (min-width:761px) and (pointer:fine){#tut{top:96px}}
+@media (pointer:coarse) and (min-height:521px) and (max-height:720px){#menu{top:182px;gap:3px}#menu button{width:40px;height:32px;font-size:0;padding:0}#menu button i{font-size:17px;line-height:30px}}
+@media (max-height:420px){#tut{top:92px;width:170px}}
+
 body.noft .ft{display:none!important}body.nonames .mon{font-size:0!important}body.nonames .nm{display:none!important}
 `;
 const snd=(n,g)=>{if(window.SFX)SFX.play(n,g)};R.snd=snd;
@@ -342,7 +345,7 @@ function buildHot(){let hot=$('hot');if(hot)hot.remove();hot=document.createElem
 function layoutHot(){const hot=$('hot'),atk=$('atk');if(!hot)return;const coarse=matchMedia('(pointer:coarse)').matches&&atk&&getComputedStyle(atk).display!=='none';
  hot.classList.toggle('t',coarse);const bs=[...hot.children];
  if(!coarse){bs.forEach(e=>{e.style.left=e.style.top='';});return}
- const r=atk.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,sc=Math.max(.78,Math.min(1,innerHeight/430)),R1=r.width/2+40*sc,R2=R1+44*sc;
+ const r=atk.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,sc=Math.max(.78,Math.min(1,innerHeight/430)),R1=r.width/2+50*sc,R2=R1+44*sc;
  hot.style.setProperty('--sk',Math.round(42*sc)+'px');hot.style.setProperty('--pt',Math.round(38*sc)+'px');
  const put=(e,ang,rad,sz)=>{const a=ang*Math.PI/180;e.style.left=Math.round(cx+Math.cos(a)*rad-sz/2)+'px';e.style.top=Math.round(cy-Math.sin(a)*rad-sz/2)+'px'};
  const sk=bs.filter(e=>e.classList.contains('sk')),pt=bs.filter(e=>e.classList.contains('pt')),sw=bs.find(e=>e.classList.contains('sw'));
