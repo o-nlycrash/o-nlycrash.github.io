@@ -139,12 +139,14 @@ function bilH(x, z) {
   return (sH(i, j) * (1 - tx) + sH(i + 1, j) * tx) * (1 - tz) + (sH(i, j + 1) * (1 - tx) + sH(i + 1, j + 1) * tx) * tz;
 }
 const ssm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const TCOL = new Uint32Array(NT * NT);
 function fineColor(x, z, out) {
   const fx = x - .5, fz = z - .5, i = Math.floor(fx), j = Math.floor(fz), sx = ssm(.2, .8, fx - i), sz = ssm(.2, .8, fz - j);
   let r = 0, g = 0, b = 0;
   for (let q = 0; q < 2; q++) for (let p = 0; p < 2; p++) {
     const w = (p ? sx : 1 - sx) * (q ? sz : 1 - sz); if (w < 1e-4) continue;
-    const a = cl(i + p), c = cl(j + q), kk = tile(a, c); colors(BIO[kk], HGT[kk] / 2, a, c); r += _t.r * w; g += _t.g * w; b += _t.b * w;
+    const a = cl(i + p), c = cl(j + q), kk = tile(a, c); let pk = TCOL[kk]; if (!pk) { colors(BIO[kk], HGT[kk] / 2, a, c); pk = TCOL[kk] = 0xff000000 | (Math.min(255, _t.r * 255 | 0) << 16) | (Math.min(255, _t.g * 255 | 0) << 8) | Math.min(255, _t.b * 255 | 0); }
+    r += ((pk >> 16) & 255) / 255 * w; g += ((pk >> 8) & 255) / 255 * w; b += (pk & 255) / 255 * w;
   }
   const m = 0.95 + 0.1 * vn(x * 1.4, z * 1.4, 310);
   out[0] = r * m; out[1] = g * m; out[2] = b * m;
@@ -158,11 +160,12 @@ const IDXA = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const
 const IDX = new THREE.BufferAttribute(new Uint16Array(IDXA), 1);
 const LVLMAT = {}; const matFor = k => LVLMAT[k] || (LVLMAT[k] = new THREE.MeshLambertMaterial({ vertexColors: true }));
 function buildChunk(k, cx, cz) {
-  const pos = new Float32Array(V1 * V1 * 3), nor = new Float32Array(V1 * V1 * 3), col = new Float32Array(V1 * V1 * 3), x0 = cx * N * k, z0 = cz * N * k, tc = [0, 0, 0], e = Math.max(k * .75, .5), c5 = [0, 0, 0];
+  const pos = new Float32Array(V1 * V1 * 3), nor = new Float32Array(V1 * V1 * 3), col = new Float32Array(V1 * V1 * 3), x0 = cx * N * k, z0 = cz * N * k, tc = [0, 0, 0], c5 = [0, 0, 0], G = N + 3, hg = new Float32Array(G * G);
+  for (let j = -1; j <= N + 1; j++) for (let i = -1; i <= N + 1; i++) hg[(j + 1) * G + i + 1] = bilH(Math.min(NT, Math.max(0, x0 + i * k)), Math.min(NT, Math.max(0, z0 + j * k)));
   for (let vj = 0; vj <= N; vj++) for (let vi = 0; vi <= N; vi++) {
     const o = (vj * V1 + vi) * 3, x = Math.min(NT, x0 + vi * k), z = Math.min(NT, z0 + vj * k);
-    pos[o] = x; pos[o + 1] = bilH(x, z); pos[o + 2] = z;
-    const nx = bilH(x - e, z) - bilH(x + e, z), nz = bilH(x, z - e) - bilH(x, z + e), ny = 2 * e, l = Math.hypot(nx, ny, nz);
+    const gh = (a, b) => hg[(b + 1) * G + a + 1]; pos[o] = x; pos[o + 1] = gh(vi, vj); pos[o + 2] = z;
+    const nx = gh(vi - 1, vj) - gh(vi + 1, vj), nz = gh(vi, vj - 1) - gh(vi, vj + 1), ny = 2 * k, l = Math.hypot(nx, ny, nz);
     nor[o] = nx / l; nor[o + 1] = ny / l; nor[o + 2] = nz / l;
     if (k < 2) { fineColor(x, z, tc); const st = ssm(.2, .5, 1 - ny / l) * (pos[o + 1] > .3 ? .75 : 0), sn = pos[o + 1] > 9 ? 1 : 0; tc[0] += (STEEP.r - tc[0]) * st * (1 - sn); tc[1] += (STEEP.g - tc[1]) * st * (1 - sn); tc[2] += (STEEP.b - tc[2]) * st * (1 - sn); col[o] = tc[0]; col[o + 1] = tc[1]; col[o + 2] = tc[2]; }
     else { c5[0] = c5[1] = c5[2] = 0; const d = k * .35; for (const [dx, dz] of [[0, 0], [d, d], [-d, d], [d, -d], [-d, -d]]) { fineColor(x + dx, z + dz, tc); c5[0] += tc[0]; c5[1] += tc[1]; c5[2] += tc[2]; } col[o] = c5[0] / 5; col[o + 1] = c5[1] / 5; col[o + 2] = c5[2] / 5; }
@@ -185,7 +188,7 @@ function part(g, col, x, y, z, sx, sy, sz, rx, ry, rz) {
   for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
 }
-const SPH = () => new THREE.SphereGeometry(1, 14, 10), CYL = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 8), CON = (r, h) => new THREE.ConeGeometry(r, h, 12);
+const SPH = () => new THREE.SphereGeometry(1, 10, 7), CYL = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 6), CON = (r, h) => new THREE.ConeGeometry(r, h, 8);
 const mk = (arr, S) => { const g = BufferGeometryUtils.mergeGeometries(arr); g.scale(S || 10, S || 10, S || 10); return g; };
 const treeR = (c1, c2, c3, c4, trunk) => mk([part(CYL(.022, .038, .2), trunk, 0, .1, 0), part(SPH(), c1, 0, .31, 0, .17, .15, .17), part(SPH(), c2, .09, .27, .04, .115, .105, .115), part(SPH(), c3, -.085, .28, -.05, .12, .11, .12), part(SPH(), c4, .01, .41, 0, .105, .095, .105)]);
 GEO.oak = treeR('#62ac3e', '#72bd4a', '#58a238', '#80c955', '#8a5a30');
@@ -200,7 +203,7 @@ GEO.jungle = mk([part(CYL(.03, .048, .52), '#6f4a2c', 0, .26, 0), part(SPH(), '#
   for (let i = 0; i < 7; i++) { const a = i * Math.PI * 2 / 7; p.push(part(SPH(), i % 2 ? '#52b83c' : '#63c845', 0.05 + Math.cos(a) * .1, .48, Math.sin(a) * .1, .13, .018, .045, 0, -a, Math.PI * .08)); }
   p.push(part(SPH(), '#4a3828', .048, .45, .02, .018, .018, .018), part(SPH(), '#4a3828', .055, .45, -.02, .018, .018, .018)); GEO.palm = mk(p); }
 GEO.acacia = mk([part(CYL(.014, .026, .26), '#7a5a38', 0, .13, 0, 1, 1, 1, 0, 0, .08), part(SPH(), '#b4b94e', .02, .285, 0, .23, .05, .21), part(SPH(), '#c6cc5e', .02, .315, 0, .14, .04, .13)]);
-GEO.cactus = mk([part(new THREE.CapsuleGeometry(.04, .2, 4, 10), '#5ea64f', 0, .15, 0), part(new THREE.CapsuleGeometry(.022, .05, 4, 8), '#54994a', .065, .13, 0, 1, 1, 1, 0, 0, Math.PI / 2), part(new THREE.CapsuleGeometry(.022, .07, 4, 8), '#54994a', .105, .18, 0)]);
+GEO.cactus = mk([part(new THREE.CapsuleGeometry(.04, .2, 3, 8), '#5ea64f', 0, .15, 0), part(new THREE.CapsuleGeometry(.022, .05, 4, 8), '#54994a', .065, .13, 0, 1, 1, 1, 0, 0, Math.PI / 2), part(new THREE.CapsuleGeometry(.022, .07, 4, 8), '#54994a', .105, .18, 0)]);
 GEO.dead = mk([part(CYL(.012, .03, .3), '#5a4a40', 0, .15, 0), part(CYL(.007, .014, .14), '#5a4a40', .05, .26, 0, 1, 1, 1, 0, 0, -.9), part(CYL(.006, .012, .12), '#5a4a40', -.045, .2, .01, 1, 1, 1, 0, 0, .95), part(CYL(.005, .009, .08), '#5a4a40', .085, .31, 0, 1, 1, 1, 0, 0, -.3)]);
 const bushR = (a, b, c) => mk([part(SPH(), a, 0, .05, 0, .075, .06, .075), part(SPH(), b, .065, .04, .02, .052, .045, .052), part(SPH(), c, -.055, .04, -.03, .058, .05, .058)]);
 GEO.bush = bushR('#47a03c', '#55b048', '#3b8f36'); GEO.bushAu = bushR('#d17a2a', '#e49a3a', '#bf6a28'); GEO.bushDry = bushR('#bda04c', '#cfb35c', '#a98f40');
@@ -224,10 +227,11 @@ GEO.tuftDry = GEO.tuft.clone();
 { const c = GEO.tuftDry.attributes.color; for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * 1.5, c.getY(i) * 1.15, c.getZ(i) * .6); }
 const OBJ_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0 });
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _sc = new THREE.Vector3(), _e = new THREE.Euler(), _ic = new THREE.Color();
+const TSC = { oak: .6, autumn: .6, cherry: .6, pine: .6, snowpine: .6, jungle: .6, palm: .65, acacia: .65, dead: .65, cactus: .7 };
 const TREES = new Set(['oak', 'autumn', 'cherry', 'pine', 'snowpine', 'jungle', 'palm', 'acacia', 'cactus', 'dead']);
 
 function spawnTile(u, v, b, h, add) {
-  const R = s => H32(u, v, s), grid = (u % 5 === 2 && v % 5 === 2), f = fbm(u / 60, v / 60, 21), flw = () => R(9) < .25 ? 'flowerA' : R(9) < .5 ? 'flowerB' : R(9) < .75 ? 'flowerC' : 'flowerD';
+  const R = s => H32(u, v, s), grid = (u % 4 === 2 && v % 4 === 2), f = fbm(u / 60, v / 60, 21), flw = () => R(9) < .25 ? 'flowerA' : R(9) < .5 ? 'flowerB' : R(9) < .75 ? 'flowerC' : 'flowerD';
   switch (b) {
     case B.PLAINS: if (grid && R(1) < (f > .58 ? .5 : .06)) add('oak', 1); if (R(2) < .05) add('bush', 2); if (R(3) < .09) add(flw(), 3); if (R(4) < .006) add('rock', 4); if (R(6) < .35) add('tuft', 6); if (R(7) < .005) add('stump', 7); if (R(8) < .004) add('log', 8); break;
     case B.FOREST: if (grid && R(1) < .85) add(R(2) < .2 ? 'pine' : 'oak', 1); if (R(3) < .08) add('bush', 2); if (R(4) < .012) add('mush', 3); if (R(7) < .02) add('stump', 7); if (R(8) < .02) add('log', 8); if (R(10) < .1) add('fern', 10); if (R(6) < .3) add('tuft', 6); break;
@@ -258,7 +262,7 @@ function makeObjects(x0, z0, size, shadows) {
   for (const type in L) {
     const A = L[type], im = new THREE.InstancedMesh(GEO[type], OBJ_MAT, A.length);
     for (let i = 0; i < A.length; i++) {
-      const [x, z, r, r2] = A[i], s = .88 + .3 * r2; _p.set(x, bilH(x, z) - .02, z); _e.set(0, r * 6.283, 0); _q.setFromEuler(_e); _sc.set(s, s * (.9 + .25 * r), s); _m.compose(_p, _q, _sc); im.setMatrixAt(i, _m);
+      const [x, z, r, r2] = A[i], s = (.88 + .3 * r2) * (TSC[type] || 1); _p.set(x, bilH(x, z) - .02, z); _e.set(0, r * 6.283, 0); _q.setFromEuler(_e); _sc.set(s, s * (.9 + .25 * r), s); _m.compose(_p, _q, _sc); im.setMatrixAt(i, _m);
       const sh = .92 + .16 * r2; _ic.setRGB(sh, sh * (.97 + .06 * r), sh); im.setColorAt(i, _ic);
     }
     im.frustumCulled = false; im.castShadow = shadows; im.instanceMatrix.needsUpdate = true; grp.add(im);
@@ -270,15 +274,15 @@ function makeObjects(x0, z0, size, shadows) {
  *  4. ESCENA, LUCES, CAMARA ISOMETRICA
  * ================================================================== */
 const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#3f8fb0');
 scene.add(new THREE.HemisphereLight(0xffe2bc, 0x8a5a3a, .95));
 const sun = new THREE.DirectionalLight(0xffc888, 2.5);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
-Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 160 });
+sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
+Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 160 });
 scene.add(sun, sun.target);
 const SUN_DIR = new THREE.Vector3(-1.0, .8, 0.5).normalize();
 const rim = new THREE.DirectionalLight(0xff8a50, .55); rim.position.set(60, 30, -40); scene.add(rim);
@@ -378,7 +382,10 @@ const levelFor = vh => vh <= 10 ? .25 : vh <= 22 ? .5 : vh <= 60 ? 1 : vh <= 130
 const farGroup = new THREE.Group(); scene.add(farGroup);
 function addChunk(k, cx, cz) { const key = k + ':' + cx + ':' + cz; if (chunks.has(key)) return; const m = buildChunk(k, cx, cz); chunks.set(key, m); (k === 16 ? farGroup : scene).add(m); }
 function dropChunk(key) { const m = chunks.get(key); m.parent.remove(m); m.geometry.dispose(); chunks.delete(key); }
-function updateChunks(budget) {
+let ucTick = 0;
+function updateChunks(budget, ms) {
+  const tEnd = performance.now() + (ms || 1e9);
+  if (ms && pendingLevel === 0 && (++ucTick % 4)) return;
   const k = levelFor(viewH); activeK = k; pendingLevel = 0;
   farGroup.position.y = k ? -16 : 0;
   if (!k) { for (const [key, m] of [...chunks]) if (m.userData.k !== 16) dropChunk(key); return; }
@@ -389,7 +396,7 @@ function updateChunks(budget) {
     const dx = (cx + .5) * size - camT.x, dz = (cz + .5) * size - camT.z; if (Math.hypot(dx, dz) > R + size * .75) continue; need.push([cx, cz, dx * dx + dz * dz]);
   }
   need.sort((a, b) => a[2] - b[2]); const have = new Set(); let built = 0;
-  for (const [cx, cz] of need) { const key = k + ':' + cx + ':' + cz; have.add(key); if (!chunks.has(key)) { if (built < budget) { addChunk(k, cx, cz); built++; } else pendingLevel++; } }
+  for (const [cx, cz] of need) { const key = k + ':' + cx + ':' + cz; have.add(key); if (!chunks.has(key)) { if (built < budget && (built === 0 || performance.now() < tEnd)) { addChunk(k, cx, cz); built++; } else pendingLevel++; } }
   for (const [key, m] of [...chunks]) {
     const mk = m.userData.k; if (mk === 16) continue;
     if (mk !== k) dropChunk(key);
@@ -416,11 +423,11 @@ function frame() {
   viewH += (viewTarget - viewH) * (1 - Math.exp(-dt * 9));
   const asp = innerWidth / innerHeight; camera.left = -viewH * asp / 2; camera.right = viewH * asp / 2; camera.top = viewH / 2; camera.bottom = -viewH / 2; camera.updateProjectionMatrix();
   camera.position.copy(camT).addScaledVector(CAM_DIR, 3000); camera.lookAt(camT);
-  shadowOn = viewH < 45; sun.castShadow = shadowOn; renderer.shadowMap.autoUpdate = shadowOn;
+  shadowOn = viewH < 40; sun.castShadow = shadowOn; renderer.shadowMap.autoUpdate = shadowOn;
   sun.position.copy(player.position).addScaledVector(SUN_DIR, 70); sun.target.position.copy(player.position); sun.target.updateMatrixWorld();
   player.scale.setScalar(Math.max(1, viewH / 40));
   torch.position.set(player.position.x, player.position.y + 3, player.position.z); torch.intensity = (18 + Math.sin(t * 7.3) * .9 + Math.sin(t * 11.1) * .6) * (1 - ssm(30, 90, viewH));
-  updateChunks(pendingLevel > 0 || !chunks.size ? 5 : 3);
+  updateChunks(4, 5);
   renderer.render(scene, camera);
   if (t - lastInfo > .5) { lastInfo = t; $('info').textContent = (BNAME[bioAt(Math.floor(player.position.x), Math.floor(player.position.z))] || 'Costa') + ' · ' + Math.floor(player.position.x) + ',' + Math.floor(player.position.z) + ' · vista ' + Math.round(viewH); }
   requestAnimationFrame(frame);
