@@ -26,25 +26,90 @@
     return c;
   }
 
+
+  /* ---- texturas pintadas por codigo, sin costuras (se dibuja cada elemento tambien envuelto) ---- */
+  function rng(seed) { let s = seed | 0; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = (t + Math.imul(t ^ t >>> 7, 61 | t)) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const hexRgb = h => { const c = new T.Color(h); return [c.r * 255, c.g * 255, c.b * 255]; };
+  const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const css = (c, k = 1, a = 1) => `rgba(${Math.max(0, Math.min(255, c[0] * k)) | 0},${Math.max(0, Math.min(255, c[1] * k)) | 0},${Math.max(0, Math.min(255, c[2] * k)) | 0},${a})`;
+  function rrect(g, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function wrapped(g, S, x, y, w, h, fn) { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { if (x + ox > S || x + ox + w < 0 || y + oy > S || y + oy + h < 0) continue; g.save(); g.translate(ox, oy); fn(); g.restore(); } }
+  function speckle(g, S, r, n, a) { for (let i = 0; i < n; i++) { g.fillStyle = r() < .5 ? `rgba(0,0,0,${a * r()})` : `rgba(255,255,255,${a * r()})`; const x = r() * S, y = r() * S; g.fillRect(x, y, 1 + r() * 2.5, 1 + r() * 2.5); } }
+  function roofCanvas(base, dark, light, seed) {
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(seed);
+    const B = hexRgb(base), D = hexRgb(dark), L = hexRgb(light);
+    g.fillStyle = css(D); g.fillRect(0, 0, S, S);
+    const rows = 8, cols = 6, th = S / rows, tw = S / cols;
+    for (let row = 0; row < rows; row++) for (let i = 0; i < cols; i++) {
+      const x = i * tw + (row % 2) * tw / 2, y = row * th, tint = mixc(B, r() < .5 ? L : D, r() * .38);
+      wrapped(g, S, x, y, tw, th * 1.7, () => {
+        const gr = g.createLinearGradient(0, y, 0, y + th * 1.5);
+        gr.addColorStop(0, css(tint, .76)); gr.addColorStop(.35, css(tint, .98)); gr.addColorStop(.85, css(mixc(tint, L, .45), 1.02)); gr.addColorStop(1, css(tint, .8));
+        g.fillStyle = gr; rrect(g, x + 1.2, y, tw - 2.4, th * 1.5, tw * .42); g.fill();
+        g.lineWidth = 2; g.strokeStyle = css(D, .55, .75); g.stroke();
+        g.strokeStyle = css(L, 1, .28); g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + tw * .22, y + th * 1.2); g.quadraticCurveTo(x + tw * .5, y + th * 1.38, x + tw * .78, y + th * 1.2); g.stroke();
+      });
+    }
+    speckle(g, S, r, 500, .09); return c;
+  }
+  function blockCanvas(base, mortar, rows, perRow, rad, seed, tintVar) {
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(seed);
+    const B = hexRgb(base), M = hexRgb(mortar);
+    g.fillStyle = css(M); g.fillRect(0, 0, S, S);
+    const rh = S / rows;
+    for (let row = 0; row < rows; row++) {
+      const n = perRow + (r() < .4 ? 1 : 0), cuts = []; let tot = 0;
+      for (let i = 0; i < n; i++) { const w = .65 + r() * .7; cuts.push(w); tot += w; }
+      let x = r() * 30;
+      for (let i = 0; i < n; i++) {
+        const w = cuts[i] / tot * S, tint = mixc(B, r() < .5 ? [255, 250, 235] : [40, 34, 28], r() * tintVar), y = row * rh;
+        wrapped(g, S, x, y, w, rh, () => {
+          const gr = g.createLinearGradient(0, y, 0, y + rh); gr.addColorStop(0, css(tint, 1.12)); gr.addColorStop(.5, css(tint, 1)); gr.addColorStop(1, css(tint, .84));
+          g.fillStyle = gr; rrect(g, x + 2.2, y + 2.2, w - 4.4, rh - 4.4, rad); g.fill();
+          g.strokeStyle = css([255, 255, 255], 1, .13); g.lineWidth = 1.4; g.beginPath(); g.moveTo(x + 4 + rad * .5, y + 3.4); g.lineTo(x + w - 4 - rad * .5, y + 3.4); g.stroke();
+        });
+        x += w;
+      }
+    }
+    speckle(g, S, r, 900, .07); return c;
+  }
+  function plankCanvas(base, seam, seed) {
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(seed);
+    const B = hexRgb(base), M = hexRgb(seam), rows = 6, rh = S / rows;
+    for (let row = 0; row < rows; row++) {
+      const tint = mixc(B, r() < .5 ? [255, 220, 170] : [40, 24, 12], r() * .3), y = row * rh;
+      const gr = g.createLinearGradient(0, y, 0, y + rh); gr.addColorStop(0, css(tint, 1.1)); gr.addColorStop(.5, css(tint, 1)); gr.addColorStop(1, css(tint, .82));
+      g.fillStyle = gr; g.fillRect(0, y, S, rh);
+      for (let k = 0; k < 16; k++) { g.strokeStyle = css(M, 1, .1 + r() * .1); g.lineWidth = .8 + r(); const yy = y + 4 + r() * (rh - 8), x0 = r() * S, len = 40 + r() * 110; g.beginPath(); g.moveTo(x0, yy); g.bezierCurveTo(x0 + len * .3, yy + (r() - .5) * 4, x0 + len * .7, yy + (r() - .5) * 4, x0 + len, yy); g.stroke(); if (x0 + len > S) { g.save(); g.translate(-S, 0); g.beginPath(); g.moveTo(x0, yy); g.lineTo(x0 + len, yy); g.stroke(); g.restore(); } }
+      g.fillStyle = css(M, 1, .9); g.fillRect(0, y, S, 2.5); g.fillStyle = css([255, 255, 255], 1, .1); g.fillRect(0, y + 2.5, S, 1.5);
+      const jx = r() * S; g.fillStyle = css(M, 1, .9); g.fillRect(jx, y, 2.5, rh);
+      for (const nx of [jx - 8, jx + 10]) { g.fillStyle = css(M, .5, .9); g.beginPath(); g.arc((nx + S) % S, y + rh / 2, 2, 0, 7); g.fill(); }
+    }
+    speckle(g, S, r, 400, .07); return c;
+  }
+
   MUNDO.makeBuildingMats = (TI) => {
-    const mk = (src, rep, su, sv) => { const t = new T.Texture(src); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; return { tex: t, su, sv }; };
+    const mk = (src, rep, su, sv) => { const t = new T.Texture(src); t.generateMipmaps = true; t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; return { tex: t, su, sv }; };
     const M = {};
-    M.w_cobble = mk(TI.cobble, 1, 3.4, 2.3); M.w_stone = mk(TI.stone, 1, 2.6, 2.6); M.w_plaster = mk(plaster(), 1, 4, 4); M.w_wood = mk(TI.plank, 1, 3, 3);
-    M.w_sandstone = mk(ramp(TI.cobble, [[0, [168, 124, 78]], [.5, [214, 176, 118]], [1, [240, 214, 160]]]), 1, 3.4, 2.3);
-    M.r_red = mk(TI.roof, 1, 5, 2.1);
-    M.r_dark = mk(ramp(TI.roof, [[0, [38, 36, 46]], [.5, [78, 76, 92]], [1, [128, 124, 144]]]), 1, 5, 2.1);
-    M.r_sand = mk(ramp(TI.roof, [[0, [150, 102, 58]], [.5, [200, 154, 96]], [1, [232, 196, 130]]]), 1, 5, 2.1);
-    M.r_moss = mk(ramp(TI.roof, [[0, [34, 48, 28]], [.5, [66, 88, 44]], [1, [112, 134, 70]]]), 1, 5, 2.1);
-    M.r_snow = mk(ramp(TI.roof, [[0, [176, 196, 222]], [.5, [226, 236, 248]], [1, [255, 255, 255]]]), 1, 5, 2.1);
+    M.w_cobble = mk(blockCanvas('#b9ad98', '#6a5e4e', 8, 5, 11, 11, .3), 1, 3, 3);
+    M.w_stone = mk(blockCanvas('#a9a59d', '#5a564e', 5, 3, 5, 23, .26), 1, 3.2, 3.2);
+    M.w_plaster = mk(plaster(), 1, 4, 4);
+    M.w_wood = mk(plankCanvas('#a06c3c', '#3e2814', 31), 1, 2.4, 2.4);
+    M.w_sandstone = mk(blockCanvas('#dcb87c', '#8a6a3e', 6, 4, 6, 37, .24), 1, 3.2, 3.2);
+    M.r_red = mk(roofCanvas('#d4693f', '#9c3c24', '#f4a674', 41), 1, 3.6, 2.6);
+    M.r_dark = mk(roofCanvas('#8a8a9c', '#4c4c5a', '#b8b8ca', 43), 1, 3.6, 2.6);
+    M.r_sand = mk(roofCanvas('#cc9a62', '#7a5230', '#efcc96', 47), 1, 3.6, 2.6);
+    M.r_moss = mk(roofCanvas('#6a8a44', '#324624', '#a2c068', 53), 1, 3.6, 2.6);
+    M.r_snow = mk(roofCanvas('#e2ebf7', '#8ea6c6', '#ffffff', 59), 1, 3.6, 2.6);
     M.r_none = M.w_stone;
     const out = {};
-    for (const k in M) out[k] = { m: new T.MeshLambertMaterial({ map: M[k].tex, vertexColors: true }), su: M[k].su, sv: M[k].sv };
-    out.plain = { m: new T.MeshLambertMaterial({ vertexColors: true }), su: 1, sv: 1 };
+    for (const k in M) out[k] = { m: new T.MeshStandardMaterial({ map: M[k].tex, vertexColors: true, roughness: .92, metalness: 0 }), su: M[k].su, sv: M[k].sv };
+    out.plain = { m: new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, metalness: 0 }), su: 1, sv: 1 };
     out.glow = { m: new T.MeshBasicMaterial({ vertexColors: true }), su: 1, sv: 1 };
     return out;
   };
 
-  const WALLTINT = { cobble: '#ffffff', stone: '#f4f4f4', plaster: '#fff6e4', sandstone: '#ffffff', wood: '#cfc4b0' };
+  const WALLTINT = { cobble: '#ffffff', stone: '#f4f4f4', plaster: '#fff6e4', sandstone: '#ffffff', wood: '#ffffff' };
   const A = new T.Vector3(), Bv = new T.Vector3(), Cv = new T.Vector3(), Nv = new T.Vector3();
 
   class Bucket { constructor() { this.b = {}; }
@@ -90,6 +155,13 @@
     const wallTint = col(b.wc || WALLTINT[b.wall] || '#fff'), kw = 'w_' + b.wall;
     const wt = wallTint, wb = wallTint.clone().multiplyScalar(.68);
     B.box(M, kw, null, x - hw, z - hd, x + hw, z + hd, 0, h, wallTint);
+    if (b.kind !== 'ruin') {   // zocalo de piedra, vigas de esquina y cornisa
+      B.box(M, 'w_stone', 'plain', x - hw - .07, z - hd - .07, x + hw + .07, z + hd + .07, 0, .5, col('#ffffff'), col('#a29e94'));
+      if (b.wall === 'plaster' || b.wall === 'wood') for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const cx = x + sx * hw, cz = z + sz * hd; B.box(M, 'plain', 'plain', Math.min(cx, cx - sx * .24) - .03 * (sx > 0 ? -1 : 1) * 0 - (sx > 0 ? -.03 : .03), Math.min(cz, cz - sz * .24) - (sz > 0 ? -.03 : .03), Math.max(cx, cx - sx * .24) + (sx > 0 ? .03 : -.03), Math.max(cz, cz - sz * .24) + (sz > 0 ? .03 : -.03), 0, h, col('#4a3220'));
+      }
+      B.box(M, 'plain', 'plain', x - hw - .06, z - hd - .06, x + hw + .06, z + hd + .06, h - .34, h, col('#5a4632'));
+    }
     if (b.roof && b.roof !== 'none') {
       const rk = 'r_' + b.roof, rc = col(b.rc || '#ffffff'), rh = Math.min(hw, hd) * .85 + .4;
       const ridgeX = b.ridge === 'x';
@@ -105,8 +177,10 @@
       }
       if (b.kind !== 'ruin' && hh(x, z) < .55) {  // chimenea
         const cx = x + (ridgeX ? hw * .5 : 0), cz = z + (ridgeX ? 0 : hd * .5), cc = col('#8a7a70');
-        B.box(M, 'plain', 'plain', cx - .35, cz - .35, cx + .35, cz + .35, h + rh * .35, h + rh + .8, cc);
+        B.box(M, 'w_stone', 'plain', cx - .35, cz - .35, cx + .35, cz + .35, h + rh * .35, h + rh + .8, col('#ffffff'), col('#6a625a'));
       }
+      const rcap = col('#3a2a22');
+      if (ridgeX) B.box(M, 'plain', 'plain', x - A_, z - .1, x + A_, z + .1, h + rh - .08, h + rh + .1, rcap); else B.box(M, 'plain', 'plain', x - .1, z - A_, x + .1, z + A_, h + rh - .08, h + rh + .1, rcap);
     } else {   // ruina: borde irregular
       B.quad('plain', M, [x - hw, h, z + hd], [x + hw, h, z + hd], [x + hw, h, z - hd], [x - hw, h, z - hd], [0, 1, 0], wallTint, wallTint);
     }
@@ -115,16 +189,19 @@
     const fc = { n: [x, z - hd], s: [x, z + hd], e: [x + hw, z], w: [x - hw, z] }[dr];
     const along = (dr === 'n' || dr === 's') ? [1, 0] : [0, 1];
     const off = .03;
-    const face = (cu, y0, y1, wd, key, c0, c1) => {
-      const px = fc[0] + nrm[0] * off + along[0] * cu, pz = fc[1] + nrm[2] * off + along[1] * cu;
+    const face = (cu, y0, y1, wd, key, c0, c1, o) => {
+      const of = o == null ? off : o;
+      const px = fc[0] + nrm[0] * of + along[0] * cu, pz = fc[1] + nrm[2] * of + along[1] * cu;
       const a = [px - along[0] * wd / 2, y0, pz - along[1] * wd / 2], bb = [px + along[0] * wd / 2, y0, pz + along[1] * wd / 2];
       B.quad(key, M, a, bb, [bb[0], y1, bb[2]], [a[0], y1, a[2]], nrm, c0, c1, 1, 1);
     };
     if (b.kind !== 'tower' && b.roof !== 'none') {
-      face(0, 0, Math.min(2.0, h - .5), 1.1, 'plain', col('#2e1f14'), col('#4a3220'));
-      face(0, Math.min(2.0, h - .5), Math.min(2.0, h - .5) + .12, 1.4, 'plain', col('#5a3d24'), col('#5a3d24'));
+      const dh = Math.min(2.0, h - .5);
+      face(0, 0, dh + .16, 1.5, 'plain', col('#33210f'), col('#4a3220'), .02);
+      face(0, 0, dh, 1.14, 'w_wood', col('#ffffff'), col('#ffffff'));
+      face(.36, .9, 1.0, .1, 'plain', col('#c8a050'), col('#e8c878'), .05);
       const wl = ((dr === 'n' || dr === 's') ? w : d) / 2 - 1.5;
-      if (wl > 1) for (const s of [-1, 1]) face(s * wl, 1.3, 2.3, .9, 'glow', col('#cf9a46'), col('#ffe9a0'));
+      if (wl > 1) for (const s of [-1, 1]) { face(s * wl, 1.2, 2.4, 1.1, 'plain', col('#3a2616'), col('#4a3220'), .02); face(s * wl, 1.3, 2.3, .9, 'glow', col('#cf9a46'), col('#ffe9a0')); face(s * wl, 1.12, 1.2, 1.3, 'plain', col('#8d8a82'), col('#b0ada4'), .05); }
     }
     // ventanas en las caras laterales
     if (b.kind !== 'tower' && b.roof !== 'none') {

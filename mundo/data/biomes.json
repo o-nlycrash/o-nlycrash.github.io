@@ -1,6 +1,6 @@
 {
  "0":{"name":"Praderas de Alba","minimap":[96,150,60],
-  "light":{"sky":"#bcd8ff","ground":"#7a8a4e","sun":"#fff0cf","sunI":2.3,"hemiI":1.9,"fog":"#b9d6e8","fogN":38,"fogF":90},
+  "light":{"sky":"#f0f4ff","ground":"#a8987f","sun":"#fff0d0","sunI":2.4,"hemiI":1.65,"fog":"#b9d6e8","fogN":38,"fogF":90},
   "weather":"pollen",
   "props":[["oak",0.030,"forest",0.30],["pine",0.006,"forest",0.12],["bush",0.012,"open",0],["flowers",0.050,"patch",0],["grass_tuft",0.07,"open",0],["rock",0.0035,"open",0],["stump",0.0015,"open",0],["log",0.0015,"open",0]]},
  "1":{"name":"Desierto de Arenal","minimap":[224,190,120],
@@ -16,6 +16,6 @@
   "weather":"spores",
   "props":[["dead_tree",0.020,"forest",0.2],["reeds",0.060,"open",0],["mushroom_big",0.007,"patch",0],["bush_dark",0.020,"open",0],["rock_moss",0.008,"open",0],["stump",0.008,"open",0],["pillar",0.0015,"open",0]]},
  "4":{"name":"Mar de las Gaviotas","minimap":[60,120,200],
-  "light":{"sky":"#bcd8ff","ground":"#4a6a8a","sun":"#fff0cf","sunI":2.0,"hemiI":1.9,"fog":"#b9d6e8","fogN":38,"fogF":90},
+  "light":{"sky":"#f0f4ff","ground":"#8a98a8","sun":"#fff0d0","sunI":2.2,"hemiI":1.65,"fog":"#b9d6e8","fogN":38,"fogF":90},
   "weather":"none","props":[]}
 }
