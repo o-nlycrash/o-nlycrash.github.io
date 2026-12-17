@@ -18,7 +18,7 @@ const css=document.createElement('style');css.textContent=`
 #sbar{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:5;display:flex;gap:6px;pointer-events:none}
 #sbar span{background:#000a;border:1px solid #fff3;border-radius:12px;padding:3px 9px;font:700 11px system-ui;color:#ddd;white-space:nowrap}
 #sbar .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#888;margin-right:5px;vertical-align:0}
-@media (max-width:760px),(max-height:520px){#cht{display:none;left:8px;top:150px;bottom:auto;width:min(320px,58vw)}#sbar{left:8px;top:84px;transform:none}#sbc{font-size:0!important;padding:3px 6px!important}#sbc .dot{margin:0!important}#cht.show{display:flex}#cht .ms{height:min(110px,24vh)}#chb{display:block}}
+@media (max-width:760px),(max-height:520px){#cht{display:none;left:8px;top:150px;bottom:auto;width:min(320px,58vw)}#sbar{left:8px;top:84px;transform:none}#cht.show{display:flex}#cht .ms{height:min(110px,24vh)}#chb{display:block}}
 
 `;document.head.appendChild(css);
 const root=document.createElement('div');root.id='cht';root.innerHTML='<div class="box"><div class="tb"><button data-t="all" class="on">Todo</button><button data-t="l">Local</button><button data-t="s">Sistema</button><button data-t="g">Grupo</button></div><div class="ms"></div><input maxlength="'+MAXLEN+'" placeholder="Enter para escribir…" autocomplete="off"></div>';
@@ -38,7 +38,8 @@ root.querySelector('.tb').onclick=e=>{const t=e.target.dataset.t;if(!t)return;ta
 btn.onclick=()=>{root.classList.toggle('show');unread=0;btn.querySelector('i').style.display='none';if(root.classList.contains('show')){render();}};
 function send(){const t=inp.value.trim();inp.value='';if(!t){inp.blur();return}
  if(t[0]==='/'){if(/^\/(ayuda|help)/i.test(t))push('s','Comandos: /ayuda. El chat con otros jugadores se activará cuando el juego sea en línea.');else push('s','Comando desconocido. Prueba /ayuda');return}
- const nm=(window.RPG&&RPG.state&&RPG.state()&&'Tú')||'Tú';push(PARTYON()?'g':'l',t,nm);
+ if(window.NET&&NET.mode==='online'){if(NET.online)NET.sendChat(t);else push('s','Sin conexión con el servidor. Reintentando…');return}
+ push(PARTYON()?'g':'l',t,'Tú');
  if(!noted){noted=true;push('s','Por ahora estás solo en el mundo: tus mensajes sólo los ves tú. Cuando el juego sea en línea los verán los demás.')}}
 const PARTYON=()=>tab==='g';
 inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){send()}else if(e.key==='Escape'){inp.blur()}});
@@ -47,6 +48,7 @@ addEventListener('keydown',e=>{if(e.code==='Enter'&&document.activeElement!==inp
 // registrar los avisos del juego como mensajes de sistema
 (function w(){const tb=$('toast');if(!tb)return setTimeout(w,500);new MutationObserver(ms2=>{for(const r of ms2)for(const n of r.addedNodes)if(n.nodeType===1&&n.textContent)push('s',n.textContent)}).observe(tb,{childList:true})})();
 // barra de estado
+window.CHAT={push,status(on,n){const c=$('sbc');if(c)c.innerHTML='<b class="dot" style="background:'+(on?'#4cd04c':'#d55')+'"></b>'+(on?'En línea · '+n:'Sin conexión')}};
 setInterval(()=>{const R=window.RPG,P=R&&R.X&&R.X.PARTY;const g=$('sbg');if(g&&P)g.textContent='👥 '+P.members.length+(P.shared?' · exp. compartida':'')},1500);
 if(!log.length)push('s','Bienvenido a Mundo de Alba. Pulsa Enter para escribir.');else render();
 render();

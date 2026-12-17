@@ -27,10 +27,11 @@ canvas#c{display:block;width:100vw;height:100vh;filter:saturate(1.16) contrast(1
 <div id="dbg"></div><div id="hint">WASD/flechas: mover · Espacio: atacar · Rueda: zoom · M: mapa grande · Shift: correr · Enter: chat</div>
 <div id="stick"><i></i></div><button id="atk">Atacar</button><div id="load">Cargando mundo…</div>
 <script src="three.min.js"></script><script src="vocation.js?v=1"></script><script src="js/hero.js?v=20261218a"></script>
-<script src="js/props.js?v=20261218a"></script><script src="js/interiors.js?v=20261218a"></script><script src="js/world2.js?v=20261218a"></script><script src="js/buildings.js?v=20261218a"></script><script src="js/ground.js?v=20261218a"></script><script src="js/rpgdata.js?v=20261218a"></script><script src="js/monsters.js?v=20261218a"></script><script src="js/rpg.js?v=20261218a"></script><script src="js/rpg2.js?v=20261218a"></script><script src="js/chat.js?v=20261218a"></script>
+<script src="js/props.js?v=20261218a"></script><script src="js/interiors.js?v=20261218a"></script><script src="js/world2.js?v=20261218a"></script><script src="js/buildings.js?v=20261218a"></script><script src="js/ground.js?v=20261218a"></script><script src="js/rpgdata.js?v=20261218a"></script><script src="js/monsters.js?v=20261218a"></script><script src="js/rpg.js?v=20261218a"></script><script src="js/rpg2.js?v=20261218a"></script><script src="js/chat.js?v=20261218a"></script><script src="js/net.js?v=20261218a"></script>
 <script>
 (async function(){
-const T=THREE,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search),VER='20261218a';
+if(window.NET)await NET.ready;
+const T=THREE,$=id=>document.getElementById(id),Q=(window.NET&&NET.q)||new URLSearchParams(location.search),VER='20261218a';
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let k=0;k<d.data.length;k+=4){const v=Math.random()*255;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}g.putImageData(d,0,0);$('grain').style.backgroundImage='url('+c.toDataURL()+')'}
@@ -118,8 +119,8 @@ let lastPcx=0,lastPcy=0;
 const NPCS=new Map();const MIX=[],CHR=[];let FACE=0;
 function hullMat(th){const m=new T.MeshBasicMaterial({color:0x2a211d,side:T.BackSide});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normalize(normal)*'+th.toFixed(4)+';')};m.customProgramCacheKey=()=>'hull'+th;return m}
 const hm=th=>hullMat(th);
-async function spawnVoc(o){const HV=Q.get('voc'),HC=HV&&Hero.CFG[HV];const buf=await (await fetch((HC?HC.file:'models/knight2.glb')+'?v='+VER)).arrayBuffer();const V=HC?await Hero.load(buf,HV):await Vocation.load(buf);
- if(HC){const cl={};(Q.get('cl')||'').split(',').forEach(p=>{const [k,v]=p.split(':');if(k&&v)cl[k]='#'+v});V.setColors(cl);}const g=V.root;g.rotation.y=-Math.PI/2;g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(g);const k=(o.h||2.3)/(bb.max.y-bb.min.y);g.scale.setScalar(k);g.position.y=-bb.min.y*k;const root=new T.Group();root.add(g);
+async function spawnVoc(o){const HV=o.voc||Q.get('voc'),HC=HV&&Hero.CFG[HV];const buf=await (await fetch((HC?HC.file:'models/knight2.glb')+'?v='+VER)).arrayBuffer();const V=HC?await Hero.load(buf,HV):await Vocation.load(buf);
+ {const cl=o.cl||{};if(!o.cl)(Q.get('cl')||'').split(',').forEach(p=>{const [k,v]=p.split(':');if(k&&v)cl[k]='#'+v});if(HC)V.setColors(cl);else if(V.setZones&&Object.keys(cl).length)V.setZones(Object.assign({head:null,torso:null,legs:null,feet:null},cl))}const g=V.root;g.rotation.y=-Math.PI/2;g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(g);const k=(o.h||2.3)/(bb.max.y-bb.min.y);g.scale.setScalar(k);g.position.y=-bb.min.y*k;const root=new T.Group();root.add(g);
  const ao=new T.Mesh(aoGeo,aoMat);ao.scale.set(1.5,1,1.5);ao.position.y=.04;root.add(ao);
  g.traverse(m=>{if(m.isMesh){m.frustumCulled=false;if(m.isSkinnedMesh){const h=new T.SkinnedMesh(m.geometry,hm(.009/k));h.bind(m.skeleton,m.bindMatrix);h.frustumCulled=false;h.position.copy(m.position);h.quaternion.copy(m.quaternion);h.scale.copy(m.scale);m.parent.add(h)}}});
  const A={idle:V.actions.idle,walk:V.actions.walk};const spd=o.spd||2.6,st=((V.stride&&V.stride.walk)||.4)*k;if(A.walk)A.walk.timeScale=spd/st;
@@ -179,7 +180,7 @@ const sx=Q.get('at')?+Q.get('at').split(',')[0]:WORLD.spawn.x,sz=Q.get('at')?+Q.
 lastPcx=Math.floor(sx/CH);lastPcy=Math.floor(sz/CH);streamChunks(sx,sz,true);
 await new Promise(r=>{const t=setInterval(()=>{pump(3);let ok=true;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const c=CK.get(key(lastPcx+dx,lastPcy+dy));if(c&&c.state!=='built')ok=false}if(ok&&CK.size>0){clearInterval(t);r()}},30)});
 const VOCQ=Q.get('voc'),VOCK=RPGD.VOC[VOCQ]?VOCQ:'caballero';
-PL=await spawnVoc({x:Math.floor(sx)+.5,z:Math.floor(sz)+.5,name:RPGD.VOC[VOCK].n,h:2.3,spd:4.8});scene.add(PL.root);PL.tx=Math.floor(sx);PL.tz=Math.floor(sz);
+PL=await spawnVoc({x:Math.floor(sx)+.5,z:Math.floor(sz)+.5,name:(window.NET&&NET.char&&NET.char.name)||RPGD.VOC[VOCK].n,h:2.3,spd:4.8});scene.add(PL.root);PL.tx=Math.floor(sx);PL.tz=Math.floor(sz);
 const CITIES=WORLD.towns.filter(t=>!t.cave&&!t.ruin);
 function zone(x,z){let md=1e9,safe=false;for(const t of CITIES){const d=Math.hypot(x-t.x,z-t.y);if(d<t.radius+8)safe=true;if(d-t.radius<md)md=d-t.radius}return{safe,tier:RPGD.tierOf(Math.max(0,md))}}
 function teleport(x,z){PL.x=x;PL.z=z;PL.tx=Math.floor(x);PL.tz=Math.floor(z);PL.mv=null;tgt.set(x,0,z);streamChunks(x,z,true)}
@@ -206,7 +207,7 @@ function updRoofs(dt){const px=PL.x,pz=PL.z;
   for(const r of c.roofs){if(r.nm){const e=r.op*r.op*(3-2*r.op),d=Math.hypot(px-r.nm.position.x,pz-r.nm.position.z),o=e*Math.max(0,Math.min(1,(34-d)/10))*.8;r.nm.material.opacity=o;r.nm.visible=o>.02}}
   for(const l of c.labels){const o=l.r?1-l.r.op*l.r.op*(3-2*l.r.op):1;l.sp.material.opacity=o;l.sp.visible=o>.03}}}
 const clk=new T.Clock();let TT=0,acc=0,fpsE=60,dbgT=0,mmT=0;
-function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clk.getDelta());TT+=dt;SH.uT.value=TT;fpsE+=(1/Math.max(dt,1e-4)-fpsE)*.05;
+function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clk.getDelta());TT+=dt;if(window.NET&&NET.tick)NET.tick(dt);SH.uT.value=TT;fpsE+=(1/Math.max(dt,1e-4)-fpsE)*.05;
  let ix=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),iz=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0);if(!ix&&!iz){if(Math.abs(JS.x)>.35)ix=Math.sign(JS.x);if(Math.abs(JS.z)>.35)iz=Math.sign(JS.z)}
  if(atkT>0)atkT-=dt;if(PL.dead){ix=0;iz=0}
  const stepOK=(x,z)=>!blockedAt(x,z),spdM=()=>PL.spd*((K.ShiftLeft||K.ShiftRight)?2:1);
@@ -239,6 +240,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clk.getDelta
   let built=0;for(const c of CK.values())if(c.state==='built')built++;
   $('dbg').textContent=`FPS ${fpsE.toFixed(0)}  ·  ${(1000/fpsE).toFixed(1)} ms\nDraw calls ${i.render.calls}  ·  Triángulos ${(i.render.triangles/1000).toFixed(0)}k\nChunks ${built} cargados / ${pending} en cola  (radio ${RAD})\nInstancias ${inst}  ·  Geom ${i.memory.geometries}  ·  Tex ${i.memory.textures}\nMemoria JS ${mem}\nMundo ${WN}x${WN} (${(WN*WN/1e6).toFixed(2)} M casillas)\nCasilla ${PL.tx}, ${PL.tz}  ·  ${BIOMES[curB].name}`}
  mmT+=dt;if(mmT>.2){mmT=0;drawMM()}}
+if(window.NET&&NET.mode==='online')NET.start({spawn:spawnVoc,scene,PL,CHR,MIX,setYaw:(c,a)=>{c.yaw=a;c.root.rotation.y=a+FACE}});
 window.READY=1;frame();
 window.__w={get PL(){return PL},CK,R,tp,scene,cam,set D(v){Dsp=v},get chunks(){return CK.size}};
 })();
