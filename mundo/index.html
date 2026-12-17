@@ -28,12 +28,12 @@ canvas#c{display:block;width:100vw;height:100vh;filter:saturate(1.16) contrast(1
 <div id="dvig"></div><div id="dfade"></div><div id="ui"></div><canvas id="mm" width="336" height="336"></canvas><div id="banner"></div>
 <div id="dbg"></div><div id="hint">WASD/flechas: mover · Espacio: atacar · Rueda: zoom · M: mapa grande · Shift: correr · Enter: chat</div>
 <div id="stick"><i></i></div><button id="atk">Atacar</button><div id="load">Cargando mundo…</div>
-<script src="three.min.js"></script><script src="vocation.js?v=1"></script><script src="js/hero.js?v=20261218e"></script>
-<script src="js/props.js?v=20261218e"></script><script src="js/interiors.js?v=20261218e"></script><script src="js/world2.js?v=20261218e"></script><script src="js/buildings.js?v=20261218e"></script><script src="js/ground.js?v=20261218e"></script><script src="js/rpgdata.js?v=20261218e"></script><script src="js/monsters.js?v=20261218e"></script><script src="js/dungeon.js?v=20261218e"></script><script src="js/rpg.js?v=20261218e"></script><script src="js/rpg2.js?v=20261218e"></script><script src="js/chat.js?v=20261218e"></script><script src="js/net.js?v=20261218e"></script>
+<script src="three.min.js"></script><script src="vocation.js?v=1"></script><script src="js/hero.js?v=20261218f"></script>
+<script src="js/props.js?v=20261218f"></script><script src="js/interiors.js?v=20261218f"></script><script src="js/world2.js?v=20261218f"></script><script src="js/buildings.js?v=20261218f"></script><script src="js/ground.js?v=20261218f"></script><script src="js/rpgdata.js?v=20261218f"></script><script src="js/monsters.js?v=20261218f"></script><script src="js/dungeon.js?v=20261218f"></script><script src="js/audio.js?v=20261218f"></script><script src="js/rpg.js?v=20261218f"></script><script src="js/rpg2.js?v=20261218f"></script><script src="js/chat.js?v=20261218f"></script><script src="js/net.js?v=20261218f"></script>
 <script>
 (async function(){
 if(window.NET)await NET.ready;
-const T=THREE,$=id=>document.getElementById(id),Q=(window.NET&&NET.q)||new URLSearchParams(location.search),VER='20261218e';
+const T=THREE,$=id=>document.getElementById(id),Q=(window.NET&&NET.q)||new URLSearchParams(location.search),VER='20261218f';
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let k=0;k<d.data.length;k+=4){const v=Math.random()*255;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}g.putImageData(d,0,0);$('grain').style.backgroundImage='url('+c.toDataURL()+')'}
@@ -244,7 +244,7 @@ function teleport(x,z){if(DUN.on)dunLeave(true);PL.x=x;PL.z=z;PL.tx=Math.floor(x
 RPG.init({voc:VOCK,PL,Mon:MUNDO.Mon,scene,proj,ftext,banner,towns:WORLD.towns,spawn:[WORLD.spawn.x+.5,WORLD.spawn.y+.5],teleport,zone,
  face:a=>{PL.yaw=a;PL.root.rotation.y=a+FACE},npcs:()=>NPCS.values(),npcName:id=>(PROPS[id]&&PROPS[id].label)||id,
  monCfg:{scene,PL,blockedAt,VER,zone},
- ports:WORLD.ports||[],sail:async(x,y,name)=>{if(DUN.busy)return;DUN.busy=true;banner('Navegando…',name);await dfade(1);await new Promise(r=>setTimeout(r,1300));safeTp(x,y);await new Promise(r=>setTimeout(r,900));await dfade(0);DUN.busy=false;banner(name,'Puerto')},objs:()=>OBJS.values(),homes:()=>HOMES,blockedAt,block:(x,z,v)=>{const k=x+','+z;if(v)DYNB.add(k);else DYNB.delete(k)},travel:(x,y)=>safeTp(x,y),homeLabel:(id,txt)=>{const sp=HSP.get(id);if(sp&&sp.material)sp.material.map=labelTex(txt)},
+ ports:WORLD.ports||[],sail:async(x,y,name)=>{if(DUN.busy)return;DUN.busy=true;banner('Navegando…',name);if(window.SFX)SFX.play('sail');await dfade(1);await new Promise(r=>setTimeout(r,1300));safeTp(x,y);await new Promise(r=>setTimeout(r,900));await dfade(0);DUN.busy=false;banner(name,'Puerto')},objs:()=>OBJS.values(),homes:()=>HOMES,blockedAt,block:(x,z,v)=>{const k=x+','+z;if(v)DYNB.add(k);else DYNB.delete(k)},travel:(x,y)=>safeTp(x,y),homeLabel:(id,txt)=>{const sp=HSP.get(id);if(sp&&sp.material)sp.material.map=labelTex(txt)},
  bAt:(x,z)=>{const cx=Math.floor(x/CH),cz=Math.floor(z/CH);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=CK.get(key(cx+a,cz+b));if(!c||!c.roofs)continue;for(const r of c.roofs){const q=r.b;if(x>=q.x0&&x<=q.x0+q.w&&z>=q.y0&&z<=q.y0+q.d)return q}}return null},
  makeProp:(id,x,z,ry)=>{const m=new T.Mesh(PG[id],propMat);m.position.set(x,0,z);m.rotation.y=ry||0;m.castShadow=true;m.receiveShadow=true;const ao=new T.Mesh(aoGeo,aoMat);ao.scale.set(1.8,1,1.8);ao.position.y=.04;ao.rotation.y=-(ry||0);m.add(ao);scene.add(m);return m}});
 if(Q.get('mon')==='near'){const bx=Math.floor(sx);MUNDO.Mon.spawnWhenReady('orco',bx+9,Math.floor(sz)+3);MUNDO.Mon.spawnWhenReady('esqueleto',bx-9,Math.floor(sz)+3);MUNDO.Mon.spawnWhenReady('lobo',bx,Math.floor(sz)+9)}
@@ -281,6 +281,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clk.getDelta
  // bioma y luz
  const bi=DUN.on?curB:biomeAt(PL.x,PL.z);if(bi!==curB){curB=bi;if(bi!==4)banner(BIOMES[bi].name,'Región')}
  let town=null;if(!DUN.on)for(const t of WORLD.towns){if(t.cave)continue;const d=Math.hypot(PL.x-t.x,PL.z-t.y);if(d<(t.ruin?t.radius:t.radius*.9)){town=t;break}}
+ if(window.SFX)SFX.setMood(DUN.on?'cave':town?(town.ruin?'ruin':'town'):'wild');
  if(town!==curTown){curTown=town;if(town)banner(town.name,town.ruin?'Ruinas':(town.capital?'Capital':'Ciudad'))}
  const L=DUN.on?DUN.light():lightOf(curB),k=Math.min(1,dt*.7);LT.sky.lerp(L.sky,k);LT.ground.lerp(L.ground,k);LT.sun.lerp(L.sun,k);LT.fog.lerp(L.fog,k);LT.sunI+=(L.sunI-LT.sunI)*k;LT.hemiI+=(L.hemiI-LT.hemiI)*k;LT.fogN+=(Math.max(L.fogN,Dsp*1.5)-LT.fogN)*k;LT.fogF+=(Math.max(L.fogF,Dsp*3.2)-LT.fogF)*k;
  hemi.color.copy(LT.sky);hemi.groundColor.copy(LT.ground);hemi.intensity=LT.hemiI;sun.color.copy(LT.sun);sun.intensity=LT.sunI;scene.fog.color.copy(LT.fog);scene.fog.near=LT.fogN;scene.fog.far=LT.fogF;scene.background=LT.fog;

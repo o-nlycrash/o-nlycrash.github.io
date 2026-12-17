@@ -34,7 +34,7 @@ R.toast=toast;
 const num=(t,x,z,c,dy)=>C.ftext(t,x,dy||2.2,z,c);
 /* ================= experiencia y habilidades ================= */
 function addXp(n){if(n<=0)return;S.xp+=n;let up=false;while(S.xp>=D.xpFor(S.lvl+1)){S.lvl++;up=true;}
- if(up){S.hp=maxHp();S.mp=maxMp();C.banner('Nivel '+S.lvl,'¡Subiste de nivel!');toast('Nivel '+S.lvl+': vida y maná al máximo','#ffe27a');
+ if(up){snd('level');S.hp=maxHp();S.mp=maxMp();C.banner('Nivel '+S.lvl,'¡Subiste de nivel!');toast('Nivel '+S.lvl+': vida y maná al máximo','#ffe27a');
   const sp=D.SPELLS[VOC].filter(s=>s.lv===S.lvl);for(const s of sp)toast('Nuevo hechizo: '+s.n,'#b8e0ff')}
  num('+'+n+' xp',C.PL.x,C.PL.z,'#9cf',2.8)}
 function train(k,pts){const s=S.sk[k];s.p+=pts;let up=false;while(s.p>=D.skNeed(VOC,k,s.l)){s.p-=D.skNeed(VOC,k,s.l);s.l++;up=true}
@@ -73,7 +73,7 @@ const ICO={escudo:'🛡️',casco:'⛑️',peto:'🦺',piernas:'👖',botas:'�
 const icoOf=(id,d)=>{const n=id+' '+d.n.toLowerCase();if(d.t==='arma'||d.t==='entren'){if(/arco|ballesta|dardo|lanza|jabalina/.test(n))return'🏹';if(/vara|bast|cetro/.test(n))return'🪄';if(/hacha/.test(n))return'🪓';if(/maza|martillo|garrote|bast/.test(n))return'🔨';if(/daga|cuchillo/.test(n))return'🗡️';return d.t==='entren'?'🎯':'⚔️'}if(d.t==='pocion')return/ma(n|ñ)a/.test(n)?'🔷':/esp/.test(n)?'🟣':'❤️';if(d.t==='misc'&&/piel|cuero|colmillo|garra|trapo|hueso|ala|escama|lana/.test(n))return'🦴';return ICO[d.t]||'📦'};
 const itemName=x=>{const d=I[x.id],r=D.RARITY[x.r||0];return icoOf(x.id,d)+' '+(x.q>1?x.q+'× ':'')+d.n+(r.n?' ('+r.n+')':'')+(x.c!=null?' ['+x.c+']':'')};
 /* ================= botin ================= */
-R.onKill=o=>{const m=o.md;if(!m)return;S.kills++;R.tutFlag('kill');R.X.onKill(o);
+R.onKill=o=>{const m=o.md;if(!m)return;snd('kill');S.kills++;R.tutFlag('kill');R.X.onKill(o);
  for(const k in S.q){const qd=D.QUESTS.find(z=>z.id===k),qs=S.q[k];if(qs.st==='act'&&qd.kind==='kill'&&qd.m.includes(o.id)){qs.p=Math.min(qd.cnt,(qs.p||0)+1);if(qs.p>=qd.cnt)toast('Misión lista: '+qd.n,'#9f9')}}
  if(o.raid)raidCheck();save()};
 /* ================= combate ================= */
@@ -81,7 +81,7 @@ const timers=[];let cd=0,gcd=0,cds={},tgt=null;
 function nearest(range,from){let best=null,bd=1e9;const P=C.PL;for(const o of C.Mon.list){if(o.dead)continue;const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<=range&&d<bd){bd=d;best=o}}return best}
 function faceTo(o){if(o)C.face(Math.atan2(o.x-C.PL.x,o.z-C.PL.z))}
 function mitigate(m,raw){return Math.max(0,Math.round(raw-rnd(0,m.md.arm)))}
-function dealt(o,dmg,col){if(dmg<=0){num('0',o.x,o.z,'#aaa',o.d.h+.2);return}num(String(dmg),o.x,o.z,col||'#fff',o.d.h+.2);S.cmb=8;C.Mon.damage(o,dmg,'me')}
+function dealt(o,dmg,col){if(dmg<=0){num('0',o.x,o.z,'#aaa',o.d.h+.2);return}snd('hit');num(String(dmg),o.x,o.z,col||'#fff',o.d.h+.2);S.cmb=8;C.Mon.damage(o,dmg,'me')}
 R.attack=()=>{if(S.dead||cd>0)return false;const w=weapon(),P=C.PL;
  if(w.cls==='dist'&&count(w.amo)<1){toast('Sin flechas','#f88');return false}
  const range=w.rng+.4,o=nearest(range);cd=w.spd;if(o)faceTo(o);
@@ -101,7 +101,7 @@ R.cast=i=>{const sp=D.SPELLS[VOC][i];if(!sp||S.dead)return;
  if(sp.k==='dmg')o=nearest(7.5);else if(sp.k==='strike')o=nearest(sp.ranged?w.rng+.4:2.2);
  if((sp.k==='dmg'||sp.k==='strike')&&!o){toast('Sin objetivo','#aaa');return}
  if(sp.k==='strike'&&sp.ranged&&count(w.amo||'flecha')<1&&w.cls==='dist'){toast('Sin flechas','#f88');return}
- S.mp-=sp.mp;gcd=1.1;cds[sp.id]=sp.cd;R.tutFlag('cast');train('mag',sp.mp);
+ S.mp-=sp.mp;gcd=1.1;cds[sp.id]=sp.cd;R.tutFlag('cast');snd(sp.k==='heal'?'heal':sp.k==='buff'?'buff':sp.k==='aoe'?'aoe':sp.ranged?'shoot':sp.k==='strike'?'swing':/hielo|espina|escarcha|ventisca/.test(sp.id)?'ice':VOC==='paladin'?'magic':'fire');train('mag',sp.mp);
  if(o)faceTo(o);
  if(sp.k==='dmg'){C.PL.play('atk');R.fx(P,o,VOC==='druida'?0x9fe3ff:VOC==='hechicero'?0xff7a3a:0xfff2a8,.26);timers.push({t:.26,f:()=>{if(!o.dead)dealt(o,spellDmg(sp,o),'#ffb36b')}})}
  else if(sp.k==='strike'){C.PL.play('atk');const mul=sp.mul;timers.push({t:.28,f:()=>{if(o.dead)return;if(sp.ranged){takeItem(w.amo,1);R.fx(P,o,0xe8d9a0,.2)}
@@ -111,12 +111,12 @@ R.cast=i=>{const sp=D.SPELLS[VOC][i];if(!sp||S.dead)return;
    for(const m of C.Mon.list){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.z-P.z);if(d<=sp.r+.6){const raw=(sp.melee||sp.ranged)?rnd(mm*.4,mm)*sp.mul:rnd(lo,hi)*sp.mul*(1+eqBonus('atk')*.02);dealt(m,mitigate(m,Math.round(raw*buffMul())),'#ffcf6b')}}}})}
  else if(sp.k==='heal'){const[lo,hi]=D.calc.healRange(sp,S.sk.mag.l,S.lvl),h=Math.round(rnd(lo,hi));S.hp=Math.min(maxHp(),S.hp+h);num('+'+h,P.x,P.z,'#7dff7d');R.ring(P.x,P.z,1.4,0x7dff7d)}
  else if(sp.k==='buff'){S.buf=S.buf||{};for(const b in sp.buff)S.buf[b]={v:sp.buff[b],t:sp.dur};toast(sp.n+' activo','#ffe27a');R.ring(P.x,P.z,1.4,0xffe27a)}};
-R.hurt=o=>{if(S.dead)return;S.cmb=8;R.X.cancel();const m=o.md;let raw=Math.round(rnd(m.dmin,m.dmax));const P=C.PL;
+R.hurt=o=>{if(S.dead)return;snd('hurt');S.cmb=8;R.X.cancel();const m=o.md;let raw=Math.round(rnd(m.dmin,m.dmax));const P=C.PL;
  const blk=Math.random()<D.calc.blockChance(S.sk.shield.l,shieldDef());if(S.eq.escudo)train('shield',1);
- if(blk){num('Bloqueo',P.x,P.z,'#9cf');return}
+ if(blk){snd('block');num('Bloqueo',P.x,P.z,'#9cf');return}
  const a=armor();raw=Math.max(0,Math.round(raw-rnd(a*.4,a)));if(raw<=0){num('0',P.x,P.z,'#aaa');return}
  S.hp-=raw;num('-'+raw,P.x,P.z,'#ff5a5a');S.hitT=.25;if(S.hp<=0)die(o)};
-function die(o){S.dead=true;S.deaths++;C.PL.dead=true;const lost=Math.floor(S.xp*.1),floor=D.xpFor(S.lvl);S.xp=Math.max(0,S.xp-lost);
+function die(o){snd('die');S.dead=true;S.deaths++;C.PL.dead=true;const lost=Math.floor(S.xp*.1),floor=D.xpFor(S.lvl);S.xp=Math.max(0,S.xp-lost);
  S.lvl=D.lvlFromXp(S.xp);S.hp=0;C.PL.play('idle');$('death').style.display='flex';$('deathTxt').textContent='Te derrotó '+(o&&o.md?o.md.n:'algo')+'. Perdiste '+lost+' de experiencia.';save()}
 R.respawn=()=>{S.dead=false;C.PL.dead=false;S.hp=maxHp();S.mp=maxMp();S.buf={};$('death').style.display='none';C.teleport(C.spawn[0],C.spawn[1]);for(const o of C.Mon.list.slice())if(!o.raid)C.Mon.remove(o);save()};
 /* ================= efectos simples ================= */
@@ -254,6 +254,7 @@ const CSS=`
 @media (min-width:761px) and (pointer:fine){#tut{top:70px}}
 body.noft .ft{display:none!important}body.nonames .mon{font-size:0!important}body.nonames .nm{display:none!important}
 `;
+const snd=(n,g)=>{if(window.SFX)SFX.play(n,g)};R.snd=snd;
 let panelTab='inv',selSlot=null;
 function closeP(){$('pnl').style.display='none';dlg=null;R.X.close()}
 function openPanel(){$('pnl').style.display='block'}
@@ -286,7 +287,7 @@ function helpHtml(){return'<h3>Guía rápida</h3><p><b>Moverte:</b> WASD o flech
  '<p><b>Misiones:</b> habla con los habitantes (E). <b>Invasiones:</b> de vez en cuando una horda ataca una ciudad: defiéndela para ganar recompensa.</p>'+
  '<p><b>Si mueres:</b> pierdes el 10% de tu experiencia y vuelves a la capital. Las ciudades son zonas seguras.</p>'+
  '<p><b>Habilidades:</b> alrededor del botón de ataque (o abajo en PC) están tus 4 habilidades, el botón 🔁 cambia de barra (tecla Q) y las pociones. Ordénalas en ⚙ Ajustes. Teclas 1–4, H, J, R.</p><p><small>Atajos: I mochila · C personaje · L misiones · M mapa · Q cambiar barra · E hablar · Esc cerrar.</small></p>'}
-function panelClick(e){const b=e.target.closest('button,.slot');if(!b)return;const dd=b.dataset;
+function panelClick(e){const b=e.target.closest('button,.slot');if(!b)return;snd('click',40);const dd=b.dataset;
  if(dd.x!==undefined){R.X.click(dd.x);return}
  if(dlg){dlgClick(e);return}
  if(dd.pt){panelTab=dd.pt;selSlot=null;renderPanel();return}
