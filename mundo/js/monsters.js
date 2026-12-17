@@ -3,19 +3,21 @@
    Uso: MUNDO.Mon.init({scene,PL,blockedAt,VER}); MUNDO.Mon.spawnWhenReady(id,x,z); MUNDO.Mon.update(dt) */
 (function(){
 const T=THREE;window.MUNDO=window.MUNDO||{};
-const DEF={
- orco:{f:'orco',h:2.5,spd:1.7,atk:'swing',nom:'Orco',aggro:6,rng:1.7},
- esqueleto:{f:'esqueleto',h:2.3,spd:1.9,atk:'stab',nom:'Esqueleto',aggro:6,rng:1.7},
- lobo:{f:'lobo',h:1.25,spd:3.1,atk:'bite',nom:'Lobo gris',aggro:6,rng:1.5}
+const BASE={
+ orco:{f:'orco',h:2.5,spd:1.7,atk:'swing',aggro:6,rng:1.7},
+ esqueleto:{f:'esqueleto',h:2.3,spd:1.9,atk:'stab',aggro:6,rng:1.7},
+ lobo:{f:'lobo',h:1.25,spd:3.1,atk:'bite',aggro:6,rng:1.5}
 };
+// DEF[id] devuelve la definicion de combate (de RPGD.MON) mezclada con el modelo base
+const DEF=new Proxy({},{get(_,id){const M=window.RPGD&&RPGD.MON[id];if(M){const b=BASE[M.base];return Object.assign({},b,{id,nom:M.n,h:b.h*M.sc,md:M})}return BASE[id]}});
 let C=null;const LIST=[],PEND=[],CACHE={};
 const AX_X=new T.Vector3(1,0,0),AX_L=new T.Vector3(-1,0,0),AX_Y=new T.Vector3(0,1,0);
 const _a=new T.Quaternion(),_b=new T.Quaternion(),_c=new T.Quaternion(),_v=new T.Vector3(),_p=new T.Vector3(),_q=new T.Vector3();
 const ez=x=>x*x*(3-2*x),eo=x=>1-Math.pow(1-x,3),clamp01=x=>Math.min(1,Math.max(0,x));
 
 async function load(id){
- const d=DEF[id];if(!CACHE[id])CACHE[id]=fetch('models/mon/'+d.f+'.glb?v='+C.VER).then(r=>r.arrayBuffer());
- const buf=(await CACHE[id]).slice(0),GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);
+ const d=DEF[id];if(!CACHE[d.f])CACHE[d.f]=fetch('models/mon/'+d.f+'.glb?v='+C.VER).then(r=>r.arrayBuffer());
+ const buf=(await CACHE[d.f]).slice(0),GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);
  return await new Promise((ok,no)=>GL.parse(buf,'',ok,no));
 }
 // rota un hueso alrededor de un eje del marco del monstruo (frente=+z, izquierda=+x, arriba=+y)
@@ -29,13 +31,13 @@ function facing(m){
  if(g('L_Foot')&&g('L_ToeBase')){b=g('L_Foot');c=g('L_ToeBase')}else{b=g('tripoSpine_0')||g('tripoRoot');c=g('tripoHead_3')||g('tripoHead_0')}
  if(!b||!c)return 0;b.getWorldPosition(_p);c.getWorldPosition(_q);return Math.atan2(_q.x-_p.x,_q.z-_p.z)}
 
-async function spawn(id,x,z){
+async function spawn(id,x,z,opts){
  const d=DEF[id],gl=await load(id),m=gl.scene,root=new T.Group();
  const bb0=new T.Box3().setFromObject(m);m.scale.setScalar(d.h/(bb0.max.y-bb0.min.y));
  m.rotation.y=-facing(m);m.updateMatrixWorld(true);
  const bb=new T.Box3().setFromObject(m);m.position.y-=bb.min.y;
  const k=m.scale.x;root.add(m);
- m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material){o.material=o.material.clone();o.material.roughness=.85;o.material.metalness=0}}});
+ m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material){o.material=o.material.clone();o.material.roughness=.85;o.material.metalness=0;if(d.md&&d.md.tint)o.material.color.setHex(d.md.tint)}}});
  const mix=new T.AnimationMixer(m);let walk=null,stride=0;
  for(const a of gl.animations){
   if(!/walk/i.test(a.name))continue;
@@ -50,10 +52,10 @@ async function spawn(id,x,z){
    if(c>2)stride=sum/c;walk.time=0;mix.update(0)}
  }
  if(walk){walk.play();walk.paused=true}
- const o={id,d,root,m,mix,walk,stride:stride||2,k,x,z,hx:x,hz:z,yaw:Math.random()*6.28,st:'idle',t:Math.random()*2,cd:0,au:0,go:false,ph:Math.random()*6,lunge:0,lastL:0,dip:0};
- root.position.set(x,0,z);C.scene.add(root);LIST.push(o);return o;
+ const o={id,d,root,m,mix,walk,stride:stride||2,k,x,z,hx:x,hz:z,yaw:Math.random()*6.28,st:'idle',t:Math.random()*2,cd:0,au:0,go:false,ph:Math.random()*6,lunge:0,lastL:0,dip:0,md:d.md,hp:d.md?d.md.hp:50,mx:d.md?d.md.hp:50,dead:false,hit:false,homeR:13,dt:0};
+ root.position.set(x,0,z);C.scene.add(root);LIST.push(o);if(opts&&opts.raid){o.raid=true;o.homeR=45;o.d.aggro=14;o.hx=opts.hx;o.hz=opts.hz;o.st='back'}return o;
 }
-function spawnWhenReady(id,x,z){PEND.push({id,x,z,busy:false})}
+function spawnWhenReady(id,x,z,opts){PEND.push({id,x,z,opts,busy:false})}
 function freeAt(x,z){return !C.blockedAt(Math.floor(x),Math.floor(z))}
 function freeNear(x,z){for(let r=0;r<=6;r++){const n=r?8*r:1;for(let a=0;a<n;a++){const t=a/n*6.283,px=x+Math.cos(t)*r,pz=z+Math.sin(t)*r;if(freeAt(px,pz)&&freeAt(px+1,pz)&&freeAt(px-1,pz)&&freeAt(px,pz+1)&&freeAt(px,pz-1))return[Math.floor(px)+.5,Math.floor(pz)+.5]}}return null}
 function step(o,dx,dz){const nx=o.x+dx,nz=o.z+dz;if(freeAt(nx,o.z))o.x=nx;if(freeAt(o.x,nz))o.z=nz}
@@ -85,24 +87,27 @@ function applyAtk(o,u,bones){
 }
 function update(dt){
  if(!C)return;const P=C.PL;
- for(let i=PEND.length-1;i>=0;i--){const e=PEND[i];if(e.busy)continue;const f=freeNear(e.x,e.z);if(f){e.busy=true;spawn(e.id,f[0],f[1]).then(()=>{PEND.splice(PEND.indexOf(e),1)})}}
- for(const o of LIST){
+ for(let i=PEND.length-1;i>=0;i--){const e=PEND[i];if(e.busy)continue;const f=freeNear(e.x,e.z);if(f){e.busy=true;spawn(e.id,f[0],f[1],e.opts).then(()=>{PEND.splice(PEND.indexOf(e),1)})}}
+ manage(dt);
+ const pOK=!P.dead&&!(C.zone&&C.zone(P.x,P.z).safe);
+ for(const o of LIST.slice()){
+  if(o.dead){deadStep(o,dt);continue}
   const dx=P.x-o.x,dz=P.z-o.z,dist=Math.hypot(dx,dz),home=Math.hypot(o.hx-o.x,o.hz-o.z);
   let spd=0;o.dip=0;if(o.st!=='atk')o.yawOff=0;
   if(o.cd>0)o.cd-=dt;
   if(o.st==='atk'){
-   o.au+=dt/.85;applyAtk(o,Math.min(1,o.au),false);
+   o.au+=dt/.85;applyAtk(o,Math.min(1,o.au),false);if(!o.hit&&o.au>=.45){o.hit=true;if(pOK&&dist<=o.d.rng+.9&&C.onMonHit)C.onMonHit(o)}
    const dL=o.lunge-o.lastL;o.lastL=o.lunge;if(dL>0)step(o,Math.sin(o.yaw)*dL,Math.cos(o.yaw)*dL);
    if(o.au>=1){o.st='chase';o.cd=1.4;o.lastL=0;o.lunge=0}
    idleAnim(o);
   }else{
    if(o.st==='back'){if(home<1.5){o.st='idle';o.t=1}}
-   else if(dist<o.d.aggro&&home<13)o.st='chase';
-   else if(o.st==='chase')o.st=home>=13?'back':'idle';
+   else if(pOK&&dist<o.d.aggro&&home<o.homeR)o.st='chase';
+   else if(o.st==='chase'&&(!pOK||home>=o.homeR))o.st=home>=o.homeR?'back':'idle';
    if(o.st==='chase'){
     turn(o,Math.atan2(dx,dz),dt);
     if(dist>o.d.rng){spd=o.d.spd;step(o,Math.sin(o.yaw)*spd*dt,Math.cos(o.yaw)*spd*dt)}
-    else if(o.cd<=0){o.st='atk';o.au=0;o.lastL=0}
+    else if(o.cd<=0){o.st='atk';o.au=0;o.lastL=0;o.hit=false}
    }else if(o.st==='back'){
     turn(o,Math.atan2(o.hx-o.x,o.hz-o.z),dt);spd=o.d.spd;step(o,Math.sin(o.yaw)*spd*dt,Math.cos(o.yaw)*spd*dt)
    }else{
@@ -118,5 +123,23 @@ function update(dt){
   if(o.st==='atk')applyAtk(o,Math.min(1,o.au),true);   // el mixer reescribe los huesos: se aplica el ataque encima
  }
 }
-MUNDO.Mon={init(c){C=c},spawn,spawnWhenReady,update,list:LIST,DEF};
+
+// ---- muerte, dano, retirada ----
+function kill(o){if(o.dead)return;o.dead=true;o.dt=0;if(C.onKill)C.onKill(o)}
+function damage(o,amt){if(o.dead)return;o.hp-=amt;if(o.hp<=0){o.hp=0;kill(o);return}if(o.st==='idle'||o.st==='back'){o.st='chase'}o.homeR=Math.max(o.homeR,28)}
+function deadStep(o,dt){o.dt+=dt;const k=clamp01(o.dt/.5),e=ez(k);o.root.rotation.x=-1.45*e*(o.d.atk==='bite'?.7:1);o.root.position.y=.05*e;
+ if(o.dt>5){const f=clamp01(o.dt-5);o.root.scale.setScalar(1-f);if(f>=1)remove(o)}}
+function remove(o){const i=LIST.indexOf(o);if(i<0)return;LIST.splice(i,1);if(C.onRemove)C.onRemove(o);C.scene.remove(o.root);
+ o.root.traverse(x=>{if(x.isMesh){x.geometry.dispose();const m=x.material;if(m){if(m.map)m.map.dispose();m.dispose()}}})}
+// ---- aparicion por zonas ----
+const SM={t:.5,max:9,on:true};
+function pickDef(tier){const pool=[];for(const id in RPGD.MON){const m=RPGD.MON[id];if(m.tier===tier)pool.push([id,m.w]);else if(m.tier===tier-1)pool.push([id,m.w*.5])}
+ if(!pool.length)return null;let t=0;for(const p of pool)t+=p[1];let r=Math.random()*t;for(const p of pool){r-=p[1];if(r<=0)return p[0]}return pool[0][0]}
+function manage(dt){
+ if(!SM.on||!C.zone||!window.RPGD)return;SM.t-=dt;if(SM.t>0)return;SM.t=1.1;const P=C.PL;let n=0;
+ for(const o of LIST){if(o.raid||o.dead)continue;if(Math.hypot(o.x-P.x,o.z-P.z)>62){remove(o);continue}n++}
+ if(P.dead||n+PEND.length>=SM.max)return;if(C.zone(P.x,P.z).safe)return;
+ for(let k=0;k<6;k++){const a=Math.random()*6.283,r=17+Math.random()*13,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r,zn=C.zone(x,z);if(zn.safe)continue;
+  const id=pickDef(zn.tier);if(id){spawnWhenReady(id,x,z);break}}}
+MUNDO.Mon={init(c){C=c},spawn,spawnWhenReady,update,list:LIST,DEF,damage,kill,remove,SM,pend:PEND};
 })();
