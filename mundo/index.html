@@ -23,17 +23,17 @@ canvas#c{display:block;width:100vw;height:100vh;filter:saturate(1.16) contrast(1
 </style></head><body>
 <canvas id="c"></canvas><div id="vig"></div><div id="grain"></div><div id="lab"></div>
 <div id="ui"></div><canvas id="mm" width="336" height="336"></canvas><div id="banner"></div>
-<div id="dbg"></div><div id="hint">WASD/flechas: mover · Espacio: atacar · Rueda: zoom · M: mapa · F3: datos</div>
+<div id="dbg"></div><div id="hint">WASD/flechas: mover · Espacio: atacar · Rueda: zoom · M: mapa grande (clic = ir ahí) · Shift: correr · F3: datos</div>
 <div id="stick"><i></i></div><button id="atk">Atacar</button><div id="load">Cargando mundo…</div>
 <script src="three.min.js"></script><script src="vocation.js?v=1"></script>
 <script src="js/props.js?v=1"></script><script src="js/buildings.js?v=1"></script><script src="js/ground.js?v=1"></script>
 <script>
 (async function(){
-const T=THREE,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search),VER='20261216c';
+const T=THREE,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search),VER='20261216d';
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let k=0;k<d.data.length;k+=4){const v=Math.random()*255;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}g.putImageData(d,0,0);$('grain').style.backgroundImage='url('+c.toDataURL()+')'}
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.5,260);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.5,420);
 const j=u=>fetch(u+'?v='+VER).then(r=>r.json());
 const [WORLD,BIOMES,PROPS]=await Promise.all([j('data/world.json'),j('data/biomes.json'),j('data/props.json')]);
 const CH=WORLD.chunk,NC=WORLD.chunks,WN=WORLD.size.w;
@@ -113,9 +113,9 @@ const FXL=[];function slashFx(c){const m=new T.MeshBasicMaterial({color:0xffe6a8
 function updFx(dt){for(let i=FXL.length-1;i>=0;i--){const f=FXL[i];f.t+=dt;if(f.t<0)continue;const k=f.t/.36;f.mesh.material.opacity=Math.sin(Math.min(1,k)*Math.PI)*.9;f.mesh.rotation.z=.75-k*1.5;if(k>=1){f.mesh.parent.remove(f.mesh);f.mesh.geometry.dispose();f.mesh.material.dispose();FXL.splice(i,1)}}}
 const FT=[];function ftext(txt,x,y,z,color){const e=document.createElement('div');e.className='ft';e.textContent=txt;e.style.color=color;$('lab').appendChild(e);FT.push({e,x,y,z,t:0})}
 /* ---------- entrada ---------- */
-const K={};let atkT=0,PL=null,Dsp=21;const tgt=new T.Vector3();
-addEventListener('keydown',e=>{K[e.code]=1;if(e.code==='Space'){e.preventDefault();attack()}if(e.code==='KeyM')$('mm').classList.toggle('big');if(e.code==='F3'){e.preventDefault();$('dbg').style.display=$('dbg').style.display==='none'?'':'none'}});addEventListener('keyup',e=>K[e.code]=0);
-addEventListener('wheel',e=>{Dsp=Math.min(36,Math.max(9,Dsp*(1+Math.sign(e.deltaY)*.08)))},{passive:true});
+const K={};let atkT=0,PL=null,Dsp=21;const DMAX=80;const tgt=new T.Vector3();
+addEventListener('keydown',e=>{K[e.code]=1;if(e.code==='Space'){e.preventDefault();attack()}if(e.code==='KeyM')$('mm').classList.toggle('big');if(e.code==='Escape')$('mm').classList.remove('big');if(e.code==='F3'){e.preventDefault();$('dbg').style.display=$('dbg').style.display==='none'?'':'none'}});addEventListener('keyup',e=>K[e.code]=0);
+addEventListener('wheel',e=>{Dsp=Math.min(DMAX,Math.max(9,Dsp*(1+Math.sign(e.deltaY)*.1)))},{passive:true});
 $('mm').addEventListener('click',()=>$('mm').classList.toggle('big'));
 const JS={x:0,z:0};{const st=$('stick'),kn=st.firstElementChild;let act=null;const mv=e=>{const t=[...e.touches].find(t=>t.identifier===act);if(!t)return;const b=st.getBoundingClientRect(),dx=t.clientX-b.left-60,dz=t.clientY-b.top-60,l=Math.hypot(dx,dz)||1,k=Math.min(1,l/50);JS.x=dx/l*k;JS.z=dz/l*k;kn.style.transform=`translate(${JS.x*30}px,${JS.z*30}px)`};st.addEventListener('touchstart',e=>{act=e.changedTouches[0].identifier;mv(e)});st.addEventListener('touchmove',mv);st.addEventListener('touchend',()=>{act=null;JS.x=JS.z=0;kn.style.transform=''});$('atk').addEventListener('touchstart',e=>{e.preventDefault();attack()})}
 function attack(){if(!PL||atkT>0)return;atkT=.75;PL.play('atk');ftext('¡Tajo!',PL.x,2.1,PL.z,'#ff5a4a')}
@@ -148,12 +148,13 @@ function drawMM(){if(!mmImg.complete)return;const w=mm.width,s=w/WN;mg.imageSmoo
 function tp(x,y){PL.tx=Math.floor(x);PL.tz=Math.floor(y);PL.x=PL.tx+.5;PL.z=PL.tz+.5;PL.mv=null;PL.root.position.set(PL.x,0,PL.z);tgt.set(PL.x,0,PL.z);streamChunks(PL.x,PL.z,true)}
 function safeTp(x,y){tp(x,y);const t0=performance.now(),iv=setInterval(()=>{pump(3);const c=CK.get(key(Math.floor(PL.x/CH),Math.floor(PL.z/CH)));if(!(c&&c.state==='built')&&performance.now()-t0<4000)return;clearInterval(iv);
   for(let r=0;r<40;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const X=Math.floor(x)+dx,Z=Math.floor(y)+dy;if(!blockedAt(X,Z)){PL.tx=X;PL.tz=Z;PL.x=X+.5;PL.z=Z+.5;PL.root.position.set(PL.x,0,PL.z);tgt.set(PL.x,0,PL.z);streamChunks(PL.x,PL.z,true);return}}},40)}
-mm.addEventListener('click',e=>{const r=mm.getBoundingClientRect();safeTp((e.clientX-r.left)/r.width*WN,(e.clientY-r.top)/r.height*WN)});
+mm.addEventListener('mousemove',e=>{const r=mm.getBoundingClientRect();mm.title='x '+Math.floor((e.clientX-r.left)/r.width*WN)+', y '+Math.floor((e.clientY-r.top)/r.height*WN)});
+mm.addEventListener('click',e=>{const r=mm.getBoundingClientRect();if(mm.classList.contains('big'))mm.classList.remove('big');safeTp((e.clientX-r.left)/r.width*WN,(e.clientY-r.top)/r.height*WN)});
 {const ui=$('ui');const mk=(txt,fn)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=fn;ui.appendChild(b)};
  for(const t of WORLD.towns){if(!t.main||t.cave||t.ruin)continue;mk(t.name.replace('Pasarela de la ',''),()=>tp(t.x+(t.capital?1:0),t.y+(t.capital?6:7)))}
  const vils=WORLD.towns.filter(t=>!t.cave&&!t.ruin&&!t.capital);
  mk('Aldea al azar',()=>{const t=vils[Math.floor(Math.random()*vils.length)];safeTp(t.x,t.y+7)});
- mk('Zoom lejos',()=>Dsp=36)}
+ mk('Mapa grande (M)',()=>mm.classList.toggle('big'));mk('Zoom lejos',()=>Dsp=DMAX)}
 /* ---------- arranque ---------- */
 const sx=Q.get('at')?+Q.get('at').split(',')[0]:WORLD.spawn.x,sz=Q.get('at')?+Q.get('at').split(',')[1]:WORLD.spawn.y;
 lastPcx=Math.floor(sx/CH);lastPcy=Math.floor(sz/CH);streamChunks(sx,sz,true);
@@ -165,7 +166,7 @@ const clk=new T.Clock();let TT=0,acc=0,fpsE=60,dbgT=0,mmT=0;
 function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clk.getDelta());TT+=dt;SH.uT.value=TT;fpsE+=(1/Math.max(dt,1e-4)-fpsE)*.05;
  let ix=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),iz=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0);if(!ix&&!iz){if(Math.abs(JS.x)>.35)ix=Math.sign(JS.x);if(Math.abs(JS.z)>.35)iz=Math.sign(JS.z)}
  if(atkT>0)atkT-=dt;
- if(!PL.mv&&atkT<=0&&(ix||iz)){const nx=PL.tx+ix,nz=PL.tz+iz,ok=(x,z)=>!blockedAt(x,z);if(ok(nx,nz)&&(!(ix&&iz)||(ok(PL.tx+ix,PL.tz)&&ok(PL.tx,PL.tz+iz)))){PL.mv={fx:PL.x,fz:PL.z,tx:nx+.5,tz:nz+.5,t:0,d:((ix&&iz)?1.4142:1)/PL.spd};PL.tx=nx;PL.tz=nz;PL.yaw=Math.atan2(ix,iz);PL.root.rotation.y=PL.yaw+FACE}else{PL.yaw=Math.atan2(ix,iz);PL.root.rotation.y=PL.yaw+FACE}}
+ if(!PL.mv&&atkT<=0&&(ix||iz)){const nx=PL.tx+ix,nz=PL.tz+iz,ok=(x,z)=>!blockedAt(x,z);if(ok(nx,nz)&&(!(ix&&iz)||(ok(PL.tx+ix,PL.tz)&&ok(PL.tx,PL.tz+iz)))){PL.mv={fx:PL.x,fz:PL.z,tx:nx+.5,tz:nz+.5,t:0,d:((ix&&iz)?1.4142:1)/(PL.spd*((K.ShiftLeft||K.ShiftRight)?3:1))};PL.tx=nx;PL.tz=nz;PL.yaw=Math.atan2(ix,iz);PL.root.rotation.y=PL.yaw+FACE}else{PL.yaw=Math.atan2(ix,iz);PL.root.rotation.y=PL.yaw+FACE}}
  if(PL.mv){const m=PL.mv;m.t+=dt;const k=Math.min(1,m.t/m.d);PL.x=m.fx+(m.tx-m.fx)*k;PL.z=m.fz+(m.tz-m.fz)*k;PL.play('walk');if(k>=1){PL.mv=null;const l=LINKS[PL.tx+','+PL.tz];if(l)banner(l.name,'Entrada a mazmorra · llega en la Fase 2');if(!(ix||iz))PL.play('idle')}}else if(atkT<=0)PL.play('idle');
  PL.root.position.set(PL.x,0,PL.z);
  // chunks
@@ -174,7 +175,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clk.getDelta
  const bi=biomeAt(PL.x,PL.z);if(bi!==curB){curB=bi;if(bi!==4)banner(BIOMES[bi].name,'Región')}
  let town=null;for(const t of WORLD.towns){if(t.cave)continue;const d=Math.hypot(PL.x-t.x,PL.z-t.y);if(d<(t.ruin?t.radius:t.radius*.9)){town=t;break}}
  if(town!==curTown){curTown=town;if(town)banner(town.name,town.ruin?'Ruinas':(town.capital?'Capital':'Aldea'))}
- const L=lightOf(curB),k=Math.min(1,dt*.7);LT.sky.lerp(L.sky,k);LT.ground.lerp(L.ground,k);LT.sun.lerp(L.sun,k);LT.fog.lerp(L.fog,k);LT.sunI+=(L.sunI-LT.sunI)*k;LT.hemiI+=(L.hemiI-LT.hemiI)*k;LT.fogN+=(L.fogN-LT.fogN)*k;LT.fogF+=(L.fogF-LT.fogF)*k;
+ const L=lightOf(curB),k=Math.min(1,dt*.7);LT.sky.lerp(L.sky,k);LT.ground.lerp(L.ground,k);LT.sun.lerp(L.sun,k);LT.fog.lerp(L.fog,k);LT.sunI+=(L.sunI-LT.sunI)*k;LT.hemiI+=(L.hemiI-LT.hemiI)*k;LT.fogN+=(Math.max(L.fogN,Dsp*1.5)-LT.fogN)*k;LT.fogF+=(Math.max(L.fogF,Dsp*3.2)-LT.fogF)*k;
  hemi.color.copy(LT.sky);hemi.groundColor.copy(LT.ground);hemi.intensity=LT.hemiI;sun.color.copy(LT.sun);sun.intensity=LT.sunI;scene.fog.color.copy(LT.fog);scene.fog.near=LT.fogN;scene.fog.far=LT.fogF;scene.background=LT.fog;
  SH.uFogC.value.copy(LT.fog);SH.uFogR.value.set(LT.fogN,LT.fogF);SH.uLight.value.set(1,1,1).lerp(new T.Vector3(LT.sun.r,LT.sun.g,LT.sun.b),.25).multiplyScalar(1.02);
  weather(dt,TT,PL.x,PL.z);
