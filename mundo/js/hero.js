@@ -19,7 +19,7 @@ const CFG={
    hair:{h:[-10,370],s:0,v:[0,.2],m:1,ref:.03}}},
  caballero:{file:'models/caballero.glb',name:'Caballero',atk:'slash',drop:0,zones:{
    met :{h:[0,360],s:0,v:[0,1],m:0,ref:.35,isl:1},
-   tab :{h:[338,376],s:.4,v:[0,1],m:0,ref:.12},
+   tab :{h:[0,360],s:0,v:[0,1],m:0,ref:.12,isl:1},
    leat:{h:[0,360],s:0,v:[0,1],m:0,ref:.2,isl:1}},
    cls:(h,s,v)=>(s>.35&&(h>=335||h<=12)&&v>.2)?0:(s>.28?2:(v>.12?1:-1))},
  druida:{file:'models/druida.glb',name:'Druida',atk:'cast',drop:-62,zones:{
@@ -96,7 +96,7 @@ function prepare(root,cfg){
   for(int i=0;i<4;i++){ if(zB[i].w<.5)continue;
     float hh=(zA[i].x>=0.&&zA[i].y>360.)?(h<180.?h+360.:h):h; float mk=smoothstep(zA[i].x-10.,zA[i].x+4.,hh)*(1.-smoothstep(zA[i].y-4.,zA[i].y+10.,hh))*smoothstep(zA[i].z*.6,zA[i].z,sat)*smoothstep(zB[i].x-.03,zB[i].x+.001,mx)*(1.-smoothstep(zB[i].y,zB[i].y+.07,mx));
     float md=zB[i].z; float rm=(md<.5)?1.:((md<1.5)?(vRg<.5?1.:0.):(vRg>1.5?1.:0.));
-    float f=(zD[i]>.5)?vZw[i]:mk*rm; if(f>0.) outc=mix(outc,zC[i]*clamp(lum/zA[i].w,.25,2.2),f); }
+    float f=(zD[i]>.5)?vZw[i]:mk*rm; if(f>0.) outc=mix(outc,zC[i]*(1.+(clamp(lum/zA[i].w,.35,2.)-1.)*.5),f); }
   diffuseColor.rgb=outc; }`);};
     m.customProgramCacheKey=()=>'heroZones2'+keys.join('');m.needsUpdate=true;mats.push(m);
   });
