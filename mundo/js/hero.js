@@ -6,6 +6,7 @@
 const T=THREE,D2R=Math.PI/180,ATK_D=.75;
 const AX_X=new T.Vector3(1,0,0),AX_Y=new T.Vector3(0,1,0),AX_Z=new T.Vector3(0,0,1);
 const _a=new T.Quaternion(),_b=new T.Quaternion(),_c=new T.Quaternion(),_v=new T.Vector3();
+const HA={slash:{t0:.15,t1:1.25,sp:1.5},cast:{t0:0,t1:1.5,sp:1.9},bow:{t0:0,t1:1.03,sp:1.4},punch:{t0:0,t1:.9,sp:1.2},hit:{t0:0,t1:1,sp:1.3},die:{t0:0,t1:4.3,sp:1.5,hold:1}};
 const ez=x=>x*x*(3-2*x),eo=x=>1-Math.pow(1-x,3);
 // region del cuerpo por hueso: 0 cabeza, 1 manos/antebrazos, 2 torso/brazos, 3 piernas, 4 pies
 const region=n=>/^(Head|NeckTwist|FacialBone|L_Eye|R_Eye)/.test(n)?0:/(Hand|Forearm|Pinky|Ring|Mid[0-9]|Index|Thumb)/.test(n)?1:/(Foot|ToeBase)/.test(n)?4:/(Thigh|Calf|KneeShare|Pelvis|Hip$)/.test(n)?3:2;
@@ -123,7 +124,66 @@ class H{
     this.actions={idle:mk('idle'),walk:mk('walk')};
   }
   setColors(o){const keys=ZK(this.cfg);for(const m of this.mats){const U=m.userData.U;keys.forEach((k,i)=>{if(o&&o[k]&&k!=='leat'&&k!=='sash'){U.zC.value[i].set(o[k]);U.zB.value[i].w=1}else U.zB.value[i].w=0})}}
-  startAtk(){this.atkT=0;this.atkOn=true}
+  startAtk(){this.atkT=0;this.atkOn=true;if(this.K){const k=this.wKind==='bow'?'bow':this.cfg.atk==='cast'?'cast':(this.voc==='monje'&&this.K.c.punch)?'punch':'slash';this._act(k)}}
+  /* ---- animaciones de Mixamo (clips pasados al rig Tripo, ver tools/mixamo) ---- */
+  useClips(d){
+    const root=this.root,nb=d.bones.length,Bn=d.bones.map(n=>root.getObjectByName(n));
+    if(Bn.some(b=>!b))return false;
+    root.updateWorldMatrix(true,true);const ri=new T.Quaternion();root.getWorldQuaternion(ri).invert();
+    const rw=Bn.map(b=>{const q=new T.Quaternion();b.getWorldQuaternion(q);return q.premultiply(ri)});
+    const hip=root.getObjectByName('Hip'),hp=new T.Vector3();hip.getWorldPosition(hp);root.worldToLocal(hp);
+    const br=root.getObjectByName('BoneRoot');
+    const K={d,nb,Bn,rw,hipH:hp.y,br,br0:br?br.position.y:0,ri,c:{},rest:Bn.map(b=>b.quaternion.clone())};
+    for(const k in d.clips){const c=d.clips[k],bin=atob(c.q),u=new Int16Array(c.n*nb*4);for(let i=0;i<u.length;i++){u[i]=(bin.charCodeAt(i*2)|bin.charCodeAt(i*2+1)<<8)<<16>>16}K.c[k]=Object.assign({},c,{u,bk:null})}
+    this.K=K;this.act=null;this.dead=false;
+    const w=K.c.walk;if(w)this.stride={walk:w.trav*w.n/(w.n-1)/w.hy0*K.hipH};
+    this.kt={idle:0};this._P=new Float32Array(nb*4);this._Q=new Float32Array(nb*4);this._R=new Float32Array(nb*4);
+    return true}
+  _bake(c){ // locales del personaje a partir de deltas mundiales (una vez por modelo+clip)
+    const K=this.K,key=this.cfg.file+'|'+c.n+'|'+c.dur,H=Hero._bk;if(H[key]){c.bk=H[key];return}
+    const nb=K.nb,out=new Float32Array(c.n*nb*4),root=this.root,q=new T.Quaternion(),dq=new T.Quaternion(),pw=new T.Quaternion(),des=new T.Quaternion();
+    for(let i=0;i<nb;i++)K.Bn[i].quaternion.copy(K.rest[i]);
+    for(let f=0;f<c.n;f++){
+      for(let i=0;i<nb;i++){const b=K.Bn[i],o=(f*nb+i)*4;
+        dq.set(c.u[o]/32767,c.u[o+1]/32767,c.u[o+2]/32767,c.u[o+3]/32767).normalize();
+        des.copy(dq).multiply(K.rw[i]);
+        b.parent.updateWorldMatrix(true,false);b.parent.getWorldQuaternion(pw);pw.premultiply(K.ri);
+        q.copy(pw).invert().multiply(des);b.quaternion.copy(q);b.updateMatrixWorld(true);
+        out[o]=q.x;out[o+1]=q.y;out[o+2]=q.z;out[o+3]=q.w}}
+    for(let i=0;i<nb;i++)K.Bn[i].quaternion.copy(K.rest[i]);root.updateWorldMatrix(true,true);
+    H[key]=out;c.bk=out}
+  _samp(c,t,o){ // muestrea clip en t (s) -> o (Float32Array nb*4) y devuelve dy
+    if(!c.bk)this._bake(c);const nb=this.K.nb,n=c.n,fp=t/c.dur*(c.loop?n:n-1);let f0=Math.floor(fp),a=fp-f0,f1=f0+1;
+    if(c.loop){f0=((f0%n)+n)%n;f1=f1%n}else{f0=Math.min(n-1,Math.max(0,f0));f1=Math.min(n-1,f1)}
+    const B=c.bk;for(let i=0;i<nb;i++){const p=(f0*nb+i)*4,r=(f1*nb+i)*4,s=(B[p]*B[r]+B[p+1]*B[r+1]+B[p+2]*B[r+2]+B[p+3]*B[r+3])<0?-1:1;
+      let x=B[p]*(1-a)+B[r]*a*s,y=B[p+1]*(1-a)+B[r+1]*a*s,z=B[p+2]*(1-a)+B[r+2]*a*s,w=B[p+3]*(1-a)+B[r+3]*a*s;const l=1/Math.hypot(x,y,z,w);
+      o[i*4]=x*l;o[i*4+1]=y*l;o[i*4+2]=z*l;o[i*4+3]=w*l}
+    return c.hy[f0]*(1-a)+c.hy[f1]*a}
+  _act(k,o){const c=this.K.c[k];if(!c)return;const A=Object.assign({hold:0},HA[k]||{});this.act={k,c,t:A.t0||0,t0:A.t0||0,t1:A.t1||c.dur,sp:A.sp||1,hold:A.hold,w:0,fin:0};this.atkOn=k!=='hit'&&k!=='die'}
+  startHit(){if(!this.K||this.dead||this.hitCd>0||(this.act&&this.act.k!=='hit'&&!this.act.fin))return;this.hitCd=1.4;this._act('hit')}
+  setDead(v){if(!this.K)return;if(v&&!this.dead){this.dead=true;this._act('die')}else if(!v&&this.dead){this.dead=false;if(this.act)this.act.fin=1;this.act&&(this.act.hold=0)}}
+  _kupdate(dt){
+    const K=this.K,nb=K.nb,P=this._P,Q=this._Q;this.hitCd=Math.max(0,(this.hitCd||0)-dt);
+    const tg=this.state==='walk'?1:0;this.wk+=(tg-this.wk)*Math.min(1,dt*10);
+    if(this.state==='walk')this.ph+=dt*Math.PI*2*this.actions.walk.timeScale;
+    const ci=K.c.idle,cw=K.c.walk;this.kt.idle=(this.kt.idle+dt)%ci.dur;
+    let dy=this._samp(ci,this.kt.idle,P);
+    if(this.wk>.01&&cw){const u=((this.ph/(Math.PI*2))%1+1)%1,dw=this._samp(cw,u*cw.dur,Q),w=this.wk;
+      for(let i=0;i<nb;i++){const j=i*4,s=(P[j]*Q[j]+P[j+1]*Q[j+1]+P[j+2]*Q[j+2]+P[j+3]*Q[j+3])<0?-1:1;
+        const x=P[j]*(1-w)+Q[j]*w*s,y=P[j+1]*(1-w)+Q[j+1]*w*s,z=P[j+2]*(1-w)+Q[j+2]*w*s,v=P[j+3]*(1-w)+Q[j+3]*w*s,l=1/Math.hypot(x,y,z,v);P[j]=x*l;P[j+1]=y*l;P[j+2]=z*l;P[j+3]=v*l}
+      dy=dy*(1-w)+dw*w}
+    const a=this.act;
+    if(a){a.t+=dt*a.sp;const len=a.t1-a.t0,fo=.14;let w;
+      if(a.fin){a.w=Math.max(0,a.w-dt/.25);w=a.w;if(w<=0){this.act=null;this.atkOn=false}}
+      else{const ph=a.t-a.t0;if(ph>=len){if(a.hold){a.t=a.t1}else a.fin=1}
+        w=Math.min(1,ph/.1,Math.max(0,(len-ph)/fo+(a.hold?9:0)));a.w=w}
+      if(this.act&&w>0){const dA=this._samp(a.c,Math.min(a.t,a.c.dur),this._R),R=this._R;
+        for(let i=0;i<nb;i++){const j=i*4,s=(P[j]*R[j]+P[j+1]*R[j+1]+P[j+2]*R[j+2]+P[j+3]*R[j+3])<0?-1:1;
+          const x=P[j]*(1-w)+R[j]*w*s,y=P[j+1]*(1-w)+R[j+1]*w*s,z=P[j+2]*(1-w)+R[j+2]*w*s,v=P[j+3]*(1-w)+R[j+3]*w*s,l=1/Math.hypot(x,y,z,v);P[j]=x*l;P[j+1]=y*l;P[j+2]=z*l;P[j+3]=v*l}
+        dy=dy*(1-w)+dA*w}}
+    for(let i=0;i<nb;i++)K.Bn[i].quaternion.set(P[i*4],P[i*4+1],P[i*4+2],P[i*4+3]);
+    if(K.br)K.br.position.y=K.br0+(dy-1)*K.hipH;
+    this.atkT=0}
   _rot(b,ax,ang){if(!b||!b.parent)return;this.root.updateWorldMatrix(true,false);b.parent.updateWorldMatrix(true,false);
     this.root.getWorldQuaternion(_a);_v.copy(ax).applyQuaternion(_a);b.parent.getWorldQuaternion(_b);_v.applyQuaternion(_b.invert());_c.setFromAxisAngle(_v,ang);b.quaternion.premultiply(_c);b.updateMatrixWorld(true)}
   _R(n,ax,deg){this._rot(this.B[n],ax,deg*D2R)}
@@ -155,7 +215,7 @@ class H{
     for(const s of ['L','R']){R2(this,s+'_Upperarm',AX_Z,ua);R2(this,s+'_Forearm',AX_Z,fa)}
     R2(this,'Head',AX_Z,-6*f)}
   update(dt){
-    this.t+=dt;for(const [b,q] of this.rest)b.quaternion.copy(q);
+    this.t+=dt;if(this.K){this._kupdate(dt);return}for(const [b,q] of this.rest)b.quaternion.copy(q);
     const tg=this.state==='walk'?1:0;this.wk+=(tg-this.wk)*Math.min(1,dt*12);
     if(this.state==='walk')this.ph+=dt*Math.PI*2*this.actions.walk.timeScale;
     if(this.cfg.drop){R2(this,'L_Upperarm',AX_X,this.cfg.drop);R2(this,'R_Upperarm',AX_X,-this.cfg.drop)}
@@ -164,16 +224,18 @@ class H{
   }
 }
 function R2(o,n,ax,deg){o._rot(o.B[n],ax,deg*D2R)}
-window.Hero={CFG,LOOKS,resolve,lookOf,async load(buf,name,atk,voc){const cfg=atk?Object.assign({},CFG[name],{atk}):CFG[name];const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);const g=await new Promise((ok,no)=>GL.parse(buf,'',ok,no));const V=new H(g,cfg);if(cfg.look){V.setWeapon=id=>Hero.arma(V,id);V.setShield=id=>Hero.escudo(V,id)}return V},
- _wc:{},
+window.Hero={CFG,LOOKS,resolve,lookOf,async load(buf,name,atk,voc){const cfg=atk?Object.assign({},CFG[name],{atk}):CFG[name];const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);const g=await new Promise((ok,no)=>GL.parse(buf,'',ok,no));const V=new H(g,cfg);V.voc=voc;if(cfg.look){const AD=await Hero.animData();if(AD)V.useClips(AD);V.setWeapon=id=>Hero.arma(V,id);V.setShield=id=>Hero.escudo(V,id)}return V},
+ GRIP:{melee:[0,0,20],staff:[0,0,20],bow:[0,0,0],xbow:[0,0,0]},
+ _wc:{},_bk:{},
+ animData(){if(!Hero._ad)Hero._ad=fetch('models/anim/hero_anim.json?v='+(window.GVER||'1')).then(r=>r.ok?r.json():null).catch(()=>null);return Hero._ad},
  async _wload(id){if(!Hero._wc[id])Hero._wc[id]=new Promise((ok,no)=>{const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);GL.load('models/armas/'+id+'.glb?v='+(window.GVER||'1'),g=>ok(g.scene),undefined,no)});return Hero._wc[id]},
  /* arma equipada en la mano: id del objeto del juego; null = manos vacias */
  async arma(V,id){if(V.wId===id)return;V.wId=id;const tk=V.wTk=(V.wTk||0)+1;
-  if(V.wpnG){V.wpnG.parent&&V.wpnG.parent.remove(V.wpnG);V.wpnG=null}
+  if(V.wpnG){V.wpnG.parent&&V.wpnG.parent.remove(V.wpnG);V.wpnG=null}V.wKind=null;
   const R_=id?Hero.wres(id):null,W=R_&&Hero.WPN[R_.model];if(!id||!W)return;
   let src;try{src=await Hero._wload(R_.model)}catch(e){return}
   if(V.wTk!==tk)return;
-  const kind=W[2]||'melee',hand=kind==='bow'?'L_Hand':'R_Hand',hb=V.root.getObjectByName(hand);if(!hb)return;
+  const kind=V.wKind=W[2]||'melee',hand=kind==='bow'?'L_Hand':'R_Hand',hb=V.root.getObjectByName(hand);if(!hb)return;
   const o=src.clone(true);Hero.tint(o,R_.n);if(kind==='xbow')o.rotation.z=Math.PI/2;o.updateMatrixWorld(true);
   const bb=new T.Box3().setFromObject(o),sz=new T.Vector3(),c=new T.Vector3();bb.getSize(sz);bb.getCenter(c);
   const k=W[0]*V.H0/Math.max(sz.x,sz.y,sz.z),gy=bb.min.y+W[1]*sz.y;
@@ -186,6 +248,7 @@ window.Hero={CFG,LOOKS,resolve,lookOf,async load(buf,name,atk,voc){const cfg=atk
   if(kind==='bow')want.multiply(new T.Quaternion().setFromAxisAngle(AX_Y,Math.PI/2));
   if(kind==='xbow')want=rq.clone().multiply(new T.Quaternion().setFromAxisAngle(AX_X,Math.PI/2));
   grp.quaternion.copy(q.invert().multiply(want));
+  if(V.K){const G=Hero.GRIP[kind]||Hero.GRIP.melee;grp.quaternion.setFromEuler(new T.Euler(G[0]*D2R,G[1]*D2R,G[2]*D2R))}
   grp.traverse(m=>{if(m.isMesh)m.frustumCulled=false});hb.add(grp);V.wpnG=grp},
  /* objetos de botin por nivel (xxx_e0..e11) -> modelo parecido + nivel para tinte */
  wres(id){const m=/^(espada|hacha|garras|arco|vara_fuego|vara_hielo|escudo)_e(\d+)$/.exec(id);if(!m)return{model:id==='ent_escudo'?'escudo_madera':id,n:null};

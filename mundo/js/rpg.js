@@ -115,10 +115,10 @@ R.hurt=o=>{if(S.dead)return;snd('hurt');S.cmb=8;R.X.cancel();const m=o.md;let ra
  const blk=Math.random()<D.calc.blockChance(S.sk.shield.l,shieldDef());if(S.eq.escudo)train('shield',1);
  if(blk){snd('block');num('Bloqueo',P.x,P.z,'#9cf');return}
  const a=armor();raw=Math.max(0,Math.round(raw-rnd(a*.4,a)));if(raw<=0){num('0',P.x,P.z,'#aaa');return}
- S.hp-=raw;num('-'+raw,P.x,P.z,'#ff5a5a');S.hitT=.25;if(S.hp<=0)die(o)};
+ S.hp-=raw;num('-'+raw,P.x,P.z,'#ff5a5a');S.hitT=.25;if(S.hp>0&&P.play)P.play('hit');if(S.hp<=0)die(o)};
 function die(o){snd('die');S.dead=true;S.deaths++;C.PL.dead=true;const lost=Math.floor(S.xp*.1),floor=D.xpFor(S.lvl);S.xp=Math.max(0,S.xp-lost);
- S.lvl=D.lvlFromXp(S.xp);S.hp=0;C.PL.play('idle');$('death').style.display='flex';$('deathTxt').textContent='Te derrotó '+(o&&o.md?o.md.n:'algo')+'. Perdiste '+lost+' de experiencia.';save()}
-R.respawn=()=>{S.dead=false;C.PL.dead=false;S.hp=maxHp();S.mp=maxMp();S.buf={};$('death').style.display='none';C.teleport(C.spawn[0],C.spawn[1]);for(const o of C.Mon.list.slice())if(!o.raid)C.Mon.remove(o);save()};
+ S.lvl=D.lvlFromXp(S.xp);S.hp=0;C.PL.play('idle');C.PL.play('die');$('death').style.display='flex';$('deathTxt').textContent='Te derrotó '+(o&&o.md?o.md.n:'algo')+'. Perdiste '+lost+' de experiencia.';save()}
+R.respawn=()=>{S.dead=false;C.PL.dead=false;C.PL.play('alive');S.hp=maxHp();S.mp=maxMp();S.buf={};$('death').style.display='none';C.teleport(C.spawn[0],C.spawn[1]);for(const o of C.Mon.list.slice())if(!o.raid)C.Mon.remove(o);save()};
 /* ================= efectos simples ================= */
 let T3=null;const FX=[];
 function mkFx(){T3=window.THREE}
@@ -282,7 +282,7 @@ function renderPanel(){let h='';const tabs=[['inv','Mochila'],['ch','Personaje']
  else if(panelTab==='magia'||panelTab==='grupo'||panelTab==='aj')h+=R.X.tab(panelTab);
  else h+=helpHtml()+(R.X.help?R.X.help():'');
  $('pbody').innerHTML=h;openPanel()}
-function helpHtml(){return'<h3>Guía rápida</h3><p><b>Tu personaje:</b> al crearlo eliges un aspecto (4 masculinos y 4 femeninos) y, aparte, tu vocación. Cualquier aspecto sirve con cualquier vocación; la vocación define tus armas y habilidades. El arma y el escudo que tienes equipados se ven en las manos de tu personaje; los objetos de nivel alto brillan con un tinte propio.</p><p><b>Moverte:</b> WASD o flechas (en el celular, el joystick). <b>Atacar:</b> Espacio o el botón Atacar: golpea al monstruo más cercano al alcance de tu arma.</p>'+
+function helpHtml(){return'<h3>Guía rápida</h3><p><b>Tu personaje:</b> al crearlo eliges un aspecto (4 masculinos y 4 femeninos) y, aparte, tu vocación. Cualquier aspecto sirve con cualquier vocación; la vocación define tus armas y habilidades. El arma y el escudo que tienes equipados se ven en las manos de tu personaje; los objetos de nivel alto brillan con un tinte propio. Tu personaje camina, ataca, lanza hechizos, dispara, recibe golpes y cae derrotado con animaciones propias.</p><p><b>Moverte:</b> WASD o flechas (en el celular, el joystick). <b>Atacar:</b> Espacio o el botón Atacar: golpea al monstruo más cercano al alcance de tu arma.</p>'+
  '<p><b>Hechizos:</b> teclas 1 a 4 (o toca los botones de abajo). Cuestan maná y se desbloquean por nivel. <b>Pociones:</b> H vida, J maná.</p>'+
  '<p><b>Subir de nivel:</b> derrota monstruos. Cuanto más lejos de Puerto Alba, más peligrosos y más experiencia dan. Tu arma, escudo y magia también suben usándolos.</p>'+
  '<p><b>Niveles hasta 500:</b> cada nivel cuesta más que el anterior. Hasta el nivel 20 avanzas rápido; a partir del 100 hacen falta cientos de horas. Con cada nivel ganas vida, maná y capacidad según tu vocación, y tu daño y curación aumentan.</p>'+
