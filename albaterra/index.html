@@ -243,7 +243,7 @@ function gearOver(ox,oy,dir,fr,KX=40/28,KY=70/44){const R=(x,y,w,h,c)=>{g.fillSt
   else{const len={dag:7,esp:13,run:15}[wp],bw=wp==='run'?3:2,fx=wp==='run'?gx-1:gx,col=wp==='run'?['#2f8fd0','#8ff0ff']:['#8e99a8','#e2e8f0'];R(gx-2,gy-3,wp==='dag'?5:6,1,'#caa23a');R(fx,gy-3-len,bw,len,col[0]);R(fx,gy-3-len,1,len,col[1]);if(wp==='run'){g.globalAlpha=.35;R(fx-1,gy-3-len,bw+2,len,'#8ff0ff');g.globalAlpha=1}}}}
 function drawSprite(sx,sy,dir,fr,mv){const [k,w]=RACES[race];
  if(k==='ch'&&ANIM[RACES[race][2]]){const A=IMG[ANIM[RACES[race][2]]];let row={2:0,3:1,1:2,0:3}[dir],f=P.moving?(fr%4):0,fl=false;
-  let lx=0;if(lunge>0&&(dir===1||dir===3)){if(A.height>=720){row=4;f=Math.min(3,Math.floor((1-lunge/.18)*4));fl=dir===3}else{lx=Math.sin((1-lunge/.18)*Math.PI)*5*(dir===1?1:-1);f=1}}
+  if(RACES[race][2]===9&&dir===1){row=1;fl=true}let lx=0;if(lunge>0&&(dir===1||dir===3)){if(A.height>=720){row=4;f=Math.min(3,Math.floor((1-lunge/.18)*4));fl=dir===3}else{lx=Math.sin((1-lunge/.18)*Math.PI)*5*(dir===1?1:-1);f=1}}
   const zb=P.moving&&row!==4&&A.height>=720&&dir!==0?-Math.abs(Math.sin(P.t*Math.PI/2))*1.6:0;g.save();g.translate(Math.round(sx+lx),Math.round(sy)+3+Math.round(zb));if(fl)g.scale(-1,1);g.scale(SC,SC);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(A,f*128,row*144,128,144,-32,-72,64,72);g.imageSmoothingEnabled=false;g.restore();
   gearOver(Math.round(sx)-32*SC,Math.round(sy)-72*SC+3+Math.round(zb),dir,fr,64/28*SC,72/44*.92*SC);return}
  if(k==='ch'){const ci=RACES[race][2],side=dir===1||dir===3,ca=castT>0?1-castT/.45:-1,aa=lunge>0?1-lunge/.18:-1;
