@@ -225,7 +225,7 @@ function bbox(im,x0,cw,ch){let m=BBC.get(im);if(!m){m={};BBC.set(im,m)}if(m[x0])
 // im: atlas, x0: x de la celda, (ax,ay): pies en pantalla. o: {ph,mv,flip,side,atk,cast,idle}
 function puppet(im,x0,cw,ch,ax,ay,o){const bb=bbox(im,x0,cw,ch),u=.5*SC,hip=Math.round(bb.t+(bb.b-bb.t)*.58),s=o.ph,mv=o.mv;
  const lf=mv?[Math.max(0,Math.sin(s)),Math.max(0,-Math.sin(s))].map(v=>v*2.4):[0,0];
- const up=mv?Math.abs(Math.sin(s))*1.1:(Math.sin(o.idle)+1)*.35;
+ const up=mv?Math.abs(Math.sin(s))*.5:(Math.sin(o.idle)+1)*.35;
  let lean=mv&&o.side?.05:0,rise=0;
  if(o.atk>=0){const k=Math.sin(o.atk*Math.PI);lean+=o.side?k*.2:0;rise=o.side?0:k*1.6}
  if(o.cast>=0){const k=Math.sin(o.cast*Math.PI);lean-=k*.09;rise-=k*2}
@@ -243,7 +243,7 @@ function gearOver(ox,oy,dir,fr,KX=40/28,KY=70/44){const R=(x,y,w,h,c)=>{g.fillSt
 function drawSprite(sx,sy,dir,fr,mv){const [k,w]=RACES[race];
  if(k==='ch'&&ANIM[RACES[race][2]]){const A=IMG[ANIM[RACES[race][2]]];let row={2:0,3:1,1:2,0:3}[dir],f=P.moving?(fr%4):0,fl=false;
   let lx=0;if(lunge>0&&(dir===1||dir===3)){if(A.height>=720){row=4;f=Math.min(3,Math.floor((1-lunge/.18)*4));fl=dir===3}else{lx=Math.sin((1-lunge/.18)*Math.PI)*5*(dir===1?1:-1);f=1}}
-  const zb=P.moving&&row!==4?-Math.abs(Math.sin(P.t*Math.PI/2))*1.6:0;g.save();g.translate(Math.round(sx+lx),Math.round(sy)+3+Math.round(zb));if(fl)g.scale(-1,1);g.scale(SC,SC);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(A,f*128,row*144,128,144,-32,-72,64,72);g.imageSmoothingEnabled=false;g.restore();
+  const zb=P.moving&&row!==4&&A.height>=720&&dir!==0?-Math.abs(Math.sin(P.t*Math.PI/2))*1.6:0;g.save();g.translate(Math.round(sx+lx),Math.round(sy)+3+Math.round(zb));if(fl)g.scale(-1,1);g.scale(SC,SC);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(A,f*128,row*144,128,144,-32,-72,64,72);g.imageSmoothingEnabled=false;g.restore();
   gearOver(Math.round(sx)-32*SC,Math.round(sy)-72*SC+3+Math.round(zb),dir,fr,64/28*SC,72/44*.92*SC);return}
  if(k==='ch'){const ci=RACES[race][2],side=dir===1||dir===3,ca=castT>0?1-castT/.45:-1,aa=lunge>0?1-lunge/.18:-1;
   const dy=puppet(IMG.chars,ci*128,128,144,Math.round(sx),Math.round(sy)+3,{ph:P.t*Math.PI/2,mv:P.moving,flip:dir===3,side,atk:aa,cast:ca,idle:performance.now()/450});
