@@ -94,7 +94,7 @@ function Preview(box){const T=THREE;let R,sc,cam,cur=null,raf=0,ok=true,rot=0,bu
    if(V.play)try{V.play('idle')}catch(e){}
    cur={V,voc,file,cfgOK:true,holder};apply(V,voc,cl);
   }catch(e){console.warn('preview',e)}}
- function apply(V,voc,cl){const HC=Hero.resolve(voc,cl);if(V.setWeapon&&window.RPGD&&RPGD.VOC[voc])V.setWeapon(RPGD.VOC[voc].wpn);if(HC&&V.setColors)V.setColors(cl||{});else if(V.setZones){V.setZones(Object.assign({head:null,torso:null,legs:null,feet:null},cl||{}))}}
+ function apply(V,voc,cl){const HC=Hero.resolve(voc,cl);if(V.setWeapon&&window.RPGD&&RPGD.VOC[voc]){V.setWeapon(RPGD.VOC[voc].wpn);V.setShield(RPGD.VOC[voc].shield||null)}if(HC&&V.setColors)V.setColors(cl||{});else if(V.setZones){V.setZones(Object.assign({head:null,torso:null,legs:null,feet:null},cl||{}))}}
  function loop(){raf=requestAnimationFrame(loop);const dt=Math.min(.05,clk.getDelta());if(cur){rot+=dt*.55;cur.V.holder.rotation.y=Math.sin(rot)*.8;try{cur.V.update(dt)}catch(e){}}R.render(sc,cam)}
  loop();
  return{set,stop(){cancelAnimationFrame(raf);removeEventListener('resize',size);try{R.dispose();R.domElement.remove()}catch(e){}}}}

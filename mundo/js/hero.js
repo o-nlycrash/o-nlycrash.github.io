@@ -164,17 +164,17 @@ class H{
   }
 }
 function R2(o,n,ax,deg){o._rot(o.B[n],ax,deg*D2R)}
-window.Hero={CFG,LOOKS,resolve,lookOf,async load(buf,name,atk,voc){const cfg=atk?Object.assign({},CFG[name],{atk}):CFG[name];const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);const g=await new Promise((ok,no)=>GL.parse(buf,'',ok,no));const V=new H(g,cfg);if(cfg.look)V.setWeapon=id=>Hero.arma(V,id);return V},
+window.Hero={CFG,LOOKS,resolve,lookOf,async load(buf,name,atk,voc){const cfg=atk?Object.assign({},CFG[name],{atk}):CFG[name];const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);const g=await new Promise((ok,no)=>GL.parse(buf,'',ok,no));const V=new H(g,cfg);if(cfg.look){V.setWeapon=id=>Hero.arma(V,id);V.setShield=id=>Hero.escudo(V,id)}return V},
  _wc:{},
  async _wload(id){if(!Hero._wc[id])Hero._wc[id]=new Promise((ok,no)=>{const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);GL.load('models/armas/'+id+'.glb?v='+(window.GVER||'1'),g=>ok(g.scene),undefined,no)});return Hero._wc[id]},
  /* arma equipada en la mano: id del objeto del juego; null = manos vacias */
  async arma(V,id){if(V.wId===id)return;V.wId=id;const tk=V.wTk=(V.wTk||0)+1;
   if(V.wpnG){V.wpnG.parent&&V.wpnG.parent.remove(V.wpnG);V.wpnG=null}
-  const W=Hero.WPN[id];if(!id||!W)return;
-  let src;try{src=await Hero._wload(id)}catch(e){return}
+  const R_=id?Hero.wres(id):null,W=R_&&Hero.WPN[R_.model];if(!id||!W)return;
+  let src;try{src=await Hero._wload(R_.model)}catch(e){return}
   if(V.wTk!==tk)return;
   const kind=W[2]||'melee',hand=kind==='bow'?'L_Hand':'R_Hand',hb=V.root.getObjectByName(hand);if(!hb)return;
-  const o=src.clone(true);if(kind==='xbow')o.rotation.z=Math.PI/2;o.updateMatrixWorld(true);
+  const o=src.clone(true);Hero.tint(o,R_.n);if(kind==='xbow')o.rotation.z=Math.PI/2;o.updateMatrixWorld(true);
   const bb=new T.Box3().setFromObject(o),sz=new T.Vector3(),c=new T.Vector3();bb.getSize(sz);bb.getCenter(c);
   const k=W[0]*V.H0/Math.max(sz.x,sz.y,sz.z),gy=bb.min.y+W[1]*sz.y;
   const inner=new T.Group();inner.add(o);inner.scale.setScalar(k);o.position.set(-c.x,-gy,-c.z);
@@ -187,6 +187,35 @@ window.Hero={CFG,LOOKS,resolve,lookOf,async load(buf,name,atk,voc){const cfg=atk
   if(kind==='xbow')want=rq.clone().multiply(new T.Quaternion().setFromAxisAngle(AX_X,Math.PI/2));
   grp.quaternion.copy(q.invert().multiply(want));
   grp.traverse(m=>{if(m.isMesh)m.frustumCulled=false});hb.add(grp);V.wpnG=grp},
+ /* objetos de botin por nivel (xxx_e0..e11) -> modelo parecido + nivel para tinte */
+ wres(id){const m=/^(espada|hacha|garras|arco|vara_fuego|vara_hielo|escudo)_e(\d+)$/.exec(id);if(!m)return{model:id==='ent_escudo'?'escudo_madera':id,n:null};
+  const f=m[1],n=+m[2],pick=(a)=>a.find(x=>n<=x[0])[1];
+  const M={espada:[[2,'espada_larga'],[99,'espada_acero']],hacha:[[1,'hacha_lena'],[7,'hacha_guerra'],[99,'martillo_runico']],garras:[[1,'garras_hierro'],[4,'garras_acero'],[8,'garras_runicas'],[99,'garras_sombrias']],
+   arco:[[1,'arco_corto'],[5,'arco_largo'],[99,'arco_cazador']],vara_fuego:[[3,'vara_fuego'],[8,'baculo_ceniza'],[99,'baculo_tormenta']],vara_hielo:[[3,'vara_escarcha'],[8,'baculo_hielo'],[99,'baculo_tormenta']],escudo:[[2,'escudo_hierro'],[7,'escudo_acero'],[99,'escudo_runico']]};
+  return{model:pick(M[f]),n}},
+ TINT:[0xffffff,0xd8ffd8,0xa8e4ff,0xc8b0ff,0xffe08a,0xffa88a,0xff8aa8,0x8affe0,0xffd24a,0xff6a4a,0x6aa8ff,0xffffff],
+ tint(o,n){if(n==null)return;const c=new T.Color(Hero.TINT[Math.min(n,11)]),e=n>=5?.12+.02*(n-5):0;
+  o.traverse(m=>{if(!m.isMesh)return;const mm=m.material;m.material=Array.isArray(mm)?mm.map(x=>x.clone()):mm.clone();(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x.color&&n>0)x.color.multiply(c);if(e&&x.emissive){x.emissive.copy(c);x.emissiveIntensity=e}})})},
+ /* escudo equipado en la mano izquierda (id del objeto del juego; null = sin escudo) */
+ async escudo(V,id){if(V.sId===id)return;V.sId=id;const tk=V.sTk=(V.sTk||0)+1;
+  if(V.shG){V.shG.parent&&V.shG.parent.remove(V.shG);V.shG=null}
+  const R_=id?Hero.wres(id):null,S=R_&&Hero.SHD[R_.model];if(!id||!S)return;
+  let src;try{src=await Hero._wload(R_.model)}catch(e){return}
+  if(V.sTk!==tk)return;
+  const hb=V.root.getObjectByName('L_Hand');if(!hb)return;
+  const o=src.clone(true);Hero.tint(o,R_.n);o.updateMatrixWorld(true);
+  const bb=new T.Box3().setFromObject(o),sz=new T.Vector3(),c=new T.Vector3();bb.getSize(sz);bb.getCenter(c);
+  const k=S*V.H0/Math.max(sz.x,sz.y),inner=new T.Group();inner.add(o);inner.scale.setScalar(k);inner.rotation.y=-Math.PI/2;o.position.set(-c.x,-c.y,-c.z);
+  const grp=new T.Group();grp.add(inner);
+  V.update&&V.update(0);V.root.updateMatrixWorld(true);
+  const q=new T.Quaternion(),rq=new T.Quaternion();hb.getWorldQuaternion(q);V.root.getWorldQuaternion(rq);
+  const want=rq.clone().multiply(new T.Quaternion().setFromAxisAngle(AX_Y,Hero.SHA*D2R)),qi=q.clone().invert();
+  grp.quaternion.copy(qi.clone().multiply(want));
+  const off=new T.Vector3(.05*V.H0,0,.1*V.H0).applyQuaternion(qi.clone().multiply(rq));grp.position.copy(off);
+  grp.traverse(m=>{if(m.isMesh)m.frustumCulled=false});hb.add(grp);V.shG=grp},
+ SHA:35,
+ /* tamaño del escudo como fraccion de la altura */
+ SHD:{escudo_madera:.32,escudo_hierro:.36,escudo_acero:.4,escudo_runico:.4},
  /* [largo como fraccion de la altura, punto de agarre (0=base,1=punta), tipo, inclinacion] */
  WPN:{daga_oxidada:[.2,.15],espada_corta:[.32,.2],hacha_lena:[.42,.22],maza_hierro:[.4,.22],espada_larga:[.44,.18],espada_acero:[.48,.17],hacha_guerra:[.48,.22],martillo_runico:[.48,.22],
   garras_hierro:[.26,.1],garras_acero:[.28,.1],garras_runicas:[.3,.1],garras_sombrias:[.3,.1],
