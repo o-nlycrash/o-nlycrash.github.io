@@ -28,12 +28,12 @@ canvas#c{display:block;width:100vw;height:100vh;filter:saturate(1.16) contrast(1
 <div id="dvig"></div><div id="dfade"></div><div id="ui"></div><canvas id="mm" width="336" height="336"></canvas><div id="banner"></div>
 <div id="dbg"></div><div id="hint">WASD/flechas: mover · Espacio: atacar · Rueda: zoom · M: mapa grande · Shift: correr · Enter: chat</div>
 <div id="stick"><i></i></div><button id="atk">Atacar</button><div id="load">Cargando mundo…</div>
-<script src="three.min.js"></script><script src="vocation.js?v=1"></script><script src="js/hero.js?v=20261219r"></script>
-<script src="js/props.js?v=20261219r"></script><script src="js/interiors.js?v=20261219r"></script><script src="js/world2.js?v=20261219r"></script><script src="js/buildings.js?v=20261219r"></script><script src="js/ground.js?v=20261219r"></script><script src="js/rpgdata.js?v=20261219r"></script><script src="js/monsters.js?v=20261219r"></script><script src="js/dungeon.js?v=20261219r"></script><script src="js/audio.js?v=20261219r"></script><script src="js/rpg.js?v=20261219r"></script><script src="js/rpg2.js?v=20261219r"></script><script src="js/chat.js?v=20261219r"></script><script src="js/net.js?v=20261219r"></script>
+<script src="three.min.js"></script><script src="vocation.js?v=1"></script><script src="js/hero.js?v=20261219s"></script>
+<script src="js/props.js?v=20261219s"></script><script src="js/interiors.js?v=20261219s"></script><script src="js/world2.js?v=20261219s"></script><script src="js/buildings.js?v=20261219s"></script><script src="js/ground.js?v=20261219s"></script><script src="js/rpgdata.js?v=20261219s"></script><script src="js/monsters.js?v=20261219s"></script><script src="js/dungeon.js?v=20261219s"></script><script src="js/audio.js?v=20261219s"></script><script src="js/rpg.js?v=20261219s"></script><script src="js/rpg2.js?v=20261219s"></script><script src="js/chat.js?v=20261219s"></script><script src="js/net.js?v=20261219s"></script>
 <script>
 (async function(){
 if(window.NET)await NET.ready;
-const T=THREE,$=id=>document.getElementById(id),Q=(window.NET&&NET.q)||new URLSearchParams(location.search),VER='20261219r';
+const T=THREE,$=id=>document.getElementById(id),Q=(window.NET&&NET.q)||new URLSearchParams(location.search),VER='20261219s';
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let k=0;k<d.data.length;k+=4){const v=Math.random()*255;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}g.putImageData(d,0,0);$('grain').style.backgroundImage='url('+c.toDataURL()+')'}
@@ -58,6 +58,25 @@ function lightOf(b){const l=BIOMES[b].light;return{sky:new T.Color(l.sky),ground
 /* ---------- materiales / geometrias de props ---------- */
 const PG=MUNDO.propGeoms(),BM=MUNDO.makeBuildingMats(TI);
 const propMat=MUNDO.propMaterial(SH);
+/* props con modelo pintado de Tripo (reemplazan al de codigo con la misma huella y altura; si falla la carga queda el de codigo) */
+const PGX={};
+{const MP={fountain:'p_fountain',stall_red:'p_stall_red',stall_blue:'p_stall_blue',stall_green:'p_stall_green',crate:'p_crate',barrel:'p_barrel',lamp:'p_lamp',well:'p_well'},TALL={lamp:1};
+ const GLp=new T.GLTFLoader();GLp.setMeshoptDecoder(T.MeshoptDecoder);
+ await Promise.all(Object.keys(MP).map(async k=>{try{
+  const buf=await (await fetch('models/props/'+MP[k]+'.glb?v='+VER)).arrayBuffer();const g=await new Promise((ok,no)=>GLp.parse(buf,'',ok,no));
+  let mesh=null;g.scene.traverse(m=>{if(m.isMesh&&!mesh)mesh=m});if(!mesh||!PG[k])return;mesh.updateWorldMatrix(true,false);
+  const sg=mesh.geometry,n=sg.attributes.position.count,P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2),v=new T.Vector3();
+  const nm=new T.Matrix3().getNormalMatrix(mesh.matrixWorld);
+  for(let i=0;i<n;i++){v.fromBufferAttribute(sg.attributes.position,i).applyMatrix4(mesh.matrixWorld);P[i*3]=v.x;P[i*3+1]=v.y;P[i*3+2]=v.z;
+   if(sg.attributes.normal){v.fromBufferAttribute(sg.attributes.normal,i).applyMatrix3(nm).normalize();N[i*3]=v.x;N[i*3+1]=v.y;N[i*3+2]=v.z}
+   if(sg.attributes.uv){U[i*2]=sg.attributes.uv.getX(i);U[i*2+1]=sg.attributes.uv.getY(i)}}
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(P,3));geo.setAttribute('normal',new T.BufferAttribute(N,3));geo.setAttribute('uv',new T.BufferAttribute(U,2));
+  if(sg.index){const ix=sg.index,I=new Uint32Array(ix.count);for(let i=0;i<I.length;i++)I[i]=ix.getX(i);geo.setIndex(new T.BufferAttribute(I,1))}
+  geo.computeBoundingBox();let bb=geo.boundingBox;PG[k].computeBoundingBox();const rb=PG[k].boundingBox,sz=bb.getSize(new T.Vector3()),rs=rb.getSize(new T.Vector3());
+  if((rs.x>rs.z*1.25)!==(sz.x>sz.z*1.25)&&Math.max(rs.x,rs.z)/Math.min(rs.x,rs.z)>1.25&&Math.max(sz.x,sz.z)/Math.min(sz.x,sz.z)>1.25){geo.rotateY(Math.PI/2);geo.computeBoundingBox();bb=geo.boundingBox;bb.getSize(sz)}
+  const sc=TALL[k]?rs.y/sz.y:Math.max(rs.x,rs.z)/Math.max(sz.x,sz.z),c=bb.getCenter(new T.Vector3());
+  geo.translate(-c.x,-bb.min.y,-c.z);geo.scale(sc,sc,sc);geo.computeBoundingSphere();
+  const mat=mesh.material.clone();mat.roughness=.85;mat.metalness=0;PGX[k]={geo,mat}}catch(e){}}))}
 const aoTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,63);gr.addColorStop(0,'rgba(0,0,0,.75)');gr.addColorStop(.55,'rgba(0,0,0,.42)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);const t=new T.CanvasTexture(c);return t})();
 const aoMat=new T.MeshBasicMaterial({map:aoTex,transparent:true,opacity:.62,depthWrite:false});
 const poolTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,63);gr.addColorStop(0,'rgba(255,200,110,.55)');gr.addColorStop(.5,'rgba(255,170,80,.2)');gr.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
@@ -91,7 +110,7 @@ function build(c){
  const by={};for(const o of d.o)(by[o[0]]||(by[o[0]]=[])).push(o);
  const M4=new T.Matrix4(),Qt=new T.Quaternion(),Pp=new T.Vector3(),Sc=new T.Vector3(),Y=new T.Vector3(0,1,0),Cl=new T.Color();
  const aoL=[],poolL=[];c.meshes=[];
- for(const id in by){const P=PROPS[id],L=by[id],geo=PG[P.b];if(!geo)continue;const im=new T.InstancedMesh(geo,propMat,L.length);
+ for(const id in by){const P=PROPS[id],L=by[id],X=PGX[P.b],geo=X?X.geo:PG[P.b];if(!geo)continue;const im=new T.InstancedMesh(geo,X?X.mat:propMat,L.length);
   for(let i=0;i<L.length;i++){const o=L[i],s=o[4]/100;Qt.setFromAxisAngle(Y,o[3]*Math.PI/180);Pp.set(o[1],0,o[2]);Sc.set(s,s,s);M4.compose(Pp,Qt,Sc);im.setMatrixAt(i,M4);
    const t=(o[5]-4.5)/4.5;Cl.setRGB(1+t*.08,1+t*.02,1-t*.08);im.setColorAt(i,Cl);if(P.ao>0)aoL.push([o[1],o[2],P.ao*s]);if(P.pool>0)poolL.push([o[1],o[2],P.pool*s])}
   im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere();im.frustumCulled=true;im.castShadow=!P.noshadow;im.receiveShadow=true;g.add(im);c.meshes.push(im);tris+=(geo.attributes.position.count/3)*L.length;inst+=L.length}
@@ -246,7 +265,7 @@ RPG.init({voc:VOCK,PL,Mon:MUNDO.Mon,scene,proj,ftext,banner,towns:WORLD.towns,sp
  monCfg:{scene,PL,blockedAt,VER,zone},
  ports:WORLD.ports||[],sail:async(x,y,name)=>{if(DUN.busy)return;DUN.busy=true;banner('Navegando…',name);if(window.SFX)SFX.play('sail');await dfade(1);await new Promise(r=>setTimeout(r,1300));safeTp(x,y);await new Promise(r=>setTimeout(r,900));await dfade(0);DUN.busy=false;banner(name,'Puerto')},objs:()=>OBJS.values(),homes:()=>HOMES,blockedAt,block:(x,z,v)=>{const k=x+','+z;if(v)DYNB.add(k);else DYNB.delete(k)},travel:(x,y)=>safeTp(x,y),homeLabel:(id,txt)=>{const sp=HSP.get(id);if(sp&&sp.material)sp.material.map=labelTex(txt)},
  bAt:(x,z)=>{const cx=Math.floor(x/CH),cz=Math.floor(z/CH);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=CK.get(key(cx+a,cz+b));if(!c||!c.roofs)continue;for(const r of c.roofs){const q=r.b;if(x>=q.x0&&x<=q.x0+q.w&&z>=q.y0&&z<=q.y0+q.d)return q}}return null},
- makeProp:(id,x,z,ry)=>{const m=new T.Mesh(PG[id],propMat);m.position.set(x,0,z);m.rotation.y=ry||0;m.castShadow=true;m.receiveShadow=true;const ao=new T.Mesh(aoGeo,aoMat);ao.scale.set(1.8,1,1.8);ao.position.y=.04;ao.rotation.y=-(ry||0);m.add(ao);scene.add(m);return m}});
+ makeProp:(id,x,z,ry)=>{const m=new T.Mesh(PGX[id]?PGX[id].geo:PG[id],PGX[id]?PGX[id].mat:propMat);m.position.set(x,0,z);m.rotation.y=ry||0;m.castShadow=true;m.receiveShadow=true;const ao=new T.Mesh(aoGeo,aoMat);ao.scale.set(1.8,1,1.8);ao.position.y=.04;ao.rotation.y=-(ry||0);m.add(ao);scene.add(m);return m}});
 if(Q.get('mon')==='near'){const bx=Math.floor(sx);MUNDO.Mon.spawnWhenReady('orco',bx+9,Math.floor(sz)+3);MUNDO.Mon.spawnWhenReady('esqueleto',bx-9,Math.floor(sz)+3);MUNDO.Mon.spawnWhenReady('lobo',bx,Math.floor(sz)+9)}
 MUNDO.Mon.SM.on=Q.get('mon')!=='0';
 tgt.set(PL.x,0,PL.z);Dsp=Q.get('d')?+Q.get('d'):baseD();
