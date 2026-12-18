@@ -22,7 +22,8 @@ function placeQuests(){ENT.sort((a,b)=>a.lv-b.lv);const dn=window.DNAMES||[];ENT
  for(const q of (window.QUESTS||[])){const cs=tw.slice().sort((a,b)=>(Math.abs(a.z-q.lv)+a.u*7)-(Math.abs(b.z-q.lv)+b.u*7)).slice(0,14);let done=0;
   for(const c of cs){const p=nearFree(c.t[1],c.t[2],6,26,q.lv*.7)||nearFree(c.t[1],c.t[2],26,55,q.lv*.3);if(!p)continue;c.u++;q.town=c.t[0];ENT.push({i:c.i,x:p[0],y:p[1],lv:q.lv,name:c.t[0],q,nm:q.name});done=1;break}}}
 // ---------- construir / destruir ----------
-function mk(t,x,y,lv,boss,room){const T=MT[t],hp=Math.round((boss?T.hp*K.bh:T.hp)*mHp(lv));return {lv,boss,t,x,y,hp,mhp:hp,st:0,dir:3,wt:0,cd:0,fl:0,dead:0,ph:Math.random()*9,wx:0,wy:0,wd:0,kx:0,ky:0,fr:0,mv:0,dgr:room,dk:boss?undefined:sc(lv)}}
+const qf=()=>DG&&DG.q&&DG.lv>=60?1.7*Math.max(1,DG.lv/180):1;
+function mk(t,x,y,lv,boss,room){const T=MT[t],hp=Math.round((boss?T.hp*K.bh:T.hp)*mHp(lv));return {lv,boss,t,x,y,hp,mhp:hp,st:0,dir:3,wt:0,cd:0,fl:0,dead:0,ph:Math.random()*9,wx:0,wy:0,wd:0,kx:0,ky:0,fr:0,mv:0,dgr:room,dk:boss?undefined:sc(lv)*qf()}}
 function build(lv){
  SAVE={gr:[],sol:[],hb:[]};for(let y=0;y<DH;y++)for(let x=0;x<DW;x++){const k=ix(x,y);SAVE.gr.push(GR[k]);SAVE.sol.push(SOL[k]);SAVE.hb.push(HB?HB[k]:0)}
  fill(0,0,DW-1,DH-1,WALL,1);
@@ -60,13 +61,16 @@ function bossFight(dt){const b=DG.boss;if(!b)return;
  if(b.dead||b.hp<=0){if(!DG.done){DG.done=1;const bonus=Math.round(MT[b.t].xp*mXp(DG.lv)*15*(DG.q?2:1));TXP+=partyXP(bonus);setLevel(true);fxText(b.x,b.y-1.8,'+'+bonus+' xp','#7cf');
    DG.chest={x:BX+66.5,y:BY+16.5,open:0};DG.exitP={x:BX+66.5,y:BY+19.5};say('¡Jefe derrotado! Abre el cofre y sal por el portal');shake=8;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.4,'triangle',.18),i*120))}TG=[];return}
  const pct=b.hp/b.mhp;
+ if(DG.q&&DG.lv>=40&&pct<.5&&!DG.ph3){DG.ph3=1;b.inv=1;summon(b,4);say('El jefe se cubre con un escudo: ¡elimina a sus súbditos para romperlo!')}
+ if(b.inv&&!MON.some(m=>m.dgr==='B'&&!m.boss&&!m.dead&&m.hp>0)){b.inv=0;say('¡Escudo roto! Ataca al jefe');shake=5}
+ if(DG.q&&DG.lv>=60&&pct<.2&&!DG.ph4){DG.ph4=1;b.dk*=1.35;say('¡El jefe entra en furia! Golpea más fuerte')}
  if(pct<.66&&!DG.ph1){DG.ph1=1;summon(b,3)}
  if(pct<.33&&!DG.ph2){DG.ph2=1;summon(b,3)}
  if(Math.hypot(P.x-b.x,P.y-b.y)<18){DG.tT-=dt;if(DG.tT<=0){DG.tT=pct<.33?2.8:pct<.66?3.6:4.6;if(DG.bp===1){const an=Math.atan2(P.y-b.y,P.x-b.x),n=pct<.33?9:7;for(let k=1;k<=n;k++)TG.push({x:b.x+Math.cos(an)*k*1.9,y:b.y+Math.sin(an)*k*1.9,t:-k*.09,r:1.25})}
   else if(DG.bp===2){TG.push({x:P.x,y:P.y,t:0,r:1.4});const n=pct<.33?7:5;for(let k=1;k<=n;k++)TG.push({x:P.x+(Math.random()-.5)*10,y:P.y+(Math.random()-.5)*8,t:-.1*k,r:1.3})}
   else{TG.push({x:P.x,y:P.y,t:0,r:1.7});if(pct<.33)TG.push({x:P.x+(Math.random()-.5)*5,y:P.y+(Math.random()-.5)*4,t:-.3,r:1.5})}}}
  for(let i=TG.length-1;i>=0;i--){const q=TG[i];q.t+=dt;if(q.t>=1.1){TG.splice(i,1);shake=Math.max(shake,5);for(let k=0;k<14;k++)PRJ.length<80&&0;
-   if(Math.hypot(P.x-q.x,P.y-.2-q.y)<q.r&&HP>0){const T=MT[b.t],raw=T.dmg*mDm(DG.lv)*sc(DG.lv)*K.tk,dd=Math.max(1,Math.round(takeDmg(raw*(.8+Math.random()*.4))));HP-=dd;hurtT=.25;flash=.15;fxText(P.x,P.y-1.2,'-'+dd,'#f55');if(HP<=0){onDeath();return}}
+   if(Math.hypot(P.x-q.x,P.y-.2-q.y)<q.r&&HP>0){const T=MT[b.t],raw=T.dmg*mDm(DG.lv)*sc(DG.lv)*K.tk*qf()*1.1,dd=Math.max(1,Math.round(takeDmg(raw*(.8+Math.random()*.4))));HP-=dd;hurtT=.25;flash=.15;fxText(P.x,P.y-1.2,'-'+dd,'#f55');if(HP<=0){onDeath();return}}
    try{if(AC&&AC.state==='running')sfx('fire')}catch(e){}}}}
 function summon(b,n){say('¡El jefe invoca refuerzos!');for(let i=0;i<n;i++){const a=i/n*6.283;const x=b.x+Math.cos(a)*2.5,y=b.y+Math.sin(a)*2.5;if(!SOL[Math.floor(y)*WS+Math.floor(x)])MON.push(mk(DG.pool.p[i%DG.pool.p.length],x,y,Math.max(1,DG.lv-2),false,'B'))}}
 function trapRoom(dt){const D=DG;if(P.x<BX+36||D.g2)return;const T=D.trap||(D.trap={t:0,hit:[0,0,0],said:0});if(!T.said){T.said=1;say('Cruza el pasillo de pinchos: avanza cuando las franjas se apaguen')}
@@ -111,7 +115,7 @@ function tick(dt){if(!DG){setBtn();return}
  const D=DG;
  if(!D.g1&&D.pool&&!MON.some(m=>m.dgr==='A'&&!m.dead&&m.hp>0)){D.g1=1;openGate(33,14,33,16);say('La reja se abre')}
  puzzle(dt);
- if(D.g2&&!D.bossSpawned&&P.x>BX+57){D.bossSpawned=1;const b=mk(D.pool.b,BX+66.5,BY+14,D.lv+K.bl,true,'B');b.mhp=b.hp=Math.round(b.hp*(D.lv<20?.6:1));b.dk=sc(D.lv)*K.bk*(D.lv<20?.7:1);if(D.q){b.dk*=(D.lv<60?.6:1.5)*Math.max(1,D.lv/150);b.nm=D.q.boss;b.mhp=b.hp=Math.round(b.hp*D.q.hard);b.rare=1}D.boss=b;MON.push(b);say(['¡El guardián despierta! Esquiva los círculos rojos','¡El guardián despierta! Esquiva la línea de golpes rojos','¡El guardián despierta! Llueven golpes rojos: no te quedes quieto'][D.bp]);shake=6;tone(98,.9,'sawtooth',.18)}
+ if(D.g2&&!D.bossSpawned&&P.x>BX+57){D.bossSpawned=1;const b=mk(D.pool.b,BX+66.5,BY+14,D.lv+K.bl,true,'B');b.mhp=b.hp=Math.round(b.hp*(D.lv<20?.6:1));b.dk=sc(D.lv)*K.bk*(D.lv<20?.7:1);if(D.q){b.dk*=(D.lv<60?.6:2.3)*Math.max(1,D.lv/150);b.nm=D.q.boss;b.mhp=b.hp=Math.round(b.hp*D.q.hard);b.rare=1}D.boss=b;MON.push(b);say(['¡El guardián despierta! Esquiva los círculos rojos','¡El guardián despierta! Esquiva la línea de golpes rojos','¡El guardián despierta! Llueven golpes rojos: no te quedes quieto'][D.bp]);shake=6;tone(98,.9,'sawtooth',.18)}
  bossFight(dt);
  if(D.chest&&!D.chest.open&&Math.hypot(P.x-D.chest.x,P.y-D.chest.y)<1.5){D.chest.open=1;const g=Math.round(300*Math.pow(D.lv,1.1)),p=3+Math.floor(Math.random()*3);GOLD+=g;const pn=POTS[POTS.reduce((a,n,i)=>(ITEMS[NM[n]]&&(ITEMS[NM[n]].req||0)<=D.lv?i:a),0)];INV[pn]=(INV[pn]||0)+p;fxText(P.x,P.y-1.5,'+'+g+' oro','#ffd23c');say('Cofre: '+g+' oro y '+p+' '+pn);if(D.q)reward(D.q);tone(784,.3);tone(1047,.4)}
  setBtn()}
@@ -162,5 +166,6 @@ const _fx3=drawFX;drawFX=function(camx,camy,dt){_fx3(camx,camy,dt);try{const D=D
  if(D.pz===3&&D.oak)for(const q of D.oak.pts){const x=q.x*TS-camx,y=q.y*TS-camy;g.globalAlpha=q.h?.35:1;g.fillStyle=q.h?'#3a2a20':'#7a3a1a';g.beginPath();g.arc(x,y-6,11,0,7);g.fill();g.strokeStyle=q.h?'#555':'#ff7a3a';g.lineWidth=2;g.stroke();if(!q.h&&q.t>0){g.beginPath();g.arc(x,y-6,15,-1.57,-1.57+q.t/1.3*6.283);g.strokeStyle='#ffe85a';g.stroke()}g.fillStyle='#fff';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText(q.h?'✔':'🌳',x,y-2)}
  if(D.pz===4&&D.lev)for(const q of D.lev.L){const x=q.x*TS-camx,y=q.y*TS-camy;g.globalAlpha=1;g.fillStyle=q.on>0?'#2a6a3a':'#3a2a4a';g.beginPath();g.arc(x,y,11,0,7);g.fill();g.strokeStyle=q.on>0?'#7aff9a':'#a98adf';g.lineWidth=2;g.stroke();if(q.on>0){g.beginPath();g.arc(x,y,15,-1.57,-1.57+q.on/11*6.283);g.stroke()}g.fillStyle='#fff';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('⚡',x,y+4)}
  g.restore()}catch(e){window.__err=(window.__err||'')+'pz3:'+e}};
+const _dm=dmgMon;dmgMon=function(m,d,c){if(m.inv){fxText(m.x,m.y-1.1,'¡Escudo!','#8cf');return}return _dm(m,d,c)};
 window.DGX={K,enter,exit,get TG(){return TG},get DG(){return DG},get ENT(){return ENT}};
 })();
