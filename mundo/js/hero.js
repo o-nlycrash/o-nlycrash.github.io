@@ -251,7 +251,7 @@ window.Hero={CFG,LOOKS,resolve,lookOf,async load(buf,name,atk,voc){const cfg=atk
   let src;try{src=await Hero._wload(R_.model)}catch(e){return}
   if(V.wTk!==tk)return;
   const kind=V.wKind=W[2]||'melee',hand=kind==='bow'?'L_Hand':'R_Hand',hb=V.root.getObjectByName(hand);if(!hb)return;
-  const o=src.clone(true);Hero.tint(o,R_.n);if(kind==='xbow')o.rotation.z=Math.PI/2;o.updateMatrixWorld(true);
+  const o=src.clone(true);Hero.tint(o,R_.n);if(kind==='xbow')o.rotation.z=Math.PI/2;const WR=Hero.WROT[R_.model];if(WR)o.rotation.set(WR[0]*D2R,WR[1]*D2R,WR[2]*D2R);o.updateMatrixWorld(true);
   const bb=new T.Box3().setFromObject(o),sz=new T.Vector3(),c=new T.Vector3();bb.getSize(sz);bb.getCenter(c);
   const k=W[0]*V.H0/Math.max(sz.x,sz.y,sz.z),gy=bb.min.y+W[1]*sz.y;
   const inner=new T.Group();inner.add(o);inner.scale.setScalar(k);o.position.set(-c.x,-gy,-c.z);
@@ -268,9 +268,10 @@ window.Hero={CFG,LOOKS,resolve,lookOf,async load(buf,name,atk,voc){const cfg=atk
  /* objetos de botin por nivel (xxx_e0..e11) -> modelo parecido + nivel para tinte */
  wres(id){const m=/^(espada|hacha|garras|arco|vara_fuego|vara_hielo|escudo)_e(\d+)$/.exec(id);if(!m)return{model:id==='ent_escudo'?'escudo_madera':id,n:null};
   const f=m[1],n=+m[2],pick=(a)=>a.find(x=>n<=x[0])[1];
-  const M={espada:[[2,'espada_larga'],[99,'espada_acero']],hacha:[[1,'hacha_lena'],[7,'hacha_guerra'],[99,'martillo_runico']],garras:[[1,'garras_hierro'],[4,'garras_acero'],[8,'garras_runicas'],[99,'garras_sombrias']],
-   arco:[[1,'arco_corto'],[5,'arco_largo'],[99,'arco_cazador']],vara_fuego:[[3,'vara_fuego'],[8,'baculo_ceniza'],[99,'baculo_tormenta']],vara_hielo:[[3,'vara_escarcha'],[8,'baculo_hielo'],[99,'baculo_tormenta']],escudo:[[2,'escudo_hierro'],[7,'escudo_acero'],[99,'escudo_runico']]};
-  return{model:pick(M[f]),n}},
+  const M={espada:[[2,'espada_larga'],[8,'espada_acero'],[99,'espada_legendaria']],hacha:[[1,'hacha_lena'],[7,'hacha_guerra'],[8,'martillo_runico'],[99,'hacha_legendaria']],garras:[[1,'garras_hierro'],[4,'garras_acero'],[7,'garras_runicas'],[8,'garras_sombrias'],[99,'garras_legendarias']],
+   arco:[[1,'arco_corto'],[5,'arco_largo'],[8,'arco_cazador'],[99,'arco_legendario']],vara_fuego:[[3,'vara_fuego'],[8,'baculo_ceniza'],[99,'baculo_infernal']],vara_hielo:[[3,'vara_escarcha'],[8,'baculo_hielo'],[99,'baculo_glacial']],escudo:[[2,'escudo_hierro'],[7,'escudo_acero'],[8,'escudo_runico'],[99,'escudo_legendario']]};
+  const model=pick(M[f]);/* los legendarios llevan su pintura propia, sin tinte */
+  return{model,n:/legend|infernal|glacial/.test(model)?null:n}},
  TINT:[0xffffff,0xd8ffd8,0xa8e4ff,0xc8b0ff,0xffe08a,0xffa88a,0xff8aa8,0x8affe0,0xffd24a,0xff6a4a,0x6aa8ff,0xffffff],
  tint(o,n){if(n==null)return;const c=new T.Color(Hero.TINT[Math.min(n,11)]),e=n>=5?.12+.02*(n-5):0;
   o.traverse(m=>{if(!m.isMesh)return;const mm=m.material;m.material=Array.isArray(mm)?mm.map(x=>x.clone()):mm.clone();(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x.color&&n>0)x.color.multiply(c);if(e&&x.emissive){x.emissive.copy(c);x.emissiveIntensity=e}})})},
@@ -293,10 +294,12 @@ window.Hero={CFG,LOOKS,resolve,lookOf,async load(buf,name,atk,voc){const cfg=atk
   grp.traverse(m=>{if(m.isMesh)m.frustumCulled=false});hb.add(grp);V.shG=grp},
  SHA:35,
  /* tamaño del escudo como fraccion de la altura */
- SHD:{escudo_madera:.32,escudo_hierro:.36,escudo_acero:.4,escudo_runico:.4},
+ SHD:{escudo_madera:.32,escudo_hierro:.36,escudo_acero:.4,escudo_runico:.4,escudo_legendario:.44},
  /* [largo como fraccion de la altura, punto de agarre (0=base,1=punta), tipo, inclinacion] */
  WPN:{daga_oxidada:[.2,.15],espada_corta:[.32,.2],hacha_lena:[.42,.22],maza_hierro:[.4,.22],espada_larga:[.44,.18],espada_acero:[.48,.17],hacha_guerra:[.48,.22],martillo_runico:[.48,.22],
   garras_hierro:[.26,.1],garras_acero:[.28,.1],garras_runicas:[.3,.1],garras_sombrias:[.3,.1],
   arco_corto:[.5,.5,'bow',0],arco_largo:[.68,.5,'bow',0],arco_cazador:[.68,.5,'bow',0],ballesta:[.3,.45,'xbow'],
-  vara_roble:[.8,.35,'staff',8],vara_fuego:[.85,.35,'staff',8],vara_escarcha:[.85,.35,'staff',8],baculo_ceniza:[.9,.35,'staff',8],baculo_hielo:[.9,.35,'staff',8],baculo_tormenta:[.95,.35,'staff',8]}};
+  vara_roble:[.8,.35,'staff',8],vara_fuego:[.85,.35,'staff',8],vara_escarcha:[.85,.35,'staff',8],baculo_ceniza:[.9,.35,'staff',8],baculo_hielo:[.9,.35,'staff',8],baculo_tormenta:[.95,.35,'staff',8],
+  espada_legendaria:[.54,.17],hacha_legendaria:[.54,.22],garras_legendarias:[.34,.1],arco_legendario:[.72,.5,'bow',0],baculo_infernal:[1,.35,'staff',8],baculo_glacial:[1,.35,'staff',8]},
+ WROT:{arco_legendario:[0,90,0]}};
 })();
