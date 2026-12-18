@@ -1,5 +1,5 @@
 // ===== Interfaz del Mundo de Alba (PC y celular) =====
-const UI_VER='0.4';
+const UI_VER='0.5';
 const DISCORD_URL='https://discord.gg/8fVGkW7CR';
 const S=Object.assign({music:1,mvol:.5,sfx:1,svol:.7,zoom:1,names:1,dmg:1,mm:1,fps:0},(()=>{try{return JSON.parse(localStorage.getItem('pm_set')||'{}')}catch(e){return{}}})());
 function saveSet(){try{localStorage.setItem('pm_set',JSON.stringify(S))}catch(e){}}
@@ -163,7 +163,7 @@ function rHelp(){const pc=isPC();return `<h5>Cómo moverte</h5><div>${pc?'WASD o
 <h5>Hambre</h5><div>Tu saciedad baja con el tiempo. Come pan o carne antes de que llegue a cero.</div>
 <h5>Misiones</h5><div>Habla con los habitantes del pueblo. Al terminar una misión, vuelve con quien te la dio para cobrar la recompensa.</div>
 <h5>Pueblos seguros</h5><div>Dentro de un pueblo (punto amarillo en el mapa) los monstruos no entran. Fuera, ve preparado.</div>`}
-const NOTAS=[['0.4','18 dic','Nueva interfaz para PC y celular: minimapa, mochila, personaje, misiones, mapa, guía y ajustes. Música y sonidos.'],['0.3','18 dic','Lobo y Orco con caminata real en todas las direcciones. Sin saltitos al caminar hacia arriba.']];
+const NOTAS=[['0.5','18 dic','Tutorial corto para jugadores nuevos (se puede saltar) y tienda con diseño nuevo, más cómoda en celular.'],['0.4','18 dic','Nueva interfaz para PC y celular: minimapa, mochila, personaje, misiones, mapa, guía y ajustes. Música y sonidos.'],['0.3','18 dic','Lobo y Orco con caminata real en todas las direcciones. Sin saltitos al caminar hacia arriba.']];
 function mkSw(key,opts){return `<div class="sw">${opts.map(o=>`<button class="${S[key]===o[0]?'on':''}" onclick="setS('${key}',${o[0]})">${o[1]}</button>`).join('')}</div>`}
 function rSet(){return `<h5>Sonido</h5><div class="set"><span>Música</span>${mkSw('music',[[1,'Sí'],[0,'No']])}</div><div class="set"><span>Volumen</span><input type="range" min="0" max="100" value="${Math.round(S.mvol*100)}" oninput="setVol('mvol',this.value)"></div>
 <div class="set"><span>Efectos</span>${mkSw('sfx',[[1,'Sí'],[0,'No']])}</div><div class="set"><span>Volumen</span><input type="range" min="0" max="100" value="${Math.round(S.svol*100)}" oninput="setVol('svol',this.value)"></div>
@@ -234,4 +234,22 @@ function invUp(){if($('uWin').classList.contains('open'))winRender()}
 function togInv(){winOpen('bag')}
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='TEXTAREA')return;const k=e.key.toLowerCase();
  if(k==='c')winOpen('pj');else if(k==='q')winOpen('qs');else if(k==='m')winOpen('map');else if(k==='o')winOpen('set');else if(e.key==='Escape')winClose()});
+
+(function(){const st=document.createElement('style');st.textContent='#shop{background:#0b1220!important;border:2px solid #2c3d5e!important;border-radius:14px!important;box-shadow:0 10px 36px #000b;z-index:9!important;padding:0 10px 10px!important;font-size:13px!important}#shop>div:first-child{position:sticky;top:0;background:#0b1220;padding:6px 0 2px;z-index:2;margin:0 -2px}#shop>div:first-child span{display:inline-block;padding:6px 12px!important;font-size:16px;border:1px solid #fff3;border-radius:8px;background:#1a2438}#shop .row{padding:5px 0;border-bottom:1px solid #fff1}#shop button{min-height:34px;min-width:64px;font-weight:bold}#shop .tabs span{padding:9px 4px!important}@media (orientation:portrait){body:not(.pc) #shop{top:auto;bottom:8px;transform:translateX(-50%);max-height:calc(100dvh - 176px)}}body.pc #shop{left:calc(50% - 140px);width:min(380px,60vw)}';document.head.appendChild(st)})();
+// ---------- tutorial para jugadores nuevos ----------
+const TUTS=[['Muévete','Usa el joystick (o WASD / flechas, o toca el suelo) y camina unos pasos.','mv'],['Habla con alguien','Toca a un vecino de la plaza para hablar o comerciar.','npc'],['Abre tu mochila','Aquí ves tus objetos. Toca el 🎒 (en PC, la tecla I).','bag'],['Elige un enemigo','Sal de la plaza, toca un monstruo para atacarlo.','tgt'],['Lanza un hechizo','Usa el primer botón de hechizos (en PC, la tecla 1).','cast'],['Mira el mapa','Toca 🗺️ (en PC, la tecla M) para ver ciudades y cuevas.','map']];
+let tutI=-1,tutX=0,tutY=0,tutOn=false;
+function tutDone(){try{localStorage.setItem('pm_tut','1')}catch(e){}tutOn=false;$('uTut').style.display='none'}
+function tutEv(k){if(tutOn&&tutI>=0&&TUTS[tutI][2]===k)tutNext()}
+function tutNext(){tutI++;if(tutI>=TUTS.length){$('uTut').innerHTML='<b>¡Listo, ya sabes lo básico!</b><span>Mata monstruos para subir de nivel y desbloquear hechizos. Más ayuda en ❓ Guía.</span>';setTimeout(tutDone,6000);tutI=-2;return}tutR()}
+function tutR(){const t=TUTS[tutI];$('uTut').style.display='block';$('uTut').innerHTML=`<small>Tutorial ${tutI+1}/${TUTS.length}</small><b>${t[0]}</b><span>${t[1]}</span><button id="uTutX">Saltar tutorial</button>`;$('uTutX').onclick=tutDone}
+(function(){const d=document.createElement('div');d.id='uTut';document.body.appendChild(d);const st=document.createElement('style');st.textContent='#uTut{position:fixed;left:50%;transform:translateX(-50%);bottom:200px;width:min(320px,88vw);background:#0b1220ee;border:2px solid #f5c842;border-radius:12px;color:#fff;font:12px/1.35 monospace;padding:8px 10px;z-index:7;display:none}#uTut b{display:block;font-size:14px;color:#f5c842}#uTut small{opacity:.6;display:block}#uTut span{display:block;margin:3px 0}#uTut button{background:#0000;border:1px solid #fff4;color:#fff9;border-radius:6px;font:inherit;font-size:10px;padding:2px 6px;margin-top:2px}body.pc #uTut{left:calc(50% - 140px);bottom:82px}@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){#uTut{bottom:auto;top:8px;left:50%;width:300px}}';document.head.appendChild(st)})();
+const _os2=openShop;openShop=function(n){tutEv('npc');_os2(n)};
+const _cs2=castSpell;castSpell=function(i){const m0=MP;_cs2(i);if(MP<m0)tutEv('cast')};
+const _wo=winOpen;winOpen=function(t){_wo(t);if(t==='bag'||t==='map'){const a=tutOn&&tutI>=0&&TUTS[tutI][2]===t;tutEv(t);if(a&&!isPC())setTimeout(winClose,1800)}};
+setInterval(()=>{if(tutOn){if(tutI===0&&Math.hypot(P.x-tutX,P.y-tutY)>4)tutEv('mv');if(tutI===3&&TARGET&&!TARGET.dead)tutEv('tgt');return}
+ if(tutI!==-1)return;let seen='';try{seen=localStorage.getItem('pm_tut')}catch(e){}
+ if(seen){tutI=-3;return}if(!VOC||$('voc').style.display!=='none')return;
+ if(LV>1||XP>0){tutI=-3;return}tutOn=true;tutX=P.x;tutY=P.y;tutNext()},400);
+
 layout();logAdd('Bienvenido a Alba');
