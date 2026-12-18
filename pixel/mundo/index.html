@@ -7,7 +7,8 @@ canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
 #kn{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#fffa}
 #ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;background:#111;font-size:18px}
 #bars{position:fixed;left:8px;top:46px;width:150px;pointer-events:none;font:bold 10px monospace;color:#fff}#bars .b{position:relative;height:12px;background:#000a;border:1px solid #fff4;border-radius:5px;margin-bottom:3px;overflow:hidden}#bars i{position:absolute;left:0;top:0;bottom:0;background:#c33;width:100%}#bars .x i{background:#38c}#bars span{position:absolute;left:0;right:0;text-align:center;line-height:12px;text-shadow:0 0 2px #000}#msg{margin-top:6px;font-size:12px;color:#ffe060;text-shadow:0 0 3px #000;white-space:nowrap}
-#rz{position:fixed;right:12px;top:12px;width:48px;height:48px;border-radius:12px;background:#0009;border:2px solid #fff5;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}</style></head><body><canvas id="c"></canvas><div id="hud">Cargando…</div><div id="st"><div id="kn"></div></div><div id="bars"><div class="b"><i id="hpb"></i><span id="hpt"></span></div><div class="b x"><i id="xpb"></i><span id="lvt"></span></div><div id="msg"></div></div><div id="rz" title="Cambiar personaje (C)">🔄</div><div id="ld">Cargando el mundo…</div>
+#bag{position:fixed;right:12px;top:68px;width:48px;height:48px;border-radius:12px;background:#0009;border:2px solid #fff5;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5}#inv{position:fixed;right:12px;top:122px;min-width:150px;max-width:60vw;max-height:50vh;overflow:auto;background:#000c;border:2px solid #fff5;border-radius:10px;color:#fff;font:12px monospace;padding:8px;display:none;z-index:5}#inv div{margin-top:4px}
+#rz{position:fixed;right:12px;top:12px;width:48px;height:48px;border-radius:12px;background:#0009;border:2px solid #fff5;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}</style></head><body><canvas id="c"></canvas><div id="hud">Cargando…</div><div id="st"><div id="kn"></div></div><div id="bars"><div class="b"><i id="hpb"></i><span id="hpt"></span></div><div class="b x"><i id="xpb"></i><span id="lvt"></span></div><div id="msg"></div></div><div id="bag" onclick="togInv()">🎒</div><div id="inv"><b>Mochila</b><div id="invb"></div></div><div id="rz" title="Cambiar personaje (C)">🔄</div><div id="ld">Cargando el mundo…</div>
 <script>
 const TS=32,WS=2048,$=id=>document.getElementById(id);
 const cv=$('c'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -248,7 +249,7 @@ function boot(){
  for(let yy=-2;yy<=2;yy++)for(let xx=-2;xx<=2;xx++)SOL[(Math.floor(P.y)+yy)*WS+Math.floor(P.x)+xx]=0;
  buildHB();$('ld').style.display='none';requestAnimationFrame(loop)}
 // ---------- control ----------
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key===' '){e.preventDefault();let b=null,bd=1.6;for(const m of MON){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;b=m}}if(b){TARGET=b;if(atkT<=0)doAttack(b)}}if(e.key.toLowerCase()==='c')race=(race+1)%RACES.length});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.toLowerCase()==='i'){togInv()}if(e.key===' '){e.preventDefault();let b=null,bd=1.6;for(const m of MON){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;b=m}}if(b){TARGET=b;if(atkT<=0)doAttack(b)}}if(e.key.toLowerCase()==='c')race=(race+1)%RACES.length});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 $('rz').addEventListener('pointerdown',e=>{e.preventDefault();race=(race+1)%RACES.length});
 let jx=0,jy=0;const st=$('st'),kn=$('kn');let jid=null,jo=null;
 if('ontouchstart' in window||navigator.maxTouchPoints>0)st.style.display='block';
@@ -298,9 +299,19 @@ function spawnMon(){if(!HB)return;const a=Math.random()*6.283,d=9+Math.random()*
  if(tx<2||ty<2||tx>=WS-2||ty>=WS-2||SOL[ty*WS+tx]||HB[ty*WS+tx])return;const gid=GR[ty*WS+tx];if([2,3,9,14,15,7,12].includes(gid)||inTown(x,y,6))return;
  const set=GM[gid]||[0,4];const t=set[Math.floor(Math.random()*set.length)],T=MT[t];
  MON.push({t,x:tx+.5,y:ty+.5,hp:T.hp,mhp:T.hp,st:0,dir:3,wt:0,cd:0,fl:0,dead:0,ph:Math.random()*9,wx:0,wy:0,wd:0,kx:0,ky:0,fr:0,mv:0})}
+let GOLD=0,INV={},LOOT=[];
+try{const sv=JSON.parse(localStorage.getItem('pm_inv')||'{}');GOLD=sv.g||0;INV=sv.i||{}}catch(e){}
+function saveInv(){try{localStorage.setItem('pm_inv',JSON.stringify({g:GOLD,i:INV}))}catch(e){}}
+const DROPS=[[['Gel de slime','🟢'],['Colmillo','🦷'],['Hueso','🦴'],['Garrote roto','🪵'],['Cola de rata','🐀'],['Seda de araña','🕸️']],[]];
+function dropLoot(m){const T=MT[m.t];const g=Math.round(T.xp*(.6+Math.random()*.8));LOOT.push({x:m.x+(Math.random()-.5)*.4,y:m.y+(Math.random()-.5)*.4,k:'g',n:g,e:'🪙',t:0});
+ if(Math.random()<.55){const d=DROPS[0][m.t];LOOT.push({x:m.x+(Math.random()-.5)*.6,y:m.y+.2,k:d[0],n:1,e:d[1],t:0})}}
+function pickLoot(dt){for(let i=LOOT.length-1;i>=0;i--){const l=LOOT[i];l.t+=dt;if(l.t>90){LOOT.splice(i,1);continue}
+ if(l.t>.5&&Math.hypot(l.x-P.x,l.y-P.y)<1){if(l.k==='g'){GOLD+=l.n;fxText(P.x,P.y-1.2,'+'+l.n+' oro','#ffd23c')}else{INV[l.k]=(INV[l.k]||0)+1;fxText(P.x,P.y-1.2,'+'+l.k,'#9f9')}LOOT.splice(i,1);saveInv();invUp()}}}
+function drawLoot(camx,camy){g.font='12px sans-serif';g.textAlign='center';for(const l of LOOT){const bob=Math.sin(l.t*5+l.x)*1.5,x=l.x*TS-camx,y=l.y*TS-camy;if(x<-20||y<-20||x>cv.width+20||y>cv.height+20)continue;g.globalAlpha=.35;g.fillStyle='#000';g.beginPath();g.ellipse(x,y+3,5,2,0,0,7);g.fill();g.globalAlpha=l.t>80?(Math.floor(l.t*6)%2?.3:1):1;g.fillText(l.e,x,y-2+bob)}g.globalAlpha=1}
+function invUp(){const el=$('inv');if(!el)return;const ks=Object.keys(INV);$('invb').innerHTML='<div>🪙 Oro: <b>'+GOLD+'</b></div>'+(ks.length?ks.map(k=>'<div>'+k+' ×'+INV[k]+'</div>').join(''):'<div style="opacity:.6">Sin objetos todavía. Derrota monstruos.</div>')}
 function dmgMon(m,d,crit){m.hp-=d;m.fl=.12;m.st=1;fxText(m.x,m.y-1.1,(crit?'¡':'')+d+(crit?'!':''),crit?'#ffd23c':'#fff');
  const ax=m.x-P.x,ay=m.y-P.y,l=Math.hypot(ax,ay)||1;m.kx=ax/l*5;m.ky=ay/l*5;shake=crit?4:2;hitstop=.05;
- if(m.hp<=0){m.dead=.6;const T=MT[m.t];XP+=T.xp;fxText(m.x,m.y-1.5,'+'+T.xp+' xp','#7cf');if(TARGET===m)TARGET=null;
+ if(m.hp<=0){m.dead=.6;const T=MT[m.t];XP+=T.xp;dropLoot(m);fxText(m.x,m.y-1.5,'+'+T.xp+' xp','#7cf');if(TARGET===m)TARGET=null;
   while(XP>=xpNeed(LV)){XP-=xpNeed(LV);LV++;MAXHP+=15;HP=MAXHP;say('¡Subiste al nivel '+LV+'!');fxText(P.x,P.y-1.6,'¡NIVEL '+LV+'!','#ffe060')}}}
 function playerHit(){const crit=Math.random()<.12,d=Math.round((5+LV*2+Math.random()*4)*(crit?2:1));return [d,crit]}
 function doAttack(m){atkT=.9;lunge=.18;const dx=m.x-P.x,dy=m.y-P.y;if(Math.abs(dx)>Math.abs(dy))P.dir=dx>0?1:3;else P.dir=dy>0?2:0;const [d,c]=playerHit();dmgMon(m,d,c)}
@@ -308,6 +319,7 @@ function simCombat(dt){
  if(atkT>0)atkT-=dt;if(lunge>0)lunge-=dt;if(hurtT>0)hurtT-=dt;if(flash>0)flash-=dt;if(msgT>0)msgT-=dt;calm+=dt;
  // regen fuera de combate
  if(calm>6&&HP<MAXHP){HP=Math.min(MAXHP,HP+dt*MAXHP*.02)}
+ pickLoot(dt);
  // aparicion
  spawnT-=dt;if(spawnT<=0){spawnT=.8;if(MON.length<14)spawnMon()}
  // objetivo: perseguir y atacar
@@ -354,7 +366,8 @@ function loop(ts){let dt=Math.min(.05,(ts-last)/1000||0);last=ts;const rdt=dt;if
   if(!blocked(P.x+ax*sp,P.y))P.x+=ax*sp;if(!blocked(P.x,P.y+ay*sp))P.y+=ay*sp;P.t+=dt*9}
  if(HB&&dt>0)simCombat(dt);else if(HB){/*hitstop*/}
  draw(ts);if(ts-hudT>120){hudT=ts;hud()}requestAnimationFrame(loop)}
-function hud(){$('hpb').style.width=Math.max(0,HP/MAXHP*100)+'%';$('hpt').textContent=Math.ceil(HP)+'/'+MAXHP;$('xpb').style.width=(XP/xpNeed(LV)*100)+'%';$('lvt').textContent='Nv '+LV;$('msg').textContent=msgT>0?msgS:'';let n='',bd=1e9;for(const t of META.towns){const d=Math.hypot(t[1]-P.x,t[2]-P.y);if(d<t[3]+10&&d<bd){bd=d;n=t[0]}}
+function togInv(){const e=$('inv');e.style.display=e.style.display==='block'?'none':'block';invUp()}
+function hud(){$('hpb').style.width=Math.max(0,HP/MAXHP*100)+'%';$('hpt').textContent=Math.ceil(HP)+'/'+MAXHP;$('xpb').style.width=(XP/xpNeed(LV)*100)+'%';$('lvt').textContent='Nv '+LV+'  🪙'+GOLD;$('msg').textContent=msgT>0?msgS:'';let n='',bd=1e9;for(const t of META.towns){const d=Math.hypot(t[1]-P.x,t[2]-P.y);if(d<t[3]+10&&d<bd){bd=d;n=t[0]}}
  $('hud').textContent=(n||'Tierras salvajes')+' · '+Math.floor(P.x)+','+Math.floor(P.y)+' · WASD/flechas · Shift correr · C raza'}
 function lowerBound(a,v){let lo=0,hi=NO;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<v)lo=m+1;else hi=m}return lo}
 let fdt=.016,lts=0;
@@ -393,7 +406,7 @@ function draw(ts){fdt=Math.min(.1,(ts-lts)/1000||.016);lts=ts;
    if(hurtT>0){g.globalAlpha=hurtT/.25*.5;g.fillStyle='#f33';g.fillRect(Math.round(P.x*TS-camx)-10,Math.round(P.y*TS-camy)-34,20,40);g.globalAlpha=1}
    g.fillStyle='#6f6';g.font='8px monospace';g.textAlign='center';g.fillText('Crash',Math.round(P.x*TS-camx),Math.round(P.y*TS-camy-48));continue}
   if(o.raw)g.drawImage(o.im,Math.round(o.px),Math.round(o.py));else g.drawImage(o.im,Math.round(o.px-o.im.width/2),Math.round(o.py-o.im.height))}
- drawFX(camx,camy,fdt);
+ drawLoot(camx,camy);drawFX(camx,camy,fdt);
  for(const r of RF){g.globalAlpha=r.a;g.drawImage(r.s.rc,Math.round(r.px),Math.round(r.py));}g.globalAlpha=1;
  if(MK){const a=(performance.now()-MK.t)/900;if(a>=1)MK=null;else{const mx=MK.x*TS-camx,my=MK.y*TS-camy,r=6+a*8;g.globalAlpha=1-a;g.strokeStyle=MK.bad?'#f55':'#ffe060';g.lineWidth=2;g.beginPath();g.ellipse(mx,my+4,r,r*.55,0,0,6.3);g.stroke();g.globalAlpha=1}}
  // nombres de ciudades
