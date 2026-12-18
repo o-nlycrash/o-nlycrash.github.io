@@ -289,8 +289,9 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)r
 
 // ---------- combate ----------
 const MT=[{n:'slime',hp:22,dmg:4,spd:1.7,xp:8,sc:1,g:[0,6,13]},{n:'lobo',hp:36,dmg:7,spd:4.2,xp:18,sc:1,g:[0,5,13]},{n:'esqueleto',hp:52,dmg:10,spd:2.6,xp:30,sc:1,g:[5,10,11,14]},
- {n:'goblin',hp:42,dmg:8,spd:3,xp:22,sc:1,g:[0,6,10,13]},{n:'rata',hp:16,dmg:3,spd:3.3,xp:6,sc:1,g:[0,1,4,6]},{n:'araña',hp:32,dmg:6,spd:3.6,xp:16,sc:1,g:[1,4,6,11,13]}];
-const GM={0:[0,1,4],1:[4,5],4:[4,5],5:[1,2],6:[0,3,5],10:[2,3],11:[2,5],13:[5,3,1]};
+ {n:'goblin',hp:42,dmg:8,spd:3,xp:22,sc:1,g:[0,6,10,13]},{n:'rata',hp:16,dmg:3,spd:3.3,xp:6,sc:1,g:[0,1,4,6]},{n:'araña',hp:32,dmg:6,spd:3.6,xp:16,sc:1,g:[1,4,6,11,13]},
+ {n:'lobo blanco',hp:50,dmg:9,spd:4.4,xp:28,sc:1},{n:'golem de hielo',hp:110,dmg:14,spd:1.8,xp:60,sc:1},{n:'escorpión',hp:44,dmg:11,spd:3.2,xp:32,sc:1},{n:'momia',hp:70,dmg:12,spd:2.2,xp:45,sc:1},{n:'sapo',hp:40,dmg:8,spd:2.6,xp:24,sc:1},{n:'necrófago',hp:85,dmg:13,spd:2.4,xp:50,sc:1}];
+const GM={0:[0,1,4],1:[4,5],4:[8,9,4,8],5:[6,7,6,1],6:[10,11,10,5],8:[6,7],10:[2,3],11:[2,5,9],13:[5,3,1]};
 let HP=100,MAXHP=100,XP=0,LV=1,TARGET=null,MON=[],FX=[],shake=0,hitstop=0,atkT=0,lunge=0,hurtT=0,calm=0,spawnT=0,replanT=0,flash=0,msgT=0,msgS='';
 const MCW=48,MCH=44;
 // ---------- progresion: vocaciones, habilidades, mana, hechizos ----------
@@ -332,10 +333,10 @@ function spawnMon(){if(!HB)return;const a=Math.random()*6.283,d=9+Math.random()*
 let GOLD=0,INV={},LOOT=[];var FED=420,DEP={g:0,i:{}},EQ={w:'',a:'',h:'',s:'',b:'',r:''},QS={};
 try{const sv=JSON.parse(localStorage.getItem('pm_inv')||'{}');GOLD=sv.g||0;INV=sv.i||{};if(sv.e)for(const k in EQ)EQ[k]=sv.e[k]||'';if(sv.q)QS=sv.q;if(sv.d)DEP=sv.d;if(sv.f!=null)FED=sv.f;if(sv.c){VOC=sv.c.v||'';TXP=sv.c.t||0;if(sv.c.sk)for(const k in SK)if(sv.c.sk[k])SK[k]=sv.c.sk[k]}}catch(e){}
 function saveInv(){try{localStorage.setItem('pm_inv',JSON.stringify({g:GOLD,i:INV,e:EQ,q:QS,d:DEP,f:Math.round(FED),c:{v:VOC,t:TXP,sk:SK}}))}catch(e){}}
-const DROPS=[[['Gel de slime','🟢'],['Colmillo','🦷'],['Hueso','🦴'],['Garrote roto','🪵'],['Cola de rata','🐀'],['Seda de araña','🕸️']],[]];
-const GEARD=[['dag','cas','esc','bot'],['esp','cot','esa','yel'],['hac','esa','yel','bov'],['esp','cot','esc','cas'],['dag','tun','bot'],['hac','pla','esr','ani']];
+const DROPS=[[['Gel de slime','🟢'],['Colmillo','🦷'],['Hueso','🦴'],['Garrote roto','🪵'],['Cola de rata','🐀'],['Seda de araña','🕸️'],['Pelaje blanco','🤍'],['Cristal de hielo','💠'],['Aguijón','🦂'],['Venda','🩹'],['Pata de sapo','🐸'],['Carne podrida','🧟']],[]];
+const GEARD=[['dag','cas','esc','bot'],['esp','cot','esa','yel'],['hac','esa','yel','bov'],['esp','cot','esc','cas'],['dag','tun','bot'],['hac','pla','esr','ani'],['esp','yel','esc','bot'],['hac','esa','yel','bov'],['dag','cot','esc','cas'],['esp','cot','yel','bot'],['dag','tun','bot'],['hac','esa','esr','ani']];
 function dropLoot(m){const T=MT[m.t];const g=Math.round(T.xp*(.6+Math.random()*.8));LOOT.push({x:m.x+(Math.random()-.5)*.4,y:m.y+(Math.random()-.5)*.4,k:'g',n:g,e:'🪙',t:0});
- if([1,3,4].includes(m.t)&&Math.random()<.3)LOOT.push({x:m.x+.3,y:m.y+.3,k:'Carne',n:1,e:'🍖',t:0});
+ if([1,3,4,6,10].includes(m.t)&&Math.random()<.3)LOOT.push({x:m.x+.3,y:m.y+.3,k:'Carne',n:1,e:'🍖',t:0});
  if(m.boss||Math.random()<.06){const gl=GEARD[m.t],id=m.boss?['run','pla','esr','ani','bov'][Math.floor(Math.random()*5)]:gl[Math.floor(Math.random()*gl.length)],it=ITEMS[id];LOOT.push({x:m.x,y:m.y+.3,k:it.n,n:1,e:it.e,t:0})}
  if(Math.random()<.55){const d=DROPS[0][m.t];LOOT.push({x:m.x+(Math.random()-.5)*.6,y:m.y+.2,k:d[0],n:1,e:d[1],t:0})}}
 function pickLoot(dt){for(let i=LOOT.length-1;i>=0;i--){const l=LOOT[i];l.t+=dt;if(l.t>90){LOOT.splice(i,1);continue}
@@ -353,7 +354,7 @@ const ITEMS={dag:{n:'Daga',t:'w',v:3,p:40,e:'🗡️',wt:8},esp:{n:'Espada',t:'w
  pot:{n:'Poción de vida',t:'p',v:50,p:25,e:'🧪',wt:2},pan:{n:'Pan',t:'f',v:0,fv:150,p:8,e:'🍞',wt:2},car:{n:'Carne',t:'f',v:0,fv:300,p:18,e:'🍖',wt:5}};
 const NM={};for(const k in ITEMS)NM[ITEMS[k].n]=k;
 const SLOTN={w:'Arma',a:'Armadura',h:'Casco',s:'Escudo',b:'Botas',r:'Anillo'};
-const SELLP={'Gel de slime':4,'Colmillo':8,'Hueso':6,'Garrote roto':10,'Cola de rata':5,'Seda de araña':9};
+const SELLP={'Gel de slime':4,'Colmillo':8,'Hueso':6,'Garrote roto':10,'Cola de rata':5,'Seda de araña':9,'Pelaje blanco':14,'Cristal de hielo':22,'Aguijón':15,'Venda':9,'Pata de sapo':8,'Carne podrida':12};
 for(const k in ITEMS)if(ITEMS[k].t!=='p'&&ITEMS[k].t!=='f')SELLP[ITEMS[k].n]=Math.round(ITEMS[k].p*.4);
 const NPCS=[{n:'Brenna · Herrera',tipo:'arm',hue:0,ox:-5,oy:3,stock:['dag','esp','hac','run','tun','cot','pla','cas','yel','esc','esa','esr','bot','bov','ani']},{n:'Odo · Mercader',tipo:'mer',hue:140,ox:4,oy:4,stock:['pot','pan','car']},{n:'Sela · Curandera',tipo:'cur',hue:260,ox:0,oy:7,stock:['pot']}];
 function initNpcs(){const c=META.towns[0]||[0,1032,1288];for(const n of NPCS){let best=null;for(let r=0;r<9&&!best;r++)for(let dy=-r;dy<=r&&!best;dy++)for(let dx=-r;dx<=r;dx++){const x=Math.floor(c[1])+n.ox+dx,y=Math.floor(c[2])+n.oy+dy;if(free(x,y)&&free(x+1,y)&&free(x-1,y)&&free(x,y+1)&&free(x,y-1)&&!NPCS.some(o=>o.x&&Math.hypot(o.x-x-.5,o.y-y-.5)<2)){best=[x+.5,y+.5];break}}
