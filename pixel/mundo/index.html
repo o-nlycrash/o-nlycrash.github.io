@@ -21,7 +21,7 @@ const Q=new URLSearchParams(location.search);
 const IMG={};let pend=0;
 function ld(k,src){pend++;const i=new Image();i.onload=()=>{if(--pend==0)boot()};i.src=src;IMG[k]=i}
 const CHARS=[['Zombi','Rancio y terco'],['Zombi (ella)','Despeinada y letal'],['Tigresa','Felina rápida'],['Zorro','Astuto viajero'],['Vampiro','Elegante y oscuro'],['Lagarto','Escamas y cola'],['Oso','Fuerte como roca'],['Esqueleto','Sin carne, sin miedo'],['Lobo','Cazador gris'],['Orco','Músculo verde']];
-const SC=.7;const RACES=CHARS.map((c,i)=>['ch',64,i]);let race=+(localStorage.getItem('pm_char')||-1);let CHOSEN=race>=0&&race<10;if(!CHOSEN)race=0;ld('chars','chars.png?v=2');ld('anim0','anim_0.png?v=2');ld('anim8','anim_8.png?v=1');const ANIM={0:'anim0',8:'anim8'};
+const SC=.7;const RACES=CHARS.map((c,i)=>['ch',64,i]);let race=+(localStorage.getItem('pm_char')||-1);let CHOSEN=race>=0&&race<10;if(!CHOSEN)race=0;ld('chars','chars.png?v=2');ld('anim0','anim_0.png?v=2');ld('anim8','anim_8.png?v=1');ld('anim9','anim_9.png?v=1');const ANIM={0:'anim0',8:'anim8',9:'anim9'};
 ld('T','../img/tiles.png');ld('B','../img/biomes.png');ld('tree','../img/o_tree.png');
 ['barrel1','crate1','crate2','rock1','rock2','rock3'].forEach(n=>ld(n,'../img/o_'+n+'.png'));
 ld('ground','ground.png');for(let i=0;i<30;i++)ld('n'+i,'nat/'+i+'.png');for(let i=0;i<15;i++)ld('b'+i,'bld/'+i+'.png');ld('kit','kit.png');ld('herom','hero_m.png');ld('npc','npc.png?v=2');ld('mon','mon.png');for(let i=0;i<41;i++)ld('f'+i,'fur/'+i+'.png');
