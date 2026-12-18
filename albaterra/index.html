@@ -225,8 +225,8 @@ function bbox(im,x0,cw,ch){let m=BBC.get(im);if(!m){m={};BBC.set(im,m)}if(m[x0])
  return m[x0]={t,b:Math.max(b,t+10)}}
 // im: atlas, x0: x de la celda, (ax,ay): pies en pantalla. o: {ph,mv,flip,side,atk,cast,idle}
 function puppet(im,x0,cw,ch,ax,ay,o){const bb=bbox(im,x0,cw,ch),u=.5*SC,hip=Math.round(bb.t+(bb.b-bb.t)*.58),s=o.ph,mv=o.mv;
- const lf=mv?[Math.max(0,Math.sin(s)),Math.max(0,-Math.sin(s))].map(v=>v*5.5):[0,0],lsx=mv&&o.side?[Math.sin(s)*3.2,-Math.sin(s)*3.2]:[0,0];
- const up=mv?Math.abs(Math.sin(s))*1.7:(Math.sin(o.idle)+1)*.35;
+ const lf=mv?[Math.max(0,Math.sin(s)),Math.max(0,-Math.sin(s))].map(v=>v*1.6):[0,0],lsx=[0,0];
+ const up=mv?Math.abs(Math.sin(s))*2.2:(Math.sin(o.idle)+1)*.35;
  let lean=mv?(o.side?.07:Math.sin(s)*.045):0,rise=0;
  if(o.atk>=0){const k=Math.sin(o.atk*Math.PI);lean+=o.side?k*.2:0;rise=o.side?0:k*1.6}
  if(o.cast>=0){const k=Math.sin(o.cast*Math.PI);lean-=k*.09;rise-=k*2}
