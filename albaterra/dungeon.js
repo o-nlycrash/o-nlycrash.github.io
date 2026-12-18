@@ -34,7 +34,7 @@ function build(lv){
  const seq=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[seq[i],seq[j]]=[seq[j],seq[i]]}
  DG={on:1,lv,pool:tierPool(lv),g1:0,g2:0,boss:null,bossSpawned:0,done:0,chest:null,
   plates:[[40,11],[46,11],[40,19],[46,19]].map(p=>({x:p[0]+.5,y:p[1]+.5})),altar:{x:43.5,y:15.5},seq,k:0,show:-1,showT:0,phase:'idle',pT:0,lit:[0,0,0,0],ph1:0,ph2:0,tT:3,t0:performance.now(),exitP:null,msgT:0}}
-function spawnA(){const n=Math.round((6+Math.min(4,Math.floor(DG.lv/40)))*K.ra*(DG.q?1.3:1));for(let i=0;i<n;i++){let x,y,t=0;do{x=19+Math.random()*13;y=9+Math.random()*13;t++}while(t<20&&(SOL[ix(Math.floor(x),Math.floor(y))]));MON.push(mk(DG.pool.p[i%DG.pool.p.length],BX+x,BY+y,Math.max(1,DG.lv-1+Math.floor(Math.random()*3)),false,'A'))}}
+function spawnA(){const n=Math.round((6+Math.min(4,Math.floor(DG.lv/40)))*K.ra*(DG.q?(DG.lv<40?1:1.3):1));for(let i=0;i<n;i++){let x,y,t=0;do{x=19+Math.random()*13;y=9+Math.random()*13;t++}while(t<20&&(SOL[ix(Math.floor(x),Math.floor(y))]));MON.push(mk(DG.pool.p[i%DG.pool.p.length],BX+x,BY+y,Math.max(1,DG.lv-1+Math.floor(Math.random()*3)),false,'A'))}}
 function enter(e){if(DG)return;DG={};build(e.lv);DG.ent=e;DG.q=e.q||null;DG.pz=e.q?e.q.pz:(e.pz||0);DG.bp=e.q?e.q.bp:(e.bp||0);if(e.q)DG.pool={p:DG.pool.p,b:e.q.bt};OWMON=MON.slice();MON.length=0;NO_S=NO;NO=0;TARGET=null;PATH=null;WANT=null;
  P.x=BX+7.5;P.y=BY+15.5;spawnA();say((e.q?'Quest «'+e.q.name+'»':(e.nm||'Mazmorra'))+' (Nv '+e.lv+'): elimina a todos para abrir la reja');hint()}
 function exit(){if(!DG)return;const e=DG.ent;
@@ -78,8 +78,25 @@ function waveRoom(dt){const D=DG;if(D.g2)return;const W=D.wv||(D.wv={n:0,st:0,cd
  if(W.cd>0){W.cd-=dt;if(W.cd>0)return}
  if(W.n>=(D.q?D.q.w:3)){D.g2=1;fill(36,14,36,16,FLOOR);say('¡Oleadas vencidas! La reja se abre');openGate(50,14,50,16);return}
  W.n++;const cnt=4+Math.min(3,Math.floor(D.lv/60))+(W.n>2?1:0);if(W.n>1)say('Oleada '+W.n+'/'+(D.q?D.q.w:3));
- for(let i=0;i<cnt;i++){let x,y,t=0;do{x=39+Math.random()*10;y=9+Math.random()*12;t++}while(t<20&&SOL[Math.floor(BY+y)*WS+Math.floor(BX+x)]);MON.push(mk(D.pool.p[(i+W.n)%D.pool.p.length],BX+x,BY+y,Math.max(1,D.lv-2),false,'W'))}W.cd=2}
-function puzzle(dt){const D=DG;if(D.pz===1)return trapRoom(dt);if(D.pz===2)return waveRoom(dt);if(P.x<BX+36||D.g2)return;
+ for(let i=0;i<cnt;i++){let x,y,t=0;do{x=39+Math.random()*10;y=9+Math.random()*12;t++}while(t<20&&SOL[Math.floor(BY+y)*WS+Math.floor(BX+x)]);MON.push(mk(D.pool.p[(i+W.n)%D.pool.p.length],BX+x,BY+y,Math.max(1,D.lv-2),false,'W'))}
+ if(D.q&&D.q.el){const m=mk(D.pool.p[0],BX+44,BY+15,D.lv,false,'W');m.hp=m.mhp=Math.round(m.hp*3);m.rare=1;MON.push(m)}W.cd=2}
+function addW(n,lvOff){const D=DG;for(let i=0;i<n;i++){let x,y,t=0;do{x=39+Math.random()*10;y=9+Math.random()*12;t++}while(t<20&&SOL[Math.floor(BY+y)*WS+Math.floor(BX+x)]);MON.push(mk(D.pool.p[i%D.pool.p.length],BX+x,BY+y,Math.max(1,D.lv-(lvOff||2)),false,'W'))}}
+function hurtP(pc,why){const dd=Math.max(1,Math.round(MAXHP*pc));HP-=dd;fxText(P.x,P.y-1.2,'-'+dd,'#f55');hurtT=.25;flash=.15;shake=Math.max(shake,3);if(HP<=0){onDeath();return true}return false}
+function oakRoom(dt){const D=DG;if(D.g2)return;const O=D.oak||(D.oak={pts:[[40,10],[46,10],[40,20],[46,20]].map(p=>({x:BX+p[0]+.5,y:BY+p[1]+.5,h:0,t:0})),said:0});if(P.x<BX+36)return;
+ if(!O.said){O.said=1;say('Roble corrupto: quédate junto a cada uno de los 4 puntos para golpearlo (cada golpe te daña e invoca monstruos)')}
+ for(const q of O.pts){if(q.h)continue;if(Math.hypot(P.x-q.x,P.y-q.y)<1.3){q.t+=dt;if(q.t>1.3){q.h=1;tone(110,.4,'sawtooth',.16);addW(2);if(hurtP(.06))return}}else q.t=Math.max(0,q.t-dt)}
+ if(O.pts.every(q=>q.h)&&!MON.some(m=>m.dgr==='W'&&!m.dead&&m.hp>0)){D.g2=1;say('¡El roble cae! La reja se abre');openGate(50,14,50,16)}}
+function leverRoom(dt){const D=DG;if(D.g2)return;const V=D.lev||(D.lev={L:[[39,10],[47,10],[39,20],[47,20]].map(p=>({x:BX+p[0]+.5,y:BY+p[1]+.5,on:0})),said:0,sp:0});if(P.x<BX+36)return;
+ if(!V.said){V.said=1;say('Activa las 4 palancas a la vez: cada una se apaga a los 11 segundos');addW(3,3)}
+ for(const q of V.L){if(q.on>0)q.on-=dt;else if(Math.hypot(P.x-q.x,P.y-q.y)<.9){q.on=11;tone(440,.2)}}
+ if(V.L.every(q=>q.on>0)){D.g2=1;say('¡Todas las palancas activas! La reja se abre');openGate(50,14,50,16)}}
+const LSAFE=[[37,14,41,16],[40,9,42,16],[40,9,46,11],[44,9,46,21],[44,19,49,21],[48,14,49,21]];
+const lavaSafe=(x,y)=>{const tx=Math.floor(x-BX),ty=Math.floor(y-BY);return tx<37||LSAFE.some(r=>tx>=r[0]&&tx<=r[2]&&ty>=r[1]&&ty<=r[3])};
+function lavaRoom(dt){const D=DG;if(D.g2)return;const Lv=D.lava||(D.lava={said:0,acc:0});if(P.x<BX+36.5)return;
+ if(!Lv.said){Lv.said=1;say('Suelo de lava: sigue el camino de piedra clara hasta la reja')}
+ if(P.x<BX+50&&!lavaSafe(P.x,P.y)){Lv.acc+=dt;if(Lv.acc>=.5){Lv.acc=0;if(hurtP(.05))return}}else Lv.acc=0;
+ if(P.x>BX+48.4&&P.y>BY+13.9&&P.y<BY+17.1){D.g2=1;say('¡Cruzaste la lava! La reja se abre');openGate(50,14,50,16)}}
+function puzzle(dt){const D=DG;if(D.pz===1)return trapRoom(dt);if(D.pz===2)return waveRoom(dt);if(D.pz===3)return oakRoom(dt);if(D.pz===4)return leverRoom(dt);if(D.pz===5)return lavaRoom(dt);if(P.x<BX+36||D.g2)return;
  if(D.phase==='idle'){D.phase='show';D.show=-1;D.showT=1.2;say('Memoriza el orden de las runas y písalas igual')}
  if(D.phase==='show'){D.showT-=dt;if(D.showT<=0){D.show++;if(D.show>=4){D.phase='input';D.show=-1;D.k=0;D.lit=[0,0,0,0]}else{D.showT=.75;tone(TONE[D.seq[D.show]],.5)}}}
  if(D.phase==='fail'){D.pT-=dt;if(D.pT<=0){D.phase='show';D.show=-1;D.showT=.8;D.lit=[0,0,0,0];D.k=0}}
@@ -94,7 +111,7 @@ function tick(dt){if(!DG){setBtn();return}
  const D=DG;
  if(!D.g1&&D.pool&&!MON.some(m=>m.dgr==='A'&&!m.dead&&m.hp>0)){D.g1=1;openGate(33,14,33,16);say('La reja se abre')}
  puzzle(dt);
- if(D.g2&&!D.bossSpawned&&P.x>BX+57){D.bossSpawned=1;const b=mk(D.pool.b,BX+66.5,BY+14,D.lv+K.bl,true,'B');b.mhp=b.hp=Math.round(b.hp*1);b.dk=sc(D.lv)*K.bk;if(D.q){b.dk*=1.5*Math.max(1,D.lv/150);b.nm=D.q.boss;b.mhp=b.hp=Math.round(b.hp*D.q.hard);b.rare=1}D.boss=b;MON.push(b);say(['¡El guardián despierta! Esquiva los círculos rojos','¡El guardián despierta! Esquiva la línea de golpes rojos','¡El guardián despierta! Llueven golpes rojos: no te quedes quieto'][D.bp]);shake=6;tone(98,.9,'sawtooth',.18)}
+ if(D.g2&&!D.bossSpawned&&P.x>BX+57){D.bossSpawned=1;const b=mk(D.pool.b,BX+66.5,BY+14,D.lv+K.bl,true,'B');b.mhp=b.hp=Math.round(b.hp*1);b.dk=sc(D.lv)*K.bk;if(D.q){b.dk*=(D.lv<40?1:1.5)*Math.max(1,D.lv/150);b.nm=D.q.boss;b.mhp=b.hp=Math.round(b.hp*D.q.hard);b.rare=1}D.boss=b;MON.push(b);say(['¡El guardián despierta! Esquiva los círculos rojos','¡El guardián despierta! Esquiva la línea de golpes rojos','¡El guardián despierta! Llueven golpes rojos: no te quedes quieto'][D.bp]);shake=6;tone(98,.9,'sawtooth',.18)}
  bossFight(dt);
  if(D.chest&&!D.chest.open&&Math.hypot(P.x-D.chest.x,P.y-D.chest.y)<1.5){D.chest.open=1;const g=Math.round(300*Math.pow(D.lv,1.1)),p=3+Math.floor(Math.random()*3);GOLD+=g;const pn=POTS[POTS.reduce((a,n,i)=>(ITEMS[NM[n]]&&(ITEMS[NM[n]].req||0)<=D.lv?i:a),0)];INV[pn]=(INV[pn]||0)+p;fxText(P.x,P.y-1.5,'+'+g+' oro','#ffd23c');say('Cofre: '+g+' oro y '+p+' '+pn);if(D.q)reward(D.q);tone(784,.3);tone(1047,.4)}
  setBtn()}
@@ -140,5 +157,10 @@ const _fx2=drawFX;drawFX=function(camx,camy,dt){_fx2(camx,camy,dt);try{const D=D
  for(let i=0;i<3;i++){const ph=(T.t+i*1.0)%3,on=ph>=2.4&&ph<2.9,wr=ph>=1.4&&ph<2.4,x=(BX+40+i*3)*TS-camx,y0=(BY+8)*TS-camy,h=15*TS;
   g.save();g.globalAlpha=on?.95:wr?.25+.35*((ph-1.4)):.2;g.fillStyle=on?'#ff3a2a':wr?'#ff7a3a':'#5a4a6a';g.fillRect(x,y0,TS,h);
   if(on){g.fillStyle='#fff';for(let k=0;k<30;k++){const yy=y0+k*TS*.5;g.beginPath();g.moveTo(x+2,yy+TS*.5);g.lineTo(x+TS/2,yy);g.lineTo(x+TS-2,yy+TS*.5);g.fill()}}g.restore()}}catch(e){window.__err=(window.__err||'')+'trp:'+e}};
+const _fx3=drawFX;drawFX=function(camx,camy,dt){_fx3(camx,camy,dt);try{const D=DG;if(!D||D.pz<3||D.g2&&P.x>BX+52)return;const t=performance.now()/1000;g.save();
+ if(D.pz===5){for(let ty=8;ty<=22;ty++)for(let tx=37;tx<=49;tx++){const safe=LSAFE.some(r=>tx>=r[0]&&tx<=r[2]&&ty>=r[1]&&ty<=r[3]);const x=(BX+tx)*TS-camx,y=(BY+ty)*TS-camy;if(safe){g.globalAlpha=.25;g.fillStyle='#d8d0c0'}else{g.globalAlpha=.55+.2*Math.sin(t*3+tx+ty);g.fillStyle='#ff4a1a'}g.fillRect(x,y,TS,TS)}}
+ if(D.pz===3&&D.oak)for(const q of D.oak.pts){const x=q.x*TS-camx,y=q.y*TS-camy;g.globalAlpha=q.h?.35:1;g.fillStyle=q.h?'#3a2a20':'#7a3a1a';g.beginPath();g.arc(x,y-6,11,0,7);g.fill();g.strokeStyle=q.h?'#555':'#ff7a3a';g.lineWidth=2;g.stroke();if(!q.h&&q.t>0){g.beginPath();g.arc(x,y-6,15,-1.57,-1.57+q.t/1.3*6.283);g.strokeStyle='#ffe85a';g.stroke()}g.fillStyle='#fff';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText(q.h?'✔':'🌳',x,y-2)}
+ if(D.pz===4&&D.lev)for(const q of D.lev.L){const x=q.x*TS-camx,y=q.y*TS-camy;g.globalAlpha=1;g.fillStyle=q.on>0?'#2a6a3a':'#3a2a4a';g.beginPath();g.arc(x,y,11,0,7);g.fill();g.strokeStyle=q.on>0?'#7aff9a':'#a98adf';g.lineWidth=2;g.stroke();if(q.on>0){g.beginPath();g.arc(x,y,15,-1.57,-1.57+q.on/11*6.283);g.stroke()}g.fillStyle='#fff';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('⚡',x,y+4)}
+ g.restore()}catch(e){window.__err=(window.__err||'')+'pz3:'+e}};
 window.DGX={K,enter,exit,get TG(){return TG},get DG(){return DG},get ENT(){return ENT}};
 })();
