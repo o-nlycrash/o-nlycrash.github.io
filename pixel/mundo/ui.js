@@ -1,5 +1,5 @@
 // ===== Interfaz del Mundo de Alba (PC y celular) =====
-const UI_VER='0.5';
+const UI_VER='0.6';
 const DISCORD_URL='https://discord.gg/8fVGkW7CR';
 const S=Object.assign({music:1,mvol:.5,sfx:1,svol:.7,zoom:1,names:1,dmg:1,mm:1,fps:0},(()=>{try{return JSON.parse(localStorage.getItem('pm_set')||'{}')}catch(e){return{}}})());
 function saveSet(){try{localStorage.setItem('pm_set',JSON.stringify(S))}catch(e){}}
@@ -153,17 +153,19 @@ function drawMini(){if(!S.mm||!MMC)return;const c=$('uMc'),x=c.getContext('2d'),
  x.drawImage(MMC,ox,oy,R*2,R*2,0,0,w,w);mmMarks(x,w,ox,oy,sc,false);x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=1.5;x.beginPath();x.arc(w/2,w/2,Math.max(3,w/36),0,7);x.fill();x.stroke();
  const d=[[0,-1],[1,0],[0,1],[-1,0]][P.dir],r=Math.max(3,w/36);x.beginPath();x.moveTo(w/2+d[0]*r*2.2,w/2+d[1]*r*2.2);x.lineTo(w/2+d[0]*r*.6-d[1]*r*.9,w/2+d[1]*r*.6+d[0]*r*.9);x.lineTo(w/2+d[0]*r*.6+d[1]*r*.9,w/2+d[1]*r*.6-d[0]*r*.9);x.fillStyle='#fff';x.fill()}
 function rMap(){return '<canvas id="uBig" style="width:min(100%,58dvh);image-rendering:auto;border-radius:8px;border:1px solid #fff3;display:block;margin:0 auto"></canvas><div style="margin-top:6px;opacity:.75;font-size:11px">🟡 Pueblos seguros · ⚪ Mazmorras y ruinas · el punto blanco eres tú</div>'}
-function drawBigMap(){const c=$('uBig');if(!c||!MMC)return;const s=Math.min(512,Math.round(($('uWb').clientWidth-16)*Math.min(2,window.devicePixelRatio||1)));c.width=c.height=s;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.drawImage(MMC,0,0,WS,WS,0,0,s,s);mmMarks(x,s,0,0,s/WS,true);x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.arc(P.x/WS*s,P.y/WS*s,5,0,7);x.fill();x.stroke()}
+function zRings(x,s){x.save();x.lineWidth=1.5;x.font='bold 11px monospace';x.textAlign='center';for(const L of [10,30,60,100,200,300,400,500]){const r=DMAXZ*Math.pow((L-1)/(LVMAX-1),1/2.2)/WS*s;x.strokeStyle='#ff5050aa';x.setLineDash([5,5]);x.beginPath();x.arc(WCX/WS*s,WCY/WS*s,r,0,7);x.stroke();x.setLineDash([]);const tx=WCX/WS*s,ty=WCY/WS*s-r;if(ty>8){x.fillStyle='#000a';x.fillRect(tx-17,ty-8,34,13);x.fillStyle='#ffb0b0';x.fillText('Nv'+L,tx,ty+2)}}x.restore()}
+function drawBigMap(){const c=$('uBig');if(!c||!MMC)return;const s=Math.min(512,Math.round(($('uWb').clientWidth-16)*Math.min(2,window.devicePixelRatio||1)));c.width=c.height=s;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.drawImage(MMC,0,0,WS,WS,0,0,s,s);mmMarks(x,s,0,0,s/WS,true);zRings(x,s);x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.arc(P.x/WS*s,P.y/WS*s,5,0,7);x.fill();x.stroke()}
 // ---------- guia y ajustes ----------
 function rHelp(){const pc=isPC();return `<h5>Cómo moverte</h5><div>${pc?'WASD o flechas para caminar, Shift para correr. También puedes hacer clic en el suelo.':'Usa el joystick o toca el suelo para caminar.'} ${pc?'Clic':'Toca'} a un monstruo para atacarlo y a un NPC para hablar${pc?' (o pulsa E)':''}.</div>
 <h5>Vocaciones</h5><div>Guerrero: cuerpo a cuerpo y mucha vida. Arquero: ataca desde 5 casillas. Mago: mucho maná y hechizos fuertes. Sanador: cura potente y ataque a distancia.</div>
 <h5>Hechizos</h5><div>1 Curar (25 maná) · 2 Rayo (30) · 3 Explosión (nivel 5, 45) · 4 hechizo de tu vocación (nivel 4 a 10). ${pc?'Atajos: teclas 1 a 4. H poción, F comer.':'Botones abajo a la derecha.'}</div>
+<h5>Zonas y peligro</h5><div>El mundo es abierto, pero cuanto más lejos de Puerto Alba, más fuertes son los monstruos. El nivel máximo es 500. Cada monstruo muestra su nivel (Nv). En el mapa, los círculos rojos marcan el nivel aproximado de cada zona. Avanza por etapas: sube de nivel cerca de las ciudades y explora más lejos poco a poco.</div>
 <h5>Subir de nivel</h5><div>Derrota monstruos: cada uno da experiencia. Tus habilidades (combate, defensa, magia) suben solas con el uso.</div>
 <h5>Equipo y peso</h5><div>Compra o encuentra armas, armaduras, cascos, escudos, botas y anillos. Todo pesa: si llevas demasiado no podrás recoger más. Vende lo que te sobre a los comerciantes.</div>
 <h5>Hambre</h5><div>Tu saciedad baja con el tiempo. Come pan o carne antes de que llegue a cero.</div>
 <h5>Misiones</h5><div>Habla con los habitantes del pueblo. Al terminar una misión, vuelve con quien te la dio para cobrar la recompensa.</div>
 <h5>Pueblos seguros</h5><div>Dentro de un pueblo (punto amarillo en el mapa) los monstruos no entran. Fuera, ve preparado.</div>`}
-const NOTAS=[['0.5','18 dic','Tutorial corto para jugadores nuevos (se puede saltar) y tienda con diseño nuevo, más cómoda en celular.'],['0.4','18 dic','Nueva interfaz para PC y celular: minimapa, mochila, personaje, misiones, mapa, guía y ajustes. Música y sonidos.'],['0.3','18 dic','Lobo y Orco con caminata real en todas las direcciones. Sin saltitos al caminar hacia arriba.']];
+const NOTAS=[['0.6','18 dic','Zonas por dificultad: cuanto más lejos de Puerto Alba, monstruos más fuertes (nivel máximo 500). Los monstruos muestran su nivel y el mapa marca los círculos de nivel.'],['0.5','18 dic','Tutorial corto para jugadores nuevos (se puede saltar) y tienda con diseño nuevo, más cómoda en celular.'],['0.4','18 dic','Nueva interfaz para PC y celular: minimapa, mochila, personaje, misiones, mapa, guía y ajustes. Música y sonidos.'],['0.3','18 dic','Lobo y Orco con caminata real en todas las direcciones. Sin saltitos al caminar hacia arriba.']];
 function mkSw(key,opts){return `<div class="sw">${opts.map(o=>`<button class="${S[key]===o[0]?'on':''}" onclick="setS('${key}',${o[0]})">${o[1]}</button>`).join('')}</div>`}
 function rSet(){return `<h5>Sonido</h5><div class="set"><span>Música</span>${mkSw('music',[[1,'Sí'],[0,'No']])}</div><div class="set"><span>Volumen</span><input type="range" min="0" max="100" value="${Math.round(S.mvol*100)}" oninput="setVol('mvol',this.value)"></div>
 <div class="set"><span>Efectos</span>${mkSw('sfx',[[1,'Sí'],[0,'No']])}</div><div class="set"><span>Volumen</span><input type="range" min="0" max="100" value="${Math.round(S.svol*100)}" oninput="setVol('svol',this.value)"></div>
@@ -219,15 +221,16 @@ function hud(){if(!MMC&&GR){try{mmBuild()}catch(e){}}
  const np=INV['Poción de vida']||0,nf=(INV['Pan']||0)+(INV['Carne']||0);$('ai4').textContent='🧪';$('ai5').textContent='🍖';$('a4').classList.toggle('no',!np);$('a5').classList.toggle('no',!nf);
  for(const [i,n] of [[4,np],[5,nf]]){const sm=$('a'+i).querySelector('small');sm.textContent=(isPC()?ACT[i][3]+' ':'')+(n||'')}
  for(let i=0;i<4;i++){const sm=$('a'+i).querySelector('small');sm.textContent=isPC()?ACT[i][3]:''}
- const T=TARGET&&!TARGET.dead?TARGET:null,tg=$('uTgt');if(T){const M=MT[T.t];tg.style.display='block';tg.innerHTML=`<b>${T.boss?'👑 Jefe · ':''}${M.n}</b><div class="bar e"><i style="width:${Math.max(0,T.hp/T.mhp*100)}%"></i></div>`}else tg.style.display='none';
+ const T=TARGET&&!TARGET.dead?TARGET:null,tg=$('uTgt');if(T){const M=MT[T.t];tg.style.display='block';tg.innerHTML=`<b>${T.boss?'👑 Jefe · ':''}${M.n} <span style="opacity:.7;font-weight:normal">Nv ${T.lv||1}</span></b><div class="bar e"><i style="width:${Math.max(0,T.hp/T.mhp*100)}%"></i></div>`}else tg.style.display='none';
  if(isPC()){const l=MON.filter(m=>!m.dead).map(m=>[Math.hypot(m.x-P.x,m.y-P.y),m]).filter(a=>a[0]<14).sort((a,b)=>a[0]-b[0]).slice(0,6);const sig=l.map(a=>MON.indexOf(a[1])+':'+Math.round(a[1].hp)+(a[1]===TARGET?'t':'')).join();if(sig!==lastSig){lastSig=sig;
-  $('uBL').innerHTML='<h4>COMBATE</h4>'+(l.length?l.map(a=>{const m=a[1];return `<div class="r${m===TARGET?' on':''}" data-i="${MON.indexOf(m)}"><span style="min-width:62px">${m.boss?'👑':''}${MT[m.t].n}</span><div class="bar e"><i style="width:${Math.max(0,m.hp/m.mhp*100)}%"></i></div></div>`}).join(''):'<div style="opacity:.5;font:11px monospace">Nadie cerca</div>')}}
+  $('uBL').innerHTML='<h4>COMBATE</h4>'+(l.length?l.map(a=>{const m=a[1];return `<div class="r${m===TARGET?' on':''}" data-i="${MON.indexOf(m)}"><span style="min-width:62px">${m.boss?'👑':''}${MT[m.t].n} <i style="opacity:.6;font-style:normal">${m.lv||1}</i></span><div class="bar e"><i style="width:${Math.max(0,m.hp/m.mhp*100)}%"></i></div></div>`}).join(''):'<div style="opacity:.5;font:11px monospace">Nadie cerca</div>')}}
+ {const nw=performance.now(),zl=zoneLv(P.x,P.y);if(!inTown(P.x,P.y,0)&&zl>LV*1.6+8&&nw-lastWarn>25000){lastWarn=nw;say('⚠ Zona peligrosa: monstruos de nivel ~'+zl)}}
  logRender();const now=performance.now();
  if($('uWin').classList.contains('open')&&now-lastWin>700&&(WT==='bag'||WT==='pj'||WT==='qs')){lastWin=now;const k=JSON.stringify([GOLD,INV,EQ,HP|0,MP|0,XP|0,LV,FED|0,QS,WSEL,SK.mel.l,SK.def.l,SK.mag.l,SK.dist.l]);if(k!==lastSig2){lastSig2=k;winRender()}}
  drawMini();const fp=$('uFps');fp.style.display=S.fps?'block':'none';if(S.fps)fp.textContent=fpsV+' FPS';
  // saciedad / nombre de zona se mantienen en el registro
  for(const t of META.towns){}}
-let lastSig2='';
+let lastSig2='',lastWarn=0;
 $('uBL').addEventListener('click',e=>{const r=e.target.closest('.r');if(!r)return;const m=MON[+r.dataset.i];if(m&&!m.dead){TARGET=m;PATH=null}});
 (function fp(){fpsN++;const n=performance.now();if(n-fpsT>1000){fpsV=fpsN;fpsN=0;fpsT=n}requestAnimationFrame(fp)})();
 function invUp(){if($('uWin').classList.contains('open'))winRender()}
