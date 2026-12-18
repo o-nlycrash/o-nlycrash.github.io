@@ -28,12 +28,12 @@ canvas#c{display:block;width:100vw;height:100vh;filter:saturate(1.16) contrast(1
 <div id="dvig"></div><div id="dfade"></div><div id="ui"></div><canvas id="mm" width="336" height="336"></canvas><div id="banner"></div>
 <div id="dbg"></div><div id="hint">WASD/flechas: mover · Espacio: atacar · Rueda: zoom · M: mapa grande · Shift: correr · Enter: chat</div>
 <div id="stick"><i></i></div><button id="atk">Atacar</button><div id="load">Cargando mundo…</div>
-<script src="three.min.js"></script><script src="vocation.js?v=1"></script><script src="js/hero.js?v=20261219u"></script>
-<script src="js/props.js?v=20261219u"></script><script src="js/interiors.js?v=20261219u"></script><script src="js/world2.js?v=20261219u"></script><script src="js/buildings.js?v=20261219u"></script><script src="js/ground.js?v=20261219u"></script><script src="js/rpgdata.js?v=20261219u"></script><script src="js/monsters.js?v=20261219u"></script><script src="js/dungeon.js?v=20261219u"></script><script src="js/audio.js?v=20261219u"></script><script src="js/rpg.js?v=20261219u"></script><script src="js/rpg2.js?v=20261219u"></script><script src="js/chat.js?v=20261219u"></script><script src="js/net.js?v=20261219u"></script>
+<script src="three.min.js"></script><script src="vocation.js?v=1"></script><script src="js/hero.js?v=20261219v"></script>
+<script src="js/props.js?v=20261219v"></script><script src="js/interiors.js?v=20261219v"></script><script src="js/world2.js?v=20261219v"></script><script src="js/buildings.js?v=20261219v"></script><script src="js/ground.js?v=20261219v"></script><script src="js/rpgdata.js?v=20261219v"></script><script src="js/monsters.js?v=20261219v"></script><script src="js/dungeon.js?v=20261219v"></script><script src="js/audio.js?v=20261219v"></script><script src="js/rpg.js?v=20261219v"></script><script src="js/rpg2.js?v=20261219v"></script><script src="js/chat.js?v=20261219v"></script><script src="js/net.js?v=20261219v"></script>
 <script>
 (async function(){
 if(window.NET)await NET.ready;
-const T=THREE,$=id=>document.getElementById(id),Q=(window.NET&&NET.q)||new URLSearchParams(location.search),VER='20261219u';
+const T=THREE,$=id=>document.getElementById(id),Q=(window.NET&&NET.q)||new URLSearchParams(location.search),VER='20261219v';
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let k=0;k<d.data.length;k+=4){const v=Math.random()*255;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}g.putImageData(d,0,0);$('grain').style.backgroundImage='url('+c.toDataURL()+')'}
@@ -308,7 +308,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clk.getDelta
  weather(dt,TT,PL.x,PL.z);updRoofs(dt);
  MIX.forEach(m=>m.update(dt));MUNDO.Mon.update(dt);RPG.update(dt);DUN.update(dt);updFx(dt);
  // camara
- tgt.x+=(PL.x-tgt.x)*Math.min(1,dt*5);tgt.z+=(PL.z-tgt.z)*Math.min(1,dt*5);const tilt=(Q.get('tilt')?+Q.get('tilt'):TILTS[gv('tilt',1)])*Math.PI/180;{const iso=Q.get('iso')?+Q.get('iso'):0;if(iso){const k=2.3,yw=Math.PI/4,r=Dsp*k*Math.sin(tilt);cam.position.set(tgt.x+r*Math.sin(yw),Dsp*k*Math.cos(tilt),tgt.z+r*Math.cos(yw));if(cam.fov!==17){cam.fov=17;cam.updateProjectionMatrix()}}else{cam.position.set(tgt.x,Dsp*Math.cos(tilt),tgt.z+Dsp*Math.sin(tilt))}}cam.lookAt(tgt.x,0,tgt.z);
+ tgt.x+=(PL.x-tgt.x)*Math.min(1,dt*5);tgt.z+=(PL.z-tgt.z)*Math.min(1,dt*5);const tilt=(Q.get('tilt')?+Q.get('tilt'):TILTS[gv('tilt',1)])*Math.PI/180;{const iso=Q.get('iso')?+Q.get('iso'):0;if(iso){const k=2.3,yw=iso==2?0:Math.PI/4,r=Dsp*k*Math.sin(tilt);cam.position.set(tgt.x+r*Math.sin(yw),Dsp*k*Math.cos(tilt),tgt.z+r*Math.cos(yw));if(cam.fov!==17){cam.fov=17;cam.updateProjectionMatrix()}}else{cam.position.set(tgt.x,Dsp*Math.cos(tilt),tgt.z+Dsp*Math.sin(tilt))}}cam.lookAt(tgt.x,0,tgt.z);
  {const H=Math.max(24,Dsp*.55+4),sc=sun.shadow.camera;if(Math.abs(sc.right-H)>.3){sc.left=-H;sc.right=H;sc.top=H*.83;sc.bottom=-H*.83;sc.updateProjectionMatrix()}const ts=2*H/2048,_d=SD.d,_r=SD.r,_u=SD.u;SD.t.set(PL.x,0,PL.z);const aa=SD.t.dot(_r),bb=SD.t.dot(_u);SD.t.addScaledVector(_r,Math.round(aa/ts)*ts-aa).addScaledVector(_u,Math.round(bb/ts)*ts-bb);
   sun.position.set(SD.t.x-8,16,SD.t.z-5);sun.target.position.copy(SD.t);sun.target.updateMatrixWorld()}
  for(const c of CHR){const p=proj(c.x,2.6,c.z);c.el.style.display=p[2]?'':'none';c.el.style.left=p[0]+'px';c.el.style.top=p[1]+'px'}
