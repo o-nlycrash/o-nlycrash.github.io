@@ -23,9 +23,9 @@ const DEF=['jaja','jeje ok','👍','ajá','sí, claro'];
 function reply(b,txt,ch,delay){setTimeout(()=>{if(b.dead&&!b.isBot===false)return;let r=null;for(const [re,ls] of RP)if(re.test(txt)){r=ls[Math.floor(Math.random()*ls.length)];break}if(!r&&Math.random()<.4)r=DEF[Math.floor(Math.random()*DEF.length)];if(!r)return;if(ch==='Local'){if(BOTA.includes(b))bsay(b,r);clog('Local',b.n,r)}else clog(ch,b.n,r)},delay)}
 window.soSend=function(){const i=document.getElementById('soIn');if(!i)return;let t=i.value.trim();if(!t)return;i.value='';const ch=window.SOCH||'Local';
  if(t[0]==='@'){const m=t.match(/^@(\S+)\s+(.+)/);if(!m){clog('Privado','Sistema','Usa: @nombre mensaje');return}const b=BR.find(x=>x.n.toLowerCase()===m[1].toLowerCase());if(!b){clog('Privado','Sistema','No existe «'+esc(m[1])+'»');return}clog('Privado','Tú → '+b.n,m[2]);if(online(b))reply(b,m[2],'Privado',1500+Math.random()*2500);else clog('Privado','Sistema',b.n+' no está conectado.');return}
- if(ch==='Local'){clog('Local','Tú',t);for(const b of BOTA)if(Math.hypot(b.x-P.x,b.y-P.y)<12&&Math.random()<.5)reply(b,t,'Local',1200+Math.random()*3000)}
- else if(ch==='Gremio'){if(SO.gm===null){clog('Gremio','Sistema','No tienes gremio.');return}clog('Gremio','Tú',t);const ms=BR.filter(b=>gOf(b)===SO.gm&&online(b));for(const b of ms.slice(0,2))reply(b,t,'Gremio',1500+Math.random()*3000)}
- else{if(!SO.party.length){clog('Grupo','Sistema','No tienes grupo.');return}clog('Grupo','Tú',t);for(const id of SO.party.slice(0,2)){const b=byId(id);b&&reply(b,t,'Grupo',1200+Math.random()*2500)}}};
+ if(ch==='Local'){clog('Local',window.PNAME||'Tú',t);for(const b of BOTA)if(Math.hypot(b.x-P.x,b.y-P.y)<12&&Math.random()<.5)reply(b,t,'Local',1200+Math.random()*3000)}
+ else if(ch==='Gremio'){if(SO.gm===null){clog('Gremio','Sistema','No tienes gremio.');return}clog('Gremio',window.PNAME||'Tú',t);const ms=BR.filter(b=>gOf(b)===SO.gm&&online(b));for(const b of ms.slice(0,2))reply(b,t,'Gremio',1500+Math.random()*3000)}
+ else{if(!SO.party.length){clog('Grupo','Sistema','No tienes grupo.');return}clog('Grupo',window.PNAME||'Tú',t);for(const id of SO.party.slice(0,2)){const b=byId(id);b&&reply(b,t,'Grupo',1200+Math.random()*2500)}}};
 // ---- grupo ----
 const MAXP=6;
 function elig(){const L=[LV,...SO.party.map(i=>byId(i)).filter(b=>b&&BOTA.some(a=>a.id===b.id)).map(b=>b.lv)];return Math.max(...L)}
