@@ -5,13 +5,14 @@ canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
 #hud{position:fixed;left:8px;top:8px;color:#fff;background:#0009;padding:6px 10px;border-radius:8px;font-size:13px;pointer-events:none}
 #st{position:fixed;left:24px;bottom:24px;width:110px;height:110px;border-radius:50%;background:#fff2;border:2px solid #fff5;display:none}
 #kn{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#fffa}
-</style></head><body><canvas id="c"></canvas><div id="hud">Puerto Alba · prueba pixel art · WASD o flechas (o arrastra en el celular)</div><div id="st"><div id="kn"></div></div>
+</style></head><body><canvas id="c"></canvas><div id="hud">Puerto Alba · prueba pixel art · WASD o flechas · C cambia de raza (o arrastra en el celular)</div><div id="st"><div id="kn"></div></div>
 <script>
 const TS=32,W=56,H=40,$=id=>document.getElementById(id);
 const cv=$('c'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
 const names=['tree','barrel1','barrel2','crate1','crate2','rock1','rock2','rock3','chest1','chest2'];
-const IM={};let loaded=0;
-function ld(k,src){const i=new Image();i.onload=()=>{if(++loaded==names.length+1)start()};i.src=src;IM[k]=i}
+const IM={};let loaded=0;const RACES=[['race_humano',24],['race_elfo',21]];let race=0;
+function ld(k,src){const i=new Image();i.onload=()=>{if(++loaded==names.length+1+RACES.length)start()};i.src=src;IM[k]=i}
+RACES.forEach(r=>ld(r[0],'img/'+r[0]+'.png'));
 ld('tiles','img/tiles.png');names.forEach(n=>ld(n,'img/o_'+n+'.png'));
 // rng estable
 let seed=7;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
@@ -49,7 +50,7 @@ function start(){
  P.x=cx+.5;P.y=cy+2;requestAnimationFrame(loop);
 }
 const P={x:0,y:0,dir:2,t:0,moving:false};
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.toLowerCase()==='c')race=(race+1)%RACES.length});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 let jx=0,jy=0;
 const st=$('st'),kn=$('kn');let jid=null,jo=null;
 if('ontouchstart' in window||navigator.maxTouchPoints>0)st.style.display='block';
@@ -66,9 +67,9 @@ const SP={
  down:['....kkkk....','...khhhhk...','..khhhhhhk..','..ksssssk...','..kswksws...','..ksssssk...','...kkkkk....','..kbbbbbbk..','.kbbbrrbbbk.','.sbbbbbbbbs.','.kbbbbbbbbk.','..kddddddk..','..kdd..ddk..','..kll..llk..','..kll..llk..'],
  up:['....kkkk....','...khhhhk...','..khhhhhhk..','..khhhhhhk..','..khhhhhhk..','..khhhhhhk..','...kkkkk....','..kbbbbbbk..','.kbbbbbbbbk.','.sbbbbbbbbs.','.kbbbbbbbbk.','..kddddddk..','..kdd..ddk..','..kll..llk..','..kll..llk..'],
  side:['....kkkk....','...khhhhk...','..khhhhhhk..','..khhsssk...','..khhwksk...','..khhsssk...','...kkkkk....','...kbbbbk...','..kbbbbbbk..','..sbbbbbbk..','..kbbbbbbk..','...kddddk...','...kddddk...','...kllllk...','...kllllk...']};
-function drawSprite(sx,sy,dir,fr){const key=dir===0?'up':dir===2?'down':'side';const m=SP[key];const flip=dir===3;
- for(let j=0;j<m.length;j++){let row=m[j];for(let i=0;i<12;i++){const c=PAL[row[i]];if(!c)continue;g.fillStyle=c;
-  let yy=j;if(j>=12&&fr===1&&(i<6)!==(flip))yy-=.5;g.fillRect(Math.round(sx+((flip?11-i:i)-6)*2),Math.round(sy+(yy-15)*2),2,2)}}}
+function drawSprite(sx,sy,dir,fr){const [k,w]=RACES[race],im=IM[k],h=im.height;
+ const base=dir===2?0:dir===0?2:4,f=base+(fr?1:0),flip=dir===3;
+ g.save();g.translate(Math.round(sx),Math.round(sy));if(flip)g.scale(-1,1);g.drawImage(im,f*w,0,w,h,-Math.round(w/2),-h+2,w,h);g.restore()}
 let last=0,zoom=3;
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
  let ax=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jx,ay=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+jy;
@@ -90,8 +91,8 @@ function draw(){
   else g.drawImage(IM.tiles,t[1]*32,t[0]*32,32,32,px,py,32,32)}
  // objetos + jugador ordenados por y
  const L=OB.filter(o=>o.x*TS+40>camx&&o.x*TS-40<camx+w&&o.y*TS+10>camy&&o.y*TS-60<camy+h).map(o=>({y:o.y,f:()=>{const im=IM[o.n];g.drawImage(im,Math.round(o.x*TS-camx-im.width/2),Math.round(o.y*TS-camy-im.height))}}));
- L.push({y:P.y+.25,f:()=>{drawSprite(Math.round(P.x*TS-camx),Math.round(P.y*TS-camy+8),P.dir,P.moving?(Math.floor(P.t)%2):0);
-  g.fillStyle='#6f6';g.font='8px monospace';g.textAlign='center';g.fillText('Crash',Math.round(P.x*TS-camx),Math.round(P.y*TS-camy-36))}});
+ L.push({y:P.y+.25,f:()=>{drawSprite(Math.round(P.x*TS-camx),Math.round(P.y*TS-camy+10),P.dir,P.moving?(Math.floor(P.t)%2):0);
+  g.fillStyle='#6f6';g.font='8px monospace';g.textAlign='center';g.fillText('Crash',Math.round(P.x*TS-camx),Math.round(P.y*TS-camy-40))}});
  L.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
 }
 </script></body></html>
