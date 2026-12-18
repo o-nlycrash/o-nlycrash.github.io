@@ -12,7 +12,7 @@ function findEntrances(){ENT=[];META.towns.forEach((tw,i)=>{const cx=tw[1],cy=tw
  for(let d=15;d<=34&&!found;d+=1.5)for(let a=-.6;a<5.7&&!found;a+=.35){const x=Math.floor(cx+Math.cos(a)*d),y=Math.floor(cy+Math.sin(a)*d);let ok=true;
   for(let dy=-2;dy<=2&&ok;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx<3||yy<3||xx>=WS-3||yy>=WS-3||SOL[yy*WS+xx]||(HB&&HB[yy*WS+xx])||![0,1,2,3,9,14,15].includes(GR[yy*WS+xx])){ok=false;break}}
   if(ok)found=[x+.5,y+.5]}
- if(found){const lv=Math.max(6,Math.min(LVMAX,zoneLv(found[0],found[1])+3));ENT.push({i,x:found[0],y:found[1],lv,name:tw[0]})}})}
+ if(found){const lv=Math.max(6,Math.min(LVMAX,zoneLv(found[0],found[1])+3));const tier=lv<25?0:lv<80?1:2;ENT.push({i,x:found[0],y:found[1],lv,name:tw[0],pz:tier?(i+tier)%3:0,bp:tier?(i*2+tier)%3:0})}})}
 // ---------- construir / destruir ----------
 function mk(t,x,y,lv,boss,room){const T=MT[t],hp=Math.round((boss?T.hp*K.bh:T.hp)*mHp(lv));return {lv,boss,t,x,y,hp,mhp:hp,st:0,dir:3,wt:0,cd:0,fl:0,dead:0,ph:Math.random()*9,wx:0,wy:0,wd:0,kx:0,ky:0,fr:0,mv:0,dgr:room,dk:boss?undefined:sc(lv)}}
 function build(lv){
@@ -27,7 +27,7 @@ function build(lv){
  DG={on:1,lv,pool:tierPool(lv),g1:0,g2:0,boss:null,bossSpawned:0,done:0,chest:null,
   plates:[[40,11],[46,11],[40,19],[46,19]].map(p=>({x:p[0]+.5,y:p[1]+.5})),altar:{x:43.5,y:15.5},seq,k:0,show:-1,showT:0,phase:'idle',pT:0,lit:[0,0,0,0],ph1:0,ph2:0,tT:3,t0:performance.now(),exitP:null,msgT:0}}
 function spawnA(){const n=Math.round((6+Math.min(4,Math.floor(DG.lv/40)))*K.ra);for(let i=0;i<n;i++){let x,y,t=0;do{x=19+Math.random()*13;y=9+Math.random()*13;t++}while(t<20&&(SOL[ix(Math.floor(x),Math.floor(y))]));MON.push(mk(DG.pool.p[i%DG.pool.p.length],BX+x,BY+y,Math.max(1,DG.lv-1+Math.floor(Math.random()*3)),false,'A'))}}
-function enter(e){if(DG)return;DG={};build(e.lv);DG.ent=e;OWMON=MON.slice();MON.length=0;NO_S=NO;NO=0;TARGET=null;PATH=null;WANT=null;
+function enter(e){if(DG)return;DG={};build(e.lv);DG.ent=e;DG.pz=e.pz||0;DG.bp=e.bp||0;OWMON=MON.slice();MON.length=0;NO_S=NO;NO=0;TARGET=null;PATH=null;WANT=null;
  P.x=BX+7.5;P.y=BY+15.5;spawnA();say('Mazmorra de '+e.name+' (Nv '+e.lv+'): elimina a todos para abrir la reja');hint()}
 function exit(){if(!DG)return;const e=DG.ent;
  let n=0;for(let y=0;y<DH;y++)for(let x=0;x<DW;x++){const k=ix(x,y);GR[k]=SAVE.gr[n];SOL[k]=SAVE.sol[n];if(HB)HB[k]=SAVE.hb[n];n++}
@@ -50,12 +50,24 @@ function bossFight(dt){const b=DG.boss;if(!b)return;
  const pct=b.hp/b.mhp;
  if(pct<.66&&!DG.ph1){DG.ph1=1;summon(b,3)}
  if(pct<.33&&!DG.ph2){DG.ph2=1;summon(b,3)}
- if(Math.hypot(P.x-b.x,P.y-b.y)<18){DG.tT-=dt;if(DG.tT<=0){DG.tT=pct<.33?2.8:pct<.66?3.6:4.6;TG.push({x:P.x,y:P.y,t:0,r:1.7});if(pct<.33)TG.push({x:P.x+(Math.random()-.5)*5,y:P.y+(Math.random()-.5)*4,t:-.3,r:1.5})}}
+ if(Math.hypot(P.x-b.x,P.y-b.y)<18){DG.tT-=dt;if(DG.tT<=0){DG.tT=pct<.33?2.8:pct<.66?3.6:4.6;if(DG.bp===1){const an=Math.atan2(P.y-b.y,P.x-b.x),n=pct<.33?9:7;for(let k=1;k<=n;k++)TG.push({x:b.x+Math.cos(an)*k*1.9,y:b.y+Math.sin(an)*k*1.9,t:-k*.09,r:1.25})}
+  else if(DG.bp===2){TG.push({x:P.x,y:P.y,t:0,r:1.4});const n=pct<.33?7:5;for(let k=1;k<=n;k++)TG.push({x:P.x+(Math.random()-.5)*10,y:P.y+(Math.random()-.5)*8,t:-.1*k,r:1.3})}
+  else{TG.push({x:P.x,y:P.y,t:0,r:1.7});if(pct<.33)TG.push({x:P.x+(Math.random()-.5)*5,y:P.y+(Math.random()-.5)*4,t:-.3,r:1.5})}}}
  for(let i=TG.length-1;i>=0;i--){const q=TG[i];q.t+=dt;if(q.t>=1.1){TG.splice(i,1);shake=Math.max(shake,5);for(let k=0;k<14;k++)PRJ.length<80&&0;
    if(Math.hypot(P.x-q.x,P.y-.2-q.y)<q.r&&HP>0){const T=MT[b.t],raw=T.dmg*mDm(DG.lv)*sc(DG.lv)*K.tk,dd=Math.max(1,Math.round(takeDmg(raw*(.8+Math.random()*.4))));HP-=dd;hurtT=.25;flash=.15;fxText(P.x,P.y-1.2,'-'+dd,'#f55');if(HP<=0){onDeath();return}}
    try{if(AC&&AC.state==='running')sfx('fire')}catch(e){}}}}
 function summon(b,n){say('¡El jefe invoca refuerzos!');for(let i=0;i<n;i++){const a=i/n*6.283;const x=b.x+Math.cos(a)*2.5,y=b.y+Math.sin(a)*2.5;if(!SOL[Math.floor(y)*WS+Math.floor(x)])MON.push(mk(DG.pool.p[i%DG.pool.p.length],x,y,Math.max(1,DG.lv-2),false,'B'))}}
-function puzzle(dt){const D=DG;if(P.x<BX+36||D.g2)return;
+function trapRoom(dt){const D=DG;if(P.x<BX+36||D.g2)return;const T=D.trap||(D.trap={t:0,hit:[0,0,0],said:0});if(!T.said){T.said=1;say('Cruza el pasillo de pinchos: avanza cuando las franjas se apaguen')}
+ T.t+=dt;for(let i=0;i<3;i++){const ph=(T.t+i*1.0)%3,on=ph>=2.4&&ph<2.9;if(on&&!T.hit[i]&&Math.abs(P.x-(BX+40.5+i*3))<.75&&HP>0){T.hit[i]=1;const dd=Math.max(1,Math.round(MAXHP*.06));HP-=dd;fxText(P.x,P.y-1.2,'-'+dd,'#f55');hurtT=.25;flash=.15;tone(120,.3,'sawtooth',.14);shake=Math.max(shake,4);if(HP<=0){onDeath();return}}if(!on&&ph<2.3)T.hit[i]=0}
+ if(P.x>BX+48.3){D.g2=1;say('¡Pasaste las trampas! La reja se abre');openGate(50,14,50,16)}}
+function waveRoom(dt){const D=DG;if(D.g2)return;const W=D.wv||(D.wv={n:0,st:0,cd:0});
+ if(!W.st){if(P.x<BX+39.5)return;W.st=1;fill(36,14,36,16,WALL,1);say('¡La entrada se cierra! Derrota las 3 oleadas');tone(147,.6,'sawtooth',.14);W.cd=.8}
+ if(MON.some(m=>m.dgr==='W'&&!m.dead&&m.hp>0))return;
+ if(W.cd>0){W.cd-=dt;if(W.cd>0)return}
+ if(W.n>=3){D.g2=1;fill(36,14,36,16,FLOOR);say('¡Oleadas vencidas! La reja se abre');openGate(50,14,50,16);return}
+ W.n++;const cnt=4+Math.min(3,Math.floor(D.lv/60))+(W.n>2?1:0);if(W.n>1)say('Oleada '+W.n+'/3');
+ for(let i=0;i<cnt;i++){let x,y,t=0;do{x=39+Math.random()*10;y=9+Math.random()*12;t++}while(t<20&&SOL[Math.floor(BY+y)*WS+Math.floor(BX+x)]);MON.push(mk(D.pool.p[(i+W.n)%D.pool.p.length],BX+x,BY+y,Math.max(1,D.lv-2),false,'W'))}W.cd=2}
+function puzzle(dt){const D=DG;if(D.pz===1)return trapRoom(dt);if(D.pz===2)return waveRoom(dt);if(P.x<BX+36||D.g2)return;
  if(D.phase==='idle'){D.phase='show';D.show=-1;D.showT=1.2;say('Memoriza el orden de las runas y písalas igual')}
  if(D.phase==='show'){D.showT-=dt;if(D.showT<=0){D.show++;if(D.show>=4){D.phase='input';D.show=-1;D.k=0;D.lit=[0,0,0,0]}else{D.showT=.75;tone(TONE[D.seq[D.show]],.5)}}}
  if(D.phase==='fail'){D.pT-=dt;if(D.pT<=0){D.phase='show';D.show=-1;D.showT=.8;D.lit=[0,0,0,0];D.k=0}}
@@ -70,7 +82,7 @@ function tick(dt){if(!DG){setBtn();return}
  const D=DG;
  if(!D.g1&&D.pool&&!MON.some(m=>m.dgr==='A'&&!m.dead&&m.hp>0)){D.g1=1;openGate(33,14,33,16);say('La reja se abre')}
  puzzle(dt);
- if(D.g2&&!D.bossSpawned&&P.x>BX+57){D.bossSpawned=1;const b=mk(D.pool.b,BX+66.5,BY+14,D.lv+K.bl,true,'B');b.mhp=b.hp=Math.round(b.hp*1);b.dk=sc(D.lv)*K.bk;D.boss=b;MON.push(b);say('¡El guardián de la mazmorra despierta! Esquiva los círculos rojos');shake=6;tone(98,.9,'sawtooth',.18)}
+ if(D.g2&&!D.bossSpawned&&P.x>BX+57){D.bossSpawned=1;const b=mk(D.pool.b,BX+66.5,BY+14,D.lv+K.bl,true,'B');b.mhp=b.hp=Math.round(b.hp*1);b.dk=sc(D.lv)*K.bk;D.boss=b;MON.push(b);say(['¡El guardián despierta! Esquiva los círculos rojos','¡El guardián despierta! Esquiva la línea de golpes rojos','¡El guardián despierta! Llueven golpes rojos: no te quedes quieto'][D.bp]);shake=6;tone(98,.9,'sawtooth',.18)}
  bossFight(dt);
  if(D.chest&&!D.chest.open&&Math.hypot(P.x-D.chest.x,P.y-D.chest.y)<1.5){D.chest.open=1;const g=Math.round(300*Math.pow(D.lv,1.1)),p=3+Math.floor(Math.random()*3);GOLD+=g;const pn=POTS[POTS.reduce((a,n,i)=>(ITEMS[NM[n]]&&(ITEMS[NM[n]].req||0)<=D.lv?i:a),0)];INV[pn]=(INV[pn]||0)+p;fxText(P.x,P.y-1.5,'+'+g+' oro','#ffd23c');say('Cofre: '+g+' oro y '+p+' '+pn);tone(784,.3);tone(1047,.4)}
  setBtn()}
@@ -96,7 +108,7 @@ drawFX=function(camx,camy,dt){
   portal((BX+3.5)*TS-camx,(BY+15.5)*TS-camy,t,'#8fd0ff');
   if(D.exitP)portal(D.exitP.x*TS-camx,D.exitP.y*TS-camy,t,'#ffd23c');
   // runas
-  if(P.x>BX+34&&!D.g2||D.g2&&P.x<BX+52){D.plates.forEach((p,i)=>{const x=(BX+p.x)*TS-camx,y=(BY+p.y)*TS-camy;const lit=D.show===-1?D.lit[i]:(D.seq[D.show]===i);
+  if(!D.pz&&(P.x>BX+34&&!D.g2||D.g2&&P.x<BX+52)){D.plates.forEach((p,i)=>{const x=(BX+p.x)*TS-camx,y=(BY+p.y)*TS-camy;const lit=D.show===-1?D.lit[i]:(D.seq[D.show]===i);
     g.save();g.globalAlpha=lit?1:.55;g.fillStyle=lit?FLASH[i]:'#2a2236';g.strokeStyle=FLASH[i];g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(x-11,y-9,22,18,4):g.rect(x-11,y-9,22,18);g.fill();g.stroke();
     if(lit){g.globalCompositeOperation='lighter';g.globalAlpha=.5;g.fillStyle=FLASH[i];g.beginPath();g.arc(x,y,20,0,7);g.fill()}g.restore();g.globalAlpha=1;g.fillStyle=lit?'#fff':FLASH[i];g.font='bold 12px sans-serif';g.textAlign='center';g.fillText(SYM[i],x,y+4)});
    const ax=(BX+D.altar.x)*TS-camx,ay=(BY+D.altar.y)*TS-camy;g.fillStyle='#463a5c';g.beginPath();g.arc(ax,ay,12,0,7);g.fill();g.strokeStyle='#c9a2ff';g.lineWidth=2;g.stroke();g.fillStyle='#fff';g.font='bold 9px sans-serif';g.textAlign='center';g.fillText('↻',ax,ay+3)}
@@ -112,5 +124,9 @@ function portal(x,y,t,c){g.save();g.translate(x,y);g.globalCompositeOperation='l
 // iniciar
 document.addEventListener('DOMContentLoaded',mkBtn);if(document.body)mkBtn();
 const iv=setInterval(()=>{if(typeof META!=='undefined'&&META&&GR&&HB&&typeof zoneLv==='function'&&NO>0){clearInterval(iv);try{findEntrances()}catch(e){window.__err=(window.__err||'')+'ent:'+e}}},400);
+const _fx2=drawFX;drawFX=function(camx,camy,dt){_fx2(camx,camy,dt);try{const D=DG;if(!D||D.pz!==1||D.g2&&P.x>BX+52)return;const T=D.trap;if(!T)return;
+ for(let i=0;i<3;i++){const ph=(T.t+i*1.0)%3,on=ph>=2.4&&ph<2.9,wr=ph>=1.4&&ph<2.4,x=(BX+40+i*3)*TS-camx,y0=(BY+8)*TS-camy,h=15*TS;
+  g.save();g.globalAlpha=on?.95:wr?.25+.35*((ph-1.4)):.2;g.fillStyle=on?'#ff3a2a':wr?'#ff7a3a':'#5a4a6a';g.fillRect(x,y0,TS,h);
+  if(on){g.fillStyle='#fff';for(let k=0;k<30;k++){const yy=y0+k*TS*.5;g.beginPath();g.moveTo(x+2,yy+TS*.5);g.lineTo(x+TS/2,yy);g.lineTo(x+TS-2,yy+TS*.5);g.fill()}}g.restore()}}catch(e){window.__err=(window.__err||'')+'trp:'+e}};
 window.DGX={K,enter,exit,get TG(){return TG},get DG(){return DG},get ENT(){return ENT}};
 })();
