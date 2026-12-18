@@ -22,7 +22,7 @@ const _og=openShop;openShop=function(n){_og(n);if(n===NPCS[0]){G.talk0=1;if(gs<=
 const el=()=>document.getElementById('uTut');
 // reemplaza el tutorial viejo
 tutNext=function(){};tutR=function(){};tutEv=function(){};
-function render(){const e=el();if(!e)return;if(gs>=STEPS.length||SHOP){e.style.display=gs>=STEPS.length&&t0>0&&Date.now()<t0?'block':'none';return}
+function render(){const e=el();if(!e)return;if(gs>=STEPS.length||SHOP||(window.DGX&&DGX.DG)){e.style.display=gs>=STEPS.length&&t0>0&&Date.now()<t0?'block':'none';return}
  const s=STEPS[gs],tt=typeof s.t==='function'?s.t():s.t;e.style.display='block';e.innerHTML='<small>🎯 Primeros pasos '+(gs+1)+'/'+STEPS.length+'</small><b>'+tt+'</b><span>'+s.x()+'</span><button id="gdX">Saltar guía</button>';document.getElementById('gdX').onclick=()=>{gs=99;sv();e.style.display='none'}}
 let rT=0;
 function tick(dt){if(!VOC||HP<=0)return;if(sx0===null){sx0=P.x;sy0=P.y}
@@ -40,7 +40,7 @@ function arrow(camx,camy){const ZZ=g.getTransform().a||1,W=cv.width/ZZ,H=cv.heig
  g.textAlign='center';g.font='bold 18px sans-serif';const tm=performance.now()/300;
  for(const q of QD){const n=NPCS[q.npc];if(!n||!n.x)continue;const s=QS[q.id]||{st:0},rd=s.st===1&&(q.kind==='item'?(INV[q.item]||0)>=q.n:(s.p||0)>=q.n);if(s.st===2)continue;if(s.st===1&&!rd)continue;
   const x=n.x*TS-camx,y=n.y*TS-camy-92+Math.sin(tm+q.npc)*3;if(x<-20||y<-20||x>W+20||y>H+20)continue;g.fillStyle='#000';g.fillText(rd?'❓':'❗',x+1,y+1);g.fillStyle=rd?'#7ff':'#ffd23c';g.fillText(rd?'❓':'❗',x,y)}
- if(gs>=STEPS.length||SHOP)return;const st=STEPS[gs];if(!st.tg)return;const T=st.tg();if(!T)return;
+ if(gs>=STEPS.length||SHOP||(window.DGX&&DGX.DG))return;const st=STEPS[gs];if(!st.tg)return;const T=st.tg();if(!T)return;
  const wx=T.x*TS-camx,wy=(T.y-.4)*TS-camy,d=Math.hypot(T.x-P.x,T.y-P.y);
  if(wx>24&&wx<W-24&&wy>40&&wy<H*.6){if(d>2.2){const b=Math.sin(tm*1.6)*5;g.fillStyle='#000a';g.beginPath();g.moveTo(wx-9,wy-62+b+2);g.lineTo(wx+9,wy-62+b+2);g.lineTo(wx,wy-46+b+2);g.fill();g.fillStyle='#ffd23c';g.beginPath();g.moveTo(wx-9,wy-64+b);g.lineTo(wx+9,wy-64+b);g.lineTo(wx,wy-48+b);g.fill()}}
  else{const cx=P.x*TS-camx,cy=P.y*TS-camy-20,a=Math.atan2(T.y-P.y,T.x-P.x),r=Math.min(W,H)*.32;const px=Math.max(30,Math.min(W-30,cx+Math.cos(a)*r*1.6)),py=Math.max(60,Math.min(H*.36,cy+Math.sin(a)*r*1.2));
