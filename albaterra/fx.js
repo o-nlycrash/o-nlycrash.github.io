@@ -2,7 +2,7 @@
 (function(){
 const PT=[],SL=[];
 const _ft=fxText;
-fxText=function(x,y,txt,col){FX.push({x,y,t:0,txt:String(txt),col,r:Math.random()*2-1})};
+fxText=function(x,y,txt,col){const n=FX.length;_ft(x,y,txt,col);if(FX.length>n){const f=FX[FX.length-1];f.txt=String(f.txt);f.r=Math.random()*2-1}};
 function burst(m,n,cols,sp,up){const x=m.x,y=m.y-.6;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(.4+Math.random())*sp;PT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(up||0),t:0,l:.35+Math.random()*.35,c:cols[i%cols.length],s:1+Math.random()*1.6})}}
 const _dm=dmgMon;
 dmgMon=function(m,d,crit){
