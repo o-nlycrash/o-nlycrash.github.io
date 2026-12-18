@@ -169,7 +169,11 @@ function drawSprite(sx,sy,dir,fr){const [k,w]=RACES[race],im=IMG[k],h=im.height;
 const SOLID=new Set(['oak','big_leaf','jungle_tree','pine','pine_snow','palm','dead_tree','burnt_tree','bamboo','cactus','rock','rock_moss','rock_sand','rock_snow','boulder','crag','crag_snow','fountain','stall_red','stall_blue','stall_green','pillar','column','statue','lamp','barrel','crate','ice_spike','basalt_col','obsidian','mushroom_big','cave','brazier','lava_rock']);
 let NO=0,OX,OY,OT,BL=[];
 const P={x:+Q.get('x')||1033,y:+Q.get('y')||1294,dir:2,t:0,moving:false};
+function outlined(im){const w=im.width,h=im.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+ const t=document.createElement('canvas');t.width=w;t.height=h;const tx=t.getContext('2d');tx.drawImage(im,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle='#1b1420';tx.fillRect(0,0,w,h);
+ for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])x.drawImage(t,dx,dy);x.drawImage(im,0,0);return c}
 function boot(){
+ for(const r of RACES)if(IMG[r[0]]&&!IMG[r[0]]._o){IMG[r[0]]=outlined(IMG[r[0]]);IMG[r[0]]._o=1}
  bld();
  const gc=document.createElement('canvas');gc.width=gc.height=WS;const gx=gc.getContext('2d');gx.drawImage(IMG.ground,0,0);
  const id=gx.getImageData(0,0,WS,WS).data;GR=new Uint8Array(WS*WS);for(let i=0;i<WS*WS;i++){GR[i]=id[i*4];if(GR[i]===7||GR[i]===12)SOL[i]=1}
