@@ -1,5 +1,5 @@
 // ===== Interfaz del Mundo de Alba (PC y celular) =====
-const UI_VER='0.7';
+const UI_VER='0.8';
 const DISCORD_URL='https://discord.gg/8fVGkW7CR';
 const S=Object.assign({music:1,mvol:.5,sfx:1,svol:.7,zoom:1,names:1,dmg:1,mm:1,fps:0},(()=>{try{return JSON.parse(localStorage.getItem('pm_set')||'{}')}catch(e){return{}}})());
 function saveSet(){try{localStorage.setItem('pm_set',JSON.stringify(S))}catch(e){}}
@@ -20,10 +20,10 @@ const css=document.createElement('style');css.textContent=`
 .bar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#c33;transition:width .15s}
 .bar.m i{background:#36d}.bar.x{height:6px}.bar.x i{background:#c9a227}.bar.e i{background:#d33}
 .bar span{position:absolute;left:0;right:0;text-align:center;font:bold 10px/13px monospace;text-shadow:0 0 2px #000}
-#uMenu{left:8px;top:74px;display:flex;gap:4px;z-index:6;background:none;border:0;padding:0}
+#uMenu{left:8px;top:90px;display:flex;gap:4px;z-index:6;background:none;border:0;padding:0}
 #uMenu button,.uTabs button{width:34px;height:34px;border-radius:9px;background:#0b0e14e6;border:2px solid #fff3;font-size:17px;padding:0;line-height:1}
 #uMenu button.on,.uTabs button.on{border-color:#ffe060;background:#2a2f3d}
-#uTgt{left:8px;top:114px;width:190px;padding:4px 7px;display:none;z-index:5;pointer-events:none}
+#uTgt{left:8px;top:130px;width:190px;padding:4px 7px;display:none;z-index:5;pointer-events:none}
 #uTgt b{font:bold 11px monospace}
 #uBL{display:none;left:8px;top:78px;width:190px;padding:5px;z-index:5}
 #uBL h4{margin:0 0 4px;font:bold 10px monospace;opacity:.7;letter-spacing:.5px}
@@ -68,7 +68,7 @@ textarea{width:100%;height:54px;background:#0a0d13;color:#cde;border:1px solid #
 .sl.no{opacity:.45}
 #uLog{left:10px;bottom:150px;width:min(250px,60vw);z-index:4;background:none;border:0;pointer-events:none;font:11px/1.25 monospace;text-shadow:0 0 3px #000,0 0 3px #000}
 #uLog div{transition:opacity .6s}
-#uFps{right:8px;top:116px;background:#000a;border:0;padding:1px 5px;font:10px monospace;z-index:5;display:none;border-radius:4px}
+#uFps{right:8px;top:120px;background:#000a;border:0;padding:1px 5px;font:10px monospace;z-index:5;display:none;border-radius:4px}
 #st{background:#fff2;border-color:#fff5}
 #shop{z-index:10}
 body.pc #uUnit{width:230px}
@@ -87,7 +87,7 @@ body.pc #uLog{left:10px;bottom:10px;width:340px}
 body.pc #uFps{right:${SIDE+8}px;top:8px}
 body.pc #shop{left:calc(var(--cw)/2)}
 body.pc.noact #uLog{bottom:10px}
-@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){#uLog{bottom:144px;width:250px}#uWin{left:calc(50% + 56px)}#uUnit{width:176px}#uMenu{top:70px}#uTgt{top:106px;width:176px}#uMini{width:92px;height:92px}#uFps{top:104px}}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){#uLog{bottom:144px;width:250px}#uWin{left:calc(50% + 56px)}#uUnit{width:176px}#uMenu{top:86px}#uTgt{top:122px;width:176px}#uMini{width:92px;height:92px}#uFps{top:104px}}
 @media (max-width:380px){#uUnit{width:160px}#uTgt{width:160px}#uMini{width:92px;height:92px}}
 @media (pointer:coarse){.sl{width:52px;height:52px}#uAct{grid-template-columns:repeat(3,52px)}}
 `;document.head.appendChild(css);
@@ -152,21 +152,21 @@ function mmMarks(x,w,ox,oy,sc,full){for(const t of META.towns){const px=(t[1]-ox
 function drawMini(){if(!S.mm||!MMC)return;const c=$('uMc'),x=c.getContext('2d'),w=c.width;if(!w)return;const R=MMRS[MMR],sc=w/(R*2),ox=P.x-R,oy=P.y-R;x.imageSmoothingEnabled=false;x.fillStyle='#0a1830';x.fillRect(0,0,w,w);
  x.drawImage(MMC,ox,oy,R*2,R*2,0,0,w,w);mmMarks(x,w,ox,oy,sc,false);x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=1.5;x.beginPath();x.arc(w/2,w/2,Math.max(3,w/36),0,7);x.fill();x.stroke();
  const d=[[0,-1],[1,0],[0,1],[-1,0]][P.dir],r=Math.max(3,w/36);x.beginPath();x.moveTo(w/2+d[0]*r*2.2,w/2+d[1]*r*2.2);x.lineTo(w/2+d[0]*r*.6-d[1]*r*.9,w/2+d[1]*r*.6+d[0]*r*.9);x.lineTo(w/2+d[0]*r*.6+d[1]*r*.9,w/2+d[1]*r*.6-d[0]*r*.9);x.fillStyle='#fff';x.fill()}
-function rMap(){return '<canvas id="uBig" style="width:min(100%,58dvh);image-rendering:auto;border-radius:8px;border:1px solid #fff3;display:block;margin:0 auto"></canvas><div style="margin-top:6px;opacity:.75;font-size:11px">🟡 Pueblos seguros · ⚪ Mazmorras y ruinas · el punto blanco eres tú</div>'}
-function zRings(x,s){x.save();x.lineWidth=1.5;x.font='bold 11px monospace';x.textAlign='center';for(const L of [20,60,120,200,300,400,500]){const r=DMAXZ*Math.pow((L-1)/(LVMAX-1),1/2.2)/WS*s;x.strokeStyle='#ff5050aa';x.setLineDash([5,5]);x.beginPath();x.arc(WCX/WS*s,WCY/WS*s,r,0,7);x.stroke();x.setLineDash([]);const tx=WCX/WS*s,ty=WCY/WS*s-r;if(ty>8){x.fillStyle='#000a';x.fillRect(tx-17,ty-8,34,13);x.fillStyle='#ffb0b0';x.fillText('Nv'+L,tx,ty+2)}}x.restore()}
+function rMap(){return '<canvas id="uBig" style="width:min(100%,58dvh);height:auto;aspect-ratio:1/1;flex:none;image-rendering:auto;border-radius:8px;border:1px solid #fff3;display:block;margin:0 auto"></canvas><div style="margin-top:6px;opacity:.75;font-size:11px">🟡 Pueblos · ⚪ Mazmorras · ⛰ Paso de montaña · ⚓ Puerto con barco · el punto blanco eres tú</div>'}
+function zRings(x,s){x.save();x.textAlign='center';x.font='bold 11px sans-serif';for(const p of WORLD.pasos){const px=p[1]/WS*s,py=p[2]/WS*s;x.fillStyle='#000a';x.beginPath();x.arc(px,py,8,0,7);x.fill();x.fillStyle='#fff';x.fillText('⛰',px,py+4)}for(const t of Object.keys(WORLD.rutas)){const T=META.towns[townIdx(t)];if(!T)continue;const px=T[1]/WS*s,py=T[2]/WS*s+13;x.fillStyle='#000a';x.beginPath();x.arc(px,py,8,0,7);x.fill();x.fillStyle='#8cf';x.fillText('⚓',px,py+4)}x.restore()}
 function drawBigMap(){const c=$('uBig');if(!c||!MMC)return;const s=Math.min(512,Math.round(($('uWb').clientWidth-16)*Math.min(2,window.devicePixelRatio||1)));c.width=c.height=s;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.drawImage(MMC,0,0,WS,WS,0,0,s,s);mmMarks(x,s,0,0,s/WS,true);zRings(x,s);x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.arc(P.x/WS*s,P.y/WS*s,5,0,7);x.fill();x.stroke()}
 // ---------- guia y ajustes ----------
 function rHelp(){const pc=isPC();return `<h5>Cómo moverte</h5><div>${pc?'WASD o flechas para caminar, Shift para correr. También puedes hacer clic en el suelo.':'Usa el joystick o toca el suelo para caminar.'} ${pc?'Clic':'Toca'} a un monstruo para atacarlo y a un NPC para hablar${pc?' (o pulsa E)':''}.</div>
 <h5>Vocaciones</h5><div>Guerrero: cuerpo a cuerpo y mucha vida. Arquero: ataca desde 5 casillas. Mago: mucho maná y hechizos fuertes. Sanador: cura potente y ataque a distancia.</div>
 <h5>Hechizos</h5><div>1 Curar (25 maná) · 2 Rayo (30) · 3 Explosión (nivel 5, 45) · 4 hechizo de tu vocación (nivel 4 a 10). ${pc?'Atajos: teclas 1 a 4. H poción, F comer.':'Botones abajo a la derecha.'}</div>
 <h5>Equipo y tiendas</h5><div>Cada ciudad segura tiene un herrero y un boticario con equipo y pociones acordes a su zona. El equipo nuevo pide un nivel mínimo (Nv). Hay 13 rangos de materiales, de Bronce a Celestial. Las pociones fuertes curan más: se usa la que mejor encaja con tu vida que falta (tecla H).</div>
-<h5>Zonas y peligro</h5><div>El mundo es abierto, pero cuanto más lejos de Puerto Alba, más fuertes son los monstruos. El nivel máximo es 500. Cada monstruo muestra su nivel (Nv). Grandes cordilleras cierran el mundo en anillos: solo se cruzan por los pasos de montaña, y cada anillo marca el salto de dificultad (aprox. niveles 20, 60, 120, 200 y 300). En el mapa, los círculos rojos marcan el nivel aproximado de cada zona. Avanza por etapas: sube de nivel cerca de las ciudades y explora más lejos poco a poco.</div>
+<h5>Regiones y viajes</h5><div>El mundo se divide en seis regiones. Las separan montañas y ríos anchos: solo se cruzan por pasos concretos (⛰ en el mapa). Algunas regiones no tienen paso por tierra: allí hay que tomar un barco (⚓). Cada capitán ofrece solo algunos destinos, así que a veces toca ir a una ciudad para poder viajar a otra. El pasaje cuesta oro. Cuanto más lejos de Puerto Alba, más fuertes son los monstruos (nivel máximo 500) y cada uno muestra su nivel (Nv). Avanza por etapas: sube de nivel cerca de las ciudades y explora poco a poco.</div>
 <h5>Subir de nivel</h5><div>Derrota monstruos: cada uno da experiencia. Tus habilidades (combate, defensa, magia) suben solas con el uso.</div>
 <h5>Equipo y peso</h5><div>Compra o encuentra armas, armaduras, cascos, escudos, botas y anillos. Todo pesa: si llevas demasiado no podrás recoger más. Vende lo que te sobre a los comerciantes.</div>
 <h5>Hambre</h5><div>Tu saciedad baja con el tiempo. Come pan o carne antes de que llegue a cero.</div>
 <h5>Misiones</h5><div>Habla con los habitantes del pueblo. Al terminar una misión, vuelve con quien te la dio para cobrar la recompensa.</div>
 <h5>Pueblos seguros</h5><div>Dentro de un pueblo (punto amarillo en el mapa) los monstruos no entran. Fuera, ve preparado.</div>`}
-const NOTAS=[['0.7','18 dic','Cordilleras que cierran el mapa en anillos con pasos de montaña. Equipo nuevo por rangos hasta nivel 470, pociones más fuertes, y herreros y boticarios en las ciudades. Monstruos y combate reequilibrados para niveles 1 a 500.'],['0.6','18 dic','Zonas por dificultad: cuanto más lejos de Puerto Alba, monstruos más fuertes (nivel máximo 500). Los monstruos muestran su nivel y el mapa marca los círculos de nivel.'],['0.5','18 dic','Tutorial corto para jugadores nuevos (se puede saltar) y tienda con diseño nuevo, más cómoda en celular.'],['0.4','18 dic','Nueva interfaz para PC y celular: minimapa, mochila, personaje, misiones, mapa, guía y ajustes. Música y sonidos.'],['0.3','18 dic','Lobo y Orco con caminata real en todas las direcciones. Sin saltitos al caminar hacia arriba.']];
+const NOTAS=[['0.8','18 dic','Se quitan los anillos de dificultad. Ahora el mundo son seis regiones separadas por montañas y ríos, con pasos concretos entre algunas y barcos con rutas limitadas entre otras. Interfaz móvil más ordenada y mapa corregido.'],['0.7','18 dic','Cordilleras que cierran el mapa en anillos con pasos de montaña. Equipo nuevo por rangos hasta nivel 470, pociones más fuertes, y herreros y boticarios en las ciudades. Monstruos y combate reequilibrados para niveles 1 a 500.'],['0.6','18 dic','Zonas por dificultad: cuanto más lejos de Puerto Alba, monstruos más fuertes (nivel máximo 500). Los monstruos muestran su nivel y el mapa marca los círculos de nivel.'],['0.5','18 dic','Tutorial corto para jugadores nuevos (se puede saltar) y tienda con diseño nuevo, más cómoda en celular.'],['0.4','18 dic','Nueva interfaz para PC y celular: minimapa, mochila, personaje, misiones, mapa, guía y ajustes. Música y sonidos.'],['0.3','18 dic','Lobo y Orco con caminata real en todas las direcciones. Sin saltitos al caminar hacia arriba.']];
 function mkSw(key,opts){return `<div class="sw">${opts.map(o=>`<button class="${S[key]===o[0]?'on':''}" onclick="setS('${key}',${o[0]})">${o[1]}</button>`).join('')}</div>`}
 function rSet(){return `<h5>Sonido</h5><div class="set"><span>Música</span>${mkSw('music',[[1,'Sí'],[0,'No']])}</div><div class="set"><span>Volumen</span><input type="range" min="0" max="100" value="${Math.round(S.mvol*100)}" oninput="setVol('mvol',this.value)"></div>
 <div class="set"><span>Efectos</span>${mkSw('sfx',[[1,'Sí'],[0,'No']])}</div><div class="set"><span>Volumen</span><input type="range" min="0" max="100" value="${Math.round(S.svol*100)}" oninput="setVol('svol',this.value)"></div>
