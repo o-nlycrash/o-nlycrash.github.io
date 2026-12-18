@@ -6,7 +6,7 @@ canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
 #st{position:fixed;left:24px;bottom:24px;width:110px;height:110px;border-radius:50%;background:#fff2;border:2px solid #fff5;display:none}
 #kn{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#fffa}
 #ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;background:#111;font-size:18px}
-</style></head><body><canvas id="c"></canvas><div id="hud">Cargando…</div><div id="st"><div id="kn"></div></div><div id="ld">Cargando el mundo…</div>
+#rz{position:fixed;right:12px;top:12px;width:48px;height:48px;border-radius:12px;background:#0009;border:2px solid #fff5;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}</style></head><body><canvas id="c"></canvas><div id="hud">Cargando…</div><div id="st"><div id="kn"></div></div><div id="rz" title="Cambiar personaje (C)">🔄</div><div id="ld">Cargando el mundo…</div>
 <script>
 const TS=32,WS=2048,$=id=>document.getElementById(id);
 const cv=$('c'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -198,6 +198,7 @@ function boot(){
  $('ld').style.display='none';requestAnimationFrame(loop)}
 // ---------- control ----------
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.toLowerCase()==='c')race=(race+1)%RACES.length});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+$('rz').addEventListener('pointerdown',e=>{e.preventDefault();race=(race+1)%RACES.length});
 let jx=0,jy=0;const st=$('st'),kn=$('kn');let jid=null,jo=null;
 if('ontouchstart' in window||navigator.maxTouchPoints>0)st.style.display='block';
 st.addEventListener('pointerdown',e=>{jid=e.pointerId;jo=st.getBoundingClientRect();st.setPointerCapture(jid);mv(e)});
