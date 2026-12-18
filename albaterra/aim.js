@@ -34,5 +34,15 @@ const _fx=drawFX;drawFX=function(camx,camy,dt){_fx(camx,camy,dt);
   for(const o of MON){if(o.dead)continue;const dx=o.x-P.x,dy=(o.y-.4)-P.y,d=Math.hypot(dx,dy);if(d>Rt)continue;const al=dx*ux+dy*uy,pp=Math.abs(-dx*uy+dy*ux);if(al<0||pp>(.55+.12*al))continue;if(al+pp*2<bs){bs=al+pp*2;best=o}}
   if(best){g.globalAlpha=.9;g.strokeStyle='#ff5a3c';g.lineWidth=2;g.beginPath();g.ellipse(best.x*TS-camx,best.y*TS-camy+2,15,7,0,0,7);g.stroke()}
   g.restore()}catch(e){window.__err=(window.__err||'')+'aim:'+e}};
+// hechizos apuntables: en modo Manual solo golpean a quien esté en la línea de puntería
+function pickAim(R){const a=ang(),ux=Math.cos(a),uy=Math.sin(a);let m=null,bs=1e9;
+ for(const o of MON){if(o.dead)continue;const dx=o.x-P.x,dy=(o.y-.4)-P.y,d=Math.hypot(dx,dy);if(d>R||d<.01)continue;const al=dx*ux+dy*uy,pp=Math.abs(-dx*uy+dy*ux);if(al<0||pp>(.6+.14*al))continue;if(al+pp*2<bs){bs=al+pp*2;m=o}}return m}
+const _tgt=tgt;tgt=function(r){if(!S.aim)return _tgt(r);const m=pickAim(r);if(m){TARGET=m;P.dir=Math.abs(Math.cos(ang()))>Math.abs(Math.sin(ang()))?(Math.cos(ang())>0?1:3):(Math.sin(ang())>0?2:0)}return m};
+const _cs3=castSpell;castSpell=function(i){
+ if(S.aim&&HP>0&&VOC&&(i===1||(i===3&&VOC!=='s'&&VOC!=='m'))){const sp=i===3?vsp():SPELLS[i];
+  if(sp&&LV>=sp.lv&&!(SCD[i]>0)&&MP>=sp.mp){const R=i===1?6:atkRange()+.4,m=pickAim(R);
+   if(m){TARGET=m;const a=ang();P.dir=Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?(Math.cos(a)>0?1:3):(Math.sin(a)>0?2:0)}
+   else{const a=ang();MP-=sp.mp;SCD[i]=sp.cd;calm=0;castT=.45;lunge=.18;PRJ.push({x0:P.x,y0:P.y-.6,x1:P.x+Math.cos(a)*R,y1:P.y-.6+Math.sin(a)*R,t:0,c:i===1?'#ffe85a':'#ff6a3c'});say('Fallaste: nadie en la línea');return}}}
+ return _cs3(i)};
 window.AIM=AIM;
 })();
