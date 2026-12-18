@@ -52,8 +52,10 @@ if(BR.length<40){for(let i=BR.length;i<40;i++)BR.push(newBot(i))}
 function saveBots(){try{localStorage.setItem('pm_bots',JSON.stringify(BR.map(b=>({id:b.id,n:b.n,voc:b.voc,race:b.race,lv:b.lv,xp:b.xp,gold:b.gold,kills:b.kills,deaths:b.deaths,eq:b.eq,pk:b.pk,cool:0}))));localStorage.setItem('pm_botsT',Date.now())}catch(e){}}
 setInterval(saveBots,15000);addEventListener('pagehide',saveBots);
 const bfree=(x,y)=>{const r=.3;for(const [ox,oy] of [[-r,0],[r,0],[-r,.3],[r,.3]]){const tx=Math.floor(x+ox),ty=Math.floor(y+oy);if(tx<0||ty<0||tx>=WS||ty>=WS||SOL[ty*WS+tx]||HB&&HB[ty*WS+tx]||wallAt(tx,ty))return false}return true};
-function bmove(b,tx,ty,spd,dt){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<.08){b.mv=false;return d}const vx=dx/d*spd*dt,vy=dy/d*spd*dt;let mv=false;
- if(bfree(b.x+vx,b.y)){b.x+=vx;mv=true}if(bfree(b.x,b.y+vy)){b.y+=vy;mv=true}b.mv=mv;if(mv){b.t+=dt*7;b.stuck=0}else b.stuck=(b.stuck||0)+dt;
+function bmove(b,tx,ty,spd,dt){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<.08){b.mv=false;return d}const vx=dx/d*spd*dt,vy=dy/d*spd*dt,ox=b.x,oy=b.y;
+ if(b.sdT>0){b.sdT-=dt;const sx=-vy*(b.sd||1),sy=vx*(b.sd||1);if(bfree(b.x+sx,b.y))b.x+=sx;if(bfree(b.x,b.y+sy))b.y+=sy}
+ else{if(bfree(b.x+vx,b.y))b.x+=vx;if(bfree(b.x,b.y+vy))b.y+=vy}
+ const moved=Math.hypot(b.x-ox,b.y-oy),mv=moved>spd*dt*.5;b.mv=mv;if(mv){b.t+=dt*7;b.stuck=Math.max(0,(b.stuck||0)-dt*.5)}else{b.stuck=(b.stuck||0)+dt;if(b.stuck>.5&&!(b.sdT>0)){b.sd=Math.random()<.5?1:-1;b.sdT=.6}}
  if(Math.abs(dx)>Math.abs(dy)*.8)b.dir=dx>0?1:3;else b.dir=dy>0?2:0;return d}
 function bsay(b,t){b.sp={t,l:4};if(Math.hypot(b.x-P.x,b.y-P.y)<12)logAdd(b.n+': '+t)}
 const bmhp=b=>Math.round(100+(b.lv-1)*(VOCS[b.voc]?VOCS[b.voc].hp:12));
@@ -90,11 +92,11 @@ function botAI(b,dt){
  // cazar
  const T=b.tgt;
  if(T&&(T.dead||T.hp<=0||!MON.includes(T))){b.tgt=null}
- if(!b.tgt){let best=null,bd=10;for(const m of MON){if(m.dead||m.bt||m.boss||m.lv>b.lv*1.6+6)continue;const d=Math.hypot(m.x-b.x,m.y-b.y);if(d<bd){bd=d;best=m}}
+ if(!b.tgt){let best=null,bd=10;for(const m of MON){if(m.dead||m.bt||m.boss||m.lv>b.lv*1.6+6||(b.ign&&(b.ign.get(m)||0)>Date.now()))continue;const d=Math.hypot(m.x-b.x,m.y-b.y);if(d<bd){bd=d;best=m}}
   if(best){b.tgt=best;best.bt=b;b.fightT=0;b.tx=undefined}
   else{b.wt-=dt;if(b.wt<=0||b.tx===undefined||b.stuck>.6){b.wt=3+Math.random()*4;const a=Math.random()*6.283,r=3+Math.random()*7;b.tx=b.x+Math.cos(a)*r;b.ty=b.y+Math.sin(a)*r;b.stuck=0}bmove(b,b.tx,b.ty,2.1,dt);if(inTown(b.x,b.y,0)){b.tx=b.x+(b.x-P.x);b.ty=b.y+(b.y-P.y)}return}}
  const m=b.tgt,rng=b.voc==='g'?1.1:b.voc==='a'?4:b.voc==='m'?3.5:3,d=Math.hypot(m.x-b.x,m.y-b.y);
- if(d>rng){bmove(b,m.x,m.y,3.2,dt);m.bt=b;return}
+ if(d>rng){bmove(b,m.x,m.y,3.2,dt);m.bt=b;if(b.stuck>2.2){(b.ign=b.ign||new Map).set(m,Date.now()+25000);m.bt=null;b.tgt=null;b.stuck=0;b.tx=undefined;b.wt=0}return}
  b.mv=false;if(m.x>b.x+.3)b.dir=1;else if(m.x<b.x-.3)b.dir=3;else b.dir=m.y>b.y?2:0;
  // monstruo y aventurero se pelean (modelo abstracto, mismo ritmo que contra el jugador)
  const MTT=MT[m.t],tk=Math.min(30,Math.max(2,4*Math.pow(m.lv/Math.max(1,b.lv),1.2)*(.85+.3*Math.random())));

@@ -11,11 +11,11 @@ const PRN={g:'Caballero',a:'Cazador real',m:'Hechicero',s:'Sabio'},BASEN={};
 for(const k in PRN){if(VOCS[k]){BASEN[k]=VOCS[k].n}}
 function applyPromo(){for(const k in PRN)if(VOCS[k])VOCS[k].n=MG.promo?PRN[k]:BASEN[k]}
 applyPromo();
-const MRG={g:{h:6,m:6},a:{h:8,m:4},m:{h:12,m:3},s:{h:12,m:3}};
+const MRG={g:{h:6,m:6,n:4},a:{h:8,m:4,n:4},m:{h:12,m:3,n:4},s:{h:12,m:3,n:4}};
 let rgH=0,rgM=0;
 function tibiaRegen(dt){if(FED<=0||HP<=0||!VOC)return;const R=MRG[VOC],f=MG.promo?.67:1;rgH+=dt;rgM+=dt*mpRegen();
  while(rgH>=R.h*f){rgH-=R.h*f;if(HP<MAXHP)HP++}
- while(rgM>=R.m*f){rgM-=R.m*f;if(MP<MAXMP)MP++}
+ while(rgM>=R.m*f){rgM-=R.m*f;if(MP<MAXMP)MP=Math.min(MAXMP,MP+R.n)}
  if(HP>MAXHP)HP=MAXHP;if(MP>MAXMP)MP=MAXMP}
 // ----- escudo / prisa -----
 const _sm=spdMul;spdMul=function(){return _sm()*(NOW()<HASTE.t?HASTE.f:1)};

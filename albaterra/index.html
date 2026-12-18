@@ -225,14 +225,14 @@ function bbox(im,x0,cw,ch){let m=BBC.get(im);if(!m){m={};BBC.set(im,m)}if(m[x0])
  return m[x0]={t,b:Math.max(b,t+10)}}
 // im: atlas, x0: x de la celda, (ax,ay): pies en pantalla. o: {ph,mv,flip,side,atk,cast,idle}
 function puppet(im,x0,cw,ch,ax,ay,o){const bb=bbox(im,x0,cw,ch),u=.5*SC,hip=Math.round(bb.t+(bb.b-bb.t)*.58),s=o.ph,mv=o.mv;
- const lf=mv?[Math.max(0,Math.sin(s)),Math.max(0,-Math.sin(s))].map(v=>v*2.4):[0,0];
- const up=mv?Math.abs(Math.sin(s))*.5:(Math.sin(o.idle)+1)*.35;
- let lean=mv&&o.side?.05:0,rise=0;
+ const lf=mv?[Math.max(0,Math.sin(s)),Math.max(0,-Math.sin(s))].map(v=>v*5.5):[0,0],lsx=mv&&o.side?[Math.sin(s)*3.2,-Math.sin(s)*3.2]:[0,0];
+ const up=mv?Math.abs(Math.sin(s))*1.7:(Math.sin(o.idle)+1)*.35;
+ let lean=mv?(o.side?.07:Math.sin(s)*.045):0,rise=0;
  if(o.atk>=0){const k=Math.sin(o.atk*Math.PI);lean+=o.side?k*.2:0;rise=o.side?0:k*1.6}
  if(o.cast>=0){const k=Math.sin(o.cast*Math.PI);lean-=k*.09;rise-=k*2}
  g.save();g.translate(ax,ay);if(o.flip)g.scale(-1,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  const lw=cw/2,ov=6,sh=ch-hip+ov;
- for(let h=0;h<2;h++)g.drawImage(im,x0+h*lw,hip-ov,lw,sh,-cw*u/2+h*lw*u,(hip-ov-ch)*u-lf[h],lw*u,sh*u);
+ for(let h=0;h<2;h++)g.drawImage(im,x0+h*lw,hip-ov,lw,sh,-cw*u/2+h*lw*u+lsx[h],(hip-ov-ch)*u-lf[h],lw*u,sh*u);
  g.translate(0,(hip-ch)*u-up);g.rotate(lean);g.drawImage(im,x0,0,cw,hip,-cw*u/2,-hip*u+rise*(o.atk>=0?1:1),cw*u,hip*u);
  g.imageSmoothingEnabled=false;g.restore();return -up}
 // ---------- sprite del jugador ----------
@@ -294,7 +294,7 @@ function boot(){
 function setChar(i){race=i;try{localStorage.setItem('pm_char',i)}catch(e){}}
 // ---------- control ----------
 ['gesturestart','gesturechange','gestureend','dblclick'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));let _lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-_lt<320&&!(e.target.closest&&e.target.closest('button,input,#ui,#shop')))e.preventDefault();_lt=n},{passive:false});
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.toLowerCase()==='i'&&!e.repeat){togInv()}if(e.key.toLowerCase()==='h')usePot();if(e.key.toLowerCase()==='f')eat();if(e.key.toLowerCase()==='e'){if(SHOP)closeShop();else{let b=null,bd=2.6;for(const n of NPCS){if(!n.x)continue;const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n}}if(b)openShop(b)}}if(e.key===' '){e.preventDefault();let b=null,bd=1.6;for(const m of MON){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;b=m}}if(b){TARGET=b;if(atkT<=0)doAttack(b)}}});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.toLowerCase()==='i'&&!e.repeat){togInv()}if(e.key.toLowerCase()==='h')usePot();if(e.key.toLowerCase()==='f')eat();if(e.key.toLowerCase()==='e'){if(SHOP)closeShop();else{let b=null,bd=2.6;for(const n of NPCS){if(!n.x)continue;const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n}}if(b)openShop(b)}}if(e.key===' '){e.preventDefault()}});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 let jx=0,jy=0;const st=$('st'),kn=$('kn');let jid=null,jo=null;
 if('ontouchstart' in window||navigator.maxTouchPoints>0)st.style.display='block';
 st.addEventListener('pointerdown',e=>{jid=e.pointerId;jo=st.getBoundingClientRect();st.setPointerCapture(jid);mv(e)});
@@ -337,7 +337,7 @@ const GM={0:[0,1,4],1:[4,5],4:[8,9,4,8],5:[6,7,6,1],6:[10,11,10,5],8:[6,7],10:[2
 let HP=100,MAXHP=100,XP=0,LV=1,TARGET=null,MON=[],FX=[],shake=0,hitstop=0,atkT=0,lunge=0,castT=0,hurtT=0,calm=0,spawnT=0,replanT=0,flash=0,msgT=0,msgS='';
 const MCW=48,MCH=44;
 // ---------- progresion: vocaciones, habilidades, mana, hechizos ----------
-const VOCS={g:{n:'Guerrero',hp:15,mp:5,rng:0,d:'Cuerpo a cuerpo, mucha vida'},a:{n:'Arquero',hp:13,mp:15,rng:5,d:'Ataca desde 5 casillas'},m:{n:'Mago',hp:11,mp:30,rng:4,d:'Mucho maná, hechizos fuertes'},s:{n:'Sanador',hp:12,mp:20,rng:4,d:'Cura potente y ataque a distancia'}};
+const VOCS={g:{n:'Guerrero',hp:15,mp:5,rng:0,d:'Cuerpo a cuerpo, mucha vida'},a:{n:'Arquero',hp:13,mp:15,rng:5,d:'Ataca desde 5 casillas'},m:{n:'Mago',hp:11,mp:30,rng:4,d:'Mucho maná, hechizos fuertes'},s:{n:'Sanador',hp:12,mp:20,rng:3.5,d:'Cura potente y ataque a distancia'}};
 const SKM={g:{mel:2,def:2},a:{dist:2,def:1},m:{mag:3},s:{mag:2,def:1}};
 const SKN={mel:'Combate',dist:'Distancia',def:'Defensa',mag:'Magia'};
 function takeDmg(d){return d}
@@ -352,7 +352,7 @@ function setLevel(announce){let old=LV;LV=1;while(LV<LVMAX&&TXP>=totXP(LV+1))LV+
 const skNeed=(k,l)=>k==='mag'?15*Math.pow(1.25,l)+10:30*Math.pow(1.12,l-9);
 function addTry(k,n){const s=SK[k];s.t+=n*((SKM[VOC]||{})[k]||1);let nd=skNeed(k,s.l);while(s.t>=nd){s.t-=nd;s.l++;say(SKN[k]+' subió a '+s.l);fxText(P.x,P.y-1.6,SKN[k]+' '+s.l,'#9cf');nd=skNeed(k,s.l)}}
 const VSP={g:{n:'Golpe feroz',e:'🪓',mp:20,lv:4,cd:2},a:{n:'Disparo certero',e:'🎯',mp:20,lv:4,cd:2},m:{n:'Tormenta',e:'🌩️',mp:70,lv:10,cd:4},s:{n:'Gran curación',e:'✨',mp:60,lv:8,cd:3}};
-const SPELLS=[{n:'Curar',e:'💚',mp:25,lv:1,cd:1},{n:'Rayo',e:'⚡',mp:30,lv:1,cd:1.2},{n:'Explosión',e:'💥',mp:45,lv:5,cd:2.5},{}];
+const SPELLS=[{n:'Curar',e:'💚',mp:20,lv:1,cd:1},{n:'Rayo',e:'⚡',mp:20,lv:1,cd:1.2},{n:'Explosión',e:'💥',mp:45,lv:5,cd:2.5},{}];
 function vsp(){return VSP[VOC||'g']}
 function atkRange(){return VOCS[VOC||'g'].rng||1.25}
 function castSpell(i){const sp=i===3?vsp():SPELLS[i];if(!sp||HP<=0||!VOC)return;if(LV<sp.lv){say(sp.n+': nivel '+sp.lv);return}if(SCD[i]>0)return;if(MP<sp.mp){say('Sin maná');return}
@@ -442,9 +442,11 @@ function depI(k,dir){if(dir>0){if(!INV[k])return;INV[k]--;if(!INV[k])delete INV[
 let SHOP=null,WANT=null,SHT='b';
 function openShop(n){SHOP=n;WANT=null;SHT=n.stock.length?'b':'t';renderShop();$('shop').style.display='block'}
 function closeShop(){SHOP=null;$('shop').style.display='none'}
-function renderShop(){if(!SHOP)return;if(SHT==='q'&&!QD.some(x=>x.npc===NPCS.indexOf(SHOP)))SHT='t';if((SHT==='b'||SHT==='s')&&!SHOP.stock.length)SHT='t';if(SHT==='d'&&SHOP.tipo!=='mer')SHT='t';const el=$('shopb');let h='<div class="tabs">'+(SHOP.stock.length?'<span class="'+(SHT==='b'?'on':'')+'" onclick="SHT=\'b\';renderShop()">Comprar</span><span class="'+(SHT==='s'?'on':'')+'" onclick="SHT=\'s\';renderShop()">Vender</span>':'')+(QD.some(x=>x.npc===NPCS.indexOf(SHOP))?'<span class="'+(SHT==='q'?'on':'')+'" onclick="SHT=\'q\';renderShop()">Misión</span>':'')+'<span class="'+(SHT==='t'?'on':'')+'" onclick="SHT=\'t\';renderShop()">Hablar</span>'+(SHOP.tipo==='mer'?'<span class="'+(SHT==='d'?'on':'')+'" onclick="SHT=\'d\';renderShop()">Depósito</span>':'')+'</div><div>🪙 <b>'+GOLD+'</b></div>';
+const TLK={};const TIPS=['Consejo: las pociones se usan con H y la comida con F.','Consejo: en la ciudad estás a salvo; fuera, vigila tu vida.','Consejo: cada vocación tiene un poder especial en el botón 4.','Consejo: si mueres pierdes algo de experiencia; las bendiciones lo reducen.','Consejo: los jefes aparecen de vez en cuando y sueltan mucho oro.','Consejo: únete a un grupo para compartir experiencia.'];
+function talkLines(n){const a=[n.txt];const t=n.tipo;if(t==='mer')a.push('Compro y vendo de todo un poco. Y guardo tus cosas en mi depósito.');else if(t==='cur')a.push('Un sorbo a tiempo salva una aventura.');else if(t==='gua'||/Guardia/.test(n.n))a.push('Vigilo estas calles. Los monstruos no pasan de las murallas.','Si buscas aventura, sal de la ciudad: cuanto más lejos, más fuertes los enemigos.');a.push(TIPS[(n.n.length*7+TIPS.length)%TIPS.length],TIPS[(n.n.length*3+2)%TIPS.length]);return [...new Set(a)]}
+function renderShop(){if(!SHOP)return;if(SHT==='q'&&!QD.some(x=>x.npc===NPCS.indexOf(SHOP)))SHT='t';if((SHT==='b'||SHT==='s')&&!SHOP.stock.length)SHT='t';if(SHT==='d'&&SHOP.tipo!=='mer')SHT='t';const el=$('shopb');const onlyT=!SHOP.stock.length&&!QD.some(x=>x.npc===NPCS.indexOf(SHOP))&&SHOP.tipo!=='mer';let h=(onlyT?'<div class="tabs" style="display:none">':'<div class="tabs">')+(SHOP.stock.length?'<span class="'+(SHT==='b'?'on':'')+'" onclick="SHT=\'b\';renderShop()">Comprar</span><span class="'+(SHT==='s'?'on':'')+'" onclick="SHT=\'s\';renderShop()">Vender</span>':'')+(QD.some(x=>x.npc===NPCS.indexOf(SHOP))?'<span class="'+(SHT==='q'?'on':'')+'" onclick="SHT=\'q\';renderShop()">Misión</span>':'')+'<span class="'+(SHT==='t'?'on':'')+'" onclick="SHT=\'t\';renderShop()">Hablar</span>'+(SHOP.tipo==='mer'?'<span class="'+(SHT==='d'?'on':'')+'" onclick="SHT=\'d\';renderShop()">Depósito</span>':'')+'</div><div>🪙 <b>'+GOLD+'</b></div>';
  if(SHT==='d'){h+='<div style="margin-top:6px">Depósito: <b>'+DEP.g+'</b> 🪙</div><div class="row"><span></span><span><button onclick="depG(100)">+100</button> <button onclick="depG(-100)">−100</button></span></div>';for(const k of Object.keys(INV))h+='<div class="row"><span>'+k+' ×'+INV[k]+'</span><button onclick="depI(\''+k+'\',1)">Guardar</button></div>';const dk=Object.keys(DEP.i);if(dk.length)h+='<div style="margin-top:8px;opacity:.7">Guardado:</div>';for(const k of dk)h+='<div class="row"><span>'+k+' ×'+DEP.i[k]+'</span><button onclick="depI(\''+k+'\',-1)">Sacar</button></div>'}
- else if(SHT==='t'){h+='<div style="margin-top:10px;line-height:1.4">'+SHOP.txt+'</div>'}
+ else if(SHT==='t'){const L=talkLines(SHOP),i=(TLK[NPCS.indexOf(SHOP)]||0)%L.length;h+='<div style="margin-top:10px;line-height:1.4;min-height:54px">💬 '+L[i]+'</div><div class="row"><span style="opacity:.6">'+(i+1)+'/'+L.length+'</span><button onclick="TLK[NPCS.indexOf(SHOP)]=(('+i+')+1)%'+L.length+';renderShop()">Siguiente ▸</button></div>'}
  else if(SHT==='q'){const q=QD.find(x=>x.npc===NPCS.indexOf(SHOP)),s=QS[q.id]||{st:0};h+='<div style="margin-top:8px"><b>'+q.txt+'</b></div><div style="opacity:.8">Recompensa: '+(q.rg?q.rg+' 🪙 · ':'')+q.rx+' XP'+(q.ri?' · '+q.rn+' pociones':'')+'</div>';if(s.st===0)h+='<div class="row"><span></span><button onclick="qAccept(\''+q.id+'\')">Aceptar</button></div>';else if(s.st===1){const pr=q.kind==='item'?Math.min(q.n,INV[q.item]||0):(s.p||0);h+='<div>Progreso: '+pr+'/'+q.n+'</div><div class="row"><span></span><button '+(pr<q.n?'disabled':'')+' onclick="qDone(\''+q.id+'\')">Entregar</button></div>'}else h+='<div style="color:#9f9;margin-top:6px">Completada ✔</div>'}
  else if(SHT==='b'){for(const k of SHOP.stock){const it=ITEMS[k];const st=(it.t==='w'?'Ataque +'+it.v:it.t==='p'?'Cura '+it.v:it.t==='f'?'Sacia '+Math.round(it.fv/60)+' min':it.t==='r'?'Regenera maná ×'+it.mr:it.sp?'Defensa +'+it.v+' · Velocidad':'Defensa +'+it.v)+(it.req?' · Nv '+it.req:'');const own=EQ[it.t]===k;h+='<div class="row"><span>'+it.e+' '+it.n+'<small> '+st+'</small></span><button '+(GOLD<it.p||own?'disabled':'')+' onclick="buy(\''+k+'\')">'+(own?'Equipado':it.p+' 🪙')+'</button></div>'}}
  else{const ks=Object.keys(INV).filter(k=>SELLP[k]&&INV[k]>0);if(!ks.length)h+='<div style="opacity:.6;margin-top:8px">No tienes nada que vender.</div>';
@@ -460,9 +462,16 @@ function dmgMon(m,d,crit){m.hp-=d;m.fl=.12;m.st=1;fxText(m.x,m.y-1.1,(crit?'¡':
  const ax=m.x-P.x,ay=m.y-P.y,l=Math.hypot(ax,ay)||1;const kb=m.boss?.5:1.5;m.kx=ax/l*kb;m.ky=ay/l*kb;shake=crit?4:2;hitstop=.05;
  if(m.hp<=0){m.dead=.6;const T=MT[m.t];const xg=Math.round(T.xp*mXp(m.lv||1));TXP+=partyXP(Math.round(xg*3*(m.boss?10:1)*stamMul()));stamKill();dropLoot(m);questKill(m);if(m.boss){say('¡Derrotaste al jefe!');LOOT.push({x:m.x,y:m.y,k:'g',n:Math.round(200*Math.pow(m.lv||1,1.1)),e:'🪙',t:0})}fxText(m.x,m.y-1.5,'+'+xg+' xp','#7cf');if(TARGET===m)TARGET=null;
   setLevel(true)}}
-function playerHit(){let mx;if(VOC==='a')mx=LV*.5+SK.dist.l*(atk()+6)/10;else if(VOC==='m'||VOC==='s')mx=LV*.4+(SK.mag.l+3)*2.2+(SK.mag.l+3)*atk()/12;else mx=LV*.6+SK.mel.l*(atk()+6)/9;const crit=Math.random()<.12;return [Math.max(1,Math.round(mx*(.35+Math.random()*.65)*(crit?2:1))),crit]}
+function playerHit(){let mx;if(VOC==='a')mx=LV*.5+SK.dist.l*(atk()+6)/10;else if(VOC==='m'||VOC==='s')mx=LV*.4+(SK.mag.l+3)*2.2+(SK.mag.l+3)*atk()/12;else mx=(LV*.6+SK.mel.l*(atk()+6)/9)*1.35;const crit=Math.random()<.12;return [Math.max(1,Math.round(mx*(.35+Math.random()*.65)*(crit?2:1))),crit]}
 function doAttack(m){atkT=VOC==='g'?.9:1.1;addTry(VOC==='a'?'dist':VOC==='g'?'mel':'mag',1);if(VOCS[VOC||'g'].rng)PRJ.push({x0:P.x,y0:P.y-.6,x1:m.x,y1:m.y-.4,t:0,c:VOC==='a'?'#d9c28a':'#8fe0ff'});lunge=.18;const dx=m.x-P.x,dy=m.y-P.y;if(Math.abs(dx)>Math.abs(dy))P.dir=dx>0?1:3;else P.dir=dy>0?2:0;const [d,c]=playerHit();dmgMon(m,d,c)}
+let ATKH=0;
+function basicAtk(){if(atkT>0||HP<=0||!VOC)return;const R=atkRange()+.15,fd=[[0,-1],[1,0],[0,1],[-1,0]][P.dir];let m=TARGET&&!TARGET.dead&&Math.hypot(TARGET.x-P.x,TARGET.y-P.y)<=R?TARGET:null;
+ if(!m){let bs=-9;for(const o of MON){if(o.dead)continue;const dx=o.x-P.x,dy=o.y-P.y,d=Math.hypot(dx,dy);if(d>R)continue;const sc=(dx*fd[0]+dy*fd[1])/(d||1)*2-d*.3;if(sc>bs){bs=sc;m=o}}}
+ if(m){TARGET=m;doAttack(m)}else{atkT=VOC==='g'?.6:.8;lunge=.18;if(VOCS[VOC].rng)PRJ.push({x0:P.x,y0:P.y-.6,x1:P.x+fd[0]*R,y1:P.y-.6+fd[1]*R,t:0,c:VOC==='a'?'#d9c28a':'#8fe0ff'})}}
+(function(){const b=document.createElement('div');b.id='atkB';b.textContent='⚔️';b.style.cssText='position:fixed;right:14px;bottom:150px;width:62px;height:62px;border-radius:50%;background:rgba(40,20,10,.7);border:3px solid #e8b84a;font-size:30px;display:none;align-items:center;justify-content:center;z-index:30;touch-action:none;user-select:none;box-shadow:0 0 10px #000a';if('ontouchstart' in window||navigator.maxTouchPoints>0)b.style.display='flex';
+ b.addEventListener('pointerdown',e=>{e.preventDefault();ATKH=1;b.style.background='rgba(200,120,30,.8)';basicAtk()});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{ATKH=0;b.style.background='rgba(40,20,10,.7)'});document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(b));if(document.body)document.body.appendChild(b)})();
 function simCombat(dt){
+ if((ATKH||keys[' '])&&!SHOP)basicAtk();
  simNpcs(dt);
  if(atkT>0)atkT-=dt;if(lunge>0)lunge-=dt;if(castT>0)castT-=dt;if(hurtT>0)hurtT-=dt;if(flash>0)flash-=dt;if(msgT>0)msgT-=dt;calm+=dt;for(let i=0;i<4;i++)if(SCD[i]>0)SCD[i]-=dt;for(let i=PRJ.length-1;i>=0;i--){PRJ[i].t+=dt;if(PRJ[i].t>.25)PRJ.splice(i,1)}
  // regen fuera de combate
@@ -570,4 +579,4 @@ function draw(ts){fdt=Math.min(.1,(ts-lts)/1000||.016);lts=ts;
  g.textAlign='center';g.font='8px monospace';
  for(const t of META.towns){const px=t[1]*TS-camx,py=t[2]*TS-camy-60;if(px<-60||px>w+60||py<-20||py>h+20)continue;g.fillStyle='#000a';g.fillText(t[0],px+1,py+1);g.fillStyle=t[4]?'#ffd860':'#fff';g.fillText(t[0],px,py)}
 }
-</script><script src="gear.js?v=1"></script><script src="world.js?v=1"></script><script src="ui.js?v=9"></script><script src="magic.js?v=3"></script><script src="death.js?v=2"></script><script src="life.js?v=4"></script><script src="social.js?v=2"></script><script src="extras.js?v=3"></script><script src="spells.js?v=1"></script></body></html>
+</script><script src="gear.js?v=1"></script><script src="world.js?v=1"></script><script src="ui.js?v=10"></script><script src="magic.js?v=4"></script><script src="death.js?v=2"></script><script src="life.js?v=5"></script><script src="social.js?v=2"></script><script src="extras.js?v=3"></script><script src="spells.js?v=1"></script></body></html>
