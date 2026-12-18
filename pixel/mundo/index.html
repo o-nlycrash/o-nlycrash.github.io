@@ -211,7 +211,7 @@ function building(b,key){
  return BC[key]={c,ox:ov,oy:10,w,d}}
 // ---------- sprite del jugador ----------
 function drawSprite(sx,sy,dir,fr){const [k,w]=RACES[race],im=IMG[k],h=im.height;
- if(k==='hero'){const row={2:0,3:1,1:2,0:3}[dir];g.drawImage(im,(fr%4)*44,row*72,44,72,Math.round(sx)-22,Math.round(sy)-69,44,72);return}
+ if(k==='hero'){const row={2:0,3:1,1:2,0:3}[dir];g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,(fr%4)*44,row*72,44,72,Math.round(sx)-13,Math.round(sy)-43,27,44);g.imageSmoothingEnabled=false;return}
  fr=fr%2;
  const base=dir===2?0:dir===0?2:4,f=base+(fr?1:0),flip=dir===3;
  g.save();g.translate(Math.round(sx),Math.round(sy));if(flip)g.scale(-1,1);g.drawImage(im,f*w,0,w,h,-Math.round(w/2),-h+3,w,h);g.restore()}
@@ -298,7 +298,7 @@ function draw(ts){fdt=Math.min(.1,(ts-lts)/1000||.016);lts=ts;
  L.push({y:P.y+.25,pl:1});
  L.sort((a,b)=>a.y-b.y);
  for(const o of L){if(o.pl){drawSprite(Math.round(P.x*TS-camx),Math.round(P.y*TS-camy+10),P.dir,P.moving?(Math.floor(P.t)%4):0);
-   g.fillStyle='#6f6';g.font='8px monospace';g.textAlign='center';g.fillText('Crash',Math.round(P.x*TS-camx),Math.round(P.y*TS-camy-62));continue}
+   g.fillStyle='#6f6';g.font='8px monospace';g.textAlign='center';g.fillText('Crash',Math.round(P.x*TS-camx),Math.round(P.y*TS-camy-48));continue}
   if(o.raw)g.drawImage(o.im,Math.round(o.px),Math.round(o.py));else g.drawImage(o.im,Math.round(o.px-o.im.width/2),Math.round(o.py-o.im.height))}
  for(const r of RF){g.globalAlpha=r.a;g.drawImage(r.s.rc,Math.round(r.px),Math.round(r.py));}g.globalAlpha=1;
  // nombres de ciudades
