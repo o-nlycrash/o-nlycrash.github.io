@@ -35,7 +35,7 @@ const _odL=onDeath;onDeath=function(){if(pkLevel()>=2)MG.bless=0;_odL()};
 const _rsb2=renderShop;renderShop=function(){_rsb2();if(SHOP&&SHOP.tipo==='ben'&&pkLevel()>=2&&SHT==='t')$('shopb').innerHTML+='<div style="color:#f88;margin-top:8px">Con la marca de '+PKN[pkLevel()]+' no se te conceden bendiciones.</div>'};
 const _dmL=dmgMon;dmgMon=function(m,d,crit){if(m&&m.isBot){botHurt(m,d,crit);return}_dmL(m,d,crit)};
 const _maL=monAt;monAt=function(wx,wy){let b=null,bd=1.1;for(const o of BOTA){if(o.dead)continue;const dd=Math.hypot(o.x-wx,o.y-.5-wy);if(dd<bd){bd=dd;b=o}}return b||_maL(wx,wy)};
-const _hudB=hud;hud=function(){_hudB();const T=TARGET;if(T&&T.isBot&&!T.dead){const tg=$('uTgt');tg.style.display='block';tg.innerHTML=`<b>${PKI[T.pk?2:0]} ${T.n} <span style="opacity:.7;font-weight:normal">Nv ${T.lv}</span></b><div class="bar e"><i style="width:${Math.max(0,T.hp/T.mhp*100)}%"></i></div>`}
+const _hudB=hud;hud=function(){const T=TARGET;if(T&&T.isBot){TARGET=null;try{_hudB()}finally{TARGET=T}}else _hudB();if(T&&T.isBot&&!T.dead){const tg=$('uTgt');tg.style.display='block';tg.innerHTML=`<b>${PKI[T.pk?2:0]} ${T.n} <span style="opacity:.7;font-weight:normal">Nv ${T.lv}</span></b><div class="bar e"><i style="width:${Math.max(0,T.hp/T.mhp*100)}%"></i></div>`}
  const bf=$('aBuff');if(bf){const k=pkLevel();if(k){const left=k===1?Math.ceil((MG.agr-Date.now())/60000)+' min':'';bf.textContent+=' '+PKI[k]+PKN[k]+(left?' '+left:'')}}};
 
 // ===== Aventureros: personajes controlados por el juego que viven en el mundo =====
@@ -121,7 +121,7 @@ drawBot=function(b,camx,camy){const sx=Math.round(b.x*TS-camx),sy=Math.round(b.y
  const s={race,eq:Object.assign({},EQ),t:P.t,mv:P.moving,ct:castT,lg:lunge};
  race=b.race;for(const k in EQ)EQ[k]=b.eq[k]||'';P.t=b.t;P.moving=!!b.mv;castT=0;lunge=b.lg>0?b.lg:0;
  try{if(b.fl>0){g.globalAlpha=.85}drawSprite(sx,sy,b.dir,b.mv?(Math.floor(b.t)%4):0)}finally{race=s.race;Object.assign(EQ,s.eq);P.t=s.t;P.moving=s.mv;castT=s.ct;lunge=s.lg;g.globalAlpha=1}
- if(S.names){g.font='8px monospace';g.textAlign='center';const txt=(b.pk&&b.hostile?'🔴 ':'')+b.n;g.fillStyle='#000';g.fillText(txt,sx+1,sy-55);g.fillStyle=b.pk&&b.hostile?'#f66':'#6f6';g.fillText(txt,sx,sy-56)}
+ if(S.names){g.font='8px monospace';g.textAlign='center';const txt=(b.pk&&b.hostile?'🔴 ':'')+gtag(b)+b.n;g.fillStyle='#000';g.fillText(txt,sx+1,sy-55);g.fillStyle=b.pk&&b.hostile?'#f66':'#6f6';g.fillText(txt,sx,sy-56)}
  if(b.hp<b.mhp){const w=22,x=sx-w/2,y=sy-62;g.fillStyle='#000a';g.fillRect(x-1,y-1,w+2,5);g.fillStyle='#3c3';g.fillRect(x,y,Math.max(0,w*b.hp/b.mhp),3)}
  if(b.sp){g.font='9px monospace';const tw=Math.min(120,g.measureText(b.sp.t).width+8),y=sy-76;g.globalAlpha=Math.min(1,b.sp.l);g.fillStyle='#000a';g.fillRect(sx-tw/2,y-9,tw,13);g.fillStyle='#fff';g.fillText(b.sp.t.slice(0,22),sx,y);g.globalAlpha=1}};
 // ----- estadisticas para equilibrar -----
