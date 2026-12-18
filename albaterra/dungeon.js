@@ -1,7 +1,7 @@
 // Mazmorras: portal en cada pueblo, sala de combate, puzle de runas y jefe con ataques marcados
 (function(){
 const BX=6,BY=6,DW=84,DH=34,FLOOR=10,WALL=11,LAVA=12;
-const K={bh:4,bl:1,ra:1,c:3.74,bk:.85,tk:2.4};const sc=l=>K.c/(l+6.7);let DG=null,ENT=[],OWMON=null,SAVE=null,NO_S=0,TG=[],lastIdx=-1;
+const K={bh:4,bl:1,ra:1,c:3.74,bk:.85,tk:2.4};const sc=l=>K.c/(l+6.7)*(l<20?.5+.5*l/20:1);let DG=null,ENT=[],OWMON=null,SAVE=null,NO_S=0,TG=[],lastIdx=-1;
 const FLASH=['#ff5a5a','#5aa8ff','#5adf7a','#ffd23c'],SYM=['▲','●','■','◆'],TONE=[262,330,392,523];
 const tone=(f,d,t,v)=>{try{if(AC&&AC.state==='running'&&S.sfx)note(AC.currentTime,f,d||.25,t||'triangle',v||.14,sg)}catch(e){}};
 const ix=(x,y)=>(BY+y)*WS+BX+x;
@@ -34,7 +34,7 @@ function build(lv){
  const seq=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[seq[i],seq[j]]=[seq[j],seq[i]]}
  DG={on:1,lv,pool:tierPool(lv),g1:0,g2:0,boss:null,bossSpawned:0,done:0,chest:null,
   plates:[[40,11],[46,11],[40,19],[46,19]].map(p=>({x:p[0]+.5,y:p[1]+.5})),altar:{x:43.5,y:15.5},seq,k:0,show:-1,showT:0,phase:'idle',pT:0,lit:[0,0,0,0],ph1:0,ph2:0,tT:3,t0:performance.now(),exitP:null,msgT:0}}
-function spawnA(){const n=Math.round((6+Math.min(4,Math.floor(DG.lv/40)))*K.ra*(DG.q?(DG.lv<40?1:1.3):1));for(let i=0;i<n;i++){let x,y,t=0;do{x=19+Math.random()*13;y=9+Math.random()*13;t++}while(t<20&&(SOL[ix(Math.floor(x),Math.floor(y))]));MON.push(mk(DG.pool.p[i%DG.pool.p.length],BX+x,BY+y,Math.max(1,DG.lv-1+Math.floor(Math.random()*3)),false,'A'))}}
+function spawnA(){const n=Math.round((6+Math.min(4,Math.floor(DG.lv/40)))*K.ra*(DG.q?(DG.lv<60?1:1.3):1));for(let i=0;i<n;i++){let x,y,t=0;do{x=19+Math.random()*13;y=9+Math.random()*13;t++}while(t<20&&(SOL[ix(Math.floor(x),Math.floor(y))]));MON.push(mk(DG.pool.p[i%DG.pool.p.length],BX+x,BY+y,Math.max(1,DG.lv-1+Math.floor(Math.random()*3)),false,'A'))}}
 function enter(e){if(DG)return;DG={};build(e.lv);DG.ent=e;DG.q=e.q||null;DG.pz=e.q?e.q.pz:(e.pz||0);DG.bp=e.q?e.q.bp:(e.bp||0);if(e.q)DG.pool={p:DG.pool.p,b:e.q.bt};OWMON=MON.slice();MON.length=0;NO_S=NO;NO=0;TARGET=null;PATH=null;WANT=null;
  P.x=BX+7.5;P.y=BY+15.5;spawnA();say((e.q?'Quest «'+e.q.name+'»':(e.nm||'Mazmorra'))+' (Nv '+e.lv+'): elimina a todos para abrir la reja');hint()}
 function exit(){if(!DG)return;const e=DG.ent;
@@ -111,7 +111,7 @@ function tick(dt){if(!DG){setBtn();return}
  const D=DG;
  if(!D.g1&&D.pool&&!MON.some(m=>m.dgr==='A'&&!m.dead&&m.hp>0)){D.g1=1;openGate(33,14,33,16);say('La reja se abre')}
  puzzle(dt);
- if(D.g2&&!D.bossSpawned&&P.x>BX+57){D.bossSpawned=1;const b=mk(D.pool.b,BX+66.5,BY+14,D.lv+K.bl,true,'B');b.mhp=b.hp=Math.round(b.hp*1);b.dk=sc(D.lv)*K.bk;if(D.q){b.dk*=(D.lv<40?1:1.5)*Math.max(1,D.lv/150);b.nm=D.q.boss;b.mhp=b.hp=Math.round(b.hp*D.q.hard);b.rare=1}D.boss=b;MON.push(b);say(['¡El guardián despierta! Esquiva los círculos rojos','¡El guardián despierta! Esquiva la línea de golpes rojos','¡El guardián despierta! Llueven golpes rojos: no te quedes quieto'][D.bp]);shake=6;tone(98,.9,'sawtooth',.18)}
+ if(D.g2&&!D.bossSpawned&&P.x>BX+57){D.bossSpawned=1;const b=mk(D.pool.b,BX+66.5,BY+14,D.lv+K.bl,true,'B');b.mhp=b.hp=Math.round(b.hp*(D.lv<20?.6:1));b.dk=sc(D.lv)*K.bk*(D.lv<20?.7:1);if(D.q){b.dk*=(D.lv<60?.6:1.5)*Math.max(1,D.lv/150);b.nm=D.q.boss;b.mhp=b.hp=Math.round(b.hp*D.q.hard);b.rare=1}D.boss=b;MON.push(b);say(['¡El guardián despierta! Esquiva los círculos rojos','¡El guardián despierta! Esquiva la línea de golpes rojos','¡El guardián despierta! Llueven golpes rojos: no te quedes quieto'][D.bp]);shake=6;tone(98,.9,'sawtooth',.18)}
  bossFight(dt);
  if(D.chest&&!D.chest.open&&Math.hypot(P.x-D.chest.x,P.y-D.chest.y)<1.5){D.chest.open=1;const g=Math.round(300*Math.pow(D.lv,1.1)),p=3+Math.floor(Math.random()*3);GOLD+=g;const pn=POTS[POTS.reduce((a,n,i)=>(ITEMS[NM[n]]&&(ITEMS[NM[n]].req||0)<=D.lv?i:a),0)];INV[pn]=(INV[pn]||0)+p;fxText(P.x,P.y-1.5,'+'+g+' oro','#ffd23c');say('Cofre: '+g+' oro y '+p+' '+pn);if(D.q)reward(D.q);tone(784,.3);tone(1047,.4)}
  setBtn()}
