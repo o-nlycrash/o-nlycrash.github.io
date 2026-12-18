@@ -13,8 +13,8 @@ const cv=$('c'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
 const Q=new URLSearchParams(location.search);
 const IMG={};let pend=0;
 function ld(k,src){pend++;const i=new Image();i.onload=()=>{if(--pend==0)boot()};i.src=src;IMG[k]=i}
-const RACES=[['race_humano',33],['race_elfo',29]];let race=0;
-RACES.forEach(r=>ld(r[0],'../img/'+r[0]+'.png'));
+const RACES=[['hero',44],['race_elfo',29]];let race=0;
+RACES.forEach(r=>ld(r[0],r[0]==='hero'?'hero.png':'../img/'+r[0]+'.png'));
 ld('T','../img/tiles.png');ld('B','../img/biomes.png');ld('tree','../img/o_tree.png');
 ['barrel1','crate1','crate2','rock1','rock2','rock3'].forEach(n=>ld(n,'../img/o_'+n+'.png'));
 ld('ground','ground.png');for(let i=0;i<30;i++)ld('n'+i,'nat/'+i+'.png');for(let i=0;i<15;i++)ld('b'+i,'bld/'+i+'.png');
@@ -162,6 +162,8 @@ function building(b,key){
  return BC[key]={c,ox:ov,oy:10,w,d}}
 // ---------- sprite del jugador ----------
 function drawSprite(sx,sy,dir,fr){const [k,w]=RACES[race],im=IMG[k],h=im.height;
+ if(k==='hero'){const row={2:0,3:1,1:2,0:3}[dir];g.drawImage(im,(fr%4)*44,row*72,44,72,Math.round(sx)-22,Math.round(sy)-69,44,72);return}
+ fr=fr%2;
  const base=dir===2?0:dir===0?2:4,f=base+(fr?1:0),flip=dir===3;
  g.save();g.translate(Math.round(sx),Math.round(sy));if(flip)g.scale(-1,1);g.drawImage(im,f*w,0,w,h,-Math.round(w/2),-h+3,w,h);g.restore()}
 
@@ -173,7 +175,7 @@ function outlined(im){const w=im.width,h=im.height,c=document.createElement('can
  const t=document.createElement('canvas');t.width=w;t.height=h;const tx=t.getContext('2d');tx.drawImage(im,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle='#1b1420';tx.fillRect(0,0,w,h);
  for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])x.drawImage(t,dx,dy);x.drawImage(im,0,0);return c}
 function boot(){
- for(const r of RACES)if(IMG[r[0]]&&!IMG[r[0]]._o){IMG[r[0]]=outlined(IMG[r[0]]);IMG[r[0]]._o=1}
+ for(const r of RACES)if(r[0]!=='hero'&&IMG[r[0]]&&!IMG[r[0]]._o){IMG[r[0]]=outlined(IMG[r[0]]);IMG[r[0]]._o=1}
  bld();
  const gc=document.createElement('canvas');gc.width=gc.height=WS;const gx=gc.getContext('2d');gx.drawImage(IMG.ground,0,0);
  const id=gx.getImageData(0,0,WS,WS).data;GR=new Uint8Array(WS*WS);for(let i=0;i<WS*WS;i++){GR[i]=id[i*4];if(GR[i]===7||GR[i]===12)SOL[i]=1}
@@ -237,8 +239,8 @@ function draw(ts){
   L.push({y:b.by+s.d-.05,im:s.c,px:px,py:py,raw:1})}
  L.push({y:P.y+.25,pl:1});
  L.sort((a,b)=>a.y-b.y);
- for(const o of L){if(o.pl){drawSprite(Math.round(P.x*TS-camx),Math.round(P.y*TS-camy+10),P.dir,P.moving?(Math.floor(P.t)%2):0);
-   g.fillStyle='#6f6';g.font='8px monospace';g.textAlign='center';g.fillText('Crash',Math.round(P.x*TS-camx),Math.round(P.y*TS-camy-52));continue}
+ for(const o of L){if(o.pl){drawSprite(Math.round(P.x*TS-camx),Math.round(P.y*TS-camy+10),P.dir,P.moving?(Math.floor(P.t)%4):0);
+   g.fillStyle='#6f6';g.font='8px monospace';g.textAlign='center';g.fillText('Crash',Math.round(P.x*TS-camx),Math.round(P.y*TS-camy-62));continue}
   if(o.raw)g.drawImage(o.im,Math.round(o.px),Math.round(o.py));else g.drawImage(o.im,Math.round(o.px-o.im.width/2),Math.round(o.py-o.im.height))}
  // nombres de ciudades
  g.textAlign='center';g.font='8px monospace';
