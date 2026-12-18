@@ -17,7 +17,7 @@ const RACES=[['hero',44],['race_elfo',29]];let race=0;
 RACES.forEach(r=>ld(r[0],r[0]==='hero'?'hero.png':'../img/'+r[0]+'.png'));
 ld('T','../img/tiles.png');ld('B','../img/biomes.png');ld('tree','../img/o_tree.png');
 ['barrel1','crate1','crate2','rock1','rock2','rock3'].forEach(n=>ld(n,'../img/o_'+n+'.png'));
-ld('ground','ground.png');for(let i=0;i<30;i++)ld('n'+i,'nat/'+i+'.png');for(let i=0;i<15;i++)ld('b'+i,'bld/'+i+'.png');
+ld('ground','ground.png');for(let i=0;i<30;i++)ld('n'+i,'nat/'+i+'.png');for(let i=0;i<15;i++)ld('b'+i,'bld/'+i+'.png');ld('kit','kit.png');for(let i=0;i<41;i++)ld('f'+i,'fur/'+i+'.png');
 let META,OBJ,GR,SOL=new Uint8Array(WS*WS);
 pend++;fetch('meta.json').then(r=>r.json()).then(m=>{META=m;if(--pend==0)boot()});
 pend++;fetch('objs.bin').then(r=>r.arrayBuffer()).then(b=>{OBJ=new DataView(b);if(--pend==0)boot()});
@@ -119,8 +119,57 @@ function facade(x,w,h,x0,y0,wallk,doorX){const wc=WALL[wallk]||WALL.stone;
   x.fillStyle=OUT;x.fillRect(wx-1,y0+8,14,16);x.fillStyle='#6a4228';x.fillRect(wx,y0+9,12,14);x.fillStyle='#3a6a9a';x.fillRect(wx+1,y0+10,10,12);x.fillStyle='#9ad0f0';x.fillRect(wx+2,y0+11,4,5);x.fillStyle='#6a4228';x.fillRect(wx+5,y0+10,2,12);x.fillRect(wx+1,y0+15,10,1)}
  // puerta
  x.fillStyle=OUT;x.fillRect(doorX-9,y0+h-27,18,27);x.fillStyle='#6a4228';x.fillRect(doorX-8,y0+h-26,16,26);x.fillStyle='#8a5a30';x.fillRect(doorX-6,y0+h-24,5,24);x.fillRect(doorX+1,y0+h-24,5,24);x.fillStyle='#e8c040';x.fillRect(doorX+4,y0+h-12,2,2)}
+// ---------- casas enterables (techo que se desvanece) ----------
+const KW={stone:[0,0,8],plaster:[1,1,6],wood:[2,2,6],sandstone:[3,3,5],cobble:[4,4,5]};
+const KROOF={dark:2,moss:3,red:0,snow:5,sand:6,none:7};
+const KFLOOR={home:0,shop:1,smith:2,library:1,tavern:0,temple:8,magic:4,depot:2,bank:2};
+const FUR={home:{b:[5,11,8,9,16,6],m:[0,4,14,12,1,2],r:29},shop:{b:[8,10,9,10,11,8],m:[25,15,14,12],r:0},smith:{b:[21,23,20,16,22,14,24],m:[22,14,15,20],r:0},
+ library:{b:[8,8,8,28,8,8],m:[0,2,27,0,3,28],r:29},tavern:{b:[14,36,16,14,36,14],m:[1,4,0,3,1,4],r:0},temple:{b:[34,28,33,28,34],m:[28,27,28],r:29},
+ magic:{b:[10,8,35,10,8],m:[28,27,1,28],r:30},depot:{b:[15,26,12,39,15,13],m:[14,15,39,12],r:0},bank:{b:[26,12,13,26,31],m:[12,13,28],r:0},tower:{b:[15,14,12,5],m:[14,15],r:0}};
+function house(b,key){
+ const w=Math.round(b.w),d=Math.round(b.d),k=b.t==='tower'?'tower':(b.k||'home'),hv=hash(key,11);
+ const wc=KW[b.wall]||KW.stone,kit=IMG.kit;
+ const T=(x,sx,sy,dx,dy)=>x.drawImage(kit,sx*32,sy*32,32,32,dx*32,dy*32,32,32);
+ const c=document.createElement('canvas');c.width=w*32;c.height=d*32;const x=c.getContext('2d');
+ const fl=KFLOOR[k]!==undefined?KFLOOR[k]:0;
+ for(let yy=1;yy<d-1;yy++)for(let xx=1;xx<w-1;xx++)T(x,fl,4,xx,yy);
+ const dc=Math.max(1,Math.min(w-2,(b.dt||2)+((b.dw||1)>>1)));
+ const rug=(FUR[k]||FUR.home).r;
+ if(k==='temple'||k==='bank')for(let yy=1;yy<d-1;yy++)T(x,3,4,dc,yy);
+ // paredes: fondo y laterales
+ for(let xx=0;xx<w;xx++)T(x,wc[0],2,xx,0);
+ for(let yy=1;yy<d-1;yy++){T(x,wc[0],2,0,yy);T(x,wc[0],2,w-1,yy)}
+ // fachada con ventanas y puerta
+ for(let xx=0;xx<w;xx++){const win=xx>0&&xx<w-1&&xx!==dc&&Math.abs(xx-dc)>=1&&((xx+hv)%2===0);T(x,xx===dc?wc[2]:win?wc[1]:wc[0],xx===dc||win?3:2,xx,d-1)}
+ // sombras suaves de pared
+ x.fillStyle='#0003';x.fillRect(32,32,(w-2)*32,4);x.fillRect(32,32,4,(d-2)*32);x.fillRect((w-1)*32-4,32,4,(d-2)*32);
+ // tejado (cubre filas 0..d-2); la ultima es el alero
+ const rc=document.createElement('canvas');rc.width=w*32;rc.height=(d-1)*32;const rx=rc.getContext('2d');
+ const rid=KROOF[b.roof]!==undefined?KROOF[b.roof]:1;
+ for(let yy=0;yy<d-1;yy++)for(let xx=0;xx<w;xx++)T(rx,rid,yy===d-2?1:0,xx,yy);
+ rx.strokeStyle='#1b1420';rx.lineWidth=2;rx.strokeRect(1,1,w*32-2,(d-1)*32-2);
+ // muebles
+ const occ=[];for(let yy=0;yy<d;yy++)occ.push(new Array(w).fill(0));
+ for(let xx=0;xx<w;xx++){occ[0][xx]=occ[d-1][xx]=1}for(let yy=0;yy<d;yy++){occ[yy][0]=occ[yy][w-1]=1}
+ for(let yy=1;yy<d;yy++)occ[yy][dc]=2; // pasillo de la puerta
+ occ[d-2][dc-1]=occ[d-2][dc+1]=occ[d-2][dc-1]||3;
+ const fur=[];const F=FUR[k]||FUR.home;
+ function put(id,xx,yy){const im=IMG['f'+id];if(!im)return false;const sp=Math.max(1,Math.ceil(im.width/32));
+  for(let i=0;i<sp;i++)if(xx+i>=w-1||yy>=d-1||yy<1||occ[yy][xx+i])return false;
+  for(let i=0;i<sp;i++)occ[yy][xx+i]=1;
+  fur.push({im,px:xx*32+((sp*32-im.width)>>1),by:(yy+1)*32-2,y:yy+1-.05,tx:xx,sp,yy});return true}
+ if(rug&&d>=6){const im=IMG['f'+rug];if(im){const rw=Math.min(w-2,Math.max(2,Math.ceil(im.width/32)))*1;/* alfombra decorativa, sin bloqueo */
+   x.drawImage(im,Math.round(((w*32)-im.width)/2+(dc<w/2?32:-32)*0),Math.round((d*32)/2-im.height/2+6));}}
+ let bi=hv;for(let xx=1;xx<w-1;xx++){if(xx===dc)continue;const id=F.b[(bi++)%F.b.length];put(id,xx,1)}
+ // filas medias: lado izquierdo y derecho, sin tocar el pasillo
+ let mi=hv>>2;for(let yy=3;yy<=d-3;yy+=2)for(let xx=1;xx<w-1;xx++){if(Math.abs(xx-dc)<2)continue;if((xx+yy+hv)%2)continue;put(F.m[(mi++)%F.m.length],xx,yy)}
+ // sala de las tiendas: mostrador cerca de la puerta
+ if(k==='shop'||k==='depot'||k==='bank'){for(let xx=1;xx<dc-1;xx++)put(k==='bank'?26:25,xx,d-3)}
+ const solid=new Uint8Array(w*d);for(let yy=0;yy<d;yy++)for(let xx=0;xx<w;xx++)if(occ[yy][xx]===1)solid[yy*w+xx]=1;
+ return {c,ox:0,oy:0,w,d,house:1,rc,rf:1,fur,solid,dc}}
 function building(b,key){
  if(BC[key])return BC[key];
+ if((b.t==='bld'||b.t==='tower')&&Math.round(b.w)>=4&&Math.round(b.d)>=4)return BC[key]=house(b,key);
  let w,d,x0,y0;
  if(b.t==='wall'){const hz=Math.abs(b.x2-b.x1)>=Math.abs(b.y2-b.y1);const c=document.createElement('canvas');
   const L=Math.round(hz?Math.abs(b.x2-b.x1):Math.abs(b.y2-b.y1));c.width=hz?L*32:32;c.height=hz?64:L*32+32;const x=c.getContext('2d');
@@ -189,6 +238,7 @@ function boot(){
   if(b.t==='wall'){const hz=Math.abs(b.x2-b.x1)>=Math.abs(b.y2-b.y1);bx=Math.round(Math.min(b.x1,b.x2));by=Math.round(Math.min(b.y1,b.y2))-(hz?1:0)}
   else if(b.x0!==undefined){bx=b.x0+(s.dx||0);by=b.y0+(s.dy||0)}else{bx=Math.round(b.x-s.w/2);by=Math.round(b.y-s.d/2)}
   BL.push({s,bx,by,i});
+  if(s.house){for(let yy=0;yy<s.d;yy++)for(let xx=0;xx<s.w;xx++)if(bx+xx>=0&&by+yy>=0&&bx+xx<WS&&by+yy<WS)SOL[(by+yy)*WS+bx+xx]=s.solid[yy*s.w+xx]?1:0;return}
   const th=b.t==='wall'?(Math.abs(b.x2-b.x1)>=Math.abs(b.y2-b.y1)?1:s.d):s.d;
   for(let yy=by+(b.t==='bld'||b.t==='tower'?Math.max(0,s.d-2):0);yy<by+(b.t==='wall'?(s.d===2?2:s.d):s.d);yy++)for(let xx=bx;xx<bx+s.w;xx++)if(xx>=0&&yy>=0&&xx<WS&&yy<WS)SOL[yy*WS+xx]=1;
   // el tejado tambien bloquea (no se puede entrar a la casa)
@@ -219,7 +269,8 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
 function hud(){let n='',bd=1e9;for(const t of META.towns){const d=Math.hypot(t[1]-P.x,t[2]-P.y);if(d<t[3]+10&&d<bd){bd=d;n=t[0]}}
  $('hud').textContent=(n||'Tierras salvajes')+' · '+Math.floor(P.x)+','+Math.floor(P.y)+' · WASD/flechas · Shift correr · C raza'}
 function lowerBound(a,v){let lo=0,hi=NO;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<v)lo=m+1;else hi=m}return lo}
-function draw(ts){
+let fdt=.016,lts=0;
+function draw(ts){fdt=Math.min(.1,(ts-lts)/1000||.016);lts=ts;
  zoom=Math.max(1.5,Math.floor(Math.min(innerWidth/(TS*15),innerHeight/(TS*8.5))*2)/2);
  const w=Math.ceil(innerWidth/zoom),h=Math.ceil(innerHeight/zoom);
  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;g.imageSmoothingEnabled=false}
@@ -236,13 +287,20 @@ function draw(ts){
  // OY esta ordenado asc solo si se mantuvo el orden original: se garantiza al exportar
  for(let i=ya;i<yb&&i<NO;i++){const px=OX[i]/4*TS-camx;if(px<-80||px>w+80)continue;const n=META.names[OT[i]],s=SP[n];
   L.push({y:OY[i]/4,im:Array.isArray(s)?s[OX[i]%s.length]:s,px,py:OY[i]/4*TS-camy})}
+ const RF=[];
  for(const b of BL){const s=b.s,px=b.bx*TS-camx-s.ox,py=b.by*TS-camy-s.oy;if(px>w||py>h||px+s.c.width<0||py+s.c.height<0)continue;
+  if(s.house){g.drawImage(s.c,Math.round(px),Math.round(py));
+   const inside=P.x>b.bx+.15&&P.x<b.bx+s.w-.15&&P.y>b.by+.3&&P.y<b.by+s.d-.05;
+   const tg=inside?0:1;b.f=(b.f===undefined?tg:b.f)+(tg-(b.f===undefined?tg:b.f))*Math.min(1,fdt*7);
+   for(const f of s.fur)L.push({y:b.by+f.y,im:f.im,px:px+f.px,py:py+f.by,raw:1});
+   if(b.f>.02)RF.push({s,px,py,a:b.f});continue}
   L.push({y:b.by+s.d-.05,im:s.c,px:px,py:py,raw:1})}
  L.push({y:P.y+.25,pl:1});
  L.sort((a,b)=>a.y-b.y);
  for(const o of L){if(o.pl){drawSprite(Math.round(P.x*TS-camx),Math.round(P.y*TS-camy+10),P.dir,P.moving?(Math.floor(P.t)%4):0);
    g.fillStyle='#6f6';g.font='8px monospace';g.textAlign='center';g.fillText('Crash',Math.round(P.x*TS-camx),Math.round(P.y*TS-camy-62));continue}
   if(o.raw)g.drawImage(o.im,Math.round(o.px),Math.round(o.py));else g.drawImage(o.im,Math.round(o.px-o.im.width/2),Math.round(o.py-o.im.height))}
+ for(const r of RF){g.globalAlpha=r.a;g.drawImage(r.s.rc,Math.round(r.px),Math.round(r.py));}g.globalAlpha=1;
  // nombres de ciudades
  g.textAlign='center';g.font='8px monospace';
  for(const t of META.towns){const px=t[1]*TS-camx,py=t[2]*TS-camy-60;if(px<-60||px>w+60||py<-20||py>h+20)continue;g.fillStyle='#000a';g.fillText(t[0],px+1,py+1);g.fillStyle=t[4]?'#ffd860':'#fff';g.fillText(t[0],px,py)}
