@@ -376,7 +376,7 @@ function spawnMon(){if(!HB)return;const a=Math.random()*6.283,d=9+Math.random()*
  if(tx<2||ty<2||tx>=WS-2||ty>=WS-2||SOL[ty*WS+tx]||HB[ty*WS+tx])return;const gid=GR[ty*WS+tx];if([2,3,9,14,15,7,12].includes(gid)||inTown(x,y,6))return;
  const set=GM[gid]||[0,4];const t=set[Math.floor(Math.random()*set.length)],T=MT[t];
  const boss=Math.random()<.012&&!MON.some(o=>o.boss)&&LV>=3;const zl=zoneLv(x,y),lv=Math.max(1,Math.round(zl*(.92+Math.random()*.16)));const hpv=Math.round((boss?T.hp*6:T.hp)*mHp(lv));MON.push({lv,boss,t,x:tx+.5,y:ty+.5,hp:hpv,mhp:hpv,st:0,dir:3,wt:0,cd:0,fl:0,dead:0,ph:Math.random()*9,wx:0,wy:0,wd:0,kx:0,ky:0,fr:0,mv:0})}
-let GOLD=0,INV={},LOOT=[];var FED=420,DEP={g:0,i:{}},EQ={w:'',a:'',h:'',s:'',b:'',r:''},QS={};
+let GOLD=0,INV={},LOOT=[];var FED=420,DEP={g:0,i:{}},EQ={w:'',a:'',h:'',s:'',b:'',r:'',l:''},QS={};
 try{const sv=JSON.parse(localStorage.getItem('pm_inv')||'{}');GOLD=sv.g||0;INV=sv.i||{};if(sv.e)for(const k in EQ)EQ[k]=sv.e[k]||'';if(sv.q)QS=sv.q;if(sv.d)DEP=sv.d;if(sv.f!=null)FED=sv.f;if(sv.c){VOC=sv.c.v||'';TXP=sv.c.t||0;if(sv.c.sk)for(const k in SK)if(sv.c.sk[k])SK[k]=sv.c.sk[k]}}catch(e){}
 function saveInv(){try{localStorage.setItem('pm_inv',JSON.stringify({g:GOLD,i:INV,e:EQ,q:QS,d:DEP,f:Math.round(FED),c:{v:VOC,t:TXP,sk:SK}}))}catch(e){}}
 const DROPS=[[['Gel de slime','🟢'],['Colmillo','🦷'],['Hueso','🦴'],['Garrote roto','🪵'],['Cola de rata','🐀'],['Seda de araña','🕸️'],['Pelaje blanco','🤍'],['Cristal de hielo','💠'],['Aguijón','🦂'],['Venda','🩹'],['Pata de sapo','🐸'],['Carne podrida','🧟']],[]];
@@ -511,7 +511,7 @@ function drawMon(m,camx,camy){const T=MT[m.t],im=IMG.mon;let sx=m.x*TS-camx,sy=m
  {const q=SC*(m.boss?1.5:1);g.scale(q,q)}g.drawImage(im,col*MCW,m.t*MCH,MCW,MCH,-MCW/2,-MCH,MCW,MCH);
  if(m.fl>0){g.globalCompositeOperation='lighter';g.globalAlpha=.7;g.drawImage(im,col*MCW,m.t*MCH,MCW,MCH,-MCW/2,-MCH,MCW,MCH);g.globalCompositeOperation='source-over'}
  g.restore();g.globalAlpha=1;
- if(m.boss&&!m.dead){g.font='bold 9px monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('JEFE '+T.n,Math.round(sx)+1,Math.round(sy-MCH*SC*1.5-6));g.fillStyle='#f66';g.fillText('JEFE '+T.n,Math.round(sx),Math.round(sy-MCH*SC*1.5-7))}
+ if(m.boss&&!m.dead){g.font='bold 9px monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('JEFE '+(m.nm||T.n),Math.round(sx)+1,Math.round(sy-MCH*SC*1.5-6));g.fillStyle='#f66';g.fillText('JEFE '+(m.nm||T.n),Math.round(sx),Math.round(sy-MCH*SC*1.5-7))}
  if(m.hp<m.mhp&&!m.dead){const w=22,x=Math.round(sx-w/2),y=Math.round(sy-MCH*SC-2);g.fillStyle='#000a';g.fillRect(x-1,y-1,w+2,5);g.fillStyle='#3c3';g.fillRect(x,y,Math.max(0,w*m.hp/m.mhp),3)}}
 function drawFX(camx,camy,dt){for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;if(f.t>1){FX.splice(i,1);continue}
  const x=f.x*TS-camx,y=f.y*TS-camy-f.t*22;g.globalAlpha=1-f.t*f.t;g.font='bold 10px monospace';g.textAlign='center';g.fillStyle='#000';g.fillText(f.txt,x+1,y+1);g.fillStyle=f.col;g.fillText(f.txt,x,y);g.globalAlpha=1}}
@@ -579,4 +579,4 @@ function draw(ts){fdt=Math.min(.1,(ts-lts)/1000||.016);lts=ts;
  g.textAlign='center';g.font='8px monospace';
  for(const t of META.towns){const px=t[1]*TS-camx,py=t[2]*TS-camy-60;if(px<-60||px>w+60||py<-20||py>h+20)continue;g.fillStyle='#000a';g.fillText(t[0],px+1,py+1);g.fillStyle=t[4]?'#ffd860':'#fff';g.fillText(t[0],px,py)}
 }
-</script><script src="gear.js?v=1"></script><script src="world.js?v=1"></script><script src="ui.js?v=19"></script><script src="magic.js?v=4"></script><script src="death.js?v=2"></script><script src="life.js?v=5"></script><script src="social.js?v=2"></script><script src="extras.js?v=3"></script><script src="spells.js?v=1"></script><script src="fx.js?v=2"></script><script src="anim.js?v=1"></script><script src="aim.js?v=2"></script><script src="dungeon.js?v=3"></script><script src="events.js?v=1"></script><script src="sound.js?v=1"></script><script src="guia.js?v=3"></script></body></html>
+</script><script src="gear.js?v=1"></script><script src="world.js?v=1"></script><script src="ui.js?v=20"></script><script src="content.js?v=2"></script><script src="magic.js?v=4"></script><script src="death.js?v=2"></script><script src="life.js?v=5"></script><script src="social.js?v=2"></script><script src="extras.js?v=3"></script><script src="spells.js?v=1"></script><script src="fx.js?v=2"></script><script src="anim.js?v=1"></script><script src="aim.js?v=2"></script><script src="dungeon.js?v=4"></script><script src="events.js?v=2"></script><script src="sound.js?v=1"></script><script src="guia.js?v=3"></script></body></html>
