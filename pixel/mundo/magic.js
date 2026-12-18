@@ -125,3 +125,50 @@ const _rsm=renderShop;renderShop=function(){_rsm();if(!SHOP||SHOP.tipo!=='mag'||
 let magDone=false;function addMages(){if(magDone)return;magDone=true;const nm=['Ilario','Selene','Bruno','Calíope','Teo','Nerea','Osian','Lumi','Arvel','Zaira','Dante','Iris','Kael','Mara','Evo','Noa','Rúa','Sael','Tuli'];let k=0;
  for(let i=1;i<META.towns.length;i++){const t=META.towns[i];if(!t[4])continue;NPCS.push({n:'Mago '+nm[k++%nm.length]+' · '+t[0],tipo:'mag',sp:3,ox:-7,oy:-3,town:i,stock:[],txt:'Aquí se enseñan los hechizos y se venden runas. Cada carga se gasta al usarla, así que lleva las que necesites.'})}}
 const _inm=initNpcs;initNpcs=function(){addMages();_inm()};
+// ---------- Estamina: baja al matar, regenera fuera de linea ----------
+const STMAX=2520; // 42 h en minutos
+if(typeof MG.stam!=='number')MG.stam=STMAX;
+if(!MG.kills)MG.kills=0;
+MG.lastKill=0;
+function stamMul(){const s=MG.stam;return s<=0?0:s<=840?.5:s>2340?1.5:1}
+function stamKill(){const t=NOW(),gap=MG.lastKill?(t-MG.lastKill)/60000:0;MG.lastKill=t;const drain=Math.min(5,Math.max(2,gap));const was=MG.stam;MG.stam=Math.max(0,MG.stam-drain);MG.kills++;
+ if(MG.train){MG.train=null}
+ if(was>840&&MG.stam<=840)say('Estamina baja: ganas la mitad de experiencia. Descansa fuera de línea para recuperarla.');
+ if(was>0&&MG.stam<=0)say('Estamina agotada: no ganas experiencia hasta que descanses.');saveMg()}
+const stamTxt=()=>{const m=Math.floor(MG.stam),h=Math.floor(m/60);return h+':'+String(m%60).padStart(2,'0')+' h'};
+// ----- fuera de linea: descanso de estamina y entrenamiento en estatuas -----
+if(typeof MG.pool!=='number')MG.pool=43200;
+const dayKey=()=>new Date().toISOString().slice(0,10);
+function applyOffline(){const now=Date.now(),seen=MG.seen||now,off=Math.max(0,(now-seen)/1000);MG.seen=now;
+ if(MG.poolDay!==dayKey()){MG.poolDay=dayKey();MG.pool=43200}
+ if(off>=600){const g=Math.min(STMAX-MG.stam,off/60/3);if(g>=1){MG.stam+=g;say('Descansaste y recuperaste '+Math.floor(g/60)+' h '+Math.floor(g%60)+' min de estamina')}}
+ if(MG.train&&off>=60){const sec=Math.min(off,MG.pool),k=MG.train.sk,rate=k==='mag'?.45:.3;MG.pool-=sec;const before=SK[k].l;addTry(k,sec*rate);MG.train=null;
+  const h=Math.floor(sec/3600),mi=Math.floor(sec%3600/60);say('Entrenaste '+h+' h '+mi+' min: '+SKN[k]+' '+before+' → '+SK[k].l+(sec<off?' (se acabó tu reserva diaria)':''))}
+ saveMg();saveInv()}
+setTimeout(()=>{try{applyOffline()}catch(e){}},900);
+setInterval(()=>{MG.seen=Date.now();saveMg()},20000);
+addEventListener('pagehide',()=>{MG.seen=Date.now();saveMg()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){MG.seen=Date.now();saveMg()}else applyOffline()});
+// ----- maestro de entrenamiento (estatuas) -----
+const STAT=[['mel','⚔️','Estatua de espada','Combate'],['dist','🏹','Estatua de arco','Distancia'],['def','🛡️','Estatua de escudo','Defensa'],['mag','🔮','Estatua de magia','Magia']];
+function startTrain(k){MG.train={sk:k};MG.seen=Date.now();saveMg();saveInv();renderShop()}
+function cancelTrain(){MG.train=null;saveMg();renderShop()}
+function logoutTrain(){MG.seen=Date.now();saveMg();saveInv();location.replace('salida.html')}
+const _rst=renderShop;renderShop=function(){_rst();if(!SHOP||SHOP.tipo!=='ent'||SHT!=='t')return;const el=$('shopb');const ph=Math.floor(MG.pool/3600),pm=Math.floor(MG.pool%3600/60);
+ let h=`<div style="margin-top:10px;opacity:.8">Reserva de entrenamiento de hoy: <b>${ph} h ${pm} min</b> · Estamina: <b>${stamTxt()}</b></div>`;
+ if(MG.train){const t=STAT.find(x=>x[0]===MG.train.sk);h+=`<div style="margin-top:8px;color:#9f9">Entrenando en la ${t[2]} (${t[3]}). Sal del juego para que cuente; al volver verás tu progreso.</div><div class="row"><span></span><span><button onclick="logoutTrain()">Salir del juego</button> <button onclick="cancelTrain()">Cancelar</button></span></div>`}
+ else{h+='<div style="margin-top:10px;font-weight:bold">Estatuas</div>';for(const [k,e,n,sn] of STAT){if(k==='dist'&&VOC!=='a'&&SK.dist.l<=10)continue;h+=`<div class="row"><span>${e} ${n}<small> ${sn} Nv ${SK[k].l}</small></span><button onclick="startTrain('${k}')">Entrenar</button></div>`}}
+ el.innerHTML+=h};
+let entDone=false;function addTrainers(){if(entDone)return;entDone=true;const nm=['Garro','Brisa','Haldor','Ysolda','Brenn','Taro','Mirel','Kuno','Isaura','Dagna','Fenn','Orla','Brum','Alka','Tiber','Selva','Rolf','Cira','Valen','Nilo'];let k=0;
+ for(let i=0;i<META.towns.length;i++){const t=META.towns[i];if(!t[4])continue;NPCS.push({n:'Maestro '+nm[k++%nm.length]+' · Entrenamiento',tipo:'ent',sp:0,ox:8,oy:4,town:i,stock:[],txt:'Aquí hay estatuas de entrenamiento. Elige una, sal del juego y tu personaje seguirá practicando mientras no estás (hasta 12 horas al día).'})}}
+const _int=initNpcs;initNpcs=function(){addTrainers();_int()};
+// ----- pantalla de estadisticas dentro de Personaje -----
+const _rPj=rPj;rPj=function(){let h=_rPj();const R=MRG[VOC||'g'],f=MG.promo?.67:1,st=MG.stam,col=st<=0?'#f66':st<=840?'#fc6':st>2340?'#7f7':'#ddd';
+ const spd=Math.round(spdMul()*100);let s='<h5>Estadísticas</h5><div class="det">';
+ const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
+ s+=kv('Estamina',`<span style="color:${col}">${stamTxt()}</span>`)+kv('Experiencia',stamMul()===1.5?'+50 % (estamina llena)':stamMul()===.5?'mitad (estamina baja)':stamMul()===0?'ninguna (sin estamina)':'normal');
+ s+=kv('Vida',Math.ceil(HP)+' / '+MAXHP)+kv('Maná',Math.floor(MP)+' / '+MAXMP)+kv('Regeneración','1 vida / '+(R.h*f).toFixed(1)+' s · 1 maná / '+(R.m*f/mpRegen()).toFixed(1)+' s'+(FED>0?'':' (hambre)'));
+ s+=kv('Ataque','+'+atk())+kv('Defensa','+'+def())+kv('Velocidad',spd+' %'+(NOW()<HASTE.t?' (prisa)':''))+kv('Capacidad',capUsed().toFixed(0)+' / '+capMax()+' oz');
+ s+=kv('Nivel de magia',SK.mag.l)+kv('Promoción',MG.promo?'Sí':'No')+kv('Monstruos derrotados',MG.kills)+kv('Experiencia total',Math.floor(XP)+' / '+xpNeed(LV));
+ s+='</div>';
+ return h+s};
