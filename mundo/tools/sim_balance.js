@@ -5,7 +5,7 @@ const ENG={hechicero:.45,druida:.45,paladin:.7,caballero:1,monje:1};
 const sk=L=>L<100?8+L*.85:93+(L-100)*.15;
 const mlOf=(v,L)=>{const m=L<100?L*.95:95+(L-100)*.28;return v==='hechicero'||v==='druida'?m:v==='caballero'?m*.12:m*.35};
 function best(v,L,f,key){let b=null,bv=-1;for(const k in I){const d=I[k];if(!f(d)||(d.lv&&d.lv>L)||(d.voc&&!d.voc.includes(v)))continue;const x=d[key]||0;if(x>bv){bv=x;b=d}}return b}
-function sim(v,maxH,stopL){const V=D.VOC[v],sp=D.SPELLS[v];let L=1,xp=0,gold=0,t=0,deaths=0,pots=0,kills=0,hp=D.maxHp(v,1),mp=D.maxMp(v,1);const lv={},cds={};let rd=0,lastT=0;let gear=null,gL=-1;
+function sim(v,maxH,stopL){const V=D.VOC[v],sp=D.SPELLS[v];D.DM=V.dm||1;const tl=[0,0];const dh={};let L=1,xp=0,gold=0,t=0,deaths=0,pots=0,kills=0,hp=D.maxHp(v,1),mp=D.maxMp(v,1);const lv={},cds={};let rd=0,lastT=0;let gear=null,gL=-1;
  while(t<maxH*3600&&L<stopL){
   if(gL!==L){gL=L;const sl=s=>best(v,L,d=>d.sl===s&&d.t==='armadura','arm'),a=[sl('casco'),sl('peto'),sl('piernas'),sl('botas'),best(v,L,d=>d.sl==='amuleto','arm')];
    gear={w:best(v,L,d=>d.t==='arma'&&(v==='hechicero'||v==='druida'?d.cls==='vara':v==='paladin'?d.cls!=='vara':d.cls==='melee'),'atk'),ar:a.reduce((x,i)=>x+(i?i.arm:0),0)-(V.main==='mag'?2:0),def:(v!=='hechicero'&&v!=='druida')?(best(v,L,d=>d.t==='escudo','def')||{def:0}).def:0,
@@ -27,11 +27,11 @@ function sim(v,maxH,stopL){const V=D.VOC[v],sp=D.SPELLS[v];let L=1,xp=0,gold=0,t
    if(Math.floor(fight/1.8)!==Math.floor((fight-.1)/1.8)&&Math.random()<.8){if(Math.random()>=D.calc.blockChance(S,def)){const raw=Math.round(rnd(M.dmin,M.dmax));hp-=PACK*ENG[v]*Math.max(0,raw-rnd((ar+buf.arm)*.4,ar+buf.arm))}}
    if(hp<MH*.35&&hp>0&&gear.hpP&&potCd<=0){potCd=1.5;pots++;hp+=gear.hpP.heal;gold-=gear.hpP.b;if(gear.hpP.mana)mp=Math.min(MM,mp+gear.hpP.mana)}
    if(mp<MM*.2&&gear.mpP&&V.main==='mag'&&potCd<=0){potCd=1.5;pots++;mp=Math.min(MM,mp+gear.mpP.mana);gold-=gear.mpP.b}}
-  if(hp<=0){deaths++;rd+=1;t+=120;xp-=Math.floor(xp*.1);L=D.lvlFromXp(xp);hp=D.maxHp(v,L);mp=D.maxMp(v,L);continue}
+  if(hp<=0){deaths++;dh[Math.floor(L/50)*50+':'+id]=(dh[Math.floor(L/50)*50+':'+id]||0)+1;rd+=1;t+=120;xp-=Math.floor(xp*.1);L=D.lvlFromXp(xp);hp=D.maxHp(v,L);mp=D.maxMp(v,L);continue}
   for(const l of M.loot||[])if(Math.random()<l[1])gold+=rnd(l[2],l[3]+.99)*(I[l[0]].s||0);gold+=rnd(...(M.gold||[0,0]))*D.GOLDMUL;kills++;xp+=Math.round(M.xp*D.XPMUL);
-  const nl=D.lvlFromXp(xp);if(nl>L){L=nl;hp=D.maxHp(v,L);mp=D.maxMp(v,L)}
+  const nl=D.lvlFromXp(xp);if(nl>L){for(let q=L+1;q<=nl;q++)tl[q]=t/3600;L=nl;hp=D.maxHp(v,L);mp=D.maxMp(v,L)}
   for(const T of [10,20,35,50,80,100,150,200,250,300,400,500])if(L>=T&&!lv[T])lv[T]=Math.round(t/3600)+'h';
   const rest=6+Math.max(0,(D.maxHp(v,L)-hp)/(D.maxHp(v,L)*.003+.25)/3.5);const rr=Math.min(rest,25);t+=rr;hp=Math.min(D.maxHp(v,L),hp+(D.maxHp(v,L)*.003+.25)*rr);mp=Math.min(D.maxMp(v,L),mp+(D.maxMp(v,L)*.004+.3)*rr*1.5)}
- return{L,h:Math.round(t/3600),lv,deaths,kills,goldH:Math.round(gold/(t/3600)),potH:(pots/(t/3600)).toFixed(1)}}
+ return{tl,dh,L,h:Math.round(t/3600),lv,deaths,kills,goldH:Math.round(gold/(t/3600)),potH:(pots/(t/3600)).toFixed(1)}}
 if(require.main===module){const H=+process.argv[2]||300,only=process.argv[3];for(const v of Object.keys(D.VOC)){if(only&&v!==only)continue;console.log(v,JSON.stringify(sim(v,H,500)))}}
 module.exports=sim;

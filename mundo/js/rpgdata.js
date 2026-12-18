@@ -239,12 +239,16 @@ D.calc={
 /* ================= progresión extendida: niveles 1–500 =================
    Curva de experiencia cúbica, 11 zonas de peligro, 12 escalones de equipo, monstruos, jefes, invasiones y botín. */
 D.MAXLV=500;D.MAXT=10;
-D.xpFor=l=>l<=1?0:Math.round(50/3*l*l*l-100*l*l+850/3*l-200);
+/* curva de experiencia por puntos (nivel, xp total), interpolada en escala log-log; ajustada con tools/xpfit.js */
+D.XPK=[[1,0],[2,100],[5,900],[10,11000],[20,68979],[35,265106],[50,917536],[80,4057140],[100,9388149],[150,39357810],[200,90930273],[250,173956091],[300,313235243],[350,474432039],[400,681361246],[450,921976272],[500,1208325167]];
+D.xpFor=l=>{if(l<=1)return 0;const K=D.XPK;if(l>=500)return Math.round(K[K.length-1][1]*Math.pow(l/500,3));let i=1;while(K[i][0]<l)i++;const a=K[i-1],b=K[i];if(a[0]===1)return Math.round(b[1]*Math.pow((l-1)/(b[0]-1),2));const f=Math.log(l/a[0])/Math.log(b[0]/a[0]);return Math.round(Math.exp(Math.log(a[1])+f*(Math.log(b[1])-Math.log(a[1]))))};
 D.lvlFromXp=xp=>{let lo=1,hi=D.MAXLV;while(lo<hi){const m=(lo+hi+1)>>1;if(D.xpFor(m)<=xp)lo=m;else hi=m-1}return lo};
 D.XPMUL=1;D.GOLDMUL=1;
 {const V=D.VOC;
-Object.assign(V.caballero,{hp:15,mp:5,cap:25,h0:150,m0:25});Object.assign(V.paladin,{hp:10,mp:15,cap:20,h0:140,m0:45});
-Object.assign(V.hechicero,{hp:5,mp:30,cap:10,h0:130,m0:90});Object.assign(V.druida,{hp:5,mp:30,cap:10,h0:130,m0:90});Object.assign(V.monje,{hp:14,mp:10,cap:22,h0:145,m0:40})}
+Object.assign(V.caballero,{hp:15,mp:5,cap:25,h0:150,m0:25});Object.assign(V.paladin,{hp:11,mp:15,cap:20,h0:140,m0:45});
+Object.assign(V.hechicero,{hp:9,mp:30,cap:10,h0:130,m0:90});Object.assign(V.druida,{hp:9,mp:30,cap:10,h0:130,m0:90});Object.assign(V.monje,{hp:14,mp:10,cap:22,h0:145,m0:40});
+Object.assign(V.caballero,{dm:1.72});Object.assign(V.paladin,{dm:1.16});Object.assign(V.hechicero,{dm:.59});Object.assign(V.druida,{dm:.62});Object.assign(V.monje,{dm:1.37})}/* dm = multiplicador de daño de la vocación (equilibrio) */
+D.DM=1;
 // multiplicador de daño y curación del jugador según su nivel (entrenamiento avanzado, golpes críticos, afinidad con el arma)
 D.lvMul=l=>1+Math.max(0,l-50)/140;
 // peligro por zona: región = lejanía respecto a la ciudad inicial; cerca de una ciudad el peligro baja
@@ -379,9 +383,9 @@ D.RAIDS=[
 /* ---- daño y curación del jugador escalan con el nivel ---- */
 {const C0=D.calc,LM=D.lvMul;
  D.calc=Object.assign({},C0,{
-  meleeMax:(a,s,l,b)=>Math.max(1,Math.round(C0.meleeMax(a,s,l,b)*LM(l))),
-  wandMax:(a,m,l)=>Math.max(1,Math.round(C0.wandMax(a,m,l)*LM(l))),
-  spellRange:(sp,m,l)=>{const r=C0.spellRange(sp,m,l),k=LM(l);return[Math.max(1,Math.round(r[0]*k)),Math.max(2,Math.round(r[1]*k))]},
+  meleeMax:(a,s,l,b)=>Math.max(1,Math.round(C0.meleeMax(a,s,l,b)*LM(l)*D.DM)),
+  wandMax:(a,m,l)=>Math.max(1,Math.round(C0.wandMax(a,m,l)*LM(l)*D.DM)),
+  spellRange:(sp,m,l)=>{const r=C0.spellRange(sp,m,l),k=LM(l)*D.DM;return[Math.max(1,Math.round(r[0]*k)),Math.max(2,Math.round(r[1]*k))]},
   healRange:(sp,m,l)=>{const r=C0.healRange(sp,m,l),k=LM(l);return[Math.round(r[0]*k),Math.round(r[1]*k)]}})}
 D.RARITY=[{n:'',m:1,c:'#fff'},{n:'Fino',m:1.12,c:'#6ec6ff'},{n:'Raro',m:1.25,c:'#c68bff'},{n:'Épico',m:1.45,c:'#ffb347'}];
 D.rollRarity=()=>{const r=Math.random();return r<.008?3:r<.05?2:r<.18?1:0};
