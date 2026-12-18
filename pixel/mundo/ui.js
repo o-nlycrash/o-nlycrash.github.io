@@ -1,6 +1,6 @@
 // ===== Interfaz del Mundo de Alba (PC y celular) =====
 const UI_VER='0.4';
-const DISCORD_URL='';
+const DISCORD_URL='https://discord.gg/8fVGkW7CR';
 const S=Object.assign({music:1,mvol:.5,sfx:1,svol:.7,zoom:1,names:1,dmg:1,mm:1,fps:0},(()=>{try{return JSON.parse(localStorage.getItem('pm_set')||'{}')}catch(e){return{}}})());
 function saveSet(){try{localStorage.setItem('pm_set',JSON.stringify(S))}catch(e){}}
 const isPC=()=>matchMedia('(pointer:fine)').matches&&innerWidth>=900;
