@@ -28,12 +28,12 @@ canvas#c{display:block;width:100vw;height:100vh;filter:saturate(1.16) contrast(1
 <div id="dvig"></div><div id="dfade"></div><div id="ui"></div><canvas id="mm" width="336" height="336"></canvas><div id="banner"></div>
 <div id="dbg"></div><div id="hint">WASD/flechas: mover · Espacio: atacar · Rueda: zoom · M: mapa grande · Shift: correr · Enter: chat</div>
 <div id="stick"><i></i></div><button id="atk">Atacar</button><div id="load">Cargando mundo…</div>
-<script src="three.min.js"></script><script src="vocation.js?v=1"></script><script src="js/hero.js?v=20261219v"></script>
-<script src="js/props.js?v=20261219v"></script><script src="js/interiors.js?v=20261219v"></script><script src="js/world2.js?v=20261219v"></script><script src="js/buildings.js?v=20261219v"></script><script src="js/ground.js?v=20261219v"></script><script src="js/rpgdata.js?v=20261219v"></script><script src="js/monsters.js?v=20261219v"></script><script src="js/dungeon.js?v=20261219v"></script><script src="js/audio.js?v=20261219v"></script><script src="js/rpg.js?v=20261219v"></script><script src="js/rpg2.js?v=20261219v"></script><script src="js/chat.js?v=20261219v"></script><script src="js/net.js?v=20261219v"></script>
+<script src="three.min.js"></script><script src="vocation.js?v=1"></script><script src="js/hero.js?v=20261219x"></script>
+<script src="js/props.js?v=20261219x"></script><script src="js/interiors.js?v=20261219x"></script><script src="js/world2.js?v=20261219x"></script><script src="js/buildings.js?v=20261219x"></script><script src="js/ground.js?v=20261219x"></script><script src="js/rpgdata.js?v=20261219x"></script><script src="js/monsters.js?v=20261219x"></script><script src="js/dungeon.js?v=20261219x"></script><script src="js/audio.js?v=20261219x"></script><script src="js/rpg.js?v=20261219x"></script><script src="js/rpg2.js?v=20261219x"></script><script src="js/chat.js?v=20261219x"></script><script src="js/net.js?v=20261219x"></script>
 <script>
 (async function(){
 if(window.NET)await NET.ready;
-const T=THREE,$=id=>document.getElementById(id),Q=(window.NET&&NET.q)||new URLSearchParams(location.search),VER='20261219v';
+const T=THREE,$=id=>document.getElementById(id),Q=(window.NET&&NET.q)||new URLSearchParams(location.search),VER='20261219x';
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let k=0;k<d.data.length;k+=4){const v=Math.random()*255;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}g.putImageData(d,0,0);$('grain').style.backgroundImage='url('+c.toDataURL()+')'}
@@ -271,7 +271,8 @@ MUNDO.Mon.SM.on=Q.get('mon')!=='0';
 tgt.set(PL.x,0,PL.z);Dsp=Q.get('d')?+Q.get('d'):baseD();
 let lastAsp=0;function baseD(){const a=innerWidth/innerHeight;return (a<.75?31:a<1.1?27:a<1.5?23:21)*VMUL[gv('view',1)]}
 if(window.GS)GS.on=v=>{if(!Q.get('d')&&PL)Dsp=baseD()};
-function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();const a=innerWidth/innerHeight,c=a<1?0:1;if(lastAsp&&c!==lastAsp&&!Q.get('d'))Dsp=baseD();lastAsp=c}addEventListener('resize',resize);resize();
+const PXN=Q.get('px')?Math.max(2,+Q.get('px')):0;if(PXN){R.setPixelRatio(1);$('c').style.imageRendering='pixelated';$('c').style.filter='saturate(1.3) contrast(1.12)'}
+function resize(){R.setSize(PXN?Math.round(innerWidth/PXN):innerWidth,PXN?Math.round(innerHeight/PXN):innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();const a=innerWidth/innerHeight,c=a<1?0:1;if(lastAsp&&c!==lastAsp&&!Q.get('d'))Dsp=baseD();lastAsp=c}addEventListener('resize',resize);resize();
 $('load').style.display='none';if(Q.get('dbg')==='0'||!DEV)$('dbg').style.display='none';
 function updRoofs(dt){const px=PL.x,pz=PL.z;
  for(const c of CK.values()){if(c.state!=='built'||!c.roofs)continue;

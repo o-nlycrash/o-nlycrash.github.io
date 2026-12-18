@@ -8,7 +8,7 @@
   const VS_DECL = `varying vec3 vWp;\n`;
   const FS_DECL = `precision highp sampler2D;
 uniform sampler2D uData,t0,t1,t2,t3,t4,t5,t6,t7;
-uniform vec2 uOrg; uniform float uT;
+uniform vec2 uOrg; uniform float uT,uTile;
 varying vec3 vWp;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
@@ -82,6 +82,7 @@ int idAt(ivec2 c){ return int(texelFetch(uData,clamp(c,ivec2(0),ivec2(33)),0).r*
 `;
   const FS_MAP = `{
   vec2 wp=vWp.xz, dx=dFdx(wp), dy=dFdy(wp);
+  vec2 wq=wp; if(uTile>.5){wq=wp+h21(floor(wp))*53.;}
   vec2 q0=wp-uOrg;
   // ---- A) celdas con deformacion minima: suelos urbanos (adoquin, piedra, tablas) con bordes rectos y bordillo
   vec2 qa=q0+(vec2(vn(wp*1.3),vn(wp*1.3+17.))-.5)*.06;
@@ -118,10 +119,10 @@ int idAt(ivec2 c){ return int(texelFetch(uData,clamp(c,ivec2(0),ivec2(33)),0).r*
   if(k0!=i1&&S0>s2){s2=S0;i2=k0;} if(k1!=i1&&S1>s2){s2=S1;i2=k1;} if(k2!=i1&&S2>s2){s2=S2;i2=k2;} if(k3!=i1&&S3>s2){s2=S3;i2=k3;}
   float edge=s1-s2+(vn(wp*4.3)-.5)*.1+(vn(wp*10.)-.5)*.04;
   vec3 col;
-  if(Ua){ col=gcol(a,wp,dx,dy); }
+  if(Ua){ col=gcol(a,wq,dx,dy); }
   else{
-    col=gcol(i1,wp,dx,dy);
-    if(s2>.001){ vec3 oc=gcol(i2,wp,dx,dy); col=mix(oc,col,.5+.5*smoothstep(-.02,.13,edge)); }
+    col=gcol(i1,wq,dx,dy);
+    if(s2>.001){ vec3 oc=gcol(i2,wq,dx,dy); col=mix(oc,col,.5+.5*smoothstep(-.02,.13,edge)); }
     if(i1==1||i2==1){ float rim=1.-smoothstep(.0,.3,edge); if(s2>.001)col*=1.-.16*rim; }   // camino de tierra: borde algo mas oscuro
   }
   // bordillo pintado entre suelo urbano y el resto
@@ -149,6 +150,7 @@ int idAt(ivec2 c){ return int(texelFetch(uData,clamp(c,ivec2(0),ivec2(33)),0).r*
     }
   }
   if(!Ua&&i1==11&&lm<.5){ float ck=1.-smoothstep(.0,.035,abs(vn(wp*.42+5.)-.5)); float ck2=1.-smoothstep(.0,.03,abs(vn(wp*.9+1.)-.5)); float cr=max(ck*.9,ck2*.5)*smoothstep(.45,.7,vn(wp*.12+3.)); col=mix(col,s2l(vec3(1.,.5,.1)),cr*.8); gEm+=vec3(1.,.38,.06)*cr*.55; }
+  if(uTile>.5){ vec2 ci=floor(wp),ff=fract(wp); col*=.86+.28*h21(ci+5.1); float e=min(min(ff.x,1.-ff.x),min(ff.y,1.-ff.y)); col*=mix(.8,1.,smoothstep(.0,.07,e)); }
   col*=.9+.2*vn(wp*.07);                                   // variacion de gran escala
   // agua + orilla
   if(wm>.001){
@@ -172,7 +174,7 @@ int idAt(ivec2 c){ return int(texelFetch(uData,clamp(c,ivec2(0),ivec2(33)),0).r*
 }`;
 
   MUNDO.groundMaterial = (TEX, shared) => {
-    const u = { uData: { value: null }, uOrg: { value: new T.Vector2() }, uT: shared.uT };
+    const u = { uData: { value: null }, uOrg: { value: new T.Vector2() }, uT: shared.uT, uTile: { value: new URLSearchParams(location.search).get('px') ? 1 : 0 } };
     TEX.forEach((t, i) => u['t' + i] = { value: t });
     const m = new T.MeshStandardMaterial({ roughness: .96, metalness: 0 });
     m.onBeforeCompile = (s) => {
@@ -183,7 +185,7 @@ int idAt(ivec2 c){ return int(texelFetch(uData,clamp(c,ivec2(0),ivec2(33)),0).r*
         .replace('#include <map_fragment>', FS_MAP)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=gEm;');
     };
-    m.customProgramCacheKey = () => 'mundoground6';
+    m.customProgramCacheKey = () => 'mundoground7';
     m.uniforms = u;
     return m;
   };
