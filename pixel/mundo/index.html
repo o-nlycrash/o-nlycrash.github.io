@@ -217,8 +217,26 @@ function building(b,key){
  if(b.k==='shop'||b.ban){const bc=(b.ban&&b.ban[0])||'#8a5a1a';x.fillStyle=OUT;x.fillRect(doorX-14,10+rh-6,28,12);x.fillStyle=bc;x.fillRect(doorX-13,10+rh-5,26,10)}
  return BC[key]={c,ox:ov,oy:10,w,d}}
 // ---------- sprite del jugador ----------
+// ---------- equipo visible en el héroe ----------
+const HV={};
+const PAL={tun:[[104,70,36],[168,124,66],[216,178,110]],cot:[[64,78,100],[128,146,170],[198,210,226]],pla:[[90,98,116],[170,180,198],[238,244,252]],bot:[[56,34,20],[108,68,38],[160,108,64]],bov:[[26,84,104],[58,158,180],[176,232,238]]};
+function palMap(p,l){const t=Math.max(0,Math.min(1,(l-40)/150));const a=t<.5?p[0]:p[1],b=t<.5?p[1]:p[2],u=t<.5?t*2:(t-.5)*2;return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]}
+function heroSheet(){const base=IMG.heros;if(!base)return null;const a=EQ.a,b=EQ.b;if(!PAL[a]&&!PAL[b])return base;const key=(a||'')+'|'+(b||'');if(HV[key])return HV[key];
+ try{const c=document.createElement('canvas');c.width=base.width;c.height=base.height;const x=c.getContext('2d');x.drawImage(base,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){if(p[i+3]<10)continue;const px=(i>>2)%c.width,py=((i>>2)/c.width|0)%44,r=p[i],gg=p[i+1],bb=p[i+2],l=r*.3+gg*.59+bb*.11;let pal=null;
+   if(PAL[a]&&gg>r+10&&gg>bb+8)pal=PAL[a];else if(PAL[b]&&py>=37&&r>gg&&r>bb+15)pal=PAL[b];
+   if(pal){let m=palMap(pal,l);if(pal===PAL.cot&&((px+py)&1))m=[m[0]-14,m[1]-14,m[2]-14];p[i]=m[0];p[i+1]=m[1];p[i+2]=m[2]}}
+  x.putImageData(d,0,0);return HV[key]=c}catch(e){return base}}
+function gearOver(ox,oy,dir,fr){const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(ox+x,oy+y,w,h)};const side=dir===1||dir===3,back=dir===0,bob=(fr&1)?1:0;
+ const hm=EQ.h;if(hm==='cas'){R(8,2,12,1,'#4a2e16');R(7,3,14,4,'#4a2e16');R(8,3,12,3,'#6b4423');R(9,3,5,1,'#9a6a3a');R(7,6,14,1,'#3b2412');if(back)R(7,8,14,3,'#4a2e16')}
+ else if(hm==='yel'){R(8,1,12,1,'#5d6878');R(7,2,14,5,'#5d6878');R(8,2,12,4,'#9aa6b8');R(9,2,5,1,'#e6eef8');R(7,6,14,1,'#6d788a');R(13,0,2,2,'#e0b030');if(back)R(7,8,14,3,'#6d788a');else if(!side)R(13,8,2,4,'#8a95a8')}
+ const sh=EQ.s;if(sh){const C={esc:['#3b2412','#a8743a','#d8d8d8'],esa:['#2a3140','#b8c2d0','#f4f8fc'],esr:['#12214a','#2f6fd0','#7fe8ff']}[sh],pos=dir===2?[0,20+bob,9,12]:dir===3?[3,21+bob,8,12]:dir===1?[17,21+bob,8,12]:[9,21,10,11];const [x,y,w,h]=pos;
+  R(x,y,w,h,C[0]);R(x+1,y+1,w-2,h-2,C[1]);R(x+(w>>1)-1,y+(h>>1)-1,2,2,C[2]);if(sh==='esc'){R(x+(w>>1),y+1,1,h-2,'#7a4f24')}if(sh==='esr'){R(x+1,y+1,w-2,1,'#ffd860');R(x+1,y+h-2,w-2,1,'#ffd860')}}
+ const wp=EQ.w;if(wp){const gx=dir===3?2:24,gy=29+bob;R(gx,gy-2,2,4,'#5a3a1e');
+  if(wp==='hac'){R(gx,gy-16,2,16,'#6b4423');R(gx-4,gy-16,9,6,'#2a3140');R(gx-3,gy-15,7,4,'#a9b3c2');R(gx-3,gy-15,7,1,'#eef3f8')}
+  else{const len={dag:7,esp:13,run:15}[wp],bw=wp==='run'?3:2,fx=wp==='run'?gx-1:gx,col=wp==='run'?['#2f8fd0','#8ff0ff']:['#8e99a8','#e2e8f0'];R(gx-2,gy-3,wp==='dag'?5:6,1,'#caa23a');R(fx,gy-3-len,bw,len,col[0]);R(fx,gy-3-len,1,len,col[1]);if(wp==='run'){g.globalAlpha=.35;R(fx-1,gy-3-len,bw+2,len,'#8ff0ff');g.globalAlpha=1}}}}
 function drawSprite(sx,sy,dir,fr){const [k,w]=RACES[race],im=IMG[k],h=im.height;
- if(k==='hero'){const row={2:0,3:1,1:2,0:3}[dir];g.drawImage(IMG.heros||im,(fr%4)*28,row*44,28,44,Math.round(sx)-13,Math.round(sy)-43,28,44);return}
+ if(k==='hero'){const row={2:0,3:1,1:2,0:3}[dir];const ox=Math.round(sx)-13,oy=Math.round(sy)-43;g.drawImage(heroSheet()||im,(fr%4)*28,row*44,28,44,ox,oy,28,44);gearOver(ox,oy,dir,fr);return}
  fr=fr%2;
  const base=dir===2?0:dir===0?2:4,f=base+(fr?1:0),flip=dir===3;
  g.save();g.translate(Math.round(sx),Math.round(sy));if(flip)g.scale(-1,1);g.drawImage(im,f*w,0,w,h,-Math.round(w/2),-h+3,w,h);g.restore()}
