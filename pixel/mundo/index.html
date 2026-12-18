@@ -13,7 +13,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;im
 #rz{position:fixed;right:12px;top:12px;width:48px;height:48px;border-radius:12px;background:#0009;border:2px solid #fff5;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}@media (pointer:coarse){#spl button{width:46px;height:46px}#bars{top:44px}}
 @media (orientation:landscape) and (max-height:520px){#inv{top:8px;right:70px;max-height:calc(100dvh - 76px);max-width:270px;font-size:11px}#spl{bottom:8px}#shop{max-height:calc(100dvh - 16px)}#bars{top:40px}}
 @media (max-width:420px){#bars{width:140px}}
-#chs{position:fixed;inset:0;background:#000d;display:none;z-index:21;align-items:center;justify-content:center}#chsb{background:#14181f;border:2px solid #fff6;border-radius:14px;padding:14px;color:#fff;font:13px monospace;width:min(440px,94vw);max-height:94vh;overflow:auto;text-align:center}#chg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:10px}#chg button{background:#223;border:1px solid #fff4;border-radius:10px;padding:6px 2px;color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center}#chg button:active,#chg button:hover{background:#334;border-color:#ffe060}#chg i{display:block;width:64px;height:72px;background:url(chars.png) no-repeat;image-rendering:pixelated}#chg span{font-weight:bold;margin-top:2px}#chg small{font-size:9px;opacity:.7;line-height:1.1}</style></head><body><canvas id="c"></canvas><div id="hud">Cargando…</div><div id="st"><div id="kn"></div></div><div id="bars"><div class="b"><i id="hpb"></i><span id="hpt"></span></div><div class="b m"><i id="mpb"></i><span id="mpt"></span></div><div class="b x"><i id="xpb"></i><span id="lvt"></span></div><div id="msg"></div></div><div id="bag" onclick="togInv()">🎒</div><div id="inv"><b>Mochila</b><div id="invb"></div></div><div id="spl"><button id="sp0" onclick="castSpell(0)">💚<small>1</small></button><button id="sp1" onclick="castSpell(1)">⚡<small>2</small></button><button id="sp2" onclick="castSpell(2)">💥<small>3</small></button><button id="sp3" onclick="castSpell(3)">🪓<small>4</small></button><button id="sp4" onclick="usePot()">🧪<small>H</small></button></div><div id="chs"><div id="chsb"></div></div><div id="voc"><div id="vocb"></div></div><div id="shop"><div style="text-align:right"><span onclick="closeShop()" style="cursor:pointer;padding:2px 8px">✖</span></div><div id="shopb"></div></div><div id="rz" title="Cambiar personaje (C)">🔄</div><div id="ld">Cargando el mundo…</div>
+#chs{position:fixed;inset:0;background:#000d;display:none;z-index:21;align-items:center;justify-content:center}#chsb{background:#14181f;border:2px solid #fff6;border-radius:14px;padding:14px;color:#fff;font:13px monospace;width:min(440px,94vw);max-height:94vh;overflow:auto;text-align:center}#chg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:10px}#chg button{background:#223;border:1px solid #fff4;border-radius:10px;padding:6px 2px;color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center}#chg button:active,#chg button:hover{background:#334;border-color:#ffe060}#chg i{display:block;width:64px;height:72px;background:url(chars.png) no-repeat;background-size:640px 72px}#chg span{font-weight:bold;margin-top:2px}#chg small{font-size:9px;opacity:.7;line-height:1.1}</style></head><body><canvas id="c"></canvas><div id="hud">Cargando…</div><div id="st"><div id="kn"></div></div><div id="bars"><div class="b"><i id="hpb"></i><span id="hpt"></span></div><div class="b m"><i id="mpb"></i><span id="mpt"></span></div><div class="b x"><i id="xpb"></i><span id="lvt"></span></div><div id="msg"></div></div><div id="bag" onclick="togInv()">🎒</div><div id="inv"><b>Mochila</b><div id="invb"></div></div><div id="spl"><button id="sp0" onclick="castSpell(0)">💚<small>1</small></button><button id="sp1" onclick="castSpell(1)">⚡<small>2</small></button><button id="sp2" onclick="castSpell(2)">💥<small>3</small></button><button id="sp3" onclick="castSpell(3)">🪓<small>4</small></button><button id="sp4" onclick="usePot()">🧪<small>H</small></button></div><div id="chs"><div id="chsb"></div></div><div id="voc"><div id="vocb"></div></div><div id="shop"><div style="text-align:right"><span onclick="closeShop()" style="cursor:pointer;padding:2px 8px">✖</span></div><div id="shopb"></div></div><div id="rz" title="Cambiar personaje (C)">🔄</div><div id="ld">Cargando el mundo…</div>
 <script>
 const TS=32,WS=2048,$=id=>document.getElementById(id);
 const cv=$('c'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -225,13 +225,13 @@ function gearOver(ox,oy,dir,fr,KX=40/28,KY=70/44){const R=(x,y,w,h,c)=>{g.fillSt
 function drawSprite(sx,sy,dir,fr,mv){const [k,w]=RACES[race];
  if(k==='ch'&&ANIM[RACES[race][2]]){const A=IMG[ANIM[RACES[race][2]]];let row={2:0,3:1,1:2,0:3}[dir],f=P.moving?(fr%4):0,fl=false;
   if(lunge>0&&(dir===1||dir===3)){row=4;f=Math.min(3,Math.floor((1-lunge/.18)*4));fl=dir===3}
-  g.save();g.translate(Math.round(sx),Math.round(sy)+3);if(fl)g.scale(-1,1);g.drawImage(A,f*64,row*72,64,72,-32,-72,64,72);g.restore();
+  g.save();g.translate(Math.round(sx),Math.round(sy)+3);if(fl)g.scale(-1,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(A,f*128,row*144,128,144,-32,-72,64,72);g.imageSmoothingEnabled=false;g.restore();
   gearOver(Math.round(sx)-32,Math.round(sy)-72+3,dir,fr,64/28,72/44*.92);return}
  if(k==='ch'){const ci=RACES[race][2],t=performance.now()/1000,mvg=P.moving,bob=mvg?-Math.abs(Math.sin(t*9))*2.5:0,tilt=mvg?Math.sin(t*9)*.07:0,sq=mvg?1+Math.abs(Math.sin(t*9))*-.03:1;
   g.save();g.translate(Math.round(sx),Math.round(sy)+3+Math.round(bob));g.rotate(tilt);if(dir===3)g.scale(-1,1);else if(dir===1)g.scale(1,1);
   if(dir===1||dir===3)g.scale(.92,1);
   if(dir===0){g.filter='brightness(.8)'}
-  g.drawImage(IMG.chars,ci*64,0,64,72,-32,-72,64,72);g.restore();
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(IMG.chars,ci*128,0,128,144,-32,-72,64,72);g.imageSmoothingEnabled=false;g.restore();
   gearOver(Math.round(sx)-32,Math.round(sy)-72+3+Math.round(bob),dir,fr,64/28,72/44*.92);return}
  const im=IMG[k],h=im.height;
  if(k==='hero'){const row={2:0,3:1,1:2,0:3}[dir];const ox=Math.round(sx)-20,oy=Math.round(sy)-69;g.drawImage(IMG.herom||im,(fr%4)*40,row*70,40,70,ox,oy,40,70);gearOver(ox,oy,dir,fr);return}
@@ -303,7 +303,7 @@ function goTo(wx,wy){let tx=Math.floor(wx),ty=Math.floor(wy);
  const sx=Math.floor(P.x),sy=Math.floor(P.y);const p=astar(sx,sy,tx,ty);MK={x:tx+.5,y:ty+.5,t:performance.now(),bad:!p};
  if(p){PATH=p;stuck=0}else PATH=null}
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;const r=cv.getBoundingClientRect();
- const wx=((e.clientX-r.left)*(cv.width/r.width)+CAM.x)/TS,wy=((e.clientY-r.top)*(cv.height/r.height)+CAM.y)/TS;const nn=npcAt(wx,wy);if(nn){TARGET=null;if(Math.hypot(nn.x-P.x,nn.y-P.y)<2.3){PATH=null;openShop(nn)}else{WANT=nn;goTo(nn.x,nn.y+.9)}return}const mm=monAt(wx,wy);if(mm){TARGET=mm;PATH=null;replanT=0;MK=null;return}TARGET=null;goTo(wx,wy)});
+ const wx=((e.clientX-r.left)/CAM.z+CAM.x)/TS,wy=((e.clientY-r.top)/CAM.z+CAM.y)/TS;const nn=npcAt(wx,wy);if(nn){TARGET=null;if(Math.hypot(nn.x-P.x,nn.y-P.y)<2.3){PATH=null;openShop(nn)}else{WANT=nn;goTo(nn.x,nn.y+.9)}return}const mm=monAt(wx,wy);if(mm){TARGET=mm;PATH=null;replanT=0;MK=null;return}TARGET=null;goTo(wx,wy)});
 
 // ---------- combate ----------
 const MT=[{n:'slime',hp:22,dmg:4,spd:1.7,xp:8,sc:1,g:[0,6,13]},{n:'lobo',hp:36,dmg:7,spd:4.2,xp:18,sc:1,g:[0,5,13]},{n:'esqueleto',hp:52,dmg:10,spd:2.6,xp:30,sc:1,g:[5,10,11,14]},
@@ -392,7 +392,7 @@ function capUsed(){let w=0;for(const n in INV)w+=wOf(n)*INV[n];for(const k in EQ
 function equip(n){const id=NM[n];if(!id||!INV[n])return;const it=ITEMS[id],prev=EQ[it.t];INV[n]--;if(!INV[n])delete INV[n];if(prev)INV[ITEMS[prev].n]=(INV[ITEMS[prev].n]||0)+1;EQ[it.t]=id;say('Equipaste: '+n);saveInv();invUp();renderShop()}
 function npcAt(wx,wy){let b=null,bd=1.1;for(const n of NPCS){if(!n.x)continue;const d=Math.hypot(n.x-wx,n.y-.5-wy);if(d<bd){bd=d;b=n}}return b}
 function drawNpc(n,camx,camy){const sx=Math.round(n.x*TS-camx),sy=Math.round(n.y*TS-camy+10);g.globalAlpha=.35;g.fillStyle='#000';g.beginPath();g.ellipse(sx,sy-1,11,4,0,0,7);g.fill();g.globalAlpha=1;
- g.drawImage(IMG.npc,n.sp*52,0,52,68,sx-26,sy-67,52,68);
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(IMG.npc,n.sp*104,0,104,136,sx-26,sy-67,52,68);g.imageSmoothingEnabled=false;
  g.font='bold 9px monospace';g.textAlign='center';g.fillStyle='#000';g.fillText(n.n,sx+1,sy-70);g.fillStyle='#8ff';g.fillText(n.n,sx,sy-71)}
 const QD=[{id:'sl',npc:0,txt:'Mata 10 slimes',kind:'kill',t:0,n:10,rg:80,rx:100},{id:'col',npc:1,txt:'Entrega 5 colmillos',kind:'item',item:'Colmillo',n:5,rg:70,rx:80},{id:'ara',npc:2,txt:'Mata 4 arañas',kind:'kill',t:5,n:4,rg:0,rx:160,ri:'Poción de vida',rn:3}];
 function questKill(m){for(const q of QD){const s=QS[q.id];if(s&&s.st===1&&q.kind==='kill'&&q.t===m.t){s.p=Math.min(q.n,(s.p||0)+1);if(s.p>=q.n)say('Misión lista: vuelve con '+NPCS[q.npc].n.split(' ')[0])}}saveInv()}
@@ -484,9 +484,11 @@ function hud(){$('hpb').style.width=Math.max(0,HP/MAXHP*100)+'%';$('hpt').textCo
 function lowerBound(a,v){let lo=0,hi=NO;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<v)lo=m+1;else hi=m}return lo}
 let fdt=.016,lts=0;
 function draw(ts){fdt=Math.min(.1,(ts-lts)/1000||.016);lts=ts;
- zoom=Math.max(1.5,Math.floor(Math.min(innerWidth/(TS*15),innerHeight/(TS*8.5))*2)/2);
- const w=Math.ceil(innerWidth/zoom),h=Math.ceil(innerHeight/zoom);
- if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;g.imageSmoothingEnabled=false}
+ const dpr=Math.min(2,window.devicePixelRatio||1);zoom=Math.max(1.5,Math.floor(Math.min(innerWidth/(TS*15),innerHeight/(TS*8.5))*2)/2);
+ const Z=Math.max(1,Math.round(zoom*dpr));zoom=Z/dpr;
+ const pw=Math.ceil(innerWidth*dpr),ph=Math.ceil(innerHeight*dpr),w=Math.ceil(pw/Z),h=Math.ceil(ph/Z);
+ if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
+ g.setTransform(Z,0,0,Z,0,0);g.imageSmoothingEnabled=false;
  g.fillStyle='#0a1830';g.fillRect(0,0,w,h);g.save();if(shake>0){g.translate(Math.round((Math.random()-.5)*shake),Math.round((Math.random()-.5)*shake));shake=Math.max(0,shake-fdt*14)}
  const camx=Math.round(P.x*TS-w/2),camy=Math.round(P.y*TS-h/2);CAM.x=camx;CAM.y=camy;CAM.z=zoom;
  const x0=Math.max(0,Math.floor(camx/TS)),x1=Math.min(WS-1,Math.floor((camx+w)/TS)),y0=Math.max(0,Math.floor(camy/TS)),y1=Math.min(WS-1,Math.floor((camy+h)/TS));
