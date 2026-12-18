@@ -229,7 +229,7 @@ function drawSprite(sx,sy,dir,fr,mv){const [k,w]=RACES[race];
   gearOver(Math.round(sx)-32*SC,Math.round(sy)-72*SC+3,dir,fr,64/28*SC,72/44*.92*SC);return}
  if(k==='ch'){const ci=RACES[race][2],t=performance.now()/1000,mvg=P.moving,bob=mvg?-Math.abs(Math.sin(t*9))*2.5:0,tilt=mvg?Math.sin(t*9)*.07:0,sq=mvg?1+Math.abs(Math.sin(t*9))*-.03:1;
   g.save();g.translate(Math.round(sx),Math.round(sy)+3+Math.round(bob));g.rotate(tilt);if(dir===3)g.scale(-1,1);else if(dir===1)g.scale(1,1);
-  g.scale(SC,SC);if(dir===1||dir===3)g.scale(.92,1);
+  g.scale(SC,SC);
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(IMG.chars,ci*128,0,128,144,-32,-72,64,72);g.imageSmoothingEnabled=false;g.restore();
   gearOver(Math.round(sx)-32*SC,Math.round(sy)-72*SC+3+Math.round(bob),dir,fr,64/28*SC,72/44*.92*SC);return}
  const im=IMG[k],h=im.height;
