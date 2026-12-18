@@ -6,7 +6,7 @@
 const T=THREE,D2R=Math.PI/180,ATK_D=.75;
 const AX_X=new T.Vector3(1,0,0),AX_Y=new T.Vector3(0,1,0),AX_Z=new T.Vector3(0,0,1);
 const _a=new T.Quaternion(),_b=new T.Quaternion(),_c=new T.Quaternion(),_v=new T.Vector3();
-const HA={slash:{t0:.15,t1:1.25,sp:1.5},cast:{t0:0,t1:1.5,sp:1.9},bow:{t0:0,t1:1.03,sp:1.4},punch:{t0:0,t1:.9,sp:1.2},hit:{t0:0,t1:1,sp:1.3},die:{t0:0,t1:4.3,sp:1.5,hold:1}};
+const HA={slash:{t0:.15,t1:1.25,sp:1.5},cast:{t0:0,t1:1.5,sp:1.9},bow:{t0:0,t1:1.03,sp:1.4},punch:{t0:0,t1:.9,sp:1.2},hit:{t0:0,t1:1,sp:1.3},die:{t0:0,t1:4.3,sp:1.5,hold:1},drink:{t0:.2,t1:3.4,sp:1.8}};
 const ez=x=>x*x*(3-2*x),eo=x=>1-Math.pow(1-x,3);
 // region del cuerpo por hueso: 0 cabeza, 1 manos/antebrazos, 2 torso/brazos, 3 piernas, 4 pies
 const region=n=>/^(Head|NeckTwist|FacialBone|L_Eye|R_Eye)/.test(n)?0:/(Hand|Forearm|Pinky|Ring|Mid[0-9]|Index|Thumb)/.test(n)?1:/(Foot|ToeBase)/.test(n)?4:/(Thigh|Calf|KneeShare|Pelvis|Hip$)/.test(n)?3:2;
@@ -137,6 +137,7 @@ class H{
     for(const k in d.clips){const c=d.clips[k],bin=atob(c.q),u=new Int16Array(c.n*nb*4);for(let i=0;i<u.length;i++){u[i]=(bin.charCodeAt(i*2)|bin.charCodeAt(i*2+1)<<8)<<16>>16}K.c[k]=Object.assign({},c,{u,bk:null})}
     this.K=K;this.act=null;this.dead=false;
     const w=K.c.walk;if(w)this.stride={walk:w.trav*w.n/(w.n-1)/w.hy0*K.hipH};
+    const rn=K.c.run;if(rn&&this.stride)this.stride.run=rn.trav*rn.n/(rn.n-1)/rn.hy0*K.hipH;this.pr=0;this._S=new Float32Array(nb*4);
     this.kt={idle:0};this._P=new Float32Array(nb*4);this._Q=new Float32Array(nb*4);this._R=new Float32Array(nb*4);
     return true}
   _bake(c){ // locales del personaje a partir de deltas mundiales (una vez por modelo+clip)
@@ -181,10 +182,15 @@ class H{
   _kupdate(dt){
     const K=this.K,nb=K.nb,P=this._P,Q=this._Q;this.hitCd=Math.max(0,(this.hitCd||0)-dt);
     const tg=this.state==='walk'?1:0;this.wk+=(tg-this.wk)*Math.min(1,dt*10);
-    if(this.state==='walk')this.ph+=dt*Math.PI*2*this.actions.walk.timeScale;
+    const ts=this.actions.walk.timeScale,cr=K.c.run,rw=cr&&this.stride.run?Math.max(0,Math.min(1,(ts-1.4)/.5)):0;
+    if(this.state==='walk'){this.ph+=dt*Math.PI*2*ts;if(rw>0)this.pr+=dt*ts*this.stride.walk/this.stride.run}
     const ci=K.c.idle,cw=K.c.walk;this.kt.idle=(this.kt.idle+dt)%ci.dur;
     let dy=this._samp(ci,this.kt.idle,P);
-    if(this.wk>.01&&cw){const u=((this.ph/(Math.PI*2))%1+1)%1,dw=this._samp(cw,u*cw.dur,Q),w=this.wk;
+    if(this.wk>.01&&cw){const u=((this.ph/(Math.PI*2))%1+1)%1;let dw=this._samp(cw,u*cw.dur,Q);const w=this.wk;
+      if(rw>.01){const S2=this._S,dr=this._samp(cr,(((this.pr%1)+1)%1)*cr.dur,S2);
+        for(let i=0;i<nb;i++){const j=i*4,sg=(Q[j]*S2[j]+Q[j+1]*S2[j+1]+Q[j+2]*S2[j+2]+Q[j+3]*S2[j+3])<0?-1:1;
+          const x=Q[j]*(1-rw)+S2[j]*rw*sg,y=Q[j+1]*(1-rw)+S2[j+1]*rw*sg,z=Q[j+2]*(1-rw)+S2[j+2]*rw*sg,v=Q[j+3]*(1-rw)+S2[j+3]*rw*sg,l=1/Math.hypot(x,y,z,v);Q[j]=x*l;Q[j+1]=y*l;Q[j+2]=z*l;Q[j+3]=v*l}
+        dw=dw*(1-rw)+dr*rw}
       for(let i=0;i<nb;i++){const j=i*4,s=(P[j]*Q[j]+P[j+1]*Q[j+1]+P[j+2]*Q[j+2]+P[j+3]*Q[j+3])<0?-1:1;
         const x=P[j]*(1-w)+Q[j]*w*s,y=P[j+1]*(1-w)+Q[j+1]*w*s,z=P[j+2]*(1-w)+Q[j+2]*w*s,v=P[j+3]*(1-w)+Q[j+3]*w*s,l=1/Math.hypot(x,y,z,v);P[j]=x*l;P[j+1]=y*l;P[j+2]=z*l;P[j+3]=v*l}
       dy=dy*(1-w)+dw*w}
