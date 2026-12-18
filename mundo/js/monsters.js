@@ -39,11 +39,13 @@ function facing(m){
 
 async function spawn(id,x,z,opts){
  const d=DEF[id],gl=await load(id),m=gl.scene,root=new T.Group();
+ const fa=facing(m);
  const bb0=new T.Box3().setFromObject(m);m.scale.setScalar(d.h/(bb0.max.y-bb0.min.y));
  m.rotation.y=-facing(m);m.updateMatrixWorld(true);
  const bb=new T.Box3().setFromObject(m);m.position.y-=bb.min.y;
  const k=m.scale.x;root.add(m);
  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material){o.material=o.material.clone();o.material.roughness=.85;o.material.metalness=0;if(d.md&&d.md.tint)o.material.color.setHex(d.md.tint)}}});
+ let rig=null;if(RIGS[d.f]&&window.Hero&&Hero.rig){try{rig=await Hero.rig(m,'mon/'+d.f,fa-Math.PI/2)}catch(e){rig=null}}
  const mix=new T.AnimationMixer(m);let walk=null,stride=0;
  for(const a of gl.animations){
   if(!/walk/i.test(a.name))continue;
@@ -58,7 +60,7 @@ async function spawn(id,x,z,opts){
    if(c>2)stride=sum/c;walk.time=0;mix.update(0)}
  }
  if(walk){walk.play();walk.paused=true}
- const o={id,d,root,m,mix,walk,stride:stride||2,k,x,z,hx:x,hz:z,yaw:Math.random()*6.28,st:'idle',t:Math.random()*2,cd:0,au:0,go:false,ph:Math.random()*6,lunge:0,lastL:0,dip:0,md:d.md,hp:d.md?d.md.hp:50,mx:d.md?d.md.hp:50,dead:false,hit:false,homeR:13,dt:0};
+ const o={id,d,root,m,mix,walk,rig,stride:stride||2,k,x,z,hx:x,hz:z,yaw:Math.random()*6.28,st:'idle',t:Math.random()*2,cd:0,au:0,go:false,ph:Math.random()*6,lunge:0,lastL:0,dip:0,md:d.md,hp:d.md?d.md.hp:50,mx:d.md?d.md.hp:50,dead:false,hit:false,homeR:13,dt:0};
  root.position.set(x,0,z);C.scene.add(root);LIST.push(o);if(opts&&opts.raid){o.raid=true;o.homeR=45;o.d.aggro=14;o.hx=opts.hx;o.hz=opts.hz;o.st='back'}return o;
 }
 function spawnWhenReady(id,x,z,opts){PEND.push({id,x,z,opts,busy:false})}
@@ -70,6 +72,8 @@ function walkAnim(o,speed){if(!o.walk)return;o.walk.paused=false;o.walk.timeScal
 function idleAnim(o){if(o.walk)o.walk.paused=true}
 
 const R=Math.PI/180;
+// bipedos con el mismo rig que los heroes: ataque y muerte con clips de Mixamo (los demas siguen con codigo)
+const RIGS={orco:'slash',esqueleto:'slash',demonio:'slash',golem:'punch',gigante:'punch'};
 // ataques por codigo (u = 0..1). bones=false solo calcula el avance (lunge); bones=true mueve los huesos
 function applyAtk(o,u,bones){
  const rot=bones?rotB:()=>{},ph=(a,b)=>clamp01((u-a)/(b-a)),mt=o.d.atk,B=n=>bones?bone(o,n):null;
@@ -113,7 +117,7 @@ function update(dt){
    if(o.st==='chase'){
     turn(o,Math.atan2(dx,dz),dt);
     if(dist>o.d.rng){spd=o.d.spd;step(o,Math.sin(o.yaw)*spd*dt,Math.cos(o.yaw)*spd*dt)}
-    else if(o.cd<=0){o.st='atk';o.au=0;o.lastL=0;o.hit=false}
+    else if(o.cd<=0){o.st='atk';o.au=0;o.lastL=0;o.hit=false;if(o.rig)o.rig._act(RIGS[o.d.f])}
    }else if(o.st==='back'){
     turn(o,Math.atan2(o.hx-o.x,o.hz-o.z),dt);spd=o.d.spd;step(o,Math.sin(o.yaw)*spd*dt,Math.cos(o.yaw)*spd*dt)
    }else{
@@ -126,14 +130,14 @@ function update(dt){
   o.ph+=dt*2;o.m.scale.y=o.k*(1+.012*Math.sin(o.ph));
   o.root.position.set(o.x,0,o.z);o.root.rotation.y=o.yaw+(o.yawOff||0);o.root.rotation.x=o.dip;
   o.mix.update(dt);
-  if(o.st==='atk')applyAtk(o,Math.min(1,o.au),true);   // el mixer reescribe los huesos: se aplica el ataque encima
+  if(o.rig){if(o.rig.act)o.rig._over(dt)}else if(o.st==='atk')applyAtk(o,Math.min(1,o.au),true);   // el mixer reescribe los huesos: se aplica el ataque encima
  }
 }
 
 // ---- muerte, dano, retirada ----
-function kill(o){if(o.dead)return;o.dead=true;o.dt=0;if(C.onKill)C.onKill(o)}
+function kill(o){if(o.dead)return;o.dead=true;o.dt=0;if(o.rig)o.rig._act('die');if(C.onKill)C.onKill(o)}
 function damage(o,amt,who){if(o.dead)return;const w=who||'me';o.dm=o.dm||{};o.dm[w]=(o.dm[w]||0)+Math.min(amt,o.hp);o.lastHit=w;o.hp-=amt;if(o.hp<=0){o.hp=0;kill(o);return}if(o.st==='idle'||o.st==='back'){o.st='chase'}o.homeR=Math.max(o.homeR,28)}
-function deadStep(o,dt){o.dt+=dt;const k=clamp01(o.dt/.5),e=ez(k);o.root.rotation.x=-1.45*e*(o.d.atk==='bite'?.7:1);o.root.position.y=.05*e;
+function deadStep(o,dt){o.dt+=dt;const k=clamp01(o.dt/.5),e=ez(k);if(o.rig)o.rig._over(dt);else o.root.rotation.x=-1.45*e*(o.d.atk==='bite'?.7:1);o.root.position.y=.05*e;
  const life=o.cp?o.cp.life:5;if(o.dt>life){const f=clamp01(o.dt-life);o.root.scale.setScalar(1-f);if(f>=1)remove(o)}}
 function remove(o){const i=LIST.indexOf(o);if(i<0)return;LIST.splice(i,1);if(C.onRemove)C.onRemove(o);C.scene.remove(o.root);
  o.root.traverse(x=>{if(x.isMesh){x.geometry.dispose();const m=x.material;if(m){if(m.map)m.map.dispose();m.dispose()}}})}

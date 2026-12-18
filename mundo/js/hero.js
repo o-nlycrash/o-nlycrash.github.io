@@ -140,14 +140,14 @@ class H{
     this.kt={idle:0};this._P=new Float32Array(nb*4);this._Q=new Float32Array(nb*4);this._R=new Float32Array(nb*4);
     return true}
   _bake(c){ // locales del personaje a partir de deltas mundiales (una vez por modelo+clip)
-    const K=this.K,key=this.cfg.file+'|'+c.n+'|'+c.dur,H=Hero._bk;if(H[key]){c.bk=H[key];return}
-    const nb=K.nb,out=new Float32Array(c.n*nb*4),root=this.root,q=new T.Quaternion(),dq=new T.Quaternion(),pw=new T.Quaternion(),des=new T.Quaternion();
+    const K=this.K,key=this.cfg.file+'|'+(this.fy||0).toFixed(2)+'|'+c.n+'|'+c.dur,H=Hero._bk;if(H[key]){c.bk=H[key];return}
+    const Yc=new T.Quaternion().setFromAxisAngle(AX_Y,this.fy||0),Yci=Yc.clone().invert(),nb=K.nb,out=new Float32Array(c.n*nb*4),root=this.root,ri=root.getWorldQuaternion(new T.Quaternion()).invert(),q=new T.Quaternion(),dq=new T.Quaternion(),pw=new T.Quaternion(),des=new T.Quaternion();
     for(let i=0;i<nb;i++)K.Bn[i].quaternion.copy(K.rest[i]);
     for(let f=0;f<c.n;f++){
       for(let i=0;i<nb;i++){const b=K.Bn[i],o=(f*nb+i)*4;
-        dq.set(c.u[o]/32767,c.u[o+1]/32767,c.u[o+2]/32767,c.u[o+3]/32767).normalize();
+        dq.set(c.u[o]/32767,c.u[o+1]/32767,c.u[o+2]/32767,c.u[o+3]/32767).normalize();if(this.fy){dq.premultiply(Yc).multiply(Yci)}
         des.copy(dq).multiply(K.rw[i]);
-        b.parent.updateWorldMatrix(true,false);b.parent.getWorldQuaternion(pw);pw.premultiply(K.ri);
+        b.parent.updateWorldMatrix(true,false);b.parent.getWorldQuaternion(pw);pw.premultiply(ri);
         q.copy(pw).invert().multiply(des);b.quaternion.copy(q);b.updateMatrixWorld(true);
         out[o]=q.x;out[o+1]=q.y;out[o+2]=q.z;out[o+3]=q.w}}
     for(let i=0;i<nb;i++)K.Bn[i].quaternion.copy(K.rest[i]);root.updateWorldMatrix(true,true);
@@ -162,6 +162,22 @@ class H{
   _act(k,o){const c=this.K.c[k];if(!c)return;const A=Object.assign({hold:0},HA[k]||{});this.act={k,c,t:A.t0||0,t0:A.t0||0,t1:A.t1||c.dur,sp:A.sp||1,hold:A.hold,w:0,fin:0};this.atkOn=k!=='hit'&&k!=='die'}
   startHit(){if(!this.K||this.dead||this.hitCd>0||(this.act&&this.act.k!=='hit'&&!this.act.fin))return;this.hitCd=1.4;this._act('hit')}
   setDead(v){if(!this.K)return;if(v&&!this.dead){this.dead=true;this._act('die')}else if(!v&&this.dead){this.dead=false;if(this.act)this.act.fin=1;this.act&&(this.act.hold=0)}}
+  _blendAct(dt,P,dy){const K=this.K,nb=K.nb,a=this.act;
+    if(a){a.t+=dt*a.sp;const len=a.t1-a.t0,fo=.14;let w;
+      if(a.fin){a.w=Math.max(0,a.w-dt/.25);w=a.w;if(w<=0){this.act=null;this.atkOn=false}}
+      else{const ph=a.t-a.t0;if(ph>=len){if(a.hold){a.t=a.t1}else a.fin=1}
+        w=Math.min(1,ph/.1,Math.max(0,(len-ph)/fo+(a.hold?9:0)));a.w=w}
+      if(this.act&&w>0){const dA=this._samp(a.c,Math.min(a.t,a.c.dur),this._R),R=this._R;
+        for(let i=0;i<nb;i++){const j=i*4,s=(P[j]*R[j]+P[j+1]*R[j+1]+P[j+2]*R[j+2]+P[j+3]*R[j+3])<0?-1:1;
+          const x=P[j]*(1-w)+R[j]*w*s,y=P[j+1]*(1-w)+R[j+1]*w*s,z=P[j+2]*(1-w)+R[j+2]*w*s,v=P[j+3]*(1-w)+R[j+3]*w*s,l=1/Math.hypot(x,y,z,v);P[j]=x*l;P[j+1]=y*l;P[j+2]=z*l;P[j+3]=v*l}
+        dy=dy*(1-w)+dA*w}}
+    return dy}
+  /* para monstruos: superpone el clip activo sobre la pose actual del mixer */
+  _over(dt){const K=this.K,nb=K.nb,P=this._P;if(!this.act)return;
+    for(let i=0;i<nb;i++)K.Bn[i].quaternion.toArray(P,i*4);
+    const dy=this._blendAct(dt,P,1);
+    for(let i=0;i<nb;i++)K.Bn[i].quaternion.set(P[i*4],P[i*4+1],P[i*4+2],P[i*4+3]);
+    if(K.br)K.br.position.y=K.br0+(dy-1)*K.hipH}
   _kupdate(dt){
     const K=this.K,nb=K.nb,P=this._P,Q=this._Q;this.hitCd=Math.max(0,(this.hitCd||0)-dt);
     const tg=this.state==='walk'?1:0;this.wk+=(tg-this.wk)*Math.min(1,dt*10);
@@ -172,15 +188,7 @@ class H{
       for(let i=0;i<nb;i++){const j=i*4,s=(P[j]*Q[j]+P[j+1]*Q[j+1]+P[j+2]*Q[j+2]+P[j+3]*Q[j+3])<0?-1:1;
         const x=P[j]*(1-w)+Q[j]*w*s,y=P[j+1]*(1-w)+Q[j+1]*w*s,z=P[j+2]*(1-w)+Q[j+2]*w*s,v=P[j+3]*(1-w)+Q[j+3]*w*s,l=1/Math.hypot(x,y,z,v);P[j]=x*l;P[j+1]=y*l;P[j+2]=z*l;P[j+3]=v*l}
       dy=dy*(1-w)+dw*w}
-    const a=this.act;
-    if(a){a.t+=dt*a.sp;const len=a.t1-a.t0,fo=.14;let w;
-      if(a.fin){a.w=Math.max(0,a.w-dt/.25);w=a.w;if(w<=0){this.act=null;this.atkOn=false}}
-      else{const ph=a.t-a.t0;if(ph>=len){if(a.hold){a.t=a.t1}else a.fin=1}
-        w=Math.min(1,ph/.1,Math.max(0,(len-ph)/fo+(a.hold?9:0)));a.w=w}
-      if(this.act&&w>0){const dA=this._samp(a.c,Math.min(a.t,a.c.dur),this._R),R=this._R;
-        for(let i=0;i<nb;i++){const j=i*4,s=(P[j]*R[j]+P[j+1]*R[j+1]+P[j+2]*R[j+2]+P[j+3]*R[j+3])<0?-1:1;
-          const x=P[j]*(1-w)+R[j]*w*s,y=P[j+1]*(1-w)+R[j+1]*w*s,z=P[j+2]*(1-w)+R[j+2]*w*s,v=P[j+3]*(1-w)+R[j+3]*w*s,l=1/Math.hypot(x,y,z,v);P[j]=x*l;P[j+1]=y*l;P[j+2]=z*l;P[j+3]=v*l}
-        dy=dy*(1-w)+dA*w}}
+    dy=this._blendAct(dt,P,dy);
     for(let i=0;i<nb;i++)K.Bn[i].quaternion.set(P[i*4],P[i*4+1],P[i*4+2],P[i*4+3]);
     if(K.br)K.br.position.y=K.br0+(dy-1)*K.hipH;
     this.atkT=0}
@@ -225,6 +233,7 @@ class H{
 }
 function R2(o,n,ax,deg){o._rot(o.B[n],ax,deg*D2R)}
 window.Hero={CFG,LOOKS,resolve,lookOf,async load(buf,name,atk,voc){const cfg=atk?Object.assign({},CFG[name],{atk}):CFG[name];const GL=new T.GLTFLoader();GL.setMeshoptDecoder(T.MeshoptDecoder);const g=await new Promise((ok,no)=>GL.parse(buf,'',ok,no));const V=new H(g,cfg);V.voc=voc;if(cfg.look){const AD=await Hero.animData();if(AD)V.useClips(AD);V.setWeapon=id=>Hero.arma(V,id);V.setShield=id=>Hero.escudo(V,id)}return V},
+ async rig(m,key,fy){const d=await Hero.animData();if(!d)return null;const h=Object.create(H.prototype);h.root=m;h.cfg={file:key};h.fy=fy||0;h.t=0;h.wk=0;return h.useClips(d)?h:null},
  GRIP:{melee:[0,0,20],staff:[0,0,20],bow:[0,0,0],xbow:[0,0,0]},
  _wc:{},_bk:{},
  animData(){if(!Hero._ad)Hero._ad=fetch('models/anim/hero_anim.json?v='+(window.GVER||'1')).then(r=>r.ok?r.json():null).catch(()=>null);return Hero._ad},
