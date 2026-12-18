@@ -329,7 +329,29 @@ D.GEAR=[];   // ids por escalón
  ['bestia_vacio','Bestia del vacío','lobo',3,0x181028,9,14000,9200,52,['Ojo del vacío','Garra espectral']],
  ['arconte','Arconte','orco',2.7,0xdd8822,10,21000,15000,60,['Corona de arconte','Llama eterna'],{dn:1.1}],
  ['dragon_primordial','Dragón primordial','dragon',3.3,0xc03a1a,10,24000,16000,62,['Escama primordial','Aliento solidificado'],{dn:1.15}],
- ['titan_ceniza','Titán de ceniza','gigante',3.2,0x888888,10,28000,18000,70,['Corazón de ceniza','Fragmento de titán']]];
+ ['titan_ceniza','Titán de ceniza','gigante',3.2,0x888888,10,28000,18000,70,['Corazón de ceniza','Fragmento de titán']],
+ /* ---- variantes nuevas (más variedad por nivel de dificultad) ---- */
+ ['lobo_huargo','Huargo','lobo',1.5,0x5a4a3a,4,1100,800,10,['Colmillo de huargo','Pelaje áspero']],
+ ['golem_barro','Gólem de barro','golem',1.5,0x8a5a3a,4,1400,950,16,['Barro endurecido','Fragmento de arcilla']],
+ ['orco_chaman','Chamán orco','orco',1.2,0x3a8a7a,4,850,720,8,['Tótem orco','Pluma ritual'],{dn:1.3}],
+ ['arana_venenosa','Tejedora venenosa','arana',1.9,0x4a7a2a,5,1800,1320,20,['Glándula de veneno','Hilo venenoso'],{dn:1.1}],
+ ['dragon_hielo','Dragón de escarcha','dragon',2,0x9ad0ff,5,1900,1400,22,['Escama de escarcha','Cristal helado'],{dn:1.1}],
+ ['ogro_ceniza','Ogro de ceniza','gigante',1.8,0x5a4040,5,2100,1450,26,['Cenizas ardientes','Garrote calcinado']],
+ ['hidra_hielo','Hidra de escarcha','hidra',2.1,0x6aa0d0,6,2800,2250,24,['Cabeza helada','Veneno gélido']],
+ ['caballero_sepulcro','Caballero del sepulcro','esqueleto',1.45,0x4a5a4a,6,2700,2200,24,['Espada sepulcral','Escudo corroído'],{dn:1.2}],
+ ['golem_magma','Gólem de magma','golem',2.1,0xcc4a1a,6,3100,2350,30,['Núcleo de magma','Roca fundida']],
+ ['troll_abismal','Troll abisal','orco',2.1,0x2a4a5a,7,4800,3600,30,['Piel de troll abisal','Garra de troll']],
+ ['lobo_tormenta','Lobo de tormenta','lobo',2.1,0x6a7aff,7,5000,3550,26,['Colmillo de tormenta','Chispa viva']],
+ ['dragon_sombra','Dragón de sombra','dragon',2.4,0x5a5a8a,7,5400,3750,32,['Escama de sombra','Ala sombría'],{dn:1.15}],
+ ['demonio_sangre','Demonio de sangre','demonio',2.3,0x6a0a0a,8,8800,6100,42,['Sangre cuajada','Garra sangrienta'],{dn:1.1}],
+ ['hidra_ancestral','Hidra ancestral','hidra',2.6,0x1a5a3a,8,9500,6300,44,['Colmillo ancestral','Escama de hidra']],
+ ['gigante_tormenta','Gigante de la tormenta','gigante',2.9,0x5a7aaa,8,10000,6400,48,['Rayo atrapado','Martillo del gigante']],
+ ['golem_obsidiana','Gólem de obsidiana','golem',2.7,0x4a4a6a,9,13000,9400,50,['Obsidiana pulida','Corazón de obsidiana']],
+ ['dragon_abisal','Dragón abisal','dragon',3,0x5a3aa0,9,13500,9600,48,['Escama abisal','Fuego negro'],{dn:1.15}],
+ ['verdugo_vacio','Verdugo del vacío','esqueleto',2.1,0x6a3a7a,9,12000,9300,40,['Hacha del vacío','Capucha del verdugo'],{dn:1.2}],
+ ['serafin_caido','Serafín caído','demonio',2.9,0xe8d8a0,10,23000,15500,60,['Ala quemada','Halo roto'],{dn:1.1}],
+ ['hidra_primordial','Hidra primordial','hidra',3.2,0x3a8a8a,10,25000,16500,64,['Cabeza primordial','Sangre del origen']],
+ ['coloso_vacio','Coloso del vacío','golem',3.3,0x5a4a9a,10,27000,17500,70,['Núcleo del vacío menor','Placa de coloso del vacío']]];
  for(const r of R)build(r,false);
  const B=[
  ['reina_arana','Reina araña','arana',2.4,0x2a1a3a,4,6500,5200,18,['Ponzoña real','Corona de seda']],
