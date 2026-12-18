@@ -160,7 +160,7 @@
       if (b.wall === 'plaster' || b.wall === 'wood') for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
         const cx = x + sx * hw, cz = z + sz * hd; B.box(M, 'plain', 'plain', Math.min(cx, cx - sx * .24) - .03 * (sx > 0 ? -1 : 1) * 0 - (sx > 0 ? -.03 : .03), Math.min(cz, cz - sz * .24) - (sz > 0 ? -.03 : .03), Math.max(cx, cx - sx * .24) + (sx > 0 ? .03 : -.03), Math.max(cz, cz - sz * .24) + (sz > 0 ? .03 : -.03), 0, h, col('#4a3220'));
       }
-      B.box(M, 'plain', 'plain', x - hw - .06, z - hd - .06, x + hw + .06, z + hd + .06, h - .34, h, col('#5a4632'));
+      B.box(M, 'plain', 'plain', x - hw - .06, z - hd - .06, x + hw + .06, z + hd + .06, h - .34, h + .02, col('#5a4632'));
     }
     if (b.roof && b.roof !== 'none') {
       const rk = 'r_' + b.roof, rc = col(b.rc || '#ffffff'), rh = Math.min(hw, hd) * .85 + .4;

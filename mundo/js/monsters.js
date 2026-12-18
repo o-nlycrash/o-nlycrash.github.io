@@ -64,7 +64,7 @@ async function spawn(id,x,z,opts){
  root.position.set(x,0,z);C.scene.add(root);LIST.push(o);if(opts&&opts.raid){o.raid=true;o.homeR=45;o.d.aggro=14;o.hx=opts.hx;o.hz=opts.hz;o.st='back'}return o;
 }
 function spawnWhenReady(id,x,z,opts){PEND.push({id,x,z,opts,busy:false})}
-function freeAt(x,z){return !C.blockedAt(Math.floor(x),Math.floor(z))}
+function freeAt(x,z){if(C.zone&&C.zone(x,z).safe)return false;return !C.blockedAt(Math.floor(x),Math.floor(z))}   // los monstruos no entran a la ciudad
 function freeNear(x,z){for(let r=0;r<=6;r++){const n=r?8*r:1;for(let a=0;a<n;a++){const t=a/n*6.283,px=x+Math.cos(t)*r,pz=z+Math.sin(t)*r;if(freeAt(px,pz)&&freeAt(px+1,pz)&&freeAt(px-1,pz)&&freeAt(px,pz+1)&&freeAt(px,pz-1))return[Math.floor(px)+.5,Math.floor(pz)+.5]}}return null}
 function step(o,dx,dz){const nx=o.x+dx,nz=o.z+dz;if(freeAt(nx,o.z))o.x=nx;if(freeAt(o.x,nz))o.z=nz}
 function turn(o,tg,dt){let d=tg-o.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));o.yaw+=d*Math.min(1,dt*8)}
@@ -102,6 +102,7 @@ function update(dt){
  const pOK=!P.dead&&!(C.zone&&C.zone(P.x,P.z).safe);
  for(const o of LIST.slice()){
   if(o.dead){deadStep(o,dt);continue}
+  if(C.zone&&C.zone(o.x,o.z).safe){o.fd=(o.fd||0)+dt*2.5;o.root.scale.setScalar(Math.max(0,1-o.fd));if(o.fd>=1){remove(o);continue}}   // uno que quedo dentro de la ciudad se desvanece
   const dx=P.x-o.x,dz=P.z-o.z,dist=Math.hypot(dx,dz),home=Math.hypot(o.hx-o.x,o.hz-o.z);
   let spd=0;o.dip=0;if(o.st!=='atk')o.yawOff=0;
   if(o.cd>0)o.cd-=dt;
