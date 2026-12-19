@@ -121,4 +121,20 @@ python3 tools/otbm2json.py mapa.otbm -o data/sector.json \
   Segundo toque: se acerca y ataca. Espacio / F o el boton ⚔ atacan; Esc quita el target.
 * **Combate**: cuerpo a cuerpo (cooldown 650 ms, sin MP, ataca solo al estar contiguo) y disparo basico a
   distancia <= 4 casillas (cooldown 1,1 s, 4 MP). Numeros flotantes de dano; si el jugador cae reaparece en el spawn.
+  El disparo necesita linea de tiro: lo paran los muros, las puertas cerradas y el vacio (sin gastar MP ni cooldown; se
+  acerca solo). Si una puerta se cierra con el disparo en vuelo, se pierde ('bloqueado'). Una criatura pegada a una puerta
+  la mantiene abierta. El target se limpia al morir, al cambiar de piso, al alejarse >14 casillas, al morir el jugador o con Esc;
+  al cambiar de piso tambien se pierden los disparos en vuelo.
 * **HUD horizontal**: barras HP/MP a la derecha del D-pad, boton de ataque junto a los de piso; el centro queda libre.
+
+### Sprites de criaturas (PNG) con fallback por codigo
+
+La lista `creatures` de `data/tileset.json` define el arte de cada tipo (`escarabajo`, `momia`, `chacal`). Cada criatura tiene
+**8 celdas de 32x32**: `s0 s1` (sur/frente), `n0 n1` (norte), `e0 e1` (este), `w0 w1` (oeste); 0 = quieto, 1 = paso.
+Van en el mismo PNG (`sheet`), una fila por criatura, columnas 0..7, **debajo de las filas de tiles** (fila = filas de tiles + indice).
+**Exportar atlas** ya baja la plantilla con ese orden (con el dibujo por codigo en cada celda para pintar encima).
+
+* Una celda que falta (fuera del PNG o transparente) sigue dibujandose por codigo, celda por celda; `"sprites": {"s0": null}` fuerza el codigo.
+* Si hay arte para este y no para oeste (o al reves) se usa el espejo. Mover una celda: `"sprites": {"s0": [col, fila]}`; `creaturesRow` cambia la fila inicial.
+* Con `?dbg=1` la consola lista por criatura cuantas celdas salen de la hoja, espejo o codigo (y cuales); el panel DBG muestra
+  `Sprites hoja/espejo/codigo`. El boton **Slots (JSON)** descarga `atlas_z2d_slots.json` con la celda (columna, fila) y el estado de cada tile y celda de criatura.

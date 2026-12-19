@@ -300,33 +300,38 @@
     }
   };
 
+  var CSLOTS = ['s0', 's1', 'n0', 'n1', 'e0', 'e1', 'w0', 'w1'];      // celdas de cada criatura
+  var CDIR = { n: 0, e: 1, s: 2, w: 3 };
+
   /* Construye el atlas. tileset: JSON del tileset. sheetImg: Image del spritesheet o null.
-   * Devuelve {canvas, slot: {id -> {sx,sy}}, tileSize, report}. report.fallback lista los
-   * tiles que usan placeholder y report.sheet los que salieron del PNG. */
+   * Devuelve {canvas, slot: {id -> {sx,sy}}, tileSize, creatures, report}.
+   * Tiles: celda i = (i % sheetCols, i / sheetCols). Criaturas: 8 celdas por criatura en las filas siguientes
+   * (fila = filas de tiles + indice). En ambos casos, lo que falta en el PNG cae al dibujo por codigo.
+   * report.sheet/fallback (tiles) y report.creatures (por criatura: estado de cada celda). */
   function buildAtlas(tileset, sheetImg) {
-    var tiles = tileset.tiles;
+    var tiles = tileset.tiles, cl = tileset.creatures || [];
     var cols = tileset.sheetCols || 16;
     var sts = tileset.sheetTileSize || tileset.tileSize || TS;     // tamano de celda del PNG
-    var rows = Math.ceil((tiles.length + 1) / cols);
+    var tileRows = Math.ceil(tiles.length / cols);
+    var rows = tileRows + cl.length;
     var cv = document.createElement('canvas');
     cv.width = cols * TS; cv.height = rows * TS;
     var c = cv.getContext('2d');
     c.imageSmoothingEnabled = false;
-    var slot = {}, report = { sheet: [], fallback: [] };
+    var slot = {}, report = { sheet: [], fallback: [], creatures: [], tileRows: tileRows };
     var probe = document.createElement('canvas');
     probe.width = TS; probe.height = TS;
     var pc = probe.getContext('2d', { willReadFrequently: true });
     pc.imageSmoothingEnabled = false;
 
-    // intenta pintar el tile desde el PNG; devuelve false si hay que usar el placeholder
-    function fromSheet(t, i, sx, sy) {
-      if (!sheetImg || t.sprite === null) return false;
-      var cell = t.sprite || [i % cols, (i / cols) | 0];
+    // pinta la celda [col,fila] del PNG en (sx,sy) del atlas; false si no existe o esta vacia
+    function blit(cell, allowEmpty, sx, sy) {
+      if (!sheetImg || !cell) return false;
       var cx = cell[0] * sts, cy = cell[1] * sts;
       if (cx < 0 || cy < 0 || cx + sts > sheetImg.width || cy + sts > sheetImg.height) return false;
       pc.clearRect(0, 0, TS, TS);
       pc.drawImage(sheetImg, cx, cy, sts, sts, 0, 0, TS, TS);
-      if (!t.allowEmpty) {
+      if (!allowEmpty) {
         try {
           var d = pc.getImageData(0, 0, TS, TS).data, solid = false;
           for (var k = 3; k < d.length; k += 4) if (d[k] > 8) { solid = true; break; }
@@ -341,26 +346,71 @@
       var t = tiles[i];
       var sx = (i % cols) * TS, sy = ((i / cols) | 0) * TS;
       slot[t.id] = { sx: sx, sy: sy };
-      if (fromSheet(t, i, sx, sy)) { report.sheet.push(t.name); continue; }
+      if (t.sprite !== null && blit(t.sprite || [i % cols, (i / cols) | 0], t.allowEmpty, sx, sy)) { report.sheet.push(t.name); continue; }
       if (sheetImg) report.fallback.push(t.name);
       X = c; OX = sx; OY = sy; RND = mulberry32(t.id * 7919 + 13);
       (GEN[t.gen] || GEN.missing)();
     }
-    return { canvas: cv, slot: slot, tileSize: TS, report: report };
+
+    // ---- criaturas
+    var crow0 = tileset.creaturesRow != null ? tileset.creaturesRow : tileRows;
+    var creatures = {};
+    cl.forEach(function (cr, ci) {
+      var spr = cr.sprites || {}, sl = {}, st = {};
+      CSLOTS.forEach(function (key, k) {
+        var ax = k * TS, ay = (tileRows + ci) * TS;
+        var cell = spr[key] === undefined ? [k, crow0 + ci] : spr[key];     // null fuerza el codigo
+        var ok = blit(cell, cr.allowEmpty, ax, ay);
+        if (!ok && G.Z2D.drawCreatureCode) G.Z2D.drawCreatureCode(cr.kind, c, ax, ay, CDIR[key.charAt(0)], +key.charAt(1));
+        sl[key] = { sx: ax, sy: ay, sheet: ok, mirror: false };
+        st[key] = ok ? 'hoja' : 'codigo';
+      });
+      [0, 1].forEach(function (f) {                                        // este <-> oeste: espejo si solo hay uno
+        var e = sl['e' + f], w = sl['w' + f];
+        if (!e.sheet && w.sheet) { sl['e' + f] = { sx: w.sx, sy: w.sy, sheet: true, mirror: true }; st['e' + f] = 'espejo'; }
+        else if (e.sheet && !w.sheet) { sl['w' + f] = { sx: e.sx, sy: e.sy, sheet: true, mirror: true }; st['w' + f] = 'espejo'; }
+      });
+      creatures[cr.kind] = sl;
+      var n = { hoja: 0, espejo: 0, codigo: 0 };
+      CSLOTS.forEach(function (key) { n[st[key]]++; });
+      report.creatures.push({ kind: cr.kind, name: cr.name || cr.kind, row: tileRows + ci, slots: st, hoja: n.hoja, espejo: n.espejo, codigo: n.codigo });
+    });
+    return { canvas: cv, slot: slot, tileSize: TS, creatures: creatures, report: report, cols: cols };
   }
 
-  /* Descarga el atlas actual como PNG: sirve de plantilla para pintar el spritesheet. */
+  function download(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  /* Descarga el atlas actual como PNG: tiles en las primeras filas y 1 fila de 8 celdas por criatura
+   * (s0 s1 n0 n1 e0 e1 w0 w1). Sirve de plantilla: pintar encima y usarlo como 'sheet'. */
   function exportAtlas(atlas) {
-    atlas.canvas.toBlob(function (b) {
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(b); a.download = 'atlas_z2d.png';
-      document.body.appendChild(a); a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    }, 'image/png');
+    atlas.canvas.toBlob(function (b) { download(b, 'atlas_z2d.png'); }, 'image/png');
+  }
+
+  /* Descarga un JSON con cada celda del atlas (columna, fila) y su estado: hoja / espejo / codigo. */
+  function exportSlots(atlas, tileset) {
+    var cols = atlas.cols, rp = atlas.report, out = { celda: TS, columnas: cols, tiles: [], criaturas: [] };
+    tileset.tiles.forEach(function (t, i) {
+      out.tiles.push({ nombre: t.name, id: t.id, celda: [i % cols, (i / cols) | 0],
+        estado: rp.sheet.indexOf(t.name) >= 0 ? 'hoja' : 'codigo' });
+    });
+    rp.creatures.forEach(function (cr) {
+      var slots = {};
+      Object.keys(cr.slots).forEach(function (k) {
+        slots[k] = { celda: [CSLOTS.indexOf(k), cr.row], estado: cr.slots[k] };
+      });
+      out.criaturas.push({ tipo: cr.kind, nombre: cr.name, fila: cr.row, hoja: cr.hoja, espejo: cr.espejo, codigo: cr.codigo, celdas: slots });
+    });
+    download(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }), 'atlas_z2d_slots.json');
   }
 
   G.Z2D = G.Z2D || {};
   G.Z2D.buildAtlas = buildAtlas;
   G.Z2D.exportAtlas = exportAtlas;
+  G.Z2D.exportSlots = exportSlots;
   G.Z2D.TS = TS;
 })(window);

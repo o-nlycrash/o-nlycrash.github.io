@@ -39,6 +39,8 @@
     flash: 0, swing: 0, dead: false, target: null, follow: false, followT: 0
   };
   var clockMs = 0, hudCache = {};
+  var evLog = [];                                    // ultimos eventos de combate (Z2D.game.log) para depurar
+  function logEv(m) { evLog.push(Math.round(clockMs) + 'ms ' + m); if (evLog.length > 30) evLog.shift(); }
   var $ = function (id) { return document.getElementById(id); };
 
   function rnd(a, b) { return a + ((Math.random() * (b - a + 1)) | 0); }
@@ -210,8 +212,9 @@
     c.dead = true; c.deadT = 0; c.respawnT = CFG.respawnMs; c.moving = false; c.state = 'idle';
     if (S.target === c) { S.target = null; S.follow = false; }
   }
-  function damageCreature(c, dmg) {
+  function damageCreature(c, dmg, src) {
     if (c.dead) return;
+    logEv((src || '?') + ' ' + c.name + '#' + c.id + ' -' + dmg + ' (' + P.x + ',' + P.y + ' -> ' + c.x + ',' + c.y + ')');
     c.hp = Math.max(0, c.hp - dmg); c.flash = 0.14; c.provoked = true;
     if (c.state !== 'chase' && P.z === c.z) c.state = 'chase';
     addFloat(c.x, c.y, c.z, String(dmg), '#ffe14a');
@@ -235,8 +238,12 @@
     faceTarget(c);
     if (adjacent(P.x, P.y, c.x, c.y, P.z)) {                    // cuerpo a cuerpo
       S.cd = S.cdMax = CFG.melee.cdMs; S.swing = 0.18;
-      damageCreature(c, rnd(CFG.melee.dmg[0], CFG.melee.dmg[1]));
+      damageCreature(c, rnd(CFG.melee.dmg[0], CFG.melee.dmg[1]), 'melee');
     } else if (cheb(P.x, P.y, c.x, c.y) <= CFG.ranged.range) {  // rango basico (gasta MP)
+      if (!clearShot(P.x, P.y, c.x, c.y, P.z)) {                // muro o puerta cerrada en medio: no se gasta MP ni cooldown
+        core.toast('Sin linea de tiro (muro o puerta cerrada): acercandote');
+        S.follow = true; return;
+      }
       if (S.mp < CFG.ranged.mp) { core.toast('Sin MP para el disparo'); return; }
       S.mp -= CFG.ranged.mp; S.cd = S.cdMax = CFG.ranged.cdMs; S.swing = 0.18;
       shots.push({ c: c, z: P.z, sx: P.x, sy: P.y, t: 0, dmg: rnd(CFG.ranged.dmg[0], CFG.ranged.dmg[1]) });
@@ -246,12 +253,36 @@
     }
   }
 
+  // ---- linea de tiro: los muros, las puertas cerradas y el vacio paran el disparo (lo bajo, como cajas o rocas, no)
+  function blocksShot(x, y, z) {
+    var t = W.tile(x, y, z);
+    if (!t) return true;
+    if (t.door && !W.isDoorOpen(x, y, z)) return true;
+    for (var i = 0; i < t.defs.length; i++) if (t.defs[i].kind === 'wall') return true;
+    return false;
+  }
+  // Bresenham entre casillas (sin contar origen ni destino); tampoco se cuela por una esquina entre dos bloqueos en diagonal
+  function clearShot(ax, ay, bx, by, z) {
+    var dx = Math.abs(bx - ax), dy = Math.abs(by - ay), sx = ax < bx ? 1 : -1, sy = ay < by ? 1 : -1;
+    var err = dx - dy, x = ax, y = ay;
+    while (x !== bx || y !== by) {
+      var e2 = 2 * err, px = x, py = y;
+      if (e2 > -dy) { err -= dy; x += sx; }
+      if (e2 < dx) { err += dx; y += sy; }
+      if (x !== px && y !== py && blocksShot(px + (x - px), py, z) && blocksShot(px, py + (y - py), z)) return false;
+      if ((x !== bx || y !== by) && blocksShot(x, y, z)) return false;
+    }
+    return true;
+  }
+
   function updateShots(ms) {
     for (var i = shots.length - 1; i >= 0; i--) {
       var s = shots[i]; s.t += ms;
       if (s.t >= CFG.ranged.flightMs) {
-        if (!s.c.dead) damageCreature(s.c, s.dmg);
         shots.splice(i, 1);
+        if (s.c.dead || s.c.z !== s.z || P.z !== s.z) continue;             // objetivo muerto o cambio de piso: el disparo se pierde
+        if (!clearShot(s.sx, s.sy, s.c.x, s.c.y, s.z)) { addFloat(s.c.x, s.c.y, s.z, 'bloqueado', '#aab'); continue; }   // se cerro una puerta en el vuelo
+        damageCreature(s.c, s.dmg, 'disparo');
       }
     }
   }
@@ -334,6 +365,14 @@
     }
   };
 
+  // dibuja el sprite por codigo de un tipo en (ox, oy) de ctx: lo usa el atlas para las celdas sin arte y para exportar la plantilla
+  function drawCreatureCode(kind, ctx, ox, oy, dir, fr) {
+    var pX = X, pOX = OX, pOY = OY;
+    X = ctx; OX = ox; OY = oy;
+    if (SPR[kind]) SPR[kind]({ dir: dir }, fr); else { R('#ff00ff', 0, 0, 32, 32); R('#000', 0, 0, 16, 16); R('#000', 16, 16, 16, 16); }
+    X = pX; OX = pOX; OY = pOY;
+  }
+
   function creaturePos(c) {
     var f = c.moving ? Math.min(1, c.t / c.dur) : 1;
     return [c.moving ? c.fromX + (c.x - c.fromX) * f : c.x, c.moving ? c.fromY + (c.y - c.fromY) * f : c.y];
@@ -347,8 +386,12 @@
     ctx.globalAlpha = ga * a;
     X = ctx; OX = sx; OY = sy;
     if (c.lunge > 0) { OX += c.dir === 1 ? 2 : c.dir === 3 ? -2 : 0; OY += c.dir === 2 ? 2 : c.dir === 0 ? -2 : 0; }
-    var fr = c.moving && ((c.t / c.dur * 2) | 0) % 2;
-    SPR[c.kind](c, fr);
+    var fr = c.moving ? ((c.t / c.dur * 2) | 0) % 2 : 0;
+    var sl = core.atlas && core.atlas.creatures[c.kind], cell = sl && sl['nesw'.charAt(c.dir) + fr];
+    if (cell && cell.sheet) {                                  // sprite del PNG (o su espejo)
+      if (cell.mirror) { ctx.save(); ctx.translate(OX + TS, OY); ctx.scale(-1, 1); ctx.drawImage(core.atlas.canvas, cell.sx, cell.sy, TS, TS, 0, 0, TS, TS); ctx.restore(); }
+      else ctx.drawImage(core.atlas.canvas, cell.sx, cell.sy, TS, TS, OX, OY, TS, TS);
+    } else SPR[c.kind](c, fr);                                 // fallback: dibujo por codigo
     if (c.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(sx + 6, sy + 3, 20, 24); }
     if (!c.dead) {
       var isT = S.target === c;
@@ -389,6 +432,12 @@
   }
 
   // ---------------------------------------------------------------- ganchos para main.js
+  function spriteSummary() {
+    var rc = core.atlas && core.atlas.report.creatures;
+    if (!rc || !rc.length) return 'Sprites criaturas: sin lista en tileset (todo por codigo)';
+    return 'Sprites hoja/espejo/codigo: ' + rc.map(function (r) { return r.name + ' ' + r.hoja + '/' + r.espejo + '/' + r.codigo; }).join(' · ');
+  }
+
   var hooks = {
     update: function (dt) {
       var ms = dt * 1000; clockMs += ms;
@@ -458,7 +507,11 @@
     blocked: function (x, y, z) { return occupied(x, y, z, null) && !(P.x === x && P.y === y); },
     onTeleport: function () {
       var t = S.target;
-      if (t && t.z !== P.z) { S.target = null; S.follow = false; }
+      if (t && (t.z !== P.z || t.dead)) S.target = null;
+      S.follow = false;                                          // el camino anterior ya no vale tras un salto
+      for (var i = shots.length - 1; i >= 0; i--) if (shots[i].z !== P.z) shots.splice(i, 1);
+      for (var f = floats.length - 1; f >= 0; f--) if (floats[f].z !== P.z) floats.splice(f, 1);
+      hudCache = {};
     },
     debugText: function () {
       var alive = 0, aggro = 0;
@@ -468,7 +521,7 @@
       return 'HP ' + Math.round(S.hp) + '/' + S.hpMax + '  MP ' + Math.round(S.mp) + '/' + S.mpMax + '\n' +
         'Target: ' + (t ? t.name + ' ' + Math.round(t.hp) + '/' + t.hpMax + ' (' + t.x + ',' + t.y + ',' + t.z + ')' : '-') + '\n' +
         'Criaturas: ' + alive + '/' + creatures.length + ' vivas, ' + aggro + ' persiguiendo\n' +
-        'Puertas abiertas: ' + nOpen + '/' + doors.length;
+        'Puertas abiertas: ' + nOpen + '/' + doors.length + '\n' + spriteSummary();
     }
   };
 
@@ -489,10 +542,11 @@
     G.Z2D.hooks = hooks;
     G.Z2D.game = {
       state: S, creatures: creatures, doors: doors, attack: attack, setTarget: setTarget, CFG: CFG,
-      addFloat: addFloat, damageCreature: damageCreature, adjacent: adjacent
+      addFloat: addFloat, damageCreature: damageCreature, adjacent: adjacent, clearShot: clearShot, shots: shots, log: evLog
     };
   }
 
   G.Z2D = G.Z2D || {};
   G.Z2D.gameInit = init;
+  G.Z2D.drawCreatureCode = drawCreatureCode;
 })(window);

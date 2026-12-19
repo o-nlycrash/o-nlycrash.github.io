@@ -41,6 +41,7 @@
   var fadeBlack = 0;
   var stats = { fps: 0, frames: 0, acc: 0, tiles: 0, calls: 0, zLow: 0, zTop: 0 };
   var clock = 0, toastT = 0;
+  var tilesetRef = null;
   var HK = null;                // ganchos de game.js (criaturas, combate, puertas)
 
   // ------------------------------------------------------------------ utilidades UI
@@ -97,7 +98,7 @@
 
   function hasInput() { var d = inputDir(); return !!(d[0] || d[1]); }
   function walkPath(p, goal) { if (p && p.length) { path = p; target = goal || p[p.length - 1]; } }
-  var core = { P: P, view: view, ctx: ctx, W: null, toast: toast, teleport: teleport, hasInput: hasInput, walkPath: walkPath };
+  var core = { P: P, view: view, ctx: ctx, W: null, atlas: null, toast: toast, teleport: teleport, hasInput: hasInput, walkPath: walkPath };
 
   function inputDir() {
     var dx = dpad.dx, dy = dpad.dy;
@@ -426,6 +427,7 @@
     press('roofBtn', cycleRoofs);
     press('fsBtn', toggleFullscreen);
     press('atlasBtn', function () { Z.exportAtlas(atlas); });
+    press('slotsBtn', function () { Z.exportSlots(atlas, tilesetRef); });
 
     // evitar zoom por doble toque / gestos / scroll elastico en iPhone
     ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach(function (n) {
@@ -469,18 +471,33 @@
     });
   }
 
+  // log de sprites: que tiles y celdas de criaturas salen del PNG y cuales siguen en fallback (dibujo por codigo)
+  function logAtlas(tileset, hasSheet) {
+    var rp = atlas.report;
+    if (!hasSheet && q.get('dbg') !== '1') return;
+    console.log('[z2d] spritesheet: ' + (hasSheet ? tileset.sheet : 'ninguno (todo por codigo)') +
+      ' | tiles: ' + rp.sheet.length + ' del PNG, ' + (hasSheet ? rp.fallback.length : tileset.tiles.length) + ' con placeholder' +
+      (rp.fallback.length ? ' -> ' + rp.fallback.join(', ') : ''));
+    rp.creatures.forEach(function (c) {
+      var miss = Object.keys(c.slots).filter(function (k) { return c.slots[k] === 'codigo'; });
+      console.log('[z2d] criatura ' + c.name + ' (fila ' + c.row + '): ' + c.hoja + ' hoja, ' + c.espejo + ' espejo, ' + c.codigo + ' codigo' +
+        (miss.length ? ' -> codigo: ' + miss.join(' ') : ''));
+    });
+    if (hasSheet && (rp.fallback.length || rp.creatures.some(function (c) { return c.codigo; }))) {
+      var n = rp.fallback.length + rp.creatures.reduce(function (a, c) { return a + c.codigo; }, 0);
+      toast('Spritesheet: ' + n + ' celdas sin sprite usan codigo (ver consola / DBG)');
+    }
+  }
+
   resize();
   bindInput();
   Z.World.load(MAP_URL, TILESET_URL).then(function (r) {
     return loadSheet(r.tileset).then(function (img) {
       W = r.world;
-      core.W = W;
+      core.W = W; tilesetRef = r.tileset;
       atlas = Z.buildAtlas(r.tileset, img);
-      if (img) {
-        var rp = atlas.report;
-        console.log('[z2d] spritesheet: ' + rp.sheet.length + ' tiles del PNG, ' + rp.fallback.length + ' con placeholder', rp.fallback);
-        if (rp.fallback.length) toast('Spritesheet: ' + rp.fallback.length + ' tiles sin sprite usan placeholder');
-      }
+      core.atlas = atlas;
+      logAtlas(r.tileset, !!img);
       var s = W.map.spawn || [W.minX, W.minY, 0];
       teleport(s[0], s[1], s[2], false);
       if (Z.gameInit) { Z.gameInit(core); HK = Z.hooks; }

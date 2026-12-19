@@ -258,5 +258,20 @@
       "mm": "#b8b09a"
     }
   ],
-  "sheetTileSize": 32
+  "sheetTileSize": 32,
+  "creatures": [
+    {
+      "kind": "escarabajo",
+      "name": "Escarabajo"
+    },
+    {
+      "kind": "momia",
+      "name": "Momia"
+    },
+    {
+      "kind": "chacal",
+      "name": "Chacal"
+    }
+  ],
+  "_ayuda_criaturas": "CRIATURAS: la lista 'creatures' define el arte de cada tipo (los stats estan en js/game.js). Cada criatura tiene 8 celdas de 32x32: s0,s1 (de frente/sur), n0,n1 (norte), e0,e1 (este), w0,w1 (oeste); 0 = quieto, 1 = paso. Por defecto estan en la fila (filas de tiles + indice de la criatura) del mismo PNG, columnas 0..7, igual que en 'Exportar atlas'. Se puede mover cualquier celda con \"sprites\": {\"s0\": [columna, fila]} y \"sprites\": {\"s0\": null} fuerza el dibujo por codigo. Si falta una celda (fuera del PNG o transparente, salvo \"allowEmpty\": true) esa direccion/frame sigue dibujandose por codigo. Si hay arte para este (e0,e1) y no para oeste (w0,w1) se usa el espejo, y al reves. 'creaturesRow' (opcional, en la raiz) cambia la fila inicial dentro del PNG."
 }
