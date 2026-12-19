@@ -435,7 +435,8 @@
   function spriteSummary() {
     var rc = core.atlas && core.atlas.report.creatures;
     if (!rc || !rc.length) return 'Sprites criaturas: sin lista en tileset (todo por codigo)';
-    return 'Sprites hoja/espejo/codigo: ' + rc.map(function (r) { return r.name + ' ' + r.hoja + '/' + r.espejo + '/' + r.codigo; }).join(' · ');
+    return 'Bioma ' + (core.biome || 'tibia') + ' · hoja/esp/cod: ' +
+      rc.map(function (r) { return r.name.split(' ')[0].slice(0, 6) + ' ' + r.hoja + '/' + r.espejo + '/' + r.codigo; }).join(' ');
   }
 
   var hooks = {
@@ -528,6 +529,9 @@
   // ---------------------------------------------------------------- arranque
   function init(c) {
     core = c; W = c.W; P = c.P;
+    (c.tileset && c.tileset.creatures || []).forEach(function (cr) {        // nombres segun el bioma activo
+      if (TYPES[cr.kind] && cr.name) TYPES[cr.kind].name = cr.name;
+    });
     S.hpMax = S.hp = CFG.player.hp; S.mpMax = S.mp = CFG.player.mp;
     doors = W.doorList();
     creatures = SPAWNS.map(function (s, i) { return makeCreature(s, i); });

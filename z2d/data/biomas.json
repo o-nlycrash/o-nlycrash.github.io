@@ -1,0 +1,869 @@
+{
+ "_ayuda": "Biomas de z2d. Se activan con ?bioma=<id> (bosque, pantano, cueva, hielo, cripta; tibia/desierto/ankrahmun = atlas_tibia.png sin cambios) o ?tileset=biomas (= bosque). El boton 'Bioma' del panel DBG recarga con el siguiente. La jugabilidad (colisiones, puertas, enlaces) sigue siendo la del tileset base: solo cambian el dibujo, el nombre de las criaturas y los colores del minimapa. 'sheet' es relativo a este archivo: atlas de 16 columnas; filas 0-11 = hoja de biomas, filas 12-16 = Ankrahmun (atlas_tibia.png) para reutilizar escaleras, hueco, cofre, puesto. Cada 'tiles' mapea el NOMBRE de un tile del tileset base a [columna, fila] del atlas. Criaturas: el tipo del juego (escarabajo=debil, chacal=medio de la superficie, momia=fuerte de la tumba) toma el aspecto de 'usa' (ver 'celdasCriatura') y el nombre 'nombre'.",
+ "sheet": "atlas_biomas_tibia.png",
+ "base": [
+  "tibia",
+  "desierto",
+  "ankrahmun"
+ ],
+ "orden": [
+  "tibia",
+  "bosque",
+  "pantano",
+  "cueva",
+  "hielo",
+  "cripta"
+ ],
+ "alias": {
+  "thais": "bosque",
+  "venore": "pantano",
+  "kazordoon": "cueva",
+  "svargrond": "hielo",
+  "edron": "cripta",
+  "infierno": "cripta",
+  "biomas": "bosque"
+ },
+ "celdasCriatura": {
+  "s0": 0,
+  "s1": 0,
+  "n0": 1,
+  "n1": 2,
+  "e0": 3,
+  "e1": 4,
+  "w0": 6,
+  "w1": 7,
+  "_nota": "Posicion (0-7) dentro de las 8 celdas de cada criatura en la hoja: 0 frente, 1-2 espalda, 3-4 lado derecho, 6-7 lado izquierdo"
+ },
+ "criaturas": {
+  "lobo": {
+   "fila": 6,
+   "col": 0
+  },
+  "orco": {
+   "fila": 6,
+   "col": 8
+  },
+  "troll": {
+   "fila": 7,
+   "col": 0
+  },
+  "arana": {
+   "fila": 7,
+   "col": 8
+  },
+  "enano": {
+   "fila": 8,
+   "col": 0
+  },
+  "ciclope": {
+   "fila": 8,
+   "col": 8
+  },
+  "escarabajo": {
+   "fila": 9,
+   "col": 0
+  },
+  "momia": {
+   "fila": 9,
+   "col": 8
+  },
+  "oso": {
+   "fila": 10,
+   "col": 0
+  },
+  "golem": {
+   "fila": 10,
+   "col": 8,
+   "slots": {
+    "s1": [
+     8,
+     10
+    ],
+    "e0": [
+     8,
+     10
+    ],
+    "e1": [
+     8,
+     10
+    ],
+    "w0": [
+     8,
+     10
+    ],
+    "w1": [
+     8,
+     10
+    ]
+   },
+   "nota": "el golem solo tiene frente (celda 0) y espalda (1-2); sin vista lateral usa el frente"
+  },
+  "esqueleto": {
+   "fila": 11,
+   "col": 0
+  },
+  "demonio": {
+   "fila": 11,
+   "col": 8
+  },
+  "lobo_hielo": {
+   "slots": {
+    "s0": [
+     13,
+     10
+    ],
+    "s1": [
+     13,
+     10
+    ],
+    "n0": [
+     13,
+     10
+    ],
+    "n1": [
+     13,
+     10
+    ],
+    "e0": [
+     11,
+     10
+    ],
+    "e1": [
+     12,
+     10
+    ],
+    "w0": [
+     14,
+     10
+    ],
+    "w1": [
+     15,
+     10
+    ]
+   },
+   "nota": "en la hoja, las celdas 11-15 de la fila del golem son un lobo de hielo de perfil"
+  }
+ },
+ "biomas": {
+  "bosque": {
+   "nombre": "Bosque (Thais)",
+   "tiles": {
+    "stairs_up": [
+     13,
+     12
+    ],
+    "stairs_down": [
+     14,
+     12
+    ],
+    "hole_stairs": [
+     12,
+     2
+    ],
+    "crate": [
+     3,
+     13
+    ],
+    "barrel": [
+     4,
+     13
+    ],
+    "chest": [
+     7,
+     13
+    ],
+    "stall": [
+     13,
+     13
+    ],
+    "wood_floor": [
+     4,
+     3
+    ],
+    "sarcophagus": [
+     14,
+     3
+    ],
+    "pillar": [
+     10,
+     2
+    ],
+    "altar": [
+     9,
+     5
+    ],
+    "brazier": [
+     10,
+     5
+    ],
+    "statue": [
+     13,
+     5
+    ],
+    "sand": [
+     0,
+     0
+    ],
+    "sand_b": [
+     1,
+     0
+    ],
+    "sand_c": [
+     2,
+     0
+    ],
+    "paving": [
+     3,
+     0
+    ],
+    "pyr_top": [
+     4,
+     0
+    ],
+    "tomb_floor": [
+     0,
+     5
+    ],
+    "wall_sandstone": [
+     6,
+     0
+    ],
+    "wall_pyramid": [
+     5,
+     0
+    ],
+    "wall_tomb": [
+     3,
+     5
+    ],
+    "roof_tile": [
+     6,
+     2
+    ],
+    "door_closed": [
+     7,
+     0
+    ],
+    "door_open": [
+     8,
+     0
+    ],
+    "palm": [
+     9,
+     0
+    ],
+    "cactus": [
+     10,
+     0
+    ],
+    "rock": [
+     15,
+     2
+    ],
+    "cliff": [
+     15,
+     2
+    ],
+    "fountain": [
+     14,
+     0
+    ],
+    "obelisk": [
+     15,
+     0
+    ]
+   },
+   "criaturas": {
+    "escarabajo": {
+     "usa": "lobo",
+     "nombre": "Lobo joven"
+    },
+    "chacal": {
+     "usa": "lobo",
+     "nombre": "Lobo"
+    },
+    "momia": {
+     "usa": "orco",
+     "nombre": "Orco"
+    }
+   },
+   "edge": null
+  },
+  "pantano": {
+   "nombre": "Pantano (Venore)",
+   "tiles": {
+    "stairs_up": [
+     13,
+     12
+    ],
+    "stairs_down": [
+     14,
+     12
+    ],
+    "hole_stairs": [
+     12,
+     2
+    ],
+    "crate": [
+     3,
+     13
+    ],
+    "barrel": [
+     4,
+     13
+    ],
+    "chest": [
+     7,
+     13
+    ],
+    "stall": [
+     13,
+     13
+    ],
+    "wood_floor": [
+     4,
+     3
+    ],
+    "sarcophagus": [
+     14,
+     3
+    ],
+    "pillar": [
+     6,
+     1
+    ],
+    "altar": [
+     14,
+     1
+    ],
+    "brazier": [
+     10,
+     5
+    ],
+    "statue": [
+     11,
+     1
+    ],
+    "sand": [
+     1,
+     1
+    ],
+    "sand_b": [
+     2,
+     1
+    ],
+    "sand_c": [
+     4,
+     1
+    ],
+    "paving": [
+     3,
+     1
+    ],
+    "pyr_top": [
+     13,
+     1
+    ],
+    "tomb_floor": [
+     2,
+     1
+    ],
+    "wall_sandstone": [
+     5,
+     1
+    ],
+    "wall_pyramid": [
+     5,
+     1
+    ],
+    "wall_tomb": [
+     5,
+     0
+    ],
+    "roof_tile": [
+     6,
+     2
+    ],
+    "door_closed": [
+     7,
+     0
+    ],
+    "door_open": [
+     8,
+     0
+    ],
+    "palm": [
+     9,
+     1
+    ],
+    "cactus": [
+     10,
+     1
+    ],
+    "rock": [
+     11,
+     1
+    ],
+    "cliff": [
+     0,
+     1
+    ],
+    "fountain": [
+     15,
+     1
+    ],
+    "obelisk": [
+     7,
+     1
+    ]
+   },
+   "criaturas": {
+    "escarabajo": {
+     "usa": "arana",
+     "nombre": "Aranita"
+    },
+    "chacal": {
+     "usa": "arana",
+     "nombre": "Arana gigante"
+    },
+    "momia": {
+     "usa": "troll",
+     "nombre": "Troll"
+    }
+   },
+   "edge": null
+  },
+  "cueva": {
+   "nombre": "Cueva (Kazordoon)",
+   "tiles": {
+    "stairs_up": [
+     13,
+     12
+    ],
+    "stairs_down": [
+     14,
+     12
+    ],
+    "hole_stairs": [
+     12,
+     2
+    ],
+    "crate": [
+     3,
+     13
+    ],
+    "barrel": [
+     4,
+     13
+    ],
+    "chest": [
+     7,
+     13
+    ],
+    "stall": [
+     13,
+     13
+    ],
+    "wood_floor": [
+     4,
+     3
+    ],
+    "sarcophagus": [
+     8,
+     2
+    ],
+    "pillar": [
+     10,
+     2
+    ],
+    "altar": [
+     9,
+     5
+    ],
+    "brazier": [
+     10,
+     5
+    ],
+    "statue": [
+     13,
+     5
+    ],
+    "sand": [
+     0,
+     2
+    ],
+    "sand_b": [
+     2,
+     2
+    ],
+    "sand_c": [
+     3,
+     2
+    ],
+    "paving": [
+     0,
+     2
+    ],
+    "pyr_top": [
+     0,
+     2
+    ],
+    "tomb_floor": [
+     0,
+     2
+    ],
+    "wall_sandstone": [
+     6,
+     2
+    ],
+    "wall_pyramid": [
+     5,
+     2
+    ],
+    "wall_tomb": [
+     5,
+     2
+    ],
+    "roof_tile": [
+     6,
+     2
+    ],
+    "door_closed": [
+     8,
+     3
+    ],
+    "door_open": [
+     9,
+     3
+    ],
+    "palm": [
+     4,
+     2
+    ],
+    "cactus": [
+     9,
+     2
+    ],
+    "rock": [
+     15,
+     2
+    ],
+    "cliff": [
+     14,
+     2
+    ],
+    "fountain": [
+     2,
+     2
+    ],
+    "obelisk": [
+     9,
+     2
+    ]
+   },
+   "criaturas": {
+    "escarabajo": {
+     "usa": "enano",
+     "nombre": "Enano aprendiz"
+    },
+    "chacal": {
+     "usa": "enano",
+     "nombre": "Enano minero"
+    },
+    "momia": {
+     "usa": "ciclope",
+     "nombre": "Ciclope"
+    }
+   },
+   "edge": null
+  },
+  "hielo": {
+   "nombre": "Hielo (Svargrond)",
+   "tiles": {
+    "stairs_up": [
+     13,
+     12
+    ],
+    "stairs_down": [
+     14,
+     12
+    ],
+    "hole_stairs": [
+     12,
+     2
+    ],
+    "crate": [
+     3,
+     13
+    ],
+    "barrel": [
+     4,
+     13
+    ],
+    "chest": [
+     7,
+     13
+    ],
+    "stall": [
+     13,
+     13
+    ],
+    "wood_floor": [
+     4,
+     3
+    ],
+    "sarcophagus": [
+     14,
+     3
+    ],
+    "pillar": [
+     13,
+     4
+    ],
+    "altar": [
+     14,
+     4
+    ],
+    "brazier": [
+     15,
+     4
+    ],
+    "statue": [
+     10,
+     4
+    ],
+    "sand": [
+     0,
+     4
+    ],
+    "sand_b": [
+     0,
+     4
+    ],
+    "sand_c": [
+     1,
+     4
+    ],
+    "paving": [
+     1,
+     4
+    ],
+    "pyr_top": [
+     1,
+     4
+    ],
+    "tomb_floor": [
+     1,
+     4
+    ],
+    "wall_sandstone": [
+     4,
+     4
+    ],
+    "wall_pyramid": [
+     5,
+     4
+    ],
+    "wall_tomb": [
+     6,
+     4
+    ],
+    "roof_tile": [
+     5,
+     4
+    ],
+    "door_closed": [
+     8,
+     3
+    ],
+    "door_open": [
+     9,
+     3
+    ],
+    "palm": [
+     7,
+     4
+    ],
+    "cactus": [
+     8,
+     4
+    ],
+    "rock": [
+     2,
+     4
+    ],
+    "cliff": [
+     14,
+     4
+    ],
+    "fountain": [
+     12,
+     4
+    ],
+    "obelisk": [
+     9,
+     4
+    ]
+   },
+   "criaturas": {
+    "escarabajo": {
+     "usa": "oso",
+     "nombre": "Osezno"
+    },
+    "chacal": {
+     "usa": "lobo_hielo",
+     "nombre": "Lobo de hielo"
+    },
+    "momia": {
+     "usa": "golem",
+     "nombre": "Golem de hielo"
+    }
+   },
+   "edge": null
+  },
+  "cripta": {
+   "nombre": "Cripta / Infierno",
+   "tiles": {
+    "stairs_up": [
+     13,
+     12
+    ],
+    "stairs_down": [
+     14,
+     12
+    ],
+    "hole_stairs": [
+     12,
+     2
+    ],
+    "crate": [
+     3,
+     13
+    ],
+    "barrel": [
+     4,
+     13
+    ],
+    "chest": [
+     7,
+     13
+    ],
+    "stall": [
+     13,
+     13
+    ],
+    "wood_floor": [
+     4,
+     3
+    ],
+    "sarcophagus": [
+     14,
+     3
+    ],
+    "pillar": [
+     10,
+     2
+    ],
+    "altar": [
+     9,
+     5
+    ],
+    "brazier": [
+     10,
+     5
+    ],
+    "statue": [
+     13,
+     5
+    ],
+    "sand": [
+     0,
+     5
+    ],
+    "sand_b": [
+     1,
+     5
+    ],
+    "sand_c": [
+     1,
+     5
+    ],
+    "paving": [
+     0,
+     5
+    ],
+    "pyr_top": [
+     7,
+     5
+    ],
+    "tomb_floor": [
+     0,
+     5
+    ],
+    "wall_sandstone": [
+     3,
+     5
+    ],
+    "wall_pyramid": [
+     4,
+     5
+    ],
+    "wall_tomb": [
+     5,
+     5
+    ],
+    "roof_tile": [
+     3,
+     5
+    ],
+    "door_closed": [
+     6,
+     5
+    ],
+    "door_open": [
+     15,
+     5
+    ],
+    "palm": [
+     8,
+     5
+    ],
+    "cactus": [
+     14,
+     5
+    ],
+    "rock": [
+     1,
+     5
+    ],
+    "cliff": [
+     2,
+     5
+    ],
+    "fountain": [
+     12,
+     5
+    ],
+    "obelisk": [
+     11,
+     5
+    ]
+   },
+   "criaturas": {
+    "escarabajo": {
+     "usa": "esqueleto",
+     "nombre": "Esqueleto menor"
+    },
+    "chacal": {
+     "usa": "esqueleto",
+     "nombre": "Esqueleto"
+    },
+    "momia": {
+     "usa": "demonio",
+     "nombre": "Demonio"
+    }
+   },
+   "edge": null
+  }
+ }
+}

@@ -148,3 +148,20 @@ Se genera con `python3 tools/fit_tibia_atlas.py` desde la hoja original `tools/s
 corta en 16x5 celdas iguales, quita el fondo claro de props/criaturas, reduce con vecino mas cercano (`--mode box` para suavizar;
 `--debug` escribe una vista x4 con fondo magenta). Las puertas se recortan al arte y se estiran a 32x32.
 Para volver al dibujo por codigo: `"sheet": null` en `tileset.json`.
+
+### Biomas (data/biomas.json, data/atlas_biomas_tibia.png)
+
+`python3 tools/slice_biomes.py [--mode box] [--trim 1] [--debug]` corta `tools/src/biomas_tibia.png` (16x12 celdas, 1152x864) a 32x32 con
+vecino mas cercano y escribe `data/atlas_biomas_tibia.png` (512x544): filas 0-11 = la hoja de biomas (filas 0-5 tiles de bosque, pantano, cueva,
+desierto, hielo, cripta; filas 6-11 criaturas, 2 por fila con 8 celdas: 0 frente, 1-2 espalda, 3-4 lado derecho, 6-7 lado izquierdo) y filas 12-16 =
+copia de `data/atlas_tibia.png` (Ankrahmun), que **no se modifica** (solo se lee). Los fondos cosidos de escarabajo y oso se vuelven transparentes.
+
+Activar un bioma (la jugabilidad no cambia, solo el dibujo, los nombres de criaturas y el minimapa):
+* `?bioma=bosque|pantano|cueva|hielo|cripta` (alias: thais, venore, kazordoon, svargrond, edron/infierno). `?tileset=biomas` = bosque.
+* Sin parametro, `?bioma=tibia`, `desierto` o `ankrahmun` = el atlas base `atlas_tibia.png` (por defecto).
+* Boton **Bioma: ...** del panel DBG: recarga con el siguiente bioma, conservando posicion y `?dbg=1`.
+
+`biomas.json` mapea, por bioma, el NOMBRE de cada tile del tileset base a `[columna, fila]` del atlas (`comun` + lo propio del bioma) y que aspecto
+toma cada tipo de criatura (escarabajo = debil, chacal = medio de la superficie, momia = fuerte de la tumba) y con que nombre. Los aspectos estan en
+`criaturas` (fila/col de la hoja, o `slots` explicitos; el golem solo tiene frente/espalda y el "lobo de hielo" son las celdas 11-15 de su fila).
+Para cambiar una celda, edita solo ese JSON. Con `?dbg=1` la consola imprime `[z2d] bioma: ... tiles del PNG: 31/31 | celdas de criatura del PNG: 24/24 | placeholders: 0`.

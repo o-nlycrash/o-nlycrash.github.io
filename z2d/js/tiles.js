@@ -342,11 +342,24 @@
       return true;
     }
 
+    // color medio (opaco) de lo ultimo pintado en 'probe'
+    function avgColor() {
+      try {
+        var d = pc.getImageData(0, 0, TS, TS).data, r = 0, g = 0, b = 0, n = 0;
+        for (var k = 0; k < d.length; k += 4) if (d[k + 3] > 128) { r += d[k]; g += d[k + 1]; b += d[k + 2]; n++; }
+        return n ? 'rgb(' + ((r / n) | 0) + ',' + ((g / n) | 0) + ',' + ((b / n) | 0) + ')' : '#000';
+      } catch (e) { return '#888'; }
+    }
+
     for (var i = 0; i < tiles.length; i++) {
       var t = tiles[i];
       var sx = (i % cols) * TS, sy = ((i / cols) | 0) * TS;
       slot[t.id] = { sx: sx, sy: sy };
-      if (t.sprite !== null && blit(t.sprite || [i % cols, (i / cols) | 0], t.allowEmpty, sx, sy)) { report.sheet.push(t.name); continue; }
+      if (t.sprite !== null && blit(t.sprite || [i % cols, (i / cols) | 0], t.allowEmpty, sx, sy)) {
+        report.sheet.push(t.name);
+        if (tileset.autoMm && t.mm) t.mm = avgColor();               // minimapa: color medio del sprite (biomas)
+        continue;
+      }
       if (sheetImg) report.fallback.push(t.name);
       X = c; OX = sx; OY = sy; RND = mulberry32(t.id * 7919 + 13);
       (GEN[t.gen] || GEN.missing)();
@@ -376,6 +389,43 @@
       report.creatures.push({ kind: cr.kind, name: cr.name || cr.kind, row: tileRows + ci, slots: st, hoja: n.hoja, espejo: n.espejo, codigo: n.codigo });
     });
     return { canvas: cv, slot: slot, tileSize: TS, creatures: creatures, report: report, cols: cols };
+  }
+
+  /* ---- biomas: reskin del tileset base con celdas de otra hoja (data/biomas.json) ----
+   * La jugabilidad (solid/walk/kind/ids) no cambia; solo sprite, nombre de criaturas, bordes y minimapa. */
+  function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+
+  /* Devuelve el id de bioma pedido: null/'tibia' = base (atlas_tibia.png sin cambios); desconocido -> null. */
+  function resolveBiome(cfg, name) {
+    var n = norm(name);
+    if (!n) return null;
+    if (cfg.alias && cfg.alias[n]) n = cfg.alias[n];
+    if ((cfg.base || []).indexOf(n) >= 0) return null;
+    return cfg.biomas && cfg.biomas[n] ? n : null;
+  }
+
+  /* Aplica el bioma 'id' a 'tileset' (muta el JSON ya cargado). cfgUrl: URL absoluta de biomas.json. */
+  function applyBiome(tileset, cfg, id, cfgUrl) {
+    var b = cfg.biomas[id];
+    tileset.sheet = new URL(cfg.sheet, cfgUrl).href;
+    tileset.sheetCols = 16; tileset.sheetTileSize = 32; tileset.autoMm = true;
+    tileset.biome = id;
+    tileset.tiles.forEach(function (t) {
+      var cell = b.tiles[t.name];
+      t.sprite = cell || null;                                   // sin celda -> placeholder (queda en el log)
+      if (b.edge === null) delete t.edge;
+    });
+    (tileset.creatures || []).forEach(function (cr) {
+      var m = b.criaturas && b.criaturas[cr.kind];
+      if (!m) return;
+      var def = cfg.criaturas[m.usa] || {}, off = cfg.celdasCriatura || {}, sp = {};
+      CSLOTS.forEach(function (k) {
+        sp[k] = def.slots && def.slots[k] ? def.slots[k]
+              : (def.fila != null && off[k] != null ? [def.col + off[k], def.fila] : null);
+      });
+      cr.sprites = sp; cr.name = m.nombre || cr.name; cr.aspecto = m.usa;
+    });
+    return b;
   }
 
   function download(blob, name) {
@@ -410,6 +460,8 @@
 
   G.Z2D = G.Z2D || {};
   G.Z2D.buildAtlas = buildAtlas;
+  G.Z2D.applyBiome = applyBiome;
+  G.Z2D.resolveBiome = resolveBiome;
   G.Z2D.exportAtlas = exportAtlas;
   G.Z2D.exportSlots = exportSlots;
   G.Z2D.TS = TS;

@@ -6,7 +6,9 @@
   var Z = G.Z2D, TS = 32;
   var q = new URLSearchParams(location.search);
   var MAP_URL = q.get('map') || 'data/arenal_sector.json';
-  var TILESET_URL = q.get('tileset') || 'data/tileset.json';
+  var TILESET_URL = (q.get('tileset') && q.get('tileset') !== 'biomas') ? q.get('tileset') : 'data/tileset.json';
+  var BIOMES_URL = new URL('data/biomas.json', location.href).href;
+  var BIOME_REQ = q.get('bioma') || (q.get('tileset') === 'biomas' ? 'biomas' : null);   // ?bioma=bosque | ?tileset=biomas
 
   // ---- configuracion rapida ----
   var CFG = {
@@ -98,7 +100,7 @@
 
   function hasInput() { var d = inputDir(); return !!(d[0] || d[1]); }
   function walkPath(p, goal) { if (p && p.length) { path = p; target = goal || p[p.length - 1]; } }
-  var core = { P: P, view: view, ctx: ctx, W: null, atlas: null, toast: toast, teleport: teleport, hasInput: hasInput, walkPath: walkPath };
+  var core = { P: P, view: view, ctx: ctx, W: null, atlas: null, tileset: null, biome: null, toast: toast, teleport: teleport, hasInput: hasInput, walkPath: walkPath };
 
   function inputDir() {
     var dx = dpad.dx, dy = dpad.dy;
@@ -428,6 +430,7 @@
     press('fsBtn', toggleFullscreen);
     press('atlasBtn', function () { Z.exportAtlas(atlas); });
     press('slotsBtn', function () { Z.exportSlots(atlas, tilesetRef); });
+    press('biomeBtn', nextBiome);
 
     // evitar zoom por doble toque / gestos / scroll elastico en iPhone
     ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach(function (n) {
@@ -475,6 +478,9 @@
   function logAtlas(tileset, hasSheet) {
     var rp = atlas.report;
     if (!hasSheet && q.get('dbg') !== '1') return;
+    var nc = rp.creatures.length * 8, nh = rp.creatures.reduce(function (a, c) { return a + c.hoja + c.espejo; }, 0);
+    console.log('[z2d] bioma: ' + (core.biome || 'tibia (base)') + ' | tiles del PNG: ' + rp.sheet.length + '/' + tilesetRef.tiles.length +
+      ' | celdas de criatura del PNG: ' + nh + '/' + nc + ' | placeholders: ' + (rp.fallback.length + nc - nh));
     console.log('[z2d] spritesheet: ' + (hasSheet ? tileset.sheet : 'ninguno (todo por codigo)') +
       ' | tiles: ' + rp.sheet.length + ' del PNG, ' + (hasSheet ? rp.fallback.length : tileset.tiles.length) + ' con placeholder' +
       (rp.fallback.length ? ' -> ' + rp.fallback.join(', ') : ''));
@@ -489,17 +495,52 @@
     }
   }
 
+  // ---- biomas: selector del panel DBG (recarga con ?bioma=<siguiente>, conservando posicion y el resto de parametros)
+  var biomeCfg = null;
+  function nextBiome() {
+    if (!biomeCfg) return;
+    var ord = biomeCfg.orden || ['tibia'], cur = core.biome || 'tibia';
+    var nx = ord[(ord.indexOf(cur) + 1) % ord.length];
+    try { sessionStorage.setItem('z2d.pos', JSON.stringify([P.x, P.y, P.z])); } catch (e) { /* sin almacenamiento */ }
+    var u = new URL(location.href);
+    u.searchParams.set('bioma', nx); u.searchParams.delete('tileset');
+    location.href = u.href;
+  }
+  function biomeLabel() {
+    var b = $('biomeBtn');
+    if (!b) return;
+    var id = core.biome || 'tibia', n = biomeCfg && biomeCfg.biomas[id] ? biomeCfg.biomas[id].nombre : (id === 'tibia' ? 'Desierto (Ankrahmun)' : id);
+    b.textContent = 'Bioma: ' + n;
+  }
+  function loadBiomes() {      // data/biomas.json: opcional (sin el, todo sigue como antes)
+    return fetch(BIOMES_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function () { return null; });
+  }
+
   resize();
   bindInput();
   Z.World.load(MAP_URL, TILESET_URL).then(function (r) {
-    return loadSheet(r.tileset).then(function (img) {
+    return loadBiomes().then(function (cfg) {
+      biomeCfg = cfg;
+      if (cfg && BIOME_REQ) {
+        var id = Z.resolveBiome(cfg, BIOME_REQ);
+        if (id) { Z.applyBiome(r.tileset, cfg, id, BIOMES_URL); core.biome = id; }
+        else if (!cfg.biomas[String(BIOME_REQ).toLowerCase()] && (cfg.base || []).indexOf(String(BIOME_REQ).toLowerCase()) < 0 && !(cfg.alias || {})[String(BIOME_REQ).toLowerCase()])
+          toast('Bioma desconocido: ' + BIOME_REQ + ' (uso tibia)');
+      }
+      return loadSheet(r.tileset);
+    }).then(function (img) {
       W = r.world;
-      core.W = W; tilesetRef = r.tileset;
+      core.W = W; tilesetRef = r.tileset; core.tileset = r.tileset; biomeLabel();
       atlas = Z.buildAtlas(r.tileset, img);
       core.atlas = atlas;
       logAtlas(r.tileset, !!img);
       var s = W.map.spawn || [W.minX, W.minY, 0];
       teleport(s[0], s[1], s[2], false);
+      try {                                                      // tras cambiar de bioma: vuelve a donde estabas
+        var sp = JSON.parse(sessionStorage.getItem('z2d.pos') || 'null');
+        sessionStorage.removeItem('z2d.pos');
+        if (sp && sp.length === 3) teleport(sp[0], sp[1], sp[2], false);
+      } catch (e) { /* ignorar */ }
       if (Z.gameInit) { Z.gameInit(core); HK = Z.hooks; }
       $('carga').style.display = 'none';
       if (q.get('dbg') === '1') toggleDebug();
