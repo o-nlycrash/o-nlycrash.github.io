@@ -339,7 +339,7 @@
     if ($('dbgPanel').style.display !== 'block') return;
     var t = W.tile(P.x, P.y, P.z);
     $('dbgTxt').textContent =
-      'FPS ' + stats.fps + '  Region: ' + regionId + ' ' + W.w + 'x' + W.h + '  Z ' + W.minZ + '..' + W.maxZ + '\n' +
+      'FPS ' + stats.fps + '  build 20261219b  Region: ' + regionId + ' ' + W.w + 'x' + W.h + '  Z ' + W.minZ + '..' + W.maxZ + '\n' +
       'X ' + P.x + '  Y ' + P.y + '  Z ' + P.z + '  Piso: ' + W.floorName(P.z) + '\n' +
       'Dibujados: Z ' + stats.zLow + '..' + Math.max(P.z, stats.zTop) + '  Tiles ' + stats.tiles + '  draws ' + stats.calls + '\n' +
       'Zoom x' + view.k + '  vista ' + Math.round(view.w / TS * 10) / 10 + 'x' + Math.round(view.h / TS * 10) / 10 + '  placeholders: ' + (core.placeholders == null ? '?' : core.placeholders) + '\n' +
