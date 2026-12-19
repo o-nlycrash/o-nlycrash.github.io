@@ -1,8 +1,0 @@
-<!DOCTYPE html><html><body style="margin:0;background:#9bc"><script src="three.min.js"></script><script>
-const r=new THREE.WebGLRenderer({antialias:true});r.setSize(600,600);document.body.appendChild(r.domElement);const s=new THREE.Scene();s.background=new THREE.Color('#8fb870');
-s.add(new THREE.HemisphereLight(0xffffff,0x889977,.9));const d=new THREE.DirectionalLight(0xffffff,.8);d.position.set(-.4,1,.6);s.add(d);
-const c=new THREE.PerspectiveCamera(30,1,.1,100);
-const l=new THREE.GLTFLoader();l.setMeshoptDecoder(THREE.MeshoptDecoder);
-l.load(new URLSearchParams(location.search).get('m')||'models/oak.glb',g=>{const o=g.scene;const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3());let tri=0;o.traverse(n=>{if(n.isMesh)tri+=n.geometry.index?n.geometry.index.count/3:n.geometry.attributes.position.count/3});
- s.add(o);const h=sz.y;c.position.set(0,h*.9,h*2.4);c.lookAt(0,h*.45,0);r.render(s,c);document.title='ok '+sz.x.toFixed(2)+'x'+sz.y.toFixed(2)+'x'+sz.z.toFixed(2)+' tris '+tri;window.DONE=1},undefined,e=>{document.title='err '+e;window.DONE=1});
-</script></body></html>
