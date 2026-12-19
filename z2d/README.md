@@ -138,3 +138,13 @@ Van en el mismo PNG (`sheet`), una fila por criatura, columnas 0..7, **debajo de
 * Si hay arte para este y no para oeste (o al reves) se usa el espejo. Mover una celda: `"sprites": {"s0": [col, fila]}`; `creaturesRow` cambia la fila inicial.
 * Con `?dbg=1` la consola lista por criatura cuantas celdas salen de la hoja, espejo o codigo (y cuales); el panel DBG muestra
   `Sprites hoja/espejo/codigo`. El boton **Slots (JSON)** descarga `atlas_z2d_slots.json` con la celda (columna, fila) y el estado de cada tile y celda de criatura.
+
+### Atlas Tibia (data/atlas_tibia.png)
+
+`tileset.json` apunta a `atlas_tibia.png` (512x160, 16 columnas x 5 filas de 32x32): fila 0 = 16 tiles (arena, dunas, grietas, losas,
+tablones, suelo de tumba, arenisca, ladrillo, jeroglificos, muro oscuro, ladrillo rojo, puerta cerrada/abierta, escalera arriba/abajo,
+hueco), fila 1 = 15 props (palmera ... obelisco), filas 2-4 = escarabajo, momia, chacal (`s0 s1 n0 n1 e0 e1 w0 w1`).
+Se genera con `python3 tools/fit_tibia_atlas.py` desde la hoja original `tools/src/REF56B6003.png` (1740x544, no multiplo de 32):
+corta en 16x5 celdas iguales, quita el fondo claro de props/criaturas, reduce con vecino mas cercano (`--mode box` para suavizar;
+`--debug` escribe una vista x4 con fondo magenta). Las puertas se recortan al arte y se estiran a 32x32.
+Para volver al dibujo por codigo: `"sheet": null` en `tileset.json`.

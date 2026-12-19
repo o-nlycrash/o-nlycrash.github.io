@@ -2,7 +2,7 @@
   "format": "z2d-tileset",
   "version": 1,
   "tileSize": 32,
-  "sheet": null,
+  "sheet": "atlas_tibia.png",
   "sheetCols": 16,
   "_ayuda": "Cada tile tiene un id numerico (el de los mapas JSON). 'gen' elige el dibujo placeholder por codigo. SPRITESHEET: pon 'sheet' (ruta del PNG, relativa a este archivo; rejilla de sheetTileSize px, por defecto 32). Cada tile toma su celda de la rejilla segun su posicion en esta lista (indice -> columna=i%sheetCols, fila=i//sheetCols), o la que indiques en 'sprite': [columna, fila]. 'sprite': null fuerza el placeholder. Si la celda no existe o esta totalmente transparente (salvo 'allowEmpty': true) se usa el placeholder de ese tile. Boton 'Exportar atlas' del panel DBG descarga el atlas actual como plantilla. kind: ground | roof | wall | deco | door | stairs_up | stairs_down. solid=bloquea el paso. walk=se puede pisar (suelos). light=radio de luz en casillas. mm=color del minimapa.",
   "tiles": [
