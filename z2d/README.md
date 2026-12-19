@@ -105,3 +105,20 @@ python3 tools/otbm2json.py mapa.otbm -o data/sector.json \
   Con `?dbg=1` arranca abierto.
 * **Pantalla completa**: boton ⛶ (intenta bloquear horizontal donde el navegador lo permite).
 * El zoom es siempre un entero (se elige el mayor que deja ver al menos 15x9 casillas).
+
+
+## Capa jugable (js/game.js)
+
+* **Puertas**: bloquean mientras estan cerradas y se abren solas cuando el personaje o una criatura esta a 1 casilla
+  (se cierran ~0,35 s despues de alejarse). Cambian el sprite y la colision. El pathfinding las trata como pasables.
+* **Enlaces Z** (escaleras, huecos, entradas/salidas de la tumba): destino exacto, el destino nunca es otro enlace y
+  el generador comprueba que desde todo el mapa se puede volver al spawn. `Z2D.debug.checkLinks()` lista destinos malos.
+* **Criaturas** (7): Escarabajo y Momia en la tumba Z -1, Chacal afuera. Patrullan cerca de su casa, detectan al
+  jugador en su piso dentro de su rango, lo persiguen con A* respetando muros, puertas y otras criaturas, atacan al
+  llegar, vuelven a casa si se alejan demasiado o si el jugador cambia de piso, y reaparecen 12 s despues.
+  Tipos, rangos y casas: `TYPES` y `SPAWNS` al inicio de `game.js`.
+* **Target**: tocar una criatura la marca (borde rojo, flecha y barra de vida; nombre y HP en el HUD y en DBG).
+  Segundo toque: se acerca y ataca. Espacio / F o el boton ⚔ atacan; Esc quita el target.
+* **Combate**: cuerpo a cuerpo (cooldown 650 ms, sin MP, ataca solo al estar contiguo) y disparo basico a
+  distancia <= 4 casillas (cooldown 1,1 s, 4 MP). Numeros flotantes de dano; si el jugador cae reaparece en el spawn.
+* **HUD horizontal**: barras HP/MP a la derecha del D-pad, boton de ataque junto a los de piso; el centro queda libre.

@@ -33,10 +33,29 @@
 
   #dbgBtn { left: calc(8px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); }
   #dbgPanel { left: calc(54px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); background: rgba(10, 8, 4, .72);
-    border: 1px solid #c9a64a; border-radius: 6px; padding: 6px 8px; font-size: 11px; line-height: 1.35; display: none; max-width: 52vw; }
+    border: 1px solid #c9a64a; border-radius: 6px; padding: 5px 7px; font-size: 10px; line-height: 1.25; display: none; max-width: 52vw; }
   #dbgPanel pre { margin: 0 0 6px; white-space: pre-wrap; }
   #dbgPanel button { font: inherit; font-size: 11px; background: #3a2a10; color: #f3e6bd; border: 1px solid #c9a64a; border-radius: 4px; padding: 3px 6px; margin-right: 4px; }
   #fsBtn { right: calc(130px + env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); }
+
+
+  /* HUD de combate (horizontal): barras a la derecha del D-pad, boton de ataque junto a los de piso */
+  #hud { display: none; }
+  #bars, #tgt { left: calc(158px + env(safe-area-inset-left)); width: 150px; pointer-events: none; }
+  #bars { bottom: calc(14px + env(safe-area-inset-bottom)); }
+  #tgt { bottom: calc(54px + env(safe-area-inset-bottom)); display: none; background: rgba(20, 14, 6, .7); border: 1px solid #c9a64a;
+    border-radius: 4px; padding: 2px 4px 3px; font-size: 10px; line-height: 12px; }
+  #tgtName { color: #ff8a7a; }
+  .bar { position: relative; height: 13px; background: #1a1208; border: 1px solid #c9a64a; border-radius: 3px; overflow: hidden; margin-top: 3px; }
+  #tgt .bar { height: 8px; margin-top: 2px; }
+  .bar i { display: block; height: 100%; width: 100%; transition: width .12s; }
+  .bar span { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-size: 9px; line-height: 13px; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+  #tgt .bar span { display: none; }
+  #hpBar i { background: #c83a2a; } #mpBar i { background: #2f6ad8; } #tgtBar i { background: #e0b030; }
+  #atkBtn { right: calc(78px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); width: 64px; height: 64px;
+    line-height: 60px; font-size: 28px; overflow: hidden; background: rgba(120, 30, 20, .6); border-color: #ff8a5a; }
+  #atkBtn:active { background: rgba(255, 110, 60, .7); }
+  #atkCd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(0, 0, 0, .6); pointer-events: none; }
 
   #toast { left: 50%; top: 14px; transform: translateX(-50%); background: rgba(20, 14, 6, .85); border: 1px solid #c9a64a;
     padding: 6px 12px; border-radius: 6px; font-size: 12px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
@@ -64,12 +83,22 @@
   <div id="fDown" class="btn" title="Bajar de piso (A)">&#9660;</div>
 </div>
 
+<div id="hud">
+  <div id="tgt" class="ui"><div id="tgtName"></div><div class="bar" id="tgtBar"><i></i><span></span></div></div>
+  <div id="bars" class="ui">
+    <div class="bar" id="hpBar"><i></i><span>HP</span></div>
+    <div class="bar" id="mpBar"><i></i><span>MP</span></div>
+  </div>
+  <div id="atkBtn" class="ui btn" title="Atacar (Espacio / F)">&#9876;<div id="atkCd"></div></div>
+</div>
+
 <div id="toast" class="ui"></div>
 <div id="rotar">Gira el telefono a horizontal<br>(modo landscape) para jugar</div>
 <div id="carga">Cargando mapa...</div>
 
 <script src="js/tiles.js"></script>
 <script src="js/world.js"></script>
+<script src="js/game.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

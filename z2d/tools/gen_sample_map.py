@@ -288,6 +288,32 @@ def check():
     bad = sorted(allw - seen)
     if bad:
         raise SystemExit("hay %d casillas caminables inalcanzables, p.ej. %s" % (len(bad), bad[:10]))
+    # ida y vuelta: desde cualquier casilla alcanzable se debe poder volver al spawn (nadie queda atrapado)
+    rev = {}
+    for n in seen:
+        x, y, z = n
+        outs = []
+        if n in links:
+            outs.append(links[n])
+        else:
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    m = (x + dx, y + dy, z)
+                    if (dx or dy) and m in seen and walkable(m):
+                        if dx and dy and not (walkable((x + dx, y, z)) and walkable((x, y + dy, z))):
+                            continue
+                        outs.append(m)
+        for m in outs:
+            rev.setdefault(m, []).append(n)
+    back = {spawn}
+    q = deque([spawn])
+    while q:
+        for m in rev.get(q.popleft(), []):
+            if m not in back:
+                back.add(m); q.append(m)
+    trapped = sorted(seen - back)
+    if trapped:
+        raise SystemExit("hay %d casillas desde las que no se puede volver al spawn, p.ej. %s" % (len(trapped), trapped[:10]))
     for p, ids in tiles.items():
         if any(DEF[i]["kind"] == "door" for i in ids):
             assert p in seen, "puerta inalcanzable %s" % (p,)
@@ -309,5 +335,5 @@ out = {
 dest = os.path.join(ROOT, "data", "arenal_sector.json")
 with open(dest, "w", encoding="utf-8") as f:
     json.dump(out, f, separators=(",", ":"))
-print("escrito %s: %d tiles, %d enlaces, pisos %d..%d, %d casillas caminables (todas alcanzables)" % (
+print("escrito %s: %d tiles, %d enlaces, pisos %d..%d, %d casillas caminables (todas alcanzables y con vuelta al spawn)" % (
     dest, len(tiles), len(links), min(zs), max(zs), nwalk))

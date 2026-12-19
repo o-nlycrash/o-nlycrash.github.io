@@ -41,6 +41,7 @@
   var fadeBlack = 0;
   var stats = { fps: 0, frames: 0, acc: 0, tiles: 0, calls: 0, zLow: 0, zTop: 0 };
   var clock = 0, toastT = 0;
+  var HK = null;                // ganchos de game.js (criaturas, combate, puertas)
 
   // ------------------------------------------------------------------ utilidades UI
   function toast(msg) {
@@ -70,25 +71,33 @@
     if (P.moving) return false;
     var nx = P.x + dx, ny = P.y + dy;
     setDir(dx, dy);
-    if (!W.walkable(nx, ny, P.z)) return false;
+    if (!W.walkable(nx, ny, P.z)) return false;                // una puerta cerrada bloquea (se abre sola al estar a 1 casilla)
     if (dx && dy && (!W.walkable(P.x + dx, P.y, P.z) || !W.walkable(P.x, P.y + dy, P.z))) return false;
-    var t = W.tile(nx, ny, P.z);
-    if (t && t.door) W.openDoor(nx, ny, P.z);
+    if (HK && HK.blocked(nx, ny, P.z)) return false;          // criatura en la casilla
     P.fromX = P.x; P.fromY = P.y; P.x = nx; P.y = ny;
     P.t = 0; P.dur = CFG.stepMs * (dx && dy ? 1.4 : 1); P.moving = true;
     return true;
   }
 
   function teleport(x, y, z, withFade) {
+    if (!W.walkable(x, y, z) && !W.passable(x, y, z)) {         // destino no pisable: casilla libre mas cercana
+      var nw = W.nearestWalkable(x, y, z, 6);
+      if (nw) { x = nw[0]; y = nw[1]; }
+    }
     P.x = x; P.y = y; P.z = z; P.fromX = x; P.fromY = y; P.moving = false; P.t = 0;
     path = []; target = null;
     if (withFade) fadeBlack = 1;
+    if (HK) HK.onTeleport();
   }
 
   function arrive() {
     var l = W.linkAt(P.x, P.y, P.z);
     if (l) teleport(l[0], l[1], l[2], true);
   }
+
+  function hasInput() { var d = inputDir(); return !!(d[0] || d[1]); }
+  function walkPath(p, goal) { if (p && p.length) { path = p; target = goal || p[p.length - 1]; } }
+  var core = { P: P, view: view, ctx: ctx, W: null, toast: toast, teleport: teleport, hasInput: hasInput, walkPath: walkPath };
 
   function inputDir() {
     var dx = dpad.dx, dy = dpad.dy;
@@ -222,6 +231,7 @@
         if (!t) continue;
         drawTile(t, x, y, z, x * TS + view.ox - off, sy, 1);
       }
+      if (HK) HK.drawRow(z, y, off);
       if (!drewP && y === prow) { drawPlayerAtView(); drewP = true; }
     }
     if (!drewP) drawPlayerAtView();
@@ -232,7 +242,9 @@
     var f = P.moving ? Math.min(1, P.t / P.dur) : 1;
     var vx = P.moving ? P.fromX + (P.x - P.fromX) * f : P.x;
     var vy = P.moving ? P.fromY + (P.y - P.fromY) * f : P.y;
-    drawPlayer(Math.round(vx * TS + view.ox), Math.round(vy * TS + view.oy));
+    var psx = Math.round(vx * TS + view.ox), psy = Math.round(vy * TS + view.oy);
+    drawPlayer(psx, psy);
+    if (HK) HK.drawPlayerFx(psx, psy);
   }
 
   function drawDarkness() {
@@ -299,6 +311,7 @@
       ctx.lineWidth = 1; ctx.strokeRect(tx + 2.5, ty + 2.5, TS - 5, TS - 5);
     }
     drawDarkness();
+    if (HK) HK.drawOverlay();
     if (fadeBlack > 0.01) { ctx.fillStyle = 'rgba(0,0,0,' + fadeBlack + ')'; ctx.fillRect(0, 0, view.w, view.h); }
   }
 
@@ -328,7 +341,7 @@
       'Tiles: ' + stats.tiles + '  draws: ' + stats.calls + '\n' +
       'Zoom x' + view.k + '  vista ' + Math.round(view.w / TS * 10) / 10 + 'x' + Math.round(view.h / TS * 10) / 10 + '\n' +
       'Suelo ids: ' + (t ? t.ids.join(',') : '-') + '\n' +
-      'Enlace: ' + (W.linkAt(P.x, P.y, P.z) || '-');
+      'Enlace: ' + (W.linkAt(P.x, P.y, P.z) || '-') + (HK ? '\n' + HK.debugText() : '');
   }
 
   // ------------------------------------------------------------------ bucle
@@ -340,6 +353,7 @@
       P.t += dt * 1000;
       if (P.t >= P.dur) { P.t = P.dur; P.moving = false; arrive(); }
     }
+    if (HK) HK.update(dt);                       // puertas, criaturas y combate antes de decidir el paso
     if (!P.moving) pickNextStep();
     if (fadeBlack > 0) fadeBlack = Math.max(0, fadeBlack - dt * 5);
     updateFloors(dt);
@@ -370,6 +384,7 @@
     cv.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       var ax = e.clientX / G.innerWidth * view.w, ay = e.clientY / G.innerHeight * view.h;
+      if (HK && HK.tap(ax, ay)) return;                  // toco una criatura: target / acercarse
       var tx = Math.floor((ax - view.ox) / TS), ty = Math.floor((ay - view.oy) / TS);
       if (tx === P.x && ty === P.y) return;
       var p = W.findPath(P.x, P.y, tx, ty, P.z);
@@ -459,6 +474,7 @@
   Z.World.load(MAP_URL, TILESET_URL).then(function (r) {
     return loadSheet(r.tileset).then(function (img) {
       W = r.world;
+      core.W = W;
       atlas = Z.buildAtlas(r.tileset, img);
       if (img) {
         var rp = atlas.report;
@@ -467,9 +483,19 @@
       }
       var s = W.map.spawn || [W.minX, W.minY, 0];
       teleport(s[0], s[1], s[2], false);
+      if (Z.gameInit) { Z.gameInit(core); HK = Z.hooks; }
       $('carga').style.display = 'none';
       if (q.get('dbg') === '1') toggleDebug();
-      G.Z2D.debug = { world: W, player: P, view: view, teleport: teleport, setRoofMode: function (m) { roofMode = m; }, atlas: atlas };
+      G.Z2D.debug = { world: W, player: P, view: view, teleport: teleport, setRoofMode: function (m) { roofMode = m; }, atlas: atlas, checkLinks: checkLinks };
+
+      function checkLinks() {                 // destinos de enlaces: pisables y que no sean otro enlace
+        var bad = [];
+        Object.keys(W.links).forEach(function (k) {
+          var d = W.links[k];
+          if (!W.passable(d[0], d[1], d[2]) || W.linkAt(d[0], d[1], d[2])) bad.push(k + ' -> ' + d.join(','));
+        });
+        return bad;
+      }
       G.requestAnimationFrame(frame);
     });
   }).catch(function (err) {

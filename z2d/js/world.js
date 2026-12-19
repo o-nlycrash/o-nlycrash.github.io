@@ -61,15 +61,33 @@
     if (!this.inb(x, y, z)) return null;
     return this.floors[z][(y - this.minY) * this.w + (x - this.minX)] || null;
   };
-  World.prototype.walkable = function (x, y, z) {
+  /* passable = casilla pisable en estatico (las puertas cuentan); walkable = ademas la puerta debe estar
+   * abierta ahora mismo. El pathfinding usa passable (las puertas se abren solas al acercarse). */
+  World.prototype.passable = function (x, y, z) {
     var t = this.tile(x, y, z);
     return !!(t && t.walk);
   };
+  World.prototype.walkable = function (x, y, z) {
+    var t = this.tile(x, y, z);
+    return !!(t && t.walk && (!t.door || this.doorOpen[x + ',' + y + ',' + z]));
+  };
   World.prototype.linkAt = function (x, y, z) { return this.links[x + ',' + y + ',' + z] || null; };
   World.prototype.isDoorOpen = function (x, y, z) { return !!this.doorOpen[x + ',' + y + ',' + z]; };
-  World.prototype.openDoor = function (x, y, z) {
-    var t = this.tile(x, y, z);
-    if (t && t.door) this.doorOpen[x + ',' + y + ',' + z] = true;
+  World.prototype.setDoor = function (x, y, z, open) {
+    var t = this.tile(x, y, z), k = x + ',' + y + ',' + z;
+    if (!t || !t.door) return;
+    if (open) this.doorOpen[k] = true; else delete this.doorOpen[k];
+  };
+  World.prototype.openDoor = function (x, y, z) { this.setDoor(x, y, z, true); };
+  World.prototype.doorList = function () {            // todas las puertas del mapa
+    var out = [];
+    for (var z = this.minZ; z <= this.maxZ; z++) {
+      var fl = this.floors[z];
+      for (var i = 0; i < fl.length; i++) if (fl[i] && fl[i].door) {
+        out.push({ x: this.minX + i % this.w, y: this.minY + ((i / this.w) | 0), z: z, t: 0 });
+      }
+    }
+    return out;
   };
   World.prototype.floorName = function (z) {
     return this.floorNames[String(z)] || (z === 0 ? 'Superficie' : z > 0 ? 'Piso ' + z : 'Subsuelo ' + z);
@@ -127,8 +145,8 @@
       for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
         if (!dx && !dy) continue;
         var nx = cur.x + dx, ny = cur.y + dy;
-        if (!self.walkable(nx, ny, z)) continue;
-        if (dx && dy && (!self.walkable(cur.x + dx, cur.y, z) || !self.walkable(cur.x, cur.y + dy, z))) continue;
+        if (!self.passable(nx, ny, z)) continue;
+        if (dx && dy && (!self.passable(cur.x + dx, cur.y, z) || !self.passable(cur.x, cur.y + dy, z))) continue;
         var g = cur.g + (dx && dy ? 1.41 : 1);
         var nk = key(nx, ny);
         if (best[nk] !== undefined && best[nk] <= g) continue;
