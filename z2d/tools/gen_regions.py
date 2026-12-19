@@ -737,8 +737,9 @@ def main():
                   "sprites: celdas [col,fila] de la hoja de biomas que sustituyen a las del bioma en esta region. mm: colores de minimapa. "
                   "pisos: nombres de piso. puntos: saltos del panel DBG y de ?lugar= / ?z=. criaturas: [tipo,x,y,z] (sin esto se usan las de Ankrahmun). "
                   "Generado por tools/gen_regions.py (no editar a mano).",
-        "defecto": "ankrahmun",
+        "defecto": "tibia",
         "regiones": {
+            "tibia": {"nombre": "Tibia (mundo)", "tipo": "mundo", "mundo": "../mundo/mundo.json", "bioma": "bosque"},
             "ankrahmun": {"nombre": "Ankrahmun", "mapa": "../arenal_sector.json", "bioma": None,
                           "puntos": {"Plaza": [40, 28, 0], "Piramide": [40, 12, 4], "Tumba": [40, 30, -1]}}
         },

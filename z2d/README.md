@@ -180,3 +180,13 @@ Notas de ajuste: `slots` en `criaturas` admite `null` = sin arte en esa celda; e
 - URLs: `?region=<id>` (+ `&lugar=<nombre>` o `&z=<piso>` para saltar directo; con `?dbg=1` ves region, tamano, Z y placeholders). `?bioma=` fuerza otro bioma sobre la region. Panel DBG: botones **Region** (siguiente region) y **Lugar** (siguiente punto de salto, con fundido).
 - Pisos: Thais Z -1..2 (cueva orca + alcantarilla, castillo de 2 pisos), Venore Z -1..2 (cripta anegada bajo el pantano, casas de 2 pisos), Kazordoon Z -2..2 (ciudad Z 0, minas Z -1, sala profunda con cíclopes Z -2). Conexiones: escaleras, huecos (`hole_stairs` con escalera de vuelta) y un barco (Thais: muelle <-> islote).
 - Regenerar: `python3 tools/gen_regions.py` (valida spawn, puntos, casas de criaturas, puertas y enlaces alcanzables, y ida y vuelta entre pisos).
+
+## Mundo completo (region `tibia`, por defecto)
+Un solo enlace: `index.html` abre el mundo entero, 2560x2048 casillas x 16 pisos (las dimensiones del mapa original; piso 7 = Z 0).
+- Datos: `tools/gen_mundo.py` convierte los mapas de github.com/tibiamaps/tibia-map-data (map + path por piso) a `data/mundo/fNN.png`
+  (1 byte por casilla: clase de color, caminable, escaleras/huecos) y `data/mundo/mundo.json` (enlaces entre pisos, ciudades, criaturas).
+  Las escaleras salen de las casillas amarillas del minimapa emparejadas entre pisos contiguos (9.5k pares) y los huecos sin pareja (13.5k).
+- Motor: `js/mundo.js` (MundoWorld) no guarda un objeto por casilla; resuelve el tile al vuelo con la misma interfaz que World.
+  Estilo visual propio: celdas de `atlas_biomas_tibia.png` (`data/mundo/tiles.json`), sin tocar ningun atlas.
+- Botones DBG: **Lugar** salta entre 14 ciudades; **Region** cambia a Ankrahmun/Thais/Venore/Kazordoon (mapas aparte). `?lugar=venore`, `?region=ankrahmun`.
+- Los mapas son una replica de la geometria real; no hay arte nuevo (hierba, agua, rocas y muros salen de la hoja de biomas).

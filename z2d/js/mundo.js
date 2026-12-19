@@ -1,0 +1,137 @@
+/* mundo.js - mundo grande por pisos (data/mundo/): 2560x2048 casillas x 16 pisos, las dimensiones del mapa original.
+ * No guarda un objeto por casilla: cada piso es una imagen de 1 byte por casilla (data/mundo/fNN.png, ver tools/gen_mundo.py)
+ * y el tile se resuelve al vuelo con la misma interfaz que World (tile, passable, walkable, linkAt, findPath, ...).
+ * Byte: bits 0-3 clase de color del minimapa, bit4 caminable, bit5 escalera que baja, bit6 que sube, bit7 agujero. */
+(function (G) {
+  'use strict';
+  var Z = G.Z2D = G.Z2D || {};
+  var World = Z.World;
+  var PAL = ['#000000', '#3366aa', '#00cc00', '#006600', '#999999', '#666666', '#ffcc99', '#996633', '#ff3300',
+             '#ffffff', '#ccffff', '#99ff66', '#993300', '#ffff00', '#ff6600'];
+  var PALRGB = PAL.map(function (h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; });
+
+  function MundoWorld(meta, packs, tileset) {
+    this.meta = meta;
+    this.map = { spawn: meta.spawn, name: 'mundo' };
+    this.name = 'Mundo';
+    this.minX = 0; this.minY = 0; this.w = meta.w; this.h = meta.h;
+    this.maxZ = meta.z0; this.minZ = meta.z0 - (meta.pisos - 1);     // piso Tibia 7 = Z 0
+    this.z0 = meta.z0;
+    this.floorNames = { '0': 'Superficie' };
+    this.packs = packs;
+    this.defs = {}; this.byName = {};
+    tileset.tiles.forEach(function (t) { this.defs[t.id] = t; this.byName[t.name] = t; }, this);
+    this.floors = {};
+    this.links = {};
+    (meta.links || []).forEach(function (l) { this.links[l[0] + ',' + l[1] + ',' + l[2]] = [l[3], l[4], l[5]]; }, this);
+    this.doorOpen = {};
+    this.count = 0;
+    this.lazy = true;
+    this.pool = {};
+    this.mmCache = {};
+  }
+  MundoWorld.prototype = Object.create(World.prototype);
+  MundoWorld.prototype.constructor = MundoWorld;
+
+  // plantilla compartida de tile (no hay estado por casilla): ids de arriba a abajo, el suelo primero
+  MundoWorld.prototype.mk = function (names, walk) {
+    var key = names.join('|') + (walk ? '+' : '-');
+    var t = this.pool[key];
+    if (t) return t;
+    var defs = [], ids = [], cover = false;
+    for (var i = 0; i < names.length; i++) {
+      var d = this.byName[names[i]];
+      if (!d) continue;
+      defs.push(d); ids.push(d.id);
+      if (d.kind === 'ground' || d.kind === 'roof') cover = true;
+    }
+    t = { ids: ids, defs: defs, g: defs.length && defs[0].kind === 'ground' ? defs[0] : null, cover: cover, walk: walk, door: false, light: 0, flags: 0 };
+    this.pool[key] = t;
+    return t;
+  };
+
+  MundoWorld.prototype.tile = function (x, y, z) {
+    if (x < 0 || y < 0 || x >= this.w || y >= this.h || z > this.maxZ || z < this.minZ) return null;
+    var pk = this.packs[this.z0 - z];
+    if (!pk) return null;
+    var v = pk[y * this.w + x];
+    if (!v) return null;
+    var h = ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z + 9, 83492791)) >>> 0);
+    var r = (h % 1000) / 1000, r2 = ((h >>> 10) % 1000) / 1000;
+    var wk = (v & 16) !== 0, under = z < 0, M = this.mk.bind(this);
+    switch (v & 15) {
+      case 1: return M(['m_agua'], false);
+      case 2: return wk ? M([r < 0.74 ? 'm_hierba' : 'm_hierba_b'], true) : M(['m_hierba', 'm_baya'], false);
+      case 3: return wk ? M(['m_hierba_b'], true) : M(['m_hierba', r < 0.45 ? 'm_roble' : r < 0.8 ? 'm_pino' : 'm_baya'], false);
+      case 4:
+        if (under) return wk ? M([r < 0.04 ? 'm_mena' : r < 0.5 ? 'm_cueva' : 'm_cueva_b'], true) : M(['m_cueva', r2 < 0.5 ? 'm_roca' : 'm_estalag'], false);
+        return wk ? M(['m_adoquin'], true) : M(['m_adoquin', 'm_penasco'], false);
+      case 5: return wk ? M(['m_cueva'], true) : M(['m_cueva', r < 0.55 ? 'm_roca' : 'm_roca_b'], false);
+      case 6: return wk ? M([r < 0.72 ? 'm_arena' : r < 0.94 ? 'm_arena_b' : 'm_arena_c'], true) : M(['m_arena', 'm_penasco'], false);
+      case 7: return wk ? M([under && r < 0.03 ? 'm_oro' : 'm_tierra'], true) : M(['m_tierra', 'm_penasco'], false);
+      case 8: return wk ? M(['m_madera'], true) : M(['m_madera', r < 0.75 ? 'm_muro' : 'm_muro_b'], false);
+      case 9: return wk ? M(['m_nieve'], true) : M(['m_nieve', 'm_nieve_roca'], false);
+      case 10: return wk ? M(['m_hielo'], true) : M(['m_hielo', 'm_hielo_muro'], false);
+      case 11: return wk ? M(['m_hierba_b'], true) : M(['m_hierba_b', 'm_baya'], false);
+      case 12: return wk ? M(['m_madera'], true) : M(['m_madera', 'm_ladrillo'], false);
+      case 13:
+        var base = under ? 'm_cueva' : 'm_tierra';
+        if (v & 0x80) return M([base, 'm_agujero'], true);
+        if (v & 0x20) return M([base, 'm_escalera_baja'], true);
+        if (v & 0x40) return M([base, 'm_escalera_sube'], true);
+        return M([base], wk);
+      case 14: return M(['m_lava'], false);
+    }
+    return null;
+  };
+
+  MundoWorld.prototype.doorList = function () { return []; };
+
+  /* Minimapa: ventana de 64x64 casillas alrededor de (px,py) con la paleta original del minimapa. */
+  MundoWorld.prototype.minimapAt = function (mctx, px, py, pz) {
+    var pk = this.packs[this.z0 - pz];
+    var img = mctx.createImageData(64, 64), d = img.data;
+    if (pk) for (var j = 0; j < 64; j++) {
+      var y = py - 32 + j;
+      if (y < 0 || y >= this.h) continue;
+      for (var i = 0; i < 64; i++) {
+        var x = px - 32 + i;
+        if (x < 0 || x >= this.w) continue;
+        var c = pk[y * this.w + x] & 15;
+        if (!c) continue;
+        var p = PALRGB[c], o = (j * 64 + i) * 4;
+        d[o] = p[0]; d[o + 1] = p[1]; d[o + 2] = p[2]; d[o + 3] = 255;
+      }
+    }
+    mctx.putImageData(img, 0, 0);
+  };
+
+  /* Carga meta + los 16 pisos (un PNG de grises por piso -> Uint8Array). progress(n, total) opcional. */
+  MundoWorld.loadData = function (metaUrl, progress) {
+    return fetch(metaUrl).then(function (r) { if (!r.ok) throw new Error(metaUrl + ' ' + r.status); return r.json(); }).then(function (meta) {
+      var base = new URL('.', new URL(metaUrl, location.href)).href, n = meta.pisos, packs = new Array(n), done = 0;
+      var imgs = [];
+      for (var f = 0; f < n; f++) imgs.push(new Promise(function (res, rej) {
+        var im = new Image(), ff = f;
+        im.onload = function () { res(im); };
+        im.onerror = function () { rej(new Error('piso ' + ff + ' no cargo')); };
+        im.src = base + 'f' + (ff < 10 ? '0' : '') + ff + '.png';
+      }));
+      var cv = document.createElement('canvas'); cv.width = meta.w; cv.height = meta.h;
+      var cx = cv.getContext('2d', { willReadFrequently: true });
+      var chain = Promise.resolve();
+      imgs.forEach(function (p, f) {
+        chain = chain.then(function () { return p; }).then(function (im) {
+          cx.clearRect(0, 0, meta.w, meta.h); cx.drawImage(im, 0, 0);
+          var d = cx.getImageData(0, 0, meta.w, meta.h).data, out = new Uint8Array(meta.w * meta.h);
+          for (var i = 0, k = 0; i < out.length; i++, k += 4) out[i] = d[k];
+          packs[f] = out;
+          if (progress) progress(++done, n);
+        });
+      });
+      return chain.then(function () { return { meta: meta, packs: packs }; });
+    });
+  };
+
+  Z.MundoWorld = MundoWorld;
+})(window);

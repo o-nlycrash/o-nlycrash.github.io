@@ -154,14 +154,10 @@
   }
 
   // bordes: linea de 1 px en el lado de un suelo con 'edge' que linda con otro suelo distinto
-  function drawEdges(t, fl, x, y, sx, sy) {
+  function drawEdges(t, z, x, y, sx, sy) {
     var g = t.g;
     if (!g || !g.edge) return;
-    var w = W.w, i = (y - W.minY) * w + (x - W.minX);
-    var nb = [
-      y > W.minY ? fl[i - w] : null, y < W.minY + W.h - 1 ? fl[i + w] : null,
-      x > W.minX ? fl[i - 1] : null, x < W.minX + W.w - 1 ? fl[i + 1] : null
-    ];
+    var nb = [W.tile(x, y - 1, z), W.tile(x, y + 1, z), W.tile(x - 1, y, z), W.tile(x + 1, y, z)];
     ctx.fillStyle = g.edge;
     if (!nb[0] || !nb[0].g || nb[0].g.id !== g.id) ctx.fillRect(sx, sy, TS, 1);
     if (!nb[1] || !nb[1].g || nb[1].g.id !== g.id) ctx.fillRect(sx, sy + TS - 1, TS, 1);
@@ -204,8 +200,7 @@
    *      su fila, asi lo que esta al sur (muros del frente, arboles) lo tapa y lo del norte queda detras
    *   3) los pisos de arriba (techos, plantas altas) se dibujan despues, desplazados y con fundido */
   function drawFloor(z) {
-    var fl = W.floors[z];
-    if (!fl) return;
+    if (z > W.maxZ || z < W.minZ) return;
     var a = z > P.z ? (floorA[z] === undefined ? 1 : floorA[z]) : 1;
     if (a <= 0.01) return;
     var off = (z - P.z) * TS;
@@ -214,15 +209,15 @@
     var minY = Math.max(W.minY, Math.floor((-view.oy + off) / TS));
     var maxY = Math.min(W.minY + W.h - 1, Math.floor((view.h - view.oy + off) / TS));
     ctx.globalAlpha = a;
-    var x, y, t, row, sx, sy;
+    var x, y, t, sx, sy;
     for (y = minY; y <= maxY; y++) {                       // pase 1: suelo
-      row = (y - W.minY) * W.w - W.minX; sy = y * TS + view.oy - off;
+      sy = y * TS + view.oy - off;
       for (x = minX; x <= maxX; x++) {
-        t = fl[row + x];
+        t = W.tile(x, y, z);
         if (!t) continue;
         sx = x * TS + view.ox - off;
         drawTile(t, x, y, z, sx, sy, 0);
-        drawEdges(t, fl, x, y, sx, sy);
+        drawEdges(t, z, x, y, sx, sy);
         stats.tiles++;
         if (t.light && z === P.z) lights.push([sx + 16, sy + 16, t.light * TS, x]);
       }
@@ -230,9 +225,9 @@
     var prow = P.moving ? Math.max(P.fromY, P.y) : P.y;
     var drewP = z !== P.z;
     for (y = minY; y <= maxY; y++) {                       // pase 2: elevado + personaje
-      row = (y - W.minY) * W.w - W.minX; sy = y * TS + view.oy - off;
+      sy = y * TS + view.oy - off;
       for (x = minX; x <= maxX; x++) {
-        t = fl[row + x];
+        t = W.tile(x, y, z);
         if (!t) continue;
         drawTile(t, x, y, z, x * TS + view.ox - off, sy, 1);
       }
@@ -322,13 +317,14 @@
 
   function drawMinimap() {
     mmx.fillStyle = '#000'; mmx.fillRect(0, 0, 64, 64);
-    var img = W.minimapFloor(P.z);
+    var img = W.minimapAt ? null : W.minimapFloor(P.z);
+    if (W.minimapAt) W.minimapAt(mmx, P.x, P.y, P.z);
     var sx0 = P.x - 32 - W.minX, sy0 = P.y - 32 - W.minY, dx0 = 0, dy0 = 0, sw = 64, sh = 64;
     if (sx0 < 0) { dx0 = -sx0; sw += sx0; sx0 = 0; }
     if (sy0 < 0) { dy0 = -sy0; sh += sy0; sy0 = 0; }
     if (sx0 + sw > W.w) sw = W.w - sx0;
     if (sy0 + sh > W.h) sh = W.h - sy0;
-    if (sw > 0 && sh > 0) mmx.drawImage(img, sx0, sy0, sw, sh, dx0, dy0, sw, sh);
+    if (img && sw > 0 && sh > 0) mmx.drawImage(img, sx0, sy0, sw, sh, dx0, dy0, sw, sh);
     if (Math.floor(clock * 3) % 2 === 0) { mmx.fillStyle = '#fff'; mmx.fillRect(31, 31, 3, 3); }
     mmx.fillStyle = '#e03030'; mmx.fillRect(32, 32, 1, 1);
   }
@@ -339,7 +335,7 @@
     if ($('dbgPanel').style.display !== 'block') return;
     var t = W.tile(P.x, P.y, P.z);
     $('dbgTxt').textContent =
-      'FPS ' + stats.fps + '  build 20261219b  Region: ' + regionId + ' ' + W.w + 'x' + W.h + '  Z ' + W.minZ + '..' + W.maxZ + '\n' +
+      'FPS ' + stats.fps + '  build 20261219c  Region: ' + regionId + ' ' + W.w + 'x' + W.h + '  Z ' + W.minZ + '..' + W.maxZ + '\n' +
       'X ' + P.x + '  Y ' + P.y + '  Z ' + P.z + '  Piso: ' + W.floorName(P.z) + '\n' +
       'Dibujados: Z ' + stats.zLow + '..' + Math.max(P.z, stats.zTop) + '  Tiles ' + stats.tiles + '  draws ' + stats.calls + '\n' +
       'Zoom x' + view.k + '  vista ' + Math.round(view.w / TS * 10) / 10 + 'x' + Math.round(view.h / TS * 10) / 10 + '  placeholders: ' + (core.placeholders == null ? '?' : core.placeholders) + '\n' +
@@ -534,8 +530,31 @@
     if (regionCfg) {
       var base = new URL(REGIONS_URL, location.href);
       if (!q.get('map') && regionCfg.mapa) MAP_URL = new URL(regionCfg.mapa, base).href;
-      puntos = Object.keys(regionCfg.puntos || {}).map(function (k) { var v = regionCfg.puntos[k]; return { n: k, x: v[0], y: v[1], z: v[2] }; });
+      setPuntos();
     }
+  }
+  function setPuntos() {
+    puntos = Object.keys(regionCfg.puntos || {}).map(function (k) { var v = regionCfg.puntos[k]; return { n: k, x: v[0], y: v[1], z: v[2] }; });
+  }
+  /* mundo grande: tileset base + celdas extra (data/mundo/tiles.json) + 16 pisos empaquetados */
+  function loadMundo() {
+    var base = new URL(REGIONS_URL, location.href);
+    var metaUrl = new URL(regionCfg.mundo || '../mundo/mundo.json', base).href;
+    return Promise.all([
+      fetch(TILESET_URL).then(function (r) { if (!r.ok) throw new Error(TILESET_URL + ' ' + r.status); return r.json(); }),
+      fetch(new URL('tiles.json', metaUrl).href).then(function (r) { return r.json(); }),
+      Z.MundoWorld.loadData(metaUrl, function (n, t) { $('carga').textContent = 'Cargando el mundo ' + n + '/' + t + '...'; })
+    ]).then(function (a) { return { tileset: a[0], world: null, mundo: { extra: a[1].tiles, data: a[2] } }; });
+  }
+  function buildMundo(r, cfg) {
+    var ts = r.tileset;
+    if (!cfg || !cfg.biomas || !cfg.biomas.bosque) throw new Error('falta data/biomas.json');
+    if (ts.biome !== 'bosque' && !(cfg.biomas[ts.biome])) { Z.applyBiome(ts, cfg, 'bosque', BIOMES_URL); core.biome = 'bosque'; }
+    r.mundo.extra.forEach(function (t) { ts.tiles.push(t); });      // celdas extra: siempre de la hoja de biomas
+    var m = r.mundo.data.meta;
+    r.world = new Z.MundoWorld(m, r.mundo.data.packs, ts);
+    regionCfg.puntos = m.puntos; regionCfg.criaturas = m.criaturas; setPuntos();
+    return Promise.resolve();
   }
   function nextRegion() {
     var ids = regionsIdx && regionsIdx.regiones ? Object.keys(regionsIdx.regiones) : [regionId];
@@ -561,6 +580,7 @@
   loadRegions().then(function (idx) {
     pickRegion(idx);
     if (!BIOME_REQ && regionCfg && regionCfg.bioma) BIOME_REQ = regionCfg.bioma;     // bioma por defecto de la region
+    if (regionCfg && regionCfg.tipo === 'mundo' && !q.get('map')) return loadMundo();       // mundo grande por pisos (data/mundo)
     return Z.World.load(MAP_URL, TILESET_URL);
   }).then(function (r) {
     return loadBiomes().then(function (cfg) {
@@ -570,7 +590,7 @@
         if (id) {
           Z.applyBiome(r.tileset, cfg, id, BIOMES_URL); core.biome = id;
           var pf = cfg.biomas[id].pisos;      // etiquetas de piso por bioma (solo texto; no toca colisiones ni enlaces)
-          if (pf) for (var zk in pf) r.world.floorNames[zk] = pf[zk];
+          if (pf && r.world) for (var zk in pf) r.world.floorNames[zk] = pf[zk];
           if (regionCfg && regionCfg.sprites && regionCfg.bioma && Z.resolveBiome(cfg, regionCfg.bioma) === id) {   // celdas propias de la region (siguen saliendo de la hoja)
             r.tileset.tiles.forEach(function (t) {
               var c = regionCfg.sprites[t.name]; if (c) t.sprite = c;
@@ -581,6 +601,7 @@
         else if (!cfg.biomas[String(BIOME_REQ).toLowerCase()] && (cfg.base || []).indexOf(String(BIOME_REQ).toLowerCase()) < 0 && !(cfg.alias || {})[String(BIOME_REQ).toLowerCase()])
           toast('Bioma desconocido: ' + BIOME_REQ + ' (uso tibia)');
       }
+      if (r.mundo) return buildMundo(r, cfg).then(function () { return loadSheet(r.tileset); });
       return loadSheet(r.tileset);
     }).then(function (img) {
       W = r.world;
