@@ -534,7 +534,8 @@
     });
     S.hpMax = S.hp = CFG.player.hp; S.mpMax = S.mp = CFG.player.mp;
     doors = W.doorList();
-    creatures = SPAWNS.map(function (s, i) { return makeCreature(s, i); });
+    var spw = c.regionCfg && c.regionCfg.criaturas ? c.regionCfg.criaturas : SPAWNS;      // casas de criaturas por region (Ankrahmun usa las de siempre)
+    creatures = spw.map(function (s, i) { return makeCreature(s, i); });
     var atk = $('atkBtn');
     atk.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); attack(); });
     G.addEventListener('keydown', function (e) {

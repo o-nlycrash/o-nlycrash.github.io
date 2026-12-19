@@ -5,6 +5,8 @@
   'use strict';
   var Z = G.Z2D, TS = 32;
   var q = new URLSearchParams(location.search);
+  var REGIONS_URL = 'data/regions/index.json';   // regiones: mapa, bioma, puntos de salto y criaturas (opcional; sin el, Ankrahmun como siempre)
+  var REGION_REQ = q.get('region');
   var MAP_URL = q.get('map') || 'data/arenal_sector.json';
   var TILESET_URL = (q.get('tileset') && q.get('tileset') !== 'biomas') ? q.get('tileset') : 'data/tileset.json';
   var BIOMES_URL = new URL('data/biomas.json', location.href).href;
@@ -337,12 +339,10 @@
     if ($('dbgPanel').style.display !== 'block') return;
     var t = W.tile(P.x, P.y, P.z);
     $('dbgTxt').textContent =
-      'FPS ' + stats.fps + '\n' +
-      'X ' + P.x + '  Y ' + P.y + '  Z ' + P.z + '\n' +
-      'Piso: ' + W.floorName(P.z) + '\n' +
-      'Pisos dibujados: Z ' + stats.zLow + ' .. ' + Math.max(P.z, stats.zTop) + '\n' +
-      'Tiles: ' + stats.tiles + '  draws: ' + stats.calls + '\n' +
-      'Zoom x' + view.k + '  vista ' + Math.round(view.w / TS * 10) / 10 + 'x' + Math.round(view.h / TS * 10) / 10 + '\n' +
+      'FPS ' + stats.fps + '  Region: ' + regionId + ' ' + W.w + 'x' + W.h + '  Z ' + W.minZ + '..' + W.maxZ + '\n' +
+      'X ' + P.x + '  Y ' + P.y + '  Z ' + P.z + '  Piso: ' + W.floorName(P.z) + '\n' +
+      'Dibujados: Z ' + stats.zLow + '..' + Math.max(P.z, stats.zTop) + '  Tiles ' + stats.tiles + '  draws ' + stats.calls + '\n' +
+      'Zoom x' + view.k + '  vista ' + Math.round(view.w / TS * 10) / 10 + 'x' + Math.round(view.h / TS * 10) / 10 + '  placeholders: ' + (core.placeholders == null ? '?' : core.placeholders) + '\n' +
       'Suelo ids: ' + (t ? t.ids.join(',') : '-') + '\n' +
       'Enlace: ' + (W.linkAt(P.x, P.y, P.z) || '-') + (HK ? '\n' + HK.debugText() : '');
   }
@@ -431,6 +431,8 @@
     press('atlasBtn', function () { Z.exportAtlas(atlas); });
     press('slotsBtn', function () { Z.exportSlots(atlas, tilesetRef); });
     press('biomeBtn', nextBiome);
+    press('regionBtn', nextRegion);
+    press('placeBtn', nextPlace);
 
     // evitar zoom por doble toque / gestos / scroll elastico en iPhone
     ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach(function (n) {
@@ -480,7 +482,8 @@
     if (!hasSheet && q.get('dbg') !== '1') return;
     var nc = rp.creatures.length * 8, nh = rp.creatures.reduce(function (a, c) { return a + c.hoja + c.espejo; }, 0);
     console.log('[z2d] bioma: ' + (core.biome || 'tibia (base)') + ' | tiles del PNG: ' + rp.sheet.length + '/' + tilesetRef.tiles.length +
-      ' | celdas de criatura del PNG: ' + nh + '/' + nc + ' | placeholders: ' + (rp.fallback.length + nc - nh));
+      ' | celdas de criatura del PNG: ' + nh + '/' + nc + ' | placeholders: ' + (rp.fallback.length + nc - nh) + ' | region: ' + regionId + ' ' + W.w + 'x' + W.h);
+    core.placeholders = rp.fallback.length + nc - nh;
     console.log('[z2d] spritesheet: ' + (hasSheet ? tileset.sheet : 'ninguno (todo por codigo)') +
       ' | tiles: ' + rp.sheet.length + ' del PNG, ' + (hasSheet ? rp.fallback.length : tileset.tiles.length) + ' con placeholder' +
       (rp.fallback.length ? ' -> ' + rp.fallback.join(', ') : ''));
@@ -510,15 +513,56 @@
     var b = $('biomeBtn');
     if (!b) return;
     var id = core.biome || 'tibia', n = biomeCfg && biomeCfg.biomas[id] ? biomeCfg.biomas[id].nombre : (id === 'tibia' ? 'Desierto (Ankrahmun)' : id);
-    b.textContent = 'Bioma: ' + n;
+    b.textContent = 'Bioma: ' + String(n).split(' (')[0];
   }
   function loadBiomes() {      // data/biomas.json: opcional (sin el, todo sigue como antes)
     return fetch(BIOMES_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function () { return null; });
   }
 
+
+  // ---- regiones: data/regions/index.json  { defecto, regiones: { id: { nombre, mapa, bioma, sprites, mm, pisos, puntos, criaturas } } }
+  var regionsIdx = null, regionId = 'ankrahmun', regionCfg = null, puntos = [], puntoIdx = 0;
+  function loadRegions() {
+    return fetch(REGIONS_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function () { return null; });
+  }
+  function pickRegion(idx) {
+    regionsIdx = idx;
+    if (!idx || !idx.regiones) return;
+    var want = String(REGION_REQ || idx.defecto || 'ankrahmun').toLowerCase();
+    if (!idx.regiones[want]) { if (REGION_REQ) toast('Region desconocida: ' + REGION_REQ + ' (uso ' + (idx.defecto || 'ankrahmun') + ')'); want = idx.defecto || 'ankrahmun'; }
+    regionId = want; regionCfg = idx.regiones[want] || null;
+    if (regionCfg) {
+      var base = new URL(REGIONS_URL, location.href);
+      if (!q.get('map') && regionCfg.mapa) MAP_URL = new URL(regionCfg.mapa, base).href;
+      puntos = Object.keys(regionCfg.puntos || {}).map(function (k) { var v = regionCfg.puntos[k]; return { n: k, x: v[0], y: v[1], z: v[2] }; });
+    }
+  }
+  function nextRegion() {
+    var ids = regionsIdx && regionsIdx.regiones ? Object.keys(regionsIdx.regiones) : [regionId];
+    var nx = ids[(ids.indexOf(regionId) + 1) % ids.length];
+    var u = new URL(location.href);
+    ['bioma', 'tileset', 'map', 'z', 'lugar'].forEach(function (k) { u.searchParams.delete(k); });
+    u.searchParams.set('region', nx);
+    location.href = u.href;
+  }
+  function nextPlace() {
+    if (!puntos.length) { toast('Esta region no tiene puntos de salto'); return; }
+    puntoIdx = (puntoIdx + 1) % puntos.length;
+    var p = puntos[puntoIdx];
+    teleport(p.x, p.y, p.z, true); placeLabel();
+  }
+  function placeLabel() {
+    var b = $('placeBtn'); if (b) b.textContent = 'Lugar: ' + (puntos.length ? puntos[puntoIdx].n + ' (Z ' + puntos[puntoIdx].z + ')' : '-');
+    var r = $('regionBtn'); if (r) r.textContent = 'Region: ' + (regionCfg && regionCfg.nombre || regionId);
+  }
+
   resize();
   bindInput();
-  Z.World.load(MAP_URL, TILESET_URL).then(function (r) {
+  loadRegions().then(function (idx) {
+    pickRegion(idx);
+    if (!BIOME_REQ && regionCfg && regionCfg.bioma) BIOME_REQ = regionCfg.bioma;     // bioma por defecto de la region
+    return Z.World.load(MAP_URL, TILESET_URL);
+  }).then(function (r) {
     return loadBiomes().then(function (cfg) {
       biomeCfg = cfg;
       if (cfg && BIOME_REQ) {
@@ -527,6 +571,12 @@
           Z.applyBiome(r.tileset, cfg, id, BIOMES_URL); core.biome = id;
           var pf = cfg.biomas[id].pisos;      // etiquetas de piso por bioma (solo texto; no toca colisiones ni enlaces)
           if (pf) for (var zk in pf) r.world.floorNames[zk] = pf[zk];
+          if (regionCfg && regionCfg.sprites && regionCfg.bioma && Z.resolveBiome(cfg, regionCfg.bioma) === id) {   // celdas propias de la region (siguen saliendo de la hoja)
+            r.tileset.tiles.forEach(function (t) {
+              var c = regionCfg.sprites[t.name]; if (c) t.sprite = c;
+              var m = regionCfg.mm && regionCfg.mm[t.name]; if (m) t.mmFix = m;
+            });
+          }
         }
         else if (!cfg.biomas[String(BIOME_REQ).toLowerCase()] && (cfg.base || []).indexOf(String(BIOME_REQ).toLowerCase()) < 0 && !(cfg.alias || {})[String(BIOME_REQ).toLowerCase()])
           toast('Bioma desconocido: ' + BIOME_REQ + ' (uso tibia)');
@@ -534,12 +584,22 @@
       return loadSheet(r.tileset);
     }).then(function (img) {
       W = r.world;
-      core.W = W; tilesetRef = r.tileset; core.tileset = r.tileset; biomeLabel();
+      if (regionCfg && regionCfg.pisos) for (var pk in regionCfg.pisos) W.floorNames[pk] = regionCfg.pisos[pk];
+      core.W = W; core.region = regionId; core.regionCfg = regionCfg; tilesetRef = r.tileset; core.tileset = r.tileset; biomeLabel();
       atlas = Z.buildAtlas(r.tileset, img);
       core.atlas = atlas;
       logAtlas(r.tileset, !!img);
       var s = W.map.spawn || [W.minX, W.minY, 0];
+      var wantPlace = q.get('lugar'), wantZ = q.get('z');
+      if (puntos.length) {                                       // ?lugar=<nombre> o ?z=<piso>: salto directo
+        var pi = -1;
+        if (wantPlace != null) puntos.forEach(function (p, i) { if (pi < 0 && p.n.toLowerCase().indexOf(String(wantPlace).toLowerCase()) === 0) pi = i; });
+        if (pi < 0 && wantZ != null) puntos.forEach(function (p, i) { if (pi < 0 && String(p.z) === String(wantZ)) pi = i; });
+        if (pi >= 0) { puntoIdx = pi; s = [puntos[pi].x, puntos[pi].y, puntos[pi].z]; }
+        else if (!W.map.spawn) s = [puntos[0].x, puntos[0].y, puntos[0].z];
+      }
       teleport(s[0], s[1], s[2], false);
+      placeLabel();
       try {                                                      // tras cambiar de bioma: vuelve a donde estabas
         var sp = JSON.parse(sessionStorage.getItem('z2d.pos') || 'null');
         sessionStorage.removeItem('z2d.pos');
