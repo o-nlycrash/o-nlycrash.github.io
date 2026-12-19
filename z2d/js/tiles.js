@@ -1,5 +1,7 @@
-/* tiles.js - atlas de tiles 32x32. Dibuja placeholders por codigo (pixel art nitido)
- * y, si el tileset trae 'sheet' + 'sprite', los reemplaza con el spritesheet real. */
+/* tiles.js - atlas de tiles 32x32. Dibuja placeholders por codigo (pixel art nitido) y, si el
+ * tileset trae 'sheet' (PNG), toma de ahi cada tile (nearest-neighbor, sin suavizado). Si a un
+ * tile le falta su celda en el PNG (fuera de la imagen, transparente o 'sprite': null) usa su
+ * placeholder, tile por tile. */
 (function (G) {
   'use strict';
   var TS = 32;
@@ -257,37 +259,108 @@
       R('#b8b09a', 13, 4, 6, 7); R('#cfc7b0', 13, 4, 2, 7);
       R('#8f8870', 9, 12, 3, 8); R('#8f8870', 20, 12, 3, 8);
     },
+    cliff: function () {
+      fillBase('#8a6a3a');
+      R('#a98a52', 0, 0, TS, 5); R('#c4a468', 0, 0, TS, 1);
+      for (var i = 0; i < 4; i++) {
+        var y = 6 + i * 6, x = (i * 9 + 3) % 20;
+        R('#6e5530', x, y, 12, 2); R('#a08048', x + 2, y + 2, 9, 1);
+      }
+      R('#4e3a1c', 0, 29, TS, 3);
+      speckle(['#7a5c30', '#9a7a44'], 26, 0, 5, TS, 24);
+    },
+    fountain: function () {
+      R('#8c8268', 3, 8, 26, 22); R('#b3a98c', 3, 8, 26, 3);
+      R('#6a614a', 3, 28, 26, 2);
+      R('#3a8fb8', 6, 12, 20, 15); R('#5fb4dc', 7, 13, 18, 3);
+      for (var i = 0; i < 5; i++) R('#a8dcf0', 8 + i * 4, 18 + (i % 2) * 3, 3, 1);
+      R('#a89d80', 13, 8, 6, 12); R('#c4b99a', 13, 8, 2, 12);
+      R('#e8f6ff', 15, 3, 2, 6); R('#e8f6ff', 13, 5, 1, 3); R('#e8f6ff', 18, 5, 1, 3);
+    },
+    stall: function () {
+      R('#6a4524', 5, 14, 3, 16); R('#6a4524', 24, 14, 3, 16);
+      R('#8a5e34', 5, 21, 22, 9); R('#a87a48', 5, 21, 22, 2);
+      R('#c86a4a', 3, 6, 26, 8); R('#e8d8b0', 3, 6, 4, 8); R('#e8d8b0', 11, 6, 4, 8);
+      R('#e8d8b0', 19, 6, 4, 8); R('#a24a30', 3, 13, 26, 1);
+      R('#d6a23a', 9, 18, 3, 3); R('#c04a2a', 14, 18, 3, 3); R('#5a8a3a', 19, 18, 3, 3);
+    },
+    obelisk: function () {
+      R('#8c8268', 9, 25, 14, 5); R('#a89d80', 9, 25, 14, 1);
+      for (var i = 0; i < 20; i++) {
+        var w = 8 - ((i / 5) | 0);
+        R('#b8b09a', 16 - (w >> 1), 5 + i, w, 1);
+        R('#d6cfb8', 16 - (w >> 1), 5 + i, 2, 1);
+        R('#8c8268', 16 + (w >> 1) - 2, 5 + i, 2, 1);
+      }
+      R('#d6b13a', 15, 2, 2, 3); R('#d6b13a', 14, 4, 4, 1);
+      R('#6a614a', 14, 12, 4, 1); R('#6a614a', 14, 16, 4, 1); R('#6a614a', 15, 20, 2, 1);
+    },
     missing: function () {
       fillBase('#ff00ff'); R('#000000', 0, 0, 16, 16); R('#000000', 16, 16, 16, 16);
     }
   };
 
   /* Construye el atlas. tileset: JSON del tileset. sheetImg: Image del spritesheet o null.
-   * Devuelve {canvas, slot: {id -> {sx,sy}}}. */
+   * Devuelve {canvas, slot: {id -> {sx,sy}}, tileSize, report}. report.fallback lista los
+   * tiles que usan placeholder y report.sheet los que salieron del PNG. */
   function buildAtlas(tileset, sheetImg) {
     var tiles = tileset.tiles;
     var cols = tileset.sheetCols || 16;
+    var sts = tileset.sheetTileSize || tileset.tileSize || TS;     // tamano de celda del PNG
     var rows = Math.ceil((tiles.length + 1) / cols);
     var cv = document.createElement('canvas');
     cv.width = cols * TS; cv.height = rows * TS;
     var c = cv.getContext('2d');
     c.imageSmoothingEnabled = false;
-    var slot = {};
+    var slot = {}, report = { sheet: [], fallback: [] };
+    var probe = document.createElement('canvas');
+    probe.width = TS; probe.height = TS;
+    var pc = probe.getContext('2d', { willReadFrequently: true });
+    pc.imageSmoothingEnabled = false;
+
+    // intenta pintar el tile desde el PNG; devuelve false si hay que usar el placeholder
+    function fromSheet(t, i, sx, sy) {
+      if (!sheetImg || t.sprite === null) return false;
+      var cell = t.sprite || [i % cols, (i / cols) | 0];
+      var cx = cell[0] * sts, cy = cell[1] * sts;
+      if (cx < 0 || cy < 0 || cx + sts > sheetImg.width || cy + sts > sheetImg.height) return false;
+      pc.clearRect(0, 0, TS, TS);
+      pc.drawImage(sheetImg, cx, cy, sts, sts, 0, 0, TS, TS);
+      if (!t.allowEmpty) {
+        try {
+          var d = pc.getImageData(0, 0, TS, TS).data, solid = false;
+          for (var k = 3; k < d.length; k += 4) if (d[k] > 8) { solid = true; break; }
+          if (!solid) return false;
+        } catch (e) { /* lienzo bloqueado: se acepta tal cual */ }
+      }
+      c.drawImage(probe, 0, 0, TS, TS, sx, sy, TS, TS);
+      return true;
+    }
+
     for (var i = 0; i < tiles.length; i++) {
       var t = tiles[i];
       var sx = (i % cols) * TS, sy = ((i / cols) | 0) * TS;
       slot[t.id] = { sx: sx, sy: sy };
-      if (sheetImg && t.sprite) {
-        c.drawImage(sheetImg, t.sprite[0] * TS, t.sprite[1] * TS, TS, TS, sx, sy, TS, TS);
-        continue;
-      }
+      if (fromSheet(t, i, sx, sy)) { report.sheet.push(t.name); continue; }
+      if (sheetImg) report.fallback.push(t.name);
       X = c; OX = sx; OY = sy; RND = mulberry32(t.id * 7919 + 13);
       (GEN[t.gen] || GEN.missing)();
     }
-    return { canvas: cv, slot: slot, tileSize: TS };
+    return { canvas: cv, slot: slot, tileSize: TS, report: report };
+  }
+
+  /* Descarga el atlas actual como PNG: sirve de plantilla para pintar el spritesheet. */
+  function exportAtlas(atlas) {
+    atlas.canvas.toBlob(function (b) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = 'atlas_z2d.png';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }, 'image/png');
   }
 
   G.Z2D = G.Z2D || {};
   G.Z2D.buildAtlas = buildAtlas;
+  G.Z2D.exportAtlas = exportAtlas;
   G.Z2D.TS = TS;
 })(window);

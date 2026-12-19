@@ -51,11 +51,25 @@ Abrir: `index.html` (necesita servidor, no sirve con `file://`). En GitHub Pages
 * Puertas: un tile `door` es caminable; al entrar se abre (queda abierta).
 * Caminable = tiene suelo caminable y ningun item `solid`. Cubre la vista de arriba = tiene `ground` o `roof`.
 
-## Spritesheet definitivo
+## Spritesheet definitivo (PNG 32x32, sin suavizado)
 
-En `data/tileset.json` pon `"sheet": "ruta/al.png"` (rejilla de 32x32) y, en cada tile que quieras
-reemplazar, `"sprite": [columna, fila]`. Los tiles sin `sprite` siguen con su placeholder.
+1. Abre el juego con `?dbg=1` y pulsa **Exportar atlas**: baja `atlas_z2d.png` con todos los placeholders
+   en rejilla de 32x32. Sirve de plantilla: pinta encima, celda por celda, y guardalo en `data/`.
+2. En `data/tileset.json` pon `"sheet": "mi_sheet.png"` (ruta relativa al tileset).
+3. Cada tile toma su celda por su posicion en la lista (`columna = i % sheetCols`, `fila = i // sheetCols`)
+   o por `"sprite": [columna, fila]`. `"sprite": null` fuerza el placeholder. Si la celda cae fuera del PNG
+   o esta totalmente transparente (salvo `"allowEmpty": true`), ese tile usa su placeholder: puedes ir
+   reemplazando tiles de a poco. Con otro tamano de celda usa `"sheetTileSize"` (se reescala sin suavizar).
+4. La consola dice cuantos tiles salieron del PNG y cuales usan placeholder.
+
 Los ids no cambian, asi que los mapas existentes siguen valiendo.
+
+## Orden de dibujado
+
+Por cada piso: 1) suelo de todas las casillas (+ linea de borde donde un suelo con `edge` linda con otro);
+2) muros, puertas e items por filas de norte a sur, con el personaje justo despues de su fila (lo que esta
+al sur lo tapa); 3) los pisos de arriba (techos, plantas altas) despues, desplazados y con fundido.
+La camara se centra en el personaje y no sale del mapa; el zoom es entero (minimo 15x9 casillas visibles).
 
 ## Convertir un `.otbm`
 

@@ -45,8 +45,9 @@
     }
     // el suelo se dibuja primero, luego el resto en el orden guardado
     defs.sort(function (a, b) { return (GROUND_KINDS[b.kind] ? 1 : 0) - (GROUND_KINDS[a.kind] ? 1 : 0); });
+    var g = defs.length && GROUND_KINDS[defs[0].kind] ? defs[0] : null;   // suelo base (para bordes)
     fl[iy * this.w + ix] = {
-      ids: ids, defs: defs, cover: cover, walk: walk && !solid, door: door, light: light,
+      ids: ids, defs: defs, g: g, cover: cover, walk: walk && !solid, door: door, light: light,
       flags: t[4] || 0
     };
     this.count++;

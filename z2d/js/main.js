@@ -16,6 +16,7 @@
     minTilesH: 9,
     ambientDark: 0.88,      // oscuridad del subsuelo (0..1)
     playerLight: 5.2,       // radio de luz del jugador en subsuelo (casillas)
+    clampCamera: true,      // la camara no sale del mapa (sin franjas negras si el mapa es mas grande que la vista)
     keys: {                 // cambia aqui las teclas
       floorUp: ['KeyU', 'PageUp'],
       floorDown: ['KeyA', 'PageDown'],
@@ -48,7 +49,8 @@
 
   function resize() {
     var dpr = G.devicePixelRatio || 1;
-    var cw = G.innerWidth, ch = G.innerHeight;
+    var vv = G.visualViewport;
+    var cw = Math.round(vv ? vv.width : G.innerWidth), ch = Math.round(vv ? vv.height : G.innerHeight);
     cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
     cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
     var k = 1;
@@ -122,17 +124,35 @@
   }
 
   // ------------------------------------------------------------------ render
-  function drawTile(t, x, y, z, sx, sy) {
+  var GROUND_K = { ground: 1, roof: 1, stairs_up: 1, stairs_down: 1 };
+  // pase 0 = suelo (ground/roof/escaleras); pase 1 = lo que se levanta del suelo (muros, puertas, items)
+  function drawTile(t, x, y, z, sx, sy, pass) {
     var defs = t.defs;
     for (var i = 0; i < defs.length; i++) {
       var d = defs[i];
+      if ((GROUND_K[d.kind] ? 0 : 1) !== pass) continue;
       if (d.toggle && d.name === 'door_closed' && W.isDoorOpen(x, y, z)) d = W.byName[d.toggle];
       var s = atlas.slot[d.id];
       if (!s) continue;
       ctx.drawImage(atlas.canvas, s.sx, s.sy, TS, TS, sx, sy, TS, TS);
       stats.calls++;
     }
-    stats.tiles++;
+  }
+
+  // bordes: linea de 1 px en el lado de un suelo con 'edge' que linda con otro suelo distinto
+  function drawEdges(t, fl, x, y, sx, sy) {
+    var g = t.g;
+    if (!g || !g.edge) return;
+    var w = W.w, i = (y - W.minY) * w + (x - W.minX);
+    var nb = [
+      y > W.minY ? fl[i - w] : null, y < W.minY + W.h - 1 ? fl[i + w] : null,
+      x > W.minX ? fl[i - 1] : null, x < W.minX + W.w - 1 ? fl[i + 1] : null
+    ];
+    ctx.fillStyle = g.edge;
+    if (!nb[0] || !nb[0].g || nb[0].g.id !== g.id) ctx.fillRect(sx, sy, TS, 1);
+    if (!nb[1] || !nb[1].g || nb[1].g.id !== g.id) ctx.fillRect(sx, sy + TS - 1, TS, 1);
+    if (!nb[2] || !nb[2].g || nb[2].g.id !== g.id) ctx.fillRect(sx, sy, 1, TS);
+    if (!nb[3] || !nb[3].g || nb[3].g.id !== g.id) ctx.fillRect(sx + TS - 1, sy, 1, TS);
   }
 
   var SKIN = '#e9b98a', HAIR = '#5a3a1e', TUNIC = '#2e8b8b', TUNIC_D = '#226b6b', BOOT = '#4a3220';
@@ -164,6 +184,11 @@
   }
 
   var lights = [];
+  /* Orden de dibujado de cada piso:
+   *   1) suelo de todas las casillas (+ bordes entre suelos distintos)
+   *   2) muros, puertas e items por filas de arriba a abajo; el personaje entra justo despues de
+   *      su fila, asi lo que esta al sur (muros del frente, arboles) lo tapa y lo del norte queda detras
+   *   3) los pisos de arriba (techos, plantas altas) se dibujan despues, desplazados y con fundido */
   function drawFloor(z) {
     var fl = W.floors[z];
     if (!fl) return;
@@ -175,17 +200,27 @@
     var minY = Math.max(W.minY, Math.floor((-view.oy + off) / TS));
     var maxY = Math.min(W.minY + W.h - 1, Math.floor((view.h - view.oy + off) / TS));
     ctx.globalAlpha = a;
+    var x, y, t, row, sx, sy;
+    for (y = minY; y <= maxY; y++) {                       // pase 1: suelo
+      row = (y - W.minY) * W.w - W.minX; sy = y * TS + view.oy - off;
+      for (x = minX; x <= maxX; x++) {
+        t = fl[row + x];
+        if (!t) continue;
+        sx = x * TS + view.ox - off;
+        drawTile(t, x, y, z, sx, sy, 0);
+        drawEdges(t, fl, x, y, sx, sy);
+        stats.tiles++;
+        if (t.light && z === P.z) lights.push([sx + 16, sy + 16, t.light * TS, x]);
+      }
+    }
     var prow = P.moving ? Math.max(P.fromY, P.y) : P.y;
     var drewP = z !== P.z;
-    for (var y = minY; y <= maxY; y++) {
-      var row = (y - W.minY) * W.w - W.minX;
-      var sy = y * TS + view.oy - off;
-      for (var x = minX; x <= maxX; x++) {
-        var t = fl[row + x];
+    for (y = minY; y <= maxY; y++) {                       // pase 2: elevado + personaje
+      row = (y - W.minY) * W.w - W.minX; sy = y * TS + view.oy - off;
+      for (x = minX; x <= maxX; x++) {
+        t = fl[row + x];
         if (!t) continue;
-        var sx = x * TS + view.ox - off;
-        drawTile(t, x, y, z, sx, sy);
-        if (t.light && z === P.z) lights.push([sx + 16, sy + 16, t.light * TS, x]);
+        drawTile(t, x, y, z, x * TS + view.ox - off, sy, 1);
       }
       if (!drewP && y === prow) { drawPlayerAtView(); drewP = true; }
     }
@@ -248,6 +283,11 @@
     var vy = P.moving ? P.fromY + (P.y - P.fromY) * f : P.y;
     view.ox = Math.round(view.w / 2 - vx * TS - 16);
     view.oy = Math.round(view.h / 2 - vy * TS - 16);
+    if (CFG.clampCamera) {                       // no mostrar mas alla del borde del mapa
+      var mw = W.w * TS, mh = W.h * TS;
+      if (mw >= view.w) view.ox = Math.round(Math.min(-W.minX * TS, Math.max(view.w - (W.minX * TS + mw), view.ox)));
+      if (mh >= view.h) view.oy = Math.round(Math.min(-W.minY * TS, Math.max(view.h - (W.minY * TS + mh), view.oy)));
+    }
     stats.tiles = 0; stats.calls = 0; lights.length = 0;
     for (var z = stats.zLow; z <= W.maxZ; z++) {
       if (z > P.z && floorA[z] !== undefined && floorA[z] <= 0.01) continue;
@@ -370,6 +410,7 @@
     press('dbgBtn', toggleDebug);
     press('roofBtn', cycleRoofs);
     press('fsBtn', toggleFullscreen);
+    press('atlasBtn', function () { Z.exportAtlas(atlas); });
 
     // evitar zoom por doble toque / gestos / scroll elastico en iPhone
     ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach(function (n) {
@@ -404,11 +445,12 @@
   // ------------------------------------------------------------------ arranque
   function loadSheet(tileset) {
     if (!tileset.sheet) return Promise.resolve(null);
+    var url = new URL(tileset.sheet, new URL(TILESET_URL, location.href)).href;   // relativa al tileset
     return new Promise(function (res) {
       var im = new Image();
       im.onload = function () { res(im); };
       im.onerror = function () { toast('No se pudo cargar el spritesheet; uso placeholders'); res(null); };
-      im.src = tileset.sheet;
+      im.src = url;
     });
   }
 
@@ -418,11 +460,16 @@
     return loadSheet(r.tileset).then(function (img) {
       W = r.world;
       atlas = Z.buildAtlas(r.tileset, img);
+      if (img) {
+        var rp = atlas.report;
+        console.log('[z2d] spritesheet: ' + rp.sheet.length + ' tiles del PNG, ' + rp.fallback.length + ' con placeholder', rp.fallback);
+        if (rp.fallback.length) toast('Spritesheet: ' + rp.fallback.length + ' tiles sin sprite usan placeholder');
+      }
       var s = W.map.spawn || [W.minX, W.minY, 0];
       teleport(s[0], s[1], s[2], false);
       $('carga').style.display = 'none';
       if (q.get('dbg') === '1') toggleDebug();
-      G.Z2D.debug = { world: W, player: P, view: view, teleport: teleport, setRoofMode: function (m) { roofMode = m; } };
+      G.Z2D.debug = { world: W, player: P, view: view, teleport: teleport, setRoofMode: function (m) { roofMode = m; }, atlas: atlas };
       G.requestAnimationFrame(frame);
     });
   }).catch(function (err) {
