@@ -523,7 +523,11 @@
       biomeCfg = cfg;
       if (cfg && BIOME_REQ) {
         var id = Z.resolveBiome(cfg, BIOME_REQ);
-        if (id) { Z.applyBiome(r.tileset, cfg, id, BIOMES_URL); core.biome = id; }
+        if (id) {
+          Z.applyBiome(r.tileset, cfg, id, BIOMES_URL); core.biome = id;
+          var pf = cfg.biomas[id].pisos;      // etiquetas de piso por bioma (solo texto; no toca colisiones ni enlaces)
+          if (pf) for (var zk in pf) r.world.floorNames[zk] = pf[zk];
+        }
         else if (!cfg.biomas[String(BIOME_REQ).toLowerCase()] && (cfg.base || []).indexOf(String(BIOME_REQ).toLowerCase()) < 0 && !(cfg.alias || {})[String(BIOME_REQ).toLowerCase()])
           toast('Bioma desconocido: ' + BIOME_REQ + ' (uso tibia)');
       }

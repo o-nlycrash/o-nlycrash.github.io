@@ -169,3 +169,8 @@ Para cambiar una celda, edita solo ese JSON. Con `?dbg=1` la consola imprime `[z
 Notas de ajuste: `slots` en `criaturas` admite `null` = sin arte en esa celda; en ese caso el atlas la espeja del lado contrario (este <-> oeste) y cuenta como
 `espejo` (sigue siendo del PNG). Se usa en el troll (oeste espejado del este verde) y en el oso (este espejado del oeste). Los suelos de camino de la hoja
 (`[3,0]` empedrado, `[2,0]` tierra con hierba, `[3,1]`/`[13,1]` tablones, `[1,2]` grieta, `[3,4]` nieve empedrada) no repiten sin costuras: no se usan como suelo base.
+
+## Pasada de fidelidad (biomas)
+- `tools/slice_biomes.py`: `PROP_KEYS` quita el suelo cosido de props sueltos (brasero, pilar, vagoneta, cristales, rocas, trineo, fogata, raices, juncos, tocon, barro, ataud...) para que se apoyen sobre el suelo real. Los props oscuros (huesos, altar, gargola, antorcha, pinchos) se dejan con su fondo porque al quitarlo pierden el cuerpo. `--no-keys` lo desactiva.
+- `biomas.json`: `celdas` por criatura (override relativo de `s0..w1`), `mm` (colores de minimapa por bioma) y `pisos` (etiquetas de piso por bioma).
+- Huecos de arte en la hoja (no se inventaron sprites): sin flechas de escalera tematicas (todos usan las de arenisca); lobo sin vista frontal (solo de espalda/costado); orco y momia sin vista de espalda; golem sin vistas laterales (usa su frente); lobo_hielo usa su costado para N/S; enano 3/4 en laterales; sin frames de caminar de frente en ninguna criatura; el desierto no tiene chacal en la hoja nueva; puertas de hielo/cueva usan el marco de madera [7,0]/[11,2].

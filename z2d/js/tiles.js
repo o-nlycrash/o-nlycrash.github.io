@@ -357,7 +357,8 @@
       slot[t.id] = { sx: sx, sy: sy };
       if (t.sprite !== null && blit(t.sprite || [i % cols, (i / cols) | 0], t.allowEmpty, sx, sy)) {
         report.sheet.push(t.name);
-        if (tileset.autoMm && t.mm) t.mm = avgColor();               // minimapa: color medio del sprite (biomas)
+        if (t.mmFix) t.mm = t.mmFix;                                 // minimapa: color fijo por bioma (biomas.json 'mm')
+        else if (tileset.autoMm && t.mm) t.mm = avgColor();               // minimapa: color medio del sprite (biomas)
         continue;
       }
       if (sheetImg) report.fallback.push(t.name);
@@ -413,6 +414,7 @@
     tileset.tiles.forEach(function (t) {
       var cell = b.tiles[t.name];
       t.sprite = cell || null;                                   // sin celda -> placeholder (queda en el log)
+      t.mmFix = (b.mm && b.mm[t.name]) || null;
       if (b.edge === null) delete t.edge;
     });
     (tileset.creatures || []).forEach(function (cr) {
@@ -421,7 +423,7 @@
       var def = cfg.criaturas[m.usa] || {}, off = cfg.celdasCriatura || {}, sp = {};
       CSLOTS.forEach(function (k) {
         sp[k] = def.slots && k in def.slots ? def.slots[k]           // 'slots': celda explicita; null = sin arte (se espeja del lado contrario)
-              : (def.fila != null && off[k] != null ? [def.col + off[k], def.fila] : null);
+              : (def.fila != null && (def.celdas && def.celdas[k] != null ? def.celdas[k] : off[k]) != null ? [def.col + (def.celdas && def.celdas[k] != null ? def.celdas[k] : off[k]), def.fila] : null);
       });
       cr.sprites = sp; cr.name = m.nombre || cr.name; cr.aspecto = m.usa;
     });
