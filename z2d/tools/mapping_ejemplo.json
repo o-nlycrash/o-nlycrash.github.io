@@ -1,0 +1,19 @@
+{
+  "_ayuda": "Los ids de la izquierda son DE EJEMPLO (inventados para la prueba). Usa --list-ids con tu .otbm y pon aqui los ids reales de tu version. 'link' = destino relativo [dx,dy,dz] con dz>0 = subir.",
+  "default_ground": "sand",
+  "default_item": null,
+  "ids": {
+    "4526": "sand",
+    "4527-4529": "sand_b",
+    "405": "paving",
+    "1050": "wall_sandstone",
+    "1055": "wall_pyramid",
+    "1100": "door_closed",
+    "1219": {"tile": "stairs_up",   "link": [0, -1, 1]},
+    "1220": {"tile": "stairs_down", "link": [0, 1, -1]},
+    "430": {"tile": "hole_stairs", "link": [0, 0, -1]},
+    "2700": "palm",
+    "2701": "cactus",
+    "2710": "skip"
+  }
+}

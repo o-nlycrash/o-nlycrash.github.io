@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<title>Prototipo 2D por capas Z</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none; font-family: ui-monospace, Menlo, Consolas, monospace; color: #f3e6bd; }
+  canvas#game { position: fixed; left: 0; top: 0; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .ui { position: fixed; z-index: 5; }
+  .btn { background: rgba(20, 14, 6, .62); border: 2px solid #c9a64a; color: #f3e6bd; border-radius: 50%;
+    width: 54px; height: 54px; font-size: 22px; line-height: 50px; text-align: center; cursor: pointer; }
+  .btn:active, .btn.on { background: rgba(201, 166, 74, .55); }
+  .btn.sm { width: 40px; height: 40px; font-size: 16px; line-height: 36px; border-radius: 10px; }
+
+  #mmwrap { right: calc(8px + env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); text-align: center; }
+  #mmc { width: 112px; height: 112px; image-rendering: pixelated; border: 2px solid #c9a64a; background: #000; display: block; }
+  #zlabel { margin-top: 3px; font-size: 11px; background: rgba(20, 14, 6, .7); padding: 2px 4px; border-radius: 4px; }
+
+  #floors { right: calc(12px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+  #dpad { left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(20, 14, 6, .35) 0%, rgba(20, 14, 6, .6) 100%); border: 2px solid #c9a64a; touch-action: none; }
+  #dpad i { position: absolute; font-style: normal; font-size: 16px; opacity: .8; pointer-events: none; }
+  #dpad .n { left: 58px; top: 6px; } #dpad .s { left: 58px; bottom: 6px; }
+  #dpad .w { left: 8px; top: 56px; } #dpad .e { right: 8px; top: 56px; }
+  #knob { position: absolute; left: 46px; top: 46px; width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(201, 166, 74, .5); border: 2px solid #f3e6bd; pointer-events: none; transition: transform 40ms; }
+
+  #dbgBtn { left: calc(8px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); }
+  #dbgPanel { left: calc(54px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); background: rgba(10, 8, 4, .72);
+    border: 1px solid #c9a64a; border-radius: 6px; padding: 6px 8px; font-size: 11px; line-height: 1.35; display: none; max-width: 52vw; }
+  #dbgPanel pre { margin: 0 0 6px; white-space: pre-wrap; }
+  #dbgPanel button { font: inherit; font-size: 11px; background: #3a2a10; color: #f3e6bd; border: 1px solid #c9a64a; border-radius: 4px; padding: 3px 6px; margin-right: 4px; }
+  #fsBtn { right: calc(130px + env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); }
+
+  #toast { left: 50%; top: 14px; transform: translateX(-50%); background: rgba(20, 14, 6, .85); border: 1px solid #c9a64a;
+    padding: 6px 12px; border-radius: 6px; font-size: 12px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+  #toast.on { opacity: 1; }
+
+  #rotar { position: fixed; inset: 0; z-index: 20; background: #0b0804; display: none; align-items: center; justify-content: center;
+    text-align: center; font-size: 18px; padding: 24px; }
+  @media (orientation: portrait) { #rotar { display: flex; } }
+  #carga { position: fixed; inset: 0; z-index: 15; background: #0b0804; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="dbgBtn" class="ui btn sm">DBG</div>
+<div id="dbgPanel" class="ui"><pre id="dbgTxt"></pre><button id="roofBtn">Pisos de arriba: AUTO</button></div>
+<div id="fsBtn" class="ui btn sm">&#x26F6;</div>
+
+<div id="mmwrap" class="ui"><canvas id="mmc" width="64" height="64"></canvas><div id="zlabel">Z 0</div></div>
+
+<div id="dpad" class="ui"><i class="n">&#9650;</i><i class="s">&#9660;</i><i class="w">&#9664;</i><i class="e">&#9654;</i><div id="knob"></div></div>
+
+<div id="floors" class="ui">
+  <div id="fUp" class="btn" title="Subir de piso (U)">&#9650;</div>
+  <div id="fDown" class="btn" title="Bajar de piso (A)">&#9660;</div>
+</div>
+
+<div id="toast" class="ui"></div>
+<div id="rotar">Gira el telefono a horizontal<br>(modo landscape) para jugar</div>
+<div id="carga">Cargando mapa...</div>
+
+<script src="js/tiles.js"></script>
+<script src="js/world.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

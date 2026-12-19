@@ -1,0 +1,431 @@
+/* main.js - bucle, entrada (teclado, D-pad, tap-to-walk), render por capas Z, minimapa y debug.
+ * Proyeccion clasica: cada piso de arriba se dibuja desplazado (-1,-1) casillas por nivel, asi se
+ * ve la fachada (sur/este) de lo que esta abajo y el techo "vuela" hacia el noroeste. */
+(function (G) {
+  'use strict';
+  var Z = G.Z2D, TS = 32;
+  var q = new URLSearchParams(location.search);
+  var MAP_URL = q.get('map') || 'data/arenal_sector.json';
+  var TILESET_URL = q.get('tileset') || 'data/tileset.json';
+
+  // ---- configuracion rapida ----
+  var CFG = {
+    stepMs: 190,            // ms por casilla (la diagonal tarda x1.4)
+    fadeMs: 220,            // desvanecer pisos de arriba al entrar a un edificio
+    minTilesW: 15,          // casillas minimas visibles a lo ancho / alto (define el zoom entero)
+    minTilesH: 9,
+    ambientDark: 0.88,      // oscuridad del subsuelo (0..1)
+    playerLight: 5.2,       // radio de luz del jugador en subsuelo (casillas)
+    keys: {                 // cambia aqui las teclas
+      floorUp: ['KeyU', 'PageUp'],
+      floorDown: ['KeyA', 'PageDown'],
+      debug: ['F3', 'Backquote'],
+      roofs: ['KeyT']
+    }
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('game'), ctx = cv.getContext('2d');
+  var mmc = $('mmc'), mmx = mmc.getContext('2d');
+  var lc = document.createElement('canvas'), lx = lc.getContext('2d');
+
+  var W = null, atlas = null;
+  var view = { k: 1, w: 0, h: 0, ox: 0, oy: 0 };
+  var P = { x: 0, y: 0, z: 0, fromX: 0, fromY: 0, t: 0, dur: 1, moving: false, dir: 2 };
+  var path = [], target = null;
+  var keysDown = {}, dpad = { dx: 0, dy: 0 };
+  var floorA = {};              // alfa animado por piso (pisos de arriba)
+  var roofMode = 0;             // 0 auto, 1 ocultar, 2 mostrar
+  var ROOF_NAMES = ['AUTO', 'OCULTAR', 'MOSTRAR'];
+  var fadeBlack = 0;
+  var stats = { fps: 0, frames: 0, acc: 0, tiles: 0, calls: 0, zLow: 0, zTop: 0 };
+  var clock = 0, toastT = 0;
+
+  // ------------------------------------------------------------------ utilidades UI
+  function toast(msg) {
+    var el = $('toast'); el.textContent = msg; el.classList.add('on'); toastT = 2.2;
+  }
+
+  function resize() {
+    var dpr = G.devicePixelRatio || 1;
+    var cw = G.innerWidth, ch = G.innerHeight;
+    cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+    cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+    var k = 1;
+    for (var i = 1; i <= 12; i++) {
+      if (cv.width / (TS * i) >= CFG.minTilesW && cv.height / (TS * i) >= CFG.minTilesH) k = i;
+    }
+    view.k = k; view.w = cv.width / k; view.h = cv.height / k;
+    lc.width = Math.ceil(view.w); lc.height = Math.ceil(view.h);
+  }
+
+  // ------------------------------------------------------------------ jugador / movimiento
+  function setDir(dx, dy) {
+    if (Math.abs(dy) >= Math.abs(dx) && dy) P.dir = dy < 0 ? 0 : 2; else if (dx) P.dir = dx > 0 ? 1 : 3;
+  }
+
+  function tryStep(dx, dy) {
+    if (P.moving) return false;
+    var nx = P.x + dx, ny = P.y + dy;
+    setDir(dx, dy);
+    if (!W.walkable(nx, ny, P.z)) return false;
+    if (dx && dy && (!W.walkable(P.x + dx, P.y, P.z) || !W.walkable(P.x, P.y + dy, P.z))) return false;
+    var t = W.tile(nx, ny, P.z);
+    if (t && t.door) W.openDoor(nx, ny, P.z);
+    P.fromX = P.x; P.fromY = P.y; P.x = nx; P.y = ny;
+    P.t = 0; P.dur = CFG.stepMs * (dx && dy ? 1.4 : 1); P.moving = true;
+    return true;
+  }
+
+  function teleport(x, y, z, withFade) {
+    P.x = x; P.y = y; P.z = z; P.fromX = x; P.fromY = y; P.moving = false; P.t = 0;
+    path = []; target = null;
+    if (withFade) fadeBlack = 1;
+  }
+
+  function arrive() {
+    var l = W.linkAt(P.x, P.y, P.z);
+    if (l) teleport(l[0], l[1], l[2], true);
+  }
+
+  function inputDir() {
+    var dx = dpad.dx, dy = dpad.dy;
+    if (keysDown.ArrowLeft) dx = -1; if (keysDown.ArrowRight) dx = 1;
+    if (keysDown.ArrowUp) dy = -1; if (keysDown.ArrowDown) dy = 1;
+    return [dx, dy];
+  }
+
+  function pickNextStep() {
+    if (P.moving) return;
+    var d = inputDir();
+    if (d[0] || d[1]) {
+      path = []; target = null;
+      if (!tryStep(d[0], d[1])) {                // pegado a una pared: intenta deslizar en un eje
+        if (d[0] && d[1]) { if (!tryStep(d[0], 0)) tryStep(0, d[1]); }
+      }
+      return;
+    }
+    if (path.length) {
+      var n = path[0], ddx = n[0] - P.x, ddy = n[1] - P.y;
+      if (Math.abs(ddx) > 1 || Math.abs(ddy) > 1) { path = []; target = null; return; }
+      if (tryStep(ddx, ddy)) path.shift(); else { path = []; target = null; }
+    } else target = null;
+  }
+
+  function changeFloorDebug(dir) {
+    var nz = P.z + dir;
+    if (nz < W.minZ || nz > W.maxZ) { toast('No hay mas pisos ' + (dir > 0 ? 'arriba' : 'abajo')); return; }
+    var p = W.nearestWalkable(P.x, P.y, nz, 6);
+    if (!p) { toast('Sin suelo cerca en Z ' + nz); return; }
+    teleport(p[0], p[1], p[2], true);
+    toast('Z ' + nz + ' - ' + W.floorName(nz) + ' (cambio de depuracion)');
+  }
+
+  // ------------------------------------------------------------------ render
+  function drawTile(t, x, y, z, sx, sy) {
+    var defs = t.defs;
+    for (var i = 0; i < defs.length; i++) {
+      var d = defs[i];
+      if (d.toggle && d.name === 'door_closed' && W.isDoorOpen(x, y, z)) d = W.byName[d.toggle];
+      var s = atlas.slot[d.id];
+      if (!s) continue;
+      ctx.drawImage(atlas.canvas, s.sx, s.sy, TS, TS, sx, sy, TS, TS);
+      stats.calls++;
+    }
+    stats.tiles++;
+  }
+
+  var SKIN = '#e9b98a', HAIR = '#5a3a1e', TUNIC = '#2e8b8b', TUNIC_D = '#226b6b', BOOT = '#4a3220';
+  function R(c, x, y, w, h) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+  function drawPlayer(sx, sy) {
+    var ph = P.moving ? ((P.t / P.dur * 2) | 0) % 2 : -1;     // fase de paso
+    var bob = P.moving && ((P.t / P.dur * 4) | 0) % 2 ? 1 : 0;
+    R('rgba(0,0,0,0.28)', sx + 9, sy + 25, 14, 4);
+    var lo = ph === 0 ? 1 : 0, ro = ph === 1 ? 1 : 0;
+    R(BOOT, sx + 11, sy + 21 - lo + 3, 4, 4 - 0); R(BOOT, sx + 17, sy + 21 - ro + 3, 4, 4);
+    R(TUNIC_D, sx + 11, sy + 17, 4, 5 - lo); R(TUNIC_D, sx + 17, sy + 17, 4, 5 - ro);
+    var by = sy + 10 + bob;
+    R(TUNIC, sx + 9, by, 14, 9); R('#5a3d22', sx + 9, by + 7, 14, 2);
+    var armL = P.dir === 3 ? 1 : 0, armR = P.dir === 1 ? 1 : 0;
+    R(TUNIC, sx + 7 + armL * 2, by + 1, 3, 7); R(TUNIC, sx + 22 - armR * 2, by + 1, 3, 7);
+    R(SKIN, sx + 7 + armL * 2, by + 8, 3, 2); R(SKIN, sx + 22 - armR * 2, by + 8, 3, 2);
+    var hy = sy + 2 + bob;
+    R(SKIN, sx + 11, hy, 10, 9);
+    if (P.dir === 2) {                                   // sur: de frente
+      R(HAIR, sx + 10, hy - 1, 12, 3); R(HAIR, sx + 10, hy, 1, 4); R(HAIR, sx + 21, hy, 1, 4);
+      R('#222', sx + 13, hy + 4, 2, 2); R('#222', sx + 17, hy + 4, 2, 2);
+    } else if (P.dir === 0) {                            // norte: de espaldas
+      R(HAIR, sx + 10, hy - 1, 12, 10);
+    } else if (P.dir === 1) {                            // este
+      R(HAIR, sx + 10, hy - 1, 12, 3); R(HAIR, sx + 10, hy, 4, 7); R('#222', sx + 18, hy + 4, 2, 2);
+    } else {                                             // oeste
+      R(HAIR, sx + 10, hy - 1, 12, 3); R(HAIR, sx + 18, hy, 4, 7); R('#222', sx + 12, hy + 4, 2, 2);
+    }
+  }
+
+  var lights = [];
+  function drawFloor(z) {
+    var fl = W.floors[z];
+    if (!fl) return;
+    var a = z > P.z ? (floorA[z] === undefined ? 1 : floorA[z]) : 1;
+    if (a <= 0.01) return;
+    var off = (z - P.z) * TS;
+    var minX = Math.max(W.minX, Math.floor((-view.ox + off) / TS));
+    var maxX = Math.min(W.minX + W.w - 1, Math.floor((view.w - view.ox + off) / TS));
+    var minY = Math.max(W.minY, Math.floor((-view.oy + off) / TS));
+    var maxY = Math.min(W.minY + W.h - 1, Math.floor((view.h - view.oy + off) / TS));
+    ctx.globalAlpha = a;
+    var prow = P.moving ? Math.max(P.fromY, P.y) : P.y;
+    var drewP = z !== P.z;
+    for (var y = minY; y <= maxY; y++) {
+      var row = (y - W.minY) * W.w - W.minX;
+      var sy = y * TS + view.oy - off;
+      for (var x = minX; x <= maxX; x++) {
+        var t = fl[row + x];
+        if (!t) continue;
+        var sx = x * TS + view.ox - off;
+        drawTile(t, x, y, z, sx, sy);
+        if (t.light && z === P.z) lights.push([sx + 16, sy + 16, t.light * TS, x]);
+      }
+      if (!drewP && y === prow) { drawPlayerAtView(); drewP = true; }
+    }
+    if (!drewP) drawPlayerAtView();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPlayerAtView() {
+    var f = P.moving ? Math.min(1, P.t / P.dur) : 1;
+    var vx = P.moving ? P.fromX + (P.x - P.fromX) * f : P.x;
+    var vy = P.moving ? P.fromY + (P.y - P.fromY) * f : P.y;
+    drawPlayer(Math.round(vx * TS + view.ox), Math.round(vy * TS + view.oy));
+  }
+
+  function drawDarkness() {
+    var amb = P.z < 0 ? CFG.ambientDark : 0;
+    if (amb <= 0.001) return;
+    lx.globalCompositeOperation = 'source-over';
+    lx.clearRect(0, 0, lc.width, lc.height);
+    lx.fillStyle = 'rgba(5,4,10,' + amb + ')';
+    lx.fillRect(0, 0, lc.width, lc.height);
+    lx.globalCompositeOperation = 'destination-out';
+    function glow(cx, cy, r) {
+      for (var i = 0; i < 6; i++) {
+        lx.fillStyle = 'rgba(0,0,0,0.3)';
+        lx.beginPath(); lx.arc(cx, cy, r * (1 - i * 0.15), 0, 6.2832); lx.fill();
+      }
+    }
+    var f = P.moving ? Math.min(1, P.t / P.dur) : 1;
+    var vx = P.moving ? P.fromX + (P.x - P.fromX) * f : P.x;
+    var vy = P.moving ? P.fromY + (P.y - P.fromY) * f : P.y;
+    glow(Math.round(vx * TS + view.ox) + 16, Math.round(vy * TS + view.oy) + 16, CFG.playerLight * TS);
+    for (var i = 0; i < lights.length; i++) {
+      var L = lights[i], fl = 1 + 0.06 * Math.sin(clock * 9 + L[3] * 1.7);
+      glow(L[0], L[1], L[2] * fl);
+    }
+    ctx.drawImage(lc, 0, 0);
+  }
+
+  function updateFloors(dt) {
+    var top = W.topVisible(P.x, P.y, P.z);
+    if (roofMode === 1) top = P.z; else if (roofMode === 2) top = W.maxZ;
+    stats.zTop = top;
+    stats.zLow = P.z > 0 ? Math.min(0, W.maxZ) : P.z;
+    for (var z = P.z + 1; z <= W.maxZ; z++) {
+      var cur = floorA[z] === undefined ? 1 : floorA[z];
+      var tgt = z <= top ? 1 : 0;
+      var step = dt * 1000 / CFG.fadeMs;
+      floorA[z] = tgt > cur ? Math.min(tgt, cur + step) : Math.max(tgt, cur - step);
+    }
+  }
+
+  function render() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(view.k, 0, 0, view.k, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    var f = P.moving ? Math.min(1, P.t / P.dur) : 1;
+    var vx = P.moving ? P.fromX + (P.x - P.fromX) * f : P.x;
+    var vy = P.moving ? P.fromY + (P.y - P.fromY) * f : P.y;
+    view.ox = Math.round(view.w / 2 - vx * TS - 16);
+    view.oy = Math.round(view.h / 2 - vy * TS - 16);
+    stats.tiles = 0; stats.calls = 0; lights.length = 0;
+    for (var z = stats.zLow; z <= W.maxZ; z++) {
+      if (z > P.z && floorA[z] !== undefined && floorA[z] <= 0.01) continue;
+      drawFloor(z);
+    }
+    if (target && !P.moving || (target && path.length)) {                 // marca del destino
+      var tx = target[0] * TS + view.ox, ty = target[1] * TS + view.oy;
+      ctx.strokeStyle = 'rgba(255,230,120,' + (0.6 + 0.4 * Math.sin(clock * 8)) + ')';
+      ctx.lineWidth = 1; ctx.strokeRect(tx + 2.5, ty + 2.5, TS - 5, TS - 5);
+    }
+    drawDarkness();
+    if (fadeBlack > 0.01) { ctx.fillStyle = 'rgba(0,0,0,' + fadeBlack + ')'; ctx.fillRect(0, 0, view.w, view.h); }
+  }
+
+  function drawMinimap() {
+    mmx.fillStyle = '#000'; mmx.fillRect(0, 0, 64, 64);
+    var img = W.minimapFloor(P.z);
+    var sx0 = P.x - 32 - W.minX, sy0 = P.y - 32 - W.minY, dx0 = 0, dy0 = 0, sw = 64, sh = 64;
+    if (sx0 < 0) { dx0 = -sx0; sw += sx0; sx0 = 0; }
+    if (sy0 < 0) { dy0 = -sy0; sh += sy0; sy0 = 0; }
+    if (sx0 + sw > W.w) sw = W.w - sx0;
+    if (sy0 + sh > W.h) sh = W.h - sy0;
+    if (sw > 0 && sh > 0) mmx.drawImage(img, sx0, sy0, sw, sh, dx0, dy0, sw, sh);
+    if (Math.floor(clock * 3) % 2 === 0) { mmx.fillStyle = '#fff'; mmx.fillRect(31, 31, 3, 3); }
+    mmx.fillStyle = '#e03030'; mmx.fillRect(32, 32, 1, 1);
+  }
+
+  var dbgAcc = 0;
+  function updateDebug() {
+    $('zlabel').textContent = 'Z ' + P.z + ' \u00B7 ' + W.floorName(P.z);
+    if ($('dbgPanel').style.display !== 'block') return;
+    var t = W.tile(P.x, P.y, P.z);
+    $('dbgTxt').textContent =
+      'FPS ' + stats.fps + '\n' +
+      'X ' + P.x + '  Y ' + P.y + '  Z ' + P.z + '\n' +
+      'Piso: ' + W.floorName(P.z) + '\n' +
+      'Pisos dibujados: Z ' + stats.zLow + ' .. ' + Math.max(P.z, stats.zTop) + '\n' +
+      'Tiles: ' + stats.tiles + '  draws: ' + stats.calls + '\n' +
+      'Zoom x' + view.k + '  vista ' + Math.round(view.w / TS * 10) / 10 + 'x' + Math.round(view.h / TS * 10) / 10 + '\n' +
+      'Suelo ids: ' + (t ? t.ids.join(',') : '-') + '\n' +
+      'Enlace: ' + (W.linkAt(P.x, P.y, P.z) || '-');
+  }
+
+  // ------------------------------------------------------------------ bucle
+  var last = 0;
+  function frame(ts) {
+    var dt = Math.min(0.1, (ts - last) / 1000 || 0.016);
+    last = ts; clock += dt;
+    if (P.moving) {
+      P.t += dt * 1000;
+      if (P.t >= P.dur) { P.t = P.dur; P.moving = false; arrive(); }
+    }
+    if (!P.moving) pickNextStep();
+    if (fadeBlack > 0) fadeBlack = Math.max(0, fadeBlack - dt * 5);
+    updateFloors(dt);
+    render();
+    drawMinimap();
+    if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
+    stats.frames++; stats.acc += dt;
+    if (stats.acc >= 0.5) { stats.fps = Math.round(stats.frames / stats.acc); stats.frames = 0; stats.acc = 0; }
+    dbgAcc += dt; if (dbgAcc > 0.2) { dbgAcc = 0; updateDebug(); }
+    G.requestAnimationFrame(frame);
+  }
+
+  // ------------------------------------------------------------------ entrada
+  function bindInput() {
+    G.addEventListener('keydown', function (e) {
+      if (e.code.indexOf('Arrow') === 0) { keysDown[e.code] = true; e.preventDefault(); return; }
+      if (e.repeat) return;
+      var c = CFG.keys;
+      if (c.floorUp.indexOf(e.code) >= 0) changeFloorDebug(1);
+      else if (c.floorDown.indexOf(e.code) >= 0) changeFloorDebug(-1);
+      else if (c.debug.indexOf(e.code) >= 0) { toggleDebug(); e.preventDefault(); }
+      else if (c.roofs.indexOf(e.code) >= 0) cycleRoofs();
+    });
+    G.addEventListener('keyup', function (e) { if (e.code.indexOf('Arrow') === 0) keysDown[e.code] = false; });
+    G.addEventListener('blur', function () { keysDown = {}; dpad.dx = dpad.dy = 0; });
+
+    // tap-to-walk sobre el lienzo
+    cv.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      var ax = e.clientX / G.innerWidth * view.w, ay = e.clientY / G.innerHeight * view.h;
+      var tx = Math.floor((ax - view.ox) / TS), ty = Math.floor((ay - view.oy) / TS);
+      if (tx === P.x && ty === P.y) return;
+      var p = W.findPath(P.x, P.y, tx, ty, P.z);
+      if (!p || !p.length) { toast('No hay camino hasta ahi'); return; }
+      path = p; target = [tx, ty];
+    });
+
+    // D-pad: 8 direcciones segun donde toques dentro del circulo
+    var dp = $('dpad'), knob = $('knob'), dpId = null;
+    function dpMove(e) {
+      var r = dp.getBoundingClientRect();
+      var vx = e.clientX - (r.left + r.width / 2), vy = e.clientY - (r.top + r.height / 2);
+      var len = Math.hypot(vx, vy), rad = r.width / 2;
+      var dx = 0, dy = 0;
+      if (len > rad * 0.22) {
+        var ax = vx / len, ay = vy / len;
+        dx = ax > 0.38 ? 1 : ax < -0.38 ? -1 : 0;
+        dy = ay > 0.38 ? 1 : ay < -0.38 ? -1 : 0;
+      }
+      dpad.dx = dx; dpad.dy = dy;
+      var k = Math.min(len, rad * 0.55) / (len || 1);
+      knob.style.transform = 'translate(' + (vx * k) + 'px,' + (vy * k) + 'px)';
+    }
+    function dpEnd(e) {
+      if (dpId !== null && e.pointerId !== dpId) return;
+      dpId = null; dpad.dx = dpad.dy = 0; knob.style.transform = 'translate(0,0)';
+    }
+    dp.addEventListener('pointerdown', function (e) { e.preventDefault(); dpId = e.pointerId; dp.setPointerCapture(e.pointerId); dpMove(e); });
+    dp.addEventListener('pointermove', function (e) { if (e.pointerId === dpId) dpMove(e); });
+    dp.addEventListener('pointerup', dpEnd); dp.addEventListener('pointercancel', dpEnd);
+
+    function press(id, fn) {
+      var el = $(id);
+      el.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); fn(); });
+    }
+    press('fUp', function () { changeFloorDebug(1); });
+    press('fDown', function () { changeFloorDebug(-1); });
+    press('dbgBtn', toggleDebug);
+    press('roofBtn', cycleRoofs);
+    press('fsBtn', toggleFullscreen);
+
+    // evitar zoom por doble toque / gestos / scroll elastico en iPhone
+    ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach(function (n) {
+      document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false });
+    });
+    document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+    document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    G.addEventListener('resize', resize);
+    G.addEventListener('orientationchange', function () { setTimeout(resize, 150); });
+  }
+
+  function toggleDebug() {
+    var p = $('dbgPanel'); p.style.display = p.style.display === 'block' ? 'none' : 'block'; updateDebug();
+  }
+  function cycleRoofs() {
+    roofMode = (roofMode + 1) % 3;
+    $('roofBtn').textContent = 'Pisos de arriba: ' + ROOF_NAMES[roofMode];
+  }
+  function toggleFullscreen() {
+    var d = document, el = d.documentElement;
+    if (d.fullscreenElement || d.webkitFullscreenElement) {
+      (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      return;
+    }
+    var req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) { toast('Este navegador no permite pantalla completa'); return; }
+    Promise.resolve(req.call(el)).then(function () {
+      if (G.screen.orientation && G.screen.orientation.lock) G.screen.orientation.lock('landscape').catch(function () {});
+    }).catch(function () {});
+  }
+
+  // ------------------------------------------------------------------ arranque
+  function loadSheet(tileset) {
+    if (!tileset.sheet) return Promise.resolve(null);
+    return new Promise(function (res) {
+      var im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = function () { toast('No se pudo cargar el spritesheet; uso placeholders'); res(null); };
+      im.src = tileset.sheet;
+    });
+  }
+
+  resize();
+  bindInput();
+  Z.World.load(MAP_URL, TILESET_URL).then(function (r) {
+    return loadSheet(r.tileset).then(function (img) {
+      W = r.world;
+      atlas = Z.buildAtlas(r.tileset, img);
+      var s = W.map.spawn || [W.minX, W.minY, 0];
+      teleport(s[0], s[1], s[2], false);
+      $('carga').style.display = 'none';
+      if (q.get('dbg') === '1') toggleDebug();
+      G.Z2D.debug = { world: W, player: P, view: view, teleport: teleport, setRoofMode: function (m) { roofMode = m; } };
+      G.requestAnimationFrame(frame);
+    });
+  }).catch(function (err) {
+    $('carga').textContent = 'Error cargando el mapa: ' + err.message;
+  });
+})(window);

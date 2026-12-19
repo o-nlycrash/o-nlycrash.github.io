@@ -1,0 +1,41 @@
+{
+  "format": "z2d-tileset",
+  "version": 1,
+  "tileSize": 32,
+  "sheet": null,
+  "sheetCols": 16,
+  "_ayuda": "Cada tile tiene un id numerico (el que usan los mapas JSON). 'gen' elige el dibujo placeholder generado por codigo. Para enchufar el spritesheet definitivo: pon en 'sheet' la ruta del PNG (rejilla de 32x32) y en cada tile 'sprite': [columna, fila]. Los tiles sin 'sprite' siguen usando su placeholder. kind: ground | roof | wall | deco | door | stairs_up | stairs_down. solid=bloquea el paso. walk=se puede pisar (solo para suelos). light=radio de luz en casillas (zonas oscuras). mm=color del minimapa.",
+  "tiles": [
+    {"id": 1,  "name": "sand",          "kind": "ground", "walk": true, "gen": "sand",    "mm": "#d9c27a"},
+    {"id": 2,  "name": "sand_b",        "kind": "ground", "walk": true, "gen": "sand_b",  "mm": "#d3ba70"},
+    {"id": 3,  "name": "sand_c",        "kind": "ground", "walk": true, "gen": "sand_c",  "mm": "#dcc882"},
+    {"id": 4,  "name": "paving",        "kind": "ground", "walk": true, "gen": "paving",  "mm": "#b3a37c"},
+    {"id": 5,  "name": "wood_floor",    "kind": "ground", "walk": true, "gen": "wood",    "mm": "#8a5e34"},
+    {"id": 6,  "name": "tomb_floor",    "kind": "ground", "walk": true, "gen": "tomb_floor", "mm": "#5a5042"},
+    {"id": 7,  "name": "pyr_top",       "kind": "ground", "walk": true, "gen": "pyr_top", "mm": "#e0c37a"},
+
+    {"id": 10, "name": "wall_sandstone","kind": "wall", "solid": true, "gen": "wall_sand", "mm": "#9c7a45"},
+    {"id": 11, "name": "wall_pyramid",  "kind": "wall", "solid": true, "gen": "wall_pyr",  "mm": "#c9a04e"},
+    {"id": 12, "name": "wall_tomb",     "kind": "wall", "solid": true, "gen": "wall_tomb", "mm": "#2e2922"},
+    {"id": 13, "name": "roof_tile",     "kind": "roof", "solid": true, "gen": "roof",      "mm": "#a4553a"},
+
+    {"id": 20, "name": "door_closed",   "kind": "door", "gen": "door_c", "toggle": "door_open", "mm": "#6a4524"},
+    {"id": 21, "name": "door_open",     "kind": "door", "gen": "door_o", "toggle": "door_closed", "mm": "#6a4524"},
+
+    {"id": 30, "name": "stairs_up",     "kind": "stairs_up",   "walk": true, "gen": "stairs_up",   "mm": "#ffffff"},
+    {"id": 31, "name": "stairs_down",   "kind": "stairs_down", "walk": true, "gen": "stairs_down", "mm": "#ffffff"},
+    {"id": 32, "name": "hole_stairs",   "kind": "stairs_down", "walk": true, "gen": "hole",        "mm": "#ffffff"},
+
+    {"id": 40, "name": "palm",          "kind": "deco", "solid": true,  "gen": "palm",     "mm": "#3f7a2c"},
+    {"id": 41, "name": "cactus",        "kind": "deco", "solid": true,  "gen": "cactus",   "mm": "#3f7a2c"},
+    {"id": 42, "name": "rock",          "kind": "deco", "solid": true,  "gen": "rock",     "mm": "#7a7468"},
+    {"id": 43, "name": "crate",         "kind": "deco", "solid": true,  "gen": "crate",    "mm": "#8a5e34"},
+    {"id": 44, "name": "barrel",        "kind": "deco", "solid": true,  "gen": "barrel",   "mm": "#7a4e2a"},
+    {"id": 45, "name": "sarcophagus",   "kind": "deco", "solid": true,  "gen": "sarcophagus", "mm": "#8d8470"},
+    {"id": 46, "name": "pillar",        "kind": "deco", "solid": true,  "gen": "pillar",   "mm": "#9a9078"},
+    {"id": 47, "name": "chest",         "kind": "deco", "solid": true,  "gen": "chest",    "mm": "#b38a2a"},
+    {"id": 48, "name": "altar",         "kind": "deco", "solid": true,  "gen": "altar",    "mm": "#c8b070"},
+    {"id": 49, "name": "brazier",       "kind": "deco", "solid": false, "gen": "brazier",  "light": 3.5, "mm": "#ff9a2a"},
+    {"id": 50, "name": "statue",        "kind": "deco", "solid": true,  "gen": "statue",   "mm": "#b8b09a"}
+  ]
+}

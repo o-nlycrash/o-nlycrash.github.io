@@ -1,0 +1,93 @@
+# Prototipo 2D por capas Z (v1)
+
+Carpeta independiente: no depende de ninguna otra del repo. Cuadricula de 32x32, pixel art nitido
+(sin suavizado, escala entera) y proyeccion clasica de fachada + techo con pisos Z.
+
+Abrir: `index.html` (necesita servidor, no sirve con `file://`). En GitHub Pages: `/z2d/`.
+
+## Archivos
+
+| Archivo | Para que sirve |
+|---|---|
+| `index.html` | Pagina, estilos y controles tactiles (D-pad, botones de piso, minimapa, panel DBG) |
+| `js/tiles.js` | Atlas de tiles: dibuja los placeholders por codigo y, si hay spritesheet, lo usa |
+| `js/world.js` | Carga del mapa JSON, pisos Z, enlaces (escaleras/huecos), puertas, A*, minimapa |
+| `js/main.js` | Bucle, entrada (teclado / D-pad / tocar para caminar), render por capas, debug |
+| `data/tileset.json` | Catalogo de tiles (id, nombre, tipo, solido, placeholder, color de minimapa) |
+| `data/arenal_sector.json` | Mapa de muestra (piramide escalonada, calles, casas, tumba en Z -1) |
+| `tools/gen_sample_map.py` | Genera el mapa de muestra (editable, mas facil que tocar el JSON) |
+| `tools/otbm2json.py` | Convierte un `.otbm` al JSON del prototipo |
+| `tools/mapping_ejemplo.json` | Plantilla de mapeo id-del-servidor -> tile (los ids son de ejemplo) |
+| `tools/test_otbm2json.py` | Autotest del convertidor con un `.otbm` sintetico |
+
+## Pisos y proyeccion
+
+* `Z 0` = superficie, `+1, +2...` = pisos de arriba, `-1...` = subsuelo.
+* Cada piso por encima del tuyo se dibuja desplazado 1 casilla arriba-izquierda por nivel
+  (asi se ven las fachadas sur/este y los techos "vuelan" al noroeste). Los pisos por debajo
+  (cuando estas en Z > 0) se desplazan abajo-derecha.
+* Los pisos de arriba se ocultan (con fundido) cuando algo los cubre sobre ti: la casilla
+  `(x+dz, y+dz, z+dz)` tiene suelo o techo. Asi desaparecen los techos al entrar a una casa o
+  a la tumba. Boton del panel DBG: `AUTO / OCULTAR / MOSTRAR` (tecla `T`).
+* En Z < 0 hay oscuridad con luz alrededor del jugador y de los braseros (`light` en el tileset).
+
+## Formato del mapa (`data/*.json`)
+
+```json
+{
+  "format": "z2d-map", "version": 1, "name": "...",
+  "bounds": {"minX":0,"minY":0,"maxX":63,"maxY":47,"minZ":-1,"maxZ":4},
+  "spawn": [32, 24, 0],
+  "meta": {"floorNames": {"-1": "Tumba", "0": "Superficie"}},
+  "tiles": [[x, y, z, [ids...], flags?], ...],
+  "links": [{"from": [x,y,z], "to": [x,y,z]}, ...]
+}
+```
+
+* `tiles`: pila de ids por casilla (el suelo se dibuja primero). `flags` es opcional.
+* `links`: escaleras y huecos. Al **pisar** la casilla `from` apareces en `to` (que debe ser
+  una casilla normal para no volver a dispararse). Los tiles de tipo `stairs_up/stairs_down` solo
+  ponen el dibujo; el destino lo define el enlace.
+* Puertas: un tile `door` es caminable; al entrar se abre (queda abierta).
+* Caminable = tiene suelo caminable y ningun item `solid`. Cubre la vista de arriba = tiene `ground` o `roof`.
+
+## Spritesheet definitivo
+
+En `data/tileset.json` pon `"sheet": "ruta/al.png"` (rejilla de 32x32) y, en cada tile que quieras
+reemplazar, `"sprite": [columna, fila]`. Los tiles sin `sprite` siguen con su placeholder.
+Los ids no cambian, asi que los mapas existentes siguen valiendo.
+
+## Convertir un `.otbm`
+
+```bash
+# 1) ver que ids hay en una zona (coordenadas del .otbm, x1,y1,x2,y2 inclusivo)
+python3 tools/otbm2json.py mapa.otbm --bbox 32300,32800,32400,32900 --list-ids
+
+# 2) completar un mapeo (copia tools/mapping_ejemplo.json y pon tus ids reales)
+
+# 3) convertir
+python3 tools/otbm2json.py mapa.otbm -o data/sector.json \
+    --bbox 32300,32800,32400,32900 --mapping mi_mapeo.json --spawn 32350,32850,7
+
+# 4) probar
+#   index.html?map=data/sector.json
+```
+
+* El origen se reubica al `--bbox` (el original queda en `meta.origin`).
+* `--ground-z 7` (por defecto): el z 7 del `.otbm` pasa a Z 0; el z 6 a +1; el z 8 a -1.
+* Lo que no esta en el mapeo se descarta y se lista al final (con cuantas veces aparece).
+  `default_ground` rellena el suelo sin mapear; `"skip"` descarta un id a proposito.
+* Escaleras y huecos: en el mapeo `{"tile": "stairs_up", "link": [dx,dy,dz]}` con `dz` +1 sube y -1 baja.
+* Para movil conviene recortar con `--bbox` (unos pocos miles de casillas por piso).
+* Autotest: `python3 tools/test_otbm2json.py`.
+
+## Controles
+
+* **Mover**: D-pad tactil (8 direcciones) o flechas del teclado.
+* **Tocar para caminar**: toca una casilla del piso actual y el A* te lleva (toca una escalera para usarla).
+* **Cambiar de piso (depuracion)**: botones ▲▼ o teclas `U` (subir) / `A` (bajar); te lleva a la casilla
+  caminable mas cercana del otro piso. Las teclas se cambian en `CFG.keys` de `js/main.js`.
+* **DBG**: boton o `F3`: FPS, X/Y/Z, piso actual, pisos dibujados, tiles/draws, zoom, ids del suelo, enlace.
+  Con `?dbg=1` arranca abierto.
+* **Pantalla completa**: boton ⛶ (intenta bloquear horizontal donde el navegador lo permite).
+* El zoom es siempre un entero (se elige el mayor que deja ver al menos 15x9 casillas).
