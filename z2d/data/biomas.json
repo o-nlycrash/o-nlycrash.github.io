@@ -45,7 +45,12 @@
   },
   "troll": {
    "fila": 7,
-   "col": 0
+   "col": 0,
+   "slots": {
+    "w0": null,
+    "w1": null
+   },
+   "nota": "en la hoja el troll es verde mirando a la derecha (celdas 3-4) y marron mirando a la izquierda (6-7); el oeste se espeja del este para no cambiar de color al girar"
   },
   "arana": {
    "fila": 7,
@@ -69,7 +74,12 @@
   },
   "oso": {
    "fila": 10,
-   "col": 0
+   "col": 0,
+   "slots": {
+    "e0": null,
+    "e1": null
+   },
+   "nota": "la celda 3 del oso es una pose erguida; el este se espeja del oeste (celdas 6-7, caminando) para que la animacion sea continua"
   },
   "golem": {
    "fila": 10,
@@ -209,12 +219,12 @@
      0
     ],
     "sand_c": [
-     2,
+     0,
      0
     ],
     "paving": [
-     3,
-     0
+     0,
+     2
     ],
     "pyr_top": [
      4,
@@ -357,11 +367,11 @@
      1
     ],
     "paving": [
-     3,
-     1
+     4,
+     3
     ],
     "pyr_top": [
-     13,
+     4,
      1
     ],
     "tomb_floor": [

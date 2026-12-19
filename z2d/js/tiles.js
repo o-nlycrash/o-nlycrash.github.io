@@ -420,7 +420,7 @@
       if (!m) return;
       var def = cfg.criaturas[m.usa] || {}, off = cfg.celdasCriatura || {}, sp = {};
       CSLOTS.forEach(function (k) {
-        sp[k] = def.slots && def.slots[k] ? def.slots[k]
+        sp[k] = def.slots && k in def.slots ? def.slots[k]           // 'slots': celda explicita; null = sin arte (se espeja del lado contrario)
               : (def.fila != null && off[k] != null ? [def.col + off[k], def.fila] : null);
       });
       cr.sprites = sp; cr.name = m.nombre || cr.name; cr.aspecto = m.usa;

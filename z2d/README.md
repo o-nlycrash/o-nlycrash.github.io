@@ -165,3 +165,7 @@ Activar un bioma (la jugabilidad no cambia, solo el dibujo, los nombres de criat
 toma cada tipo de criatura (escarabajo = debil, chacal = medio de la superficie, momia = fuerte de la tumba) y con que nombre. Los aspectos estan en
 `criaturas` (fila/col de la hoja, o `slots` explicitos; el golem solo tiene frente/espalda y el "lobo de hielo" son las celdas 11-15 de su fila).
 Para cambiar una celda, edita solo ese JSON. Con `?dbg=1` la consola imprime `[z2d] bioma: ... tiles del PNG: 31/31 | celdas de criatura del PNG: 24/24 | placeholders: 0`.
+
+Notas de ajuste: `slots` en `criaturas` admite `null` = sin arte en esa celda; en ese caso el atlas la espeja del lado contrario (este <-> oeste) y cuenta como
+`espejo` (sigue siendo del PNG). Se usa en el troll (oeste espejado del este verde) y en el oso (este espejado del oeste). Los suelos de camino de la hoja
+(`[3,0]` empedrado, `[2,0]` tierra con hierba, `[3,1]`/`[13,1]` tablones, `[1,2]` grieta, `[3,4]` nieve empedrada) no repiten sin costuras: no se usan como suelo base.
