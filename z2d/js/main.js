@@ -523,7 +523,7 @@
   // ---- regiones: data/regions/index.json  { defecto, regiones: { id: { nombre, mapa, bioma, sprites, mm, pisos, puntos, criaturas } } }
   var regionsIdx = null, regionId = 'ankrahmun', regionCfg = null, puntos = [], puntoIdx = 0;
   function loadRegions() {
-    return fetch(REGIONS_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function () { return null; });
+    return fetch(REGIONS_URL + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function () { if (REGION_REQ) setTimeout(function () { toast('No pude cargar data/regions/index.json (uso Ankrahmun)'); }, 600); return null; });
   }
   function pickRegion(idx) {
     regionsIdx = idx;
