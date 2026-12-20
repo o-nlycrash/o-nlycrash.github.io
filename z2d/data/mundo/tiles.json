@@ -402,6 +402,42 @@
    ],
    "mm": "#222222",
    "walk": true
+  },
+  {
+   "id": 135,
+   "name": "m_adoq_des",
+   "kind": "ground",
+   "sprite": null,
+   "flow": "adoq_des",
+   "mm": "#d8b878",
+   "walk": true
+  },
+  {
+   "id": 136,
+   "name": "m_muro_des",
+   "kind": "wall",
+   "sprite": null,
+   "flow": "muro_des",
+   "mm": "#b89858",
+   "walk": false
+  },
+  {
+   "id": 137,
+   "name": "m_adoq_nieve",
+   "kind": "ground",
+   "sprite": null,
+   "flow": "adoq_nieve",
+   "mm": "#c8d0d8",
+   "walk": true
+  },
+  {
+   "id": 138,
+   "name": "m_muro_nieve2",
+   "kind": "wall",
+   "sprite": null,
+   "flow": "muro_nieve",
+   "mm": "#8890a0",
+   "walk": false
   }
  ]
 }
