@@ -146,7 +146,6 @@
         if (!dx && !dy) continue;
         var nx = cur.x + dx, ny = cur.y + dy;
         if (!self.passable(nx, ny, z)) continue;
-        if (dx && dy && (!self.passable(cur.x + dx, cur.y, z) || !self.passable(cur.x, cur.y + dy, z))) continue;
         var g = cur.g + (dx && dy ? 1.41 : 1);
         var nk = key(nx, ny);
         if (best[nk] !== undefined && best[nk] <= g) continue;

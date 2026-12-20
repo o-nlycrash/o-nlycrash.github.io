@@ -96,7 +96,7 @@
     var nx = P.x + dx, ny = P.y + dy;
     setDir(dx, dy);
     if (!W.walkable(nx, ny, P.z)) return false;                // una puerta cerrada bloquea (se abre sola al estar a 1 casilla)
-    if (dx && dy && (!W.walkable(P.x + dx, P.y, P.z) || !W.walkable(P.x, P.y + dy, P.z))) return false;
+    // diagonal libre aunque los lados esten bloqueados (se puede pasar entre dos obstaculos en diagonal)
     if (HK && HK.blocked(nx, ny, P.z)) return false;          // criatura en la casilla
     P.fromX = P.x; P.fromY = P.y; P.x = nx; P.y = ny;
     P.t = 0; P.dur = CFG.stepMs * (dx && dy ? 1.4 : 1); P.moving = true;

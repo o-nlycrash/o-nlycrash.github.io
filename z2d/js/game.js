@@ -105,7 +105,6 @@
   function canStep(c, nx, ny) {
     if (!W.walkable(nx, ny, c.z) || W.linkAt(nx, ny, c.z) || occupied(nx, ny, c.z, c)) return false;
     var dx = nx - c.x, dy = ny - c.y;
-    if (dx && dy && (!W.walkable(c.x + dx, c.y, c.z) || !W.walkable(c.x, c.y + dy, c.z))) return false;
     return true;
   }
   function stepTo(c, nx, ny) {
