@@ -438,6 +438,114 @@
    "flow": "muro_nieve",
    "mm": "#8890a0",
    "walk": false
+  },
+  {
+   "id": 139,
+   "name": "m_metal_piso",
+   "kind": "ground",
+   "sprite": null,
+   "flow": "metal_piso",
+   "mm": "#404850",
+   "walk": true
+  },
+  {
+   "id": 140,
+   "name": "m_metal_muro",
+   "kind": "wall",
+   "sprite": null,
+   "flow": "metal_muro",
+   "mm": "#303c40",
+   "walk": false
+  },
+  {
+   "id": 141,
+   "name": "m_enano_piso",
+   "kind": "ground",
+   "sprite": null,
+   "flow": "enano_piso",
+   "mm": "#40504c",
+   "walk": true
+  },
+  {
+   "id": 142,
+   "name": "m_enano_muro",
+   "kind": "wall",
+   "sprite": null,
+   "flow": "enano_muro",
+   "mm": "#40342a",
+   "walk": false
+  },
+  {
+   "id": 143,
+   "name": "m_jungla",
+   "kind": "ground",
+   "sprite": null,
+   "flow": "jungla",
+   "mm": "#1a5a28",
+   "walk": true
+  },
+  {
+   "id": 144,
+   "name": "m_sabana",
+   "kind": "ground",
+   "sprite": null,
+   "flow": "sabana",
+   "mm": "#9a9040",
+   "walk": true
+  },
+  {
+   "id": 145,
+   "name": "m_cueva_lava",
+   "kind": "ground",
+   "sprite": null,
+   "flow": "cueva_lava",
+   "mm": "#503038",
+   "walk": true
+  },
+  {
+   "id": 146,
+   "name": "m_cueva_hielo",
+   "kind": "ground",
+   "sprite": null,
+   "flow": "cueva_hielo",
+   "mm": "#a8d0e0",
+   "walk": true
+  },
+  {
+   "id": 147,
+   "name": "m_muro_ladrillo",
+   "kind": "wall",
+   "sprite": null,
+   "flow": "muro_ladrillo",
+   "mm": "#a04830",
+   "walk": false
+  },
+  {
+   "id": 148,
+   "name": "m_muro_madera",
+   "kind": "wall",
+   "sprite": null,
+   "flow": "muro_madera",
+   "mm": "#7a5030",
+   "walk": false
+  },
+  {
+   "id": 149,
+   "name": "m_muro_bloque",
+   "kind": "wall",
+   "sprite": null,
+   "flow": "muro_bloque",
+   "mm": "#a0a0a0",
+   "walk": false
+  },
+  {
+   "id": 150,
+   "name": "m_roca_mont",
+   "kind": "wall",
+   "sprite": null,
+   "flow": "roca_montana",
+   "mm": "#404048",
+   "walk": false
   }
  ]
 }

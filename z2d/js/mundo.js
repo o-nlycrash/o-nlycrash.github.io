@@ -54,17 +54,21 @@
     return t;
   };
 
-  /* estilo de ciudad por cercania: 1 = desierto (arenisca), 2 = nieve; 0 = piedra normal */
-  var STY = { 'Ankrahmun': [1, 150], 'Darashia': [1, 130], 'Port Hope': [0, 0], 'Svargrond': [2, 140] };
+  /* estilo de zona por cercania a una ciudad: 1 desierto, 2 nieve, 3 jungla, 4 madera, 5 enano, 6 Yalahar; 0 = piedra normal */
+  var STY = { 'Ankrahmun': [1, 150], 'Darashia': [1, 130], 'Svargrond': [2, 140], 'Port Hope': [3, 150], 'Liberty Bay': [3, 120],
+              'Venore': [4, 90], "Ab'Dendriel": [4, 90], 'Kazordoon': [5, 70], 'Yalahar': [6, 110] };
   MundoWorld.prototype.styleAt = function (x, y) {
     var pts = this.meta.puntos || {}, best = 0, bd = 1e9;
     for (var k in STY) {
-      var p = pts[k]; if (!p || !STY[k][0]) continue;
+      var p = pts[k]; if (!p) continue;
       var d = Math.max(Math.abs(p[0] - x), Math.abs(p[1] - y));
       if (d < STY[k][1] && d < bd) { bd = d; best = STY[k][0]; }
     }
     return best;
   };
+  var FLOOR = ['m_adoquin', 'm_adoq_des', 'm_adoq_nieve', 'm_adoquin', 'm_adoquin', 'm_enano_piso', 'm_metal_piso'];
+  var INNER = ['m_madera', 'm_adoq_des', 'm_adoq_nieve', 'm_madera', 'm_madera', 'm_enano_piso', 'm_metal_piso'];
+  var WALL = [null, 'm_muro_des', 'm_muro_nieve2', 'm_muro_madera', 'm_muro_madera', 'm_enano_muro', 'm_metal_muro'];
 
   MundoWorld.prototype.tile = function (x, y, z) {
     if (x < 0 || y < 0 || x >= this.w || y >= this.h || z > this.maxZ || z < this.minZ) return null;
@@ -74,29 +78,38 @@
     if (!v) return null;
     var h = ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z + 9, 83492791)) >>> 0);
     var r = (h % 1000) / 1000, r2 = ((h >>> 10) % 1000) / 1000;
-    var wk = (v & 16) !== 0, under = z < 0, M = this.mk.bind(this), sty = under ? 0 : this.styleAt(x, y);
+    var wk = (v & 16) !== 0, under = z < 0, M = this.mk.bind(this), sty = this.styleAt(x, y);
     switch (v & 15) {
       case 1: return M(['m_agua'], false);
-      case 2: return wk ? M([r < 0.74 ? 'm_hierba' : 'm_hierba_b'], true) : M(['m_hierba', 'm_baya'], false);
-      case 3: return wk ? M(['m_hierba_b'], true) : M(['m_hierba', r < 0.45 ? 'm_roble' : r < 0.8 ? 'm_pino' : 'm_baya'], false);
+      case 2: if (!under && sty === 3) return wk ? M(['m_jungla'], true) : M(['m_jungla', 'm_baya'], false);
+        if (!under && sty === 1) return wk ? M([r < 0.8 ? 'm_sabana' : 'm_hierba_b'], true) : M(['m_sabana', 'm_baya'], false);
+        return wk ? M([r < 0.74 ? 'm_hierba' : 'm_hierba_b'], true) : M(['m_hierba', 'm_baya'], false);
+      case 3: if (!under && sty === 3) return wk ? M(['m_jungla'], true) : M(['m_jungla', r < 0.6 ? 'm_roble' : 'm_sauce'], false);
+        if (!under && sty === 1) return wk ? M(['m_sabana'], true) : M(['m_sabana', r < 0.6 ? 'm_roble' : 'm_baya'], false);
+        return wk ? M(['m_hierba_b'], true) : M(['m_hierba', r < 0.45 ? 'm_roble' : r < 0.8 ? 'm_pino' : 'm_baya'], false);
       case 4:
-        if (!under && sty === 1) return wk ? M(['m_adoq_des'], true) : M(['m_adoq_des', 'm_penasco'], false);
-        if (!under && sty === 2) return wk ? M(['m_adoq_nieve'], true) : M(['m_adoq_nieve', 'm_penasco'], false);
-        if (under) return wk ? M([r < 0.04 ? 'm_mena' : r < 0.5 ? 'm_cueva' : 'm_cueva_b'], true) : M(['m_cueva', r2 < 0.5 ? 'm_roca' : 'm_estalag'], false);
-        return wk ? M(['m_adoquin'], true) : M(['m_adoquin', 'm_penasco'], false);
-      case 5: return wk ? M(['m_cueva'], true) : M(['m_cueva', r < 0.55 ? 'm_roca' : 'm_roca_b'], false);
+        if (under) {
+          if (sty === 5 || sty === 6) return wk ? M([FLOOR[sty]], true) : M([FLOOR[sty], WALL[sty]], false);
+          if (sty === 2) return wk ? M(['m_cueva_hielo'], true) : M(['m_cueva_hielo', 'm_hielo_muro'], false);
+          return wk ? M([r < 0.04 ? 'm_mena' : r < 0.5 ? 'm_cueva' : 'm_cueva_b'], true) : M(['m_cueva', r2 < 0.5 ? 'm_roca' : 'm_estalag'], false);
+        }
+        return wk ? M([FLOOR[sty]], true) : M([FLOOR[sty], 'm_penasco'], false);
+      case 5:
+        if (under && sty === 2) return wk ? M(['m_cueva_hielo'], true) : M(['m_cueva_hielo', 'm_hielo_muro'], false);
+        if (!under && !wk && sty !== 2) return M(['m_roca_mont'], false);
+        return wk ? M(['m_cueva'], true) : M(['m_cueva', r < 0.55 ? 'm_roca' : 'm_roca_b'], false);
       case 6: return wk ? M([r < 0.72 ? 'm_arena' : r < 0.94 ? 'm_arena_b' : 'm_arena_c'], true) : M(['m_arena', 'm_penasco'], false);
       case 7: return wk ? M([under && r < 0.03 ? 'm_oro' : 'm_tierra'], true) : M(['m_tierra', 'm_penasco'], false);
-      case 8: if (!under && sty) return wk ? M([sty === 1 ? 'm_adoq_des' : 'm_adoq_nieve'], true) : M([sty === 1 ? 'm_adoq_des' : 'm_adoq_nieve', sty === 1 ? 'm_muro_des' : 'm_muro_nieve2'], false);
-        return wk ? M(['m_madera'], true) : M(['m_madera', r < 0.75 ? 'm_muro' : 'm_muro_b'], false);
+      case 8: if (sty) return wk ? M([INNER[sty]], true) : M([INNER[sty], WALL[sty]], false);
+        return wk ? M(['m_madera'], true) : M(['m_madera', r < 0.7 ? 'm_muro' : r < 0.85 ? 'm_muro_bloque' : 'm_muro_b'], false);
       case 9: return wk ? M(['m_nieve'], true) : M(['m_nieve', 'm_nieve_roca'], false);
       case 10: return wk ? M(['m_hielo'], true) : M(['m_hielo', 'm_hielo_muro'], false);
       case 11: return wk ? M(['m_hierba_b'], true) : M(['m_hierba_b', 'm_baya'], false);
-      case 12: if (!under && sty) return wk ? M([sty === 1 ? 'm_adoq_des' : 'm_adoq_nieve'], true) : M([sty === 1 ? 'm_adoq_des' : 'm_adoq_nieve', sty === 1 ? 'm_muro_des' : 'm_muro_nieve2'], false);
-        return wk ? M(['m_madera'], true) : M(['m_madera', 'm_ladrillo'], false);
+      case 12: if (sty && sty !== 4) return wk ? M([INNER[sty]], true) : M([INNER[sty], WALL[sty]], false);
+        return wk ? M([INNER[sty]], true) : M([INNER[sty], 'm_muro_ladrillo'], false);
       case 13:
-        var base = under ? 'm_cueva' : 'm_tierra';
-        if (v & 0x80) return under ? M(['m_cueva'], true) : (sty === 1 ? M(['m_adoq_des'], true) : sty === 2 ? M(['m_adoq_nieve'], true) : M(['m_adoquin'], true));
+        var base = under ? (sty === 2 ? 'm_cueva_hielo' : sty === 5 ? 'm_enano_piso' : sty === 6 ? 'm_metal_piso' : 'm_cueva') : FLOOR[sty];
+        if (v & 0x80) return under ? M(['m_cueva'], true) : M([FLOOR[sty]], true);
         if (v & 0x20) return M([base, 'm_escalera_baja'], true);
         if (v & 0x40) return M([base, 'm_escalera_sube'], true);
         return M([base], wk);

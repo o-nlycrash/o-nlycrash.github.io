@@ -584,13 +584,13 @@
     var base = new URL(REGIONS_URL, location.href);
     var metaUrl = new URL(regionCfg.mundo || '../mundo/mundo.json', base).href;
     window.Z2D.FlowTiles = window.Z2D.FlowTiles || {};
-    var flowNames = ['agua','hierba','hierba_flores','tierra','adoquin','pantano','cueva','mena','oro','arena','nieve','hielo','lava','madera','baldosa','adoq_des','muro_des','adoq_nieve','muro_nieve'];
+    var flowNames = ['agua','hierba','hierba_flores','tierra','adoquin','pantano','cueva','mena','oro','arena','nieve','hielo','lava','madera','baldosa','adoq_des','muro_des','adoq_nieve','muro_nieve','metal_piso','metal_muro','enano_piso','enano_muro','jungla','sabana','cueva_lava','cueva_hielo','muro_ladrillo','muro_madera','muro_bloque','roca_montana'];
     var flowLoad = Promise.all(flowNames.map(function (n) { return new Promise(function (res) {
       var im = new Image(); im.onload = function () { window.Z2D.FlowTiles[n] = im; res(); }; im.onerror = function () { res(); };
-      im.src = new URL('../tiles_flow/' + n + '.png?v=20261220h', base).href; }); }));
+      im.src = new URL('../tiles_flow/' + n + '.png?v=20261220m', base).href; }); }));
     return Promise.all([flowLoad,
       fetch(TILESET_URL).then(function (r) { if (!r.ok) throw new Error(TILESET_URL + ' ' + r.status); return r.json(); }),
-      fetch(new URL('tiles.json?v=20261220h', metaUrl).href).then(function (r) { return r.json(); }),
+      fetch(new URL('tiles.json?v=20261220m', metaUrl).href).then(function (r) { return r.json(); }),
       Z.MundoWorld.loadData(metaUrl, function (n, t) { $('carga').textContent = 'Cargando el mundo ' + n + '/' + t + '...'; })
     ]).then(function (a) { return { tileset: a[1], world: null, mundo: { extra: a[2].tiles, data: a[3] } }; });
   }
