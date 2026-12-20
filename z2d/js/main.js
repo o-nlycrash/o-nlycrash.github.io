@@ -335,7 +335,7 @@
     if ($('dbgPanel').style.display !== 'block') return;
     var t = W.tile(P.x, P.y, P.z);
     $('dbgTxt').textContent =
-      'FPS ' + stats.fps + '  build 20261219d  Region: ' + regionId + ' ' + W.w + 'x' + W.h + '  Z ' + W.minZ + '..' + W.maxZ + '\n' +
+      'FPS ' + stats.fps + '  build 20261219e  Region: ' + regionId + ' ' + W.w + 'x' + W.h + '  Z ' + W.minZ + '..' + W.maxZ + '\n' +
       'X ' + P.x + '  Y ' + P.y + '  Z ' + P.z + '  Piso: ' + W.floorName(P.z) + '\n' +
       'Dibujados: Z ' + stats.zLow + '..' + Math.max(P.z, stats.zTop) + '  Tiles ' + stats.tiles + '  draws ' + stats.calls + '\n' +
       'Zoom x' + view.k + '  vista ' + Math.round(view.w / TS * 10) / 10 + 'x' + Math.round(view.h / TS * 10) / 10 + '  placeholders: ' + (core.placeholders == null ? '?' : core.placeholders) + '\n' +
@@ -424,6 +424,7 @@
     press('dbgBtn', toggleDebug);
     press('roofBtn', cycleRoofs);
     press('fsBtn', toggleFullscreen);
+    press('mapBtn', openFullMap);
     press('atlasBtn', function () { Z.exportAtlas(atlas); });
     press('slotsBtn', function () { Z.exportSlots(atlas, tilesetRef); });
     press('biomeBtn', nextBiome);
@@ -571,6 +572,48 @@
     r.world = new Z.World(map, r.tileset);
     regionCfg.puntos = r.demo.sem.puntos; regionCfg.criaturas = r.demo.sem.criaturas; setPuntos();
   }
+  /* ---- Mapa completo (temporal): vista de todo el piso actual; tocar = teletransportarse ---- */
+  var fm = { z: 0, open: false, k: 1, ox: 0, oy: 0 };
+  function fmDraw() {
+    var cv = $('fmCv'), src = W.fullMapCanvas(fm.z);
+    var vw = innerWidth, vh = innerHeight - 34;
+    fm.k = Math.min(vw / W.w, vh / W.h);
+    cv.width = src.width; cv.height = src.height;
+    cv.getContext('2d').drawImage(src, 0, 0);
+    cv.style.width = Math.round(W.w * fm.k) + 'px'; cv.style.height = Math.round(W.h * fm.k) + 'px';
+    fm.ox = Math.round((vw - W.w * fm.k) / 2); fm.oy = 34 + Math.round((vh - W.h * fm.k) / 2);
+    cv.style.left = fm.ox + 'px'; cv.style.top = fm.oy + 'px';
+    $('fmLbl').textContent = (W.floorName ? W.floorName(fm.z) : 'Z ' + fm.z) + '  (Z ' + fm.z + ')';
+    var pins = '';
+    puntos.forEach(function (p) {
+      if (p.z !== fm.z) return;
+      pins += '<div class="fmPin" style="left:' + (fm.ox + (p.x - W.minX) * fm.k) + 'px;top:' + (fm.oy + (p.y - W.minY) * fm.k) + 'px">' + p.n + '</div>';
+    });
+    $('fmPins').innerHTML = pins;
+    var me = $('fmMe');
+    me.style.display = P.z === fm.z ? 'block' : 'none';
+    me.style.left = (fm.ox + (P.x - W.minX + 0.5) * fm.k) + 'px'; me.style.top = (fm.oy + (P.y - W.minY + 0.5) * fm.k) + 'px';
+  }
+  function openFullMap() {
+    if (!W || !W.fullMapCanvas) { toast('Este mapa no tiene vista completa'); return; }
+    fm.open = true; fm.z = P.z; $('fullMap').style.display = 'block'; fmDraw();
+  }
+  function closeFullMap() { fm.open = false; $('fullMap').style.display = 'none'; }
+  function fmFloor(d) { var z = fm.z + d; if (z < W.minZ || z > W.maxZ) return; fm.z = z; fmDraw(); }
+  function bindFullMap() {
+    $('fmClose').addEventListener('pointerdown', function (e) { e.preventDefault(); closeFullMap(); });
+    $('fmPrev').addEventListener('pointerdown', function (e) { e.preventDefault(); fmFloor(-1); });
+    $('fmNext').addEventListener('pointerdown', function (e) { e.preventDefault(); fmFloor(1); });
+    $('fmCv').addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      var r = $('fmCv').getBoundingClientRect();
+      var x = Math.floor((e.clientX - r.left) / fm.k) + W.minX, y = Math.floor((e.clientY - r.top) / fm.k) + W.minY;
+      var nw = W.nearestWalkable(x, y, fm.z, 12);
+      if (!nw) { toast('Ahi no se puede estar (agua/pared); toca otro punto'); return; }
+      closeFullMap(); teleport(nw[0], nw[1], fm.z, true);
+    });
+    addEventListener('keydown', function (e) { if (e.code === 'KeyM' && W) { fm.open ? closeFullMap() : openFullMap(); } else if (e.code === 'Escape' && fm.open) closeFullMap(); });
+  }
   function nextRegion() {
     var ids = regionsIdx && regionsIdx.regiones ? Object.keys(regionsIdx.regiones) : [regionId];
     var nx = ids[(ids.indexOf(regionId) + 1) % ids.length];
@@ -592,6 +635,7 @@
 
   resize();
   bindInput();
+  bindFullMap();
   loadRegions().then(function (idx) {
     pickRegion(idx);
     if (!BIOME_REQ && regionCfg && regionCfg.bioma) BIOME_REQ = regionCfg.bioma;     // bioma por defecto de la region

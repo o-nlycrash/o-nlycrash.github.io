@@ -7,13 +7,6 @@
    "tipo": "mundo",
    "mundo": "../mundo/mundo.json",
    "bioma": "bosque"
-  },
-  "demo": {
-   "nombre": "Demo packs (costa, volcan, cueva)",
-   "tipo": "demo",
-   "demo": "../demo/demo.json",
-   "packs": "../packs/tiles_packs.json",
-   "bioma": "bosque"
   }
  },
  "regiones_archivadas": {
@@ -513,6 +506,13 @@
      -2
     ]
    ]
+  },
+  "demo": {
+   "nombre": "Demo packs (costa, volcan, cueva)",
+   "tipo": "demo",
+   "demo": "../demo/demo.json",
+   "packs": "../packs/tiles_packs.json",
+   "bioma": "bosque"
   }
  }
 }

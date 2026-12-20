@@ -36,6 +36,14 @@
     border: 1px solid #c9a64a; border-radius: 6px; padding: 5px 7px; font-size: 10px; line-height: 1.25; display: none; max-width: 52vw; }
   #dbgPanel pre { margin: 0 0 6px; white-space: pre-wrap; }
   #dbgPanel button { font: inherit; font-size: 11px; background: #3a2a10; color: #f3e6bd; border: 1px solid #c9a64a; border-radius: 4px; padding: 3px 6px; margin-right: 4px; }
+  #mapBtn { left: calc(8px + env(safe-area-inset-left)); top: calc(54px + env(safe-area-inset-top)); width: 48px; font-size: 11px; }
+  #fullMap { position: fixed; inset: 0; z-index: 12; background: #05070a; display: none; }
+  #fullMap canvas { position: absolute; image-rendering: pixelated; }
+  #fmBar { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 8px; align-items: center; justify-content: center; padding: 6px; background: rgba(10,8,4,.85); border-bottom: 1px solid #c9a64a; font-size: 12px; z-index: 2; }
+  #fmBar button { font: inherit; background: #3a2a10; color: #f3e6bd; border: 1px solid #c9a64a; border-radius: 4px; padding: 4px 9px; }
+  .fmPin { position: absolute; transform: translate(-50%,-50%); font-size: 10px; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; white-space: nowrap; pointer-events: none; }
+  .fmPin:before { content: ''; display: inline-block; width: 6px; height: 6px; background: #ffd24a; border: 1px solid #000; border-radius: 50%; margin-right: 3px; }
+  #fmMe { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #ff3b30; border: 2px solid #fff; z-index: 1; pointer-events: none; }
   #fsBtn { right: calc(130px + env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); }
 
 
@@ -72,6 +80,7 @@
 
 <div id="dbgBtn" class="ui btn sm">DBG</div>
 <div id="dbgPanel" class="ui"><pre id="dbgTxt"></pre><button id="roofBtn">Pisos de arriba: AUTO</button><button id="atlasBtn">Exportar atlas</button><button id="slotsBtn">Slots (JSON)</button><br><button id="biomeBtn">Bioma</button><button id="regionBtn">Region</button><button id="placeBtn">Lugar</button></div>
+<div id="mapBtn" class="ui btn sm" title="Mapa completo (M)">MAPA</div>
 <div id="fsBtn" class="ui btn sm">&#x26F6;</div>
 
 <div id="mmwrap" class="ui"><canvas id="mmc" width="64" height="64"></canvas><div id="zlabel">Z 0</div></div>
@@ -92,16 +101,17 @@
   <div id="atkBtn" class="ui btn" title="Atacar (Espacio / F)">&#9876;<div id="atkCd"></div></div>
 </div>
 
+<div id="fullMap"><div id="fmBar"><button id="fmPrev">&#9664;</button><span id="fmLbl">Z 0</span><button id="fmNext">&#9654;</button><span>toca un punto del mapa para ir</span><button id="fmClose">Cerrar</button></div><canvas id="fmCv"></canvas><div id="fmPins"></div><div id="fmMe"></div></div>
 <div id="toast" class="ui"></div>
 <div id="rotar">Gira el telefono a horizontal<br>(modo landscape) para jugar</div>
 <div id="carga">Cargando mapa...</div>
 
-<script src="js/tiles.js?v=20261219d"></script>
-<script src="js/world.js?v=20261219d"></script>
-<script src="js/mundo.js?v=20261219d"></script>
-<script src="js/autotile.js?v=20261219d"></script>
-<script src="js/demo.js?v=20261219d"></script>
-<script src="js/game.js?v=20261219d"></script>
-<script src="js/main.js?v=20261219d"></script>
+<script src="js/tiles.js?v=20261219e"></script>
+<script src="js/world.js?v=20261219e"></script>
+<script src="js/mundo.js?v=20261219e"></script>
+<script src="js/autotile.js?v=20261219e"></script>
+<script src="js/demo.js?v=20261219e"></script>
+<script src="js/game.js?v=20261219e"></script>
+<script src="js/main.js?v=20261219e"></script>
 </body>
 </html>

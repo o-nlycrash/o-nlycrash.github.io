@@ -106,6 +106,21 @@
     mctx.putImageData(img, 0, 0);
   };
 
+  /* Mapa completo del piso pz como canvas w x h (1 px por casilla, paleta original del minimapa). Cacheado. */
+  MundoWorld.prototype.fullMapCanvas = function (pz) {
+    this._fm = this._fm || {};
+    if (this._fm[pz]) return this._fm[pz];
+    var pk = this.packs[this.z0 - pz], cv = document.createElement('canvas');
+    cv.width = this.w; cv.height = this.h;
+    var c = cv.getContext('2d'), img = c.createImageData(this.w, this.h), d = img.data;
+    if (pk) for (var i = 0; i < pk.length; i++) {
+      var k = pk[i] & 15; if (!k) continue;
+      var p = PALRGB[k], o = i * 4; d[o] = p[0]; d[o + 1] = p[1]; d[o + 2] = p[2]; d[o + 3] = 255;
+    }
+    c.putImageData(img, 0, 0);
+    return (this._fm[pz] = cv);
+  };
+
   /* Carga meta + los 16 pisos (un PNG de grises por piso -> Uint8Array). progress(n, total) opcional. */
   MundoWorld.loadData = function (metaUrl, progress) {
     return fetch(metaUrl).then(function (r) { if (!r.ok) throw new Error(metaUrl + ' ' + r.status); return r.json(); }).then(function (meta) {
