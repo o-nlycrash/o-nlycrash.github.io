@@ -174,7 +174,37 @@
   }
 
   // bordes: linea de 1 px en el lado de un suelo con 'edge' que linda con otro suelo distinto
+  // bordes suaves por clase de suelo: [prioridad, color]. El de mayor prioridad invade al vecino de menor.
+  var SOFT = { 2: [3, '58,138,42'], 3: [3, '58,138,42'], 11: [3, '110,190,80'], 7: [2, '138,106,58'], 6: [4, '224,195,138'], 9: [6, '232,240,244'], 10: [5, '191,227,240'] };
+  function drawSoft(z, x, y, sx, sy) {
+    if (z < 0 || !W.edgeClasses) return;
+    var e = W.edgeClasses(x, y, z); if (!e) return;
+    var o = e.own, n = e.n, k, c, pr, nb, g, a;
+    if (o === 1) {                                              // agua: espuma donde toca tierra
+      for (k = 0; k < 4; k++) {
+        c = n[k]; if (c === 1 || !SOFT[c]) continue;
+        ctx.fillStyle = 'rgba(225,242,255,0.85)';
+        if (k === 0) ctx.fillRect(sx, sy, TS, 2); else if (k === 1) ctx.fillRect(sx, sy + TS - 2, TS, 2);
+        else if (k === 2) ctx.fillRect(sx, sy, 2, TS); else ctx.fillRect(sx + TS - 2, sy, 2, TS);
+        ctx.fillStyle = 'rgba(225,242,255,0.35)';
+        if (k === 0) ctx.fillRect(sx, sy + 2, TS, 2); else if (k === 1) ctx.fillRect(sx, sy + TS - 4, TS, 2);
+        else if (k === 2) ctx.fillRect(sx + 2, sy, 2, TS); else ctx.fillRect(sx + TS - 4, sy, 2, TS);
+      }
+      return;
+    }
+    pr = SOFT[o]; if (!pr) return;
+    for (k = 0; k < 4; k++) {
+      c = n[k]; nb = SOFT[c];
+      if (!nb || c === o || nb[0] <= pr[0] || nb[1] === pr[1]) continue;
+      for (a = 0; a < 5; a++) {
+        ctx.fillStyle = 'rgba(' + nb[1] + ',' + (0.5 - a * 0.1).toFixed(2) + ')';
+        if (k === 0) ctx.fillRect(sx, sy + a, TS, 1); else if (k === 1) ctx.fillRect(sx, sy + TS - 1 - a, TS, 1);
+        else if (k === 2) ctx.fillRect(sx + a, sy, 1, TS); else ctx.fillRect(sx + TS - 1 - a, sy, 1, TS);
+      }
+    }
+  }
   function drawEdges(t, z, x, y, sx, sy) {
+    if (t.g && W.edgeClasses) drawSoft(z, x, y, sx, sy);
     var g = t.g;
     if (!g || !g.edge) return;
     var nb = [W.tile(x, y - 1, z), W.tile(x, y + 1, z), W.tile(x - 1, y, z), W.tile(x + 1, y, z)];
@@ -584,13 +614,13 @@
     var base = new URL(REGIONS_URL, location.href);
     var metaUrl = new URL(regionCfg.mundo || '../mundo/mundo.json', base).href;
     window.Z2D.FlowTiles = window.Z2D.FlowTiles || {};
-    var flowNames = ['agua','hierba','hierba_flores','tierra','adoquin','pantano','cueva','mena','oro','arena','nieve','hielo','lava','madera','baldosa','adoq_des','muro_des','adoq_nieve','muro_nieve','metal_piso','metal_muro','enano_piso','enano_muro','jungla','sabana','cueva_lava','cueva_hielo','muro_ladrillo','muro_madera','muro_bloque','roca_montana'];
+    var flowNames = ['agua','hierba','hierba_flores','tierra','adoquin','pantano','cueva','mena','oro','arena','nieve','hielo','lava','madera','baldosa','adoq_des','muro_des','adoq_nieve','muro_nieve','metal_piso','metal_muro','enano_piso','enano_muro','jungla','sabana','cueva_lava','cueva_hielo','muro_ladrillo','muro_madera','muro_bloque','roca_montana','arbol_roble','arbol_pino','arbol_palmera','arbol_nieve','roca_suelta','cactus','arbusto_bayas','cristal_azul','techo_teja','techo_madera','techo_arena','techo_nieve'];
     var flowLoad = Promise.all(flowNames.map(function (n) { return new Promise(function (res) {
       var im = new Image(); im.onload = function () { window.Z2D.FlowTiles[n] = im; res(); }; im.onerror = function () { res(); };
-      im.src = new URL('../tiles_flow/' + n + '.png?v=20261220m', base).href; }); }));
+      im.src = new URL('../tiles_flow/' + n + '.png?v=20261221c', base).href; }); }));
     return Promise.all([flowLoad,
       fetch(TILESET_URL).then(function (r) { if (!r.ok) throw new Error(TILESET_URL + ' ' + r.status); return r.json(); }),
-      fetch(new URL('tiles.json?v=20261220m', metaUrl).href).then(function (r) { return r.json(); }),
+      fetch(new URL('tiles.json?v=20261221c', metaUrl).href).then(function (r) { return r.json(); }),
       Z.MundoWorld.loadData(metaUrl, function (n, t) { $('carga').textContent = 'Cargando el mundo ' + n + '/' + t + '...'; })
     ]).then(function (a) { return { tileset: a[1], world: null, mundo: { extra: a[2].tiles, data: a[3] } }; });
   }

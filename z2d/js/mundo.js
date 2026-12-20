@@ -84,8 +84,9 @@
       case 2: if (!under && sty === 3) return wk ? M(['m_jungla'], true) : M(['m_jungla', 'm_baya'], false);
         if (!under && sty === 1) return wk ? M([r < 0.8 ? 'm_sabana' : 'm_hierba_b'], true) : M(['m_sabana', 'm_baya'], false);
         return wk ? M([r < 0.74 ? 'm_hierba' : 'm_hierba_b'], true) : M(['m_hierba', 'm_baya'], false);
-      case 3: if (!under && sty === 3) return wk ? M(['m_jungla'], true) : M(['m_jungla', r < 0.6 ? 'm_roble' : 'm_sauce'], false);
-        if (!under && sty === 1) return wk ? M(['m_sabana'], true) : M(['m_sabana', r < 0.6 ? 'm_roble' : 'm_baya'], false);
+      case 3: if (!under && sty === 3) return wk ? M(['m_jungla'], true) : M(['m_jungla', r < 0.5 ? 'm_roble' : 'm_palmera'], false);
+        if (!under && sty === 1) return wk ? M(['m_sabana'], true) : M(['m_sabana', r < 0.55 ? 'm_palmera' : 'm_cactus'], false);
+        if (!under && sty === 2) return wk ? M(['m_nieve'], true) : M(['m_nieve', 'm_pino_nieve'], false);
         return wk ? M(['m_hierba_b'], true) : M(['m_hierba', r < 0.45 ? 'm_roble' : r < 0.8 ? 'm_pino' : 'm_baya'], false);
       case 4:
         if (under) {
@@ -116,6 +117,18 @@
       case 14: return M(['m_lava'], false);
     }
     return null;
+  };
+
+
+  /* clases vecinas (N,S,O,E) y propia de una casilla, para los bordes suaves entre suelos (agua/tierra, arena/pasto, nieve...) */
+  var EM = { own: 0, n: [0, 0, 0, 0] };
+  MundoWorld.prototype.edgeClasses = function (x, y, z) {
+    var pk = this.packs[this.z0 - z]; if (!pk) return null;
+    var w = this.w, i = y * w + x, n = EM.n;
+    EM.own = pk[i] & 15;
+    n[0] = y > 0 ? pk[i - w] & 15 : 0; n[1] = y < this.h - 1 ? pk[i + w] & 15 : 0;
+    n[2] = x > 0 ? pk[i - 1] & 15 : 0; n[3] = x < w - 1 ? pk[i + 1] & 15 : 0;
+    return EM;
   };
 
   MundoWorld.prototype.doorList = function () { return []; };

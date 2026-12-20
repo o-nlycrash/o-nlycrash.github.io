@@ -302,7 +302,8 @@
     0
    ],
    "mm": "#1f6a22",
-   "solid": true
+   "solid": true,
+   "flow": "arbol_roble"
   },
   {
    "id": 126,
@@ -313,7 +314,8 @@
     0
    ],
    "mm": "#14501c",
-   "solid": true
+   "solid": true,
+   "flow": "arbol_pino"
   },
   {
    "id": 127,
@@ -324,7 +326,8 @@
     0
    ],
    "mm": "#2a7a2a",
-   "solid": true
+   "solid": true,
+   "flow": "arbusto_bayas"
   },
   {
    "id": 128,
@@ -335,7 +338,8 @@
     1
    ],
    "mm": "#2a5a30",
-   "solid": true
+   "solid": true,
+   "flow": "arbol_palmera"
   },
   {
    "id": 129,
@@ -346,7 +350,8 @@
     2
    ],
    "mm": "#707070",
-   "solid": true
+   "solid": true,
+   "flow": "cristal_azul"
   },
   {
    "id": 130,
@@ -357,7 +362,8 @@
     2
    ],
    "mm": "#707070",
-   "solid": true
+   "solid": true,
+   "flow": "roca_suelta"
   },
   {
    "id": 131,
@@ -368,7 +374,8 @@
     4
    ],
    "mm": "#d0e8e0",
-   "solid": true
+   "solid": true,
+   "flow": "arbol_nieve"
   },
   {
    "id": 132,
@@ -545,6 +552,60 @@
    "sprite": null,
    "flow": "roca_montana",
    "mm": "#404048",
+   "walk": false
+  },
+  {
+   "id": 151,
+   "name": "m_cactus",
+   "kind": "deco",
+   "sprite": null,
+   "flow": "cactus",
+   "mm": "#2a7a2a",
+   "solid": true
+  },
+  {
+   "id": 152,
+   "name": "m_palmera",
+   "kind": "deco",
+   "sprite": null,
+   "flow": "arbol_palmera",
+   "mm": "#4a7a2a",
+   "solid": true
+  },
+  {
+   "id": 153,
+   "name": "m_techo_teja",
+   "kind": "roof",
+   "sprite": null,
+   "flow": "techo_teja",
+   "mm": "#b4502a",
+   "walk": false
+  },
+  {
+   "id": 154,
+   "name": "m_techo_madera",
+   "kind": "roof",
+   "sprite": null,
+   "flow": "techo_madera",
+   "mm": "#7a5a3a",
+   "walk": false
+  },
+  {
+   "id": 155,
+   "name": "m_techo_arena",
+   "kind": "roof",
+   "sprite": null,
+   "flow": "techo_arena",
+   "mm": "#c8a870",
+   "walk": false
+  },
+  {
+   "id": 156,
+   "name": "m_techo_nieve",
+   "kind": "roof",
+   "sprite": null,
+   "flow": "techo_nieve",
+   "mm": "#aab8c4",
    "walk": false
   }
  ]
