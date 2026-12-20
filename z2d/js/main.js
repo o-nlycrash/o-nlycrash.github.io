@@ -145,7 +145,7 @@
     for (var i = 0; i < defs.length; i++) {
       var d = defs[i];
       if ((GROUND_K[d.kind] ? 0 : 1) !== pass) continue;
-      if (d.toggle && d.name === 'door_closed' && W.isDoorOpen(x, y, z)) d = W.byName[d.toggle];
+      if (d.toggle && (d.name === 'door_closed' || d.kind === 'door') && W.isDoorOpen(x, y, z)) d = W.byName[d.toggle];
       var s = atlas.slot[d.id];
       if (!s) continue;
       ctx.drawImage(atlas.canvas, s.sx, s.sy, TS, TS, sx, sy, TS, TS);
@@ -335,7 +335,7 @@
     if ($('dbgPanel').style.display !== 'block') return;
     var t = W.tile(P.x, P.y, P.z);
     $('dbgTxt').textContent =
-      'FPS ' + stats.fps + '  build 20261219c  Region: ' + regionId + ' ' + W.w + 'x' + W.h + '  Z ' + W.minZ + '..' + W.maxZ + '\n' +
+      'FPS ' + stats.fps + '  build 20261219d  Region: ' + regionId + ' ' + W.w + 'x' + W.h + '  Z ' + W.minZ + '..' + W.maxZ + '\n' +
       'X ' + P.x + '  Y ' + P.y + '  Z ' + P.z + '  Piso: ' + W.floorName(P.z) + '\n' +
       'Dibujados: Z ' + stats.zLow + '..' + Math.max(P.z, stats.zTop) + '  Tiles ' + stats.tiles + '  draws ' + stats.calls + '\n' +
       'Zoom x' + view.k + '  vista ' + Math.round(view.w / TS * 10) / 10 + 'x' + Math.round(view.h / TS * 10) / 10 + '  placeholders: ' + (core.placeholders == null ? '?' : core.placeholders) + '\n' +
@@ -556,6 +556,21 @@
     regionCfg.puntos = m.puntos; regionCfg.criaturas = m.criaturas; setPuntos();
     return Promise.resolve();
   }
+  function loadDemo() {
+    var base = new URL(REGIONS_URL, location.href);
+    var demoUrl = new URL(regionCfg.demo || '../demo/demo.json', base).href;
+    var packsUrl = new URL(regionCfg.packs || '../packs/tiles_packs.json', base).href;
+    return Promise.all([
+      fetch(TILESET_URL).then(function (r) { if (!r.ok) throw new Error(TILESET_URL + ' ' + r.status); return r.json(); }),
+      fetch(demoUrl + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }),
+      fetch(packsUrl + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
+    ]).then(function (a) { return { tileset: a[0], world: null, demo: { sem: a[1], packs: a[2], sheet: new URL('../atlas_packs.png', demoUrl).href } }; });
+  }
+  function buildDemo(r) {
+    var map = Z.Demo.build(r.demo.sem, r.demo.packs, r.tileset, r.demo.sheet);
+    r.world = new Z.World(map, r.tileset);
+    regionCfg.puntos = r.demo.sem.puntos; regionCfg.criaturas = r.demo.sem.criaturas; setPuntos();
+  }
   function nextRegion() {
     var ids = regionsIdx && regionsIdx.regiones ? Object.keys(regionsIdx.regiones) : [regionId];
     var nx = ids[(ids.indexOf(regionId) + 1) % ids.length];
@@ -580,6 +595,7 @@
   loadRegions().then(function (idx) {
     pickRegion(idx);
     if (!BIOME_REQ && regionCfg && regionCfg.bioma) BIOME_REQ = regionCfg.bioma;     // bioma por defecto de la region
+    if (regionCfg && regionCfg.tipo === 'demo' && !q.get('map')) return loadDemo();
     if (regionCfg && regionCfg.tipo === 'mundo' && !q.get('map')) return loadMundo();       // mundo grande por pisos (data/mundo)
     return Z.World.load(MAP_URL, TILESET_URL);
   }).then(function (r) {
@@ -601,6 +617,7 @@
         else if (!cfg.biomas[String(BIOME_REQ).toLowerCase()] && (cfg.base || []).indexOf(String(BIOME_REQ).toLowerCase()) < 0 && !(cfg.alias || {})[String(BIOME_REQ).toLowerCase()])
           toast('Bioma desconocido: ' + BIOME_REQ + ' (uso tibia)');
       }
+      if (r.demo) { buildDemo(r); return loadSheet(r.tileset); }
       if (r.mundo) return buildMundo(r, cfg).then(function () { return loadSheet(r.tileset); });
       return loadSheet(r.tileset);
     }).then(function (img) {

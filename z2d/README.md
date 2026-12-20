@@ -190,3 +190,14 @@ Un solo enlace: `index.html` abre el mundo entero, 2560x2048 casillas x 16 pisos
   Estilo visual propio: celdas de `atlas_biomas_tibia.png` (`data/mundo/tiles.json`), sin tocar ningun atlas.
 - Botones DBG: **Lugar** salta entre 14 ciudades; **Region** cambia a Ankrahmun/Thais/Venore/Kazordoon (mapas aparte). `?lugar=venore`, `?region=ankrahmun`.
 - Los mapas son una replica de la geometria real; no hay arte nuevo (hierba, agua, rocas y muros salen de la hoja de biomas).
+
+## Packs de arte (A/B/C/D) y region `demo`
+
+Pipeline (no toca `atlas_tibia.png` ni `atlas_biomas_tibia.png`):
+
+1. `python3 tools/slice_packs.py` -> `data/packs/manifest.json` + `data/packs/sprites/<pack>/<id>.png`. Campos: `id, pack, x,y,w,h, pivot, zLayer, walkable, blockProjectile, groundType, elevationDelta, animFrames` (+ categoria, light, bioma, vista, `TODO_ASSET`). Pack A/D con rectangulos manuales (piezas pegadas), B por rejilla 16x9, C por rejilla 6x11 (fondo blanco eliminado).
+2. `python3 tools/build_pack_atlas.py` -> `data/atlas_packs.png` (copia de la hoja de biomas + celdas nuevas de 32x32) y `data/packs/tiles_packs.json` (tiles, autotile y criaturas). Pack C se rectifica de isometrico a cenital; faltan mascaras en algunos pares y se sintetizan por cuadrantes (lista `sintetizadas`).
+3. `js/autotile.js`: bordes por 4 esquinas (16 mascaras por par agua|arena, hierba|arena, barro|piedra, lava|roca, nieve|tierra).
+4. `tools/gen_demo.py` -> `data/demo/demo.json` (ciudad costera con depot/templo/taberna/herreria/muelle, montana con volcan y nieve, cueva Z -1 con escalera). `js/demo.js` lo convierte en `World`. Abrir: `index.html?dbg=1&region=demo`.
+
+TODO_ASSET: los monstruos del Pack D solo traen vista frontal/espalda/unica (sin caminar/atacar/laterales) y estan recortados a celdas de 32x32; la demo sigue usando las 3 criaturas animadas del motor. Falta arte de sombras/relieve de acantilados.

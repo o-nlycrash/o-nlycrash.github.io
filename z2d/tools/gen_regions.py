@@ -740,6 +740,7 @@ def main():
         "defecto": "tibia",
         "regiones": {
             "tibia": {"nombre": "Tibia (mundo)", "tipo": "mundo", "mundo": "../mundo/mundo.json", "bioma": "bosque"},
+            "demo": {"nombre": "Demo packs (costa, volcan, cueva)", "tipo": "demo", "demo": "../demo/demo.json", "packs": "../packs/tiles_packs.json", "bioma": "bosque"},
             "ankrahmun": {"nombre": "Ankrahmun", "mapa": "../arenal_sector.json", "bioma": None,
                           "puntos": {"Plaza": [40, 28, 0], "Piramide": [40, 12, 4], "Tumba": [40, 30, -1]}}
         },

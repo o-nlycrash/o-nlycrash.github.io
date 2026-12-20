@@ -1,11 +1,18 @@
 {
- "_ayuda": "Regiones del motor. mapa: ruta relativa a este archivo. bioma: id de data/biomas.json (null = hoja base de Ankrahmun). sprites: celdas [col,fila] de la hoja de biomas que sustituyen a las del bioma en esta region. mm: colores de minimapa. pisos: nombres de piso. puntos: saltos del panel DBG y de ?lugar= / ?z=. criaturas: [tipo,x,y,z] (sin esto se usan las de Ankrahmun). Generado por tools/gen_regions.py (no editar a mano). tipo:'mundo' = mundo grande por pisos (data/mundo, tools/gen_mundo.py); sus puntos y criaturas vienen de data/mundo/mundo.json.",
+ "_ayuda": "Regiones del motor. mapa: ruta relativa a este archivo. bioma: id de data/biomas.json (null = hoja base de Ankrahmun). sprites: celdas [col,fila] de la hoja de biomas que sustituyen a las del bioma en esta region. mm: colores de minimapa. pisos: nombres de piso. puntos: saltos del panel DBG y de ?lugar= / ?z=. criaturas: [tipo,x,y,z] (sin esto se usan las de Ankrahmun). Generado por tools/gen_regions.py (no editar a mano).",
  "defecto": "tibia",
  "regiones": {
   "tibia": {
    "nombre": "Tibia (mundo)",
    "tipo": "mundo",
    "mundo": "../mundo/mundo.json",
+   "bioma": "bosque"
+  },
+  "demo": {
+   "nombre": "Demo packs (costa, volcan, cueva)",
+   "tipo": "demo",
+   "demo": "../demo/demo.json",
+   "packs": "../packs/tiles_packs.json",
    "bioma": "bosque"
   },
   "ankrahmun": {
