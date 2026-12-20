@@ -23,7 +23,11 @@
     tileset.tiles.forEach(function (t) { this.defs[t.id] = t; this.byName[t.name] = t; }, this);
     this.floors = {};
     this.links = {};
-    (meta.links || []).forEach(function (l) { this.links[l[0] + ',' + l[1] + ',' + l[2]] = [l[3], l[4], l[5]]; }, this);
+    (meta.links || []).forEach(function (l) {
+      var pk = packs[meta.z0 - l[2]];
+      if (pk && (pk[l[1] * meta.w + l[0]] & 0x80)) return;                 // aro amarillo sin escalera pareja: suelo normal, no agujero
+      this.links[l[0] + ',' + l[1] + ',' + l[2]] = [l[3], l[4], l[5]];
+    }, this);
     this.doorOpen = {};
     this.count = 0;
     this.lazy = true;
@@ -92,7 +96,7 @@
         return wk ? M(['m_madera'], true) : M(['m_madera', 'm_ladrillo'], false);
       case 13:
         var base = under ? 'm_cueva' : 'm_tierra';
-        if (v & 0x80) return M([base, 'm_agujero'], true);
+        if (v & 0x80) return under ? M(['m_cueva'], true) : (sty === 1 ? M(['m_adoq_des'], true) : sty === 2 ? M(['m_adoq_nieve'], true) : M(['m_adoquin'], true));
         if (v & 0x20) return M([base, 'm_escalera_baja'], true);
         if (v & 0x40) return M([base, 'm_escalera_sube'], true);
         return M([base], wk);

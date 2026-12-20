@@ -22,8 +22,8 @@
     playerLight: 5.2,       // radio de luz del jugador en subsuelo (casillas)
     clampCamera: true,      // la camara no sale del mapa (sin franjas negras si el mapa es mas grande que la vista)
     keys: {                 // cambia aqui las teclas
-      floorUp: ['KeyU', 'PageUp'],
-      floorDown: ['KeyA', 'PageDown'],
+      floorUp: ['PageUp'],
+      floorDown: ['PageDown'],
       debug: ['F3', 'Backquote'],
       roofs: ['KeyT']
     }
@@ -126,8 +126,8 @@
 
   function inputDir() {
     var dx = dpad.dx, dy = dpad.dy;
-    if (keysDown.ArrowLeft) dx = -1; if (keysDown.ArrowRight) dx = 1;
-    if (keysDown.ArrowUp) dy = -1; if (keysDown.ArrowDown) dy = 1;
+    if (keysDown.ArrowLeft || keysDown.KeyA) dx = -1; if (keysDown.ArrowRight || keysDown.KeyD) dx = 1;
+    if (keysDown.ArrowUp || keysDown.KeyW) dy = -1; if (keysDown.ArrowDown || keysDown.KeyS) dy = 1;
     return [dx, dy];
   }
 
@@ -404,7 +404,7 @@
   // ------------------------------------------------------------------ entrada
   function bindInput() {
     G.addEventListener('keydown', function (e) {
-      if (e.code.indexOf('Arrow') === 0) { keysDown[e.code] = true; e.preventDefault(); return; }
+      if (e.code.indexOf('Arrow') === 0 || e.code === 'KeyW' || e.code === 'KeyA' || e.code === 'KeyS' || e.code === 'KeyD') { keysDown[e.code] = true; e.preventDefault(); return; }
       if (e.repeat) return;
       var c = CFG.keys;
       if (c.floorUp.indexOf(e.code) >= 0) changeFloorDebug(1);
@@ -412,7 +412,7 @@
       else if (c.debug.indexOf(e.code) >= 0) { toggleDebug(); e.preventDefault(); }
       else if (c.roofs.indexOf(e.code) >= 0) cycleRoofs();
     });
-    G.addEventListener('keyup', function (e) { if (e.code.indexOf('Arrow') === 0) keysDown[e.code] = false; });
+    G.addEventListener('keyup', function (e) { if (e.code.indexOf('Arrow') === 0 || e.code === 'KeyW' || e.code === 'KeyA' || e.code === 'KeyS' || e.code === 'KeyD') keysDown[e.code] = false; });
     G.addEventListener('blur', function () { keysDown = {}; dpad.dx = dpad.dy = 0; });
 
     // tap-to-walk sobre el lienzo
