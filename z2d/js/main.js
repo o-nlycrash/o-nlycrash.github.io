@@ -50,7 +50,7 @@
     });
     var fl = new Image();                                       // version Flow (4 direcciones, 4 pasos): filas S,W,E,N
     fl.onload = function () { HERO.flow = fl; };
-    fl.src = 'data/chars/caballero_flow.png?v=20261220c';
+    fl.src = 'data/chars/caballero_flow.png?v=20261220d';
   }
   var FLOWROW = [3, 2, 0, 1];                                   // P.dir (0 N,1 E,2 S,3 W) -> fila
 
