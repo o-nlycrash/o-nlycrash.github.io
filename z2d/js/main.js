@@ -36,7 +36,20 @@
 
   var W = null, atlas = null;
   var view = { k: 1, w: 0, h: 0, ox: 0, oy: 0 };
-  var P = { x: 0, y: 0, z: 0, fromX: 0, fromY: 0, t: 0, dur: 1, moving: false, dir: 2 };
+  var P = { x: 0, y: 0, z: 0, fromX: 0, fromY: 0, t: 0, dur: 1, moving: false, dir: 2, f8: 0, wp: 0 };
+  // personaje 2.5D: sprites renderizados desde modelo 3D (8 direcciones). Filas: S,SW,W,NW,N,NE,E,SE
+  var HERO = { fs: 64, imgs: {}, ok: false, frames: { idle: 16, walk: 16 }, sx: -16, sy: -26 };
+  var F8 = { '0,1': 0, '-1,1': 1, '-1,0': 2, '-1,-1': 3, '0,-1': 4, '1,-1': 5, '1,0': 6, '1,1': 7 };
+  function loadHero() {
+    var names = ['idle', 'walk'], left = names.length;
+    names.forEach(function (n) {
+      var im = new Image();
+      im.onload = function () { HERO.imgs[n] = im; if (--left === 0) HERO.ok = true; };
+      im.onerror = function () { /* sin sprites: queda el dibujo por codigo */ };
+      im.src = 'data/chars/caballero_' + n + '.png?v=20261220a';
+    });
+  }
+
   var path = [], target = null;
   var keysDown = {}, dpad = { dx: 0, dy: 0 };
   var floorA = {};              // alfa animado por piso (pisos de arriba)
@@ -69,6 +82,8 @@
 
   // ------------------------------------------------------------------ jugador / movimiento
   function setDir(dx, dy) {
+    var k = F8[(dx > 0 ? 1 : dx < 0 ? -1 : 0) + ',' + (dy > 0 ? 1 : dy < 0 ? -1 : 0)];
+    if (k !== undefined) P.f8 = k;
     if (Math.abs(dy) >= Math.abs(dx) && dy) P.dir = dy < 0 ? 0 : 2; else if (dx) P.dir = dx > 0 ? 1 : 3;
   }
 
@@ -167,7 +182,15 @@
 
   var SKIN = '#e9b98a', HAIR = '#5a3a1e', TUNIC = '#2e8b8b', TUNIC_D = '#226b6b', BOOT = '#4a3220';
   function R(c, x, y, w, h) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+  function drawHero(sx, sy) {
+    var moving = P.moving, an = moving ? 'walk' : 'idle', n = HERO.frames[an], fr;
+    if (moving) fr = Math.floor(P.wp * n / 0.38) % n; else fr = Math.floor(clock * 8) % n;
+    var fs = HERO.fs;
+    ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(sx + 9, sy + 25, 14, 4);
+    ctx.drawImage(HERO.imgs[an], fr * fs, P.f8 * fs, fs, fs, sx + HERO.sx, sy + HERO.sy, fs, fs);
+  }
   function drawPlayer(sx, sy) {
+    if (HERO.ok) { drawHero(sx, sy); return; }
     var ph = P.moving ? ((P.t / P.dur * 2) | 0) % 2 : -1;     // fase de paso
     var bob = P.moving && ((P.t / P.dur * 4) | 0) % 2 ? 1 : 0;
     R('rgba(0,0,0,0.28)', sx + 9, sy + 25, 14, 4);
@@ -348,6 +371,7 @@
   function frame(ts) {
     var dt = Math.min(0.1, (ts - last) / 1000 || 0.016);
     last = ts; clock += dt;
+    if (P.moving) P.wp += dt;
     if (P.moving) {
       P.t += dt * 1000;
       if (P.t >= P.dur) { P.t = P.dur; P.moving = false; arrive(); }
@@ -690,6 +714,7 @@
       if (Z.gameInit) { Z.gameInit(core); HK = Z.hooks; }
       $('carga').style.display = 'none';
       if (q.get('dbg') === '1') toggleDebug();
+      loadHero();
       G.Z2D.debug = { world: W, player: P, view: view, teleport: teleport, setRoofMode: function (m) { roofMode = m; }, atlas: atlas, checkLinks: checkLinks };
 
       function checkLinks() {                 // destinos de enlaces: pisables y que no sean otro enlace
