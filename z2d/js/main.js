@@ -50,9 +50,9 @@
     });
     var fl = new Image();                                       // version Flow (4 direcciones, 4 pasos): filas S,W,E,N
     fl.onload = function () { HERO.flow = fl; };
-    fl.src = 'data/chars/caballero_flow.png?v=20261220d';
+    fl.src = 'data/chars/caballero_flow8.png?v=20261220e';
   }
-  var FLOWROW = [3, 2, 0, 1];                                   // P.dir (0 N,1 E,2 S,3 W) -> fila
+  var FLOWROW8 = { '0,1': 0, '-1,1': 1, '-1,0': 2, '-1,-1': 3, '0,-1': 4, '1,-1': 5, '1,0': 6, '1,1': 7 };   // filas: S,SW,W,NW,N,NE,E,SE                                   // P.dir (0 N,1 E,2 S,3 W) -> fila
 
   var path = [], target = null;
   var keysDown = {}, dpad = { dx: 0, dy: 0 };
@@ -87,7 +87,7 @@
   // ------------------------------------------------------------------ jugador / movimiento
   function setDir(dx, dy) {
     var k = F8[(dx > 0 ? 1 : dx < 0 ? -1 : 0) + ',' + (dy > 0 ? 1 : dy < 0 ? -1 : 0)];
-    if (k !== undefined) P.f8 = k;
+    if (k !== undefined) { P.f8 = k; P.fk = (dx > 0 ? 1 : dx < 0 ? -1 : 0) + ',' + (dy > 0 ? 1 : dy < 0 ? -1 : 0); }
     if (Math.abs(dy) >= Math.abs(dx) && dy) P.dir = dy < 0 ? 0 : 2; else if (dx) P.dir = dx > 0 ? 1 : 3;
   }
 
@@ -192,8 +192,9 @@
     var fs = HERO.fs;
     ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(sx + 9, sy + 25, 14, 4);
     if (HERO.flow) {
-      var ff = moving ? Math.floor(P.wp / 0.38 * 4) % 4 : 1;
-      ctx.drawImage(HERO.flow, ff * 64, FLOWROW[P.dir] * 64, 64, 64, sx - 16, sy - 32, 64, 64);
+      var ff = moving ? Math.floor(P.wp / 0.38 * 4) % 4 : 1;   // columnas: paso A, parado, paso B, parado
+      var fr8 = FLOWROW8[P.fk || '0,1'];
+      ctx.drawImage(HERO.flow, ff * 128, fr8 * 128, 128, 128, sx - 16, sy - 34, 64, 64);
       return;
     }
     ctx.drawImage(HERO.imgs[an], fr * fs, P.f8 * fs, fs, fs, sx + HERO.sx, sy + HERO.sy, fs, fs);
