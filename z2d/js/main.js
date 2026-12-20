@@ -50,6 +50,7 @@
     });
     var fl = new Image();                                       // version Flow (4 direcciones, 4 pasos): filas S,W,E,N
     fl.onload = function () { HERO.flow = fl; };
+    fl.onerror = function () { HERO.flowFail = true; };
     fl.src = 'data/chars/caballero_flow8.png?v=20261220e';
   }
   var FLOWROW8 = { '0,1': 0, '-1,1': 1, '-1,0': 2, '-1,-1': 3, '0,-1': 4, '1,-1': 5, '1,0': 6, '1,1': 7 };   // filas: S,SW,W,NW,N,NE,E,SE                                   // P.dir (0 N,1 E,2 S,3 W) -> fila
@@ -200,7 +201,8 @@
     ctx.drawImage(HERO.imgs[an], fr * fs, P.f8 * fs, fs, fs, sx + HERO.sx, sy + HERO.sy, fs, fs);
   }
   function drawPlayer(sx, sy) {
-    if (HERO.ok) { drawHero(sx, sy); return; }
+    if (!HERO.flow && !HERO.flowFail) return;                 // espera al sprite nuevo: no mostrar el caballero viejo un instante
+    if (HERO.ok || HERO.flow) { drawHero(sx, sy); return; }
     var ph = P.moving ? ((P.t / P.dur * 2) | 0) % 2 : -1;     // fase de paso
     var bob = P.moving && ((P.t / P.dur * 4) | 0) % 2 ? 1 : 0;
     R('rgba(0,0,0,0.28)', sx + 9, sy + 25, 14, 4);
@@ -582,7 +584,7 @@
       im.src = new URL('../tiles_flow/' + n + '.png?v=20261220h', base).href; }); }));
     return Promise.all([flowLoad,
       fetch(TILESET_URL).then(function (r) { if (!r.ok) throw new Error(TILESET_URL + ' ' + r.status); return r.json(); }),
-      fetch(new URL('tiles.json', metaUrl).href).then(function (r) { return r.json(); }),
+      fetch(new URL('tiles.json?v=20261220h', metaUrl).href).then(function (r) { return r.json(); }),
       Z.MundoWorld.loadData(metaUrl, function (n, t) { $('carga').textContent = 'Cargando el mundo ' + n + '/' + t + '...'; })
     ]).then(function (a) { return { tileset: a[1], world: null, mundo: { extra: a[2].tiles, data: a[3] } }; });
   }
