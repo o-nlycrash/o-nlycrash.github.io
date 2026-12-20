@@ -48,7 +48,11 @@
       im.onerror = function () { /* sin sprites: queda el dibujo por codigo */ };
       im.src = 'data/chars/caballero_' + n + '.png?v=20261220b';
     });
+    var fl = new Image();                                       // version Flow (4 direcciones, 4 pasos): filas S,W,E,N
+    fl.onload = function () { HERO.flow = fl; };
+    fl.src = 'data/chars/caballero_flow.png?v=20261220c';
   }
+  var FLOWROW = [3, 2, 0, 1];                                   // P.dir (0 N,1 E,2 S,3 W) -> fila
 
   var path = [], target = null;
   var keysDown = {}, dpad = { dx: 0, dy: 0 };
@@ -187,6 +191,11 @@
     if (moving) fr = Math.floor(P.wp * n / 0.38) % n; else fr = Math.floor(clock * 8) % n;
     var fs = HERO.fs;
     ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(sx + 9, sy + 25, 14, 4);
+    if (HERO.flow) {
+      var ff = moving ? Math.floor(P.wp / 0.38 * 4) % 4 : 1;
+      ctx.drawImage(HERO.flow, ff * 64, FLOWROW[P.dir] * 64, 64, 64, sx - 16, sy - 32, 64, 64);
+      return;
+    }
     ctx.drawImage(HERO.imgs[an], fr * fs, P.f8 * fs, fs, fs, sx + HERO.sx, sy + HERO.sy, fs, fs);
   }
   function drawPlayer(sx, sy) {
