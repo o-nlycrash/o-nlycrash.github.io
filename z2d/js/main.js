@@ -600,6 +600,7 @@
     var want = String(REGION_REQ || idx.defecto || 'ankrahmun').toLowerCase();
     if (!idx.regiones[want]) { if (REGION_REQ) toast('Region desconocida: ' + REGION_REQ + ' (uso ' + (idx.defecto || 'ankrahmun') + ')'); want = idx.defecto || 'ankrahmun'; }
     regionId = want; regionCfg = idx.regiones[want] || null;
+    if (regionCfg && /^(nuevo|eldara)$/i.test(q.get('mapa') || '')) regionCfg = Object.assign({}, regionCfg, { mundo: '../mundo2/mundo.json' });   // mundo propio (data/mundo2)
     if (regionCfg) {
       var base = new URL(REGIONS_URL, location.href);
       if (!q.get('map') && regionCfg.mapa) MAP_URL = new URL(regionCfg.mapa, base).href;
@@ -614,13 +615,13 @@
     var base = new URL(REGIONS_URL, location.href);
     var metaUrl = new URL(regionCfg.mundo || '../mundo/mundo.json', base).href;
     window.Z2D.FlowTiles = window.Z2D.FlowTiles || {};
-    var flowNames = ['agua','hierba','hierba_flores','tierra','adoquin','pantano','cueva','mena','oro','arena','nieve','hielo','lava','madera','baldosa','adoq_des','muro_des','adoq_nieve','muro_nieve','metal_piso','metal_muro','enano_piso','enano_muro','jungla','sabana','cueva_lava','cueva_hielo','muro_ladrillo','muro_madera','muro_bloque','roca_montana','arbol_roble','arbol_pino','arbol_palmera','arbol_nieve','roca_suelta','cactus','arbusto_bayas','cristal_azul','techo_teja','techo_madera','techo_arena','techo_nieve'];
+    var flowNames = ['agua','hierba','hierba_flores','tierra','adoquin','pantano','cueva','mena','oro','arena','nieve','hielo','lava','madera','baldosa','adoq_des','muro_des','adoq_nieve','muro_nieve','metal_piso','metal_muro','enano_piso','enano_muro','jungla','sabana','cueva_lava','cueva_hielo','muro_ladrillo','muro_madera','muro_bloque','roca_montana','arbol_roble','arbol_pino','arbol_palmera','arbol_nieve','roca_suelta','cactus','arbusto_bayas','cristal_azul','techo_teja','techo_madera','techo_arena','techo_nieve','fuente','barril','caja','farola'];
     var flowLoad = Promise.all(flowNames.map(function (n) { return new Promise(function (res) {
       var im = new Image(); im.onload = function () { window.Z2D.FlowTiles[n] = im; res(); }; im.onerror = function () { res(); };
-      im.src = new URL('../tiles_flow/' + n + '.png?v=20261221c', base).href; }); }));
+      im.src = new URL('../tiles_flow/' + n + '.png?v=20261221d', base).href; }); }));
     return Promise.all([flowLoad,
       fetch(TILESET_URL).then(function (r) { if (!r.ok) throw new Error(TILESET_URL + ' ' + r.status); return r.json(); }),
-      fetch(new URL('tiles.json?v=20261221c', metaUrl).href).then(function (r) { return r.json(); }),
+      fetch(new URL('tiles.json?v=20261221d', metaUrl).href).then(function (r) { return r.json(); }),
       Z.MundoWorld.loadData(metaUrl, function (n, t) { $('carga').textContent = 'Cargando el mundo ' + n + '/' + t + '...'; })
     ]).then(function (a) { return { tileset: a[1], world: null, mundo: { extra: a[2].tiles, data: a[3] } }; });
   }

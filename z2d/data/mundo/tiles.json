@@ -607,6 +607,42 @@
    "flow": "techo_nieve",
    "mm": "#aab8c4",
    "walk": false
+  },
+  {
+   "id": 157,
+   "name": "m_fuente",
+   "kind": "deco",
+   "sprite": null,
+   "flow": "fuente",
+   "mm": "#3a8ac0",
+   "solid": true
+  },
+  {
+   "id": 158,
+   "name": "m_barril",
+   "kind": "deco",
+   "sprite": null,
+   "flow": "barril",
+   "mm": "#7a5030",
+   "solid": true
+  },
+  {
+   "id": 159,
+   "name": "m_caja",
+   "kind": "deco",
+   "sprite": null,
+   "flow": "caja",
+   "mm": "#8a6038",
+   "solid": true
+  },
+  {
+   "id": 160,
+   "name": "m_farola",
+   "kind": "deco",
+   "sprite": null,
+   "flow": "farola",
+   "mm": "#e0b060",
+   "solid": true
   }
  ]
 }
