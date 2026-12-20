@@ -370,7 +370,7 @@
     if ($('dbgPanel').style.display !== 'block') return;
     var t = W.tile(P.x, P.y, P.z);
     $('dbgTxt').textContent =
-      'FPS ' + stats.fps + '  build 20261219e  Region: ' + regionId + ' ' + W.w + 'x' + W.h + '  Z ' + W.minZ + '..' + W.maxZ + '\n' +
+      'FPS ' + stats.fps + '  build 20261220j  Mapa ' + W.w + 'x' + W.h + '  Z ' + W.minZ + '..' + W.maxZ + '\n' +
       'X ' + P.x + '  Y ' + P.y + '  Z ' + P.z + '  Piso: ' + W.floorName(P.z) + '\n' +
       'Dibujados: Z ' + stats.zLow + '..' + Math.max(P.z, stats.zTop) + '  Tiles ' + stats.tiles + '  draws ' + stats.calls + '\n' +
       'Zoom x' + view.k + '  vista ' + Math.round(view.w / TS * 10) / 10 + 'x' + Math.round(view.h / TS * 10) / 10 + '  placeholders: ' + (core.placeholders == null ? '?' : core.placeholders) + '\n' +
@@ -466,6 +466,12 @@
     press('biomeBtn', nextBiome);
     press('regionBtn', nextRegion);
     press('placeBtn', nextPlace);
+    press('placeNext', nextPlace);
+    press('placePrev', function () { puntoIdx = (puntoIdx + puntos.length - 2) % puntos.length; nextPlace(); });
+    press('surfBtn', function () { var nw = W.nearestWalkable(P.x, P.y, 0, 40); if (nw) teleport(nw[0], nw[1], 0, true); else { var p0 = puntos[puntoIdx] || puntos[0]; if (p0) teleport(p0.x, p0.y, 0, true); } });
+    function chFloor(d) { var z = P.z + d; if (z < W.minZ || z > W.maxZ) { toast('No hay mas pisos'); return; } var nw = W.nearestWalkable(P.x, P.y, z, 12); if (nw) teleport(nw[0], nw[1], z, true); else toast('No hay suelo en ese piso aqui'); }
+    press('floorUp', function () { chFloor(1); });
+    press('floorDown', function () { chFloor(-1); });
 
     // evitar zoom por doble toque / gestos / scroll elastico en iPhone
     ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach(function (n) {
