@@ -355,6 +355,12 @@
       var t = tiles[i];
       var sx = (i % cols) * TS, sy = ((i / cols) | 0) * TS;
       slot[t.id] = { sx: sx, sy: sy };
+      if (t.flow && window.Z2D.FlowTiles && window.Z2D.FlowTiles[t.flow]) {                 // arte nuevo (data/tiles_flow): suelo sin costuras
+        c.imageSmoothingEnabled = true; c.drawImage(window.Z2D.FlowTiles[t.flow], 0, 0, 64, 64, sx, sy, TS, TS); c.imageSmoothingEnabled = false;
+        report.sheet.push(t.name);
+        if (t.mm) { pc.clearRect(0, 0, TS, TS); pc.drawImage(window.Z2D.FlowTiles[t.flow], 0, 0, 64, 64, 0, 0, TS, TS); t.mm = avgColor(); }
+        continue;
+      }
       if (t.sprite !== null && blit(t.sprite || [i % cols, (i / cols) | 0], t.allowEmpty, sx, sy)) {
         report.sheet.push(t.name);
         if (t.mmFix) t.mm = t.mmFix;                                 // minimapa: color fijo por bioma (biomas.json 'mm')

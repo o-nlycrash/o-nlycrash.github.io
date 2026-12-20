@@ -575,11 +575,16 @@
   function loadMundo() {
     var base = new URL(REGIONS_URL, location.href);
     var metaUrl = new URL(regionCfg.mundo || '../mundo/mundo.json', base).href;
-    return Promise.all([
+    window.Z2D.FlowTiles = window.Z2D.FlowTiles || {};
+    var flowNames = ['agua','hierba','hierba_flores','tierra','adoquin','pantano','cueva','mena','oro','arena','nieve','hielo','lava','madera','baldosa'];
+    var flowLoad = Promise.all(flowNames.map(function (n) { return new Promise(function (res) {
+      var im = new Image(); im.onload = function () { window.Z2D.FlowTiles[n] = im; res(); }; im.onerror = function () { res(); };
+      im.src = new URL('../tiles_flow/' + n + '.png?v=20261220g', base).href; }); }));
+    return Promise.all([flowLoad,
       fetch(TILESET_URL).then(function (r) { if (!r.ok) throw new Error(TILESET_URL + ' ' + r.status); return r.json(); }),
       fetch(new URL('tiles.json', metaUrl).href).then(function (r) { return r.json(); }),
       Z.MundoWorld.loadData(metaUrl, function (n, t) { $('carga').textContent = 'Cargando el mundo ' + n + '/' + t + '...'; })
-    ]).then(function (a) { return { tileset: a[0], world: null, mundo: { extra: a[1].tiles, data: a[2] } }; });
+    ]).then(function (a) { return { tileset: a[1], world: null, mundo: { extra: a[2].tiles, data: a[3] } }; });
   }
   function buildMundo(r, cfg) {
     var ts = r.tileset;
