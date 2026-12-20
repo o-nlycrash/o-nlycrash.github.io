@@ -37,16 +37,16 @@
   var W = null, atlas = null;
   var view = { k: 1, w: 0, h: 0, ox: 0, oy: 0 };
   var P = { x: 0, y: 0, z: 0, fromX: 0, fromY: 0, t: 0, dur: 1, moving: false, dir: 2, f8: 0, wp: 0 };
-  // personaje 2.5D: sprites renderizados desde modelo 3D (8 direcciones). Filas: S,SW,W,NW,N,NE,E,SE
+  // personaje 2.5D: sprites renderizados desde modelo 3D (8 direcciones). Filas (de arriba abajo): S,SE,E,NE,N,NW,W,SW
   var HERO = { fs: 64, imgs: {}, ok: false, frames: { idle: 16, walk: 16 }, sx: -16, sy: -26 };
-  var F8 = { '0,1': 0, '-1,1': 1, '-1,0': 2, '-1,-1': 3, '0,-1': 4, '1,-1': 5, '1,0': 6, '1,1': 7 };
+  var F8 = { '0,1': 0, '1,1': 1, '1,0': 2, '1,-1': 3, '0,-1': 4, '-1,-1': 5, '-1,0': 6, '-1,1': 7 };   // filas reales del atlas: S,SE,E,NE,N,NW,W,SW
   function loadHero() {
     var names = ['idle', 'walk'], left = names.length;
     names.forEach(function (n) {
       var im = new Image();
       im.onload = function () { HERO.imgs[n] = im; if (--left === 0) HERO.ok = true; };
       im.onerror = function () { /* sin sprites: queda el dibujo por codigo */ };
-      im.src = 'data/chars/caballero_' + n + '.png?v=20261220a';
+      im.src = 'data/chars/caballero_' + n + '.png?v=20261220b';
     });
   }
 
