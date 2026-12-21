@@ -144,13 +144,14 @@
         function pos(el, x, y, r) { el.style.left = (x - r) + "px"; el.style.top = (y - r) + "px"; el.style.width = el.style.height = (2 * r) + "px"; }
         function mover(t) {
           var dx = t.clientX - cx, dy = t.clientY - cy, d = Math.hypot(dx, dy);
-          if (d > R) { cx = t.clientX - dx / d * R; cy = t.clientY - dy / d * R; dx = t.clientX - cx; dy = t.clientY - cy; d = R; }
-          pos(base, cx, cy, R); pos(knob, cx + dx, cy + dy, R * 0.45);
+          if (d > R) { dx = dx / d * R; dy = dy / d * R; d = R; }
+          pos(knob, cx + dx, cy + dy, R * 0.45);
           var m = d / R < 0.12 ? [0, 0] : [dx / R, -dy / R];
           var k = m[0].toFixed(2) + "," + m[1].toFixed(2);
           if (k !== lx) { lx = k; send("Mover", k); }
         }
-        function fin() { stick = null; base.style.display = "none"; lx = "0.00,0.00"; send("Mover", "0,0"); }
+        function centrar() { R = Math.min(innerWidth, innerHeight) * 0.13; cx = R * 1.5 + innerWidth * 0.02; cy = innerHeight - R * 1.5 - innerHeight * 0.04; pos(base, cx, cy, R); pos(knob, cx, cy, R * 0.45); }
+        function fin() { stick = null; centrar(); lx = "0.00,0.00"; send("Mover", "0,0"); }
         function ev(e) {
           e.preventDefault();
           var saltoV = false, correrV = false, stickVisto = false;
@@ -159,12 +160,13 @@
             if (t.identifier === stick) { stickVisto = true; mover(t); continue; }
             if (dentro(bS, t)) { saltoV = true; continue; }
             if (dentro(bC, t)) { correrV = true; continue; }
-            if (stick === null && t.clientX < innerWidth * 0.5) { stick = t.identifier; cx = t.clientX; cy = t.clientY; base.style.display = "block"; stickVisto = true; mover(t); }
+            if (stick === null && t.clientX < innerWidth * 0.5) { stick = t.identifier; stickVisto = true; mover(t); }
           }
           if (stick !== null && !stickVisto) fin();
           if (saltoV !== !!estado.s) { estado.s = saltoV; bS.classList.toggle("on", saltoV); send("Saltar", saltoV ? "1" : "0"); }
           if (correrV !== !!estado.c) { estado.c = correrV; bC.classList.toggle("on", correrV); send("Correr", correrV ? "1" : "0"); }
         }
+        base.style.display = "block"; centrar(); addEventListener("resize", function () { if (stick === null) centrar(); });
         ["touchstart", "touchmove", "touchend", "touchcancel"].forEach(function (n) { ov.addEventListener(n, ev, { passive: false }); });
       }
 
