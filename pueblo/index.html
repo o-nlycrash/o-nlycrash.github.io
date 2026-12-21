@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity Web Player | Pueblo</title>
+    <title>Aldea Brasas</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
   </head>
@@ -24,7 +24,7 @@
       <div id="unity-footer">
         <div id="unity-logo-title-footer"></div>
         <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">Pueblo</div>
+        <div id="unity-build-title">Aldea Brasas</div>
       </div>
     </div>
     <script>
@@ -56,13 +56,15 @@
         updateBannerVisibility();
       }
 
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/Pueblo.loader.js";
+      var buildUrl = "Build"; var VER = "";
+      var loaderUrl = buildUrl + "/Pueblo.loader.js" + VER;
+      var usaAstc = false;
+      try { var cv = document.createElement("canvas"); var g = cv.getContext("webgl2") || cv.getContext("webgl"); usaAstc = !!(g && g.getExtension("WEBGL_compressed_texture_astc")); } catch (e) {}
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/Pueblo.data.unityweb",
-        frameworkUrl: buildUrl + "/Pueblo.framework.js.unityweb",
-        codeUrl: buildUrl + "/Pueblo.wasm.unityweb",
+        dataUrl: buildUrl + (usaAstc ? "/Pueblo_Mobile.data.unityweb" : "/Pueblo.data.unityweb") + VER,
+        frameworkUrl: buildUrl + "/Pueblo.framework.js.unityweb" + VER,
+        codeUrl: buildUrl + "/Pueblo.wasm.unityweb" + VER,
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -71,7 +73,7 @@
         fullscreenElementID: "unity-fullscreen-container",
 
         companyName: "DefaultCompany",
-        productName: "Pueblo",
+        productName: "Aldea Brasas",
         productVersion: "0.1.0",
         showBanner: unityShowBanner,
         // errorHandler: function(err, url, line) {
@@ -107,12 +109,10 @@
         document.getElementsByTagName('head')[0].appendChild(meta);
         document.querySelector("#unity-container").className = "unity-mobile";
         canvas.className = "unity-mobile";
-        config.dataUrl = buildUrl + "/Pueblo_Mobile.data.unityweb";
-        config.devicePixelRatio = 1;
 
         // To lower canvas resolution on mobile devices to gain some
         // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
+        config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
 
       } else {
@@ -121,6 +121,52 @@
         fullscreenContainer.style.height = "600px";
       }
 
+
+
+      // Joystick tactil en HTML (encima del canvas): Unity nunca recibe los toques, solo mensajes.
+      function iniciarJoystick() {
+        var css = document.createElement("style");
+        css.textContent = "#ov{position:fixed;inset:0;z-index:50;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
+          ".bt{position:absolute;width:15vmin;height:15vmin;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font:bold 2.6vmin sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.4)}" +
+          ".bt.on{background:rgba(255,255,255,.5)}" +
+          "#base{position:absolute;display:none;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35)}" +
+          "#knob{position:absolute;border-radius:50%;background:rgba(255,255,255,.5)}";
+        document.head.appendChild(css);
+        var ov = document.createElement("div"); ov.id = "ov";
+        ov.innerHTML = '<div id="base"><div id="knob"></div></div><div class="bt" id="bSalto" style="right:4vmin;bottom:22vmin">SALTAR</div><div class="bt" id="bCorrer" style="right:21vmin;bottom:8vmin">CORRER</div>';
+        document.body.appendChild(ov);
+        var base = ov.querySelector("#base"), knob = ov.querySelector("#knob");
+        var bS = ov.querySelector("#bSalto"), bC = ov.querySelector("#bCorrer");
+        var R = Math.min(innerWidth, innerHeight) * 0.13;
+        var stick = null, cx = 0, cy = 0, lx = 0, ly = 0, estado = {};
+        function send(fn, v) { if (window.unityInst) window.unityInst.SendMessage("PlayerArmature", fn, v); }
+        function dentro(el, t) { var r = el.getBoundingClientRect(); return t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom; }
+        function pos(el, x, y, r) { el.style.left = (x - r) + "px"; el.style.top = (y - r) + "px"; el.style.width = el.style.height = (2 * r) + "px"; }
+        function mover(t) {
+          var dx = t.clientX - cx, dy = t.clientY - cy, d = Math.hypot(dx, dy);
+          if (d > R) { cx = t.clientX - dx / d * R; cy = t.clientY - dy / d * R; dx = t.clientX - cx; dy = t.clientY - cy; d = R; }
+          pos(base, cx, cy, R); pos(knob, cx + dx, cy + dy, R * 0.45);
+          var m = d / R < 0.12 ? [0, 0] : [dx / R, -dy / R];
+          var k = m[0].toFixed(2) + "," + m[1].toFixed(2);
+          if (k !== lx) { lx = k; send("Mover", k); }
+        }
+        function fin() { stick = null; base.style.display = "none"; lx = "0.00,0.00"; send("Mover", "0,0"); }
+        function ev(e) {
+          e.preventDefault();
+          var saltoV = false, correrV = false, stickVisto = false;
+          for (var i = 0; i < e.touches.length; i++) {
+            var t = e.touches[i];
+            if (t.identifier === stick) { stickVisto = true; mover(t); continue; }
+            if (dentro(bS, t)) { saltoV = true; continue; }
+            if (dentro(bC, t)) { correrV = true; continue; }
+            if (stick === null && t.clientX < innerWidth * 0.5) { stick = t.identifier; cx = t.clientX; cy = t.clientY; base.style.display = "block"; stickVisto = true; mover(t); }
+          }
+          if (stick !== null && !stickVisto) fin();
+          if (saltoV !== !!estado.s) { estado.s = saltoV; bS.classList.toggle("on", saltoV); send("Saltar", saltoV ? "1" : "0"); }
+          if (correrV !== !!estado.c) { estado.c = correrV; bC.classList.toggle("on", correrV); send("Correr", correrV ? "1" : "0"); }
+        }
+        ["touchstart", "touchmove", "touchend", "touchcancel"].forEach(function (n) { ov.addEventListener(n, ev, { passive: false }); });
+      }
 
       var script = document.createElement("script");
       script.src = loaderUrl;
@@ -136,6 +182,8 @@
             loadingContainer.style.display = "none";
           }
         }).then((unityInstance) => {
+                window.unityInst = unityInstance;
+                if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) iniciarJoystick();
                 document.querySelector("#unity-fullscreen-button").onclick = () => {
                   unityInstance.SetFullscreen(1);
                 };
