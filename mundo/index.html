@@ -199,7 +199,7 @@
       <script>
       // Minimapa local (toca para ver el mapa entero).
       (function () {
-        var LUG = [["Puerto Brasas",0,-150],["Villa Roble",0,0],["Ventisca",-20,150],["Ankra",150,-20],["Brasa Negra",-150,-10],["La Ciénaga",-110,-115],["Sakura",100,110],["Pico Alto",-100,110],["Costa Palma",110,-110],["El Umbral",50,55]];
+        var LUG = [["Puerto Brasas",0,-188],["Villa Roble",0,0],["Ventisca",-25,188],["Ankra",188,-25],["Brasa Negra",-188,-12],["La Ciénaga",-138,-144],["Sakura",125,138],["Pico Alto",-125,138],["Costa Palma",138,-138],["El Umbral",63,69],["Glaciar Cristal",-70,240],["Selva Jade",235,-90],["Sabana Dorada",195,95],["Mesa Roja",-165,-195],["Bosque Seta",-190,150],["Campo de Fuego",-235,-70],["Bambú Sereno",60,-235],["Bosque Cristal",-45,100]];
         var css = document.createElement("style");
         css.textContent = "#mmw{position:fixed;left:max(2vmin,env(safe-area-inset-left));top:max(2vmin,env(safe-area-inset-top));z-index:60}" +
           "#mm{width:34vmin;height:34vmin;max-width:190px;max-height:190px;border-radius:50%;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 8px rgba(0,0,0,.5);background:#234;pointer-events:auto;transition:all .2s}" +
@@ -208,14 +208,14 @@
         var w = document.createElement("div"); w.id = "mmw"; w.innerHTML = '<canvas id="mm" width="380" height="380"></canvas>'; document.body.appendChild(w);
         var cv = document.getElementById("mm"), ctx = cv.getContext("2d"), S = 380, img = new Image(); img.src = "minimapa.png";
         var YAW = 45 * Math.PI / 180, px = 0, pz = -159, VIEW = 150, grande = false;
-        cv.addEventListener("click", function () { grande = !grande; cv.className = grande ? "grande" : ""; VIEW = grande ? 560 : 150; });
+        cv.addEventListener("click", function () { grande = !grande; cv.className = grande ? "grande" : ""; VIEW = grande ? 700 : 150; });
         function dibujar() {
           if (window.__mm) { px = window.__mm[0]; pz = window.__mm[1]; }
           var s = S / VIEW, cx = grande ? 0 : px, cz = grande ? 0 : pz;
           ctx.clearRect(0, 0, S, S); ctx.save(); ctx.beginPath(); ctx.arc(S / 2, S / 2, S / 2 - 2, 0, 7); ctx.clip();
           ctx.fillStyle = "#2a6a86"; ctx.fillRect(0, 0, S, S);
           ctx.translate(S / 2, S / 2); ctx.rotate(-YAW);
-          if (img.complete && img.naturalWidth) ctx.drawImage(img, -(cx + 256) * s, -(256 - cz) * s, 512 * s, 512 * s);
+          if (img.complete && img.naturalWidth) ctx.drawImage(img, -(cx + 320) * s, -(320 - cz) * s, 640 * s, 640 * s);
           ctx.restore();
           ctx.save(); ctx.beginPath(); ctx.arc(S / 2, S / 2, S / 2 - 2, 0, 7); ctx.clip();
           ctx.font = grande ? "bold 17px sans-serif" : "bold 20px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.fillStyle = "#fff";
