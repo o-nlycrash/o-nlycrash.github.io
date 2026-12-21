@@ -57,7 +57,7 @@
         updateBannerVisibility();
       }
 
-      var buildUrl = "Build"; var VER = "?v=1221g";
+      var buildUrl = "Build"; var VER = "?v=1221h";
       var loaderUrl = buildUrl + "/PuertoMundo.loader.js" + VER;
       var usaAstc = false;
       try { var cv = document.createElement("canvas"); var g = cv.getContext("webgl2") || cv.getContext("webgl"); usaAstc = !!(g && g.getExtension("WEBGL_compressed_texture_astc")); } catch (e) {}
@@ -113,7 +113,7 @@
 
         // To lower canvas resolution on mobile devices to gain some
         // performance, uncomment the following line:
-        config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
+        config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
 
       } else {
