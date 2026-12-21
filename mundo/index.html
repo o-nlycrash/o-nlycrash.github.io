@@ -131,14 +131,14 @@
           ".bt{position:absolute;width:15vmin;height:15vmin;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font:bold 2.6vmin sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.4)}" +
           ".bt.on{background:rgba(255,255,255,.5)}" +
           "#base{position:absolute;display:none;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35)}" +
-          "#knob{position:absolute;border-radius:50%;background:rgba(255,255,255,.5)}";
+          "#knob{position:absolute;border-radius:50%;background:rgba(255,255,255,.85);border:2px solid rgba(255,255,255,1);box-shadow:0 0 6px rgba(0,0,0,.6);pointer-events:none}";
         document.head.appendChild(css);
         var ov = document.createElement("div"); ov.id = "ov";
-        ov.innerHTML = '<div id="base"><div id="knob"></div></div><div class="bt" id="bSalto" style="right:4vmin;bottom:22vmin">SALTAR</div><div class="bt" id="bCorrer" style="right:21vmin;bottom:8vmin">CORRER</div>';
+        ov.innerHTML = '<div id="base"></div><div id="knob"></div><div class="bt" id="bSalto" style="right:4vmin;bottom:22vmin">SALTAR</div><div class="bt" id="bCorrer" style="right:21vmin;bottom:8vmin">CORRER</div>';
         document.body.appendChild(ov);
         var base = ov.querySelector("#base"), knob = ov.querySelector("#knob");
         var bS = ov.querySelector("#bSalto"), bC = ov.querySelector("#bCorrer");
-        var R = Math.min(innerWidth, innerHeight) * 0.13;
+        var R = Math.min(innerWidth, innerHeight) * 0.085;
         var stick = null, cx = 0, cy = 0, lx = 0, ly = 0, estado = {};
         function send(fn, v) { if (window.unityInst) window.unityInst.SendMessage("PlayerArmature", fn, v); }
         function dentro(el, t) { var r = el.getBoundingClientRect(); return t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom; }
@@ -151,7 +151,7 @@
           var k = m[0].toFixed(2) + "," + m[1].toFixed(2);
           if (k !== lx) { lx = k; send("Mover", k); }
         }
-        function centrar() { R = Math.min(innerWidth, innerHeight) * 0.13; cx = R * 1.5 + innerWidth * 0.02; cy = innerHeight - R * 1.5 - innerHeight * 0.04; pos(base, cx, cy, R); pos(knob, cx, cy, R * 0.45); }
+        function centrar() { R = Math.min(innerWidth, innerHeight) * 0.085; cx = R * 1.5 + innerWidth * 0.02; cy = innerHeight - R * 1.5 - innerHeight * 0.04; pos(base, cx, cy, R); pos(knob, cx, cy, R * 0.45); }
         function fin() { stick = null; centrar(); lx = "0.00,0.00"; send("Mover", "0,0"); }
         function ev(e) {
           e.preventDefault();
