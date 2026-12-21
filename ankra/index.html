@@ -58,9 +58,11 @@
 
       var buildUrl = "Build";
       var loaderUrl = buildUrl + "/WebGL.loader.js";
+      var usaAstc = false;
+      try { var cv = document.createElement("canvas"); var g = cv.getContext("webgl2") || cv.getContext("webgl"); usaAstc = !!(g && g.getExtension("WEBGL_compressed_texture_astc")); } catch (e) {}
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/WebGL.data.unityweb",
+        dataUrl: buildUrl + (usaAstc ? "/WebGL_Mobile.data.unityweb" : "/WebGL.data.unityweb"),
         frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb",
         codeUrl: buildUrl + "/WebGL.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
