@@ -196,5 +196,43 @@
       document.body.appendChild(script);
 
     </script>
+      <script>
+      // Minimapa + botones de biomas (HTML encima del juego; los toques no llegan a Unity).
+      (function () {
+        var BIOMAS = [["Verde", "../puerto/"], ["Desierto", "../puerto-desierto/"], ["Nieve", "../puerto-nieve/"], ["Volcán", "../puerto-volcan/"]];
+        var ACTUAL = "Verde";
+        var LUG = [["Castillo", 4, 23], ["Faro", 26, 12], ["Muelle", -3, -26], ["Iglesia", -5, 10], ["Molino", -27, 12], ["Posada", 11, -6]];
+        var css = document.createElement("style");
+        css.textContent = "#mmw{position:fixed;left:max(2vmin,env(safe-area-inset-left));top:max(2vmin,env(safe-area-inset-top));z-index:60;pointer-events:none}" +
+          "#mm{width:34vmin;height:34vmin;max-width:190px;max-height:190px;border-radius:50%;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 8px rgba(0,0,0,.5);background:#234}" +
+          "#bio{position:fixed;right:max(2vmin,env(safe-area-inset-right));top:max(2vmin,env(safe-area-inset-top));z-index:60;display:flex;flex-direction:column;gap:1vmin}" +
+          "#bio a{pointer-events:auto;display:block;padding:1.2vmin 2.4vmin;border-radius:2vmin;background:rgba(0,0,0,.45);color:#fff;font:bold 2.6vmin sans-serif;text-decoration:none;border:2px solid rgba(255,255,255,.35);text-align:center}" +
+          "#bio a.act{background:rgba(255,255,255,.65);color:#123}";
+        document.head.appendChild(css);
+        var w = document.createElement("div"); w.id = "mmw"; w.innerHTML = '<canvas id="mm" width="380" height="380"></canvas>'; document.body.appendChild(w);
+        var b = document.createElement("div"); b.id = "bio";
+        BIOMAS.forEach(function (x) { var a = document.createElement("a"); a.href = x[1]; a.textContent = x[0]; if (x[0] === ACTUAL) a.className = "act"; b.appendChild(a); });
+        document.body.appendChild(b);
+        var cv = document.getElementById("mm"), ctx = cv.getContext("2d"), S = 380, EXT = 92, img = new Image(); img.src = "minimapa.png";
+        var YAW = 45 * Math.PI / 180, px = 0, pz = -9;
+        function rot(x, z) { // mundo -> minimapa (con el rumbo de la camara hacia arriba)
+          var X = x / EXT * S, Y = -z / EXT * S, c = Math.cos(-YAW), s = Math.sin(-YAW);
+          return [S / 2 + X * c - Y * s, S / 2 + X * s + Y * c];
+        }
+        function dibujar() {
+          if (window.__mm) { px = window.__mm[0]; pz = window.__mm[1]; }
+          ctx.clearRect(0, 0, S, S); ctx.save(); ctx.beginPath(); ctx.arc(S / 2, S / 2, S / 2 - 2, 0, 7); ctx.clip();
+          ctx.fillStyle = "#2a6a86"; ctx.fillRect(0, 0, S, S);
+          ctx.translate(S / 2, S / 2); ctx.rotate(-YAW); if (img.complete && img.naturalWidth) ctx.drawImage(img, -S / 2, -S / 2, S, S); ctx.restore();
+          ctx.save(); ctx.beginPath(); ctx.arc(S / 2, S / 2, S / 2 - 2, 0, 7); ctx.clip();
+          ctx.font = "bold 24px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.fillStyle = "#fff";
+          LUG.forEach(function (l) { var p = rot(l[1], l[2]); ctx.strokeText(l[0], p[0], p[1]); ctx.fillText(l[0], p[0], p[1]); });
+          var q = rot(px, pz); ctx.beginPath(); ctx.arc(q[0], q[1], 10, 0, 7); ctx.fillStyle = "#ff3b30"; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.stroke();
+          ctx.restore();
+          setTimeout(dibujar, 120);
+        }
+        dibujar();
+      })();
+    </script>
   </body>
 </html>
