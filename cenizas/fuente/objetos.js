@@ -7,13 +7,13 @@ export const EQ={
  brasa:{s:'arma',v:[2],nv:1,t:0,vara:[8,18],p:60},ascua:{s:'arma',v:[2],nv:5,t:1,vara:[13,25],poder:1.07,p:420},igneo:{s:'arma',v:[2],nv:10,t:2,vara:[20,35],poder:1.15,p:1600},volcan:{s:'arma',v:[2],nv:16,t:3,vara:[29,48],poder:1.24,p:5200},
  rama:{s:'arma',v:[3],nv:1,t:0,vara:[7,16],p:60},escarcha:{s:'arma',v:[3],nv:5,t:1,vara:[12,23],poder:1.07,p:420},glaciar:{s:'arma',v:[3],nv:10,t:2,vara:[18,33],poder:1.15,p:1600},invernal:{s:'arma',v:[3],nv:16,t:3,vara:[27,45],poder:1.24,p:5200},
  escudo:{s:'escudo',v:[0],nv:1,t:0,arm:1,def:.35,p:50},eshierro:{s:'escudo',v:[0],nv:6,t:1,arm:2,def:.45,p:480},estorre:{s:'escudo',v:[0],nv:12,t:2,arm:4,def:.58,p:2100},
- gorro:{s:'casco',v:T,nv:1,arm:1,p:45},casco:{s:'casco',v:F,nv:3,arm:2,p:160},capucha:{s:'casco',v:M,nv:6,arm:2,poder:1.03,p:420},yelmo:{s:'casco',v:F,nv:10,arm:4,p:1100},yelmoG:{s:'casco',v:T,nv:8,arm:5,p:0,vende:900},coronaC:{s:'casco',v:T,nv:14,arm:7,poder:1.08,p:0,vende:2600},
+ gorro:{s:'casco',v:T,nv:1,arm:1,p:45},casco:{s:'casco',v:F,nv:3,arm:2,p:160},capucha:{s:'casco',v:M,nv:6,arm:2,poder:1.03,p:420},yelmo:{s:'casco',v:F,nv:10,arm:4,p:1100},yelmoG:{s:'casco',v:T,nv:8,arm:5,p:0,vende:900},mantoB:{s:'torso',v:T,nv:10,arm:6,poder:1.06,p:0,vende:1500},coronaC:{s:'casco',v:T,nv:14,arm:7,poder:1.08,p:0,vende:2600},
  cuero:{s:'torso',v:T,nv:1,arm:2,p:90},malla:{s:'torso',v:F,nv:6,arm:5,p:560},tunica:{s:'torso',v:M,nv:6,arm:4,poder:1.05,p:560},placas:{s:'torso',v:F,nv:12,arm:9,p:2600},manto:{s:'torso',v:M,nv:12,arm:6,poder:1.1,p:2600},
  botas:{s:'botas',v:T,nv:1,arm:1,p:60},grebas:{s:'botas',v:T,nv:7,arm:2,p:460},viento:{s:'botas',v:T,nv:9,arm:1,vel:1.12,p:2400}};
 export const INICIO=['espada','ballesta','brasa','rama'];
 // lo que se vende en la tienda y lo que pagan por el botin
 export const POCION={vida:{p:50,c:'v',a:[70,110]},mana:{p:56,c:'m',a:[50,80]},vidaG:{p:115,nv:8,c:'v',a:[170,250]},manaG:{p:93,nv:8,c:'m',a:[120,180]}};
-export const PAGA={cola:6,hueso:5,oxidada:28,sello:350,ascuaV:17,placaN:42,corona:650,calabaza:2,flecha:1,vida:12,mana:14,vidaG:28,manaG:23};
+export const PAGA={cola:6,hueso:5,oxidada:28,sello:350,ascuaV:17,placaN:42,corona:650,piel:15,colmillo:8,seda:13,corazonB:480,calabaza:2,flecha:1,vida:12,mana:14,vidaG:28,manaG:23};
 // runas en la tienda: precio de compra y de venta
 export const RUNA={r_dardo:14,r_campo:32,r_rayo:38,r_vida:90,r_para:80,r_fuego:52,r_hielo:52,r_muro:85,r_fin:120}, BLANCA=10;
 for(const k in RUNA)PAGA[k]=Math.max(3,Math.round(RUNA[k]*.22)); PAGA.runaB=3;
