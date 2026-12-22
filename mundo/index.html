@@ -57,7 +57,7 @@
         updateBannerVisibility();
       }
 
-      var buildUrl = "Build"; var VER = "?v=1221l";
+      var buildUrl = "Build"; var VER = "?v=1221m";
       var loaderUrl = buildUrl + "/PuertoMundo.loader.js" + VER;
       var usaAstc = false;
       try { var cv = document.createElement("canvas"); var g = cv.getContext("webgl2") || cv.getContext("webgl"); usaAstc = !!(g && g.getExtension("WEBGL_compressed_texture_astc")); } catch (e) {}
@@ -186,6 +186,14 @@
           }
         }).then((unityInstance) => {
                 window.unityInst = unityInstance;
+                (function () {
+                  var st = document.createElement("style");
+                  st.textContent = "#bCueva{position:fixed;right:max(2vmin,env(safe-area-inset-right));top:max(2vmin,env(safe-area-inset-top));z-index:70;padding:1.6vmin 2.6vmin;border-radius:2vmin;background:rgba(20,20,30,.6);color:#fff;font:bold 2.6vmin sans-serif;border:2px solid rgba(255,255,255,.5);-webkit-user-select:none;user-select:none;touch-action:manipulation}";
+                  document.head.appendChild(st);
+                  var b = document.createElement("div"); b.id = "bCueva"; b.textContent = "IR A CUEVA";
+                  b.addEventListener("click", function () { unityInstance.SendMessage("PlayerArmature", "IrCueva", ""); });
+                  document.body.appendChild(b);
+                })();
                 if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) iniciarJoystick();
                 document.querySelector("#unity-fullscreen-button").onclick = () => {
                   unityInstance.SetFullscreen(1);
