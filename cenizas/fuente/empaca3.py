@@ -1,0 +1,27 @@
+import cv2,numpy as np,json,math,re,os
+os.chdir('/home/claude/demo/g3'); m=json.load(open('../p2/r/m.json')); m3=json.load(open('../p3/r/m.json')); O='out/'; os.makedirs(O,exist_ok=True)
+rd=lambda f:cv2.imread(f,cv2.IMREAD_UNCHANGED)[:,:,:3]
+def diff(a):
+    d=np.zeros(a.shape[:2],np.float32); dx=np.abs(a[:,1:]-a[:,:-1]);dy=np.abs(a[1:]-a[:-1]); dx=dx.max(2) if a.ndim==3 else dx; dy=dy.max(2) if a.ndim==3 else dy
+    d[:,1:]=dx; d[1:]=np.maximum(d[1:],dy); return d
+import shutil
+J='../jg/r/'
+def junta(k):
+    im=cv2.imread(J+f'L{k}0.png',-1)[:,:,:3].astype(np.float32)/65535; f=cv2.imread(f'../p2/r/F{k}.png',-1)[:,:,:3].astype(np.float32)/65535; h=f.shape[0]; im[-h:]=(im[-h:]**2.2+f**2.2).clip(0,1)**(1/2.2); return (im*65535+.5).astype(np.uint16)
+import sys
+for t in (sys.argv[1] if len(sys.argv)>1 else '0123456'):
+    B_=J if t in '01' else '../p2/r/' if t in '23' else '../p3/r/'
+    fl=lambda f:rd(f).astype(np.float32)/65535
+    for k in 'mab': im=junta(k) if t=='0' and k in 'ab' else rd(f'{B_}L{k}{t}.png'); cv2.imwrite(O+f'{k}{t}.webp',cv2.convertScaleAbs(im,alpha=1/257),[cv2.IMWRITE_WEBP_QUALITY,90])
+    H,W=im.shape[:2]; I,N,Dr=fl(f'{B_}id{t}.png'),fl(f'{B_}nor{t}.png'),rd(f'{B_}dep{t}.png')[:,:,0]; D=Dr.astype(np.float32)/65535*30
+    g=diff(I[:,:,2:3])>.004; p=diff(I[:,:,1:2])>.004; n=diff(N)>.33; dd=diff(D); nk=cv2.erode((I[:,:,2]>.995).astype(np.uint8),np.ones((3,3),np.uint8))
+    big=(dd>.38).astype(np.uint8); mid=((g&(dd>.05))|(dd>.16)).astype(np.uint8)&(1-nk); thin=(p|n).astype(np.uint8)&(1-nk)
+    k_=lambda q:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(q,q)); ln=lambda a,q:cv2.resize(cv2.dilate(a,k_(q)).astype(np.float32),(W,H),interpolation=cv2.INTER_AREA)
+    ink=np.maximum.reduce([ln(big,6),ln(mid,4)*.95,ln(thin,2)*.62]); hl=np.roll(ln(thin,2),(2,1),(0,1))*(1-ink); hl=cv2.GaussianBlur(hl,(0,0),.7)
+    cv2.imwrite(O+f'k{t}.webp',(np.dstack([hl*0,hl,ink])*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,92])
+    d=(np.minimum(Dr[::2,::2][:H,:W].astype(np.int32)+8,65535)//16*16).astype(np.uint16); cv2.imwrite(O+f'd{t}.png',np.dstack([np.zeros_like(d,np.uint8),(d&255).astype(np.uint8),(d>>8).astype(np.uint8)]))
+
+v=json.load(open('../jg/out2/mundo.json')); v['P']={**m3['P'],**m['P'],**v['P']}; v['B']=[v['B'],m['B'],m3['B']]; json.dump(v,open(O+'mundo.json','w'))
+import glob
+for f in glob.glob('../jg/out2/f_*.webp')+glob.glob('../pj/*.glb'): shutil.copy(f,O)
+shutil.copy('index.html',O)
