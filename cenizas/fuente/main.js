@@ -6,7 +6,7 @@ import {tienda} from './tienda.js';
 import {NPCS} from './npc.js';
 NPCS.forEach(p=>{p.gs=p.g;delete p.g});
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=18', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=19', Q=new URLSearchParams(location.search);
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
 let dpr=Math.min(devicePixelRatio||1,movil?1.6:1.5);
@@ -248,7 +248,7 @@ carga().then(async()=>{ chS.add(chis);chS.add(luci); CO.arranca({PJ,NPCS,S,chS,m
   traeVecinos().then(()=>CO.traeMonstruos());
   setTimeout(async()=>{for(const m of [...FS.children].sort((a,b)=>lejos(a)-lejos(b)))await baja(m.f).catch(()=>0)},1500);
   $('carga').classList.add('ya');setTimeout(()=>$('carga').remove(),500);
-  if(Q.has('dbg'))window.G={tienda,CO,viaja,pared,META,vista:()=>{const c=P.uniforms.cc.value;return[c.x-cam.right,c.y-cam.top,c.x+cam.right,c.y+cam.top]},NPCS,habla,calla,sigue,letreros,traeVecinos,ventana,mueve,lugares,zonas,FS,ya:async()=>{G.esp();const z=zonas(true),t=setInterval(()=>{while(COLA.length)COLA.shift()()},10);await Promise.all(z);while(FS.children.some(m=>m.est===1))await new Promise(r=>setTimeout(r,50));clearInterval(t)},PJ,elige,paso,camara,pinta,choca,U,R,tec,get yo(){return yo},set dpr(v){dpr=v;talla()},esp:()=>{for(let i=0;i<90;i++){camara(.1)}}};else requestAnimationFrame(m=>{ant=m;bucle(m)});
+  if(Q.has('dbg'))window.G={pant,tienda,CO,viaja,pared,META,vista:()=>{const c=P.uniforms.cc.value;return[c.x-cam.right,c.y-cam.top,c.x+cam.right,c.y+cam.top]},NPCS,habla,calla,sigue,letreros,traeVecinos,ventana,mueve,lugares,zonas,FS,ya:async()=>{G.esp();const z=zonas(true),t=setInterval(()=>{while(COLA.length)COLA.shift()()},10);await Promise.all(z);while(FS.children.some(m=>m.est===1))await new Promise(r=>setTimeout(r,50));clearInterval(t)},PJ,elige,paso,camara,pinta,choca,U,R,tec,get yo(){return yo},set dpr(v){dpr=v;talla()},esp:()=>{for(let i=0;i<90;i++){camara(.1)}}};else requestAnimationFrame(m=>{ant=m;bucle(m)});
 }).catch(e=>{$('msg').textContent='No se pudo cargar. Recarga la página. ('+(e&&e.message||e)+')'});
 
 // iPhone: sin acercar con doble toque ni con dos dedos, y sin lupa de texto
