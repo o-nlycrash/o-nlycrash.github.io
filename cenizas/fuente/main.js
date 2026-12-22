@@ -6,7 +6,7 @@ import {tienda} from './tienda.js';
 import {NPCS} from './npc.js';
 NPCS.forEach(p=>{p.gs=p.g;delete p.g});
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=17', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=18', Q=new URLSearchParams(location.search);
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
 let dpr=Math.min(devicePixelRatio||1,movil?1.6:1.5);
@@ -198,6 +198,7 @@ let cerca=null,charla=null; const COLOR_ID=(10+PJ.length*6);
 async function traeVecinos(){ const GL=new GLTFLoader(),HE={};
   for(const f of new Set(NPCS.map(n=>n.f))){ try{HE[f]=await GL.loadAsync(f+'.glb'+V)}catch(e){continue}
     const d=HE[f]; d.animations.forEach(a=>a.tracks.forEach(t=>{if(/Hips\.position$/.test(t.name)){const v=t.values;for(let j=0;j<v.length;j+=3){v[j]=v[0];v[j+2]=v[2]}}}));
+    {const pi=/(Hips|UpLeg|Leg|Foot|ToeBase)\.(position|quaternion|scale)$/,q=d.animations.find(c=>c.name==='idle'),g=d.animations.find(c=>c.name==='greet_01');if(q&&g)g.tracks=g.tracks.filter(t=>!pi.test(t.name)).concat(q.tracks.filter(t=>pi.test(t.name)).map(t=>t.clone()))} // el saludo venia con pasos: solo se usa de la cintura para arriba
     d.scene.traverse(m=>{if(m.isMesh){m.material.map.colorSpace=T.NoColorSpace}});
     NPCS.forEach((p,i)=>{ if(p.f!==f)return; const esc=clone(d.scene),g=new T.Group(),h=new T.Group();h.rotation.x=Math.PI/2;h.scale.setScalar(2.2);h.add(esc);g.add(h); esc.traverse(m=>{if(m.isMesh){m.material=matPJ(m.material.map,(COLOR_ID+i*6)/255,p.f==='guardia'?.7:.3,p.ga||(p.f==='guardia'?1.5:1),0,p.ti);m.frustumCulled=false}});
       p.mix=new T.AnimationMixer(esc);p.ac={};for(const a of d.animations){p.ac[a.name]=p.mix.clipAction(a);p.ac[a.name].play().setEffectiveWeight(0)} p.act='idle';p.ac.idle.setEffectiveWeight(1);p.ac.idle.time=i*2.1;p.w={idle:1};p.x0=p.x;p.y0=p.y;p.a0=p.a;p.t=3+i*1.7;p.k=0;p.g=g;g.position.set(p.x,p.y,.05);g.rotation.z=p.a;
