@@ -33,6 +33,10 @@ export const OBJ={
  hueso:{n:'Hueso viejo',m:1,i:s('<path d="M11 24L24 11a5 5 0 1 1 6-1 5 5 0 1 1-1 6L16 29a5 5 0 1 1-6 1 5 5 0 1 1 1-6z" fill="#e4d9bb"/><path d="M15 25L25 15" stroke="#b5a884" stroke-width="2"/>')},
  oxidada:{n:'Espada oxidada',i:s('<path d="M31 5l4 0 0 4L18 26l-4-4z" fill="#9a6a45"/><path d="M33 7L17 23" stroke="#c79a6c" stroke-width="1.500"/><path d="M10 20l10 10" stroke-width="7"/><path d="M10 20l10 10" stroke="#6b5a45" stroke-width="3"/><path d="M13 27l-7 7" stroke-width="7"/><path d="M13 27l-7 7" stroke="#4d3423" stroke-width="3"/>')},
  sello:{n:'Sello del Guardián',i:s('<circle cx="20" cy="20" r="14" fill="#2c5f6b"/><circle cx="20" cy="20" r="9" fill="#123139"/><path d="M20 12v16M14 16l12 8M26 16l-12 8" stroke="#7ff0ff" stroke-width="2.400"/>')},
+ ascuaV:{n:'Ascua viva',m:1,i:s('<path d="M20 4c3 7 12 10 12 20a12 11 0 0 1-24 0c0-7 5-9 6-14 3 2 4 4 4 7 3-4 3-8 2-13z" fill="#e8541c"/><path d="M20 18c2 5 6 6 6 11a6 6 0 0 1-12 0c0-5 4-6 6-11z" fill="#ffd45e" stroke="none"/><path d="M9 34h22" stroke="#4a2a22" stroke-width="4"/>')},
+ placaN:{n:'Placa ennegrecida',m:1,i:s('<path d="M8 8l12-4 12 4 2 14-14 14L6 22z" fill="#3c3a44"/><path d="M13 12l6 8-3 5 6 6M27 11l-4 7" stroke="#ff7a2a" stroke-width="2.400" fill="none"/>')},
+ corona:{n:'Fragmento de corona',m:1,i:s('<path d="M5 30l3-20 7 9 4-15 5 14 8-8 1 20z" fill="#2c2a33"/><path d="M7 27h25" stroke="#d0a040" stroke-width="3.200"/><circle cx="19" cy="22" r="3" fill="#ff5a2a"/>')},
+ coronaC:{n:'Corona de cenizas',i:s('<path d="M5 31l1-20 7 8 3-15 4 12 4-12 3 15 7-8 1 20z" fill="#25232c"/><path d="M6 28h28" stroke="#ff7a2a" stroke-width="3.600"/><circle cx="20" cy="22" r="3.400" fill="#ffd45e"/>')},
  carta:{n:'Carta de bienvenida',txt:'Bienvenido a Cenizas. Este casillero es tuyo: lo que guardes aquí estará en todos los depósitos del reino. — El banquero',i:s('<path d="M5 10h30v21H5z" fill="#d9c8a0"/><path d="M5 10l15 12 15-12" fill="none"/><circle cx="20" cy="24" r="4.500" fill="#a8302a"/>')}
 };
 const LIM={moch:16,cofre:40,alm:40,band:20}, LL='cenizas-deposito-1';
@@ -73,3 +77,6 @@ export const banco=()=>D.banco, dinero=()=>cuenta('oro')+D.banco;
 export const paga=n=>{if(dinero()<n)return false;const a=Math.min(n,cuenta('oro'));if(a)quita('oro',a);D.banco-=n-a;guarda();return true};
 export const cobra=n=>{if(!suma('oro',n)){D.banco+=n;guarda()}};
 export const mete=n=>{n=Math.min(n,cuenta('oro'));if(n<1)return 0;quita('oro',n);D.banco+=n;guarda();return n}, retira=n=>{n=Math.min(n,D.banco);if(n<1)return 0;if(!suma('oro',n))return -1;D.banco-=n;guarda();return n};
+
+// puertas que se abren para siempre al vencer a un jefe (llevar su sello tambien cuenta)
+export const abreLlave=k=>{if(!D[k]){D[k]=1;guarda()}}, llave=k=>!!D[k]||(k==='piso2'&&(cuenta('sello')>0||D.cofre.some(o=>o[0]==='sello')));
