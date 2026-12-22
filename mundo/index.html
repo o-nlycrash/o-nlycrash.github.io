@@ -57,7 +57,7 @@
         updateBannerVisibility();
       }
 
-      var buildUrl = "Build"; var VER = "?v=1221o";
+      var buildUrl = "Build"; var VER = "?v=1221p";
       var loaderUrl = buildUrl + "/PuertoMundo.loader.js" + VER;
       var usaAstc = false;
       try { var cv = document.createElement("canvas"); var g = cv.getContext("webgl2") || cv.getContext("webgl"); usaAstc = !!(g && g.getExtension("WEBGL_compressed_texture_astc")); } catch (e) {}
@@ -234,7 +234,15 @@
           ZN.caza.forEach(function (c) { if (!r && Math.hypot(x - c.x, z - c.z) < c.r) r = ["ZONA DE CAZA · " + c.n, "rgba(190,50,40,.85)"]; });
           return r;
         }
-        cv.addEventListener("click", function () { grande = !grande; cv.className = grande ? "grande" : ""; VIEW = grande ? 700 : 150; });
+        cv.addEventListener("click", function (e) {
+          if (!grande) { grande = true; cv.className = "grande"; VIEW = 700; return; }
+          var r = cv.getBoundingClientRect(), u = (e.clientX - r.left) / r.width * S - S / 2, v = (e.clientY - r.top) / r.height * S - S / 2;
+          if (Math.hypot(u, v) > S / 2 - 14) { grande = false; cv.className = ""; VIEW = 150; return; }
+          var c2 = Math.cos(-YAW), s2 = Math.sin(-YAW), sc = S / VIEW;
+          var X = u * c2 + v * s2, Y = -u * s2 + v * c2, wx = X / sc, wz = -Y / sc;
+          try { window.unityInst.SendMessage("PlayerArmature", "IrA", wx.toFixed(1) + "," + wz.toFixed(1)); } catch (er) {}
+          grande = false; cv.className = ""; VIEW = 150;
+        });
         function dibujar() {
           if (window.__mm) { px = window.__mm[0]; pz = window.__mm[1]; }
           var s = S / VIEW, cx = grande ? 0 : px, cz = grande ? 0 : pz;
