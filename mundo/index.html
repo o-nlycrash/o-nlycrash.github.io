@@ -57,7 +57,7 @@
         updateBannerVisibility();
       }
 
-      var buildUrl = "Build"; var VER = "?v=1221n";
+      var buildUrl = "Build"; var VER = "?v=1221o";
       var loaderUrl = buildUrl + "/PuertoMundo.loader.js" + VER;
       var usaAstc = false;
       try { var cv = document.createElement("canvas"); var g = cv.getContext("webgl2") || cv.getContext("webgl"); usaAstc = !!(g && g.getExtension("WEBGL_compressed_texture_astc")); } catch (e) {}
@@ -188,10 +188,12 @@
                 window.unityInst = unityInstance;
                 (function () {
                   var st = document.createElement("style");
-                  st.textContent = "#bCueva{position:fixed;right:max(2vmin,env(safe-area-inset-right));top:max(2vmin,env(safe-area-inset-top));z-index:70;padding:1.6vmin 2.6vmin;border-radius:2vmin;background:rgba(20,20,30,.6);color:#fff;font:bold 2.6vmin sans-serif;border:2px solid rgba(255,255,255,.5);-webkit-user-select:none;user-select:none;touch-action:manipulation}";
+                  st.textContent = "#bCueva{position:fixed;right:max(2vmin,env(safe-area-inset-right));top:max(2vmin,env(safe-area-inset-top));z-index:70;padding:1.4vmin 2.2vmin;border-radius:2vmin;background:rgba(20,20,30,.6);color:#fff;font:bold 2.2vmin sans-serif;max-width:40vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:2px solid rgba(255,255,255,.5);-webkit-user-select:none;user-select:none;touch-action:manipulation}";
                   document.head.appendChild(st);
-                  var b = document.createElement("div"); b.id = "bCueva"; b.textContent = "IR A CUEVA";
-                  b.addEventListener("click", function () { unityInstance.SendMessage("PlayerArmature", "IrCueva", ""); });
+                  var b = document.createElement("div"); b.id = "bCueva"; var idx = 0;
+                  function nom() { var z = window.__zonas; var m = z && z.mazmorras && z.mazmorras[idx % z.mazmorras.length]; return m ? m.n : "CUEVA"; }
+                  b.textContent = "IR A: " + nom();
+                  b.addEventListener("click", function () { var z = window.__zonas; var n = z && z.mazmorras ? z.mazmorras.length : 1; var m = z && z.mazmorras ? z.mazmorras[idx % n] : null; unityInstance.SendMessage("PlayerArmature", "IrCueva", String(m ? m.k : 0)); idx = (idx + 1) % n; b.textContent = "IR A: " + nom(); });
                   document.body.appendChild(b);
                 })();
                 if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) iniciarJoystick();
@@ -219,6 +221,19 @@
         var w = document.createElement("div"); w.id = "mmw"; w.innerHTML = '<canvas id="mm" width="380" height="380"></canvas>'; document.body.appendChild(w);
         var cv = document.getElementById("mm"), ctx = cv.getContext("2d"), S = 380, img = new Image(); img.src = "minimapa.png";
         var YAW = 45 * Math.PI / 180, px = 0, pz = -159, VIEW = 150, grande = false;
+        var ZN = null; fetch("zonas.json?v=" + Date.now()).then(function (r) { return r.json(); }).then(function (j) { ZN = j; window.__zonas = j; }).catch(function () {});
+        var bst = document.createElement("style");
+        bst.textContent = "#zonaB{position:fixed;left:max(2vmin,env(safe-area-inset-left));top:calc(max(2vmin,env(safe-area-inset-top)) + min(34vmin,190px) + 1.4vmin);z-index:70;padding:.9vmin 2.4vmin;border-radius:3vmin;max-width:60vw;font:bold 2.4vmin sans-serif;color:#fff;border:2px solid rgba(255,255,255,.6);display:none;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}";
+        document.head.appendChild(bst);
+        var zb = document.createElement("div"); zb.id = "zonaB"; document.body.appendChild(zb);
+        function zonaDe(x, z) {
+          if (!ZN) return null;
+          if (x > 400) { var k = Math.max(0, Math.min(2, Math.floor((x - 480) / 190))) + (z > 60 ? 3 : 0), n = "Mazmorra"; ZN.mazmorras.forEach(function (m) { if (m.k === k) n = m.n; }); return ["MAZMORRA · " + n, "rgba(120,60,190,.85)"]; }
+          var r = null;
+          ZN.seguras.forEach(function (c) { if (!r && Math.hypot(x - c.x, z - c.z) < c.r) r = ["ZONA SEGURA · " + c.n, "rgba(30,140,60,.85)"]; });
+          ZN.caza.forEach(function (c) { if (!r && Math.hypot(x - c.x, z - c.z) < c.r) r = ["ZONA DE CAZA · " + c.n, "rgba(190,50,40,.85)"]; });
+          return r;
+        }
         cv.addEventListener("click", function () { grande = !grande; cv.className = grande ? "grande" : ""; VIEW = grande ? 700 : 150; });
         function dibujar() {
           if (window.__mm) { px = window.__mm[0]; pz = window.__mm[1]; }
@@ -232,6 +247,14 @@
           ctx.font = grande ? "bold 17px sans-serif" : "bold 20px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.fillStyle = "#fff";
           var c = Math.cos(-YAW), sn = Math.sin(-YAW);
           function rot(x, z) { var X = (x - cx) * s, Y = -(z - cz) * s; return [S / 2 + X * c - Y * sn, S / 2 + X * sn + Y * c]; }
+          if (ZN) {
+            ZN.seguras.forEach(function (zz) { var p = rot(zz.x, zz.z); ctx.beginPath(); ctx.arc(p[0], p[1], zz.r * s, 0, 7); ctx.fillStyle = "rgba(60,220,90,.20)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(90,255,120,.9)"; ctx.stroke(); });
+            ZN.caza.forEach(function (zz) { var p = rot(zz.x, zz.z); ctx.beginPath(); ctx.arc(p[0], p[1], zz.r * s, 0, 7); ctx.fillStyle = "rgba(255,70,50,.22)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,100,80,.9)"; ctx.stroke(); });
+            ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.fillStyle = "#fff";
+            ZN.mazmorras.forEach(function (m) { var p = rot(m.x, m.z); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.PI / 4); ctx.fillStyle = "#b455ff"; ctx.fillRect(-6, -6, 12, 12); ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.strokeRect(-6, -6, 12, 12); ctx.restore(); if (grande) { ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.fillStyle = "#e9c8ff"; ctx.strokeText(m.n, p[0], p[1] + 20); ctx.fillText(m.n, p[0], p[1] + 20); } });
+            ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.fillStyle = "#fff";
+          }
+          var zz2 = zonaDe(px, pz); if (zz2 && !grande) { zb.textContent = zz2[0]; zb.style.background = zz2[1]; zb.style.display = "block"; } else zb.style.display = "none";
           LUG.forEach(function (l) { var p = rot(l[1], l[2]); ctx.strokeText(l[0], p[0], p[1] - 8); ctx.fillText(l[0], p[0], p[1] - 8); });
           var q = rot(px, pz); ctx.beginPath(); ctx.arc(q[0], q[1], 9, 0, 7); ctx.fillStyle = "#ff3b30"; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = "#fff"; ctx.stroke();
           ctx.restore();
