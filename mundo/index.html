@@ -57,7 +57,7 @@
         updateBannerVisibility();
       }
 
-      var buildUrl = "Build"; var VER = "?v=1221q";
+      var buildUrl = "Build"; var VER = "?v=1221r";
       var loaderUrl = buildUrl + "/PuertoMundo.loader.js" + VER;
       var usaAstc = false;
       try { var cv = document.createElement("canvas"); var g = cv.getContext("webgl2") || cv.getContext("webgl"); usaAstc = !!(g && g.getExtension("WEBGL_compressed_texture_astc")); } catch (e) {}
@@ -195,6 +195,16 @@
                   b.textContent = "IR A: " + nom();
                   b.addEventListener("click", function () { var z = window.__zonas; var n = z && z.mazmorras ? z.mazmorras.length : 1; var m = z && z.mazmorras ? z.mazmorras[idx % n] : null; unityInstance.SendMessage("PlayerArmature", "IrCueva", String(m ? m.k : 0)); idx = (idx + 1) % n; b.textContent = "IR A: " + nom(); });
                   document.body.appendChild(b);
+                  var st2 = document.createElement("style");
+                  st2.textContent = "#bThais{position:fixed;right:max(2vmin,env(safe-area-inset-right));top:calc(max(2vmin,env(safe-area-inset-top)) + 8.5vmin);z-index:70;padding:1.4vmin 2.2vmin;border-radius:2vmin;background:rgba(20,20,30,.6);color:#fff;font:bold 2.2vmin sans-serif;white-space:nowrap;border:2px solid rgba(255,255,255,.5);-webkit-user-select:none;user-select:none;touch-action:manipulation}";
+                  document.head.appendChild(st2);
+                  var bt = document.createElement("div"); bt.id = "bThais"; bt.textContent = "IR A THAIS";
+                  bt.addEventListener("click", function () {
+                    var enThais = window.__mm && window.__mm[0] > 900;
+                    if (enThais) unityInstance.SendMessage("PlayerArmature", "IrA", "0,-159"); else unityInstance.SendMessage("PlayerArmature", "IrThais", "1");
+                  });
+                  setInterval(function () { bt.textContent = (window.__mm && window.__mm[0] > 900) ? "VOLVER AL MUNDO" : "IR A THAIS"; }, 500);
+                  document.body.appendChild(bt);
                 })();
                 if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) iniciarJoystick();
                 document.querySelector("#unity-fullscreen-button").onclick = () => {
