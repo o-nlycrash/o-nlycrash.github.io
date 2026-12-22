@@ -5,7 +5,7 @@ import * as CO from './combate.js';
 import {NPCS} from './npc.js';
 NPCS.forEach(p=>{p.gs=p.g;delete p.g});
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=11', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=12', Q=new URLSearchParams(location.search);
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
 let dpr=Math.min(devicePixelRatio||1,movil?1.6:1.5);
@@ -175,8 +175,8 @@ async function carga(){
 const v3=new T.Vector3(); let ant=performance.now(),fps=60,nf=0,tf=0,malo=0,dentro=false;
 function paso(dt){
   let x=0,y=0; if(!ventana.abierta)for(const c in tec){x+=K[c][0];y+=K[c][1]} if(joy){x=joy.dx;y=joy.dy} if(CO.estaMuerto()||viajando){x=y=0} let l=Math.hypot(x,y); if(l>1){x/=l;y/=l;l=1} const ru=viajando?null:CO.rumbo(l>.12); if(ru){x=ru[0];y=ru[1];l=1}
-  for(const p of PJ){ if(!p.g)continue; p.anda=0; const mv=p===yo&&l>.12; if(mv){const v=2.35*dt; const nx=p.x+x*v,ny=p.y+y*v*1.12; let ok=0; if(!choca(nx,p.y,p)){p.x=nx;ok=1} if(!choca(p.x,ny,p)){p.y=ny;ok=1} p.anda=ok; const o=Math.atan2(y,x);let d=((o-p.a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;p.a+=d*Math.min(1,dt*13);}
-    p.w+=((mv?1:0)-p.w)*Math.min(1,dt*11); p.ac.walk.setEffectiveWeight(p.w);p.ac.idle.setEffectiveWeight(1-p.w);p.ac.walk.timeScale=1.25*(mv?Math.max(.5,l):1); CO.suelta(p); p.mix.update(dt);
+  for(const p of PJ){ if(!p.g)continue; p.anda=0; const mv=p===yo&&l>.12; if(mv){const v=2.35*CO.ritmo(p)*dt; const nx=p.x+x*v,ny=p.y+y*v*1.12; let ok=0; if(!choca(nx,p.y,p)){p.x=nx;ok=1} if(!choca(p.x,ny,p)){p.y=ny;ok=1} p.anda=ok; const o=Math.atan2(y,x);let d=((o-p.a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;p.a+=d*Math.min(1,dt*13);}
+    p.w+=((mv?1:0)-p.w)*Math.min(1,dt*11); p.ac.walk.setEffectiveWeight(p.w);p.ac.idle.setEffectiveWeight(1-p.w);p.ac.walk.timeScale=1.25*CO.ritmo(p)*(mv?Math.max(.5,l):1); CO.suelta(p); p.mix.update(dt);
     const z=p.x>-5.5&&p.x<-1.4&&p.y>0&&p.y<4.2?.05:.05; p.g.position.set(p.x,p.y,z);p.g.rotation.z=p.a; CO.postura(p,dt); }
   vecinos(dt); CO.avanzaCombate(dt); const T6=[...PJ,...NPCS,...CO.ENEM].filter(p=>p.g&&p.g.visible&&(p.vivo!==false||p.ti<1.4)).sort((a,b)=>Math.hypot(a.x-yo.x,a.y-yo.y)-Math.hypot(b.x-yo.x,b.y-yo.y)); for(let i=0;i<6;i++)T6[i]?U.pj.value[i].set(T6[i].x,T6[i].y,.05,1):U.pj.value[i].set(99,99,0,1);
   for(const c of CASAS){const x=yo.x,y=yo.y,en=c.z.some(r=>x>r[0]&&x<r[1]&&y>r[2]&&y<r[3])||(x>c.p[0]&&x<c.p[1]&&y>c.p[2]&&y<c.p[3]);const ok=en&&c.m.every(m=>m.est===2||lejos(m)>.3);c.f+=((ok?1:0)-c.f)*Math.min(1,dt*7);if(!en&&c.f<.004)c.f=0;for(const m of c.m){m.visible=c.f>0&&m.est===2&&lejos(m)<=0;m.material.uniforms.f.value=c.f}}
