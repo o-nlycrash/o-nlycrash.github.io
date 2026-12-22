@@ -36,3 +36,7 @@ function dibuja(){
 for(const k in TAB){const b=document.createElement('button');b.textContent=TAB[k][0];b.dataset.t=k;b.setAttribute('role','tab');b.onclick=()=>{tab=k;di('');dibuja()};$('dtabs').append(b)}
 export const ventana={get abierta(){return abierta},abre(n){abierta=true;tab='cofre';$('dtit').textContent='Casillero '+n;di('Toca un objeto para guardarlo o sacarlo.');dibuja();$('dep').hidden=false;$('dv').focus({preventScroll:true})},cierra(){if(!abierta)return;abierta=false;$('dep').hidden=true},datos:()=>D,reinicia(){D=nuevo();guarda()}};
 $('dx').onclick=()=>ventana.cierra(); addEventListener('keydown',e=>{if(e.key==='Escape')ventana.cierra()});
+
+// pociones que lleva encima
+export const cuenta=k=>D.moch.reduce((a,o)=>a+(o[0]===k?o[1]:0),0);
+export const gasta=k=>{const i=D.moch.findIndex(o=>o[0]===k);if(i<0)return false;if(--D.moch[i][1]<1)D.moch.splice(i,1);guarda();return true};
