@@ -4,7 +4,7 @@ import {OBJ,cuenta,quita,saca,cabe,suma,mochila,LLENA,banco,dinero,paga,cobra,me
 import {VOC,RUNAS,heroes,est,pone,vmax,mmax,guarda} from './reglas.js';
 const $=i=>document.getElementById(i), N=n=>Math.floor(n).toLocaleString('es'), nom=(k,m)=>OBJ[k].n+(m?' +'+m:'');
 let C=null,quien='',tab='',cant=1,abierta=false; const di=t=>{$('tmsg').textContent=t};
-const TIT={tienda:'Tienda de Mirna',herrero:'Herrería de Borgan',templo:'Templo · Padre Osric',banco:'Banco · Aldric'},TABS={tienda:[['compra','Pociones'],['runas','Runas'],['vende','Vender']],herrero:[['compra','Comprar'],['vende','Vender'],['forja','Forja']],templo:[],banco:[]};
+let duen='';const TIT={tienda:'Tienda de Mirna',herrero:'Herrería de Borgan',templo:'Templo · Padre Osric',banco:'Banco · Aldric'},TABS={tienda:[['compra','Pociones'],['runas','Runas'],['vende','Vender']],herrero:[['compra','Comprar'],['vende','Vender'],['forja','Forja']],templo:[],banco:[]};
 export const texto=(k,m,i)=>{const e=EQ[k],d=datos(k,m||0),V=i===undefined?null:VOC[i],t=[];if(d.atk)t.push('ataque '+d.atk);if(d.vara)t.push('daño '+d.vara.join('–'));if(d.arm)t.push('armadura '+d.arm);if(d.poder>1.001)t.push('hechizos +'+Math.round((d.poder-1)*100)+' %');if(d.vel>1)t.push('corres '+Math.round((d.vel-1)*100)+' % más');return t.join(' · ')};
 // compara con lo que lleva puesto
 const mejor=(k,m,i)=>{const e=EQ[k],x=heroes[i].eq[e.s],a=datos(k,m||0),b=x?datos(...x):{atk:0,vara:null,arm:0,poder:1,vel:1};const v=d=>(d.atk||0)+(d.vara?(d.vara[0]+d.vara[1])/2:0)+d.arm*2+(d.poder-1)*60+(d.vel-1)*40+(d.def||0)*10;const q=v(a)-v(b);return q>.01?1:q<-.01?-1:0};
@@ -15,7 +15,7 @@ function quitaEq(s){ const i=C.yo.i,x=heroes[i].eq[s]; if(!x)return''; if(s==='a
 const fila=(ic,n,d,p,bt,ok,fn,cl='')=>{const r=document.createElement('div');r.className='fi '+cl;r.innerHTML=`<i>${ic}</i><span><b>${n}</b><small>${d}</small></span>`;const b=document.createElement('button');b.innerHTML=bt+(p===0?'<em>gratis</em>':p!==null?`<em>${N(p)} <s></s></em>`:'');b.disabled=!ok;b.setAttribute('aria-label',bt+' '+n+(p!==null?', '+p+' de oro':''));b.onclick=()=>{fn();pinta()};r.append(b);$('tl').append(r)};
 const hecho=(t,ok=1)=>{di(t);if(ok)C.hud()};
 function compra(k,n,p){ if(!cabe(k))return hecho('Tu mochila está llena.',0); if(!paga(p))return hecho('No te alcanza el oro.',0); suma(k,n); hecho('Compraste: '+(n>1?n+'× ':'')+OBJ[k].n+'.'); }
-function pinta(){ const i=C.yo.i,h=heroes[i],L=$('tl'),y=L.scrollTop; L.innerHTML=''; $('tt').textContent=TIT[quien]; $('to').innerHTML=`Llevas <b>${N(cuenta('oro'))}</b> · En el banco <b>${N(banco())}</b>`; $('tq').hidden=!(quien==='tienda'); 
+function pinta(){ const i=C.yo.i,h=heroes[i],L=$('tl'),y=L.scrollTop; L.innerHTML=''; $('tt').textContent=(duen==='Severino'?'Banco · Severino':duen==='Odalys'?'Almacén de marea · Odalys':TIT[quien]); $('to').innerHTML=`Llevas <b>${N(cuenta('oro'))}</b> · En el banco <b>${N(banco())}</b>`; $('tq').hidden=!(quien==='tienda'); 
   $('ttabs').hidden=!TABS[quien].length; $('ttabs').innerHTML=''; for(const[k,t]of TABS[quien]){const b=document.createElement('button');b.textContent=t;b.setAttribute('role','tab');b.setAttribute('aria-selected',k===tab);b.onclick=()=>{tab=k;di('');pinta();L.scrollTop=0};$('ttabs').append(b)}
   $('tq').innerHTML=''; for(const c of tab==='vende'?[1,5,20,0]:[1,5,20,50]){const b=document.createElement('button');b.textContent=c?'×'+c:'Todo';b.setAttribute('aria-pressed',cant===c);b.onclick=()=>{cant=c;pinta()};$('tq').append(b)}
   if(quien==='tienda'&&tab==='compra')for(const k in POCION){const q=POCION[k],no=h.n<(q.nv||0),n=cant||1;fila(OBJ[k].i,OBJ[k].n,`Recupera ${q.a[0]}–${q.a[1]} de ${q.c==='v'?'vida':'maná'}${q.nv?' · desde nivel '+q.nv:''} · tienes ${cuenta(k)}`,q.p*n,'Comprar',!no&&dinero()>=q.p*n,()=>compra(k,n,q.p*n))}
@@ -30,7 +30,7 @@ function pinta(){ const i=C.yo.i,h=heroes[i],L=$('tl'),y=L.scrollTop; L.innerHTM
   $('tb').hidden=quien!=='banco'; if(quien==='banco'){ $('tbs').textContent=N(banco()); $('tbn').max=Math.max(cuenta('oro'),banco()); }
   L.scrollTop=y; $('tm').textContent=`Mochila ${mochila().length}/${LLENA}`; $('tm').hidden=quien==='templo'||quien==='banco'; }
 const vacio=t=>{const p=document.createElement('p');p.className='va';p.textContent=t;$('tl').append(p)};
-export const tienda={get abierta(){return abierta},abre(q){quien=q;tab=(TABS[q][0]||[''])[0];cant=1;abierta=true;di('');$('tie').hidden=false;pinta();$('tl').scrollTop=0;$('tv').focus({preventScroll:true})},cierra(){if(!abierta)return;abierta=false;$('tie').hidden=true;document.activeElement&&document.activeElement.blur()}};
+export const tienda={get abierta(){return abierta},abre(q,nom){quien=q;duen=nom;tab=(TABS[q][0]||[''])[0];cant=1;abierta=true;di('');$('tie').hidden=false;pinta();$('tl').scrollTop=0;$('tv').focus({preventScroll:true})},cierra(){if(!abierta)return;abierta=false;$('tie').hidden=true;document.activeElement&&document.activeElement.blur()}};
 const mueve=f=>{const n=Math.floor(+$('tbn').value)||0;if(n<1)return hecho('Escribe cuánto oro.',0);f(n)};
 const dep=n=>{const q=mete(n);hecho(q?'Guardaste '+N(q)+' de oro.':'No llevas oro encima.',q);$('tbn').value='';pinta()},ret=n=>{const q=retira(n);hecho(q<0?'Tu mochila está llena.':q?'Sacaste '+N(q)+' de oro.':'No tienes oro en el banco.',q>0);$('tbn').value='';pinta()};
 // ---------- ficha: equipo y mochila

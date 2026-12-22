@@ -1,6 +1,6 @@
 import bpy,sys,math
 from mathutils import Matrix,Vector
-n=sys.argv[-1]; NF={'lobo':6000,'arana':7000,'bandido':7000,'maldito':9500}[n]; FIERA=n in('lobo','arana')
+n=sys.argv[-1]; NF={'lobo':6000,'arana':7000,'bandido':7000,'maldito':9500,'pescadora':7500,'capitan':7500}[n]; FIERA=n in('lobo','arana')
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f'd_{n}.glb')
 S=bpy.context.scene; a=[o for o in bpy.data.objects if o.type=='ARMATURE'][0]; m=max((o for o in bpy.data.objects if o.type=='MESH'),key=lambda o:len(o.data.vertices))
 for o in list(bpy.data.objects):

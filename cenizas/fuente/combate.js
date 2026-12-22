@@ -45,7 +45,7 @@ const sala3=(x,f)=>f<7&&x>9&&x<19?'Bosque · Puerta sur':hip((x-8)/5,(f-20.4)/4)
 const sala2=(x,f)=>f<9.4?(x<8.5?'Fosas · Descenso':'Fosas · Galería de los caídos'):f<20.2&&x<10.5?'Fosas · Pozo de brasas':f<18.4?'Fosas · Biblioteca quemada':x<5.5?'Fosas · Cámara sellada':x>20.8?'Fosas · Osario negro':'Fosas · Trono de las cenizas';
 export const sala=()=>{const P=pisoDe(X.yo.x),x=X.yo.x-OX[P],f=OY[P]-X.yo.y;if(P===3)return sala3(x,f);if(P===2)return sala2(x,f);return f<9.2?(x<8?'Cripta · Osario':x>19?'Cripta · Cámara del tesoro':'Cripta · Trono del Guardián'):f<21?(x<9?'Cripta · Sarcófagos':x>18?'Cripta · Sala hundida':'Cripta · Gran sala'):x<8?'Cripta · Nido de ratas':x>19?'Cripta · Pozo de huesos':'Cripta · Entrada'};
 const campa=p=>p.x>170&&hip((p.x-184.3)/4.4,(p.y+9.6)/3.4)<1;
-export const segura=p=>campa(p)||X.CASAS[3].f>.5||X.CASAS[2].f>.5||hip(p.x-20.9,p.y+17.5)<3;
+export const segura=p=>p.x>240||campa(p)||X.CASAS[3].f>.5||X.CASAS[2].f>.5||hip(p.x-20.9,p.y+17.5)<3;
 // ---------- posturas: giros sobre los huesos, medidos con el heroe mirando a +x (y = izquierda, z = arriba)
 const HU=['Spine1','RightArm','RightForeArm','RightHand','LeftArm','LeftForeArm'];
 const POS=[ // guardia, ataque [t,postura], giro

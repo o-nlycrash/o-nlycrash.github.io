@@ -15,5 +15,19 @@ export const NPCS=[
  {f:'guardia',n:'Sigrid',o:'Guardia',x:8.4,y:-38.75,a:-1.57,g:'look_around',ruta:[[8.35,-30.5],[8.35,-26.5],[8.4,-38.75]],alc:1.9,
   d:['Hago la ronda hasta la plaza. Todo tranquilo, por ahora.','¿Viste la luz azul de la cripta? No estaba ahí la semana pasada.']},
  {f:'guardia',n:'Bram',o:'Explorador',ga:2.3,ti:[1.05,1.08,.86],x:187.0,y:-9.2,a:3.0,g:'look_around',alc:2.3,
-  d:['Siéntate junto al fuego. Mientras arda, nada del bosque se acerca aquí.','Al sur está la guarida de los lobos, y al este, cruzando el río, el claro de las arañas.','En el claro maldito despertó algo viejo, con cuernos y fuego en el pecho. No vayas sin nivel 10 y buenas pociones.','El camino del este lleva a otra ciudad, pero los bandidos lo cortaron.']}
+  d:['Siéntate junto al fuego. Mientras arda, nada del bosque se acerca aquí.','Al sur está la guarida de los lobos, y al este, cruzando el río, el claro de las arañas.','En el claro maldito despertó algo viejo, con cuernos y fuego en el pecho. No vayas sin nivel 10 y buenas pociones.','El camino del este lleva a Puerto Bruma. Está lleno de bandidos, pero ya se puede pasar.']},
+ {f:'capitan',ga:1.35,n:'Rufo',o:'Capitán del Gaviota Negra',x:274.70,y:-26.30,a:-1.9,g:'look_around',alc:2.2,
+  d:['¡Ah del muelle! Este es el Gaviota Negra, y todavía flota.','Hay otras ciudades al otro lado de la niebla. Cuando se levante, zarpamos.','Algo grande pasó bajo mi quilla anoche. No era una ballena.']},
+ {f:'pescadora',ga:1.2,n:'Nerea',o:'Pescadora',x:279.75,y:-18.40,a:-1.57,g:'look_around',alc:2.1,
+  d:['¡Pescado fresco! Bueno... fresco de ayer.','Las redes salen rotas desde hace una semana. Algo las muerde desde abajo.','Si buscas problemas, pega la oreja a la reja vieja, junto al puesto verde.']},
+ {f:'tabernero',n:'Baltasar',o:'Tabernero',x:281.80,y:-9.95,a:-1.57,g:'agree',alc:2.4,casa:10,ti:[.92,1,1.08],
+  d:['Bienvenido a El Ancla Rota. La sopa es de pescado. Todo es de pescado.','Los marineros dicen que el farero lleva un mes sin bajar.','Descansa los pies. El mar no se va a ir a ningún lado.']},
+ {f:'tendera',n:'Odalys',o:'Almacenera',x:289.80,y:2.05,a:-1.57,g:'greet_01',alc:2.6,casa:9,serv:'tienda',bt:'Comerciar',ti:[.88,1,1.12],
+  d:['Pociones, runas y cuerda. Lo que no trae el barco, no lo tengo.','Te compro pieles, colmillos y seda de araña. En el puerto todo se aprovecha.']},
+ {f:'banquero',n:'Severino',o:'Banquero',x:298.30,y:-6.60,a:-1.57,g:'agree',ruta:[[297.60,-6.60],[299.00,-6.60],[298.30,-6.60]],alc:2.6,casa:14,serv:'banco',bt:'Abrir el banco',ti:[.95,1,1.06],
+  d:['Es la misma bóveda que en el Pueblo de las Cenizas. Lo que guardaste allá, aquí está.','El oro del banco no se pierde nunca, ni en el fondo del mar.']},
+ {f:'herrero',n:'Bruno',o:'Carpintero de ribera',x:264.80,y:-13.70,a:-1.57,g:'chop',h:'agree',alc:2.2,
+  d:['Este casco estará listo antes del invierno. Si el invierno espera.','La madera la traen del bosque. Desde que despertó el Guardián Maldito, cuesta el doble.']},
+ {f:'guardia',n:'Garrido',o:'Guardia del puerto',x:269.20,y:4.20,a:-1.57,g:'look_around',alc:1.9,
+  d:['Bienvenido a Puerto Bruma. Aquí adentro estás a salvo.','El depósito grande está a la derecha del malecón. La taberna, junto a la plaza del ancla.']}
 ];
