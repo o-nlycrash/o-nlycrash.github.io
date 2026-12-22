@@ -17,6 +17,9 @@ export const PAGA={cola:6,hueso:5,oxidada:28,sello:350,ascuaV:17,placaN:42,coron
 // runas en la tienda: precio de compra y de venta
 export const RUNA={r_dardo:14,r_campo:32,r_rayo:38,r_vida:90,r_para:80,r_fuego:52,r_hielo:52,r_muro:85,r_fin:120}, BLANCA=10;
 for(const k in RUNA)PAGA[k]=Math.max(3,Math.round(RUNA[k]*.22)); PAGA.runaB=3;
+// compradores que pagan mejor ciertas cosas
+export const ESPECIAL={Bram:{piel:22,colmillo:13},Nerea:{seda:20},Bruno:{corazonB:690,hueso:8},'Tobías':{cola:10},Rufo:{corona:920,ascuaV:25},Borgan:{oxidada:44,placaN:62}};
+export const DICE={Bram:'Pieles y colmillos: con eso se pasa el invierno.',Nerea:'La seda buena la pago como pescado grande.',Bruno:'Madera viva y huesos para la cola. Nada más.','Tobías':'Las colas son para... no preguntes por el estofado.',Rufo:'Reliquias y brasas. En otro puerto valen el doble.'};
 export const venta=k=>PAGA[k]||(EQ[k]?EQ[k].vende||Math.max(5,Math.round(EQ[k].p*.3)):0);
 // forja: hasta +5
 export const TOPE=5, forja=(k,m)=>{const e=EQ[k],b=Math.max(e.p||900,120);return{oro:Math.round(b*[.25,.4,.65,1,1.5][m]/5)*5,hueso:[2,4,6,9,12][m],sello:m===4?1:0}};
