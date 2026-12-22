@@ -2,6 +2,15 @@
 const $=i=>document.getElementById(i), T='#0b0d12';
 const s=(b)=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="${T}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${b}</g></svg>`;
 const frasco=(c,l)=>s(`<path d="M16 6h8v8l7 10a7 7 0 0 1-6 11H15a7 7 0 0 1-6-11l7-10z" fill="#8fa3ad"/><path d="M12.5 21h15l2.500 4a5.500 5.500 0 0 1-5 7.500H15A5.500 5.500 0 0 1 10 25z" fill="${c}" stroke="none"/><path d="M14 25q2 5 6 5" fill="none" stroke="${l}" stroke-width="2"/><rect x="15" y="4" width="10" height="5" rx="1" fill="#8a5a2c"/>`);
+import {EQ} from './objetos.js';
+const espada=(a,b,g,m)=>s(`<path d="M31 4h5v5L18 27l-5-5z" fill="${a}"/><path d="M33 7L16 24" stroke="${b}" stroke-width="1.600"/><path d="M9 19l12 12" stroke-width="7"/><path d="M9 19l12 12" stroke="${g}" stroke-width="3.200"/><path d="M13 27l-7 7" stroke-width="7"/><path d="M13 27l-7 7" stroke="${m}" stroke-width="3"/>`);
+const ballesta=(m,a,g)=>s(`<path d="M6 34L30 10" stroke-width="8"/><path d="M6 34L30 10" stroke="${m}" stroke-width="4.500"/><path d="M14 5c10-1 20 9 21 21" fill="none" stroke-width="7"/><path d="M14 5c10-1 20 9 21 21" fill="none" stroke="${a}" stroke-width="3.600"/><path d="M14 5L35 26" stroke="#d8cba8" stroke-width="1.400"/><path d="M36 4l-3 9-6-6z" fill="${g}"/>`);
+const baston=(m,o,b,x='')=>s(`<path d="M7 35L25 15" stroke-width="7"/><path d="M7 35L25 15" stroke="${m}" stroke-width="3.400"/>${x}<circle cx="28" cy="11" r="7" fill="${o}"/><circle cx="26" cy="9" r="2.400" fill="${b}" stroke="none"/>`);
+const escudo=(c,b,m)=>s(`<path d="M20 4l13 4v11c0 9-6 14-13 17C13 33 7 28 7 19V8z" fill="${c}"/><path d="M20 5v30M8 18h24" stroke="${b}" stroke-width="2.600"/><circle cx="20" cy="18" r="4.600" fill="${m}"/>`);
+const yelmo=(c,l,x='')=>s(`<path d="M7 27V18C7 9 13 5 20 5s13 4 13 13v9l-5 6V22H12v11z" fill="${c}"/><path d="M20 5v17M7 21h26" stroke="${l}" stroke-width="2.200"/>${x}`);
+const torso=(c,l,x='')=>s(`<path d="M12 5l8 4 8-4 7 7-5 6v17H10V18l-5-6z" fill="${c}"/><path d="M20 9v26M10 24h20" stroke="${l}" stroke-width="2.200"/>${x}`);
+const botas=(c,l)=>s(`<path d="M9 6h9v17l7 5c5 1 8 2 8 6H9z" fill="${c}"/><path d="M9 12h9M9 30h23" stroke="${l}" stroke-width="2.400"/>`);
+const grande=(c,l)=>s(`<path d="M15 5h10v7l9 11a9 9 0 0 1-7 13H13A9 9 0 0 1 6 23l9-11z" fill="#8fa3ad"/><path d="M10 20h20l3 5a7 7 0 0 1-6 9H13a7 7 0 0 1-6-9z" fill="${c}" stroke="none"/><path d="M12 25q2 6 7 6" fill="none" stroke="${l}" stroke-width="2.200"/><path d="M14 3h12v6H14z" fill="#c8902c"/>`);
 export const OBJ={
  espada:{n:'Espada corta',i:s('<path d="M31 5l4 0 0 4L18 26l-4-4z" fill="#a9b6bf"/><path d="M33 7L17 23" stroke="#e3ebef" stroke-width="1.500"/><path d="M10 20l10 10" stroke-width="7"/><path d="M10 20l10 10" stroke="#b98a35" stroke-width="3"/><path d="M13 27l-7 7" stroke-width="7"/><path d="M13 27l-7 7" stroke="#7a4722" stroke-width="3"/>')},
  escudo:{n:'Escudo de roble',i:s('<path d="M20 4l13 4v11c0 9-6 14-13 17C13 33 7 28 7 19V8z" fill="#8a5427"/><path d="M20 4v32M7.500 19h25" stroke="#4c2c14" stroke-width="2"/><path d="M20 4l13 4v11c0 9-6 14-13 17C13 33 7 28 7 19V8z" fill="none"/><circle cx="20" cy="18" r="5" fill="#9aa7b0"/>')},
@@ -11,6 +20,15 @@ export const OBJ={
  oro:{n:'Moneda de oro',m:1,i:s('<ellipse cx="14" cy="28" rx="9" ry="5" fill="#c8902c"/><ellipse cx="14" cy="24" rx="9" ry="5" fill="#e8b545"/><ellipse cx="27" cy="25" rx="8" ry="4.500" fill="#c8902c"/><ellipse cx="27" cy="21" rx="8" ry="4.500" fill="#e8b545"/><ellipse cx="19" cy="15" rx="8" ry="4.500" fill="#f4cc66"/>')},
  flecha:{n:'Flecha',m:1,i:s('<path d="M8 32L29 11" stroke-width="6"/><path d="M8 32L29 11" stroke="#9a6733" stroke-width="2.600"/><path d="M34 6l-3 11-8-8z" fill="#a9b6bf"/><path d="M6 28l6-1 1 7-6 1z" fill="#c0463a"/>')},
  calabaza:{n:'Calabaza',m:1,i:s('<ellipse cx="12.500" cy="24" rx="8" ry="9" fill="#c96a1e"/><ellipse cx="27.500" cy="24" rx="8" ry="9" fill="#c96a1e"/><ellipse cx="20" cy="24" rx="7.500" ry="10" fill="#e58a33"/><path d="M20 14c0-4 2-6 5-7" stroke-width="6"/><path d="M20 14c0-4 2-6 5-7" stroke="#5f7a35" stroke-width="2.600"/>')},
+ larga:{n:'Espada larga',i:espada('#b9c8d4','#f2f8fb','#d0a040','#5a3a80')},vigia:{n:'Hoja del vigía',i:espada('#7fa6d8','#dcecff','#e6c25a','#2c4a7a')},negra:{n:'Hoja negra',i:espada('#3a3d4c','#ff6a4a','#b03a2a','#20222c')},
+ ballesta:{n:'Ballesta ligera',i:ballesta('#8a5a2c','#a9b6bf','#cfd8de')},caza:{n:'Ballesta de caza',i:ballesta('#6b4522','#c39a4a','#e9eef2')},asedio:{n:'Ballesta de asedio',i:ballesta('#3c4a66','#8fb4e0','#e9f4ff')},real:{n:'Ballesta real',i:ballesta('#7a2a2a','#f0c850','#fff2c0')},
+ brasa:{n:'Bastón de brasas',i:baston('#8a5a2c','#f0741c','#ffe08a')},ascua:{n:'Bastón de ascuas',i:baston('#5a3a22','#ff5a2a','#ffd45e','<path d="M20 12l-4-5M27 20l6 3" stroke="#d0a040" stroke-width="3"/>')},igneo:{n:'Bastón ígneo',i:baston('#4a2a4a','#e02a1a','#ffb05a','<path d="M19 13l-5-7M26 21l8 4" stroke="#e6c25a" stroke-width="3.400"/>')},volcan:{n:'Cetro del volcán',i:baston('#25232c','#ffb01c','#fff6cf','<path d="M18 14l-7-7M26 22l9 6" stroke="#c0301a" stroke-width="4"/>')},
+ rama:{n:'Rama helada',i:baston('#6b4a2a','#7cc8f2','#f2fcff')},escarcha:{n:'Rama de escarcha',i:baston('#4a5a3a','#5cb4e8','#eafaff','<path d="M20 12l-5-3M27 20l4 5" stroke="#7fae5a" stroke-width="3"/>')},glaciar:{n:'Báculo del glaciar',i:baston('#3a5a6a','#3aa0f0','#ffffff','<path d="M19 13l-5-7M26 21l8 4" stroke="#bfeaff" stroke-width="3.400"/>')},invernal:{n:'Báculo invernal',i:baston('#e4eef4','#8a7cf2','#ffffff','<path d="M18 14l-7-7M26 22l9 6" stroke="#7fd8ff" stroke-width="4"/>')},
+ eshierro:{n:'Escudo de hierro',i:escudo('#6f7f8c','#3f4a54','#d0a040')},estorre:{n:'Escudo de la torre',i:escudo('#2f4f8c','#d9b04a','#f2e2a0')},
+ gorro:{n:'Gorro de cuero',i:yelmo('#8a5a34','#573619')},capucha:{n:'Capucha encantada',i:yelmo('#4a3a78','#b48cf0','<circle cx="20" cy="13" r="3" fill="#7ff0ff"/>')},yelmo:{n:'Yelmo de la guardia',i:yelmo('#9fb0bd','#d0a040')},yelmoG:{n:'Yelmo del Guardián',i:yelmo('#2f3f46','#7fae90','<path d="M8 14L2 5l9 4M32 14l6-9-9 4" fill="#c9bfa0"/><path d="M13 24h5M22 24h5" stroke="#7ff0ff" stroke-width="3"/>')},
+ cuero:{n:'Coraza de cuero',i:torso('#8a5a34','#573619')},malla:{n:'Cota de malla',i:torso('#8896a2','#55626e','<path d="M13 15l3 3 3-3 3 3 3-3" stroke="#cfd8de" stroke-width="1.600" fill="none"/>')},tunica:{n:'Túnica encantada',i:torso('#4a3a78','#b48cf0')},placas:{n:'Armadura de placas',i:torso('#b4c2cd','#d0a040')},manto:{n:'Manto arcano',i:torso('#7a2438','#f0c850','<circle cx="20" cy="15" r="3" fill="#7ff0ff"/>')},
+ botas:{n:'Botas de cuero',i:botas('#8a5a34','#573619')},grebas:{n:'Grebas de hierro',i:botas('#7d8a94','#3f4a54')},viento:{n:'Botas del viento',i:botas('#3f8a6a','#c9f7d8')},
+ vidaG:{n:'Poción grande de vida',m:1,i:grande('#d8261c','#ffb0a0')},manaG:{n:'Poción grande de maná',m:1,i:grande('#2450c8','#a8c8ff')},
  cola:{n:'Cola de rata',m:1,i:s('<path d="M5 31c8 5 13-2 11-9s2-14 10-13 8 10 2 11" stroke-width="8" fill="none"/><path d="M5 31c8 5 13-2 11-9s2-14 10-13 8 10 2 11" stroke="#d98a86" stroke-width="4" fill="none"/>')},
  hueso:{n:'Hueso viejo',m:1,i:s('<path d="M11 24L24 11a5 5 0 1 1 6-1 5 5 0 1 1-1 6L16 29a5 5 0 1 1-6 1 5 5 0 1 1 1-6z" fill="#e4d9bb"/><path d="M15 25L25 15" stroke="#b5a884" stroke-width="2"/>')},
  oxidada:{n:'Espada oxidada',i:s('<path d="M31 5l4 0 0 4L18 26l-4-4z" fill="#9a6a45"/><path d="M33 7L17 23" stroke="#c79a6c" stroke-width="1.500"/><path d="M10 20l10 10" stroke-width="7"/><path d="M10 20l10 10" stroke="#6b5a45" stroke-width="3"/><path d="M13 27l-7 7" stroke-width="7"/><path d="M13 27l-7 7" stroke="#4d3423" stroke-width="3"/>')},
@@ -18,9 +36,10 @@ export const OBJ={
  carta:{n:'Carta de bienvenida',txt:'Bienvenido a Cenizas. Este casillero es tuyo: lo que guardes aquí estará en todos los depósitos del reino. — El banquero',i:s('<path d="M5 10h30v21H5z" fill="#d9c8a0"/><path d="M5 10l15 12 15-12" fill="none"/><circle cx="20" cy="24" r="4.500" fill="#a8302a"/>')}
 };
 const LIM={moch:16,cofre:40,alm:40,band:20}, LL='cenizas-deposito-1';
-const nuevo=()=>({moch:[['espada',1],['escudo',1],['casco',1],['vida',12],['mana',8],['oro',150],['flecha',60],['calabaza',3]],cofre:[],alm:[],band:[['carta',1]]});
+const nuevo=()=>({moch:[['gorro',1],['vida',12],['mana',8],['oro',150],['flecha',60],['calabaza',3]],cofre:[],alm:[],band:[['carta',1]]});
 const valido=d=>d&&Object.keys(LIM).every(k=>Array.isArray(d[k])&&d[k].length<=LIM[k]&&d[k].every(o=>Array.isArray(o)&&Object.hasOwn(OBJ,o[0])&&Number.isInteger(o[1])&&o[1]>0));
 let D; try{D=JSON.parse(localStorage.getItem(LL))}catch(e){} if(!valido(D))D=nuevo();
+if(!(Number.isFinite(D.banco)&&D.banco>=0))D.banco=0; D.banco=Math.floor(D.banco);
 const guarda=()=>{try{localStorage.setItem(LL,JSON.stringify(D))}catch(e){}};
 const TAB={cofre:['Cofre','Guarda de todo'],alm:['Almacén','Solo lo que se apila'],band:['Bandeja','Cartas, paquetes y compras'],merc:['Mercado','Comprar y vender']};
 let tab='cofre',abierta=false;
@@ -32,7 +51,7 @@ export function mueve(de,a,ix){
   const ya=O.m&&D[a].find(q=>q[0]===o[0]); if(!ya&&D[a].length>=LIM[a]){di(a==='moch'?'Tu mochila está llena.':'No queda espacio.');return false}
   D[de].splice(ix,1); if(ya)ya[1]+=o[1];else D[a].push(o); guarda(); di(O.txt&&a==='moch'?O.txt:(a==='moch'?'Sacaste: ':'Guardaste: ')+O.n+(o[1]>1?' ×'+o[1]:'')); return true;
 }
-function rejilla(el,k,n){ el.textContent=''; for(let i=0;i<n;i++){const o=D[k][i],b=document.createElement(o?'button':'div');b.className='hu';if(o){b.innerHTML=OBJ[o[0]].i+(o[1]>1?`<b>${o[1]}</b>`:'');b.title=OBJ[o[0]].n;b.setAttribute('aria-label',(k==='moch'?'Guardar ':'Sacar ')+OBJ[o[0]].n+(o[1]>1?', '+o[1]:''));b.onclick=()=>{mueve(k,k==='moch'?tab:'moch',i);dibuja()}}el.append(b)} }
+function rejilla(el,k,n){ el.textContent=''; for(let i=0;i<n;i++){const o=D[k][i],b=document.createElement(o?'button':'div');b.className='hu';if(o){b.innerHTML=OBJ[o[0]].i+(o[1]>1?`<b>${o[1]}</b>`:o[2]?`<b>+${o[2]}</b>`:'');b.title=OBJ[o[0]].n;b.setAttribute('aria-label',(k==='moch'?'Guardar ':'Sacar ')+OBJ[o[0]].n+(o[1]>1?', '+o[1]:''));b.onclick=()=>{mueve(k,k==='moch'?tab:'moch',i);dibuja()}}el.append(b)} }
 function dibuja(){
   document.querySelectorAll('#dtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab)); $('dsub').textContent=TAB[tab][1]+(tab==='merc'?'':` · ${D[tab].length}/${LIM[tab]}`);
   const m=tab==='merc'; $('dg').hidden=m;$('dmer').hidden=!m; if(!m)rejilla($('dg'),tab,Math.max(D[tab].length,LIM[tab])); $('dmo').textContent=`Mochila · ${D.moch.length}/${LIM.moch}`; rejilla($('dm'),'moch',LIM.moch);
@@ -41,8 +60,16 @@ for(const k in TAB){const b=document.createElement('button');b.textContent=TAB[k
 export const ventana={get abierta(){return abierta},abre(n){abierta=true;tab='cofre';$('dtit').textContent='Casillero '+n;di('Toca un objeto para guardarlo o sacarlo.');dibuja();$('dep').hidden=false;$('dv').focus({preventScroll:true})},cierra(){if(!abierta)return;abierta=false;$('dep').hidden=true},datos:()=>D,reinicia(){D=nuevo();guarda()}};
 $('dx').onclick=()=>ventana.cierra(); addEventListener('keydown',e=>{if(e.key==='Escape')ventana.cierra()});
 
-// pociones que lleva encima
+// lo que lleva encima
 export const cuenta=k=>D.moch.reduce((a,o)=>a+(o[0]===k?o[1]:0),0);
-export const gasta=k=>{const i=D.moch.findIndex(o=>o[0]===k);if(i<0)return false;if(--D.moch[i][1]<1)D.moch.splice(i,1);guarda();return true};
-// recoger botin: devuelve false si no cabe
-export const suma=(k,n)=>{const O=OBJ[k],y=O.m&&D.moch.find(q=>q[0]===k);if(y)y[1]+=n;else{if(D.moch.length>=LIM.moch)return false;D.moch.push([k,n])}guarda();return true};
+export const quita=(k,n=1)=>{if(cuenta(k)<n)return false;for(let i=D.moch.length-1;i>=0&&n>0;i--){const o=D.moch[i];if(o[0]!==k)continue;const q=Math.min(n,o[1]);o[1]-=q;n-=q;if(o[1]<1)D.moch.splice(i,1)}guarda();return true};
+export const gasta=k=>quita(k,1);
+export const saca=ix=>{const o=D.moch.splice(ix,1)[0];guarda();return o};
+export const cabe=k=>D.moch.length<LIM.moch||!!(OBJ[k].m&&D.moch.some(q=>q[0]===k));
+export const suma=(k,n,mj)=>{const O=OBJ[k],y=O.m&&D.moch.find(q=>q[0]===k);if(y)y[1]+=n;else{if(D.moch.length>=LIM.moch)return false;D.moch.push(mj?[k,n,mj]:[k,n])}guarda();return true};
+export const mochila=()=>D.moch, LLENA=LIM.moch;
+// dinero: primero el de la mochila, luego el del banco
+export const banco=()=>D.banco, dinero=()=>cuenta('oro')+D.banco;
+export const paga=n=>{if(dinero()<n)return false;const a=Math.min(n,cuenta('oro'));if(a)quita('oro',a);D.banco-=n-a;guarda();return true};
+export const cobra=n=>{if(!suma('oro',n)){D.banco+=n;guarda()}};
+export const mete=n=>{n=Math.min(n,cuenta('oro'));if(n<1)return 0;quita('oro',n);D.banco+=n;guarda();return n}, retira=n=>{n=Math.min(n,D.banco);if(n<1)return 0;if(!suma('oro',n))return -1;D.banco-=n;guarda();return n};

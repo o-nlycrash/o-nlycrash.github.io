@@ -1,0 +1,21 @@
+// Equipo y precios, sin graficos. s: ranura, v: vocaciones (0 caballero, 1 paladin, 2 mago, 3 druida), nv: nivel, t: categoria del modelo
+export const RAN={arma:'Arma',escudo:'Escudo',casco:'Cabeza',torso:'Cuerpo',botas:'Pies'};
+const M=[2,3],F=[0,1],T=[0,1,2,3];
+export const EQ={
+ espada:{s:'arma',v:[0],nv:1,t:0,atk:24,p:60},larga:{s:'arma',v:[0],nv:5,t:1,atk:30,p:420},vigia:{s:'arma',v:[0],nv:10,t:2,atk:37,p:1600},negra:{s:'arma',v:[0],nv:16,t:3,atk:46,p:5200},
+ ballesta:{s:'arma',v:[1],nv:1,t:0,atk:24,p:60},caza:{s:'arma',v:[1],nv:5,t:1,atk:29,poder:1.06,p:420},asedio:{s:'arma',v:[1],nv:10,t:2,atk:36,poder:1.13,p:1600},real:{s:'arma',v:[1],nv:16,t:3,atk:44,poder:1.2,p:5200},
+ brasa:{s:'arma',v:[2],nv:1,t:0,vara:[8,18],p:60},ascua:{s:'arma',v:[2],nv:5,t:1,vara:[13,25],poder:1.07,p:420},igneo:{s:'arma',v:[2],nv:10,t:2,vara:[20,35],poder:1.15,p:1600},volcan:{s:'arma',v:[2],nv:16,t:3,vara:[29,48],poder:1.24,p:5200},
+ rama:{s:'arma',v:[3],nv:1,t:0,vara:[7,16],p:60},escarcha:{s:'arma',v:[3],nv:5,t:1,vara:[12,23],poder:1.07,p:420},glaciar:{s:'arma',v:[3],nv:10,t:2,vara:[18,33],poder:1.15,p:1600},invernal:{s:'arma',v:[3],nv:16,t:3,vara:[27,45],poder:1.24,p:5200},
+ escudo:{s:'escudo',v:[0],nv:1,t:0,arm:1,def:.35,p:50},eshierro:{s:'escudo',v:[0],nv:6,t:1,arm:2,def:.45,p:480},estorre:{s:'escudo',v:[0],nv:12,t:2,arm:4,def:.58,p:2100},
+ gorro:{s:'casco',v:T,nv:1,arm:1,p:45},casco:{s:'casco',v:F,nv:3,arm:2,p:160},capucha:{s:'casco',v:M,nv:6,arm:2,poder:1.03,p:420},yelmo:{s:'casco',v:F,nv:10,arm:4,p:1100},yelmoG:{s:'casco',v:T,nv:8,arm:5,p:0,vende:900},
+ cuero:{s:'torso',v:T,nv:1,arm:2,p:90},malla:{s:'torso',v:F,nv:6,arm:5,p:560},tunica:{s:'torso',v:M,nv:6,arm:4,poder:1.05,p:560},placas:{s:'torso',v:F,nv:12,arm:9,p:2600},manto:{s:'torso',v:M,nv:12,arm:6,poder:1.1,p:2600},
+ botas:{s:'botas',v:T,nv:1,arm:1,p:60},grebas:{s:'botas',v:T,nv:7,arm:2,p:460},viento:{s:'botas',v:T,nv:9,arm:1,vel:1.12,p:2400}};
+export const INICIO=['espada','ballesta','brasa','rama'];
+// lo que se vende en la tienda y lo que pagan por el botin
+export const POCION={vida:{p:50,c:'v',a:[70,110]},mana:{p:56,c:'m',a:[50,80]},vidaG:{p:115,nv:8,c:'v',a:[170,250]},manaG:{p:93,nv:8,c:'m',a:[120,180]}};
+export const PAGA={cola:6,hueso:5,oxidada:28,sello:350,calabaza:2,flecha:1,vida:12,mana:14,vidaG:28,manaG:23};
+export const venta=k=>PAGA[k]||(EQ[k]?EQ[k].vende||Math.max(5,Math.round(EQ[k].p*.3)):0);
+// forja: hasta +5
+export const TOPE=5, forja=(k,m)=>{const e=EQ[k],b=Math.max(e.p||900,120);return{oro:Math.round(b*[.25,.4,.65,1,1.5][m]/5)*5,hueso:[2,4,6,9,12][m],sello:m===4?1:0}};
+export const suma=(k,m)=>{const e=EQ[k];return{atk:e.atk?e.atk+m*2:0,vara:e.vara?e.vara.map(x=>Math.round(x*(1+m*.07))):null,arm:(e.arm||0)+(e.arm?m:0),def:e.def?e.def+m*.02:0,poder:(e.poder||1)+(e.s==='arma'&&!(e.v[0]===0)?m*.02:0),vel:e.vel||1}};
+export const bendicion=n=>50+n*25;

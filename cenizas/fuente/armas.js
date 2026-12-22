@@ -1,10 +1,10 @@
 // Armas de los heroes y cuerpos de paja: geometria por codigo con una paleta pequena.
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-const COL={acero:[176,188,200],aceroL:[222,232,240],hierro:[92,98,112],oro:[206,158,70],madera:[128,82,46],maderaO:[86,54,32],cuero:[104,56,36],azul:[70,96,150],brasa:[255,150,50,0],hielo:[140,225,255,0],hoja:[84,124,58],paja:[196,160,86],pajaO:[150,116,58],calabaza:[214,112,34],calabazaO:[170,80,26],tela:[74,48,78],telaO:[52,34,58],luz:[255,190,70,0],cuerda:[92,66,40],oxido:[150,104,74],oxidoO:[104,74,58],negro:[104,110,126],bronce:[120,168,140],frio:[110,235,255,0]};
-const K=Object.keys(COL),d=new Uint8Array(32*4*4); K.forEach((k,i)=>{for(let y=0;y<4;y++)d.set([...COL[k].slice(0,3),COL[k][3]===undefined?255:COL[k][3]],(y*32+i)*4)});
-const pal=new T.DataTexture(d,32,4);pal.magFilter=pal.minFilter=T.NearestFilter;pal.colorSpace=T.NoColorSpace;pal.needsUpdate=true; export const paleta=pal;
-const pinta=(g,k)=>{ g=g.index?g.toNonIndexed():g; g.computeVertexNormals(); const n=g.attributes.position.count,u=new Float32Array(n*2),i=(K.indexOf(k)+.5)/32;for(let j=0;j<n;j++){u[j*2]=i;u[j*2+1]=.5} g.setAttribute('uv',new T.BufferAttribute(u,2)); return g };
+const COL={acero:[176,188,200],aceroL:[222,232,240],hierro:[92,98,112],oro:[206,158,70],madera:[128,82,46],maderaO:[86,54,32],cuero:[104,56,36],azul:[70,96,150],brasa:[255,150,50,0],hielo:[140,225,255,0],hoja:[84,124,58],paja:[196,160,86],pajaO:[150,116,58],calabaza:[214,112,34],calabazaO:[170,80,26],tela:[74,48,78],telaO:[52,34,58],luz:[255,190,70,0],cuerda:[92,66,40],oxido:[150,104,74],oxidoO:[104,74,58],negro:[104,110,126],bronce:[120,168,140],frio:[110,235,255,0],azulO:[96,132,186],azulL:[196,222,255],noche:[54,56,72],sangre:[214,62,40],rojo:[150,40,38],oroL:[246,208,104],moral:[104,64,128],blanco:[232,240,246],volcan:[255,190,40,0],rubi:[255,70,40,0],zafiro:[70,150,255,0],violeta:[170,140,255,0],verde:[70,130,96]};
+const K=Object.keys(COL),d=new Uint8Array(64*4*4); K.forEach((k,i)=>{for(let y=0;y<4;y++)d.set([...COL[k].slice(0,3),COL[k][3]===undefined?255:COL[k][3]],(y*64+i)*4)});
+const pal=new T.DataTexture(d,64,4);pal.magFilter=pal.minFilter=T.NearestFilter;pal.colorSpace=T.NoColorSpace;pal.needsUpdate=true; export const paleta=pal;
+let TI={}; const pinta=(g,k)=>{ g=g.index?g.toNonIndexed():g; g.computeVertexNormals(); const n=g.attributes.position.count,u=new Float32Array(n*2),i=(K.indexOf(TI[k]||k)+.5)/64;for(let j=0;j<n;j++){u[j*2]=i;u[j*2+1]=.5} g.setAttribute('uv',new T.BufferAttribute(u,2)); return g };
 const M=(g,p,r,s)=>{const m=new T.Matrix4().compose(new T.Vector3(...(p||[0,0,0])),new T.Quaternion().setFromEuler(new T.Euler(...(r||[0,0,0]))),new T.Vector3(...(s||[1,1,1])));return g.applyMatrix4(m)};
 const caja=(k,s,p,r)=>pinta(M(new T.BoxGeometry(...s),p,r),k);
 const cil=(k,r0,r1,h,n,p,r)=>pinta(M(new T.CylinderGeometry(r1,r0,h,n),p,[(r?r[0]:0)+Math.PI/2,r?r[1]:0,r?r[2]:0]),k);  // eje z
@@ -29,3 +29,11 @@ export const ARMAS={
    bola('calabaza',.27,[0,0,1.62],[1,1.08,.84],10),...[0,1,2,3,4,5,6].map(i=>{const a=i*.898;return bola('calabazaO',.10,[Math.cos(a)*.215,Math.sin(a)*.235,1.62],[.55,.55,1.85],6)}),caja('hoja',[.06,.06,.17],[-.02,0,1.89],[0,-.3,0]),
    ...[1,-1].map(s=>pinta(M(new T.CylinderGeometry(.075,.075,.05,3),[.268,s*.105,1.68],[0,0,Math.PI/2+s*.15]),'luz')),...[-2,-1,0,1,2].map(i=>caja('luz',[.05,.055,.05+(i%2?.03:0)],[.27-Math.abs(i)*.018,i*.062,1.515+Math.abs(i)*.016]))])
 };
+
+// modelos por categoria: cambia los colores y un poco el tamano
+const TONOS={espada:[{},{oro:'oroL',cuero:'moral',acero:'aceroL',aceroL:'blanco'},{acero:'azulO',aceroL:'azulL',oro:'oroL',cuero:'azul'},{acero:'noche',aceroL:'sangre',oro:'rojo',cuero:'negro'}],
+ ballesta:[{},{madera:'maderaO',acero:'oro',aceroL:'blanco'},{madera:'azul',maderaO:'noche',acero:'azulL',hierro:'azulO'},{madera:'rojo',maderaO:'noche',acero:'oroL',hierro:'oro',aceroL:'volcan'}],
+ baston:[{},{madera:'maderaO',brasa:'rubi'},{madera:'moral',oro:'oroL',brasa:'rubi'},{madera:'noche',oro:'sangre',brasa:'volcan',cuero:'rojo'}],
+ rama:[{},{maderaO:'verde',hielo:'zafiro'},{maderaO:'azulO',hoja:'azulL',hielo:'zafiro'},{maderaO:'blanco',hoja:'azulL',hielo:'violeta',cuero:'azul'}],
+ escudo:[{azul:'madera',hierro:'maderaO',aceroL:'hierro'},{azul:'acero',oro:'oroL'},{azul:'azul',hierro:'oro',aceroL:'oroL'}]};
+export const modelo=(n,t)=>{TI=(TONOS[n]&&TONOS[n][t])||{};const g=ARMAS[n]();TI={};return g};
