@@ -14,6 +14,9 @@ export const INICIO=['espada','ballesta','brasa','rama'];
 // lo que se vende en la tienda y lo que pagan por el botin
 export const POCION={vida:{p:50,c:'v',a:[70,110]},mana:{p:56,c:'m',a:[50,80]},vidaG:{p:115,nv:8,c:'v',a:[170,250]},manaG:{p:93,nv:8,c:'m',a:[120,180]}};
 export const PAGA={cola:6,hueso:5,oxidada:28,sello:350,ascuaV:17,placaN:42,corona:650,calabaza:2,flecha:1,vida:12,mana:14,vidaG:28,manaG:23};
+// runas en la tienda: precio de compra y de venta
+export const RUNA={r_dardo:14,r_campo:32,r_rayo:38,r_vida:90,r_para:80,r_fuego:52,r_hielo:52,r_muro:85,r_fin:120}, BLANCA=10;
+for(const k in RUNA)PAGA[k]=Math.max(3,Math.round(RUNA[k]*.22)); PAGA.runaB=3;
 export const venta=k=>PAGA[k]||(EQ[k]?EQ[k].vende||Math.max(5,Math.round(EQ[k].p*.3)):0);
 // forja: hasta +5
 export const TOPE=5, forja=(k,m)=>{const e=EQ[k],b=Math.max(e.p||900,120);return{oro:Math.round(b*[.25,.4,.65,1,1.5][m]/5)*5,hueso:[2,4,6,9,12][m],sello:m===4?1:0}};

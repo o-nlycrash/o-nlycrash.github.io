@@ -22,7 +22,23 @@ export const HECH=[
  [{id:'hielo',n:'Lanza de hielo',mana:20,niv:1,cd:2,alc:5.2,t:'uno',f:mag(1.4,10,2.2,18),frena:2.5},{id:'cura',n:'Savia de la tierra',mana:25,niv:1,cd:1.5,t:'cura',rad:3.2,f:mag(3.2,26,5.6,44)},{id:'ventisca',n:'Ventisca',mana:40,niv:2,cd:4,rad:2.6,t:'yo',f:mag(1.6,12,2.7,24),frena:4},
   {id:'zarza',n:'Zarza venenosa',mana:25,niv:4,cd:4,alc:5.2,t:'uno',f:mag(1.2,9,1.9,17),dot:[7,.24,'envenena']},{id:'raices',n:'Raíces',mana:35,niv:6,cd:10,alc:5.4,rad:1.7,t:'zona',f:mag(.9,6,1.4,11),raiz:4},{id:'bosque',n:'Abrazo del bosque',mana:75,niv:8,cd:6,t:'cura',rad:4.4,f:mag(5.5,55,9,92)},
   {id:'escarcha',n:'Ola de escarcha',mana:50,niv:10,cd:6,alc:4.6,ang:.62,t:'cono',f:mag(2,16,3.3,30),frena:4},{id:'ciervo',n:'Espíritu del ciervo',mana:45,niv:13,cd:14,t:'bufo',b:'prisa',s:9,x:'corres mucho más rápido'},{id:'brotes',n:'Brotes de vida',mana:85,niv:16,cd:22,rad:4.4,t:'bufo',b:'brota',s:10,x:'tú y tus aliados cercanos recuperan vida cada segundo'},{id:'invierno',n:'Invierno eterno',mana:180,niv:20,cd:22,rad:4.4,t:'yo',f:mag(4.6,50,7.4,86),frena:5}]];
-export const HUECOS=6;
+// segundo tomo: poderes de niveles intermedios y altos
+[[{id:'embate',n:'Embate de escudo',mana:20,niv:5,cd:7,alc:1.5,t:'uno',f:fis(.35,.75),aturde:2},{id:'torbellino',n:'Filo danzante',mana:45,niv:12,cd:9,rad:2.4,t:'yo',f:fis(.75,1.45),x3:1},{id:'voluntad',n:'Voluntad de hierro',mana:70,niv:18,cd:9,t:'cura',f:mag(7,90,12,155)},
+  {id:'onda',n:'Onda de choque',mana:60,niv:24,cd:9,alc:5.6,anc:1.3,t:'linea',f:fis(.85,1.6),aturde:1.2},{id:'pielp',n:'Piel de piedra',mana:80,niv:28,cd:34,t:'bufo',b:'piedra',s:8,x:'recibes 60 % menos daño'},{id:'titan',n:'Furia del titán',mana:120,niv:32,cd:24,rad:3.7,t:'yo',f:fis(1.5,2.6),aturde:1}],
+ [{id:'clava',n:'Virote clavado',mana:22,niv:5,cd:7,alc:5.8,t:'uno',f:fis(.4,.85),raiz:3},{id:'granada',n:'Granada sagrada',mana:50,niv:12,cd:6,alc:5.4,rad:2.1,t:'zona',f:mag(2.6,22,4.2,40)},{id:'diluvio',n:'Diluvio de virotes',mana:85,niv:18,cd:12,alc:5.8,rad:2.7,t:'zona',f:fis(1.0,1.9),x3:1},
+  {id:'alba',n:'Luz del alba',mana:120,niv:24,cd:10,t:'cura',rad:4.4,f:mag(8,90,13,155)},{id:'juicio',n:'Lanza del juicio',mana:95,niv:28,cd:14,alc:6,t:'uno',f:fis(1.9,3.2)},{id:'cielo',n:'Cielo dorado',mana:180,niv:32,cd:22,rad:4.5,t:'yo',f:mag(7.5,65,11.5,115)}],
+ [{id:'saeta',n:'Saeta de energía',mana:26,niv:5,cd:3,alc:5.8,t:'uno',f:mag(1.9,15,2.9,27)},{id:'anillof',n:'Anillo de fuego',mana:60,niv:12,cd:7,rad:2.8,t:'yo',f:mag(2.6,20,4,36),dot:[4,.12,'quema']},{id:'drena',n:'Drenar vida',mana:70,niv:18,cd:8,alc:5,t:'uno',f:mag(3.2,32,5.2,58),roba:.45},
+  {id:'tormenta',n:'Tormenta eléctrica',mana:125,niv:24,cd:10,alc:5.6,rad:3,t:'zona',f:mag(4.2,42,6.6,74),aturde:.8},{id:'flujo',n:'Flujo arcano',mana:15,niv:28,cd:50,t:'bufo',b:'flujo',s:12,x:'recuperas maná diez veces más rápido'},{id:'solneg',n:'Sol negro',mana:270,niv:32,cd:28,alc:5.6,rad:4.4,t:'zona',f:mag(8.4,95,12.6,158)}],
+ [{id:'roca',n:'Puño de tierra',mana:28,niv:5,cd:4,alc:5.4,t:'uno',f:mag(1.9,14,2.9,26),aturde:.7},{id:'corteza',n:'Corteza viva',mana:60,niv:12,cd:32,t:'bufo',b:'piedra',s:8,x:'recibes 60 % menos daño'},{id:'espinas',n:'Ola de espinas',mana:80,niv:18,cd:8,alc:4.8,ang:.62,t:'cono',f:mag(3,26,4.7,46),dot:[6,.13,'envenena']},
+  {id:'granizo',n:'Granizo',mana:115,niv:24,cd:10,alc:5.6,rad:3,t:'zona',f:mag(4,38,6.2,68),frena:3},{id:'renacer',n:'Gran renacer',mana:170,niv:28,cd:12,t:'cura',rad:5,f:mag(11,130,18,215)},{id:'ira',n:'Ira de la naturaleza',mana:260,niv:32,cd:28,rad:4.6,t:'yo',f:mag(7.8,86,11.8,145),raiz:2}]].forEach((L,i)=>{HECH[i].push(...L);HECH[i].sort((a,b)=>a.niv-b.niv)});
+// runas: las usa cualquiera con el nivel y la magia que piden; gastan la piedra, no el mana. por: quien sabe grabarlas, gm: mana al grabar, gn: cuantas salen
+const run=(x,y,z,w)=>h=>[L5(h)+h.magia[0]*x+y,L5(h)+h.magia[0]*z+w];
+export const RUNAS=[{id:'r_dardo',n:'Runa de dardo',niv:4,ml:0,cd:2,alc:6,t:'uno',f:run(.9,11,1.7,22),por:[2,3],gm:60,gn:5},{id:'r_vida',n:'Runa de sanación',niv:8,ml:1,cd:1,t:'cura',f:run(6,75,10.5,130),por:[3],gm:140,gn:2},
+ {id:'r_campo',n:'Runa de campo ígneo',niv:8,ml:1,cd:3,alc:6,rad:1.35,t:'zona',f:run(.7,8,1.2,15),campo:10,por:[2],gm:90,gn:3},{id:'r_rayo',n:'Runa de rayo',niv:10,ml:2,cd:3,alc:6,t:'cadena',k:3,f:run(1.2,14,2.2,28),por:[2],gm:120,gn:4},
+ {id:'r_para',n:'Runa de parálisis',niv:12,ml:2,cd:3,alc:6,t:'uno',f:run(.2,1,.3,3),raiz:5,frena:9,por:[3],gm:150,gn:2},{id:'r_fuego',n:'Runa de gran fuego',niv:12,ml:3,cd:3,alc:6,rad:2.3,t:'zona',f:run(1.5,23,2.7,43),por:[2],gm:180,gn:3},
+ {id:'r_hielo',n:'Runa de avalancha',niv:12,ml:3,cd:3,alc:6,rad:2.3,t:'zona',f:run(1.4,20,2.5,38),frena:3,por:[3],gm:180,gn:3},{id:'r_muro',n:'Runa de muro',niv:14,ml:3,cd:2,t:'muro',s:12,x:'levanta un muro de cristal frente a ti que nadie cruza',por:[2],gm:200,gn:2},
+ {id:'r_fin',n:'Runa del último aliento',niv:16,ml:4,cd:3,alc:6,t:'uno',f:run(4.6,62,7.6,108),por:[2],gm:260,gn:2}].map(q=>({...q,runa:1,mana:0}));
+export const HUECOS=14, PAG=7;
 export const expDe=n=>Math.round((((n-6)*n+17)*n-12)/6*100);
 const CADA={arma:50,escudo:100}; export const pide=(k,niv,V)=>k==='magia'?400*Math.pow(V.b.magia,niv):(V.dist&&k==='arma'?30:CADA[k])*Math.pow(V.b[k],niv-10);
 const LL='cenizas-heroes-1', nuevo=i=>({exp:0,n:1,v:VOC[i].vida,m:VOC[i].mana,arma:[10,0],escudo:[10,0],magia:[0,0]});
@@ -32,8 +48,8 @@ export const vmax=(h,i)=>VOC[i].vida+VOC[i].vn*(h.n-1), mmax=(h,i)=>VOC[i].mana+
 const nivel=h=>{while(h.exp>=expDe(h.n+1))h.n++;while(h.n>1&&h.exp<expDe(h.n))h.n--};
 D.forEach((h,i)=>{h.exp=Math.floor(h.exp);h.n=1;nivel(h);h.v=Math.min(h.v,vmax(h,i));h.m=Math.min(h.m,mmax(h,i));if(h.v<1){h.v=vmax(h,i);h.m=mmax(h,i)}});
 // barra: que hechizos lleva a mano cada heroe
-D.forEach((h,i)=>{const ok=HECH[i].map(H=>H.id);let b=Array.isArray(h.barra)?h.barra.slice(0,HUECOS).map((x,j,a)=>ok.includes(x)&&a.indexOf(x)===j?x:null):[];while(b.length<HUECOS)b.push(null);if(!Array.isArray(h.barra))HECH[i].filter(H=>H.niv<=h.n).slice(0,HUECOS).forEach((H,j)=>b[j]=H.id);h.barra=b});
-export const deBarra=(i,n)=>HECH[i].find(H=>H.id===D[i].barra[n]);
+D.forEach((h,i)=>{const ok=[...HECH[i],...RUNAS].map(H=>H.id),corta=Array.isArray(h.barra)&&h.barra.length<HUECOS;let b=Array.isArray(h.barra)?h.barra.slice(0,HUECOS).map((x,j,a)=>ok.includes(x)&&a.indexOf(x)===j?x:null):[];while(b.length<HUECOS)b.push(null);if(!Array.isArray(h.barra))HECH[i].filter(H=>H.niv<=h.n).slice(0,HUECOS).forEach((H,j)=>b[j]=H.id);if(corta)for(const H of HECH[i])if(H.niv<=h.n&&!b.includes(H.id)){const k=b.indexOf(null);if(k>=0)b[k]=H.id}h.barra=b});
+export const deBarra=(i,n)=>{const k=D[i].barra[n];return k&&(k[1]==='_'?RUNAS:HECH[i]).find(H=>H.id===k)};
 export function pon(i,n,id){const b=D[i].barra,j=b.indexOf(id);if(j===n){b[n]=null}else{if(j>=0)b[j]=b[n];b[n]=id}guarda()}
 // equipo puesto: [objeto, mejora]; los numeros finales salen de aqui
 D.forEach((h,i)=>{const o=h.eq&&typeof h.eq==='object'?h.eq:null,q={};for(const s of['arma','escudo','casco','torso','botas']){const x=o&&o[s];q[s]=Array.isArray(x)&&EQ[x[0]]&&EQ[x[0]].s===s&&EQ[x[0]].v.includes(i)?[x[0],Math.max(0,Math.min(5,x[1]|0))]:null}if(!q.arma)q.arma=[INICIO[i],0];if(!o&&i===0)q.escudo=['escudo',0];h.eq=q;h.ben=Math.max(0,Math.min(5,h.ben|0))});
@@ -44,7 +60,7 @@ export const nuevos=[]; export function gana(i,e){ const h=D[i],a=h.n; h.exp+=e;
 export function practica(i,k,c=1){ const h=D[i],s=h[k]; s[1]+=c; let u=0; while(s[1]>=pide(k,s[0],VOC[i])){s[1]-=pide(k,s[0],VOC[i]);s[0]++;u++} return u; }
 // golpe normal: null = fallo
 export function golpe(i){ const h=D[i],V=est(i); if(V.vara)return ent(...V.vara)+Math.round(L5(h)); if(V.dist&&Math.random()<.10)return null; const mx=(V.dist?.09:.085)*V.atk*h.arma[0]+L5(h); return Math.round(rnd(L5(h),mx)); }
-export function hechizo(i,H,k=1){ const [a,b]=H.f(D[i],est(i)); return Math.round(rnd(a,b)*k); }
+export function hechizo(i,H,k=1){ if(H.runa)k=1; const [a,b]=H.f(D[i],est(i)); return Math.round(rnd(a,b)*k); }
 // daño que recibe el heroe: el escudo puede parar, la armadura descuenta
 export function recibe(i,mx,rg,k=1,manto=false){ const h=D[i],V=est(i); let d=rg?ent(...rg):ent(0,mx); if(V.def)d-=ent(0,Math.round(h.escudo[0]*V.def)); const ar=V.arm>14?14+(V.arm-14)*.4:V.arm; /* la armadura alta rinde menos por punto */ d-=ent(Math.floor(ar/2),Math.floor(ar))*.5; d=Math.max(0,Math.round(d*k)); let q=d; if(manto){const m=Math.min(h.m,q);h.m-=m;q-=m} h.v=Math.max(0,h.v-q); return d; }
 // caer cuesta 10% de experiencia y de lo entrenado

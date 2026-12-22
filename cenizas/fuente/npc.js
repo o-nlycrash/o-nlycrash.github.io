@@ -7,7 +7,7 @@ export const NPCS=[
  {f:'tabernero',n:'Tobías',o:'Tabernero',x:-7.75,y:-16.12,a:-1.57,g:'agree',alc:2.4,casa:1,
   d:['¡Pasa, pasa! Aquí el fuego siempre está encendido.','Dicen que de noche se oye cavar bajo el cementerio... y nadie está cavando.','Cuando haya trabajo para alguien valiente, lo sabrás por mí.']},
  {f:'tendera',n:'Mirna',o:'Tendera',x:30.4,y:-16.6,a:-1.57,g:'greet_01',ruta:[[29.5,-16.6],[31.2,-16.6],[30.4,-16.6]],alc:2.6,casa:4,serv:'tienda',bt:'Comerciar',
-  d:['Pociones frescas, de las que de verdad funcionan. No bajes a la cripta sin ellas.','Las rojas cierran heridas y las azules devuelven el maná. No las confundas.','Y compro lo que traigas de la cripta: colas, huesos, hierro viejo... Todo le sirve a alguien.']},
+  d:['Pociones frescas y runas recién grabadas. No bajes a la cripta sin ellas.','Las rojas cierran heridas y las azules devuelven el maná. No las confundas.','Y compro lo que traigas de la cripta: colas, huesos, hierro viejo... Todo le sirve a alguien.']},
  {f:'sacerdote',n:'Padre Osric',o:'Sacerdote',x:21.9,y:-15.62,a:-1.57,g:'bow',ruta:[[19.9,-15.62],[21.9,-15.62]],alc:2.1,casa:3,serv:'templo',bt:'Pedir ayuda',
   d:['Que la llama te guarde, viajero.','Si caes en batalla, despertarás aquí, sobre el círculo.','Puedo curarte, y también bendecirte: cada bendición hace que pierdas menos si caes.']},
  {f:'guardia',n:'Hakon',o:'Guardia',x:5.55,y:-38.75,a:-1.57,g:'look_around',alc:1.9,
