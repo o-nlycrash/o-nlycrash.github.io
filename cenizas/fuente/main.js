@@ -6,7 +6,8 @@ import {tienda} from './tienda.js';
 import {NPCS} from './npc.js';
 NPCS.forEach(p=>{p.gs=p.g;delete p.g});
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=20', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=21', Q=new URLSearchParams(location.search);
+const NE=Q.get('estilo')==='nuevo'; // estilo de personajes en prueba
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
 let dpr=Math.min(devicePixelRatio||1,movil?1.6:1.5);
@@ -14,7 +15,7 @@ const S=new T.Scene(), cam=new T.OrthographicCamera(-8,8,5,-5,1,80), EL=49*Math.
 let rt=null,rf=null;
 function talla(){
   const w=innerWidth,h=innerHeight; R.setPixelRatio(dpr); R.setSize(w,h,false); const W=Math.round(w*dpr),H=Math.round(h*dpr);
-  rt&&rt.dispose(); const ss=dpr<1.3?2:1.4; rt=new T.WebGLRenderTarget(Math.round(W*ss),Math.round(H*ss),{count:2,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true}); rt.depthTexture=new T.DepthTexture(Math.round(W*ss),Math.round(H*ss),T.UnsignedIntType);rt.textures[0].minFilter=rt.textures[0].magFilter=T.LinearFilter;
+  rt&&rt.dispose(); const ss=dpr<1.3?2:NE?1.6:1.4; rt=new T.WebGLRenderTarget(Math.round(W*ss),Math.round(H*ss),{count:2,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true}); rt.depthTexture=new T.DepthTexture(Math.round(W*ss),Math.round(H*ss),T.UnsignedIntType);rt.textures[0].minFilter=rt.textures[0].magFilter=T.LinearFilter;
   const as=w/h, alto=as>1?Math.max(8,Math.min(10.46,18.6/as)):Math.min(13,7.6/as); cam.top=alto/2;cam.bottom=-alto/2;cam.right=alto*as/2;cam.left=-cam.right;cam.updateProjectionMatrix();
   rf&&rf.dispose();rf=new T.WebGLRenderTarget(W,H,{count:2,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false});P.uniforms.tB.value=rf.textures[0];P.uniforms.tZ.value=rf.textures[1];P.uniforms.tC.value=rt.textures[0];P.uniforms.tG.value=rt.textures[1];P.uniforms.tD.value=rt.depthTexture;P.uniforms.px.value.set(1/W,1/H);P.uniforms.k.value=H/alto/PPM;P.uniforms.vs.value.set(alto*as,alto);P.uniforms.as.value=as; 
 }
@@ -31,6 +32,7 @@ const U={fl:{value:new T.Vector2(1,1)},t:{value:0},pj:{value:[...Array(6)].map((
   const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;U.tN.value=t;
 }
 // ---------- personajes
+const TLP=new T.TextureLoader(); const pincel=async(d,f)=>{ if(!NE)return; let t; try{t=await TLP.loadAsync('pin_'+f+'.jpg'+V)}catch(e){return} t.flipY=false;t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=2; d.scene.traverse(m=>{if(m.isMesh&&m.material.map&&m.material.map.image.width>64)m.material.map=t}); };
 const LU=[],LP=[...Array(NL)].map(()=>new T.Vector4()),LC=[...Array(NL)].map(()=>new T.Vector3()),matPJ=(map,id,bo=1,ga=1,br=0,ti=[1,1,1])=>new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:{...U,map:{value:map},id:{value:id},bo:{value:bo},ga:{value:ga},br:{value:br},ti:{value:new T.Vector3(...ti)},lp:{value:LP},lc:{value:LC}},vertexShader:`
 #include <common>
 #include <skinning_pars_vertex>
@@ -42,7 +44,7 @@ void main(){ vu=uv; vec3 objectNormal=normal; vec3 transformed=position;
  vn=normalize(mat3(modelMatrix)*objectNormal); vec4 w=modelMatrix*vec4(transformed,1.);vw=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
 fragmentShader:`precision highp float;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec2 vu;in vec3 vn,vw;uniform sampler2D map;uniform float id,bo,ga,br;uniform vec3 ti;uniform vec2 fl;uniform vec4 lp[${NL}];uniform vec3 lc[${NL}];
 ${TONO}
-void main(){ vec3 tx=texture(map,vu,.9).rgb;vec3 a=pow(tx,vec3(2.45))*ti;float qe=br*smoothstep(.34,.62,tx.r-tx.b*1.15)*smoothstep(.10,.24,tx.g);float ag=dot(a,vec3(.33));a=max(vec3(0.),mix(vec3(ag),a,1.12))*.76*ga; vec3 n=normalize(vn+vec3(1e-4)); float up=n.z*.5+.5; vec3 m=a*(vec3(.12,.19,.30)*(.55+.9*up)+vec3(.16,.23,.36)*max(0.,dot(n,normalize(vec3(-.40,-.45,.79)))));
+void main(){ vec3 tx=texture(map,vu,${NE?'.2':'.9'}).rgb;vec3 a=pow(tx,vec3(2.45))*ti;float qe=br*smoothstep(.34,.62,tx.r-tx.b*1.15)*smoothstep(.10,.24,tx.g);float ag=dot(a,vec3(.33));a=max(vec3(0.),mix(vec3(ag),a,1.12))*.76*ga; vec3 n=normalize(vn+vec3(1e-4));${NE?'{float lu=dot(n,normalize(vec3(-.40,-.45,.79)));a*=mix(.62,1.10,smoothstep(.30,.46,lu));}':''} float up=n.z*.5+.5; vec3 m=a*(vec3(.12,.19,.30)*(.55+.9*up)+vec3(.16,.23,.36)*max(0.,dot(n,normalize(vec3(-.40,-.45,.79)))));
  vec3 fa=vec3(0.),fb=vec3(0.); for(int i=0;i<${NL};i++){if(lp[i].w<.01)break;vec3 d=lp[i].xyz-vw;float r=length(d);float k=max(0.,dot(n,d/r)*.75+.25)/(1.+r*r*1.1)*lp[i].w*.6;fa+=lc[i]*k;}
  vec3 rim=bo*vec3(.05,.08,.13)*pow(1.-max(0.,dot(n,vec3(0.,-.656,.755))),2.5); o0=vec4(mix(tono(m+rim,a*fa,a*fb),vec3(1.,.30+.55*tx.g,.10),qe*(.72+.28*fl.x)),1.);o1=vec4(id,.5,.5,.5);}`});
 // ---------- fuego (cuadros identicos a los del video)
@@ -69,12 +71,25 @@ float D(vec2 p){return 1.+79.*texture(tD,p).r;}
 void main(){ vec2 sm=cc+(u-.5)*vs; vec3 c=texture(tB,u).rgb; float d=dp(texture(tZ,u));
  vec3 w=vec3(tg.x+sm.x,tg.y+sm.y*${SE.toFixed(6)}+(d-34.)*${CE.toFixed(6)},tg.z+sm.y*${CE.toFixed(6)}-(d-34.)*${SE.toFixed(6)});
  float s=1.; for(int i=0;i<6;i++){vec2 r=(w.xy-pj[i].xy)/vec2(.50,.40);float al=smoothstep(.35,.0,w.z-pj[i].z),lr=length(r);s*=(1.-.62*al*smoothstep(1.,.25,lr))*(1.-.50*al*smoothstep(.62,.12,lr));} c*=pow(s,.5); float ink=0.;
- vec4 g=texture(tG,u); float cd=D(u); bool pjv=g.r>.03&&g.r<.5&&cd<d+.06, fu=g.r>.97; if(pjv)c=texture(tC,u).rgb;
+${NE?` vec4 g=texture(tG,u); float cd=D(u); bool pjv=g.r>.03&&g.r<.5&&cd<d+.06, fu=g.r>.97;
+ if(!fu){ const vec2 K[8]=vec2[8](vec2(1,0),vec2(-1,0),vec2(0,1),vec2(0,-1),vec2(.707,.707),vec2(-.707,-.707),vec2(-.707,.707),vec2(.707,-.707));
+  vec2 e=px*k; if(pjv){vec2 q=vec2(4.*e.x,0.);if(dp(texture(tZ,u+q))<cd-.10&&dp(texture(tZ,u-q))<cd-.10)pjv=false;}   // rendijas entre tablas y telas: detras no se asoma nadie
+  float sum=0.,dentro=0.,hh[8]; vec4 C=vec4(0.); vec2 m=px*.36;
+  for(int i=0;i<8;i++){ vec2 p=u+K[i]*e*2.3; vec4 h=texture(tG,p); float hd=D(p); bool hv=h.r>.03&&h.r<.5&&hd<d+.06;
+   if(pjv){ vec2 p1=u+K[i]*e*1.3; vec4 h1=texture(tG,p1); float d1=D(p1); bool v1=h1.r>.03&&h1.r<.5&&d1<d+.06; hh[i]=v1?d1:cd+9.; if(v1&&abs(h1.r-g.r)>.002&&d1>cd)dentro=.9; }
+   else if(hv)sum+=texture(tC,p).a; }
+  if(pjv){ for(int i=4;i<8;i++)C+=texture(tC,u+K[i]*m*1.41); C*=.25; c=C.rgb/max(C.a,.001);
+   for(int i=0;i<8;i+=2){ if(hh[i]<cd+8.&&hh[i+1]<cd+8.)dentro=max(dentro,smoothstep(.045,.11,min(max(hh[i],hh[i+1])-cd,hh[i]+hh[i+1]-2.*cd))*.88); }
+   ink=max(dentro,(1.-C.a)*.94); }
+  else ink=smoothstep(.05,2.1,sum)*.94; }
+ if(false)c=texture(tC,u).rgb;
+ c=c*(1.-ink)+vec3(.03,.035,.055)*ink;
+`:` vec4 g=texture(tG,u); float cd=D(u); bool pjv=g.r>.03&&g.r<.5&&cd<d+.06, fu=g.r>.97; if(pjv)c=texture(tC,u).rgb;
  if(!fu){ float se=0.; const vec2 K[8]=vec2[8](vec2(1,0),vec2(-1,0),vec2(0,1),vec2(0,-1),vec2(.7,.7),vec2(-.7,.7),vec2(.7,-.7),vec2(-.7,-.7));
   for(int i=0;i<8;i++)for(int j=1;j<3;j++){vec2 p=u+K[i]*px*k*(float(j)*.95);vec4 h=texture(tG,p);float hd=D(p);bool hv=h.r>.03&&h.r<.5&&hd<d+.06; if(hv&&!pjv)se=max(se,j==1?1.:.75); if(pjv&&j==1){if(hv&&abs(h.r-g.r)>.002&&hd>cd)se=1.;else if(hv&&hd-cd>.30)se=max(se,.6);} }
   ink=se*.90; }
  c=c*(1.-ink)+vec3(.03,.035,.055)*ink;
- vec2 v=(u-vec2(.5,.48))/vec2(.62,.66); float r=length(v); c*=clamp(1.12-.62*pow(max(r-.35,0.),1.35),.28,1.);
+`} vec2 v=(u-vec2(.5,.48))/vec2(.62,.66); float r=length(v); c*=clamp(1.12-.62*pow(max(r-.35,0.),1.35),.28,1.);
  vec2 f=sm*.0125; float n=texture(tN,f+vec2(t*.0016,0.)).r*.7+texture(tN,f*2.3-vec2(t*.0022,.3)).r*.3; float fg=clamp((n-.28)*1.9-.38,0.,1.)*clamp(r*1.25-.55,0.,1.)*.95; c=mix(c,vec3(.20,.29,.36),clamp(fg,0.,.8));
  if(fu)c=texture(tC,u).rgb;
  vec3 G=vec3(0.); for(int i=0;i<${NG};i++){vec2 y=sm-gl[i].xy;G+=exp(-dot(y,y)/(gl[i].z*gl[i].z))*gl[i].w*(gl[i].z<0.?vec3(.08,.42,.80):vec3(.95,.36,.10));}
@@ -177,7 +192,7 @@ async function carga(){
   {const B=META.bosque,N=150,p=new Float32Array(N*3),q=new Float32Array(N*4),g=new T.BufferGeometry();let n=0;for(let k=0;k<6000&&n<N;k++){const x=B.u0+Math.random()*54,y=B.f0-4-Math.random()*32;if(suelo(x,y)==='0'&&suelo(x+(Math.random()-.5)*3,y-Math.random()*2.4)==='0')continue;p.set([x,y,.4+Math.random()*1.5],n*3);q.set([Math.random(),Math.random(),Math.random(),Math.random()],n*4);n++}g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('r',new T.BufferAttribute(q,4));
    luci=new T.Points(g,new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{t:U.t,k:P.uniforms.k},vertexShader:`attribute vec4 r;uniform float t,k;varying float a;void main(){vec3 p=position;p.x+=sin(t*(.25+r.x*.3)+r.y*6.3)*.7;p.y+=cos(t*(.2+r.z*.3)+r.w*6.3)*.5;p.z+=sin(t*(.4+r.w*.4)+r.x*6.3)*.3;a=smoothstep(.15,.9,sin(t*(.7+r.z*.9)+r.y*6.3));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);gl_PointSize=(2.+3.5*a)*k;}`,fragmentShader:`varying float a;void main(){float r=length(gl_PointCoord-.5);if(r>.5||a<.02)discard;gl_FragColor=vec4(.85,1.,.42,1.)*a*smoothstep(.5,.12,r);}`,blending:T.AdditiveBlending}));luci.frustumCulled=false}
   const GL=new GLTFLoader(); let k=0;
-  await Promise.all(esp);await Promise.all(PJ.map(async(q,i)=>{const d=await GL.loadAsync(q.f+'.glb'+V);const g=new T.Group(),h=new T.Group();h.rotation.x=Math.PI/2;h.scale.setScalar(2.2);h.add(d.scene);g.add(h);
+  await Promise.all(esp);await Promise.all(PJ.map(async(q,i)=>{const d=await GL.loadAsync(q.f+'.glb'+V);await pincel(d,q.f);const g=new T.Group(),h=new T.Group();h.rotation.x=Math.PI/2;h.scale.setScalar(2.2);h.add(d.scene);g.add(h);
     d.scene.traverse(m=>{if(m.isMesh){const t=m.material.map;t.colorSpace=T.NoColorSpace;m.material=matPJ(t,(10+i*6)/255);m.frustumCulled=false}});
     q.mix=new T.AnimationMixer(d.scene);q.ac={};d.animations.forEach(a=>{a.tracks.forEach(t=>{if(/Hips\.position$/.test(t.name)){const v=t.values;for(let j=0;j<v.length;j+=3){v[j]=v[0];v[j+2]=v[2]}
       // sin avance propio: el juego mueve al personaje
@@ -199,7 +214,7 @@ function paso(dt){
 // ---------- vecinos
 let cerca=null,charla=null; const COLOR_ID=(10+PJ.length*6);
 async function traeVecinos(){ const GL=new GLTFLoader(),HE={};
-  for(const f of new Set(NPCS.map(n=>n.f))){ try{HE[f]=await GL.loadAsync(f+'.glb'+V)}catch(e){continue}
+  for(const f of new Set(NPCS.map(n=>n.f))){ try{HE[f]=await GL.loadAsync(f+'.glb'+V);await pincel(HE[f],f)}catch(e){continue}
     const d=HE[f]; d.animations.forEach(a=>a.tracks.forEach(t=>{if(/Hips\.position$/.test(t.name)){const v=t.values;for(let j=0;j<v.length;j+=3){v[j]=v[0];v[j+2]=v[2]}}}));
     {const pi=/(Hips|UpLeg|Leg|Foot|ToeBase)\.(position|quaternion|scale)$/,q=d.animations.find(c=>c.name==='idle'),g=d.animations.find(c=>c.name==='greet_01');if(q&&g)g.tracks=g.tracks.filter(t=>!pi.test(t.name)).concat(q.tracks.filter(t=>pi.test(t.name)).map(t=>t.clone()))} // el saludo venia con pasos: solo se usa de la cintura para arriba
     d.scene.traverse(m=>{if(m.isMesh){m.material.map.colorSpace=T.NoColorSpace}});
@@ -245,13 +260,13 @@ const chS=new T.Scene();
 function bucle(ms){ requestAnimationFrame(bucle); const dr=(ms-ant)/1000;ant=ms;const dt=Math.min(.05,Math.max(0,dr)); paso(dt);lugares();camara(dt);if(!(nf%4))for(const e of zonas())e.catch(()=>0);pinta(ms);letreros();CO.letrerosCombate.dt=dt;CO.letrerosCombate();
   nf++;tf+=dr;if(tf>.5){fps=Math.round(nf/tf);$('fps').textContent=fps+' FPS';nf=tf=0; if(fps<42&&!document.hidden){if(++malo>4&&dpr>.8){dpr=Math.max(.8,dpr*.82);malo=0;talla()}}else malo=0;} }
 addEventListener('resize',talla);
-carga().then(async()=>{ chS.add(chis);chS.add(luci); CO.arranca({PJ,NPCS,S,chS,matPJ,cam,cajas,muros,tupido,CASAS,OBJ,choca,pared,META,R,COLA,V,pant,get yo(){return yo},cc:()=>P.uniforms.cc.value,luces:l=>{PASA.length=0;PASA.push(...l)},quieto(){for(const k in tec)delete tec[k];joy=null;J.hidden=true;calla();ventana.cierra();tienda.cierra()},salta(){camara(0);for(let i=0;i<60;i++)camara(.1)}}); listo=true; talla();camara(0);for(let i=0;i<80;i++)camara(.1);
+carga().then(async()=>{ chS.add(chis);chS.add(luci); CO.arranca({pincel,NE,PJ,NPCS,S,chS,matPJ,cam,cajas,muros,tupido,CASAS,OBJ,choca,pared,META,R,COLA,V,pant,get yo(){return yo},cc:()=>P.uniforms.cc.value,luces:l=>{PASA.length=0;PASA.push(...l)},quieto(){for(const k in tec)delete tec[k];joy=null;J.hidden=true;calla();ventana.cierra();tienda.cierra()},salta(){camara(0);for(let i=0;i<60;i++)camara(.1)}}); listo=true; talla();camara(0);for(let i=0;i<80;i++)camara(.1);
   const z=zonas(true),ti=setInterval(()=>{while(COLA.length)COLA.shift()()},30); try{await Promise.all(z)}finally{clearInterval(ti)}
   for(const x of new Set(fuegos.map(m=>m.material.uniforms.map.value)))R.initTexture(x); for(const q of PJ)q.g.traverse(m=>{if(m.isMesh)R.initTexture(m.material.uniforms.map.value)}); R.compile(S,cam);R.compile(chS,cam);
   traeVecinos().then(()=>CO.traeMonstruos());
   setTimeout(async()=>{for(const m of [...FS.children].sort((a,b)=>lejos(a)-lejos(b)))await baja(m.f).catch(()=>0)},1500);
   $('carga').classList.add('ya');setTimeout(()=>$('carga').remove(),500);
-  if(Q.has('dbg'))window.G={pant,ASIENTOS,COFRES,tienda,CO,viaja,pared,META,vista:()=>{const c=P.uniforms.cc.value;return[c.x-cam.right,c.y-cam.top,c.x+cam.right,c.y+cam.top]},NPCS,habla,calla,sigue,letreros,traeVecinos,ventana,mueve,lugares,zonas,FS,ya:async()=>{G.esp();const z=zonas(true),t=setInterval(()=>{while(COLA.length)COLA.shift()()},10);await Promise.all(z);while(FS.children.some(m=>m.est===1))await new Promise(r=>setTimeout(r,50));clearInterval(t)},PJ,elige,paso,camara,pinta,choca,U,R,tec,get yo(){return yo},set dpr(v){dpr=v;talla()},esp:()=>{for(let i=0;i<90;i++){camara(.1)}}};else requestAnimationFrame(m=>{ant=m;bucle(m)});
+  if(Q.has('dbg'))window.G={muros,pant,ASIENTOS,COFRES,tienda,CO,viaja,pared,META,vista:()=>{const c=P.uniforms.cc.value;return[c.x-cam.right,c.y-cam.top,c.x+cam.right,c.y+cam.top]},NPCS,habla,calla,sigue,letreros,traeVecinos,ventana,mueve,lugares,zonas,FS,ya:async()=>{G.esp();const z=zonas(true),t=setInterval(()=>{while(COLA.length)COLA.shift()()},10);await Promise.all(z);while(FS.children.some(m=>m.est===1))await new Promise(r=>setTimeout(r,50));clearInterval(t)},PJ,elige,paso,camara,pinta,choca,U,R,tec,get yo(){return yo},set dpr(v){dpr=v;talla()},esp:()=>{for(let i=0;i<90;i++){camara(.1)}}};else requestAnimationFrame(m=>{ant=m;bucle(m)});
 }).catch(e=>{$('msg').textContent='No se pudo cargar. Recarga la página. ('+(e&&e.message||e)+')'});
 
 // iPhone: sin acercar con doble toque ni con dos dedos, y sin lupa de texto
