@@ -31,6 +31,9 @@ def pinta(n,sr=32,linea=.70):
         if min(c.shape[:2])<8: continue
         s=surcos(c); o=isla(c,sr).astype(np.float32)*(1-linea*cv2.GaussianBlur(s,(0,0),.7))[...,None]
         w=M[a0:a1,b0:b1]; out[a0:a1,b0:b1][w]=np.clip(o,0,255).astype(np.uint8)[w]
+    if n=='Druida':   # hojas y barba menos vivas
+        h=cv2.cvtColor(out,cv2.COLOR_BGR2HSV).astype(np.float32); m=np.clip(1-np.abs(h[...,0]-44)/20,0,1); h[...,1]*=1-.28*m; h[...,2]*=1-.30*m; b=np.clip(1-np.abs(h[...,0]-9)/7,0,1)*(h[...,1]>150); h[...,1]*=1-.22*b; h[...,2]*=1-.18*b; out=cv2.cvtColor(np.clip(h,0,255).astype(np.uint8),cv2.COLOR_HSV2BGR)
+    if n=='Paladin': out=(out*np.array([.84,.87,.90])).clip(0,255).astype(np.uint8)
     if n=='maldito':
         h=cv2.cvtColor(out,cv2.COLOR_BGR2HSV).astype(np.float32); m=np.clip(1-np.abs(h[...,0]-48)/26,0,1); h[...,1]*=1-.42*m; h[...,2]*=1-.38*m; h[...,0]-=5*m; out=cv2.cvtColor(np.clip(h,0,255).astype(np.uint8),cv2.COLOR_HSV2BGR)
     cv2.imwrite(f'{OUT}pin_{n}.jpg',out,[cv2.IMWRITE_JPEG_QUALITY,90,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,0x111111]); print(n,k)

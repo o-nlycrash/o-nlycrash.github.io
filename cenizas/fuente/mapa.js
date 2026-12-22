@@ -1,0 +1,32 @@
+// Minimapa y mapa grande: la imagen es el escenario real en pequeno; lo que no has visitado sale oscuro.
+const $=i=>document.getElementById(i), K=8, LL='cenizas-mapa-1';
+const HOJA=[{f:'mapa0.webp',x0:-13.5,y1:7,w:935,h:757},{f:'mapa1.webp',x0:67.5,y1:7,w:216,h:224},{f:'mapa2.webp',x0:121.5,y1:7,w:216,h:224}];
+let X,im=[],nieb=[],abierto=false,zoom=0,px=0,py=0,ult=0,guarda=0,vis={};
+// posicion en la hoja, en pixeles de la imagen
+const CORR={0:[0,0],3:[-183.1,-51.3],4:[-207.1,-69.6]};
+const hoja=z=>z===1?1:z===2?2:0;
+function en(x,y,z=.9){ const Z=X.zonaDe(x),h=hoja(Z),c=h?[0,0]:CORR[Z],[a,b]=X.pant(x+c[0],y+c[1],z),H=HOJA[h]; return[(a-H.x0)*K,(H.y1-b)*K,h]; }
+const SITIO=[['Herrería',-3.4,3],['Taberna',-7,-16],['Depósito',27,5],['Templo',20.9,-16],['Tienda',31.8,-17],['Plaza',7,-14],['Cementerio y cripta',29,-32],['Puerta norte',7,6.5],['Puerta sur',7,-40.5],
+ ['Campamento',184.3,-9.8],['Guarida de lobos',192.3,-17.5],['Círculo de piedras',200.7,-12.4],['Claro de las arañas',221.7,3],['Claro maldito',221.9,-16.5],['Puente viejo',210.8,-3],['Camino al puerto',240,-2.6]];
+const PTO={tienda:'#ffcf5a',banco:'#6fd3ff',herrero:'#ff9a4a',templo:'#ffffff'};
+function lee(){ try{const o=JSON.parse(localStorage.getItem(LL));if(o&&Array.isArray(o.v)&&o.v.length===3)return o.v}catch(e){} return[null,null,null]; }
+function guardaYa(){ try{localStorage.setItem(LL,JSON.stringify({v:nieb.map(c=>c.toDataURL('image/png'))}))}catch(e){} }
+function descubre(){ const[a,b,h]=en(X.yo.x,X.yo.y),c=nieb[h].getContext('2d'),r=10.5,i=a/K,j=b/K,k=h+':'+(i|0)+':'+(j|0); if(vis.k===k)return; vis.k=k; const g=c.createRadialGradient(i,j,r*.55,i,j,r);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(i-r,j-r,2*r,2*r);guarda=1; }
+const visto=(a,b,h)=>{const i=a/K|0,j=b/K|0,c=nieb[h];if(i<0||j<0||i>=c.width||j>=c.height)return false;return c.getContext('2d').getImageData(i,j,1,1).data[3]>90};
+let tmp; function pinta(c,h,cx,cy,s,grande){ // cx,cy: centro en pixeles de la hoja; s: escala
+  const g=c.getContext('2d'),W=c.width,H=c.height,I=im[h]; g.globalCompositeOperation='source-over'; g.clearRect(0,0,W,H); if(!I||!I.width)return; g.imageSmoothingEnabled=true;
+  const x=W/2-cx*s,y=H/2-cy*s; g.drawImage(I,x,y,I.width*s,I.height*s); g.globalCompositeOperation='destination-in'; g.drawImage(nieb[h],x,y,nieb[h].width*K*s,nieb[h].height*K*s); g.globalCompositeOperation='destination-over'; g.fillStyle='#0b0d11';g.fillRect(0,0,W,H); g.globalCompositeOperation='source-over';
+  const d=grande?X.dpr:X.dpr*.9; for(const n of X.NPCS){const[a,b,q]=en(n.x,n.y);if(q!==h)continue;const u=x+a*s,v=y+b*s;if(u<0||v<0||u>W||v>H||!visto(a,b,h))continue;g.beginPath();g.arc(u,v,(grande?3.6:2.6)*d,0,7);g.fillStyle=PTO[n.serv]||'#9be07a';g.fill();g.lineWidth=1.2*d;g.strokeStyle='#0b0d12';g.stroke()}
+  { const[a,b]=en(X.yo.x,X.yo.y),u=x+a*s,v=y+b*s,A=-X.yo.a,r=(grande?8:6.5)*d; if(hoja(X.zonaDe(X.yo.x))===h){g.save();g.translate(u,v);g.rotate(A);g.beginPath();g.moveTo(r,0);g.lineTo(-r*.75,r*.72);g.lineTo(-r*.35,0);g.lineTo(-r*.75,-r*.72);g.closePath();g.fillStyle='#ff5a45';g.fill();g.lineWidth=1.6*d;g.strokeStyle='#fff6e0';g.stroke();g.restore()} }
+  if(grande&&s>.55*X.dpr*.5){ g.font=`600 ${13*d}px Georgia,serif`;g.textAlign='center';g.lineWidth=3.4*d;g.strokeStyle='#0b0d12';g.lineJoin='round';const P=[...SITIO,...X.casas().map(c=>[c.n,(c.z[0][0]+c.z[0][1])/2,c.z[0][2]+2]),['Faro',307.3,-36],['Muelles',281,-27]],R=[]; for(const[n,a0,b0]of P){const[a,b,q]=en(a0,b0);if(q!==h||!visto(a,b,h))continue;const u=x+a*s,v=y+b*s-10*d,w=g.measureText(n).width/2+3*d;if(u<-60||v<0||u>W+60||v>H)continue;if(R.some(q=>Math.abs(q[0]-u)<q[2]+w&&Math.abs(q[1]-v)<15*d))continue;R.push([u,v,w]);g.strokeText(n,u,v);g.fillStyle='#ffe9c4';g.fillText(n,u,v)} } }
+export function mapaPaso(ms){ if(!X)return; descubre(); if(ms-ult<(abierto?33:90))return; ult=ms; if(guarda&&ms-guarda>4000){if(guarda!==1)guardaYa();guarda=guarda===1?ms:0} const[a,b,h]=en(X.yo.x,X.yo.y); if(!im[h])baja(h);
+  if(abierto)grande(); else pinta($('mc'),h,a,b,X.dpr*.72,0); }
+function baja(h){ const q=im[h]=new Image();q.src=HOJA[h].f+X.V; }
+function mide(){ const c=$('mg'),r=c.getBoundingClientRect(),d=X.dpr; const w=Math.round(r.width*d),h=Math.round(r.height*d); if(c.width!==w||c.height!==h){c.width=w;c.height=h} }
+function grande(){ mide(); pinta($('mg'),abiertoH,px,py,zoom*X.dpr,1); }
+let abiertoH=0; const lim=()=>{const H=HOJA[abiertoH];px=Math.max(0,Math.min(H.w,px));py=Math.max(0,Math.min(H.h,py))};
+export const mapa={get abierto(){return abierto},abre(){ if(abierto)return; abierto=true;$('mapa').hidden=false; const[a,b,h]=en(X.yo.x,X.yo.y);abiertoH=h;px=a;py=b;zoom=innerWidth<700?.95:1.15;ult=0;$('mapt').textContent=h===1?'Cripta':h===2?'Fosas':'Mapa de la región';grande();$('mv').focus({preventScroll:true})},cierra(){if(!abierto)return;abierto=false;$('mapa').hidden=true},acerca(k){zoom=Math.max(.35,Math.min(2.6,zoom*k));grande()},centra(){const[a,b]=en(X.yo.x,X.yo.y);px=a;py=b;grande()}};
+export function arrancaMapa(x){ X=x; const v=lee(); nieb=HOJA.map((H,i)=>{const c=document.createElement('canvas');c.width=Math.ceil(H.w/K);c.height=Math.ceil(H.h/K);if(v[i]){const q=new Image();q.onload=()=>c.getContext('2d').drawImage(q,0,0);q.src=v[i]}return c}); $('mc').width=$('mc').height=Math.round(92*x.dpr);
+  $('mini').onclick=()=>{$('mini').blur();mapa.abre()};$('mx').onclick=()=>mapa.cierra();$('mas').onclick=()=>mapa.acerca(1.35);$('men').onclick=()=>mapa.acerca(1/1.35);$('mcen').onclick=()=>mapa.centra(); $('mapa').addEventListener('pointerdown',e=>{if(e.target===$('mapa'))mapa.cierra()});
+  const g=$('mg'),T=new Map();let d0=0; g.addEventListener('pointerdown',e=>{g.setPointerCapture(e.pointerId);T.set(e.pointerId,[e.clientX,e.clientY]);d0=0}); g.addEventListener('pointermove',e=>{const a=T.get(e.pointerId);if(!a)return;if(T.size===1){px-=(e.clientX-a[0])/zoom;py-=(e.clientY-a[1])/zoom;lim()}T.set(e.pointerId,[e.clientX,e.clientY]);if(T.size===2){const[p,q]=[...T.values()],l=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d0)mapa.acerca(l/d0);d0=l}grande()}); for(const n of['pointerup','pointercancel'])g.addEventListener(n,e=>{T.delete(e.pointerId);d0=0}); g.addEventListener('wheel',e=>{e.preventDefault();mapa.acerca(e.deltaY<0?1.15:1/1.15)},{passive:false});
+  addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName)||e.repeat)return;if(e.code==='KeyM')abierto?mapa.cierra():X.libre()&&mapa.abre();else if(e.key==='Escape')mapa.cierra()}); addEventListener('pagehide',()=>guarda&&guardaYa()); }
