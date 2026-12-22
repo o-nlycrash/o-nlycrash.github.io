@@ -1,21 +1,21 @@
 // Minimapa y mapa grande: la imagen es el escenario real en pequeno; lo que no has visitado sale oscuro.
 const $=i=>document.getElementById(i), K=8, LL='cenizas-mapa-1';
-const HOJA=[{f:'mapa0.webp',x0:-13.5,y1:7,w:935,h:757},{f:'mapa1.webp',x0:67.5,y1:7,w:216,h:224},{f:'mapa2.webp',x0:121.5,y1:7,w:216,h:224}];
+const HOJA=[{f:'mapa0.webp',x0:-13.5,y1:7,w:935,h:757},{f:'mapa1.webp',x0:67.5,y1:7,w:216,h:224},{f:'mapa2.webp',x0:121.5,y1:7,w:216,h:224},{f:'mapa3.webp',x0:337.5,y1:7,w:432,h:224}], NHOJA=['Mapa de la región','Cripta','Fosas','Alcantarillas'];
 import {marca,destinos} from './misiones.js';
 let X,im=[],nieb=[],abierto=false,zoom=0,px=0,py=0,ult=0,guarda=0,vis={};
 // posicion en la hoja, en pixeles de la imagen
 const CORR={0:[0,0],3:[-183.1,-51.3],4:[-207.1,-69.6]};
-const hoja=z=>z===1?1:z===2?2:0;
+const hoja=z=>z===5?3:z===1?1:z===2?2:0;
 function en(x,y,z=.9){ const Z=X.zonaDe(x),h=hoja(Z),c=h?[0,0]:CORR[Z],[a,b]=X.pant(x+c[0],y+c[1],z),H=HOJA[h]; return[(a-H.x0)*K,(H.y1-b)*K,h]; }
 const SITIO=[['Herrería',-3.4,3],['Taberna',-7,-16],['Depósito',27,5],['Templo',20.9,-16],['Tienda',31.8,-17],['Plaza',7,-14],['Cementerio y cripta',29,-32],['Puerta norte',7,6.5],['Puerta sur',7,-40.5],
- ['Campamento',184.3,-9.8],['Guarida de lobos',192.3,-17.5],['Círculo de piedras',200.7,-12.4],['Claro de las arañas',221.7,3],['Claro maldito',221.9,-16.5],['Puente viejo',210.8,-3],['Camino al puerto',240,-2.6]];
+ ['Campamento',184.3,-9.8],['Guarida de lobos',192.3,-17.5],['Círculo de piedras',200.7,-12.4],['Claro de las arañas',221.7,3],['Claro maldito',221.9,-16.5],['Puente viejo',210.8,-3],['Entrada',343.6,2],['Canal del norte',362,3.4],['Gran cisterna',383,-1.6],['Nido',345,-9],['Mercado negro',362.6,-8.6],['Túnel ahogado',382.4,-11.6],['Cámara de bombas',346,-20.5],['Garganta de la marea',367.6,-19.6],['Osario inundado',386,-20],['Camino al puerto',240,-2.6]];
 const PTO={tienda:'#ffcf5a',banco:'#6fd3ff',herrero:'#ff9a4a',templo:'#ffffff'};
-function lee(){ try{const o=JSON.parse(localStorage.getItem(LL));if(o&&Array.isArray(o.v)&&o.v.length===3)return o.v}catch(e){} return[null,null,null]; }
+function lee(){ try{const o=JSON.parse(localStorage.getItem(LL));if(o&&Array.isArray(o.v))return o.v}catch(e){} return[null,null,null]; }
 function guardaYa(){ try{localStorage.setItem(LL,JSON.stringify({v:nieb.map(c=>c.toDataURL('image/png'))}))}catch(e){} }
 function descubre(){ const[a,b,h]=en(X.yo.x,X.yo.y),c=nieb[h].getContext('2d'),r=10.5,i=a/K,j=b/K,k=h+':'+(i|0)+':'+(j|0); if(vis.k===k)return; vis.k=k; const g=c.createRadialGradient(i,j,r*.55,i,j,r);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(i-r,j-r,2*r,2*r);guarda=1; }
 const visto=(a,b,h)=>{const i=a/K|0,j=b/K|0,c=nieb[h];if(i<0||j<0||i>=c.width||j>=c.height)return false;return c.getContext('2d').getImageData(i,j,1,1).data[3]>90};
 // si el destino esta en otro piso, se marca la escalera que lleva alla
-const escalera=(h,z)=>h===0?[31.5,-35.1]:h===1?(z===2?[85.5,7]:[78,-17.85]):h===2?[126.6,5.15]:null;
+const escalera=(h,z)=>h===0?(z===3?[304.1,-16.9]:[31.5,-35.1]):h===1?(z===2?[85.5,7]:[78,-17.85]):h===2?[126.6,5.15]:X.sal;
 function pinta(c,h,cx,cy,s,grande){ // cx,cy: centro en pixeles de la hoja; s: escala
   const g=c.getContext('2d'),W=c.width,H=c.height,I=im[h]; g.globalCompositeOperation='source-over'; g.clearRect(0,0,W,H); if(!I||!I.width)return; g.imageSmoothingEnabled=true;
   const x=W/2-cx*s,y=H/2-cy*s; g.drawImage(I,x,y,I.width*s,I.height*s); g.globalCompositeOperation='destination-in'; g.drawImage(nieb[h],x,y,nieb[h].width*K*s,nieb[h].height*K*s); g.globalCompositeOperation='destination-over'; g.fillStyle='#0b0d11';g.fillRect(0,0,W,H); g.globalCompositeOperation='source-over';
@@ -29,7 +29,7 @@ function baja(h){ const q=im[h]=new Image();q.src=HOJA[h].f+X.V; }
 function mide(){ const c=$('mg'),r=c.getBoundingClientRect(),d=X.dpr; const w=Math.round(r.width*d),h=Math.round(r.height*d); if(c.width!==w||c.height!==h){c.width=w;c.height=h} }
 function grande(){ mide(); pinta($('mg'),abiertoH,px,py,zoom*X.dpr,1); }
 let abiertoH=0; const lim=()=>{const H=HOJA[abiertoH];px=Math.max(0,Math.min(H.w,px));py=Math.max(0,Math.min(H.h,py))};
-export const mapa={get abierto(){return abierto},abre(){ if(abierto)return; abierto=true;$('mapa').hidden=false; const[a,b,h]=en(X.yo.x,X.yo.y);abiertoH=h;px=a;py=b;zoom=innerWidth<700?.95:1.15;ult=0;$('mapt').textContent=h===1?'Cripta':h===2?'Fosas':'Mapa de la región';grande();$('mv').focus({preventScroll:true})},cierra(){if(!abierto)return;abierto=false;$('mapa').hidden=true},acerca(k){zoom=Math.max(.35,Math.min(2.6,zoom*k));grande()},centra(){const[a,b]=en(X.yo.x,X.yo.y);px=a;py=b;grande()}};
+export const mapa={get abierto(){return abierto},abre(){ if(abierto)return; abierto=true;$('mapa').hidden=false; const[a,b,h]=en(X.yo.x,X.yo.y);abiertoH=h;px=a;py=b;zoom=innerWidth<700?.95:1.15;ult=0;$('mapt').textContent=NHOJA[h];grande();$('mv').focus({preventScroll:true})},cierra(){if(!abierto)return;abierto=false;$('mapa').hidden=true},acerca(k){zoom=Math.max(.35,Math.min(2.6,zoom*k));grande()},centra(){const[a,b]=en(X.yo.x,X.yo.y);px=a;py=b;grande()}};
 export function arrancaMapa(x){ X=x; const v=lee(); nieb=HOJA.map((H,i)=>{const c=document.createElement('canvas');c.width=Math.ceil(H.w/K);c.height=Math.ceil(H.h/K);if(v[i]){const q=new Image();q.onload=()=>c.getContext('2d').drawImage(q,0,0);q.src=v[i]}return c}); $('mc').width=$('mc').height=Math.round(92*x.dpr);
   $('mini').onclick=()=>{$('mini').blur();mapa.abre()};$('mx').onclick=()=>mapa.cierra();$('mas').onclick=()=>mapa.acerca(1.35);$('men').onclick=()=>mapa.acerca(1/1.35);$('mcen').onclick=()=>mapa.centra(); $('mapa').addEventListener('pointerdown',e=>{if(e.target===$('mapa'))mapa.cierra()});
   const g=$('mg'),T=new Map();let d0=0; g.addEventListener('pointerdown',e=>{g.setPointerCapture(e.pointerId);T.set(e.pointerId,[e.clientX,e.clientY]);d0=0}); g.addEventListener('pointermove',e=>{const a=T.get(e.pointerId);if(!a)return;if(T.size===1){px-=(e.clientX-a[0])/zoom;py-=(e.clientY-a[1])/zoom;lim()}T.set(e.pointerId,[e.clientX,e.clientY]);if(T.size===2){const[p,q]=[...T.values()],l=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d0)mapa.acerca(l/d0);d0=l}grande()}); for(const n of['pointerup','pointercancel'])g.addEventListener(n,e=>{T.delete(e.pointerId);d0=0}); g.addEventListener('wheel',e=>{e.preventDefault();mapa.acerca(e.deltaY<0?1.15:1/1.15)},{passive:false});

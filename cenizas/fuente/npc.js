@@ -20,7 +20,7 @@ export const NPCS=[
   d:['¡Ah del muelle! Este es el Gaviota Negra, y todavía flota.','Hay otras ciudades al otro lado de la niebla. Cuando se levante, zarpamos.','Algo grande pasó bajo mi quilla anoche. No era una ballena.']},
  {f:'pescadora',ga:1.2,n:'Nerea',o:'Pescadora',x:279.75,y:-18.40,a:-1.57,g:'look_around',alc:2.1,serv:'especial',bt:'Vender',
   d:['¡Pescado fresco! Bueno... fresco de ayer.','Las redes salen rotas desde hace una semana. Algo las muerde desde abajo.','Si buscas problemas, pega la oreja a la reja vieja, junto al puesto verde.']},
- {f:'tabernero',n:'Baltasar',o:'Tabernero',x:283.52,y:-9.38,a:-1.57,g:'agree',alc:2.4,casa:10,ti:[.92,1,1.08],
+ {f:'tabernero',n:'Baltasar',o:'Tabernero',x:283.52,y:-9.38,a:-1.57,g:'agree',alc:2.4,casa:10,ti:[.92,1,1.08],serv:'especial',bt:'Vender',
   d:['Bienvenido a El Ancla Rota. La sopa es de pescado. Todo es de pescado.','Los marineros dicen que el farero lleva un mes sin bajar.','Descansa los pies. El mar no se va a ir a ningún lado.']},
  {f:'tendera',n:'Odalys',o:'Almacenera',x:289.80,y:2.05,a:-1.57,g:'agree',alc:2.6,casa:9,serv:'tienda',bt:'Comerciar',ti:[.88,1,1.12],
   d:['Pociones, runas y cuerda. Lo que no trae el barco, no lo tengo.','Te compro pieles, colmillos y seda de araña. En el puerto todo se aprovecha.']},

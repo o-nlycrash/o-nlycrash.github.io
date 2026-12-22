@@ -9,17 +9,17 @@ export const EQ={
  escudo:{s:'escudo',v:[0],nv:1,t:0,arm:1,def:.35,p:50},eshierro:{s:'escudo',v:[0],nv:6,t:1,arm:2,def:.45,p:480},estorre:{s:'escudo',v:[0],nv:12,t:2,arm:4,def:.58,p:2100},
  gorro:{s:'casco',v:T,nv:1,arm:1,p:45},casco:{s:'casco',v:F,nv:3,arm:2,p:160},capucha:{s:'casco',v:M,nv:6,arm:2,poder:1.03,p:420},yelmo:{s:'casco',v:F,nv:10,arm:4,p:1100},yelmoG:{s:'casco',v:T,nv:8,arm:5,p:0,vende:900},mantoB:{s:'torso',v:T,nv:10,arm:6,poder:1.06,p:0,vende:1500},coronaC:{s:'casco',v:T,nv:14,arm:7,poder:1.08,p:0,vende:2600},
  cuero:{s:'torso',v:T,nv:1,arm:2,p:90},malla:{s:'torso',v:F,nv:6,arm:5,p:560},tunica:{s:'torso',v:M,nv:6,arm:4,poder:1.05,p:560},placas:{s:'torso',v:F,nv:12,arm:9,p:2600},manto:{s:'torso',v:M,nv:12,arm:6,poder:1.1,p:2600},
- botas:{s:'botas',v:T,nv:1,arm:1,p:60},grebas:{s:'botas',v:T,nv:7,arm:2,p:460},viento:{s:'botas',v:T,nv:9,arm:1,vel:1.12,p:2400}};
+ botas:{s:'botas',v:T,nv:1,arm:1,p:60},grebas:{s:'botas',v:T,nv:7,arm:2,p:460},viento:{s:'botas',v:T,nv:9,arm:1,vel:1.12,p:2400},botasM:{s:'botas',v:T,nv:12,arm:4,vel:1.12,poder:1.03,p:0,vende:2100}};
 export const INICIO=['espada','ballesta','brasa','rama'];
 // lo que se vende en la tienda y lo que pagan por el botin
 export const POCION={vida:{p:50,c:'v',a:[70,110]},mana:{p:56,c:'m',a:[50,80]},vidaG:{p:115,nv:8,c:'v',a:[170,250]},manaG:{p:93,nv:8,c:'m',a:[120,180]}};
-export const PAGA={cola:6,hueso:5,oxidada:28,sello:350,ascuaV:17,placaN:42,corona:650,piel:15,colmillo:8,seda:13,corazonB:480,calabaza:2,flecha:1,vida:12,mana:14,vidaG:28,manaG:23};
+export const PAGA={cola:6,hueso:5,oxidada:28,sello:350,ascuaV:17,placaN:42,corona:650,piel:15,colmillo:8,seda:13,corazonB:480,perla:55,ron:22,escama:620,calabaza:2,flecha:1,vida:12,mana:14,vidaG:28,manaG:23};
 // runas en la tienda: precio de compra y de venta
 export const RUNA={r_dardo:14,r_campo:32,r_rayo:38,r_vida:90,r_para:80,r_fuego:52,r_hielo:52,r_muro:85,r_fin:120}, BLANCA=10;
 for(const k in RUNA)PAGA[k]=Math.max(3,Math.round(RUNA[k]*.22)); PAGA.runaB=3;
 // compradores que pagan mejor ciertas cosas
-export const ESPECIAL={Bram:{piel:22,colmillo:13},Nerea:{seda:20},Bruno:{corazonB:690,hueso:8},'Tobías':{cola:10},Rufo:{corona:920,ascuaV:25},Borgan:{oxidada:44,placaN:62}};
-export const DICE={Bram:'Pieles y colmillos: con eso se pasa el invierno.',Nerea:'La seda buena la pago como pescado grande.',Bruno:'Madera viva y huesos para la cola. Nada más.','Tobías':'Las colas son para... no preguntes por el estofado.',Rufo:'Reliquias y brasas. En otro puerto valen el doble.'};
+export const ESPECIAL={Bram:{piel:22,colmillo:13},Nerea:{seda:20},Bruno:{corazonB:690,hueso:8},'Tobías':{cola:10},Rufo:{corona:920,ascuaV:25,perla:80,escama:880},Borgan:{oxidada:44,placaN:62},Baltasar:{ron:34}};
+export const DICE={Bram:'Pieles y colmillos: con eso se pasa el invierno.',Nerea:'La seda buena la pago como pescado grande.',Bruno:'Madera viva y huesos para la cola. Nada más.','Tobías':'Las colas son para... no preguntes por el estofado.',Rufo:'Reliquias, brasas y perlas. En otro puerto valen el doble.',Baltasar:'Ron. Del que no pregunta de dónde viene.'};
 export const venta=k=>PAGA[k]||(EQ[k]?EQ[k].vende||Math.max(5,Math.round(EQ[k].p*.3)):0);
 // forja: hasta +5
 export const TOPE=5, forja=(k,m)=>{const e=EQ[k],b=Math.max(e.p||900,120);return{oro:Math.round(b*[.25,.4,.65,1,1.5][m]/5)*5,hueso:[2,4,6,9,12][m],sello:m===4?1:0}};

@@ -49,6 +49,10 @@ export const OBJ={
  seda:{n:'Seda de araña',m:1,i:s('<ellipse cx="20" cy="21" rx="11" ry="14" fill="#cfd6dc"/><path d="M10 16c6 4 14 4 20 0M9 23c7 4 15 4 22 0M14 9c4 3 8 3 12 0" stroke="#8c98a4" stroke-width="2" fill="none"/>')},
  corazonB:{n:'Corazón del bosque',m:1,i:s('<path d="M20 35C7 26 5 18 8 12c3-5 10-5 12 1 2-6 9-6 12-1 3 6 1 14-12 23z" fill="#5a4326"/><path d="M20 30c-6-5-8-9-6-12 2-2 5-1 6 2 1-3 4-4 6-2 2 3 0 7-6 12z" fill="#ff8a2a" stroke="none"/><path d="M20 13c0-4 3-7 7-8" stroke="#7fd05a" stroke-width="3" fill="none"/>')},
  mantoB:{n:'Manto del bosque',i:torso('#3f5a34','#d0a040','<path d="M20 12c5 0 7 3 7 7-5 0-7-3-7-7z" fill="#8fe06a"/>')},
+ perla:{n:'Perla negra',m:1,i:s('<path d="M4 24c4-10 28-10 32 0-4 10-28 10-32 0z" fill="#8f8574"/><path d="M8 24c4-6 20-6 24 0" stroke="#d8cdb4" stroke-width="2" fill="none"/><circle cx="20" cy="19" r="8.500" fill="#2c3040"/><circle cx="17" cy="16" r="2.600" fill="#a9b8e0" stroke="none"/>')},
+ ron:{n:'Ron de contrabando',m:1,i:s('<path d="M16 5h8v8c5 2 7 5 7 9v12H9V22c0-4 2-7 7-9z" fill="#6b3a1a"/><path d="M12 21h16v9H12z" fill="#e0cfa0"/><path d="M16 25h8" stroke="#8a2a20" stroke-width="2.600"/><rect x="16" y="3" width="8" height="5" rx="1" fill="#c79a5a"/>')},
+ escama:{n:'Escama abisal',m:1,i:s('<path d="M20 4c9 5 14 13 13 22-4 7-9 10-13 10S11 33 7 26C6 17 11 9 20 4z" fill="#1f5c66"/><path d="M20 9c5 4 8 9 8 16M20 9c-5 4-8 9-8 16M20 9v24" stroke="#6fe0e8" stroke-width="2" fill="none"/>')},
+ botasM:{n:'Botas de la marea',i:botas('#1f5c66','#7ff0ff')},
  carta:{n:'Carta de bienvenida',txt:'Bienvenido a Cenizas. Este casillero es tuyo: lo que guardes aquí estará en todos los depósitos del reino. — El banquero',i:s('<path d="M5 10h30v21H5z" fill="#d9c8a0"/><path d="M5 10l15 12 15-12" fill="none"/><circle cx="20" cy="24" r="4.500" fill="#a8302a"/>')}
 };
 const LIM={moch:16,cofre:40,alm:40,band:20}, LL='cenizas-deposito-1';
