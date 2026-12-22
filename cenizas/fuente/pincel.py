@@ -11,7 +11,7 @@ def isla(a,sr):
     lab[...,0]=np.clip((.30*q+.70*(f+r))/8*255,0,255); return cv2.cvtColor(lab.astype(np.uint8),cv2.COLOR_LAB2BGR)
 def surcos(a):
     g=cv2.cvtColor(cv2.bilateralFilter(a,11,40,5),cv2.COLOR_BGR2GRAY).astype(np.float32); d=cv2.GaussianBlur(g,(0,0),8)-cv2.GaussianBlur(g,(0,0),2.4)
-    k=np.clip((d-7)/12,0,1); n,l,st,_=cv2.connectedComponentsWithStats((k>.25).astype(np.uint8)); chicos=st[:,4]<90; chicos[0]=False; k[chicos[l]]=0; return k   # fuera los puntitos sueltos
+    k=np.clip((d-7)/12,0,1); n,l,st,_=cv2.connectedComponentsWithStats((k>.25).astype(np.uint8)); chicos=(np.maximum(st[:,2],st[:,3])<30)|(st[:,4]<120); chicos[0]=False; k[chicos[l]]=0; return k   # fuera los puntitos sueltos
 def pinta(n,sr=32,linea=.70):
     im=cv2.imread(f'/tmp/tx/{n}.img')
     if im.shape[0]!=N: im=cv2.resize(im,(N,N),interpolation=cv2.INTER_CUBIC)

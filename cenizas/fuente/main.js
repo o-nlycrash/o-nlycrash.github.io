@@ -6,7 +6,7 @@ import {tienda} from './tienda.js';
 import {NPCS} from './npc.js';
 NPCS.forEach(p=>{p.gs=p.g;delete p.g});
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=21', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=22', Q=new URLSearchParams(location.search);
 const NE=Q.get('estilo')==='nuevo'; // estilo de personajes en prueba
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
@@ -79,7 +79,7 @@ ${NE?` vec4 g=texture(tG,u); float cd=D(u); bool pjv=g.r>.03&&g.r<.5&&cd<d+.06, 
    if(pjv){ vec2 p1=u+K[i]*e*1.3; vec4 h1=texture(tG,p1); float d1=D(p1); bool v1=h1.r>.03&&h1.r<.5&&d1<d+.06; hh[i]=v1?d1:cd+9.; if(v1&&abs(h1.r-g.r)>.002&&d1>cd)dentro=.9; }
    else if(hv)sum+=texture(tC,p).a; }
   if(pjv){ for(int i=4;i<8;i++)C+=texture(tC,u+K[i]*m*1.41); C*=.25; c=C.rgb/max(C.a,.001);
-   for(int i=0;i<8;i+=2){ if(hh[i]<cd+8.&&hh[i+1]<cd+8.)dentro=max(dentro,smoothstep(.045,.11,min(max(hh[i],hh[i+1])-cd,hh[i]+hh[i+1]-2.*cd))*.88); }
+   for(int i=0;i<8;i+=2){ if(hh[i]<cd+8.&&hh[i+1]<cd+8.)dentro=max(dentro,smoothstep(.09,.20,min(max(hh[i],hh[i+1])-cd,hh[i]+hh[i+1]-2.*cd))*.88); }
    ink=max(dentro,(1.-C.a)*.94); }
   else ink=smoothstep(.05,2.1,sum)*.94; }
  if(false)c=texture(tC,u).rgb;
