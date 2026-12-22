@@ -57,7 +57,7 @@
         updateBannerVisibility();
       }
 
-      var buildUrl = "Build"; var VER = "?v=1221p";
+      var buildUrl = "Build"; var VER = "?v=1221q";
       var loaderUrl = buildUrl + "/PuertoMundo.loader.js" + VER;
       var usaAstc = false;
       try { var cv = document.createElement("canvas"); var g = cv.getContext("webgl2") || cv.getContext("webgl"); usaAstc = !!(g && g.getExtension("WEBGL_compressed_texture_astc")); } catch (e) {}
@@ -256,13 +256,11 @@
           var c = Math.cos(-YAW), sn = Math.sin(-YAW);
           function rot(x, z) { var X = (x - cx) * s, Y = -(z - cz) * s; return [S / 2 + X * c - Y * sn, S / 2 + X * sn + Y * c]; }
           if (ZN) {
-            ZN.seguras.forEach(function (zz) { var p = rot(zz.x, zz.z); ctx.beginPath(); ctx.arc(p[0], p[1], zz.r * s, 0, 7); ctx.fillStyle = "rgba(60,220,90,.20)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(90,255,120,.9)"; ctx.stroke(); });
-            ZN.caza.forEach(function (zz) { var p = rot(zz.x, zz.z); ctx.beginPath(); ctx.arc(p[0], p[1], zz.r * s, 0, 7); ctx.fillStyle = "rgba(255,70,50,.22)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,100,80,.9)"; ctx.stroke(); });
             ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.fillStyle = "#fff";
             ZN.mazmorras.forEach(function (m) { var p = rot(m.x, m.z); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.PI / 4); ctx.fillStyle = "#b455ff"; ctx.fillRect(-6, -6, 12, 12); ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.strokeRect(-6, -6, 12, 12); ctx.restore(); if (grande) { ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.fillStyle = "#e9c8ff"; ctx.strokeText(m.n, p[0], p[1] + 20); ctx.fillText(m.n, p[0], p[1] + 20); } });
             ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.fillStyle = "#fff";
           }
-          var zz2 = zonaDe(px, pz); if (zz2 && !grande) { zb.textContent = zz2[0]; zb.style.background = zz2[1]; zb.style.display = "block"; } else zb.style.display = "none";
+          zb.style.display = "none";
           LUG.forEach(function (l) { var p = rot(l[1], l[2]); ctx.strokeText(l[0], p[0], p[1] - 8); ctx.fillText(l[0], p[0], p[1] - 8); });
           var q = rot(px, pz); ctx.beginPath(); ctx.arc(q[0], q[1], 9, 0, 7); ctx.fillStyle = "#ff3b30"; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = "#fff"; ctx.stroke();
           ctx.restore();
