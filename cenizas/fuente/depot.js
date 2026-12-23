@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i), T='#0b0d12';
 const s=(b)=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="${T}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${b}</g></svg>`;
 const frasco=(c,l)=>s(`<path d="M16 6h8v8l7 10a7 7 0 0 1-6 11H15a7 7 0 0 1-6-11l7-10z" fill="#8fa3ad"/><path d="M12.5 21h15l2.500 4a5.500 5.500 0 0 1-5 7.500H15A5.500 5.500 0 0 1 10 25z" fill="${c}" stroke="none"/><path d="M14 25q2 5 6 5" fill="none" stroke="${l}" stroke-width="2"/><rect x="15" y="4" width="10" height="5" rx="1" fill="#8a5a2c"/>`);
-import {EQ,FAMI} from './objetos.js'; import {LAM} from './iconos-obj.js'; const VER='?v=69';
+import {EQ,FAMI} from './objetos.js'; import {LAM} from './iconos-obj.js'; const VER='?v=70';
 const espada=(a,b,g,m)=>s(`<path d="M31 4h5v5L18 27l-5-5z" fill="${a}"/><path d="M33 7L16 24" stroke="${b}" stroke-width="1.600"/><path d="M9 19l12 12" stroke-width="7"/><path d="M9 19l12 12" stroke="${g}" stroke-width="3.200"/><path d="M13 27l-7 7" stroke-width="7"/><path d="M13 27l-7 7" stroke="${m}" stroke-width="3"/>`);
 const ballesta=(m,a,g)=>s(`<path d="M6 34L30 10" stroke-width="8"/><path d="M6 34L30 10" stroke="${m}" stroke-width="4.500"/><path d="M14 5c10-1 20 9 21 21" fill="none" stroke-width="7"/><path d="M14 5c10-1 20 9 21 21" fill="none" stroke="${a}" stroke-width="3.600"/><path d="M14 5L35 26" stroke="#d8cba8" stroke-width="1.400"/><path d="M36 4l-3 9-6-6z" fill="${g}"/>`);
 const baston=(m,o,b,x='')=>s(`<path d="M7 35L25 15" stroke-width="7"/><path d="M7 35L25 15" stroke="${m}" stroke-width="3.400"/>${x}<circle cx="28" cy="11" r="7" fill="${o}"/><circle cx="26" cy="9" r="2.400" fill="${b}" stroke="none"/>`);
@@ -67,6 +67,8 @@ export const OBJ={
  nucleog:{n:'Núcleo de gólem',m:1,i:s('<path d="M20 4l13 8v16l-13 8-13-8V12z" fill="#6b7480"/><circle cx="20" cy="20" r="7.500" fill="#4fe8ff"/><circle cx="18" cy="18" r="2.600" fill="#f2ffff" stroke="none"/>')},
  flechae:{n:'Flecha élfica',m:1,i:s('<path d="M7 33L30 10" stroke-width="5"/><path d="M7 33L30 10" stroke="#9fd07a" stroke-width="2.400"/><path d="M36 4l-3 11-8-8z" fill="#e6ffd8"/><path d="M5 28l7 7M9 25l7 7" stroke="#e8d06a" stroke-width="2.600"/>')},
  escamad:{n:'Escama de dragón',m:1,i:s('<path d="M20 4c10 6 14 14 12 23-4 6-8 9-12 9s-8-3-12-9C6 18 10 10 20 4z" fill="#b83a22"/><path d="M20 9v24M13 17l7 5 7-5M12 25l8 5 8-5" stroke="#ffb06a" stroke-width="2" fill="none"/>')},
+ am_colmillo:{n:'Amuleto de colmillo',i:''},am_alma:{n:'Amuleto del alma',i:''},am_plata:{n:'Medallón de plata',i:''},am_cazador:{n:'Talismán del cazador',i:''},am_fuego:{n:'Corazón de ascua',i:''},am_eclipse:{n:'Amuleto del eclipse',i:''},am_estrella:{n:'Estrella caída',i:''},
+ an_vida:{n:'Anillo de savia',i:''},an_mana:{n:'Anillo de zafiro',i:''},an_viento:{n:'Anillo del viento',i:''},an_cazador:{n:'Anillo del cazador',i:''},an_brasa:{n:'Anillo de brasa',i:''},an_luna:{n:'Anillo de luna negra',i:''},an_titan:{n:'Sello del titán',i:''},
  cuernod:{n:'Cuerno de demonio',m:1,i:s('<path d="M7 34C3 20 14 6 33 5c-10 6-13 11-12 17 1 7-6 13-14 12z" fill="#2a1f26"/><path d="M11 29c0-9 5-16 13-19" stroke="#ff5a2a" stroke-width="2.600" fill="none"/>')},
  ron:{n:'Ron de contrabando',m:1,i:s('<path d="M16 5h8v8c5 2 7 5 7 9v12H9V22c0-4 2-7 7-9z" fill="#6b3a1a"/><path d="M12 21h16v9H12z" fill="#e0cfa0"/><path d="M16 25h8" stroke="#8a2a20" stroke-width="2.600"/><rect x="16" y="3" width="8" height="5" rx="1" fill="#c79a5a"/>')},
  escama:{n:'Escama abisal',m:1,i:s('<path d="M20 4c9 5 14 13 13 22-4 7-9 10-13 10S11 33 7 26C6 17 11 9 20 4z" fill="#1f5c66"/><path d="M20 9c5 4 8 9 8 16M20 9c-5 4-8 9-8 16M20 9v24" stroke="#6fe0e8" stroke-width="2" fill="none"/>')},
@@ -81,8 +83,10 @@ LAM.k.forEach((k,i)=>{if(OBJ[k])OBJ[k].i=`<svg viewBox="${i%LAM.c*LAM.p} ${(i/LA
 export const corto=n=>n<10000?n:n<1e6?Math.floor(n/1e3)+'k':(Math.floor(n/1e5)/10+'M').replace('.',',');
 const LIM={moch:16,cofre:40,alm:40,band:20,arc:120}, LL='cenizas-deposito-1'+(globalThis.CZ?CZ.suf:'');
 const nuevo=()=>({moch:[['gorro',1],['vida',12],['mana',8],['oro',150],['flecha',60],['calabaza',3]],cofre:[],alm:[],band:[['carta',1]],arc:[]});
+// una version vieja del juego no conoce lo nuevo: se aparta lo que no entiende, nunca se borra todo
+const sanea=d=>{if(d&&typeof d==='object')for(const k in LIM)if(Array.isArray(d[k])){const m=d[k].filter(o=>!(Array.isArray(o)&&Object.hasOwn(OBJ,o[0])&&Number.isInteger(o[1])&&o[1]>0));if(m.length){d.raro_=[...(d.raro_||[]),...m].slice(-40);d[k]=d[k].filter(o=>!m.includes(o))}}return d};
 const valido=d=>d&&Object.keys(LIM).every(k=>Array.isArray(d[k])&&d[k].length<=LIM[k]&&d[k].every(o=>Array.isArray(o)&&Object.hasOwn(OBJ,o[0])&&Number.isInteger(o[1])&&o[1]>0));
-let D; try{D=JSON.parse(localStorage.getItem(LL))}catch(e){} if(D&&!Array.isArray(D.arc))D.arc=[]; if(!valido(D))D=nuevo();
+let D; try{D=JSON.parse(localStorage.getItem(LL))}catch(e){} if(D&&!Array.isArray(D.arc))D.arc=[]; sanea(D);if(!valido(D))D=nuevo();
 if(!(Number.isFinite(D.banco)&&D.banco>=0))D.banco=0; D.banco=Math.floor(D.banco);
 export const guardaD=()=>guarda(); const guarda=()=>{try{localStorage.setItem(LL,JSON.stringify(D))}catch(e){}};
 const TAB={cofre:['Cofre','Guarda de todo'],alm:['Almacén','Solo lo que se apila'],band:['Bandeja','Cartas, paquetes y compras'],merc:['Mercado','Comprar y vender'],arc:['De tu casa','Lo que tenías en los arcones']}; let capA=0; const lim=k=>k==='arc'?capA:LIM[k];

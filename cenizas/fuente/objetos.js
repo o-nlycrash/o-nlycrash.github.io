@@ -1,5 +1,5 @@
 // Equipo y precios, sin graficos. s: ranura, v: vocaciones (0 caballero, 1 paladin, 2 mago, 3 druida), nv: nivel, t: categoria del modelo
-export const RAN={arma:'Arma',escudo:'Escudo',casco:'Cabeza',torso:'Cuerpo',botas:'Pies'};
+export const RAN={arma:'Arma',escudo:'Escudo',casco:'Cabeza',torso:'Cuerpo',botas:'Pies',amuleto:'Amuleto',anillo:'Anillo'}; export const JOYA=s=>s==='amuleto'||s==='anillo';
 const M=[2,3],F=[0,1],T=[0,1,2,3];
 export const EQ={
  espada:{s:'arma',v:[0],nv:1,t:0,atk:24,p:60},larga:{s:'arma',v:[0],nv:5,t:1,atk:30,p:420},vigia:{s:'arma',v:[0],nv:10,t:2,atk:37,p:1600},negra:{s:'arma',v:[0],nv:16,t:3,atk:46,p:5200},
@@ -24,6 +24,12 @@ export const FAMI=[{q:'r',nv:25,n:'rúnica',m:'rúnico',c:['#5a6f9c','#b9d2ff','
  FAMI.forEach((f,j)=>{const u=(k,o,z)=>{EQ[k+'_'+f.q]={nv:f.nv,t:5+j+1,p:Math.round((P[j]||0)*z/100)*100,vende:Math.round(VD[j]*z/10)*10,fam:j,...(P[j]?{}:{raro:1}),...o}}; u('esp',{s:'arma',v:[0],atk:AT[j]},1);u('bal',{s:'arma',v:[1],atk:BA[j],poder:PO[j]-.04},1);u('cet',{s:'arma',v:[2],vara:VA[j],poder:PO[j]},1);u('bac',{s:'arma',v:[3],vara:VA[j].map(x=>Math.round(x*.94)),poder:PO[j]},1);
   u('esc',{s:'escudo',v:[0],arm:ES[j],def:.66+Math.min(j,5)*.03+Math.max(0,j-5)*.02},.5);u('yel',{s:'casco',v:F,arm:CK[j]},.4);u('cap',{s:'casco',v:M,arm:CK[j]-2,poder:1.04+j*.015},.4);u('cor',{s:'torso',v:F,arm:TK[j]},.7);u('tun',{s:'torso',v:M,arm:TM[j],poder:PT[j]},.7);u('bot',{s:'botas',v:T,arm:BO[j],vel:1.12+Math.min(j,6)*.02},.45)})}
 for(const k of['filoS','huesosB','cetroS','baculoS','eszarza','cornam','corazaM','tunicaM','filoC','infiernoB','cetroC','baculoC','yelmoG','mantoB','coronaC','botasM'])EQ[k].raro=1;
+// amuletos y anillos: los lleva cualquiera. red: % menos de daño que recibes, dmg: % mas de daño, rv y rm: recuperas mas vida o mana, alma: te protege al caer y se rompe, marca: se cambia por marcas de caza
+{const A=(k,o)=>{EQ[k]={s:k[1]==='m'?'amuleto':'anillo',v:T,t:0,p:0,...o}};
+ A('am_colmillo',{nv:5,arm:1,red:1,p:700});A('am_alma',{nv:10,alma:1,p:6000});A('am_plata',{nv:25,arm:2,red:2,p:6500});A('am_cazador',{nv:40,red:3,poder:1.03,vende:3000,marca:45});A('am_fuego',{nv:70,red:4,poder:1.04,vende:22000,raro:1});A('am_eclipse',{nv:130,red:6,poder:1.05,vende:90000,raro:1});A('am_estrella',{nv:260,red:8,poder:1.07,vende:320000,raro:1});
+ A('an_vida',{nv:8,rv:1,p:900});A('an_mana',{nv:8,rm:.6,p:900});A('an_viento',{nv:20,vel:1.06,p:7500});A('an_cazador',{nv:30,rv:.6,rm:.4,dmg:2,vende:2000,marca:30});A('an_brasa',{nv:60,dmg:4,vende:18000,raro:1});A('an_luna',{nv:120,dmg:6,rm:.5,vende:80000,raro:1});A('an_titan',{nv:250,dmg:8,rv:.5,rm:.5,vende:300000,raro:1})}
+// las raras las sueltan los monstruos de su nivel; los jefes, bastante mas a menudo
+export const joyas=(L,p)=>Object.keys(EQ).filter(k=>JOYA(EQ[k].s)&&EQ[k].raro&&L>=EQ[k].nv-8&&L<EQ[k].nv*2.4).map(k=>[k,p,1,1]);
 export const INICIO=['espada','ballesta','brasa','rama'];
 // lo que se vende en la tienda y lo que pagan por el botin
 export const POCION={vida:{p:50,c:'v',a:[70,110]},mana:{p:56,c:'m',a:[50,80]},vidaG:{p:115,nv:8,c:'v',a:[170,250]},manaG:{p:93,nv:8,c:'m',a:[120,180]},vidaU:{p:225,nv:80,c:'v',a:[425,575]},manaU:{p:210,nv:80,c:'m',a:[250,350]},vidaS:{p:480,nv:160,c:'v',a:[850,1150]},manaS:{p:420,nv:130,c:'m',a:[480,640]},vidaR:{p:950,nv:280,c:'v',a:[1700,2300]},manaR:{p:860,nv:260,c:'m',a:[950,1250]}};
@@ -37,5 +43,5 @@ export const DICE={Bram:'Pieles y colmillos: con eso se pasa el invierno.',Nerea
 export const venta=k=>PAGA[k]||(EQ[k]?EQ[k].vende||Math.max(5,Math.round(EQ[k].p*.3)):0);
 // forja: hasta +5
 export const TOPE=5, forja=(k,m)=>{const e=EQ[k],b=Math.max(e.p||(e.vende||0)*.6||900,120);return{oro:Math.round(b*[.25,.4,.65,1,1.5][m]/5)*5,hueso:[2,4,6,9,12][m],sello:m===4?1:0}};
-export const suma=(k,m)=>{const e=EQ[k];return{atk:e.atk?e.atk+m*2:0,vara:e.vara?e.vara.map(x=>Math.round(x*(1+m*.07))):null,arm:(e.arm||0)+(e.arm?m:0),def:e.def?e.def+m*.02:0,poder:(e.poder||1)+(e.s==='arma'&&!(e.v[0]===0)?m*.02:0),vel:e.vel||1}};
+export const suma=(k,m)=>{const e=EQ[k];return{atk:e.atk?e.atk+m*2:0,vara:e.vara?e.vara.map(x=>Math.round(x*(1+m*.07))):null,arm:(e.arm||0)+(e.arm?m:0),def:e.def?e.def+m*.02:0,poder:(e.poder||1)+(e.s==='arma'&&!(e.v[0]===0)?m*.02:0),vel:e.vel||1,red:e.red||0,dmg:e.dmg||0,rv:e.rv||0,rm:e.rm||0,alma:e.alma||0}};
 export const bendicion=n=>50+n*25;
