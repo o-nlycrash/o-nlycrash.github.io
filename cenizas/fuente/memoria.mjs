@@ -1,0 +1,13 @@
+// memoria de video real: cuenta cada textura que se crea y se borra mientras se juega
+import {sirve,nav,disp} from './nube.mjs'; const sv=sirve(8876),b=await nav(); const ex=process.argv[2]||'';
+const p=await disp(b,{viewport:{width:360,height:720},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await p.addInitScript(()=>{const Q=new Map(),g=WebGL2RenderingContext.prototype,m=new Map(),BY={[0x8058]:4,[0x8C43]:4,[0x8229]:1,[0x822B]:2,[0x81A6]:4,[0x81A5]:2,[0x8D62]:2,[0x881A]:8,[0x1908]:4};let act=0,b_={};window.__vm={max:0,now(){let s=0;for(const v of m.values())s+=v;return s},que(){const c={};for(const[x,v]of m){const k=Q.get(x);(c[k]=c[k]||[0,0])[0]++;c[k][1]+=v/1e6}return Object.entries(c).sort((a,b)=>b[1][1]-a[1][1]).slice(0,14).map(([k,n])=>n[0]+' de '+k+' = '+Math.round(n[1])).join('\n')}};
+ const bt=g.bindTexture;g.bindTexture=function(t,x){b_[act+':'+t]=x;return bt.call(this,t,x)};const at=g.activeTexture;g.activeTexture=function(u){act=u;return at.call(this,u)};
+ const pon=(t,n,q)=>{const x=b_[act+':'+t];if(!x)return;m.set(x,n);Q.set(x,q);const s=__vm.now();if(s>__vm.max)__vm.max=s};
+ const ts=g.texStorage2D;g.texStorage2D=function(t,l,f,w,h){pon(t,w*h*(BY[f]||4)*(l>1?1.33:1),w+'x'+h+' f'+f.toString(16)+' l'+l);return ts.apply(this,arguments)};
+ const ti=g.texImage2D;g.texImage2D=function(...a){if(a[1]===0){const w=a.length>6?a[3]:(a[5].width||1),h=a.length>6?a[4]:(a[5].height||1);pon(a[0],w*h*(BY[a[2]]||4),w+'x'+h+' img f'+a[2].toString(16))}return ti.apply(this,a)};
+ const dt=g.deleteTexture;g.deleteTexture=function(x){m.delete(x);return dt.call(this,x)}; localStorage['cenizas-pj:inv']=JSON.stringify({n:'Prueba',voc:0,rev:0})});
+await p.goto('http://localhost:8876/cenizas/'+ex); await p.getByRole('button',{name:'Jugar',exact:true}).click(); const t=Date.now(); await p.waitForFunction(()=>!document.getElementById('carga'),null,{timeout:120000}); console.log('cargó en s',(Date.now()-t)/1000);
+const di=async n=>console.log(n,await p.evaluate(()=>`ahora ${Math.round(__vm.now()/1e6)} MB, máximo ${Math.round(__vm.max/1e6)} MB, ${document.getElementById('fps').textContent}, lugar ${document.getElementById('lugar').textContent}`));
+await p.waitForTimeout(9000); await di('templo'); console.log(await p.evaluate(()=>__vm.que())); const anda=async(k,ms)=>{await p.keyboard.down(k);await p.waitForTimeout(ms);await p.keyboard.up(k)};
+await anda('KeyS',7000); await di('calle'); await anda('KeyA',12000); await di('oeste'); await anda('KeyS',9000); await di('sur'); await anda('KeyA',9000); await di('mas'); await p.screenshot({path:`/tmp/mem${ex.replace(/\W/g,'')}.png`}); await b.close();sv.close();
