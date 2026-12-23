@@ -12,4 +12,6 @@ export const SKINS=[
 export const cual=q=>SKINS[q.s].v[q.g||0], zonasDe=q=>cual(q).z||SKINS[q.s].z;
 // diez tonos en claro, medio y oscuro
 export const COLORES=['#e8e4da','#e88a7c','#eba764','#ecd57e','#a9cf7c','#7fd0bd','#86b4ea','#b99be6','#e79ac6','#c39a72', '#96948f','#b8362c','#c96a22','#c79a2c','#5f8f3a','#2f8f80','#3a67b8','#7446b0','#b04585','#7d5334', '#34343a','#651a1c','#74380f','#6b5314','#2c4a22','#14494a','#1c3266','#3a2163','#5c2047','#3f281a'];
-export const limpio=(q,voc=0)=>({s:q&&SKINS[q.s]?q.s:voc,g:q&&q.g===1?1:0,c:[0,1,2,3,4,5].map(i=>q&&Array.isArray(q.c)&&COLORES[q.c[i]]?q.c[i]:-1)});
+// adornos de los trajes gratis: se consiguen con el maestro de cada traje a cambio de materiales y oro
+export const ADORNOS=[[{n:'Estandarte',pide:[['hueso',40],['placaN',6]],oro:1500},{n:'Mandoble a la espalda',pide:[['oxidada',4],['sello',1]],oro:3000}],[{n:'Carcaj dorado',pide:[['colmillo',30],['piel',20]],oro:1500},{n:'Halcón',pide:[['seda',30],['corazonB',1]],oro:3000}],[{n:'Gran tomo',pide:[['ascuaV',20],['runaB',10]],oro:1500},{n:'Cristal flotante',pide:[['perla',8],['corona',1]],oro:3000}],[{n:'Cesto de hierbas',pide:[['cola',30],['seda',20]],oro:1500},{n:'Búho',pide:[['perla',8],['escama',1]],oro:3000}]];
+export const limpio=(q,voc=0)=>({a:q&&q.a&3||0,s:q&&SKINS[q.s]?q.s:voc,g:q&&q.g===1?1:0,c:[0,1,2,3,4,5].map(i=>q&&Array.isArray(q.c)&&COLORES[q.c[i]]?q.c[i]:-1)});

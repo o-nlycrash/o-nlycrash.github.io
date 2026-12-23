@@ -1,5 +1,13 @@
 // Vecinos del pueblo: quien es, donde esta, por donde camina y que dice
 export const NPCS=[
+ {f:'Caballero',voc:0,n:'Roderic',o:'Maestro de armas',ga:.95,ti:[.74,.70,.66],x:-1.0,y:-38.5,a:1.57,alc:2.0,serv:'maestro',bt:'Aprender',
+  d:['¿Ves esos muñecos? Ninguno se ha quejado todavía. Tú tampoco lo harás.','A los caballeros les enseño lo que sé, si traen el nivel y el oro. A los demás, solo a apartarse.','Y si quieres vestir el acero con algo más que orgullo, tráeme materiales. Yo me encargo.']},
+ {f:'PaladinF',voc:1,n:'Leona',o:'Maestra de tiro',ga:.95,ti:[.74,.72,.68],x:-.62,y:-31.95,a:-1.57,alc:2.3,casa:6,serv:'maestro',bt:'Aprender',
+  d:['Cierra la puerta, que la mira se me empaña.','Un paladín acierta dos veces: cuando respira y cuando suelta. Te enseño las dos.','Las plumas de mi casco no son de adorno. Bueno, algunas sí. Pregúntame.']},
+ {f:'MagoNuevo',voc:2,n:'Valdric',o:'Archimago',ga:.95,ti:[.72,.68,.80],x:9.6,y:-12.6,a:-1.9,alc:2.0,serv:'maestro',bt:'Aprender',
+  d:['El fuego enseña a quien lo mira bastante rato. Yo cobro porque explico más rápido.','Cada hechizo pide un nivel. No es un capricho: es para que no ardas tú primero.','Mis tomos y mis cristales también tienen precio. No todo se paga con oro.']},
+ {f:'DruidaF',voc:3,n:'Elowen',o:'Druida mayor',ga:.72,ti:[.74,.62,.66],x:11.5,y:-31.95,a:-1.57,alc:2.2,casa:7,serv:'maestro',bt:'Aprender',
+  d:['Pisa despacio. Lo que cuelga del techo todavía está secándose.','El bosque cura y también muerde. A los druidas les enseño las dos cosas.','Si me traes lo que pide la tierra, te doy algo para que te reconozca.']},
  {f:'banquero',n:'Aldric',o:'Banquero',x:27,y:7.6,a:-1.57,g:'agree',ruta:[[26.3,7.6],[27.7,7.6],[27,7.6]],alc:2.6,casa:2,serv:'banco',bt:'Abrir el banco',
   d:['Bienvenido al depósito. Lo que guardes aquí está más seguro que en tu mochila.','Párate en una casilla roja y abre tu casillero. Todos llevan a la misma bóveda, la tuya.','También cuido tu oro. El que lleves encima se puede perder si caes; el del banco, nunca.']},
  {f:'herrero',n:'Borgan',o:'Herrero',x:1.35,y:1.25,a:-1.57,g:'chop',h:'agree',alc:2.6,serv:'herrero',bt:'Ver la herrería',
