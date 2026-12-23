@@ -13,3 +13,11 @@ export function estudia(p,k=1.5){ const a=p.ac.walk,c=a.getClip(),D=c.duration,B
   a.time=t0;p.ac.idle.setEffectiveWeight(wi);a.setEffectiveWeight(wa);p.g.rotation.z=rz;p.mix.update(0); }
 // pisa algun pie entre estos dos instantes? (con el adelanto que tarda el telefono en sonar)
 export function pisa(p,t0,t1,lead){ if(!p.pis)return false; const D=p.durP; let a=t0+lead,b=t1+lead; if(b<a)b+=D; return p.pis.some(s=>{for(let q=s;q<=b;q+=D)if(q>a)return true;return false}); }
+
+// un personaje que no se ve no mueve sus huesos: antes se recalculaban todos en cada cuadro
+export const ESF=new T.Sphere(new T.Vector3(),1e4); 
+// y los vecinos mueven los huesos un cuadro si y otro no: en el de en medio el cuerpo entero se desplaza igual, sin tirones
+export const duerme=g=>{const u=g.updateMatrixWorld;let cad=null;g.toca=true;g.updateMatrixWorld=function(f){ if(!this.visible&&!f)return; if(!f&&this.medio&&!this.toca&&this.hecho){ if(!cad){const S=new Set();this.traverse(m=>{if(m.isSkinnedMesh){const c=[];for(let o=m;o!==this;o=o.parent)c.unshift(o);c.forEach(o=>S.add(o))}});cad=[this,...S]} for(const o of cad){o.updateMatrix();if(o.parent)o.matrixWorld.multiplyMatrices(o.parent.matrixWorld,o.matrix);else o.matrixWorld.copy(o.matrix)} return } u.call(this,f) }};
+export const aMedias=g=>{g.medio=true;g.traverse(m=>{if(m.isSkinnedMesh){const k=m.skeleton,u=k.update;k.update=function(){if(g.toca||!g.hecho){u.call(this);g.hecho=true}}}})};
+// las pistas que nunca cambian (tamano y posicion de casi todos los huesos) se fijan una vez y se quitan de la animacion
+export const poda=d=>{ const M=new Map(); for(const a of d.animations)for(const t of a.tracks){ if(!/\.(position|scale)$/.test(t.name))continue; const v=t.values,q=M.get(t.name)||{v:[v[0],v[1],v[2]],ok:true};M.set(t.name,q); const e=/scale$/.test(t.name)?.002:Math.max(.0005,Math.hypot(...q.v)*.004); for(let i=0;i<v.length&&q.ok;i+=3)if(Math.abs(v[i]-q.v[0])>e||Math.abs(v[i+1]-q.v[1])>e||Math.abs(v[i+2]-q.v[2])>e)q.ok=false } const H={};d.scene.traverse(o=>{H[o.name]=o}); let n=0; for(const[k,q]of M){const p=k.lastIndexOf('.'),o=H[k.slice(0,p)];if(q.ok&&o)o[k.slice(p+1)].set(...q.v);else q.ok=false} for(const a of d.animations)a.tracks=a.tracks.filter(t=>{const q=M.get(t.name);if(q&&q.ok){n++;return false}return true}); return n };

@@ -34,7 +34,7 @@ export const NPCS=[
   d:['Pociones, runas y cuerda. Lo que no trae el barco, no lo tengo.','Te compro pieles, colmillos y seda de araña. En el puerto todo se aprovecha.']},
  {f:'banquero',n:'Severino',o:'Banquero',x:298.30,y:-6.50,a:-1.57,g:'agree',ruta:[[297.60,-6.50],[299.00,-6.50],[298.30,-6.50]],alc:2.6,casa:14,serv:'banco',bt:'Abrir el banco',ti:[.95,1,1.06],
   d:['Es la misma bóveda que en el Pueblo de las Cenizas. Lo que guardaste allá, aquí está.','El oro del banco no se pierde nunca, ni en el fondo del mar.']},
- {f:'herrero',n:'Bruno',o:'Carpintero de ribera',x:264.80,y:-13.70,a:-1.57,g:'chop',h:'agree',alc:2.2,serv:'especial',bt:'Vender',
+ {f:'herrero',n:'Bruno',o:'Carpintero de ribera',x:263.10,y:-15.55,a:-1.57,g:'chop',h:'agree',alc:2.2,serv:'especial',bt:'Vender',
   d:['Este casco estará listo antes del invierno. Si el invierno espera.','La madera la traen del bosque. Desde que despertó el Guardián Maldito, cuesta el doble.']},
  {f:'guardia',n:'Garrido',o:'Guardia del puerto',x:269.20,y:4.20,a:-1.57,g:'look_around',alc:1.9,
   d:['Bienvenido a Puerto Bruma. Aquí adentro estás a salvo.','El depósito grande está a la derecha del malecón. La taberna, junto a la plaza del ancla.']}

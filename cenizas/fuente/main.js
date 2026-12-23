@@ -4,7 +4,7 @@ import {arrancaMapa,mapaPaso,mapa,ajustaMini} from './mapa.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {ventana,mueve,OBJ,llave} from './depot.js';
-import * as CO from './combate.js'; import {estudia,pisa} from './andar.js'; import {pasoGato} from './calle.js'; import {PC as esPc,ancho,acomoda,tactil} from './pc.js'; import {suena,vol,arrancaSon,pasoSon} from './son.js'; import * as SO from './son.js'; import {ciclo,arrancaCiclo} from './ciclo.js'; import {A as AJ,ajustes,arrancaAjustes} from './ajustes.js'; import {arrancaTeclas,teclas} from './teclas.js';
+import * as CO from './combate.js'; import {estudia,pisa,duerme,ESF,aMedias,poda} from './andar.js'; import {pasoGato} from './calle.js'; import {PC as esPc,ancho,acomoda,tactil} from './pc.js'; import {suena,vol,arrancaSon,pasoSon} from './son.js'; import * as SO from './son.js'; import {ciclo,arrancaCiclo} from './ciclo.js'; import {A as AJ,ajustes,arrancaAjustes} from './ajustes.js'; import {arrancaTeclas,teclas} from './teclas.js';
 import {tienda} from './tienda.js';
 import {NPCS} from './npc.js';
 NPCS.forEach(p=>{p.gs=p.g;delete p.g});
@@ -12,9 +12,9 @@ import {TONO,creaMat} from './mat.js';
 import {SKINS,tinte,limpio,cual,brillo} from './traje.js';
 import {PISO,emite} from './aura.js';
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=54', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=55', Q=new URLSearchParams(location.search);
 const NE=1;
-const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.outputColorSpace=T.LinearSRGBColorSpace;
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.debug.checkShaderErrors=__PRUEBA__; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
 // calidad: LIG usa luces a media resolucion en equipos con poca memoria; dpr baja solo si va lento y se recuerda para la proxima vez
 const LIG=Q.has('ligero')||(navigator.deviceMemory||8)<=3, DMAX=Math.min(devicePixelRatio||1,LIG?1.25:movil?1.6:1.5); let dpr=DMAX; try{const g=+localStorage.getItem('cenizas-nitidez');if(g>=.65&&g<DMAX)dpr=Math.min(DMAX,g*1.12)}catch(e){}
@@ -40,7 +40,8 @@ const U={fl:{value:new T.Vector2(1,1)},t:{value:0},pj:{value:[...Array(6)].map((
   const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;U.tN.value=t;
 }
 // ---------- personajes
-const TLP=new T.TextureLoader(); const pincel=async(d,f)=>{ if(!NE)return; let t; try{t=await TLP.loadAsync('pin_'+f+'.jpg'+V)}catch(e){return} t.flipY=false;t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=2; d.scene.traverse(m=>{if(m.isMesh&&m.material.map&&m.material.map.image.width>64)m.material.map=t}); };
+// las texturas de los personajes se abren fuera del hilo del juego y, en el celular, a un tamano que igual se ve nitido
+const TLP=new T.TextureLoader(), texB=async u=>{ if(!globalThis.createImageBitmap)return TLP.loadAsync(u); const b=await fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.blob()}),op={premultiplyAlpha:'none',colorSpaceConversion:'none'}; if(LIG||movil)Object.assign(op,{resizeWidth:LIG?512:768,resizeHeight:LIG?512:768,resizeQuality:'high'}); let i; try{i=await createImageBitmap(b,op)}catch(e){return TLP.loadAsync(u)} const t=new T.Texture(i);t.needsUpdate=true;return t }; const pincel=async(d,f)=>{ if(!NE)return; let t; try{t=await texB('pin_'+f+'.jpg'+V)}catch(e){return} t.flipY=false;t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=2; d.scene.traverse(m=>{if(m.isMesh&&m.material.map&&m.material.map.image.width>64)m.material.map=t}); };
 const LU=[],LP=[...Array(NL)].map(()=>new T.Vector4()),LC=[...Array(NL)].map(()=>new T.Vector3()),matPJ=creaMat({U,LP,LC,NL,NE});
 // ---------- fuego (cuadros identicos a los del video)
 const fuegos=[];
@@ -48,7 +49,7 @@ function fuego(nom,p,esc=1,des=0,frio=0){ const f=META.F[nom],t=TX('f_'+nom+'.we
 fragmentShader:`precision highp float;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec2 q;uniform sampler2D map;uniform vec2 g;uniform highp float t,z,fr;void main(){float i=floor(mod(t*24.+z,120.));vec2 c=vec2(mod(i,g.x),g.y-1.-floor(i/g.x));vec4 a=texture(map,(c+clamp(q,.01,.99))/g);if(a.a<.45)discard;if(fr>.5)a.rgb=vec3(a.b*.9+.05,a.g*.55+a.r*.40,a.r);o0=vec4(a.rgb,1.);o1=vec4(.985,a.a,.5,.5);}`}));
   m.position.set(...p);m.rotation.x=Math.PI/2-EL;S.add(m);fuegos.push(m);return m;}
 // ---------- posproceso: contorno, niebla, brillo
-const FS=new T.Scene();
+const FS=new T.Scene(); FS.matrixWorldAutoUpdate=false;
 const DZ={value:0}; const matFondo=(tx,interior,ag,corte)=>new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,transparent:!!(interior||corte),uniforms:{...U,m:{value:tx.m},a:{value:tx.a},b:{value:tx.b},k:{value:tx.k},d:{value:tx.d},R:{value:new T.Vector4()},cc:P.uniforms.cc,vs:P.uniforms.vs,f:{value:1},z0:{value:20},bo:{value:new T.Vector2()},ag:{value:ag||0},tg:P.uniforms.tg,dz:DZ},vertexShader:`uniform vec4 R;uniform vec2 cc,vs,bo;out vec2 q,sm;void main(){q=mix(bo,1.-bo,uv);sm=mix(R.xy,R.zw,uv);gl_Position=vec4((mix(R.xy,R.zw,uv)-cc)/vs*2.,0.,1.);}`,
 fragmentShader:`precision highp float;precision highp int;precision highp sampler2D;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec2 q,sm;uniform sampler2D m,a,b,k,d,tN;uniform vec2 fl;uniform float f,z0,ag,t,dz;uniform vec3 tg;
 float zv(vec4 c){return z0+30.*(floor(c.r*255.+.5)*256.+floor(c.g*255.+.5))/65535.;}
@@ -90,7 +91,7 @@ ${NE?` vec4 g=texture(tG,u); float cd=D(u); bool pjv=g.r>.03&&g.r<.5&&cd<d+.06, 
  if(fu)c=texture(tC,u).rgb;
  vec3 G=vec3(0.); for(int i=0;i<${NG};i++){vec2 y=sm-gl[i].xy;G+=exp(-dot(y,y)/(gl[i].z*gl[i].z))*gl[i].w*(gl[i].z<0.?vec3(.08,.42,.80):vec3(.95,.36,.10));}
  c=1.-(1.-clamp(c,0.,1.))*(1.-clamp(G,0.,.9)); o=vec4(pow(c,vec3(1./bri))*mix(1.,bri,.35),1.);}`});
-const PS=new T.Scene(),PC=new T.OrthographicCamera(-1,1,1,-1,0,1); PS.add(new T.Mesh(new T.PlaneGeometry(2,2),P)); PS.children[0].frustumCulled=false;
+S.matrixWorldAutoUpdate=false; const PS=new T.Scene(),PC=new T.OrthographicCamera(-1,1,1,-1,0,1); PS.add(new T.Mesh(new T.PlaneGeometry(2,2),P)); PS.children[0].frustumCulled=false;
 // ---------- colisiones (metros)
 const cajas=[[-7.75,-1.0,4.1,20],[-20,-7.35,-.75,20],[-7.75,-5.55,.05,4.4],[-5.75,-5.4,-.05,4.4],[-1.5,-1.15,-.05,4.4],[-5.75,-4.05,-.12,.25],[-2.85,-1.15,-.12,.25],
  [-1.1,4.35,3.1,20],[3.65,4.4,1.65,3.4],[.2,2.5,1.85,3.4],[-.95,.2,1.9,2.7],[3.0,3.75,2.15,2.9],[-20,5.4,-7.0,-6.2],[8.75,60,-7.0,-6.2],[4.3,5.0,4.2,20],
@@ -202,7 +203,7 @@ async function carga(){
    luci=new T.Points(g,new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{t:U.t,k:P.uniforms.k},vertexShader:`attribute vec4 r;uniform float t,k;varying float a;void main(){vec3 p=position;p.x+=sin(t*(.25+r.x*.3)+r.y*6.3)*.7;p.y+=cos(t*(.2+r.z*.3)+r.w*6.3)*.5;p.z+=sin(t*(.4+r.w*.4)+r.x*6.3)*.3;a=smoothstep(.15,.9,sin(t*(.7+r.z*.9)+r.y*6.3));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);gl_PointSize=(2.+3.5*a)*k;}`,fragmentShader:`varying float a;void main(){float r=length(gl_PointCoord-.5);if(r>.5||a<.02)discard;gl_FragColor=vec4(.85,1.,.42,1.)*a*smoothstep(.5,.12,r);}`,blending:T.AdditiveBlending}));luci.frustumCulled=false}
   const GL=new GLTFLoader(); let k=0;
   await Promise.all(esp);await Promise.all(PJ.map(async(q,i)=>{const d=await GL.loadAsync(q.f+'.glb'+V);await pincel(d,q.f);const tj=LOOK&&(LOOK.c.some(c=>c>=0)||SKINS[LOOK.s].p)?tinte(LOOK,await TLP.loadAsync('zon_'+q.f+'.webp'+V)):null;const g=new T.Group(),h=new T.Group();h.rotation.x=Math.PI/2;h.scale.setScalar(2.2);h.add(d.scene);g.add(h);
-    d.scene.traverse(m=>{if(m.isMesh){const t=m.material.map;t.colorSpace=T.NoColorSpace;m.material=matPJ(t,(10+q.i*6)/255,1,1,0,[1,1,1],tj);m.frustumCulled=false}});
+    d.scene.traverse(m=>{if(m.isMesh){const t=m.material.map;t.colorSpace=T.NoColorSpace;m.material=matPJ(t,(10+q.i*6)/255,1,1,0,[1,1,1],tj);m.frustumCulled=false;if(m.isSkinnedMesh)m.boundingSphere=ESF}});duerme(g);
     q.mix=new T.AnimationMixer(d.scene);q.ac={};d.animations.forEach(a=>{a.tracks.forEach(t=>{if(/Hips\.position$/.test(t.name)){const v=t.values;for(let j=0;j<v.length;j+=3){v[j]=v[0];v[j+2]=v[2]}
       // sin avance propio: el juego mueve al personaje
     }});q.ac[/walk/.test(a.name)?'walk':'idle']=q.mix.clipAction(a)});
@@ -227,27 +228,28 @@ function paso(dt){
 let cerca=null,charla=null; const COLOR_ID=34;
 const GLV=new GLTFLoader(),HEV={}; const modV=f=>HEV[f]||(HEV[f]=(async()=>{ const d=await GLV.loadAsync(f+'.glb'+V);await pincel(d,f); d.animations.forEach(a=>{a.name={run:'walk',jump_rope_01:'salta'}[a.name]||a.name}); d.animations.forEach(a=>a.tracks.forEach(t=>{if(/Hips\.position$/.test(t.name)){const v=t.values;for(let j=0;j<v.length;j+=3){v[j]=v[0];v[j+2]=v[2]}}}));
     {const pi=/(Hips|UpLeg|Leg|Foot|ToeBase)\.(position|quaternion|scale)$/,q=d.animations.find(c=>c.name==='idle'),g=d.animations.find(c=>c.name==='greet_01');if(q&&g)g.tracks=g.tracks.filter(t=>!pi.test(t.name)).concat(q.tracks.filter(t=>pi.test(t.name)).map(t=>t.clone()))} // el saludo venia con pasos: solo se usa de la cintura para arriba
-    d.scene.traverse(m=>{if(m.isMesh){m.material.map.colorSpace=T.NoColorSpace}});
+    d.scene.traverse(m=>{if(m.isMesh){m.material.map.colorSpace=T.NoColorSpace}}); poda(d);
  return d })().catch(e=>{delete HEV[f];return null}));
-const VPM={}; function naceV(p,i,d){ const esc=clone(d.scene),g=new T.Group(),h=new T.Group();h.rotation.x=Math.PI/2;h.scale.setScalar(p.e||2.2);h.add(esc);g.add(h); esc.traverse(m=>{if(m.isMesh){m.material=matPJ(m.material.map,(COLOR_ID+i*6)/255,p.f==='guardia'?.7:.3,p.ga||(p.f==='guardia'?1.5:1),0,p.ti);m.frustumCulled=false}});
-      p.mix=new T.AnimationMixer(esc);p.ac={};for(const a of d.animations){p.ac[a.name]=p.mix.clipAction(a);p.ac[a.name].play().setEffectiveWeight(0)} p.act='idle';if((p.anda||p.gato)&&!VPM[p.f]){p.g=g;estudia(p,1);VPM[p.f]=(p.vp0||.55)/(p.e||2.2)} p.ac.idle.setEffectiveWeight(1);p.ac.idle.time=i*2.1;p.w={idle:1};p.x0=p.x;p.y0=p.y;p.a0=p.a;p.t=3+i*1.7;p.k=p.k0||0;p.s=p.s0||1;if(p.anda){p.a0=null;p.meta=p.ruta[p.k]}p.g=g;g.position.set(p.x,p.y,.05);g.rotation.z=p.a;
-      esc.traverse(m=>{if(m.isMesh)COLA.push(()=>R.initTexture(m.material.uniforms.map.value))});p.et=document.createElement('div');p.et.className='et';p.et.innerHTML='<b></b><i></i>';p.et.firstChild.textContent=p.n;p.et.lastChild.textContent=p.o;p.et.hidden=true;$('ets').append(p.et);p.mk=document.createElement('div');p.mk.className='mk';p.mk.hidden=true;$('ets').append(p.mk); S.add(g); if(p.voc!==undefined)CO.armaVecino(p,(COLOR_ID+i*6)/255); }
+const VPM={}; function naceV(p,i,d){ i%=15; /* el dibujo reconoce hasta 15 tintas de vecino; con mas, el cuerpo no se veia */ const esc=clone(d.scene),g=new T.Group(),h=new T.Group();h.rotation.x=Math.PI/2;h.scale.setScalar(p.e||2.2);h.add(esc);g.add(h); esc.traverse(m=>{if(m.isMesh){m.material=matPJ(m.material.map,(COLOR_ID+i*6)/255,p.f==='guardia'?.7:.3,p.ga||(p.f==='guardia'?1.5:1),0,p.ti);m.frustumCulled=false;if(m.isSkinnedMesh)m.boundingSphere=ESF}});duerme(g);
+      p.mix=new T.AnimationMixer(esc);p.ac={};for(const a of d.animations){p.ac[a.name]=p.mix.clipAction(a);p.ac[a.name].play().setEffectiveWeight(0)} p.act='idle';if((p.anda||p.gato)&&!VPM[p.f]){p.g=g;estudia(p,1);VPM[p.f]=(p.vp0||.55)/(p.e||2.2)} p.ac.idle.setEffectiveWeight(1);p.ac.idle.time=i*2.1;p.w={idle:1};p.x0=p.x;p.y0=p.y;p.a0=p.a;p.t=3+i*1.7;p.k=p.k0||0;p.s=p.s0||1;if(p.anda){p.a0=null;p.meta=p.ruta[p.k]}p.g=g;g.visible=false;g.position.set(p.x,p.y,.05);g.rotation.z=p.a;
+      esc.traverse(m=>{if(m.isMesh)COLA.push(()=>R.initTexture(m.material.uniforms.map.value))});p.et=document.createElement('div');p.et.className='et';p.et.innerHTML='<b></b><i></i>';p.et.firstChild.textContent=p.n;p.et.lastChild.textContent=p.o;p.et.hidden=true;$('ets').append(p.et);p.mk=document.createElement('div');p.mk.className='mk';p.mk.hidden=true;$('ets').append(p.mk); S.add(g); if(p.voc===undefined)aMedias(g); if(p.voc!==undefined)CO.armaVecino(p,(COLOR_ID+i*6)/255); }
 async function traeVecinos(){ for(const f of new Set(NPCS.map(n=>n.f))){ const d=await modV(f); if(d)NPCS.forEach((p,i)=>{if(p.f===f&&!p.g&&!p.mv)naceV(p,i,d)}) } }
 let nv=0; function naceM(p){ p.gs=p.g;p.g=null;p.mv=1;NPCS.push(p); modV(p.f).then(d=>{if(d&&NPCS.includes(p))COLA.push(()=>{if(NPCS.includes(p))naceV(p,nv++%15,d)})}) }
 function quitaV(p){ const i=NPCS.indexOf(p);if(i>=0)NPCS.splice(i,1); if(charla&&charla.p===p)calla(); if(p.g){S.remove(p.g);p.g.traverse(m=>{if(m.isMesh){m.material.dispose();if(m.isSkinnedMesh)m.skeleton.dispose()}})} p.et&&p.et.remove();p.mk&&p.mk.remove(); }
 const gira=(p,o,dt,v=7)=>{const d=((o-p.a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;p.a+=d*Math.min(1,dt*v);return Math.abs(d)};
 const gesto=(p,n)=>{const c=p.ac[n];if(!c)return;p.act=n;c.time=0;p.t=c.getClip().duration-.35};
+let par_=0,vu_=0; const medio_=(p,dt,ya)=>{ if(!p.g.medio)return anima_(p,dt); p.dm=(p.dm||0)+dt; if((p.par??=par_++&1)===(vu_&1)||ya||!p.g.hecho){p.g.toca=true;anima_(p,Math.min(.1,p.dm));p.dm=0} else {p.g.toca=false;p.g.position.set(p.x,p.y,p.gato?p.z:.05);p.g.rotation.z=p.a} };
 const anima_=(p,dt)=>{ for(const n in p.ac){const w=p.w[n]||0,q=w+((p.act===n?1:0)-w)*Math.min(1,dt*7);p.w[n]=q;p.ac[n].setEffectiveWeight(q<.004?0:q)} p.ac.walk.timeScale=VPM[p.f]?(p.gato?.85:p.vp||1.15)/(VPM[p.f]*(p.e||2.2)):p.vp?1.25:.81; p.mix.update(dt); p.g.position.set(p.x,p.y,p.gato?p.z:.05);p.g.rotation.z=p.a; };
-function vecinos(dt){ cerca=null; let md=9; const cx=P.uniforms.cc.value.x,cy=P.uniforms.cc.value.y;
+function vecinos(dt){ cerca=null; vu_++; let md=9; const cx=P.uniforms.cc.value.x,cy=P.uniforms.cc.value.y;
   for(const p of NPCS){ if(!p.g)continue; const [sx,sy]=pant(p.x,p.y,p.gato?(p.z||4):1),vz=VEC&&zonaDe(p.x)===VEC.z,v=Math.abs(sx-cx-(vz?VEC.x:0))<cam.right+1.6&&Math.abs(sy-cy-(vz?VEC.sy:0))<cam.top+2.2; p.g.visible=v; const dj=Math.hypot(yo.x-p.x,yo.y-p.y),en=dj<p.alc&&(p.casa===undefined||CASAS[p.casa].f>.5); if(en&&dj<md){md=dj;cerca=p}
-    if(p.gato){ const h=MU.casaActual(),[x,y,z,o,k,inc]=pasoGato(p.gato); p.x=x+p.X0;p.y=y;p.z=z;p.act=k==='idle'?'idle':'walk';if(o!==null)gira(p,o,dt,9);p.g.children[0].rotation.y=0;p.g.children[0].rotation.x=Math.PI/2;p.g.children[0].rotation.order='ZYX';p.g.children[0].rotation.y=-inc; if(h&&p.gato.casas.some(e=>e&&Math.abs(e[1]-h.x)<.1&&Math.abs(e[2]-h.y)<.1))p.g.visible=false; if(p.g.visible)anima_(p,dt); continue }
+    if(p.gato){ const h=MU.casaActual(),[x,y,z,o,k,inc]=pasoGato(p.gato); p.x=x+p.X0;p.y=y;p.z=z;p.act=k==='idle'?'idle':'walk';if(o!==null)gira(p,o,dt,9);p.g.children[0].rotation.y=0;p.g.children[0].rotation.x=Math.PI/2;p.g.children[0].rotation.order='ZYX';p.g.children[0].rotation.y=-inc; if(p.gato.ca&&p.gato.ca.some(c=>c!=null&&CASAS[c]&&CASAS[c].f>.15))p.g.visible=false; if(h&&p.gato.casas.some(e=>e&&Math.abs(e[1]-h.x)<.1&&Math.abs(e[2]-h.y)<.1))p.g.visible=false; if(p.g.visible)medio_(p,dt); continue }
     p.t-=dt; const hablo=charla&&charla.p===p; let anda=false;
     if(hablo||(en&&p.act!=='chop'&&dj<1.9&&!p.ruta)){ if(hablo)gira(p,Math.atan2(yo.y-p.y,yo.x-p.x),dt); }
     if(hablo){ p.meta=null; if(p.act==='walk')p.act='idle'; if(p.act!=='idle'&&p.t<=0){p.act='idle';p.t=99} }
     else if(p.meta){ const dx=p.meta[0]-p.x,dy=p.meta[1]-p.y,l=Math.hypot(dx,dy); if(l<.06){ if(p.anda){if(p.k+p.s<0||p.k+p.s>=p.ruta.length)p.s=-p.s;p.k+=p.s;if(Math.random()<.93)p.meta=p.ruta[p.k];else{p.meta=null;p.act=p.ac.salta?'salta':'idle';p.t=p.ac.salta?5:2+Math.random()*4}}else{p.meta=null;p.act='idle';p.t=4+Math.random()*7}}
       else if([...PJ].some(q=>q.g&&Math.hypot(q.x-p.x-dx/l*.45,q.y-p.y-dy/l*.45)<.62)||en&&dj<1.6)p.act='idle'; else{const s=Math.min(l,(p.vp||1.15)*dt);p.x+=dx/l*s;p.y+=dy/l*s;gira(p,Math.atan2(dy,dx),dt);p.act='walk';anda=true} }
     else if(p.anda){ if(p.t>98)p.t=1; if(p.t<=0)p.meta=p.ruta[p.k] } else { if(p.t>98)p.t=2; if(p.act==='idle'||p.act==='walk')gira(p,p.a0,dt,5); if(p.t<=0){ if(p.act!=='idle'){p.act='idle';p.t=p.g0||5+Math.random()*7} else if(p.ruta&&Math.random()<.6){p.meta=p.ruta[p.k++%p.ruta.length]} else gesto(p,p.g1||p.gs) } }
-    if(v)anima_(p,dt); }
+    if(v)medio_(p,dt,hablo); }
 }
 const miN=YO&&document.body.appendChild(Object.assign(document.createElement('div'),{className:'et yo',textContent:YO.n}));
 function letreros(){ const w=ancho(),h=innerHeight,cx=P.uniforms.cc.value.x,cy=P.uniforms.cc.value.y; if(miN){const v=!CO.estaMuerto()&&!ventana.abierta&&!tienda.abierta&&!viajando,[a,b]=pant(yo.x,yo.y,2.3);if(miN.hidden===v)miN.hidden=!v;if(v)miN.style.transform=`translate(-50%,-100%) translate(${((a-cx)/cam.right*.5+.5)*w}px,${(.5-(b-cy)/cam.top*.5)*h}px)`} for(const p of NPCS){ if(!p.et)continue; const [sx,sy]=pant(p.x,p.y,(p.gato?p.z:0)+(p.e||2.2)*1.1),v=p.g.visible&&zonaDe(p.x)===zonaDe(yo.x)&&(p.casa===undefined||CASAS[p.casa].f>.6)&&(!p.dentro||(q=>q&&q.ci+q.t===p.dentro)(MU.casaActual()))&&Math.hypot(yo.x-p.x,yo.y-p.y)<8&&!ventana.abierta&&!tienda.abierta; if(p.et.hidden===v)p.et.hidden=!v; {const k=p.g.visible&&zonaDe(p.x)===zonaDe(yo.x)&&!ventana.abierta&&!tienda.abierta&&!(charla&&charla.p===p)?MI.marca(p.n)||(p.voc!==undefined&&CO.porAprender(p.n,p.dep)?['✦','#c79bff']:null):null;if(p.mk.hidden===!!k)p.mk.hidden=!k;if(k){if(p.mk.textContent!==k[0])p.mk.textContent=k[0];if(p.mc!==k[1])p.mk.style.color=p.mc=k[1];p.mk.style.transform=`translate(-50%,-100%) translate(${((sx-cx)/cam.right*.5+.5)*w}px,${(.5-(sy-cy)/cam.top*.5)*h-(v?36:0)}px)`}} if(v)p.et.style.transform=`translate(-50%,-100%) translate(${((sx-cx)/cam.right*.5+.5)*w}px,${(.5-(sy-cy)/cam.top*.5)*h}px)`; } }
@@ -288,9 +290,9 @@ function pinta(ms){ luci.visible=zonaDe(yo.x)===3||!!(VEC&&VEC.z===3); U.t.value
   const zy=zonaDe(yo.x),cv_=A.cc.value,ints=FS.children.filter(m=>m.int&&m.visible); // primero la zona del norte y encima la del sur, que trae la muralla por fuera
   const capaZ=(z,v)=>{const ox=v?VEC.x:0,oy=v?VEC.sy:0;cv_.set(cx+ox,cy+oy);DZ.value=v?VEC.dz:DZ0;for(const m of FS.children)m.visible=m.zo===z&&(m.int?ints.includes(m):m.est===2&&m.r[0]<cx+ox+hw&&m.r[2]>cx+ox-hw&&m.r[1]<cy+oy+hh&&m.r[3]>cy+oy-hh);R.render(FS,cam)};
   R.setRenderTarget(rf); if(VEC&&!VEC.sur)capaZ(VEC.z,1); capaZ(zy,0); if(VEC&&VEC.sur)capaZ(VEC.z,1); cv_.set(cx,cy);DZ.value=0; for(const m of ints)m.visible=true;
-  if(COLA.length)COLA.shift()();
+  if(COLA.length&&MU.armo()!==nf_)COLA.shift()();
   {const Q=zonaDe(yo.x)>5?MU.LUM:LU; Q.sort((u,v)=>cercaDe(u.p)-cercaDe(v.p)); for(let i=0;i<NL;i++)if(Q[i]){LP[i].copy(Q[i].p);LC[i].copy(Q[i].c)}else LP[i].set(0,0,-99,0)}
-  R.setRenderTarget(rt);R.setClearColor(0x000000,0);R.clear();R.render(S,cam); const mv=d=>{cam.position.x+=VEC.x*d;cam.position.y+=VEC.y*d;cam.updateMatrixWorld()}; if(VEC){mv(1);R.render(S,cam);mv(-1)} R.setRenderTarget(null);R.render(PS,PC);R.render(chS,cam); if(VEC){mv(1);R.render(chS,cam);mv(-1)} }
+  R.setRenderTarget(rt);R.setClearColor(0x000000,0);R.clear();S.updateMatrixWorld();R.render(S,cam); const mv=d=>{cam.position.x+=VEC.x*d;cam.position.y+=VEC.y*d;cam.updateMatrixWorld()}; if(VEC){mv(1);R.render(S,cam);mv(-1)} R.setRenderTarget(null);R.render(PS,PC);R.render(chS,cam); if(VEC){mv(1);R.render(chS,cam);mv(-1)} }
 const chS=new T.Scene();
 // ---------- mundo abierto
 const LLA=[]; function llamas(){ const n=MU.FUM.length; while(LLA.length<Math.min(n,46)){const m=fuego('ant',[0,0,-50]);fuegos.pop();LLA.push(m)} const c=P.uniforms.cc.value,F_=[...MU.FUM].sort((a,b)=>Math.hypot(a[1][0]-yo.x,a[1][1]-yo.y)-Math.hypot(b[1][0]-yo.x,b[1][1]-yo.y)); LLA.forEach((m,i)=>{const q=F_[i];if(!q){m.visible=false;return} const[nom,p,e,d]=q,f=META.F[nom],w=f.cw/PPM*e,h=f.ch/PPM*e; if(m.no!==nom+e){m.geometry.dispose();m.geometry=new T.PlaneGeometry(w,h).translate(0,h/2-(f.ch-f.up)/PPM*e,0);m.no=nom+e;const u=m.material.uniforms;u.map.value=TXS['f_'+nom+'.webp'];u.g.value.set(f.cols,f.rows)} m.material.uniforms.z.value=d;m.position.set(...p);m.visible=true}) }
@@ -304,7 +306,7 @@ carga().then(async()=>{ chS.add(chis);chS.add(luci); MU.arrancaMundo({V,COLA,R,F
   traeVecinos().then(()=>CO.traeMonstruos()).then(()=>{const z=zonaDe(yo.x);if(z===2||z===3||z===5)CO.traeMonstruos(z===5?4:z)});
   setTimeout(async()=>{for(const m of FS.children.filter(m=>!m.mu).sort((a,b)=>lejos(a)-lejos(b)))await baja(m.f).catch(()=>0)},1500);
   $('carga').classList.add('ya');setTimeout(()=>$('carga').remove(),500);
-  if(__PRUEBA__&&Q.has('dbg'))window.G={MU,VI,mundoPaso,llamas,fotos:()=>import('./fotos.js').then(f=>f.fotos({R,CO,matPJ,V})),ciclo,ajustes,SO,pasoSon,ponVista,ancho,clic,abre,MI,mapa,mapaPaso,PASOS,zonaDe,get VEC(){return VEC},cruza,muros,pant,ASIENTOS,COFRES,tienda,CO,viaja,pared,META,vista:()=>{const c=P.uniforms.cc.value;return[c.x-cam.right,c.y-cam.top,c.x+cam.right,c.y+cam.top]},NPCS,habla,calla,sigue,letreros,traeVecinos,ventana,mueve,lugares,zonas,FS,ya:async()=>{G.esp();const z=zonas(true),t=setInterval(()=>{while(COLA.length)COLA.shift()()},10);await Promise.all(z);while(FS.children.some(m=>m.est===1))await new Promise(r=>setTimeout(r,50));clearInterval(t)},PJ,elige,paso,camara,pinta,choca,U,R,tec,get yo(){return yo},set dpr(v){dpr=v;talla()},esp:()=>{for(let i=0;i<90;i++){camara(.1)}}};else requestAnimationFrame(m=>{ant=m;bucle(m)});
+  if(__PRUEBA__&&Q.has('dbg'))window.G={CASAS,MU,VI,mundoPaso,llamas,fotos:()=>import('./fotos.js').then(f=>f.fotos({R,CO,matPJ,V})),ciclo,ajustes,SO,pasoSon,ponVista,ancho,clic,abre,MI,mapa,mapaPaso,PASOS,zonaDe,get VEC(){return VEC},cruza,muros,pant,ASIENTOS,COFRES,tienda,CO,viaja,pared,META,vista:()=>{const c=P.uniforms.cc.value;return[c.x-cam.right,c.y-cam.top,c.x+cam.right,c.y+cam.top]},NPCS,habla,calla,sigue,letreros,traeVecinos,ventana,mueve,lugares,zonas,FS,ya:async()=>{G.esp();const z=zonas(true),t=setInterval(()=>{while(COLA.length)COLA.shift()()},10);await Promise.all(z);while(FS.children.some(m=>m.est===1))await new Promise(r=>setTimeout(r,50));clearInterval(t)},PJ,elige,paso,camara,pinta,choca,U,R,tec,VPM,get yo(){return yo},set dpr(v){dpr=v;talla()},esp:()=>{for(let i=0;i<90;i++){camara(.1)}}};else requestAnimationFrame(m=>{ant=m;bucle(m)});
 }).catch(e=>{$('msg').textContent='No se pudo cargar. Recarga la página. ('+(e&&e.message||e)+')'});
 
 // iPhone: sin acercar con doble toque ni con dos dedos, y sin lupa de texto
