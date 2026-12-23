@@ -4,7 +4,7 @@ import {arrancaMapa,mapaPaso,mapa,ajustaMini} from './mapa.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {ventana,mueve,OBJ,llave} from './depot.js';
-import * as CO from './combate.js'; import {PC as esPc,ancho,acomoda,tactil} from './pc.js'; import {suena,vol,arrancaSon,pasoSon} from './son.js'; import * as SO from './son.js'; import {ciclo,arrancaCiclo} from './ciclo.js'; import {A as AJ,ajustes,arrancaAjustes} from './ajustes.js'; import {arrancaTeclas,teclas} from './teclas.js';
+import * as CO from './combate.js'; import {estudia,pisa} from './andar.js'; import {PC as esPc,ancho,acomoda,tactil} from './pc.js'; import {suena,vol,arrancaSon,pasoSon} from './son.js'; import * as SO from './son.js'; import {ciclo,arrancaCiclo} from './ciclo.js'; import {A as AJ,ajustes,arrancaAjustes} from './ajustes.js'; import {arrancaTeclas,teclas} from './teclas.js';
 import {tienda} from './tienda.js';
 import {NPCS} from './npc.js';
 NPCS.forEach(p=>{p.gs=p.g;delete p.g});
@@ -12,7 +12,7 @@ import {TONO,creaMat} from './mat.js';
 import {SKINS,tinte,limpio,cual,brillo} from './traje.js';
 import {PISO,emite} from './aura.js';
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=50', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=51', Q=new URLSearchParams(location.search);
 const NE=1;
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
@@ -206,7 +206,7 @@ async function carga(){
     q.mix=new T.AnimationMixer(d.scene);q.ac={};d.animations.forEach(a=>{a.tracks.forEach(t=>{if(/Hips\.position$/.test(t.name)){const v=t.values;for(let j=0;j<v.length;j+=3){v[j]=v[0];v[j+2]=v[2]}
       // sin avance propio: el juego mueve al personaje
     }});q.ac[/walk/.test(a.name)?'walk':'idle']=q.mix.clipAction(a)});
-    q.ac.idle.play();q.ac.idle.time=i*2.3;q.ac.walk.play();q.ac.walk.setEffectiveWeight(0);q.w=0;q.g=g;S.add(g);$('b').style.width='100%'}));
+    q.ac.idle.play();q.ac.idle.time=i*2.3;q.ac.walk.play();q.ac.walk.setEffectiveWeight(0);q.w=0;q.g=g;S.add(g);g.position.set(q.x,q.y,.05);estudia(q);$('b').style.width='100%'}));
 }
 const v3=new T.Vector3(); let nf_=0,ant=performance.now(),fps=60,nf=0,tf=0,malo=0,dentro=false;
 // metros por segundo que avanza el pie de apoyo en la animacion de caminar: asi los pasos van al ritmo del avance y no resbalan
@@ -214,8 +214,8 @@ const PASO=[1.22,1.22,1.11,1.26];
 const cercaDe=q=>{const v=VEC&&zonaDe(q.x)===VEC.z;return Math.hypot(q.x-(v?VEC.x:0)-yo.x,q.y-(v?VEC.y:0)-yo.y)};
 function paso(dt){
   let x=0,y=0; if(!ventana.abierta&&!tienda.abierta&&!mapa.abierto&&!MI.dia.abierta&&!ajustes.abierta&&!ciclo.abierta)for(const c in tec){x+=K[c][0];y+=K[c][1]} if(joy){x=joy.dx;y=joy.dy} if(CO.estaMuerto()||viajando){x=y=0} let l=Math.hypot(x,y); if(l>1){x/=l;y/=l;l=1} const ru=viajando?null:CO.rumbo(l>.12); if(ru){x=ru[0];y=ru[1];l=1}
-  for(const p of PJ){ if(!p.g)continue; p.anda=0; const ox=p.x,oy=p.y,mv=p===yo&&l>.12; if(mv){const v=2.35*CO.ritmo(p)*dt; const nx=p.x+x*v,ny=p.y+y*v*1.12; let ok=0; if(!choca(nx,p.y,p)){p.x=nx;ok=1} if(!choca(p.x,ny,p)){p.y=ny;ok=1} p.anda=ok; const o=Math.atan2(y,x);let d=((o-p.a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;p.a+=d*Math.min(1,dt*13);}
-    p.w+=((mv&&(Math.hypot(p.x-ox,p.y-oy)>.25*dt)?1:0)-p.w)*Math.min(1,dt*11); p.ac.walk.setEffectiveWeight(p.w);p.ac.idle.setEffectiveWeight(1-p.w);if(mv&&dt>0){const q=Math.hypot(p.x-ox,p.y-oy)/dt/PASO[p.i];p.rp=(p.rp||q)+(Math.max(.55,q)-(p.rp||q))*Math.min(1,dt*14)} p.ac.walk.timeScale=p.rp||1; if(p===yo&&p.w>.6&&(p.pz=(p.pz||0)+dt)>.36/Math.max(.7,CO.ritmo(p))){p.pz=0;suena('paso')} CO.suelta(p); p.mix.update(dt);
+  for(const p of PJ){ if(!p.g)continue; p.anda=0; const ox=p.x,oy=p.y,mv=p===yo&&l>.12; if(mv){const v=CO.andar(p)*dt; const nx=p.x+x*v,ny=p.y+y*v*1.12; let ok=0; if(!choca(nx,p.y,p)){p.x=nx;ok=1} if(!choca(p.x,ny,p)){p.y=ny;ok=1} p.anda=ok; const o=Math.atan2(y,x);let d=((o-p.a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;p.a+=d*Math.min(1,dt*13);}
+    p.w+=((mv&&(Math.hypot(p.x-ox,p.y-oy)>.25*dt)?1:0)-p.w)*Math.min(1,dt*11); p.ac.walk.setEffectiveWeight(p.w);p.ac.idle.setEffectiveWeight(1-p.w);if(mv&&dt>0){const q=Math.hypot(p.x-ox,p.y-oy)/dt/(p.vp0||PASO[p.i]);p.rp=(p.rp||q)+(Math.max(.55,q)-(p.rp||q))*Math.min(1,dt*14)} p.ac.walk.timeScale=p.rp||1; const tp=p.ac.walk.time; CO.suelta(p); p.mix.update(dt); if(p===yo&&mv&&p.w>.3&&pisa(p,tp,p.ac.walk.time,SO.retraso()*(p.rp||1))){p.np=(p.np||0)+1;suena('paso')}
     const z=p.x>-5.5&&p.x<-1.4&&p.y>0&&p.y<4.2?.05:.05; p.g.position.set(p.x,p.y,z);p.g.rotation.z=p.a; CO.postura(p,dt); }
   if(AURA&&yo.g){ const z=yo.g.position.z; P.uniforms.au.value.set(yo.x,yo.y,z,CO.estaMuerto()?0:1); if(!CO.estaMuerto())emite(AK,AURA,yo.x,yo.y,z,dt,(auT+=dt),{poco:LIG||!AJ.efe}) }
   if(!viajando)cruza(); vecina(); if(zonaDe(yo.x)===3||VEC&&VEC.z===3)CO.traeMonstruos(3);

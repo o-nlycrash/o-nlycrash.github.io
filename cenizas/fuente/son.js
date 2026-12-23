@@ -48,6 +48,8 @@ const FX={
 };
 export const NOMBRES=Object.keys(FX);
 export function suena(n,v){ if(!C||C.state!=='running'||A.son<1||!FX[n])return; const t=C.currentTime; if(t-(ult[n]||-9)<(n==='paso'?.12:.06))return; ult[n]=t; if(!deTira(n))FX[n](t+.003); }
+// lo que tarda el telefono entre pedir un sonido y que se oiga: los pasos se piden ese poquito antes
+export const retraso=()=>C?Math.min(.18,Math.max(.012,(C.baseLatency||0)+(C.outputLatency||.02))):0;
 export const _cuerda=cuerda;
 export const prueba=(n,t)=>FX[n](t);
 // ---------- instrumentos de la musica

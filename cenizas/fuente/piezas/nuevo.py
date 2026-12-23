@@ -748,7 +748,8 @@ def u_corsaria():      # el techo es el casco de un barco volcado
                 for k in range(N):
                     def pt(t,a): w=2.55*math.sin(math.pi*min(1,max(0,.10+t*.80)))**.55; return Vector(((t-.5)*L,2.2+s*w*math.cos(a)*1.05,2.05+2.3*math.sin(a)*(.72+.28*math.sin(math.pi*t))+.25*abs(t-.5)**2*4))
                     add([pt(k/N,a0),pt((k+1)/N,a0),pt((k+1)/N,a1+.03),pt(k/N,a1+.03)] if s<0 else [pt((k+1)/N,a0),pt(k/N,a0),pt(k/N,a1+.03),pt((k+1)/N,a1+.03)],[(0,1,2,3)],col(((.24,.14,.07),(.10,.20,.22),(.24,.14,.07),(.20,.115,.06),(.24,.14,.07))[j],.13),R())
-        newgrp(); [beam((-3.3+k*.66,2.2,4.42+.05*math.sin(k)),(-3.3+(k+1)*.66,2.2,4.42+.05*math.sin(k+1)),.16,.22,col(DWOOD)) for k in range(10)]; newgrp(); cyl(0,0,0,.12,.34,.34,col(WOOD),14,Matrix.Translation((0,-.22,2.95))@Matrix.Rotation(math.pi/2,4,'X')); cyl(0,0,.12,.15,.24,.24,(1,.56,.2),14,Matrix.Translation((0,-.22,2.95))@Matrix.Rotation(math.pi/2,4,'X')); LUZ.append((0,-1.0,2.9,2.8,(1,.55,.2)))
+        newgrp(); zq=lambda t:2.05+2.3*(.72+.28*math.sin(math.pi*t))+.25*abs(t-.5)**2*4+.03
+        [beam(((k/10-.5)*L,2.2,zq(k/10)),(((k+1)/10-.5)*L,2.2,zq((k+1)/10)),.62,.20,col((.20,.115,.06),.1)) for k in range(10)]; newgrp(); cyl(0,0,0,.12,.34,.34,col(WOOD),14,Matrix.Translation((0,-.22,2.95))@Matrix.Rotation(math.pi/2,4,'X')); cyl(0,0,.12,.15,.24,.24,(1,.56,.2),14,Matrix.Translation((0,-.22,2.95))@Matrix.Rotation(math.pi/2,4,'X')); LUZ.append((0,-1.0,2.9,2.8,(1,.55,.2)))
     sobre(f)
 def u_skarnheim():     # techo que baja casi hasta el suelo, cargado de nieve
     con_ri(4.0,lambda:edificio('skarnheim',5.0,4.8))
@@ -780,6 +781,15 @@ def u_issara():        # casa del sol: cupula, portico de columnas y disco de br
     def f(): newgrp(); box(-2.5,2.5,-1.35,-.05,2.2,2.42,col((.43,.24,.14)),0,.03); box(-2.55,2.55,-1.42,-1.35,2.24,2.38,(.09,.20,.38),0,.01); M=plane((0,-1.44,2.75),(1,0,0),(0,0,1)); prism([(.34*math.cos(k*.3927),.34*math.sin(k*.3927)) for k in range(16)],0,.08,(.95,.62,.14),M,.01); [prism([(.38*math.cos(a-.16),.38*math.sin(a-.16)),(.62*math.cos(a),.62*math.sin(a)),(.38*math.cos(a+.16),.38*math.sin(a+.16))],.01,.07,ORO,M,.0) for a in[k*.5236 for k in range(12)]]; LUZ.append((0,-2.0,2.7,3.6,(1,.62,.22)))
     sobre(f)
     for x in(-2.3,-1.0,1.0,2.3): newgrp(); cyl(x,-1.2,0,.18,.24,.24,col((.43,.24,.14)),12); cyl(x,-1.2,.18,2.05,.15,.13,col((.48,.34,.22)),12); cyl(x,-1.2,2.05,2.2,.14,.23,ORO,12); cir(x,-1.2,.2)
+def u_aelunor():       # copa viva que se levanta sobre la puerta como una ceja, con balcon y farolitos
+    casa7('aelunor'); vs={v for a,b in RO for f in F[a:b] for v in f}
+    for q in vs:
+        p=Vx[q]; u=min(1,max(0,(1.9-p.y)/1.7)); Vx[q]=Vector((p.x,p.y+u*.25*math.exp(-(p.x/2.4)**2),p.z+1.25*u*math.exp(-(p.x/2.5)**4)))
+    def f():
+        newgrp(); prism([(-2.45,0),(2.45,0),(2.2,.75),(1.2,1.35),(0,1.55),(-1.2,1.35),(-2.2,.75)],-.02,.06,(.30,.25,.15),plane((0,.12,2.2),(1,0,0),(0,0,1)),.0)
+        [beam((x,-.02,2.2),(x,-.02,2.2+h),.13,.12,col(WOOD)) for x,h in((-1.9,.85),(-.75,1.4),(.75,1.4),(1.9,.85))]; beam((-2.5,-.04,2.25),(2.5,-.04,2.25),.16,.18,col(WOOD)); ventana(0,-.02,2.55,.7,.7,(.20,.14,.08))
+        for x in(-1.35,1.35): newgrp(); beam((x,-.5,2.75),(x,-.5,2.35),.02,.02,IRON); beam((x,.0,2.75),(x,-.55,2.75),.07,.07,col(WOOD)); cyl(x,-.5,2.02,2.36,.12,.12,(.45,1,.75),7); LUZ.append((x,-1.0,2.1,2.6,(.4,1,.7)))
+    sobre(f)
 def u_sekhara():       # casa de dos niveles con columnas pintadas y friso
     casa7('sekhara')
     for x in(-1.25,1.25): newgrp(); cyl(x,-.55,0,.15,.30,.30,col((.40,.30,.18)),12); cyl(x,-.55,.15,1.95,.20,.17,col((.40,.30,.18)),12); [cyl(x,-.55,z,z+.13,.215,.215,cc,12) for z,cc in((.5,(.10,.24,.36)),(.68,(.40,.10,.06)),(1.55,ORO))]; cyl(x,-.55,1.95,2.2,.18,.32,(.10,.24,.36),12); cir(x,-.55,.25)
@@ -795,5 +805,5 @@ def cono_palma(x0,x1,y0,y1,z,c):     # techo redondo de hojas de palma en capas
         r0,r1=r*(1-k/K),r*(1-(k+1.25)/K); z0,z1=z-.45+k*.52,z-.45+(k+1.25)*.52; r1=max(.03,r1); n=max(7,int(r0*8.4)); newgrp()
         for i in range(n): t=i*6.283/n+U(-.05,.05); d=3.1416/n*1.42; e=U(-.10,.06); add([Vector((X+q*math.cos(a),Y+q*.92*math.sin(a),h)) for q,a,h in((r0*(1+e*.3),t-d,z0+e),(r0*(1.03+e*.3),t+d,z0+e-.03),(r1,t+d,z1),(r1,t-d,z1))],[(0,1,2,3)],col(c,.24),R())
     newgrp(); [beam((X,Y,z+3.0),(X+.4*math.cos(a),Y+.3*math.sin(a),z+3.75),.05,.05,col(c,.2)) for a in[k*.9 for k in range(7)]]
-UNICA={'lirien':u_lirien,'edrath':u_edrath,'khazgar':u_khazgar,'vadoscuro':u_vadoscuro,'puertoselva':u_choza,'corsaria':u_corsaria,'skarnheim':u_skarnheim,'yelmar':u_yelmar,'minaferro':u_minaferro,'rathmoor':u_rathmoor,'issara':u_issara,'sekhara':u_sekhara}
+UNICA={'aelunor':u_aelunor,'lirien':u_lirien,'edrath':u_edrath,'khazgar':u_khazgar,'vadoscuro':u_vadoscuro,'puertoselva':u_choza,'corsaria':u_corsaria,'skarnheim':u_skarnheim,'yelmar':u_yelmar,'minaferro':u_minaferro,'rathmoor':u_rathmoor,'issara':u_issara,'sekhara':u_sekhara}
 MED7={'valdoria':(4.4,4.6),'lirien':(5.0,4.6),'edrath':(4.8,4.6),'khazgar':(5.2,4.8),'vadoscuro':(4.6,4.4),'puertoselva':(5.0,4.8),'corsaria':(5.4,4.4),'skarnheim':(5.0,4.8),'yelmar':(4.6,4.6),'minaferro':(4.8,4.4),'rathmoor':(4.8,4.6),'issara':(5.6,4.8),'sekhara':(5.6,4.8),'darzahir':(5.6,4.8),'aelunor':(5.2,4.8)}
