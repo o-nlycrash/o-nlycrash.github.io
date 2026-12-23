@@ -1,0 +1,1 @@
+{ "name": "cenizas-pagos", "private": true, "main": "index.js", "engines": { "node": "22" }, "dependencies": { "firebase-admin": "^12.7.0", "firebase-functions": "^6.1.0", "stripe": "^17.4.0", "@google-cloud/functions-framework": "^3.4.0" } }
