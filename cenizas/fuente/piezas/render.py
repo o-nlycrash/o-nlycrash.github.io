@@ -43,6 +43,7 @@ pz('mu_palo',lambda:empalizada(4)); pz('mv_palo',lambda:empalizada_v(4)); pz('fa
 for n_ in 'cama arcon arcong libros frascos mesa banquete silla sillon trono piel candil armero maniqui trofeo reloj globo pecera tonel espejo camag alquimia cartel'.split(): pz('h_'+n_,globals()['h_'+n_])
 for n_,c in(('r',(.27,.045,.04)),('a',(.05,.13,.27)),('v',(.06,.19,.09)),('m',(.19,.06,.25))): pz('h_alf'+n_,lambda c=c:h_alf(c))
 pz('h_hoja',lambda:h_planta('hoja',(.08,.24,.08))); pz('h_cactus',lambda:h_planta('cactus',(.1,.24,.1))); pz('h_flor',lambda:h_planta('flor',(.08,.22,.08),((.60,.10,.14),(.66,.46,.10),(.50,.20,.55))))
+for n_ in('esp','esc','bal','mag'): pz('h_e_'+n_,lambda n_=n_:h_estatua(n_))
 CASAS_={}
 for e in [q for q in EST if q not in('valdob','valdoc','lirienp','edrathp','darzp','salon','valdvado','choza','cascote','darz7')]:
     for n,w,d,r in(('c1',4.6,4.2,'casa'),('c2',6.2,4.6,'casa'),('c3',8.4,5.4,'casa'),('ti',7.0,5.0,'tienda'),('de',11.4,6.4,'depot'),('te',8.2,6.8,'templo')): PZ[f'{e}_{n}']=lambda e=e,w=w,d=d,r=r:edificio(e,w,d,r); CASAS_[f'{e}_{n}']=(w,d,r)
