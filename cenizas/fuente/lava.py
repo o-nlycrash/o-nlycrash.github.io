@@ -18,4 +18,4 @@ for f in ['DragonM','DragonF']:
     N=np.zeros((1024,1024),np.float32); N[k]=nuc; print('lava',nuc.mean())
     fill=cv2.inpaint(pin.clip(0,255).astype(np.uint8),((~k)*255).astype(np.uint8),2,cv2.INPAINT_TELEA) if False else pin.clip(0,255).astype(np.uint8)
     cv2.imwrite(D+f'pin_{f}.jpg',fill,[1,90]); n=cv2.resize(N,(512,512),interpolation=cv2.INTER_AREA)[...,None]; n=np.clip(n*1.5,0,1)
-    z=z.astype(np.float32); z[:,:512]*=1-n; z[:,512:]=np.maximum(z[:,512:],n*255); cv2.imwrite(D+f'zon_{f}.webp',(z+.5).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,101])
+    z=z.astype(np.float32); z[:,:512]*=1-n; z[:,512:,2:]=np.maximum(z[:,512:,2:],n*255); cv2.imwrite(D+f'zon_{f}.webp',(z+.5).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,101])
