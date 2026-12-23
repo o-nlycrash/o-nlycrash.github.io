@@ -10,9 +10,16 @@ def pon(t,xc,cx,yp,src,scx,sbot,gm):      # lamina, x puerta, centro lamina, y d
     D=d.copy(); D[m>0]=np.dstack([g*0,g&255,g>>8]).astype(np.uint8)[m>0]; cv2.imwrite(f'{O}d{t}.png',D)
     M=cv2.dilate(m,np.ones((3,3),np.uint8)); M=cv2.GaussianBlur(M.astype(np.float32),(0,0),.8)[:,:,None]
     ys,xs=np.where(M[:,:,0]>.01); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1; ccol=int((xc-TG[0]-cx+13.5)*P)
-    sx=np.clip(scx-(np.arange(x0,x1)-ccol),0,2807); sy=np.arange(y0,y1)-y1+sbot; v_=(y1-np.arange(y0,y1)).astype(float); sh=(1-.34*(1-ss(45,120,v_))*ss(-4,34,v_))[:,None,None]
+    # la fila de origen que mejor empalma con el suelo que ya hay justo debajo
+    base=[cv2.imread(f'{A}{k}{t}.webp').astype(np.float32) for k in 'mk']; best=(1e9,)
+    for fl in (1,-1):
+        sx=ccol+fl*(np.arange(x0,x1)-ccol)+scx
+        for sb in range(y1+(y1-y0)+30,y1+(y1-y0)+sbot):
+            e=sum(np.abs(q[sb:sb+7][:,sx]-q[y1+1:y1+8,x0:x1]).mean() for q in base)
+            if e<best[0]: best=(e,fl,sb)
+    print('empalme',best); sx=ccol+best[1]*(np.arange(x0,x1)-ccol)+scx; sy=np.arange(y0,y1)-y1+best[2]; v_=(y1-np.arange(y0,y1)).astype(float); sh=(1-.22*(1-ss(45,120,v_))*ss(-4,34,v_))[:,None,None]
     for k in 'mabk':
-        im=cv2.imread(f'{A}{k}{t}.webp').astype(np.float32); s=cv2.imread(f'{O}{k}{src}.webp').astype(np.float32)[np.ix_(sy,sx)]
+        im=cv2.imread(f'{A}{k}{t}.webp').astype(np.float32); s=cv2.imread(f'{A}{k}{src}.webp').astype(np.float32)[np.ix_(sy,sx)]
         if k!='k': s=s*gm*sh
         q=M[y0:y1,x0:x1]; im[y0:y1,x0:x1]=im[y0:y1,x0:x1]*(1-q)+s*q; cv2.imwrite(f'{O}{k}{t}.webp',im.clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,95])
     PAD=2; L={k:cv2.imread(f'{O}{k}{t}.webp') for k in 'mabk'}; L['d']=cv2.imread(f'{O}d{t}.png'); H,W=h,w
@@ -28,5 +35,5 @@ def pon(t,xc,cx,yp,src,scx,sbot,gm):      # lamina, x puerta, centro lamina, y d
             assert im.shape==viejo.shape,(k,im.shape,viejo.shape); print(i,k,'dif fuera',round(float(np.abs(im.astype(int)-viejo).mean()),2),end=' ')
             ou.append(cv2.imencode('.png' if k=='d' else '.webp',im,[] if k=='d' else [cv2.IMWRITE_WEBP_QUALITY,92])[1].tobytes())
         open(f,'wb').write(struct.pack('<5I',*[len(q) for q in ou])+b''.join(ou)); print(f)
-pon(18,190.1,189,8.35+.3,9,2070,925,1.42)
-pon(22,271.1,270,8.35+.3,35,1768,1325,1)
+pon(18,190.1,189,8.65,18,0,130,1)
+pon(22,271.1,270,8.65,22,0,330,1)
