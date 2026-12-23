@@ -1,6 +1,6 @@
 // Pantalla de inicio: cuentas, creacion del personaje y guardado en la nube. El juego (juego.js) se carga al entrar.
 import {SKINS,COLORES,ADORNOS,limpio,cual,zonasDe} from './traje-datos.js';
-const V='?v=59', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
+const V='?v=60', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
 const VOC=[['Caballero','Espada y escudo. Aguanta más que nadie.'],['Paladín','Ballesta. Pega fuerte desde lejos.'],['Mago','Fuego y rayo. Mucho daño, poca vida.'],['Druida','Hielo y tierra. El mejor curando.']];
 const CL=['heroes','deposito','misiones','mapa','traje'].map(k=>`cenizas-${k}-1`);
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, pon=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true}catch(e){return false}}, borra=k=>{try{localStorage.removeItem(k)}catch(e){}}, crudo=k=>{try{return localStorage.getItem(k)}catch(e){return null}};

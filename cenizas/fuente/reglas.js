@@ -47,6 +47,8 @@ export const RUNAS=[{id:'r_dardo',n:'Runa de dardo',niv:4,ml:0,cd:2,alc:6,t:'uno
 export const HUECOS=14, PAG=7;
 // ritmo del juego: 1 = lento clasico, 2 = el doble de experiencia y de practica
 export const RITMO=2;
+// experiencia por etapas, segun el nivel del heroe: rapido al empezar y luego parejo; pasado el 100 afloja un poco
+const ETA=[[8,1.6],[20,1],[100,1],[300,1.4],[500,1.5]]; export const etapaExp=n=>{if(n<=8)return 1.6;for(let i=1;i<ETA.length;i++)if(n<=ETA[i][0]){const[a,b]=ETA[i-1],[c,d]=ETA[i];return b+(d-b)*(n-a)/(c-a)}return 1.5};
 export const expDe=n=>Math.round((((n-6)*n+17)*n-12)/6*100);
 const CADA={arma:50,escudo:100}; export const pide=(k,niv,V)=>k==='magia'?400*Math.pow(V.b.magia,niv):(V.dist&&k==='arma'?30:CADA[k])*Math.pow(V.b[k],niv-10);
 const LL='cenizas-heroes-1'+(globalThis.CZ?CZ.suf:''), nuevo=i=>({exp:0,n:1,v:VOC[i].vida,m:VOC[i].mana,arma:[10,0],escudo:[10,0],magia:[0,0]});
