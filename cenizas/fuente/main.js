@@ -12,7 +12,7 @@ import {TONO,creaMat} from './mat.js';
 import {SKINS,tinte,limpio,cual,brillo} from './traje.js';
 import {PISO,emite} from './aura.js';
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=55', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=56', Q=new URLSearchParams(location.search);
 const NE=1;
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.debug.checkShaderErrors=__PRUEBA__; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
@@ -290,7 +290,7 @@ function pinta(ms){ luci.visible=zonaDe(yo.x)===3||!!(VEC&&VEC.z===3); U.t.value
   const zy=zonaDe(yo.x),cv_=A.cc.value,ints=FS.children.filter(m=>m.int&&m.visible); // primero la zona del norte y encima la del sur, que trae la muralla por fuera
   const capaZ=(z,v)=>{const ox=v?VEC.x:0,oy=v?VEC.sy:0;cv_.set(cx+ox,cy+oy);DZ.value=v?VEC.dz:DZ0;for(const m of FS.children)m.visible=m.zo===z&&(m.int?ints.includes(m):m.est===2&&m.r[0]<cx+ox+hw&&m.r[2]>cx+ox-hw&&m.r[1]<cy+oy+hh&&m.r[3]>cy+oy-hh);R.render(FS,cam)};
   R.setRenderTarget(rf); if(VEC&&!VEC.sur)capaZ(VEC.z,1); capaZ(zy,0); if(VEC&&VEC.sur)capaZ(VEC.z,1); cv_.set(cx,cy);DZ.value=0; for(const m of ints)m.visible=true;
-  if(COLA.length&&MU.armo()!==nf_)COLA.shift()();
+  if(!MU.armo()&&COLA.length)COLA.shift()();
   {const Q=zonaDe(yo.x)>5?MU.LUM:LU; Q.sort((u,v)=>cercaDe(u.p)-cercaDe(v.p)); for(let i=0;i<NL;i++)if(Q[i]){LP[i].copy(Q[i].p);LC[i].copy(Q[i].c)}else LP[i].set(0,0,-99,0)}
   R.setRenderTarget(rt);R.setClearColor(0x000000,0);R.clear();S.updateMatrixWorld();R.render(S,cam); const mv=d=>{cam.position.x+=VEC.x*d;cam.position.y+=VEC.y*d;cam.updateMatrixWorld()}; if(VEC){mv(1);R.render(S,cam);mv(-1)} R.setRenderTarget(null);R.render(PS,PC);R.render(chS,cam); if(VEC){mv(1);R.render(chS,cam);mv(-1)} }
 const chS=new T.Scene();

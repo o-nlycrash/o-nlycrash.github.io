@@ -1,3 +1,5 @@
+// las cuevas de los biomas dificiles se estiran hasta el nivel 500
+const SUB=n=>{const P=[[50,50],[60,72],[70,100],[80,135],[90,180],[100,235],[120,320],[145,410],[176,500]];if(n<=50)return n;for(let i=1;i<P.length;i++)if(n<=P[i][0])return Math.round(P[i-1][1]+(P[i][1]-P[i-1][1])*(n-P[i-1][0])/(P[i][0]-P[i-1][0]));return 500};
 import {W,SUELOS,ISLAS,BIO,REG,CIU,VAPOR,ALFOMBRA} from './datos.mjs'; import {cava,TN,TM,ESP,CW,CH} from './cavar.mjs'; import fs from 'fs'; import {PLANO,arma,curva,MEDC} from './ciudades.mjs';
 const par=(p,x,y,q)=>[[p,-x,y],[q||p,x,y]], PLZ={
  valdoria:[['fuente',0,-3],...par('puesto0',9,-6.5,'puesto1'),...par('puesto2',15,-6.5,'puesto3'),...par('estatua',8,1.6)],
@@ -123,7 +125,7 @@ CUE.forEach((c,ci)=>{ c.pisos=[]; const E=ESP[ci]; if(E)c.nom=E.n; for(let pi=0;
   for(let j=0;j<CH;j++)for(let i=0;i<NC;i++){ const v=ve(i,j); if(v){const t=v===2?liq:v===4?S.madera:s2>=0&&fb(X(i)/6,(oy+j)/6,nb+300,2)>(mz?.66:.58)?s2:su;for(let a=0;a<2;a++)bt[(oy+j)*BW+X(i)+a]=t} else if(ve(i,j-1))ponb(am?mu:mu+(hs(i,j,3)<.5?0:1),X(i)+1,oy+j+.35) }
   // el sitio mas cercano con pared encima, para la escalera, la bajada y el cofre
   const muro=(s,lej=[],r=99)=>{let m=null,d=1e9;for(let i=1;i<NC-1;i++)for(let j=3;j<CH-2;j++)if(ve(i,j)&&!ve(i,j+1)&&h.V[(j-2)*NC+i]&&h.V[(j-3)*NC+i]&&(h.V[(j-2)*NC+i-1]||h.V[(j-2)*NC+i+1])){const x=X(i)+1,y=oy+j+1;if(lej.some(([a,b,q])=>Math.hypot(a-x,b-y)<q))continue;const e=Math.hypot(x-ox-s.x,j-s.y)+(ve(i-1,j+1)||ve(i+1,j+1)?1.5:0);if(e<d){d=e;m=[x,y]}}return m||(lej.length?muro(s,lej.map(([a,b,q])=>[a,b,q-1.2])):[ox+s.x,oy+s.y])};
-  const A=H[0],Z=H[H.length-1],[ax,at]=muro(A),ay=at-1; ponb('escalera',ax,ay-.55); const P={c:ci,p:pi,te,ni:c.ni+pi*6,ini:[ax,+(ay-1.2).toFixed(2)],caja:[ox,oy,ox+CW,oy+CH-2],mob:[]}; if(es)P.nom=E.n; const OC=[[ax,ay-1,2.6]];
+  const A=H[0],Z=H[H.length-1],[ax,at]=muro(A),ay=at-1; ponb('escalera',ax,ay-.55); const P={c:ci,p:pi,te,ni:SUB(c.ni+pi*6),ini:[ax,+(ay-1.2).toFixed(2)],caja:[ox,oy,ox+CW,oy+CH-2],mob:[]}; if(es)P.nom=E.n; const OC=[[ax,ay-1,2.6]];
   if(!fin){const[bx,bt_]=muro(Z,[[ax,at,7]]),by=bt_-1;ponb('boca_'+(te==='hielo'?'hielo':te==='fuego'||te==='mz_negra'?'negra':te==='morada'?'morada':te==='arena'||te==='mz_arena'?'arena':'cueva'),bx,by-.6);P.baja=[bx,+(by-1.0).toFixed(2)];OC.push([bx,by-1.4,3.2])}
   else if(c.otro){const[bx,b0]=muro(Z,[[ax,at,7]]),by=b0-1;ponb('escalera',bx,by-.55);P.baja=[bx,+(by-1.2).toFixed(2)];P.sale=1;OC.push([bx,by-1.2,2.8])}
   else { const q=h.cerca(Z.x,Z.y,h.V)||[A.x/2|0,A.y|0]; P.jefe=[X(q[0])+1,oy+q[1]+.5]; const[bx,b0]=h.C?[ox+h.C[0],oy+h.C[1]+1]:muro(Z,[[ax,at,5]]),by=b0-1; ponb('cofre',bx,by-.2);P.cofre=[bx,+(by-.2).toFixed(2)];OC.push([bx,by-1,1.9],[...P.jefe,2.4]); if(mz&&!es){const t=muro(Z,[[ax,at,5],[bx,b0,3]]);if(Math.hypot(t[0]-bx,t[1]-b0)<9){ponb('trono',t[0],t[1]-1.7);OC.push([t[0],t[1]-1.7,1.6])}} }
@@ -144,4 +146,4 @@ CUE.forEach((c,ci)=>{ c.pisos=[]; const E=ESP[ci]; if(E)c.nom=E.n; for(let pi=0;
   c.pisos.push(PIS.length); PIS.push(P); } });
 console.log('pisos',PIS.length,'piezas abajo',OBB.length,'sitios de monstruos',PIS.reduce((a,p)=>a+p.mob.length,0));
 console.log('fallas',falla.join(', ')); console.log(CI.map(c=>`${c.n} ${c.casas}/${CIU.find(q=>q.k===c.k).c} ${c.x1-c.x0|0}x${c.y1-c.y0|0} ${c.muelle||'-'}`).join('\n')); console.log('objetos',OB.length,'cuevas',CUE.length,'lugares',LUG.length);
-fs.writeFileSync('g.bin',Buffer.concat([ter,reg,fl]));fs.writeFileSync('b.bin',bt); fs.writeFileSync('g.json',JSON.stringify({CI,OB,CUE,LUG,PIS,OBB,EMB}));
+CUE.forEach(c=>{c.ni=SUB(c.ni)}); fs.writeFileSync('g.bin',Buffer.concat([ter,reg,fl]));fs.writeFileSync('b.bin',bt); fs.writeFileSync('g.json',JSON.stringify({CI,OB,CUE,LUG,PIS,OBB,EMB}));
