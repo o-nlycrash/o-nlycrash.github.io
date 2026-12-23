@@ -9,7 +9,7 @@ import {tienda} from './tienda.js';
 import {NPCS} from './npc.js';
 NPCS.forEach(p=>{p.gs=p.g;delete p.g});
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=26', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=27', Q=new URLSearchParams(location.search);
 const NE=1;
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
