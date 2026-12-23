@@ -29,10 +29,11 @@ function celda(b,i,j){ const k=(b?1<<26:0)+cl(i,j); let q=CEL.get(k); if(q)retur
 export const abajo=x=>x>=X1-100, aM=x=>abajo(x)?x-X1:x-X0;
 const cosas=(b,x0,y0,x1,y1)=>{const r=[];for(let j=Math.floor(y0/L);j<=Math.floor(y1/L);j++)for(let i=Math.floor(x0/L);i<=Math.floor(x1/L);i++)for(const o of celda(b,i,j))if(o.x>=x0&&o.x<=x1&&o.y>=y0&&o.y<=y1)r.push(o);return r};
 // ---------- por donde se camina
+export const CERR=new Set(); // casas ajenas: la puerta no abre
 const AGU=new Set([S.agua,S.pantano,S.magma]), RAD=.24;
 const tapa=(b,x,y)=>b?(x<0||y<0||x>=BW||y>=BH||bt[(y|0)*BW+(x|0)]===255):(dF(x,y)&9)!==0&&dT(x,y)!==S.madera;
 export function paredM(X,y){ const b=abajo(X),x=aM(X); for(const[u,v]of[[0,0],[RAD,0],[-RAD,0],[0,RAD],[0,-RAD]])if(tapa(b,x+u,y+v)||b&&AGU.has(bt[(y+v|0)*BW+(x+u|0)]))return true;
-  for(let j=Math.floor((y-9)/L);j<=Math.floor((y+2.5)/L);j++)for(let i=Math.floor((x-9.4)/L);i<=Math.floor((x+9.4)/L);i++)for(const o of celda(b,i,j)){ const u=x-o.x,v=y-o.y; if(u<-9.4||u>9.4||v<-2.5||v>9)continue; const I=o.I; if(I.caj)for(const[a,c,d,e]of I.caj)if(u>a-RAD&&u<c+RAD&&v>d-RAD&&v<e+RAD)return true; if(I.cir)for(const[a,c,r]of I.cir)if(Math.hypot(u-a,v-c)<r+RAD)return true } return false; }
+  for(let j=Math.floor((y-9)/L);j<=Math.floor((y+2.5)/L);j++)for(let i=Math.floor((x-9.4)/L);i<=Math.floor((x+9.4)/L);i++)for(const o of celda(b,i,j)){ const u=x-o.x,v=y-o.y; if(u<-9.4||u>9.4||v<-2.5||v>9)continue; const I=o.I; if(o.ca!==undefined&&CERR.size&&CERR.has(o.ca)&&Math.abs(u)<.85&&v>-.2-RAD&&v<.3)return true; if(I.caj)for(const[a,c,d,e]of I.caj)if(u>a-RAD&&u<c+RAD&&v>d-RAD&&v<e+RAD)return true; if(I.cir)for(const[a,c,r]of I.cir)if(Math.hypot(u-a,v-c)<r+RAD)return true } return false; }
 export const veM=(X,y)=>{const b=abajo(X),x=aM(X);if(b)return tapa(b,x,y);return !!(dF(x,y)&1)};
 // ---------- piezas en la grafica
 const TEX=new Map(); let usoT=0;

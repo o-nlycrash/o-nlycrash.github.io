@@ -1,6 +1,6 @@
 // Pantalla de inicio: cuentas, creacion del personaje y guardado en la nube. El juego (juego.js) se carga al entrar.
 import {SKINS,COLORES,ADORNOS,limpio,cual,zonasDe} from './traje-datos.js';
-const V='?v=62', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
+const V='?v=63', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
 const VOC=[['Caballero','Espada y escudo. Aguanta más que nadie.'],['Paladín','Ballesta. Pega fuerte desde lejos.'],['Mago','Fuego y rayo. Mucho daño, poca vida.'],['Druida','Hielo y tierra. El mejor curando.']];
 const CL=['heroes','deposito','misiones','mapa','traje'].map(k=>`cenizas-${k}-1`);
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, pon=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true}catch(e){return false}}, borra=k=>{try{localStorage.removeItem(k)}catch(e){}}, crudo=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -15,7 +15,7 @@ const cara=(s,voc)=>{const t=lee(CL[4]+suf(s))||{},f=typeof t.f==='string'&&/^da
 // ---------- nube
 let F=null,db,au,yo=null,sinNube=false,slot=null; const REF=()=>F.doc(db,'cenizas',yo.uid), NOM=k=>F.doc(db,'cenizasNombres',k);
 const clave=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ /g,'-');
-let app_=null; const red=async()=>{ if(!app_||!yo)return null; const D=await import(FB+'firebase-database.js'); return{D,rt:D.getDatabase(app_),uid:yo.uid} };
+let app_=null; const red=async()=>app_&&yo?{uid:yo.uid,tok:async()=>yo.getIdToken&&await yo.getIdToken()||'prueba:'+yo.uid+':'+CZ.n+':'+CZ.voc+':'+(CZ.nv||1)}:null;
 const listo=(async()=>{ const [{firebaseConfig},A,U,S,Q]=await Promise.all([import(new URL('../firebase-config.js',location.href).href),import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js'),import(FB+'firebase-functions.js').catch(()=>null)]);
   const ap=A.initializeApp(firebaseConfig,'cenizas'); au=U.getAuth(ap); au.languageCode='es'; app_=ap; db=S.getFirestore(ap); F={...U,...S}; if(Q){const fn=Q.getFunctions(ap,'us-central1');llama=(n,d)=>Q.httpsCallable(fn,n)(d||{}).then(r=>r.data)} // sesion propia: salir de aqui no toca la del otro juego
   await new Promise(ok=>{const q=U.onAuthStateChanged(au,u=>{yo=u;q();ok()})}); })();
@@ -133,7 +133,7 @@ function borrar(s){ const f=ficha(s),[l,i]=campo(); l.firstChild.textContent=`Es
   pinta(tarjeta(s,f),el('p','nota','Se pierden su nivel, su equipo, su oro y sus misiones. No se puede deshacer.'),l,ok,bt('No borrar',()=>s==='inv'?portada():entrada(f),'dos')); i.focus(); }
 // ---------- entrar al juego
 let dentro=false;
-async function juega(s){ if(dentro)return; dentro=true; const f=ficha(s); let look=cara(s,f.voc); if(!tengo(s,look.s)&&s!=='inv')await revisa(); if(!tengo(s,look.s))look=limpio({s:f.voc,g:look.g},f.voc); look.a=(look.a||0)&misAd(s,f.voc,look.s); slot=s; if(s==='inv')pon('cenizas-ultima','i'); globalThis.CZ={inv:s==='inv',red:s==='inv'?null:red,pos:sitio&&{x:sitio.x,y:sitio.y,a:sitio.a},hayApoyo:()=>s!=='inv'&&apoyo,apoyar,vestir:async p=>{try{sessionStorage.setItem(VS,JSON.stringify({...p,s,t:Date.now()}))}catch(e){return}pon('cenizas-ultima',s==='inv'?'i':'g');$('ctas').onclick()},suf:suf(s),voc:f.voc,n:f.n,look,estado:s==='inv'?'Invitado: este personaje solo vive en este dispositivo. Guárdalo con una cuenta desde el inicio.':'Guardando en tu cuenta…'};
+async function juega(s){ if(dentro)return; dentro=true; const f=ficha(s); let look=cara(s,f.voc); if(!tengo(s,look.s)&&s!=='inv')await revisa(); if(!tengo(s,look.s))look=limpio({s:f.voc,g:look.g},f.voc); look.a=(look.a||0)&misAd(s,f.voc,look.s); slot=s; if(s==='inv')pon('cenizas-ultima','i'); globalThis.CZ={sube:()=>sube(),nv:nivDe(exp(s,f.voc)),inv:s==='inv',red:s==='inv'?null:red,pos:sitio&&{x:sitio.x,y:sitio.y,a:sitio.a},hayApoyo:()=>s!=='inv'&&apoyo,apoyar,vestir:async p=>{try{sessionStorage.setItem(VS,JSON.stringify({...p,s,t:Date.now()}))}catch(e){return}pon('cenizas-ultima',s==='inv'?'i':'g');$('ctas').onclick()},suf:suf(s),voc:f.voc,n:f.n,look,estado:s==='inv'?'Invitado: este personaje solo vive en este dispositivo. Guárdalo con una cuenta desde el inicio.':'Guardando en tu cuenta…'};
   $('carga').hidden=false; const I=$('ini'); I.classList.add('ya'); if(window.VISTA)VISTA.quita(); setTimeout(()=>{I.remove();parar()},500); const j=document.createElement('script');j.src='juego.js'+V;j.onerror=()=>{$('msg').textContent='No se pudo cargar el juego. Revisa tu internet y recarga la página.'};document.body.append(j);
   if(s!=='inv'){ sube(1); setInterval(()=>sube(),90000); addEventListener('visibilitychange',()=>{if(document.hidden)sube()}); addEventListener('pagehide',()=>sube()); addEventListener('online',()=>sube(1)); } }
 $('ctas').onclick=async b=>{ $('ctas').disabled=true; if(slot!=='inv'){estado('Guardando…');await Promise.resolve(subiendo).catch(()=>0);await Promise.resolve(sube()).catch(()=>0)} location.reload(); };
