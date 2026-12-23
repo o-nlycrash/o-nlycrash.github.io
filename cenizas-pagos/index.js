@@ -19,3 +19,4 @@ const cuenta = (req) => {
 const con = (fn) => onCall(opts, async (req) => { const uid = cuenta(req); try { return await fn(uid, req.data || {}, esJefe(req.auth.token)); } catch (e) { if (e instanceof crea.Falla) throw new HttpsError(e.codigo, e.message); console.error(e); throw new HttpsError("internal", "La tienda no respondió. Inténtalo otra vez."); } });
 exports.cenizasRevisar = con((uid, d, j) => tienda.revisar(uid, j));
 exports.cenizasPagar = con((uid, d, j) => tienda.pagar(uid, d.que, d.nick, j));
+exports.cenizasRubies = con((uid, d, j) => tienda.rubies(uid, d, j));

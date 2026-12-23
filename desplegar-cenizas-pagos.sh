@@ -8,7 +8,7 @@ gcloud config set project $P >/dev/null 2>&1
 gcloud secrets describe STRIPE_SECRET_KEY >/dev/null 2>&1 || { echo "No encuentro la clave de Stripe guardada en este proyecto. Avísale a Claude."; exit 1; }
 rm -rf ~/cenizas-pagos && mkdir -p ~/cenizas-pagos && cd ~/cenizas-pagos
 for F in index.js tienda.js package.json; do curl -sfL "$B/$F?t=$(date +%s)" -o $F; done
-for F in cenizasRevisar cenizasPagar; do
+for F in cenizasRevisar cenizasPagar cenizasRubies; do
   echo "Subiendo $F (2-4 min)..."
   gcloud functions deploy $F --gen2 --region=$R --runtime=nodejs22 --source=. --entry-point=$F \
     --trigger-http --allow-unauthenticated --max-instances=5 \

@@ -817,6 +817,11 @@ service cloud.firestore {
     }
 
     // ===== Pueblo de las Cenizas: un personaje por cuenta y nombres unicos =====
+    // el segundo personaje vive en {uid}_2 y solo existe si la cuenta lo compro (cenizasCompras lo escribe el servidor)
+    function esPj(id) {
+      return signedIn() && (request.auth.uid == id
+        || (id == request.auth.uid + '_2' && get(/databases/$(database)/documents/cenizasCompras/$(request.auth.uid)).data.dos == true));
+    }
     match /cenizas/{uid} {
       function buenPj(d) {
         return d.keys().hasOnly(['n','k','voc','niv','exp','rev','d','m','at','cr'])
@@ -828,23 +833,23 @@ service cloud.firestore {
           && d.d is string && d.d.size() <= 60000 && d.m is string && d.m.size() <= 400000
           && d.at == request.time;
       }
-      allow get: if signedIn() && request.auth.uid == uid;
-      allow create: if signedIn() && request.auth.uid == uid && buenPj(request.resource.data)
+      allow get: if esPj(uid);
+      allow create: if esPj(uid) && buenPj(request.resource.data)
         && (request.auth.token.firebase.sign_in_provider != 'password' || request.auth.token.email_verified == true)
         && request.resource.data.rev == 1 && request.resource.data.cr == request.time
         && getAfter(/databases/$(database)/documents/cenizasNombres/$(request.resource.data.k)).data.uid == uid;
-      allow update: if signedIn() && request.auth.uid == uid && buenPj(request.resource.data)
+      allow update: if esPj(uid) && buenPj(request.resource.data)
         && request.resource.data.rev == resource.data.rev + 1
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['n','k','voc','cr']);
-      allow delete: if signedIn() && request.auth.uid == uid
+      allow delete: if esPj(uid)
         && !existsAfter(/databases/$(database)/documents/cenizasNombres/$(resource.data.k));
     }
     match /cenizasNombres/{k} {
       allow get: if signedIn();
-      allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
-        && getAfter(/databases/$(database)/documents/cenizas/$(request.auth.uid)).data.k == k;
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid
-        && !existsAfter(/databases/$(database)/documents/cenizas/$(request.auth.uid));
+      allow create: if request.resource.data.keys().hasOnly(['uid']) && esPj(request.resource.data.uid)
+        && getAfter(/databases/$(database)/documents/cenizas/$(request.resource.data.uid)).data.k == k;
+      allow delete: if esPj(resource.data.uid)
+        && !existsAfter(/databases/$(database)/documents/cenizas/$(resource.data.uid));
     }
   }
 }

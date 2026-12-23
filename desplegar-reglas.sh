@@ -24,7 +24,11 @@ def c(e,path,met,uid,res=None,nue=None):
 v=dict(pj,rev=1,at="2025-12-01T00:00:00Z")
 casos=[c("ALLOW","cenizas/a","get","a",v),c("DENY","cenizas/a","get","b",v),c("DENY","cenizas/a","get",None,v),
  c("ALLOW","cenizas/a","update","a",v,pj),c("DENY","cenizas/a","update","b",v,pj),c("DENY","cenizas/a","update","a",v,dict(pj,rev=5)),c("DENY","cenizas/a","update","a",v,dict(pj,n="Otro")),
- c("DENY","cenizas/a","list","a"),c("ALLOW","cenizasNombres/kael","get","b",dict(uid="a")),c("DENY","cenizasNombres/kael","update","b",dict(uid="a"),dict(uid="b"))]
+ c("DENY","cenizas/a","list","a"),c("ALLOW","cenizasNombres/kael","get","b",dict(uid="a")),c("DENY","cenizasNombres/kael","update","b",dict(uid="a"),dict(uid="b")),
+ c("DENY","cenizas/a_2","get","b",v),c("DENY","cenizas/b","get","a",v)]
+# el segundo personaje: con la compra hecha entra, sin ella no
+for e,dos in (("ALLOW",True),("DENY",False)):
+    q=c(e,"cenizas/a_2","update","a",v,pj); q["functionMocks"]=[dict(function="get",args=[dict(anyValue={})],result=dict(value=dict(data=dict(dos=dos))))]; casos.append(q)
 print(json.dumps(dict(source=dict(files=[dict(name="firestore.rules",content=open("firestore.rules").read())]),testSuite=dict(testCases=casos))))
 PY
 curl -s -X POST -H "Authorization: Bearer $TOK" -H "Content-Type: application/json" -H "X-Goog-User-Project: $P" "https://firebaserules.googleapis.com/v1/projects/$P:test" -d @/tmp/oc-prueba.json > /tmp/oc-res.json
