@@ -48,7 +48,7 @@ export const REG=[
 export const CIU=[
  {k:'valdoria',n:'Valdoria',x:760,y:900,c:118,calle:'adoquin',base:'pasto',mu:'piedra',ar:['roble0','roble1','arb0'],li:'La capital. Todos los caminos salen de aquí.'},
  {k:'lirien',n:'Lirien',x:640,y:1240,c:97,calle:'adoquin',base:'prado',mu:'piedra',ar:['roble1','pino2','arb1'],li:'Ciudad libre del norte, gobernada por una reina.'},
- {k:'khazgar',n:'Khazgar',x:955,y:1010,c:52,calle:'roca',base:'roca',mu:'piedra',ar:['roca_gris1','pino2'],li:'Los enanos la tallaron dentro de la montaña.'},
+ {k:'khazgar',n:'Khazgar',x:955,y:1010,c:52,calle:'adoquin',base:'roca',mu:'piedra',ar:['roca_gris1','pino2'],li:'Los enanos la tallaron dentro de la montaña.'},
  {k:'aelunor',n:'Aelunor',x:1020,y:1200,c:52,calle:'musgo',base:'prado',mu:0,ar:['elfico0','elfico1','helecho0'],li:'La ciudad de los elfos, escondida entre árboles gigantes.'},
  {k:'vadoscuro',n:'Vadoscuro',x:1100,y:850,c:65,calle:'madera',base:'barro',mu:'palo',ar:['juncos','seco2','roble2'],li:'Comerciantes ricos sobre un pantano.'},
  {k:'darzahir',n:'Dar-Zahir',x:1420,y:890,c:74,calle:'arenisca',base:'arena',mu:'arena',ar:['palma0','palma1','cactus0'],li:'La perla del desierto, junto a su oasis.'},
