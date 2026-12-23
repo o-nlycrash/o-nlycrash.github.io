@@ -1,6 +1,6 @@
 // Misiones: quien las da, que piden, donde se hace y que pagan. El avance es de la cuenta; la experiencia, del heroe que cobra.
 import {OBJ,abreLlave,llave,cuenta,quita,suma,cabe,cobra,mochila,LLENA} from './depot.js';
-import {heroes,VOC} from './reglas.js'; import {MISM,GENTE,LINM} from './mis-mundo.js';
+import {heroes,VOC} from './reglas.js'; import {gana as ganaMon,MON} from './monturas.js'; import {MISM,GENTE,LINM} from './mis-mundo.js';
 const $=i=>document.getElementById(i), N=n=>Math.floor(n).toLocaleString('es'), LL='cenizas-misiones-1'+(globalThis.CZ?CZ.suf:'');
 const c1=(i,f)=>[68.1+i,8.5-f], c2=(i,f)=>[122.1+i,8.5-f], bo=(i,f)=>[176.1+i,10.9-f], al=(i,f)=>[338.1+i,8.5-f];
 // obj: m matar, t traer, v visitar (nombre del lugar), h hablar. en: punto que marca el mapa. d: donde se consigue
@@ -56,6 +56,13 @@ export const MIS=[
  {id:'senor',de:'Padre Osric',nv:14,tras:'brasas',n:'El Señor de las Cenizas',ofr:'Este pueblo lleva su nombre por él. Quemó a los suyos para no morir, y sigue sentado en su trono. Baja y termina lo que nadie pudo terminar.',vas:'Lleva las mejores pociones. Y no te quedes quieto cuando llueva fuego.',fin:'Se acabó... Siglos rezando y se acabó hoy, contigo. Mientras este templo esté en pie, tu nombre se dirá aquí.',
   obj:[{m:['senor'],k:1,x:'Señor de las Cenizas',d:'Fosas de Ceniza, trono',en:c2(13.5,25.9)}],exp:4200,oro:3000,da:[['vidaG',6],['manaG',6],['r_fin',4]]}
 ];
+// el establo: cada montura se gana
+MIS.push(
+ {id:'mon_caballo',de:'Godric',nv:15,n:'Un caballo que nadie monta',ofr:'En la cuadra hay un caballo de guerra sin jinete. Muerde a todos. Limpia de lobos los llanos y tráeme cuero para una silla nueva, y es tuyo.',vas:'El caballo pregunta por ti. Bueno, relincha.',fin:'Mira, no te mordió. Ya eres su jinete.',mon:'caballo',obj:[{m:['lobo','bandido','ballestero'],k:25,x:'Lobos y bandidos de los llanos',d:'Llanos de Valdoria y Robledal Rojo',en:[1700,880]},{t:'piel',k:12,d:'La sueltan los lobos',en:[1600,930]}],exp:9000,oro:500,da:[]},
+ {id:'mon_lobo',de:'Völva Sigrun',nv:45,n:'La manada elige',ofr:'Un lobo de batalla no se compra ni se doma. Demuéstrale a la manada que eres más fiero que ella y uno se quedará contigo.',vas:'La manada todavía te mira como comida.',fin:'Escucha ese aullido. Es por ti.',mon:'lobo',obj:[{m:['lobob','lobor'],k:40,x:'Lobos blancos y de guerra',d:'Tundra y Bosque Blanco, cerca de Skarnheim',en:[1560,1640]}],exp:60000,oro:1000,da:[]},
+ {id:'mon_oso',de:'Brígida',nv:70,n:'El oso de la forja',ofr:'Crié a este oso desde que cabía en una bota. Necesita armadura, y yo necesito núcleos de gólem para hacerla. Tráelos y se va contigo.',vas:'El oso ya se comió la medida.',fin:'Le queda perfecta. Y tú le caes bien, creo.',mon:'oso',obj:[{t:'nucleog',k:8,d:'Los sueltan los gólems',en:[2850,1140]},{m:['yeti','golemh'],k:25,x:'Yetis y gólems de hielo',d:'Glaciar Eterno e Isla de Hielo',en:[1400,1690]}],exp:140000,oro:2000,da:[]},
+ {id:'mon_arana',de:'Nocturna',nv:100,n:'Ocho patas y una silla',ofr:'Las arañas de las criptas obedecen a quien no les tiene miedo. Tráeme seda, mucha, y acaba con las que no quieran obedecer.',vas:'Te tiembla la mano. Ellas lo notan.',fin:'Sube. Despacio. Eso es: ahora ella te tiene miedo a ti.',mon:'arana',obj:[{t:'seda',k:40,d:'La sueltan las arañas',en:[1780,1270]},{m:['arana','ara2'],k:60,x:'Arañas',d:'Pinar de Lirien, selvas y madrigueras',en:[1930,610]}],exp:320000,oro:3000,da:[]},
+ {id:'mon_dragon',de:'Lancel',nv:150,n:'El último huevo',ofr:'La Orden guarda un huevo de dragón desde hace cien años. Se está abriendo. Solo se deja criar por alguien que huela a dragón vencido.',vas:'El cascarón tiembla cada noche un poco más.',fin:'Te miró a ti primero. Ya no hay vuelta atrás: es tu cría.',mon:'dragon',obj:[{m:['dragon','dragonh'],k:50,x:'Dragones y dragones de escarcha',d:'Montes de Dragón e Isla de Hielo',en:[2860,1650]},{t:'escamad',k:30,d:'La sueltan los dragones',en:[2860,1650]}],exp:900000,oro:5000,da:[]});
 MIS.push(...MISM);
 const POR=Object.fromEntries(MIS.map(q=>[q.id,q]));
 let D={}; try{const o=JSON.parse(localStorage.getItem(LL));if(o&&typeof o==='object'&&!Array.isArray(o))for(const q of MIS){const x=o[q.id];if(x===1)D[q.id]=1;else if(Array.isArray(x))D[q.id]=q.obj.map((b,i)=>Math.max(0,Math.min(b.k||1,x[i]|0)))}}catch(e){}
@@ -65,12 +72,12 @@ const abierta=q=>!D[q.id]&&(!q.tras||D[q.tras]===1);
 let C, sig=''; const npcDe=n=>C.NPCS.find(p=>p.n===n)||GENTE[n]; const niv=()=>heroes[C.yo.i].n;
 // lo que un vecino tiene para ti: cobrar > ofrecer > en curso
 export function de_(n){ let m=null; for(const q of MIS){ if((q.a||q.de)===n&&lista(q)&&niv()>=q.nv)return{t:'fin',q}; } for(const q of MIS)if(q.de===n&&abierta(q)&&niv()>=q.nv)return{t:'nueva',q}; for(const q of MIS)if((q.de===n||q.a===n)&&activa(q)&&!m)m={t:'curso',q}; return m; }
-const premio=q=>`<b>${N(q.exp)}</b> de experiencia · <b>${N(q.oro)}</b> de oro`+q.da.map(([k,n])=>` · <b>${n>1?n+'× ':''}${OBJ[k].n}</b>`).join('');
+const premio=q=>`<b>${N(q.exp)}</b> de experiencia · <b>${N(q.oro)}</b> de oro`+(q.mon?` · montura: <b>${MON[q.mon].n}</b>`:'')+q.da.map(([k,n])=>` · <b>${n>1?n+'× ':''}${OBJ[k].n}</b>`).join('');
 const pasos=q=>q.obj.map((b,i)=>{const v=activa(q)?van(q,i):0,ok=activa(q)&&v>=de(b);return`<li class="${ok&&!b.h?'ok':''}">${nombre(b)}${de(b)>1||b.t?` <b>${v}/${de(b)}</b>`:ok&&!b.h?' <b>hecho</b>':''}<small>${b.d}</small></li>`}).join('');
 export const detalle=(q,t)=>(t==='fin'?'':`<ul>${pasos(q)}</ul>`)+`<p>${t==='fin'?'Recibes':'Recompensa'}: ${premio(q)}</p>`;
 export function acepta(q){ D[q.id]=q.obj.map(b=>b.p&&llave(b.p)?1:0); /* lo ya hecho cuenta */ guarda(); C.aviso('Nueva misión: '+q.n,2.6); pinta(); }
 export function entrega(q){ if(!lista(q)||niv()<q.nv)return'no'; let libres=LLENA-mochila().length; for(const b of q.obj)if(b.t)for(const o of mochila())if(o[0]===b.t&&cuenta(b.t)<=b.k)libres++; const pide=q.da.filter(([k])=>!(OBJ[k].m&&mochila().some(o=>o[0]===k))).length; if(pide>libres)return'Tu mochila está llena. Haz espacio para la recompensa y vuelve.';
-  for(const b of q.obj)if(b.t)quita(b.t,b.k); D[q.id]=1; if(q.abre)abreLlave(q.abre); guarda(); cobra(q.oro); for(const[k,n]of q.da)suma(k,n); C.aviso('Misión cumplida: '+q.n,3.2); C.exp(q.exp); pinta(); return''; }
+  for(const b of q.obj)if(b.t)quita(b.t,b.k); D[q.id]=1; if(q.abre)abreLlave(q.abre); guarda(); cobra(q.oro); for(const[k,n]of q.da)suma(k,n); if(q.mon)setTimeout(()=>ganaMon(q.mon),3400); C.aviso('Misión cumplida: '+q.n,3.2); C.exp(q.exp); pinta(); return''; }
 const vuelve=q=>(q.obj[0].h?'Habla con ':'Vuelve con ')+(q.a||q.de);
 const suben=(f,tras=0)=>{let c=0;for(const q of MIS)if(activa(q))q.obj.forEach((b,i)=>{if(f(b)&&D[q.id][i]<de(b)){D[q.id][i]++;c=1;const v=D[q.id][i];if(v>=de(b)){const t=lista(q)?`${q.n}: ${vuelve(q).toLowerCase().replace(/con .*/,'con ')}${q.a||q.de}`:nombre(b)+': hecho';setTimeout(()=>C.aviso(t,3.2),tras)}}});if(c){guarda();pinta()}};
 export const mato=(k,jefe)=>suben(b=>b.m&&b.m.includes(k),jefe?4200:0), llego=l=>suben(b=>b.v===l), toco=p=>suben(b=>b.p===p,3400);

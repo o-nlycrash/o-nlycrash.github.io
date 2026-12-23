@@ -6,7 +6,7 @@ import {ESTILO,armaDe} from './armas.js'; import {adorna} from './adornos.js';
 import {SKINS,COLORES,limpio,tinte,colores,cual,brillo} from './traje.js';
 import {malla,avanza} from './fx.js';
 import {PISO,emite,reinicia} from './aura.js';
-const V='?v=63',NL=3; let R,S,cam,cv,vivo=false,g=null,p=null,q=null,voc=-1,turno=0,gira=.0,cae=0,t0=0; const M={},GL=new GLTFLoader(),TL=new T.TextureLoader();
+const V='?v=64',NL=3; let R,S,cam,cv,vivo=false,g=null,p=null,q=null,voc=-1,turno=0,gira=.0,cae=0,t0=0; const M={},GL=new GLTFLoader(),TL=new T.TextureLoader();
 const UT={fl:{value:new T.Vector2(1,1)},t:{value:0}}; const LP=[...Array(NL)].map(()=>new T.Vector4()),LC=[...Array(NL)].map(()=>new T.Vector3()),mat=creaMat({U:UT,LP,LC,NL,NE:1});
 LP[0].set(1.5,-1.5,1.5,7);LC[0].set(1,.62,.32);LP[1].set(-1.8,-1.3,2.2,5);LC[1].set(.62,.68,.95);LP[2].set(0,-2.6,1,4);LC[2].set(1,.8,.6);
 const piso=new T.Mesh(new T.PlaneGeometry(2.4,2.4),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,uniforms:{t:UT.t,k:{value:0},C:{value:new T.Vector3()}},vertexShader:'varying vec2 r;void main(){r=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'precision highp float;varying vec2 r;uniform float t;uniform int k;uniform vec3 C;'+PISO+'void main(){vec3 l=auraPiso(r,k,C,t);gl_FragColor=vec4(l,max(l.r,max(l.g,l.b)));}'})); piso.position.z=.01;piso.visible=false;
