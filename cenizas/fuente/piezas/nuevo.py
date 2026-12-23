@@ -264,7 +264,8 @@ def escal_sube(): # escalera de salida dentro de una cueva
 def cofre_(): newgrp(); box(-.36,.36,-.22,.22,.05,.38,col(PLK)); box(-.39,.39,-.25,.25,.38,.52,col((.36,.20,.095)),0,.05); [box(x-.04,x+.04,-.27,.27,.05,.54,col(IRON),0,.01) for x in(-.26,.26)]; box(-.07,.07,-.30,-.25,.30,.46,(.68,.47,.12),0,.02); fur(-.36,.36,-.22,.22)
 def trono(c=(.10,.09,.12)): newgrp(); [box(-1.1+k*.2,1.1-k*.2,-.9+k*.25,.7,k*.18,(k+1)*.18,col(c),0,.03) for k in range(3)]; newgrp(); box(-.5,.5,-.1,.5,.54,1.0,col(c),0,.04); box(-.55,.55,.35,.6,.54,2.6,col(c),0,.05); [box(s*.55-.1,s*.55+.1,-.15,.5,.54,1.35,col(c),0,.04) for s in(-1,1)]; [beam((s*.42,.5,2.5),(s*.62,.5,3.15),.12,.12,ORO) for s in(-1,1)]; box(-.38,.38,-.05,.35,1.0,1.08,(.34,.04,.05),0,.03); fur(-1.1,1.1,-.6,.7)
 # ================= EDIFICIOS de cada pueblo
-EST={ # muro (tipo,color), techo (tipo,color), madera, alto, luz de ventana
+EST={ 'valdob':dict(m=('p',(.27,.245,.21)),t=('g',(.235,.085,.055)),y=PLAST,w=(.20,.12,.065)), 'valdoc':dict(m=('p',(.30,.30,.30)),t=('f',(.24,.245,.25)),y=(.30,.05,.045),w=WOOD),
+ # muro (tipo,color), techo (tipo,color), madera, alto, luz de ventana
  'valdoria':dict(m=('p',STONE),t=('g',SLATE),y=PLAST,w=WOOD),
  'lirien':dict(m=('p',(.26,.27,.25)),t=('g',(.075,.17,.12)),y=(.46,.45,.38),w=(.17,.12,.075)),
  'khazgar':dict(m=('p',(.17,.155,.145)),t=('f',(.21,.19,.175)),y=(.3,.2,.1),w=(.30,.17,.06),o=1),
@@ -362,10 +363,37 @@ def moble(rol,x0,x1,y0,y1,hw):
         newgrp(); [box(xm-1.3+k*.2,xm+1.3-k*.2,d-1.25+k*.2,d,.05+k*.14,.19+k*.14,col((.34,.33,.30)),0,.03) for k in range(3)]; newgrp(); cyl(xm,d-.55,.47,1.25,.26,.20,col((.34,.33,.30)),10); cyl(xm,d-.55,1.25,1.42,.3,.48,(.45,.33,.12),14); cyl(xm,d-.55,1.42,1.44,.4,.4,(1,.45,.1),14); fur(xm-1.3,xm+1.3,d-1.2,d); LUZ.append((xm,d-1.1,2.0,7.5,(1,.50,.18))); P['b']=(xm,d-.6,1.45)
         [ [banca(xm+s*1.75,c+.9+k*1.05,True),fur(xm+s*1.75-.85,xm+s*1.75+.85,c+.68+k*1.05,c+1.12+k*1.05)] for s in(-1,1) for k in range(2)]; alf(xm,c+1.6,.55,1.5,(.30,.05,.04)); [LUZ.append((xm+s*(w/2-.6),(y0+y1)/2,1.9,4,(1,.55,.2))) for s in(-1,1)]
         P['altar']=(xm,d-1.75,0)
+    elif rol=='taberna':
+        newgrp(); q=x1-3.4; [box(q+i*.46,q+(i+1)*.46-.012,d-1.75,d-1.70,.05,.95,col(PLK,.16),0,.012) for i in range(6)]; box(q-.1,q+2.86,d-1.84,d-1.36,.95,1.04,col(WOOD),0,.02); fur(q-.1,q+2.86,d-1.8,d-1.36); estante(q+.1,d,2.5,(.35,.85,1.35),'frascos'); fur(q,q+2.7,d-.5,d); [cyl(q+.4+i*.55,d-1.6,1.04,1.2,.06,.06,(.45,.30,.12),8) for i in range(4)]
+        hogar(a+1.3,d,'h'); fur(a+.5,a+2.15,d-.6,d); LUZ.append((a+1.3,d-1.1,.8,6,(1,.45,.15))); barrel(a+.0+.35,d-.4,.95); cir(a+.35,d-.4,.3)
+        for k,(mx,my) in enumerate(((x0+1.7,c+1.35),(xm+.1,c+2.3),(x1-1.7,c+1.35))): mesa4(mx,my,'v'+str(k)); silla(mx-.85,my); silla(mx+.85,my); fur(mx-.6,mx+.6,my-.4,my+.4); [cyl(mx+p,my-.12,.80,.95,.055,.055,(.45,.30,.12),8) for p in(-.3,.32)]; LUZ.append((mx,my-.2,1.4,3.6,(1,.55,.2)))
+        P['venta']=(q+1.4,d-1.05,0)
+    elif rol=='castillo':
+        i=len(Vx),len(CAJ),len(CIR),len(LUZ); trono((.20,.19,.19)); [Vx.__setitem__(k,Vx[k]+Vector((xm,d-1.0,0))) for k in range(i[0],len(Vx))]
+        for k in range(i[1],len(CAJ)): e=CAJ[k]; CAJ[k]=(round(e[0]+xm,2),round(e[1]+xm,2),round(e[2]+d-1.0,2),round(e[3]+d-1.0,2))
+        for k in range(i[3],len(LUZ)): e=LUZ[k]; LUZ[k]=(e[0]+xm,e[1]+d-1.0,*e[2:])
+        alf(xm,(c+d-2.4)/2,.75,(d-2.4-c)/2,(.32,.045,.04))
+        for s_ in(-1,1):
+            for yy in(c+1.3,c+3.6): newgrp(); X_=xm+s_*2.6; box(X_-.32,X_+.32,yy-.32,yy+.32,.05,.3,col((.30,.30,.30)),0,.04); cyl(X_,yy,.3,2.5,.22,.19,col((.34,.34,.33)),12); cyl(X_,yy,2.5,2.7,.2,.32,col((.30,.30,.30)),12); cir(X_,yy,.3)
+            newgrp(); box(xm+s_*2.0-.42,xm+s_*2.0+.42,d-.05,d-.02,1.0,2.7,(.32,.045,.04),0,.01); box(xm+s_*2.0-.10,xm+s_*2.0+.10,d-.08,d-.05,1.7,2.1,ORO,0,.02)
+            mesa4(xm+s_*4.6,c+2.2,'c'+str(s_),.5,.9); fur(xm+s_*4.6-.55,xm+s_*4.6+.55,c+1.3,c+3.1); [silla(xm+s_*4.6+p,c+2.2+q) for p in(-.85,.85) for q in(-.5,.5)]; estante(xm+s_*4.6-.9,d,1.8,(.35,.85,1.35),'libros'); fur(xm+s_*4.6-.9,xm+s_*4.6+.9,d-.5,d); [LUZ.append((xm+s_*q,(c+d)/2,2.2,6,(1,.55,.2))) for q in(1.6,4.8)]
+        P['altar']=(xm,d-2.3,0)
+def alto_(x0,x1,y0,y1,z0,z1,st,vs):   # segundo piso que sale un poco hacia la calle, con vigas a la vista
+    a,f=.26,.30; wd=st['w']; X0,X1,Y=x0-a,x1+a,y0-f; w=X1-X0; newgrp(); box(X0,X1,Y,y1,z0,z1,st['y'],0,.0)
+    newgrp(); n=max(3,round(w/1.35)); [beam((X0+w*k/n,Y-.05,z0),(X0+w*k/n,Y-.05,z1),.15,.13,col(wd)) for k in range(n+1)]; [beam((X0-.08,Y-.06,z),(X1+.08,Y-.06,z),.17,.18,col(wd)) for z in(z0+.07,z1-.05)]
+    newgrp(); k=0
+    while x0+.25+k*.62<x1-.1: beam((x0+.25+k*.62,Y-.16,z0-.07),(x0+.25+k*.62,y0+.1,z0-.07),.13,.13,col(wd)); k+=1
+    L=w/n
+    for k in range(n):
+        m=X0+L*(k+.5)
+        if (k%2==0) if n%2 else (k in(0,n-1) or n>5 and k%3==1):
+            newgrp(); box(m-.27,m+.27,Y-.04,Y+.02,z0+.72,z0+1.45,(1,.52,.17),0,.005); LUZ.append((m,Y-.6,z0+1.0,2.6,(1,.5,.18))); [beam((m+s*.29,Y-.10,z0+.66),(m+s*.29,Y-.10,z0+1.5),.08,.10,col(wd)) for s in(-1,1)]; [beam((m-.36,Y-.10,z),(m+.36,Y-.10,z),.09,.12,col(wd)) for z in(z0+.68,z0+1.49)]; beam((m,Y-.08,z0+.7),(m,Y-.08,z0+1.47),.04,.05,DWOOD); beam((m-.27,Y-.08,z0+1.08),(m+.27,Y-.08,z0+1.08),.04,.05,DWOOD)
+            if R()<.6: newgrp(); box(m-.36,m+.36,Y-.30,Y-.10,z0+.48,z0+.64,col(wd),0,.02); [cyl(m-.28+q*.11,Y-.2+U(-.05,.05),z0+.62,z0+.74+U(0,.08),.055,.05,col(random.choice([(.55,.08,.07),(.60,.42,.08),(.42,.12,.40),(.10,.24,.08),(.10,.24,.08)])),7) for q in range(6)]
+        else: newgrp(); s=1 if k%2 else -1; beam((m-s*(L/2-.12),Y-.04,z0+.2),(m+s*(L/2-.12),Y-.04,z1-.2),.13,.10,col(wd))
 def cofre__(x,y):
     i=len(Vx); cofre_(); [Vx.__setitem__(k,Vx[k]+Vector((x,y,0))) for k in range(i,len(Vx))]; q=CAJ.pop(); fur(x+q[0],x+q[1],y+q[2],y+q[3])
-def edificio(est,w,d,rol='casa'):
-    st=EST[est]; x0,x1,y0,y1=-w/2,w/2,0,d; hw=2.25 if rol!='templo' else 2.7; ri=min(2.7,w*.42) if st['t'][0]=='g' else d*.42; xm=0; dw=.55; dk=tuple(q*.62 for q in st['y']); wd=st['w']; newgrp()
+def edificio(est,w,d,rol='casa',pisos=1,alt=0):
+    st=EST[est]; x0,x1,y0,y1=-w/2,w/2,0,d; hw=alt or (2.25 if rol!='templo' else 2.7); ri=min(2.7,w*.42) if st['t'][0]=='g' else d*.42; xm=0; dw=.55; dk=tuple(q*.62 for q in st['y']); wd=st['w']; newgrp()
     for a,b in((x0,-dw),(dw,x1)): box(a+.02,b-.02,y0+.02,y0+.2,0,.84,dk); box(a+.02,b-.02,y0+.02,y0+.2,.88,hw,dk)
     box(-dw,dw,y0+.02,y0+.2,1.9,hw,dk); box(x0+.02,x0+.2,y0+.2,y1,0,hw,dk); box(x1-.2,x1-.02,y0+.2,y1,0,hw,dk); box(x0,x1,y1-.2,y1,0,hw,dk)
     if rol in('depot','templo') or st['m'][0]!='t' and st['t'][0] in'fc':
@@ -386,14 +414,17 @@ def edificio(est,w,d,rol='casa'):
         for s in(-1,1): beam((a+s*.32,y0-.12,.9),(a+s*.32,y0-.12,1.7),.09,.13,col(wd))
         for z in(.92,1.68): beam((a-.38,y0-.12,z),(a+.38,y0-.12,z),.1,.14,col(wd))
         beam((a,y0-.1,.95),(a,y0-.1,1.65),.045,.05,DWOOD); beam((a-.3,y0-.1,1.3),(a+.3,y0-.1,1.3),.045,.05,DWOOD)
-    ini=len(F); techo(st,x0,x1,y0,y1,hw,ri)
+    ini=len(F)
+    if pisos==2: alto_(x0,x1,y0,y1,hw,hw+2.05,st,vs); hw+=2.05
+    techo(st,x0-(.26 if pisos==2 else 0),x1+(.26 if pisos==2 else 0),y0-(.3 if pisos==2 else 0),y1,hw,ri)
     if rol=='casa' and st['t'][0] in'gl' : # chimenea
         newgrp(); cx,cy=x0+w*.25,y1-1.0; zt=hw+ri+.35; box(cx-.3,cx+.3,cy-.3,cy+.3,hw,zt-.05,dk); [masonry(.64,zt-hw,plane(o,ax,(0,0,1)),(),STONE2,(.18,.26),.06) for o,ax in(((cx-.32,cy-.3,hw),(1,0,0)),((cx+.3,cy-.32,hw),(0,1,0)))]; [box(cx+a,cx+b,cy+e,cy+f,zt-.05,zt+.14,col(STONE2,.12),.01,.03) for a,b,e,f in((-.44,.44,-.44,-.24),(-.44,.44,.24,.44),(-.44,-.24,-.24,.24),(.24,.44,-.24,.24))]
     RO.append((ini,len(F)))
-    if rol!='casa':       # letrero de cada servicio en la fachada
-        newgrp(); c1={'tienda':(.12,.30,.16),'depot':(.09,.16,.36),'templo':(.42,.33,.12)}[rol]; X=dw+.95; beam((X-.55,y0-.18,2.1),(X+.55,y0-.18,2.1),.08,.4,col(IRON)); box(X-.45,X+.45,y0-.42,y0-.34,1.35,2.02,col(wd),0,.02); box(X-.37,X+.37,y0-.45,y0-.42,1.43,1.94,c1,0,.02); newgrp()
+    if rol not in('casa','castillo'):       # letrero de cada servicio en la fachada
+        newgrp(); c1={'tienda':(.12,.30,.16),'depot':(.09,.16,.36),'templo':(.42,.33,.12),'taberna':(.40,.17,.05),'castillo':(.34,.05,.05)}[rol]; X=dw+.95; beam((X-.55,y0-.18,2.1),(X+.55,y0-.18,2.1),.08,.4,col(IRON)); box(X-.45,X+.45,y0-.42,y0-.34,1.35,2.02,col(wd),0,.02); box(X-.37,X+.37,y0-.45,y0-.42,1.43,1.94,c1,0,.02); newgrp()
         if rol=='tienda': cyl(X,y0-.47,1.50,1.68,.11,.13,ORO,9); cyl(X,y0-.47,1.68,1.84,.06,.05,ORO,8)
         elif rol=='depot': box(X-.2,X+.2,y0-.49,y0-.45,1.50,1.70,ORO,0,.01); box(X-.22,X+.22,y0-.50,y0-.45,1.72,1.82,ORO,0,.02)
+        elif rol=='taberna': cyl(X-.03,y0-.48,1.50,1.80,.12,.12,(.45,.30,.12),10); cyl(X-.03,y0-.48,1.79,1.88,.14,.12,(.85,.80,.68),10); beam((X+.12,y0-.48,1.56),(X+.12,y0-.48,1.75),.04,.05,(.45,.30,.12))
         else: box(X-.035,X+.035,y0-.49,y0-.45,1.48,1.9,ORO,0,.01); box(X-.14,X+.14,y0-.49,y0-.45,1.70,1.77,ORO,0,.01)
         for s in(-1,1): newgrp(); beam((s*(dw+.42),y0-.2,1.45),(s*(dw+.42),y0-.33,1.85),.06,.06,col(WOOD)); cyl(s*(dw+.42),y0-.34,1.82,1.95,.06,.085,IRON,8); P['e'+str(s)]=(s*(dw+.42),y0-.34,1.93); LUZ.append((s*(dw+.42),y0-.6,1.9,4.2,(1,.45,.14)))
     fur(x0-.12,-dw,y0-.15,y0+.2); fur(dw,x1+.12,y0-.15,y0+.2); fur(x0-.12,x0+.2,y0,y1); fur(x1-.2,x1+.12,y0,y1); fur(x0-.12,x1+.12,y1-.2,y1+.1); P['_hw']=(hw,0,0)
@@ -419,3 +450,77 @@ def puerta_(c,tj=None): # arco de entrada; se pasa por el medio
 def empalizada(w=4): newgrp(); [ [newgrp() if k%5==0 else None,cyl(-w/2+.14+k*.285,U(-.04,.04),0,2.2+U(-.12,.14),.15,.14,col((.20,.125,.07),.18),8),cyl(-w/2+.14+k*.285,0,2.2,2.55+U(-.1,.1),.14,.02,col((.30,.20,.11),.15),8)] for k in range(int(w/.285))]; beam((-w/2,-.17,1.5),(w/2,-.17,1.5),.1,.12,col(WOOD)); fur(-w/2,w/2,-.2,.2)
 def empalizada_v(h=4): newgrp(); [ [newgrp() if k%5==0 else None,cyl(U(-.04,.04),h/2-.14-k*.285,0,2.2+U(-.12,.14),.15,.14,col((.20,.125,.07),.18),8),cyl(0,h/2-.14-k*.285,2.2,2.55+U(-.1,.1),.14,.02,col((.30,.20,.11),.15),8)] for k in range(int(h/.285))]; fur(-.2,.2,-h/2,h/2)
 def muro_maz(c,w=2): newgrp(); masonry(w,2.3,plane((-w/2,-.3,0),(1,0,0),(0,0,1)),(),c,(.3,.42)); box(-w/2,w/2,-.29,1.9,0,2.3,(.012,.012,.015),0,0); newgrp(); [box(-w/2+k*.66,-w/2+(k+1)*.66-.015,-.42,.0,2.3,2.48,col(tuple(q*1.2 for q in c),.12),.01,.03) for k in range(round(w/.66))]; fur(-w/2,w/2,-.4,1.9)
+
+# ================= PIEZAS DE BARRIO
+def castillo():
+    edificio('valdoc',15.0,8.2,'castillo',1,3.3); c=(.29,.29,.29); i=len(F); z=3.4; x0,x1,y0,y1=-3.1,3.1,3.2,7.4; h=2.5
+    newgrp(); box(x0+.03,x1-.03,y0+.03,y1-.03,z,z+h,tuple(q*.45 for q in c)); hs=[(q-.3,q+.3,.75,1.75) for q in(1.3,3.1,4.9)]; [masonry(L,h,M,H,c,(.28,.4)) for L,M,H in((6.2,plane((x0,y0,z),(1,0,0),(0,0,1)),hs),(4.2,plane((x1,y0,z),(0,1,0),(0,0,1)),()),(4.2,plane((x0,y1,z),(0,-1,0),(0,0,1)),()))]
+    for q in(1.3,3.1,4.9): newgrp(); a=x0+q; box(a-.3,a+.3,y0-.04,y0+.02,z+.75,z+1.75,(1,.52,.17),0,.005); LUZ.append((a,y0-.7,z+1.2,2.8,(1,.5,.18))); [beam((a+k*.33,y0-.12,z+.7),(a+k*.33,y0-.12,z+1.8),.09,.12,col(WOOD)) for k in(-1,1)]; [beam((a-.4,y0-.12,z+k),(a+.4,y0-.12,z+k),.1,.13,col(WOOD)) for k in(.72,1.79)]; beam((a,y0-.09,z+.75),(a,y0-.09,z+1.75),.045,.05,DWOOD)
+    techo(EST['valdob'],x0,x1,y0,y1,z+h,2.1); newgrp(); beam((0,y0-.3,z+h+2.1),(0,y0-.3,z+h+4.0),.08,.08,col(WOOD)); prism([(0,0),(1.25,.12),(1.05,.38),(1.25,.72),(0,.78)],0,.05,(.40,.05,.045),plane((.04,y0-.3,z+h+3.1),(1,0,0),(0,0,1)),.0); RO.append((i,len(F)))
+    for s in(-1,1): _mov(lambda:torre_(c,1.35,5.0,(.24,.055,.05)),s*7.7,.1)
+    newgrp(); [ (box(s*3.6-.55,s*3.6+.55,-.28,-.22,1.0,2.9,(.34,.05,.05),0,.01),box(s*3.6-.13,s*3.6+.13,-.31,-.28,1.7,2.25,ORO,0,.02),beam((s*3.6-.7,-.26,2.94),(s*3.6+.7,-.26,2.94),.07,.07,col(WOOD))) for s in(-1,1)]
+def molino():
+    edificio('valdoria',6.2,4.6,'casa'); X,Y,Z,r=4.35,1.7,1.0,1.62; newgrp(); beam((3.0,Y,Z),(5.2,Y,Z),.2,.2,col(DWOOD))
+    for q in(-.34,.34):
+        newgrp()
+        for k in range(12): a,b=k*math.pi/6,(k+1)*math.pi/6; beam((X+r*math.cos(a),Y+q,Z+r*math.sin(a)),(X+r*math.cos(b),Y+q,Z+r*math.sin(b)),.13,.10,col(WOOD))
+        [beam((X-r*math.cos(k*math.pi/4),Y+q,Z-r*math.sin(k*math.pi/4)),(X+r*math.cos(k*math.pi/4),Y+q,Z+r*math.sin(k*math.pi/4)),.09,.09,col(DWOOD)) for k in range(4)]
+    newgrp(); [beam((X+(r+.06)*math.cos(k*math.pi/6),Y-.42,Z+(r+.06)*math.sin(k*math.pi/6)),(X+(r+.06)*math.cos(k*math.pi/6),Y+.42,Z+(r+.06)*math.sin(k*math.pi/6)),.22,.07,col(PLK)) for k in range(12)]
+    fur(3.2,5.6,1.1,2.3)
+def reloj():
+    c=(.29,.285,.27); a=1.35; H=6.4; newgrp(); box(-a+.02,a-.02,-a+.02,a-.02,0,H-.02,tuple(q*.45 for q in c)); [masonry(2*a,H,plane(o,x,(0,0,1)),(),c,(.28,.4),.08) for o,x in(((-a,-a,0),(1,0,0)),((a,-a,0),(0,1,0)),((-a,a,0),(0,-1,0)))]; newgrp(); [box(-a-.14,a+.14,-a-.14,a+.14,z,z+.18,col(tuple(q*1.15 for q in c)),.01,.03) for z in(3.0,H)]
+    newgrp(); M=plane((0,-a-.06,4.55),(1,0,0),(0,0,1)); P_=lambda r,n=24:[(r*math.cos(k*6.283/n),r*math.sin(k*6.283/n)) for k in range(n)]; prism(P_(.98),0,.10,col(WOOD),M,.02); prism(P_(.84),.10,.13,(.95,.82,.52),M,.0); [prism([(.74*math.cos(t)-.03,.74*math.sin(t)-.05),(.74*math.cos(t)+.03,.74*math.sin(t)-.05),(.74*math.cos(t)+.03,.74*math.sin(t)+.05),(.74*math.cos(t)-.03,.74*math.sin(t)+.05)],.13,.16,IRON,M,.0) for t in[k*6.283/12 for k in range(12)]]; beam((0,-a-.24,4.55),(.0,-a-.24,5.15),.06,.04,IRON); beam((0,-a-.24,4.55),(-.36,-a-.24,4.72),.07,.04,IRON); LUZ.append((0,-a-.9,4.6,4.5,(1,.72,.35)))
+    newgrp(); [beam((s*1.12,t*1.12,H+.15),(s*1.12,t*1.12,H+1.5),.18,.18,col(WOOD)) for s in(-1,1) for t in(-1,1)]; cyl(0,0,H+.62,H+1.2,.42,.22,(.45,.33,.12),14); cyl(0,0,H+1.2,H+1.3,.22,.06,(.45,.33,.12),14)
+    n=6; B,T,Z0,Z1=1.78,.04,H+1.42,H+4.1; f=lambda k:(B+(T-B)*k/n,Z0+(Z1-Z0)*k/n)
+    for ax,ay in((0,-1),(1,0),(-1,0),(0,1)):
+        newgrp(); q=lambda u,r,z:Vector((-ay*u+ax*r,ax*u+ay*r,z))
+        for k in range(n):
+            (r0,z0),(r1,z1)=f(k),f(k+1); m=max(1,round(r0*2/.42))
+            for e in range(m): a,b=-1+2*e/m,-1+2*(e+1)/m; add([q(a*r0*1.03,r0*1.03,z0-.03),q(b*r0*1.03,r0*1.03,z0-.03),q(b*r1,r1,z1),q(a*r1,r1,z1)],[(0,1,2,3)],col(SLATE,.2),R())
+    cyl(0,0,H+4.0,H+4.7,.05,.02,ORO,7); fur(-a,a,-a,a)
+def forja():
+    newgrp(); [beam((x,y,0),(x,y,h),.18,.18,col(WOOD)) for x in(-2.1,2.1) for y,h in((1.6,2.55),(3.0,3.1))]; beam((-2.3,1.6,2.55),(2.3,1.6,2.55),.18,.18,col(WOOD)); newgrp(); shingles(4.8,2.1,plane((-2.4,1.3,2.52),(1,0,0),(0,.95,.31)),SLATE,.27,.05)
+    newgrp(); box(-1.9,-.5,1.7,2.6,0,.85,col(STONE2),.02,.04); masonry(1.4,.85,plane((-1.9,1.68,0),(1,0,0),(0,0,1)),(),STONE2,(.2,.3)); box(-1.75,-.65,1.85,2.45,.85,.93,(1,.30,.05),0,.01); [cyl(-1.65+k*.13,2.0+U(-.1,.35),.90,1.0+U(0,.05),.07,.04,(.03,.028,.03) if k%2 else (1,.42,.08),6) for k in range(8)]; newgrp(); box(-1.7,-.7,2.55,3.0,.8,3.9,col(STONE2),0,.03); masonry(1.0,3.1,plane((-1.7,2.54,.8),(1,0,0),(0,0,1)),(),STONE2,(.2,.3)); LUZ.append((-1.2,1.2,1.5,7.5,(1,.40,.10)))
+    newgrp(); cyl(.35,.75,0,.52,.27,.25,col(DWOOD),10); newgrp(); box(.08,.62,.62,.88,.52,.62,IRON,0,.02); box(.0,.75,.58,.92,.66,.82,IRON,0,.03); cyl(0,0,0,.34,.11,.01,IRON,8,Matrix.Translation((.0,.75,.74))@Matrix.Rotation(-math.pi/2,4,'Y')); newgrp(); barrel(1.5,.95,.85); [beam((1.42+k*.09,.95,.3),(1.36+k*.13,1.0,1.35),.05,.03,IRON) for k in range(3)]; newgrp(); box(1.0,2.0,2.3,2.8,.72,.8,col(PLK),0,.02); [beam((x,y,0),(x,y,.72),.09,.09,col(WOOD)) for x in(1.1,1.9) for y in(2.4,2.7)]; [box(1.1+k*.3,1.3+k*.3,2.4,2.7,.8,.86,IRON,0,.02) for k in range(3)]
+    fur(-1.95,-.45,1.65,3.0); cir(.35,.75,.32); cir(1.5,.95,.32); fur(.95,2.05,2.25,2.85); [cir(x,y,.12) for x in(-2.1,2.1) for y in(1.6,3.0)]
+def seto(w=2.4,v=0):
+    newgrp(); n=int(w/.2); X=lambda p,q:(q,p) if v else (p,q)
+    a,b=X(-w/2+.08,-.26),X(w/2-.08,.26); box(min(a[0],b[0]),max(a[0],b[0]),a[1] if a[1]<b[1] else b[1],b[1] if b[1]>a[1] else a[1],0,.72,(.03,.07,.03))
+    for i in range(int(w*62)):
+        p,q=U(-w/2,w/2),U(-.32,.32); top=R()<.55; z=U(.70,.86) if top else U(.08,.8); q=q if top else (-.32 if not v or R()<.6 else .32)
+        x,y=X(p,q); 
+        if v and not top: x,y=(U(-.32,.32),-w/2) if R()<.25 else (q,p)
+        s=U(.08,.14); cc=col((.055,.135,.055),.3); add([Vector((x-s,y,z)),Vector((x,y-s*.8,z+.03)),Vector((x+s,y,z)),Vector((x,y+s*.8,z+.05)),Vector((x,y-.02,z+.10))],[(0,1,4),(1,2,4),(2,3,4),(3,0,4)],cc,R())
+    fur(*((-.3,.3,-w/2,w/2) if v else (-w/2,w/2,-.3,.3)))
+def flores_(cs,w=1.8,d=.9):
+    newgrp(); [box(a,b,c,e,0,.16,col(STONE2,.12),.02,.03) for a,b,c,e in((-w/2,w/2,-d/2,-d/2+.12),(-w/2,w/2,d/2-.12,d/2),(-w/2,-w/2+.12,-d/2,d/2),(w/2-.12,w/2,-d/2,d/2))]; box(-w/2+.1,w/2-.1,-d/2+.1,d/2-.1,0,.10,(.055,.04,.028))
+    for i in range(34):
+        x,y=U(-w/2+.2,w/2-.2),U(-d/2+.2,d/2-.2); h=U(.22,.42); beam((x,y,.1),(x,y,h),.02,.02,(.07,.16,.05)); s=U(.055,.085); cc=random.choice(cs) if i%4 else (.07,.17,.06); add([Vector((x-s,y,h)),Vector((x,y-s,h)),Vector((x+s,y,h)),Vector((x,y+s,h)),Vector((x,y,h+.05))],[(0,1,4),(1,2,4),(2,3,4),(3,0,4)],col(cc,.15),R())
+    fur(-w/2,w/2,-d/2,d/2)
+def banco_(): newgrp(); [box(-.8,.8,-.2+k*.14,-.08+k*.14,.42,.48,col(PLK,.15),0,.015) for k in range(3)]; [box(-.8,.8,.24,.30,.62+k*.2,.77+k*.2,col(PLK,.15),0,.015) for k in range(2)]; [(box(s*.62-.06,s*.62+.06,-.18,.24,0,.42,col(IRON),0,.02),beam((s*.62,.28,.4),(s*.62,.34,1.0),.08,.06,col(IRON))) for s in(-1,1)]; fur(-.8,.8,-.2,.3)
+def tended():
+    newgrp(); [(beam((s*1.7,0,0),(s*1.7,0,2.0),.11,.11,col(WOOD)),beam((s*1.7,-.35,1.95),(s*1.7,.35,1.95),.08,.08,col(WOOD))) for s in(-1,1)]; beam((-1.7,-.2,1.93),(1.7,-.2,1.88),.025,.025,(.5,.46,.36)); x=-1.45
+    while x<1.3: w=U(.36,.62); h=U(.55,.95); newgrp(); cc=random.choice([(.45,.42,.35),(.30,.10,.08),(.12,.18,.28),(.42,.32,.14),(.16,.22,.13)]); [prism([(x+w*k/3,1.9-h+U(-.03,.03)),(x+w*(k+1)/3,1.9-h+U(-.03,.03)),(x+w*(k+1)/3,1.9),(x+w*k/3,1.9)],U(-.02,.02),.03,col(cc,.12),plane((0,-.2,0),(1,0,0),(0,0,1)),.0) for k in range(3)]; x+=w+U(.08,.2)
+    [cir(s*1.7,0,.12) for s in(-1,1)]
+def huerto():
+    newgrp()
+    for r in range(3):
+        y=-.8+r*.8; [box(-1.5+k*.5,-1.0+k*.5,y-.24,y+.24,0,.14+U(0,.03),col((.075,.05,.032),.2),.01,.06) for k in range(6)]
+        for k in range(8):
+            x=-1.35+k*.385; s=U(.14,.2); t=(r+0)%3; cc=((.10,.24,.07),(.16,.28,.08),(.07,.17,.07))[t]
+            for a in range(6): an=a*1.047+U(0,.4); add([Vector((x,y,.14)),Vector((x+s*math.cos(an-.45),y+s*math.sin(an-.45),.22)),Vector((x+s*1.4*math.cos(an),y+s*1.4*math.sin(an),.20)),Vector((x+s*math.cos(an+.45),y+s*math.sin(an+.45),.24))],[(0,1,2,3)],col(cc,.2),R())
+            if t==0: cyl(x,y,.15,.30,.11,.05,(.60,.24,.05),8)
+            elif t==1: cyl(x,y,.15,.32,.13,.10,col((.24,.36,.12)),8)
+    fur(-1.5,1.5,-1.05,1.05)
+def lena():
+    newgrp(); [beam((s*.95,0,0),(s*.95,0,1.1),.09,.09,col(WOOD)) for s in(-1,1)]
+    for r in range(5):
+        for k in range(8-(r%2)): x=-.80+k*.22+(r%2)*.11; q=U(.09,.11); cyl(0,0,0,.62+U(-.04,.04),q,q,col((.30,.19,.10),.2),8,Matrix.Translation((x,-.32,.12+r*.19))@Matrix.Rotation(-math.pi/2,4,'X'))
+    fur(-1,1,-.35,.35)
+def baranda(v=0):
+    newgrp(); X=lambda p,z:(0,p,z) if v else (p,0,z); [beam(X(-2+k,-.05),X(-2+k,.95),.14,.14,col(WOOD)) for k in range(5)]; [beam(X(-2.1,z),X(2.1,z),.09,.11,col(PLK)) for z in(.5,.95)]; fur(*((-.1,.1,-2.1,2.1) if v else (-2.1,2.1,-.1,.1)))
+def cartel():
+    newgrp(); [beam((s*.8,0,0),(s*.8,0,1.9),.12,.12,col(WOOD)) for s in(-1,1)]; box(-.85,.85,-.04,.05,.75,1.65,col(PLK),0,.02); [prism([(0,0),(1.15,0),(1.15,.34),(0,.34)],0,.05,col(DWOOD),plane((0,-.12,2.15) if s>0 else (-1.1,-.12,1.83),(s*.0+.96,0,-.28*s),(.28*s,0,.96)),.01) for s in(1,-1)]
+    for k,(x,z,w,h) in enumerate(((-.7,1.2,.42,.38),(-.15,1.1,.34,.46),(.3,1.24,.42,.34),(-.62,.82,.32,.3),(.28,.82,.38,.34))): prism([(0,0),(w,0),(w+U(-.03,.03),h),(U(-.03,.03),h)],0,.02,col((.52,.45,.32),.1),plane((x,-.05,z),(1,0,0),(0,0,1)),.0); [box(x+.06,x+w-.08,-.085,-.07,z+.08+q*.08,z+.10+q*.08,(.10,.07,.05)) for q in range(int(h/.1)-1)]
+    fur(-.9,.9,-.1,.1)
+def abreva(): newgrp(); [box(a,b,c,e,.12,.62,col(PLK,.15),0,.03) for a,b,c,e in((-1.0,1.0,-.42,-.32),(-1.0,1.0,.32,.42),(-1.0,-.9,-.42,.42),(.9,1.0,-.42,.42))]; box(-.92,.92,-.34,.34,.3,.5,(.05,.12,.17),0,.0); [box(s*.7-.08,s*.7+.08,-.4,.4,0,.14,col(WOOD),0,.02) for s in(-1,1)]; fur(-1,1,-.42,.42)

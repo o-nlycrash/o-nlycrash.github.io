@@ -41,8 +41,11 @@ pz('cerca',cerca_); pz('cercav',cerca_v); pz('barco',lambda:barco_(0)); pz('bote
 for n,c in MUR.items(): pz(f'mu_{n}',lambda c=c:muro_ew(c)); pz(f'mv_{n}',lambda c=c:muro_ns(c)); pz(f'to_{n}',lambda c=c:torre_(c)); pz(f'pu_{n}',lambda c=c:puerta_(c))
 pz('mu_palo',lambda:empalizada(4)); pz('mv_palo',lambda:empalizada_v(4)); pz('faro',lambda:(torre_((.40,.39,.36),1.5,6.5,(.30,.07,.05)),newgrp(),cyl(0,-.1,6.55,6.9,1.45,1.45,(1,.62,.22),12),LUZ.append((0,-1.6,3,11,(1,.6,.25)))))
 CASAS_={}
-for e in EST:
+for e in [q for q in EST if q not in('valdob','valdoc')]:
     for n,w,d,r in(('c1',4.6,4.2,'casa'),('c2',6.2,4.6,'casa'),('c3',8.4,5.4,'casa'),('ti',7.0,5.0,'tienda'),('de',11.4,6.4,'depot'),('te',8.2,6.8,'templo')): PZ[f'{e}_{n}']=lambda e=e,w=w,d=d,r=r:edificio(e,w,d,r); CASAS_[f'{e}_{n}']=(w,d,r)
+pz('reloj',reloj); pz('forja',forja); pz('seto',seto); pz('setov',lambda:seto(2.4,1)); pz('flores0',lambda:flores_([(.60,.08,.07),(.62,.44,.08),(.60,.55,.45)])); pz('flores1',lambda:flores_([(.34,.14,.55),(.10,.24,.55),(.60,.55,.45)])); pz('banco_',banco_); pz('tended',tended); pz('huerto',huerto); pz('lena',lena); pz('baranda',baranda); pz('barandav',lambda:baranda(1)); pz('cartel',cartel); pz('abreva',abreva)
+def ca_(n,w,d,r,f): PZ[n]=f; CASAS_[n]=(w,d,r)
+ca_('valdoria_c4',5.8,4.8,'casa',lambda:edificio('valdoria',5.8,4.8,'casa',2)); ca_('valdob_c4',5.8,4.8,'casa',lambda:edificio('valdob',5.8,4.8,'casa',2)); ca_('valdob_c1',4.6,4.2,'casa',lambda:edificio('valdob',4.6,4.2)); ca_('valdob_c2',6.2,4.6,'casa',lambda:edificio('valdob',6.2,4.6)); ca_('valdob_c5',7.6,5.2,'casa',lambda:edificio('valdob',7.6,5.2,'casa',2)); ca_('valdoria_tab',10.0,6.2,'taberna',lambda:edificio('valdob',10.0,6.2,'taberna',2)); ca_('valdoria_cas',15.0,8.2,'castillo',castillo); ca_('valdoria_mol',6.2,4.6,'casa',molino)
 # ================= DIBUJO
 import zlib,struct,hashlib
 def png(f,a):
@@ -143,7 +146,7 @@ def pieza(n):
     fs=np.arange(len(F)); casa=n in CASAS_; roof=np.zeros(len(F),bool)
     if casa:
         for a,b in RO: roof[a:b]=True
-        cen=np.array([VA[list(f)].mean(0) for f in F]); roof|=((cen[:,1]<.32)&(cen[:,2]>.86))
+        cen=np.array([VA[list(f)].mean(0) for f in F]); roof|=((cen[:,1]<.32)&(cen[:,2]>.86)&((np.abs(cen[:,0])<6.3) if n=='valdoria_cas' else True))
     A=malla('a',VA,fs[~roof],FCa,FIa); obs=[A]
     if casa: B=malla('b',VA,fs[roof],FCa,FIa); obs.append(B)
     ax,ay=(x0+x1)/2,(y0+y1)/2/SE; me=bpy.data.meshes.new('p'); me.from_pydata([(-40,-40,-.002),(40,-40,-.002),(40,40,-.002),(-40,40,-.002)],[],[(0,1,2,3)]); pl=bpy.data.objects.new('p',me); S.collection.objects.link(pl)
