@@ -1,6 +1,6 @@
 // Pantalla de inicio: cuentas, creacion del personaje y guardado en la nube. El juego (juego.js) se carga al entrar.
 import {SKINS,COLORES,limpio,cual,zonasDe} from './traje-datos.js';
-const V='?v=35', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
+const V='?v=36', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
 const VOC=[['Caballero','Espada y escudo. Aguanta más que nadie.'],['Paladín','Ballesta. Pega fuerte desde lejos.'],['Mago','Fuego y rayo. Mucho daño, poca vida.'],['Druida','Hielo y tierra. El mejor curando.']];
 const CL=['heroes','deposito','misiones','mapa','traje'].map(k=>`cenizas-${k}-1`);
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, pon=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true}catch(e){return false}}, borra=k=>{try{localStorage.removeItem(k)}catch(e){}}, crudo=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -20,7 +20,7 @@ const listo=(async()=>{ const [{firebaseConfig},A,U,S,Q]=await Promise.all([impo
   await new Promise(ok=>{const q=U.onAuthStateChanged(au,u=>{yo=u;q();ok()})}); })();
 // ---------- trajes de paga: lo comprado lo guarda el servidor; aqui solo una copia para entrar sin esperar
 let llama=()=>Promise.reject({code:'sin'}),mios=new Set(),abierta=null,rev=null,alSaber=()=>{},PAGO=new URLSearchParams(location.search).get('pago'); if(PAGO)history.replaceState(null,'',location.pathname);
-const LG={4:'dragon',5:'escarcha',6:'segador',7:'fenix'}, tengo=(s,t)=>!SKINS[t].p||s!=='inv'&&!!yo&&mios.has(t), CC=()=>'cenizas-compras'+suf(yo.uid);
+const LG={4:'dragon',5:'escarcha',6:'segador',7:'fenix'}, JEFE='BqVlkuZvBNOIuGkfzPxVlv9NnN03',soyJefe=()=>!!yo&&yo.uid===JEFE,tengo=(s,t)=>!SKINS[t].p||s!=='inv'&&!!yo&&(soyJefe()||mios.has(t)), CC=()=>'cenizas-compras'+suf(yo.uid);
 const recuerda=()=>{const a=lee(CC());mios=new Set(Array.isArray(a)?a:[])};
 const revisa=()=>rev||(rev=(async()=>{const u=yo.uid;try{const r=await plazo(llama('cenizasRevisar'),15000);if(!yo||yo.uid!==u)return;abierta=true;mios=new Set(r.tiene);pon(CC(),r.tiene)}catch(e){if(abierta===null)abierta=false}finally{rev=null;alSaber()}})());
 async function compra(s,que,E,n){ di('Abriendo el pago…'); pon('cenizas-pend',{u:yo.uid,que,L:E.L,voc:E.voc,n});
@@ -89,8 +89,8 @@ function entrada(f){ pinta(tarjeta(yo.uid,f),bt('Jugar',async()=>{di('Entrando�
 async function lleva(n){ const g=ficha('inv'),s=yo.uid; di('Llevando a '+n+' a tu cuenta…'); muevePj('inv',s); try{ await estrena({n,voc:g.voc}); quitaPj('inv'); entrada(ficha(s)) }
   catch(e){ quitaPj(s); if(e&&e.code==='nombre')return rebautiza(g); di('No se pudo guardar en tu cuenta. Inténtalo otra vez en un momento.',1); } }
 const PROH=/^(admin|adm|gm|cm|moderador|soporte|invitado|onlycrash)\b|put[ao]|mierda|verga|pendej|cabron|culer|nazi|hitler|nigg|fuck|shit|bitch|maric/i, VECINOS=/^(borgan|mirna|tob[ií]as|aldric|osric|padre|sigrid|hakon|severino|garrido|baltasar|nerea|odalys)$/i;
-const limpia=t=>t.replace(/\s+/g,' ').trim().split(' ').map(p=>p.charAt(0).toUpperCase()+p.slice(1).toLowerCase()).join(' ');
-const malNombre=n=>n.length<3?'El nombre necesita al menos 3 letras.':n.length>14?'El nombre puede tener hasta 14 letras.':!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)?$/.test(n)?'Usa solo letras y, si quieres, un espacio.':PROH.test(n)||VECINOS.test(n)?'Ese nombre no se puede usar. Prueba otro.':'';
+const limpia=t=>{const n=t.replace(/\s+/g,' ').trim().split(' ').map(p=>p.charAt(0).toUpperCase()+p.slice(1).toLowerCase()).join(' ');return soyJefe()&&n==='Onlycrash'?'OnlyCrash':n}; // ese nombre es solo de la cuenta del creador
+const malNombre=n=>n.length<3?'El nombre necesita al menos 3 letras.':n.length>14?'El nombre puede tener hasta 14 letras.':!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)?$/.test(n)?'Usa solo letras y, si quieres, un espacio.':!(soyJefe()&&n==='OnlyCrash')&&(PROH.test(n)||VECINOS.test(n))?'Ese nombre no se puede usar. Prueba otro.':'';
 function campo(v){ const l=el('label','cam','Nombre'),i=el('input');i.id='inn';i.maxLength=14;i.autocomplete='off';i.autocapitalize='words';i.spellcheck=false;i.enterKeyHint='done';i.placeholder='¿Cómo te llamas?';if(v)i.value=v;l.append(i);return[l,i]}
 function rebautiza(g){ const [l,i]=campo(); const ok=bt('Usar este nombre',()=>{const n=limpia(i.value),m=malNombre(n);if(m)return di(m,1);return lleva(n)}); i.onkeydown=e=>{if(e.key==='Enter')ok.click()}; pinta(tarjeta('inv',g),el('p','nota',`Ya hay un jugador que se llama ${g.n}. Elige otro nombre y conservas todo lo demás.`),l,ok); i.focus(); }
 // ---------- creador: vocacion y traje van por separado

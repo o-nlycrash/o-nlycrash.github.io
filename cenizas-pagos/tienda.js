@@ -1,13 +1,14 @@
 // Trajes legendarios de Pueblo de las Cenizas. Logica pura: recibe la base de datos y Stripe, asi se puede probar sin cobrar.
 // El precio lo decide SIEMPRE el servidor. Los numeros de traje son los de cenizas/fuente/traje-datos.js
 const TRAJES = { dragon: [4, "Dragón"], escarcha: [5, "Escarcha"], segador: [6, "Segador"], fenix: [7, "Fénix"] };
+const CREADOR = "BqVlkuZvBNOIuGkfzPxVlv9NnN03"; // la cuenta del creador tiene todos los trajes
 const UNO = 699, COMBO = 2099, TOPE_DIA = 5000;
 const SITIO = "https://o-nlycrash.github.io/cenizas/";
 class Falla extends Error { constructor(codigo, texto) { super(texto); this.codigo = codigo; } }
 
 module.exports = ({ db, FieldValue, stripe, ahora = Date.now }) => {
   const dueno = (uid) => db.doc("cenizasCompras/" + uid);
-  const tiene = async (uid) => { const q = await dueno(uid).get(); return q.exists ? q.data().t || [] : []; };
+  const tiene = async (uid) => { if (uid === CREADOR) return Object.values(TRAJES).map((q) => q[0]); const q = await dueno(uid).get(); return q.exists ? q.data().t || [] : []; };
   // pregunta a Stripe por los pagos abiertos y entrega los que ya se cobraron (una sola vez cada uno)
   async function revisar(uid) {
     const abiertos = await db.collection("cenizasPagos").where("uid", "==", uid).where("estado", "==", "abierto").limit(10).get();
