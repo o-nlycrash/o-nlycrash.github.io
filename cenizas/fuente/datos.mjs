@@ -1,6 +1,6 @@
 // Plan del mundo: continentes, biomas y ciudades. x = este, y = norte, en metros
 export const W=2048;
-export const SUELOS=['agua','pasto','prado','selva','otono','tierra','barro','arena','arena_roja','playa','nieve','hielo','estepa','roca','cueva','ceniza','purpura','musgo','adoquin','blanco','arenisca','ladrillo','madera','marmol','negro','trigo','pantano']; // pantano = agua verde
+export const SUELOS=['agua','pasto','prado','selva','otono','tierra','barro','arena','arena_roja','playa','nieve','hielo','estepa','roca','cueva','ceniza','purpura','musgo','adoquin','blanco','arenisca','ladrillo','madera','marmol','negro','trigo','pantano','magma']; // pantano = agua verde; magma solo bajo tierra
 // islas: centro, radios
 export const ISLAS=[[820,900,430,330],[700,1190,300,190],[1010,1120,230,260],[1240,860,330,200],[900,520,330,190],[1180,560,240,190],[560,1650,270,150],[790,1700,130,90],[1390,1230,190,160],[1500,560,95,85],[1645,470,58,50],[1485,392,58,48],[1640,650,45,40],[1410,735,135,150],[1720,1560,250,210],[1770,1080,150,120],[330,520,200,170],[250,1360,150,150],[1820,300,150,130],[330,960,120,90],[1130,1700,130,95],[200,220,110,90],[1330,1560,70,60]];
 // biomas: s suelo, s2 mancha, na: [piezas, cuantas por cada 100 m2], mo riscos, md cuanto risco, cv cuevas
