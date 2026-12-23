@@ -1,5 +1,5 @@
 // Minimapa y mapa grande: la imagen es el escenario real en pequeno; lo que no has visitado sale oscuro.
-const $=i=>document.getElementById(i), K=8, LL='cenizas-mapa-1';
+const $=i=>document.getElementById(i), K=8, LL='cenizas-mapa-1'+(globalThis.CZ?CZ.suf:'');
 const HOJA=[{f:'mapa0.webp',x0:-13.5,y1:7,w:935,h:757},{f:'mapa1.webp',x0:67.5,y1:7,w:216,h:224},{f:'mapa2.webp',x0:121.5,y1:7,w:216,h:224},{f:'mapa3.webp',x0:337.5,y1:7,w:432,h:224}], NHOJA=['Mapa de la región','Cripta','Fosas','Alcantarillas'];
 import {marca,destinos} from './misiones.js';
 let X,im=[],nieb=[],abierto=false,zoom=0,px=0,py=0,ult=0,guarda=0,vis={};

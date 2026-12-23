@@ -1,7 +1,7 @@
 // Misiones: quien las da, que piden, donde se hace y que pagan. El avance es de la cuenta; la experiencia, del heroe que cobra.
 import {OBJ,abreLlave,llave,cuenta,quita,suma,cabe,cobra,mochila,LLENA} from './depot.js';
 import {heroes,VOC} from './reglas.js';
-const $=i=>document.getElementById(i), N=n=>Math.floor(n).toLocaleString('es'), LL='cenizas-misiones-1';
+const $=i=>document.getElementById(i), N=n=>Math.floor(n).toLocaleString('es'), LL='cenizas-misiones-1'+(globalThis.CZ?CZ.suf:'');
 const c1=(i,f)=>[68.1+i,8.5-f], c2=(i,f)=>[122.1+i,8.5-f], bo=(i,f)=>[176.1+i,10.9-f], al=(i,f)=>[338.1+i,8.5-f];
 // obj: m matar, t traer, v visitar (nombre del lugar), h hablar. en: punto que marca el mapa. d: donde se consigue
 export const MIS=[

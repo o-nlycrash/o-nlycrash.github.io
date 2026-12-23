@@ -815,5 +815,35 @@ service cloud.firestore {
         );
       allow delete: if signedIn() && resource.data.a == request.auth.uid && resource.data.status == 'waiting';
     }
+
+    // ===== Pueblo de las Cenizas: un personaje por cuenta y nombres unicos =====
+    match /cenizas/{uid} {
+      function buenPj(d) {
+        return d.keys().hasOnly(['n','k','voc','niv','exp','rev','d','m','at','cr'])
+          && d.n is string && d.n.size() >= 3 && d.n.size() <= 14
+          && d.k is string && d.k.matches('^[a-z-]{3,14}$')
+          && d.voc in [0,1,2,3]
+          && d.niv is int && d.niv >= 1 && d.niv <= 2000
+          && d.exp is number && d.exp >= 0 && d.rev is int
+          && d.d is string && d.d.size() <= 60000 && d.m is string && d.m.size() <= 400000
+          && d.at == request.time;
+      }
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid && buenPj(request.resource.data)
+        && request.resource.data.rev == 1 && request.resource.data.cr == request.time
+        && getAfter(/databases/$(database)/documents/cenizasNombres/$(request.resource.data.k)).data.uid == uid;
+      allow update: if signedIn() && request.auth.uid == uid && buenPj(request.resource.data)
+        && request.resource.data.rev == resource.data.rev + 1
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['n','k','voc','cr']);
+      allow delete: if signedIn() && request.auth.uid == uid
+        && !existsAfter(/databases/$(database)/documents/cenizasNombres/$(resource.data.k));
+    }
+    match /cenizasNombres/{k} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/cenizas/$(request.auth.uid)).data.k == k;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid
+        && !existsAfter(/databases/$(database)/documents/cenizas/$(request.auth.uid));
+    }
   }
 }

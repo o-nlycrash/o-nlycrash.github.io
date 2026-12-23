@@ -1,0 +1,19 @@
+// servidor + nube simulada con las mismas condiciones que las reglas
+import {chromium} from 'playwright-core'; import http from 'http'; import fs from 'fs';
+export const DB=new Map(); export const M={caida:false,uid:'u1',escrituras:0};
+const tipo=f=>f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':f.endsWith('webp')?'image/webp':f.endsWith('json')?'application/json':'application/octet-stream';
+export const sirve=(pto,dir='/home/claude/demo/g16/out')=>http.createServer((q,r)=>{let u=q.url.split('?')[0];const f=u==='/firebase-config.js'?'/home/claude/o-nlycrash.github.io/firebase-config.js':dir+u.replace(/^\/cenizas/,'').replace(/\/$/,'/index.html');if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':tipo(f)});r.end(fs.readFileSync(f))}).listen(pto);
+const no=c=>({error:c});
+function op(o,uid,w){ if(M.caida)return no('unavailable'); if(!uid)return no('permission-denied');
+  if(o==='get'){const p=w; if(p.startsWith('cenizas/')&&p!=='cenizas/'+uid)return no('permission-denied');return{d:DB.get(p)||null}}
+  const nue=new Map(DB); for(const x of w){ if(x.t==='set')nue.set(x.p,x.d);if(x.t==='upd'){if(!DB.has(x.p))return no('not-found');nue.set(x.p,{...DB.get(x.p),...x.d})}if(x.t==='del')nue.delete(x.p) }
+  for(const x of w){ const a=DB.get(x.p),b=nue.get(x.p),[c,id]=x.p.split('/'); let ok;
+    if(c==='cenizas'){ ok=id===uid; if(b)ok=ok&&Object.keys(b).every(k=>['n','k','voc','niv','exp','rev','d','m','at','cr'].includes(k))&&b.n.length>=3&&b.n.length<=14&&/^[a-z-]{3,14}$/.test(b.k)&&[0,1,2,3].includes(b.voc)&&Number.isInteger(b.niv)&&b.d.length<=60000&&b.m.length<=400000; if(b&&!a)ok=ok&&b.rev===1&&nue.get('cenizasNombres/'+b.k)?.uid===uid; if(a&&b)ok=ok&&b.rev===a.rev+1&&b.n===a.n&&b.voc===a.voc; if(!b)ok=ok&&!nue.has('cenizasNombres/'+a.k) }
+    else { ok=a?!b&&a.uid===uid&&!nue.has('cenizas/'+uid):b.uid===uid&&nue.get('cenizas/'+uid)?.k===id }
+    if(!ok)return no('permission-denied') }
+  DB.clear();for(const[k,v]of nue)DB.set(k,v);M.escrituras+=w.length;return{} }
+const COD={app:'export const initializeApp=(c,n)=>({n});',
+ auth:`const L=()=>JSON.parse(localStorage.getItem('fbu')||'null');export const getAuth=()=>({});export class GoogleAuthProvider{};export const onAuthStateChanged=(a,f)=>{setTimeout(()=>f(L()),50);return()=>{}};export const signInWithPopup=async()=>{const u=await window.__uid();if(u==='cierra')throw{code:'auth/popup-closed-by-user'};const user={uid:u,email:u+'@prueba.com'};localStorage.setItem('fbu',JSON.stringify(user));return{user}};export const signOut=async()=>localStorage.removeItem('fbu');`,
+ firestore:`const u=()=>(JSON.parse(localStorage.getItem('fbu')||'null')||{}).uid;const go=async(o,w)=>{const r=await window.__op(o,u(),w);if(r.error)throw{code:r.error};return r};export const getFirestore=()=>({});export const doc=(d,a,b)=>a+'/'+b;export const serverTimestamp=()=>1;export const getDoc=async p=>{const r=await go('get',p);return{exists:()=>!!r.d,data:()=>r.d}};export const updateDoc=(p,d)=>go('w',[{t:'upd',p,d}]);export const writeBatch=()=>{const w=[];return{set:(p,d)=>w.push({t:'set',p,d}),delete:p=>w.push({t:'del',p}),commit:()=>go('w',w)}};`};
+export const nav=()=>chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+export async function disp(b,o={}){ const c=await b.newContext({viewport:{width:390,height:780},...o}); await c.exposeFunction('__uid',()=>M.uid); await c.exposeFunction('__op',(...a)=>op(...a)); await c.route('https://www.gstatic.com/**',r=>{const k=Object.keys(COD).find(k=>r.request().url().includes('firebase-'+k));return r.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:COD[k]})}); const p=await c.newPage(); p.setDefaultTimeout(20000); p.on('pageerror',e=>console.log('PE',e.message,(e.stack||'').slice(0,200))); return p }

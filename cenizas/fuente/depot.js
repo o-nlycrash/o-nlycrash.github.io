@@ -55,7 +55,7 @@ export const OBJ={
  botasM:{n:'Botas de la marea',i:botas('#1f5c66','#7ff0ff')},
  carta:{n:'Carta de bienvenida',txt:'Bienvenido a Cenizas. Este casillero es tuyo: lo que guardes aquí estará en todos los depósitos del reino. — El banquero',i:s('<path d="M5 10h30v21H5z" fill="#d9c8a0"/><path d="M5 10l15 12 15-12" fill="none"/><circle cx="20" cy="24" r="4.500" fill="#a8302a"/>')}
 };
-const LIM={moch:16,cofre:40,alm:40,band:20}, LL='cenizas-deposito-1';
+const LIM={moch:16,cofre:40,alm:40,band:20}, LL='cenizas-deposito-1'+(globalThis.CZ?CZ.suf:'');
 const nuevo=()=>({moch:[['gorro',1],['vida',12],['mana',8],['oro',150],['flecha',60],['calabaza',3]],cofre:[],alm:[],band:[['carta',1]]});
 const valido=d=>d&&Object.keys(LIM).every(k=>Array.isArray(d[k])&&d[k].length<=LIM[k]&&d[k].every(o=>Array.isArray(o)&&Object.hasOwn(OBJ,o[0])&&Number.isInteger(o[1])&&o[1]>0));
 let D; try{D=JSON.parse(localStorage.getItem(LL))}catch(e){} if(!valido(D))D=nuevo();
