@@ -40,6 +40,9 @@ for i,(a,b,q) in enumerate((((.34,.06,.05),(.42,.38,.30),('fruta','verde','pan')
 pz('cerca',cerca_); pz('cercav',cerca_v); pz('barco',lambda:barco_(0)); pz('bote',lambda:barco_(1)); pz('pilote',pilote_); pz('escalera',escal_sube)
 for n,c in MUR.items(): pz(f'mu_{n}',lambda c=c:muro_ew(c)); pz(f'mv_{n}',lambda c=c:muro_ns(c)); pz(f'to_{n}',lambda c=c:torre_(c)); pz(f'pu_{n}',lambda c=c:puerta_(c))
 pz('mu_palo',lambda:empalizada(4)); pz('mv_palo',lambda:empalizada_v(4)); pz('faro',lambda:(torre_((.40,.39,.36),1.5,6.5,(.30,.07,.05)),newgrp(),cyl(0,-.1,6.55,6.9,1.45,1.45,(1,.62,.22),12),LUZ.append((0,-1.6,3,11,(1,.6,.25)))))
+for n_ in 'cama arcon arcong libros frascos mesa banquete silla sillon trono piel candil armero maniqui trofeo reloj globo pecera tonel espejo camag alquimia cartel'.split(): pz('h_'+n_,globals()['h_'+n_])
+for n_,c in(('r',(.27,.045,.04)),('a',(.05,.13,.27)),('v',(.06,.19,.09)),('m',(.19,.06,.25))): pz('h_alf'+n_,lambda c=c:h_alf(c))
+pz('h_hoja',lambda:h_planta('hoja',(.08,.24,.08))); pz('h_cactus',lambda:h_planta('cactus',(.1,.24,.1))); pz('h_flor',lambda:h_planta('flor',(.08,.22,.08),((.60,.10,.14),(.66,.46,.10),(.50,.20,.55))))
 CASAS_={}
 for e in [q for q in EST if q not in('valdob','valdoc','lirienp','edrathp','darzp','salon','valdvado','choza','cascote','darz7')]:
     for n,w,d,r in(('c1',4.6,4.2,'casa'),('c2',6.2,4.6,'casa'),('c3',8.4,5.4,'casa'),('ti',7.0,5.0,'tienda'),('de',11.4,6.4,'depot'),('te',8.2,6.8,'templo')): PZ[f'{e}_{n}']=lambda e=e,w=w,d=d,r=r:edificio(e,w,d,r); CASAS_[f'{e}_{n}']=(w,d,r)
@@ -156,7 +159,7 @@ def pieza(n):
     if casa: B=malla('b',VA,fs[roof],FCa,FIa); obs.append(B)
     ax,ay=(x0+x1)/2,(y0+y1)/2/SE; me=bpy.data.meshes.new('p'); me.from_pydata([(-40,-40,-.002),(40,-40,-.002),(40,40,-.002),(-40,40,-.002)],[],[(0,1,2,3)]); pl=bpy.data.objects.new('p',me); S.collection.objects.link(pl)
     for nm,cc in(('col',(.2,.2,.2,1)),('pid',(1,1,1,1))): a=me.attributes.new(nm,'FLOAT_COLOR','CORNER'); a.data.foreach_set('color',np.tile(cc,4).astype(np.float32))
-    for v,vis in((('',obs),('_i',[A])) if casa else (('',obs),)):
+    for v,vis in(((('_i',[A]),) if 'vacia' in sys.argv else (('',obs),('_i',[A]))) if casa else (('',obs),)):
         if casa: B.hide_render=v=='_i'
         M,C,N,ink,hl,al,dz,ms=capas([*obs,pl],(x0+x1)/2,(y0+y1)/2,W,H,1,MAT); lum=np.clip(M,0,1)**2.2; lum=lum.mean(2); ref=np.percentile(lum[al<.01],92) if (al<.01).sum()>50 else 1; sh=np.clip(lum/ref,0,1); sh=np.where(al<.01,sh,1); 
         for _ in range(2): sh=(sh+np.roll(sh,1,0)+np.roll(sh,-1,0)+np.roll(sh,1,1)+np.roll(sh,-1,1))/5

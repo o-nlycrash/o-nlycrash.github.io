@@ -342,7 +342,11 @@ def techo(st,x0,x1,y0,y1,hw,ri):
                         add([o_-D*h*.3+N*.02,o_+T_*W_2+N*.03,o_+D*h*.9+N*h*.14,o_-T_*W_2+N*.03,o_+N*.09+D*h*.2],[(0,1,4),(1,2,4),(2,3,4),(3,0,4)],cc,p)
                     ph+=.30/r
             if k=='c': newgrp(); cyl(X,Y,zb+r*e,zb+r*e+.45,.06,.02,ORO,7)
-def moble(rol,x0,x1,y0,y1,hw):
+def moble(rol,x0,x1,y0,y1,hw):   # con 'vacia' la casa sale solo con la chimenea: es la que se alquila
+    if rol!='casa' or 'vacia' not in sys.argv: return moble_(rol,x0,x1,y0,y1,hw)
+    G=(Vx,F,FC,FI,FT,WIN,CAJ,CIR,LOCK,LUZ,NIF); n=[len(q) for q in G]; g=grp[0]; pk=dict(P); moble_(rol,x0,x1,y0,y1,hw); e=random.getstate(); [q.__delitem__(slice(k,None)) for q,k in zip(G,n)]; P.clear(); P.update(pk)
+    a,d=x0+.22,y1-.22; hogar(a+.85,d,'h'); fur(a+.05,a+1.7,d-.6,d); LUZ.append((a+.85,d-1.0,.7,4.5,(1,.45,.15))); random.setstate(e)
+def moble_(rol,x0,x1,y0,y1,hw):
     xm=(x0+x1)/2; w=x1-x0; a,b,c,d=x0+.22,x1-.22,y0+.25,y1-.22
     if rol=='casa':
         cama(b-1.0,d,random.choice([(.30,.06,.05),(.07,.14,.26),(.10,.20,.09)])); fur(b-1.05,b,d-1.95,d); hogar(a+.85,d,'h'); fur(a+.05,a+1.7,d-.6,d); LUZ.append((a+.85,d-1.0,.7,4.5,(1,.45,.15)))

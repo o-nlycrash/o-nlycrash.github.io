@@ -10,4 +10,4 @@ o+=src('mundo.py',['col','add','prism','rect','box','beam','cyl','masonry','plan
 o+=src('puerto.py',['seco','casillero','separador','piso','cama','mesa4','silla','hogar','estante','alf','banca','barco'])+'\n'
 o+=src('cripta2.py',['craneo','hueso','pila','columna','rocon','sarco','cristal','estatua','jaula','cadenas'])+'\n'
 o+=src('bosque_deco.py',['tienda_','pen','capullo','mata'])+'\n'+src('puerto_geo.py',['puesto','noray','bote'])+'\n'
-o+=open('nuevo.py').read()+open('render.py').read(); open('todo.py','w').write(o); print(len(o))
+o+=open('nuevo.py').read()+open('muebles.py').read()+open('render.py').read(); open('todo.py','w').write(o); print(len(o))

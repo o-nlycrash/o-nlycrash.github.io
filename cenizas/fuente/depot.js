@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i), T='#0b0d12';
 const s=(b)=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="${T}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${b}</g></svg>`;
 const frasco=(c,l)=>s(`<path d="M16 6h8v8l7 10a7 7 0 0 1-6 11H15a7 7 0 0 1-6-11l7-10z" fill="#8fa3ad"/><path d="M12.5 21h15l2.500 4a5.500 5.500 0 0 1-5 7.500H15A5.500 5.500 0 0 1 10 25z" fill="${c}" stroke="none"/><path d="M14 25q2 5 6 5" fill="none" stroke="${l}" stroke-width="2"/><rect x="15" y="4" width="10" height="5" rx="1" fill="#8a5a2c"/>`);
-import {EQ,FAMI} from './objetos.js'; import {LAM} from './iconos-obj.js'; const VER='?v=60';
+import {EQ,FAMI} from './objetos.js'; import {LAM} from './iconos-obj.js'; const VER='?v=61';
 const espada=(a,b,g,m)=>s(`<path d="M31 4h5v5L18 27l-5-5z" fill="${a}"/><path d="M33 7L16 24" stroke="${b}" stroke-width="1.600"/><path d="M9 19l12 12" stroke-width="7"/><path d="M9 19l12 12" stroke="${g}" stroke-width="3.200"/><path d="M13 27l-7 7" stroke-width="7"/><path d="M13 27l-7 7" stroke="${m}" stroke-width="3"/>`);
 const ballesta=(m,a,g)=>s(`<path d="M6 34L30 10" stroke-width="8"/><path d="M6 34L30 10" stroke="${m}" stroke-width="4.500"/><path d="M14 5c10-1 20 9 21 21" fill="none" stroke-width="7"/><path d="M14 5c10-1 20 9 21 21" fill="none" stroke="${a}" stroke-width="3.600"/><path d="M14 5L35 26" stroke="#d8cba8" stroke-width="1.400"/><path d="M36 4l-3 9-6-6z" fill="${g}"/>`);
 const baston=(m,o,b,x='')=>s(`<path d="M7 35L25 15" stroke-width="7"/><path d="M7 35L25 15" stroke="${m}" stroke-width="3.400"/>${x}<circle cx="28" cy="11" r="7" fill="${o}"/><circle cx="26" cy="9" r="2.400" fill="${b}" stroke="none"/>`);
@@ -79,29 +79,29 @@ for(const f of FAMI){const[a,b,g,m]=f.c,gema=`<circle cx="20" cy="15" r="3.400" 
 /*LAMINA*/ // cada objeto usa su propio dibujo de la lamina obj.webp
 LAM.k.forEach((k,i)=>{if(OBJ[k])OBJ[k].i=`<svg viewBox="${i%LAM.c*LAM.p} ${(i/LAM.c|0)*LAM.p} ${LAM.p} ${LAM.p}" class="ob" aria-hidden="true"><image href="obj.webp${VER}" width="${LAM.c*LAM.p}" height="${LAM.f*LAM.p}"/></svg>`});
 export const corto=n=>n<10000?n:n<1e6?Math.floor(n/1e3)+'k':(Math.floor(n/1e5)/10+'M').replace('.',',');
-const LIM={moch:16,cofre:40,alm:40,band:20}, LL='cenizas-deposito-1'+(globalThis.CZ?CZ.suf:'');
-const nuevo=()=>({moch:[['gorro',1],['vida',12],['mana',8],['oro',150],['flecha',60],['calabaza',3]],cofre:[],alm:[],band:[['carta',1]]});
+const LIM={moch:16,cofre:40,alm:40,band:20,arc:120}, LL='cenizas-deposito-1'+(globalThis.CZ?CZ.suf:'');
+const nuevo=()=>({moch:[['gorro',1],['vida',12],['mana',8],['oro',150],['flecha',60],['calabaza',3]],cofre:[],alm:[],band:[['carta',1]],arc:[]});
 const valido=d=>d&&Object.keys(LIM).every(k=>Array.isArray(d[k])&&d[k].length<=LIM[k]&&d[k].every(o=>Array.isArray(o)&&Object.hasOwn(OBJ,o[0])&&Number.isInteger(o[1])&&o[1]>0));
-let D; try{D=JSON.parse(localStorage.getItem(LL))}catch(e){} if(!valido(D))D=nuevo();
+let D; try{D=JSON.parse(localStorage.getItem(LL))}catch(e){} if(D&&!Array.isArray(D.arc))D.arc=[]; if(!valido(D))D=nuevo();
 if(!(Number.isFinite(D.banco)&&D.banco>=0))D.banco=0; D.banco=Math.floor(D.banco);
-const guarda=()=>{try{localStorage.setItem(LL,JSON.stringify(D))}catch(e){}};
-const TAB={cofre:['Cofre','Guarda de todo'],alm:['Almacén','Solo lo que se apila'],band:['Bandeja','Cartas, paquetes y compras'],merc:['Mercado','Comprar y vender']};
+export const guardaD=()=>guarda(); const guarda=()=>{try{localStorage.setItem(LL,JSON.stringify(D))}catch(e){}};
+const TAB={cofre:['Cofre','Guarda de todo'],alm:['Almacén','Solo lo que se apila'],band:['Bandeja','Cartas, paquetes y compras'],merc:['Mercado','Comprar y vender'],arc:['De tu casa','Lo que tenías en los arcones']}; let capA=0; const lim=k=>k==='arc'?capA:LIM[k];
 let tab='cofre',abierta=false;
 const di=t=>{$('dmsg').textContent=t};
 export function mueve(de,a,ix){
   const o=D[de]&&D[de][ix]; if(!o)return false; const O=OBJ[o[0]];
   if(a==='alm'&&!O.m){di(O.n+' no se apila: va en el Cofre.');return false}
   if(a==='band'||a==='merc'){di(a==='band'?'En la Bandeja solo recibes. Guarda en Cofre o Almacén.':'El mercado abre con el modo online.');return false}
-  const ya=O.m&&D[a].find(q=>q[0]===o[0]); if(!ya&&D[a].length>=LIM[a]){di(a==='moch'?'Tu mochila está llena.':'No queda espacio.');return false}
+  const ya=O.m&&D[a].find(q=>q[0]===o[0]); if(a==='arc'&&!capA){di('Aquí solo puedes sacar lo de tu casa anterior.');return false} if(!ya&&D[a].length>=lim(a)){di(a==='moch'?'Tu mochila está llena.':a==='arc'?'Tus arcones están llenos. Compra otro para tu casa.':'No queda espacio.');return false}
   D[de].splice(ix,1); if(ya)ya[1]+=o[1];else D[a].push(o); guarda(); di(O.txt&&a==='moch'?O.txt:(a==='moch'?'Sacaste: ':'Guardaste: ')+O.n+(o[1]>1?' ×'+o[1]:'')); return true;
 }
 function rejilla(el,k,n){ el.textContent=''; for(let i=0;i<n;i++){const o=D[k][i],b=document.createElement(o?'button':'div');b.className='hu';if(o){b.innerHTML=OBJ[o[0]].i+(o[1]>1?`<b>${corto(o[1])}</b>`:o[2]?`<b>+${o[2]}</b>`:'');b.title=OBJ[o[0]].n;b.setAttribute('aria-label',(k==='moch'?'Guardar ':'Sacar ')+OBJ[o[0]].n+(o[1]>1?', '+o[1]:''));b.onclick=()=>{mueve(k,k==='moch'?tab:'moch',i);dibuja()}}el.append(b)} }
 function dibuja(){
-  document.querySelectorAll('#dtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab)); $('dsub').textContent=TAB[tab][1]+(tab==='merc'?'':` · ${D[tab].length}/${LIM[tab]}`);
-  const m=tab==='merc'; $('dg').hidden=m;$('dmer').hidden=!m; if(!m)rejilla($('dg'),tab,Math.max(D[tab].length,LIM[tab])); $('dmo').textContent=`Mochila · ${D.moch.length}/${LIM.moch}`; rejilla($('dm'),'moch',LIM.moch);
+  document.querySelectorAll('#dtabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.t===tab);b.hidden=capA?1:b.dataset.t==='arc'&&(D.casa||!D.arc.length)}); $('dsub').textContent=capA?`Guardado en tu casa · ${D.arc.length}/${capA}`:TAB[tab][1]+(tab==='merc'||tab==='arc'?'':` · ${D[tab].length}/${LIM[tab]}`);
+  const m=tab==='merc'; $('dg').hidden=m;$('dmer').hidden=!m; if(!m)rejilla($('dg'),tab,Math.max(D[tab].length,lim(tab))); $('dmo').textContent=`Mochila · ${D.moch.length}/${LIM.moch}`; rejilla($('dm'),'moch',LIM.moch);
 }
 for(const k in TAB){const b=document.createElement('button');b.textContent=TAB[k][0];b.dataset.t=k;b.setAttribute('role','tab');b.onclick=()=>{tab=k;di('');dibuja()};$('dtabs').append(b)}
-export const ventana={get abierta(){return abierta},abre(n){abierta=true;tab='cofre';$('dtit').textContent='Casillero '+n;di('Toca un objeto para guardarlo o sacarlo.');dibuja();$('dep').hidden=false;$('dv').focus({preventScroll:true})},cierra(){if(!abierta)return;abierta=false;$('dep').hidden=true},datos:()=>D,reinicia(){D=nuevo();guarda()}};
+export const ventana={get abierta(){return abierta},abre(n,cap=0){abierta=true;capA=cap;tab=cap?'arc':'cofre';$('dtabs').hidden=!!cap;$('dtit').textContent=cap?n:'Casillero '+n;di('Toca un objeto para guardarlo o sacarlo.');dibuja();$('dep').hidden=false;$('dv').focus({preventScroll:true})},cierra(){if(!abierta)return;abierta=false;$('dep').hidden=true},datos:()=>D,reinicia(){D=nuevo();guarda()}};
 $('dx').onclick=()=>ventana.cierra(); addEventListener('keydown',e=>{if(e.key==='Escape')ventana.cierra()});
 
 // lo que lleva encima
