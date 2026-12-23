@@ -4,8 +4,9 @@
 set -e
 P=ciudad-onlycrash
 gcloud config set project $P >/dev/null
-rm -rf ~/oc && git clone -q --depth 1 https://github.com/o-nlycrash/o-nlycrash.github.io ~/oc
-cd ~/oc
+# Solo baja el archivo de reglas (el repositorio completo pesa mucho)
+mkdir -p ~/reglas && cd ~/reglas
+curl -sfL "https://raw.githubusercontent.com/o-nlycrash/o-nlycrash.github.io/main/firestore.rules?t=$(date +%s)" -o firestore.rules
 echo "Publicando las reglas de la base de datos..."
 TOK=$(gcloud auth print-access-token)
 # Antes de publicar: Google revisa el archivo y corre unas pruebas. Si algo falla, no se publica nada.
