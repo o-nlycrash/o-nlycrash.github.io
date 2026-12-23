@@ -1,6 +1,6 @@
 // Combate: objetivo, ataques, hechizos, enemigos, caidas e interfaz.
 import * as T from 'three';
-import {VOC,HECH,RUNAS,HUECOS,PAG,heroes,vmax,mmax,expDe,pide,gana,nuevos,practica,golpe,hechizo,recibe,cae,guarda,deBarra,pon as ponEnBarra} from './reglas.js';
+import {RITMO,VOC,HECH,RUNAS,HUECOS,PAG,heroes,vmax,mmax,expDe,pide,gana,nuevos,practica,golpe,hechizo,recibe,cae,guarda,deBarra,pon as ponEnBarra} from './reglas.js';
 import {poderes,aura} from './poderes.js';
 import {ICONOS} from './iconos.js';
 import {F,malla,pon,ya,estalla,avanza} from './fx.js';
@@ -127,7 +127,7 @@ const SACOS=[]; function suelta_(e){ const L=[]; for(const[k,p,a,b]of e.D.botin|
 function recoge(dt){ const p=X.yo; for(const q of SACOS){ if(!q.L){q.m.visible=false;continue} q.t+=dt; if(q.t<0)continue; q.m.visible=hip(q.x-p.x,q.y-p.y)<14; const u=Math.min(1,q.t/.35); q.m.position.set(q.x,q.y,.05+Math.sin(u*Math.PI)*.5);q.m.scale.setScalar(.5+.75*u); if(q.t>.3&&Math.floor(q.t*1.4)!==Math.floor((q.t-dt)*1.4))pon({tipo:F.DESTELLO,c:ORO,x:q.x+(Math.random()-.5)*.3,y:q.y,z:.35+Math.random()*.2,w:.12,w1:.34,d:.35});
     if(q.t>.45&&!muerto&&hip(q.x-p.x,q.y-p.y)<1.15){ const R=[],N=[]; for(const it of q.L)(suma(it[0],it[1])?R:N).push(it); if(R.length){aviso('Recogiste: '+R.map(([k,n])=>k==='oro'?n+' de oro':(n>1?n+'× ':'')+COSAS[k].n).join(', '),2.8);estalla(q.x,q.y,.4,8,F.DESTELLO,ORO,{v:1,w:.2,vz:2.2,g:3,d:.6})} else if(!(q.no>performance.now())){q.no=performance.now()+4000;aviso('Tu mochila está llena.')} q.L=N.length?N:null; } if(q.t>120)q.L=null; } }
 function acaba(e){ e.dot=null;e.st=e.ra=0; e.vivo=false;e.ti=0;e.v=0; const i=X.yo.i; if(obj===e)obj=null; suelta_(e);e.an=null; if(e.D.jefe){sac=.35;aviso(e.D.gana,5);if(e.D.llave)abreLlave(e.D.llave);for(let k=0;k<3;k++)pon({tipo:F.ANILLO,c:e.D.col,x:e.x,y:e.y,z:.1,w:.6,h:.45,w1:7,h1:5.2,d:1,e:k*.2})} estalla(e.x,e.y,1,20,F.CHISPA,RESTO[e.k]||PAJA,{v:3,w:.13,vz:3.2,d:.8}); for(let k=0;k<7;k++)pon({tipo:F.HUMO,c:[.36,.28,.40],x:e.x+(Math.random()-.5)*.6,y:e.y+(Math.random()-.5)*.4,z:.3+Math.random()*.9,vx:0,vy:0,vz:.7,w:.4,w1:.95,d:.7+Math.random()*.4,e:.25});
-  const h=heroes[i],su=gana(i,e.D.exp); numero(X.yo.x,X.yo.y,2.3,'+'+e.D.exp+' exp','#ffffff'); if(su)sube(h); guarda(); pintaHud(); mato(e.k,e.D.jefe); }
+  const h=heroes[i],ex=e.D.exp*RITMO,su=gana(i,ex); numero(X.yo.x,X.yo.y,2.3,'+'+ex+' exp','#ffffff'); if(su)sube(h); guarda(); pintaHud(); mato(e.k,e.D.jefe); }
 export function premia(n){ const i=X.yo.i,h=heroes[i],su=gana(i,n); numero(X.yo.x,X.yo.y,2.3,'+'+n+' exp','#ffe08a',1); estalla(X.yo.x,X.yo.y,1.2,16,F.DESTELLO,ORO,{v:1.6,w:.24,vz:2.6,g:3,d:.8}); pon({tipo:F.ANILLO,c:ORO,sigue:X.yo,x:X.yo.x,y:X.yo.y,z:.1,w:.5,h:.38,w1:3.4,h1:2.6,d:.8}); if(su)sube(h); guarda(); pintaHud(); }
 function sube(h){ aviso('¡Subiste a nivel '+h.n+'!'+(nuevos.length?' Aprendiste: '+nuevos.map(H=>H.n).join(', ')+'.':''),nuevos.length?5:3.2);boton(); const p=X.yo; pon({tipo:F.COLUMNA,c:ORO,sigue:p,x:p.x,y:p.y,z:3.1,w:1.5,h:4.2,d:1.5}); for(let i=0;i<2;i++)pon({tipo:F.ANILLO,c:ORO,sigue:p,x:p.x,y:p.y,z:.1,w:.5,h:.38,w1:3.6,h1:2.7,d:.8,e:i*.22}); estalla(p.x,p.y,.6,16,F.DESTELLO,ORO,{v:1.6,w:.30,vz:2.6,g:2,d:1}); }
 const sabe=(k,c)=>{const i=X.yo.i,u=practica(i,k,c);if(u){const h=heroes[i];aviso((k==='magia'?'Nivel de magia':k==='escudo'?'Escudo':VOC[i].arma)+': subiste a '+h[k][0],2.6)}};

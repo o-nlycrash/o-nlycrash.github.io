@@ -39,6 +39,8 @@ export const RUNAS=[{id:'r_dardo',n:'Runa de dardo',niv:4,ml:0,cd:2,alc:6,t:'uno
  {id:'r_hielo',n:'Runa de avalancha',niv:12,ml:3,cd:3,alc:6,rad:2.3,t:'zona',f:run(1.4,20,2.5,38),frena:3,por:[3],gm:180,gn:3},{id:'r_muro',n:'Runa de muro',niv:14,ml:3,cd:2,t:'muro',s:12,x:'levanta un muro de cristal frente a ti que nadie cruza',por:[2],gm:200,gn:2},
  {id:'r_fin',n:'Runa del último aliento',niv:16,ml:4,cd:3,alc:6,t:'uno',f:run(4.6,62,7.6,108),por:[2],gm:260,gn:2}].map(q=>({...q,runa:1,mana:0}));
 export const HUECOS=14, PAG=7;
+// ritmo del juego: 1 = lento clasico, 2 = el doble de experiencia y de practica
+export const RITMO=2;
 export const expDe=n=>Math.round((((n-6)*n+17)*n-12)/6*100);
 const CADA={arma:50,escudo:100}; export const pide=(k,niv,V)=>k==='magia'?400*Math.pow(V.b.magia,niv):(V.dist&&k==='arma'?30:CADA[k])*Math.pow(V.b[k],niv-10);
 const LL='cenizas-heroes-1', nuevo=i=>({exp:0,n:1,v:VOC[i].vida,m:VOC[i].mana,arma:[10,0],escudo:[10,0],magia:[0,0]});
@@ -57,7 +59,7 @@ const EST=[];export const est=i=>EST[i]||(EST[i]=(()=>{const V=Object.create(VOC
 export const pone=(i,s,x)=>{D[i].eq[s]=x;EST[i]=null;guarda()};
 export const heroes=D; export const guarda=()=>{try{localStorage.setItem(LL,JSON.stringify(D))}catch(e){}}; 
 export const nuevos=[]; export function gana(i,e){ const h=D[i],a=h.n; h.exp+=e; nivel(h); if(h.n>a){h.v=vmax(h,i);h.m=mmax(h,i)} nuevos.length=0;for(const H of HECH[i])if(H.niv>a&&H.niv<=h.n){nuevos.push(H);const k=h.barra.indexOf(null);if(k>=0&&!h.barra.includes(H.id))h.barra[k]=H.id} return h.n-a; }
-export function practica(i,k,c=1){ const h=D[i],s=h[k]; s[1]+=c; let u=0; while(s[1]>=pide(k,s[0],VOC[i])){s[1]-=pide(k,s[0],VOC[i]);s[0]++;u++} return u; }
+export function practica(i,k,c=1){ const h=D[i],s=h[k]; s[1]+=c*RITMO; let u=0; while(s[1]>=pide(k,s[0],VOC[i])){s[1]-=pide(k,s[0],VOC[i]);s[0]++;u++} return u; }
 // golpe normal: null = fallo
 export function golpe(i){ const h=D[i],V=est(i); if(V.vara)return ent(...V.vara)+Math.round(L5(h)); if(V.dist&&Math.random()<.10)return null; const mx=(V.dist?.09:.085)*V.atk*h.arma[0]+L5(h); return Math.round(rnd(L5(h),mx)); }
 export function hechizo(i,H,k=1){ if(H.runa)k=1; const [a,b]=H.f(D[i],est(i)); return Math.round(rnd(a,b)*k); }
