@@ -8,9 +8,9 @@ class Falla extends Error { constructor(codigo, texto) { super(texto); this.codi
 
 module.exports = ({ db, FieldValue, stripe, ahora = Date.now }) => {
   const dueno = (uid) => db.doc("cenizasCompras/" + uid);
-  const tiene = async (uid) => { if (uid === CREADOR) return Object.values(TRAJES).map((q) => q[0]); const q = await dueno(uid).get(); return q.exists ? q.data().t || [] : []; };
+  const tiene = async (uid, jefe) => { if (jefe || uid === CREADOR) return Object.values(TRAJES).map((q) => q[0]); const q = await dueno(uid).get(); return q.exists ? q.data().t || [] : []; };
   // pregunta a Stripe por los pagos abiertos y entrega los que ya se cobraron (una sola vez cada uno)
-  async function revisar(uid) {
+  async function revisar(uid, jefe) {
     const abiertos = await db.collection("cenizasPagos").where("uid", "==", uid).where("estado", "==", "abierto").limit(10).get();
     let nuevos = [];
     for (const d of abiertos.docs) {
@@ -26,13 +26,13 @@ module.exports = ({ db, FieldValue, stripe, ahora = Date.now }) => {
         nuevos = nuevos.concat(dados);
       } else if (s.status === "expired") await d.ref.update({ estado: "vencido" });
     }
-    return { tiene: await tiene(uid), nuevos };
+    return { tiene: await tiene(uid, jefe), nuevos };
   }
-  async function pagar(uid, que, nick) {
+  async function pagar(uid, que, nick, jefe) {
     const combo = que === "combo";
     if (!combo && !Object.hasOwn(TRAJES, que)) throw new Falla("invalid-argument", "Ese traje no existe.");
     const t = combo ? Object.values(TRAJES).map((q) => q[0]) : [TRAJES[que][0]];
-    const ya = (await revisar(uid)).tiene; // por si acaba de pagar y vuelve a tocar
+    const ya = (await revisar(uid, jefe)).tiene; // por si acaba de pagar y vuelve a tocar
     if (combo ? ya.length : ya.includes(t[0])) throw new Falla("already-exists", combo ? "Ya tienes un traje legendario: compra los que te faltan por separado." : "Ese traje ya es tuyo.");
     // las paginas de pago que quedaron abiertas se cierran para que nadie pague dos veces lo mismo
     const abiertos = await db.collection("cenizasPagos").where("uid", "==", uid).where("estado", "==", "abierto").limit(10).get();

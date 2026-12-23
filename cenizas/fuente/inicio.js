@@ -1,6 +1,6 @@
 // Pantalla de inicio: cuentas, creacion del personaje y guardado en la nube. El juego (juego.js) se carga al entrar.
 import {SKINS,COLORES,limpio,cual,zonasDe} from './traje-datos.js';
-const V='?v=36', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
+const V='?v=37', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
 const VOC=[['Caballero','Espada y escudo. Aguanta más que nadie.'],['Paladín','Ballesta. Pega fuerte desde lejos.'],['Mago','Fuego y rayo. Mucho daño, poca vida.'],['Druida','Hielo y tierra. El mejor curando.']];
 const CL=['heroes','deposito','misiones','mapa','traje'].map(k=>`cenizas-${k}-1`);
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, pon=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true}catch(e){return false}}, borra=k=>{try{localStorage.removeItem(k)}catch(e){}}, crudo=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -19,8 +19,10 @@ const listo=(async()=>{ const [{firebaseConfig},A,U,S,Q]=await Promise.all([impo
   const ap=A.initializeApp(firebaseConfig,'cenizas'); au=U.getAuth(ap); au.languageCode='es'; db=S.getFirestore(ap); F={...U,...S}; if(Q){const fn=Q.getFunctions(ap,'us-central1');llama=(n,d)=>Q.httpsCallable(fn,n)(d||{}).then(r=>r.data)} // sesion propia: salir de aqui no toca la del otro juego
   await new Promise(ok=>{const q=U.onAuthStateChanged(au,u=>{yo=u;q();ok()})}); })();
 // ---------- trajes de paga: lo comprado lo guarda el servidor; aqui solo una copia para entrar sin esperar
+let jefe='';
+const huella=async()=>{jefe='';try{if(yo.email&&yo.emailVerified){const u=yo.uid,h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(yo.email.trim().toLowerCase())))].map(b=>b.toString(16).padStart(2,'0')).join('');if(h===HUELLA)jefe=u}}catch(e){}}; // la cuenta del creador, sin escribir su correo
 let llama=()=>Promise.reject({code:'sin'}),mios=new Set(),abierta=null,rev=null,alSaber=()=>{},PAGO=new URLSearchParams(location.search).get('pago'); if(PAGO)history.replaceState(null,'',location.pathname);
-const LG={4:'dragon',5:'escarcha',6:'segador',7:'fenix'}, JEFE='BqVlkuZvBNOIuGkfzPxVlv9NnN03',soyJefe=()=>!!yo&&yo.uid===JEFE,tengo=(s,t)=>!SKINS[t].p||s!=='inv'&&!!yo&&(soyJefe()||mios.has(t)), CC=()=>'cenizas-compras'+suf(yo.uid);
+const LG={4:'dragon',5:'escarcha',6:'segador',7:'fenix'}, JEFE='BqVlkuZvBNOIuGkfzPxVlv9NnN03',HUELLA='8769fd3c19beabe4b64b0c28a8916e64ee535ee50321532fa656b5154c0f9478',soyJefe=()=>!!yo&&(yo.uid===JEFE||yo.uid===jefe),tengo=(s,t)=>!SKINS[t].p||s!=='inv'&&!!yo&&(soyJefe()||mios.has(t)), CC=()=>'cenizas-compras'+suf(yo.uid);
 const recuerda=()=>{const a=lee(CC());mios=new Set(Array.isArray(a)?a:[])};
 const revisa=()=>rev||(rev=(async()=>{const u=yo.uid;try{const r=await plazo(llama('cenizasRevisar'),15000);if(!yo||yo.uid!==u)return;abierta=true;mios=new Set(r.tiene);pon(CC(),r.tiene)}catch(e){if(abierta===null)abierta=false}finally{rev=null;alSaber()}})());
 async function compra(s,que,E,n){ di('Abriendo el pago…'); pon('cenizas-pend',{u:yo.uid,que,L:E.L,voc:E.voc,n});
@@ -81,7 +83,7 @@ function confirma(){ const mira=async()=>{try{await yo.reload();yo=au.currentUse
 function portada(){ const g=ficha('inv'); if(g){ pinta(tarjeta('inv',g),bt('Jugar',()=>juega('inv')),...accesos('Guardar',1),el('p','nota','Estás como invitado: este personaje solo vive en este dispositivo.'),pie('inv')) }
   else pinta(...accesos('Entrar'),bt('Jugar como invitado',()=>crea('inv'),'tres'),el('p','nota','Con una cuenta, tu personaje se guarda y lo sigues en cualquier dispositivo.')); }
 function pie(s){ const d=el('div','pie'); if(s!=='inv')d.append(bt('Cambiar de cuenta',async()=>{await F.signOut(au);yo=null;borra('cenizas-ultima');portada()},'tres')); d.append(bt('Apariencia',()=>aspecto(s),'tres')); if(!(s!=='inv'&&sinNube))d.append(bt('Borrar personaje',()=>borrar(s),'tres')); return d; }
-async function cuenta(){ if(falta())return confirma(); pinta(el('p','nota','Buscando tu personaje…')); recuerda(); if(!PAGO)revisa(); const f=await trae(),g=ficha('inv'); if(PAGO&&!sinNube){const p=PAGO;PAGO=null;return regreso(p,f)} if(PAGO)revisa(); if(f)return entrada(f);
+async function cuenta(){ if(falta())return confirma(); pinta(el('p','nota','Buscando tu personaje…')); recuerda(); await huella(); if(!PAGO)revisa(); const f=await trae(),g=ficha('inv'); if(PAGO&&!sinNube){const p=PAGO;PAGO=null;return regreso(p,f)} if(PAGO)revisa(); if(f)return entrada(f);
   if(sinNube){pinta(el('p','nota','No pudimos abrir tu cuenta en este momento.'),bt('Reintentar',cuenta),bt('Jugar como invitado',()=>{yo=null;ficha('inv')?portada():crea('inv')},'dos'),pie('nube'));return}
   if(g)return pinta(tarjeta('inv',g),el('p','nota',`Tu cuenta aún no tiene personaje. ¿Llevamos a ${g.n} contigo?`),bt(`Sí, llevar a ${g.n}`,()=>lleva(g.n)),bt('Crear uno nuevo',()=>crea(yo.uid),'dos'));
   crea(yo.uid); }
