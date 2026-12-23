@@ -1,6 +1,6 @@
 // Reglas del combate, sin graficos: vocaciones, experiencia, habilidades, formulas y guardado.
 const rnd=(a,b)=>a+Math.random()*(b-a), ent=(a,b)=>Math.floor(rnd(a,b+1));
-import {EQ,INICIO,suma as datos} from './objetos.js';
+import {EQ,INICIO,suma as datos} from './objetos.js'; import {TOMO3} from './tomo3.js';
 export const VOC=[
  {n:'Caballero',arma:'Espada',vida:170,vn:15,mana:55,mn:5,rv:1.2,rm:1,atk:10,arm:7,esc:1,alc:1.35,b:{arma:1.1,escudo:1.1,magia:3}},
  {n:'Paladín',arma:'Ballesta',vida:150,vn:10,mana:60,mn:15,rv:1,rm:1.4,atk:10,arm:6,esc:0,alc:5.6,dist:1,b:{arma:1.1,escudo:1.1,magia:1.4}},
@@ -31,6 +31,7 @@ export const HECH=[
   {id:'tormenta',n:'Tormenta eléctrica',mana:125,niv:24,cd:8,alc:5.6,rad:3,t:'zona',f:mag(4.2,42,6.6,74),aturde:.8},{id:'flujo',n:'Flujo arcano',mana:15,niv:28,cd:50,t:'bufo',b:'flujo',s:12,x:'recuperas maná diez veces más rápido'},{id:'solneg',n:'Sol negro',mana:270,niv:32,cd:40,g:4,alc:5.6,rad:4.4,t:'zona',f:mag(8.4,95,12.6,158)}],
  [{id:'roca',n:'Puño de tierra',mana:28,niv:5,cd:4,alc:5.4,t:'uno',f:mag(1.9,14,2.9,26),aturde:.7},{id:'corteza',n:'Corteza viva',mana:60,niv:12,cd:32,t:'bufo',b:'piedra',s:8,x:'recibes 60 % menos daño'},{id:'espinas',n:'Ola de espinas',mana:80,niv:18,cd:4,alc:4.8,ang:.62,t:'cono',f:mag(3,26,4.7,46),dot:[6,.13,'envenena']},
   {id:'granizo',n:'Granizo',mana:115,niv:24,cd:8,alc:5.6,rad:3,t:'zona',f:mag(4,38,6.2,68),frena:3},{id:'renacer',n:'Gran renacer',mana:170,niv:28,cd:2,t:'cura',rad:5,f:mag(11,130,18,215)},{id:'ira',n:'Ira de la naturaleza',mana:260,niv:32,cd:40,g:4,rad:4.6,t:'yo',f:mag(7.8,86,11.8,145),raiz:2}]].forEach((L,i)=>{HECH[i].push(...L);HECH[i].sort((a,b)=>a.niv-b.niv)});
+TOMO3(fis,mag).forEach((L,i)=>{HECH[i].push(...L);HECH[i].sort((a,b)=>a.niv-b.niv)});
 // runas: las usa cualquiera con el nivel y la magia que piden; gastan la piedra, no el mana. por: quien sabe grabarlas, gm: mana al grabar, gn: cuantas salen
 const run=(x,y,z,w)=>h=>[L5(h)+h.magia[0]*x+y,L5(h)+h.magia[0]*z+w];
 // como ahora hay 2 s entre ataques, cada poder de ataque pega un 15 % mas
@@ -39,7 +40,10 @@ export const RUNAS=[{id:'r_dardo',n:'Runa de dardo',niv:4,ml:0,cd:2,alc:6,t:'uno
  {id:'r_campo',n:'Runa de campo ígneo',niv:8,ml:1,cd:2,alc:6,rad:1.35,t:'zona',f:run(.7,8,1.2,15),campo:10,por:[2],gm:90,gn:3},{id:'r_rayo',n:'Runa de rayo',niv:10,ml:2,cd:2,alc:6,t:'cadena',k:3,f:run(1.2,14,2.2,28),por:[2],gm:120,gn:4},
  {id:'r_para',n:'Runa de parálisis',niv:12,ml:2,cd:6,alc:6,t:'uno',f:run(.2,1,.3,3),raiz:5,frena:9,por:[3],gm:150,gn:2},{id:'r_fuego',n:'Runa de gran fuego',niv:12,ml:3,cd:2,alc:6,rad:2.3,t:'zona',f:run(1.5,23,2.7,43),por:[2],gm:180,gn:3},
  {id:'r_hielo',n:'Runa de avalancha',niv:12,ml:3,cd:2,alc:6,rad:2.3,t:'zona',f:run(1.4,20,2.5,38),frena:3,por:[3],gm:180,gn:3},{id:'r_muro',n:'Runa de muro',niv:14,ml:3,cd:2,t:'muro',s:12,x:'levanta un muro de cristal frente a ti que nadie cruza',por:[2],gm:200,gn:2},
- {id:'r_fin',n:'Runa del último aliento',niv:16,ml:4,cd:2,alc:6,t:'uno',f:run(4.6,62,7.6,108),por:[2],gm:260,gn:2}].map(q=>({...q,runa:1,mana:0}));
+ {id:'r_fin',n:'Runa del último aliento',niv:16,ml:4,cd:2,alc:6,t:'uno',f:run(4.6,62,7.6,108),por:[2],gm:260,gn:2},
+ {id:'r_espina',n:'Runa de espinas',niv:15,ml:3,cd:2,alc:6,t:'uno',f:run(1.1,14,2,27),dot:[6,.2,'envenena'],por:[3],gm:130,gn:5,fx:'r_dardo',ti:[.45,1,.35]},{id:'r_piedra',n:'Runa de lluvia de piedras',niv:18,ml:4,cd:2,alc:6,rad:2.3,t:'zona',f:run(1.5,23,2.7,43),por:[3],gm:180,gn:3,fx:'r_fuego',ti:[.72,.55,.25]},
+ {id:'r_trueno',n:'Runa de tormenta',niv:18,ml:4,cd:2,alc:6,rad:2.3,t:'zona',f:run(1.5,23,2.7,43),por:[2],gm:180,gn:3,fx:'r_hielo',ti:[.72,.45,1]},{id:'r_santa',n:'Runa sagrada',niv:20,ml:3,cd:2,alc:6,t:'uno',f:run(2.6,30,4.4,56),por:[1],gm:200,gn:4,fx:'r_dardo',ti:[1,.84,.4]},
+ {id:'r_explo',n:'Runa de explosión',niv:24,ml:6,cd:2,alc:6,rad:1.5,t:'zona',f:run(2.6,36,4.4,66),por:[2,3],gm:290,gn:3,fx:'r_fuego',ti:[1,.75,.3]},{id:'r_vidas',n:'Runa de sanación suprema',niv:24,ml:4,cd:1,t:'cura',f:run(14,170,22,290),por:[3],gm:400,gn:1,fx:'r_vida',ti:[.5,.85,1]}].map(q=>({...q,runa:1,mana:0}));
 export const HUECOS=14, PAG=7;
 // ritmo del juego: 1 = lento clasico, 2 = el doble de experiencia y de practica
 export const RITMO=2;
