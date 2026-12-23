@@ -1,0 +1,4 @@
+// Donde empieza y cuanto dura cada efecto en son_fx.mp3 (segundos), y el largo exacto de cada vuelta de musica y ambiente. Lo escribe arma.py
+export const TIRA={"espada": [0.4, 0.457], "tiro": [0.917, 0.18], "vara": [1.157, 0.79], "pega": [2.007, 0.416], "dano": [2.483, 0.151], "bloqueo": [2.694, 0.242], "fuego": [2.996, 1.041], "hielo": [4.096, 0.956], "sagrado": [5.112, 1.141], "giro": [6.313, 0.467], "tierra": [6.84, 1.127], "rayo": [8.027, 0.978], "mejora": [9.066, 0.745], "cura": [9.87, 1.064], "pocion": [10.995, 0.259], "loot": [11.314, 0.264], "raro": [11.638, 1.548], "nivel": [13.245, 1.753], "mision": [15.059, 1.237], "muere": [16.355, 0.315], "jefe": [16.73, 1.533], "caer": [18.323, 2.288], "clic": [20.671, 0.392], "paso": [21.123, 0.193]},
+ VUELTA={"pueblo": 79.995556, "puerto": 103.513923, "bosque": 91.844354, "cripta": 101.194376, "jefe": 104.001451},
+ VUELTAA={"pueblo": 19.3, "bosque": 19.3, "puerto": 19.3, "cripta": 19.3};

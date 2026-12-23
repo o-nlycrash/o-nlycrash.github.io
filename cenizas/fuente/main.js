@@ -4,7 +4,7 @@ import {arrancaMapa,mapaPaso,mapa,ajustaMini} from './mapa.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {ventana,mueve,OBJ,llave} from './depot.js';
-import * as CO from './combate.js'; import {PC as esPc,ancho,acomoda,tactil} from './pc.js'; import {suena,vol,arrancaSon,pasoSon} from './son.js'; import {A as AJ,ajustes,arrancaAjustes} from './ajustes.js'; import {arrancaTeclas,teclas} from './teclas.js';
+import * as CO from './combate.js'; import {PC as esPc,ancho,acomoda,tactil} from './pc.js'; import {suena,vol,arrancaSon,pasoSon} from './son.js'; import * as SO from './son.js'; import {A as AJ,ajustes,arrancaAjustes} from './ajustes.js'; import {arrancaTeclas,teclas} from './teclas.js';
 import {tienda} from './tienda.js';
 import {NPCS} from './npc.js';
 NPCS.forEach(p=>{p.gs=p.g;delete p.g});
@@ -12,7 +12,7 @@ import {TONO,creaMat} from './mat.js';
 import {SKINS,tinte,limpio,cual,brillo} from './traje.js';
 import {PISO,emite} from './aura.js';
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=41', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=42', Q=new URLSearchParams(location.search);
 const NE=1;
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
@@ -296,7 +296,7 @@ carga().then(async()=>{ chS.add(chis);chS.add(luci); CO.arranca({pincel,NE,PJ,NP
   traeVecinos().then(()=>CO.traeMonstruos()).then(()=>{const z=zonaDe(yo.x);if(z===2||z===3||z===5)CO.traeMonstruos(z===5?4:z)});
   setTimeout(async()=>{for(const m of [...FS.children].sort((a,b)=>lejos(a)-lejos(b)))await baja(m.f).catch(()=>0)},1500);
   $('carga').classList.add('ya');setTimeout(()=>$('carga').remove(),500);
-  if(__PRUEBA__&&Q.has('dbg'))window.G={ponVista,ancho,clic,abre,MI,mapa,mapaPaso,PASOS,zonaDe,get VEC(){return VEC},cruza,muros,pant,ASIENTOS,COFRES,tienda,CO,viaja,pared,META,vista:()=>{const c=P.uniforms.cc.value;return[c.x-cam.right,c.y-cam.top,c.x+cam.right,c.y+cam.top]},NPCS,habla,calla,sigue,letreros,traeVecinos,ventana,mueve,lugares,zonas,FS,ya:async()=>{G.esp();const z=zonas(true),t=setInterval(()=>{while(COLA.length)COLA.shift()()},10);await Promise.all(z);while(FS.children.some(m=>m.est===1))await new Promise(r=>setTimeout(r,50));clearInterval(t)},PJ,elige,paso,camara,pinta,choca,U,R,tec,get yo(){return yo},set dpr(v){dpr=v;talla()},esp:()=>{for(let i=0;i<90;i++){camara(.1)}}};else requestAnimationFrame(m=>{ant=m;bucle(m)});
+  if(__PRUEBA__&&Q.has('dbg'))window.G={SO,pasoSon,ponVista,ancho,clic,abre,MI,mapa,mapaPaso,PASOS,zonaDe,get VEC(){return VEC},cruza,muros,pant,ASIENTOS,COFRES,tienda,CO,viaja,pared,META,vista:()=>{const c=P.uniforms.cc.value;return[c.x-cam.right,c.y-cam.top,c.x+cam.right,c.y+cam.top]},NPCS,habla,calla,sigue,letreros,traeVecinos,ventana,mueve,lugares,zonas,FS,ya:async()=>{G.esp();const z=zonas(true),t=setInterval(()=>{while(COLA.length)COLA.shift()()},10);await Promise.all(z);while(FS.children.some(m=>m.est===1))await new Promise(r=>setTimeout(r,50));clearInterval(t)},PJ,elige,paso,camara,pinta,choca,U,R,tec,get yo(){return yo},set dpr(v){dpr=v;talla()},esp:()=>{for(let i=0;i<90;i++){camara(.1)}}};else requestAnimationFrame(m=>{ant=m;bucle(m)});
 }).catch(e=>{$('msg').textContent='No se pudo cargar. Recarga la página. ('+(e&&e.message||e)+')'});
 
 // iPhone: sin acercar con doble toque ni con dos dedos, y sin lupa de texto
