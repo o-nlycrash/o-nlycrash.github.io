@@ -9,9 +9,10 @@ import {tienda} from './tienda.js';
 import {NPCS} from './npc.js';
 NPCS.forEach(p=>{p.gs=p.g;delete p.g});
 import {TONO,creaMat} from './mat.js';
-import {SKINS,tinte,limpio} from './traje.js';
+import {SKINS,tinte,limpio,cual,brillo} from './traje.js';
+import {PISO,emite} from './aura.js';
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=32', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=33', Q=new URLSearchParams(location.search);
 const NE=1;
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
@@ -53,13 +54,14 @@ void main(){vec2 q0=q;float gota=0.;${ag?`{float zd=zv(texture(d,q))-34.;float w
  float n1=texture(tN,w*vec2(.055,.125)+vec2(t*.010,t*.005)).r,n2=texture(tN,w*vec2(.115,.24)+vec2(-t*.013,t*.009)).r;vec2 o=vec2(n1-.5,n2-.5)*vec2(.030,.016);float zp=zv(texture(d,q+o))-34.;if(abs(tg.z+sm.y*${CE.toFixed(6)}-zp*${SE.toFixed(6)}-ag)<.35)q0=q+o;
  float h=abs(n1*.55+n2*.45-.5);gota=smoothstep(.022,.004,h)*smoothstep(.44,.66,texture(tN,w*.031+t*.0035).r);}}`:''}
 vec3 c=tono(li(texture(m,q0).rgb),li(texture(a,q0).rgb),li(texture(b,q0).rgb));c+=vec3(.014,.042,.058)*gota+c*gota*.45;vec2 l=texture(k,q0).rg;c*=1.+.20*l.g;c=c*(1.-l.r*.9)+vec3(.03,.035,.055)*l.r*.9;float al=1.;${corte?`{float zd=zv(texture(d,q))-34.;al=step(tg.y+sm.y*${SE.toFixed(6)}+zd*${CE.toFixed(6)},9.85);if(texture(d,q).r>.985)al=0.;${corte>1?'al*=smoothstep(256.6,261.,sm.x);':''}}`:''}o0=vec4(c,${interior?'f':'al'});o1=vec4(prof(texture(d,q)),${interior?'step(.5,f)':'step(.5,al)'});}`});
-const P=new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,uniforms:{...U,tB:{value:null},tZ:{value:null},tC:{value:null},tG:{value:null},tD:{value:null},px:{value:new T.Vector2},k:{value:1},as:{value:1},vs:{value:new T.Vector2},cc:{value:new T.Vector2},tg:{value:new T.Vector3},gl:{value:[...Array(NG)].map(()=>new T.Vector4(0,0,1,0))}},vertexShader:`out vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-fragmentShader:`precision highp float;precision highp sampler2D;in vec2 u;out vec4 o;uniform sampler2D tB,tZ,tC,tG,tD,tN;uniform vec2 px,vs,cc;uniform vec3 tg;uniform vec4 pj[6],gl[${NG}];uniform float k,t,as;
+const LK=globalThis.CZ&&limpio(globalThis.CZ.look,globalThis.CZ.voc),AURA=LK&&SKINS[LK.s].p?brillo(LK):null,AK=AURA?LK.s-3:0; // aura de los legendarios (LOOK aun no existe aqui)
+const P=new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,uniforms:{...U,tB:{value:null},tZ:{value:null},tC:{value:null},tG:{value:null},tD:{value:null},px:{value:new T.Vector2},k:{value:1},as:{value:1},vs:{value:new T.Vector2},cc:{value:new T.Vector2},au:{value:new T.Vector4(0,0,0,0)},ac:{value:new T.Vector3(...(AURA||[0,0,0]))},tg:{value:new T.Vector3},gl:{value:[...Array(NG)].map(()=>new T.Vector4(0,0,1,0))}},vertexShader:`out vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+fragmentShader:`precision highp float;precision highp sampler2D;in vec2 u;out vec4 o;uniform sampler2D tB,tZ,tC,tG,tD,tN;uniform vec2 px,vs,cc;uniform vec3 tg;uniform vec4 pj[6],gl[${NG}];uniform float k,t,as;${AURA?'uniform vec4 au;uniform vec3 ac;'+PISO:''}
 float dp(vec4 c){return -20.+80.*(floor(c.r*255.+.5)*65536.+floor(c.g*255.+.5)*256.+floor(c.b*255.+.5))/16777215.;}
 float D(vec2 p){return -30.+110.*texture(tD,p).r;}
 void main(){ vec2 sm=cc+(u-.5)*vs; vec3 c=texture(tB,u).rgb; float d=dp(texture(tZ,u));
  vec3 w=vec3(tg.x+sm.x,tg.y+sm.y*${SE.toFixed(6)}+(d-34.)*${CE.toFixed(6)},tg.z+sm.y*${CE.toFixed(6)}-(d-34.)*${SE.toFixed(6)});
- float s=1.; for(int i=0;i<6;i++){vec2 r=(w.xy-pj[i].xy)/vec2(.50,.40);float al=smoothstep(.35,.0,w.z-pj[i].z),lr=length(r);s*=(1.-.62*al*smoothstep(1.,.25,lr))*(1.-.50*al*smoothstep(.62,.12,lr));} c*=pow(s,.5); float ink=0.;
+ float s=1.; for(int i=0;i<6;i++){vec2 r=(w.xy-pj[i].xy)/vec2(.50,.40);float al=smoothstep(.35,.0,w.z-pj[i].z),lr=length(r);s*=(1.-.62*al*smoothstep(1.,.25,lr))*(1.-.50*al*smoothstep(.62,.12,lr));} c*=pow(s,.5); ${AURA?`if(au.w>0.){float az=smoothstep(.26,.08,abs(w.z-au.z));if(az>0.){vec3 L=clamp(auraPiso(w.xy-au.xy,${AK},ac,t)*az,0.,1.);c=c*(1.-.72*max(L.r,max(L.g,L.b)))+L*.95;}}`:''} float ink=0.;
 ${NE?` vec4 g=texture(tG,u); float cd=D(u); bool pjv=g.r>.03&&g.r<.5&&cd<d+.06, fu=g.r>.97;
  if(!fu){ const vec2 K[8]=vec2[8](vec2(1,0),vec2(-1,0),vec2(0,1),vec2(0,-1),vec2(.707,.707),vec2(-.707,-.707),vec2(-.707,.707),vec2(.707,-.707));
   vec2 e=px*k; if(pjv){vec2 q=vec2(4.*e.x,0.);if(dp(texture(tZ,u+q))<cd-.10&&dp(texture(tZ,u-q))<cd-.10)pjv=false;}   // rendijas entre tablas y telas: detras no se asoma nadie
@@ -120,9 +122,9 @@ const ASIENTOS=[[-10.15,-17.62,0.20],[-9.35,-17.62,0.20],[-8.55,-17.62,0.20],[-7
 for(const q of ASIENTOS)(q[0]>257?circF:circ).push(q); for(const q of COFRES)(q[0]>257?cajasF:cajas).push(q);
 function choca(x,y,yo){ if(pared(x,y)||CO.tapaMuro(x,y,yo))return true; /* entre jugadores se atraviesan: nadie puede tapar una puerta */ if(!PJ.includes(yo))for(const p of PJ)if(p.g&&Math.hypot(x-p.x,y-p.y)<.55&&Math.hypot(x-p.x,y-p.y)<Math.hypot(yo.x-p.x,yo.y-p.y))return true; for(const p of NPCS)if(p.g&&Math.hypot(x-p.x,y-p.y)<.5&&Math.hypot(x-p.x,y-p.y)<Math.hypot(yo.x-p.x,yo.y-p.y))return true; for(const e of CO.ENEM)if(e!==yo&&e.vivo&&e.g&&!e.D.fijo){const d=Math.hypot(x-e.x,y-e.y);if(d<.36+e.D.r*.85&&d<Math.hypot(yo.x-e.x,yo.y-e.y))return true} return false; }
 // ---------- jugadores
-const YO=globalThis.CZ; /* cada cuenta lleva un solo heroe; los cuatro juntos solo existen en las pruebas */ const PJ=[['Caballero','Caballero',20.9,-17.5,-1.57],['Paladin','Paladín',17.4,-21.45,-1.3],['MagoNuevo','Mago',24.4,-21.45,-1.8],['Druida','Druida',25.8,-21.4,-1.9]].map(([f,n,x,y,a],i)=>({f,n,x,y,a,i})).filter(p=>!YO||p.i===YO.voc); const LOOK=YO&&limpio(YO.look,YO.voc); if(YO)Object.assign(PJ[0],{x:20.9,y:-17.5,a:-1.57,f:SKINS[LOOK.s].f});
+const YO=globalThis.CZ; /* cada cuenta lleva un solo heroe; los cuatro juntos solo existen en las pruebas */ const PJ=[['Caballero','Caballero',20.9,-17.5,-1.57],['Paladin','Paladín',17.4,-21.45,-1.3],['MagoNuevo','Mago',24.4,-21.45,-1.8],['Druida','Druida',25.8,-21.4,-1.9]].map(([f,n,x,y,a],i)=>({f,n,x,y,a,i})).filter(p=>!YO||p.i===YO.voc); const LOOK=YO&&limpio(YO.look,YO.voc); if(YO)Object.assign(PJ[0],{x:20.9,y:-17.5,a:-1.57,f:cual(LOOK).f});
 let yo=PJ[0];
-let listo=false,viajando=false; function elige(i){ if(listo&&(CO.estaMuerto()||yo===PJ[i]))return; yo=PJ[i]; if(listo)CO.cambia(); document.querySelectorAll('#pjs button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i)); }
+let auT=0; let listo=false,viajando=false; function elige(i){ if(listo&&(CO.estaMuerto()||yo===PJ[i]))return; yo=PJ[i]; if(listo)CO.cambia(); document.querySelectorAll('#pjs button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i)); }
 if(YO)document.body.classList.add('uno'); else PJ.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p.n;b.dataset.p=p.f;b.onclick=e=>{elige(i);b.blur()};$('pjs').append(b)}); elige(0);
 const tec={},K={KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
 addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName))return;if(K[e.code]){tec[e.code]=1;e.preventDefault()}const n=+e.key;if(!YO&&n>=1&&n<=4)elige(n-1)});addEventListener('keyup',e=>delete tec[e.code]);addEventListener('blur',()=>{for(const k in tec)delete tec[k]});
@@ -187,7 +189,7 @@ async function carga(){
   {const B=META.bosque,N=150,p=new Float32Array(N*3),q=new Float32Array(N*4),g=new T.BufferGeometry();let n=0;for(let k=0;k<6000&&n<N;k++){const x=B.u0+Math.random()*54,y=B.f0-4-Math.random()*32;if(suelo(x,y)==='0'&&suelo(x+(Math.random()-.5)*3,y-Math.random()*2.4)==='0')continue;p.set([x,y,.4+Math.random()*1.5],n*3);q.set([Math.random(),Math.random(),Math.random(),Math.random()],n*4);n++}g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('r',new T.BufferAttribute(q,4));
    luci=new T.Points(g,new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{t:U.t,k:P.uniforms.k},vertexShader:`attribute vec4 r;uniform float t,k;varying float a;void main(){vec3 p=position;p.x+=sin(t*(.25+r.x*.3)+r.y*6.3)*.7;p.y+=cos(t*(.2+r.z*.3)+r.w*6.3)*.5;p.z+=sin(t*(.4+r.w*.4)+r.x*6.3)*.3;a=smoothstep(.15,.9,sin(t*(.7+r.z*.9)+r.y*6.3));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);gl_PointSize=(2.+3.5*a)*k;}`,fragmentShader:`varying float a;void main(){float r=length(gl_PointCoord-.5);if(r>.5||a<.02)discard;gl_FragColor=vec4(.85,1.,.42,1.)*a*smoothstep(.5,.12,r);}`,blending:T.AdditiveBlending}));luci.frustumCulled=false}
   const GL=new GLTFLoader(); let k=0;
-  await Promise.all(esp);await Promise.all(PJ.map(async(q,i)=>{const d=await GL.loadAsync(q.f+'.glb'+V);await pincel(d,q.f);const tj=LOOK&&LOOK.c.some(c=>c>=0)?tinte(LOOK,await TLP.loadAsync('zon_'+q.f+'.webp'+V)):null;const g=new T.Group(),h=new T.Group();h.rotation.x=Math.PI/2;h.scale.setScalar(2.2);h.add(d.scene);g.add(h);
+  await Promise.all(esp);await Promise.all(PJ.map(async(q,i)=>{const d=await GL.loadAsync(q.f+'.glb'+V);await pincel(d,q.f);const tj=LOOK&&(LOOK.c.some(c=>c>=0)||SKINS[LOOK.s].p)?tinte(LOOK,await TLP.loadAsync('zon_'+q.f+'.webp'+V)):null;const g=new T.Group(),h=new T.Group();h.rotation.x=Math.PI/2;h.scale.setScalar(2.2);h.add(d.scene);g.add(h);
     d.scene.traverse(m=>{if(m.isMesh){const t=m.material.map;t.colorSpace=T.NoColorSpace;m.material=matPJ(t,(10+q.i*6)/255,1,1,0,[1,1,1],tj);m.frustumCulled=false}});
     q.mix=new T.AnimationMixer(d.scene);q.ac={};d.animations.forEach(a=>{a.tracks.forEach(t=>{if(/Hips\.position$/.test(t.name)){const v=t.values;for(let j=0;j<v.length;j+=3){v[j]=v[0];v[j+2]=v[2]}
       // sin avance propio: el juego mueve al personaje
@@ -203,6 +205,7 @@ function paso(dt){
   for(const p of PJ){ if(!p.g)continue; p.anda=0; const ox=p.x,oy=p.y,mv=p===yo&&l>.12; if(mv){const v=2.35*CO.ritmo(p)*dt; const nx=p.x+x*v,ny=p.y+y*v*1.12; let ok=0; if(!choca(nx,p.y,p)){p.x=nx;ok=1} if(!choca(p.x,ny,p)){p.y=ny;ok=1} p.anda=ok; const o=Math.atan2(y,x);let d=((o-p.a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;p.a+=d*Math.min(1,dt*13);}
     p.w+=((mv&&(Math.hypot(p.x-ox,p.y-oy)>.25*dt)?1:0)-p.w)*Math.min(1,dt*11); p.ac.walk.setEffectiveWeight(p.w);p.ac.idle.setEffectiveWeight(1-p.w);if(mv&&dt>0){const q=Math.hypot(p.x-ox,p.y-oy)/dt/PASO[p.i];p.rp=(p.rp||q)+(Math.max(.55,q)-(p.rp||q))*Math.min(1,dt*14)} p.ac.walk.timeScale=p.rp||1; CO.suelta(p); p.mix.update(dt);
     const z=p.x>-5.5&&p.x<-1.4&&p.y>0&&p.y<4.2?.05:.05; p.g.position.set(p.x,p.y,z);p.g.rotation.z=p.a; CO.postura(p,dt); }
+  if(AURA&&yo.g){ const z=yo.g.position.z; P.uniforms.au.value.set(yo.x,yo.y,z,CO.estaMuerto()?0:1); if(!CO.estaMuerto())emite(AK,AURA,yo.x,yo.y,z,dt,(auT+=dt),{poco:LIG}) }
   if(!viajando)cruza(); vecina(); if(zonaDe(yo.x)===3||VEC&&VEC.z===3)CO.traeMonstruos(3);
   AL.pasoAlc(dt,zonaDe(yo.x)===5); vecinos(dt); CO.avanzaCombate(dt); const T6=[...PJ,...NPCS,...CO.ENEM].filter(p=>p.g&&p.g.visible&&(p.vivo!==false||p.ti<1.4)).sort((a,b)=>cercaDe(a)-cercaDe(b)); for(let i=0;i<6;i++)T6[i]?U.pj.value[i].set(T6[i].x-(VEC&&zonaDe(T6[i].x)===VEC.z?VEC.x:0),T6[i].y-(VEC&&zonaDe(T6[i].x)===VEC.z?VEC.y:0),.05,1):U.pj.value[i].set(99,99,0,1);
   for(const c of CASAS){const x=yo.x,y=yo.y,en=c.z.some(r=>x>r[0]&&x<r[1]&&y>r[2]&&y<r[3])||(x>c.p[0]&&x<c.p[1]&&y>c.p[2]&&y<c.p[3]);const ok=en&&c.m.every(m=>m.est===2||lejos(m)>.3);c.f+=((ok?1:0)-c.f)*Math.min(1,dt*7);if(!en&&c.f<.004)c.f=0;for(const m of c.m){m.visible=c.f>0&&m.est===2&&lejos(m)<=0;m.material.uniforms.f.value=c.f}}
