@@ -10,6 +10,13 @@ export const EQ={
  gorro:{s:'casco',v:T,nv:1,arm:1,p:45},casco:{s:'casco',v:F,nv:3,arm:2,p:160},capucha:{s:'casco',v:M,nv:6,arm:2,poder:1.03,p:420},yelmo:{s:'casco',v:F,nv:10,arm:4,p:1100},yelmoG:{s:'casco',v:T,nv:8,arm:5,p:0,vende:900},mantoB:{s:'torso',v:T,nv:10,arm:6,poder:1.06,p:0,vende:1500},coronaC:{s:'casco',v:T,nv:14,arm:7,poder:1.08,p:0,vende:2600},
  cuero:{s:'torso',v:T,nv:1,arm:2,p:90},malla:{s:'torso',v:F,nv:6,arm:5,p:560},tunica:{s:'torso',v:M,nv:6,arm:4,poder:1.05,p:560},placas:{s:'torso',v:F,nv:12,arm:9,p:2600},manto:{s:'torso',v:M,nv:12,arm:6,poder:1.1,p:2600},
  botas:{s:'botas',v:T,nv:1,arm:1,p:60},grebas:{s:'botas',v:T,nv:7,arm:2,p:460},viento:{s:'botas',v:T,nv:9,arm:1,vel:1.12,p:2400},botasM:{s:'botas',v:T,nv:12,arm:4,vel:1.12,poder:1.03,p:0,vende:2100}};
+ // solo salen de los jefes
+Object.assign(EQ,{
+ filoS:{s:'arma',v:[0],nv:9,t:4,atk:41,p:0,vende:1900},huesosB:{s:'arma',v:[1],nv:9,t:4,atk:40,poder:1.15,p:0,vende:1900},cetroS:{s:'arma',v:[2],nv:9,t:4,vara:[23,39],poder:1.18,p:0,vende:1900},baculoS:{s:'arma',v:[3],nv:9,t:4,vara:[21,37],poder:1.18,p:0,vende:1900},
+ eszarza:{s:'escudo',v:[0],nv:13,t:3,arm:5,def:.64,p:0,vende:2600},cornam:{s:'casco',v:T,nv:13,arm:6,poder:1.05,p:0,vende:2300},
+ corazaM:{s:'torso',v:F,nv:15,arm:12,p:0,vende:3600},tunicaM:{s:'torso',v:M,nv:15,arm:8,poder:1.14,p:0,vende:3600},
+ filoC:{s:'arma',v:[0],nv:18,t:5,atk:52,p:0,vende:6000},infiernoB:{s:'arma',v:[1],nv:18,t:5,atk:50,poder:1.27,p:0,vende:6000},cetroC:{s:'arma',v:[2],nv:18,t:5,vara:[33,54],poder:1.31,p:0,vende:6000},baculoC:{s:'arma',v:[3],nv:18,t:5,vara:[31,51],poder:1.31,p:0,vende:6000}});
+for(const k of['filoS','huesosB','cetroS','baculoS','eszarza','cornam','corazaM','tunicaM','filoC','infiernoB','cetroC','baculoC','yelmoG','mantoB','coronaC','botasM'])EQ[k].raro=1;
 export const INICIO=['espada','ballesta','brasa','rama'];
 // lo que se vende en la tienda y lo que pagan por el botin
 export const POCION={vida:{p:50,c:'v',a:[70,110]},mana:{p:56,c:'m',a:[50,80]},vidaG:{p:115,nv:8,c:'v',a:[170,250]},manaG:{p:93,nv:8,c:'m',a:[120,180]}};

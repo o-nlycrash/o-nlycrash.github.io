@@ -1,6 +1,7 @@
 // Minimapa y mapa grande: la imagen es el escenario real en pequeno; lo que no has visitado sale oscuro.
 const $=i=>document.getElementById(i), K=8, LL='cenizas-mapa-1'+(globalThis.CZ?CZ.suf:'');
 const HOJA=[{f:'mapa0.webp',x0:-13.5,y1:7,w:935,h:757},{f:'mapa1.webp',x0:67.5,y1:7,w:216,h:224},{f:'mapa2.webp',x0:121.5,y1:7,w:216,h:224},{f:'mapa3.webp',x0:337.5,y1:7,w:432,h:224}], NHOJA=['Mapa de la región','Cripta','Fosas','Alcantarillas'];
+import {PC} from './pc.js';
 import {marca,destinos} from './misiones.js';
 let X,im=[],nieb=[],abierto=false,zoom=0,px=0,py=0,ult=0,guarda=0,vis={};
 // posicion en la hoja, en pixeles de la imagen
@@ -26,11 +27,12 @@ function pinta(c,h,cx,cy,s,grande){ // cx,cy: centro en pixeles de la hoja; s: e
 export function mapaPaso(ms){ if(!X)return; descubre(); if(ms-ult<(abierto?33:90))return; ult=ms; if(guarda&&ms-guarda>4000){if(guarda!==1)guardaYa();guarda=guarda===1?ms:0} const[a,b,h]=en(X.yo.x,X.yo.y); if(!im[h])baja(h);
   if(abierto)grande(); else pinta($('mc'),h,a,b,X.dpr*.72,0); }
 function baja(h){ const q=im[h]=new Image();q.src=HOJA[h].f+X.V; }
+export function ajustaMini(){ if(!X)return;const c=$('mc');c.width=Math.round((PC?214:92)*X.dpr);c.height=Math.round((PC?124:92)*X.dpr);ult=0 }
 function mide(){ const c=$('mg'),r=c.getBoundingClientRect(),d=X.dpr; const w=Math.round(r.width*d),h=Math.round(r.height*d); if(c.width!==w||c.height!==h){c.width=w;c.height=h} }
 function grande(){ mide(); pinta($('mg'),abiertoH,px,py,zoom*X.dpr,1); }
 let abiertoH=0; const lim=()=>{const H=HOJA[abiertoH];px=Math.max(0,Math.min(H.w,px));py=Math.max(0,Math.min(H.h,py))};
 export const mapa={get abierto(){return abierto},abre(){ if(abierto)return; abierto=true;$('mapa').hidden=false; const[a,b,h]=en(X.yo.x,X.yo.y);abiertoH=h;px=a;py=b;zoom=innerWidth<700?.95:1.15;ult=0;$('mapt').textContent=NHOJA[h];grande();$('mv').focus({preventScroll:true})},cierra(){if(!abierto)return;abierto=false;$('mapa').hidden=true},acerca(k){zoom=Math.max(.35,Math.min(2.6,zoom*k));grande()},centra(){const[a,b]=en(X.yo.x,X.yo.y);px=a;py=b;grande()}};
-export function arrancaMapa(x){ X=x; const v=lee(); nieb=HOJA.map((H,i)=>{const c=document.createElement('canvas');c.width=Math.ceil(H.w/K);c.height=Math.ceil(H.h/K);if(v[i]){const q=new Image();q.onload=()=>c.getContext('2d').drawImage(q,0,0);q.src=v[i]}return c}); $('mc').width=$('mc').height=Math.round(92*x.dpr);
+export function arrancaMapa(x){ X=x; const v=lee(); nieb=HOJA.map((H,i)=>{const c=document.createElement('canvas');c.width=Math.ceil(H.w/K);c.height=Math.ceil(H.h/K);if(v[i]){const q=new Image();q.onload=()=>c.getContext('2d').drawImage(q,0,0);q.src=v[i]}return c}); ajustaMini();
   $('mini').onclick=()=>{$('mini').blur();mapa.abre()};$('mx').onclick=()=>mapa.cierra();$('mas').onclick=()=>mapa.acerca(1.35);$('men').onclick=()=>mapa.acerca(1/1.35);$('mcen').onclick=()=>mapa.centra(); $('mapa').addEventListener('pointerdown',e=>{if(e.target===$('mapa'))mapa.cierra()});
   const g=$('mg'),T=new Map();let d0=0; g.addEventListener('pointerdown',e=>{g.setPointerCapture(e.pointerId);T.set(e.pointerId,[e.clientX,e.clientY]);d0=0}); g.addEventListener('pointermove',e=>{const a=T.get(e.pointerId);if(!a)return;if(T.size===1){px-=(e.clientX-a[0])/zoom;py-=(e.clientY-a[1])/zoom;lim()}T.set(e.pointerId,[e.clientX,e.clientY]);if(T.size===2){const[p,q]=[...T.values()],l=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d0)mapa.acerca(l/d0);d0=l}grande()}); for(const n of['pointerup','pointercancel'])g.addEventListener(n,e=>{T.delete(e.pointerId);d0=0}); g.addEventListener('wheel',e=>{e.preventDefault();mapa.acerca(e.deltaY<0?1.15:1/1.15)},{passive:false});
-  addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName)||e.repeat)return;if(e.code==='KeyM')abierto?mapa.cierra():X.libre()&&mapa.abre();else if(e.key==='Escape')mapa.cierra()}); addEventListener('pagehide',()=>guarda&&guardaYa()); }
+  addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName)||e.repeat)return;if(e.key==='Escape')mapa.cierra()}); addEventListener('pagehide',()=>guarda&&guardaYa()); }

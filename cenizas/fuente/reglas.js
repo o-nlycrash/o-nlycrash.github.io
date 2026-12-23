@@ -62,6 +62,7 @@ export const nuevos=[]; export function gana(i,e){ const h=D[i],a=h.n; h.exp+=e;
 export function practica(i,k,c=1){ const h=D[i],s=h[k]; s[1]+=c*RITMO; let u=0; while(s[1]>=pide(k,s[0],VOC[i])){s[1]-=pide(k,s[0],VOC[i]);s[0]++;u++} return u; }
 // golpe normal: null = fallo
 export function golpe(i){ const h=D[i],V=est(i); if(V.vara)return ent(...V.vara)+Math.round(L5(h)); if(V.dist&&Math.random()<.10)return null; const mx=(V.dist?.09:.085)*V.atk*h.arma[0]+L5(h); return Math.round(rnd(L5(h),mx)); }
+export const rango=i=>{const h=D[i],V=est(i),l=Math.round(L5(h));return V.vara?[V.vara[0]+l,V.vara[1]+l]:[l,Math.round((V.dist?.09:.085)*V.atk*h.arma[0]+L5(h))]};
 export function hechizo(i,H,k=1){ if(H.runa)k=1; const [a,b]=H.f(D[i],est(i)); return Math.round(rnd(a,b)*k); }
 // daño que recibe el heroe: el escudo puede parar, la armadura descuenta
 export function recibe(i,mx,rg,k=1,manto=false){ const h=D[i],V=est(i); let d=rg?ent(...rg):ent(0,mx); if(V.def)d-=ent(0,Math.round(h.escudo[0]*V.def)); const ar=V.arm>14?14+(V.arm-14)*.4:V.arm; /* la armadura alta rinde menos por punto */ d-=ent(Math.floor(ar/2),Math.floor(ar))*.5; d=Math.max(0,Math.round(d*k)); let q=d; if(manto){const m=Math.min(h.m,q);h.m-=m;q-=m} h.v=Math.max(0,h.v-q); return d; }

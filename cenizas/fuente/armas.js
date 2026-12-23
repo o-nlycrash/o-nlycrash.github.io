@@ -37,11 +37,11 @@ export const ARMAS={
 };
 
 // modelos por categoria: cambia los colores y un poco el tamano
-const TONOS={espada:[{},{oro:'oroL',cuero:'moral',acero:'aceroL',aceroL:'blanco'},{acero:'azulO',aceroL:'azulL',oro:'oroL',cuero:'azul'},{acero:'noche',aceroL:'sangre',oro:'rojo',cuero:'negro'}],
- ballesta:[{},{madera:'maderaO',acero:'oro',aceroL:'blanco'},{madera:'azul',maderaO:'noche',acero:'azulL',hierro:'azulO'},{madera:'rojo',maderaO:'noche',acero:'oroL',hierro:'oro',aceroL:'volcan'}],
- baston:[{},{madera:'maderaO',brasa:'rubi'},{madera:'moral',oro:'oroL',brasa:'rubi'},{madera:'noche',oro:'sangre',brasa:'volcan',cuero:'rojo'}],
- rama:[{},{maderaO:'verde',hielo:'zafiro'},{maderaO:'azulO',hoja:'azulL',hielo:'zafiro'},{maderaO:'blanco',hoja:'azulL',hielo:'violeta',cuero:'azul'}],
- escudo:[{azul:'madera',hierro:'maderaO',aceroL:'hierro'},{azul:'acero',oro:'oroL'},{azul:'azul',hierro:'oro',aceroL:'oroL'}]};
+const TONOS={espada:[{},{oro:'oroL',cuero:'moral',acero:'aceroL',aceroL:'blanco'},{acero:'azulO',aceroL:'azulL',oro:'oroL',cuero:'azul'},{acero:'noche',aceroL:'sangre',oro:'rojo',cuero:'negro'},{acero:'bronce',blanco:'frio',oro:'hierro',cuero:'negro'},{acero:'noche',blanco:'volcan',oro:'oroL',cuero:'rojo'}],
+ ballesta:[{},{madera:'maderaO',acero:'oro',aceroL:'blanco'},{madera:'azul',maderaO:'noche',acero:'azulL',hierro:'azulO'},{madera:'rojo',maderaO:'noche',acero:'oroL',hierro:'oro',aceroL:'volcan'},{madera:'bronce',maderaO:'negro',acero:'blanco',hierro:'hierro',aceroL:'frio'},{madera:'noche',maderaO:'negro',acero:'volcan',hierro:'rojo',aceroL:'brasa'}],
+ baston:[{},{madera:'maderaO',brasa:'rubi'},{madera:'moral',oro:'oroL',brasa:'rubi'},{madera:'noche',oro:'sangre',brasa:'volcan',cuero:'rojo'},{madera:'negro',oro:'bronce',brasa:'frio',cuero:'negro'},{madera:'sangre',oro:'oroL',brasa:'brasa',cuero:'noche'}],
+ rama:[{},{maderaO:'verde',hielo:'zafiro'},{maderaO:'azulO',hoja:'azulL',hielo:'zafiro'},{maderaO:'blanco',hoja:'azulL',hielo:'violeta',cuero:'azul'},{maderaO:'hierro',hoja:'bronce',hielo:'frio',cuero:'negro'},{maderaO:'noche',hoja:'sangre',hielo:'volcan',cuero:'rojo'}],
+ escudo:[{azul:'madera',hierro:'maderaO',aceroL:'hierro'},{azul:'acero',oro:'oroL'},{azul:'azul',hierro:'oro',aceroL:'oroL'},{azul:'verde',hierro:'maderaO',aceroL:'madera',oro:'volcan'}]};
 export const modelo=(n,t)=>{TI=(TONOS[n]&&TONOS[n][t])||{};const g=ARMAS[n]();TI={};return g};
 // arma en la mano segun la vocacion, con cualquier traje
 export function coloca(p,matPJ,nom,hueso,dir,arr,esc,id,corr=[0,0,0]){ const b=p.hu[hueso],m=new T.Mesh(ARMAS[nom](),matPJ(paleta,id)); m.frustumCulled=false; const x=new T.Vector3(...dir).normalize(),z=new T.Vector3(...arr),y=z.clone().cross(x).normalize();z.copy(x).cross(y); const pos=new T.Vector3().setFromMatrixPosition(b.matrixWorld),e=new T.Vector3().setFromMatrixColumn(b.matrixWorld,1).normalize(); pos.addScaledVector(e,.10*(p.D&&p.D.jefe?1.6:1)).add(new T.Vector3(...corr));

@@ -1,0 +1,15 @@
+// Teclas de computadora: cada accion tiene la suya y se puede cambiar.
+const $=i=>document.getElementById(i),LL='cenizas-teclas-1'; let AC=[],T={},oye=null,alCambiar=()=>0;
+export const FIJAS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape','Tab','Enter'];
+const de=e=>(e.ctrlKey||e.metaKey?'C+':'')+(e.shiftKey?'S+':'')+e.code;
+const NO={Space:'Espacio',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:'Ñ',Quote:"'",Comma:',',Period:'.',Slash:'/',Backquote:'º',IntlBackslash:'<',Backslash:'\\',Backspace:'Borrar',Delete:'Supr',Insert:'Ins',Home:'Inicio',End:'Fin',PageUp:'RePág',PageDown:'AvPág'};
+export const nombre=c=>!c?'—':c.replace('C+','Ctrl+').replace('S+','⇧').replace(/(Key|Digit)(?=.$)/,'').replace(/Numpad(.+)$/,'Num $1').replace(/[A-Z][a-zA-Z]+$/,m=>NO[m]||m);
+export const tecla=id=>T[id]||'';
+const guarda=()=>{try{localStorage.setItem(LL,JSON.stringify(T))}catch(e){}alCambiar()};
+function pinta(){ const L=$('tecl'),y=L.scrollTop; L.innerHTML=''; let g=''; for(const a of AC){ if(a.g!==g){g=a.g;const h=document.createElement('h3');h.textContent=g;L.append(h)} const r=document.createElement('div'),s=document.createElement('span'),b=document.createElement('button'); s.textContent=typeof a.n==='function'?a.n():a.n; b.textContent=oye===a.id?'Pulsa una tecla…':nombre(T[a.id]); b.className=oye===a.id?'oye':''; b.setAttribute('aria-label','Cambiar la tecla de '+s.textContent); b.onclick=()=>{oye=oye===a.id?null:a.id;pinta()}; r.append(s,b);L.append(r); } L.scrollTop=y; }
+export const teclas={get abierta(){return !$('tec').hidden},abre(){oye=null;$('tecm').textContent='Toca una tecla de la lista y pulsa la nueva. Te mueves con WASD, las flechas o haciendo clic en el suelo.';$('tec').hidden=false;pinta();$('tecv').focus({preventScroll:true})},cierra(){oye=null;$('tec').hidden=true}};
+export function arrancaTeclas(acciones,hay,cambio){ AC=acciones;alCambiar=cambio; let g={};try{g=JSON.parse(localStorage.getItem(LL))||{}}catch(e){} for(const a of AC)T[a.id]=typeof g[a.id]==='string'?g[a.id]:a.t;
+  $('tecx').onclick=()=>teclas.cierra();$('tecr').onclick=()=>{for(const a of AC)T[a.id]=a.t;oye=null;$('tecm').textContent='Volviste a las teclas del principio.';guarda();pinta()};
+  addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
+    if(oye){ e.preventDefault();e.stopImmediatePropagation(); if(e.code==='Escape'){oye=null;return pinta()} if(/^(Shift|Control|Alt|Meta)/.test(e.code)||e.altKey)return; if(FIJAS.includes(e.code)){$('tecm').textContent='Esa tecla ya se usa para moverte o cerrar ventanas.';return} const c=de(e),o=AC.find(a=>a.id!==oye&&T[a.id]===c); if(o)T[o.id]=''; T[oye]=c;oye=null; $('tecm').textContent=o?'Listo. «'+(typeof o.n==='function'?o.n():o.n)+'» se quedó sin tecla.':'Listo.'; guarda();return pinta() }
+    if(e.code==='Escape'&&teclas.abierta)return teclas.cierra(); if(e.altKey||teclas.abierta)return; const c=de(e),a=AC.find(a=>T[a.id]===c); if(!a||hay()&&!a.siempre)return; e.preventDefault(); if(!e.repeat)a.f(); },true); }

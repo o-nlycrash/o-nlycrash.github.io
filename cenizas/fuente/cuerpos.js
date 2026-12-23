@@ -1,0 +1,21 @@
+// Cuerpos: el monstruo vencido queda en el suelo con lo que llevaba; se abre como una bolsa o se toma todo de golpe.
+import {F,pon} from './fx.js'; import {suma,OBJ} from './depot.js'; import {EQ} from './objetos.js'; import {ARMAS,paleta} from './armas.js'; import {Mesh} from 'three';
+const $=i=>document.getElementById(i),hip=Math.hypot,ORO=[1,.80,.35],RARO=[.78,.45,1]; let X,avisa,ENEM,ab=null,sig=''; const SACOS=[]; export const LEJOS=2.3;
+export const raro=L=>L.some(q=>EQ[q[0]]&&EQ[q[0]].raro);
+const nom=o=>o.D?o.D.n:o.n, lis=()=>[...ENEM.filter(e=>!e.vivo&&e.L),...SACOS.filter(q=>q.L)], dist=o=>hip(o.x-X.yo.x,o.y-X.yo.y)-(o.D?o.D.r*.6:0);
+export const cerca=()=>lis().filter(o=>dist(o)<LEJOS).sort((a,b)=>dist(a)-dist(b));
+// el monstruo vuelve a nacer: lo que nadie tomo pasa a una bolsa en el mismo sitio
+export function aBolsa(e){ if(!e.L)return; let q=SACOS.find(q=>!q.L); if(!q){ if(SACOS.length<12){const m=new Mesh(ARMAS.saco(),X.matPJ(paleta,124/255,.6));m.frustumCulled=false;m.scale.setScalar(1.25);X.S.add(m);q={m};SACOS.push(q)}else q=SACOS.reduce((a,b)=>a.t>b.t?a:b); } Object.assign(q,{L:e.L,n:'Bolsa · '+e.D.n,x:e.x,y:e.y,t:0}); if(ab===e)ab=q; e.L=null; }
+const texto=R=>R.map(([k,n])=>k==='oro'?n+' de oro':(n>1?n+'× ':'')+OBJ[k].n).join(', ');
+function toma(o,i){ const it=o.L[i]; if(!it||!suma(it[0],it[1]))return null; o.L.splice(i,1); if(!o.L.length){o.L=null;if(o.D)o.fin=o.ti+5} return it; }
+export function todo(L=cerca()){ if(!L.length)return false; const R=[]; let no=0; for(const o of L){ for(let i=0;o.L&&i<o.L.length;){const it=toma(o,i);if(it){const y=R.find(q=>q[0]===it[0]);y?y[1]+=it[1]:R.push([...it])}else{no=1;i++}} }
+  if(R.length){avisa((no?'Mochila llena. Tomaste: ':'Tomaste: ')+texto(R),3.2);for(let k=0;k<8;k++)pon({tipo:F.DESTELLO,c:ORO,x:X.yo.x+(Math.random()-.5)*.7,y:X.yo.y+(Math.random()-.5)*.4,z:.4+Math.random()*.6,vx:0,vy:0,vz:1.6,w:.2,d:.5})}else if(no)avisa('Tu mochila está llena.'); X.hud(); pinta(); return true; }
+export const abierto=()=>ab; export function cierra(){ if(!ab)return; ab=null;sig='';$('bot').hidden=true; }
+export function abre(o){ ab=o;sig='';pinta(); }
+function pinta(){ if(ab&&!ab.L)return cierra(); if(!ab)return; const s=JSON.stringify(ab.L)+nom(ab); if(s===sig)return; sig=s; $('bot').hidden=false; $('bott').textContent=nom(ab); const g=$('botg'); g.innerHTML=''; ab.L.forEach((it,i)=>{const b=document.createElement('button'),t=OBJ[it[0]].n;b.className='hu'+(EQ[it[0]]&&EQ[it[0]].raro?' raro':'');b.innerHTML=OBJ[it[0]].i+(it[1]>1?`<b>${it[1]}</b>`:'');b.title=t;b.setAttribute('aria-label','Tomar '+t+(it[1]>1?', '+it[1]:''));b.onclick=()=>{const o=ab;if(!o)return;const r=toma(o,i);r?avisa('Tomaste: '+texto([r]),2):avisa('Tu mochila está llena.');X.hud();pinta()};g.append(b)}); for(let n=ab.L.length;n<8;n++){const d=document.createElement('div');d.className='hu';g.append(d)} }
+// cuerpo bajo el dedo o el cursor
+export function bajo(sx,sy){ let m=null,md=1; for(const o of lis()){const[a,b]=X.pant(o.x,o.y,.25),r=o.D?Math.max(.62,o.D.alto*.36):.55,d=hip((sx-a)/r,(sy-b)/(r*.8));if(d<md){md=d;m=o}} return m; }
+export function paso(dt,seg){ const p=X.yo; for(const q of SACOS){ if(!q.L){q.m.visible=false;continue} if((q.t+=dt)>240){q.L=null;continue} q.m.visible=hip(q.x-p.x,q.y-p.y)<16; q.m.position.set(q.x,q.y,.05); }
+  if(seg%24===0)for(const o of lis()){ if(hip(o.x-p.x,o.y-p.y)>14)continue; const r=raro(o.L),c=r?RARO:ORO; pon({tipo:F.DESTELLO,c,x:o.x+(Math.random()-.5)*.8,y:o.y+(Math.random()-.5)*.4,z:.35+Math.random()*.3,vx:0,vy:0,vz:.5,w:.12,w1:r?.55:.36,d:.6}); if(r)pon({tipo:F.COLUMNA,c:RARO,x:o.x,y:o.y,z:2.1,w:.8,h:3.4,d:1}) }
+  if(ab){ if(!ab.L||dist(ab)>LEJOS+.9)cierra() } }
+export function arranca(x,en,av){ X=x;ENEM=en;avisa=av; $('botx').onclick=cierra; $('bota').onclick=()=>{if(ab)todo([ab])}; }
