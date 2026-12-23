@@ -1,7 +1,8 @@
 // Pantalla de inicio: cuentas, creacion del personaje y guardado en la nube. El juego (juego.js) se carga al entrar.
-const V='?v=31', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
+import {SKINS,COLORES,limpio} from './traje-datos.js';
+const V='?v=32', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
 const VOC=[['Caballero','Espada y escudo. Aguanta más que nadie.'],['Paladín','Ballesta. Pega fuerte desde lejos.'],['Mago','Fuego y rayo. Mucho daño, poca vida.'],['Druida','Hielo y tierra. El mejor curando.']];
-const CL=['heroes','deposito','misiones','mapa'].map(k=>`cenizas-${k}-1`);
+const CL=['heroes','deposito','misiones','mapa','traje'].map(k=>`cenizas-${k}-1`);
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, pon=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true}catch(e){return false}}, borra=k=>{try{localStorage.removeItem(k)}catch(e){}}, crudo=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const expDe=n=>Math.round((((n-6)*n+17)*n-12)/6*100), nivDe=e=>{let n=1;while(e>=expDe(n+1))n++;return n};
 // ---------- personajes guardados en este dispositivo: uno de invitado y uno por cada cuenta que entre aqui
@@ -9,6 +10,7 @@ const suf=s=>':'+s, ficha=s=>{const f=lee('cenizas-pj'+suf(s));return f&&typeof 
 const heroe=(s,voc)=>{const h=lee(CL[0]+(s?suf(s):''));return h&&h[voc]||null}, exp=(s,voc)=>{const h=heroe(s,voc);return h&&isFinite(h.exp)?Math.max(0,h.exp):0};
 const quitaPj=s=>{for(const k of CL)borra(k+suf(s));borra('cenizas-pj'+suf(s))}, muevePj=(a,b)=>{for(const k of CL){const v=crudo(k+(a?suf(a):''));if(v)pon(k+suf(b),v)}};
 const viejos=()=>{const h=lee(CL[0]);return Array.isArray(h)?h.map(q=>q&&q.exp>0?nivDe(q.exp):0):[]}; // progreso de cuando los cuatro heroes eran de prueba
+const cara=(s,voc)=>{const t=lee(CL[4]+suf(s))||{},f=typeof t.f==='string'&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(t.f)&&t.f.length<20000?t.f:'';return{...limpio(t,voc),f}};
 // ---------- nube
 let F=null,db,au,yo=null,sinNube=false,slot=null; const REF=()=>F.doc(db,'cenizas',yo.uid), NOM=k=>F.doc(db,'cenizasNombres',k);
 const clave=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ /g,'-');
@@ -16,8 +18,8 @@ const listo=(async()=>{ const [{firebaseConfig},A,U,S]=await Promise.all([import
   const ap=A.initializeApp(firebaseConfig,'cenizas'); au=U.getAuth(ap); au.languageCode='es'; db=S.getFirestore(ap); F={...U,...S}; // sesion propia: salir de aqui no toca la del otro juego
   await new Promise(ok=>{const q=U.onAuthStateChanged(au,u=>{yo=u;q();ok()})}); })();
 const plazo=(p,ms=9000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Object.assign(new Error('tarda'),{code:'tarda'})),ms))]);
-const empaca=(s,f)=>{const m=crudo(CL[3]+suf(s))||'',e=Math.floor(exp(s,f.voc));return{niv:Math.min(2000,nivDe(e)),exp:e,d:JSON.stringify({h:heroe(s,f.voc),d:lee(CL[1]+suf(s)),q:lee(CL[2]+suf(s))}),m:m.length<390000?m:''}};
-function desempaca(s,c){ const d=JSON.parse(c.d),h=[null,null,null,null]; h[c.voc]=d.h; pon(CL[0]+suf(s),h); d.d?pon(CL[1]+suf(s),d.d):borra(CL[1]+suf(s)); d.q?pon(CL[2]+suf(s),d.q):borra(CL[2]+suf(s)); if(c.m)pon(CL[3]+suf(s),c.m); ponFicha(s,{n:c.n,voc:c.voc,rev:c.rev}); }
+const empaca=(s,f)=>{const m=crudo(CL[3]+suf(s))||'',e=Math.floor(exp(s,f.voc));return{niv:Math.min(2000,nivDe(e)),exp:e,d:JSON.stringify({h:heroe(s,f.voc),d:lee(CL[1]+suf(s)),q:lee(CL[2]+suf(s)),t:lee(CL[4]+suf(s))}),m:m.length<390000?m:''}};
+function desempaca(s,c){ const d=JSON.parse(c.d),h=[null,null,null,null]; h[c.voc]=d.h; pon(CL[0]+suf(s),h); d.d?pon(CL[1]+suf(s),d.d):borra(CL[1]+suf(s)); d.q?pon(CL[2]+suf(s),d.q):borra(CL[2]+suf(s)); d.t?pon(CL[4]+suf(s),d.t):borra(CL[4]+suf(s)); if(c.m)pon(CL[3]+suf(s),c.m); ponFicha(s,{n:c.n,voc:c.voc,rev:c.rev}); }
 // junta lo de la nube con lo de este dispositivo; devuelve la ficha o null si la cuenta no tiene personaje
 async function trae(){ const s=yo.uid,f=ficha(s); sinNube=false; let c; try{const q=await plazo(F.getDoc(REF()));c=q.exists()?q.data():null}catch(e){sinNube=true;return f}
   if(c){ const mia=f&&!f.cedido&&f.n===c.n&&f.voc===c.voc&&f.rev>0&&(f.rev===c.rev||f.sucio&&exp(s,f.voc)>c.exp); if(mia)ponFicha(s,{...f,rev:c.rev});else desempaca(s,c); return ficha(s) }
@@ -36,7 +38,7 @@ const estado=t=>{if(globalThis.CZ){CZ.estado=t;const c=$('cta');if(c)c.firstChil
 const M=$('inm'), di=(t,mal)=>{const e=$('ind');if(e){e.textContent=t||'';e.classList.toggle('mal',!!mal)}}; const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const bt=(x,fn,c)=>{const b=el('button',c,x);b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{await fn(b)}finally{b.disabled=false}};return b};
 function pinta(...q){ M.replaceChildren(...q.filter(Boolean),Object.assign(el('p'),{id:'ind'})); $('ind').setAttribute('role','status'); }
-const tarjeta=(s,f)=>{const d=el('div','pj'),i=el('img');i.src=`voc${f.voc}.webp${V}`;i.alt='';const t=el('div');t.append(el('b','',f.n),el('span','',`${VOC[f.voc][0]} · Nivel ${nivDe(exp(s,f.voc))}`));d.append(i,t);return d};
+const tarjeta=(s,f)=>{const d=el('div','pj'),i=el('img');{const c=cara(s,f.voc);i.src=c.f||`voc${c.s}.webp${V}`}i.alt='';const t=el('div');t.append(el('b','',f.n),el('span','',`${VOC[f.voc][0]} · Nivel ${nivDe(exp(s,f.voc))}`));d.append(i,t);return d};
 const APP=/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat/i.test(navigator.userAgent);
 // botones de otras cuentas: poner aqui 'facebook' o 'apple' cuando esten dados de alta en Firebase (sin eso darian error)
 const OTRAS=[],PROV={google:['Google',()=>new F.GoogleAuthProvider()],facebook:['Facebook',()=>new F.FacebookAuthProvider()],apple:['Apple',()=>new F.OAuthProvider('apple.com')]};
@@ -63,7 +65,7 @@ function confirma(){ const mira=async()=>{try{await yo.reload();yo=au.currentUse
   const n=el('p','nota','Te mandamos un correo a '),b=el('b','',yo.email); n.append(b,'. Ábrelo y toca el enlace para confirmar tu cuenta. Si no lo ves, busca en Spam.'); pinta(el('h2','','Confirma tu correo'),n,ok,pi); }
 function portada(){ const g=ficha('inv'); if(g){ pinta(tarjeta('inv',g),bt('Jugar',()=>juega('inv')),...accesos('Guardar',1),el('p','nota','Estás como invitado: este personaje solo vive en este dispositivo.'),pie('inv')) }
   else pinta(...accesos('Entrar'),bt('Jugar como invitado',()=>crea('inv'),'tres'),el('p','nota','Con una cuenta, tu personaje se guarda y lo sigues en cualquier dispositivo.')); }
-function pie(s){ const d=el('div','pie'); if(s!=='inv')d.append(bt('Cambiar de cuenta',async()=>{await F.signOut(au);yo=null;borra('cenizas-ultima');portada()},'tres')); if(!(s!=='inv'&&sinNube))d.append(bt('Borrar personaje',()=>borrar(s),'tres')); return d; }
+function pie(s){ const d=el('div','pie'); if(s!=='inv')d.append(bt('Cambiar de cuenta',async()=>{await F.signOut(au);yo=null;borra('cenizas-ultima');portada()},'tres')); d.append(bt('Apariencia',()=>aspecto(s),'tres')); if(!(s!=='inv'&&sinNube))d.append(bt('Borrar personaje',()=>borrar(s),'tres')); return d; }
 async function cuenta(){ if(falta())return confirma(); pinta(el('p','nota','Buscando tu personaje…')); const f=await trae(),g=ficha('inv'); if(f)return entrada(f);
   if(sinNube){pinta(el('p','nota','No pudimos abrir tu cuenta en este momento.'),bt('Reintentar',cuenta),bt('Jugar como invitado',()=>{yo=null;ficha('inv')?portada():crea('inv')},'dos'),pie('nube'));return}
   if(g)return pinta(tarjeta('inv',g),el('p','nota',`Tu cuenta aún no tiene personaje. ¿Llevamos a ${g.n} contigo?`),bt(`Sí, llevar a ${g.n}`,()=>lleva(g.n)),bt('Crear uno nuevo',()=>crea(yo.uid),'dos'));
@@ -76,20 +78,36 @@ const limpia=t=>t.replace(/\s+/g,' ').trim().split(' ').map(p=>p.charAt(0).toUpp
 const malNombre=n=>n.length<3?'El nombre necesita al menos 3 letras.':n.length>14?'El nombre puede tener hasta 14 letras.':!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)?$/.test(n)?'Usa solo letras y, si quieres, un espacio.':PROH.test(n)||VECINOS.test(n)?'Ese nombre no se puede usar. Prueba otro.':'';
 function campo(v){ const l=el('label','cam','Nombre'),i=el('input');i.id='inn';i.maxLength=14;i.autocomplete='off';i.autocapitalize='words';i.spellcheck=false;i.enterKeyHint='done';i.placeholder='¿Cómo te llamas?';if(v)i.value=v;l.append(i);return[l,i]}
 function rebautiza(g){ const [l,i]=campo(); const ok=bt('Usar este nombre',()=>{const n=limpia(i.value),m=malNombre(n);if(m)return di(m,1);return lleva(n)}); i.onkeydown=e=>{if(e.key==='Enter')ok.click()}; pinta(tarjeta('inv',g),el('p','nota',`Ya hay un jugador que se llama ${g.n}. Elige otro nombre y conservas todo lo demás.`),l,ok); i.focus(); }
-function crea(s){ let voc=-1; const vj=viejos(),hay=vj.some(q=>q); const g=el('div','voc');g.setAttribute('role','radiogroup');g.setAttribute('aria-label','Vocación');
-  const B=VOC.map(([n,t],i)=>{const b=el('button');b.setAttribute('role','radio');b.setAttribute('aria-checked','false');const im=el('img');im.src=`voc${i}.webp${V}`;im.alt='';const d=el('div');d.append(el('b','',n),el('span','',vj[i]?`Sigues con tu nivel ${vj[i]}`:t));b.append(im,d);b.onclick=()=>{voc=i;B.forEach((q,j)=>q.setAttribute('aria-checked',j===i));di('')};g.append(b);return b});
-  const [l,i]=campo(); const ok=bt('Crear personaje',async()=>{ const n=limpia(i.value),m=malNombre(n); if(voc<0)return di('Elige una vocación.',1); if(m){di(m,1);return i.focus()}
-    quitaPj(s); if(vj[voc])muevePj('',s); const f={n,voc,rev:0}; ponFicha(s,f);
-    if(s!=='inv'){ di('Guardando en tu cuenta…'); try{await estrena(f)}catch(e){ quitaPj(s); if(e&&e.code==='nombre'){di('Ese nombre ya es de otro jugador. Prueba otro.',1);return i.focus()} return di('No se pudo guardar en tu cuenta. Inténtalo otra vez en un momento.',1) } }
+// ---------- creador: vocacion y traje van por separado
+let vistaJs=null; const cargaVista=()=>vistaJs||(vistaJs=new Promise((ok,no)=>{const j=document.createElement('script');j.src='vista.js'+V;j.onload=()=>ok(window.VISTA);j.onerror=()=>{vistaJs=null;no()};document.head.append(j)}));
+function creador(L,voc,conVoc,vj){ const caja=el('div','cre'),iz=el('div','ver3'),c=el('canvas'),fx=el('img'),de=el('div','ctl'),tb=el('div','tabs'),pa=el('div','pan'); c.setAttribute('role','img');c.setAttribute('aria-label','Vista previa de tu personaje. Arrastra para girarlo.'); fx.alt='';fx.className='fija'; iz.append(fx,c,el('span','','Arrastra para girar')); de.append(tb,pa); caja.append(iz,de); tb.setAttribute('role','tablist');
+  let z=1,v3=null; const E={L,get voc(){return voc},foto:()=>{try{return v3&&!iz.classList.contains('sin')?v3.foto():''}catch(e){return''}}};
+  const ve=()=>{ fx.src=`voc${L.s}.webp${V}`; cargaVista().then(async v=>{ if(!c.isConnected)return; if(v3!==v){v.monta(c);v3=v} iz.classList.add('espera'); if(await v.pon(L,voc)){iz.classList.remove('espera','sin')} }).catch(()=>{iz.classList.add('sin');iz.classList.remove('espera')}) };
+  const opc=(x,on,fn,cl)=>{const b=el('button',cl);b.type='button';b.setAttribute('aria-pressed',!!on);b.append(...x);b.onclick=fn;return b};
+  const PES={ voc:['Vocación',()=>{const g=el('div','voc');VOC.forEach(([n,t],i)=>g.append(opc([el('b','',n),el('span','',vj&&vj[i]?`Sigues con tu nivel ${vj[i]}`:t)],voc===i,()=>{voc=i;di('');abre('voc');ve()})));return[g]}],
+    traje:['Traje',()=>{const g=el('div','tra');SKINS.forEach((k,i)=>{const im=el('img');im.src=`voc${i}.webp${V}`;im.alt='';g.append(opc([im,el('b','',k.n)],L.s===i,()=>{L.s=i;abre('traje');ve()}))});return[g,el('p','nota','Todos los trajes sirven para cualquier vocación. Solo cambian cómo te ves.')]}],
+    color:['Colores',()=>{const a=el('div','zon'),g=el('div','pal'); SKINS[L.s].z.forEach((n,i)=>{const m=el('i');if(L.c[i]>=0)m.style.background=COLORES[L.c[i]];else m.className='ori';a.append(opc([m,document.createTextNode(n)],z===i,()=>{z=i;abre('color')}))});
+      COLORES.forEach((h,i)=>{const b=opc([],L.c[z]===i,()=>{L.c[z]=i;abre('color');ve()});b.style.background=h;b.setAttribute('aria-label',NOMC[i%10]+[' claro','',' oscuro'][i/10|0]);g.append(b)});
+      const f=el('div','fil');f.append(bt('Color original',()=>{L.c[z]=-1;abre('color');ve()},'tres'),bt('Al azar',()=>{L.c=L.c.map(()=>Math.random()*30|0);abre('color');ve()},'tres'));return[a,g,f]}] };
+  const abre=k=>{ const fo=document.activeElement&&pa.contains(document.activeElement)?[...pa.querySelectorAll('button')].indexOf(document.activeElement):-1; tb.replaceChildren(...Object.keys(PES).filter(q=>conVoc||q!=='voc').map(q=>{const b=el('button','',PES[q][0]);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',q===k);b.onclick=()=>abre(q);return b})); pa.replaceChildren(...PES[k][1]()); if(fo>=0){const b=pa.querySelectorAll('button')[fo];b&&b.focus({preventScroll:true})} };
+  E.abre=abre; E.nodo=caja; abre(conVoc?'voc':'traje'); setTimeout(ve); return E; }
+const NOMC=['Gris','Rojo','Naranja','Amarillo','Verde','Turquesa','Azul','Violeta','Rosa','Marrón'];
+const modo=v=>M.parentElement.classList.toggle('crea',v);
+function crea(s){ const vj=viejos(),hay=vj.some(q=>q),L=limpio(null,0); const E=creador(L,-1,true,vj);
+  const [l,i]=campo(); const ok=bt('Crear personaje',async()=>{ const n=limpia(i.value),m=malNombre(n),voc=E.voc; if(voc<0){E.abre('voc');return di('Elige una vocación.',1)} if(m){di(m,1);return i.focus()}
+    const f=E.foto(); quitaPj(s); if(vj[voc])muevePj('',s); pon(CL[4]+suf(s),{...L,f}); ponFicha(s,{n,voc,rev:0});
+    if(s!=='inv'){ di('Guardando en tu cuenta…'); try{await estrena({n,voc,rev:0})}catch(e){ quitaPj(s); if(e&&e.code==='nombre'){di('Ese nombre ya es de otro jugador. Prueba otro.',1);return i.focus()} return di('No se pudo guardar en tu cuenta. Inténtalo otra vez en un momento.',1) } }
     if(hay)for(const k of CL){const v=crudo(k);if(v)pon(k+'-antes',v);borra(k)} juega(s) });
-  i.onkeydown=e=>{if(e.key==='Enter')ok.click()}; M.parentElement.classList.add('crea'); pinta(el('h2','','Crea tu personaje'),g,el('p','nota','Hay un personaje por cuenta, así que elige bien tu vocación.'),l,ok,bt('Volver',()=>{M.parentElement.classList.remove('crea');s==='inv'?portada():F.signOut(au).then(()=>{yo=null;borra('cenizas-ultima');portada()})},'tres')); }
+  i.onkeydown=e=>{if(e.key==='Enter')ok.click()}; modo(true); const fin=el('div','fin'); fin.append(l,ok); pinta(E.nodo,fin,bt('Volver',()=>{modo(false);s==='inv'?portada():F.signOut(au).then(()=>{yo=null;borra('cenizas-ultima');portada()})},'tres')); }
+function aspecto(s){ const f=ficha(s),c=cara(s,f.voc),L={s:c.s,c:[...c.c]},E=creador(L,f.voc,false),vuelve=()=>{modo(false);s==='inv'?portada():entrada(ficha(s))}; modo(true);
+  const fin=el('div','fin'); fin.append(bt('Guardar',async()=>{ pon(CL[4]+suf(s),{...L,f:E.foto()}); if(s!=='inv'){ di('Guardando…'); slot=s; const g=ficha(s); if(g)ponFicha(s,{...g,sucio:1}); await Promise.resolve(sube(1)); slot=null } vuelve() }),bt('Cancelar',vuelve,'dos')); pinta(E.nodo,fin); }
 function borrar(s){ const f=ficha(s),[l,i]=campo(); l.firstChild.textContent=`Escribe ${f.n} para confirmar`; i.placeholder='';
   const ok=bt('Borrar para siempre',async()=>{ if(clave(limpia(i.value))!==clave(f.n))return di('El nombre no coincide.',1); if(s!=='inv'){ di('Borrando…'); try{const b=F.writeBatch(db);b.delete(REF());b.delete(NOM(clave(f.n)));await plazo(b.commit())}catch(e){return di('No se pudo borrar. Inténtalo otra vez en un momento.',1)} } quitaPj(s); s==='inv'?portada():cuenta() },'peligro');
   pinta(tarjeta(s,f),el('p','nota','Se pierden su nivel, su equipo, su oro y sus misiones. No se puede deshacer.'),l,ok,bt('No borrar',()=>s==='inv'?portada():entrada(f),'dos')); i.focus(); }
 // ---------- entrar al juego
 let dentro=false;
-function juega(s){ if(dentro)return; dentro=true; slot=s; const f=ficha(s); if(s==='inv')pon('cenizas-ultima','i'); globalThis.CZ={suf:suf(s),voc:f.voc,n:f.n,estado:s==='inv'?'Invitado: este personaje solo vive en este dispositivo. Guárdalo con una cuenta desde el inicio.':'Guardando en tu cuenta…'};
-  $('carga').hidden=false; const I=$('ini'); I.classList.add('ya'); setTimeout(()=>{I.remove();parar()},500); const j=document.createElement('script');j.src='juego.js'+V;j.onerror=()=>{$('msg').textContent='No se pudo cargar el juego. Revisa tu internet y recarga la página.'};document.body.append(j);
+function juega(s){ if(dentro)return; dentro=true; slot=s; const f=ficha(s); if(s==='inv')pon('cenizas-ultima','i'); globalThis.CZ={suf:suf(s),voc:f.voc,n:f.n,look:cara(s,f.voc),estado:s==='inv'?'Invitado: este personaje solo vive en este dispositivo. Guárdalo con una cuenta desde el inicio.':'Guardando en tu cuenta…'};
+  $('carga').hidden=false; const I=$('ini'); I.classList.add('ya'); if(window.VISTA)VISTA.quita(); setTimeout(()=>{I.remove();parar()},500); const j=document.createElement('script');j.src='juego.js'+V;j.onerror=()=>{$('msg').textContent='No se pudo cargar el juego. Revisa tu internet y recarga la página.'};document.body.append(j);
   if(s!=='inv'){ sube(1); setInterval(()=>sube(),90000); addEventListener('visibilitychange',()=>{if(document.hidden)sube()}); addEventListener('pagehide',()=>sube()); addEventListener('online',()=>sube(1)); } }
 $('ctas').onclick=async b=>{ $('ctas').disabled=true; if(slot!=='inv'){estado('Guardando…');await Promise.resolve(subiendo).catch(()=>0);await Promise.resolve(sube()).catch(()=>0)} location.reload(); };
 // ---------- fuego vivo: brillo y chispas sobre la fogata de la portada

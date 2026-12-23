@@ -8,8 +8,10 @@ import * as CO from './combate.js';
 import {tienda} from './tienda.js';
 import {NPCS} from './npc.js';
 NPCS.forEach(p=>{p.gs=p.g;delete p.g});
+import {TONO,creaMat} from './mat.js';
+import {SKINS,tinte,limpio} from './traje.js';
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=31', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=32', Q=new URLSearchParams(location.search);
 const NE=1;
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
@@ -24,11 +26,7 @@ function talla(){
   rf&&rf.dispose();rf=new T.WebGLRenderTarget(W,H,{count:2,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false});P.uniforms.tB.value=rf.textures[0];P.uniforms.tZ.value=rf.textures[1];P.uniforms.tC.value=rt.textures[0];P.uniforms.tG.value=rt.textures[1];P.uniforms.tD.value=rt.depthTexture;P.uniforms.px.value.set(1/W,1/H);P.uniforms.k.value=H/alto/PPM;P.uniforms.vs.value.set(alto*as,alto);P.uniforms.as.value=as; 
 }
 // ---------- tono comun (luz por escalones = aspecto pintado)
-const TONO=`
-vec3 tono(vec3 m,vec3 a,vec3 b){
-  float g=dot(m,vec3(.299,.587,.114)); vec3 mo=(vec3(g)+(m-g)*.72)*vec3(.86,.97,1.)*.95;
-  vec3 L=mo+a*1.7*fl.x+b*2.*fl.y; float Y=dot(L,vec3(.299,.587,.114))+1e-5; float q=sqrt(Y/(1.+Y*.55))*11.; float f=floor(q); float r=clamp((q-f-.5)*2.2+.5,0.,1.);
-  float s=.45*q/11.+.55*(f+r)/11.; vec3 o=L*(s*s/Y); float l=dot(o,vec3(.299,.587,.114)); o=max(vec3(0.),l+(o-l)*1.12); return pow(min(o,vec3(1.4)),vec3(1./2.2)); }`;
+
 const U={fl:{value:new T.Vector2(1,1)},t:{value:0},pj:{value:[...Array(6)].map(()=>new T.Vector4(99,99,0,1))},tN:{value:null},};
 { // ruido de pincel
   const n=128,d=new Uint8Array(n*n*4),r=[...Array(5)].map((_,o)=>{const s=4<<o;return{s,v:Float32Array.from({length:s*s},Math.random)}});
@@ -37,20 +35,7 @@ const U={fl:{value:new T.Vector2(1,1)},t:{value:0},pj:{value:[...Array(6)].map((
 }
 // ---------- personajes
 const TLP=new T.TextureLoader(); const pincel=async(d,f)=>{ if(!NE)return; let t; try{t=await TLP.loadAsync('pin_'+f+'.jpg'+V)}catch(e){return} t.flipY=false;t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=2; d.scene.traverse(m=>{if(m.isMesh&&m.material.map&&m.material.map.image.width>64)m.material.map=t}); };
-const LU=[],LP=[...Array(NL)].map(()=>new T.Vector4()),LC=[...Array(NL)].map(()=>new T.Vector3()),matPJ=(map,id,bo=1,ga=1,br=0,ti=[1,1,1])=>new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:{...U,map:{value:map},id:{value:id},bo:{value:bo},ga:{value:ga},br:{value:br},ti:{value:new T.Vector3(...ti)},lp:{value:LP},lc:{value:LC}},vertexShader:`
-#include <common>
-#include <skinning_pars_vertex>
-out vec2 vu;out vec3 vn,vw;
-void main(){ vu=uv; vec3 objectNormal=normal; vec3 transformed=position;
-#include <skinbase_vertex>
-#include <skinnormal_vertex>
-#include <skinning_vertex>
- vn=normalize(mat3(modelMatrix)*objectNormal); vec4 w=modelMatrix*vec4(transformed,1.);vw=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-fragmentShader:`precision highp float;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec2 vu;in vec3 vn,vw;uniform sampler2D map;uniform float id,bo,ga,br;uniform vec3 ti;uniform vec2 fl;uniform vec4 lp[${NL}];uniform vec3 lc[${NL}];
-${TONO}
-void main(){ vec3 tx=texture(map,vu,${NE?'.2':'.9'}).rgb;vec3 a=pow(tx,vec3(2.45))*ti;float qe=br*smoothstep(.34,.62,tx.r-tx.b*1.15)*smoothstep(.10,.24,tx.g);float ag=dot(a,vec3(.33));a=max(vec3(0.),mix(vec3(ag),a,1.12))*.76*ga; vec3 n=normalize(vn+vec3(1e-4));${NE?'{float lu=dot(n,normalize(vec3(-.40,-.45,.79)));a*=mix(.62,1.10,smoothstep(.30,.46,lu));}':''} float up=n.z*.5+.5; vec3 m=a*(vec3(.12,.19,.30)*(.55+.9*up)+vec3(.16,.23,.36)*max(0.,dot(n,normalize(vec3(-.40,-.45,.79)))));
- vec3 fa=vec3(0.),fb=vec3(0.); for(int i=0;i<${NL};i++){if(lp[i].w<.01)break;vec3 d=lp[i].xyz-vw;float r=length(d);float k=max(0.,dot(n,d/r)*.75+.25)/(1.+r*r*1.1)*lp[i].w*.6;fa+=lc[i]*k;}
- vec3 rim=bo*vec3(.05,.08,.13)*pow(clamp(1.-dot(n,vec3(0.,-.656,.755)),0.,1.),2.5); o0=vec4(mix(tono(m+rim,a*fa,a*fb),vec3(1.,.30+.55*tx.g,.10),qe*(.72+.28*fl.x)),1.);o1=vec4(id,.5,.5,.5);}`});
+const LU=[],LP=[...Array(NL)].map(()=>new T.Vector4()),LC=[...Array(NL)].map(()=>new T.Vector3()),matPJ=creaMat({U,LP,LC,NL,NE});
 // ---------- fuego (cuadros identicos a los del video)
 const fuegos=[];
 function fuego(nom,p,esc=1,des=0,frio=0){ const f=META.F[nom],t=TX('f_'+nom+'.webp',1),w=f.cw/PPM*esc,h=f.ch/PPM*esc; const m=new T.Mesh(new T.PlaneGeometry(w,h).translate(0,h/2-(f.ch-f.up)/PPM*esc,0),new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:{map:{value:t},t:U.t,g:{value:new T.Vector2(f.cols,f.rows)},z:{value:des},fr:{value:frio}},vertexShader:`out vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -135,7 +120,7 @@ const ASIENTOS=[[-10.15,-17.62,0.20],[-9.35,-17.62,0.20],[-8.55,-17.62,0.20],[-7
 for(const q of ASIENTOS)(q[0]>257?circF:circ).push(q); for(const q of COFRES)(q[0]>257?cajasF:cajas).push(q);
 function choca(x,y,yo){ if(pared(x,y)||CO.tapaMuro(x,y,yo))return true; /* entre jugadores se atraviesan: nadie puede tapar una puerta */ if(!PJ.includes(yo))for(const p of PJ)if(p.g&&Math.hypot(x-p.x,y-p.y)<.55&&Math.hypot(x-p.x,y-p.y)<Math.hypot(yo.x-p.x,yo.y-p.y))return true; for(const p of NPCS)if(p.g&&Math.hypot(x-p.x,y-p.y)<.5&&Math.hypot(x-p.x,y-p.y)<Math.hypot(yo.x-p.x,yo.y-p.y))return true; for(const e of CO.ENEM)if(e!==yo&&e.vivo&&e.g&&!e.D.fijo){const d=Math.hypot(x-e.x,y-e.y);if(d<.36+e.D.r*.85&&d<Math.hypot(yo.x-e.x,yo.y-e.y))return true} return false; }
 // ---------- jugadores
-const YO=globalThis.CZ; /* cada cuenta lleva un solo heroe; los cuatro juntos solo existen en las pruebas */ const PJ=[['Caballero','Caballero',20.9,-17.5,-1.57],['Paladin','Paladín',17.4,-21.45,-1.3],['MagoNuevo','Mago',24.4,-21.45,-1.8],['Druida','Druida',25.8,-21.4,-1.9]].map(([f,n,x,y,a],i)=>({f,n,x,y,a,i})).filter(p=>!YO||p.i===YO.voc); if(YO)Object.assign(PJ[0],{x:20.9,y:-17.5,a:-1.57});
+const YO=globalThis.CZ; /* cada cuenta lleva un solo heroe; los cuatro juntos solo existen en las pruebas */ const PJ=[['Caballero','Caballero',20.9,-17.5,-1.57],['Paladin','Paladín',17.4,-21.45,-1.3],['MagoNuevo','Mago',24.4,-21.45,-1.8],['Druida','Druida',25.8,-21.4,-1.9]].map(([f,n,x,y,a],i)=>({f,n,x,y,a,i})).filter(p=>!YO||p.i===YO.voc); const LOOK=YO&&limpio(YO.look,YO.voc); if(YO)Object.assign(PJ[0],{x:20.9,y:-17.5,a:-1.57,f:SKINS[LOOK.s].f});
 let yo=PJ[0];
 let listo=false,viajando=false; function elige(i){ if(listo&&(CO.estaMuerto()||yo===PJ[i]))return; yo=PJ[i]; if(listo)CO.cambia(); document.querySelectorAll('#pjs button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i)); }
 if(YO)document.body.classList.add('uno'); else PJ.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p.n;b.dataset.p=p.f;b.onclick=e=>{elige(i);b.blur()};$('pjs').append(b)}); elige(0);
@@ -202,8 +187,8 @@ async function carga(){
   {const B=META.bosque,N=150,p=new Float32Array(N*3),q=new Float32Array(N*4),g=new T.BufferGeometry();let n=0;for(let k=0;k<6000&&n<N;k++){const x=B.u0+Math.random()*54,y=B.f0-4-Math.random()*32;if(suelo(x,y)==='0'&&suelo(x+(Math.random()-.5)*3,y-Math.random()*2.4)==='0')continue;p.set([x,y,.4+Math.random()*1.5],n*3);q.set([Math.random(),Math.random(),Math.random(),Math.random()],n*4);n++}g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('r',new T.BufferAttribute(q,4));
    luci=new T.Points(g,new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{t:U.t,k:P.uniforms.k},vertexShader:`attribute vec4 r;uniform float t,k;varying float a;void main(){vec3 p=position;p.x+=sin(t*(.25+r.x*.3)+r.y*6.3)*.7;p.y+=cos(t*(.2+r.z*.3)+r.w*6.3)*.5;p.z+=sin(t*(.4+r.w*.4)+r.x*6.3)*.3;a=smoothstep(.15,.9,sin(t*(.7+r.z*.9)+r.y*6.3));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);gl_PointSize=(2.+3.5*a)*k;}`,fragmentShader:`varying float a;void main(){float r=length(gl_PointCoord-.5);if(r>.5||a<.02)discard;gl_FragColor=vec4(.85,1.,.42,1.)*a*smoothstep(.5,.12,r);}`,blending:T.AdditiveBlending}));luci.frustumCulled=false}
   const GL=new GLTFLoader(); let k=0;
-  await Promise.all(esp);await Promise.all(PJ.map(async(q,i)=>{const d=await GL.loadAsync(q.f+'.glb'+V);await pincel(d,q.f);const g=new T.Group(),h=new T.Group();h.rotation.x=Math.PI/2;h.scale.setScalar(2.2);h.add(d.scene);g.add(h);
-    d.scene.traverse(m=>{if(m.isMesh){const t=m.material.map;t.colorSpace=T.NoColorSpace;m.material=matPJ(t,(10+q.i*6)/255);m.frustumCulled=false}});
+  await Promise.all(esp);await Promise.all(PJ.map(async(q,i)=>{const d=await GL.loadAsync(q.f+'.glb'+V);await pincel(d,q.f);const tj=LOOK&&LOOK.c.some(c=>c>=0)?tinte(LOOK,await TLP.loadAsync('zon_'+q.f+'.webp'+V)):null;const g=new T.Group(),h=new T.Group();h.rotation.x=Math.PI/2;h.scale.setScalar(2.2);h.add(d.scene);g.add(h);
+    d.scene.traverse(m=>{if(m.isMesh){const t=m.material.map;t.colorSpace=T.NoColorSpace;m.material=matPJ(t,(10+q.i*6)/255,1,1,0,[1,1,1],tj);m.frustumCulled=false}});
     q.mix=new T.AnimationMixer(d.scene);q.ac={};d.animations.forEach(a=>{a.tracks.forEach(t=>{if(/Hips\.position$/.test(t.name)){const v=t.values;for(let j=0;j<v.length;j+=3){v[j]=v[0];v[j+2]=v[2]}
       // sin avance propio: el juego mueve al personaje
     }});q.ac[/walk/.test(a.name)?'walk':'idle']=q.mix.clipAction(a)});

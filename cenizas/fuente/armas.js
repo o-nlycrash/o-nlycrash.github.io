@@ -43,3 +43,8 @@ const TONOS={espada:[{},{oro:'oroL',cuero:'moral',acero:'aceroL',aceroL:'blanco'
  rama:[{},{maderaO:'verde',hielo:'zafiro'},{maderaO:'azulO',hoja:'azulL',hielo:'zafiro'},{maderaO:'blanco',hoja:'azulL',hielo:'violeta',cuero:'azul'}],
  escudo:[{azul:'madera',hierro:'maderaO',aceroL:'hierro'},{azul:'acero',oro:'oroL'},{azul:'azul',hierro:'oro',aceroL:'oroL'}]};
 export const modelo=(n,t)=>{TI=(TONOS[n]&&TONOS[n][t])||{};const g=ARMAS[n]();TI={};return g};
+// arma en la mano segun la vocacion, con cualquier traje
+export function coloca(p,matPJ,nom,hueso,dir,arr,esc,id,corr=[0,0,0]){ const b=p.hu[hueso],m=new T.Mesh(ARMAS[nom](),matPJ(paleta,id)); m.frustumCulled=false; const x=new T.Vector3(...dir).normalize(),z=new T.Vector3(...arr),y=z.clone().cross(x).normalize();z.copy(x).cross(y); const pos=new T.Vector3().setFromMatrixPosition(b.matrixWorld),e=new T.Vector3().setFromMatrixColumn(b.matrixWorld,1).normalize(); pos.addScaledVector(e,.10*(p.D&&p.D.jefe?1.6:1)).add(new T.Vector3(...corr));
+    const Mx=new T.Matrix4().makeBasis(x,y,z).scale(new T.Vector3(esc,esc,esc)).setPosition(pos); m.matrixAutoUpdate=false; m.matrix.copy(b.matrixWorld).invert().multiply(Mx); b.add(m); return m; }
+export function armaDe(p,v,matPJ,id){ if(v===0){p.arma=coloca(p,matPJ,'espada','RightHand',[1,-.12,-.22],[0,-1,.2],1.12,id);coloca(p,matPJ,'escudo','LeftForeArm',[0,0,1],[.55,1,0],1.0,id,[.10,.10,0]);const s=p.esc=p.hu.LeftForeArm.children.at(-1);s.matrix.multiply(new T.Matrix4().makeRotationZ(-Math.PI/2))}
+  else if(v===1)p.arma=coloca(p,matPJ,'ballesta','RightHand',[.25,0,-1],[1,0,.25],1.05,id); else p.arma=coloca(p,matPJ,v===2?'baston':'rama','RightHand',[.10,0,1],[1,0,-.1],1.0,id); }

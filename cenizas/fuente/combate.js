@@ -4,7 +4,7 @@ import {RITMO,VOC,HECH,RUNAS,HUECOS,PAG,heroes,vmax,mmax,expDe,pide,gana,nuevos,
 import {poderes,aura} from './poderes.js';
 import {ICONOS} from './iconos.js';
 import {F,malla,pon,ya,estalla,avanza} from './fx.js';
-import {ARMAS,paleta,modelo,ESTILO} from './armas.js';
+import {ARMAS,paleta,modelo,ESTILO,coloca,armaDe} from './armas.js';
 import {ventana,abreLlave,cuenta,gasta,quita,suma,cabe,OBJ as COSAS} from './depot.js';
 import {tienda,equipo,arrancaTienda} from './tienda.js';
 import {EQ,POCION} from './objetos.js';
@@ -91,11 +91,8 @@ export function postura(p,dt,en=p===X.yo&&obj&&!muerto){ const i=p.pose??p.i; p.
 function huesos(p){ p.hu={}; p.g.traverse(b=>{if(b.isBone||/mixamorig/.test(b.name))p.hu[b.name.replace(/^mixamorig:?/,'')]=b}); p.mix.update(0); p.g.position.set(0,0,0);p.g.rotation.z=0;p.g.updateMatrixWorld(true); }
 const MOD=['espada','ballesta','baston','rama'],cat=(p,s)=>{const x=heroes[p.i].eq[s];return x?EQ[x[0]].t||0:0};
 export function rearma(p){ const t=cat(p,'arma'); if(p.ta!==t){p.ta=t;p.arma.geometry.dispose();p.arma.geometry=modelo(MOD[p.i],t)} if(p.esc){const x=heroes[p.i].eq.escudo;p.esc.visible=!!x;if(x&&p.te!==EQ[x[0]].t){p.te=EQ[x[0]].t;p.esc.geometry.dispose();p.esc.geometry=modelo('escudo',p.te)}} }
-function pone(p,nom,hueso,dir,arr,esc,id,corr=[0,0,0]){ const b=p.hu[hueso],m=new T.Mesh(ARMAS[nom](),X.matPJ(paleta,id)); m.frustumCulled=false; const x=new T.Vector3(...dir).normalize(),z=new T.Vector3(...arr),y=z.clone().cross(x).normalize();z.copy(x).cross(y); const pos=new T.Vector3().setFromMatrixPosition(b.matrixWorld),e=new T.Vector3().setFromMatrixColumn(b.matrixWorld,1).normalize(); pos.addScaledVector(e,.10*(p.D&&p.D.jefe?1.6:1)).add(new T.Vector3(...corr));
-    const Mx=new T.Matrix4().makeBasis(x,y,z).scale(new T.Vector3(esc,esc,esc)).setPosition(pos); m.matrixAutoUpdate=false; m.matrix.copy(b.matrixWorld).invert().multiply(Mx); b.add(m); return m; }
-export function viste(p){ huesos(p); const id=(10+p.i*6+3)/255;
-  if(p.i===0){p.arma=pone(p,'espada','RightHand',[1,-.12,-.22],[0,-1,.2],1.12,id);pone(p,'escudo','LeftForeArm',[0,0,1],[.55,1,0],1.0,id,[.10,.10,0]);const s=p.esc=p.hu.LeftForeArm.children.at(-1);s.matrix.multiply(new T.Matrix4().makeRotationZ(-Math.PI/2))}
-  else if(p.i===1)p.arma=pone(p,'ballesta','RightHand',[.25,0,-1],[1,0,.25],1.05,id); else p.arma=pone(p,p.i===2?'baston':'rama','RightHand',[.10,0,1],[1,0,-.1],1.0,id);
+const pone=(p,...a)=>coloca(p,X.matPJ,...a);
+export function viste(p){ huesos(p); armaDe(p,p.i,X.matPJ,(10+p.i*6+3)/255);
   p.ta=-1;rearma(p); p.punta=[1.05,.62,1.22,1.27][p.i]; p.g.position.set(p.x,p.y,.05);p.g.rotation.z=p.a; }
 const v=new T.Vector3(); const punta=p=>{p.arma.updateWorldMatrix(true,false);return v.set(p.punta,0,0).applyMatrix4(p.arma.matrixWorld).clone()};
 // ---------- numeros flotantes y avisos
