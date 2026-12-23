@@ -1,6 +1,6 @@
 // Pantalla de inicio: cuentas, creacion del personaje y guardado en la nube. El juego (juego.js) se carga al entrar.
 import {SKINS,COLORES,limpio,cual,zonasDe} from './traje-datos.js';
-const V='?v=38', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
+const V='?v=39', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
 const VOC=[['Caballero','Espada y escudo. Aguanta más que nadie.'],['Paladín','Ballesta. Pega fuerte desde lejos.'],['Mago','Fuego y rayo. Mucho daño, poca vida.'],['Druida','Hielo y tierra. El mejor curando.']];
 const CL=['heroes','deposito','misiones','mapa','traje'].map(k=>`cenizas-${k}-1`);
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, pon=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true}catch(e){return false}}, borra=k=>{try{localStorage.removeItem(k)}catch(e){}}, crudo=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -138,6 +138,7 @@ let vivo=true; const parar=()=>{vivo=false}; { const c=$('inf'),x=c.getContext('
     for(const p of Z){ const u=(p.u+s*p.v)%1,y=fy-30*e-u*460*e,X=fx+p.x*70*e+Math.sin(u*7+p.f)*26*e+u*40*e*Math.sin(s*.3+p.f),a=Math.sin(Math.PI*Math.min(1,u*1.15))*.9; x.fillStyle=`rgba(255,${150+60*(1-u)|0},70,${Math.max(0,a)})`;x.beginPath();x.arc(X,y,p.r*Math.max(.7,e*1.1)*(1-u*.5),0,7);x.fill(); } };
   if(!q)requestAnimationFrame(cuadro); }
 // ---------- arranque
+{const v=document.createElement('div');v.id='ver';v.textContent='v'+V.slice(3);v.setAttribute('aria-hidden','true');document.body.append(v)}
 $('carga').hidden=true; const ult=crudo('cenizas-ultima');
 if(ult==='g'){ pinta(el('p','nota','Abriendo tu cuenta…')); plazo(listo,12000).then(()=>yo?cuenta():portada(),()=>{portada();di('No hay conexión con las cuentas. Revisa tu internet.',1)}) } else { portada(); listo.then(()=>{if(yo&&!falta()&&ult!=='i'&&!ficha('inv')&&!dentro&&!M.querySelector('input'))cuenta()},()=>0); }
 {const l=document.createElement('link');l.rel='preload';l.as='script';l.href='juego.js'+V;setTimeout(()=>document.head.append(l),1200)}
