@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El mundo de las hermanas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hermanas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#8fd8ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-192.png">
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#8fd8ff;position:fixed;inset:0;font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#girar{position:absolute;inset:0;background:#7a5cd0;display:none;align-items:center;justify-content:center;z-index:5}
+#girar svg{width:40vw;animation:g 2.4s ease-in-out infinite}
+@keyframes g{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+@media (orientation:portrait){#girar{display:flex}}
+#papas{position:absolute;inset:0;background:rgba(40,28,90,.6);display:none;align-items:center;justify-content:center;z-index:6;padding:16px}
+#papas.on{display:flex}
+.caja{background:#fffdf8;color:#3b2f63;border-radius:26px;padding:22px 26px;width:min(760px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.caja h1{font-size:24px;margin:0 0 4px}.caja h2{font-size:17px;margin:20px 0 8px}.caja p{font-size:15px;line-height:1.4;margin:0 0 8px;color:#5d5287}
+.fila{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.fila label{flex:0 0 130px;font-size:16px}.fila input[type=range]{flex:1;min-width:180px;height:36px;accent-color:#e8488a}
+.b{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:14px;padding:11px 16px;min-height:44px;background:#ece6ff;color:#3b2f63}
+.b.on{background:#6a48c8;color:#fff}.b.rec{background:#d92f4b;color:#fff}.b.ok{background:#c22a6c;color:#fff}
+.b:focus-visible{outline:3px solid #ffb300}
+.voz{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;margin:8px 0;font-size:16px}
+#cuenta .b{font-size:26px;min-width:90px;min-height:70px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Juego El mundo de las hermanas"></canvas>
+<div id="girar"><svg viewBox="0 0 100 100"><rect x="28" y="10" width="44" height="80" rx="8" fill="#fff"/><rect x="33" y="17" width="34" height="62" rx="3" fill="#ffd34d"/><circle cx="50" cy="84.5" r="2.6" fill="#7a5cd0"/></svg></div>
+<div id="papas"><div class="caja" id="caja"></div></div>
+<script src="js/audio.js"></script>
+<script src="js/dibujo.js"></script>
+<script src="js/juego.js"></script>
+<script src="js/papas.js"></script>
+</body>
+</html>
