@@ -1,7 +1,7 @@
 // Efectos de combate: una sola llamada de dibujo con cuadros de cara a la camara.
 import {A} from './ajustes.js'; import * as T from 'three';
 const N=420;
-export const F={CHISPA:0,ANILLO:1,TAJO:2,FUEGO:3,VIROTE:4,HIELO:5,DESTELLO:6,COLUMNA:7,MARCO:8,HUMO:9,CRUZ:10,COPO:11,RAYO:12,HAZ:13,ESPINA:14,SOMBRA:15,ESPADA:16,BURBUJA:17,HOJA:18,GRIETA:19,PIEDRA:20,CRUZTAJO:21,LANZA:22,ALAS:23,OJO:24,SELLO:25,CALAVERA:26,ASTAS:27,MURO:28,LLAMITA:29};
+export const F={CHISPA:0,ANILLO:1,TAJO:2,FUEGO:3,VIROTE:4,HIELO:5,DESTELLO:6,COLUMNA:7,MARCO:8,HUMO:9,CRUZ:10,COPO:11,RAYO:12,HAZ:13,ESPINA:14,SOMBRA:15,ESPADA:16,BURBUJA:17,HOJA:18,GRIETA:19,PIEDRA:20,CRUZTAJO:21,LANZA:22,ALAS:23,OJO:24,SELLO:25,CALAVERA:26,ASTAS:27,MURO:28,LLAMITA:29,PISO:30};
 const vivos=[],yaCuadro=[];
 const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3)); g.setIndex([0,1,2,0,2,3]);
 const aP=new T.InstancedBufferAttribute(new Float32Array(N*3),3),aS=new T.InstancedBufferAttribute(new Float32Array(N*4),4),aC=new T.InstancedBufferAttribute(new Float32Array(N*4),4);
@@ -45,6 +45,8 @@ void main(){ float r=length(q),u=c.a,A=atan(q.y,q.x); vec3 C=c.rgb,o=vec3(0.); f
  else if(m==28){ float y=q.y*.5+.5,x=q.x; float al=smoothstep(0.,.10,u)*(1.-smoothstep(.90,1.,u)); float tp=.86+.10*sin(floor((x+1.)*2.5)*2.4+c.r*9.); float ex=step(abs(x),.94)*step(y,tp),in_=step(abs(x),.86)*step(y,tp-.045)*step(.02,y); float ju=step(.90,fract((x+1.)*1.25+.08))+step(.93,fract(y*3.3+floor((x+1.)*1.25)*.5)); float br=step(.965,ns(vec2(x*3.+y*5.-t*.9,y*2.)))*.5+smoothstep(.10,.0,abs(fract(x*.6-y*.9-t*.22)-.5))*.28; o=mix(vec3(.05,.08,.20),C*(.34+.40*y),in_); o=mix(o,C*1.25,min(1.,ju)*in_*.55); o+=vec3(.8,.9,1.)*br*in_; o+=C*.5*step(tp-.085,y)*in_; o*=ex*al; a=ex*al*.84; }
  else if(m==29){ // llama del color que se pida
    float n=ns(q*2.6+vec2(-t*9.,t*2.)); vec2 p=q; p.x=p.x*.72+.18; float d=length(p*vec2(1.,1.25+max(0.,-q.x)*.8))+(n-.5)*.55*smoothstep(.5,-1.,q.x)+u*.25; float e=step(d,.62); o=mix(C*.62,C,step(d,.48));o=mix(o,mix(C,vec3(1.,1.,.85),.55),step(d,.33));o=mix(o,vec3(1.,1.,.92),step(d,.17)); float v=1.-u*u; o*=e*v; a=e*v*.85; o+=C*exp(-r*r*4.)*.5*(1.-e)*smoothstep(1.,.7,r)*v; }
+ else if(m==30){ // aro de runas en el suelo: por detras del cuerpo no se ve
+   float v=smoothstep(0.,.25,u)*(1.-smoothstep(.75,1.,u)),B=A+t*.35; float f=smoothstep(.030,.012,abs(r-.93))+smoothstep(.024,.008,abs(r-.72)); float g=step(.45,fract(B*2.5465))*step(abs(r-.825),.050)*step(.25,fract(B*7.6395)); float gl=smoothstep(.40,.0,abs(r-.82))*.30*smoothstep(1.,.93,r); float tapa=1.-smoothstep(.46,.30,abs(q.x))*smoothstep(.05,.30,q.y); f=min(1.,f+g*.85); o=(mix(C,vec3(1.),.35)*f+C*gl)*v*tapa; a=f*.45*v*tapa; }
  else { float s=abs(sin(A*3.)); float f=step(r,.92)*step(s*r,.13)+step(r,.25); float w=step(abs(r-.58),.07)*step(s,.55); f=min(1.,f+w); o=C*f*(1.-u); a=f*(1.-u)*.8; }
  gl_FragColor=vec4(o,a); }`});
 export const malla=new T.Mesh(g,mat); malla.frustumCulled=false; malla.renderOrder=5;
