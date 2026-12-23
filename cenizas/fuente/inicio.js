@@ -1,5 +1,5 @@
 // Pantalla de inicio: cuentas, creacion del personaje y guardado en la nube. El juego (juego.js) se carga al entrar.
-const V='?v=30', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
+const V='?v=31', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
 const VOC=[['Caballero','Espada y escudo. Aguanta más que nadie.'],['Paladín','Ballesta. Pega fuerte desde lejos.'],['Mago','Fuego y rayo. Mucho daño, poca vida.'],['Druida','Hielo y tierra. El mejor curando.']];
 const CL=['heroes','deposito','misiones','mapa'].map(k=>`cenizas-${k}-1`);
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, pon=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true}catch(e){return false}}, borra=k=>{try{localStorage.removeItem(k)}catch(e){}}, crudo=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -13,7 +13,7 @@ const viejos=()=>{const h=lee(CL[0]);return Array.isArray(h)?h.map(q=>q&&q.exp>0
 let F=null,db,au,yo=null,sinNube=false,slot=null; const REF=()=>F.doc(db,'cenizas',yo.uid), NOM=k=>F.doc(db,'cenizasNombres',k);
 const clave=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ /g,'-');
 const listo=(async()=>{ const [{firebaseConfig},A,U,S]=await Promise.all([import(new URL('../firebase-config.js',location.href).href),import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
-  const ap=A.initializeApp(firebaseConfig,'cenizas'); au=U.getAuth(ap); db=S.getFirestore(ap); F={...U,...S}; // sesion propia: salir de aqui no toca la del otro juego
+  const ap=A.initializeApp(firebaseConfig,'cenizas'); au=U.getAuth(ap); au.languageCode='es'; db=S.getFirestore(ap); F={...U,...S}; // sesion propia: salir de aqui no toca la del otro juego
   await new Promise(ok=>{const q=U.onAuthStateChanged(au,u=>{yo=u;q();ok()})}); })();
 const plazo=(p,ms=9000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Object.assign(new Error('tarda'),{code:'tarda'})),ms))]);
 const empaca=(s,f)=>{const m=crudo(CL[3]+suf(s))||'',e=Math.floor(exp(s,f.voc));return{niv:Math.min(2000,nivDe(e)),exp:e,d:JSON.stringify({h:heroe(s,f.voc),d:lee(CL[1]+suf(s)),q:lee(CL[2]+suf(s))}),m:m.length<390000?m:''}};
@@ -38,13 +38,33 @@ const bt=(x,fn,c)=>{const b=el('button',c,x);b.onclick=async()=>{if(b.disabled)r
 function pinta(...q){ M.replaceChildren(...q.filter(Boolean),Object.assign(el('p'),{id:'ind'})); $('ind').setAttribute('role','status'); }
 const tarjeta=(s,f)=>{const d=el('div','pj'),i=el('img');i.src=`voc${f.voc}.webp${V}`;i.alt='';const t=el('div');t.append(el('b','',f.n),el('span','',`${VOC[f.voc][0]} · Nivel ${nivDe(exp(s,f.voc))}`));d.append(i,t);return d};
 const APP=/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat/i.test(navigator.userAgent);
-async function google(){ if(APP)return di('Google no deja entrar desde el navegador de esta app. Abre el juego en Chrome o Safari, o entra como invitado.',1); if(!F)return di('Todavía no hay conexión con las cuentas. Prueba en unos segundos o entra como invitado.',1);
-  di('Abriendo Google…'); try{ yo=(await F.signInWithPopup(au,new F.GoogleAuthProvider())).user; pon('cenizas-ultima','g'); await cuenta(); }
-  catch(e){ const c=e&&e.code||''; di(/closed|cancelled/.test(c)?'No terminaste de entrar. Puedes intentarlo otra vez.':/blocked/.test(c)?'Tu navegador bloqueó la ventana de Google. Permite las ventanas emergentes e inténtalo otra vez.':'No se pudo entrar con Google. Revisa tu internet e inténtalo otra vez.',1); } }
-function portada(){ const g=ficha('inv'); if(g){ pinta(tarjeta('inv',g),bt('Jugar',()=>juega('inv')),bt('Guardar con Google',google,'dos'),el('p','nota','Estás como invitado: este personaje solo vive en este dispositivo.'),pie('inv')) }
-  else pinta(bt('Entrar con Google',google),bt('Jugar como invitado',()=>crea('inv'),'dos'),el('p','nota','Con Google tu personaje se guarda y lo sigues en cualquier dispositivo.')); }
+// botones de otras cuentas: poner aqui 'facebook' o 'apple' cuando esten dados de alta en Firebase (sin eso darian error)
+const OTRAS=[],PROV={google:['Google',()=>new F.GoogleAuthProvider()],facebook:['Facebook',()=>new F.FacebookAuthProvider()],apple:['Apple',()=>new F.OAuthProvider('apple.com')]};
+const accesos=(v,c)=>['google',...OTRAS].map((k,i)=>bt(v+' con '+PROV[k][0],()=>google(k),i||c?'dos':'')).concat(bt(v+' con correo',()=>correo(false),'dos'));
+async function google(q='google'){ const N=PROV[q][0]; if(APP)return di(N+' no deja entrar desde el navegador de esta app. Entra con correo, o abre el juego en Chrome o Safari.',1); if(!F)return di(ESPERA,1);
+  di('Abriendo '+N+'…'); try{ yo=(await F.signInWithPopup(au,PROV[q][1]())).user; pon('cenizas-ultima','g'); await cuenta(); }
+  catch(e){ const c=e&&e.code||''; di(/closed|cancelled/.test(c)?'No terminaste de entrar. Puedes intentarlo otra vez.':/blocked/.test(c)?'Tu navegador bloqueó la ventana. Permite las ventanas emergentes e inténtalo otra vez.':/exists-with-different/.test(c)?'Ese correo ya tiene cuenta. Entra de la misma forma que la primera vez.':'No se pudo entrar con '+N+'. Revisa tu internet e inténtalo otra vez.',1); } }
+const ESPERA='Todavía no hay conexión con las cuentas. Prueba en unos segundos o entra como invitado.', JUEGO={url:location.origin+location.pathname};
+const caja=(t,at)=>{const l=el('label','cam',t),i=el('input');Object.assign(i,at);l.append(i);return[l,i]};
+function correo(nueva,ya=''){ const [l1,c]=caja('Correo',{type:'email',name:'email',autocomplete:'username',inputMode:'email',autocapitalize:'none',spellcheck:false,value:ya,maxLength:120}),[l2,k]=caja('Contraseña',{type:'password',name:'password',autocomplete:nueva?'new-password':'current-password',maxLength:80}); c.id='inc';k.id='ink';
+  const f=el('form','for'); f.noValidate=true; const ver=el('button','ver','Ver');ver.type='button';ver.onclick=()=>{const v=k.type==='password';k.type=v?'text':'password';ver.textContent=v?'Ocultar':'Ver';k.focus()};l2.append(ver);
+  const ok=bt(nueva?'Crear cuenta':'Iniciar sesión',async()=>{ const m=c.value.trim(),p=k.value; if(!/^\S+@\S+\.\S{2,}$/.test(m)){di('Escribe tu correo completo, por ejemplo nombre@gmail.com.',1);return c.focus()} if(p.length<(nueva?8:1)){di(nueva?'La contraseña necesita al menos 8 caracteres.':'Escribe tu contraseña.',1);return k.focus()} if(!F)return di(ESPERA,1);
+    di(nueva?'Creando tu cuenta…':'Entrando…'); try{ yo=(await (nueva?F.createUserWithEmailAndPassword:F.signInWithEmailAndPassword)(au,m,p)).user; pon('cenizas-ultima','g'); if(nueva)await manda(); await cuenta() }
+    catch(e){ const q=e&&e.code||''; di(/already-in-use/.test(q)?'Ese correo ya tiene cuenta (también vale si es de Ciudad OnlyCrash). Inicia sesión con ella.':/wrong|invalid-cred|not-found|invalid-login/.test(q)?'El correo o la contraseña no coinciden. Si entraste antes con Google, usa Google.':/invalid-email/.test(q)?'Ese correo no es válido. Revísalo.':/weak/.test(q)?'Esa contraseña es muy fácil. Prueba una más larga.':/too-many/.test(q)?'Demasiados intentos. Espera unos minutos y prueba otra vez.':'No se pudo entrar. Revisa tu internet e inténtalo otra vez.',1) } }); ok.type='submit'; const cl=ok.onclick; ok.onclick=null; f.onsubmit=e=>{e.preventDefault();cl.call(ok)};
+  f.append(l1,l2,ok); const pi=el('div','pie'); pi.append(bt(nueva?'Ya tengo cuenta':'Crear cuenta nueva',()=>correo(!nueva,c.value.trim()),'tres')); if(!nueva)pi.append(bt('Olvidé mi contraseña',()=>olvido(c.value.trim()),'tres')); pi.append(bt('Volver',()=>portada(),'tres'));
+  pinta(el('h2','',nueva?'Crea tu cuenta':'Entra con tu correo'),f,pi); }
+function olvido(ya){ const [l,c]=caja('Correo',{type:'email',autocomplete:'username',inputMode:'email',autocapitalize:'none',spellcheck:false,value:ya}); c.id='inc'; const ok=bt('Enviar enlace',async()=>{ const m=c.value.trim(); if(!/^\S+@\S+\.\S{2,}$/.test(m))return di('Escribe tu correo completo.',1); if(!F)return di(ESPERA,1); try{await F.sendPasswordResetEmail(au,m,JUEGO)}catch(e){if(!/not-found/.test(e&&e.code))return di(/too-many/.test(e&&e.code)?'Demasiados intentos. Espera unos minutos.':'No se pudo enviar. Inténtalo otra vez.',1)} di('Si ese correo tiene cuenta, te llegará un enlace para cambiar la contraseña. Mira también en Spam.') });
+  c.onkeydown=e=>{if(e.key==='Enter')ok.click()}; pinta(el('h2','','Recupera tu contraseña'),l,ok,bt('Volver',()=>correo(false,c.value.trim()),'tres')); }
+// cuenta de correo: hay que confirmarla con el enlace que llega
+let espera=0; const manda=()=>F.sendEmailVerification(yo,JUEGO).then(()=>{espera=Date.now()+60000;return true},e=>{if(/too-many/.test(e&&e.code))espera=Date.now()+60000;return false});
+const falta=()=>yo&&!yo.emailVerified&&(yo.providerData||[]).every(p=>p.providerId==='password');
+function confirma(){ const mira=async()=>{try{await yo.reload();yo=au.currentUser||yo;if(falta())return false;await yo.getIdToken(true);return true}catch(e){return false}}; let t=setInterval(async()=>{if(!M.contains(ok))return clearInterval(t);if(!document.hidden&&await mira()){clearInterval(t);if(M.contains(ok))cuenta()}},5000);
+  const ok=bt('Ya confirmé',async()=>{di('Revisando…');if(await mira()){clearInterval(t);return cuenta()}di('Todavía no aparece confirmada. Abre el enlace del correo y vuelve aquí.',1)}), pi=el('div','pie'); pi.append(bt('Enviar otra vez',async()=>{const q=Math.ceil((espera-Date.now())/1000);if(q>0)return di(`Espera ${q} segundos para pedir otro.`,1);di(await manda()?'Listo, te mandamos otro correo.':'No se pudo enviar. Prueba en unos minutos.')},'tres'),bt('Usar otra cuenta',async()=>{clearInterval(t);await F.signOut(au);yo=null;borra('cenizas-ultima');portada()},'tres'));
+  const n=el('p','nota','Te mandamos un correo a '),b=el('b','',yo.email); n.append(b,'. Ábrelo y toca el enlace para confirmar tu cuenta. Si no lo ves, busca en Spam.'); pinta(el('h2','','Confirma tu correo'),n,ok,pi); }
+function portada(){ const g=ficha('inv'); if(g){ pinta(tarjeta('inv',g),bt('Jugar',()=>juega('inv')),...accesos('Guardar',1),el('p','nota','Estás como invitado: este personaje solo vive en este dispositivo.'),pie('inv')) }
+  else pinta(...accesos('Entrar'),bt('Jugar como invitado',()=>crea('inv'),'tres'),el('p','nota','Con una cuenta, tu personaje se guarda y lo sigues en cualquier dispositivo.')); }
 function pie(s){ const d=el('div','pie'); if(s!=='inv')d.append(bt('Cambiar de cuenta',async()=>{await F.signOut(au);yo=null;borra('cenizas-ultima');portada()},'tres')); if(!(s!=='inv'&&sinNube))d.append(bt('Borrar personaje',()=>borrar(s),'tres')); return d; }
-async function cuenta(){ pinta(el('p','nota','Buscando tu personaje…')); const f=await trae(),g=ficha('inv'); if(f)return entrada(f);
+async function cuenta(){ if(falta())return confirma(); pinta(el('p','nota','Buscando tu personaje…')); const f=await trae(),g=ficha('inv'); if(f)return entrada(f);
   if(sinNube){pinta(el('p','nota','No pudimos abrir tu cuenta en este momento.'),bt('Reintentar',cuenta),bt('Jugar como invitado',()=>{yo=null;ficha('inv')?portada():crea('inv')},'dos'),pie('nube'));return}
   if(g)return pinta(tarjeta('inv',g),el('p','nota',`Tu cuenta aún no tiene personaje. ¿Llevamos a ${g.n} contigo?`),bt(`Sí, llevar a ${g.n}`,()=>lleva(g.n)),bt('Crear uno nuevo',()=>crea(yo.uid),'dos'));
   crea(yo.uid); }
@@ -68,7 +88,7 @@ function borrar(s){ const f=ficha(s),[l,i]=campo(); l.firstChild.textContent=`Es
   pinta(tarjeta(s,f),el('p','nota','Se pierden su nivel, su equipo, su oro y sus misiones. No se puede deshacer.'),l,ok,bt('No borrar',()=>s==='inv'?portada():entrada(f),'dos')); i.focus(); }
 // ---------- entrar al juego
 let dentro=false;
-function juega(s){ if(dentro)return; dentro=true; slot=s; const f=ficha(s); if(s==='inv')pon('cenizas-ultima','i'); globalThis.CZ={suf:suf(s),voc:f.voc,n:f.n,estado:s==='inv'?'Invitado: este personaje solo vive en este dispositivo. Guárdalo con Google desde el inicio.':'Guardando en tu cuenta…'};
+function juega(s){ if(dentro)return; dentro=true; slot=s; const f=ficha(s); if(s==='inv')pon('cenizas-ultima','i'); globalThis.CZ={suf:suf(s),voc:f.voc,n:f.n,estado:s==='inv'?'Invitado: este personaje solo vive en este dispositivo. Guárdalo con una cuenta desde el inicio.':'Guardando en tu cuenta…'};
   $('carga').hidden=false; const I=$('ini'); I.classList.add('ya'); setTimeout(()=>{I.remove();parar()},500); const j=document.createElement('script');j.src='juego.js'+V;j.onerror=()=>{$('msg').textContent='No se pudo cargar el juego. Revisa tu internet y recarga la página.'};document.body.append(j);
   if(s!=='inv'){ sube(1); setInterval(()=>sube(),90000); addEventListener('visibilitychange',()=>{if(document.hidden)sube()}); addEventListener('pagehide',()=>sube()); addEventListener('online',()=>sube(1)); } }
 $('ctas').onclick=async b=>{ $('ctas').disabled=true; if(slot!=='inv'){estado('Guardando…');await Promise.resolve(subiendo).catch(()=>0);await Promise.resolve(sube()).catch(()=>0)} location.reload(); };
@@ -80,5 +100,5 @@ let vivo=true; const parar=()=>{vivo=false}; { const c=$('inf'),x=c.getContext('
   if(!q)requestAnimationFrame(cuadro); }
 // ---------- arranque
 $('carga').hidden=true; const ult=crudo('cenizas-ultima');
-if(ult==='g'){ pinta(el('p','nota','Abriendo tu cuenta…')); plazo(listo,12000).then(()=>yo?cuenta():portada(),()=>{portada();di('No hay conexión con las cuentas. Revisa tu internet.',1)}) } else { portada(); listo.then(()=>{if(yo&&ult!=='i'&&!ficha('inv')&&!dentro&&!M.querySelector('input'))cuenta()},()=>0); }
+if(ult==='g'){ pinta(el('p','nota','Abriendo tu cuenta…')); plazo(listo,12000).then(()=>yo?cuenta():portada(),()=>{portada();di('No hay conexión con las cuentas. Revisa tu internet.',1)}) } else { portada(); listo.then(()=>{if(yo&&!falta()&&ult!=='i'&&!ficha('inv')&&!dentro&&!M.querySelector('input'))cuenta()},()=>0); }
 {const l=document.createElement('link');l.rel='preload';l.as='script';l.href='juego.js'+V;setTimeout(()=>document.head.append(l),1200)}

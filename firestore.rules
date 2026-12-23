@@ -830,6 +830,7 @@ service cloud.firestore {
       }
       allow get: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn() && request.auth.uid == uid && buenPj(request.resource.data)
+        && (request.auth.token.firebase.sign_in_provider != 'password' || request.auth.token.email_verified == true)
         && request.resource.data.rev == 1 && request.resource.data.cr == request.time
         && getAfter(/databases/$(database)/documents/cenizasNombres/$(request.resource.data.k)).data.uid == uid;
       allow update: if signedIn() && request.auth.uid == uid && buenPj(request.resource.data)
