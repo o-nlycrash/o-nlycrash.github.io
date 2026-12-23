@@ -19,7 +19,7 @@ export const BIO={
  glaciar:{s:'hielo',s2:'nieve',na:[[['roca_hielo0','roca_hielo1'],1.3],[['cri_azul'],.18],[['pinon2'],.4]],mo:'hielo',md:.22},
  estepa:{s:'estepa',s2:'tierra',na:[[['seco1','otono1'],.45],[['arbs','zarza'],1.7],[['roca_gris1','roca_roja1'],.5]],mo:'roja',md:.07},
  volcan:{s:'ceniza',s2:'roca',na:[[['roca_negra0','roca_negra1'],1.5],[['seco0','seco2'],.7],[['lava'],.35],[['cri_rojo','huesos'],.10]],mo:'negra',md:.24},
- pesadilla:{s:'purpura',s2:'negro',na:[[['purp0','purp1','seco0'],1.9],[['seta2','zarza'],1.0],[['roca_morada0','roca_morada1'],.7],[['cri_morado'],.16],[['huesos'],.1]],mo:'morada',md:.12},
+ pesadilla:{s:'purpura',s2:'ceniza',na:[[['purp0','purp1','seco0'],1.9],[['seta2','zarza'],1.0],[['roca_morada0','roca_morada1'],.7],[['cri_morado'],.16],[['huesos'],.1]],mo:'morada',md:.12},
  ruina:{s:'adoquin',s2:'tierra',na:[[['ruina0','colr_gris','col_gris'],.8],[['seco1','zarza','mata1'],1.0],[['roca_gris1'],.6]],mo:'gris',md:.03},
  cementerio:{s:'pasto',s2:'tierra',na:[[['tumba0','tumba1','tumba2'],3.0],[['seco0','seco1','seco2'],1.1],[['zarza','huesos'],.5]],mo:'gris',md:.0},
  granja:{s:'trigo',s2:'prado',na:[[['espanta','pajar'],.16]],mo:'gris',md:0},

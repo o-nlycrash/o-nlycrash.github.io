@@ -25,7 +25,7 @@ for(const k of['filoS','huesosB','cetroS','baculoS','eszarza','cornam','corazaM'
 export const INICIO=['espada','ballesta','brasa','rama'];
 // lo que se vende en la tienda y lo que pagan por el botin
 export const POCION={vida:{p:50,c:'v',a:[70,110]},mana:{p:56,c:'m',a:[50,80]},vidaG:{p:115,nv:8,c:'v',a:[170,250]},manaG:{p:93,nv:8,c:'m',a:[120,180]}};
-export const PAGA={cola:6,hueso:5,oxidada:28,sello:350,ascuaV:17,placaN:42,corona:650,piel:15,colmillo:8,seda:13,corazonB:480,perla:55,ron:22,escama:620,calabaza:2,flecha:1,vida:12,mana:14,vidaG:28,manaG:23};
+export const PAGA={pelot:34,cuerno:52,escamal:46,aguijon:58,venda:70,colmilloo:62,nucleog:120,flechae:38,escamad:190,cuernod:260,cola:6,hueso:5,oxidada:28,sello:350,ascuaV:17,placaN:42,corona:650,piel:15,colmillo:8,seda:13,corazonB:480,perla:55,ron:22,escama:620,calabaza:2,flecha:1,vida:12,mana:14,vidaG:28,manaG:23};
 // runas en la tienda: precio de compra y de venta
 export const RUNA={r_dardo:14,r_campo:32,r_rayo:38,r_vida:90,r_para:80,r_fuego:52,r_hielo:52,r_muro:85,r_fin:120,r_espina:24,r_piedra:52,r_trueno:52,r_santa:46,r_explo:75,r_vidas:210}, BLANCA=10;
 for(const k in RUNA)PAGA[k]=Math.max(3,Math.round(RUNA[k]*.22)); PAGA.runaB=3;

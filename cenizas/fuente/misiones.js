@@ -1,6 +1,6 @@
 // Misiones: quien las da, que piden, donde se hace y que pagan. El avance es de la cuenta; la experiencia, del heroe que cobra.
 import {OBJ,abreLlave,llave,cuenta,quita,suma,cabe,cobra,mochila,LLENA} from './depot.js';
-import {heroes,VOC} from './reglas.js';
+import {heroes,VOC} from './reglas.js'; import {MISM,GENTE,LINM} from './mis-mundo.js';
 const $=i=>document.getElementById(i), N=n=>Math.floor(n).toLocaleString('es'), LL='cenizas-misiones-1'+(globalThis.CZ?CZ.suf:'');
 const c1=(i,f)=>[68.1+i,8.5-f], c2=(i,f)=>[122.1+i,8.5-f], bo=(i,f)=>[176.1+i,10.9-f], al=(i,f)=>[338.1+i,8.5-f];
 // obj: m matar, t traer, v visitar (nombre del lugar), h hablar. en: punto que marca el mapa. d: donde se consigue
@@ -56,12 +56,13 @@ export const MIS=[
  {id:'senor',de:'Padre Osric',nv:14,tras:'brasas',n:'El Señor de las Cenizas',ofr:'Este pueblo lleva su nombre por él. Quemó a los suyos para no morir, y sigue sentado en su trono. Baja y termina lo que nadie pudo terminar.',vas:'Lleva las mejores pociones. Y no te quedes quieto cuando llueva fuego.',fin:'Se acabó... Siglos rezando y se acabó hoy, contigo. Mientras este templo esté en pie, tu nombre se dirá aquí.',
   obj:[{m:['senor'],k:1,x:'Señor de las Cenizas',d:'Fosas de Ceniza, trono',en:c2(13.5,25.9)}],exp:4200,oro:3000,da:[['vidaG',6],['manaG',6],['r_fin',4]]}
 ];
+MIS.push(...MISM);
 const POR=Object.fromEntries(MIS.map(q=>[q.id,q]));
 let D={}; try{const o=JSON.parse(localStorage.getItem(LL));if(o&&typeof o==='object'&&!Array.isArray(o))for(const q of MIS){const x=o[q.id];if(x===1)D[q.id]=1;else if(Array.isArray(x))D[q.id]=q.obj.map((b,i)=>Math.max(0,Math.min(b.k||1,x[i]|0)))}}catch(e){}
 const guarda=()=>{try{localStorage.setItem(LL,JSON.stringify(D))}catch(e){}};
 const van=(q,i)=>{const b=q.obj[i];return b.t?Math.min(b.k,cuenta(b.t)):b.h?1:D[q.id][i]}, de=b=>b.k||1, activa=q=>Array.isArray(D[q.id]), lista=q=>activa(q)&&q.obj.every((b,i)=>van(q,i)>=de(b)), nombre=b=>b.t?OBJ[b.t].n:b.x;
 const abierta=q=>!D[q.id]&&(!q.tras||D[q.tras]===1);
-let C, sig=''; const niv=()=>heroes[C.yo.i].n;
+let C, sig=''; const npcDe=n=>C.NPCS.find(p=>p.n===n)||GENTE[n]; const niv=()=>heroes[C.yo.i].n;
 // lo que un vecino tiene para ti: cobrar > ofrecer > en curso
 export function de_(n){ let m=null; for(const q of MIS){ if((q.a||q.de)===n&&lista(q)&&niv()>=q.nv)return{t:'fin',q}; } for(const q of MIS)if(q.de===n&&abierta(q)&&niv()>=q.nv)return{t:'nueva',q}; for(const q of MIS)if((q.de===n||q.a===n)&&activa(q)&&!m)m={t:'curso',q}; return m; }
 const premio=q=>`<b>${N(q.exp)}</b> de experiencia · <b>${N(q.oro)}</b> de oro`+q.da.map(([k,n])=>` · <b>${n>1?n+'× ':''}${OBJ[k].n}</b>`).join('');
@@ -77,19 +78,19 @@ export const reserva=k=>MIS.reduce((a,q)=>a+(activa(q)?q.obj.reduce((s,b)=>s+(b.
 // marcas sobre los vecinos y en el mapa
 const MK={fin:['?','#ffd45e'],nueva:['!','#ffd45e'],curso:['?','#8d95a0']};
 export const marca=n=>{const m=de_(n);return m?MK[m.t]:null};
-export function destinos(){ const o=[]; for(const q of MIS)if(activa(q)){ if(lista(q)){const p=C.NPCS.find(p=>p.n===(q.a||q.de));o.push({x:p.x,y:p.y,ya:1})} else q.obj.forEach((b,i)=>{if(van(q,i)<de(b))o.push({x:b.en[0],y:b.en[1],r:b.m||b.t?1:0})}) } return o; }
+export function destinos(){ const o=[]; for(const q of MIS)if(activa(q)){ if(lista(q)){const p=npcDe(q.a||q.de);if(p)o.push({x:p.x,y:p.y,ya:1})} else q.obj.forEach((b,i)=>{if(van(q,i)<de(b))o.push({x:b.en[0],y:b.en[1],r:b.m||b.t?1:0})}) } return o; }
 // panel pequeno: las dos misiones mas cercanas a terminar
 export function pinta(){ const A=MIS.filter(activa),de1=A.filter(q=>SG.includes(q.id)),q=[...de1,...A.filter(q=>lista(q)&&!de1.includes(q)),...A.filter(q=>!lista(q)&&!de1.includes(q))].slice(0,Math.max(2,Math.min(3,de1.length))); const h='<b class="tt">Misiones</b>'+(q.length?q.map(q=>lista(q)?`<span class="ok">${q.n}<em>${vuelve(q)}</em></span>`:`<span>${q.n}${q.obj.map((b,i)=>van(q,i)>=de(b)?'':`<em>${nombre(b)}${de(b)>1||b.t?' '+van(q,i)+'/'+de(b):''}</em>`).join('')}</span>`).join(''):'<span><em>'+(MIS.some(q=>abierta(q)&&niv()>=q.nv)?'Busca a quien tenga un <b>!</b>':'Sube de nivel para más')+'</em></span>'); if(h!==sig){sig=h;$('mis').innerHTML=h} if(!$('dia').hidden)diario(); }
 // registro: las misiones van por historias; se toca una para leerla, verla en el mapa o seguirla
-const LIN=[['Bajo el cementerio',['ratas','colas','luz','huesos','acero','guardian']],['El Bosque de las Sombras',['lobos','mensaje','bandidos','corazon']],['El secreto de Puerto Bruma',['cuentas','faro','redes','abrigos','aranas','quilla','llave','plaga','negro','ahogados','valvulas','marea']],['El fuego del primer rey',['brasas','caidos','senor']]];
+const LIN=[['Bajo el cementerio',['ratas','colas','luz','huesos','acero','guardian']],['El Bosque de las Sombras',['lobos','mensaje','bandidos','corazon']],['El secreto de Puerto Bruma',['cuentas','faro','redes','abrigos','aranas','quilla','llave','plaga','negro','ahogados','valvulas','marea']],['El fuego del primer rey',['brasas','caidos','senor']]],MUN=new Set(LINM.map(l=>l[0])); LIN.push(...LINM);
 let fil='todas',sel='',dsig='',LS='cenizas-sigue-1'+(globalThis.CZ?CZ.suf:''),SG=[]; try{const o=JSON.parse(localStorage.getItem(LS));if(Array.isArray(o))SG=o.filter(x=>POR[x])}catch(e){}
-const donde=p=>{const v=C.NPCS.find(q=>q.n===p);return v.x>=900?v.o.replace(/^.* de /,''):v.x>257?'Puerto Bruma':v.x>170?'Campamento del bosque':'Pueblo de las Cenizas'}, est_=q=>D[q.id]===1?'ok':lista(q)?'co':activa(q)?'cu':q.tras&&D[q.tras]!==1?'ce':niv()<q.nv?'nv':'di';
+const donde=p=>{const v=npcDe(p);return v.x>=900?v.o.replace(/^.* de /,''):v.x>257?'Puerto Bruma':v.x>170?'Campamento del bosque':'Pueblo de las Cenizas'}, est_=q=>D[q.id]===1?'ok':lista(q)?'co':activa(q)?'cu':q.tras&&D[q.tras]!==1?'ce':niv()<q.nv?'nv':'di';
 const TX={ok:'Cumplida',co:'Por cobrar',cu:'En curso',di:'Disponible',nv:'Más nivel',ce:'Bloqueada'};
-function punto(q){ const e=est_(q); if(e==='cu'){const i=q.obj.findIndex((b,i)=>van(q,i)<de(b)&&!b.h);if(i>=0)return q.obj[i].en} const p=C.NPCS.find(p=>p.n===(e==='di'||e==='nv'?q.de:q.a||q.de));return[p.x,p.y]; }
+function punto(q){ const e=est_(q); if(e==='cu'){const i=q.obj.findIndex((b,i)=>van(q,i)<de(b)&&!b.h);if(i>=0)return q.obj[i].en} const p=npcDe(e==='di'||e==='nv'?q.de:q.a||q.de);return[p.x,p.y]; }
 function hoja(q,e){ if(e==='ce')return`<p>Se abre al cumplir <b>${POR[q.tras].n}</b>.</p>`; return`<p class="dq">«${e==='ok'?q.fin:q.ofr}»<small>${e==='ok'?q.a||q.de:q.de}, ${donde(e==='ok'?q.a||q.de:q.de)}</small></p>${e==='co'?`<p class="vu">${vuelve(q)} · ${donde(q.a||q.de)}</p>`:e==='nv'?`<p><u>Te falta nivel: pide ${q.nv}.</u></p>`:e==='di'?`<p>Habla con <b>${q.de}</b> para empezarla.</p>`:''}${e==='ok'?`<p>Recibiste: ${premio(q)}</p>`:detalle(q)}${e==='ok'?'':`<div class="db"><button data-p="${q.id}">Ver en el mapa</button>${e==='cu'||e==='co'?`<button data-s="${q.id}" aria-pressed="${SG.includes(q.id)}">${SG.includes(q.id)?'Siguiendo':'Seguir'}</button>`:''}</div>`}`; }
 function diario(f){ const ok=MIS.filter(q=>D[q.id]===1).length; $('diac').textContent=`${ok} de ${MIS.length} cumplidas`; const va=q=>{const e=est_(q);return fil==='todas'||fil==='curso'&&(e==='cu'||e==='co')||fil==='nuevas'&&(e==='di'||e==='nv')||fil==='ok'&&e==='ok'};
   let h=`<div class="df" role="group" aria-label="Filtro">${[['todas','Todas'],['curso','En curso'],['nuevas','Disponibles'],['ok','Cumplidas']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${fil===k}">${n}</button>`).join('')}</div>`,n=0;
-  for(const[t,I]of LIN){ const L=I.map(k=>POR[k]).filter(va); if(!L.length)continue; n++; const c=I.filter(k=>D[k]===1).length; h+=`<h3>${t}<span>${c}/${I.length}</span></h3><i class="dl"><u style="transform:scaleX(${c/I.length})"></u></i>`+L.map(q=>{const e=est_(q),a=sel===q.id;return`<article class="${e}"><button data-q="${q.id}" aria-expanded="${a}"><b>${e==='ce'?'???':q.n}</b><span>${e==='nv'?'Nivel '+q.nv:TX[e]}</span></button>${a?`<div>${hoja(q,e)}</div>`:''}</article>`}).join(''); }
+  for(const[t,I]of LIN){ if(MUN.has(t)&&!I.some(k=>D[k]||POR[k].nv<=niv()+4))continue; const L=I.map(k=>POR[k]).filter(va); if(!L.length)continue; n++; const c=I.filter(k=>D[k]===1).length; h+=`<h3>${t}<span>${c}/${I.length}</span></h3><i class="dl"><u style="transform:scaleX(${c/I.length})"></u></i>`+L.map(q=>{const e=est_(q),a=sel===q.id;return`<article class="${e}"><button data-q="${q.id}" aria-expanded="${a}"><b>${e==='ce'?'???':q.n}</b><span>${e==='nv'?'Nivel '+q.nv:TX[e]}</span></button>${a?`<div>${hoja(q,e)}</div>`:''}</article>`}).join(''); }
   if(!n)h+=`<p class="he">${fil==='curso'?'No tienes misiones en curso. Mira en Disponibles quién te necesita.':fil==='ok'?'Todavía no cumples ninguna.':'No hay misiones nuevas por ahora.'}</p>`; if(h===dsig&&!f)return; dsig=h; const y=$('dial').scrollTop; $('dial').innerHTML=h; $('dial').scrollTop=f===2?0:y; }
 export const dia={get abierta(){return !$('dia').hidden},abre(){$('dia').hidden=false;const A=MIS.filter(activa);if(!sel&&A.length)sel=(A.find(lista)||A[0]).id;diario(2);$('diav').focus({preventScroll:true})},cierra(){$('dia').hidden=true}};
 export const pruebaM={MIS,POR,lista,activa,get D(){return D},pon(o){D=o;guarda();pinta()}};
