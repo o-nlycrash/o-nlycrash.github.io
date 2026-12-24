@@ -456,7 +456,7 @@ async function charla(p,d){let h=null,ok=false,mal=null,ult='';const des={},vivo
  await AMIGA.corre(Object.assign({quien:p.i,estado:estadoH(p)},d),r=>{if(!vivo())return;if(r.error||r.nada){mal=r;return}
   if(r.dijo){const a=abre();if(a)a.mas(['es',pick(OI_),HADA[p.i].tono]);return}
   if(r.t){ok=true;ult=(ult+' '+r.t).slice(-160);p.mic='';const b=new Promise(s=>des[r.n]=s),a=abre();if(a)a.mas([r.l,r.t,HADA[p.i].tono,b]);return}
-  if('a'in r){if(des[r.n])des[r.n](r.a);return}
+  if('a'in r){if(des[r.n])des[r.n](r.g?{g:r.g}:r.a);return}
   if('plano'in r){if(r.plano){p.baila=1;ponPlano(p,r.plano)}else construye(p,'corazon');return}
   if('fin'in r){if(h)h.fin();if(r.en)p.pal={es:r.es,en:r.en,t:8};if(d.evento&&['viajar','construir'].includes(r.accion))return;if(r.accion==='construir'&&!construye(p,r.que)){p.baila=9;p.desc=20;di3(p,[['es','¡Abracadabra!']]);chis3(p.x,p.y+1.7,p.z,['#fff3a0','#ffc2e8','#fff'],30,1.3);return}if(r.accion!=='construir')hazH(p,{accion:r.accion,que:r.que,n:r.num})}});
  Object.values(des).forEach(s=>s(null));if(h)h.fin();if(vivo()){p.mic='';if(ok){p.plati=true;p.preg_=/\?|dilo|repite|ahora t/i.test(ult)}}return ok?null:mal||{error:'red'}}

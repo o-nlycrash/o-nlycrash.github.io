@@ -15,7 +15,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: 15deffcebc1fa28ac036b5cdb32e92f3
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: hermanas/fuente/amiga }
+        with: { sparse-checkout: hermanas/fuente }
       - name: Subir a Cloudflare
         working-directory: hermanas/fuente/amiga
         run: npx --yes wrangler@4 deploy

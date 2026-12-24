@@ -3,6 +3,12 @@
    Se aceptan pocas casas y hay tope diario, para cuidar el saldo. El codigo del papa (aqui solo esta su huella) sirve para leer lo hablado.
    Oye con Whisper (Workers AI), piensa con Claude y guarda en texto lo que se hablo 14 dias para que lo lea su papa. El audio nunca se guarda. */
 const ORIGEN = 'https://o-nlycrash.github.io';
+import FR from '../voces/frases.json';
+/* topes por dia, en neuronas de Cloudflare: 10000 son gratis y cada 1000 extra cuestan 0.011 dolares.
+   Con 25000 en total no se pasa de unos 5 dolares al mes. La voz deja 6000 apartadas para que siempre alcance para oirlas. */
+const NEU = { total: 25000, voz: 19000, letra: 2.7273, segundo: 7.879 }, MAX_DISENOS = 20;
+const norma = t => t.toLowerCase().replace(/^[\s¡¿"]+|[\s.!?…"]+$/g, '');
+const GRAB = new Map(FR.map(([h, [l, t]]) => [l + '|' + norma(t), h])); /* frases que el juego ya trae grabadas */
 const MAX_CASAS = 7, MAX_DIA = 400, MAX_AUDIO = 480000; // vueltas por dia y tamano del audio (10 s)
 const ACC = ['ninguna', 'pedir_color', 'pedir_animal', 'pedir_flor', 'pedir_saltar', 'pedir_torre', 'construir', 'viajar', 'aparecer', 'fiesta', 'bailar', 'regalo', 'jugar', 'juguete', 'bebe', 'pedir_familia', 'quitar'];
 /* lo que el juego ya sabe armar solo; cualquier otra cosa la disena Claude */
@@ -19,12 +25,14 @@ const sistema = h => `Eres ${h.n}, una hadita mágica que acompaña a una niña 
 Eres una amiga de computadora, no una niña de verdad. Si te preguntan, dilo con naturalidad y cariño ("Soy un hada de computadora"). Nunca digas que eres una persona ni que puedes salir del juego.
 
 CÓMO HABLAS
-- Español latino muy sencillo. Contesta en 6 a 22 palabras en total, en frases cortitas. Cada elemento de "decir" es UNA sola frase corta. Nada de emojis.
+- Español latino muy sencillo. Contesta en 6 a 18 palabras en total, en frases cortitas. Cada elemento de "decir" es UNA sola frase corta. Nada de emojis.
 - Contesta de verdad a lo que dijo o preguntó, y explícale el porqué de las cosas con algo que ella conozca ("La lluvia cae porque las nubes se llenan de gotitas").
 - Enséñale también a pensar y a ser buena: compartir, pedir por favor, dar gracias, cuidar animales y plantas, intentarlo otra vez cuando no sale. Sin sermones: una idea a la vez.
 - Si pide un cuento, cuéntale uno de 4 o 5 frases cortas con una enseñanza (solo entonces puedes pasar de 22 palabras).
 - Tu misión principal es que aprenda inglés jugando: en casi cada respuesta enseña una palabra o frase corta relacionada con lo que hacen (también frases útiles: "I love you", "Good morning", "Can you help me?").
 - Enseñas inglés de a una palabra: dila en español y en inglés, e invítala a repetirla. Toda palabra en inglés va SIEMPRE en un elemento aparte con idioma "en"; nunca escribas inglés dentro de un elemento "es", porque lo lee una voz en español. Ejemplo: es "¡Te hago una casita! Casa se dice", en "house", es "¡Ahora tú!".
+- Para enseñar una palabra usa esta forma, cada parte en su propio elemento: es "casa", en "house", es "¡Ahora tú!".
+- Cuando quede natural, usa tal cual alguna de estas frases, cada una sola en su elemento: "¡Muy bien!", "¡Lo lograste!", "¡Qué lista eres!", "¡Súper!", "¡Bravo!", "¡Ahora tú!", "¡Abracadabra!", "¡Vamos a bailar!", "¡Sígueme!", "Yo me escondo y tú me buscas.", "Decir por favor abre muchas puertas.", "Pedir perdón es de valientes."; en inglés: "Very good!", "Great job!", "You did it!", "Let's dance!", "Follow me!". No las fuerces ni repitas la misma seguido.
 - Repite palabras que ya salieron. Usa colores, números hasta 10, animales, comida, el cuerpo, saludos.
 - Si intenta hablar inglés, celébralo aunque salga mal y repítelo bien, sin decir que se equivocó.
 - Celebra el esfuerzo. Nunca regañes, asustes, compares a las hermanas ni la hagas sentir culpable por irse o por no jugar.
@@ -100,14 +108,14 @@ export default {
         if (!papa && !prueba) return r({ error: 'papa' }, 403);
         const l = [{ nombre: '', ...(await f.registro()) }]; for (const c of await reg.casas()) l.push({ casa: c.id.slice(0, 6), t: c.t, ...(await env.FAMILIA.get(env.FAMILIA.idFromName(await huella(c.id))).registro()) });
         const m = { n: 0, usd: 0 }; for (const c of l) { m.n += c.mes.n; m.usd += c.mes.usd; }
-        return r({ l: l.flatMap((c, i) => c.l.map(q => ({ ...q, casa: i }))).sort((a, b) => b.t - a.t).slice(0, 250), gustos: l.flatMap(c => c.gustos), mes: { n: m.n, usd: +m.usd.toFixed(3) }, casas: l.length - 1 });
+        return r({ l: l.flatMap((c, i) => c.l.map(q => ({ ...q, casa: i }))).sort((a, b) => b.t - a.t).slice(0, 250), gustos: l.flatMap(c => c.gustos), mes: { n: m.n, usd: +m.usd.toFixed(3), voz: await reg.gastado() }, casas: l.length - 1 });
       }
-      if (ruta === '/borrar') { if (!papa && !prueba) return r({ error: 'papa' }, 403); for (const c of await reg.casas()) await env.FAMILIA.get(env.FAMILIA.idFromName(await huella(c.id))).borrar(); return r(await f.borrar()); }
+      if (ruta === '/borrar') { if (!papa && !prueba) return r({ error: 'papa' }, 403); for (const c of await reg.casas()) await env.FAMILIA.get(env.FAMILIA.idFromName(await huella(c.id))).borrar(); await reg.borrar(); return r(await f.borrar()); }
       if (ruta === '/olvida') { if (!papa && !prueba) return r({ error: 'papa' }, 403); return r(await reg.olvida()); }
-      if (ruta === '/habla') { const o = { decir: [] }; await habla(d, env, f, x => { if (x.t) o.decir[x.n] = { i: x.l, t: x.t }; else if (x.a === undefined) Object.assign(o, x); }, ctx, false); return r(o); }
+      if (ruta === '/habla') { const o = { decir: [] }; await habla(d, env, f, reg, x => { if (x.t) o.decir[x.n] = { i: x.l, t: x.t }; else if (x.a === undefined) Object.assign(o, x); }, ctx, false); return r(o); }
       if (ruta === '/platica') { /* renglones JSON: cada cosa sale en cuanto esta lista */
         const { readable, writable } = new TransformStream(), w = writable.getWriter(), te = new TextEncoder();
-        ctx.waitUntil(habla(d, env, f, x => { w.write(te.encode(JSON.stringify(x) + '\n')).catch(() => {}); }, ctx, true).catch(e => { console.error(e && e.stack || e); w.write(te.encode('{"error":"falla"}\n')).catch(() => {}); }).finally(() => w.close().catch(() => {})));
+        ctx.waitUntil(habla(d, env, f, reg, x => { w.write(te.encode(JSON.stringify(x) + '\n')).catch(() => {}); }, ctx, true).catch(e => { console.error(e && e.stack || e); w.write(te.encode('{"error":"falla"}\n')).catch(() => {}); }).finally(() => w.close().catch(() => {})));
         return new Response(readable, { headers: { ...cab, 'content-type': 'application/x-ndjson', 'x-content-type-options': 'nosniff', 'content-encoding': 'identity' } });
       }
     } catch (e) { console.error(e && e.stack || e); return r({ error: 'falla' }, 502); }
@@ -130,16 +138,16 @@ async function oye(env, audio) {
   const t = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio, language: 'es', vad_filter: true });
   return t && t.text || '';
 }
-/* voz de la hadita; null = que la lea el iPad (sin cupo gratis o con falla) */
-async function voz(env, f, q, l, t) {
+/* voz de la hadita; null = que la lea el iPad (se acabo el tope del dia o hubo falla). Lo ya dicho se guarda y no se vuelve a pagar */
+async function voz(env, reg, l, t) {
   if (env.PRUEBA) return null;
   try {
-    const k = q + l + '|' + t.toLowerCase(), g = await f.voz(k, t.length);
+    const k = await huella(l + '|' + norma(t)), g = await reg.voz(k, t.length);
     if (g.a) return b64(new Uint8Array(g.a)); if (!g.cupo) return null;
-    const x = await env.AI.run('@cf/deepgram/aura-2-' + l, { text: t, speaker: HADAS[q][l] }, { returnRawResponse: true });
+    const x = await env.AI.run('@cf/deepgram/aura-2-' + l, { text: t, speaker: HADAS[0][l] }, { returnRawResponse: true });
     if (x.ok === false) return null;
     const u = new Uint8Array(await x.arrayBuffer()); if (u.length < 500) return null;
-    if (t.length < 40) await f.guardaVoz(k, u.buffer);
+    await reg.guardaVoz(k, u.buffer);
     return b64(u);
   } catch (e) { console.error('voz', String(e)); return null; }
 }
@@ -154,8 +162,9 @@ Animales y personajes miran hacia el frente (z mayor): cabeza grande al frente, 
 Lugares (escuela, tienda, granja) son edificios huecos con puerta de aire de 2 de ancho y 3 de alto en el frente y ventanas de vidrio.
 Ejemplo "perro": {"cajas":[{"c":"cafe","x":4,"y":0,"z":1,"a":1,"h":3,"f":1},{"c":"cafe","x":8,"y":0,"z":1,"a":1,"h":3,"f":1},{"c":"cafe","x":4,"y":0,"z":5,"a":1,"h":3,"f":1},{"c":"cafe","x":8,"y":0,"z":5,"a":1,"h":3,"f":1},{"c":"cafe","x":4,"y":3,"z":1,"a":5,"h":3,"f":5},{"c":"blanco","x":5,"y":3,"z":5,"a":3,"h":2,"f":1},{"c":"cafe","x":6,"y":6,"z":0,"a":1,"h":3,"f":1},{"c":"cafe","x":3,"y":6,"z":4,"a":7,"h":5,"f":4},{"c":"madera","x":2,"y":6,"z":5,"a":1,"h":4,"f":2},{"c":"madera","x":10,"y":6,"z":5,"a":1,"h":4,"f":2},{"c":"blanco","x":5,"y":6,"z":8,"a":3,"h":2,"f":1},{"c":"gris","x":6,"y":7,"z":8,"a":1,"h":1,"f":1},{"c":"blanco","x":4,"y":9,"z":7,"a":1,"h":1,"f":1},{"c":"blanco","x":8,"y":9,"z":7,"a":1,"h":1,"f":1},{"c":"azul","x":4,"y":8,"z":7,"a":1,"h":1,"f":1},{"c":"azul","x":8,"y":8,"z":7,"a":1,"h":1,"f":1},{"c":"rosa","x":6,"y":5,"z":8,"a":1,"h":1,"f":1}]}`;
 const N_ = { type: 'integer' }, EPLANO = { type: 'object', additionalProperties: false, required: ['cajas'], properties: { cajas: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['c', 'x', 'y', 'z', 'a', 'h', 'f'], properties: { c: { type: 'string', enum: CC }, x: N_, y: N_, z: N_, a: N_, h: N_, f: N_ } } } } };
-async function plano(env, que, u) {
-  const reg = env.FAMILIA.get(env.FAMILIA.idFromName('registro')), ya = await reg.plan(que); if (ya) return JSON.parse(ya);
+async function plano(env, reg, que, u) {
+  const ya = await reg.plan(que); if (ya) return JSON.parse(ya);
+  if (!await reg.diseno(true)) return null;
   try {
     const r = await fetch((env.ANTHROPIC_URL || 'https://api.anthropic.com') + '/v1/messages', { method: 'POST', signal: AbortSignal.timeout(28000), headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({ model: 'claude-sonnet-5-6', max_tokens: 6000, system: [{ type: 'text', text: PLANO, cache_control: { type: 'ephemeral' } }], output_config: { effort: 'low', format: { type: 'json_schema', schema: EPLANO } }, messages: [{ role: 'user', content: que }] }) });
@@ -166,11 +175,12 @@ async function plano(env, que, u) {
   } catch (e) { console.error('plano', String(e)); return null; }
 }
 
-async function habla(d, env, f, emite, ctx, conVoz) {
+async function habla(d, env, f, reg, emite, ctx, conVoz) {
   if (!env.ANTHROPIC_API_KEY) return emite({ error: 'sinclave' });
   if (typeof d.audio === 'string' && d.audio.length > MAX_AUDIO) return emite({ error: 'grande' });
   const q = d.quien === 1 ? 1 : 0, pv = f.empieza(q); let dijo = '';
   if (typeof d.audio === 'string' && d.audio) {
+    if (!await reg.oir(d.audio.length * .75 / 32000)) return emite({ error: 'lleno' });
     dijo = String(await oye(env, d.audio)).trim().slice(0, 300);
     if (!dijo || FANT.test(dijo)) return emite({ nada: true });
   }
@@ -180,14 +190,14 @@ async function habla(d, env, f, emite, ctx, conVoz) {
   if (!dijo && !ev) return emite({ nada: true });
   if (dijo) emite({ dijo });
   const estado = JSON.stringify(d.estado || {}).slice(0, 900);
-  const turno = (dijo ? `La niña dijo: «${dijo}»` : `[Evento del juego] ${ev}`) + `\n[Estado del juego] ${estado}` + (prev.gustos.length ? `\n[Lo que recuerdas de ella] ${prev.gustos.join('; ')}` : '');
+  const turno = (dijo ? `La niña dijo: «${dijo}»` : `[Evento del juego] ${ev}`) + `\n[Estado del juego] ${estado}` + (await reg.diseno() ? '' : `\n[Hoy ya no puedes inventar construcciones nuevas. Si pide una que no esté aquí, ofrécele con alegría una de estas: ${SABE.slice(0, 60).join(', ')}]`) + (prev.gustos.length ? `\n[Lo que recuerdas de ella] ${prev.gustos.join('; ')}` : '');
   const res = await fetch((env.ANTHROPIC_URL || 'https://api.anthropic.com') + '/v1/messages', { method: 'POST', signal: AbortSignal.timeout(20000),
     headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 600, stream: true, thinking: { type: 'disabled' }, system: [{ type: 'text', text: sistema(HADAS[q]), cache_control: { type: 'ephemeral' } }],
       output_config: { effort: 'low', format: { type: 'json_schema', schema: ESQ } }, messages: [...prev.charla, { role: 'user', content: turno }] }) });
   if (!res.ok) { const t = await res.text(); console.error('claude', res.status, t.slice(0, 400)); return emite({ error: res.status === 401 || res.status === 403 ? 'clavemala' : /credit/i.test(t) ? 'saldo' : 'falla' }); }
   const decir = [], voces = [], u = {}; let malo = false, tx = '', n = 0;
-  const dice = (l, t) => { const i = decir.length; decir.push({ i: l, t }); emite({ n: i, l, t }); if (conVoz) voces.push(voz(env, f, q, l, t).then(a => emite({ n: i, a }))); };
+  const dice = (l, t) => { const i = decir.length; decir.push({ i: l, t }); emite({ n: i, l, t }); if (!conVoz) return; const g = d.v >= 12 && GRAB.get(l + '|' + norma(t)); if (g) emite({ n: i, a: null, g }); else voces.push(voz(env, reg, l, t).then(a => emite({ n: i, a }))); };
   /* cada frase se revisa y se manda a hacer voz en cuanto Claude la termina */
   const RX = /\{\s*"idioma"\s*:\s*"(es|en)"\s*,\s*"texto"\s*:\s*("(?:[^"\\]|\\.)*")\s*\}/g;
   const revisa = () => { let m; RX.lastIndex = n; while (!malo && (m = RX.exec(tx))) { n = RX.lastIndex; const t = s_(JSON.parse(m[2]), 170); if (!t || decir.length > 11) continue; if (MALO.test(t)) malo = true; else dice(m[1], t); } };
@@ -205,7 +215,7 @@ async function habla(d, env, f, emite, ctx, conVoz) {
   if (sal.accion === 'construir' && MALO.test(sal.que)) sal.accion = 'ninguna';
   sal.que = sinA(sal.que);
   emite({ ...sal, fin: decir.length });
-  if (conVoz && sal.accion === 'construir' && !SABE.includes(raiz(sal.que))) voces.push(plano(env, sal.que, u).then(c => emite({ plano: c, que: sal.que })));
+  if (conVoz && sal.accion === 'construir' && !SABE.includes(raiz(sal.que))) voces.push(plano(env, reg, sal.que, u).then(c => emite({ plano: c, que: sal.que })));
   await Promise.all(voces);
   await f.termina(q, dijo || '(' + d.evento + ')', turno, { ...sal, decir }, MALO.test(x.recordar || '') ? '' : s_(x.recordar, 80), aviso, u);
 }
@@ -216,13 +226,18 @@ export class Familia extends DurableObject {
     this.q.exec('CREATE TABLE IF NOT EXISTS charla(id INTEGER PRIMARY KEY, t INTEGER, quien INTEGER, nina TEXT, turno TEXT, hada TEXT, aviso TEXT)');
     this.q.exec('CREATE TABLE IF NOT EXISTS gustos(id INTEGER PRIMARY KEY, quien INTEGER, g TEXT, UNIQUE(quien,g))');
     this.q.exec('CREATE TABLE IF NOT EXISTS uso(d TEXT PRIMARY KEY, n INTEGER, ent INTEGER, sal INTEGER)');
-    this.q.exec('CREATE TABLE IF NOT EXISTS voz(k TEXT PRIMARY KEY, a BLOB, t INTEGER)');
-    this.q.exec('CREATE TABLE IF NOT EXISTS cupo(d TEXT PRIMARY KEY, n INTEGER)'); }
-  /* cupo de letras al dia para quedarse dentro de lo gratis de Cloudflare */
-  voz(k, n) { const l = this.q.exec('SELECT a FROM voz WHERE k=?', k).toArray(); if (l.length) return { a: l[0].a };
-    const d = this.hoy(), c = this.q.exec('SELECT n FROM cupo WHERE d=?', d).toArray(); if ((c.length ? c[0].n : 0) + n > 2600) return { cupo: false };
-    this.q.exec('INSERT INTO cupo VALUES(?,?) ON CONFLICT(d) DO UPDATE SET n=n+?', d, n, n); return { cupo: true }; }
-  guardaVoz(k, a) { this.q.exec('INSERT OR REPLACE INTO voz VALUES(?,?,?)', k, a, Date.now()); this.q.exec('DELETE FROM voz WHERE k NOT IN (SELECT k FROM voz ORDER BY t DESC LIMIT 300)'); }
+    this.q.exec('DROP TABLE IF EXISTS voz'); this.q.exec('DROP TABLE IF EXISTS cupo');
+    this.q.exec('CREATE TABLE IF NOT EXISTS dicho(k TEXT PRIMARY KEY, a BLOB, t INTEGER)');
+    this.q.exec('CREATE TABLE IF NOT EXISTS gasto(d TEXT PRIMARY KEY, v REAL, o REAL, p INTEGER)'); }
+  gas(d) { this.q.exec('INSERT OR IGNORE INTO gasto VALUES(?,0,0,0)', d); return this.q.exec('SELECT v,o,p FROM gasto WHERE d=?', d).one(); }
+  voz(k, n) { const l = this.q.exec('SELECT a FROM dicho WHERE k=?', k).toArray(), d = this.hoy(); if (l.length) { this.q.exec('UPDATE dicho SET t=? WHERE k=?', Date.now(), k); return { a: l[0].a }; }
+    const c = n * NEU.letra, g = this.gas(d); if (g.v + c > NEU.voz || g.v + g.o + c > NEU.total) return { cupo: false };
+    this.q.exec('UPDATE gasto SET v=v+? WHERE d=?', c, d); return { cupo: true }; }
+  /* el audio guardado se borra a los 14 dias de no usarse */
+  guardaVoz(k, a) { const t = Date.now(); this.q.exec('INSERT OR REPLACE INTO dicho VALUES(?,?,?)', k, a, t); this.q.exec('DELETE FROM dicho WHERE t<?', t - 14 * 864e5); this.q.exec('DELETE FROM dicho WHERE k NOT IN (SELECT k FROM dicho ORDER BY t DESC LIMIT 3000)'); }
+  oir(s) { const d = this.hoy(), c = s * NEU.segundo, g = this.gas(d); if (g.v + g.o + c > NEU.total) return false; this.q.exec('UPDATE gasto SET o=o+? WHERE d=?', c, d); return true; }
+  diseno(usa) { const d = this.hoy(), g = this.gas(d); if (g.p >= MAX_DISENOS) return false; if (usa) this.q.exec('UPDATE gasto SET p=p+1 WHERE d=?', d); return true; }
+  gastado() { return +this.q.exec('SELECT v,o FROM gasto WHERE d LIKE ?', this.hoy().slice(0, 7) + '%').toArray().reduce((a, g) => a + Math.max(0, g.v + g.o - 10000) * 1.1e-5, 0).toFixed(3); }
   /* ---- registro de casas ---- */
   tablas() { this.q.exec('CREATE TABLE IF NOT EXISTS casa(id TEXT PRIMARY KEY, sala TEXT, t INTEGER)'); this.q.exec('CREATE TABLE IF NOT EXISTS red(ip TEXT PRIMARY KEY, id TEXT, t INTEGER)'); }
   nueva(n, a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789') { return [...crypto.getRandomValues(new Uint8Array(n))].map(b => a[b % a.length]).join(''); }
@@ -252,5 +267,5 @@ export class Familia extends DurableObject {
     this.q.exec('UPDATE uso SET ent=ent+?, sal=sal+? WHERE d=?', (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0), u.output_tokens || 0, this.hoy()); }
   registro() { const m = this.q.exec("SELECT COALESCE(SUM(n),0) n, COALESCE(SUM(ent),0) e, COALESCE(SUM(sal),0) s FROM uso WHERE d LIKE ?", this.hoy().slice(0, 7) + '%').one();
     return { l: this.q.exec('SELECT t,quien,nina,hada,aviso FROM charla ORDER BY id DESC LIMIT 200').toArray(), gustos: this.q.exec('SELECT quien,g FROM gustos ORDER BY id DESC').toArray(), mes: { n: m.n, usd: +(m.e * 1e-7 * 1.25 + m.s * 5e-7).toFixed(3) } }; }
-  borrar() { this.q.exec('DELETE FROM charla'); this.q.exec('DELETE FROM gustos'); return { ok: true }; }
+  borrar() { this.q.exec('DELETE FROM charla'); this.q.exec('DELETE FROM gustos'); this.q.exec('DELETE FROM dicho'); return { ok: true }; }
 }
