@@ -3,7 +3,7 @@
    Se aceptan pocas casas y hay tope diario, para cuidar el saldo. El codigo del papa (aqui solo esta su huella) sirve para leer lo hablado.
    Oye con Whisper (Workers AI), piensa con Claude y guarda en texto lo que se hablo 14 dias para que lo lea su papa. El audio nunca se guarda. */
 const ORIGEN = 'https://o-nlycrash.github.io';
-const MAX_CASAS = 4, MAX_DIA = 400, MAX_AUDIO = 480000; // vueltas por dia y tamano del audio (10 s)
+const MAX_CASAS = 7, MAX_DIA = 400, MAX_AUDIO = 480000; // vueltas por dia y tamano del audio (10 s)
 const ACC = ['ninguna', 'pedir_color', 'pedir_animal', 'pedir_flor', 'pedir_saltar', 'pedir_torre', 'construir', 'viajar', 'aparecer', 'fiesta', 'bailar', 'regalo', 'jugar', 'juguete', 'bebe', 'pedir_familia', 'quitar'];
 /* lo que el juego ya sabe armar solo; cualquier otra cosa la disena Claude */
 const SABE = ['casita', 'casa', 'castillo', 'torre', 'corazon', 'arcoiris', 'jardin', 'barco', 'cohete', 'piscina', 'parque', 'pastel', 'muneco de nieve', 'avion', 'zapato gigante', 'mariposa', 'elefante', 'escuela', 'dinosaurio', 'unicornio', 'robot', 'perro', 'carro', 'gato', 'tren', 'conejo', 'vaca', 'oso', 'leon', 'caballo', 'pato', 'jirafa', 'pollito', 'pez', 'tortuga', 'pinguino', 'rana', 'delfin', 'ballena', 'helado', 'dragon', 'corona', 'pizza', 'hamburguesa', 'princesa', 'manzana', 'regalo', 'estrella', 'fresa', 'arbol de navidad', 'luna', 'cama', 'sofa', 'flor', 'sol', 'tienda', 'hospital', 'puente', 'granja', 'camion', 'autobus', 'carrusel', 'helicoptero', 'nave espacial', 'submarino', 'bicicleta', 'carroza de princesa', 'casa de munecas', 'casa del arbol', 'sirena', 'caracol', 'hada', 'abeja', 'pulpo', 'tigre', 'cangrejo', 'carrito de helados', 'mono', 'telefono', 'piano'];
