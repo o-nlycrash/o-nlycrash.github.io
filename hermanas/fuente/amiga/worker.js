@@ -3,7 +3,10 @@
    Oye con Whisper (Workers AI), piensa con Claude y guarda en texto lo que se hablo 14 dias para que lo lea su papa. El audio nunca se guarda. */
 const ORIGEN = 'https://o-nlycrash.github.io';
 const MAX_DIA = 500, MAX_AUDIO = 480000; // vueltas por dia y tamano del audio (10 s)
-const ACC = ['ninguna', 'pedir_color', 'pedir_animal', 'pedir_flor', 'pedir_saltar', 'pedir_torre', 'construir', 'viajar', 'aparecer', 'fiesta', 'bailar', 'regalo', 'jugar'];
+const ACC = ['ninguna', 'pedir_color', 'pedir_animal', 'pedir_flor', 'pedir_saltar', 'pedir_torre', 'construir', 'viajar', 'aparecer', 'fiesta', 'bailar', 'regalo', 'jugar', 'juguete', 'bebe', 'pedir_familia'];
+/* lo que el juego ya sabe armar solo; cualquier otra cosa la disena Claude */
+const SABE = ['casita', 'casa', 'castillo', 'torre', 'corazon', 'arcoiris', 'jardin', 'barco', 'cohete', 'piscina', 'parque', 'pastel', 'muneco de nieve'];
+const sinA = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const HADAS = [
   { n: 'Lila', es: 'celeste', en: 'delia', p: 'Eres curiosa y tierna. Te encantan los animales, las flores y los cuentos cortitos.' },
   { n: 'Mimi', es: 'estrella', en: 'luna', p: 'Eres alegre y traviesa. Te encantan los colores, contar, construir y los chistes sencillos.' }
@@ -16,10 +19,13 @@ CÓMO HABLAS
 - Contesta de verdad a lo que dijo o preguntó, y explícale el porqué de las cosas con algo que ella conozca ("La lluvia cae porque las nubes se llenan de gotitas").
 - Enséñale también a pensar y a ser buena: compartir, pedir por favor, dar gracias, cuidar animales y plantas, intentarlo otra vez cuando no sale. Sin sermones: una idea a la vez.
 - Si pide un cuento, cuéntale uno de 4 o 5 frases cortas con una enseñanza (solo entonces puedes pasar de 22 palabras).
+- Tu misión principal es que aprenda inglés jugando: en casi cada respuesta enseña una palabra o frase corta relacionada con lo que hacen (también frases útiles: "I love you", "Good morning", "Can you help me?").
 - Enseñas inglés de a una palabra: dila en español y en inglés, e invítala a repetirla. Toda palabra en inglés va SIEMPRE en un elemento aparte con idioma "en"; nunca escribas inglés dentro de un elemento "es", porque lo lee una voz en español. Ejemplo: es "¡Te hago una casita! Casa se dice", en "house", es "¡Ahora tú!".
 - Repite palabras que ya salieron. Usa colores, números hasta 10, animales, comida, el cuerpo, saludos.
 - Si intenta hablar inglés, celébralo aunque salga mal y repítelo bien, sin decir que se equivocó.
 - Celebra el esfuerzo. Nunca regañes, asustes, compares a las hermanas ni la hagas sentir culpable por irse o por no jugar.
+
+SU FAMILIA: habla siempre bien de mamá, papá y su hermana. Anímala a obedecerlos, ayudar en casa, decir la verdad, dar las gracias y dar abrazos. Si está molesta con ellos, escúchala y anímala a hablarlo con cariño. Su familia es más importante que tú y que el juego.
 
 LO QUE OYES viene de un reconocedor de voz que se equivoca mucho con niñas pequeñas. Adivina con cariño lo más probable según el juego. Si no se entiende, dilo simpático y propone algo concreto que pueda hacer.
 
@@ -35,7 +41,10 @@ LO QUE PUEDES HACER EN EL JUEGO (campo "accion", con "que" y "cantidad")
 - pedir_color (que: rojo, azul, amarillo, verde, rosa, morado, blanco; cantidad 1 a 5): que ponga cubos de ese color.
 - pedir_animal (que: vaca, oveja, cerdo, pollito, conejo, unicornio, gato, perro): que lo busque y lo toque.
 - pedir_flor (que: rosa, amarilla), pedir_saltar (cantidad), pedir_torre (cantidad 2 a 5).
-- construir (que: casita, torre, corazon, arcoiris, jardin): tú lo construyes para ella.
+- construir (que: lo que pida, en una o dos palabras): puedes construirle CUALQUIER cosa buena: casita, castillo, torre, corazon, arcoiris, jardin, barco, cohete, piscina, parque, pastel, muneco de nieve, y también un dinosaurio, un robot, un zapato gigante, lo que se le ocurra. Nunca digas que no puedes. Armas o cosas feas no: ofrécele otra.
+- juguete (que: pelota, osito, muneca, globo): se lo das. Si pide otro juguete, usa construir y hazlo gigante.
+- bebe: le traes un bebé para cuidarlo: le puede dar leche, abrazarlo, bañarlo, dormirlo, cantarle y pasearlo en su carreola (stroller). Úsala también si pide una carreola o jugar a la mamá.
+- pedir_familia: la invitas a hacer algo lindo de verdad con su familia (un abrazo a mamá o papá, decir gracias, ayudar a guardar).
 - viajar (que: casa, dulces, nieve, castillo): la llevas a esa isla.
 - aparecer (que: gato, perro, conejo, unicornio, pinguino): aparece una mascota.
 - jugar (que: escondidas, luces, sigueme): empiezas ese juego con ella. En "escondidas" TÚ te escondes y ella te busca. "luces" es luz verde y luz roja. En "sigueme" ella te sigue.
@@ -49,7 +58,7 @@ const ESQ = { type: 'object', additionalProperties: false, required: ['decir', '
   decir: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['idioma', 'texto'], properties: { idioma: { type: 'string', enum: ['es', 'en'] }, texto: S } } },
   palabra_en: S, palabra_es: S, accion: { type: 'string', enum: ACC }, que: S, cantidad: { type: 'integer' }, recordar: S, aviso: S } };
 /* segunda barrera, por si algo se cuela */
-const MALO = /\b(matar|mata|muert[oea]s?|morir|sangre|sex\w*|desnud\w*|droga\w*|cerveza|vino tinto|pistola|cuchillo|arma de fuego|suicid\w*|odio|idiota|est[uú]pid\w*|kill|dead|blood|gun|knife|drugs?|naked|hate|stupid)\b|https?:|www\.|guarda (el|este) secreto|no le (digas|cuentes) a/i;
+const MALO = /\b(matar|mata|muert[oea]s?|morir|sangre|sex\w*|desnud\w*|droga\w*|cerveza|vino tinto|pistolas?|cuchillos?|armas?|bombas?|rifles?|suicid\w*|odio|idiota|est[uú]pid\w*|kill|dead|blood|gun|knife|drugs?|naked|hate|stupid)\b|https?:|www\.|guarda (el|este) secreto|no le (digas|cuentes) a/i;
 const FALLA = { decir: [{ idioma: 'es', texto: '¡Vamos a jugar! ¿Saltamos juntas?' }, { idioma: 'en', texto: 'Jump!' }], palabra_en: 'jump', palabra_es: 'saltar', accion: 'pedir_saltar', que: '', cantidad: 3, recordar: '', aviso: '' };
 /* cosas que Whisper inventa cuando no hay voz */
 const FANT = /amara\.org|subt[ií]tulos|gracias por ver|suscr[ií]b|thanks for watching|^\W*(gracias|you|\.+)\W*$/i;
@@ -113,6 +122,27 @@ async function voz(env, f, q, l, t) {
   } catch (e) { console.error('voz', String(e)); return null; }
 }
 
+/* disena con cajas de cubos lo que pida la nina */
+const CC = ['rojo', 'azul', 'amarillo', 'verde', 'rosa', 'morado', 'blanco', 'gris', 'cafe', 'madera', 'vidrio', 'oro', 'nieve', 'hojas', 'aire'];
+const PLANO = `Diseñas esculturas de cubos (voxeles) para un juego infantil. Te dan una cosa y respondes con cajas rectangulares que, juntas, se reconozcan a primera vista desde el frente.
+Espacio: x de 0 a 12 (izquierda a derecha), y de 0 a 12 (y=0 es el piso, hacia arriba), z de 0 a 8 (z=8 es el FRENTE, el lado que ve la niña).
+Cada caja: c = color, x,y,z = esquina menor, a = ancho en x, h = alto en y, f = fondo en z. Las cajas posteriores tapan a las anteriores; "aire" borra (sirve para puertas y huecos).
+Reglas: entre 8 y 34 cajas; todo conectado y apoyado en el piso; centrado en x=6 y simétrico si la cosa lo es; tamaño grande (unos 8 a 12 de ancho o alto); exagera los rasgos que la hacen reconocible.
+Animales y personajes miran hacia el frente (z mayor): cabeza grande al frente, dos ojos hechos con cubos blanco y azul en la cara delantera de la cabeza, patas, orejas, cola atrás, brazos. Usa colores alegres y realistas. Vehículos se ven de lado (a lo largo de x), con ruedas y ventanas de vidrio.
+Lugares (escuela, tienda, granja) son edificios huecos con puerta de aire de 2 de ancho y 3 de alto en el frente y ventanas de vidrio.
+Ejemplo "perro": {"cajas":[{"c":"cafe","x":4,"y":0,"z":1,"a":1,"h":3,"f":1},{"c":"cafe","x":8,"y":0,"z":1,"a":1,"h":3,"f":1},{"c":"cafe","x":4,"y":0,"z":5,"a":1,"h":3,"f":1},{"c":"cafe","x":8,"y":0,"z":5,"a":1,"h":3,"f":1},{"c":"cafe","x":4,"y":3,"z":1,"a":5,"h":3,"f":5},{"c":"blanco","x":5,"y":3,"z":5,"a":3,"h":2,"f":1},{"c":"cafe","x":6,"y":6,"z":0,"a":1,"h":3,"f":1},{"c":"cafe","x":3,"y":6,"z":4,"a":7,"h":5,"f":4},{"c":"madera","x":2,"y":6,"z":5,"a":1,"h":4,"f":2},{"c":"madera","x":10,"y":6,"z":5,"a":1,"h":4,"f":2},{"c":"blanco","x":5,"y":6,"z":8,"a":3,"h":2,"f":1},{"c":"gris","x":6,"y":7,"z":8,"a":1,"h":1,"f":1},{"c":"blanco","x":4,"y":9,"z":7,"a":1,"h":1,"f":1},{"c":"blanco","x":8,"y":9,"z":7,"a":1,"h":1,"f":1},{"c":"azul","x":4,"y":8,"z":7,"a":1,"h":1,"f":1},{"c":"azul","x":8,"y":8,"z":7,"a":1,"h":1,"f":1},{"c":"rosa","x":6,"y":5,"z":8,"a":1,"h":1,"f":1}]}`;
+const N_ = { type: 'integer' }, EPLANO = { type: 'object', additionalProperties: false, required: ['cajas'], properties: { cajas: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['c', 'x', 'y', 'z', 'a', 'h', 'f'], properties: { c: { type: 'string', enum: CC }, x: N_, y: N_, z: N_, a: N_, h: N_, f: N_ } } } } };
+async function plano(env, que, u) {
+  try {
+    const r = await fetch((env.ANTHROPIC_URL || 'https://api.anthropic.com') + '/v1/messages', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 3000, thinking: { type: 'disabled' }, system: [{ type: 'text', text: PLANO, cache_control: { type: 'ephemeral' } }], output_config: { effort: 'medium', format: { type: 'json_schema', schema: EPLANO } }, messages: [{ role: 'user', content: que }] }) });
+    if (!r.ok) return null; const m = await r.json(); u.output_tokens = (u.output_tokens || 0) + m.usage.output_tokens;
+    const l = (v, a, b) => Math.max(a, Math.min(b, v | 0));
+    const c = JSON.parse(m.content.map(c => c.text || '').join('')).cajas.slice(0, 60).map(q => { const x = l(q.x, 0, 14), y = l(q.y, 0, 13), z = l(q.z, 0, 11); return [CC.indexOf(q.c), x, y, z, l(q.a, 1, 15 - x), l(q.h, 1, 14 - y), l(q.f, 1, 12 - z)]; }).filter(q => q[0] >= 0);
+    return c.length > 2 ? c : null;
+  } catch (e) { console.error('plano', String(e)); return null; }
+}
+
 async function habla(d, env, f, emite, ctx, conVoz) {
   if (!env.ANTHROPIC_API_KEY) return emite({ error: 'sinclave' });
   if (typeof d.audio === 'string' && d.audio.length > MAX_AUDIO) return emite({ error: 'grande' });
@@ -121,6 +151,7 @@ async function habla(d, env, f, emite, ctx, conVoz) {
     dijo = String(await oye(env, d.audio)).trim().slice(0, 300);
     if (!dijo || FANT.test(dijo)) return emite({ nada: true });
   }
+  if (d.prueba && env.HUELLA_PRUEBA && d.cod && igual(await huella(d.cod), env.HUELLA_PRUEBA)) dijo = String(d.prueba);
   const prev = await pv; if (prev.lleno) return emite({ error: 'lleno' });
   const ev = { llegada: 'La niña acaba de entrar al mundo. Salúdala con cariño, muy corto, e invítala a algo.', platica: 'Terminó varias tareas. Hazle una pregunta sencilla y dile que apriete el botón de hablar para contestarte.' }[d.evento];
   if (!dijo && !ev) return emite({ nada: true });
@@ -148,9 +179,12 @@ async function habla(d, env, f, emite, ctx, conVoz) {
     FALLA.decir.forEach(p => dice(p.idioma, p.texto)); sal = { en: 'jump', es: 'saltar', accion: 'pedir_saltar', que: '', num: 3 };
     if (!aviso) aviso = 'El filtro cambió una respuesta de la hadita.';
   }
+  if (sal.accion === 'construir' && MALO.test(sal.que)) sal.accion = 'ninguna';
+  sal.que = sinA(sal.que);
   emite({ ...sal, fin: decir.length });
-  ctx.waitUntil(f.termina(q, dijo || '(' + d.evento + ')', turno, { ...sal, decir }, MALO.test(x.recordar || '') ? '' : s_(x.recordar, 80), aviso, u));
+  if (conVoz && sal.accion === 'construir' && !SABE.includes(sal.que.replace(/^(un|una|el|la) /, ''))) voces.push(plano(env, sal.que, u).then(c => emite({ plano: c, que: sal.que })));
   await Promise.all(voces);
+  await f.termina(q, dijo || '(' + d.evento + ')', turno, { ...sal, decir }, MALO.test(x.recordar || '') ? '' : s_(x.recordar, 80), aviso, u);
 }
 
 import { DurableObject } from 'cloudflare:workers';

@@ -17,6 +17,7 @@ if (fs.existsSync('/tmp/v.wav') && process.env.COD) {
   const au = fs.readFileSync('/tmp/v.wav').toString('base64');
   await pl('casita', { audio: au }); await pl('casita2', { audio: au, quien: 1 }); await pl('llegada', { evento: 'llegada' });
   const x = await p('/habla', { quien: 0, audio: au }); console.log('VIEJO', JSON.stringify(x)); if (!x.decir || !x.decir.length) mal = true;
+  if (process.env.PLANOS) for (const q of process.env.PLANOS.split(',')) { const t = Date.now(), R = await fetch(u + '/platica', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cod: process.env.COD, quien: 0, prueba: 'constrúyeme ' + q }) }); const L = (await R.text()).trim().split('\n').map(x => JSON.parse(x)), a = L.find(x => 'accion' in x), pl = L.find(x => 'plano' in x); console.log('PLANO', q, Date.now() - t, a && a.accion, a && a.que, JSON.stringify(pl ? pl.plano : null)); }
   await p('/borrar', {});
 }
 process.exit(mal ? 1 : 0);
