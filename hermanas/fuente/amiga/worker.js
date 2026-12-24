@@ -128,15 +128,18 @@ const b64 = u => { let q = ''; for (let i = 0; i < u.length; i += 8192) q += Str
 
 async function oye(env, audio) {
   if (env.OIDO) return env.OIDO;
+  let nada = false;
   try {
     const b = Uint8Array.from(atob(audio), c => c.charCodeAt(0));
     /* si se atora, a los 3.5 s se pasa al otro */
     const j = await Promise.race([env.AI.run('@cf/deepgram/nova-3', { audio: { body: new Response(b).body, contentType: 'audio/wav' }, language: 'multi' }, { returnRawResponse: true }).then(x => x.json()), new Promise((_, no) => setTimeout(() => no(new Error('lento')), 3500))]), t = j.results.channels[0].alternatives[0].transcript;
     if (t && t.trim()) return t;
-    if (typeof t === 'string') return '';
+    nada = typeof t === 'string'; /* si no entendio nada, que lo intente el otro */
   } catch (e) { console.error('nova', String(e)); }
   const t = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio, language: 'es', vad_filter: true });
-  return t && t.text || '';
+  const x = t && t.text || '';
+  /* este inventa frases cuando hay silencio */
+  return FANT.test(x) || nada && x.trim().length < 3 ? '' : x;
 }
 /* voz de la hadita; null = que la lea el iPad (se acabo el tope del dia o hubo falla). Lo ya dicho se guarda y no se vuelve a pagar */
 async function voz(env, reg, l, t) {
@@ -182,7 +185,7 @@ async function habla(d, env, f, reg, emite, ctx, conVoz) {
   if (typeof d.audio === 'string' && d.audio) {
     if (!await reg.oir(d.audio.length * .75 / 32000)) return emite({ error: 'lleno' });
     dijo = String(await oye(env, d.audio)).trim().slice(0, 300);
-    if (!dijo || FANT.test(dijo)) return emite({ nada: true });
+    if (!dijo) return emite({ nada: true });
   }
   if (d.prueba && env.HUELLA_PRUEBA && d.cod && igual(await huella(d.cod), env.HUELLA_PRUEBA)) dijo = String(d.prueba);
   const prev = await pv; if (prev.lleno) return emite({ error: 'lleno' });

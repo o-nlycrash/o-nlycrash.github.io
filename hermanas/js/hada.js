@@ -15,18 +15,27 @@ const AMIGA={url:location.hostname==='localhost'&&window.AMIGA_URL||'https://her
     El sonido del juego se apaga del todo mientras tanto: en iPhone, grabar y sonar a la vez hace ruidos y traba.
     La grabacion corre en su propio hilo, fuera del dibujo del juego. */
  async oye(alNivel,alListo){if(this.rec)return null;A.start();const R=this.rec={fin:false,para(){this.fin=true}},ac=A.ac;let st=null,mc=null;A.calla();A.mudo=true;try{await Promise.race([ac.suspend(),new Promise(s=>setTimeout(s,300))])}catch(e){}A.sesion('play-and-record');
-  const limpia=async()=>{if(st)st.getTracks().forEach(t=>t.stop());try{if(mc)await mc.close()}catch(e){}A.sesion('playback');await new Promise(s=>setTimeout(s,140));A.mudo=false;try{if(!document.hidden)await Promise.race([ac.resume(),new Promise(s=>setTimeout(s,500))])}catch(e){}A.vol();this.rec=null};
-  try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true,channelCount:1}});if(R.fin){await limpia();return null}
-   mc=new(window.AudioContext||window.webkitAudioContext)();if(mc.state!=='running')await Promise.race([mc.resume(),new Promise(s=>setTimeout(s,400))]);const src=mc.createMediaStreamSource(st),tr=[],sr=mc.sampleRate;let n=0,piso=.004,hab=0,sil=0,ok;const listo=new Promise(s=>ok=s),lim_=setTimeout(()=>ok(),10500);
-   const oido=x=>{const d=x.length/sr;let s=0;for(let i=0;i<x.length;i++)s+=x[i]*x[i];const v=Math.sqrt(s/x.length);tr.push(x);n+=d;if(alNivel)alNivel(Math.min(1,v*9));if(n<.3)piso=Math.min(.02,Math.max(piso,v));if(v>Math.max(.01,piso*2.1)){hab+=d;sil=0}else sil+=d;if(R.fin||n>8||hab>.15&&sil>.85||!hab&&n>5)ok()};
+  const suelta=async()=>{if(st)st.getTracks().forEach(t=>t.stop());st=null;try{if(mc)await mc.close()}catch(e){}mc=null},
+   limpia=async()=>{await suelta();A.sesion('playback');await new Promise(s=>setTimeout(s,140));A.mudo=false;try{if(!document.hidden)await Promise.race([ac.resume(),new Promise(s=>setTimeout(s,500))])}catch(e){}A.vol();this.rec=null};
+  /* dos maneras de abrir el microfono: si una llega muda se prueba la otra, y se recuerda la que sirvio */
+  const MOD=[{echoCancellation:false,noiseSuppression:true,autoGainControl:true,channelCount:1},true];let md=+localStorage.getItem('h_mic')?1:0;
+  try{for(let vez=0;;vez++){st=await navigator.mediaDevices.getUserMedia({audio:MOD[md]});if(R.fin){await limpia();return null}
+   mc=new(window.AudioContext||window.webkitAudioContext)();if(mc.state!=='running')await Promise.race([mc.resume(),new Promise(s=>setTimeout(s,400))]);const src=mc.createMediaStreamSource(st),tr=[],vs=[],sr=mc.sampleRate;let n=0,mx=0,hab=0,sil=0,ini=0,mudo=false,ok;const listo=new Promise(s=>ok=s),lim_=setTimeout(()=>ok(),12000);
+   /* el iPhone entrega la voz muy bajita: se compara con el ruido del cuarto, no con un volumen fijo */
+   const oido=x=>{const d=x.length/sr;if((ini+=d)<.09)return;let s=0;for(let i=0;i<x.length;i++)s+=x[i]*x[i];const v=Math.sqrt(s/x.length);tr.push(x);vs.push(v);n+=d;mx=Math.max(mx,v);const o=vs.slice().sort((a,b)=>a-b),piso=o[o.length*.1|0],um=Math.max(.0012,mx>piso*2?Math.min(piso*2.2,mx*.35):piso*2.2);if(alNivel)alNivel(v>um?Math.min(1,.25+v/Math.max(.02,mx)*.75):0);if(v>um){hab+=d;sil=0}else sil+=d;if(R.fin||n>10||hab>.15&&sil>1||hab<=.15&&n>6)ok()};
    if(mc.audioWorklet&&window.AudioWorkletNode){const u=URL.createObjectURL(new Blob(['registerProcessor("oido",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(e){const x=e[0][0];if(x){for(let i=0;i<x.length;i++){this.b[this.n++]=x[i];if(this.n===2048){this.port.postMessage(this.b,[this.b.buffer]);this.b=new Float32Array(2048);this.n=0}}}return true}})'],{type:'text/javascript'}));await mc.audioWorklet.addModule(u);URL.revokeObjectURL(u);const w=new AudioWorkletNode(mc,'oido');w.port.onmessage=e=>oido(e.data);src.connect(w);w.connect(mc.destination)}
    else{const w=mc.createScriptProcessor(4096,1,1);w.onaudioprocess=e=>oido(new Float32Array(e.inputBuffer.getChannelData(0)));src.connect(w);w.connect(mc.destination)}
-   if(alListo)alListo();await listo;clearTimeout(lim_);await limpia();if(hab<.1)return null;return this.wav(tr,sr)}
+   if(mc.state!=='running')mc.resume().catch(()=>{});
+   const rev=vez?0:setTimeout(()=>{if(mx<1e-5){mudo=true;ok()}},1300);
+   if(alListo)alListo();await listo;clearTimeout(lim_);clearTimeout(rev);
+   if(mudo&&!R.fin){await suelta();md=1-md;continue}
+   const va=mx>.0015&&(hab>=.1||R.fin&&n>.5||mx>.006);this.dx={mx,hab,n,md,vez};try{localStorage.setItem('h_mic',mx>.0015?md:1-md)}catch(e){}
+   await limpia();return va?this.wav(tr,sr,Math.max(1,Math.min(25,.12/mx))):null}}
   catch(e){await limpia();if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))return{permiso:true};console.warn(e);return null}},
  para(){if(this.rec)this.rec.fin=true},
- wav(tr,sr){let L=0;tr.forEach(t=>L+=t.length);const x=new Float32Array(L);let o=0;tr.forEach(t=>{x.set(t,o);o+=t.length});const k=sr/16000,m=Math.floor(L/k),b=new DataView(new ArrayBuffer(44+m*2)),w=(p,s)=>{for(let i=0;i<s.length;i++)b.setUint8(p+i,s.charCodeAt(i))};
+ wav(tr,sr,g=1){let L=0;tr.forEach(t=>L+=t.length);const x=new Float32Array(L);let o=0;tr.forEach(t=>{x.set(t,o);o+=t.length});const k=sr/16000,m=Math.floor(L/k),b=new DataView(new ArrayBuffer(44+m*2)),w=(p,s)=>{for(let i=0;i<s.length;i++)b.setUint8(p+i,s.charCodeAt(i))};
   w(0,'RIFF');b.setUint32(4,36+m*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,16000,true);b.setUint32(28,32000,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,m*2,true);
-  for(let i=0;i<m;i++){const a=Math.floor(i*k),z=Math.max(a+1,Math.floor((i+1)*k));let s=0;for(let j=a;j<z&&j<L;j++)s+=x[j];s/=z-a;b.setInt16(44+i*2,Math.max(-1,Math.min(1,s))*32767,true)}
+  for(let i=0;i<m;i++){const a=Math.floor(i*k),z=Math.max(a+1,Math.floor((i+1)*k));let s=0;for(let j=a;j<z&&j<L;j++)s+=x[j];s*=g/(z-a);b.setInt16(44+i*2,Math.max(-1,Math.min(1,s))*32767,true)}
   const u=new Uint8Array(b.buffer);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}};
 setTimeout(()=>AMIGA.revisa(),900);setInterval(()=>{if(!document.hidden&&navigator.onLine!==false&&!AMIGA.rec&&(!['lista','casas'].includes(AMIGA.est)||Date.now()-(AMIGA.ult||0)>6e5))AMIGA.revisa()},25000);
 /* ---------- lo que pide la hadita ---------- */
