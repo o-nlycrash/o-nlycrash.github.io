@@ -37,8 +37,8 @@ const R={ on:d=>{E.n=d.n>0?d.n|0:1;cuenta()},
 };
 // ---------- monstruos compartidos: si hay alguien cerca, la vida la lleva el servidor y los mueve quien los provoco
 const MS=new Map(), IDX=new Map(), mon=id=>IDX.get(id); export const nacio=e=>{IDX.set(e.oid,e);const m=MS.get(e.oid);if(m&&vivo){if(m.x!==undefined&&m.du){e.x=m.x;e.y=m.y}aplica(e,m)}}, murio=e=>{if(IDX.get(e.oid)===e)IDX.delete(e.oid)};
-const esEv=e=>/^ev/.test(e.oid||''); const comun=e=>{ if(!vivo||!e.oid)return false; if(esEv(e)||EC.activa())return true; for(const o of OT.values())if(hip(o.x-e.x,o.y-e.y)<30)return true; return false };
-function aplica(e,m){ if(!e.vivo)return; if(m.mv&&/^(ev|as)/.test(e.oid||''))e.D.vida=m.mv; /* los jefes de todos crecen con la gente */ e.reg=1; e.v=Math.max(1,Math.min(e.D.vida,m.v)); e.rem=m.du&&m.du!==yoid?m.du:0; e.mio=m.du===yoid; if(e.rem){e.sac=0;e.tx=m.x??e.x;e.ty=m.y??e.y;e.ta=e.a} else if(m.du===0){e.reg=0;e.mio=0} }
+const esEv=e=>/^(ev|av.*_99$)/.test(e.oid||''); const comun=e=>{ if(!vivo||!e.oid)return false; if(esEv(e)||EC.activa())return true; for(const o of OT.values())if(hip(o.x-e.x,o.y-e.y)<30)return true; return false };
+function aplica(e,m){ if(!e.vivo)return; if(m.mv&&/^(ev|as|av)/.test(e.oid||''))e.D.vida=m.mv; /* los jefes de todos crecen con la gente */ e.reg=1; e.v=Math.max(1,Math.min(e.D.vida,m.v)); e.rem=m.du&&m.du!==yoid?m.du:0; e.mio=m.du===yoid; if(e.rem){e.sac=0;e.tx=m.x??e.x;e.ty=m.y??e.y;e.ta=e.a} else if(m.du===0){e.reg=0;e.mio=0} }
 function alta(e,q){ if(e.pid_&&performance.now()-e.pid_<1500)return; e.pid_=performance.now(); manda({t:'m',id:e.oid,mv:e.D.vida,v:Math.max(1,Math.round(e.v)),vu:Math.round(e.D.vuelve),j:e.D.jefe?1:0,x:+e.x.toFixed(2),y:+e.y.toFixed(2),...(q===0?{q:0}:{})}) }
 // el combate pregunta aqui antes de restar vida: true si el golpe lo resuelve el servidor
 export function golpeM(e,d){ if(!e.reg&&!comun(e))return false; if(!vivo)return false; if(!e.reg){e.pid_=0;alta(e);e.reg=1} manda({t:'d',id:e.oid,d:Math.round(d)}); e.v=Math.max(1,e.v-d); return true }

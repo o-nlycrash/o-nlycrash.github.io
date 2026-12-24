@@ -27,7 +27,9 @@ export const LOG=[
  {k:'g1',g:'Oficios',n:'Techo propio',d:'Alquila una casa',c:1,v:E=>E.casa?1:0,o:2000},
  {k:'r1',g:'Oficios',n:'Cuentas claras',d:'Guarda 1.000.000 de oro en el banco',c:1e6,v:E=>E.banco,o:20000,t:'Magnate'},
  {k:'b1',g:'Oficios',n:'Establo lleno',d:'Consigue 4 monturas con misiones',c:4,v:E=>E.mon.length,o:20000,t:'Jinete'},
- {k:'a3',g:'Combate',n:'El muro aguantó',d:'Resiste un gran asalto',c:1,v:lo('g'),o:15000,t:'Rompeasedios'}
+ {k:'a3',g:'Combate',n:'El muro aguantó',d:'Resiste un gran asalto',c:1,v:lo('g'),o:15000,t:'Rompeasedios'} ,
+ {k:'v1',g:'Combate',n:'La quinta puerta',d:'Termina la Senda de las Cinco Puertas',c:1,v:lo('v'),o:20000,t:'Cierrapuertas'},
+ {k:'v2',g:'Combate',n:'Camino de siempre',d:'Termina la Senda 12 veces, una por semana y dificultad',c:12,v:lo('v'),o:150000,t:'Caminante de las Cinco Puertas'}
 ];
 import {TITX} from './oro-datos.js'; export const POL={...Object.fromEntries(LOG.map(q=>[q.k,q])),...Object.fromEntries(Object.entries(TITX).map(([k,t])=>[k,{k,t,c:1e9,v:()=>0,o:0}]))}, pasosL=q=>q.c<=500?q.c:20;
 export const tituloL=k=>Object.hasOwn(POL,k)&&POL[k].t||'';
