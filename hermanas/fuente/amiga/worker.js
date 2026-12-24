@@ -62,7 +62,7 @@ LO QUE PUEDES HACER EN EL JUEGO (campo "accion", con "que" y "cantidad")
 - pedir_animal (que: vaca, oveja, cerdo, pollito, conejo, unicornio, gato, perro, caballo, elefante, jirafa, leon, oso, mono, tortuga, pato, rana): que lo busque y lo toque.
 - truco (que: salta, gira, sienta, baila, crece, chico, duerme): el animal más cercano lo hace. Úsala si pide que un animal haga algo, y enséñale la orden en inglés (jump, spin, sit down, dance, big, small, sleep).
 - pedir_flor (que: rosa, amarilla), pedir_saltar (cantidad), pedir_torre (cantidad 2 a 5).
-- construir (que: lo que pida, en una o dos palabras): puedes construirle CUALQUIER cosa buena: casita, castillo, torre, corazon, arcoiris, jardin, barco, cohete, piscina, parque, pastel, muneco de nieve, y también un dinosaurio, un robot, un zapato gigante, lo que se le ocurra. Nunca digas que no puedes. Armas o cosas feas no: ofrécele otra.
+- construir (que: el nombre de la cosa, de una a cuatro palabras; como: CÓMO la quiere): copia en "como" todo lo que ella haya dicho de la cosa: colores, tamaño, cuántos pisos, qué partes lleva, de qué es, para quién ("rosa con dos pisos y alberca", "muy grande", "azul, con alas"). No inventes detalles que no dijo; si no dijo cómo, déjalo vacío. Si pide otra, una nueva o una diferente, escribe "diferente" en "como". Si pide cambiar lo último que construiste ("ahora azul", "ponle una torre"), usa construir con el mismo "que" y en "como" pon lo de antes más lo nuevo. Puedes construirle CUALQUIER cosa buena: casita, castillo, torre, corazon, arcoiris, jardin, barco, cohete, piscina, parque, pastel, muneco de nieve, y también un dinosaurio, un robot, un zapato gigante, lo que se le ocurra. Nunca digas que no puedes. Armas o cosas feas no: ofrécele otra.
 - recuperar: cada día el mundo amanece limpio y lo construido otros días queda guardado. Si pide que vuelva lo de ayer, lo que construyó antes, o pregunta dónde está su casa o su castillo que ya no ve, usa recuperar y dile que lo traes de vuelta.
 - quitar: desaparece lo último que construiste, si ella lo pide.
 - juguete (que: pelota, osito, muneca, globo): se lo das. Si pide otro juguete, usa construir y hazlo gigante.
@@ -77,9 +77,9 @@ Si pide algo que puedes hacer, hazlo y dilo. Lo que digas debe coincidir con la 
 "palabra_en" y "palabra_es": la palabra que enseñas en este turno, para mostrarla en pantalla; vacías si no hay.
 "recordar": un gusto que valga la pena recordar ("le gusta el morado"), sin nombres ni datos personales; vacío si no hay.`;
 const S = { type: 'string' };
-const ESQ = { type: 'object', additionalProperties: false, required: ['decir', 'palabra_en', 'palabra_es', 'accion', 'que', 'cantidad', 'recordar', 'aviso'], properties: {
+const ESQ = { type: 'object', additionalProperties: false, required: ['decir', 'palabra_en', 'palabra_es', 'accion', 'que', 'como', 'cantidad', 'recordar', 'aviso'], properties: {
   decir: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['idioma', 'texto'], properties: { idioma: { type: 'string', enum: ['es', 'en'] }, texto: S } } },
-  palabra_en: S, palabra_es: S, accion: { type: 'string', enum: ACC }, que: S, cantidad: { type: 'integer' }, recordar: S, aviso: S } };
+  palabra_en: S, palabra_es: S, accion: { type: 'string', enum: ACC }, que: S, como: S, cantidad: { type: 'integer' }, recordar: S, aviso: S } };
 /* segunda barrera, por si algo se cuela */
 const MALO = /\b(matar|mata|muert[oea]s?|morir|sangre|sex\w*|desnud\w*|droga\w*|cerveza|vino tinto|pistolas?|cuchillos?|armas?|bombas?|rifles?|suicid\w*|odio|idiota|est[uú]pid\w*|kill|dead|blood|gun|knife|drugs?|naked|hate|stupid)\b|https?:|www\.|guarda (el|este) secreto|no le (digas|cuentes) a|secretos? (los |lo |te lo )?guard|guard(o|a|as|aré|amos) (el|los|tu|tus|un|muy bien los|bien los) secreto/i;
 const FALLA = { decir: [{ idioma: 'es', texto: '¡Vamos a jugar! ¿Saltamos juntas?' }, { idioma: 'en', texto: 'Jump!' }], palabra_en: 'jump', palabra_es: 'saltar', accion: 'pedir_saltar', que: '', cantidad: 3, recordar: '', aviso: '' };
@@ -166,25 +166,33 @@ async function voz(env, reg, l, t) {
 }
 
 /* disena con cajas de cubos lo que pida la nina */
-const CC = ['rojo', 'azul', 'amarillo', 'verde', 'rosa', 'morado', 'blanco', 'gris', 'cafe', 'madera', 'vidrio', 'oro', 'nieve', 'hojas', 'aire'];
-const PLANO = `Diseñas esculturas de cubos (voxeles) para un juego infantil. Te dan una cosa y respondes con cajas rectangulares que, juntas, se reconozcan a primera vista desde el frente.
-Espacio: x de 0 a 12 (izquierda a derecha), y de 0 a 12 (y=0 es el piso, hacia arriba), z de 0 a 8 (z=8 es el FRENTE, el lado que ve la niña).
-Cada caja: c = color, x,y,z = esquina menor, a = ancho en x, h = alto en y, f = fondo en z. Las cajas posteriores tapan a las anteriores; "aire" borra (sirve para puertas y huecos).
-Reglas: entre 8 y 34 cajas; todo conectado y apoyado en el piso; centrado en x=6 y simétrico si la cosa lo es; tamaño grande (unos 8 a 12 de ancho o alto); exagera los rasgos que la hacen reconocible.
-Animales y personajes miran hacia el frente (z mayor): cabeza grande al frente, dos ojos hechos con cubos blanco y azul en la cara delantera de la cabeza, patas, orejas, cola atrás, brazos. Usa colores alegres y realistas. Vehículos se ven de lado (a lo largo de x), con ruedas y ventanas de vidrio.
-Lugares (escuela, tienda, granja) son edificios huecos con puerta de aire de 2 de ancho y 3 de alto en el frente y ventanas de vidrio.
-Ejemplo "perro": {"cajas":[{"c":"cafe","x":4,"y":0,"z":1,"a":1,"h":3,"f":1},{"c":"cafe","x":8,"y":0,"z":1,"a":1,"h":3,"f":1},{"c":"cafe","x":4,"y":0,"z":5,"a":1,"h":3,"f":1},{"c":"cafe","x":8,"y":0,"z":5,"a":1,"h":3,"f":1},{"c":"cafe","x":4,"y":3,"z":1,"a":5,"h":3,"f":5},{"c":"blanco","x":5,"y":3,"z":5,"a":3,"h":2,"f":1},{"c":"cafe","x":6,"y":6,"z":0,"a":1,"h":3,"f":1},{"c":"cafe","x":3,"y":6,"z":4,"a":7,"h":5,"f":4},{"c":"madera","x":2,"y":6,"z":5,"a":1,"h":4,"f":2},{"c":"madera","x":10,"y":6,"z":5,"a":1,"h":4,"f":2},{"c":"blanco","x":5,"y":6,"z":8,"a":3,"h":2,"f":1},{"c":"gris","x":6,"y":7,"z":8,"a":1,"h":1,"f":1},{"c":"blanco","x":4,"y":9,"z":7,"a":1,"h":1,"f":1},{"c":"blanco","x":8,"y":9,"z":7,"a":1,"h":1,"f":1},{"c":"azul","x":4,"y":8,"z":7,"a":1,"h":1,"f":1},{"c":"azul","x":8,"y":8,"z":7,"a":1,"h":1,"f":1},{"c":"rosa","x":6,"y":5,"z":8,"a":1,"h":1,"f":1}]}`;
-const N_ = { type: 'integer' }, EPLANO = { type: 'object', additionalProperties: false, required: ['cajas'], properties: { cajas: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['c', 'x', 'y', 'z', 'a', 'h', 'f'], properties: { c: { type: 'string', enum: CC }, x: N_, y: N_, z: N_, a: N_, h: N_, f: N_ } } } } };
-async function plano(env, reg, que, u) {
-  const ya = await reg.plan(que); if (ya) return JSON.parse(ya);
+/* el orden no se cambia: el juego guarda los colores por numero. Los iPads con version vieja solo conocen los primeros 15 */
+const CC = ['rojo', 'azul', 'amarillo', 'verde', 'rosa', 'morado', 'blanco', 'gris', 'cafe', 'madera', 'vidrio', 'oro', 'nieve', 'hojas', 'aire', 'ladrillo', 'tejas', 'cerezo', 'agua', 'flor', 'lampara', 'cama', 'mesa', 'silla', 'alfombra', 'cerca', 'paleta', 'arcoiris'];
+const PLANO = `Diseñas construcciones y esculturas de cubos (voxeles) para un juego infantil. Te dicen QUÉ quiere una niña y CÓMO lo quiere, y respondes con cajas rectangulares que, juntas, se reconozcan a primera vista desde el frente.
+Lo más importante: que salga EXACTAMENTE lo que pidió. Cada detalle de "cómo" (color, tamaño, número de pisos, partes, tema) tiene que verse claramente desde el frente. Un color pedido es el color principal.
+Espacio: x de 0 a 18 (izquierda a derecha), y de 0 a 15 (y=0 es el piso, hacia arriba), z de 0 a 12 (z=12 es el FRENTE, el lado que ve la niña). Normal: unos 9 a 13 de ancho. Grande o gigante: usa casi todo el espacio, 17 a 19 de ancho y 13 a 16 de alto.
+Cada caja es un texto con 7 datos separados por espacios: material x y z ancho alto fondo. (x, y, z) es la esquina menor; ancho va en x, alto en y, fondo en z. Las cajas posteriores tapan a las anteriores; "aire" borra (sirve para puertas y para vaciar por dentro).
+Materiales: ${CC.join(', ')}. (tejas = techo rojo; cerezo = hojas rosas; lampara, cama, mesa, silla, flor y alfombra son objetos de un cubo que se apoyan sobre algo.)
+Reglas: entre 12 y 55 cajas; todo conectado y apoyado en el piso; simétrico si la cosa lo es; exagera los rasgos que la hacen reconocible.
+Animales y personajes miran hacia el frente (z mayor): cabeza grande al frente, dos ojos hechos con cubos blanco y azul en la cara delantera de la cabeza, patas, orejas, cola atrás, brazos. Colores alegres y realistas, salvo que ella pida otros. Vehículos se ven de lado (a lo largo de x), con ruedas y ventanas de vidrio.
+Edificios (casa, castillo, escuela, tienda): paredes, luego una caja de aire por dentro en cada piso (cada piso mide 4 de alto), techo con forma (a dos aguas en escalones, pirámide, torres con punta o terraza), puerta de aire de 2 de ancho y 3 de alto en el frente a ras del piso, ventanas de vidrio en el frente de cada piso, y algún mueble. Deben poder entrar caminando. Inventa una forma distinta cada vez: torres, balcón, chimenea, porche, jardín con flores y cerca, alberca de agua, techo de otro color, ala lateral. Nunca una simple caja con techo.
+Ejemplo, qué: perro → {"cajas":["cafe 4 0 1 1 3 1","cafe 8 0 1 1 3 1","cafe 4 0 5 1 3 1","cafe 8 0 5 1 3 1","cafe 4 3 1 5 3 5","blanco 5 3 5 3 2 1","cafe 6 6 0 1 3 1","cafe 3 6 4 7 5 4","madera 2 6 5 1 4 2","madera 10 6 5 1 4 2","blanco 5 6 8 3 2 1","gris 6 7 8 1 1 1","blanco 4 9 7 1 1 1","blanco 8 9 7 1 1 1","azul 4 8 7 1 1 1","azul 8 8 7 1 1 1","rosa 6 5 8 1 1 1"]}
+Ejemplo, qué: casa, cómo: rosa de dos pisos con jardín → {"cajas":["rosa 3 0 1 11 8 8","aire 4 0 2 9 4 6","aire 4 5 2 9 3 6","madera 4 4 2 9 1 6","blanco 3 4 9 11 1 2","cerca 3 5 10 11 1 1","aire 8 0 8 2 3 1","vidrio 5 1 8 2 2 1","vidrio 11 1 8 2 2 1","vidrio 5 5 8 2 2 1","aire 8 5 8 2 2 1","vidrio 11 5 8 2 2 1","morado 2 8 0 13 1 10","morado 3 9 1 11 1 8","morado 4 10 2 9 1 6","morado 6 11 3 5 1 4","blanco 3 0 10 1 4 1","blanco 13 0 10 1 4 1","ladrillo 12 9 3 2 4 2","cama 5 5 3 1 1 1","mesa 11 0 3 1 1 1","lampara 5 0 3 1 1 1","flor 1 0 11 5 1 1","flor 12 0 11 5 1 1","cerca 0 0 12 7 1 1","cerca 11 0 12 7 1 1","madera 16 0 5 1 3 1","cerezo 15 3 4 3 3 3"]}`;
+const EPLANO = { type: 'object', additionalProperties: false, required: ['cajas'], properties: { cajas: { type: 'array', items: { type: 'string' } } } };
+/* de texto a cajas [material, x,y,z, ancho,alto,fondo], sin salirse del espacio */
+const cajasDe = (t, max = CC.length) => { const l = (v, a, b) => Math.max(a, Math.min(b, Math.round(v) || 0));
+  return (JSON.parse(t).cajas || []).slice(0, 80).map(q => { const p = String(q).trim().split(/[\s,]+/), n = p.slice(1).map(Number); if (n.length < 6 || n.some(v => !Number.isFinite(v))) return null; const x = l(n[0], 0, 18), y = l(n[1], 0, 16), z = l(n[2], 0, 13); return [CC.indexOf(p[0]), x, y, z, l(n[3], 1, 19 - x), l(n[4], 1, 17 - y), l(n[5], 1, 14 - z)]; }).filter(q => q && q[0] >= 0 && q[0] < max); };
+const IDEA = ['', 'con otra forma y otros colores', 'mucho más grande y con más partes', 'de fantasía, con colores mágicos', 'chistosa y muy alegre'];
+const pideP = (que, como, vez) => `qué: ${que}` + (como ? `\ncómo: ${como}` : '') + (vez ? `\nYa tiene una igual: hazla distinta, ${IDEA[vez % 5] || IDEA[1]}.` : '');
+async function plano(env, reg, que, como, vez, viejo, u) {
+  const k = 'v2|' + (viejo ? 'a|' : '') + que + '|' + como + '|' + vez, ya = await reg.plan(k); if (ya) return JSON.parse(ya);
   if (!await reg.diseno(true)) return null;
   try {
-    const r = await fetch((env.ANTHROPIC_URL || 'https://api.anthropic.com') + '/v1/messages', { method: 'POST', signal: AbortSignal.timeout(28000), headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: 'claude-sonnet-5-6', max_tokens: 6000, system: [{ type: 'text', text: PLANO, cache_control: { type: 'ephemeral' } }], output_config: { effort: 'low', format: { type: 'json_schema', schema: EPLANO } }, messages: [{ role: 'user', content: que }] }) });
-    if (!r.ok) return null; const m = await r.json(); u.output_tokens = (u.output_tokens || 0) + m.usage.output_tokens * 30; /* este modelo cuesta unas 30 veces mas por letra */
-    const l = (v, a, b) => Math.max(a, Math.min(b, v | 0));
-    const c = JSON.parse(m.content.map(c => c.text || '').join('')).cajas.slice(0, 60).map(q => { const x = l(q.x, 0, 14), y = l(q.y, 0, 13), z = l(q.z, 0, 11); return [CC.indexOf(q.c), x, y, z, l(q.a, 1, 15 - x), l(q.h, 1, 14 - y), l(q.f, 1, 12 - z)]; }).filter(q => q[0] >= 0);
-    if (c.length < 3) return null; await reg.plan(que, JSON.stringify(c)); return c;
+    const r = await fetch((env.ANTHROPIC_URL || 'https://api.anthropic.com') + '/v1/messages', { method: 'POST', signal: AbortSignal.timeout(viejo ? 28000 : 50000), headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: 'claude-sonnet-5-6', max_tokens: 6000, system: [{ type: 'text', text: PLANO, cache_control: { type: 'ephemeral' } }], output_config: { effort: 'low', format: { type: 'json_schema', schema: EPLANO } }, messages: [{ role: 'user', content: pideP(que, como, vez) }] }) });
+    if (!r.ok) { console.error('plano', r.status, (await r.text()).slice(0, 300)); return null; } const m = await r.json(); u.output_tokens = (u.output_tokens || 0) + m.usage.output_tokens * 30; /* este modelo cuesta unas 30 veces mas por letra */
+    const c = cajasDe(m.content.map(c => c.text || '').join(''), viejo ? 15 : CC.length);
+    if (c.length < 3) return null; await reg.plan(k, JSON.stringify(c)); return c;
   } catch (e) { console.error('plano', String(e)); return null; }
 }
 
@@ -220,15 +228,25 @@ async function habla(d, env, f, reg, emite, ctx, conVoz) {
     for (const o of L) { if (!o.startsWith('data:')) continue; const e = JSON.parse(o.slice(5)); if (e.type === 'content_block_delta' && e.delta.text) { tx += e.delta.text; revisa(); } else if (e.type === 'message_start') Object.assign(u, e.message.usage); else if (e.type === 'message_delta' && e.usage) u.output_tokens = e.usage.output_tokens; }
   }
   let x; try { x = JSON.parse(tx); } catch { x = {}; }
-  let sal = { en: s_(x.palabra_en, 24), es: s_(x.palabra_es, 24), accion: ACC.includes(x.accion) ? x.accion : 'ninguna', que: s_(x.que, 20).toLowerCase(), num: Math.max(1, Math.min(5, x.cantidad | 0)) }, aviso = s_(x.aviso, 200);
+  let sal = { en: s_(x.palabra_en, 24), es: s_(x.palabra_es, 24), accion: ACC.includes(x.accion) ? x.accion : 'ninguna', que: s_(x.que, 40).toLowerCase(), como: s_(x.como, 160).toLowerCase(), num: Math.max(1, Math.min(5, x.cantidad | 0)) }, aviso = s_(x.aviso, 200);
   if (malo || !decir.length || MALO.test(sal.en + ' ' + sal.es)) {
     FALLA.decir.forEach(p => dice(p.idioma, p.texto)); sal = { en: 'jump', es: 'saltar', accion: 'pedir_saltar', que: '', num: 3 };
     if (!aviso) aviso = 'El filtro cambió una respuesta de la hadita.';
   }
-  if (sal.accion === 'construir' && MALO.test(sal.que)) sal.accion = 'ninguna';
+  if (sal.accion === 'construir' && MALO.test(sal.que + ' ' + sal.como)) sal.accion = 'ninguna';
   sal.que = sinA(sal.que);
+  /* lo que pide con detalles se disena a su gusto; las casas sin detalles las inventa el juego, distintas cada vez; lo repetido sale en otra version */
+  const nuevo = d.v >= 13; let disena = false, vez = 0;
+  if (sal.accion === 'construir') {
+    const rz = raiz(sal.que), ya = Math.max(0, d.hechas && d.hechas[rz] | 0), solo = sinA(sal.como).replace(/\b(muy|bien|mas|super|una?|y|la|el)\b/g, ' ').trim();
+    const otra = /^(otr[oa]|diferente|distint[oa]|nuev[oa])s?$/.test(solo), tam = /^(grand\w*|gigante|enorme|grandot[ea])$/.test(solo) || !solo && /(grande|gigante|enorme|grandot[ea])$/.test(sal.que);
+    if (!nuevo) disena = !SABE.includes(rz);
+    else { sal.grande = tam; disena = !SABE.includes(rz) || rz === 'casita' && !!solo && !otra && !tam || rz !== 'casita' && (!!solo || tam || ya > 0); if (disena && (otra || ya) && (otra || !solo)) vez = 1 + ya % 4; if (otra) sal.como = ''; else if (tam) sal.como = 'muy grande'; }
+    if (disena && !await reg.diseno()) disena = false;
+    if (nuevo && disena) sal.disena = true;
+  }
   emite({ ...sal, fin: decir.length });
-  if (conVoz && sal.accion === 'construir' && !SABE.includes(raiz(sal.que))) voces.push(plano(env, reg, sal.que, u).then(c => emite({ plano: c, que: sal.que })));
+  if (conVoz && disena) voces.push(plano(env, reg, sal.que, nuevo ? sinA(sal.como) : '', vez, !nuevo, u).then(c => emite({ plano: c, que: sal.que })));
   await Promise.all(voces);
   await f.termina(q, dijo || '(' + d.evento + ')', turno, { ...sal, decir }, MALO.test(x.recordar || '') ? '' : s_(x.recordar, 80), aviso, u);
 }
@@ -274,7 +292,7 @@ export class Familia extends DurableObject {
     const l = this.q.exec('SELECT turno,hada FROM charla WHERE quien=? AND t>? ORDER BY id DESC LIMIT 6', q, Date.now() - 15 * 6e4).toArray().reverse();
     return { charla: l.flatMap(f => [{ role: 'user', content: f.turno.split('\n')[0] }, { role: 'assistant', content: f.hada }]), gustos: this.q.exec('SELECT g FROM gustos WHERE quien=? ORDER BY id DESC LIMIT 10', q).toArray().map(f => f.g) }; }
   termina(q, nina, turno, sal, gusto, aviso, u) { const t = Date.now();
-    this.q.exec('INSERT INTO charla(t,quien,nina,turno,hada,aviso) VALUES(?,?,?,?,?,?)', t, q, nina, turno, sal.decir.map(p => p.t).join(' ') + (sal.accion !== 'ninguna' ? ` [hizo: ${sal.accion} ${sal.que}]` : ''), aviso);
+    this.q.exec('INSERT INTO charla(t,quien,nina,turno,hada,aviso) VALUES(?,?,?,?,?,?)', t, q, nina, turno, sal.decir.map(p => p.t).join(' ') + (sal.accion !== 'ninguna' ? ` [hizo: ${sal.accion} ${sal.que}${sal.como ? ' (' + sal.como + ')' : ''}]` : ''), aviso);
     this.q.exec('DELETE FROM charla WHERE t<?', t - 14 * 864e5);
     if (gusto) { this.q.exec('INSERT OR IGNORE INTO gustos(quien,g) VALUES(?,?)', q, gusto); this.q.exec('DELETE FROM gustos WHERE quien=? AND id NOT IN (SELECT id FROM gustos WHERE quien=? ORDER BY id DESC LIMIT 20)', q, q); }
     this.q.exec('UPDATE uso SET ent=ent+?, sal=sal+? WHERE d=?', (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0), u.output_tokens || 0, this.hoy()); }
