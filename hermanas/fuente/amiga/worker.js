@@ -3,7 +3,7 @@
    Oye con Whisper (Workers AI), piensa con Claude y guarda en texto lo que se hablo 14 dias para que lo lea su papa. El audio nunca se guarda. */
 const ORIGEN = 'https://o-nlycrash.github.io';
 const MAX_DIA = 500, MAX_AUDIO = 480000; // vueltas por dia y tamano del audio (10 s)
-const ACC = ['ninguna', 'pedir_color', 'pedir_animal', 'pedir_flor', 'pedir_saltar', 'pedir_torre', 'construir', 'viajar', 'aparecer', 'fiesta', 'bailar', 'regalo', 'jugar', 'juguete', 'bebe', 'pedir_familia'];
+const ACC = ['ninguna', 'pedir_color', 'pedir_animal', 'pedir_flor', 'pedir_saltar', 'pedir_torre', 'construir', 'viajar', 'aparecer', 'fiesta', 'bailar', 'regalo', 'jugar', 'juguete', 'bebe', 'pedir_familia', 'quitar'];
 /* lo que el juego ya sabe armar solo; cualquier otra cosa la disena Claude */
 const SABE = ['casita', 'casa', 'castillo', 'torre', 'corazon', 'arcoiris', 'jardin', 'barco', 'cohete', 'piscina', 'parque', 'pastel', 'muneco de nieve'];
 const sinA = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -42,6 +42,7 @@ LO QUE PUEDES HACER EN EL JUEGO (campo "accion", con "que" y "cantidad")
 - pedir_animal (que: vaca, oveja, cerdo, pollito, conejo, unicornio, gato, perro): que lo busque y lo toque.
 - pedir_flor (que: rosa, amarilla), pedir_saltar (cantidad), pedir_torre (cantidad 2 a 5).
 - construir (que: lo que pida, en una o dos palabras): puedes construirle CUALQUIER cosa buena: casita, castillo, torre, corazon, arcoiris, jardin, barco, cohete, piscina, parque, pastel, muneco de nieve, y también un dinosaurio, un robot, un zapato gigante, lo que se le ocurra. Nunca digas que no puedes. Armas o cosas feas no: ofrécele otra.
+- quitar: desaparece lo último que construiste, si ella lo pide.
 - juguete (que: pelota, osito, muneca, globo): se lo das. Si pide otro juguete, usa construir y hazlo gigante.
 - bebe: le traes un bebé para cuidarlo: le puede dar leche, abrazarlo, bañarlo, dormirlo, cantarle y pasearlo en su carreola (stroller). Úsala también si pide una carreola o jugar a la mamá.
 - pedir_familia: la invitas a hacer algo lindo de verdad con su familia (un abrazo a mamá o papá, decir gracias, ayudar a guardar).
