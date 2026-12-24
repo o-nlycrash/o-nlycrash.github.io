@@ -5,7 +5,7 @@ import * as T from 'three';
 import {ponExp,rehace,etapaExp,VOC,HECH,RUNAS,HUECOS,PAG,heroes,vmax,mmax,expDe,pide,gana,nuevos,practica,golpe,hechizo,recibe,cae,guarda,deBarra,pon as ponEnBarra,titulo} from './reglas.js';
 import {poderes,aura} from './poderes.js';
 import {ICONOS} from './iconos.js';
-import {F,malla,pon,ya,estalla,avanza,tinte} from './fx.js';
+import {ENC} from './encanta-datos.js'; import {F,malla,pon,ya,estalla,avanza,tinte} from './fx.js';
 import {ARMAS,paleta,modelo,ESTILO,coloca,armaDe} from './armas.js';
 import {bolsas,ponBolsas,ventana,guardaD,abreLlave,cuenta,gasta,quita,suma,cabe,OBJ as COSAS} from './depot.js';
 import {tienda,equipo,arrancaTienda} from './tienda.js';
@@ -157,7 +157,7 @@ function suelta_(e,q){ let L=[]; e.lc=0; e.lb=q&&q.lb?performance.now()+q.lb*100
 const yoH=()=>heroes[X.yo.i], cz=()=>{const h=yoH();return h.caz&&typeof h.caz==='object'?h.caz:(h.caz={o:[],a:null,h:0})};
 parte('x',v=>ponExp(X.yo.i,v),()=>yoH().exp); parte('z',v=>{const c=cz();c.h=v.h;c.a=v.a;if(v.a)c.o=[]},()=>({h:cz().h||0,a:cz().a||null}));
 parte('h',([a,b,s,ad,mo,ma,di,bo,de])=>{const h=yoH();{const an=h.sab||[];/* lo que el servidor sabe y aqui faltaba vuelve a la barra */for(const x of s)if(!an.includes(x)&&h.barra&&!h.barra.includes(x)){const k=h.barra.indexOf(null);if(k>=0)h.barra[k]=x}const pe=an.filter(x=>!s.includes(x)&&HECH[X.yo.i].some(H=>H.id===x&&H.niv>2));if(pe.length&&globalThis.CZF)CZF('raro: el servidor no tiene el hechizo '+pe.slice(0,4).join())}h.desc=de||0;panza(1);ponBolsas(bo);h.asc=a;h.ben=b;h.sab=s;h.ad=ad;h.mon=mo;h.mar=ma;h.dia=di;rehace(X.yo.i)},()=>{const h=yoH();return[h.asc||0,h.ben||0,h.sab,h.ad,h.mon||[],h.mar||0,h.dia||[0,0],bolsas(),h.desc||0]});
-parte('eq',v=>{const p=JSON.stringify(yoH().eq);yoH().eq=v;rehace(X.yo.i);if(JSON.stringify(v)!==p&&X.yo.g)rearma(X.yo)},()=>yoH().eq);
+parte('enc',v=>{const h=yoH(),a=h.enc||{};h.enc=v;for(const s in a)if(a[s]&&(!v[s]||!(v[s][2]>0))&&a[s][2]>0)aviso('Se gastó tu encantamiento: '+ENC[a[s][0]].n+'.',4);rehace(X.yo.i)},()=>yoH().enc||{}); parte('eq',v=>{const p=JSON.stringify(yoH().eq);yoH().eq=v;rehace(X.yo.i);if(JSON.stringify(v)!==p&&X.yo.g)rearma(X.yo)},()=>yoH().eq);
 alFinal(()=>{ guarda();guardaD();ui='';boton();pintaHud();MIpinta(); if(ventana.abierta)ventana.repinta(); if(tienda.abierta&&!(document.activeElement&&/INPUT/.test(document.activeElement.tagName)))tienda.repinta() });
 export const remata=(e,q)=>acaba(e,q), golpeado=(e,d)=>pega({...e,vivo:false,k:'',a:0,x:X.yo.x,y:X.yo.y,otro:1,D:{...e.D,max:d}},[Math.round(d*.8),d]), olvidaObj=()=>{obj=null;persigue=false;pintaHud()}, apuntaJ=o=>{obj=o;persigue=sigo;voy=null;pintaHud()}, numeroJ=0;
 function acaba(e,q){ e.dot=null;e.st=e.ra=0; e.vivo=false;e.ti=0;e.v=0; suena('muere'); const i=X.yo.i; if(obj===e)obj=null; if(!q&&cta&&!e.D.fijo){q={s:0,b:0};if(e.D.exp&&performance.now()-(acaba.t||-1e9)>2e4){acaba.t=performance.now();aviso('Sin conexión no ganas experiencia ni botín. Vuelve en un momento.',4)}} if(!q||q.b)suelta_(e,q);else{e.hue=0;e.L=null} e.an=null; e.rem=e.reg=0; if(e.D.jefe){sac=.35;if(!q||q.s){aviso(e.D.gana,5);if(e.D.llave)abreLlave(e.D.llave)}for(let k=0;k<3;k++)pon({tipo:F.ANILLO,c:e.D.col,x:e.x,y:e.y,z:.1,w:.6,h:.45,w1:7,h1:5.2,d:1,e:k*.2})} estalla(e.x,e.y,1,20,F.CHISPA,resto(e)||PAJA,{v:3,w:.13,vz:3.2,d:.8}); for(let k=0;k<7;k++)pon({tipo:F.HUMO,c:[.36,.28,.40],x:e.x+(Math.random()-.5)*.6,y:e.y+(Math.random()-.5)*.4,z:.3+Math.random()*.9,vx:0,vy:0,vz:.7,w:.4,w1:.95,d:.7+Math.random()*.4,e:.25});

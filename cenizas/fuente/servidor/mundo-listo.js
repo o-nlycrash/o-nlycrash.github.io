@@ -220,6 +220,23 @@ var credito = (x, k) => {
   return Math.floor(Math.min(c, n.p * 0.8));
 };
 
+// ../g16/encanta-datos.js
+var NVE = [30, 80, 160];
+var OROE = [4e3, 2e4, 8e4];
+var DURE = 20 * 3600;
+var ENC = {
+  vampiro: { n: "Vampirismo", s: "arma", c: "lv", v: [0.8, 1.5, 2.4], d: "robo de vida +% %", m: [["colmilloo", 12], ["venda", 12], ["cuernod", 15]] },
+  sed: { n: "Sed de maná", s: "arma", c: "lm", v: [1, 2, 3], d: "robo de maná +% %", m: [["pelot", 12], ["nucleog", 12], ["escamad", 15]] },
+  filo: { n: "Filo certero", s: "arma", c: "cr", v: [3, 6, 9], d: "golpe crítico +% %", m: [["colmillo", 20], ["cuerno", 12], ["cuernod", 15]] },
+  muralla: { n: "Muralla", s: "escudo", c: "red", v: [1, 2, 3], d: "recibes % % menos daño", m: [["placaN", 8], ["nucleog", 10], ["escamad", 12]] },
+  mente: { n: "Mente clara", s: "casco", c: "hm", v: [1, 2, 3], d: "nivel de magia +%", m: [["ascuaV", 12], ["perla", 8], ["nucleog", 18]] },
+  brio: { n: "Brío", s: "casco", c: "brio", v: [10, 20, 30], d: "recuperas % % más vida y maná", m: [["seda", 18], ["venda", 10], ["sello", 3]] },
+  ignea: { n: "Piel ígnea", s: "torso", c: "fuego", v: [8, 14, 20], d: "protección de fuego +% %", m: [["escamal", 12], ["nucleog", 12], ["escamad", 15]] },
+  escarcha: { n: "Piel de escarcha", s: "torso", c: "hielo", v: [8, 14, 20], d: "protección de hielo +% %", m: [["pelot", 12], ["cuerno", 12], ["escamad", 15]] },
+  sudario: { n: "Sudario", s: "torso", c: "muerte", v: [8, 14, 20], d: "protección de muerte +% %", m: [["hueso", 35], ["venda", 12], ["cuernod", 12]] },
+  viento: { n: "Pies de viento", s: "botas", c: "vel", v: [3, 5, 8], d: "velocidad +% %", m: [["seda", 15], ["aguijon", 10], ["escamad", 12]] }
+};
+
 // ../g16/tomo3.js
 var TOMO3 = (fis2, mag2) => {
   const FU = [1, 0.35, 0.06], EN = [0.72, 0.45, 1], MU = [0.78, 0.12, 0.3], HI = [0.45, 0.85, 1], TI = [0.72, 0.55, 0.25], VE2 = [0.45, 1, 0.35], OR = [1, 0.84, 0.4], RO = [1, 0.14, 0.1], PL = [0.8, 0.88, 1];
@@ -1522,6 +1539,15 @@ var ACC = {
     E.ben = 0;
     if (al2) E.eq.amuleto = null;
   },
+  en(E, a) {
+    const q = has(ENC, a.k) && ENC[a.k], t = ent(a.t, 0, 2);
+    if (!q || t === null || !E.eq[q.s] || nivDe(E.exp) < NVE[t]) return MAL;
+    const [m, n] = q.m[t];
+    if (cuenta(E, m) < n) return "Te faltan materiales.";
+    if (!paga(E, OROE[t])) return SINO;
+    quita(E, m, n);
+    (E.enc || (E.enc = {}))[q.s] = [a.k, t, DURE];
+  },
   // el diario perdido: paginas (k) y tesoros (s). Hay que estar ahi, y cada cosa se toma una sola vez
   pg(E, a, j) {
     const P = E.pag || (E.pag = [0, 0]);
@@ -1681,8 +1707,19 @@ var gastaD = (E) => {
   E.des = Math.max(0, E.des - d);
   return DESC.mas;
 };
+var gastaE = (E) => {
+  if (!E.enc) return;
+  const t = Date.now(), d = Math.min(45, Math.max(0, (t - (E.ek || 0)) / 1e3));
+  E.ek = t;
+  for (const s in E.enc) {
+    const x = E.enc[s];
+    x[2] -= d;
+    if (x[2] <= 0) delete E.enc[s];
+  }
+};
 function vence(E, D2, s, b, x2) {
   const r = { ex: 0 };
+  if (s > 0) gastaE(E);
   if (s > 0) {
     r.ex = Math.max(1, Math.round(D2.exp * etapaExp(nivDe(E.exp)) * s * (x2 ? 2 : 1) * (E.pag && E.pag[0] === TODAS ? BONOH : 1) * gastaD(E)));
     E.exp += r.ex;
@@ -1694,7 +1731,7 @@ function vence(E, D2, s, b, x2) {
   if (b) r.L = D2.bot.filter((q) => Math.random() < q[1]).map(([k, , m, n]) => [k, m + Math.floor(Math.random() * (n - m + 1))]);
   return r;
 }
-var PAR = { x: (E) => E.exp, b: (E) => E.banco, h: (E) => [E.asc, E.ben, E.sab, E.ad, E.mon, E.mar, E.dia.slice(0, 2), E.bol | 0, Math.ceil((E.des || 0) / 60)], z: (E) => E.caz, eq: (E) => E.eq, moch: (E) => E.moch, cofre: (E) => E.cofre, alm: (E) => E.alm, band: (E) => E.band, arc: (E) => E.arc, mue: (E) => [E.mue, E.mudo], casa: (E) => E.casa, lla: (E) => E.lla, pag: (E) => E.pag || [0, 0], mis: (E) => E.mis, sk: (E) => E.sk };
+var PAR = { x: (E) => E.exp, b: (E) => E.banco, h: (E) => [E.asc, E.ben, E.sab, E.ad, E.mon, E.mar, E.dia.slice(0, 2), E.bol | 0, Math.ceil((E.des || 0) / 60)], z: (E) => E.caz, eq: (E) => E.eq, moch: (E) => E.moch, cofre: (E) => E.cofre, alm: (E) => E.alm, band: (E) => E.band, arc: (E) => E.arc, mue: (E) => [E.mue, E.mudo], casa: (E) => E.casa, lla: (E) => E.lla, enc: (E) => Object.fromEntries(Object.entries(E.enc || {}).map(([s, x]) => [s, [x[0], x[1], Math.ceil(x[2] / 60)]])), pag: (E) => E.pag || [0, 0], mis: (E) => E.mis, sk: (E) => E.sk };
 
 // mundo.js
 var LANZA = Date.UTC(2026, 11, 24, 1);
@@ -1984,7 +2021,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     j.uq = q;
     if (d.o === "sk") j.sg.sk = "";
     m ? this.eco(j, { q, m, o: d.o }, 1) : this.eco(j, { q });
-    if (!m && ["ap", "as", "bo", "ad", "me", "cp", "f", "mc", "zm", "e", "pg", "ca", "to"].includes(d.o) || !m && d.o === "c" && EQ[d.a && d.a.k]) this.escribe(j);
+    if (!m && ["ap", "as", "bo", "ad", "me", "cp", "f", "mc", "zm", "e", "en", "pg", "ca", "to"].includes(d.o) || !m && d.o === "c" && EQ[d.a && d.a.k]) this.escribe(j);
   }
   m_ae(j) {
     this.eco(j, {}, 1);
