@@ -17,7 +17,8 @@ const nom=k=>k[0]==='#'?NUM[+k.slice(1)]:k[0]==='@'?COLS[+k.slice(1)]:k[0]==='%'
 function dado(l,n,sin_=[]){return l.filter(k=>!sin_.includes(k)).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(a=>a[1])}
 const FU=z=>`900 ${z}px ui-rounded,"Arial Rounded MT Bold","Baloo 2",system-ui,sans-serif`;
 function letrero(t,x,y,z,c,b){g.font=FU(z);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';if(b){g.lineWidth=z*.24;g.strokeStyle=b;g.strokeText(t,x,y)}g.fillStyle=c;g.fillText(t,x,y);g.textBaseline='alphabetic'}
-function parrafo(t,x,y,w,h,z,c){for(;z>15;z-=2){g.font=FU(z);const L=[];let l='';for(const p of t.split(' ')){const q=l?l+' '+p:p;if(l&&g.measureText(q).width>w){L.push(l);l=p}else l=q}L.push(l);if(L.length*z*1.22<=h&&L.every(q=>g.measureText(q).width<=w)||z<=17){L.forEach((q,i)=>letrero(q,x,y+(i-(L.length-1)/2)*z*1.22,z,c));return}}}
+const PAR=new Map();
+function parrafo(t,x,y,w,h,z,c){const n=t+'|'+(w|0)+'|'+(h|0)+'|'+z;let q=PAR.get(n);if(!q){for(;;z-=2){g.font=FU(z);const L=[];let l='';for(const p of t.split(' ')){const o=l?l+' '+p:p;if(l&&g.measureText(o).width>w){L.push(l);l=p}else l=o}L.push(l);if(L.length*z*1.22<=h&&L.every(o=>g.measureText(o).width<=w)||z<=17){q=[L,z];break}}if(PAR.size>200)PAR.clear();PAR.set(n,q)}q[0].forEach((o,i)=>letrero(o,x,y+(i-(q[0].length-1)/2)*q[1]*1.22,q[1],c))}
 function figura(f,x,y,r,c){if(f==='circulo')bola(x,y,r*.86,r*.86,c);if(f==='cuadrado')rr(x-r*.78,y-r*.78,r*1.56,r*1.56,r*.14,c);if(f==='rectangulo')rr(x-r,y-r*.56,r*2,r*1.12,r*.14,c);if(f==='ovalo')bola(x,y,r,r*.62,c);
  if(f==='triangulo'){g.strokeStyle=c;g.lineWidth=r*.2;g.lineJoin='round';g.fillStyle=c;g.beginPath();g.moveTo(x,y-r*.78);g.lineTo(x+r*.86,y+r*.66);g.lineTo(x-r*.86,y+r*.66);g.closePath();g.fill();g.stroke()}
  if(f==='rombo'){g.strokeStyle=c;g.lineWidth=r*.16;g.lineJoin='round';g.fillStyle=c;g.beginPath();g.moveTo(x,y-r*.92);g.lineTo(x+r*.7,y);g.lineTo(x,y+r*.92);g.lineTo(x-r*.7,y);g.closePath();g.fill();g.stroke()}
@@ -85,3 +86,8 @@ function cosa(k,x,y,r){if(k[0]==='#'){const n=+k.slice(1);letrero(String(n),x,y-
  }g.restore()}
 /* silueta oscura de un dibujo */
 const SIL={};function silueta(k,x,y,r){let s=SIL[k];if(!s){s=SIL[k]=document.createElement('canvas');s.width=s.height=300;const v=g;try{g=s.getContext('2d');cosa(k,150,150,115);g.globalCompositeOperation='source-in';g.fillStyle='#4a3a7a';g.fillRect(0,0,300,300)}finally{g=v}}g.drawImage(s,x-r*1.304,y-r*1.304,r*2.608,r*2.608)}
+/* cada dibujito se pinta una vez y luego se reusa como imagen */
+const GUA=new Map(),_cosa=cosa,_carN=carita;
+function guardado(fn,k,x,y,r,pre){const q=r*DP*S*1.15,t=q<34?32:q<68?64:q<136?128:256,n=pre+k+t;let c=GUA.get(n);if(!c){if(GUA.size>420)GUA.clear();c=document.createElement('canvas');c.width=c.height=Math.ceil(t*3.2);const v=g;try{g=c.getContext('2d');fn(k,t*1.6,t*1.6,t)}finally{g=v}GUA.set(n,c)}const z=r*1.6;g.drawImage(c,x-z,y-z,z*2,z*2)}
+cosa=function(k,x,y,r){if(r>0)guardado(_cosa,k,x,y,r,'c')};
+carita=function(k,x,y,r){if(r>0)guardado(_carN,k,x,y,r,'k')};
