@@ -2,7 +2,7 @@ name: Grabar las voces de las hermanas
 on:
   push:
     branches: [main]
-    paths: ['hermanas/fuente/voces/frases.json', '.github/workflows/hermanas-voces.yml']
+    paths: ['hermanas/fuente/voces/frases.json', 'hermanas/fuente/voces/hechas.txt', '.github/workflows/hermanas-voces.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -42,4 +42,4 @@ jobs:
       - name: Escuchar
         run: |
           pip install -q faster-whisper 'av<16'
-          python hermanas/fuente/voces/escucha.py
+          SOLO=$(git diff --name-only HEAD~1 HEAD -- hermanas/voz | xargs -rn1 basename -s .mp3 | tr '\n' ' ') python hermanas/fuente/voces/escucha.py

@@ -1,6 +1,6 @@
 """Graba las frases fijas con la misma voz con que la hadita platica (Aura-2 en Cloudflare, cerca de 0.03 dolares por cada 1000 letras).
 Solo hace las que faltan: hechas.txt lleva la cuenta. Si algo falla, para y se puede seguir despues."""
-import base64, json, os, subprocess, sys, time, urllib.request
+import base64, json, os, re, subprocess, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 A = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(A, '..', '..', 'voz'); os.makedirs(S, exist_ok=True)
 F = json.load(open(os.path.join(A, 'frases.json'))); H = os.path.join(A, 'hechas.txt')
@@ -32,7 +32,10 @@ def una(x):
     f = 'silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.12,areverse'
     c = subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w, '-af', f, '-ac', '1', '-ar', '24000', '-b:a', '40k', '-write_xing', '0', o + '.tmp.mp3'])
     if c.returncode or os.path.getsize(o + '.tmp.mp3') < 700: fallas.append((t, 'audio vacio')); return
-    os.replace(o + '.tmp.mp3', o); ya.add(h)
+    # mismo volumen para todas y ritmo tranquilo
+    t0 = o + '.tmp.mp3'; m = float(re.search(r'mean_volume: ([-\d.]+)', subprocess.run(['ffmpeg', '-i', t0, '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr)[1])
+    d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', t0], capture_output=True, text=True).stdout); k = min(1, max(.74, d / (len(t) + 6) / .076))
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', t0, '-af', f'atempo={k:.3f},volume={-22.5 - m}dB,alimiter=limit=0.89:level=0', '-ac', '1', '-ar', '24000', '-b:a', '40k', '-write_xing', '0', o], check=True); os.remove(t0); ya.add(h)
 hs = {h for h, _ in F}
 for f in os.listdir(S):
     if f.split('.')[0] not in hs: os.remove(os.path.join(S, f))
