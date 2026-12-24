@@ -66,6 +66,13 @@ export default {
     if (!igual(hu, env.HUELLA) && !(env.HUELLA_PRUEBA && igual(hu, env.HUELLA_PRUEBA))) return r({ error: 'codigo' }, 403);
     const f = env.FAMILIA.get(env.FAMILIA.idFromName(hu)), ruta = new URL(req.url).pathname;
     try {
+      if (ruta === '/modelo' && env.HUELLA_PRUEBA && igual(hu, env.HUELLA_PRUEBA)) { /* solo durante la prueba */
+        const t = Date.now(), en = d.en; if (en.b64) { const b = Uint8Array.from(atob(en.b64), c => c.charCodeAt(0)); delete en.b64; en.audio = { body: new Response(b).body, contentType: 'audio/wav' }; }
+        let x; try { x = await env.AI.run(d.m, en, d.raw ? { returnRawResponse: true } : undefined); } catch (e) { return r({ err: String(e), ms: Date.now() - t }); }
+        if (x instanceof Response) { if (/json/.test(x.headers.get('content-type') || '')) return r({ j: await x.json(), ms: Date.now() - t }); x = x.body; }
+        if (x instanceof ReadableStream) { const b = new Uint8Array(await new Response(x).arrayBuffer()); let q = ''; for (let i = 0; i < b.length; i += 8192) q += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return r({ audio: btoa(q), ms: Date.now() - t }); }
+        return r({ ...x, ms: Date.now() - t });
+      }
       if (ruta === '/hola') return r({ ok: true, clave: !!env.ANTHROPIC_API_KEY });
       if (ruta === '/registro') return r(await f.registro());
       if (ruta === '/borrar') return r(await f.borrar());
