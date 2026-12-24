@@ -29,7 +29,7 @@ const R={ on:d=>{E.n=d.n>0?d.n|0:1;cuenta()},
  lx(d){ X.CO.quitan(d.c,d.L) }, md(d){ MS.delete(d.id);X.VI.fueraM(d.id,d.s) }, mm(d){ MS.delete(d.id); const e=mon(d.id); if(!e||!e.vivo){X.VI.fueraM(d.id,60);if(d.S)EC.llega(d);return} e.reg=e.rem=0; X.CO.remata(e,{s:d.s,b:d.b,q:d.q,ex:d.ex,L:d.L,c:d.c,lb:d.lb}); if(d.S)EC.llega(d) },
  in(d){ avisa('in',d) }, ge(d){ X.CO.sufre(+d.e[0]||0,+d.e[1]||0,+d.e[2]||0) }, g(d){ X.CO.golpeado({D:{n:nom(d.n)}},d.d); const o=OT.get(d.de);if(o){o.agr=performance.now()+9e4;marca(o)} }, gv(d){ const o=d.a===yoid?null:OT.get(d.a);if(o&&d.de!==yoid)X.CO.numero(o.x,o.y,2.3,d.d,'#ff5a45') }, an(d){ X.CO.aviso(d.m,3);X.CO.olvidaObj() },
  sb(d){ d.p?E.sub.set(d.id,{n:d.n,p:d.p,fin:d.fin-des,mio:d.mio}):E.sub.delete(d.id) },
- su(d){ for(const[id,k,n,mj,x,y]of d.l||[])SU.pon({id,k,n,mj,x,y}) }, sq(d){ SU.quita(d.id) },
+ su(d){ for(const[id,k,n,mj,x,y,due]of d.l||[])SU.pon({id,k,n,mj,x,y,due}) }, tu(d){ const L=(d.l||[]).map(q=>[q[0],q[1],q[2],q[3]-des]);if(SU.mias(L)){const m=Math.max(1,Math.round((L.at(-1)[3]-Date.now())/6e4)),p=document.getElementById('mp');if(X.CO.estaMuerto()&&p)p.textContent+=' Tu mochila quedó donde caíste: tienes '+m+' minutos para recogerla antes de que otro la abra. Está marcada en el mapa.';else X.CO.aviso('Tu mochila sigue donde caíste. Te quedan '+m+' minutos: mira el mapa.',6)} }, sq(d){ SU.quita(d.id) },
  hd(d){ d.n?E.casas.set(d.id,d.n):E.casas.delete(d.id) }
 };
 // ---------- monstruos compartidos: si hay alguien cerca, la vida la lleva el servidor y los mueve quien los provoco

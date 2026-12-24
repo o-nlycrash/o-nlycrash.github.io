@@ -17,7 +17,7 @@ export const NPCS=[
  {f:'tendera',n:'Mirna',o:'Tendera',x:30.4,y:-16.6,a:-1.57,g:'agree',ruta:[[29.5,-16.6],[31.2,-16.6],[30.4,-16.6]],alc:2.6,casa:4,serv:'tienda',bt:'Comerciar',
   d:['Pociones frescas y runas recién grabadas. No bajes a la cripta sin ellas.','Las rojas cierran heridas y las azules devuelven el maná. No las confundas.','Y compro lo que traigas de la cripta: colas, huesos, hierro viejo... Todo le sirve a alguien.']},
  {f:'sacerdote',n:'Padre Osric',o:'Sacerdote',x:21.9,y:-15.62,a:-1.57,g:'bow',ruta:[[19.9,-15.62],[21.9,-15.62]],alc:2.1,casa:3,serv:'templo',bt:'Pedir ayuda',
-  d:['Que la llama te guarde, viajero.','Si caes en batalla, despertarás aquí, sobre el círculo.','Puedo curarte, y también bendecirte: cada bendición hace que pierdas menos si caes.']},
+  d:['Que la llama te guarde, viajero.','Si caes en batalla, despertarás aquí, sobre el círculo.','Puedo curarte, y también bendecirte: cada bendición hace que pierdas menos si caes y ayuda a que no se te caiga la mochila.','¿Quieres vivir en esta ciudad? Hazte residente y revivirás en este templo.']},
  {f:'guardia',n:'Hakon',o:'Guardia',x:5.55,y:-38.75,a:-1.57,g:'look_around',alc:1.9,
   d:['La puerta sur está abierta, pero el bosque no perdona. Baja primero a la cripta y sal cuando tengas nivel 6 o más.','Los lobos cazan en grupo y las arañas envenenan. No te metas entre los árboles.','Si te ves mal, corre al campamento de Bram, al suroeste. Ahí no entran.']},
  {f:'guardia',n:'Sigrid',o:'Guardia',x:8.4,y:-38.75,a:-1.57,g:'look_around',ruta:[[8.35,-30.5],[8.35,-26.5],[8.4,-38.75]],alc:1.9,

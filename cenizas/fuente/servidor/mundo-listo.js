@@ -1416,6 +1416,19 @@ var ACC = {
   to(E, a, j, x) {
     const o = x.ver(a.id);
     if (!o || hip(o.x - j.x, o.y - j.y) > 7) return "Ya se lo llevó alguien.";
+    if (o.L) {
+      let r = 0;
+      for (let i = 0; i < o.L.length; ) {
+        const [k, n, mj] = o.L[i];
+        if (suma2(E, k, n, mj || 0)) {
+          o.L.splice(i, 1);
+          r++;
+        } else i++;
+      }
+      if (!r) return LLE;
+      x.tumbaQ(o, j);
+      return;
+    }
     if (!cabe(E, o.k)) return LLE;
     x.levanta(o);
     suma2(E, o.k, o.n, o.mj);
@@ -1458,11 +1471,11 @@ var ACC = {
     if (c.de && M2 && M2.cuerpo) M2.cuerpo(a.c, c);
     if (!c.L.length) j.cu.delete(a.c);
   },
-  ca(E, a, j) {
-    const b = E.ben, am = E.eq.amuleto, al2 = am && EQ[am[0]].alma, k = ASC[E.asc].pier * (1 - 0.15 * b) * (al2 ? 0.5 : 1);
+  // caer: la mochila que llevas queda en el suelo donde caiste. Cada bendicion da 20 % de conservarla; el amuleto del alma la salva siempre, y antes del nivel 8 no se cae
+  ca(E, a, j, x) {
+    const n0 = nivDe(E.exp), b = E.ben, am = E.eq.amuleto, al2 = am && EQ[am[0]].alma, k = ASC[E.asc].pier * (1 - 0.15 * b) * (al2 ? 0.5 : 1), L = E.moch.filter((o) => o[0] !== "carta");
     E.exp -= Math.floor(E.exp * k);
-    const go = Math.floor(cuenta(E, "oro") * (j.cal === 2 ? 1 : al2 ? 0 : 0.2 * (1 - 0.15 * b)));
-    if (go) quita(E, "oro", go);
+    if (L.length && (j.cal === 2 || n0 >= 8 && !al2 && Math.random() >= b * 0.2) && x && x.tumba && x.tumba(j, L)) E.moch = E.moch.filter((o) => o[0] === "carta");
     E.ben = 0;
     if (al2) E.eq.amuleto = null;
   },
@@ -1681,6 +1694,7 @@ var mundo_default = { async fetch(q, env) {
   return env.MUNDO.get(env.MUNDO.idFromName("uno")).fetch(q);
 } };
 var LUG = [{ "k": "ev_valdoria", "n": "Mordak, el Sin Tumba", "c": "Valdoria", "x": 1671, "y": 899, "mv": 45e3 }, { "k": "ev_khazgar", "n": "Gorvash, el Rompemontes", "c": "Khazgar", "x": 1876, "y": 1001, "mv": 26e4 }, { "k": "ev_lirien", "n": "La Zarza Madre", "c": "Lirien", "x": 1639, "y": 1173, "mv": 11e4 }, { "k": "ev_vadoscuro", "n": "Vesna, la Dama del Pantano", "c": "Vadoscuro", "x": 2089, "y": 913, "mv": 52e4 }, { "k": "ev_darzahir", "n": "Azhar, el Sol Negro", "c": "Dar-Zahir", "x": 2419, "y": 951, "mv": 11e5 }, { "k": "ev_edrath", "n": "Kaelthor, el Ala Rota", "c": "Edrath", "x": 2379, "y": 1273, "mv": 24e5 }, { "k": "ev_corsaria", "n": "Capitán Ahogado Drevan", "c": "Bahía Corsaria", "x": 2488, "y": 619, "mv": 8e5 }, { "k": "ev_skarnheim", "n": "Hrimgar, el Invierno", "c": "Skarnheim", "x": 1561, "y": 1579, "mv": 42e5 }];
+var TUM = 20 * 6e4;
 var HORAS = [1, 17, 22];
 var DURA = 30 * 6e4;
 var Mundo = class {
@@ -1697,8 +1711,12 @@ var Mundo = class {
     this.LU = LUG;
     this.SU = /* @__PURE__ */ new Map();
     this.S.exec(`CREATE TABLE IF NOT EXISTS jug(uid TEXT PRIMARY KEY,n TEXT,nk TEXT,v INT,l INT,e REAL,t INT,cal INT DEFAULT 0,ch INT DEFAULT 0,fr TEXT DEFAULT '[]');CREATE INDEX IF NOT EXISTS j1 ON jug(nk);CREATE INDEX IF NOT EXISTS j2 ON jug(e);
-CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY AUTOINCREMENT,de TEXT,a TEXT,n TEXT,m TEXT,t INT,le INT DEFAULT 0);CREATE INDEX IF NOT EXISTS ch1 ON chat(a,id);CREATE INDEX IF NOT EXISTS ch2 ON chat(de,id);CREATE TABLE IF NOT EXISTS repo(id INTEGER PRIMARY KEY AUTOINCREMENT,n TEXT,m TEXT,c TEXT,t INT);CREATE TABLE IF NOT EXISTS amigo(uid TEXT,otro TEXT,PRIMARY KEY(uid,otro));CREATE TABLE IF NOT EXISTS clan(id INTEGER PRIMARY KEY AUTOINCREMENT,n TEXT,nk TEXT UNIQUE,lider TEXT,av TEXT DEFAULT '');CREATE TABLE IF NOT EXISTS clanm(uid TEXT PRIMARY KEY,cid INT,r INT);
+CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY AUTOINCREMENT,de TEXT,a TEXT,n TEXT,m TEXT,t INT,le INT DEFAULT 0);CREATE INDEX IF NOT EXISTS ch1 ON chat(a,id);CREATE INDEX IF NOT EXISTS ch2 ON chat(de,id);CREATE TABLE IF NOT EXISTS tumba(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n TEXT,x REAL,y REAL,j TEXT,t INT);CREATE TABLE IF NOT EXISTS repo(id INTEGER PRIMARY KEY AUTOINCREMENT,n TEXT,m TEXT,c TEXT,t INT);CREATE TABLE IF NOT EXISTS amigo(uid TEXT,otro TEXT,PRIMARY KEY(uid,otro));CREATE TABLE IF NOT EXISTS clan(id INTEGER PRIMARY KEY AUTOINCREMENT,n TEXT,nk TEXT UNIQUE,lider TEXT,av TEXT DEFAULT '');CREATE TABLE IF NOT EXISTS clanm(uid TEXT PRIMARY KEY,cid INT,r INT);
 CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n TEXT,k TEXT,c INT,mj INT,p INT,t INT);CREATE TABLE IF NOT EXISTS pend(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,j TEXT);CREATE TABLE IF NOT EXISTS casa(id TEXT PRIMARY KEY,uid TEXT,n TEXT,v INT,mb TEXT DEFAULT '[]',inv TEXT DEFAULT '[]');CREATE TABLE IF NOT EXISTS sub(id TEXT PRIMARY KEY,uid TEXT,n TEXT,p INT,fin INT);CREATE TABLE IF NOT EXISTS fallo(v INT,ap TEXT,m TEXT,n INT,t0 INT,t1 INT,PRIMARY KEY(v,ap,m));CREATE TABLE IF NOT EXISTS eco(uid TEXT PRIMARY KEY,cr TEXT,j TEXT,t INT);CREATE TABLE IF NOT EXISTS boleto(c TEXT PRIMARY KEY,uid TEXT,cta TEXT,id TEXT,p INT,r INT,est INT,t INT);CREATE TABLE IF NOT EXISTS fluidez(v INT,ap TEXT,n INT,ms REAL,lentos REAL,pausas REAL,PRIMARY KEY(v,ap))`);
+    for (const q of this.q("SELECT * FROM tumba")) {
+      const o = { id: "t" + q.id, tb: q.id, k: "tumba", n: 1, mj: 0, x: q.x, y: q.y, t: q.t, de: q.uid, due: q.n, L: JSON.parse(q.j) };
+      this.SU.set(o.id, o);
+    }
   }
   q(s, ...a) {
     return [...this.S.exec(s, ...a)];
@@ -1884,7 +1902,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     let m = "No se pudo.";
     if (f) {
       try {
-        m = f(j.E, d.a && typeof d.a === "object" ? d.a : {}, j, { cuerpo: (id, q2) => {
+        m = f(j.E, d.a && typeof d.a === "object" ? d.a : {}, j, { tumba: (o, L) => this.tumba(o, L), tumbaQ: (q2, o) => this.tumbaQ(q2, o), cuerpo: (id, q2) => {
           for (const o of this.J.values()) if (o.cu.get(id) === q2) {
             this.manda(o, { t: "lx", c: id, L: q2.L });
             if (!q2.L.length) o.cu.delete(id);
@@ -1906,7 +1924,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     j.uq = q;
     if (d.o === "sk") j.sg.sk = "";
     m ? this.eco(j, { q, m, o: d.o }, 1) : this.eco(j, { q });
-    if (!m && ["ap", "as", "bo", "ad", "me", "cp", "f", "mc", "zm", "e"].includes(d.o) || !m && d.o === "c" && EQ[d.a && d.a.k]) this.escribe(j);
+    if (!m && ["ap", "as", "bo", "ad", "me", "cp", "f", "mc", "zm", "e", "ca", "to"].includes(d.o) || !m && d.o === "c" && EQ[d.a && d.a.k]) this.escribe(j);
   }
   m_ae(j) {
     this.eco(j, {}, 1);
@@ -1982,6 +2000,10 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     this.renta(j, 1);
     this.entrega(j);
     this.eco(j, {}, 1);
+    {
+      const l = this.misT(j);
+      if (l.length) this.manda(j, { t: "tu", l });
+    }
     this.boletos(j);
     this.todos({ t: "en", n: this.J.size });
     for (const a of this.q("SELECT uid FROM amigo WHERE otro=?", j.uid)) {
@@ -2131,18 +2153,49 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     this.casaE(j);
   }
   // ---------- cosas tiradas en el suelo
+  // ---------- mochila caida: 20 minutos, y la abre quien llegue primero
+  tumba(j, L) {
+    const t = Date.now(), x = Math.round(j.x * 100) / 100, y = Math.round(j.y * 100) / 100;
+    this.S.exec("INSERT INTO tumba(uid,n,x,y,j,t) VALUES(?,?,?,?,?,?)", j.uid, j.n, x, y, JSON.stringify(L), t);
+    const id = this.q("SELECT max(id) m FROM tumba")[0].m, q = { id: "t" + id, tb: id, k: "tumba", n: 1, mj: 0, x, y, t, de: j.uid, due: j.n, L: L.map((o) => [...o]) };
+    this.SU.set(q.id, q);
+    this.sueloA(q);
+    this.manda(j, { t: "tu", l: [[q.id, x, y, t + TUM]] });
+    return true;
+  }
+  tumbaQ(q, j) {
+    if (q.L.length) {
+      this.S.exec("UPDATE tumba SET j=? WHERE id=?", JSON.stringify(q.L), q.tb);
+      this.manda(j, { t: "av", m: "No te cupo todo: el resto sigue en el suelo." });
+      this.cerca(q.x, q.y, { t: "su", l: [[q.id, q.k, 1, 0, q.x, q.y, q.due]] });
+      return;
+    }
+    this.sueloQ(q);
+    if (j.uid !== q.de) {
+      const o = this.J.get(q.de);
+      o && this.manda(o, { t: "av", m: j.n + " se llevó tu mochila." });
+    }
+  }
   sueloA(q) {
     for (const j of this.J.values()) if (hip2(j.x - q.x, j.y - q.y) < VE) {
       j.vs.add(q.id);
-      this.manda(j, { t: "su", l: [[q.id, q.k, q.n, q.mj, q.x, q.y]] });
+      this.manda(j, { t: "su", l: [[q.id, q.k, q.n, q.mj, q.x, q.y, q.due || ""]] });
     }
+  }
+  misT(j) {
+    return [...this.SU.values()].filter((q) => q.tb && q.de === j.uid).map((q) => [q.id, q.x, q.y, q.t + TUM]);
   }
   sueloQ(q) {
     this.SU.delete(q.id);
+    if (q.tb) {
+      this.S.exec("DELETE FROM tumba WHERE id=?", q.tb);
+      const o = this.J.get(q.de);
+      o && this.manda(o, { t: "tu", l: this.misT(o) });
+    }
     for (const j of this.J.values()) if (j.vs.delete(q.id)) this.manda(j, { t: "sq", id: q.id });
   }
   suelo(t) {
-    for (const q of this.SU.values()) if (t - q.t > 6e5) this.sueloQ(q);
+    for (const q of this.SU.values()) if (t - q.t > (q.tb ? TUM : 6e5)) this.sueloQ(q);
     if (!this.SU.size) return;
     for (const j of this.J.values()) {
       const l = [];
@@ -2150,7 +2203,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
         const d = hip2(j.x - q.x, j.y - q.y), ya = j.vs.has(q.id);
         if (!ya && d < VE) {
           j.vs.add(q.id);
-          l.push([q.id, q.k, q.n, q.mj, q.x, q.y]);
+          l.push([q.id, q.k, q.n, q.mj, q.x, q.y, q.due || ""]);
           if (l.length > 60) break;
         } else if (ya && d > VE + 8) {
           j.vs.delete(q.id);
