@@ -11,6 +11,7 @@ export function vol(){ if(!C)return; const q=v=>Math.pow(v/100,1.7),t=C.currentT
 let HA=null,AN=null,AD=null; const baja=si=>{const q=v=>Math.pow(v/100,1.7),k=si?.35:1,t=C.currentTime;B.ma.gain.setTargetAtTime(q(A.mus)*1.6*k,t,.15);B.mus.gain.setTargetAtTime(q(A.mus)*4*k,t,.15);B.aa.gain.setTargetAtTime(q(A.amb)*2.3*(si?.6:1),t,.15)};
 export function callaVoz(){ const h=HA; HA=null; if(h){h.fin=1;try{h.s&&h.s.stop()}catch(e){}if(C)baja(0)} }
 export async function dice(f,alEmpezar,alFin){ callaVoz(); if(!C||C.state!=='running'||A.voz<1)throw Error('sin sonido'); const h=HA={}; const b=await abre(f); if(h.fin)return; if(!B.vz){B.vz=C.createGain();B.vz.connect(M);AN=C.createAnalyser();AN.fftSize=512;AD=new Uint8Array(512);const s=C.createGain();s.gain.value=.10;B.vz.connect(s).connect(rev);vol()} if(!alEmpezar(b.duration)){if(HA===h)HA=null;return} const s=h.s=C.createBufferSource();s.buffer=b;s.connect(AN);s.connect(B.vz);s.onended=()=>{alFin();if(HA===h){HA=null;baja(0)}};baja(1);s.start() }
+export const puedeHablar=()=>!!C&&C.state==='running'&&A.voz>=1;
 export const nivelVoz=()=>{if(!AN||!HA)return 0;AN.getByteTimeDomainData(AD);let s=0;for(let i=0;i<512;i+=2){const v=(AD[i]-128)/128;s+=v*v}return Math.sqrt(s/256)};
 // ---------- archivos
 const DE='?a=1',MONO=matchMedia('(pointer:coarse)').matches?'_m':''; let tira=null,corre=0; const BY={}, trae=f=>BY[f]||(BY[f]=fetch(f+DE).then(r=>{if(!r.ok)throw Error(f);return r.arrayBuffer()}).catch(e=>{delete BY[f];throw e})), abre=async f=>{const b=await trae(f);delete BY[f];return C.decodeAudioData(b)};
@@ -48,6 +49,7 @@ const FX={
  muere(t){ru({t,f:800,f2:140,q:.9,a:.02,d:.4,v:.5});to({t:t+.12,f:110,f2:40,d:.26,v:.5})},
  jefe(t){to({t,f:58,f2:41,a:.02,d:1.3,v:.8});ru({t,f:200,f2:90,w:'lowpass',a:.05,d:1.1,v:.7})},
  caer(t){for(const[f,d]of[[146.8,3],[293,2.2],[349,1.8],[587,1.1]])to({t,f,d,v:.2});to({t,f:60,f2:32,d:1.2,v:.5})},
+ dados(t){for(let i=0;i<9;i++)ru({t:t+i*az(.05,.085),f:az(1700,2900),q:4,d:.03,v:.42});to({t:t+.05,f:240,f2:170,d:.06,v:.2,w:'triangle'})},
  clic(t){to({t,f:880,f2:620,d:.035,v:.10,w:'triangle'});ru({t,f:2400,d:.02,v:.08})},
  paso(t){ru({t,f:az(300,430),f2:170,w:'lowpass',d:.06,v:.75})}
 };

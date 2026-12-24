@@ -14,7 +14,7 @@ async function una(u,op,ms,c){ const t1=performance.now(); const t=setInterval((
 // pide por una via y, si a los 5 s no ha llegado y la conexion va mal, tambien por la otra
 function doble(u,op,ms,v){ return new Promise((ok,no)=>{ const cs=[],er=[]; let fin=0,n=0; const va_=v=>{const c=new AbortController();cs.push(c);n++;una(dir(u,v),op,ms,c).then(r=>{if(fin)return;fin=1;clearTimeout(t);for(const o of cs)if(o!==c)o.abort();if(v!==prim&&v)prefiere();ok(r)},e=>{er.push(e);if(!fin&&er.length===n&&(n>1||!ESP)){fin=1;clearTimeout(t);no(er[0])}else if(!fin&&n===1){clearTimeout(t);va_(1-v)}})}; const t=setTimeout(()=>{if(!fin&&ESP&&n===1&&(bytes/Math.max(1,dur)<250||performance.now()-ultimo>3000))va_(1-v)},5000); va_(v) }) }
 // mientras se abre el juego, lo que no hace falta para entrar (musica, monstruos, voces) espera su turno
-const LUEGO=/^(mus_|amb_|son_|voz_|car_|m_|mon_|pin_x)/; let urge=0;
+const LUEGO=/^(mus_|amb_|son_|voz_|cara_|m_|mon_|pin_x)/; let urge=0;
 globalThis.fetch=async(q,op)=>{ let u; try{u=new URL(typeof q==='string'?q:q.url||String(q),location.href)}catch(e){return pide(q,op)} if(op&&(op.method||op.signal)||!propio(u))return pide(q,op); const id=++nu,n=u.pathname.split('/').pop(),l=LUEGO.test(n)&&cargando;
   if(l){let quieto=0;while(cargando&&quieto<4){await new Promise(r=>setTimeout(r,120));quieto=urge?0:quieto+1}} else urge++;
   VIVAS.set(id,n); let err;
