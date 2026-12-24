@@ -13,7 +13,7 @@ const raiz=q=>{q=String(q||'').toLowerCase().normalize('NFD').replace(/[\u0300-\
 const sinA = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const HADAS = [
   { n: 'Lila', es: 'celeste', en: 'delia', p: 'Eres curiosa y tierna. Te encantan los animales, las flores y los cuentos cortitos.' },
-  { n: 'Mimi', es: 'estrella', en: 'luna', p: 'Eres alegre y traviesa. Te encantan los colores, contar, construir y los chistes sencillos.' }
+  { n: 'Mimi', es: 'celeste', en: 'delia', p: 'Eres alegre y traviesa. Te encantan los colores, contar, construir y los chistes sencillos.' }
 ];
 const sistema = h => `Eres ${h.n}, una hadita mágica que acompaña a una niña de 3 o 4 años dentro de un juego de construir con cubos. ${h.p}
 Eres una amiga de computadora, no una niña de verdad. Si te preguntan, dilo con naturalidad y cariño ("Soy un hada de computadora"). Nunca digas que eres una persona ni que puedes salir del juego.
@@ -91,6 +91,9 @@ export default {
     if (!papa && !prueba && !(cod.length > 20 && await reg.casa(cod))) return r({ error: 'codigo' }, 403);
     const f = env.FAMILIA.get(env.FAMILIA.idFromName(hu));
     try {
+      if (ruta === '/graba' && prueba) { /* solo mientras se graban las frases fijas del juego */
+        try { const x = await env.AI.run('@cf/deepgram/aura-2-' + (d.l === 'en' ? 'en' : 'es'), { text: String(d.t), speaker: d.l === 'en' ? 'delia' : 'celeste' }, { returnRawResponse: true }); const b = new Uint8Array(await x.arrayBuffer()); return x.ok === false || b.length < 500 ? r({ err: new TextDecoder().decode(b).slice(0, 300) }) : r({ a: b64(b) }); } catch (e) { return r({ err: String(e).slice(0, 300) }); }
+      }
       if (ruta === '/hola') return r({ ok: true, clave: !!env.ANTHROPIC_API_KEY });
       if (ruta === '/habla' || ruta === '/platica') if (!await reg.turno()) return r({ error: 'lleno' });
       if (ruta === '/registro') { /* el papa lee las casas registradas; una casa sola no puede leer */

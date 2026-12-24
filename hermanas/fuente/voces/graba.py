@@ -1,43 +1,43 @@
-"""Graba las frases del juego con Kokoro (voz libre, corre en GitHub, sin costo). Solo hace las que faltan."""
-import json, os, subprocess, sys
-import numpy as np, soundfile as sf
+"""Graba las frases fijas con la misma voz con que la hadita platica (Aura-2 en Cloudflare, cerca de 0.03 dolares por cada 1000 letras).
+Solo hace las que faltan: hechas.txt lleva la cuenta. Si algo falla, para y se puede seguir despues."""
+import base64, json, os, subprocess, sys, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 A = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(A, '..', '..', 'voz'); os.makedirs(S, exist_ok=True)
-F = json.load(open(os.path.join(A, 'frases.json')))
-from kokoro import KPipeline
-P = {'es': KPipeline(lang_code='e', repo_id='hexgrad/Kokoro-82M'), 'en': KPipeline(lang_code='a', repo_id='hexgrad/Kokoro-82M')}
-V = {'es': ('ef_dora', .66), 'en': ('af_heart', .78)}
-REC = str(V)  # si cambia la voz o la velocidad, se graba todo de nuevo
-M = os.path.join(S, 'receta.txt')
-if not os.path.exists(M) or open(M).read() != REC:
-    for f in os.listdir(S): os.remove(os.path.join(S, f))
-    open(M, 'w').write(REC)
-hs = {h for h, _ in F} | {'receta'}
-for f in os.listdir(S):
-    if f.rsplit('.', 1)[0] not in hs: os.remove(os.path.join(S, f))
-n = 0; NV = set()
-for h, (l, t) in F:
-    o = os.path.join(S, h + '.mp3')
-    if os.path.exists(o) and os.path.getsize(o) > 500: continue
-    # una palabra suelta sale mejor con punto
+F = json.load(open(os.path.join(A, 'frases.json'))); H = os.path.join(A, 'hechas.txt')
+ya = set(open(H).read().split()) if os.path.exists(H) else set()
+U = 'https://hermanas-amiga.mashauriona.workers.dev'; TOPE = int(os.environ.get('TOPE', '17000'))
+def pide(ruta, d):
+    q = urllib.request.Request(U + ruta, json.dumps({'cod': os.environ['COD'], **d}).encode(), {'content-type': 'application/json', 'user-agent': 'graba-voces'})
+    return json.load(urllib.request.urlopen(q, timeout=60))
+for _ in range(20):
+    try:
+        if pide('/hola', {}).get('ok'): break
+    except Exception as e: print('espera', e)
+    time.sleep(3)
+fallas = []; letras = 0
+def una(x):
+    global letras
+    h, (l, t) = x
+    if len(fallas) > 4 or letras + len(t) > TOPE: return
     q = t if t[-1] in '.!?' else t + '.'
-    x = np.concatenate([np.asarray(r.audio) for r in P[l](q, voice=V[l][0], speed=V[l][1])])
-    k = np.flatnonzero(np.abs(x) > .012)
-    if len(k) < 500: print('MUDA', l, t); continue
-    x = x[max(0, k[0] - 700):k[-1] + 2600]; x = x * min(.11 / max(.01, np.sqrt((x ** 2).mean())), .92 / max(.05, np.abs(x).max()))
-    sf.write('/tmp/a.wav', x, 24000)
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', '/tmp/a.wav', '-ac', '1', '-b:a', '40k', '-write_xing', '0', o], check=True); n += 1; NV.add(h)
+    letras += len(q)
+    for i in range(3):
+        try: r = pide('/graba', {'l': l, 't': q})
+        except Exception as e: r = {'err': str(e)}
+        if r.get('a'): break
+        time.sleep(2)
+    if not r.get('a'): fallas.append((t, r.get('err'))); return
+    w = f'/tmp/{h}.src'; o = os.path.join(S, h + '.mp3'); open(w, 'wb').write(base64.b64decode(r['a']))
+    # quita silencios de las orillas, sin tocar el volumen
+    f = 'silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.12,areverse'
+    c = subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w, '-af', f, '-ac', '1', '-ar', '24000', '-b:a', '40k', '-write_xing', '0', o + '.tmp.mp3'])
+    if c.returncode or os.path.getsize(o + '.tmp.mp3') < 700: fallas.append((t, 'audio vacio')); return
+    os.replace(o + '.tmp.mp3', o); ya.add(h)
+hs = {h for h, _ in F}
+for f in os.listdir(S):
+    if f.split('.')[0] not in hs: os.remove(os.path.join(S, f))
+with ThreadPoolExecutor(5) as ex: list(ex.map(una, [x for x in F if x[0] not in ya]))
+open(H, 'w').write('\n'.join(h for h, _ in F if h in ya) + '\n')
 L = [h for h, _ in F if os.path.exists(os.path.join(S, h + '.mp3'))]
 open(os.path.join(A, '..', '..', 'js', 'voces.js'), 'w').write("/* huellas de las frases que ya tienen voz grabada */\nconst VOZ=new Set('" + ' '.join(L) + "'.split(' '));\n")
-print('grabadas', n, 'total', len(L), 'de', len(F))
-
-# otra IA las escucha y avisa cuales no se entienden
-from faster_whisper import WhisperModel
-import difflib, re, unicodedata
-W = WhisperModel('small', device='cpu', compute_type='int8')
-lim = lambda t: re.sub(r'[^a-z0-9 ]', '', unicodedata.normalize('NFD', t.lower()).encode('ascii', 'ignore').decode()).strip()
-mal = 0; v = [f for f in F if len(f[1][1].split()) > 2 and f[0] in NV]
-for h, (l, t) in v:
-    o = ' '.join(x.text for x in W.transcribe(os.path.join(S, h + '.mp3'), language=l, beam_size=2)[0])
-    q = difflib.SequenceMatcher(None, lim(t), lim(o)).ratio()
-    if q < .72: mal += 1; print('DUDOSA %.2f' % q, l, '|', t, '|', o)
-print('escuchadas', len(v), 'dudosas', mal)
+print('LISTAS', len(ya), 'de', len(F), 'letras', letras, 'fallas', fallas[:5])
