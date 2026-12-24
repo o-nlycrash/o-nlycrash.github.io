@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i), T='#0b0d12';
 const s=(b)=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="${T}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${b}</g></svg>`;
 const frasco=(c,l)=>s(`<path d="M16 6h8v8l7 10a7 7 0 0 1-6 11H15a7 7 0 0 1-6-11l7-10z" fill="#8fa3ad"/><path d="M12.5 21h15l2.500 4a5.500 5.500 0 0 1-5 7.500H15A5.500 5.500 0 0 1 10 25z" fill="${c}" stroke="none"/><path d="M14 25q2 5 6 5" fill="none" stroke="${l}" stroke-width="2"/><rect x="15" y="4" width="10" height="5" rx="1" fill="#8a5a2c"/>`);
-import {EQ,FAMI} from './objetos.js'; import {ec,listo,parte,SINR} from './eco.js'; import {LAM} from './iconos-obj.js'; const VER='?v=75';
+import {EQ,FAMI} from './objetos.js'; import {ec,listo,parte,SINR} from './eco.js'; import {LAM} from './iconos-obj.js'; const VER='?v=76';
 const espada=(a,b,g,m)=>s(`<path d="M31 4h5v5L18 27l-5-5z" fill="${a}"/><path d="M33 7L16 24" stroke="${b}" stroke-width="1.600"/><path d="M9 19l12 12" stroke-width="7"/><path d="M9 19l12 12" stroke="${g}" stroke-width="3.200"/><path d="M13 27l-7 7" stroke-width="7"/><path d="M13 27l-7 7" stroke="${m}" stroke-width="3"/>`);
 const ballesta=(m,a,g)=>s(`<path d="M6 34L30 10" stroke-width="8"/><path d="M6 34L30 10" stroke="${m}" stroke-width="4.500"/><path d="M14 5c10-1 20 9 21 21" fill="none" stroke-width="7"/><path d="M14 5c10-1 20 9 21 21" fill="none" stroke="${a}" stroke-width="3.600"/><path d="M14 5L35 26" stroke="#d8cba8" stroke-width="1.400"/><path d="M36 4l-3 9-6-6z" fill="${g}"/>`);
 const baston=(m,o,b,x='')=>s(`<path d="M7 35L25 15" stroke-width="7"/><path d="M7 35L25 15" stroke="${m}" stroke-width="3.400"/>${x}<circle cx="28" cy="11" r="7" fill="${o}"/><circle cx="26" cy="9" r="2.400" fill="${b}" stroke="none"/>`);
@@ -77,7 +77,8 @@ export const OBJ={
 };
 for(const f of FAMI){const[a,b,g,m]=f.c,gema=`<circle cx="20" cy="15" r="3.400" fill="${g}"/>`,o=(k,n,ic)=>{OBJ[k+'_'+f.q]={n,i:ic}},pl=/^de/.test(f.n)?f.n:f.n+'s';
  o('esp','Espada '+f.n,espada(a,b,g,m));o('bal','Ballesta '+f.n,ballesta(m,a,g));o('cet','Cetro '+f.m,baston(m,g,b,`<path d="M20 13l-6-5M26 20l6 5" stroke="${a}" stroke-width="3.200"/>`));o('bac','Báculo '+f.m,baston(m,a,b,`<path d="M19 14c-6 0-8-4-8-8M26 21c0 6 4 8 8 8" stroke="${g}" stroke-width="2.800" fill="none"/>`));
- o('esc','Escudo '+f.m,escudo(a,b,g));o('yel','Yelmo '+f.m,yelmo(a,b,`<path d="M20 5l-3-4h6z" fill="${g}"/>`));o('cap','Capucha '+f.n,yelmo(m,g,`<circle cx="20" cy="13" r="2.800" fill="${b}"/>`));o('cor','Coraza '+f.n,torso(a,b,gema));o('tun','Túnica '+f.n,torso(m,g,`<circle cx="20" cy="15" r="3" fill="${b}"/>`));o('bot','Botas '+pl,botas(a,g))}
+ o('esc','Escudo '+f.m,escudo(a,b,g));o('yel','Yelmo '+f.m,yelmo(a,b,`<path d="M20 5l-3-4h6z" fill="${g}"/>`));o('cap','Capucha '+f.n,yelmo(m,g,`<circle cx="20" cy="13" r="2.800" fill="${b}"/>`));o('cor','Coraza '+f.n,torso(a,b,gema));o('tun','Túnica '+f.n,torso(m,g,`<circle cx="20" cy="15" r="3" fill="${b}"/>`));o('bot','Botas '+pl,botas(a,g));o('cas','Casquete '+f.m,yelmo(a,b,''));o('bri','Brigantina '+f.n,torso(a,b,gema));o('dia','Diadema '+f.n,yelmo(m,g,''));o('pie','Pieles '+pl,torso(m,g,''))}
+for(const k in EQ)if(EQ[k].uni)OBJ[k]={n:EQ[k].nom,i:''};
 /*LAMINA*/ // cada objeto usa su propio dibujo de la lamina obj.webp
 LAM.k.forEach((k,i)=>{if(OBJ[k])OBJ[k].i=`<svg viewBox="${i%LAM.c*LAM.p} ${(i/LAM.c|0)*LAM.p} ${LAM.p} ${LAM.p}" class="ob" aria-hidden="true"><image href="obj.webp${VER}" width="${LAM.c*LAM.p}" height="${LAM.f*LAM.p}"/></svg>`});
 export const corto=n=>n<10000?n:n<1e6?Math.floor(n/1e3)+'k':(Math.floor(n/1e5)/10+'M').replace('.',',');

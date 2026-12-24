@@ -1,13 +1,13 @@
 // Reglas del combate, sin graficos: vocaciones, experiencia, habilidades, formulas y guardado.
 const rnd=(a,b)=>a+Math.random()*(b-a), ent=(a,b)=>Math.floor(rnd(a,b+1));
-import {EQ,INICIO,suma as datos} from './objetos.js'; import {TOMO3} from './tomo3.js'; import {TOMO4} from './tomo4.js';
+import {EQ,INICIO,setDe,suma as datos} from './objetos.js'; import {TOMO3} from './tomo3.js'; import {TOMO4} from './tomo4.js';
 export const VOC=[
  {n:'Caballero',arma:'Espada',vida:170,vn:15,mana:55,mn:5,rv:1.2,rm:1,atk:10,arm:7,esc:1,alc:1.35,b:{arma:1.1,escudo:1.1,magia:3}},
  {n:'Paladín',arma:'Ballesta',vida:150,vn:10,mana:60,mn:15,rv:1,rm:1.4,atk:10,arm:6,esc:0,alc:5.6,dist:1,b:{arma:1.1,escudo:1.1,magia:1.4}},
  {n:'Mago',arma:'Bastón',vida:125,vn:5,mana:75,mn:30,rv:.6,rm:2,arm:4,esc:0,alc:5.2,vara:[8,18],b:{arma:2,escudo:1.5,magia:1.1}},
  {n:'Druida',arma:'Bastón',vida:130,vn:5,mana:75,mn:30,rv:.7,rm:2,arm:4,esc:0,alc:5.2,vara:[7,16],b:{arma:1.8,escudo:1.5,magia:1.1}}];
 // a,b: daño minimo y maximo segun nivel, habilidad del arma + ataque, y magia
-const L5=h=>h.n/5, /* la fuerza del arma sigue subiendo con el nivel, para no quedarse atras de la magia */ alt=h=>1+Math.max(0,h.n-40)/480, fis=(p,q)=>(h,V)=>[L5(h)+(h.arma[0]+V.atk)*p*alt(h),L5(h)+(h.arma[0]+V.atk)*q*alt(h)], mag=(x,y,z,w)=>(h,V)=>[(L5(h)+h.magia[0]*x+y)*(V.poder||1),(L5(h)+h.magia[0]*z+w)*(V.poder||1)];
+const L5=h=>h.n/5, /* la fuerza del arma sigue subiendo con el nivel, para no quedarse atras de la magia */ alt=h=>1+Math.max(0,h.n-40)/480, fis=(p,q)=>(h,V)=>[L5(h)+(h.arma[0]+(V.ha||0)+V.atk)*p*alt(h),L5(h)+(h.arma[0]+(V.ha||0)+V.atk)*q*alt(h)], mag=(x,y,z,w)=>(h,V)=>[(L5(h)+(h.magia[0]+(V.hm||0))*x+y)*(V.poder||1),(L5(h)+(h.magia[0]+(V.hm||0))*z+w)*(V.poder||1)];
 // t: uno (un enemigo), yo (alrededor), zona (alrededor del enemigo), cono, linea, cura, bufo. frena/aturde/raiz/quema en segundos
 export const HECH=[
  [{id:'golpe',n:'Golpe brutal',mana:15,niv:1,cd:6,alc:1.45,t:'uno',f:fis(.55,1.15)},{id:'cura',n:'Cerrar heridas',mana:20,niv:1,cd:1,t:'cura',f:mag(4,25,7.95,51)},{id:'giro',n:'Giro de acero',mana:25,niv:2,cd:4,rad:2.1,t:'yo',f:fis(.4,.95)},
@@ -35,7 +35,7 @@ export const HECH=[
 [['carga2','Estampida','carga',60,[1,.45,.2]],['paso2','Paso del halcón','paso',60,[1,.84,.40]],['viento2','Vendaval arcano','viento',70,[.72,.45,1]],['ciervo2','Carrera salvaje','ciervo',70,[.45,1,.35]]].forEach(([id,n,fx,mana,ti],i)=>HECH[i].push({id,n,mana,niv:40,cd:2,t:'bufo',b:'prisag',s:22,x:'corres 75 % más rápido',fx,ti,gr:2}));
 for(const TM of[TOMO3,TOMO4])TM(fis,mag).forEach((L,i)=>{HECH[i].push(...L);HECH[i].sort((a,b)=>a.niv-b.niv)});
 // runas: las usa cualquiera con el nivel y la magia que piden; gastan la piedra, no el mana. por: quien sabe grabarlas, gm: mana al grabar, gn: cuantas salen
-const run=(x,y,z,w)=>h=>[L5(h)+h.magia[0]*x+y,L5(h)+h.magia[0]*z+w];
+const run=(x,y,z,w)=>(h,V={})=>[L5(h)+(h.magia[0]+(V.hm||0))*x+y,L5(h)+(h.magia[0]+(V.hm||0))*z+w];
 // como ahora hay 2 s entre ataques, cada poder de ataque pega un 15 % mas
 for(const L of HECH)for(const H of L)if(H.f&&H.t!=='cura'){const f=H.f;H.f=(h,V)=>f(h,V).map(x=>x*1.15)}
 export const RUNAS=[{id:'r_dardo',n:'Runa de dardo',niv:4,ml:0,cd:2,alc:6,t:'uno',f:run(.9,11,1.7,22),por:[2,3],gm:60,gn:5},{id:'r_vida',n:'Runa de sanación',niv:8,ml:1,cd:1,t:'cura',f:run(6,75,10.5,130),por:[3],gm:140,gn:2},
@@ -72,17 +72,17 @@ D.forEach((h,i)=>{const o=h.eq&&typeof h.eq==='object'?h.eq:null,q={};for(const 
 // ascenso: el maestro de tu vocacion te da un titulo. rec: cuanto recuperas, dmg: % de daño, pier: parte de la experiencia que pierdes al caer
 export const ASC=[{rec:1,dmg:0,pier:.10},{rec:1.4,dmg:3,pier:.08,nv:20,p:20000},{rec:1.8,dmg:7,pier:.06,nv:200,p:600000}], TITULO=[['Caballero','Guardián de Acero','Señor de la Guerra'],['Paladín','Paladín del Alba','Campeón de la Luz'],['Mago','Archimago','Archimago Supremo'],['Druida','Druida Ancestral','Voz del Bosque']];
 export const titulo=i=>TITULO[i][D[i].asc||0], asciende=i=>{const h=D[i],q=ASC[(h.asc||0)+1];if(!q||h.n<q.nv)return false;h.asc=(h.asc||0)+1;EST[i]=null;guarda();return true};
-const EST=[];export const est=i=>EST[i]||(EST[i]=(()=>{const V=Object.create(VOC[i]);V.poder=1;V.vel=1;V.def=0;V.red=0;V.dmg=ASC[D[i].asc].dmg;let rv=0,rm=0;let arm=VOC[i].arm;for(const s in D[i].eq){const x=D[i].eq[s];if(!x)continue;const d=datos(...x);if(d.atk)V.atk=d.atk;if(d.vara)V.vara=d.vara;arm+=d.arm;V.poder*=d.poder;V.vel*=d.vel;if(d.def)V.def=d.def;V.red+=d.red;V.dmg+=d.dmg;rv+=d.rv;rm+=d.rm}V.arm=arm;V.rv=VOC[i].rv*(ASC[D[i].asc].rec+rv);V.rm=VOC[i].rm*(ASC[D[i].asc].rec+rm);return V})());
+const EST=[];export const est=i=>EST[i]||(EST[i]=(()=>{const V=Object.create(VOC[i]);V.poder=1;V.vel=1;V.def=0;V.red=0;V.dmg=ASC[D[i].asc].dmg;V.ha=V.he=V.hm=V.cr=V.lv=V.lm=0;V.res={};let rv=0,rm=0;let arm=VOC[i].arm;for(const s in D[i].eq){const x=D[i].eq[s];if(!x)continue;const d=datos(...x);if(d.atk)V.atk=d.atk;if(d.vara)V.vara=d.vara;arm+=d.arm;V.poder*=d.poder;V.vel*=d.vel;if(d.def)V.def=d.def;V.red+=d.red;V.dmg+=d.dmg;rv+=d.rv;rm+=d.rm;for(const q of['ha','he','hm','cr','lv','lm'])V[q]+=d[q];if(d.res)for(const q in d.res)V.res[q]=Math.min(60,(V.res[q]||0)+d.res[q])} const st=V.set=setDe(D[i].eq);if(st){V.dmg+=st.dmg;V.red+=st.red}V.arm=arm;V.rv=VOC[i].rv*(ASC[D[i].asc].rec+rv);V.rm=VOC[i].rm*(ASC[D[i].asc].rec+rm);return V})());
 export const pone=(i,s,x)=>{D[i].eq[s]=x;EST[i]=null;guarda()};
 export const ponExp=(i,e)=>{const h=D[i];h.exp=e;nivel(h);h.v=Math.min(h.v,vmax(h,i));h.m=Math.min(h.m,mmax(h,i))}, rehace=i=>{EST[i]=null};
 export const heroes=D; export const guarda=()=>{try{localStorage.setItem(LL,JSON.stringify(D))}catch(e){}}; 
 export const nuevos=[]; export function gana(i,e){ const h=D[i],a=h.n; h.exp+=e; nivel(h); if(h.n>a){h.v=vmax(h,i);h.m=mmax(h,i)} nuevos.length=0;for(const H of HECH[i])if(H.niv>a&&H.niv<=h.n){nuevos.push(H);if(!conoce(i,H))continue;const k=h.barra.indexOf(null);if(k>=0&&!h.barra.includes(H.id))h.barra[k]=H.id} return h.n-a; }
 export function practica(i,k,c=1){ const h=D[i],s=h[k]; s[1]+=c*RITMO; let u=0; while(s[1]>=pide(k,s[0],VOC[i])){s[1]-=pide(k,s[0],VOC[i]);s[0]++;u++} return u; }
 // golpe normal: null = fallo
-export function golpe(i){ const h=D[i],V=est(i); if(V.vara)return ent(...V.vara)+Math.round(L5(h)); if(V.dist&&Math.random()<.10)return null; const mx=(V.dist?.09:.085)*V.atk*h.arma[0]+L5(h); return Math.round(rnd(L5(h),mx)); }
-export const rango=i=>{const h=D[i],V=est(i),l=Math.round(L5(h));return V.vara?[V.vara[0]+l,V.vara[1]+l]:[l,Math.round((V.dist?.09:.085)*V.atk*h.arma[0]+L5(h))]};
+export function golpe(i){ const h=D[i],V=est(i); if(V.vara)return ent(...V.vara)+Math.round(L5(h)); if(V.dist&&Math.random()<.10)return null; const mx=(V.dist?.09:.085)*V.atk*(h.arma[0]+V.ha)+L5(h); return Math.round(rnd(L5(h),mx)); }
+export const rango=i=>{const h=D[i],V=est(i),l=Math.round(L5(h));return V.vara?[V.vara[0]+l,V.vara[1]+l]:[l,Math.round((V.dist?.09:.085)*V.atk*(h.arma[0]+V.ha)+L5(h))]};
 export function hechizo(i,H,k=1){ if(H.runa)k=1; const [a,b]=H.f(D[i],est(i)); return Math.round(rnd(a,b)*k); }
 // daño que recibe el heroe: el escudo puede parar, la armadura descuenta
-export function recibe(i,mx,rg,k=1,manto=false){ const h=D[i],V=est(i); let d=rg?ent(...rg):ent(0,mx); if(V.def)d-=ent(0,Math.round(h.escudo[0]*V.def)); const ar=V.arm>14?14+(V.arm-14)*.4:V.arm; /* la armadura alta rinde menos por punto */ d-=ent(Math.floor(ar/2),Math.floor(ar))*.5; d=Math.max(0,Math.round(d*k*(1-V.red/100))); let q=d; if(manto){const m=Math.min(h.m,q);h.m-=m;q-=m} h.v=Math.max(0,h.v-q); return d; }
+export function recibe(i,mx,rg,k=1,manto=false,el='acero'){ const h=D[i],V=est(i); let d=rg?ent(...rg):ent(0,mx); if(V.def)d-=ent(0,Math.round((h.escudo[0]+V.he)*V.def)); const ar=V.arm>14?14+(V.arm-14)*.4:V.arm; /* la armadura alta rinde menos por punto */ d-=ent(Math.floor(ar/2),Math.floor(ar))*.5; d=Math.max(0,Math.round(d*k*(1-V.red/100)*(1-(V.res[el]||0)/100))); let q=d; if(manto){const m=Math.min(h.m,q);h.m-=m;q-=m} h.v=Math.max(0,h.v-q); return d; }
 // caer cuesta 10% de experiencia y de lo entrenado
 export function cae(i){ const h=D[i],a=h.n,b=h.ben,al=h.eq.amuleto&&EQ[h.eq.amuleto[0]].alma?1:0,k=ASC[h.asc||0].pier*(1-.15*b)*(al?.5:1),q=Math.floor(h.exp*k); h.exp-=q; for(const s of['arma','escudo','magia'])h[s][1]*=1-k; nivel(h); h.v=vmax(h,i);h.m=mmax(h,i); h.ben=0; if(al){h.eq.amuleto=null;EST[i]=null} guarda(); return{exp:q,niv:a-h.n,ben:b,al,oro:al?0:.2*(1-.15*b)}; }

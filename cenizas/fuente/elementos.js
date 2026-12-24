@@ -12,3 +12,7 @@ const JE={fuego:ARD,hielo:HIE,morada:VAC};
 const MEMO=new WeakMap(); export const debil=D=>{let q=MEMO.get(D);if(!q){q=D.fijo?{}:{...(D.glb?CU[D.glb]:0),...(D.clv&&PR[D.clv]||JE[D.tem]||0)};if(!D.glb||!CU[D.glb])if(D.arde&&!PR[D.clv])q=ARD;MEMO.set(D,q)}return q};
 export const afin=(D,el)=>el&&debil(D)[el]||1;
 export const listas=D=>{const q=debil(D),f=k=>ELE[k].n;return{mas:Object.keys(q).filter(k=>q[k]>1.02).sort((a,b)=>q[b]-q[a]),menos:Object.keys(q).filter(k=>q[k]<.98).sort((a,b)=>q[a]-q[b]),pc:k=>Math.round(Math.abs(q[k]-1)*100),f}};
+
+// de que es el daño que te hacen: cuerpo a cuerpo es fisico; lo que lanzan depende de quien es. c: 'tiro', 'lluvia' o nada
+const TI={acolito:'fuego',elfo:'acero',bandido:'acero',liche:'muerte',orco:'tierra',momia:'santo',dragon:'fuego',demo:'fuego'},TK={cultista:'muerte',viden:'muerte',acol2:'muerte',sombr:'muerte',hechi:'tierra',cant2:'hielo',cantor:'hielo',dragv:'muerte',venti:'hielo',anubs:'santo'};
+export const elDaño=(D,c)=>c==='lluvia'?D.lluvia&&D.lluvia.agua?'hielo':D.lluvia&&D.lluvia.espina?'tierra':'fuego':c==='tiro'?TK[D.clv]||(D.frio?'hielo':D.virote?'acero':TI[D.glb]||'fuego'):'acero';
