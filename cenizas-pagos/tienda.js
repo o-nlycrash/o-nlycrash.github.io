@@ -5,7 +5,7 @@ const CUATRO = [4, 5, 6, 7]; // los del combo
 const CREADOR = "BqVlkuZvBNOIuGkfzPxVlv9NnN03"; // la cuenta del creador tiene todos los trajes
 const APOYO = { apoyo_3: 300, apoyo_5: 500, apoyo_10: 1000, apoyo_20: 2000 }; // apoyo voluntario: no entrega nada
 // rubies: la moneda de paga. El saldo vive solo aqui (cenizasCompras/{uid}.r); el juego nunca lo escribe
-const RUBIES = { rubi_250: [250, 299], rubi_600: [600, 599], rubi_1300: [1300, 1199] };
+const RUBIES = { rubi_250: [250, 299], rubi_600: [600, 599], rubi_1300: [1300, 1199], inicio: [250, 499] }; // inicio: paquete de fundador, una vez por cuenta; el oro y los objetos los entrega el servidor del mundo
 // lo que se compra con rubies. Nada de esto da ventaja al pelear. m: montura, u: aura (los nombres son los de cenizas/fuente)
 const PRECIO = { traje: 700, montura: 600, aura: 300, nombre: 250, personaje: 900 };
 const MONTURAS = ["espectral", "brasero", "ventisca"], AURAS = ["dorada", "brasas", "escarcha", "vacio"];
@@ -30,10 +30,10 @@ module.exports = ({ db, FieldValue, stripe, ahora = Date.now, boleto = boletoDe 
         const dados = await db.runTransaction(async (tx) => {
           const cur = await tx.get(d.ref); if (!cur.exists || cur.data().estado !== "abierto") return [];
           const t = cur.data().t;
-          const ru = cur.data().ru || 0;
+          const ru = cur.data().ru || 0, ini = cur.data().que === "inicio";
           tx.update(d.ref, { estado: "pagado", pagado: FieldValue.serverTimestamp(), total: s.amount_total || 0, intento: s.payment_intent || null });
           if (t.length) tx.set(dueno(uid), { t: FieldValue.arrayUnion(...t), at: FieldValue.serverTimestamp() }, { merge: true });
-          if (ru) { tx.set(dueno(uid), { r: FieldValue.increment(ru), at: FieldValue.serverTimestamp() }, { merge: true });  }
+          if (ru) { tx.set(dueno(uid), { r: FieldValue.increment(ru), ...(ini ? { ini: true, ip: true } : {}), at: FieldValue.serverTimestamp() }, { merge: true }); }
           return { t, ru };
         });
         nuevos = nuevos.concat(dados.t || []); rubies += dados.ru || 0;
@@ -47,6 +47,7 @@ module.exports = ({ db, FieldValue, stripe, ahora = Date.now, boleto = boletoDe 
     const t = dona || rub ? [] : combo ? CUATRO.slice() : [TRAJES[que][0]];
     const ya = (await revisar(uid, jefe)).tiene; // por si acaba de pagar y vuelve a tocar
     if (dona || rub ? false : combo ? CUATRO.some((n) => ya.includes(n)) : ya.includes(t[0])) throw new Falla("already-exists", combo ? "Ya tienes uno de esos cuatro trajes: compra los que te faltan por separado." : "Ese traje ya es tuyo.");
+    if (que === "inicio") { const q = await dueno(uid).get(); if (q.exists && q.data().ini) throw new Falla("already-exists", "El paquete de fundador se compra una sola vez, y ya es tuyo."); }
     // las paginas de pago que quedaron abiertas se cierran para que nadie pague dos veces lo mismo
     const abiertos = await db.collection("cenizasPagos").where("uid", "==", uid).where("estado", "==", "abierto").limit(10).get();
     for (const d of abiertos.docs) {
@@ -58,11 +59,11 @@ module.exports = ({ db, FieldValue, stripe, ahora = Date.now, boleto = boletoDe 
     let hoy = 0; pagos.forEach((d) => { const p = d.data(), m = p.pagado && p.pagado.toMillis ? p.pagado.toMillis() : 0; if (m > ahora() - 864e5) hoy += p.cents || 0; });
     if (hoy + cents > TOPE_DIA) throw new Falla("resource-exhausted", "Llegaste al límite de compras de hoy. Vuelve mañana.");
     const n = String(nick || "").replace(/[^\p{L} ]/gu, "").slice(0, 14) || "?";
-    const nombre = dona ? "Apoyo al juego" : rub ? rub[0] + " rubíes" : combo ? "Combo: Dragón, Escarcha, Segador y Fénix" : "Traje legendario " + TRAJES[que][1];
+    const nombre = dona ? "Apoyo al juego" : que === "inicio" ? "Paquete de fundador" : rub ? rub[0] + " rubíes" : combo ? "Combo: Dragón, Escarcha, Segador y Fénix" : "Traje legendario " + TRAJES[que][1];
     const metadata = { uid, nick: n, pack: "cenizas_" + que, juego: "cenizas" };
     const s = await stripe().checkout.sessions.create({
       mode: "payment", client_reference_id: uid, metadata, payment_intent_data: { metadata },
-      line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: cents, product_data: { name: "Pueblo de las Cenizas · " + nombre, description: dona ? "Aporte voluntario para seguir creando el juego. No entrega objetos ni ventajas." : rub ? "Moneda virtual para usar solo dentro del juego. No se cambia por dinero." : "Objeto virtual para usar dentro del juego. Incluye versión hombre y mujer.", ...(dona ? {} : { tax_code: "txcd_10201003" }) } } }],
+      line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: cents, product_data: { name: "Pueblo de las Cenizas · " + nombre, description: dona ? "Aporte voluntario para seguir creando el juego. No entrega objetos ni ventajas." : que === "inicio" ? "250 rubíes, 15.000 de oro, pociones, mochila verde, título y aura. Objetos virtuales para usar solo dentro del juego. Una vez por cuenta." : rub ? "Moneda virtual para usar solo dentro del juego. No se cambia por dinero." : "Objeto virtual para usar dentro del juego. Incluye versión hombre y mujer.", ...(dona ? {} : { tax_code: "txcd_10201003" }) } } }],
       success_url: SITIO + (dona ? "?pago=gracias" : rub ? "?pago=rubies" : "?pago=ok"), cancel_url: SITIO + "?pago=cancelado", expires_at: Math.floor(ahora() / 1000) + 3600,
     });
     await db.doc("cenizasPagos/" + s.id).set({ uid, nick: n, que, t, ...(rub ? { ru: rub[0] } : {}), cents, estado: "abierto", creado: FieldValue.serverTimestamp() });
@@ -70,7 +71,7 @@ module.exports = ({ db, FieldValue, stripe, ahora = Date.now, boleto = boletoDe 
   }
   // ---------- rubies
   const es = (uid, jefe) => jefe || uid === CREADOR, ofertas = () => db.collection("cenizasOfertas"), num = (v, a, b) => (Number.isInteger(v) && v >= a && v <= b ? v : null);
-  const forma = (c, todo) => ({ r: c.r || 0, m: todo ? MONTURAS : c.m || [], u: todo ? AURAS : c.u || [], dos: !!c.dos, cobro: c.cobro || 0, ult: c.ult || [] });
+  const forma = (c, todo) => ({ r: c.r || 0, m: todo ? MONTURAS : c.m || [], u: todo ? AURAS : c.u || [], dos: !!c.dos, ini: !!c.ini, ip: !!c.ip, cobro: c.cobro || 0, ult: c.ult || [] });
   async function bolsa(uid, jefe) { const q = await dueno(uid).get(); return { ...forma(q.exists ? q.data() : {}, es(uid, jefe)), libre: es(uid, jefe) }; }
   const cobraTx = (c, p) => { const r = (c.r || 0) - p; if (r < 0) throw new Falla("failed-precondition", "Te faltan " + -r + " rubíes."); return r; };
   async function gastar(uid, d, jefe) {
@@ -125,9 +126,9 @@ module.exports = ({ db, FieldValue, stripe, ahora = Date.now, boleto = boletoDe 
         tx.set(dueno(v.uid), { ...cb, of: Math.max(0, (cb.of || 0) - 1), cobro: (cb.cobro || 0) + Math.floor(v.p * (1 - MERC.corte)) });
       });
     } else if (d.op === "cobrar") { // con el mismo codigo devuelve lo mismo: si se corta la conexion no se pierde ni se duplica
-      if (!/^\w{6,24}$/.test(d.c || "")) throw new Falla("invalid-argument", "No entendí eso."); let oro = 0;
-      await db.runTransaction(async (tx) => { const q = await tx.get(dueno(uid)), c = q.exists ? q.data() : {}; if (c.pg && c.pg.c === d.c) { oro = c.pg.g; return; } oro = c.cobro || 0; if (oro) tx.set(dueno(uid), { ...c, cobro: 0, pg: { c: d.c, g: oro } }); });
-      return { oro, bolsa: await bolsa(uid, jefe) };
+      if (!/^\w{6,24}$/.test(d.c || "")) throw new Falla("invalid-argument", "No entendí eso."); let oro = 0, ini = 0;
+      await db.runTransaction(async (tx) => { const q = await tx.get(dueno(uid)), c = q.exists ? q.data() : {}; if (c.pg && c.pg.c === d.c) { oro = c.pg.g; ini = c.pg.i || 0; return; } oro = c.cobro || 0; ini = c.ip ? 1 : 0; if (oro || ini) tx.set(dueno(uid), { ...c, cobro: 0, ip: false, pg: { c: d.c, g: oro, i: ini } }); });
+      return { oro, ini, bolsa: await bolsa(uid, jefe) };
     }
     else if (d.op !== "ver") throw new Falla("invalid-argument", "No entendí eso.");
     return { ...(d.op === "ver" ? {} : await lista(uid)), bolsa: await bolsa(uid, jefe) };
