@@ -13,7 +13,7 @@ import {TONO,creaMat} from './mat.js';
 import {SKINS,tinte,limpio,cual,brillo} from './traje.js';
 import {PISO,emite} from './aura.js';
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=90', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=91', Q=new URLSearchParams(location.search);
 const NE=1;
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.debug.checkShaderErrors=__PRUEBA__; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
@@ -231,7 +231,7 @@ function paso(dt){
     const z=p.x>-5.5&&p.x<-1.4&&p.y>0&&p.y<4.2?.05:.05; p.g.position.set(p.x,p.y,z);p.g.rotation.z=p.a; CO.postura(p,dt); if(p.mt)MO.pasoMonta(p,dt,mv&&p.anda,dt>0?Math.hypot(p.x-ox,p.y-oy)/dt:0); }
   if(yo.g&&!CO.estaMuerto()){const po=LIG||!AJ.efe;pasoAura(yo,dt,po);pasoMontaFx(yo,dt,po)} if(!AUC)P.uniforms.au.value.w=0;else if(yo.g){ const z=yo.g.position.z; P.uniforms.au.value.set(yo.x,yo.y,z,CO.estaMuerto()?0:1); if(!CO.estaMuerto())emite(AK,AUC,yo.x,yo.y,z,dt,(auT+=dt),{poco:LIG||!AJ.efe}) }
   if(!viajando)cruza(); vecina(); if(zonaDe(yo.x)===3||VEC&&VEC.z===3)CO.traeMonstruos(3);
-  AL.pasoAlc(dt,zonaDe(yo.x)===5); vecinos(dt); siguiendo(); CO.avanzaCombate(dt); const T6=[...PJ,...NPCS,...CO.ENEM].filter(p=>p.g&&p.g.visible&&(p.vivo!==false||p.ti<1.4)).sort((a,b)=>cercaDe(a)-cercaDe(b)); for(let i=0;i<NS_;i++)T6[i]?U.pj.value[i].set(T6[i].x-(VEC&&zonaDe(T6[i].x)===VEC.z?VEC.x:0),T6[i].y-(VEC&&zonaDe(T6[i].x)===VEC.z?VEC.y:0),.05,T6[i].f==='gato'?.6:/^(nin|perro)/.test(T6[i].f||'')?.76:T6[i].D&&T6[i].D.jefe?1.7:1):U.pj.value[i].set(99,99,0,1);
+  AL.pasoAlc(dt,zonaDe(yo.x)===5); vecinos(dt); siguiendo(); CO.avanzaCombate(dt); const T6=[...PJ,...NPCS,...CO.ENEM,...CO.ALIADOS].filter(p=>p.g&&p.g.visible&&(p.vivo!==false||p.ti<1.4)).sort((a,b)=>cercaDe(a)-cercaDe(b)); for(let i=0;i<NS_;i++)T6[i]?U.pj.value[i].set(T6[i].x-(VEC&&zonaDe(T6[i].x)===VEC.z?VEC.x:0),T6[i].y-(VEC&&zonaDe(T6[i].x)===VEC.z?VEC.y:0),.05,T6[i].f==='gato'?.6:/^(nin|perro)/.test(T6[i].f||'')?.76:T6[i].D&&T6[i].D.jefe?1.7:1):U.pj.value[i].set(99,99,0,1);
   for(const c of CASAS){const x=yo.x,y=yo.y,en=c.z.some(r=>x>r[0]&&x<r[1]&&y>r[2]&&y<r[3])||(x>c.p[0]&&x<c.p[1]&&y>c.p[2]&&y<c.p[3]);const ok=en&&c.m.every(m=>m.est===2||lejos(m)>.3);c.f+=((ok?1:0)-c.f)*Math.min(1,dt*7);if(!en&&c.f<.004)c.f=0;for(const m of c.m){m.visible=c.f>0&&m.est===2&&lejos(m)<=0;m.material.uniforms.f.value=c.f}}
   for(const m of fuegos)if(m.c)m.visible=m.in_?m.c.f>.5:m.c.f<.5;
 }

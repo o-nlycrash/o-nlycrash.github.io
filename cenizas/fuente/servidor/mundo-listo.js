@@ -488,6 +488,7 @@ var HECH = [
   HECH[i].sort((a, b) => a.niv - b.niv);
 });
 [["carga2", "Estampida", "carga", 60, [1, 0.45, 0.2]], ["paso2", "Paso del halcón", "paso", 60, [1, 0.84, 0.4]], ["viento2", "Vendaval arcano", "viento", 70, [0.72, 0.45, 1]], ["ciervo2", "Carrera salvaje", "ciervo", 70, [0.45, 1, 0.35]]].forEach(([id, n, fx, mana, ti], i) => HECH[i].push({ id, n, mana, niv: 40, cd: 2, t: "bufo", b: "prisag", s: 22, x: "corres 75 % más rápido", fx, ti, gr: 2 }));
+[["granito", "Guardián de granito", fis(0.2, 0.42), 90], ["criadora", "Cría dorada", fis(0.2, 0.42), 110], ["diablillo", "Pacto del diablillo", mag(0.7, 6, 1.2, 11), 130], ["loboesp", "Lobo del bosque", mag(0.7, 6, 1.2, 11), 130]].forEach(([id, n, f, mana], i) => HECH[i].push({ id, n, mana, niv: 26, cd: 30, t: "bufo", b: "aliado", s: 180, f, x: "una criatura pelea a tu lado y pega cada 2 s" }));
 for (const TM of [TOMO3, TOMO4]) TM(fis, mag).forEach((L, i) => {
   HECH[i].push(...L);
   HECH[i].sort((a, b) => a.niv - b.niv);
@@ -2253,7 +2254,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     for (const j of this.J.values()) this.manda(j, o);
   }
   ficha(j) {
-    return { t: "f", id: j.id, n: j.n, v: j.v, l: j.l, k: j.k, x: j.x, y: j.y, a: j.a, h: j.h, s: j.s, c: j.cal, cl: j.clan ? j.clan.n : "", g: j.g ? j.g.id : 0, mo: j.mo || 0, ti: j.E && j.E.tit || "" };
+    return { t: "f", id: j.id, n: j.n, v: j.v, l: j.l, k: j.k, x: j.x, y: j.y, a: j.a, h: j.h, s: j.s, c: j.cal, cl: j.clan ? j.clan.n : "", g: j.g ? j.g.id : 0, mo: j.mo || 0, al: j.al || 0, ti: j.E && j.E.tit || "" };
   }
   x2() {
     const d = new Date(Date.now() - 5 * 36e5).getUTCDay();
@@ -2453,6 +2454,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
   m_k(j, d) {
     j.k = txt(d.k, 80);
     j.mo = ent2(d.mo, 0, 99);
+    j.al = ent2(d.al, 0, 4);
     this.cambia(j);
   }
   m_v() {

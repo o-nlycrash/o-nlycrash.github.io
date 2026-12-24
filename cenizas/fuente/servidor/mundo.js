@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
   sale(j){ this.J.delete(j.uid); if(j.E)j.E.uv=Date.now(); this.guarda(j); this.escribe(j); this.trCorta(j); if(j.g)this.grSale(j,1); for(const o of this.J.values())if(o.ve.delete(j.id))this.manda(o,{t:'s',id:j.id}); for(const m of this.M.values())if(m.du===j)this.hereda(m); this.todos({t:'en',n:this.J.size}); if(!this.J.size){clearInterval(this.reloj);this.reloj=null;this.M.clear()} }
   guarda(j){ this.S.exec('INSERT INTO jug(uid,n,nk,v,l,e,t,cal,ch,fr) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET n=excluded.n,nk=excluded.nk,v=excluded.v,l=excluded.l,e=excluded.e,t=excluded.t,cal=excluded.cal,ch=excluded.ch,fr=excluded.fr',j.uid,j.n,j.nk,j.v,j.l,j.e,Date.now(),j.cal,j.ch,JSON.stringify(j.fr)) }
   todos(o){ for(const j of this.J.values())this.manda(j,o) }
-  ficha(j){ return{t:'f',id:j.id,n:j.n,v:j.v,l:j.l,k:j.k,x:j.x,y:j.y,a:j.a,h:j.h,s:j.s,c:j.cal,cl:j.clan?j.clan.n:'',g:j.g?j.g.id:0,mo:j.mo||0,ti:j.E&&j.E.tit||''} }
+  ficha(j){ return{t:'f',id:j.id,n:j.n,v:j.v,l:j.l,k:j.k,x:j.x,y:j.y,a:j.a,h:j.h,s:j.s,c:j.cal,cl:j.clan?j.clan.n:'',g:j.g?j.g.id:0,mo:j.mo||0,al:j.al||0,ti:j.E&&j.E.tit||''} }
   x2(){ const d=new Date(Date.now()-5*36e5).getUTCDay(); return d===6||d===0 }
   // ---------- cada tanto: posiciones, monstruos y relojes
   tic(){ const t=Date.now(); this.nt=(this.nt||0)+1; if(this.nt%38===0&&this.J.size!==this.nd){this.nd=this.J.size;this.todos({t:'on',n:this.nd})} const J=[...this.J.values()]; for(const j of J){ if(t-j.vis>9e4){try{j.ws.close(4000,'dormido')}catch(e){}this.sale(j);continue} const l=[]; for(const o of J){ if(o===j)continue; const c=hip(o.x-j.x,o.y-j.y),ya=j.ve.has(o.id); if(ya?c<VE+6:c<VE&&(j.ve.size<LLENO||j.g&&j.g===o.g)){ if(!ya){j.ve.add(o.id);this.manda(j,this.ficha(o))} else if(o.mov)l.push([o.id,o.x,o.y,o.a,o.h]) } else if(ya){j.ve.delete(o.id);this.manda(j,{t:'s',id:o.id})} }
@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
   // ---------- lo mio
   m_p(j,d){ {const x=num(d.x,-9999,9999,j.x),y=num(d.y,-9999,9999,j.y),t=Date.now();if(hip(x-j.x,y-j.y)>25+(t-j.pt)*.014)j.salto=t;j.pt=t;j.x=x;j.y=y}j.a=num(d.a,-9,9);j.h=ent(d.h,0,100,100);const s=ent(d.s,0,2);j.s=s;j.mov=1; if(d.m)this.m_mp(j,{l:d.m}) }
   m_n(){}
-  m_k(j,d){ j.k=txt(d.k,80); j.mo=ent(d.mo,0,99); this.cambia(j) }
+  m_k(j,d){ j.k=txt(d.k,80); j.mo=ent(d.mo,0,99); j.al=ent(d.al,0,4); this.cambia(j) }
   m_v(){}
   // el chat se guarda: susurros 60 dias (y esperan a quien no esta), Todos y clan 3 dias
   anotaC(j,a,m){ const t=Date.now(); this.S.exec('INSERT INTO chat(de,a,n,m,t) VALUES(?,?,?,?,?)',j.uid,a,j.n,m,t); if((this.nch=(this.nch||0)+1)%200===1)this.S.exec("DELETE FROM chat WHERE t<? OR (t<? AND (a='*' OR a LIKE '#%'))",t-5184e6,t-2592e5) }

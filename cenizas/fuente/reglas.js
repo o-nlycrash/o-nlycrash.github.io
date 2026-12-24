@@ -33,6 +33,8 @@ export const HECH=[
   {id:'granizo',n:'Granizo',mana:115,niv:24,cd:8,alc:5.6,rad:3,t:'zona',f:mag(4,38,6.2,68),frena:3},{id:'renacer',n:'Gran renacer',mana:170,niv:28,cd:2,t:'cura',rad:5,f:mag(11,130,18,215)},{id:'ira',n:'Ira de la naturaleza',mana:260,niv:32,cd:40,g:4,rad:4.6,t:'yo',f:mag(7.8,86,11.8,145),raiz:2}]].forEach((L,i)=>{HECH[i].push(...L);HECH[i].sort((a,b)=>a.niv-b.niv)});
 // el segundo hechizo de correr de cada vocacion
 [['carga2','Estampida','carga',60,[1,.45,.2]],['paso2','Paso del halcón','paso',60,[1,.84,.40]],['viento2','Vendaval arcano','viento',70,[.72,.45,1]],['ciervo2','Carrera salvaje','ciervo',70,[.45,1,.35]]].forEach(([id,n,fx,mana,ti],i)=>HECH[i].push({id,n,mana,niv:40,cd:2,t:'bufo',b:'prisag',s:22,x:'corres 75 % más rápido',fx,ti,gr:2}));
+// un companero por vocacion: pelea al lado del que lo llama
+[['granito','Guardián de granito',fis(.20,.42),90],['criadora','Cría dorada',fis(.20,.42),110],['diablillo','Pacto del diablillo',mag(.7,6,1.2,11),130],['loboesp','Lobo del bosque',mag(.7,6,1.2,11),130]].forEach(([id,n,f,mana],i)=>HECH[i].push({id,n,mana,niv:26,cd:30,t:'bufo',b:'aliado',s:180,f,x:'una criatura pelea a tu lado y pega cada 2 s'}));
 for(const TM of[TOMO3,TOMO4])TM(fis,mag).forEach((L,i)=>{HECH[i].push(...L);HECH[i].sort((a,b)=>a.niv-b.niv)});
 DEFE.forEach((H,i)=>{HECH[i].push({...H,f:H.t==='yo'?mag(.9,6,1.4,11):undefined});HECH[i].sort((a,b)=>a.niv-b.niv)});
 // los mas basicos de mago y druida ya dejan algo con que combinar
