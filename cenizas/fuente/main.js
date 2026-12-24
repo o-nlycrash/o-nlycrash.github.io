@@ -1,4 +1,4 @@
-import {va} from './red.js';
+import {va,cayo} from './red.js';
 import * as EC from './eco.js'; import {guardaD} from './depot.js'; import {equipa} from './tienda.js'; import {RUNAS} from './reglas.js'; import {arrancaRubies,abreRubies,mira as miraRub,exclus,tengoM,pasoAura,pasoMontaFx,pruebaR} from './rubies.js'; import {arrancaCaz,pruebaC} from './cacerias.js'; import * as CA from './casas.js'; import * as MO from './monturas.js'; import {arrancaGente,abreGente,abreReporte,abreMercado,pruebaGe} from './gente.js'; import {arrancaGuia,pasoGuia,pruebaG} from './guia.js'; import * as ONL from './onl.js';
 import * as MI from './misiones.js';
 import * as AL from './alcant.js'; import {sube} from './tiras.js'; import * as MU from './mundo.js'; import * as VI from './vida.js';
@@ -337,7 +337,7 @@ carga().then(async()=>{ chS.add(chis);chS.add(luci); MU.arrancaMundo({V,COLA,SUB
   setTimeout(async()=>{for(const m of FS.children.filter(m=>!m.mu).sort((a,b)=>lejos(a)-lejos(b)))await baja(m.f).catch(()=>0)},1500);
   $('carga').classList.add('ya');setTimeout(()=>$('carga').remove(),500);
   if(__PRUEBA__&&(Q.has('dbg')||Q.has('ver')))window.VISTETE=vistete,window.G={HI,PE_:PE,zoomF:v=>{vista=v;encuadra()},SU,KM,OBJ_:OBJ,guardaD_:guardaD,EC_:EC,TI:{equipa},RUNAS_:RUNAS,RU:pruebaR,abreRubies,JC:pruebaC,ONL,CA,MO,GE:pruebaGe,GU:pruebaG,CASAS,MU,VI,mundoPaso,llamas,fotos:()=>import('./fotos.js').then(f=>f.fotos({R,CO,matPJ,V})),tira:q=>import('./fotos.js').then(f=>f.tira({V,...q})),caras:(L,N,px)=>import('./fotos.js').then(f=>f.caras({V,L,N,px})),fotos2:T=>import('./fotos.js').then(f=>f.fotos({CO:{TIPOS:T},V})),ciclo,ajustes,SO,pasoSon,ponVista,ancho,clic,abre,MI,mapa,mapaPaso,PASOS,zonaDe,get VEC(){return VEC},cruza,muros,pant,ASIENTOS,COFRES,tienda,CO,viaja,pared,META,vista:()=>{const c=P.uniforms.cc.value;return[c.x-cam.right,c.y-cam.top,c.x+cam.right,c.y+cam.top]},NPCS,habla,calla,sigue,letreros,traeVecinos,ventana,mueve,lugares,zonas,FS,ya:async()=>{G.esp();const z=zonas(true),t=setInterval(()=>{while(COLA.length)COLA.shift()()},10);await Promise.all(z);while(FS.children.some(m=>m.est===1))await new Promise(r=>setTimeout(r,50));clearInterval(t)},PJ,elige,paso,camara,pinta,choca,U,R,tec,VPM,get yo(){return yo},set dpr(v){dpr=v;talla()},esp:()=>{for(let i=0;i<90;i++){camara(.1)}}};else requestAnimationFrame(m=>{ant=m;bucle(m)});
-}).catch(e=>{$('msg').textContent='No se pudo cargar. Recarga la página. ('+(e&&e.message||e)+')'});
+}).catch(e=>{globalThis.CZF&&CZF('no cargo: '+(e&&e.message||e)+' @ '+(e&&e.stack||'').split('\n').slice(1,3).join(' '));cayo(String(e&&e.message||e))});
 
 // iPhone: sin acercar con doble toque ni con dos dedos, y sin lupa de texto
 { let ut=0,ux=0,uy=0; const no=e=>e.preventDefault(); for(const n of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(n,no,{passive:false});

@@ -1,7 +1,11 @@
 // Pantalla de inicio: cuentas, creacion del personaje y guardado en la nube. El juego (juego.js) se carga al entrar.
 import {PAQ,COSTO,RUBI} from './rubies-datos.js'; import {arrancaAvisos,mideFluidez,falla} from './avisos.js'; import {SKINS,COLORES,ADORNOS,limpio,cual,zonasDe,ador,TRAJE} from './traje-datos.js';
-const V='?v=96',VA='?a=95', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
-arrancaAvisos(+V.slice(3)); globalThis.CZF=falla; const VOC=[['Caballero','Espada y escudo. Aguanta más que nadie.'],['Paladín','Ballesta. Pega fuerte desde lejos.'],['Mago','Fuego y rayo. Mucho daño, poca vida.'],['Druida','Hielo y tierra. El mejor curando.'],['Invocador','Aprende el alma de lo que vence y lo llama a pelear a su lado.']];
+const V='?v=97',VA='?a=95', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
+arrancaAvisos(+V.slice(3));
+// el telefono a veces reabre la pestana con una pagina guardada de hace dias: se cambia sola por la de hoy (una vez por version)
+{ const m=/inicio\.js\?v=(\d+)/.exec(document.currentScript&&document.currentScript.src||''); let ya=1; try{ya=sessionStorage.getItem('cenizas-pagina');sessionStorage.setItem('cenizas-pagina',V)}catch(e){}
+  if(m&&m[1]!==V.slice(3)&&ya!==V){ const k=document.getElementById('msg');if(k)k.textContent='Actualizando el juego…'; falla('pagina guardada v'+m[1]); const otra=()=>location.reload(); Promise.race([fetch(location.pathname,{cache:'reload'}).then(r=>r.text()),new Promise(r=>setTimeout(r,8000))]).then(otra,otra); throw Error('ResizeObserver: pagina vieja, se recarga') } }
+ globalThis.CZF=falla; const VOC=[['Caballero','Espada y escudo. Aguanta más que nadie.'],['Paladín','Ballesta. Pega fuerte desde lejos.'],['Mago','Fuego y rayo. Mucho daño, poca vida.'],['Druida','Hielo y tierra. El mejor curando.'],['Invocador','Aprende el alma de lo que vence y lo llama a pelear a su lado.']];
 const CL=['heroes','deposito','misiones','mapa','traje'].map(k=>`cenizas-${k}-1`);
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, pon=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true}catch(e){return false}}, borra=k=>{try{localStorage.removeItem(k)}catch(e){}}, crudo=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const expDe=n=>Math.round((((n-6)*n+17)*n-12)/6*100), nivDe=e=>{let n=1;while(e>=expDe(n+1))n++;return n};
@@ -167,8 +171,9 @@ let vivo=true; const parar=()=>{vivo=false}; { const c=$('inf'),x=c.getContext('
     for(const p of Z){ const u=((p.y-s*p.v)%1+1)%1,X=(((p.x+s*.012*(1+p.z)+.02*Math.sin(s*.7+p.f))%1)+1)%1*W,Y=u*H*1.05,a=Math.min(1,u*4)*Math.min(1,(1-u)*6)*(.35+.65*p.z)*(.7+.3*Math.sin(s*6+p.f)); x.fillStyle=`rgba(255,${110+90*p.z|0},50,${a})`;x.beginPath();x.ellipse(X,Y,p.r,p.r*.55,s*1.4+p.f,0,7);x.fill() } };
   if(!q)requestAnimationFrame(cuadro); }
 // ---------- el reto
-{ const L=['Cuatro héroes. Un rey que no muere.<br><b>¿Cuánto aguantas tú?</b>','El Señor de las Cenizas ya tumbó a todos.<br><b>Falta que lo intentes tú.</b>','500 niveles. 172 jefes.<br><b>Demuestra de qué estás hecho.</b>','Cualquiera mata ratas.<br><b>A ver si llegas al trono.</b>'],l=$('lema'); let k=Math.random()*L.length|0; const pone_=()=>{l.innerHTML=L[k%L.length]}; pone_(); if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const t=setInterval(()=>{if(!vivo)return clearInterval(t);l.classList.add('va');setTimeout(()=>{k++;pone_();l.classList.remove('va')},450)},6500)} }
+{ const L=['Cuatro héroes. Un rey que no muere.<br><b>¿Cuánto aguantas tú?</b>','El Señor de las Cenizas ya tumbó a todos.<br><b>Falta que lo intentes tú.</b>','500 niveles. 172 jefes.<br><b>Demuestra de qué estás hecho.</b>','Cualquiera mata ratas.<br><b>A ver si llegas al trono.</b>'],l=$('lema')||document.createElement('p'); let k=Math.random()*L.length|0; const pone_=()=>{l.innerHTML=L[k%L.length]}; pone_(); if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const t=setInterval(()=>{if(!vivo)return clearInterval(t);l.classList.add('va');setTimeout(()=>{k++;pone_();l.classList.remove('va')},450)},6500)} }
 // ---------- arranque
+globalThis.CZL=1;
 {const v=document.createElement('div');v.id='ver';v.textContent='v'+V.slice(3);v.setAttribute('aria-hidden','true');document.body.append(v)}
 $('carga').hidden=true; const ult=crudo('cenizas-ultima');
 if(ult==='g'){ pinta(el('p','nota','Abriendo tu cuenta…')); plazo(listo,12000).then(()=>yo?cuenta():portada(),()=>{portada();di('No hay conexión con las cuentas. Revisa tu internet.',1)}) } else { portada(); listo.then(()=>{if(yo&&!falta()&&ult!=='i'&&!ficha('inv')&&!dentro&&!M.querySelector('input'))cuenta()},()=>0); }
