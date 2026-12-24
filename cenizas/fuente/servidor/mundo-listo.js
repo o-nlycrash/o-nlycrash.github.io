@@ -2003,7 +2003,7 @@ async function quien(tok, env, dos) {
   const S2 = dos ? "_2" : "";
   if (env.PRUEBA && /^prueba:/.test(tok)) {
     const [, u, n, v, l] = tok.split(":");
-    return { uid: u + S2, n, v: +v, l: +l, e: 0, cr: "p" };
+    return { uid: u + S2, n, v: +v, l: +l, e: 0, cr: "p", ad: u === "duena" };
   }
   const [h, p, f] = String(tok).split("."), H = JSON.parse(new TextDecoder().decode(b64(h))), P2 = JSON.parse(new TextDecoder().decode(b64(p))), s = Date.now() / 1e3;
   if (H.alg !== "RS256" || P2.aud !== PROY || P2.iss !== "https://securetoken.google.com/" + PROY || !(P2.exp > s) || !(P2.iat < s + 300) || !P2.sub) throw 0;
@@ -2019,8 +2019,13 @@ async function quien(tok, env, dos) {
   if (!r.ok) throw 0;
   const F3 = (await r.json()).fields || {}, nu = (q) => Number(q && (q.integerValue ?? q.doubleValue) || 0);
   if (!F3.n) throw 0;
-  return { uid: P2.sub + S2, n: txt(F3.n.stringValue, 14), v: nu(F3.voc), l: Math.max(1, nu(F3.niv)), e: nu(F3.exp), cr: F3.cr && F3.cr.timestampValue || "", tok };
+  return { uid: P2.sub + S2, n: txt(F3.n.stringValue, 14), v: nu(F3.voc), l: Math.max(1, nu(F3.niv)), e: nu(F3.exp), cr: F3.cr && F3.cr.timestampValue || "", tok, ad: P2.email_verified === true && await huellaS(P2.email) === DUENO };
 }
+var huellaS = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(t || "").toLowerCase())))].map((b) => b.toString(16).padStart(2, "0")).join("");
+var DUENO = "8769fd3c19beabe4b64b0c28a8916e64ee535ee50321532fa656b5154c0f9478";
+var CINTA_D = 7 * 864e5;
+var CINTA_T = 3e8;
+var CINTA_M = 6e5;
 var viejo = async (u) => {
   const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROY}/databases/(default)/documents/cenizas/${u.uid}?mask.fieldPaths=d`, { headers: { Authorization: "Bearer " + u.tok } });
   if (!r.ok) throw 0;
@@ -2038,12 +2043,13 @@ var sinComp = (E) => {
   if (E.sab.length < n) E.banco += 3560;
   return E;
 };
+var CET = ["jefe", "guardia", "pk", "apuros", "muerte", "racha", "grupo", "evento"];
 var LLENO = 26;
 var VID = [[170, 15], [150, 10], [125, 5], [130, 5], [125, 6]];
 var mundo_default = { async fetch(q, env) {
   const u = new URL(q.url);
   if (u.pathname === "/") return new Response("Pueblo de las Cenizas: servidor en marcha.");
-  if (u.pathname === "/aviso" || u.pathname === "/avisos" || u.pathname === "/boleto") return env.MUNDO.get(env.MUNDO.idFromName("uno")).fetch(q);
+  if (u.pathname === "/aviso" || u.pathname === "/avisos" || u.pathname === "/boleto" || u.pathname === "/cinta" || u.pathname === "/cintas") return env.MUNDO.get(env.MUNDO.idFromName("uno")).fetch(q);
   if (u.pathname !== "/mundo") return new Response("", { status: 404 });
   if (q.headers.get("Upgrade") !== "websocket") return new Response("", { status: 426 });
   if (!ORI.test(q.headers.get("Origin") || "")) return new Response("", { status: 403 });
@@ -2068,7 +2074,7 @@ var Mundo = class {
     this.SU = /* @__PURE__ */ new Map();
     this.S.exec(`CREATE TABLE IF NOT EXISTS jug(uid TEXT PRIMARY KEY,n TEXT,nk TEXT,v INT,l INT,e REAL,t INT,cal INT DEFAULT 0,ch INT DEFAULT 0,fr TEXT DEFAULT '[]');CREATE INDEX IF NOT EXISTS j1 ON jug(nk);CREATE INDEX IF NOT EXISTS j2 ON jug(e);
 CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY AUTOINCREMENT,de TEXT,a TEXT,n TEXT,m TEXT,t INT,le INT DEFAULT 0);CREATE INDEX IF NOT EXISTS ch1 ON chat(a,id);CREATE INDEX IF NOT EXISTS ch2 ON chat(de,id);CREATE TABLE IF NOT EXISTS tumba(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n TEXT,x REAL,y REAL,j TEXT,t INT);CREATE TABLE IF NOT EXISTS repo(id INTEGER PRIMARY KEY AUTOINCREMENT,n TEXT,m TEXT,c TEXT,t INT);CREATE TABLE IF NOT EXISTS amigo(uid TEXT,otro TEXT,PRIMARY KEY(uid,otro));CREATE TABLE IF NOT EXISTS clan(id INTEGER PRIMARY KEY AUTOINCREMENT,n TEXT,nk TEXT UNIQUE,lider TEXT,av TEXT DEFAULT '');CREATE TABLE IF NOT EXISTS cita(k TEXT PRIMARY KEY,t INT,i INT);CREATE TABLE IF NOT EXISTS gue(id INTEGER PRIMARY KEY AUTOINCREMENT,a INT,b INT,na TEXT,nb TEXT,pa INT DEFAULT 0,pb INT DEFAULT 0,fin INT,est INT DEFAULT 0,gan INT DEFAULT 0);CREATE TABLE IF NOT EXISTS clanm(uid TEXT PRIMARY KEY,cid INT,r INT);
-CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n TEXT,k TEXT,c INT,mj INT,p INT,t INT);CREATE TABLE IF NOT EXISTS pend(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,j TEXT);CREATE TABLE IF NOT EXISTS casa(id TEXT PRIMARY KEY,uid TEXT,n TEXT,v INT,mb TEXT DEFAULT '[]',inv TEXT DEFAULT '[]');CREATE TABLE IF NOT EXISTS sub(id TEXT PRIMARY KEY,uid TEXT,n TEXT,p INT,fin INT);CREATE TABLE IF NOT EXISTS fallo(v INT,ap TEXT,m TEXT,n INT,t0 INT,t1 INT,PRIMARY KEY(v,ap,m));CREATE TABLE IF NOT EXISTS eco(uid TEXT PRIMARY KEY,cr TEXT,j TEXT,t INT);CREATE TABLE IF NOT EXISTS boleto(c TEXT PRIMARY KEY,uid TEXT,cta TEXT,id TEXT,p INT,r INT,est INT,t INT);CREATE TABLE IF NOT EXISTS fluidez(v INT,ap TEXT,n INT,ms REAL,lentos REAL,pausas REAL,PRIMARY KEY(v,ap))`);
+CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n TEXT,k TEXT,c INT,mj INT,p INT,t INT);CREATE TABLE IF NOT EXISTS pend(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,j TEXT);CREATE TABLE IF NOT EXISTS casa(id TEXT PRIMARY KEY,uid TEXT,n TEXT,v INT,mb TEXT DEFAULT '[]',inv TEXT DEFAULT '[]');CREATE TABLE IF NOT EXISTS sub(id TEXT PRIMARY KEY,uid TEXT,n TEXT,p INT,fin INT);CREATE TABLE IF NOT EXISTS fallo(v INT,ap TEXT,m TEXT,n INT,t0 INT,t1 INT,PRIMARY KEY(v,ap,m));CREATE TABLE IF NOT EXISTS eco(uid TEXT PRIMARY KEY,cr TEXT,j TEXT,t INT);CREATE TABLE IF NOT EXISTS boleto(c TEXT PRIMARY KEY,uid TEXT,cta TEXT,id TEXT,p INT,r INT,est INT,t INT);CREATE TABLE IF NOT EXISTS cinta(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n TEXT,l INT,t INT,dur INT,x REAL,y REAL,et TEXT,qs TEXT,pts INT,sz INT,g INT DEFAULT 0);CREATE INDEX IF NOT EXISTS ci1 ON cinta(t);CREATE TABLE IF NOT EXISTS cintab(id INTEGER PRIMARY KEY,b BLOB);CREATE TABLE IF NOT EXISTS nocin(nk TEXT PRIMARY KEY);CREATE TABLE IF NOT EXISTS fluidez(v INT,ap TEXT,n INT,ms REAL,lentos REAL,pausas REAL,PRIMARY KEY(v,ap))`);
     this.GU = this.q("SELECT * FROM gue WHERE est=1");
     for (const q of this.q("SELECT * FROM tumba")) {
       const o = { id: "t" + q.id, tb: q.id, k: "tumba", n: 1, mj: 0, x: q.x, y: q.y, t: q.t, de: q.uid, due: q.n, L: JSON.parse(q.j) };
@@ -2137,8 +2143,89 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     } else if (d.s > 20) this.S.exec("INSERT INTO fluidez(v,ap,n,ms,lentos,pausas) VALUES(?,?,1,?,?,?) ON CONFLICT(v,ap) DO UPDATE SET ms=(ms*n+excluded.ms)/(n+1),lentos=(lentos*n+excluded.lentos)/(n+1),pausas=(pausas*n+excluded.pausas)/(n+1),n=n+1", v, ap, num2(d.ms, 1, 500), num2(d.le, 0, 9999), num2(d.pa, 0, 999));
     return new Response("ok", { headers: C });
   }
+  // ---------- repeticiones de las peleas: las manda cada jugador, solo las lee la cuenta duena, y se borran a los 7 dias salvo las guardadas
+  async cintas(q) {
+    const u = new URL(q.url), o = q.headers.get("Origin") || "", C = { "access-control-allow-origin": ORI.test(o) ? o : "null", "cache-control": "no-store" }, no = (e) => new Response("", { status: e, headers: C });
+    const llave = !!this.env.LEE && u.searchParams.get("k") === this.env.LEE;
+    if (q.method === "GET") {
+      if (!llave) return no(403);
+      return new Response(JSON.stringify({ n: this.q("SELECT count(*) c,coalesce(sum(sz),0) s FROM cinta")[0], l: this.listaC(60) }), { headers: C });
+    }
+    if (q.method !== "POST" || !ORI.test(o) && !llave || +(q.headers.get("content-length") || 0) > CINTA_M + 4e3) return no(403);
+    const B = new Uint8Array(await q.arrayBuffer());
+    if (B.length < 4 || B.length > CINTA_M + 4e3) return no(413);
+    const L = B[0] | B[1] << 8;
+    let m;
+    try {
+      m = JSON.parse(new TextDecoder().decode(B.subarray(2, 2 + L)));
+    } catch (e) {
+      return no(400);
+    }
+    let j = null;
+    if (typeof m.s === "string" && m.s.length > 20) {
+      for (const v of this.J.values()) if (v.ci === m.s) j = v;
+    }
+    if (!j && !llave) return no(403);
+    if (u.pathname === "/cintas" || m.id) {
+      if (!llave && !j.ad) return no(403);
+      if (!m.id) return new Response(JSON.stringify({ l: this.listaC(300) }), { headers: C });
+      const f = this.q("SELECT b FROM cintab WHERE id=?", ent2(m.id, 1, 1e12))[0];
+      return f ? new Response(f.b, { headers: C }) : no(404);
+    }
+    const t = Date.now();
+    if (!j || j.sinC) return no(403);
+    if (t - (j.ct || 0) < 15e3) return no(429);
+    j.ct = t;
+    const D2 = B.slice(2 + L);
+    if (D2.length < 60 || D2[0] !== 31 || D2[1] !== 139) return no(400);
+    const h = this.q("SELECT count(*) c FROM cinta WHERE uid=? AND t>?", j.uid, t - 864e5)[0].c;
+    if (h >= 80) return no(429);
+    const et = (Array.isArray(m.et) ? m.et : []).filter((k) => CET.includes(k)).slice(0, 10);
+    if (j.raro) {
+      et.push("raro");
+      j.raro = 0;
+    }
+    const qs = (Array.isArray(m.qs) ? m.qs : []).slice(0, 12).map((n) => txt(n, 30)).filter(Boolean);
+    this.S.exec("INSERT INTO cinta(uid,n,l,t,dur,x,y,et,qs,pts,sz) VALUES(?,?,?,?,?,?,?,?,?,?,?)", j.uid, j.n, j.l, t, ent2(m.dur, 0, 600), num2(m.x, -9999, 9999), num2(m.y, -9999, 9999), et.join(), qs.join("|"), ent2(m.pts, 0, 999) + (et.includes("raro") ? 200 : 0), D2.length);
+    const id = this.q("SELECT last_insert_rowid() i")[0].i;
+    this.S.exec("INSERT INTO cintab(id,b) VALUES(?,?)", id, D2.buffer);
+    this.limpiaC(t);
+    return new Response("ok", { headers: C });
+  }
+  listaC(n) {
+    const no = new Set(this.q("SELECT nk FROM nocin").map((q) => q.nk));
+    return this.q("SELECT * FROM cinta ORDER BY g DESC,t DESC LIMIT ?", n).map(({ uid, ...c }) => ({ ...c, oc: c.qs.split("|").filter((k) => no.has(nk(k))) }));
+  }
+  borraC(id) {
+    this.S.exec("DELETE FROM cinta WHERE id=?", id);
+    this.S.exec("DELETE FROM cintab WHERE id=?", id);
+  }
+  limpiaC(t) {
+    for (const c of this.q("SELECT id FROM cinta WHERE g=0 AND t<?", t - CINTA_D)) this.borraC(c.id);
+    for (let k = 0; k < 50 && this.q("SELECT coalesce(sum(sz),0) s FROM cinta")[0].s > CINTA_T; k++) {
+      const c = this.q("SELECT id FROM cinta WHERE g=0 ORDER BY pts,t LIMIT 1")[0];
+      if (!c) break;
+      this.borraC(c.id);
+    }
+  }
+  m_cg(j, d) {
+    if (j.ad) this.S.exec("UPDATE cinta SET g=? WHERE id=?", d.g ? 1 : 0, ent2(d.id, 1, 1e12));
+  }
+  m_cb(j, d) {
+    if (j.ad) this.borraC(ent2(d.id, 1, 1e12));
+  }
+  // quien no quiere salir en los videos: no se graba lo suyo, y en lo de los demas sale sin nombre
+  m_nc(j, d) {
+    j.sinC = d.v ? 1 : 0;
+    if (d.v) {
+      this.S.exec("INSERT OR IGNORE INTO nocin VALUES(?)", j.nk);
+      for (const c of this.q("SELECT id FROM cinta WHERE uid=?", j.uid)) this.borraC(c.id);
+    } else this.S.exec("DELETE FROM nocin WHERE nk=?", j.nk);
+  }
   async fetch(rq) {
-    if (new URL(rq.url).pathname !== "/mundo") return this.aviso(rq);
+    const pt = new URL(rq.url).pathname;
+    if (pt === "/cinta" || pt === "/cintas") return this.cintas(rq);
+    if (pt !== "/mundo") return this.aviso(rq);
     const [a, b] = Object.values(new WebSocketPair());
     b.accept();
     let j = null, cola = Promise.resolve(), cu = 40, tc = Date.now(), mal = 0;
@@ -2343,7 +2430,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       this.sale(v);
     }
     const f = this.q("SELECT * FROM jug WHERE uid=?", u.uid)[0] || { cal: 0, ch: 0, fr: "[]" }, c = this.q("SELECT m.cid,m.r,c.n FROM clanm m JOIN clan c ON c.id=m.cid WHERE m.uid=?", u.uid)[0];
-    const j = { ws, uid: u.uid, id: this.id++, n: u.n, nk: nk(u.n), v: ent2(u.v, 0, 4), l: u.l, e: Math.max(u.e, 0), te: Date.now(), x: num2(d.x, -9999, 9999), y: num2(d.y, -9999, 9999), a: 0, h: 100, s: 0, k: txt(d.k, 80), cal: f.ch > Date.now() ? f.cal : 0, ch: f.ch, fr: JSON.parse(f.fr || "[]").filter((t) => Date.now() - t < 864e5), vs: /* @__PURE__ */ new Set(), ve: /* @__PURE__ */ new Set(), vm: /* @__PURE__ */ new Set(), ag: /* @__PURE__ */ new Map(), vis: Date.now(), clan: c ? { id: c.cid, n: c.n, r: c.r } : null, tc: 0, E: null, sg: {}, cu: /* @__PURE__ */ new Map(), uq: 0, suc: 0, pt: Date.now(), gp: { t: 0, s: 0 }, tok: u.tok };
+    const j = { ws, uid: u.uid, id: this.id++, n: u.n, nk: nk(u.n), v: ent2(u.v, 0, 4), l: u.l, e: Math.max(u.e, 0), te: Date.now(), x: num2(d.x, -9999, 9999), y: num2(d.y, -9999, 9999), a: 0, h: 100, s: 0, k: txt(d.k, 80), cal: f.ch > Date.now() ? f.cal : 0, ch: f.ch, fr: JSON.parse(f.fr || "[]").filter((t) => Date.now() - t < 864e5), vs: /* @__PURE__ */ new Set(), ve: /* @__PURE__ */ new Set(), vm: /* @__PURE__ */ new Set(), ag: /* @__PURE__ */ new Map(), vis: Date.now(), clan: c ? { id: c.cid, n: c.n, r: c.r } : null, tc: 0, E: null, sg: {}, cu: /* @__PURE__ */ new Map(), uq: 0, suc: 0, pt: Date.now(), gp: { t: 0, s: 0 }, tok: u.tok, ad: u.ad === true && !/_2$/.test(u.uid), ci: crypto.randomUUID(), sinC: this.q("SELECT nk FROM nocin WHERE nk=?", nk(u.n)).length };
     {
       const r = this.q("SELECT j FROM eco WHERE uid=?", u.uid)[0];
       j.E = { ...nueva(u.v), ...JSON.parse(r.j) };
@@ -2354,7 +2441,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     this.J.set(u.uid, j);
     this.mxj = Math.max(this.mxj || 0, this.J.size);
     this.guarda(j);
-    this.manda(j, { t: "hola", id: j.id, h: Date.now(), cal: j.cal, ch: j.ch, clan: j.clan && { n: j.clan.n, r: j.clan.r }, en: this.J.size, casas: this.q("SELECT id,n FROM casa WHERE v>?", Date.now()).map((q) => [q.id, q.n]), ev: this.evento(), as: this.asalto(), px: this.proximos(), x2: this.x2(), sub: this.q("SELECT * FROM sub").map((s) => [s.id, s.n, s.p, s.fin, s.uid === j.uid ? 1 : 0]) });
+    this.manda(j, { t: "hola", ci: j.ci, sc: j.sinC ? 1 : 0, ...j.ad ? { ad: 1 } : {}, id: j.id, h: Date.now(), cal: j.cal, ch: j.ch, clan: j.clan && { n: j.clan.n, r: j.clan.r }, en: this.J.size, casas: this.q("SELECT id,n FROM casa WHERE v>?", Date.now()).map((q) => [q.id, q.n]), ev: this.evento(), as: this.asalto(), px: this.proximos(), x2: this.x2(), sub: this.q("SELECT * FROM sub").map((s) => [s.id, s.n, s.p, s.fin, s.uid === j.uid ? 1 : 0]) });
     this.renta(j, 1);
     this.entrega(j);
     this.eco(j, {}, 1);
@@ -2481,6 +2568,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       this.pend(o.uid, { o: [[o.k, o.c, o.mj]], m: "Tu oferta venció y te la devolvemos." });
     }
     this.S.exec("DELETE FROM casa WHERE v<?", t);
+    this.limpiaC(t);
   }
   pend(uid, o) {
     this.S.exec("INSERT INTO pend(uid,j) VALUES(?,?)", uid, JSON.stringify(o));
@@ -2728,6 +2816,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       g.t = t;
       g.s = 0;
     }
+    if (num2(d.d, 0, 1e7) > tope * 4 && m.v > tope) j.raro = 1;
     const D2 = Math.min(num2(d.d, 0, 1e7), m.v, tope, Math.max(0, tope * 9 - g.s));
     if (!(D2 > 0)) return;
     g.s += D2;

@@ -1,9 +1,9 @@
 // Sonido y musica. Los efectos vienen en una sola tira (son_fx.mp3) y cada zona trae su musica y su ambiente, que se bajan al entrar.
 // Si un archivo no llega, se usa el mismo sonido hecho con codigo. Tres volumenes: musica, efectos y ambiente.
-import {A} from './ajustes.js'; import {TIRA,VUELTA,VUELTAA} from './son-datos.js';
-let C=null,M,B={},rev,RU,tema='',tm=0,paso=0,amb='',AM=[],T=null,fuera=0; const ult={}; const mtof=m=>440*Math.pow(2,(m-69)/12), az=(a,b)=>a+Math.random()*(b-a);
+import {OI} from './oido.js'; import {A} from './ajustes.js'; import {TIRA,VUELTA,VUELTAA} from './son-datos.js';
+let SAL=null; export const salida=()=>C&&SAL?{C,SAL}:null; let C=null,M,B={},rev,RU,tema='',tm=0,paso=0,amb='',AM=[],T=null,fuera=0; const ult={}; const mtof=m=>440*Math.pow(2,(m-69)/12), az=(a,b)=>a+Math.random()*(b-a);
 const ruido=(c,s)=>{const b=c.createBuffer(1,c.sampleRate*s|0,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
-export function monta(c){ C=c; M=c.createDynamicsCompressor();M.threshold.value=-14;M.ratio.value=5;M.attack.value=.004;M.release.value=.22;const f=c.createGain();f.gain.value=.9;M.connect(f).connect(c.destination); RU=ruido(c,2);
+export function monta(c){ C=c; M=c.createDynamicsCompressor();M.threshold.value=-14;M.ratio.value=5;M.attack.value=.004;M.release.value=.22;const f=c.createGain();f.gain.value=.9;M.connect(f).connect(c.destination);SAL=f; RU=ruido(c,2);
   rev=c.createConvolver();{const n=c.sampleRate*2.1|0,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);let y=0;for(let i=0;i<n;i++){y+=((Math.random()*2-1)-y)*(.5-.38*i/n);d[i]=y*Math.pow(1-i/n,2.6)}}rev.buffer=b} const rg=c.createGain();rg.gain.value=.55;rev.connect(rg).connect(M);
   for(const k of['mus','efe','amb']){const g=c.createGain();g.connect(M);B[k]=g} B.tm=c.createGain();B.tm.connect(B.mus);{const s=c.createGain();s.gain.value=.5;B.mus.connect(s).connect(rev)} B.er=c.createGain();B.er.gain.value=.6;B.er.connect(rev); for(const k of['ma','aa']){const g=c.createGain();g.connect(M);B[k]=g} B.efr=c.createGain();B.efr.connect(B.efe);B.efr.connect(B.er); vol(); traeTira(); }
 export function vol(){ if(!C)return; const q=v=>Math.pow(v/100,1.7),t=C.currentTime; B.mus.gain.setTargetAtTime(q(A.mus)*4,t,.08);B.efe.gain.setTargetAtTime(q(A.son)*2.1,t,.05);B.er.gain.setTargetAtTime(q(A.son)*.9,t,.05);B.amb.gain.setTargetAtTime(q(A.amb)*1.5,t,.08); B.ma.gain.setTargetAtTime(q(A.mus)*1.6,t,.08);B.aa.gain.setTargetAtTime(q(A.amb)*2.3,t,.08); if(B.vz)B.vz.gain.setTargetAtTime(q(A.voz)*1.9,t,.05); if(HA)baja(1) }
@@ -54,7 +54,7 @@ const FX={
 export const NOMBRES=Object.keys(FX);
 // el martillo del herrero: mas bajito mientras mas lejos
 export function yunque(v){ if(!C||C.state!=='running'||A.son<1||v<.04)return; const t=C.currentTime+.003; metal(t,.75*v);ru({t,f:2600,f2:900,q:1.4,a:.002,d:.05,v:.3*v});to({t,f:150,f2:80,d:.07,v:.3*v}) }
-export function suena(n,v){ if(!C||C.state!=='running'||A.son<1||!FX[n])return; const t=C.currentTime; if(t-(ult[n]||-9)<(n==='paso'?.12:.06))return; ult[n]=t; if(!deTira(n))FX[n](t+.003); }
+export function suena(n,v){ if(OI.g&&!OI.h)OI.so(n); if(!C||C.state!=='running'||A.son<1||!FX[n])return; const t=C.currentTime; if(t-(ult[n]||-9)<(n==='paso'?.12:.06))return; ult[n]=t; if(!deTira(n))FX[n](t+.003); }
 // lo que tarda el telefono entre pedir un sonido y que se oiga: los pasos se piden ese poquito antes
 export const retraso=()=>C?Math.min(.18,Math.max(.012,(C.baseLatency||0)+(C.outputLatency||.02))):0;
 export const _cuerda=cuerda;

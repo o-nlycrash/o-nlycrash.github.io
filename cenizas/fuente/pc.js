@@ -2,7 +2,7 @@
 // Se arrastran por el titulo a la columna y al lugar que uno quiera; con el pin quedan fijas. La columna del mapa nunca tiene barra para bajar.
 // En celular van en pestañas dentro de la ventana del personaje, y cada una se puede sacar a la pantalla: chica, se arrastra y se fija con el pin.
 const $=i=>document.getElementById(i),ANC=240; export const tactil=matchMedia('(pointer:coarse)').matches; export let PC=false; let col=1;
-export const ancho=()=>innerWidth-(PC?ANC*col:0);
+let forma=0; export const ponAncho=f=>{forma=f}; /* las repeticiones usan su propia forma de pantalla */ export const ancho=()=>forma?Math.round(innerHeight*forma):innerWidth-(PC?ANC*col:0);
 const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 // clave: titulo, nodos que lleva dentro, icono, pestaña del celular
 const V=[['eq','Equipo',['heq','hst'],ic('<path d="M8 4l4 2 4-2 4 4-3 3v9H7v-9L4 8z"/>'),'eq'],['mo','Mochila',['hbo','hmo','hmsg'],ic('<path d="M9 7V6a3 3 0 0 1 6 0v1M6 8h12l1.500 12h-15zM9 12h6v4H9z"/>'),'eq'],

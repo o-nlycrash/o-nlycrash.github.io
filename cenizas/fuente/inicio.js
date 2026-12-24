@@ -1,6 +1,6 @@
 // Pantalla de inicio: cuentas, creacion del personaje y guardado en la nube. El juego (juego.js) se carga al entrar.
 import {PAQ,COSTO,RUBI} from './rubies-datos.js'; import {arrancaAvisos,mideFluidez,falla} from './avisos.js'; import {SKINS,COLORES,ADORNOS,limpio,cual,zonasDe,ador,TRAJE} from './traje-datos.js';
-const V='?v=100',VA='?a=95', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
+const V='?v=101',VA='?a=95', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
 arrancaAvisos(+V.slice(3));
 // el telefono a veces reabre la pestana con una pagina guardada de hace dias: se cambia sola por la de hoy (una vez por version)
 { const m=/inicio\.js\?v=(\d+)/.exec(document.currentScript&&document.currentScript.src||''); let ya=1; try{ya=sessionStorage.getItem('cenizas-pagina');sessionStorage.setItem('cenizas-pagina',V)}catch(e){}
@@ -95,7 +95,7 @@ function confirma(){ const mira=async()=>{try{await yo.reload();yo=au.currentUse
 const VS='cenizas-vestir'; let vis=null; try{vis=JSON.parse(sessionStorage.getItem(VS));sessionStorage.removeItem(VS);if(!vis||!(Date.now()-vis.t<6e5)||![vis.x,vis.y,vis.a].every(Number.isFinite))vis=null}catch(e){vis=null}
 const viste=s=>{if(!vis||vis.s!==s)return false;const v=vis;vis=null;sitio=v;aspecto(s,null,1);return true}; let sitio=null;
 function portada(){ const g=ficha('inv'); if(g){ if(viste('inv'))return; pinta(tarjeta('inv',g),bt('Jugar',()=>juega('inv')),...accesos('Guardar',1),el('p','nota','Estás como invitado: este personaje solo vive en este dispositivo. Guárdalo pronto en una cuenta: entra con su avance hasta el nivel 12 y 2.500 de oro, sin piezas raras.'),pie('inv')) }
-  else pinta(...accesos('Entrar'),bt('Jugar como invitado',()=>crea('inv'),'tres'),el('p','nota','Con una cuenta, tu personaje se guarda y lo sigues en cualquier dispositivo.')); }
+  else pinta(...accesos('Entrar'),bt('Jugar como invitado',()=>crea('inv'),'tres'),el('p','nota','Con una cuenta, tu personaje se guarda y lo sigues en cualquier dispositivo. Algunas peleas se guardan 7 días y pueden salir en videos del juego; lo cambias en Ajustes.')); }
 function pie(s){ const d=el('div','pie'); if(s!=='inv')d.append(bt('Cambiar de cuenta',async()=>{await F.signOut(au);yo=null;borra('cenizas-ultima');portada()},'tres')); d.append(bt('Apariencia',()=>aspecto(s),'tres')); if(!(s!=='inv'&&sinNube))d.append(bt('Borrar personaje',()=>borrar(s),'tres')); return d; }
 async function cuenta(){ if(falta())return confirma(); pinta(el('p','nota','Buscando tu personaje…')); recuerda(); if(dosY!==yo.uid){dosY=yo.uid;bolsa=null;dos=lee(KD())===1} await huella(); if(!PAGO)revisa(); const pO=traeOtra(),f=await trae(),g=ficha('inv'); otra=await pO; if(PAGO&&!sinNube){const p=PAGO;PAGO=null;return regreso(p,f)} if(PAGO)revisa(); if(f)return entrada(f);
   if(sinNube){pinta(el('p','nota','No pudimos abrir tu cuenta en este momento.'),bt('Reintentar',cuenta),bt('Jugar como invitado',()=>{yo=null;ficha('inv')?portada():crea('inv')},'dos'),pie('nube'));return}
