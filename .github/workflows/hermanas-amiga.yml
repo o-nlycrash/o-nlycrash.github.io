@@ -26,3 +26,11 @@ jobs:
         run: |
           if [ -z "$CLAVE" ]; then echo "::notice::Todavia no hay secreto ANTHROPIC_API_KEY; la hadita usa sus frases propias"; exit 0; fi
           printf '%s' "$CLAVE" | tr -d '[:space:]' | npx --yes wrangler@4 secret put ANTHROPIC_API_KEY
+      - name: Prueba real
+        working-directory: hermanas/fuente/amiga
+        env:
+          CLAVE: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          [ -n "$CLAVE" ] || exit 0
+          (sudo apt-get install -y -qq espeak-ng ffmpeg >/dev/null 2>&1 && espeak-ng -v es-419 -s 140 -w /tmp/a.wav "Hola hadita, quiero una casita" && ffmpeg -loglevel error -y -i /tmp/a.wav -ar 16000 -ac 1 /tmp/v.wav) || true
+          node prueba.mjs
