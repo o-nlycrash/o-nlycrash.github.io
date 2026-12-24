@@ -52,11 +52,11 @@ function accM(n){if(n===1)corona(0,-184,.85);if(n===2)mono(26,-182,.75,'#ff4f93'
 function muneca(x,y,s,m,o={}){const t=o.t||0,w=o.anda?sin(t*11):0,by=o.anda?abs(w)*-6:sin(t*2.2)*-1.5,sa=o.salta||0;
  sombra(x,y+2,44*s*(1-sa/300),10*s*(1-sa/300));g.save();g.translate(x,y-sa*s);g.scale(s*(o.dir||1)*(o.gira===undefined?1:o.gira),s);g.translate(0,by);
  const p=PIEL[m.piel],c=ROPA[m.ropa],mv=sin(t*(o.anda?11:2));
- pelo(m.pelo,PELO[m.cpelo],true,mv);
+ pelo(m.pelo,(PELO[m.cpelo]||m.cpelo),true,mv);
  for(const k of[-1,1]){const pa=w*k*7;linea(p,13,k*13,-40,k*13+pa,-10);el(k*13+pa+2,-5,13,8,osc(c,.25));el(k*13+pa-1,-8,6,3,luz(c,.4))}
  const up=o.feliz?1:0;for(const k of[-1,1]){const ax=up?k*52:k*(40+w*k*4),ay=up?-108+sin(t*12+k)*6:-52+w*k*6;linea(p,12,k*22,-80,ax,ay);bola(ax,ay,8,8,p)}
- // vestido
- via(gv(-96,-25,luz(c,.14),osc(c,.1)),-20,-94,'q',0,-100,20,-94,'c',24,-70,38,-48,44,-30,'q',30,-20,22,-27,'q',10,-18,0,-26,'q',-10,-18,-22,-27,'q',-30,-20,-44,-30,'c',-38,-48,-24,-70,-20,-94);
+ // vestido, o camisa y pantalon
+ if(m.pant){for(const k of[-1,1])rr(k*13-11,-52,22,44,7,m.pant);rr(-25,-58,50,16,7,m.pant);via(gv(-96,-48,luz(c,.14),osc(c,.1)),-20,-94,'q',0,-100,20,-94,'q',29,-72,26,-50,'q',0,-44,-26,-50,'q',-29,-72,-20,-94)}else via(gv(-96,-25,luz(c,.14),osc(c,.1)),-20,-94,'q',0,-100,20,-94,'c',24,-70,38,-48,44,-30,'q',30,-20,22,-27,'q',10,-18,0,-26,'q',-10,-18,-22,-27,'q',-30,-20,-44,-30,'c',-38,-48,-24,-70,-20,-94);
  g.save();const P=[[-11,-77],[11,-76],[-22,-46],[0,-46],[24,-44]];
  if(m.pat===1)P.forEach(a=>el(a[0],a[1],5,5,'#ffffffdd'));if(m.pat===2)P.forEach(a=>corazon(a[0],a[1],6.5,'#ffffffe6'));if(m.pat===3)P.forEach(a=>estrella(a[0],a[1],6,'#fff3a6'));
  g.restore();linea('#ffffffcc',5,-24,-64,'q',0,-58,24,-64);for(const k of[-1,1])bola(k*20,-86,11,10,luz(c,.2));
@@ -65,7 +65,7 @@ function muneca(x,y,s,m,o={}){const t=o.t||0,w=o.anda?sin(t*11):0,by=o.anda?abs(
  const z=o.duerme?1:(t%3.7)<.14?1:0,fe=o.feliz;ojo(-20,-128,11,{cierra:z||(fe?1:0),feliz:!!fe&&!o.duerme,lx:o.lx,ly:o.ly});ojo(20,-128,11,{cierra:z||(fe?1:0),feliz:!!fe&&!o.duerme,lx:o.lx,ly:o.ly});
  el(-34,-113,9,6,'rgba(255,95,130,.38)');el(34,-113,9,6,'rgba(255,95,130,.38)');el(0,-118,3.5,2.6,osc(p,.18));
  if(fe){via('#a02c4c',-11,-109,'q',0,-106,11,-109,'q',8,-94,0,-94,'q',-8,-94,-11,-109);el(0,-97.5,5,3,'#ff8fa5')}else linea('#a02c4c',3.4,-8,-107,'q',0,o.duerme?-104:-99,8,-107);
- pelo(m.pelo,PELO[m.cpelo],false,mv);accM(m.acc);g.restore()}
+ pelo(m.pelo,(PELO[m.cpelo]||m.cpelo),false,mv);if(m.lent)for(const k of[-1,1]){g.strokeStyle='#8a6a9a';g.lineWidth=4;g.beginPath();g.arc(k*20,-128,16,0,TAU);g.stroke();linea('#8a6a9a',4,k*36,-130,k*48,-134)}accM(m.acc);g.restore()}
 
 /* ---------- mascotas (sentadas, origen en la base, ~300 de alto) ---------- */
 const TIPOS=['gato','unicornio','perro','dino','conejo'],COLM={gato:['#ffb05c','#a8a4c9','#ff9fc0'],unicornio:['#fff3fb','#e6dcff','#d5f3ff'],perro:['#d99a5e','#f3dcb8','#a9764e'],dino:['#74cf72','#5cc7c0','#b28cf0'],conejo:['#f7eef2','#c9b5a5','#ffc6dc']};

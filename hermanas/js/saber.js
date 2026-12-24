@@ -91,7 +91,7 @@ const ADIV=[
 ['Tengo tres galletas y me como una. ¿Cuántas quedan?','#2',['#3','#4','#1'],'¡Sí! Tres menos uno son dos.'],
 ['¿Cuántos dedos tiene una mano?','#5',['#3','#4','#2'],'¡Sí! Cinco dedos.'],
 ['¿Qué número va después del tres?','#4',['#2','#5','#1'],'¡Muy bien! Después del tres va el cuatro.']];
-const JUEGOS=[['amigas','Amigas','corazon','#ffd3de'],['escondidas','Escondidas','arbol','#cdeec0'],['luces','Verde y rojo','','#ffe0d6'],['sigueme','Sígueme','estrella','#fff0b8'],['adivina','Adivinanza','','#d8ebff'],['cuento','Cuento','libro','#ffd9ec'],['saber','¿Sabías que?','sol','#ffe9c4'],['magia','Magia','casa','#e4dbff'],['bailar','Bailar','corazon','#ffd3de']];
+const JUEGOS=[['amigas','Amigas','corazon','#ffd3de'],['escondidas','Escondidas','arbol','#cdeec0'],['buscame','Me escondo','','#e2f7c8'],['luces','Verde y rojo','','#ffe0d6'],['sigueme','Sígueme','estrella','#fff0b8'],['adivina','Adivinanza','','#d8ebff'],['cuento','Cuento','libro','#ffd9ec'],['saber','¿Sabías que?','sol','#ffe9c4'],['magia','Magia','casa','#e4dbff'],['bailar','Bailar','corazon','#ffd3de']];
 /* repasa sin repetir hasta agotar la lista */
 const YA={};function sinRep(k,n){let l=YA[k];if(!l||!l.length){l=YA[k]=[...Array(n).keys()].sort(()=>Math.random()-.5)}return l.pop()}
 const OI_=['¡Ya te oí!','¡Ajá!','A ver, a ver.','¡Qué bien!'];/* lo primero que dice al oirla */
