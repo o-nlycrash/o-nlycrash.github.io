@@ -6,9 +6,9 @@ export const TOMO4=(fis,mag)=>{ const RO=[1,.14,.10],OR=[1,.84,.40],HI=[.45,.85,
   {id:'ejecuta',n:'Ejecución',mana:560,niv:360,cd:24,alc:1.8,t:'uno',f:fis(13,20),fx:'aniquila',ti:RO,gr:3,epi:'corte'},{id:'tempestad',n:'Tempestad de espadas',mana:820,niv:430,cd:12,rad:4,t:'yo',f:fis(6.4,10.6),fx:'torbellino',ti:OR,gr:5,epi:'corte'},
   {id:'fin0',n:'El último caballero',mana:1600,niv:500,cd:60,g:4,rad:5.4,t:'yo',f:fis(15,24),aturde:2,fx:'titan',ti:PL,gr:5,epi:'cielo'}],
  [
-  {id:'enjambre',n:'Enjambre de virotes',mana:260,niv:170,cd:6,alc:6,rad:3,t:'zona',f:fis(1.7,2.9),fx:'diluvio',ti:HI,gr:3,epi:'luz'},{id:'halo',n:'Halo del alba',mana:380,niv:210,cd:4,rad:4,t:'yo',f:mag(13,120,20,215),fx:'caldera',ti:OR,gr:3,epi:'luz'},
-  {id:'gracia4',n:'Gracia del cielo',mana:420,niv:250,cd:1,t:'cura',f:mag(26,520,40,860),fx:'alba',rad:.1,ti:HI,gr:4,epi:'luz'},{id:'cometa',n:'Virote cometa',mana:320,niv:300,cd:8,alc:8,anc:1.3,t:'linea',f:fis(3.9,6.5),fx:'perfora',ti:OR,gr:3,epi:'grieta'},
-  {id:'sentencia1',n:'Sentencia del cielo',mana:420,niv:360,cd:20,alc:6.4,t:'uno',f:fis(8.6,13.5),fx:'juicio',ti:PL,gr:3,epi:'cielo'},{id:'galaxia',n:'Mil estrellas',mana:560,niv:430,cd:8,alc:6.4,rad:3.6,t:'zona',f:fis(3.4,5.7),fx:'diluvio',ti:PL,gr:4,epi:'cielo'},
+  {id:'enjambre',n:'Enjambre de virotes',mana:260,niv:170,cd:6,alc:6,rad:3,t:'zona',f:fis(2.6,4.4),fx:'diluvio',ti:HI,gr:3,epi:'luz'},{id:'halo',n:'Halo del alba',mana:380,niv:210,cd:4,rad:4,t:'yo',f:mag(13,120,20,215),fx:'caldera',ti:OR,gr:3,epi:'luz'},
+  {id:'gracia4',n:'Gracia del cielo',mana:420,niv:250,cd:1,t:'cura',f:mag(26,520,40,860),fx:'alba',rad:.1,ti:HI,gr:4,epi:'luz'},{id:'cometa',n:'Virote cometa',mana:320,niv:300,cd:8,alc:8,anc:1.3,t:'linea',f:fis(5,8.3),fx:'perfora',ti:OR,gr:3,epi:'grieta'},
+  {id:'sentencia1',n:'Sentencia del cielo',mana:420,niv:360,cd:20,alc:6.4,t:'uno',f:fis(8.6,13.5),fx:'juicio',ti:PL,gr:3,epi:'cielo'},{id:'galaxia',n:'Mil estrellas',mana:560,niv:430,cd:8,alc:6.4,rad:3.6,t:'zona',f:fis(5,8.4),fx:'diluvio',ti:PL,gr:4,epi:'cielo'},
   {id:'fin1',n:'El primer amanecer',mana:2200,niv:500,cd:60,g:4,rad:5.4,t:'yo',f:mag(44,520,68,900),fx:'cielo',ti:OR,gr:5,epi:'cielo'}],
  [
   {id:'orbe2',n:'Orbe abrasador',mana:420,niv:170,cd:6,alc:6,rad:3,t:'zona',f:mag(9,90,14,165),fx:'estallido',ti:FU,gr:4,epi:'grieta'},{id:'cadena4',n:'Cadena de tormentas',mana:380,niv:210,cd:6,alc:6.2,t:'cadena',k:6,f:mag(11.5,110,18,205),fx:'cadena',ti:PL,gr:3,epi:'rayo'},

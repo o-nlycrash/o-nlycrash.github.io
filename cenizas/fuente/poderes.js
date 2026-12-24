@@ -86,7 +86,7 @@ export function poderes(K){ const {X,espera,anima,POS,ALZAS,GIRO,PISOTON,punta,l
 export function aura(q,b,t,seg){ const s=seg*.05; if(b.luz>0&&(b.luz>4||seg%14<9))ya({tipo:F.DESTELLO,c:[1,.86,.5],x:q.x+Math.cos(s*.7)*.6,y:q.y+Math.sin(s*.7)*.45,z:1.9+.12*Math.sin(s*1.7),w:.42,u:.2}); if(b.oculto>0&&seg%16===0)pon({tipo:F.HUMO,c:[.45,.55,.75],x:q.x+(R()-.5)*.7,y:q.y,z:.2+R()*1.3,vx:0,vy:0,vz:.5,w:.4,w1:.9,d:.7}); if(b.manto>0&&(b.manto>2||seg%14<9))ya({tipo:F.BURBUJA,c:[.40,.60,1],x:q.x,y:q.y,z:1.05,w:2.15+.06*Math.sin(s*2),u:.12});
  if(b.reto>0)ya({tipo:F.ANILLO,c:C.roj,x:q.x,y:q.y,z:.06,w:1.35,h:1.0,u:.45});
  if((b.fuerza>0||b.ojo>0)&&seg%5===0)pon({tipo:F.CHISPA,c:b.ojo>0?C.oro:C.roj,x:q.x+(R()-.5)*.9,y:q.y+(R()-.5)*.5,z:.1+R()*.8,vx:0,vy:0,vz:1.6,w:.13,w1:.02,d:.6});
- if(b.prisa>0&&q.anda&&seg%3===0)pon({tipo:F.HUMO,c:[.42,.44,.50],x:q.x+(R()-.5)*.3,y:q.y,z:.08,vx:0,vy:0,vz:.3,w:.2,w1:.5,d:.35});
+ if((b.prisa>0||b.prisag>0)&&q.anda&&seg%3===0)pon({tipo:F.HUMO,c:[.42,.44,.50],x:q.x+(R()-.5)*.3,y:q.y,z:.08,vx:0,vy:0,vz:.3,w:.2,w1:.5,d:.35});
  if(b.piedra>0&&(b.piedra>2||seg%14<9))for(let k=0;k<3;k++){const a=s*.9+k*2.094;ya({tipo:F.PIEDRA,c:q.i===3?[.46,.36,.20]:[.55,.54,.54],x:q.x+Math.cos(a)*.72,y:q.y+Math.sin(a)*.54,z:.75+.18*Math.sin(s*1.4+k*2),w:.30,r:a,u:.2})}
  if(b.flujo>0&&seg%3===0){const a=R()*6.28;pon({tipo:F.DESTELLO,c:[.45,.65,1],x:q.x+Math.cos(a)*1.1,y:q.y+Math.sin(a)*.85,z:.2+R()*1.3,vx:-Math.cos(a)*2,vy:-Math.sin(a)*1.6,vz:.6,w:.22,w1:.06,d:.5})}
  if((b.brota>0||b.sana1>0||b.sana2>0)&&seg%(b.brota>0?9:20)===0)pon({tipo:F.HOJA,c:C.hoja,x:q.x+(R()-.5)*.9,y:q.y+(R()-.5)*.5,z:.2+R(),vx:0,vy:0,vz:.9,w:.2,vr:4,r:R()*6,d:.8}); }

@@ -6,7 +6,7 @@ const CRIPTA=[31.5,-35.2], P=[
  {tx:()=>'Tobías necesita ayuda. Sigue la flecha y '+(C.toca?'toca':'pulsa E en')+' «Hablar con Tobías».',va(){const p=vec('Tobías');return p&&[p.x,p.y]},ok:()=>{const m=de_('Tobías');return !m||m.t!=='nueva'}},
  {tx:()=>'Las ratas están en la cripta. Sigue la flecha hasta el cementerio y baja.',va:()=>C.yo.x<60?CRIPTA:null,ok:()=>C.yo.x>60&&C.yo.x<115},
  {tx:()=>C.toca?'Toca una rata, o el botón rojo, y tu personaje la atacará solo.':'Haz clic en una rata, o pulsa Espacio, y tu personaje la atacará solo.',en(){ini=ratas()},ok:()=>ratas()>ini},
- {tx:()=>'¡Bien! Acércate al cuerpo y '+(C.toca?'toca':'pulsa Q o')+' «Lootear» para llevarte lo que tenía.',en(){ini=todo()},ok:()=>todo()>ini,max:40},
+ {tx:()=>'¡Bien! Acércate al cuerpo y '+(C.toca?'toca':'pulsa Q o')+' «Abrir cuerpo». Elige qué te llevas, o toma todo.',en(){ini=todo()},ok:()=>todo()>ini,max:40},
  {tx:()=>'Con poca vida usa la poción roja'+(C.toca?'':' (F1)')+'. La azul'+(C.toca?'':' (F2)')+' es maná, para lanzar hechizos.',ok:()=>0,max:9},
  {tx:()=>'Acaba con 8 ratas y vuelve con Tobías por tu recompensa. Con el oro, Borgan te vende mejores armas.',ok:()=>0,max:11}];
 function pon(n){ k=n; t=0; h().gui=n>=P.length?-1:n; guarda(); if(n>=P.length||n<0){k=-1;$('gui').hidden=$('gfl').hidden=true;return} P[n].en&&P[n].en(); $('gut').textContent=P[n].tx(); $('gun').textContent=(n+1)+' de '+P.length; $('gui').hidden=false; $('gui').classList.remove('nu');void $('gui').offsetWidth;$('gui').classList.add('nu') }

@@ -1,9 +1,8 @@
 // Lo que llevan todos los poderes: el circulo al conjurar, el area dibujada casilla por casilla y el remate de los de nivel alto.
-import {F,pon,estalla} from './fx.js';
+import {elemento} from './elementos.js'; import {F,pon,estalla} from './fx.js';
 const R=Math.random,PI=Math.PI,hip=Math.hypot,E_={
  fuego:{c:[1,.45,.10],d:[1,.75,.25],s:[.30,.10,.04]},hielo:{c:[.50,.85,1],d:[.85,.97,1],s:[.40,.70,.95]},rayo:{c:[.66,.62,1],d:[.92,.92,1],s:[.45,.38,.90]},tierra:{c:[.42,.80,.30],d:[.80,.95,.45],s:[.22,.34,.12]},santo:{c:[1,.82,.38],d:[1,.96,.80],s:[.85,.62,.22]},muerte:{c:[.62,.26,1],d:[.86,.62,1],s:[.24,.08,.42]},acero:{c:[.80,.88,1],d:[1,.95,.85],s:[.40,.37,.34]}};
-const DE={fuego:'llama estallido ola anillof meteoros r_fuego r_campo inflama',hielo:'hielo ventisca escarcha granizo invierno r_hielo r_para',rayo:'cadena haz saeta tormenta r_rayo r_dardo',tierra:'zarza roca espinas raices ira',santo:'santo caldera granada cielo juicio',muerte:'sombra drena solneg r_fin'},EL={}; for(const k in DE)for(const f of DE[k].split(' '))EL[f]=k;
-export const elemento=H=>EL[H.fx||H.id]||'acero';
+export {elemento};
 // al conjurar: un sello pequeno a los pies y chispas que suben hacia la mano
 export function conjura(p,H,mano){ const k=elemento(H),q=E_[k]; if(k==='acero'||H.runa)return; const g=H.niv>=60; pon({tipo:F.SELLO,c:q.c,sigue:p,x:p.x,y:p.y,z:.05,w:g?1:.7,h:g?.75:.52,w1:g?2.3:1.6,h1:g?1.73:1.2,d:.5}); for(let i=0;i<(g?9:5);i++){const a=R()*2*PI,r=.7+R()*.4;pon({tipo:F.DESTELLO,c:i%2?q.c:q.d,x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r*.8,z:.2+R()*.5,vx:-Math.cos(a)*r/.32,vy:-Math.sin(a)*r*.8/.32,vz:3.2,w:.24,w1:.06,d:.30+R()*.06,e:R()*.06})} }
 const flor={fuego(x,y,t,q){pon({tipo:F.FUEGO,c:q.c,x,y:y-.05,z:.35,vx:0,vy:0,vz:1.5,w:.55,w1:.95,r:-PI/2,d:.42,e:t});pon({tipo:F.HUMO,c:[.16,.12,.11],x,y,z:.7,vx:0,vy:0,vz:1,w:.3,w1:.9,d:.7,e:t+.22})},

@@ -219,12 +219,12 @@ var TOMO4 = (fis2, mag2) => {
       { id: "fin0", n: "El último caballero", mana: 1600, niv: 500, cd: 60, g: 4, rad: 5.4, t: "yo", f: fis2(15, 24), aturde: 2, fx: "titan", ti: PL, gr: 5, epi: "cielo" }
     ],
     [
-      { id: "enjambre", n: "Enjambre de virotes", mana: 260, niv: 170, cd: 6, alc: 6, rad: 3, t: "zona", f: fis2(1.7, 2.9), fx: "diluvio", ti: HI, gr: 3, epi: "luz" },
+      { id: "enjambre", n: "Enjambre de virotes", mana: 260, niv: 170, cd: 6, alc: 6, rad: 3, t: "zona", f: fis2(2.6, 4.4), fx: "diluvio", ti: HI, gr: 3, epi: "luz" },
       { id: "halo", n: "Halo del alba", mana: 380, niv: 210, cd: 4, rad: 4, t: "yo", f: mag2(13, 120, 20, 215), fx: "caldera", ti: OR, gr: 3, epi: "luz" },
       { id: "gracia4", n: "Gracia del cielo", mana: 420, niv: 250, cd: 1, t: "cura", f: mag2(26, 520, 40, 860), fx: "alba", rad: 0.1, ti: HI, gr: 4, epi: "luz" },
-      { id: "cometa", n: "Virote cometa", mana: 320, niv: 300, cd: 8, alc: 8, anc: 1.3, t: "linea", f: fis2(3.9, 6.5), fx: "perfora", ti: OR, gr: 3, epi: "grieta" },
+      { id: "cometa", n: "Virote cometa", mana: 320, niv: 300, cd: 8, alc: 8, anc: 1.3, t: "linea", f: fis2(5, 8.3), fx: "perfora", ti: OR, gr: 3, epi: "grieta" },
       { id: "sentencia1", n: "Sentencia del cielo", mana: 420, niv: 360, cd: 20, alc: 6.4, t: "uno", f: fis2(8.6, 13.5), fx: "juicio", ti: PL, gr: 3, epi: "cielo" },
-      { id: "galaxia", n: "Mil estrellas", mana: 560, niv: 430, cd: 8, alc: 6.4, rad: 3.6, t: "zona", f: fis2(3.4, 5.7), fx: "diluvio", ti: PL, gr: 4, epi: "cielo" },
+      { id: "galaxia", n: "Mil estrellas", mana: 560, niv: 430, cd: 8, alc: 6.4, rad: 3.6, t: "zona", f: fis2(5, 8.4), fx: "diluvio", ti: PL, gr: 4, epi: "cielo" },
       { id: "fin1", n: "El primer amanecer", mana: 2200, niv: 500, cd: 60, g: 4, rad: 5.4, t: "yo", f: mag2(44, 520, 68, 900), fx: "cielo", ti: OR, gr: 5, epi: "cielo" }
     ],
     [
@@ -256,7 +256,8 @@ var VOC = [
   { n: "Druida", arma: "Bastón", vida: 130, vn: 5, mana: 75, mn: 30, rv: 0.7, rm: 2, arm: 4, esc: 0, alc: 5.2, vara: [7, 16], b: { arma: 1.8, escudo: 1.5, magia: 1.1 } }
 ];
 var L5 = (h) => h.n / 5;
-var fis = (p, q) => (h, V) => [L5(h) + (h.arma[0] + V.atk) * p, L5(h) + (h.arma[0] + V.atk) * q];
+var alt = (h) => 1 + Math.max(0, h.n - 40) / 480;
+var fis = (p, q) => (h, V) => [L5(h) + (h.arma[0] + V.atk) * p * alt(h), L5(h) + (h.arma[0] + V.atk) * q * alt(h)];
 var mag = (x, y, z, w) => (h, V) => [(L5(h) + h.magia[0] * x + y) * (V.poder || 1), (L5(h) + h.magia[0] * z + w) * (V.poder || 1)];
 var HECH = [
   [
@@ -264,7 +265,7 @@ var HECH = [
     { id: "cura", n: "Cerrar heridas", mana: 20, niv: 1, cd: 1, t: "cura", f: mag(4, 25, 7.95, 51) },
     { id: "giro", n: "Giro de acero", mana: 25, niv: 2, cd: 4, rad: 2.1, t: "yo", f: fis(0.4, 0.95) },
     { id: "espadav", n: "Espada voladora", mana: 20, niv: 4, cd: 6, alc: 5, t: "uno", f: fis(0.5, 1) },
-    { id: "carga", n: "Carga", mana: 25, niv: 6, cd: 2, t: "bufo", b: "prisa", s: 7, x: "corres mucho más rápido" },
+    { id: "carga", n: "Carga", mana: 25, niv: 6, cd: 2, t: "bufo", b: "prisa", s: 22, x: "corres 40 % más rápido" },
     { id: "desafio", n: "Desafío", mana: 25, niv: 8, cd: 2, rad: 5.5, t: "bufo", b: "reto", s: 8, x: "los enemigos cercanos van contra ti y te hacen 20 % menos daño" },
     { id: "tajo", n: "Tajo sangriento", mana: 30, niv: 10, cd: 6, alc: 2.3, ang: 1.05, t: "cono", f: fis(0.55, 1.1), dot: [5, 0.13, "sangra"] },
     { id: "furia", n: "Furia de sangre", mana: 40, niv: 13, cd: 2, t: "bufo", b: "fuerza", s: 12, x: "35 % más daño" },
@@ -272,11 +273,11 @@ var HECH = [
     { id: "aniquila", n: "Aniquilación", mana: 65, niv: 20, cd: 30, alc: 1.6, t: "uno", f: fis(1.9, 3.2) }
   ],
   [
-    { id: "santo", n: "Virote sagrado", mana: 20, niv: 1, cd: 2, alc: 5.6, t: "uno", f: mag(1.8, 14, 3, 24) },
+    { id: "santo", n: "Virote sagrado", mana: 20, niv: 1, cd: 2, alc: 5.6, t: "uno", f: mag(1.8, 18, 3, 30) },
     { id: "cura", n: "Luz sanadora", mana: 20, niv: 1, cd: 1, t: "cura", f: mag(4, 22, 7, 42) },
     { id: "lluvia", n: "Lluvia de virotes", mana: 35, niv: 2, cd: 4, alc: 5.6, rad: 1.9, t: "zona", f: fis(0.4, 0.9) },
     { id: "etereo", n: "Lanza etérea", mana: 18, niv: 4, cd: 2, alc: 6, t: "uno", f: fis(0.5, 1) },
-    { id: "paso", n: "Paso ligero", mana: 30, niv: 6, cd: 2, t: "bufo", b: "prisa", s: 8, x: "corres mucho más rápido" },
+    { id: "paso", n: "Paso ligero", mana: 30, niv: 6, cd: 2, t: "bufo", b: "prisa", s: 22, x: "corres 40 % más rápido" },
     { id: "triple", n: "Disparo triple", mana: 40, niv: 8, cd: 4, alc: 5.8, t: "varios", k: 3, f: fis(0.4, 0.8) },
     { id: "gracia", n: "Gracia divina", mana: 65, niv: 10, cd: 1, t: "cura", f: mag(7, 60, 11, 100) },
     { id: "halcon", n: "Ojo de halcón", mana: 50, niv: 13, cd: 10, t: "bufo", b: "ojo", s: 12, x: "35 % más daño y nunca fallas" },
@@ -284,26 +285,26 @@ var HECH = [
     { id: "caldera", n: "Círculo sagrado", mana: 100, niv: 20, cd: 4, rad: 3.3, t: "yo", f: mag(5, 40, 8, 72) }
   ],
   [
-    { id: "llama", n: "Llamarada", mana: 20, niv: 1, cd: 2, alc: 5.2, t: "uno", f: mag(1.4, 12, 2.2, 22) },
+    { id: "llama", n: "Llamarada", mana: 20, niv: 1, cd: 2, alc: 5.2, t: "uno", f: mag(1.4, 19, 2.2, 32) },
     { id: "cura", n: "Aliento cálido", mana: 20, niv: 1, cd: 1, t: "cura", f: mag(1.8, 14, 3.2, 24) },
     { id: "estallido", n: "Estallido de fuego", mana: 40, niv: 2, cd: 4, alc: 5.2, rad: 2.1, t: "zona", f: mag(1.8, 16, 3, 30) },
     { id: "cadena", n: "Relámpago en cadena", mana: 35, niv: 4, cd: 4, alc: 5.4, t: "cadena", k: 3, f: mag(1.6, 14, 2.5, 26) },
     { id: "manto", n: "Escudo de maná", mana: 50, niv: 6, cd: 14, t: "bufo", b: "manto", s: 16, x: "el daño gasta tu maná en vez de tu vida" },
     { id: "ola", n: "Ola de fuego", mana: 55, niv: 8, cd: 4, alc: 4.6, ang: 0.62, t: "cono", f: mag(2.2, 18, 3.6, 34), dot: [4, 0.12, "quema"] },
-    { id: "viento", n: "Viento arcano", mana: 45, niv: 10, cd: 2, t: "bufo", b: "prisa", s: 9, x: "corres mucho más rápido" },
+    { id: "viento", n: "Viento arcano", mana: 30, niv: 6, cd: 2, t: "bufo", b: "prisa", s: 22, x: "corres 40 % más rápido" },
     { id: "haz", n: "Gran haz de energía", mana: 80, niv: 13, cd: 6, alc: 7.2, anc: 0.85, t: "linea", f: mag(3, 28, 4.8, 52) },
     { id: "sombra", n: "Toque de sombra", mana: 75, niv: 16, cd: 2, alc: 5, t: "uno", f: mag(4.4, 46, 7, 80) },
     { id: "meteoros", n: "Lluvia de meteoros", mana: 170, niv: 20, cd: 40, g: 4, alc: 5.4, rad: 4.2, t: "zona", f: mag(5, 55, 8, 95) }
   ],
   [
-    { id: "hielo", n: "Lanza de hielo", mana: 20, niv: 1, cd: 2, alc: 5.2, t: "uno", f: mag(1.4, 10, 2.2, 18), frena: 2.5 },
+    { id: "hielo", n: "Lanza de hielo", mana: 20, niv: 1, cd: 2, alc: 5.2, t: "uno", f: mag(1.4, 17, 2.2, 29), frena: 2.5 },
     { id: "cura", n: "Savia de la tierra", mana: 25, niv: 1, cd: 1, t: "cura", rad: 3.2, f: mag(3.2, 26, 5.6, 44) },
     { id: "ventisca", n: "Ventisca", mana: 40, niv: 2, cd: 4, rad: 2.6, t: "yo", f: mag(1.6, 12, 2.7, 24), frena: 4 },
     { id: "zarza", n: "Zarza venenosa", mana: 25, niv: 4, cd: 2, alc: 5.2, t: "uno", f: mag(1.2, 9, 1.9, 17), dot: [7, 0.24, "envenena"] },
     { id: "raices", n: "Raíces", mana: 35, niv: 6, cd: 10, alc: 5.4, rad: 1.7, t: "zona", f: mag(0.9, 6, 1.4, 11), raiz: 4 },
     { id: "bosque", n: "Abrazo del bosque", mana: 75, niv: 8, cd: 2, t: "cura", rad: 4.4, f: mag(5.5, 55, 9, 92) },
     { id: "escarcha", n: "Ola de escarcha", mana: 50, niv: 10, cd: 4, alc: 4.6, ang: 0.62, t: "cono", f: mag(2, 16, 3.3, 30), frena: 4 },
-    { id: "ciervo", n: "Espíritu del ciervo", mana: 45, niv: 13, cd: 2, t: "bufo", b: "prisa", s: 9, x: "corres mucho más rápido" },
+    { id: "ciervo", n: "Espíritu del ciervo", mana: 30, niv: 6, cd: 2, t: "bufo", b: "prisa", s: 22, x: "corres 40 % más rápido" },
     { id: "brotes", n: "Brotes de vida", mana: 85, niv: 16, cd: 22, rad: 4.4, t: "bufo", b: "brota", s: 10, x: "tú y tus aliados cercanos recuperan vida cada segundo" },
     { id: "invierno", n: "Invierno eterno", mana: 180, niv: 20, cd: 40, g: 4, rad: 4.4, t: "yo", f: mag(4.6, 50, 7.4, 86), frena: 5 }
   ]
@@ -345,6 +346,7 @@ var HECH = [
   HECH[i].push(...L);
   HECH[i].sort((a, b) => a.niv - b.niv);
 });
+[["carga2", "Estampida", "carga", 60, [1, 0.45, 0.2]], ["paso2", "Paso del halcón", "paso", 60, [1, 0.84, 0.4]], ["viento2", "Vendaval arcano", "viento", 70, [0.72, 0.45, 1]], ["ciervo2", "Carrera salvaje", "ciervo", 70, [0.45, 1, 0.35]]].forEach(([id, n, fx, mana, ti], i) => HECH[i].push({ id, n, mana, niv: 40, cd: 2, t: "bufo", b: "prisag", s: 22, x: "corres 75 % más rápido", fx, ti, gr: 2 }));
 for (const TM of [TOMO3, TOMO4]) TM(fis, mag).forEach((L, i) => {
   HECH[i].push(...L);
   HECH[i].sort((a, b) => a.niv - b.niv);
@@ -2018,7 +2020,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (!m || m.m || hip2(m.x - j.x, m.y - j.y) > 16) return;
     const t = Date.now();
     if (j.s === 2 || t - (j.salto || 0) < 2500) return this.manda(j, { t: "mu", id: m.id, du: m.du ? m.du.id : 0, v: m.v });
-    const tope = golpeMax(j.l), g = j.gp;
+    const tope = golpeMax(j.l) * 1.25, g = j.gp;
     if (t - g.t > 2e3) {
       g.t = t;
       g.s = 0;

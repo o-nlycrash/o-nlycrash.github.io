@@ -1,0 +1,11 @@
+// Letreros con el nombre de cada edificio, encima de su puerta cuando andas cerca.
+import * as MU from './mundo.js'; import {AJ_} from './letras-aj.js';
+const NOM={ti:'Tienda y herrería',de:'Depósito',te:'Templo',tab:'Taberna',mol:'Molino',cas:'Castillo'},CASNOM={lirien:'Palacio de la reina',edrath:'Ciudadela de la Orden',darzahir:'Palacio del califa',skarnheim:'Salón del jarl'};
+const PUEBLO=[['Herrería de Borgan',-3.45,-.2],['Taberna',-3.8,-20.5],['Depósito',27,-.2],['Templo',20.9,-20.4],['Tienda de Mirna',32.9,-20.4],['Cementerio y cripta',31.5,-34.2],['Leona · Maestra de tiro',.45,-34.7],['Elowen · Druida mayor',11,-34.7],['Casa de vecinos',-9.6,-34.7]];
+const COL={Tienda:'#ffcf5a',Depósito:'#8fdcff',Templo:'#ffffff',Herrería:'#ffb070'}; const P=[]; let X,L=[],t=0;
+export function arrancaLetras(x){X=x;for(let i=0;i<7;i++){const e=document.createElement('div');e.className='let';e.hidden=true;document.getElementById('ets').append(e);P.push(e)}}
+function junta(){ const p=X.yo,D=13,o=[]; const pon=(n,x,y,z,c)=>{const d=Math.hypot(x-p.x,(y-p.y)*1.15);if(d<D&&!(p.x<330&&p.y>y+.25&&p.y<y+9&&Math.abs(x-p.x)<5.5))o.push({n,x,y,z,d,c})};
+  if(p.x<330){ if(p.x<60)for(const q of PUEBLO)pon(q[0],q[1],q[2],2.75); X.casas.forEach(c=>{if(c.n&&c.k&&c.p)pon(c.n,(c.p[0]+c.p[1])/2,c.p[3]-.4,2.75)}) }
+  else if(MU.enMundo(p.x)&&!MU.abajo(p.x)&&MU.hayMundo()){ const CI=MU.datos().CI,alq=new Set(MU.ALQ),sal=new Set(MU.SALAS),h=MU.casaActual(); for(const c of MU.CASM){ const x=c.x+MU.X0; if(Math.abs(x-p.x)>D||Math.abs(c.y-p.y)>D||c===h)continue; const ci=CI[c.ci],n=sal.has(c)?'Sala de entrenamiento':alq.has(c)?'Casa en alquiler':c.t==='cas'?CASNOM[ci&&ci.k]||'Castillo del rey':c.t==='tab'?(ci&&ci.k==='corsaria'?'La Sirena Tuerta':'Taberna El Jabalí Tuerto'):NOM[c.t]; if(n)pon(n,x,c.y,c.t==='cas'?3.6:2.75,sal.has(c)?'#cfa8ff':alq.has(c)?'#e8c48a':0) } }
+  return o.sort((a,b)=>a.d-b.d).slice(0,P.length) }
+export function letras(ms,no){ if(ms-t>220||ms<t){t=ms;L=AJ_().let_?junta():[]} P.forEach((e,i)=>{const q=no?null:L[i]; if(!q){if(!e.hidden)e.hidden=true;return} if(e.n!==q.n){e.n=q.n;e.textContent=q.n;e.style.color=q.c||COL[q.n.split(' ')[0]]||'#ffe2ab'} if(e.hidden)e.hidden=false; e.style.opacity=Math.min(1,(13-q.d)/2.5).toFixed(2); e.style.transform=X.px(q.x,q.y,q.z)}) }
