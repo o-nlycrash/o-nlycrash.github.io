@@ -1,6 +1,7 @@
 // Trajes legendarios de Pueblo de las Cenizas. Logica pura: recibe la base de datos y Stripe, asi se puede probar sin cobrar.
 // El precio lo decide SIEMPRE el servidor. Los numeros de traje son los de cenizas/fuente/traje-datos.js
-const TRAJES = { dragon: [4, "Dragón"], escarcha: [5, "Escarcha"], segador: [6, "Segador"], fenix: [7, "Fénix"] };
+const TRAJES = { dragon: [4, "Dragón"], escarcha: [5, "Escarcha"], segador: [6, "Segador"], fenix: [7, "Fénix"], vacio: [9, "Vacío"] };
+const CUATRO = [4, 5, 6, 7]; // los del combo
 const CREADOR = "BqVlkuZvBNOIuGkfzPxVlv9NnN03"; // la cuenta del creador tiene todos los trajes
 const APOYO = { apoyo_3: 300, apoyo_5: 500, apoyo_10: 1000, apoyo_20: 2000 }; // apoyo voluntario: no entrega nada
 // rubies: la moneda de paga. El saldo vive solo aqui (cenizasCompras/{uid}.r); el juego nunca lo escribe
@@ -38,14 +39,14 @@ module.exports = ({ db, FieldValue, stripe, ahora = Date.now, boleto = boletoDe 
         nuevos = nuevos.concat(dados.t || []); rubies += dados.ru || 0;
       } else if (s.status === "expired") await d.ref.update({ estado: "vencido" });
     }
-    return { tiene: await tiene(uid, jefe), nuevos, apoyo: true, rubies, bolsa: await bolsa(uid, jefe) };
+    return { tiene: await tiene(uid, jefe), nuevos, apoyo: true, inv: true, rubies, bolsa: await bolsa(uid, jefe) };
   }
   async function pagar(uid, que, nick, jefe) {
     const combo = que === "combo", dona = Object.hasOwn(APOYO, String(que)), rub = Object.hasOwn(RUBIES, String(que)) ? RUBIES[que] : null;
     if (!combo && !dona && !rub && !Object.hasOwn(TRAJES, que)) throw new Falla("invalid-argument", "Ese traje no existe.");
-    const t = dona || rub ? [] : combo ? Object.values(TRAJES).map((q) => q[0]) : [TRAJES[que][0]];
+    const t = dona || rub ? [] : combo ? CUATRO.slice() : [TRAJES[que][0]];
     const ya = (await revisar(uid, jefe)).tiene; // por si acaba de pagar y vuelve a tocar
-    if (dona || rub ? false : combo ? ya.length : ya.includes(t[0])) throw new Falla("already-exists", combo ? "Ya tienes un traje legendario: compra los que te faltan por separado." : "Ese traje ya es tuyo.");
+    if (dona || rub ? false : combo ? CUATRO.some((n) => ya.includes(n)) : ya.includes(t[0])) throw new Falla("already-exists", combo ? "Ya tienes uno de esos cuatro trajes: compra los que te faltan por separado." : "Ese traje ya es tuyo.");
     // las paginas de pago que quedaron abiertas se cierran para que nadie pague dos veces lo mismo
     const abiertos = await db.collection("cenizasPagos").where("uid", "==", uid).where("estado", "==", "abierto").limit(10).get();
     for (const d of abiertos.docs) {
@@ -57,7 +58,7 @@ module.exports = ({ db, FieldValue, stripe, ahora = Date.now, boleto = boletoDe 
     let hoy = 0; pagos.forEach((d) => { const p = d.data(), m = p.pagado && p.pagado.toMillis ? p.pagado.toMillis() : 0; if (m > ahora() - 864e5) hoy += p.cents || 0; });
     if (hoy + cents > TOPE_DIA) throw new Falla("resource-exhausted", "Llegaste al límite de compras de hoy. Vuelve mañana.");
     const n = String(nick || "").replace(/[^\p{L} ]/gu, "").slice(0, 14) || "?";
-    const nombre = dona ? "Apoyo al juego" : rub ? rub[0] + " rubíes" : combo ? "Combo: los 4 trajes legendarios" : "Traje legendario " + TRAJES[que][1];
+    const nombre = dona ? "Apoyo al juego" : rub ? rub[0] + " rubíes" : combo ? "Combo: Dragón, Escarcha, Segador y Fénix" : "Traje legendario " + TRAJES[que][1];
     const metadata = { uid, nick: n, pack: "cenizas_" + que, juego: "cenizas" };
     const s = await stripe().checkout.sessions.create({
       mode: "payment", client_reference_id: uid, metadata, payment_intent_data: { metadata },
