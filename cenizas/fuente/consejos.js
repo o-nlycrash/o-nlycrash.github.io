@@ -1,0 +1,14 @@
+// Lo que conviene saber en cada nivel. Sale una vez al alcanzarlo, y todo junto en Ajustes, Ayuda. v: solo para esa vocacion
+export const CONS=[
+ [5,'Tu maestro ya puede enseñarte más hechizos. Con el libro los pones en la barra.'],
+ [8,'Desde ahora, si mueres se te cae la mochila. Guarda el oro en el banco y compra bendiciones en el templo.'],
+ [8,'Aprende Desafío: hace que los monstruos dejen a tus compañeros y vayan contra ti.',0],
+ [12,'Aprende Savia compartida: cura al compañero que elijas en la lista del grupo.',3],
+ [20,'Ya pueden atacarte otros jugadores fuera de las ciudades. Entra a un grupo o a un clan para no andar solo.'],
+ [25,'Cualquier herrero puede grabar tu equipo con una bonificación.'],
+ [30,'Ya puedes encantar tu equipo con materiales de monstruos, en la herrería.'],
+ [35,'Tu maestro te enseña el poder de grupo de tu vocación. Pruébalo con amigos.'],
+ [70,'Ya puedes entrar a la Senda de las Cinco Puertas: habla con Sibila en la plaza de Valdoria, con un grupo de 3 a 5.'],
+ [180,'Se abrió para ti la Senda profunda. Sibila te espera en Valdoria.'],
+ [320,'Se abrió para ti la Senda sin retorno, la más difícil de todas.']];
+export const consejo=(n,v)=>CONS.filter(q=>q[0]===n&&(q[2]===undefined||q[2]===v)).map(q=>q[1]);

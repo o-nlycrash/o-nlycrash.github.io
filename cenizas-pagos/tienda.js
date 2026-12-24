@@ -64,6 +64,7 @@ module.exports = ({ db, FieldValue, stripe, ahora = Date.now, boleto = boletoDe 
     const s = await stripe().checkout.sessions.create({
       mode: "payment", client_reference_id: uid, metadata, payment_intent_data: { metadata },
       line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: cents, product_data: { name: "Pueblo de las Cenizas · " + nombre, description: dona ? "Aporte voluntario para seguir creando el juego. No entrega objetos ni ventajas." : que === "inicio" ? "250 rubíes, 15.000 de oro, pociones, mochila verde, título y aura. Objetos virtuales para usar solo dentro del juego. Una vez por cuenta." : rub ? "Moneda virtual para usar solo dentro del juego. No se cambia por dinero." : "Objeto virtual para usar dentro del juego. Incluye versión hombre y mujer.", ...(dona ? {} : { tax_code: "txcd_10201003" }) } } }],
+      custom_text: { submit: { message: dona ? "Donación voluntaria. No se devuelve." : "Compra final: no hay reembolsos. Se entrega en tu cuenta al confirmarse el pago." } },
       success_url: SITIO + (dona ? "?pago=gracias" : rub ? "?pago=rubies" : "?pago=ok"), cancel_url: SITIO + "?pago=cancelado", expires_at: Math.floor(ahora() / 1000) + 3600,
     });
     await db.doc("cenizasPagos/" + s.id).set({ uid, nick: n, que, t, ...(rub ? { ru: rub[0] } : {}), cents, estado: "abierto", creado: FieldValue.serverTimestamp() });

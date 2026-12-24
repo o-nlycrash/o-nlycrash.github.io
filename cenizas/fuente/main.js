@@ -16,7 +16,7 @@ import {SKINS,tinte,limpio,cual,brillo,brilloN} from './traje.js';
 import {PISO,emite} from './aura.js';
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {HECH as HECH_P} from './reglas.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?a=111', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?a=112', Q=new URLSearchParams(location.search);
 const NE=1;
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.debug.checkShaderErrors=__PRUEBA__; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
@@ -260,7 +260,7 @@ function quitaV(p){ const i=NPCS.indexOf(p);if(i>=0)NPCS.splice(i,1); if(charla&
 const gira=(p,o,dt,v=7)=>{const d=((o-p.a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;p.a+=d*Math.min(1,dt*v);return Math.abs(d)};
 // quien tiene oficio sigue su jornada: camina a cada puesto, trabaja un rato y pasa al siguiente
 function tarea(p,dt,v,dj){ const q=p.tar[p.ti_??=0]; p.tk??=0; const m=q.p[p.tk];
-  if(m){ const dx=m[0]-p.x,dy=m[1]-p.y,l=Math.hypot(dx,dy); if(l<.05){p.tk++;if(p.tk>=q.p.length)p.tt=q.t*(.8+Math.random()*.4);return} if(PJ.some(o=>o.g&&Math.hypot(o.x-p.x-dx/l*.45,o.y-p.y-dy/l*.45)<.55)&&(p.es=(p.es||0)+dt)<4){p.act='idle';return} if(p.act==='walk')p.es=Math.max(0,(p.es||0)-dt*.5); const s=Math.min(l,1.15*dt);p.x+=dx/l*s;p.y+=dy/l*s;gira(p,Math.atan2(dy,dx),dt);p.act='walk';return }
+  if(m){ const dx=m[0]-p.x,dy=m[1]-p.y,l=Math.hypot(dx,dy); if(l<.05){p.tk++;if(p.tk>=q.p.length)p.tt=q.t*(.8+Math.random()*.4);return} if(PJ.some(o=>o.g&&Math.hypot(o.x-p.x-dx/l*.45,o.y-p.y-dy/l*.45)<.55)&&(p.es=(p.es||0)+dt)<.9){p.act='idle';return} if(p.act==='walk')p.es=Math.max(0,(p.es||0)-dt*.5); const s=Math.min(l,1.15*dt);p.x+=dx/l*s;p.y+=dy/l*s;gira(p,Math.atan2(dy,dx),dt);p.act='walk';return }
   const f=gira(p,q.a,dt,6); if((p.tt-=dt)<=0&&!(p.act==='chop'&&p.ac.chop.time>1.3&&p.ac.chop.time<2.9)){p.ti_=(p.ti_+1)%p.tar.length;p.tk=0;return} if(f>.3)return void(p.act='idle');
   if(q.g!=='chop'){ p.act=q.g; if(q.brasa&&v&&Math.random()<dt*9)ponFX({tipo:FXT.CHISPA,c:[1,.55+Math.random()*.25,.15],x:p.x-.5+Math.random(),y:p.y+.75,z:1+Math.random()*.4,vx:(Math.random()-.5)*.5,vy:0,vz:.7+Math.random(),g:0,w:.09,w1:.02,d:.7}); return }
   const c=p.ac.chop; if(p.act!=='chop'){p.act='chop';c.time=1.05;p.go=0} if(c.time>=3.1||c.time<1){c.time=1.05;p.go=0} // del gesto largo solo se repite el martillazo
@@ -278,7 +278,7 @@ function vecinos(dt){ cerca=null; vu_++; let md=9; const cx=P.uniforms.cc.value.
     if(hablo||(en&&p.act!=='chop'&&dj<1.9&&!p.ruta)){ if(hablo)gira(p,Math.atan2(yo.y-p.y,yo.x-p.x),dt); }
     if(hablo){ p.meta=null; if(p.act==='walk')p.act='idle'; if(p.act!=='idle'&&p.t<=0){p.act='idle';p.t=99} }
     else if(p.meta){ const dx=p.meta[0]-p.x,dy=p.meta[1]-p.y,l=Math.hypot(dx,dy); if(l<.06){ if(p.anda){if(p.k+p.s<0||p.k+p.s>=p.ruta.length)p.s=-p.s;p.k+=p.s;if(Math.random()<.93)p.meta=p.ruta[p.k];else{p.meta=null;p.act='idle';p.t=2+Math.random()*4}}else{p.meta=null;p.act='idle';p.t=4+Math.random()*7}}
-      else if(tapanP(p.x+dx/l*.45,p.y+dy/l*.45)||en&&dj<1.6)p.act='idle'; else{const s=Math.min(l,(p.vp||1.15)*dt);p.x+=dx/l*s;p.y+=dy/l*s;gira(p,Math.atan2(dy,dx),dt);p.act='walk';anda=true} }
+      else if((tapanP(p.x+dx/l*.45,p.y+dy/l*.45)||en&&dj<1.6)&&(p.es=(p.es||0)+dt)<.9)p.act='idle'; else{ /* cede el paso un momento y despues sigue de largo: si alguien se queda parado, nadie se traba */ if(!tapanP(p.x,p.y)&&!(en&&dj<1.6))p.es=0; const s=Math.min(l,(p.vp||1.15)*dt);p.x+=dx/l*s;p.y+=dy/l*s;gira(p,Math.atan2(dy,dx),dt);p.act='walk';anda=true} }
     else if(p.anda){ if(p.t>98)p.t=1; if(p.t<=0)p.meta=p.ruta[p.k] } else { if(p.t>98)p.t=2; if(p.act==='idle'||p.act==='walk')gira(p,p.a0,dt,5); if(p.t<=0){ if(p.act!=='idle'){p.act='idle';p.t=p.g0||5+Math.random()*7} else if(p.ruta&&Math.random()<.6){p.meta=p.ruta[p.k++%p.ruta.length]} else gesto(p,p.g1||p.gs) } }
     if(v)medio_(p,dt,hablo); }
 }

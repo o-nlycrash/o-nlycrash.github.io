@@ -86,7 +86,7 @@ const EST=[];export const est=i=>EST[i]||(EST[i]=(()=>{const V=Object.create(VOC
 export const pone=(i,s,x)=>{D[i].eq[s]=x;EST[i]=null;guarda()};
 export const ponExp=(i,e)=>{const h=D[i];h.exp=e;nivel(h);h.v=Math.min(h.v,vmax(h,i));h.m=Math.min(h.m,mmax(h,i))}, rehace=i=>{EST[i]=null};
 export const heroes=D; export const guarda=()=>{try{localStorage.setItem(LL,JSON.stringify(D))}catch(e){}}; 
-export const nuevos=[]; export function gana(i,e){ const h=D[i],a=h.n; h.exp+=e; nivel(h); if(h.n>a){h.v=vmax(h,i);h.m=mmax(h,i)} nuevos.length=0;for(const H of HECH[i])if(H.niv>a&&H.niv<=h.n){nuevos.push(H);if(!conoce(i,H))continue;const k=h.barra.indexOf(null);if(k>=0&&!h.barra.includes(H.id))h.barra[k]=H.id} return h.n-a; }
+export const nuevos=[]; export function gana(i,e){ const h=D[i],a=h.n; if(!(h.cj>=1))h.cj=a; h.exp+=e; nivel(h); if(h.n>a){h.v=vmax(h,i);h.m=mmax(h,i)} nuevos.length=0;for(const H of HECH[i])if(H.niv>a&&H.niv<=h.n){nuevos.push(H);if(!conoce(i,H))continue;const k=h.barra.indexOf(null);if(k>=0&&!h.barra.includes(H.id))h.barra[k]=H.id} return h.n-a; }
 export function practica(i,k,c=1){ const h=D[i],s=h[k]; s[1]+=c*RITMO; let u=0; while(s[1]>=pide(k,s[0],VOC[i])){s[1]-=pide(k,s[0],VOC[i]);s[0]++;u++} return u; }
 // golpe normal: null = fallo
 export function golpe(i){ const h=D[i],V=est(i); if(V.vara)return ent(...V.vara)+Math.round(L5(h)); if(V.dist&&Math.random()<.10)return null; const mx=(V.dist?.09:.085)*V.atk*(h.arma[0]+V.ha)+L5(h); return Math.round(rnd(L5(h),mx)); }

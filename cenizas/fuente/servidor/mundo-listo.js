@@ -2317,13 +2317,14 @@ var VID = [[170, 15], [150, 10], [125, 5], [130, 5], [125, 6]];
 var mundo_default = { async fetch(q, env) {
   const u = new URL(q.url);
   if (u.pathname === "/") return new Response("Pueblo de las Cenizas: servidor en marcha.");
-  if (u.pathname === "/aviso" || u.pathname === "/avisos" || u.pathname === "/boleto" || u.pathname === "/cinta" || u.pathname === "/cintas") return env.MUNDO.get(env.MUNDO.idFromName("uno")).fetch(q);
+  if (u.pathname === "/aviso" || u.pathname === "/avisos" || u.pathname === "/copias" || u.pathname === "/boleto" || u.pathname === "/cinta" || u.pathname === "/cintas") return env.MUNDO.get(env.MUNDO.idFromName("uno")).fetch(q);
   if (u.pathname !== "/mundo") return new Response("", { status: 404 });
   if (q.headers.get("Upgrade") !== "websocket") return new Response("", { status: 426 });
   if (!ORI.test(q.headers.get("Origin") || "")) return new Response("", { status: 403 });
   return env.MUNDO.get(env.MUNDO.idFromName("uno")).fetch(q);
 } };
 var INI = { oro: 15e3, o: [["vidaG", 30], ["manaG", 30], ["am_alma", 1], ["r_fin", 10]] };
+var COPT = ["jug", "eco", "amigo", "clan", "clanm", "fondo", "obra", "merc", "pend", "casa", "sub", "boleto", "gue", "tumba", "mqv"];
 var LUG = [{ "k": "ev_valdoria", "n": "Mordak, el Sin Tumba", "c": "Valdoria", "x": 1671, "y": 899, "mv": 45e3 }, { "k": "ev_khazgar", "n": "Gorvash, el Rompemontes", "c": "Khazgar", "x": 1876, "y": 1001, "mv": 26e4 }, { "k": "ev_lirien", "n": "La Zarza Madre", "c": "Lirien", "x": 1639, "y": 1173, "mv": 11e4 }, { "k": "ev_vadoscuro", "n": "Vesna, la Dama del Pantano", "c": "Vadoscuro", "x": 2089, "y": 913, "mv": 52e4 }, { "k": "ev_darzahir", "n": "Azhar, el Sol Negro", "c": "Dar-Zahir", "x": 2419, "y": 951, "mv": 11e5 }, { "k": "ev_edrath", "n": "Kaelthor, el Ala Rota", "c": "Edrath", "x": 2379, "y": 1273, "mv": 24e5 }, { "k": "ev_corsaria", "n": "Capitán Ahogado Drevan", "c": "Bahía Corsaria", "x": 2488, "y": 619, "mv": 8e5 }, { "k": "ev_skarnheim", "n": "Hrimgar, el Invierno", "c": "Skarnheim", "x": 1561, "y": 1579, "mv": 42e5 }];
 var TUM = 20 * 6e4;
 var DURA = 30 * 6e4;
@@ -2377,6 +2378,69 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
   porN(n) {
     const k = nk(n);
     for (const j of this.J.values()) if (j.nk === k) return j;
+  }
+  // ---------- copia de seguridad: una al dia, en otro objeto aparte, comprimida. Se guardan 14. Desde ahi se recupera a un jugador o todo
+  async copia(t) {
+    const d = diaDe(t);
+    if (this.cop === d) return;
+    this.cop = d;
+    if (this.q("SELECT t FROM cita WHERE k='copia'")[0]?.t === d) return;
+    try {
+      for (const j of this.J.values()) this.escribe(j);
+      const o = {};
+      for (const k of COPT) o[k] = this.q("SELECT * FROM " + k);
+      const b = await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+      const r = await this.env.MUNDO.get(this.env.MUNDO.idFromName("copia")).fetch("https://copia/guardar?d=" + d + "&n=" + o.eco.length, { method: "POST", body: b });
+      if (!r.ok) throw 0;
+      this.S.exec("INSERT OR REPLACE INTO cita VALUES('copia',?,0)", d);
+    } catch (e) {
+      this.cop = 0;
+      this.copT = t + 6e5;
+      if (this.env.PRUEBA) console.log("ERR copia", e && e.stack);
+    }
+  }
+  // el objeto de las copias solo atiende al mundo: desde afuera no se llega aqui
+  async guardaC_(rq, u) {
+    this.S.exec("CREATE TABLE IF NOT EXISTS copia(d INT,p INT,n INT,t INT,b BLOB,PRIMARY KEY(d,p))");
+    if (u.pathname === "/guardar") {
+      const b = new Uint8Array(await rq.arrayBuffer()), d = +u.searchParams.get("d"), n = +u.searchParams.get("n");
+      if (!d || !b.length) return new Response("", { status: 400 });
+      this.S.exec("DELETE FROM copia WHERE d=?", d);
+      for (let i = 0, p = 0; i < b.length; i += 1e6, p++) this.S.exec("INSERT INTO copia VALUES(?,?,?,?,?)", d, p, n, Date.now(), b.slice(i, i + 1e6).buffer);
+      this.S.exec("DELETE FROM copia WHERE d NOT IN (SELECT DISTINCT d FROM copia ORDER BY d DESC LIMIT 14)");
+      return new Response("ok");
+    }
+    if (u.pathname === "/lista") return Response.json(this.q("SELECT d,n,max(t) t,sum(length(b)) bytes FROM copia GROUP BY d ORDER BY d DESC"));
+    const L = this.q("SELECT b FROM copia WHERE d=? ORDER BY p", +u.searchParams.get("d"));
+    return L.length ? new Response(new Blob(L.map((q) => q.b))) : new Response("", { status: 404 });
+  }
+  // solo con la llave de lectura. ?j=nombre&d=dia mira a un jugador en esa copia; con &si=1 lo devuelve a como estaba
+  async copias(u) {
+    const R = (o2, s = 200) => new Response(JSON.stringify(o2, null, 1), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+    if (!this.env.LEE || u.searchParams.get("k") !== this.env.LEE) return R({}, 403);
+    const C = this.env.MUNDO.get(this.env.MUNDO.idFromName("copia")), d = Math.floor(+u.searchParams.get("d")) || 0, n = u.searchParams.get("j");
+    if (!d) return R({ copias: await (await C.fetch("https://copia/lista")).json() });
+    const r = await C.fetch("https://copia/lee?d=" + d);
+    if (!r.ok) return R({ error: "no hay copia de ese dia" }, 404);
+    const o = JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).text());
+    if (!n) return R({ d, filas: Object.fromEntries(COPT.map((k) => [k, o[k].length])) });
+    const f = o.jug.find((q) => q.nk === nk(n)), e = f && o.eco.find((q) => q.uid === f.uid);
+    if (!e) return R({ error: "ese jugador no esta en la copia" }, 404);
+    const E = JSON.parse(e.j), v = { n: f.n, nivel: nivDe(E.exp), exp: E.exp, oro: dinero(E), eq: E.eq, moch: E.moch.length, cofre: E.cofre.length };
+    if (u.searchParams.get("si") !== "1") return R(v);
+    const j = this.J.get(f.uid);
+    if (j) {
+      try {
+        j.ws.close(4e3, "copia");
+      } catch (x) {
+      }
+      this.sale(j);
+    }
+    const an = this.q("SELECT j FROM eco WHERE uid=?", f.uid)[0];
+    this.S.exec("CREATE TABLE IF NOT EXISTS antes(uid TEXT,t INT,j TEXT)");
+    if (an) this.S.exec("INSERT INTO antes VALUES(?,?,?)", f.uid, Date.now(), an.j);
+    this.S.exec("INSERT OR REPLACE INTO eco VALUES(?,?,?,?)", e.uid, e.cr, e.j, Date.now());
+    return R({ ...v, devuelto: 1 });
   }
   // avisos anonimos: fallos del juego y como le va de fluidez a cada tipo de aparato. No guarda nombres, cuentas ni direcciones
   async aviso(q) {
@@ -2497,7 +2561,9 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     } else this.S.exec("DELETE FROM nocin WHERE nk=?", j.nk);
   }
   async fetch(rq) {
-    const pt = new URL(rq.url).pathname;
+    const u_ = new URL(rq.url), pt = u_.pathname;
+    if (u_.host === "copia") return this.guardaC_(rq, u_);
+    if (pt === "/copias") return this.copias(u_);
     if (pt === "/cinta" || pt === "/cintas") return this.cintas(rq);
     if (pt !== "/mundo") return this.aviso(rq);
     const [a, b] = Object.values(new WebSocketPair());
@@ -2838,6 +2904,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       this.relojCitas(t);
       this.relojG(t);
       this.relojAv(t);
+      if (!(this.copT > t)) this.copia(t);
       this.cierraSub(t);
     }
     if (this.nt % 4600 === 0) this.barre(t);
