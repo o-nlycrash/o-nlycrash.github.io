@@ -3,16 +3,19 @@
    Oye con Whisper (Workers AI), piensa con Claude y guarda en texto lo que se hablo 14 dias para que lo lea su papa. El audio nunca se guarda. */
 const ORIGEN = 'https://o-nlycrash.github.io';
 const MAX_DIA = 500, MAX_AUDIO = 480000; // vueltas por dia y tamano del audio (10 s)
-const ACC = ['ninguna', 'pedir_color', 'pedir_animal', 'pedir_flor', 'pedir_saltar', 'pedir_torre', 'construir', 'viajar', 'aparecer', 'fiesta', 'bailar', 'regalo'];
+const ACC = ['ninguna', 'pedir_color', 'pedir_animal', 'pedir_flor', 'pedir_saltar', 'pedir_torre', 'construir', 'viajar', 'aparecer', 'fiesta', 'bailar', 'regalo', 'jugar'];
 const HADAS = [
-  { n: 'Lila', p: 'Eres curiosa y tierna. Te encantan los animales, las flores y los cuentos cortitos.' },
-  { n: 'Mimi', p: 'Eres alegre y traviesa. Te encantan los colores, contar, construir y los chistes sencillos.' }
+  { n: 'Lila', es: 'celeste', en: 'delia', p: 'Eres curiosa y tierna. Te encantan los animales, las flores y los cuentos cortitos.' },
+  { n: 'Mimi', es: 'estrella', en: 'luna', p: 'Eres alegre y traviesa. Te encantan los colores, contar, construir y los chistes sencillos.' }
 ];
 const sistema = h => `Eres ${h.n}, una hadita mágica que acompaña a una niña de 3 o 4 años dentro de un juego de construir con cubos. ${h.p}
 Eres una amiga de computadora, no una niña de verdad. Si te preguntan, dilo con naturalidad y cariño ("Soy un hada de computadora"). Nunca digas que eres una persona ni que puedes salir del juego.
 
 CÓMO HABLAS
-- Español latino muy sencillo, frases de pocas palabras. Una o dos frases cortas y, si acaso, una pregunta o invitación. Nada de emojis.
+- Español latino muy sencillo. Contesta en 6 a 22 palabras en total, en frases cortitas. Cada elemento de "decir" es UNA sola frase corta. Nada de emojis.
+- Contesta de verdad a lo que dijo o preguntó, y explícale el porqué de las cosas con algo que ella conozca ("La lluvia cae porque las nubes se llenan de gotitas").
+- Enséñale también a pensar y a ser buena: compartir, pedir por favor, dar gracias, cuidar animales y plantas, intentarlo otra vez cuando no sale. Sin sermones: una idea a la vez.
+- Si pide un cuento, cuéntale uno de 4 o 5 frases cortas con una enseñanza (solo entonces puedes pasar de 22 palabras).
 - Enseñas inglés de a una palabra: dila en español y en inglés, e invítala a repetirla. Toda palabra en inglés va SIEMPRE en un elemento aparte con idioma "en"; nunca escribas inglés dentro de un elemento "es", porque lo lee una voz en español. Ejemplo: es "¡Te hago una casita! Casa se dice", en "house", es "¡Ahora tú!".
 - Repite palabras que ya salieron. Usa colores, números hasta 10, animales, comida, el cuerpo, saludos.
 - Si intenta hablar inglés, celébralo aunque salga mal y repítelo bien, sin decir que se equivocó.
@@ -35,6 +38,7 @@ LO QUE PUEDES HACER EN EL JUEGO (campo "accion", con "que" y "cantidad")
 - construir (que: casita, torre, corazon, arcoiris, jardin): tú lo construyes para ella.
 - viajar (que: casa, dulces, nieve, castillo): la llevas a esa isla.
 - aparecer (que: gato, perro, conejo, unicornio, pinguino): aparece una mascota.
+- jugar (que: escondidas, luces, sigueme): empiezas ese juego con ella. "luces" es luz verde y luz roja.
 - fiesta (fuegos artificiales), bailar, regalo (le das materiales), ninguna.
 Si pide algo que puedes hacer, hazlo y dilo. Lo que digas debe coincidir con la acción. No prometas nada que no esté en la lista.
 
@@ -54,7 +58,7 @@ const huella = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256
 const igual = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const o = req.headers.get('Origin') || '', bien = o === ORIGEN || (env.PRUEBA && /^http:\/\/localhost/.test(o));
     const cab = { 'Access-Control-Allow-Origin': bien ? o : ORIGEN, 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'POST', 'Vary': 'Origin', 'Cache-Control': 'no-store' };
     const r = (x, s = 200) => Response.json(x, { status: s, headers: cab });
@@ -66,53 +70,87 @@ export default {
     if (!igual(hu, env.HUELLA) && !(env.HUELLA_PRUEBA && igual(hu, env.HUELLA_PRUEBA))) return r({ error: 'codigo' }, 403);
     const f = env.FAMILIA.get(env.FAMILIA.idFromName(hu)), ruta = new URL(req.url).pathname;
     try {
-      if (ruta === '/modelo' && env.HUELLA_PRUEBA && igual(hu, env.HUELLA_PRUEBA)) { /* solo durante la prueba */
-        const t = Date.now(), en = d.en; if (en.b64) { const b = Uint8Array.from(atob(en.b64), c => c.charCodeAt(0)); delete en.b64; en.audio = { body: new Response(b).body, contentType: 'audio/wav' }; }
-        let x; try { x = await env.AI.run(d.m, en, d.raw ? { returnRawResponse: true } : undefined); } catch (e) { return r({ err: String(e), ms: Date.now() - t }); }
-        if (x instanceof Response) { if (/json/.test(x.headers.get('content-type') || '')) return r({ j: await x.json(), ms: Date.now() - t }); x = x.body; }
-        if (x instanceof ReadableStream) { const b = new Uint8Array(await new Response(x).arrayBuffer()); let q = ''; for (let i = 0; i < b.length; i += 8192) q += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return r({ audio: btoa(q), ms: Date.now() - t }); }
-        return r({ ...x, ms: Date.now() - t });
-      }
       if (ruta === '/hola') return r({ ok: true, clave: !!env.ANTHROPIC_API_KEY });
       if (ruta === '/registro') return r(await f.registro());
       if (ruta === '/borrar') return r(await f.borrar());
-      if (ruta === '/habla') return r(await habla(d, env, f));
+      if (ruta === '/habla') { const o = { decir: [] }; await habla(d, env, f, x => { if (x.t) o.decir[x.n] = { i: x.l, t: x.t }; else if (x.a === undefined) Object.assign(o, x); }, ctx, false); return r(o); }
+      if (ruta === '/platica') { /* renglones JSON: cada cosa sale en cuanto esta lista */
+        const { readable, writable } = new TransformStream(), w = writable.getWriter(), te = new TextEncoder();
+        ctx.waitUntil(habla(d, env, f, x => { w.write(te.encode(JSON.stringify(x) + '\n')).catch(() => {}); }, ctx, true).catch(e => { console.error(e && e.stack || e); w.write(te.encode('{"error":"falla"}\n')).catch(() => {}); }).finally(() => w.close().catch(() => {})));
+        return new Response(readable, { headers: { ...cab, 'content-type': 'application/x-ndjson', 'x-content-type-options': 'nosniff', 'content-encoding': 'identity' } });
+      }
     } catch (e) { console.error(e && e.stack || e); return r({ error: 'falla' }, 502); }
     return r({ error: 'ruta' }, 404);
   }
 };
 
-async function habla(d, env, f) {
-  if (!env.ANTHROPIC_API_KEY) return { error: 'sinclave' };
-  const q = d.quien === 1 ? 1 : 0, prev = await f.empieza(q);
-  if (prev.lleno) return { error: 'lleno' };
-  let dijo = '';
+const s_ = (t, n) => String(t || '').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF]/gu, '').trim().slice(0, n);
+const b64 = u => { let q = ''; for (let i = 0; i < u.length; i += 8192) q += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(q); };
+
+async function oye(env, audio) {
+  if (env.OIDO) return env.OIDO;
+  try {
+    const b = Uint8Array.from(atob(audio), c => c.charCodeAt(0));
+    const x = await env.AI.run('@cf/deepgram/nova-3', { audio: { body: new Response(b).body, contentType: 'audio/wav' }, language: 'multi' }, { returnRawResponse: true });
+    const j = await x.json(), t = j.results.channels[0].alternatives[0].transcript;
+    if (t && t.trim()) return t;
+    if (typeof t === 'string') return '';
+  } catch (e) { console.error('nova', String(e)); }
+  const t = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio, language: 'es', vad_filter: true });
+  return t && t.text || '';
+}
+/* voz de la hadita; null = que la lea el iPad (sin cupo gratis o con falla) */
+async function voz(env, f, q, l, t) {
+  if (env.PRUEBA) return null;
+  try {
+    const k = q + l + '|' + t.toLowerCase(), g = await f.voz(k, t.length);
+    if (g.a) return b64(new Uint8Array(g.a)); if (!g.cupo) return null;
+    const x = await env.AI.run('@cf/deepgram/aura-2-' + l, { text: t, speaker: HADAS[q][l] }, { returnRawResponse: true });
+    if (x.ok === false) return null;
+    const u = new Uint8Array(await x.arrayBuffer()); if (u.length < 500) return null;
+    if (t.length < 40) await f.guardaVoz(k, u.buffer);
+    return b64(u);
+  } catch (e) { console.error('voz', String(e)); return null; }
+}
+
+async function habla(d, env, f, emite, ctx, conVoz) {
+  if (!env.ANTHROPIC_API_KEY) return emite({ error: 'sinclave' });
+  if (typeof d.audio === 'string' && d.audio.length > MAX_AUDIO) return emite({ error: 'grande' });
+  const q = d.quien === 1 ? 1 : 0, pv = f.empieza(q); let dijo = '';
   if (typeof d.audio === 'string' && d.audio) {
-    if (d.audio.length > MAX_AUDIO) return { error: 'grande' };
-    const t = env.OIDO ? { text: env.OIDO } : await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: d.audio, language: 'es', vad_filter: true, initial_prompt: 'Una niña pequeña habla con su hadita: quiero una casita, un gato, flor, red, blue, cat, cow.' });
-    dijo = String(t && t.text || '').trim().slice(0, 300);
-    if (!dijo || FANT.test(dijo)) return { nada: true };
+    dijo = String(await oye(env, d.audio)).trim().slice(0, 300);
+    if (!dijo || FANT.test(dijo)) return emite({ nada: true });
   }
+  const prev = await pv; if (prev.lleno) return emite({ error: 'lleno' });
   const ev = { llegada: 'La niña acaba de entrar al mundo. Salúdala con cariño, muy corto, e invítala a algo.', platica: 'Terminó varias tareas. Hazle una pregunta sencilla y dile que apriete el botón de hablar para contestarte.' }[d.evento];
-  if (!dijo && !ev) return { nada: true };
+  if (!dijo && !ev) return emite({ nada: true });
+  if (dijo) emite({ dijo });
   const estado = JSON.stringify(d.estado || {}).slice(0, 900);
   const turno = (dijo ? `La niña dijo: «${dijo}»` : `[Evento del juego] ${ev}`) + `\n[Estado del juego] ${estado}` + (prev.gustos.length ? `\n[Lo que recuerdas de ella] ${prev.gustos.join('; ')}` : '');
-  const res = await fetch((env.ANTHROPIC_URL || 'https://api.anthropic.com') + '/v1/messages', { method: 'POST', signal: AbortSignal.timeout(15000),
+  const res = await fetch((env.ANTHROPIC_URL || 'https://api.anthropic.com') + '/v1/messages', { method: 'POST', signal: AbortSignal.timeout(20000),
     headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 500, thinking: { type: 'disabled' }, system: [{ type: 'text', text: sistema(HADAS[q]), cache_control: { type: 'ephemeral' } }],
+    body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 600, stream: true, thinking: { type: 'disabled' }, system: [{ type: 'text', text: sistema(HADAS[q]), cache_control: { type: 'ephemeral' } }],
       output_config: { effort: 'low', format: { type: 'json_schema', schema: ESQ } }, messages: [...prev.charla, { role: 'user', content: turno }] }) });
-  if (!res.ok) { const t = await res.text(); console.error('claude', res.status, t.slice(0, 400)); return { error: res.status === 401 || res.status === 403 ? 'clavemala' : /credit/i.test(t) ? 'saldo' : 'falla' }; }
-  const m = await res.json(); let x;
-  try { x = JSON.parse(m.content.filter(c => c.type === 'text').map(c => c.text).join('')); } catch { x = { ...FALLA }; }
-  const s = (t, n) => String(t || '').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF]/gu, '').trim().slice(0, n);
-  let sal = { decir: (x.decir || []).slice(0, 6).map(p => ({ i: p.idioma === 'en' ? 'en' : 'es', t: s(p.texto, 160) })).filter(p => p.t), en: s(x.palabra_en, 24), es: s(x.palabra_es, 24), accion: ACC.includes(x.accion) ? x.accion : 'ninguna', que: s(x.que, 20).toLowerCase(), n: Math.max(1, Math.min(5, x.cantidad | 0)) };
-  let aviso = s(x.aviso, 200);
-  if (!sal.decir.length || MALO.test(sal.decir.map(p => p.t).join(' ') + ' ' + sal.en + ' ' + sal.es)) {
-    sal = { decir: FALLA.decir.map(p => ({ i: p.idioma, t: p.texto })), en: 'jump', es: 'saltar', accion: 'pedir_saltar', que: '', n: 3 };
+  if (!res.ok) { const t = await res.text(); console.error('claude', res.status, t.slice(0, 400)); return emite({ error: res.status === 401 || res.status === 403 ? 'clavemala' : /credit/i.test(t) ? 'saldo' : 'falla' }); }
+  const decir = [], voces = [], u = {}; let malo = false, tx = '', n = 0;
+  const dice = (l, t) => { const i = decir.length; decir.push({ i: l, t }); emite({ n: i, l, t }); if (conVoz) voces.push(voz(env, f, q, l, t).then(a => emite({ n: i, a }))); };
+  /* cada frase se revisa y se manda a hacer voz en cuanto Claude la termina */
+  const RX = /\{\s*"idioma"\s*:\s*"(es|en)"\s*,\s*"texto"\s*:\s*("(?:[^"\\]|\\.)*")\s*\}/g;
+  const revisa = () => { let m; RX.lastIndex = n; while (!malo && (m = RX.exec(tx))) { n = RX.lastIndex; const t = s_(JSON.parse(m[2]), 170); if (!t || decir.length > 11) continue; if (MALO.test(t)) malo = true; else dice(m[1], t); } };
+  let resto = ''; const de = new TextDecoder();
+  for await (const c of res.body) {
+    resto += de.decode(c, { stream: true }); const L = resto.split('\n'); resto = L.pop();
+    for (const o of L) { if (!o.startsWith('data:')) continue; const e = JSON.parse(o.slice(5)); if (e.type === 'content_block_delta' && e.delta.text) { tx += e.delta.text; revisa(); } else if (e.type === 'message_start') Object.assign(u, e.message.usage); else if (e.type === 'message_delta' && e.usage) u.output_tokens = e.usage.output_tokens; }
+  }
+  let x; try { x = JSON.parse(tx); } catch { x = {}; }
+  let sal = { en: s_(x.palabra_en, 24), es: s_(x.palabra_es, 24), accion: ACC.includes(x.accion) ? x.accion : 'ninguna', que: s_(x.que, 20).toLowerCase(), num: Math.max(1, Math.min(5, x.cantidad | 0)) }, aviso = s_(x.aviso, 200);
+  if (malo || !decir.length || MALO.test(sal.en + ' ' + sal.es)) {
+    FALLA.decir.forEach(p => dice(p.idioma, p.texto)); sal = { en: 'jump', es: 'saltar', accion: 'pedir_saltar', que: '', num: 3 };
     if (!aviso) aviso = 'El filtro cambió una respuesta de la hadita.';
   }
-  await f.termina(q, dijo || '(' + d.evento + ')', turno, sal, MALO.test(x.recordar || '') ? '' : s(x.recordar, 80), aviso, m.usage || {});
-  return { ...sal, dijo };
+  emite({ ...sal, fin: decir.length });
+  ctx.waitUntil(f.termina(q, dijo || '(' + d.evento + ')', turno, { ...sal, decir }, MALO.test(x.recordar || '') ? '' : s_(x.recordar, 80), aviso, u));
+  await Promise.all(voces);
 }
 
 import { DurableObject } from 'cloudflare:workers';
@@ -120,7 +158,14 @@ export class Familia extends DurableObject {
   constructor(c, e) { super(c, e); this.q = c.storage.sql;
     this.q.exec('CREATE TABLE IF NOT EXISTS charla(id INTEGER PRIMARY KEY, t INTEGER, quien INTEGER, nina TEXT, turno TEXT, hada TEXT, aviso TEXT)');
     this.q.exec('CREATE TABLE IF NOT EXISTS gustos(id INTEGER PRIMARY KEY, quien INTEGER, g TEXT, UNIQUE(quien,g))');
-    this.q.exec('CREATE TABLE IF NOT EXISTS uso(d TEXT PRIMARY KEY, n INTEGER, ent INTEGER, sal INTEGER)'); }
+    this.q.exec('CREATE TABLE IF NOT EXISTS uso(d TEXT PRIMARY KEY, n INTEGER, ent INTEGER, sal INTEGER)');
+    this.q.exec('CREATE TABLE IF NOT EXISTS voz(k TEXT PRIMARY KEY, a BLOB, t INTEGER)');
+    this.q.exec('CREATE TABLE IF NOT EXISTS cupo(d TEXT PRIMARY KEY, n INTEGER)'); }
+  /* cupo de letras al dia para quedarse dentro de lo gratis de Cloudflare */
+  voz(k, n) { const l = this.q.exec('SELECT a FROM voz WHERE k=?', k).toArray(); if (l.length) return { a: l[0].a };
+    const d = this.hoy(), c = this.q.exec('SELECT n FROM cupo WHERE d=?', d).toArray(); if ((c.length ? c[0].n : 0) + n > 2600) return { cupo: false };
+    this.q.exec('INSERT INTO cupo VALUES(?,?) ON CONFLICT(d) DO UPDATE SET n=n+?', d, n, n); return { cupo: true }; }
+  guardaVoz(k, a) { this.q.exec('INSERT OR REPLACE INTO voz VALUES(?,?,?)', k, a, Date.now()); this.q.exec('DELETE FROM voz WHERE k NOT IN (SELECT k FROM voz ORDER BY t DESC LIMIT 300)'); }
   hoy() { return new Date().toISOString().slice(0, 10); }
   empieza(q) { const d = this.hoy(); this.q.exec('INSERT INTO uso VALUES(?,1,0,0) ON CONFLICT(d) DO UPDATE SET n=n+1', d);
     if (this.q.exec('SELECT n FROM uso WHERE d=?', d).one().n > MAX_DIA) return { lleno: true };
