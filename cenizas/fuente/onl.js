@@ -26,7 +26,7 @@ const R={
  gr(d){ E.grupo=d.l.filter(q=>q.id!==yoid);E.gc=d.c;E.lider=d.l[0]&&d.l[0].id===yoid;for(const o of OT.values())marca(o) }, ev(d){ const e=E.ev=d.ev||null; for(const q of X.CO.ENEM)if(/^ev/.test(q.oid||'')&&(!e||q.oid!==e.id)&&q.vivo)X.VI.fueraM(q.oid,1e9) },
  mu(d){ const m=MS.get(d.id)||MS.set(d.id,{}).get(d.id);m.du=d.du;m.v=d.v;m.t=performance.now();if(d.x!==undefined){m.x=d.x;m.y=d.y} const e=mon(d.id);if(e)aplica(e,m) },
  md(d){ MS.delete(d.id);X.VI.fueraM(d.id,d.s) }, mm(d){ MS.delete(d.id); const e=mon(d.id); if(!e||!e.vivo){X.VI.fueraM(d.id,60);if(d.S)EC.llega(d);return} e.reg=e.rem=0; X.CO.remata(e,{s:d.s,b:d.b,q:d.q,ex:d.ex,L:d.L,c:d.c}); if(d.S)EC.llega(d) },
- g(d){ X.CO.golpeado({D:{n:nom(d.n)}},d.d); const o=OT.get(d.de);if(o){o.agr=performance.now()+9e4;marca(o)} }, gv(d){ const o=d.a===yoid?null:OT.get(d.a);if(o&&d.de!==yoid)X.CO.numero(o.x,o.y,2.3,d.d,'#ff5a45') }, an(d){ X.CO.aviso(d.m,3);X.CO.olvidaObj() },
+ ge(d){ X.CO.sufre(+d.e[0]||0,+d.e[1]||0,+d.e[2]||0) }, g(d){ X.CO.golpeado({D:{n:nom(d.n)}},d.d); const o=OT.get(d.de);if(o){o.agr=performance.now()+9e4;marca(o)} }, gv(d){ const o=d.a===yoid?null:OT.get(d.a);if(o&&d.de!==yoid)X.CO.numero(o.x,o.y,2.3,d.d,'#ff5a45') }, an(d){ X.CO.aviso(d.m,3);X.CO.olvidaObj() },
  sb(d){ d.p?E.sub.set(d.id,{n:d.n,p:d.p,fin:d.fin-des,mio:d.mio}):E.sub.delete(d.id) },
  su(d){ for(const[id,k,n,mj,x,y]of d.l||[])SU.pon({id,k,n,mj,x,y}) }, sq(d){ SU.quita(d.id) },
  hd(d){ d.n?E.casas.set(d.id,d.n):E.casas.delete(d.id) }
@@ -41,6 +41,8 @@ export function golpeM(e,d){ if(!e.reg&&!comun(e))return false; if(!vivo)return 
 export function reta(){ for(const e of X.CO.ENEM)if(e.rem&&e.vivo&&hip(e.x-X.yo.x,e.y-X.yo.y)<6)manda({t:'mr',id:e.oid}) }
 let tm=0; function monstruos(dt){ if((tm-=dt)>0)return; tm=OT.size?.27:.5; const l=[]; for(const e of X.CO.ENEM){ if(!e.oid||!e.vivo||!e.lis)continue; if(e.mio&&e.sac>0){const f=e.x.toFixed(1)+e.y.toFixed(1)+(e.pego||0);if(f!==e.fm&&OT.size||performance.now()-(e.tm||0)>1400){e.fm=f;e.tm=performance.now();l.push([e.oid,+e.x.toFixed(2),+e.y.toFixed(2),+e.a.toFixed(2),e.pego?2:1]);e.pego=0}} else if(e.mio&&!(e.sac>0)){manda({t:'ms',id:e.oid});e.mio=0;e.reg=0} else if(!e.reg&&e.sac>0&&comun(e)){alta(e)} else if(esEv(e)&&!e.reg)alta(e,0) } if(l.length){const q=new Map((ML||[]).map(e=>[e[0],e]));for(const e of l)q.set(e[0],e);ML=[...q.values()].slice(0,24)} }
 // ---------- duelos
+// frenar, aturdir o atrapar a otro jugador; el servidor pone los topes
+export function estadoJ(o,e){ if(vivo&&OT.has(o.id))manda({t:'ag',id:o.id,e}) }
 export function pegaJ(o,d){ if(!vivo||!OT.has(o.id)){X.CO.olvidaObj();return} if(d>0)manda({t:'a',id:o.id,d:Math.round(d)}) }
 export const cayo=()=>{const r=E.cal===2;manda({t:'x'});return r};
 export function tocaJ(sx,sy){ let m=null,md=1; for(const o of OT.values()){if(!o.g||!o.g.visible)continue;const[a,b]=X.pant(o.x,o.y,1),d=hip((sx-a)/.7,(sy-b)/1.05);if(d<md){md=d;m=o}} if(m)avisa('toca',m); return !!m }

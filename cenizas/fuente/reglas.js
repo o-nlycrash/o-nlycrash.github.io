@@ -1,6 +1,6 @@
 // Reglas del combate, sin graficos: vocaciones, experiencia, habilidades, formulas y guardado.
 const rnd=(a,b)=>a+Math.random()*(b-a), ent=(a,b)=>Math.floor(rnd(a,b+1));
-import {EQ,INICIO,setDe,suma as datos} from './objetos.js'; import {TOMO3} from './tomo3.js'; import {TOMO4} from './tomo4.js';
+import {EQ,INICIO,setDe,suma as datos} from './objetos.js'; import {TOMO3} from './tomo3.js'; import {TOMO4} from './tomo4.js'; import {DEFE,esRem} from './estilo.js';
 export const VOC=[
  {n:'Caballero',arma:'Espada',vida:170,vn:15,mana:55,mn:5,rv:1.2,rm:1,atk:10,arm:7,esc:1,alc:1.35,b:{arma:1.1,escudo:1.1,magia:3}},
  {n:'Paladín',arma:'Ballesta',vida:150,vn:10,mana:60,mn:15,rv:1,rm:1.4,atk:10,arm:6,esc:0,alc:5.6,dist:1,b:{arma:1.1,escudo:1.1,magia:1.4}},
@@ -34,10 +34,13 @@ export const HECH=[
 // el segundo hechizo de correr de cada vocacion
 [['carga2','Estampida','carga',60,[1,.45,.2]],['paso2','Paso del halcón','paso',60,[1,.84,.40]],['viento2','Vendaval arcano','viento',70,[.72,.45,1]],['ciervo2','Carrera salvaje','ciervo',70,[.45,1,.35]]].forEach(([id,n,fx,mana,ti],i)=>HECH[i].push({id,n,mana,niv:40,cd:2,t:'bufo',b:'prisag',s:22,x:'corres 75 % más rápido',fx,ti,gr:2}));
 for(const TM of[TOMO3,TOMO4])TM(fis,mag).forEach((L,i)=>{HECH[i].push(...L);HECH[i].sort((a,b)=>a.niv-b.niv)});
+DEFE.forEach((H,i)=>{HECH[i].push({...H,f:H.t==='yo'?mag(.9,6,1.4,11):undefined});HECH[i].sort((a,b)=>a.niv-b.niv)});
+// los mas basicos de mago y druida ya dejan algo con que combinar
+HECH[2].find(H=>H.id==='llama').dot=[3,.10,'quema'];
 // runas: las usa cualquiera con el nivel y la magia que piden; gastan la piedra, no el mana. por: quien sabe grabarlas, gm: mana al grabar, gn: cuantas salen
 const run=(x,y,z,w)=>(h,V={})=>[L5(h)+(h.magia[0]+(V.hm||0))*x+y,L5(h)+(h.magia[0]+(V.hm||0))*z+w];
 // como ahora hay 2 s entre ataques, cada poder de ataque pega un 15 % mas
-for(const L of HECH)for(const H of L)if(H.f&&H.t!=='cura'){const f=H.f;H.f=(h,V)=>f(h,V).map(x=>x*1.15)}
+for(const L of HECH)for(const H of L)if(H.f&&H.t!=='cura'){const f=H.f;H.f=(h,V)=>f(h,V).map(x=>x*1.04)}
 export const RUNAS=[{id:'r_dardo',n:'Runa de dardo',niv:4,ml:0,cd:2,alc:6,t:'uno',f:run(.9,11,1.7,22),por:[2,3],gm:60,gn:5},{id:'r_vida',n:'Runa de sanación',niv:8,ml:1,cd:1,t:'cura',f:run(6,75,10.5,130),por:[3],gm:140,gn:2},
  {id:'r_campo',n:'Runa de campo ígneo',niv:8,ml:1,cd:2,alc:6,rad:1.35,t:'zona',f:run(.7,8,1.2,15),campo:10,por:[2],gm:90,gn:3},{id:'r_rayo',n:'Runa de rayo',niv:10,ml:2,cd:2,alc:6,t:'cadena',k:3,f:run(1.2,14,2.2,28),por:[2],gm:120,gn:4},
  {id:'r_para',n:'Runa de parálisis',niv:12,ml:2,cd:6,alc:6,t:'uno',f:run(.2,1,.3,3),raiz:5,frena:9,por:[3],gm:150,gn:2},{id:'r_fuego',n:'Runa de gran fuego',niv:12,ml:3,cd:2,alc:6,rad:2.3,t:'zona',f:run(1.5,23,2.7,43),por:[2],gm:180,gn:3},

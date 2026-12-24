@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i), T='#0b0d12';
 const s=(b)=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="${T}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${b}</g></svg>`;
 const frasco=(c,l)=>s(`<path d="M16 6h8v8l7 10a7 7 0 0 1-6 11H15a7 7 0 0 1-6-11l7-10z" fill="#8fa3ad"/><path d="M12.5 21h15l2.500 4a5.500 5.500 0 0 1-5 7.500H15A5.500 5.500 0 0 1 10 25z" fill="${c}" stroke="none"/><path d="M14 25q2 5 6 5" fill="none" stroke="${l}" stroke-width="2"/><rect x="15" y="4" width="10" height="5" rx="1" fill="#8a5a2c"/>`);
-import {EQ,FAMI} from './objetos.js'; import {ec,listo,parte,SINR} from './eco.js'; import {LAM} from './iconos-obj.js'; const VER='?v=76';
+import {EQ,FAMI,HUM,BOLSAS} from './objetos.js'; import {ec,listo,parte,SINR} from './eco.js'; import {LAM} from './iconos-obj.js'; const VER='?v=77';
 const espada=(a,b,g,m)=>s(`<path d="M31 4h5v5L18 27l-5-5z" fill="${a}"/><path d="M33 7L16 24" stroke="${b}" stroke-width="1.600"/><path d="M9 19l12 12" stroke-width="7"/><path d="M9 19l12 12" stroke="${g}" stroke-width="3.200"/><path d="M13 27l-7 7" stroke-width="7"/><path d="M13 27l-7 7" stroke="${m}" stroke-width="3"/>`);
 const ballesta=(m,a,g)=>s(`<path d="M6 34L30 10" stroke-width="8"/><path d="M6 34L30 10" stroke="${m}" stroke-width="4.500"/><path d="M14 5c10-1 20 9 21 21" fill="none" stroke-width="7"/><path d="M14 5c10-1 20 9 21 21" fill="none" stroke="${a}" stroke-width="3.600"/><path d="M14 5L35 26" stroke="#d8cba8" stroke-width="1.400"/><path d="M36 4l-3 9-6-6z" fill="${g}"/>`);
 const baston=(m,o,b,x='')=>s(`<path d="M7 35L25 15" stroke-width="7"/><path d="M7 35L25 15" stroke="${m}" stroke-width="3.400"/>${x}<circle cx="28" cy="11" r="7" fill="${o}"/><circle cx="26" cy="9" r="2.400" fill="${b}" stroke="none"/>`);
@@ -82,7 +82,7 @@ for(const k in EQ)if(EQ[k].uni)OBJ[k]={n:EQ[k].nom,i:''};
 /*LAMINA*/ // cada objeto usa su propio dibujo de la lamina obj.webp
 LAM.k.forEach((k,i)=>{if(OBJ[k])OBJ[k].i=`<svg viewBox="${i%LAM.c*LAM.p} ${(i/LAM.c|0)*LAM.p} ${LAM.p} ${LAM.p}" class="ob" aria-hidden="true"><image href="obj.webp${VER}" width="${LAM.c*LAM.p}" height="${LAM.f*LAM.p}"/></svg>`});
 export const corto=n=>n<10000?n:n<1e6?Math.floor(n/1e3)+'k':(Math.floor(n/1e5)/10+'M').replace('.',',');
-const LIM={moch:16,cofre:40,alm:40,band:20,arc:120}, LL='cenizas-deposito-1'+(globalThis.CZ?CZ.suf:'');
+const LIM={moch:120,cofre:80,alm:60,band:20,arc:120}, LL='cenizas-deposito-1'+(globalThis.CZ?CZ.suf:'');
 const nuevo=()=>({moch:[['gorro',1],['vida',12],['mana',8],['oro',150],['flecha',60],['calabaza',3]],cofre:[],alm:[],band:[['carta',1]],arc:[]});
 // una version vieja del juego no conoce lo nuevo: se aparta lo que no entiende, nunca se borra todo
 const sanea=d=>{if(d&&typeof d==='object')for(const k in LIM)if(Array.isArray(d[k])){const m=d[k].filter(o=>!(Array.isArray(o)&&Object.hasOwn(OBJ,o[0])&&Number.isInteger(o[1])&&o[1]>0));if(m.length){d.raro_=[...(d.raro_||[]),...m].slice(-40);d[k]=d[k].filter(o=>!m.includes(o))}}return d};
@@ -90,7 +90,7 @@ const valido=d=>d&&Object.keys(LIM).every(k=>Array.isArray(d[k])&&d[k].length<=L
 let D; try{D=JSON.parse(localStorage.getItem(LL))}catch(e){} if(D&&!Array.isArray(D.arc))D.arc=[]; sanea(D);if(!valido(D))D=nuevo();
 if(!(Number.isFinite(D.banco)&&D.banco>=0))D.banco=0; D.banco=Math.floor(D.banco);
 export const guardaD=()=>guarda(); const guarda=()=>{try{localStorage.setItem(LL,JSON.stringify(D))}catch(e){}};
-const TAB={cofre:['Cofre','Guarda de todo'],alm:['Almacén','Solo lo que se apila'],band:['Bandeja','Cartas, paquetes y compras'],merc:['Mercado','Comprar y vender'],arc:['De tu casa','Lo que tenías en los arcones']}; let capA=0; const lim=k=>k==='arc'?capA:LIM[k];
+const TAB={cofre:['Cofre','Guarda de todo'],alm:['Almacén','Solo lo que se apila'],band:['Bandeja','Cartas, paquetes y compras'],merc:['Mercado','Comprar y vender'],arc:['De tu casa','Lo que tenías en los arcones']}; let capA=0; const lim=k=>k==='arc'?capA:k==='moch'?LLENA:LIM[k];
 let tab='cofre',abierta=false;
 const di=t=>{$('dmsg').textContent=t};
 export function mueve(de,a,ix){
@@ -103,10 +103,10 @@ export function mueve(de,a,ix){
 function rejilla(el,k,n){ el.textContent=''; for(let i=0;i<n;i++){const o=D[k][i],b=document.createElement(o?'button':'div');b.className='hu';if(o){b.innerHTML=OBJ[o[0]].i+(o[1]>1?`<b>${corto(o[1])}</b>`:o[2]?`<b>+${o[2]}</b>`:'');b.dataset.k=o[0];b.dataset.m=o[2]||0;b.dataset.n=o[1];b.setAttribute('aria-label',(k==='moch'?'Guardar ':'Sacar ')+OBJ[o[0]].n+(o[1]>1?', '+o[1]:''));b.onclick=()=>{mueve(k,k==='moch'?tab:'moch',i);dibuja()}}el.append(b)} }
 function dibuja(){
   document.querySelectorAll('#dtabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.t===tab);b.hidden=capA?1:b.dataset.t==='arc'&&(D.casa||!D.arc.length)}); $('dsub').textContent=capA?`Guardado en tu casa · ${D.arc.length}/${capA}`:TAB[tab][1]+(tab==='merc'||tab==='arc'?'':` · ${D[tab].length}/${LIM[tab]}`);
-  const m=tab==='merc'; $('dg').hidden=m;$('dmer').hidden=!m; if(!m)rejilla($('dg'),tab,Math.max(D[tab].length,lim(tab))); $('dmo').textContent=`Mochila · ${D.moch.length}/${LIM.moch}`; rejilla($('dm'),'moch',LIM.moch);
+  const m=tab==='merc'; $('dg').hidden=m;$('dmer').hidden=!m; if(!m)rejilla($('dg'),tab,Math.max(D[tab].length,lim(tab))); $('dmo').textContent=`Mochila · ${D.moch.length}/${LLENA}`; rejilla($('dm'),'moch',Math.max(D.moch.length,LLENA));
 }
 for(const k in TAB){const b=document.createElement('button');b.textContent=TAB[k][0];b.dataset.t=k;b.setAttribute('role','tab');b.onclick=()=>{if(k==='merc'&&globalThis.abreMerc)return globalThis.abreMerc();tab=k;di('');dibuja()};$('dtabs').append(b)}
-export const ventana={repinta(){if(abierta)dibuja()},get abierta(){return abierta},abre(n,cap=0){abierta=true;capA=cap;tab=cap?'arc':'cofre';$('dtabs').hidden=!!cap;$('dtit').textContent=cap?n:'Casillero '+n;di(matchMedia('(pointer:coarse)').matches?'Toca un objeto para guardarlo o sacarlo. Mantenlo apretado para ver sus datos.':'Haz clic en un objeto para guardarlo o sacarlo.');dibuja();$('dep').hidden=false;$('dv').focus({preventScroll:true})},cierra(){if(!abierta)return;abierta=false;$('dep').hidden=true},datos:()=>D,reinicia(){D=nuevo();guarda()}};
+export const ventana={repinta(){if(abierta)dibuja()},get abierta(){return abierta},abre(n,cap=0){abierta=true;capA=cap;tab=cap?'arc':'cofre';$('dtabs').hidden=!!cap;$('dtit').textContent=cap?n:'Casillero '+n;di(matchMedia('(pointer:coarse)').matches?'Toca un objeto para guardarlo o sacarlo. Mantenlo apretado para ver sus datos.':'Haz clic en un objeto para guardarlo o sacarlo.');dibuja();$('dep').hidden=false;$('dv').focus({preventScroll:true})},cierra(){if(!abierta)return;abierta=false;$('dep').hidden=true},datos:()=>D,reinicia(){D=nuevo();LLENA=HUM;guarda()}};
 $('dx').onclick=()=>ventana.cierra(); addEventListener('keydown',e=>{if(e.key==='Escape')ventana.cierra()});
 
 // lo que lleva encima
@@ -114,9 +114,9 @@ export const cuenta=k=>D.moch.reduce((a,o)=>a+(o[0]===k?o[1]:0),0);
 export const quita=(k,n=1)=>{if(cuenta(k)<n)return false;for(let i=D.moch.length-1;i>=0&&n>0;i--){const o=D.moch[i];if(o[0]!==k)continue;const q=Math.min(n,o[1]);o[1]-=q;n-=q;if(o[1]<1)D.moch.splice(i,1)}guarda();return true};
 export const gasta=k=>quita(k,1);
 export const saca=ix=>{const o=ix<0?null:D.moch.splice(ix,1)[0];guarda();return o};
-export const cabe=k=>D.moch.length<LIM.moch||!!(OBJ[k].m&&D.moch.some(q=>q[0]===k));
-export const suma=(k,n,mj)=>{const O=OBJ[k],y=O.m&&D.moch.find(q=>q[0]===k);if(y)y[1]+=n;else{if(D.moch.length>=LIM.moch)return false;D.moch.push(mj?[k,n,mj]:[k,n])}guarda();return true};
-export const mochila=()=>D.moch, LLENA=LIM.moch;
+export const cabe=k=>D.moch.length<LLENA||!!(OBJ[k].m&&D.moch.some(q=>q[0]===k));
+export const suma=(k,n,mj)=>{const O=OBJ[k],y=O.m&&D.moch.find(q=>q[0]===k);if(y)y[1]+=n;else{if(D.moch.length>=LLENA)return false;D.moch.push(mj?[k,n,mj]:[k,n])}guarda();return true};
+export const mochila=()=>D.moch; export let LLENA=HUM*(1+(D.bol|0)); export const bolsas=()=>D.bol|0, ponBolsas=n=>{n=Math.max(0,Math.min(BOLSAS.length-1,n|0));if((D.bol|0)!==n){D.bol=n;guarda()}LLENA=HUM*(1+n)};
 // dinero: primero el de la mochila, luego el del banco
 export const banco=()=>D.banco, dinero=()=>cuenta('oro')+D.banco;
 export const paga=n=>{if(dinero()<n)return false;const a=Math.min(n,cuenta('oro'));if(a)quita('oro',a);D.banco-=n-a;guarda();return true};

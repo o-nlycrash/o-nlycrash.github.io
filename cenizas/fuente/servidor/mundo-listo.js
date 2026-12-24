@@ -203,6 +203,8 @@ var BLANCA = 10;
 for (const k in RUNA) PAGA[k] = Math.max(3, Math.round(RUNA[k] * 0.22));
 PAGA.runaB = 3;
 var ESPECIAL = { Bram: { piel: 22, colmillo: 13 }, Nerea: { seda: 20 }, Bruno: { corazonB: 690, hueso: 8 }, "Tobías": { cola: 10 }, Rufo: { corona: 920, ascuaV: 25, perla: 80, escama: 880 }, Borgan: { oxidada: 44, placaN: 62 }, Baltasar: { ron: 34 } };
+var HUM = 20;
+var BOLSAS = [["Mochila de cuero", 0, "#8a5a2c"], ["Mochila verde", 500, "#4f7a3a"], ["Mochila azul", 4e3, "#3a5f9a"], ["Mochila roja", 25e3, "#9a3a30"], ["Mochila morada", 12e4, "#6f4a9a"], ["Mochila dorada", 5e5, "#c08a2c"]];
 var venta = (k) => PAGA[k] || (EQ[k] ? EQ[k].vende || Math.max(5, Math.round(EQ[k].p * 0.3)) : 0);
 var TOPE = 5;
 var forja = (k, m) => {
@@ -340,6 +342,15 @@ var TOMO4 = (fis2, mag2) => {
   ];
 };
 
+// ../g16/estilo.js
+var REM = "tajo aniquila titan barrido sentencia verdugo quiebra ejecuta fin0 triple perfora caldera juicio cielo rafaga atraviesa granadad cometa sentencia1 fin1 ola haz sombra meteoros solneg nucleo llamau saetau hazm haz4 juicio2 meteoro4 fin2 escarcha espinas invierno ira eterno rocau hielou estallah zarzal colera diluvio3 fin3".split(" ");
+var DEFE = [
+  { id: "guardia", n: "Guardia", mana: 20, niv: 8, cd: 14, t: "bufo", b: "guardia", s: 2.5, def: 1, x: "bloqueas casi todo" },
+  { id: "voltereta", n: "Voltereta", mana: 25, niv: 8, cd: 12, t: "bufo", b: "esquiva", s: 0.9, def: 1, salta: 3.4, x: "esquivas y te alejas" },
+  { id: "parpadeo", n: "Parpadeo", mana: 45, niv: 8, cd: 14, t: "bufo", b: "esquiva", s: 0.6, def: 1, salta: 4.4, x: "apareces más lejos" },
+  { id: "enreda", n: "Muro de raíces", mana: 45, niv: 8, cd: 16, t: "yo", rad: 2.7, raiz: 2.6, frena: 4.5, def: 1 }
+];
+
 // ../g16/reglas.js
 var VOC = [
   { n: "Caballero", arma: "Espada", vida: 170, vn: 15, mana: 55, mn: 5, rv: 1.2, rm: 1, atk: 10, arm: 7, esc: 1, alc: 1.35, b: { arma: 1.1, escudo: 1.1, magia: 3 } },
@@ -443,10 +454,15 @@ for (const TM of [TOMO3, TOMO4]) TM(fis, mag).forEach((L, i) => {
   HECH[i].push(...L);
   HECH[i].sort((a, b) => a.niv - b.niv);
 });
+DEFE.forEach((H, i) => {
+  HECH[i].push({ ...H, f: H.t === "yo" ? mag(0.9, 6, 1.4, 11) : void 0 });
+  HECH[i].sort((a, b) => a.niv - b.niv);
+});
+HECH[2].find((H) => H.id === "llama").dot = [3, 0.1, "quema"];
 var run = (x, y, z, w) => (h, V = {}) => [L5(h) + (h.magia[0] + (V.hm || 0)) * x + y, L5(h) + (h.magia[0] + (V.hm || 0)) * z + w];
 for (const L of HECH) for (const H of L) if (H.f && H.t !== "cura") {
   const f = H.f;
-  H.f = (h, V) => f(h, V).map((x) => x * 1.15);
+  H.f = (h, V) => f(h, V).map((x) => x * 1.04);
 }
 var RUNAS = [
   { id: "r_dardo", n: "Runa de dardo", niv: 4, ml: 0, cd: 2, alc: 6, t: "uno", f: run(0.9, 11, 1.7, 22), por: [2, 3], gm: 60, gn: 5 },
@@ -1014,7 +1030,7 @@ var cambioDe = (n) => Math.round(20 + n * 12);
 // econ.js
 var AP = new Set(T.ap);
 var OB = new Set(T.ob);
-var LIM = { moch: 16, cofre: 40, alm: 40, band: 20, arc: 120 };
+var LIM = { moch: 120, cofre: 80, alm: 60, band: 20, arc: 120 };
 var SEM = 7 * 864e5;
 var hip = Math.hypot;
 var MI = Object.fromEntries(MIS.map((q) => [q.id, q]));
@@ -1027,6 +1043,7 @@ var SIT = new Map(T.s.split(";").map((q) => {
 }));
 var CASAS = T.alq;
 var MUE = T.mue;
+var capM = (E) => HUM * (1 + (E.bol | 0));
 var nivDe = (e) => {
   let a = 1, b = 2;
   while (e >= expDe(b)) b *= 2;
@@ -1128,7 +1145,7 @@ function importa(v, g, chico, tope = 1e12) {
 }
 var cuenta = (E, k) => E.moch.reduce((a, o) => a + (o[0] === k ? o[1] : 0), 0);
 var dinero = (E) => cuenta(E, "oro") + E.banco;
-var cabe = (E, k) => E.moch.length < LIM.moch || AP.has(k) && E.moch.some((o) => o[0] === k);
+var cabe = (E, k) => E.moch.length < capM(E) || AP.has(k) && E.moch.some((o) => o[0] === k);
 var quita = (E, k, n) => {
   if (cuenta(E, k) < n) return false;
   for (let i = E.moch.length - 1; i >= 0 && n > 0; i--) {
@@ -1145,7 +1162,7 @@ var suma2 = (E, k, n, mj) => {
   const y = AP.has(k) && E.moch.find((o) => o[0] === k);
   if (y) y[1] += n;
   else {
-    if (E.moch.length >= LIM.moch) return false;
+    if (E.moch.length >= capM(E)) return false;
     E.moch.push(mj ? [k, n, mj] : [k, n]);
   }
   return true;
@@ -1255,6 +1272,12 @@ var ACC = {
     if (f.sello) quita(E, "sello", 1);
     x[1]++;
   },
+  bo(E) {
+    const q = BOLSAS[(E.bol | 0) + 1];
+    if (!q) return "Ya llevas todas las mochilas.";
+    if (!paga(E, q[1])) return SINO;
+    E.bol = (E.bol | 0) + 1;
+  },
   b(E, a) {
     const n = ent(a.n, 1, 5);
     if (!n || E.ben + n > 5) return MAL;
@@ -1318,7 +1341,7 @@ var ACC = {
     const i = E[d].findIndex((o2) => o2[0] === a.k && o2[1] === a.n && (o2[2] || 0) === (a.mj | 0));
     if (i < 0) return MAL;
     const o = E[d][i], y = AP.has(o[0]) && E[h].find((q) => q[0] === o[0]);
-    const lim = h === "arc" ? E.casa ? Math.min(120, E.casa.mb.reduce((s, m) => s + (MUE[m[0]][1] || 0), 0)) : 0 : LIM[h];
+    const lim = h === "arc" ? E.casa ? Math.min(120, E.casa.mb.reduce((s, m) => s + (MUE[m[0]][1] || 0), 0)) : 0 : h === "moch" ? capM(E) : LIM[h];
     if (!y && E[h].length >= lim) return "No queda espacio.";
     if (h === "arc" && !lim) return MAL;
     E[d].splice(i, 1);
@@ -1392,7 +1415,7 @@ var ACC = {
   me(E, a) {
     const q = has(MI, a.k) && MI[a.k];
     if (!q || !lista(E, q) || nivDe(E.exp) < q.nv) return MAL;
-    let li = LIM.moch - E.moch.length;
+    let li = capM(E) - E.moch.length;
     for (const b of q.obj) if (b.t) {
       for (const o of E.moch) if (o[0] === b.t && cuenta(E, b.t) <= b.k) li++;
     }
@@ -1444,7 +1467,7 @@ var ACC = {
     const t = Date.now(), d = Math.floor((t - Math.max(-840, Math.min(840, +a.z || 0)) * 6e4) / 864e5);
     if (E.dia[0] >= d || t - (E.dia[2] || 0) < 12 * 36e5) return "El premio de hoy ya lo recogiste.";
     const r = E.dia[0] === d - 1 ? E.dia[1] : 0, L = PREM(nivDe(E.exp))[r % 7];
-    if (L.filter(([k]) => k !== "marca" && !(AP.has(k) && E.moch.some((o) => o[0] === k))).length > LIM.moch - E.moch.length) return LLE;
+    if (L.filter(([k]) => k !== "marca" && !(AP.has(k) && E.moch.some((o) => o[0] === k))).length > capM(E) - E.moch.length) return LLE;
     E.dia = [d, r + 1, t];
     for (const [k, n] of L) k === "marca" ? E.mar += n : k === "oro" ? cobra(E, n) : suma2(E, k, n);
   },
@@ -1527,7 +1550,7 @@ function vence(E, D2, s, b, x2) {
   if (b) r.L = D2.bot.filter((q) => Math.random() < q[1]).map(([k, , m, n]) => [k, m + Math.floor(Math.random() * (n - m + 1))]);
   return r;
 }
-var PAR = { x: (E) => E.exp, b: (E) => E.banco, h: (E) => [E.asc, E.ben, E.sab, E.ad, E.mon, E.mar, E.dia.slice(0, 2)], z: (E) => E.caz, eq: (E) => E.eq, moch: (E) => E.moch, cofre: (E) => E.cofre, alm: (E) => E.alm, band: (E) => E.band, arc: (E) => E.arc, mue: (E) => [E.mue, E.mudo], casa: (E) => E.casa, lla: (E) => E.lla, mis: (E) => E.mis, sk: (E) => E.sk };
+var PAR = { x: (E) => E.exp, b: (E) => E.banco, h: (E) => [E.asc, E.ben, E.sab, E.ad, E.mon, E.mar, E.dia.slice(0, 2), E.bol | 0], z: (E) => E.caz, eq: (E) => E.eq, moch: (E) => E.moch, cofre: (E) => E.cofre, alm: (E) => E.alm, band: (E) => E.band, arc: (E) => E.arc, mue: (E) => [E.mue, E.mudo], casa: (E) => E.casa, lla: (E) => E.lla, mis: (E) => E.mis, sk: (E) => E.sk };
 
 // mundo.js
 var LANZA = Date.UTC(2026, 11, 24, 1);
@@ -2307,6 +2330,20 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     }
     this.manda(o, { t: "g", de: j.id, n: j.n, d: Math.round(D2) });
     this.cerca(o.x, o.y, { t: "gv", de: j.id, a: o.id, d: Math.round(D2) }, o, 22);
+  }
+  // estados entre jugadores: solo a quien ya estas peleando, cortos, y despues de cada uno queda inmune un rato
+  m_ag(j, d) {
+    const o = this.por(d.id), t = Date.now();
+    if (!o || this.puede(j, o) || !(o.ag.get(j.uid) > t) || !Array.isArray(d.e)) return;
+    const im = o.im || (o.im = [0, 0, 0]), MX = [2.2, 0.8, 1.2], e = [0, 0, 0];
+    for (let k = 0; k < 3; k++) {
+      const v = num2(d.e[k], 0, 99) * [0.6, 0.4, 0.4][k];
+      if (v > 0 && t > im[k]) {
+        e[k] = +Math.min(MX[k], v).toFixed(2);
+        im[k] = t + e[k] * 1e3 + [6e3, 12e3, 1e4][k];
+      }
+    }
+    if (e[0] || e[1] || e[2]) this.manda(o, { t: "ge", de: j.id, e });
   }
   m_x(j) {
     const t = Date.now();
