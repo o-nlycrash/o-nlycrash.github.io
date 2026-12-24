@@ -2,7 +2,7 @@
 import {ImageLoader} from 'three'; const pide=globalThis.fetch.bind(globalThis),VIVAS=new Map(); let nu=0,ultimo=performance.now(),hechas=0;
 const PLAZO=[9e3,20e3,40e3], propio=u=>u.origin===location.origin&&/\.(bin|glb|jpg|webp|png|json|mp3)$/.test(u.pathname);
 // hay una copia de los dibujos en otro servidor: si el primero va lento o se corta, se pide tambien ahi y gana el que llegue antes
-const ESP=globalThis.CZ_ESP||''; let prim=0,bytes=0,desde=0,dur=0,tb=performance.now(),cargando=true;
+const ESP=globalThis.CZ_ESP||(/github\.io$/.test(location.hostname)?'https://cenizas-archivos.mashauriona.workers.dev/':''); let prim=0,bytes=0,desde=0,dur=0,tb=performance.now(),cargando=true;
 try{const g=JSON.parse(localStorage.getItem('cenizas-via')||'null');if(ESP&&g&&Date.now()-g<864e5)prim=1}catch(e){}
 const prefiere=()=>{if(!ESP||prim)return;prim=1;try{localStorage.setItem('cenizas-via',Date.now())}catch(e){}};
 const dir=(u,v)=>v&&ESP?ESP+u.pathname.replace(/^\/cenizas\//,'')+u.search:u.href;
