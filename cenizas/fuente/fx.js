@@ -1,7 +1,7 @@
 // Efectos de combate: una sola llamada de dibujo con cuadros de cara a la camara.
 import {A} from './ajustes.js'; import * as T from 'three';
 const N=420;
-export const F={CHISPA:0,ANILLO:1,TAJO:2,FUEGO:3,VIROTE:4,HIELO:5,DESTELLO:6,COLUMNA:7,MARCO:8,HUMO:9,CRUZ:10,COPO:11,RAYO:12,HAZ:13,ESPINA:14,SOMBRA:15,ESPADA:16,BURBUJA:17,HOJA:18,GRIETA:19,PIEDRA:20,CRUZTAJO:21,LANZA:22,ALAS:23,OJO:24,SELLO:25,CALAVERA:26,ASTAS:27,MURO:28,LLAMITA:29,PISO:30};
+export const F={CHISPA:0,ANILLO:1,TAJO:2,FUEGO:3,VIROTE:4,HIELO:5,DESTELLO:6,COLUMNA:7,MARCO:8,HUMO:9,CRUZ:10,COPO:11,RAYO:12,HAZ:13,ESPINA:14,SOMBRA:15,ESPADA:16,BURBUJA:17,HOJA:18,GRIETA:19,PIEDRA:20,CRUZTAJO:21,LANZA:22,ALAS:23,OJO:24,SELLO:25,CALAVERA:26,ASTAS:27,MURO:28,LLAMITA:29,PISO:30,QUEMA:31,ONDA:32,NOVA:33,REMOLINO:34,ESTELA:35,BOOM:36};
 const vivos=[],yaCuadro=[];
 const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3)); g.setIndex([0,1,2,0,2,3]);
 const aP=new T.InstancedBufferAttribute(new Float32Array(N*3),3),aS=new T.InstancedBufferAttribute(new Float32Array(N*4),4),aC=new T.InstancedBufferAttribute(new Float32Array(N*4),4);
@@ -47,6 +47,18 @@ void main(){ float r=length(q),u=c.a,A=atan(q.y,q.x); vec3 C=c.rgb,o=vec3(0.); f
    float n=ns(q*2.6+vec2(-t*9.,t*2.)); vec2 p=q; p.x=p.x*.72+.18; float d=length(p*vec2(1.,1.25+max(0.,-q.x)*.8))+(n-.5)*.55*smoothstep(.5,-1.,q.x)+u*.25; float e=step(d,.62); o=mix(C*.62,C,step(d,.48));o=mix(o,mix(C,vec3(1.,1.,.85),.55),step(d,.33));o=mix(o,vec3(1.,1.,.92),step(d,.17)); float v=1.-u*u; o*=e*v; a=e*v*.85; o+=C*exp(-r*r*4.)*.5*(1.-e)*smoothstep(1.,.7,r)*v; }
  else if(m==30){ // aro de runas en el suelo: por detras del cuerpo no se ve
    float v=smoothstep(0.,.25,u)*(1.-smoothstep(.75,1.,u)),B=A+t*.35; float f=smoothstep(.030,.012,abs(r-.93))+smoothstep(.024,.008,abs(r-.72)); float g=step(.45,fract(B*2.5465))*step(abs(r-.825),.050)*step(.25,fract(B*7.6395)); float gl=smoothstep(.40,.0,abs(r-.82))*.30*smoothstep(1.,.93,r); float tapa=1.-smoothstep(.46,.30,abs(q.x))*smoothstep(.05,.30,q.y); f=min(1.,f+g*.85); o=(mix(C,vec3(1.),.35)*f+C*gl)*v*tapa; a=f*.45*v*tapa; }
+ else if(m==31){ // marca en el suelo: venas de luz que se enfrian
+   float v=smoothstep(0.,.04,u)*(1.-u)*(1.-u); float n=ns(q*3.1+c.rg*17.),n2=ns(q*7.3+c.gb*31.); float R=smoothstep(1.,.55,r+(n-.5)*.55); float ve=1.-smoothstep(.0,.10,abs(n-.5)*(1.+n2)); ve=max(ve,.7*(1.-smoothstep(0.,.07,abs(n2-.5)))); float p=.75+.25*sin(t*5.+n*9.); ve=smoothstep(.25,1.,ve); o=C*ve*R*v*p*.28+C*R*(.16+.22*n2)*v; a=R*v*.30; }
+ else if(m==32){ // frente de choque: ancho, roto y con vetas hacia afuera
+   float n=ns(vec2(A*5.,r*3.-u*4.)),n2=ns(vec2(A*17.,u*6.)); float w=.50*(1.-u*.55); float e=smoothstep(1.,.93,r+(n-.5)*.16); float cu=smoothstep(1.-w,.98,r); float f=e*cu*cu*(.45+.75*n2); float bo=smoothstep(.10,.0,abs(r+(n-.5)*.16-.91)); float v=1.-u*u; o=(C*f+mix(C,vec3(1.),.34)*bo*.9)*v; a=(f*.40+bo*.35)*v; }
+ else if(m==33){ // rayos de luz que salen del golpe
+   float s1=ns(vec2(A*4.+7.*c.r,1.)),s2=ns(vec2(A*11.-3.,4.)); float L=(.35+.65*s1)*(1.-u*.35); float ra=pow(s2*.6+s1*.55,3.)*1.7*smoothstep(L,L*.25,r); float co=exp(-r*r*(9.+20.*u)); float v=(1.-u)*(1.-u); o=(mix(C,vec3(1.),clamp(1.-r*2.6,0.,1.))*ra+mix(C,vec3(1.),.8)*co)*v; a=(ra*.25+co*.45)*v; }
+ else if(m==34){ // remolino de energia
+   float B=A+r*4.6-u*9.; float n=ns(vec2(cos(B)*2.3+3.,sin(B)*2.3)+r*2.2)*.7+ns(vec2(cos(B*3.)*1.6,r*8.))*.3; float br=smoothstep(.52,.80,n+.24*sin(B*3.)); float f=br*smoothstep(1.,.66,r)*smoothstep(.06,.34,r); float v=smoothstep(0.,.15,u)*(1.-u*u); o=(mix(C,vec3(1.),f*.4)*f+C*.10*smoothstep(1.,.2,r))*v; a=f*.38*v; }
+ else if(m==35){ // estela de lo que vuela: cabeza a la derecha
+   float x=q.x*.5+.5,y=abs(q.y); float an=x*x*(.55+.35*ns(vec2(q.x*5.-t*16.,q.y*3.+c.r*9.))); float f=smoothstep(an,an*.25,y)*x; float nu=smoothstep(an*.45,0.,y)*x*x; float v=1.-u; o=(C*f*.8+mix(C,vec3(1.),.7)*nu)*v; a=(f*.28+nu*.4)*v; }
+ else if(m==36){ // estallido de dibujo animado del color que se pida
+   float n=ns(q*2.6+vec2(c.r*13.,u*1.6))*.62+ns(q*6.1-vec2(0.,u*2.4)+c.gb*7.)*.38; float R=.52+.46*sqrt(u); float d=r/R+(n-.5)*.95; float hu=u*1.25; float f=step(d,.95)*step(hu*.92,n+.42*(1.-r)); float q1=d+u*1.15; vec3 z=mix(vec3(.10,.08,.09)+C*.22,C*.72,step(q1,1.25)); z=mix(z,C,step(q1,.98)); z=mix(z,mix(C,vec3(1.,1.,.88),.42),step(q1,.62)); z=mix(z,mix(C,vec3(1.,1.,.96),.86),step(q1,.30)); float v=1.-smoothstep(.72,1.,u); o=z*f*v; a=f*v*.94; float gl=exp(-r*r*3.2)*(1.-u)*.55; o+=C*gl*(1.-f)*smoothstep(1.,.75,r); }
  else { float s=abs(sin(A*3.)); float f=step(r,.92)*step(s*r,.13)+step(r,.25); float w=step(abs(r-.58),.07)*step(s,.55); f=min(1.,f+w); o=C*f*(1.-u); a=f*(1.-u)*.8; }
  gl_FragColor=vec4(o,a); }`});
 export const malla=new T.Mesh(g,mat); malla.frustumCulled=false; malla.renderOrder=5;

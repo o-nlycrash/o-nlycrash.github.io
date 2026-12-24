@@ -1940,6 +1940,10 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
   tic() {
     const t = Date.now();
     this.nt = (this.nt || 0) + 1;
+    if (this.nt % 38 === 0 && this.J.size !== this.nd) {
+      this.nd = this.J.size;
+      this.todos({ t: "on", n: this.nd });
+    }
     const J = [...this.J.values()];
     for (const j of J) {
       if (t - j.vis > 9e4) {
@@ -2330,6 +2334,13 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     }
     this.manda(o, { t: "g", de: j.id, n: j.n, d: Math.round(D2) });
     this.cerca(o.x, o.y, { t: "gv", de: j.id, a: o.id, d: Math.round(D2) }, o, 22);
+  }
+  // ver la ficha de otro jugador que este en linea
+  m_in(j, d) {
+    const o = typeof d.n === "string" && this.porN(d.n);
+    if (!o || !o.E) return this.manda(j, { t: "av", m: "Ese jugador no está en línea." });
+    const E = o.E;
+    this.manda(j, { t: "in", id: o.id, n: o.n, v: o.v, l: o.l, asc: E.asc | 0, ben: E.ben | 0, cl: o.clan ? o.clan.n : "", eq: E.eq, sk: [E.sk.arma[0], E.sk.escudo[0], E.sk.magia[0]] });
   }
   // estados entre jugadores: solo a quien ya estas peleando, cortos, y despues de cada uno queda inmune un rato
   m_ag(j, d) {
