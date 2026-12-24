@@ -13,7 +13,7 @@ import {TONO,creaMat} from './mat.js';
 import {SKINS,tinte,limpio,cual,brillo} from './traje.js';
 import {PISO,emite} from './aura.js';
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=82', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=83', Q=new URLSearchParams(location.search);
 const NE=1;
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.debug.checkShaderErrors=__PRUEBA__; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
@@ -152,7 +152,7 @@ function clic(e){ if(!puedoMover())return; KM.corta(); const[a,b]=enPant(e); {co
 cv.addEventListener('contextmenu',e=>e.preventDefault()); let ratT=0; cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!listo||e.timeStamp-ratT<60)return;ratT=e.timeStamp;const[a,b]=enPant(e);cv.style.cursor=CO.enemigoEn(a,b)?'crosshair':CO.botin.bajo(a,b)||vecinoEn(a,b)?'pointer':'default'}); cv.addEventListener('wheel',e=>{e.preventDefault();if(listo)ponVista(vista*(e.deltaY>0?1.06:1/1.06))},{passive:false});
 let dedo2=null; cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){if(e.button===0||e.button===2)clic(e);return} if(joy){dedo2={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};return}joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,t:performance.now(),q:0};cv.setPointerCapture(e.pointerId);J.style.left=e.clientX+'px';J.style.top=e.clientY+'px';J.hidden=false;B.style.transform=''});
 cv.addEventListener('pointermove',e=>{if(!joy||joy.id!==e.pointerId)return;let x=e.clientX-joy.x,y=e.clientY-joy.y,l=Math.hypot(x,y),m=46;if(l>9)joy.q=1;if(!joy.q){x=y=0}if(l>m){x*=m/l;y*=m/l}joy.dx=x/m;joy.dy=-y/m;B.style.transform=`translate(${x}px,${y}px)`});
-const sol=e=>{if(dedo2&&dedo2.id===e.pointerId){const q=dedo2;dedo2=null;/* con un dedo caminas y con el otro eliges objetivo */if(e.type==='pointerup'&&listo&&performance.now()-q.t<450&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<14&&!ventana.abierta)CO.toca(...enPant(e));return}if(joy&&joy.id===e.pointerId){const q=joy;joy=null;J.hidden=true;if(listo&&e.type==='pointerup'&&!q.q&&performance.now()-q.t<450&&!ventana.abierta){const q=enPant(e);CO.toca(...q)||ONL.tocaJ(...q)}}};cv.addEventListener('pointerup',sol);cv.addEventListener('pointercancel',sol);
+const sol=e=>{if(dedo2&&dedo2.id===e.pointerId){const q=dedo2;dedo2=null;/* con un dedo caminas y con el otro eliges objetivo */if(e.type==='pointerup'&&listo&&performance.now()-q.t<450&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<14&&!ventana.abierta)CO.toca(...enPant(e));return}if(joy&&joy.id===e.pointerId){const q=joy;joy=null;J.hidden=true;if(listo&&e.type==='pointerup'&&!q.q&&performance.now()-q.t<450&&!ventana.abierta){const q=enPant(e);CO.toca(...q)||ONL.tocaJ(...q)}}};cv.addEventListener('pointerup',sol);cv.addEventListener('pointercancel',sol);cv.addEventListener('lostpointercapture',sol);/* el telefono a veces se queda con el dedo en las esquinas y no avisa que se levanto */ const sueltaJ=()=>{joy=null;dedo2=null;J.hidden=true};addEventListener('blur',sueltaJ);document.addEventListener('visibilitychange',()=>document.hidden&&sueltaJ());addEventListener('touchend',e=>{if(!e.touches.length&&joy)setTimeout(()=>{if(joy)sueltaJ()},60)},{passive:true});
 // ---------- carga
 const foco=new T.Vector2(yo.x,yo.y); let META,chis,luci;
 const TL=new T.TextureLoader(),esp=[]; let hechas=0;
