@@ -130,8 +130,8 @@ async function oye(env, audio) {
   if (env.OIDO) return env.OIDO;
   try {
     const b = Uint8Array.from(atob(audio), c => c.charCodeAt(0));
-    const x = await env.AI.run('@cf/deepgram/nova-3', { audio: { body: new Response(b).body, contentType: 'audio/wav' }, language: 'multi' }, { returnRawResponse: true });
-    const j = await x.json(), t = j.results.channels[0].alternatives[0].transcript;
+    /* si se atora, a los 3.5 s se pasa al otro */
+    const j = await Promise.race([env.AI.run('@cf/deepgram/nova-3', { audio: { body: new Response(b).body, contentType: 'audio/wav' }, language: 'multi' }, { returnRawResponse: true }).then(x => x.json()), new Promise((_, no) => setTimeout(() => no(new Error('lento')), 3500))]), t = j.results.channels[0].alternatives[0].transcript;
     if (t && t.trim()) return t;
     if (typeof t === 'string') return '';
   } catch (e) { console.error('nova', String(e)); }
@@ -200,7 +200,7 @@ async function habla(d, env, f, reg, emite, ctx, conVoz) {
   const dice = (l, t) => { const i = decir.length; decir.push({ i: l, t }); emite({ n: i, l, t }); if (!conVoz) return; const g = d.v >= 12 && GRAB.get(l + '|' + norma(t)); if (g) emite({ n: i, a: null, g }); else voces.push(voz(env, reg, l, t).then(a => emite({ n: i, a }))); };
   /* cada frase se revisa y se manda a hacer voz en cuanto Claude la termina */
   const RX = /\{\s*"idioma"\s*:\s*"(es|en)"\s*,\s*"texto"\s*:\s*("(?:[^"\\]|\\.)*")\s*\}/g;
-  const revisa = () => { let m; RX.lastIndex = n; while (!malo && (m = RX.exec(tx))) { n = RX.lastIndex; const t = s_(JSON.parse(m[2]), 170); if (!t || decir.length > 11) continue; if (MALO.test(t)) malo = true; else dice(m[1], t); } };
+  const revisa = () => { let m; RX.lastIndex = n; while (!malo && (m = RX.exec(tx))) { n = RX.lastIndex; const t = m[1] === 'es' ? s_(JSON.parse(m[2]), 170).replace(/(se dice)[,:]?( en inglés[,:]?)? [a-z]{2,12}[.!]*$/i, '$1') : s_(JSON.parse(m[2]), 170); if (!t || decir.length > 11) continue; if (MALO.test(t)) malo = true; else dice(m[1], t); } };
   let resto = ''; const de = new TextDecoder();
   for await (const c of res.body) {
     resto += de.decode(c, { stream: true }); const L = resto.split('\n'); resto = L.pop();
