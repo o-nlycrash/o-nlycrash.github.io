@@ -1378,9 +1378,10 @@ var ACC = {
     quita(E, "runaB", 1);
     suma2(E, H.id, H.gn);
   },
-  lt(E, a, j) {
+  lt(E, a, j, M2) {
     const c = j.cu && j.cu.get(a.c);
     if (!c || !c.L.length || hip(c.x - j.x, c.y - j.y) > 9) return "Ya no queda nada.";
+    if (c.pub && !c.ok.has(j.uid) && Date.now() < c.pub) return "Es de quien lo derribó. Espera unos segundos.";
     if (a.i === void 0) {
       let r = 0;
       for (let i = 0; i < c.L.length; ) {
@@ -1392,11 +1393,14 @@ var ACC = {
       }
       if (!r) return LLE;
     } else {
-      const o = c.L[ent(a.i, 0, 60)];
-      if (!o) return MAL;
+      let i = ent(a.i, 0, 60);
+      if (typeof a.k === "string" && (!c.L[i] || c.L[i][0] !== a.k)) i = c.L.findIndex((o2) => o2[0] === a.k);
+      const o = c.L[i];
+      if (!o) return "Otro jugador lo tomó antes.";
       if (!suma2(E, o[0], o[1])) return LLE;
-      c.L.splice(a.i, 1);
+      c.L.splice(i, 1);
     }
+    if (c.de && M2 && M2.cuerpo) M2.cuerpo(a.c, c);
     if (!c.L.length) j.cu.delete(a.c);
   },
   ca(E, a, j) {
@@ -1626,7 +1630,7 @@ var Mundo = class {
     this.LU = LUG;
     this.SU = /* @__PURE__ */ new Map();
     this.S.exec(`CREATE TABLE IF NOT EXISTS jug(uid TEXT PRIMARY KEY,n TEXT,nk TEXT,v INT,l INT,e REAL,t INT,cal INT DEFAULT 0,ch INT DEFAULT 0,fr TEXT DEFAULT '[]');CREATE INDEX IF NOT EXISTS j1 ON jug(nk);CREATE INDEX IF NOT EXISTS j2 ON jug(e);
-CREATE TABLE IF NOT EXISTS amigo(uid TEXT,otro TEXT,PRIMARY KEY(uid,otro));CREATE TABLE IF NOT EXISTS clan(id INTEGER PRIMARY KEY AUTOINCREMENT,n TEXT,nk TEXT UNIQUE,lider TEXT,av TEXT DEFAULT '');CREATE TABLE IF NOT EXISTS clanm(uid TEXT PRIMARY KEY,cid INT,r INT);
+CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY AUTOINCREMENT,de TEXT,a TEXT,n TEXT,m TEXT,t INT,le INT DEFAULT 0);CREATE INDEX IF NOT EXISTS ch1 ON chat(a,id);CREATE INDEX IF NOT EXISTS ch2 ON chat(de,id);CREATE TABLE IF NOT EXISTS amigo(uid TEXT,otro TEXT,PRIMARY KEY(uid,otro));CREATE TABLE IF NOT EXISTS clan(id INTEGER PRIMARY KEY AUTOINCREMENT,n TEXT,nk TEXT UNIQUE,lider TEXT,av TEXT DEFAULT '');CREATE TABLE IF NOT EXISTS clanm(uid TEXT PRIMARY KEY,cid INT,r INT);
 CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n TEXT,k TEXT,c INT,mj INT,p INT,t INT);CREATE TABLE IF NOT EXISTS pend(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,j TEXT);CREATE TABLE IF NOT EXISTS casa(id TEXT PRIMARY KEY,uid TEXT,n TEXT,v INT,mb TEXT DEFAULT '[]',inv TEXT DEFAULT '[]');CREATE TABLE IF NOT EXISTS sub(id TEXT PRIMARY KEY,uid TEXT,n TEXT,p INT,fin INT);CREATE TABLE IF NOT EXISTS fallo(v INT,ap TEXT,m TEXT,n INT,t0 INT,t1 INT,PRIMARY KEY(v,ap,m));CREATE TABLE IF NOT EXISTS eco(uid TEXT PRIMARY KEY,cr TEXT,j TEXT,t INT);CREATE TABLE IF NOT EXISTS boleto(c TEXT PRIMARY KEY,uid TEXT,cta TEXT,id TEXT,p INT,r INT,est INT,t INT);CREATE TABLE IF NOT EXISTS fluidez(v INT,ap TEXT,n INT,ms REAL,lentos REAL,pausas REAL,PRIMARY KEY(v,ap))`);
   }
   q(s, ...a) {
@@ -1808,7 +1812,12 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     let m = "No se pudo.";
     if (f) {
       try {
-        m = f(j.E, d.a && typeof d.a === "object" ? d.a : {}, j, { casa: (o) => this.casaE(o), puedeTirar: (o) => {
+        m = f(j.E, d.a && typeof d.a === "object" ? d.a : {}, j, { cuerpo: (id, q2) => {
+          for (const o of this.J.values()) if (o.cu.get(id) === q2) {
+            this.manda(o, { t: "lx", c: id, L: q2.L });
+            if (!q2.L.length) o.cu.delete(id);
+          }
+        }, casa: (o) => this.casaE(o), puedeTirar: (o) => {
           let n = 0;
           for (const q2 of this.SU.values()) if (q2.de === o.uid) n++;
           return n < 60 && this.SU.size < 4e3;
@@ -2101,20 +2110,42 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
   }
   m_v() {
   }
+  // el chat se guarda: susurros 60 dias (y esperan a quien no esta), Todos y clan 3 dias
+  anotaC(j, a, m) {
+    const t = Date.now();
+    this.S.exec("INSERT INTO chat(de,a,n,m,t) VALUES(?,?,?,?,?)", j.uid, a, j.n, m, t);
+    if ((this.nch = (this.nch || 0) + 1) % 200 === 1) this.S.exec("DELETE FROM chat WHERE t<? OR (t<? AND (a='*' OR a LIKE '#%'))", t - 5184e6, t - 2592e5);
+  }
+  m_ch(j) {
+    const M2 = (k, l) => this.q("SELECT de,n,m,t FROM chat WHERE a=? ORDER BY id DESC LIMIT ?", k, l).reverse().map((q) => [q.n, q.m, q.t, q.de === j.uid ? 1 : 0]);
+    const S = this.q("SELECT c.id,c.de,c.a,c.n,c.m,c.t,c.le,j.n AS o FROM (SELECT * FROM (SELECT * FROM chat WHERE a=? ORDER BY id DESC LIMIT 150) UNION SELECT * FROM (SELECT * FROM chat WHERE de=? AND a NOT LIKE '#%' AND a<>'*' ORDER BY id DESC LIMIT 150)) c LEFT JOIN jug j ON j.uid=CASE WHEN c.de=? THEN c.a ELSE c.de END ORDER BY c.id DESC LIMIT 200", j.uid, j.uid, j.uid).reverse().map((q) => {
+      const y = q.de === j.uid ? 1 : 0;
+      return [q.o || q.n, q.m, q.t, y, y || q.le ? 0 : 1];
+    });
+    this.manda(j, { t: "ch", s: S, g: M2("*", 50), c: j.clan ? M2("#" + j.clan.id, 50) : [] });
+  }
+  m_cv(j, d) {
+    const o = this.uidDe(d.n);
+    if (o) this.S.exec("UPDATE chat SET le=1 WHERE a=? AND de=? AND le=0", j.uid, o.uid);
+  }
   m_c(j, d) {
-    const t = Date.now(), m = txt(d.m);
+    const t = Date.now(), m = txt(d.m, 240);
     if (!m || t < j.tc) return;
     j.tc = t + (d.k === "todos" ? 3500 : 900);
     const o = { t: "c", k: d.k, n: j.n, id: j.id, m };
+    if (d.k === "todos") this.anotaC(j, "*", m);
+    else if (d.k === "clan" && j.clan) this.anotaC(j, "#" + j.clan.id, m);
     if (d.k === "todos") for (const q of this.J.values()) q !== j && this.manda(q, o);
     else if (d.k === "grupo") {
       if (j.g) for (const q of j.g.l) q !== j && this.manda(q, o);
     } else if (d.k === "clan") {
       if (j.clan) for (const q of this.J.values()) q !== j && q.clan && q.clan.id === j.clan.id && this.manda(q, o);
     } else if (d.k === "priv") {
-      const q = this.porN(d.a);
+      const q = this.porN(d.a), u = q || this.uidDe(txt(d.a, 14));
+      if (!u || u.uid === j.uid) return this.manda(j, { t: "c", k: "sin", n: txt(d.a, 14), m: "" });
+      this.anotaC(j, u.uid, m);
       if (q) this.manda(q, o);
-      else this.manda(j, { t: "av", m: "No está en línea." });
+      else this.manda(j, { t: "c", k: "gua", n: u.n, m: "" });
     } else {
       o.k = "cerca";
       this.cerca(j.x, j.y, o, j, 22);
@@ -2247,18 +2278,31 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
         if (d) R.set(o, d / tot);
       }
     }
+    let SH = null;
+    const TO = [];
     for (const o of this.J.values()) if (hip2(o.x - m.x, o.y - m.y) < VE + 6 || R.has(o)) {
       const s = R.get(o) || 0, mio = (m.d.get(o.uid) || 0) / tot;
       const b = o === mej || m.j && mio > (m.j === 2 ? 4e-3 : 0.1) ? 1 : 0, w = s > 0 || b ? vence(o.E, m.D, s, b, this.x2()) : {};
       let c;
       if (w.L && w.L.length) {
         c = this.id++;
+        if (!m.j) SH = { id: c, q: { L: w.L, x: m.x, y: m.y, t, pub: t + 1e4, ok: new Set([...R.keys()].map((r) => r.uid).concat([...m.d.keys()])), de: 0 } };
         if (o.cu.size > 50) {
           for (const [k, q] of o.cu) if (t - q.t > 24e4 || o.cu.size > 200) o.cu.delete(k);
         }
-        o.cu.set(c, { L: w.L, x: m.x, y: m.y, t });
+        o.cu.set(c, SH && SH.id === c ? SH.q : { L: w.L, x: m.x, y: m.y, t });
       }
-      this.manda(o, { t: "mm", id: m.id, s: +s.toFixed(4), b, q: mej ? mej.n : "", ex: w.ex || 0, L: w.L, c, u: o.uq, S: w.ex ? this.partes(o) : void 0 });
+      TO.push([o, { t: "mm", id: m.id, s: +s.toFixed(4), b, q: mej ? mej.n : "", ex: w.ex || 0, L: w.L, c, u: o.uq, S: w.ex ? this.partes(o) : void 0 }]);
+    }
+    for (const [o, q] of TO) {
+      if (SH && !q.c && hip2(o.x - m.x, o.y - m.y) < VE + 6) {
+        SH.q.de = 1;
+        o.cu.set(SH.id, SH.q);
+        q.L = SH.q.L;
+        q.c = SH.id;
+        q.lb = SH.q.ok.has(o.uid) ? 0 : 10;
+      }
+      this.manda(o, q);
     }
     if (this.ev && this.ev.id === m.id) {
       this.todos({ t: "av", m: "¡" + this.ev.n + " cayó en " + this.ev.c + "! Lo derribaron " + m.d.size + (m.d.size === 1 ? " aventurero." : " aventureros."), k: "ev" });
@@ -2336,6 +2380,10 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     this.cerca(o.x, o.y, { t: "gv", de: j.id, a: o.id, d: Math.round(D2) }, o, 22);
   }
   // ver la ficha de otro jugador que este en linea
+  m_li(j) {
+    const L = [...this.J.values()].sort((a, b) => b.l - a.l);
+    this.manda(j, { t: "li", n: L.length, l: L.slice(0, 150).map((o) => [o.n, o.v, o.l, o.clan ? o.clan.n : ""]) });
+  }
   m_in(j, d) {
     const o = typeof d.n === "string" && this.porN(d.n);
     if (!o || !o.E) return this.manda(j, { t: "av", m: "Ese jugador no está en línea." });
