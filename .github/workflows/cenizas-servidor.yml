@@ -1,0 +1,31 @@
+name: Subir servidor de Cenizas
+on:
+  push:
+    branches: [main, master]
+    paths: ['cenizas/fuente/servidor/mundo-listo.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: cenizas-servidor
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: cenizas/fuente/servidor }
+      - name: Subir a Cloudflare
+        env:
+          LLAVE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CUENTA: 15deffcebc1fa28ac036b5cdb32e92f3
+        run: |
+          if [ -z "$LLAVE" ]; then echo "Falta el secreto CLOUDFLARE_API_TOKEN"; exit 1; fi
+          node --check --input-type=module < cenizas/fuente/servidor/mundo-listo.js
+          # keep_bindings conserva la clave secreta que ya tiene el servidor
+          cat > meta.json <<'J'
+          {"main_module":"mundo.js","compatibility_date":"2025-06-01","bindings":[{"type":"durable_object_namespace","name":"MUNDO","class_name":"Mundo"}],"keep_bindings":["secret_text"]}
+          J
+          curl -sS -X PUT "https://api.cloudflare.com/client/v4/accounts/$CUENTA/workers/scripts/cenizas" \
+            -H "Authorization: Bearer $LLAVE" \
+            -F "metadata=@meta.json;type=application/json" \
+            -F "mundo.js=@cenizas/fuente/servidor/mundo-listo.js;type=application/javascript+module" > r.json
+          node -e "const r=JSON.parse(require('fs').readFileSync('r.json'));console.log('subido:',r.success,JSON.stringify(r.errors));process.exit(r.success?0:1)"
