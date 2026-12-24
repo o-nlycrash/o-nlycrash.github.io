@@ -1926,8 +1926,9 @@ var Mundo = class {
     this.LU = LUG;
     this.SU = /* @__PURE__ */ new Map();
     this.S.exec(`CREATE TABLE IF NOT EXISTS jug(uid TEXT PRIMARY KEY,n TEXT,nk TEXT,v INT,l INT,e REAL,t INT,cal INT DEFAULT 0,ch INT DEFAULT 0,fr TEXT DEFAULT '[]');CREATE INDEX IF NOT EXISTS j1 ON jug(nk);CREATE INDEX IF NOT EXISTS j2 ON jug(e);
-CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY AUTOINCREMENT,de TEXT,a TEXT,n TEXT,m TEXT,t INT,le INT DEFAULT 0);CREATE INDEX IF NOT EXISTS ch1 ON chat(a,id);CREATE INDEX IF NOT EXISTS ch2 ON chat(de,id);CREATE TABLE IF NOT EXISTS tumba(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n TEXT,x REAL,y REAL,j TEXT,t INT);CREATE TABLE IF NOT EXISTS repo(id INTEGER PRIMARY KEY AUTOINCREMENT,n TEXT,m TEXT,c TEXT,t INT);CREATE TABLE IF NOT EXISTS amigo(uid TEXT,otro TEXT,PRIMARY KEY(uid,otro));CREATE TABLE IF NOT EXISTS clan(id INTEGER PRIMARY KEY AUTOINCREMENT,n TEXT,nk TEXT UNIQUE,lider TEXT,av TEXT DEFAULT '');CREATE TABLE IF NOT EXISTS clanm(uid TEXT PRIMARY KEY,cid INT,r INT);
+CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY AUTOINCREMENT,de TEXT,a TEXT,n TEXT,m TEXT,t INT,le INT DEFAULT 0);CREATE INDEX IF NOT EXISTS ch1 ON chat(a,id);CREATE INDEX IF NOT EXISTS ch2 ON chat(de,id);CREATE TABLE IF NOT EXISTS tumba(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n TEXT,x REAL,y REAL,j TEXT,t INT);CREATE TABLE IF NOT EXISTS repo(id INTEGER PRIMARY KEY AUTOINCREMENT,n TEXT,m TEXT,c TEXT,t INT);CREATE TABLE IF NOT EXISTS amigo(uid TEXT,otro TEXT,PRIMARY KEY(uid,otro));CREATE TABLE IF NOT EXISTS clan(id INTEGER PRIMARY KEY AUTOINCREMENT,n TEXT,nk TEXT UNIQUE,lider TEXT,av TEXT DEFAULT '');CREATE TABLE IF NOT EXISTS gue(id INTEGER PRIMARY KEY AUTOINCREMENT,a INT,b INT,na TEXT,nb TEXT,pa INT DEFAULT 0,pb INT DEFAULT 0,fin INT,est INT DEFAULT 0,gan INT DEFAULT 0);CREATE TABLE IF NOT EXISTS clanm(uid TEXT PRIMARY KEY,cid INT,r INT);
 CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n TEXT,k TEXT,c INT,mj INT,p INT,t INT);CREATE TABLE IF NOT EXISTS pend(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,j TEXT);CREATE TABLE IF NOT EXISTS casa(id TEXT PRIMARY KEY,uid TEXT,n TEXT,v INT,mb TEXT DEFAULT '[]',inv TEXT DEFAULT '[]');CREATE TABLE IF NOT EXISTS sub(id TEXT PRIMARY KEY,uid TEXT,n TEXT,p INT,fin INT);CREATE TABLE IF NOT EXISTS fallo(v INT,ap TEXT,m TEXT,n INT,t0 INT,t1 INT,PRIMARY KEY(v,ap,m));CREATE TABLE IF NOT EXISTS eco(uid TEXT PRIMARY KEY,cr TEXT,j TEXT,t INT);CREATE TABLE IF NOT EXISTS boleto(c TEXT PRIMARY KEY,uid TEXT,cta TEXT,id TEXT,p INT,r INT,est INT,t INT);CREATE TABLE IF NOT EXISTS fluidez(v INT,ap TEXT,n INT,ms REAL,lentos REAL,pausas REAL,PRIMARY KEY(v,ap))`);
+    this.GU = this.q("SELECT * FROM gue WHERE est=1");
     for (const q of this.q("SELECT * FROM tumba")) {
       const o = { id: "t" + q.id, tb: q.id, k: "tumba", n: 1, mj: 0, x: q.x, y: q.y, t: q.t, de: q.uid, due: q.n, L: JSON.parse(q.j) };
       this.SU.set(o.id, o);
@@ -2322,6 +2323,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (this.nt % 80 === 0) {
       this.relojEv(t);
       this.relojAs(t);
+      this.relojG(t);
       this.cierraSub(t);
     }
     if (this.nt % 4600 === 0) this.barre(t);
@@ -2785,7 +2787,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     }
     const vm = VID[o.v][0] + VID[o.v][1] * (o.l - 1), r = Math.min(num2(d.d, 0, 1e6) * 0.5, 300 + j.l * 35) / vm, D2 = vm * Math.min(0.22, r <= 0.08 ? r : 0.08 + (r - 0.08) * 0.25);
     if ((c.s += D2) > 900 + j.l * 110) return;
-    const def = j.ag.get(o.uid) > t || o.cal > 0;
+    const def = j.ag.get(o.uid) > t || o.cal > 0 || !!this.enG(j, o);
     if (!def && j.cal < 1) {
       j.cal = 1;
       j.ch = t + 9e5;
@@ -2843,8 +2845,10 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     for (const [u, w] of j.ult) {
       const o = this.J.get(u);
       if (!o || t - w > 3e4) continue;
+      const gu = this.enG(j, o);
+      if (gu && !q) this.punto(gu, o, j, t);
       q = q || o.n;
-      if (!j.cal && !(o.ag.get(j.uid) > t)) {
+      if (!gu && !j.cal && !(o.ag.get(j.uid) > t)) {
         o.fr = o.fr.filter((f) => t - f < 864e5);
         o.fr.push(t);
         if (o.fr.length >= 3) {
@@ -3058,7 +3062,10 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
           o2.clan.r = 3;
           this.cambia(o2);
         }
-      } else this.S.exec("DELETE FROM clan WHERE id=?", id);
+      } else {
+        for (const g of this.q("SELECT * FROM gue WHERE est<2 AND (a=? OR b=?)", id, id)) this.finG(g, g.a === id ? g.b : g.a, "se deshizo");
+        this.S.exec("DELETE FROM clan WHERE id=?", id);
+      }
     }
     this.S.exec("DELETE FROM clanm WHERE uid=?", u);
     const o = this.J.get(u);
@@ -3081,6 +3088,86 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       this.cambia(q);
     }
     this.m_cl(j);
+  }
+  // ---------- guerras de clanes: las dos partes aceptan; pelear entre enemigos no marca a nadie. Dura 3 dias o hasta 30 bajas
+  enG(j, o) {
+    if (!j.clan || !o.clan) return;
+    const x = j.clan.id, y = o.clan.id, t = Date.now();
+    return this.GU.find((g) => t < g.fin && (g.a === x && g.b === y || g.a === y && g.b === x));
+  }
+  delC(id, o) {
+    const s = typeof o === "string" ? { t: "av", m: o, k: "ev" } : o;
+    for (const q of this.J.values()) if (q.clan && q.clan.id === id) this.manda(q, s);
+  }
+  guL(c) {
+    const t = Date.now();
+    return { t: "gu", l: this.q("SELECT * FROM gue WHERE est<2 AND fin>? AND (a=? OR b=?)", t, c, c).map((g) => g.a === c ? { id: g.id, n: g.nb, e: g.est, y: g.pa, s: g.pb, fin: g.fin, mio: 1 } : { id: g.id, n: g.na, e: g.est, y: g.pb, s: g.pa, fin: g.fin, mio: 0 }), v: this.q("SELECT count(*) c FROM gue WHERE est=2 AND gan=?", c)[0].c };
+  }
+  guA(...I) {
+    for (const c of I) this.delC(c, this.guL(c));
+  }
+  finG(g, gan, mot) {
+    this.S.exec("UPDATE gue SET est=2,gan=? WHERE id=?", g.est ? gan : 0, g.id);
+    this.GU = this.GU.filter((q) => q.id !== g.id);
+    if (g.est) {
+      const n = gan === g.a ? g.na : gan === g.b ? g.nb : "", m = "Terminó la guerra entre " + g.na + " y " + g.nb + " (" + g.pa + " a " + g.pb + ")" + (mot ? ": " + (gan === g.a ? g.nb : g.na) + " " + mot : "") + ". " + (n ? "Gana " + n + "." : "Empate.");
+      this.todos({ t: "av", m, k: "ev" });
+    }
+    this.guA(g.a, g.b);
+  }
+  punto(g, o, j, t) {
+    if (t - (j.tgu || 0) < 18e4) return;
+    j.tgu = t;
+    const k = o.clan.id === g.a ? "pa" : "pb";
+    g[k]++;
+    this.S.exec("UPDATE gue SET " + k + "=" + k + "+1 WHERE id=?", g.id);
+    if (g[k] >= 30) return this.finG(g, o.clan.id);
+    this.guA(g.a, g.b);
+  }
+  relojG(t) {
+    for (const g of [...this.GU]) if (t >= g.fin) this.finG(g, g.pa > g.pb ? g.a : g.pb > g.pa ? g.b : 0);
+  }
+  m_gwd(j, d) {
+    const no = (m) => this.manda(j, { t: "cn", m }), t = Date.now();
+    if (!j.clan) return;
+    if (j.clan.r < 3) return no("Solo el líder declara guerras.");
+    const c = this.q("SELECT id,n FROM clan WHERE nk=?", nk(txt(d.n, 20)))[0];
+    if (!c) return no("No hay ningún clan con ese nombre.");
+    if (c.id === j.clan.id) return no("Ese es tu propio clan.");
+    this.S.exec("DELETE FROM gue WHERE est=0 AND fin<?", t);
+    const L = this.q("SELECT a,b FROM gue WHERE est<2 AND (a=? OR b=?)", j.clan.id, j.clan.id);
+    if (L.some((g) => g.a === c.id || g.b === c.id)) return no("Ya hay una guerra o un reto con ese clan.");
+    if (L.length >= 3) return no("Tu clan ya tiene 3 guerras o retos.");
+    if (t - (j.tgd || 0) < 2e4) return no("Espera un momento.");
+    j.tgd = t;
+    this.S.exec("INSERT INTO gue(a,b,na,nb,fin) VALUES(?,?,?,?,?)", j.clan.id, c.id, j.clan.n, c.n, t + 3 * 864e5);
+    this.delC(c.id, j.clan.n + " reta a tu clan a una guerra. El líder puede aceptarla en Gente, Clan.");
+    this.guA(j.clan.id, c.id);
+    no("Reto enviado. Empieza cuando su líder lo acepte.");
+  }
+  m_gwa(j, d) {
+    if (!j.clan || j.clan.r < 3) return;
+    const g = this.q("SELECT * FROM gue WHERE id=? AND b=? AND est=0 AND fin>?", ent2(d.id, 0, 1e9), j.clan.id, Date.now())[0];
+    if (!g) return this.manda(j, { t: "cn", m: "Ese reto ya no está." });
+    g.est = 1;
+    g.fin = Date.now() + 3 * 864e5;
+    this.S.exec("UPDATE gue SET est=1,fin=? WHERE id=?", g.fin, g.id);
+    this.GU.push(g);
+    this.todos({ t: "av", m: "¡Guerra! " + g.na + " contra " + g.nb + ". Gana quien llegue a 30 bajas o lleve más en tres días.", k: "ev" });
+    this.guA(g.a, g.b);
+  }
+  m_gwx(j, d) {
+    if (!j.clan || j.clan.r < 3) return;
+    const g = this.q("SELECT * FROM gue WHERE id=? AND est<2 AND (a=? OR b=?)", ent2(d.id, 0, 1e9), j.clan.id, j.clan.id)[0];
+    if (!g) return;
+    if (!g.est) {
+      this.S.exec("DELETE FROM gue WHERE id=?", g.id);
+      return this.guA(g.a, g.b);
+    }
+    this.finG(g, g.a === j.clan.id ? g.b : g.a, "se rindió");
+  }
+  m_gu(j) {
+    this.manda(j, j.clan ? this.guL(j.clan.id) : { t: "gu", l: [], v: 0 });
   }
   // ---------- mercado: el objeto queda guardado aqui hasta que alguien lo compra
   m_ml(j, d) {
