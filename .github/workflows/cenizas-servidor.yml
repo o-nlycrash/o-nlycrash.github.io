@@ -27,5 +27,5 @@ jobs:
           curl -sS -X PUT "https://api.cloudflare.com/client/v4/accounts/$CUENTA/workers/scripts/cenizas" \
             -H "Authorization: Bearer $LLAVE" \
             -F "metadata=@meta.json;type=application/json" \
-            -F "mundo.js=@cenizas/fuente/servidor/mundo-listo.js;type=application/javascript+module" > r.json
+            -F "mundo.js=@cenizas/fuente/servidor/mundo-listo.js;filename=mundo.js;type=application/javascript+module" > r.json
           node -e "const r=JSON.parse(require('fs').readFileSync('r.json'));console.log('subido:',r.success,JSON.stringify(r.errors));process.exit(r.success?0:1)"
