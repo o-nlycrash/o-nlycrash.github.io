@@ -1731,7 +1731,12 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       return new Response(JSON.stringify(b || {}), { status: b ? 200 : 404, headers: { "content-type": "application/json", "cache-control": "no-store" } });
     }
     const o = q.headers.get("Origin") || "", C = { "access-control-allow-origin": ORI.test(o) ? o : "null", "cache-control": "no-store" };
-    if (new URL(q.url).pathname === "/avisos") return new Response(JSON.stringify({ ahora: (/* @__PURE__ */ new Date()).toISOString(), jugando: this.J.size, maximo: this.mxj || 0, ...this.env.LEE && u0.searchParams.get("k") === this.env.LEE ? { reportes: this.q("SELECT id,n,m,c,t FROM repo ORDER BY id DESC LIMIT 60") } : {}, fallos: this.q("SELECT v,ap,m,n,t0,t1 FROM fallo ORDER BY t1 DESC LIMIT 60"), fluidez: this.q("SELECT v,ap,n,ms,lentos,pausas FROM fluidez ORDER BY v DESC LIMIT 60") }, null, 1), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+    if (new URL(q.url).pathname === "/avisos") return new Response(JSON.stringify({ ahora: (/* @__PURE__ */ new Date()).toISOString(), jugando: this.J.size, maximo: this.mxj || 0, ...this.env.LEE && u0.searchParams.get("k") === this.env.LEE ? { ...u0.searchParams.get("j") ? { jugador: (() => {
+      const u = this.uidDe(u0.searchParams.get("j"));
+      if (!u) return null;
+      const v2 = this.J.get(u.uid), r = v2 ? 0 : this.q("SELECT j FROM eco WHERE uid=?", u.uid)[0], E = v2 ? v2.E : r && JSON.parse(r.j);
+      return E && { n: u.n, on: !!v2, v: E.v, nivel: nivDe(E.exp), exp: E.exp, oro: dinero(E), sab: E.sab, eq: E.eq, sk: E.sk, moch: E.moch, cofre: E.cofre };
+    })() } : {}, reportes: this.q("SELECT id,n,m,c,t FROM repo ORDER BY id DESC LIMIT 60") } : {}, fallos: this.q("SELECT v,ap,m,n,t0,t1 FROM fallo ORDER BY t1 DESC LIMIT 60"), fluidez: this.q("SELECT v,ap,n,ms,lentos,pausas FROM fluidez ORDER BY v DESC LIMIT 60") }, null, 1), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
     if (q.method !== "POST" || !ORI.test(o)) return new Response("", { status: 403 });
     const t = Date.now();
     if (t - (this.ta || 0) > 6e4) {
