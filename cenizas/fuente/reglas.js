@@ -1,6 +1,6 @@
 // Reglas del combate, sin graficos: vocaciones, experiencia, habilidades, formulas y guardado.
 const rnd=(a,b)=>a+Math.random()*(b-a), ent=(a,b)=>Math.floor(rnd(a,b+1));
-import {aplicaE} from './encanta-datos.js'; import {aplicaG} from './oro-datos.js'; import {EQ,INICIO,TOPE,setDe,suma as datos} from './objetos.js'; import {TOMO3} from './tomo3.js'; import {TOMO4} from './tomo4.js'; import {DEFE,esRem} from './estilo.js'; import {TOMO5} from './invocador.js';
+import {aplicaE} from './encanta-datos.js'; import {aplicaG} from './oro-datos.js'; import {EQ,INICIO,TOPE,setDe,suma as datos} from './objetos.js'; import {TOMO3} from './tomo3.js'; import {TOMO4} from './tomo4.js'; import {DEFE,esRem} from './estilo.js'; import {TOMO5} from './invocador.js'; import {EQUI} from './equipo-datos.js';
 export const VOC=[
  {n:'Caballero',arma:'Espada',vida:170,vn:15,mana:55,mn:5,rv:1.2,rm:1,atk:10,arm:7,esc:1,alc:1.35,b:{arma:1.1,escudo:1.1,magia:3}},
  {n:'Paladín',arma:'Ballesta',vida:150,vn:10,mana:60,mn:15,rv:1,rm:1.4,atk:10,arm:6,esc:0,alc:5.6,dist:1,b:{arma:1.1,escudo:1.1,magia:1.4}},
@@ -37,6 +37,7 @@ export const HECH=[
 for(const TM of[TOMO3,TOMO4])TM(fis,mag).forEach((L,i)=>{HECH[i].push(...L);HECH[i].sort((a,b)=>a.niv-b.niv)});
 HECH.push(TOMO5(fis,mag));
 DEFE.forEach((H,i)=>{HECH[i].push({...H,f:H.t==='yo'?mag(.9,6,1.4,11):undefined});HECH[i].sort((a,b)=>a.niv-b.niv)});
+EQUI(mag).forEach((L,i)=>{HECH[i].push(...L);HECH[i].sort((a,b)=>a.niv-b.niv)});
 // los mas basicos de mago y druida ya dejan algo con que combinar
 HECH[2].find(H=>H.id==='llama').dot=[3,.10,'quema'];
 // runas: las usa cualquiera con el nivel y la magia que piden; gastan la piedra, no el mana. por: quien sabe grabarlas, gm: mana al grabar, gn: cuantas salen

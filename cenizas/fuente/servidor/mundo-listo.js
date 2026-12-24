@@ -1,3 +1,23 @@
+// ../g16/equipo-datos.js
+var RAP = /* @__PURE__ */ new Set(["jefe_13", "jefe_72", "jefe_78", "jefe_107"]);
+var GRU = { muralla: { tu: "recibes 20 % menos daño", v: 0, niv: 35, s: 20, cd: 45, r: 9, b: "muralla" }, marcha: { tu: "corres 40 % más rápido", v: 1, niv: 35, s: 20, cd: 45, r: 9, b: "prisa" }, filo: { tu: "pegas 15 % más", v: 2, niv: 35, s: 20, cd: 45, r: 9, b: "filo" }, brotes: { tu: "recuperas vida cada segundo", v: 3, niv: 16, s: 10, cd: 22, r: 5, b: "brota" }, marea: { tu: "recuperas maná cada segundo", v: 4, niv: 35, s: 15, cd: 45, r: 9, b: "marea" } };
+var curaMax = (l) => 300 + l * 42;
+var PESO = { aguanta: 0.35, cura: 0.35 };
+var AGS = 20;
+var suerte = (p, n) => Math.max(0.75, Math.min(1.6, 0.5 + 0.5 * p * n));
+var DIASP = 7;
+var TOPEP = 20;
+var EQUI = (mag2) => {
+  const G = (id, n, mana, x, fx, ti) => ({ id, n, mana, niv: GRU[id].niv, cd: GRU[id].cd, rad: GRU[id].r, t: "bufo", b: GRU[id].b, s: GRU[id].s, gru: 1, x, fx, ti, gr: 1 });
+  return [
+    [G("muralla", "Muralla de escudos", 120, "tú y tu grupo reciben 20 % menos daño", "pielp", [1, 0.84, 0.4])],
+    [G("marcha", "Marcha de caza", 110, "tú y tu grupo corren 40 % más rápido", "paso", [0.45, 0.85, 1])],
+    [G("filo", "Filo arcano", 160, "tú y tu grupo pegan 15 % más", "furia", [0.72, 0.45, 1])],
+    [{ id: "sio", n: "Savia compartida", mana: 85, niv: 12, cd: 1, t: "cura", amigo: 1, alc: 7, f: mag2(7, 58, 11, 100), fx: "bosque", ti: [1, 0.84, 0.4], gr: 1 }, { id: "siog", n: "Abrazo lejano", mana: 380, niv: 110, cd: 30, t: "cura", amigo: 1, alc: 8, f: mag2(30, 560, 46, 900), fx: "renacer", ti: [0.45, 0.85, 1], gr: 2 }],
+    [G("marea", "Marea de almas", 60, "tú y tu grupo recuperan maná cada segundo", "flujo", [0.35, 0.95, 0.85])]
+  ];
+};
+
 // ../g16/asaltos-datos.js
 var P = (k, c, x, y, nv, n, o) => ({ k, c, x, y, nv, n, o });
 var ASALTOS = [
@@ -746,6 +766,10 @@ for (const TM of [TOMO3, TOMO4]) TM(fis, mag).forEach((L, i) => {
 HECH.push(TOMO5(fis, mag));
 DEFE.forEach((H, i) => {
   HECH[i].push({ ...H, f: H.t === "yo" ? mag(0.9, 6, 1.4, 11) : void 0 });
+  HECH[i].sort((a, b) => a.niv - b.niv);
+});
+EQUI(mag).forEach((L, i) => {
+  HECH[i].push(...L);
   HECH[i].sort((a, b) => a.niv - b.niv);
 });
 HECH[2].find((H) => H.id === "llama").dot = [3, 0.1, "quema"];
@@ -1928,6 +1952,20 @@ var ACC = {
     quita(E, "runaB", 1);
     suma2(E, H.id, H.gn);
   },
+  pr(E, a) {
+    const q = (E.prem || []).find((q2) => q2.t === a.t);
+    if (!q || !q.L.length || Date.now() - q.t > DIASP * 864e5) return "Ese premio ya no está.";
+    let r = 0;
+    for (let i = 0; i < q.L.length; ) {
+      const o = q.L[i];
+      if (suma2(E, o[0], o[1])) {
+        q.L.splice(i, 1);
+        r++;
+      } else i++;
+    }
+    if (!r) return LLE;
+    E.prem = E.prem.filter((q2) => q2.L.length);
+  },
   lt(E, a, j, M2) {
     const c = j.cu && j.cu.get(a.c);
     if (!c || !c.L.length || hip(c.x - j.x, c.y - j.y) > 9) return "Ya no queda nada.";
@@ -2153,7 +2191,14 @@ function premioAs(E, a) {
   for (const [k, c] of L) if (suma2(E, k, c)) di.push([k, c]);
   return { ex, oro, L: di };
 }
-function vence(E, D2, s, b, x2, ob) {
+var guardaP = (E, n, L, t) => {
+  const v = (E.prem || []).filter((q) => q.L.length && t - q.t < DIASP * 864e5);
+  let id = t;
+  while (v.some((q) => q.t === id)) id++;
+  v.push({ n, t: id, L });
+  E.prem = v.slice(-TOPEP);
+};
+function vence(E, D2, s, b, x2, ob, su = 1) {
   const O = ob || {};
   const r = { ex: 0 };
   if (s > 0) gastaE(E);
@@ -2171,10 +2216,10 @@ function vence(E, D2, s, b, x2, ob) {
     if (z && z[0] === D2.k && T.cazo[z[0]] && z[1] < T.cazo[z[0]].n) z[1]++;
     if (D2.j && D2.llave) E.lla[D2.llave] = 1;
   }
-  if (b) r.L = D2.bot.filter((q) => Math.random() < q[1] * (O.ra && EQ[q[0]] ? 1 + O.ra : 1)).map(([k, , m, n]) => [k, Math.round((m + Math.floor(Math.random() * (n - m + 1))) * (k === "oro" && O.or ? 1 + O.or : 1))]);
+  if (b) r.L = D2.bot.filter((q) => Math.random() < q[1] * (EQ[q[0]] ? su : 1) * (O.ra && EQ[q[0]] ? 1 + O.ra : 1)).map(([k, , m, n]) => [k, Math.round((m + Math.floor(Math.random() * (n - m + 1))) * (k === "oro" && O.or ? 1 + O.or : 1))]);
   return r;
 }
-var PAR = { x: (E) => E.exp, b: (E) => E.banco, h: (E) => [E.asc, E.ben, E.sab, E.ad, E.mon, E.mar, E.dia.slice(0, 2), E.bol | 0, Math.ceil((E.des || 0) / 60)], z: (E) => E.caz, eq: (E) => E.eq, moch: (E) => E.moch, cofre: (E) => E.cofre, alm: (E) => E.alm, band: (E) => E.band, arc: (E) => E.arc, mue: (E) => [E.mue, E.mudo], casa: (E) => E.casa, lla: (E) => E.lla, enc: (E) => Object.fromEntries(Object.entries(E.enc || {}).map(([s, x]) => [s, [x[0], x[1], Math.ceil(x[2] / 60)]])), pag: (E) => E.pag || [0, 0], gra: (E) => [E.gra || {}, E.grn || 0], lu: (E) => [E.lu || [], E.dad && E.dad[0] === Math.floor((Date.now() - 5 * 36e5) / 864e5) ? E.dad[1] : 0], lg: (E) => {
+var PAR = { prem: (E) => (E.prem || []).filter((q) => q.L.length && Date.now() - q.t < DIASP * 864e5).map((q) => [q.n, q.t, q.L]), x: (E) => E.exp, b: (E) => E.banco, h: (E) => [E.asc, E.ben, E.sab, E.ad, E.mon, E.mar, E.dia.slice(0, 2), E.bol | 0, Math.ceil((E.des || 0) / 60)], z: (E) => E.caz, eq: (E) => E.eq, moch: (E) => E.moch, cofre: (E) => E.cofre, alm: (E) => E.alm, band: (E) => E.band, arc: (E) => E.arc, mue: (E) => [E.mue, E.mudo], casa: (E) => E.casa, lla: (E) => E.lla, enc: (E) => Object.fromEntries(Object.entries(E.enc || {}).map(([s, x]) => [s, [x[0], x[1], Math.ceil(x[2] / 60)]])), pag: (E) => E.pag || [0, 0], gra: (E) => [E.gra || {}, E.grn || 0], lu: (E) => [E.lu || [], E.dad && E.dad[0] === Math.floor((Date.now() - 5 * 36e5) / 864e5) ? E.dad[1] : 0], lg: (E) => {
   const n = nivDe(E.exp);
   return [LOG.map((q) => E.lg && E.lg[q.k] ? -1 : Math.floor(llevaL(E, q, n) / q.c * pasosL(q) + 1e-9)), E.tit || ""];
 }, al: (E) => E.v === 4 ? E.al || { rata: ALMAN } : 0, mis: (E) => E.mis, sk: (E) => E.sk };
@@ -2570,7 +2615,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     j.res = null;
     m ? this.eco(j, { q, m, o: d.o }, 1) : this.eco(j, r ? { q, r, o: d.o } : { q });
     if (!m && (d.o === "tt" || d.o === "lg")) this.cambia(j);
-    if (!m && ["gb", "gk", "lu", "da", "ap", "as", "bo", "ad", "me", "cp", "f", "mc", "zm", "e", "lg", "tt", "en", "pg", "ca", "to"].includes(d.o) || !m && d.o === "c" && EQ[d.a && d.a.k]) this.escribe(j);
+    if (!m && ["pr", "gb", "gk", "lu", "da", "ap", "as", "bo", "ad", "me", "cp", "f", "mc", "zm", "e", "lg", "tt", "en", "pg", "ca", "to"].includes(d.o) || !m && d.o === "c" && EQ[d.a && d.a.k]) this.escribe(j);
   }
   m_ae(j) {
     this.eco(j, {}, 1);
@@ -2727,6 +2772,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     }
     for (const j of J) j.mov = 0;
     for (const m of this.M.values()) {
+      if (m.j && !m.m && m.du && m.d.size && t - m.tp < 1500 && hip2(m.du.x - m.x, m.du.y - m.y) < 4.5) (m.ta || (m.ta = /* @__PURE__ */ new Map())).set(m.du.uid, (m.ta.get(m.du.uid) || 0) + 0.13);
       m.mov = m.gol = 0;
       if (m.m) {
         if (t > m.m) this.M.delete(m.id);
@@ -3017,6 +3063,54 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
   m_z(j, d) {
     if (CLA.test(d.k || "")) this.cerca(j.x, j.y, { t: "z", id: j.id, k: d.k, x: num2(d.x, -9999, 9999, null), y: num2(d.y, -9999, 9999, null) }, j);
   }
+  // ---------- equipo: curar a otro y apoyos de grupo. Lo que se cura a quien pelea con un jefe cuenta para el premio
+  m_cu(j, d) {
+    const o = this.por(d.id), t = Date.now();
+    if (!o || o === j || o.s === 2 || j.s === 2 || !(o.h > 0) || hip2(o.x - j.x, o.y - j.y) > 14 || o.cal && !(j.g && j.g === o.g)) return;
+    const z = j.cz || (j.cz = { t: 0, n: 0 });
+    z.n = Math.max(0, z.n - (t - z.t) * 8e-3);
+    z.t = t;
+    if (z.n > 9) return;
+    z.n++;
+    const V = VID[o.v], vm = V[0] + V[1] * (o.l - 1), q = ent2(d.d, 0, 1e7), n = Math.min(q, curaMax(j.l)), e = Math.min(n, Math.round(vm * (100 - o.h) / 100));
+    if (n < 1) return;
+    o.h = Math.min(100, o.h + e / vm * 100);
+    this.manda(o, { t: "cu", de: j.id, n: j.n, d: n });
+    if (e < 1) return;
+    for (const m of this.M.values()) if (!m.m && (m.j || this.as && this.as.S.has(m.id)) && hip2(m.x - o.x, m.y - o.y) < 20 && (m.du === o || m.d.has(o.uid) || m.ta && m.ta.has(o.uid))) {
+      if (m.j) {
+        (m.sn || (m.sn = /* @__PURE__ */ new Map())).set(j.uid, (m.sn.get(j.uid) || 0) + e);
+        m.vr = Math.max(m.vr || 0, vm);
+      }
+      if (this.as && this.as.S.has(m.id)) {
+        this.as.p.set(j.uid, (this.as.p.get(j.uid) || 0) + e);
+        break;
+      }
+    }
+  }
+  m_gb(j, d) {
+    const G = Object.hasOwn(GRU, String(d.k)) && GRU[d.k], t = Date.now();
+    if (!G || G.v !== j.v || j.l < G.niv || j.s === 2 || !j.g) return;
+    const c = j.cg || (j.cg = {});
+    if (t < (c[d.k] || 0)) return;
+    c[d.k] = t + G.cd * 900;
+    for (const o of j.g.l) if (o !== j && o.s !== 2 && hip2(o.x - j.x, o.y - j.y) <= G.r + 1.5) this.manda(o, { t: "gb", k: d.k, n: j.n });
+  }
+  // lo que aporto cada uno contra un jefe: daño, tiempo aguantandolo y curas a los demas. Suma 1
+  aporte(m) {
+    const S = (q) => {
+      let a = 0;
+      if (q) for (const v of q.values()) a += v;
+      return a;
+    }, D2 = S(m.d), A = S(m.ta), C = S(m.sn), wa = PESO.aguanta * Math.min(1, A / AGS), wc = C ? PESO.cura * Math.min(1, C / (m.vr || 1)) : 0, P2 = /* @__PURE__ */ new Map(), tt = 1 + wa + wc;
+    const mas = (q, w, s) => {
+      if (q && s > 0) for (const [u, v] of q) P2.set(u, (P2.get(u) || 0) + w * v / s / tt);
+    };
+    mas(m.d, 1, D2);
+    mas(m.ta, wa, A);
+    mas(m.sn, wc, C);
+    return P2;
+  }
   // ---------- monstruos compartidos: los mueve quien los provoco, pero la vida la lleva el servidor
   hereda(m) {
     let b = null, bd = 0;
@@ -3076,6 +3170,8 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (m && m.du === j) {
       m.du = null;
       m.d.clear();
+      m.ta = m.sn = null;
+      m.rt = 0;
       if (!(this.ev && this.ev.id === m.id)) {
         if (m.mu > 1) {
           m.mv = Math.round(m.mv / m.mu);
@@ -3087,8 +3183,9 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     }
   }
   m_mr(j, d) {
-    const m = this.M.get(d.id);
-    if (m && !m.m && hip2(m.x - j.x, m.y - j.y) < 12) {
+    const m = this.M.get(d.id), t = Date.now();
+    if (m && !m.m && j.s !== 2 && j.v === 0 && hip2(m.x - j.x, m.y - j.y) < 14 && (m.du === j || !(m.rt > t))) {
+      m.rt = t + num2(d.s, 0, 15, 0) * 1e3;
       m.du = j;
       m.tp = Date.now();
       this.cerca(m.x, m.y, { t: "mu", id: m.id, du: j.id, v: m.v });
@@ -3150,9 +3247,9 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
   }
   muere(m, t) {
     m.m = t + m.vu * 1e3;
-    const tot = [...m.d.values()].reduce((a, b) => a + b, 0) || 1, R = /* @__PURE__ */ new Map(), pa = /* @__PURE__ */ new Map();
+    const DD = m.j ? this.aporte(m) : m.d, com = !m.j || RAP.has(m.D.k), tot = [...DD.values()].reduce((a, b) => a + b, 0) || 1, R = /* @__PURE__ */ new Map(), pa = /* @__PURE__ */ new Map();
     let mej = null, md = 0;
-    for (const [u, d] of m.d) {
+    for (const [u, d] of DD) {
       const j = this.J.get(u);
       if (!j || hip2(j.x - m.x, j.y - m.y) > 40) continue;
       if (d > md) {
@@ -3169,25 +3266,27 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       const L = g.l.filter((o) => hip2(o.x - m.x, o.y - m.y) < VE), mx = Math.max(...L.map((o) => o.l)), ok = L.length > 1 && L.every((o) => o.l >= mx * 2 / 3);
       if (ok) for (const o of L) R.set(o, s * (1 + 0.2 * (L.length - 1)) / L.length);
       else for (const o of L) {
-        const d = m.d.get(o.uid);
+        const d = DD.get(o.uid);
         if (d) R.set(o, d / tot);
       }
     }
     let SH = null;
-    const TO = [];
+    const TO = [], np = [...DD.values()].filter((d) => d / tot > 0.02).length || 1;
     for (const o of this.J.values()) if (hip2(o.x - m.x, o.y - m.y) < VE + 6 || R.has(o)) {
-      const s = Math.min(1, (R.get(o) || 0) * (m.mu || 1)), mio = (m.d.get(o.uid) || 0) / tot;
-      const b = o === mej || m.j && mio > (m.j === 2 ? 4e-3 : 0.1) ? 1 : 0, w = s > 0 || b ? vence(o.E, m.D, s, b, this.x2(), this.ayuda(o)) : {};
+      const s = Math.min(1, (R.get(o) || 0) * (m.mu || 1)), mio = (DD.get(o.uid) || 0) / tot;
+      const b = o === mej || !com && mio > (m.j === 2 ? 4e-3 : 0.1) ? 1 : 0, w = s > 0 || b ? vence(o.E, m.D, s, b, this.x2(), this.ayuda(o), com ? 1 : suerte(mio, np)) : {};
       let c;
+      if (!com && w.L && w.L.length) guardaP(o.E, m.D.n, w.L, t);
       if (w.L && w.L.length) {
         c = this.id++;
-        if (!m.j) SH = { id: c, q: { L: w.L, x: m.x, y: m.y, t, pub: t + 1e4, ok: new Set([...R.keys()].map((r) => r.uid).concat([...m.d.keys()])), de: 0 } };
+        if (com) SH = { id: c, q: { L: w.L, x: m.x, y: m.y, t, pub: t + 1e4, ok: new Set([...R.keys()].map((r) => r.uid).concat([...DD.keys()])), de: 0 } };
         if (o.cu.size > 50) {
           for (const [k, q] of o.cu) if (t - q.t > 24e4 || o.cu.size > 200) o.cu.delete(k);
         }
         o.cu.set(c, SH && SH.id === c ? SH.q : { L: w.L, x: m.x, y: m.y, t });
       }
-      TO.push([o, { t: "mm", id: m.id, s: +s.toFixed(4), b, q: mej ? mej.n : "", ex: w.ex || 0, L: w.L, c, u: o.uq, S: w.ex ? this.partes(o) : void 0 }]);
+      TO.push([o, { t: "mm", id: m.id, s: +s.toFixed(4), b, q: mej ? mej.n : "", ap: m.j && mio > 0 ? +mio.toFixed(3) : void 0, ex: w.ex || 0, L: w.L, c, u: o.uq, S: w.ex ? this.partes(o) : void 0 }]);
+      if (m.j && w.L) this.escribe(o);
     }
     for (const [o, q] of TO) {
       if (SH && !q.c && hip2(o.x - m.x, o.y - m.y) < VE + 6) {
