@@ -1125,6 +1125,44 @@ var TODAS = (1 << PAG.length) - 1;
 var expPag = (n) => Math.round((expDe(n + 1) - expDe(n)) * 0.05);
 var abreSec = (i) => i * 3 + 2;
 
+// ../g16/logros-datos.js
+var lo = (k) => (E) => E.lo && E.lo[k] || 0;
+var bits = (n) => {
+  let c = 0;
+  for (; n; n &= n - 1) c++;
+  return c;
+};
+var mis = (E) => Object.values(E.mis).filter((v) => v === 1).length;
+var LOG = [
+  { k: "m1", g: "Combate", n: "Primera sangre", d: "Derrota 100 monstruos", c: 100, v: lo("m"), o: 500 },
+  { k: "m2", g: "Combate", n: "Oficio de cazador", d: "Derrota 1.000 monstruos", c: 1e3, v: lo("m"), o: 5e3, t: "Cazador" },
+  { k: "m3", g: "Combate", n: "Nadie queda en pie", d: "Derrota 10.000 monstruos", c: 1e4, v: lo("m"), o: 6e4, t: "Exterminador" },
+  { k: "j1", g: "Combate", n: "El más grande cae más fuerte", d: "Derrota 5 jefes", c: 5, v: lo("j"), o: 3e3, t: "Matagigantes" },
+  { k: "j2", g: "Combate", n: "Tronos vacíos", d: "Derrota 60 jefes", c: 60, v: lo("j"), o: 5e4, t: "Verdugo de reyes" },
+  { k: "a1", g: "Combate", n: "De este muro no pasan", d: "Resiste 3 asaltos", c: 3, v: lo("a"), o: 4e3, t: "Defensor" },
+  { k: "a2", g: "Combate", n: "La muralla eres tú", d: "Resiste 30 asaltos", c: 30, v: lo("a"), o: 6e4, t: "Muralla viviente" },
+  { k: "n1", g: "Camino", n: "Ya no eres novato", d: "Llega al nivel 20", c: 20, v: (E, n) => n, o: 1e3 },
+  { k: "n2", g: "Camino", n: "Medio centenar", d: "Llega al nivel 50", c: 50, v: (E, n) => n, o: 5e3, t: "Veterano" },
+  { k: "n3", g: "Camino", n: "Tres cifras", d: "Llega al nivel 100", c: 100, v: (E, n) => n, o: 2e4, t: "Centurión" },
+  { k: "n4", g: "Camino", n: "Te conocen en los puertos", d: "Llega al nivel 200", c: 200, v: (E, n) => n, o: 8e4, t: "Héroe" },
+  { k: "n5", g: "Camino", n: "Ya cantan sobre ti", d: "Llega al nivel 350", c: 350, v: (E, n) => n, o: 2e5, t: "Leyenda" },
+  { k: "n6", g: "Camino", n: "No queda más arriba", d: "Llega al nivel 500", c: 500, v: (E, n) => n, o: 5e5, t: "Inmortal" },
+  { k: "c1", g: "Camino", n: "Otra vez de pie", d: "Cae 10 veces y sigue jugando", c: 10, v: lo("c"), o: 1e3, t: "Terco" },
+  { k: "q1", g: "Historia", n: "Alguien tenía que hacerlo", d: "Cumple 10 misiones", c: 10, v: mis, o: 2e3 },
+  { k: "q2", g: "Historia", n: "El reino te debe una", d: "Cumple 50 misiones", c: 50, v: mis, o: 25e3, t: "Mano del reino" },
+  { k: "q3", g: "Historia", n: "Quién estaba de guardia", d: "Termina La última guardia", c: 1, v: (E) => E.mis.u22 === 1 ? 1 : 0, o: 2e5, t: "La última guardia" },
+  { k: "p1", g: "Historia", n: "Letra pequeña", d: "Encuentra 6 páginas del Diario de Ilva", c: 6, v: (E) => bits(E.pag ? E.pag[0] : 0), o: 2e3, t: "Lector" },
+  { k: "p2", g: "Historia", n: "Nadie lo olvidará", d: "Encuentra las 24 páginas", c: 24, v: (E) => bits(E.pag ? E.pag[0] : 0), o: 5e4, t: "Voz de Ilva" },
+  { k: "p3", g: "Historia", n: "Bajo tus pies", d: "Desentierra los 8 tesoros", c: 8, v: (E) => bits(E.pag ? E.pag[1] : 0), o: 8e4, t: "Buscatesoros" },
+  { k: "f1", g: "Oficios", n: "Hierro vivo", d: "Lleva puesta una pieza mejorada a +5", c: 5, v: (E) => Math.max(0, ...Object.values(E.eq).map((x) => x && x[1] || 0)), o: 5e3, t: "Herrero de corazón" },
+  { k: "z1", g: "Oficios", n: "Paciencia", d: "Pesca 50 veces", c: 50, v: lo("p"), o: 4e3, t: "Pescador" },
+  { k: "g1", g: "Oficios", n: "Techo propio", d: "Alquila una casa", c: 1, v: (E) => E.casa ? 1 : 0, o: 2e3 },
+  { k: "r1", g: "Oficios", n: "Cuentas claras", d: "Guarda 1.000.000 de oro en el banco", c: 1e6, v: (E) => E.banco, o: 2e4, t: "Magnate" },
+  { k: "b1", g: "Oficios", n: "Establo lleno", d: "Consigue 4 monturas con misiones", c: 4, v: (E) => E.mon.length, o: 2e4, t: "Jinete" }
+];
+var POL = Object.fromEntries(LOG.map((q) => [q.k, q]));
+var pasosL = (q) => q.c <= 500 ? q.c : 20;
+
 // ../g16/comida.js
 var COMIDA = {
   calabaza: { m: 4 },
@@ -1325,6 +1363,11 @@ var van = (E, q, i) => {
 var activa = (E, q) => Array.isArray(E.mis[q.id]);
 var lista = (E, q) => activa(E, q) && q.obj.every((b, i) => van(E, q, i) >= de(b));
 var reserva = (E, k) => MIS.reduce((a, q) => a + (activa(E, q) ? q.obj.reduce((s, b) => s + (b.t === k ? b.k : 0), 0) : 0), 0);
+var cta_ = (E, k) => {
+  const L = E.lo || (E.lo = {});
+  L[k] = (L[k] || 0) + 1;
+};
+var llevaL = (E, q, n) => Math.min(q.c, Math.max(0, q.v(E, n) || 0));
 var suben = (E, f) => {
   for (const q of MIS) if (activa(E, q)) q.obj.forEach((b, i) => {
     if (f(b) && E.mis[q.id][i] < de(b)) E.mis[q.id][i]++;
@@ -1511,6 +1554,19 @@ var ACC = {
       else j.tan = t;
     }
     if (k && !suma2(E, k, 1)) return LLE;
+    if (k) cta_(E, "p");
+  },
+  // logros: cobrar (k) y elegir que titulo ven los demas
+  lg(E, a) {
+    const q = has(POL, a.k) && POL[a.k];
+    if (!q || E.lg && E.lg[q.k] || llevaL(E, q, nivDe(E.exp)) < q.c) return MAL;
+    (E.lg || (E.lg = {}))[q.k] = 1;
+    cobra(E, q.o);
+    if (q.t && !E.tit) E.tit = q.k;
+  },
+  tt(E, a) {
+    if (a.k !== "" && !(has(POL, a.k) && POL[a.k].t && E.lg && E.lg[a.k])) return MAL;
+    E.tit = a.k;
   },
   // tirar al suelo y recoger: el objeto sale de la mochila antes de aparecer, y desaparece del suelo antes de entrar en otra
   ti(E, a, j, x) {
@@ -1580,6 +1636,7 @@ var ACC = {
   },
   // caer: la mochila que llevas queda en el suelo donde caiste. Cada bendicion da 20 % de conservarla; el amuleto del alma la salva siempre, y antes del nivel 8 no se cae
   ca(E, a, j, x) {
+    cta_(E, "c");
     const n0 = nivDe(E.exp), b = E.ben, am = E.eq.amuleto, al2 = am && EQ[am[0]].alma, k = ASC[E.asc].pier * (1 - 0.15 * b) * (al2 ? 0.5 : 1), L = E.moch.filter((o) => o[0] !== "carta");
     E.exp -= Math.floor(E.exp * k);
     if (L.length && (j.cal === 2 || n0 >= 8 && !al2 && Math.random() >= b * 0.2) && x && x.tumba && x.tumba(j, L)) E.moch = E.moch.filter((o) => o[0] === "carta");
@@ -1767,6 +1824,7 @@ var gastaE = (E) => {
 function premioAs(E, a) {
   const n = topeAs(a, nivDe(E.exp)), ex = Math.round((expDe(n + 1) - expDe(n)) * 0.25), oro = Math.round(n * 45 / 10) * 10 + 100, L = [[n < 40 ? "vidaG" : n < 100 ? "vidaU" : n < 200 ? "vidaS" : "vidaR", 4], [n < 40 ? "manaG" : n < 100 ? "manaU" : n < 200 ? "manaS" : "manaR", 4], ["r_fin", 3], ["sello", 1]];
   E.exp += ex;
+  cta_(E, "a");
   cobra(E, oro);
   const di = [];
   for (const [k, c] of L) if (suma2(E, k, c)) di.push([k, c]);
@@ -1776,6 +1834,8 @@ function vence(E, D2, s, b, x2) {
   const r = { ex: 0 };
   if (s > 0) gastaE(E);
   if (s > 0) {
+    cta_(E, "m");
+    if (D2.j) cta_(E, "j");
     r.ex = Math.max(1, Math.round(D2.exp * etapaExp(nivDe(E.exp)) * s * (x2 ? 2 : 1) * (E.pag && E.pag[0] === TODAS ? BONOH : 1) * gastaD(E)));
     E.exp += r.ex;
     suben(E, (q) => q.m && q.m.includes(D2.k));
@@ -1786,7 +1846,10 @@ function vence(E, D2, s, b, x2) {
   if (b) r.L = D2.bot.filter((q) => Math.random() < q[1]).map(([k, , m, n]) => [k, m + Math.floor(Math.random() * (n - m + 1))]);
   return r;
 }
-var PAR = { x: (E) => E.exp, b: (E) => E.banco, h: (E) => [E.asc, E.ben, E.sab, E.ad, E.mon, E.mar, E.dia.slice(0, 2), E.bol | 0, Math.ceil((E.des || 0) / 60)], z: (E) => E.caz, eq: (E) => E.eq, moch: (E) => E.moch, cofre: (E) => E.cofre, alm: (E) => E.alm, band: (E) => E.band, arc: (E) => E.arc, mue: (E) => [E.mue, E.mudo], casa: (E) => E.casa, lla: (E) => E.lla, enc: (E) => Object.fromEntries(Object.entries(E.enc || {}).map(([s, x]) => [s, [x[0], x[1], Math.ceil(x[2] / 60)]])), pag: (E) => E.pag || [0, 0], mis: (E) => E.mis, sk: (E) => E.sk };
+var PAR = { x: (E) => E.exp, b: (E) => E.banco, h: (E) => [E.asc, E.ben, E.sab, E.ad, E.mon, E.mar, E.dia.slice(0, 2), E.bol | 0, Math.ceil((E.des || 0) / 60)], z: (E) => E.caz, eq: (E) => E.eq, moch: (E) => E.moch, cofre: (E) => E.cofre, alm: (E) => E.alm, band: (E) => E.band, arc: (E) => E.arc, mue: (E) => [E.mue, E.mudo], casa: (E) => E.casa, lla: (E) => E.lla, enc: (E) => Object.fromEntries(Object.entries(E.enc || {}).map(([s, x]) => [s, [x[0], x[1], Math.ceil(x[2] / 60)]])), pag: (E) => E.pag || [0, 0], lg: (E) => {
+  const n = nivDe(E.exp);
+  return [LOG.map((q) => E.lg && E.lg[q.k] ? -1 : Math.floor(llevaL(E, q, n) / q.c * pasosL(q) + 1e-9)), E.tit || ""];
+}, mis: (E) => E.mis, sk: (E) => E.sk };
 
 // mundo.js
 var LANZA = Date.UTC(2026, 11, 24, 1);
@@ -2076,7 +2139,8 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     j.uq = q;
     if (d.o === "sk") j.sg.sk = "";
     m ? this.eco(j, { q, m, o: d.o }, 1) : this.eco(j, { q });
-    if (!m && ["ap", "as", "bo", "ad", "me", "cp", "f", "mc", "zm", "e", "en", "pg", "ca", "to"].includes(d.o) || !m && d.o === "c" && EQ[d.a && d.a.k]) this.escribe(j);
+    if (!m && (d.o === "tt" || d.o === "lg")) this.cambia(j);
+    if (!m && ["ap", "as", "bo", "ad", "me", "cp", "f", "mc", "zm", "e", "lg", "tt", "en", "pg", "ca", "to"].includes(d.o) || !m && d.o === "c" && EQ[d.a && d.a.k]) this.escribe(j);
   }
   m_ae(j) {
     this.eco(j, {}, 1);
@@ -2188,7 +2252,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     for (const j of this.J.values()) this.manda(j, o);
   }
   ficha(j) {
-    return { t: "f", id: j.id, n: j.n, v: j.v, l: j.l, k: j.k, x: j.x, y: j.y, a: j.a, h: j.h, s: j.s, c: j.cal, cl: j.clan ? j.clan.n : "", g: j.g ? j.g.id : 0, mo: j.mo || 0 };
+    return { t: "f", id: j.id, n: j.n, v: j.v, l: j.l, k: j.k, x: j.x, y: j.y, a: j.a, h: j.h, s: j.s, c: j.cal, cl: j.clan ? j.clan.n : "", g: j.g ? j.g.id : 0, mo: j.mo || 0, ti: j.E && j.E.tit || "" };
   }
   x2() {
     const d = new Date(Date.now() - 5 * 36e5).getUTCDay();

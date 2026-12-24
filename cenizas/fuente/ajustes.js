@@ -28,6 +28,7 @@ export function arrancaAjustes(x){ X=x; const val=k=>({lee:()=>A[k],pone:v=>pon(
     ['Comida y cocina','La comida te recupera vida y maná poco a poco mientras cazas. Se compra en las tabernas, y ahí mismo puedes cocinar platos con lo que sueltan los animales y lo que pescas.'],
     ['Pesca','Compra caña y lombrices donde venden comida, acércate al agua y toca Pescar. Cuando salga ¡Jala!, toca rápido.'],
     ['Estatuas de entrenamiento','En el pueblo de inicio, al norte, entre la casa de vecinos y la de Leona. Elige qué practicar y cierra el juego: tu personaje sigue mejorando mientras no estás.'],
+    ['Logros y títulos','En el cuadro de Misiones, pestaña Logros. Cada logro paga oro y muchos dan un título que los demás ven debajo de tu nombre: elige cuál llevar.'],
     ['Asaltos a las ciudades','Cada dos horas, a la media, una horda ataca las afueras de una ciudad. Sale un aviso, dos espadas cruzadas en el mapa y cuántos enemigos quedan. Son cuatro oleadas y hay 25 minutos. Todos los que ayuden ganan un cuarto de nivel, oro y pociones.'],
     ['Encantamientos','Desde el nivel 30, cualquier herrero puede encantar tu arma, escudo, casco, armadura y botas con materiales de monstruos: robo de vida, golpe crítico, protección, velocidad y más. Duran 20 horas y solo se gastan mientras peleas.'],
     ['El Diario de Ilva y los tesoros','Hay 24 páginas perdidas por el mundo que cuentan qué pasó aquí. En Ciclopedia, Historia, ves dónde dicen que está cada una. Cada tres páginas trae un acertijo: resuélvelo, ve al lugar, busca un brillo en el suelo y cava.'],
