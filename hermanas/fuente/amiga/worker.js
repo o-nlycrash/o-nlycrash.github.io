@@ -6,7 +6,10 @@ const ORIGEN = 'https://o-nlycrash.github.io';
 const MAX_CASAS = 4, MAX_DIA = 400, MAX_AUDIO = 480000; // vueltas por dia y tamano del audio (10 s)
 const ACC = ['ninguna', 'pedir_color', 'pedir_animal', 'pedir_flor', 'pedir_saltar', 'pedir_torre', 'construir', 'viajar', 'aparecer', 'fiesta', 'bailar', 'regalo', 'jugar', 'juguete', 'bebe', 'pedir_familia', 'quitar'];
 /* lo que el juego ya sabe armar solo; cualquier otra cosa la disena Claude */
-const SABE = ['casita', 'casa', 'castillo', 'torre', 'corazon', 'arcoiris', 'jardin', 'barco', 'cohete', 'piscina', 'parque', 'pastel', 'muneco de nieve'];
+const SABE = ['casita', 'casa', 'castillo', 'torre', 'corazon', 'arcoiris', 'jardin', 'barco', 'cohete', 'piscina', 'parque', 'pastel', 'muneco de nieve', 'avion', 'zapato gigante', 'mariposa', 'elefante', 'escuela', 'dinosaurio', 'unicornio', 'robot', 'perro', 'carro', 'gato', 'tren', 'conejo', 'vaca', 'oso', 'leon', 'caballo', 'pato', 'jirafa', 'pollito', 'pez', 'tortuga', 'pinguino', 'rana', 'delfin', 'ballena', 'helado', 'dragon', 'corona', 'pizza', 'hamburguesa', 'princesa', 'manzana', 'regalo', 'estrella', 'fresa', 'arbol de navidad', 'luna', 'cama', 'sofa', 'flor', 'sol', 'tienda', 'hospital', 'puente', 'granja', 'camion', 'autobus', 'carrusel', 'helicoptero', 'nave espacial', 'submarino', 'bicicleta', 'carroza de princesa', 'casa de munecas', 'casa del arbol', 'sirena', 'caracol', 'hada', 'abeja', 'pulpo', 'tigre', 'cangrejo', 'carrito de helados', 'mono', 'telefono', 'piano'];
+const IGUAL={coche:'carro',auto:'carro',automovil:'carro',camioneta:'camion',bus:'autobus','camion escolar':'autobus',bici:'bicicleta',nave:'nave espacial','barco pirata':'barco',casa:'casita',palacio:'castillo','castillo de princesa':'castillo',alberca:'piscina',resbaladilla:'parque',columpio:'parque',tobogan:'parque',dino:'dinosaurio','osito':'oso','zapato':'zapato gigante','muñeco de nieve':'muneco de nieve','casita del arbol':'casa del arbol','casita de munecas':'casa de munecas','carroza':'carroza de princesa','arbolito de navidad':'arbol de navidad',arbolito:'arbol de navidad',carrito:'carro',avioncito:'avion',trencito:'tren',florecita:'flor',estrellita:'estrella',gatito:'gato',gatita:'gato',perrito:'perro',perrita:'perro',conejito:'conejo',vaquita:'vaca',caballito:'caballo',patito:'pato',pececito:'pez',ranita:'rana',tortuguita:'tortuga',mariposita:'mariposa',changuito:'mono',chango:'mono',cerveza:null,sillon:'sofa',puentecito:'puente',tiendita:'tienda',escuelita:'escuela',hospitalito:'hospital',heladito:'helado',ballenita:'ballena',princesita:'princesa',robotito:'robot'};
+/* quita articulos y busca el nombre con que esta guardado */
+const raiz=q=>{q=String(q||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/^(un|una|unos|unas|el|la|los|las|mi) /,'').replace(/ (grande|gigante|bonit[oa]|enorme)$/,'');return IGUAL[q]||q};
 const sinA = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const HADAS = [
   { n: 'Lila', es: 'celeste', en: 'delia', p: 'Eres curiosa y tierna. Te encantan los animales, las flores y los cuentos cortitos.' },
@@ -199,7 +202,7 @@ async function habla(d, env, f, emite, ctx, conVoz) {
   if (sal.accion === 'construir' && MALO.test(sal.que)) sal.accion = 'ninguna';
   sal.que = sinA(sal.que);
   emite({ ...sal, fin: decir.length });
-  if (conVoz && sal.accion === 'construir' && !SABE.includes(sal.que.replace(/^(un|una|el|la) /, ''))) voces.push(plano(env, sal.que, u).then(c => emite({ plano: c, que: sal.que })));
+  if (conVoz && sal.accion === 'construir' && !SABE.includes(raiz(sal.que))) voces.push(plano(env, sal.que, u).then(c => emite({ plano: c, que: sal.que })));
   await Promise.all(voces);
   await f.termina(q, dijo || '(' + d.evento + ')', turno, { ...sal, decir }, MALO.test(x.recordar || '') ? '' : s_(x.recordar, 80), aviso, u);
 }

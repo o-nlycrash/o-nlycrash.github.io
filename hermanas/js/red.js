@@ -20,9 +20,9 @@ const RED={on:false,cod:localStorage.getItem('h_sala')||'',estado:'apagado',peer
   if(this.on)await this.apaga(true);this.avisa('Conectando…');
   try{const d=await Promise.race([this.bd(),new Promise((_,j)=>setTimeout(()=>j(new Error('lento')),15000))]),S='coop/hermanas_'+cod,s=await d.get(S);
    if(!s){if(!crear){this.avisa('Ese código no existe. Revísalo o crea uno nuevo.');return false}await d.set(S,{h:d.uid,v:1})}
-   else if(![s.h,s.gu,s.g2u,s.g3u].includes(d.uid)){const l=['gu','g2u','g3u'].find(k=>!s[k]);if(!l){this.avisa('Ya hay 4 iPads con ese código. Crea uno nuevo.');return false}await d.set(S+'/'+l,d.uid)}
+   else if(![s.h,s.gu,s.g2u,s.g3u].includes(d.uid)){const l=['gu','g2u','g3u'].find(k=>!s[k]);if(!l){this.lleno=true;this.trasp=s.b||null;this.avisa('Ya hay 4 iPads con ese código. Crea uno nuevo.');return false}await d.set(S+'/'+l,d.uid)}
    this.S=S;this.cod=cod;localStorage.setItem('h_sala',cod);this.pid=Math.random().toString(36).slice(2,10);this.peers={};this.on=true;this.t0=Date.now();this.off=[];
-   const pe=JSON.parse(localStorage.getItem('h_pend')||'{}'),loc=window.CUBOS_EDITS?window.CUBOS_EDITS():JSON.parse(localStorage.getItem('h_cubos')||'{}');
+   const pe=JSON.parse(localStorage.getItem('h_pend')||'{}'),loc=this.trasp||(window.CUBOS_EDITS?window.CUBOS_EDITS():JSON.parse(localStorage.getItem('h_cubos')||'{}'));this.trasp=null;
    /* el mundo de la sala manda; lo que se construyo sin conexion se agrega */
    const sb=(s&&s.b)||{},sube=s&&s.b?pe:loc;const up={};for(const k in sube)up[k]=sube[k];if(Object.keys(up).length)await d.upd(S+'/b',up);localStorage.setItem('h_pend','{}');
    this.b=Object.assign({},sb,up);if(this.alMundo)this.alMundo(this.b);localStorage.setItem('h_cubos',JSON.stringify(this.b));

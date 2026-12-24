@@ -95,3 +95,38 @@ const JUEGOS=[['escondidas','Escondidas','arbol','#cdeec0'],['luces','Verde y ro
 /* repasa sin repetir hasta agotar la lista */
 const YA={};function sinRep(k,n){let l=YA[k];if(!l||!l.length){l=YA[k]=[...Array(n).keys()].sort(()=>Math.random()-.5)}return l.pop()}
 const OI_=['¡Ya te oí!','¡Ajá!','A ver, a ver.','¡Qué bien!'];/* lo primero que dice al oirla */
+LECC.push(
+['Mamá y papá te cuidan porque te quieren muchísimo.','familia','family'],
+['Dale un abrazo a mamá o a papá cuando puedas. ¡Les va a encantar!','abrazo','hug'],
+['Para decir te quiero en inglés, se dice así.','te quiero','I love you'],
+['Cuando mamá o papá te llaman, vamos rápido y contentas.','ya voy','I\'m coming'],
+['Ayudar a poner la mesa hace feliz a tu familia.','ayudar','help'],
+['Decir la verdad siempre es lo mejor, aunque cueste un poquito.','verdad','truth'],
+['Tu hermana es tu amiga para toda la vida. Cuídala mucho.','hermana','sister'],
+['Los abuelitos saben muchos cuentos. Pídeles uno.','abuela','grandma'],
+['Al despertar decimos buenos días.','buenos días','good morning'],
+['Antes de dormir decimos buenas noches.','buenas noches','good night'],
+['Si no sabes algo, puedes pedir ayuda.','ayúdame','help me'],
+['Cuando conoces a alguien, dices tu nombre y sonríes.','mucho gusto','nice to meet you'],
+['Un bebé llora porque todavía no sabe decir lo que necesita.','bebé','baby'],
+['A los bebés les hablamos bajito y los tocamos con mucho cuidado.','suave','gentle']);
+Object.assign(D,{bebe:['bebé','baby'],osito:['osito','teddy bear'],muneca:['muñeca','doll'],carreola:['carreola','stroller']});
+const JUGS=['bebe','pelota','osito','muneca','globo'],esJ=e=>JUGS.includes(e.k);
+JUEGOS.splice(4,0,['bebe','Bebé','bebe','#dcefff']);JUEGOS.push(['juguetes','Juguetes','osito','#ffe6cf']);
+const MAGIA=[['casita','Casa','casa','house','#ffd9ec'],['castillo','Castillo','castillo','castle','#e4dbff'],['barco','Barco','barco','boat','#d8ebff'],['cohete','Cohete','cohete','rocket','#ffe0d6'],['parque','Parque','parque','playground','#cdeec0'],['piscina','Piscina','piscina','pool','#d5f3ff'],['pastel','Pastel','pastel','cake','#ffe6f1'],['muneco de nieve','Muñeco de nieve','muñeco de nieve','snowman','#eaf4ff'],['corazon','Corazón','corazón','heart','#ffd3de'],['arcoiris','Arcoíris','arcoíris','rainbow','#fff0b8']];
+const JUGT=[['pelota','Pelota','pelota','ball','#fff0b8'],['osito','Osito','osito','teddy bear','#ffe6cf'],['muneca','Muñeca','muñeca','doll','#ffd9ec'],['globo','Globo','globo','balloon','#ffe0d6']];
+/* cuidar al bebe: [clave, letrero, lo que quiere, en ingles, frase al cuidarlo] */
+const CUIDA=[['leche','Leche','leche','milk','#fff6dc','La leche lo ayuda a crecer fuerte.'],['abrazo','Abrazo','un abrazo','a hug','#ffd3de','Los abrazos lo hacen sentir seguro.'],['bano','Baño','un baño','a bath','#d5f3ff','El agua tibia lo deja limpio y fresquito.'],['dormir','Dormir','dormir','to sleep','#e4dbff','Shh, bajito. El bebé tiene sueño.'],['cantar','Cantar','una canción','a song','#fff0b8','Cantarle lo pone muy contento.'],['pasear','Pasear','pasear','a walk','#cdeec0','Lo llevamos en su carreola, despacito.']];
+/* dibujos nuevos */
+const _cosaH=cosa;cosa=function(k,x,y,r){if(k==='osito')return carita('oso',x,y+r*.08,r*.86);if(k==='muneca')return muneca(x,y+r*.98,r/92,{pelo:1,cpelo:3,piel:1,ropa:4,pat:1,acc:2},{t:1,feliz:true});
+ if(k==='bebe'){bola(x,y,r*.8,r*.76,'#ffdcc2');for(const q of[-1,1])bola(x+q*r*.78,y+r*.05,r*.16,r*.18,'#ffdcc2');ojo(x-r*.3,y-r*.05,r*.16);ojo(x+r*.3,y-r*.05,r*.16);el(x-r*.5,y+r*.2,r*.14,r*.09,'rgba(255,90,130,.4)');el(x+r*.5,y+r*.2,r*.14,r*.09,'rgba(255,90,130,.4)');el(x,y+r*.36,r*.22,r*.17,'#ff8fc4');el(x,y+r*.36,r*.1,r*.1,'#fff');linea('#8a5634',r*.09,x-r*.06,y-r*.7,'q',x+r*.22,y-r*.98,x+r*.12,y-r*.62);return}
+ if(k==='carreola'){via('#ff8fc4',x-r*.7,y-r*.1,x+r*.62,y-r*.1,'q',x+r*.55,y+r*.5,x,y+r*.5,'q',x-r*.62,y+r*.5,x-r*.7,y-r*.1);via('#8d6bf0',x,y-r*.16,x-r*.7,y-r*.16,'q',x-r*.66,y-r*.82,x,y-r*.84);linea('#6a5a9a',r*.1,x+r*.6,y-r*.1,x+r*.92,y-r*.6);for(const q of[-.4,.4]){el(x+q*r,y+r*.7,r*.2,r*.2,'#5b4a57');el(x+q*r,y+r*.7,r*.09,r*.09,'#fff')}return}
+ return _cosaH(k,x,y,r)};
+function dibCui(k,x,y,r){if(k==='abrazo')return corazon(x,y,r*.85,'#ff4f7f');if(k==='dormir')return cosa('luna',x,y,r);if(k==='pasear')return cosa('carreola',x,y,r);
+ if(k==='bano'){for(const a of[[-.35,.1,.42],[.35,.25,.32],[.1,-.42,.28],[.55,-.3,.15]]){el(x+a[0]*r,y+a[1]*r,a[2]*r,a[2]*r,'#8fdcff');el(x+a[0]*r-a[2]*r*.3,y+a[1]*r-a[2]*r*.35,a[2]*r*.25,a[2]*r*.2,'#fff')}return}
+ if(k==='leche'){rr(x-r*.34,y-r*.35,r*.68,r*1.15,r*.2,'#e6f2ff');rr(x-r*.34,y+r*.05,r*.68,r*.75,r*.2,'#fffdf4');rr(x-r*.4,y-r*.5,r*.8,r*.22,r*.08,'#ff8fc4');via('#ffcfae',x-r*.18,y-r*.5,'q',x,y-r*1.15,x+r*.18,y-r*.5);return}
+ if(k==='cantar'){el(x-r*.35,y+r*.45,r*.24,r*.18,'#8d6bf0',-.3);el(x+r*.4,y+r*.3,r*.24,r*.18,'#8d6bf0',-.3);linea('#8d6bf0',r*.11,x-r*.13,y+r*.4,x-r*.13,y-r*.5,x+r*.62,y-r*.65,x+r*.62,y+r*.25)}}
+
+/* cada vez que abren la magia salen cosas distintas */
+const MAG2=['gato','perro','conejo','unicornio','vaca','oso','leon','elefante','pinguino','rana','tortuga','caracol','abeja','mariposa','pato','pez','tren','avion','carro','helado','corona','flor','estrella','manzana','fresa','pizza','sol','luna'];
+const menuMagia=()=>[...MAGIA.slice(0,6),...dado(MAG2,4).map((k,i)=>[k,D[k][0][0].toUpperCase()+D[k][0].slice(1),D[k][0],D[k][1],['#fff0b8','#d8ebff','#cdeec0','#ffd3de'][i],true])];

@@ -22,6 +22,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #girar svg{width:40vw;animation:g 2.4s ease-in-out infinite}
 @keyframes g{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 @media (orientation:portrait){#girar{display:flex}}
+#nueva{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:12px;border:4px solid #fff;border-radius:40px;padding:14px 26px;background:#e8488a;color:#fff;font:800 24px/1.1 ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;box-shadow:0 8px 24px rgba(60,30,110,.35);animation:late 1.2s ease-in-out infinite}
+@keyframes late{50%{transform:translateX(-50%) scale(1.06)}}
 #papas{position:absolute;inset:0;background:rgba(40,28,90,.6);display:none;align-items:center;justify-content:center;z-index:6;padding:16px}
 #papas.on{display:flex}
 .caja{background:#fffdf8;color:#3b2f63;border-radius:26px;padding:22px 26px;width:min(760px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -37,6 +39,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 </head>
 <body>
 <canvas id="c" aria-label="Juego El mundo de las hermanas"></canvas>
+<button id="nueva" type="button"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6"/></svg>¡Hay algo nuevo! Toca aquí</button>
 <div id="girar"><svg viewBox="0 0 100 100"><rect x="28" y="10" width="44" height="80" rx="8" fill="#fff"/><rect x="33" y="17" width="34" height="62" rx="3" fill="#ffd34d"/><circle cx="50" cy="84.5" r="2.6" fill="#7a5cd0"/></svg></div>
 <div id="papas"><div class="caja" id="caja"></div></div>
 <script src="js/audio.js"></script>
@@ -49,6 +52,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 <script src="js/taller.js"></script>
 <script src="js/papas.js"></script>
 <script src="js/voces.js"></script>
+<script src="js/planos.js"></script>
 <script src="js/saber.js"></script>
 <script src="js/hada.js"></script>
 <script src="js/inicio.js"></script>

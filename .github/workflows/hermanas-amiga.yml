@@ -37,8 +37,7 @@ jobs:
           H=$(printf '%s' "$COD" | sha256sum | cut -d' ' -f1)
           npx --yes wrangler@4 deploy --var HUELLA_PRUEBA:$H >/dev/null
           sleep 8
-          export PLANOS='un tambor,una pistola'
-          node planos.mjs || true # disenos listos de antemano (una sola vez)
+          export PLANOS='un gatito,una pistola'
           node prueba.mjs
       - name: Quitar el permiso de prueba
         if: always()

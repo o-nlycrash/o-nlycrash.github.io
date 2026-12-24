@@ -3,9 +3,12 @@
 'use strict';
 const AMIGA={url:location.hostname==='localhost'&&window.AMIGA_URL||'https://hermanas-amiga.mashauriona.workers.dev',cod:localStorage.getItem('h_fam')||'',est:'apagada',rec:null,
  async pide(r,d,ms=20000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const q=await fetch(this.url+r,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({cod:this.cod},d)),signal:c.signal});return await q.json()}catch(e){return{error:'red'}}finally{clearTimeout(t)}},
- async revisa(){if(!this.cod)return this.est='apagada';const r=await this.pide('/hola',{},9000);return this.est=r.ok?(r.clave?'lista':'sinclave'):r.error==='codigo'?'codigo':'red'},
- async pon(c){this.cod=c.toUpperCase().replace(/[^A-Z2-9]/g,'');const e=await this.revisa();if(e==='codigo')this.cod='';else{localStorage.setItem('h_fam',this.cod);if(!RED.cod)RED.conecta(this.cod.slice(0,8),true)}return e},
- quita(){this.cod='';localStorage.removeItem('h_fam');this.est='apagada'},
+ papa:false,
+ /* entra solo: el servidor reconoce el Wi-Fi de la casa y dice en que mundo estan las hermanas */
+ async revisa(){if(this.yendo)return this.yendo;return this.yendo=(async()=>{const r=await this.pide('/entra',{sala:RED.cod},9000);if(!r.ok)return this.est=r.error==='casas'?'casas':'red';this.cod=r.tok;this.papa=r.papa;this.ult=Date.now();try{localStorage.setItem('h_fam',r.tok)}catch(e){}this.est=r.clave?'lista':'sinclave';
+  if(r.sala&&(r.sala!==RED.cod||!RED.on)){await RED.conecta(r.sala,true);if(RED.lleno){RED.lleno=false;const q=await this.pide('/entra',{sala:r.sala,lleno:true},9000);if(q.ok)await RED.conecta(q.sala,true)}}return this.est})().finally(()=>{this.yendo=null})},
+ async pon(c){const a=this.cod;this.cod=c.toUpperCase().replace(/[^A-Z2-9]/g,'');const r=await this.pide('/hola',{},9000);if(!r.ok){this.cod=a;return r.error==='codigo'?'codigo':'red'}return this.revisa()},
+ quita(){this.cod='';this.papa=false;localStorage.removeItem('h_fam');return this.revisa()},
  /* la charla llega renglon por renglon: primero lo que oyo, luego cada frase y su voz */
  async corre(d,alg){const c=new AbortController(),t=setTimeout(()=>c.abort(),22000);try{const r=await fetch(this.url+'/platica',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({cod:this.cod},d)),signal:c.signal});if(!r.ok)return alg(await r.json().catch(()=>({error:'red'})));const de=new TextDecoder();let b='';const lin=x=>{if(x.trim())alg(JSON.parse(x))};if(r.body&&r.body.getReader){const l=r.body.getReader();for(;;){const{done,value}=await l.read();if(done)break;b+=de.decode(value,{stream:true});const q=b.split('\n');b=q.pop();q.forEach(lin)}lin(b)}else(await r.text()).split('\n').forEach(lin)}catch(e){alg({error:'red'})}finally{clearTimeout(t)}},
  /* graba hasta que deja de hablar; WAV de 16 kHz en base64, o null si no se oyo nada.
@@ -25,7 +28,7 @@ const AMIGA={url:location.hostname==='localhost'&&window.AMIGA_URL||'https://her
   w(0,'RIFF');b.setUint32(4,36+m*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,16000,true);b.setUint32(28,32000,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,m*2,true);
   for(let i=0;i<m;i++){const a=Math.floor(i*k),z=Math.max(a+1,Math.floor((i+1)*k));let s=0;for(let j=a;j<z&&j<L;j++)s+=x[j];s/=z-a;b.setInt16(44+i*2,Math.max(-1,Math.min(1,s))*32767,true)}
   const u=new Uint8Array(b.buffer);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}};
-setTimeout(()=>AMIGA.revisa(),1500);setInterval(()=>{if(AMIGA.cod&&!['lista','codigo'].includes(AMIGA.est)&&!document.hidden)AMIGA.revisa()},60000);
+setTimeout(()=>AMIGA.revisa(),900);setInterval(()=>{if(!document.hidden&&navigator.onLine!==false&&!AMIGA.rec&&(!['lista','casas'].includes(AMIGA.est)||Date.now()-(AMIGA.ult||0)>6e5))AMIGA.revisa()},25000);
 /* ---------- lo que pide la hadita ---------- */
 const HADA=[{n:'Lila',tono:1.65,m:{pelo:2,cpelo:5,piel:1,ropa:1,pat:3,acc:5}},{n:'Mimi',tono:1.4,m:{pelo:0,cpelo:2,piel:2,ropa:3,pat:2,acc:1}}];
 const CUB_COL={rojo:['rojo','rojos','red'],azul:['azul','azules','blue'],amarillo:['amarillo','amarillos','yellow'],verde:['verde','verdes','green'],rosa:['rosa','rosas','pink'],morado:['morado','morados','purple'],blanco:['blanco','blancos','white']};
