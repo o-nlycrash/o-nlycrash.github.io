@@ -1,8 +1,9 @@
 /* Servidor de las haditas de "El mundo de las hermanas".
-   Solo contesta a quien tenga el codigo de familia (aqui solo esta su huella).
+   Cada casa entra sola por su Wi-Fi: el primer aparato la registra y los demas de esa misma red caen en el mismo mundo.
+   Se aceptan pocas casas y hay tope diario, para cuidar el saldo. El codigo del papa (aqui solo esta su huella) sirve para leer lo hablado.
    Oye con Whisper (Workers AI), piensa con Claude y guarda en texto lo que se hablo 14 dias para que lo lea su papa. El audio nunca se guarda. */
 const ORIGEN = 'https://o-nlycrash.github.io';
-const MAX_DIA = 500, MAX_AUDIO = 480000; // vueltas por dia y tamano del audio (10 s)
+const MAX_CASAS = 4, MAX_DIA = 400, MAX_AUDIO = 480000; // vueltas por dia y tamano del audio (10 s)
 const ACC = ['ninguna', 'pedir_color', 'pedir_animal', 'pedir_flor', 'pedir_saltar', 'pedir_torre', 'construir', 'viajar', 'aparecer', 'fiesta', 'bailar', 'regalo', 'jugar', 'juguete', 'bebe', 'pedir_familia', 'quitar'];
 /* lo que el juego ya sabe armar solo; cualquier otra cosa la disena Claude */
 const SABE = ['casita', 'casa', 'castillo', 'torre', 'corazon', 'arcoiris', 'jardin', 'barco', 'cohete', 'piscina', 'parque', 'pastel', 'muneco de nieve'];
@@ -76,13 +77,27 @@ export default {
     if (req.method !== 'POST') return r({ error: 'no' }, 405);
     if (+(req.headers.get('content-length') || 0) > 800000) return r({ error: 'grande' }, 413);
     let d; try { d = await req.json(); } catch { return r({ error: 'mal' }, 400); }
-    const hu = await huella(String(d.cod || '')); /* HUELLA_PRUEBA solo existe unos segundos mientras se prueba una version nueva, con su propio cuaderno */
-    if (!igual(hu, env.HUELLA) && !(env.HUELLA_PRUEBA && igual(hu, env.HUELLA_PRUEBA))) return r({ error: 'codigo' }, 403);
-    const f = env.FAMILIA.get(env.FAMILIA.idFromName(hu)), ruta = new URL(req.url).pathname;
+    const cod = String(d.cod || ''), hu = await huella(cod), ruta = new URL(req.url).pathname;
+    const papa = igual(hu, env.HUELLA), prueba = !!env.HUELLA_PRUEBA && igual(hu, env.HUELLA_PRUEBA); /* HUELLA_PRUEBA solo existe unos segundos al probar una version nueva */
+    const reg = env.FAMILIA.get(env.FAMILIA.idFromName('registro' + (prueba ? '-prueba' : '')));
+    if (ruta === '/entra') { /* sin codigo: por la red de la casa */
+      const ip = req.headers.get('CF-Connecting-IP') || 'local', red = await huella(env.HUELLA + (ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip));
+      const x = await reg.entra(red, papa || prueba ? '' : cod, papa || prueba ? cod : '', String(d.sala || '').replace(/[^A-Z2-9]/g, '').slice(0, 8), !!d.lleno);
+      return r({ ...x, clave: !!env.ANTHROPIC_API_KEY });
+    }
+    if (!papa && !prueba && !(cod.length > 20 && await reg.casa(cod))) return r({ error: 'codigo' }, 403);
+    const f = env.FAMILIA.get(env.FAMILIA.idFromName(hu));
     try {
       if (ruta === '/hola') return r({ ok: true, clave: !!env.ANTHROPIC_API_KEY });
-      if (ruta === '/registro') return r(await f.registro());
-      if (ruta === '/borrar') return r(await f.borrar());
+      if (ruta === '/habla' || ruta === '/platica') if (!await reg.turno()) return r({ error: 'lleno' });
+      if (ruta === '/registro') { /* el papa lee las casas registradas; una casa sola no puede leer */
+        if (!papa && !prueba) return r({ error: 'papa' }, 403);
+        const l = [{ nombre: '', ...(await f.registro()) }]; for (const c of await reg.casas()) l.push({ casa: c.id.slice(0, 6), t: c.t, ...(await env.FAMILIA.get(env.FAMILIA.idFromName(await huella(c.id))).registro()) });
+        const m = { n: 0, usd: 0 }; for (const c of l) { m.n += c.mes.n; m.usd += c.mes.usd; }
+        return r({ l: l.flatMap((c, i) => c.l.map(q => ({ ...q, casa: i }))).sort((a, b) => b.t - a.t).slice(0, 250), gustos: l.flatMap(c => c.gustos), mes: { n: m.n, usd: +m.usd.toFixed(3) }, casas: l.length - 1 });
+      }
+      if (ruta === '/borrar') { if (!papa && !prueba) return r({ error: 'papa' }, 403); for (const c of await reg.casas()) await env.FAMILIA.get(env.FAMILIA.idFromName(await huella(c.id))).borrar(); return r(await f.borrar()); }
+      if (ruta === '/olvida') { if (!papa && !prueba) return r({ error: 'papa' }, 403); return r(await reg.olvida()); }
       if (ruta === '/habla') { const o = { decir: [] }; await habla(d, env, f, x => { if (x.t) o.decir[x.n] = { i: x.l, t: x.t }; else if (x.a === undefined) Object.assign(o, x); }, ctx, false); return r(o); }
       if (ruta === '/platica') { /* renglones JSON: cada cosa sale en cuanto esta lista */
         const { readable, writable } = new TransformStream(), w = writable.getWriter(), te = new TextEncoder();
@@ -134,13 +149,14 @@ Lugares (escuela, tienda, granja) son edificios huecos con puerta de aire de 2 d
 Ejemplo "perro": {"cajas":[{"c":"cafe","x":4,"y":0,"z":1,"a":1,"h":3,"f":1},{"c":"cafe","x":8,"y":0,"z":1,"a":1,"h":3,"f":1},{"c":"cafe","x":4,"y":0,"z":5,"a":1,"h":3,"f":1},{"c":"cafe","x":8,"y":0,"z":5,"a":1,"h":3,"f":1},{"c":"cafe","x":4,"y":3,"z":1,"a":5,"h":3,"f":5},{"c":"blanco","x":5,"y":3,"z":5,"a":3,"h":2,"f":1},{"c":"cafe","x":6,"y":6,"z":0,"a":1,"h":3,"f":1},{"c":"cafe","x":3,"y":6,"z":4,"a":7,"h":5,"f":4},{"c":"madera","x":2,"y":6,"z":5,"a":1,"h":4,"f":2},{"c":"madera","x":10,"y":6,"z":5,"a":1,"h":4,"f":2},{"c":"blanco","x":5,"y":6,"z":8,"a":3,"h":2,"f":1},{"c":"gris","x":6,"y":7,"z":8,"a":1,"h":1,"f":1},{"c":"blanco","x":4,"y":9,"z":7,"a":1,"h":1,"f":1},{"c":"blanco","x":8,"y":9,"z":7,"a":1,"h":1,"f":1},{"c":"azul","x":4,"y":8,"z":7,"a":1,"h":1,"f":1},{"c":"azul","x":8,"y":8,"z":7,"a":1,"h":1,"f":1},{"c":"rosa","x":6,"y":5,"z":8,"a":1,"h":1,"f":1}]}`;
 const N_ = { type: 'integer' }, EPLANO = { type: 'object', additionalProperties: false, required: ['cajas'], properties: { cajas: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['c', 'x', 'y', 'z', 'a', 'h', 'f'], properties: { c: { type: 'string', enum: CC }, x: N_, y: N_, z: N_, a: N_, h: N_, f: N_ } } } } };
 async function plano(env, que, u) {
+  const reg = env.FAMILIA.get(env.FAMILIA.idFromName('registro')), ya = await reg.plan(que); if (ya) return JSON.parse(ya);
   try {
-    const r = await fetch((env.ANTHROPIC_URL || 'https://api.anthropic.com') + '/v1/messages', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 3000, thinking: { type: 'disabled' }, system: [{ type: 'text', text: PLANO, cache_control: { type: 'ephemeral' } }], output_config: { effort: 'medium', format: { type: 'json_schema', schema: EPLANO } }, messages: [{ role: 'user', content: que }] }) });
-    if (!r.ok) return null; const m = await r.json(); u.output_tokens = (u.output_tokens || 0) + m.usage.output_tokens;
+    const r = await fetch((env.ANTHROPIC_URL || 'https://api.anthropic.com') + '/v1/messages', { method: 'POST', signal: AbortSignal.timeout(28000), headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: 'claude-sonnet-5-6', max_tokens: 6000, system: [{ type: 'text', text: PLANO, cache_control: { type: 'ephemeral' } }], output_config: { effort: 'low', format: { type: 'json_schema', schema: EPLANO } }, messages: [{ role: 'user', content: que }] }) });
+    if (!r.ok) return null; const m = await r.json(); u.output_tokens = (u.output_tokens || 0) + m.usage.output_tokens * 30; /* este modelo cuesta unas 30 veces mas por letra */
     const l = (v, a, b) => Math.max(a, Math.min(b, v | 0));
     const c = JSON.parse(m.content.map(c => c.text || '').join('')).cajas.slice(0, 60).map(q => { const x = l(q.x, 0, 14), y = l(q.y, 0, 13), z = l(q.z, 0, 11); return [CC.indexOf(q.c), x, y, z, l(q.a, 1, 15 - x), l(q.h, 1, 14 - y), l(q.f, 1, 12 - z)]; }).filter(q => q[0] >= 0);
-    return c.length > 2 ? c : null;
+    if (c.length < 3) return null; await reg.plan(que, JSON.stringify(c)); return c;
   } catch (e) { console.error('plano', String(e)); return null; }
 }
 
@@ -201,6 +217,23 @@ export class Familia extends DurableObject {
     const d = this.hoy(), c = this.q.exec('SELECT n FROM cupo WHERE d=?', d).toArray(); if ((c.length ? c[0].n : 0) + n > 2600) return { cupo: false };
     this.q.exec('INSERT INTO cupo VALUES(?,?) ON CONFLICT(d) DO UPDATE SET n=n+?', d, n, n); return { cupo: true }; }
   guardaVoz(k, a) { this.q.exec('INSERT OR REPLACE INTO voz VALUES(?,?,?)', k, a, Date.now()); this.q.exec('DELETE FROM voz WHERE k NOT IN (SELECT k FROM voz ORDER BY t DESC LIMIT 300)'); }
+  /* ---- registro de casas ---- */
+  tablas() { this.q.exec('CREATE TABLE IF NOT EXISTS casa(id TEXT PRIMARY KEY, sala TEXT, t INTEGER)'); this.q.exec('CREATE TABLE IF NOT EXISTS red(ip TEXT PRIMARY KEY, id TEXT, t INTEGER)'); }
+  nueva(n, a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789') { return [...crypto.getRandomValues(new Uint8Array(n))].map(b => a[b % a.length]).join(''); }
+  entra(red, tok, papa, sala, lleno) { this.tablas(); const t = Date.now(), pon = id => this.q.exec('INSERT OR REPLACE INTO red VALUES(?,?,?)', red, id, t), ve = id => this.q.exec('SELECT * FROM casa WHERE id=?', id).toArray()[0], m = this.q.exec('SELECT id FROM red WHERE ip=?', red).toArray()[0];
+    let c = null;
+    if (papa) { c = ve(papa); if (!c) { c = { id: papa, sala: sala || papa.slice(0, 8).toUpperCase() }; this.q.exec('INSERT INTO casa VALUES(?,?,?)', c.id, c.sala, t); } if (!m) pon(papa); else if (m.id !== papa && ve(m.id) && ve(m.id).sala !== c.sala) { /* papa llega a casa: entra al mundo de las ninas y ahi se queda */ c.sala = ve(m.id).sala; this.q.exec('UPDATE casa SET sala=? WHERE id=?', c.sala, papa); } }
+    else { c = tok && ve(tok) || m && ve(m.id);
+      if (c && c.id.length !== 24) { const p = c; /* red del papa: mismo mundo, pero sin darle a nadie el codigo del papa */ c = this.q.exec('SELECT * FROM casa WHERE sala=? AND length(id)=24', p.sala).toArray()[0]; if (!c) { c = { id: this.nueva(24), sala: p.sala }; this.q.exec('INSERT INTO casa VALUES(?,?,?)', c.id, c.sala, t); } }
+      if (!c) { if (this.q.exec("SELECT COUNT(*) n FROM casa WHERE length(id)>20 AND length(id)<30").one().n >= MAX_CASAS) return { error: 'casas' }; c = { id: this.nueva(24), sala: sala.length === 8 ? sala : this.nueva(8) }; this.q.exec('INSERT INTO casa VALUES(?,?,?)', c.id, c.sala, t); }
+      if (!m || !ve(m.id)) pon(c.id); }
+    if (lleno && sala === c.sala) { c.sala = this.nueva(8); this.q.exec('UPDATE casa SET sala=? WHERE id=?', c.sala, c.id); }
+    this.q.exec('DELETE FROM red WHERE t<?', t - 90 * 864e5); return { ok: true, tok: c.id, sala: c.sala, papa: !!papa }; }
+  casa(id) { this.tablas(); return this.q.exec('SELECT 1 FROM casa WHERE id=?', id).toArray().length > 0; }
+  casas() { this.tablas(); return this.q.exec('SELECT id,t FROM casa WHERE length(id)=24 ORDER BY t').toArray(); }
+  olvida() { this.tablas(); this.q.exec('DELETE FROM casa WHERE length(id)=24'); this.q.exec('DELETE FROM red'); return { ok: true }; }
+  plan(k, v) { this.q.exec('CREATE TABLE IF NOT EXISTS plan(k TEXT PRIMARY KEY, v TEXT)'); if (v) return void this.q.exec('INSERT OR REPLACE INTO plan VALUES(?,?)', k, v); const l = this.q.exec('SELECT v FROM plan WHERE k=?', k).toArray(); return l.length ? l[0].v : null; }
+  turno() { const d = this.hoy(); this.q.exec('INSERT INTO uso VALUES(?,1,0,0) ON CONFLICT(d) DO UPDATE SET n=n+1', d); return this.q.exec('SELECT n FROM uso WHERE d=?', d).one().n <= MAX_DIA; }
   hoy() { return new Date().toISOString().slice(0, 10); }
   empieza(q) { const d = this.hoy(); this.q.exec('INSERT INTO uso VALUES(?,1,0,0) ON CONFLICT(d) DO UPDATE SET n=n+1', d);
     if (this.q.exec('SELECT n FROM uso WHERE d=?', d).one().n > MAX_DIA) return { lleno: true };
