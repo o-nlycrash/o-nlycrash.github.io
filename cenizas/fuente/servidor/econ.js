@@ -9,7 +9,7 @@ export const capM=E=>HUM*(1+(E.bol|0));
 export const nivDe=e=>{let a=1,b=2;while(e>=expDe(b))b*=2;while(b-a>1){const m=(a+b)>>1;e>=expDe(m)?a=m:b=m}return a};
 const CI_=T.ci, ciudad=(x,y)=>{let m=null,d=130;CI_.forEach(([a,b],i)=>{const q=hip(a-x,b-y);if(q<d){d=q;m=i}});return m};
 // golpe mas fuerte posible por nivel, con margen: nadie legitimo lo alcanza
-const GO=[[1,130],[10,270],[20,1100],[35,2700],[50,3800],[80,8600],[100,14500],[200,30000],[300,38000],[400,82000],[500,165000],[3000,2e6]]; export const golpeMax=l=>{for(let i=1;i<GO.length;i++)if(l<=GO[i][0]){const[a,b]=GO[i-1],[c,d]=GO[i];return b+(d-b)*(Math.max(l,1)-a)/(c-a)}return 2e6};
+const GO=[[1,130],[10,270],[20,1100],[35,2700],[50,3800],[80,8600],[100,14500],[200,30000],[300,38000],[400,82000],[500,165000],[3000,2e6]]; export const golpeMax=l=>{for(let i=1;i<GO.length;i++)if(l<=GO[i][0]){const[a,b]=GO[i-1],[c,d]=GO[i];return 1.5*(b+(d-b)*(Math.max(l,1)-a)/(c-a))}return 3e6};
 // ---------- estado
 export const nueva=v=>({v,exp:0,asc:0,ben:0,sab:HECH[v].filter(H=>H.niv<=2).map(H=>H.id),ad:[],mon:[],mar:0,eq:{arma:[INICIO[v],0],escudo:v===0?['escudo',0]:null,casco:null,torso:null,botas:null,amuleto:null,anillo:null},sk:{arma:[10,0],escudo:[10,0],magia:[0,0]},ts:Date.now(),moch:[['gorro',1],['vida',12],['mana',8],['oro',150],['flecha',60],['calabaza',3]],cofre:[],alm:[],band:[['carta',1]],arc:[],banco:0,mue:[],casa:null,mudo:0,...(v===4?{al:{rata:ALMAN}}:{}),lla:{},mis:{},caz:{h:0,a:null},dia:[0,0,0]});
 const objs=(L,n)=>(Array.isArray(L)?L:[]).filter(o=>Array.isArray(o)&&OB.has(o[0])&&Number.isInteger(o[1])&&o[1]>0).slice(0,n).map(o=>o[2]>0&&EQ[o[0]]?[o[0],1,Math.min(TOPE,o[2]|0)]:[o[0],AP.has(o[0])?o[1]:1]);
