@@ -1,13 +1,13 @@
 // Cuerpos: el monstruo vencido queda en el suelo con lo que llevaba; se abre como una bolsa o se toma todo de golpe.
-import {F,pon} from './fx.js'; import {suma,OBJ} from './depot.js'; import {suena} from './son.js'; import {EQ} from './objetos.js'; import {ARMAS,paleta} from './armas.js'; import {Mesh} from 'three';
+import {F,pon} from './fx.js'; import {suma,OBJ} from './depot.js'; import {suena} from './son.js'; import {ec} from './eco.js'; import {EQ} from './objetos.js'; import {ARMAS,paleta} from './armas.js'; import {Mesh} from 'three';
 const $=i=>document.getElementById(i),hip=Math.hypot,ORO=[1,.80,.35],RARO=[.78,.45,1]; let X,avisa,ENEM,ab=null,sig=''; const SACOS=[]; export const LEJOS=2.3;
 export const raro=L=>L.some(q=>EQ[q[0]]&&EQ[q[0]].raro);
 const nom=o=>o.D?o.D.n:o.n, lis=()=>[...ENEM.filter(e=>!e.vivo&&e.L),...SACOS.filter(q=>q.L)], dist=o=>hip(o.x-X.yo.x,o.y-X.yo.y)-(o.D?o.D.r*.6:0);
 export const cerca=()=>lis().filter(o=>dist(o)<LEJOS).sort((a,b)=>dist(a)-dist(b));
 // el cuerpo se vuelve huesos: dejan de ser del monstruo (que ya puede renacer) y conservan lo que llevaba
-export const FRESCO=50, SECO=150; export function aBolsa(e){ if(e.hue)return; e.hue=1; let q=SACOS.find(q=>!q.on); if(!q){ if(SACOS.length<26){const m=new Mesh(ARMAS.huesos(),X.matPJ(paleta,124/255,.35));m.frustumCulled=false;X.S.add(m);q={m};SACOS.push(q)}else q=SACOS.reduce((a,b)=>(a.L?1e3:0)-a.t<(b.L?1e3:0)-b.t?a:b); } Object.assign(q,{on:1,L:e.L,n:'Huesos · '+e.D.n,x:e.x,y:e.y,t:0}); q.m.scale.setScalar(Math.max(.75,Math.min(1.7,e.D.alto*.55))); q.m.rotation.z=(e.x*7.3+e.y*3.1)%6.28; if(ab===e)ab=q; e.L=null; }
+export const FRESCO=50, SECO=150; export function aBolsa(e){ if(e.hue)return; e.hue=1; let q=SACOS.find(q=>!q.on); if(!q){ if(SACOS.length<26){const m=new Mesh(ARMAS.huesos(),X.matPJ(paleta,124/255,.35));m.frustumCulled=false;X.S.add(m);q={m};SACOS.push(q)}else q=SACOS.reduce((a,b)=>(a.L?1e3:0)-a.t<(b.L?1e3:0)-b.t?a:b); } Object.assign(q,{on:1,L:e.L,lc:e.lc,n:'Huesos · '+e.D.n,x:e.x,y:e.y,t:0}); q.m.scale.setScalar(Math.max(.75,Math.min(1.7,e.D.alto*.55))); q.m.rotation.z=(e.x*7.3+e.y*3.1)%6.28; if(ab===e)ab=q; e.L=null; }
 const texto=R=>R.map(([k,n])=>k==='oro'?n+' de oro':(n>1?n+'× ':'')+OBJ[k].n).join(', ');
-function toma(o,i){ const it=o.L[i]; if(!it||!suma(it[0],it[1]))return null; o.L.splice(i,1); if(!o.L.length){o.L=null;} return it; }
+function toma(o,i){ const it=o.L[i]; if(!it||!suma(it[0],it[1]))return null; if(o.lc)ec('lt',{c:o.lc,i}); o.L.splice(i,1); if(!o.L.length){o.L=null;} return it; }
 export function todo(L=cerca()){ if(!L.length)return false; const R=[]; let no=0; for(const o of L){ for(let i=0;o.L&&i<o.L.length;){const it=toma(o,i);if(it){const y=R.find(q=>q[0]===it[0]);y?y[1]+=it[1]:R.push([...it])}else{no=1;i++}} }
   if(R.length){suena('loot');avisa((no?'Mochila llena. Tomaste: ':'Tomaste: ')+texto(R),3.2);for(let k=0;k<8;k++)pon({tipo:F.DESTELLO,c:ORO,x:X.yo.x+(Math.random()-.5)*.7,y:X.yo.y+(Math.random()-.5)*.4,z:.4+Math.random()*.6,vx:0,vy:0,vz:1.6,w:.2,d:.5})}else if(no)avisa('Tu mochila está llena.'); X.hud(); pinta(); return true; }
 export const abierto=()=>ab; export function cierra(){ if(!ab)return; ab=null;sig='';$('bot').hidden=true; }

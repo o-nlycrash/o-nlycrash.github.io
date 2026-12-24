@@ -8,12 +8,15 @@ const RUBIES = { rubi_250: [250, 299], rubi_600: [600, 599], rubi_1300: [1300, 1
 // lo que se compra con rubies. Nada de esto da ventaja al pelear. m: montura, u: aura (los nombres son los de cenizas/fuente)
 const PRECIO = { traje: 700, montura: 600, aura: 300, nombre: 250, personaje: 900 };
 const MONTURAS = ["espectral", "brasero", "ventisca"], AURAS = ["dorada", "brasas", "escarcha", "vacio"];
-const MERC = { min: 25, max: 5000, ofertas: 5, dias: 14, corte: 0.03, topeDia: 2600 };
+const MERC = { min: 25, max: 5000, ofertas: 5, dias: 14, corte: 0.03 };
 const UNO = 699, COMBO = 2099, TOPE_DIA = 5000;
 const SITIO = "https://o-nlycrash.github.io/cenizas/";
 class Falla extends Error { constructor(codigo, texto) { super(texto); this.codigo = codigo; } }
 
-module.exports = ({ db, FieldValue, stripe, ahora = Date.now }) => {
+// el oro lo guarda el servidor del mundo: cuando alguien paga una oferta deja un boleto, y aqui se le pregunta si es verdad
+const boletoDe = async (c) => { const r = await fetch("https://cenizas.mashauriona.workers.dev/boleto?c=" + c, { signal: AbortSignal.timeout(8000) }); if (r.status === 404) return null; if (!r.ok) throw new Error("mundo " + r.status); return r.json(); };
+
+module.exports = ({ db, FieldValue, stripe, ahora = Date.now, boleto = boletoDe }) => {
   const dueno = (uid) => db.doc("cenizasCompras/" + uid);
   const tiene = async (uid, jefe) => { if (jefe || uid === CREADOR) return Object.values(TRAJES).map((q) => q[0]); const q = await dueno(uid).get(); return q.exists ? q.data().t || [] : []; };
   // pregunta a Stripe por los pagos abiertos y entrega los que ya se cobraron (una sola vez cada uno)
@@ -110,13 +113,14 @@ module.exports = ({ db, FieldValue, stripe, ahora = Date.now }) => {
       await db.runTransaction(async (tx) => { const q = await tx.get(dueno(uid)), c = q.exists ? q.data() : {}; if ((c.of || 0) >= MERC.ofertas) throw new Falla("failed-precondition", "Ya tienes " + MERC.ofertas + " ofertas puestas."); tx.set(dueno(uid), { ...c, r: cobraTx(c, r), of: (c.of || 0) + 1 }); tx.set(ref, { uid, n, r, p, cu: p / r, vence: ahora() + MERC.dias * 864e5 }); });
     } else if (d.op === "quitar") { if (!/^\w{4,40}$/.test(d.id || "")) throw new Falla("invalid-argument", "Esa oferta no existe."); await quita(ofertas().doc(d.id), uid); }
     else if (d.op === "comprar") {
-      if (!/^\w{4,40}$/.test(d.id || "") || !/^\w{6,24}$/.test(d.c || "")) throw new Falla("invalid-argument", "Esa oferta no existe."); const ref = ofertas().doc(d.id);
+      if (!/^\w{4,40}$/.test(d.id || "") || !/^\w{6,40}$/.test(d.c || "")) throw new Falla("invalid-argument", "Esa oferta no existe."); const ref = ofertas().doc(d.id);
+      const ya = await dueno(uid).get(); if (ya.exists && (ya.data().ult || []).includes(d.c)) return { ...(await lista(uid)), bolsa: await bolsa(uid, jefe) };
+      const bo = await boleto(d.c); if (!bo || bo.cta !== uid || bo.id !== d.id || bo.p !== d.p) throw new Falla("permission-denied", "Ese pago no es válido. Recarga el juego.");
       await db.runTransaction(async (tx) => {
         const o = await tx.get(ref), a = await tx.get(dueno(uid)), ca = a.exists ? a.data() : {}; if ((ca.ult || []).includes(d.c)) return;
         if (!o.exists) throw new Falla("not-found", "Alguien se te adelantó."); const v = o.data(); if (v.uid === uid) throw new Falla("invalid-argument", "Esa oferta es tuya."); if (v.p !== d.p) throw new Falla("aborted", "El precio cambió. Mira la lista otra vez.");
-        const dia = Math.floor(ahora() / 864e5), hoy = ca.md === dia ? ca.mr || 0 : 0; if (hoy + v.r > MERC.topeDia) throw new Falla("resource-exhausted", "Llegaste al límite de rubíes por oro de hoy. Vuelve mañana.");
         const b = await tx.get(dueno(v.uid)), cb = b.exists ? b.data() : {};
-        tx.delete(ref); tx.set(dueno(uid), { ...ca, r: (ca.r || 0) + v.r, md: dia, mr: hoy + v.r, ult: [...(ca.ult || []), d.c].slice(-12) });
+        tx.delete(ref); tx.set(dueno(uid), { ...ca, r: (ca.r || 0) + v.r, ult: [...(ca.ult || []), d.c].slice(-12) });
         tx.set(dueno(v.uid), { ...cb, of: Math.max(0, (cb.of || 0) - 1), cobro: (cb.cobro || 0) + Math.floor(v.p * (1 - MERC.corte)) });
       });
     } else if (d.op === "cobrar") { // con el mismo codigo devuelve lo mismo: si se corta la conexion no se pierde ni se duplica

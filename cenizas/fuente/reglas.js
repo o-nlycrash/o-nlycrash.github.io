@@ -72,6 +72,7 @@ export const ASC=[{rec:1,dmg:0,pier:.10},{rec:1.4,dmg:3,pier:.08,nv:20,p:20000},
 export const titulo=i=>TITULO[i][D[i].asc||0], asciende=i=>{const h=D[i],q=ASC[(h.asc||0)+1];if(!q||h.n<q.nv)return false;h.asc=(h.asc||0)+1;EST[i]=null;guarda();return true};
 const EST=[];export const est=i=>EST[i]||(EST[i]=(()=>{const V=Object.create(VOC[i]);V.poder=1;V.vel=1;V.def=0;V.red=0;V.dmg=ASC[D[i].asc].dmg;let rv=0,rm=0;let arm=VOC[i].arm;for(const s in D[i].eq){const x=D[i].eq[s];if(!x)continue;const d=datos(...x);if(d.atk)V.atk=d.atk;if(d.vara)V.vara=d.vara;arm+=d.arm;V.poder*=d.poder;V.vel*=d.vel;if(d.def)V.def=d.def;V.red+=d.red;V.dmg+=d.dmg;rv+=d.rv;rm+=d.rm}V.arm=arm;V.rv=VOC[i].rv*(ASC[D[i].asc].rec+rv);V.rm=VOC[i].rm*(ASC[D[i].asc].rec+rm);return V})());
 export const pone=(i,s,x)=>{D[i].eq[s]=x;EST[i]=null;guarda()};
+export const ponExp=(i,e)=>{const h=D[i];h.exp=e;nivel(h);h.v=Math.min(h.v,vmax(h,i));h.m=Math.min(h.m,mmax(h,i))}, rehace=i=>{EST[i]=null};
 export const heroes=D; export const guarda=()=>{try{localStorage.setItem(LL,JSON.stringify(D))}catch(e){}}; 
 export const nuevos=[]; export function gana(i,e){ const h=D[i],a=h.n; h.exp+=e; nivel(h); if(h.n>a){h.v=vmax(h,i);h.m=mmax(h,i)} nuevos.length=0;for(const H of HECH[i])if(H.niv>a&&H.niv<=h.n){nuevos.push(H);if(!conoce(i,H))continue;const k=h.barra.indexOf(null);if(k>=0&&!h.barra.includes(H.id))h.barra[k]=H.id} return h.n-a; }
 export function practica(i,k,c=1){ const h=D[i],s=h[k]; s[1]+=c*RITMO; let u=0; while(s[1]>=pide(k,s[0],VOC[i])){s[1]-=pide(k,s[0],VOC[i]);s[0]++;u++} return u; }
