@@ -11,6 +11,8 @@ function panel(){const min=Math.floor(USO.s/60);
  <h2>Tiempo de juego por día</h2><div class="fila" id="lim">${[[0,'Sin límite'],[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hora']].map(l=>`<button class="b ${CFG.lim===l[0]?'on':''}" data-l="${l[0]}">${l[1]}</button>`).join('')}<button class="b" id="mas">Empezar de cero el tiempo de hoy</button></div>
  <h2>Sonido</h2><div class="fila"><label for="mus">Música</label><input id="mus" type="range" min="0" max="1" step=".05" value="${CFG.mus}"></div><div class="fila"><label for="efe">Efectos</label><input id="efe" type="range" min="0" max="1" step=".05" value="${CFG.efe}"></div>
  <div class="fila"><label>Voz</label><button class="b ${CFG.voz?'on':''}" id="voz">${CFG.voz?'Encendida':'Apagada'}</button></div>
+ <div class="fila"><label>Inglés</label><button class="b ${CFG.ing?'on':''}" id="ing">${CFG.ing?'En todos los juegos':'Solo en el juego de inglés'}</button></div>
+ <h2>Dificultad</h2><p>Sube y baja sola según cómo les va. Si quieres, ponla tú para todos los juegos:</p><div class="fila">${[[1,'3 años'],[2,'4 años'],[3,'5 años'],[4,'6 años']].map(l=>`<button class="b" data-d="${l[0]}">${l[1]}</button>`).join('')}</div>
  <h2>Graba tu voz</h2><p>Tus hijas te van a escuchar a ti en lugar de la voz del iPad. Se queda solo en este iPad, no se sube a internet.</p><p id="av" role="status"></p>
  ${Object.keys(FRASES).map(k=>`<div class="voz"><span>${FRASES[k]}</span><button class="b" data-g="${k}">Grabar</button><button class="b" data-o="${k}">Oír</button><button class="b" data-b="${k}" ${A.voces[k]?'':'disabled style="opacity:.4"'}>Borrar</button></div>`).join('')}
  <div class="fila" style="margin-top:20px"><button class="b ok" id="vol">Volver al juego</button></div>`;
@@ -19,6 +21,8 @@ function panel(){const min=Math.floor(USO.s/60);
  $('#mas').onclick=()=>{USO.s=0;guardaUso();$('p').textContent='Hoy han jugado 0 min.'};
  $('#mus').oninput=e=>{CFG.mus=+e.target.value;guardaCfg();A.vol()};$('#efe').oninput=e=>{CFG.efe=+e.target.value;guardaCfg();A.vol()};$('#efe').onchange=()=>A.toca();
  $('#voz').onclick=e=>{CFG.voz=!CFG.voz;guardaCfg();e.target.textContent=CFG.voz?'Encendida':'Apagada';e.target.classList.toggle('on',CFG.voz);if(!CFG.voz)A.calla()};
+ $('#ing').onclick=e=>{CFG.ing=!CFG.ing;guardaCfg();e.target.textContent=CFG.ing?'En todos los juegos':'Solo en el juego de inglés';e.target.classList.toggle('on',CFG.ing)};
+ caja.querySelectorAll('[data-d]').forEach(q=>q.onclick=()=>{['ingles','acertijos','contar','letras','formas','memoria'].forEach(k=>NV[k]={n:+q.dataset.d,r:0,m:0});try{localStorage.setItem('h_nivel',JSON.stringify(NV))}catch(e){}caja.querySelectorAll('[data-d]').forEach(z=>z.classList.toggle('on',z===q))});
  $('#vol').onclick=()=>{cierraPapas();if(esc==='dormir'&&(!CFG.lim||USO.s<CFG.lim*60))ir('mapa')};
  caja.querySelectorAll('[data-o]').forEach(q=>q.onclick=()=>{const v=CFG.voz;CFG.voz=true;A.di(q.dataset.o);CFG.voz=v});
  caja.querySelectorAll('[data-b]').forEach(q=>q.onclick=async()=>{try{await A.guardaVoz(q.dataset.b,null);q.disabled=true;q.style.opacity=.4;av('Borrada. Se usará la voz del iPad.')}catch(e){av('No se pudo borrar.')}});
