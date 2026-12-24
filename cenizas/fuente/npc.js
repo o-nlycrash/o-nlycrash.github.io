@@ -10,7 +10,9 @@ export const NPCS=[
   d:['Pisa despacio. Lo que cuelga del techo todavía está secándose.','El bosque cura y también muerde. A los druidas les enseño las dos cosas.','Si me traes lo que pide la tierra, te doy algo para que te reconozca.']},
  {f:'banquero',n:'Aldric',o:'Banquero',x:27,y:7.6,a:-1.57,g:'agree',ruta:[[26.3,7.6],[27.7,7.6],[27,7.6]],alc:2.6,casa:2,serv:'banco',bt:'Abrir el banco',
   d:['Bienvenido al depósito. Lo que guardes aquí está más seguro que en tu mochila.','Párate en una casilla roja y abre tu casillero. Todos llevan a la misma bóveda, la tuya.','También cuido tu oro. El que lleves encima se puede perder si caes; el del banco, nunca.']},
- {f:'herrero',n:'Borgan',o:'Herrero',x:1.35,y:1.25,a:-1.57,g:'chop',h:'agree',alc:2.6,serv:'herrero',bt:'Ver la herrería',
+ {f:'herrero',n:'Borgan',o:'Herrero',x:1.65,y:1.25,a:-1.57,g:'chop',
+  // su jornada: yunque, fragua, mesa de herramientas y un respiro en la calle. p: por donde camina, a: hacia donde mira, t: segundos
+  tar:[{p:[[1.65,1.25]],a:-1.57,g:'chop',t:20},{p:[[1.35,1.62]],a:1.57,g:'idle',t:4,brasa:1},{p:[[1.65,1.25]],a:-1.57,g:'chop',t:16},{p:[[.05,1.5]],a:1.57,g:'idle',t:4},{p:[[1.65,1.25]],a:-1.57,g:'chop',t:18},{p:[[2.9,1.5],[3.55,.95],[3.55,-.2],[2.6,-1.3]],a:-1.57,g:'agree',t:8},{p:[[3.55,-.2],[3.55,.95],[2.9,1.5],[1.65,1.25]],a:-1.57,g:'chop',t:20}],h:'agree',alc:2.6,serv:'herrero',bt:'Ver la herrería',
   d:['¡Cuidado con las chispas! Este acero no se dobla solo.','Vendo acero, ballestas, bastones y armaduras. Cada cual lleva lo que su oficio y su nivel aguantan.','Tráeme oro y huesos viejos y mejoraré lo que llevas puesto. Para el último golpe de forja necesito el sello de un Guardián.']},
  {f:'tabernero',n:'Tobías',o:'Tabernero',x:-7.75,y:-16.06,a:-1.57,g:'agree',alc:2.4,casa:1,serv:'taberna',bt:'Ver la taberna',
   d:['¡Pasa, pasa! Aquí el fuego siempre está encendido.','Dicen que de noche se oye cavar bajo el cementerio... y nadie está cavando.','Cuando haya trabajo para alguien valiente, lo sabrás por mí.']},
