@@ -12,7 +12,7 @@ const guardaM=()=>{try{localStorage.setItem('h_munecas',JSON.stringify(M))}catch
 /* tiempo de juego del dia */
 const hoy=()=>new Date().toDateString();let USO=JSON.parse(localStorage.getItem('h_uso')||'null');if(!USO||USO.d!==hoy())USO={d:hoy(),s:0};
 const guardaUso=()=>{try{localStorage.setItem('h_uso',JSON.stringify(USO))}catch(e){}};
-function talla(){const iw=innerWidth,ih=innerHeight;S=Math.min(ih/768,iw/980);W=iw/S;H=ih/S;DP=Math.min(devicePixelRatio||1,CAL2[CAL],2200/iw);cv.width=Math.round(iw*DP);cv.height=Math.round(ih*DP);fondos={};if(esc!=='titulo'&&ESC[esc].talla)ESC[esc].talla()}
+function talla(){const iw=innerWidth,ih=innerHeight;{const c=ih<520?600:768;S=Math.min(ih/c,iw/(c*1.27))}W=iw/S;H=ih/S;DP=Math.min(devicePixelRatio||1,CAL2[CAL],2200/iw);cv.width=Math.round(iw*DP);cv.height=Math.round(ih*DP);fondos={};if(esc!=='titulo'&&ESC[esc].talla)ESC[esc].talla()}
 function fondo(k,fn){let f=fondos[k];if(!f){f=fondos[k]=document.createElement('canvas');f.width=cv.width;f.height=cv.height;g.save();g.setTransform(DP*S,0,0,DP*S,0,0);fn();g.restore();f.getContext('2d').drawImage(cv,0,0)}g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(f,0,0);g.restore()}
 /* particulas */
 function pt(tipo,x,y,o={}){if(part.length>420)part.shift();part.push(Object.assign({tipo,x,y,vx:0,vy:0,gr:0,v:1,m:1,r:10,c:'#fff',a:rnd(TAU),va:rnd(-3,3)},o));const p=part[part.length-1];p.m=p.v}

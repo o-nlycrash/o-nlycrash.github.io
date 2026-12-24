@@ -7,7 +7,7 @@ const nivel=k=>(NV[k]||{n:1}).n;
 function anota(k,ok){const q=NV[k]=NV[k]||{n:1,r:0,m:0};if(ok){q.m=0;if(++q.r>=4){q.r=0;q.n=Math.min(5,q.n+1)}}else{q.r=0;if(++q.m>=3){q.m=0;q.n=Math.max(1,q.n-1)}}try{localStorage.setItem('h_nivel',JSON.stringify(NV))}catch(e){}}
 let ALB=JSON.parse(localStorage.getItem('h_album')||'[]'),PEG=null;const TODAS=Object.keys(D);
 function premio(){const f=TODAS.filter(k=>!ALB.includes(k));A.fanfarria();confeti(90);const k=f.length?pick(f):pick(TODAS);if(f.length){ALB.push(k);try{localStorage.setItem('h_album',JSON.stringify(ALB))}catch(e){}}PEG={k,t:0};
- setTimeout(()=>{const n=nom(k);A.habla([['es','¡Muy bien! ¡Ganaron '+n[0]+'!'],...(CFG.ing?[['en',n[1]]]:[])])},700)}
+ setTimeout(()=>{const n=nom(k);A.habla([['es','¡Ganaste una sorpresa!'],['es',n[0]],...(CFG.ing?[['en',n[1]]]:[])])},700)}
 function pegatina(k,x,y,r){el(x,y+r*.07,r,r,'rgba(60,30,110,.25)');el(x,y,r,r,'#fff');el(x,y,r*.9,r*.9,'#f3edff');cosa(k,x,y,r*.62)}
 function pintaPremio(dt){if(!PEG)return;PEG.t+=dt;const t=PEG.t,k=t<.35?t/.35*1.15:t<.5?1.15-(t-.35):t>2.6?Math.max(0,1-(t-2.6)/.35):1;if(t>2.95){PEG=null;return}
  g.globalAlpha=Math.min(1,t*4,(2.95-t)*3)*.45;g.fillStyle='#3a2470';g.fillRect(0,0,W,H);g.globalAlpha=1;for(let i=0;i<12;i++){const a=T*.7+i*TAU/12;via('rgba(255,240,150,.55)',W/2,H/2,W/2+cos(a-.13)*320*k,H/2+sin(a-.13)*320*k,W/2+cos(a+.13)*320*k,H/2+sin(a+.13)*320*k)}

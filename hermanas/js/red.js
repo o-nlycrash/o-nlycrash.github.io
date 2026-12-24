@@ -27,7 +27,7 @@ const RED={on:false,cod:localStorage.getItem('h_sala')||'',estado:'apagado',peer
    const sb=(s&&s.b)||{},sube=s&&s.b?pe:loc;const up={};for(const k in sube)up[k]=sube[k];if(Object.keys(up).length)await d.upd(S+'/b',up);localStorage.setItem('h_pend','{}');
    this.b=Object.assign({},sb,up);if(this.alMundo)this.alMundo(this.b);localStorage.setItem('h_cubos',JSON.stringify(this.b));
    this.off.push(d.hijos(S+'/b',(k,v)=>{if(v===null||this.b[k]===v)return;this.b[k]=v;if(this.alBloque)this.alBloque(k,v);this.guarda()}));
-   this.off.push(d.hijos(S+'/p',(k,v)=>{if(k===this.pid)return;if(!v)delete this.peers[k];else{const a=this.peers[k]||{};this.peers[k]=Object.assign(v,{vis:performance.now(),j:(v.j||[]),an:a.an})}}));
+   this.off.push(d.hijos(S+'/p',(k,v)=>{if(k===this.pid)return;if(!v)delete this.peers[k];else{const a=this.peers[k]||{};this.peers[k]=Object.assign(v,{vis:performance.now(),j:(v.j||[]),an:a.an,bx:a.bx})}}));
    this.off.push(d.hijos(S+'/e',(k,v)=>{if(!v||v.de===this.pid||k in this.oy)return;this.oy[k]=1;if(v.t>this.t0-6e4&&this.alEvento)this.alEvento(v)}));
    this.off.push(d.val(S+'/m',v=>{if(v&&v.de!==this.pid&&this.alEnts)this.alEnts(v)}));
    if(d.red)this.off.push(d.red(ok=>{if(!this.on)return;if(ok){d.alSalir(S+'/p/'+this.pid);this.firma='';this.avisa('Conectado')}else this.avisa('Buscando internet…')}));else this.avisa('Conectado');
