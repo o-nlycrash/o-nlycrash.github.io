@@ -1,4 +1,5 @@
 // En linea con el servidor del mundo: jugadores cerca, monstruos compartidos, duelos, grupo y chat.
+import * as SU from './suelo.js';
 import {limpio,cual} from './traje-datos.js'; import {VOC,HECH,RUNAS,heroes,vmax} from './reglas.js'; import {conjura,casillas,REMATE,colorDe} from './remate.js'; import {F,pon} from './fx.js'; import * as EC from './eco.js';
 const $=i=>document.getElementById(i),MAX=40,hip=Math.hypot,LOC=/^(localhost|127\.)/.test(location.hostname),URL_=LOC?'ws://localhost:8790/mundo':'wss://cenizas.mashauriona.workers.dev/mundo'; let X=null,Y=null,ws=null,vivo=false,yoid=0,des=0,off=false,espe=1500,tp=0,ult='',tn=20,sigN='',nMs=0,prox=0,fuera_=false;
 export const ahora=()=>Date.now()+des; const OT=new Map(),MUDO=new Set(JSON.parse(localStorage.getItem('cenizas-mudos-2')||'[]')),LOG=[],GEN=new Map(); let canal='cerca',abierto=false;
@@ -15,7 +16,7 @@ async function conecta(){ if(off||fuera_||!Y||!Y.red)return; let r;try{r=await Y
 function cae(){ vivo=false; EC.corta(); for(const id of[...OT.keys()])quita(id); MS.clear(); for(const e of X.CO.ENEM)if(e.reg){e.reg=0;e.rem=0;if(e.vivo&&e.v<=1)e.v=1} E.grupo=[]; avisa('gr',{l:[]}); if(abierto)pinta() }
 export function pausa(v){ fuera_=!!v; if(!X||!Y||!Y.red)return; if(v){if(ws){ws.onclose=null;ws.close()}cae()}else{espe=1000;conecta()} }
 const R={
- hola(d){ vivo=true;yoid=d.id;des=d.h-Date.now();espe=1500;ult=sigN='';E.n=d.en;E.cal=d.cal;E.ch=d.ch;E.clan=d.clan;E.x2=d.x2?1:0;E.casas=new Map(d.casas||[]);E.sub=new Map((d.sub||[]).map(q=>[q[0],{n:q[1],p:q[2],fin:q[3]-des,mio:q[4]}]));R.ev({ev:d.ev});lugar(1);if(X.yo.mo)manda({t:'k',k:kLook(),mo:X.yo.mo});if(abierto)pinta();marcaYo() },
+ hola(d){ SU.limpia(); vivo=true;yoid=d.id;des=d.h-Date.now();espe=1500;ult=sigN='';E.n=d.en;E.cal=d.cal;E.ch=d.ch;E.clan=d.clan;E.x2=d.x2?1:0;E.casas=new Map(d.casas||[]);E.sub=new Map((d.sub||[]).map(q=>[q[0],{n:q[1],p:q[2],fin:q[3]-des,mio:q[4]}]));R.ev({ev:d.ev});lugar(1);if(X.yo.mo)manda({t:'k',k:kLook(),mo:X.yo.mo});if(abierto)pinta();marcaYo() },
  no(){ if(off)return;off=true;X.CO.aviso('No se pudo entrar en línea con esta cuenta. Recarga la página.',8) }, vj(){ off=true;X.CO.aviso('Hay una versión nueva del juego. Recarga la página para seguir.',12) },
  ec(d){ if(d.m)X.CO.aviso(limpiaT(d.m),3); if(!EC.activa()){if(d.S&&d.S.moch)EC.abre(d.S)}else EC.llega(d) }, otro(){}, en(d){E.n=d.n;if(abierto)cuenta_()}, yo(d){E.cal=d.cal;E.ch=d.ch;E.clan=d.clan;marcaYo()},
  f(d){ nace(d) }, s(d){ quita(d.id) },
@@ -27,6 +28,7 @@ const R={
  md(d){ MS.delete(d.id);X.VI.fueraM(d.id,d.s) }, mm(d){ MS.delete(d.id); const e=mon(d.id); if(!e||!e.vivo){X.VI.fueraM(d.id,60);if(d.S)EC.llega(d);return} e.reg=e.rem=0; X.CO.remata(e,{s:d.s,b:d.b,q:d.q,ex:d.ex,L:d.L,c:d.c}); if(d.S)EC.llega(d) },
  g(d){ X.CO.golpeado({D:{n:nom(d.n)}},d.d); const o=OT.get(d.de);if(o){o.agr=performance.now()+9e4;marca(o)} }, gv(d){ const o=d.a===yoid?null:OT.get(d.a);if(o&&d.de!==yoid)X.CO.numero(o.x,o.y,2.3,d.d,'#ff5a45') }, an(d){ X.CO.aviso(d.m,3);X.CO.olvidaObj() },
  sb(d){ d.p?E.sub.set(d.id,{n:d.n,p:d.p,fin:d.fin-des,mio:d.mio}):E.sub.delete(d.id) },
+ su(d){ for(const[id,k,n,mj,x,y]of d.l||[])SU.pon({id,k,n,mj,x,y}) }, sq(d){ SU.quita(d.id) },
  hd(d){ d.n?E.casas.set(d.id,d.n):E.casas.delete(d.id) }
 };
 // ---------- monstruos compartidos: si hay alguien cerca, la vida la lleva el servidor y los mueve quien los provoco

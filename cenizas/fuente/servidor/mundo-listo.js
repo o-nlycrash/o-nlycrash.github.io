@@ -1227,6 +1227,21 @@ var ACC = {
   u(E, a) {
     if (!(has(POCION, a.k) || has(RUNA, a.k)) || !quita(E, a.k, 1)) return MAL;
   },
+  // tirar al suelo y recoger: el objeto sale de la mochila antes de aparecer, y desaparece del suelo antes de entrar en otra
+  ti(E, a, j, x) {
+    const n = ent(a.n, 1, 1e9), mj = a.mj | 0;
+    if (!n || !OB.has(a.k) || !x.puedeTirar(j)) return MAL;
+    if (!sacaP(E, a.k, n, mj)) return MAL;
+    const l = hip(a.x - j.x, a.y - j.y), ok = l < 7;
+    x.tira(j, a.k, n, mj, ok ? a.x : j.x, ok ? a.y : j.y);
+  },
+  to(E, a, j, x) {
+    const o = x.ver(a.id);
+    if (!o || hip(o.x - j.x, o.y - j.y) > 7) return "Ya se lo llevó alguien.";
+    if (!cabe(E, o.k)) return LLE;
+    x.levanta(o);
+    suma2(E, o.k, o.n, o.mj);
+  },
   gr(E, a, j) {
     const H = RUNAS.find((H2) => H2.id === a.k), t = Date.now(), l = nivDe(E.exp);
     if (!H || !H.por.includes(E.v) || l < H.niv) return MAL;
@@ -1486,6 +1501,7 @@ var Mundo = class {
     this.reloj = null;
     this.ev = null;
     this.LU = LUG;
+    this.SU = /* @__PURE__ */ new Map();
     this.S.exec(`CREATE TABLE IF NOT EXISTS jug(uid TEXT PRIMARY KEY,n TEXT,nk TEXT,v INT,l INT,e REAL,t INT,cal INT DEFAULT 0,ch INT DEFAULT 0,fr TEXT DEFAULT '[]');CREATE INDEX IF NOT EXISTS j1 ON jug(nk);CREATE INDEX IF NOT EXISTS j2 ON jug(e);
 CREATE TABLE IF NOT EXISTS amigo(uid TEXT,otro TEXT,PRIMARY KEY(uid,otro));CREATE TABLE IF NOT EXISTS clan(id INTEGER PRIMARY KEY AUTOINCREMENT,n TEXT,nk TEXT UNIQUE,lider TEXT,av TEXT DEFAULT '');CREATE TABLE IF NOT EXISTS clanm(uid TEXT PRIMARY KEY,cid INT,r INT);
 CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n TEXT,k TEXT,c INT,mj INT,p INT,t INT);CREATE TABLE IF NOT EXISTS pend(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,j TEXT);CREATE TABLE IF NOT EXISTS casa(id TEXT PRIMARY KEY,uid TEXT,n TEXT,v INT,mb TEXT DEFAULT '[]',inv TEXT DEFAULT '[]');CREATE TABLE IF NOT EXISTS sub(id TEXT PRIMARY KEY,uid TEXT,n TEXT,p INT,fin INT);CREATE TABLE IF NOT EXISTS fallo(v INT,ap TEXT,m TEXT,n INT,t0 INT,t1 INT,PRIMARY KEY(v,ap,m));CREATE TABLE IF NOT EXISTS eco(uid TEXT PRIMARY KEY,cr TEXT,j TEXT,t INT);CREATE TABLE IF NOT EXISTS boleto(c TEXT PRIMARY KEY,uid TEXT,cta TEXT,id TEXT,p INT,r INT,est INT,t INT);CREATE TABLE IF NOT EXISTS fluidez(v INT,ap TEXT,n INT,ms REAL,lentos REAL,pausas REAL,PRIMARY KEY(v,ap))`);
@@ -1669,7 +1685,15 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     let m = "No se pudo.";
     if (f) {
       try {
-        m = f(j.E, d.a && typeof d.a === "object" ? d.a : {}, j, { casa: (o) => this.casaE(o) }) || "";
+        m = f(j.E, d.a && typeof d.a === "object" ? d.a : {}, j, { casa: (o) => this.casaE(o), puedeTirar: (o) => {
+          let n = 0;
+          for (const q2 of this.SU.values()) if (q2.de === o.uid) n++;
+          return n < 60 && this.SU.size < 4e3;
+        }, tira: (o, k, n, mj, x, y) => {
+          const id = this.id++, q2 = { id, k, n, mj, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, t: Date.now(), de: o.uid };
+          this.SU.set(id, q2);
+          this.sueloA(q2);
+        }, ver: (id) => this.SU.get(id), levanta: (q2) => this.sueloQ(q2) }) || "";
       } catch (e) {
         if (this.env.PRUEBA) console.log("ERR ac", d.o, e.stack);
         m = "No se pudo.";
@@ -1738,7 +1762,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       this.sale(v);
     }
     const f = this.q("SELECT * FROM jug WHERE uid=?", u.uid)[0] || { cal: 0, ch: 0, fr: "[]" }, c = this.q("SELECT m.cid,m.r,c.n FROM clanm m JOIN clan c ON c.id=m.cid WHERE m.uid=?", u.uid)[0];
-    const j = { ws, uid: u.uid, id: this.id++, n: u.n, nk: nk(u.n), v: ent2(u.v, 0, 3), l: u.l, e: Math.max(u.e, 0), te: Date.now(), x: num2(d.x, -9999, 9999), y: num2(d.y, -9999, 9999), a: 0, h: 100, s: 0, k: txt(d.k, 80), cal: f.ch > Date.now() ? f.cal : 0, ch: f.ch, fr: JSON.parse(f.fr || "[]").filter((t) => Date.now() - t < 864e5), ve: /* @__PURE__ */ new Set(), vm: /* @__PURE__ */ new Set(), ag: /* @__PURE__ */ new Map(), vis: Date.now(), clan: c ? { id: c.cid, n: c.n, r: c.r } : null, tc: 0, E: null, sg: {}, cu: /* @__PURE__ */ new Map(), uq: 0, suc: 0, pt: Date.now(), gp: { t: 0, s: 0 }, tok: u.tok };
+    const j = { ws, uid: u.uid, id: this.id++, n: u.n, nk: nk(u.n), v: ent2(u.v, 0, 3), l: u.l, e: Math.max(u.e, 0), te: Date.now(), x: num2(d.x, -9999, 9999), y: num2(d.y, -9999, 9999), a: 0, h: 100, s: 0, k: txt(d.k, 80), cal: f.ch > Date.now() ? f.cal : 0, ch: f.ch, fr: JSON.parse(f.fr || "[]").filter((t) => Date.now() - t < 864e5), vs: /* @__PURE__ */ new Set(), ve: /* @__PURE__ */ new Set(), vm: /* @__PURE__ */ new Set(), ag: /* @__PURE__ */ new Map(), vis: Date.now(), clan: c ? { id: c.cid, n: c.n, r: c.r } : null, tc: 0, E: null, sg: {}, cu: /* @__PURE__ */ new Map(), uq: 0, suc: 0, pt: Date.now(), gp: { t: 0, s: 0 }, tok: u.tok };
     {
       const r = this.q("SELECT j FROM eco WHERE uid=?", u.uid)[0];
       j.E = { ...nueva(u.v), ...JSON.parse(r.j) };
@@ -1831,6 +1855,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       else if (m.du && (t - m.tp > 3500 || !this.J.has(m.du.uid))) this.hereda(m);
     }
     if (this.nt % 8 === 0) {
+      this.suelo(t);
       for (const g of this.G.values()) this.grCuenta(g);
       for (const j of J) if (j.cal && t > j.ch) {
         j.cal = 0;
@@ -1893,6 +1918,36 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       E.mue.push("cama", "arcon");
     }
     this.casaE(j);
+  }
+  // ---------- cosas tiradas en el suelo
+  sueloA(q) {
+    for (const j of this.J.values()) if (hip2(j.x - q.x, j.y - q.y) < VE) {
+      j.vs.add(q.id);
+      this.manda(j, { t: "su", l: [[q.id, q.k, q.n, q.mj, q.x, q.y]] });
+    }
+  }
+  sueloQ(q) {
+    this.SU.delete(q.id);
+    for (const j of this.J.values()) if (j.vs.delete(q.id)) this.manda(j, { t: "sq", id: q.id });
+  }
+  suelo(t) {
+    for (const q of this.SU.values()) if (t - q.t > 6e5) this.sueloQ(q);
+    if (!this.SU.size) return;
+    for (const j of this.J.values()) {
+      const l = [];
+      for (const q of this.SU.values()) {
+        const d = hip2(j.x - q.x, j.y - q.y), ya = j.vs.has(q.id);
+        if (!ya && d < VE) {
+          j.vs.add(q.id);
+          l.push([q.id, q.k, q.n, q.mj, q.x, q.y]);
+          if (l.length > 60) break;
+        } else if (ya && d > VE + 8) {
+          j.vs.delete(q.id);
+          this.manda(j, { t: "sq", id: q.id });
+        }
+      }
+      if (l.length) this.manda(j, { t: "su", l });
+    }
   }
   // ---------- lo mio
   m_p(j, d) {

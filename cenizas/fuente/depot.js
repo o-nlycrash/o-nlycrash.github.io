@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i), T='#0b0d12';
 const s=(b)=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="${T}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${b}</g></svg>`;
 const frasco=(c,l)=>s(`<path d="M16 6h8v8l7 10a7 7 0 0 1-6 11H15a7 7 0 0 1-6-11l7-10z" fill="#8fa3ad"/><path d="M12.5 21h15l2.500 4a5.500 5.500 0 0 1-5 7.500H15A5.500 5.500 0 0 1 10 25z" fill="${c}" stroke="none"/><path d="M14 25q2 5 6 5" fill="none" stroke="${l}" stroke-width="2"/><rect x="15" y="4" width="10" height="5" rx="1" fill="#8a5a2c"/>`);
-import {EQ,FAMI} from './objetos.js'; import {ec,listo,parte,SINR} from './eco.js'; import {LAM} from './iconos-obj.js'; const VER='?v=73';
+import {EQ,FAMI} from './objetos.js'; import {ec,listo,parte,SINR} from './eco.js'; import {LAM} from './iconos-obj.js'; const VER='?v=74';
 const espada=(a,b,g,m)=>s(`<path d="M31 4h5v5L18 27l-5-5z" fill="${a}"/><path d="M33 7L16 24" stroke="${b}" stroke-width="1.600"/><path d="M9 19l12 12" stroke-width="7"/><path d="M9 19l12 12" stroke="${g}" stroke-width="3.200"/><path d="M13 27l-7 7" stroke-width="7"/><path d="M13 27l-7 7" stroke="${m}" stroke-width="3"/>`);
 const ballesta=(m,a,g)=>s(`<path d="M6 34L30 10" stroke-width="8"/><path d="M6 34L30 10" stroke="${m}" stroke-width="4.500"/><path d="M14 5c10-1 20 9 21 21" fill="none" stroke-width="7"/><path d="M14 5c10-1 20 9 21 21" fill="none" stroke="${a}" stroke-width="3.600"/><path d="M14 5L35 26" stroke="#d8cba8" stroke-width="1.400"/><path d="M36 4l-3 9-6-6z" fill="${g}"/>`);
 const baston=(m,o,b,x='')=>s(`<path d="M7 35L25 15" stroke-width="7"/><path d="M7 35L25 15" stroke="${m}" stroke-width="3.400"/>${x}<circle cx="28" cy="11" r="7" fill="${o}"/><circle cx="26" cy="9" r="2.400" fill="${b}" stroke="none"/>`);
@@ -112,7 +112,7 @@ $('dx').onclick=()=>ventana.cierra(); addEventListener('keydown',e=>{if(e.key===
 export const cuenta=k=>D.moch.reduce((a,o)=>a+(o[0]===k?o[1]:0),0);
 export const quita=(k,n=1)=>{if(cuenta(k)<n)return false;for(let i=D.moch.length-1;i>=0&&n>0;i--){const o=D.moch[i];if(o[0]!==k)continue;const q=Math.min(n,o[1]);o[1]-=q;n-=q;if(o[1]<1)D.moch.splice(i,1)}guarda();return true};
 export const gasta=k=>quita(k,1);
-export const saca=ix=>{const o=D.moch.splice(ix,1)[0];guarda();return o};
+export const saca=ix=>{const o=ix<0?null:D.moch.splice(ix,1)[0];guarda();return o};
 export const cabe=k=>D.moch.length<LIM.moch||!!(OBJ[k].m&&D.moch.some(q=>q[0]===k));
 export const suma=(k,n,mj)=>{const O=OBJ[k],y=O.m&&D.moch.find(q=>q[0]===k);if(y)y[1]+=n;else{if(D.moch.length>=LIM.moch)return false;D.moch.push(mj?[k,n,mj]:[k,n])}guarda();return true};
 export const mochila=()=>D.moch, LLENA=LIM.moch;
