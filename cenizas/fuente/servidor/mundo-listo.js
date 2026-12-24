@@ -125,6 +125,13 @@ var forja = (k, m) => {
   return { oro: Math.round(b * [0.25, 0.4, 0.65, 1, 1.5][m] / 5) * 5, hueso: [2, 4, 6, 9, 12][m], sello: m === 4 ? 1 : 0 };
 };
 var bendicion = (n) => 50 + n * 25;
+var credito = (x, k) => {
+  const e = x && EQ[x[0]], n = EQ[k];
+  if (!e || !n || e.s !== n.s || !e.p || !n.p || e.p >= n.p) return 0;
+  let c = e.p * 0.7;
+  for (let m = 0; m < x[1]; m++) c += forja(x[0], m).oro * 0.5;
+  return Math.floor(Math.min(c, n.p * 0.8));
+};
 
 // ../g16/tomo3.js
 var TOMO3 = (fis2, mag2) => {
@@ -1117,6 +1124,14 @@ var ACC = {
       cobra(E, p * n);
       return LLE;
     }
+  },
+  cp(E, a, j) {
+    const k = a.k, e = has(EQ, k) && EQ[k], c = ciudad(j.x, j.y);
+    if (!e || !e.p || !vendeAqui(k, c) || nivDe(E.exp) < e.nv || !e.v.includes(E.v)) return MAL;
+    const x = E.eq[e.s], d = credito(x, k);
+    if (!d) return MAL;
+    if (!paga(E, e.p - d)) return SINO;
+    E.eq[e.s] = [k, 0];
   },
   v(E, a, j) {
     const n = ent(a.n, 1, 1e7);

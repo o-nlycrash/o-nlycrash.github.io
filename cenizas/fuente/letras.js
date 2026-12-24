@@ -1,7 +1,7 @@
 // Letreros con el nombre de cada edificio, encima de su puerta cuando andas cerca.
 import * as MU from './mundo.js'; import {AJ_} from './letras-aj.js';
 const NOM={ti:'Tienda y herrería',de:'Depósito',te:'Templo',tab:'Taberna',mol:'Molino',cas:'Castillo'},CASNOM={lirien:'Palacio de la reina',edrath:'Ciudadela de la Orden',darzahir:'Palacio del califa',skarnheim:'Salón del jarl'};
-const PUEBLO=[['Herrería de Borgan',-3.45,-.2],['Taberna',-3.8,-20.5],['Depósito',27,-.2],['Templo',20.9,-20.4],['Tienda de Mirna',32.9,-20.4],['Cementerio y cripta',31.5,-34.2],['Leona · Maestra de tiro',.45,-34.7],['Elowen · Druida mayor',11,-34.7],['Casa de vecinos',-9.6,-34.7]];
+const PUEBLO=[['Casa de Borgan',-3.45,-.2],['Herrería de Borgan',1.4,2.3],['Taberna',-3.8,-20.5],['Depósito',27,-.2],['Templo',20.9,-20.4],['Tienda de Mirna',32.9,-20.4],['Cementerio y cripta',31.5,-34.2],['Leona · Maestra de tiro',.45,-34.7],['Elowen · Druida mayor',11,-34.7],['Casa de vecinos',-9.6,-34.7]];
 const COL={Tienda:'#ffcf5a',Depósito:'#8fdcff',Templo:'#ffffff',Herrería:'#ffb070'}; const P=[]; let X,L=[],t=0;
 export function arrancaLetras(x){X=x;for(let i=0;i<7;i++){const e=document.createElement('div');e.className='let';e.hidden=true;document.getElementById('ets').append(e);P.push(e)}}
 function junta(){ const p=X.yo,D=13,o=[]; const pon=(n,x,y,z,c)=>{const d=Math.hypot(x-p.x,(y-p.y)*1.15);if(d<D&&!(p.x<330&&p.y>y+.25&&p.y<y+9&&Math.abs(x-p.x)<5.5))o.push({n,x,y,z,d,c})};

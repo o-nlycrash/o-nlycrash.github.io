@@ -45,3 +45,6 @@ export const venta=k=>PAGA[k]||(EQ[k]?EQ[k].vende||Math.max(5,Math.round(EQ[k].p
 export const TOPE=5, forja=(k,m)=>{const e=EQ[k],b=Math.max(e.p||(e.vende||0)*.6||900,120);return{oro:Math.round(b*[.25,.4,.65,1,1.5][m]/5)*5,hueso:[2,4,6,9,12][m],sello:m===4?1:0}};
 export const suma=(k,m)=>{const e=EQ[k];return{atk:e.atk?e.atk+m*2:0,vara:e.vara?e.vara.map(x=>Math.round(x*(1+m*.07))):null,arm:(e.arm||0)+(e.arm?m:0),def:e.def?e.def+m*.02:0,poder:(e.poder||1)+(e.s==='arma'&&!(e.v[0]===0)?m*.02:0),vel:e.vel||1,red:e.red||0,dmg:e.dmg||0,rv:e.rv||0,rm:e.rm||0,alma:e.alma||0}};
 export const bendicion=n=>50+n*25;
+
+// parte de pago: al comprar una pieza mejor, el herrero recibe la que llevas puesta por el 70 % de su precio y la mitad de lo gastado en la forja
+export const credito=(x,k)=>{const e=x&&EQ[x[0]],n=EQ[k];if(!e||!n||e.s!==n.s||!e.p||!n.p||e.p>=n.p)return 0;let c=e.p*.7;for(let m=0;m<x[1];m++)c+=forja(x[0],m).oro*.5;return Math.floor(Math.min(c,n.p*.8))};
