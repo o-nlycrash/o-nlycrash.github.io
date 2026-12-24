@@ -1,0 +1,20 @@
+// El Diario de Ilva en el juego: paginas que se recogen, acertijos y tesoros que se cavan. Con cuenta manda el servidor.
+import {CAP,PAG,SEC,LEJOSP,TODAS,expPag,abreSec} from './historia-datos.js'; import * as SU from './suelo.js'; import {OBJ,suma,cobra,mochila,LLENA} from './depot.js'; import {F,pon,estalla} from './fx.js'; import {ec,listo,parte,SINR} from './eco.js'; import {suena} from './son.js'; import {heroes} from './reglas.js';
+const LL='cenizas-diario-1'+(globalThis.CZ?CZ.suf:''),hip=Math.hypot,N=n=>Math.floor(n).toLocaleString('es'); let X,P=[0,0],ul=0;
+try{const o=JSON.parse(localStorage.getItem(LL));if(Array.isArray(o))P=[o[0]|0,o[1]|0]}catch(e){}
+const guarda=()=>{try{localStorage.setItem(LL,JSON.stringify(P))}catch(e){}};
+parte('pag',v=>{P=[v[0]|0,v[1]|0];guarda()},()=>P);
+export const tengo=i=>P[0]>>i&1, cavado=i=>P[1]>>i&1, sabe=i=>tengo(abreSec(i)), cuantas=()=>[PAG.filter((q,i)=>tengo(i)).length,SEC.filter((q,i)=>cavado(i)).length], entero=()=>P[0]===TODAS;
+const premio=(q)=>[N(q.oro)+' de oro',...q.da.map(([k,n])=>(n>1?n+' × ':'')+OBJ[k].n)].join(', ');
+function toma(o){ const i=o.i; if(!listo()){X.aviso(SINR,2);return true}
+  if(o.k==='pagina'){ if(tengo(i))return true; ec('pg',{k:i}); P=[P[0]|1<<i,P[1]];guarda();SU.quita(o.id); suena('raro'); const n=heroes[X.yo.i].n,e=expPag(n); X.exp(e); estalla(o.x,o.y,.6,18,F.CHISPA,[[1,.9,.6],[1,.7,.3]],{v:1.6,w:.12,vz:2.4,g:2,d:.9});
+    const s=SEC.findIndex((q,z)=>abreSec(z)===i); X.aviso(entero()?'¡Completaste el Diario de Ilva! Ganas 3 % más de experiencia para siempre.':`Página ${i+1} de ${PAG.length}: ${PAG[i].t}`+(s>=0?'. Trae un acertijo…':''),4.5); setTimeout(()=>{if(!X.pelea())X.lee(i)},700); return true }
+  const q=SEC[i]; if(cavado(i))return true; if(q.da.filter(([k])=>!(OBJ[k].m&&mochila().some(o=>o[0]===k))).length+1>LLENA-mochila().length){X.aviso('Haz espacio en tu mochila antes de cavar.',3);return true}
+  ec('pg',{s:i}); P=[P[0],P[1]|1<<i];guarda();SU.quita(o.id); cobra(q.oro);for(const[k,n]of q.da)suma(k,n); suena('mision'); for(let z=0;z<3;z++)setTimeout(()=>estalla(o.x,o.y,.3+z*.3,16,F.CHISPA,[[1,.85,.35],[1,1,.8]],{v:2.4,w:.14,vz:4,g:7,d:1}),z*160); pon({tipo:F.COLUMNA,c:[1,.8,.35],x:o.x,y:o.y,z:3,w:1.2,h:4,d:1.6}); X.aviso(q.n+': '+premio(q),6); X.hud(); return true }
+export function arranca(x){ X=x; SU.ESP.pagina=toma; SU.ESP.secreto=toma }
+export function paso(ms){ if(ms-ul<400||!X)return; ul=ms; const p=X.yo;
+  PAG.forEach((q,i)=>{const id='pg'+i,d=hip(q.x-p.x,q.y-p.y); if(tengo(i)||d>24)return SU.quita(id); SU.pon({id,k:'pagina',n:1,mj:0,x:q.x,y:q.y,i}); if(d<14)pon({tipo:F.CHISPA,c:[1,.85,.5],x:q.x+(Math.random()-.5)*.6,y:q.y,z:.3+Math.random()*.5,vx:0,vy:0,vz:.5,g:0,w:.1,w1:.02,d:1.1})});
+  SEC.forEach((q,i)=>{const id='sc'+i,d=hip(q.x-p.x,q.y-p.y); if(!sabe(i)||cavado(i)||d>LEJOSP)SU.quita(id);else SU.pon({id,k:'secreto',n:1,mj:0,x:q.x,y:q.y,i}); if(sabe(i)&&!cavado(i)&&d<11&&Math.random()<.3)pon({tipo:F.DESTELLO,c:[1,.95,.7],x:q.x,y:q.y,z:.12,w:.05,w1:.35,h:.05,h1:.35,d:.5})}) }
+// la pestana de la Ciclopedia
+export function pagina(){ const[a,b]=cuantas(); let h=`<p class="cn">Ilva era la archivista del rey que quemó a su corte. Su diario se perdió por el mundo. Cada página enseña un poco de experiencia, y con las ${PAG.length} ganas <b>3 % más de experiencia para siempre</b>.${entero()?' <b>Ya lo tienes.</b>':''}</p>`;
+  CAP.forEach((c,n)=>{ h+=`<h3>${n+1}. ${c}</h3>`; for(let i=n*6;i<n*6+6;i++){const q=PAG[i]; h+=tengo(i)?`<article class="hp" id="hp${i}"><i>${i+1}</i><div><b>${q.t}</b><p>${q.d}</p></div></article>`:`<article class="hp no"><i>${i+1}</i><div><b>Página perdida</b><small>Dicen que está en: ${q.l}</small></div></article>`; const s=(i-2)%3?-1:(i-2)/3; if(s>=0&&tengo(i)){const z=SEC[s];h+=`<article class="hp ac${cavado(s)?' ya':''}"><i>${cavado(s)?'✓':'?'}</i><div><b>${cavado(s)?z.n:'Acertijo'}</b><p>${z.a}</p><small>${cavado(s)?'Encontrado: '+premio(z):'Ve a donde dice y busca un brillo en el suelo'}</small></div></article>`}} }); return h }

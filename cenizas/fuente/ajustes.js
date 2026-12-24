@@ -28,6 +28,7 @@ export function arrancaAjustes(x){ X=x; const val=k=>({lee:()=>A[k],pone:v=>pon(
     ['Comida y cocina','La comida te recupera vida y maná poco a poco mientras cazas. Se compra en las tabernas, y ahí mismo puedes cocinar platos con lo que sueltan los animales y lo que pescas.'],
     ['Pesca','Compra caña y lombrices donde venden comida, acércate al agua y toca Pescar. Cuando salga ¡Jala!, toca rápido.'],
     ['Estatuas de entrenamiento','En el pueblo de inicio, al norte, entre la casa de vecinos y la de Leona. Elige qué practicar y cierra el juego: tu personaje sigue mejorando mientras no estás.'],
+    ['El Diario de Ilva y los tesoros','Hay 24 páginas perdidas por el mundo que cuentan qué pasó aquí. En Ciclopedia, Historia, ves dónde dicen que está cada una. Cada tres páginas trae un acertijo: resuélvelo, ve al lugar, busca un brillo en el suelo y cava.'],
     ['Los cuerpos y el botín','Toca un cuerpo para abrirlo y elegir qué sacar. Los primeros segundos es solo de quien lo venció; después se lo lleva quien llegue primero.'],
     ['Hablar en privado','Toca el circulito verde con el número de conectados y elige un nombre: puedes susurrarle, agregarlo a amigos o invitarlo a tu grupo. Cada susurro tiene su pestaña en el chat.'],
     ['Ventanas a tu gusto','En computadora arrastra las ventanas de los lados para ordenarlas y usa el pin para fijarlas. En celular puedes dejar sueltas las que quieras tener a la vista.'],

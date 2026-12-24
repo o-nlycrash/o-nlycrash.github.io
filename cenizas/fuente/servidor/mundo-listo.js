@@ -1018,6 +1018,49 @@ MIS.push(
 );
 MIS.push(...MISM);
 
+// ../g16/historia-datos.js
+var PAG = [
+  { l: "El pueblo, camino al cementerio", x: 7, y: -29, t: "Me llamo Ilva", d: "Era la archivista del rey. Anoto esto porque mañana dirán que el fuego fue un accidente. No lo fue. Yo tenía la llave de la sala, y él me la pidió sonriendo." },
+  { l: "Bosque de las Sombras, cerca del campamento", x: 203, y: -3, t: "La cena", d: "Había cuarenta platos en la mesa y ninguno tenía comida. Cuando la corte se sentó, el rey mandó trabar las puertas por fuera. Yo estaba del lado de afuera. Todavía no me lo perdono." },
+  { l: "Los muelles de Puerto Bruma", x: 281, y: -20.5, t: "Lo que ganó", d: "No murió. Eso fue lo que compró con cuarenta vidas: no morir. Lo vi levantarse de la silla con la corona pegada a la piel, preguntando por qué nadie aplaudía." },
+  { l: "Valdoria, dentro de las murallas", x: 1760, y: 900, t: "Huir de noche", d: "Llegué a Valdoria con los zapatos quemados. El rey de aquí me escuchó, cerró la ventana y dijo que no quería problemas con un vecino. Todos dijeron lo mismo, con otras palabras." },
+  { l: "El Puente de los Enanos", x: 1947, y: 1084, t: "El peaje", d: "Los enanos no cobran oro por cruzar, cobran una verdad. Les conté lo del rey. Guardaron silencio un buen rato y después me devolvieron tres monedas de cambio." },
+  { l: "Lirien, la ciudad blanca", x: 1640, y: 1240, t: "El mapa de Lirien", d: "La reina de Lirien me enseñó un mapa viejo con siete coronas dibujadas. Siete reyes habían jurado apagar el Primer Fuego si alguien lo despertaba. Seis de ellos ya estaban muertos." },
+  { l: "Vadoscuro, junto al agua", x: 2100, y: 850, t: "El primer juramento", d: "En Vadoscuro queda la nieta de uno de los siete. Vende velas. Dice que su abuelo juró sobre agua, y que por eso en su casa el fuego nunca prende a la primera." },
+  { l: "Khazgar, en la montaña", x: 1955, y: 1010, t: "El segundo juramento", d: "El rey enano juró sobre hierro. Forjó siete clavos para cerrar la puerta del Primer Fuego. Seis siguen en su lugar. El séptimo lo compró un forastero que pagó con ceniza templada." },
+  { l: "Aelunor, entre los árboles", x: 2018.3, y: 1199, t: "El tercer juramento", d: "Los elfos juraron sobre un árbol. Todavía está de pie, negro por un lado y verde por el otro. Me dijeron que la mitad que pierda decidirá cómo termina esto." },
+  { l: "Puerto Selva, al sur", x: 1800.9, y: 480.5, t: "El cuarto juramento", d: "Aquí juraron sobre sangre de serpiente y después construyeron un templo para olvidarlo. Se hundió en una noche. Los pescadores dicen que las campanas suenan cuando alguien miente cerca." },
+  { l: "El Paso de la Cordillera", x: 2012, y: 522, t: "Alguien me sigue", d: "Llevo cuatro días viendo la misma fogata detrás de mí. Hoy bajé a mirar. No había nadie, solo un círculo de ceniza con marcas de rodillas, como si el fuego se hubiera sentado a esperar." },
+  { l: "Sekhara, la ciudad del desierto", x: 2190, y: 540, t: "El quinto juramento", d: "El faraón juró sobre su propio nombre y luego lo mandó borrar de todas las paredes. Sin nombre nadie puede reclamarle la promesa. Tampoco pueden despertarlo, por suerte." },
+  { l: "Dar-Zahir, en el mercado", x: 2420, y: 890, t: "El precio de la arena", d: "Un mercader me ofreció una botella con fuego que no quema. Le pregunté de dónde la sacó. «Del norte, señora. Un hombre con corona las regala». La tiré al pozo. El agua hirvió tres días." },
+  { l: "Edrath, la ciudadela de la Orden", x: 2390, y: 1200, t: "El sexto juramento", d: "La Orden juró sobre la espada. Guardan la suya envainada desde entonces, y me dejaron tocarla. Está caliente. No se lo han dicho a nadie, y ahora yo tampoco." },
+  { l: "Bahía Corsaria", x: 2490, y: 560, t: "Sin puerto", d: "Los corsarios no juraron nada, y por eso son los únicos que duermen tranquilos. Me cruzaron gratis. El capitán dijo que cobrarle a alguien que huye del fuego trae mala mar." },
+  { l: "Cerca de la Gran Forja de los Quemados", x: 1985, y: 788, t: "La forja", d: "Encontré el séptimo clavo. Está fundido en la corona. Los herreros que lo hicieron siguen trabajando ahí abajo, y cuando les hablé me contestaron sin dejar de martillar. No tenían ojos." },
+  { l: "Yelmar, en la costa oeste", x: 1250, y: 1360, t: "La academia", d: "Los magos de Yelmar calcularon cuánto vive un hombre que se alimenta de otros. El número no cabía en la pizarra. Hundieron la academia entera para que nadie más leyera la cuenta." },
+  { l: "Skarnheim, en la nieve", x: 1560, y: 1640, t: "El séptimo juramento", d: "El último rey no juró sobre nada. Dijo: «Si alguien despierta ese fuego, seré yo». Todos se rieron. Era joven, era simpático, y le quedaba muy bien la corona." },
+  { l: "Issara, al suroeste", x: 1331.7, y: 521, t: "Lo que no ardió", d: "En Issara conocí a un niño que recuerda su nombre. Era un paje de la corte y estaba en la cena. Ardió y no murió, pero tampoco creció. Me pidió que no escribiera cómo se llama." },
+  { l: "Minaferro, entre las minas", x: 2720.4, y: 1560.3, t: "El peso de la corona", d: "Pregunté a un minero cuánto aguanta el hierro. «Lo que aguante quien lo lleva», dijo. Entonces entendí: el rey no manda sobre el fuego. Es la puerta. Y las puertas también se cierran." },
+  { l: "Rathmoor, entre la niebla", x: 2760, y: 1080, t: "Los de rodillas", d: "Aquí le rezan. Los vi, de rodillas alrededor de un brasero, contándole sus penas. El fuego se inclinaba para escuchar. Es lo más triste que he visto, porque a ellos sí les contestaba." },
+  { l: "Cerca del Jardín de los Cristales Vivos", x: 2884.4, y: 324.3, t: "El jardín", d: "Cada cristal guarda una voz de la cena. Las conté: cuarenta. No gritan. Repiten lo último que estaban diciendo, y casi todas hablaban de cosas pequeñas. Una pedía que le pasaran el pan." },
+  { l: "Cerca del Nido del Dragón Rojo", x: 2793, y: 1683, t: "El dragón no quiso", d: "Hasta el dragón le dijo que no. El rey le ofreció vivir para siempre y el dragón le contestó que ya había visto a quienes viven para siempre, y que ninguno sabía qué hacer un martes por la tarde." },
+  { l: "Cerca de la Catedral de la Ceniza Negra", x: 2880, y: 217, t: "La última página", d: "Volví al pueblo donde empezó. Le puse el nombre yo: Pueblo de las Cenizas, para que nadie olvidara. Está sentado ahí abajo y ya no recuerda por qué quería tanto tiempo. Si lees esto, no lo odies. Ciérralo." }
+];
+var SEC = [
+  { x: -7.6, y: -37.4, n: "El tesoro de los que no se cansan", a: "Cuatro héroes de piedra entrenan de día y de noche, y ninguno suda. Cava donde miran.", oro: 600, da: [["vidaG", 3], ["manaG", 3]] },
+  { x: 1858, y: 1128, n: "La ofrenda de los siete", a: "Siete duermen con la corona puesta. No bajes a molestarlos: cava frente a su puerta, del lado del sur.", oro: 1500, da: [["perla", 2], ["vidaG", 4]] },
+  { x: 2239, y: 817, n: "El cofre del ejército ahogado", a: "Un ejército entero cruzó el lago por el fondo. Lo que pesaba demasiado lo dejaron en la orilla, donde sale el sol.", oro: 3e3, da: [["r_rayo", 8], ["manaG", 6]] },
+  { x: 1807, y: 565, n: "La campana muda", a: "Ixmal se hundió con sus campanas, menos una. Está enterrada donde el sol se despide del templo.", oro: 5e3, da: [["sello", 2], ["r_vida", 4]] },
+  { x: 2448, y: 637, n: "La paga del Albatros", a: "El Albatros se hundió cargado, y su capitán no confiaba en el mar. Cavó al norte de su propio naufragio.", oro: 8e3, da: [["perla", 5], ["r_fin", 4]] },
+  { x: 1308, y: 1272, n: "La cuenta que no cabía", a: "Los sabios de Yelmar hundieron su academia, pero un aprendiz salvó la pizarra. Salió corriendo hacia el sur.", oro: 14e3, da: [["sello", 4], ["r_fin", 6]] },
+  { x: 1449, y: 1752, n: "El regalo de la reina helada", a: "La reina helada recibe regalos y los entierra sin abrirlos, al norte de su palacio, donde nunca da el sol.", oro: 25e3, da: [["am_alma", 1], ["sello", 5]] },
+  { x: 2297, y: 645, n: "El nombre del rey dormido", a: "El faraón mandó borrar su nombre de todas las paredes menos de una losa. La enterró al este de su pirámide.", oro: 45e3, da: [["am_alma", 1], ["sello", 8], ["r_fin", 12]] }
+];
+var LEJOSP = 4.5;
+var BONOH = 1.03;
+var TODAS = (1 << PAG.length) - 1;
+var expPag = (n) => Math.round((expDe(n + 1) - expDe(n)) * 0.05);
+var abreSec = (i) => i * 3 + 2;
+
 // ../g16/comida.js
 var COMIDA = {
   calabaza: { m: 4 },
@@ -1479,6 +1522,23 @@ var ACC = {
     E.ben = 0;
     if (al2) E.eq.amuleto = null;
   },
+  // el diario perdido: paginas (k) y tesoros (s). Hay que estar ahi, y cada cosa se toma una sola vez
+  pg(E, a, j) {
+    const P = E.pag || (E.pag = [0, 0]);
+    if (a.s === void 0) {
+      const i2 = ent(a.k, 0, PAG.length - 1), q2 = PAG[i2];
+      if (!q2 || P[0] >> i2 & 1 || hip(q2.x - j.x, q2.y - j.y) > LEJOSP + 3) return MAL;
+      P[0] |= 1 << i2;
+      E.exp += expPag(nivDe(E.exp));
+      return;
+    }
+    const i = ent(a.s, 0, SEC.length - 1), q = SEC[i];
+    if (!q || !(P[0] >> abreSec(i) & 1) || P[1] >> i & 1 || hip(q.x - j.x, q.y - j.y) > LEJOSP + 3) return MAL;
+    if (q.da.filter(([k]) => !(AP.has(k) && E.moch.some((o) => o[0] === k))).length > capM(E) - E.moch.length) return LLE;
+    P[1] |= 1 << i;
+    cobra(E, q.oro);
+    for (const [k, n] of q.da) suma2(E, k, n);
+  },
   ma(E, a) {
     const q = has(MI, a.k) && MI[a.k];
     if (!q || E.mis[q.id] || q.tras && E.mis[q.tras] !== 1 || nivDe(E.exp) < q.nv) return MAL;
@@ -1624,7 +1684,7 @@ var gastaD = (E) => {
 function vence(E, D2, s, b, x2) {
   const r = { ex: 0 };
   if (s > 0) {
-    r.ex = Math.max(1, Math.round(D2.exp * etapaExp(nivDe(E.exp)) * s * (x2 ? 2 : 1) * gastaD(E)));
+    r.ex = Math.max(1, Math.round(D2.exp * etapaExp(nivDe(E.exp)) * s * (x2 ? 2 : 1) * (E.pag && E.pag[0] === TODAS ? BONOH : 1) * gastaD(E)));
     E.exp += r.ex;
     suben(E, (q) => q.m && q.m.includes(D2.k));
     const z = E.caz.a;
@@ -1634,7 +1694,7 @@ function vence(E, D2, s, b, x2) {
   if (b) r.L = D2.bot.filter((q) => Math.random() < q[1]).map(([k, , m, n]) => [k, m + Math.floor(Math.random() * (n - m + 1))]);
   return r;
 }
-var PAR = { x: (E) => E.exp, b: (E) => E.banco, h: (E) => [E.asc, E.ben, E.sab, E.ad, E.mon, E.mar, E.dia.slice(0, 2), E.bol | 0, Math.ceil((E.des || 0) / 60)], z: (E) => E.caz, eq: (E) => E.eq, moch: (E) => E.moch, cofre: (E) => E.cofre, alm: (E) => E.alm, band: (E) => E.band, arc: (E) => E.arc, mue: (E) => [E.mue, E.mudo], casa: (E) => E.casa, lla: (E) => E.lla, mis: (E) => E.mis, sk: (E) => E.sk };
+var PAR = { x: (E) => E.exp, b: (E) => E.banco, h: (E) => [E.asc, E.ben, E.sab, E.ad, E.mon, E.mar, E.dia.slice(0, 2), E.bol | 0, Math.ceil((E.des || 0) / 60)], z: (E) => E.caz, eq: (E) => E.eq, moch: (E) => E.moch, cofre: (E) => E.cofre, alm: (E) => E.alm, band: (E) => E.band, arc: (E) => E.arc, mue: (E) => [E.mue, E.mudo], casa: (E) => E.casa, lla: (E) => E.lla, pag: (E) => E.pag || [0, 0], mis: (E) => E.mis, sk: (E) => E.sk };
 
 // mundo.js
 var LANZA = Date.UTC(2026, 11, 24, 1);
@@ -1924,7 +1984,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     j.uq = q;
     if (d.o === "sk") j.sg.sk = "";
     m ? this.eco(j, { q, m, o: d.o }, 1) : this.eco(j, { q });
-    if (!m && ["ap", "as", "bo", "ad", "me", "cp", "f", "mc", "zm", "e", "ca", "to"].includes(d.o) || !m && d.o === "c" && EQ[d.a && d.a.k]) this.escribe(j);
+    if (!m && ["ap", "as", "bo", "ad", "me", "cp", "f", "mc", "zm", "e", "pg", "ca", "to"].includes(d.o) || !m && d.o === "c" && EQ[d.a && d.a.k]) this.escribe(j);
   }
   m_ae(j) {
     this.eco(j, {}, 1);
