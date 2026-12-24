@@ -18,20 +18,22 @@ const AMIGA={url:location.hostname==='localhost'&&window.AMIGA_URL||'https://her
   const suelta=async()=>{if(st)st.getTracks().forEach(t=>t.stop());st=null;try{if(mc)await mc.close()}catch(e){}mc=null},
    limpia=async()=>{await suelta();A.sesion('playback');await new Promise(s=>setTimeout(s,140));A.mudo=false;try{if(!document.hidden)await Promise.race([ac.resume(),new Promise(s=>setTimeout(s,500))])}catch(e){}A.vol();this.rec=null};
   /* dos maneras de abrir el microfono: si una llega muda se prueba la otra, y se recuerda la que sirvio */
-  const MOD=[{echoCancellation:false,noiseSuppression:true,autoGainControl:true,channelCount:1},true];let md=+localStorage.getItem('h_mic')?1:0;
-  try{for(let vez=0;;vez++){st=await navigator.mediaDevices.getUserMedia({audio:MOD[md]});if(R.fin){await limpia();return null}
+  const MOD=[{echoCancellation:false,noiseSuppression:true,autoGainControl:true,channelCount:1},true];/* el iPad entrega casi nada sin el modo completo: ahi se empieza por el */
+  const iPad=/iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,gm=localStorage.getItem('h_mic');let md=gm===null?+iPad:+gm?1:0;
+  try{for(let vez=0;;vez++){try{st=await navigator.mediaDevices.getUserMedia({audio:MOD[md]});if(R.fin){await limpia();return null}
    mc=new(window.AudioContext||window.webkitAudioContext)();if(mc.state!=='running')await Promise.race([mc.resume(),new Promise(s=>setTimeout(s,400))]);const src=mc.createMediaStreamSource(st),tr=[],vs=[],sr=mc.sampleRate;let n=0,mx=0,hab=0,sil=0,ini=0,mudo=false,ok;const listo=new Promise(s=>ok=s),lim_=setTimeout(()=>ok(),12000);
    /* el iPhone entrega la voz muy bajita: se compara con el ruido del cuarto, no con un volumen fijo */
    const oido=x=>{const d=x.length/sr;if((ini+=d)<.09)return;let s=0;for(let i=0;i<x.length;i++)s+=x[i]*x[i];const v=Math.sqrt(s/x.length);tr.push(x);vs.push(v);n+=d;mx=Math.max(mx,v);const o=vs.slice().sort((a,b)=>a-b),piso=o[o.length*.1|0],um=Math.max(.0012,mx>piso*2?Math.min(piso*2.2,mx*.35):piso*2.2);if(alNivel)alNivel(v>um?Math.min(1,.25+v/Math.max(.02,mx)*.75):0);if(v>um){hab+=d;sil=0}else sil+=d;if(R.fin||n>10||hab>.15&&sil>1||hab<=.15&&n>6)ok()};
-   if(mc.audioWorklet&&window.AudioWorkletNode){const u=URL.createObjectURL(new Blob(['registerProcessor("oido",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(e){const x=e[0][0];if(x){for(let i=0;i<x.length;i++){this.b[this.n++]=x[i];if(this.n===2048){this.port.postMessage(this.b,[this.b.buffer]);this.b=new Float32Array(2048);this.n=0}}}return true}})'],{type:'text/javascript'}));await mc.audioWorklet.addModule(u);URL.revokeObjectURL(u);const w=new AudioWorkletNode(mc,'oido');w.port.onmessage=e=>oido(e.data);src.connect(w);w.connect(mc.destination)}
-   else{const w=mc.createScriptProcessor(4096,1,1);w.onaudioprocess=e=>oido(new Float32Array(e.inputBuffer.getChannelData(0)));src.connect(w);w.connect(mc.destination)}
+   let hilo=false;if(mc.audioWorklet&&window.AudioWorkletNode)try{const u=URL.createObjectURL(new Blob(['registerProcessor("oido",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(e){const x=e[0][0];if(x){for(let i=0;i<x.length;i++){this.b[this.n++]=x[i];if(this.n===2048){this.port.postMessage(this.b,[this.b.buffer]);this.b=new Float32Array(2048);this.n=0}}}return true}})'],{type:'text/javascript'}));await mc.audioWorklet.addModule(u);URL.revokeObjectURL(u);const w=new AudioWorkletNode(mc,'oido');w.port.onmessage=e=>oido(e.data);src.connect(w);w.connect(mc.destination);hilo=true}catch(e){console.warn(e)}
+   if(!hilo){const w=mc.createScriptProcessor(4096,1,1);w.onaudioprocess=e=>oido(new Float32Array(e.inputBuffer.getChannelData(0)));src.connect(w);w.connect(mc.destination)}
    if(mc.state!=='running')mc.resume().catch(()=>{});
    const rev=vez?0:setTimeout(()=>{if(mx<1e-5){mudo=true;ok()}},1300);
    if(alListo)alListo();await listo;clearTimeout(lim_);clearTimeout(rev);
    if(mudo&&!R.fin){await suelta();md=1-md;continue}
-   const va=mx>.0015&&(hab>=.1||R.fin&&n>.5||mx>.006);this.dx={mx,hab,n,md,vez};try{localStorage.setItem('h_mic',mx>.0015?md:1-md)}catch(e){}
-   await limpia();return va?this.wav(tr,sr,Math.max(1,Math.min(25,.12/mx))):null}}
-  catch(e){await limpia();if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))return{permiso:true};console.warn(e);return null}},
+   const va=mx>.0015&&(hab>=.1||R.fin&&n>.5||mx>.006);this.dx={mx,hab,n,md,vez};try{localStorage.setItem('h_mic',va?md:1-md)}catch(e){}
+   await limpia();return va?this.wav(tr,sr,Math.max(1,Math.min(25,.12/mx))):null}
+   catch(e){if(vez||R.fin||e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))throw e;console.warn(e);await suelta();md=1-md}}}
+  catch(e){await limpia();if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))return{permiso:true};console.warn(e);this.dx={mx:0,hab:0,n:0,md,vez:1,err:String(e&&e.name||e)};return null}},
  para(){if(this.rec)this.rec.fin=true},
  wav(tr,sr,g=1){let L=0;tr.forEach(t=>L+=t.length);const x=new Float32Array(L);let o=0;tr.forEach(t=>{x.set(t,o);o+=t.length});const k=sr/16000,m=Math.floor(L/k),b=new DataView(new ArrayBuffer(44+m*2)),w=(p,s)=>{for(let i=0;i<s.length;i++)b.setUint8(p+i,s.charCodeAt(i))};
   w(0,'RIFF');b.setUint32(4,36+m*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,16000,true);b.setUint32(28,32000,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,m*2,true);

@@ -466,7 +466,7 @@ async function platica(p){CALMA=0;if(p.mic==='oye'||p.mic==='abre'){AMIGA.para()
  COLA.length=0;p.mic='abre';p.niv=0;const a=await AMIGA.oye(v=>p.niv=v,()=>{p.mic='oye'});if(esc!=='cubos'||!JU.includes(p)){p.mic='';return}
  if(a&&a.permiso){p.mic='';di3(p,[['es','No puedo oírte. Dile a papá que me dé permiso del micrófono.']],{ya:true});return}
  if(!a){p.mic='';di3(p,[['es','No te oí. ¿Me lo dices otra vez?']],{ya:true});return}
- p.mic='piensa';const m=await charla(p,{audio:a});if(!m||esc!=='cubos'||!JU.includes(p))return;if(m.nada){di3(p,[['es','No te entendí bien. ¿Otra vez?']],{ya:true});return}
+ p.mic='piensa';const m=await charla(p,{audio:a});if(!m||esc!=='cubos'||!JU.includes(p))return;if(m.nada){try{localStorage.setItem('h_mic',1-(AMIGA.dx?AMIGA.dx.md:0))}catch(e){}di3(p,[['es','No te entendí bien. ¿Otra vez?']],{ya:true});return}
  if(['clavemala','sinclave','saldo'].includes(m.error))AMIGA.est='sinclave';sola(p,true)}
 async function eventoH(p,ev){if(AMIGA.est!=='lista'||p.mic)return false;return!await charla(p,{evento:ev})}
 function vidaH(p,dt){if(p.plati&&!A.hablando()&&!p.mic){p.plati=false;const s=p.preg_?16:8;CALMA=T+s;p.esc_=p.preg_?T+s:0;p.desc=Math.max(p.desc||0,s+(p.preg_?6:4))}if(p.mic)p.esc_=0;vidaB(p,dt);if(p.esj&&!A.hablando()&&!p.mic){const k=p.esj;p.esj=null;juega(p,k)}p.th=(p.th||0)+dt;p.baila=Math.max(0,(p.baila||0)-dt);p.hab=QH===p&&A.hablando()?.3:0;if(p.pal&&(p.pal.t-=dt)<=0)p.pal=null;if(p.mic||cam||PEG||AMIGA.rec)return;if(p.jue){if(!p.pan)vidaJ(p,dt);return}
