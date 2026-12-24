@@ -41,7 +41,7 @@ const RED={on:false,cod:localStorage.getItem('h_sala')||'',estado:'apagado',peer
  en(e){return this.vivos().filter(([,v])=>v.e===e)},
  /* el iPad con el identificador mas chico mueve a los animales */
  manda(){return!this.on||this.en('cubos').every(([k])=>this.pid<k)},
- pulso(){if(!this.on)return;const t=performance.now();if(t-this.ult<130)return;const s=ESC[esc].estado?ESC[esc].estado():{};const o=Object.assign({e:esc},s),f=JSON.stringify(o);if(f===this.firma&&t-this.ult<5000)return;this.firma=f;this.ult=t;this.DB.set(this.S+'/p/'+this.pid,Object.assign(o,{t:this.DB.hora||t})).catch(()=>{})}};
+ pulso(){if(!this.on)return;const t=performance.now();if(t-this.ult<100)return;const s=ESC[esc].estado?ESC[esc].estado():{};const o=Object.assign({e:esc},s),f=JSON.stringify(o);if(f===this.firma&&t-this.ult<5000)return;this.firma=f;this.ult=t;this.DB.set(this.S+'/p/'+this.pid,Object.assign(o,{t:this.DB.hora||t})).catch(()=>{})}};
 /* quien juega en este iPad: 0, 1 o 2 (las dos) */
 const YO=()=>CFG.yo===undefined?2:CFG.yo,ACT=()=>YO()===2?[0,1]:[YO()];
 const cfgM=m=>[m.pelo,m.cpelo,m.piel,m.ropa,m.pat,m.acc].join(''),leeM=s=>{const a=String(s||'000000').split('').map(Number);return{pelo:a[0]%5,cpelo:a[1]%7,piel:a[2]%5,ropa:a[3]%7,pat:a[4]%4,acc:a[5]%6}};

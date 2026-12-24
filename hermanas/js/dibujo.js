@@ -11,7 +11,11 @@ function rr(x,y,w,h,r,f){g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fi
 function gv(y0,y1,...c){const q=g.createLinearGradient(0,y0,0,y1);c.forEach((k,i)=>q.addColorStop(i/(c.length-1),k));return q}
 function gr(x,y,r,...c){const q=g.createRadialGradient(x,y,0,x,y,r);c.forEach((k,i)=>q.addColorStop(i/(c.length-1),k));return q}
 /* bola con volumen */
-function bola(x,y,rx,ry,c,r=0){if(c[0]!=='#')return el(x,y,rx,ry,c,r);g.save();g.translate(x,y);g.rotate(r);g.scale(1,ry/rx);const q=g.createRadialGradient(-rx*.35,-rx*.45,rx*.1,0,0,rx*1.08);q.addColorStop(0,luz(c,.28));q.addColorStop(.55,c);q.addColorStop(1,osc(c,.2));g.fillStyle=q;g.beginPath();g.arc(0,0,rx,0,TAU);g.fill();g.restore()}
+const ATB=document.createElement('canvas');ATB.width=ATB.height=2048;const ATc=ATB.getContext('2d'),BOL=new Map();
+function bolaN(q,x,y,rx,c){const k=q.createRadialGradient(x-rx*.35,y-rx*.45,rx*.1,x,y,rx*1.08);k.addColorStop(0,luz(c,.28));k.addColorStop(.55,c);k.addColorStop(1,osc(c,.2));q.fillStyle=k;q.beginPath();q.arc(x,y,rx,0,TAU);q.fill()}
+function bola(x,y,rx,ry,c,r=0){if(c[0]!=='#')return el(x,y,rx,ry,c,r);if(!(rx>0&&ry>0))return;const R=Math.max(rx,ry),ch=R<13;
+ if(R<88){const n=c+(ch?1:0);let i=BOL.get(n);if(i===undefined){i=BOL.size;if(i<256){BOL.set(n,i);const X=(i%16)*128,Y=(i>>4)*128,z=ch?22:62;bolaN(ATc,X+64,Y+64,z,c)}}if(i<256){const z=ch?22:62,m=z+1.5,X=(i%16)*128+64-m,Y=(i>>4)*128+64-m,a=rx*m/z,b=ry*m/z;if(r){g.save();g.translate(x,y);g.rotate(r);g.drawImage(ATB,X,Y,m*2,m*2,-a,-b,a*2,b*2);g.restore()}else g.drawImage(ATB,X,Y,m*2,m*2,x-a,y-b,a*2,b*2);return}}
+ g.save();g.translate(x,y);g.rotate(r);g.scale(1,ry/rx);bolaN(g,0,0,rx,c);g.restore()}
 function via(f,...p){g.fillStyle=f;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;)if(p[i]==='q'){g.quadraticCurveTo(p[i+1],p[i+2],p[i+3],p[i+4]);i+=5}else if(p[i]==='c'){g.bezierCurveTo(...p.slice(i+1,i+7));i+=7}else{g.lineTo(p[i],p[i+1]);i+=2}g.closePath();g.fill()}
 function linea(c,w,...p){g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;)if(p[i]==='q'){g.quadraticCurveTo(p[i+1],p[i+2],p[i+3],p[i+4]);i+=5}else{g.lineTo(p[i],p[i+1]);i+=2}g.stroke()}
 function estrella(x,y,r,f,rot=0,k=.5){g.fillStyle=f;g.strokeStyle=f;g.lineWidth=r*.22;g.lineJoin='round';g.beginPath();for(let i=0;i<10;i++){const a=rot-Math.PI/2+i*Math.PI/5,q=i%2?r*k:r*.9;g.lineTo(x+cos(a)*q,y+sin(a)*q)}g.closePath();g.fill();g.stroke()}

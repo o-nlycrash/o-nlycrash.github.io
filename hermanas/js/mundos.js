@@ -18,7 +18,8 @@ function tocaAmiga(x,y){for(const[id,v]of RED.vivos()){if(v.e==='mapa'&&v.pag===
   else if(v.bx&&x>v.bx[0]-14&&x<v.bx[0]+98&&abs(y-v.bx[1])<36){A.brillo();if(v.e==='mapa'){pagSig=v.pag;ir('mapa',x,y)}else if(ESC[v.e]&&!['dormir','titulo','album','desfile'].includes(v.e))ir(v.e,x,y);return true}}return false}
 window.LLEGA_AMOR=()=>{A.fanfarria();for(let i=0;i<26;i++)pt('corazon',rnd(W),H+rnd(10,200),{vy:rnd(-360,-200),v:3.4,r:rnd(14,28),c:pick(['#ff4f7f','#ff8fbd','#ffb3d0']),va:0})};
 /* letrero redondo que se mece */
-function rotulo(y,c,t,f,fn){g.save();g.translate(0,y);g.rotate(sin(t*2+f)*.05);el(0,0,52,48,'#fff');el(0,0,45,41,c);fn();g.restore()}
+let ROTS=null;const CASAI=new Map();
+function rotulo(y,c,t,f,fn){if(ROTS){ROTS.push([y,c,f,fn]);return}g.save();g.translate(0,y);g.rotate(sin(t*2+f)*.05);el(0,0,52,48,'#fff');el(0,0,45,41,c);fn();g.restore()}
 function puerta(c,x=0){rr(x-26,-78,52,80,[26,26,3,3],osc(c,.25));rr(x-20,-72,40,74,[20,20,2,2],c);el(x+11,-34,4,4,'#ffd34d')}
 function vent(x,y,s=1){rr(x-20*s,y-20*s,40*s,40*s,9,'#fff');rr(x-15*s,y-15*s,30*s,30*s,6,'#a5e2ff');linea('#fff',4,x,y-15*s,x,y+15*s);linea('#fff',4,x-15*s,y,x+15*s,y)}
 const CASAS={
@@ -34,3 +35,11 @@ const CASAS={
  globo(t){const y=sin(t*1.6)*6;for(const q of[-1,1])linea('#a87848',4,q*28,-52+y,q*50,-120+y);g.save();g.beginPath();g.ellipse(0,-168+y,92,88,0,0,TAU);g.clip();for(let i=0;i<6;i++){g.fillStyle=['#ff6fa8','#ffd23e','#5cc46a','#4f9bf5','#8d6bf0','#ff9d3d'][i];g.beginPath();const a=-94+i*31.4,b=a+32;g.moveTo(0,-260+y);g.quadraticCurveTo(a*1.25,-170+y,a*.4,-70+y);g.lineTo(b*.4,-70+y);g.quadraticCurveTo(b*1.25,-170+y,0,-260+y);g.fill()}el(-36,-206+y,18,28,'rgba(255,255,255,.35)',.4);g.restore();rr(-40,-54+y,80,52,[5,5,18,18],gv(-54,0,'#d9a06a','#b0733f'));rr(-46,-60+y,92,13,6,'#8a5634');for(const q of[-1,1])g.save(),g.translate(q*14,-34+y),el(q*6,2,13,13,q<0?'#ff5fa2':'#8d6bf0'),g.restore()},
  memoria(t){via(gv(-150,0,'#fff','#ffe6ef'),-100,2,-88,-116,88,-116,100,2);for(let i=0;i<4;i++)via('#ff6b8a',-100+i*56,2,-88+i*49.6,-116,-64+i*49.6,-116,-72+i*56,2);via(gv(-206,-108,'#ff6b8a','#e0476c'),-108,-112,0,-206,108,-112);for(let i=0;i<8;i++){g.fillStyle=i%2?'#ffd23e':'#fff';g.beginPath();g.arc(-94.5+i*27,-114,13.5,0,Math.PI);g.fill()}via('#6a2f5a',-24,2,'q',-20,-60,0,-86,'q',20,-60,24,2);linea('#8a5634',4,0,-206,0,-232);via('#5cc46a',0,-232,30,-222+sin(t*5)*3,0,-210);rotulo(-160,'#24b3c9',t,1,()=>{rr(-26,-18,25,33,5,'#fff');rr(2,-14,25,33,5,'#ffe066');corazon(-13,-1,8,'#ff5a7a');corazon(15,3,8,'#ff5a7a')})},
  formas(t){rr(-94,-62,60,64,8,'#4f9bf5');rr(-30,-62,60,64,8,'#ffd23e');rr(34,-62,60,64,8,'#5cc46a');rr(-62,-124,60,60,8,'#ff6fa8');rr(2,-124,60,60,8,'#8d6bf0');via('#ff6b5a',-42,-128,42,-128,0,-190);figura('circulo',-64,-31,19,'#fff');figura('cuadrado',64,-31,17,'#fff');figura('estrella',-32,-94,19,'#fff');figura('corazon',32,-94,18,'#fff');rr(-20,-46,40,48,[20,20,0,0],'#d98a1f');rotulo(-204,'#ee4a55',t,2,()=>cosa('tren',0,1,29))}};
+
+/* cada casita se dibuja una vez; solo su letrero se sigue meciendo */
+const _edi=edificio;
+edificio=function(n,x,y,s,t){const e=DP*S*1.06,k=n+(e*100|0);let c=CASAI.get(k);if(!c){if(CASAI.size>30)CASAI.clear();c=document.createElement('canvas');c.width=Math.ceil(290*e);c.height=Math.ceil(330*e);const v=g;ROTS=[];try{g=c.getContext('2d');g.scale(e,e);_edi(n,145,305,1,0)}finally{g=v;c.rot=ROTS;ROTS=null}CASAI.set(k,c)}
+ g.drawImage(c,x-145*s,y-305*s,290*s,330*s);if(c.rot.length||n==='burbujas'){g.save();g.translate(x,y);g.scale(s,s);c.rot.forEach(q=>rotulo(q[0],q[1],t,q[2],q[3]));if(n==='burbujas')for(let i=0;i<3;i++){const u=(t*.22+i/3)%1;burbuja(sin(i*2.4+u*5)*60,-215-u*70,9+i*2.4,1-u)}g.restore()}};
+const _arb=arbol,_pal=palma;
+function arbI(fn,n){return(x,y,s,mv)=>{if(abs(mv)>.02)return fn(x,y,s,mv);const e=DP*S*s,k=n+(e*100|0);let c=CASAI.get(k);if(!c){c=document.createElement('canvas');c.width=Math.ceil(240*e);c.height=Math.ceil(230*e);const v=g;try{g=c.getContext('2d');g.scale(e,e);fn(120,210,1,0)}finally{g=v}CASAI.set(k,c)}g.drawImage(c,x-120*s,y-210*s,240*s,230*s)}}
+arbol=arbI(_arb,'arb');palma=arbI(_pal,'pal');

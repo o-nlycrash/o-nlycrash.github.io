@@ -8,6 +8,7 @@ function abrePapas(){window.PAUSA=true;A.calla();pan.classList.add('on');const a
  caja.querySelectorAll('[data-n]').forEach(q=>q.onclick=()=>+q.dataset.n===ok?panel():cierraPapas());caja.querySelector('#vol').onclick=cierraPapas}
 function panel(){const min=Math.floor(USO.s/60);
  caja.innerHTML=`<h1>Para papás</h1><p>Hoy han jugado ${min} min.</p>
+ <h2>Fluidez en este iPad</h2><p>${Object.entries(FLU).filter(a=>a[1].n>90).map(([k,f])=>`${k==='cubos'?'Mundo de Cubos':k}: ${Math.round(1000*f.n/f.s)} cuadros por segundo, ${Math.round(f.l*1000/f.n)/10}% con tirón, el peor de ${Math.round(f.p)} ms`).join('<br>')||'Juega un rato y vuelve aquí para ver la medición.'}<br>Calidad: ${4-CAL} de 4 · pantalla ${innerWidth}×${innerHeight} · versión 5</p>
  <h2>Tiempo de juego por día</h2><div class="fila" id="lim">${[[0,'Sin límite'],[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hora']].map(l=>`<button class="b ${CFG.lim===l[0]?'on':''}" data-l="${l[0]}">${l[1]}</button>`).join('')}<button class="b" id="mas">Empezar de cero el tiempo de hoy</button></div>
  <h2>Sonido</h2><div class="fila"><label for="mus">Música</label><input id="mus" type="range" min="0" max="1" step=".05" value="${CFG.mus}"></div><div class="fila"><label for="efe">Efectos</label><input id="efe" type="range" min="0" max="1" step=".05" value="${CFG.efe}"></div>
  <div class="fila"><label>Voz</label><button class="b ${CFG.voz?'on':''}" id="voz">${CFG.voz?'Encendida':'Apagada'}</button></div>
