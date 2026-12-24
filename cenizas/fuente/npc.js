@@ -12,7 +12,7 @@ export const NPCS=[
   d:['Bienvenido al depósito. Lo que guardes aquí está más seguro que en tu mochila.','Párate en una casilla roja y abre tu casillero. Todos llevan a la misma bóveda, la tuya.','También cuido tu oro. El que lleves encima se puede perder si caes; el del banco, nunca.']},
  {f:'herrero',n:'Borgan',o:'Herrero',x:1.35,y:1.25,a:-1.57,g:'chop',h:'agree',alc:2.6,serv:'herrero',bt:'Ver la herrería',
   d:['¡Cuidado con las chispas! Este acero no se dobla solo.','Vendo acero, ballestas, bastones y armaduras. Cada cual lleva lo que su oficio y su nivel aguantan.','Tráeme oro y huesos viejos y mejoraré lo que llevas puesto. Para el último golpe de forja necesito el sello de un Guardián.']},
- {f:'tabernero',n:'Tobías',o:'Tabernero',x:-7.75,y:-16.06,a:-1.57,g:'agree',alc:2.4,casa:1,serv:'especial',bt:'Vender',
+ {f:'tabernero',n:'Tobías',o:'Tabernero',x:-7.75,y:-16.06,a:-1.57,g:'agree',alc:2.4,casa:1,serv:'taberna',bt:'Ver la taberna',
   d:['¡Pasa, pasa! Aquí el fuego siempre está encendido.','Dicen que de noche se oye cavar bajo el cementerio... y nadie está cavando.','Cuando haya trabajo para alguien valiente, lo sabrás por mí.']},
  {f:'tendera',n:'Mirna',o:'Tendera',x:30.4,y:-16.6,a:-1.57,g:'agree',ruta:[[29.5,-16.6],[31.2,-16.6],[30.4,-16.6]],alc:2.6,casa:4,serv:'tienda',bt:'Comerciar',
   d:['Pociones frescas y runas recién grabadas. No bajes a la cripta sin ellas.','Las rojas cierran heridas y las azules devuelven el maná. No las confundas.','Y compro lo que traigas de la cripta: colas, huesos, hierro viejo... Todo le sirve a alguien.']},
@@ -28,7 +28,7 @@ export const NPCS=[
   d:['¡Ah del muelle! Este es el Gaviota Negra, y todavía flota.','Hay otras ciudades al otro lado de la niebla. Cuando se levante, zarpamos.','Algo grande pasó bajo mi quilla anoche. No era una ballena.']},
  {f:'pescadora',ga:1.2,n:'Nerea',o:'Pescadora',x:279.75,y:-18.40,a:-1.57,g:'look_around',alc:2.1,serv:'especial',bt:'Vender',
   d:['¡Pescado fresco! Bueno... fresco de ayer.','Las redes salen rotas desde hace una semana. Algo las muerde desde abajo.','Si buscas problemas, pega la oreja a la reja vieja, junto al puesto verde.']},
- {f:'tabernero',n:'Baltasar',o:'Tabernero',x:283.52,y:-9.38,a:-1.57,g:'agree',alc:2.4,casa:10,ti:[.92,1,1.08],serv:'especial',bt:'Vender',
+ {f:'tabernero',n:'Baltasar',o:'Tabernero',x:283.52,y:-9.38,a:-1.57,g:'agree',alc:2.4,casa:10,ti:[.92,1,1.08],serv:'taberna',bt:'Ver la taberna',
   d:['Bienvenido a El Ancla Rota. La sopa es de pescado. Todo es de pescado.','Los marineros dicen que el farero lleva un mes sin bajar.','Descansa los pies. El mar no se va a ir a ningún lado.']},
  {f:'tendera',n:'Odalys',o:'Almacenera',x:289.80,y:2.05,a:-1.57,g:'agree',alc:2.6,casa:9,serv:'tienda',bt:'Comerciar',ti:[.88,1,1.12],
   d:['Pociones, runas y cuerda. Lo que no trae el barco, no lo tengo.','Te compro pieles, colmillos y seda de araña. En el puerto todo se aprovecha.']},
@@ -37,5 +37,9 @@ export const NPCS=[
  {f:'herrero',n:'Bruno',o:'Carpintero de ribera',x:263.10,y:-15.55,a:-1.57,g:'chop',h:'agree',alc:2.2,serv:'especial',bt:'Vender',
   d:['Este casco estará listo antes del invierno. Si el invierno espera.','La madera la traen del bosque. Desde que despertó el Guardián Maldito, cuesta el doble.']},
  {f:'guardia',n:'Garrido',o:'Guardia del puerto',x:269.20,y:4.20,a:-1.57,g:'look_around',alc:1.9,
-  d:['Bienvenido a Puerto Bruma. Aquí adentro estás a salvo.','El depósito grande está a la derecha del malecón. La taberna, junto a la plaza del ancla.']}
+  d:['Bienvenido a Puerto Bruma. Aquí adentro estás a salvo.','El depósito grande está a la derecha del malecón. La taberna, junto a la plaza del ancla.']},
+ {f:'Caballero',voc:0,n:'Estatua del caballero',o:'Entrena mientras no estás',piedra:1,x:-10,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1},
+ {f:'Paladin',voc:1,n:'Estatua de la ballesta',o:'Entrena mientras no estás',piedra:1,x:-8.4,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1},
+ {f:'MagoNuevo',voc:2,n:'Estatua del archimago',o:'Entrena mientras no estás',piedra:1,x:-6.8,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1},
+ {f:'Druida',voc:3,n:'Estatua del druida',o:'Entrena mientras no estás',piedra:1,x:-5.2,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1}
 ];
