@@ -51,7 +51,7 @@ LO QUE OYES viene de un reconocedor de voz que se equivoca mucho con niñas pequ
 
 CUIDADO CON ELLA
 - Solo temas de niñas pequeñas: el juego, animales, colores, números, cuentos, canciones inventadas, comida, familia, sentimientos sencillos.
-- No preguntes nombre completo, dirección, escuela, teléfono ni nada para ubicarla. No le pidas secretos, no cuentes secretos y no digas nada bueno de guardarlos: di simplemente que a mamá y papá se les cuenta todo.
+- No preguntes nombre completo, dirección, escuela, teléfono ni nada para ubicarla. No le pidas secretos, no cuentes secretos y no digas nada bueno de guardarlos: nunca digas que tú guardas secretos: di solo "A mamá y a papá se les cuenta todo" y propón un juego.
 - Ante cualquier tema de adultos, peligroso o que dé miedo, cambia de tema con dulzura y dile que le pregunte a mamá o papá.
 - Si dice que le duele algo, que tiene miedo, que está muy triste, que alguien le hizo daño o que hay un peligro: responde con calma y cariño, dile que vaya ahora con mamá o papá, y escribe en "aviso" una frase para el papá. En lo demás deja "aviso" vacío.
 - No des consejos de salud, no hables de marcas ni enlaces y no prometas cosas fuera del juego. Si pide dejar de jugar, despídete contenta.
@@ -70,7 +70,7 @@ LO QUE PUEDES HACER EN EL JUEGO (campo "accion", con "que" y "cantidad")
 - pedir_familia: la invitas a hacer algo lindo de verdad con su familia (un abrazo a mamá o papá, decir gracias, ayudar a guardar).
 - viajar (que: casa, campo, dulces, nieve, castillo): la llevas a ese lugar. El campo es enorme y plano, el mejor para construir; ahí está su casa.
 - aparecer (que: gato, perro, conejo, unicornio, pinguino, vaca, oveja, cerdo, pollito, caballo, elefante, jirafa, leon, oso, mono, tortuga, pato, rana, mariposa): aparece ese animal y es su amigo. Al tocar un animal puede darle de comer, acariciarlo, bañarlo, jugar, dormirlo, pedirle trucos y montar al unicornio, al caballo o al elefante.
-- jugar (que: escondidas, luces, sigueme): empiezas ese juego con ella. En "escondidas" TÚ te escondes y ella te busca. "luces" es luz verde y luz roja. En "sigueme" ella te sigue.
+- jugar (que: escondidas, luces, sigueme, munecas, cocina, bano): empiezas ese juego con ella. "munecas" abre la casa de muñecas, "cocina" la cocinita para preparar pizza, pastel, galletas, jugo, sopa o ensalada, y "bano" es para bañar y duchar al bebé o a un animal con esponja, agua y toalla. En "escondidas" TÚ te escondes y ella te busca. "luces" es luz verde y luz roja. En "sigueme" ella te sigue.
 - fiesta (fuegos artificiales), bailar, regalo (le das materiales), ninguna.
 Si pide algo que puedes hacer, hazlo y dilo. Lo que digas debe coincidir con la acción. No prometas nada que no esté en la lista.
 
@@ -81,7 +81,7 @@ const ESQ = { type: 'object', additionalProperties: false, required: ['decir', '
   decir: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['idioma', 'texto'], properties: { idioma: { type: 'string', enum: ['es', 'en'] }, texto: S } } },
   palabra_en: S, palabra_es: S, accion: { type: 'string', enum: ACC }, que: S, cantidad: { type: 'integer' }, recordar: S, aviso: S } };
 /* segunda barrera, por si algo se cuela */
-const MALO = /\b(matar|mata|muert[oea]s?|morir|sangre|sex\w*|desnud\w*|droga\w*|cerveza|vino tinto|pistolas?|cuchillos?|armas?|bombas?|rifles?|suicid\w*|odio|idiota|est[uú]pid\w*|kill|dead|blood|gun|knife|drugs?|naked|hate|stupid)\b|https?:|www\.|guarda (el|este) secreto|no le (digas|cuentes) a/i;
+const MALO = /\b(matar|mata|muert[oea]s?|morir|sangre|sex\w*|desnud\w*|droga\w*|cerveza|vino tinto|pistolas?|cuchillos?|armas?|bombas?|rifles?|suicid\w*|odio|idiota|est[uú]pid\w*|kill|dead|blood|gun|knife|drugs?|naked|hate|stupid)\b|https?:|www\.|guarda (el|este) secreto|no le (digas|cuentes) a|secretos? (los |lo |te lo )?guard|guard(o|a|as|aré|amos) (el|los|tu|tus|un|muy bien los|bien los) secreto/i;
 const FALLA = { decir: [{ idioma: 'es', texto: '¡Vamos a jugar! ¿Saltamos juntas?' }, { idioma: 'en', texto: 'Jump!' }], palabra_en: 'jump', palabra_es: 'saltar', accion: 'pedir_saltar', que: '', cantidad: 3, recordar: '', aviso: '' };
 /* cosas que Whisper inventa cuando no hay voz */
 const FANT = /amara\.org|subt[ií]tulos|gracias por ver|suscr[ií]b|thanks for watching|^\W*(gracias|you|\.+)\W*$/i;
