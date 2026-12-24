@@ -1,6 +1,6 @@
 // Pantalla de inicio: cuentas, creacion del personaje y guardado en la nube. El juego (juego.js) se carga al entrar.
 import {PAQ,COSTO,RUBI} from './rubies-datos.js'; import {arrancaAvisos,mideFluidez,falla} from './avisos.js'; import {SKINS,COLORES,ADORNOS,limpio,cual,zonasDe,ador,TRAJE} from './traje-datos.js';
-const V='?v=95', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
+const V='?v=96',VA='?a=95', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
 arrancaAvisos(+V.slice(3)); globalThis.CZF=falla; const VOC=[['Caballero','Espada y escudo. Aguanta más que nadie.'],['Paladín','Ballesta. Pega fuerte desde lejos.'],['Mago','Fuego y rayo. Mucho daño, poca vida.'],['Druida','Hielo y tierra. El mejor curando.'],['Invocador','Aprende el alma de lo que vence y lo llama a pelear a su lado.']];
 const CL=['heroes','deposito','misiones','mapa','traje'].map(k=>`cenizas-${k}-1`);
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, pon=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true}catch(e){return false}}, borra=k=>{try{localStorage.removeItem(k)}catch(e){}}, crudo=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -10,7 +10,7 @@ const suf=s=>':'+s, ficha=s=>{const f=lee('cenizas-pj'+suf(s));return f&&typeof 
 const heroe=(s,voc)=>{const h=lee(CL[0]+(s?suf(s):''));return h&&h[voc]||null}, exp=(s,voc)=>{const h=heroe(s,voc);return h&&isFinite(h.exp)?Math.max(0,h.exp):0};
 const quitaPj=s=>{for(const k of CL)borra(k+suf(s));borra('cenizas-pj'+suf(s))}, muevePj=(a,b)=>{for(const k of CL){const v=crudo(k+(a?suf(a):''));if(v)pon(k+suf(b),v)}};
 const viejos=()=>{const h=lee(CL[0]);return Array.isArray(h)?h.map(q=>q&&q.exp>0?nivDe(q.exp):0):[]}; // progreso de cuando los cuatro heroes eran de prueba
-const mini=q=>`tra_${cual(q).f}.webp${V}`;
+const mini=q=>`tra_${cual(q).f}.webp${VA}`;
 const cara=(s,voc)=>{const t=lee(CL[4]+suf(s))||{},f=typeof t.f==='string'&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(t.f)&&t.f.length<20000?t.f:'';return{...limpio(t,voc),f}};
 // ---------- nube
 // el segundo personaje de la cuenta (se compra con rubies) vive en uid_2

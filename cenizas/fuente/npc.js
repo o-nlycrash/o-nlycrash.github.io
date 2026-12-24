@@ -45,5 +45,6 @@ export const NPCS=[
  {f:'Caballero',voc:0,n:'Estatua del caballero',o:'Entrena mientras no estás',piedra:1,x:-10,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1},
  {f:'Paladin',voc:1,n:'Estatua de la ballesta',o:'Entrena mientras no estás',piedra:1,x:-8.4,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1},
  {f:'MagoNuevo',voc:2,n:'Estatua del archimago',o:'Entrena mientras no estás',piedra:1,x:-6.8,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1},
- {f:'Druida',voc:3,n:'Estatua del druida',o:'Entrena mientras no estás',piedra:1,x:-5.2,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1}
+ {f:'Druida',voc:3,n:'Estatua del druida',o:'Entrena mientras no estás',piedra:1,x:-5.2,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1},
+ {f:'InvocM',voc:4,n:'Estatua del invocador',o:'Entrena mientras no estás',piedra:1,x:-3.6,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1}
 ];
