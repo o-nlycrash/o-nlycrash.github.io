@@ -91,7 +91,7 @@ const ADIV=[
 ['Tengo tres galletas y me como una. ¿Cuántas quedan?','#2',['#3','#4','#1'],'¡Sí! Tres menos uno son dos.'],
 ['¿Cuántos dedos tiene una mano?','#5',['#3','#4','#2'],'¡Sí! Cinco dedos.'],
 ['¿Qué número va después del tres?','#4',['#2','#5','#1'],'¡Muy bien! Después del tres va el cuatro.']];
-const JUEGOS=[['escondidas','Escondidas','arbol','#cdeec0'],['luces','Verde y rojo','','#ffe0d6'],['sigueme','Sígueme','estrella','#fff0b8'],['adivina','Adivinanza','','#d8ebff'],['cuento','Cuento','libro','#ffd9ec'],['saber','¿Sabías que?','sol','#ffe9c4'],['magia','Magia','casa','#e4dbff'],['bailar','Bailar','corazon','#ffd3de']];
+const JUEGOS=[['amigas','Amigas','corazon','#ffd3de'],['escondidas','Escondidas','arbol','#cdeec0'],['luces','Verde y rojo','','#ffe0d6'],['sigueme','Sígueme','estrella','#fff0b8'],['adivina','Adivinanza','','#d8ebff'],['cuento','Cuento','libro','#ffd9ec'],['saber','¿Sabías que?','sol','#ffe9c4'],['magia','Magia','casa','#e4dbff'],['bailar','Bailar','corazon','#ffd3de']];
 /* repasa sin repetir hasta agotar la lista */
 const YA={};function sinRep(k,n){let l=YA[k];if(!l||!l.length){l=YA[k]=[...Array(n).keys()].sort(()=>Math.random()-.5)}return l.pop()}
 const OI_=['¡Ya te oí!','¡Ajá!','A ver, a ver.','¡Qué bien!'];/* lo primero que dice al oirla */
@@ -110,6 +110,49 @@ LECC.push(
 ['Cuando conoces a alguien, dices tu nombre y sonríes.','mucho gusto','nice to meet you'],
 ['Un bebé llora porque todavía no sabe decir lo que necesita.','bebé','baby'],
 ['A los bebés les hablamos bajito y los tocamos con mucho cuidado.','suave','gentle']);
+/* convivir: compartir, hacer amigos, pedir permiso y hacer las paces */
+LECC.push(
+['Si tu hermana está jugando con algo, espera tu turno. ¡Ya te va a tocar!','mi turno','my turn'],
+['Prestar un juguete no es perderlo. Después regresa contigo.','prestar','lend'],
+['Antes de tomar algo de otra persona, pedimos permiso.','permiso','may I'],
+['Si alguien te dice que no, está bien. Puedes jugar a otra cosa.','está bien','it\'s okay'],
+['Cuando te enojas, respira hondo tres veces. Así se calma el corazón.','respira','breathe'],
+['No pegamos ni empujamos. Decimos con palabras lo que sentimos.','palabras','use your words'],
+['Si lastimas a alguien sin querer, le preguntas si está bien y lo ayudas.','¿estás bien?','are you okay?'],
+['Perdonar es darle otra oportunidad a quien quieres.','te perdono','I forgive you'],
+['Para hacer una amiga, sonríe, saluda e invítala a jugar.','amiga','friend'],
+['Si ves a un niño solito, invítalo a jugar. ¡Lo vas a hacer muy feliz!','ven a jugar','come and play'],
+['Un buen amigo te cuida, te escucha y se alegra contigo.','buen amigo','good friend'],
+['Los amigos no se burlan. Se ayudan y se animan.','amable','kind'],
+['Escuchar también es un regalo. Primero habla una y luego la otra.','escuchar','listen'],
+['Si se rompe algo, decimos la verdad y ayudamos a arreglarlo.','la verdad','the truth'],
+['A veces gana tu hermana y a veces ganas tú. Lo bonito es jugar juntas.','jugar juntas','play together'],
+['Dar un abrazo después de una pelea nos hace sentir mejor.','un abrazo','a hug'],
+['Si te da pena saludar, está bien. Puedes empezar con la mano.','saludar','say hello'],
+['Las cosas de las dos se cuidan entre las dos.','nuestro','ours'],
+['Cuando terminas de jugar, guardar los juguetes también es ayudar.','guardar','clean up'],
+['Todos somos diferentes, y eso hace más divertido el juego.','diferentes','different']);
+CUENTOS.push(
+[['La pelota de las dos','The ball','pelota'],['Dos hermanas querían la misma pelota.','Mía, dijo una. No, mía, dijo la otra. Y se enojaron.','Respiraron hondo: uno, dos, tres.','¿Me la prestas, por favor?, dijo la chiquita. ¡Sí, juguemos juntas!','Una pelota es más divertida cuando va y viene.'],['jugar juntas','play together']],
+[['La ranita nueva','The new frog','rana'],['Una ranita llegó a un estanque y no conocía a nadie.','Le daba pena hablar y se quedó solita.','Un patito se acercó y le dijo: hola, ¿quieres jugar?','Saltaron y nadaron toda la tarde.','Un hola chiquito puede empezar una amistad grande.'],['hola','hello']],
+[['El oso que pidió perdón','The sorry bear','oso'],['Un osito corrió muy rápido y tiró la torre de su amigo.','Su amigo se puso triste.','El osito dijo: perdón, fue sin querer. ¿Te ayudo?','La hicieron otra vez, y quedó más bonita.','Pedir perdón y ayudar arregla muchas cosas.'],['perdón','sorry']],
+[['El gatito que tomaba todo','The little cat','gato'],['Un gatito tomaba los juguetes sin pedir permiso.','Sus amigos ya no querían jugar con él.','Su mamá le enseñó dos palabras mágicas: por favor.','Las usó, y todos le prestaron con gusto.','Pedir permiso hace que confíen en ti.'],['por favor','please']]);
+/* juego de amigas: [lo que pasa, que decimos, palabra, en ingles] */
+const AMIG=[
+['Tu hermana tiene la muñeca que tú quieres.','¿Me la prestas, por favor?','por favor','please'],
+['Tu amiga te regaló una flor.','¡Muchas gracias!','gracias','thank you'],
+['Empujaste a tu hermana sin querer.','Perdón, ¿estás bien?','perdón','I\'m sorry'],
+['Hay una niña nueva en el parque y está solita.','Hola, ¿quieres jugar conmigo?','¿jugamos?','let\'s play'],
+['Quieres comer una galleta de la mesa.','Mamá, ¿puedo tomar una, por favor?','¿puedo?','may I?'],
+['Quieres pasar y hay gente en medio.','Con permiso, por favor.','con permiso','excuse me'],
+['Tu hermana te pidió perdón.','Te perdono. ¡Vamos a jugar!','te perdono','I forgive you'],
+['Las dos quieren subir al columpio.','Primero tú y luego yo.','tu turno','your turn'],
+['Tu hermana está llorando.','¿Qué tienes? ¿Te doy un abrazo?','un abrazo','a hug'],
+['Tu hermana hizo un dibujo muy bonito.','¡Qué lindo te quedó!','¡qué lindo!','so pretty'],
+['No puedes abrir tu juguito.','¿Me ayudas, por favor?','ayúdame','help me'],
+['Alguien te quitó un juguete y te enojaste.','No me gusta eso. ¿Me lo regresas, por favor?','no me gusta','I don\'t like that'],
+['Tu amigo ya se va a su casa.','Adiós, ¡gracias por jugar conmigo!','adiós','goodbye'],
+['Tienes dos galletas y tu hermana no tiene.','Toma, una para ti y una para mí.','compartir','share']];
 Object.assign(D,{bebe:['bebé','baby'],osito:['osito','teddy bear'],muneca:['muñeca','doll'],carreola:['carreola','stroller']});
 const JUGS=['bebe','pelota','osito','muneca','globo'],esJ=e=>JUGS.includes(e.k);
 JUEGOS.splice(4,0,['bebe','Bebé','bebe','#dcefff']);JUEGOS.push(['juguetes','Juguetes','osito','#ffe6cf']);

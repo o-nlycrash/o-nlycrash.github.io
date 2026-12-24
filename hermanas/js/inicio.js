@@ -2,7 +2,7 @@
 talla();requestAnimationFrame(lazo);
 /* version nueva: si estan en la portada entra sola; si estan jugando sale un boton grande */
 const NUE=document.getElementById('nueva');NUE.onclick=()=>{NUE.textContent='Un momentito…';location.reload()};
-if('serviceWorker'in navigator&&location.protocol==='https:'){const ya=!!navigator.serviceWorker.controller;let reg=null;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>reg=r).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!ya)return;if(esc==='titulo'&&!pan.classList.contains('on'))location.reload();else NUE.style.display='flex'});const mira=()=>{if(reg&&!document.hidden&&navigator.onLine!==false)reg.update().catch(()=>{})};setInterval(mira,300000);document.addEventListener('visibilitychange',mira)}
+if('serviceWorker'in navigator&&location.protocol==='https:'){const ya=!!navigator.serviceWorker.controller;let reg=null;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>reg=r).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!ya)return;if(esc==='titulo'&&!pan.classList.contains('on'))location.reload();else NUE.style.display='flex'});const mira=()=>{if(reg&&!document.hidden&&navigator.onLine!==false)reg.update().catch(()=>{})};setInterval(mira,90000);document.addEventListener('visibilitychange',mira)}
 setTimeout(()=>import('./cubos.js').catch(e=>{console.warn(e);window.SIN3D=true}),300);
 setTimeout(()=>{if(RED.cod&&!RED.on&&!AMIGA.yendo)RED.conecta(RED.cod,false)},11000);
 addEventListener('online',()=>{AMIGA.revisa()});

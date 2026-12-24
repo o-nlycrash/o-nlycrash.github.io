@@ -46,6 +46,8 @@ const CUB_COL={rojo:['rojo','rojos','red'],azul:['azul','azules','blue'],amarill
 const BRAVO=[['¡Muy bien!','Very good!'],['¡Lo lograste!','You did it!'],['¡Qué lista eres!','Great job!'],['¡Súper!','Awesome!'],['¡Bravo!','Yay!']];
 const ING=[['hola','hello'],['adiós','bye bye'],['por favor','please'],['gracias','thank you'],['feliz','happy'],['amiga','friend'],['hermana','sister'],['arriba','up'],['abajo','down'],['grande','big'],['chiquito','small'],['jugar','play']];
 const plu=(n,s,p)=>n===1?s:p;
+/* ir con la hermana: cada vez con algo bonito que decirle */
+const JUNTA=[['Ve con tu hermana y párate junto a ella.','Sister!',['hermana','sister']],['Ve con tu hermana y dile: te quiero.','I love you!',['te quiero','I love you']],['Ve con tu hermana y pregúntale: ¿jugamos juntas?','Let\'s play together!',['jugar juntas','play together']],['Ve con tu hermana y dale las gracias por jugar contigo.','Thank you!',['gracias','thank you']],['Ve con tu hermana y dale un abrazo de verdad.','A big hug!',['un abrazo','a hug']]];
 /* cada tarea: k evento, que detalle, n veces, frases y dibujo */
 function tareaNueva(p,o={}){const nv=nivel('hada'),t=o.t,N1=o.n||0;
  if(t==='color'){const q=CUB_COL[o.que]?o.que:pick(Object.keys(CUB_COL)),c=CUB_COL[q],n=N1||1+(rnd(Math.min(5,1+nv))|0);return{t,k:'poner',que:q,n,es:n===1?`Pon un cubo ${c[0]}.`:`Pon ${NUM[n][0]} cubos ${c[1]}.`,en:c[2][0].toUpperCase()+c[2].slice(1)+'!',pal:[c[0],c[2]],ic:q}}
@@ -57,5 +59,5 @@ function tareaNueva(p,o={}){const nv=nivel('hada'),t=o.t,N1=o.n||0;
  if(t==='sembrar')return{t,k:'sembrar',n:N1||2,es:'Vamos a sembrar semillas en el pasto.',en:'Seeds!',pal:['semilla','seed'],ic:'semilla'};
  if(t==='cofre')return{t,k:'cofre',n:1,es:'¡Busquemos un cofre del tesoro! Sígueme.',en:'Treasure!',pal:['tesoro','treasure'],ic:'cofre'};
  if(t==='estrella')return{t,k:'estrella',n:1,es:'¡Hay una estrella escondida! Sígueme.',en:'Star!',pal:['estrella','star'],ic:'estrella'};
- if(t==='junta')return{t,k:'junta',n:1,es:'Ve con tu hermana y párate junto a ella.',en:'Sister!',pal:['hermana','sister'],ic:'corazon'};
+ if(t==='junta'){const v=pick(JUNTA);return{t,k:'junta',n:1,es:v[0],en:v[1],pal:v[2],ic:'corazon'}};
  return{t:'dormir',k:'dormir',n:1,es:'Ya es de noche. Toca la cama de la casita para dormir.',en:'Good night!',pal:['buenas noches','good night'],ic:'cama'}}
