@@ -3252,11 +3252,21 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       this.M.set(id, m);
     }
     m.tu = t;
-    if (!m.du && d.q !== 0) {
-      m.du = j;
-      m.tp = t;
+    this.sana(m, t);
+    if (!m.du) {
+      if (d.q !== 0) {
+        m.du = j;
+        m.tp = t;
+      } else m.ms = t;
     }
     this.cerca(m.x, m.y, { t: "mu", id, du: m.du ? m.du.id : 0, v: m.v, x: m.x, y: m.y, ...m.j === 2 ? { mv: m.mv } : {} });
+  }
+  sana(m, t) {
+    if (m.ms) {
+      m.v = Math.min(m.mv, m.v + m.mv * 0.035 * (t - m.ms) / 1e3);
+      m.ms = 0;
+      if (m.v >= m.mv) m.d.clear();
+    }
   }
   m_mp(j, d) {
     const t = Date.now();
@@ -3275,6 +3285,14 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
   }
   m_ms(j, d) {
     const m = this.M.get(d.id);
+    if (m && m.du === j && m.j !== 2 && !m.j && !/^a[sv]/.test(m.id)) {
+      m.du = null;
+      m.ms = m.ms || Date.now();
+      m.ta = m.sn = null;
+      m.rt = 0;
+      this.cerca(m.x, m.y, { t: "mu", id: m.id, du: 0, v: m.v });
+      return;
+    }
     if (m && m.du === j) {
       m.du = null;
       m.d.clear();
@@ -3318,6 +3336,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       g.s = 0;
     }
     if (num2(d.d, 0, 1e7) > tope * 4 && m.v > tope) j.raro = 1;
+    this.sana(m, t);
     const D2 = Math.min(num2(d.d, 0, 1e7), m.v, tope, Math.max(0, tope * 9 - g.s));
     if (!(D2 > 0)) return;
     g.s += D2;
