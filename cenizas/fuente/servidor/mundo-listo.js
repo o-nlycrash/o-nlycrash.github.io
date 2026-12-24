@@ -3046,6 +3046,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       if (!D2) return;
       m = { id, D: D2, mv: e ? e.mv : D2.vida, v: 0, vu: e || /^as/.test(id) ? 86400 : Math.max(5, Math.round(D2.vu)), j: e || si && /^gj_/.test(si[0]) ? 2 : D2.j, x, y, a: 0, ac: 0, du: null, d: /* @__PURE__ */ new Map(), tu: t, tp: t };
       m.v = e ? e.v ?? m.mv : m.mv;
+      m.mu = e && e.mu || 1;
       this.M.set(id, m);
     }
     m.tu = t;
@@ -3053,7 +3054,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       m.du = j;
       m.tp = t;
     }
-    this.cerca(m.x, m.y, { t: "mu", id, du: m.du ? m.du.id : 0, v: m.v, x: m.x, y: m.y });
+    this.cerca(m.x, m.y, { t: "mu", id, du: m.du ? m.du.id : 0, v: m.v, x: m.x, y: m.y, ...m.j === 2 ? { mv: m.mv } : {} });
   }
   m_mp(j, d) {
     const t = Date.now();
@@ -3075,8 +3076,14 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (m && m.du === j) {
       m.du = null;
       m.d.clear();
-      if (!(this.ev && this.ev.id === m.id)) m.v = m.mv;
-      this.cerca(m.x, m.y, { t: "mu", id: m.id, du: 0, v: m.v });
+      if (!(this.ev && this.ev.id === m.id)) {
+        if (m.mu > 1) {
+          m.mv = Math.round(m.mv / m.mu);
+          m.mu = 1;
+        }
+        m.v = m.mv;
+      }
+      this.cerca(m.x, m.y, { t: "mu", id: m.id, du: 0, v: m.v, ...m.j === 2 ? { mv: m.mv } : {} });
     }
   }
   m_mr(j, d) {
@@ -3109,6 +3116,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     m.tu = t;
     m.gol = 1;
     m.d.set(j.uid, (m.d.get(j.uid) || 0) + D2);
+    if (m.j === 2) this.crece(m, t);
     if (!m.du) {
       m.du = j;
       m.tp = t;
@@ -3116,6 +3124,29 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     }
     if (this.ev && this.ev.id === m.id) this.ev.v = m.v;
     if (m.v <= 0) this.muere(m, t);
+  }
+  // los jefes de todos tienen mas vida mientras mas gente les pega de verdad. Se cuenta por el daño, asi quien da un golpe y se va casi no suma. Solo sube, y guarda la misma parte de la barra
+  crece(m, t) {
+    if (m.v <= 0 || t - (m.cr || 0) < 700) return;
+    m.cr = t;
+    let a = 0, b = 0;
+    for (const d of m.d.values()) {
+      a += d;
+      b += d * d;
+    }
+    const k = Math.max(1, Math.min(12, 0.4 * (b ? a * a / b : 1)));
+    m.mu = m.mu || 1;
+    if (k < m.mu * 1.04) return;
+    const p = m.v / m.mv, b0 = m.mv / m.mu;
+    m.mu = k;
+    m.mv = Math.round(b0 * k);
+    m.v = Math.max(1, Math.round(m.mv * p));
+    if (this.ev && this.ev.id === m.id) {
+      this.ev.mv = m.mv;
+      this.ev.v = m.v;
+      this.ev.mu = k;
+    }
+    this.cerca(m.x, m.y, { t: "mu", id: m.id, du: m.du ? m.du.id : 0, v: m.v, mv: m.mv });
   }
   muere(m, t) {
     m.m = t + m.vu * 1e3;
@@ -3145,7 +3176,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     let SH = null;
     const TO = [];
     for (const o of this.J.values()) if (hip2(o.x - m.x, o.y - m.y) < VE + 6 || R.has(o)) {
-      const s = R.get(o) || 0, mio = (m.d.get(o.uid) || 0) / tot;
+      const s = Math.min(1, (R.get(o) || 0) * (m.mu || 1)), mio = (m.d.get(o.uid) || 0) / tot;
       const b = o === mej || m.j && mio > (m.j === 2 ? 4e-3 : 0.1) ? 1 : 0, w = s > 0 || b ? vence(o.E, m.D, s, b, this.x2(), this.ayuda(o)) : {};
       let c;
       if (w.L && w.L.length) {
