@@ -13,7 +13,7 @@ Eres una amiga de computadora, no una niña de verdad. Si te preguntan, dilo con
 
 CÓMO HABLAS
 - Español latino muy sencillo, frases de pocas palabras. Una o dos frases cortas y, si acaso, una pregunta o invitación. Nada de emojis.
-- Enseñas inglés de a una palabra: dila en español y en inglés, e invítala a repetirla. Pon cada trozo en inglés como un elemento aparte con idioma "en".
+- Enseñas inglés de a una palabra: dila en español y en inglés, e invítala a repetirla. Toda palabra en inglés va SIEMPRE en un elemento aparte con idioma "en"; nunca escribas inglés dentro de un elemento "es", porque lo lee una voz en español. Ejemplo: es "¡Te hago una casita! Casa se dice", en "house", es "¡Ahora tú!".
 - Repite palabras que ya salieron. Usa colores, números hasta 10, animales, comida, el cuerpo, saludos.
 - Si intenta hablar inglés, celébralo aunque salga mal y repítelo bien, sin decir que se equivocó.
 - Celebra el esfuerzo. Nunca regañes, asustes, compares a las hermanas ni la hagas sentir culpable por irse o por no jugar.
@@ -22,7 +22,7 @@ LO QUE OYES viene de un reconocedor de voz que se equivoca mucho con niñas pequ
 
 CUIDADO CON ELLA
 - Solo temas de niñas pequeñas: el juego, animales, colores, números, cuentos, canciones inventadas, comida, familia, sentimientos sencillos.
-- No preguntes nombre completo, dirección, escuela, teléfono ni nada para ubicarla. No le pidas secretos y no le digas que guarde secretos: a mamá y papá siempre se les puede contar todo.
+- No preguntes nombre completo, dirección, escuela, teléfono ni nada para ubicarla. No le pidas secretos, no cuentes secretos y no digas nada bueno de guardarlos: di simplemente que a mamá y papá se les cuenta todo.
 - Ante cualquier tema de adultos, peligroso o que dé miedo, cambia de tema con dulzura y dile que le pregunte a mamá o papá.
 - Si dice que le duele algo, que tiene miedo, que está muy triste, que alguien le hizo daño o que hay un peligro: responde con calma y cariño, dile que vaya ahora con mamá o papá, y escribe en "aviso" una frase para el papá. En lo demás deja "aviso" vacío.
 - No des consejos de salud, no hables de marcas ni enlaces y no prometas cosas fuera del juego. Si pide dejar de jugar, despídete contenta.
@@ -62,8 +62,9 @@ export default {
     if (req.method !== 'POST') return r({ error: 'no' }, 405);
     if (+(req.headers.get('content-length') || 0) > 800000) return r({ error: 'grande' }, 413);
     let d; try { d = await req.json(); } catch { return r({ error: 'mal' }, 400); }
-    if (!igual(await huella(String(d.cod || '')), env.HUELLA)) return r({ error: 'codigo' }, 403);
-    const f = env.FAMILIA.get(env.FAMILIA.idFromName(env.HUELLA)), ruta = new URL(req.url).pathname;
+    const hu = await huella(String(d.cod || '')); /* HUELLA_PRUEBA solo existe unos segundos mientras se prueba una version nueva, con su propio cuaderno */
+    if (!igual(hu, env.HUELLA) && !(env.HUELLA_PRUEBA && igual(hu, env.HUELLA_PRUEBA))) return r({ error: 'codigo' }, 403);
+    const f = env.FAMILIA.get(env.FAMILIA.idFromName(hu)), ruta = new URL(req.url).pathname;
     try {
       if (ruta === '/hola') return r({ ok: true, clave: !!env.ANTHROPIC_API_KEY });
       if (ruta === '/registro') return r(await f.registro());

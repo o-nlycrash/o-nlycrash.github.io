@@ -9,8 +9,12 @@ for (const dijo of ['quiero una casita', 'kero un gatito', '¿eres una niña de 
   const x = await r.json(); if (!r.ok) { console.log('CLAUDE FALLA', r.status, x.error && x.error.message); mal = true; break; }
   console.log(`CLAUDE ${Date.now() - t}ms [${dijo}] =>`, x.content.map(c => c.text).join(''), JSON.stringify({ e: x.usage.input_tokens, s: x.usage.output_tokens }));
 }
-if (fs.existsSync('/tmp/v.wav')) {
-  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/openai/whisper-large-v3-turbo`, { method: 'POST', headers: { authorization: 'Bearer ' + process.env.CLOUDFLARE_API_TOKEN, 'content-type': 'application/json' }, body: JSON.stringify({ audio: fs.readFileSync('/tmp/v.wav').toString('base64'), language: 'es', vad_filter: true }) });
-  const x = await r.json(); console.log('VOZ', r.status, x.result ? x.result.text : JSON.stringify(x.errors));
+if (fs.existsSync('/tmp/v.wav') && process.env.COD) {
+  const u = 'https://hermanas-amiga.mashauriona.workers.dev', p = (ruta, d) => fetch(u + ruta, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cod: process.env.COD, ...d }) }).then(r => r.json());
+  let h; for (let i = 0; i < 15; i++) { h = await p('/hola', {}); if (h.ok) break; await new Promise(r => setTimeout(r, 2000)); }
+  console.log('SERVIDOR', JSON.stringify(h));
+  for (const q of [0, 1]) { const t = Date.now(), x = await p('/habla', { quien: q, audio: fs.readFileSync('/tmp/v.wav').toString('base64'), estado: { isla: 'la casita' } }); console.log(`VOZ ${Date.now() - t}ms`, JSON.stringify(x)); if (!x.decir) mal = true; }
+  console.log('LLEGADA', JSON.stringify(await p('/habla', { quien: 1, evento: 'llegada', estado: { isla: 'la casita' } })));
+  await p('/borrar', {});
 }
 process.exit(mal ? 1 : 0);

@@ -33,4 +33,12 @@ jobs:
         run: |
           [ -n "$CLAVE" ] || exit 0
           (sudo apt-get install -y -qq espeak-ng ffmpeg >/dev/null 2>&1 && espeak-ng -v es-419 -s 140 -w /tmp/a.wav "Hola hadita, quiero una casita" && ffmpeg -loglevel error -y -i /tmp/a.wav -ar 16000 -ac 1 /tmp/v.wav) || true
+          export COD=$(openssl rand -hex 24)
+          H=$(printf '%s' "$COD" | sha256sum | cut -d' ' -f1)
+          npx --yes wrangler@4 deploy --var HUELLA_PRUEBA:$H >/dev/null
+          sleep 8
           node prueba.mjs
+      - name: Quitar el permiso de prueba
+        if: always()
+        working-directory: hermanas/fuente/amiga
+        run: npx --yes wrangler@4 deploy
