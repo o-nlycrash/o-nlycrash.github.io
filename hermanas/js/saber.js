@@ -172,4 +172,4 @@ function dibCui(k,x,y,r){if(k==='abrazo')return corazon(x,y,r*.85,'#ff4f7f');if(
 
 /* cada vez que abren la magia salen cosas distintas */
 const MAG2=['gato','perro','conejo','unicornio','vaca','oso','leon','elefante','pinguino','rana','tortuga','caracol','abeja','mariposa','pato','pez','tren','avion','carro','helado','corona','flor','estrella','manzana','fresa','pizza','sol','luna'];
-const menuMagia=()=>[...MAGIA.slice(0,6),...dado(MAG2,4).map((k,i)=>[k,D[k][0][0].toUpperCase()+D[k][0].slice(1),D[k][0],D[k][1],['#fff0b8','#d8ebff','#cdeec0','#ffd3de'][i],true])];
+const menuMagia=()=>[['recuperar','Lo de ayer','lo de ayer','yesterday','#fff6dc'],...MAGIA.slice(0,6),...dado(MAG2,4).map((k,i)=>[k,D[k][0][0].toUpperCase()+D[k][0].slice(1),D[k][0],D[k][1],['#fff0b8','#d8ebff','#cdeec0','#ffd3de'][i],true])];

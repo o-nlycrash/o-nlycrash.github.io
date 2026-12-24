@@ -8,5 +8,6 @@ setTimeout(()=>{if(RED.cod&&!RED.on&&!AMIGA.yendo)RED.conecta(RED.cod,false)},11
 addEventListener('online',()=>{AMIGA.revisa()});
 setInterval(()=>{if(RED.cod&&!RED.on&&!AMIGA.yendo&&navigator.onLine!==false&&!document.hidden)RED.conecta(RED.cod,false)},30000);
 
+setInterval(()=>{if(!document.hidden)RED.amanece()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>RED.amanece(),3000)});
 /* baja las voces poco a poco para que suenen al instante y sin internet */
 setTimeout(async()=>{if(typeof VOZ==='undefined'||!('caches'in window)||location.protocol!=='https:')return;for(const h of VOZ){if(AMIGA.rec||document.hidden)await new Promise(s=>setTimeout(s,2000));try{await fetch('voz/'+h+'.mp3?'+VV)}catch(e){return}await new Promise(s=>setTimeout(s,250))}},15000);
