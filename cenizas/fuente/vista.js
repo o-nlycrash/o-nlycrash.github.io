@@ -3,10 +3,10 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {creaMat} from './mat.js';
 import {ESTILO,armaDe} from './armas.js'; import {adorna} from './adornos.js';
-import {SKINS,COLORES,limpio,tinte,colores,cual,brillo} from './traje.js';
+import {SKINS,COLORES,limpio,tinte,colores,cual,brillo,brilloN} from './traje.js';
 import {malla,avanza} from './fx.js';
 import {PISO,emite,reinicia} from './aura.js';
-const V='?v=92',NL=3; let R,S,cam,cv,vivo=false,g=null,p=null,q=null,voc=-1,turno=0,gira=.0,cae=0,t0=0; const M={},GL=new GLTFLoader(),TL=new T.TextureLoader();
+const V='?v=93',NL=3; let R,S,cam,cv,vivo=false,g=null,p=null,q=null,voc=-1,turno=0,gira=.0,cae=0,t0=0; const M={},GL=new GLTFLoader(),TL=new T.TextureLoader();
 const UT={fl:{value:new T.Vector2(1,1)},t:{value:0}}; const LP=[...Array(NL)].map(()=>new T.Vector4()),LC=[...Array(NL)].map(()=>new T.Vector3()),mat=creaMat({U:UT,LP,LC,NL,NE:1});
 LP[0].set(1.5,-1.5,1.5,7);LC[0].set(1,.62,.32);LP[1].set(-1.8,-1.3,2.2,5);LC[1].set(.62,.68,.95);LP[2].set(0,-2.6,1,4);LC[2].set(1,.8,.6);
 const piso=new T.Mesh(new T.PlaneGeometry(2.4,2.4),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,uniforms:{t:UT.t,k:{value:0},C:{value:new T.Vector3()}},vertexShader:'varying vec2 r;void main(){r=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'precision highp float;varying vec2 r;uniform float t;uniform int k;uniform vec3 C;'+PISO+'void main(){vec3 l=auraPiso(r,k,C,t);gl_FragColor=vec4(l,max(l.r,max(l.g,l.b)));}'})); piso.position.z=.01;piso.visible=false;
@@ -24,7 +24,7 @@ const trae=(s,g_)=>M[s+'-'+g_]||(M[s+'-'+g_]=(async()=>{const f=cual({s,g:g_}).f
 function arma(P,v,a=0){ const cl=v+'|'+a; if(P.arm===cl)return; const x=P.g.rotation.z,m=P.mix.time; for(const o of P.cosas||[])o.removeFromParent(); P.g.rotation.z=0;P.mix.setTime(0);P.g.updateMatrixWorld(true); const an=new Set();P.g.traverse(o=>an.add(o)); if(v>=0)armaDe(P,v,mat,.12); P.ador=[];adorna(P,q.s,a,mat,.13); P.cosas=[];P.g.traverse(o=>{if(!an.has(o)&&o.isMesh)P.cosas.push(o)}); for(const o of [...P.cosas]){const k=new T.Mesh(o.geometry,tinta);k.matrixAutoUpdate=false;k.matrix.copy(o.matrix);k.frustumCulled=false;o.parent.add(k);P.cosas.push(k)} P.g.rotation.z=x;P.mix.setTime(m);P.arm=cl; }
 function talla(){ const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const d=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){R.setPixelRatio(d);R.setSize(w,h,false)} const al=2.86,as=w/h;cam.top=al/2;cam.bottom=-al/2;cam.right=al*as/2;cam.left=-cam.right;cam.updateProjectionMatrix(); }
 function cuadro(ms){ if(!vivo)return; if(!cv.isConnected){vivo=false;return} requestAnimationFrame(cuadro); const dt=Math.min(.05,(ms-t0)/1000||0);t0=ms; talla(); if(!p)return; if(cae>0)cae-=dt;else gira+=(0-gira)*Math.min(1,dt*1.5); p.g.rotation.z=-1.25+Math.sin(ms/2600)*.35*(cae>0?0:1)+gira; UT.t.value=ms/1000;p.mix.update(dt); vivoFx(dt,ms/1000); R.render(S,cam); }
-function vivoFx(dt,s){ const k=SKINS[q.s].p?q.s-3:0; piso.visible=k>0; if(k){const C=brillo(q);piso.material.uniforms.k.value=k;piso.material.uniforms.C.value.set(...C);emite(k,C,0,0,0,dt,s)} avanza(dt,s) }
+function vivoFx(dt,s){ const k=SKINS[q.s].p?brilloN(q.s):0; piso.visible=k>0; if(k){const C=brillo(q);piso.material.uniforms.k.value=k;piso.material.uniforms.C.value.set(...C);emite(k,C,0,0,0,dt,s)} avanza(dt,s) }
 window.VISTA={SKINS,COLORES,limpio,
  monta(c){ cv=c; if(!R||R.domElement!==c){R&&R.dispose();for(const k in M)delete M[k];g=p=null;R=new T.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true});R.outputColorSpace=T.LinearSRGBColorSpace;R.setClearColor(0,0);S=new T.Scene();S.add(piso,malla);cam=new T.OrthographicCamera(-1,1,1,-1,-20,40);cam.up.set(0,0,1);cam.position.set(0,-8,3.6);cam.lookAt(0,0,1.06);ESTILO.v=1}
   let x0=null;c.onpointerdown=e=>{x0=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(x0===null)return;gira+=(e.clientX-x0)*.014;x0=e.clientX;cae=6};c.onpointerup=c.onpointercancel=()=>{x0=null}; if(!vivo){vivo=true;t0=performance.now();requestAnimationFrame(cuadro)} },

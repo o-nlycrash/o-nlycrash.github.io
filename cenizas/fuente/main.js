@@ -10,10 +10,10 @@ import {tienda,texto} from './tienda.js';
 import {NPCS} from './npc.js';
 NPCS.forEach(p=>{p.gs=p.g;delete p.g});
 import {TONO,creaMat} from './mat.js';
-import {SKINS,tinte,limpio,cual,brillo} from './traje.js';
+import {SKINS,tinte,limpio,cual,brillo,brilloN} from './traje.js';
 import {PISO,emite} from './aura.js';
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
-const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=92', Q=new URLSearchParams(location.search);
+const NL=20,NG=18,$=i=>document.getElementById(i), V='?v=93', Q=new URLSearchParams(location.search);
 const NE=1;
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'}); R.autoClear=false; R.debug.checkShaderErrors=__PRUEBA__; R.outputColorSpace=T.LinearSRGBColorSpace;
 const movil=matchMedia('(pointer:coarse)').matches;
@@ -62,7 +62,7 @@ void main(){vec2 q0=q;float gota=0.;${ag?`{float zd=zv(texture(d,q))-34.;float w
  float n1=texture(tN,w*vec2(.055,.125)+vec2(t*.010,t*.005)).r,n2=texture(tN,w*vec2(.115,.24)+vec2(-t*.013,t*.009)).r;vec2 o=vec2(n1-.5,n2-.5)*vec2(.030,.016);float zp=zv(texture(d,q+o))-34.;if(abs(tg.z+sm.y*${CE.toFixed(6)}-zp*${SE.toFixed(6)}-ag)<.35)q0=q+o;
  float h=abs(n1*.55+n2*.45-.5);gota=smoothstep(.022,.004,h)*smoothstep(.44,.66,texture(tN,w*.031+t*.0035).r);}}`:''}
 vec3 c=tono(li(texture(m,q0).rgb),li(texture(a,q0).rgb),li(texture(b,q0).rgb));c+=vec3(.014,.042,.058)*gota+c*gota*.45;vec2 l=texture(k,q0).rg;c*=1.+.20*l.g;c=c*(1.-l.r*.9)+vec3(.03,.035,.055)*l.r*.9;float al=1.;${corte?`{float zd=zv(texture(d,q))-34.;al=step(tg.y+sm.y*${SE.toFixed(6)}+zd*${CE.toFixed(6)},9.85);if(texture(d,q).r>.985)al=0.;${corte>1?'al*=smoothstep(256.6,261.,sm.x);':''}}`:''}o0=vec4(c,${interior?'f':'al'});o1=vec4(prof(texture(d,q)),${interior?'step(.5,f)':'step(.5,al)'});}`});
-const LK=globalThis.CZ&&limpio(globalThis.CZ.look,globalThis.CZ.voc),AURA=!!LK; let AUC=LK&&SKINS[LK.s].p?brillo(LK):null,AK=AUC?LK.s-3:0; // aura de los legendarios (LOOK aun no existe aqui)
+const LK=globalThis.CZ&&limpio(globalThis.CZ.look,globalThis.CZ.voc),AURA=!!LK; let AUC=LK&&SKINS[LK.s].p?brillo(LK):null,AK=AUC?brilloN(LK.s):0; // aura de los legendarios (LOOK aun no existe aqui)
 const P=new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,uniforms:{...U,tB:{value:null},tZ:{value:null},tC:{value:null},tG:{value:null},tD:{value:null},px:{value:new T.Vector2},k:{value:1},as:{value:1},vs:{value:new T.Vector2},cc:{value:new T.Vector2},au:{value:new T.Vector4(0,0,0,0)},ac:{value:new T.Vector3(...(AUC||[0,0,0]))},ak:{value:AK},tg:{value:new T.Vector3},bri:{value:AJ.bri/100},gl:{value:[...Array(NG)].map(()=>new T.Vector4(0,0,1,0))}},vertexShader:`out vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`,
 fragmentShader:`precision highp float;precision highp sampler2D;in vec2 u;out vec4 o;uniform sampler2D tB,tZ,tC,tG,tD,tN;uniform vec2 px,vs,cc;uniform vec3 tg;uniform vec4 pj[${NS_}],gl[${NG}];uniform float k,t,as,bri;${AURA?'uniform vec4 au;uniform vec3 ac;uniform int ak;'+PISO:''}
 float dp(vec4 c){return -20.+80.*(floor(c.r*255.+.5)*65536.+floor(c.g*255.+.5)*256.+floor(c.b*255.+.5))/16777215.;}
@@ -130,7 +130,7 @@ const ASIENTOS=[[-10.15,-17.62,0.20],[-9.35,-17.62,0.20],[-8.55,-17.62,0.20],[-7
 for(const q of ASIENTOS)(q[0]>257?circF:circ).push(q); for(const q of COFRES)(q[0]>257?cajasF:cajas).push(q);
 function choca(x,y,yo){ if(pared(x,y)||CO.tapaMuro(x,y,yo))return true; /* entre jugadores se atraviesan: nadie puede tapar una puerta */ if(!PJ.includes(yo))for(const p of PJ)if(p.g&&Math.hypot(x-p.x,y-p.y)<.55&&Math.hypot(x-p.x,y-p.y)<Math.hypot(yo.x-p.x,yo.y-p.y))return true; for(const p of NPCS)if(p.g&&!p.otro&&!(PJ.includes(yo)&&(p.gato||p.ruta||p.anda||p.tar))/* a los que pasean se les atraviesa: si se paran en una puerta no encierran a nadie */&&Math.hypot(x-p.x,y-p.y)<.5&&Math.hypot(x-p.x,y-p.y)<Math.hypot(yo.x-p.x,yo.y-p.y))return true; for(const e of CO.ENEM)if(e!==yo&&e.vivo&&e.g&&!e.D.fijo){const d=Math.hypot(x-e.x,y-e.y);if(d<.36+e.D.r*.85&&d<Math.hypot(yo.x-e.x,yo.y-e.y))return true} return false; }
 // ---------- jugadores
-const YO=globalThis.CZ; /* cada cuenta lleva un solo heroe; los cuatro juntos solo existen en las pruebas */ const PJ=[['Caballero','Caballero',20.9,-17.5,-1.57],['Paladin','Paladín',17.4,-21.45,-1.3],['MagoNuevo','Mago',24.4,-21.45,-1.8],['Druida','Druida',25.8,-21.4,-1.9]].map(([f,n,x,y,a],i)=>({f,n,x,y,a,i})).filter(p=>!YO||p.i===YO.voc); let LOOK=YO&&limpio(YO.look,YO.voc); if(YO)Object.assign(PJ[0],{x:20.9,y:-17.5,a:-1.57,...(YO.pos||{}),f:cual(LOOK).f});
+const YO=globalThis.CZ; /* cada cuenta lleva un solo heroe; los cinco juntos solo existen en las pruebas */ const PJ=[['Caballero','Caballero',20.9,-17.5,-1.57],['Paladin','Paladín',17.4,-21.45,-1.3],['MagoNuevo','Mago',24.4,-21.45,-1.8],['Druida','Druida',25.8,-21.4,-1.9],['InvocM','Invocador',21.2,-22.4,-1.5]].map(([f,n,x,y,a],i)=>({f,n,x,y,a,i})).filter(p=>!YO||p.i===YO.voc); let LOOK=YO&&limpio(YO.look,YO.voc); if(YO)Object.assign(PJ[0],{x:20.9,y:-17.5,a:-1.57,...(YO.pos||{}),f:cual(LOOK).f});
 let yo=PJ[0];
 let auT=0; let listo=false,viajando=false; function elige(i){ if(listo&&(CO.estaMuerto()||yo===PJ[i]))return; yo=PJ[i]; if(listo)CO.cambia(); document.querySelectorAll('#pjs button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i)); }
 if(YO)document.body.classList.add('uno'); else PJ.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p.n;b.dataset.p=p.f;b.onclick=e=>{elige(i);b.blur()};$('pjs').append(b)}); elige(0);
@@ -180,13 +180,13 @@ let suel=0;
 function zonas(todo){ const e=[]; let v=0,mej=null,md=1e9,lej=null,ld=7.5; for(const m of FS.children){ if(m.mu)continue; const l=lejos(m); if(m.est===1)v++; else if(m.est===0){ if(l<4.5&&!(m.rep>performance.now())){ if(todo)e.push(trae(m)); else{const q=l+(m.int?.5:0);if(q<md){md=q;mej=m}} } } else if(l>ld){ld=l;lej=m} }
   if(todo)return e; if(mej&&v<(md<1.5?2:1))e.push(trae(mej)); if(lej)suelta(lej); return e; }
 const hazPJ=async(q,i,ya)=>{const GL=new GLTFLoader(),d=await GL.loadAsync(q.f+'.glb'+V);await pincel(d,q.f);const tj=LOOK&&(LOOK.c.some(c=>c>=0)||SKINS[LOOK.s].p)?tinte(LOOK,await TLP.loadAsync('zon_'+q.f+'.webp'+V)):null;if(ya)ya();const g=new T.Group(),h=new T.Group();h.rotation.x=Math.PI/2;h.scale.setScalar(2.2);h.add(d.scene);g.add(h);
-    d.scene.traverse(m=>{if(m.isMesh){const t=m.material.map;t.colorSpace=T.NoColorSpace;m.material=matPJ(t,(10+q.i*6)/255,1,1,0,[1,1,1],tj);m.frustumCulled=false;if(m.isSkinnedMesh)m.boundingSphere=ESF}});duerme(g);
+    d.scene.traverse(m=>{if(m.isMesh){const t=m.material.map;t.colorSpace=T.NoColorSpace;m.material=matPJ(t,(10+q.i%4*6)/255,1,1,0,[1,1,1],tj);m.frustumCulled=false;if(m.isSkinnedMesh)m.boundingSphere=ESF}});duerme(g);
     q.mix=new T.AnimationMixer(d.scene);q.ac={};d.animations.forEach(a=>{a.tracks.forEach(t=>{if(/Hips\.position$/.test(t.name)){const v=t.values;for(let j=0;j<v.length;j+=3){v[j]=v[0];v[j+2]=v[2]}
       // sin avance propio: el juego mueve al personaje
     }});q.ac[/walk/.test(a.name)?'walk':'idle']=q.mix.clipAction(a)});
     q.ac.idle.play();q.ac.idle.time=i*2.3;q.ac.walk.play();q.ac.walk.setEffectiveWeight(0);q.w=0;q.g=g;S.add(g);g.position.set(q.x,q.y,.05);estudia(q);};
 // cambiarse sin salir del juego: primero carga la figura nueva y luego la cambia en el mismo sitio
-let vistiendo=0; async function vistete(L){ const n=++vistiendo,p=yo,A=LOOK,f0=p.f; LOOK=limpio(L,YO.voc);YO.look=LOOK;CO.ponLook(LOOK);p.f=cual(LOOK).f; try{ await hazPJ(p,0,()=>{if(n!==vistiendo)throw 0;MO.monta(p,null);const g=p.g;if(g){S.remove(g);g.traverse(o=>{if(o.isMesh){o.material.dispose();if(o.isSkinnedMesh)o.skeleton.dispose()}})}p.ador=[];p.an=null}) }catch(e){if(__PRUEBA__)window.VERR=String(e&&e.stack||e);if(n===vistiendo){LOOK=A;YO.look=A;CO.ponLook(A);p.f=f0}return false} CO.viste(p); AUC=SKINS[LOOK.s].p?brillo(LOOK):null;AK=AUC?LOOK.s-3:0;P.uniforms.ak.value=AK;if(AUC)P.uniforms.ac.value.set(...AUC); MO.aplica(); return true }
+let vistiendo=0; async function vistete(L){ const n=++vistiendo,p=yo,A=LOOK,f0=p.f; LOOK=limpio(L,YO.voc);YO.look=LOOK;CO.ponLook(LOOK);p.f=cual(LOOK).f; try{ await hazPJ(p,0,()=>{if(n!==vistiendo)throw 0;MO.monta(p,null);const g=p.g;if(g){S.remove(g);g.traverse(o=>{if(o.isMesh){o.material.dispose();if(o.isSkinnedMesh)o.skeleton.dispose()}})}p.ador=[];p.an=null}) }catch(e){if(__PRUEBA__)window.VERR=String(e&&e.stack||e);if(n===vistiendo){LOOK=A;YO.look=A;CO.ponLook(A);p.f=f0}return false} CO.viste(p); AUC=SKINS[LOOK.s].p?brillo(LOOK):null;AK=AUC?brilloN(LOOK.s):0;P.uniforms.ak.value=AK;if(AUC)P.uniforms.ac.value.set(...AUC); MO.aplica(); return true }
 async function carga(){
   META=await(await fetch('mundo.json'+V)).json(); P.uniforms.tg.value.set(...META.tgt); const {WM,HM}=META,q=new T.PlaneGeometry(2,2);
   const lam=(n,r,int)=>META.T[n].map((t,i)=>{const m=new T.Mesh(q,matFondo({m:NEG,a:NEG,b:NEG,k:NEG,d:NEG},int,n>=41?-.55:n>=22&&n<28?-1.1:n>=18&&n<22?-.30:0,n===22||n===38?2:[18,37,39,40].includes(n))),w=r[2]-r[0],h=r[3]-r[1];m.frustumCulled=false;m.renderOrder=int?1:0;m.r=[r[0]+w*t[0],r[1]+h*t[1],r[0]+w*t[2],r[1]+h*t[3]];m.material.uniforms.R.value.set(...m.r);m.material.uniforms.bo.value.set(2/(t[4]+4),2/(t[5]+4));m.n=n;m.f='t'+n+'_'+i+'.bin';m.pw=t[4]+4;m.ph=t[5]+4;m.material.uniforms.z0.value=20-12*Math.round(-(r[1]+r[3])/2/HM);m.int=int;m.zo=n>=41?5:n>=18&&n<22||n>=35&&n!==38?3:n>=22&&n<=34||n===38?4:n===14||n===15?1:n===16||n===17?2:0;m.visible=false;m.est=0;FS.add(m);return m});
@@ -222,7 +222,7 @@ async function carga(){
 }
 const v3=new T.Vector3(); let nf_=0,ant=performance.now(),fps=60,nf=0,tf=0,malo=0,dentro=false;
 // metros por segundo que avanza el pie de apoyo en la animacion de caminar: asi los pasos van al ritmo del avance y no resbalan
-const PASO=[1.22,1.22,1.11,1.26];
+const PASO=[1.22,1.22,1.11,1.26,1.15];
 const cercaDe=q=>{const v=VEC&&zonaDe(q.x)===VEC.z;return Math.hypot(q.x-(v?VEC.x:0)-yo.x,q.y-(v?VEC.y:0)-yo.y)};
 function paso(dt){
   let x=0,y=0; if(!ventana.abierta&&!tienda.abierta&&!mapa.abierto&&!MI.dia.abierta&&!ajustes.abierta&&!ciclo.abierta)for(const c in tec){x+=K[c][0];y+=K[c][1]} if(joy){x=joy.dx;y=joy.dy} if(CO.estaMuerto()||viajando||CA.acomodando()||CA.dormido()){x=y=0} let l=Math.hypot(x,y); if(l>1){x/=l;y/=l;l=1} const ru=viajando?null:CO.rumbo(l>.12); if(ru){x=ru[0];y=ru[1];l=1}

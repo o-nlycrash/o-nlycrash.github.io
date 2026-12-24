@@ -1,5 +1,5 @@
 // Adornos de los trajes gratis: dos por traje, enganchados a los huesos. Se modelan mirando a +x, con el hueso en el origen.
-import {Mesh,Matrix4,Vector3} from 'three'; import {ARMAS,paleta} from './armas.js';
-const SITIO=[[['Spine2',-.19,0,-.34],['Spine2',-.21,0,.02]],[['Spine2',-.29,-.02,.04],['LeftArm',-.02,.03,.13]],[['Spine2',-.29,0,-.03],['LeftArm',-.06,.16,.42]],[['Spine2',-.18,0,-.02],['LeftArm',-.02,.03,.13]]];
-export function adorna(p,s,a,matPJ,id){ for(const m of p.ador||[])m.removeFromParent(); p.ador=[]; if(s>3||!a)return; const z=p.g.rotation.z; p.g.rotation.z=0;p.g.updateMatrixWorld(true); const P=new Vector3().setFromMatrixPosition(p.g.matrixWorld);
+import {Mesh,Matrix4,Vector3} from 'three'; import {ARMAS,paleta} from './armas.js'; import {ador} from './traje-datos.js';
+const SITIO=[[['Spine2',-.19,0,-.34],['Spine2',-.21,0,.02]],[['Spine2',-.29,-.02,.04],['LeftArm',-.02,.03,.13]],[['Spine2',-.29,0,-.03],['LeftArm',-.06,.16,.42]],[['Spine2',-.18,0,-.02],['LeftArm',-.02,.03,.13]],[['Hips',-.24,0,.02],['LeftArm',-.06,.18,.40]]];
+export function adorna(p,s,a,matPJ,id){ for(const m of p.ador||[])m.removeFromParent(); p.ador=[]; s=ador(s); if(s<0||!a)return; const z=p.g.rotation.z; p.g.rotation.z=0;p.g.updateMatrixWorld(true); const P=new Vector3().setFromMatrixPosition(p.g.matrixWorld);
   for(let k=0;k<2;k++){ if(!(a&1<<k))continue; const[h,x,y,t]=SITIO[s][k],b=p.hu[h]||p.hu.Spine1; if(!b)continue; const m=new Mesh(ARMAS['ad'+s+k](),matPJ(paleta,id)),q=new Vector3().setFromMatrixPosition(b.matrixWorld); m.frustumCulled=false;m.matrixAutoUpdate=false; m.matrix.copy(b.matrixWorld).invert().multiply(new Matrix4().makeTranslation(q.x+x,q.y+y,q.z+t)); b.add(m);p.ador.push(m); } p.g.rotation.z=z; }

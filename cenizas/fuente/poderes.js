@@ -84,7 +84,6 @@ export function poderes(K){ const {X,espera,anima,POS,ALZAS,GIRO,PISOTON,punta,l
  r_fin({p,e,D,H}){ graba(p,C.vio); espera(.14,()=>lanza(mano(p),e,F.CALAVERA,[.80,.60,1],{w:.95,h:.95,v:12,gira:0,cola:C.vio},()=>{tiembla(.26);pon({tipo:F.SOMBRA,c:C.vio,x:e.x,y:e.y,z:1.1,w:.6,w1:2.9,d:.45});for(let k=0;k<3;k++)pon({tipo:F.ANILLO,c:C.vio,x:e.x,y:e.y,z:1,w:.3,w1:1.4+k*.8,d:.4,e:k*.06});estalla(e.x,e.y,1.1,20,F.CHISPA,[C.vio,[1,.7,1]],{v:4,w:.16,vz:2.6,d:.7});golpea([e],D,H,{col:'#c38bff'})})) },
  // ---- carreras
  carga({p}){veloz(p,[1,.62,.30])},paso({p}){veloz(p,C.oro)},viento({p}){veloz(p,[.75,.60,1])},
- aliado({p,H}){const c=[[.55,.9,1],C.oro,C.fue,C.ver][p.i]||C.oro;anima(p,ALZAS?ALZAS[p.i]||GIRO.corta:GIRO.corta);const x=p.x-Math.cos(p.a)*1.2,y=p.y-Math.sin(p.a)*1.2;for(let k=0;k<3;k++)suelo(x,y,1.2,c,.6,{e:k*.12});humo(x,y,10,.6);estalla(x,y,.4,16,F.CHISPA,c,{v:1.6,w:.16,vz:2.4,d:.8})},
  ciervo({p}){veloz(p,C.ver);pon({tipo:F.ASTAS,c:C.ver,sigue:p,x:p.x,y:p.y,z:2.4,w:.6,h:.5,w1:1.8,h1:1.5,d:1})}
  }}
 // lo que se ve mientras dura cada mejora

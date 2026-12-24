@@ -1,10 +1,11 @@
 // Estrategia de la pelea: cargas y remates, combos entre estados y elementos, y las defensas de cada vocacion. Sin graficos: combate.js dibuja.
+import {REM5,ROT5} from './invocador.js';
 export const MAXC=5, POR=.28, BASE=.60; // un remate sin cargas pega 60 %; con las cinco, el doble
 // los poderes que gastan las cargas
-const REM='tajo aniquila titan barrido sentencia verdugo quiebra ejecuta fin0 triple perfora caldera juicio cielo rafaga atraviesa granadad cometa sentencia1 fin1 ola haz sombra meteoros solneg nucleo llamau saetau hazm haz4 juicio2 meteoro4 fin2 escarcha espinas invierno ira eterno rocau hielou estallah zarzal colera diluvio3 fin3'.split(' ');
-export const NOMC=['Ímpetu','Puntería','Sobrecarga','Savia'];
+const REM='tajo aniquila titan barrido sentencia verdugo quiebra ejecuta fin0 triple perfora caldera juicio cielo rafaga atraviesa granadad cometa sentencia1 fin1 ola haz sombra meteoros solneg nucleo llamau saetau hazm haz4 juicio2 meteoro4 fin2 escarcha espinas invierno ira eterno rocau hielou estallah zarzal colera diluvio3 fin3 '.concat(REM5).split(' ');
+export const NOMC=['Ímpetu','Puntería','Sobrecarga','Savia','Ánimas'];
 export const esRem=H=>REM.includes(H.id), ataque=H=>!['cura','bufo','muro'].includes(H.t);
-const C=[0,0,0,0],U=['','','',''],Q=[0,0,0,0]; let T=0;
+const C=[0,0,0,0,0],U=['','','','',''],Q=[0,0,0,0,0]; let T=0;
 export const cargas=i=>C[i], suma=(i,n=1)=>{const a=C[i];C[i]=Math.min(MAXC,a+n);Q[i]=T+14;return C[i]>a}, vacia=()=>{C.fill(0);U.fill('')};
 export function reloj(dt,i){ T+=dt; if(C[i]&&T>Q[i]){C[i]--;Q[i]=T+2.5;return true} return false }
 // al lanzar: cuanto se multiplica. Repetir el mismo no carga (las runas del mago si: es su maestria)
@@ -35,4 +36,4 @@ export const ROT=[
  ['Aturde con <b>Embate de escudo</b> y remata con <b>Golpe brutal</b> o <b>Aniquilación</b>: sale Ejecución.','Haz sangrar con <b>Tajo sangriento</b> y sigue con <b>Giro de acero</b> o <b>Filo danzante</b>: sale Hemorragia.','Cuando un monstruo cargue su golpe fuerte, córtaselo con Embate o ponte en <b>Guardia</b>: cada golpe que pares te da Ímpetu.'],
  ['Clava al enemigo con <b>Virote clavado</b> y dispárale fuerte: sale Tiro certero.','Alterna virotes y magia sagrada para llenar la Puntería y gástala en <b>Lanza del juicio</b> o <b>Virote perforante</b>.','Si te alcanzan, <b>Voltereta</b>: esquivas el golpe y sales de ahí.'],
  ['Quema con <b>Llamarada</b> u <b>Ola de fuego</b> y lanza un rayo encima: sale Detonación y salpica al grupo.','Las <b>runas</b> siempre te cargan aunque repitas: dos o tres del último aliento y luego un remate a tope.','Guarda <b>Lluvia de meteoros</b> y <b>Sol negro</b> para cuando tengas 5 cargas y el grupo junto.'],
- ['Congela con <b>Lanza de hielo</b> o <b>Ventisca</b> y golpea con tierra: sale Quiebre y lo aturde.','Envenena con <b>Zarza</b> y sigue con hielo: sale Plaga.','Si te rodean, <b>Muro de raíces</b> los deja clavados y te da tiempo de curarte.']];
+ ['Congela con <b>Lanza de hielo</b> o <b>Ventisca</b> y golpea con tierra: sale Quiebre y lo aturde.','Envenena con <b>Zarza</b> y sigue con hielo: sale Plaga.','Si te rodean, <b>Muro de raíces</b> los deja clavados y te da tiempo de curarte.'],ROT5];

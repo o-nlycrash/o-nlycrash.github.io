@@ -8,6 +8,8 @@ export const NPCS=[
   d:['El fuego enseña a quien lo mira bastante rato. Yo cobro porque explico más rápido.','Cada hechizo pide un nivel. No es un capricho: es para que no ardas tú primero.','Mis tomos y mis cristales también tienen precio. No todo se paga con oro.']},
  {f:'DruidaF',voc:3,n:'Elowen',o:'Druida mayor',ga:.72,ti:[.74,.62,.66],x:11.5,y:-31.95,a:-1.57,alc:2.2,casa:7,serv:'maestro',bt:'Aprender',
   d:['Pisa despacio. Lo que cuelga del techo todavía está secándose.','El bosque cura y también muerde. A los druidas les enseño las dos cosas.','Si me traes lo que pide la tierra, te doy algo para que te reconozca.']},
+ {f:'InvocM',voc:4,n:'Nócturo',o:'Pastor de almas',ga:.85,ti:[.70,.72,.70],x:28.2,y:-30.6,a:-1.57,alc:2.2,serv:'maestro',bt:'Aprender',
+  d:['Baja la voz. No por respeto: es que si los despiertas a todos, luego no hay quien los duerma.','Todo lo que vences deja algo atrás. A los invocadores les enseño a recogerlo y a pedirle un favor.','Vence cinco veces a la misma criatura y sabrás su nombre. Con el nombre basta para llamarla.']},
  {f:'banquero',n:'Aldric',o:'Banquero',x:27,y:7.6,a:-1.57,g:'agree',ruta:[[26.3,7.6],[27.7,7.6],[27,7.6]],alc:2.6,casa:2,serv:'banco',bt:'Abrir el banco',
   d:['Bienvenido al depósito. Lo que guardes aquí está más seguro que en tu mochila.','Párate en una casilla roja y abre tu casillero. Todos llevan a la misma bóveda, la tuya.','También cuido tu oro. El que lleves encima se puede perder si caes; el del banco, nunca.']},
  {f:'herrero',n:'Borgan',o:'Herrero',x:1.65,y:1.25,a:-1.57,g:'chop',
