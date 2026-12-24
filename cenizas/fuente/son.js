@@ -54,7 +54,7 @@ const FX={
 export const NOMBRES=Object.keys(FX);
 // el martillo del herrero: mas bajito mientras mas lejos
 export function yunque(v){ if(!C||C.state!=='running'||A.son<1||v<.04)return; const t=C.currentTime+.003; metal(t,.75*v);ru({t,f:2600,f2:900,q:1.4,a:.002,d:.05,v:.3*v});to({t,f:150,f2:80,d:.07,v:.3*v}) }
-export function suena(n,v){ if(OI.g&&!OI.h)OI.so(n); if(!C||C.state!=='running'||A.son<1||!FX[n])return; const t=C.currentTime; if(t-(ult[n]||-9)<(n==='paso'?.12:.06))return; ult[n]=t; if(!deTira(n))FX[n](t+.003); }
+export function suena(n,v){ if(OI.mudo)return; if(OI.g&&!OI.h)OI.so(n); if(!C||C.state!=='running'||A.son<1||!FX[n])return; const t=C.currentTime; if(t-(ult[n]||-9)<(n==='paso'?.12:.06))return; ult[n]=t; if(!deTira(n))FX[n](t+.003); }
 // lo que tarda el telefono entre pedir un sonido y que se oiga: los pasos se piden ese poquito antes
 export const retraso=()=>C?Math.min(.18,Math.max(.012,(C.baseLatency||0)+(C.outputLatency||.02))):0;
 export const _cuerda=cuerda;

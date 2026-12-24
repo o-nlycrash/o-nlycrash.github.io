@@ -1,6 +1,6 @@
 // Pantalla de inicio: cuentas, creacion del personaje y guardado en la nube. El juego (juego.js) se carga al entrar.
 import {PAQ,COSTO,RUBI} from './rubies-datos.js'; import {arrancaAvisos,mideFluidez,falla} from './avisos.js'; import {SKINS,COLORES,ADORNOS,limpio,cual,zonasDe,ador,TRAJE} from './traje-datos.js';
-const V='?v=101',VA='?a=95', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
+const V='?v=102',VA='?a=95', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
 arrancaAvisos(+V.slice(3));
 // el telefono a veces reabre la pestana con una pagina guardada de hace dias: se cambia sola por la de hoy (una vez por version)
 { const m=/inicio\.js\?v=(\d+)/.exec(document.currentScript&&document.currentScript.src||''); let ya=1; try{ya=sessionStorage.getItem('cenizas-pagina');sessionStorage.setItem('cenizas-pagina',V)}catch(e){}
