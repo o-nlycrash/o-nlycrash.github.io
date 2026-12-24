@@ -19,7 +19,7 @@ jobs:
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg >/dev/null
           pip install -q torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q 'kokoro>=0.9.4' soundfile
+          pip install -q 'kokoro>=0.9.4' soundfile faster-whisper
           python hermanas/fuente/voces/graba.py
       - run: |
           git config user.name voces; git config user.email voces@users.noreply.github.com
