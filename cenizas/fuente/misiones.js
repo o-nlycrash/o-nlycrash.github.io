@@ -22,7 +22,7 @@ export const mato=(k,jefe)=>{mataCaz(k);mata_(k,jefe);pinta()}; export const mat
 export const reserva=k=>MIS.reduce((a,q)=>a+(activa(q)?q.obj.reduce((s,b)=>s+(b.t===k?b.k:0),0):0),0); // lo que piden las misiones no se vende de golpe
 // marcas sobre los vecinos y en el mapa
 const MK={fin:['?','#ffd45e'],nueva:['!','#ffd45e'],curso:['?','#8d95a0']};
-export const marca=n=>{const m=de_(n);return m?MK[m.t]:null};
+const MAC=new Map(); export const marca=n=>{const t=performance.now();let c=MAC.get(n);if(!c)MAC.set(n,c={t:0,m:null});if(t>c.t){c.t=t+220+Math.random()*80;const m=de_(n);c.m=m?MK[m.t]:null}return c.m};
 export function destinos(){ const o=[]; for(const q of MIS)if(activa(q)){ if(lista(q)){const p=npcDe(q.a||q.de);if(p)o.push({x:p.x,y:p.y,ya:1})} else q.obj.forEach((b,i)=>{if(van(q,i)<de(b))o.push({x:b.en[0],y:b.en[1],r:b.m||b.t?1:0})}) } {const c=cazaPunto();if(c)o.push({x:c.x,y:c.y,r:1})} return o; }
 // panel pequeno: las dos misiones mas cercanas a terminar
 const asal=()=>{const a=ONL.E.as;return a?`<b class="tt">${a.g?'Gran asalto':'Asalto'}</b><span class="asa">${a.n}<em>${a.c[0].toUpperCase()+a.c.slice(1)} · nivel ${a.nv}</em><em>Oleada ${a.ol} de ${a.de} · quedan ${a.q}</em></span>`:''};
