@@ -1,16 +1,18 @@
 // Conversaciones: retrato del vecino que habla, con la boca al ritmo de la voz, y el texto que se va escribiendo
-import {CARA,VOZ} from './voz-datos.js'; import {puedeHablar,dice,callaVoz,nivelVoz} from './son.js';
+import {CARA,VOZ,VOZM} from './voz-datos.js'; import {puedeHablar,dice,callaVoz,nivelVoz} from './son.js';
 import {conRetrato,ponRetrato,quitaRetrato,pintaRetrato} from './retrato.js'; export {conRetrato};
 const $=i=>document.getElementById(i); let V='',t0=0,ult=0,raf=0,q=null; const IM={};
 const trae=k=>IM[k]||(IM[k]=new Promise((si,no)=>{const m=new Image();m.onload=()=>si(m.src);m.onerror=()=>{delete IM[k];no()};m.src='cara_'+k+'.webp'+V}));
 export const prepara=(v,n)=>{V=v;const k=CARA[n];if(k)trae(k).catch(()=>0)};
 let vivo=null; // de quien es el retrato que esta puesto
 // antes: una frase suya con voz, que se dice primero cuando el texto que toca (una mision) no la tiene
-export function habla(p,d,txt,antes){ const n=p.n; q=null; callaVoz(); const k=CARA[n],b=$('hc'),h=$('ht'),des=antes?txt:''; if(antes)txt=antes; const z=q={k,txt,des,bo:0,ha:0,d,p,n:0,cps:34,b:0,tb:0,lis:0,voz:0,fin:0}; if(vivo!==p){ vivo=p; $('habla').classList.toggle('concara',!!k); b.hidden=!k; b.classList.remove('viva'); const cv=b.firstElementChild; ponRetrato(p,cv,()=>{if(vivo===p){b.classList.add('viva');b.hidden=false;$('habla').classList.add('concara')}}).catch(()=>0) } if(k){ if(b.dataset.k!==k){b.style.backgroundImage='none';b.dataset.k=k} trae(k).then(s=>{if(b.dataset.k===k)b.style.backgroundImage='url('+s+')'}).catch(()=>{if(q===z&&!b.classList.contains('viva')){b.hidden=true;$('habla').classList.remove('concara')}}) }
-  h.innerHTML='<span></span><i></i>'; h.setAttribute('aria-label',txt); h.lastChild.textContent=txt; const i=d.indexOf(txt); t0=performance.now(); ult=t0; z.va=1;
-  if(k&&i>=0&&(VOZ[k]||[]).includes(i)){ z.va=0; const a=()=>{if(q===z)z.va=1}; const e=setTimeout(a,900); dice('voz_'+k+'_'+i+'.mp3',s=>{ if(q!==z)return false; clearTimeout(e); z.voz=1; z.va=1; const r=z.txt.length-z.n; z.cps=Math.max(8,r/Math.max(.6,s-.35)); return true },()=>{z.voz=0;z.calla=1;if(q===z&&z.des&&!z.pas)z.pas=performance.now()+350}).catch(()=>{a();if(z.des&&q===z)pasa(z)}) }
+// voz grabada de una frase suya (los del mundo grande que se llaman igual no comparten frases) o del texto de una mision
+const vozDe=(p,d,txt,cl)=>{const k=CARA[p.n],i=d.indexOf(txt);return!k?'':i>=0&&p.x<900&&(VOZ[k]||[]).includes(i)?k+'_'+i:cl&&((VOZM||{})[k]||[]).includes(cl)?k+'_'+cl:''};
+export function habla(p,d,txt,antes,cl){ const n=p.n; if(antes&&vozDe(p,d,txt,cl))antes=''; q=null; callaVoz(); const k=CARA[n],b=$('hc'),h=$('ht'),des=antes?txt:''; if(antes)txt=antes; const z=q={k,txt,des,bo:0,ha:0,d,p,n:0,cps:34,b:0,tb:0,lis:0,voz:0,fin:0}; if(vivo!==p){ vivo=p; $('habla').classList.toggle('concara',!!k); b.hidden=!k; b.classList.remove('viva'); const cv=b.firstElementChild; ponRetrato(p,cv,()=>{if(vivo===p){b.classList.add('viva');b.hidden=false;$('habla').classList.add('concara')}}).catch(()=>0) } if(k){ if(b.dataset.k!==k){b.style.backgroundImage='none';b.dataset.k=k} trae(k).then(s=>{if(b.dataset.k===k)b.style.backgroundImage='url('+s+')'}).catch(()=>{if(q===z&&!b.classList.contains('viva')){b.hidden=true;$('habla').classList.remove('concara')}}) }
+  h.innerHTML='<span></span><i></i>'; h.setAttribute('aria-label',txt); h.lastChild.textContent=txt; const vz=vozDe(p,d,txt,cl); t0=performance.now(); ult=t0; z.va=1;
+  if(vz){ z.va=0; const a=()=>{if(q===z)z.va=1}; const e=setTimeout(a,900); dice('voz_'+vz+'.mp3',s=>{ if(q!==z)return false; clearTimeout(e); z.voz=1; z.va=1; const r=z.txt.length-z.n; z.cps=Math.max(8,r/Math.max(.6,s-.35)); return true },()=>{z.voz=0;z.calla=1;if(q===z&&z.des&&!z.pas)z.pas=performance.now()+350}).catch(()=>{a();if(z.des&&q===z)pasa(z)}) }
   if(!raf)raf=requestAnimationFrame(paso); }
-const SAL={}; export const saludo=p=>{const L=(VOZ[CARA[p.n]]||[]).filter(i=>p.d[i]);if(!L.length||!puedeHablar())return'';const j=SAL[p.n]=(SAL[p.n]??-1)+1;return p.d[L[j%L.length]]};
+const SAL={}; export const saludo=p=>{const L=p.x>=900?[]:(VOZ[CARA[p.n]]||[]).filter(i=>p.d[i]);if(!L.length||!puedeHablar())return'';const j=SAL[p.n]=(SAL[p.n]??-1)+1;return p.d[L[j%L.length]]};
 const pasa=z=>habla(z.p,z.d,z.des);
 export function calla(){ q=null; vivo=null; callaVoz(); quitaRetrato(); }
 // completa el texto de golpe; devuelve si faltaba algo
