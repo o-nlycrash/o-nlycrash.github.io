@@ -42,7 +42,8 @@ HECH[2].find(H=>H.id==='llama').dot=[3,.10,'quema'];
 // runas: las usa cualquiera con el nivel y la magia que piden; gastan la piedra, no el mana. por: quien sabe grabarlas, gm: mana al grabar, gn: cuantas salen
 const run=(x,y,z,w)=>(h,V={})=>[L5(h)+(h.magia[0]+(V.hm||0))*x+y,L5(h)+(h.magia[0]+(V.hm||0))*z+w];
 // como ahora hay 2 s entre ataques, cada poder de ataque pega un 15 % mas
-for(const L of HECH)for(const H of L)if(H.f&&H.t!=='cura'){const f=H.f;H.f=(h,V)=>f(h,V).map(x=>x*1.04)}
+// el paladin se quedaba atras pasado el nivel 50: sus poderes suben un poco mas con el nivel; el druida se adelantaba pasado el 150
+HECH.forEach((L,i)=>{for(const H of L)if(H.f&&H.t!=='cura'){const f=H.f;H.f=(h,V)=>{const q=1.04*(i===1?1+Math.max(0,Math.min(.21,(h.n-45)/400)):i===3?1-Math.max(0,Math.min(.08,(h.n-120)/900)):1);return f(h,V).map(x=>x*q)}}})
 export const RUNAS=[{id:'r_dardo',n:'Runa de dardo',niv:4,ml:0,cd:2,alc:6,t:'uno',f:run(.9,11,1.7,22),por:[2,3,4],gm:60,gn:5},{id:'r_vida',n:'Runa de sanación',niv:8,ml:1,cd:1,t:'cura',f:run(6,75,10.5,130),por:[3],gm:140,gn:2},
  {id:'r_campo',n:'Runa de campo ígneo',niv:8,ml:1,cd:2,alc:6,rad:1.35,t:'zona',f:run(.7,8,1.2,15),campo:10,por:[2],gm:90,gn:3},{id:'r_rayo',n:'Runa de rayo',niv:10,ml:2,cd:2,alc:6,t:'cadena',k:3,f:run(1.2,14,2.2,28),por:[2],gm:120,gn:4},
  {id:'r_para',n:'Runa de parálisis',niv:12,ml:2,cd:6,alc:6,t:'uno',f:run(.2,1,.3,3),raiz:5,frena:9,por:[3,4],gm:150,gn:2},{id:'r_fuego',n:'Runa de gran fuego',niv:12,ml:3,cd:2,alc:6,rad:2.3,t:'zona',f:run(1.5,23,2.7,43),por:[2],gm:180,gn:3},

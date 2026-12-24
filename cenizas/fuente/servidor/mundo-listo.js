@@ -454,46 +454,46 @@ var TOMO5 = (fis2, mag2) => {
   const AL = [0.35, 0.95, 0.85], HU = [0.92, 0.86, 0.68], VI = [0.66, 0.32, 1], SA = [1, 0.16, 0.22], TI = [0.66, 0.52, 0.3], NO = [0.38, 0.22, 0.72], PL = [0.8, 0.9, 1], VE2 = [0.45, 1, 0.4], OR = [1, 0.84, 0.4];
   return [
     { id: "llamar", n: "Llamar criatura", mana: 20, niv: 1, cd: 3, t: "bufo", b: "invoca", s: LARGO, f: mag2(1.02, 8, 1.66, 15), x: "traes a una de las criaturas que elegiste en tu libro de almas" },
-    { id: "dardoalma", n: "Dardo de almas", mana: 20, niv: 1, cd: 2, alc: 5.2, t: "uno", f: mag2(1, 14, 1.6, 24), fx: "sombra", ti: AL },
+    { id: "dardoalma", n: "Dardo de almas", mana: 20, niv: 1, cd: 2, alc: 5.2, t: "uno", f: mag2(1, 14, 1.6, 24), fx: "anima", ti: AL },
     { id: "cura", n: "Aliento prestado", mana: 20, niv: 1, cd: 1, t: "cura", f: mag2(1.8, 14, 3.2, 24) },
-    { id: "astillas", n: "Lluvia de astillas", mana: 38, niv: 2, cd: 4, alc: 5.2, rad: 2.1, t: "zona", f: mag2(1.3, 12, 2.2, 23), fx: "granizo", ti: HU },
+    { id: "astillas", n: "Lluvia de astillas", mana: 38, niv: 2, cd: 4, alc: 5.2, rad: 2.1, t: "zona", f: mag2(1.8, 15, 3, 28), fx: "huesos", ti: HU },
     { id: "vinculo", n: "Vínculo de sangre", mana: 35, niv: 4, cd: 6, t: "cura", f: mag2(0.8, 8, 1.4, 14), crea: 0.4, fx: "bosque", rad: 0.1, ti: SA, x: "cierra las heridas de tus criaturas" },
     { id: "sendero", n: "Sendero de sombras", mana: 30, niv: 6, cd: 2, t: "bufo", b: "prisa", s: 22, x: "corres 40 % más rápido", fx: "viento", ti: AL },
     { id: "cambio", n: "Paso entre almas", mana: 45, niv: 8, cd: 14, t: "bufo", b: "esquiva", s: 0.6, def: 1, salta: 4.2, x: "apareces más lejos" },
     { id: "luz4", n: "Fuego fatuo", mana: 20, niv: 8, cd: 2, t: "bufo", b: "luz", s: 360, x: "alumbras a tu alrededor", fx: "halcon", ti: AL },
     { id: "roealma", n: "Roer el alma", mana: 35, niv: 9, cd: 6, alc: 5.4, t: "uno", f: mag2(0.9, 8, 1.5, 15), dot: [7, 0.24, "envenena"], fx: "zarza", ti: VI },
     { id: "limpia4", n: "Antídoto", mana: 30, niv: 10, cd: 6, t: "cura", f: mag2(1, 8, 1.6, 14), limpia: 1, fx: "bosque", rad: 0.1, ti: VE2 },
-    { id: "cosecha", n: "Cosecha", mana: 55, niv: 11, cd: 8, alc: 5.2, t: "uno", f: mag2(2, 20, 3.3, 36), roba: 0.4, fx: "drena", ti: AL },
+    { id: "cosecha", n: "Cosecha", mana: 55, niv: 11, cd: 8, alc: 5.2, t: "uno", f: mag2(2, 20, 3.3, 36), roba: 0.4, fx: "siega", ti: AL },
     { id: "orden", n: "Orden de ataque", mana: 50, niv: 13, cd: 20, t: "bufo", b: "orden", s: 12, x: "tus criaturas pegan 40 % más y más seguido", fx: "furia", ti: VI },
-    { id: "jaula", n: "Jaula de huesos", mana: 55, niv: 16, cd: 12, alc: 5.6, rad: 1.9, t: "zona", f: mag2(1, 9, 1.7, 17), raiz: 3.5, fx: "raices", ti: HU },
-    { id: "estampa", n: "Estampida espectral", mana: 160, niv: 20, cd: 40, g: 4, rad: 4.2, t: "yo", f: mag2(3.6, 40, 5.8, 70), fx: "invierno", ti: AL },
+    { id: "jaula", n: "Jaula de huesos", mana: 55, niv: 16, cd: 12, alc: 5.6, rad: 1.9, t: "zona", f: mag2(1, 9, 1.7, 17), raiz: 3.5, fx: "prision", ti: HU },
+    { id: "estampa", n: "Estampida espectral", mana: 160, niv: 20, cd: 40, g: 4, rad: 4.2, t: "yo", f: mag2(3.6, 40, 5.8, 70), fx: "hueste", ti: AL },
     { id: "curai", n: "Sanación intensa", mana: 70, niv: 20, cd: 1, t: "cura", f: mag2(4.4, 50, 7.6, 90), fx: "gracia", ti: AL, gr: 1 },
     { id: "sacri", n: "Sacrificio", mana: 60, niv: 24, cd: 16, alc: 6, rad: 2.8, t: "zona", f: mag2(4.6, 46, 7.4, 82), sacri: 1, fx: "estallido", ti: VI, x: "revienta a una de tus criaturas sobre el enemigo" },
     { id: "recupera4", n: "Latido compartido", mana: 75, niv: 26, cd: 60, t: "bufo", b: "sana1", s: 50, x: "recuperas vida cada segundo durante casi un minuto", fx: "flujo", ti: SA, gr: 1 },
     { id: "costilla", n: "Lanza de costilla", mana: 60, niv: 28, cd: 8, alc: 6.6, anc: 0.85, t: "linea", f: mag2(2.4, 24, 3.9, 44), fx: "perfora", ti: HU, gr: 1 },
     { id: "curau", n: "Sanación suprema", mana: 160, niv: 30, cd: 1, t: "cura", f: mag2(9.4, 124, 15.4, 215), fx: "gracia", ti: VI, gr: 2 },
-    { id: "marcam", n: "Marca de presa", mana: 30, niv: 34, cd: 30, alc: 5.6, t: "uno", f: mag2(1.5, 13, 2.4, 24), dot: [10, 0.42, "envenena"], fx: "sombra", ti: VI, gr: 1 },
-    { id: "olag", n: "Ola de espíritus", mana: 130, niv: 38, cd: 6, alc: 5.2, ang: 0.66, t: "cono", f: mag2(3.2, 30, 5.2, 55), fx: "escarcha", ti: AL, gr: 1 },
+    { id: "marcam", n: "Marca de presa", mana: 30, niv: 34, cd: 30, alc: 5.6, t: "uno", f: mag2(1.5, 13, 2.4, 24), dot: [10, 0.42, "envenena"], fx: "marcaa", ti: VI, gr: 1 },
+    { id: "olag", n: "Ola de espíritus", mana: 130, niv: 38, cd: 6, alc: 5.2, ang: 0.66, t: "cono", f: mag2(3.2, 30, 5.2, 55), fx: "hueste", ti: AL, gr: 1 },
     { id: "sendero2", n: "Galope de los muertos", mana: 70, niv: 40, cd: 2, t: "bufo", b: "prisag", s: 22, x: "corres 75 % más rápido", fx: "ciervo", ti: AL, gr: 2 },
     { id: "vinculo2", n: "Gran vínculo", mana: 130, niv: 44, cd: 8, t: "cura", f: mag2(4, 46, 6.6, 82), crea: 0.7, fx: "bosque", rad: 0.1, ti: OR, gr: 2, x: "cierra casi todas las heridas de tus criaturas" },
-    { id: "craneo", n: "Cráneo ardiente", mana: 60, niv: 50, cd: 8, alc: 5.8, t: "uno", f: mag2(4.6, 46, 7.3, 84), fx: "llama", ti: AL, gr: 2 },
+    { id: "craneo", n: "Cráneo ardiente", mana: 60, niv: 50, cd: 8, alc: 5.8, t: "uno", f: mag2(4.6, 46, 7.3, 84), fx: "craneof", ti: AL, gr: 2 },
     { id: "mortaja", n: "Mortaja", mana: 80, niv: 56, cd: 34, t: "bufo", b: "piedra", s: 8, x: "recibes 60 % menos daño", fx: "corteza", ti: HU },
-    { id: "fosa", n: "La fosa se abre", mana: 900, niv: 60, cd: 40, g: 4, rad: 5, t: "yo", f: mag2(8.6, 102, 13, 178), fx: "anillof", ti: VI, gr: 3 },
-    { id: "dardog", n: "Dardo de almas mayor", mana: 60, niv: 70, cd: 8, alc: 5.8, t: "uno", f: mag2(5.4, 54, 8.5, 98), fx: "saeta", ti: AL, gr: 3 },
+    { id: "fosa", n: "La fosa se abre", mana: 900, niv: 60, cd: 40, g: 4, rad: 5, t: "yo", f: mag2(8.6, 102, 13, 178), fx: "hueste", ti: VI, gr: 3 },
+    { id: "dardog", n: "Dardo de almas mayor", mana: 60, niv: 70, cd: 8, alc: 5.8, t: "uno", f: mag2(5.4, 54, 8.5, 98), fx: "anima", ti: AL, gr: 3 },
     { id: "pudre", n: "Podredumbre", mana: 40, niv: 76, cd: 40, alc: 5.6, t: "uno", f: mag2(3.2, 34, 5.1, 60), dot: [12, 0.44, "envenena"], fx: "zarza", ti: VE2, gr: 2 },
-    { id: "cosechag", n: "Gran cosecha", mana: 150, niv: 84, cd: 16, alc: 5.8, t: "uno", f: mag2(7.6, 80, 12, 145), roba: 0.45, fx: "drena", ti: SA, gr: 2 },
-    { id: "osario", n: "Osario", mana: 190, niv: 92, cd: 8, alc: 6, rad: 3.2, t: "zona", f: mag2(4.8, 48, 7.6, 88), fx: "granizo", ti: HU, gr: 3 },
-    { id: "arranca", n: "Arrancar el alma", mana: 110, niv: 100, cd: 30, alc: 6, t: "uno", f: mag2(11, 118, 17.2, 212), fx: "sombra", ti: NO, gr: 4 },
-    { id: "procesion", n: "Procesión", mana: 140, niv: 115, cd: 10, alc: 8, anc: 1.1, t: "linea", f: mag2(6.6, 70, 10.4, 126), fx: "haz", ti: AL, gr: 3 },
+    { id: "cosechag", n: "Gran cosecha", mana: 150, niv: 84, cd: 16, alc: 5.8, t: "uno", f: mag2(7.6, 80, 12, 145), roba: 0.45, fx: "siega", ti: SA, gr: 2 },
+    { id: "osario", n: "Osario", mana: 190, niv: 92, cd: 8, alc: 6, rad: 3.2, t: "zona", f: mag2(4.8, 48, 7.6, 88), fx: "huesos", ti: HU, gr: 3 },
+    { id: "arranca", n: "Arrancar el alma", mana: 110, niv: 100, cd: 30, alc: 6, t: "uno", f: mag2(11, 118, 17.2, 212), fx: "anima", ti: NO, gr: 4 },
+    { id: "procesion", n: "Procesión", mana: 140, niv: 115, cd: 10, alc: 8, anc: 1.1, t: "linea", f: mag2(6.6, 70, 10.4, 126), fx: "hueste", ti: AL, gr: 3 },
     { id: "restaura4", n: "Restauración", mana: 260, niv: 130, cd: 6, t: "cura", f: mag2(18, 320, 28, 520), crea: 0.5, fx: "gracia", ti: AL, gr: 3 },
     { id: "avatar4", n: "Avatar de la legión", mana: 2200, niv: 150, cd: 900, t: "bufo", b: "avatar", s: 15, x: "35 % más daño y 60 % menos daño recibido, tú y tus criaturas", fx: "corteza", ti: AL, gr: 3 },
-    { id: "necro", n: "Marea de huesos", mana: 420, niv: 170, cd: 6, alc: 6, rad: 3, t: "zona", f: mag2(6.6, 66, 10.4, 121), fx: "granizo", ti: PL, gr: 4, epi: "grieta" },
-    { id: "coro", n: "Coro de ánimas", mana: 380, niv: 210, cd: 6, alc: 6.2, t: "cadena", k: 6, f: mag2(8.2, 80, 13, 150), fx: "cadena", ti: AL, gr: 3, epi: "rayo" },
+    { id: "necro", n: "Marea de huesos", mana: 420, niv: 170, cd: 6, alc: 6, rad: 3, t: "zona", f: mag2(6.6, 66, 10.4, 121), fx: "huesos", ti: PL, gr: 4, epi: "grieta" },
+    { id: "coro", n: "Coro de ánimas", mana: 380, niv: 210, cd: 6, alc: 6.2, t: "cadena", k: 6, f: mag2(8.2, 80, 13, 150), fx: "coroa", ti: AL, gr: 3, epi: "rayo" },
     { id: "vinculo4", n: "Un solo corazón", mana: 520, niv: 250, cd: 2, t: "cura", f: mag2(24, 430, 36, 710), crea: 0.5, fx: "gracia", ti: SA, gr: 4, epi: "luz" },
-    { id: "camino4", n: "El camino de los muertos", mana: 520, niv: 300, cd: 8, alc: 8.4, anc: 1.4, t: "linea", f: mag2(11, 110, 17.4, 200), fx: "haz", ti: HU, gr: 4, epi: "grieta" },
-    { id: "juicio4", n: "La última voluntad", mana: 560, niv: 360, cd: 20, alc: 6.4, t: "uno", f: mag2(22, 250, 34.5, 445), fx: "saeta", ti: VI, gr: 5, epi: "rayo" },
-    { id: "legion4", n: "Llueven los caídos", mana: 1250, niv: 430, cd: 24, alc: 6, rad: 4.6, t: "zona", f: mag2(17.4, 196, 27.6, 350), fx: "meteoros", ti: AL, gr: 4, epi: "cielo" },
-    { id: "fin4", n: "Todos los que fueron", mana: 3500, niv: 500, cd: 60, g: 4, rad: 5.8, t: "yo", f: mag2(35, 410, 54, 714), fx: "ira", ti: AL, gr: 5, epi: "cielo" }
+    { id: "camino4", n: "El camino de los muertos", mana: 520, niv: 300, cd: 8, alc: 8.4, anc: 1.4, t: "linea", f: mag2(11, 110, 17.4, 200), fx: "hueste", ti: HU, gr: 4, epi: "grieta" },
+    { id: "juicio4", n: "La última voluntad", mana: 560, niv: 360, cd: 20, alc: 6.4, t: "uno", f: mag2(22, 250, 34.5, 445), fx: "anima", ti: VI, gr: 5, epi: "rayo" },
+    { id: "legion4", n: "Llueven los caídos", mana: 1250, niv: 430, cd: 24, alc: 6, rad: 4.6, t: "zona", f: mag2(17.4, 196, 27.6, 350), fx: "legion", ti: AL, gr: 4, epi: "cielo" },
+    { id: "fin4", n: "Todos los que fueron", mana: 3500, niv: 500, cd: 60, g: 4, rad: 5.8, t: "yo", f: mag2(35, 410, 54, 714), fx: "hueste", ti: AL, gr: 5, epi: "cielo" }
   ];
 };
 var REM5 = "cosecha estampa sacri olag fosa cosechag arranca procesion coro camino4 juicio4 legion4 fin4";
@@ -618,10 +618,15 @@ DEFE.forEach((H, i) => {
 });
 HECH[2].find((H) => H.id === "llama").dot = [3, 0.1, "quema"];
 var run = (x, y, z, w) => (h, V = {}) => [L5(h) + (h.magia[0] + (V.hm || 0)) * x + y, L5(h) + (h.magia[0] + (V.hm || 0)) * z + w];
-for (const L of HECH) for (const H of L) if (H.f && H.t !== "cura") {
-  const f = H.f;
-  H.f = (h, V) => f(h, V).map((x) => x * 1.04);
-}
+HECH.forEach((L, i) => {
+  for (const H of L) if (H.f && H.t !== "cura") {
+    const f = H.f;
+    H.f = (h, V) => {
+      const q = 1.04 * (i === 1 ? 1 + Math.max(0, Math.min(0.21, (h.n - 45) / 400)) : i === 3 ? 1 - Math.max(0, Math.min(0.08, (h.n - 120) / 900)) : 1);
+      return f(h, V).map((x) => x * q);
+    };
+  }
+});
 var RUNAS = [
   { id: "r_dardo", n: "Runa de dardo", niv: 4, ml: 0, cd: 2, alc: 6, t: "uno", f: run(0.9, 11, 1.7, 22), por: [2, 3, 4], gm: 60, gn: 5 },
   { id: "r_vida", n: "Runa de sanación", niv: 8, ml: 1, cd: 1, t: "cura", f: run(6, 75, 10.5, 130), por: [3], gm: 140, gn: 2 },
