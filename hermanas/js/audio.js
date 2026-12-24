@@ -3,7 +3,7 @@
 const CFG=Object.assign({mus:.5,efe:.8,voz:true,lim:0,ing:true},JSON.parse(localStorage.getItem('h_cfg')||'{}'));
 function guardaCfg(){try{localStorage.setItem('h_cfg',JSON.stringify(CFG))}catch(e){}}
 const FRASES={
- hola:'¡Hola! ¿A qué jugamos?',salon:'¡Vamos a bañar a las mascotas!',burbujas:'¡A reventar burbujas!',
+ hola:'¡Hola! ¡Vamos a jugar!',salon:'¡Vamos a bañar a las mascotas!',burbujas:'¡A reventar burbujas!',
  vestidor:'¡Vamos a vestirnos!',cofre:'¡Toquen las dos manitas juntas!',desfile:'¡Qué bonitos! ¡Comienza el desfile!',
  ingles:'¡Vamos a aprender inglés!',acertijos:'¡Hora de los acertijos!',contar:'¡Vamos a contar!',letras:'¡Vamos a escribir letras!',pintar:'¡Pinten y su dibujo cobra vida!',musica:'¡Vamos a hacer música!',cocina:'¡A cocinar!',granja:'¡Vamos a sembrar sorpresas!',memoria:'¡Encuentren las parejas!',globo:'¡Vuelen juntas! Aprieten las dos manitas para subir más alto.',formas:'¡Suban las figuras al tren!',album:'¡Su álbum de premios!',cubos:'¡Bienvenidas al mundo de cubos! ¿Quién va a jugar?',
  bien:'¡Muy bien!',dormir:'Es hora de descansar. ¡Hasta mañana!'};
@@ -18,7 +18,7 @@ const A={ac:null,m:null,s:null,noise:null,loops:{},voces:{},
    this.next=a.currentTime+.1;this.cargaVoces();
    setInterval(()=>this.musica(),120)}
   if(this.ac.state!=='running'&&!document.hidden)this.ac.resume().catch(()=>{})},
- vol(){if(!this.ac)return;this.m.gain.value=CFG.mus*.32;this.s.gain.value=CFG.efe*.8;this.v.gain.value=1.3},
+ vol(){if(!this.ac)return;if(this.mudo){this.m.gain.value=0;return}this.m.gain.value=CFG.mus*.32;this.s.gain.value=CFG.efe*.8;this.v.gain.value=1.3},
  tone(f,dur=.2,o={}){const a=this.ac;if(!a||a.state!=='running')return;const t=o.at||a.currentTime+(o.d||0),x=a.createOscillator(),g=a.createGain();
   x.type=o.type||'sine';x.frequency.setValueAtTime(f,t);if(o.to)x.frequency.exponentialRampToValueAtTime(o.to,t+dur);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.v||.3,t+(o.a||.008));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
@@ -71,12 +71,12 @@ const A={ac:null,m:null,s:null,noise:null,loops:{},voces:{},
  async ponVoz(k,ab){this.voces[k]=await this.ac.decodeAudioData(ab.slice(0))},
  async guardaVoz(k,ab){if(ab)await this.ponVoz(k,ab);const d=await this.db();await new Promise((r,j)=>{const t=d.transaction('voz','readwrite');
    if(ab)t.objectStore('voz').put(ab,k);else t.objectStore('voz').delete(k);t.oncomplete=r;t.onerror=()=>j(t.error)});if(!ab)delete this.voces[k]},
- baja(on){if(this.m&&!window.PAUSA)this.m.gain.setTargetAtTime(CFG.mus*.32*(on?.35:1),this.ac.currentTime,.1)},
+ baja(on){if(this.m&&!window.PAUSA&&!this.mudo)this.m.gain.setTargetAtTime(CFG.mus*.32*(on?.35:1),this.ac.currentTime,.1)},
  /* pedir la lista de voces es lento en iPad: se hace una vez */
  vz:{},voz(l){if(this.vz[l])return this.vz[l];const vs=speechSynthesis.getVoices();if(!vs.length)return null;const b=(...q)=>{for(const x of q){const v=vs.find(x);if(v)return v}return null};this.vz.en=b(v=>/Samantha/i.test(v.name),v=>/en[-_]US/i.test(v.lang),v=>/^en/i.test(v.lang));this.vz.es=b(v=>/Paulina/i.test(v.name),v=>/es[-_]MX/i.test(v.lang),v=>/^es/i.test(v.lang));return this.vz[l]},
  hab:0,hablando(){return performance.now()<this.hab},
  /* lista de [idioma, texto]; interrumpe lo anterior */
- habla(l){if(!CFG.voz||document.hidden||!window.speechSynthesis)return;this.calla();const nu=this.nu=(this.nu||0)+1;this.hab=performance.now()+500+l.reduce((s,q)=>s+q[1].length*95+350,0);l.forEach(([i,t],n)=>{const u=new SpeechSynthesisUtterance(t);u.lang=i==='en'?'en-US':'es-MX';u.voice=this.voz(i)||null;u.pitch=1.2;u.rate=i==='en'?.8:.93;if(!n)u.onstart=()=>this.baja(true);if(n===l.length-1)u.onend=u.onerror=()=>{if(nu===this.nu){this.baja(false);this.hab=0}};speechSynthesis.speak(u)})},
+ habla(l){if(!CFG.voz||document.hidden||!window.speechSynthesis)return;this.calla();const nu=this.nu=(this.nu||0)+1;this.hab=performance.now()+500+l.reduce((s,q)=>s+q[1].length*95+350,0);l.forEach(([i,t],n)=>{const u=new SpeechSynthesisUtterance(t);u.lang=i==='en'?'en-US':'es-MX';u.voice=this.voz(i)||null;u.pitch=l[n][2]||1.2;u.rate=i==='en'?.8:.93;if(!n)u.onstart=()=>this.baja(true);if(n===l.length-1)u.onend=u.onerror=()=>{if(nu===this.nu){this.baja(false);this.hab=0}};speechSynthesis.speak(u)})},
  nombre(k){const n=nom(k);this.habla(CFG.ing?[['es',n[0]],['en',n[1]]]:[['es',n[0]]])},
  calla(){this.baja(false);try{if(this.vs)this.vs.stop()}catch(e){}this.vs=null;if(this.hab){this.hab=0;try{speechSynthesis.cancel()}catch(e){}}},
  di(k,txt){if(!CFG.voz||document.hidden)return;

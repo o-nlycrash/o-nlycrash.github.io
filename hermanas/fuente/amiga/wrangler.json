@@ -1,0 +1,11 @@
+{
+  "name": "hermanas-amiga",
+  "main": "worker.js",
+  "compatibility_date": "2025-06-01",
+  "workers_dev": true,
+  "ai": { "binding": "AI" },
+  "vars": { "HUELLA": "e4765c56d431fbd6ae08d5df77345aebf910b2e19b0091ba60ca23bfe03cf3eb" },
+  "durable_objects": { "bindings": [{ "name": "FAMILIA", "class_name": "Familia" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Familia"] }],
+  "observability": { "enabled": false }
+}
