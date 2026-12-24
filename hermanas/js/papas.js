@@ -12,6 +12,10 @@ function panel(){const min=Math.floor(USO.s/60);
  <h2>Sonido</h2><div class="fila"><label for="mus">Música</label><input id="mus" type="range" min="0" max="1" step=".05" value="${CFG.mus}"></div><div class="fila"><label for="efe">Efectos</label><input id="efe" type="range" min="0" max="1" step=".05" value="${CFG.efe}"></div>
  <div class="fila"><label>Voz</label><button class="b ${CFG.voz?'on':''}" id="voz">${CFG.voz?'Encendida':'Apagada'}</button></div>
  <div class="fila"><label>Inglés</label><button class="b ${CFG.ing?'on':''}" id="ing">${CFG.ing?'En todos los juegos':'Solo en el juego de inglés'}</button></div>
+ <h2>Jugar con otro iPad</h2><p>Los iPads que pongan el mismo código juegan juntos: se ven en el mapa y construyen en el mismo Mundo de Cubos. Necesitan internet. Nadie más puede entrar sin el código; no hay chat ni nombres.</p>
+ <div class="fila"><span id="rs" role="status" style="font-size:16px;font-weight:700"></span></div><div class="fila" id="rb"></div>
+ <div class="fila"><label>Aquí juega</label>${[[0,'La niña 1 (izquierda)'],[1,'La niña 2 (derecha)'],[2,'Las dos']].map(l=>`<button class="b ${YO()===l[0]?'on':''}" data-y="${l[0]}">${l[1]}</button>`).join('')}</div>
+ <h2>Mundo de Cubos</h2><div class="fila"><label>Monstruitos</label><button class="b ${CFG.mon===false?'':'on'}" id="mon">${CFG.mon===false?'No salen':'Sí salen'}</button></div>
  <h2>Dificultad</h2><p>Sube y baja sola según cómo les va. Si quieres, ponla tú para todos los juegos:</p><div class="fila">${[[1,'3 años'],[2,'4 años'],[3,'5 años'],[4,'6 años']].map(l=>`<button class="b" data-d="${l[0]}">${l[1]}</button>`).join('')}</div>
  <h2>Graba tu voz</h2><p>Tus hijas te van a escuchar a ti en lugar de la voz del iPad. Se queda solo en este iPad, no se sube a internet.</p><p id="av" role="status"></p>
  ${Object.keys(FRASES).map(k=>`<div class="voz"><span>${FRASES[k]}</span><button class="b" data-g="${k}">Grabar</button><button class="b" data-o="${k}">Oír</button><button class="b" data-b="${k}" ${A.voces[k]?'':'disabled style="opacity:.4"'}>Borrar</button></div>`).join('')}
@@ -21,6 +25,12 @@ function panel(){const min=Math.floor(USO.s/60);
  $('#mas').onclick=()=>{USO.s=0;guardaUso();$('p').textContent='Hoy han jugado 0 min.'};
  $('#mus').oninput=e=>{CFG.mus=+e.target.value;guardaCfg();A.vol()};$('#efe').oninput=e=>{CFG.efe=+e.target.value;guardaCfg();A.vol()};$('#efe').onchange=()=>A.toca();
  $('#voz').onclick=e=>{CFG.voz=!CFG.voz;guardaCfg();e.target.textContent=CFG.voz?'Encendida':'Apagada';e.target.classList.toggle('on',CFG.voz);if(!CFG.voz)A.calla()};
+ caja.querySelectorAll('[data-y]').forEach(q=>q.onclick=()=>{CFG.yo=+q.dataset.y;guardaCfg();caja.querySelectorAll('[data-y]').forEach(z=>z.classList.toggle('on',z===q))});
+ $('#mon').onclick=e=>{CFG.mon=CFG.mon===false;guardaCfg();e.target.textContent=CFG.mon?'Sí salen':'No salen';e.target.classList.toggle('on',CFG.mon)};
+ const red=()=>{if(!$('#rs'))return;const on=RED.on||RED.cod;$('#rs').textContent=RED.estado==='apagado'?'Sin conectar':RED.estado+(RED.on?' · Código: '+RED.cod+' · Otros iPads ahora: '+RED.vivos().length:'');const b=$('#rb');if(b.dataset.on===String(!!on))return;b.dataset.on=!!on;
+  b.innerHTML=on?'<button class="b" id="roff">Desconectar este iPad</button>':'<button class="b ok" id="rnew">Crear código</button><span>o</span><input id="rcod" aria-label="Código del otro iPad" placeholder="Código del otro iPad" maxlength="9" autocapitalize="characters" autocomplete="off" autocorrect="off" style="font:inherit;font-size:18px;padding:10px 12px;border:2px solid #cbbdf0;border-radius:14px;width:230px;text-transform:uppercase;-webkit-user-select:text;user-select:text"><button class="b" id="rcon">Conectar</button>';
+  if(on)$('#roff').onclick=()=>RED.apaga().then(red);else{$('#rnew').onclick=()=>RED.conecta(RED.nuevo(),true).then(red);$('#rcon').onclick=()=>RED.conecta($('#rcod').value,false).then(red)}};
+ RED.alCambiar=red;red();clearInterval(window.tRed);window.tRed=setInterval(red,2000);
  $('#ing').onclick=e=>{CFG.ing=!CFG.ing;guardaCfg();e.target.textContent=CFG.ing?'En todos los juegos':'Solo en el juego de inglés';e.target.classList.toggle('on',CFG.ing)};
  caja.querySelectorAll('[data-d]').forEach(q=>q.onclick=()=>{['ingles','acertijos','contar','letras','formas','memoria'].forEach(k=>NV[k]={n:+q.dataset.d,r:0,m:0});try{localStorage.setItem('h_nivel',JSON.stringify(NV))}catch(e){}caja.querySelectorAll('[data-d]').forEach(z=>z.classList.toggle('on',z===q))});
  $('#vol').onclick=()=>{cierraPapas();if(esc==='dormir'&&(!CFG.lim||USO.s<CFG.lim*60))ir('mapa')};

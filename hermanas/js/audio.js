@@ -5,7 +5,7 @@ function guardaCfg(){try{localStorage.setItem('h_cfg',JSON.stringify(CFG))}catch
 const FRASES={
  hola:'¡Hola! ¿A qué jugamos?',salon:'¡Vamos a bañar a las mascotas!',burbujas:'¡A reventar burbujas!',
  vestidor:'¡Vamos a vestirnos!',cofre:'¡Toquen las dos manitas juntas!',desfile:'¡Qué bonitos! ¡Comienza el desfile!',
- ingles:'¡Vamos a aprender inglés!',acertijos:'¡Hora de los acertijos!',contar:'¡Vamos a contar!',letras:'¡Vamos a escribir letras!',pintar:'¡Pinten y su dibujo cobra vida!',musica:'¡Vamos a hacer música!',cocina:'¡A cocinar!',granja:'¡Vamos a sembrar sorpresas!',memoria:'¡Encuentren las parejas!',globo:'¡Vuelen juntas! Aprieten las dos manitas para subir más alto.',formas:'¡Suban las figuras al tren!',album:'¡Su álbum de premios!',
+ ingles:'¡Vamos a aprender inglés!',acertijos:'¡Hora de los acertijos!',contar:'¡Vamos a contar!',letras:'¡Vamos a escribir letras!',pintar:'¡Pinten y su dibujo cobra vida!',musica:'¡Vamos a hacer música!',cocina:'¡A cocinar!',granja:'¡Vamos a sembrar sorpresas!',memoria:'¡Encuentren las parejas!',globo:'¡Vuelen juntas! Aprieten las dos manitas para subir más alto.',formas:'¡Suban las figuras al tren!',album:'¡Su álbum de premios!',cubos:'¡Bienvenidas al mundo de cubos! ¿Quién va a jugar?',
  bien:'¡Muy bien!',dormir:'Es hora de descansar. ¡Hasta mañana!'};
 const A={ac:null,m:null,s:null,noise:null,loops:{},voces:{},
  sesion(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}},

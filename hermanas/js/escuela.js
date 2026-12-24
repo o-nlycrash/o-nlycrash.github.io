@@ -144,3 +144,5 @@ ESC.album={init(){E={b:{}}},pos(i){const n=TODAS.length,co=Math.ceil(Math.sqrt(n
  pinta(dt){fondo('album',()=>{g.fillStyle=gv(0,H,'#ffe3f1','#dccbff');g.fillRect(0,0,W,H);rr(14,106,W-28,H-116,34,'rgba(255,255,255,.7)');letrero('Mi álbum',W/2,56,54,'#e8488a','#fff')});letrero(ALB.length+' / '+TODAS.length,W-100,58,32,'#6a48c8');
   TODAS.forEach((k,i)=>{const q=this.pos(i),t=ALB.includes(k),b=E.b[k]=Math.max(0,(E.b[k]||0)-dt);el(q.x,q.y,q.r,q.r,t?'#fff':'rgba(140,110,200,.13)');if(t)cosa(k,q.x,q.y-(b?abs(sin(b*9))*10:0),q.r*.68*(1+b*.15));else{g.globalAlpha=.16;silueta(k,q.x,q.y,q.r*.62);g.globalAlpha=1}})},
  baja(p){TODAS.forEach((k,i)=>{const q=this.pos(i);if(dent(p.x,p.y,q.x,q.y,q.r)){if(ALB.includes(k)){E.b[k]=1;A.nombre(k);chispas(q.x,q.y,7)}else A.tone(330,.12,{v:.12})}})}};
+/* mientras carga el mundo 3D */
+if(!ESC.cubos)ESC.cubos={init(){E={espera:true}},pinta(){fondo('carga',()=>{cielo();lomas()});for(let i=0;i<4;i++)rr(W/2-130+i*70,H/2-25-abs(sin(T*4+i*.6))*60,54,54,10,COL[i]);if(window.SIN3D)letrero('Este juego no se pudo abrir en este iPad',W/2,H*.72,34,'#6a48c8','#fff')}};

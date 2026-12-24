@@ -1,6 +1,6 @@
 /* Dibujos: formas, munecas y mascotas (todo vectorial, sin imagenes) */
 'use strict';
-const cv=document.getElementById('c');let g=cv.getContext('2d',{alpha:false});
+const cv=document.getElementById('c');let g=cv.getContext('2d');
 const TAU=Math.PI*2,sin=Math.sin,cos=Math.cos,abs=Math.abs,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,hyp=Math.hypot;
 const largo=c=>c.length===4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c;
