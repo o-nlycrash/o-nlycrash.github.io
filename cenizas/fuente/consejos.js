@@ -1,6 +1,9 @@
 // Lo que conviene saber en cada nivel. Sale una vez al alcanzarlo, y todo junto en Ajustes, Ayuda. v: solo para esa vocacion
 export const CONS=[
  [5,'Tu maestro ya puede enseñarte más hechizos. Con el libro los pones en la barra.'],
+ [6,'Aprende Escudo de maná con tu maestro: mientras dura, los golpes gastan tu maná y no tu vida.',2],
+ [6,'Aprende Escudo de maná con tu maestro: mientras dura, los golpes gastan tu maná y no tu vida.',3],
+ [6,'No pelees sin tus criaturas: ellas aguantan los golpes por ti. Si caen, llámalas otra vez.',4],
  [8,'Desde ahora, si mueres se te cae la mochila. Guarda el oro en el banco y compra bendiciones en el templo.'],
  [8,'Aprende Desafío: hace que los monstruos dejen a tus compañeros y vayan contra ti.',0],
  [12,'Aprende Savia compartida: cura al compañero que elijas en la lista del grupo.',3],

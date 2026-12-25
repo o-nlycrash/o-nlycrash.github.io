@@ -739,6 +739,7 @@ var HECH = [
     { id: "cura", n: "Savia de la tierra", mana: 25, niv: 1, cd: 1, t: "cura", rad: 3.2, f: mag(3.2, 26, 5.6, 44) },
     { id: "ventisca", n: "Ventisca", mana: 40, niv: 2, cd: 4, rad: 2.6, t: "yo", f: mag(1.6, 12, 2.7, 24), frena: 4 },
     { id: "zarza", n: "Zarza venenosa", mana: 25, niv: 4, cd: 2, alc: 5.2, t: "uno", f: mag(1.2, 9, 1.9, 17), dot: [7, 0.24, "envenena"] },
+    { id: "manto", n: "Escudo de maná", mana: 50, niv: 6, cd: 14, t: "bufo", b: "manto", s: 16, x: "el daño gasta tu maná en vez de tu vida" },
     { id: "raices", n: "Raíces", mana: 35, niv: 6, cd: 10, alc: 5.4, rad: 1.7, t: "zona", f: mag(0.9, 6, 1.4, 11), raiz: 4 },
     { id: "bosque", n: "Abrazo del bosque", mana: 75, niv: 8, cd: 2, t: "cura", rad: 4.4, f: mag(5.5, 55, 9, 92) },
     { id: "escarcha", n: "Ola de escarcha", mana: 50, niv: 10, cd: 4, alc: 4.6, ang: 0.62, t: "cono", f: mag(2, 16, 3.3, 30), frena: 4 },
