@@ -1,5 +1,5 @@
 // Misiones: quien las da, que piden, donde se hace y que pagan. Sin dependencias: tambien lo usa el servidor.
-import {MISM} from './mis-mundo.js'; import {MISU} from './mis-ult.js';
+import {MISM} from './mis-mundo.js'; import {MISU} from './mis-ult.js'; import {MISI} from './mis-ini.js';
 const c1=(i,f)=>[68.1+i,8.5-f], c2=(i,f)=>[122.1+i,8.5-f], bo=(i,f)=>[176.1+i,10.9-f], al=(i,f)=>[338.1+i,8.5-f];
 // obj: m matar, t traer, v visitar (nombre del lugar), h hablar. en: punto que marca el mapa. d: donde se consigue
 export const MIS=[
@@ -61,4 +61,4 @@ MIS.push(
  {id:'mon_oso',de:'Brígida',nv:70,n:'El oso de la forja',ofr:'Crié a este oso desde que cabía en una bota. Necesita armadura, y yo necesito núcleos de gólem para hacerla. Tráelos y se va contigo.',vas:'El oso ya se comió la medida.',fin:'Le queda perfecta. Y tú le caes bien, creo.',mon:'oso',obj:[{t:'nucleog',k:8,d:'Los sueltan los gólems',en:[2850,1140]},{m:['yeti','golemh'],k:25,x:'Yetis y gólems de hielo',d:'Glaciar Eterno e Isla de Hielo',en:[1400,1690]}],exp:140000,oro:2000,da:[]},
  {id:'mon_arana',de:'Nocturna',nv:100,n:'Ocho patas y una silla',ofr:'Las arañas de las criptas obedecen a quien no les tiene miedo. Tráeme seda, mucha, y acaba con las que no quieran obedecer.',vas:'Te tiembla la mano. Ellas lo notan.',fin:'Sube. Despacio. Eso es: ahora ella te tiene miedo a ti.',mon:'arana',obj:[{t:'seda',k:40,d:'La sueltan las arañas',en:[1780,1270]},{m:['arana','ara2'],k:60,x:'Arañas',d:'Pinar de Lirien, selvas y madrigueras',en:[1930,610]}],exp:320000,oro:3000,da:[]},
  {id:'mon_dragon',de:'Lancel',nv:150,n:'El último huevo',ofr:'La Orden guarda un huevo de dragón desde hace cien años. Se está abriendo. Solo se deja criar por alguien que huela a dragón vencido.',vas:'El cascarón tiembla cada noche un poco más.',fin:'Te miró a ti primero. Ya no hay vuelta atrás: es tu cría.',mon:'dragon',obj:[{m:['dragon','dragonh'],k:50,x:'Dragones y dragones de escarcha',d:'Montes de Dragón e Isla de Hielo',en:[2860,1650]},{t:'escamad',k:30,d:'La sueltan los dragones',en:[2860,1650]}],exp:900000,oro:5000,da:[]});
-MIS.push(...MISM,...MISU);
+MIS.push(...MISI,...MISM,...MISU);
