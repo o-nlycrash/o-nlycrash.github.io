@@ -7,6 +7,8 @@ export const CONS=[
  [8,'Desde ahora, si mueres se te cae la mochila. Guarda el oro en el banco y compra bendiciones en el templo.'],
  [8,'Aprende Desafío: hace que los monstruos dejen a tus compañeros y vayan contra ti.',0],
  [12,'Aprende Savia compartida: cura al compañero que elijas en la lista del grupo.',3],
+ [12,'Desde ahora los monstruos cargan golpes fuertes. Al ver la marca roja en el suelo tienes menos de un segundo para salir. También puedes aturdirlos.'],
+ [14,'Los que atacan de lejos lanzan olas en línea recta. No te quedes frente a ellos: da un paso al lado.'],
  [20,'Ya pueden atacarte otros jugadores fuera de las ciudades. Entra a un grupo o a un clan para no andar solo.'],
  [25,'Cualquier herrero puede grabar tu equipo con una bonificación.'],
  [30,'Ya puedes encantar tu equipo con materiales de monstruos, en la herrería.'],

@@ -911,6 +911,7 @@ D.forEach((h, i) => {
   h.ben = Math.max(0, Math.min(5, h.ben | 0));
 });
 var ASC = [{ rec: 1, dmg: 0, pier: 0.1 }, { rec: 1.4, dmg: 3, pier: 0.08, nv: 20, p: 2e4 }, { rec: 1.8, dmg: 7, pier: 0.06, nv: 200, p: 6e5 }];
+var pierde = (n, asc, ben, al2) => ASC[asc || 0].pier * Math.min(1, Math.pow(28 / n, 2)) * (1 - 0.15 * ben) * (al2 ? 0.5 : 1);
 
 // ../g16/mercado.js
 var FORJA = { 0: [0], 1: [0, 1], 2: [0], 3: [1], 4: [0], 5: [1], 6: [2], 7: [0], 8: [1], 9: [1], 10: [2], 11: [2], 12: [2], 13: [2], 14: [2] };
@@ -2042,7 +2043,7 @@ var ACC = {
   ca(E, a, j, x) {
     if (x && x.aventura && x.aventura(j)) return;
     cta_(E, "c");
-    const n0 = nivDe(E.exp), b = E.ben, am = E.eq.amuleto, al2 = am && EQ[am[0]].alma, k = ASC[E.asc].pier * (1 - 0.15 * b) * (al2 ? 0.5 : 1), L = E.moch.filter((o) => o[0] !== "carta");
+    const n0 = nivDe(E.exp), b = E.ben, am = E.eq.amuleto, al2 = am && EQ[am[0]].alma, k = pierde(n0, E.asc, b, al2), L = E.moch.filter((o) => o[0] !== "carta");
     E.exp -= Math.floor(E.exp * k);
     if (L.length && (j.cal === 2 || n0 >= 8 && !al2 && Math.random() >= b * 0.2) && x && x.tumba && x.tumba(j, L)) E.moch = E.moch.filter((o) => o[0] === "carta");
     E.ben = 0;
