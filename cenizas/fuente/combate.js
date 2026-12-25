@@ -83,7 +83,7 @@ POS[0].lento={...POS[0],d:.95}; GIRO.corta={...GIRO,d:.35,vuelta:0}; PISOTON.rap
 const Q0=new T.Quaternion(),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion(),eu=new T.Euler(0,0,0,'ZYX');
 const suave=x=>x*x*(3-2*x), quat=(a,q,w=1)=>a?q.setFromEuler(eu.set(a[0]*G*w,a[1]*G*w,a[2]*G*w,'ZYX')):q.identity();
 function muestra(A,u,h,guar,out){ const K=A.k; let i=1; while(i<K.length-1&&u>K[i][0])i++; const a=K[i-1],b=K[i],s=suave(Math.min(1,Math.max(0,(u-a[0])/(b[0]-a[0])))); const de=k=>k[1]===0?guar&&guar[h]:k[1][h]; quat(de(a),out);quat(de(b),q3);return out.slerp(q3,s); }
-export function anima(p,A,c){ p.an={A,t:0,c}; if(OI.g)OI.an(p,Math.max(0,GESTOS().indexOf(A))); }
+export function anima(p,A,c){ p.an={A,t:0,c}; p.bl=p.dl?1:0; /* sale de donde estaban los brazos, sin salto */ if(OI.g)OI.an(p,Math.max(0,GESTOS().indexOf(A))); }
 let GES=null; const GESTOS=()=>GES||(GES=[...POS,GOLPE,GIRO,GIRO.corta,PISOTON,PISOTON.rapido,POS[0].lento,...ALZAS,TIRA]);
 // se llama antes de avanzar la animacion base (devuelve los huesos a su sitio)
 export function suelta(p){ if(p.hq)for(const h in p.hq)p.hu[h]&&p.hu[h].quaternion.copy(p.hq[h]); p.hq=null; }
@@ -91,8 +91,8 @@ export function suelta(p){ if(p.hq)for(const h in p.hq)p.hu[h]&&p.hu[h].quaterni
 const PV=i=>i===4?2:i;
 export function postura(p,dt,en=p===X.yo&&obj&&!muerto){ const i=p.pose??PV(p.i); p.gw=(p.gw||0)+((en?1:0)-(p.gw||0))*Math.min(1,dt*8); let u=-1,A; p.vu=0;
   if(p.an){ A=p.an.A;p.an.t+=dt*(p.an.vel||1);u=p.an.t/A.d; if(u>=1){p.an=null;u=-1}else if(A.vuelta)p.vu=suave(u)*Math.PI*2; }
-  if(u<0&&p.gw<.01||!p.hu)return; p.g.updateWorldMatrix(true,false); p.hq={}; const Rz=q1.setFromAxisAngle(new T.Vector3(0,0,1),p.g.rotation.z).clone().invert(),W=new T.Quaternion(),D=new T.Quaternion(),Dg=new T.Quaternion();
-  for(const h of HU){ const b=p.hu[h]; if(!b)continue; quat(POS[i].g[h],Dg); D.copy(Q0).slerp(Dg,p.gw); if(u>=0){muestra(A,u,h,p.gw>.4?POS[i].g:null,q2);D.copy(q2)} if(Math.abs(D.w)>.99999)continue; p.hq[h]=b.quaternion.clone();
+  if(p.bl>0)p.bl-=dt/.11; if(u<0&&p.gw<.01||!p.hu){p.dl=null;return} const dl=p.dl||(p.dl={}); p.g.updateWorldMatrix(true,false); p.hq={}; const Rz=q1.setFromAxisAngle(new T.Vector3(0,0,1),p.g.rotation.z).clone().invert(),W=new T.Quaternion(),D=new T.Quaternion(),Dg=new T.Quaternion();
+  for(const h of HU){ const b=p.hu[h]; if(!b)continue; quat(POS[i].g[h],Dg); D.copy(Q0).slerp(Dg,p.gw); if(u>=0){muestra(A,u,h,p.gw>.4?POS[i].g:null,q2);D.copy(q2)} if(p.bl>0&&dl[h]){q2.copy(D);D.copy(dl[h]).slerp(q2,1-p.bl)} (dl[h]||(dl[h]=new T.Quaternion())).copy(D); if(Math.abs(D.w)>.99999)continue; p.hq[h]=b.quaternion.clone();
     b.parent.updateWorldMatrix(true,false); b.parent.getWorldQuaternion(W); W.premultiply(Rz); D.multiply(W).premultiply(W.invert()); b.quaternion.premultiply(D); } }
 // gira un hueso visto desde el frente del personaje: rx abre hacia los lados, ry lleva adelante o atras
 export function gira(p,b,rx,ry){ p.g.updateWorldMatrix(true,false); const W=new T.Quaternion(),D=new T.Quaternion().setFromEuler(new T.Euler(rx,ry,0,'XYZ')),Rz=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),p.g.rotation.z).invert(); b.parent.updateWorldMatrix(true,false); b.parent.getWorldQuaternion(W); W.premultiply(Rz); D.multiply(W).premultiply(W.invert()); b.quaternion.premultiply(D); b.updateMatrixWorld(true) }
@@ -122,7 +122,7 @@ function cuerpo_(e,d){ const esc=clone(d.scene),g=new T.Group(),h=new T.Group();
 async function trae_(piso){ for(const f of new Set(ENEM.filter(e=>e.D.glb&&!e.mundo&&(e.D.piso||1)===piso).map(e=>e.D.glb))){ const d=await carga_(f); if(!d)continue; for(const e of ENEM)if(!e.lis&&!e.mundo&&e.D.glb===f&&(e.D.piso||1)===piso)cuerpo_(e,d) } if(piso===3&&X.yo.x<170)campo({x:190,y:4}); }
 // monstruos del mundo abierto: nacen al acercarte y se retiran cuando te alejas
 let nm=0; export function creaM(k,x,y,id){ const D=TIPOS[k]; if(!D)return null; if(/^(ev|as|av)/.test(id||'')){D.vida0??=D.vida;D.vida=D.vida0} /* cada jefe de todos empieza con su vida de siempre */ const a=Math.random()*6.28,et=document.createElement('div');et.className='et en';et.innerHTML='<b></b><s><u></u></s>';et.firstChild.textContent=D.n;et.hidden=true;$('ets').append(et); const e={k,D,x,y,a,x0:x,y0:y,a0:a,g:null,m:null,et,v:D.vida,vivo:true,ti:0,sac:0,go:0,fr:0,pa:0,cd:1,ani:(nm*1.3)%9,pose:D.pose,id:nm++%7,lis:false,mundo:1,oid:id}; ENEM.push(e); ONL.nacio(e); carga_(D.glb).then(d=>{if(!d||e.fuera)return;X.COLA.push(()=>{if(!e.fuera)cuerpo_(e,d)})}); return e; }
-export function quitaM(e){ if(!e.vivo&&e.L)CU.aBolsa(e); /* lo que llevaba no se pierde: queda en sus huesos */ e.fuera=1; ONL.murio(e); const i=ENEM.indexOf(e);if(i>=0)ENEM.splice(i,1); if(obj===e)obj=null; e.et.remove(); if(e.g){X.S.remove(e.g);e.g.traverse(m=>{if(m.isMesh){m.material.dispose();if(m.isSkinnedMesh)m.skeleton.dispose()}})} e.lis=false; }
+export function quitaM(e){ if(!e.vivo&&!e.hue&&(e.L||e.lis&&e.ti>5))CU.aBolsa(e); /* lo que llevaba no se pierde: queda en sus huesos */ e.fuera=1; ONL.murio(e); const i=ENEM.indexOf(e);if(i>=0)ENEM.splice(i,1); if(obj===e)obj=null; e.et.remove(); if(e.g){X.S.remove(e.g);e.g.traverse(m=>{if(m.isMesh){m.material.dispose();if(m.isSkinnedMesh)m.skeleton.dispose()}})} e.lis=false; }
 const lista=()=>ENEM.filter(e=>e.vivo&&e.lis);
 function apunta(e,per=true){ if(e&&segura(X.yo)){aviso('Aquí no se puede pelear: es zona protegida.');return} obj=e;persigue=!!e&&per&&sigo;if(e)voy=null;pintaHud(); }
 export const objetivo=()=>obj;
