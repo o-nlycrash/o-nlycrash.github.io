@@ -827,7 +827,7 @@ service cloud.firestore {
         return d.keys().hasOnly(['n','k','voc','niv','exp','rev','d','m','at','cr'])
           && d.n is string && d.n.size() >= 3 && d.n.size() <= 14
           && d.k is string && d.k.matches('^[a-z-]{3,14}$')
-          && d.voc in [0,1,2,3,4]
+          && d.voc in [0,1,2,3,4,5]
           && d.niv is int && d.niv >= 1 && d.niv <= 2000
           && d.exp is number && d.exp >= 0 && d.rev is int
           && d.d is string && d.d.size() <= 60000 && d.m is string && d.m.size() <= 400000

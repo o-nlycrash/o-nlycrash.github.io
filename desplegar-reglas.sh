@@ -23,7 +23,7 @@ def c(e,path,met,uid,res=None,nue=None):
     return q
 v=dict(pj,rev=1,at="2025-12-01T00:00:00Z")
 casos=[c("ALLOW","cenizas/a","get","a",v),c("DENY","cenizas/a","get","b",v),c("DENY","cenizas/a","get",None,v),
- c("ALLOW","cenizas/a","update","a",v,pj),c("ALLOW","cenizas/a","update","a",dict(v,voc=4),dict(pj,voc=4)),c("DENY","cenizas/a","update","a",v,dict(pj,voc=4)),c("DENY","cenizas/a","update","a",dict(v,voc=5),dict(pj,voc=5)),c("DENY","cenizas/a","update","b",v,pj),c("DENY","cenizas/a","update","a",v,dict(pj,rev=5)),c("DENY","cenizas/a","update","a",v,dict(pj,n="Otro")),
+ c("ALLOW","cenizas/a","update","a",v,pj),c("ALLOW","cenizas/a","update","a",dict(v,voc=4),dict(pj,voc=4)),c("DENY","cenizas/a","update","a",v,dict(pj,voc=4)),c("ALLOW","cenizas/a","update","a",dict(v,voc=5),dict(pj,voc=5)),c("DENY","cenizas/a","update","a",dict(v,voc=6),dict(pj,voc=6)),c("DENY","cenizas/a","update","b",v,pj),c("DENY","cenizas/a","update","a",v,dict(pj,rev=5)),c("DENY","cenizas/a","update","a",v,dict(pj,n="Otro")),
  c("DENY","cenizas/a","list","a"),c("ALLOW","cenizasNombres/kael","get","b",dict(uid="a")),c("DENY","cenizasNombres/kael","update","b",dict(uid="a"),dict(uid="b")),
  c("DENY","cenizas/a_2","get","b",v),c("DENY","cenizas/b","get","a",v)]
 # el segundo personaje: con la compra hecha entra, sin ella no
