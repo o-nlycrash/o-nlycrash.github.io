@@ -13,6 +13,7 @@ export const CONS=[
  [25,'Cualquier herrero puede grabar tu equipo con una bonificación.'],
  [30,'Ya puedes encantar tu equipo con materiales de monstruos, en la herrería.'],
  [35,'Tu maestro te enseña el poder de grupo de tu vocación. Pruébalo con amigos.'],
+ [50,'Se abrió tu Árbol de poder. Desde ahora ganas un punto por nivel: abre el libro, pestaña Poder, y mejora los hechizos que más usas.'],
  [70,'Ya puedes entrar a la Senda de las Cinco Puertas: habla con Sibila en la plaza de Valdoria, con un grupo de 3 a 5.'],
  [180,'Se abrió para ti la Senda profunda. Sibila te espera en Valdoria.'],
  [320,'Se abrió para ti la Senda sin retorno, la más difícil de todas.']];

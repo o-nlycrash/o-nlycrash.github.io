@@ -1,6 +1,6 @@
 // Reglas del combate, sin graficos: vocaciones, experiencia, habilidades, formulas y guardado.
 const rnd=(a,b)=>a+Math.random()*(b-a), ent=(a,b)=>Math.floor(rnd(a,b+1));
-import {aplicaE} from './encanta-datos.js'; import {aplicaG} from './oro-datos.js'; import {EQ,INICIO,TOPE,setDe,suma as datos} from './objetos.js'; import {TOMOS} from './tomo.js'; import {esRem} from './estilo.js'; import {TOMO5} from './invocador.js'; import {EQUI} from './equipo-datos.js';
+import {aplicaE} from './encanta-datos.js'; import {aplicaG} from './oro-datos.js'; import {EQ,INICIO,TOPE,setDe,suma as datos} from './objetos.js'; import {TOMOS} from './tomo.js'; import {esRem} from './estilo.js'; import {TOMO5} from './invocador.js'; import {EQUI} from './equipo-datos.js'; import {CUERPO,FUE,MAN,ESP,rango as ranA,limpiaA} from './arbol.js';
 export const VOC=[
  {n:'Caballero',arma:'Espada',vida:170,vn:15,mana:55,mn:5,rv:1.2,rm:1,atk:10,arm:7,esc:1,alc:1.35,b:{arma:1.1,escudo:1.1,magia:3}},
  {n:'Paladín',arma:'Ballesta',vida:150,vn:10,mana:60,mn:15,rv:1,rm:1.4,atk:10,arm:6,esc:0,alc:5.6,dist:1,b:{arma:1.1,escudo:1.1,magia:1.4}},
@@ -44,7 +44,7 @@ const CADA={arma:50,escudo:100}; export const pide=(k,niv,V)=>k==='magia'?400*Ma
 const LL='cenizas-heroes-1'+(globalThis.CZ?CZ.suf:''), nuevo=i=>({exp:0,n:1,v:VOC[i].vida,m:VOC[i].mana,arma:[10,0],escudo:[10,0],magia:[0,0]});
 const num=x=>typeof x==='number'&&isFinite(x)&&x>=0, bien=h=>h&&num(h.exp)&&h.exp<1e12&&['arma','escudo','magia'].every(k=>Array.isArray(h[k])&&num(h[k][0])&&h[k][0]<400&&num(h[k][1]))&&num(h.v)&&num(h.m);
 let D; try{D=JSON.parse(localStorage.getItem(LL))}catch(e){} D=VOC.map((_,i)=>Array.isArray(D)&&bien(D[i])?D[i]:nuevo(i));
-export const vmax=(h,i)=>VOC[i].vida+VOC[i].vn*(h.n-1), mmax=(h,i)=>VOC[i].mana+VOC[i].mn*(h.n-1);
+const arbM=(h,k,x)=>h.arb&&h.arb[k]?Math.round(x*(1+h.arb[k]*CUERPO[k].x/100)):x; export const vmax=(h,i)=>arbM(h,'v',VOC[i].vida+VOC[i].vn*(h.n-1)), mmax=(h,i)=>arbM(h,'m',VOC[i].mana+VOC[i].mn*(h.n-1));
 const nivel=h=>{while(h.exp>=expDe(h.n+1))h.n++;while(h.n>1&&h.exp<expDe(h.n))h.n--};
 D.forEach((h,i)=>{h.exp=Math.floor(h.exp);h.n=1;nivel(h);h.v=Math.min(h.v,vmax(h,i));h.m=Math.min(h.m,mmax(h,i));if(h.v<1){h.v=vmax(h,i);h.m=mmax(h,i)}});
 // hechizos que ya sabe: los primeros vienen de nacimiento y el resto se aprende con el maestro. Quien jugaba antes conserva los suyos
@@ -60,7 +60,10 @@ D.forEach((h,i)=>{const o=h.eq&&typeof h.eq==='object'?h.eq:null,q={};for(const 
 // ascenso: el maestro de tu vocacion te da un titulo. rec: cuanto recuperas, dmg: % de daño, pier: parte de la experiencia que pierdes al caer
 export const ASC=[{rec:1,dmg:0,pier:.10},{rec:1.4,dmg:3,pier:.08,nv:20,p:20000},{rec:1.8,dmg:7,pier:.06,nv:200,p:600000}], TITULO=[['Caballero','Guardián de Acero','Señor de la Guerra'],['Paladín','Paladín del Alba','Campeón de la Luz'],['Mago','Archimago','Archimago Supremo'],['Druida','Druida Ancestral','Voz del Bosque'],['Invocador','Señor de las Almas','La Legión']];
 export const titulo=i=>TITULO[i][D[i].asc||0], asciende=i=>{const h=D[i],q=ASC[(h.asc||0)+1];if(!q||h.n<q.nv)return false;h.asc=(h.asc||0)+1;EST[i]=null;guarda();return true};
-const EST=[];export const est=i=>EST[i]||(EST[i]=(()=>{const V=Object.create(VOC[i]);V.poder=1;V.vel=1;V.def=0;V.red=0;V.dmg=ASC[D[i].asc].dmg;V.ha=V.he=V.hm=V.cr=V.lv=V.lm=0;V.res={};let rv=0,rm=0;let arm=VOC[i].arm;for(const s in D[i].eq){const x=D[i].eq[s];if(!x)continue;const d=datos(...x);if(d.atk)V.atk=d.atk;if(d.vara)V.vara=d.vara;arm+=d.arm;V.poder*=d.poder;V.vel*=d.vel;if(d.def)V.def=d.def;V.red+=d.red;V.dmg+=d.dmg;rv+=d.rv;rm+=d.rm;for(const q of['ha','he','hm','cr','lv','lm'])V[q]+=d[q];if(d.res)for(const q in d.res)V.res[q]=Math.min(60,(V.res[q]||0)+d.res[q])} aplicaE(V,D[i].enc,D[i].eq,n=>{rv+=n;rm+=n}); aplicaG(V,D[i].gra,D[i].eq,i,n=>{rv+=n;rm+=n}); const st=V.set=setDe(D[i].eq);if(st){V.dmg+=st.dmg;V.red+=st.red}V.arm=arm;V.rv=VOC[i].rv*(ASC[D[i].asc].rec+rv);V.rm=VOC[i].rm*(ASC[D[i].asc].rec+rm);return V})());
+const EST=[];export const est=i=>EST[i]||(EST[i]=(()=>{const V=Object.create(VOC[i]);V.poder=1;V.vel=1;V.def=0;V.red=0;V.dmg=ASC[D[i].asc].dmg;V.ha=V.he=V.hm=V.cr=V.lv=V.lm=0;V.res={};let rv=0,rm=0;let arm=VOC[i].arm;for(const s in D[i].eq){const x=D[i].eq[s];if(!x)continue;const d=datos(...x);if(d.atk)V.atk=d.atk;if(d.vara)V.vara=d.vara;arm+=d.arm;V.poder*=d.poder;V.vel*=d.vel;if(d.def)V.def=d.def;V.red+=d.red;V.dmg+=d.dmg;rv+=d.rv;rm+=d.rm;for(const q of['ha','he','hm','cr','lv','lm'])V[q]+=d[q];if(d.res)for(const q in d.res)V.res[q]=Math.min(60,(V.res[q]||0)+d.res[q])} aplicaE(V,D[i].enc,D[i].eq,n=>{rv+=n;rm+=n}); aplicaG(V,D[i].gra,D[i].eq,i,n=>{rv+=n;rm+=n}); const st=V.set=setDe(D[i].eq);if(st){V.dmg+=st.dmg;V.red+=st.red}{const a=D[i].arb;if(a){V.dmg+=(a.f||0)*CUERPO.f.x;V.red+=(a.d||0)*CUERPO.d.x}} V.arm=arm;V.rv=VOC[i].rv*(ASC[D[i].asc].rec+rv);V.rm=VOC[i].rm*(ASC[D[i].asc].rec+rm);return V})());
+// arbol de poder: los hechizos mejorados cambian ellos mismos su fuerza, su mana y su espera, y asi todo lo que los lee queda al dia
+export function ponArb(i,a){ const h=D[i]; h.arb=limpiaA(a,k=>HECH[i].some(H=>H.id===k&&H.f)); for(const H of HECH[i]){ if(!H.f)continue; const r=ranA(h.arb,H.id); if(!H.f0){if(!r)continue;H.f0=H.f;H.mana0=H.mana;H.cd0=H.cd} H.f=r?(...q)=>H.f0(...q).map(x=>x*(1+FUE[r])):H.f0; H.mana=Math.round(H.mana0*MAN[r]); H.cd=H.cd0*ESP[r] } EST[i]=null }
+D.forEach((h,i)=>ponArb(i,h.arb));
 export const pone=(i,s,x)=>{D[i].eq[s]=x;EST[i]=null;guarda()};
 export const ponExp=(i,e)=>{const h=D[i];h.exp=e;nivel(h);h.v=Math.min(h.v,vmax(h,i));h.m=Math.min(h.m,mmax(h,i))}, rehace=i=>{EST[i]=null};
 export const heroes=D; export const guarda=()=>{try{localStorage.setItem(LL,JSON.stringify(D))}catch(e){}}; 

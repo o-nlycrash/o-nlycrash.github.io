@@ -249,3 +249,41 @@
 =tomo.js::Sanación suprema=>Supreme Mending
 =invocador.js::Sanación suprema=>Supreme Mending
 =estilo.js::Sanación suprema=>Supreme Mending
+
+=El Árbol de poder=>The Power Tree
+=+1 punto de poder.=>+1 power point.
+=Poder=>Power
+=de curación=>healing
+=de daño=>damage
+=más y=>more and
+=menos de maná=>less mana
+=menos de espera=>less cooldown
+=: llegó a su forma suprema.=>: reached its supreme form.
+=para repartir. Ganas uno por nivel. No alcanzan para todo: elige lo que más usas.=>to spend. You earn one per level. There aren't enough for everything: pick what you use most.
+=Tu cuerpo=>Your body
+=Cada punto da=>Each point gives
+=Completo=>Maxed
+=Subir 1 punto=>Add 1 point to
+=Subir 10 puntos=>Add 10 points to
+=Tus hechizos=>Your spells
+=Mejora=>Upgrade
+=Forma suprema: +=>Supreme form: +
+=, más grande, menos maná y menos espera.=>, bigger, less mana and less cooldown.
+=Sigue:=>Next:
+=Supremo=>Supreme
+=¿Seguro? Toca otra vez=>Sure? Tap again
+=Olvidar todo y repartir de nuevo:=>Forget everything and spend again:
+=Recuperaste todos tus puntos.=>You got all your points back.
+=Olvidar todo el árbol de poder=>Forget the whole power tree
+=de daño en todo lo que haces=>damage on everything you do
+=Vitalidad=>Vitality
+=de vida máxima=>maximum health
+=Mente=>Mind
+=de maná máximo=>maximum mana
+=Temple=>Toughness
+=menos de daño recibido=>less damage taken
+=Se abrió tu Árbol de poder. Desde ahora ganas un punto por nivel: abre el libro, pestaña Poder, y mejora los hechizos que más usas.=>Your Power Tree is open. From now on you earn one point per level: open the book, Power tab, and upgrade the spells you use most.
+=Desde el nivel 50 ganas un punto por nivel. Abre el libro de hechizos, pestaña Poder. Puedes fortalecer tu cuerpo (daño, vida, maná y resistencia) o mejorar cada hechizo hasta tres veces: 8, 16 y 30 puntos. Un hechizo mejora su fuerza, después gasta menos maná y al final espera menos y su figura sale más grande. No alcanza para todo. Si te equivocas, puedes olvidar todo por oro y repartir de nuevo.=>From level 50 on you earn one point per level. Open the spell book, Power tab. You can strengthen your body (damage, health, mana and resistance) or upgrade each spell up to three times: 8, 16 and 30 points. An upgraded spell first hits harder, then costs less mana, and finally has less cooldown and a bigger figure. There aren't enough points for everything. If you make a mistake, you can forget it all for gold and spend again.
+=Ya sumas=>So far you add
+=combate.js::puntos=>points
+=combate.js::punto=>point
