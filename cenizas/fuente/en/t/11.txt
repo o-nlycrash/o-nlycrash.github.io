@@ -514,3 +514,16 @@
 =zarza pedrada barro zarzas saltat estallar roca espinas raices ira r_espina r_piedra r_campov r_bombav r_cercov pudre mj_talon=>zarza pedrada barro zarzas saltat estallar roca espinas raices ira r_espina r_piedra r_campov r_bombav r_cercov pudre mj_talon
 =El Monje abre muy pronto para las cuentas. Como invitado ya puedes jugarlo.=>The Monk opens to accounts very soon. You can already play it as a guest.
 =Seis héroes. Un rey que no muere.=>Six heroes. One king who won't die.
+=Dejar de atacar=>Stop attacking
+=Desenterrar=>Dig up
+=Hablar=>Talk
+=Caminar aquí=>Walk here
+=Lanzar=>Cast
+=Lanzar =>Cast 
+=Cambiar hechizo=>Change spell
+=Elegir hechizo=>Choose spell
+=Ver detalles=>View details
+=Débil a =>Weak to 
+=Toca una tecla de la lista y pulsa la nueva. Te mueves con WASD, las flechas o haciendo clic en el suelo. Con clic derecho en cualquier cosa salen sus opciones.=>Click a key in the list and press the new one. Move with WASD, the arrow keys or by clicking the ground. Right-click anything to see its options.
+=Débil a=>Weak to
+=Entrenar=>Train

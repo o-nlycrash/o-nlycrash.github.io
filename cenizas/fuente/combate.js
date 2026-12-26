@@ -5,7 +5,7 @@ import * as T from 'three';
 import {ponExp,rehace,etapaExp,VOC,HECH,RUNAS,HUECOS,PAG,heroes,vmax,mmax,expDe,pide,gana,nuevos,practica,golpe,hechizo,recibe,ponAbs,cae,guarda,deBarra,pon as ponEnBarra,titulo} from './reglas.js';
 import {poderes,aura} from './poderes.js'; import {CAJ} from './runas.js';
 import {ICONOS} from './iconos.js';
-import {ENC} from './encanta-datos.js'; import {F,malla,pon,ya,estalla,avanza as avanzaFx,tinte,cuantos} from './fx.js'; import * as AR from './arbol.js'; import {ponArb} from './reglas.js'; import {escalaF,montaF,avanzaF,avanzaE,estela,cinta as cintaE,volador,sigueV,apagaF,limpiaF,cuantasF} from './figuras.js'; import {figuras,prepara,conFig} from './efectos3d.js';
+import {ENC} from './encanta-datos.js'; import {vivos,F,malla,pon,ya,estalla,avanza as avanzaFx,tinte,cuantos} from './fx.js'; import * as AR from './arbol.js'; import {ponArb} from './reglas.js'; import {escalaF,montaF,avanzaF,avanzaE,estela,cinta as cintaE,volador,sigueV,apagaF,limpiaF,cuantasF} from './figuras.js'; import {figuras,prepara,conFig} from './efectos3d.js';
 import {ARMAS,paleta,modelo,ESTILO,coloca,armaDe} from './armas.js';
 import {bolsas,ponBolsas,ventana,guardaD,abreLlave,cuenta,paga,gasta,quita,suma,cabe,OBJ as COSAS} from './depot.js';
 import {tienda,equipo,arrancaTienda} from './tienda.js';
@@ -137,7 +137,7 @@ let nm=0; export function creaM(k,x,y,id){ const D=TIPOS[k]; if(!D)return null; 
 export function quitaM(e){ if(!e.vivo&&!e.hue&&(e.L&&e.L.length||e.lis&&e.ti>5))CU.aBolsa(e); /* lo que llevaba no se pierde: queda en sus huesos */ e.fuera=1; ONL.murio(e); const i=ENEM.indexOf(e);if(i>=0)ENEM.splice(i,1); if(obj===e)obj=null; e.et.remove(); if(e.g){X.S.remove(e.g);e.g.traverse(m=>{if(m.isMesh){m.material.dispose();if(m.isSkinnedMesh)m.skeleton.dispose()}})} e.lis=false; }
 const lista=()=>ENEM.filter(e=>e.vivo&&e.lis);
 function apunta(e,per=true){ if(e&&segura(X.yo)){aviso('Aquí no se puede pelear: es zona protegida.');return} obj=e;persigue=!!e&&per&&sigo;if(e)voy=null;pintaHud(); }
-export const objetivo=()=>obj;
+export const objetivo=()=>obj; export const eligeE=e=>apunta(e);
 export function enemigoEn(sx,sy){ let m=null,md=1; for(const e of lista()){ const k=e.D.alto/1.9,[a,b]=X.pant(e.x,e.y,.95*k),d=hip((sx-a)/(.75*k),(sy-b)/(1.05*k)); if(d<md){md=d;m=e} } return m; }
 export function toca(sx,sy){ const m=enemigoEn(sx,sy); if(m){apunta(m===obj?null:m);return true} const c=CU.bajo(sx,sy); if(c){vePor(c);return true} return false; }
 // ir andando a un sitio y hacer algo al llegar
@@ -558,7 +558,7 @@ export function arranca(x){ X=x; SG.conPared(x.pared); ESTILO.v=x.NE; X.chS.add(
   brillo=()=>{const p=X.yo;pon({tipo:F.COLUMNA,c:ORO,sigue:p,x:p.x,y:p.y,z:3.1,w:1.5,h:4.2,d:1.2});for(let i=0;i<2;i++)pon({tipo:F.ANILLO,c:ORO,sigue:p,x:p.x,y:p.y,z:.1,w:.5,h:.38,w1:3,h1:2.3,d:.7,e:i*.2})}; arrancaTienda({hogar,ciudad(k){const D=MU.datos();let i=k;if(k===undefined){const c=MU.enMundo(X.yo.x)&&MU.ciudadEn(X.yo.x,X.yo.y,3);i=c?D.CI.indexOf(c):null} return i===null||i===undefined||!D?{i:null,n:'el Pueblo de las Cenizas'}:{i,n:D.CI[i].n}},get yo(){return X.yo},viaja:a=>X.viaja(a),ICO,dice,boton:()=>{boton();pintaHud()},rearma,hud:()=>{ui='';pintaHud()},brilla:brillo,cura:()=>{brillo();for(let k=0;k<8;k++)pon({tipo:F.CRUZ,c:VERDE,x:X.yo.x+(Math.random()-.5),y:X.yo.y+(Math.random()-.5)*.6,z:.3+Math.random(),vx:0,vy:0,vz:1.2,w:.24,w1:.14,d:1})},bebe:pocion,come}); $('mb').onclick=regresa; $('panz').onclick=e=>{e.stopPropagation();comeAlgo()}; $('bol').onclick=()=>{$('bol').blur();$('hud').onclick();$('hab').scrollTop=0}; $('hud').onclick=()=>{if(PC)return;libro(false);$('hab').hidden=!$('hab').hidden;$('hmsg').textContent='Toca un objeto para ver sus datos.';$('hmsg').dataset.s='';if(!$('hab').hidden)ficha();$('hud').blur()}; $('habx').onclick=()=>{$('hab').hidden=true};
   addEventListener('keydown',e=>{ if(e.code==='Escape'){if(MIRA){MIRA=null;return}voy=null;apunta(null);$('hab').hidden=true;libro(false);CU.cierra()} }); for(const b of $('modos').children)b.onclick=()=>{ponModo(b.dataset.m==='s'?'s':+b.dataset.m);b.blur()}; pintaHud(); }
 export const mmaxDe=i=>mmax(heroes[i],i),vmaxDe=i=>vmax(heroes[i],i),botin=CU,est_=i=>est(i);
-export const prueba={ve,get ICO(){return ICO},NBUF,ALS,almas,antesInv,elegidas,aliPon,dana,lanzaId,viste:ponEq,get cd(){return CD},limpia(){CD=[{},{},{},{},{},{}];GR.fill(0);enCola=null;cdPoc=0},get pide(){return enCola},HECH,RUNAS,MUROS,CAMPOS,boton,heroes,apunta,ENEM,PEND,pega,limpiaR(){for(const c of CD)for(const k in c)if(k[1]==='_')delete c[k];GR.fill(0)},get GR(){return GR}};
+export const prueba={get pant(){return X.pant},ve,ataca_,pisoton,anima,numero,POS,get vivos(){return vivos},get ICO(){return ICO},NBUF,ALS,almas,antesInv,elegidas,aliPon,dana,lanzaId,viste:ponEq,get cd(){return CD},limpia(){CD=[{},{},{},{},{},{}];GR.fill(0);enCola=null;cdPoc=0},get pide(){return enCola},HECH,RUNAS,MUROS,CAMPOS,boton,heroes,apunta,ENEM,PEND,pega,limpiaR(){for(const c of CD)for(const k in c)if(k[1]==='_')delete c[k];GR.fill(0)},get GR(){return GR}};
 
 const frascos=k=>['','G','U','S','R'].reduce((a,z)=>a+cuenta(k+z),0);
 export const cuerposP=CU, quitan=CU.quitan;
