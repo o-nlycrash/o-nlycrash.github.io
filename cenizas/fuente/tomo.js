@@ -1,6 +1,7 @@
 // Los hechizos de Caballero, Paladin, Mago y Druida. fx: que dibujo usa, ti: de que color sale, gr: numero romano del icono.
+import {TOMO6} from './monje.js';
 export const TOMOS=(fis,mag)=>{ const FU=[1,.35,.06],EN=[.72,.45,1],MU=[.78,.12,.30],HI=[.45,.85,1],TI=[.72,.55,.25],VE=[.45,1,.35],OR=[1,.84,.40],RO=[1,.14,.10],PL=[.80,.88,1];
- const luz=n=>({id:'luz'+n,n:'Luz',mana:20,niv:8,cd:2,t:'bufo',b:'luz',s:360,x:'alumbras a tu alrededor',fx:'halcon',ti:OR}), limpia=n=>({id:'limpia'+n,n:'Antídoto',mana:30,niv:10,cd:6,t:'cura',f:mag(1,8,1.6,14),limpia:1,fx:'bosque',rad:.1,ti:VE}),
+ const luz=n=>({id:'luz'+n,n:'Luz',mana:20,niv:8,cd:2,t:'bufo',b:'luz',s:360,x:'alumbras a tu alrededor',fx:'halcon',ti:OR}), busca=n=>({id:'busca'+n,n:'Seguir el rastro',mana:20,niv:8,cd:2,t:'bufo',b:'busca',s:1,x:'dices un nombre y sabes hacia dónde está ese jugador',fx:'halcon',ti:HI}), limpia=n=>({id:'limpia'+n,n:'Antídoto',mana:30,niv:10,cd:6,t:'cura',f:mag(1,8,1.6,14),limpia:1,fx:'bosque',rad:.1,ti:VE}),
   corre=(id,n,mana,niv,b,x,fx,ti,gr)=>({id,n,mana,niv,cd:2,t:'bufo',b,s:22,x,fx,ti,gr}), P40='corres 40 % más rápido', P75='corres 75 % más rápido',
   avatar=(k,n,mana,fx,ti)=>({id:'avatar'+k,n,mana,niv:150,cd:900,t:'bufo',b:'avatar',s:15,x:'35 % más daño y 60 % menos daño recibido',fx,ti,gr:3}),
   // posturas: duran mucho y solo se puede tener una puesta (el mago, una de elemento y un aura)
@@ -10,7 +11,7 @@ export const TOMOS=(fis,mag)=>{ const FU=[1,.35,.06],EN=[.72,.45,1],MU=[.78,.12,
  return [[ // caballero
   {id:'venda',n:'Vendar rápido',mana:10,niv:1,cd:1,t:'cura',f:mag(2,14,4,26),fx:'voluntad',ti:VE},
   {id:'tajoc',n:'Tajo corto',mana:6,niv:1,cd:4,alc:1.9,ang:.8,t:'cono',f:fis(.32,.62),fx:'tajo',ti:PL},
-  {id:'cura',n:'Cerrar heridas',mana:40,niv:8,cd:1,t:'cura',f:mag(5,48,9,90)},luz(0),limpia(0),
+  {id:'cura',n:'Cerrar heridas',mana:40,niv:8,cd:1,t:'cura',f:mag(5,48,9,90)},luz(0),limpia(0),busca(0),
   {id:'carga',n:'Carga',mana:60,niv:14,cd:2,t:'bufo',b:'prisa',s:22,x:P40},
   {id:'golpe',n:'Golpe brutal',mana:30,niv:16,cd:6,alc:1.45,t:'uno',f:fis(.8,1.6)},
   {id:'embate',n:'Embate de escudo',mana:30,niv:18,cd:6,alc:1.5,t:'uno',f:fis(.55,1.1),aturde:2},
@@ -37,7 +38,7 @@ export const TOMOS=(fis,mag)=>{ const FU=[1,.35,.06],EN=[.72,.45,1],MU=[.78,.12,
  [ // paladin
   {id:'vendal',n:'Venda de luz',mana:6,niv:1,cd:1,t:'cura',f:mag(2,11,3.4,21),fx:'gracia',ti:PL},
   {id:'dardol',n:'Dardo de luz',mana:6,niv:1,cd:4,alc:5.8,t:'uno',f:fis(.34,.66),fx:'etereo',ti:OR},
-  {id:'cura',n:'Luz sanadora',mana:20,niv:8,cd:1,t:'cura',f:mag(4,34,7,62)},luz(1),limpia(1),
+  {id:'cura',n:'Luz sanadora',mana:20,niv:8,cd:1,t:'cura',f:mag(4,34,7,62)},luz(1),limpia(1),busca(1),
   {id:'paso',n:'Paso ligero',mana:60,niv:14,cd:2,t:'bufo',b:'prisa',s:22,x:P40},
   {id:'curai',n:'Sanación intensa',mana:70,niv:20,cd:1,t:'cura',f:mag(7,78,11.5,134),fx:'gracia',ti:VE,gr:1},
   post('halcon','Ojo de halcón',250,20,'ojo','35 % más daño y nunca fallas',undefined,undefined),
@@ -66,7 +67,7 @@ export const TOMOS=(fis,mag)=>{ const FU=[1,.35,.06],EN=[.72,.45,1],MU=[.78,.12,
   gol('brasa','Brasa',6,mag(1.4,16,2.2,27),'llama',[1,.6,.1],{mana:6}),
   {id:'cura',n:'Aliento cálido',mana:20,niv:8,cd:1,t:'cura',f:mag(2.6,24,4.6,42)},
   gol('llama','Llamarada',8,mag(2,20,3.2,35),undefined,undefined,{dot:[3,.10,'quema']}),
-  gol('esquirla','Esquirla',8,mag(2,20,3.2,35),'hielo',PL,{frena:2}),luz(2),limpia(2),
+  gol('esquirla','Esquirla',8,mag(2,20,3.2,35),'hielo',PL,{frena:2}),luz(2),limpia(2),busca(2),
   gol('saeta','Saeta de energía',12,mag(2.1,21,3.4,37)),
   gol('pedrada','Pedrada',13,mag(2.1,21,3.4,37),'roca',TI),
   {id:'manto',n:'Escudo de maná',mana:50,niv:14,cd:14,t:'bufo',b:'manto',s:180,x:'el daño gasta tu maná en vez de tu vida'},
@@ -108,7 +109,7 @@ export const TOMOS=(fis,mag)=>{ const FU=[1,.35,.06],EN=[.72,.45,1],MU=[.78,.12,
   gol('brasad','Brasa',6,mag(1.4,16,2.2,27),'llama',[1,.6,.1],{mana:6}),
   {id:'cura',n:'Savia de la tierra',mana:20,niv:8,cd:1,t:'cura',rad:3.2,f:mag(3.2,28,5.6,48)},
   gol('hielo','Lanza de hielo',8,mag(2,20,3.2,35),undefined,undefined,{frena:2.5}),
-  gol('fuegos','Fuego silvestre',8,mag(2,20,3.2,35),'llama',FU,{dot:[3,.10,'quema']}),luz(3),limpia(3),
+  gol('fuegos','Fuego silvestre',8,mag(2,20,3.2,35),'llama',FU,{dot:[3,.10,'quema']}),luz(3),limpia(3),busca(3),
   gol('rayot','Rayo de tormenta',12,mag(2.1,21,3.4,37),'saeta',HI),
   gol('roca','Puño de tierra',13,mag(2.2,22,3.5,39)),
   {id:'manto',n:'Escudo de maná',mana:50,niv:14,cd:14,t:'bufo',b:'manto',s:180,x:'el daño gasta tu maná en vez de tu vida'},
@@ -139,9 +140,10 @@ export const TOMOS=(fis,mag)=>{ const FU=[1,.35,.06],EN=[.72,.45,1],MU=[.78,.12,
   {id:'estallar',n:'Estallido de raíces',mana:230,niv:130,cd:24,rad:4,t:'yo',f:mag(13,120,20,215),raiz:1.2,fx:'ira',ti:TI,gr:3},
   avatar(3,'Avatar de la naturaleza',2200,'corteza',VE),
   {id:'siog',n:'Abrazo de la naturaleza',mana:400,niv:275,cd:60,t:'cura',amigo:1,alc:8,f:mag(30,560,46,900),fx:'renacer',ti:HI,gr:2},
-  {id:'restaura3',n:'Restauración',mana:260,niv:300,cd:6,t:'cura',f:mag(18,320,28,520),sigue:12,fx:'bosque',rad:.1,ti:EN,gr:3}]] };
+  {id:'restaura3',n:'Restauración',mana:260,niv:300,cd:6,t:'cura',f:mag(18,320,28,520),sigue:12,fx:'bosque',rad:.1,ti:EN,gr:3}],
+ TOMO6(fis,mag,{luz,limpia,busca,corre,post,avatar,P40,P75})] };
 // posturas que se estorban: al poner una se quita la otra
-export const POSTURA=[['fuerza','prot'],['ojo','fe'],['mfuego','mrayo','mmuerte'],['quiebre','flaqueza'],['sint','comun']];
+export const POSTURA=[['fuerza','prot'],['ojo','fe'],['mfuego','mrayo','mmuerte'],['quiebre','flaqueza'],['sint','comun'],['rio','tigre','loto']];
 const POE={mfuego:['fuego',1.12],mrayo:['rayo',1.12],mmuerte:['muerte',1.12]};
 // cuanto suben las posturas el daño de un hechizo de ese elemento, y lo que curas
-export const posD=(b,el)=>{ if(!b)return 1; let k=(b.bendito>0?1.12:1)*(b.quiebre>0?1.08:1); for(const q in POE)if(b[q]>0&&el===POE[q][0])k*=POE[q][1]; if(b.sint>0&&(el==='hielo'||el==='tierra'))k*=1.10; return k }, posC=b=>b&&(b.fe>0||b.comun>0)?1.15:1, posR=b=>b?(b.prot>0?.8:1)*(b.flaqueza>0?.9:1):1;
+export const posD=(b,el)=>{ if(!b)return 1; let k=(b.bendito>0?1.12:1)*(b.quiebre>0?1.08:1)*(b.tigre>0?1.10:1); for(const q in POE)if(b[q]>0&&el===POE[q][0])k*=POE[q][1]; if(b.sint>0&&(el==='hielo'||el==='tierra'))k*=1.10; return k }, posC=b=>b&&b.loto>0?1.30:b&&(b.fe>0||b.comun>0)?1.15:1, posR=b=>b?(b.prot>0?.8:1)*(b.flaqueza>0?.9:1):1;

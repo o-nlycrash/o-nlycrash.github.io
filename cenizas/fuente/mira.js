@@ -2,7 +2,7 @@
 import {F,ya} from './fx.js'; import {colorDe} from './remate.js';
 const hip=Math.hypot;
 // se puede apuntar todo lo que sale hacia alguna parte
-export const apuntable=H=>!!H&&(H.t==='muro'||!!H.alc&&!['cura','bufo','yo'].includes(H.t));
+export const apuntable=H=>!!H&&(H.t==='muro'||!!H.alc&&!['cura','bufo','yo','quita'].includes(H.t));
 const largo=H=>H.t==='muro'?1.4:H.alc;
 // de un gesto (o del raton) a un punto del suelo dentro del alcance
 export function punto(H,p,dx,dy){ const l=hip(dx,dy)||1,m=largo(H),d=H.t==='zona'?Math.min(l,m):m; return{x:p.x+dx/l*d,y:p.y+dy/l*d,a:Math.atan2(dy,dx)} }

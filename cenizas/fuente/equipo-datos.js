@@ -2,7 +2,7 @@
 // jefes cuyo cuerpo es uno solo: se lo lleva quien llegue primero
 export const RAP=new Set(['jefe_13','jefe_72','jefe_78','jefe_107']);
 // apoyos para todo el grupo. v: quien lo lanza, b: que efecto deja, r: hasta donde llega
-export const GRU={muralla:{tu:'pegas 15 % más',v:0,niv:32,s:20,cd:45,r:9,b:'filo'},marcha:{tu:'recibes 20 % menos daño',v:1,niv:32,s:20,cd:45,r:9,b:'muralla'},filo:{tu:'pegas 15 % más',v:2,niv:32,s:20,cd:45,r:9,b:'filo'},brotes:{tu:'recuperas vida cada segundo',v:3,niv:32,s:10,cd:22,r:5,b:'brota'},marea:{tu:'recuperas maná cada segundo',v:4,niv:35,s:15,cd:45,r:9,b:'marea'}};
+export const GRU={muralla:{tu:'pegas 15 % más',v:0,niv:32,s:20,cd:45,r:9,b:'filo'},marcha:{tu:'recibes 20 % menos daño',v:1,niv:32,s:20,cd:45,r:9,b:'muralla'},filo:{tu:'pegas 15 % más',v:2,niv:32,s:20,cd:45,r:9,b:'filo'},brotes:{tu:'recuperas vida cada segundo',v:3,niv:32,s:10,cd:22,r:5,b:'brota'},compas:{tu:'recibes 20 % menos daño',v:5,niv:32,s:20,cd:45,r:9,b:'muralla'},marea:{tu:'recuperas maná cada segundo',v:4,niv:35,s:15,cd:45,r:9,b:'marea'}};
 // lo maximo que una cura le puede dar a otro jugador, segun el nivel de quien cura
 export const curaMax=l=>300+l*42;
 // peso de aguantar y de curar frente al daño, al contar lo que aporto cada uno

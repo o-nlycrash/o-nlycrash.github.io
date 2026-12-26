@@ -171,4 +171,106 @@ Vacía primero ese arcón.|Empty that trunk first.
 Falta algo de lo ofrecido.|Something that was offered is missing.
 No hay espacio en una de las mochilas.|There's no room in one of the backpacks.
 Los hechizos cambiaron. Ya sabes todos los nuevos de tu nivel y te devolvimos {0} de oro al banco.|The spells changed. You already know all the new ones for your level, and we returned {0} gold to your bank.
-No te alcanzan los puntos de poder.|You don't have enough power points.`;
+No te alcanzan los puntos de poder.|You don't have enough power points.
+No encuentro a nadie conectado con ese nombre.|I can't find anyone online with that name.
+Ese eres tú.|That's you.
+{0} anda por el pueblo, el puerto o sus alrededores.|{0} is around the village, the port or nearby.
+{0} está bajo tierra, en el mundo abierto.|{0} is underground, in the open world.
+{0} está en el mundo abierto, del otro lado del mar.|{0} is in the open world, across the sea.
+{0} está a tu lado.|{0} is right next to you.
+{0} está cerca, al este.|{0} is close by, to the east.
+{0} está cerca, al este, bajo tierra.|{0} is close by, to the east, underground.
+{0} está cerca, al este, en la superficie.|{0} is close by, to the east, on the surface.
+{0} está cerca, al noreste.|{0} is close by, to the northeast.
+{0} está cerca, al noreste, bajo tierra.|{0} is close by, to the northeast, underground.
+{0} está cerca, al noreste, en la superficie.|{0} is close by, to the northeast, on the surface.
+{0} está cerca, al norte.|{0} is close by, to the north.
+{0} está cerca, al norte, bajo tierra.|{0} is close by, to the north, underground.
+{0} está cerca, al norte, en la superficie.|{0} is close by, to the north, on the surface.
+{0} está cerca, al noroeste.|{0} is close by, to the northwest.
+{0} está cerca, al noroeste, bajo tierra.|{0} is close by, to the northwest, underground.
+{0} está cerca, al noroeste, en la superficie.|{0} is close by, to the northwest, on the surface.
+{0} está cerca, al oeste.|{0} is close by, to the west.
+{0} está cerca, al oeste, bajo tierra.|{0} is close by, to the west, underground.
+{0} está cerca, al oeste, en la superficie.|{0} is close by, to the west, on the surface.
+{0} está cerca, al suroeste.|{0} is close by, to the southwest.
+{0} está cerca, al suroeste, bajo tierra.|{0} is close by, to the southwest, underground.
+{0} está cerca, al suroeste, en la superficie.|{0} is close by, to the southwest, on the surface.
+{0} está cerca, al sur.|{0} is close by, to the south.
+{0} está cerca, al sur, bajo tierra.|{0} is close by, to the south, underground.
+{0} está cerca, al sur, en la superficie.|{0} is close by, to the south, on the surface.
+{0} está cerca, al sureste.|{0} is close by, to the southeast.
+{0} está cerca, al sureste, bajo tierra.|{0} is close by, to the southeast, underground.
+{0} está cerca, al sureste, en la superficie.|{0} is close by, to the southeast, on the surface.
+{0} está a buena distancia, al este.|{0} is some distance away, to the east.
+{0} está a buena distancia, al este, bajo tierra.|{0} is some distance away, to the east, underground.
+{0} está a buena distancia, al este, en la superficie.|{0} is some distance away, to the east, on the surface.
+{0} está a buena distancia, al noreste.|{0} is some distance away, to the northeast.
+{0} está a buena distancia, al noreste, bajo tierra.|{0} is some distance away, to the northeast, underground.
+{0} está a buena distancia, al noreste, en la superficie.|{0} is some distance away, to the northeast, on the surface.
+{0} está a buena distancia, al norte.|{0} is some distance away, to the north.
+{0} está a buena distancia, al norte, bajo tierra.|{0} is some distance away, to the north, underground.
+{0} está a buena distancia, al norte, en la superficie.|{0} is some distance away, to the north, on the surface.
+{0} está a buena distancia, al noroeste.|{0} is some distance away, to the northwest.
+{0} está a buena distancia, al noroeste, bajo tierra.|{0} is some distance away, to the northwest, underground.
+{0} está a buena distancia, al noroeste, en la superficie.|{0} is some distance away, to the northwest, on the surface.
+{0} está a buena distancia, al oeste.|{0} is some distance away, to the west.
+{0} está a buena distancia, al oeste, bajo tierra.|{0} is some distance away, to the west, underground.
+{0} está a buena distancia, al oeste, en la superficie.|{0} is some distance away, to the west, on the surface.
+{0} está a buena distancia, al suroeste.|{0} is some distance away, to the southwest.
+{0} está a buena distancia, al suroeste, bajo tierra.|{0} is some distance away, to the southwest, underground.
+{0} está a buena distancia, al suroeste, en la superficie.|{0} is some distance away, to the southwest, on the surface.
+{0} está a buena distancia, al sur.|{0} is some distance away, to the south.
+{0} está a buena distancia, al sur, bajo tierra.|{0} is some distance away, to the south, underground.
+{0} está a buena distancia, al sur, en la superficie.|{0} is some distance away, to the south, on the surface.
+{0} está a buena distancia, al sureste.|{0} is some distance away, to the southeast.
+{0} está a buena distancia, al sureste, bajo tierra.|{0} is some distance away, to the southeast, underground.
+{0} está a buena distancia, al sureste, en la superficie.|{0} is some distance away, to the southeast, on the surface.
+{0} está lejos, al este.|{0} is far away, to the east.
+{0} está lejos, al este, bajo tierra.|{0} is far away, to the east, underground.
+{0} está lejos, al este, en la superficie.|{0} is far away, to the east, on the surface.
+{0} está lejos, al noreste.|{0} is far away, to the northeast.
+{0} está lejos, al noreste, bajo tierra.|{0} is far away, to the northeast, underground.
+{0} está lejos, al noreste, en la superficie.|{0} is far away, to the northeast, on the surface.
+{0} está lejos, al norte.|{0} is far away, to the north.
+{0} está lejos, al norte, bajo tierra.|{0} is far away, to the north, underground.
+{0} está lejos, al norte, en la superficie.|{0} is far away, to the north, on the surface.
+{0} está lejos, al noroeste.|{0} is far away, to the northwest.
+{0} está lejos, al noroeste, bajo tierra.|{0} is far away, to the northwest, underground.
+{0} está lejos, al noroeste, en la superficie.|{0} is far away, to the northwest, on the surface.
+{0} está lejos, al oeste.|{0} is far away, to the west.
+{0} está lejos, al oeste, bajo tierra.|{0} is far away, to the west, underground.
+{0} está lejos, al oeste, en la superficie.|{0} is far away, to the west, on the surface.
+{0} está lejos, al suroeste.|{0} is far away, to the southwest.
+{0} está lejos, al suroeste, bajo tierra.|{0} is far away, to the southwest, underground.
+{0} está lejos, al suroeste, en la superficie.|{0} is far away, to the southwest, on the surface.
+{0} está lejos, al sur.|{0} is far away, to the south.
+{0} está lejos, al sur, bajo tierra.|{0} is far away, to the south, underground.
+{0} está lejos, al sur, en la superficie.|{0} is far away, to the south, on the surface.
+{0} está lejos, al sureste.|{0} is far away, to the southeast.
+{0} está lejos, al sureste, bajo tierra.|{0} is far away, to the southeast, underground.
+{0} está lejos, al sureste, en la superficie.|{0} is far away, to the southeast, on the surface.
+{0} está muy lejos, al este.|{0} is very far away, to the east.
+{0} está muy lejos, al este, bajo tierra.|{0} is very far away, to the east, underground.
+{0} está muy lejos, al este, en la superficie.|{0} is very far away, to the east, on the surface.
+{0} está muy lejos, al noreste.|{0} is very far away, to the northeast.
+{0} está muy lejos, al noreste, bajo tierra.|{0} is very far away, to the northeast, underground.
+{0} está muy lejos, al noreste, en la superficie.|{0} is very far away, to the northeast, on the surface.
+{0} está muy lejos, al norte.|{0} is very far away, to the north.
+{0} está muy lejos, al norte, bajo tierra.|{0} is very far away, to the north, underground.
+{0} está muy lejos, al norte, en la superficie.|{0} is very far away, to the north, on the surface.
+{0} está muy lejos, al noroeste.|{0} is very far away, to the northwest.
+{0} está muy lejos, al noroeste, bajo tierra.|{0} is very far away, to the northwest, underground.
+{0} está muy lejos, al noroeste, en la superficie.|{0} is very far away, to the northwest, on the surface.
+{0} está muy lejos, al oeste.|{0} is very far away, to the west.
+{0} está muy lejos, al oeste, bajo tierra.|{0} is very far away, to the west, underground.
+{0} está muy lejos, al oeste, en la superficie.|{0} is very far away, to the west, on the surface.
+{0} está muy lejos, al suroeste.|{0} is very far away, to the southwest.
+{0} está muy lejos, al suroeste, bajo tierra.|{0} is very far away, to the southwest, underground.
+{0} está muy lejos, al suroeste, en la superficie.|{0} is very far away, to the southwest, on the surface.
+{0} está muy lejos, al sur.|{0} is very far away, to the south.
+{0} está muy lejos, al sur, bajo tierra.|{0} is very far away, to the south, underground.
+{0} está muy lejos, al sur, en la superficie.|{0} is very far away, to the south, on the surface.
+{0} está muy lejos, al sureste.|{0} is very far away, to the southeast.
+{0} está muy lejos, al sureste, bajo tierra.|{0} is very far away, to the southeast, underground.
+{0} está muy lejos, al sureste, en la superficie.|{0} is very far away, to the southeast, on the surface.`;

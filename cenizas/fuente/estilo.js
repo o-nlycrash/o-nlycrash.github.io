@@ -1,15 +1,15 @@
 // Estrategia de la pelea: cargas y remates, combos entre estados y elementos, y las defensas de cada vocacion. Sin graficos: combate.js dibuja.
-import {REM5,ROT5} from './invocador.js';
+import {REM5,ROT5} from './invocador.js'; import {REM6,ROT6} from './monje.js';
 export const MAXC=5, POR=.28, BASE=.60; // un remate sin cargas pega 60 %; con las cinco, el doble
 // los poderes que gastan las cargas
-const REM='rompe barrido aniquila verdugo calderam rafaga atraviesa granadad ola haz furiac nucleo hazm llamau saetau eco escarcha ira eterno rocau hielou estallah estallar '.concat(REM5).split(' ');
-export const NOMC=['Ímpetu','Puntería','Sobrecarga','Savia','Ánimas'];
-export const esRem=H=>REM.includes(H.id), ataque=H=>!['cura','bufo','muro'].includes(H.t);
-const C=[0,0,0,0,0],U=['','','','',''],Q=[0,0,0,0,0]; let T=0;
+const REM='rompe barrido aniquila verdugo calderam rafaga atraviesa granadad ola haz furiac nucleo hazm llamau saetau eco escarcha ira eterno rocau hielou estallah estallar '.concat(REM5+' '+REM6).split(' ');
+export const NOMC=['Ímpetu','Puntería','Sobrecarga','Savia','Ánimas','Ritmo'];
+export const esRem=H=>REM.includes(H.id), ataque=H=>!['cura','bufo','muro','quita','cria'].includes(H.t);
+const C=[0,0,0,0,0,0],U=['','','','','',''],Q=[0,0,0,0,0,0]; let T=0;
 export const cargas=i=>C[i], suma=(i,n=1)=>{const a=C[i];C[i]=Math.min(MAXC,a+n);Q[i]=T+14;return C[i]>a}, vacia=()=>{C.fill(0);U.fill('')};
 export function reloj(dt,i){ T+=dt; if(C[i]&&T>Q[i]){C[i]--;Q[i]=T+2.5;return true} return false }
 // al lanzar: cuanto se multiplica. Repetir el mismo no carga (las runas del mago si: es su maestria)
-export function lanza(i,H){ if(!ataque(H))return 1; if(esRem(H)){const c=C[i];C[i]=0;U[i]=H.id;return BASE+POR*c} if(U[i]!==H.id||H.runa&&i===2)suma(i); U[i]=H.id; return 1 }
+export function lanza(i,H,b){ if(!ataque(H))return 1; if(esRem(H)){const c=b&&b.serena>0?MAXC:C[i],r=b&&b.rio>0;C[i]=r?1:0;if(r)Q[i]=T+14;U[i]=H.id;return(BASE+POR*c)*(r?1.08:1)} if(U[i]!==H.id||H.runa&&i===2)suma(i); U[i]=H.id; return 1 }
 // marcas que dejan los estados; duran un poco mas que el estado para que de tiempo al combo
 export const marca=(e,k,s)=>{(e.mk||(e.mk={}))[k]=T+s}, tiene=(e,k)=>!!(e.mk&&e.mk[k]>T);
 export const COM=[
@@ -32,4 +32,4 @@ export const ROT=[
  ['Aturde con <b>Embate de escudo</b> y remata con <b>Golpe brutal</b> o <b>Aniquilación</b>: sale Ejecución.','Haz sangrar con <b>Espada voladora</b> y sigue con <b>Frenesí</b> o <b>Barrido frontal</b>: sale Hemorragia.','Elige tu postura: <b>Furia de sangre</b> para pegar más o <b>Guardia</b> para aguantar. Solo puedes tener una.'],
  ['Marca con <b>Lanza etérea</b> y sigue con <b>Virote sagrado</b> u otro poder de luz: sale Señal divina.','Alterna lanzas y magia sagrada para llenar la Puntería y gástala en <b>Gran círculo sagrado</b> o <b>Ráfaga de estrellas</b>.','Tu ballesta es tu mejor arma hasta el nivel 23: no dejes de disparar y mantente lejos.'],
  ['Quema con <b>Llamarada</b> u <b>Ola de fuego</b> y lanza un rayo encima: sale Detonación y salpica al grupo.','Tienes ataques de fuego, hielo, rayo, tierra y muerte: mira en la ciclopedia qué le duele a cada monstruo.','Ten siempre puesto el <b>Escudo de maná</b> al pelear. Guarda <b>Furia del cielo</b> y <b>Núcleo infernal</b> para cuando tengas 5 cargas y el grupo junto.'],
- ['Congela con <b>Lanza de hielo</b> u <b>Ola de escarcha</b> y golpea con tierra: sale Quiebre y lo aturde.','Envenena con <b>Ola de tierra</b> o <b>Ponzoña</b> y sigue con hielo: sale Plaga.','Ten siempre puesto el <b>Escudo de maná</b> al pelear, y no olvides curar a tu grupo.'],ROT5];
+ ['Congela con <b>Lanza de hielo</b> u <b>Ola de escarcha</b> y golpea con tierra: sale Quiebre y lo aturde.','Envenena con <b>Ola de tierra</b> o <b>Ponzoña</b> y sigue con hielo: sale Plaga.','Ten siempre puesto el <b>Escudo de maná</b> al pelear, y no olvides curar a tu grupo.'],ROT5,ROT6];

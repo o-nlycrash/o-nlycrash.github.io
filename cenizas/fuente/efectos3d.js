@@ -50,7 +50,21 @@ export const FIGH={
  eterno(o){ronda(o.p.x,o.p.y,1.9,6,(x,y,a,i)=>brota('cristal',x,y,1.1,o.q,{on:1,e:.42+i*.015,t:1.3,pi:HI}));ronda(o.p.x,o.p.y,3.9,9,(x,y,a,i)=>brota('cristal',x,y,1.6,o.q,{on:1,e:.72+i*.03,t:1.3,pi:HI}),.3)},
  carambano(o){for(const[i,e]of(o.l||[]).entries())brota('cristal',e.x,e.y,.95,o.q,{e:.30*o.v+.16+i*.17,t:.9,pi:HI})},
  estallah(o){ronda(o.p.x,o.p.y,1.5,5,(x,y,a,i)=>brota('cristal',x,y,1.15,o.q,{on:1,e:.38,t:1.1,pi:HI}));ronda(o.p.x,o.p.y,3.0,8,(x,y,a,i)=>brota('cristal',x,y,1.5,o.q,{on:1,e:.50,t:1.15,pi:HI}),.3)},
+ // monje
+ doblep(o){puno(o,.75)}, triplep(o){puno(o,.95)},
+ eco2(o){puno(o,1.05)},
+ ascenso(o){brota('puno',o.e.x,o.e.y,2.3,o.q,{e:.32*o.v,t:1.1,a:-.85,sube:.12,z:2.0,h:3})},
+ talonm(o){ronda(o.e.x,o.e.y,1.15,6,(x,y,a,i)=>brota('pico',x,y,.85,o.q,{on:1,e:.36*o.v+i*.015,t:1}))},
+ lluviap2(o){abanico(o.p,o.a,o.H,3,5,(x,y,j,i)=>brota('puno',x,y,.55,o.q,{e:.14+j*.12+i*.01,t:.5,a:o.a,sube:.06,z:.9,h:.7}))},
+ milp(o){ronda(o.e.x,o.e.y,o.H.rad*.55,6,(x,y,a,i)=>cae('puno',x,y,.8,o.q,.16+i*.07,{on:1,t:.4,z:.7}))},
+ estallem(o){for(const[i,e]of(o.l||[]).entries())brota('puno',e.x,e.y,1.0,o.q,{e:.14+i*.10,t:.7,a:-.85,sube:.08,z:1,h:1.3})},
  // runas
+ r_espina(o){brota('pico',o.e.x,o.e.y,1.25,o.q,{on:1,e:llega(o.p,o.e,.14*o.v,14),t:.95});ronda(o.e.x,o.e.y,.6,3,(x,y,a,i)=>brota('pico',x,y,.7,o.q,{on:1,e:llega(o.p,o.e,.14*o.v,14)+.06+i*.02,t:.8}))},
+ r_caram(o){cae('cristal',o.e.x,o.e.y,1.05,o.q,llega(o.p,o.e,.14*o.v,14),{t:.7,z:1,pi:HI})},
+ r_santa(o){cae('lanza',o.e.x,o.e.y,1.2,OR,llega(o.p,o.e,.14*o.v,14),{t:.7,z:1.1})},
+ r_piedra(o){ronda(o.e.x,o.e.y,o.H.rad*.55,6,(x,y,a,i)=>cae('roca',x,y,.8,o.q,.14*o.v+.25+i*.05,{on:1,t:.8,z:.4}))},
+ r_trueno(o){ronda(o.e.x,o.e.y,o.H.rad*.5,4,(x,y,a,i)=>cae('rayo',x,y,1.3,o.q,.14*o.v+.3+i*.06,{on:1,t:.45,z:1.2}))},
+ r_alma(o){aparece('calavera',o.e,1.7,1.1,o.q,{e:llega(o.p,o.e,.14*o.v,12),t:.8,sube:.5})},
  r_hielo(o){ronda(o.e.x,o.e.y,o.H.rad*.55,5,(x,y,a,i)=>brota('cristal',x,y,.95,o.q,{on:1,e:.14*o.v+.35+i*.02,t:.9,pi:HI}))},
  r_fuego(o){ronda(o.e.x,o.e.y,o.H.rad*.55,5,(x,y,a,i)=>brota('pico',x,y,.85,o.q,{on:1,e:.14*o.v+.35+i*.02,t:.85}))},
  r_fin(o){aparece('calavera',o.e,1.6,1.3,o.q,{e:llega(o.p,o.e,.14*o.v,12),t:.8,sube:.7})},
@@ -62,7 +76,7 @@ function lanzon(o,g){if(g>1){aparece('lanza',{x:o.p.x+cos(o.a)*.3,y:o.p.y+sin(o.
 function puno(o,s){brota('puno',o.e.x,o.e.y,s,o.q,{e:llega(o.p,o.e,.32*o.v,11)-.05,t:1.05,a:-.85,sube:.11,z:s*.95,h:s*1.35})}
 function dragon(o,s,t){embiste('dragon',o.p,o.e,s,o.q,{e:.22*o.v,t0:Math.max(.25,llega(o.p,o.e,0,10)),mas:1.2,z:.6,h:F.FUEGO,al:1,cola:.35})}
 // los apoyos: el emblema aparece sobre quien lo recibe
-const EMB={reto:['calavera',SA],guardia:['escudo',AC],muralla:['escudo',OR],piedra:['escudo',OR],prot:['escudo',AC],egida:['escudo',OR],fe:['escudo',OR],bendito:['lanza',OR],fuerza:['espada',SA],filo:['espada',AC],orden:['espada',OR],ojo:['lanza',OR],sint:['orbe',0],comun:['oso',BO],mfuego:['orbe',0],mrayo:['rayo',0],mmuerte:['calavera',0]};
+const EMB={reto:['calavera',SA],guardia:['escudo',AC],muralla:['escudo',OR],piedra:['escudo',OR],prot:['escudo',AC],egida:['escudo',OR],fe:['escudo',OR],bendito:['lanza',OR],fuerza:['espada',SA],filo:['espada',AC],orden:['espada',OR],ojo:['lanza',OR],sint:['orbe',0],comun:['oso',BO],mfuego:['orbe',0],mrayo:['rayo',0],mmuerte:['calavera',0],rio:['orbe',0],tigre:['puno',0],loto:['raiz',0],serena:['orbe',0],llena:['orbe',0]};
 export function figuras(p,e,l,H,v){ if(!hayFig())return; const q0=colorDe(H),q=H.ti?{c:H.ti,d:H.ti.map(v=>Math.min(1,v*.45+.6)),s:H.ti.map(v=>v*.5)}:q0; if(H.t==='bufo'){const E=EMB[H.b];if(E)aparece(E[0],p,2.75,E[0]==='oso'?.9:.85,E[1]||q,{e:.22,t:.95,sube:.35,al:.95,p:E[0]==='espada'||E[0]==='lanza'?-PI/2:0});return} const f=FIGH[H.id]; if(f)f({p,e,l,H,q,v,a:ang(p,e)}) }
 // los cuerpos del oso y del dragon bajan antes de que hagan falta
 export const conFig=H=>hayFig()&&!!FIGH[H.id];

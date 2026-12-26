@@ -287,3 +287,229 @@
 =Ya sumas=>So far you add
 =combate.js::puntos=>points
 =combate.js::punto=>point
+
+=Monje=>Monk
+=Nudilleras de cuero=>Leather knuckles
+=Nudilleras de hierro=>Iron knuckles
+=Garras de gato=>Cat claws
+=Garras de pantera=>Panther claws
+=Puños del sepulcro=>Fists of the tomb
+=Puños de las cenizas=>Fists of the ashes
+=Puños=>Fists
+=Garras certeras=>Keen claws
+=Garras sedientas=>Thirsty claws
+=Quita el veneno=>Removes poison
+=Deja=>Leaves
+=en el suelo=>on the ground
+=En blanco: se graban desde el libro, según tu vocación · tienes=>Blank: engraved from the book, depending on your vocation · you have
+=Maestro del Loto=>Master of the Lotus
+=Puño del Cielo=>Fist of Heaven
+=Devolver el aliento irá a=>Give back breath will go to
+=Para buscar jugadores tienes que estar conectado.=>You need to be online to look for players.
+=¿A quién buscas?=>Who are you looking for?
+=Te dirá hacia dónde está y qué tan lejos.=>It tells you which way they are and how far.
+=Buscar=>Search
+=Te ataca=>You're being attacked by
+=. Entre jugadores las curas rinden menos.=>. Healing is weaker in fights between players.
+=La graban:=>It can be engraved by:
+=Ya tienes una criatura contigo.=>You already have a creature with you.
+=Marca primero a un monstruo que esté cerca.=>Target a nearby monster first.
+=Su sombra no se deja copiar.=>Its shadow can't be copied.
+=es demasiado fuerte para ti.=>is too strong for you.
+=No hay ningún charco ni cerco cerca.=>There's no pool or line nearby.
+=No hay ningún muro cerca.=>There's no wall nearby.
+=Caballero: Desafío y Grito de guerra se llevan a los monstruos y a los jefes, y con Arenga de guerra todos pegan más. Druida: Savia compartida y Abrazo de la naturaleza curan a un compañero, y sus curas en área alcanzan al grupo. Mago: Filo arcano, todos pegan más. Paladín: Manto del grupo, todos reciben menos daño. Invocador: Marea de almas, todos recuperan maná. Monje: Compás del templo, todos reciben menos daño, y Devolver el aliento cura a un compañero.=>Knight: Taunt and War Cry pull monsters and bosses away, and War Speech makes everyone hit harder. Druid: Shared Sap and Nature's Hug heal a companion, and area heals reach the party. Mage: Arcane Edge, everyone hits harder. Paladin: Party Mantle, everyone takes less damage. Summoner: Tide of Souls, everyone recovers mana. Monk: Temple cadence, everyone takes less damage, and Give back breath heals a teammate.
+=Pelea pegado, con los puños, y no lleva escudo. Sus palmas cargan Ritmo y sus patadas lo gastan para pegar mucho más. Se cura solo y también puede curar a un compañero. Desde el nivel 20 elige una postura: río para rematar más seguido, tigre para pegar más o loto para curar más. Usa armadura pesada como el caballero. Su maestro es Suro, al sur del pueblo, junto a los espantajos de práctica.=>Fights up close with bare fists and carries no shield. Palms build Rhythm and kicks spend it to hit much harder. Heals itself and can also heal a teammate. From level 20 pick a stance: river to finish more often, tiger to hit harder or lotus to heal more. Wears heavy armor like the knight. Its teacher is Suro, south of the village, next to the training scarecrows.
+=Buscar a un jugador=>Looking for a player
+=Todas las vocaciones pueden aprender el hechizo de rastrear desde el nivel 8. Escribes un nombre, o tocas a un amigo conectado, y te dice hacia dónde está y qué tan lejos. Nunca dice el lugar exacto.=>Every vocation can learn the tracking spell from level 8. Type a name, or tap a friend who is online, and it tells you which way they are and how far. It never gives the exact spot.
+=Pelear contra otro jugador=>Fighting another player
+=Las seis vocaciones están emparejadas para que gane quien juegue mejor, no quien eligió mejor. Mientras otro jugador te pega, tus curas y pociones de vida tienen un tope, y el Escudo de maná para solo la mitad del golpe y gasta más maná. Ningún golpe solo te quita más del 30 % de la vida.=>The six vocations are evened out so the better player wins, not the better pick. While another player is hitting you, your heals and health potions are capped, and the Mana shield stops only half of each hit and costs more mana. No single hit takes more than 30% of your health.
+=Son piedras con un hechizo adentro: las usa cualquiera con el nivel y la magia que piden, y no gastan maná. Están en el libro, pestaña Runas, y se compran en la tienda o se graban con piedras rúnicas en blanco. Hay para un enemigo, para un grupo, charcos y cercos que quedan en el suelo, muros, curas y trucos.=>Stones with a spell inside: anyone with the required level and magic can use them, and they cost no mana. Find them in the book, Runes tab. Buy them at the shop or engrave them from blank rune stones. There are runes for one enemy, for a group, pools and lines that stay on the ground, walls, heals and tricks.
+=Suro=>Suro
+=Maestro de los puños=>Master of fists
+=Respira. No, así no. Otra vez.=>Breathe. No, not like that. Again.
+=Un puño cerrado no puede recibir nada. Primero aprende a abrir la mano, después te enseño a cerrarla.=>A closed fist can't receive anything. First learn to open your hand, then I'll teach you to close it.
+=Los demás cargan hierro. Tú vas a cargar ritmo, que pesa menos y pega igual.=>The others carry iron. You'll carry rhythm. It weighs less and hits just as hard.
+=Estatua del monje=>Monk statue
+=Vendas=>Wraps
+=Collar=>Necklace
+=Bastón de viaje=>Traveling staff
+=Rueda del templo=>Temple wheel
+=Seguir el rastro=>Follow the trail
+=dices un nombre y sabes hacia dónde está ese jugador=>you say a name and know which way that player is
+=Ritmo=>Rhythm
+=Oído de los muertos=>Ear of the dead
+=Nudillos de Garrok=>Garrok's Knuckles
+=Grilletes del Carcelero=>The Jailer's Shackles
+=Zarpas del Conde=>The Count's Paws
+=Manos del Ocaso=>Hands of Dusk
+=Manos de la Penitencia=>Hands of Penance
+=A un enemigo=>One enemy
+=En área=>Area
+=Charcos y cercos=>Pools and lines
+=Muros=>Walls
+=Trucos=>Tricks
+=Runa de chispa=>Spark rune
+=Runa de relámpago=>Lightning rune
+=Runa de colmillo de piedra=>Stone fang rune
+=Runa de astilla helada=>Frozen splinter rune
+=Runa de lucero=>Bright star rune
+=Runa de quemadura negra=>Black burn rune
+=Runa de brasa=>Ember rune
+=Runa de incendio=>Wildfire rune
+=Runa de alud=>Snowslide rune
+=Runa de derrumbe=>Rockfall rune
+=Runa de tempestad=>Tempest rune
+=Runa de reventón=>Blowout rune
+=Runa de charco de fuego=>Fire pool rune
+=Runa de charco de veneno=>Venom pool rune
+=Runa de charco de rayos=>Lightning pool rune
+=Runa de pozo de fuego=>Fire pit rune
+=Runa de pozo de veneno=>Venom pit rune
+=Runa de pozo de rayos=>Lightning pit rune
+=Runa de cerco de fuego=>Line of fire rune
+=Runa de cerco de veneno=>Line of venom rune
+=Runa de cerco de rayos=>Line of lightning rune
+=Runa de soplo=>Clearing breath rune
+=apaga los charcos y cercos que tengas cerca=>puts out the pools and lines near you
+=Runa de cristal=>Crystal rune
+=Runa de zarzal=>Bramble rune
+=hace crecer un zarzal frente a ti que nadie cruza=>grows a bramble in front of you that nobody can cross
+=Runa rompemuros=>Wallbreaker rune
+=rompe el muro de cristal o el zarzal que tengas cerca=>breaks the crystal wall or bramble near you
+=Runa de antídoto=>Remedy rune
+=Runa de alivio=>Relief rune
+=Runa de milagro=>Miracle rune
+=Runa de grilletes=>Shackle rune
+=Runa del sepulturero=>Gravedigger's rune
+=levanta un esqueleto que pelea a tu lado=>raises a skeleton that fights by your side
+=Runa de sombra fiel=>Loyal shadow rune
+=copia la sombra del monstruo que tienes enfrente y la pone de tu lado=>copies the shadow of the monster in front of you and puts it on your side
+=Runa de disfraz=>Disguise rune
+=te escondes dentro de un barril hasta que ataques=>you hide inside a barrel until you attack
+=La runa más barata: una chispa de energía para cualquiera.=>The cheapest rune: a spark of energy for anyone.
+=Un relámpago grueso y directo contra un enemigo.=>A thick, direct lightning bolt against one enemy.
+=Un colmillo de roca sale del suelo y lo atraviesa.=>A stone fang shoots up from the ground and runs them through.
+=Una astilla de hielo que hiere y entorpece.=>A splinter of ice that wounds and slows.
+=Un lucero que cae sobre un solo enemigo.=>A bright star that falls on a single enemy.
+=Una llama oscura que se le pega y lo sigue quemando.=>A dark flame that sticks and keeps burning.
+=Una bola de brasas que revienta en poco espacio.=>A ball of embers that bursts in a small space.
+=Un alud que hiere y frena a todo el grupo.=>A snowslide that hurts and slows the whole group.
+=Deja un charco verde que envenena mucho rato.=>Leaves a green pool that poisons for a long time.
+=Deja el suelo cargado de rayos. Dura poco, pero duele más.=>Leaves the ground charged with lightning. It doesn't last long, but it hurts more.
+=Prende fuego a un cuadro grande de suelo.=>Sets a big square of ground on fire.
+=Encharca de veneno un cuadro grande de suelo.=>Floods a big square of ground with venom.
+=Carga de rayos un cuadro grande de suelo.=>Charges a big square of ground with lightning.
+=Una fila de fuego que corta el paso.=>A row of fire that blocks the way.
+=Una fila de veneno que corta el paso.=>A row of venom that blocks the way.
+=Una fila de rayos que corta el paso.=>A row of lightning that blocks the way.
+=Un soplo y el suelo queda limpio.=>One breath and the ground is clean.
+=Un zarzal enorme crece en un instante. Dura más que el cristal.=>A huge bramble grows in an instant. It lasts longer than crystal.
+=El muro que te estorba se hace polvo.=>The wall in your way turns to dust.
+=Te saca el veneno al momento.=>Draws the poison out right away.
+=La tierra se abre y alguien vuelve a ponerse de pie, esta vez de tu lado.=>The earth opens and someone stands up again, this time on your side.
+=Le robas la sombra a un monstruo y la sombra pelea por ti.=>You steal a monster's shadow and the shadow fights for you.
+=Nadie sospecha de un barril. Casi nadie.=>Nobody suspects a barrel. Almost nobody.
+=Cierras los ojos, piensas en un nombre y sientes hacia dónde está.=>You close your eyes, think of a name and feel which way they are.
+=Escribes el nombre de un jugador conectado, o tocas a un amigo, y sabes hacia dónde está y qué tan lejos. Nunca dice el lugar exacto.=>Type the name of a player who is online, or tap a friend, and you know which way they are and how far. It never gives the exact spot.
+=Después de cada remate te queda 1 carga de Ritmo, y los remates pegan un 8 % más.=>After each finisher you keep 1 Rhythm charge, and finishers hit 8% harder.
+=Todos tus golpes pegan un 10 % más.=>All your hits deal 10% more damage.
+=Todas tus curas suben un 30 %.=>All your heals are 30% stronger.
+=Todos tus remates salen con la fuerza de cinco cargas, aunque no tengas ninguna.=>All your finishers land with the strength of five charges, even if you have none.
+=Tus cinco cargas de Ritmo se llenan al instante.=>Your five Rhythm charges fill up instantly.
+=Te metes en un barril: los monstruos que no sean jefes dejan de verte y los demás jugadores ven un barril.=>You climb into a barrel: monsters other than bosses stop seeing you, and other players see a barrel.
+=Se te cae en cuanto atacas. Los monstruos que no te vieron entrar te ignoran.=>It falls off as soon as you attack. Monsters that didn't see you get in ignore you.
+=Borra del suelo los charcos y cercos a menos de 4 casillas, tuyos o de otros.=>Clears pools and lines within 4 tiles, yours or anyone else's.
+=Rompe el muro o el zarzal más cercano, tuyo o de otros.=>Breaks the nearest wall or bramble, yours or anyone else's.
+=Levanta un esqueleto acorde a tu nivel que pelea y aguanta golpes por ti.=>Raises a skeleton suited to your level that fights and takes hits for you.
+=Copia al monstruo que tienes marcado. No sirve con jefes ni con uno mucho más fuerte que tú.=>Copies the monster you have targeted. It doesn't work on bosses or on one much stronger than you.
+=minutos o hasta que caiga=>minutes or until it falls
+=Límite=>Limit
+=una criatura a la vez=>one creature at a time
+=Nadie cruza el zarzal, ni monstruos ni jugadores.=>Nobody crosses the bramble, neither monsters nor players.
+=Forma=>Shape
+=una fila de cinco casillas que corta el paso=>a row of five tiles that blocks the way
+=un cuadro de tres por tres casillas=>a three by three square
+=junto a los espantajos de práctica, al sur del pueblo=>next to the training scarecrows, south of the village
+=Palma veloz=>Quick palm
+=Respiro=>Breather
+=Patada de media luna=>Half-moon kick
+=Eco de la palma=>Echo of the palm
+=Doble palma=>Twin palms
+=Paso de grulla=>Crane step
+=Patada del alba=>Kick of dawn
+=Devolver el aliento=>Give back breath
+=Postura del río=>River stance
+=después de cada remate te queda 1 carga de Ritmo y tus remates pegan 8 % más=>you keep 1 Rhythm charge after each finisher and your finishers hit 8% harder
+=Postura del tigre=>Tiger stance
+=todos tus golpes pegan 10 % más=>all your hits deal 10% more damage
+=Postura del loto=>Lotus stance
+=tus curas suben 30 %=>your heals are 30% stronger
+=Eco del templo=>Echo of the temple
+=Compás del templo=>Temple cadence
+=Lluvia de palmas=>Rain of palms
+=Vuelo de grulla=>Crane flight
+=Barrido bajo=>Low sweep
+=Cuerpo en calma=>Calm body
+=Cadena de golpes=>Linked blows
+=Triple palma=>Three palms
+=Espíritu entero=>Whole spirit
+=Tormenta de palmas=>Storm of palms
+=Puño ascendente=>Rising fist
+=Mil puños=>A thousand hands
+=Talón demoledor=>Crushing heel
+=Serenidad=>Stillness
+=durante un minuto todos tus remates salen como si tuvieras las cinco cargas=>for one minute all your finishers land as if you had all five charges
+=Loto abierto=>Open lotus
+=Aquí estoy=>Here I am
+=Avatar del equilibrio=>Avatar of the scales
+=Aliento contenido=>Held breath
+=llenas de golpe las cinco cargas de Ritmo=>you fill all five Rhythm charges at once
+=Estallido del espíritu=>Spirit unleashed
+=Carga Ritmo alternando=>Build Rhythm by alternating
+=, y gástalo en=>, and spend it on
+=y sigue con cualquier puño: sale Ejecución.=>and follow with any punch: it triggers Execution.
+=del río=>river
+=para rematar más seguido,=>to finish more often,
+=del tigre=>tiger
+=para pegar más,=>to hit harder,
+=del loto=>lotus
+=para curar.=>to heal.
+=Desde el nivel 150, prende=>From level 150, turn on
+=y encadena una patada tras otra: todas salen con la fuerza completa.=>and chain one kick after another: they all land at full strength.
+=Una palma tan rápida que solo se oye.=>A palm so fast you only hear it.
+=Sueltas el aire despacio y el dolor se va con él.=>You let the air out slowly and the pain goes with it.
+=Giras sobre un pie y barres todo lo que tienes delante.=>You spin on one foot and sweep everything in front of you.
+=Golpeas el aire y el golpe llega igual.=>You strike the air and the blow lands anyway.
+=La primera abre la guardia, la segunda entra.=>The first opens their guard, the second gets in.
+=Caminas como si el suelo quemara.=>You walk as if the ground were burning.
+=Una patada con todo el peso del amanecer.=>A kick with the full weight of the sunrise.
+=Le pasas a un compañero el aire que a ti te sobra.=>You pass a teammate the breath you have to spare.
+=El agua nunca se detiene, solo cambia de forma.=>Water never stops, it only changes shape.
+=Pies firmes, dientes apretados.=>Feet planted, teeth clenched.
+=Nada de afuera te toca.=>Nothing outside can touch you.
+=Suena la campana del templo y el enemigo sale volando un poco.=>The temple bell rings and the enemy goes flying, just a little.
+=Marcas el paso y todo el grupo aguanta contigo.=>You set the pace and the whole group holds with you.
+=Tantas palmas que parece que tienes diez brazos.=>So many palms it looks like you have ten arms.
+=Una pierna a ras de suelo y nadie queda de pie.=>One leg close to the ground and nobody is left standing.
+=Tu cuerpo se arregla solo mientras peleas.=>Your body mends itself while you fight.
+=Golpeas a uno y apareces golpeando al siguiente.=>You hit one and appear hitting the next.
+=Tres golpes en lo que otros piensan uno.=>Three hits in the time others think of one.
+=Vuelves a estar entero.=>You are whole again.
+=Ya no se ven las manos, solo el viento que dejan.=>You can't see the hands anymore, only the wind they leave.
+=De abajo hacia arriba, con toda la tierra empujando.=>From below, upward, with the whole earth pushing.
+=Nadie los ha contado. Mil es lo que dicen.=>Nobody has counted them. A thousand is what they say.
+=El talón baja y el piso se rinde.=>The heel comes down and the floor gives in.
+=Un minuto de silencio absoluto en medio de la pelea.=>One minute of total silence in the middle of the fight.
+=El loto se abre y a todos les alcanza su luz.=>The lotus opens and its light reaches everyone.
+=Abres los brazos y los invitas a venir.=>You open your arms and invite them to come.
+=Ni bien ni mal: solo equilibrio, y dos puños.=>Neither good nor evil: only balance, and two fists.
+=Llenas los pulmones y se te llena el cuerpo.=>You fill your lungs and your whole body fills up.
+=Tu espíritu sale a pelear por su cuenta y los alcanza a todos.=>Your spirit goes out to fight on its own and reaches them all.
+=Puños y patadas. Rápido, resistente y se cura solo.=>Fists and kicks. Fast, tough and heals itself.
+=patada patada2 barrem talonm estallem=>patada patada2 barrem talonm estallem
+=llama brasa brasad soploa fuegos estallido ola anillof meteoros r_fuego r_campo r_bola r_alma r_explo r_bombaf r_cercof inflama nucleo llamaf llamau craneo=>llama brasa brasad soploa fuegos estallido ola anillof meteoros r_fuego r_campo r_bola r_alma r_explo r_bombaf r_cercof inflama nucleo llamaf llamau craneo
+=hielo esquirla soploh carambano saltah ventisca escarcha granizo invierno r_hielo r_para r_caram glaciar4=>hielo esquirla soploh carambano saltah ventisca escarcha granizo invierno r_hielo r_para r_caram glaciar4
+=cadena chispa rayot haz1 saetam furiac haz saeta tormenta r_rayo r_dardo r_campoe r_bombae r_cercoe olae r_trueno mj_palma mj_cadena=>cadena chispa rayot haz1 saetam furiac haz saeta tormenta r_rayo r_dardo r_campoe r_bombae r_cercoe olae r_trueno mj_palma mj_cadena
+=zarza pedrada barro zarzas saltat estallar roca espinas raices ira r_espina r_piedra r_campov r_bombav r_cercov pudre mj_talon=>zarza pedrada barro zarzas saltat estallar roca espinas raices ira r_espina r_piedra r_campov r_bombav r_cercov pudre mj_talon
+=El Monje abre muy pronto para las cuentas. Como invitado ya puedes jugarlo.=>The Monk opens to accounts very soon. You can already play it as a guest.
