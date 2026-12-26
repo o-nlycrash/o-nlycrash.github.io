@@ -21,3 +21,231 @@
 =veces: se reparte entre los que tengas cerca, o van todos al mismo si está solo=>times: split among nearby enemies, or all at the same one if it is alone
 =Que no se te acabe el maná=>Don't run out of mana
 =Con un solo monstruo usa poderes de un objetivo y deja los de área para cuando haya tres o más. Bebe antes de quedarte en cero: la poción de maná grande es desde el nivel 8 y la suprema desde el 45. El Escudo de maná también gasta tu maná con cada golpe. La comida te lo devuelve poco a poco.=>Against a single monster use single-target powers, and save area ones for three or more. Drink before you hit zero: the great mana potion is available from level 8 and the supreme one from 45. The Mana Shield also spends your mana with every hit. Food gives it back little by little.
+=Te quitaste el Escudo de maná.=>You took off the Mana Shield.
+=Caballero: Desafío y Grito de guerra se llevan a los monstruos y a los jefes, y con Arenga de guerra todos pegan más. Druida: Savia compartida y Abrazo de la naturaleza curan a un compañero, y sus curas en área alcanzan al grupo. Mago: Filo arcano, todos pegan más. Paladín: Manto del grupo, todos reciben menos daño. Invocador: Marea de almas, todos recuperan maná.=>Knight: Taunt and War Cry pull monsters and bosses away, and War Speech makes everyone hit harder. Druid: Shared Sap and Nature's Hug heal a companion, and area heals reach the party. Mage: Arcane Edge, everyone hits harder. Paladin: Party Mantle, everyone takes less damage. Summoner: Tide of Souls, everyone recovers mana.
+=Desde el nivel 12 más o menos, los monstruos cargan golpes muy fuertes. Los de cerca marcan un círculo rojo; los que atacan de lejos, una línea recta hacia ti. Tienes menos de un segundo: sal de la marca o atúrdelos. El Escudo de maná no los para. Comerte dos seguidos casi siempre es la muerte.=>From around level 12, monsters charge very strong blows. Melee ones mark a red circle; ranged ones, a straight line toward you. You have less than a second: get off the mark or stun them. Mana Shield doesn't stop them. Taking two in a row is almost always death.
+=Tus hechizos y tus posturas=>Your spells and your stances
+=En los primeros niveles el Caballero y el Paladín viven de su arma: su golpe normal es el más fuerte y no gasta maná. Los hechizos fuertes llegan después. Desde el nivel 20 puedes elegir una postura con tu maestro: dura cinco minutos y solo puedes tener una puesta, así que piensa cuál te conviene.=>In the early levels the Knight and the Paladin live off their weapon: their normal hit is the strongest and costs no mana. Strong spells come later. From level 20 you can pick a stance with your master: it lasts five minutes and you can only have one, so think about which suits you.
+=Te aprietas una venda sin dejar de mirar al enemigo.=>You tighten a bandage without taking your eyes off the enemy.
+=Un tajo rápido que casi no cansa: tu ataque de los primeros días.=>A quick cut that barely tires you: your attack for the first days.
+=Estrellas el escudo con tanta fuerza que tiembla el piso.=>You slam the shield so hard the floor shakes.
+=Levantas la espada, gritas y a todos se les quita el miedo.=>You raise your sword, shout, and everyone's fear is gone.
+=Un manto de luz baja sobre los tuyos.=>A mantle of light falls over your people.
+=Un hilo de luz cose la herida.=>A thread of light stitches the wound.
+=Un dardo de luz pequeño y barato.=>A small, cheap dart of light.
+=Nada te quita los ojos del cielo: algunos disparos ni te rozan.=>Nothing takes your eyes off the sky: some shots don't even graze you.
+=La tierra bajo tus pies se vuelve sagrada.=>The ground under your feet becomes sacred.
+=Un poco de calor para que deje de doler.=>A little warmth to make it stop hurting.
+=Una chispa que salta de tus dedos.=>A spark that leaps from your fingers.
+=Soplas y sale fuego. Poco, pero sale.=>You blow and fire comes out. Not much, but it does.
+=Una brasa encendida, directa a la cara.=>A burning ember, straight to the face.
+=Un pedazo de hielo afilado.=>A sharp piece of ice.
+=La magia más vieja del mundo: una buena piedra.=>The oldest magic in the world: a good rock.
+=El fuego te obedece como a un viejo amigo.=>Fire obeys you like an old friend.
+=Se te eriza el pelo y los rayos buscan tu mano.=>Your hair stands on end and lightning looks for your hand.
+=Tu sombra se mueve un poco después que tú.=>Your shadow moves a little after you do.
+=Un rayo delgado que atraviesa la fila.=>A thin ray that goes through the whole line.
+=El cielo se rompe y todos los rayos caen a tu alrededor.=>The sky breaks and every bolt falls around you.
+=La flecha de energía de los magos veteranos.=>The energy arrow of veteran mages.
+=Un grito del otro lado que golpea a todos los de la zona.=>A scream from the other side that hits everyone in the area.
+=Tu aura encuentra las grietas de cada enemigo.=>Your aura finds the cracks in every enemy.
+=A tu lado, a los monstruos les pesan los brazos.=>Beside you, monsters' arms feel heavy.
+=Una hoja fresca sobre la herida.=>A cool leaf on the wound.
+=Una bola de barro bien apretada.=>A tightly packed ball of mud.
+=Un soplo frío que les entumece los pies.=>A cold breath that numbs their feet.
+=Una brasa del fogón de tu abuela.=>An ember from your grandmother's stove.
+=Fuego del monte, del que nadie apaga.=>Wild fire from the hills, the kind nobody puts out.
+=Un rayo prestado de la tormenta.=>A bolt borrowed from the storm.
+=El espíritu del oso embiste por ti.=>The spirit of the bear charges for you.
+=El hielo y la piedra se ponen de acuerdo contigo.=>Ice and stone agree on you.
+=Todas las raíces son una, y todas te cuidan.=>All roots are one, and all of them look after you.
+=Una zarza que brota de enemigo en enemigo.=>A bramble that sprouts from enemy to enemy.
+=Un carámbano que salta y congela a todo el que toca.=>An icicle that leaps and freezes everyone it touches.
+=Las raíces revientan el suelo a tu alrededor.=>Roots burst the ground around you.
+=El bosque entero respira por ti.=>The whole forest breathes for you.
+=Cinco estrellas salen de tu ballesta.=>Five stars shoot from your crossbow.
+=Cinco rayos de amanecer salen a la vez.=>Five rays of dawn fire at once.
+=Un fogonazo tan fuerte que hasta los que disparan de lejos vienen a buscarte.=>A flash so bright that even those shooting from afar come looking for you.
+=Un relámpago blanco que salta entre tres enemigos.=>A white bolt that leaps between three enemies.
+=Clavas los pies, subes el escudo y aguantas lo que venga.=>You plant your feet, raise the shield and take whatever comes.
+=Recibes un 20 % menos de daño.=>You take 20% less damage.
+=Esquivas el 12 % de lo que te disparan de lejos y tus curas suben un 15 %.=>You dodge 12% of what is shot at you from afar and your heals are 15% stronger.
+=Todo tu fuego pega un 12 % más.=>All your fire hits 12% harder.
+=Todos tus rayos pegan un 12 % más.=>All your lightning hits 12% harder.
+=Tus hechizos de muerte pegan un 12 % más.=>Your death spells hit 12% harder.
+=Tu hielo y tu tierra pegan un 10 % más.=>Your ice and earth hit 10% harder.
+=Todas tus curas suben un 15 %.=>All your heals are 15% stronger.
+=Todo tu daño de hechizos sube un 8 %.=>All your spell damage goes up 8%.
+=Recibes un 10 % menos de daño.=>You take 10% less damage.
+=Todo tu daño de hechizos sube un 12 %.=>All your spell damage goes up 12%.
+=segundos: tu siguiente poder sagrado pega más=>seconds: your next holy power hits harder
+=Es una postura: al ponerte otra se quita esta.=>It's a stance: putting on another one removes this one.
+=Lánzalo otra vez para quitártelo.=>Cast it again to take it off.
+=y un círculo rojo, tienes un segundo: sal de ahí o atúrdelo para=>and a red circle, you have one second: get out of there or stun it to
+=Hay tres grupos que no se estorban: ataque (2 s, y 4 s los definitivos), curación (1 s) y apoyo (2 s). Mientras espera el ataque puedes curarte o cambiar de postura. Si aprietas un poco antes, sale solo en cuanto se pueda.=>There are three groups that don't block each other: attack (2 s, and 4 s for ultimates), healing (1 s) and support (2 s). While the attack cools down you can heal or change stance. If you press a little early, it fires as soon as it can.
+=llama brasa brasad soploa fuegos estallido ola anillof meteoros r_fuego r_campo inflama nucleo llamaf llamau craneo=>llama brasa brasad soploa fuegos estallido ola anillof meteoros r_fuego r_campo inflama nucleo llamaf llamau craneo
+=hielo esquirla soploh carambano saltah ventisca escarcha granizo invierno r_hielo r_para glaciar4=>hielo esquirla soploh carambano saltah ventisca escarcha granizo invierno r_hielo r_para glaciar4
+=cadena chispa rayot haz1 saetam furiac haz saeta tormenta r_rayo r_dardo olae r_trueno=>cadena chispa rayot haz1 saetam furiac haz saeta tormenta r_rayo r_dardo olae r_trueno
+=zarza pedrada barro zarzas saltat estallar roca espinas raices ira r_espina r_piedra pudre=>zarza pedrada barro zarzas saltat estallar roca espinas raices ira r_espina r_piedra pudre
+=santo atraviesa caldera granada cielo juicio r_santa=>santo atraviesa caldera granada cielo juicio r_santa
+=sombra eco drena solneg r_fin hazm maldice haz4 dardoalma roealma cosecha marcam olag sacri fosa estampa dardog cosechag arranca procesion coro juicio4 fin4=>sombra eco drena solneg r_fin hazm maldice haz4 dardoalma roealma cosecha marcam olag sacri fosa estampa dardog cosechag arranca procesion coro juicio4 fin4
+=oso etereo dardol rafaga lanzaf llamar astillas jaula costilla osario necro camino4 legion4=>oso etereo dardol rafaga lanzaf llamar astillas jaula costilla osario necro camino4 legion4
+=Vendar rápido=>Quick Bandage
+=Tajo corto=>Short Slash
+=Escudo sísmico=>Seismic Shield
+=Arenga de guerra=>War Speech
+=Venda de luz=>Bandage of Light
+=Dardo de luz=>Dart of Light
+=Fe inquebrantable=>Unshaken Faith
+=esquivas 12 % de lo que te lanzan de lejos y tus curas suben 15 %=>you dodge 12% of what is shot at you from afar and your heals are 15% stronger
+=Manto del grupo=>Party Mantle
+=Suelo bendito=>Blessed Ground
+=pegas 12 % más=>you hit 12% harder
+=los enemigos lejanos dejan de disparar a tu grupo, vienen contra ti y te hacen 20 % menos daño=>distant enemies stop shooting your party, come for you and deal 20% less damage
+=Alivio=>Relief
+=Chispa=>Spark
+=Soplo ardiente=>Burning Breath
+=Brasa=>Ember
+=Esquirla=>Ice Shard
+=Pedrada=>Stone Toss
+=Señor de las llamas=>Lord of Embers
+=tu fuego pega 12 % más=>your fire hits 12% harder
+=Señor del trueno=>Lord of the Storm
+=tus rayos pegan 12 % más=>your lightning hits 12% harder
+=Señor de la sombra=>Lord of Shadow
+=tus hechizos de muerte pegan 12 % más=>your death spells hit 12% harder
+=Haz de energía=>Energy Ray
+=Furia del cielo=>Fury of the Heavens
+=Saeta mayor=>Greater Bolt
+=Eco de sombra=>Shadow Echo
+=Aura de quiebre=>Aura of Breaking
+=los enemigos reciben de ti 8 % más daño=>enemies take 8% more damage from you
+=Aura de flaqueza=>Aura of Frailty
+=los enemigos te hacen 10 % menos daño=>enemies deal 10% less damage to you
+=Hoja curativa=>Healing Leaf
+=Bola de barro=>Mud Ball
+=Soplo helado=>Frozen Breath
+=Fuego silvestre=>Wild Fire
+=Rayo de tormenta=>Storm Bolt
+=Embestida del oso=>Bear Charge
+=Unión de elementos=>Union of Elements
+=tu hielo y tu tierra pegan 10 % más=>your ice and earth hit 10% harder
+=Raíz común=>Common Root
+=tus curas suben 15 %=>your heals are 15% stronger
+=Zarzas saltarinas=>Leaping Brambles
+=Carámbanos saltarines=>Leaping Icicles
+=Estallido de raíces=>Root Burst
+=rompe barrido aniquila verdugo calderam rafaga atraviesa granadad ola haz furiac nucleo hazm llamau saetau eco escarcha ira eterno rocau hielou estallah estallar=>rompe barrido aniquila verdugo calderam rafaga atraviesa granadad ola haz furiac nucleo hazm llamau saetau eco escarcha ira eterno rocau hielou estallah estallar
+=Señal divina=>Divine Mark
+=La lanza dejó una señal: la luz entra por ahí.=>The spear left a mark: the light gets in through there.
+=Elige tu postura:=>Choose your stance:
+=para pegar más o=>to hit harder or
+=para aguantar. Solo puedes tener una.=>to hold on. You can only have one.
+=Marca con=>Mark with
+=u otro poder de luz: sale Señal divina.=>or another power of light: Divine Mark triggers.
+=Alterna lanzas y magia sagrada para llenar la Puntería y gástala en=>Alternate spears and holy magic to fill your Aim and spend it on
+=Tu ballesta es tu mejor arma hasta el nivel 23: no dejes de disparar y mantente lejos.=>Your crossbow is your best weapon until level 23: keep shooting and keep your distance.
+=Tienes ataques de fuego, hielo, rayo, tierra y muerte: mira en la ciclopedia qué le duele a cada monstruo.=>You have fire, ice, lightning, earth and death attacks: check the codex to see what hurts each monster.
+=al pelear, y no olvides curar a tu grupo.=>while fighting, and don't forget to heal your party.
+=cosecha estampa sacri olag fosa cosechag arranca procesion=>cosecha estampa sacri olag fosa cosechag arranca procesion
+=: entra primero y usa Desafío para que todos vayan contra él. Guardia cuando el jefe se enfurezca.=>: goes in first and uses Taunt so everything turns on him. Guard when the boss gets enraged.
+=: peguen al mismo que el caballero y no se adelanten. Filo arcano, Manto del grupo y Marea de almas ayudan a todo el grupo.=>: hit the same target as the knight and don't run ahead. Arcane Edge, Party Mantle and Tide of Souls help the whole party.
+=tomo.js::Abrazo de la naturaleza=>Nature's Hug
+=invocador.js::Abrazo de la naturaleza=>Nature's Hug
+=estilo.js::Abrazo de la naturaleza=>Nature's Hug
+=tomo.js::Aniquilación=>Obliterate
+=invocador.js::Aniquilación=>Obliterate
+=estilo.js::Aniquilación=>Obliterate
+=tomo.js::Avatar de acero=>Steel Incarnate
+=invocador.js::Avatar de acero=>Steel Incarnate
+=estilo.js::Avatar de acero=>Steel Incarnate
+=tomo.js::Avatar de la naturaleza=>Nature Incarnate
+=invocador.js::Avatar de la naturaleza=>Nature Incarnate
+=estilo.js::Avatar de la naturaleza=>Nature Incarnate
+=tomo.js::Avatar de luz=>Light Incarnate
+=invocador.js::Avatar de luz=>Light Incarnate
+=estilo.js::Avatar de luz=>Light Incarnate
+=tomo.js::Avatar de la tormenta=>Storm Incarnate
+=invocador.js::Avatar de la tormenta=>Storm Incarnate
+=estilo.js::Avatar de la tormenta=>Storm Incarnate
+=tomo.js::Avatar de la legión=>Legion Incarnate
+=invocador.js::Avatar de la legión=>Legion Incarnate
+=estilo.js::Avatar de la legión=>Legion Incarnate
+=tomo.js::Barrido frontal=>Sweeping Arc
+=invocador.js::Barrido frontal=>Sweeping Arc
+=estilo.js::Barrido frontal=>Sweeping Arc
+=tomo.js::Carga=>Bull Run
+=invocador.js::Carga=>Bull Run
+=estilo.js::Carga=>Bull Run
+=tomo.js::Desafío=>Taunt
+=invocador.js::Desafío=>Taunt
+=estilo.js::Desafío=>Taunt
+=tomo.js::Destello sagrado=>Lingering Radiance
+=invocador.js::Destello sagrado=>Lingering Radiance
+=estilo.js::Destello sagrado=>Lingering Radiance
+=tomo.js::Electrizar=>Overload
+=invocador.js::Electrizar=>Overload
+=estilo.js::Electrizar=>Overload
+=tomo.js::Embate de escudo=>Shield Ram
+=invocador.js::Embate de escudo=>Shield Ram
+=estilo.js::Embate de escudo=>Shield Ram
+=tomo.js::Golpe brutal=>Crushing Blow
+=invocador.js::Golpe brutal=>Crushing Blow
+=estilo.js::Golpe brutal=>Crushing Blow
+=tomo.js::Gran haz de energía=>Grand Energy Ray
+=invocador.js::Gran haz de energía=>Grand Energy Ray
+=estilo.js::Gran haz de energía=>Grand Energy Ray
+=tomo.js::Gran haz de muerte=>Grand Death Ray
+=invocador.js::Gran haz de muerte=>Grand Death Ray
+=estilo.js::Gran haz de muerte=>Grand Death Ray
+=tomo.js::Gran ola de fuego=>Grand Fire Surge
+=invocador.js::Gran ola de fuego=>Grand Fire Surge
+=estilo.js::Gran ola de fuego=>Grand Fire Surge
+=tomo.js::Granada divina=>Sacred Flask
+=invocador.js::Granada divina=>Sacred Flask
+=estilo.js::Granada divina=>Sacred Flask
+=tomo.js::Inflamar=>Inner Fire
+=invocador.js::Inflamar=>Inner Fire
+=estilo.js::Inflamar=>Inner Fire
+=tomo.js::Lanza etérea=>Spirit Lance
+=invocador.js::Lanza etérea=>Spirit Lance
+=estilo.js::Lanza etérea=>Spirit Lance
+=tomo.js::Gran lanza etérea=>Grand Spirit Lance
+=invocador.js::Gran lanza etérea=>Grand Spirit Lance
+=estilo.js::Gran lanza etérea=>Grand Spirit Lance
+=tomo.js::Lanzamiento del verdugo=>Headsman's Toss
+=invocador.js::Lanzamiento del verdugo=>Headsman's Toss
+=estilo.js::Lanzamiento del verdugo=>Headsman's Toss
+=tomo.js::Luz=>Glow
+=invocador.js::Luz=>Glow
+=estilo.js::Luz=>Glow
+=tomo.js::Maldición=>Hex
+=invocador.js::Maldición=>Hex
+=estilo.js::Maldición=>Hex
+=tomo.js::Ola de energía=>Energy Surge
+=invocador.js::Ola de energía=>Energy Surge
+=estilo.js::Ola de energía=>Energy Surge
+=tomo.js::Ola de fuego=>Fire Surge
+=invocador.js::Ola de fuego=>Fire Surge
+=estilo.js::Ola de fuego=>Fire Surge
+=tomo.js::Recuperación=>Second Wind
+=invocador.js::Recuperación=>Second Wind
+=estilo.js::Recuperación=>Second Wind
+=tomo.js::Gran recuperación=>Grand Second Wind
+=invocador.js::Gran recuperación=>Grand Second Wind
+=estilo.js::Gran recuperación=>Grand Second Wind
+=tomo.js::Restauración=>Made Whole
+=invocador.js::Restauración=>Made Whole
+=estilo.js::Restauración=>Made Whole
+=tomo.js::Salvación=>Deliverance
+=invocador.js::Salvación=>Deliverance
+=estilo.js::Salvación=>Deliverance
+=tomo.js::Sanación divina=>Heavenly Mending
+=invocador.js::Sanación divina=>Heavenly Mending
+=estilo.js::Sanación divina=>Heavenly Mending
+=tomo.js::Sanación intensa=>Strong Mending
+=invocador.js::Sanación intensa=>Strong Mending
+=estilo.js::Sanación intensa=>Strong Mending
+=tomo.js::Sanación suprema=>Supreme Mending
+=invocador.js::Sanación suprema=>Supreme Mending
+=estilo.js::Sanación suprema=>Supreme Mending

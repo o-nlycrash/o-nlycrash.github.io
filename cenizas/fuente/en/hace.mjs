@@ -28,6 +28,6 @@ export async function todo(){ nomb(D); fs.mkdirSync('out/en',{recursive:true}); 
  await es.build({...o,stdin:{contents:"import './en/srv.js';import './main.js';",resolveDir:process.cwd()},outfile:'out/en/juego.js',define:{__PRUEBA__:String(PRUEBA)}});
  await es.build({...o,stdin:{contents:"import './en/srv.js';import './inicio.js';",resolveDir:process.cwd()},outfile:'out/en/inicio.js',target:'es2020'}); await es.build({...o,entryPoints:['vista.js'],outfile:'out/en/vista.js'});
  if(fs.existsSync('en/pagina.mjs'))await(await import('./pagina.mjs')).default(D,falt);
- const F=[...falt].filter(([t])=>!OK.has(t)); if(F.length)console.log('SIN TRADUCIR',F.length+'\n'+F.map(([t,f])=>f+' | '+t).join('\n').slice(0,6000)); else console.log('ingles completo'); return F.length }
+ const F=[...falt].filter(([t])=>!OK.has(t)); if(F.length)console.log('SIN TRADUCIR',F.length+'\n'+F.map(([t,f])=>f+' | '+t).join('\n').slice(0,40000)); else console.log('ingles completo'); return F.length }
 const OK=new Set((fs.existsSync('en/igual.txt')?fs.readFileSync('en/igual.txt','utf8'):'').split('\n'));
 if(process.argv[1].endsWith('hace.mjs')){const n=await todo();if(n&&!PRUEBA)process.exit(1)}

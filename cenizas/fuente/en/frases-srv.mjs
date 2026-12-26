@@ -169,4 +169,5 @@ Te faltan marcas.|You're missing marks.
 El premio de hoy ya lo recogiste.|You already collected today's reward.
 Vacía primero ese arcón.|Empty that trunk first.
 Falta algo de lo ofrecido.|Something that was offered is missing.
-No hay espacio en una de las mochilas.|There's no room in one of the backpacks.`;
+No hay espacio en una de las mochilas.|There's no room in one of the backpacks.
+Los hechizos cambiaron. Ya sabes todos los nuevos de tu nivel y te devolvimos {0} de oro al banco.|The spells changed. You already know all the new ones for your level, and we returned {0} gold to your bank.`;
