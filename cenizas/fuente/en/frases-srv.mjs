@@ -1,5 +1,7 @@
 // avisos que manda el servidor (en español) y como se dicen en ingles. {0},{1}: lo que cambia
-export default `Tu casa ahora es de {0}. Te devolvimos una semana de renta y tus muebles están guardados.|Your house now belongs to {0}. We refunded a week's rent and your furniture is stored.
+export default `Ese cuerpo ya no está.|That body is gone.
+Este cuerpo ya está lleno.|This body is already full.
+Tu casa ahora es de {0}. Te devolvimos una semana de renta y tus muebles están guardados.|Your house now belongs to {0}. We refunded a week's rent and your furniture is stored.
 Se pagó la renta de tu casa: {0} de oro del banco.|Your house rent was paid: {0} gold from the bank.
 Perdiste tu casa por no pagar la renta. Tus muebles están guardados y lo de los arcones te espera en el casillero.|You lost your house for not paying the rent. Your furniture is stored, and what was in the trunks is waiting in your locker.
 {0} entró al juego.|{0} logged in.

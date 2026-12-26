@@ -1,0 +1,15 @@
+=Dejar 1 en el cuerpo=>Leave 1 in the body
+=Dejar todo en el cuerpo=>Leave all in the body
+=Dejar en el cuerpo=>Leave in the body
+=Toca un cuerpo para abrirlo y elegir qué sacar. Aunque ya esté vacío puedes volver a abrirlo y dejar ahí lo que no quieras: arrástralo desde la mochila, o tócalo y elige Dejar en el cuerpo. Lo que dejes se pierde cuando el cuerpo desaparece. Los primeros segundos es solo de quien lo venció; después se lo lleva quien llegue primero.=>Tap a body to open it and choose what to take. Even when it's empty you can open it again and leave what you don't want: drag it from your backpack, or tap it and choose Leave in the body. Whatever you leave is lost when the body disappears. For the first few seconds it belongs only to whoever defeated it; after that, first come, first served.
+=Acércate más al cuerpo.=>Move closer to the body.
+=En el cuerpo de un jefe no se puede dejar nada.=>You can't leave anything in a boss's body.
+=En este cuerpo no se puede dejar nada.=>You can't leave anything in this body.
+=Este cuerpo ya está lleno.=>This body is already full.
+=Ese cuerpo ya no está.=>That body is gone.
+=Dejaste:=>You left:
+=. Se pierde cuando el cuerpo desaparece, en unos 2 minutos.=>. It's lost when the body disappears, in about 2 minutes.
+=Está vacío.=>It's empty.
+=Toca algo de tu mochila y elige «Dejar en el cuerpo».=>Tap something in your backpack and choose "Leave in the body".
+=Dejar algo=>Leave something
+=Está vacío. Arrastra aquí lo que quieras dejar.=>It's empty. Drag here whatever you want to leave.

@@ -2022,7 +2022,7 @@ var ACC = {
       let r = 0;
       for (let i = 0; i < c.L.length; ) {
         const o = c.L[i];
-        if (suma2(E, o[0], o[1])) {
+        if (suma2(E, o[0], o[1], o[2] || 0)) {
           c.L.splice(i, 1);
           r++;
         } else i++;
@@ -2033,11 +2033,25 @@ var ACC = {
       if (typeof a.k === "string" && (!c.L[i] || c.L[i][0] !== a.k)) i = c.L.findIndex((o2) => o2[0] === a.k);
       const o = c.L[i];
       if (!o) return "Otro jugador lo tomó antes.";
-      if (!suma2(E, o[0], o[1])) return LLE;
+      if (!suma2(E, o[0], o[1], o[2] || 0)) return LLE;
       c.L.splice(i, 1);
     }
     if (c.de && M2 && M2.cuerpo) M2.cuerpo(a.c, c);
-    if (!c.L.length) j.cu.delete(a.c);
+    if (!c.L.length && !c.pub) j.cu.delete(a.c);
+  },
+  // dejar algo en el cuerpo de un monstruo comun: lo ven todos los que lo tienen cerca, y se pierde con el cuerpo
+  lp(E, a, j, M2) {
+    const c = j.cu && j.cu.get(a.c), n = ent(a.n, 1, 1e9), mj = a.mj | 0, t = Date.now();
+    if (!c || !c.pub || t - c.t > 24e4 || hip(c.x - j.x, c.y - j.y) > 9) return "Ese cuerpo ya no está.";
+    if (!c.ok.has(j.uid) && t < c.pub) return "Es de quien lo derribó. Espera unos segundos.";
+    if (!n || !OB.has(a.k)) return MAL;
+    const y = AP.has(a.k) && c.L.find((o) => o[0] === a.k);
+    if (!y && c.L.length >= 20) return "Este cuerpo ya está lleno.";
+    if (!sacaP(E, a.k, n, mj)) return MAL;
+    if (y) y[1] += n;
+    else c.L.push(mj ? [a.k, n, mj] : [a.k, n]);
+    c.t = t;
+    if (M2 && M2.cuerpo) M2.cuerpo(a.c, c);
   },
   // caer: la mochila que llevas queda en el suelo donde caiste. Cada bendicion da 20 % de conservarla; el amuleto del alma la salva siempre, y antes del nivel 8 no se cae
   ca(E, a, j, x) {
@@ -2709,7 +2723,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
         m = f(j.E, d.a && typeof d.a === "object" ? d.a : {}, j, { tumba: (o, L) => this.tumba(o, L), tumbaQ: (q2, o) => this.tumbaQ(q2, o), cuerpo: (id, q2) => {
           for (const o of this.J.values()) if (o.cu.get(id) === q2) {
             this.manda(o, { t: "lx", c: id, L: q2.L });
-            if (!q2.L.length) o.cu.delete(id);
+            if (!q2.L.length && !q2.pub) o.cu.delete(id);
           }
         }, aventura: (o) => o.av ? (this.avCae(o), 1) : 0, casa: (o) => this.casaE(o), puedeTirar: (o) => {
           let n = 0;
@@ -2731,7 +2745,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     j.res = null;
     m ? this.eco(j, { q, m, o: d.o }, 1) : this.eco(j, r ? { q, r, o: d.o } : { q });
     if (!m && (d.o === "tt" || d.o === "lg")) this.cambia(j);
-    if (!m && ["pr", "gb", "gk", "lu", "da", "ap", "as", "bo", "ad", "me", "cp", "f", "mc", "zm", "e", "lg", "tt", "en", "pg", "ca", "to"].includes(d.o) || !m && d.o === "c" && EQ[d.a && d.a.k]) this.escribe(j);
+    if (!m && ["pr", "gb", "gk", "lu", "da", "ap", "as", "bo", "ad", "me", "cp", "f", "mc", "zm", "e", "lg", "tt", "en", "pg", "ca", "to", "lp"].includes(d.o) || !m && d.o === "c" && EQ[d.a && d.a.k]) this.escribe(j);
   }
   m_ae(j) {
     this.eco(j, {}, 1);
@@ -3434,7 +3448,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       const b = o === mej || !com && (mio > (m.j === 2 ? 4e-3 : 0.1) || m.av && hip2(o.x - m.x, o.y - m.y) < VE) ? 1 : 0, w = s > 0 || b ? vence(o.E, m.D, s, b, this.x2(), this.ayuda(o), com ? 1 : suerte(mio, np)) : {};
       let c;
       if (!com && w.L && w.L.length) guardaP(o.E, m.D.n, w.L, t);
-      if (w.L && w.L.length) {
+      if (w.L && (com || w.L.length)) {
         c = this.id++;
         if (com) SH = { id: c, q: { L: w.L, x: m.x, y: m.y, t, pub: t + 1e4, ok: new Set([...R.keys()].map((r) => r.uid).concat([...DD.keys()])), de: 0 } };
         if (o.cu.size > 50) {
