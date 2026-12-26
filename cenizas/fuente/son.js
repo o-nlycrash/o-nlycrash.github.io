@@ -1,6 +1,6 @@
 // Sonido y musica. Los efectos vienen en una sola tira (son_fx.mp3) y cada zona trae su musica y su ambiente, que se bajan al entrar.
 // Si un archivo no llega, se usa el mismo sonido hecho con codigo. Tres volumenes: musica, efectos y ambiente.
-import {OI} from './oido.js'; import {A} from './ajustes.js'; import {TIRA,VUELTA,VUELTAA} from './son-datos.js';
+import {OI} from './oido.js'; import {A} from './ajustes.js'; import {TIRA,VUELTA,VUELTAA} from './son-datos.js'; import {SM} from './son-mon.js';
 let SAL=null; export const salida=()=>C&&SAL?{C,SAL}:null; let C=null,M,B={},rev,RU,tema='',tm=0,paso=0,amb='',AM=[],T=null,fuera=0; const ult={}; const mtof=m=>440*Math.pow(2,(m-69)/12), az=(a,b)=>a+Math.random()*(b-a);
 const ruido=(c,s)=>{const b=c.createBuffer(1,c.sampleRate*s|0,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
 export function monta(c){ C=c; M=c.createDynamicsCompressor();M.threshold.value=-14;M.ratio.value=5;M.attack.value=.004;M.release.value=.22;const f=c.createGain();f.gain.value=.9;M.connect(f).connect(c.destination);SAL=f; RU=ruido(c,2);
@@ -54,6 +54,10 @@ const FX={
  paso(t){ru({t,f:az(300,430),f2:170,w:'lowpass',d:.06,v:.75})}
 };
 export const NOMBRES=Object.keys(FX);
+// ---------- voces de monstruos, jefes y animales: un archivo chico por tipo, que se baja cuando ese tipo aparece cerca. Se guardan los ultimos 9
+const MO=new Map(); let vivasM=[]; export const traeBicho=k=>{ if(!C||A.son<1||!SM[k])return; let q=MO.get(k); if(q){if(!q.b&&q.no&&C.currentTime>q.no){MO.delete(k);return traeBicho(k)} MO.delete(k);MO.set(k,q);return} MO.set(k,q={}); if(MO.size>9)MO.delete(MO.keys().next().value); abre('son_m_'+k+'.mp3').then(b=>{q.b=b}).catch(()=>{q.no=C.currentTime+20}) };
+// parte: 0 ataque, 1 golpe o furia, 2 muerte. v: volumen por distancia; r: tono (los grandes mas graves); x: a que lado suena. Nunca mas de cuatro a la vez
+export function bicho(k,parte,v=1,r=1,x=0){ if(OI.mudo||!C||C.state!=='running'||A.son<1||v<.04)return false; traeBicho(k); const q=MO.get(k),p=SM[k]&&SM[k][parte]; if(!q||!q.b||!p)return false; const t=C.currentTime; vivasM=vivasM.filter(z=>z>t); if(vivasM.length>=(parte===2?5:4))return false; const s=C.createBufferSource(),g=C.createGain(),R=r*az(.94,1.06); s.buffer=q.b;s.playbackRate.value=R;g.gain.value=v*(HA?.45:1)*.62; let f=s.connect(g); if(x&&C.createStereoPanner){const n=C.createStereoPanner();n.pan.value=x;f=f.connect(n)} f.connect(B.efe); s.start(t,p[0]-.03,p[1]+.08); vivasM.push(t+p[1]/R*.8); return true }
 // el martillo del herrero: mas bajito mientras mas lejos
 export function yunque(v){ if(!C||C.state!=='running'||A.son<1||v<.04)return; const t=C.currentTime+.003; metal(t,.75*v);ru({t,f:2600,f2:900,q:1.4,a:.002,d:.05,v:.3*v});to({t,f:150,f2:80,d:.07,v:.3*v}) }
 export function suena(n,v){ if(OI.mudo)return; if(OI.g&&!OI.h)OI.so(n); if(!C||C.state!=='running'||A.son<1||!FX[n])return; const t=C.currentTime; if(t-(ult[n]||-9)<(n==='paso'?.12:.06))return; ult[n]=t; if(!deTira(n))FX[n](t+.003); }

@@ -16,5 +16,5 @@ export const ARR=[
 ['rubies.js',"?e.message:","?TRM(e.message):"],['inicio.js',"?e.message:","?TRM(e.message):"],
 ['inicio.js',"j.src='vista.js'","j.src='en/vista.js'"],['inicio.js',"j.src='juego.js'","j.src='en/juego.js'"],['inicio.js',"l.href='juego.js'","l.href='en/juego.js'"],
 ['inicio.js',"terminos.html","terms.html"],['ajustes.js',"terminos.html","terms.html"],['rubies.js',"terminos.html","terms.html"],['inicio.js',"au.languageCode='es'","au.languageCode='en'"],
-['onl.js',"manda({t:'ch'})","manda({t:'ch',i:'en'})"],['cara.js',"dice('voz_'+vz","dice('en/voz_'+vz"],['combate.js',"'cura':H.campo?","'heals':H.campo?"],
+['onl.js',"manda({t:'ch'})","manda({t:'ch',i:'en'})"],['cara.js',"VP=''","VP='en/'"],['combate.js',"'cura':H.campo?","'heals':H.campo?"],
 ];
