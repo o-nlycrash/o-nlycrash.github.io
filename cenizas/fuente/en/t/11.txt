@@ -513,3 +513,4 @@
 =cadena chispa rayot haz1 saetam furiac haz saeta tormenta r_rayo r_dardo r_campoe r_bombae r_cercoe olae r_trueno mj_palma mj_cadena=>cadena chispa rayot haz1 saetam furiac haz saeta tormenta r_rayo r_dardo r_campoe r_bombae r_cercoe olae r_trueno mj_palma mj_cadena
 =zarza pedrada barro zarzas saltat estallar roca espinas raices ira r_espina r_piedra r_campov r_bombav r_cercov pudre mj_talon=>zarza pedrada barro zarzas saltat estallar roca espinas raices ira r_espina r_piedra r_campov r_bombav r_cercov pudre mj_talon
 =El Monje abre muy pronto para las cuentas. Como invitado ya puedes jugarlo.=>The Monk opens to accounts very soon. You can already play it as a guest.
+=Seis héroes. Un rey que no muere.=>Six heroes. One king who won't die.
