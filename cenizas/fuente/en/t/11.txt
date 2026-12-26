@@ -13,3 +13,11 @@
 =Toca algo de tu mochila y elige «Dejar en el cuerpo».=>Tap something in your backpack and choose "Leave in the body".
 =Dejar algo=>Leave something
 =Está vacío. Arrastra aquí lo que quieras dejar.=>It's empty. Drag here whatever you want to leave.
+=Égida +=>Aegis +
+=, salta a=>, jumps to
+=lo que cure de más queda como Égida 10 segundos: para golpes, también los cargados, hasta la mitad de tu vida=>any overhealing stays as an Aegis for 10 seconds: it stops hits, charged ones too, up to half your health
+=sigues recuperando un 2,2 % de tu vida cada segundo durante=>you keep recovering 2.2% of your health every second for
+=dispara=>fires
+=veces: se reparte entre los que tengas cerca, o van todos al mismo si está solo=>times: split among nearby enemies, or all at the same one if it is alone
+=Que no se te acabe el maná=>Don't run out of mana
+=Con un solo monstruo usa poderes de un objetivo y deja los de área para cuando haya tres o más. Bebe antes de quedarte en cero: la poción de maná grande es desde el nivel 8 y la suprema desde el 45. El Escudo de maná también gasta tu maná con cada golpe. La comida te lo devuelve poco a poco.=>Against a single monster use single-target powers, and save area ones for three or more. Drink before you hit zero: the great mana potion is available from level 8 and the supreme one from 45. The Mana Shield also spends your mana with every hit. Food gives it back little by little.

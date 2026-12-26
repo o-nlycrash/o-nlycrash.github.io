@@ -24,19 +24,19 @@ export const HECH=[
   {id:'zarza',n:'Zarza venenosa',mana:25,niv:4,cd:2,alc:5.2,t:'uno',f:mag(1.2,9,1.9,17),dot:[7,.24,'envenena']},{id:'manto',n:'Escudo de maná',mana:50,niv:6,cd:14,t:'bufo',b:'manto',s:16,x:'el daño gasta tu maná en vez de tu vida'},{id:'raices',n:'Raíces',mana:35,niv:6,cd:10,alc:5.4,rad:1.7,t:'zona',f:mag(.9,6,1.4,11),raiz:4},{id:'bosque',n:'Abrazo del bosque',mana:75,niv:8,cd:2,t:'cura',rad:4.4,f:mag(5.5,55,9,92)},
   {id:'escarcha',n:'Ola de escarcha',mana:50,niv:10,cd:4,alc:4.6,ang:.62,t:'cono',f:mag(2,16,3.3,30),frena:4},{id:'ciervo',n:'Espíritu del ciervo',mana:30,niv:6,cd:2,t:'bufo',b:'prisa',s:22,x:'corres 40 % más rápido'},{id:'brotes',n:'Brotes de vida',mana:85,niv:16,cd:22,rad:4.4,t:'bufo',b:'brota',s:10,x:'tú y tus aliados cercanos recuperan vida cada segundo'},{id:'invierno',n:'Invierno eterno',mana:180,niv:20,cd:40,g:4,rad:4.4,t:'yo',f:mag(4.6,50,7.4,86),frena:5}]];
 // segundo tomo: poderes de niveles intermedios y altos
-[[{id:'embate',n:'Embate de escudo',mana:20,niv:5,cd:6,alc:1.5,t:'uno',f:fis(.35,.75),aturde:2},{id:'torbellino',n:'Filo danzante',mana:45,niv:12,cd:6,rad:2.4,t:'yo',f:fis(.75,1.45),x3:1},{id:'voluntad',n:'Voluntad de hierro',mana:70,niv:18,cd:1,t:'cura',f:mag(7,90,12,155)},
+[[{id:'embate',n:'Embate de escudo',mana:20,niv:5,cd:6,alc:1.5,t:'uno',f:fis(.5,1.0),aturde:2},{id:'torbellino',n:'Filo danzante',mana:45,niv:12,cd:6,rad:2.4,t:'yo',f:fis(.75,1.45),x3:1},{id:'voluntad',n:'Voluntad de hierro',mana:70,niv:18,cd:1,t:'cura',f:mag(7,90,12,155)},
   {id:'onda',n:'Onda de choque',mana:60,niv:24,cd:8,alc:5.6,anc:1.3,t:'linea',f:fis(.85,1.6),aturde:1.2},{id:'pielp',n:'Piel de piedra',mana:80,niv:28,cd:34,t:'bufo',b:'piedra',s:8,x:'recibes 60 % menos daño'},{id:'titan',n:'Furia del titán',mana:120,niv:32,cd:24,rad:3.7,t:'yo',f:fis(1.5,2.6),aturde:1}],
- [{id:'clava',n:'Virote clavado',mana:22,niv:5,cd:8,alc:5.8,t:'uno',f:fis(.4,.85),raiz:3},{id:'granada',n:'Granada sagrada',mana:50,niv:12,cd:8,alc:5.4,rad:2.1,t:'zona',f:mag(2.6,22,4.2,40)},{id:'diluvio',n:'Diluvio de virotes',mana:85,niv:18,cd:8,alc:5.8,rad:2.7,t:'zona',f:fis(1.0,1.9),x3:1},
+ [{id:'clava',n:'Virote clavado',mana:22,niv:5,cd:8,alc:5.8,t:'uno',f:fis(.6,1.15),raiz:3},{id:'granada',n:'Granada sagrada',mana:50,niv:12,cd:8,alc:5.4,rad:2.1,t:'zona',f:mag(2.6,22,4.2,40)},{id:'diluvio',n:'Diluvio de virotes',mana:85,niv:18,cd:8,alc:5.8,rad:2.7,t:'zona',f:fis(1.0,1.9),x3:1},
   {id:'alba',n:'Luz del alba',mana:120,niv:24,cd:2,t:'cura',rad:4.4,f:mag(8,90,13,155)},{id:'juicio',n:'Lanza del juicio',mana:95,niv:28,cd:18,alc:6,t:'uno',f:fis(1.9,3.2)},{id:'cielo',n:'Cielo dorado',mana:180,niv:32,cd:40,g:4,rad:4.5,t:'yo',f:mag(7.5,65,11.5,115)}],
  [{id:'saeta',n:'Saeta de energía',mana:26,niv:5,cd:2,alc:5.8,t:'uno',f:mag(1.9,15,2.9,27)},{id:'anillof',n:'Anillo de fuego',mana:60,niv:12,cd:4,rad:2.8,t:'yo',f:mag(2.6,20,4,36),dot:[4,.12,'quema']},{id:'drena',n:'Drenar vida',mana:70,niv:18,cd:8,alc:5,t:'uno',f:mag(3.2,32,5.2,58),roba:.45},
   {id:'tormenta',n:'Tormenta eléctrica',mana:125,niv:24,cd:8,alc:5.6,rad:3,t:'zona',f:mag(4.2,42,6.6,74),aturde:.8},{id:'flujo',n:'Flujo arcano',mana:15,niv:28,cd:50,t:'bufo',b:'flujo',s:12,x:'recuperas maná diez veces más rápido'},{id:'solneg',n:'Sol negro',mana:270,niv:32,cd:40,g:4,alc:5.6,rad:4.4,t:'zona',f:mag(8.4,95,12.6,158)}],
- [{id:'roca',n:'Puño de tierra',mana:28,niv:5,cd:4,alc:5.4,t:'uno',f:mag(1.9,14,2.9,26),aturde:.7},{id:'corteza',n:'Corteza viva',mana:60,niv:12,cd:32,t:'bufo',b:'piedra',s:8,x:'recibes 60 % menos daño'},{id:'espinas',n:'Ola de espinas',mana:80,niv:18,cd:4,alc:4.8,ang:.62,t:'cono',f:mag(3,26,4.7,46),dot:[6,.13,'envenena']},
+ [{id:'roca',n:'Puño de tierra',mana:28,niv:5,cd:4,alc:5.4,t:'uno',f:mag(2.6,18,4,33),aturde:.7},{id:'corteza',n:'Corteza viva',mana:60,niv:12,cd:32,t:'bufo',b:'piedra',s:8,x:'recibes 60 % menos daño'},{id:'espinas',n:'Ola de espinas',mana:80,niv:18,cd:4,alc:4.8,ang:.62,t:'cono',f:mag(3,26,4.7,46),dot:[6,.13,'envenena']},
   {id:'granizo',n:'Granizo',mana:115,niv:24,cd:8,alc:5.6,rad:3,t:'zona',f:mag(4,38,6.2,68),frena:3},{id:'renacer',n:'Gran renacer',mana:170,niv:28,cd:2,t:'cura',rad:5,f:mag(11,130,18,215)},{id:'ira',n:'Ira de la naturaleza',mana:260,niv:32,cd:40,g:4,rad:4.6,t:'yo',f:mag(7.8,86,11.8,145),raiz:2}]].forEach((L,i)=>{HECH[i].push(...L);HECH[i].sort((a,b)=>a.niv-b.niv)});
 // el segundo hechizo de correr de cada vocacion
 [['carga2','Estampida','carga',60,[1,.45,.2]],['paso2','Paso del halcón','paso',60,[1,.84,.40]],['viento2','Vendaval arcano','viento',70,[.72,.45,1]],['ciervo2','Carrera salvaje','ciervo',70,[.45,1,.35]]].forEach(([id,n,fx,mana,ti],i)=>HECH[i].push({id,n,mana,niv:40,cd:2,t:'bufo',b:'prisag',s:22,x:'corres 75 % más rápido',fx,ti,gr:2}));
 for(const TM of[TOMO3,TOMO4])TM(fis,mag).forEach((L,i)=>{HECH[i].push(...L);HECH[i].sort((a,b)=>a.niv-b.niv)});
 HECH.push(TOMO5(fis,mag));
-DEFE.forEach((H,i)=>{HECH[i].push({...H,f:H.t==='yo'?mag(.9,6,1.4,11):undefined});HECH[i].sort((a,b)=>a.niv-b.niv)});
+DEFE.forEach((H,i)=>{HECH[i].push({...H,f:H.t==='yo'?mag(1.7,11,2.6,20):undefined});HECH[i].sort((a,b)=>a.niv-b.niv)});
 EQUI(mag).forEach((L,i)=>{HECH[i].push(...L);HECH[i].sort((a,b)=>a.niv-b.niv)});
 // los mas basicos de mago y druida ya dejan algo con que combinar
 HECH[2].find(H=>H.id==='llama').dot=[3,.10,'quema'];
@@ -45,7 +45,10 @@ const run=(x,y,z,w)=>(h,V={})=>[L5(h)+(h.magia[0]+(V.hm||0))*x+y,L5(h)+(h.magia[
 // como ahora hay 2 s entre ataques, cada poder de ataque pega un 15 % mas
 // el paladin se quedaba atras pasado el nivel 50: sus poderes suben un poco mas con el nivel; el druida se adelantaba pasado el 150
 // cuanto pega cada vocacion segun el nivel, para que las cinco rindan parecido. Sale de equi6.mjs (calibra)
-export const AJN=[5,10,20,40,80,160,300,500], AJV=globalThis.AJV_||[[1.14,1.07,1.02,1.12,1.13,1.08,1.08,1.0],[1.10,1.15,1.15,1.25,1.32,1.40,1.40,1.35],[.90,.80,.90,.88,.87,.87,.90,.97],[1.15,1.08,1.02,.89,.87,.87,.80,.77],[.98,1.04,1.15,1.06,1.06,1.03,1.07,1.17]];
+// maná: cuanto cuesta cada hechizo respecto a lo escrito. Al principio menos, para que la barra dure una pelea; arriba la reserva ya es grande. man0: lo de antes, para que la magia se entrene igual
+const COS=[[.55,.58],[.70,.90],[.70,.92],[.70,.92],[.76,.95]];
+HECH.forEach((L,i)=>{for(const H of L){H.man0=H.mana;const[a,b]=COS[i],q=H.mana*(a+(b-a)*Math.min(1,H.niv/150));H.mana=q<60?Math.round(q):Math.round(q/5)*5}});
+export const AJN=[5,10,20,40,80,160,300,500], AJV=globalThis.AJV_||[[1.14,1.07,1.02,1.12,1.13,1.08,1.08,1.0],[1.10,1.15,1.15,1.25,1.32,1.40,1.40,1.35],[.90,.80,.90,.88,.87,.87,.90,.97],[1.15,1.08,1.02,.89,.87,.87,.80,.77],[.98,1.06,1.18,1.08,1.10,1.06,1.11,1.22]];
 export const ajuV=(i,n)=>{const A=AJV[i];if(n<=AJN[0])return A[0];for(let k=1;k<AJN.length;k++)if(n<=AJN[k]){const u=Math.log(n/AJN[k-1])/Math.log(AJN[k]/AJN[k-1]);return A[k-1]+(A[k]-A[k-1])*u}return A[A.length-1]};
 HECH.forEach((L,i)=>{for(const H of L)if(H.f&&H.t!=='cura'){const f=H.f;H.f=(h,V)=>{const q=ajuV(i,h.n);return f(h,V).map(x=>x*q)}}})
 export const RUNAS=[{id:'r_dardo',n:'Runa de dardo',niv:4,ml:0,cd:2,alc:6,t:'uno',f:run(.9,11,1.7,22),por:[2,3,4],gm:60,gn:5},{id:'r_vida',n:'Runa de sanación',niv:8,ml:1,cd:1,t:'cura',f:run(6,75,10.5,130),por:[3],gm:140,gn:2},
@@ -95,7 +98,9 @@ export function hechizo(i,H,k=1){ if(H.runa)k=1; const [a,b]=H.f(D[i],est(i)); r
 // con el escudo de mana, cada punto de daño gasta un poco menos de uno de mana
 export const MANA_M=.6;
 // daño que recibe el heroe: el escudo puede parar, la armadura descuenta
-export function recibe(i,mx,rg,k=1,manto=false,el='acero'){ const h=D[i],V=est(i); let d=rg?ent(...rg):ent(0,mx); if(V.def)d-=ent(0,Math.round((h.escudo[0]+V.he)*V.def)); const ar=V.arm>14?14+(V.arm-14)*.4:V.arm; /* la armadura alta rinde menos por punto */ d-=ent(Math.floor(ar/2),Math.floor(ar))*.5; d=Math.max(0,Math.round(d*k*(1-V.red/100)*(1-(V.res[el]||0)/100))); let q=d; if(manto){const m=Math.min(h.m/MANA_M,manto===true?q:q*manto);h.m-=m*MANA_M;q-=m} h.v=Math.max(0,h.v-q); return d; }
+// egida: lo que para antes de tocar tu mana o tu vida
+const ABS=[0,0,0,0,0]; export const ponAbs=(i,s)=>{ABS[i]=s}, absDe=i=>ABS[i];
+export function recibe(i,mx,rg,k=1,manto=false,el='acero'){ const h=D[i],V=est(i); let d=rg?ent(...rg):ent(0,mx); if(V.def)d-=ent(0,Math.round((h.escudo[0]+V.he)*V.def)); const ar=V.arm>14?14+(V.arm-14)*.4:V.arm; /* la armadura alta rinde menos por punto */ d-=ent(Math.floor(ar/2),Math.floor(ar))*.5; d=Math.max(0,Math.round(d*k*(1-V.red/100)*(1-(V.res[el]||0)/100))); let q=d; if(ABS[i]>0){const a=Math.min(ABS[i],q);ABS[i]-=a;q-=a} if(manto){const m=Math.min(h.m/MANA_M,manto===true?q:q*manto);h.m-=m*MANA_M;q-=m} h.v=Math.max(0,h.v-q); return d; }
 // caer cuesta 10 % de experiencia hasta el nivel 28; de ahi en adelante la parte baja, para que siempre sea como media hora de caza sin bendiciones
 export const pierde=(n,asc,ben,al)=>ASC[asc||0].pier*Math.min(1,Math.pow(28/n,2))*(1-.15*ben)*(al?.5:1);
 export function cae(i){ const h=D[i],a=h.n,b=h.ben,al=h.eq.amuleto&&EQ[h.eq.amuleto[0]].alma?1:0,k=pierde(a,h.asc,b,al),q=Math.floor(h.exp*k); h.exp-=q; for(const s of['arma','escudo','magia'])h[s][1]*=1-k; nivel(h); h.v=vmax(h,i);h.m=mmax(h,i); h.ben=0; if(al){h.eq.amuleto=null;EST[i]=null} guarda(); return{exp:q,niv:a-h.n,ben:b,al,oro:al?0:.2*(1-.15*b)}; }

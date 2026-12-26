@@ -12,7 +12,7 @@ export const TOMO4=(fis,mag)=>{ const RO=[1,.14,.10],OR=[1,.84,.40],HI=[.45,.85,
   {id:'fin1',n:'El primer amanecer',mana:2200,niv:500,cd:60,g:4,rad:5.4,t:'yo',f:mag(44,520,68,900),fx:'cielo',ti:OR,gr:5,epi:'cielo'}],
  [
   {id:'orbe2',n:'Orbe abrasador',mana:420,niv:170,cd:6,alc:6,rad:3,t:'zona',f:mag(9,90,14,165),fx:'estallido',ti:FU,gr:4,epi:'grieta'},{id:'cadena4',n:'Cadena de tormentas',mana:380,niv:210,cd:6,alc:6.2,t:'cadena',k:6,f:mag(11.5,110,18,205),fx:'cadena',ti:PL,gr:3,epi:'rayo'},
-  {id:'vigor2',n:'Marea de vida',mana:480,niv:250,cd:2,t:'cura',f:mag(24,420,36,700),fx:'gracia',ti:EN,gr:4,epi:'luz'},{id:'haz4',n:'Haz del vacío',mana:520,niv:300,cd:8,alc:8.4,anc:1.4,t:'linea',f:mag(15,150,24,275),fx:'haz',ti:NO,gr:4,epi:'grieta'},
+  {id:'vigor2',n:'Marea de vida',mana:480,niv:250,cd:5,rad:5,t:'cura',f:mag(24,420,36,700),fx:'renacer',ti:EN,gr:4,epi:'luz'},{id:'haz4',n:'Haz del vacío',mana:520,niv:300,cd:8,alc:8.4,anc:1.4,t:'linea',f:mag(15,150,24,275),fx:'haz',ti:NO,gr:4,epi:'grieta'},
   {id:'juicio2',n:'Fulgor final',mana:560,niv:360,cd:20,alc:6.4,t:'uno',f:mag(30,340,47,610),fx:'saeta',ti:PL,gr:5,epi:'rayo'},{id:'meteoro4',n:'Caída de estrellas',mana:1300,niv:430,cd:24,alc:6,rad:4.6,t:'zona',f:mag(24,270,38,480),fx:'meteoros',ti:FU,gr:4,epi:'cielo'},
   {id:'fin2',n:'Eclipse total',mana:3600,niv:500,cd:60,g:4,alc:6.4,rad:5.6,t:'zona',f:mag(48,560,74,980),fx:'solneg',ti:NO,gr:5,epi:'cielo'}],
  [
