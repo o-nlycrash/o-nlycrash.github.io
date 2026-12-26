@@ -130,7 +130,7 @@ export const gasta=k=>quita(k,1);
 export const saca=ix=>{const o=ix<0?null:D.moch.splice(ix,1)[0];guarda();return o};
 export const cabe=k=>D.moch.length<LLENA||!!(OBJ[k].m&&D.moch.some(q=>q[0]===k));
 export const suma=(k,n,mj)=>{const O=OBJ[k],y=O.m&&D.moch.find(q=>q[0]===k);if(y)y[1]+=n;else{if(D.moch.length>=LLENA)return false;D.moch.push(mj?[k,n,mj]:[k,n])}guarda();return true};
-export const mochila=()=>D.moch; export let LLENA=HUM*(1+(D.bol|0)); export const bolsas=()=>D.bol|0, ponBolsas=n=>{n=Math.max(0,Math.min(BOLSAS.length-1,n|0));if((D.bol|0)!==n){D.bol=n;guarda()}LLENA=HUM*(1+n)};
+export const lleno=()=>bolsas()<BOLSAS.length-1?'Todas tus mochilas están llenas. Compra otra con el botón + de tu mochila.':'Todas tus mochilas están llenas.'; export const mochila=()=>D.moch; export let LLENA=HUM*(1+(D.bol|0)); export const bolsas=()=>D.bol|0, ponBolsas=n=>{n=Math.max(0,Math.min(BOLSAS.length-1,n|0));if((D.bol|0)!==n){D.bol=n;guarda()}LLENA=HUM*(1+n)};
 // dinero: primero el de la mochila, luego el del banco
 export const banco=()=>D.banco, dinero=()=>cuenta('oro')+D.banco;
 export const paga=n=>{if(dinero()<n)return false;const a=Math.min(n,cuenta('oro'));if(a)quita('oro',a);D.banco-=n-a;guarda();return true};

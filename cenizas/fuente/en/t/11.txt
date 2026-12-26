@@ -527,3 +527,5 @@
 =Toca una tecla de la lista y pulsa la nueva. Te mueves con WASD, las flechas o haciendo clic en el suelo. Con clic derecho en cualquier cosa salen sus opciones.=>Click a key in the list and press the new one. Move with WASD, the arrow keys or by clicking the ground. Right-click anything to see its options.
 =Débil a=>Weak to
 =Entrenar=>Train
+=Todas tus mochilas están llenas. Compra otra con el botón + de tu mochila.=>All your backpacks are full. Buy another one with the + button in your backpack.
+=Todas tus mochilas están llenas.=>All your backpacks are full.
