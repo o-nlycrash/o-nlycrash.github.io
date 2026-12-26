@@ -266,7 +266,7 @@ function tarea(p,dt,v,dj){ const q=p.tar[p.ti_??=0]; p.tk??=0; const m=q.p[p.tk]
   const c=p.ac.chop; if(p.act!=='chop'){p.act='chop';c.time=1.05;p.go=0} if(c.time>=3.1||c.time<1){c.time=1.05;p.go=0} // del gesto largo solo se repite el martillazo
   if(!p.go&&c.time>=2.06){ p.go=1; SO.yunque(Math.max(0,1-dj/13)**1.5); if(v)for(let i=0;i<9;i++){const a=Math.random()*6.28,k=.6+Math.random()*1.5;ponFX({tipo:FXT.CHISPA,c:i%3?[1,.72,.25]:[1,.95,.7],x:p.x+YQ[0],y:p.y+YQ[1],z:YQ[2],vx:Math.cos(a)*k,vy:Math.sin(a)*k*.4,vz:.8+Math.random()*1.6,g:5,w:.09,w1:.02,d:.3+Math.random()*.3})} } }
 const YQ=[-.28,-.75,.95];
-const gesto=(p,n)=>{const c=p.ac[n];if(!c)return;p.act=n;c.time=0;p.t=c.getClip().duration-.35};
+const gesto=(p,n)=>{const c=p.ac&&p.ac[n];if(!c)return;p.act=n;c.time=0;p.t=c.getClip().duration-.35};
 let par_=0,vu_=0; const medio_=(p,dt,ya)=>{ if(!p.g.medio)return anima_(p,dt); p.dm=(p.dm||0)+dt; if((p.par??=par_++&1)===(vu_&1)||ya||!p.g.hecho){p.g.toca=true;anima_(p,Math.min(.1,p.dm));p.dm=0} else {p.g.toca=false;p.g.position.set(p.x,p.y,p.gato?p.z:.05);p.g.rotation.z=p.a} };
 const anima_=(p,dt)=>{ for(const n in p.ac){const w=p.w[n]||0,q=w+((p.act===n?1:0)-w)*Math.min(1,dt*7);p.w[n]=q;p.ac[n].setEffectiveWeight(q<.004?0:q)} p.ac.walk.timeScale=VPM[p.f]?(p.gato?.85:p.vp||1.15)/(VPM[p.f]*(p.e||2.2)):p.vp?1.25:.81; p.mix.update(dt); p.g.position.set(p.x,p.y,p.gato?p.z:.05);p.g.rotation.z=p.a; };
 function zocalo(g,mat){const b=new T.BoxGeometry(1.0,.72,.34),u=b.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,.5,.5);const m=new T.Mesh(b,mat);m.position.z=-.17;m.frustumCulled=false;g.add(m)}

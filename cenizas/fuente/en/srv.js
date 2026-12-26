@@ -1,0 +1,9 @@
+// lo que llega en español (avisos del servidor y datos del mapa) pasa por aqui
+import F from './frases-srv.mjs'; import {NOMB} from './nombres.js';
+const P=F.split('\n').map(l=>{const[a,b]=l.split('|');return[new RegExp('^'+a.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d\}/g,'(.+?)')+'$'),b,a]}), EX=new Map(P.filter(p=>!/\{\d/.test(p[2])).map(p=>[p[2],p[1]])), PA=P.filter(p=>/\{\d/.test(p[2]));
+const may=s=>s.charAt(0).toUpperCase()+s.slice(1), pieza=s=>{ if(s in NOMB)return NOMB[s]; const q=s.charAt(0).toLowerCase()+s.slice(1); if(q in NOMB)return may(NOMB[q]); if(/^\d{1,3}(\.\d{3})+$/.test(s))return s.replace(/\./g,','); if(s==='una hora')return 'one hour'; if(/^\d+ minutos$/.test(s))return s.replace('minutos','minutes'); return s.replace(/ y (?=[^ ]+( [^ ]+)?$)/,' and ') };
+globalThis.TRM=s=>{ if(typeof s!=='string'||!s)return s; const t=s.trim(); if(EX.has(t))return EX.get(t); if(t in NOMB)return NOMB[t]; for(const[r,b]of PA){const m=r.exec(t);if(m)return b.replace(/\{(\d)\}/g,(_,i)=>{const x=m[+i+1];return EX.get(x)||pieza(x)})} return s };
+const hondo=x=>{ if(typeof x==='string')return x.length>3&&Object.hasOwn(NOMB,x)?NOMB[x]:x; if(Array.isArray(x)){for(let i=0;i<x.length;i++)if(typeof x[i]!=='number')x[i]=hondo(x[i])}else if(x&&typeof x==='object')for(const k in x)if(typeof x[k]!=='number')x[k]=hondo(x[k]); return x };
+const SOLO=new Set(['as','ag','ev','px','hola','ob','obn']);
+globalThis.TRS=d=>{ if(!d||typeof d!=='object')return d; if(typeof d.m==='string'&&(d.t!=='c'||d.k==='aviso'))d.m=TRM(d.m); if(SOLO.has(d.t))for(const k of['as','ev','px','c','n'])if(d[k])d[k]=hondo(d[k]); return d };
+globalThis.TRD=d=>{ for(const k of['CI','CUE','PIS','EMB'])for(const q of d[k]||[])for(const z of['n','li','nom'])if(q[z])q[z]=NOMB[q[z]]||q[z]; if(d.puerto&&d.puerto.casas)for(const c of d.puerto.casas)if(c.n)c.n=NOMB[c.n]||c.n; for(const k in d)if(Array.isArray(d[k]))for(const c of d[k])if(c&&c.n&&NOMB[c.n])c.n=NOMB[c.n]; return d };

@@ -1,0 +1,513 @@
+2180|Light
+2181|you light up your surroundings
+2182|Antidote
+2183|Open Wound
+2184|Recovery
+2185|you recover life every second for almost a minute
+2186|Frenzy
+2187|Wandering Blade
+2188|War Cry
+2189|every enemy in sight turns on you and deals 20% less damage to you
+2190|Front Sweep
+2191|Field Dressing
+2192|Wild Fury
+2193|Sentence
+2194|Great Recovery
+2195|you recover a lot of life every second for almost a minute
+2196|Executioner's Throw
+2197|Avatar of Steel
+2198|35% more damage and 60% less damage taken
+2199|Intense Healing
+2200|Holy Flash
+2201|Divine Healing
+2202|Great Holy Circle
+2203|Burst of Stars
+2204|Salvation
+2205|Great Ethereal Spear
+2206|Arrow of Dawn
+2207|Dazzle
+2208|Divine Grenade
+2209|Avatar of Light
+2210|Ignite
+2211|Supreme Healing
+2212|Electrify
+2213|Invisibility
+2214|monsters don't see you until you attack
+2215|Energy Wave
+2216|Great Fire Wave
+2217|Lightning Bolt
+2218|Infernal Core
+2219|Greater Flame Burst
+2220|Curse
+2221|Supreme Flame Burst
+2222|Supreme Arrow
+2223|Great Death Beam
+2224|Restoration
+2225|Avatar of the Storm
+2226|Ice Claw
+2227|Earth Wave
+2228|Great Frost Wave
+2229|Venom
+2230|Ice Age
+2231|Mountain Fist
+2232|Glacial Lance
+2233|Supreme Fist
+2234|Supreme Lance
+2235|Glacial Burst
+2236|Nature's Embrace
+2237|Avatar of Nature
+2238|Tide of Steel
+2239|Comet Blade
+2240|Heart of Iron
+2241|Worldbreaker
+2242|Execution
+2243|Tempest of Swords
+2244|The Last Knight
+2245|Swarm of Bolts
+2246|Halo of Dawn
+2247|Heaven's Grace
+2248|Comet Bolt
+2249|Heaven's Sentence
+2250|A Thousand Stars
+2251|The First Dawn
+2252|Scorching Orb
+2253|Chain of Storms
+2254|Tide of Life
+2255|Void Beam
+2256|Final Radiance
+2257|Starfall
+2258|Total Eclipse
+2259|Living Avalanche
+2260|Eternal Bramble
+2261|Sap of the Mother Tree
+2262|Glacial Rift
+2263|Wrath of the Mountain
+2264|Ancestral Deluge
+2265|The Forest Awakens
+2319|Call Creature
+2320|you bring one of the creatures you chose in your book of souls
+2321|Soul Dart
+2322|Borrowed Breath
+2323|Rain of Splinters
+2324|Blood Bond
+2325|closes your creatures' wounds
+2326|Path of Shadows
+2327|Step Between Souls
+2328|Will-o'-the-Wisp
+2329|Gnaw the Soul
+2330|Harvest
+2331|Order to Attack
+2332|your creatures hit 40% harder and more often
+2333|Cage of Bones
+2334|Spectral Stampede
+2335|Sacrifice
+2336|bursts one of your creatures on the enemy
+2337|Shared Heartbeat
+2338|Rib Lance
+2339|Mark of Prey
+2340|Wave of Spirits
+2341|Gallop of the Dead
+2342|Great Bond
+2343|closes almost all your creatures' wounds
+2344|Burning Skull
+2345|Death Shroud
+2346|The Pit Opens
+2347|Greater Soul Dart
+2348|Rot
+2349|Great Harvest
+2350|Ossuary
+2351|Tear Out the Soul
+2352|Procession
+2353|Avatar of the Legion
+2354|35% more damage and 60% less damage taken, you and your creatures
+2355|Tide of Bones
+2356|Choir of Spirits
+2357|A Single Heart
+2358|The Road of the Dead
+2359|The Last Will
+2360|It Rains the Fallen
+2361|All Who Ever Were
+2363|Bring your
+2364|before you fight: they take the hits. If they're low on life,
+2365|Trap the group with
+2366|and unleash
+2367|: no one gets away.
+2368|: you get Plague.
+2369|If a creature is about to fall, don't waste it:
+2370|turns it into your strongest hit.
+2371|You open the book, say its name, and the creature rises from the ground beside you.
+2372|A loose soul flies at the enemy and passes right through.
+2373|A rain of broken bones falls on the whole group.
+2374|Your blood closes the wounds of all your creatures, and a little of your own.
+2375|The shadows all but carry you.
+2376|You trade places with your own shadow.
+2377|A blue flame circles around you and lights up the night.
+2378|Something small and hungry stays inside them.
+2379|You tear life from them and keep it.
+2380|A single shout and your creatures go wild.
+2381|Huge ribs rise from the ground and cage whoever you catch.
+2382|Everything that died here gets up and runs around you.
+2383|You ask a creature for one last favor. It bursts on top of the enemy.
+2384|Your heart beats for two.
+2385|A sharpened rib that goes through the whole line.
+2386|You mark your prey and it slowly fades away.
+2387|A wave of spirits sweeps everything in front of you.
+2388|You run with those who no longer tire.
+2389|Your creatures end up almost as good as freshly called.
+2390|A flaming skull that bites when it lands.
+2391|A shroud of bone wraps around you and almost nothing hurts you.
+2392|A pit opens at your feet and swallows the strength of everyone nearby.
+2393|The same dart, but with many more souls inside.
+2394|It rots on its feet, slowly and with no cure.
+2395|A whole harvest in a single blow.
+2396|A complete ossuary falls from the sky.
+2397|You reach in and come out with its soul.
+2398|A line of spirits crosses the field without looking at anyone.
+2399|You heal the living, and the not so living.
+2400|For a few seconds, you are the legion.
+2401|The ground rises in a wave of bones.
+2402|The spirits sing and the song jumps from one to the next.
+2403|You and your creatures, one heartbeat.
+2404|You open the road everyone walks once.
+2405|You grant a dead man what he asked for.
+2406|The fallen of a thousand battles return at once.
+2407|You call them all. And they all come.
+2267|Momentum
+2268|Aim
+2269|Overcharge
+2270|Sap
+2271|Spirits
+2272|Detonation
+2273|The fire that was already burning explodes and splashes those nearby.
+2274|Shatter
+2275|The ice breaks: it hits harder and leaves them stunned.
+2276|Steam
+2277|The ice boils in an instant.
+2278|A clean hit while they can't defend themselves.
+2279|True Shot
+2280|They can't move: impossible to miss.
+2281|Hemorrhage
+2282|An area attack tears the wounds open even wider.
+2283|Plague
+2284|The poison mixes with death or ice.
+2285|burning
+2286|Guard
+2287|you block almost everything
+2288|Roll
+2289|you dodge and get away
+2290|Blink
+2291|you appear farther away
+2292|Wall of Roots
+2293|Stun with
+2294|and finish with
+2295|: you get Execution.
+2296|Make them bleed with
+2297|and follow with
+2298|: you get Hemorrhage.
+2299|When a monster charges its strong blow, interrupt it with Shield Bash or go into
+2300|: every blow you block gives you Momentum.
+2301|Pin the enemy with
+2302|and shoot hard: you get True Shot.
+2303|Alternate bolts and holy magic to fill your Aim, and spend it on
+2304|If they reach you,
+2305|: you dodge the blow and get out.
+2306|Burn them with
+2307|and cast lightning on top: you get Detonation, and it splashes the group.
+2308|always charge even if you repeat: two or three Last Breaths and then a full finisher.
+2309|Always keep up your
+2310|when fighting. Save
+2311|for when you have 5 charges and the group is bunched up.
+2312|Freeze them with
+2313|and hit with earth: you get Shatter and it stuns.
+2314|Poison them with
+2315|Bramble
+2316|and follow with ice: you get Plague.
+2317|when fighting. If they surround you,
+2318|pins them down and gives you time to heal.
+3037|Training Dummy
+3038|Scarecrow
+3039|Crypt Rat
+3040|Skeleton
+3041|You defeated the Guardian! You can now cross the grate in its room.
+3042|Ember Skeleton
+3043|Ash Acolyte
+3044|Fallen Knight
+3045|You defeated the Lord of Ashes!
+3046|Ash Wolf
+3047|Weaver Spider
+3048|Bandit
+3049|Bandit Crossbowman
+3050|Sewer Rat
+3051|Smuggler
+3052|Smuggler Harpooner
+3053|Drowned Sailor
+3054|Tide Singer
+3055|You defeated the Mother of the Tide! The port sleeps soundly again.
+3056|You defeated the Cursed Guardian! The forest breathes again.
+3057|Puerto Bruma Gate
+3058|Road to Puerto Bruma
+3059|Forest · South gate
+3060|Forest · Camp, safe zone
+3061|Forest · Wolves' den
+3062|Forest · Stone circle
+3063|Forest · Spiders' clearing
+3064|Forest · Cursed clearing
+3065|Forest · Old bridge
+3066|Forest · East road
+3068|Sewers · Entrance
+3069|Sewers · Passage
+3070|Sewers · North canal
+3071|Sewers · Great cistern
+3072|Sewers · Nest
+3073|Sewers · Black market
+3074|Sewers · Drowned tunnel
+3075|Sewers · Pump room
+3076|Sewers · Tide's gorge
+3077|Sewers · Flooded ossuary
+3078|Pits · Descent
+3079|Pits · Gallery of the fallen
+3080|Pits · Well of embers
+3081|Pits · Burned library
+3082|Pits · Sealed chamber
+3083|Pits · Black ossuary
+3084|Pits · Throne of ashes
+3085|Crypt · Ossuary
+3086|Crypt · Treasure chamber
+3087|Crypt · Guardian's throne
+3088|Crypt · Sarcophagi
+3089|Crypt · Sunken hall
+3090|Crypt · Great hall
+3091|Crypt · Rats' nest
+3092|Crypt · Well of bones
+3093|Crypt · Entrance
+3095|You can't fight here: it's a protected zone.
+3096|There are no enemies nearby.
+3097|Guard broken!
+3098|Miss
+3099|Protected
+3100|left something
+3101|unique
+3102|very valuable
+3103|raro: el servidor no tiene el hechizo
+3104|Your enchantment has run out:
+3105|Without a connection you gain no experience or loot. Come back in a moment.
+3106|Your share of the work:
+3107|If you don't collect your reward, it will wait 7 days in the locker.
+3108|Cyclopedia complete:
+3109|% damage against it.
+3110|Cyclopedia: you know more about
+3111|Cyclopedia: you discovered
+3112|more
+3113|You reached level
+3114|can now teach you:
+3115|Magic level
+3116|: you reached
+3117|for that dish.
+3118|You're full. You can't eat any more.
+3119|Yum!
+3120|You feel satisfied.
+3121|You're not carrying any food. Taverns and general stores sell it.
+3122|Well fed: you slowly recover life and mana
+3123|Not fed
+3124|Rested: 50% more experience
+3125|The effect of the dish has worn off.
+3126|You're hungry again.
+3127|Balanced
+3128|Defense
+3129|You chase your target.
+3130|You stand still when fighting.
+3131|Mode
+3132|: you hit 12% harder and take 15% more.
+3133|: you take 22% less and hit 25% weaker.
+3134|: you need level
+3135|: you need magic level
+3136|You have none left:
+3137|Only
+3138|the mage and the druid know how to carve
+3139|the mage knows how to carve
+3140|the druid knows how to carve
+3141|You can't carve it yet.
+3142|You need a runestone. Mirna sells them.
+3143|Carving it takes
+3144|mana.
+3145|You carved
+3146|Finisher!
+3147|Over here!
+3148|You're stunned!
+3149|There's no room for the wall.
+3150|teaches
+3151|. Find them
+3152|You don't have enough mana.
+3153|Something is in the way.
+3154|There are no enemies that way.
+3155|There are no enemies within reach.
+3156|The poison is gone.
+3157|gave you
+3158|Your life is full.
+3159|Your mana is full.
+3160|to drink it.
+3161|You're out of life potions. Mirna sells them.
+3162|You're out of mana potions. Mirna sells them.
+3163|You dodge
+3164|You block
+3165|You're poisoned!
+3166|Call your creatures: they take the hits for you.
+3167|Your trainer teaches Mana Shield: damage drains your mana instead of your life.
+3168|Put up your Mana Shield! Damage will drain your mana instead of your life.
+3169|Put Mana Shield on your bar from the book: it saves your life.
+3170|Defeated by:
+3171|experience
+3172|You lose nothing here. You go back to the start of the zone, but your party spends a life.
+3173|You lost nothing.
+3174|Your
+3175|blessings protected you and were used up.
+3176|Your blessing protected you and was used up.
+3177|The gold in the bank is safe.
+3178|Your soul amulet broke: it saved your backpack and half the experience.
+3179|: there's only one body here. Whoever gets there first takes it.
+3180|Returns
+3181|Fury!
+3182|The soul of
+3183|is yours! Choose it in the book, Souls tab.
+3184|Soul
+3186|has fallen. Call it again whenever you want.
+3187|all your creatures
+3188|your creature
+3189|Choose who to call in the book, Souls tab.
+3190|Call
+3191|Call a creature first.
+3192|Defeat a monster
+3193|times and its soul is yours. Choose
+3194|: the Call Creature spell brings them.
+3195|at once from level
+3196|mana ·
+3197|life
+3198|· ranged
+3199|Chosen
+3200|You don't have any yet.
+3201|Trapped!
+3202|Missed!
+3203|Crashed!
+3204|It's enraged!
+3205|Now it's serious!
+3206|Get close to it!
+3207|Interrupted!
+3208|Charged blow: when you see the red mark, get out quickly or stun the monster.
+3209|Empty slot: choose a spell
+3210|Switch to bar
+3211|mana · cooldown
+3212|fire on the ground
+3213|s, damage per second
+3214|physical
+3215|you and nearby allies
+3216|, jumps to 3 enemies
+3217|in front
+3218|in a straight line
+3219|in an area
+3220|and bleeds
+3221|and burns
+3222|and poisons
+3223|, split into 3 hits
+3224|and heals you for
+3225|% of that
+3226|, holds them in place
+3227|can teach you
+3228|new spells
+3229|new spell
+3230|Tap a spell to read what it does. The Set button puts it in the marked slot.
+3231|Anyone can use them with the right level and magic. You're carrying
+3232|blank stones.
+3233|Slot
+3234|Mashing the same button hits weakly. Charge, combine and finish.
+3235|Requires level
+3236|and magic
+3237|In slot
+3238|With
+3239|Lv
+3240|Resident of
+3241|Experience
+3242|Experience per hour
+3243|You recover per second
+3244|Your hit damage
+3245|One hit every
+3246|Reach
+3247|Spell power
+3248|Critical hit
+3249|Life steal
+3250|Mana steal
+3251|Protection
+3252|Set
+3253|Shield defense
+3254|Damage you take
+3255|Monsters defeated
+3256|Drink life potion
+3257|Drink mana potion
+3258|Attack the nearest
+3259|Switch bar
+3260|Tap an item to see its details.
+3261|Stunned!
+682|Log in with an account to use this. Exit to the start screen and save your character: you lose nothing.
+683|Payment for a stroke of luck: I engrave a random bonus on your piece. If it already had one, you choose which to keep. It works as long as you wear that piece.
+684|Come back at level
+686|Something new came up for
+687|Current
+688|Nothing
+689|New
+690|Keep the current one
+691|Take the new one
+692|Engraved.
+693|It stays as it was.
+694|Not engraved
+695|Again
+696|Engrave
+697|Odds:
+698|. The price rises with your level.
+699|Counting what's in the chest…
+700|All players pool their gold together. When the goal is reached, the work helps the whole realm for a day.
+702|Underway
+703|· you gave
+704|Top contributors:
+705|How much gold?
+706|Contribute
+707|Gold for
+708|The minimum is
+709|gold.
+710|You don't have enough gold.
+711|? Tap again to confirm.
+712|Things to show off, gold only. They don't make you stronger.
+713|Mount · runs
+714|% faster, like the war horse
+715|Aura · gold coins falling around you
+716|Title · others see it under your name
+717|Yours
+718|Remove
+719|Set
+720|Buy
+721|is now
+722|Change it in Quests, Achievements.
+723|Lefty doesn't play with anyone below level
+724|You
+725|You win!
+726|Tie
+727|You lose
+729|How much you bet
+730|Max.
+731|Rolling…
+732|Roll for
+733|We each roll two dice. If you roll higher than me, you take double. Ties are mine. You win about
+734|out of every 100. Today you can still bet
+735|per roll.
+736|You won
+737|gold!
+738|You lost
+739|Let me open the trunks…
+740|I leave in
+741|. What you see is for the whole world: when it's gone, it's gone. One of each per person.
+742|a few hours
+743|You already bought yours
+744|left in the whole world
+745|only one left
+746|Sold out
+747|Pay
+748|Thank you. The realm doesn't forget.
+749|Good deal. For both of us.

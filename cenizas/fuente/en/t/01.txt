@@ -1,0 +1,470 @@
+483|Weapon
+484|Shield
+485|Head
+486|Body
+487|Feet
+488|Amulet
+489|Ring
+490|of the Sentinel
+491|of the Gray Wolf
+492|of the Storm
+493|of the Raven
+494|of the Legion
+495|of the Basilisk
+496|of the Executioner
+497|of the Black Tide
+498|of the Griffin
+499|of the Colossus
+500|of the Red Moon
+501|of the Leviathan
+502|of the World's End
+503|of Runes
+504|of Runes
+505|of the Elves
+506|of the Elves
+507|of Dragons
+508|of Dragons
+509|of Obsidian
+510|of the Eclipse
+511|of the Void
+512|of the Dawn
+513|of the Deep
+514|of Thunder
+515|of Royal Blood
+516|of the Titans
+517|of Eternal Ash
+518|Crypt Guardian
+519|Guardian's Eye
+520|Garrok the Foul
+521|Garrok's Tooth
+522|Mother of the Tide
+523|Steps of the Tide
+524|Cursed Guardian
+525|Cursed Bark
+526|Lord of Ashes
+527|Mantle of Living Ash
+528|Arakna, Queen of the Cradle
+529|Arakna's Thread
+530|The Blind Jailer
+531|Jailer's Cell
+532|Gorrak, Lord of the Pit
+533|Gorrak's Bonebreaker
+534|The Bramble Mother
+535|Bramble's Embrace
+536|Captain Coralbeard
+537|Coralbeard's Harpoon
+538|Durgan Ironbeard
+539|Durgan's Door
+540|Oswin, the Seventh King
+541|Oswin's Seal
+542|Khepra, Keeper of the Gorge
+543|Khepra's Mask
+544|Ixmal, God of the Undergrowth
+545|Ixmal's Tongue
+546|Weaver Queen
+547|Weaver's Veil
+548|Nerea, Mother of the Lake
+549|Nerea's Diadem
+550|Gorvash the Hillbreaker
+551|Gorvash's Mountain
+552|Heart of Frost
+553|Tear of Frost
+554|Vesna, Lady of the Swamp
+555|Vesna's Root
+556|=
+557|Azkarath's Wrath
+558|Vulkar, Master of the Forge
+559|Vulkar's Anvil
+560|Captain of Bones
+561|Captain's Ribcage
+562|Drowned Captain Drevan
+563|Last Tide
+564|Nameless Pharaoh
+565|Pharaoh's Nemes
+566|Azhar, the Black Sun
+567|Black Sun
+568|Ysolde, the Frozen Queen
+569|Ysolde's Steps
+570|The Drowned Archivist
+571|The Last Page
+572|Kaelthor, the Broken Wing
+573|Kaelthor's Scales
+574|Emberon
+575|Emberon's Breath
+576|Hrimgar, the Winter
+577|Hrimgar's Winter
+578|Crystal Heart
+579|Crystal Branch
+580|Archbishop Malachar
+581|Malachar's Sentence
+582|Garrok's Lantern
+583|Mire Lantern
+584|Count Malvar
+585|Count's Candles
+586|Lamp of the Condemned
+587|the great assault boss
+588|Ram's Tooth
+589|Wall Nail
+590|Catapult Heart
+591|Gatebreaker's Ring
+592|Horn of the Last Charge
+593|Besieger's Seal
+594|Scrap of the Banner
+595|Link of the First Wall
+596|Tobias
+597|Hides and fangs: that's how you get through winter.
+598|Good silk I pay for like a prize catch.
+599|Live wood, and bones for glue. Nothing else.
+600|The tails are for... don't ask about the stew.
+601|Relics, embers and pearls. In another port they're worth double.
+602|Rum. The kind that doesn't ask where it came from.
+603|Leather Backpack
+604|Green Backpack
+605|Blue Backpack
+606|Red Backpack
+607|Purple Backpack
+608|Golden Backpack
+440|Crude
+441|Fine
+442|Noble
+443|Masterful
+444|Legendary
+445|Cruel Edge
+446|critical hit +% %
+447|Bloodthirst
+448|life steal +% %
+449|Bottomless Well
+450|mana steal +% %
+451|Dead Weight
+452|you deal % % more damage
+453|Stubbornness
+454|you take % % less damage
+455|Steady Hand
+456|+% to your main skill
+457|Against Fire
+458|fire protection +% %
+459|Against Ice
+460|ice protection +% %
+461|Against Death
+462|death protection +% %
+463|Slow Heartbeat
+464|you recover % % more life and mana
+465|Quick Step
+466|Wealthy
+467|Title
+468|Jet-Black Steed
+469|Mount
+470|Rain of Coins
+471|=
+472|Ice Bear
+473|Crimson Dragon
+474|King of Gold
+475|Founder
+476|Lefty
+477|Temple Bells
+478|Everyone gains 10% more experience for 24 hours
+479|Clear Roads
+480|Monsters drop 20% more coins for 24 hours
+481|Guild Trackers
+482|Rare pieces drop 20% more often for 24 hours
+2408|you take 20% less damage
+2409|you hit 15% harder
+2410|you recover life every second
+2411|you recover mana every second
+2412|Shield Wall
+2413|you and your party take 20% less damage
+2414|Hunting March
+2415|you and your party run 40% faster
+2416|Arcane Edge
+2417|you and your party hit 15% harder
+2418|Shared Sap
+2419|Distant Embrace
+2420|Tide of Souls
+2421|you and your party recover mana every second
+3575|Fire
+3576|Ice
+3577|Lightning
+3578|Earth
+3579|Holy
+3580|Death
+3581|Physical
+968|Vampirism
+969|Mana Thirst
+970|True Edge
+971|Bulwark
+972|Clear Mind
+973|magic level +%
+974|Vigor
+975|Igneous Skin
+976|Frost Skin
+977|Shroud
+978|Feet of Wind
+3801|Strength
+3802|you deal 4% more damage
+3803|you recover double the mana from food
+3804|Light Legs
+3805|you run 6% faster
+3806|Endurance
+3807|you take 4% less damage
+3808|Feast
+3809|4% more damage, 4% less damage taken and 4% more speed
+4596|Pull!
+4597|Put the rod away
+4598|Fish
+4599|You need worms. Taverns and general stores sell them.
+4600|No connection to the server. Wait a moment.
+4601|Your backpack is full: the fish got away.
+4602|A moonfish! It's what the Moon Feast is cooked with.
+4603|A bite!
+4604|It got away and took the worm.
+3932|Golden Aura
+3933|A seal of light at your feet and rising sparkles
+3934|Ember Aura
+3935|Small flames that circle around you
+3936|Frost Aura
+3937|Snow falling on you and ice on the ground
+3938|Void Aura
+3939|Dark orbs and a violet ring
+3940|Gold coins falling around you
+3941|Founder's Aura
+3942|A blue and gold ring
+3811|Steel
+3812|Feather
+3813|Cape
+3814|Leather
+3815|Hair
+3816|Winged
+3817|Helmet
+3818|Gold
+3819|Arcane
+3820|Hat
+3821|Trim
+3822|Beard
+3823|Dress
+3824|Horned
+3825|Leaves
+3826|Antlers
+3827|Wings
+3828|Cloth
+3829|Scales
+3830|=
+3831|Frost
+3832|Fur
+3833|Reaper
+3834|Bones
+3835|Sash
+3836|Chain
+3837|Phoenix
+3838|Lining
+3839|Feathers
+3840|=
+3841|Pants
+3842|Void
+3843|Horns
+3844|Crystal
+3845|Banner
+3846|Greatsword on the back
+3847|Golden quiver
+3848|Falcon
+3849|Great tome
+3850|Floating crystal
+3851|Herb basket
+3852|Owl
+3853|Hanging skull
+3854|Wakeful spirits
+3589|War Horse
+3590|Battle Wolf
+3591|Armored Bear
+3592|Crypt Spider
+3593|Spectral Steed
+3594|A war horse that came back from the grave wrapped in blue fire
+3595|Ember Wolf
+3596|A coat of burning coal: leaves flames wherever it goes
+3597|Blizzard Dragon
+3598|A young ice dragon with its own snowfall
+3599|Your mount is on its way. It's the first time it downloads.
+3600|Your mount couldn't be downloaded. Check your internet and tap the horseshoe again.
+3604|You now have:
+3605|! Ride it with the horseshoe button.
+356|Combat
+357|First Blood
+358|Defeat 100 monsters
+359|The Hunter's Trade
+360|Defeat 1,000 monsters
+361|Hunter
+362|No One Left Standing
+363|Defeat 10,000 monsters
+364|Exterminator
+365|The Bigger They Are
+366|Defeat 5 bosses
+367|Giant Slayer
+368|Empty Thrones
+369|Defeat 60 bosses
+370|Kingslayer
+371|They Shall Not Pass This Wall
+372|Withstand 3 assaults
+373|Defender
+374|You Are the Wall
+375|Withstand 30 assaults
+376|Living Wall
+377|Journey
+378|No Longer a Rookie
+379|Reach level 20
+380|Half a Hundred
+381|Reach level 50
+382|Veteran
+383|Three Digits
+384|Reach level 100
+385|Centurion
+386|They Know You in the Ports
+387|Reach level 200
+388|Hero
+389|They Already Sing About You
+390|Reach level 350
+391|Legend
+392|Nothing Left Above
+393|Reach level 500
+394|Immortal
+395|On Your Feet Again
+396|Fall 10 times and keep playing
+397|Stubborn
+398|Story
+399|Someone Had to Do It
+400|Complete 10 quests
+401|The Realm Owes You One
+402|Complete 50 quests
+403|Hand of the Realm
+404|Who Was on Watch
+405|Finish The Last Watch
+406|The Last Watch
+407|Fine Print
+408|Find 6 pages of Ilva's Diary
+409|Reader
+410|No One Will Forget
+411|Find all 24 pages
+412|Ilva's Voice
+413|Beneath Your Feet
+414|Dig up the 8 treasures
+415|Treasure Hunter
+416|Trades
+417|Living Iron
+418|Wear a piece upgraded to +5
+419|Blacksmith at Heart
+420|Patience
+421|Fish 50 times
+422|Fisher
+423|A Roof of Your Own
+424|Rent a house
+425|Clear Accounts
+426|Keep 1,000,000 gold in the bank
+427|Tycoon
+428|Full Stable
+429|Earn 4 mounts from quests
+430|Rider
+431|The Wall Held
+432|Withstand a great assault
+433|Siegebreaker
+434|The Fifth Gate
+435|Finish the Path of the Five Gates
+436|Gatecloser
+437|The Usual Road
+438|Finish the Path 12 times, one per week and difficulty
+439|Walker of the Five Gates
+2092|Staff
+2093|Brutal Strike
+2094|Close Wounds
+2095|Steel Whirl
+2096|Flying Sword
+2097|Charge
+2098|you run 40% faster
+2099|Challenge
+2100|nearby enemies turn on you and deal 20% less damage to you
+2101|Bloody Slash
+2102|Blood Fury
+2103|35% more damage
+2104|Groundbreaker
+2105|Annihilation
+2106|Holy Bolt
+2107|Healing Light
+2108|Rain of Bolts
+2109|Ethereal Spear
+2110|Light Step
+2111|Triple Shot
+2112|Divine Grace
+2113|Hawk Eye
+2114|35% more damage and you never miss
+2115|Piercing Bolt
+2116|Holy Circle
+2117|Flame Burst
+2118|Warm Breath
+2119|Fire Blast
+2120|Chain Lightning
+2121|Mana Shield
+2122|damage drains your mana instead of your life
+2123|Fire Wave
+2124|Arcane Wind
+2125|Great Energy Beam
+2126|Shadow Touch
+2127|Meteor Shower
+2128|Ice Lance
+2129|Sap of the Earth
+2130|Blizzard
+2131|Poison Bramble
+2132|Roots
+2133|Embrace of the Forest
+2134|Frost Wave
+2135|Spirit of the Stag
+2136|Sprouts of Life
+2137|you and nearby allies recover life every second
+2138|Eternal Winter
+2139|Shield Bash
+2140|Dancing Blade
+2141|Iron Will
+2142|Shockwave
+2143|Stone Skin
+2144|you take 60% less damage
+2145|Titan's Fury
+2146|Pinning Bolt
+2147|Holy Grenade
+2148|Deluge of Bolts
+2149|Light of Dawn
+2150|Lance of Judgment
+2151|Golden Sky
+2152|Energy Arrow
+2153|Ring of Fire
+2154|Drain Life
+2155|Electric Storm
+2156|Arcane Flow
+2157|you recover mana ten times faster
+2158|Black Sun
+2159|Earth Fist
+2160|Living Bark
+2161|Wave of Thorns
+2162|Hail
+2163|Great Rebirth
+2164|Nature's Wrath
+2165|Stampede
+2166|Falcon Step
+2167|Arcane Gale
+2168|Wild Run
+2169|you run 75% faster
+2170|raises a crystal wall in front of you that no one can cross
+2171|Steel Guardian
+2172|Warlord
+2173|Paladin of Dawn
+2174|Champion of Light
+2175|Supreme Archmage
+2176|Ancestral Druid
+2177|Voice of the Forest
+2178|Lord of Souls
+2179|The Legion
+3606|=
+3607|=
+3608|=
+3609|=
+3610|Nocturo
+3611|by the training dummies, south of the village
+3612|at the hunter's house, south of the village
+3613|by the campfire in the square
+3614|at the herbalist's house, south of the village
+3615|among the graves of the cemetery, southeast of the village

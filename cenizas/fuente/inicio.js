@@ -1,6 +1,6 @@
 // Pantalla de inicio: cuentas, creacion del personaje y guardado en la nube. El juego (juego.js) se carga al entrar.
 import {PAQ,COSTO,RUBI} from './rubies-datos.js'; import {arrancaAvisos,mideFluidez,falla} from './avisos.js'; import {SKINS,COLORES,ADORNOS,limpio,cual,zonasDe,ador,TRAJE} from './traje-datos.js';
-const V='?v=125',VA='?a=120', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
+const V='?v=126',VA='?a=120', $=i=>document.getElementById(i), FB=globalThis.CZ_FB||'https://www.gstatic.com/firebasejs/10.14.1/';
 arrancaAvisos(+V.slice(3));
 // el telefono a veces reabre la pestana con una pagina guardada de hace dias: se cambia sola por la de hoy (una vez por version)
 { const m=/inicio\.js\?v=(\d+)/.exec(document.currentScript&&document.currentScript.src||''); let ya=1; try{ya=sessionStorage.getItem('cenizas-pagina');sessionStorage.setItem('cenizas-pagina',V)}catch(e){}
@@ -175,7 +175,7 @@ let vivo=true; const parar=()=>{vivo=false}; { const c=$('inf'),x=c.getContext('
     for(const p of Z){ const u=((p.y-s*p.v)%1+1)%1,X=(((p.x+s*.012*(1+p.z)+.02*Math.sin(s*.7+p.f))%1)+1)%1*W,Y=u*H*1.05,a=Math.min(1,u*4)*Math.min(1,(1-u)*6)*(.35+.65*p.z)*(.7+.3*Math.sin(s*6+p.f)); x.fillStyle=`rgba(255,${110+90*p.z|0},50,${a})`;x.beginPath();x.ellipse(X,Y,p.r,p.r*.55,s*1.4+p.f,0,7);x.fill() } };
   if(!q)requestAnimationFrame(cuadro); }
 // ---------- el reto
-{ const L=['Cuatro héroes. Un rey que no muere.<br><b>¿Cuánto aguantas tú?</b>','El Señor de las Cenizas ya tumbó a todos.<br><b>Falta que lo intentes tú.</b>','500 niveles. 172 jefes.<br><b>Demuestra de qué estás hecho.</b>','Cualquiera mata ratas.<br><b>A ver si llegas al trono.</b>'],l=$('lema')||document.createElement('p'); let k=Math.random()*L.length|0; const pone_=()=>{l.innerHTML=L[k%L.length]}; pone_(); if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const t=setInterval(()=>{if(!vivo)return clearInterval(t);l.classList.add('va');setTimeout(()=>{k++;pone_();l.classList.remove('va')},450)},6500)} }
+{ const L=['Cinco héroes. Un rey que no muere.<br><b>¿Cuánto aguantas tú?</b>','El Señor de las Cenizas ya tumbó a todos.<br><b>Falta que lo intentes tú.</b>','500 niveles. 172 jefes.<br><b>Demuestra de qué estás hecho.</b>','Cualquiera mata ratas.<br><b>A ver si llegas al trono.</b>'],l=$('lema')||document.createElement('p'); let k=Math.random()*L.length|0; const pone_=()=>{l.innerHTML=L[k%L.length]}; pone_(); if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const t=setInterval(()=>{if(!vivo)return clearInterval(t);l.classList.add('va');setTimeout(()=>{k++;pone_();l.classList.remove('va')},450)},6500)} }
 // ---------- arranque
 globalThis.CZL=1;
 {const v=document.createElement('div');v.id='ver';v.textContent='v'+V.slice(3);v.setAttribute('aria-hidden','true');document.body.append(v)}

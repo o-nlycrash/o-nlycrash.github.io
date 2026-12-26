@@ -1,0 +1,110 @@
+=Atrás=>Back
+=html::Atrás=>Backward
+=Izquierda=>Left
+=Adelante=>Forward
+=Derecha=>Right
+=Pueblo y puerto=>Village and port
+=Banco=>Bank
+=Maestros=>Trainers
+=Vecinos=>Townsfolk
+=Casa en alquiler=>House for rent
+=Misión=>Quest
+=Objetivo=>Target
+=Almas=>Souls
+=Combos=>Combos
+=Tu saldo=>Your balance
+=Depositar=>Deposit
+=Retirar=>Withdraw
+=Depositar todo=>Deposit all
+=Retirar todo=>Withdraw all
+=Si caes, pierdes parte del oro que llevas encima. El del banco nunca se toca, y sirve para pagar en cualquier tienda.=>If you fall, you lose part of the gold you're carrying. What's in the bank is never touched, and it can be used to pay in any shop.
+=Todavía no=>Not yet
+=html::Guardar=>Save
+=html::Listo=>Done
+=Arrástralo o usa las flechas=>Drag it or use the arrows
+=Duermes=>You sleep
+=html::Duermes=>You're asleep
+=Has caído=>You have fallen
+=Revivir en el templo=>Revive at the temple
+=– FPS=>– FPS
+=html::Cerca=>Nearby
+=html::Todos=>Everyone
+=Nadie a la vista.=>No one in sight.
+=Monstruos=>Monsters
+=Objetos=>Items
+=Volver a los ajustes del principio=>Restore default settings
+=Volver a las del principio=>Restore defaults
+=Ahora no=>Not now
+=El mercado abre cuando el juego tenga modo online. Aquí podrás comprar y vender con otros jugadores, y tus compras llegarán a la Bandeja.=>The market opens in online mode. Here you'll be able to buy from and sell to other players, and your purchases will arrive in the Inbox.
+=vocaciones=>vocations
+=ciudades=>cities
+=jefes=>bosses
+=cuevas=>caves
+=Gratis, sin descargar=>Free, no download
+=Encendiendo las antorchas…=>Lighting the torches…
+=Comer algo=>Eat something
+=Ver habilidades=>See skills
+=Abrir el mapa=>Open the map
+=Volver a mi posición=>Back to my position
+=Huecos de la barra=>Bar slots
+=Tus mochilas=>Your backpacks
+=Modo de pelea=>Combat mode
+=Filtrar=>Filter
+=Cantidad de oro=>Amount of gold
+=Tu grupo=>Your party
+=Acomodar mueble=>Place furniture
+=Elige personaje=>Choose character
+=Chat=>Chat
+=Susurros=>Whispers
+=Mensaje=>Message
+=Equipo y mochila=>Equipment and backpack
+=Datos del objeto=>Item details
+=Acercar o alejar la vista=>Zoom in or out
+=Panel del personaje=>Character panel
+=Lo que hay en el juego=>What's in the game
+=Es la primera vez=>It's the first time
+=Almacén de marea=>Tide Store
+=Capitanía=>Harbormaster's Office
+=Casa de la viuda=>The Widow's House
+=Casa del carpintero=>The Carpenter's House
+=Casa del pescador=>The Fisherman's House
+=Taberna El Ancla Rota=>The Broken Anchor Tavern
+=Ciudad libre del norte, gobernada por una reina.=>Free city of the north, ruled by a queen.
+=Comerciantes ricos sobre un pantano.=>Rich merchants on top of a swamp.
+=El fuego nunca se apaga en el norte.=>In the north the fire never goes out.
+=El último refugio antes de la selva.=>The last refuge before the jungle.
+=Fue la ciudad más grande del mundo. Quedan sus barrios.=>It was the largest city in the world. Its quarters remain.
+=Hornos, humo y máquinas que nadie apaga.=>Furnaces, smoke and machines no one shuts down.
+=La capital. Todos los caminos salen de aquí.=>The capital. All roads start here.
+=La ciudad de las pirámides y los reyes dormidos.=>The city of pyramids and sleeping kings.
+=La ciudad de los elfos, escondida entre árboles gigantes.=>The city of the elves, hidden among giant trees.
+=La ciudad del sol y sus cúpulas azules.=>The city of the sun and its blue domes.
+=La isla de los caballeros y su academia.=>The island of the knights and their academy.
+=La perla del desierto, junto a su oasis.=>The pearl of the desert, by its oasis.
+=Los enanos la tallaron dentro de la montaña.=>The dwarves carved it inside the mountain.
+=Ron, velas y cuentas pendientes.=>Rum, sails and unsettled debts.
+=Un campamento minero en tierra de orcos.=>A mining camp in orc country.
+=Idioma=>Language
+=El juego se vuelve a abrir=>The game reopens
+=Español=>Español
+=English=>English
+=Sonido=>Sound
+=Ayuda=>Help
+=Comunidad=>Community
+=estilo.js::congelado=>frozen
+=estilo.js::aturdido=>stunned
+=estilo.js::atrapado=>trapped
+=estilo.js::sangrando=>bleeding
+=estilo.js::envenenado=>poisoned
+=Maná=>Mana
+=a la pantalla=>onto the screen
+=pc.js::Sacar=>Move
+=inicio.js::Entrar=>Log in
+=combate.js::Recibes=>Taken
+=pc.js::Recibes=>Taken
+=inventario.js::Recibes=>Taken
+=html::Seguir=>Chase
+=tienda.js::Recibes=>Taken
+
+=Esto lo leen quienes juegan en inglés.=>Everyone playing in English reads this.
+=ciclo.js::Vence=>Defeat

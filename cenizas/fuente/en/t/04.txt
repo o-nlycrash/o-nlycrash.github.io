@@ -1,0 +1,662 @@
+3967|Noises Under the Cemetery
+3968|At night you can hear scratching under the cemetery and my customers can't sleep. It's rats, and they're big. Will you go down to the crypt and finish off a few?
+3969|Are they still scratching down there?
+3970|Silence at last! Here, you've earned it. And a mug, on me.
+3971|Crypt Rats
+3972|Crypt, under the cemetery (southeast of the village)
+3973|=
+3974|Tail Ointment
+3975|Don't make that face: rat tail is the base of my best ointment. Bring me six and I'll pay you better than anyone.
+3976|Got my tails? Fresh, if possible.
+3977|Lovely. Well, not lovely, but they'll do. Here you go.
+3978|Dropped by the rats in the crypt
+3979|=
+3980|The Blue Light
+3981|There's a blue light deep in the crypt that wasn't there before. I can't leave the wall. Will you look into the treasure chamber and tell me what you saw?
+3982|Did you reach the treasure chamber? It's at the back, on the right.
+3983|So it's true: the Guardian has risen. I'll warn Hakon. It took courage to go down there alone.
+3984|Reach the treasure chamber
+3985|Crypt, at the back on the right
+3986|Father Osric
+3987|Rest for the Dead
+3988|The ones I buried with these hands are walking again. Give them back their rest, I beg you. They don't suffer, but I do.
+3989|I can still hear them walking under the stone.
+3990|May the flame keep them, and you too. Tonight I'll sleep.
+3991|Skeletons
+3992|Crypt, middle and back rooms
+3993|=
+3994|Old Steel
+3995|The steel of the dead was tempered in a fire that no longer exists. Bring me a rusty sword from the crypt and bones for the furnace, and I'll get you properly shod.
+3996|No old steel, no deal. The skeletons carry it in their hands.
+3997|Look at that edge... under the rust, it's alive. A deal's a deal: these greaves are yours.
+3998|Sometimes dropped by a skeleton in the crypt
+3999|Dropped by the skeletons in the crypt
+4000|The Crypt Guardian
+4001|Sigrid told me everything. If that thing comes up, there's no village left, and no tavern. Someone has to bring it down on its own throne, and that someone is you.
+4002|Buy potions before you go down. When it raises its axe, get out of the way.
+4003|You brought it down?! Tonight's on the house! The neighbors gathered this for you.
+4004|Crypt, throne room
+4005|Fangs on the Road
+4006|The wolves don't wait for dark anymore. The last cart came back without its horse. Go out the south gate and clear the road for me.
+4007|They hunt in packs. Don't let them surround you.
+4008|This morning the first cart in weeks came through. Good work.
+4009|Ash Wolves
+4010|Forest of Shadows, den south of the camp
+4011|=
+4012|A Message for the Port
+4013|I haven't heard from Garrido, the guard at Puerto Bruma, in a month. Take him this message. Follow the east road and don't stop for the bandits.
+4014|The port is at the end of the east road, across the old bridge.
+4015|From Hakon? That old man's still alive! I thought the village had fallen. Welcome to Puerto Bruma.
+4016|Talk to Garrido in Puerto Bruma
+4017|Puerto Bruma, by the forest gate
+4018|=
+4019|Between banks, trust is put in writing. Take this ledger to Aldric, at the village depot. And don't open it: it's numbers, you'd be bored.
+4020|Aldric is behind the counter at the village depot.
+4021|Severino's ledger, sealed and unopened. I can see you're trustworthy. Your commission.
+4022|Deliver the ledger to Aldric
+4023|Village of Ashes depot
+4024|=
+4025|The Keeper Won't Come Down
+4026|The lighthouse keeper came for his soup every night. He hasn't come in a month, and the light keeps turning. Go to the lighthouse, please. I don't dare.
+4027|The lighthouse is at the end of the east dock.
+4028|The door's locked and no one answers? I don't like it. I don't like it at all. Thank you for going.
+4029|Puerto Bruma · Lighthouse
+4030|Go to the lighthouse door
+4031|Puerto Bruma, to the southeast, along the dock
+4032|=
+4033|Nets That Don't Tear
+4034|Whatever bites my nets cuts rope like it's nothing. But they say not even a knife can cut spider silk. Get me eight skeins and we'll find out.
+4035|No silk, no net. No net, no dinner.
+4036|Look how it holds! Tonight we'll know what's down there.
+4037|Dropped by the spiders in the clearing, in the northeast of the forest
+4038|Coats for the Winter
+4039|Winter in the port gets into your bones, and my sailors go around in shirts. With eight wolf hides I can bundle them all up.
+4040|Got the hides? The wind has already turned.
+4041|Thick and without holes, almost. The boys will thank you for it.
+4042|Dropped by the wolves in the forest
+4043|=
+4044|Owners of the Road
+4045|The bandits charge you to pass, and if you don't pay, they shoot. There are two kinds: the ones with swords and the ones with crossbows. I want fewer of both.
+4046|The crossbows first, if you can. Then the others come to you.
+4047|You can hear the wind again instead of their laughter. Here, this is what they had on them.
+4048|Bandits
+4049|Forest, stone circle and east road
+4050|Bandit Crossbowmen
+4051|=
+4052|Wood Without Cobwebs
+4053|The woodcutters won't go into the east clearing because of the spiders, and without wood this hull stays all ribs. Clear the way for them.
+4054|If they bite you, the venom wears off. Or so they say.
+4055|Twelve planks and one happy woodcutter arrived today. Here's your share.
+4056|Weaver Spiders
+4057|Forest, spiders' clearing to the northeast
+4058|Something Under the Keel
+4059|What passed under my ship wasn't a whale, and I'm not the only one who hears it. Check the old grate on the seafront and the lighthouse door, and tell me if it sounds the same.
+4060|The grate is by the green stall. The lighthouse, at the end of the dock.
+4061|So it sounds under the grate, under the lighthouse and under my ship. It's one single thing, and it's big. I'll find out who has the key.
+4062|Listen at the old grate
+4063|Puerto Bruma, seafront, by the green stall
+4064|Puerto Bruma, to the southeast
+4065|The Key to the Grate
+4066|I know who has the key: Garrido, the gate guard. He's been saying for years there's nothing down there. Tell him I sent you, and that I vouch for you.
+4067|Garrido is by the forest gate. Don't tell him I called him stubborn.
+4068|Rufo sent you? That old man... All right. Take the key. But whatever comes up through that grate is your problem.
+4069|Ask Garrido for the key
+4070|What Bites the Nets
+4071|You opened the grate! Then you know what's eating my nets: rats the size of a dog. Go down and get ten of them off my back.
+4072|They bite and they poison. Bring potions.
+4073|Today I pulled up the net in one piece. One piece! This is for you.
+4074|Sewer Rats
+4075|Sewers, nest to the west and north canal
+4076|Black Market
+4077|If there's light down there, there are people. Smugglers. They bring in through the drain what I won't let through the gate. Close their business.
+4078|Their market is in the center of the sewers.
+4079|Eight fewer. I'm going to pretend I didn't see the bottles in your backpack.
+4080|Smugglers
+4081|Sewers, black market and north canal
+4082|Smuggler Harpooners
+4083|The Ones Who Never Came Back
+4084|The drowned sailors were customers of mine. They say they walk down there, still in uniform. Don't leave them like that. They deserve to sleep.
+4085|They're where the water is deepest: the cistern, the tunnel, the ossuary.
+4086|I'll drink to each one. To them and to you. Thank you.
+4087|Drowned Sailors
+4088|Sewers, cistern, drowned tunnel and ossuary
+4089|Three Valves
+4090|The old plans show a floodgate in the center of the sewers. It rises with three valves: one in the cistern, one in the pump room and one in the ossuary. Turn them and we'll learn what they were hiding.
+4091|Cistern, pump room and ossuary. Three red wheels.
+4092|Did you hear it rise from up here? The whole dock shook. Whatever's behind it knows you're coming.
+4093|Cistern valve
+4094|Sewers, great cistern, to the northeast
+4095|Pump valve
+4096|Sewers, pump room, to the southwest
+4097|Ossuary valve
+4098|Sewers, flooded ossuary, to the southeast
+4099|The Mother of the Tide
+4100|It wasn't a whale. She's older than the port, and she rises every time someone drowns. As long as she breathes, no ship leaves here. Go, and come back in one piece.
+4101|When the water glows under your feet, run.
+4102|The fog is lifting... Look at it! You owe the sea a ship and the sea owes you one. When I sail, you come aboard for free.
+4103|Sewers, behind the floodgate in the center
+4104|The Heart of the Forest
+4105|You've seen the cursed clearing from afar. What's in there was the forest itself, before the ash. There's no cure for it. Give it a worthy end.
+4106|When it strikes the ground, get away. The thorns come up where you're standing.
+4107|My campfire no longer trembles. The forest owes you one, and so do I.
+4108|Forest, cursed clearing to the southeast
+4109|Embers That Won't Go Out
+4110|Beneath the crypt there's an older one, and it burns. Bring me eight living embers from the Pits. I need to know what fire they're born from.
+4111|The ember skeletons and the acolytes carry them, below the Guardian's grate.
+4112|This is no fire of ours... It's the first king's, the one who burned his own court. Then he has awakened too.
+4113|Dropped by the ember skeletons and acolytes of the Pits
+4114|Plates of a Dead Army
+4115|My grandfather forged those knights' armor. I want five plates back, and I want whoever wears them to stop walking.
+4116|The fallen knights hit hard. Don't stand still and take it.
+4117|My grandfather's mark, right here, see it? Thank you. Truly. This will protect you better than any words.
+4118|Fallen Knights
+4119|Dropped by the fallen knights
+4120|The Lord of Ashes
+4121|This village is named because of him. He burned his own people so he wouldn't die, and he still sits on his throne. Go down and finish what no one could finish.
+4122|Bring your best potions. And don't stand still when it rains fire.
+4123|It's over... Centuries of prayer, and it ended today, with you. As long as this temple stands, your name will be spoken here.
+4124|Pits of Ash, throne
+4125|A Horse No One Rides
+4126|There's a war horse in the stable without a rider. It bites everyone. Clear the plains of wolves and bring me leather for a new saddle, and it's yours.
+4127|The horse has been asking for you. Well, neighing.
+4128|Look, it didn't bite you. You're its rider now.
+4129|Wolves and bandits of the plains
+4130|Valdoria Plains and Red Oakwood
+4131|Dropped by wolves
+4132|The Pack Chooses
+4133|A battle wolf can't be bought or tamed. Show the pack you're fiercer than they are, and one will stay with you.
+4134|The pack still looks at you like food.
+4135|Hear that howl? It's for you.
+4136|White wolves and war wolves
+4137|Tundra and White Forest, near Skarnheim
+4138|The Bear of the Forge
+4139|I raised this bear since he fit in a boot. He needs armor, and I need golem cores to make it. Bring them and he goes with you.
+4140|The bear already ate the measuring tape.
+4141|It fits him perfectly. And he likes you, I think.
+4142|Dropped by golems
+4143|Yetis and ice golems
+4144|Eternal Glacier and Ice Island
+4145|Eight Legs and a Saddle
+4146|The crypt spiders obey whoever isn't afraid of them. Bring me silk, lots of it, and finish off the ones that won't obey.
+4147|Your hand is shaking. They notice.
+4148|Get on. Slowly. That's it: now she's afraid of you.
+4149|Dropped by spiders
+4150|Spiders
+4151|Lirien Pinewood, jungles and burrows
+4152|The Last Egg
+4153|The Order has kept a dragon egg for a hundred years. It's hatching. It will only be raised by someone who smells of defeated dragon.
+4154|The shell trembles a little more each night.
+4155|It looked at you first. There's no going back now: it's your hatchling.
+4156|Dragons and frost dragons
+4157|Dragon Mountains and Ice Island
+4158|Dropped by dragons
+4159|What Prowls the Wall
+4160|The queen can see the towers from her window, but not what prowls beneath them. Go out the gate and deal with whatever you find.
+4161|They're right there, just outside the wall.
+4163|Wolves and bandits
+4165|Sticky Fingers
+4166|Some dwarves never set foot in a mine and live off what others dig up. They hang around near the gate. Teach them to work.
+4168|Mountain pickpockets
+4170|Arrows Without a Teacher
+4171|The youngest of the wild ones shoot at the city lanterns. They still miss. Don't let them learn.
+4173|Apprentices and wolves
+4175|What Comes Out of the Mud
+4176|The lizard hatchlings are already biting the dock posts. If they grow up, they'll bite something else. Start with the small ones.
+4178|Hatchlings and spiders
+4180|Empty Sandals
+4181|Shake out your boots before you put them on, traveler. Better yet: go out and clear a few from the gate for me.
+4183|Scorpions and jackals
+4185|Those Who Guard the Sand
+4186|Jackals smell the open tombs and scorpions nest in them. Clean up the surroundings and I'll bless you.
+4189|First Shield
+4190|Before the giants come the wolves. Every knight of the Order started this way, and more than one tells it differently.
+4193|The Jungle Learns
+4194|The jungle sends its children first to see who you are. Answer before it sends the parents.
+4196|Young beasts
+4198|Swabbing the Deck
+4199|The cabin boys jump ship and hide among the crabs. They both pinch. Sweep the beach.
+4201|Crabs and cabin boys
+4203|The First Snowfall
+4204|The ice tests everyone the same. Go out, endure, and come back with all your fingers.
+4206|Wolf pups and young barbarians
+4208|The Ones Who Knock
+4209|At night they pound on the wall and ask to be let in by name. They're not themselves anymore. Give them rest, please.
+4211|Changed neighbors
+4213|Little Drums
+4214|The orcs send their rookies to drum near the mine, so we can't sleep. Break their drum.
+4216|Orc recruits and jackals
+4218|Ash in Your Shoes
+4219|Between the smoke and the moor there's a bit of everything: wolves, spiders and people in hoods. Start with whatever's closest.
+4221|Prowlers of the moor
+4223|Shade of the Dome
+4224|At noon the jackals look for the shade of our domes, and the orcs follow them. Clear the gate.
+4226|Jackals and recruits
+4228|Newcomer
+1757|What Was Born of the Water
+1758|Have you read Ilva's diary? Then you know Yelmar's water didn't rot on its own. Something heated it from below. Go down to the burrow and put out whatever you can.
+1759|As long as it boils, it's still there.
+1760|The water no longer steams. I hadn't slept without hearing it in years.
+1761|Burrow hatchlings
+1763|The One Who Heated the Well
+1764|I found who was lighting the water. It's no ordinary monster: it carries an ember in its chest, just like the king. Bring me that ember, or better, leave it down there with no owner.
+1765|If you see it glow, don't stare.
+1766|So there's more than one. Warn Solara, in Issara. She keeps the sundial.
+1768|The Shadow That Runs Backward
+1769|For a month now the shadow on my sundial has been moving backward. The pyramid guards rose that very same day. I don't believe in coincidences, and neither does the sun.
+1770|The shadow slips back another finger every afternoon.
+1771|Today the shadow stood still. It's not a victory, but it's a rest.
+1772|Pyramid guards
+1774|The Missing Hour
+1775|Someone stole an hour of the day. Don't laugh: count them. It's in a tomb to the west, and whoever has it won't give it back for kind words.
+1776|Hours are missing and you're here chatting.
+1777|The bells struck twelve. For a month they'd been striking eleven. Thank you, traveler.
+1780|The king promised them they wouldn't die, and he kept his word. Look at them now. Go down to the catacombs and give them what they really needed.
+1781|I can hear them from here. They're asking permission to leave.
+1782|Silence. The good kind. One of them thanked me before going out.
+1783|Dead of the catacombs
+1785|A Gift Every Winter
+1786|The king used to send Ysolde, the frozen queen, a gift every winter, so she would forget her oath. The last gift is still beating at the bottom of a grotto. Break it before someone opens it.
+1787|Take a coat. And then take another.
+1788|The mouth of the grotto is thawing. The children came out to see water for the first time.
+1791|Stone That Breathes
+1792|The statues in the cavern have a pulse. I checked with two fingers and lost one. I want them to stop having it.
+1793|Don't trust the one that looks broken.
+1794|They're stone again. It's the best thing a stone can be.
+1795|Cavern giants
+1797|The Blueprint of the Seventh Nail
+1798|The first engineer drew the nail that seals the First Fire. He was buried with the blueprint so no one could copy it. Something is already copying it.
+1799|If you see a nail, don't touch it with your hand.
+1800|I have the blueprint. Now all I need is a fire that can take it, and I know where there is one.
+1803|Furnaces Without a Smith
+1804|The dragon's furnaces lit themselves and no one tends them. Well, someone does. Many someones. Make room for a real blacksmith.
+1805|You can still hear the bellows.
+1806|You can work down there now. It's furnace hot, not hell hot.
+1807|Creatures of the furnaces
+1809|The Smelter
+1810|There's a demon who melts down crowns. The ones people bring him, and the ones he brings with people inside. Put him out of business.
+1811|They say he charges in advance.
+1812|They found forty crowns at the bottom. Forty. Does that number ring a bell?
+1815|The Dragon Who Said Yes
+1816|The old red dragon told the king no. His son said yes. Emberon wears a small crown, and it's the only small thing about him.
+1817|Don't go up in clothes you want to keep.
+1818|The old one saw you pass and didn't eat you. Among dragons, that's a hug.
+1820|Roots Toward the Fire
+1821|In the western jungle the trees grow downward. They're looking for heat. Cut down what walks, and maybe what grows will remember the sun.
+1822|The roots have reached the road.
+1823|Today I saw a leaf pointing at the sky. One. You start with one.
+1824|Burrow beasts
+1826|Mother of the Black Forest
+1827|The black half of the elves' tree has a mother, and she lives here. Ilva wrote that that half would decide how this ends. Decide first.
+1828|The forest knows you're coming.
+1829|A letter came from Aelunor: the tree grew a green bud on its black side.
+1832|The Pit at the End of the World
+1833|Beyond the jungle there's a hole that isn't on any map, because whoever draws it never comes back. Come back, and draw it.
+1834|I'm saving you some ink.
+1835|Nice drawing. I'm never going there.
+1838|Forty Voices
+1839|In the Garden of Crystals are the voices from the dinner, all forty. The reapers harvest them for the king. The harvest is over.
+1840|One of the voices is asking for bread. Still.
+1841|They went quiet. Not because they were silenced: because someone finally heard them.
+1842|Crystal guardians
+1844|What Lies Behind the Crystal
+1845|A crystal broke and there was nothing on the other side. But a nothing that looks at you. It's getting out. Put it back in.
+1846|Don't answer if it asks your name.
+1847|Did you tell it your name? Good. Then you're still you.
+1848|Reapers and void
+1850|The Forty-First Voice
+1851|There were forty voices and someone counted forty-one. The extra one is the most beautiful, and it wasn't at the dinner. Break its heart.
+1852|If it sings to you, sing louder.
+1853|It was the voice of the fire, imitating us. It did it very well. That's what scares me.
+1855|The Last Door Without a Key
+1856|Before the cathedral there's a door that opens by itself. Never trust that. Kill whoever opens it and we'll be the ones to pass.
+1857|The door is open. That's why I'm worried.
+1858|Now it opens when we want it to. Much better.
+1861|Those Who Pray Backward
+1862|In the cathedral they pray for dawn not to come. I've spent forty years praying for the opposite and I'm losing. Help me even the score.
+1863|They don't get tired. You do. Rest first.
+1864|Dawn came three minutes earlier today. I counted. I cried a little, don't tell anyone.
+1865|Cathedral faithful
+1867|Kings Without a Crown
+1868|Six kings swore and six kings fell. They're down there, standing guard for the seventh. Relieve the guard.
+1869|Don't bow to them, it encourages them.
+1870|The last one took off his helmet before he fell. I think he was waiting for someone like you.
+1871|Dead kings
+1873|The One Who Sold the Nail
+1874|The demon Azkarath has many faces, and one of them sold the king the seventh nail in exchange for a very long night. It's been night for a thousand years. Collect.
+1875|I collect debts, but that one's yours.
+1876|He had the nail hanging from his neck. It's up to you to use it.
+1879|Only Malachar is left, the archbishop, the one who put the fire in the king's hands and told him it was a blessing. Close the door all of this came through. Ilva asked you on the last page: don't hate him. Close it.
+1880|We'll be waiting for you here. All of us. Even the ones you don't know.
+1881|It went out. We saw it from the sea. Tomorrow someone will say this was an accident. Let them. We know who was on watch.
+1883|The Last Watch: The Awakening
+1884|The Last Watch: Old Fire
+1885|The Last Watch: The First Fire
+1340|Sibyl
+1341|Keeper of the Gates
+1342|Talk about the Path
+1343|Behind this stone there are five gates. The fifth should never have been opened.
+1344|No one makes it alone. Bring someone to hold, someone to heal and someone to hit.
+1345|The knight goes first. The druid watches the knight. Everyone else watches the boss.
+1346|You need an account to enter with other players.
+1347|Connecting to the server…
+1348|Five zones, a boss in each, and a portal that only opens when it falls. For
+1349|players from the same party, with 45 minutes to finish. If you fall, you go back to the start of the zone and lose nothing, but the party only has 10 lives.
+1350|From level
+1351|· designed for
+1352|This week's reward claimed
+1353|: you can return for experience and loot
+1354|Weekly reward:
+1355|gold, 2 seals and a piece for your vocation
+1356|You need a party
+1357|Your leader decides
+1358|Touch the gate
+1359|Asking the party…
+1360|Who does what
+1361|: goes in first and uses Challenge so everything turns on him. Shield Wall when the boss gets enraged.
+1362|: pick the knight in the party list and send him Shared Sap. Sprouts heal everyone.
+1363|Mage, Paladin and Summoner
+1364|: hit the same target as the knight and don't run ahead. Arcane Edge, Hunting March and Tide of Souls help the whole party.
+1365|Holding and healing also count toward the reward.
+1366|Waiting for the others to accept.
+1367|touched the gate. Are you in?
+1368|shuts itself in and calls its own. Finish them off to wound it again!
+1369|The barrier fell! Now's the time.
+1370|The portal has opened. Gather by the stone to cross.
+1371|The party has
+1372|No spare lives: if anyone falls, it's over.
+1373|Zone
+1374|. Ruled by
+1375|You closed the Five Gates!
+1376|Your reward will wait 7 days in the locker, Rewards tab.
+1377|You already claimed this path's reward this week. Come back on Monday.
+1378|You helped too little this time to take the reward.
+1379|Abandon the path
+1380|Leave your party? Tap again to leave.
+1381|Return to Valdoria
+1382|Cross the portal
+1383|Touch the stone
+1384|The stone is cold. As long as
+1385|still stands, it won't open.
+1386|Finished!
+1387|Portal open
+1388|Break the barrier
+1389|Left:
+1390|Only the boss left · lives
+1391|Ready. Waiting for the others.
+2079|Open Path
+2080|Deep Path
+2081|Path of No Return
+2082|Yrma, the First Root
+2083|Ormund, the Broken Oath
+2084|Cindra, the Eternal Ember
+2085|Vrimar, the White Breath
+2086|Nhar, Closer of Gates
+1431|The Roads of the Capital
+1432|I forge swords for the guard and the bandits rob my cart before I can deliver them. Go out the gate and make them pay for the trip.
+1433|Take your time, but not all the time.
+1434|I knew I wasn't wrong about you. Here, you've earned it.
+1435|Bandits of the plains
+1437|Hair Against the Cold
+1438|Troll hair stinks, but no blanket is warmer. Bring me eight tufts and don't ask how I wash it.
+1439|Not done yet. You can feel it in the air.
+1440|We'll all sleep better tonight because of you. Thank you.
+1442|The Graveyard No One Tends
+1443|To the east there are graves without names and dead without rest. Give them what I can't give them from here.
+1444|Bring potions. And then bring more.
+1445|A deal's a deal. And this was a good one.
+1446|Dead of the graveyard
+1448|The Tunnel Under the Wall
+1449|To the north there's a cavern that isn't on the king's maps. Something rules down there, and my students won't go anymore. Will you?
+1450|Already? No, not yet. I can see it on your face.
+1451|I'll tell this story and no one will believe me.
+1459|Firewood With a Surprise
+1460|My furnace eats pine, and the pinewood eats my woodcutters. Clear it out before I run out of charcoal and cousins.
+1461|That's work well done. Take your pay with pride.
+1462|Trolls and spiders of the pinewood
+1464|Horns for the Queen
+1465|The queen wants horn cups for her party. The minotaurs in the north have two each. You figure it out.
+1466|If it gets ugly, run. Running is also a plan.
+1467|The city owes you one. I'll pay you this one.
+1469|The Oakwood That Bleeds
+1470|Crossing the oakwood used to be a stroll. Now it's a prayer. Make it safe and I'll pray for you free of charge.
+1471|Still waiting for good news.
+1472|I thought you weren't coming back. I'm glad I thought wrong.
+1473|Threats of the Red Oakwood
+1475|Beneath the Fields of Lirien
+1476|Three students went into a cave to the east and one came back, without a word. Learn from his silence and finish what they started.
+1477|Don't go down alone if you're not sure.
+1486|A Disgrace to the Beard
+1487|They're dwarves, yes. And they charge tolls to other dwarves. In my house we fix that with a hammer, but my back is failing me.
+1488|Renegade dwarves
+1490|Handles That Never Break
+1491|Minotaur horn makes everlasting handles. Bring me ten and the whole mine will remember your name.
+1492|The road is long; come back in one piece.
+1494|The Closed Pass
+1495|Pilgrims go around the Broken Pass and lose a whole week. Open it, and may the stone hold you up.
+1496|Not a scratch. Well, almost. Here you go.
+1497|Orcs and minotaurs of the pass
+1499|The Forbidden Vein
+1500|We dug too deep, as always. What woke up down there already has a throne. Take it away.
+1509|Those Who Forgot the Song
+1510|They were our own. Now they shoot at anything that breathes. Give them back their silence.
+1511|Wild elves
+1513|Arrows With a Memory
+1514|The wild ones' arrows are good arrows in bad hands. Bring them back and we'll bless them.
+1516|The Fall of Aldor
+1517|Aldor fell a thousand moons ago and its soldiers are still on guard. Tell them they can go now.
+1518|Dead of Aldor
+1520|Sick Roots
+1521|There's a burrow at the edge of the forest and the trees around it are withering. The mother of it all lives at the bottom.
+1530|Scales on the Bridge
+1531|Hobb never complains, but they're stealing the nails from my bridge. A town on a swamp without nails is just a swamp.
+1532|Lizardmen
+1534|Boots for the Mud
+1535|From lizard skin I make boots that don't rot. The whole town wants them. Bring me eight hides.
+1537|Voices in the Fog
+1538|At night there's singing from the mire, and people get up asleep and walk. Make it stop.
+1539|Creatures of the mire
+1541|What the Mire Is Hatching
+1542|The eggs appeared in spring. They're the size of a barrel. Find the one who laid them.
+1551|The Spice Caravan
+1552|Three caravans this month. Three. I make scimitars, not miracles. You make the miracle.
+1553|Desert thieves
+1555|Venom That Heals
+1556|One drop from the stinger kills; half a drop breaks a fever. I know how to measure. You bring me the stingers.
+1558|Red on Red
+1559|In the canyon the stone is red, and we no longer know if it's the stone. Clean it up, traveler.
+1560|Beasts of the canyon
+1562|The Open Tomb
+1563|The wind uncovered a tomb and something came out to close it from the inside. My maps say a king rests there. He's not resting anymore.
+1571|Those Who Won't Pay for Burial
+1572|I work bronze for the living, and the dead steal it from me for the afterlife. Make them earn it.
+1573|Mummies and scarabs
+1575|Thousand-Year Linen
+1576|Ancient wrappings don't burn or rot. With ten I'll make new shrouds for decent dead folk.
+1578|Custodians Without a King
+1579|The pharaoh's guard swore to protect the valley until the end. Let them know the end has come.
+1580|Guards of the valley
+1582|The Pharaoh's Dream
+1583|Three floors beneath the sand sleeps someone who should never wake. His lips are already moving. Get down there before he finishes the sentence.
+1591|A Squire's Trial
+1592|Every knight on the island started by clearing the south forest. Twenty-five, and I'll teach you the secret scabbard knot.
+1593|Orcs and trolls
+1595|Academy Trophies
+1596|The academy pays for orc fangs. They hang them in the dining hall. Yes, where they eat.
+1598|Footsteps That Ring Bells
+1599|When the cyclopes walk, the temple bell rings by itself. I'd like to be the one to choose the hour.
+1600|Giants of the mountains
+1602|The Mountain's Challenge
+1603|The order sent five knights to that cavern. The horses came back. Prove you're not a horse.
+1612|Yellow Eyes
+1613|I'm not afraid of what roars. I'm afraid of what makes no noise. Get twenty-five of them off my back.
+1614|Black panthers
+1616|Canoes of Scale
+1617|A canoe lined with lizard skin glides over the piranhas and they never even notice. Ten hides and I'll lend you one.
+1619|Where No Light Gets In
+1620|My grandfather crossed the Deep Jungle singing. No one sings there anymore. Make room for a song.
+1621|Beasts of the deep jungle
+1623|The Heart of the Undergrowth
+1624|The jungle has a pulse. Put your hand on the ground. Feel it? There's something below keeping time. Stop it.
+1632|Tavern Debts
+1633|I fixed forty sabers for them on credit. The credit's over. You collect, your way.
+1634|Pirates
+1636|Rum That Asks No Questions
+1637|The pirates carry my rum on their belts without having paid for it. Eight bottles and we'll drink to it.
+1639|The Crew That Never Came Ashore
+1640|They were shipwrecked a century ago and they're still rowing. Tell them their watch is over.
+1641|Cursed of the key
+1643|The Treasure That Bites
+1644|The map was real, and so was the chest. What no one mentioned is who guards it. Go introduce yourself.
+1653|Axes Without an Owner
+1654|The ice clans don't trade: they take. You take too, and see how they like it.
+1655|Ice barbarians
+1657|Yeti Coat
+1658|A yeti sheds tufts when it fights. Let it fight, and bring me twelve for the winter, which lasts eleven months here.
+1660|What Walks Without Breath
+1661|They leave no footprints and no steam. The grandmothers say they're the ones who refused to die of cold. Help them.
+1662|Children of the glacier
+1664|The Heart of the Glacier
+1665|Under the ice there are three floors and a heartbeat. The fire in the square sinks every time it sounds. Put it out before it puts us out.
+1674|The Neighbors We Had
+1675|My sister lived there. What's in her house now is not my sister. Do what I couldn't.
+1676|Spawn of the quarters
+1678|Lamps for the Ruins
+1679|A golem's core shines for a hundred years. With eight I'll light the high street again.
+1681|The Water That Changes You
+1682|Whoever drinks that water changes. Whoever changes comes back thirsty. Break the circle.
+1683|Aberrations of the mire
+1685|The Council Chamber
+1686|Yelmar's council didn't flee: it locked itself in. Three floors down, the meeting goes on. Adjourn it.
+1694|Drums at Dawn
+1695|Every dawn the drums sound closer. I have twelve miners and eleven picks. Help us.
+1696|Orcs of the steppe
+1698|Teeth for Dynamite
+1699|The northern goblins trade gunpowder for orc fangs. Twelve fangs and we open the vein.
+1701|Smoke on the Mountain
+1702|I pray against the fire and the fire laughs. Maybe it'll find your steel less funny.
+1703|Dragons and imps
+1705|Gallery Four
+1706|Gallery four didn't collapse: they closed it from the inside. And now they're knocking to get out. You go in first.
+1715|Machines Without a Master
+1716|We built them to look after the city. They no longer know whose. Take them apart, and bring me back my pride.
+1717|Gargoyles and golems
+1719|Spare Hearts
+1720|My furnaces run on golem cores. They're going out. Ten, and the city stays warm.
+1722|Wings of Stone
+1723|The gargoyles of the old temple flew away. That was never supposed to happen. Bring me peace, even in pieces.
+1724|Guardians of the ruins
+1726|The Buried Engineer
+1727|The first engineer was buried with his blueprints. Something learned to read them. Get there before it builds them.
+1736|The Riddle of the Sand
+1737|They ask before they eat you. If you answer right, they eat you anyway. Better to answer with steel.
+1738|Guardians and minotaurs
+1740|Blue Ink
+1741|The blue of the domes has scorpion venom in it. The sky is losing its paint. Twelve stingers, please.
+1743|The Sun That Does Not Forgive
+1744|The sun sees everything that happens in the desert. Give it something good to look at.
+1745|Children of the sand
+1747|Beneath the Broken Dome
+1748|There's a dome that isn't on the plans because it's underground. Something sings in it at noon. Make it stop.
+3673|The Night of the Fire
+3674|The Seven Oaths
+3675|The Ash Walks
+3676|The Burned Name
+3677|The village, on the way to the cemetery
+3678|My name is Ilva
+3679|I was the king's archivist. I write this down because tomorrow they'll say the fire was an accident. It wasn't. I had the key to the hall, and he asked me for it with a smile.
+3680|Forest of Shadows, near the camp
+3681|The Dinner
+3682|There were forty plates on the table and none had any food. When the court sat down, the king had the doors barred from outside. I was on the outside. I still haven't forgiven myself.
+3683|The docks of Puerto Bruma
+3684|What He Won
+3685|He didn't die. That's what he bought with forty lives: not dying. I saw him rise from the chair with the crown fused to his skin, asking why no one was clapping.
+3686|Valdoria, inside the walls
+3687|Fleeing by Night
+3688|I reached Valdoria with burned shoes. The king here listened to me, closed the window and said he didn't want trouble with a neighbor. They all said the same, in other words.
+3689|The Dwarves' Bridge
+3690|The Toll
+3691|The dwarves don't charge gold to cross, they charge a truth. I told them about the king. They were silent for a good while, and then they gave me three coins in change.
+3692|Lirien, the white city
+3693|The Map in Lirien
+3694|The queen of Lirien showed me an old map with seven crowns drawn on it. Seven kings had sworn to put out the First Fire if anyone ever woke it. Six of them were already dead.
+3695|Vadoscuro, by the water
+3696|The First Oath
+3697|In Vadoscuro lives the granddaughter of one of the seven. She sells candles. She says her grandfather swore on water, and that's why in her house the fire never lights on the first try.
+3698|Khazgar, in the mountain
+3699|The Second Oath
+3700|The dwarf king swore on iron. He forged seven nails to seal the door of the First Fire. Six are still in place. The seventh was bought by a stranger who paid in warm ash.
+3701|Aelunor, among the trees
+3702|The Third Oath
+3703|The elves swore on a tree. It still stands, black on one side and green on the other. They told me the half that loses will decide how this ends.
+3704|Puerto Selva, to the south
+3705|The Fourth Oath
+3706|Here they swore on snake's blood and then built a temple to forget it. It sank in a single night. The fishermen say the bells ring when someone nearby is lying.
+3707|The Mountain Pass
+3708|Someone Is Following Me
+3709|For four days I've seen the same campfire behind me. Today I went down to look. There was no one, only a circle of ash with the marks of knees, as if the fire had sat down to wait.
+3710|Sekhara, the city of the desert
+3711|The Fifth Oath
+3712|The pharaoh swore on his own name and then had it erased from every wall. Without a name, no one can hold him to his promise. No one can wake him either, luckily.
+3713|Dar-Zahir, in the market
+3714|The Price of Sand
+3715|A merchant offered me a bottle of fire that doesn't burn. I asked where he got it. "From the north, my lady. A man with a crown gives them away." I threw it down the well. The water boiled for three days.
+3716|Edrath, the citadel of the Order
+3717|The Sixth Oath
+3718|The Order swore on the sword. They've kept theirs sheathed ever since, and they let me touch it. It's hot. They haven't told anyone, and now neither have I.
+3719|No Port
+3720|The corsairs swore nothing, and that's why they're the only ones who sleep well. They took me across for free. The captain said charging someone who flees the fire brings bad seas.
+3721|Near the Great Forge of the Burned
+3722|The Forge
+3723|I found the seventh nail. It's melted into the crown. The smiths who made it are still working down there, and when I spoke to them they answered without stopping their hammers. They had no eyes.
+3724|Yelmar, on the west coast
+3725|The Academy
+3726|The mages of Yelmar calculated how long a man lives if he feeds on others. The number didn't fit on the blackboard. They sank the whole academy so no one else could read the sum.
+3727|Skarnheim, in the snow
+3728|The Seventh Oath
+3729|The last king swore on nothing. He said: "If anyone wakes that fire, it will be me." Everyone laughed. He was young, he was charming, and the crown looked very good on him.
+3730|Issara, to the southwest
+3731|What Did Not Burn
+3732|In Issara I met a boy who remembers his name. He was a page at court and he was at the dinner. He burned and didn't die, but he didn't grow up either. He asked me not to write down what he's called.
+3733|Minaferro, among the mines
+3734|The Weight of the Crown
+3735|I asked a miner how much iron can bear. "As much as whoever carries it," he said. Then I understood: the king doesn't rule the fire. He's the door. And doors can be closed.
+3736|Rathmoor, in the fog
+3737|The Ones on Their Knees
+3738|Here they pray to him. I saw them, kneeling around a brazier, telling it their sorrows. The fire leaned in to listen. It's the saddest thing I've seen, because it did answer them.
+3739|Near the Garden of Living Crystals
+3740|The Garden
+3741|Each crystal holds a voice from the dinner. I counted them: forty. They don't scream. They repeat the last thing they were saying, and almost all of them were talking about small things. One was asking for the bread to be passed.
+3742|Near the Red Dragon's Nest
+3743|The Dragon Refused
+3744|Even the dragon told him no. The king offered him eternal life, and the dragon replied that he'd already seen those who live forever, and not one of them knew what to do on a Tuesday afternoon.
+3745|Near the Cathedral of Black Ash
+3746|The Last Page
+3747|I went back to the village where it began. I named it myself: Village of Ashes, so no one would forget. He's sitting down there and no longer remembers why he wanted so much time. If you read this, don't hate him. Close it.
+3748|The Treasure of Those Who Never Tire
+3749|Four heroes of stone train day and night, and not one of them sweats. Dig where they're looking.
+3750|The Offering of the Seven
+3751|Seven sleep with their crowns on. Don't go down to disturb them: dig in front of their door, on the south side.
+3752|The Chest of the Drowned Army
+3753|A whole army crossed the lake along the bottom. What was too heavy they left on the shore, where the sun rises.
+3754|The Mute Bell
+3755|Ixmal sank with its bells, all but one. It's buried where the sun says goodbye to the temple.
+3756|The Albatross's Payroll
+3757|The Albatross sank fully loaded, and her captain didn't trust the sea. He dug to the north of his own shipwreck.
+3758|The Sum That Didn't Fit
+3759|The sages of Yelmar sank their academy, but an apprentice saved the blackboard. He ran off toward the south.
+3760|The Frozen Queen's Gift
+3761|The frozen queen receives gifts and buries them unopened, to the north of her palace, where the sun never reaches.
+3762|The Name of the Sleeping King
+3763|The pharaoh had his name erased from every wall but one slab. He buried it to the east of his pyramid.
+3661|You completed Ilva's Diary! You gain 3% more experience forever.
+3662|Page
+3663|. It comes with a riddle…
+3664|Make room in your backpack before digging.
+3665|Ilva was the archivist of the king who burned his court. Her diary was scattered across the world. Each page grants a bit of experience, and with all
+3666|3% more experience forever
+3667|You already have it.
+3668|Lost page
+3669|They say it's in:
+3670|Riddle
+3671|Found:
+3672|Go where it says and look for a glimmer on the ground

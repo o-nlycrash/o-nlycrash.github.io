@@ -1,0 +1,313 @@
+3262|You raise your shield and your people close ranks with you.
+3263|You set the pace and the whole party follows without tiring.
+3264|You charge your party's weapons with energy.
+3265|You send your sap to a companion, wherever they are within your reach.
+3266|The mother tree embraces your companion from afar and all but pulls them back from death.
+3267|The souls that follow you share their strength with your party.
+3268|You bring your sword down with all your weight on the rival in front of you.
+3269|You grit your teeth and close your wounds in the middle of the fight.
+3270|A warm light comes down on you and closes your wounds.
+3271|You breathe pure heat and your body mends itself.
+3272|The sap of the earth rises through your feet and heals you and your party.
+3273|A soul lends you its breath and your wounds close.
+3274|You spin with your blade extended and cut everyone around you.
+3275|You throw a sword of light that flies to the enemy and returns to your hand.
+3276|You lower your head and charge like a bull.
+3277|You run like a whole herd: the fastest way to cross the world on foot.
+3278|You shout and bang your shield: every nearby enemy forgets your friends and comes for you.
+3279|A wide slash that opens wounds and leaves whoever is in front of you bleeding.
+3280|Rage sets your blood on fire and you hit much harder.
+3281|You drive your sword into the ground, which splits and stuns everyone around you.
+3282|A single brutal blow, saved to finish off the toughest enemy.
+3283|You slam your shield into your rival's face and leave them stunned and unable to hit.
+3284|A dance of three turns with the blade: each one cuts everyone around you.
+3285|You refuse to fall: you recover a lot of life at once.
+3286|You strike the ground and a crack shoots out in a straight line.
+3287|Your skin turns to stone and almost nothing hurts you.
+3288|You grow like a titan and land a blow that sweeps everything around you.
+3289|A deep, ugly cut that keeps bleeding long after.
+3290|Your body repairs itself while you keep fighting.
+3291|You lose your head and slash in every direction.
+3292|The sword of light returns, bigger and heavier.
+3293|A shout heard across the whole field: no enemy can ignore you.
+3294|An enormous sweep that clears everything in front of you.
+3295|A hasty field dressing that gives you back a huge amount of life.
+3296|You spin like a storm of steel without looking at who you hit.
+3297|You raise your sword, pass sentence and let it fall.
+3298|Like Recovery, but twice as strong.
+3299|You throw your weapon, which bounces from enemy to enemy.
+3300|You become living steel: for a few seconds you're almost unstoppable.
+3301|Waves of steel burst out of you and cut anyone who comes close.
+3302|A blade of light as long as a comet cuts through the whole line.
+3303|Your heart beats like an anvil and brings you back into the fight.
+3304|The world cracks under your sword and enemies drop, stunned.
+3305|The final blow. Few monsters get up after it.
+3306|Hundreds of swords spin around you.
+3307|The legend of the last knight comes alive and the sky comes down with you.
+3308|A bolt bathed in light that punishes the dead and demons.
+3309|You shoot into the air and the bolts rain down on the group.
+3310|A spear of energy that never runs out and uses no arrows.
+3311|Your feet barely touch the ground.
+3312|You run with the wind at your back, like a diving falcon.
+3313|Three bolts at once, each at a different enemy.
+3314|Heaven's grace surrounds you and gives you back a huge amount of life.
+3315|You sharpen your sight like a hawk: you never miss and you hit harder.
+3316|A bolt so strong it goes through the whole line.
+3317|A circle of light explodes around you and burns the impure.
+3318|The bolt pins the enemy to the ground and it can't chase you.
+3319|A bottle of light that bursts in the middle of the group.
+3320|Three waves of bolts in a row over the same area.
+3321|The morning light heals you and your party.
+3322|A golden lance falls on a single enemy with all its force.
+3323|The sky opens and light razes everything around you.
+3324|A quick, strong heal for ugly moments.
+3325|Your body repairs itself while you keep shooting.
+3326|A flash that keeps burning on the enemy.
+3327|A divine heal, the kind that saves your life.
+3328|The holy circle, wider and stronger.
+3329|Five stars fly from your crossbow, each at one enemy.
+3330|The best heal you can give yourself.
+3331|The ethereal spear in its complete form.
+3332|A ray of dawn that crosses the whole field.
+3333|A flash that leaves everyone in the area blind and stunned.
+3334|A huge explosion of divine light.
+3335|Light takes over your body: for a few seconds you're almost unstoppable.
+3336|A swarm of blue bolts falls without stopping.
+3337|A halo of dawn opens around you.
+3338|The whole sky looks at you and lifts you up.
+3339|A bolt that flies like a comet and goes through everything.
+3340|Heaven passes sentence on a single enemy.
+3341|A thousand stars fall on the area you choose.
+3342|The first dawn of the world, repeated just for you.
+3343|A fireball straight at the enemy.
+3344|A fireball that explodes and hits the whole group.
+3345|A bolt that jumps from one enemy to another.
+3346|A blue shield: as long as you have mana, your life doesn't drop. Every 10 damage costs you 6 mana. It doesn't stop charged blows: those you have to dodge.
+3347|You open your hands and a wave of flames bursts forward.
+3348|The wind pushes you from behind.
+3349|A gale carries you, almost skimming the ground.
+3350|A jet of energy that goes through the whole line.
+3351|A hand of shadow squeezes the heart of a single enemy.
+3352|You call down the stones of the sky and raze the whole area.
+3353|A quick, cheap arrow of energy.
+3354|A ring of fire bursts out of you and leaves whatever it touches burning.
+3355|You steal the enemy's life and part of it returns to you.
+3356|A black cloud unleashes lightning and stuns those below.
+3357|You open your mind and mana pours in.
+3358|A black sun swallows everything in the area.
+3359|You set the enemy on fire from the inside.
+3360|The strongest heal of your school.
+3361|You leave the enemy charged and the electricity keeps burning them.
+3362|You turn transparent and walk among monsters.
+3363|The forest hides you and you walk among monsters.
+3364|A wave of pure energy forward.
+3365|A wave of fire twice the size.
+3366|White lightning on a single enemy.
+3367|The fire from the center of the earth comes out through your feet.
+3368|The fireball of veteran mages.
+3369|A slow curse that eats away the enemy's life.
+3370|The ultimate fireball.
+3371|The ultimate energy arrow.
+3372|A beam of death that crosses everything it meets.
+3373|You're whole again in the blink of an eye.
+3374|The storm takes over your body: for a few seconds you're almost unstoppable.
+3375|An orb that burns like a small sun and bursts.
+3376|An entire storm jumping from enemy to enemy.
+3377|A tide of life lifts you up at once.
+3378|A ray from the void that erases what it touches.
+3379|All your power in a single bolt.
+3380|The stars fall on your enemies.
+3381|The sun goes out and what's beneath it disappears.
+3382|A lance of ice that wounds and freezes the feet.
+3383|A blizzard spins around you and slows everyone.
+3384|A poisoned thorn that keeps doing damage.
+3385|Roots burst from the ground and trap the enemies in the area.
+3386|The forest embraces you and your friends and heals you.
+3387|A breath of frost forward that slows everyone.
+3388|The spirit of the stag runs with you.
+3389|You run with the whole wild herd.
+3390|Flowers sprout at your feet and heal you little by little.
+3391|Winter arrives at once and freezes everything around you.
+3392|A fist of stone that shakes and stuns.
+3393|You cover yourself in bark as hard as stone.
+3394|A wave of poisoned thorns forward.
+3395|Fist-sized hail falls over the area.
+3396|Nature is reborn around you and greatly heals the whole party.
+3397|The earth rises in fury and traps everyone.
+3398|A quick claw of ice, your go-to attack.
+3399|A wave of earth and stones forward.
+3400|The great frost wave: wider and colder.
+3401|A strong poison that works for a long time.
+3402|A whole ice age in an instant.
+3403|A fist the size of a mountain.
+3404|A lance torn from a glacier.
+3405|The ultimate earth fist.
+3406|The ultimate ice lance.
+3407|Ice bursts around you.
+3408|All of nature heals you and your party.
+3409|The forest takes over your body: for a few seconds you're almost unstoppable.
+3410|An avalanche with a life of its own buries the group.
+3411|A wall of poisonous brambles grows forward.
+3412|The sap of the mother tree heals all your people.
+3413|A crack of ice opens in a straight line.
+3414|The mountain gets angry at a single enemy.
+3415|An icy deluge like those from before the world.
+3416|The whole forest wakes up and fights at your side.
+3417|You raise your shield and take whatever comes. Each blow you block gives you a charge of Momentum.
+3418|You roll in the direction you're walking, or away from the enemy if you're standing still. Nothing touches you while you roll.
+3419|You vanish and appear a few steps away. It frees you from roots and slows.
+3420|Huge roots sprout around you and pin everyone nearby.
+3421|The cheapest rune: a dart of energy for anyone.
+3422|Heals on the spot even if you have no mana left.
+3423|Leaves a bonfire on the ground: whoever steps on it burns.
+3424|A bolt that jumps between enemies.
+3425|Leaves the enemy pinned in place, ideal for escaping or surrounding it.
+3426|A great explosion of fire to clear groups.
+3427|An avalanche that wounds and slows the whole group.
+3428|Raises a crystal wall in front of you that no one can cross.
+3429|The most feared rune against a single target.
+3430|A poisonous thorn.
+3431|A shower of stones on the group.
+3432|A lightning storm on the group.
+3433|A strike of light against a single enemy.
+3434|A short and very strong explosion.
+3435|The best heal that fits in a stone.
+3436|A sphere of light follows you and brightens the night and the caves.
+3437|Cleans the poison from your body and heals a little.
+3438|You and party members nearby take 20% less damage.
+3439|You and party members nearby hit 15% harder.
+3440|You and party members nearby recover 2% of your mana every second.
+3441|Brings the next creature you chose in the Souls tab of the book. It fights with you and takes hits for you. One at a time up to level 30, two up to 80 and three after that.
+3442|Your creatures hit 40% harder and 40% more often.
+3443|You take 75% less damage and no one can stun or trap you.
+3444|No blow reaches you while it lasts, and it frees you if you were trapped or slowed.
+3445|You run 40% faster. It adds to what your boots and mount give you.
+3446|You run 75% faster. It adds to what your boots and mount give you.
+3447|Nearby enemies, bosses included, leave your companions and go after you. They deal 20% less damage to you.
+3448|All your damage goes up 35%, hits and spells.
+3449|All your damage goes up 35% and you don't miss a single hit.
+3450|Hits drain mana instead of life. It breaks if you run out of mana.
+3451|You and nearby allies recover 4.5% of maximum life every second.
+3452|You take 60% less damage.
+3453|You recover mana ten times faster.
+3454|Lights up your surroundings. Costs nothing while it lasts.
+3455|You recover 1.1% of your maximum life every second.
+3456|You recover 2.2% of your maximum life every second.
+3457|You deal 35% more damage and take 60% less.
+3458|Common monsters don't see you until you attack. Bosses aren't fooled.
+3459|Save it for when the boss gets enraged.
+3460|Cast it right before everyone unleashes their strong powers.
+3461|Very good for druids and mages in long fights.
+3462|It costs more mana the stronger the creature is. They last five minutes or until they fall.
+3463|Use it when your creatures are already attacking.
+3464|Use it right when the enemy signals its strong blow.
+3465|Use it when the red circle appears on the ground.
+3466|For traveling, chasing or escaping.
+3467|For long journeys and emergency escapes.
+3468|Use it when your party is in trouble.
+3469|Activate it right before your strongest hits.
+3470|Put it up before you get surrounded, with full mana.
+3471|Very good in a party, against bosses.
+3472|Save it for the boss's strong blow.
+3473|Use it when you're running out of mana.
+3474|Put it up at the start of the fight and forget about it.
+3475|It takes a long time to come back: save it for a boss.
+3476|For crossing dangerous areas without fighting.
+3477|Effect
+3478|Lasts
+3479|around you
+3480|No one crosses the wall, neither monsters nor players.
+3481|Heals
+3482|Who
+3483|a companion within
+3484|: the one you pick in the party list, or the most wounded
+3485|you and your party within
+3486|only you
+3487|Your creatures
+3488|recover
+3489|% of their life
+3490|Also
+3491|removes poison instantly
+3492|Damage per second
+3493|each shot
+3494|a single enemy
+3495|everyone around you
+3496|everyone in an area
+3497|everyone in front of you
+3498|everyone in a straight line
+3499|jumps between
+3500|different enemies at once
+3501|the enemy
+3502|Costs
+3503|one of your creatures
+3504|right next to you
+3505|Size
+3506|from the center
+3507|seconds on the ground
+3508|Bleeding
+3509|Burn
+3510|Poison
+3511|damage per second,
+3512|more in total)
+3513|Heals you for
+3514|% of the damage dealt
+3515|Slows
+3516|seconds: they move at less than half speed and attack slower
+3517|Stuns
+3518|seconds without moving or attacking
+3519|Traps
+3520|seconds unable to move
+3521|On bosses these effects last less than half as long.
+3522|Cast it first and keep going with your other attacks while it works.
+3523|Perfect for getting away or escaping.
+3524|It takes a while to come back: save it for the moment that matters.
+3525|Let them surround you before you use it.
+3526|Cast it where the most enemies are bunched up.
+3527|Position yourself so several enemies are in front of you.
+3528|It pays off more when several enemies are close together.
+3529|Range
+3530|Finisher
+3531|spends all your charges of
+3532|. With no charges it hits for
+3533|%; each one adds
+3534|%, and with
+3535|it reaches
+3536|, even if you repeat
+3537|if you don't repeat the same one
+3538|=
+3539|if it's
+3540|and stuns it
+3541|and splashes
+3542|Sets up
+3543|Cost
+3544|one rune, no mana
+3545|Cooldown
+3546|min to repeat it
+3547|s to repeat it
+3548|Heals more the higher your level and magic.
+3549|Grows with your level, your magic and the power of your equipment.
+3550|Grows with your level, your weapon skill and the strength of your weapon.
+3551|1. Charge and finish
+3552|Each attack
+3553|from the last one gives you a charge of
+3554|(the diamonds under your life). The
+3555|, with a golden border, spend them all: empty they hit weakly (
+3556|%) and with 5 they hit for double. Repeating the same one doesn't charge
+3557|If the button glows, that power will combo with the enemy you have targeted. Each combo gives you another charge.
+3558|3. Defend in time
+3559|When a strong monster shows
+3560|and a red circle, you have one second: get out, use your defense or stun it to
+3561|the blow. Interrupting it also gives you a charge.
+3562|4. Break the boss's guard
+3563|Bosses have a golden bar next to their life. It fills up with
+3564|, with finishers at
+3565|, by stunning them and by
+3566|interrupting their
+3567|blows. When it fills up they're defenseless for 4 seconds and take 35% more damage: save your best powers for that. If you stop pressing, they recover.
+3568|Your vocation
+3569|Cooldowns
+3570|There are three groups that don't get in each other's way: attack (2 s, and 4 s for ultimates), healing (1 s) and support (2 s). While your attack recharges you can heal or use your defense. If you press a bit early, it goes off as soon as it can.
+3571|, except runes: those always charge
+3572|and you hit it with
+3573|an area attack
+3574|A companion can start it.

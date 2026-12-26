@@ -1,0 +1,506 @@
+999|Rock Crab
+1000|Hill Troll
+1001|Minotaur
+1002|Renegade Dwarf
+1003|Wild Elf
+1004|Orc Warrior
+1005|Orc Shaman
+1006|Lizardman
+1007|Lizard Templar
+1008|Dragon Hatchling
+1009|Dragon
+1010|Frost Dragon
+1011|Sand Scorpion
+1012|Desert Thief
+1013|Mummy
+1014|Sacred Scarab
+1015|Pharaoh's Guard
+1016|Sand Guardian
+1017|Black Panther
+1018|Pirate
+1019|Imp
+1020|Demon
+1021|White Wolf
+1022|War Wolf
+1023|=
+1024|Ice Barbarian
+1025|Ice Golem
+1026|Cyclops
+1027|Gargoyle
+1028|Void Gargoyle
+1029|War Golem
+1030|Mutant
+1031|Void Cultist
+1032|Ancient Skeleton
+1033|Greater Ember Skeleton
+1034|Necromancer
+1035|Death Knight
+1036|Giant Rat
+1037|Swamp Drowned
+1038|Mire Witch
+1039|Giant Spider
+1040|Ancestral Troll
+1041|Orc Warchief
+1042|Root Colossus
+1043|Deep Weaver
+1044|Earth Devourer
+1045|Behemoth
+1046|The First Clay
+1047|Iron Cyclops
+1048|Minotaur Colossus
+1049|Granite Sentinel
+1050|Adamant Golem
+1051|Quarry Titan
+1052|Pillar Guardian
+1053|Lord of the Inferno
+1054|Magma Dragon
+1055|Hellspawn
+1056|Archdevil
+1057|Herald of Ash
+1058|Yeti Patriarch
+1059|Blizzard Wraith
+1060|Glacial Colossus
+1061|Frost Serpent
+1062|Knight of Eternal Ice
+1063|Child of Winter
+1064|Undergrowth Sorceress
+1065|Alpha Lizard
+1066|Silk Matriarch
+1067|Dark Ent
+1068|Spectral Hunter
+1069|King of Muck
+1070|Priest of Anubet
+1071|Royal Mummy
+1072|Emperor Scorpion
+1073|Avatar of Sand
+1074|Forgotten Pharaoh
+1075|Devourer of Suns
+1076|Void Seer
+1077|Abyssal Stalker
+1078|Void Dragon
+1079|Abyss Reaper
+1080|Echo of Nothing
+1081|Cursed Knight
+1082|Lich
+1083|Tomb Executioner
+1084|Ivory Guard
+1085|Ancestral Lich
+1086|Graveless King
+1087|Vampire
+1088|Noble Vampire
+1089|Fallen Inquisitor
+1090|Count's Shadow
+1091|Crypt Beast
+1092|Lizard Hatchling
+1093|Dwarf Pickpocket
+1094|Young Minotaur
+1095|Orc Recruit
+1096|Orc Scout
+1097|Cabin Boy
+1098|Elf Apprentice
+1099|Void Initiate
+1100|Small Gargoyle
+1101|Broken Golem
+1102|Changed Neighbor
+1103|Furnace Spark
+1104|Young Scorpion
+1105|Copper Scarab
+1106|Jackal
+1107|Nameless Mummy
+1108|Young Panther
+1109|White Wolf Pup
+1110|Young Barbarian
+1111|Young Yeti
+1112|Skeleton Guard
+1113|Ferum, Lord of the Tunnel
+1114|Whisper of the Void
+1115|Anubet, the Weigher
+1116|the Old
+1117|the Terrible
+1118|Two Crowns
+1119|the Hungry
+1120|Broken Hand
+1121|the Blind
+1122|the Eternal
+1123|Cold Blood
+1124|the Traitor
+1125|Mordak, the Tombless
+1126|has fallen!
+1127|You defeated
+1128-1145=
+1146|Lucia
+1147|Fatima
+1148=
+1149|Brigida
+1150-1157=
+1158|Father Anselmo
+1159|Mother Irina
+1160|Father Dorim
+1161|Sylph Naia
+1162|Friar Lodo
+1163|Imam Yusuf
+1164|High Priest Khafen
+1165|Mother Elena
+1166|Shaman Tau
+1167|Father Ron
+1168=
+1169|Father Gris
+1170|Father Pico
+1171|Mother Soot
+1172-1196=
+1197|Anchor
+1198=
+1199|Gears
+1200|Old Pick
+1201|Vulcan
+1202=
+1203|Durin Kettles
+1204|Soot Shortbeard
+1205|Smudge Coldiron
+1206|Hilda Clouds
+1207|Jasmine
+1208-1211=
+1212|Seawolf
+1213|Captain Aster
+1214|Captain Zafir
+1215|Captain Nebka
+1216|Captain Vela
+1217|Captain Caiman
+1218|Captain Hook-Hand
+1219|Captain Fjord
+1220|Captain Mist
+1221|Captain Riel
+1222|Captain Steam
+1223|Captain Sol
+1224|Trainer
+1225|Shopkeeper
+1226|Trade
+1227|Temple Guide
+1228|Ask for help
+1229|Banker
+1230|Open the bank
+1231|Blacksmith
+1232|See the smithy
+1233|Captain
+1234|Engineer
+1235|Carpet Rider
+1236|Fly
+1237|Gambler
+1238|Play dice
+1239|Keep your voice down. The banker thinks I sell buttons.
+1240|Two dice for you, two dice for me. The highest number takes it all. Ties are mine, a man has to eat.
+1241|I don't play with anyone below level 20. I have principles. A few.
+1242=
+1243|See the trunks
+1244|I come from far away and I leave on Sunday. What I bring never comes twice.
+1245|There's only one of each in the whole world. Leave it, and you'll see it on someone else.
+1246-1250=
+1251|Guard of
+1252-1254=
+1255|Sentinel of the Pass
+1256|Bridge Guard
+1257|This is the only pass between the jungle and the desert. The rest is stone.
+1258|There's a tunnel further north, under the mountains. Those who cross it at night don't talk about it.
+1259|Halt. This is the only bridge between north and south. The dwarves raised it and the dwarves keep it.
+1260|To the north lie Lirien and Aelunor. To the south, Khazgar, Valdoria and Vadoscuro.
+1261|Ferryman
+1262-1268=
+1269|Elias
+1265|Fermin
+1270|Tired of this island already? I'll take you wherever you want.
+1271|I don't stray far from the dock. Neither should you.
+1272|Sword, bow, fire or root: I teach everyone, if they bring the level and the gold.
+1273|Every spell asks for its level. The great ones ask for a hundred, and some for more.
+1274|Welcome to
+1275|. Potions, runes and anything that fits in a backpack.
+1276|I also buy whatever you bring from outside.
+1277|Rest. You are safe in
+1278|If I bless you here, you'll wake up in this temple when you fall.
+1279|Your vault is the same in every city.
+1280|Gold you keep here is never lost.
+1281|The steel of
+1282|holds. Whoever wears it, we'll see.
+1283|I buy old iron and improve what you're wearing.
+1284|The steamboat sails the river below. It smells of coal, but it gets there.
+1285|There's no other way from Khazgar to Minaferro.
+1286|My carpet touches neither ground nor water. Just don't lean over the edge.
+1287|I only fly where another carpet rider is waiting for me.
+1288|All aboard! Name the port and we set sail.
+1289|The sea is long, but I make it short.
+1290|to the east
+1291|to the northeast
+1292|to the north
+1293|to the northwest
+1294|to the west
+1295|to the southwest
+1296|to the south
+1297|to the southeast
+1298|. Go at level
+1299|or higher.
+1300|Go up to floor
+1301|Go outside
+1302|Come out on the other side of the mountains
+1303|Go down to floor
+1304|Enter:
+1305|Enter: Mountain Tunnel (level
+1306|Return to the Village of Ashes
+1307|The port you left from
+1308|Gather 5 keepsakes for the captain of Yelmar and this route opens
+1309|The first time you can only get here from Bahía Corsaria
+1310|The captain asks you for 5 keepsakes from other cities
+1311|The first time you can only get here from Valdoria
+1312|Hunting island
+1313|Outskirts of
+1314|Cave in
+4610|See those dummies? Not one has complained yet. You won't either.
+4611|I teach knights what I know, if they bring the level and the gold. Everyone else, I teach to step aside.
+4612|And if you want to dress your steel in something more than pride, bring me materials. I'll handle it.
+4613|Close the door, you're fogging up my sight.
+4614|A paladin hits twice: when he breathes and when he lets go. I teach you both.
+4615|The feathers on my helmet aren't for show. Well, some are. Ask me.
+4616|Fire teaches anyone who watches it long enough. I charge because I explain faster.
+4617|Every spell asks for a level. It's no whim: it's so you're not the first thing to burn.
+4618|My tomes and crystals have a price too. Not everything is paid in gold.
+4619|Step softly. What hangs from the ceiling is still drying.
+4620|The forest heals, and it bites too. I teach druids both things.
+4621|Bring me what the earth asks for, and I'll give you something so it knows you.
+4622|Shepherd of Souls
+4623|Keep your voice down. Not out of respect: if you wake them all, no one can put them back to sleep.
+4624|Everything you defeat leaves something behind. I teach summoners to pick it up and ask it a favor.
+4625|Defeat the same creature five times and you'll know its name. The name is enough to call it.
+4626|Welcome to the depot. What you keep here is safer than in your backpack.
+4627|Stand on a red tile and open your locker. They all lead to the same vault, yours.
+4628|I look after your gold too. What you carry can be lost if you fall; what's in the bank, never.
+4629|Watch the sparks! This steel doesn't bend itself.
+4630|I sell steel, crossbows, staves and armor. Everyone wears what their trade and level can bear.
+4631|Bring me gold and old bones and I'll improve what you're wearing. For the last strike of the forge I need a Guardian's seal.
+4632|Innkeeper
+4633|Come in, come in! The fire is always lit here.
+4634|They say you can hear digging under the cemetery at night... and no one is digging.
+4635|When there's work for someone brave, you'll hear it from me.
+4636|Shopkeeper
+4637|Fresh potions and newly carved runes. Don't go down to the crypt without them.
+4638|The red ones close wounds and the blue ones restore mana. Don't mix them up.
+4639|And I buy what you bring from the crypt: tails, bones, old iron... Everything is useful to someone.
+4640|Priest
+4641|May the flame keep you, traveler.
+4642|If you fall in battle, you'll wake up here, on the circle.
+4643|I can heal you, and bless you too: each blessing makes you lose less if you fall, and helps you keep your backpack.
+4644|Want to live in this city? Become a resident and you'll revive in this temple.
+4645|The south gate is open, but the forest doesn't forgive. Go down to the crypt first, and head out once you're level 6 or higher.
+4646|Wolves hunt in packs and spiders are venomous. Don't wander in among the trees.
+4647|If things go badly, run to Bram's camp, to the southwest. They don't go in there.
+4648|My rounds go as far as the square. All quiet, for now.
+4649|Did you see the blue light in the crypt? It wasn't there last week.
+4650|Scout
+4651|Sit by the fire. As long as it burns, nothing from the forest comes near.
+4652|To the south is the wolves' den, and to the east, across the river, the spiders' clearing.
+4653|Something old woke up in the cursed clearing, with horns and fire in its chest. Don't go without level 10 and good potions.
+4654|The east road leads to Puerto Bruma. It's full of bandits, but you can get through now.
+4655|Captain of the Black Gull
+4656|Ahoy there on the dock! This is the Black Gull, and she still floats.
+4657|There are other cities beyond the fog. When it lifts, we sail.
+4658|Something big passed under my keel last night. It wasn't a whale.
+4659|Fresh fish! Well... fresh from yesterday.
+4660|The nets have been coming up torn for a week. Something bites them from below.
+4661|If you're looking for trouble, put your ear to the old grate, next to the green stall.
+4662|Welcome to The Broken Anchor. The soup is fish. Everything is fish.
+4663|The sailors say the lighthouse keeper hasn't come down in a month.
+4664|Rest your feet. The sea isn't going anywhere.
+4665|Potions, runes and rope. If the ship doesn't bring it, I don't have it.
+4666|I'll buy hides, fangs and spider silk. In the port nothing goes to waste.
+4667|It's the same vault as in the Village of Ashes. What you left there is here.
+4668|Gold in the bank is never lost, not even at the bottom of the sea.
+4669|Shipwright
+4670|This hull will be ready before winter. If winter waits.
+4671|The wood comes from the forest. Since the Cursed Guardian woke up, it costs double.
+4672|Harbor Guard
+4673|Welcome to Puerto Bruma. You're safe in here.
+4674|The big depot is to the right of the seafront. The tavern, next to the anchor square.
+4675|Train while you're away
+4676|Druid Statue
+4677|Summoner Statue
+2422|Laundress
+2423|Cooper
+2424|Lifelong Resident
+2425|Street Seller
+2426|Mason
+2427|Lady of the Court
+2428|Baker
+2429|Scribe
+2430|Florist
+2431|Woodcutter
+2432|Seamstress
+2433|Merchant
+2434|Beltran
+2435|Damian
+2436|=
+2437|Horace
+2438-2440=
+2439|Matias
+2441|Quentin
+2442|Saul
+2443|Ulysses
+2444|Zacarias
+2445-2447=
+2448|Clio
+2449-2450=
+2451|Ines
+2452|=
+2453|=
+2454|Pia
+2455-2458=
+2459|Breeze
+2460|The river rises every moon. My grandfather said the old bridge sank a finger a year.
+2461|If you go north, there's only one crossing: the dwarves' bridge. There is no other.
+2462|In the south quarter the houses lean on each other. Take one away and they all fall.
+2463|No one locks their door here. There's nothing to steal anyway.
+2464|The king hasn't left the castle since the lighthouse tower went dark.
+2465|They say at night you can hear footsteps in the throne room. And the king sleeps upstairs.
+2466|The clock in the square stopped a year ago. And still, it strikes the hour once every night.
+2467|No one wants to go up and fix it.
+2468|Looking for work? Ask at the tavern. Not Tobias, the other one: the one at the One-Eyed Boar.
+2469|Those who hunt in the Old Hills come back limping. Those who don't come back don't limp.
+2470|To reach the desert you have to take a ship. There used to be a land bridge... the sea swallowed it.
+2471|The captain will tell you which ports he calls at. Not every ship goes everywhere.
+2472|I moved across the river, to the good quarter. Now I pay double and sleep just as badly.
+2473|Mind the king's flowers!
+2474|The mill grinds at night, when no one is looking. I don't ask.
+2475|The bread came out blacker than usual today.
+2476|My brother went to Yelmar looking for gold. Only his dog came back.
+2477|To get to Yelmar you have to leave from Bahía Corsaria. No other captain dares.
+2478|The dwarves have a boat that sails under the earth. I swear it.
+2479|It leaves Khazgar and arrives in Minaferro, where there are more orcs than stones.
+2480|I'm going to be a knight! My mom says to eat first.
+2481|Is it true there's a man in the crypt who won't die?
+2482|You can't catch me, you can't catch me!
+2483|My dog only bites bad people. He didn't bite you.
+2484|I threw a rock at the clock and it rang. Don't tell anyone!
+2485|King Aldemar
+2486|King of Valdoria
+2487|Come closer, traveler. Few get this far without being called.
+2488|My kingdom ends at the sea. Only the captains know what lies beyond.
+2489|There was a time when you could walk all the way to the pyramids. One night the earth split... and dawn hasn't come since.
+2490|If you truly wish to serve me, grow strong and come back alive. It's the one thing no one has done.
+2491|=
+2492|Royal Guard
+2493|The throne room is open to all. Weapons, sheathed.
+2494|=
+2495|The king receives anyone. Whether he answers is another matter.
+2496|=
+2497|Innkeeper of the One-Eyed Boar
+2498|See the tavern
+2499|Welcome to the One-Eyed Boar! The boar is the one on the wall. The eye was my fault.
+2500|If you go down to the caves, come back and tell us. The first mug is free for those who return.
+2501|That one in the corner hasn't spoken in three days. When he does, you won't like it.
+2502|The Quiet One
+2503|Stranger
+2504|It wasn't the caves that opened. It was something pushing from below.
+2505|=
+2506|Bard
+2507|I have a song about the king, but they ask me not to sing it before dinner.
+2508|Every city has its song. No one knows Yelmar's anymore.
+2509|=
+2510|Greengrocer
+2511|Carrots! Cabbages! They grow without sun, don't ask how!
+2512|=
+2513|Fishmonger
+2514|All from the river. Anything with three eyes is half price.
+2515|=
+2516|Cheesemaker
+2517|Try the aged one. It's been there since before the sun went out.
+2518|=
+2519|Baker
+2520|Bread from the mill, freshly baked. Why does it crunch like that? Better not look.
+2521|=
+2522|Neighbor
+2523|I tell Olga the clock rang last night. Olga says I'm crazy.
+2524|=
+2525|Neighbor
+2526|He's crazy. Although... I heard it too.
+2527|=
+2528|Beggar
+2529|A coin for old Ciro... I was an adventurer once too. I went down once. Once.
+2530|Don't go into the caves without a blessing, lad. I lost everything but my life, and some days I regret that.
+2531|=
+2532|Gravedigger
+2533|I bury them by day. Well, at the hour that used to be day.
+2534|Lately I've been digging the same hole twice. Don't ask me to explain it.
+2535|Poppy
+2536|King's Gardener
+2537|This pond is the only thing in Valdoria that hasn't changed.
+2538|If you sit on the bench and don't talk, sometimes a frog sings.
+2539|=
+2540|Fisherwoman
+2541|They bite better from the bridge. What bites is another story.
+2542|Girl
+2543|Boy
+2544|Cinnamon
+2545|Cinder
+2546|Speck
+2547|Flea
+2548|Dog
+2549|Woof!
+2550-2553=
+2554|Patrol of
+2555|Move along. All in order, for now.
+2556|Shadow
+2557|Whiskers
+2558|Ash
+2559|Moon
+2560|Crumbs
+2561|Cloud
+2562|Pepper
+2563|Soot
+2564|Rascal
+2565|Honey
+2566|Meow.
+2567|(Stares down at you as if it owned the street.)
+2568|Purrr... purrr...
+2569|(Flicks its tail. It has no plans to come down.)
+2570|Cat
+2571|When the sun went out, we were already living in the dark here. We barely noticed.
+2572|If you go down to the crypt, close it on your way out. There's a draft.
+2573|The fire in the square burns lower today. Bad sign.
+2574|Tobias says he hears digging under the cemetery. I don't hear anything. I don't want to hear anything.
+2575|New around here? Buy potions from Mirna before you play the hero.
+2576|And keep your gold in the depot. The dead don't give it back.
+2577|My father raised that wall. He said it was so nothing could get in. Now I think it was so nothing could get out.
+2578|The rest of the world is to the north. Fifteen cities, they say.
+2579|The houses in this village have cats on the roof. The ones without a cat have something else.
+2580|Look up every now and then.
+2581|I come to leave them flowers. There aren't many, but they grow without light.
+2582|The stone angel used to face the other way.
+2583|No boats went out today. The water is too still.
+2584|The lighthouse keeper hasn't come down in a month. We leave food at his door and it disappears.
+2585|Smell that? Salt and tar. That's what honest money smells like.
+2586|The fog ate two ships this year. One came back, with no one aboard.
+2587|My husband mends nets. I mend my husband.
+2588|Don't go near the old grate at night.
+2589|I unloaded crates all day and no one would tell me what's in them.
+2590|One of them was making noise.
+2591|The forest takes you to the village. The sea, anywhere.
+2592|Rufo sails whenever he feels like it, but he sails.
+2593-2597=
+2598|The Stonecutter's Widow
+2599|=
+2600|Vegetable Grower
+2601|Lady Leocadia
+2602|Moneylender
+2603|Gold won't keep you warm, but it buys firewood.
+2604|Aldric counts the coins twice. That's why I trust him.
+2605-2608=
+2609|Dockworker
+2610|=
+2611|Net Mender
+2612|Uncle Fishhook
+2613|Retired Sailor
+2614|=
+2615|Shellfish Gatherer
+2616|Elias Windward
+2617-2618=
+2619|Carpenter's Apprentice
+2620|=
+2621|Pearl
+2622|Sardine
+2623|Foam

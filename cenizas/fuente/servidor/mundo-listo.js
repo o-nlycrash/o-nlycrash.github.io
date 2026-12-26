@@ -3148,15 +3148,16 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
   anotaC(j, a, m) {
     const t = Date.now();
     this.S.exec("INSERT INTO chat(de,a,n,m,t) VALUES(?,?,?,?,?)", j.uid, a, j.n, m, t);
-    if ((this.nch = (this.nch || 0) + 1) % 200 === 1) this.S.exec("DELETE FROM chat WHERE t<? OR (t<? AND (a='*' OR a LIKE '#%'))", t - 5184e6, t - 2592e5);
+    if ((this.nch = (this.nch || 0) + 1) % 200 === 1) this.S.exec("DELETE FROM chat WHERE t<? OR (t<? AND (a='*' OR a='*en' OR a LIKE '#%'))", t - 5184e6, t - 2592e5);
   }
-  m_ch(j) {
+  m_ch(j, d) {
+    if (d && d.i === "en") j.en = 1;
     const M2 = (k, l) => this.q("SELECT de,n,m,t FROM chat WHERE a=? ORDER BY id DESC LIMIT ?", k, l).reverse().map((q) => [q.n, q.m, q.t, q.de === j.uid ? 1 : 0]);
-    const S = this.q("SELECT c.id,c.de,c.a,c.n,c.m,c.t,c.le,j.n AS o FROM (SELECT * FROM (SELECT * FROM chat WHERE a=? ORDER BY id DESC LIMIT 150) UNION SELECT * FROM (SELECT * FROM chat WHERE de=? AND a NOT LIKE '#%' AND a<>'*' ORDER BY id DESC LIMIT 150)) c LEFT JOIN jug j ON j.uid=CASE WHEN c.de=? THEN c.a ELSE c.de END ORDER BY c.id DESC LIMIT 200", j.uid, j.uid, j.uid).reverse().map((q) => {
+    const S = this.q("SELECT c.id,c.de,c.a,c.n,c.m,c.t,c.le,j.n AS o FROM (SELECT * FROM (SELECT * FROM chat WHERE a=? ORDER BY id DESC LIMIT 150) UNION SELECT * FROM (SELECT * FROM chat WHERE de=? AND a NOT LIKE '#%' AND a NOT LIKE '*%' ORDER BY id DESC LIMIT 150)) c LEFT JOIN jug j ON j.uid=CASE WHEN c.de=? THEN c.a ELSE c.de END ORDER BY c.id DESC LIMIT 200", j.uid, j.uid, j.uid).reverse().map((q) => {
       const y = q.de === j.uid ? 1 : 0;
       return [q.o || q.n, q.m, q.t, y, y || q.le ? 0 : 1];
     });
-    this.manda(j, { t: "ch", s: S, g: M2("*", 50), c: j.clan ? M2("#" + j.clan.id, 50) : [] });
+    this.manda(j, { t: "ch", s: S, g: M2("*", 50), ...j.en ? { e: M2("*en", 50) } : {}, c: j.clan ? M2("#" + j.clan.id, 50) : [] });
   }
   m_cv(j, d) {
     const o = this.uidDe(d.n);
@@ -3165,12 +3166,15 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
   m_c(j, d) {
     const t = Date.now(), m = txt(d.m, 240);
     if (!m || t < j.tc) return;
-    j.tc = t + (d.k === "todos" ? 3500 : 900);
+    j.tc = t + (d.k === "todos" || d.k === "en" ? 3500 : 900);
     const o = { t: "c", k: d.k, n: j.n, id: j.id, m };
     if (d.k === "todos") this.anotaC(j, "*", m);
+    else if (d.k === "en") this.anotaC(j, "*en", m);
     else if (d.k === "clan" && j.clan) this.anotaC(j, "#" + j.clan.id, m);
     if (d.k === "todos") for (const q of this.J.values()) q !== j && this.manda(q, o);
-    else if (d.k === "grupo") {
+    else if (d.k === "en") {
+      for (const q of this.J.values()) q !== j && q.en && this.manda(q, o);
+    } else if (d.k === "grupo") {
       if (j.g) for (const q of j.g.l) q !== j && this.manda(q, o);
     } else if (d.k === "clan") {
       if (j.clan) for (const q of this.J.values()) q !== j && q.clan && q.clan.id === j.clan.id && this.manda(q, o);

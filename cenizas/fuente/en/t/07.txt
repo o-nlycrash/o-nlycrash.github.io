@@ -1,0 +1,619 @@
+0|Knight
+1|=
+2|Paladin
+3|Mage
+4|Druid
+5|Summoner
+7|Quest:
+8|Accept
+9|Claim reward
+10|Next
+11|Goodbye
+13|Go through the north gate
+14|Climb up to the port
+15|Go down to the sewers
+16|Look at the grate
+17|You hear water under the grate... and something dragging itself along. It's padlocked.
+18|Knock on the lighthouse door
+19|No one answers. The lighthouse beam keeps turning by itself.
+20|Board the ship
+21|=
+22|Go down to the crypt
+23|Go up to the village
+24|Go down to the Pits
+25|Sealed grate
+26|The grate won't budge. Defeat the Guardian to open it.
+27|Go up to the crypt
+28|The world couldn't be loaded. Check your connection.
+29|Open locker
+30|Take all
+31|Open body (
+32|Open body
+33|Dig here
+34|Pick up
+35|Offline training
+36|Talk to
+37|=
+38|· safe zone
+39|=
+40|· Forest gate
+41|· Anchor Square
+42|· Seafront
+43|Family house
+44|Hunter's house
+45|Herbalist's house
+46|Crypt entrance
+47|Cemetery
+48|South gate
+49|North gate
+50|Temple · safe zone
+51|Shop
+52|Depot · safe zone
+53|Tavern
+54|Blacksmith's house
+55|Village of Ashes
+56|The map couldn't be loaded. Check your connection.
+57|Fight
+58|Spell bar
+59|Windows
+60|Attack / next enemy
+62|Life Potion
+63|Mana Potion
+64|Open the nearby body; again, take all
+65|There are no bodies nearby.
+66|Use, open or talk
+67|Mount or dismount
+68|Chase or stand still
+70|Spellbook
+71|Map
+72|Quests
+73|Cyclopedia
+74|Settings
+75|Keys
+76|You'll mount up when you go out to the street.
+77|Move away from enemies to change.
+78|Close view
+79|Medium view
+80|Far view
+82|You can't ride in here. Go out to the street.
+83|You don't have a mount yet. Look for the stable quests in Valdoria.
+84|You're on your way. Move to stop.
+85|World
+86|Crypt
+87|Crypt, floor 2
+88|Forest
+89|Sewers
+93|Boss
+94|Guard broken
+95|Against players
+96|Miraculous escape
+97|Fell
+98|Streak
+99|In a party
+100|Event
+101|Suspicious
+102|Replays
+103|Looking for replays…
+104|They couldn't be fetched. Check that you're online and try again.
+105|Close
+106|All
+107|Saved
+108|There are none of this kind.
+109|There are no replays yet. They're recorded automatically when someone fights on the new version.
+110|someone who doesn't want to appear
+111|View
+112|Delete
+113|Stop keeping
+114|Keep forever
+115|Are you sure?
+116|Go somewhere safe, out of combat, to watch replays.
+117|Downloading…
+118|That replay couldn't be opened.
+119|Adventurer
+120|Preparing the replay…
+121|This browser can't export video. Open it on your computer with Chrome.
+122|Moment of the fight
+123|Speed
+124|Zoom out
+125|Zoom in
+126|Names
+127|Mark
+128|Data
+129|Download the fight data
+130|Exit
+131|Pause
+132|Play
+133|Camera:
+134|hero
+135|=
+136|=
+137|■ End clip
+138|● Record clip
+139|Fight replays
+140|Your fights may appear in the game's videos
+141|We keep fight replays for 7 days to improve the game, detect cheating and make videos for social media. Your character and its name are shown. The chat is never saved.
+142|That's fine
+143|I don't want to appear
+144|Game
+145|Not obtained
+146|Your character
+147|Outfit and colors
+148|Opens right here, without leaving the game
+149|Change
+150|Players' recorded fights. Only you see this
+151|Open
+152|Appear in videos
+153|Your fights may appear with your name in the game's videos. They're deleted after 7 days. If you turn it off, they aren't recorded, and you appear without a name in other people's
+154|Combat buttons
+155|In an arc they leave more of the screen free
+156|Arc
+157|Bar
+158|Aim by hand
+159|Drag the power button and release wherever you want. A tap goes straight to the target
+160|Aim with the mouse
+161|Holding: keep the key down, aim and release. Always: the power goes straight to where the mouse is
+162|=
+163|Holding
+164|Always
+165|Fight back
+166|If you're hit and have no target, you attack back
+167|What each body leaves
+168|A short line when you win, with each thing in the color of its value: gray, green, blue, purple, yellow, and orange for unique ones
+169|Everything
+170|Only the good stuff
+171|When you approach a body
+172|Open: you choose what to take. Take all: it goes straight to your backpack
+173|Follow the target
+174|Vibrate when hit
+175|Change the key for each action
+176|Configure
+177|Display
+178|Monster names
+179|Your life and mana bar
+180|Above your character
+181|Building names
+182|Damage numbers
+183|Button opacity
+184|From the ruby shop
+185|Bought with gold at the bank, under Luxuries
+186|You run
+187|% faster
+188|Dismount
+189|Mount
+190|Music
+191|Effects
+192|Hits, spells and buttons
+193|Ambience
+194|Wind, sea and dripping caves
+195|Voices
+196|What the townsfolk say
+197|Graphics
+198|Quality
+199|If it's slow, choose Low
+200|=
+201|Low
+202|Medium
+203|High
+204|View distance
+205|Close
+206|Far
+207|Brightness
+208|Full effects
+209|Turn it off to see fewer sparks and smoke
+210|Screen shake
+211|Show FPS
+212|Full screen
+213|What to do at your level
+214|Level
+215|Playing in a party
+216|Tap a player and invite them, up to 6. If your levels aren't too different you share experience and each companion adds 20% more. On the left you see everyone's life. The Druid taps a name on that list to choose who to heal; with no choice, it heals the most wounded.
+217|Team powers
+218|Knight: Challenge and War Cry pull monsters and bosses away, and Shield Wall makes everyone take less damage. Druid: Shared Sap and Distant Embrace heal a companion, and area heals reach the party. Mage: Arcane Edge, everyone hits harder. Paladin: Hunting March, everyone runs faster. Summoner: Tide of Souls, everyone recovers mana.
+219|Boss loot
+220|Everyone gets their own. What you hit, what you withstand and what you heal for others all count: those who contribute more have better luck with rare pieces. If you don't collect it, it waits 7 days in the locker, Rewards tab. A few bosses leave a single body for the first to arrive; the game tells you at the start.
+221|The Path of the Five Gates
+222|An adventure for parties of 3 to 5. Enter through Sibyl, in the square of Valdoria, from level 70, 180 or 320 depending on difficulty. There are five zones, each with a boss and a portal, in 45 minutes and with 10 lives for the whole party. If you fall you return to the start of the zone without losing anything. The big reward can be claimed once a week on each difficulty.
+223|Purchases and refunds
+224|Purchases are final: there are no refunds. Before paying you see what it is and have to accept it. If you paid and didn't receive it, write to us on Discord and we'll sort it out.
+225|What happens if I die?
+226|You lose some experience and revive in the temple of the city where you're a resident. From level 8 on you also drop your backpack with everything inside, gold included. It stays 20 minutes where you fell and is marked on the map, but anyone passing by can open it before you. What you're wearing, the bank and the depot are never lost.
+227|How do I protect my backpack?
+228|Buy blessings at a temple: each one gives a 20% chance to keep it, and with all five it never drops. The soul amulet saves it too, just once. If you have the red mark for killing players, it always drops. The easiest way: put your gold in the bank before you go hunting.
+229|Which city do I go to?
+230|Whichever you like best. They all have monsters for beginners and for high levels: easy ones by the wall, medium ones farther out and all kinds in the caves; each cave shows its level at the entrance, and the deeper you go, the harder it gets. The ship tells you what levels are around each city. If you arrive at a low level, the temple priest has a first quest for you.⏎Ships from Puerto Bruma: Valdoria, Lirien, Aelunor and Vadoscuro. The ship doesn't reach Khazgar or Minaferro: go on foot, or on the carpet that leaves from Dar-Zahir, Edrath, Skarnheim and Issara. The first time, Rathmoor can only be reached from Valdoria, and Yelmar from Bahía Corsaria.⏎Only for the strong: Nightmare Island and the Lava Field.
+231|The quest list covers too much
+232|Tap the little arrow in its corner to minimize it and tap again to open it. If a yellow dot appears, you have something to claim.
+233|Where's the shop?
+234|Every city has a shop, smithy, depot with bank, temple and trainer, near the square. The shop has a striped green awning and a sign with a red flask; the smithy, an orange sign with an anvil; the temple, a red one with a winged sun; the depot, a blue one with a chest; and the trainer, a purple one with a book. Open the map: they're listed there by name. Tap the name and your character walks there on its own.
+235|Charged blows
+236|From around level 12, monsters charge very strong blows. Melee ones mark a red circle; ranged ones, a straight line toward you. You have less than a second: get off the mark, stun them or cover yourself with your defense power. Mana Shield doesn't stop them. Taking two in a row is almost always death.
+237|If you die
+238|You lose experience, about half an hour of hunting, and a fifth of the gold you're carrying. Temple blessings reduce that a lot. The gold in the bank isn't touched.
+239|Pulling monsters together
+240|An angry monster follows you as long as it's on your screen, even if you go quite far from its spot. That way you can gather several and hit them all with an area power. Bosses don't stray as far. If you lose it, it goes back to its place and recovers little by little.
+241|Where can I ride?
+242|On the roads and also in the city streets, with the horseshoe button. When you enter a building you dismount automatically, and when you leave you mount again.
+243|Being a resident of a city
+244|Talk to the temple priest and pay for residency. From then on you revive there.
+245|Food and cooking
+246|Food slowly restores your life and mana while you hunt. You buy it in taverns, and you can also cook dishes there with what animals drop and what you fish.
+247|Fishing
+248|Buy a rod and worms where food is sold, go near the water and tap Fish. When Pull! appears, tap quickly.
+249|Training statues
+250|In the starting village, to the south, left of the wall gate, where Roderic is. There are also statue halls in Valdoria, Khazgar, Dar-Zahir, Edrath, Skarnheim and Rathmoor. Choose what to practice and close the game: your character keeps improving while you're away.
+251|It's the vocation that fights with creatures. Every monster it defeats leaves it its soul: with five of the same species it can call it. You choose them in the spellbook, Souls tab. It has one creature at the start, two from level 30 and three from level 80. Bosses can't be called. Its trainer is Nocturo, in the village cemetery.
+252|Clan wars
+253|The leader challenges another clan in People, Clan. If they accept, for three days their members appear with orange names, and fighting each other doesn't mark anyone. The first to 30 kills wins. Inside cities and against players below level 20 there's still no fighting.
+254|Achievements and titles
+255|In the Quests window, Achievements tab. Each achievement pays gold, and many give a title that others see under your name: choose which one to wear.
+256|City assaults
+257|Once a day, at a surprise time in the afternoon or evening, a horde attacks the outskirts of a city. You get a notice, two crossed swords on the map and how many enemies remain. There are four waves and 25 minutes. Everyone who helps earns a quarter of a level, gold and potions.
+258|Great assault
+259|The first Saturday of each month, at 8 pm New York time. There are seven waves and its boss arrives at the end. You have 45 minutes. It pays three quarters of a level, four times more gold and a title, and its boss drops amulets and rings found nowhere else. The city is announced a week before.
+260|Breaking a boss's guard
+261|Bosses have a golden bar next to their life. Every power that lands raises it a little; you fill it fast with combos, with 5-charge finishers, by stunning them and by interrupting the blows they signal. When it fills they're defenseless for 4 seconds and take 35% more damage. It gets harder each time, and if you stop attacking it recovers. Your vocation's combos are in the spellbook.
+262|What do I spend my gold on?
+263|The smithy has equipment for every level, and two versions of each weapon and armor: True gives critical hits and Thirsty gives you back life or mana; Igneous protects from fire and death, Glacial from ice and earth. You can also forge up to +10, enchant and engrave. The bank has the Works of the Realm and the Luxuries. And every Monday the traveling merchant changes cities.
+264|Forging from +6 to +10
+265|Up to +5 forging always succeeds. From there on it can fail: you lose the gold, the bones and the seals, but the piece never drops a level or breaks. You see the odds before paying.
+266|Engraving a piece
+267|From level 25, at any blacksmith. It gives what you're wearing a random bonus, in five qualities. You can repeat it and keep the best. It only works while you wear that same piece.
+268|Works of the Realm
+269|At the bank. Everyone pools gold for a work; when it's completed, everyone gets a day of more experience, more coins or more rare pieces.
+270|Traveling merchant
+271|Ismael arrives in a different city every Monday, near the trainer. He brings rare pieces of which there's only one in the whole world, and you can buy one of each.
+272|Lefty's dice
+273|He hides in a corner of the depot in a few faraway cities. It's played only with in-game gold, from level 20 and with a daily limit. You win about 44 out of every 100: over time, he wins.
+274|Where to get rare equipment
+275|Rare pieces are slightly better than smithy ones of the same level. From level 70 monsters drop them now and then, and dungeon bosses much more often. Sell what you don't use on the market.
+276|World boss
+277|On Fridays and Sundays at 8 pm New York time an enormous boss attacks, and everyone together has half an hour to bring it down. Everyone gets their own loot. In Quests, Agenda, you can see who's coming, where, and the time on your clock.
+278|Enchantments
+279|From level 30, any blacksmith can enchant your weapon, shield, helmet, armor and boots with monster materials: life steal, critical hit, protection, speed and more. They last 20 hours and are only used up while you fight.
+280|Ilva's Diary and the treasures
+281|There are 24 pages lost around the world that tell what happened here. In Cyclopedia, Story, you can see where each one is said to be. Every three pages bring a riddle: solve it, go to the place, look for a glimmer on the ground and dig.
+282|Bodies and loot
+283|Tap a body to open it and choose what to take. For the first few seconds it belongs only to whoever defeated it; after that, first come, first served.
+284|Talking in private
+285|Tap the little green circle with the number of players online and choose a name: you can whisper, add them as a friend or invite them to your party. Each whisper has its own tab in the chat.
+286|Windows your way
+287|On a computer, drag the side windows to arrange them and use the pin to fix them in place. On a phone you can leave open the ones you want in view.
+288|While you play online, the movements of some fights are saved for 7 days. They're used to improve the game, detect cheating and make videos for social media, where your character and its name are shown. The ones we choose for a video are kept longer. The chat and whispers are never saved. You can turn it off whenever you want in Settings, Game, Appear in videos.
+289|I found a bug
+290|In Settings, Community, tap Report. Serious errors are reported automatically.
+291|Report a bug
+292|Tell me what happened and where. I read it and fix it
+293|Report
+294|=
+295|News, help and people to play with
+296|Join
+297|Donate to the game
+298|One-time payment with Stripe. It helps keep the game going and gives no advantages. It's a final contribution, non-refundable. If you're a minor, ask an adult for permission.
+299|Log in with an account to do it
+300|Exit to start screen
+301|Terms and privacy
+302|The game's rules, purchases and what data is stored
+303|Read
+304|Your trainer can now teach you more spells. Put them on your bar with the book.
+305|Learn Mana Shield from your trainer: while it lasts, hits drain your mana instead of your life.
+306|Don't fight without your creatures: they take the hits for you. If they fall, call them again.
+307|From now on, if you die you drop your backpack. Keep your gold in the bank and buy blessings at the temple.
+308|Learn Challenge: it makes monsters leave your companions and go after you.
+309|Learn Shared Sap: it heals the companion you choose in the party list.
+310|From now on monsters charge strong blows. When you see the red mark on the ground you have less than a second to get out. You can also stun them.
+311|Ranged monsters send waves in a straight line. Don't stand in front of them: step to the side.
+312|Other players can now attack you outside the cities. Join a party or a clan so you're not alone.
+313|Any blacksmith can engrave your equipment with a bonus.
+314|You can now enchant your equipment with monster materials, at the smithy.
+315|Your trainer teaches your vocation's team power. Try it with friends.
+316|You can now enter the Path of the Five Gates: talk to Sibyl in the square of Valdoria, with a party of 3 to 5.
+317|The Deep Path has opened for you. Sibyl is waiting in Valdoria.
+318|The Path of No Return has opened for you, the hardest of all.
+319|You opened the game in another window. This one is now offline.
+320|Couldn't go online with this account. Reload the page.
+321|There's a new version of the game. Reload the page to continue.
+323|isn't online. They'll read it when they log in.
+324|: no one goes by that name.
+325|You withstood the great assault on
+326|You defended
+327|experience and
+328|gold
+329|, plus
+330|Your backpack stayed where you fell: you have
+331|minutes to pick it up before someone else opens it. It's marked on the map.
+332|Your backpack is still where you fell. You have
+333|minutes left: check the map.
+334|is too far away.
+335|No one in your party is wounded nearby.
+336|This power heals another player: join a party or choose someone by tapping them.
+337|Marked in red
+338|Marked
+339|Someone
+340|online
+341|Log in with an account to play online
+342|Connecting…
+343|What you write here is read by anyone near you.
+344|Everyone playing can read this.
+345|What you write here is read by your party.
+346|What you write here is read by your clan.
+347|Close the chat with
+348|Only you and
+349|can read this.
+350|Whisper to
+351|Write a message
+352|1 player online
+353|players online
+354|Offline
+355|Wait a moment before writing again.
+609|experience ·
+610|You receive
+611|Reward
+612|New quest:
+613|Your backpack is full. Make room for the reward and come back.
+614|Quest complete:
+615|Talk to
+616|Return to
+617|Wave
+618|Assault
+619|days
+620|Next event
+621|Today
+622|=
+623|World boss:
+624|to be announced
+625|· Friday and Sunday
+626|Friday and Sunday
+627|· led by
+628|The city is announced a week before
+629|Surprise assault
+630|One a day, at an unannounced time
+631|Look for someone with a
+632|Level up for more
+633|Hunt
+634|Claim your reward
+635|Daily reward
+636|Tap to collect it
+637|Show
+638|Minimize
+639|Show my quests
+640|See my quests
+641|Under the Cemetery
+642|The Forest of Shadows
+643|The Secret of Puerto Bruma
+644|The First King's Fire
+645|Forest camp
+646|Completed
+647|To claim
+648|In progress
+649|Available
+650|Higher level
+651|Locked
+652|Opens after completing
+653|Your level is too low: it takes
+654|to start it.
+655|You received:
+656|See on map
+657|Tracking
+658|Track
+659|Hunts
+660|Reward
+661|Achievements
+662|Daily reward
+663|Filter
+664|Available
+665|Completed
+666|You have no quests in progress. Look in Available to see who needs you.
+667|You haven't completed any yet.
+668|There are no new quests for now.
+669|Achievement!
+670|. Claim it in Quests, Achievements.
+671|Achievements are saved to your account. Exit to the start screen and log in with one to start counting them.
+672|Your title
+673|None
+674|Claim an achievement that gives a title and others will see it under your name.
+675|more than
+676|· title
+677|Claim
+678|You earned
+679|and the title
+994|Blacksmiths of
+995|Borgan and the blacksmiths of Valdoria, Lirien, Khazgar, Vadoscuro and Edrath
+996|General stores in every city
+997|General stores of
+998|All general stores
+1315|the Village of Ashes
+1316|The Ash Pack
+1317|The Dead of the Graveyard
+1318|The Horde of the Mountains
+1319|The Renegades of the Mountain
+1320|What Rose from the Swamp
+1321|The Tide of Sand
+1322|The Sunken Crew
+1323|The Winter That Walks
+1324|Fire Over the Citadel
+1325|Those Who Refused to Die
+1326|The Furnaces Emptied
+1327|The King's Harvest
+1328|Rasgo, the First Howl
+1329|Osric, the Dead Standard-Bearer
+1330|Brumgar, the Ram
+1331|Dorgrim, the Dethroned
+1332|Sszarak, Mudtongue
+1333|Nebkar, the One Who Came Walking
+1334|Varga, the Boatswain
+1335|Uldra, Mother of Yetis
+1336|Pyrrax, the Roaster
+1337|Veldrin, the Frozen Judge
+1338|Moloq, the Stoker
+1339|The Abbess of Nothing
+1392|of the Lantern,of the Fig Tree,of the Broken Shield,of the Three Keys,of the Black Rooster,of the Widow,of the Raven,of the Miller,of the Barrels,of the Bell,of the Fox,of the Old Well,of the Low Moon,of the Mender,of the Candles,of the Tame Wolf,of the Weaver,of the Horseshoe,of the Owl,of the Last Log,of the Vine,of the Apothecary,of the Twins,of the Anvil,of the Salt,of the Troubadour,of the Fog,of the Stag,of the Stairs,of the Mapmaker,of the Ash,of the Baker,of the Falcon,of the Needle,of the Oil Lamp,of the Stranger,of the Ranger
+1393|Training hall
+1394|House
+1406|The One-Eyed Mermaid
+1407|The One-Eyed Boar Tavern
+1408|Queen's Palace
+1409|Citadel of the Order
+1410|Caliph's Palace
+1411|Jarl's Hall
+1412|King's Castle
+1413|Mill
+1414|Sea
+3616|Village
+3617|Pits of Ash
+3618|Open world
+3619|It's in its lair
+3620|Returns in
+3621|Returns when you move away
+3622|Every monster you defeat teaches you something about it. When you complete its page you deal
+3623|% more damage to it and it deals you
+3624|Complete
+3625|to find out
+3626|almost always
+3627|often
+3628|sometimes
+3629|very rare
+3630|‹ All monsters
+3631|Defeated:
+3632|Damage per hit
+3633|Hits every
+3634|How it fights
+3635|What it drops
+3636|Ranged
+3637|Melee
+3638|, strikes the ground
+3639|, area attacks
+3640|Nothing in particular
+3641|Weak against
+3642|Resists
+3643|Page complete: +
+3644|% damage to it and −
+3645|% of what it deals you.
+3646|You need
+3647|more to complete the page and earn the bonus.
+3648|Armor
+3649|Materials
+3650|Mirna and Odalys,
+3651|all vocations
+3652|Bought at:
+3653|Traded for
+3654|hunting marks
+3655|Also for 8 hunting marks
+3656|Dropped by:
+3657|Sold in
+3658|; other cities pay less than half
+3659|of 24 pages ·
+3660|pages complete
+3764|page
+3765|something buried
+3766|your backpack
+3767|the backpack of
+3768|You opened
+3769|You picked up:
+3770|There are too many things on the ground around here already.
+3771|You dropped:
+3772|. It stays for 10 minutes and anyone can take it.
+3773|Drop 1
+3774|Drop all
+3775|Drop on the ground
+3776|Total damage
+3777|You recover life
+3778|You recover mana
+3779|Weapon skill
+3780|Shield skill
+3781|True: more critical hits. Good for taking down bosses.
+3782|Thirsty: gives you back part of the damage. Good for hunting groups without spending potions.
+3783|Against fire and death: crypts, volcanoes and demons.
+3784|Against ice and earth: snow, swamps and forests.
+3785|· if you fall, you lose half
+3786|· unique
+3787|All vocations
+3788|If you fall, it saves your backpack and half the experience. It breaks when used.
+3789|Only dropped by
+3790|, once in a great while.
+3791|Sold by:
+3792|Made to order.
+3793|Engraved
+3794|: with 2 pieces, +3% damage; with 4, +6% and −4% damage taken.
+3795|You're wearing it.
+3796|Compared to
+3797|You have nothing on there.
+3798|Potion
+3799|Money
+3800|=
+3855|Bones ·
+3856|Backpack full. You took:
+3857|You took:
+3858|Another player took it.
+3859|Take
+3860|Equipment
+3861|Battle
+3862|Skills
+3863|Stats
+3864|Friends
+3865|Party
+3866|Drag it to move it
+3867|Pin
+3868|Fold
+3869|People
+3870|Release
+3871|=
+3872|Space
+3873|=
+3874|Del
+3875|=
+3876|Home
+3877|End
+3878|PgUp
+3879|PgDn
+3880|=
+3881|=
+3882|Press a key…
+3883|Change the key for
+3884|Tap a key in the list and press the new one. You move with WASD, the arrows or by clicking the ground.
+3885|You're back to the original keys.
+3886|That key is already used to move or close windows.
+3887|Done. "
+3888|" was left without a key.
+3889|Done.
+3890|There was no response. Check your internet and try again.
+3891|One moment…
+3892|rubies
+3893|The ruby shop is for players with an account. Exit to the start screen and save your character with an account: you lose nothing.
+3894|Opening the shop…
+3895|Rubies buy things to show off: none of them make you stronger. You can also get them for gold in the For gold tab.
+3896|Founder's Pack
+3897|250 rubies, 15,000 gold, 30 life potions and 30 mana potions, soul amulet, 10 runes, green backpack, title and founder's aura. Once per account.
+3898|Best value
+3899|Enough for a mount
+3900|Enough to change your name
+3901|One-time payment with Stripe. No refunds. If you're a minor, ask an adult for permission. Rubies can't be exchanged for money.
+3902|Terms
+3903|Legendary outfits are bought in Settings, Outfit and colors. The name change and second character, on the start screen.
+3904|This is how they look in the game. You run 25% faster on any of them, or as fast as the best mount you've earned from quests if that one is faster.
+3905|is now yours!
+3906|Every player sees it. Try it before you buy it.
+3907|Try
+3908|is now yours!
+3909|Rubies
+3910|Gold you ask for
+3911|Buy rubies from other players with your gold, or sell yours. 3% of the gold is kept and the offer lasts 14 days.
+3912|The minimum is 25 rubies.
+3913|Enter how much gold you want.
+3914|You don't have that many rubies.
+3915|Put up for sale. The gold will be waiting here when someone buys.
+3916|Looking for offers…
+3917|The list couldn't be opened. Try again.
+3918|Your offer ·
+3919|You removed your offer.
+3920|No one is selling rubies right now.
+3921|From
+3922|gold ·
+3923|per ruby
+3924|gold for
+3925|Ruby shop
+3926|You bought
+3927|rubies.
+3928|Mounts
+3929|=
+3930|For gold
+3931|The trial is over. You'll find it in the ruby shop.

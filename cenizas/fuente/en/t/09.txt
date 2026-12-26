@@ -1,0 +1,8 @@
+=Tosco=>Crude
+=Sin conexión con el servidor. Se arregla solo en un momento.=>No connection to the server. It fixes itself in a moment.
+=inicio.js::Guardar=>Save
+=inicio.js::Guardado en tu cuenta=>Saved to your account
+=ajustes.js::Cerca=>Close
+=onl.js::Cerca=>Nearby
+=onl.js::Todos=>Everyone
+=gente.js::Guardado=>Saved

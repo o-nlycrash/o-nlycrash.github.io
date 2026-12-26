@@ -1,0 +1,1012 @@
+750|Mirna's Shop
+751|Borgan's Smithy
+752|Temple · Father Osric
+753|Bank · Aldric
+754|Potions
+755|Runes
+756|Food
+757|Kitchen
+758|Sell
+759|Forge
+760|Enchant
+761|Account
+762|Luxuries
+763|Spells
+764|Addons
+765|damage
+766|% less damage
+767|% damage
+768|% more life
+769|% more mana
+770|if you fall, it saves your backpack and half the experience; it breaks
+771|weapon skill
+772|shield skill
+773|magic level
+774|critical
+775|life steal
+776|mana steal
+777|protection
+778|physical
+779|Not for
+780|You need level
+781|You put on:
+782|You can't take off a weapon: swap it for another.
+783|Your backpack is full.
+784|You took off:
+785|You bought:
+786|Grade I
+787|Grade II
+788|Grade III
+789|Weapons
+790|Shields
+791|Jewelry
+792|Life
+793|=
+794|Attack
+795|Healing and support
+796|All
+797|Healing
+798|Support
+799|Where do we sail?
+800|=
+801|Bank · Severino
+802|Deal with
+803|Tavern ·
+804|Weapons Master
+805|Shooting Master
+806|Archmage
+807|High Druid
+808|=
+809|Tide Store · Odalys
+810|You carry
+811|· In the bank
+812|20 more slots. You now carry
+813|Restores
+814|mana
+815|· from level
+816|Heals a lot of life
+817|Leaves fire on the ground
+818|Keeps the enemy from moving
+819|Hits everyone in an area
+820|Jumps between 3 enemies
+821|Hits one enemy
+822|Blank: the mage and the druid carve them with their book · you have
+823|In
+824|you need:
+825|. Here we pay 40% more for it.
+826|All loot
+827|. I'll hold back what your quests need
+828|You sold all your loot for
+829|You have
+830|for each one
+831|· used for Borgan's last upgrade
+832|You sold
+833|You have nothing that interests me. Come back when you've been down to the crypt.
+834|for each one, at the shop
+835|· a quest asks for it
+836|your next step
+837|you're wearing it
+838|Trade in
+839|and pay
+840|Now wearing:
+841|I don't sell that here for the
+842|. Try another city.
+843|Only what I can use
+844|Simpler equipment
+845|Hides what you've outgrown
+846|pieces from levels you've already passed
+847|Hide
+848|Equipment of level
+849|): sold in
+850|They pay less than half here.
+851|Full price in
+852|You sold:
+853|You have no spare equipment in your backpack. What you're wearing doesn't show up here.
+854|They stay in that slot even if you change the piece. They last 20 hours and are only used up while you fight. One per slot.
+855|Log in with an account to enchant your equipment.
+856|You're not wearing anything there
+857|Renew
+858|maxed out
+859|Ready
+860|From +5 on you need an account
+861|With account
+862|It takes
+863|Guardian's Seal
+864|(
+865|Succeeds
+866|out of every 100 times.
+867|If it fails you lose what you paid; the piece stays the same
+868|Upgrade
+869|It's now +
+870|It didn't work this time. Your piece is still +
+871|You're a resident
+872|Become a resident
+873|If you fall, you revive in this temple.
+874|If you fall, you'll revive in this temple. You're now a resident
+875|. It's free.
+876|Done
+877|Choose
+878|Welcome! You're now a resident
+879|Heal my wounds
+880|Leaves you with
+881|life and
+882|mana
+883|You're completely healthy
+884|Heal
+885|The flame closes your wounds.
+886|A blessing
+887|of 5. Each one makes you lose 15% less experience and practice if you fall, and gives a 20% chance to keep your backpack. With all 5 it never drops. They're all used up when you fall.
+888|Receive
+889|You received a blessing. You have
+890|The
+891|I'm missing
+892|You end up with all 5: you'd lose only a quarter of the usual amount.
+893|You have all 5 blessings.
+894|The blessings belong to
+895|. Each character carries their own.
+896|I teach those of my vocation:
+897|. Your trainer is
+898|. But my outfit's addons are for anyone.
+899|Ascend to
+900|% more life and mana, +
+901|% damage, and you lose less experience if you fall
+902|Ascend
+903|You are now
+904|You've reached the highest title of your vocation.
+905|You already know everything I can teach you.
+906|You know it
+907|Learn
+908|You learned
+909|It's already on your bar.
+910|Put it on your bar from the book.
+911|Outfit addons
+912|. Any vocation can wear them, male or female.
+913|It's yours. Put it on in Settings, under Outfit and colors.
+914|Trade in
+915|You got:
+916|! Put it on in Settings, under Outfit and colors.
+917|Five Keepsakes of the World
+918|Prove to me that sailing is worth it: bring me 5 keepsakes from the ports (you have
+919|of 5). They're sold by the captains of Valdoria, Vadoscuro, Aelunor, Lirien, Bahía Corsaria, Puerto Selva, Dar-Zahir and Sekhara.
+920|Hand over
+921|It's a deal! From now on you can travel to and from Yelmar from almost any port.
+922|A keepsake for the captain of Yelmar. You have
+923|You have:
+924|· monsters of level
+925|or higher
+926|Closed
+927|Travel
+928|Backpack
+929|Fills you for
+930|On a full stomach you slowly recover life and mana, even in the middle of a fight. It holds up to 20 minutes.
+931|For fishing
+932|Fishing Rod
+933|Go near the water with a rod and worms, and tap Fish
+934|You already have it
+935|Worm
+936|One per cast · you have
+937|Bring the ingredients and I'll cook it for you. Beasts drop the meat; the fish you catch yourself.
+938|Cook
+939|Done:
+940|Enter how much gold.
+941|You deposited
+942|You're not carrying any gold.
+943|You withdrew
+944|You have no gold in the bank.
+945|You have a
+946|! That's 20 more slots.
+947|Eat
+948|Drink
+949|Put on
+951|Backpack:
+952|gold carried,
+953|in the bank
+954|: nothing on
+955|Take off
+956|The shield is only for the knight.
+957|: you have none. Blacksmiths sell them, monsters drop them, and they can be traded for hunting marks.
+958|: you have none. Borgan sells equipment.
+959|Damage
+960|Armor
+961|Blessings
+962|: 20 more slots for
+963|The
+964|gold and gives you 20 more slots. You carry
+965|Buy the
+966|gold? Tap + again.
+967|That can't be worn.
+1886|Page of Ilva's Diary
+1887|Buried Treasure
+1888|Black Bread
+1889|Aged Cheese
+1890|Raw Meat
+1891|Bream
+1892|River Trout
+1893|Eel
+1894|Moonfish
+1895|Roast
+1896|Seafood Soup
+1897|Hunter's Stew
+1898|Sage's Broth
+1899|Stone Pottage
+1900|Traveler's Pie
+1901|Moon Feast
+1902|Short Sword
+1903|Oak Shield
+1904|Iron Helmet
+1905|Gold Coin
+1906|Arrow
+1907|Pumpkin
+1908|Long Sword
+1909|Watchman's Blade
+1910|Black Blade
+1911|Light Crossbow
+1912|Hunting Crossbow
+1913|Siege Crossbow
+1914|Royal Crossbow
+1915|Staff of Coals
+1916|Staff of Embers
+1917|Igneous Staff
+1918|Volcano Scepter
+1919|Old Lantern
+1920|Bone Lantern
+1921|Grave Lantern
+1922|Spirit Lantern
+1923|Tomb Lantern
+1924|Lantern of Ashes
+1925|Frozen Branch
+1926|Frost Branch
+1927|Glacier Rod
+1928|Winter Rod
+1929|Iron Shield
+1930|Tower Shield
+1931|Leather Cap
+1932|Enchanted Hood
+1933|Guard's Helm
+1934|Guardian's Helm
+1935|Leather Cuirass
+1936|Chainmail
+1937|Enchanted Robe
+1938|Plate Armor
+1939|Arcane Mantle
+1940|Leather Boots
+1941|Iron Greaves
+1942|Boots of the Wind
+1943|Great Life Potion
+1944|Great Mana Potion
+1945|Supreme Life Potion
+1946|Supreme Mana Potion
+1947|Dragon Blood Potion
+1948|Moonlight Potion
+1949|Elixir of Eternal Life
+1950|Elixir of the Deep Sky
+1951|Rat Tail
+1952|Old Bone
+1953|Rusty Sword
+1954|Guardian's Seal
+1955|Living Ember
+1956|Blackened Plate
+1957|Crown Fragment
+1958|Crown of Ashes
+1959|Runestone
+1960|Dart Rune
+1961|Healing Rune
+1962|Fire Field Rune
+1963|Lightning Rune
+1964|Paralysis Rune
+1965|Great Fire Rune
+1966|Thorns Rune
+1967|Stone Shower Rune
+1968|Storm Rune
+1969|Holy Rune
+1970|Explosion Rune
+1971|Supreme Healing Rune
+1972|Avalanche Rune
+1973|Wall Rune
+1974|Last Breath Rune
+1975|Tomb Edge
+1976|Bone Crossbow
+1977|Spectral Scepter
+1978|Tomb Rod
+1979|Bramble Shield
+1980|Cursed Antlers
+1981|Tide Cuirass
+1982|Tide Robe
+1983|Edge of Ashes
+1984|Crossbow of the Inferno
+1985|Scepter of Ashes
+1986|Rod of Ashes
+1987|Wolf Hide
+1988|Fang
+1989|Spider Silk
+1990|Heart of the Forest
+1991|Forest Mantle
+1992|Black Pearl
+1993|Troll Tuft
+1994|Minotaur Horn
+1995|Lizard Skin
+1996|Scorpion Stinger
+1997|Ancient Wrapping
+1998|Orc Fang
+1999|Golem Core
+2000|Elven Arrow
+2001|Dragon Scale
+2002|Fang Amulet
+2003|Soul Amulet
+2004|Silver Medallion
+2005|Hunter's Talisman
+2006|Ember Heart
+2007|Eclipse Amulet
+2008|Fallen Star
+2009|Sap Ring
+2010|Sapphire Ring
+2011|Ring of the Wind
+2012|Hunter's Ring
+2013|Ember Ring
+2014|Black Moon Ring
+2015|Titan's Seal
+2016|Demon Horn
+2017|Bootleg Rum
+2018|Abyssal Scale
+2019|Boots of the Tide
+2020|Welcome Letter
+2021|Welcome to Ashes. This locker is yours: what you keep here will be in every depot of the realm. — The Banker
+2022|Sword
+2023|Crossbow
+2024|Scepter
+2025|Lantern
+2026|Rod
+2027|Helm
+2028|Hood
+2029|Cuirass
+2030|Robe
+2031|Boots
+2032|Skullcap
+2033|Brigandine
+2034|Diadem
+2035|Furs
+2036|True Sword
+2037|Thirsty Sword
+2038|True Crossbow
+2039|Thirsty Crossbow
+2040|True Scepter
+2041|Thirsty Scepter
+2042|True Rod
+2043|Thirsty Rod
+2044|True Lantern
+2045|Thirsty Lantern
+2046|Igneous Cuirass
+2047|Glacial Cuirass
+2048|Igneous Robe
+2049|Glacial Robe
+2050|Chest
+2051|Holds anything
+2052|Storage
+2053|Only stackable things
+2054|Inbox
+2055|Letters, packages and purchases
+2056|Market
+2057|Buy and sell
+2058|From your house
+2059|What you had in your trunks
+2060|Rewards
+2061|What you won from bosses and didn't collect. It waits 7 days
+2062|doesn't stack: it goes in the Chest.
+2063|The Inbox is only for receiving. Use the Chest or Storage.
+2064|The market opens in online mode.
+2065|Here you can only take out what's from your previous house.
+2066|Your trunks are full. Buy another for your house.
+2067|There's no space left.
+2068|You took out:
+2069|You put away:
+2070|Store
+2071|Take out
+2072|last day
+2073|Whatever fits goes to your backpack.
+2074|Stored in your house ·
+2075|Backpack ·
+2076|Locker
+2077|Tap an item to store it or take it out. Hold it to see its details.
+2078|Click an item to store it or take it out.
+3943|Crypt, under the cemetery
+3944|Forest of Shadows, east clearing
+3945|Pits of Ash, below the crypt
+3946|Sewers of Puerto Bruma
+3947|Hunt complete: claim it in Quests, Hunts tab.
+3948|Your hunt
+3949|Quit it
+3950|Choose a hunt
+3951|Start
+3952|See three others (
+3953|gold)
+3954|Trade in marks
+3955|You earn marks from every hunt and from the daily reward.
+3956|Log in every day and the reward grows. If you miss a day, the streak starts over.
+3957|Streak:
+3958|day
+3959|Start your streak
+3960|Come back tomorrow
+3961|Collect today's reward
+3962|Day
+3963|Hunt:
+3964|Hunt complete! +
+3965|. It's in your backpack.
+3966|Your backpack is full. Make room and come back.
+4230|Reload
+4231|Your browser couldn't open the game's graphics. Close other tabs or apps and tap Reload.
+4232|Something failed while opening the game. Tap Reload.
+4233|Your internet is slow, still trying…
+4237|Simple bed
+4238|Sleep to train while you're not playing
+4239|Canopy bed
+4240|Sleep to train while you're not playing. Yields 20% more
+4241|Trunk
+4242|Holds 20 things
+4243|Large trunk
+4244|Holds 50 things
+4245|Chair
+4246|Table
+4247|Banquet table
+4248|Red armchair
+4249|Throne
+4250|For those who already feel like royalty
+4251|Bookcase
+4252|Shelf of jars
+4253|Alchemy table
+4254|Gives green light
+4255|Weapon rack
+4256|Standing armor
+4257|Barrel
+4258|Candelabra
+4259|Gives light
+4260|Pendulum clock
+4261|World globe
+4262|Golden mirror
+4263|Fish tank
+4264|Gives blue light
+4265|Demon skull
+4266|Hunting trophy
+4267|Leafy plant
+4268|Flower pot
+4269|=
+4270|Red carpet
+4271|Blue carpet
+4272|Green carpet
+4273|Purple carpet
+4274|Bear skin
+4275|Small house
+4276|Medium house
+4277|Large house
+4278|in less than an hour
+4279|Statue of the knight
+4280|Statue of the guardian
+4281|Statue of the crossbow
+4282|Statue of the archmage
+4283|Your house rent was paid:
+4284|gold from the bank.
+4285|You lost your house for not paying the rent. Your furniture is stored, and what was in the trunks is waiting in the depot.
+4286|You owe your house rent:
+4287|gold. Deposit it in the bank before you lose it (
+4288|You're exhausted. Your offline training recovers while you play.
+4289|You train with the statue
+4290|You sleep
+4291|Stop training
+4292|Wake up
+4293|You train
+4294|the shield
+4295|magic
+4296|in your dreams
+4297|. You can close the game now: it keeps counting for up to
+4298|You stopped training.
+4299|You woke up.
+4300|You trained
+4301|You slept
+4302|Magic
+4303|went up from
+4304|you advanced toward level
+4305|Enter your house to place it.
+4306|You can't fit more than 30 pieces of furniture.
+4307|There's no room for that. Store something or rent a bigger house.
+4308|Empty that trunk first.
+4309|Go to the door of a house with a sign.
+4310|m, with a fireplace
+4311|. Your first one comes with a bed and a trunk
+4312|Rent
+4313|To have a house, log in with an account.
+4314|You need a connection to rent. Try again in a moment.
+4315|Asking about the house…
+4316|You already have a house in
+4317|. To move, leave it first.
+4318|It's paid every 7 days, automatically, with the gold in your bank. If there isn't enough you have another week to get it together.
+4319|You don't have a house. Look for a sign with a little house next to a door, in any city.
+4320|every 7 days
+4321|You owe the rent.
+4322|You lose it
+4323|Next payment
+4324|you don't have enough in the bank
+4325|Pay ahead
+4326|Paid. Next payment
+4327|Trunks
+4328|slots used
+4329|Place a trunk to store things in your house.
+4330|Rest
+4331|You can train asleep for
+4332|hours. It recovers while you're awake
+4333|Sleep
+4334|Leave the house
+4335|The rent isn't refunded. Your furniture stays stored
+4336|Your furniture stays stored for the next one
+4337|Yes, leave it
+4338|You left the house. Your furniture is stored.
+4339|To leave it, empty the trunks first.
+4340|Only you and the people on this list can enter.
+4341|Player name
+4342|Invite
+4343|Can enter your house
+4344|You have too much furniture stored.
+4345|Place it from My furniture.
+4346|It's waiting at your house.
+4347|You don't have any furniture yet.
+4348|Stored
+4349|Sell it for half
+4350|It's placed
+4351|Move
+4352|To arrange your furniture you have to be inside your house.
+4353|You need a bed.
+4354|hours of training
+4355|, and a bit of shield too
+4356|You can close the game: you'll keep training. You wake up when you come back, healthy and with full mana.
+4357|To bid, log in with an account.
+4358|You need a connection to bid. Try again in a moment.
+4359|The minimum offer is now
+4360|Sending your offer…
+4361|Large house,
+4362|You're winning
+4363|Winning:
+4364|No one has made an offer yet
+4365|Raise
+4366|Offer
+4367|Another amount
+4368|Another amount of gold
+4369|You already have a house. To bid on another, leave it first.
+4370|The first offer opens the auction, which lasts 24 hours. Your gold is set aside and, if someone outbids you, it returns to your bank in full. Your offer already includes the first week.
+4371|Choose what to practice and log out: your character keeps training even if you close the game, up to
+4372|hours in a row. You now have left
+4373|and shield
+4374|Shield only
+4375|Now
+4376|Best for
+4377|Train
+4378|When you come back you wake up with full life and mana. The hours recover while you play.
+4379|Your house trunks
+4380|Open trunk
+4381|Arrange the house
+4382|House of
+4383|let you in. Come in.
+4384|It's locked. Only
+4385|and their guests can enter.
+4386|Auction ·
+4387|House at auction
+4388|House for rent
+4389|Rent ·
+4390|per week
+4391|You won the auction!
+4392|, it's yours. The first week is already paid and it's marked on your map.
+4393|You're winning with
+4394|It's yours! Go in and arrange it to your liking.
+4395|Auction
+4396|My house
+4397|My furniture
+4398|Guests
+4399|View profile
+4400|Invite to party
+4401|Trade
+4402|Invite to clan
+4403|Stop healing
+4404|Choose to heal
+4405|Shared Sap will go to
+4406|Your heals go to whoever is worst off.
+4407|Whisper
+4408|Remove friend
+4409|Add friend
+4410|Read again
+4411|Mute
+4412|You no longer read
+4413|You can read again
+4414|Attack
+4415|· marked in red
+4416|· enemy clan
+4417|Back
+4418|is below level 20: they're protected.
+4419|If you attack
+4420|without cause you'll be marked and anyone can attack you. Repeat to confirm.
+4421|invites you to their party
+4422|wants to trade with you
+4423|invites you to the clan
+4424|To play with others, log in with an account. Your guest character isn't lost.
+4425|Looking for who's online…
+4426|Right now it's just you. Invite someone.
+4427|players online, counting you. Tap one to write, invite or add them.
+4428|Options
+4429|You're not in a party. Together you share experience, and each companion adds 20% more, if your levels aren't too different.
+4430|Shared experience: active. You have to stay close.
+4431|Shared experience: off, because your levels are too different. Everyone earns by their own damage.
+4432|Leave the party
+4433|You go your own way
+4434|Add
+4435|You don't have friends on your list yet. Tap a player or type their name.
+4436|logged in
+4437|A clan is your regular crew: its own chat, its name under yours and a fund that gives everyone more experience. Founding one costs 50,000 gold and takes level 20.
+4438|Clan name
+4439|Found
+4440|Looking for your clan…
+4441|Member
+4442|Leader
+4443|Invite by name
+4444|Clan fund · grade
+4445|Everyone gains
+4446|% more experience.
+4447|Grade
+4448|It's complete.
+4449|Gold for the clan
+4450|War with
+4451|Kills: your clan
+4452|· first to 30 wins · time left:
+4453|Surrender
+4454|surrender to
+4455|Challenge to
+4456|Waiting for their leader to accept
+4457|Withdraw
+4458|Pending
+4459|challenges you to a war
+4460|Three days or 30 kills. Enemies don't get marked for fighting each other
+4461|go to war with
+4462|Decline the challenge
+4463|Decline
+4464|Wars won:
+4465|Clan to challenge
+4466|Declare war
+4467|leave the clan
+4468|Remove from the clan
+4469|remove
+4470|Your rank:
+4471|Are you sure you want to
+4472|? Tap again.
+4473|There's no trade open.
+4474|Nothing yet
+4475|You give
+4476|You can't fit what they're giving you. Make room in your backpack.
+4477|accepted
+4478|Cancel
+4479|Gold you give
+4480|Add gold
+4481|Give
+4482|The market is for players with an account.
+4483|No one is selling any of this now. Come back later or post the first offer yourself.
+4484|each
+4485|It's yours
+4486|Buying…
+4487|Quantity
+4488|Total price in gold
+4489|Put up for sale
+4490|Enter the price.
+4491|Putting up for sale…
+4492|Choose what to sell. It lasts 7 days, the market keeps 3%, and the gold goes to your bank even if you're away.
+4493|There's nothing to sell in your backpack.
+4494|You have no offers posted.
+4495|gold · posted
+4496|Log in with an account to have friends and a party.
+4497|You don't have friends yet.
+4498|Right-click a player
+4499|Tap a player
+4500|or type their name.
+4501|Online
+4502|Offline
+4503|You're not in a party. Together you earn more experience:
+4504|right-click a player and invite them.
+4505|tap a player and invite them.
+4506|Shared experience: active.
+4507|Shared experience: off because of the level difference.
+4508|Leave party
+4509|Your heals go to
+4510|. Tap again to see more.
+4511|Log in with an account to send reports, or tell us on Discord.
+4512|Tell me what happened, what you were doing and what you expected. Your level, your place on the map and your device are included.
+4514|Example: I bought Great Fireball and after reloading I didn't have it anymore
+4515|Send
+4516|What happened
+4517|Write a little more.
+4518|=
+4519|Top players
+4520|My offers
+4521|You founded your clan!
+4522|Trade with
+4523|Trade completed with
+4524|You received something
+4525|gold in your bank.
+4526|Drag your finger across the screen to walk.
+4527|Walk with W A S D, or click on the ground.
+4528|Tobias needs help. Follow the arrow and
+4529|press E at
+4530|"Talk to Tobias".
+4531|The rats are in the crypt. Follow the arrow to the cemetery and go down.
+4532|Tap a rat, or the red button, and your character will attack it automatically.
+4533|Click a rat, or press Space, and your character will attack it automatically.
+4534|Good! Go to the body and
+4535|press Q or
+4536|"Open body". Choose what to take, or take it all.
+4537|When your life is low use the red potion
+4538|. The blue one
+4539|is mana, for casting spells.
+4540|Finish off 8 rats and go back to Tobias for your reward. With the gold, Borgan will sell you better weapons.
+4541|Done! Go back to Tobias for your reward.
+4542|You can now afford a better weapon. Borgan, the blacksmith, will sell it to you.
+4543|You can learn a new spell. Your trainer is
+4544|You're level 8 now: you can go to the cities. Go out the south gate and cross the forest to Puerto Bruma.
+4545|Follow the road to the east: Puerto Bruma is at the end.
+4546|Board the ship at the dock and choose a city with monsters of your level.
+4547|. Open the map: it shows the shop, the smithy and the temple. Tap a name and you'll walk there on your own.
+4548|Become a resident at the temple: if you fall, you'll revive in this city and not in the starting village.
+4549|To hunt, go out past the wall: near the city it's easy, and the farther you go, the harder it gets. Townsfolk with a "!" give quests.
+4550|Next step
+4551|Got it
+4552|Skip guide
+4553|of the cistern
+4554|of the pump room
+4555|of the ossuary
+4556|Something enormous is moving in the center... The floodgate has opened!
+4557|This valve has already been turned.
+4558|The valve gives way and the water goes down. That's
+4559|The last valve gives way...
+4560|Valve
+4561|Turn the valve
+4562|Region map
+4563|Pits
+4564|The world
+4565|Underground
+4566|Smithy
+4567|=
+4568|Temple
+4569|Square
+4570|Cemetery and crypt
+4571|Camp
+4572|Wolves' den
+4573|Stone circle
+4574|Spiders' clearing
+4575|Cursed clearing
+4576|Old bridge
+4577|Entrance
+4578|North canal
+4579|Great cistern
+4580|Nest
+4581|Drowned tunnel
+4582|Pump room
+4583|Tide's gorge
+4584|Flooded ossuary
+4585|Road to the port
+4586|You are here
+4587|Lighthouse
+4588|Docks
+4589|Depot and bank
+4590|You haven't explored that place yet.
+4591|That place is somewhere else. You have to reach that area first.
+4592|See it all
+4593|Where I am
+4594|That's too far away. Tap a closer point.
+4595|You can't get there on foot.
+4605|Castle
+4606|Borgan's house
+4607|Leona · Shooting Master
+4608|Elowen · High Druid
+4609|Neighbors' house
+4567|Depot
+4678|Updating the game…
+4681|Sword and shield. Endures more than anyone.
+4682|Crossbow. Hits hard from afar.
+4683|Fire and lightning. High damage, low life.
+4684|Ice and earth. The best healer.
+4685|Learns the soul of what it defeats and calls it to fight at its side.
+4686|There was no response. Nothing was spent if you don't see the change; try again.
+4687|250 rubies
+4688|600 rubies
+4689|1,300 rubies
+4690|The 4 legendary outfits
+4691|Dragon legendary outfit
+4692|Frost legendary outfit
+4693|Reaper legendary outfit
+4694|Phoenix legendary outfit
+4695|Void legendary outfit
+4696|Donation
+4697|Purchase
+4698|I understand there are no refunds and I accept the
+4699|terms
+4700|. If I'm a minor, I have an adult's permission.
+4701|Go to payment
+4702|Donations are non-refundable.
+4703|Final purchase: no refunds.
+4704|It's a voluntary contribution: it gives no items or advantages.
+4705|It's delivered to your account as soon as the payment is confirmed and only works inside the game. If you pay and don't receive it, we'll sort it out.
+4706|Nothing was charged.
+4707|Opening payment…
+4708|The payment couldn't be opened. Nothing was charged; try again in a moment.
+4709|Confirming your purchase…
+4710|You received
+4711|rubies! You have
+4712|You'll get the rest of the pack when you enter the game.
+4713|Your rubies will appear as soon as Stripe confirms the payment. If you already paid, come back in a few minutes.
+4714|Thank you for supporting the game! Your help has arrived.
+4715|You didn't finish the payment: nothing was charged.
+4716|The 4 legendary outfits are now yours!
+4717|The outfit
+4718|Save to put it on.
+4719|Create your character to use it.
+4720|Your purchase will appear here as soon as Stripe confirms it. If you already paid, come back in a few minutes.
+4721|Saved to your account
+4722|That name already belongs to another player: exit to the start screen to choose another
+4723|No connection to your account: it's saved here and uploaded later
+4724|This character no longer exists
+4725|logged in on another device
+4726|It was deleted from another device.
+4727|It can only play in one place at a time. What you do here is no longer saved.
+4728|Back to the start screen
+4729-4731=
+4732|with email
+4733|doesn't allow login from this app's browser. Log in with email, or open the game in Chrome or Safari.
+4734|Opening
+4735|You didn't finish logging in. You can try again.
+4736|Your browser blocked the window. Allow pop-ups and try again.
+4737|That email already has an account. Log in the same way you did the first time.
+4738|Couldn't log in with
+4739|. Check your internet and try again.
+4740|There's no connection to the accounts yet. Try in a few seconds or enter as a guest.
+4741|Email
+4742|Password
+4743|Create account
+4744|Log in
+4745|Enter your full email, for example name@gmail.com.
+4746|The password needs at least 8 characters.
+4747|Enter your password.
+4748|Creating your account…
+4749|Logging in…
+4750|That email already has an account (one from Ciudad OnlyCrash counts too). Log in with it.
+4751|The email or password doesn't match. If you logged in with Google before, use Google.
+4752|That email isn't valid. Check it.
+4753|That password is too easy. Try a longer one.
+4754|Too many attempts. Wait a few minutes and try again.
+4755|Couldn't log in. Check your internet and try again.
+4756|I already have an account
+4757|Create a new account
+4758|I forgot my password
+4759|Create your account
+4760|Log in with your email
+4761|Send link
+4762|Enter your full email.
+4763|Too many attempts. Wait a few minutes.
+4764|Couldn't send it. Try again.
+4765|If that email has an account, you'll get a link to change your password. Check Spam too.
+4766|Recover your password
+4767|I've confirmed it
+4768|Checking…
+4769|It's not showing as confirmed yet. Open the link in the email and come back here.
+4770|Send again
+4771|seconds before you can ask for another.
+4772|Done, we sent you another email.
+4773|Couldn't send it. Try in a few minutes.
+4774|Use another account
+4775|We sent an email to
+4776|. Open it and tap the link to confirm your account. If you don't see it, check Spam.
+4777|Confirm your email
+4778|Play
+4779|You're a guest: this character only lives on this device. Save it to an account soon: it carries over progress up to level 12 and 2,500 gold, without rare pieces.
+4780|Enter
+4781|Play as guest
+4782|With an account, your character is saved and you can continue on any device. Some fights are saved for 7 days and may appear in the game's videos; you can change this in Settings.
+4783|Switch account
+4784|Appearance
+4785|Delete character
+4786|Looking for your character…
+4787|We couldn't open your account right now.
+4788|Retry
+4789|Your account doesn't have a character yet. Shall we bring
+4790|with you? They keep their progress up to level 12, 2,500 gold and their normal equipment.
+4791|Yes, bring
+4792|Create a new one
+4793|Switching to
+4795|Choose
+4797|Back to your first character
+4798|Create your second character
+4799|rubies for
+4800|dollars
+4801|One-time payment with Stripe, non-refundable. Rubies only work inside the game and can't be exchanged for money. If you're a minor, ask an adult for permission.
+4802|Change name ·
+4803|Second character ·
+4804|Buy the second character for
+4805|Done! Go back and tap "Create your second character".
+4806|Mounts and auras: in the ruby shop inside the game. Outfits: in Appearance.
+4807|Use this name ·
+4808|Take the name
+4809|Your name is now
+4810|You keep everything: level, equipment, friends and house. Your old name becomes free for another player.
+4811|No connection to your account: you're playing with what's saved here and it will upload later.
+4812|Account:
+4813|Bringing
+4814|to your account…
+4815|Couldn't save to your account. Try again in a moment.
+4817|The name needs at least 3 letters.
+4818|The name can have up to 14 letters.
+4819|Use only letters and, if you like, one space.
+4820|That name can't be used. Try another.
+4821|Name
+4822|What's your name?
+4823|Use this name
+4824|There's already a player called
+4825|. Choose another name and you keep everything else.
+4826|Preview of your character. Drag to rotate.
+4827|Male or female
+4828|Male
+4829|Female
+4830|Drag to rotate
+4831|Any outfit works for any vocation.
+4832|This outfit is yours, male and female and in every color.
+4833|Try it and change its colors. To buy it, log in with an account: that way you have it on all your devices.
+4834|Try it and change its colors. The shop opens very soon.
+4835|One-time payment with Stripe, non-refundable. Includes male, female and every color. If you're a minor, ask an adult for permission.
+4836|All 4 for US$20.99 · save US$6.97
+4837|Or for
+4838|rubies: you need
+4839|Use
+4840|Buy the outfit
+4841|Vocation
+4842|You keep your level
+4843|The Summoner opens very soon for accounts. As a guest you can already try it.
+4844|Outfit
+4846|Filter outfits
+4847|Free
+4848|Legendary
+4849|Mine
+4850|is yours
+4851|6.99 dollars
+4852|gets them for you inside the game, in exchange for materials.
+4853|Legendary · US$6.99 each
+4854|You don't have outfits yet for
+4855|Colors
+4856|Original color
+4857|Random
+4858|Gray
+4859|Red
+4860|Orange
+4861|Yellow
+4862|Green
+4863|Turquoise
+4864|Blue
+4865|Pink
+4866|Brown
+4867|The outfit
+4868|is a paid one and isn't yours yet. Buy it or choose Steel, Winged, Arcane, Horned or Ritual.
+4869|Create character
+4870|Choose a vocation.
+4871|Saving to your account…
+4872|That name already belongs to another player. Try another.
+4873|Saving…
+4874|Back to the game
+4875|Changing outfit…
+4876|The outfit couldn't be loaded. Try again.
+4877|Type
+4878|to confirm
+4879|Delete forever
+4880|The name doesn't match.
+4881|Deleting…
+4882|Couldn't delete it. Try again in a moment.
+4883|Its level, equipment, gold and quests will be lost. This can't be undone.
+4884|Don't delete
+4885|Guest: this character only lives on this device. Save it with an account from the start screen.
+4887|The game couldn't be loaded. Check your internet and reload the page.
+4888|Five heroes. One king who won't die.
+4889|How long can you last?
+4890|The Lord of Ashes has already taken down everyone.
+4891|It's your turn to try.
+4892|Show what you're made of.
+4893|Anyone can kill rats.
+4894|Let's see if you reach the throne.
+4895|Opening your account…
+4896|There's no connection to the accounts. Check your internet.

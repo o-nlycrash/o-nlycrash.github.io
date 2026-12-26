@@ -1,0 +1,57 @@
+et yo
+Escape
+Space
+Digit
+Enter
+mapa grande
+zona cerca
+no cargo:
+no bajo
+carga detenida en
+KB a
+KB/s por
+min ago
+h ago
+d ago
+sin textura
+hu r-
+raro: no cargo la pieza
+fi graN
+fi obr
+lin apu
+Left
+Right
+Leg
+lin rep
+raro: pedido negado
+sin sonido
+et en
+et en alia
+Protection:
+llama estallido ola anillof meteoros r_fuego r_campo inflama nucleo llamaf llamau craneo
+hielo ventisca escarcha granizo invierno r_hielo r_para glaciar4
+cadena haz saeta tormenta r_rayo r_dardo olae r_trueno
+zarza roca espinas raices ira r_espina r_piedra pudre
+santo caldera granada cielo juicio r_santa
+sombra drena solneg r_fin hazm maldice haz4 dardoalma roealma cosecha marcam olag sacri fosa estampa dardog cosechag arranca procesion coro juicio4 fin4
+llamar astillas jaula costilla osario necro camino4 legion4
+tajo aniquila titan barrido sentencia verdugo quiebra ejecuta fin0 triple perfora caldera juicio cielo rafaga atraviesa granadad cometa sentencia1 fin1 ola haz sombra meteoros solneg nucleo llamau saetau hazm haz4 juicio2 meteoro4 fin2 escarcha espinas invierno ira eterno rocau hielou estallah zarzal colera diluvio3 fin3
+cosecha estampa sacri olag fosa cosechag arranca procesion coro camino4 juicio4 legion4 fin4
+Hips
+pagina guardada v
+ResizeObserver: pagina vieja, se recarga
+pj otra
+dos rubi
+Onlycrash
+tra leg
+no cargo el juego
+Android
+en app
+Chrome
+Firefox
+Safari
+no cargo
+se perdio la grafica
+cuadros perdidos en
+| js medio
+antes de perderlos:
