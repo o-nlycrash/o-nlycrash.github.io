@@ -1,6 +1,6 @@
 // Sonido y musica. Los efectos vienen en una sola tira (son_fx.mp3) y cada zona trae su musica y su ambiente, que se bajan al entrar.
 // Si un archivo no llega, se usa el mismo sonido hecho con codigo. Tres volumenes: musica, efectos y ambiente.
-import {OI} from './oido.js'; import {A} from './ajustes.js'; import {TIRA,VUELTA,VUELTAA} from './son-datos.js'; import {SM} from './son-mon.js';
+import {OI} from './oido.js'; import {A} from './ajustes.js'; import {TIRA,VUELTA,VUELTAA} from './son-datos.js'; import {SM} from './son-mon.js'; import {SH} from './son-hech.js';
 let SAL=null; export const salida=()=>C&&SAL?{C,SAL}:null; let C=null,M,B={},rev,RU,tema='',tm=0,paso=0,amb='',AM=[],T=null,fuera=0; const ult={}; const mtof=m=>440*Math.pow(2,(m-69)/12), az=(a,b)=>a+Math.random()*(b-a);
 const ruido=(c,s)=>{const b=c.createBuffer(1,c.sampleRate*s|0,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
 export function monta(c){ C=c; M=c.createDynamicsCompressor();M.threshold.value=-14;M.ratio.value=5;M.attack.value=.004;M.release.value=.22;const f=c.createGain();f.gain.value=.9;M.connect(f).connect(c.destination);SAL=f; RU=ruido(c,2);
@@ -60,7 +60,11 @@ const MO=new Map(); let vivasM=[]; export const traeBicho=k=>{ if(!C||A.son<1||!
 export function bicho(k,parte,v=1,r=1,x=0){ if(OI.mudo||!C||C.state!=='running'||A.son<1||v<.04)return false; traeBicho(k); const q=MO.get(k),p=SM[k]&&SM[k][parte]; if(!q||!q.b||!p)return false; const t=C.currentTime; vivasM=vivasM.filter(z=>z>t); if(vivasM.length>=(parte===2?5:4))return false; const s=C.createBufferSource(),g=C.createGain(),R=r*az(.94,1.06); s.buffer=q.b;s.playbackRate.value=R;g.gain.value=v*(HA?.45:1)*.62; let f=s.connect(g); if(x&&C.createStereoPanner){const n=C.createStereoPanner();n.pan.value=x;f=f.connect(n)} f.connect(B.efe); s.start(t,p[0]-.03,p[1]+.08); vivasM.push(t+p[1]/R*.8); return true }
 // el martillo del herrero: mas bajito mientras mas lejos
 export function yunque(v){ if(!C||C.state!=='running'||A.son<1||v<.04)return; const t=C.currentTime+.003; metal(t,.75*v);ru({t,f:2600,f2:900,q:1.4,a:.002,d:.05,v:.3*v});to({t,f:150,f2:80,d:.07,v:.3*v}) }
-export function suena(n,v){ if(OI.mudo)return; if(OI.g&&!OI.h)OI.so(n); if(!C||C.state!=='running'||A.son<1||!FX[n])return; const t=C.currentTime; if(t-(ult[n]||-9)<(n==='paso'?.12:.06))return; ult[n]=t; if(!deTira(n))FX[n](t+.003); }
+// ---------- los hechizos: una tira propia (son_hech.mp3), que baja sola poco despues de entrar. Mientras no llega suena lo de siempre
+let tiraH=null,pidH=0,vivasH=[]; export const traeHech=()=>{ if(pidH||!C||A.son<1)return; pidH=1; abre('son_hech.mp3').then(b=>{tiraH=b}).catch(()=>{setTimeout(()=>{pidH=0},2e4)}) };
+const VIEJO={fuego:'fuego',hielo:'hielo',rayo:'rayo',tierra:'tierra',santo:'sagrado',muerte:'tierra',espada:'giro',escudo:'bloqueo',oso:'tierra'};
+function deHech(k){ traeHech(); const q=SH[k]; if(!tiraH||!q)return false; const t=C.currentTime; vivasH=vivasH.filter(z=>z>t); if(vivasH.length>=4||t-(ult[k]||-9)<.12)return true; ult[k]=t; const s=C.createBufferSource(),g=C.createGain(),R=az(.94,1.06); s.buffer=tiraH;s.playbackRate.value=R;g.gain.value=vivasH.length?.5:.72;s.connect(g).connect(B.efe);s.start(t,q[0]-.02,q[1]+.05);vivasH.push(t+Math.min(1.2,q[1]/R)); return true }
+export function suena(n,v){ if(OI.mudo)return; if(OI.g&&!OI.h)OI.so(n); if(n[1]==='_'&&n[0]==='h'){ if(!C||C.state!=='running'||A.son<1)return; if(deHech(n.slice(2)))return; n=VIEJO[n.slice(2,-1)] } if(!C||C.state!=='running'||A.son<1||!FX[n])return; const t=C.currentTime; if(t-(ult[n]||-9)<(n==='paso'?.12:.06))return; ult[n]=t; if(!deTira(n))FX[n](t+.003); }
 // lo que tarda el telefono entre pedir un sonido y que se oiga: los pasos se piden ese poquito antes
 export const retraso=()=>C?Math.min(.18,Math.max(.012,(C.baseLatency||0)+(C.outputLatency||.02))):0;
 export const _cuerda=cuerda;

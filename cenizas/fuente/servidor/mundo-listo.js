@@ -629,7 +629,7 @@ var TOMOS = (fis2, mag2) => {
       gol("roca", "Puño de tierra", 13, mag2(2.2, 22, 3.5, 39)),
       { id: "manto", n: "Escudo de maná", mana: 50, niv: 14, cd: 14, t: "bufo", b: "manto", s: 180, x: "el daño gasta tu maná en vez de tu vida" },
       corre("ciervo", "Espíritu del ciervo", 60, 14, "prisa", P40),
-      gol("oso", "Embestida del oso", 16, mag2(2.3, 23, 3.7, 40), "aniquila", TI),
+      gol("oso", "Embestida del oso", 16, mag2(2.3, 23, 3.7, 40), "oso", TI),
       { id: "escarcha", n: "Ola de escarcha", mana: 25, niv: 18, cd: 4, alc: 4.6, ang: 0.62, t: "cono", f: mag2(2, 18, 3.3, 33), frena: 4 },
       { id: "sio", n: "Savia compartida", mana: 120, niv: 18, cd: 1, t: "cura", amigo: 1, alc: 7, f: mag2(9, 76, 14, 130), fx: "bosque", ti: OR, gr: 1 },
       { id: "curai", n: "Sanación intensa", mana: 70, niv: 20, cd: 1, t: "cura", f: mag2(6, 70, 10, 120), limpia: 1, fx: "bosque", rad: 0.1, ti: HI, gr: 1 },

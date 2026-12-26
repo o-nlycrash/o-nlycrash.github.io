@@ -1,0 +1,2 @@
+// donde empieza y cuanto dura cada sonido de hechizo en son_hech.mp3. Lo escribe voz/son_hech.py
+export const SH={"fuego1":[0.15,1.75],"fuego2":[2.1,3.0],"hielo1":[5.3,1.55],"hielo2":[7.05,2.85],"rayo1":[10.1,1.55],"rayo2":[11.85,2.6],"tierra1":[14.65,1.65],"tierra2":[16.5,3.05],"santo1":[19.75,1.7],"santo2":[21.65,2.8],"muerte1":[24.65,1.75],"muerte2":[26.6,3.0],"espada1":[29.8,2.2],"escudo1":[32.2,1.9],"oso1":[34.3,2.7]};

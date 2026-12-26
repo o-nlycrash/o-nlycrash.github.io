@@ -72,11 +72,11 @@ const z=(v,d)=>v===undefined?d:v;
 // particula: x,y,z posicion; w,h tamano; w1,h1 tamano final; v velocidad; g gravedad; d duracion; e espera
 // tinte: mientras hay uno puesto, todo lo que nace sale de ese color (guarda lo claro de cada chispa)
 let TIN=null; export const tinte=v=>{const a=TIN;TIN=v||null;return a}; const te=c=>{const m=Math.max(c[0],c[1],c[2]),n=Math.min(c[0],c[1],c[2])*.45;return TIN.map(x=>Math.min(1,x*m*(1-n)+m*n))};
-export function pon(o){ if(!o.c)o.c=[1,.6,.25]; if(TIN&&o.c)o.c=te(o.c); o.t=-(o.e||0); vivos.push(o); if(OI.g&&!OI.h)OI.fx(o); return o; }
+export const tinteDe=c=>TIN?te(c):c; export function pon(o){ if(!o.c)o.c=[1,.6,.25]; if(TIN&&o.c)o.c=te(o.c); o.t=-(o.e||0); vivos.push(o); if(OI.g&&!OI.h)OI.fx(o); return o; }
 export function ya(o){ if(!o.c)o.c=[1,.6,.25]; yaCuadro.push(o) }
 export function estalla(x,y,zz,n,tipo,c,op={}){ if(OI.g&&!OI.h)OI.es(x,y,zz,n,tipo,c,op,TIN&&te); if(!A.efe)n=Math.ceil(n*.35); OI.h++; for(let i=0;i<n;i++){const a=Math.random()*6.283,s=z(op.v,2)*(.45+Math.random()*.8),q=z(op.w,.14)*(.7+Math.random()*.6);pon({tipo,c:Array.isArray(c[0])?c[i%c.length]:c,x,y,z:zz,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.8,vz:z(op.vz,1.6)*(.3+Math.random()),g:z(op.g,6),w:q,h:q,w1:q*z(op.fin,.5),r:Math.random()*6,vr:z(op.vr,0)*(Math.random()-.5),d:z(op.d,.45)*(.7+Math.random()*.6)})} OI.h--; }
 export function avanza(dt,seg){ mat.uniforms.t.value=seg%1000; let n=0;
-  const pinta=(o,u)=>{ if(n>=N)return; const e=1-(1-u)*(1-u); aP.setXYZ(n,o.x,o.y,o.z); const w=o.w+(z(o.w1,o.w)-o.w)*e,h=z(o.h,o.w)+(z(o.h1,z(o.w1,o.w)*z(o.h,o.w)/o.w)-z(o.h,o.w))*e; aS.setXYZW(n,w,h,o.r||0,o.tipo);aC.setXYZW(n,o.c[0],o.c[1],o.c[2],u);n++ };
+  const pinta=(o,u)=>{ if(n>=N||o.oc)return; const e=1-(1-u)*(1-u); aP.setXYZ(n,o.x,o.y,o.z); const w=o.w+(z(o.w1,o.w)-o.w)*e,h=z(o.h,o.w)+(z(o.h1,z(o.w1,o.w)*z(o.h,o.w)/o.w)-z(o.h,o.w))*e; aS.setXYZW(n,w,h,o.r||0,o.tipo);aC.setXYZW(n,o.c[0],o.c[1],o.c[2],u);n++ };
   for(let i=vivos.length-1;i>=0;i--){const o=vivos[i];o.t+=dt;if(o.t<0)continue;if(o.t>=o.d){vivos.splice(i,1);continue} if(o.sigue){o.x=o.sigue.x+(o.dx||0);o.y=o.sigue.y+(o.dy||0)} if(o.vx!==undefined){o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;o.vz-=(o.g||0)*dt;if(o.z<.04&&o.vz<0){o.z=.04;o.vx*=.3;o.vy*=.3;o.vz=0}} if(o.vr)o.r+=o.vr*dt; }
   for(const o of vivos)if(o.t>=0)pinta(o,o.t/o.d); for(const o of yaCuadro)pinta(o,o.u||0); yaCuadro.length=0; g.instanceCount=n; malla.visible=n>0; aP.needsUpdate=aS.needsUpdate=aC.needsUpdate=true; }
 export const cuantos=()=>vivos.length;
