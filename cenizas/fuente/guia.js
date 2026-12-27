@@ -5,7 +5,7 @@ const CRIPTA=[31.5,-35.2], P=[
  {tx:()=>C.toca?'Arrastra el dedo por la pantalla para caminar.':'Camina con W A S D, o haz clic en el suelo.',en(){ini=[C.yo.x,C.yo.y]},ok:()=>hip(C.yo.x-ini[0],C.yo.y-ini[1])>2.5},
  {tx:()=>'Tobías necesita ayuda. Sigue la flecha y '+(C.toca?'toca':'pulsa E en')+' «Hablar con Tobías».',va(){const p=vec('Tobías');return p&&[p.x,p.y]},ok:()=>{const m=de_('Tobías');return !m||m.t!=='nueva'}},
  {tx:()=>'Las ratas están en la cripta. Sigue la flecha hasta el cementerio y baja.',va:()=>C.yo.x<60?CRIPTA:null,ok:()=>C.yo.x>60&&C.yo.x<115},
- {tx:()=>C.toca?'Toca una rata, o el botón rojo, y tu personaje la atacará solo.':'Haz clic en una rata, o pulsa Espacio, y tu personaje la atacará solo.',en(){ini=ratas()},ok:()=>ratas()>ini},
+ {tx:()=>C.toca?'Deja apretado el botón rojo grande para pegar. Si lo arrastras, apuntas a donde quieras.':'Haz clic en una rata para pegarle, o deja apretado Espacio: pegas hacia el ratón.',en(){ini=ratas()},ok:()=>ratas()>ini},
  {tx:()=>'¡Bien! Acércate al cuerpo y '+(C.toca?'toca':'pulsa Q o')+' «Abrir cuerpo». Elige qué te llevas, o toma todo.',en(){ini=todo()},ok:()=>todo()>ini,max:40},
  {tx:()=>'Con poca vida usa la poción roja'+(C.toca?'':' (F1)')+'. La azul'+(C.toca?'':' (F2)')+' es maná, para lanzar hechizos.',ok:()=>0,max:9},
  {tx:()=>'Acaba con 8 ratas y vuelve con Tobías por tu recompensa. Con el oro, Borgan te vende mejores armas.',ok:()=>0,max:11}];

@@ -2,34 +2,34 @@
 export const APOYOS=(vid,fis,mag)=>{ const F=[k=>fis(k*1.1,k*1.9),k=>fis(k,k*1.75),k=>mag(k*3,k*30,k*4.6,k*52),k=>mag(k*3,k*30,k*4.6,k*52),k=>mag(k*2.9,k*29,k*4.4,k*50),k=>fis(k*1.05,k*1.8)];
  const V=[[
  ['alientoc','Segundo aliento',10,60,12,'cura',{},.30,'santo','Te cura, y te cura casi el doble si estás a punto de caer.','El corazón te golpea el pecho como un yunque y sigues de pie.'],
- ['bastion','Bastión',25,90,18,'bufo',{s:8},.6,'acero','Recibes un 45 % menos de daño. Al terminar, los escudos salen disparados y empujan a todos.','Cuatro escudos de luz giran a tu alrededor y se comen los golpes.'],
+ ['bastion','Bastión',25,90,18,'bufo',{s:8},.6,'acero','Recibes un 45 % menos de daño. Al terminar, los escudos salen disparados y empujan a todos. Tu grupo cerca recibe un 20 % menos.','Cuatro escudos de luz giran a tu alrededor y se comen los golpes.'],
  ['filoar','Filo ardiente',40,100,16,'bufo',{s:10},.55,'fuego','Cada golpe normal lanza una ola de fuego que alcanza a todos los que tengas enfrente.','Tu arma se pone al rojo vivo.'],
  ['bramido','Bramido',55,110,14,'yo',{rad:5.6,s:6},.2,'acero','Todos te atacan a ti, pero pegan un 30 % menos durante 6 segundos.','Un grito que hace temblar el suelo y las rodillas.'],
  ['venganza','Venganza',75,150,20,'bufo',{s:5,rad:4.2},1.6,'fuego','Guarda el daño que recibes y lo devuelve todo junto en una explosión. Mientras más te pegan, más grande.','Deja que te peguen. Que se arrepientan.']],[
  ['luzviva','Luz viva',10,80,11,'cura',{rad:2.6},.24,'santo','Te cura y deja un charco de luz que sigue curando a los que estén adentro.','Una gota de sol cae a tus pies.'],
- ['flechasg','Flechas gemelas',25,90,16,'bufo',{s:10},.55,'santo','Cada disparo normal suelta otras dos flechas hacia otros enemigos.','Dos arcos de luz disparan contigo.'],
+ ['flechasg','Flechas gemelas',25,90,16,'bufo',{s:10},.55,'santo','Cada disparo normal suelta otras dos flechas hacia otros enemigos. Tu grupo cerca pega un 15 % más.','Dos arcos de luz disparan contigo.'],
  ['senuelo','Señuelo de luz',40,90,12,'bufo',{s:1,rad:3},1.3,'santo','Saltas hacia atrás y dejas un doble de luz que los atrae y revienta.','Creen que siguen peleando contigo.'],
  ['marcaz','Marca del cazador',55,120,14,'zona',{alc:6.4,rad:3.8,s:8},.2,'santo','Los marcados reciben un 25 % más de todo lo que les tires durante 8 segundos.','El ojo del halcón encuentra dónde duele.'],
  ['alasl','Alas del alba',75,140,22,'bufo',{s:8},.2,'santo','Corres un 40 % más y esquivas uno de cada tres golpes.','Te salen alas y casi no tocas el suelo.']],[
- ['tiempoa','Volver atrás',10,110,12,'cura',{},.22,'rayo','Te cura y además te devuelve la mitad de la vida que perdiste en los últimos 5 segundos.','Giras el reloj al revés: ese golpe nunca pasó.'],
- ['espejos','Escudo de espejos',25,140,18,'bufo',{s:7},.45,'hielo','Recibes un 40 % menos y cada golpe sale rebotado como un rayo contra quien te lo dio.','Seis espejos giran a tu alrededor esperando el primer golpe.'],
+ ['tiempoa','Volver atrás',10,110,12,'cura',{},.27,'rayo','Te cura y además te devuelve la mitad de la vida que perdiste en los últimos 5 segundos.','Giras el reloj al revés: ese golpe nunca pasó.'],
+ ['espejos','Escudo de espejos',25,140,18,'bufo',{s:7},.45,'hielo','Recibes un 40 % menos y cada golpe sale rebotado como un rayo contra quien te lo dio. Tu grupo cerca recibe un 20 % menos.','Seis espejos giran a tu alrededor esperando el primer golpe.'],
  ['maldicion','Maldición del vacío',40,160,13,'zona',{alc:6.4,rad:3.8,s:8},.25,'muerte','Los encadena: pegan un 40 % menos y caminan lento durante 8 segundos.','Cadenas negras salen de la nada y les quitan las fuerzas.'],
  ['parentesis','Tiempo detenido',55,220,18,'zona',{alc:6.4,rad:3.6,s:2.6},.5,'hielo','Los congela en el tiempo. Lo que les pegues mientras tanto se les suma y revienta al final.','El mundo se para. Tú no.'],
  ['sobrecarga','Sobrecarga',75,260,24,'bufo',{s:10},.45,'rayo','Tus hechizos pegan un 15 % más y cada uno suelta rayos contra los dos enemigos más cercanos.','Demasiada energía para un solo cuerpo.']],[
  ['florece','Floración',10,110,12,'cura',{rad:4},.14,'tierra','Un jardín te cura a ti y a tu grupo, y sigue curando mientras florece.','Donde pisas, brotan flores.'],
- ['cortezav','Corteza viva',25,130,18,'bufo',{s:9},.3,'tierra','Recibes un 30 % menos y los que te pegan de cerca quedan atrapados por raíces.','Tu piel se vuelve madera vieja con espinas.'],
+ ['cortezav','Corteza viva',25,130,18,'bufo',{s:9},.3,'tierra','Recibes un 30 % menos y los que te pegan de cerca quedan atrapados por raíces. Tu grupo cerca recibe un 20 % menos.','Tu piel se vuelve madera vieja con espinas.'],
  ['esporas','Esporas',40,150,11,'zona',{alc:6.4,rad:3,s:7},.24,'tierra','Una nube venenosa que se contagia de uno a otro.','Respirar aquí es mala idea.'],
  ['manadae','Guardianes del bosque',55,200,22,'bufo',{s:9},.7,'tierra','Dos osos de luz caminan contigo y embisten solos a tus enemigos.','El bosque no te deja pelear solo.'],
  ['lluviav','Lluvia viva',75,260,20,'zona',{alc:6.4,rad:4,s:7},.12,'hielo','Una nube cura a los tuyos que estén debajo. A los enemigos los moja: van lentos y los rayos les pegan un 40 % más.','Una nube que sabe quién es amigo.']],[
- ['cosechaa','Cosecha de almas',10,100,12,'cura',{rad:5.2},.12,'muerte','Le arrancas un pedazo de alma a cada enemigo cercano: mientras más sean, más te curas.','Un poco de cada uno, y todo para ti.'],
+ ['cosechaa','Cosecha de almas',10,100,12,'cura',{rad:5.2},.19,'muerte','Le arrancas un pedazo de alma a cada enemigo cercano: mientras más sean, más te curas.','Un poco de cada uno, y todo para ti.'],
  ['desatar','Desatar',25,140,18,'bufo',{s:10},.2,'muerte','Tus criaturas crecen, pegan un 60 % más y más rápido, pero reciben un 50 % más de daño.','Les quitas la correa.'],
- ['pactoh','Pacto de huesos',40,130,18,'bufo',{s:9},.2,'muerte','Recibes un 45 % menos y tus criaturas se reparten parte de ese dolor.','Lo que te duele a ti les duele a ellas.'],
+ ['pactoh','Pacto de huesos',40,130,18,'bufo',{s:9},.2,'muerte','Recibes un 45 % menos y tus criaturas se reparten parte de ese dolor. Tu grupo cerca recupera maná.','Lo que te duele a ti les duele a ellas.'],
  ['almaspena','Almas en pena',55,190,13,'zona',{alc:6.4,rad:3.8,s:10},1.1,'muerte','Si un marcado muere antes de 10 segundos, su alma explota y daña a los de al lado.','Ya no les pertenece su propia alma.'],
  ['tumba','Abrir la tumba',75,260,28,'bufo',{s:1},.2,'muerte','Llama de golpe a todas tus criaturas, y a las que ya tenías les llena la vida.','Las manos de abajo te las devuelven.']],[
  ['medita','Meditación',10,60,12,'cura',{},.09,'santo','Flotas y te curas cuatro veces seguidas. Puedes seguir moviéndote.','Respiras hondo en medio del caos.'],
  ['contraq','Contragolpe',25,60,10,'bufo',{s:4},1.5,'santo','Durante 4 segundos esquivas los golpes de cerca y respondes a cada uno con una palma gigante.','Ven. Pégame.'],
  ['reflejosm','Mil reflejos',40,100,18,'bufo',{s:9},.45,'santo','Dos reflejos tuyos repiten cada uno de tus golpes normales.','¿Cuál de los tres eres tú?'],
- ['puertas','Abrir las puertas',55,120,22,'bufo',{s:8},.2,'fuego','Golpeas casi el doble de rápido y un 15 % más fuerte, pero recibes un 20 % más de daño.','El cuerpo tiene límites. Los tuyos ya no.'],
+ ['puertas','Abrir las puertas',55,120,22,'bufo',{s:8},.2,'fuego','Golpeas casi el doble de rápido y un 15 % más fuerte, pero recibes un 20 % más de daño. Tu grupo cerca pega un 15 % más.','El cuerpo tiene límites. Los tuyos ya no.'],
  ['presion','Puntos de presión',75,130,14,'yo',{rad:4,s:8},.6,'santo','Paraliza a los cinco más cercanos y les deja tres puntos: cada golpe normal revienta uno.','Sabes exactamente dónde tocar.']]];
  return V.map((L,i)=>L.map(([id,n,niv,mana,cd,t,o,k,el,x,tx])=>({id,n,niv,mana,cd,t,...o,...(t==='bufo'?{b:id}:{}),f:t==='cura'?vid(i,k):F[i](k),el,x,tx,solo:1,ap:1,gr:0}))) };
 export const DAP={alientoc:['#ff7a5a','M20 35C6 25 4 17 6 12c3-7 11-6 14 0 3-6 11-7 14 0 2 5 0 13-14 23zM8 20h7l3-6 4 11 3-5h7'],bastion:['#8fc0f0','M20 4l12 4v11c0 9-6 13-12 17-6-4-12-8-12-17V8zM20 12v16M13 19h14'],filoar:['#ff8a3a','M8 33L28 13l5-7-2 9-19 21zM12 29l5 5M27 34c-4-3-3-7 0-10 0 3 2 3 3 5 1-2 1-4 0-6 6 4 6 10-3 11z'],bramido:['#ff6a4a','M5 14h7l9-8v28l-9-8H5zM26 13a10 10 0 010 14M30 7a18 18 0 010 26'],venganza:['#ff3a2a','M20 3l4 11 12-2-9 8 8 10-12-3-3 11-3-11-12 3 8-10-9-8 12 2z'],

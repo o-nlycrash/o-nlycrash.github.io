@@ -5,7 +5,7 @@
 - Todo texto nuevo va también en inglés: `en/t/11.txt`, una línea `=texto=>text`. Si falta alguno, no publica.
 - No cambiar dibujos, modelos, sonidos ni .json ya publicados: usar un nombre nuevo, para que nadie los baje otra vez.
 - Hechizos: datos en `hechizos*.js`/`combate.js`; dibujo en `poderes.js`, `efectos3d.js`, `figuras.js`; textos en `describe.js`; colores por elemento en `elementos.js`. Los monstruos en línea los lleva el servidor (`servidor/mundo.js`): si un poder los mueve, tiene que moverlos allá.
-- Última versión publicada: v141.
+- Última versión publicada: v142 (la primera con poderes propios, controles apuntados y gráficos G2).
 - Poderes propios (en prueba, solo en `cenizas/poderes.html`; en el juego publicado no aparecen hasta que él los apruebe): `vortice.js` (física y Vórtice), `propios.js` + `propios-datos.js` (8 ataques por vocación), `apoyos.js` + `apoyos-datos.js` (5 apoyos por vocación, golpes normales y `AP`: lo que cambian en las cuentas), `holo.js` (dobles de luz del jugador). Barra de 5 + 5 con `VOR5`: roja 1-5, verde Shift+1-5, F cambia, Z y X runas. Se compila con `hazv.sh false` (pone `__VORT__`). Falta para llevarlos al juego: equilibrar, que el servidor mueva a los monstruos, que los demás jugadores vean los apoyos y pasar los hechizos ya aprendidos a los nuevos. Pruebas: `pruebas/poder-*.mjs`. Papeles: `escalones.js` (básico, truco, control, fuerte y supremo; esperas, daño por papel `KF` y por vocación `KV`, que salen de `dps.mjs`; cada hueco de la barra roja acepta solo su papel; los básicos acortan el supremo).
 
 ## Muestra hecha para 3D (`/cenizas-valle/`, 27 dic)
@@ -29,3 +29,11 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 
 ## Luz bajo tierra (página de prueba)
 `cv`/`cw` (uniforms en `U`, usados en `tono()`): afuera la luz de fondo es la luna; en criptas, alcantarillas y cuevas cada tipo tiene su color en `LUZC` (main.js, `luzCueva()`), y el vacío queda negro. Prueba: `pruebas/cue_.mjs TAG QUERY 'nombre,x,y;…'`.
+
+## v142: los poderes propios ya son los del juego
+- `pub.sh` y `en/hace.mjs` compilan con `__VORT__=true`; `servidor/arma.sh` tambien. `__DEMO__` queda solo para `hazv.sh` (monstruos y vida de la vieja pagina de prueba). `poderes.html` ahora manda al juego.
+- Niveles en `escalones.js` (`NIV`): 1, 4, 6, 9, 14, 18, 22, 28, 38, 50 (supremo), 75, 110, 150. Se conservan luz, buscar y correr (`UTIL`).
+- Equilibrio: `KN` (reglas.js) y `JEFE` (escalones.js) salen de `calv.mjs`, que compara con el ritmo del juego de antes (`ref6.json`) usando lo que cada poder pega de verdad (`poderes-ef.json`, medido con `ef.mjs`/`efa.mjs`; jefes con `efj.mjs`). Contra jugadores: `tunpkv.mjs` + `duelov.mjs` -> tablas de `pk.js`.
+- Cuentas de antes: `reglas.js` (`h.pv`) y `servidor/mundo.js` (`propiosH`) dan gratis los de su nivel, devuelven puntos del arbol y conservan runas. Prueba: `migra2.mjs`.
+- En linea: los golpes viajan juntos cada 90 ms (`{t:'d',l:[[id,d]]}`); `RIV` (combate.js) son los jugadores a los que alcanzan tus poderes. Prueba con dos jugadores: `v142.mjs`. El servidor pide `e:2`.
+- Cuentas nuevas: `novato.mjs`. Pantallas: `pan142.mjs [en]`. Graficos ligeros: Ajustes, Graficos (`cenizas-graf`).

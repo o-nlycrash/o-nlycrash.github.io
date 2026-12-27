@@ -1,0 +1,7 @@
+// cuentas de antes (v141) que entran con los poderes propios: ni hechizos, ni runas, ni puntos perdidos
+import {build} from 'esbuild'; import fs from 'fs'; let G_={}; globalThis.localStorage={getItem:k=>G_[k]??null,setItem:(k,v)=>{G_[k]=v}};
+for(const v of['false','true'])await build({entryPoints:['reglas.js'],bundle:true,format:'esm',outfile:`/tmp/mg${v}.mjs`,define:{__VORT__:v},logLevel:'error'});
+const O=await import('/tmp/mgfalse.mjs'); const L=[8,25,60,120,300,45]; O.heroes.forEach((h,i)=>{h.exp=O.expDe(L[i])+5;h.n=L[i];h.sab=O.HECH[i].filter(H=>H.niv<=L[i]).map(H=>H.id);h.barra=h.sab.slice(0,11).concat(['r_fuego','r_hielo','r_fin'].slice(0,3));h.arb={f:5,[O.HECH[i].filter(H=>H.f&&H.niv<=L[i]).at(-1).id]:2}});O.guarda();
+const N=await import('/tmp/mgtrue.mjs'); N.heroes.forEach((h,i)=>{const nv=N.HECH[i].filter(H=>H.niv<=L[i]);console.log(N.VOC[i].n,'nivel',h.n,'sabe',h.sab.length+'/'+nv.length,'| barra',h.barra.map(x=>x||'-').join(' '),'| arbol',JSON.stringify(h.arb))});
+N.guarda(); const s=fs.readFileSync('../srv/mundo.js','utf8'),i=s.indexOf('propiosH=E=>'),j=s.indexOf(',cambiaH=E=>',i); const nivDe=e=>{let n=1;while(e>=N.expDe(n+1))n++;return n},HECH=N.HECH; const f=eval('('+s.slice(i+9,j)+')');
+for(const v of[0,2,4]){const E={v,exp:O.expDe(70),sab:O.HECH[v].filter(H=>H.niv<=70).map(H=>H.id),arb:{f:3,[O.HECH[v].find(H=>H.f).id]:3}};console.log('servidor',f(E),f(E),E.sab.length,HECH[v].filter(H=>H.niv<=70).length,JSON.stringify(E.arb))}

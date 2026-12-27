@@ -419,17 +419,17 @@ var FASES = [0.66, 0.33];
 var GUAR = [4, 6];
 var semAv = (t) => Math.floor((t - 5 * 36e5 - 4 * 864e5) / 6048e5);
 function premioSenda(v, d, su, R = Math.random) {
-  const D2 = DIF[d], n = D2.nv, L = [["oro", Math.round(n * (420 + R() * 260))], [n < 100 ? "vidaU" : n < 250 ? "vidaS" : "vidaR", 8], [n < 100 ? "manaU" : n < 250 ? "manaS" : "manaR", 8], ["sello", 2]];
+  const D2 = DIF[d], n = D2.nv, L2 = [["oro", Math.round(n * (420 + R() * 260))], [n < 100 ? "vidaU" : n < 250 ? "vidaS" : "vidaR", 8], [n < 100 ? "manaU" : n < 250 ? "manaS" : "manaR", 8], ["sello", 2]];
   const P2 = Object.keys(EQ).filter((k) => k.endsWith("_" + D2.q) && (!EQ[k].v || EQ[k].v.includes(v)));
-  const saca = () => P2.length && L.push([P2.splice(Math.floor(R() * P2.length), 1)[0], 1]);
+  const saca = () => P2.length && L2.push([P2.splice(Math.floor(R() * P2.length), 1)[0], 1]);
   saca();
   if (R() < 0.3 * su) saca();
-  return L;
+  return L2;
 }
 
 // ../g16/equipo-datos.js
 var RAP = /* @__PURE__ */ new Set(["jefe_13", "jefe_72", "jefe_78", "jefe_107"]);
-var GRU = { muralla: { tu: "pegas 15 % más", v: 0, niv: 32, s: 20, cd: 45, r: 9, b: "filo" }, marcha: { tu: "recibes 20 % menos daño", v: 1, niv: 32, s: 20, cd: 45, r: 9, b: "muralla" }, filo: { tu: "pegas 15 % más", v: 2, niv: 32, s: 20, cd: 45, r: 9, b: "filo" }, brotes: { tu: "recuperas vida cada segundo", v: 3, niv: 32, s: 10, cd: 22, r: 5, b: "brota" }, compas: { tu: "recibes 20 % menos daño", v: 5, niv: 32, s: 20, cd: 45, r: 9, b: "muralla" }, marea: { tu: "recuperas maná cada segundo", v: 4, niv: 35, s: 15, cd: 45, r: 9, b: "marea" } };
+var GRU = { ...true ? { bastion: { tu: "recibes 20 % menos daño", v: 0, niv: 18, s: 10, cd: 18, r: 9, b: "muralla" }, flechasg: { tu: "pegas 15 % más", v: 1, niv: 18, s: 10, cd: 16, r: 9, b: "filo" }, espejos: { tu: "recibes 20 % menos daño", v: 2, niv: 18, s: 9, cd: 18, r: 9, b: "muralla" }, cortezav: { tu: "recibes 20 % menos daño", v: 3, niv: 18, s: 10, cd: 18, r: 9, b: "muralla" }, pactoh: { tu: "recuperas maná cada segundo", v: 4, niv: 28, s: 9, cd: 18, r: 9, b: "marea" }, puertas: { tu: "pegas 15 % más", v: 5, niv: 38, s: 10, cd: 22, r: 9, b: "filo" } } : {}, muralla: { tu: "pegas 15 % más", v: 0, niv: 32, s: 20, cd: 45, r: 9, b: "filo" }, marcha: { tu: "recibes 20 % menos daño", v: 1, niv: 32, s: 20, cd: 45, r: 9, b: "muralla" }, filo: { tu: "pegas 15 % más", v: 2, niv: 32, s: 20, cd: 45, r: 9, b: "filo" }, brotes: { tu: "recuperas vida cada segundo", v: 3, niv: 32, s: 10, cd: 22, r: 5, b: "brota" }, compas: { tu: "recibes 20 % menos daño", v: 5, niv: 32, s: 20, cd: 45, r: 9, b: "muralla" }, marea: { tu: "recuperas maná cada segundo", v: 4, niv: 35, s: 15, cd: 45, r: 9, b: "marea" } };
 var curaMax = (l) => 300 + l * 42;
 var PESO = { aguanta: 0.35, cura: 0.35 };
 var AGS = 20;
@@ -486,32 +486,32 @@ var aNY = (y, m, d, h = 0, mi = 0) => {
 };
 var HORA = 20;
 var SEMANA = 7 * 864e5;
-var primerSab = (L) => L.getUTCDay() === 6 && L.getUTCDate() <= 7;
+var primerSab = (L2) => L2.getUTCDay() === 6 && L2.getUTCDate() <= 7;
 var busca = (t, ok) => {
-  const L = local(t);
+  const L2 = local(t);
   for (let i = 0; i < 70; i++) {
-    const u = new Date(Date.UTC(L.getUTCFullYear(), L.getUTCMonth(), L.getUTCDate() + i)), c = aNY(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), HORA);
+    const u = new Date(Date.UTC(L2.getUTCFullYear(), L2.getUTCMonth(), L2.getUTCDate() + i)), c = aNY(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), HORA);
     if (c > t && ok(u)) return c;
   }
 };
 var proxJefe = (t) => busca(t, (u) => u.getUTCDay() === 5 || u.getUTCDay() === 0);
 var proxGran = (t) => busca(t, primerSab);
-var choca = (L, m) => (L.getUTCDay() === 5 || L.getUTCDay() === 0) && m > 19 * 60 + 25 && m < 20 * 60 + 35;
+var choca = (L2, m) => (L2.getUTCDay() === 5 || L2.getUTCDay() === 0) && m > 19 * 60 + 25 && m < 20 * 60 + 35;
 var buenaHora = (t) => {
-  const L = local(t), m = L.getUTCHours() * 60 + L.getUTCMinutes();
-  return m >= 17 * 60 && m <= 22 * 60 + 34 && !choca(L, m) && !primerSab(L);
+  const L2 = local(t), m = L2.getUTCHours() * 60 + L2.getUTCMinutes();
+  return m >= 17 * 60 && m <= 22 * 60 + 34 && !choca(L2, m) && !primerSab(L2);
 };
 var diaDe = (t) => {
-  const L = local(t);
-  return L.getUTCFullYear() * 1e4 + (L.getUTCMonth() + 1) * 100 + L.getUTCDate();
+  const L2 = local(t);
+  return L2.getUTCFullYear() * 1e4 + (L2.getUTCMonth() + 1) * 100 + L2.getUTCDate();
 };
 var sorpresa = (t, az = Math.random) => {
-  const L = local(t);
+  const L2 = local(t);
   let m;
   do {
     m = 17 * 60 + Math.floor(az() * 331);
-  } while (choca(L, m));
-  return aNY(L.getUTCFullYear(), L.getUTCMonth(), L.getUTCDate(), Math.floor(m / 60), m % 60);
+  } while (choca(L2, m));
+  return aNY(L2.getUTCFullYear(), L2.getUTCMonth(), L2.getUTCDate(), Math.floor(m / 60), m % 60);
 };
 
 // tabla.js
@@ -591,7 +591,7 @@ var GRAB = {
 };
 var costoG = (n) => Math.max(3e3, Math.round(n * n * 6 / 100) * 100);
 var tiraG = (s, r = Math.random) => {
-  const L = Object.keys(GRAB).filter((k2) => GRAB[k2].s.includes(s)), k = L[Math.floor(r() * L.length)];
+  const L2 = Object.keys(GRAB).filter((k2) => GRAB[k2].s.includes(s)), k = L2[Math.floor(r() * L2.length)];
   let x = r(), q = 0;
   while (q < 4 && (x -= PASOG[q]) > 0) q++;
   return [k, q];
@@ -850,6 +850,148 @@ var TOMOS = (fis2, mag2) => {
   ];
 };
 
+// ../g16/propios-datos.js
+var PROPIOS = (fis2, mag2) => {
+  const F3 = [(k) => fis2(k * 1.1, k * 1.9), (k) => fis2(k * 1, k * 1.75), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 2.9, k * 29, k * 4.4, k * 50), (k) => fis2(k * 1.05, k * 1.8)];
+  const V = [[
+    ["tajop", "Tajo pesado", 1, 10, 2, "cono", { alc: 2.3, ang: 0.95 }, 0.55, "acero", "Un tajo ancho que alcanza a todos los que tienes enfrente."],
+    ["embestida", "Embestida", 10, 40, 6, "uno", { alc: 6 }, 0.9, "acero", "Corres contra el enemigo y te llevas por delante a todo el que se cruce."],
+    ["escudob", "Escudo volador", 20, 45, 5, "uno", { alc: 6 }, 0.95, "acero", "Lanzas el escudo: rebota de enemigo en enemigo y vuelve a tu mano."],
+    ["ganchoc", "Gancho", 30, 50, 7, "uno", { alc: 6.6 }, 1, "acero", "Una cadena que atrapa a un enemigo y te lo trae de un tirón."],
+    ["demoledor", "Salto demoledor", 45, 120, 9, "zona", { alc: 6.2, rad: 3.1 }, 1.7, "tierra", "Saltas y caes con todo tu peso. El suelo se rompe y todos salen volando."],
+    ["torbellinoa", "Torbellino de acero", 60, 160, 9, "yo", { rad: 3.2 }, 0.42, "acero", "Giras sin parar: los de cerca quedan atrapados en el remolino. Puedes caminar mientras giras."],
+    ["grietam", "Grieta", 80, 200, 10, "linea", { alc: 8, anc: 2 }, 2.2, "tierra", "Partes el suelo en línea recta y las rocas brotan bajo sus pies."],
+    ["coloso", "Espada del coloso", 120, 350, 20, "zona", { alc: 6.6, rad: 4.4 }, 4.2, "santo", "Una espada del tamaño de una torre cae del cielo."]
+  ], [
+    ["flechar", "Flecha rebotona", 1, 8, 2, "uno", { alc: 6 }, 0.5, "santo", "Rápida y limpia. Salta a un segundo enemigo si lo tiene cerca."],
+    ["clavaf", "Flecha de impacto", 10, 35, 6, "uno", { alc: 6 }, 1, "acero", "Pega tan fuerte que lo manda hacia atrás. Contra la pared, duele más."],
+    ["abanicof", "Abanico", 20, 60, 5, "cono", { alc: 5.6, ang: 0.7 }, 1.05, "acero", "Nueve flechas de golpe hacia el frente."],
+    ["trampal", "Trampa de luz", 30, 70, 8, "zona", { alc: 5.6, rad: 2.4 }, 1.6, "santo", "Dejas una trampa en el suelo. Al que la pise lo lanza hacia arriba con todos los que estén cerca."],
+    ["cometaf", "Flecha cometa", 45, 130, 9, "linea", { alc: 9, anc: 1.9 }, 1.9, "santo", "Una flecha enorme que arrastra a todos los que encuentra."],
+    ["estrellasl", "Lluvia de estrellas", 60, 170, 10, "zona", { alc: 6.2, rad: 3.8 }, 0.42, "santo", "Caen estrellas y cada una hace saltar a los que toca."],
+    ["cadenasl", "Cadenas de luz", 80, 200, 11, "zona", { alc: 6, rad: 4.2 }, 2, "santo", "Amarras a todos a un mismo punto y los estrellas entre ellos."],
+    ["amanecer", "Amanecer", 120, 360, 20, "zona", { alc: 6.4, rad: 4.8 }, 4.2, "santo", "El sol sale donde tú digas: los levanta y revienta en luz."]
+  ], [
+    ["chispav", "Chispa viva", 1, 14, 2, "uno", { alc: 5.8 }, 0.5, "rayo", "Un chispazo rápido que salta a un segundo enemigo."],
+    ["empujonm", "Empujón arcano", 10, 45, 6, "yo", { rad: 3.7 }, 0.85, "rayo", "Una onda que avienta a todos hacia atrás. Contra la pared, duele más."],
+    ["fuegoh", "Fuego hambriento", 20, 70, 5, "uno", { alc: 6 }, 0.3, "fuego", "Una llama que se pega y se contagia a los que estén cerca."],
+    ["ingravido", "Sin gravedad", 30, 130, 10, "zona", { alc: 6.2, rad: 4 }, 1.2, "rayo", "Todos flotan sin poder pelear y luego caen de golpe."],
+    0,
+    ["tormentae", "Tormenta encadenada", 60, 190, 8, "zona", { alc: 6.2, rad: 4 }, 0.62, "rayo", "Rayos que saltan de uno a otro. Al que está en el aire le pegan mucho más."],
+    ["meteorom", "Meteoro", 80, 340, 12, "zona", { alc: 6.4, rad: 4 }, 3, "fuego", "Una roca ardiente que deja un cráter y lanza a todos. Si cae sobre un Vórtice, lo hace reventar."],
+    ["eclipse", "Eclipse", 120, 700, 20, "zona", { alc: 6.4, rad: 5.2 }, 5, "muerte", "Se apaga la luz y un sol negro baja a aplastarlo todo."]
+  ], [
+    ["semilla", "Semilla brava", 1, 14, 2, "uno", { alc: 5.8 }, 0.75, "tierra", "Una semilla que revienta en raíces donde pega."],
+    ["rafagah", "Ráfaga helada", 10, 45, 6, "cono", { alc: 5.6, ang: 0.7 }, 0.75, "hielo", "Un viento helado que los empuja y los hace resbalar."],
+    ["raicesv", "Raíces vivas", 20, 80, 8, "zona", { alc: 6, rad: 3.4 }, 0.45, "tierra", "Raíces que atrapan y aprietan a todos los de la zona."],
+    ["congela", "Hielo quebradizo", 30, 120, 9, "zona", { alc: 6, rad: 3.1 }, 1.5, "hielo", "Los encierra en hielo y luego el hielo revienta."],
+    ["tornado", "Tornado", 45, 190, 11, "linea", { alc: 8, anc: 3 }, 0.42, "tierra", "Un tornado que avanza, los levanta y los suelta lejos."],
+    ["estampidao", "Estampida", 60, 220, 10, "linea", { alc: 9, anc: 3.4 }, 2, "tierra", "Tres osos del bosque pasan corriendo y atropellan todo."],
+    ["avalancha", "Avalancha", 80, 300, 12, "linea", { alc: 8.8, anc: 3.6 }, 1.3, "tierra", "Rocas enormes ruedan y los tumban como bolos."],
+    ["arbolm", "Árbol madre", 120, 650, 20, "zona", { alc: 6.4, rad: 5 }, 4.6, "tierra", "Las raíces del primer árbol rompen el suelo desde abajo."]
+  ], [
+    ["animar", "Ánima errante", 1, 14, 2, "uno", { alc: 5.8 }, 0.5, "muerte", "Un alma rápida que alcanza a dos enemigos."],
+    ["manoe", "Mano espectral", 10, 45, 6, "uno", { alc: 6 }, 1.2, "muerte", "Una mano gigante lo agarra, lo levanta y lo azota."],
+    ["craneob", "Cráneo explosivo", 20, 70, 5, "uno", { alc: 6.2, rad: 2.4 }, 1.1, "fuego", "Una calavera que persigue al enemigo y explota."],
+    ["jaulah", "Jaula de huesos", 30, 120, 9, "zona", { alc: 6, rad: 2.9 }, 0.45, "muerte", "Huesos que salen del suelo y los dejan encerrados."],
+    ["garrasa", "Garras del abismo", 45, 180, 10, "zona", { alc: 6.2, rad: 4.2 }, 0.42, "muerte", "Manos de abajo los arrastran a todos al centro."],
+    ["enjambrea", "Enjambre de ánimas", 60, 210, 9, "yo", { rad: 6 }, 0.62, "muerte", "Diez almas giran a tu alrededor y salen disparadas."],
+    ["dragone", "Dragón espectral", 80, 320, 12, "linea", { alc: 9, anc: 3.4 }, 2.6, "muerte", "El fantasma de un dragón pasa volando y quema todo."],
+    ["portalm", "Puerta del más allá", 120, 660, 20, "zona", { alc: 6.4, rad: 5 }, 4.4, "muerte", "Se abre una puerta que los traga, y lo que hay detrás muerde."]
+  ], [
+    ["doblep", "Doble golpe", 1, 8, 2, "uno", { alc: 1.7 }, 0.6, "acero", "Izquierda y derecha, rápido y seguido."],
+    ["patadag", "Patada giratoria", 10, 35, 6, "yo", { rad: 2.7 }, 0.9, "acero", "Una patada en círculo que los manda lejos."],
+    ["ganchom", "Gancho al cielo", 20, 45, 6, "uno", { alc: 1.8 }, 1, "acero", "Lo mandas muy alto. Mientras está en el aire, le pegas más."],
+    ["pasov", "Paso del viento", 30, 60, 7, "linea", { alc: 6.4, anc: 1.8 }, 1.2, "acero", "Cruzas entre todos y los golpes llegan cuando ya pasaste."],
+    ["truenop", "Palma de trueno", 45, 100, 8, "cono", { alc: 5.6, ang: 0.62 }, 1.7, "rayo", "Un golpe de aire que barre todo lo que tienes enfrente."],
+    ["cienp", "Cien puños", 60, 140, 10, "uno", { alc: 1.9 }, 0.24, "acero", "Lo golpeas sin dejarlo tocar el suelo, y el último lo manda a volar."],
+    ["caidad", "Caída del dragón", 80, 190, 11, "zona", { alc: 6.6, rad: 3.6 }, 2.6, "santo", "Saltas hasta las nubes y caes con un dragón."],
+    ["mandala", "Mandala eterno", 120, 330, 20, "zona", { alc: 6.2, rad: 4.8 }, 4, "santo", "El tiempo se detiene para ellos, no para ti."]
+  ]];
+  return V.map((L2, i) => L2.filter(Boolean).map(([id, n, niv, mana, cd, t, o, k, el, tx]) => ({ id, n, niv, mana, cd, t, ...o, f: F3[i](k), el, tx, solo: 1, gr: niv >= 80 ? 2 : 0 })));
+};
+
+// ../g16/apoyos-datos.js
+var APOYOS = (vid, fis2, mag2) => {
+  const F3 = [(k) => fis2(k * 1.1, k * 1.9), (k) => fis2(k, k * 1.75), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 2.9, k * 29, k * 4.4, k * 50), (k) => fis2(k * 1.05, k * 1.8)];
+  const V = [[
+    ["alientoc", "Segundo aliento", 10, 60, 12, "cura", {}, 0.3, "santo", "Te cura, y te cura casi el doble si estás a punto de caer.", "El corazón te golpea el pecho como un yunque y sigues de pie."],
+    ["bastion", "Bastión", 25, 90, 18, "bufo", { s: 8 }, 0.6, "acero", "Recibes un 45 % menos de daño. Al terminar, los escudos salen disparados y empujan a todos. Tu grupo cerca recibe un 20 % menos.", "Cuatro escudos de luz giran a tu alrededor y se comen los golpes."],
+    ["filoar", "Filo ardiente", 40, 100, 16, "bufo", { s: 10 }, 0.55, "fuego", "Cada golpe normal lanza una ola de fuego que alcanza a todos los que tengas enfrente.", "Tu arma se pone al rojo vivo."],
+    ["bramido", "Bramido", 55, 110, 14, "yo", { rad: 5.6, s: 6 }, 0.2, "acero", "Todos te atacan a ti, pero pegan un 30 % menos durante 6 segundos.", "Un grito que hace temblar el suelo y las rodillas."],
+    ["venganza", "Venganza", 75, 150, 20, "bufo", { s: 5, rad: 4.2 }, 1.6, "fuego", "Guarda el daño que recibes y lo devuelve todo junto en una explosión. Mientras más te pegan, más grande.", "Deja que te peguen. Que se arrepientan."]
+  ], [
+    ["luzviva", "Luz viva", 10, 80, 11, "cura", { rad: 2.6 }, 0.24, "santo", "Te cura y deja un charco de luz que sigue curando a los que estén adentro.", "Una gota de sol cae a tus pies."],
+    ["flechasg", "Flechas gemelas", 25, 90, 16, "bufo", { s: 10 }, 0.55, "santo", "Cada disparo normal suelta otras dos flechas hacia otros enemigos. Tu grupo cerca pega un 15 % más.", "Dos arcos de luz disparan contigo."],
+    ["senuelo", "Señuelo de luz", 40, 90, 12, "bufo", { s: 1, rad: 3 }, 1.3, "santo", "Saltas hacia atrás y dejas un doble de luz que los atrae y revienta.", "Creen que siguen peleando contigo."],
+    ["marcaz", "Marca del cazador", 55, 120, 14, "zona", { alc: 6.4, rad: 3.8, s: 8 }, 0.2, "santo", "Los marcados reciben un 25 % más de todo lo que les tires durante 8 segundos.", "El ojo del halcón encuentra dónde duele."],
+    ["alasl", "Alas del alba", 75, 140, 22, "bufo", { s: 8 }, 0.2, "santo", "Corres un 40 % más y esquivas uno de cada tres golpes.", "Te salen alas y casi no tocas el suelo."]
+  ], [
+    ["tiempoa", "Volver atrás", 10, 110, 12, "cura", {}, 0.27, "rayo", "Te cura y además te devuelve la mitad de la vida que perdiste en los últimos 5 segundos.", "Giras el reloj al revés: ese golpe nunca pasó."],
+    ["espejos", "Escudo de espejos", 25, 140, 18, "bufo", { s: 7 }, 0.45, "hielo", "Recibes un 40 % menos y cada golpe sale rebotado como un rayo contra quien te lo dio. Tu grupo cerca recibe un 20 % menos.", "Seis espejos giran a tu alrededor esperando el primer golpe."],
+    ["maldicion", "Maldición del vacío", 40, 160, 13, "zona", { alc: 6.4, rad: 3.8, s: 8 }, 0.25, "muerte", "Los encadena: pegan un 40 % menos y caminan lento durante 8 segundos.", "Cadenas negras salen de la nada y les quitan las fuerzas."],
+    ["parentesis", "Tiempo detenido", 55, 220, 18, "zona", { alc: 6.4, rad: 3.6, s: 2.6 }, 0.5, "hielo", "Los congela en el tiempo. Lo que les pegues mientras tanto se les suma y revienta al final.", "El mundo se para. Tú no."],
+    ["sobrecarga", "Sobrecarga", 75, 260, 24, "bufo", { s: 10 }, 0.45, "rayo", "Tus hechizos pegan un 15 % más y cada uno suelta rayos contra los dos enemigos más cercanos.", "Demasiada energía para un solo cuerpo."]
+  ], [
+    ["florece", "Floración", 10, 110, 12, "cura", { rad: 4 }, 0.14, "tierra", "Un jardín te cura a ti y a tu grupo, y sigue curando mientras florece.", "Donde pisas, brotan flores."],
+    ["cortezav", "Corteza viva", 25, 130, 18, "bufo", { s: 9 }, 0.3, "tierra", "Recibes un 30 % menos y los que te pegan de cerca quedan atrapados por raíces. Tu grupo cerca recibe un 20 % menos.", "Tu piel se vuelve madera vieja con espinas."],
+    ["esporas", "Esporas", 40, 150, 11, "zona", { alc: 6.4, rad: 3, s: 7 }, 0.24, "tierra", "Una nube venenosa que se contagia de uno a otro.", "Respirar aquí es mala idea."],
+    ["manadae", "Guardianes del bosque", 55, 200, 22, "bufo", { s: 9 }, 0.7, "tierra", "Dos osos de luz caminan contigo y embisten solos a tus enemigos.", "El bosque no te deja pelear solo."],
+    ["lluviav", "Lluvia viva", 75, 260, 20, "zona", { alc: 6.4, rad: 4, s: 7 }, 0.12, "hielo", "Una nube cura a los tuyos que estén debajo. A los enemigos los moja: van lentos y los rayos les pegan un 40 % más.", "Una nube que sabe quién es amigo."]
+  ], [
+    ["cosechaa", "Cosecha de almas", 10, 100, 12, "cura", { rad: 5.2 }, 0.19, "muerte", "Le arrancas un pedazo de alma a cada enemigo cercano: mientras más sean, más te curas.", "Un poco de cada uno, y todo para ti."],
+    ["desatar", "Desatar", 25, 140, 18, "bufo", { s: 10 }, 0.2, "muerte", "Tus criaturas crecen, pegan un 60 % más y más rápido, pero reciben un 50 % más de daño.", "Les quitas la correa."],
+    ["pactoh", "Pacto de huesos", 40, 130, 18, "bufo", { s: 9 }, 0.2, "muerte", "Recibes un 45 % menos y tus criaturas se reparten parte de ese dolor. Tu grupo cerca recupera maná.", "Lo que te duele a ti les duele a ellas."],
+    ["almaspena", "Almas en pena", 55, 190, 13, "zona", { alc: 6.4, rad: 3.8, s: 10 }, 1.1, "muerte", "Si un marcado muere antes de 10 segundos, su alma explota y daña a los de al lado.", "Ya no les pertenece su propia alma."],
+    ["tumba", "Abrir la tumba", 75, 260, 28, "bufo", { s: 1 }, 0.2, "muerte", "Llama de golpe a todas tus criaturas, y a las que ya tenías les llena la vida.", "Las manos de abajo te las devuelven."]
+  ], [
+    ["medita", "Meditación", 10, 60, 12, "cura", {}, 0.09, "santo", "Flotas y te curas cuatro veces seguidas. Puedes seguir moviéndote.", "Respiras hondo en medio del caos."],
+    ["contraq", "Contragolpe", 25, 60, 10, "bufo", { s: 4 }, 1.5, "santo", "Durante 4 segundos esquivas los golpes de cerca y respondes a cada uno con una palma gigante.", "Ven. Pégame."],
+    ["reflejosm", "Mil reflejos", 40, 100, 18, "bufo", { s: 9 }, 0.45, "santo", "Dos reflejos tuyos repiten cada uno de tus golpes normales.", "¿Cuál de los tres eres tú?"],
+    ["puertas", "Abrir las puertas", 55, 120, 22, "bufo", { s: 8 }, 0.2, "fuego", "Golpeas casi el doble de rápido y un 15 % más fuerte, pero recibes un 20 % más de daño. Tu grupo cerca pega un 15 % más.", "El cuerpo tiene límites. Los tuyos ya no."],
+    ["presion", "Puntos de presión", 75, 130, 14, "yo", { rad: 4, s: 8 }, 0.6, "santo", "Paraliza a los cinco más cercanos y les deja tres puntos: cada golpe normal revienta uno.", "Sabes exactamente dónde tocar."]
+  ]];
+  return V.map((L2, i) => L2.map(([id, n, niv, mana, cd, t, o, k, el, x, tx]) => ({ id, n, niv, mana, cd, t, ...o, ...t === "bufo" ? { b: id } : {}, f: t === "cura" ? vid(i, k) : F3[i](k), el, x, tx, solo: 1, ap: 1, gr: 0 })));
+};
+
+// ../g16/escalones.js
+var L = [["tajop flechar chispav semilla animar doblep"], ["embestida escudob clavaf abanicof fuegoh empujonm rafagah raicesv craneob manoe patadag ganchom"], ["ganchoc demoledor trampal cadenasl ingravido vortice congela tornado jaulah garrasa pasov truenop"], ["torbellinoa grietam cometaf estrellasl tormentae meteorom estampidao avalancha enjambrea dragone cienp caidad"], ["coloso amanecer eclipse arbolm portalm mandala"]];
+var E = {};
+L.forEach((l, n) => l[0].split(" ").forEach((k) => E[k] = n + 1));
+var CD = [0, 1.2, 4.5, 11, 20, 60];
+var CDX = { embestida: 5, escudob: 4, abanicof: 4.5, clavaf: 5, empujonm: 6, raicesv: 6, manoe: 5.5, craneob: 4.5, ganchoc: 9, demoledor: 12, vortice: 13, ingravido: 12, cadenasl: 12, trampal: 10, jaulah: 10, garrasa: 12, tornado: 13, congela: 11, pasov: 8, truenop: 10, torbellinoa: 18, grietam: 18, cometaf: 18, tormentae: 18, meteorom: 22, avalancha: 20, dragone: 22, caidad: 22, cienp: 17 };
+var KF = [0, 1.3, 0.95, 1, 1.2, 2.2];
+var KV = globalThis.KV_ || [0.98, 1, 0.78, 0.88, 0.71, 0.88];
+var KB = [1.4, 1.8, 1.3, 1.05, 1.2, 1.05];
+var KM = [0, 0, 0.7, 1, 1.5, 1.8];
+var GCD = [0, 0.4, 1, 1, 1.1, 1.3];
+var JEFE = globalThis.JE_ || [1.55, 1.6, 1.12, 1.5, 1.2, 0.92];
+var NIV = { 1: 1, 10: 4, 20: 14, 30: 9, 25: 18, 60: 22, 40: 28, 55: 38, 120: 50, 45: 75, 75: 110, 80: 150 };
+var UTIL = (H) => ["luz", "busca", "prisa", "prisag"].includes(H.b);
+var GRUA = { bastion: 9, flechasg: 9, espejos: 9, cortezav: 9, pactoh: 9, puertas: 9 };
+function escalona(H, i, manaDe) {
+  if (E[H.id] || H.ap) {
+    const n0 = H.niv;
+    H.niv = H.t === "cura" && n0 === 10 ? 6 : NIV[n0] || n0;
+    if (manaDe) H.mana = Math.max(3, Math.round(H.mana * manaDe(i, H.niv) / manaDe(i, n0)));
+    if (GRUA[H.id]) {
+      H.gru = 1;
+      H.rad = GRUA[H.id];
+    }
+  }
+  if (H.ap && H.t === "cura" && i > 1 && i < 5) H.cd = 9;
+  const n = E[H.id];
+  if (!n) return;
+  H.esc = n;
+  H.cd = CDX[H.id] || CD[n];
+  H.g = GCD[n];
+  H.mana = n === 1 ? 0 : Math.max(3, Math.round(H.mana * KM[n]));
+  const f = H.f, k = KF[n] * KV[i] * (n === 1 ? KB[i] : 1);
+  if (f) H.f = (...a) => f(...a).map((x) => x * k);
+  if (n === 5) H.gr = 3;
+}
+var cabe = (H, n) => !H || (H.runa ? n > 9 : H.esc ? n === H.esc - 1 : n > 4 && n < 10);
+
 // ../g16/invocador.js
 var ALMAN = 5;
 var LARGO = 300;
@@ -898,6 +1040,7 @@ var REM5 = "cosecha estampa sacri olag fosa cosechag arranca procesion";
 var REM = "rompe barrido aniquila verdugo calderam rafaga atraviesa granadad ola haz furiac nucleo hazm llamau saetau eco escarcha ira eterno rocau hielou estallah estallar ".concat(REM5 + " " + REM6).split(" ");
 
 // ../g16/reglas.js
+var VOR5 = true;
 var VOC = [
   { n: "Caballero", arma: "Espada", vida: 170, vn: 15, mana: 55, mn: 5, rv: 1.2, rm: 1, atk: 10, arm: 7, esc: 1, alc: 1.35, b: { arma: 1.1, escudo: 1.1, magia: 3 } },
   { n: "Paladín", arma: "Ballesta", vida: 150, vn: 10, mana: 60, mn: 15, rv: 1, rm: 1.4, atk: 10, arm: 6, esc: 0, alc: 5.6, dist: 1, b: { arma: 1.1, escudo: 1.1, magia: 1.4 } },
@@ -911,14 +1054,25 @@ var alt = (h) => 1 + Math.max(0, h.n - 40) / 480;
 var fis = (p, q) => (h, V) => [L5(h) + (h.arma[0] + (V.ha || 0) + V.atk) * p * alt(h), L5(h) + (h.arma[0] + (V.ha || 0) + V.atk) * q * alt(h)];
 var mag = (x, y, z, w) => (h, V) => [(L5(h) + (h.magia[0] + (V.hm || 0)) * x + y) * (V.poder || 1), (L5(h) + (h.magia[0] + (V.hm || 0)) * z + w) * (V.poder || 1)];
 var HECH = TOMOS(fis, mag);
-for (const L of HECH) L.sort((a, b) => a.niv - b.niv);
+for (const L2 of HECH) L2.sort((a, b) => a.niv - b.niv);
 HECH.splice(4, 0, TOMO5(fis, mag));
 HECH[4].push(...EQUI(mag)[4]);
 HECH[4].sort((a, b) => a.niv - b.niv);
+if (true) {
+  HECH[2].push({ id: "vortice", n: "Vórtice", mana: 320, niv: 45, cd: 7, alc: 6.2, rad: 4.4, t: "zona", f: mag(9, 96, 14, 166), aturde: 0.6, solo: 1, gr: 2, el: "muerte" });
+  const P_ = PROPIOS(fis, mag), A_ = APOYOS((i, k) => (h) => [vmax(h, i) * k * 0.92, vmax(h, i) * k * 1.08], fis, mag);
+  HECH.forEach((L2, i) => {
+    const N_ = L2.filter((H) => H.id === "vortice" || H.b === "invoca" || UTIL(H));
+    L2.length = 0;
+    L2.push(...N_, ...P_[i], ...A_[i]);
+    for (const H of L2) escalona(H, i, (v, n) => VOC[v].mana + VOC[v].mn * (n - 1));
+    L2.sort((a, b) => a.niv - b.niv);
+  });
+}
 var run = (x, y, z, w) => (h, V = {}) => [L5(h) + (h.magia[0] + (V.hm || 0)) * x + y, L5(h) + (h.magia[0] + (V.hm || 0)) * z + w];
 var COS = [[0.55, 0.58], [0.7, 0.9], [0.7, 0.92], [0.7, 0.92], [0.76, 0.95], [0.6, 0.72]];
-HECH.forEach((L, i) => {
-  for (const H of L) {
+HECH.forEach((L2, i) => {
+  for (const H of L2) {
     H.man0 = H.f && H.t !== "cura" ? Math.max(H.mana, H.t === "uno" ? 20 : 45) : H.mana;
     const [a, b] = COS[i], q = H.mana * (a + (b - a) * Math.min(1, H.niv / 150));
     H.mana = q < 60 ? Math.round(q) : Math.round(q / 5) * 5;
@@ -935,23 +1089,24 @@ var ajuV = (i, n, T3 = AJV) => {
   }
   return A[A.length - 1];
 };
+var KN = globalThis.KN_ || [[0.23, 0.32, 0.48, 0.68, 0.76, 0.77, 1.01, 0.69, 0.75, 0.99, 1.06, 0.93, 0.96, 0.92, 0.92], [0.26, 0.37, 0.44, 0.55, 0.68, 0.71, 0.89, 0.97, 1.01, 1.12, 1.03, 0.9, 0.84, 0.86, 0.82], [0.6, 0.41, 0.51, 0.35, 0.38, 0.49, 0.6, 0.67, 0.73, 0.83, 0.79, 0.81, 0.78, 0.76, 0.75], [0.5, 0.39, 0.42, 0.38, 0.52, 0.47, 0.51, 0.54, 0.51, 0.72, 0.78, 0.73, 0.8, 0.71, 0.69], [0.85, 0.99, 0.69, 0.79, 0.72, 0.85, 0.89, 0.84, 0.8, 0.92, 0.9, 0.89, 0.87, 0.8, 0.79], [0.73, 0.74, 1.02, 1.35, 1.37, 1.25, 1.4, 1.03, 1.06, 1.45, 1.51, 1.29, 1.35, 1.44, 1.42]];
 var POT = globalThis.POT_ || [[1, 1, 1, 1, 0.4, 0.816, 0.4, 1, 0.873, 0.961, 0.942, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 0.94, 1.055, 1.323, 1.7, 1.324, 1, 1, 1, 1], [1.097, 1, 1.002, 1.648, 0.58, 1.025, 0.434, 1.021, 0.858, 1.365, 1, 1, 1, 1, 1], [1.208, 1, 1.113, 1.7, 0.97, 1, 0.474, 1.079, 0.62, 1.014, 0.681, 1, 1, 1, 1], [1.015, 1.411, 1.7, 1.281, 1.7, 1.004, 1.093, 1.675, 1.199, 1.089, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]];
 var tramo = (n) => {
   let k = 0;
   while (k < AJN.length - 1 && n > AJN[k]) k++;
   return k;
 };
-HECH.forEach((L, i) => {
-  for (const H of L) if (H.f && H.t !== "cura") {
+HECH.forEach((L2, i) => {
+  for (const H of L2) if (H.f && H.t !== "cura") {
     const f = H.f, z = tramo(H.niv);
     H.f = (h, V) => {
-      const q = ajuV(i, h.n) * POT[i][z];
+      const q = ajuV(i, h.n) * (VOR5 ? ajuV(i, h.n, KN) : POT[i][z]);
       return f(h, V).map((x) => x * q);
     };
   }
 });
 var RUNAS = LISTA(run);
-var HUECOS = 14;
+var HUECOS = VOR5 ? 12 : 14;
 var ETA = [[8, 1.6], [20, 1], [100, 1], [300, 1.4], [500, 1.5]];
 var etapaExp = (n) => {
   if (n <= 8) return 1.6;
@@ -994,6 +1149,17 @@ D.forEach((h, i) => {
 });
 D.forEach((h, i) => {
   const ok = HECH[i].map((H) => H.id);
+  if (VOR5 && !h.pv) {
+    if (Array.isArray(h.sab)) {
+      for (const H of HECH[i]) if (H.niv <= h.n && !h.sab.includes(H.id)) h.sab.push(H.id);
+    }
+    h.pv = 1;
+    if (Array.isArray(h.barra)) {
+      const r = h.barra.filter((k) => k && k[1] === "_" && !HECH[i].some((H) => H.id === k)).slice(0, 2);
+      h.barra = Array(10).fill(null);
+      h.barra.push(r[0] || null, r[1] || null);
+    }
+  }
   if (!h.tm && Array.isArray(h.sab)) {
     for (const H of HECH[i]) if (H.niv <= h.n && !h.sab.includes(H.id)) h.sab.push(H.id);
   }
@@ -1003,6 +1169,7 @@ D.forEach((h, i) => {
   h.ad = Array.isArray(h.ad) ? h.ad.filter((x) => /^[0-5]-[01]$/.test(x)) : [];
 });
 var conoce = (i, H) => !!H.runa || D[i].sab.includes(H.id);
+var sola = (H) => VOR5 && ["luz", "busca", "prisag"].includes(H.b);
 D.forEach((h, i) => {
   const ok = [...HECH[i].filter((H) => conoce(i, H)), ...RUNAS].map((H) => H.id), corta = Array.isArray(h.barra) && h.barra.length < HUECOS;
   let b = Array.isArray(h.barra) ? h.barra.slice(0, HUECOS).map((x, j, a) => ok.includes(x) && a.indexOf(x) === j ? x : null) : [];
@@ -1012,6 +1179,14 @@ D.forEach((h, i) => {
     for (const H of HECH[i]) if (H.niv <= h.n && conoce(i, H) && !b.includes(H.id)) {
       const k = b.indexOf(null);
       if (k >= 0) b[k] = H.id;
+    }
+  }
+  if (VOR5) {
+    const de2 = (k) => [...HECH[i], ...RUNAS].find((H) => H.id === k);
+    b = b.map((x, n) => x && cabe(de2(x), n) ? x : null);
+    for (const H of HECH[i]) if (H.niv <= h.n && !sola(H) && conoce(i, H) && !b.includes(H.id)) {
+      const n = b.findIndex((x, n2) => !x && cabe(H, n2));
+      if (n >= 0) b[n] = H.id;
     }
   }
   h.barra = b;
@@ -1604,13 +1779,13 @@ var expPag = (n) => Math.round((expDe(n + 1) - expDe(n)) * 0.05);
 var abreSec = (i) => i * 3 + 2;
 
 // ../g16/logros-datos.js
-var lo = (k) => (E) => E.lo && E.lo[k] || 0;
+var lo = (k) => (E2) => E2.lo && E2.lo[k] || 0;
 var bits = (n) => {
   let c = 0;
   for (; n; n &= n - 1) c++;
   return c;
 };
-var mis = (E) => Object.values(E.mis).filter((v) => v === 1).length;
+var mis = (E2) => Object.values(E2.mis).filter((v) => v === 1).length;
 var LOG = [
   { k: "m1", g: "Combate", n: "Primera sangre", d: "Derrota 100 monstruos", c: 100, v: lo("m"), o: 500 },
   { k: "m2", g: "Combate", n: "Oficio de cazador", d: "Derrota 1.000 monstruos", c: 1e3, v: lo("m"), o: 5e3, t: "Cazador" },
@@ -1619,24 +1794,24 @@ var LOG = [
   { k: "j2", g: "Combate", n: "Tronos vacíos", d: "Derrota 60 jefes", c: 60, v: lo("j"), o: 5e4, t: "Verdugo de reyes" },
   { k: "a1", g: "Combate", n: "De este muro no pasan", d: "Resiste 3 asaltos", c: 3, v: lo("a"), o: 4e3, t: "Defensor" },
   { k: "a2", g: "Combate", n: "La muralla eres tú", d: "Resiste 30 asaltos", c: 30, v: lo("a"), o: 6e4, t: "Muralla viviente" },
-  { k: "n1", g: "Camino", n: "Ya no eres novato", d: "Llega al nivel 20", c: 20, v: (E, n) => n, o: 1e3 },
-  { k: "n2", g: "Camino", n: "Medio centenar", d: "Llega al nivel 50", c: 50, v: (E, n) => n, o: 5e3, t: "Veterano" },
-  { k: "n3", g: "Camino", n: "Tres cifras", d: "Llega al nivel 100", c: 100, v: (E, n) => n, o: 2e4, t: "Centurión" },
-  { k: "n4", g: "Camino", n: "Te conocen en los puertos", d: "Llega al nivel 200", c: 200, v: (E, n) => n, o: 8e4, t: "Héroe" },
-  { k: "n5", g: "Camino", n: "Ya cantan sobre ti", d: "Llega al nivel 350", c: 350, v: (E, n) => n, o: 2e5, t: "Leyenda" },
-  { k: "n6", g: "Camino", n: "No queda más arriba", d: "Llega al nivel 500", c: 500, v: (E, n) => n, o: 5e5, t: "Inmortal" },
+  { k: "n1", g: "Camino", n: "Ya no eres novato", d: "Llega al nivel 20", c: 20, v: (E2, n) => n, o: 1e3 },
+  { k: "n2", g: "Camino", n: "Medio centenar", d: "Llega al nivel 50", c: 50, v: (E2, n) => n, o: 5e3, t: "Veterano" },
+  { k: "n3", g: "Camino", n: "Tres cifras", d: "Llega al nivel 100", c: 100, v: (E2, n) => n, o: 2e4, t: "Centurión" },
+  { k: "n4", g: "Camino", n: "Te conocen en los puertos", d: "Llega al nivel 200", c: 200, v: (E2, n) => n, o: 8e4, t: "Héroe" },
+  { k: "n5", g: "Camino", n: "Ya cantan sobre ti", d: "Llega al nivel 350", c: 350, v: (E2, n) => n, o: 2e5, t: "Leyenda" },
+  { k: "n6", g: "Camino", n: "No queda más arriba", d: "Llega al nivel 500", c: 500, v: (E2, n) => n, o: 5e5, t: "Inmortal" },
   { k: "c1", g: "Camino", n: "Otra vez de pie", d: "Cae 10 veces y sigue jugando", c: 10, v: lo("c"), o: 1e3, t: "Terco" },
   { k: "q1", g: "Historia", n: "Alguien tenía que hacerlo", d: "Cumple 10 misiones", c: 10, v: mis, o: 2e3 },
   { k: "q2", g: "Historia", n: "El reino te debe una", d: "Cumple 50 misiones", c: 50, v: mis, o: 25e3, t: "Mano del reino" },
-  { k: "q3", g: "Historia", n: "Quién estaba de guardia", d: "Termina La última guardia", c: 1, v: (E) => E.mis.u22 === 1 ? 1 : 0, o: 2e5, t: "La última guardia" },
-  { k: "p1", g: "Historia", n: "Letra pequeña", d: "Encuentra 6 páginas del Diario de Ilva", c: 6, v: (E) => bits(E.pag ? E.pag[0] : 0), o: 2e3, t: "Lector" },
-  { k: "p2", g: "Historia", n: "Nadie lo olvidará", d: "Encuentra las 24 páginas", c: 24, v: (E) => bits(E.pag ? E.pag[0] : 0), o: 5e4, t: "Voz de Ilva" },
-  { k: "p3", g: "Historia", n: "Bajo tus pies", d: "Desentierra los 8 tesoros", c: 8, v: (E) => bits(E.pag ? E.pag[1] : 0), o: 8e4, t: "Buscatesoros" },
-  { k: "f1", g: "Oficios", n: "Hierro vivo", d: "Lleva puesta una pieza mejorada a +5", c: 5, v: (E) => Math.max(0, ...Object.values(E.eq).map((x) => x && x[1] || 0)), o: 5e3, t: "Herrero de corazón" },
+  { k: "q3", g: "Historia", n: "Quién estaba de guardia", d: "Termina La última guardia", c: 1, v: (E2) => E2.mis.u22 === 1 ? 1 : 0, o: 2e5, t: "La última guardia" },
+  { k: "p1", g: "Historia", n: "Letra pequeña", d: "Encuentra 6 páginas del Diario de Ilva", c: 6, v: (E2) => bits(E2.pag ? E2.pag[0] : 0), o: 2e3, t: "Lector" },
+  { k: "p2", g: "Historia", n: "Nadie lo olvidará", d: "Encuentra las 24 páginas", c: 24, v: (E2) => bits(E2.pag ? E2.pag[0] : 0), o: 5e4, t: "Voz de Ilva" },
+  { k: "p3", g: "Historia", n: "Bajo tus pies", d: "Desentierra los 8 tesoros", c: 8, v: (E2) => bits(E2.pag ? E2.pag[1] : 0), o: 8e4, t: "Buscatesoros" },
+  { k: "f1", g: "Oficios", n: "Hierro vivo", d: "Lleva puesta una pieza mejorada a +5", c: 5, v: (E2) => Math.max(0, ...Object.values(E2.eq).map((x) => x && x[1] || 0)), o: 5e3, t: "Herrero de corazón" },
   { k: "z1", g: "Oficios", n: "Paciencia", d: "Pesca 50 veces", c: 50, v: lo("p"), o: 4e3, t: "Pescador" },
-  { k: "g1", g: "Oficios", n: "Techo propio", d: "Alquila una casa", c: 1, v: (E) => E.casa ? 1 : 0, o: 2e3 },
-  { k: "r1", g: "Oficios", n: "Cuentas claras", d: "Guarda 1.000.000 de oro en el banco", c: 1e6, v: (E) => E.banco, o: 2e4, t: "Magnate" },
-  { k: "b1", g: "Oficios", n: "Establo lleno", d: "Consigue 4 monturas con misiones", c: 4, v: (E) => E.mon.length, o: 2e4, t: "Jinete" },
+  { k: "g1", g: "Oficios", n: "Techo propio", d: "Alquila una casa", c: 1, v: (E2) => E2.casa ? 1 : 0, o: 2e3 },
+  { k: "r1", g: "Oficios", n: "Cuentas claras", d: "Guarda 1.000.000 de oro en el banco", c: 1e6, v: (E2) => E2.banco, o: 2e4, t: "Magnate" },
+  { k: "b1", g: "Oficios", n: "Establo lleno", d: "Consigue 4 monturas con misiones", c: 4, v: (E2) => E2.mon.length, o: 2e4, t: "Jinete" },
   { k: "a3", g: "Combate", n: "El muro aguantó", d: "Resiste un gran asalto", c: 1, v: lo("g"), o: 15e3, t: "Rompeasedios" },
   { k: "v1", g: "Combate", n: "La quinta puerta", d: "Termina la Senda de las Cinco Puertas", c: 1, v: lo("v"), o: 2e4, t: "Cierrapuertas" },
   { k: "v2", g: "Combate", n: "Camino de siempre", d: "Termina la Senda 12 veces, una por semana y dificultad", c: 12, v: lo("v"), o: 15e4, t: "Caminante de las Cinco Puertas" }
@@ -1669,8 +1844,8 @@ var DESC = { cada: 8, tope: 10800, mas: 1.5 };
 var ADORNOS = [[{ n: "Estandarte", pide: [["hueso", 40], ["placaN", 6]], oro: 1500 }, { n: "Mandoble a la espalda", pide: [["oxidada", 4], ["sello", 1]], oro: 3e3 }], [{ n: "Carcaj dorado", pide: [["colmillo", 30], ["piel", 20]], oro: 1500 }, { n: "Halcón", pide: [["seda", 30], ["corazonB", 1]], oro: 3e3 }], [{ n: "Gran tomo", pide: [["ascuaV", 20], ["runaB", 10]], oro: 1500 }, { n: "Cristal flotante", pide: [["perla", 8], ["corona", 1]], oro: 3e3 }], [{ n: "Cesto de hierbas", pide: [["cola", 30], ["seda", 20]], oro: 1500 }, { n: "Búho", pide: [["perla", 8], ["escama", 1]], oro: 3e3 }], [{ n: "Cráneo colgante", pide: [["hueso", 40], ["cola", 20]], oro: 1500 }, { n: "Ánimas en vela", pide: [["ascuaV", 15], ["placaN", 6]], oro: 3e3 }], [{ n: "Bastón de viaje", pide: [["colmillo", 30], ["cola", 20]], oro: 1500 }, { n: "Rueda del templo", pide: [["perla", 8], ["sello", 1]], oro: 3e3 }]];
 
 // ../g16/caz-datos.js
-var frasco = (t, L) => t + (L < 20 ? "" : L < 100 ? "G" : t === "vida" ? L < 190 ? "U" : L < 320 ? "S" : "R" : L < 170 ? "U" : L < 300 ? "S" : "R");
-var PREM = (L) => [[["oro", 50 + L * 25]], [[frasco("vida", L), 5]], [[frasco("mana", L), 6]], [["oro", 100 + L * 45]], [[frasco("vida", L), 8], [frasco("mana", L), 8]], [["marca", 5]], [["oro", 200 + L * 90], ["marca", 8], ["am_alma", 1]]];
+var frasco = (t, L2) => t + (L2 < 20 ? "" : L2 < 100 ? "G" : t === "vida" ? L2 < 190 ? "U" : L2 < 320 ? "S" : "R" : L2 < 170 ? "U" : L2 < 300 ? "S" : "R");
+var PREM = (L2) => [[["oro", 50 + L2 * 25]], [[frasco("vida", L2), 5]], [[frasco("mana", L2), 6]], [["oro", 100 + L2 * 45]], [[frasco("vida", L2), 8], [frasco("mana", L2), 8]], [["marca", 5]], [["oro", 200 + L2 * 90], ["marca", 8], ["am_alma", 1]]];
 var TROC = [["am_alma", 8], ["an_cazador", 30], ["am_cazador", 45]];
 var cambioDe = (n) => Math.round(20 + n * 12);
 
@@ -1690,7 +1865,7 @@ var SIT = new Map(T2.s.split(";").map((q) => {
 }));
 var CASAS = T2.alq;
 var MUE = T2.mue;
-var capM = (E) => HUM * (1 + (E.bol | 0));
+var capM = (E2) => HUM * (1 + (E2.bol | 0));
 var nivDe = (e) => {
   let a = 1, b = 2;
   while (e >= expDe(b)) b *= 2;
@@ -1720,138 +1895,138 @@ var golpeMax = (l) => {
   }
   return 3e6;
 };
-var nueva = (v) => ({ v, exp: 0, asc: 0, ben: 0, sab: HECH[v].filter((H) => H.niv <= 2).map((H) => H.id), ad: [], mon: [], mar: 0, eq: { arma: [INICIO[v], 0], escudo: v === 0 ? ["escudo", 0] : null, casco: null, torso: null, botas: null, amuleto: null, anillo: null }, sk: { arma: [10, 0], escudo: [10, 0], magia: [0, 0] }, ts: Date.now(), moch: [["gorro", 1], ["vida", 12], ["mana", 8], ["oro", 150], ["flecha", 60], ["calabaza", 3]], cofre: [], alm: [], band: [["carta", 1]], arc: [], banco: 0, mue: [], casa: null, mudo: 0, ...v === 4 ? { al: { rata: ALMAN } } : {}, lla: {}, mis: {}, caz: { h: 0, a: null }, dia: [0, 0, 0] });
-var objs = (L, n) => (Array.isArray(L) ? L : []).filter((o) => Array.isArray(o) && OB.has(o[0]) && Number.isInteger(o[1]) && o[1] > 0).slice(0, n).map((o) => o[2] > 0 && EQ[o[0]] ? [o[0], 1, Math.min(TOPE, o[2] | 0)] : [o[0], AP.has(o[0]) ? o[1] : 1]);
+var nueva = (v) => ({ v, exp: 0, asc: 0, ben: 0, pv: 1, sab: HECH[v].filter((H) => H.niv <= 2).map((H) => H.id), ad: [], mon: [], mar: 0, eq: { arma: [INICIO[v], 0], escudo: v === 0 ? ["escudo", 0] : null, casco: null, torso: null, botas: null, amuleto: null, anillo: null }, sk: { arma: [10, 0], escudo: [10, 0], magia: [0, 0] }, ts: Date.now(), moch: [["gorro", 1], ["vida", 12], ["mana", 8], ["oro", 150], ["flecha", 60], ["calabaza", 3]], cofre: [], alm: [], band: [["carta", 1]], arc: [], banco: 0, mue: [], casa: null, mudo: 0, ...v === 4 ? { al: { rata: ALMAN } } : {}, lla: {}, mis: {}, caz: { h: 0, a: null }, dia: [0, 0, 0] });
+var objs = (L2, n) => (Array.isArray(L2) ? L2 : []).filter((o) => Array.isArray(o) && OB.has(o[0]) && Number.isInteger(o[1]) && o[1] > 0).slice(0, n).map((o) => o[2] > 0 && EQ[o[0]] ? [o[0], 1, Math.min(TOPE, o[2] | 0)] : [o[0], AP.has(o[0]) ? o[1] : 1]);
 var par = (a, mn) => Array.isArray(a) && Number.isFinite(a[0]) && Number.isFinite(a[1]) && a[0] >= mn && a[0] < 400 && a[1] >= 0 ? [Math.floor(a[0]), a[1]] : [mn, 0];
 function importa(v, g, chico, tope = 1e12) {
-  const E = nueva(v), h = g && g.h || {}, d = g && g.d || {}, q = g && g.q || {};
-  if (!g || !g.h) return E;
+  const E2 = nueva(v), h = g && g.h || {}, d = g && g.d || {}, q = g && g.q || {};
+  if (!g || !g.h) return E2;
   let exp = Number.isFinite(h.exp) ? Math.max(0, Math.floor(h.exp)) : 0;
   if (chico) exp = Math.min(exp, expDe(13) - 1);
-  E.exp = Math.min(exp, tope);
-  const n = nivDe(E.exp);
-  E.asc = Math.max(0, Math.min(2, h.asc | 0));
-  while (E.asc && n < ASC[E.asc].nv) E.asc--;
-  E.ben = Math.max(0, Math.min(5, h.ben | 0));
+  E2.exp = Math.min(exp, tope);
+  const n = nivDe(E2.exp);
+  E2.asc = Math.max(0, Math.min(2, h.asc | 0));
+  while (E2.asc && n < ASC[E2.asc].nv) E2.asc--;
+  E2.ben = Math.max(0, Math.min(5, h.ben | 0));
   const ok = HECH[v];
-  if (Array.isArray(h.sab)) E.sab = [.../* @__PURE__ */ new Set([...E.sab, ...h.sab.filter((x) => ok.some((H) => H.id === x && H.niv <= n + 3))])];
-  else E.sab = ok.filter((H) => H.niv <= n).map((H) => H.id);
+  if (Array.isArray(h.sab)) E2.sab = [.../* @__PURE__ */ new Set([...E2.sab, ...h.sab.filter((x) => ok.some((H) => H.id === x && H.niv <= n + 3))])];
+  else E2.sab = ok.filter((H) => H.niv <= n).map((H) => H.id);
   if (!chico) {
-    E.ad = (Array.isArray(h.ad) ? h.ad : []).filter((x) => /^[0-5]-[01]$/.test(x));
-    E.mon = (Array.isArray(h.mon) ? h.mon : []).filter((k) => ["caballo", "lobo", "oso", "arana", "dragon"].includes(k));
-    E.mar = Math.max(0, Math.min(500, h.mar | 0));
+    E2.ad = (Array.isArray(h.ad) ? h.ad : []).filter((x) => /^[0-5]-[01]$/.test(x));
+    E2.mon = (Array.isArray(h.mon) ? h.mon : []).filter((k) => ["caballo", "lobo", "oso", "arana", "dragon"].includes(k));
+    E2.mar = Math.max(0, Math.min(500, h.mar | 0));
   }
-  E.sk = { arma: par(h.arma, 10), escudo: par(h.escudo, 10), magia: par(h.magia, 0) };
-  if (chico) for (const k in E.sk) E.sk[k][0] = Math.min(E.sk[k][0], k === "magia" ? 15 : 35);
+  E2.sk = { arma: par(h.arma, 10), escudo: par(h.escudo, 10), magia: par(h.magia, 0) };
+  if (chico) for (const k in E2.sk) E2.sk[k][0] = Math.min(E2.sk[k][0], k === "magia" ? 15 : 35);
   const buena = (k) => EQ[k] && (chico ? !EQ[k].raro && EQ[k].nv <= 13 : EQ[k].nv <= n + 40);
   if (h.eq && typeof h.eq === "object") {
-    for (const s2 in E.eq) {
+    for (const s2 in E2.eq) {
       const x = h.eq[s2];
-      E.eq[s2] = Array.isArray(x) && buena(x[0]) && EQ[x[0]].s === s2 && EQ[x[0]].v.includes(v) ? [x[0], Math.max(0, Math.min(chico ? 2 : TOPE, x[1] | 0))] : null;
+      E2.eq[s2] = Array.isArray(x) && buena(x[0]) && EQ[x[0]].s === s2 && EQ[x[0]].v.includes(v) ? [x[0], Math.max(0, Math.min(chico ? 2 : TOPE, x[1] | 0))] : null;
     }
-    if (!E.eq.arma) E.eq.arma = [INICIO[v], 0];
+    if (!E2.eq.arma) E2.eq.arma = [INICIO[v], 0];
   }
-  for (const c3 in LIM) if (Array.isArray(d[c3])) E[c3] = objs(d[c3], LIM[c3]).filter((o) => !chico || !EQ[o[0]] || buena(o[0])).map((o) => chico && o[0] !== "oro" && o[1] > 40 && o[0] !== "flecha" ? [o[0], 40] : !chico && o[0] !== "oro" && o[1] > 5e3 ? [o[0], 5e3] : o);
-  E.banco = Number.isFinite(d.banco) ? Math.max(0, Math.floor(d.banco)) : 0;
-  const topo = chico ? 2500 : Math.floor(3e4 + E.exp * 0.6);
+  for (const c3 in LIM) if (Array.isArray(d[c3])) E2[c3] = objs(d[c3], LIM[c3]).filter((o) => !chico || !EQ[o[0]] || buena(o[0])).map((o) => chico && o[0] !== "oro" && o[1] > 40 && o[0] !== "flecha" ? [o[0], 40] : !chico && o[0] !== "oro" && o[1] > 5e3 ? [o[0], 5e3] : o);
+  E2.banco = Number.isFinite(d.banco) ? Math.max(0, Math.floor(d.banco)) : 0;
+  const topo = chico ? 2500 : Math.floor(3e4 + E2.exp * 0.6);
   let s = 0;
-  for (const c3 of ["moch", "cofre", "alm", "band", "arc"]) E[c3] = E[c3].filter((o) => {
+  for (const c3 of ["moch", "cofre", "alm", "band", "arc"]) E2[c3] = E2[c3].filter((o) => {
     if (o[0] !== "oro") return true;
     const p = Math.min(o[1], topo - s);
     s += Math.max(0, p);
     o[1] = p;
     return p > 0;
   });
-  E.banco = Math.min(E.banco, Math.max(0, topo - s));
+  E2.banco = Math.min(E2.banco, Math.max(0, topo - s));
   if (!chico) {
-    E.mue = (Array.isArray(d.mue) ? d.mue : []).filter((k) => has(MUE, k)).slice(0, 90);
-    E.mudo = d.mudo ? 1 : 0;
+    E2.mue = (Array.isArray(d.mue) ? d.mue : []).filter((k) => has(MUE, k)).slice(0, 90);
+    E2.mudo = d.mudo ? 1 : 0;
     if (d.casa && Array.isArray(d.casa.mb)) {
       const id = Math.round(d.casa.x) + "_" + Math.round(d.casa.y), mb = d.casa.mb.filter((m) => Array.isArray(m) && has(MUE, m[0])).slice(0, 30);
-      if (CASAS[id]) E.casa = { id, p: CASAS[id][0], v: Math.min(Number(d.casa.v) || 0, Date.now() + 5 * SEM), mb, inv: (d.casa.inv || []).filter((x) => typeof x === "string").slice(0, 20) };
+      if (CASAS[id]) E2.casa = { id, p: CASAS[id][0], v: Math.min(Number(d.casa.v) || 0, Date.now() + 5 * SEM), mb, inv: (d.casa.inv || []).filter((x) => typeof x === "string").slice(0, 20) };
       else {
-        E.mue.push(...mb.map((m) => m[0]));
-        E.banco += Math.min(15e4, Number(d.casa.p) || 0);
+        E2.mue.push(...mb.map((m) => m[0]));
+        E2.banco += Math.min(15e4, Number(d.casa.p) || 0);
       }
     }
   }
-  for (const k of ["piso2", "piso3", "alcant", "compuerta", "val0", "val1", "val2", "reja", "faro"]) if (d[k]) E.lla[k] = 1;
-  for (const k in d) if (d[k] === 1 && /^[a-z0-9]{3,12}$/.test(k) && !["mudo"].includes(k)) E.lla[k] = 1;
+  for (const k of ["piso2", "piso3", "alcant", "compuerta", "val0", "val1", "val2", "reja", "faro"]) if (d[k]) E2.lla[k] = 1;
+  for (const k in d) if (d[k] === 1 && /^[a-z0-9]{3,12}$/.test(k) && !["mudo"].includes(k)) E2.lla[k] = 1;
   for (const m of MIS) {
     const x = q[m.id];
-    if (x === 1) E.mis[m.id] = 1;
-    else if (Array.isArray(x)) E.mis[m.id] = m.obj.map((b, i) => Math.max(0, Math.min(b.k || 1, x[i] | 0)));
+    if (x === 1) E2.mis[m.id] = 1;
+    else if (Array.isArray(x)) E2.mis[m.id] = m.obj.map((b, i) => Math.max(0, Math.min(b.k || 1, x[i] | 0)));
   }
   const c = h.caz;
   if (c && typeof c === "object") {
-    E.caz.h = Math.max(0, c.h | 0);
-    if (Array.isArray(c.a) && T2.cazo[c.a[0]]) E.caz.a = [c.a[0], Math.max(0, Math.min(T2.cazo[c.a[0]].n, c.a[1] | 0))];
+    E2.caz.h = Math.max(0, c.h | 0);
+    if (Array.isArray(c.a) && T2.cazo[c.a[0]]) E2.caz.a = [c.a[0], Math.max(0, Math.min(T2.cazo[c.a[0]].n, c.a[1] | 0))];
   }
-  if (Array.isArray(h.dia)) E.dia = [h.dia[0] | 0, Math.max(0, h.dia[1] | 0), 0];
-  return E;
+  if (Array.isArray(h.dia)) E2.dia = [h.dia[0] | 0, Math.max(0, h.dia[1] | 0), 0];
+  return E2;
 }
-var cuenta = (E, k) => E.moch.reduce((a, o) => a + (o[0] === k ? o[1] : 0), 0);
-var dinero = (E) => cuenta(E, "oro") + E.banco;
-var cabe = (E, k) => E.moch.length < capM(E) || AP.has(k) && E.moch.some((o) => o[0] === k);
-var quita = (E, k, n) => {
-  if (cuenta(E, k) < n) return false;
-  for (let i = E.moch.length - 1; i >= 0 && n > 0; i--) {
-    const o = E.moch[i];
+var cuenta = (E2, k) => E2.moch.reduce((a, o) => a + (o[0] === k ? o[1] : 0), 0);
+var dinero = (E2) => cuenta(E2, "oro") + E2.banco;
+var cabe2 = (E2, k) => E2.moch.length < capM(E2) || AP.has(k) && E2.moch.some((o) => o[0] === k);
+var quita = (E2, k, n) => {
+  if (cuenta(E2, k) < n) return false;
+  for (let i = E2.moch.length - 1; i >= 0 && n > 0; i--) {
+    const o = E2.moch[i];
     if (o[0] !== k) continue;
     const q = Math.min(n, o[1]);
     o[1] -= q;
     n -= q;
-    if (o[1] < 1) E.moch.splice(i, 1);
+    if (o[1] < 1) E2.moch.splice(i, 1);
   }
   return true;
 };
-var suma2 = (E, k, n, mj) => {
-  const y = AP.has(k) && E.moch.find((o) => o[0] === k);
+var suma2 = (E2, k, n, mj) => {
+  const y = AP.has(k) && E2.moch.find((o) => o[0] === k);
   if (y) y[1] += n;
   else {
-    if (E.moch.length >= capM(E)) return false;
-    E.moch.push(mj ? [k, n, mj] : [k, n]);
+    if (E2.moch.length >= capM(E2)) return false;
+    E2.moch.push(mj ? [k, n, mj] : [k, n]);
   }
   return true;
 };
-var paga = (E, p) => {
-  if (!(p >= 0) || dinero(E) < p) return false;
-  const a = Math.min(p, cuenta(E, "oro"));
-  if (a) quita(E, "oro", a);
-  E.banco -= p - a;
+var paga = (E2, p) => {
+  if (!(p >= 0) || dinero(E2) < p) return false;
+  const a = Math.min(p, cuenta(E2, "oro"));
+  if (a) quita(E2, "oro", a);
+  E2.banco -= p - a;
   return true;
 };
-var cobra = (E, n) => {
-  if (n > 0 && !suma2(E, "oro", n)) E.banco += n;
+var cobra = (E2, n) => {
+  if (n > 0 && !suma2(E2, "oro", n)) E2.banco += n;
 };
-var pieza = (E, k, n, mj) => E.moch.findIndex((o) => o[0] === k && o[1] >= n && (o[2] || 0) === (mj || 0));
-var sacaP = (E, k, n, mj) => {
-  const i = pieza(E, k, n, mj);
+var pieza = (E2, k, n, mj) => E2.moch.findIndex((o) => o[0] === k && o[1] >= n && (o[2] || 0) === (mj || 0));
+var sacaP = (E2, k, n, mj) => {
+  const i = pieza(E2, k, n, mj);
   if (i < 0) return false;
-  const o = E.moch[i];
+  const o = E2.moch[i];
   if (o[1] > n) o[1] -= n;
-  else E.moch.splice(i, 1);
+  else E2.moch.splice(i, 1);
   return true;
 };
-var dame = (E, L) => {
-  for (const [k, n, mj] of L || []) if (OB.has(k) && !suma2(E, k, n, mj || 0)) (E.cofre.length < LIM.cofre ? E.cofre : E.arc).push(mj ? [k, n, mj] : [k, n]);
+var dame = (E2, L2) => {
+  for (const [k, n, mj] of L2 || []) if (OB.has(k) && !suma2(E2, k, n, mj || 0)) (E2.cofre.length < LIM.cofre ? E2.cofre : E2.arc).push(mj ? [k, n, mj] : [k, n]);
 };
 var de = (b) => b.k || 1;
-var van = (E, q, i) => {
+var van = (E2, q, i) => {
   const b = q.obj[i];
-  return b.t ? Math.min(b.k, cuenta(E, b.t)) : b.h ? 1 : E.mis[q.id][i];
+  return b.t ? Math.min(b.k, cuenta(E2, b.t)) : b.h ? 1 : E2.mis[q.id][i];
 };
-var activa = (E, q) => Array.isArray(E.mis[q.id]);
-var lista = (E, q) => activa(E, q) && q.obj.every((b, i) => van(E, q, i) >= de(b));
-var reserva = (E, k) => MIS.reduce((a, q) => a + (activa(E, q) ? q.obj.reduce((s, b) => s + (b.t === k ? b.k : 0), 0) : 0), 0);
-var cta_ = (E, k) => {
-  const L = E.lo || (E.lo = {});
-  L[k] = (L[k] || 0) + 1;
+var activa = (E2, q) => Array.isArray(E2.mis[q.id]);
+var lista = (E2, q) => activa(E2, q) && q.obj.every((b, i) => van(E2, q, i) >= de(b));
+var reserva = (E2, k) => MIS.reduce((a, q) => a + (activa(E2, q) ? q.obj.reduce((s, b) => s + (b.t === k ? b.k : 0), 0) : 0), 0);
+var cta_ = (E2, k) => {
+  const L2 = E2.lo || (E2.lo = {});
+  L2[k] = (L2[k] || 0) + 1;
 };
-var llevaL = (E, q, n) => Math.min(q.c, Math.max(0, q.v(E, n) || 0));
-var suben = (E, f) => {
-  for (const q of MIS) if (activa(E, q)) q.obj.forEach((b, i) => {
-    if (f(b) && E.mis[q.id][i] < de(b)) E.mis[q.id][i]++;
+var llevaL = (E2, q, n) => Math.min(q.c, Math.max(0, q.v(E2, n) || 0));
+var suben = (E2, f) => {
+  for (const q of MIS) if (activa(E2, q)) q.obj.forEach((b, i) => {
+    if (f(b) && E2.mis[q.id][i] < de(b)) E2.mis[q.id][i]++;
   });
 };
 var MAL = "No se pudo. Inténtalo otra vez.";
@@ -1859,8 +2034,8 @@ var SINO = "No te alcanza el oro.";
 var LLE = "Tu mochila está llena.";
 var npcCerca = (q, j) => q.en === void 0 || hip(q.en[0] - j.x, q.en[1] - j.y) < 30;
 var ACC = {
-  c(E, a, j) {
-    const n = ent(a.n, 1, 100), k = a.k, l = nivDe(E.exp), c = ciudad(j.x, j.y);
+  c(E2, a, j) {
+    const n = ent(a.n, 1, 100), k = a.k, l = nivDe(E2.exp), c = ciudad(j.x, j.y);
     if (!n) return MAL;
     let p;
     if (has(POCION, k)) {
@@ -1876,258 +2051,258 @@ var ACC = {
       if (k === "cana" && n !== 1) return MAL;
       p = PESCA[k];
     } else return MAL;
-    if (!cabe(E, k)) return LLE;
-    if (!paga(E, p * n)) return SINO;
-    if (!suma2(E, k, n)) {
-      cobra(E, p * n);
+    if (!cabe2(E2, k)) return LLE;
+    if (!paga(E2, p * n)) return SINO;
+    if (!suma2(E2, k, n)) {
+      cobra(E2, p * n);
       return LLE;
     }
   },
-  cp(E, a, j) {
+  cp(E2, a, j) {
     const k = a.k, e = has(EQ, k) && EQ[k], c = ciudad(j.x, j.y);
-    if (!e || !e.p || !vendeAqui(k, c) || nivDe(E.exp) < e.nv || !e.v.includes(E.v)) return MAL;
-    const x = E.eq[e.s], d = credito(x, k);
+    if (!e || !e.p || !vendeAqui(k, c) || nivDe(E2.exp) < e.nv || !e.v.includes(E2.v)) return MAL;
+    const x = E2.eq[e.s], d = credito(x, k);
     if (!d) return MAL;
-    if (!paga(E, e.p - d)) return SINO;
-    E.eq[e.s] = [k, 0];
+    if (!paga(E2, e.p - d)) return SINO;
+    E2.eq[e.s] = [k, 0];
   },
-  v(E, a, j) {
+  v(E2, a, j) {
     const n = ent(a.n, 1, 1e7);
-    if (!n || !has(PAGA, a.k) || !quita(E, a.k, n)) return MAL;
-    cobra(E, pagaAqui(a.k, ciudad(j.x, j.y)) * n);
+    if (!n || !has(PAGA, a.k) || !quita(E2, a.k, n)) return MAL;
+    cobra(E2, pagaAqui(a.k, ciudad(j.x, j.y)) * n);
   },
-  vt(E, a, j) {
+  vt(E2, a, j) {
     const c = ciudad(j.x, j.y);
     let t = 0;
     for (const k in PAGA) {
       if (POCION[k] || RUNA[k] || ["runaB", "calabaza", "flecha", "sello", "carne", "boga", "trucha", "anguila", "pezluna"].includes(k)) continue;
-      const n = cuenta(E, k) - Math.min(cuenta(E, k), reserva(E, k));
+      const n = cuenta(E2, k) - Math.min(cuenta(E2, k), reserva(E2, k));
       if (n > 0) {
-        quita(E, k, n);
+        quita(E2, k, n);
         t += pagaAqui(k, c) * n;
       }
     }
-    cobra(E, t);
+    cobra(E2, t);
   },
-  ve(E, a) {
+  ve(E2, a) {
     const n = ent(a.n, 1, 1e7);
-    if (!n || !has(ESPECIAL, a.q) || !has(ESPECIAL[a.q], a.k) || !quita(E, a.k, n)) return MAL;
-    cobra(E, ESPECIAL[a.q][a.k] * n);
+    if (!n || !has(ESPECIAL, a.q) || !has(ESPECIAL[a.q], a.k) || !quita(E2, a.k, n)) return MAL;
+    cobra(E2, ESPECIAL[a.q][a.k] * n);
   },
-  vq(E, a, j) {
-    if (!has(EQ, a.k) || !sacaP(E, a.k, 1, a.mj | 0)) return MAL;
-    cobra(E, precioDe(a.k, a.mj | 0, ciudad(j.x, j.y)));
+  vq(E2, a, j) {
+    if (!has(EQ, a.k) || !sacaP(E2, a.k, 1, a.mj | 0)) return MAL;
+    cobra(E2, precioDe(a.k, a.mj | 0, ciudad(j.x, j.y)));
   },
-  f(E, a, j) {
-    const x = has(E.eq, a.s) && E.eq[a.s];
+  f(E2, a, j) {
+    const x = has(E2.eq, a.s) && E2.eq[a.s];
     if (!x || JOYA(a.s) || x[1] >= TOPE) return MAL;
     const f = forja(x[0], x[1]);
-    if (cuenta(E, "hueso") < f.hueso || cuenta(E, "sello") < f.sello) return "Te faltan materiales.";
+    if (cuenta(E2, "hueso") < f.hueso || cuenta(E2, "sello") < f.sello) return "Te faltan materiales.";
     if (a.m !== void 0 && a.m !== x[1]) return MAL;
-    if (!paga(E, f.oro)) return SINO;
-    quita(E, "hueso", f.hueso);
-    if (f.sello) quita(E, "sello", f.sello);
+    if (!paga(E2, f.oro)) return SINO;
+    quita(E2, "hueso", f.hueso);
+    if (f.sello) quita(E2, "sello", f.sello);
     const ok = f.ok >= 1 || Math.random() < f.ok;
     if (ok) x[1]++;
     if (f.ok < 1) j.res = { ok: ok ? 1 : 0, m: x[1] };
   },
   // grabados: gb tira uno nuevo y queda en espera; gk se lo queda en lugar del que habia
-  gb(E, a, j) {
-    const s = a.s, x = has(E.eq, s) && E.eq[s], n = nivDe(E.exp);
+  gb(E2, a, j) {
+    const s = a.s, x = has(E2.eq, s) && E2.eq[s], n = nivDe(E2.exp);
     if (!x || JOYA(s) || n < GRAN) return MAL;
-    if (!paga(E, costoG(n))) return SINO;
-    const [k, q] = tiraG(s), nu = [k, q, x[0]], G = E.gra || (E.gra = {}), v = G[s];
+    if (!paga(E2, costoG(n))) return SINO;
+    const [k, q] = tiraG(s), nu = [k, q, x[0]], G = E2.gra || (E2.gra = {}), v = G[s];
     if (!v || v[2] !== x[0]) {
       G[s] = nu;
-      delete E.grn;
-    } else E.grn = [s, ...nu];
-    j.res = { s, k, q, ya: E.grn ? 0 : 1 };
+      delete E2.grn;
+    } else E2.grn = [s, ...nu];
+    j.res = { s, k, q, ya: E2.grn ? 0 : 1 };
   },
-  gk(E, a) {
-    const g = E.grn;
+  gk(E2, a) {
+    const g = E2.grn;
     if (!g) return MAL;
-    if (a.si && E.eq[g[0]] && E.eq[g[0]][0] === g[3]) (E.gra || (E.gra = {}))[g[0]] = g.slice(1);
-    delete E.grn;
+    if (a.si && E2.eq[g[0]] && E2.eq[g[0]][0] === g[3]) (E2.gra || (E2.gra = {}))[g[0]] = g.slice(1);
+    delete E2.grn;
   },
   // lujos: titulos, auras y monturas que solo se consiguen con oro
-  lu(E, a) {
-    const q = has(LUJO, a.k) && LUJO[a.k], L = E.lu || (E.lu = []);
-    if (!q || !q.p || L.includes(a.k)) return MAL;
-    if (!paga(E, q.p)) return SINO;
-    L.push(a.k);
+  lu(E2, a) {
+    const q = has(LUJO, a.k) && LUJO[a.k], L2 = E2.lu || (E2.lu = []);
+    if (!q || !q.p || L2.includes(a.k)) return MAL;
+    if (!paga(E2, q.p)) return SINO;
+    L2.push(a.k);
     if (a.k[0] === "t") {
-      (E.lg || (E.lg = {}))[a.k] = 1;
-      E.tit = a.k;
+      (E2.lg || (E2.lg = {}))[a.k] = 1;
+      E2.tit = a.k;
     }
-    if (a.k[0] === "m" && !E.mon.includes(a.k.slice(2))) E.mon.push(a.k.slice(2));
+    if (a.k[0] === "m" && !E2.mon.includes(a.k.slice(2))) E2.mon.push(a.k.slice(2));
   },
   // dados contra Zurdo: los tira el servidor. dad: [dia, lo apostado hoy]
-  da(E, a, j) {
-    const n = nivDe(E.exp), p = ent(a.n, DADO.min, DADO.tope(n)), t = Date.now(), d = Math.floor((t - 5 * 36e5) / 864e5);
+  da(E2, a, j) {
+    const n = nivDe(E2.exp), p = ent(a.n, DADO.min, DADO.tope(n)), t = Date.now(), d = Math.floor((t - 5 * 36e5) / 864e5);
     if (n < DADO.nv) return "Zurdo no juega con nadie de menos de nivel " + DADO.nv + ".";
     if (!p) return MAL;
     if (!DADO.ci.includes(ciudad(j.x, j.y))) return MAL;
     if (t - (j.tda || 0) < 1500) return "Espera un momento.";
-    if (!E.dad || E.dad[0] !== d) E.dad = [d, 0];
-    if (E.dad[1] + p > DADO.dia(n)) return "Por hoy ya jugaste bastante. Vuelve mañana.";
-    if (!paga(E, p)) return SINO;
+    if (!E2.dad || E2.dad[0] !== d) E2.dad = [d, 0];
+    if (E2.dad[1] + p > DADO.dia(n)) return "Por hoy ya jugaste bastante. Vuelve mañana.";
+    if (!paga(E2, p)) return SINO;
     j.tda = t;
-    E.dad[1] += p;
+    E2.dad[1] += p;
     const D2 = tiraD(), g = D2[0] + D2[1] > D2[2] + D2[3];
-    if (g) cobra(E, p * 2);
+    if (g) cobra(E2, p * 2);
     j.res = { d: D2, g: g ? 1 : 0, p };
   },
-  bo(E) {
-    const q = BOLSAS[(E.bol | 0) + 1];
+  bo(E2) {
+    const q = BOLSAS[(E2.bol | 0) + 1];
     if (!q) return "Ya llevas todas las mochilas.";
-    if (!paga(E, q[1])) return SINO;
-    E.bol = (E.bol | 0) + 1;
+    if (!paga(E2, q[1])) return SINO;
+    E2.bol = (E2.bol | 0) + 1;
   },
-  b(E, a) {
+  b(E2, a) {
     const n = ent(a.n, 1, 5);
-    if (!n || E.ben + n > 5) return MAL;
-    if (!paga(E, bendicion(nivDe(E.exp)) * n)) return SINO;
-    E.ben += n;
+    if (!n || E2.ben + n > 5) return MAL;
+    if (!paga(E2, bendicion(nivDe(E2.exp)) * n)) return SINO;
+    E2.ben += n;
   },
-  ap(E, a) {
-    const H = HECH[E.v].find((H2) => H2.id === a.k);
-    if (!H || E.sab.includes(H.id) || nivDe(E.exp) < H.niv) return MAL;
-    if (!paga(E, precioH(H))) return SINO;
-    E.sab.push(H.id);
+  ap(E2, a) {
+    const H = HECH[E2.v].find((H2) => H2.id === a.k);
+    if (!H || E2.sab.includes(H.id) || nivDe(E2.exp) < H.niv) return MAL;
+    if (!paga(E2, precioH(H))) return SINO;
+    E2.sab.push(H.id);
   },
   // arbol de poder: subir algo, u olvidarlo todo para repartir otra vez
-  pt(E, a) {
+  pt(E2, a) {
     const k = a.k, cu = has(CUERPO, k), n = cu ? ent(a.n, 1, 10) : 1;
-    if (!n || !cu && !(E.sab.includes(k) && HECH[E.v].some((H) => H.id === k && H.f))) return MAL;
-    const c = cuesta(E.arb, k, n);
+    if (!n || !cu && !(E2.sab.includes(k) && HECH[E2.v].some((H) => H.id === k && H.f))) return MAL;
+    const c = cuesta(E2.arb, k, n);
     if (!c) return MAL;
-    if (libres(E.arb, nivDe(E.exp)) < c) return "No te alcanzan los puntos de poder.";
-    (E.arb || (E.arb = {}))[k] = rango(E.arb, k) + n;
+    if (libres(E2.arb, nivDe(E2.exp)) < c) return "No te alcanzan los puntos de poder.";
+    (E2.arb || (E2.arb = {}))[k] = rango(E2.arb, k) + n;
   },
-  pz(E) {
-    if (!gastados(E.arb)) return MAL;
-    if (!paga(E, olvidar(nivDe(E.exp)))) return SINO;
-    E.arb = {};
+  pz(E2) {
+    if (!gastados(E2.arb)) return MAL;
+    if (!paga(E2, olvidar(nivDe(E2.exp)))) return SINO;
+    E2.arb = {};
   },
-  as(E) {
-    const q = ASC[E.asc + 1];
-    if (!q || nivDe(E.exp) < q.nv) return MAL;
-    if (!paga(E, q.p)) return SINO;
-    E.asc++;
+  as(E2) {
+    const q = ASC[E2.asc + 1];
+    if (!q || nivDe(E2.exp) < q.nv) return MAL;
+    if (!paga(E2, q.p)) return SINO;
+    E2.asc++;
   },
-  ad(E, a) {
+  ad(E2, a) {
     const [v, k] = String(a.k).split("-").map(Number), q = ADORNOS[v] && ADORNOS[v][k];
-    if (!q || !/^[0-5]-[01]$/.test(a.k) || E.ad.includes(a.k) || q.pide.some(([o, n]) => cuenta(E, o) < n)) return MAL;
-    if (!paga(E, q.oro)) return SINO;
-    for (const [o, n] of q.pide) quita(E, o, n);
-    E.ad.push(a.k);
+    if (!q || !/^[0-5]-[01]$/.test(a.k) || E2.ad.includes(a.k) || q.pide.some(([o, n]) => cuenta(E2, o) < n)) return MAL;
+    if (!paga(E2, q.oro)) return SINO;
+    for (const [o, n] of q.pide) quita(E2, o, n);
+    E2.ad.push(a.k);
   },
-  g(E, a) {
+  g(E2, a) {
     const p = ent(a.p, 0, 1e9);
     if (p === null) return MAL;
-    if (!paga(E, p)) return SINO;
+    if (!paga(E2, p)) return SINO;
   },
   // gastos que no dan nada de valor: viajes y recuerdos
-  e(E, a) {
-    const k = a.k, e = has(EQ, k) && EQ[k], i = pieza(E, k, 1, a.mj | 0);
-    if (!e || i < 0 || !e.v.includes(E.v) || nivDe(E.exp) < e.nv) return MAL;
-    const x = E.eq[e.s];
-    E.moch.splice(i, 1);
-    E.eq[e.s] = [k, a.mj | 0];
-    if (x) suma2(E, x[0], 1, x[1]);
+  e(E2, a) {
+    const k = a.k, e = has(EQ, k) && EQ[k], i = pieza(E2, k, 1, a.mj | 0);
+    if (!e || i < 0 || !e.v.includes(E2.v) || nivDe(E2.exp) < e.nv) return MAL;
+    const x = E2.eq[e.s];
+    E2.moch.splice(i, 1);
+    E2.eq[e.s] = [k, a.mj | 0];
+    if (x) suma2(E2, x[0], 1, x[1]);
   },
-  q(E, a) {
-    const x = has(E.eq, a.s) && E.eq[a.s];
+  q(E2, a) {
+    const x = has(E2.eq, a.s) && E2.eq[a.s];
     if (!x || a.s === "arma") return MAL;
-    if (!cabe(E, x[0])) return LLE;
-    E.eq[a.s] = null;
-    suma2(E, x[0], 1, x[1]);
+    if (!cabe2(E2, x[0])) return LLE;
+    E2.eq[a.s] = null;
+    suma2(E2, x[0], 1, x[1]);
   },
-  bm(E, a) {
+  bm(E2, a) {
     const n = ent(a.n, 1, 1e12);
-    if (!n || !quita(E, "oro", n)) return MAL;
-    E.banco += n;
+    if (!n || !quita(E2, "oro", n)) return MAL;
+    E2.banco += n;
   },
-  br(E, a) {
+  br(E2, a) {
     const n = ent(a.n, 1, 1e12);
-    if (!n || E.banco < n) return MAL;
-    if (!suma2(E, "oro", n)) return LLE;
-    E.banco -= n;
+    if (!n || E2.banco < n) return MAL;
+    if (!suma2(E2, "oro", n)) return LLE;
+    E2.banco -= n;
   },
-  mv(E, a) {
+  mv(E2, a) {
     const { de: d, a: h } = a;
     if (!has(LIM, d) || !has(LIM, h) || d === h || h === "band" || d !== "moch" && h !== "moch" || h === "alm" && !AP.has(a.k)) return MAL;
-    const i = E[d].findIndex((o2) => o2[0] === a.k && o2[1] === a.n && (o2[2] || 0) === (a.mj | 0));
+    const i = E2[d].findIndex((o2) => o2[0] === a.k && o2[1] === a.n && (o2[2] || 0) === (a.mj | 0));
     if (i < 0) return MAL;
-    const o = E[d][i], y = AP.has(o[0]) && E[h].find((q) => q[0] === o[0]);
-    const lim = h === "arc" ? E.casa ? Math.min(120, E.casa.mb.reduce((s, m) => s + (MUE[m[0]][1] || 0), 0)) : 0 : h === "moch" ? capM(E) : LIM[h];
-    if (!y && E[h].length >= lim) return "No queda espacio.";
+    const o = E2[d][i], y = AP.has(o[0]) && E2[h].find((q) => q[0] === o[0]);
+    const lim = h === "arc" ? E2.casa ? Math.min(120, E2.casa.mb.reduce((s, m) => s + (MUE[m[0]][1] || 0), 0)) : 0 : h === "moch" ? capM(E2) : LIM[h];
+    if (!y && E2[h].length >= lim) return "No queda espacio.";
     if (h === "arc" && !lim) return MAL;
-    E[d].splice(i, 1);
-    y ? y[1] += o[1] : E[h].push(o);
+    E2[d].splice(i, 1);
+    y ? y[1] += o[1] : E2[h].push(o);
   },
-  u(E, a) {
-    if (!(has(POCION, a.k) || has(RUNA, a.k) || has(COMIDA, a.k) && nivDe(E.exp) >= (COMIDA[a.k].nv || 0)) || !quita(E, a.k, 1)) return MAL;
+  u(E2, a) {
+    if (!(has(POCION, a.k) || has(RUNA, a.k) || has(COMIDA, a.k) && nivDe(E2.exp) >= (COMIDA[a.k].nv || 0)) || !quita(E2, a.k, 1)) return MAL;
   },
   // cocinar y pescar. La pesca va al ritmo de la vida real y el pez raro no sale mas de una vez cada 15 minutos
-  co(E, a) {
+  co(E2, a) {
     const n = ent(a.n, 1, 50), q = has(COMIDA, a.k) && COMIDA[a.k];
-    if (!n || !q || !q.de || nivDe(E.exp) < (q.nv || 0)) return MAL;
-    if (q.de.some(([k, c]) => cuenta(E, k) < c * n)) return "Te faltan ingredientes.";
-    if (!paga(E, q.oro * n)) return SINO;
-    for (const [k, c] of q.de) quita(E, k, c * n);
-    if (!suma2(E, a.k, n)) {
-      for (const [k, c] of q.de) suma2(E, k, c * n);
-      cobra(E, q.oro * n);
+    if (!n || !q || !q.de || nivDe(E2.exp) < (q.nv || 0)) return MAL;
+    if (q.de.some(([k, c]) => cuenta(E2, k) < c * n)) return "Te faltan ingredientes.";
+    if (!paga(E2, q.oro * n)) return SINO;
+    for (const [k, c] of q.de) quita(E2, k, c * n);
+    if (!suma2(E2, a.k, n)) {
+      for (const [k, c] of q.de) suma2(E2, k, c * n);
+      cobra(E2, q.oro * n);
       return LLE;
     }
   },
-  pe(E, a, j) {
+  pe(E2, a, j) {
     const t = Date.now();
-    if (t - (j.tpe || 0) < 4200 || !cuenta(E, "cana") || !cuenta(E, "lombriz")) return MAL;
+    if (t - (j.tpe || 0) < 4200 || !cuenta(E2, "cana") || !cuenta(E2, "lombriz")) return MAL;
     j.tpe = t;
-    quita(E, "lombriz", 1);
+    quita(E2, "lombriz", 1);
     let k = a.k;
     if (!["boga", "trucha", "anguila", "pezluna", ""].includes(k)) return MAL;
     if (k === "pezluna") {
-      if (t - (E.tl || 0) < 9e5) k = "anguila";
-      else E.tl = t;
+      if (t - (E2.tl || 0) < 9e5) k = "anguila";
+      else E2.tl = t;
     }
     if (k === "anguila") {
       if (t - (j.tan || 0) < 9e3) k = "trucha";
       else j.tan = t;
     }
-    if (k && !suma2(E, k, 1)) return LLE;
-    if (k) cta_(E, "p");
+    if (k && !suma2(E2, k, 1)) return LLE;
+    if (k) cta_(E2, "p");
   },
   // logros: cobrar (k) y elegir que titulo ven los demas
-  lg(E, a) {
+  lg(E2, a) {
     const q = has(POL, a.k) && POL[a.k];
-    if (!q || E.lg && E.lg[q.k] || llevaL(E, q, nivDe(E.exp)) < q.c) return MAL;
-    (E.lg || (E.lg = {}))[q.k] = 1;
-    cobra(E, q.o);
-    if (q.t && !E.tit) E.tit = q.k;
+    if (!q || E2.lg && E2.lg[q.k] || llevaL(E2, q, nivDe(E2.exp)) < q.c) return MAL;
+    (E2.lg || (E2.lg = {}))[q.k] = 1;
+    cobra(E2, q.o);
+    if (q.t && !E2.tit) E2.tit = q.k;
   },
-  tt(E, a) {
-    if (a.k !== "" && !(has(POL, a.k) && POL[a.k].t && E.lg && E.lg[a.k])) return MAL;
-    E.tit = a.k;
+  tt(E2, a) {
+    if (a.k !== "" && !(has(POL, a.k) && POL[a.k].t && E2.lg && E2.lg[a.k])) return MAL;
+    E2.tit = a.k;
   },
   // tirar al suelo y recoger: el objeto sale de la mochila antes de aparecer, y desaparece del suelo antes de entrar en otra
-  ti(E, a, j, x) {
+  ti(E2, a, j, x) {
     const n = ent(a.n, 1, 1e9), mj = a.mj | 0;
     if (!n || !OB.has(a.k) || !x.puedeTirar(j)) return MAL;
-    if (!sacaP(E, a.k, n, mj)) return MAL;
+    if (!sacaP(E2, a.k, n, mj)) return MAL;
     const l = hip(a.x - j.x, a.y - j.y), ok = l < 7;
     x.tira(j, a.k, n, mj, ok ? a.x : j.x, ok ? a.y : j.y);
   },
-  to(E, a, j, x) {
+  to(E2, a, j, x) {
     const o = x.ver(a.id);
     if (!o || hip(o.x - j.x, o.y - j.y) > 7) return "Ya se lo llevó alguien.";
     if (o.L) {
       let r = 0;
       for (let i = 0; i < o.L.length; ) {
         const [k, n, mj] = o.L[i];
-        if (suma2(E, k, n, mj || 0)) {
+        if (suma2(E2, k, n, mj || 0)) {
           o.L.splice(i, 1);
           r++;
         } else i++;
@@ -2136,38 +2311,38 @@ var ACC = {
       x.tumbaQ(o, j);
       return;
     }
-    if (!cabe(E, o.k)) return LLE;
+    if (!cabe2(E2, o.k)) return LLE;
     x.levanta(o);
-    suma2(E, o.k, o.n, o.mj);
+    suma2(E2, o.k, o.n, o.mj);
   },
-  gr(E, a, j) {
-    const H = RUNAS.find((H2) => H2.id === a.k), t = Date.now(), l = nivDe(E.exp);
-    if (!H || !H.por.includes(E.v) || l < H.niv) return MAL;
-    const M2 = mmax({ n: l }, E.v), b = j.gb || (j.gb = { v: M2 * 4, t });
+  gr(E2, a, j) {
+    const H = RUNAS.find((H2) => H2.id === a.k), t = Date.now(), l = nivDe(E2.exp);
+    if (!H || !H.por.includes(E2.v) || l < H.niv) return MAL;
+    const M2 = mmax({ n: l }, E2.v), b = j.gb || (j.gb = { v: M2 * 4, t });
     b.v = Math.min(M2 * 4, b.v + (t - b.t) / 1e3 * (M2 * 0.06 + 8));
     b.t = t;
     if (b.v < H.gm) return "Espera un momento para grabar más.";
-    if (!cuenta(E, "runaB")) return MAL;
-    if (!cabe(E, H.id) && cuenta(E, "runaB") > 1) return LLE;
+    if (!cuenta(E2, "runaB")) return MAL;
+    if (!cabe2(E2, H.id) && cuenta(E2, "runaB") > 1) return LLE;
     b.v -= H.gm;
-    quita(E, "runaB", 1);
-    suma2(E, H.id, H.gn);
+    quita(E2, "runaB", 1);
+    suma2(E2, H.id, H.gn);
   },
-  pr(E, a) {
-    const q = (E.prem || []).find((q2) => q2.t === a.t);
+  pr(E2, a) {
+    const q = (E2.prem || []).find((q2) => q2.t === a.t);
     if (!q || !q.L.length || Date.now() - q.t > DIASP * 864e5) return "Ese premio ya no está.";
     let r = 0;
     for (let i = 0; i < q.L.length; ) {
       const o = q.L[i];
-      if (suma2(E, o[0], o[1])) {
+      if (suma2(E2, o[0], o[1])) {
         q.L.splice(i, 1);
         r++;
       } else i++;
     }
     if (!r) return LLE;
-    E.prem = E.prem.filter((q2) => q2.L.length);
+    E2.prem = E2.prem.filter((q2) => q2.L.length);
   },
-  lt(E, a, j, M2) {
+  lt(E2, a, j, M2) {
     const c = j.cu && j.cu.get(a.c);
     if (!c || !c.L.length || hip(c.x - j.x, c.y - j.y) > 9) return "Ya no queda nada.";
     if (c.pub && !c.ok.has(j.uid) && Date.now() < c.pub) return "Es de quien lo derribó. Espera unos segundos.";
@@ -2175,7 +2350,7 @@ var ACC = {
       let r = 0;
       for (let i = 0; i < c.L.length; ) {
         const o = c.L[i];
-        if (suma2(E, o[0], o[1], o[2] || 0)) {
+        if (suma2(E2, o[0], o[1], o[2] || 0)) {
           c.L.splice(i, 1);
           r++;
         } else i++;
@@ -2186,264 +2361,264 @@ var ACC = {
       if (typeof a.k === "string" && (!c.L[i] || c.L[i][0] !== a.k)) i = c.L.findIndex((o2) => o2[0] === a.k);
       const o = c.L[i];
       if (!o) return "Otro jugador lo tomó antes.";
-      if (!suma2(E, o[0], o[1], o[2] || 0)) return LLE;
+      if (!suma2(E2, o[0], o[1], o[2] || 0)) return LLE;
       c.L.splice(i, 1);
     }
     if (c.de && M2 && M2.cuerpo) M2.cuerpo(a.c, c);
     if (!c.L.length && !c.pub) j.cu.delete(a.c);
   },
   // dejar algo en el cuerpo de un monstruo comun: lo ven todos los que lo tienen cerca, y se pierde con el cuerpo
-  lp(E, a, j, M2) {
+  lp(E2, a, j, M2) {
     const c = j.cu && j.cu.get(a.c), n = ent(a.n, 1, 1e9), mj = a.mj | 0, t = Date.now();
     if (!c || !c.pub || t - c.t > 24e4 || hip(c.x - j.x, c.y - j.y) > 9) return "Ese cuerpo ya no está.";
     if (!c.ok.has(j.uid) && t < c.pub) return "Es de quien lo derribó. Espera unos segundos.";
     if (!n || !OB.has(a.k)) return MAL;
     const y = AP.has(a.k) && c.L.find((o) => o[0] === a.k);
     if (!y && c.L.length >= 20) return "Este cuerpo ya está lleno.";
-    if (!sacaP(E, a.k, n, mj)) return MAL;
+    if (!sacaP(E2, a.k, n, mj)) return MAL;
     if (y) y[1] += n;
     else c.L.push(mj ? [a.k, n, mj] : [a.k, n]);
     c.t = t;
     if (M2 && M2.cuerpo) M2.cuerpo(a.c, c);
   },
   // caer: la mochila que llevas queda en el suelo donde caiste. Cada bendicion da 20 % de conservarla; el amuleto del alma la salva siempre, y antes del nivel 8 no se cae
-  ca(E, a, j, x) {
+  ca(E2, a, j, x) {
     if (x && x.aventura && x.aventura(j)) return;
-    cta_(E, "c");
-    const n0 = nivDe(E.exp), b = E.ben, am = E.eq.amuleto, al2 = am && EQ[am[0]].alma, k = pierde(n0, E.asc, b, al2), L = E.moch.filter((o) => o[0] !== "carta");
-    E.exp -= Math.floor(E.exp * k);
-    if (L.length && (j.cal === 2 || n0 >= 8 && !al2 && Math.random() >= b * 0.2) && x && x.tumba && x.tumba(j, L)) E.moch = E.moch.filter((o) => o[0] === "carta");
-    E.ben = 0;
-    if (al2) E.eq.amuleto = null;
+    cta_(E2, "c");
+    const n0 = nivDe(E2.exp), b = E2.ben, am = E2.eq.amuleto, al2 = am && EQ[am[0]].alma, k = pierde(n0, E2.asc, b, al2), L2 = E2.moch.filter((o) => o[0] !== "carta");
+    E2.exp -= Math.floor(E2.exp * k);
+    if (L2.length && (j.cal === 2 || n0 >= 8 && !al2 && Math.random() >= b * 0.2) && x && x.tumba && x.tumba(j, L2)) E2.moch = E2.moch.filter((o) => o[0] === "carta");
+    E2.ben = 0;
+    if (al2) E2.eq.amuleto = null;
   },
-  en(E, a) {
+  en(E2, a) {
     const q = has(ENC, a.k) && ENC[a.k], t = ent(a.t, 0, 2);
-    if (!q || t === null || !E.eq[q.s] || nivDe(E.exp) < NVE[t]) return MAL;
+    if (!q || t === null || !E2.eq[q.s] || nivDe(E2.exp) < NVE[t]) return MAL;
     const [m, n] = q.m[t];
-    if (cuenta(E, m) < n) return "Te faltan materiales.";
-    if (!paga(E, OROE[t])) return SINO;
-    quita(E, m, n);
-    (E.enc || (E.enc = {}))[q.s] = [a.k, t, DURE];
+    if (cuenta(E2, m) < n) return "Te faltan materiales.";
+    if (!paga(E2, OROE[t])) return SINO;
+    quita(E2, m, n);
+    (E2.enc || (E2.enc = {}))[q.s] = [a.k, t, DURE];
   },
   // el diario perdido: paginas (k) y tesoros (s). Hay que estar ahi, y cada cosa se toma una sola vez
-  pg(E, a, j) {
-    const P2 = E.pag || (E.pag = [0, 0]);
+  pg(E2, a, j) {
+    const P2 = E2.pag || (E2.pag = [0, 0]);
     if (a.s === void 0) {
       const i2 = ent(a.k, 0, PAG.length - 1), q2 = PAG[i2];
       if (!q2 || P2[0] >> i2 & 1 || hip(q2.x - j.x, q2.y - j.y) > LEJOSP + 3) return MAL;
       P2[0] |= 1 << i2;
-      E.exp += expPag(nivDe(E.exp));
+      E2.exp += expPag(nivDe(E2.exp));
       return;
     }
     const i = ent(a.s, 0, SEC.length - 1), q = SEC[i];
     if (!q || !(P2[0] >> abreSec(i) & 1) || P2[1] >> i & 1 || hip(q.x - j.x, q.y - j.y) > LEJOSP + 3) return MAL;
-    if (q.da.filter(([k]) => !(AP.has(k) && E.moch.some((o) => o[0] === k))).length > capM(E) - E.moch.length) return LLE;
+    if (q.da.filter(([k]) => !(AP.has(k) && E2.moch.some((o) => o[0] === k))).length > capM(E2) - E2.moch.length) return LLE;
     P2[1] |= 1 << i;
-    cobra(E, q.oro);
-    for (const [k, n] of q.da) suma2(E, k, n);
+    cobra(E2, q.oro);
+    for (const [k, n] of q.da) suma2(E2, k, n);
   },
-  ma(E, a) {
+  ma(E2, a) {
     const q = has(MI, a.k) && MI[a.k];
-    if (!q || E.mis[q.id] || q.tras && E.mis[q.tras] !== 1 || nivDe(E.exp) < q.nv) return MAL;
-    E.mis[q.id] = q.obj.map((b) => b.p && E.lla[b.p] ? 1 : 0);
+    if (!q || E2.mis[q.id] || q.tras && E2.mis[q.tras] !== 1 || nivDe(E2.exp) < q.nv) return MAL;
+    E2.mis[q.id] = q.obj.map((b) => b.p && E2.lla[b.p] ? 1 : 0);
   },
-  me(E, a) {
+  me(E2, a) {
     const q = has(MI, a.k) && MI[a.k];
-    if (!q || !lista(E, q) || nivDe(E.exp) < q.nv) return MAL;
-    let li = capM(E) - E.moch.length;
+    if (!q || !lista(E2, q) || nivDe(E2.exp) < q.nv) return MAL;
+    let li = capM(E2) - E2.moch.length;
     for (const b of q.obj) if (b.t) {
-      for (const o of E.moch) if (o[0] === b.t && cuenta(E, b.t) <= b.k) li++;
+      for (const o of E2.moch) if (o[0] === b.t && cuenta(E2, b.t) <= b.k) li++;
     }
-    if (q.da.filter(([k]) => !(AP.has(k) && E.moch.some((o) => o[0] === k))).length > li) return LLE;
-    for (const b of q.obj) if (b.t) quita(E, b.t, b.k);
-    E.mis[q.id] = 1;
-    if (q.abre) E.lla[q.abre] = 1;
-    cobra(E, q.oro);
-    for (const [k, n] of q.da) suma2(E, k, n);
-    if (q.mon && !E.mon.includes(q.mon)) E.mon.push(q.mon);
-    E.exp += q.exp;
+    if (q.da.filter(([k]) => !(AP.has(k) && E2.moch.some((o) => o[0] === k))).length > li) return LLE;
+    for (const b of q.obj) if (b.t) quita(E2, b.t, b.k);
+    E2.mis[q.id] = 1;
+    if (q.abre) E2.lla[q.abre] = 1;
+    cobra(E2, q.oro);
+    for (const [k, n] of q.da) suma2(E2, k, n);
+    if (q.mon && !E2.mon.includes(q.mon)) E2.mon.push(q.mon);
+    E2.exp += q.exp;
   },
-  mt(E, a, j) {
+  mt(E2, a, j) {
     const c = a.p ? "p" : "v", k = String(a.p || a.v || "");
     if (c === "p" && !/^[a-z0-9]{3,12}$/.test(k)) return MAL;
-    if (MIS.some((q) => q.obj.some((b) => b[c] === k))) suben(E, (b) => b[c] === k && npcCerca(b, j));
+    if (MIS.some((q) => q.obj.some((b) => b[c] === k))) suben(E2, (b) => b[c] === k && npcCerca(b, j));
   },
-  ll(E, a) {
+  ll(E2, a) {
     if (!/^(compuerta|val[0-2])$/.test(a.k)) return MAL;
-    E.lla[a.k] = 1;
+    E2.lla[a.k] = 1;
   },
-  zt(E, a) {
-    if (E.caz.a || !has(T2.cazo, a.k)) return MAL;
-    E.caz.a = [a.k, 0];
+  zt(E2, a) {
+    if (E2.caz.a || !has(T2.cazo, a.k)) return MAL;
+    E2.caz.a = [a.k, 0];
   },
-  zd(E) {
-    E.caz.a = null;
+  zd(E2) {
+    E2.caz.a = null;
   },
-  zo(E) {
-    if (!paga(E, cambioDe(nivDe(E.exp)))) return SINO;
+  zo(E2) {
+    if (!paga(E2, cambioDe(nivDe(E2.exp)))) return SINO;
   },
-  zc(E) {
-    const z = E.caz.a, o = z && T2.cazo[z[0]];
+  zc(E2) {
+    const z = E2.caz.a, o = z && T2.cazo[z[0]];
     if (!o || z[1] < o.n) return MAL;
-    E.caz.a = null;
-    E.caz.h++;
-    E.mar += o.m;
-    cobra(E, o.oro);
-    E.exp += Math.round(o.exp * etapaExp(nivDe(E.exp)));
+    E2.caz.a = null;
+    E2.caz.h++;
+    E2.mar += o.m;
+    cobra(E2, o.oro);
+    E2.exp += Math.round(o.exp * etapaExp(nivDe(E2.exp)));
   },
-  zm(E, a) {
+  zm(E2, a) {
     const q = TROC[ent(a.i, 0, TROC.length - 1) ?? -1];
-    if (!q || E.mar < q[1]) return "Te faltan marcas.";
-    if (!cabe(E, q[0])) return LLE;
-    E.mar -= q[1];
-    suma2(E, q[0], 1);
+    if (!q || E2.mar < q[1]) return "Te faltan marcas.";
+    if (!cabe2(E2, q[0])) return LLE;
+    E2.mar -= q[1];
+    suma2(E2, q[0], 1);
   },
-  di(E, a) {
+  di(E2, a) {
     const t = Date.now(), d = Math.floor((t - Math.max(-840, Math.min(840, +a.z || 0)) * 6e4) / 864e5);
-    if (E.dia[0] >= d || t - (E.dia[2] || 0) < 12 * 36e5) return "El premio de hoy ya lo recogiste.";
-    const r = E.dia[0] === d - 1 ? E.dia[1] : 0, L = PREM(nivDe(E.exp))[r % 7];
-    if (L.filter(([k]) => k !== "marca" && !(AP.has(k) && E.moch.some((o) => o[0] === k))).length > capM(E) - E.moch.length) return LLE;
-    E.dia = [d, r + 1, t];
-    for (const [k, n] of L) k === "marca" ? E.mar += n : k === "oro" ? cobra(E, n) : suma2(E, k, n);
+    if (E2.dia[0] >= d || t - (E2.dia[2] || 0) < 12 * 36e5) return "El premio de hoy ya lo recogiste.";
+    const r = E2.dia[0] === d - 1 ? E2.dia[1] : 0, L2 = PREM(nivDe(E2.exp))[r % 7];
+    if (L2.filter(([k]) => k !== "marca" && !(AP.has(k) && E2.moch.some((o) => o[0] === k))).length > capM(E2) - E2.moch.length) return LLE;
+    E2.dia = [d, r + 1, t];
+    for (const [k, n] of L2) k === "marca" ? E2.mar += n : k === "oro" ? cobra(E2, n) : suma2(E2, k, n);
   },
-  mc(E, a) {
-    if (!has(MUE, a.k) || E.mue.length >= 60) return MAL;
-    if (!paga(E, MUE[a.k][0])) return SINO;
-    E.mue.push(a.k);
+  mc(E2, a) {
+    if (!has(MUE, a.k) || E2.mue.length >= 60) return MAL;
+    if (!paga(E2, MUE[a.k][0])) return SINO;
+    E2.mue.push(a.k);
   },
-  mb(E, a) {
-    const i = E.mue.indexOf(a.k);
+  mb(E2, a) {
+    const i = E2.mue.indexOf(a.k);
     if (i < 0) return MAL;
-    E.mue.splice(i, 1);
-    cobra(E, MUE[a.k][0] / 2);
+    E2.mue.splice(i, 1);
+    cobra(E2, MUE[a.k][0] / 2);
   },
-  hs(E, a, j, x) {
-    const c = E.casa;
+  hs(E2, a, j, x) {
+    const c = E2.casa;
     if (!c) return MAL;
     const T3 = {};
     for (const m of c.mb) T3[m[0]] = (T3[m[0]] || 0) + 1;
-    for (const k of E.mue) T3[k] = (T3[k] || 0) + 1;
+    for (const k of E2.mue) T3[k] = (T3[k] || 0) + 1;
     const mb = (Array.isArray(a.mb) ? a.mb : []).slice(0, 30).filter((m) => Array.isArray(m) && has(MUE, m[0]) && Math.abs(m[1]) < 999 && Math.abs(m[2]) < 999).map((m) => [m[0], Math.round(m[1]), Math.round(m[2])]);
     for (const m of mb) {
       if (!T3[m[0]]) return MAL;
       T3[m[0]]--;
     }
     const cp = mb.reduce((s, m) => s + (MUE[m[0]][1] || 0), 0);
-    if (E.arc.length > Math.min(120, cp) && cp < c.mb.reduce((s, m) => s + (MUE[m[0]][1] || 0), 0)) return "Vacía primero ese arcón.";
+    if (E2.arc.length > Math.min(120, cp) && cp < c.mb.reduce((s, m) => s + (MUE[m[0]][1] || 0), 0)) return "Vacía primero ese arcón.";
     c.mb = mb;
-    E.mue = Object.keys(T3).flatMap((k) => Array(T3[k]).fill(k));
+    E2.mue = Object.keys(T3).flatMap((k) => Array(T3[k]).fill(k));
     if (Array.isArray(a.inv)) c.inv = a.inv.filter((q) => typeof q === "string").map((q) => q.replace(/[^\p{L}\p{N} '\-]/gu, "").slice(0, 14)).slice(0, 20);
     x.casa(j);
   },
-  re(E, a, j, x) {
-    const c = E.casa;
+  re(E2, a, j, x) {
+    const c = E2.casa;
     if (!c || c.v - Date.now() >= 4 * SEM) return MAL;
-    if (!paga(E, c.p)) return SINO;
+    if (!paga(E2, c.p)) return SINO;
     c.v += SEM;
     x.casa(j);
   },
-  sk(E, a) {
-    const t = Date.now(), s = Math.max(5, (t - E.ts) / 1e3), V = VOC[E.v], pt = (k, [l, p]) => {
+  sk(E2, a) {
+    const t = Date.now(), s = Math.max(5, (t - E2.ts) / 1e3), V = VOC[E2.v], pt = (k, [l, p]) => {
       let q = p;
       for (let i = k === "magia" ? 0 : 10; i < l; i++) q += pide(k, i, V);
       return q;
     };
-    const R = { arma: 1.6 * s + 60, escudo: 10 * s + 100, magia: (30 + nivDe(E.exp) * 8) * 2 * s + 2e3 };
+    const R = { arma: 1.6 * s + 60, escudo: 10 * s + 100, magia: (30 + nivDe(E2.exp) * 8) * 2 * s + 2e3 };
     for (const k in R) {
-      const n = par(a[k], k === "magia" ? 0 : 10), d = pt(k, n) - pt(k, E.sk[k]);
-      if (d <= R[k]) E.sk[k] = n;
+      const n = par(a[k], k === "magia" ? 0 : 10), d = pt(k, n) - pt(k, E2.sk[k]);
+      if (d <= R[k]) E2.sk[k] = n;
     }
-    E.ts = t;
+    E2.ts = t;
   }
 };
-var sacaTodo = (E, l, oro) => {
-  for (const [k, n, m] of l) if (!sacaP(E, k, n, m)) return false;
-  return paga(E, oro);
+var sacaTodo = (E2, l, oro) => {
+  for (const [k, n, m] of l) if (!sacaP(E2, k, n, m)) return false;
+  return paga(E2, oro);
 };
-var mete = (E, l, oro) => {
-  for (const [k, n, m] of l) if (!suma2(E, k, n, m)) return false;
-  cobra(E, oro);
+var mete = (E2, l, oro) => {
+  for (const [k, n, m] of l) if (!suma2(E2, k, n, m)) return false;
+  cobra(E2, oro);
   return true;
 };
 var cambia = (A, B, a, b) => {
-  const X = [A, B].map((E) => ({ moch: structuredClone(E.moch), banco: E.banco }));
+  const X = [A, B].map((E2) => ({ moch: structuredClone(E2.moch), banco: E2.banco }));
   if (!sacaTodo(X[0], a.l, a.oro) || !sacaTodo(X[1], b.l, b.oro)) return "Falta algo de lo ofrecido.";
   if (!mete(X[0], b.l, b.oro) || !mete(X[1], a.l, a.oro)) return "No hay espacio en una de las mochilas.";
   Object.assign(A, X[0]);
   Object.assign(B, X[1]);
 };
-var descansa = (E) => {
+var descansa = (E2) => {
   const t = Date.now();
-  if (E.uv && t > E.uv) E.des = Math.min(DESC.tope, (E.des || 0) + Math.floor((t - E.uv) / 1e3 / DESC.cada));
-  E.uv = t;
+  if (E2.uv && t > E2.uv) E2.des = Math.min(DESC.tope, (E2.des || 0) + Math.floor((t - E2.uv) / 1e3 / DESC.cada));
+  E2.uv = t;
 };
-var gastaD = (E) => {
-  if (!(E.des > 0)) return 1;
-  const t = Date.now(), d = Math.min(45, Math.max(1, (t - (E.dk || 0)) / 1e3));
-  E.dk = t;
-  E.des = Math.max(0, E.des - d);
+var gastaD = (E2) => {
+  if (!(E2.des > 0)) return 1;
+  const t = Date.now(), d = Math.min(45, Math.max(1, (t - (E2.dk || 0)) / 1e3));
+  E2.dk = t;
+  E2.des = Math.max(0, E2.des - d);
   return DESC.mas;
 };
-var gastaE = (E) => {
-  if (!E.enc) return;
-  const t = Date.now(), d = Math.min(45, Math.max(0, (t - (E.ek || 0)) / 1e3));
-  E.ek = t;
-  for (const s in E.enc) {
-    const x = E.enc[s];
+var gastaE = (E2) => {
+  if (!E2.enc) return;
+  const t = Date.now(), d = Math.min(45, Math.max(0, (t - (E2.ek || 0)) / 1e3));
+  E2.ek = t;
+  for (const s in E2.enc) {
+    const x = E2.enc[s];
     x[2] -= d;
-    if (x[2] <= 0) delete E.enc[s];
+    if (x[2] <= 0) delete E2.enc[s];
   }
 };
-function premioAs(E, a) {
-  const n = topeAs(a, nivDe(E.exp)), G = a.gran ? 1 : 0, ex = Math.round((expDe(n + 1) - expDe(n)) * (G ? 0.75 : 0.25)), oro = (Math.round(n * 45 / 10) * 10 + 100) * (G ? 4 : 1), L = [[n < 40 ? "vidaG" : n < 100 ? "vidaU" : n < 200 ? "vidaS" : "vidaR", 4], [n < 40 ? "manaG" : n < 100 ? "manaU" : n < 200 ? "manaS" : "manaR", 4], ["r_fin", 3], ["sello", 1]];
-  E.exp += ex;
-  cta_(E, "a");
+function premioAs(E2, a) {
+  const n = topeAs(a, nivDe(E2.exp)), G = a.gran ? 1 : 0, ex = Math.round((expDe(n + 1) - expDe(n)) * (G ? 0.75 : 0.25)), oro = (Math.round(n * 45 / 10) * 10 + 100) * (G ? 4 : 1), L2 = [[n < 40 ? "vidaG" : n < 100 ? "vidaU" : n < 200 ? "vidaS" : "vidaR", 4], [n < 40 ? "manaG" : n < 100 ? "manaU" : n < 200 ? "manaS" : "manaR", 4], ["r_fin", 3], ["sello", 1]];
+  E2.exp += ex;
+  cta_(E2, "a");
   if (G) {
-    cta_(E, "g");
-    for (const q of L) q[1] *= q[0] === "sello" ? 3 : 2;
+    cta_(E2, "g");
+    for (const q of L2) q[1] *= q[0] === "sello" ? 3 : 2;
   }
-  cobra(E, oro);
+  cobra(E2, oro);
   const di = [];
-  for (const [k, c] of L) if (suma2(E, k, c)) di.push([k, c]);
+  for (const [k, c] of L2) if (suma2(E2, k, c)) di.push([k, c]);
   return { ex, oro, L: di };
 }
-var guardaP = (E, n, L, t) => {
-  const v = (E.prem || []).filter((q) => q.L.length && t - q.t < DIASP * 864e5);
+var guardaP = (E2, n, L2, t) => {
+  const v = (E2.prem || []).filter((q) => q.L.length && t - q.t < DIASP * 864e5);
   let id = t;
   while (v.some((q) => q.t === id)) id++;
-  v.push({ n, t: id, L });
-  E.prem = v.slice(-TOPEP);
+  v.push({ n, t: id, L: L2 });
+  E2.prem = v.slice(-TOPEP);
 };
-function vence(E, D2, s, b, x2, ob, su = 1) {
+function vence(E2, D2, s, b, x2, ob, su = 1) {
   const O = ob || {};
   const r = { ex: 0 };
-  if (s > 0) gastaE(E);
+  if (s > 0) gastaE(E2);
   if (s > 0) {
-    cta_(E, "m");
-    if (D2.j) cta_(E, "j");
-    else if (E.v === 4) {
-      const A = E.al || (E.al = { rata: ALMAN });
+    cta_(E2, "m");
+    if (D2.j) cta_(E2, "j");
+    else if (E2.v === 4) {
+      const A = E2.al || (E2.al = { rata: ALMAN });
       if ((A[D2.k] || 0) < ALMAN) A[D2.k] = (A[D2.k] || 0) + 1;
     }
-    r.ex = Math.max(1, Math.round(D2.exp * etapaExp(nivDe(E.exp)) * s * (x2 ? 2 : 1) * (E.pag && E.pag[0] === TODAS ? BONOH : 1) * (1 + (O.ex || 0) + (O.cl || 0) / 100) * gastaD(E)));
-    E.exp += r.ex;
-    suben(E, (q) => q.m && q.m.includes(D2.k));
-    const z = E.caz.a;
+    r.ex = Math.max(1, Math.round(D2.exp * etapaExp(nivDe(E2.exp)) * s * (x2 ? 2 : 1) * (E2.pag && E2.pag[0] === TODAS ? BONOH : 1) * (1 + (O.ex || 0) + (O.cl || 0) / 100) * gastaD(E2)));
+    E2.exp += r.ex;
+    suben(E2, (q) => q.m && q.m.includes(D2.k));
+    const z = E2.caz.a;
     if (z && z[0] === D2.k && T2.cazo[z[0]] && z[1] < T2.cazo[z[0]].n) z[1]++;
-    if (D2.j && D2.llave) E.lla[D2.llave] = 1;
+    if (D2.j && D2.llave) E2.lla[D2.llave] = 1;
   }
   if (b) r.L = D2.bot.filter((q) => Math.random() < q[1] * (EQ[q[0]] ? su : 1) * (O.ra && EQ[q[0]] ? 1 + O.ra : 1)).map(([k, , m, n]) => [k, Math.round((m + Math.floor(Math.random() * (n - m + 1))) * (k === "oro" && O.or ? 1 + O.or : 1))]);
   return r;
 }
-var PAR = { prem: (E) => (E.prem || []).filter((q) => q.L.length && Date.now() - q.t < DIASP * 864e5).map((q) => [q.n, q.t, q.L]), x: (E) => E.exp, b: (E) => E.banco, h: (E) => [E.asc, E.ben, E.sab, E.ad, E.mon, E.mar, E.dia.slice(0, 2), E.bol | 0, Math.ceil((E.des || 0) / 60), E.arb || {}], z: (E) => E.caz, eq: (E) => E.eq, moch: (E) => E.moch, cofre: (E) => E.cofre, alm: (E) => E.alm, band: (E) => E.band, arc: (E) => E.arc, mue: (E) => [E.mue, E.mudo], casa: (E) => E.casa, lla: (E) => E.lla, enc: (E) => Object.fromEntries(Object.entries(E.enc || {}).map(([s, x]) => [s, [x[0], x[1], Math.ceil(x[2] / 60)]])), pag: (E) => E.pag || [0, 0], gra: (E) => [E.gra || {}, E.grn || 0], lu: (E) => [E.lu || [], E.dad && E.dad[0] === Math.floor((Date.now() - 5 * 36e5) / 864e5) ? E.dad[1] : 0], lg: (E) => {
-  const n = nivDe(E.exp);
-  return [LOG.map((q) => E.lg && E.lg[q.k] ? -1 : Math.floor(llevaL(E, q, n) / q.c * pasosL(q) + 1e-9)), E.tit || ""];
-}, al: (E) => E.v === 4 ? E.al || { rata: ALMAN } : 0, mis: (E) => E.mis, sk: (E) => E.sk };
+var PAR = { prem: (E2) => (E2.prem || []).filter((q) => q.L.length && Date.now() - q.t < DIASP * 864e5).map((q) => [q.n, q.t, q.L]), x: (E2) => E2.exp, b: (E2) => E2.banco, h: (E2) => [E2.asc, E2.ben, E2.sab, E2.ad, E2.mon, E2.mar, E2.dia.slice(0, 2), E2.bol | 0, Math.ceil((E2.des || 0) / 60), E2.arb || {}], z: (E2) => E2.caz, eq: (E2) => E2.eq, moch: (E2) => E2.moch, cofre: (E2) => E2.cofre, alm: (E2) => E2.alm, band: (E2) => E2.band, arc: (E2) => E2.arc, mue: (E2) => [E2.mue, E2.mudo], casa: (E2) => E2.casa, lla: (E2) => E2.lla, enc: (E2) => Object.fromEntries(Object.entries(E2.enc || {}).map(([s, x]) => [s, [x[0], x[1], Math.ceil(x[2] / 60)]])), pag: (E2) => E2.pag || [0, 0], gra: (E2) => [E2.gra || {}, E2.grn || 0], lu: (E2) => [E2.lu || [], E2.dad && E2.dad[0] === Math.floor((Date.now() - 5 * 36e5) / 864e5) ? E2.dad[1] : 0], lg: (E2) => {
+  const n = nivDe(E2.exp);
+  return [LOG.map((q) => E2.lg && E2.lg[q.k] ? -1 : Math.floor(llevaL(E2, q, n) / q.c * pasosL(q) + 1e-9)), E2.tit || ""];
+}, al: (E2) => E2.v === 4 ? E2.al || { rata: ALMAN } : 0, mis: (E2) => E2.mis, sk: (E2) => E2.sk };
 
 // ../g16/pk.js
 var NV = [20, 35, 60, 100, 160, 250, 400];
-var PEGA = [[1.01, 1.43, 0.98, 0.91, 1.31, 1.38], [1.02, 1.19, 1.08, 0.93, 1.4, 1.37], [0.97, 1.09, 1.16, 0.99, 1.38, 1.39], [1.1, 1.02, 1.16, 1, 1.18, 1.51], [1.14, 0.93, 1.1, 0.97, 1.23, 1.63], [1.26, 0.86, 1.19, 1.02, 1.06, 1.6], [1.35, 0.87, 1.16, 0.97, 1.17, 1.44]];
-var SUFRE = [[1.14, 0.8, 1.17, 1.27, 0.87, 0.84], [1.13, 0.97, 1.07, 1.24, 0.82, 0.84], [1.18, 1.06, 0.99, 1.16, 0.83, 0.83], [1.05, 1.13, 0.99, 1.15, 0.97, 0.76], [1.01, 1.24, 1.05, 1.19, 0.94, 0.68], [0.91, 1.34, 0.96, 1.13, 1.08, 0.69], [0.85, 1.32, 0.99, 1.18, 0.98, 0.77]];
+var PEGA = [[0.54, 0.76, 0.86, 0.69, 0.8, 0.71], [0.37, 0.58, 0.53, 0.53, 0.53, 0.49], [0.29, 0.47, 0.46, 0.44, 0.47, 0.42], [0.22, 0.41, 0.39, 0.38, 0.39, 0.35], [0.21, 0.34, 0.35, 0.35, 0.34, 0.31], [0.19, 0.29, 0.28, 0.29, 0.27, 0.26], [0.15, 0.25, 0.25, 0.25, 0.23, 0.21]];
+var SUFRE = [[1.33, 0.94, 0.83, 1.05, 0.9, 1.02], [1.35, 0.87, 0.94, 0.94, 0.94, 1.02], [1.44, 0.89, 0.91, 0.96, 0.89, 1], [1.51, 0.86, 0.89, 0.92, 0.9, 1.01], [1.45, 0.92, 0.89, 0.9, 0.92, 0.99], [1.36, 0.89, 0.92, 0.89, 0.96, 1.02], [1.37, 0.88, 0.87, 0.89, 0.98, 1.05]];
 var ent2 = (T3, v, l) => {
   if (l <= NV[0]) return T3[0][v];
   for (let k = 1; k < NV.length; k++) if (l <= NV[k]) return T3[k - 1][v] + (T3[k][v] - T3[k - 1][v]) * Math.log(l / NV[k - 1]) / Math.log(NV[k] / NV[k - 1]);
@@ -2506,22 +2681,36 @@ var viejo = async (u) => {
   }
 };
 var SALEN = [{ "giro": 2, "tajo": 10, "torbellino": 12, "voluntad": 18, "onda": 24, "pielp": 28, "titan": 32, "filog": 42, "sentencia": 95, "marea0": 170, "cuchilla": 210, "quiebra": 300, "ejecuta": 360, "tempestad": 430, "fin0": 500 }, { "lluvia": 2, "clava": 5, "triple": 8, "voltereta": 8, "gracia": 10, "granada": 12, "perfora": 16, "diluvio": 18, "caldera": 20, "alba": 24, "juicio": 28, "cielo": 32, "enjambre": 170, "halo": 210, "gracia4": 250, "cometa": 300, "sentencia1": 360, "galaxia": 430, "fin1": 500 }, { "estallido": 2, "cadena": 4, "parpadeo": 8, "anillof": 12, "drena": 18, "meteoros": 20, "tormenta": 24, "flujo": 28, "solneg": 32, "orbe2": 170, "cadena4": 210, "vigor2": 250, "haz4": 300, "juicio2": 360, "meteoro4": 430, "fin2": 500 }, { "ventisca": 2, "zarza": 4, "raices": 6, "enreda": 8, "corteza": 12, "golpeh": 14, "espinas": 18, "invierno": 20, "granizo": 24, "renacer": 28, "abrazo": 130, "avalan3": 170, "zarzal": 210, "savia4": 250, "glaciar4": 300, "colera": 360, "diluvio3": 430, "fin3": 500 }, { "cambio": 8, "necro": 170, "coro": 210, "vinculo4": 250, "camino4": 300, "juicio4": 360, "legion4": 430, "fin4": 500 }];
-var cambiaH = (E) => {
-  if (E.tm) return 0;
-  E.tm = 1;
-  const S = SALEN[E.v], n = nivDe(E.exp);
+var propiosH = (E2) => {
+  if (E2.pv) return 0;
+  E2.pv = 1;
+  const n = nivDe(E2.exp), L2 = HECH[E2.v], hay = (k) => L2.some((H) => H.id === k), an = E2.sab.some((k) => !hay(k));
+  E2.sab = [.../* @__PURE__ */ new Set([...E2.sab.filter(hay), ...L2.filter((H) => H.niv <= n).map((H) => H.id)])];
+  let p = 0;
+  if (E2.arb) {
+    for (const k in E2.arb) if (!["f", "v", "m", "d"].includes(k) && !hay(k)) {
+      delete E2.arb[k];
+      p = 1;
+    }
+  }
+  return an ? 1 + p : 0;
+};
+var cambiaH = (E2) => {
+  if (E2.tm) return 0;
+  E2.tm = 1;
+  const S = SALEN[E2.v], n = nivDe(E2.exp);
   let d = 0;
-  for (const k of E.sab) if (S[k] > 2) d += precioH({ niv: S[k] });
-  E.sab = [.../* @__PURE__ */ new Set([...E.sab.filter((k) => HECH[E.v].some((H) => H.id === k)), ...HECH[E.v].filter((H) => H.niv <= n).map((H) => H.id)])];
-  E.banco += d;
+  for (const k of E2.sab) if (S[k] > 2) d += precioH({ niv: S[k] });
+  E2.sab = [.../* @__PURE__ */ new Set([...E2.sab.filter((k) => HECH[E2.v].some((H) => H.id === k)), ...HECH[E2.v].filter((H) => H.niv <= n).map((H) => H.id)])];
+  E2.banco += d;
   return d;
 };
 var COMP = ["granito", "criadora", "diablillo", "loboesp"];
-var sinComp = (E) => {
-  const n = E.sab.length;
-  E.sab = E.sab.filter((k) => !COMP.includes(k));
-  if (E.sab.length < n) E.banco += 3560;
-  return E;
+var sinComp = (E2) => {
+  const n = E2.sab.length;
+  E2.sab = E2.sab.filter((k) => !COMP.includes(k));
+  if (E2.sab.length < n) E2.banco += 3560;
+  return E2;
 };
 var CET = ["jefe", "guardia", "pk", "apuros", "muerte", "racha", "grupo", "evento"];
 var LLENO = 26;
@@ -2623,8 +2812,8 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       return new Response("ok");
     }
     if (u.pathname === "/lista") return Response.json(this.q("SELECT d,n,max(t) t,sum(length(b)) bytes FROM copia GROUP BY d ORDER BY d DESC"));
-    const L = this.q("SELECT b FROM copia WHERE d=? ORDER BY p", +u.searchParams.get("d"));
-    return L.length ? new Response(new Blob(L.map((q) => q.b))) : new Response("", { status: 404 });
+    const L2 = this.q("SELECT b FROM copia WHERE d=? ORDER BY p", +u.searchParams.get("d"));
+    return L2.length ? new Response(new Blob(L2.map((q) => q.b))) : new Response("", { status: 404 });
   }
   // solo con la llave de lectura. ?j=nombre&d=dia mira a un jugador en esa copia; con &si=1 lo devuelve a como estaba
   async copias(u) {
@@ -2638,7 +2827,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (!n) return R({ d, filas: Object.fromEntries(COPT.map((k) => [k, o[k].length])) });
     const f = o.jug.find((q) => q.nk === nk(n)), e = f && o.eco.find((q) => q.uid === f.uid);
     if (!e) return R({ error: "ese jugador no esta en la copia" }, 404);
-    const E = JSON.parse(e.j), v = { n: f.n, nivel: nivDe(E.exp), exp: E.exp, oro: dinero(E), eq: E.eq, moch: E.moch.length, cofre: E.cofre.length };
+    const E2 = JSON.parse(e.j), v = { n: f.n, nivel: nivDe(E2.exp), exp: E2.exp, oro: dinero(E2), eq: E2.eq, moch: E2.moch.length, cofre: E2.cofre.length };
     if (u.searchParams.get("si") !== "1") return R(v);
     const j = this.J.get(f.uid);
     if (j) {
@@ -2665,8 +2854,8 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (new URL(q.url).pathname === "/avisos") return new Response(JSON.stringify({ ahora: (/* @__PURE__ */ new Date()).toISOString(), jugando: this.J.size, maximo: this.mxj || 0, ...this.env.LEE && u0.searchParams.get("k") === this.env.LEE ? { ...u0.searchParams.get("j") ? { jugador: (() => {
       const u = this.uidDe(u0.searchParams.get("j"));
       if (!u) return null;
-      const v2 = this.J.get(u.uid), r = v2 ? 0 : this.q("SELECT j FROM eco WHERE uid=?", u.uid)[0], E = v2 ? v2.E : r && JSON.parse(r.j);
-      return E && { n: u.n, on: !!v2, v: E.v, nivel: nivDe(E.exp), exp: E.exp, oro: dinero(E), sab: E.sab, eq: E.eq, sk: E.sk, moch: E.moch, cofre: E.cofre };
+      const v2 = this.J.get(u.uid), r = v2 ? 0 : this.q("SELECT j FROM eco WHERE uid=?", u.uid)[0], E2 = v2 ? v2.E : r && JSON.parse(r.j);
+      return E2 && { n: u.n, on: !!v2, v: E2.v, nivel: nivDe(E2.exp), exp: E2.exp, oro: dinero(E2), sab: E2.sab, eq: E2.eq, sk: E2.sk, moch: E2.moch, cofre: E2.cofre };
     })() } : {}, reportes: this.q("SELECT id,n,m,c,t FROM repo ORDER BY id DESC LIMIT 60") } : {}, fallos: this.q("SELECT v,ap,m,n,t0,t1 FROM fallo ORDER BY t1 DESC LIMIT 60"), fluidez: this.q("SELECT v,ap,n,ms,lentos,pausas FROM fluidez ORDER BY v DESC LIMIT 60") }, null, 1), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
     if (q.method !== "POST" || !ORI.test(o)) return new Response("", { status: 403 });
     const t = Date.now();
@@ -2704,10 +2893,10 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (q.method !== "POST" || !ORI.test(o) && !llave || +(q.headers.get("content-length") || 0) > CINTA_M + 4e3) return no(403);
     const B = new Uint8Array(await q.arrayBuffer());
     if (B.length < 4 || B.length > CINTA_M + 4e3) return no(413);
-    const L = B[0] | B[1] << 8;
+    const L2 = B[0] | B[1] << 8;
     let m;
     try {
-      m = JSON.parse(new TextDecoder().decode(B.subarray(2, 2 + L)));
+      m = JSON.parse(new TextDecoder().decode(B.subarray(2, 2 + L2)));
     } catch (e) {
       return no(400);
     }
@@ -2726,7 +2915,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (!j || j.sinC) return no(403);
     if (t - (j.ct || 0) < 15e3) return no(429);
     j.ct = t;
-    const D2 = B.slice(2 + L);
+    const D2 = B.slice(2 + L2);
     if (D2.length < 60 || D2[0] !== 31 || D2[1] !== 139) return no(400);
     const h = this.q("SELECT count(*) c FROM cinta WHERE uid=? AND t>?", j.uid, t - 864e5)[0].c;
     if (h >= 80) return no(429);
@@ -2833,8 +3022,8 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
   async abreE(u, d) {
     const f = this.q("SELECT cr,j FROM eco WHERE uid=?", u.uid)[0];
     if (f && f.cr === u.cr) {
-      const E2 = { ...nueva(u.v), ...JSON.parse(f.j) };
-      if (E2.v === u.v) return sinComp(E2);
+      const E3 = { ...nueva(u.v), ...JSON.parse(f.j) };
+      if (E3.v === u.v) return sinComp(E3);
     }
     let g, ch = false, tp = 1e12;
     if (this.env.PRUEBA) {
@@ -2846,10 +3035,10 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       const a = this.q("SELECT e FROM jug WHERE uid=?", u.uid)[0];
       tp = a ? a.e * 1.2 + 2e5 : expDe(101) - 1;
     }
-    const E = importa(u.v, g, ch, tp);
-    E.tm = 1;
-    this.S.exec("INSERT OR REPLACE INTO eco VALUES(?,?,?,?)", u.uid, u.cr, JSON.stringify(E), Date.now());
-    return E;
+    const E2 = importa(u.v, g, ch, tp);
+    E2.tm = 1;
+    this.S.exec("INSERT OR REPLACE INTO eco VALUES(?,?,?,?)", u.uid, u.cr, JSON.stringify(E2), Date.now());
+    return E2;
   }
   escribe(j) {
     j.suc = 0;
@@ -2890,8 +3079,8 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     }
     const q = this.q("SELECT j FROM eco WHERE uid=?", uid)[0];
     if (!q) return;
-    const E = JSON.parse(q.j), r = f(E);
-    this.S.exec("UPDATE eco SET j=?,t=? WHERE uid=?", JSON.stringify(E), Date.now(), uid);
+    const E2 = JSON.parse(q.j), r = f(E2);
+    this.S.exec("UPDATE eco SET j=?,t=? WHERE uid=?", JSON.stringify(E2), Date.now(), uid);
     return r;
   }
   m_ac(j, d) {
@@ -2899,7 +3088,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     let m = "No se pudo.";
     if (f) {
       try {
-        m = f(j.E, d.a && typeof d.a === "object" ? d.a : {}, j, { tumba: (o, L) => this.tumba(o, L), tumbaQ: (q2, o) => this.tumbaQ(q2, o), cuerpo: (id, q2) => {
+        m = f(j.E, d.a && typeof d.a === "object" ? d.a : {}, j, { tumba: (o, L2) => this.tumba(o, L2), tumbaQ: (q2, o) => this.tumbaQ(q2, o), cuerpo: (id, q2) => {
           for (const o of this.J.values()) if (o.cu.get(id) === q2) {
             this.manda(o, { t: "lx", c: id, L: q2.L });
             if (!q2.L.length && !q2.pub) o.cu.delete(id);
@@ -2934,10 +3123,10 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (c) this.S.exec("INSERT INTO casa(id,uid,n,v,mb,inv) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET uid=excluded.uid,n=excluded.n,v=excluded.v,mb=excluded.mb,inv=excluded.inv", c.id, j.uid, j.n, Math.max(c.v + SEM, Date.now() + SEM), JSON.stringify(c.mb), JSON.stringify(c.inv));
   }
   sinCasa(j) {
-    const E = j.E, c = E.casa;
+    const E2 = j.E, c = E2.casa;
     if (!c) return;
-    E.mue.push(...c.mb.map((m) => m[0]));
-    E.casa = null;
+    E2.mue.push(...c.mb.map((m) => m[0]));
+    E2.casa = null;
     for (const q of this.q("SELECT id FROM casa WHERE uid=?", j.uid)) {
       this.S.exec("DELETE FROM casa WHERE id=?", q.id);
       this.todos({ t: "hd", id: q.id, n: "" });
@@ -2968,13 +3157,13 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (p || entra) this.casaE(j);
   }
   async entra(ws, d) {
-    const u = await quien(d.tok, this.env, d.p === 2), E = d.e === 1 ? await this.abreE(u, d) : null, bas = u.uid.replace(/_2$/, "");
-    if (!E) {
+    const u = await quien(d.tok, this.env, d.p === 2), E2 = d.e === 2 ? await this.abreE(u, d) : null, bas = u.uid.replace(/_2$/, "");
+    if (!E2) {
       this.manda({ ws }, { t: "vj" });
       throw 0;
     }
-    u.l = nivDe(E.exp);
-    u.e = E.exp;
+    u.l = nivDe(E2.exp);
+    u.e = E2.exp;
     this.cierraSub(Date.now());
     for (const v of [this.J.get(bas), this.J.get(bas + "_2")]) if (v) {
       this.manda(v, { t: "otro" });
@@ -2992,6 +3181,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       j.l = nivDe(j.E.exp);
       j.e = j.E.exp;
       j.dev = cambiaH(j.E);
+      j.prop = propiosH(j.E);
       descansa(j.E);
     }
     this.J.set(u.uid, j);
@@ -3003,6 +3193,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     this.entrega(j);
     this.eco(j, {}, 1);
     if (j.dev) this.manda(j, { t: "av", m: "Los hechizos cambiaron. Ya sabes todos los nuevos de tu nivel y te devolvimos " + j.dev.toLocaleString("es") + " de oro al banco." });
+    if (j.prop) this.manda(j, { t: "av", k: "ev", m: "¡Los poderes ahora son nuestros! Ya sabes todos los de tu nivel." + (j.prop > 1 ? " También recuperaste los puntos del Árbol de poder que tenías en los de antes." : "") + " Abre el libro para verlos." });
     {
       const l = this.misT(j);
       if (l.length) this.manda(j, { t: "tu", l });
@@ -3143,9 +3334,9 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (j) this.entrega(j);
   }
   entrega(j) {
-    const L = this.q("SELECT * FROM pend WHERE uid=? LIMIT 40", j.uid);
-    if (!L.length) return;
-    for (const p of L) {
+    const L2 = this.q("SELECT * FROM pend WHERE uid=? LIMIT 40", j.uid);
+    if (!L2.length) return;
+    for (const p of L2) {
       const o = JSON.parse(p.j);
       if (o.oro > 0) j.E.banco += Math.floor(o.oro);
       if (o.o) dame(j.E, o.o);
@@ -3160,11 +3351,11 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     this.escribe(j);
   }
   daCasa(j, id) {
-    const E = j.E;
-    E.casa = { id, p: CASAS[id][0], v: Date.now() + SEM, mb: [], inv: [] };
-    if (!E.mudo) {
-      E.mudo = 1;
-      E.mue.push("cama", "arcon");
+    const E2 = j.E;
+    E2.casa = { id, p: CASAS[id][0], v: Date.now() + SEM, mb: [], inv: [] };
+    if (!E2.mudo) {
+      E2.mudo = 1;
+      E2.mue.push("cama", "arcon");
     }
     this.casaE(j);
   }
@@ -3234,14 +3425,14 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     this.m_cl(j);
   }
   m_mvj(j, d) {
-    const t = Date.now(), s = semV(t), L = puesto(s), V = this.q("SELECT i,count(*) c FROM mqv WHERE s=? GROUP BY i", s), v = Object.fromEntries(V.map((q2) => [q2.i, q2.c])), mias = new Set(this.q("SELECT i FROM mqv WHERE s=? AND uid=?", s, j.uid).map((q2) => q2.i)), lista2 = (x = {}) => this.manda(j, { t: "mvj", s, fin: (s + 1) * SEMV + 4 * 864e5, l: L.map((q2, i2) => [q2.k, q2.n, q2.p, q2.c - (v[i2] || 0), mias.has(i2) ? 1 : 0]), ...x });
+    const t = Date.now(), s = semV(t), L2 = puesto(s), V = this.q("SELECT i,count(*) c FROM mqv WHERE s=? GROUP BY i", s), v = Object.fromEntries(V.map((q2) => [q2.i, q2.c])), mias = new Set(this.q("SELECT i FROM mqv WHERE s=? AND uid=?", s, j.uid).map((q2) => q2.i)), lista2 = (x = {}) => this.manda(j, { t: "mvj", s, fin: (s + 1) * SEMV + 4 * 864e5, l: L2.map((q2, i2) => [q2.k, q2.n, q2.p, q2.c - (v[i2] || 0), mias.has(i2) ? 1 : 0]), ...x });
     if (d.i === void 0) return lista2();
-    const i = ent3(d.i, 0, L.length - 1, -1), q = L[i], no = (m) => lista2({ m });
+    const i = ent3(d.i, 0, L2.length - 1, -1), q = L2[i], no = (m) => lista2({ m });
     if (!q || d.s !== s) return no("El mercader ya cambió de mercancía.");
     if (ciudad(j.x, j.y) !== ciuV(s)) return no("El mercader no está en esta ciudad.");
     if (mias.has(i)) return no("Ya compraste uno de esos esta semana.");
     if ((v[i] || 0) >= q.c) return no("Alguien se llevó el último.");
-    if (!cabe(j.E, q.k)) return no("Tu mochila está llena.");
+    if (!cabe2(j.E, q.k)) return no("Tu mochila está llena.");
     if (!paga(j.E, q.p)) return no("No te alcanza el oro.");
     suma2(j.E, q.k, q.n);
     this.S.exec("INSERT INTO mqv VALUES(?,?,?)", s, i, j.uid);
@@ -3254,10 +3445,10 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
   }
   // ---------- cosas tiradas en el suelo
   // ---------- mochila caida: 20 minutos, y la abre quien llegue primero
-  tumba(j, L) {
+  tumba(j, L2) {
     const t = Date.now(), x = Math.round(j.x * 100) / 100, y = Math.round(j.y * 100) / 100;
-    this.S.exec("INSERT INTO tumba(uid,n,x,y,j,t) VALUES(?,?,?,?,?,?)", j.uid, j.n, x, y, JSON.stringify(L), t);
-    const id = this.q("SELECT max(id) m FROM tumba")[0].m, q = { id: "t" + id, tb: id, k: "tumba", n: 1, mj: 0, x, y, t, de: j.uid, due: j.n, L: L.map((o) => [...o]) };
+    this.S.exec("INSERT INTO tumba(uid,n,x,y,j,t) VALUES(?,?,?,?,?,?)", j.uid, j.n, x, y, JSON.stringify(L2), t);
+    const id = this.q("SELECT max(id) m FROM tumba")[0].m, q = { id: "t" + id, tb: id, k: "tumba", n: 1, mj: 0, x, y, t, de: j.uid, due: j.n, L: L2.map((o) => [...o]) };
     this.SU.set(q.id, q);
     this.sueloA(q);
     this.manda(j, { t: "tu", l: [[q.id, x, y, t + TUM]] });
@@ -3324,9 +3515,10 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     }
     j.a = num2(d.a, -9, 9);
     j.h = ent3(d.h, 0, 100, 100);
-    const s = ent3(d.s, 0, 2);
+    const s = ent3(d.s, 0, 2), cs = s !== j.s;
     j.s = s;
     j.mov = 1;
+    if (cs) this.cambia(j);
     if (d.m) this.m_mp(j, { l: d.m });
   }
   m_n() {
@@ -3551,6 +3743,10 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     }
   }
   m_d(j, d) {
+    if (Array.isArray(d.l)) {
+      for (const q of d.l.slice(0, 40)) if (Array.isArray(q)) this.m_d(j, { id: q[0], d: q[1] });
+      return;
+    }
     let m = this.M.get(d.id);
     if (!m && SIT.has(d.id)) {
       this.m_m(j, { id: d.id, x: j.x, y: j.y });
@@ -3627,9 +3823,9 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       } else R.set(j, s);
     }
     for (const [g, s] of pa) {
-      const L = g.l.filter((o) => hip2(o.x - m.x, o.y - m.y) < VE2), mx = Math.max(...L.map((o) => o.l)), ok = L.length > 1 && L.every((o) => o.l >= mx * 2 / 3);
-      if (ok) for (const o of L) R.set(o, s * (1 + 0.2 * (L.length - 1)) / L.length);
-      else for (const o of L) {
+      const L2 = g.l.filter((o) => hip2(o.x - m.x, o.y - m.y) < VE2), mx = Math.max(...L2.map((o) => o.l)), ok = L2.length > 1 && L2.every((o) => o.l >= mx * 2 / 3);
+      if (ok) for (const o of L2) R.set(o, s * (1 + 0.2 * (L2.length - 1)) / L2.length);
+      else for (const o of L2) {
         const d = DD.get(o.uid);
         if (d) R.set(o, d / tot);
       }
@@ -3732,7 +3928,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (c.i < 0 && c.t - t < SEMANA) {
       const me = this.media(), w = Math.floor(c.t / 864e5);
       if (k === "ev") {
-        const L = LUG.map((l, i) => [NIVEV[l.k], i]).sort((a, b) => a[0] - b[0]), P2 = L.filter((q) => q[0] <= Math.max(50, me * 1.6 + 15)).slice(-3);
+        const L2 = LUG.map((l, i) => [NIVEV[l.k], i]).sort((a, b) => a[0] - b[0]), P2 = L2.filter((q) => q[0] <= Math.max(50, me * 1.6 + 15)).slice(-3);
         c.i = P2[w % P2.length][1];
       } else c.i = this.elige(me, w);
       n();
@@ -3761,8 +3957,8 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     }
   }
   elige(me, n) {
-    const L = ASALTOS.map((a, k) => [Math.abs(Math.log((a.nv + 4) / (me + 4))) + (a.nv > me * 1.25 + 4 ? 9 : 0), k]).sort((a, b) => a[0] - b[0]).slice(0, me < 18 ? 1 : 2);
-    return L[n % L.length][1];
+    const L2 = ASALTOS.map((a, k) => [Math.abs(Math.log((a.nv + 4) / (me + 4))) + (a.nv > me * 1.25 + 4 ? 9 : 0), k]).sort((a, b) => a[0] - b[0]).slice(0, me < 18 ? 1 : 2);
+    return L2[n % L2.length][1];
   }
   asalta(n, i, g) {
     const N = [...this.J.values()].map((j) => j.l).sort((a2, b) => a2 - b), me = N.length ? N[N.length >> 1] : 8;
@@ -3778,11 +3974,11 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (e.ol >= e.a.o.length) return this.gana();
     const cer = [...this.J.values()].filter((j) => hip2(j.x - e.a.x, j.y - e.a.y) < 60).length, mu = 1 + Math.min(1.5, Math.max(0, cer - 1) * 0.3);
     let z = 0;
-    const L = [];
-    for (const [k, n] of e.a.o[e.ol]) for (let q = /^gj_/.test(k) ? 1 : Math.round(n * mu); q--; ) L.push(k);
-    const g = L.length;
+    const L2 = [];
+    for (const [k, n] of e.a.o[e.ol]) for (let q = /^gj_/.test(k) ? 1 : Math.round(n * mu); q--; ) L2.push(k);
+    const g = L2.length;
     e.S.clear();
-    L.forEach((k, q) => {
+    L2.forEach((k, q) => {
       const an = q * 2.399, r = 2.2 + Math.sqrt(q + 0.5) * 1.35;
       e.S.set("as" + e.id % 1e5 + "_" + e.ol + "_" + z++, [k, +(e.a.x + Math.cos(an) * r).toFixed(1), +(e.a.y + Math.sin(an) * r * 0.8).toFixed(1)]);
     });
@@ -3824,19 +4020,19 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       if (!D2) return;
       if (j.av) return no("Ya estás en una aventura.");
       if (MN > 1 && !g) return no("Esta senda no se camina solo. Junta un grupo de " + MINJ + " a " + MAXJ + ".");
-      const L = g ? g.l : [j];
+      const L2 = g ? g.l : [j];
       if (g && g.l[0] !== j) return no("Quien lidera el grupo es quien toca la puerta.");
-      if (L.length < MN) return no("Son " + L.length + ". Hacen falta " + MINJ + " como mínimo.");
-      if (L.length > MAXJ) return no("Son " + L.length + ". Entran " + MAXJ + " como máximo.");
-      for (const q of L) {
+      if (L2.length < MN) return no("Son " + L2.length + ". Hacen falta " + MINJ + " como mínimo.");
+      if (L2.length > MAXJ) return no("Son " + L2.length + ". Entran " + MAXJ + " como máximo.");
+      for (const q of L2) {
         if (q.av) return no(q.n + " ya está en una aventura.");
         if (q.l < D2.min) return no(q.n + " es nivel " + q.l + ". Esta senda pide " + D2.min + ".");
         if (q.s === 2) return no(q.n + " está caído.");
         if (hip2(q.x - j.x, q.y - j.y) > 40) return no(q.n + " está lejos. Tienen que estar todos aquí.");
       }
-      if (L.length === 1) return this.avEmpieza(L, di, t);
+      if (L2.length === 1) return this.avEmpieza(L2, di, t);
       g.ap = { d: di, ok: /* @__PURE__ */ new Set([j.uid]), t };
-      for (const q of L) this.manda(q, { t: "avp", d: di, n: j.n, yo: q === j ? 1 : 0, s: LISTO / 1e3 });
+      for (const q of L2) this.manda(q, { t: "avp", d: di, n: j.n, yo: q === j ? 1 : 0, s: LISTO / 1e3 });
       return;
     }
     if (!g || !g.ap) return;
@@ -3866,10 +4062,10 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       this.avEmpieza(g.l.slice(), di, t);
     }
   }
-  avEmpieza(L, d, t) {
-    const id = this.id++ % 1e6, R = { id, d, z: 0, u: new Map(L.map((q) => [q.uid, { n: q.n, f: 0 }])), n0: L.length, S: /* @__PURE__ */ new Map(), vid: VIDAS, fin: t + DURAV, t0: t, P: /* @__PURE__ */ new Map(), ab: 0, fa: 0 };
+  avEmpieza(L2, d, t) {
+    const id = this.id++ % 1e6, R = { id, d, z: 0, u: new Map(L2.map((q) => [q.uid, { n: q.n, f: 0 }])), n0: L2.length, S: /* @__PURE__ */ new Map(), vid: VIDAS, fin: t + DURAV, t0: t, P: /* @__PURE__ */ new Map(), ab: 0, fa: 0 };
     this.AV.set(id, R);
-    for (const q of L) q.av = R;
+    for (const q of L2) q.av = R;
     this.avZona(R, 0);
   }
   avZona(R, z) {
@@ -3929,7 +4125,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     const P2 = ZONAS[R.z].portal;
     if (hip2(j.x - P2[0], j.y - P2[1]) > 5) return;
     if (R.z === ULT) return this.avSale(j);
-    const L = [...this.J.values()].filter((q) => q.av === R), f = L.filter((q) => q !== j && (q.s === 2 || hip2(q.x - P2[0], q.y - P2[1]) > 14));
+    const L2 = [...this.J.values()].filter((q) => q.av === R), f = L2.filter((q) => q !== j && (q.s === 2 || hip2(q.x - P2[0], q.y - P2[1]) > 14));
     if (f.length && t - R.abT < 9e4) return this.manda(j, { t: "avn", m: "Falta que llegue" + (f.length > 1 ? "n " : " ") + f.map((q) => q.n).join(" y ") + "." });
     this.avZona(R, R.z + 1);
   }
@@ -3980,22 +4176,22 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     R.abT = 0;
     for (const [u] of R.u) {
       const p = (R.P.get(u) || 0) / tt;
-      let L = null, ya = 0;
+      let L2 = null, ya = 0;
       const pj = this.J.get(u);
-      if (p > 0.02 || pj && pj.av === R && hip2(pj.x - ZONAS[ULT].jefe[0], pj.y - ZONAS[ULT].jefe[1]) < 30) this.conE(u, (E) => {
-        const S = E.avs || (E.avs = []);
+      if (p > 0.02 || pj && pj.av === R && hip2(pj.x - ZONAS[ULT].jefe[0], pj.y - ZONAS[ULT].jefe[1]) < 30) this.conE(u, (E2) => {
+        const S = E2.avs || (E2.avs = []);
         if (S[R.d] === se) {
           ya = 1;
           return;
         }
         S[R.d] = se;
-        E.lo || (E.lo = {});
-        E.lo.v = (E.lo.v || 0) + 1;
-        L = premioSenda(E.v, R.d, suerte(p, n));
-        guardaP(E, SENDA, L.map((q) => [...q]), t);
+        E2.lo || (E2.lo = {});
+        E2.lo.v = (E2.lo.v || 0) + 1;
+        L2 = premioSenda(E2.v, R.d, suerte(p, n));
+        guardaP(E2, SENDA, L2.map((q) => [...q]), t);
       });
       const j = this.J.get(u);
-      if (j) this.manda(j, { t: "avg", d: R.d, p: +p.toFixed(3), L, ya, min: Math.round((t - R.t0) / 6e4) });
+      if (j) this.manda(j, { t: "avg", d: R.d, p: +p.toFixed(3), L: L2, ya, min: Math.round((t - R.t0) / 6e4) });
     }
     this.avTodos(R);
     const N = [...R.u.values()].map((q) => q.n);
@@ -4039,11 +4235,11 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (t < c.t + 25 * 6e4 && i >= 0 && !this.as) this.nace(i, Math.floor(c.t / 36e5));
   }
   nace(i, n = 0) {
-    const L = this.LU[i % this.LU.length];
+    const L2 = this.LU[i % this.LU.length];
     const t = Date.now();
-    this.ev = { id: "ev" + n, k: L.k, n: L.n, c: L.c, x: L.x, y: L.y, mv: L.mv, v: L.mv, fin: t + DURA };
+    this.ev = { id: "ev" + n, k: L2.k, n: L2.n, c: L2.c, x: L2.x, y: L2.y, mv: L2.mv, v: L2.mv, fin: t + DURA };
     this.todos({ t: "ev", ev: this.evento() });
-    this.todos({ t: "av", m: "¡" + L.n + " ataca " + L.c + "! Hay media hora para derribarlo entre todos.", k: "ev" });
+    this.todos({ t: "av", m: "¡" + L2.n + " ataca " + L2.c + "! Hay media hora para derribarlo entre todos.", k: "ev" });
   }
   m_zz() {
     if (this.env.PRUEBA) this.nace(0);
@@ -4051,18 +4247,18 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
   m_zt(j, d) {
     if (this.env.PRUEBA) {
       if (d.r) {
-        const L = [];
+        const L2 = [];
         this.S.exec("DELETE FROM cita");
         for (let a = d.r[0]; a < d.r[1]; a += 6e4) {
           const e = this.ev, s = this.as;
           this.relojEv(a);
           this.relojAs(a);
-          if (this.ev && this.ev !== e) L.push([a, 0]);
-          if (this.as && this.as !== s) L.push([a, this.as.a.gran ? 2 : 1]);
+          if (this.ev && this.ev !== e) L2.push([a, 0]);
+          if (this.as && this.as !== s) L2.push([a, this.as.a.gran ? 2 : 1]);
           if (this.as) this.as.fin = Math.min(this.as.fin, a + 15e5);
           if (this.ev) this.ev.fin = Math.min(this.ev.fin, a + 18e5);
         }
-        return this.manda(j, { t: "zr", L });
+        return this.manda(j, { t: "zr", L: L2 });
       }
       this.relojEv(d.a);
       this.relojAs(d.a);
@@ -4113,20 +4309,20 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     const t = Date.now(), m = txt(d.m, 500);
     if (m.length < 5 || t - (j.trp || 0) < 2e4) return this.manda(j, { t: "av", m: "Espera un momento antes de mandar otro reporte." });
     j.trp = t;
-    const E = j.E, c = JSON.stringify({ c: txt(d.c, 300), l: j.l, v: j.v, x: Math.round(j.x), y: Math.round(j.y), oro: dinero(E), sab: E.sab.length });
+    const E2 = j.E, c = JSON.stringify({ c: txt(d.c, 300), l: j.l, v: j.v, x: Math.round(j.x), y: Math.round(j.y), oro: dinero(E2), sab: E2.sab.length });
     this.S.exec("INSERT INTO repo(n,m,c,t) VALUES(?,?,?,?)", j.n, m, c, t);
     this.S.exec("DELETE FROM repo WHERE t<?", t - 60 * 864e5);
     this.manda(j, { t: "av", m: "¡Gracias! Tu reporte ya llegó." });
   }
   m_li(j) {
-    const L = [...this.J.values()].sort((a, b) => b.l - a.l);
-    this.manda(j, { t: "li", n: L.length, l: L.slice(0, 150).map((o) => [o.n, o.v, o.l, o.clan ? o.clan.n : ""]) });
+    const L2 = [...this.J.values()].sort((a, b) => b.l - a.l);
+    this.manda(j, { t: "li", n: L2.length, l: L2.slice(0, 150).map((o) => [o.n, o.v, o.l, o.clan ? o.clan.n : ""]) });
   }
   m_in(j, d) {
     const o = typeof d.n === "string" && this.porN(d.n);
     if (!o || !o.E) return this.manda(j, { t: "av", m: "Ese jugador no está en línea." });
-    const E = o.E;
-    this.manda(j, { t: "in", id: o.id, n: o.n, v: o.v, l: o.l, asc: E.asc | 0, ben: E.ben | 0, cl: o.clan ? o.clan.n : "", eq: E.eq, sk: [E.sk.arma[0], E.sk.escudo[0], E.sk.magia[0]] });
+    const E2 = o.E;
+    this.manda(j, { t: "in", id: o.id, n: o.n, v: o.v, l: o.l, asc: E2.asc | 0, ben: E2.ben | 0, cl: o.clan ? o.clan.n : "", eq: E2.eq, sk: [E2.sk.arma[0], E2.sk.escudo[0], E2.sk.magia[0]] });
   }
   // estados entre jugadores: solo a quien ya estas peleando, cortos, y despues de cada uno queda inmune un rato
   m_ag(j, d) {
@@ -4220,8 +4416,8 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (this.J.has(j.uid)) this.cambia(j);
   }
   grCuenta(g) {
-    const L = g.l.map((q) => ({ id: q.id, n: q.n, l: q.l, v: q.v, h: q.h, x: Math.round(q.x), y: Math.round(q.y) })), mx = Math.max(...g.l.map((q) => q.l));
-    for (const q of g.l) this.manda(q, { t: "gr", l: L, c: g.l.every((o) => o.l >= mx * 2 / 3) ? 1 : 0 });
+    const L2 = g.l.map((q) => ({ id: q.id, n: q.n, l: q.l, v: q.v, h: q.h, x: Math.round(q.x), y: Math.round(q.y) })), mx = Math.max(...g.l.map((q) => q.l));
+    for (const q of g.l) this.manda(q, { t: "gr", l: L2, c: g.l.every((o) => o.l >= mx * 2 / 3) ? 1 : 0 });
   }
   // ---------- trueque
   m_ti(j, d) {
@@ -4441,9 +4637,9 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     if (!c) return no("No hay ningún clan con ese nombre.");
     if (c.id === j.clan.id) return no("Ese es tu propio clan.");
     this.S.exec("DELETE FROM gue WHERE est=0 AND fin<?", t);
-    const L = this.q("SELECT a,b FROM gue WHERE est<2 AND (a=? OR b=?)", j.clan.id, j.clan.id);
-    if (L.some((g) => g.a === c.id || g.b === c.id)) return no("Ya hay una guerra o un reto con ese clan.");
-    if (L.length >= 3) return no("Tu clan ya tiene 3 guerras o retos.");
+    const L2 = this.q("SELECT a,b FROM gue WHERE est<2 AND (a=? OR b=?)", j.clan.id, j.clan.id);
+    if (L2.some((g) => g.a === c.id || g.b === c.id)) return no("Ya hay una guerra o un reto con ese clan.");
+    if (L2.length >= 3) return no("Tu clan ya tiene 3 guerras o retos.");
     if (t - (j.tgd || 0) < 2e4) return no("Espera un momento.");
     j.tgd = t;
     this.S.exec("INSERT INTO gue(a,b,na,nb,fin) VALUES(?,?,?,?,?)", j.clan.id, c.id, j.clan.n, c.n, t + 3 * 864e5);
@@ -4497,7 +4693,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     const o = this.q("SELECT * FROM merc WHERE id=?", ent3(d.id, 0, 1e12))[0];
     if (!o) return this.manda(j, { t: "mno", m: "Alguien se te adelantó." });
     if (o.uid === j.uid || d.p !== o.p) return;
-    if (!cabe(j.E, o.k)) return this.manda(j, { t: "mno", m: "Tu mochila está llena." });
+    if (!cabe2(j.E, o.k)) return this.manda(j, { t: "mno", m: "Tu mochila está llena." });
     if (!paga(j.E, o.p)) return this.manda(j, { t: "mno", m: "No te alcanza el oro." });
     dame(j.E, [[o.k, o.c, o.mj]]);
     this.eco(j);
@@ -4632,8 +4828,8 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
         }
         if (this.q("SELECT est FROM boleto WHERE c=?", b.c)[0].est !== 0) continue;
         this.S.exec("UPDATE boleto SET est=? WHERE c=?", r.no ? 2 : 1, b.c);
-        if (r.no) this.conE(b.uid, (E) => {
-          cobra(E, b.p);
+        if (r.no) this.conE(b.uid, (E2) => {
+          cobra(E2, b.p);
         });
         const q = this.J.get(b.uid) || j;
         this.manda(q, { t: "rb", ok: r.no ? 0 : 1, r: b.r, m: r.no ? r.no + " Te devolvimos el oro." : "" });
@@ -4654,19 +4850,19 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       }
       const r = await this.tienda(d.tok, { op: "cobrar", c });
       if (r.duda || r.no) return;
-      this.conE(j.uid, (E) => {
-        if (E.rc !== c) return;
-        E.rc = "";
+      this.conE(j.uid, (E2) => {
+        if (E2.rc !== c) return;
+        E2.rc = "";
         const o = ent3(r.oro, 0, 1e12);
-        if (r.ini && !E.ini) {
-          E.ini = 1;
-          E.banco += INI.oro;
-          E.bol = Math.max(1, E.bol | 0);
-          dame(E, INI.o);
-          const L = E.lu || (E.lu = []);
-          for (const k of ["t_fund", "a_fund"]) if (!L.includes(k)) L.push(k);
-          (E.lg || (E.lg = {})).t_fund = 1;
-          E.tit = "t_fund";
+        if (r.ini && !E2.ini) {
+          E2.ini = 1;
+          E2.banco += INI.oro;
+          E2.bol = Math.max(1, E2.bol | 0);
+          dame(E2, INI.o);
+          const L2 = E2.lu || (E2.lu = []);
+          for (const k of ["t_fund", "a_fund"]) if (!L2.includes(k)) L2.push(k);
+          (E2.lg || (E2.lg = {})).t_fund = 1;
+          E2.tit = "t_fund";
           const q = this.J.get(j.uid);
           if (q) {
             this.cambia(q);
@@ -4674,7 +4870,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
           }
         }
         if (o) {
-          E.banco += o;
+          E2.banco += o;
           const q = this.J.get(j.uid);
           q && this.manda(q, { t: "av", m: "Vendiste rubíes: +" + o.toLocaleString("es") + " de oro en tu banco." });
         }

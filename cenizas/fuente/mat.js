@@ -1,6 +1,6 @@
 // luz por escalones y material de los personajes; lo usan el juego y la vista previa de la creacion
 import * as T from 'three';
-export const G2=typeof __VORT__!=='undefined'&&__VORT__&&!/[?&]g=0/.test(globalThis.location?location.search:''); // graficos nuevos, solo en la pagina de prueba; con ?g=0 se ven los de antes
+export const G2=typeof __VORT__!=='undefined'&&__VORT__&&!/[?&]g=0/.test(globalThis.location?location.search:'')&&(()=>{try{return localStorage.getItem('cenizas-graf')!=='0'}catch(e){return true}})(); // graficos nuevos; con ?g=0 o desde Ajustes se ven los ligeros
 // cv: color de la luz de fondo; afuera es la luna (1,1,1), bajo tierra cada cueva trae la suya. cw: 1 bajo tierra
 export const TONO=G2?`
 uniform vec3 cv;uniform float cw;

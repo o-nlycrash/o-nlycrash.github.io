@@ -1,5 +1,7 @@
 // avisos que manda el servidor (en español) y como se dicen en ingles. {0},{1}: lo que cambia
-export default `Ese cuerpo ya no está.|That body is gone.
+export default `¡Los poderes ahora son nuestros! Ya sabes todos los de tu nivel. Abre el libro para verlos.|The powers are now our very own! You already know all the ones for your level. Open the book to see them.
+¡Los poderes ahora son nuestros! Ya sabes todos los de tu nivel. También recuperaste los puntos del Árbol de poder que tenías en los de antes. Abre el libro para verlos.|The powers are now our very own! You already know all the ones for your level. You also got back the Power tree points you had in the old ones. Open the book to see them.
+Ese cuerpo ya no está.|That body is gone.
 Este cuerpo ya está lleno.|This body is already full.
 Tu casa ahora es de {0}. Te devolvimos una semana de renta y tus muebles están guardados.|Your house now belongs to {0}. We refunded a week's rent and your furniture is stored.
 Se pagó la renta de tu casa: {0} de oro del banco.|Your house rent was paid: {0} gold from the bank.

@@ -25,7 +25,7 @@ export function pasa(f,src){ for(const[g,a,b]of ARR)if(g===f){if(!src.includes(a
  C.sort((a,b)=>b[0]-a[0]); for(const[a,b,r]of C)src=src.slice(0,a)+r+src.slice(b); return src }
 const nomb=(await import('./pagina.mjs')).nombres; const plug={name:'en',setup(b){b.onLoad({filter:/g16\/[^/]+\.js$/},a=>({contents:pasa(path.basename(a.path),fs.readFileSync(a.path,'utf8')),loader:'js'}))}};
 export async function todo(){ nomb(D); fs.mkdirSync('out/en',{recursive:true}); const o={bundle:true,minify:true,format:'iife',logLevel:'warning',plugins:[plug]};
- await es.build({...o,stdin:{contents:"import './en/srv.js';import './main.js';",resolveDir:process.cwd()},outfile:'out/en/juego.js',define:{__PRUEBA__:String(PRUEBA),__VORT__:'false'}});
+ await es.build({...o,stdin:{contents:"import './en/srv.js';import './main.js';",resolveDir:process.cwd()},outfile:'out/en/juego.js',define:{__PRUEBA__:String(PRUEBA),__VORT__:'true'}});
  await es.build({...o,stdin:{contents:"import './en/srv.js';import './inicio.js';",resolveDir:process.cwd()},outfile:'out/en/inicio.js',target:'es2020'}); await es.build({...o,entryPoints:['vista.js'],outfile:'out/en/vista.js'});
  if(fs.existsSync('en/pagina.mjs'))await(await import('./pagina.mjs')).default(D,falt);
  const F=[...falt].filter(([t])=>!OK.has(t)); if(F.length)console.log('SIN TRADUCIR',F.length+'\n'+F.map(([t,f])=>f+' | '+t).join('\n').slice(0,40000)); else console.log('ingles completo'); return F.length }

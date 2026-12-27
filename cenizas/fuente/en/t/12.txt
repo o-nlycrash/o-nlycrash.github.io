@@ -1,0 +1,96 @@
+=Ataque básico=>Basic attack
+=: entra primero y usa Bramido para que todos vayan contra él. Bastión cuando el jefe se enfurezca.=>: go in first and use Bellow so everything goes after you. Bastion when the boss gets enraged.
+=: quédate cerca del caballero: Floración y Lluvia viva curan a los que estén dentro.=>: stay close to the knight: Bloom and Living rain heal everyone standing inside.
+=: peguen al mismo que el caballero y no se adelanten. Escudo de espejos, Flechas gemelas y Pacto de huesos ayudan a todo el grupo.=>: hit the same target as the knight and don't run ahead. Mirror shield, Twin arrows and Pact of bones help the whole party.
+=Deja apretado el botón rojo grande para pegar. Si lo arrastras, apuntas a donde quieras.=>Hold the big red button to attack. Drag it to aim wherever you want.
+=Haz clic en una rata para pegarle, o deja apretado Espacio: pegas hacia el ratón.=>Click a rat to hit it, or hold Space: you attack toward the mouse.
+=Caballero: Bramido se lleva a los monstruos y a los jefes, y con Bastión tu grupo recibe menos daño. Paladín: Luz viva cura a quien esté dentro y con Flechas gemelas todos pegan más. Mago: con Escudo de espejos todos reciben menos daño. Druida: Floración y Lluvia viva curan al grupo, y Corteza viva los protege. Invocador: con Pacto de huesos todos recuperan maná. Monje: con Abrir las puertas todos pegan más.=>Knight: Bellow pulls monsters and bosses, and with Bastion your party takes less damage. Paladin: Living light heals whoever stands inside, and with Twin arrows everyone hits harder. Mage: with Mirror shield everyone takes less damage. Druid: Bloom and Living rain heal the party, and Living Bark protects them. Summoner: with Pact of bones everyone recovers mana. Monk: with Open the gates everyone hits harder.
+=Desde el nivel 12 más o menos, los monstruos cargan golpes muy fuertes. Los de cerca marcan un círculo rojo; los que atacan de lejos, una línea recta hacia ti. Tienes menos de un segundo: sal de la marca o atúrdelos. Comerte dos seguidos casi siempre es la muerte.=>From around level 12, monsters charge very strong blows. Melee ones mark a red circle; ranged ones, a straight line toward you. You have less than a second: get off the mark or stun them. Taking two in a row is almost always death.
+=Pelea pegado, con los puños, y no lleva escudo. Lanza a los enemigos al aire y los golpea antes de que caigan. Esquiva y contesta con Contragolpe, y cruza entre todos con Paso del viento. Usa armadura pesada como el caballero. Su maestro es Suro, al sur del pueblo, junto a los espantajos de práctica.=>Fights up close with bare fists and carries no shield. Launches enemies into the air and hits them before they land. Dodges and answers with Counterblow, and cuts through everyone with Step of the wind. Wears heavy armor like the knight. Its teacher is Suro, south of the village, next to the training scarecrows.
+=Las seis vocaciones están emparejadas para que gane quien juegue mejor, no quien eligió mejor. Mientras otro jugador te pega, tus curas y pociones de vida tienen un tope. Ningún golpe solo te quita más del 30 % de la vida.=>The six vocations are evened out so the better player wins, not the better pick. While another player is hitting you, your heals and health potions are capped. No single hit takes more than 30% of your health.
+=Los jefes tienen una barra dorada junto a la de vida. Cada poder que le das la sube un poco; la llenas rápido con combos, con tu supremo, aturdiéndolos y cortándoles los golpes que avisan. Cuando se llena queda indefenso 4 segundos y recibe 35 % más de daño. Cada vez cuesta más, y si dejas de atacarlo se recupera. En el libro de hechizos tienes los combos de tu vocación.=>Bosses have a golden bar next to their health. Every power that lands raises it a little; fill it fast with combos, with your ultimate, by stunning them and by interrupting the blows they announce. When it fills, the boss is defenseless for 4 seconds and takes 35% more damage. It gets harder each time, and it recovers if you stop attacking. Your vocation's combos are in the spellbook.
+=Tus cinco ataques=>Your five attacks
+=La barra roja tiene cinco botones y cada uno tiene su papel: básico, truco, control, fuerte y supremo. El básico no gasta maná y cada vez que pega acorta la espera del supremo. Prepara con el de control, que junta, levanta o atrapa, y suelta el fuerte cuando estén juntos o en el aire: en el aire reciben más daño. La barra verde es para curarte, protegerte y ayudar a tu grupo.=>The red bar has five buttons and each one has its role: basic, trick, control, heavy and ultimate. The basic costs no mana, and every hit shortens the ultimate's cooldown. Set up with control, which gathers, lifts or traps, and unleash the heavy when they are bunched up or in the air: they take more damage in the air. The green bar is for healing, protecting yourself and helping your party.
+=Pega con el básico, que no gasta, y deja los poderes caros para cuando haya tres o más. Bebe antes de quedarte en cero: la poción de maná grande es desde el nivel 8 y la suprema desde el 45. La comida te lo devuelve poco a poco.=>Hit with the basic, which is free, and save the expensive powers for three or more enemies. Drink before you hit zero: the great mana potion is available from level 8 and the supreme one from 45. Food restores it little by little.
+=No hay nadie cerca. Deja apretada la tecla para apuntar con el ratón.=>Nobody is nearby. Hold the key to aim with the mouse.
+=No hay nadie cerca. Arrastra el botón para apuntar.=>Nobody is nearby. Drag the button to aim.
+=Prepara, junta y remata.=>Set up, gather and finish.
+=Apoyos=>Support
+=Barra verde: ponlos en el orden que quieras.=>Green bar: place them in any order you like.
+=Un tajo ancho que alcanza a todos los que tienes enfrente.=>A wide slash that reaches everyone in front of you.
+=Rápida y limpia. Salta a un segundo enemigo si lo tiene cerca.=>Fast and clean. Bounces to a second enemy if one is close.
+=Un chispazo rápido que salta a un segundo enemigo.=>A quick spark that jumps to a second enemy.
+=Un alma rápida que alcanza a dos enemigos.=>A swift soul that reaches two enemies.
+=Izquierda y derecha, rápido y seguido.=>Left and right, fast and nonstop.
+=Recibes un 45 % menos de daño. Al terminar, los escudos salen disparados y empujan a todos. Tu grupo cerca recibe un 20 % menos.=>You take 45% less damage. When it ends, the shields shoot outward and push everyone. Your party nearby takes 20% less.
+=Cada disparo normal suelta otras dos flechas hacia otros enemigos. Tu grupo cerca pega un 15 % más.=>Every basic shot fires two more arrows at other enemies. Your party nearby hits 15% harder.
+=Recibes un 40 % menos y cada golpe sale rebotado como un rayo contra quien te lo dio. Tu grupo cerca recibe un 20 % menos.=>You take 40% less and every hit bounces back as lightning at whoever dealt it. Your party nearby takes 20% less.
+=Recibes un 30 % menos y los que te pegan de cerca quedan atrapados por raíces. Tu grupo cerca recibe un 20 % menos.=>You take 30% less and anyone hitting you up close gets trapped by roots. Your party nearby takes 20% less.
+=Recibes un 45 % menos y tus criaturas se reparten parte de ese dolor. Tu grupo cerca recupera maná.=>You take 45% less and your creatures share part of that pain. Your party nearby recovers mana.
+=Golpeas casi el doble de rápido y un 15 % más fuerte, pero recibes un 20 % más de daño. Tu grupo cerca pega un 15 % más.=>You strike almost twice as fast and 15% harder, but take 20% more damage. Your party nearby hits 15% harder.
+=Básico=>Basic
+=Básico con truco=>Trick
+=Control=>Control
+=Fuerte=>Heavy
+=Supremo=>Ultimate
+=Siempre a mano. Pegar con él acorta la espera del supremo.=>Always ready. Landing it shortens the ultimate's cooldown.
+=Sale seguido y deja algo: empuja, quema o frena.=>Comes up often and leaves something behind: it pushes, burns or slows.
+=Prepara el combo: junta, levanta o atrapa.=>Sets up the combo: it gathers, lifts or traps.
+=El remate. Guárdalo para cuando estén juntos o en el aire.=>The finisher. Save it for when they are bunched up or in the air.
+=Uno solo, y se tiene que notar.=>Just one, and it has to be felt.
+=Llámalos con=>Call them with
+=, haz que salten con=>, make them fly with
+=mientras están en el aire.=>while they are in the air.
+=los deja atrapados a tu alrededor: camina hacia donde haya más.=>keeps them trapped around you: walk toward the thickest crowd.
+=Pon=>Use
+=antes de que te rodeen, no después.=>before you get surrounded, not after.
+=donde vayan a pasar y suelta la=>where they are about to walk and release
+=cuando salten.=>when they jump.
+=te saca del apuro: ellos se quedan con tu doble.=>gets you out of trouble: they stay with your double.
+=Marca a un jefe con=>Mark a boss with
+=antes de usar tus poderes más fuertes.=>before using your strongest powers.
+=Junta a todos con=>Gather everyone with
+=y déjales caer un=>and drop a
+=: sale Colapso.=>: that's a Collapse.
+=los deja flotando: ahí la=>leaves them floating: that is where
+=pega mucho más.=>hits much harder.
+=y sigue con un rayo: sale Detonación.=>and follow with lightning: that's a Detonation.
+=Atrápalos con=>Trap them with
+=y pásales la=>and run a
+=por encima.=>right over them.
+=y sigue con tierra: sale Quiebre.=>and follow with earth: that's a Shatter.
+=cura a tu grupo y moja a los enemigos: los rayos de un mago les pegan más.=>heals your party and soaks enemies: a mage's lightning hits them harder.
+=Enciérralos con=>Lock them up with
+=o júntalos con=>or gather them with
+=, y suelta el=>, and unleash the
+=hace más fuertes a tus criaturas, pero también más frágiles.=>makes your creatures stronger, but also more fragile.
+=cura más mientras más enemigos tengas cerca.=>heals more the more enemies you have nearby.
+=Levántalo con=>Launch them with
+=y dale=>and land
+=antes de que caiga.=>before they come down.
+=Contra un grupo, cruza con=>Against a group, cut through with
+=y barre con=>and sweep with
+=Usa=>Use
+=justo cuando te rodean: cada golpe que te tiren se lo devuelves.=>right when they surround you: you return every hit they throw.
+=1. Cada botón tiene su papel=>1. Every button has its role
+=: pégale siempre, no gasta maná y acorta la espera del supremo.=>: keep using it, it costs no mana and shortens the ultimate's cooldown.
+=Truco=>Trick
+=: sale seguido.=>: comes up often.
+=: junta, levanta o atrapa.=>: gathers, lifts or traps.
+=: guárdalo para cuando estén juntos.=>: save it for when they are bunched up.
+=: el dorado, uno solo y se nota.=>: the golden one, just one, and you will feel it.
+=2. En el aire duele más=>2. It hurts more in the air
+=Un enemigo en el aire recibe más daño, y si choca con una pared o con otro también. A los jefes no los puedes levantar.=>An enemy in the air takes more damage, and also when it crashes into a wall or another enemy. Bosses can't be lifted.
+=3. Combina elementos=>3. Combine elements
+=4. Defiéndete a tiempo=>4. Defend in time
+=el golpe.=>the blow.
+=5. Rómpele la guardia al jefe=>5. Break the boss's guard
+=, con tu=>, with your
+=Ya puedes aprender tu poder de control: junta, levanta o atrapa a los enemigos. Úsalo antes de tu golpe más fuerte.=>You can now learn your control power: it gathers, lifts or traps enemies. Use it before your strongest hit.
+=Tu maestro te enseña el poder que también protege o ayuda a tu grupo. Pruébalo con amigos.=>Your teacher offers the power that also protects or helps your party. Try it with friends.
+=Ya puedes aprender tu supremo, el botón dorado. Tarda en volver, pero cada básico que pega le quita espera.=>You can now learn your ultimate, the golden button. It takes a while to come back, but every basic that lands shortens the wait.
+=¡Los poderes ahora son nuestros! Ya sabes todos los de tu nivel.=>The powers are now our very own! You already know all the ones for your level.
+=También recuperaste los puntos del Árbol de poder que tenías en los de antes.=>You also got back the Power tree points you had in the old ones.
+=Abre el libro para verlos.=>Open the book to see them.
+=Gráficos nuevos=>New graphics
+=Apágalo si tu aparato va lento. El juego se vuelve a abrir=>Turn it off if your device runs slow. The game will reopen
