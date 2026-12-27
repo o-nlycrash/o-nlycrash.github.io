@@ -1,0 +1,3 @@
+import {abre,F} from './v3.mjs';const p=await abre();const c={valdoria:[1754,906],lirien:[1640,1239],darzahir:[2420,887],skarnheim:[1560,1636]};
+let i=0;for(const k of (process.argv[2]||'lirien,darzahir').split(',')){const[x,y]=c[k];console.log(k,await p.evaluate(async([x,y])=>{const t=performance.now();await va(x+.5,y-8,Math.PI/2);const o=G.V3.prueba;return[performance.now()-t|0,o.OBJ.length,o.faltan,[...o.GEO].filter(q=>q[1].est===3).map(q=>q[0]).join()]},[x,y]));await F(p,'w'+i++);await p.evaluate(()=>{G.V3.C.yaw=-1.2;return cuadros(12)});await F(p,'w'+i++)}
+console.log(await p.evaluate(()=>JSON.stringify(G.R?G.R.info.render:0)));process.exit(0)
