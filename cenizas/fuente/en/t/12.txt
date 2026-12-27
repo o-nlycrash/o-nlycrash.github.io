@@ -200,3 +200,109 @@
 =¡No puedes morir!=>You can't die!
 =¡Duelo!=>Duel!
 =¡Venciste el duelo!=>You won the duel!
+=Flecha clavada=>Lodged Arrow
+=Se queda clavada en el enemigo. A la tercera, las tres revientan juntas.=>It stays stuck in the enemy. On the third one, all three burst together.
+=Tiro al vuelo=>Shot on the Run
+=Cuatro flechas sin dejar de correr. Mientras disparas caminas más rápido.=>Four arrows without stopping. You move faster while shooting.
+=Flecha perforante=>Piercing Arrow
+=Atraviesa a toda la fila, y a cada uno le pega más que al anterior.=>Goes through the whole line and hits each one harder than the last.
+=Voltereta=>Tumble
+=Ruedas hacia donde quieras sin que te toquen y sales disparando tres flechas.=>You roll wherever you want without being touched and come out firing three arrows.
+=Flecha de cuerda=>Rope Arrow
+=Clavas una flecha con cuerda y te jala hasta ella. Llegas con una patada.=>You stick a roped arrow and it pulls you to it. You land with a kick.
+=Destello=>Flash
+=Una luz que los ciega tres segundos: casi todos sus golpes fallan.=>A light that blinds them for three seconds: almost all their hits miss.
+=Marca del cazador=>Hunter's Mark
+=El marcado recibe más daño tuyo. Si cae, la marca salta al más cercano.=>The marked enemy takes more damage from you. If it falls, the mark jumps to the nearest one.
+=Red sagrada=>Holy Net
+=Una red de luz cae y los deja pegados al suelo mientras los quema.=>A net of light falls and pins them to the ground while it burns them.
+=Tiro del halcón=>Falcon Shot
+=Apuntas un segundo entero y sale un disparo enorme para un solo enemigo.=>You aim for a full second, then fire one huge shot at a single enemy.
+=Círculo santo=>Holy Circle
+=Seis segundos de suelo bendito: quema a los enemigos y cura a los tuyos.=>Six seconds of blessed ground: it burns enemies and heals your group.
+=Mil flechas=>Thousand Arrows
+=Seis segundos disparando un abanico sin parar hacia donde mires, y puedes caminar.=>Six seconds firing a nonstop fan wherever you look, and you can walk.
+=Arquero de luz=>Archer of Light
+=Una copia tuya hecha de luz pelea a tu lado durante diez segundos.=>A copy of you made of light fights at your side for ten seconds.
+=Juicio=>Judgment
+=Una lanza de luz cae sobre cada enemigo que tengas a la vista, todas a la vez.=>A spear of light falls on every enemy you can see, all at once.
+=¡Marcado!=>Marked!
+=Garra de oso=>Bear Claw
+=Dos zarpazos de cerca. Te curas un poco por cada enemigo que alcances.=>Two close swipes. You heal a little for each enemy you hit.
+=Enjambre=>Swarm
+=Insectos que lo pican sin parar. Si cae, se van con el siguiente.=>Insects that sting it nonstop. If it falls, they move on to the next one.
+=Lanza de piedra=>Stone Spear
+=Una lanza de roca sale del suelo bajo sus pies y lo manda al aire.=>A rock spear bursts from under its feet and sends it flying.
+=Salto de lobo=>Wolf Leap
+=Saltas como un lobo encima de donde señales y desgarras a los de alrededor.=>You leap like a wolf onto the spot you point at and tear everyone around.
+=Espinas=>Thorns
+=Cinco segundos cubierto de espinas: quien te pegue se lastima.=>Five seconds covered in thorns: whoever hits you gets hurt.
+=Hongo saltarín=>Bouncy Mushroom
+=Un hongo elástico. Todo el que lo pise sale rebotando; si lo pisas tú, saltas hacia adelante.=>A springy mushroom. Anyone who steps on it bounces away; if you step on it, you leap forward.
+=Pantano=>Swamp
+=El suelo se vuelve lodo: los hunde, los frena y los ahoga poco a poco.=>The ground turns to mud: it sinks them, slows them and slowly drowns them.
+=Enredadera=>Binding Vine
+=Ata a dos enemigos entre sí. Lo que le hagas a uno le duele también al otro.=>Ties two enemies together. What you do to one also hurts the other.
+=Roca rodante=>Rolling Boulder
+=Una bola de piedra enorme que aplasta todo y rebota en las paredes.=>A huge stone ball that crushes everything and bounces off walls.
+=Cuervos=>Crows
+=Una bandada baja del cielo y picotea lo que haya donde señales.=>A flock comes down from the sky and pecks at whatever is where you point.
+=Forma de oso=>Bear Form
+=Diez segundos convertido en oso: aguantas mucho más y cada golpe básico es un zarpazo que alcanza a todos.=>Ten seconds as a bear: you endure much more and every basic attack is a swipe that hits everyone.
+=Ojo del huracán=>Eye of the Storm
+=La tormenta gira a tu alrededor siete segundos. Adentro, en la calma, tu grupo se cura.=>The storm spins around you for seven seconds. Inside, in the calm, your group heals.
+=Manada=>Wolf Pack
+=Cinco lobos espirituales cazan contigo durante ocho segundos.=>Five spirit wolves hunt with you for eight seconds.
+=Orden de caza=>Hunting Order
+=Señalas a uno y tus criaturas saltan encima junto a tres ánimas.=>You point at one and your creatures pounce on it along with three spirits.
+=Latigazo de alma=>Soul Lash
+=Un látigo que les roba vida y se la da a tus criaturas. Si no llevas ninguna, te cura a ti.=>A whip that steals their life and gives it to your creatures. If you have none, it heals you.
+=Lluvia de huesos=>Bone Rain
+=Tres ráfagas de astillas hacia el frente.=>Three bursts of splinters straight ahead.
+=Cambio de lugar=>Place Swap
+=Desapareces y sales donde señales. Si tienes una criatura cerca, cambias de sitio con ella.=>You vanish and appear where you point. If you have a creature nearby, you swap places with it.
+=Señuelo=>Decoy
+=Dejas una copia tuya. Los enemigos van por ella y a los tres segundos revienta.=>You leave a copy of yourself. Enemies go after it and three seconds later it bursts.
+=Niebla=>Mist
+=Dos segundos hecho humo: nada te toca, corres más y quemas a los que atraviesas.=>Two seconds as smoke: nothing touches you, you run faster and you burn those you pass through.
+=Susurro=>Whisper
+=Una voz del otro lado. Los de alrededor huyen aterrados dos segundos.=>A voice from the other side. Those around you flee in terror for two seconds.
+=Alma robada=>Stolen Soul
+=Un enemigo normal pelea para ti durante seis segundos. A los jefes solo los aturde.=>A normal enemy fights for you for six seconds. Bosses are only stunned.
+=Sacrificio=>Sacrifice
+=Tu criatura más cercana corre hasta ahí y revienta. Si no tienes, va un cráneo gigante.=>Your nearest creature runs there and explodes. If you have none, a giant skull goes instead.
+=Tótem de almas=>Soul Totem
+=Un tótem que lanza almas ocho segundos. Mientras está en pie, tus criaturas pegan más.=>A totem that throws souls for eight seconds. While it stands, your creatures hit harder.
+=Rey de huesos=>Bone King
+=Un gigante sale del suelo detrás de ti y aplasta lo que tengas enfrente durante diez segundos.=>A giant rises from the ground behind you and crushes whatever is in front of you for ten seconds.
+=Fusión=>Fusion
+=Las almas se juntan en una sola bestia enorme. Con cada criatura que lleves pega más.=>The souls merge into one enormous beast. It hits harder for each creature you have.
+=Marea de muertos=>Tide of the Dead
+=Cientos de esqueletos cruzan corriendo y se llevan todo por delante.=>Hundreds of skeletons rush across and sweep everything away.
+=¡Es tuyo!=>It's yours!
+=Palma helada=>Frozen Palm
+=Tres palmas seguidas. La tercera lo deja congelado.=>Three palm strikes in a row. The third one freezes it.
+=Bastón largo=>Long Staff
+=Dos estocadas con el bastón que alcanzan a toda la fila, más lejos que tus puños.=>Two staff thrusts that hit the whole line, farther than your fists reach.
+=Golpe de presión=>Pressure Strike
+=Tocas un punto y a los dos segundos revienta, con todos los que estén cerca.=>You touch a point and two seconds later it bursts, along with everyone nearby.
+=Paso relámpago=>Lightning Step
+=Un salto corto que quema a los que cruces. Puedes repetirlo hasta tres veces seguidas.=>A short dash that burns those you cross. You can repeat it up to three times in a row.
+=Agarre=>Grapple
+=Lo tomas, giras y lo lanzas contra los demás.=>You grab it, spin and throw it at the others.
+=Pared de viento=>Wind Wall
+=Tres segundos y medio en los que el viento borra los disparos que te lancen.=>For three and a half seconds the wind erases any shot fired at you.
+=Campana de tormenta=>Storm Bell
+=Pones una campana. Cada golpe básico que des cerca la hace sonar y le pega a todos.=>You place a bell. Every basic attack you land nearby rings it and hits everyone.
+=Molino=>Windmill
+=Giras como un molino y los juntas a todos a tu alrededor.=>You spin like a windmill and gather them all around you.
+=Sello de los siete golpes=>Seal of Seven Strikes
+=Marcas a siete enemigos en un parpadeo y todas las marcas revientan a la vez.=>You mark seven enemies in a blink and all the marks burst at once.
+=Puño de montaña=>Mountain Fist
+=Lento pero enorme. Si hay un jefe delante, le rompe la guardia.=>Slow but enormous. If there's a boss in front, it breaks its guard.
+=Mil sombras=>Thousand Shadows
+=Cuatro copias tuyas pelean a tu lado durante ocho segundos.=>Four copies of you fight at your side for eight seconds.
+=Nirvana=>Nirvana
+=Seis segundos en los que las habilidades 1 y 2 no tienen espera.=>Six seconds in which abilities 1 and 2 have no cooldown.
+=Dragón interior=>Inner Dragon
+=Durante ocho segundos cada golpe básico suelta un dragón de fuego.=>For eight seconds every basic attack unleashes a dragon of fire.

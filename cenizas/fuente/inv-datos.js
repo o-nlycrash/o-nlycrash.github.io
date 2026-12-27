@@ -1,0 +1,19 @@
+// Las 13 habilidades nuevas del invocador. Todas sirven tambien sin criaturas, pero con ellas rinden mas
+export const INV2=[
+ ['ordenc','Orden de caza',12,45,5,'uno',{alc:7},0.694,'muerte','Señalas a uno y tus criaturas saltan encima junto a tres ánimas.'],
+ ['latigoa','Latigazo de alma',24,90,5,'linea',{alc:5.4,anc:1.3},1.3,'muerte','Un látigo que les roba vida y se la da a tus criaturas. Si no llevas ninguna, te cura a ti.'],
+ ['lluviah','Lluvia de huesos',36,140,5,'cono',{alc:5.8,ang:.6},.55,'muerte','Tres ráfagas de astillas hacia el frente.'],
+ ['cambiol','Cambio de lugar',21,60,8,'zona',{alc:6,rad:1.9,huye:1},1.1,'muerte','Desapareces y sales donde señales. Si tienes una criatura cerca, cambias de sitio con ella.'],
+ ['senueloh','Señuelo',34,120,14,'yo',{rad:5,libre:1},1.5,'muerte','Dejas una copia tuya. Los enemigos van por ella y a los tres segundos revienta.'],
+ ['nieblah','Niebla',48,140,13,'yo',{rad:2,libre:1},0.36,'muerte','Dos segundos hecho humo: nada te toca, corres más y quemas a los que atraviesas.'],
+ ['susurroa','Susurro',32,130,13,'yo',{rad:4.6},1.1,'muerte','Una voz del otro lado. Los de alrededor huyen aterrados dos segundos.'],
+ ['almarob','Alma robada',62,220,16,'uno',{alc:6},0.652,'muerte','Un enemigo normal pelea para ti durante seis segundos. A los jefes solo los aturde.'],
+ ['sacrific','Sacrificio',52,240,16,'zona',{alc:6.4,rad:3.4},2.6,'fuego','Tu criatura más cercana corre hasta ahí y revienta. Si no tienes, va un cráneo gigante.'],
+ ['totema','Tótem de almas',90,360,20,'zona',{alc:4.6,rad:4.4},.5,'muerte','Un tótem que lanza almas ocho segundos. Mientras está en pie, tus criaturas pegan más.'],
+ ['reyh','Rey de huesos',70,420,65,'yo',{rad:5,libre:1},2.83,'muerte','Un gigante sale del suelo detrás de ti y aplasta lo que tengas enfrente durante diez segundos.'],
+ ['fusion','Fusión',100,520,65,'yo',{rad:6,libre:1},1.35,'muerte','Las almas se juntan en una sola bestia enorme. Con cada criatura que lleves pega más.'],
+ ['mareah','Marea de muertos',130,640,60,'linea',{alc:10,anc:7.5},.9,'muerte','Cientos de esqueletos cruzan corriendo y se llevan todo por delante.']];
+export const DI2={ordenc:['#9ff5dc','M20 4a7 7 0 100 14 7 7 0 000-14M20 1v6M20 15v6M10 11h6M24 11h6M5 36c2-8 5-11 9-12M35 36c-2-8-5-11-9-12M20 36V26M2 30l4 6M38 30l-4 6'],latigoa:['#7ff0d0','M4 36l7-7c8-8-4-14 5-20 7-4 9 6 14 2 3-2 3-5 6-7M4 36l6-1M36 4l-6 1M20 28l4 3M27 22l4 3'],lluviah:['#e8e0c8','M4 34L16 14M14 36L20 14M26 36L22 14M36 34L26 14M14 12h14M12 8a3 3 0 116 0M24 8a3 3 0 116 0'],
+ cambiol:['#8fe6d8','M8 12a5 5 0 100-.1M32 32a5 5 0 100-.1M14 8c10-3 18 4 18 14M32 22l-4-5M32 22l4-5M26 36C16 38 8 32 8 22M8 22l-4 5M8 22l4 5'],senueloh:['#7ff0d0','M14 8a4 4 0 108 0 4 4 0 10-8 0M10 32v-8c0-8 16-8 16 0v8M30 6c4 4 4 10 0 14M34 2c6 7 6 15 0 22M6 36h24'],nieblah:['#a9c8c0','M8 16c0-9 14-12 17-3 8-1 10 9 3 11H9c-7 0-7-8-1-8zM5 30h20M12 36h22M30 30h5'],
+ susurroa:['#b49aff','M6 20c6-10 22-10 28 0-6 10-22 10-28 0zM16 20a4 4 0 108 0 4 4 0 10-8 0M8 8l4 4M20 4v5M32 8l-4 4M10 34c6-3 14-3 20 0'],almarob:['#9ff5dc','M20 6c7 0 10 5 10 11 0 8-6 9-6 15h-8c0-6-6-7-6-15C10 11 13 6 20 6zM15 17v2M25 17v2M4 10l4 3M36 10l-4 3M12 37h16'],sacrific:['#ff9a5a','M20 14c4 4 8 6 8 12a8 8 0 01-16 0c0-4 3-5 4-9 2 1 2 2 3 3 1-2 1-4 1-6zM20 2v6M6 8l5 5M34 8l-5 5M2 24h5M33 24h5M8 38l4-4M32 38l-4-4'],
+ totema:['#7fd0c0','M13 4h14v10H13zM11 14h18v11H11zM13 25h14v11H13zM17 9h.1M23 9h.1M16 19l2 2 2-2 2 2 2-2M17 30h6M7 12L3 8M33 12l4-4'],reyh:['#e8e0c8','M9 14l-3-9 7 4 7-7 7 7 7-4-3 9zM10 14c0 8 2 12 5 14v6h10v-6c3-2 5-6 5-14M16 20v3M24 20v3M18 34v-3M22 34v-3'],fusion:['#5af0c0','M6 8c6 2 9 6 10 12M34 8c-6 2-9 6-10 12M20 38V26M12 24a8 8 0 1016 0 8 8 0 10-16 0M4 4l4 4M36 4l-4 4M17 23h.1M23 23h.1'],mareah:['#d8d4b8','M3 30c4-6 8-6 11 0M14 30c4-6 8-6 11 0M25 30c4-6 8-6 11 0M8 14a4 4 0 100-.1M20 9a4 4 0 100-.1M32 14a4 4 0 100-.1M8 18v6M20 13v8M32 18v6M2 36h36']};

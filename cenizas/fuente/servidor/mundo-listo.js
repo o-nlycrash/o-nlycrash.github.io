@@ -884,8 +884,76 @@ var CAB2 = [
   ["duelohn", "Duelo de honor", 130, 350, 55, "uno", { alc: 6 }, 0.86, "fuego", "Encierras a un enemigo contigo en un círculo de fuego. Nadie más entra, le pegas más fuerte y si lo vences ahí dentro recuperas vida."]
 ];
 
+// ../g16/pal-datos.js
+var PAL2 = [
+  ["clavadaf", "Flecha clavada", 12, 40, 4, "uno", { alc: 6.2 }, 1, "santo", "Se queda clavada en el enemigo. A la tercera, las tres revientan juntas."],
+  ["tirov", "Tiro al vuelo", 24, 60, 5, "uno", { alc: 6 }, 0.6, "acero", "Cuatro flechas sin dejar de correr. Mientras disparas caminas más rápido."],
+  ["perforaf", "Flecha perforante", 36, 80, 5, "linea", { alc: 8, anc: 1 }, 1.3, "acero", "Atraviesa a toda la fila, y a cada uno le pega más que al anterior."],
+  ["volteref", "Voltereta", 21, 50, 6, "zona", { alc: 3.8, rad: 1.2, huye: 1 }, 0.6, "acero", "Ruedas hacia donde quieras sin que te toquen y sales disparando tres flechas."],
+  ["cuerdaf", "Flecha de cuerda", 34, 65, 8, "linea", { alc: 7.5, anc: 1.2 }, 1.2, "acero", "Clavas una flecha con cuerda y te jala hasta ella. Llegas con una patada."],
+  ["destellol", "Destello", 48, 80, 11, "yo", { rad: 4.2 }, 0.9, "santo", "Una luz que los ciega tres segundos: casi todos sus golpes fallan."],
+  ["cazadorm", "Marca del cazador", 32, 80, 12, "uno", { alc: 6.6 }, 1.34, "santo", "El marcado recibe más daño tuyo. Si cae, la marca salta al más cercano."],
+  ["redsag", "Red sagrada", 62, 140, 13, "zona", { alc: 6, rad: 2.9 }, 0.5, "santo", "Una red de luz cae y los deja pegados al suelo mientras los quema."],
+  ["halconf", "Tiro del halcón", 52, 150, 16, "uno", { alc: 9 }, 4, "acero", "Apuntas un segundo entero y sale un disparo enorme para un solo enemigo."],
+  ["circulos", "Círculo santo", 90, 220, 18, "zona", { alc: 5, rad: 3.1 }, 0.4, "santo", "Seis segundos de suelo bendito: quema a los enemigos y cura a los tuyos."],
+  ["milflech", "Mil flechas", 70, 260, 60, "yo", { rad: 7, libre: 1 }, 0.3, "santo", "Seis segundos disparando un abanico sin parar hacia donde mires, y puedes caminar."],
+  ["arqluz", "Arquero de luz", 100, 320, 60, "yo", { rad: 7, libre: 1 }, 0.72, "santo", "Una copia tuya hecha de luz pelea a tu lado durante diez segundos."],
+  ["juicioh", "Juicio", 130, 380, 65, "yo", { rad: 8, libre: 1 }, 4.08, "santo", "Una lanza de luz cae sobre cada enemigo que tengas a la vista, todas a la vez."]
+];
+
+// ../g16/dru-datos.js
+var DRU2 = [
+  ["garrao", "Garra de oso", 12, 45, 4, "cono", { alc: 2.5, ang: 0.95 }, 1.3, "tierra", "Dos zarpazos de cerca. Te curas un poco por cada enemigo que alcances."],
+  ["enjamb", "Enjambre", 24, 90, 6, "uno", { alc: 6 }, 0.4, "tierra", "Insectos que lo pican sin parar. Si cae, se van con el siguiente."],
+  ["lanzap", "Lanza de piedra", 36, 140, 5.5, "uno", { alc: 6.6 }, 1.9, "tierra", "Una lanza de roca sale del suelo bajo sus pies y lo manda al aire."],
+  ["saltol", "Salto de lobo", 21, 70, 7, "zona", { alc: 7, rad: 1.9 }, 1.2, "tierra", "Saltas como un lobo encima de donde señales y desgarras a los de alrededor."],
+  ["espinad", "Espinas", 34, 120, 14, "yo", { rad: 3, libre: 1 }, 0.55, "tierra", "Cinco segundos cubierto de espinas: quien te pegue se lastima."],
+  ["hongos", "Hongo saltarín", 48, 150, 11, "zona", { alc: 5, rad: 1.7 }, 0.75, "tierra", "Un hongo elástico. Todo el que lo pise sale rebotando; si lo pisas tú, saltas hacia adelante."],
+  ["pantanod", "Pantano", 32, 140, 13, "zona", { alc: 6, rad: 3.3 }, 0.28, "tierra", "El suelo se vuelve lodo: los hunde, los frena y los ahoga poco a poco."],
+  ["enredad", "Enredadera", 62, 220, 13, "zona", { alc: 6, rad: 3.2 }, 0.972, "tierra", "Ata a dos enemigos entre sí. Lo que le hagas a uno le duele también al otro."],
+  ["rocar", "Roca rodante", 52, 260, 17, "linea", { alc: 9, anc: 2.4 }, 1.1, "tierra", "Una bola de piedra enorme que aplasta todo y rebota en las paredes."],
+  ["cuervos", "Cuervos", 90, 380, 18, "zona", { alc: 7, rad: 3 }, 0.3, "muerte", "Una bandada baja del cielo y picotea lo que haya donde señales."],
+  ["formaoso", "Forma de oso", 70, 420, 65, "yo", { rad: 3.6, libre: 1 }, 1.6, "tierra", "Diez segundos convertido en oso: aguantas mucho más y cada golpe básico es un zarpazo que alcanza a todos."],
+  ["ojohur", "Ojo del huracán", 100, 520, 65, "yo", { rad: 5, libre: 1 }, 0.5, "tierra", "La tormenta gira a tu alrededor siete segundos. Adentro, en la calma, tu grupo se cura."],
+  ["manadad", "Manada", 130, 640, 60, "yo", { rad: 8, libre: 1 }, 0.8, "tierra", "Cinco lobos espirituales cazan contigo durante ocho segundos."]
+];
+
+// ../g16/inv-datos.js
+var INV2 = [
+  ["ordenc", "Orden de caza", 12, 45, 5, "uno", { alc: 7 }, 0.694, "muerte", "Señalas a uno y tus criaturas saltan encima junto a tres ánimas."],
+  ["latigoa", "Latigazo de alma", 24, 90, 5, "linea", { alc: 5.4, anc: 1.3 }, 1.3, "muerte", "Un látigo que les roba vida y se la da a tus criaturas. Si no llevas ninguna, te cura a ti."],
+  ["lluviah", "Lluvia de huesos", 36, 140, 5, "cono", { alc: 5.8, ang: 0.6 }, 0.55, "muerte", "Tres ráfagas de astillas hacia el frente."],
+  ["cambiol", "Cambio de lugar", 21, 60, 8, "zona", { alc: 6, rad: 1.9, huye: 1 }, 1.1, "muerte", "Desapareces y sales donde señales. Si tienes una criatura cerca, cambias de sitio con ella."],
+  ["senueloh", "Señuelo", 34, 120, 14, "yo", { rad: 5, libre: 1 }, 1.5, "muerte", "Dejas una copia tuya. Los enemigos van por ella y a los tres segundos revienta."],
+  ["nieblah", "Niebla", 48, 140, 13, "yo", { rad: 2, libre: 1 }, 0.36, "muerte", "Dos segundos hecho humo: nada te toca, corres más y quemas a los que atraviesas."],
+  ["susurroa", "Susurro", 32, 130, 13, "yo", { rad: 4.6 }, 1.1, "muerte", "Una voz del otro lado. Los de alrededor huyen aterrados dos segundos."],
+  ["almarob", "Alma robada", 62, 220, 16, "uno", { alc: 6 }, 0.652, "muerte", "Un enemigo normal pelea para ti durante seis segundos. A los jefes solo los aturde."],
+  ["sacrific", "Sacrificio", 52, 240, 16, "zona", { alc: 6.4, rad: 3.4 }, 2.6, "fuego", "Tu criatura más cercana corre hasta ahí y revienta. Si no tienes, va un cráneo gigante."],
+  ["totema", "Tótem de almas", 90, 360, 20, "zona", { alc: 4.6, rad: 4.4 }, 0.5, "muerte", "Un tótem que lanza almas ocho segundos. Mientras está en pie, tus criaturas pegan más."],
+  ["reyh", "Rey de huesos", 70, 420, 65, "yo", { rad: 5, libre: 1 }, 2.83, "muerte", "Un gigante sale del suelo detrás de ti y aplasta lo que tengas enfrente durante diez segundos."],
+  ["fusion", "Fusión", 100, 520, 65, "yo", { rad: 6, libre: 1 }, 1.35, "muerte", "Las almas se juntan en una sola bestia enorme. Con cada criatura que lleves pega más."],
+  ["mareah", "Marea de muertos", 130, 640, 60, "linea", { alc: 10, anc: 7.5 }, 0.9, "muerte", "Cientos de esqueletos cruzan corriendo y se llevan todo por delante."]
+];
+
+// ../g16/mon-datos.js
+var MON2 = [
+  ["palmah", "Palma helada", 12, 30, 4, "uno", { alc: 1.9 }, 0.75, "hielo", "Tres palmas seguidas. La tercera lo deja congelado."],
+  ["bastonl", "Bastón largo", 24, 45, 5, "linea", { alc: 4.4, anc: 1.3 }, 0.744, "acero", "Dos estocadas con el bastón que alcanzan a toda la fila, más lejos que tus puños."],
+  ["presionm", "Golpe de presión", 36, 60, 5, "uno", { alc: 1.9 }, 1.63, "santo", "Tocas un punto y a los dos segundos revienta, con todos los que estén cerca."],
+  ["relampa", "Paso relámpago", 21, 30, 7, "zona", { alc: 3.4, rad: 1.1, huye: 1 }, 0.7, "rayo", "Un salto corto que quema a los que cruces. Puedes repetirlo hasta tres veces seguidas."],
+  ["agarrem", "Agarre", 34, 45, 7, "uno", { alc: 2.2 }, 1.4, "acero", "Lo tomas, giras y lo lanzas contra los demás."],
+  ["paredv", "Pared de viento", 48, 70, 14, "yo", { rad: 2.6, libre: 1 }, 0.6, "hielo", "Tres segundos y medio en los que el viento borra los disparos que te lancen."],
+  ["campanat", "Campana de tormenta", 32, 70, 14, "zona", { alc: 5, rad: 3.3 }, 0.55, "rayo", "Pones una campana. Cada golpe básico que des cerca la hace sonar y le pega a todos."],
+  ["molinom", "Molino", 62, 110, 12, "yo", { rad: 4 }, 0.42, "acero", "Giras como un molino y los juntas a todos a tu alrededor."],
+  ["sietes", "Sello de los siete golpes", 52, 130, 17, "yo", { rad: 6 }, 1.15, "santo", "Marcas a siete enemigos en un parpadeo y todas las marcas revientan a la vez."],
+  ["punom", "Puño de montaña", 90, 190, 18, "cono", { alc: 3, ang: 0.8 }, 4, "tierra", "Lento pero enorme. Si hay un jefe delante, le rompe la guardia."],
+  ["milsomb", "Mil sombras", 70, 240, 60, "yo", { rad: 6, libre: 1 }, 0.42, "acero", "Cuatro copias tuyas pelean a tu lado durante ocho segundos."],
+  ["nirvanam", "Nirvana", 100, 300, 65, "yo", { rad: 4, libre: 1 }, 1.75, "santo", "Seis segundos en los que las habilidades 1 y 2 no tienen espera."],
+  ["dragoni", "Dragón interior", 130, 350, 60, "yo", { rad: 4, libre: 1 }, 2.03, "fuego", "Durante ocho segundos cada golpe básico suelta un dragón de fuego."]
+];
+
 // ../g16/propios-datos.js
-var NUEV = [CAB2, [], MAG2, [], [], []];
+var NUEV = [CAB2, PAL2, MAG2, DRU2, INV2, MON2];
 var PROPIOS = (fis2, mag2) => {
   const F3 = [(k) => fis2(k * 1.1, k * 1.9), (k) => fis2(k * 1, k * 1.75), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 2.9, k * 29, k * 4.4, k * 50), (k) => fis2(k * 1.05, k * 1.8)];
   const V = [[
@@ -995,13 +1063,13 @@ var APOYOS = (vid, fis2, mag2) => {
 
 // ../g16/escalones.js
 var BAS = 12;
-var RAP2 = /* @__PURE__ */ new Set(["escudob", "abanicof", "fuegoh", "raicesv", "craneob", "ganchom", "hielosm", "arcoe", "rayoar", "cruzt", "estocat", "golpese"]);
+var RAP2 = /* @__PURE__ */ new Set(["escudob", "abanicof", "fuegoh", "raicesv", "craneob", "ganchom", "hielosm", "arcoe", "rayoar", "cruzt", "estocat", "golpese", "clavadaf", "tirov", "perforaf", "garrao", "enjamb", "lanzap", "ordenc", "latigoa", "lluviah", "palmah", "bastonl", "presionm"]);
 var hueco1 = (H) => H.esc === 1 ? BAS : H.esc === 2 ? RAP2.has(H.id) ? 0 : 1 : H.esc - 1;
-var L = [["tajop flechar chispav semilla animar doblep"], ["embestida escudob clavaf abanicof fuegoh empujonm rafagah raicesv craneob manoe patadag ganchom hielosm arcoe rayoar parpam escudol anilloh cruzt estocat golpese cargac ascendt rugidoc"], ["ganchoc demoledor trampal cadenasl ingravido vortice congela tornado jaulah garrasa pasov truenop murof relojr cadenasg murose"], ["torbellinoa grietam cometaf estrellasl tormentae meteorom estampidao avalancha enjambrea dragone cienp caidad hidram orbeh golpecg tormesp"], ["coloso amanecer eclipse arbolm portalm mandala ventiscae mentea serpl avatarh bastionu duelohn"]];
+var L = [["tajop flechar chispav semilla animar doblep"], ["embestida escudob clavaf abanicof fuegoh empujonm rafagah raicesv craneob manoe patadag ganchom hielosm arcoe rayoar parpam escudol anilloh cruzt estocat golpese cargac ascendt rugidoc clavadaf tirov perforaf volteref cuerdaf destellol garrao enjamb lanzap saltol espinad hongos ordenc latigoa lluviah cambiol senueloh nieblah palmah bastonl presionm relampa agarrem paredv"], ["ganchoc demoledor trampal cadenasl ingravido vortice congela tornado jaulah garrasa pasov truenop murof relojr cadenasg murose cazadorm redsag pantanod enredad susurroa almarob campanat molinom"], ["torbellinoa grietam cometaf estrellasl tormentae meteorom estampidao avalancha enjambrea dragone cienp caidad hidram orbeh golpecg tormesp halconf circulos rocar cuervos sacrific totema sietes punom"], ["coloso amanecer eclipse arbolm portalm mandala ventiscae mentea serpl avatarh bastionu duelohn milflech arqluz juicioh formaoso ojohur manadad reyh fusion mareah milsomb nirvanam dragoni"]];
 var E = {};
 L.forEach((l, n) => l[0].split(" ").forEach((k) => E[k] = n + 1));
 var CD = [0, 1.2, 4.5, 11, 20, 60];
-var CDX = { embestida: 5, escudob: 4, abanicof: 4.5, clavaf: 5, empujonm: 6, raicesv: 6, manoe: 5.5, craneob: 4.5, ganchoc: 9, demoledor: 12, vortice: 13, ingravido: 12, cadenasl: 12, trampal: 10, jaulah: 10, garrasa: 12, tornado: 13, congela: 11, pasov: 8, truenop: 10, torbellinoa: 18, grietam: 18, cometaf: 18, tormentae: 18, meteorom: 22, avalancha: 20, dragone: 22, caidad: 22, cienp: 17, hielosm: 4, arcoe: 4.5, rayoar: 6, parpam: 7, escudol: 14, anilloh: 9, murof: 12, relojr: 15, hidram: 20, orbeh: 18, ventiscae: 60, mentea: 70, serpl: 60, cruzt: 4, estocat: 4.5, golpese: 5, cargac: 7, ascendt: 6, rugidoc: 9, cadenasg: 13, murose: 14, golpecg: 14, tormesp: 18, avatarh: 60, bastionu: 70, duelohn: 55 };
+var CDX = { embestida: 5, escudob: 4, abanicof: 4.5, clavaf: 5, empujonm: 6, raicesv: 6, manoe: 5.5, craneob: 4.5, ganchoc: 9, demoledor: 12, vortice: 13, ingravido: 12, cadenasl: 12, trampal: 10, jaulah: 10, garrasa: 12, tornado: 13, congela: 11, pasov: 8, truenop: 10, torbellinoa: 18, grietam: 18, cometaf: 18, tormentae: 18, meteorom: 22, avalancha: 20, dragone: 22, caidad: 22, cienp: 17, hielosm: 4, arcoe: 4.5, rayoar: 6, parpam: 7, escudol: 14, anilloh: 9, murof: 12, relojr: 15, hidram: 20, orbeh: 18, ventiscae: 60, mentea: 70, serpl: 60, cruzt: 4, estocat: 4.5, golpese: 5, cargac: 7, ascendt: 6, rugidoc: 9, cadenasg: 13, murose: 14, golpecg: 14, tormesp: 18, avatarh: 60, bastionu: 70, duelohn: 55, clavadaf: 4, tirov: 5, perforaf: 4.5, volteref: 7, cuerdaf: 8, destellol: 9, cazadorm: 13, redsag: 14, halconf: 17, circulos: 17, milflech: 60, arqluz: 62, juicioh: 60, garrao: 4, enjamb: 6, lanzap: 5.5, saltol: 7, espinad: 14, hongos: 11, pantanod: 13, enredad: 13, rocar: 17, cuervos: 18, formaoso: 65, ojohur: 65, manadad: 60, ordenc: 5, latigoa: 5, lluviah: 5, cambiol: 8, senueloh: 14, nieblah: 13, susurroa: 13, almarob: 16, sacrific: 16, totema: 20, reyh: 65, fusion: 65, mareah: 60, palmah: 4, bastonl: 5, presionm: 5, relampa: 7, agarrem: 7, paredv: 14, campanat: 14, molinom: 12, sietes: 17, punom: 18, milsomb: 60, nirvanam: 65, dragoni: 60 };
 var KF = [0, 0.55, 1.05, 1, 1.2, 2.2];
 var KV = globalThis.KV_ || [0.98, 1, 0.78, 0.88, 0.71, 0.88];
 var KB = [1.4, 1.8, 1.3, 1.05, 1.2, 1.05];
@@ -1197,6 +1265,7 @@ D.forEach((h, i) => {
 });
 D.forEach((h, i) => {
   const ok = HECH[i].map((H) => H.id);
+  if (typeof __DEMO__ !== "undefined" && __DEMO__) h.sab = [...ok];
   if (VOR5 && h.pv === 1) {
     if (Array.isArray(h.sab)) {
       for (const H of HECH[i]) if (H.esc === 2 && H.niv <= h.n && !h.sab.includes(H.id)) h.sab.push(H.id);

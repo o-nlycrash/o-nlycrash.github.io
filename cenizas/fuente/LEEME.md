@@ -74,3 +74,10 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - Defensas: `golpese`, `cargac` (para lo que venga de frente), `avatarh`, `bastionu` (no baja de 1 de vida y guarda lo recibido en `p.inm`), `duelohn` (`e.due` = le pegas 35 % mas).
 - Arreglado: desde la v142 el heroe no podia morir (linea de la pagina de prueba que quedo dentro).
 - Pruebas: `cab151.mjs`, `red151.mjs`, `srv/ap151.mjs`, `node opm.mjs 0`, `VOC=0 node vermago.mjs id:t1,t2`.
+
+## v152: las 52 habilidades que faltaban y la página de prueba
+- Paladín `pal*.js`, druida `dru*.js`, invocador `inv*.js`, monje `mon*.js`; `util-hab.js` = lo que comparten (`dura`, `mueve`, `agarra`, `sujeta`...). Con mago y caballero, las seis tienen 13 nuevas.
+- Enganches: `apoyos.js` (oso, dragón, campana en `AP.tras`; espinas en `AP.golpeo`), `combate.js` (`borraEn` en `lanza`, `criaQuita`, `recarga`, `sinEspera`, `rompe`; `BICHO` baja oso/lobo/dragón al poner la habilidad en la barra).
+- Los que pegan muchas veces reparten: con un solo enemigo cada golpe baja, para que no superen a los demás contra jefes.
+- `poderes.html` sale de `index.html` con `gen-poderes.py` + `gen-poderes.js` (lo llama `hazv.sh`; `bash hazv.sh false` antes de publicar). En esa página (`__DEMO__`) se sabe todo, no se muere y las esperas son cortas. El juego normal no lleva nada de eso.
+- Pruebas: `VOC=n node hab152.mjs` (todas, con enemigos y al vacío), `VOC=n node hab152b.mjs` (que hagan lo que dice el libro), `VOC=n node red152.mjs` (otro jugador las ve), `srv/ap152.mjs n` (comprarlas), `node opm.mjs n`, `node pr152.mjs`.
