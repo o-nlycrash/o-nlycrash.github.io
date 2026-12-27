@@ -1,5 +1,5 @@
 // Mundo abierto: el mapa es una rejilla de suelos y una lista de cosas; aqui se arma cada pedazo en la grafica con las piezas dibujadas.
-import {FAN} from './fantasmas.js'; import {sube} from './tiras.js'; import * as T from 'three'; import {TONO} from './mat.js'; import {W,SUELOS,BIO,REG,HITOS} from './datos.mjs'; import {escalera} from './niveles.js';
+import {FAN} from './fantasmas.js'; import {sube} from './tiras.js'; import * as T from 'three'; import {TONO,G2} from './mat.js'; import {W,SUELOS,BIO,REG,HITOS} from './datos.mjs'; import {escalera} from './niveles.js';
 export const X0=1000,X1=4000, enMundo=x=>x>=900; const EL=49*Math.PI/180,SE=Math.sin(EL),CE=Math.cos(EL),PX=103.2,BW=2048,BH=1024;
 let C,DAT,INF,ter,reg,fl,bt,idA,idB,listo=0; const S=Object.fromEntries(SUELOS.map((k,i)=>[k,i])), hs=(x,y,k)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(k,1274126177);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296}, vn=(x,y,k)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v);return(hs(i,j,k)*(1-a)+hs(i+1,j,k)*a)*(1-b)+(hs(i,j+1,k)*(1-a)+hs(i+1,j+1,k)*a)*b};
 const pieza=n=>INF[n], sN=i=>'s_'+(SUELOS[i]==='pantano'||SUELOS[i]==='magma'?'agua':SUELOS[i]);
@@ -77,7 +77,7 @@ const matCh=()=>new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthW
 ${TONO}
 vec3 li(vec3 c){return pow(c,vec3(2.2));}
 void main(){ vec4 D=texture(d,q);vec2 q0=q;float g=0.; if(D.b>.5){ vec2 w=vec2(sm.x,sm.y/${SE.toFixed(6)}); w=mod(w,vec2(400.)); float n1=texture(tN,w*vec2(.055,.125)+vec2(t*.010,t*.005)).r,n2=texture(tN,w*vec2(.115,.24)+vec2(-t*.013,t*.009)).r; vec2 p=q+vec2(n1-.5,n2-.5)*vec2(.026,.014); if(texture(d,p).b>.5)q0=p; float h=abs(n1*.55+n2*.45-.5); g=smoothstep(.022,.004,h)*smoothstep(.44,.66,texture(tN,w*.031+t*.0035).r); }
- vec4 M=texture(m,q0),A=texture(a,q0); if(f<1.){M=mix(texture(m2,q0),M,f);A=mix(texture(a2,q0),A,f);} vec3 c=tono(li(M.rgb),li(A.rgb),vec3(0.)); c+=vec3(.014,.042,.058)*g+c*g*.45; c*=1.+.20*A.a; c=c*(1.-M.a*.9)+vec3(.03,.035,.055)*M.a*.9; float z=dz+z0+(floor(D.r*255.+.5)*256.+floor(D.g*255.+.5))/65535.*40.; float n=floor((z+20.)/80.*16777215.); o0=vec4(c,1.); o1=vec4(vec3(floor(n/65536.),floor(mod(n,65536.)/256.),mod(n,256.))/255.,1.); }`});
+ vec4 M=texture(m,q0),A=texture(a,q0); if(f<1.){M=mix(texture(m2,q0),M,f);A=mix(texture(a2,q0),A,f);} vec3 c=tono(li(M.rgb)${G2?"*1.75":""},li(A.rgb)${G2?"*1.1":""},vec3(0.)); c+=vec3(.014,.042,.058)*g+c*g*.45; c*=1.+.20*A.a; c=c*(1.-M.a*.9)+vec3(.03,.035,.055)*M.a*.9; float z=dz+z0+(floor(D.r*255.+.5)*256.+floor(D.g*255.+.5))/65535.*40.; float n=floor((z+20.)/80.*16777215.); o0=vec4(c,1.); o1=vec4(vec3(floor(n/65536.),floor(mod(n,65536.)/256.),mod(n,256.))/255.,1.); }`});
 // ---------- pedazos a la vista
 const CH=new Map(),PIL=[]; let dentro=-1; export const casaActual=()=>dentro<0?null:CASM[dentro];
 const t0=()=>C.tgt; const imgDe=(x,y)=>[x-t0()[0],(y-t0()[1])*SE-t0()[2]*CE]; // suelo -> plano de la imagen

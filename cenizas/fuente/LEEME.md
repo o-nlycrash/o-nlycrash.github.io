@@ -10,3 +10,12 @@
 
 ## Muestra hecha para 3D (`/cenizas-valle/`, 27 dic)
 Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle/`. Orden: `texturas.py` (texturas propias) → `mundo.py` (terreno, cueva y dónde va cada cosa) → `hornea.py 64` (luz, ~10 min) → `empaca.py` → `pub.sh N [false]`. Las casas salen de `piezas3d.pkl`, que se vuelve a sacar con `valle/piezas/saca3d.py`. Necesita también los modelos .glb de `cenizas-valle/`. `valle3.js` = mundo y materiales; `main.js` = pelea, aventura y cámara. Los efectos se calculan con el suelo en cero y se suben a la altura del terreno al dibujar (`ZS`, `sube/baja`). `bot.mjs 0|1` juega la aventura completa.
+
+## Apuntar sin objetivo fijo (27 dic, solo con VOR5)
+- `ph0` es el boton grande: el basico. `patk` queda oculto. Mantener = `manten(f)`; toque = `basico()`; arrastrar = `MIRA` y sale al soltar.
+- `mira.js`: `elige` (el enemigo señalado; a los demas los ignora), `rapido` (toque sin apuntar), `vacio` (blanco sin nadie, `falso:1`), `dibuja2` (rango, camino, abanico; dibujos 42-44 de `fx.js`).
+- `obj` ya no fija ni ataca solo: `foco` recuerda 4,5 s al ultimo golpeado para criaturas, combos y musica.
+- Los apoyos del golpe normal salen del basico: `K.toco` -> `AP.tras`.
+- Pruebas: `apu.mjs VOCES 0,1` (toques y raton de verdad), `dps.mjs`, `pant.mjs` (pantallas).
+## Graficos G2 (solo con VOR5; `?g=0` muestra los de antes)
+- `mat.js` personajes, `main.js` RELIEVE y color final, `mundo.js` ciudades y campo.

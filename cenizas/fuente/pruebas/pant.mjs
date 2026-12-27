@@ -1,0 +1,4 @@
+import {sirve,nav} from './nube.mjs'; const sv=sirve(8965),b=await nav();
+for(const[t,W,H,v,g]of[['h',844,390,0,''],['v',390,844,4,''],['m',360,640,5,'']]){const c=await b.newContext({viewport:{width:W,height:H},isMobile:true,hasTouch:true}),p=await c.newPage();p.on('pageerror',e=>console.log('PE',e.message));await p.goto(`http://localhost:8965/cenizas/poderes.html?dbg&voc=${v}`);await p.waitForFunction(()=>window.G,null,{timeout:90000});await p.waitForTimeout(3500);
+await p.screenshot({path:`/tmp/pa_${t}1.jpg`,type:'jpeg',quality:88});await p.evaluate(()=>{G.CO.pagina();document.getElementById('voz').click()});await p.waitForTimeout(400);await p.screenshot({path:`/tmp/pa_${t}2.jpg`,type:'jpeg',quality:88});await p.evaluate(()=>{document.getElementById('pvv').hidden=true});await p.waitForTimeout(300);await p.screenshot({path:`/tmp/pa_${t}3.jpg`,type:'jpeg',quality:88});await c.close()}
+await b.close();sv.close()

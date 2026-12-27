@@ -1,7 +1,7 @@
 // Efectos de combate: una sola llamada de dibujo con cuadros de cara a la camara.
 import {OI} from './oido.js'; import {A} from './ajustes.js'; import * as T from 'three';
 const N=420;
-export const F={CHISPA:0,ANILLO:1,TAJO:2,FUEGO:3,VIROTE:4,HIELO:5,DESTELLO:6,COLUMNA:7,MARCO:8,HUMO:9,CRUZ:10,COPO:11,RAYO:12,HAZ:13,ESPINA:14,SOMBRA:15,ESPADA:16,BURBUJA:17,HOJA:18,GRIETA:19,PIEDRA:20,CRUZTAJO:21,LANZA:22,ALAS:23,OJO:24,SELLO:25,CALAVERA:26,ASTAS:27,MURO:28,LLAMITA:29,PISO:30,QUEMA:31,ONDA:32,NOVA:33,REMOLINO:34,ESTELA:35,BOOM:36,HUESO:37,GUADANA:38,ANIMA:39,AGUJERO:40,SOLNEG:41};
+export const F={CHISPA:0,ANILLO:1,TAJO:2,FUEGO:3,VIROTE:4,HIELO:5,DESTELLO:6,COLUMNA:7,MARCO:8,HUMO:9,CRUZ:10,COPO:11,RAYO:12,HAZ:13,ESPINA:14,SOMBRA:15,ESPADA:16,BURBUJA:17,HOJA:18,GRIETA:19,PIEDRA:20,CRUZTAJO:21,LANZA:22,ALAS:23,OJO:24,SELLO:25,CALAVERA:26,ASTAS:27,MURO:28,LLAMITA:29,PISO:30,QUEMA:31,ONDA:32,NOVA:33,REMOLINO:34,ESTELA:35,BOOM:36,HUESO:37,GUADANA:38,ANIMA:39,AGUJERO:40,SOLNEG:41,RANGO:42,CAMINO:43,ABANICO:44};
 export const vivos=[];const yaCuadro=[];
 const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3)); g.setIndex([0,1,2,0,2,3]);
 const aP=new T.InstancedBufferAttribute(new Float32Array(N*3),3),aS=new T.InstancedBufferAttribute(new Float32Array(N*4),4),aC=new T.InstancedBufferAttribute(new Float32Array(N*4),4);
@@ -73,6 +73,12 @@ void main(){ float r=length(q),u=c.a,A=atan(q.y,q.x); vec3 C=c.rgb,o=vec3(0.); f
    o=mix(o,vec3(.006,.0,.016),h); a=max(a,h); float v=ba*mix(1.-h,1.,fr)*.95; o=o*(1.-v*.8)+Q*v; a=max(a,v*.8); o*=u;a*=u; }
  else if(m==41){ // sol negro con su corona
    float H=.44; vec2 e=vec2(cos(A),sin(A)); float n=ns(e*3.1+vec2(t*.7,9.))*.6+ns(e*7.7-vec2(t*1.3,3.))*.4; float d=r-H; float co=exp(-max(d,0.)*(13.-8.*n))*step(0.,d)*smoothstep(1.,.78,r); float ll=pow(n,3.)*2.2*smoothstep(.52,.0,d)*step(0.,d)*smoothstep(1.,.8,r); float an=smoothstep(.030,.004,abs(d)); vec3 Q=mix(C,vec3(1.,.93,.75),clamp(co*1.1-.35,0.,1.)); o=Q*(co*1.05+ll*.8)+vec3(1.,.95,.84)*an; float h=smoothstep(.004,-.006,d); vec3 dentro=vec3(.010,.002,.006)+C*.10*smoothstep(-.14,.0,d)*(.4+n); o=mix(o,dentro,h*(1.-an)); a=max(h,min(1.,co*.55+an*.6)); o*=u;a*=u; }
+ else if(m==42){ // rango o zona en el suelo: orilla fina y un velo. u: grueso de la orilla
+   float b=smoothstep(1.,1.-u*.35,r)*smoothstep(1.-u*1.35,1.-u,r); float v=smoothstep(1.,.97,r)*(.05+.13*smoothstep(.45,1.,r)); o=C*(b*.95+v); a=b*.5+v*.35; }
+ else if(m==43){ // camino hacia donde sale, con punta. u: ancho entre largo
+   float x=(q.x+1.)*.5/u,X=1./u,y=abs(q.y)*.5; float pu=clamp((X-x)/.8,0.,1.)*.5; float an=min(.5,x>X-.8?pu:.36); float d=an-y; float b=smoothstep(0.,.03,d)*smoothstep(.10,.06,d),i=smoothstep(0.,.03,d); float fl=step(.55,fract((x+y*1.2)/1.1-t*1.6)); float e=smoothstep(0.,.5,x); o=C*(b*.95+i*(.16+.22*fl))*e; a=(b*.5+i*.16)*e; }
+ else if(m==44){ // abanico. u: hacia donde (en 4096 partes) mas su abertura
+   float D=floor(u)/4096.*6.28318,W=fract(u)*4.; float g=abs(mod(A-D+9.42478,6.28318)-3.14159); float d=min(1.-r,(W-g)*r); float i=smoothstep(0.,.012,d),b=i*smoothstep(.030,.016,d); float fl=step(.6,fract(r*4.-t*1.6)); float e=smoothstep(.06,.2,r); o=C*(b*.95+i*(.13+.13*fl))*e; a=(b*.5+i*.16)*e; }
  else { float s=abs(sin(A*3.)); float f=step(r,.92)*step(s*r,.13)+step(r,.25); float w=step(abs(r-.58),.07)*step(s,.55); f=min(1.,f+w); o=C*f*(1.-u); a=f*(1.-u)*.8; }
  gl_FragColor=vec4(o,a); }`});
 export const malla=new T.Mesh(g,mat); malla.frustumCulled=false; malla.renderOrder=5;

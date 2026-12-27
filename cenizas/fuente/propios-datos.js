@@ -1,7 +1,7 @@
 // Los 8 poderes propios de cada vocacion. k: cuanto pega; el: elemento; tx: lo que dice el libro
 export const PROPIOS=(fis,mag)=>{ const F=[(k)=>fis(k*1.1,k*1.9),(k)=>fis(k*1.0,k*1.75),(k)=>mag(k*3,k*30,k*4.6,k*52),(k)=>mag(k*3,k*30,k*4.6,k*52),(k)=>mag(k*2.9,k*29,k*4.4,k*50),(k)=>fis(k*1.05,k*1.8)];
  const V=[[
- ['tajop','Tajo pesado',1,10,2,'cono',{alc:2.3,ang:.95},.55,'acero','Un tajo ancho que empuja un paso a todos los que tienes enfrente.'],
+ ['tajop','Tajo pesado',1,10,2,'cono',{alc:2.3,ang:.95},.55,'acero','Un tajo ancho que alcanza a todos los que tienes enfrente.'],
  ['embestida','Embestida',10,40,6,'uno',{alc:6},.9,'acero','Corres contra el enemigo y te llevas por delante a todo el que se cruce.'],
  ['escudob','Escudo volador',20,45,5,'uno',{alc:6},.75,'acero','Lanzas el escudo: rebota de enemigo en enemigo y vuelve a tu mano.'],
  ['ganchoc','Gancho',30,50,7,'uno',{alc:6.6},1,'acero','Una cadena que atrapa a un enemigo y te lo trae de un tirón.'],
@@ -41,7 +41,7 @@ export const PROPIOS=(fis,mag)=>{ const F=[(k)=>fis(k*1.1,k*1.9),(k)=>fis(k*1.0,
  ['enjambrea','Enjambre de ánimas',60,210,9,'yo',{rad:6},.62,'muerte','Diez almas giran a tu alrededor y salen disparadas.'],
  ['dragone','Dragón espectral',80,320,12,'linea',{alc:9,anc:3.4},2.6,'muerte','El fantasma de un dragón pasa volando y quema todo.'],
  ['portalm','Puerta del más allá',120,660,20,'zona',{alc:6.4,rad:5},4.4,'muerte','Se abre una puerta que los traga, y lo que hay detrás muerde.']],[
- ['doblep','Doble golpe',1,8,2,'uno',{alc:1.7},.6,'acero','Izquierda y derecha. El segundo lo hace saltar.'],
+ ['doblep','Doble golpe',1,8,2,'uno',{alc:1.7},.6,'acero','Izquierda y derecha, rápido y seguido.'],
  ['patadag','Patada giratoria',10,35,6,'yo',{rad:2.7},.9,'acero','Una patada en círculo que los manda lejos.'],
  ['ganchom','Gancho al cielo',20,45,6,'uno',{alc:1.8},1,'acero','Lo mandas muy alto. Mientras está en el aire, le pegas más.'],
  ['pasov','Paso del viento',30,60,7,'linea',{alc:6.4,anc:1.8},1.2,'acero','Cruzas entre todos y los golpes llegan cuando ya pasaste.'],

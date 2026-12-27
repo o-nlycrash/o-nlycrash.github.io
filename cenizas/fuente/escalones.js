@@ -5,9 +5,9 @@ L.forEach((l,n)=>l[0].split(' ').forEach(k=>E[k]=n+1)); export const escalon=k=>
 // espera de cada uno; lo que no esta aqui usa la de su papel
 const CD=[0,1.2,4.5,11,20,60], CDX={embestida:5,escudob:4,abanicof:4.5,clavaf:5,empujonm:6,raicesv:6,manoe:5.5,craneob:4.5,ganchoc:9,demoledor:12,vortice:13,ingravido:12,cadenasl:12,trampal:10,jaulah:10,garrasa:12,tornado:13,congela:11,pasov:8,truenop:10,torbellinoa:18,grietam:18,cometaf:18,tormentae:18,meteorom:22,avalancha:20,dragone:22,caidad:22,cienp:17};
 // cuanto cambia el daño de cada papel respecto a cuando todos salian cada poco, y el ajuste de cada vocacion (sale de dps.mjs)
-const KF=[0,1.3,.95,1,1.2,2.2], KV=globalThis.KV_||[.98,.86,.80,.94,.71,.80], KM=[0,.5,.7,1,1.5,1.8], GCD=[0,.95,1,1,1.1,1.3];
+const KF=[0,1.3,.95,1,1.2,2.2], KV=globalThis.KV_||[.98,1.0,.78,.88,.71,.88], KB=[1.4,1.8,1.3,1.05,1.2,1.05], KM=[0,0,.7,1,1.5,1.8], GCD=[0,.4,1,1,1.1,1.3];
 export const BAJA=[0,.3,.8]; // segundos que cada basico que pega le quita a la espera del supremo
-export function escalona(H,i){ const n=E[H.id]; if(!n)return; H.esc=n; H.cd=CDX[H.id]||CD[n]; H.g=GCD[n]; H.mana=Math.max(3,Math.round(H.mana*KM[n])); const f=H.f,k=KF[n]*KV[i]; if(f)H.f=(...a)=>f(...a).map(x=>x*k); if(n===5)H.gr=3; }
+export function escalona(H,i){ const n=E[H.id]; if(!n)return; H.esc=n; H.cd=CDX[H.id]||CD[n]; H.g=GCD[n]; H.mana=n===1?0:Math.max(3,Math.round(H.mana*KM[n])); const f=H.f,k=KF[n]*KV[i]*(n===1?KB[i]:1); if(f)H.f=(...a)=>f(...a).map(x=>x*k); if(n===5)H.gr=3; }
 // barra: el boton 1 para los basicos ... el 5 para el supremo; del 6 al 10 los apoyos
 export const cabe=(H,n)=>!H||(H.runa?n>9:H.esc?n===H.esc-1:n>4&&n<10);
 // el supremo se anuncia: se oscurece alrededor, cruza su nombre y brilla el que lo lanza
