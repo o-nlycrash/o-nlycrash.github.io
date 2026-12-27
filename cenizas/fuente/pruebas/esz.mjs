@@ -1,0 +1,5 @@
+import {sirve,nav} from './nube.mjs';const sv=sirve(8903),b=await nav();const p=await (await b.newContext({viewport:{width:1000,height:760},deviceScaleFactor:1.2})).newPage();p.on('pageerror',e=>console.log('PE',e.message));await p.goto('http://localhost:8903/cenizas/?dbg');await p.waitForFunction(()=>window.G&&G.yo.g,null,{timeout:200000});
+const L=JSON.parse(process.argv[2]);let k=0;
+for(const [x,y,w,h] of L){console.log(x,y,'\n'+await p.evaluate(([x,y,w,h])=>{const o=[];for(let b=y+h;b>=y-h;b-=.5){let s='';for(let a=x-w;a<=x+w;a+=.5)s+=G.choca(a,b,G.yo)?'#':'.';o.push(b.toFixed(1).padStart(6)+' '+s)}return o.join('\n')},[x,y,w,h]));
+await p.evaluate(async([x,y])=>{const g=document.getElementById('gui');g&&g.remove();G.yo.x=x;G.yo.y=y;for(let i=0;i<60;i++)G.camara(.1);await G.ya();G.zonas().forEach(e=>e.catch(()=>0));await new Promise(r=>setTimeout(r,2500));for(let i=0;i<160;i++){if(!(i%20))G.zonas().forEach(e=>e.catch(()=>0));G.paso(.03);G.lugares();G.pinta(i*33);await new Promise(r=>setTimeout(r,15))}G.letreros()},[x,y]);await p.screenshot({path:`/tmp/ez${k++}.png`})}
+process.exit(0)

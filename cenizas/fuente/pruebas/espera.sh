@@ -1,0 +1,1 @@
+S=$(git -C /home/claude/o-nlycrash.github.io rev-parse HEAD); for i in $(seq 30); do r=$(gh api repos/o-nlycrash/o-nlycrash.github.io/commits/$S/check-runs --jq '.check_runs[]|.name+"="+(.conclusion//"-")' | tr '\n' ' '); echo "$r" | grep -q "deploy=\(success\|failure\)" && break; sleep 10; done; echo "$r"

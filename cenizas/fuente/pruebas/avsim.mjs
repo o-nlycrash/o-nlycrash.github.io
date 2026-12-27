@@ -1,0 +1,9 @@
+// la aventura en equipo simulada: caballero que aguanta, druida que cura, y los demas pegan. node avsim.mjs [normal|malo|bueno]
+import {pelea,viste,T,R,HAB} from './equi6.mjs'; import {DIF} from './aventura-datos.js'; const hb=process.argv[2]||'normal',Q=HAB[hb],avg=f=>(f[0]+f[1])/2;
+for(let d=0;d<3;d++)for(const [n,G]of[[DIF[d].min,[0,3,2]],[DIF[d].nv,[0,3,2]],[DIF[d].nv,[0,3,2,1,4]]])for(const z of[0,2,4]){ const D=T['av_'+z+'_'+d],X={...D,vida:1e12,max:0,golpe:0,lluvia:0,ven:0}; const dps={};for(const i of G){viste(i,n,Q.eq);dps[i]=pelea(i,n,[X],{T:90,jefe:1,hb}).dps||0}
+ const pes={0:.8,3:.35},tot=G.reduce((a,i)=>a+dps[i]*(pes[i]||1),0),k=Math.max(1,.4*G.length*.85),dur=D.vida*k/tot*1.12+(z===4?35:0);
+ const rec=(i,mx,rg,m=1)=>{let s=0;for(let q=0;q<300;q++){const h=R.heroes[i];h.v=1e9;s+=R.recibe(i,mx,rg,m)}return s/300};
+ const lin=[]; let cur=0; for(const i of G){viste(i,n,Q.eq);const V=R.vmax(R.heroes[i],i),t=i===0,red=t?.8*.92:.95;const g=D.golpe,l=D.lluvia,in_=(t?rec(i,D.max,null,red)/D.cad*1.0:0)+rec(i,0,[g.min,g.max],red)/g.cada*(1-Q.dod)+rec(i,0,[l.min,l.max],red)/l.cada*(1-Q.dod)*1.3+(t?rec(i,0,[D.max*1.25,D.max*1.9],red)/10*(1-Q.cut)*(1-Q.dod*.6):0); lin.push([['Cab','Pal','Mag','Dru','Inv'][i],Math.round(in_),V,Math.round(in_*dur/V*10)/10])}
+ viste(3,n,Q.eq);const h=R.heroes[3],V=R.est(3),MM=R.mmax(h,3),C=R.HECH[3].filter(H=>H.t==='cura'&&H.niv<=n&&(H.amigo||H.rad>1)),reg=(V.rm+Math.max(V.rm,MM*.0014))+MM/dur+ (n<100?300:n<250?500:800)/12; let best=0,bn='';for(const H of C){const c=Math.min(1/Math.max(1,H.cd>2?H.cd:1),reg/H.mana)*avg(H.f(h,V));if(c>best){best=c;bn=H.n}}
+ console.log(DIF[d].n.padEnd(18),'nv',n,'x'+G.length,'zona',z+1,'dura',Math.round(dur)+'s','dps',Math.round(tot),'| recibe/s, vida, vidas gastadas sin curar:',lin.map(q=>q.join(' ')).join(' · '),'| druida cura/s',Math.round(best),bn) }
+process.exit(0)

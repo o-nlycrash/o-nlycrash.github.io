@@ -1,0 +1,8 @@
+import {sirve,nav} from './nube.mjs';const sv=sirve(8905),b=await nav();
+for(const [n,vp,en] of [['pc',{width:1300,height:760},0],['cel',{width:400,height:820},1]]){const p=await (await b.newContext({viewport:vp,deviceScaleFactor:1.3,hasTouch:!!en,isMobile:!!en})).newPage();p.on('pageerror',e=>console.log('PE',e.message));await p.goto('http://localhost:8905/cenizas/'+(en?'en.html':'')+'?dbg');await p.waitForFunction(()=>window.G&&G.yo.g,null,{timeout:200000});
+await p.evaluate(async()=>{const g=document.getElementById('gui');g&&g.remove();G.yo.x=-8.8;G.yo.y=-33.9;for(let i=0;i<60;i++)G.camara(.1);await G.ya();G.zonas().forEach(e=>e.catch(()=>0));await new Promise(r=>setTimeout(r,2500));for(let i=0;i<150;i++){if(!(i%20))G.zonas().forEach(e=>e.catch(()=>0));G.paso(.03);G.lugares();G.pinta(i*33);await new Promise(r=>setTimeout(r,15))}G.letreros()});await p.screenshot({path:`/tmp/sa_${n}.png`});
+// camina a cada estatua y la abre
+console.log(n,JSON.stringify(await p.evaluate(async()=>{const r=[];for(const s of G.NPCS.filter(q=>q.piedra)){G.yo.x=-8.8;G.yo.y=-33.0;G.tienda.cierra();const[a,b]=G.pant(s.x,s.y,.8);G.KM&&0;let ok=0;G.CO.anda(s.x,s.y,1.2,()=>{ok=1;G.tienda.abre('estatua',s.n)});for(let i=0;i<250&&!ok;i++)G.paso(.03);r.push([s.n,ok,+Math.hypot(G.yo.x-s.x,G.yo.y-s.y).toFixed(2),!!G.tienda.abierta])}G.tienda.cierra();
+// entrar desde la calle caminando
+G.yo.x=-7;G.yo.y=-36.6;let e=0;G.CO.anda(-9.1,-33.4,.5,()=>e=1);for(let i=0;i<400&&!e;i++)G.paso(.03);r.push(['entra',e,G.yo.x,G.yo.y]);e=0;G.CO.anda(-7,-36.8,.5,()=>e=1);for(let i=0;i<400&&!e;i++)G.paso(.03);r.push(['sale',e,G.yo.x,G.yo.y]);return r})));await p.close()}
+process.exit(0)
