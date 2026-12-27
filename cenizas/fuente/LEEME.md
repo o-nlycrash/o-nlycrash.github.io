@@ -6,3 +6,4 @@
 - No cambiar dibujos, modelos, sonidos ni .json ya publicados: usar un nombre nuevo, para que nadie los baje otra vez.
 - Hechizos: datos en `hechizos*.js`/`combate.js`; dibujo en `poderes.js`, `efectos3d.js`, `figuras.js`; textos en `describe.js`; colores por elemento en `elementos.js`. Los monstruos en línea los lleva el servidor (`servidor/mundo.js`): si un poder los mueve, tiene que moverlos allá.
 - Última versión publicada: v140.
+- Poderes propios (en prueba): el Vórtice del mago está en `vortice.js` y solo existe en la página de prueba `cenizas/vortice.html` (se compila con `hazv.sh`, que pone `__VORT__`). En el juego publicado no aparece hasta que él lo apruebe. Falta para llevarlo al juego: probarlo en línea con el servidor y equilibrarlo.

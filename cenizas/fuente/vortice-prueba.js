@@ -1,0 +1,3 @@
+// Solo para la pagina de prueba del Vortice: una manada que vuelve rapido, con vida para aguantar mas de uno.
+export function monta(SITIOS,TIPOS,x0,y0){ SITIOS.length=0; const v={lobo:900,arana:950,bandido:1500,ballestero:1200,maldito:26000},P=[['lobo',-3.4,.6],['lobo',-2.6,-1.6],['lobo',2.8,1.3],['arana',-1.2,1.7],['arana',3.0,-1.3],['bandido',-.4,-.8],['bandido',1.3,.4],['ballestero',.6,2.4],['maldito',4.6,-.2]];
+ for(const k in v)Object.assign(TIPOS[k],{vida:v[k],vuelve:k==='maldito'?40:7,botin:[],exp:1,max:Math.round(TIPOS[k].max*(k==='maldito'?2.2:1.8))}); for(const[k,x,y]of P)SITIOS.push([k,x0+x,y0+y,-1.57]) }

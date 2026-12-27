@@ -1,7 +1,7 @@
 // Efectos de combate: una sola llamada de dibujo con cuadros de cara a la camara.
 import {OI} from './oido.js'; import {A} from './ajustes.js'; import * as T from 'three';
 const N=420;
-export const F={CHISPA:0,ANILLO:1,TAJO:2,FUEGO:3,VIROTE:4,HIELO:5,DESTELLO:6,COLUMNA:7,MARCO:8,HUMO:9,CRUZ:10,COPO:11,RAYO:12,HAZ:13,ESPINA:14,SOMBRA:15,ESPADA:16,BURBUJA:17,HOJA:18,GRIETA:19,PIEDRA:20,CRUZTAJO:21,LANZA:22,ALAS:23,OJO:24,SELLO:25,CALAVERA:26,ASTAS:27,MURO:28,LLAMITA:29,PISO:30,QUEMA:31,ONDA:32,NOVA:33,REMOLINO:34,ESTELA:35,BOOM:36,HUESO:37,GUADANA:38,ANIMA:39};
+export const F={CHISPA:0,ANILLO:1,TAJO:2,FUEGO:3,VIROTE:4,HIELO:5,DESTELLO:6,COLUMNA:7,MARCO:8,HUMO:9,CRUZ:10,COPO:11,RAYO:12,HAZ:13,ESPINA:14,SOMBRA:15,ESPADA:16,BURBUJA:17,HOJA:18,GRIETA:19,PIEDRA:20,CRUZTAJO:21,LANZA:22,ALAS:23,OJO:24,SELLO:25,CALAVERA:26,ASTAS:27,MURO:28,LLAMITA:29,PISO:30,QUEMA:31,ONDA:32,NOVA:33,REMOLINO:34,ESTELA:35,BOOM:36,HUESO:37,GUADANA:38,ANIMA:39,AGUJERO:40};
 export const vivos=[];const yaCuadro=[];
 const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3)); g.setIndex([0,1,2,0,2,3]);
 const aP=new T.InstancedBufferAttribute(new Float32Array(N*3),3),aS=new T.InstancedBufferAttribute(new Float32Array(N*4),4),aC=new T.InstancedBufferAttribute(new Float32Array(N*4),4);
@@ -50,9 +50,9 @@ void main(){ float r=length(q),u=c.a,A=atan(q.y,q.x); vec3 C=c.rgb,o=vec3(0.); f
  else if(m==31){ // marca en el suelo: venas de luz que se enfrian
    float v=smoothstep(0.,.04,u)*(1.-u)*(1.-u); float n=ns(q*3.1+c.rg*17.),n2=ns(q*7.3+c.gb*31.); float R=smoothstep(1.,.55,r+(n-.5)*.55); float ve=1.-smoothstep(.0,.10,abs(n-.5)*(1.+n2)); ve=max(ve,.7*(1.-smoothstep(0.,.07,abs(n2-.5)))); float p=.75+.25*sin(t*5.+n*9.); ve=smoothstep(.25,1.,ve); o=C*ve*R*v*p*.28+C*R*(.16+.22*n2)*v; a=R*v*.30; }
  else if(m==32){ // frente de choque: ancho, roto y con vetas hacia afuera
-   float n=ns(vec2(A*5.,r*3.-u*4.)),n2=ns(vec2(A*17.,u*6.)); float w=.50*(1.-u*.55); float e=smoothstep(1.,.93,r+(n-.5)*.16); float cu=smoothstep(1.-w,.98,r); float f=e*cu*cu*(.45+.75*n2); float bo=smoothstep(.10,.0,abs(r+(n-.5)*.16-.91)); float v=1.-u*u; o=(C*f+mix(C,vec3(1.),.34)*bo*.9)*v; a=(f*.40+bo*.35)*v; }
+   vec2 cs=vec2(cos(A),sin(A)); float n=ns(cs*(4.6-r)+vec2(9.,9.-u*4.)),n2=ns(cs*11.+vec2(u*6.,31.)); float w=.50*(1.-u*.55); float e=smoothstep(1.,.93,r+(n-.5)*.16); float cu=smoothstep(1.-w,.98,r); float f=e*cu*cu*(.45+.75*n2); float bo=smoothstep(.10,.0,abs(r+(n-.5)*.16-.91)); float v=1.-u*u; o=(C*f+mix(C,vec3(1.),.34)*bo*.9)*v; a=(f*.40+bo*.35)*v; }
  else if(m==33){ // rayos de luz que salen del golpe
-   float s1=ns(vec2(A*4.+7.*c.r,1.)),s2=ns(vec2(A*11.-3.,4.)); float L=(.35+.65*s1)*(1.-u*.35); float ra=pow(s2*.6+s1*.55,3.)*1.7*smoothstep(L,L*.25,r); float co=exp(-r*r*(9.+20.*u)); float v=(1.-u)*(1.-u); o=(mix(C,vec3(1.),clamp(1.-r*2.6,0.,1.))*ra+mix(C,vec3(1.),.8)*co)*v; a=(ra*.25+co*.45)*v; }
+   vec2 cs=vec2(cos(A),sin(A)); float s1=ns(cs*3.4+vec2(7.*c.r+20.,11.)),s2=ns(cs*8.5+vec2(41.,17.)); float L=(.35+.65*s1)*(1.-u*.35); float ra=pow(s2*.6+s1*.55,3.)*1.7*smoothstep(L,L*.25,r); float co=exp(-r*r*(9.+20.*u)); float v=(1.-u)*(1.-u); o=(mix(C,vec3(1.),clamp(1.-r*2.6,0.,1.))*ra+mix(C,vec3(1.),.8)*co)*v; a=(ra*.25+co*.45)*v; }
  else if(m==34){ // remolino de energia
    float B=A+r*4.6-u*9.; float n=ns(vec2(cos(B)*2.3+3.,sin(B)*2.3)+r*2.2)*.7+ns(vec2(cos(B*3.)*1.6,r*8.))*.3; float br=smoothstep(.52,.80,n+.24*sin(B*3.)); float f=br*smoothstep(1.,.66,r)*smoothstep(.06,.34,r); float v=smoothstep(0.,.15,u)*(1.-u*u); o=(mix(C,vec3(1.),f*.4)*f+C*.10*smoothstep(1.,.2,r))*v; a=f*.38*v; }
  else if(m==35){ // estela de lo que vuela: cabeza a la derecha
@@ -65,6 +65,12 @@ void main(){ float r=length(q),u=c.a,A=atan(q.y,q.x); vec3 C=c.rgb,o=vec3(0.); f
    vec2 p=q; float A1=length(p-vec2(.12,-.10))-.86,A2=length(p-vec2(.24,-.42))-.86; float ho=max(max(A1,-A2),-p.y-.02); vec2 e1=vec2(.62,.62),e2=vec2(.10,-1.); vec2 pa=p-e1,ba=e2-e1; float hh=clamp(dot(pa,ba)/dot(ba,ba),0.,1.); float ma=length(pa-ba*hh)-.045; float d=min(ho,ma),b=step(d,.05),f=step(d,0.); float v=1.-smoothstep(.70,1.,u); vec3 z=mix(vec3(.34,.22,.16),mix(C,vec3(1.),smoothstep(-.20,-.02,A1)*.75),step(ho,ma)); o=mix(vec3(.05,.03,.09),z,f)*b*v; o+=C*exp(-max(ho,0.)*9.)*.45*(1.-b)*v*smoothstep(1.,.8,r); a=b*v; }
  else if(m==39){ // anima que vuela hacia la derecha
    float x=q.x,w=.10*sin(x*7.+t*13.)*smoothstep(.5,-.9,x); float y=abs(q.y-w); float cu=.46*pow(clamp((x+1.)/1.45,0.,1.),.75); float d=x<.45?y-cu:length(vec2((x-.45)*.98,q.y-w))-.46; float ro=.10*ns(vec2(x*6.+t*9.,q.y*5.))*smoothstep(.3,-.8,x); d+=ro; float f=smoothstep(.03,-.03,d),i=smoothstep(-.05,-.30,d); float ey=step(length((vec2(x-.52,abs(q.y-w)-.17))*vec2(.8,1.)),.105)+step(length(vec2(x-.76,q.y-w)*vec2(1.6,1.)),.10); float v=1.-u*u; float gl=exp(-max(d,0.)*7.)*smoothstep(1.,.75,max(abs(x),abs(q.y))); vec3 z=mix(C*.75,mix(C,vec3(1.),.72),i)*smoothstep(-1.,.1,x); z=mix(z,vec3(.03,.05,.10),min(1.,ey)*f); o=(z*f+C*gl*.35*(1.-f))*v; a=f*v*(.35+.5*smoothstep(-.8,.4,x)); }
+ else if(m==40){ // agujero negro: disco que gira, aro de luz doblada y un centro que se traga todo
+   float H=.27; vec2 p=vec2(q.x,q.y/.34); float d=length(p),B=atan(p.y,p.x),L=log(d+.03); vec2 e=vec2(cos(B+L*4.6+t*6.5),sin(B+L*4.6+t*6.5)); float n=ns(e*2.1+d*4.)*.65+ns(e*5.3-d*7.+3.)*.35;
+   float ba=smoothstep(.33,.42,d)*smoothstep(1.,.60,d+(n-.5)*.35); float br=floor((.25+1.15*n)*6.+.5)/6.; float la=1.+.55*clamp(-q.x/max(d,.3),-1.,1.); vec3 Q=mix(vec3(1.,.94,.86),mix(vec3(1.,.42,.80),C,smoothstep(.55,.85,d)),smoothstep(.38,.60,d))*br*la;
+   float w=.030+.035*n; float ar=smoothstep(w+.02,w*.3,abs(r-H-.045)); float fo=smoothstep(.020,.004,abs(r-H-.008)); float h=smoothstep(H+.004,H-.008,r); float fr=step(q.y,0.);
+   o=C*exp(-r*r*4.2)*.55*smoothstep(1.,.7,r); a=exp(-r*r*7.)*.45; o+=mix(C,vec3(1.,.88,.96),.6)*ar*1.1+vec3(1.)*fo; a=max(a,ar*.7);
+   o=mix(o,vec3(.006,.0,.016),h); a=max(a,h); float v=ba*mix(1.-h,1.,fr)*.95; o=o*(1.-v*.8)+Q*v; a=max(a,v*.8); o*=u;a*=u; }
  else { float s=abs(sin(A*3.)); float f=step(r,.92)*step(s*r,.13)+step(r,.25); float w=step(abs(r-.58),.07)*step(s,.55); f=min(1.,f+w); o=C*f*(1.-u); a=f*(1.-u)*.8; }
  gl_FragColor=vec4(o,a); }`});
 export const malla=new T.Mesh(g,mat); malla.frustumCulled=false; malla.renderOrder=5;

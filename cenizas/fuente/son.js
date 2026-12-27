@@ -27,6 +27,8 @@ function to(o){ const t=o.t,s=C.createOscillator(),g=C.createGain();s.type=o.w||
 function ru(o){ const t=o.t,s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();s.buffer=RU;s.loop=true;f.type=o.w||'bandpass';f.Q.value=o.q||1;f.frequency.setValueAtTime(o.f,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+(o.a||.004)+o.d);env(g,t,o.a||.004,o.d,o.v);s.connect(f).connect(g).connect(o.s||B.efr);s.start(t,Math.random()*1.5);s.stop(t+(o.a||.004)+o.d+.05); }
 const metal=(t,v,k=1)=>{for(const[f,d]of[[1870,.16],[2790,.12],[4130,.08]])to({t,f:f*k*az(.97,1.03),d,v:v*.16,w:'triangle'})};
 const FX={
+ vortice(t){ru({t:t+.24,f:500,f2:2400,q:1.4,a:.05,d:.24,v:.3});to({t:t+.5,f:34,f2:86,a:1.3,d:1.15,v:.75});to({t:t+.5,f:51,f2:140,a:1.6,d:.9,v:.22,w:'sawtooth',lp:420});ru({t:t+.5,f:180,f2:1500,w:'bandpass',q:.9,a:1.5,d:1.0,v:.55});for(let i=0;i<7;i++)ru({t:t+.7+i*(.36-i*.022),f:420+i*130,f2:1100+i*240,q:2.2,a:.08,d:.12,v:.16+i*.02});ru({t:t+2.85,f:3200,f2:240,q:1.2,a:.02,d:.26,v:.5})},
+ vorticeb(t){to({t,f:120,f2:28,d:.95,v:1.0});ru({t,f:1600,f2:90,w:'lowpass',a:.004,d:.75,v:1.0});ru({t:t+.02,f:4200,f2:700,d:.22,v:.45});for(let i=0;i<6;i++)ru({t:t+.18+i*az(.05,.10),f:az(260,620),w:'lowpass',d:.09,v:.35})},
  espada(t){ru({t,f:900,f2:3200,q:1.2,a:.03,d:.10,v:.35});ru({t:t+.10,f:1500,f2:400,d:.09,v:.5});to({t:t+.10,f:170,f2:70,d:.12,v:.4});metal(t+.10,.7)},
  tiro(t){ru({t,f:2600,f2:900,d:.06,v:.45});to({t,f:320,f2:90,d:.11,v:.35,w:'triangle'});ru({t:t+.03,f:3800,f2:1500,q:2,a:.02,d:.16,v:.16})},
  puno(t){ru({t,f:1100,f2:2600,q:1.1,a:.02,d:.07,v:.26});ru({t:t+.09,f:520,f2:170,w:'lowpass',d:.09,v:.75});to({t:t+.09,f:150,f2:52,d:.13,v:.55})},

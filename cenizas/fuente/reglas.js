@@ -12,6 +12,7 @@ export const VOC=[
 const L5=h=>h.n/5, /* la fuerza del arma sigue subiendo con el nivel, para no quedarse atras de la magia */ alt=h=>1+Math.max(0,h.n-40)/480, fis=(p,q)=>(h,V)=>[L5(h)+(h.arma[0]+(V.ha||0)+V.atk)*p*alt(h),L5(h)+(h.arma[0]+(V.ha||0)+V.atk)*q*alt(h)], mag=(x,y,z,w)=>(h,V)=>[(L5(h)+(h.magia[0]+(V.hm||0))*x+y)*(V.poder||1),(L5(h)+(h.magia[0]+(V.hm||0))*z+w)*(V.poder||1)];
 // t: uno (un enemigo), yo (alrededor), zona (alrededor del enemigo), cono, linea, cura, bufo. frena/aturde/raiz/quema en segundos
 export const HECH=TOMOS(fis,mag); for(const L of HECH)L.sort((a,b)=>a.niv-b.niv);
+if(typeof __VORT__!=='undefined'&&__VORT__)HECH[2].push({id:'vortice',n:'Vórtice',mana:320,niv:45,cd:7,alc:6.2,rad:4.4,t:'zona',f:mag(9,96,14,166),aturde:.6,solo:1,gr:2});
 HECH.splice(4,0,TOMO5(fis,mag)); // el monje viene de TOMOS y queda en el 5
 HECH[4].push(...EQUI(mag)[4]); HECH[4].sort((a,b)=>a.niv-b.niv);
 // runas: las usa cualquiera con el nivel y la magia que piden; gastan la piedra, no el mana. por: quien sabe grabarlas, gm: mana al grabar, gn: cuantas salen

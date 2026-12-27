@@ -532,3 +532,6 @@
 =Santuario de los Héroes=>Shrine of Heroes
 =Seis héroes de piedra entrenan bajo techo, de día y de noche, y ninguno suda. Sal por su puerta, baja a la calle y da dos pasos hacia Roderic. Cava ahí.=>Six heroes of stone train under a roof, day and night, and not one of them sweats. Leave through their door, step down to the street and take two steps toward Roderic. Dig there.
 =En el pueblo de inicio están dentro del Santuario de los Héroes, al sur, la casa de techo azul a la izquierda de donde está Roderic. También hay salas con estatuas en Valdoria, Khazgar, Dar-Zahir, Edrath, Skarnheim y Rathmoor. Elige qué practicar y cierra el juego: tu personaje sigue mejorando mientras no estás.=>In the starting village they are inside the Shrine of Heroes, to the south, the house with the blue roof to the left of Roderic. There are also statue halls in Valdoria, Khazgar, Dar-Zahir, Edrath, Skarnheim and Rathmoor. Choose what to practice and close the game: your character keeps improving while you're away.
+=¡Contra la pared!=>Into the wall!
+=Vórtice=>Vortex
+=Abres un agujero negro que jala a todos, los hace girar y los avienta. Si se estrellan contra una pared, les duele más.=>You open a black hole that pulls everyone in, spins them around and hurls them away. Hitting a wall hurts them even more.
