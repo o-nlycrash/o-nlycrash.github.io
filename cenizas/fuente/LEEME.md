@@ -19,3 +19,4 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - Pruebas: `apu.mjs VOCES 0,1` (toques y raton de verdad), `dps.mjs`, `pant.mjs` (pantallas).
 ## Graficos G2 (solo con VOR5; `?g=0` muestra los de antes)
 - `mat.js` personajes, `main.js` RELIEVE y color final, `mundo.js` ciudades y campo.
+- Personajes, NPC y monstruos (G2): `col_X.webp` es el color con el detalle original y `nor_X.webp` el relieve (R,G normales; B rincones y filos). Salen de `relieve/relieve.py` y `relieve/color.py` a partir del modelo en alta. `pincel()` de `main.js` los carga juntos; las monturas `m_*` siguen con `pin_`. Mirar todos lado a lado: `mesa.mjs`.

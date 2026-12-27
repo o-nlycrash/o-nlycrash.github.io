@@ -1,0 +1,8 @@
+// varios monstruos y heroes cerca, para ver su calidad en el juego
+import {sirve,nav} from './nube.mjs'; const pu=9100+(process.pid%80),sv=sirve(pu),b=await nav(); const [,,tag,qq='',voc='1']=process.argv;
+const c=await b.newContext({viewport:{width:620,height:480},deviceScaleFactor:2}),p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));p.on('response',r=>{if(r.status()===404)er.push(r.url().split('/').pop())});
+await p.goto(`http://localhost:${pu}/cenizas/poderes.html?dbg&voc=${voc}`+qq);await p.waitForFunction(()=>window.G,null,{timeout:90000});
+console.log(JSON.stringify(await p.evaluate(async()=>{await G.ya();setInterval(()=>{while(G.COLA_.length)G.COLA_.shift()()},20);const C=G.CO;await C.traeMonstruos(3);for(let i=0;i<60&&!C.ENEM.every(e=>e.g);i++)await new Promise(r=>setTimeout(r,500));G.t=1000;const s=document.createElement('style');s.textContent='body>*:not(#c){visibility:hidden!important}';document.head.append(s);G.yo.x=221.9;G.yo.y=-21;
+ const V=new Map;for(const e of C.ENEM)if(!V.has(e.D.glb))V.set(e.D.glb,e);let i=0;const n=[];for(const e of V.values()){const a=[[-2.2,.6],[2.3,.8],[-1.2,2.6],[1.3,2.9],[-3.4,2.4],[3.6,2.6],[0,-1.9],[-2.5,-1.5],[2.6,-1.6]][i++];if(!a)break;e.vivo=true;e.x=e.x0=221.9+a[0];e.y=e.y0=-21+a[1];e.a=-1.3;e.st=99;e.sac=0;e.g.visible=true;n.push(e.D.glb)}
+ for(let k=0;k<20;k++){G.t+=16;G.paso(1/60);G.camara(1/60)}await new Promise(r=>setTimeout(r,2500));G.yo.a=-1.2;G.paso(1/60);G.camara(1/60);G.pinta(G.t);return n})));
+await p.screenshot({path:`/tmp/bi_${tag}.jpg`,type:'jpeg',quality:93});console.log(er.join(' ').slice(0,600));await b.close();sv.close()
