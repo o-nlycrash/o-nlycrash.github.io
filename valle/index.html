@@ -18,6 +18,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 const movil=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const n=movil?'valle_m':'valle',v='?v=05',c=document.getElementById('unity-canvas'),t=document.getElementById('t'),b=document.querySelector('#b i');
 document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());
+// Ratón atrapado: si el navegador no lo permite (ventanas integradas), se imita para que se pueda mirar igual
+(()=>{let falso=false,x=0,y=0,rx=0,ry=0;const real=c.requestPointerLock&&c.requestPointerLock.bind(c),sale=document.exitPointerLock&&document.exitPointerLock.bind(document),avisa=()=>document.dispatchEvent(new Event('pointerlockchange'));
+const g=Object.getOwnPropertyDescriptor(Document.prototype,'pointerLockElement');Object.defineProperty(document,'pointerLockElement',{configurable:true,get:()=>falso?c:(g?g.get.call(document):null)});
+const pon=v=>{if(falso===v)return;falso=v;c.style.cursor=v?'none':'';avisa()};let sinReal=!real;
+const mal=e=>{if(/root document|sandbox|not supported|not valid/i.test(String(e))){sinReal=true;pon(true)}else avisa()};
+c.requestPointerLock=()=>{if(sinReal)return pon(true);try{const r=real();if(r&&r.catch)r.catch(mal)}catch(e){mal(e)}};
+document.exitPointerLock=()=>{if(falso)pon(false);else if(sale)sale()};
+addEventListener('keydown',e=>{if(falso&&e.key==='Escape')pon(false)},true);addEventListener('blur',()=>pon(false));
+addEventListener('mousemove',e=>{if(e.isTrusted){x=e.clientX;y=e.clientY}},true);
+// al llegar al borde la cámara sigue girando
+setInterval(()=>{if(!falso)return;const w=innerWidth,h=innerHeight,m=Math.min(90,w*.12),n=Math.min(50,h*.1);const dx=x<m?-(1-x/m):x>w-m?1-(w-x)/m:0,dy=y<n?-(1-y/n):y>h-n?1-(h-y)/n:0;rx+=dx*16;ry+=dy*8;const mx=Math.trunc(rx),my=Math.trunc(ry);rx-=mx;ry-=my;if(mx||my)c.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,clientX:x,clientY:y,screenX:x,screenY:y,movementX:mx,movementY:my}))},16)})();
 const fallo=m=>{t.textContent='No se pudo abrir el juego. Recarga la página y, si sigue igual, mándame esta línea: '+m};
 const s=document.createElement('script');s.src='Build/'+n+'.loader.js'+v;s.onerror=()=>fallo('no cargó el inicio');
 s.onload=()=>createUnityInstance(c,{dataUrl:'Build/'+n+'.data.unityweb'+v,frameworkUrl:'Build/valle.framework.js.unityweb'.replace('valle',n)+v,codeUrl:'Build/'+n+'.wasm.unityweb'+v,streamingAssetsUrl:'StreamingAssets',companyName:'OnlyCrash',productName:'Valle del Coloso',productVersion:'0.5',devicePixelRatio:movil?Math.min(devicePixelRatio||1,1.75):Math.min(devicePixelRatio||1,1.5),showBanner:(m,k)=>{if(k==='error')fallo(String(m).slice(0,160))}},p=>{b.style.width=(p*100)+'%';t.textContent=p<.9?'Cargando… '+Math.round(p*100)+' %':'Preparando el valle…'}).then(i=>{window.juego=i;const e=document.getElementById('c');e.style.opacity=0;setTimeout(()=>e.remove(),700);c.focus()}).catch(e=>fallo(String(e).slice(0,160)));
