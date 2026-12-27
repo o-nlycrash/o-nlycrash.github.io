@@ -81,3 +81,9 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - Los que pegan muchas veces reparten: con un solo enemigo cada golpe baja, para que no superen a los demás contra jefes.
 - `poderes.html` sale de `index.html` con `gen-poderes.py` + `gen-poderes.js` (lo llama `hazv.sh`; `bash hazv.sh false` antes de publicar). En esa página (`__DEMO__`) se sabe todo, no se muere y las esperas son cortas. El juego normal no lleva nada de eso.
 - Pruebas: `VOC=n node hab152.mjs` (todas, con enemigos y al vacío), `VOC=n node hab152b.mjs` (que hagan lo que dice el libro), `VOC=n node red152.mjs` (otro jugador las ve), `srv/ap152.mjs n` (comprarlas), `node opm.mjs n`, `node pr152.mjs`.
+
+## v154: el Renacido (séptima vocación, solo en la página de prueba)
+- `con7.js`: `CON7` es verdadero solo con `__DEMO__` (o `globalThis.VOC7` en pruebas y simuladores). El juego oficial sigue con seis. Cuando esté completo (mujer, maestro, equipo, servidor, reglas de la nube, pantalla de inicio) se quita ese interruptor.
+- `ren-datos.js` (el cuarto número de cada fila es el % de vida que cuesta), `ren.js` (dibujo y golpes), `sangre.js` (costo, deuda, robo con tope, al borde, cadáveres). `H.sang` = costo en %.
+- Figuras nuevas en `figuras.js`: ataud, fauce, corazon, ola, luna.
+- Equilibrio: `node ren7.mjs [vueltas]` lo compara con el promedio de las otras seis; `node ren8.mjs` comprueba la sangre en la página; `VOC=6 node hab152.mjs ids`.

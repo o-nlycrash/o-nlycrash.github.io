@@ -1,6 +1,9 @@
 // ../g16/aventura-mapa.js
 var ZONAS = [{ "n": "Las Raíces", "te": "musgo", "ini": [4011, 632.2], "jefe": [4061, 656.5], "portal": [4061, 659.9], "mob": [[[4023, 637.7], [4022.1, 636.4], [4024.6, 637.2]], [[4030.9, 628.6], [4032.4, 627.8], [4031.4, 630.1]], [[4048, 632.6], [4046.9, 631.4], [4049.5, 631.9]], [[4055.6, 631.4], [4056.6, 630.2], [4056.7, 632.6]], [[4066.5, 639.6], [4065, 638.8], [4067.4, 640.9]], [[4057, 647.3], [4055.3, 647.3], [4057.4, 645.8]], [[4049.3, 645.2], [4050.3, 643.9], [4048.7, 643.1]], [[4033.9, 643], [4032.2, 642.6], [4034.7, 641.6]], [[4024.6, 644.8], [4026.1, 644], [4023, 643.2]], [[4017.9, 655.8], [4019.6, 655.7], [4016.4, 656.5]], [[4022.3, 655.8], [4023.5, 656.9], [4020.9, 656.6]], [[4034.3, 654.7], [4032.7, 655.1], [4035.6, 653.7]], [[4048.7, 658.5], [4050.4, 658.9], [4047.9, 659.9]], [[4064.3, 658.9], [4064.5, 660.4], [4062.6, 658.7]], [[4067.8, 656.3], [4068.2, 654.8], [4066.7, 657.5]]] }, { "n": "La Cripta de los Juramentos", "te": "mz_gris", "ini": [4087, 632.2], "jefe": [4129, 658.5], "portal": [4129, 663.9], "mob": [[[4111.1, 632.5], [4111.9, 631.1], [4111, 634]], [[4111.3, 630.4], [4110.9, 628.9], [4113, 630.4]], [[4127.1, 630.4], [4125.4, 630.3], [4128.7, 629.9]], [[4132, 644], [4133.7, 644.1], [4131.5, 645.5]], [[4133.4, 645.2], [4132.2, 646.3], [4132.5, 643.9]], [[4100.5, 644.6], [4102.2, 644.6], [4100.2, 646.1]], [[4098.4, 644.4], [4097.5, 643.1], [4100, 643.9]], [[4090.1, 645.9], [4089.2, 647.2], [4091.6, 645.1]], [[4094.4, 658.7], [4095.2, 660], [4094.3, 657.2]], [[4108.1, 657], [4108.6, 658.5], [4107, 655.9]], [[4131.4, 655], [4133, 655.5], [4130.5, 656.3]], [[4135.5, 658.4], [4133.9, 657.8], [4136.5, 657.2]], [[4139, 664.8], [4138.4, 663.4]]] }, { "n": "La Fragua Hundida", "te": "fuego", "ini": [4157, 648.2], "jefe": [4203, 659.5], "portal": [4203, 662.9], "mob": [[[4184.8, 631.2], [4183.4, 632], [4184.3, 629.7]], [[4194.3, 631.4], [4195.8, 630.7], [4194.7, 632.9]], [[4210.6, 631.5], [4208.9, 631.3], [4211.2, 630.1]], [[4207.4, 649], [4209.1, 649.1], [4205.8, 649.6]], [[4193.2, 643.3], [4194.9, 643.6], [4192.5, 644.7]], [[4185.8, 646.6], [4184.3, 645.9], [4186.9, 645.4]], [[4160.1, 643.3], [4158.4, 643.5], [4161.5, 642.5]], [[4165.8, 659.1], [4164.5, 660.1], [4165, 657.7]], [[4173.7, 662.1], [4172.7, 660.9], [4175.2, 661.5]], [[4187.9, 662], [4189.3, 661.1], [4188.5, 663.4]], [[4210, 661.6], [4208.5, 662.3], [4209.6, 660.1]], [[4206.7, 657.4], [4208.3, 657.8], [4205.9, 658.8]]] }, { "n": "El Paso del Aliento Blanco", "te": "hielo", "ini": [4281, 632.2], "jefe": [4235, 657.5], "portal": [4235, 661.9], "mob": [[[4272.4, 629], [4270.7, 629], [4273.9, 629.7]], [[4253.3, 635.5], [4253.2, 634], [4255.2, 634.1]], [[4241.2, 632.1], [4239.5, 631.8], [4241.9, 630.7]], [[4230.3, 634.2], [4229.3, 632.9], [4231.9, 633.6]], [[4233.9, 643.8], [4234.2, 645.3], [4232.2, 643.7]], [[4242.7, 642.2], [4244.3, 642.7], [4241, 642.3]], [[4254.9, 645.4], [4253.4, 644.8], [4255.9, 644.2]], [[4265, 642.1], [4264.3, 643.5], [4266.3, 641.1]], [[4279.8, 646.4], [4279, 645], [4281.4, 646]], [[4275.1, 658], [4275.5, 656.5], [4276.6, 658.7]], [[4267, 654.7], [4265.3, 654.8], [4268.6, 655.3]], [[4256, 659], [4255.9, 657.5], [4255.3, 660.4]], [[4230.6, 659.8], [4231.5, 658.5], [4231.8, 660.9]], [[4230.6, 656.6], [4230.1, 655.1], [4232.3, 656.5]]] }, { "n": "El Umbral", "te": "morada", "ini": [4303, 661.2], "jefe": [4327, 645.5], "portal": [4328, 653.3], "mob": [[[4302, 645.2], [4302.4, 646.7], [4300.9, 644]], [[4304.3, 638.7], [4302.8, 639.3], [4304, 637.2]], [[4329.4, 629.2], [4327.9, 629.9], [4329, 627.7]], [[4356.6, 641.2], [4357.3, 642.6], [4354.9, 641.5]], [[4352.4, 659.4], [4351.2, 660.5], [4351.5, 658.1]], [[4337.3, 662.8], [4338.1, 661.4], [4338.6, 663.8]], [[4329.6, 650.5], [4328, 650.9], [4329.5, 649]], [[4321, 650.6], [4322.4, 651.4], [4319.8, 651.7]], [[4336.2, 647.5], [4334.5, 647.4], [4336.7, 646]], [[4326.4, 655.6], [4327.8, 656.4], [4324.7, 655.4]], [[4325.9, 635.6], [4327.1, 634.5], [4325.4, 637.1]], [[4328, 640.4], [4328.5, 641.9], [4326.3, 640.5]], [[4322.7, 649.6], [4321.6, 650.8], [4321.7, 648.4]], [[4325.3, 643.2], [4325.5, 641.7], [4326.9, 643.8]]] }];
 
+// ../g16/con7.js
+var CON7 = typeof __DEMO__ !== "undefined" && __DEMO__ || (typeof __PRUEBA__ === "undefined" || __PRUEBA__) && !!globalThis.VOC7;
+
 // ../g16/runas.js
 var VE = [0.45, 1, 0.35];
 var RA = [0.62, 0.55, 1];
@@ -403,6 +406,11 @@ var credito = (x, k) => {
   for (let m = 0; m < x[1]; m++) c += forja(x[0], m).oro * 0.5;
   return Math.floor(Math.min(c, n.p * 0.8));
 };
+if (CON7) {
+  const S = new Set(Object.values(EQ).map((e) => e.v).filter((v) => v.includes(5) && !v.includes(6)));
+  for (const v of S) v.push(6);
+  INICIO.push(INICIO[5]);
+}
 
 // ../g16/aventura-datos.js
 var SENDA = "La Senda de las Cinco Puertas";
@@ -952,10 +960,43 @@ var MON2 = [
   ["dragoni", "Dragón interior", 130, 350, 60, "yo", { rad: 4, libre: 1 }, 2.03, "fuego", "Durante ocho segundos cada golpe básico suelta un dragón de fuego."]
 ];
 
+// ../g16/ren-datos.js
+var REN = [
+  ["garrar", "Garra", 1, 0, 2, "cono", { alc: 2.1, ang: 0.9 }, 0.6, "muerte", "Dos zarpazos. No cuesta vida y te devuelve un poco."],
+  ["nieblar", "Niebla roja", 10, 4, 7, "yo", { rad: 2.2, libre: 1 }, 0.55, "muerte", "Te deshaces en sangre un segundo y medio: nada te toca, corres más y hieres a los que atraviesas."],
+  ["lanzas", "Lanza de sangre", 20, 3, 4.5, "uno", { alc: 7 }, 1.25, "muerte", "Una lanza hecha con tu sangre. Lo atraviesa y lo deja sangrando."],
+  ["charcor", "Charco", 30, 6, 12, "zona", { alc: 6, rad: 2.9 }, 0.42, "muerte", "Un charco que los frena. Mientras haya alguien dentro, te cura."],
+  ["olasan", "Ola de sangre", 60, 10, 17, "linea", { alc: 8.6, anc: 4.6 }, 3.4, "muerte", "Una ola enorme sale de ti y se lleva a todos."],
+  ["lunas", "Luna de sangre", 120, 15, 65, "yo", { rad: 6, libre: 1 }, 1, "muerte", "Ocho segundos bajo una luna roja: tus habilidades no cuestan vida y robas el doble."]
+];
+var REN2 = [
+  ["cortep", "Corte profundo", 12, 3, 4, "cono", { alc: 2.5, ang: 1 }, 0.85, "muerte", "Un tajo de lado a lado que los deja sangrando cuatro segundos."],
+  ["mordidar", "Mordida", 24, 3, 5, "uno", { alc: 2.3 }, 1.8, "muerte", "Unas fauces de hueso se cierran sobre uno. Es la que más vida te devuelve."],
+  ["latigov", "Látigo de venas", 36, 3, 5, "linea", { alc: 5.4, anc: 1.4 }, 1.3, "muerte", "Un latigazo que alcanza a toda la fila y los jala hacia ti."],
+  ["saltoc", "Salto de cadáver", 21, 4, 7, "zona", { alc: 8, rad: 2.2, huye: 1 }, 1.4, "muerte", "Apareces donde señales. Si ahí cerca murió alguien, sales de su cuerpo y te curas."],
+  ["coagulo", "Coágulo", 34, 4, 13, "yo", { rad: 2.8, libre: 1 }, 1.4, "muerte", "La vida gris que debes se vuelve un escudo durante seis segundos. Al final revienta."],
+  ["tironc", "Tirón de corazón", 48, 4, 8, "uno", { alc: 6.6 }, 1.5, "muerte", "Lo agarras por el corazón y lo traes hasta ti."],
+  ["estacash", "Estacas de hueso", 32, 6, 12, "linea", { alc: 6.8, anc: 1.8 }, 1.7, "muerte", "Una fila de huesos sale del suelo y los deja ensartados."],
+  ["pactor", "Pacto", 47, 6, 14, "uno", { alc: 6.6 }, 0.45, "muerte", "Atas tu vida a la suya seis segundos: la mitad de lo que te peguen lo paga él."],
+  ["terrorr", "Terror", 62, 6, 14, "yo", { rad: 4.6 }, 1.2, "muerte", "Ven lo que viste al otro lado. Huyen dos segundos y después pegan menos."],
+  ["explocad", "Explosión de cadáveres", 52, 10, 16, "zona", { alc: 7, rad: 2.8 }, 2.2, "muerte", "Los caídos cerca de donde señales revientan. Sin cadáveres, revienta tu propia sangre."],
+  ["cosechar", "Cosecha", 74, 10, 17, "yo", { rad: 3.8 }, 2.3, "muerte", "Una guadaña gigante da la vuelta. Pega más mientras menos vida les quede."],
+  ["corazonl", "Corazón latiente", 90, 10, 19, "yo", { rad: 3.9, libre: 1 }, 0.6, "muerte", "Tu corazón late fuera del pecho seis segundos y cada latido los golpea a todos."],
+  ["ataudr", "Ataúd", 70, 15, 75, "yo", { rad: 4, libre: 1 }, 2.4, "muerte", "Durante seis segundos, si te matan, vuelves a levantarte con casi la mitad de la vida."],
+  ["pester", "Señor de la peste", 100, 15, 60, "yo", { rad: 5.4, libre: 1 }, 0.42, "muerte", "Ocho segundos rodeado de peste. Los infectados contagian al morir."]
+];
+var RENAP = [
+  ["sedr", "Sed", 10, 0, 12, "cura", {}, 0.17, "muerte", "Te cura y recuperas de golpe toda la vida gris que debías.", "Todavía no. Todavía no te toca."],
+  ["cenizap", "Piel de ceniza", 25, 4, 18, "bufo", { s: 7, rad: 3 }, 0.6, "muerte", "Recibes un 35 % menos de daño. Al terminar, la ceniza sale volando y los empuja.", "Ya te quemaste una vez."],
+  ["frenesir", "Frenesí", 40, 4, 20, "bufo", { s: 8 }, 0.3, "muerte", "Tus golpes básicos salen un 35 % más rápido y te devuelven el doble de vida.", "La sangre llama a la sangre."],
+  ["selloc", "Sello carmesí", 55, 4, 16, "zona", { alc: 6.4, rad: 3.6, s: 8 }, 0.16, "muerte", "Los marcados van perdiendo vida, y esa vida cura a tu grupo.", "Su vida ya tiene dueño."],
+  ["animaf", "Ánima fiel", 75, 4, 22, "bufo", { s: 12 }, 0.55, "muerte", "Un ánima pelea contigo doce segundos y te trae la vida que arranca.", "Alguien no quiso irse sin ti."]
+];
+
 // ../g16/propios-datos.js
-var NUEV = [CAB2, PAL2, MAG2, DRU2, INV2, MON2];
+var NUEV = [CAB2, PAL2, MAG2, DRU2, INV2, MON2, REN2];
 var PROPIOS = (fis2, mag2) => {
-  const F3 = [(k) => fis2(k * 1.1, k * 1.9), (k) => fis2(k * 1, k * 1.75), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 2.9, k * 29, k * 4.4, k * 50), (k) => fis2(k * 1.05, k * 1.8)];
+  const F3 = [(k) => fis2(k * 1.1, k * 1.9), (k) => fis2(k * 1, k * 1.75), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 2.9, k * 29, k * 4.4, k * 50), (k) => fis2(k * 1.05, k * 1.8), (k) => fis2(k * 1.05, k * 1.8)];
   const V = [[
     ["tajop", "Tajo pesado", 1, 10, 2, "cono", { alc: 2.3, ang: 0.95 }, 0.55, "acero", "Un tajo ancho que alcanza a todos los que tienes enfrente."],
     ["embestida", "Embestida", 10, 40, 6, "uno", { alc: 6 }, 0.9, "acero", "Corres contra el enemigo y te llevas por delante a todo el que se cruce."],
@@ -1010,7 +1051,7 @@ var PROPIOS = (fis2, mag2) => {
     ["cienp", "Cien puños", 60, 140, 10, "uno", { alc: 1.9 }, 0.24, "acero", "Lo golpeas sin dejarlo tocar el suelo, y el último lo manda a volar."],
     ["caidad", "Caída del dragón", 80, 190, 11, "zona", { alc: 6.6, rad: 3.6 }, 2.6, "santo", "Saltas hasta las nubes y caes con un dragón."],
     ["mandala", "Mandala eterno", 120, 330, 20, "zona", { alc: 6.2, rad: 4.8 }, 4, "santo", "El tiempo se detiene para ellos, no para ti."]
-  ]];
+  ], REN.map((q) => [...q])];
   NUEV.forEach((L2, i) => {
     for (const q of L2) q[6].nue = 1;
     V[i].push(...L2);
@@ -1020,7 +1061,7 @@ var PROPIOS = (fis2, mag2) => {
 
 // ../g16/apoyos-datos.js
 var APOYOS = (vid, fis2, mag2) => {
-  const F3 = [(k) => fis2(k * 1.1, k * 1.9), (k) => fis2(k, k * 1.75), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 2.9, k * 29, k * 4.4, k * 50), (k) => fis2(k * 1.05, k * 1.8)];
+  const F3 = [(k) => fis2(k * 1.1, k * 1.9), (k) => fis2(k, k * 1.75), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 2.9, k * 29, k * 4.4, k * 50), (k) => fis2(k * 1.05, k * 1.8), (k) => fis2(k * 1.05, k * 1.8)];
   const V = [[
     ["alientoc", "Segundo aliento", 10, 60, 12, "cura", {}, 0.3, "santo", "Te cura, y te cura casi el doble si estás a punto de caer.", "El corazón te golpea el pecho como un yunque y sigues de pie."],
     ["bastion", "Bastión", 25, 90, 18, "bufo", { s: 8 }, 0.6, "acero", "Recibes un 45 % menos de daño. Al terminar, los escudos salen disparados y empujan a todos. Tu grupo cerca recibe un 20 % menos.", "Cuatro escudos de luz giran a tu alrededor y se comen los golpes."],
@@ -1057,30 +1098,35 @@ var APOYOS = (vid, fis2, mag2) => {
     ["reflejosm", "Mil reflejos", 40, 100, 18, "bufo", { s: 9 }, 0.45, "santo", "Dos reflejos tuyos repiten cada uno de tus golpes normales.", "¿Cuál de los tres eres tú?"],
     ["puertas", "Abrir las puertas", 55, 120, 22, "bufo", { s: 8 }, 0.2, "fuego", "Golpeas casi el doble de rápido y un 15 % más fuerte, pero recibes un 20 % más de daño. Tu grupo cerca pega un 15 % más.", "El cuerpo tiene límites. Los tuyos ya no."],
     ["presion", "Puntos de presión", 75, 130, 14, "yo", { rad: 4, s: 8 }, 0.6, "santo", "Paraliza a los cinco más cercanos y les deja tres puntos: cada golpe normal revienta uno.", "Sabes exactamente dónde tocar."]
-  ]];
+  ], RENAP];
   return V.map((L2, i) => L2.map(([id, n, niv, mana, cd, t, o, k, el, x, tx]) => ({ id, n, niv, mana, cd, t, ...o, ...t === "bufo" ? { b: id } : {}, f: t === "cura" ? vid(i, k) : F3[i](k), el, x, tx, solo: 1, ap: 1, gr: 0 })));
 };
 
 // ../g16/escalones.js
 var BAS = 12;
-var RAP2 = /* @__PURE__ */ new Set(["escudob", "abanicof", "fuegoh", "raicesv", "craneob", "ganchom", "hielosm", "arcoe", "rayoar", "cruzt", "estocat", "golpese", "clavadaf", "tirov", "perforaf", "garrao", "enjamb", "lanzap", "ordenc", "latigoa", "lluviah", "palmah", "bastonl", "presionm"]);
+var RAP2 = /* @__PURE__ */ new Set(["escudob", "abanicof", "fuegoh", "raicesv", "craneob", "ganchom", "hielosm", "arcoe", "rayoar", "cruzt", "estocat", "golpese", "clavadaf", "tirov", "perforaf", "garrao", "enjamb", "lanzap", "ordenc", "latigoa", "lluviah", "palmah", "bastonl", "presionm", "lanzas", "cortep", "mordidar", "latigov"]);
 var hueco1 = (H) => H.esc === 1 ? BAS : H.esc === 2 ? RAP2.has(H.id) ? 0 : 1 : H.esc - 1;
-var L = [["tajop flechar chispav semilla animar doblep"], ["embestida escudob clavaf abanicof fuegoh empujonm rafagah raicesv craneob manoe patadag ganchom hielosm arcoe rayoar parpam escudol anilloh cruzt estocat golpese cargac ascendt rugidoc clavadaf tirov perforaf volteref cuerdaf destellol garrao enjamb lanzap saltol espinad hongos ordenc latigoa lluviah cambiol senueloh nieblah palmah bastonl presionm relampa agarrem paredv"], ["ganchoc demoledor trampal cadenasl ingravido vortice congela tornado jaulah garrasa pasov truenop murof relojr cadenasg murose cazadorm redsag pantanod enredad susurroa almarob campanat molinom"], ["torbellinoa grietam cometaf estrellasl tormentae meteorom estampidao avalancha enjambrea dragone cienp caidad hidram orbeh golpecg tormesp halconf circulos rocar cuervos sacrific totema sietes punom"], ["coloso amanecer eclipse arbolm portalm mandala ventiscae mentea serpl avatarh bastionu duelohn milflech arqluz juicioh formaoso ojohur manadad reyh fusion mareah milsomb nirvanam dragoni"]];
+var L = [["tajop flechar chispav semilla animar doblep garrar"], ["embestida escudob clavaf abanicof fuegoh empujonm rafagah raicesv craneob manoe patadag ganchom hielosm arcoe rayoar parpam escudol anilloh cruzt estocat golpese cargac ascendt rugidoc clavadaf tirov perforaf volteref cuerdaf destellol garrao enjamb lanzap saltol espinad hongos ordenc latigoa lluviah cambiol senueloh nieblah palmah bastonl presionm relampa agarrem paredv nieblar lanzas cortep mordidar latigov saltoc coagulo tironc"], ["ganchoc demoledor trampal cadenasl ingravido vortice congela tornado jaulah garrasa pasov truenop murof relojr cadenasg murose cazadorm redsag pantanod enredad susurroa almarob campanat molinom charcor estacash pactor terrorr"], ["torbellinoa grietam cometaf estrellasl tormentae meteorom estampidao avalancha enjambrea dragone cienp caidad hidram orbeh golpecg tormesp halconf circulos rocar cuervos sacrific totema sietes punom olasan explocad cosechar corazonl"], ["coloso amanecer eclipse arbolm portalm mandala ventiscae mentea serpl avatarh bastionu duelohn milflech arqluz juicioh formaoso ojohur manadad reyh fusion mareah milsomb nirvanam dragoni lunas ataudr pester"]];
 var E = {};
 L.forEach((l, n) => l[0].split(" ").forEach((k) => E[k] = n + 1));
 var CD = [0, 1.2, 4.5, 11, 20, 60];
-var CDX = { embestida: 5, escudob: 4, abanicof: 4.5, clavaf: 5, empujonm: 6, raicesv: 6, manoe: 5.5, craneob: 4.5, ganchoc: 9, demoledor: 12, vortice: 13, ingravido: 12, cadenasl: 12, trampal: 10, jaulah: 10, garrasa: 12, tornado: 13, congela: 11, pasov: 8, truenop: 10, torbellinoa: 18, grietam: 18, cometaf: 18, tormentae: 18, meteorom: 22, avalancha: 20, dragone: 22, caidad: 22, cienp: 17, hielosm: 4, arcoe: 4.5, rayoar: 6, parpam: 7, escudol: 14, anilloh: 9, murof: 12, relojr: 15, hidram: 20, orbeh: 18, ventiscae: 60, mentea: 70, serpl: 60, cruzt: 4, estocat: 4.5, golpese: 5, cargac: 7, ascendt: 6, rugidoc: 9, cadenasg: 13, murose: 14, golpecg: 14, tormesp: 18, avatarh: 60, bastionu: 70, duelohn: 55, clavadaf: 4, tirov: 5, perforaf: 4.5, volteref: 7, cuerdaf: 8, destellol: 9, cazadorm: 13, redsag: 14, halconf: 17, circulos: 17, milflech: 60, arqluz: 62, juicioh: 60, garrao: 4, enjamb: 6, lanzap: 5.5, saltol: 7, espinad: 14, hongos: 11, pantanod: 13, enredad: 13, rocar: 17, cuervos: 18, formaoso: 65, ojohur: 65, manadad: 60, ordenc: 5, latigoa: 5, lluviah: 5, cambiol: 8, senueloh: 14, nieblah: 13, susurroa: 13, almarob: 16, sacrific: 16, totema: 20, reyh: 65, fusion: 65, mareah: 60, palmah: 4, bastonl: 5, presionm: 5, relampa: 7, agarrem: 7, paredv: 14, campanat: 14, molinom: 12, sietes: 17, punom: 18, milsomb: 60, nirvanam: 65, dragoni: 60 };
+var CDX = { embestida: 5, escudob: 4, abanicof: 4.5, clavaf: 5, empujonm: 6, raicesv: 6, manoe: 5.5, craneob: 4.5, ganchoc: 9, demoledor: 12, vortice: 13, ingravido: 12, cadenasl: 12, trampal: 10, jaulah: 10, garrasa: 12, tornado: 13, congela: 11, pasov: 8, truenop: 10, torbellinoa: 18, grietam: 18, cometaf: 18, tormentae: 18, meteorom: 22, avalancha: 20, dragone: 22, caidad: 22, cienp: 17, hielosm: 4, arcoe: 4.5, rayoar: 6, parpam: 7, escudol: 14, anilloh: 9, murof: 12, relojr: 15, hidram: 20, orbeh: 18, ventiscae: 60, mentea: 70, serpl: 60, cruzt: 4, estocat: 4.5, golpese: 5, cargac: 7, ascendt: 6, rugidoc: 9, cadenasg: 13, murose: 14, golpecg: 14, tormesp: 18, avatarh: 60, bastionu: 70, duelohn: 55, clavadaf: 4, tirov: 5, perforaf: 4.5, volteref: 7, cuerdaf: 8, destellol: 9, cazadorm: 13, redsag: 14, halconf: 17, circulos: 17, milflech: 60, arqluz: 62, juicioh: 60, garrao: 4, enjamb: 6, lanzap: 5.5, saltol: 7, espinad: 14, hongos: 11, pantanod: 13, enredad: 13, rocar: 17, cuervos: 18, formaoso: 65, ojohur: 65, manadad: 60, ordenc: 5, latigoa: 5, lluviah: 5, cambiol: 8, senueloh: 14, nieblah: 13, susurroa: 13, almarob: 16, sacrific: 16, totema: 20, reyh: 65, fusion: 65, mareah: 60, palmah: 4, bastonl: 5, presionm: 5, relampa: 7, agarrem: 7, paredv: 14, campanat: 14, molinom: 12, sietes: 17, punom: 18, milsomb: 60, nirvanam: 65, dragoni: 60, lanzas: 4.5, cortep: 4, mordidar: 5, latigov: 5, nieblar: 7, saltoc: 7, coagulo: 13, tironc: 8, charcor: 12, estacash: 12, pactor: 14, terrorr: 14, olasan: 17, explocad: 16, cosechar: 17, corazonl: 19, lunas: 65, ataudr: 75, pester: 60 };
 var KF = [0, 0.55, 1.05, 1, 1.2, 2.2];
-var KV = globalThis.KV_ || [0.98, 1, 0.78, 0.88, 0.71, 0.88];
-var KB = [1.4, 1.8, 1.3, 1.05, 1.2, 1.05];
+var KV = globalThis.KV_ || [0.98, 1, 0.78, 0.88, 0.71, 0.88, 0.88];
+var KB = [1.4, 1.8, 1.3, 1.05, 1.2, 1.05, 1.05];
 var KM = [0, 0, 0.7, 1, 1.5, 1.8];
 var GCD = [0, 0.4, 1, 1, 1.1, 1.3];
-var JEFE = globalThis.JE_ || [1.85, 1.68, 1.12, 1.75, 1.2, 0.95];
+var JEFE = globalThis.JE_ || [1.85, 1.68, 1.12, 1.75, 1.2, 0.95, 1.35];
 var NIV = { 1: 1, 10: 14, 20: 4, 30: 9, 25: 18, 60: 22, 40: 28, 55: 38, 120: 50, 45: 75, 75: 110, 80: 150 };
 var UTIL = (H) => ["luz", "busca", "prisa", "prisag"].includes(H.b);
 var GRUA = { bastion: 9, flechasg: 9, espejos: 9, cortezav: 9, pactoh: 9, puertas: 9 };
-var GRATIS = new Set("tajop flechar chispav semilla animar doblep escudob abanicof fuegoh raicesv craneob ganchom embestida clavaf empujonm rafagah manoe patadag ganchoc trampal ingravido congela jaulah pasov torbellinoa estrellasl tormentae estampidao enjambrea cienp coloso amanecer eclipse arbolm portalm mandala".split(" "));
+var GRATIS = new Set("tajop flechar chispav semilla animar doblep escudob abanicof fuegoh raicesv craneob ganchom embestida clavaf empujonm rafagah manoe patadag ganchoc trampal ingravido congela jaulah pasov torbellinoa estrellasl tormentae estampidao enjambrea cienp coloso amanecer eclipse arbolm portalm mandala garrar lanzas nieblar charcor olasan lunas".split(" "));
 function escalona(H, i, manaDe) {
+  if (i === 6) {
+    H.sang = H.mana;
+    H.mana = 0;
+    manaDe = null;
+  }
   if (E[H.id] || H.ap) {
     const n0 = H.niv;
     H.niv = H.t === "cura" && n0 === 10 ? 6 : NIV[n0] || n0;
@@ -1097,7 +1143,7 @@ function escalona(H, i, manaDe) {
   H.gra = GRATIS.has(H.id) ? 1 : 0;
   H.cd = CDX[H.id] || CD[n];
   H.g = GCD[n];
-  H.mana = n === 1 ? 0 : Math.max(3, Math.round(H.mana * KM[n]));
+  H.mana = n === 1 || i === 6 ? 0 : Math.max(3, Math.round(H.mana * KM[n]));
   const f = H.f, k = KF[n] * KV[i] * (n === 1 ? KB[i] : 1);
   if (f) H.f = (...a) => f(...a).map((x) => x * k);
   if (n === 5) H.gr = 3;
@@ -1161,6 +1207,7 @@ var VOC = [
   { n: "Invocador", arma: "Farol", vida: 125, vn: 6, mana: 75, mn: 28, rv: 0.7, rm: 2, arm: 4, esc: 0, alc: 5.2, vara: [7, 15], b: { arma: 2, escudo: 1.5, magia: 1.1 } },
   { n: "Monje", arma: "Puños", vida: 155, vn: 10, mana: 60, mn: 10, rv: 1.1, rm: 1.2, atk: 10, arm: 6, esc: 0, alc: 1.35, b: { arma: 1.1, escudo: 1.1, magia: 1.4 } }
 ];
+if (CON7) VOC.push({ n: "Renacido", arma: "Garras", vida: 185, vn: 14, mana: 1, mn: 0, rv: 1.1, rm: 1, atk: 10, arm: 6, esc: 0, alc: 1.35, b: { arma: 1.1, escudo: 1.1, magia: 1.4 } });
 var L5 = (h) => h.n / 5;
 var alt = (h) => 1 + Math.max(0, h.n - 40) / 480;
 var fis = (p, q) => (h, V) => [L5(h) + (h.arma[0] + (V.ha || 0) + V.atk) * p * alt(h), L5(h) + (h.arma[0] + (V.ha || 0) + V.atk) * q * alt(h)];
@@ -1170,6 +1217,7 @@ for (const L2 of HECH) L2.sort((a, b) => a.niv - b.niv);
 HECH.splice(4, 0, TOMO5(fis, mag));
 HECH[4].push(...EQUI(mag)[4]);
 HECH[4].sort((a, b) => a.niv - b.niv);
+if (CON7) HECH.push(HECH[5].filter(UTIL).map((H) => ({ ...H, mana: 0 })));
 if (true) {
   HECH[2].push({ id: "vortice", n: "Vórtice", mana: 320, niv: 45, cd: 7, alc: 6.2, rad: 4.4, t: "zona", f: mag(9, 96, 14, 166), aturde: 0.6, solo: 1, gr: 2, el: "muerte" });
   const P_ = PROPIOS(fis, mag), A_ = APOYOS((i, k) => (h) => [vmax(h, i) * k * 0.92, vmax(h, i) * k * 1.08], fis, mag);
@@ -1182,7 +1230,7 @@ if (true) {
   });
 }
 var run = (x, y, z, w) => (h, V = {}) => [L5(h) + (h.magia[0] + (V.hm || 0)) * x + y, L5(h) + (h.magia[0] + (V.hm || 0)) * z + w];
-var COS = [[0.55, 0.58], [0.7, 0.9], [0.7, 0.92], [0.7, 0.92], [0.76, 0.95], [0.6, 0.72]];
+var COS = [[0.55, 0.58], [0.7, 0.9], [0.7, 0.92], [0.7, 0.92], [0.76, 0.95], [0.6, 0.72], [1, 1]];
 HECH.forEach((L2, i) => {
   for (const H of L2) {
     H.man0 = H.f && H.t !== "cura" ? Math.max(H.mana, H.t === "uno" ? 20 : 45) : H.mana;
@@ -1191,7 +1239,7 @@ HECH.forEach((L2, i) => {
   }
 });
 var AJN = [1, 5, 10, 16, 23, 30, 40, 60, 80, 120, 160, 220, 300, 400, 500];
-var AJV = globalThis.AJV_ || [[1.1, 1.067, 1.035, 1.004, 0.929, 0.893, 0.85, 1.215, 1.187, 1.03, 0.925, 1.318, 1.523, 1.574, 1.787], [1.1, 1.067, 1.035, 1.004, 0.974, 0.926, 0.869, 0.794, 0.797, 0.847, 0.847, 1.211, 1.482, 1.516, 1.768], [1.016, 1.571, 1.462, 1.471, 1.257, 1.194, 1.033, 0.949, 0.83, 0.814, 0.796, 0.96, 1.135, 1.158, 1.385], [1.062, 1.596, 1.33, 1.433, 1.192, 1.35, 1.185, 1.164, 1.026, 0.867, 0.764, 1.046, 1.056, 1.238, 1.379], [0.767, 0.761, 0.871, 0.871, 0.924, 0.852, 0.839, 0.86, 0.864, 0.85, 0.866, 1.109, 1.302, 1.423, 1.723], [1.034, 0.992, 0.952, 0.944, 0.957, 1.036, 0.935, 1.215, 1.187, 1.092, 0.971, 1.384, 1.523, 1.464, 1.644]];
+var AJV = globalThis.AJV_ || [[1.1, 1.067, 1.035, 1.004, 0.929, 0.893, 0.85, 1.215, 1.187, 1.03, 0.925, 1.318, 1.523, 1.574, 1.787], [1.1, 1.067, 1.035, 1.004, 0.974, 0.926, 0.869, 0.794, 0.797, 0.847, 0.847, 1.211, 1.482, 1.516, 1.768], [1.016, 1.571, 1.462, 1.471, 1.257, 1.194, 1.033, 0.949, 0.83, 0.814, 0.796, 0.96, 1.135, 1.158, 1.385], [1.062, 1.596, 1.33, 1.433, 1.192, 1.35, 1.185, 1.164, 1.026, 0.867, 0.764, 1.046, 1.056, 1.238, 1.379], [0.767, 0.761, 0.871, 0.871, 0.924, 0.852, 0.839, 0.86, 0.864, 0.85, 0.866, 1.109, 1.302, 1.423, 1.723], [1.034, 0.992, 0.952, 0.944, 0.957, 1.036, 0.935, 1.215, 1.187, 1.092, 0.971, 1.384, 1.523, 1.464, 1.644], [1.034, 0.992, 0.952, 0.944, 0.957, 1.036, 0.935, 1.215, 1.187, 1.092, 0.971, 1.384, 1.523, 1.464, 1.644]];
 var ajuV = (i, n, T3 = AJV) => {
   const A = T3[i];
   if (n <= AJN[0]) return A[0];
@@ -1201,8 +1249,8 @@ var ajuV = (i, n, T3 = AJV) => {
   }
   return A[A.length - 1];
 };
-var KN = globalThis.KN_ || [[0.7, 0.56, 0.75, 0.9, 0.94, 0.9, 1.24, 0.82, 0.91, 1.16, 1.49, 1.28, 1.34, 1.29, 1.26], [0.82, 0.49, 0.6, 0.71, 0.87, 0.86, 1.07, 1.1, 1.25, 1.39, 1.29, 1.11, 1.04, 1.06, 1.04], [1.39, 0.2, 0.32, 0.4, 0.41, 0.53, 0.64, 0.71, 0.78, 0.86, 0.99, 1.04, 1.03, 0.93, 0.96], [1.19, 0.26, 0.42, 0.44, 0.58, 0.5, 0.54, 0.58, 0.53, 0.77, 0.89, 0.82, 0.92, 0.79, 0.76], [2, 0.8, 0.7, 0.87, 0.78, 0.91, 0.95, 0.89, 0.91, 1.04, 1.14, 1.19, 1.15, 1.03, 1.08], [1.71, 1.23, 1.35, 1.55, 1.51, 1.49, 1.62, 1.17, 1.19, 1.64, 1.99, 1.72, 1.78, 1.87, 1.81]];
-var POT = globalThis.POT_ || [[1, 1, 1, 1, 0.4, 0.816, 0.4, 1, 0.873, 0.961, 0.942, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 0.94, 1.055, 1.323, 1.7, 1.324, 1, 1, 1, 1], [1.097, 1, 1.002, 1.648, 0.58, 1.025, 0.434, 1.021, 0.858, 1.365, 1, 1, 1, 1, 1], [1.208, 1, 1.113, 1.7, 0.97, 1, 0.474, 1.079, 0.62, 1.014, 0.681, 1, 1, 1, 1], [1.015, 1.411, 1.7, 1.281, 1.7, 1.004, 1.093, 1.675, 1.199, 1.089, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]];
+var KNs = globalThis.KN_ || [[0.7, 0.56, 0.75, 0.9, 0.94, 0.9, 1.24, 0.82, 0.91, 1.16, 1.49, 1.28, 1.34, 1.29, 1.26], [0.82, 0.49, 0.6, 0.71, 0.87, 0.86, 1.07, 1.1, 1.25, 1.39, 1.29, 1.11, 1.04, 1.06, 1.04], [1.39, 0.2, 0.32, 0.4, 0.41, 0.53, 0.64, 0.71, 0.78, 0.86, 0.99, 1.04, 1.03, 0.93, 0.96], [1.19, 0.26, 0.42, 0.44, 0.58, 0.5, 0.54, 0.58, 0.53, 0.77, 0.89, 0.82, 0.92, 0.79, 0.76], [2, 0.8, 0.7, 0.87, 0.78, 0.91, 0.95, 0.89, 0.91, 1.04, 1.14, 1.19, 1.15, 1.03, 1.08], [1.71, 1.23, 1.35, 1.55, 1.51, 1.49, 1.62, 1.17, 1.19, 1.64, 1.99, 1.72, 1.78, 1.87, 1.81], [1.02, 1, 0.71, 0.76, 0.78, 0.89, 1.05, 0.94, 1.17, 1.44, 1.8, 1.63, 1.67, 1.64, 1.71]];
+var POT = globalThis.POT_ || [[1, 1, 1, 1, 0.4, 0.816, 0.4, 1, 0.873, 0.961, 0.942, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 0.94, 1.055, 1.323, 1.7, 1.324, 1, 1, 1, 1], [1.097, 1, 1.002, 1.648, 0.58, 1.025, 0.434, 1.021, 0.858, 1.365, 1, 1, 1, 1, 1], [1.208, 1, 1.113, 1.7, 0.97, 1, 0.474, 1.079, 0.62, 1.014, 0.681, 1, 1, 1, 1], [1.015, 1.411, 1.7, 1.281, 1.7, 1.004, 1.093, 1.675, 1.199, 1.089, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]];
 var tramo = (n) => {
   let k = 0;
   while (k < AJN.length - 1 && n > AJN[k]) k++;
@@ -1213,9 +1261,9 @@ HECH.forEach((L2, i) => {
     const f = H.f, z = tramo(H.niv);
     H.f = (h, V) => {
       const q = ajuV(i, h.n) * (VOR5 ? Math.max(
-        ajuV(i, h.n, KN),
+        ajuV(i, h.n, KNs),
         /* que el basico no se desinfle al subir los primeros niveles */
-        H.esc === 1 ? KN[i][0] / (1 + 0.16 * (h.n - 1)) : 0
+        H.esc === 1 ? KNs[i][0] / (1 + 0.16 * (h.n - 1)) : 0
       ) : POT[i][z]);
       return f(h, V).map((x) => x * q);
     };
@@ -1289,7 +1337,7 @@ D.forEach((h, i) => {
   h.tm = 1;
   h.sab = Array.isArray(h.sab) ? h.sab.filter((x, j, a) => ok.includes(x) && a.indexOf(x) === j) : HECH[i].filter((H) => H.niv <= h.n && !H.nue).map((H) => H.id);
   for (const H of HECH[i]) if (H.niv <= 2 && !h.sab.includes(H.id)) h.sab.push(H.id);
-  h.ad = Array.isArray(h.ad) ? h.ad.filter((x) => /^[0-5]-[01]$/.test(x)) : [];
+  h.ad = Array.isArray(h.ad) ? h.ad.filter((x) => /^[0-6]-[01]$/.test(x)) : [];
 });
 var conoce = (i, H) => !!H.runa || D[i].sab.includes(H.id);
 var sola = (H) => VOR5 && ["luz", "busca", "prisag"].includes(H.b);
@@ -1351,7 +1399,7 @@ function ponArb(i, a) {
   EST[i] = null;
 }
 D.forEach((h, i) => ponArb(i, h.arb));
-var AJB = globalThis.AJB_ || [[1.455, 2.168, 2.78, 3.066, 2.578, 2.335, 2.085, 1.77, 1.615, 1.396, 1.278, 1.174, 1.072, 1, 1], [2.02, 2.679, 3.138, 3.941, 3.315, 3.004, 2.683, 2.277, 2.083, 1.801, 1.648, 1.511, 1.378, 1.278, 1.209], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1.455, 2.168, 2.78, 3.066, 2.578, 2.335, 2.085, 1.77, 1.615, 1.396, 1.278, 1.174, 1.072, 1, 1]];
+var AJB = globalThis.AJB_ || [[1.455, 2.168, 2.78, 3.066, 2.578, 2.335, 2.085, 1.77, 1.615, 1.396, 1.278, 1.174, 1.072, 1, 1], [2.02, 2.679, 3.138, 3.941, 3.315, 3.004, 2.683, 2.277, 2.083, 1.801, 1.648, 1.511, 1.378, 1.278, 1.209], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1.455, 2.168, 2.78, 3.066, 2.578, 2.335, 2.085, 1.77, 1.615, 1.396, 1.278, 1.174, 1.072, 1, 1], [1.455, 2.168, 2.78, 3.066, 2.578, 2.335, 2.085, 1.77, 1.615, 1.396, 1.278, 1.174, 1.072, 1, 1]];
 var pierde = (n, asc, ben, al2) => ASC[asc || 0].pier * Math.min(1, Math.pow(28 / n, 2)) * (1 - 0.15 * ben) * (al2 ? 0.5 : 1);
 
 // ../g16/mercado.js
@@ -1968,6 +2016,20 @@ var PESCA = { cana: 180, lombriz: 3 };
 var DESC = { cada: 8, tope: 10800, mas: 1.5 };
 
 // ../g16/traje-datos.js
+var SKINS = [
+  { n: "Acero", z: ["Pluma", "Capa", "Armadura", "Cuero"], v: [{ f: "Caballero" }, { f: "CaballeroF", z: ["Pluma", "Capa", "Armadura", "Cabello"] }] },
+  { n: "Alado", z: ["Casco", "Capa", "Armadura", "Oro"], v: [{ f: "Paladin", z: ["Casco", "Capa", "Armadura", "Oro", "Cuero"] }, { f: "PaladinF", z: ["Casco", "Capa", "Armadura", "Oro", "Cabello", "Cuero"] }] },
+  { n: "Arcano", z: ["Sombrero", "Túnica", "Capucha", "Ribete"], v: [{ f: "MagoNuevo", z: ["Sombrero", "Túnica", "Capucha", "Ribete", "Barba", "Cuero"] }, { f: "MagoF", z: ["Sombrero", "Túnica", "Vestido", "Ribete", "Cabello", "Cuero"] }] },
+  { n: "Astado", z: ["Capucha", "Túnica", "Hojas", "Cuero"], v: [{ f: "Druida", z: ["Capucha", "Túnica", "Hojas", "Cuero", "Astas", "Barba"] }, { f: "DruidaF", z: ["Capucha", "Túnica", "Hojas", "Cuero", "Cabello", "Astas"] }] },
+  { n: "Dragón", p: 1, b: "#ff7a22", z: ["Alas", "Tela", "Escamas", "Lava"], v: [{ f: "DragonM" }, { f: "DragonF", z: ["Alas", "Tela", "Escamas", "Lava", "Cabello"] }] },
+  { n: "Escarcha", p: 1, b: "#5fe6ff", z: ["Capa", "Pelaje", "Armadura", "Hielo"], v: [{ f: "HieloM", z: ["Capa", "Pelaje", "Armadura", "Hielo", "Barba"] }, { f: "HieloF", z: ["Capa", "Pelaje", "Armadura", "Hielo", "Cabello"] }] },
+  { n: "Segador", p: 1, b: "#5bff4a", z: ["Huesos", "Túnica", "Faja", "Fuego"], v: [{ f: "SegadorM", z: ["Huesos", "Túnica", "Faja", "Fuego", "Cadena"] }, { f: "SegadorF", z: ["Huesos", "Túnica", "Faja", "Fuego", "Cabello", "Cadena"] }] },
+  { n: "Fénix", p: 1, b: "#ff9a2a", z: ["Tela", "Armadura", "Forro", "Plumas"], v: [{ f: "FenixM" }, { f: "FenixF", z: ["Tela", "Armadura", "Cabello", "Plumas"] }] },
+  { n: "Ritual", z: ["Túnica", "Huesos", "Cuero", "Pantalón"], v: [{ f: "InvocM" }, { f: "InvocF", z: ["Túnica", "Huesos", "Cuero", "Pantalón", "Cabello"] }] },
+  { n: "Vacío", p: 1, b: "#c04aff", z: ["Capa", "Armadura", "Cuernos", "Cristal"], v: [{ f: "VacioM" }, { f: "VacioF", z: ["Capa", "Armadura", "Cuernos", "Cristal", "Cabello"] }] },
+  { n: "Templo", z: ["Túnica", "Faja", "Vendas", "Pantalón", "Cabello", "Collar"], v: [{ f: "MonjeM" }, { f: "MonjeF" }] }
+];
+if (CON7) SKINS.push({ n: "Renacido", z: ["Tela", "Armadura", "Huesos", "Pantalón", "Cabello", "Piel"], v: [{ f: "RenacidoM" }, { f: "RenacidoM" }] });
 var ADORNOS = [[{ n: "Estandarte", pide: [["hueso", 40], ["placaN", 6]], oro: 1500 }, { n: "Mandoble a la espalda", pide: [["oxidada", 4], ["sello", 1]], oro: 3e3 }], [{ n: "Carcaj dorado", pide: [["colmillo", 30], ["piel", 20]], oro: 1500 }, { n: "Halcón", pide: [["seda", 30], ["corazonB", 1]], oro: 3e3 }], [{ n: "Gran tomo", pide: [["ascuaV", 20], ["runaB", 10]], oro: 1500 }, { n: "Cristal flotante", pide: [["perla", 8], ["corona", 1]], oro: 3e3 }], [{ n: "Cesto de hierbas", pide: [["cola", 30], ["seda", 20]], oro: 1500 }, { n: "Búho", pide: [["perla", 8], ["escama", 1]], oro: 3e3 }], [{ n: "Cráneo colgante", pide: [["hueso", 40], ["cola", 20]], oro: 1500 }, { n: "Ánimas en vela", pide: [["ascuaV", 15], ["placaN", 6]], oro: 3e3 }], [{ n: "Bastón de viaje", pide: [["colmillo", 30], ["cola", 20]], oro: 1500 }, { n: "Rueda del templo", pide: [["perla", 8], ["sello", 1]], oro: 3e3 }]];
 
 // ../g16/caz-datos.js

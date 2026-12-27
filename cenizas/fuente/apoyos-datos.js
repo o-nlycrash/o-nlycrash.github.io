@@ -1,5 +1,6 @@
 // Los 5 apoyos propios de cada vocacion (barra verde). Ninguno hace lo mismo que otro. x: lo que consigue; tx: como se cuenta en el libro
-export const APOYOS=(vid,fis,mag)=>{ const F=[k=>fis(k*1.1,k*1.9),k=>fis(k,k*1.75),k=>mag(k*3,k*30,k*4.6,k*52),k=>mag(k*3,k*30,k*4.6,k*52),k=>mag(k*2.9,k*29,k*4.4,k*50),k=>fis(k*1.05,k*1.8)];
+import {RENAP} from './ren-datos.js';
+export const APOYOS=(vid,fis,mag)=>{ const F=[k=>fis(k*1.1,k*1.9),k=>fis(k,k*1.75),k=>mag(k*3,k*30,k*4.6,k*52),k=>mag(k*3,k*30,k*4.6,k*52),k=>mag(k*2.9,k*29,k*4.4,k*50),k=>fis(k*1.05,k*1.8),k=>fis(k*1.05,k*1.8)];
  const V=[[
  ['alientoc','Segundo aliento',10,60,12,'cura',{},.30,'santo','Te cura, y te cura casi el doble si estás a punto de caer.','El corazón te golpea el pecho como un yunque y sigues de pie.'],
  ['bastion','Bastión',25,90,18,'bufo',{s:8},.6,'acero','Recibes un 45 % menos de daño. Al terminar, los escudos salen disparados y empujan a todos. Tu grupo cerca recibe un 20 % menos.','Cuatro escudos de luz giran a tu alrededor y se comen los golpes.'],
@@ -30,7 +31,7 @@ export const APOYOS=(vid,fis,mag)=>{ const F=[k=>fis(k*1.1,k*1.9),k=>fis(k,k*1.7
  ['contraq','Contragolpe',25,60,10,'bufo',{s:4},1.5,'santo','Durante 4 segundos esquivas los golpes de cerca y respondes a cada uno con una palma gigante.','Ven. Pégame.'],
  ['reflejosm','Mil reflejos',40,100,18,'bufo',{s:9},.45,'santo','Dos reflejos tuyos repiten cada uno de tus golpes normales.','¿Cuál de los tres eres tú?'],
  ['puertas','Abrir las puertas',55,120,22,'bufo',{s:8},.2,'fuego','Golpeas casi el doble de rápido y un 15 % más fuerte, pero recibes un 20 % más de daño. Tu grupo cerca pega un 15 % más.','El cuerpo tiene límites. Los tuyos ya no.'],
- ['presion','Puntos de presión',75,130,14,'yo',{rad:4,s:8},.6,'santo','Paraliza a los cinco más cercanos y les deja tres puntos: cada golpe normal revienta uno.','Sabes exactamente dónde tocar.']]];
+ ['presion','Puntos de presión',75,130,14,'yo',{rad:4,s:8},.6,'santo','Paraliza a los cinco más cercanos y les deja tres puntos: cada golpe normal revienta uno.','Sabes exactamente dónde tocar.']],RENAP];
  return V.map((L,i)=>L.map(([id,n,niv,mana,cd,t,o,k,el,x,tx])=>({id,n,niv,mana,cd,t,...o,...(t==='bufo'?{b:id}:{}),f:t==='cura'?vid(i,k):F[i](k),el,x,tx,solo:1,ap:1,gr:0}))) };
 export const DAP={alientoc:['#ff7a5a','M20 35C6 25 4 17 6 12c3-7 11-6 14 0 3-6 11-7 14 0 2 5 0 13-14 23zM8 20h7l3-6 4 11 3-5h7'],bastion:['#8fc0f0','M20 4l12 4v11c0 9-6 13-12 17-6-4-12-8-12-17V8zM20 12v16M13 19h14'],filoar:['#ff8a3a','M8 33L28 13l5-7-2 9-19 21zM12 29l5 5M27 34c-4-3-3-7 0-10 0 3 2 3 3 5 1-2 1-4 0-6 6 4 6 10-3 11z'],bramido:['#ff6a4a','M5 14h7l9-8v28l-9-8H5zM26 13a10 10 0 010 14M30 7a18 18 0 010 26'],venganza:['#ff3a2a','M20 3l4 11 12-2-9 8 8 10-12-3-3 11-3-11-12 3 8-10-9-8 12 2z'],
  luzviva:['#ffe28a','M20 4c6 9 10 13 10 19a10 10 0 01-20 0c0-6 4-10 10-19zM20 17v11M14.5 22.500h11M4 36h32'],flechasg:['#ffd873','M5 35L30 10M22 9l9 0 0 9M5 24L20 9M16 35l15-15M35 31v5h-5'],senuelo:['#fff1b8','M12 9a5 5 0 1010 0 5 5 0 10-10 0M8 34c0-12 4-16 9-16s9 4 9 16M27 5a5 5 0 012 9M30 19c4 3 5 8 5 15'],marcaz:['#ffcf5a','M20 2v8M20 30v8M2 20h8M30 20h8M8 20a12 12 0 1024 0 12 12 0 10-24 0M16 20a4 4 0 108 0 4 4 0 10-8 0'],alasl:['#fff0b0','M20 32C18 14 10 6 2 5c0 8 3 11 7 13-2 1-3 1-5 1 2 6 7 9 16 13zM20 32C22 14 30 6 38 5c0 8-3 11-7 13 2 1 3 1 5 1-2 6-7 9-16 13z'],

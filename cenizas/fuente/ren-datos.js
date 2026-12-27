@@ -1,0 +1,34 @@
+// El Renacido: no tiene mana, cada habilidad cuesta un % de la vida que le queda (cuarto numero de cada fila)
+export const REN=[
+ ['garrar','Garra',1,0,2,'cono',{alc:2.1,ang:.9},.6,'muerte','Dos zarpazos. No cuesta vida y te devuelve un poco.'],
+ ['nieblar','Niebla roja',10,4,7,'yo',{rad:2.2,libre:1},.55,'muerte','Te deshaces en sangre un segundo y medio: nada te toca, corres más y hieres a los que atraviesas.'],
+ ['lanzas','Lanza de sangre',20,3,4.5,'uno',{alc:7},1.25,'muerte','Una lanza hecha con tu sangre. Lo atraviesa y lo deja sangrando.'],
+ ['charcor','Charco',30,6,12,'zona',{alc:6,rad:2.9},.42,'muerte','Un charco que los frena. Mientras haya alguien dentro, te cura.'],
+ ['olasan','Ola de sangre',60,10,17,'linea',{alc:8.6,anc:4.6},3.4,'muerte','Una ola enorme sale de ti y se lleva a todos.'],
+ ['lunas','Luna de sangre',120,15,65,'yo',{rad:6,libre:1},1,'muerte','Ocho segundos bajo una luna roja: tus habilidades no cuestan vida y robas el doble.']];
+export const REN2=[
+ ['cortep','Corte profundo',12,3,4,'cono',{alc:2.5,ang:1},.85,'muerte','Un tajo de lado a lado que los deja sangrando cuatro segundos.'],
+ ['mordidar','Mordida',24,3,5,'uno',{alc:2.3},1.8,'muerte','Unas fauces de hueso se cierran sobre uno. Es la que más vida te devuelve.'],
+ ['latigov','Látigo de venas',36,3,5,'linea',{alc:5.4,anc:1.4},1.3,'muerte','Un latigazo que alcanza a toda la fila y los jala hacia ti.'],
+ ['saltoc','Salto de cadáver',21,4,7,'zona',{alc:8,rad:2.2,huye:1},1.4,'muerte','Apareces donde señales. Si ahí cerca murió alguien, sales de su cuerpo y te curas.'],
+ ['coagulo','Coágulo',34,4,13,'yo',{rad:2.8,libre:1},1.4,'muerte','La vida gris que debes se vuelve un escudo durante seis segundos. Al final revienta.'],
+ ['tironc','Tirón de corazón',48,4,8,'uno',{alc:6.6},1.5,'muerte','Lo agarras por el corazón y lo traes hasta ti.'],
+ ['estacash','Estacas de hueso',32,6,12,'linea',{alc:6.8,anc:1.8},1.7,'muerte','Una fila de huesos sale del suelo y los deja ensartados.'],
+ ['pactor','Pacto',47,6,14,'uno',{alc:6.6},.45,'muerte','Atas tu vida a la suya seis segundos: la mitad de lo que te peguen lo paga él.'],
+ ['terrorr','Terror',62,6,14,'yo',{rad:4.6},1.2,'muerte','Ven lo que viste al otro lado. Huyen dos segundos y después pegan menos.'],
+ ['explocad','Explosión de cadáveres',52,10,16,'zona',{alc:7,rad:2.8},2.2,'muerte','Los caídos cerca de donde señales revientan. Sin cadáveres, revienta tu propia sangre.'],
+ ['cosechar','Cosecha',74,10,17,'yo',{rad:3.8},2.3,'muerte','Una guadaña gigante da la vuelta. Pega más mientras menos vida les quede.'],
+ ['corazonl','Corazón latiente',90,10,19,'yo',{rad:3.9,libre:1},.6,'muerte','Tu corazón late fuera del pecho seis segundos y cada latido los golpea a todos.'],
+ ['ataudr','Ataúd',70,15,75,'yo',{rad:4,libre:1},2.4,'muerte','Durante seis segundos, si te matan, vuelves a levantarte con casi la mitad de la vida.'],
+ ['pester','Señor de la peste',100,15,60,'yo',{rad:5.4,libre:1},.42,'muerte','Ocho segundos rodeado de peste. Los infectados contagian al morir.']];
+// apoyos (barra verde): tampoco gastan mana
+export const RENAP=[
+ ['sedr','Sed',10,0,12,'cura',{},.17,'muerte','Te cura y recuperas de golpe toda la vida gris que debías.','Todavía no. Todavía no te toca.'],
+ ['cenizap','Piel de ceniza',25,4,18,'bufo',{s:7,rad:3},.6,'muerte','Recibes un 35 % menos de daño. Al terminar, la ceniza sale volando y los empuja.','Ya te quemaste una vez.'],
+ ['frenesir','Frenesí',40,4,20,'bufo',{s:8},.3,'muerte','Tus golpes básicos salen un 35 % más rápido y te devuelven el doble de vida.','La sangre llama a la sangre.'],
+ ['selloc','Sello carmesí',55,4,16,'zona',{alc:6.4,rad:3.6,s:8},.16,'muerte','Los marcados van perdiendo vida, y esa vida cura a tu grupo.','Su vida ya tiene dueño.'],
+ ['animaf','Ánima fiel',75,4,22,'bufo',{s:12},.55,'muerte','Un ánima pelea contigo doce segundos y te trae la vida que arranca.','Alguien no quiso irse sin ti.']];
+export const DR2={garrar:['#ff5a5a','M8 4c0 12 1 22 5 32M17 3c0 12 1 22 4 33M26 4c0 12 0 21 2 31M34 7c0 9-1 17 0 25'],nieblar:['#ff6a6a','M8 16c0-9 14-12 17-3 8-1 10 9 3 11H9c-7 0-7-8-1-8zM10 30c0 3-3 3-3 5a3 3 0 006 0c0-2-3-2-3-5zM24 29c0 3-3 3-3 5a3 3 0 006 0c0-2-3-2-3-5z'],lanzas:['#ff4a4a','M4 36L26 14M22 10l14-6-6 14zM10 24c-3 4-5 5-5 8M18 32c4-3 5-5 8-5'],charcor:['#e03a3a','M3 26a17 8 0 1034 0 17 8 0 10-34 0M12 26a8 4 0 1016 0 8 4 0 10-16 0M20 3c0 6-5 7-5 11a5 5 0 0010 0c0-4-5-5-5-11z'],olasan:['#ff3a3a','M2 34c2-18 12-28 26-26-8 2-10 8-6 12 4 3 8 0 8-4 6 8 4 18-6 18zM10 34c0-8 4-14 10-16'],lunas:['#ff5a4a','M24 4a16 16 0 100 32A13 13 0 1124 4zM30 14c0 4-3 4-3 7a3 3 0 006 0c0-3-3-3-3-7z'],
+ cortep:['#ff6a5a','M4 30C12 12 26 6 36 6 28 14 20 24 18 36M8 16c0 3-2 3-2 5a2 2 0 004 0c0-2-2-2-2-5M30 24c0 3-2 3-2 5a2 2 0 004 0c0-2-2-2-2-5'],mordidar:['#ffe0d0','M4 8h32v5l-4 8-4-8-4 8-4-8-4 8-4-8-4 8-4-8zM4 34h32M8 34l4-8 4 8M18 34l4-8 4 8M28 34l3-6 3 6'],latigov:['#ff5060','M4 36c10-2 2-14 12-16 8-2 6 8 13 4 6-4-1-10 6-20M29 4l7 0 0 7'],saltoc:['#ff8a7a','M6 34h12M8 30a5 5 0 118 0M24 20V6M18 12l6-7 6 7M26 34c0-6 6-6 6-12'],coagulo:['#ff4050','M20 3l14 5v10c0 9-7 14-14 19C13 32 6 27 6 18V8zM20 11c0 6-5 7-5 11a5 5 0 0010 0c0-4-5-5-5-11z'],tironc:['#ff4a5a','M24 18c-8-6-12-10-10-14 2-3 6-2 8 1 2-3 7-4 9 0 2 4-1 8-7 13zM22 18C16 24 18 30 6 36M6 36l1-7M6 36l7 0'],
+ estacash:['#f0e4d0','M8 36L5 10l8 26M18 36l1-32 4 32M28 36l7-24-1 24M2 36h36'],pactor:['#ff6070','M10 14a6 6 0 100 .1M30 26a6 6 0 100 .1M14 18l12 8M20 4v4M20 32v4M30 6l-4 6M10 34l4-6'],terrorr:['#ff4a6a','M8 18c0-8 5-14 12-14s12 6 12 14c0 6-4 8-4 14H12c0-6-4-8-4-14zM14 16l4 3M26 16l-4 3M16 27a4 5 0 018 0'],explocad:['#ff7a4a','M13 20a7 7 0 1014 0 7 7 0 10-14 0M17 19h.1M23 19h.1M18 24h4M20 9V2M20 38v-7M9 20H2M38 20h-7M12 12L7 7M28 12l5-5M12 28l-5 5M28 28l5 5'],cosechar:['#ffd0c8','M10 38L26 6M26 6C16 2 6 6 3 16c9-6 16-6 21-3M30 26c0 4-3 4-3 7a3 3 0 006 0c0-3-3-3-3-7z'],corazonl:['#ff3a4a','M20 32C8 24 4 16 7 10c3-5 10-4 13 2 3-6 10-7 13-2 3 6-1 14-13 22zM2 20h9l3-5 4 10 4-8 3 3h13'],ataudr:['#c8a890','M14 3h12l6 10-5 24H13L8 13zM20 10v14M15 15h10'],pester:['#b8d060','M20 6c7 0 10 5 10 11 0 7-5 8-5 13h-10c0-5-5-6-5-13C10 11 13 6 20 6zM16 17h.1M24 17h.1M17 24h6M4 10h.1M36 12h.1M5 26h.1M35 28h.1M14 36h12'],
+ sedr:['#ff5a6a','M10 6h20l-3 12c-1 5-13 5-14 0zM20 22v9M13 35h14M12 11c5 3 11-2 16 0'],cenizap:['#b8b0a8','M20 4l12 4v11c0 9-6 13-12 17-6-4-12-8-12-17V8zM14 14l4 5-3 5 5 6M24 12l-2 6 4 4'],frenesir:['#ff3a2a','M4 8c8 2 12 8 12 16M14 4c6 4 9 11 8 20M25 4c4 6 5 13 3 20M6 34c8-6 20-6 28 0M34 10c1 5 0 10-2 14'],selloc:['#ff4a5a','M5 20a15 15 0 1030 0 15 15 0 10-30 0M20 10c0 6-6 8-6 13a6 6 0 0012 0c0-5-6-7-6-13zM20 1v5M20 34v5M1 20h5M34 20h5'],animaf:['#ffb0b0','M9 18c0-8 5-13 11-13s11 5 11 13v16l-4-4-4 4-3-4-3 4-4-4-4 4zM16 17v2M24 17v2M20 26c-3-2-4-3-3-5s3-1 3 0c0-1 2-2 3 0s0 3-3 5z']};

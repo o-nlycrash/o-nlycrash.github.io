@@ -306,3 +306,68 @@
 =Seis segundos en los que las habilidades 1 y 2 no tienen espera.=>Six seconds in which abilities 1 and 2 have no cooldown.
 =Dragón interior=>Inner Dragon
 =Durante ocho segundos cada golpe básico suelta un dragón de fuego.=>For eight seconds every basic attack unleashes a dragon of fire.
+=Renacido=>Reborn
+=Garras=>Claws
+=Señor de la Sangre=>Blood Lord
+=El que Volvió=>The One Who Returned
+=El Renacido no usa maná.=>The Reborn does not use mana.
+=Vida que debes=>Life you owe
+=Piel=>Skin
+=La Sin Nombre=>The Nameless
+=en la cripta de la capilla=>in the chapel crypt
+=Sangre=>Blood
+=% de la vida que tengas=>% of your current health
+=Garra=>Claw
+=Dos zarpazos. No cuesta vida y te devuelve un poco.=>Two swipes. Costs no health and gives a little back.
+=Niebla roja=>Red Mist
+=Te deshaces en sangre un segundo y medio: nada te toca, corres más y hieres a los que atraviesas.=>You dissolve into blood for a second and a half: nothing can touch you, you run faster and wound anyone you pass through.
+=Lanza de sangre=>Blood Spear
+=Una lanza hecha con tu sangre. Lo atraviesa y lo deja sangrando.=>A spear made of your own blood. It runs the target through and leaves it bleeding.
+=Charco=>Blood Pool
+=Un charco que los frena. Mientras haya alguien dentro, te cura.=>A pool that slows them. While anyone is inside, it heals you.
+=Ola de sangre=>Blood Wave
+=Una ola enorme sale de ti y se lleva a todos.=>A huge wave bursts out of you and sweeps everyone away.
+=Luna de sangre=>Blood Moon
+=Ocho segundos bajo una luna roja: tus habilidades no cuestan vida y robas el doble.=>Eight seconds under a red moon: your abilities cost no health and you steal twice as much.
+=Corte profundo=>Deep Cut
+=Un tajo de lado a lado que los deja sangrando cuatro segundos.=>A side-to-side slash that leaves them bleeding for four seconds.
+=Mordida=>Bite
+=Unas fauces de hueso se cierran sobre uno. Es la que más vida te devuelve.=>Jaws of bone snap shut on one enemy. It gives back the most health.
+=Látigo de venas=>Vein Whip
+=Un latigazo que alcanza a toda la fila y los jala hacia ti.=>A lash that hits the whole line and drags them toward you.
+=Salto de cadáver=>Corpse Leap
+=Apareces donde señales. Si ahí cerca murió alguien, sales de su cuerpo y te curas.=>You appear where you point. If someone died nearby, you climb out of their body and heal.
+=Coágulo=>Clot
+=La vida gris que debes se vuelve un escudo durante seis segundos. Al final revienta.=>The grey health you owe becomes a shield for six seconds. Then it bursts.
+=Tirón de corazón=>Heart Pull
+=Lo agarras por el corazón y lo traes hasta ti.=>You grab the target by the heart and drag it to you.
+=Estacas de hueso=>Bone Stakes
+=Una fila de huesos sale del suelo y los deja ensartados.=>A row of bones bursts from the ground and impales them.
+=Pacto=>Pact
+=Atas tu vida a la suya seis segundos: la mitad de lo que te peguen lo paga él.=>You bind your life to the target for six seconds: it pays half the damage you take.
+=Terror=>Terror
+=Ven lo que viste al otro lado. Huyen dos segundos y después pegan menos.=>They see what you saw on the other side. They flee for two seconds and then hit softer.
+=Explosión de cadáveres=>Corpse Explosion
+=Los caídos cerca de donde señales revientan. Sin cadáveres, revienta tu propia sangre.=>The fallen near where you point explode. With no corpses, your own blood explodes instead.
+=Una guadaña gigante da la vuelta. Pega más mientras menos vida les quede.=>A giant scythe sweeps full circle. It hits harder the less health they have left.
+=Corazón latiente=>Beating Heart
+=Tu corazón late fuera del pecho seis segundos y cada latido los golpea a todos.=>Your heart beats outside your chest for six seconds and every beat strikes them all.
+=Ataúd=>Coffin
+=Durante seis segundos, si te matan, vuelves a levantarte con casi la mitad de la vida.=>For six seconds, if you are killed, you rise again with almost half your health.
+=Señor de la peste=>Plague Lord
+=Ocho segundos rodeado de peste. Los infectados contagian al morir.=>Eight seconds surrounded by plague. The infected spread it when they die.
+=Sed=>Thirst
+=Te cura y recuperas de golpe toda la vida gris que debías.=>Heals you and instantly returns all the grey health you owed.
+=Todavía no. Todavía no te toca.=>Not yet. It is not your time yet.
+=Piel de ceniza=>Ash Skin
+=Recibes un 35 % menos de daño. Al terminar, la ceniza sale volando y los empuja.=>You take 35% less damage. When it ends, the ash blasts outward and pushes them away.
+=Ya te quemaste una vez.=>You already burned once.
+=Tus golpes básicos salen un 35 % más rápido y te devuelven el doble de vida.=>Your basic attacks come out 35% faster and return twice as much health.
+=La sangre llama a la sangre.=>Blood calls to blood.
+=Sello carmesí=>Crimson Seal
+=Los marcados van perdiendo vida, y esa vida cura a tu grupo.=>The marked slowly lose health, and that health heals your group.
+=Su vida ya tiene dueño.=>Their life already has an owner.
+=Ánima fiel=>Faithful Soul
+=Un ánima pelea contigo doce segundos y te trae la vida que arranca.=>A soul fights with you for twelve seconds and brings you the life it tears away.
+=Alguien no quiso irse sin ti.=>Someone refused to leave without you.
+=¡Renaces!=>You rise again!

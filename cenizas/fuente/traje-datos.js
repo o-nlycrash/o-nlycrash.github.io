@@ -1,3 +1,4 @@
+import {CON7} from './con7.js';
 // nombres, zonas y colores de los trajes (sin dependencias: tambien lo usa la pantalla de inicio)
 // v: [hombre, mujer]. p: legendario (de paga); su cuarta zona brilla con el color base b
 export const SKINS=[
@@ -13,7 +14,8 @@ export const SKINS=[
  {n:'Vacío',p:1,b:'#c04aff',z:['Capa','Armadura','Cuernos','Cristal'],v:[{f:'VacioM'},{f:'VacioF',z:['Capa','Armadura','Cuernos','Cristal','Cabello']}]},
  {n:'Templo',z:['Túnica','Faja','Vendas','Pantalón','Cabello','Collar'],v:[{f:'MonjeM'},{f:'MonjeF'}]}];
 // traje que lleva de nacimiento cada vocacion, numero de brillo de los legendarios y donde estan los adornos de cada traje gratis
-export const TRAJE=[0,1,2,3,8,10], brilloN=s=>s===9?5:s>3&&s<8?s-3:0, ador=s=>s<4?s:s===8?4:s===10?5:-1;
+if(CON7)SKINS.push({n:'Renacido',z:['Tela','Armadura','Huesos','Pantalón','Cabello','Piel'],v:[{f:'RenacidoM'},{f:'RenacidoM'}]});
+export const TRAJE=[0,1,2,3,8,10,11], brilloN=s=>s===9?5:s>3&&s<8?s-3:0, ador=s=>s<4?s:s===8?4:s===10?5:s===11?6:-1;
 export const cual=q=>SKINS[q.s].v[q.g||0], zonasDe=q=>cual(q).z||SKINS[q.s].z;
 // diez tonos en claro, medio y oscuro
 export const COLORES=['#e8e4da','#e88a7c','#eba764','#ecd57e','#a9cf7c','#7fd0bd','#86b4ea','#b99be6','#e79ac6','#c39a72', '#96948f','#b8362c','#c96a22','#c79a2c','#5f8f3a','#2f8f80','#3a67b8','#7446b0','#b04585','#7d5334', '#34343a','#651a1c','#74380f','#6b5314','#2c4a22','#14494a','#1c3266','#3a2163','#5c2047','#3f281a'];

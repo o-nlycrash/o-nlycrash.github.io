@@ -3,7 +3,7 @@ import {REM5,ROT5} from './invocador.js'; import {REM6,ROT6} from './monje.js';
 export const MAXC=5, POR=.28, BASE=.60; // un remate sin cargas pega 60 %; con las cinco, el doble
 // los poderes que gastan las cargas
 const REM='rompe barrido aniquila verdugo calderam rafaga atraviesa granadad ola haz furiac nucleo hazm llamau saetau eco escarcha ira eterno rocau hielou estallah estallar '.concat(REM5+' '+REM6).split(' ');
-export const NOMC=['Ímpetu','Puntería','Sobrecarga','Savia','Ánimas','Ritmo'];
+export const NOMC=['Ímpetu','Puntería','Sobrecarga','Savia','Ánimas','Ritmo','Sangre'];
 export const esRem=H=>!V5&&REM.includes(H.id), ataque=H=>!['cura','bufo','muro','quita','cria'].includes(H.t);
 const C=[0,0,0,0,0,0],U=['','','','','',''],Q=[0,0,0,0,0,0]; let T=0;
 // con los poderes propios no hay cargas ni remates: su lugar lo tiene el supremo
