@@ -1,0 +1,8 @@
+// ritmo de caza, jefes y muertes del Renacido contra el promedio de las seis; con vueltas ajusta su fila de KN. node ren7.mjs [vueltas]
+globalThis.VOC7=1; const S=await import('./usov.mjs'),K=[1,5,10,16,23,30,40,60,80,120,160,220,300,400,500],V=+process.argv[2]||0,R=S.R;
+const J0=S.jefes.filter(D=>!/^av_/.test(D.clv||D.k));
+const mide=(i,n,z=1)=>{const L=S.cerca(n*.95),J=J0.map(D=>[D,Math.abs(Math.log(D.L/Math.max(n,11)))]).sort((a,b)=>a[1]-b[1]).slice(0,4).map(q=>q[0]);S.viste(i,n);let ex=0,t=0,c=0,v=0,p=0,gp=0,g3=0,mi=0;for(const D of L)for(const m of[1,2,3]){const q=S.pelea(i,n,Array(m).fill(D),{T:200*z});ex+=q.k*D.vida/z;p+=q.mu/z;gp+=q.gp/z;mi+=q.minv;if(m===3)g3+=q.k*D.vida/z}for(const D of J)for(let q=0;q<4*z;q++){const r=S.pelea(i,n,[D],{jefe:1,T:900});c++;if(!r.mu&&r.t<900){t+=D.vida/r.t;v++}}return{ex,j:v?t/v:0,g:v/c,p,gp,g3,mi:mi/L.length/3}};
+const f=x=>x.toFixed(0); globalThis.KNX=[];
+for(const[k,n]of K.entries()){const A=[0,1,2,3,4,5].map(i=>mide(i,n)),av=x=>A.reduce((a,q)=>a+q[x],0)/6;let r;for(let v=0;v<=V;v++){r=mide(6,n,2);if(v===V)break;const w=n<9||!r.j||!av('j')?0:.35,p=Math.pow(r.ex/av('ex'),1-w)*(w?Math.pow(r.j/av('j'),w):1);R.KNs[6][k]=Math.max(.2,Math.min(6,R.KNs[6][k]*Math.pow(1/p,v<2?1:.6)))}
+ console.log(String(n).padStart(3),`caza ${f(r.ex/av('ex')*100)} grupo ${f(r.g3/av('g3')*100)} jefe ${f(r.j/(av('j')||1)*100)} gana ${f(r.g*100)}(${A.map(q=>f(q.g*100))}) muertes ${r.p.toFixed(1)}(${A.map(q=>q.p.toFixed(0))}) vida min ${f(r.mi*100)}(${A.map(q=>f(q.mi*100))}) pociones ${(r.gp/Math.max(1,av('gp'))).toFixed(2)}`)}
+console.log(JSON.stringify(R.KNs[6].map(x=>+x.toFixed(2))));process.exit()
