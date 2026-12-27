@@ -1,0 +1,3 @@
+// daño del basico y de la 1 por nivel, para ver que ninguno caiga de golpe al subir. node basn.mjs [kn.json]
+import fs from 'fs'; if(process.argv[2])globalThis.KN_=JSON.parse(fs.readFileSync(process.argv[2])); const {R,viste,N}=await import('./usov.mjs');const m=a=>(a[0]+a[1])/2;
+for(let i=0;i<6;i++){const o=[];for(const n of[1,2,3,4,5,6,8,10,14,20,30,40,60,100,200,400]){viste(i,n);const h=R.heroes[i],V=R.est(i),L=R.HECH[i].filter(H=>H.esc),b=L.find(H=>H.esc===1),q=L.find(H=>H.niv===4);o.push(n+':'+m(b.f(h,V)).toFixed(0)+'/'+(n>=4?m(q.f(h,V)).toFixed(0):'-'))}console.log(N[i],o.join(' '))}process.exit()

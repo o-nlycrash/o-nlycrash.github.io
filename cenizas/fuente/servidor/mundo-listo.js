@@ -955,18 +955,21 @@ var APOYOS = (vid, fis2, mag2) => {
 };
 
 // ../g16/escalones.js
+var BAS = 12;
+var RAP2 = /* @__PURE__ */ new Set(["escudob", "abanicof", "fuegoh", "raicesv", "craneob", "ganchom"]);
+var hueco1 = (H) => H.esc === 1 ? BAS : H.esc === 2 ? RAP2.has(H.id) ? 0 : 1 : H.esc - 1;
 var L = [["tajop flechar chispav semilla animar doblep"], ["embestida escudob clavaf abanicof fuegoh empujonm rafagah raicesv craneob manoe patadag ganchom"], ["ganchoc demoledor trampal cadenasl ingravido vortice congela tornado jaulah garrasa pasov truenop"], ["torbellinoa grietam cometaf estrellasl tormentae meteorom estampidao avalancha enjambrea dragone cienp caidad"], ["coloso amanecer eclipse arbolm portalm mandala"]];
 var E = {};
 L.forEach((l, n) => l[0].split(" ").forEach((k) => E[k] = n + 1));
 var CD = [0, 1.2, 4.5, 11, 20, 60];
 var CDX = { embestida: 5, escudob: 4, abanicof: 4.5, clavaf: 5, empujonm: 6, raicesv: 6, manoe: 5.5, craneob: 4.5, ganchoc: 9, demoledor: 12, vortice: 13, ingravido: 12, cadenasl: 12, trampal: 10, jaulah: 10, garrasa: 12, tornado: 13, congela: 11, pasov: 8, truenop: 10, torbellinoa: 18, grietam: 18, cometaf: 18, tormentae: 18, meteorom: 22, avalancha: 20, dragone: 22, caidad: 22, cienp: 17 };
-var KF = [0, 1.3, 0.95, 1, 1.2, 2.2];
+var KF = [0, 0.55, 1.05, 1, 1.2, 2.2];
 var KV = globalThis.KV_ || [0.98, 1, 0.78, 0.88, 0.71, 0.88];
 var KB = [1.4, 1.8, 1.3, 1.05, 1.2, 1.05];
 var KM = [0, 0, 0.7, 1, 1.5, 1.8];
 var GCD = [0, 0.4, 1, 1, 1.1, 1.3];
-var JEFE = globalThis.JE_ || [1.55, 1.6, 1.12, 1.5, 1.2, 0.92];
-var NIV = { 1: 1, 10: 4, 20: 14, 30: 9, 25: 18, 60: 22, 40: 28, 55: 38, 120: 50, 45: 75, 75: 110, 80: 150 };
+var JEFE = globalThis.JE_ || [1.85, 1.68, 1.12, 1.75, 1.2, 0.95];
+var NIV = { 1: 1, 10: 14, 20: 4, 30: 9, 25: 18, 60: 22, 40: 28, 55: 38, 120: 50, 45: 75, 75: 110, 80: 150 };
 var UTIL = (H) => ["luz", "busca", "prisa", "prisag"].includes(H.b);
 var GRUA = { bastion: 9, flechasg: 9, espejos: 9, cortezav: 9, pactoh: 9, puertas: 9 };
 function escalona(H, i, manaDe) {
@@ -990,7 +993,7 @@ function escalona(H, i, manaDe) {
   if (f) H.f = (...a) => f(...a).map((x) => x * k);
   if (n === 5) H.gr = 3;
 }
-var cabe = (H, n) => !H || (H.runa ? n > 9 : H.esc ? n === H.esc - 1 : n > 4 && n < 10);
+var cabe = (H, n) => !H || (H.runa ? n > 9 && n < BAS : H.esc ? n === hueco1(H) : n > 4 && n < 10);
 
 // ../g16/invocador.js
 var ALMAN = 5;
@@ -1089,7 +1092,7 @@ var ajuV = (i, n, T3 = AJV) => {
   }
   return A[A.length - 1];
 };
-var KN = globalThis.KN_ || [[0.23, 0.32, 0.48, 0.68, 0.76, 0.77, 1.01, 0.69, 0.75, 0.99, 1.06, 0.93, 0.96, 0.92, 0.92], [0.26, 0.37, 0.44, 0.55, 0.68, 0.71, 0.89, 0.97, 1.01, 1.12, 1.03, 0.9, 0.84, 0.86, 0.82], [0.6, 0.41, 0.51, 0.35, 0.38, 0.49, 0.6, 0.67, 0.73, 0.83, 0.79, 0.81, 0.78, 0.76, 0.75], [0.5, 0.39, 0.42, 0.38, 0.52, 0.47, 0.51, 0.54, 0.51, 0.72, 0.78, 0.73, 0.8, 0.71, 0.69], [0.85, 0.99, 0.69, 0.79, 0.72, 0.85, 0.89, 0.84, 0.8, 0.92, 0.9, 0.89, 0.87, 0.8, 0.79], [0.73, 0.74, 1.02, 1.35, 1.37, 1.25, 1.4, 1.03, 1.06, 1.45, 1.51, 1.29, 1.35, 1.44, 1.42]];
+var KN = globalThis.KN_ || [[0.7, 0.56, 0.75, 0.89, 0.94, 0.89, 1.23, 0.82, 0.9, 1.18, 1.24, 1.08, 1.12, 1.09, 1.07], [0.82, 0.49, 0.6, 0.71, 0.86, 0.86, 1.08, 1.1, 1.13, 1.25, 1.13, 0.97, 0.92, 0.94, 0.91], [1.37, 0.27, 0.36, 0.4, 0.41, 0.52, 0.64, 0.7, 0.74, 0.84, 0.8, 0.84, 0.8, 0.76, 0.78], [1.19, 0.42, 0.44, 0.44, 0.58, 0.5, 0.54, 0.57, 0.51, 0.73, 0.8, 0.71, 0.82, 0.71, 0.69], [2, 0.83, 0.71, 0.87, 0.78, 0.9, 0.94, 0.89, 0.83, 0.96, 0.91, 0.94, 0.9, 0.82, 0.81], [1.73, 1.24, 1.35, 1.55, 1.51, 1.49, 1.63, 1.15, 1.16, 1.59, 1.62, 1.41, 1.45, 1.56, 1.53]];
 var POT = globalThis.POT_ || [[1, 1, 1, 1, 0.4, 0.816, 0.4, 1, 0.873, 0.961, 0.942, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 0.94, 1.055, 1.323, 1.7, 1.324, 1, 1, 1, 1], [1.097, 1, 1.002, 1.648, 0.58, 1.025, 0.434, 1.021, 0.858, 1.365, 1, 1, 1, 1, 1], [1.208, 1, 1.113, 1.7, 0.97, 1, 0.474, 1.079, 0.62, 1.014, 0.681, 1, 1, 1, 1], [1.015, 1.411, 1.7, 1.281, 1.7, 1.004, 1.093, 1.675, 1.199, 1.089, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]];
 var tramo = (n) => {
   let k = 0;
@@ -1100,13 +1103,17 @@ HECH.forEach((L2, i) => {
   for (const H of L2) if (H.f && H.t !== "cura") {
     const f = H.f, z = tramo(H.niv);
     H.f = (h, V) => {
-      const q = ajuV(i, h.n) * (VOR5 ? ajuV(i, h.n, KN) : POT[i][z]);
+      const q = ajuV(i, h.n) * (VOR5 ? Math.max(
+        ajuV(i, h.n, KN),
+        /* que el basico no se desinfle al subir los primeros niveles */
+        H.esc === 1 ? KN[i][0] / (1 + 0.16 * (h.n - 1)) : 0
+      ) : POT[i][z]);
       return f(h, V).map((x) => x * q);
     };
   }
 });
 var RUNAS = LISTA(run);
-var HUECOS = VOR5 ? 12 : 14;
+var HUECOS = VOR5 ? 13 : 14;
 var ETA = [[8, 1.6], [20, 1], [100, 1], [300, 1.4], [500, 1.5]];
 var etapaExp = (n) => {
   if (n <= 8) return 1.6;
@@ -1149,11 +1156,17 @@ D.forEach((h, i) => {
 });
 D.forEach((h, i) => {
   const ok = HECH[i].map((H) => H.id);
+  if (VOR5 && h.pv === 1) {
+    if (Array.isArray(h.sab)) {
+      for (const H of HECH[i]) if (H.esc === 2 && H.niv <= h.n && !h.sab.includes(H.id)) h.sab.push(H.id);
+    }
+    h.pv = 2;
+  }
   if (VOR5 && !h.pv) {
     if (Array.isArray(h.sab)) {
       for (const H of HECH[i]) if (H.niv <= h.n && !h.sab.includes(H.id)) h.sab.push(H.id);
     }
-    h.pv = 1;
+    h.pv = 2;
     if (Array.isArray(h.barra)) {
       const r = h.barra.filter((k) => k && k[1] === "_" && !HECH[i].some((H) => H.id === k)).slice(0, 2);
       h.barra = Array(10).fill(null);
@@ -1183,6 +1196,10 @@ D.forEach((h, i) => {
   }
   if (VOR5) {
     const de2 = (k) => [...HECH[i], ...RUNAS].find((H) => H.id === k);
+    for (const x of [...b]) if (x && de2(x) && de2(x).esc) {
+      const z = hueco1(de2(x));
+      if (!b[z] || !cabe(de2(b[z]), z)) b[z] = x;
+    }
     b = b.map((x, n) => x && cabe(de2(x), n) ? x : null);
     for (const H of HECH[i]) if (H.niv <= h.n && !sola(H) && conoce(i, H) && !b.includes(H.id)) {
       const n = b.findIndex((x, n2) => !x && cabe(H, n2));
@@ -2618,8 +2635,8 @@ var PAR = { prem: (E2) => (E2.prem || []).filter((q) => q.L.length && Date.now()
 
 // ../g16/pk.js
 var NV = [20, 35, 60, 100, 160, 250, 400];
-var PEGA = [[0.54, 0.76, 0.86, 0.69, 0.8, 0.71], [0.37, 0.58, 0.53, 0.53, 0.53, 0.49], [0.29, 0.47, 0.46, 0.44, 0.47, 0.42], [0.22, 0.41, 0.39, 0.38, 0.39, 0.35], [0.21, 0.34, 0.35, 0.35, 0.34, 0.31], [0.19, 0.29, 0.28, 0.29, 0.27, 0.26], [0.15, 0.25, 0.25, 0.25, 0.23, 0.21]];
-var SUFRE = [[1.33, 0.94, 0.83, 1.05, 0.9, 1.02], [1.35, 0.87, 0.94, 0.94, 0.94, 1.02], [1.44, 0.89, 0.91, 0.96, 0.89, 1], [1.51, 0.86, 0.89, 0.92, 0.9, 1.01], [1.45, 0.92, 0.89, 0.9, 0.92, 0.99], [1.36, 0.89, 0.92, 0.89, 0.96, 1.02], [1.37, 0.88, 0.87, 0.89, 0.98, 1.05]];
+var PEGA = [[0.79, 1.14, 1.16, 1.01, 1.21, 1.05], [0.36, 0.57, 0.54, 0.55, 0.55, 0.46], [0.28, 0.48, 0.46, 0.45, 0.47, 0.42], [0.22, 0.42, 0.39, 0.4, 0.38, 0.34], [0.2, 0.35, 0.34, 0.34, 0.34, 0.32], [0.18, 0.32, 0.28, 0.29, 0.26, 0.25], [0.15, 0.27, 0.24, 0.25, 0.22, 0.21]];
+var SUFRE = [[1.33, 0.92, 0.91, 1.04, 0.86, 1], [1.38, 0.88, 0.92, 0.91, 0.91, 1.09], [1.45, 0.88, 0.91, 0.94, 0.89, 1], [1.57, 0.82, 0.9, 0.88, 0.92, 1.03], [1.47, 0.89, 0.91, 0.91, 0.92, 0.98], [1.4, 0.81, 0.93, 0.9, 0.99, 1.03], [1.39, 0.83, 0.91, 0.87, 0.99, 1.07]];
 var ent2 = (T3, v, l) => {
   if (l <= NV[0]) return T3[0][v];
   for (let k = 1; k < NV.length; k++) if (l <= NV[k]) return T3[k - 1][v] + (T3[k][v] - T3[k - 1][v]) * Math.log(l / NV[k - 1]) / Math.log(NV[k] / NV[k - 1]);
@@ -2683,9 +2700,16 @@ var viejo = async (u) => {
 };
 var SALEN = [{ "giro": 2, "tajo": 10, "torbellino": 12, "voluntad": 18, "onda": 24, "pielp": 28, "titan": 32, "filog": 42, "sentencia": 95, "marea0": 170, "cuchilla": 210, "quiebra": 300, "ejecuta": 360, "tempestad": 430, "fin0": 500 }, { "lluvia": 2, "clava": 5, "triple": 8, "voltereta": 8, "gracia": 10, "granada": 12, "perfora": 16, "diluvio": 18, "caldera": 20, "alba": 24, "juicio": 28, "cielo": 32, "enjambre": 170, "halo": 210, "gracia4": 250, "cometa": 300, "sentencia1": 360, "galaxia": 430, "fin1": 500 }, { "estallido": 2, "cadena": 4, "parpadeo": 8, "anillof": 12, "drena": 18, "meteoros": 20, "tormenta": 24, "flujo": 28, "solneg": 32, "orbe2": 170, "cadena4": 210, "vigor2": 250, "haz4": 300, "juicio2": 360, "meteoro4": 430, "fin2": 500 }, { "ventisca": 2, "zarza": 4, "raices": 6, "enreda": 8, "corteza": 12, "golpeh": 14, "espinas": 18, "invierno": 20, "granizo": 24, "renacer": 28, "abrazo": 130, "avalan3": 170, "zarzal": 210, "savia4": 250, "glaciar4": 300, "colera": 360, "diluvio3": 430, "fin3": 500 }, { "cambio": 8, "necro": 170, "coro": 210, "vinculo4": 250, "camino4": 300, "juicio4": 360, "legion4": 430, "fin4": 500 }];
 var propiosH = (E2) => {
-  if (E2.pv === 2) return 0;
-  const antes = E2.pv === void 0, n = nivDe(E2.exp), L2 = HECH[E2.v], hay = (k) => L2.some((H) => H.id === k), an = E2.sab.some((k) => !hay(k));
-  E2.pv = 2;
+  if (E2.pv === 3) return 0;
+  const antes = E2.pv === void 0, n = nivDe(E2.exp), L2 = HECH[E2.v];
+  if (E2.pv === 2) {
+    E2.pv = 3;
+    const F3 = L2.filter((H) => H.esc === 2 && H.niv <= n && !E2.sab.includes(H.id));
+    E2.sab.push(...F3.map((H) => H.id));
+    return n > 3 ? 4 : 0;
+  }
+  const hay = (k) => L2.some((H) => H.id === k), an = E2.sab.some((k) => !hay(k));
+  E2.pv = 3;
   let oro = 0;
   if (an && !antes) {
     for (const H of L2) if ((H.esc || H.ap) && H.niv > 2 && E2.sab.includes(H.id)) oro += precioH(H);
@@ -3199,7 +3223,8 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     this.entrega(j);
     this.eco(j, {}, 1);
     if (j.dev) this.manda(j, { t: "av", m: "Los hechizos cambiaron. Ya sabes todos los nuevos de tu nivel y te devolvimos " + j.dev.toLocaleString("es") + " de oro al banco." });
-    if (j.prop) this.manda(j, { t: "av", k: "ev", m: "¡Los poderes ahora son nuestros! Ya sabes todos los de tu nivel." + (j.prop > 1 ? " También recuperaste los puntos del Árbol de poder que tenías en los de antes." : "") + " Abre el libro para verlos." });
+    if (j.prop === 4) this.manda(j, { t: "av", k: "ev", m: "El ataque básico ahora va aparte y en tu barra cabe una habilidad más. Abre el libro para verlas." });
+    else if (j.prop) this.manda(j, { t: "av", k: "ev", m: "¡Los poderes ahora son nuestros! Ya sabes todos los de tu nivel." + (j.prop > 1 ? " También recuperaste los puntos del Árbol de poder que tenías en los de antes." : "") + " Abre el libro para verlos." });
     {
       const l = this.misT(j);
       if (l.length) this.manda(j, { t: "tu", l });

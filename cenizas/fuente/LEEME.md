@@ -39,3 +39,8 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - Cuentas nuevas: `novato.mjs`. Pantallas: `pan142.mjs [en]`. Graficos ligeros: Ajustes, Graficos (`cenizas-graf`).
 - v143: `nueva()` traia `pv:1` y al mezclarse con las cuentas guardadas las daba por hechas: no recibian los poderes. Ahora `pv:2` se pone solo en `propiosH`. Nunca poner banderas de cambio de version en `nueva()`. Prueba: `paso143.mjs` (v141 -> v142 -> nuevo, con el mismo guardado). Premio diario: espera la respuesta del servidor (`dia143.mjs`).
 - v144: `mini.py` hace `mini1_Z.bin` (copia 1/6 de cada pieza de pueblo, criptas, bosque, puerto y alcantarillas); `minis()`/`ponMi` en main.js la dibujan mientras llega la grande. Si se rehace una pieza hay que volver a correrlo y cambiar el numero. `abre()` en tiras.js abre y corta los dibujos en otro hilo. Prueba: `mini_t.mjs [demora ms]`.
+
+## v146: el básico va aparte
+- `escalones.js`: hueco 12 (`BAS`) = básico (botón rojo grande `#ph12`, Espacio, clic). Huecos 0–4 = Rápida, Truco, Control, Fuerte, Supremo; `hueco1(H)` dice cuál le toca. `RAP` = las seis rápidas (nivel 4); el truco se aprende en el 14.
+- El básico pega cerca de la mitad (`KF[1]`), con un piso en niveles bajos (`reglas.js`) para que no baje al subir. Verlo con `basn.mjs`.
+- Migración: `h.pv=2` local y `E.pv=3` en el servidor (nunca en `nueva()`). Prueba: `srv/paso146.mjs`, `bas146.mjs`.

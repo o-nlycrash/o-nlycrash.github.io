@@ -94,3 +94,22 @@
 =Abre el libro para verlos.=>Open the book to see them.
 =Gráficos nuevos=>New graphics
 =Apágalo si tu aparato va lento. El juego se vuelve a abrir=>Turn it off if your device runs slow. The game will reopen
+
+=Básico=>Basic
+=Rápida=>Quick
+=Truco=>Trick
+=El botón rojo grande. No gasta maná y cada golpe acorta la espera del supremo.=>The big red button. It costs no mana and every hit shortens the ultimate's cooldown.
+=Daño que sale seguido: es lo que más vas a usar.=>Damage that is ready often: the one you will use the most.
+=Para moverte o quitártelos de encima.=>To move around or get them off you.
+=: el rojo grande; pega poco pero siempre está listo, no gasta maná y acorta la espera del supremo.=>: the big red one; it hits lightly but is always ready, costs no mana and shortens the ultimate's cooldown.
+=1, rápida=>1, quick
+=: tu daño de siempre.=>: your everyday damage.
+=2, truco=>2, trick
+=: para moverte o quitártelos de encima.=>: to move around or get them off you.
+=3, control=>3, control
+=4, fuerte=>4, strong
+=5, supremo=>5, ultimate
+=: guárdala para cuando estén juntos.=>: save it for when they are bunched up.
+=La habilidad=>Skill
+=se aprende en el nivel=>is learned at level
+=Puesto=>Equipped
