@@ -60,3 +60,10 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 
 ## v149: Medir mi aparato
 - Ajustes, Gráficos, "Medir mi aparato" (`mide.js`): apaga una parte del dibujo a la vez y da los milisegundos de cada una (leyendo un punto para esperar a la gráfica) y los cuadros perdidos caminando. Llega a /avisos como `medida ...`: su suelo, cu cuerpos, co contorno y luces, ef efectos, js preparar. En perdidos: 0 todo, 1 sin letreros, 2 sin botones, 3 sin cuerpos, 4 sin suelo, 5 menos nitidez, 6 nada, 7 todo otra vez. Prueba: `medir.mjs`.
+
+## v150: menos trabajo para la gráfica del teléfono
+- Medido en un iPhone a 120: suelo 1.8, cuerpos 2.7, contorno 2.2, efectos 1.8 ms; 205 a 318 cuadros perdidos cada 10 s.
+- `m.visible=undefined` para three es visible: los pedazos sin cargar se dibujaban en negro (los cuadros negros al entrar a la ciudad). `visible` siempre con false de verdad.
+- `huesos()`: las texturas de huesos se suben juntas antes de abrir el dibujo de cuerpos; subirlas en medio parte el dibujo en pedazos en los teléfonos.
+- `tapado()` y `veo`: la tierra de relleno y la zona vecina (suelo y segunda pasada de cuerpos) solo se dibujan si se ven. `clearDepth` antes de los efectos pasa al inicio.
+- `igualq.mjs`: el cuadro con atajos es idéntico al completo. `llam.mjs`: órdenes a la gráfica por pasada.
