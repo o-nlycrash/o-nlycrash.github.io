@@ -1,0 +1,11 @@
+import {abre} from './t.mjs';
+const v=+process.argv[2]||0,p=await abre({width:400,height:300});
+await p.evaluate(async v=>{await G3.elige(v);G3.empieza();window.err=0;window.mu=0;window.dmax=0;
+ window.camino=[[2.8,2],[0,12],[0,26]];for(let y=30;y<=96;y+=4)camino.push([G3.W3.camino(y),y]);const cf=G3.W3.datos().cofre;const k=window.kc=1+camino.findIndex(q=>q[1]>=82);camino.splice(k-1,0,[cf[0]+3,82],[cf[0]+1.6,82],[cf[0]+3,82]);camino.push([0,104],[0,112],[0,120],[1,132],[0,140],[0,148],[0,158],[0,164]);window.w=0;window.k_=1;window.at=0;let k_;
+ window.bot=n=>{const{yo,EN,K,C}=G3;for(let i=0;i<n;i++){if(!document.getElementById('fin').hidden){if(yo.muerto){mu++;document.getElementById('otra').click();w=Math.max(0,camino.findIndex(q=>q[1]>=yo.y-2));}else return 'FIN'}
+  const e=EN.filter(e=>!e.muerto&&e.al_).sort((a,b)=>Math.hypot(a.x-yo.x,a.y-yo.y)-Math.hypot(b.x-yo.x,b.y-yo.y))[0];let ir=null;
+  if(e){const d=Math.hypot(e.x-yo.x,e.y-yo.y);C.yaw=Math.atan2(e.y-yo.y,e.x-yo.x);if(i%7===0)G3.lanza(i/7%4|0);if(d>(v?7:2.2))ir=1;else ir=0;if(d<(v?14:3.4)&&i%5===0)G3.ataca();if(e.pre>0&&e.pre<.2&&d<4&&Math.random()<.5)G3.esquiva()}
+  else{while(camino[w]&&camino[w][1]<yo.y-3&&w!==kc)w++;const q=camino[w];if(!q)return 'sin camino';const d=Math.hypot(q[0]-yo.x,q[1]-yo.y);if(d<1.1){w++;continue}C.yaw=Math.atan2(q[1]-yo.y,q[0]-yo.x);ir=1}
+  const mv=Math.hypot(yo.x-(window.ox||0),yo.y-(window.oy||0));window.ox=yo.x;window.oy=yo.y;if(ir&&mv<.02&&!(window.at>0))window.at=25;if(window.at>0){window.at--;C.yaw+=(k_=window.k_||1)*1.4;if(window.at===0)window.k_=-(window.k_||1)}K.KeyW=ir?1:0;const cx=C.dr;av(1);dmax=Math.max(dmax,Math.abs(C.dr-cx));if(!isFinite(yo.x)||!isFinite(G3.cam.position.z))return 'NaN'}return 0}},v);
+let r;for(let k=0;k<160;k++){r=await p.evaluate(()=>bot(60));const s=await p.evaluate(()=>[G3.yo.x.toFixed(1),G3.yo.y.toFixed(1),G3.yo.v|0,w,G3.EN.length,mu,document.getElementById('obj').textContent,document.getElementById('ola').textContent,'cofre',G3.cof.toFixed(1),dmax.toFixed(2)].join(' '));if(k%8===0||r)console.log(k,s,r||'');if(k>40&&k%20===0)console.log(await p.evaluate(()=>JSON.stringify(G3.EN.map(e=>[e.f,+e.x.toFixed(1),+e.y.toFixed(1),+e.z.toFixed(2),e.al_,e.v|0,e.muerto|0,G3.libre(e.x,e.y)]))));if(r)break;await p.waitForTimeout(60)}
+process.exit()
