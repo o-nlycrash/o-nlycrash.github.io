@@ -20,3 +20,5 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 ## Graficos G2 (solo con VOR5; `?g=0` muestra los de antes)
 - `mat.js` personajes, `main.js` RELIEVE y color final, `mundo.js` ciudades y campo.
 - Personajes, NPC y monstruos (G2): `col_X.webp` es el color con el detalle original y `nor_X.webp` el relieve (R,G normales; B rincones y filos). Salen de `relieve/relieve.py` y `relieve/color.py` a partir del modelo en alta. `pincel()` de `main.js` los carga juntos; las monturas `m_*` siguen con `pin_`. Mirar todos lado a lado: `mesa.mjs`.
+- Armas y objetos (G2, `armas.js`): `caja/hoja/cil/bola` ponen bordes y el atributo `dt` (posicion y material: 1 metal, 2 madera, 3 cuero, 4 hueso, 5 brilla) que `mat.js` usa para vetas y rayones. Las siete armas de heroe se redefinen en el `Object.assign(ARMAS,...)`. Monturas: usan `col_/nor_` del animal base; el dragon tiene los suyos.
+- Ciudades y campo: `mundo.js` usa el mismo `RELIEVE` de `main.js`. Pendiente al pasar a oficial: volver a sacar las fotos quietas `cara_*` y `mon_*`.

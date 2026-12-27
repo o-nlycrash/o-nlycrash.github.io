@@ -1,0 +1,6 @@
+import {sirve,nav} from './nube.mjs'; import fs from 'fs'; const pu=9200+(process.pid%80),sv=sirve(pu),b=await nav(),[,,tag,qq='']=process.argv;
+for(const voc of [0,1,2,3,4,5]){const c=await b.newContext({viewport:{width:420,height:420},deviceScaleFactor:2}),p=await c.newPage();p.on('pageerror',e=>console.log('PE',voc,e.message));p.on('console',m=>m.type()=='error'&&/shader|WebGL|GL_/i.test(m.text())&&console.log(m.text().slice(0,500)));
+await p.goto(`http://localhost:${pu}/cenizas/poderes.html?dbg&voc=${voc}`+qq);await p.waitForFunction(()=>window.G,null,{timeout:90000});
+const r=await p.evaluate(async([voc])=>{await G.ya();setInterval(()=>{while(G.COLA_.length)G.COLA_.shift()()},20);await new Promise(r=>setTimeout(r,2500));G.t=1000;const s=document.createElement('style');s.textContent='body>*:not(#c){visibility:hidden!important}';document.head.append(s);for(const e of G.CO.ENEM)if(!e.D.fijo){e.vivo=false;e.x=e.x0=900;if(e.g)e.g.visible=false}G.yo.x=221.9;G.yo.y=-20.2;G.yo.a=-1.1;for(let k=0;k<20;k++){G.t+=16;G.paso(1/60);G.camara(1/60)}G.yo.a=-1.1;G.pinta(G.t);return Object.keys(G).join()},[voc]);if(!voc)console.log(r);
+await p.screenshot({path:`/tmp/he_${tag}${voc}.jpg`,type:'jpeg',quality:93,clip:{x:135,y:125,width:150,height:170}});await c.close()}
+await b.close();sv.close()
