@@ -57,3 +57,6 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - `MAS`/`rm`: mascara de 1/16 que dice donde hay cuerpos. El contorno se busca solo ahi (2 a 8 % de la pantalla). El cuadro final es identico (`masc.mjs`).
 - `hierve.mjs` + `hierve.py`: miden si el suelo tiembla al caminar. Dio 2 a 6 %: el suelo no era la causa. Leerlo con cuatro muestras no cambio casi nada y se quito.
 - `corto.mjs`: ningun boton encima de otro, de 296 a 844 de alto. `cuida.mjs`: la prueba del bajar y devolver detalle.
+
+## v149: Medir mi aparato
+- Ajustes, Gráficos, "Medir mi aparato" (`mide.js`): apaga una parte del dibujo a la vez y da los milisegundos de cada una (leyendo un punto para esperar a la gráfica) y los cuadros perdidos caminando. Llega a /avisos como `medida ...`: su suelo, cu cuerpos, co contorno y luces, ef efectos, js preparar. En perdidos: 0 todo, 1 sin letreros, 2 sin botones, 3 sin cuerpos, 4 sin suelo, 5 menos nitidez, 6 nada, 7 todo otra vez. Prueba: `medir.mjs`.

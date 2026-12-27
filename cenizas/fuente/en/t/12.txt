@@ -144,3 +144,29 @@
 =Parpadeo=>Blink
 =En cada número llevas una sola habilidad. Cámbiala cuando quieras, menos en plena pelea.=>Each number holds a single skill. Swap it whenever you like, except mid-fight.
 =En cada número llevas una sola. La primera la aprendes al subir de nivel; las otras te las enseña tu maestro. Se cambian en el libro, fuera de la pelea.=>Each number holds a single skill. You learn the first one by leveling up; your master teaches you the others. Swap them in the book, outside of combat.
+=Medir mi aparato=>Test my device
+=Dura unos 40 segundos y dice qué parte del dibujo le cuesta más. Hazlo en un lugar tranquilo: tu personaje camina solo=>Takes about 40 seconds and shows which part of the graphics costs the most. Do it somewhere quiet: your character walks on its own
+=Medir=>Test
+=Midiendo la gráfica…=>Testing the graphics…
+=No toques nada, dura unos 40 segundos.=>Don't touch anything, it takes about 40 seconds.
+=Todo como siempre=>Everything as usual
+=Sin nombres ni letreros=>No names or signs
+=Sin botones ni ventanas=>No buttons or windows
+=Sin personajes=>No characters
+=Sin suelo ni casas=>No ground or houses
+=Con menos nitidez=>Less sharpness
+=Sin dibujar nada=>Drawing nothing
+=Todo otra vez=>Everything again
+=Midiendo=>Testing
+=No se pudo terminar la medición=>The test could not finish
+=Inténtalo otra vez sin salir del juego.=>Try again without leaving the game.
+=Resultado de tu aparato=>Your device's result
+=Milisegundos por cuadro=>Milliseconds per frame
+=Tu pantalla da=>Your screen allows
+=Todo el dibujo=>All the drawing
+=Suelo y casas=>Ground and houses
+=Personajes=>Characters
+=Contorno y luces=>Outlines and lights
+=Efectos=>Effects
+=Preparar el cuadro=>Preparing the frame
+=Cuadros perdidos cada 10 segundos=>Lost frames every 10 seconds
