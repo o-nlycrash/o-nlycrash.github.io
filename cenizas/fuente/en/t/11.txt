@@ -720,9 +720,3 @@
 =¡En el aire!=>In the air!
 =¡Vórtice en llamas!=>Vortex in flames!
 =¡Colapso!=>Collapse!
-=Cámara=>Camera
-=La de siempre, desde arriba, o detrás de tu personaje. Puedes cambiar cuando quieras=>The usual one, from above, or behind your character. Switch whenever you like
-=Original=>Original
-=3ra persona=>3rd person
-=Arrastra el dedo en el lado izquierdo para caminar y en el derecho para girar la cámara.=>Drag on the left side to walk and on the right side to turn the camera.
-=Camina con W, A, S y D. Arrastra el ratón para girar la cámara.=>Walk with W, A, S and D. Drag the mouse to turn the camera.

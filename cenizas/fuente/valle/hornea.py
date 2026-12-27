@@ -136,7 +136,7 @@ for s_ in(-1,1): torno([(1.32,-.5),(1.32,.22),(1.20,.28),(1.05,.34),(1.0,.80),(1
 # el cofre va aparte en vivo
 CV,CF,CCo,_,_=PZ['cofre']
 V=np.concatenate(VV); print('caras',len(FF),'verts',len(V))
-sys.path.insert(0,'/home/claude/demo/tercera'); from copla import separa
+sys.path.insert(0,'/home/claude/demo/valle'); from copla import separa
 V0=V; MVs=separa(V,FF,None,range(len(FF)))
 P=[];F2=[];k=0
 for i,f in enumerate(FF):

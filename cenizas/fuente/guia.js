@@ -1,8 +1,8 @@
 // Primeros minutos: una indicacion a la vez, con flecha hacia donde hay que ir. Solo sale a quien empieza.
-import * as V3 from './tres.js'; import {heroes,guarda,vmax,aprendibles} from './reglas.js'; import {EQ} from './objetos.js'; import {MAESTRO,DONDE,precioH} from './maestros.js'; import * as MU from './mundo.js'; import {cuenta,mochila,dinero} from './depot.js'; import {de_} from './misiones.js'; import {ventana} from './depot.js'; import {tienda} from './tienda.js';
+import {heroes,guarda,vmax,aprendibles} from './reglas.js'; import {EQ} from './objetos.js'; import {MAESTRO,DONDE,precioH} from './maestros.js'; import * as MU from './mundo.js'; import {cuenta,mochila,dinero} from './depot.js'; import {de_} from './misiones.js'; import {ventana} from './depot.js'; import {tienda} from './tienda.js';
 const $=i=>document.getElementById(i),hip=Math.hypot; let C=null,k=-1,t=0,ini=null,tt=0; const h=()=>heroes[C.yo.i], todo=()=>mochila().reduce((a,o)=>a+o[1],0), vec=n=>C.NPCS.find(p=>p.n===n), ratas=()=>(h().bes||{}).rata||0;
 const CRIPTA=[31.5,-35.2], P=[
- {tx:()=>V3.on?C.toca?'Arrastra el dedo en el lado izquierdo para caminar y en el derecho para girar la cámara.':'Camina con W, A, S y D. Arrastra el ratón para girar la cámara.':C.toca?'Arrastra el dedo por la pantalla para caminar.':'Camina con W A S D, o haz clic en el suelo.',en(){ini=[C.yo.x,C.yo.y]},ok:()=>hip(C.yo.x-ini[0],C.yo.y-ini[1])>2.5},
+ {tx:()=>C.toca?'Arrastra el dedo por la pantalla para caminar.':'Camina con W A S D, o haz clic en el suelo.',en(){ini=[C.yo.x,C.yo.y]},ok:()=>hip(C.yo.x-ini[0],C.yo.y-ini[1])>2.5},
  {tx:()=>'Tobías necesita ayuda. Sigue la flecha y '+(C.toca?'toca':'pulsa E en')+' «Hablar con Tobías».',va(){const p=vec('Tobías');return p&&[p.x,p.y]},ok:()=>{const m=de_('Tobías');return !m||m.t!=='nueva'}},
  {tx:()=>'Las ratas están en la cripta. Sigue la flecha hasta el cementerio y baja.',va:()=>C.yo.x<60?CRIPTA:null,ok:()=>C.yo.x>60&&C.yo.x<115},
  {tx:()=>C.toca?'Toca una rata, o el botón rojo, y tu personaje la atacará solo.':'Haz clic en una rata, o pulsa Espacio, y tu personaje la atacará solo.',en(){ini=ratas()},ok:()=>ratas()>ini},
