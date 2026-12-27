@@ -1,5 +1,5 @@
 // Cacerias (elige un monstruo, vence la cantidad pedida y cobra; se repiten siempre) y premio diario con racha de 7 dias.
-import {OBJ,cuenta,suma,quita,cabe,cobra,mochila,LLENA} from './depot.js'; import {heroes,guarda,etapaExp} from './reglas.js'; import {EQ} from './objetos.js'; import {PREM,TROC,cambioDe} from './caz-datos.js'; import {ahora} from './onl.js'; import {ec,listo,SINR} from './eco.js';
+import {OBJ,cuenta,suma,quita,cabe,cobra,mochila,LLENA} from './depot.js'; import {heroes,guarda,etapaExp} from './reglas.js'; import {EQ} from './objetos.js'; import {PREM,TROC,cambioDe} from './caz-datos.js'; import {ahora} from './onl.js'; import {ec,pide,listo,SINR} from './eco.js';
 const N=n=>Math.floor(n).toLocaleString('es'), h=()=>heroes[C.yo.i]; let C,T,donde;
 // los de las zonas dibujadas a mano no estan en ninguna region: se dice donde a mano
 const FIJO={rata:['Cripta, bajo el cementerio',82,-19.5],lobo:['Bosque de las Sombras',192,-20],bandido:['Bosque de las Sombras',200.7,-12],ballestero:['Bosque de las Sombras',221.7,-2],arana:['Bosque de las Sombras, claro del este',221.7,3],esqueleto:['Cripta, bajo el cementerio',81,-8],quemado:['Fosas de Ceniza, bajo la cripta',142,-6],caido:['Fosas de Ceniza, bajo la cripta',146,-19],ahogado:['Alcantarillas de Puerto Bruma',383,-11]};
@@ -26,14 +26,14 @@ export function hojaCaz(){ const c=E(),H=h(); let s=msg?`<p class="cm" role="sta
   s+=`<h3>Canjear marcas<span>Tienes ${H.mar||0}</span></h3>`+TROC.map(([k,p],i)=>`<article class="cz ch"><i>${OBJ[k].i}</i><div><b>${OBJ[k].n}</b><small>${C.texto(k)}${H.n<EQ[k].nv?` · <u>nivel ${EQ[k].nv}</u>`:''}</small></div><button data-c="troca" data-i="${i}" ${(H.mar||0)<p?'disabled':''}>${p} marcas</button></article>`).join('')+'<p class="he">Las marcas se ganan en cada cacería y en el premio diario.</p>'; return s; }
 const pre=o=>`<b>${N(o.exp*etapaExp(h().n))}</b> de experiencia · <b>${N(o.oro)}</b> de oro · <b>${o.m}</b> marcas`;
 export function hojaDia(){ const r=racha(),P=PREM(h().n); let s=msg?`<p class="cm" role="status">${msg}</p>`:''; msg=''; return s+`<h3>Premio del día<span>${r.r?`Racha: ${r.r} ${r.r>1?'días':'día'}`:'Empieza tu racha'}</span></h3><div class="db"><button data-c="dia" ${r.ya?'disabled':''}>${r.ya?'Vuelve mañana':'Recoger el premio de hoy'}</button></div><div class="pd">${P.map((L,i)=>{const e=i<r.i||i===r.i&&r.ya?'ya':i===r.i?'hoy':'';return`<div class="${e}"><small>Día ${i+1}</small><span>${L.map(q=>`<i>${ico(q[0])}</i>`).join('')}</span><b>${L.map(nom).join('<br>')}</b></div>`}).join('')}</div><p class="he">Entra cada día y el premio crece. Si faltas un día, la racha empieza de nuevo.</p>`; }
-export function tocaCaz(b){ const c=E(),H=h(),d=b.dataset; if(d.c!=='ver'&&!listo()){mal(SINR);return}
+let esp=0; export function tocaCaz(b,rep=()=>0){ const c=E(),H=h(),d=b.dataset; if(d.c!=='ver'&&!listo()){mal(SINR);return}
   if(d.c==='toma'){const k=c.o[+d.i];if(!k)return;c.a=[k,0];ec('zt',{k});C.aviso('Cacería: '+hazO(k).n+' × '+T[k].n,2.6)}
   else if(d.c==='deja'){c.u=c.a[0];c.a=null;c.o=[];ec('zd')}
   else if(d.c==='ver'){const l=lugar(c.a[0]);if(l)C.verMapa(l.x,l.y);return 1}
   else if(d.c==='otras'){const p=cambio();if(!C.paga(p))mal('No te alcanza el oro.');else{ec('zo');c.o=sortea(c.o)}}
   else if(d.c==='cobra'){const o=hazO(c.a[0]);if(c.a[1]<o.n)return;ec('zc');c.u=o.k;c.a=null;c.o=[];c.h=(c.h||0)+1;H.mar=(H.mar||0)+o.m;cobra(o.oro);C.aviso('¡Cacería cumplida! +'+o.m+' marcas',3);C.exp(Math.round(o.exp*etapaExp(H.n)))}
   else if(d.c==='troca'){const[k,p]=TROC[+d.i];if((H.mar||0)<p)return;if(!cabe(k))mal('Tu mochila está llena.');else{ec('zm',{i:+d.i});H.mar-=p;suma(k,1);mal('Recibiste: '+OBJ[k].n+'. Está en tu mochila.')}}
-  else if(d.c==='dia'){const r=racha();if(r.ya)return;const L=PREM(H.n)[r.i];if(!espacio(L))mal('Tu mochila está llena. Haz espacio y vuelve.');else{ec('di',{z:new Date().getTimezoneOffset()});H.dia=[DIA(),r.r+1];L.forEach(da);mal('Recibiste: '+L.map(nom).join(', ')+'.');C.brilla()}}
+  else if(d.c==='dia'){const r=racha();if(r.ya||performance.now()-esp<6000)return;const L=PREM(H.n)[r.i];if(!espacio(L))mal('Tu mochila está llena. Haz espacio y vuelve.');else{ /* con cuenta se espera la respuesta del servidor: solo se dice que llego cuando de verdad llego */ const si=()=>{mal('Recibiste: '+L.map(nom).join(', ')+'.');C.brilla()}; if(pide('di',{z:new Date().getTimezoneOffset()},(q,m)=>{esp=0;m?mal(m):si();rep()}))esp=performance.now();else{H.dia=[DIA(),r.r+1];L.forEach(da);si()}}}
   guarda(); C.hud(); }
 export function arrancaCaz(c){ C=c;T=c.TIPOS;donde=c.donde }
 export const pruebaC={hojaCaz,hojaDia,tocaCaz,PREM,hazO,sortea,racha,lugar,POOL,DIA};

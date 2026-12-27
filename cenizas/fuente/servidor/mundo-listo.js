@@ -1895,7 +1895,7 @@ var golpeMax = (l) => {
   }
   return 3e6;
 };
-var nueva = (v) => ({ v, exp: 0, asc: 0, ben: 0, pv: 1, sab: HECH[v].filter((H) => H.niv <= 2).map((H) => H.id), ad: [], mon: [], mar: 0, eq: { arma: [INICIO[v], 0], escudo: v === 0 ? ["escudo", 0] : null, casco: null, torso: null, botas: null, amuleto: null, anillo: null }, sk: { arma: [10, 0], escudo: [10, 0], magia: [0, 0] }, ts: Date.now(), moch: [["gorro", 1], ["vida", 12], ["mana", 8], ["oro", 150], ["flecha", 60], ["calabaza", 3]], cofre: [], alm: [], band: [["carta", 1]], arc: [], banco: 0, mue: [], casa: null, mudo: 0, ...v === 4 ? { al: { rata: ALMAN } } : {}, lla: {}, mis: {}, caz: { h: 0, a: null }, dia: [0, 0, 0] });
+var nueva = (v) => ({ v, exp: 0, asc: 0, ben: 0, sab: HECH[v].filter((H) => H.niv <= 2).map((H) => H.id), ad: [], mon: [], mar: 0, eq: { arma: [INICIO[v], 0], escudo: v === 0 ? ["escudo", 0] : null, casco: null, torso: null, botas: null, amuleto: null, anillo: null }, sk: { arma: [10, 0], escudo: [10, 0], magia: [0, 0] }, ts: Date.now(), moch: [["gorro", 1], ["vida", 12], ["mana", 8], ["oro", 150], ["flecha", 60], ["calabaza", 3]], cofre: [], alm: [], band: [["carta", 1]], arc: [], banco: 0, mue: [], casa: null, mudo: 0, ...v === 4 ? { al: { rata: ALMAN } } : {}, lla: {}, mis: {}, caz: { h: 0, a: null }, dia: [0, 0, 0] });
 var objs = (L2, n) => (Array.isArray(L2) ? L2 : []).filter((o) => Array.isArray(o) && OB.has(o[0]) && Number.isInteger(o[1]) && o[1] > 0).slice(0, n).map((o) => o[2] > 0 && EQ[o[0]] ? [o[0], 1, Math.min(TOPE, o[2] | 0)] : [o[0], AP.has(o[0]) ? o[1] : 1]);
 var par = (a, mn) => Array.isArray(a) && Number.isFinite(a[0]) && Number.isFinite(a[1]) && a[0] >= mn && a[0] < 400 && a[1] >= 0 ? [Math.floor(a[0]), a[1]] : [mn, 0];
 function importa(v, g, chico, tope = 1e12) {
@@ -2475,10 +2475,11 @@ var ACC = {
   },
   di(E2, a) {
     const t = Date.now(), d = Math.floor((t - Math.max(-840, Math.min(840, +a.z || 0)) * 6e4) / 864e5);
-    if (E2.dia[0] >= d || t - (E2.dia[2] || 0) < 12 * 36e5) return "El premio de hoy ya lo recogiste.";
+    const z = Math.max(-840, Math.min(840, +a.z || 0));
+    if (E2.dia[0] >= d || E2.dia[3] !== void 0 && E2.dia[3] !== z && t - (E2.dia[2] || 0) < 12 * 36e5) return "El premio de hoy ya lo recogiste.";
     const r = E2.dia[0] === d - 1 ? E2.dia[1] : 0, L2 = PREM(nivDe(E2.exp))[r % 7];
     if (L2.filter(([k]) => k !== "marca" && !(AP.has(k) && E2.moch.some((o) => o[0] === k))).length > capM(E2) - E2.moch.length) return LLE;
-    E2.dia = [d, r + 1, t];
+    E2.dia = [d, r + 1, t, z];
     for (const [k, n] of L2) k === "marca" ? E2.mar += n : k === "oro" ? cobra(E2, n) : suma2(E2, k, n);
   },
   mc(E2, a) {
@@ -2682,10 +2683,15 @@ var viejo = async (u) => {
 };
 var SALEN = [{ "giro": 2, "tajo": 10, "torbellino": 12, "voluntad": 18, "onda": 24, "pielp": 28, "titan": 32, "filog": 42, "sentencia": 95, "marea0": 170, "cuchilla": 210, "quiebra": 300, "ejecuta": 360, "tempestad": 430, "fin0": 500 }, { "lluvia": 2, "clava": 5, "triple": 8, "voltereta": 8, "gracia": 10, "granada": 12, "perfora": 16, "diluvio": 18, "caldera": 20, "alba": 24, "juicio": 28, "cielo": 32, "enjambre": 170, "halo": 210, "gracia4": 250, "cometa": 300, "sentencia1": 360, "galaxia": 430, "fin1": 500 }, { "estallido": 2, "cadena": 4, "parpadeo": 8, "anillof": 12, "drena": 18, "meteoros": 20, "tormenta": 24, "flujo": 28, "solneg": 32, "orbe2": 170, "cadena4": 210, "vigor2": 250, "haz4": 300, "juicio2": 360, "meteoro4": 430, "fin2": 500 }, { "ventisca": 2, "zarza": 4, "raices": 6, "enreda": 8, "corteza": 12, "golpeh": 14, "espinas": 18, "invierno": 20, "granizo": 24, "renacer": 28, "abrazo": 130, "avalan3": 170, "zarzal": 210, "savia4": 250, "glaciar4": 300, "colera": 360, "diluvio3": 430, "fin3": 500 }, { "cambio": 8, "necro": 170, "coro": 210, "vinculo4": 250, "camino4": 300, "juicio4": 360, "legion4": 430, "fin4": 500 }];
 var propiosH = (E2) => {
-  if (E2.pv) return 0;
-  E2.pv = 1;
-  const n = nivDe(E2.exp), L2 = HECH[E2.v], hay = (k) => L2.some((H) => H.id === k), an = E2.sab.some((k) => !hay(k));
-  E2.sab = [.../* @__PURE__ */ new Set([...E2.sab.filter(hay), ...L2.filter((H) => H.niv <= n).map((H) => H.id)])];
+  if (E2.pv === 2) return 0;
+  const antes = E2.pv === void 0, n = nivDe(E2.exp), L2 = HECH[E2.v], hay = (k) => L2.some((H) => H.id === k), an = E2.sab.some((k) => !hay(k));
+  E2.pv = 2;
+  let oro = 0;
+  if (an && !antes) {
+    for (const H of L2) if ((H.esc || H.ap) && H.niv > 2 && E2.sab.includes(H.id)) oro += precioH(H);
+  }
+  E2.banco += oro;
+  E2.sab = [.../* @__PURE__ */ new Set([...E2.sab.filter(hay), ...L2.filter((H) => H.niv <= (an || antes ? n : 2)).map((H) => H.id)])];
   let p = 0;
   if (E2.arb) {
     for (const k in E2.arb) if (!["f", "v", "m", "d"].includes(k) && !hay(k)) {
@@ -3113,7 +3119,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
     j.res = null;
     m ? this.eco(j, { q, m, o: d.o }, 1) : this.eco(j, r ? { q, r, o: d.o } : { q });
     if (!m && (d.o === "tt" || d.o === "lg")) this.cambia(j);
-    if (!m && ["pr", "gb", "gk", "lu", "da", "ap", "as", "bo", "ad", "me", "cp", "f", "mc", "zm", "e", "lg", "tt", "en", "pg", "ca", "to", "lp"].includes(d.o) || !m && d.o === "c" && EQ[d.a && d.a.k]) this.escribe(j);
+    if (!m && ["di", "pr", "gb", "gk", "lu", "da", "ap", "as", "bo", "ad", "me", "cp", "f", "mc", "zm", "e", "lg", "tt", "en", "pg", "ca", "to", "lp"].includes(d.o) || !m && d.o === "c" && EQ[d.a && d.a.k]) this.escribe(j);
   }
   m_ae(j) {
     this.eco(j, {}, 1);
