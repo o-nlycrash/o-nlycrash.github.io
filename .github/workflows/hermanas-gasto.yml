@@ -1,0 +1,44 @@
+name: Ver cuanto gasta la hadita
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: hermanas-amiga
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 15deffcebc1fa28ac036b5cdb32e92f3
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: hermanas/fuente }
+      - name: Leer los totales (salen cifrados, porque este registro es publico)
+        working-directory: hermanas/fuente/amiga
+        run: |
+          export COD=$(openssl rand -hex 24)
+          H=$(printf '%s' "$COD" | sha256sum | cut -d' ' -f1)
+          npx --yes wrangler@4 deploy --var HUELLA_PRUEBA:$H >/dev/null
+          sleep 8
+          cat > /tmp/p.pem <<'P'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAr6jDu2H1C6Cor6rpxPUZ
+          DEXLgPtL7s4v92TEPaAPnG8uCOmNTq4A0jP1vxrLRO0Y/HPOIcOOY/sL1UNqeadx
+          nHPTgjz+EBkbc33SEgZWk5//drwDLBGj9KrHpIhX9R/K6HNiVFXKVfUsdNn3rR73
+          6idWE/g5WQR94DpEAp2/ZX7aJZ18eJmfN+63YrXIL61Qlaz3JeHq4yl2DTVquW77
+          H0wnZ3U1XEhstVzJybIW97Vy6yPjO/zOK/86wtfuVQlS1MXygCeIApjKCmg5xtan
+          +ezE5WKcQPqwzqIcP+hBZRpUdVu+nu9D/yRTaWmPN2cl52OyctfPCIcKOiTlCVtM
+          bq2n8+kUPLA1Ji4+d46SKDYSuWXhnHpxHHJxjJLScxiPyRNkkouZt+KqbmOp8lo/
+          +iLRYNq9sCAj1vkMleCRUATSybsAcBuzs3nyY1p5MUcSUvRmZeAZ8DedeuBdyE0i
+          ObWfKniD44SVwNTTEdxSz/dqt0DSTwnHUwypUZLfHa7JAgMBAAE=
+          -----END PUBLIC KEY-----
+          P
+          curl -s -X POST https://hermanas-amiga.mashauriona.workers.dev/uso -H 'content-type: application/json' -d "{\"cod\":\"$COD\"}" > /tmp/u.json
+          K=$(openssl rand -hex 32)
+          echo "LLAVE $(printf '%s' "$K" | openssl pkeyutl -encrypt -pubin -inkey /tmp/p.pem | base64 -w0)"
+          echo "DATOS $(openssl enc -aes-256-cbc -pbkdf2 -pass pass:$K -in /tmp/u.json | base64 -w0)"
+      - name: Quitar el permiso
+        if: always()
+        working-directory: hermanas/fuente/amiga
+        run: npx --yes wrangler@4 deploy >/dev/null

@@ -120,6 +120,11 @@ export default {
         const m = { n: 0, usd: 0 }; for (const c of l) { m.n += c.mes.n; m.usd += c.mes.usd; }
         return r({ l: l.flatMap((c, i) => c.l.map(q => ({ ...q, casa: i }))).sort((a, b) => b.t - a.t).slice(0, 250), gustos: l.flatMap(c => c.gustos), mes: { n: m.n, usd: +m.usd.toFixed(3), voz: await reg.gastado() }, casas: l.length - 1 });
       }
+      if (ruta === '/uso') { /* solo cuanto se ha gastado, sin nada de lo hablado */
+        if (!papa && !prueba) return r({ error: 'papa' }, 403);
+        const R_ = env.FAMILIA.get(env.FAMILIA.idFromName('registro')), l = [await env.FAMILIA.get(env.FAMILIA.idFromName(env.HUELLA)).dias()]; for (const c of await R_.casas()) l.push(await env.FAMILIA.get(env.FAMILIA.idFromName(await huella(c.id))).dias());
+        const m = {}; for (const c of l) for (const x of c) { const y = m[x.d] || (m[x.d] = { n: 0, usd: 0 }); y.n += x.n; y.usd += x.usd; } return r({ claude: m, nube: await R_.nube() });
+      }
       if (ruta === '/borrar') { if (!papa && !prueba) return r({ error: 'papa' }, 403); for (const c of await reg.casas()) await env.FAMILIA.get(env.FAMILIA.idFromName(await huella(c.id))).borrar(); await reg.borrar(); return r(await f.borrar()); }
       if (ruta === '/olvida') { if (!papa && !prueba) return r({ error: 'papa' }, 403); return r(await reg.olvida()); }
       if (ruta === '/habla') { const o = { decir: [] }; await habla(d, env, f, reg, x => { if (x.t) o.decir[x.n] = { i: x.l, t: x.t }; else if (x.a === undefined) Object.assign(o, x); }, ctx, false); return r(o); }
@@ -268,6 +273,8 @@ export class Familia extends DurableObject {
   guardaVoz(k, a) { const t = Date.now(); this.q.exec('INSERT OR REPLACE INTO dicho VALUES(?,?,?)', k, a, t); this.q.exec('DELETE FROM dicho WHERE t<?', t - 14 * 864e5); this.q.exec('DELETE FROM dicho WHERE k NOT IN (SELECT k FROM dicho ORDER BY t DESC LIMIT 3000)'); }
   oir(s) { const d = this.hoy(), c = s * NEU.segundo, g = this.gas(d); if (g.v + g.o + c > NEU.total) return false; this.q.exec('UPDATE gasto SET o=o+? WHERE d=?', c, d); return true; }
   diseno(usa) { const d = this.hoy(), g = this.gas(d); if (g.p >= MAX_DISENOS) return false; if (usa) this.q.exec('UPDATE gasto SET p=p+1 WHERE d=?', d); return true; }
+  dias() { return this.q.exec('SELECT d,n,ent,sal FROM uso ORDER BY d DESC LIMIT 60').toArray().map(x => ({ d: x.d, n: x.n, usd: x.ent * 1.25e-7 + x.sal * 5e-7 })); }
+  nube() { return this.q.exec('SELECT d,v,o,p FROM gasto ORDER BY d DESC LIMIT 60').toArray(); }
   gastado() { return +this.q.exec('SELECT v,o FROM gasto WHERE d LIKE ?', this.hoy().slice(0, 7) + '%').toArray().reduce((a, g) => a + Math.max(0, g.v + g.o - 10000) * 1.1e-5, 0).toFixed(3); }
   /* ---- registro de casas ---- */
   tablas() { this.q.exec('CREATE TABLE IF NOT EXISTS casa(id TEXT PRIMARY KEY, sala TEXT, t INTEGER)'); this.q.exec('CREATE TABLE IF NOT EXISTS red(ip TEXT PRIMARY KEY, id TEXT, t INTEGER)'); }
