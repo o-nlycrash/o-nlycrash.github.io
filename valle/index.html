@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="robots" content="noindex"><meta name="theme-color" content="#0b0e14">
+<title>Valle del Coloso (prueba)</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0e14;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#c{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b0e14 url(portada.jpg) center/cover;color:#f7efe0;transition:opacity .6s;text-align:center}
+#c::before{content:"";position:absolute;inset:0;background:rgba(8,9,14,.5)}
+#c>*{position:relative}h1{font-size:clamp(32px,7vw,64px);line-height:1.1;margin:0 20px 22px;font-weight:700;text-wrap:balance}
+#b{width:min(300px,70vw);height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}#b i{display:block;height:100%;width:0;background:#ff9a3d}
+#t{margin:16px 24px 0;font:16px/1.45 system-ui,sans-serif;min-height:48px;max-width:420px}
+</style></head><body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="c"><h1>Valle del Coloso</h1><div id="b"><i></i></div><div id="t">Cargando…</div></div>
+<script>
+const movil=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const n=movil?'valle_m':'valle',v='?v=05',c=document.getElementById('unity-canvas'),t=document.getElementById('t'),b=document.querySelector('#b i');
+document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());
+const fallo=m=>{t.textContent='No se pudo abrir el juego. Recarga la página y, si sigue igual, mándame esta línea: '+m};
+const s=document.createElement('script');s.src='Build/'+n+'.loader.js'+v;s.onerror=()=>fallo('no cargó el inicio');
+s.onload=()=>createUnityInstance(c,{dataUrl:'Build/'+n+'.data.unityweb'+v,frameworkUrl:'Build/valle.framework.js.unityweb'.replace('valle',n)+v,codeUrl:'Build/'+n+'.wasm.unityweb'+v,streamingAssetsUrl:'StreamingAssets',companyName:'OnlyCrash',productName:'Valle del Coloso',productVersion:'0.5',devicePixelRatio:movil?Math.min(devicePixelRatio||1,1.75):Math.min(devicePixelRatio||1,1.5),showBanner:(m,k)=>{if(k==='error')fallo(String(m).slice(0,160))}},p=>{b.style.width=(p*100)+'%';t.textContent=p<.9?'Cargando… '+Math.round(p*100)+' %':'Preparando el valle…'}).then(i=>{window.juego=i;const e=document.getElementById('c');e.style.opacity=0;setTimeout(()=>e.remove(),700);c.focus()}).catch(e=>fallo(String(e).slice(0,160)));
+document.body.appendChild(s);
+</script></body></html>
