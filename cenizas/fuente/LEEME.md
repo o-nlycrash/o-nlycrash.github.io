@@ -51,3 +51,9 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - Banderas nuevas de un poder: `libre` (se lanza sin nadie cerca), `huye` (sin apuntar, se aleja). `e.len` = monstruo en camara lenta. Buff `mentea` = la habilidad sale dos veces.
 - Medir: `ef.mjs 2 id,id` (daño real, pagina de `hazv.sh`) -> `poderes-ef.json`; `opm.mjs` compara cada opcion con la de siempre (60 = igual); `calv.mjs` y `tunpkv.mjs` ahora cuentan una sola habilidad por espacio, como en el juego.
 - Ver: `Z=1.9 node vermago.mjs id:t1,t2,t3`. Pruebas: `mago147.mjs`, `red147.mjs` (dos jugadores), `srv/ap147.mjs`.
+
+## v148: cuadros perdidos y pantalla bajita
+- El contador de cuadros promedia medio segundo: un cuadro perdido de vez en cuando se siente al caminar y aun asi marca 60. `cuida()` (main.js) los cuenta cada 10 s; si son muchos baja el detalle de los cuerpos un escalon (`SSL`), y si no ayuda lo devuelve. Avisa en /avisos con `ayuda 1` o `ayuda 0`.
+- `MAS`/`rm`: mascara de 1/16 que dice donde hay cuerpos. El contorno se busca solo ahi (2 a 8 % de la pantalla). El cuadro final es identico (`masc.mjs`).
+- `hierve.mjs` + `hierve.py`: miden si el suelo tiembla al caminar. Dio 2 a 6 %: el suelo no era la causa. Leerlo con cuatro muestras no cambio casi nada y se quito.
+- `corto.mjs`: ningun boton encima de otro, de 296 a 844 de alto. `cuida.mjs`: la prueba del bajar y devolver detalle.
