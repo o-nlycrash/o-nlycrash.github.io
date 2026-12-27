@@ -38,7 +38,7 @@ function ponVista(v){ vista=Math.max(1,Math.min(1.6,v));encuadra();try{localStor
 // ---------- tono comun (luz por escalones = aspecto pintado)
 
 const NS_=movil||LIG?8:14; // cuantos cuerpos pisan con sombra a la vez
-const U={fl:{value:new T.Vector2(1,1)},t:{value:0},pj:{value:[...Array(NS_)].map(()=>new T.Vector4(99,99,0,1))},tN:{value:null},};
+const U={cv:{value:new T.Vector3(1,1,1)},cw:{value:0},fl:{value:new T.Vector2(1,1)},t:{value:0},pj:{value:[...Array(NS_)].map(()=>new T.Vector4(99,99,0,1))},tN:{value:null},};
 { // ruido de pincel
   const n=128,d=new Uint8Array(n*n*4),r=[...Array(5)].map((_,o)=>{const s=4<<o;return{s,v:Float32Array.from({length:s*s},Math.random)}});
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){let a=0,w=0;r.forEach(({s,v},o)=>{const fx=x/n*s,fy=y/n*s,ix=fx|0,iy=fy|0,u=fx-ix,q=fy-iy,g=(i,j)=>v[(j%s)*s+i%s];const e=1/(1+o*.6);a+=e*((g(ix,iy)*(1-u)+g(ix+1,iy)*u)*(1-q)+(g(ix,iy+1)*(1-u)+g(ix+1,iy+1)*u)*q);w+=e});d.fill(a/w*255,(y*n+x)*4,(y*n+x)*4+4)}
@@ -83,6 +83,7 @@ fragmentShader:`precision highp float;precision highp sampler2D;in vec2 u;out ve
 float dp(vec4 c){return -20.+80.*(floor(c.r*255.+.5)*65536.+floor(c.g*255.+.5)*256.+floor(c.b*255.+.5))/16777215.;}
 float D(vec2 p){return -30.+110.*texture(tD,p).r;}
 vec2 dobla(vec2 a){ if(vo.z<=0.)return a; vec2 q=cc+(a-.5)*vs-vo.xy; float r=length(q); if(vo.w>0.){float f=smoothstep(vo.z,0.,r),n=vo.w*f*f*1.15,s=sin(n),k=cos(n);q=vec2(q.x*k-q.y*s,q.x*s+q.y*k)*(1.+vo.w*f*f*.85);} if(vr.z>0.){float g=(r-vr.x)/vr.y;q-=q/max(r,.001)*exp(-g*g)*vr.z;} return (vo.xy+q-cc)/vs+.5; }
+${G2?'uniform vec3 cv;uniform float cw;':''}
 void main(){ vec2 sm=cc+(u-.5)*vs; vec3 c=texture(tB,dobla(u)+du).rgb; /* se dobla el escenario, no los cuerpos: asi nunca te pierdes de vista */ float d=dp(texture(tZ,u+du));
  vec3 w=vec3(tg.x+sm.x,tg.y+sm.y*${SE.toFixed(6)}+(d-34.)*${CE.toFixed(6)},tg.z+sm.y*${CE.toFixed(6)}-(d-34.)*${SE.toFixed(6)});
  float s=1.; for(int i=0;i<${NS_};i++){vec2 r=(w.xy-pj[i].xy)/(vec2(.54,.42)*pj[i].w);if(dot(r,r)>1.)continue;float al=smoothstep(.35,.0,w.z-pj[i].z),lr=length(r);s*=(1.-.70*al*smoothstep(1.,.2,lr))*(1.-.66*al*smoothstep(.66,.12,lr));} c*=pow(s,.5);
@@ -111,12 +112,12 @@ ${NE?` vec4 g=texture(tG,u); float cd=D(u); bool pjv=g.r>.03&&g.r<.5&&cd<d+.06, 
   ink=se*.90; }
  c=c*(1.-ink)+vec3(.03,.035,.055)*ink;
 `} vec2 v=(u-vec2(.5,.48))/vec2(.62,.66); float r=length(v); c*=clamp(1.12-.62*pow(max(r-.35,0.),1.35),.28,1.);
- vec2 f=sm*.0125; float n=texture(tN,f+vec2(t*.0016,0.)).r*.7+texture(tN,f*2.3-vec2(t*.0022,.3)).r*.3; float fg=clamp((n-.28)*1.9-.38,0.,1.)*clamp(r*1.25-.55,0.,1.)*.95; c=mix(c,vec3(.20,.29,.36),clamp(fg,0.,.8));
+ vec2 f=sm*.0125; float n=texture(tN,f+vec2(t*.0016,0.)).r*.7+texture(tN,f*2.3-vec2(t*.0022,.3)).r*.3; float fg=clamp((n-.28)*1.9-.38,0.,1.)*clamp(r*1.25-.55,0.,1.)*.95; c=mix(c,${G2?'mix(vec3(.20,.29,.36),vec3(.13)*cv,cw)':'vec3(.20,.29,.36)'},clamp(fg,0.,.8));
  if(fu)c=texture(tC,u).rgb;
  if(vn>0.)c*=mix(vec3(1.),vec3(.20,.13,.16),vn*(pjv?.45:1.));
  vec3 G=vec3(0.); for(int i=0;i<${NG};i++){vec2 y=sm-gl[i].xy;G+=exp(-dot(y,y)/(gl[i].z*gl[i].z))*gl[i].w*(gl[i].z<0.?vec3(.08,.42,.80):vec3(.95,.36,.10));}
  if(vl>0.){vec2 y=sm-vo.xy;G+=exp(-dot(y,y)/10.)*vl*vc*(pjv?.22:1.);if(pjv)c*=1.+.45*min(vl,1.)*exp(-dot(y,y)/16.);}
- ${G2?'{float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.10);c=mix(c,c*c*(3.-2.*c),.28);c+=vec3(-.004,.000,.010)*(1.-smoothstep(0.,.25,l));c=max(c,0.);}':''}c=1.-(1.-clamp(c,0.,1.))*(1.-clamp(G,0.,.9)); o=vec4(pow(c,vec3(1./bri))*mix(1.,bri,.35),1.);}`});
+ ${G2?'{float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.10);c=mix(c,c*c*(3.-2.*c),.28);c+=vec3(-.004,.000,.010)*(1.-smoothstep(0.,.25,l))*(1.-cw);c=max(c,0.);}':''}c=1.-(1.-clamp(c,0.,1.))*(1.-clamp(G,0.,.9)); o=vec4(pow(c,vec3(1./bri))*mix(1.,bri,.35),1.);}`});
 S.matrixWorldAutoUpdate=false; const PS=new T.Scene(),PC=new T.OrthographicCamera(-1,1,1,-1,0,1); PS.add(new T.Mesh(new T.PlaneGeometry(2,2),P)); PS.children[0].frustumCulled=false;
 // ---------- colisiones (metros)
 const cajas=[[-7.75,-1.0,4.1,20],[-20,-7.35,-.75,20],[-7.75,-5.55,.05,4.4],[-5.75,-5.4,-.05,4.4],[-1.5,-1.15,-.05,4.4],[-5.75,-4.05,-.12,.25],[-2.85,-1.15,-.12,.25],
@@ -365,7 +366,10 @@ function camara(dt){ const hw=cam.right,hh=cam.top,W_=META.WM,H_=META.HM,z=zonaD
   let x=foco.x,y=foco.y; /* el suelo tambien va con la camara exacta: redondearlo a pixeles y correrlo despues hacia latir su nitidez al caminar */
   const vq=dt?Math.hypot(foco.x-fa_[0],foco.y-fa_[1])/dt:0; fa_[0]=foco.x;fa_[1]=foco.y; fa_[2]+=((vq>.25&&vq<30?1:0)-fa_[2])*Math.min(1,dt*10); if(fa_[2]<.999&&yo.g){yo.g.position.x+=(x-foco.x)*(1-fa_[2]);yo.g.position.y+=(y-foco.y)/SE*(1-fa_[2])} let ex=x+(foco.x-x)*fa_[2],ey=y+(foco.y-y)*fa_[2]; const sa=CO.sacude();if(sa&&AJ.sac){x+=sa[0];y+=sa[1];ex+=sa[0];ey+=sa[1]} const t=META.tgt,cy=v=>x0_?v*CE/SE:0,co=cy(ey),cr=cy(y); /* en el mundo abierto la camara avanza a ras de suelo, para que la profundidad no se salga de rango */
   RED[0]=x;RED[1]=y;RED[2]=t[1]+cr*CE;RED[3]=t[2]-cr*SE; DZ0=-cr; P.uniforms.cc.value.set(ex,ey); P.uniforms.tg.value.set(t[0],t[1]+co*CE,t[2]-co*SE); cam.position.set(t[0]+ex,t[1]+ey*SE-CE*34+co*CE,t[2]+ey*CE+SE*34-co*SE);cam.updateMatrixWorld(); }
-function pinta(ms){ luci.visible=zonaDe(yo.x)===3||!!(VEC&&VEC.z===3); U.t.value=ms/1000; const t=ms/5000*2*Math.PI; U.fl.value.set(1+.07*Math.sin(3*t)+.05*Math.sin(7*t+1),1+.08*Math.sin(4*t+2)+.05*Math.sin(9*t));
+// la luz de cada lugar bajo tierra: tierra parda, piedra fria, musgo verdoso, brasas en la de fuego...
+const LUZC={tierra:[1.75,1.12,.62],piedra:[1.42,1.10,.80],musgo:[1.25,1.32,.72],mz_negra:[1.45,.98,.92],arena:[1.55,1.10,.66],mz_gris:[1.42,1.08,.80],fuego:[2.35,.95,.42],mz_arena:[1.55,1.10,.66],hielo:[1.0,1.02,.98],morada:[1.5,.86,1.12],1:[1.22,1.04,.86],2:[1.55,1.02,.72],5:[1.15,1.14,.84]}; let cvZ=null;
+function luzCueva(){ const z=zonaDe(yo.x),p=z===7&&MU.pisoEn(yo.x,yo.y),q=z===7?LUZC[p?p.te:'piedra']||LUZC.piedra:LUZC[z],v=U.cv.value,b=q&&p&&p.te==='fuego'?1+.10*Math.sin(U.t.value*1.7)+.05*Math.sin(U.t.value*4.3):1; if(q)v.set(q[0]*b,q[1]*b,q[2]);else v.set(1,1,1); U.cw.value=q?1:0 }
+function pinta(ms){ if(G2)luzCueva(); luci.visible=zonaDe(yo.x)===3||!!(VEC&&VEC.z===3); U.t.value=ms/1000; const t=ms/5000*2*Math.PI; U.fl.value.set(1+.07*Math.sin(3*t)+.05*Math.sin(7*t+1),1+.08*Math.sin(4*t+2)+.05*Math.sin(9*t));
   const A=P.uniforms,F=U.fl.value,ex=A.cc.value.x,ey=A.cc.value.y,e2=A.tg.value.y,e3=A.tg.value.z,cx=RED[0],cy=RED[1],hw=cam.right,hh=cam.top; let n=0;
   {const v=VOR.vo,w=VOR.vw,r=VOR.vr;if(v){const[a,b]=pant(v[0],v[1],v[2]);A.vo.value.set(a,b,v[3],v[4])}else A.vo.value.set(0,0,0,0);w?A.vw.value.set(...w):A.vw.value.set(0,0,1,0);r?A.vr.value.set(...r):A.vr.value.set(0,1,0);A.vl.value=v&&VOR.luz||0;A.vm.value=VOR.modo;A.vn.value=VOR.noche;A.vc.value.set(...VOR.col)}
   for(const g of PASA)if(n<6)A.gl.value[n++].set(g.x,g.y,g.r,g.w*(1-g.t/g.d));

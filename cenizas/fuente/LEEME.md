@@ -26,3 +26,6 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - El relieve se calcula una sola vez por pedazo: `relieva()` en el pueblo y al componer en `mundo.js`.
 - Carga del mundo: `adelanta()` baja lo de alrededor antes de llegar, el margen crece hacia donde caminas, y si falta una pieza el pedazo sale con lo que hay (`c.pro`) y se completa con fundido. Medir huecos con internet lento: `entra.mjs pagina espera_ms KB/s velocidad`.
 - Carga con el juego corriendo: `real.mjs espera KB/s cpu viaje|pie segundos` (con `LENTA=1` camina a paso de 60 cuadros). `fila()` en `tiras.js`: lo del suelo (`alto`) sube antes que la gente; `calma()` hace esperar a vecinos y monstruos mientras `MU.faltan()`. `fondo()` en `mundo.js` pinta el color del suelo donde falta un pedazo (colores en COLS, sacados de los `s_*.bin`), asi nunca sale negro.
+
+## Luz bajo tierra (página de prueba)
+`cv`/`cw` (uniforms en `U`, usados en `tono()`): afuera la luz de fondo es la luna; en criptas, alcantarillas y cuevas cada tipo tiene su color en `LUZC` (main.js, `luzCueva()`), y el vacío queda negro. Prueba: `pruebas/cue_.mjs TAG QUERY 'nombre,x,y;…'`.

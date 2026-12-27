@@ -1,11 +1,13 @@
 // luz por escalones y material de los personajes; lo usan el juego y la vista previa de la creacion
 import * as T from 'three';
 export const G2=typeof __VORT__!=='undefined'&&__VORT__&&!/[?&]g=0/.test(globalThis.location?location.search:''); // graficos nuevos, solo en la pagina de prueba; con ?g=0 se ven los de antes
+// cv: color de la luz de fondo; afuera es la luna (1,1,1), bajo tierra cada cueva trae la suya. cw: 1 bajo tierra
 export const TONO=G2?`
+uniform vec3 cv;uniform float cw;
 vec3 tono(vec3 m,vec3 a,vec3 b){
-  float g=dot(m,vec3(.299,.587,.114)); vec3 mo=(vec3(g)+(m-g)*.90)*vec3(.86,.98,1.06)*1.04;
+  float g=dot(m,vec3(.299,.587,.114)); vec3 mo=(vec3(g)+(m-g)*.90)*vec3(.86,.98,1.06)*1.04*cv;
   vec3 L=mo+a*1.85*fl.x+b*2.1*fl.y; float Y=dot(L,vec3(.299,.587,.114))+1e-5; float q=sqrt(Y/(1.+Y*.50))*11.; float f=floor(q); float r=clamp((q-f-.5)*1.7+.5,0.,1.);
-  float s=.66*q/11.+.34*(f+r)/11.; s=mix(s,s*s*(3.-2.*s),.30); vec3 o=L*(s*s/Y); float l=dot(o,vec3(.299,.587,.114)); o=max(vec3(0.),l+(o-l)*1.24); o+=vec3(-.002,.001,.008)*(1.-smoothstep(0.,.12,l)); return pow(min(o,vec3(1.4)),vec3(1./2.2)); }`:`
+  float s=.66*q/11.+.34*(f+r)/11.; s=mix(s,s*s*(3.-2.*s),.30); vec3 o=L*(s*s/Y); float l=dot(o,vec3(.299,.587,.114)); o=max(vec3(0.),l+(o-l)*1.24); o+=vec3(-.002,.001,.008)*(1.-smoothstep(0.,.12,l))*(1.-cw); return pow(min(o,vec3(1.4)),vec3(1./2.2)); }`:`
 vec3 tono(vec3 m,vec3 a,vec3 b){
   float g=dot(m,vec3(.299,.587,.114)); vec3 mo=(vec3(g)+(m-g)*.72)*vec3(.86,.97,1.)*.95;
   vec3 L=mo+a*1.7*fl.x+b*2.*fl.y; float Y=dot(L,vec3(.299,.587,.114))+1e-5; float q=sqrt(Y/(1.+Y*.55))*11.; float f=floor(q); float r=clamp((q-f-.5)*2.2+.5,0.,1.);
@@ -13,7 +15,7 @@ vec3 tono(vec3 m,vec3 a,vec3 b){
 // color por zonas: la plantilla dice que punto es de cada zona (nunca se decide por el color), y se conserva la sombra pintada
 const TINTA=`float wg=0.,tw=0.;vec3 tc=vec3(1.);{vec2 P=vu*1024.,fw=max(abs(dFdx(P)),abs(dFdy(P))),b=P-.5,f=smoothstep(.15,.85,fract(b));bool ce=max(fw.x,fw.y)<1.;vec4 S=vec4(0.);vec3 U=vec3(0.);for(int i=0;i<4;i++){vec2 q=vec2(i&1,i>>1);float w=ce?mix(1.-f.x,f.x,q.x)*mix(1.-f.y,f.y,q.y):.25;vec3 z=texelFetch(zon,ivec2(clamp(ce?floor(b)+q:P+(q-.5)*fw*.5,vec2(0.),vec2(1023.))),0).rgb;int n=int(z.r*7.97+.5);if(n<1)continue;vec4 C=zc[n-1];float k=z.g*1.992;vec3 c=C.rgb*min(k,1.)*mix(vec3(.80,.86,1.10),vec3(1.),smoothstep(.15,.95,k));c+=(vec3(1.)-c)*clamp((k-1.)*.60,0.,.50);w*=1.-z.b;S+=vec4(c*C.a,C.a)*w;U+=C.rgb*C.a*w;if(n==4)wg+=w;}tx=tx*(1.-S.a)+S.rgb;tw=S.a;if(S.a>.01)tc=U/S.a;wg*=zb;}`; // zon: R = numero de la pieza (exacto, no se mezcla), G = sombreado limpio
 const LISO=new T.DataTexture(new Uint8Array([128,128,158,255]),1,1);LISO.needsUpdate=true; // sin mapa de relieve
-export const creaMat=({U,LP,LC,NL,NE})=>(map,id,bo=1,ga=1,br=0,ti=[1,1,1],tj=null)=>new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:{...(G2?{nor:{value:map&&map.userData&&map.userData.nor||LISO},kn:{value:map&&map.userData&&map.userData.nor?1:0}}:{}),ojo:{value:new T.Vector3(0,-.656,.755)},...U,...(tj?{zon:{value:tj.zon},zc:{value:tj.zc},zb:{value:tj.zb||0}}:{}),map:{value:map},id:{value:id},bo:{value:bo},ga:{value:ga},br:{value:br},ti:{value:new T.Vector3(...ti)},lp:{value:LP},lc:{value:LC}},vertexShader:`
+export const creaMat=({U,LP,LC,NL,NE})=>(map,id,bo=1,ga=1,br=0,ti=[1,1,1],tj=null)=>new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:{...(G2?{cv:{value:new T.Vector3(1,1,1)},cw:{value:0},nor:{value:map&&map.userData&&map.userData.nor||LISO},kn:{value:map&&map.userData&&map.userData.nor?1:0}}:{}),ojo:{value:new T.Vector3(0,-.656,.755)},...U,...(tj?{zon:{value:tj.zon},zc:{value:tj.zc},zb:{value:tj.zb||0}}:{}),map:{value:map},id:{value:id},bo:{value:bo},ga:{value:ga},br:{value:br},ti:{value:new T.Vector3(...ti)},lp:{value:LP},lc:{value:LC}},vertexShader:`
 #include <common>
 #include <skinning_pars_vertex>
 out vec2 vu;out vec3 vn,vw;${G2?'in vec4 dt;out vec4 vd;':''}
