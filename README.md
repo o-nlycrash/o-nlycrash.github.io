@@ -1,3 +1,6 @@
+> **En pausa desde el 27 dic 2026.** La portada solo muestra un aviso. El juego completo está guardado en la rama `archivo-ciudad-onlycrash`; para volver a abrirlo, restaura de ahí `index.html`, `game.js`, `three.module.min.js`, `events.json` y `sfx/`.
+> No borrar `firebase-config.js`, `icono-*.png`, las reglas ni el proyecto de Firebase: los usan Cenizas y Hermanas.
+
 # Ciudad OnlyCrash
 
 Juego web de la comunidad de [@o_nlycrash](https://www.tiktok.com/@o_nlycrash): crea tu personaje (hombre o mujer), únete a un barrio, elige vocación, atrapa bichos raros, baja a las mazmorras y gana puntos en el estadio.
