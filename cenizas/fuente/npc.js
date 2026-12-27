@@ -44,10 +44,10 @@ export const NPCS=[
   d:['Este casco estará listo antes del invierno. Si el invierno espera.','La madera la traen del bosque. Desde que despertó el Guardián Maldito, cuesta el doble.']},
  {f:'guardia',n:'Garrido',o:'Guardia del puerto',x:269.20,y:4.20,a:-1.57,g:'look_around',alc:1.9,
   d:['Bienvenido a Puerto Bruma. Aquí adentro estás a salvo.','El depósito grande está a la derecha del malecón. La taberna, junto a la plaza del ancla.']},
- {f:'Caballero',voc:0,n:'Estatua del caballero',o:'Entrena mientras no estás',piedra:1,x:-10,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1},
- {f:'Paladin',voc:1,n:'Estatua de la ballesta',o:'Entrena mientras no estás',piedra:1,x:-8.4,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1},
- {f:'MagoNuevo',voc:2,n:'Estatua del archimago',o:'Entrena mientras no estás',piedra:1,x:-6.8,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1},
- {f:'Druida',voc:3,n:'Estatua del druida',o:'Entrena mientras no estás',piedra:1,x:-5.2,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1},
- {f:'InvocM',voc:4,n:'Estatua del invocador',o:'Entrena mientras no estás',piedra:1,x:-3.6,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1},
- {f:'MonjeM',voc:5,n:'Estatua del monje',o:'Entrena mientras no estás',piedra:1,x:-2.0,y:-35.9,a:-1.57,g:'idle',alc:1.6,d:['...'],ti:[.86,.90,.96],ga:1.1}
+ {f:'Caballero',voc:0,n:'Estatua del caballero',o:'Entrena mientras no estás',piedra:1,casa:5,e:1.36,x:-10.55,y:-31.3,a:-1.57,g:'idle',alc:1.35,d:['...'],ti:[.86,.90,.96],ga:1.1},
+ {f:'Paladin',voc:1,n:'Estatua de la ballesta',o:'Entrena mientras no estás',piedra:1,casa:5,e:1.36,x:-9.62,y:-31.3,a:-1.57,g:'idle',alc:1.35,d:['...'],ti:[.86,.90,.96],ga:1.1},
+ {f:'MagoNuevo',voc:2,n:'Estatua del archimago',o:'Entrena mientras no estás',piedra:1,casa:5,e:1.36,x:-7.98,y:-31.3,a:-1.57,g:'idle',alc:1.35,d:['...'],ti:[.86,.90,.96],ga:1.1},
+ {f:'Druida',voc:3,n:'Estatua del druida',o:'Entrena mientras no estás',piedra:1,casa:5,e:1.36,x:-7.05,y:-31.3,a:-1.57,g:'idle',alc:1.35,d:['...'],ti:[.86,.90,.96],ga:1.1},
+ {f:'InvocM',voc:4,n:'Estatua del invocador',o:'Entrena mientras no estás',piedra:1,casa:5,e:1.36,x:-10.55,y:-33.2,a:-1.15,g:'idle',alc:1.35,d:['...'],ti:[.86,.90,.96],ga:1.1},
+ {f:'MonjeM',voc:5,n:'Estatua del monje',o:'Entrena mientras no estás',piedra:1,casa:5,e:1.36,x:-7.05,y:-33.2,a:-1.99,g:'idle',alc:1.35,d:['...'],ti:[.86,.90,.96],ga:1.1}
 ];

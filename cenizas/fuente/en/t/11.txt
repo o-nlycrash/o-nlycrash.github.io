@@ -529,3 +529,6 @@
 =Entrenar=>Train
 =Todas tus mochilas están llenas. Compra otra con el botón + de tu mochila.=>All your backpacks are full. Buy another one with the + button in your backpack.
 =Todas tus mochilas están llenas.=>All your backpacks are full.
+=Santuario de los Héroes=>Shrine of Heroes
+=Seis héroes de piedra entrenan bajo techo, de día y de noche, y ninguno suda. Sal por su puerta, baja a la calle y da dos pasos hacia Roderic. Cava ahí.=>Six heroes of stone train under a roof, day and night, and not one of them sweats. Leave through their door, step down to the street and take two steps toward Roderic. Dig there.
+=En el pueblo de inicio están dentro del Santuario de los Héroes, al sur, la casa de techo azul a la izquierda de donde está Roderic. También hay salas con estatuas en Valdoria, Khazgar, Dar-Zahir, Edrath, Skarnheim y Rathmoor. Elige qué practicar y cierra el juego: tu personaje sigue mejorando mientras no estás.=>In the starting village they are inside the Shrine of Heroes, to the south, the house with the blue roof to the left of Roderic. There are also statue halls in Valdoria, Khazgar, Dar-Zahir, Edrath, Skarnheim and Rathmoor. Choose what to practice and close the game: your character keeps improving while you're away.
