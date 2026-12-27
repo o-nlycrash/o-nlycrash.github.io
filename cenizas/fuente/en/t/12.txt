@@ -113,3 +113,34 @@
 =La habilidad=>Skill
 =se aprende en el nivel=>is learned at level
 =Puesto=>Equipped
+
+=En plena pelea no se pueden cambiar. Aléjate un momento.=>You can't swap skills mid-fight. Step away for a moment.
+=¡Todo sale doble!=>Everything lands twice!
+=Fragmentos de hielo=>Ice shards
+=Cinco astillas que enfrían. Al que ya está frío le entran más hondo.=>Five shards that chill. They bite deeper into anyone already cold.
+=Arco eléctrico=>Electric arc
+=Un arco que salta entre cinco enemigos y vuelve a empezar si se le acaban.=>An arc that jumps between five enemies and starts over if it runs out of them.
+=Rayo ardiente=>Burning ray
+=Un chorro de fuego que sigue al enemigo. Cuanto más tiempo lo toca, más le quema.=>A stream of fire that follows the enemy. The longer it touches them, the more it burns.
+=Desapareces y apareces en otro sitio. Donde estabas queda una chispa que revienta.=>You vanish and appear somewhere else. A spark stays where you were and bursts.
+=Escudo de llamas=>Flame shield
+=Dos segundos sin que nada te toque, mientras quemas a los que tengas pegados.=>Two seconds in which nothing touches you while you burn everyone close.
+=Anillo helado=>Frozen ring
+=El hielo sale de tus pies y les clava los suyos al suelo.=>Ice spreads from your feet and nails theirs to the ground.
+=Muro de fuego=>Wall of fire
+=Una pared de llamas que corta el paso. Todo el que la cruce sale ardiendo.=>A wall of flames that bars the way. Anyone who crosses it comes out burning.
+=Reloj roto=>Broken clock
+=Ahí dentro todos van lentísimos, y hasta sus disparos. Si tú también estás dentro, tus esperas corren al doble.=>Inside, everyone slows to a crawl, even their shots. If you are inside too, your cooldowns run twice as fast.
+=Hidra=>Hydra
+=Tres cabezas de fuego brotan donde las pongas y disparan solas durante ocho segundos.=>Three heads of fire rise where you place them and shoot on their own for eight seconds.
+=Orbe helado=>Frozen orb
+=Una esfera que avanza despacio soltando astillas a todos lados y al final revienta.=>A sphere that drifts forward throwing shards everywhere and bursts at the end.
+=Ventisca eterna=>Endless blizzard
+=Una tormenta enorme que camina contigo y termina congelándolo todo.=>A huge storm that walks with you and ends up freezing everything.
+=Mente abierta=>Open mind
+=Ocho segundos en los que cada habilidad tuya, del 1 al 4, sale dos veces.=>Eight seconds in which each of your skills, 1 to 4, goes off twice.
+=Serpiente de lava=>Lava serpent
+=Una serpiente nada bajo el suelo, los encierra en su anillo, lo aprieta y muerde.=>A serpent swims under the ground, traps them in its coil, tightens it and bites.
+=Parpadeo=>Blink
+=En cada número llevas una sola habilidad. Cámbiala cuando quieras, menos en plena pelea.=>Each number holds a single skill. Swap it whenever you like, except mid-fight.
+=En cada número llevas una sola. La primera la aprendes al subir de nivel; las otras te las enseña tu maestro. Se cambian en el libro, fuera de la pelea.=>Each number holds a single skill. You learn the first one by leveling up; your master teaches you the others. Swap them in the book, outside of combat.

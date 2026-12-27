@@ -1,0 +1,4 @@
+// cada opcion del mago contra la de siempre de su espacio: ritmo de caza y jefes. 100 = igual
+import {MAG2} from './mago-datos.js'; const S=await import('./usov.mjs'),{R,LLEVA}=S;
+const JJ=S.jefes.filter(D=>!/^av_/.test(D.clv||D.k)); const mide=(n,z=3)=>{const L=S.cerca(n*.95),J=JJ.map(D=>[D,Math.abs(Math.log(D.L/Math.max(n,11)))]).sort((a,b)=>a[1]-b[1]).slice(0,4).map(q=>q[0]);S.viste(2,n);const o=[0,0,0];for(let v=0;v<z;v++){for(const D of L){o[0]+=S.pelea(2,n,[D]).dps;o[1]+=S.pelea(2,n,[D,D,D,D]).dps}for(const D of J)for(let k=0;k<3;k++)o[2]+=S.pelea(2,n,[D],{jefe:1}).dps||0}return o};
+for(const n of[40,75,150,300]){LLEVA[2]={};const b=mide(n,5);console.log('nivel',n);for(const q of MAG2){const H=R.HECH[2].find(H=>H.id===q[0]);if(H.niv>n)continue;LLEVA[2]={[R.hueco1(H)]:H.id};const m=mide(n);console.log('  ',R.hueco1(H)+1,H.id.padEnd(10),m.map((x,i)=>(x/b[i]*100).toFixed(0)).join('  '))}}process.exit()

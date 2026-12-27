@@ -44,3 +44,10 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - `escalones.js`: hueco 12 (`BAS`) = básico (botón rojo grande `#ph12`, Espacio, clic). Huecos 0–4 = Rápida, Truco, Control, Fuerte, Supremo; `hueco1(H)` dice cuál le toca. `RAP` = las seis rápidas (nivel 4); el truco se aprende en el 14.
 - El básico pega cerca de la mitad (`KF[1]`), con un piso en niveles bajos (`reglas.js`) para que no baje al subir. Verlo con `basn.mjs`.
 - Migración: `h.pv=2` local y `E.pv=3` en el servidor (nunca en `nueva()`). Prueba: `srv/paso146.mjs`, `bas146.mjs`.
+
+## v147: cuatro opciones por espacio (mago listo; faltan las otras cinco)
+- Datos en `mago-datos.js` (`MAG2`, iconos `DM2`), efectos en `mago.js` (`mago2`, se mezcla en `propios.js`). `nue:1` = se compra con el maestro y nunca se regala. `GRATIS` (`escalones.js`) = la primera de cada espacio: precio 0 y llega sola (`regala()` en `combate.js`).
+- Para otra vocacion: copiar ese par de archivos, poner los ids en las listas de `escalones.js` (papel, `RAP`, `CDX`) y en `en/igual.txt`, y los textos en `en/t`.
+- Banderas nuevas de un poder: `libre` (se lanza sin nadie cerca), `huye` (sin apuntar, se aleja). `e.len` = monstruo en camara lenta. Buff `mentea` = la habilidad sale dos veces.
+- Medir: `ef.mjs 2 id,id` (daño real, pagina de `hazv.sh`) -> `poderes-ef.json`; `opm.mjs` compara cada opcion con la de siempre (60 = igual); `calv.mjs` y `tunpkv.mjs` ahora cuentan una sola habilidad por espacio, como en el juego.
+- Ver: `Z=1.9 node vermago.mjs id:t1,t2,t3`. Pruebas: `mago147.mjs`, `red147.mjs` (dos jugadores), `srv/ap147.mjs`.

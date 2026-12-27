@@ -1,6 +1,6 @@
 // Efectos de combate: una sola llamada de dibujo con cuadros de cara a la camara.
 import {OI} from './oido.js'; import {A} from './ajustes.js'; import * as T from 'three';
-const N=420;
+const N=480;
 export const F={CHISPA:0,ANILLO:1,TAJO:2,FUEGO:3,VIROTE:4,HIELO:5,DESTELLO:6,COLUMNA:7,MARCO:8,HUMO:9,CRUZ:10,COPO:11,RAYO:12,HAZ:13,ESPINA:14,SOMBRA:15,ESPADA:16,BURBUJA:17,HOJA:18,GRIETA:19,PIEDRA:20,CRUZTAJO:21,LANZA:22,ALAS:23,OJO:24,SELLO:25,CALAVERA:26,ASTAS:27,MURO:28,LLAMITA:29,PISO:30,QUEMA:31,ONDA:32,NOVA:33,REMOLINO:34,ESTELA:35,BOOM:36,HUESO:37,GUADANA:38,ANIMA:39,AGUJERO:40,SOLNEG:41,RANGO:42,CAMINO:43,ABANICO:44};
 export const vivos=[];const yaCuadro=[];
 const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3)); g.setIndex([0,1,2,0,2,3]);
@@ -18,7 +18,7 @@ void main(){ float r=length(q),u=c.a,A=atan(q.y,q.x); vec3 C=c.rgb,o=vec3(0.); f
  else if(m==2){ // barrido en media luna
    float ar=(A+2.2)/4.4, ca=u*1.55; float w=smoothstep(ca,ca-.10,ar)*smoothstep(ca-.75,ca,ar)*step(0.,ar)*step(ar,1.); float R=smoothstep(1.,.95,r)*smoothstep(.98-.48*w,1.-.42*w,r); float f=w*R; o=mix(C,vec3(1.),smoothstep(.80,.92,r)*.85)*f; a=f*.55; }
  else if(m==3){ // llama viva
-   float n=ns(q*2.6+vec2(-t*9.,t*2.)); vec2 p=q; p.x=p.x*.72+.18; float d=length(p*vec2(1.,1.25+max(0.,-q.x)*.8))+(n-.5)*.55*smoothstep(.5,-1.,q.x); float e=step(d,.62); o=mix(vec3(.85,.16,.03),vec3(1.,.50,.08),step(d,.48));o=mix(o,vec3(1.,.86,.35),step(d,.33));o=mix(o,vec3(1.,1.,.85),step(d,.17)); o*=e; a=e; float gl=exp(-r*r*4.)*.5; o+=vec3(1.,.35,.08)*gl*(1.-e)*smoothstep(1.,.7,r); }
+   float n=ns(q*2.6+vec2(-t*9.,t*2.)); vec2 p=q; p.x=p.x*.72+.18; float d=length(p*vec2(1.,1.25+max(0.,-q.x)*2.3))+(n-.5)*.55*smoothstep(.5,-1.,q.x)+smoothstep(-.72,-1.,q.x)*.4; float e=step(d,.62); o=mix(vec3(.85,.16,.03),vec3(1.,.50,.08),step(d,.48));o=mix(o,vec3(1.,.86,.35),step(d,.33));o=mix(o,vec3(1.,1.,.85),step(d,.17)); o*=e; a=e; float gl=exp(-r*r*4.)*.5; o+=vec3(1.,.35,.08)*gl*(1.-e)*smoothstep(1.,.7,r); }
  else if(m==4){ float y=abs(q.y),x=q.x; float cu=step(y,.16)*step(-.75,x)*step(x,.62); float pt=step(y,.42*(1.-(x-.5)/.5))*step(.5,x); float pl=step(y,.5*(1.-abs(x+.72)/.2))*step(-.92,x)*step(x,-.52); float f=max(max(cu,pt),pl); float b=max(max(step(y,.34)*step(-.8,x)*step(x,.62),step(y,.62*(1.-(x-.44)/.56))*step(.44,x)),step(y,.75*(1.-abs(x+.72)/.27))); o=mix(vec3(.03,.035,.055),mix(C,vec3(.95,.97,1.),pt),f)*max(b,f); a=max(b,f); }
  else if(m==5){ float d=abs(q.y)*1.0+abs(q.x)*.95; float w=abs(q.y)/max(.001,(1.-abs(q.x+.2))); float f=step(d,.80),b=step(d,.98); vec3 z=mix(C,vec3(.92,.99,1.),step(q.y,.02)*.65); z=mix(z,C*.62,step(.0,q.y)*step(.42,abs(q.y)/max(.05,.80-abs(q.x)*.95))); o=mix(vec3(.05,.10,.18),z,f)*b; a=b; }
  else if(m==6){ vec2 p=abs(q); float s=p.x*p.y*22.+r*r*1.1; float f=step(s,(1.-u)*.95); o=mix(C,vec3(1.),step(s,(1.-u)*.4))*f; a=f*.6; float gl=exp(-r*r*5.)*(1.-u)*.6; o+=C*gl*(1.-f); }
@@ -92,5 +92,5 @@ export function estalla(x,y,zz,n,tipo,c,op={}){ if(OI.g&&!OI.h)OI.es(x,y,zz,n,ti
 export function avanza(dt,seg){ mat.uniforms.t.value=seg%1000; let n=0;
   const pinta=(o,u)=>{ if(n>=N||o.oc)return; const e=1-(1-u)*(1-u); aP.setXYZ(n,o.x,o.y,o.z); const w=o.w+(z(o.w1,o.w)-o.w)*e,h=z(o.h,o.w)+(z(o.h1,z(o.w1,o.w)*z(o.h,o.w)/o.w)-z(o.h,o.w))*e; aS.setXYZW(n,w,h,o.r||0,o.tipo);aC.setXYZW(n,o.c[0],o.c[1],o.c[2],u);n++ };
   for(let i=vivos.length-1;i>=0;i--){const o=vivos[i];o.t+=dt;if(o.t<0)continue;if(o.t>=o.d){vivos.splice(i,1);continue} if(o.sigue){o.x=o.sigue.x+(o.dx||0);o.y=o.sigue.y+(o.dy||0)} if(o.vx!==undefined){o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;o.vz-=(o.g||0)*dt;if(o.z<.04&&o.vz<0){o.z=.04;o.vx*=.3;o.vy*=.3;o.vz=0}} if(o.vr)o.r+=o.vr*dt; }
-  for(const o of vivos)if(o.t>=0)pinta(o,o.t/o.d); for(const o of yaCuadro)pinta(o,o.u||0); yaCuadro.length=0; g.instanceCount=n; malla.visible=n>0; aP.needsUpdate=aS.needsUpdate=aC.needsUpdate=true; }
+  let so=vivos.length+yaCuadro.length-N; /* si no caben todas, se dejan fuera las chispas mas viejas y nunca el cuerpo de los poderes */ for(const o of vivos)if(so-->0&&o.t>o.d*.4)continue;else if(o.t>=0&&n<N-Math.min(260,yaCuadro.length))pinta(o,o.t/o.d); for(const o of yaCuadro)pinta(o,o.u||0); yaCuadro.length=0; g.instanceCount=n; malla.visible=n>0; aP.needsUpdate=aS.needsUpdate=aC.needsUpdate=true; }
 export const cuantos=()=>vivos.length;
