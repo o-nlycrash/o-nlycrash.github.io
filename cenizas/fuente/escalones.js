@@ -1,0 +1,14 @@
+// Los cinco papeles de los ataques propios: cada boton de la barra roja acepta solo los del suyo
+export const PAPEL=['','Básico','Básico con truco','Control','Fuerte','Supremo'], PDE=['','Siempre a mano. Pegar con él acorta la espera del supremo.','Sale seguido y deja algo: empuja, quema o frena.','Prepara el combo: junta, levanta o atrapa.','El remate. Guárdalo para cuando estén juntos o en el aire.','Uno solo, y se tiene que notar.'];
+const L=[['tajop flechar chispav semilla animar doblep'],['embestida escudob clavaf abanicof fuegoh empujonm rafagah raicesv craneob manoe patadag ganchom'],['ganchoc demoledor trampal cadenasl ingravido vortice congela tornado jaulah garrasa pasov truenop'],['torbellinoa grietam cometaf estrellasl tormentae meteorom estampidao avalancha enjambrea dragone cienp caidad'],['coloso amanecer eclipse arbolm portalm mandala']], E={};
+L.forEach((l,n)=>l[0].split(' ').forEach(k=>E[k]=n+1)); export const escalon=k=>E[k]||0;
+// espera de cada uno; lo que no esta aqui usa la de su papel
+const CD=[0,1.2,4.5,11,20,60], CDX={embestida:5,escudob:4,abanicof:4.5,clavaf:5,empujonm:6,raicesv:6,manoe:5.5,craneob:4.5,ganchoc:9,demoledor:12,vortice:13,ingravido:12,cadenasl:12,trampal:10,jaulah:10,garrasa:12,tornado:13,congela:11,pasov:8,truenop:10,torbellinoa:18,grietam:18,cometaf:18,tormentae:18,meteorom:22,avalancha:20,dragone:22,caidad:22,cienp:17};
+// cuanto cambia el daño de cada papel respecto a cuando todos salian cada poco, y el ajuste de cada vocacion (sale de dps.mjs)
+const KF=[0,1.3,.95,1,1.2,2.2], KV=globalThis.KV_||[.98,.86,.80,.94,.71,.80], KM=[0,.5,.7,1,1.5,1.8], GCD=[0,.95,1,1,1.1,1.3];
+export const BAJA=[0,.3,.8]; // segundos que cada basico que pega le quita a la espera del supremo
+export function escalona(H,i){ const n=E[H.id]; if(!n)return; H.esc=n; H.cd=CDX[H.id]||CD[n]; H.g=GCD[n]; H.mana=Math.max(3,Math.round(H.mana*KM[n])); const f=H.f,k=KF[n]*KV[i]; if(f)H.f=(...a)=>f(...a).map(x=>x*k); if(n===5)H.gr=3; }
+// barra: el boton 1 para los basicos ... el 5 para el supremo; del 6 al 10 los apoyos
+export const cabe=(H,n)=>!H||(H.runa?n>9:H.esc?n===H.esc-1:n>4&&n<10);
+// el supremo se anuncia: se oscurece alrededor, cruza su nombre y brilla el que lo lanza
+let el,tm=0; export function anuncia(H,ico,c){ if(typeof document==='undefined')return; if(!el){el=document.createElement('div');el.id='sup';el.setAttribute('aria-hidden','true');document.body.append(el)} const h=([...ico.matchAll(/stroke="#([0-9a-f]{6})"/gi)].pop()||[])[1],q=(h?[0,2,4].map(k=>parseInt(h.slice(k,k+2),16)/255):c||[1,.8,.4]).map(v=>Math.round(70+v*185)).join(); el.style.setProperty('--s',q); el.innerHTML=`<i></i><b><span>${ico}</span><em>${H.n}</em></b>`; el.className='';void el.offsetWidth;el.className='va'; const cv=document.getElementById('c');if(cv){cv.classList.remove('golpe');void cv.offsetWidth;cv.classList.add('golpe')} clearTimeout(tm);tm=setTimeout(()=>{el.className='';cv&&cv.classList.remove('golpe')},1500) }
