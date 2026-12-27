@@ -1,7 +1,7 @@
 // Efectos de combate: una sola llamada de dibujo con cuadros de cara a la camara.
 import {OI} from './oido.js'; import {A} from './ajustes.js'; import * as T from 'three';
 const N=420;
-export const F={CHISPA:0,ANILLO:1,TAJO:2,FUEGO:3,VIROTE:4,HIELO:5,DESTELLO:6,COLUMNA:7,MARCO:8,HUMO:9,CRUZ:10,COPO:11,RAYO:12,HAZ:13,ESPINA:14,SOMBRA:15,ESPADA:16,BURBUJA:17,HOJA:18,GRIETA:19,PIEDRA:20,CRUZTAJO:21,LANZA:22,ALAS:23,OJO:24,SELLO:25,CALAVERA:26,ASTAS:27,MURO:28,LLAMITA:29,PISO:30,QUEMA:31,ONDA:32,NOVA:33,REMOLINO:34,ESTELA:35,BOOM:36,HUESO:37,GUADANA:38,ANIMA:39,AGUJERO:40};
+export const F={CHISPA:0,ANILLO:1,TAJO:2,FUEGO:3,VIROTE:4,HIELO:5,DESTELLO:6,COLUMNA:7,MARCO:8,HUMO:9,CRUZ:10,COPO:11,RAYO:12,HAZ:13,ESPINA:14,SOMBRA:15,ESPADA:16,BURBUJA:17,HOJA:18,GRIETA:19,PIEDRA:20,CRUZTAJO:21,LANZA:22,ALAS:23,OJO:24,SELLO:25,CALAVERA:26,ASTAS:27,MURO:28,LLAMITA:29,PISO:30,QUEMA:31,ONDA:32,NOVA:33,REMOLINO:34,ESTELA:35,BOOM:36,HUESO:37,GUADANA:38,ANIMA:39,AGUJERO:40,SOLNEG:41};
 export const vivos=[];const yaCuadro=[];
 const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3)); g.setIndex([0,1,2,0,2,3]);
 const aP=new T.InstancedBufferAttribute(new Float32Array(N*3),3),aS=new T.InstancedBufferAttribute(new Float32Array(N*4),4),aC=new T.InstancedBufferAttribute(new Float32Array(N*4),4);
@@ -71,6 +71,8 @@ void main(){ float r=length(q),u=c.a,A=atan(q.y,q.x); vec3 C=c.rgb,o=vec3(0.); f
    float w=.030+.035*n; float ar=smoothstep(w+.02,w*.3,abs(r-H-.045)); float fo=smoothstep(.020,.004,abs(r-H-.008)); float h=smoothstep(H+.004,H-.008,r); float fr=step(q.y,0.);
    o=C*exp(-r*r*4.2)*.55*smoothstep(1.,.7,r); a=exp(-r*r*7.)*.45; o+=mix(C,vec3(1.,.88,.96),.6)*ar*1.1+vec3(1.)*fo; a=max(a,ar*.7);
    o=mix(o,vec3(.006,.0,.016),h); a=max(a,h); float v=ba*mix(1.-h,1.,fr)*.95; o=o*(1.-v*.8)+Q*v; a=max(a,v*.8); o*=u;a*=u; }
+ else if(m==41){ // sol negro con su corona
+   float H=.44; vec2 e=vec2(cos(A),sin(A)); float n=ns(e*3.1+vec2(t*.7,9.))*.6+ns(e*7.7-vec2(t*1.3,3.))*.4; float d=r-H; float co=exp(-max(d,0.)*(13.-8.*n))*step(0.,d)*smoothstep(1.,.78,r); float ll=pow(n,3.)*2.2*smoothstep(.52,.0,d)*step(0.,d)*smoothstep(1.,.8,r); float an=smoothstep(.030,.004,abs(d)); vec3 Q=mix(C,vec3(1.,.93,.75),clamp(co*1.1-.35,0.,1.)); o=Q*(co*1.05+ll*.8)+vec3(1.,.95,.84)*an; float h=smoothstep(.004,-.006,d); vec3 dentro=vec3(.010,.002,.006)+C*.10*smoothstep(-.14,.0,d)*(.4+n); o=mix(o,dentro,h*(1.-an)); a=max(h,min(1.,co*.55+an*.6)); o*=u;a*=u; }
  else { float s=abs(sin(A*3.)); float f=step(r,.92)*step(s*r,.13)+step(r,.25); float w=step(abs(r-.58),.07)*step(s,.55); f=min(1.,f+w); o=C*f*(1.-u); a=f*(1.-u)*.8; }
  gl_FragColor=vec4(o,a); }`});
 export const malla=new T.Mesh(g,mat); malla.frustumCulled=false; malla.renderOrder=5;

@@ -1,0 +1,13 @@
+import {sirve,nav} from '/home/claude/demo/g16/nube.mjs'; const sv=sirve(8702),b=await nav(),c=await b.newContext({viewport:{width:1200,height:760}}),p=await c.newPage();p.on('pageerror',e=>console.log('PE',e.message));
+await p.addInitScript(()=>{window.CZ={suf:':m',voc:2,n:'Kael',estado:'S'};localStorage['cenizas-heroes-1:m']=JSON.stringify([null,null,{exp:3400000,n:60,v:400,m:1800,arma:[12,0],escudo:[12,0],magia:[40,0],tm:1,pos:[221.9,-18.5]},null,null,null])});
+await p.goto('http://localhost:8702/cenizas/index.html?dbg');await p.waitForFunction(()=>window.G,null,{timeout:90000});
+console.log(await p.evaluate(()=>{G.yo.x=221.9;G.yo.y=-18.5;for(let i=0;i<60;i++)G.camara(.1);const h=G.CO.prueba.heroes[2];const L=[0,1,2,3,4,5,6].map(n=>G.CO.deHueco(n)).map(H=>H&&H.id+':'+G.CO.apuntable(H));return L.join(' ')}));
+await p.mouse.move(500,250);const E=()=>p.evaluate(()=>{const m=G.CO.mirando();return m?m.H.id:'-'}),pas=()=>p.evaluate(()=>{for(let i=0;i<4;i++)G.paso(1/60)});
+const D=async k=>{await p.keyboard.down(k);await pas()},U=async k=>{await p.keyboard.up(k);await pas()},W=t=>p.waitForTimeout(t);
+const ap=await p.evaluate(()=>{const A=[0,1,2,3,4,5,6].filter(n=>G.CO.apuntable(G.CO.deHueco(n))),N=[0,1,2,3,4,5,6].filter(n=>G.CO.deHueco(n)&&!G.CO.apuntable(G.CO.deHueco(n)));return[A.map(n=>'Digit'+(n+1)),N.map(n=>'Digit'+(n+1))]});const[a,b2]=ap[0],n=ap[1][0];console.log(JSON.stringify(ap));
+await D(a);await W(250);await pas();console.log('apuntando',await E());await U(a);console.log('soltar normal ->',await E());
+await D(a);await W(250);await pas();await D(b2);await U(b2);await U(a);console.log('otro apuntable encima ->',await E());
+await D(a);await W(250);await pas();await D(n);await U(n);await U(a);console.log('otro que no se apunta ->',await E());
+await D(a);await W(250);await pas();await D(b2);await W(250);await pas();await U(a);console.log('suelta el primero, sigue el segundo',await E());await U(b2);console.log('->',await E());
+for(let i=0;i<60;i++){const k=[...ap[0],...ap[1]][Math.random()*(ap[0].length+ap[1].length)|0];await(Math.random()<.5?D:U)(k);if(i%5===0){await W(180);await pas()}}for(const k of[...ap[0],...ap[1]])await U(k);console.log('60 teclas al azar ->',await E());
+await b.close();sv.close();

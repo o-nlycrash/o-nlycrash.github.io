@@ -535,3 +535,188 @@
 =¡Contra la pared!=>Into the wall!
 =Vórtice=>Vortex
 =Abres un agujero negro que jala a todos, los hace girar y los avienta. Si se estrellan contra una pared, les duele más.=>You open a black hole that pulls everyone in, spins them around and hurls them away. Hitting a wall hurts them even more.
+=Segundo aliento=>Second wind
+=Te cura, y te cura casi el doble si estás a punto de caer.=>Heals you, and heals almost double if you are about to fall.
+=El corazón te golpea el pecho como un yunque y sigues de pie.=>Your heart pounds like an anvil and you stay on your feet.
+=Bastión=>Bastion
+=Recibes un 45 % menos de daño. Al terminar, los escudos salen disparados y empujan a todos.=>You take 45% less damage. When it ends, the shields shoot out and push everyone back.
+=Cuatro escudos de luz giran a tu alrededor y se comen los golpes.=>Four shields of light circle you and swallow the blows.
+=Filo ardiente=>Burning edge
+=Cada golpe normal lanza una ola de fuego que alcanza a todos los que tengas enfrente.=>Every normal hit throws a wave of fire that reaches everyone in front of you.
+=Tu arma se pone al rojo vivo.=>Your weapon glows red hot.
+=Bramido=>Bellow
+=Todos te atacan a ti, pero pegan un 30 % menos durante 6 segundos.=>Everyone attacks you, but they hit 30% weaker for 6 seconds.
+=Un grito que hace temblar el suelo y las rodillas.=>A shout that shakes the ground and their knees.
+=Venganza=>Vengeance
+=Guarda el daño que recibes y lo devuelve todo junto en una explosión. Mientras más te pegan, más grande.=>Stores the damage you take and gives it all back in one explosion. The more they hit you, the bigger it gets.
+=Deja que te peguen. Que se arrepientan.=>Let them hit you. Let them regret it.
+=Luz viva=>Living light
+=Te cura y deja un charco de luz que sigue curando a los que estén adentro.=>Heals you and leaves a pool of light that keeps healing whoever stands in it.
+=Una gota de sol cae a tus pies.=>A drop of sun falls at your feet.
+=Flechas gemelas=>Twin arrows
+=Cada disparo normal suelta otras dos flechas hacia otros enemigos.=>Every normal shot fires two more arrows at other enemies.
+=Dos arcos de luz disparan contigo.=>Two bows of light shoot with you.
+=Señuelo de luz=>Decoy of light
+=Saltas hacia atrás y dejas un doble de luz que los atrae y revienta.=>You leap back and leave a double of light that draws them in and bursts.
+=Creen que siguen peleando contigo.=>They think they are still fighting you.
+=Marca del cazador=>Hunter's mark
+=Los marcados reciben un 25 % más de todo lo que les tires durante 8 segundos.=>Marked enemies take 25% more from everything you throw at them for 8 seconds.
+=El ojo del halcón encuentra dónde duele.=>The hawk's eye finds where it hurts.
+=Alas del alba=>Wings of dawn
+=Corres un 40 % más y esquivas uno de cada tres golpes.=>You run 40% faster and dodge one in three hits.
+=Te salen alas y casi no tocas el suelo.=>You grow wings and barely touch the ground.
+=Volver atrás=>Turn back time
+=Te cura y además te devuelve la mitad de la vida que perdiste en los últimos 5 segundos.=>Heals you and also returns half the life you lost in the last 5 seconds.
+=Giras el reloj al revés: ese golpe nunca pasó.=>You turn the clock backwards: that hit never happened.
+=Escudo de espejos=>Mirror shield
+=Recibes un 40 % menos y cada golpe sale rebotado como un rayo contra quien te lo dio.=>You take 40% less and every hit bounces back as a bolt at whoever dealt it.
+=Seis espejos giran a tu alrededor esperando el primer golpe.=>Six mirrors circle you, waiting for the first blow.
+=Maldición del vacío=>Curse of the void
+=Los encadena: pegan un 40 % menos y caminan lento durante 8 segundos.=>Chains them: they hit 40% weaker and walk slowly for 8 seconds.
+=Cadenas negras salen de la nada y les quitan las fuerzas.=>Black chains come out of nowhere and drain their strength.
+=Tiempo detenido=>Frozen time
+=Los congela en el tiempo. Lo que les pegues mientras tanto se les suma y revienta al final.=>Freezes them in time. Whatever you deal meanwhile adds up and bursts at the end.
+=El mundo se para. Tú no.=>The world stops. You don't.
+=Tus hechizos pegan un 15 % más y cada uno suelta rayos contra los dos enemigos más cercanos.=>Your spells hit 15% harder and each one fires bolts at the two closest enemies.
+=Demasiada energía para un solo cuerpo.=>Too much energy for one body.
+=Floración=>Bloom
+=Un jardín te cura a ti y a tu grupo, y sigue curando mientras florece.=>A garden heals you and your party, and keeps healing while it blooms.
+=Donde pisas, brotan flores.=>Flowers grow wherever you step.
+=Recibes un 30 % menos y los que te pegan de cerca quedan atrapados por raíces.=>You take 30% less and anyone who hits you up close gets caught by roots.
+=Tu piel se vuelve madera vieja con espinas.=>Your skin turns to old, thorny wood.
+=Esporas=>Spores
+=Una nube venenosa que se contagia de uno a otro.=>A poisonous cloud that spreads from one to another.
+=Respirar aquí es mala idea.=>Breathing here is a bad idea.
+=Guardianes del bosque=>Guardians of the forest
+=Dos osos de luz caminan contigo y embisten solos a tus enemigos.=>Two bears of light walk with you and charge your enemies on their own.
+=El bosque no te deja pelear solo.=>The forest won't let you fight alone.
+=Lluvia viva=>Living rain
+=Una nube cura a los tuyos que estén debajo. A los enemigos los moja: van lentos y los rayos les pegan un 40 % más.=>A cloud heals your allies standing under it. It soaks enemies: they are slow and lightning hits them 40% harder.
+=Una nube que sabe quién es amigo.=>A cloud that knows who your friends are.
+=Cosecha de almas=>Harvest of souls
+=Le arrancas un pedazo de alma a cada enemigo cercano: mientras más sean, más te curas.=>You tear a piece of soul from every nearby enemy: the more there are, the more you heal.
+=Un poco de cada uno, y todo para ti.=>A little from each, and all for you.
+=Desatar=>Unleash
+=Tus criaturas crecen, pegan un 60 % más y más rápido, pero reciben un 50 % más de daño.=>Your creatures grow, hit 60% harder and faster, but take 50% more damage.
+=Les quitas la correa.=>You take off their leash.
+=Pacto de huesos=>Pact of bones
+=Recibes un 45 % menos y tus criaturas se reparten parte de ese dolor.=>You take 45% less and your creatures share part of that pain.
+=Lo que te duele a ti les duele a ellas.=>What hurts you hurts them.
+=Almas en pena=>Restless souls
+=Si un marcado muere antes de 10 segundos, su alma explota y daña a los de al lado.=>If a marked enemy dies within 10 seconds, its soul explodes and hurts those beside it.
+=Ya no les pertenece su propia alma.=>Their own soul is no longer theirs.
+=Abrir la tumba=>Open the grave
+=Llama de golpe a todas tus criaturas, y a las que ya tenías les llena la vida.=>Calls all your creatures at once, and fills the life of those you already had.
+=Las manos de abajo te las devuelven.=>The hands below give them back to you.
+=Meditación=>Meditation
+=Flotas y te curas cuatro veces seguidas. Puedes seguir moviéndote.=>You float and heal four times in a row. You can keep moving.
+=Respiras hondo en medio del caos.=>You breathe deep in the middle of the chaos.
+=Contragolpe=>Counterblow
+=Durante 4 segundos esquivas los golpes de cerca y respondes a cada uno con una palma gigante.=>For 4 seconds you dodge close hits and answer each one with a giant palm.
+=Ven. Pégame.=>Come on. Hit me.
+=Mil reflejos=>A thousand reflections
+=Dos reflejos tuyos repiten cada uno de tus golpes normales.=>Two reflections of you repeat every one of your normal hits.
+=¿Cuál de los tres eres tú?=>Which of the three is you?
+=Abrir las puertas=>Open the gates
+=Golpeas casi el doble de rápido y un 15 % más fuerte, pero recibes un 20 % más de daño.=>You hit almost twice as fast and 15% harder, but take 20% more damage.
+=El cuerpo tiene límites. Los tuyos ya no.=>The body has limits. Yours no longer does.
+=Puntos de presión=>Pressure points
+=Paraliza a los cinco más cercanos y les deja tres puntos: cada golpe normal revienta uno.=>Paralyses the five closest and leaves three points on each: every normal hit bursts one.
+=Sabes exactamente dónde tocar.=>You know exactly where to touch.
+=Tajo pesado=>Heavy slash
+=Un tajo ancho que empuja un paso a todos los que tienes enfrente.=>A wide slash that pushes everyone in front of you back a step.
+=Embestida=>Charge
+=Corres contra el enemigo y te llevas por delante a todo el que se cruce.=>You run at the enemy and carry along anyone in the way.
+=Escudo volador=>Flying shield
+=Lanzas el escudo: rebota de enemigo en enemigo y vuelve a tu mano.=>You throw the shield: it bounces from enemy to enemy and returns to your hand.
+=Gancho=>Hook
+=Una cadena que atrapa a un enemigo y te lo trae de un tirón.=>A chain that catches an enemy and yanks it to you.
+=Salto demoledor=>Crushing leap
+=Saltas y caes con todo tu peso. El suelo se rompe y todos salen volando.=>You jump and land with all your weight. The ground breaks and everyone goes flying.
+=Torbellino de acero=>Whirlwind of steel
+=Giras sin parar: los de cerca quedan atrapados en el remolino. Puedes caminar mientras giras.=>You spin without stopping: those nearby get caught in the whirl. You can walk while you spin.
+=Partes el suelo en línea recta y las rocas brotan bajo sus pies.=>You split the ground in a straight line and rocks burst up under their feet.
+=Espada del coloso=>Sword of the colossus
+=Una espada del tamaño de una torre cae del cielo.=>A sword the size of a tower falls from the sky.
+=Flecha rebotona=>Ricochet arrow
+=Una flecha que rebota entre enemigos y paredes.=>An arrow that bounces between enemies and walls.
+=Flecha de impacto=>Impact arrow
+=Pega tan fuerte que lo manda hacia atrás. Contra la pared, duele más.=>Hits so hard it sends them backwards. Against a wall, it hurts more.
+=Abanico=>Fan
+=Nueve flechas de golpe hacia el frente.=>Nine arrows at once straight ahead.
+=Trampa de luz=>Trap of light
+=Dejas una trampa en el suelo. Al que la pise lo lanza hacia arriba con todos los que estén cerca.=>You leave a trap on the ground. Whoever steps on it is thrown up with everyone nearby.
+=Flecha cometa=>Comet arrow
+=Una flecha enorme que arrastra a todos los que encuentra.=>A huge arrow that drags everyone it meets.
+=Lluvia de estrellas=>Rain of stars
+=Caen estrellas y cada una hace saltar a los que toca.=>Stars fall and each one tosses whoever it touches.
+=Cadenas de luz=>Chains of light
+=Amarras a todos a un mismo punto y los estrellas entre ellos.=>You tie everyone to one point and smash them together.
+=Amanecer=>Daybreak
+=El sol sale donde tú digas: los levanta y revienta en luz.=>The sun rises where you say: it lifts them and bursts into light.
+=Chispa viva=>Living spark
+=Una esfera eléctrica que rebota entre enemigos y paredes.=>An electric orb that bounces between enemies and walls.
+=Empujón arcano=>Arcane shove
+=Una onda que avienta a todos hacia atrás. Contra la pared, duele más.=>A wave that throws everyone back. Against a wall, it hurts more.
+=Fuego hambriento=>Hungry fire
+=Una llama que se pega y se contagia a los que estén cerca.=>A flame that sticks and spreads to those nearby.
+=Sin gravedad=>Zero gravity
+=Todos flotan sin poder pelear y luego caen de golpe.=>Everyone floats, unable to fight, and then drops hard.
+=Tormenta encadenada=>Chained storm
+=Rayos que saltan de uno a otro. Al que está en el aire le pegan mucho más.=>Lightning that leaps from one to another. It hits airborne enemies much harder.
+=Meteoro=>Meteor
+=Una roca ardiente que deja un cráter y lanza a todos. Si cae sobre un Vórtice, lo hace reventar.=>A burning rock that leaves a crater and throws everyone. If it falls on a Vortex, it makes it burst.
+=Eclipse=>Eclipse
+=Se apaga la luz y un sol negro baja a aplastarlo todo.=>The light goes out and a black sun comes down to crush everything.
+=Semilla brava=>Wild seed
+=Una semilla que revienta en raíces donde pega.=>A seed that bursts into roots where it hits.
+=Ráfaga helada=>Icy gust
+=Un viento helado que los empuja y los hace resbalar.=>A freezing wind that pushes them and makes them slide.
+=Raíces vivas=>Living roots
+=Raíces que atrapan y aprietan a todos los de la zona.=>Roots that trap and squeeze everyone in the area.
+=Hielo quebradizo=>Brittle ice
+=Los encierra en hielo y luego el hielo revienta.=>Locks them in ice and then the ice shatters.
+=Tornado=>Tornado
+=Un tornado que avanza, los levanta y los suelta lejos.=>A tornado that moves forward, lifts them and drops them far away.
+=Tres osos del bosque pasan corriendo y atropellan todo.=>Three forest bears run through and trample everything.
+=Avalancha=>Landslide
+=Rocas enormes ruedan y los tumban como bolos.=>Huge rocks roll and knock them down like pins.
+=Árbol madre=>Mother tree
+=Las raíces del primer árbol rompen el suelo desde abajo.=>The roots of the first tree break the ground from below.
+=Ánima errante=>Wandering soul
+=Un alma que salta de enemigo en enemigo.=>A soul that leaps from enemy to enemy.
+=Mano espectral=>Spectral hand
+=Una mano gigante lo agarra, lo levanta y lo azota.=>A giant hand grabs it, lifts it and slams it down.
+=Cráneo explosivo=>Exploding skull
+=Una calavera que persigue al enemigo y explota.=>A skull that chases the enemy and explodes.
+=Huesos que salen del suelo y los dejan encerrados.=>Bones that rise from the ground and lock them in.
+=Garras del abismo=>Claws of the abyss
+=Manos de abajo los arrastran a todos al centro.=>Hands from below drag everyone to the centre.
+=Enjambre de ánimas=>Swarm of souls
+=Diez almas giran a tu alrededor y salen disparadas.=>Ten souls circle you and shoot out.
+=Dragón espectral=>Spectral dragon
+=El fantasma de un dragón pasa volando y quema todo.=>The ghost of a dragon flies by and burns everything.
+=Puerta del más allá=>Gate to the beyond
+=Se abre una puerta que los traga, y lo que hay detrás muerde.=>A door opens and swallows them, and what lies behind it bites.
+=Doble golpe=>Double strike
+=Izquierda y derecha. El segundo lo hace saltar.=>Left and right. The second one knocks it up.
+=Patada giratoria=>Spinning kick
+=Una patada en círculo que los manda lejos.=>A circular kick that sends them far away.
+=Gancho al cielo=>Skyward uppercut
+=Lo mandas muy alto. Mientras está en el aire, le pegas más.=>You send it very high. While it is in the air, you hit it harder.
+=Paso del viento=>Step of the wind
+=Cruzas entre todos y los golpes llegan cuando ya pasaste.=>You pass between them all and the hits land once you are gone.
+=Palma de trueno=>Thunder palm
+=Un golpe de aire que barre todo lo que tienes enfrente.=>A blast of air that sweeps everything in front of you.
+=Cien puños=>A hundred fists
+=Lo golpeas sin dejarlo tocar el suelo, y el último lo manda a volar.=>You strike it without letting it touch the ground, and the last one sends it flying.
+=Caída del dragón=>Dragon's fall
+=Saltas hasta las nubes y caes con un dragón.=>You leap to the clouds and come down with a dragon.
+=Mandala eterno=>Eternal mandala
+=El tiempo se detiene para ellos, no para ti.=>Time stops for them, not for you.
+=¡Contra!=>Counter!
+=Mojado=>Soaked
+=Aún no dominas ningún alma=>You don't master any soul yet
+=¡En el aire!=>In the air!
+=¡Vórtice en llamas!=>Vortex in flames!
+=¡Colapso!=>Collapse!

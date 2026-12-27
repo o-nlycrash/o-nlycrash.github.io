@@ -1,5 +1,5 @@
 // Teclas de computadora: cada accion tiene la suya y se puede cambiar.
-const $=i=>document.getElementById(i),LL='cenizas-teclas-1'; let AC=[],T={},oye=null,alCambiar=()=>0;
+const $=i=>document.getElementById(i),LL='cenizas-teclas-1'+(typeof __VORT__!=='undefined'&&__VORT__?':vort':''); let AC=[],T={},oye=null,alCambiar=()=>0;
 export const FIJAS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape','Tab','Enter'];
 const de=e=>(e.ctrlKey||e.metaKey?'C+':'')+(e.shiftKey?'S+':'')+e.code;
 const NO={Space:'Espacio',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:'Ñ',Quote:"'",Comma:',',Period:'.',Slash:'/',Backquote:'º',IntlBackslash:'<',Backslash:'\\',Backspace:'Borrar',Delete:'Supr',Insert:'Ins',Home:'Inicio',End:'Fin',PageUp:'RePág',PageDown:'AvPág'};

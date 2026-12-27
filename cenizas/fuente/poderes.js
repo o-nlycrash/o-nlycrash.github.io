@@ -1,5 +1,5 @@
 // Poderes que se aprenden desde el nivel 4. K trae las herramientas del combate.
-import {F,pon,ya,estalla} from './fx.js'; import {vortice} from './vortice.js';
+import {F,pon,ya,estalla} from './fx.js'; import {vortice} from './vortice.js'; import {propios} from './propios.js';
 const R=Math.random,PI=Math.PI,hip=Math.hypot,C={fue:[1,.45,.10],oro:[1,.80,.35],bla:[1,.95,.85],azul:[.45,.80,1],ray:[.62,.72,1],vio:[.66,.28,1],ver:[.40,1,.45],hoja:[.35,.72,.28],roj:[1,.16,.10],san:[.85,.08,.08],nieve:[.80,.95,1],pie:[.40,.38,.40]};
 export function poderes(K){ const {X,espera,anima,POS,ALZAS,GIRO,PISOTON,punta,lanza,impacto,dana,tajo,brasa,tiembla,en,lista}=K;
  const suelo=(x,y,r,c,d,o={})=>pon({tipo:F.ANILLO,c,x,y,z:.06,w:(o.de??.5),h:(o.de??.5)*.75,w1:r*2.1,h1:r*1.58,d,e:o.e||0,sigue:o.sigue});
@@ -15,7 +15,7 @@ export function poderes(K){ const {X,espera,anima,POS,ALZAS,GIRO,PISOTON,punta,l
  // ---- monje: golpe de palma con su aro y sus chispas
  const FM=(x,y,z,a,c,s=1,e=0)=>{pon({tipo:F.NOVA,c,x,y,z,w:.4*s,w1:1.7*s,d:.20,r:R()*6,e});pon({tipo:F.ANILLO,c:C.bla,x,y,z,w:.2*s,h:.2*s,w1:1.5*s,h1:1.5*s,d:.24,e});pon({tipo:F.ONDA,c,x:x+Math.cos(a)*.15,y:y+Math.sin(a)*.15,z,w:.4*s,h:.4*s,w1:1.8*s,h1:1.8*s,d:.3,e});for(let k=0;k<5;k++){const q=a+(R()-.5)*1.5;pon({tipo:F.CHISPA,c:k%2?c:C.bla,x,y,z,vx:Math.cos(q)*(3+R()*3),vy:Math.sin(q)*(3+R()*3),vz:(R()-.3)*3,g:5,w:.14,w1:.03,d:.35,e})}}, TM=H=>H.ti||C.oro;
  return{
- vortice:vortice(K),
+ vortice:vortice(K),...(typeof __VORT__!=='undefined'&&__VORT__?propios(K):{}),
  // ---- monje
  mj_puno({p,e,D,H}){ const n=H.gol||1,c=TM(H),a=ang(p,e); anima(p,n>2?POS[7].raf:n>1?POS[7].dos:(p.nr=!p.nr)?POS[7]:POS[7].izq); const d=D(),pt=n>1?.16:0; for(let k=0;k<n;k++)espera((n>1?.17:.18)+k*pt,()=>{const x=e.x-Math.cos(a)*.25,y=e.y-Math.sin(a)*.25;FM(x,y,1.0+(k%3)*.18,a+(k%2?.4:-.4)*(n>1),c,.8+k*.15+(H.gr||0)*.1);if(k===n-1){tiembla(.06+n*.03);if(n>1)humo(e.x,e.y,4,.4,[.42,.36,.28],{w:.2,w1:.6});golpea([e],()=>d,H,{col:'#ffd98a'})}}) },
  mj_giro({p,e,D,H}){ const c=TM(H),yo=H.t==='yo',g=H.gr||0,L=yo?H.rad:H.alc,a=ang(p,e); anima(p,GIRO); const x=p.x,y=p.y; for(let k=0;k<4+g;k++)espera(.08+k*.07,()=>{const w=a+k*1.571;pon({tipo:F.TAJO,c:k%2?c:C.bla,sigue:p,x:p.x,y:p.y,z:yo?.35:.95,w:L*(1.7+k*.06),h:L*(1.25+k*.05),r:K.giro(w),d:.24});pon({tipo:F.CHISPA,c,x:p.x+Math.cos(w)*L*.8,y:p.y+Math.sin(w)*L*.7,z:.6,vx:-Math.sin(w)*5,vy:Math.cos(w)*4,vz:1,g:3,w:.2,w1:.04,d:.4})}); espera(.24,()=>{const Q=yo?en(p.x,p.y,L):K.cono(p,a,H);suelo(x,y,L,c,.35);if(g)suelo(x,y,L*1.15,C.bla,.45,{e:.06});humo(x,y,8+g*3,L*.75,[.44,.37,.27],{w:.28,w1:.95,vz:.5});tiembla(.10+g*.05);golpea(Q,D,H,{col:'#ffb86a'});for(const q of Q)FM(q.x,q.y,1,Math.atan2(q.y-p.y,q.x-p.x),c,.8)}) },

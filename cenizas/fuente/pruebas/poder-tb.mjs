@@ -1,0 +1,8 @@
+import {sirve,nav} from './nube.mjs'; const sv=sirve(8950),b=await nav();
+for(const voc of(process.argv[2]||'0,1,2,3,4,5').split(',')){const c=await b.newContext({viewport:{width:760,height:560}}),p=await c.newPage();p.on('pageerror',e=>console.log('PE',e.message));p.on('console',m=>{if(m.type()=='error'&&!/404/.test(m.text()))console.log(m.text().slice(0,400))});
+await p.addInitScript(()=>{window.CZF=m=>console.error('CZF',m)});await p.goto(`http://localhost:8950/cenizas/poderes.html?dbg&voc=${voc}`);await p.waitForFunction(()=>window.G,null,{timeout:90000});
+await p.evaluate(async()=>{await G.ya();setInterval(()=>{while(G.COLA_.length)G.COLA_.shift()()},20);await G.CO.traeMonstruos(3);for(let i=0;i<60&&!G.CO.ENEM.every(e=>e.g);i++)await new Promise(r=>setTimeout(r,500));G.t=1000;G.av=s=>{const n=Math.round(s*60);for(let i=0;i<n;i++){G.t+=1000/60;G.paso(1/60);G.camara(1/60)}}});await p.waitForTimeout(2500);
+await p.evaluate(()=>{const v=G.yo.i,d=[1.3,3.6,3.6,3.6,3.6,1.3][v];G.yo.x=221.9;G.yo.y=-21;window.Q=G.CO.ENEM.find(e=>e.k==='bandido');for(const e of G.CO.ENEM)if(e!==Q&&e.g){e.g.visible=false;e.vivo=false;e.ti=0;e.x=e.x0=300}Q.x=221.9+.6;Q.y=-21+d;Q.v=Q.D.vida=1e6;window.fija=()=>{Q.st=9;Q.vo||0};fija();G.av(.4);G.CO.eligeE(Q)});
+let k=0;for(let n=0;n<3;n++){await p.evaluate(()=>{fija();let i=0;while(!(G.yo.an&&G.yo.an.t<.03)&&i++<200)G.av(1/60)});for(const t of[.2,.14,.12]){await p.evaluate(s=>{G.av(s);G.pinta(G.t);G.CO.letrerosCombate()},t);await p.screenshot({path:`/tmp/p_b${voc}_${k++}.jpg`,type:'jpeg',quality:90})}await p.evaluate(()=>G.av(.5))}
+console.log(voc,'vida quitada',await p.evaluate(()=>1e6-Q.v));await c.close()}
+await b.close();sv.close()

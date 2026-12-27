@@ -1,6 +1,6 @@
 // Reglas del combate, sin graficos: vocaciones, experiencia, habilidades, formulas y guardado.
 const rnd=(a,b)=>a+Math.random()*(b-a), ent=(a,b)=>Math.floor(rnd(a,b+1));
-import {LISTA} from './runas.js'; import {aplicaE} from './encanta-datos.js'; import {aplicaG} from './oro-datos.js'; import {EQ,INICIO,TOPE,setDe,suma as datos} from './objetos.js'; import {TOMOS} from './tomo.js'; import {esRem} from './estilo.js'; import {TOMO5} from './invocador.js'; import {EQUI} from './equipo-datos.js'; import {CUERPO,FUE,MAN,ESP,rango as ranA,limpiaA} from './arbol.js';
+import {LISTA} from './runas.js'; import {aplicaE} from './encanta-datos.js'; import {aplicaG} from './oro-datos.js'; import {EQ,INICIO,TOPE,setDe,suma as datos} from './objetos.js'; import {TOMOS} from './tomo.js'; import {PROPIOS} from './propios-datos.js'; import {APOYOS} from './apoyos-datos.js'; import {esRem} from './estilo.js'; import {TOMO5} from './invocador.js'; import {EQUI} from './equipo-datos.js'; import {CUERPO,FUE,MAN,ESP,rango as ranA,limpiaA} from './arbol.js';
 export const VOC=[
  {n:'Caballero',arma:'Espada',vida:170,vn:15,mana:55,mn:5,rv:1.2,rm:1,atk:10,arm:7,esc:1,alc:1.35,b:{arma:1.1,escudo:1.1,magia:3}},
  {n:'Paladín',arma:'Ballesta',vida:150,vn:10,mana:60,mn:15,rv:1,rm:1.4,atk:10,arm:6,esc:0,alc:5.6,dist:1,b:{arma:1.1,escudo:1.1,magia:1.4}},
@@ -12,9 +12,10 @@ export const VOC=[
 const L5=h=>h.n/5, /* la fuerza del arma sigue subiendo con el nivel, para no quedarse atras de la magia */ alt=h=>1+Math.max(0,h.n-40)/480, fis=(p,q)=>(h,V)=>[L5(h)+(h.arma[0]+(V.ha||0)+V.atk)*p*alt(h),L5(h)+(h.arma[0]+(V.ha||0)+V.atk)*q*alt(h)], mag=(x,y,z,w)=>(h,V)=>[(L5(h)+(h.magia[0]+(V.hm||0))*x+y)*(V.poder||1),(L5(h)+(h.magia[0]+(V.hm||0))*z+w)*(V.poder||1)];
 // t: uno (un enemigo), yo (alrededor), zona (alrededor del enemigo), cono, linea, cura, bufo. frena/aturde/raiz/quema en segundos
 export const HECH=TOMOS(fis,mag); for(const L of HECH)L.sort((a,b)=>a.niv-b.niv);
-if(typeof __VORT__!=='undefined'&&__VORT__)HECH[2].push({id:'vortice',n:'Vórtice',mana:320,niv:45,cd:7,alc:6.2,rad:4.4,t:'zona',f:mag(9,96,14,166),aturde:.6,solo:1,gr:2});
 HECH.splice(4,0,TOMO5(fis,mag)); // el monje viene de TOMOS y queda en el 5
 HECH[4].push(...EQUI(mag)[4]); HECH[4].sort((a,b)=>a.niv-b.niv);
+// en la pagina de prueba, los ataques son los propios; curas y apoyos se quedan
+if(typeof __VORT__!=='undefined'&&__VORT__){HECH[2].push({id:'vortice',n:'Vórtice',mana:320,niv:45,cd:7,alc:6.2,rad:4.4,t:'zona',f:mag(9,96,14,166),aturde:.6,solo:1,gr:2,el:'muerte'});const P_=PROPIOS(fis,mag),A_=APOYOS((i,k)=>h=>[vmax(h,i)*k*.92,vmax(h,i)*k*1.08],fis,mag);HECH.forEach((L,i)=>{const N_=L.filter(H=>H.id==='vortice'||H.b==='invoca');L.length=0;L.push(...N_,...P_[i],...A_[i]);L.sort((a,b)=>a.niv-b.niv)})}
 // runas: las usa cualquiera con el nivel y la magia que piden; gastan la piedra, no el mana. por: quien sabe grabarlas, gm: mana al grabar, gn: cuantas salen
 const run=(x,y,z,w)=>(h,V={})=>[L5(h)+(h.magia[0]+(V.hm||0))*x+y,L5(h)+(h.magia[0]+(V.hm||0))*z+w];
 // como ahora hay 2 s entre ataques, cada poder de ataque pega un 15 % mas
@@ -29,7 +30,7 @@ export const ajuV=(i,n,T=AJV)=>{const A=T[i];if(n<=AJN[0])return A[0];for(let k=
 export const POT=globalThis.POT_||[[1,1,1,1,0.4,0.816,0.4,1,0.873,0.961,0.942,1,1,1,1],[1,1,1,1,1,1,0.94,1.055,1.323,1.7,1.324,1,1,1,1],[1.097,1,1.002,1.648,0.58,1.025,0.434,1.021,0.858,1.365,1,1,1,1,1],[1.208,1,1.113,1.7,0.97,1,0.474,1.079,0.62,1.014,0.681,1,1,1,1],[1.015,1.411,1.7,1.281,1.7,1.004,1.093,1.675,1.199,1.089,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]], tramo=n=>{let k=0;while(k<AJN.length-1&&n>AJN[k])k++;return k};
 HECH.forEach((L,i)=>{for(const H of L)if(H.f&&H.t!=='cura'){const f=H.f,z=tramo(H.niv);H.f=(h,V)=>{const q=ajuV(i,h.n)*POT[i][z];return f(h,V).map(x=>x*q)}}})
 export const RUNAS=LISTA(run);
-export const HUECOS=14, PAG=7;
+export const VOR5=typeof __VORT__!=='undefined'&&__VORT__, HUECOS=VOR5?12:14, PAG=VOR5?5:7; // de a 5 por barra; los dos ultimos huecos son para runas
 // ritmo del juego: 1 = lento clasico, 2 = el doble de experiencia y de practica
 export const RITMO=2;
 // experiencia por etapas, segun el nivel del heroe: rapido al empezar y luego parejo; pasado el 100 afloja un poco
