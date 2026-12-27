@@ -28,6 +28,8 @@ const A={ac:null,m:null,s:null,noise:null,loops:{},voces:{},
  ruido(dur,f,v,q=1,d=0){const a=this.ac;if(!a||a.state!=='running')return;const t=a.currentTime+d,x=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();
   x.buffer=this.noise;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   x.connect(b);b.connect(g);g.connect(this.s);x.start(t,Math.random());x.stop(t+dur)},
+ /* viento: mas fuerte y agudo con la velocidad */
+ viento(v){const a=this.ac;if(!a||!this.noise)return;let w=this.vie;if(!w){if(v<2)return;const x=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();x.buffer=this.noise;x.loop=true;b.type='bandpass';b.Q.value=.9;g.gain.value=0;x.connect(b);b.connect(g);g.connect(this.s);x.start();w=this.vie={b,g,u:-1}}const u=Math.round(v*2)/2;if(u===w.u)return;w.u=u;w.b.frequency.setTargetAtTime(260+u*75,a.currentTime,.09);w.g.gain.setTargetAtTime(u<2?0:Math.min(.55,(u-2)*.05),a.currentTime,.09)},
  loop(n,on){const a=this.ac;if(!a)return;let l=this.loops[n];
   if(!l){if(!on)return;const x=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();x.buffer=this.noise;x.loop=true;
    b.type=n==='agua'?'highpass':'bandpass';b.frequency.value=n==='agua'?2200:520;b.Q.value=.6;g.gain.value=0;x.connect(b);b.connect(g);g.connect(this.s);x.start();l=this.loops[n]={g,on:false}}
