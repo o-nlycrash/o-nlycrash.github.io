@@ -1,6 +1,6 @@
 // Simulador completo del equilibrio: monstruos reales, jefes con guardia, esquivas, combos, cargas, equipo y oro.
 // node dump-tipos.mjs una vez; luego: node equi6.mjs [caza|jefes|prog|oro] [normal|malo|bueno]
-import {MAG2} from './mago-datos.js'; import {build} from 'esbuild'; import fs from 'fs'; globalThis.localStorage={getItem(){return null},setItem(){}};
+import {NUEV} from './propios-datos.js'; import {build} from 'esbuild'; import fs from 'fs'; globalThis.localStorage={getItem(){return null},setItem(){}};
 await build({stdin:{contents:"export * from './reglas.js';export * as O from './objetos.js';export * as FO from './formulas.js';export * as IV from './invocador.js';export * as ES from './estilo.js';export * as TO from './tomo.js';export {JEFE,hueco1} from './escalones.js';export {elemento,debil,elDaño} from './elementos.js';export {precioH} from './maestros.js';export {pagan} from './mercado.js'",resolveDir:'.'},bundle:true,format:'esm',outfile:'/tmp/e6v.mjs',logLevel:'error',define:{__VORT__:'true'}});
 export const R=await import('/tmp/e6v.mjs'); const {O,FO,IV,ES,TO,elemento,debil}=R; export const N=['Cab','Pal','Mag','Dru','Inv','Mon'];
 export const T=JSON.parse(fs.readFileSync('/tmp/tipos.json','utf8')); for(const k in T){const D=T[k];D.k=k;D.clv=k;if(!D.L)D.L=Math.max(3,Math.round(D.jefe?Math.pow(D.vida/(21*(k==='guardian'?3:4)),1/1.12):Math.pow(D.vida/21,1/1.12)))}
@@ -17,7 +17,7 @@ export function viste(i,n,q=.88,forja){ const h=R.heroes[i],S=sk(i,n);h.n=n;h.ex
  h.sab=R.HECH[i].map(H=>H.id);R.rehace(i)}
 const poc=(c,n)=>Object.values(P).filter(q=>q.c===c&&(q.nv||1)<=n).at(-1);
 // lo que lleva puesto: una sola habilidad por espacio. LLEVA[i]={espacio:id} para probar otras; si no, la de mas nivel de las de siempre
-export const NUE=new Set(MAG2.map(q=>q[0])),LLEVA={};
+export const NUE=new Set(NUEV.flat().map(q=>q[0])),LLEVA={};
 export const barraDe=(i,n,ll=LLEVA[i]||{})=>{const L=R.HECH[i].filter(H=>H.niv<=n),B={};for(const H of L)if(H.esc){const z=R.hueco1(H);if(ll[z]?ll[z]===H.id:!NUE.has(H.id)&&(!B[z]||B[z].niv<H.niv))B[z]=H}for(const H of L)if(H.esc&&!NUE.has(H.id)){const z=R.hueco1(H);if(!B[z])B[z]=H}return L.filter(H=>!H.esc||Object.values(B).includes(H))};
 // daño fisico basico de un golpe del jugador al enemigo, con elemento y estados
 export function pelea(i,n,LD,o={}){ let ulH=''; const {T:DUR=600,pausa=3,jefe=0,hb='normal',ali=1}=o,Q=HAB[hb],h=R.heroes[i],V=R.est(i),VM=R.vmax(h,i),MM=R.mmax(h,i),HE=barraDe(i,n); h.v=VM;h.m=MM; ES.vacia();

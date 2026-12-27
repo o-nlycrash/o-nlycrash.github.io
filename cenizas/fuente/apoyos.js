@@ -3,17 +3,18 @@ import {F,pon,ya} from './fx.js'; import {figura,brota,cae,embiste,barre} from '
 const R=Math.random,PI=Math.PI,cos=Math.cos,sin=Math.sin,hip=Math.hypot,min=Math.min,max=Math.max,sua=(a,b,x)=>{const u=min(1,max(0,(x-a)/(b-a)));return u*u*(3-2*u)};
 const BLA=[1,.96,.92],ORO=[1,.80,.34],AMB=[1,.52,.14],FUE=[1,.42,.08],ACE=[.74,.85,1],RAY=[.52,.48,1],VER=[.42,.95,.38],HIE=[.55,.86,1],ANI=[.32,.95,.78],VIO=[.62,.26,1],CAR=[1,.20,.12],ROS=[1,.48,.74];
 const on=(p,b)=>!!(p&&p.buf&&p.buf[b]>0);
+const deFrente=(p,e)=>{const q=Math.atan2(e.y-p.y,e.x-p.x)-(p.caA??p.a);return Math.abs(Math.atan2(sin(q),cos(q)))<1.25};
 export const AP={ tras:null, golpeo:null, hechizo:null, esq:null, vida:[], guar:0,
  // cuanto pego, cuanto recibo, que tan rapido golpeo y camino
  fz:p=>(on(p,'puertas')?1.15:1)*(on(p,'sobrecarga')?1.15:1), vel:p=>on(p,'puertas')?.55:1, pies:p=>on(p,'alasl')?1.4:1,
- rec:(p,e)=>(on(p,'bastion')?.55:1)*(on(p,'espejos')?.6:1)*(on(p,'cortezav')?.7:1)*(on(p,'pactoh')?.55:1)*(on(p,'puertas')?1.2:1)*(e&&e.fl&&e.fl.t>0?e.fl.k:1),
+ rec:(p,e)=>(on(p,'golpese')?.5:1)*(on(p,'avatarh')?.65:1)*(on(p,'cargac')&&e&&deFrente(p,e)?.3:1)*(on(p,'duelohn')&&e!==p.dueQ?.6:1)*(on(p,'bastion')?.55:1)*(on(p,'espejos')?.6:1)*(on(p,'cortezav')?.7:1)*(on(p,'pactoh')?.55:1)*(on(p,'puertas')?1.2:1)*(e&&e.fl&&e.fl.t>0?e.fl.k:1),
  cd:p=>on(p,'desatar')?.6:1, cf:p=>on(p,'desatar')?1.6:1, cr:p=>on(p,'desatar')?1.5:1,
  // dano que hago: marcas, mojados y congelados en el tiempo
- dana(e,d,el){ if(d<=0)return d; if(e.mca>0)d=Math.round(d*1.25); if(e.moj>0&&el==='rayo')d=Math.round(d*1.4); if(e.par)e.par.d+=d; return d },
+ dana(e,d,el){ if(d<=0)return d; if(e.due>0)d=Math.round(d*1.35); if(e.mca>0)d=Math.round(d*1.25); if(e.moj>0&&el==='rayo')d=Math.round(d*1.4); if(e.par)e.par.d+=d; return d },
  // antes de recibir: esquivar
- antes(e,p){ if(AP.esq&&on(p,'contraq')&&hip(e.x-p.x,e.y-p.y)<3.4){AP.esq(e,p);return 1} if(on(p,'alasl')&&R()<.34){for(let k=0;k<6;k++)pon({tipo:F.HOJA,c:ORO,x:p.x+(R()-.5)*.8,y:p.y,z:.6+R(),vx:(R()-.5)*2,vy:0,vz:1+R(),g:2,w:.26,vr:5,d:.7});return 2} return 0 },
+ antes(e,p){ if(on(p,'cargac')&&e&&deFrente(p,e)){AP.para&&AP.para(e,p);return 1} if(AP.esq&&on(p,'contraq')&&hip(e.x-p.x,e.y-p.y)<3.4){AP.esq(e,p);return 1} if(on(p,'alasl')&&R()<.34){for(let k=0;k<6;k++)pon({tipo:F.HOJA,c:ORO,x:p.x+(R()-.5)*.8,y:p.y,z:.6+R(),vx:(R()-.5)*2,vy:0,vz:1+R(),g:2,w:.26,vr:5,d:.7});return 2} return 0 },
  // cada cuadro
- tic(dt,E,p,h){ for(const e of E){ if(e.mca>0)e.mca-=dt; if(e.moj>0)e.moj-=dt; if(e.fl&&(e.fl.t-=dt)<=0)e.fl=null; if(e.pun>0&&(e.puT-=dt)<=0)e.pun=0; if(!e.vivo){e.mca=e.moj=e.pun=0;e.fl=e.par=null} } AP.guar+=dt; if(AP.guar>.25){AP.guar=0;AP.vida.push(h.v);if(AP.vida.length>20)AP.vida.shift()} } };
+ tic(dt,E,p,h){ for(const e of E){ if(e.mca>0)e.mca-=dt; if(e.due>0)e.due-=dt; if(e.moj>0)e.moj-=dt; if(e.fl&&(e.fl.t-=dt)<=0)e.fl=null; if(e.pun>0&&(e.puT-=dt)<=0)e.pun=0; if(!e.vivo){e.mca=e.moj=e.pun=0;e.fl=e.par=null} } AP.guar+=dt; if(AP.guar>.25){AP.guar=0;AP.vida.push(h.v);if(AP.vida.length>20)AP.vida.shift()} } };
 export function apoyos(K,U){ const {X,espera,anima,POS,ALZAS,PISOTON,punta,tiembla,estado,giro,en,lista,cono,pend,ve,numero,suena}=K;
  const {golpe,avienta,explota,sosten,escena,tramo,aro,marca,polvo,flash,bum,grietas,chis,cascotes,mio,salta,alza_,lleva,vale,N,succion,ang,lejos}=U, MV=X.movilV, aj=()=>K.ajeno();
  // mientras dure el apoyo: f(t,dt,k) cada cuadro; k sube al empezar y baja al terminar
@@ -26,14 +27,15 @@ export function apoyos(K,U){ const {X,espera,anima,POS,ALZAS,PISOTON,punta,tiemb
  // doble del jugador que aparece un momento
  const eco=(p,o)=>{const h=holo(X.chS,p,o.c);if(!h)return;let t=0;h.x=o.x;h.y=o.y;h.z=o.z||0;h.a=o.a||0;h.al=0;pend(dt=>{t+=dt;h.x+=(o.vx||0)*dt;h.y+=(o.vy||0)*dt;h.al=(o.al||1.2)*min(1,t/.05)*(1-t/o.d);if(t<o.d)return false;h.fin();return true})}; U.eco=eco;
  // quien defiende o contesta a cada golpe recibido
- AP.golpeo=(e,p,d)=>{ if(on(p,'bastion'))p.apG=1; if(on(p,'venganza'))p.veng=(p.veng||0)+max(d,1);
+ AP.para=(e,p)=>{const a=ang(p,e);suena('z_metal');numero(p.x,p.y,2.3,'Bloqueas','#bfe0ff');pon({tipo:F.ONDA,c:ACE,x:p.x+cos(a)*.9,y:p.y+sin(a)*.9,z:1.1,w:.3,h:.5,w1:1.6,h1:2.2,d:.25});chis(p.x+cos(a)*.9,p.y+sin(a)*.9,1.1,8,[ACE,BLA],5)};
+ AP.golpeo=(e,p,d)=>{ if(on(p,'bastionu'))p.inm=(p.inm||0)+max(d,1); if(on(p,'bastion'))p.apG=1; if(on(p,'venganza'))p.veng=(p.veng||0)+max(d,1);
   if(on(p,'espejos')&&e&&e.vivo){p.apG=1;const D=p.apD;suena('z_chispa');const a=ang(p,e),o=orb(p,1,a,1.2);for(let k=0;k<2;k++)tramo(o,{x:e.x,y:e.y,z:1.1},k?F.HAZ:F.RAYO,k?HIE:BLA,k?.35:.8,.22);pun(e.x,e.y,1.1,HIE,.9);D&&golpe(e,D()*.5,{col:'#bfe8ff'})}
   if(on(p,'cortezav')&&e&&e.vivo&&hip(e.x-p.x,e.y-p.y)<3&&!(e.ra>0)&&!e.D.jefe){suena('z_raiz');for(let k=0;k<3;k++){const a=k*2.1+R();brota('raiz',e.x+cos(a)*.35,e.y+sin(a)*.3,.55,{c:VER,d:BLA,s:[.3,.4,.1]},{t:1.5,on:1})}estado(e,{raiz:1.5});p.apD&&golpe(e,p.apD()*.5,{col:'#b6e87a'})}
   if(on(p,'pactoh'))for(const c of K.crias()){K.criaPega(c,e,d*.22);tramo({x:p.x,y:p.y,z:1},{x:c.x,y:c.y,z:.8},F.HAZ,CAR,.3,.2)} };
  AP.esq=(e,p)=>{ const t=performance.now(); if(t-(p.coT||0)<260)return; p.coT=t; const a=ang(p,e);p.a=a;anima(p,POS[7].palma||POS[7]);numero(p.x,p.y,2.5,'¡Contra!','#ffe28a',1);suena('z_puno');suena('z_golpe');tiembla(.3);eco(p,{c:ORO,x:p.x+cos(a)*.5,y:p.y+sin(a)*.5,vx:cos(a)*3,vy:sin(a)*3,d:.4});
   figura('puno',{fijo:1,x:p.x,y:p.y,z:1,s:1.05,c:ORO,d:BLA,b:[.62,.46,.22],a,p:PI/2,t:.42,al:.95,mov(f){const l=.5+min(1,f.T/.16)*1.4;f.x=p.x+cos(a)*l;f.y=p.y+sin(a)*l;f.bri=.3;f.dis=sua(.2,.42,f.T)}}); espera(.1,()=>{if(!e.vivo)return;flash(e.x,e.y,1.1,3.2,ORO);for(let k=0;k<2;k++)pon({tipo:F.ONDA,c:k?BLA:ORO,x:e.x,y:e.y,z:1.1,w:.4,h:.4,w1:2.6+k,h1:2.6+k,d:.32});const d=(p.apD?p.apD():1);golpe(e,d,{gr:1});avienta(e,a,10,4,{pega:d*.3})}) };
  // despues de cada golpe normal que doy
- AP.tras=(p,e,d,i)=>{ if(d===null||d===undefined)return; const a=ang(p,e); if(i===1)gemelas(p,e);
+ AP.tras=(p,e,d,i)=>{ if(d===null||d===undefined)return; const a=ang(p,e); if(on(p,'avatarh')&&AP.avatar&&p.avD)AP.avatar(p,e); if(i===1)gemelas(p,e);
   if(on(p,'filoar')){suena('z_llama');const S=new Set,o={x:p.x,y:p.y};let l=.5;tiembla(.1);pend(dt=>{l+=dt*13;for(let k=-2;k<3;k++){const w=a+k*.24;pon({tipo:F.LLAMITA,c:k%2?FUE:AMB,x:o.x+cos(w)*l,y:o.y+sin(w)*l,z:.5+R()*.5,vx:cos(w)*2,vy:sin(w)*2,vz:.6,w:1,w1:.3,h:.6,r:giro(w),d:.3})}ya({tipo:F.TAJO,c:FUE,x:o.x+cos(a)*l*.5,y:o.y+sin(a)*l*.5,z:.8,w:l*1.7+1,h:l*1.3+.8,r:giro(a),u:.35});for(const q of en(o.x,o.y,l+.2))if(!S.has(q)&&q!==e){const w=Math.abs(((Math.atan2(q.y-o.y,q.x-o.x)-a+PI*3)%(2*PI))-PI);if(w<.8){S.add(q);p.apD&&golpe(q,p.apD(),{col:'#ff9a3c'});avienta(q,a,2,1.4,{suave:1,g:0})}}return l>3.4});if(e.vivo&&p.apD)golpe(e,p.apD()*.6,{col:'#ff9a3c'})}
   if(on(p,'reflejosm'))for(let k=0;k<2;k++)espera(.10+k*.09,()=>{if(!e.vivo)return;const s=k?1:-1,x=e.x-sin(a)*s*.3,y=e.y+cos(a)*s*.3;if(p.refl)p.refl[k]={t:0,e};suena('z_puno');pun(x,y,1.1+k*.2,k?ORO:HIE,.9);p.apD&&golpe(e,p.apD(),{col:k?'#ffe28a':'#bfe8ff'})});
   if(e.pun>0&&e.vivo&&!(e.puY>performance.now())){e.puY=performance.now()+150;e.pun--;suena('z_estrella');flash(e.x,e.y,1.2,2.8,ORO);chis(e.x,e.y,1.2,14,[ORO,BLA],6);e.puD&&golpe(e,e.puD(),{gr:1,col:'#ffe28a'});if(!e.pun){avienta(e,a,6,6)}} };

@@ -1,5 +1,5 @@
 // Los poderes propios de las seis vocaciones. Todos usan la misma fisica del Vortice: peso, vuelo, choques y paredes.
-import {F,pon,ya,estalla} from './fx.js'; import {figura,hayFig,brota,cae,embiste,barre,pide} from './figuras.js'; import {VISTA,VIVOS,TV,cuerpo,camina,peso} from './vortice.js'; import * as T from 'three'; import {apoyos} from './apoyos.js'; import {mago2} from './mago.js';
+import {F,pon,ya,estalla} from './fx.js'; import {figura,hayFig,brota,cae,embiste,barre,pide} from './figuras.js'; import {VISTA,VIVOS,TV,cuerpo,camina,peso} from './vortice.js'; import * as T from 'three'; import {apoyos} from './apoyos.js'; import {mago2} from './mago.js'; import {cab2} from './cab.js';
 const R=Math.random,PI=Math.PI,hip=Math.hypot,cos=Math.cos,sin=Math.sin,min=Math.min,max=Math.max,sua=(a,b,x)=>{const u=min(1,max(0,(x-a)/(b-a)));return u*u*(3-2*u)};
 const BLA=[1,.96,.92],ORO=[1,.80,.34],AMB=[1,.52,.14],FUE=[1,.42,.08],ACE=[.74,.85,1],RAY=[.52,.48,1],CEL=[.36,.78,1],VER=[.42,.95,.38],HOJ=[.36,.74,.28],TIE=[.46,.36,.26],HIE=[.55,.86,1],ANI=[.32,.95,.78],VIO=[.62,.26,1],CAR=[1,.20,.12],PIE=[.44,.42,.44];
 const Q3=(c,d=BLA,s)=>({c,d,s:s||c.map(v=>v*.35)}); 
@@ -45,8 +45,8 @@ export function propios(K){ let TI=null; /* el poder que esta sonando: su papel 
  const giros=(q,n,cs,h=1.3)=>{for(let k=0;k<n;k++){const a=R()*6.28,r=.35+R()*.3;pon({tipo:F.CHISPA,c:cs[k%cs.length],x:q.x+cos(a)*r,y:q.y+sin(a)*r,z:(q.vo?q.vo.z:0)+R()*h,vx:0,vy:0,vz:1.2+R(),w:.16,w1:.03,d:.5})}};
  const mano=(p)=>{try{return punta(p)}catch(e){return{x:p.x,y:p.y,z:1.2}}};
  const P7=POS[7]||POS[0];
- const U={golpe,avienta,explota,sosten,escena,tramo,aro,marca,polvo,flash,bum,grietas,chis,cascotes,mio,salta,alza_,lleva,vale,N,succion,ang,lejos},AY=apoyos(K,U),eco=(p,o)=>U.eco(p,o), M2=mago2(K,U,{espera,pend,tiembla,mano,llega,Q3});
- const todos={ ...M2,
+ const U={golpe,avienta,explota,sosten,escena,tramo,aro,marca,polvo,flash,bum,grietas,chis,cascotes,mio,salta,alza_,lleva,vale,N,succion,ang,lejos},AY=apoyos(K,U),eco=(p,o)=>U.eco(p,o), M2=mago2(K,U,{espera,pend,tiembla,mano,llega,Q3}), C2=cab2(K,U,{espera,pend,tiembla,llega,corre,piedra,Q3});
+ const todos={ ...M2, ...C2,
  // ================= CABALLERO
  tajop({p,e,D,H}){ anima(p,POS[0]);suena('z_tajo');const a=ang(p,e);barre('espada',p,a,1.75,Q3(ACE),{e:.10,t:.18,al:.95,fijo:1}); espera(.18,()=>{for(let k=0;k<2;k++)pon({tipo:F.TAJO,c:k?BLA:ACE,sigue:p,x:p.x,y:p.y,z:.9,w:H.alc*(2.1-k*.3),h:H.alc*(1.6-k*.24),r:giro(a),d:.24});polvo(p.x+cos(a)*1.3,p.y+sin(a)*1.3,6,.8);tiembla(.12);for(const q of cono(p,a,H)){const d=D();golpe(q,d,{gr:1});avienta(q,Math.atan2(q.y-p.y,q.x-p.x),.5,1,{suave:1,g:0});chis(q.x,q.y,1,6,[ACE,ORO],4)}}) },
  embestida({p,e,D,H}){ const a=ang(p,e),L=min(H.alc+1,lejos(p,e)+1.3),S=new Set; anima(p,POS[0].hacha||POS[0]);suena('z_soplo');const es=escena({x:p.x,y:p.y,A:2.4,col:AMB,dur:1.1,luz:.2});

@@ -867,7 +867,25 @@ var MAG2 = [
   ["serpl", "Serpiente de lava", 130, 740, 60, "zona", { alc: 6.4, rad: 4.8 }, 0.3, "fuego", "Una serpiente nada bajo el suelo, los encierra en su anillo, lo aprieta y muerde."]
 ];
 
+// ../g16/cab-datos.js
+var CAB2 = [
+  ["cruzt", "Tajo en cruz", 12, 30, 4, "cono", { alc: 2.6, ang: 0.85 }, 0.54, "acero", "Dos cortes seguidos. Al que le den los dos, el segundo le pega el doble."],
+  ["estocat", "Estocada", 24, 45, 4.5, "linea", { alc: 4.6, anc: 1.1 }, 1.28, "acero", "Te lanzas con la espada por delante y atraviesas la fila. Si el enemigo está solo, le entra más hondo."],
+  ["golpese", "Golpe de escudo", 36, 60, 5, "cono", { alc: 2.3, ang: 0.8 }, 1.15, "acero", "Un escudazo que aturde un instante y te deja cubierto: recibes la mitad del daño por casi dos segundos."],
+  ["cargac", "Carga cubierta", 21, 40, 7, "linea", { alc: 6.4, anc: 1.9 }, 1.1, "acero", "Avanzas detrás del escudo empujando a los que estén delante. Lo que venga de frente se estrella contra él."],
+  ["ascendt", "Tajo ascendente", 34, 55, 6, "linea", { alc: 3.8, anc: 1.7 }, 1.3, "acero", "Saltas hacia adelante y los subes contigo de un tajo. En el aire les duele más."],
+  ["rugidoc", "Rugido", 48, 70, 9, "yo", { rad: 4.2 }, 1.1, "fuego", "Un grito que avienta a todos los de alrededor y los deja lentos del susto."],
+  ["cadenasg", "Cadenas de guerra", 32, 70, 13, "zona", { alc: 6, rad: 3.4 }, 0.42, "acero", "Atas a tres entre sí. El que quiera alejarse jala a los otros y todos chocan."],
+  ["murose", "Muro de escudos", 62, 120, 14, "zona", { alc: 5.6, rad: 2.7 }, 0.55, "acero", "Una fila de escudos que ningún enemigo puede cruzar durante seis segundos. Al final salen disparados."],
+  ["golpecg", "Golpe cargado", 52, 130, 14, "cono", { alc: 3.6, ang: 0.85, carga: 1 }, 3, "acero", "Deja apretado el botón y suéltalo: mientras más aguantes, más duele y más lejos llega."],
+  ["tormesp", "Tormenta de espadas", 90, 200, 18, "linea", { alc: 8, anc: 3 }, 0.42, "acero", "Avanzas rodeado de espadas y cortas todo lo que se te cruce por el camino."],
+  ["avatarh", "Avatar de hierro", 70, 240, 60, "yo", { rad: 4, libre: 1 }, 1.75, "acero", "Creces durante ocho segundos: aguantas más y cada golpe básico rompe el suelo a su alrededor."],
+  ["bastionu", "Último bastión", 100, 300, 70, "yo", { rad: 5.2, libre: 1 }, 4.2, "santo", "Durante cinco segundos no puedes morir. Al terminar devuelves en una explosión lo que te pegaron."],
+  ["duelohn", "Duelo de honor", 130, 350, 55, "uno", { alc: 6 }, 0.86, "fuego", "Encierras a un enemigo contigo en un círculo de fuego. Nadie más entra, le pegas más fuerte y si lo vences ahí dentro recuperas vida."]
+];
+
 // ../g16/propios-datos.js
+var NUEV = [CAB2, [], MAG2, [], [], []];
 var PROPIOS = (fis2, mag2) => {
   const F3 = [(k) => fis2(k * 1.1, k * 1.9), (k) => fis2(k * 1, k * 1.75), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 3, k * 30, k * 4.6, k * 52), (k) => mag2(k * 2.9, k * 29, k * 4.4, k * 50), (k) => fis2(k * 1.05, k * 1.8)];
   const V = [[
@@ -925,8 +943,10 @@ var PROPIOS = (fis2, mag2) => {
     ["caidad", "Caída del dragón", 80, 190, 11, "zona", { alc: 6.6, rad: 3.6 }, 2.6, "santo", "Saltas hasta las nubes y caes con un dragón."],
     ["mandala", "Mandala eterno", 120, 330, 20, "zona", { alc: 6.2, rad: 4.8 }, 4, "santo", "El tiempo se detiene para ellos, no para ti."]
   ]];
-  for (const q of MAG2) q[6].nue = 1;
-  V[2].push(...MAG2);
+  NUEV.forEach((L2, i) => {
+    for (const q of L2) q[6].nue = 1;
+    V[i].push(...L2);
+  });
   return V.map((L2, i) => L2.filter(Boolean).map(([id, n, niv, mana, cd, t, o, k, el, tx]) => ({ id, n, niv, mana, cd, t, ...o, f: F3[i](k), el, tx, solo: 1, gr: niv >= 80 ? 2 : 0 })));
 };
 
@@ -975,13 +995,13 @@ var APOYOS = (vid, fis2, mag2) => {
 
 // ../g16/escalones.js
 var BAS = 12;
-var RAP2 = /* @__PURE__ */ new Set(["escudob", "abanicof", "fuegoh", "raicesv", "craneob", "ganchom", "hielosm", "arcoe", "rayoar"]);
+var RAP2 = /* @__PURE__ */ new Set(["escudob", "abanicof", "fuegoh", "raicesv", "craneob", "ganchom", "hielosm", "arcoe", "rayoar", "cruzt", "estocat", "golpese"]);
 var hueco1 = (H) => H.esc === 1 ? BAS : H.esc === 2 ? RAP2.has(H.id) ? 0 : 1 : H.esc - 1;
-var L = [["tajop flechar chispav semilla animar doblep"], ["embestida escudob clavaf abanicof fuegoh empujonm rafagah raicesv craneob manoe patadag ganchom hielosm arcoe rayoar parpam escudol anilloh"], ["ganchoc demoledor trampal cadenasl ingravido vortice congela tornado jaulah garrasa pasov truenop murof relojr"], ["torbellinoa grietam cometaf estrellasl tormentae meteorom estampidao avalancha enjambrea dragone cienp caidad hidram orbeh"], ["coloso amanecer eclipse arbolm portalm mandala ventiscae mentea serpl"]];
+var L = [["tajop flechar chispav semilla animar doblep"], ["embestida escudob clavaf abanicof fuegoh empujonm rafagah raicesv craneob manoe patadag ganchom hielosm arcoe rayoar parpam escudol anilloh cruzt estocat golpese cargac ascendt rugidoc"], ["ganchoc demoledor trampal cadenasl ingravido vortice congela tornado jaulah garrasa pasov truenop murof relojr cadenasg murose"], ["torbellinoa grietam cometaf estrellasl tormentae meteorom estampidao avalancha enjambrea dragone cienp caidad hidram orbeh golpecg tormesp"], ["coloso amanecer eclipse arbolm portalm mandala ventiscae mentea serpl avatarh bastionu duelohn"]];
 var E = {};
 L.forEach((l, n) => l[0].split(" ").forEach((k) => E[k] = n + 1));
 var CD = [0, 1.2, 4.5, 11, 20, 60];
-var CDX = { embestida: 5, escudob: 4, abanicof: 4.5, clavaf: 5, empujonm: 6, raicesv: 6, manoe: 5.5, craneob: 4.5, ganchoc: 9, demoledor: 12, vortice: 13, ingravido: 12, cadenasl: 12, trampal: 10, jaulah: 10, garrasa: 12, tornado: 13, congela: 11, pasov: 8, truenop: 10, torbellinoa: 18, grietam: 18, cometaf: 18, tormentae: 18, meteorom: 22, avalancha: 20, dragone: 22, caidad: 22, cienp: 17, hielosm: 4, arcoe: 4.5, rayoar: 6, parpam: 7, escudol: 14, anilloh: 9, murof: 12, relojr: 15, hidram: 20, orbeh: 18, ventiscae: 60, mentea: 70, serpl: 60 };
+var CDX = { embestida: 5, escudob: 4, abanicof: 4.5, clavaf: 5, empujonm: 6, raicesv: 6, manoe: 5.5, craneob: 4.5, ganchoc: 9, demoledor: 12, vortice: 13, ingravido: 12, cadenasl: 12, trampal: 10, jaulah: 10, garrasa: 12, tornado: 13, congela: 11, pasov: 8, truenop: 10, torbellinoa: 18, grietam: 18, cometaf: 18, tormentae: 18, meteorom: 22, avalancha: 20, dragone: 22, caidad: 22, cienp: 17, hielosm: 4, arcoe: 4.5, rayoar: 6, parpam: 7, escudol: 14, anilloh: 9, murof: 12, relojr: 15, hidram: 20, orbeh: 18, ventiscae: 60, mentea: 70, serpl: 60, cruzt: 4, estocat: 4.5, golpese: 5, cargac: 7, ascendt: 6, rugidoc: 9, cadenasg: 13, murose: 14, golpecg: 14, tormesp: 18, avatarh: 60, bastionu: 70, duelohn: 55 };
 var KF = [0, 0.55, 1.05, 1, 1.2, 2.2];
 var KV = globalThis.KV_ || [0.98, 1, 0.78, 0.88, 0.71, 0.88];
 var KB = [1.4, 1.8, 1.3, 1.05, 1.2, 1.05];

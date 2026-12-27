@@ -67,3 +67,10 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - `huesos()`: las texturas de huesos se suben juntas antes de abrir el dibujo de cuerpos; subirlas en medio parte el dibujo en pedazos en los teléfonos.
 - `tapado()` y `veo`: la tierra de relleno y la zona vecina (suelo y segunda pasada de cuerpos) solo se dibujan si se ven. `clearDepth` antes de los efectos pasa al inicio.
 - `igualq.mjs`: el cuadro con atajos es idéntico al completo. `llam.mjs`: órdenes a la gráfica por pasada.
+
+## v151: caballero con sus 13 habilidades
+- `cab-datos.js` (`CAB2`, iconos `DC2`) y `cab.js` (`cab2`). `NUEV` en `propios-datos.js` junta las nuevas de cada vocacion: para la siguiente basta agregar su lista ahi.
+- Golpe cargado: `H.carga`; `cargaIni/cargaFin` en `combate.js` cuentan desde que aprietas (`T_CG`), y el poder recibe `cg` de 0 a 1.
+- Defensas: `golpese`, `cargac` (para lo que venga de frente), `avatarh`, `bastionu` (no baja de 1 de vida y guarda lo recibido en `p.inm`), `duelohn` (`e.due` = le pegas 35 % mas).
+- Arreglado: desde la v142 el heroe no podia morir (linea de la pagina de prueba que quedo dentro).
+- Pruebas: `cab151.mjs`, `red151.mjs`, `srv/ap151.mjs`, `node opm.mjs 0`, `VOC=0 node vermago.mjs id:t1,t2`.

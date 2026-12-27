@@ -170,3 +170,33 @@
 =Efectos=>Effects
 =Preparar el cuadro=>Preparing the frame
 =Cuadros perdidos cada 10 segundos=>Lost frames every 10 seconds
+=¡Al máximo!=>Full power!
+=Tajo en cruz=>Cross Slash
+=Dos cortes seguidos. Al que le den los dos, el segundo le pega el doble.=>Two quick cuts. Anyone hit by both takes double from the second.
+=Estocada=>Lunge
+=Te lanzas con la espada por delante y atraviesas la fila. Si el enemigo está solo, le entra más hondo.=>You dive sword first and pierce the whole line. If the enemy is alone, it cuts deeper.
+=Golpe de escudo=>Shield Bash
+=Un escudazo que aturde un instante y te deja cubierto: recibes la mitad del daño por casi dos segundos.=>A bash that stuns for an instant and leaves you covered: you take half damage for almost two seconds.
+=Carga cubierta=>Covered Charge
+=Avanzas detrás del escudo empujando a los que estén delante. Lo que venga de frente se estrella contra él.=>You advance behind your shield, pushing whoever is in front. Anything coming head-on crashes into it.
+=Tajo ascendente=>Rising Slash
+=Saltas hacia adelante y los subes contigo de un tajo. En el aire les duele más.=>You leap forward and take them up with one slash. It hurts more in the air.
+=Rugido=>Roar
+=Un grito que avienta a todos los de alrededor y los deja lentos del susto.=>A shout that throws everyone around you back and leaves them slow with fear.
+=Cadenas de guerra=>War Chains
+=Atas a tres entre sí. El que quiera alejarse jala a los otros y todos chocan.=>You tie three together. Whoever tries to leave drags the others and they all collide.
+=Muro de escudos=>Shield Wall
+=Una fila de escudos que ningún enemigo puede cruzar durante seis segundos. Al final salen disparados.=>A row of shields no enemy can cross for six seconds. At the end they shoot forward.
+=Golpe cargado=>Charged Blow
+=Deja apretado el botón y suéltalo: mientras más aguantes, más duele y más lejos llega.=>Hold the button, then let go: the longer you hold, the harder it hits and the farther it reaches.
+=Tormenta de espadas=>Storm of Swords
+=Avanzas rodeado de espadas y cortas todo lo que se te cruce por el camino.=>You advance surrounded by swords, cutting everything in your path.
+=Avatar de hierro=>Iron Avatar
+=Creces durante ocho segundos: aguantas más y cada golpe básico rompe el suelo a su alrededor.=>You grow for eight seconds: you take less damage and every basic attack breaks the ground around its target.
+=Último bastión=>Last Bastion
+=Durante cinco segundos no puedes morir. Al terminar devuelves en una explosión lo que te pegaron.=>For five seconds you cannot die. When it ends, you give back what they dealt you in one explosion.
+=Duelo de honor=>Duel of Honor
+=Encierras a un enemigo contigo en un círculo de fuego. Nadie más entra, le pegas más fuerte y si lo vences ahí dentro recuperas vida.=>You lock one enemy with you inside a ring of fire. No one else gets in, you hit them harder, and if you win in there you recover health.
+=¡No puedes morir!=>You can't die!
+=¡Duelo!=>Duel!
+=¡Venciste el duelo!=>You won the duel!

@@ -59,10 +59,6 @@ antes de perderlos:
 sombra eco drena solneg vortice r_fin hazm maldice haz4 dardoalma roealma cosecha marcam olag sacri fosa estampa dardog cosechag arranca procesion coro juicio4 fin4
 )),0).r*255.+.5); return i<
 tajop flechar chispav semilla animar doblep
-embestida escudob clavaf abanicof fuegoh empujonm rafagah raicesv craneob manoe patadag ganchom
-ganchoc demoledor trampal cadenasl ingravido vortice congela tornado jaulah garrasa pasov truenop
-torbellinoa grietam cometaf estrellasl tormentae meteorom estampidao avalancha enjambrea dragone cienp caidad
-coloso amanecer eclipse arbolm portalm mandala
 acero aceroL hierro oro oroL oxido oxidoO bronce azulL azulO blanco negro noche
 madera maderaO
 cuero cuerda tela telaO azul rojo sangre moral paja pajaO
@@ -70,12 +66,14 @@ huesoC huesoO calabaza calabazaO hoja verde
 brasa hielo luz frio volcan rubi zafiro violeta
 
 tajop flechar chispav semilla animar doblep
-embestida escudob clavaf abanicof fuegoh empujonm rafagah raicesv craneob manoe patadag ganchom hielosm arcoe rayoar parpam escudol anilloh
-ganchoc demoledor trampal cadenasl ingravido vortice congela tornado jaulah garrasa pasov truenop murof relojr
-torbellinoa grietam cometaf estrellasl tormentae meteorom estampidao avalancha enjambrea dragone cienp caidad hidram orbeh
-coloso amanecer eclipse arbolm portalm mandala ventiscae mentea serpl
 tajop flechar chispav semilla animar doblep escudob abanicof fuegoh raicesv craneob ganchom embestida clavaf empujonm rafagah manoe patadag ganchoc trampal ingravido congela jaulah pasov torbellinoa estrellasl tormentae estampidao enjambrea cienp coloso amanecer eclipse arbolm portalm mandala
 cuadros perdidos cada 10 s:
 con cuerpos a
 x r
 medida ref
+cruzt estocat golpese cargac ascendt rugidoc cadenasg murose golpecg tormesp avatarh bastionu duelohn
+
+embestida escudob clavaf abanicof fuegoh empujonm rafagah raicesv craneob manoe patadag ganchom hielosm arcoe rayoar parpam escudol anilloh cruzt estocat golpese cargac ascendt rugidoc
+ganchoc demoledor trampal cadenasl ingravido vortice congela tornado jaulah garrasa pasov truenop murof relojr cadenasg murose
+torbellinoa grietam cometaf estrellasl tormentae meteorom estampidao avalancha enjambrea dragone cienp caidad hidram orbeh golpecg tormesp
+coloso amanecer eclipse arbolm portalm mandala ventiscae mentea serpl avatarh bastionu duelohn
