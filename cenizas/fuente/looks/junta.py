@@ -174,7 +174,7 @@ bpy.context.view_layer.objects.active=arm;bpy.ops.object.mode_set(mode='EDIT')
 for q in list(arm.data.edit_bones):
     if 'Hand' in q.name and not q.name.endswith('Hand') or q.name.endswith('_End'):arm.data.edit_bones.remove(q)
 bpy.ops.object.mode_set(mode='OBJECT');arm.data.pose_position='POSE';i.scale(1024,1024)
-ra=bpy.data.objects.new('raiz',None);bpy.context.scene.collection.objects.link(ra);w0=arm.matrix_world.copy();top=arm;arm.parent=ra;ra.scale=(.8346,.8346,.9289)
+ra=bpy.data.objects.new('raiz',None);bpy.context.scene.collection.objects.link(ra);w0=arm.matrix_world.copy();top=arm;arm.parent=ra;ra.scale=(.7651,.7651,.8516)
 bpy.ops.object.select_all(action='DESELECT');lo.select_set(True);arm.select_set(True);ra.select_set(True)
 bpy.ops.export_scene.gltf(filepath=f'/home/claude/demo/g16/out/{NOM}.glb',use_selection=True,export_animations=True,export_animation_mode='ACTIONS',export_frame_step=3,export_force_sampling=True,export_image_format='JPEG',export_jpeg_quality=82)
 print('LISTO',NOM,len(lo.data.polygons),[x.name for x in bpy.data.actions])

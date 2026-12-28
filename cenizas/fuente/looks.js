@@ -1,7 +1,7 @@
 /* prueba de looks del Caballero: personaje propio en este aparato, sin conexion y sin tocar tu cuenta */
 const $=i=>document.getElementById(i),V=['Castaño','Rubio con barba','Canoso','El de ahora'],P=['CabP1','CabP2','CabP3','Caballero'],q=/[?&]look=([0-3])/.exec(location.search),look=q?+q[1]:0,pue=!/[?&]pelea/.test(location.search),S=':looks';
 /* el juego pide los archivos del Caballero y aqui se le dan los del look elegido */
-const R=u=>look>2?u:u.replace(/(^|\/)(pin_|nor_|col_)?Caballero\.(glb|jpg|webp)/,(m,a,b,c)=>a+(b||'')+P[look]+'.'+c);
+const R=u=>look>2?u.replace(/(^|\/)Caballero\.glb/,'$1CabV.glb'):u.replace(/(^|\/)(pin_|nor_|col_)?Caballero\.(glb|jpg|webp)/,(m,a,b,c)=>a+(b||'')+P[look]+'.'+c);
 {const f=window.fetch.bind(window);window.fetch=(r,o)=>{if(typeof r==='string')return f(R(r),o);const u=r&&r.url;if(u&&R(u)!==u)return f(new Request(R(u),r),o);return f(r,o)};
 const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{...d,set(u){d.set.call(this,typeof u==='string'?R(u):u)}})}
 const B=['golpese','ascendt','cadenasg','tormesp','avatarh','alientoc','bastion','filoar','bramido','venganza',null,null,'tajop'],K='cenizas-heroes-1'+S,niv=200,X=n=>((n-6)*n+17)*n-12;
