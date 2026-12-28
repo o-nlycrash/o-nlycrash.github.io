@@ -13,6 +13,22 @@ exec(cor("def dib(o","AT=np.zeros"))
 im=dib(m); print('dibujo',im.shape)
 if CU=='cabaF':   # el reflejo azul del peto pasa a acero
     q_=cv2.resize(cv2.imread('/tmp/acero_cabaF.png',0),(im.shape[1],im.shape[0]))>0; f_=im.astype(np.float32); az=np.clip((f_[...,0]-f_[...,2]-10)/25,0,1)*q_; g_=(f_@np.array([.45,.35,.20],np.float32))[...,None]*np.array([1.22,1.12,1.06],np.float32); az=cv2.GaussianBlur(az.astype(np.float32),(0,0),1.2)[...,None]; im=np.clip(f_*(1-az)+g_*az,0,255).astype(np.uint8)
+if CU=='feniM':   # el fuego del hombro no se acuesta con el brazo
+    N_={g.index:g.name for g in m.vertex_groups}
+    for v in m.data.vertices:
+        p=W@v.co; q=max(0,min(1,(p.z-(hom+.045))/.04))*max(0,min(1,(abs(p.y-h0.y)-.10)/.03))*.85
+        if q<=0: continue
+        for g in list(v.groups):
+            n_=N_[g.group]
+            for l in('Left','Right'):
+                if n_.endswith(l+'Arm') or n_.endswith(l+'ForeArm'):
+                    w=g.weight; m.vertex_groups[n_].add([v.index],w*(1-q),'REPLACE'); m.vertex_groups[[x for x in N_.values() if x.endswith(l+'Shoulder')][0]].add([v.index],w*q,'ADD')
+if CU in('hielF','segaF'):   # el pecho que se ve lleva la piel de la cara
+    from scipy.spatial import cKDTree
+    z_=np.load(f'/tmp/pz_{CU}.npz'); H_,W_=im.shape[:2]; u_=m.data.uv_layers.active.data; pz=np.zeros((H_,W_),np.uint8); T_=cKDTree(z_['c']); C_=np.array([W@f.center for f in m.data.polygons]); L_=z_['L'][T_.query(C_[:,[0,2,1]]*[1,1,-1])[1]]
+    for f in m.data.polygons:
+        if L_[f.index] in ((32,40,7) if CU=='hielF' else (22,)): cv2.fillConvexPoly(pz,np.array([[u_[i].uv.x%1*W_,(1-u_[i].uv.y%1)*H_] for i in f.loop_indices],np.int32),255)
+    f_=cv2.GaussianBlur(im,(0,0),2).astype(np.float32); pz=cv2.dilate(pz,np.ones((5,5),np.uint8)); al_=cv2.GaussianBlur(np.clip((f_[...,2]-f_[...,0]-8)/14,0,1)*(pz>0),(0,0),1.2)[...,None]; g=im.astype(np.float32)@np.array([.2,.4,.4],np.float32); me=np.median(g[al_[...,0]>.8]); im=np.clip(im*(1-al_)+((g/me)[...,None]**.8*hx(PIEL)*.90*255)*al_,0,255).astype(np.uint8); print('piel',int((al_>.8).sum()),me)
 AT=cv2.imread(f'/tmp/cz_{CZ}.png'); CA=[(0,0,.72)]; SX,SZ=Q['sx'],Q['sz']
 if Q.get('blanco'):   # el maniqui: fuera el cuello; el pecho que se ve pasa a piel
     bm=bmesh.new();bm.from_mesh(m.data);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-6);ul=bm.loops.layers.uv.active;H_,W_=im.shape[:2]
@@ -102,4 +118,12 @@ for o in sorted(b.objects,key=lambda o:o.name):
         for v in o.data.vertices:
             z=((W@v.co).z-zc)/KZ; w=min(.85,max(0,(.22-z)/.5))
             if w>0: g2.add([v.index],w,'REPLACE'); g.add([v.index],1-w,'REPLACE')
-R=J[J.index("cv2.imwrite(f'/tmp/at_{NOM}.png',AT)"):].replace("ra.scale=(.7651,.7651,.8516)","ra.scale=(SX,SX,SZ)"); exec(R)
+if CU in('dragM','dragF'):   # las alas van pegadas a la espalda
+    ant=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath='alasD_d.glb'); al=max((o for o in set(bpy.data.objects)-ant if o.type=='MESH'),key=lambda o:len(o.data.vertices)); al.data.transform(al.matrix_world); al.parent=None; al.matrix_world=Matrix()
+    for o in list(set(bpy.data.objects)-ant):
+        if o is not al: bpy.data.objects.remove(o)
+    ia=dib(al); bb=[(min(v.co[i] for v in al.data.vertices),max(v.co[i] for v in al.data.vertices)) for i in range(3)]; print('alas',[[round(x,3) for x in b_] for b_ in bb])
+    CA.append((.30,.72,.28)); pone(al,ia,1); an_=Q.get('ala',1.15); e_=an_/(bb[1][1]-bb[1][0]); sp=B['Spine2']; cy_=(bb[1][0]+bb[1][1])/2
+    L_=[(W@v.co) for v in m.data.vertices]; atr=min(p.x for p in L_ if abs(p.y-h0.y)<.04 and abs(p.z-(hom-.06))<.03)
+    al.data.transform(Matrix.Translation((atr+Q.get('alx',.02),h0.y,hom+Q.get('alz',-.05)))@Matrix.Diagonal((e_,e_,e_*SX/SZ,1))@Matrix.Translation((-bb[0][1],-cy_,-(bb[2][0]*.45+bb[2][1]*.55)))); al.data.transform(WI); al.matrix_world=W.copy(); al.vertex_groups.clear(); g_=al.vertex_groups.new(name=[x.name for x in arm.data.bones if x.name.endswith('Spine2')][0]); g_.add(range(len(al.data.vertices)),1,'REPLACE'); TZ.append((al,3200))
+R=J[J.index("cv2.imwrite(f'/tmp/at_{NOM}.png',AT)"):].replace("ra.scale=(.7651,.7651,.8516)","ra.scale=(SX,SX,SZ);ra.location=(-Q.get('cx',0)*SX,-Q.get('cy',0)*SX,Q.get('base',0)*SZ)"); exec(R)

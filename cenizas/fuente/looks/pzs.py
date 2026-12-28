@@ -1,5 +1,5 @@
 # a que pieza cortada por Tripo pertenece cada cara del cuerpo, y el color medio de cada pieza
-import trimesh,numpy as np,sys,cv2,json
+import trimesh,numpy as np,sys,cv2,json,os
 from scipy.spatial import cKDTree
 def carga(f):
     s=trimesh.load(f); G=[]
@@ -7,7 +7,7 @@ def carga(f):
         T,g=s.graph[n]; m=s.geometry[g].copy(); m.apply_transform(T); G.append(m)
     return G
 def cuerpo(c):
-    s=trimesh.load(f'R_{c}_d.glb'); best=max(s.graph.nodes_geometry,key=lambda n:len(s.geometry[s.graph[n][1]].faces)); T,g=s.graph[best]; m=s.geometry[g].copy(); m.apply_transform(T); return m
+    s=trimesh.load(f'{"" if os.path.exists(f"/tmp/warp_{c}.npz") else "R_"}{c}_d.glb'); best=max(s.graph.nodes_geometry,key=lambda n:len(s.geometry[s.graph[n][1]].faces)); T,g=s.graph[best]; m=s.geometry[g].copy(); m.apply_transform(T); return m
 def une(c):
     m=cuerpo(c); G=carga(f'S_{c}_d.glb'); a=np.min([g.bounds[0] for g in G],0);b=np.max([g.bounds[1] for g in G],0); k=np.ptp(m.bounds,0)[1]/(b-a)[1]; t=m.bounds[0]-a*k
     P=[];N=[];I=[]
@@ -18,7 +18,9 @@ def une(c):
 if __name__=='__main__':
     for c in sys.argv[1:]:
         m,L,n=une(c); uv=np.array(m.visual.uv)[m.faces].mean(1); im=np.array(m.visual.material.baseColorTexture.convert('RGB')); h,w=im.shape[:2]; col=im[np.clip(((1-uv[:,1]%1)*(h-1)).astype(int),0,h-1),(uv[:,0]%1*(w-1)).astype(int)]
-        np.savez(f'/tmp/pz_{c}.npz',L=L,col=col,c=m.triangles_center); A=m.area_faces; C=m.triangles_center; T={}
+        cc_=m.triangles_center
+        if os.path.exists(f'/tmp/warp_{c}.npz'): wp=np.load(f'/tmp/warp_{c}.npz'); dd,ii=cKDTree(wp['o']).query(cc_); print('casa',dd.max().round(5)); cc_=wp['n'][ii]
+        np.savez(f'/tmp/pz_{c}.npz',L=L,col=col,c=cc_); A=m.area_faces; C=m.triangles_center; T={}
         for i in range(n):
             q=L==i
             if q.any(): T[i]=(np.median(col[q],0).astype(int).tolist(),np.average(C[q],axis=0,weights=A[q]).round(2).tolist(),round(A[q].sum()*1000))
@@ -27,7 +29,7 @@ if __name__=='__main__':
         H=[]
         for modo in(0,1):
             for lado in(1,-1):
-                X=np.full((1000,900,3),235,np.uint8);Z=np.full((1000,900),-9.);p,fi=trimesh.sample.sample_surface(m,900000,seed=2);u=(450-lado*p[:,2]*850).astype(int).clip(0,899);v=(985-p[:,1]*960).astype(int).clip(0,999);d=p[:,0]*lado;nn=m.face_normals[fi][:,0]*lado
+                X=np.full((1000,900,3),235,np.uint8);Z=np.full((1000,900),-9.);p,fi=trimesh.sample.sample_surface(m,900000,seed=2);u=(450-lado*p[:,2]*850).astype(int).clip(0,899);v=(985-(p[:,1]-m.bounds[0][1])*960).astype(int).clip(0,999);d=p[:,0]*lado;nn=m.face_normals[fi][:,0]*lado
                 o=np.lexsort((d,));u,v,d,fi,nn=u[o],v[o],d[o],fi[o],nn[o]
                 K=np.array([cv2.cvtColor(np.uint8([[[(i*67)%180,150+(i%3)*35,140+(i*53)%110]]]),cv2.COLOR_HSV2BGR)[0,0] for i in range(n)],float); cc=(col[fi][:,::-1] if not modo else K[L[fi]])*(.55+.45*np.clip(nn,0,1))[:,None]; X[v,u]=cc.clip(0,255); vis=np.zeros((1000,900),int)-1; vis[v,u]=L[fi]
                 if modo:

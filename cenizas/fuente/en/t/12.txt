@@ -396,3 +396,16 @@
 =Cuero y hojas=>Leather and leaves
 =Malla=>Chainmail
 =Cuero y malla=>Leather and mail
+=Rapado, con barba=>Shaved, with beard
+=Con corona=>With crown
+=Con cuernos=>With horns
+=Clásico=>Classic
+=Alas y tela=>Wings and cloth
+=Correas=>Straps
+=Hombreras=>Pauldrons
+=Cristales=>Crystals
+=Ropa=>Clothes
+=Guantes=>Gloves
+=Fuego=>Fire
+=Abrigo=>Coat
+=Pelaje=>Fur

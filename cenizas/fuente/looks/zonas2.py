@@ -6,6 +6,16 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 S=2048; r=lambda t:[int(x) for p in t.split() for x in (range(int(p.split('-')[0]),int(p.split('-')[1])+1) if '-' in p else [p])]
 MAPA={
+'dragM':{4:'0-7 9 10 11 13 16 17 18 20 21 22 23 25 26 28-32 34-40 42 45 47 48 49 51',5:'8 12 15 19 24 27 44',6:'14 33 41 46 50',0:'43'},
+'dragF':{4:'1-21 23-27 32 33 35-43 45 47 51 52 53 56 57 59 61 63 64',5:'0 31',6:'28 44 48 50',2:'22 29 30 34 46 49 54 55 60 62 65 66',0:'58'},
+'feniM':{4:'0 1 2 4 5 10 15 17 18 19 22 23 25 26 27 30 33 34 35 37 38',5:'6 11 12 13 20 24 29 32 36 39 41 43 44 45 47',6:'7 16',0:'3 8 9 14 21 28 31 40 42 46'},
+'feniF':{4:'0 1 3 4 5 6 10 11 12 14 15 17 18 19 20 21 24 25 26 29 36 37',5:'13 22 32',2:'2 7 8 9 23 28 35 38 40 41',6:'16 27 30 31 33 34 39'},
+'hielM':{4:'0 1 3-9 11-15 17-23 25-31 34 35 38-42',5:'2 10 33 36 43',6:'16 24 32 37'},
+'hielF':{4:'1 2 7 8 15 16 17 18 21 23 24 29 34 38 41',5:'4 5 6 9 10 11 12 13 19 20 22 28 30 31 35 36 39',2:'3 33 37',6:'0 14 25 26 27',3:'32 40'},
+'segaM':{4:'0 1 3 4 6-11 13-16 19 21 23-27 29 32 34-38',5:'5 12 18 20 28 30 31 33',6:'17 22',0:'2'},
+'segaF':{4:'0 3 4 5 7 8 10-17 20 21 23 24 27-33 36 38 40-44',5:'1 6 18 19 25',6:'2 26 37',2:'34 35 39',3:'22',0:'9'},
+'vaciM':{4:'1 2 5-17 19 20 21 23 25 26 30 32 33 35 36 38 40-47 49 51 54-57 59 60 62 64 65 67 68 70-73',5:'22 27 28 29 31 34 37 50 52 53 61 66 69',6:'0 3 4 18 24 39 48 58 63'},
+'vaciF':{4:'5-10 12 14-17 19 21 22 25-30 32 33 35 37 39 41-47',5:'0-4 20 34 38 49',2:'24',6:'11 13 18 23 31 36 40 48'},
 'magoM':{4:'0 1 2 4 8 10 11 18 19 31',5:'3 20',6:'5 6 7 9 12 14-17 21-30',0:'32 33'},
 'magoF':{4:'0 2 5 8 9 11 12 13 21 26 27 32 38 41',5:'6 10 18',2:'14 17 31 33 35',6:'1 3 4 7 15 16 20 22-25 28 29 34 36 39',0:'30 40'},
 'druidaM':{4:'1 2 8 9 12 13 27 46 47 48',5:'0 6 14 16 25 28 29 34 36 41',6:'3 4 5 7 10 11 15 17-24 26 30-33 35 37-40 42-45'},
@@ -31,6 +41,15 @@ def cuerpo(nom,cu,at):
         L[sel]=np.where(x[sel],a,b_)
     if cu=='invocF': h=np.clip((col.mean(1)-92)/30,-1,1); parte(np.isin(pz,[4,9]),h,5,4); parte(pz==5,h,5,6); te=np.clip((g-re-14)/22,-1,1); parte(np.isin(pz,[0,1,12,22,10,28,29]),te,2,-1); L[L==-1]=T[pz[L==-1]]; L[(pz==29)&(L!=2)]=4
     if cu=='invocM': te=np.clip((g-re-10)/22,-1,1); parte(np.isin(pz,[0,30]),te,0,4)
+    p_=lambda t:np.isin(pz,r(t)); lum=col.mean(1); ver=np.clip((g-re-12)/20,-1,1); roj=np.clip((re-1.9*g-6)/18,-1,1); azu=np.clip((b-re-55)/20,-1,1); cla=np.clip((lum-112)/22,-1,1)*np.where(b-re>48,-1,1)
+    if cu=='hielM': parte(p_('0 1 3 7 8 18'),cla,6,4); Lb=L.copy(); parte(p_('3 7 8'),azu,5,-1); L[L==-1]=Lb[L==-1]
+    if cu=='hielF': parte(p_('0 1 3 14 27'),cla,6,-1); L[(L==-1)&p_('0 3')]=2; L[L==-1]=T[pz[L==-1]]; parte(p_('7'),np.clip((re-b-4)/14,-1,1),3,4)
+    if cu in('segaM','segaF'):
+        parte(p_('5 12' if cu=='segaM' else '6 25'),ver,6 if cu=='segaM' else 2,5)
+        parte(p_('18 20 30' if cu=='segaM' else '1 18 19'),np.clip((lum-52)/18,-1,1),5,4)
+    if cu=='feniM': parte(p_('4 5 2 19 20'),roj,5,4); parte(p_('7 16'),roj,6,4)
+    if cu=='feniF': parte(p_('5 10 11 21 26'),roj,2,4); parte(p_('0 1 13 22 32'),roj,5,4)
+    if cu=='vaciF': parte(p_('30 33'),np.clip((b-g-38)/18,-1,1),2,4)
     ar=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1)/2
     for v in range(4):   # pedacitos sueltos: se quedan con lo de alrededor
         N=np.stack([M@(L==k).astype(np.float32) for k in range(7)],1); N[np.arange(n),L]+=1.05; L=N.argmax(1)
@@ -49,6 +68,7 @@ def haz(nom,cu,barba,out='/home/claude/demo/g16/out/'):
     at=cv2.imread(f'/tmp/at_{nom}.png'); Z=cuerpo(nom,cu,at); R=lambda x,y,w,h,k:Z.__setitem__((slice(int(y*S),int((y+h)*S)),slice(int(x*S),int((x+w)*S))),k)
     R(.72,0,.28,.28,3); R(.72,.28,.28,.28,1); R(.72,.56,.28,.28,1); R(.72,.84,.28,.16,1)
     if barba: R(0,.72,.28,.28,2)
+    if cu.startswith('drag'): R(.30,.72,.28,.28,5)
     lu=cv2.GaussianBlur(at,(0,0),.8).astype(np.float32).max(2); G=np.zeros((S,S),np.float32); nn=int(.72*S); cua=np.zeros((S,S),bool);cua[:nn,:nn]=True
     for k in range(1,7):
         for zona in(cua,~cua):

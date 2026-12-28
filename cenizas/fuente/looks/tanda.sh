@@ -28,7 +28,32 @@ PalH1:palaM:h:pelo1:0:#a9854a:#a9854a:#ecbd9c
 PalH2:palaM:h:pelo2:barba1:#a9854a:#8a6a3a:#ecbd9c
 PalM1:palaF:m:largo:0:#e2dcd0:#e2dcd0:#ecbd9c
 PalM2:palaF:m:corto:0:#b98a4a:#b98a4a:#ecbd9c
-PalM3:palaF:m:coleta:0:#2a2220:#2a2220:#c98d68"
+PalM3:palaF:m:coleta:0:#2a2220:#2a2220:#c98d68
+DraH1:dragM:h:pelo1:0:#2a2220:#2a2220:#ecbd9c
+DraH2:dragM:h:pelo2:barba1:#5a1c14:#4a1810:#dda684
+DraM1:dragF:m:largo:0:#7a1f16:#7a1f16:#ecbd9c
+DraM2:dragF:m:corto:0:#2a2220:#2a2220:#ecbd9c
+DraM3:dragF:m:coleta:0:#d9d3cc:#d9d3cc:#c98d68
+HieH1:hielM:h:pelo1:0:#dfe6ec:#dfe6ec:#f0cdb4
+HieH2:hielM:h:pelo2:barba1:#cfd6dc:#cfd6dc:#ecbd9c
+HieM1:hielF:m:largo:0:#cdd6e0:#cdd6e0:#f6d3bb
+HieM2:hielF:m:corto:0:#2a2220:#2a2220:#f6d3bb
+HieM3:hielF:m:coleta:0:#b98a4a:#b98a4a:#ecbd9c
+SegH1:segaM:h:pelo1:0:#d9d3cc:#d9d3cc:#d8c4b4
+SegH2:segaM:h:0:barba1:#2a2220:#2a2220:#d8a988
+SegM1:segaF:m:largo:0:#2a2220:#2a2220:#ecd6c8
+SegM2:segaF:m:corto:0:#d9d3cc:#d9d3cc:#ecd6c8
+SegM3:segaF:m:coleta:0:#5a1c14:#5a1c14:#ecbd9c
+FenH1:feniM:h:pelo1:0:#b4481c:#b4481c:#dda684
+FenH2:feniM:h:pelo2:barba1:#8a3a18:#8a3a18:#c98d68
+FenM1:feniF:m:largo:0:#c4521e:#c4521e:#ecbd9c
+FenM2:feniF:m:corto:0:#b98a4a:#b98a4a:#dda684
+FenM3:feniF:m:coleta:0:#2a2220:#2a2220:#c98d68
+VacH1:vaciM:h:pelo1:0:#cfc6e4:#cfc6e4:#e0c8c0
+VacH2:vaciM:h:pelo2:barba1:#2a2230:#2a2230:#d8a988
+VacM1:vaciF:m:largo:0:#cfc6e4:#cfc6e4:#ecd0c4
+VacM2:vaciF:m:corto:0:#2a2230:#2a2230:#ecbd9c
+VacM3:vaciF:m:coleta:0:#5a3a7a:#5a3a7a:#ecbd9c"
 [ -n "$1" ] && L=$(echo "$L" | grep -E "^($1):")
 uno(){ IFS=: read n c s p b cp cb pi <<<"$1"; k=$([ $s = m ] && echo F$p$n || echo M$n); python3 cabezas.py $k $s $p $b "$cp" "$cb" "$pi" 2>&1 | grep "Error\|line [0-9]"; python3 arma2.py $n $c $k "$pi" 2>&1 | grep "LISTO\|Error\|hueco\|line [0-9]"; }
 export -f uno; [ -z "$PINTA" ] && echo "$L" | xargs -P2 -d '\n' -I{} bash -c 'uno "{}"'
