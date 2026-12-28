@@ -1,4 +1,3 @@
-import {CON7} from './con7.js';
 import {PRECIO} from './runas.js';
 // Equipo y precios, sin graficos. s: ranura, v: vocaciones (0 caballero, 1 paladin, 2 mago, 3 druida), nv: nivel, t: categoria del modelo
 export const RAN={arma:'Arma',escudo:'Escudo',casco:'Cabeza',torso:'Cuerpo',botas:'Pies',amuleto:'Amuleto',anillo:'Anillo'}; export const JOYA=s=>s==='amuleto'||s==='anillo';
@@ -90,4 +89,4 @@ export const credito=(x,k)=>{const e=x&&EQ[x[0]],n=EQ[k];if(!e||!n||e.s!==n.s||!
 export const setDe=eq=>{const c={};for(const s of['arma','escudo','casco','torso','botas']){const x=eq[s],e=x&&EQ[x[0]];if(e&&e.fam!==undefined)c[e.fam]=(c[e.fam]||0)+1}let b=null;for(const k in c)if(c[k]>1&&(!b||c[k]>b.n))b={fam:+k,n:c[k]};return b&&{...b,f:FAMI[b.fam],dmg:b.n>3?6:3,red:b.n>3?4:0}};
 
 // el Renacido usa lo mismo que el Monje: garras y ropa ligera
-if(CON7){const S=new Set(Object.values(EQ).map(e=>e.v).filter(v=>v.includes(5)&&!v.includes(6)));for(const v of S)v.push(6);INICIO.push(INICIO[5])}
+{const S=new Set(Object.values(EQ).map(e=>e.v).filter(v=>v.includes(5)&&!v.includes(6)));for(const v of S)v.push(6);INICIO.push(INICIO[5])}

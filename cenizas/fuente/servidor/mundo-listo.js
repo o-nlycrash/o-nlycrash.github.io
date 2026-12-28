@@ -1,9 +1,6 @@
 // ../g16/aventura-mapa.js
 var ZONAS = [{ "n": "Las Raíces", "te": "musgo", "ini": [4011, 632.2], "jefe": [4061, 656.5], "portal": [4061, 659.9], "mob": [[[4023, 637.7], [4022.1, 636.4], [4024.6, 637.2]], [[4030.9, 628.6], [4032.4, 627.8], [4031.4, 630.1]], [[4048, 632.6], [4046.9, 631.4], [4049.5, 631.9]], [[4055.6, 631.4], [4056.6, 630.2], [4056.7, 632.6]], [[4066.5, 639.6], [4065, 638.8], [4067.4, 640.9]], [[4057, 647.3], [4055.3, 647.3], [4057.4, 645.8]], [[4049.3, 645.2], [4050.3, 643.9], [4048.7, 643.1]], [[4033.9, 643], [4032.2, 642.6], [4034.7, 641.6]], [[4024.6, 644.8], [4026.1, 644], [4023, 643.2]], [[4017.9, 655.8], [4019.6, 655.7], [4016.4, 656.5]], [[4022.3, 655.8], [4023.5, 656.9], [4020.9, 656.6]], [[4034.3, 654.7], [4032.7, 655.1], [4035.6, 653.7]], [[4048.7, 658.5], [4050.4, 658.9], [4047.9, 659.9]], [[4064.3, 658.9], [4064.5, 660.4], [4062.6, 658.7]], [[4067.8, 656.3], [4068.2, 654.8], [4066.7, 657.5]]] }, { "n": "La Cripta de los Juramentos", "te": "mz_gris", "ini": [4087, 632.2], "jefe": [4129, 658.5], "portal": [4129, 663.9], "mob": [[[4111.1, 632.5], [4111.9, 631.1], [4111, 634]], [[4111.3, 630.4], [4110.9, 628.9], [4113, 630.4]], [[4127.1, 630.4], [4125.4, 630.3], [4128.7, 629.9]], [[4132, 644], [4133.7, 644.1], [4131.5, 645.5]], [[4133.4, 645.2], [4132.2, 646.3], [4132.5, 643.9]], [[4100.5, 644.6], [4102.2, 644.6], [4100.2, 646.1]], [[4098.4, 644.4], [4097.5, 643.1], [4100, 643.9]], [[4090.1, 645.9], [4089.2, 647.2], [4091.6, 645.1]], [[4094.4, 658.7], [4095.2, 660], [4094.3, 657.2]], [[4108.1, 657], [4108.6, 658.5], [4107, 655.9]], [[4131.4, 655], [4133, 655.5], [4130.5, 656.3]], [[4135.5, 658.4], [4133.9, 657.8], [4136.5, 657.2]], [[4139, 664.8], [4138.4, 663.4]]] }, { "n": "La Fragua Hundida", "te": "fuego", "ini": [4157, 648.2], "jefe": [4203, 659.5], "portal": [4203, 662.9], "mob": [[[4184.8, 631.2], [4183.4, 632], [4184.3, 629.7]], [[4194.3, 631.4], [4195.8, 630.7], [4194.7, 632.9]], [[4210.6, 631.5], [4208.9, 631.3], [4211.2, 630.1]], [[4207.4, 649], [4209.1, 649.1], [4205.8, 649.6]], [[4193.2, 643.3], [4194.9, 643.6], [4192.5, 644.7]], [[4185.8, 646.6], [4184.3, 645.9], [4186.9, 645.4]], [[4160.1, 643.3], [4158.4, 643.5], [4161.5, 642.5]], [[4165.8, 659.1], [4164.5, 660.1], [4165, 657.7]], [[4173.7, 662.1], [4172.7, 660.9], [4175.2, 661.5]], [[4187.9, 662], [4189.3, 661.1], [4188.5, 663.4]], [[4210, 661.6], [4208.5, 662.3], [4209.6, 660.1]], [[4206.7, 657.4], [4208.3, 657.8], [4205.9, 658.8]]] }, { "n": "El Paso del Aliento Blanco", "te": "hielo", "ini": [4281, 632.2], "jefe": [4235, 657.5], "portal": [4235, 661.9], "mob": [[[4272.4, 629], [4270.7, 629], [4273.9, 629.7]], [[4253.3, 635.5], [4253.2, 634], [4255.2, 634.1]], [[4241.2, 632.1], [4239.5, 631.8], [4241.9, 630.7]], [[4230.3, 634.2], [4229.3, 632.9], [4231.9, 633.6]], [[4233.9, 643.8], [4234.2, 645.3], [4232.2, 643.7]], [[4242.7, 642.2], [4244.3, 642.7], [4241, 642.3]], [[4254.9, 645.4], [4253.4, 644.8], [4255.9, 644.2]], [[4265, 642.1], [4264.3, 643.5], [4266.3, 641.1]], [[4279.8, 646.4], [4279, 645], [4281.4, 646]], [[4275.1, 658], [4275.5, 656.5], [4276.6, 658.7]], [[4267, 654.7], [4265.3, 654.8], [4268.6, 655.3]], [[4256, 659], [4255.9, 657.5], [4255.3, 660.4]], [[4230.6, 659.8], [4231.5, 658.5], [4231.8, 660.9]], [[4230.6, 656.6], [4230.1, 655.1], [4232.3, 656.5]]] }, { "n": "El Umbral", "te": "morada", "ini": [4303, 661.2], "jefe": [4327, 645.5], "portal": [4328, 653.3], "mob": [[[4302, 645.2], [4302.4, 646.7], [4300.9, 644]], [[4304.3, 638.7], [4302.8, 639.3], [4304, 637.2]], [[4329.4, 629.2], [4327.9, 629.9], [4329, 627.7]], [[4356.6, 641.2], [4357.3, 642.6], [4354.9, 641.5]], [[4352.4, 659.4], [4351.2, 660.5], [4351.5, 658.1]], [[4337.3, 662.8], [4338.1, 661.4], [4338.6, 663.8]], [[4329.6, 650.5], [4328, 650.9], [4329.5, 649]], [[4321, 650.6], [4322.4, 651.4], [4319.8, 651.7]], [[4336.2, 647.5], [4334.5, 647.4], [4336.7, 646]], [[4326.4, 655.6], [4327.8, 656.4], [4324.7, 655.4]], [[4325.9, 635.6], [4327.1, 634.5], [4325.4, 637.1]], [[4328, 640.4], [4328.5, 641.9], [4326.3, 640.5]], [[4322.7, 649.6], [4321.6, 650.8], [4321.7, 648.4]], [[4325.3, 643.2], [4325.5, 641.7], [4326.9, 643.8]]] }];
 
-// ../g16/con7.js
-var CON7 = typeof __DEMO__ !== "undefined" && __DEMO__ || (typeof __PRUEBA__ === "undefined" || __PRUEBA__) && !!globalThis.VOC7;
-
 // ../g16/runas.js
 var VE = [0.45, 1, 0.35];
 var RA = [0.62, 0.55, 1];
@@ -406,7 +403,7 @@ var credito = (x, k) => {
   for (let m = 0; m < x[1]; m++) c += forja(x[0], m).oro * 0.5;
   return Math.floor(Math.min(c, n.p * 0.8));
 };
-if (CON7) {
+{
   const S = new Set(Object.values(EQ).map((e) => e.v).filter((v) => v.includes(5) && !v.includes(6)));
   for (const v of S) v.push(6);
   INICIO.push(INICIO[5]);
@@ -857,6 +854,9 @@ var TOMOS = (fis2, mag2) => {
     TOMO6(fis2, mag2, { luz, limpia, busca: busca2, corre, post, avatar, P40, P75 })
   ];
 };
+
+// ../g16/con7.js
+var CON7 = true;
 
 // ../g16/mago-datos.js
 var MAG2 = [
@@ -1401,7 +1401,7 @@ function ponArb(i, a) {
 D.forEach((h, i) => ponArb(i, h.arb));
 var AJB = globalThis.AJB_ || [[1.455, 2.168, 2.78, 3.066, 2.578, 2.335, 2.085, 1.77, 1.615, 1.396, 1.278, 1.174, 1.072, 1, 1], [2.02, 2.679, 3.138, 3.941, 3.315, 3.004, 2.683, 2.277, 2.083, 1.801, 1.648, 1.511, 1.378, 1.278, 1.209], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1.455, 2.168, 2.78, 3.066, 2.578, 2.335, 2.085, 1.77, 1.615, 1.396, 1.278, 1.174, 1.072, 1, 1], [1.455, 2.168, 2.78, 3.066, 2.578, 2.335, 2.085, 1.77, 1.615, 1.396, 1.278, 1.174, 1.072, 1, 1]];
 var pierde = (n, asc, ben, al2) => ASC[asc || 0].pier * Math.min(1, Math.pow(28 / n, 2)) * (1 - 0.15 * ben) * (al2 ? 0.5 : 1);
-var AJM = globalThis.AJM_ || [[1.09, 0.93, 0.87, 0.95, 1.11, 1.15, 1.15, 1.13], [1.15, 1.12, 1.15, 1.03, 0.88, 1.05, 1.11, 0.93], [0.94, 0.75, 0.63, 0.67, 0.77, 0.74, 0.68, 0.66], [0.95, 0.86, 0.92, 0.91, 0.71, 0.6, 0.6, 0.6], [1.15, 1.15, 1.07, 0.93, 0.74, 0.66, 0.6, 0.6], [0.9, 0.84, 0.7, 0.62, 0.79, 0.98, 0.87, 0.72], [1.09, 0.93, 0.87, 0.95, 1.11, 1.15, 1.15, 1.13]];
+var AJM = globalThis.AJM_ || [[1.09, 0.93, 0.87, 0.95, 1.11, 1.15, 1.15, 1.13], [1.15, 1.12, 1.15, 1.03, 0.88, 1.05, 1.11, 0.93], [0.94, 0.75, 0.63, 0.67, 0.77, 0.74, 0.68, 0.66], [0.95, 0.86, 0.92, 0.91, 0.71, 0.6, 0.6, 0.6], [1.15, 1.15, 1.07, 0.93, 0.74, 0.66, 0.6, 0.6], [0.9, 0.84, 0.7, 0.62, 0.79, 0.98, 0.87, 0.72], [1.04, 0.95, 1.3, 1.1, 1.24, 1.16, 1.07, 1.07]];
 
 // ../g16/mercado.js
 var FORJA = { 0: [0], 1: [0, 1], 2: [0], 3: [1], 4: [0], 5: [1], 6: [2], 7: [0], 8: [1], 9: [1], 10: [2], 11: [2], 12: [2], 13: [2], 14: [2] };
@@ -2032,8 +2032,8 @@ var SKINS = [
   { n: "Vacío", p: 1, b: "#c04aff", z: ["Capa", "Armadura", "Cuernos", "Cristal"], v: [{ h: "Con cuernos", f: "VacioM" }, { h: "Con cuernos", f: "VacioF", z: ["Capa", "Armadura", "Cuernos", "Cristal", "Cabello"] }, { f: "VacH1", h: "Sin barba", hd: 1, br: 5, z: ["Cabello", "Barba", "Piel", "Armadura", "Cristales", "Capa"], no: 1 }, { f: "VacM1", h: "Pelo largo", hd: 1, br: 2, z: ["Cabello", "Cristales", "Piel", "Armadura", "Capa", "Cuero"] }, { f: "VacH2", h: "Con barba", hd: 1, br: 5, z: ["Cabello", "Barba", "Piel", "Armadura", "Cristales", "Capa"] }, { f: "VacM2", h: "Pelo corto", hd: 1, br: 2, z: ["Cabello", "Cristales", "Piel", "Armadura", "Capa", "Cuero"] }, , { f: "VacM3", h: "Coleta", hd: 1, br: 2, z: ["Cabello", "Cristales", "Piel", "Armadura", "Capa", "Cuero"] }] },
   { n: "Templo", z: ["Túnica", "Faja", "Vendas", "Pantalón", "Cabello", "Collar"], v: [{ f: "MonjeM", h: "Clásico" }, { f: "MonjeF", h: "Clásica" }, { f: "MonH1", h: "Rapado", hd: 1, z: ["Cabello", "Barba", "Piel", "Túnica", "Faja", "Pantalón"], no: 1 }, { f: "MonM1", h: "Coleta", hd: 1, z: ["Cabello", "Vendas", "Piel", "Túnica", "Faja", "Pantalón"] }, { f: "MonH2", h: "Con barba", hd: 1, z: ["Cabello", "Barba", "Piel", "Túnica", "Faja", "Pantalón"], no: 1 }, { f: "MonM2", h: "Pelo largo", hd: 1, z: ["Cabello", "Vendas", "Piel", "Túnica", "Faja", "Pantalón"] }, { f: "MonH3", h: "Con pelo", hd: 1, z: ["Cabello", "Barba", "Piel", "Túnica", "Faja", "Pantalón"], no: 1 }, { f: "MonM3", h: "Pelo corto", hd: 1, z: ["Cabello", "Vendas", "Piel", "Túnica", "Faja", "Pantalón"] }] }
 ];
-if (CON7) SKINS.push({ n: "Renacido", z: ["Tela", "Armadura", "Huesos", "Pantalón", "Cabello", "Piel"], v: [{ f: "RenacidoM" }, { f: "RenacidoM" }] });
-var ADORNOS = [[{ n: "Estandarte", pide: [["hueso", 40], ["placaN", 6]], oro: 1500 }, { n: "Mandoble a la espalda", pide: [["oxidada", 4], ["sello", 1]], oro: 3e3 }], [{ n: "Carcaj dorado", pide: [["colmillo", 30], ["piel", 20]], oro: 1500 }, { n: "Halcón", pide: [["seda", 30], ["corazonB", 1]], oro: 3e3 }], [{ n: "Gran tomo", pide: [["ascuaV", 20], ["runaB", 10]], oro: 1500 }, { n: "Cristal flotante", pide: [["perla", 8], ["corona", 1]], oro: 3e3 }], [{ n: "Cesto de hierbas", pide: [["cola", 30], ["seda", 20]], oro: 1500 }, { n: "Búho", pide: [["perla", 8], ["escama", 1]], oro: 3e3 }], [{ n: "Cráneo colgante", pide: [["hueso", 40], ["cola", 20]], oro: 1500 }, { n: "Ánimas en vela", pide: [["ascuaV", 15], ["placaN", 6]], oro: 3e3 }], [{ n: "Bastón de viaje", pide: [["colmillo", 30], ["cola", 20]], oro: 1500 }, { n: "Rueda del templo", pide: [["perla", 8], ["sello", 1]], oro: 3e3 }]];
+SKINS.push({ n: "Renacido", z: ["Tela", "Armadura", "Huesos", "Pantalón", "Cabello", "Piel"], v: [{ f: "RenacidoM", h: "Clásico" }, { f: "RenF1", h: "Pelo largo", hd: 1, z: ["Cabello", "Huesos", "Piel", "Tela", "Armadura", "Pantalón"] }, { f: "RenH1", h: "Sin barba", hd: 1, z: ["Cabello", "Barba", "Piel", "Tela", "Armadura", "Pantalón"], no: 1 }, { f: "RenF2", h: "Pelo corto", hd: 1, z: ["Cabello", "Huesos", "Piel", "Tela", "Armadura", "Pantalón"] }, { f: "RenH2", h: "Con barba", hd: 1, z: ["Cabello", "Barba", "Piel", "Tela", "Armadura", "Pantalón"] }, { f: "RenF3", h: "Coleta", hd: 1, z: ["Cabello", "Huesos", "Piel", "Tela", "Armadura", "Pantalón"] }] });
+var ADORNOS = [[{ n: "Estandarte", pide: [["hueso", 40], ["placaN", 6]], oro: 1500 }, { n: "Mandoble a la espalda", pide: [["oxidada", 4], ["sello", 1]], oro: 3e3 }], [{ n: "Carcaj dorado", pide: [["colmillo", 30], ["piel", 20]], oro: 1500 }, { n: "Halcón", pide: [["seda", 30], ["corazonB", 1]], oro: 3e3 }], [{ n: "Gran tomo", pide: [["ascuaV", 20], ["runaB", 10]], oro: 1500 }, { n: "Cristal flotante", pide: [["perla", 8], ["corona", 1]], oro: 3e3 }], [{ n: "Cesto de hierbas", pide: [["cola", 30], ["seda", 20]], oro: 1500 }, { n: "Búho", pide: [["perla", 8], ["escama", 1]], oro: 3e3 }], [{ n: "Cráneo colgante", pide: [["hueso", 40], ["cola", 20]], oro: 1500 }, { n: "Ánimas en vela", pide: [["ascuaV", 15], ["placaN", 6]], oro: 3e3 }], [{ n: "Bastón de viaje", pide: [["colmillo", 30], ["cola", 20]], oro: 1500 }, { n: "Rueda del templo", pide: [["perla", 8], ["sello", 1]], oro: 3e3 }], [{ n: "Tu propio ataúd", pide: [["hueso", 40], ["placaN", 6]], oro: 1500 }, { n: "Cuervo", pide: [["ascuaV", 15], ["sello", 1]], oro: 3e3 }]];
 
 // ../g16/caz-datos.js
 var frasco = (t, L2) => t + (L2 < 20 ? "" : L2 < 100 ? "G" : t === "vida" ? L2 < 190 ? "U" : L2 < 320 ? "S" : "R" : L2 < 170 ? "U" : L2 < 300 ? "S" : "R");
@@ -2810,15 +2810,17 @@ var PAR = { prem: (E2) => (E2.prem || []).filter((q) => q.L.length && Date.now()
 
 // ../g16/pk.js
 var NV = [20, 35, 60, 100, 160, 250, 400];
-var PEGA = [[0.78, 1.13, 1.17, 1.01, 1.23, 1.05], [0.36, 0.57, 0.53, 0.56, 0.55, 0.46], [0.28, 0.48, 0.46, 0.44, 0.48, 0.41], [0.23, 0.4, 0.38, 0.39, 0.39, 0.35], [0.2, 0.34, 0.32, 0.33, 0.37, 0.33], [0.18, 0.29, 0.26, 0.26, 0.29, 0.28], [0.15, 0.25, 0.23, 0.23, 0.24, 0.23]];
-var SUFRE = [[1.34, 0.93, 0.9, 1.04, 0.86, 1], [1.39, 0.87, 0.94, 0.89, 0.91, 1.09], [1.5, 0.87, 0.91, 0.94, 0.88, 1.01], [1.52, 0.87, 0.93, 0.89, 0.89, 1.01], [1.49, 0.9, 0.96, 0.95, 0.84, 0.94], [1.38, 0.89, 0.99, 0.99, 0.9, 0.91], [1.39, 0.89, 0.95, 0.96, 0.91, 0.95]];
+var PEGA = [[0.78, 1.13, 1.17, 1.01, 1.23, 1.05, 0.81], [0.36, 0.57, 0.53, 0.56, 0.55, 0.46, 0.54], [0.28, 0.48, 0.46, 0.44, 0.48, 0.41, 0.4], [0.23, 0.4, 0.38, 0.39, 0.39, 0.35, 0.29], [0.2, 0.34, 0.32, 0.33, 0.37, 0.33, 0.24], [0.18, 0.29, 0.26, 0.26, 0.29, 0.28, 0.2], [0.15, 0.25, 0.23, 0.23, 0.24, 0.23, 0.19]];
+var SUFRE = [[1.34, 0.93, 0.9, 1.04, 0.86, 1, 1.24], [1.39, 0.87, 0.94, 0.89, 0.91, 1.09, 1.56], [1.5, 0.87, 0.91, 0.94, 0.88, 1.01, 1.58], [1.52, 0.87, 0.93, 0.89, 0.89, 1.01, 1.71], [1.49, 0.9, 0.96, 0.95, 0.84, 0.94, 1.97], [1.38, 0.89, 0.99, 0.99, 0.9, 0.91, 2.05], [1.39, 0.89, 0.95, 0.96, 0.91, 0.95, 2.16]];
 var ent2 = (T3, v, l) => {
   if (l <= NV[0]) return T3[0][v];
   for (let k = 1; k < NV.length; k++) if (l <= NV[k]) return T3[k - 1][v] + (T3[k][v] - T3[k - 1][v]) * Math.log(l / NV[k - 1]) / Math.log(NV[k] / NV[k - 1]);
   return T3[NV.length - 1][v];
 };
+var PAR2 = [0.93, 0.89, 1.05, 1, 1.01, 1.12, 1];
+var par2 = (a, b) => a === 6 ? PAR2[b] : b === 6 ? 1 / PAR2[a] : 1;
 var golpePJ = (d, va, la, vb, lb, vm) => {
-  const r = Math.min(Math.round(d) * 0.5 * (ent2(PEGA, va, la) || 1), 300 + la * 35) / vm;
+  const r = Math.min(Math.round(d) * 0.5 * (ent2(PEGA, va, la) || 1) * par2(va, vb), 300 + la * 35) / vm;
   return vm * Math.min(0.3, Math.min(0.22, r <= 0.08 ? r : 0.08 + (r - 0.08) * 0.25) * (ent2(SUFRE, vb, lb) || 1));
 };
 
@@ -2919,7 +2921,7 @@ var sinComp = (E2) => {
 };
 var CET = ["jefe", "guardia", "pk", "apuros", "muerte", "racha", "grupo", "evento"];
 var LLENO = 26;
-var VID = [[170, 15], [150, 10], [125, 5], [130, 5], [125, 6], [155, 10]];
+var VID = [[170, 15], [150, 10], [125, 5], [130, 5], [125, 6], [155, 10], [185, 14]];
 var mundo_default = { async fetch(q, env) {
   const u = new URL(q.url);
   if (u.pathname === "/") return new Response("Pueblo de las Cenizas: servidor en marcha.");
@@ -3379,7 +3381,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       this.sale(v);
     }
     const f = this.q("SELECT * FROM jug WHERE uid=?", u.uid)[0] || { cal: 0, ch: 0, fr: "[]" }, c = this.q("SELECT m.cid,m.r,c.n FROM clanm m JOIN clan c ON c.id=m.cid WHERE m.uid=?", u.uid)[0];
-    const j = { ws, uid: u.uid, id: this.id++, n: u.n, nk: nk(u.n), v: ent3(u.v, 0, 4), l: u.l, e: Math.max(u.e, 0), te: Date.now(), x: num2(d.x, -9999, 9999), y: num2(d.y, -9999, 9999), a: 0, h: 100, s: 0, k: txt(d.k, 80), cal: f.ch > Date.now() ? f.cal : 0, ch: f.ch, fr: JSON.parse(f.fr || "[]").filter((t) => Date.now() - t < 864e5), vs: /* @__PURE__ */ new Set(), ve: /* @__PURE__ */ new Set(), vm: /* @__PURE__ */ new Set(), ag: /* @__PURE__ */ new Map(), vis: Date.now(), clan: c ? { id: c.cid, n: c.n, r: c.r } : null, tc: 0, E: null, sg: {}, cu: /* @__PURE__ */ new Map(), uq: 0, suc: 0, pt: Date.now(), gp: { t: 0, s: 0 }, tok: u.tok, ad: u.ad === true && !/_2$/.test(u.uid), ci: crypto.randomUUID(), sinC: this.q("SELECT nk FROM nocin WHERE nk=?", nk(u.n)).length };
+    const j = { ws, uid: u.uid, id: this.id++, n: u.n, nk: nk(u.n), v: ent3(u.v, 0, 6), l: u.l, e: Math.max(u.e, 0), te: Date.now(), x: num2(d.x, -9999, 9999), y: num2(d.y, -9999, 9999), a: 0, h: 100, s: 0, k: txt(d.k, 80), cal: f.ch > Date.now() ? f.cal : 0, ch: f.ch, fr: JSON.parse(f.fr || "[]").filter((t) => Date.now() - t < 864e5), vs: /* @__PURE__ */ new Set(), ve: /* @__PURE__ */ new Set(), vm: /* @__PURE__ */ new Set(), ag: /* @__PURE__ */ new Map(), vis: Date.now(), clan: c ? { id: c.cid, n: c.n, r: c.r } : null, tc: 0, E: null, sg: {}, cu: /* @__PURE__ */ new Map(), uq: 0, suc: 0, pt: Date.now(), gp: { t: 0, s: 0 }, tok: u.tok, ad: u.ad === true && !/_2$/.test(u.uid), ci: crypto.randomUUID(), sinC: this.q("SELECT nk FROM nocin WHERE nk=?", nk(u.n)).length };
     {
       const r = this.q("SELECT j FROM eco WHERE uid=?", u.uid)[0];
       j.E = { ...nueva(u.v), ...JSON.parse(r.j) };
@@ -4705,7 +4707,7 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
   }
   m_rk(j, d) {
     for (const q of this.J.values()) this.guarda(q);
-    const v = d.v === void 0 || d.v === null ? -1 : ent3(d.v, 0, 5);
+    const v = d.v === void 0 || d.v === null ? -1 : ent3(d.v, 0, 6);
     this.manda(j, { t: "rk", v, l: v < 0 ? this.q("SELECT n,v,l,e FROM jug ORDER BY e DESC LIMIT 50") : this.q("SELECT n,v,l,e FROM jug WHERE v=? ORDER BY e DESC LIMIT 50", v), yo: this.q("SELECT count(*)+1 c FROM jug WHERE e>?" + (v < 0 ? "" : " AND v=" + v), j.e)[0].c });
   }
   m_cl(j) {

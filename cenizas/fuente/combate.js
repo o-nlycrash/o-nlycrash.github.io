@@ -117,14 +117,14 @@ export function postura(p,dt,en=p===X.yo&&obj&&!muerto){ const i=p.pose??PV(p.i)
 export function gira(p,b,rx,ry){ p.g.updateWorldMatrix(true,false); const W=new T.Quaternion(),D=new T.Quaternion().setFromEuler(new T.Euler(rx,ry,0,'XYZ')),Rz=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),p.g.rotation.z).invert(); b.parent.updateWorldMatrix(true,false); b.parent.getWorldQuaternion(W); W.premultiply(Rz); D.multiply(W).premultiply(W.invert()); b.quaternion.premultiply(D); b.updateMatrixWorld(true) }
 export const cargaM=f=>carga_(f);
 function huesos(p){ p.hq=null;p.hu={}; p.g.traverse(b=>{if(b.isBone||/mixamorig/.test(b.name))p.hu[b.name.replace(/^mixamorig:?/,'')]=b}); p.mix.update(0); p.g.position.set(0,0,0);p.g.rotation.z=0;p.g.updateMatrixWorld(true); }
-const MOD=['espada','ballesta','baston','rama','farol','garras','garras'],cat=(p,s)=>{const x=heroes[p.i].eq[s];return x?EQ[x[0]].t||0:0};
+const MOD=['espada','ballesta','baston','rama','farol','garras','zarpas'],cat=(p,s)=>{const x=heroes[p.i].eq[s];return x?EQ[x[0]].t||0:0};
 export function rearma(p){ const t=cat(p,'arma'); if(p.ta!==t){p.ta=t;p.arma.geometry.dispose();p.arma.geometry=modelo(MOD[p.i],t);if(p.gem){p.gem.geometry.dispose();p.gem.geometry=modelo(MOD[p.i],t)}} if(p.esc){const x=heroes[p.i].eq.escudo;p.esc.visible=!!x;if(x&&p.te!==EQ[x[0]].t){p.te=EQ[x[0]].t;p.esc.geometry.dispose();p.esc.geometry=modelo('escudo',p.te)}} }
 const pone=(p,...a)=>coloca(p,X.matPJ,...a);
 export const ponLook=l=>{X.look=l};
 export function viste(p){ huesos(p); armaDe(p,p.i,X.matPJ,(10+p.i%4*6+3)/255);
   p.ta=-1;rearma(p); p.punta=[1.05,.62,1.22,1.27,1.18,.12,.12][p.i]; if(X.look)adorna(p,X.look.s,X.look.a,X.matPJ,(10+p.i%4*6+3)/255); p.g.position.set(p.x,p.y,.05);p.g.rotation.z=p.a; }
 // los maestros llevan el arma de su vocacion
-export function armaVecino(p,id){ huesos(p); armaDe(p,p.voc,X.matPJ,id); p.arma.geometry.dispose();p.arma.geometry=modelo(MOD[p.voc],2);if(p.gem){p.gem.geometry.dispose();p.gem.geometry=modelo(MOD[p.voc],2)} p.g.position.set(p.x,p.y,.05);p.g.rotation.z=p.a; }
+export function armaVecino(p,id){ huesos(p); armaDe(p,p.voc,X.matPJ,id); p.arma.geometry.dispose();p.arma.geometry=modelo(MOD[p.voc],p.voc===6?0:2);if(p.gem){p.gem.geometry.dispose();p.gem.geometry=modelo(MOD[p.voc],p.voc===6?0:2)} p.g.position.set(p.x,p.y,.05);p.g.rotation.z=p.a; }
 const v=new T.Vector3(); const punta=p=>{p.arma.updateWorldMatrix(true,false);return v.set(p.punta,0,0).applyMatrix4(p.arma.matrixWorld).clone()};
 // ---------- numeros flotantes y avisos
 const NUM=[];let nn=0; export function numero(x,y,z,t,c,gr){ if(OI.g)OI.nu(x,y,z,t,c,gr); let o=NUM.find(o=>!o.on); if(!o){ if(NUM.length<16){o={el:document.createElement('div')};o.el.className='num';$('ets').append(o.el);NUM.push(o)} else o=NUM.reduce((a,b)=>a.t>b.t?a:b); } o.on=1;o.t=0;o.x=x+[0,.42,-.42,.2][nn++%4];o.y=y;o.z=z;o.el.textContent=t;o.el.style.color=c;o.el.style.fontSize=(gr?22:17)+'px';o.el.hidden=false; }

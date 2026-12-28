@@ -6,6 +6,8 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 S=2048; r=lambda t:[int(x) for p in t.split() for x in (range(int(p.split('-')[0]),int(p.split('-')[1])+1) if '-' in p else [p])]
 MAPA={
+'renaM':{3:'8 10 14 16 19 21 24 26 28 35 37 40 42 49 51 62 64',4:'3 6 9 13 15 31 39 43 44 59',5:'1 18 20 23 27 29 30 32 33 34 36 38 41 45 46 47 48 50 52 53 57 58 61 63 65 2 5 7 11',6:'0 4',0:'12 17 22 25 54 55 56 60'},
+'renaF':{3:'10 12 15 16 19 24',4:'2 11 25 28 29',2:'3 20 21',5:'4-9 13 14 17 18 22 23 26',6:'0 1',0:'27'},
 'dragM':{4:'0-7 9 10 11 13 16 17 18 20 21 22 23 25 26 28-32 34-40 42 45 47 48 49 51',5:'8 12 15 19 24 27 44',6:'14 33 41 46 50',0:'43'},
 'dragF':{4:'1-21 23-27 32 33 35-43 45 47 51 52 53 56 57 59 61 63 64',5:'0 31',6:'28 44 48 50',2:'22 29 30 34 46 49 54 55 60 62 65 66',0:'58'},
 'feniM':{4:'0 1 2 4 5 10 15 17 18 19 22 23 25 26 27 30 33 34 35 37 38',5:'6 11 12 13 20 24 29 32 36 39 41 43 44 45 47',6:'7 16',0:'3 8 9 14 21 28 31 40 42 46'},
@@ -50,6 +52,8 @@ def cuerpo(nom,cu,at):
     if cu=='feniM': parte(p_('4 5 2 19 20'),roj,5,4); parte(p_('7 16'),roj,6,4)
     if cu=='feniF': parte(p_('5 10 11 21 26'),roj,2,4); parte(p_('0 1 13 22 32'),roj,5,4)
     if cu=='vaciF': parte(p_('30 33'),np.clip((b-g-38)/18,-1,1),2,4)
+    if cu=='renaM': parte(p_('1 27 30'),np.clip((lum-118)/22,-1,1),0,5)
+    if cu=='renaF': L[(pz==0)&(C[:,1]>C[pz==2][:,1].mean())]=3; parte(p_('6 9 14 23'),np.clip((lum-118)/22,-1,1),2,5)
     ar=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1)/2
     for v in range(4):   # pedacitos sueltos: se quedan con lo de alrededor
         N=np.stack([M@(L==k).astype(np.float32) for k in range(7)],1); N[np.arange(n),L]+=1.05; L=N.argmax(1)
@@ -69,6 +73,8 @@ def haz(nom,cu,barba,out='/home/claude/demo/g16/out/'):
     R(.72,0,.28,.28,3); R(.72,.28,.28,.28,1); R(.72,.56,.28,.28,1); R(.72,.84,.28,.16,1)
     if barba: R(0,.72,.28,.28,2)
     if cu.startswith('drag'): R(.30,.72,.28,.28,5)
+    if cu.startswith('rena'):   # ojos y grietas encendidos: nunca cambian con el color de la piel
+        a_=at.astype(int); ro=((a_[...,2]-a_[...,1]>60)&(Z==3)).astype(np.uint8); Z[cv2.dilate(ro,np.ones((3,3),np.uint8))>0]=0
     lu=cv2.GaussianBlur(at,(0,0),.8).astype(np.float32).max(2); G=np.zeros((S,S),np.float32); nn=int(.72*S); cua=np.zeros((S,S),bool);cua[:nn,:nn]=True
     for k in range(1,7):
         for zona in(cua,~cua):

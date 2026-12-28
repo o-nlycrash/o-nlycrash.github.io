@@ -409,3 +409,17 @@
 =Fuego=>Fire
 =Abrigo=>Coat
 =Pelaje=>Fur
+=La que volvió primero=>The first to return
+=Tranquilo. La primera noche siempre se siente así. La segunda también.=>Easy now. The first night always feels like this. So does the second.
+=Los demás gastan maná. Nosotros gastamos lo que nos queda, y luego se lo quitamos a otro.=>The others spend mana. We spend whatever we have left, and then take it back from somebody else.
+=Tuve un nombre. Lo dejé de prenda para salir de ahí abajo. Si algún día lo escuchas, no me lo digas.=>I had a name once. I left it as a pledge to get out of down there. If you ever hear it, don't tell me.
+=Estatua del renacido=>Statue of the Reborn
+=en un rincón del templo, donde despiertas=>in a corner of the temple, where you wake up
+=No usa maná: paga con su sangre y se la quita a los demás.=>Uses no mana: pays with blood and takes it from others.
+=El Renacido abre muy pronto para las cuentas. Como invitado ya puedes jugarlo.=>The Reborn opens to accounts very soon. You can already play it as a guest.
+=es de paga y todavía no es tuyo. Cómpralo o elige Acero, Alado, Arcano, Astado, Ritual, Templo o Renacido.=>is a paid outfit and it isn't yours yet. Buy it or choose Steel, Winged, Arcane, Antlered, Ritual, Temple or Reborn.
+=Las siete vocaciones están emparejadas para que gane quien juegue mejor, no quien eligió mejor. Mientras otro jugador te pega, tus curas y pociones de vida tienen un tope. Ningún golpe solo te quita más del 30 % de la vida.=>The seven vocations are evened out so the better player wins, not the better pick. While another player is hitting you, your heals and health potions are capped. No single hit takes more than 30% of your health.
+=Murió y volvió. No tiene maná: cada habilidad le cuesta una parte de la vida que le queda. Esa vida se queda en gris en su barra y la recupera pegando antes de que se borre. Por debajo de 35 % de vida, todo le cuesta la mitad. Pelea pegado, con garras de hueso, y usa la misma ropa y las mismas armas que el Monje. Su maestra es La Sin Nombre, en un rincón del templo del pueblo, donde despiertas.=>Died and came back. It has no mana: every skill costs part of the health it has left. That health stays gray on its bar and comes back by landing hits before it fades. Below 35% health, everything costs half. It fights up close with bone claws, and uses the same clothes and weapons as the Monk. Its teacher is The Nameless, in a corner of the village temple, where you wake up.
+=Caballero: Bramido se lleva a los monstruos y a los jefes, y con Bastión tu grupo recibe menos daño. Paladín: Luz viva cura a quien esté dentro y con Flechas gemelas todos pegan más. Mago: con Escudo de espejos todos reciben menos daño. Druida: Floración y Lluvia viva curan al grupo, y Corteza viva los protege. Invocador: con Pacto de huesos todos recuperan maná. Monje: con Abrir las puertas todos pegan más. Renacido: a quien marca con Sello carmesí le saca vida, y esa vida cura a todo el grupo.=>Knight: Bellow pulls monsters and bosses, and with Bastion your party takes less damage. Paladin: Living light heals whoever stands inside, and with Twin arrows everyone hits harder. Mage: with Mirror shield everyone takes less damage. Druid: Bloom and Living rain heal the party, and Living Bark protects them. Summoner: with Pact of bones everyone recovers mana. Monk: with Open the gates everyone hits harder. Reborn: drains health from anyone marked with Crimson Seal, and that health heals the whole party.
+=Tu propio ataúd=>Your own coffin
+=Cuervo=>Raven

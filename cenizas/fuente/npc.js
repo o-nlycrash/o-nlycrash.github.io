@@ -12,6 +12,8 @@ export const NPCS=[
   d:['Respira. No, así no. Otra vez.','Un puño cerrado no puede recibir nada. Primero aprende a abrir la mano, después te enseño a cerrarla.','Los demás cargan hierro. Tú vas a cargar ritmo, que pesa menos y pega igual.']},
  {f:'InvocM',voc:4,n:'Nócturo',o:'Pastor de almas',ga:.85,ti:[.70,.72,.70],x:28.2,y:-30.6,a:-1.57,alc:2.2,serv:'maestro',bt:'Aprender',
   d:['Baja la voz. No por respeto: es que si los despiertas a todos, luego no hay quien los duerma.','Todo lo que vences deja algo atrás. A los invocadores les enseño a recogerlo y a pedirle un favor.','Vence cinco veces a la misma criatura y sabrás su nombre. Con el nombre basta para llamarla.']},
+ {f:'RenF1',voc:6,n:'La Sin Nombre',o:'La que volvió primero',ga:.95,ti:[.80,.78,.84],x:19.72,y:-15.95,a:-1.57,alc:2.2,casa:3,serv:'maestro',bt:'Aprender',
+  d:['Tranquilo. La primera noche siempre se siente así. La segunda también.','Los demás gastan maná. Nosotros gastamos lo que nos queda, y luego se lo quitamos a otro.','Tuve un nombre. Lo dejé de prenda para salir de ahí abajo. Si algún día lo escuchas, no me lo digas.']},
  {f:'banquero',n:'Aldric',o:'Banquero',x:27,y:7.6,a:-1.57,g:'agree',ruta:[[26.3,7.6],[27.7,7.6],[27,7.6]],alc:2.6,casa:2,serv:'banco',bt:'Abrir el banco',
   d:['Bienvenido al depósito. Lo que guardes aquí está más seguro que en tu mochila.','Párate en una casilla roja y abre tu casillero. Todos llevan a la misma bóveda, la tuya.','También cuido tu oro. El que lleves encima se puede perder si caes; el del banco, nunca.']},
  {f:'herrero',n:'Borgan',o:'Herrero',x:1.65,y:1.25,a:-1.57,g:'chop',
@@ -22,7 +24,7 @@ export const NPCS=[
   d:['¡Pasa, pasa! Aquí el fuego siempre está encendido.','Dicen que de noche se oye cavar bajo el cementerio... y nadie está cavando.','Cuando haya trabajo para alguien valiente, lo sabrás por mí.']},
  {f:'tendera',n:'Mirna',o:'Tendera',x:30.4,y:-16.6,a:-1.57,g:'agree',ruta:[[29.5,-16.6],[31.2,-16.6],[30.4,-16.6]],alc:2.6,casa:4,serv:'tienda',bt:'Comerciar',
   d:['Pociones frescas y runas recién grabadas. No bajes a la cripta sin ellas.','Las rojas cierran heridas y las azules devuelven el maná. No las confundas.','Y compro lo que traigas de la cripta: colas, huesos, hierro viejo... Todo le sirve a alguien.']},
- {f:'sacerdote',n:'Padre Osric',o:'Sacerdote',x:21.9,y:-15.62,a:-1.57,g:'bow',ruta:[[19.9,-15.62],[21.9,-15.62]],alc:2.1,casa:3,serv:'templo',bt:'Pedir ayuda',
+ {f:'sacerdote',n:'Padre Osric',o:'Sacerdote',x:21.9,y:-15.62,a:-1.57,g:'bow',ruta:[[21.35,-15.62],[22.0,-15.62]],alc:2.1,casa:3,serv:'templo',bt:'Pedir ayuda',
   d:['Que la llama te guarde, viajero.','Si caes en batalla, despertarás aquí, sobre el círculo.','Puedo curarte, y también bendecirte: cada bendición hace que pierdas menos si caes y ayuda a que no se te caiga la mochila.','¿Quieres vivir en esta ciudad? Hazte residente y revivirás en este templo.']},
  {f:'guardia',n:'Hakon',o:'Guardia',x:5.55,y:-38.75,a:-1.57,g:'look_around',alc:1.9,
   d:['La puerta sur está abierta, pero el bosque no perdona. Baja primero a la cripta y sal cuando tengas nivel 6 o más.','Los lobos cazan en grupo y las arañas envenenan. No te metas entre los árboles.','Si te ves mal, corre al campamento de Bram, al suroeste. Ahí no entran.']},
@@ -49,5 +51,6 @@ export const NPCS=[
  {f:'MagoNuevo',voc:2,n:'Estatua del archimago',o:'Entrena mientras no estás',piedra:1,casa:5,e:1.36,x:-7.98,y:-31.3,a:-1.57,g:'idle',alc:1.35,d:['...'],ti:[.86,.90,.96],ga:1.1},
  {f:'Druida',voc:3,n:'Estatua del druida',o:'Entrena mientras no estás',piedra:1,casa:5,e:1.36,x:-7.05,y:-31.3,a:-1.57,g:'idle',alc:1.35,d:['...'],ti:[.86,.90,.96],ga:1.1},
  {f:'InvocM',voc:4,n:'Estatua del invocador',o:'Entrena mientras no estás',piedra:1,casa:5,e:1.36,x:-10.55,y:-33.2,a:-1.15,g:'idle',alc:1.35,d:['...'],ti:[.86,.90,.96],ga:1.1},
- {f:'MonjeM',voc:5,n:'Estatua del monje',o:'Entrena mientras no estás',piedra:1,casa:5,e:1.36,x:-7.05,y:-33.2,a:-1.99,g:'idle',alc:1.35,d:['...'],ti:[.86,.90,.96],ga:1.1}
+ {f:'MonjeM',voc:5,n:'Estatua del monje',o:'Entrena mientras no estás',piedra:1,casa:5,e:1.36,x:-7.05,y:-33.2,a:-1.99,g:'idle',alc:1.35,d:['...'],ti:[.86,.90,.96],ga:1.1},
+ {f:'RenacidoM',voc:6,n:'Estatua del renacido',o:'Entrena mientras no estás',piedra:1,casa:5,e:1.36,x:-8.72,y:-33.2,a:-1.57,g:'idle',alc:1.35,d:['...'],ti:[.86,.90,.96],ga:1.1}
 ];

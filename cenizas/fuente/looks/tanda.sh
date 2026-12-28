@@ -53,9 +53,14 @@ VacH1:vaciM:h:pelo1:0:#cfc6e4:#cfc6e4:#e0c8c0
 VacH2:vaciM:h:pelo2:barba1:#2a2230:#2a2230:#d8a988
 VacM1:vaciF:m:largo:0:#cfc6e4:#cfc6e4:#ecd0c4
 VacM2:vaciF:m:corto:0:#2a2230:#2a2230:#ecbd9c
-VacM3:vaciF:m:coleta:0:#5a3a7a:#5a3a7a:#ecbd9c"
+VacM3:vaciF:m:coleta:0:#5a3a7a:#5a3a7a:#ecbd9c
+RenH1:renaM:h:pelo1:0:#d9d5d6:#d9d5d6:#877f8f
+RenH2:renaM:h:pelo2:barba1:#3a3338:#3a3338:#877f8f
+RenF1:renaF:m:largo:0:#dcd8da:#dcd8da:#9b91a3
+RenF2:renaF:m:corto:0:#7d1a1e:#7d1a1e:#9b91a3
+RenF3:renaF:m:coleta:0:#2f282e:#2f282e:#9b91a3"
 [ -n "$1" ] && L=$(echo "$L" | grep -E "^($1):")
-uno(){ IFS=: read n c s p b cp cb pi <<<"$1"; k=$([ $s = m ] && echo F$p$n || echo M$n); python3 cabezas.py $k $s $p $b "$cp" "$cb" "$pi" 2>&1 | grep "Error\|line [0-9]"; python3 arma2.py $n $c $k "$pi" 2>&1 | grep "LISTO\|Error\|hueco\|line [0-9]"; }
+uno(){ IFS=: read n c s p b cp cb pi <<<"$1"; k=$([ $s = m ] && echo F$p$n || echo M$n); python3 cabezas.py $k $s $p $b "$cp" "$cb" "$pi" 2>&1 | grep "Error\|line [0-9]"; [ ${n:0:3} = Ren ] && python3 ojos.py $k pinta >/dev/null 2>&1; python3 arma2.py $n $c $k "$pi" 2>&1 | grep "LISTO\|Error\|hueco\|line [0-9]"; }
 export -f uno; [ -z "$PINTA" ] && echo "$L" | xargs -P2 -d '\n' -I{} bash -c 'uno "{}"'
 N=$(echo "$L" | cut -d: -f1 | tr '\n' ' ')
 [ -n "$SOLO" ] && exit

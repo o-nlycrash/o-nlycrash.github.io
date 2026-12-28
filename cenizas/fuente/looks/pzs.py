@@ -19,7 +19,7 @@ if __name__=='__main__':
     for c in sys.argv[1:]:
         m,L,n=une(c); uv=np.array(m.visual.uv)[m.faces].mean(1); im=np.array(m.visual.material.baseColorTexture.convert('RGB')); h,w=im.shape[:2]; col=im[np.clip(((1-uv[:,1]%1)*(h-1)).astype(int),0,h-1),(uv[:,0]%1*(w-1)).astype(int)]
         cc_=m.triangles_center
-        if os.path.exists(f'/tmp/warp_{c}.npz'): wp=np.load(f'/tmp/warp_{c}.npz'); dd,ii=cKDTree(wp['o']).query(cc_); print('casa',dd.max().round(5)); cc_=wp['n'][ii]
+        if os.path.exists(f'/tmp/warp_{c}.npz'): wp=np.load(f'/tmp/warp_{c}.npz'); cc_=cc_+(wp['o'].min(0)-cc_.min(0)); dd,ii=cKDTree(wp['o']).query(cc_); print('casa',dd.max().round(5)); cc_=wp['n'][ii]
         np.savez(f'/tmp/pz_{c}.npz',L=L,col=col,c=cc_); A=m.area_faces; C=m.triangles_center; T={}
         for i in range(n):
             q=L==i

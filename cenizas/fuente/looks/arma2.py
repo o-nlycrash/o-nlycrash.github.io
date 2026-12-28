@@ -29,6 +29,13 @@ if CU in('hielF','segaF'):   # el pecho que se ve lleva la piel de la cara
     for f in m.data.polygons:
         if L_[f.index] in ((32,40,7) if CU=='hielF' else (22,)): cv2.fillConvexPoly(pz,np.array([[u_[i].uv.x%1*W_,(1-u_[i].uv.y%1)*H_] for i in f.loop_indices],np.int32),255)
     f_=cv2.GaussianBlur(im,(0,0),2).astype(np.float32); pz=cv2.dilate(pz,np.ones((5,5),np.uint8)); al_=cv2.GaussianBlur(np.clip((f_[...,2]-f_[...,0]-8)/14,0,1)*(pz>0),(0,0),1.2)[...,None]; g=im.astype(np.float32)@np.array([.2,.4,.4],np.float32); me=np.median(g[al_[...,0]>.8]); im=np.clip(im*(1-al_)+((g/me)[...,None]**.8*hx(PIEL)*.90*255)*al_,0,255).astype(np.uint8); print('piel',int((al_>.8).sum()),me)
+if CU in('renaM','renaF'):   # la piel ceniza es la misma que la de la cara; las grietas se quedan encendidas
+    from scipy.spatial import cKDTree
+    z_=np.load(f'/tmp/pz_{CU}.npz'); H_,W_=im.shape[:2]; u_=m.data.uv_layers.active.data; pz=np.zeros((H_,W_),np.uint8); C_=np.array([W@f.center for f in m.data.polygons])[:,[0,2,1]]*[1,1,-1]; d_,i_=cKDTree(z_['c']).query(C_); print('piezas a',d_.max().round(4)); L_=z_['L'][i_]; yb=C_[L_==2][:,1].mean()
+    PI=(8,10,14,16,19,21,24,26,28,35,37,40,42,49,51,62,64) if CU=='renaM' else (10,12,15,16,19,24)
+    for f in m.data.polygons:
+        if L_[f.index] in PI or CU=='renaF' and L_[f.index]==0 and C_[f.index][1]>yb: cv2.fillConvexPoly(pz,np.array([[u_[i].uv.x%1*W_,(1-u_[i].uv.y%1)*H_] for i in f.loop_indices],np.int32),255)
+    pz=cv2.dilate(pz,np.ones((5,5),np.uint8)); f_=im.astype(np.float32); ro=np.clip((cv2.GaussianBlur(f_[...,2]-f_[...,1],(0,0),1)-20)/14,0,1); al_=cv2.GaussianBlur((pz>0).astype(np.float32),(0,0),1); g=f_@np.array([.3,.4,.3],np.float32); me=np.median(g[pz>0]); np_=((g/me)[...,None]**.75*hx(PIEL)*.92*255); np_=np_*(1-ro[...,None])+np.array([40,40,235],np.float32)*ro[...,None]; im=np.clip(f_*(1-al_[...,None])+np_*al_[...,None],0,255).astype(np.uint8); print('piel ceniza',me,int((pz>0).sum()),int((ro*(pz>0)>.5).sum()))
 AT=cv2.imread(f'/tmp/cz_{CZ}.png'); CA=[(0,0,.72)]; SX,SZ=Q['sx'],Q['sz']
 if Q.get('blanco'):   # el maniqui: fuera el cuello; el pecho que se ve pasa a piel
     bm=bmesh.new();bm.from_mesh(m.data);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-6);ul=bm.loops.layers.uv.active;H_,W_=im.shape[:2]
@@ -40,6 +47,8 @@ if Q.get('blanco'):   # el maniqui: fuera el cuello; el pecho que se ve pasa a p
         k=co(f); 
         if k.min()>70 and (k.max()-k.min())/k.max()<.34 and k[2]>=k[0]-6 and math.hypot(c.x-h0.x+.0,c.y-h0.y)<.085:
             (fu if c.z>hom+.028 or CU=='magoM' and c.z>hom-.0 else pi).append(f)
+    if CU[:4]=='rena':   # aqui el cuello del cuerpo se quita por pieza, no por color
+        bm.faces.ensure_lookup_table(); from scipy.spatial import cKDTree as KT_; q_=KT_(z_['c']); fu=[f for f in bm.faces if (lambda c:c.z>hom+(.012 if CU=='renaM' else .020) and abs(c.y-h0.y)<.12 and z_['L'][q_.query([c.x,c.z,-c.y])[1]] in ((14,) if CU=='renaM' else (10,15)))(W@f.calc_center_median())]; pi=[]
     print('maniqui fuera',len(fu),'a piel',len(pi)); pz=np.zeros(im.shape[:2],np.uint8)
     for f in pi:
         cv2.fillConvexPoly(pz,np.array([[l[ul].uv.x%1*W_,(1-l[ul].uv.y%1)*H_] for l in f.loops],np.int32),255)
