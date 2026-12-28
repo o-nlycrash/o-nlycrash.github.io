@@ -30,7 +30,7 @@ export const PAG=[
 ];
 // tesoros: el acertijo viene con cada tercera pagina. Hay que ir al sitio y cavar
 export const SEC=[
- {x:-7.6,y:-37.4,n:'El tesoro de los que no se cansan',a:'Seis héroes de piedra entrenan bajo techo, de día y de noche, y ninguno suda. Sal por su puerta, baja a la calle y da dos pasos hacia Roderic. Cava ahí.',oro:600,da:[['vidaG',3],['manaG',3]]},
+ {x:-7.6,y:-37.4,n:'El tesoro de los que no se cansan',a:'Siete héroes de piedra entrenan bajo techo, de día y de noche, y ninguno suda. Sal por su puerta, baja a la calle y da cuatro pasos hacia donde se pone el sol. Cava ahí.',oro:600,da:[['vidaG',3],['manaG',3]]},
  {x:1858,y:1128,n:'La ofrenda de los siete',a:'Siete duermen con la corona puesta. No bajes a molestarlos: cava frente a su puerta, del lado del sur.',oro:1500,da:[['perla',2],['vidaG',4]]},
  {x:2239,y:817,n:'El cofre del ejército ahogado',a:'Un ejército entero cruzó el lago por el fondo. Lo que pesaba demasiado lo dejaron en la orilla, donde sale el sol.',oro:3000,da:[['r_rayo',8],['manaG',6]]},
  {x:1807,y:565,n:'La campana muda',a:'Ixmal se hundió con sus campanas, menos una. Está enterrada donde el sol se despide del templo.',oro:5000,da:[['sello',2],['r_vida',4]]},

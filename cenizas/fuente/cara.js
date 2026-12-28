@@ -2,7 +2,7 @@
 import {CARA,VOZ,VOZM} from './voz-datos.js'; import {puedeHablar,dice,callaVoz,nivelVoz,bicho} from './son.js';
 import {conRetrato,ponRetrato,quitaRetrato,pintaRetrato} from './retrato.js'; export {conRetrato};
 const $=i=>document.getElementById(i); let V='',t0=0,ult=0,raf=0,q=null; const IM={};
-const trae=k=>IM[k]||(IM[k]=new Promise((si,no)=>{const m=new Image();m.onload=()=>si(m.src);m.onerror=()=>{delete IM[k];no()};m.src='cara_'+(k==='sigrid'?'sigrid2':k)+'.webp'+V}));
+const trae=k=>IM[k]||(IM[k]=new Promise((si,no)=>{const m=new Image();m.onload=()=>si(m.src);m.onerror=()=>{delete IM[k];no()};m.src='cara_'+(/^(sigrid|roderic|leona|valdric|elowen|nocturo)$/.test(k)?k+'2':k)+'.webp'+V}));
 export const prepara=(v,n)=>{V=v;const k=CARA[n];if(k)trae(k).catch(()=>0)};
 let vivo=null; // de quien es el retrato que esta puesto
 // antes: una frase suya con voz, que se dice primero cuando el texto que toca (una mision) no la tiene

@@ -87,3 +87,8 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - `ren-datos.js` (el cuarto número de cada fila es el % de vida que cuesta), `ren.js` (dibujo y golpes), `sangre.js` (costo, deuda, robo con tope, al borde, cadáveres). `H.sang` = costo en %.
 - Figuras nuevas en `figuras.js`: ataud, fauce, corazon, ola, luna.
 - Equilibrio: `node ren7.mjs [vueltas]` lo compara con el promedio de las otras seis; `node ren8.mjs` comprueba la sangre en la página; `VOC=6 node hab152.mjs ids`.
+
+## Salon de los Heroes (v168)
+- Ocupa el lugar de dos casas del sur (CASAS[5]; la 6 quedo vacia para no mover los numeros). Se dibuja con `salon/haz.py` (arma salon.py desde sur.py + pieza.py), y `salon/empaca.py` saca los pedazos: calle `t50_i.bin`, interior `t51_i.bin` y `salon-datos.js`. Luego `mapa.py` (mapa0b.webp) y `mini.py` (mini2_0.bin).
+- La base de la calle es lo YA publicado (t9_*), no los crudos: la muralla del oeste se agrego despues y los crudos no la tienen.
+- Maestros y estatuas usan los cuerpos nuevos. Parado frente a una estatua manda la estatua, aunque el maestro este mas cerca (`vecinos` en main.js).

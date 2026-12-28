@@ -1,0 +1,23 @@
+# arma salon.py a partir de sur.py: el Salon de los Heroes ocupa el lugar de las casas A y B
+s=open('/home/claude/o-nlycrash.github.io/cenizas/fuente/sur.py').read()
+def r(a,b,n=1):
+    global s; assert s.count(a)>=1,a[:80]; s=s.replace(a,b,n)
+r("os.chdir('/home/claude/demo/p5')","os.chdir('/home/claude/demo/psalon')")
+r('"""FIN N5"""',"exec(open('pieza.py').read())")
+# lo viejo de esa manzana se borra entero (menos la tierra)
+r("IX=np.arange(len(F))\n","IX=np.arange(len(F))\nVIEJO=(IX<nH0)&(IX>=nV0)&(X>-11.40)&(X<4.75)&(Y>-35.12)&(Y<-28.6)&(Z>-.02)\nVIEJO|=(IX<nH0)&(X>-11.40)&(X<4.75)&(Y>-35.12)&(Y<-28.6)&(Z>-.02)&(Z<7)\n")
+r("for k_ in 'ABC': roof|=","roof|=corte(nH0,nHc,*CAS['H'][:5])|((IX>=nH0)&(IX<nHc)&(Z>2.5))\nfor k_ in 'C': roof|=")
+r("W_=mkobj(~roof,'mundo'); T_=mkobj(roof,'techo')","W_=mkobj(~roof&~VIEJO,'mundo'); T_=mkobj(roof&~VIEJO,'techo')")
+r("BB={k:rec3(k) for k in 'ABC'}","BB={k:rec3(k) for k in 'ABCH'}")
+r("for k in('l10','l11','l12','l13','l14')]","for k in('l10','l12','l13','l14')]")
+r("for a,b,z in WIN[nS:]]","for a,b,z in WIN[nS:] if not(-11.3<a<4 and b<-28 and (a,b,z) not in WH)]")
+r("for k in 'ABC']+[lt(up(P['g%d'%i]","for k in 'C']+[lt(up(P['g%d'%i]")
+r("DS=[lt((CAS[k][6],-33.0,1.75),95,.3,(1,.6,.28)) for k in 'ABC']","DS=[lt((CAS[k][6],-33.0,1.75),95,.3,(1,.6,.28)) for k in 'HHC']")
+r("IC={'A'","IC={'H':[lt(up(P[k],.45,.1),70,.14) for k in('hA','hA2')]+[lt((x_,-32.0,2.75),74,.45,(1,.66,.40)) for x_ in(-9.4,-5.6,-1.8,2.0)]+[lt((x_,-30.1,2.35),15,.08) for x_ in SCON],'A'")
+r("for l,q in zip(DS,'ABC')","for l,q in zip(DS,'HHC')")
+r("for k in('b7','b8')]","for k in('b7','b8')]+[lt(up(P[k],.6,-.1),120,.15) for k in('b11','b12')]")
+r("n={'A':'11','B':'12','C':'13'}[which]","n={'A':'11','B':'12','C':'13','H':'51'}[which]")
+r("if which in('oeste','este'):","if which=='oeste':\n    r=S.render; r.use_border=True; r.use_crop_to_border=True; RX=[0,round(18.6*PX)//4*4,round(HM*PX*.262)//4*4,H]; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=RX[0]/W,RX[1]/W,RX[2]/H,RX[3]/H; json.dump(RX,open(sys.argv[4]+'/rx.json','w'))\nif which in('oeste','este'):")
+# donde empieza lo de la tercera fila
+r("random.seed(97); nS=len(WIN); newgrp()","random.seed(97); nS=len(WIN); newgrp(); nV0=len(F)")
+open('salon.py','w').write(s)
