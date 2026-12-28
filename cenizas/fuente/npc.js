@@ -28,7 +28,7 @@ export const NPCS=[
   d:['Que la llama te guarde, viajero.','Si caes en batalla, despertarás aquí, sobre el círculo.','Puedo curarte, y también bendecirte: cada bendición hace que pierdas menos si caes y ayuda a que no se te caiga la mochila.','¿Quieres vivir en esta ciudad? Hazte residente y revivirás en este templo.']},
  {f:'guardia',n:'Hakon',o:'Guardia',x:5.55,y:-38.75,a:-1.57,g:'look_around',alc:1.9,
   d:['La puerta sur está abierta, pero el bosque no perdona. Baja primero a la cripta y sal cuando tengas nivel 6 o más.','Los lobos cazan en grupo y las arañas envenenan. No te metas entre los árboles.','Si te ves mal, corre al campamento de Bram, al suroeste. Ahí no entran.']},
- {f:'guardia',n:'Sigrid',o:'Guardia',x:8.4,y:-38.75,a:-1.57,g:'look_around',ruta:[[8.35,-30.5],[8.35,-26.5],[8.4,-38.75]],alc:1.9,
+ {f:'guardiana',util:'lanza',vis:1,n:'Sigrid',o:'Guardia',x:8.4,y:-38.75,a:-1.57,g:'look_around',ruta:[[8.35,-30.5],[8.35,-26.5],[8.4,-38.75]],alc:1.9,
   d:['Hago la ronda hasta la plaza. Todo tranquilo, por ahora.','¿Viste la luz azul de la cripta? No estaba ahí la semana pasada.']},
  {f:'guardia',n:'Bram',o:'Explorador',ga:2.3,ti:[1.05,1.08,.86],x:187.0,y:-9.2,a:3.0,g:'look_around',alc:2.3,serv:'especial',bt:'Vender',
   d:['Siéntate junto al fuego. Mientras arda, nada del bosque se acerca aquí.','Al sur está la guarida de los lobos, y al este, cruzando el río, el claro de las arañas.','En el claro maldito despertó algo viejo, con cuernos y fuego en el pecho. No vayas sin nivel 10 y buenas pociones.','El camino del este lleva a Puerto Bruma. Está lleno de bandidos, pero ya se puede pasar.']},

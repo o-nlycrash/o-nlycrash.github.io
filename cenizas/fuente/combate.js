@@ -124,6 +124,8 @@ export const ponLook=l=>{X.look=l};
 export function viste(p){ huesos(p); armaDe(p,p.i,X.matPJ,(10+p.i%4*6+3)/255);
   p.ta=-1;rearma(p); p.punta=[1.05,.62,1.22,1.27,1.18,.12,.12][p.i]; if(X.look)adorna(p,X.look.s,X.look.a,X.matPJ,(10+p.i%4*6+3)/255); p.g.position.set(p.x,p.y,.05);p.g.rotation.z=p.a; }
 // los maestros llevan el arma de su vocacion
+// lo que lleva en la mano un vecino: el martillo del herrero, la lanza de la guardia
+export function herramienta(p,id){ huesos(p); const l=p.util==='lanza'; coloca(p,X.matPJ,p.util,'RightHand',l?[.02,0,1]:[1,-.12,-.10],l?[1,0,0]:[0,-1,.2],Math.min(1,(p.e||2.2)/2.2),id); p.g.position.set(p.x,p.y,.05);p.g.rotation.z=p.a; }
 export function armaVecino(p,id){ huesos(p); armaDe(p,p.voc,X.matPJ,id); p.arma.geometry.dispose();p.arma.geometry=modelo(MOD[p.voc],p.voc===6?0:2);if(p.gem){p.gem.geometry.dispose();p.gem.geometry=modelo(MOD[p.voc],p.voc===6?0:2)} p.g.position.set(p.x,p.y,.05);p.g.rotation.z=p.a; }
 const v=new T.Vector3(); const punta=p=>{p.arma.updateWorldMatrix(true,false);return v.set(p.punta,0,0).applyMatrix4(p.arma.matrixWorld).clone()};
 // ---------- numeros flotantes y avisos
