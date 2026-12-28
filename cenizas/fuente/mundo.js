@@ -127,9 +127,11 @@ function cambia(c,a,t,ya){ [c.t,a.t]=[a.t,c.t]; for(const k of['o','n','l','s','
 function puerta(X,y){ if(!enMundo(X)||abajo(X))return -1; const x=X-X0; let m=-1,d=1e9; for(const o of cosas(0,x-1.7,y-.2,x+1.7,y+4.8))if(o.ca!==undefined&&!CERR.has(o.ca)&&o.I.casa){const q=Math.hypot(o.x-x,o.y-y);if(q<d){d=q;m=o.ca}} return m }
 function tira(c){ const a=ALT.get(c.k);if(a)quitaA(a); if(c.m){C.FS.remove(c.m);c.m.material.dispose()} sueltaT(c.t);c.t=null;CH.delete(c.k) }
 // lo que viene en camino: los archivos de alrededor (45 m) se bajan con calma antes de llegar, y los suelos cercanos se dejan listos
-const BAJ=new Map(); let bajn=0,ulA=[1e9,0,0],COLB=[];
+const BAJ=new Map(); let FCEL=null,bajn=0,ulA=[1e9,0,0],COLB=[];
 const pideB=(n,ya)=>{ let p=BAJ.get(n); if(!p){p=fetch('m/'+n+'.bin'+C.V,{priority:ya?'high':'low'}).then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()});BAJ.set(n,p);p.catch(()=>BAJ.delete(n))} return p };
-function adelanta(todo){ const b=abajo(C.yo.x)?1:0,ox=b?X1:X0,x=C.yo.x-ox,y=C.yo.y; if(Math.hypot(x-ulA[0],y-ulA[1])>6||ulA[2]!==b){ ulA=[x,y,b]; const N=new Map(),kx=x+Math.max(-14,Math.min(14,avx*3)),ky=y+Math.max(-14,Math.min(14,avy/SE*3));
+function adelanta(todo){ const b=abajo(C.yo.x)?1:0,ox=b?X1:X0,x=C.yo.x-ox,y=C.yo.y; if(FCEL&&FCEL.b!==b)FCEL=null; if(!FCEL&&(Math.hypot(x-ulA[0],y-ulA[1])>6||ulA[2]!==b)){ ulA=[x,y,b]; const kx=x+Math.max(-14,Math.min(14,avx*3)),ky=y+Math.max(-14,Math.min(14,avy/SE*3)); FCEL={kx,ky,b,l:[]}; for(let j=Math.floor((ky-46)/L);j<=Math.floor((ky+46)/L);j++)for(let i=Math.floor((kx-42)/L);i<=Math.floor((kx+42)/L);i++)if(!CEL.has((b?1<<26:0)+cl(i,j)))FCEL.l.push([i,j]) }
+  if(FCEL)for(let n=todo?1e9:1;n>0&&FCEL.l.length;n--)celda(b,...FCEL.l.pop()); /* los pedazos nuevos se arman de uno en uno: todos juntos daban un tiron cada pocos pasos */
+  if(FCEL&&!FCEL.l.length){ const{kx,ky}=FCEL; FCEL=null; const N=new Map();
     for(const o of cosas(b,kx-42,ky-46,kx+42,ky+46)){if(o.I.sin||o.en!==undefined)continue;const d=Math.hypot(o.x-kx,o.y-ky),v=N.get(o.p);if(v===undefined||d<v)N.set(o.p,d)}
     const Mz=b?bt:ter,wd=b?BW:W,ht=b?BH:W; for(let j=-20;j<=20;j+=2)for(let i=-20;i<=20;i+=2){const X=kx+i|0,Y=ky+j|0;if(X<0||Y<0||X>=wd||Y>=ht)continue;const s=Mz[Y*wd+X];if(s!==255&&sN(s))trae(sN(s))}
     COLB=[...N].filter(([n])=>!TEX.has(n)&&!BAJ.has(n)).sort((p,q)=>p[1]-q[1]).slice(0,60).map(q=>q[0]); if(BAJ.size>90)for(const k of [...BAJ.keys()].slice(0,BAJ.size-60))BAJ.delete(k) }
