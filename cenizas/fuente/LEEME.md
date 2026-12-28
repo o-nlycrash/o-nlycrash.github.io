@@ -92,3 +92,9 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - Ocupa el lugar de dos casas del sur (CASAS[5]; la 6 quedo vacia para no mover los numeros). Se dibuja con `salon/haz.py` (arma salon.py desde sur.py + pieza.py), y `salon/empaca.py` saca los pedazos: calle `t50_i.bin`, interior `t51_i.bin` y `salon-datos.js`. Luego `mapa.py` (mapa0b.webp) y `mini.py` (mini2_0.bin).
 - La base de la calle es lo YA publicado (t9_*), no los crudos: la muralla del oeste se agrego despues y los crudos no la tienen.
 - Maestros y estatuas usan los cuerpos nuevos. Parado frente a una estatua manda la estatua, aunque el maestro este mas cerca (`vecinos` en main.js).
+
+## Mundo nuevo (v170): silueta, maravillas y diez cuevas
+- El juego usa `m/mundo2.png`, `abajo2.png`, `mundo2.json`, `piezas2.json`, `mapaM2.webp` y `mapaB2.webp`. Los de antes siguen ahi para quien tenga la pagina vieja abierta.
+- No se regenero con gen.mjs: `mapa/todo2.sh` parte de lo publicado en v169 (commit 6ed710e), redibuja diez pisos en su misma casilla (`cuevas10.mjs`, `rehace.mjs`), mueve cada isla entera y cambia la costa del centro (`traslada.py`), pasa las coordenadas fijas (`muda_datos.py`), pone una maravilla por ciudad (`colocam.py`, piezas `hi_*` de `piezas/hitos.py`) y empaca. OJO: muda_datos.py vuelve a escribir mis-*.js, asaltos-datos.js, historia-datos.js, etapas.js y datos.mjs desde v169; si se tocaron despues, no correrlo.
+- Tras cambiar el mapa: vaciar FAN y ROC en fantasmas.js, compilar, `node maleza.mjs`, compilar, `node gen-econ.mjs` (tabla del servidor). Pruebas: w3 (cuevas), w4 (todo se alcanza), w5 (jugador de antes), srv/paso170 (casas).
+- Lo guardado se pasa con `traslado.js` (`muda`, `mudaCasa`), en cliente y servidor. `mv` de cada ciudad guarda cuanto se movio: el sorteo de casas en alquiler lo usa para que sean las mismas. El servidor exige `mp:2` en el saludo.

@@ -454,3 +454,47 @@
 =peligroso=>dangerous
 =¿A dónde voy primero?=>Where do I go first?
 =Abre Misiones: arriba está Tu camino, con los cinco lugares para llegar del nivel 1 al 20 y cuál te toca ahora. Si no llevas ninguna misión, el cuadro de la izquierda te dice con quién hablar. Junto al nombre del lugar y en el mapa sale el nivel de los monstruos: verde te toca, amarillo es difícil y rojo es peligroso.=>Open Quests: at the top is Your path, with the five places that take you from level 1 to 20 and which one comes next. If you have no quest, the box on the left tells you who to talk to. The monsters' level shows next to the place name and on the map: green is right for you, yellow is hard and red is dangerous.
+=La Espada Caída=>The Fallen Sword
+=Cayó del cielo la noche en que se apagó el sol. Nadie ha podido sacarla, y todos lo han intentado. El metal sigue tibio.=>It fell from the sky the night the sun went out. No one has pulled it free, and everyone has tried. The metal is still warm.
+=La Campana que Nadie Toca=>The Bell No One Rings
+=La reina mandó cortar la cuerda. Aun así, cada invierno amanece girada hacia otro lado.=>The queen had its rope cut. Even so, every winter it wakes up facing another way.
+=La Cabeza del Primer Rey=>The Head of the First King
+=La tallaron con la boca abierta para que la fragua respirara por ella. Si te acercas, el aire huele a hierro y a barba quemada.=>They carved it with an open mouth so the forge could breathe through it. Step closer and the air smells of iron and burnt beard.
+=La Luna Enredada=>The Tangled Moon
+=Los elfos dicen que bajó a beber y que las raíces no la dejaron irse. Por eso arriba ya no hay ninguna.=>The elves say it came down to drink and the roots would not let it leave. That is why there is none left above.
+=El Barco en el Aire=>The Ship in the Air
+=La crecida lo dejó sobre los postes y nunca volvió por él. Adentro siempre hay una luz encendida.=>The flood left it on the posts and never came back for it. There is always a light on inside.
+=El Astrolabio de los Tres Soles=>The Astrolabe of Three Suns
+=Marca la hora de tres soles. Dos nunca existieron. El tercero se detuvo hace cuarenta años.=>It tells the time of three suns. Two never existed. The third stopped forty years ago.
+=La Mano del Faraón=>The Pharaoh's Hand
+=El resto del coloso sigue bajo la arena. La mano se cierra un dedo por siglo. Le falta uno.=>The rest of the colossus is still under the sand. The hand closes one finger per century. One to go.
+=El Caballero Arrodillado=>The Kneeling Knight
+=Juró no levantarse hasta que volviera el sol. Los novicios le cambian las flores. Alguien, cada noche, le afila la espada.=>He swore not to rise until the sun returned. The novices change his flowers. Someone, every night, sharpens his sword.
+=La Serpiente de Piedra=>The Stone Serpent
+=La selva la cubre en una noche y ella amanece limpia. Nadie quiere ser el que la vea moverse.=>The jungle covers it in one night and by morning it is clean. No one wants to be the one who sees it move.
+=El Kraken del Muelle=>The Kraken of the Pier
+=Los piratas juran que es de piedra. Lo juran muy rápido y sin mirarlo.=>The pirates swear it is made of stone. They swear it very fast and without looking.
+=Las Costillas del Gigante=>The Giant's Ribs
+=Pasa por debajo sin miedo: lleva mil inviernos muerto. El viento, al cruzarlas, suena como si respirara.=>Walk under them without fear: he has been dead a thousand winters. The wind passing through sounds as if he were breathing.
+=El Reloj sin Hora=>The Clock Without an Hour
+=Se le cayeron las agujas el día en que se vació la ciudad. Algunas noches todavía da las campanadas.=>Its hands fell off the day the city emptied. Some nights it still chimes.
+=La Taladradora=>The Great Drill
+=Con ella buscaban carbón y encontraron otra cosa. La apagaron. No se apagó.=>They used it to look for coal and found something else. They turned it off. It did not turn off.
+=El Corazón de Hierro=>The Iron Heart
+=Todas las máquinas de la ciudad laten con él. Pon la mano encima y espera. Tu pulso lo sigue.=>Every machine in the city beats with it. Put your hand on it and wait. Your pulse follows.
+=La Lluvia Detenida=>The Halted Rain
+=La última lluvia de Issara se quedó a medio caer. Los niños la tocan antes de dormir, para no olvidarse del agua.=>Issara's last rain stopped halfway down. Children touch it before bed, so they don't forget water.
+=La Garra del Topo=>The Mole's Claw
+=El Granero Hundido=>The Sunken Barn
+=La Veta Prohibida=>The Forbidden Vein
+=La Raíz Madre=>The Mother Root
+=La Incubadora=>The Hatchery
+=La Tumba Abierta=>The Open Tomb
+=El Corazón de la Maleza=>The Heart of the Brush
+=El Cofre que Muerde=>The Chest That Bites
+=La Herradura=>The Horseshoe
+=La Galería Cuatro=>Gallery Four
+=El fuego nunca se apaga entre tanto hielo.=>The fire never goes out amid so much ice.
+=El mundo cambió de forma: las islas están en otro lugar y cada ciudad tiene una maravilla nueva. Abre el mapa para verlo.=>The world has changed shape: the islands have moved and every city has a new wonder. Open the map to see it.
+=¿Qué son las maravillas?=>What are the wonders?
+=Cada una de las 15 ciudades guarda un lugar único cerca de su plaza: una espada que cayó del cielo, un barco en el aire, un corazón de hierro que late… Acércate y tócalo para saber su historia. En el mapa del mundo salen con ✦ cuando ya pasaste por ahí.=>Each of the 15 cities keeps one unique place near its square: a sword that fell from the sky, a ship in the air, an iron heart that beats… Walk up and tap it to learn its story. On the world map they show with ✦ once you have been there.

@@ -1,6 +1,6 @@
 # de los dibujos a un archivo por pieza: m (color y recorte) c (color propio) n (relieve) k (tinta, brillo, sombra) d (profundidad)
 import cv2,numpy as np,struct,json,sys,os
-D=sys.argv[1]; O='/home/claude/demo/g16/out/m/'; os.makedirs(O,exist_ok=True); I=json.load(open(D+'/info.json')); J=json.load(open(O+'piezas.json')) if os.path.exists(O+'piezas.json') else {}
+D=sys.argv[1]; JS=sys.argv[2] if len(sys.argv)>2 else 'piezas.json'; O='/home/claude/demo/g16/out/m/'; os.makedirs(O,exist_ok=True); I=json.load(open(D+'/info.json')); J=json.load(open(O+JS)) if os.path.exists(O+JS) else {}
 T=0
 for n,i in I.items():
     for v in(('','_i') if i.get('casa') else ('',)):
@@ -14,4 +14,4 @@ for n,i in I.items():
     if n.startswith('s_'): J[n]={'c':i['c']}; continue
     J[n]={k:q for k,q in i.items() if q and k!='casa'}
     if i.get('casa'): J[n]['casa']=i['casa']
-json.dump(J,open(O+'piezas.json','w'),separators=(',',':')); print(len(I),'piezas',round(T/1e6,1),'MB')
+json.dump(J,open(O+JS,'w'),separators=(',',':')); print(len(I),'piezas',round(T/1e6,1),'MB')

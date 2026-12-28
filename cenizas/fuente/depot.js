@@ -1,3 +1,4 @@
+import {mudaCasa,VM} from './traslado.js';
 // Ventana de los casilleros: cofre, almacen, bandeja y mercado. Todos los casilleros abren la misma boveda del personaje.
 const $=i=>document.getElementById(i), T='#0b0d12';
 const s=(b)=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="${T}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${b}</g></svg>`;
@@ -101,7 +102,7 @@ const nuevo=()=>({moch:[['gorro',1],['vida',12],['mana',8],['oro',150],['flecha'
 const sanea=d=>{if(d&&typeof d==='object')for(const k in LIM)if(Array.isArray(d[k])){const m=d[k].filter(o=>!(Array.isArray(o)&&Object.hasOwn(OBJ,o[0])&&Number.isInteger(o[1])&&o[1]>0));if(m.length){d.raro_=[...(d.raro_||[]),...m].slice(-40);d[k]=d[k].filter(o=>!m.includes(o))}}return d};
 const valido=d=>d&&Object.keys(LIM).every(k=>Array.isArray(d[k])&&d[k].length<=LIM[k]&&d[k].every(o=>Array.isArray(o)&&Object.hasOwn(OBJ,o[0])&&Number.isInteger(o[1])&&o[1]>0));
 let D; try{D=JSON.parse(localStorage.getItem(LL))}catch(e){} if(D&&!Array.isArray(D.arc))D.arc=[]; sanea(D);if(!valido(D))D=nuevo();
-if(!(Number.isFinite(D.banco)&&D.banco>=0))D.banco=0; D.banco=Math.floor(D.banco);
+if(D.mp!==VM){if(D.casa&&Number.isFinite(D.casa.x)){const[a,b]=mudaCasa(D.casa.x+'_'+D.casa.y).split('_').map(Number);D.casa.x=a;D.casa.y=b}D.mp=VM} if(!(Number.isFinite(D.banco)&&D.banco>=0))D.banco=0; D.banco=Math.floor(D.banco);
 export const guardaD=()=>guarda(); const guarda=()=>{try{localStorage.setItem(LL,JSON.stringify(D))}catch(e){}};
 const TAB={cofre:['Cofre','Guarda de todo'],alm:['Almacén','Solo lo que se apila'],band:['Bandeja','Cartas, paquetes y compras'],merc:['Mercado','Comprar y vender'],arc:['De tu casa','Lo que tenías en los arcones'],prem:['Premios','Lo que ganaste a los jefes y no recogiste. Espera 7 días']}; let PRE=[]; const pre=()=>PRE.filter(q=>q[2].length); parte('prem',v=>{PRE=v||[];if(abierta)dibuja()}); let capA=0; const lim=k=>k==='arc'?capA:k==='moch'?LLENA:LIM[k];
 let tab='cofre',abierta=false;

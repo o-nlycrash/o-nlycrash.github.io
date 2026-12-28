@@ -1,7 +1,7 @@
 // en.html: la misma pagina en ingles; y nombres.js, lo que puede llegar del servidor
 import fs from 'fs'; import {molde,LUG} from './reglas.mjs'; import {FL,recorre} from './saca.mjs';
 export function nombres(D){ const N={...LUG}; for(const f of['asaltos-datos.js','oro-datos.js','vida.js','objetos.js','aventura-datos.js'])recorre(fs.readFileSync(f,'utf8'),s=>{if(s.length>3&&/^[a-zA-ZÁÉÍÓÚ]/.test(s)&&(s in D)&&D[s]!==s&&s.length<120)N[s]=D[s]});
- for(const f of['out/mundo.json','out/m/mundo.json']){const w=x=>{if(typeof x==='string'){if(x in D||LUG[x])N[x]=D[x]||LUG[x];else if(/ [a-z]/.test(x)&&x.length>8)falta.add(x)}else if(x&&typeof x==='object')for(const k in x)w(x[k])},j=JSON.parse(fs.readFileSync(f)); for(const k of['CI','CUE','PIS','EMB','puerto'])if(j[k])w(j[k])}
+ for(const f of['out/mundo.json','out/m/mundo2.json']){const w=x=>{if(typeof x==='string'){if(x in D||LUG[x])N[x]=D[x]||LUG[x];else if(/ [a-z]/.test(x)&&x.length>8)falta.add(x)}else if(x&&typeof x==='object')for(const k in x)w(x[k])},j=JSON.parse(fs.readFileSync(f)); for(const k of['CI','CUE','PIS','EMB','puerto'])if(j[k])w(j[k])}
  for(const k in N)if(N[k]===k||N[k].includes('%'))delete N[k]; for(const k of['Todos','Todo','Nada','Grande','Oro'])delete N[k]; fs.writeFileSync('en/nombres.js','export const NOMB='+JSON.stringify(N)); return N }
 const falta=new Set();
 export default async function(D,falt){ let h=fs.readFileSync('index.html','utf8'); const tr=t=>{const k=t.trim();if(!/[a-záéíóú]{2}/i.test(k))return t;const x=D['html::'+k]??D[k]??molde(k,D);if(x===undefined||x===null){falt.set(k,'index.html');return t}return t.replace(k,x)};

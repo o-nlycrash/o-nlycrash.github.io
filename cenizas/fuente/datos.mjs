@@ -31,18 +31,18 @@ export const REG=[
  ['Campos de Lirien',640,1240,110,'pradera',14,['lobo','bandido']],['Pinar de Lirien',780,1270,100,'bosque',20,['arana','trol','lobo']],['Montes del Norte',560,1310,85,'montana',30,['trol','minotauro']],['Ruinas de Aldor',860,1180,55,'ruina',34,['esqueleto','caido','acolito']],
  ['Montes de Khazgar',955,1010,110,'montana',32,['enanomalo','minotauro','trol']],['Bosque de Aelunor',1020,1200,120,'elfico',26,['elfo','lobo','arana']],['Hojas Doradas',1130,1290,80,'otonal',30,['elfo','arana']],['Paso Quebrado',1100,1050,70,'montana',40,['orco','minotauro']],
  ['Pantano de Vadoscuro',1100,850,120,'pantano',28,['lagarto','arana','ahogado']],['Ciénaga Honda',1230,790,85,'pantano',42,['lagarto','ahogado','cantor']],['Llanura del Estrago',980,800,60,'volcan',60,['orco','caido','dragoncito']],
- ['Arenas de Dar-Zahir',1420,890,140,'desierto',36,['escorpion','bandidoa','lagarto']],['Cañón Escarlata',1330,980,80,'canon',48,['escorpion','minotauro','orco']],['Playa del Oasis',1530,800,70,'playa',30,['cangrejo','escorpion']],
- ['Desierto de Sekhara',1190,540,150,'desierto',50,['momia','escorpion','escarabajo']],['Valle de los Reyes',1290,630,60,'desierto',70,['momia','caidoa','escarabajo']],['Costa Quemada',1040,430,70,'canon',55,['escorpion','lagarto']],
- ['Selva de Puerto Selva',820,500,150,'selva',38,['lagarto','pantera','arana']],['Selva Profunda',930,610,85,'selva',58,['pantera','lagartom','arana']],['Costa de las Palmas',720,400,75,'playa',28,['cangrejo','lagarto']],
- ['Isla Corsaria',1490,560,90,'playa',30,['pirata','cangrejo']],['Isla del Loro',1645,470,60,'selva',40,['pirata','pantera']],['Cayo Calavera',1485,392,50,'playa',44,['pirata','esqueleto']],['Isla Humeante',1640,650,45,'volcan',75,['demoniete','quemado']],
- ['Tundra de Skarnheim',560,1640,130,'nieve',44,['lobob','yeti','barbaro']],['Glaciar Eterno',400,1690,95,'glaciar',72,['yeti','golemh','lobob']],['Bosque Blanco',690,1690,90,'nieve',56,['lobob','barbaro','yeti']],['Isla de Hielo',790,1720,80,'glaciar',84,['golemh','dragonh']],
- ['Prados de Edrath',1390,1200,120,'pradera',26,['bandido','minotauro','lobo']],['Bosque de Edrath',1290,1300,80,'bosque',36,['orco','trol','arana']],['Montes de Edrath',1490,1310,75,'montana',52,['ciclope','minotauro']],
- ['Estepa de Minaferro',1740,1560,160,'estepa',60,['orco','orcoch','lobor']],['Montes de Dragón',1860,1650,95,'volcan',95,['dragon','dragoncito','demoniete']],['Cañada Roja',1610,1450,80,'canon',72,['orco','ciclope','orcoch']],['Bambudal',1600,1650,70,'selva',66,['lagartom','pantera']],
- ['Páramo de Rathmoor',1760,1080,100,'otonal',70,['gargola','cultista','golem']],['Ruinas de Rathmoor',1850,1140,65,'ruina',88,['golem','gargola','caido']],
- ['Estepa de Issara',330,520,120,'estepa',64,['minotauro','esfingem','escorpion']],['Desierto de Issara',250,430,80,'desierto',82,['esfingem','momia','escarabajo']],['Olivar',410,600,60,'pradera',50,['bandidoa','lobo']],
- ['Barrios de Yelmar',250,1360,110,'ruina',78,['golem','mutante','cultista']],['Ciénaga de Yelmar',330,1440,60,'pantano',86,['mutante','lagartom','ahogado']],
- ['Isla de la Pesadilla',1820,300,150,'pesadilla',130,['demonio','gargolap','cultista']],['Campo de Lava',1890,240,60,'volcan',160,['demonio','dragon','demoniete']],
- ['Isla Verde',330,960,120,'elfico',24,['elfo','lobo']],['Isla del Trueno',1130,1700,120,'montana',76,['ciclope','gargola']],['Isla Perdida',200,220,120,'selva',100,['lagartom','dragon','pantera']],['Roca del Faro',1330,1560,70,'pradera',34,['cangrejo','pirata']],
+ ['Arenas de Dar-Zahir',224,910,140,'desierto',36,['escorpion','bandidoa','lagarto']],['Cañón Escarlata',134,1000,80,'canon',48,['escorpion','minotauro','orco']],['Playa del Oasis',334,820,70,'playa',30,['cangrejo','escorpion']],
+ ['Desierto de Sekhara',1365,1812,150,'desierto',50,['momia','escorpion','escarabajo']],['Valle de los Reyes',1465,1902,60,'desierto',70,['momia','caidoa','escarabajo']],['Costa Quemada',1215,1702,70,'canon',55,['escorpion','lagarto']],
+ ['Selva de Puerto Selva',995,1772,150,'selva',38,['lagarto','pantera','arana']],['Selva Profunda',1105,1882,85,'selva',58,['pantera','lagartom','arana']],['Costa de las Palmas',895,1672,75,'playa',28,['cangrejo','lagarto']],
+ ['Isla Corsaria',202,264,90,'playa',30,['pirata','cangrejo']],['Isla del Loro',357,174,60,'selva',40,['pirata','pantera']],['Cayo Calavera',197,96,50,'playa',44,['pirata','esqueleto']],['Isla Humeante',352,354,45,'volcan',75,['demoniete','quemado']],
+ ['Tundra de Skarnheim',800,444,130,'nieve',44,['lobob','yeti','barbaro']],['Glaciar Eterno',640,494,95,'glaciar',72,['yeti','golemh','lobob']],['Bosque Blanco',930,494,90,'nieve',56,['lobob','barbaro','yeti']],['Isla de Hielo',1030,524,80,'glaciar',84,['golemh','dragonh']],
+ ['Prados de Edrath',1795,1340,120,'pradera',26,['bandido','minotauro','lobo']],['Bosque de Edrath',1695,1440,80,'bosque',36,['orco','trol','arana']],['Montes de Edrath',1895,1450,75,'montana',52,['ciclope','minotauro']],
+ ['Estepa de Minaferro',1705,432,160,'estepa',60,['orco','orcoch','lobor']],['Montes de Dragón',1825,522,95,'volcan',95,['dragon','dragoncito','demoniete']],['Cañada Roja',1575,322,80,'canon',72,['orco','ciclope','orcoch']],['Bambudal',1565,522,70,'selva',66,['lagartom','pantera']],
+ ['Páramo de Rathmoor',1460,1145,100,'otonal',70,['gargola','cultista','golem']],['Ruinas de Rathmoor',1550,1205,65,'ruina',88,['golem','gargola','caido']],
+ ['Estepa de Issara',1520,812,120,'estepa',64,['minotauro','esfingem','escorpion']],['Desierto de Issara',1440,722,80,'desierto',82,['esfingem','momia','escarabajo']],['Olivar',1600,892,60,'pradera',50,['bandidoa','lobo']],
+ ['Barrios de Yelmar',230,1760,110,'ruina',78,['golem','mutante','cultista']],['Ciénaga de Yelmar',310,1840,60,'pantano',86,['mutante','lagartom','ahogado']],
+ ['Isla de la Pesadilla',1858,940,150,'pesadilla',130,['demonio','gargolap','cultista']],['Campo de Lava',1928,880,60,'volcan',160,['demonio','dragon','demoniete']],
+ ['Isla Verde',1760,1694,120,'elfico',24,['elfo','lobo']],['Isla del Trueno',205,1275,120,'montana',76,['ciclope','gargola']],['Isla Perdida',170,520,120,'selva',100,['lagartom','dragon','pantera']],['Roca del Faro',1280,138,70,'pradera',34,['cangrejo','pirata']],
 ];
 // ciudades: k estilo, casas como en el original, calle, base, muralla
 export const CIU=[
@@ -51,16 +51,16 @@ export const CIU=[
  {k:'khazgar',n:'Khazgar',x:955,y:1010,c:52,calle:'adoquin',base:'roca',mu:'piedra',ar:['roca_gris1','pino2'],li:'Los enanos la tallaron dentro de la montaña.'},
  {k:'aelunor',n:'Aelunor',x:1020,y:1200,c:52,calle:'musgo',base:'prado',mu:0,ar:['elfico0','elfico1','helecho0'],li:'La ciudad de los elfos, escondida entre árboles gigantes.'},
  {k:'vadoscuro',n:'Vadoscuro',x:1100,y:850,c:65,calle:'madera',base:'barro',mu:'palo',ar:['juncos','seco2','roble2'],li:'Comerciantes ricos sobre un pantano.'},
- {k:'darzahir',n:'Dar-Zahir',x:1420,y:890,c:74,calle:'arenisca',base:'arena',mu:'arena',ar:['palma0','palma1','cactus0'],li:'La perla del desierto, junto a su oasis.'},
- {k:'sekhara',n:'Sekhara',x:1190,y:540,c:116,calle:'arenisca',base:'arena',mu:'arena',ar:['palma1','cactus1','obelisco'],li:'La ciudad de las pirámides y los reyes dormidos.'},
- {k:'edrath',n:'Edrath',x:1390,y:1200,c:129,calle:'blanco',base:'prado',mu:'blanca',ar:['roble0','roble2','arb1'],li:'La isla de los caballeros y su academia.'},
- {k:'puertoselva',n:'Puerto Selva',x:800,y:480,c:44,calle:'tierra',base:'selva',mu:'palo',ar:['palma0','selva2','helecho0'],li:'El último refugio antes de la selva.'},
- {k:'corsaria',n:'Bahía Corsaria',x:1490,y:560,c:68,calle:'adoquin',base:'playa',mu:0,ar:['palma0','palma2','arb1'],li:'Ron, velas y cuentas pendientes.'},
- {k:'skarnheim',n:'Skarnheim',x:560,y:1640,c:59,calle:'madera',base:'nieve',mu:'palo',ar:['pinon1','pinon2','arbn'],li:'El fuego nunca se apaga en el norte.'},
- {k:'yelmar',n:'Yelmar',x:250,y:1360,c:20,calle:'ladrillo',base:'adoquin',mu:'negra',ar:['seco1','ruina0','colr_gris'],li:'Fue la ciudad más grande del mundo. Quedan sus barrios.'},
- {k:'minaferro',n:'Minaferro',x:1720,y:1560,c:14,calle:'tierra',base:'estepa',mu:'palo',ar:['tienda0','seco2','arbs'],li:'Un campamento minero en tierra de orcos.'},
- {k:'rathmoor',n:'Rathmoor',x:1760,y:1080,c:16,calle:'ladrillo',base:'otono',mu:'ladrillo',ar:['otono0','otono1','arbo'],li:'Hornos, humo y máquinas que nadie apaga.'},
- {k:'issara',n:'Issara',x:330,y:520,c:18,calle:'arenisca',base:'estepa',mu:'arena',ar:['palma1','roble2','arbs'],li:'La ciudad del sol y sus cúpulas azules.'},
+ {k:'darzahir',n:'Dar-Zahir',x:224,y:910,c:74,calle:'arenisca',base:'arena',mu:'arena',ar:['palma0','palma1','cactus0'],li:'La perla del desierto, junto a su oasis.'},
+ {k:'sekhara',n:'Sekhara',x:1365,y:1812,c:116,calle:'arenisca',base:'arena',mu:'arena',ar:['palma1','cactus1','obelisco'],li:'La ciudad de las pirámides y los reyes dormidos.'},
+ {k:'edrath',n:'Edrath',x:1795,y:1340,c:129,calle:'blanco',base:'prado',mu:'blanca',ar:['roble0','roble2','arb1'],li:'La isla de los caballeros y su academia.'},
+ {k:'puertoselva',n:'Puerto Selva',x:975,y:1752,c:44,calle:'tierra',base:'selva',mu:'palo',ar:['palma0','selva2','helecho0'],li:'El último refugio antes de la selva.'},
+ {k:'corsaria',n:'Bahía Corsaria',x:202,y:264,c:68,calle:'adoquin',base:'playa',mu:0,ar:['palma0','palma2','arb1'],li:'Ron, velas y cuentas pendientes.'},
+ {k:'skarnheim',n:'Skarnheim',x:800,y:444,c:59,calle:'madera',base:'nieve',mu:'palo',ar:['pinon1','pinon2','arbn'],li:'El fuego nunca se apaga entre tanto hielo.'},
+ {k:'yelmar',n:'Yelmar',x:230,y:1760,c:20,calle:'ladrillo',base:'adoquin',mu:'negra',ar:['seco1','ruina0','colr_gris'],li:'Fue la ciudad más grande del mundo. Quedan sus barrios.'},
+ {k:'minaferro',n:'Minaferro',x:1685,y:432,c:14,calle:'tierra',base:'estepa',mu:'palo',ar:['tienda0','seco2','arbs'],li:'Un campamento minero en tierra de orcos.'},
+ {k:'rathmoor',n:'Rathmoor',x:1460,y:1145,c:16,calle:'ladrillo',base:'otono',mu:'ladrillo',ar:['otono0','otono1','arbo'],li:'Hornos, humo y máquinas que nadie apaga.'},
+ {k:'issara',n:'Issara',x:1520,y:812,c:18,calle:'arenisca',base:'estepa',mu:'arena',ar:['palma1','roble2','arbs'],li:'La ciudad del sol y sus cúpulas azules.'},
 ];
 // quien viaja a donde. Cada puerto tiene sus rutas; los demas se alcanzan con escala.
 export const RUTAS={
@@ -69,9 +69,9 @@ export const RUTAS={
  vadoscuro:['valdoria','lirien','aelunor','edrath','darzahir','sekhara','puertoselva','corsaria','skarnheim','issara','rathmoor','yelmar'], darzahir:['vadoscuro','sekhara','puertoselva','corsaria','issara','yelmar'], sekhara:['darzahir','vadoscuro','edrath','puertoselva','corsaria','yelmar'],
  edrath:['valdoria','lirien','aelunor','vadoscuro','puertoselva','sekhara','corsaria','rathmoor'], puertoselva:['valdoria','vadoscuro','darzahir','sekhara','edrath','corsaria','rathmoor','yelmar'], corsaria:['valdoria','vadoscuro','edrath','darzahir','sekhara','puertoselva','yelmar'],
  skarnheim:['valdoria','lirien','vadoscuro'], yelmar:['corsaria','valdoria','lirien','aelunor','vadoscuro','darzahir','sekhara','puertoselva'], rathmoor:['valdoria','edrath','vadoscuro','puertoselva','issara'], issara:['rathmoor','vadoscuro','darzahir'] };
-export const BARCAS={'Isla Verde':'lirien','Isla de la Pesadilla':'valdoria','Isla Perdida':'issara','Isla del Trueno':'skarnheim','Roca del Faro':'edrath','Cayo Calavera':'corsaria','Isla del Loro':'corsaria','Isla Humeante':'corsaria'};
+export const BARCAS={'Isla Verde':'edrath','Isla de la Pesadilla':'rathmoor','Isla Perdida':'darzahir','Isla del Trueno':'lirien','Roca del Faro':'skarnheim','Cayo Calavera':'corsaria','Isla del Loro':'corsaria','Isla Humeante':'corsaria'};
 export const VAPOR=['khazgar','minaferro'], ALFOMBRA=['darzahir','khazgar','edrath','skarnheim','minaferro','issara'];
 export const RECUERDO={valdoria:'Seda de la corte',vadoscuro:'Especias del pantano',aelunor:'Néctar élfico',lirien:'Flores siempre verdes',corsaria:'Frasco de ron añejo',puertoselva:'Colmillo tallado',darzahir:'Miel de avispa de arena',sekhara:'Bálsamo de momia'};
 // lugares por los que hay que pasar si o si
-export const HITOS=[['Puente de los Enanos',947,1084],['Paso de la Cordillera',1012,522]];
+export const HITOS=[['Puente de los Enanos',947,1084],['Paso de la Cordillera',1187,1794]];
 export const MAZ=['tierra','piedra','fuego','hielo','musgo','arena','morada'];

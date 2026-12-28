@@ -11,7 +11,7 @@ export const ARR=[
 ['combate.js',"||'de '+ELE[","||''+ELE["],['fichaobj.js',"||'de '+ELE[","||''+ELE["],['describe.js',"||'de '+ELE[","||''+ELE["],
 ['cine.js',"`hace ${m} min`","`${m} min ago`"],['cine.js',"`hace ${m/60|0} h`","`${m/60|0} h ago`"],['cine.js',"`hace ${m/1440|0} d`","`${m/1440|0} d ago`"],
 
-['tienda.js',"${q.c==='v'?'vida':'maná'}","${q.c==='v'?'life':'mana'}"],['mundo.js',"DAT=d;","DAT=TRD(d);"],['main.js',"META=await(await fetch('mundo.json'+V)).json();","META=TRD(await(await fetch('mundo.json'+V)).json());"],
+['tienda.js',"${q.c==='v'?'vida':'maná'}","${q.c==='v'?'life':'mana'}"],['mundo.js',"DAT=d;","DAT=TRD(d);"],['vida.js',"t:'Mirar: '+","t:'Look at: '+"],['main.js',"META=await(await fetch('mundo.json'+V)).json();","META=TRD(await(await fetch('mundo.json'+V)).json());"],
 ['onl.js',"d=JSON.parse(m.data)","d=TRS(JSON.parse(m.data))"],['onl.js',"/llena|alcanza|nada|tom[oó]|Espera|recogi/i","/full|enough|nothing|took|Wait|collect/i"],
 ['rubies.js',"?e.message:","?TRM(e.message):"],['inicio.js',"?e.message:","?TRM(e.message):"],
 ['inicio.js',"j.src='vista.js'","j.src='en/vista.js'"],['inicio.js',"j.src='juego.js'","j.src='en/juego.js'"],['inicio.js',"l.href='juego.js'","l.href='en/juego.js'"],
