@@ -11,6 +11,8 @@ for o in list(bpy.data.objects):
 B={b.name.split(':')[-1]:arm.matrix_world@b.head_local for b in arm.data.bones}; hb=[x for x in arm.data.bones if x.name.endswith('Head')][0]; W=m.matrix_world.copy(); WI=W.inverted(); h0=B['Head']; hom=(B['LeftArm'].z+B['RightArm'].z)/2
 exec(cor("def dib(o","AT=np.zeros"))
 im=dib(m); print('dibujo',im.shape)
+if CU=='cabaF':   # el reflejo azul del peto pasa a acero
+    q_=cv2.resize(cv2.imread('/tmp/acero_cabaF.png',0),(im.shape[1],im.shape[0]))>0; f_=im.astype(np.float32); az=np.clip((f_[...,0]-f_[...,2]-10)/25,0,1)*q_; g_=(f_@np.array([.45,.35,.20],np.float32))[...,None]*np.array([1.22,1.12,1.06],np.float32); az=cv2.GaussianBlur(az.astype(np.float32),(0,0),1.2)[...,None]; im=np.clip(f_*(1-az)+g_*az,0,255).astype(np.uint8)
 AT=cv2.imread(f'/tmp/cz_{CZ}.png'); CA=[(0,0,.72)]; SX,SZ=Q['sx'],Q['sz']
 if Q.get('blanco'):   # el maniqui: fuera el cuello; el pecho que se ve pasa a piel
     bm=bmesh.new();bm.from_mesh(m.data);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-6);ul=bm.loops.layers.uv.active;H_,W_=im.shape[:2]

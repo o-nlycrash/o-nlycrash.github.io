@@ -20,7 +20,15 @@ MonH2:monjeM:h:0:barba1:#3d281d:#3d281d:#c98d68
 MonH3:monjeM:h:pelo1:0:#2a2220:#2a2220:#c98d68
 MonM1:monjeF:m:coleta:0:#3d281d:#3d281d:#dda684
 MonM2:monjeF:m:largo:0:#2a2220:#2a2220:#dda684
-MonM3:monjeF:m:corto:0:#5e3a22:#5e3a22:#dda684"
+MonM3:monjeF:m:corto:0:#5e3a22:#5e3a22:#dda684
+CabF1:cabaF:m:largo:0:#b98a4a:#b98a4a:#ecbd9c
+CabF2:cabaF:m:corto:0:#2a2220:#2a2220:#ecbd9c
+CabF3:cabaF:m:coleta:0:#5e3a22:#5e3a22:#dda684
+PalH1:palaM:h:pelo1:0:#a9854a:#a9854a:#ecbd9c
+PalH2:palaM:h:pelo2:barba1:#a9854a:#8a6a3a:#ecbd9c
+PalM1:palaF:m:largo:0:#e2dcd0:#e2dcd0:#ecbd9c
+PalM2:palaF:m:corto:0:#b98a4a:#b98a4a:#ecbd9c
+PalM3:palaF:m:coleta:0:#2a2220:#2a2220:#c98d68"
 [ -n "$1" ] && L=$(echo "$L" | grep -E "^($1):")
 uno(){ IFS=: read n c s p b cp cb pi <<<"$1"; k=$([ $s = m ] && echo F$p$n || echo M$n); python3 cabezas.py $k $s $p $b "$cp" "$cb" "$pi" 2>&1 | grep "Error\|line [0-9]"; python3 arma2.py $n $c $k "$pi" 2>&1 | grep "LISTO\|Error\|hueco\|line [0-9]"; }
 export -f uno; [ -z "$PINTA" ] && echo "$L" | xargs -P2 -d '\n' -I{} bash -c 'uno "{}"'

@@ -394,3 +394,5 @@
 =Abrigo=>Coat
 =Pelaje=>Fur
 =Cuero y hojas=>Leather and leaves
+=Malla=>Chainmail
+=Cuero y malla=>Leather and mail

@@ -13,12 +13,16 @@ MAPA={
 'invocM':{4:'0 1 6 10 13 14 22 28 30',5:'7 11 15 18 19 20 21 24 33-36 38 41 42 45 46 51-56 58 59 61 62',6:'2-5 8 9 12 16 17 23 25-27 29 31 32 37 39 40 43 44 47-50 57 60'},
 'invocF':{4:'0 1 4 6-11 13 14 15 19 21 23 25 27 28 30',5:'16',2:'29',6:'2 3 5 12 17 18 20 22 24 26'},
 'monjeM':{4:'0 3 4 5 13 14 44',5:'6 11 12 20',6:'1 2 8 10',3:'7 9'},
+'cabaF':{4:'7 9 20 22 23 24 32 35 37 38',5:'0-6 10-19 28-31 36 40 43-46',6:'8 39',2:'21 25 26 27 33 34 41 42'},
+'palaM':{4:'0 1 3 16 41',5:'2 5 6 10 11 12 14 17 18 22 24 26 28 30 31 39 44 45 46 51 53 54',6:'4 7 8 9 13 15 19 20 23 25 27 29 32-38 40 42 43 47-50 52 55-60',0:'21'},
+'palaF':{4:'0 6 9 10 12 13 22 23 34 37 39 41 45 57 59 64 66 67 69 74 79',5:'2-5 7 8 11 14 17 20 25 27 29 30 32 33 35 38 40 44 46-52 54-56 58 60-63 65 68 70-73 75 76 78 80-82 84-86',6:'21 26 31 43',2:'1 15 16 19 24 28 36 42 53 77 87',0:'18 83'},
 'monjeF':{4:'1 3 4 5 12 22 23 25',5:'9 11 18 29',6:'0 2',2:'6 8 13-17 19 20 24 26 28 32 34 37 48 50',3:'7 10'}}
 def cuerpo(nom,cu,at):
     m=trimesh.load(f'/home/claude/demo/npc/d_{nom}.glb',force='mesh'); uv=np.array(m.visual.uv); uv[:,1]=1-uv[:,1]; F=m.faces; t=uv[F]; c=t.mean(1); ok=(c[:,0]<.72)&(c[:,1]<.72); F=F[ok];t=t[ok]; P=m.vertices[F]
-    z=np.load(f'/tmp/pz_{cu}.npz'); T=np.full(99,0); 
+    z=np.load(f'/tmp/pz_{cu}.npz'); T=np.full(120,0); 
     for k,l in MAPA[cu].items(): T[r(l)]=k
     d,i=cKDTree(z['c']).query(P.mean(1)); pz=z['L'][i]; L=T[pz]; n=len(F); C=P.mean(1)
+    if cu=='palaM': L[(pz==1)&(C[:,1]>.675)]=5
     im=cv2.GaussianBlur(at,(0,0),1.5).astype(np.float32); w=np.array([[1/3]*3,[.6,.2,.2],[.2,.6,.2],[.2,.2,.6]]); q=np.einsum('sk,fkd->fsd',w,t); col=im[np.clip((q[...,1]*S).astype(int),0,S-1),np.clip((q[...,0]*S).astype(int),0,S-1)].mean(1); b,g,re=col.T
     u,inv=np.unique(np.round(P.reshape(-1,3),5),axis=0,return_inverse=True); f=inv.reshape(-1,3); e=np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),1); fi=np.tile(np.arange(n),3); o=np.lexsort((e[:,1],e[:,0])); e=e[o];fi=fi[o]; s=(e[1:]==e[:-1]).all(1); A=fi[:-1][s];B=fi[1:][s]; M=coo_matrix((np.ones(len(A)*2),(np.r_[A,B],np.r_[B,A])),shape=(n,n)).tocsr()
     def parte(sel,cost,a,b_):   # dentro de una pieza que trae dos cosas pegadas: la de relieve distinto, en bloque

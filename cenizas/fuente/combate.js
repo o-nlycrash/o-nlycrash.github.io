@@ -1,4 +1,4 @@
-import {PAPEL,PDE,BAJA as QUITAE,cabe as cabeE,anuncia,JEFE,BAS,hueco1,papel} from './escalones.js'; import {OI} from './oido.js'; import {ficHech,frase,guiaCombos} from './describe.js'; import * as ES from './estilo.js'; import {elemento,afin,ELE,elDaño} from './elementos.js'; import {ec,cta,listo,activa as ecoA,SINR,parte,alFinal,primera} from './eco.js'; import * as ONL from './onl.js'; import {velM} from './monturas.js'; import {apuntable,punto,dibuja as dibujaMira,blanco,elige,rapido,vacio,dibuja2} from './mira.js'; import {conjura,casillas,huella,REMATE,colorDe} from './remate.js';
+import {poneBasicos} from './basicos.js'; import {PAPEL,PDE,BAJA as QUITAE,cabe as cabeE,anuncia,JEFE,BAS,hueco1,papel} from './escalones.js'; import {OI} from './oido.js'; import {ficHech,frase,guiaCombos} from './describe.js'; import * as ES from './estilo.js'; import {elemento,afin,ELE,elDaño} from './elementos.js'; import {ec,cta,listo,activa as ecoA,SINR,parte,alFinal,primera} from './eco.js'; import * as ONL from './onl.js'; import {velM} from './monturas.js'; import {apuntable,punto,dibuja as dibujaMira,blanco,elige,rapido,vacio,dibuja2} from './mira.js'; import {conjura,casillas,huella,REMATE,colorDe} from './remate.js';
 import * as SG from './sigue.js'; import {cicla,duerme,ESF,poda} from './andar.js';
 // Combate: objetivo, ataques, hechizos, enemigos, caidas e interfaz.
 import * as T from 'three';
@@ -94,7 +94,7 @@ const Q0=new T.Quaternion(),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T
 const suave=x=>x*x*(3-2*x), quat=(a,q,w=1)=>a?q.setFromEuler(eu.set(a[0]*G*w,a[1]*G*w,a[2]*G*w,'ZYX')):q.identity();
 function muestra(A,u,h,guar,out){ const K=A.k; let i=1; while(i<K.length-1&&u>K[i][0])i++; const a=K[i-1],b=K[i],s=suave(Math.min(1,Math.max(0,(u-a[0])/(b[0]-a[0])))); const de=k=>k[1]===0?guar&&guar[h]:k[1][h]; quat(de(a),out);quat(de(b),q3);return out.slerp(q3,s); }
 export function anima(p,A,c){ if(FZP&&A===POS[2]&&!p.D)A=POS[2].fuerte; if(p.D&&A!==GOLPE)grita(p,A===PISOTON?1:0,X.yo,seg); p.an={A,t:0,c}; p.bl=p.dl?1:0; /* sale de donde estaban los brazos, sin salto */ if(OI.g)OI.an(p,Math.max(0,GESTOS().indexOf(A))); }
-let GES=null; const GESTOS=()=>GES||(GES=[...POS,GOLPE,GIRO,GIRO.corta,PISOTON,PISOTON.rapido,POS[0].lento,...ALZAS,TIRA,POS[0].reves,POS[0].hacha,POS[2].fuerte,POS[0].c1,POS[0].c2,POS[0].c3]);
+let GES=null; const GESTOS=()=>GES||(GES=[...POS,GOLPE,GIRO,GIRO.corta,PISOTON,PISOTON.rapido,POS[0].lento,...ALZAS,TIRA,POS[0].reves,POS[0].hacha,POS[2].fuerte,POS[0].c1,POS[0].c2,POS[0].c3,...BASI]);
 // se llama antes de avanzar la animacion base (devuelve los huesos a su sitio)
 export function suelta(p){ if(p.hq)for(const h in p.hq)p.hu[h]&&p.hu[h].quaternion.copy(p.hq[h]); p.hq=null; }
 // el invocador usa las posturas del mago; el monje tiene las suyas: guardia de puños, derecha, izquierda, rafaga, dos palmas y gancho
@@ -106,6 +106,7 @@ POS[7]={g:{Spine1:[0,8,-12],RightArm:[0,-34,-14],RightForeArm:[0,-96,0],LeftArm:
  POS[7].palma={d:.7,k:[[0,0],[.30,{Spine1:[0,-10,0],RightArm:[0,-24,-30],RightForeArm:[0,-116,0],LeftArm:[0,-24,30],LeftForeArm:[0,-116,0]}],[.48,{Spine1:[0,22,0],RightArm:[0,-88,4],RightForeArm:[0,-6,0],LeftArm:[0,-88,-4],LeftForeArm:[0,-6,0]}],[.72,{Spine1:[0,18,0],RightArm:[0,-84,4],RightForeArm:[0,-8,0],LeftArm:[0,-84,-4],LeftForeArm:[0,-8,0]}],[1,0]]};
  POS[7].gancho={d:.8,k:[[0,0],[.26,{Spine1:[0,34,-26],RightArm:[0,14,-10],RightForeArm:[0,-70,0],LeftArm:[0,-46,8],LeftForeArm:[0,-88,0]}],[.44,{Spine1:[0,-20,24],RightArm:[0,-168,6],RightForeArm:[0,-18,0],LeftArm:[0,-20,24],LeftForeArm:[0,-90,0]}],[.70,{Spine1:[0,-16,20],RightArm:[0,-164,6],RightForeArm:[0,-14,0],LeftArm:[0,-20,24],LeftForeArm:[0,-90,0]}],[1,0]]};
  POS[7].talon={d:.8,k:[[0,0],[.30,{Spine1:[0,-20,0],RightArm:[0,-150,-20],RightForeArm:[0,-20,0],LeftArm:[0,-150,20],LeftForeArm:[0,-20,0]}],[.46,{Spine1:[0,36,0],RightArm:[0,-30,-26],RightForeArm:[0,-20,0],LeftArm:[0,-30,26],LeftForeArm:[0,-20,0]}],[.70,{Spine1:[0,32,0],RightArm:[0,-28,-26],LeftArm:[0,-28,26]}],[1,0]]};}
+const BASI=poneBasicos(POS); // tres golpes por vocacion (basicos.js)
 const REV=SG7.REV, BS=SG7.S, esR=()=>X.yo.i===REV; const PV=i=>i===4?2:i>4?7:i;
 export function postura(p,dt,en=p===X.yo&&obj&&!muerto){ const i=p.pose??PV(p.i); p.gw=(p.gw||0)+((en?1:0)-(p.gw||0))*Math.min(1,dt*8); let u=-1,A; p.vu=p.baj=0;
   if(p.an){ A=p.an.A;p.an.t+=dt*(p.an.vel||1);u=p.an.t/A.d; if(u>=1){p.an=null;u=-1}else if(A.vuelta)p.vu=suave(u)*Math.PI*2; }
