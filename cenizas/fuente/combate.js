@@ -6,7 +6,7 @@ import {ponExp,rehace,etapaExp,VOC,HECH,RUNAS,HUECOS,VOR5,PAG,heroes,vmax,mmax,e
 import {poderes,aura} from './poderes.js'; import {CAJ} from './runas.js';
 import {ICONOS} from './iconos.js'; import {HICO,hico} from './hab-ico.js'; import {ICOP} from './propios-datos.js'; import {AP} from './apoyos.js'; import {lentoEn} from './mago.js'; import {borraEn} from './mon.js'; import {DAP} from './apoyos-datos.js'; import * as SG7 from './sangre.js'; import {CON7} from './con7.js'; import {RENAP} from './ren-datos.js';
 import {ENC} from './encanta-datos.js'; import {vuela as vuelaV} from './vortice.js'; import {monta as montaV} from './vortice-prueba.js'; import {vivos,F,malla,pon,ya,estalla,avanza as avanzaFx,tinte,cuantos} from './fx.js'; import * as AR from './arbol.js'; import {ponArb} from './reglas.js'; import {pide as pideF,escalaF,montaF,avanzaF,avanzaE,estela,cinta as cintaE,volador,sigueV,apagaF,limpiaF,cuantasF} from './figuras.js'; import {figuras,prepara,conFig} from './efectos3d.js';
-import {ARMAS,paleta,modelo,ESTILO,coloca,armaDe} from './armas.js';
+import {ARMAS,paleta,modelo,ESTILO,coloca,armaDe,ponOjos} from './armas.js';
 import {bolsas,ponBolsas,ventana,guardaD,abreLlave,cuenta,paga,gasta,quita,suma,cabe,OBJ as COSAS} from './depot.js';
 import {tienda,equipo,arrancaTienda} from './tienda.js';
 import {EQ,POCION} from './objetos.js';
@@ -118,15 +118,15 @@ export function gira(p,b,rx,ry){ p.g.updateWorldMatrix(true,false); const W=new 
 export const cargaM=f=>carga_(f);
 function huesos(p){ p.hq=null;p.hu={}; p.g.traverse(b=>{if(b.isBone||/mixamorig/.test(b.name))p.hu[b.name.replace(/^mixamorig:?/,'')]=b}); p.mix.update(0); p.g.position.set(0,0,0);p.g.rotation.z=0;p.g.updateMatrixWorld(true); }
 const MOD=['espada','ballesta','baston','rama','farol','garras','zarpas'],cat=(p,s)=>{const x=heroes[p.i].eq[s];return x?EQ[x[0]].t||0:0};
-export function rearma(p){ const t=cat(p,'arma'); if(p.ta!==t){p.ta=t;p.arma.geometry.dispose();p.arma.geometry=modelo(MOD[p.i],t);if(p.gem){p.gem.geometry.dispose();p.gem.geometry=modelo(MOD[p.i],t)}} if(p.esc){const x=heroes[p.i].eq.escudo;p.esc.visible=!!x;if(x&&p.te!==EQ[x[0]].t){p.te=EQ[x[0]].t;p.esc.geometry.dispose();p.esc.geometry=modelo('escudo',p.te)}} }
+export function rearma(p){ const t=cat(p,'arma'); if(p.ta!==t){p.ta=t;p.arma.geometry.dispose();p.arma.geometry=modelo(MOD[p.i],t,p.cx);if(p.gem){p.gem.geometry.dispose();p.gem.geometry=modelo(MOD[p.i],t,p.cx)}} if(p.esc){const x=heroes[p.i].eq.escudo;p.esc.visible=!!x;if(x&&p.te!==EQ[x[0]].t){p.te=EQ[x[0]].t;p.esc.geometry.dispose();p.esc.geometry=modelo('escudo',p.te,p.cx)}} }
 const pone=(p,...a)=>coloca(p,X.matPJ,...a);
 export const ponLook=l=>{X.look=l};
-export function viste(p){ huesos(p); armaDe(p,p.i,X.matPJ,(10+p.i%4*6+3)/255);
-  p.ta=-1;rearma(p); p.punta=[1.05,.62,1.22,1.27,1.18,.12,.12][p.i]; if(X.look)adorna(p,X.look.s,X.look.a,X.matPJ,(10+p.i%4*6+3)/255); p.g.position.set(p.x,p.y,.05);p.g.rotation.z=p.a; }
+export function viste(p){ huesos(p); p.cx=X.look&&X.look.x; p.te=null; armaDe(p,p.i,X.matPJ,(10+p.i%4*6+3)/255);
+  p.ta=-1;rearma(p); p.punta=[1.05,.62,1.22,1.27,1.18,.12,.12][p.i]; ponOjos(p,X.matPJ,(10+p.i%4*6+3)/255); if(X.look)adorna(p,X.look.s,X.look.a,X.matPJ,(10+p.i%4*6+3)/255); p.g.position.set(p.x,p.y,.05);p.g.rotation.z=p.a; }
 // los maestros llevan el arma de su vocacion
 // lo que lleva en la mano un vecino: el martillo del herrero, la lanza de la guardia
 export function herramienta(p,id){ huesos(p); const l=p.util==='lanza'; coloca(p,X.matPJ,p.util,'RightHand',l?[.02,0,1]:[1,-.12,-.10],l?[1,0,0]:[0,-1,.2],Math.min(1,(p.e||2.2)/2.2),id); p.g.position.set(p.x,p.y,.05);p.g.rotation.z=p.a; }
-export function armaVecino(p,id){ huesos(p); armaDe(p,p.voc,X.matPJ,id); p.arma.geometry.dispose();p.arma.geometry=modelo(MOD[p.voc],p.voc===6?0:2);if(p.gem){p.gem.geometry.dispose();p.gem.geometry=modelo(MOD[p.voc],p.voc===6?0:2)} p.g.position.set(p.x,p.y,.05);p.g.rotation.z=p.a; }
+export function armaVecino(p,id){ huesos(p); p.cx=p.look&&p.look.x; ponOjos(p,X.matPJ,id); armaDe(p,p.voc,X.matPJ,id); p.arma.geometry.dispose();p.arma.geometry=modelo(MOD[p.voc],p.voc===6?0:2,p.cx);if(p.gem){p.gem.geometry.dispose();p.gem.geometry=modelo(MOD[p.voc],p.voc===6?0:2,p.cx)} p.g.position.set(p.x,p.y,.05);p.g.rotation.z=p.a; }
 const v=new T.Vector3(); const punta=p=>{p.arma.updateWorldMatrix(true,false);return v.set(p.punta,0,0).applyMatrix4(p.arma.matrixWorld).clone()};
 // ---------- numeros flotantes y avisos
 const NUM=[];let nn=0; export function numero(x,y,z,t,c,gr){ if(OI.g)OI.nu(x,y,z,t,c,gr); let o=NUM.find(o=>!o.on); if(!o){ if(NUM.length<16){o={el:document.createElement('div')};o.el.className='num';$('ets').append(o.el);NUM.push(o)} else o=NUM.reduce((a,b)=>a.t>b.t?a:b); } o.on=1;o.t=0;o.x=x+[0,.42,-.42,.2][nn++%4];o.y=y;o.z=z;o.el.textContent=t;o.el.style.color=c;o.el.style.fontSize=(gr?22:17)+'px';o.el.hidden=false; }

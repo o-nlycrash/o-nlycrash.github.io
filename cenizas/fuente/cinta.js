@@ -4,7 +4,7 @@ const LOC=/^(localhost|127\.)/.test(location.hostname); export const BASE=LOC?(g
 const PASO=.1,MAXS=150,MAXK=16e3,r2=v=>Math.round(v*100)/100, hip=Math.hypot; let X=null,G=null,ts=0,quieto=0,ultS=0,gasto=0,tg=0;
 export const CAMPOS=['tipo','c','x','y','z','w','h','w1','h1','r','vr','vx','vy','vz','g','d','e','sigue','dx','dy','avi'];
 const col=c=>Array.isArray(c)?Array.isArray(c[0])?c.map(col):[r2(c[0]),r2(c[1]),r2(c[2])]:0;
-const ficha=(e,q)=>q==='j'||q==='yo'?{q:'j',yo:q==='yo'?1:0,n:q==='yo'?CZ.n:e.n,v:q==='yo'?e.i:e.voc,l:q==='yo'?heroes[e.i].n:e.l,k:q==='yo'?[X.look().s,X.look().g,...X.look().c,e.au|0].join():e.kl,mo:e.mo|0}:{q,k:e.k,j:e.D.jefe?1:0};
+const ficha=(e,q)=>q==='j'||q==='yo'?{q:'j',yo:q==='yo'?1:0,n:q==='yo'?CZ.n:e.n,v:q==='yo'?e.i:e.voc,l:q==='yo'?heroes[e.i].n:e.l,k:q==='yo'?[X.look().s,X.look().g,...X.look().c,e.au|0,...(X.look().x||[-1,-1,-1])].join():e.kl,mo:e.mo|0}:{q,k:e.k,j:e.D.jefe?1:0};
 const ix=(e,q)=>{let i=G.I.get(e);if(i===undefined){i=G.E.length;G.I.set(e,i);G.E.push(ficha(e,q))}return i}, de=e=>e?G.I.has(e)?G.I.get(e):-1:-1, t_=()=>Math.round((G.t)*100);
 const mete=(...a)=>{if(G&&G.K.length<MAXK)G.K.push(a)};
 OI.fx=o=>{ const L=CAMPOS.map(k=>{const v=o[k];if(v===undefined)return 0;if(k==='c')return col(v);if(k==='x')return r2(v-G.x0);if(k==='y')return r2(v-G.y0);if(k==='sigue')return de(v)+1;return typeof v==='number'?r2(v):v?1:0}); while(L.length&&!L[L.length-1])L.pop(); let m=0;CAMPOS.forEach((k,i)=>{if(o[k]!==undefined)m|=1<<i}); mete(2,t_(),m,L) };

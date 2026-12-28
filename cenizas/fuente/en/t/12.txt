@@ -423,3 +423,5 @@
 =Caballero: Bramido se lleva a los monstruos y a los jefes, y con Bastión tu grupo recibe menos daño. Paladín: Luz viva cura a quien esté dentro y con Flechas gemelas todos pegan más. Mago: con Escudo de espejos todos reciben menos daño. Druida: Floración y Lluvia viva curan al grupo, y Corteza viva los protege. Invocador: con Pacto de huesos todos recuperan maná. Monje: con Abrir las puertas todos pegan más. Renacido: a quien marca con Sello carmesí le saca vida, y esa vida cura a todo el grupo.=>Knight: Bellow pulls monsters and bosses, and with Bastion your party takes less damage. Paladin: Living light heals whoever stands inside, and with Twin arrows everyone hits harder. Mage: with Mirror shield everyone takes less damage. Druid: Bloom and Living rain heal the party, and Living Bark protects them. Summoner: with Pact of bones everyone recovers mana. Monk: with Open the gates everyone hits harder. Reborn: drains health from anyone marked with Crimson Seal, and that health heals the whole party.
 =Tu propio ataúd=>Your own coffin
 =Cuervo=>Raven
+=Detalles=>Details
+=Ojos=>Eyes
