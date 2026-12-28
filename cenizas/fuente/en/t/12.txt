@@ -371,3 +371,10 @@
 =Un ánima pelea contigo doce segundos y te trae la vida que arranca.=>A soul fights with you for twelve seconds and brings you the life it tears away.
 =Alguien no quiso irse sin ti.=>Someone refused to leave without you.
 =¡Renaces!=>You rise again!
+
+=Cuero y oro=>Leather and gold
+=Con barba=>With beard
+=Sin barba=>No beard
+=Con casco=>With helmet
+=El color del pelo, la barba y la piel se cambia en Colores.=>Hair, beard and skin colors are changed in Colors.
+=Tono=>Tone

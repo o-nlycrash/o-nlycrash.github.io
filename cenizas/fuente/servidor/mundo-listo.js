@@ -2017,7 +2017,8 @@ var DESC = { cada: 8, tope: 10800, mas: 1.5 };
 
 // ../g16/traje-datos.js
 var SKINS = [
-  { n: "Acero", z: ["Pluma", "Capa", "Armadura", "Cuero"], v: [{ f: "Caballero" }, { f: "CaballeroF", z: ["Pluma", "Capa", "Armadura", "Cabello"] }] },
+  // v: par = hombre, impar = mujer. Desde el 2 son otras cabezas del mismo traje (h: como se llaman; hd: trae dibujo grande para la vista previa)
+  { n: "Acero", z: ["Pluma", "Capa", "Armadura", "Cuero"], v: [{ f: "CabV", h: "Con casco" }, { f: "CaballeroF", z: ["Pluma", "Capa", "Armadura", "Cabello"] }, { f: "CabP1", h: "Sin barba", hd: 1, z: ["Cabello", "Barba", "Piel", "Tela", "Armadura", "Cuero y oro"], no: 1 }, , { f: "CabP2", h: "Con barba", hd: 1, z: ["Cabello", "Barba", "Piel", "Tela", "Armadura", "Cuero y oro"] }] },
   { n: "Alado", z: ["Casco", "Capa", "Armadura", "Oro"], v: [{ f: "Paladin", z: ["Casco", "Capa", "Armadura", "Oro", "Cuero"] }, { f: "PaladinF", z: ["Casco", "Capa", "Armadura", "Oro", "Cabello", "Cuero"] }] },
   { n: "Arcano", z: ["Sombrero", "Túnica", "Capucha", "Ribete"], v: [{ f: "MagoNuevo", z: ["Sombrero", "Túnica", "Capucha", "Ribete", "Barba", "Cuero"] }, { f: "MagoF", z: ["Sombrero", "Túnica", "Vestido", "Ribete", "Cabello", "Cuero"] }] },
   { n: "Astado", z: ["Capucha", "Túnica", "Hojas", "Cuero"], v: [{ f: "Druida", z: ["Capucha", "Túnica", "Hojas", "Cuero", "Astas", "Barba"] }, { f: "DruidaF", z: ["Capucha", "Túnica", "Hojas", "Cuero", "Cabello", "Astas"] }] },

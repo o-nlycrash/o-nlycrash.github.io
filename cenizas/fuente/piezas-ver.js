@@ -1,0 +1,25 @@
+// banco de pruebas de las piezas sueltas (cabeza, peinado, barba) con el material del juego
+import * as T from 'three'; import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'; import {creaMat} from './mat.js'; import {ESTILO,armaDe} from './armas.js'; import {avanza} from './fx.js';
+const NL=3,UT={fl:{value:new T.Vector2(1,1)},t:{value:0}},LP=[...Array(NL)].map(()=>new T.Vector4()),LC=[...Array(NL)].map(()=>new T.Vector3()),mat=creaMat({U:UT,LP,LC,NL,NE:1});ESTILO.v=1;
+LP[0].set(1.5,-1.5,1.5,7);LC[0].set(1,.62,.32);LP[1].set(-1.8,-1.3,2.2,5);LC[1].set(.62,.68,.95);LP[2].set(0,-2.6,1,4);LC[2].set(1,.8,.6);
+const tinta=new T.ShaderMaterial({side:T.BackSide,uniforms:{e:{value:.011}},vertexShader:`#include <common>
+#include <skinning_pars_vertex>
+uniform float e;void main(){vec3 objectNormal=normal;vec3 transformed=position;
+#include <skinbase_vertex>
+#include <skinnormal_vertex>
+#include <skinning_vertex>
+vec4 w=modelMatrix*vec4(transformed,1.);w.xyz+=normalize(mat3(modelMatrix)*objectNormal)*e;gl_Position=projectionMatrix*viewMatrix*w;gl_Position.z+=.0028;}`,fragmentShader:'void main(){gl_FragColor=vec4(.03,.035,.055,1.);}'});
+// el pelo se guarda en gris parejo: asi cualquier color sale limpio
+function uso(L){let s=[0,0,0],n=0;for(const m of L){const im=m.material.map.image,c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.drawImage(im,0,0,256,256);const a=x.getImageData(0,0,256,256).data,u=m.geometry.attributes.uv;for(let i=0;i<u.count;i++){const k=((((u.getY(i)%1)+1)%1*256|0)*256+(((u.getX(i)%1)+1)%1*256|0))*4;for(let q=0;q<3;q++)s[q]+=a[k+q];n++}}return s.map(v=>v/n)}
+// la piel pierde su color de fabrica y se queda con ojos, cejas y labios
+function piel(img,M){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.drawImage(img,0,0,512,512);const d=x.getImageData(0,0,512,512),a=d.data,ml=.3*M[0]+.59*M[1]+.11*M[2];for(let i=0;i<a.length;i+=4){const l=(.3*a[i]+.59*a[i+1]+.11*a[i+2])/ml;for(let q=0;q<3;q++)a[i+q]=Math.min(255,205*Math.pow(l*.45+a[i+q]/M[q]*.55,.9))}x.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.NoColorSpace;return t}
+function gris(img,meta,s0){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.drawImage(img,0,0,512,512);const d=x.getImageData(0,0,512,512),a=d.data;let s=0,n=0;for(let i=0;i<a.length;i+=4){const l=.3*a[i]+.59*a[i+1]+.11*a[i+2];if(l>12){s+=l;n++}}s=s0||s/n;for(let i=0;i<a.length;i+=4){let l=.3*a[i]+.59*a[i+1]+.11*a[i+2];l=Math.max(40,Math.min(250,meta+(l-s)*1.5));a[i]=a[i+1]=a[i+2]=l}x.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.NoColorSpace;return t}
+const lin=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255].map(v=>Math.pow(v/255,2.2)*1.0)};
+let R,S,cam,G,mix,M={},P;
+window.PV={async abre(cv,f){R=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.outputColorSpace=T.LinearSRGBColorSpace;R.setClearColor(0x4a4d55,1);S=new T.Scene();cam=new T.OrthographicCamera(-1,1,1,-1,-20,40);cam.up.set(0,0,1);
+ const d=await new GLTFLoader().loadAsync(f);G=new T.Group();const h=new T.Group();h.rotation.x=Math.PI/2;h.scale.setScalar(2.2);h.add(d.scene);G.add(h);S.add(G);const L=[];d.scene.traverse(m=>{if(m.isMesh)L.push(m)});
+ const RF={};for(const m of L){let n=m.name;for(let q=m.parent;q&&!/cabeza|pelo\d|barba\d/.test(n);q=q.parent)n=q.name;const k=(/cabeza|pelo\d|barba\d/.exec(n)||[''])[0];if(k&&m.material.map){const u=uso([m]);m.userData.r=u}}
+ for(const m of L){let n=m.name;for(let q=m.parent;q&&!/cuerpo|cabeza|pelo\d|barba\d/.test(n);q=q.parent)n=q.name;const k=(/cuerpo|cabeza|pelo\d|barba\d/.exec(n)||[''])[0];if(!k){m.visible=false;continue}const t0=m.material.map,t=/pelo|barba/.test(k)?gris(t0.image,175,.3*m.userData.r[0]+.59*m.userData.r[1]+.11*m.userData.r[2]):k==='cabeza'?piel(t0.image,m.userData.r):t0;t.colorSpace=T.NoColorSpace;t.needsUpdate=true;m.material=mat(t,.1,k==='cuerpo'?1.4:1.3,1.25,0,[1,1,1]);m.frustumCulled=false;const o=m.clone();o.material=tinta;o.bind(m.skeleton,m.bindMatrix);m.parent.add(o);(M[k]=M[k]||[]).push(m,o)}
+ mix=new T.AnimationMixer(d.scene);const a=d.animations.find(a=>!/walk/.test(a.name));mix.clipAction(a).play();mix.update(0);this.an=d.animations.map(a=>a.name);return Object.keys(M)},
+ pon({pelo=0,barba=0,cp='#6b4226',cb,piel='#ffffff'}){for(const k in M){const v=k==='cuerpo'||k==='cabeza'||k==='pelo'+pelo||k==='barba'+barba;for(const m of M[k])m.visible=v;const c=/pelo/.test(k)?lin(cp):/barba/.test(k)?lin(cb||cp):k==='cabeza'?lin(piel):null;if(c)for(const m of M[k])if(m.material!==tinta)m.material.uniforms.ti.value.set(...c)}},
+ foto(a,w,h,al,z,t=0){R.setSize(w,h,false);const as=w/h;cam.top=al/2;cam.bottom=-al/2;cam.right=al*as/2;cam.left=-cam.right;cam.position.set(0,-8,z+2.4);cam.lookAt(0,0,z);cam.updateProjectionMatrix();G.rotation.z=a;mix.setTime(t);R.render(S,cam);return R.domElement.toDataURL('image/png')}};

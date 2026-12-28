@@ -6,7 +6,7 @@ import {ESTILO,armaDe} from './armas.js'; import {adorna} from './adornos.js';
 import {SKINS,COLORES,limpio,tinte,colores,cual,brillo,brilloN} from './traje.js';
 import {malla,avanza} from './fx.js';
 import {PISO,emite,reinicia} from './aura.js';
-const V='?a=120',NL=3; let R,S,cam,cv,vivo=false,g=null,p=null,q=null,voc=-1,turno=0,gira=.0,cae=0,t0=0; const M={},GL=new GLTFLoader(),TL=new T.TextureLoader();
+const V='?a=155',NL=3; let R,S,cam,cv,vivo=false,g=null,p=null,q=null,voc=-1,turno=0,gira=.0,cae=0,t0=0; const M={},GL=new GLTFLoader(),TL=new T.TextureLoader();
 const UT={fl:{value:new T.Vector2(1,1)},t:{value:0}}; const LP=[...Array(NL)].map(()=>new T.Vector4()),LC=[...Array(NL)].map(()=>new T.Vector3()),mat=creaMat({U:UT,LP,LC,NL,NE:1});
 LP[0].set(1.5,-1.5,1.5,7);LC[0].set(1,.62,.32);LP[1].set(-1.8,-1.3,2.2,5);LC[1].set(.62,.68,.95);LP[2].set(0,-2.6,1,4);LC[2].set(1,.8,.6);
 const piso=new T.Mesh(new T.PlaneGeometry(2.4,2.4),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,uniforms:{t:UT.t,k:{value:0},C:{value:new T.Vector3()}},vertexShader:'varying vec2 r;void main(){r=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'precision highp float;varying vec2 r;uniform float t;uniform int k;uniform vec3 C;'+PISO+'void main(){vec3 l=auraPiso(r,k,C,t);gl_FragColor=vec4(l,max(l.r,max(l.g,l.b)));}'})); piso.position.z=.01;piso.visible=false;
@@ -17,7 +17,7 @@ uniform float e;void main(){vec3 objectNormal=normal;vec3 transformed=position;
 #include <skinnormal_vertex>
 #include <skinning_vertex>
 vec4 w=modelMatrix*vec4(transformed,1.);w.xyz+=normalize(mat3(modelMatrix)*objectNormal)*e;gl_Position=projectionMatrix*viewMatrix*w;gl_Position.z+=.0028;}`,fragmentShader:'void main(){gl_FragColor=vec4(.03,.035,.055,1.);}'});
-const trae=(s,g_)=>M[s+'-'+g_]||(M[s+'-'+g_]=(async()=>{const f=cual({s,g:g_}).f,[d,t,z]=await Promise.all([GL.loadAsync(f+'.glb'+V),(globalThis.VNI?TL.loadAsync(globalThis.VNI(f)):TL.loadAsync('pin_'+f+'.jpg'+V)),TL.loadAsync(globalThis.VNZ&&VNZ(f)||'zon_'+f+'.webp'+V)]);t.flipY=false;t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;
+const trae=(s,g_)=>M[s+'-'+g_]||(M[s+'-'+g_]=(async()=>{const f=cual({s,g:g_}).f,[d,t,z]=await Promise.all([GL.loadAsync(f+'.glb'+V),TL.loadAsync(globalThis.VNI?VNI(f):(cual({s,g:g_}).hd?'vis_'+f+'.webp':'pin_'+f+'.jpg')+V),TL.loadAsync(globalThis.VNZ&&VNZ(f)||(cual({s,g:g_}).hd?'zv_':'zon_')+f+'.webp'+V)]);t.flipY=false;t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;
   const G=new T.Group(),h=new T.Group();h.rotation.x=Math.PI/2;h.scale.setScalar(2.2);h.add(d.scene);G.add(h); const tj=tinte(limpio({s,g:g_}),z),b=[]; d.scene.traverse(m=>{if(m.isMesh)b.push(m)}); for(const m of b){m.material=mat(t,.1,1.4,1.25,0,[1,1,1],tj);m.frustumCulled=false;const o=m.clone();o.material=tinta;if(m.isSkinnedMesh)o.bind(m.skeleton,m.bindMatrix);m.parent.add(o)}
   const mix=new T.AnimationMixer(d.scene),a=d.animations.find(a=>!/walk/.test(a.name)); a.tracks.forEach(t=>{if(/Hips\.position$/.test(t.name)){const v=t.values;for(let j=0;j<v.length;j+=3){v[j]=v[0];v[j+2]=v[2]}}}); mix.clipAction(a).play();
   const P={g:G,mix,tj,hu:{},arm:-1}; mix.update(0);G.updateMatrixWorld(true);G.traverse(b=>{if(b.isBone||/mixamorig/.test(b.name))P.hu[b.name.replace(/^mixamorig:?/,'')]=b}); return P})().catch(e=>{delete M[s+'-'+g_];throw e}));
