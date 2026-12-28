@@ -425,3 +425,4 @@
 =Cuervo=>Raven
 =Detalles=>Details
 =Ojos=>Eyes
+=Con máscara=>With mask

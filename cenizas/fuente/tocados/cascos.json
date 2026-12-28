@@ -1,0 +1,123 @@
+{
+"magM": {
+"sale": "KMagM",
+"base": "MMagH2",
+"mueve": [
+"p1",
+"p2",
+"p3"
+],
+"corta": {
+"p1": 0.84,
+"p2": 0.82,
+"p3": 0.82
+},
+"s": 1.16,
+"x": -0.075,
+"z": 0.755,
+"rot": -6,
+"calva": 0.8
+},
+"druM": {
+"sale": "KlargoDruM",
+"base": "MDruH2",
+"uno": 1,
+"cx": 0.02,
+"s": 1.66,
+"x": -0.12,
+"z": -0.27,
+"aparte": "(r_>g_*1.05)&(z>.75)&(abs(y)>.16)",
+"fuera": [
+"p1",
+"p2"
+],
+"calva": 0.6,
+"nuca": 1,
+"sy": 1.2
+},
+"invM": {
+"sale": "KlargoInvM",
+"base": "MInvH2",
+"s": 1.58,
+"x": -0.1,
+"z": -0.45,
+"bajo": -0.1,
+"aparte": "(r_>b_*.92)&(z>.8)&(x>.05)",
+"fuera": [
+"p1",
+"p2"
+],
+"calva": 0.6,
+"n2": 700,
+"nuca": 1
+},
+"invF": {
+"sale": "FlargoKInv",
+"base": "FlargoInvM1",
+"cuadro": 3,
+"s": 1.1,
+"x": 0.1,
+"z": 0.33,
+"sx": 1.0,
+"sy": 0.98
+},
+"cabM": {
+"sale": "KCabM",
+"base": "MMagH1",
+"fuera": [
+"p1",
+"p2",
+"p3"
+],
+"s": 1.74,
+"x": -0.07,
+"z": -0.27,
+"aparte": "(b_>r_*1.5)&(z>.8)",
+"n2": 2400,
+"corta": {
+"p0": 0.26
+},
+"oscuro": 1
+},
+"draM": {
+"sale": "KDraM",
+"base": "MDraH1",
+"fuera": [
+"p1",
+"p2",
+"p3"
+],
+"s": 1.75,
+"x": -0.06,
+"z": -0.2,
+"corta": {
+"p0": 0.33
+},
+"oscuro": 1
+},
+"vacM": {
+"sale": "KVacM",
+"base": "MVacH1",
+"fuera": [
+"p1",
+"p2",
+"p3"
+],
+"s": 1.35,
+"x": -0.06,
+"z": -0.24,
+"corta": {
+"p0": 0.34
+},
+"oscuro": 1
+},
+"vacF": {
+"sale": "FlargoKVac",
+"base": "FlargoVacM1",
+"cuadro": 3,
+"s": 1.5,
+"x": 0.03,
+"z": 0.0,
+"sx": 1.12
+}
+}
