@@ -378,3 +378,19 @@
 =Con casco=>With helmet
 =El color del pelo, la barba y la piel se cambia en Colores.=>Hair, beard and skin colors are changed in Colors.
 =Tono=>Tone
+=Con sombrero=>With hat
+=Con astas=>With antlers
+=Con capucha=>With hood
+=Clásico=>Classic
+=Clásica=>Classic
+=Rapado=>Shaved head
+=Con pelo=>With hair
+=Pelo largo=>Long hair
+=Pelo corto=>Short hair
+=Coleta=>Ponytail
+=Guantes=>Gloves
+=Cuello=>Collar
+=Camisa y cuello=>Shirt and collar
+=Abrigo=>Coat
+=Pelaje=>Fur
+=Cuero y hojas=>Leather and leaves

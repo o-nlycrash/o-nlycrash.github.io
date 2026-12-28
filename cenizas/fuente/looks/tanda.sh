@@ -1,0 +1,40 @@
+# lista: nombre cuerpo cabeza(sexo pelo barba colPelo colBarba) piel
+cd /home/claude/demo/piezas
+L="MagH1:magoM:h:pelo1:0:#6b3a1e:#6b3a1e:#d8a988
+MagH2:magoM:h:pelo1:barba1:#b9bec4:#a9aeb4:#ecbd9c
+MagM1:magoF:m:largo:0:#7a3c22:#7a3c22:#ecbd9c
+MagM2:magoF:m:corto:0:#5e3a22:#5e3a22:#ecbd9c
+MagM3:magoF:m:coleta:0:#b98a4a:#b98a4a:#ecbd9c
+DruH1:druidaM:h:pelo2:0:#5e3a22:#5e3a22:#c98d68
+DruH2:druidaM:h:pelo2:barba1:#5e3a22:#4a2c1a:#c98d68
+DruM1:druidaF:m:largo:0:#74351d:#74351d:#dda684
+DruM2:druidaF:m:corto:0:#5e3a22:#5e3a22:#dda684
+DruM3:druidaF:m:coleta:0:#874f28:#874f28:#dda684
+InvH1:invocM:h:pelo1:0:#2a2220:#2a2220:#ecbd9c
+InvH2:invocM:h:pelo2:barba1:#2a2220:#2a2220:#ecbd9c
+InvM1:invocF:m:largo:0:#d9d3cc:#d9d3cc:#f6d3bb
+InvM2:invocF:m:corto:0:#2a2220:#2a2220:#f6d3bb
+InvM3:invocF:m:coleta:0:#2a2220:#2a2220:#f6d3bb
+MonH1:monjeM:h:0:0:#3d281d:#3d281d:#c98d68
+MonH2:monjeM:h:0:barba1:#3d281d:#3d281d:#c98d68
+MonH3:monjeM:h:pelo1:0:#2a2220:#2a2220:#c98d68
+MonM1:monjeF:m:coleta:0:#3d281d:#3d281d:#dda684
+MonM2:monjeF:m:largo:0:#2a2220:#2a2220:#dda684
+MonM3:monjeF:m:corto:0:#5e3a22:#5e3a22:#dda684"
+[ -n "$1" ] && L=$(echo "$L" | grep -E "^($1):")
+uno(){ IFS=: read n c s p b cp cb pi <<<"$1"; k=$([ $s = m ] && echo F$p$n || echo M$n); python3 cabezas.py $k $s $p $b "$cp" "$cb" "$pi" 2>&1 | grep "Error\|line [0-9]"; python3 arma2.py $n $c $k "$pi" 2>&1 | grep "LISTO\|Error\|hueco\|line [0-9]"; }
+export -f uno; [ -z "$PINTA" ] && echo "$L" | xargs -P2 -d '\n' -I{} bash -c 'uno "{}"'
+N=$(echo "$L" | cut -d: -f1 | tr '\n' ' ')
+[ -n "$SOLO" ] && exit
+rm -rf /tmp/rm2; mkdir -p /tmp/rm2; for n in $N; do cp ../g16/out/$n.glb /tmp/rm2/; done
+cd ../npc; node ext.mjs /tmp/rm2/ | tail -1; node extuv.mjs $N 2>&1 | tail -1; python3 pincel.py $N; cd ../rel; python3 relieve.py $N; for n in $N; do cp /tmp/at_$n.png /tmp/or_$n.png; done; python3 color.py $N; for n in $N; do cp nor_$n.webp col_$n.webp ../g16/out/; done; cd ../piezas
+python3 - $N <<'P'
+import cv2,sys
+for n in sys.argv[1:]:
+    f=f'../g16/out/pin_{n}.jpg';p=cv2.imread(f);A=cv2.imread(f'/tmp/at_{n}.png');a=cv2.resize(A,(p.shape[1],p.shape[0]),interpolation=cv2.INTER_AREA);a=cv2.bilateralFilter(a,7,28,4);k=int(p.shape[1]*.72);p[:,k:]=a[:,k:];p[k:,:]=a[k:,:];cv2.imwrite(f,p,[1,92])
+P
+python3 zonas2.py $(echo "$L" | awk -F: '{print $1","$2","($5=="0"?0:1)}'); echo TANDA
+python3 - $N <<'P'
+import cv2,sys
+for n in sys.argv[1:]: cv2.imwrite(f'../g16/out/vis_{n}.webp',cv2.imread(f'/tmp/at_{n}.png'),[cv2.IMWRITE_WEBP_QUALITY,84])
+P
