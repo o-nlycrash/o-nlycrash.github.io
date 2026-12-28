@@ -426,3 +426,5 @@
 =Detalles=>Details
 =Ojos=>Eyes
 =Con máscara=>With mask
+=Tiara=>Tiara
+=Con tiara=>With tiara

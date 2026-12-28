@@ -70,7 +70,10 @@ def cuerpo(nom,cu,at):
     Z[int(.72*S):]=0;Z[:,int(.72*S):]=0; print(nom,cu,np.bincount(L,minlength=7)); return Z
 # tocados: zona del cuadro 2, del 3 y del 4, y el orden final de las zonas (el mismo que tenia el traje viejo)
 ZK={'MagK':(1,2,2,{1:1,4:2,5:3,3:4,2:5,6:6}),'DruK':(1,0,2,{1:1,4:2,5:3,6:4,3:5,2:6}),'InvK':(1,5,2,{4:1,5:2,6:3,1:4,3:5,2:6}),'InvKF':(1,5,1,{4:1,5:2,6:3,2:4,1:5,3:6}),
-'DraK':(1,1,1,{5:1,6:2,4:3,1:4,3:0,2:0}),'VacK':(1,1,1,{6:1,4:2,1:3,5:4,3:0,2:0}),'VacKF':(1,4,1,{5:1,4:2,6:3,2:4,1:5,3:6})}
+'DraK':(1,1,1,{5:1,6:2,4:3,1:4,3:0,2:0}),'VacK':(1,1,1,{6:1,4:2,1:3,5:4,3:0,2:0}),'CabKF':(1,5,7,{7:1,4:2,5:3,1:4,6:5,2:5,3:6}),'PalK':(1,1,1,{1:1,4:2,5:3,6:4,3:0,2:0}),'PalKF':(1,7,1,{7:1,4:2,5:3,6:4,2:4,1:5,3:6}),'MagKF':(1,7,1,{7:1,4:2,5:3,3:4,1:5,6:6,2:6}),
+'DruKF':(1,2,1,{5:1,4:2,2:3,6:4,1:5,3:6}),'MonK':(1,1,1,{4:1,5:2,1:3,6:4,3:5,2:0}),'MonKF':(1,7,1,{4:1,5:2,7:3,6:4,1:5,3:6,2:0}),'RenK':(1,1,1,{4:1,5:2,1:3,6:4,3:5,2:0}),'DraKF':(1,2,1,{5:1,2:2,4:3,6:4,1:5,3:6}),
+'HieK':(5,2,2,{3:1,6:2,4:3,5:4,2:5,1:5}),'HieKF':(1,2,1,{4:1,6:2,5:3,2:4,1:5,3:6}),'SegK':(1,5,1,{5:1,4:2,1:3,6:4,3:0,2:0}),'SegKF':(1,4,1,{5:1,4:2,6:3,2:4,1:5,3:6}),'FenK':(1,5,1,{6:1,4:2,1:3,5:4,3:0,2:0}),'FenKF':(1,2,1,{5:1,4:2,1:3,2:4,6:5,3:6}),
+'VacKF':(1,4,1,{5:1,4:2,6:3,2:4,1:5,3:6})}
 def haz(nom,cu,barba,out='/home/claude/demo/g16/out/'):
     at=cv2.imread(f'/tmp/at_{nom}.png'); Z=cuerpo(nom,cu,at); R=lambda x,y,w,h,k:Z.__setitem__((slice(int(y*S),int((y+h)*S)),slice(int(x*S),int((x+w)*S))),k)
     R(.72,0,.28,.28,3); R(.72,.28,.28,.28,1); R(.72,.56,.28,.28,1); R(.72,.84,.28,.16,1)
@@ -80,12 +83,14 @@ def haz(nom,cu,barba,out='/home/claude/demo/g16/out/'):
     if cu.startswith('rena'):   # ojos y grietas encendidos: nunca cambian con el color de la piel
         a_=at.astype(int); ro=((a_[...,2]-a_[...,1]>60)&(Z==3)).astype(np.uint8); Z[cv2.dilate(ro,np.ones((3,3),np.uint8))>0]=0
     lu=cv2.GaussianBlur(at,(0,0),.8).astype(np.float32).max(2); G=np.zeros((S,S),np.float32); nn=int(.72*S); cua=np.zeros((S,S),bool);cua[:nn,:nn]=True
-    for k in range(1,7):
+    for k in range(1,8):
         for zona in(cua,~cua):
             q=(Z==k)&zona
             if not q.any():continue
             ob,co=((.80,1) if k<3 else (.97,.75)) if zona[0,0]==False else {2:(.80,.9),3:(.95,.75),4:(.80,.9),5:(.84,.9),6:(.72,.9)}.get(k,(.8,.9))
-            v=lu[q&(lu>14)]; G[q]=ob*np.power(np.maximum(lu[q],2)/np.percentile(v,50),co)
+            v=lu[q&(lu>14)]
+            if not v.size: continue
+            G[q]=ob*np.power(np.maximum(lu[q],2)/np.percentile(v,50),co)
     G=np.clip(G,.02,1.9)
     if nom in ZK: q=np.zeros(9,np.uint8); [q.__setitem__(k,v) for k,v in ZK[nom][3].items()]; Z=q[Z]
     z=np.zeros((1024,1024,3),np.uint8); z[...,2]=np.round(Z[::2,::2]/8*255); z[...,1]=np.clip(cv2.resize(G,(1024,1024),interpolation=cv2.INTER_AREA)/1.992*255,0,255); cv2.imwrite(f'{out}zon_{nom}.webp',z,[cv2.IMWRITE_WEBP_QUALITY,101])

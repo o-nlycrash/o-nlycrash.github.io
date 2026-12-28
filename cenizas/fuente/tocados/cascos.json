@@ -119,5 +119,204 @@
 "x": 0.03,
 "z": 0.0,
 "sx": 1.12
+},
+"cabF": {
+"sale": "FlargoKCab",
+"base": "FlargoCabF1",
+"cuadro": 3,
+"s": 1.72,
+"x": -0.07,
+"z": -0.02,
+"aparte": "(b_>r_*1.4)&(z>1.0)",
+"calva2": 1,
+"n2": 2200,
+"corta": {
+"p1": 0.5
+},
+"fuera": [
+"p2"
+],
+"calva": 0.62,
+"cuadro2": 4
+},
+"palM": {
+"sale": "KPalM",
+"base": "MPalH1",
+"fuera": [
+"p1",
+"p2",
+"p3"
+],
+"oscuro": 1,
+"s": 1.22,
+"x": -0.05,
+"z": -0.1,
+"corta": {
+"p0": 0.26
+}
+},
+"palF": {
+"sale": "FlargoKPal",
+"base": "FlargoPalM1",
+"cuadro": 3,
+"s": 1.25,
+"x": 0.02,
+"z": 0.44,
+"rot": 8
+},
+"magF": {
+"sale": "FlargoKMag",
+"base": "FlargoMagM1",
+"cuadro": 3,
+"s": 1.22,
+"x": -0.08,
+"z": 0.825,
+"rot": 36,
+"cz": 0.24,
+"corta": {
+"p1": 0.87,
+"p2": 0.9
+},
+"calva": 0.8
+},
+"druF": {
+"sale": "FlargoKDru",
+"base": "FlargoDruM1",
+"cuadro": 3,
+"s": 1.05,
+"x": 0.22,
+"z": 0.62,
+"rot": -62
+},
+"monM": {
+"sale": "KMonM",
+"base": "MMonH1",
+"s": 1.25,
+"x": -0.05,
+"z": 0.86,
+"rot": -90,
+"cz": 0.48
+},
+"monF": {
+"sale": "FcortoKMon",
+"archivo": "monM",
+"base": "FcortoMonM3",
+"cuadro": 3,
+"s": 1.2,
+"x": -0.05,
+"z": 0.9,
+"rot": -90,
+"cz": 0.48,
+"corta": {
+"p1": 0.94,
+"p2": 0.94
+},
+"calva": 0.9
+},
+"renM": {
+"sale": "KRenM",
+"base": "MRenH2",
+"fuera": [
+"p1",
+"p2",
+"p3"
+],
+"s": 1.36,
+"x": 0,
+"z": -0.04,
+"calva": 0.45,
+"sincara": 1
+},
+"draF": {
+"sale": "FlargoKDra",
+"base": "FlargoDraM1",
+"cuadro": 3,
+"s": 0.9,
+"x": -0.04,
+"z": 0.72
+},
+"hieM": {
+"sale": "KHieM",
+"base": "MHieH2",
+"mueve": [
+"p1",
+"p2"
+],
+"s": 0.74,
+"x": -0.05,
+"z": 0.76,
+"sinfrente": 1
+},
+"hieF": {
+"sale": "FlargoKHie",
+"base": "FlargoHieM1",
+"cuadro": 3,
+"s": 0.86,
+"x": -0.04,
+"z": 0.66
+},
+"segM": {
+"sale": "KlargoSegM",
+"base": "MSegH1",
+"fuera": [
+"p1",
+"p2",
+"p3"
+],
+"oscuro": 1,
+"s": 1.65,
+"x": -0.03,
+"z": -0.42,
+"bajo": -0.14,
+"corta": {
+"p0": 0.26
+},
+"aparte": "(r_>b_*1.12)&(r_>60)&(x>.08)&(z>.3)",
+"n2": 1800
+},
+"fenM": {
+"sale": "KFenM",
+"base": "MFenH1",
+"fuera": [
+"p1",
+"p2",
+"p3"
+],
+"oscuro": 1,
+"s": 1.6,
+"x": -0.02,
+"z": -0.05,
+"corta": {
+"p0": 0.26
+},
+"aparte": "(r_>g_*1.35)&(z>.98)",
+"n2": 1200
+},
+"fenF": {
+"sale": "FlargoKFen",
+"base": "FlargoFenM1",
+"cuadro": 3,
+"s": 0.86,
+"x": 0.05,
+"z": 0.52,
+"rot": 10
+},
+"segF": {
+"sale": "FlargoKSeg",
+"archivo": "segF2",
+"base": "FlargoSegM1",
+"cuadro": 3,
+"corta": {
+"p1": 0.55
+},
+"fuera": [
+"p2"
+],
+"s": 1.62,
+"x": -0.06,
+"z": -0.36,
+"bajo": -0.1,
+"calva": 0.6,
+"nuca": 1
 }
 }

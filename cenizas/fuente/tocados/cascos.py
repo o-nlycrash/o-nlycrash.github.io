@@ -12,7 +12,7 @@ def corta(o,z,sobre=True,cond=None):
     bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.delete(bm,geom=[f for f in bm.faces if (cond(f.calc_center_median()) if cond else (f.calc_center_median().z>z)==sobre)],context='FACES');bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context='VERTS');bm.to_mesh(o.data);bm.free()
 for k,z in Q.get('corta',{}).items(): corta(OB[k],z)
 s,tx,tz,rot=Q['s'],Q['x'],Q['z'],math.radians(Q.get('rot',0))
-bpy.ops.import_scene.gltf(filepath=f'cas_{K}_d.glb'); o=[o for o in bpy.context.selected_objects if o.type=='MESH'][0]; im=dib(o); o.data.transform(o.matrix_world); o.parent=None; o.matrix_world=Matrix()
+bpy.ops.import_scene.gltf(filepath=f"cas_{Q.get('archivo',K)}_d.glb"); o=[o for o in bpy.context.selected_objects if o.type=='MESH'][0]; im=dib(o); o.data.transform(o.matrix_world); o.parent=None; o.matrix_world=Matrix()
 bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-5)
 vis=set();I=[]
 for v in bm.verts:
@@ -26,7 +26,7 @@ for v in bm.verts:
     I.append(L)
 big=max(map(len,I)); bmesh.ops.delete(bm,geom=[v for L in I if len(L)<(big if Q.get('uno') else big*.02) for v in L],context='VERTS')
 cy=(min(v.co.y for v in bm.verts)+max(v.co.y for v in bm.verts))/2 if Q.get('uno') else 0
-M=Matrix.Translation((tx,0,tz))@Matrix.Rotation(rot,4,'Y')@Matrix.Diagonal((s*Q.get('sx',1),s*Q.get('sy',1),s,1))@Matrix.Translation((-Q.get('cx',0),-cy,0)); bm.transform(M)
+M=Matrix.Translation((tx,0,tz))@Matrix.Rotation(rot,4,'Y')@Matrix.Diagonal((s*Q.get('sx',1),s*Q.get('sy',1),s,1))@Matrix.Translation((-Q.get('cx',0),-cy,-Q.get('cz',0))); bm.transform(M)
 if 'bajo' in Q: bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=(0,0,Q['bajo']),plane_no=(0,0,-1),clear_outer=True)
 bm.to_mesh(o.data);bm.free()
 # lo que va aparte (se elige por lugar y material, y se limpia en bloque)
@@ -57,12 +57,14 @@ if Q.get('mueve'):   # el pelo corto pasa al cuadro 3 para dejar el 2 al tocado
                 if v<.56 and v>=.28: l.uv=(u,1-(v+.28))
     n=int(.28*2048); AT[int(.56*2048):int(.56*2048)+n,int(.72*2048):int(.72*2048)+n]=AT[int(.28*2048):int(.28*2048)+n,int(.72*2048):int(.72*2048)+n]
 pone(o,im,Q.get('cuadro',2)); OB['p5' if 'p1' in OB or 'largo' not in NOM else 'p1']=o; o['n']=Q.get('n',4600)
-if ap: pone(ap,im,3); OB['p6']=ap; ap['n']=Q.get('n2',1500)
+if ap: pone(ap,im,Q.get('cuadro2',3)); OB['p6']=ap; ap['n']=Q.get('n2',1500)
 if 'calva' in Q:   # lo que queda debajo del tocado se mete para que nunca asome
     for v in OB['p0'].data.vertices:
         c=v.co; a=max(0,min(1,(c.z-Q['calva']-.10*(c.x>.12))/.08)) if c.x>.02 else max(0,min(1,(c.z-.30)/.12)); d=c-Vector((-.05,0,.60))
         if a>0: v.co=c-d*(.16*a)
 if Q.get('nuca'): corta(OB['p0'],0,cond=lambda c:c.z>.30 and c.x<-.03+.10*(c.z>.78))
+if Q.get('sincara'): corta(OB['p0'],0,cond=lambda c:c.z>.40 and c.x>.0)
+if Q.get('sinfrente'): corta(OB['p2'],0,cond=lambda c:c.x>.08)
 if Q.get('cerrado'):   # la cara no se ve: se encoge para que nunca asome
     for v in OB['p0'].data.vertices:
         if v.co.z>.25: k=min(1,(v.co.z-.25)/.15); c=Vector((-.05,0,.62)); v.co=c+(v.co-c)*(1-.22*k)
