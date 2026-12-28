@@ -64,7 +64,7 @@ public class TnUI : MonoBehaviour
     {
         if (pw != Screen.width || ph != Screen.height) { pw = Screen.width; ph = Screen.height; Colocar(); Canvas.ForceUpdateCanvases(); Tam(); }
         tS -= Time.deltaTime; gSub.alpha = Mathf.MoveTowards(gSub.alpha, tS > 0 && !hoja.activeSelf ? 1 : 0, Time.deltaTime * 5); tCarga.enabled = !J.listo; if ((tF -= Time.unscaledDeltaTime) < 0) { tF = .5f; tFps.text = J.fps.ToString("F0") + " FPS · v" + J.version; } tCal.transform.parent.gameObject.SetActive(!Tapando && !fin.activeSelf && (J.tactil || menu.activeSelf || Cursor.lockState != CursorLockMode.Locked));
-        if (cctv.activeSelf) { float s = camVer == 3 ? sen7 : J.Senal(camVer); mCam.SetFloat("_Senal", s); mCam.SetFloat("_T", Time.time); tSen.text = s < .1f ? "SIN SEÑAL" : ""; int g = (int)(Time.time % 60); if (g != segH) { segH = g; tHora.text = (J.estado < 2 ? "02:59:" : "03:07:") + g.ToString("00"); } }
+        if (cctv.activeSelf) { float s = camVer == 3 ? sen7 : J.Senal(camVer); mCam.SetFloat("_Senal", s); mCam.SetFloat("_T", Time.time); tSen.text = s < .1f ? "SIN SEÑAL" : ""; int g = (int)(Time.time % 60); if (g != segH) { segH = g; tHora.text = J.Hora12 + g.ToString("00"); } }
         bool ju = !menu.activeSelf && !fin.activeSelf && !Tapando; if (basePal) { basePal.gameObject.SetActive(ju); bUsar.gameObject.SetActive(ju); bFoco.gameObject.SetActive(ju); if (!ju) { joy = Vector2.zero; usarMan = false; } }
     }
 }
