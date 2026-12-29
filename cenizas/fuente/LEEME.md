@@ -151,3 +151,9 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - **Renacido:** suben Salto, Coagulo, Tiron, Estacas, Pacto, Terror, Explosion y Cosecha; `KNs` mas parejo entre 16 y 45; en pk.js su golpe a nivel 20 baja a .68 (duelos en 51 %).
 - **Disfraz:** el barril no se veia desde los graficos nuevos (material sin escena); ahora usa matPJ.
 - `node revisa.mjs voc|poder|tienda|salta|runas|version|bolsillo` mide todo. `node runas-v.mjs [en] [voc]` usa las ocho runas de verdad; `servidor/runas-p.mjs` prueba el cambio y las compras.
+
+## v182: portada, logo e icono nuevos
+- **Fondo:** `portada/escena2.py m=a|v e=1 s=40 o=/tmp/fi_a.png` (Blender: los siete heroes con sus modelos del juego y el Señor detras; `m=v` es la version parada). Saca tres pases: fondo, heroes con alfa y distancia. Luego `post2.py`, `datos.py fi` (puntos del fuego -> `portada-datos.js`) y `empaca.py fo` (webp).
+- **Fuego vivo:** `portada.js` (WebGL): fondo + fuego de atras + heroes + fuego de magia + brasas. Baja solo la resolucion si va lento, se apaga al entrar a jugar y con "menos movimiento" se queda la imagen fija.
+- **Interfaz:** estilos al final de `index.html` ("portada v182"); letra Grenze (`letra4/6.woff2`). `#inm.nuevo` = sin personaje, `#inm.invi` = invitado con personaje. `#lvo` = medallones de vocaciones (tocar uno cambia el lema).
+- **Icono:** `portada/icono.py` (el rey de ceniza). `icono-48` para la pestaña, 180 para iPhone, 192/512 y `icono-mask` para Android en `juego.webmanifest`. Antes usaba por error el de otro juego.
