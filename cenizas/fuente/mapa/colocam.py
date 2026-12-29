@@ -12,13 +12,15 @@ def huella(p):
     q=[*i.get('caj',[]),*[[c[0]-c[2],c[0]+c[2],c[1]-c[2],c[1]+c[2]] for c in i.get('cir',[])]]
     if not q: return None
     q=np.array(q); return q[:,0].min(),q[:,1].max(),q[:,2].min(),q[:,3].max()
-MON=[]; g['OB']=[o for o in g['OB'] if not o[0].startswith('hi_')]
+import sys; SOLO=sys.argv[1].split(',') if len(sys.argv)>1 else [c['k'] for c in g['CI']]; EX=2.6 if len(sys.argv)>1 else 0   # solo unas ciudades, con mas aire alrededor
+MON=[m for m in g.get('MON',[]) if g['CI'][m[0]]['k'] not in SOLO]; g['OB']=[o for o in g['OB'] if not(o[0].startswith('hi_') and o[0][3:] in SOLO)]
 for ci,c in enumerate(g['CI']):
     k='hi_'+c['k']
+    if c['k'] not in SOLO: continue
     if k not in I: print('falta',k); continue
     b=base(I[k]); X0,Y0=int(c['x0'])-4,int(c['y0'])-4; w,h=int(c['x1']-c['x0']+8)*Z,int(c['y1']-c['y0']+8)*Z; oc=np.zeros((h,w),np.uint8); alto=np.zeros((h,w),np.uint8); R=lambda m,a,b_,c_,d,v=1:cv2.rectangle(m,(int((a-X0)*Z),int((c_-Y0)*Z)),(int((b_-X0)*Z),int((d-Y0)*Z)),v,-1)
     sub=ter[Y0:Y0+h//Z,X0:X0+w//Z]; fs=fl[Y0:Y0+h//Z,X0:X0+w//Z]; oc|=cv2.resize(((sub==0)|((fs&9)>0)).astype(np.uint8),(w,h),interpolation=cv2.INTER_NEAREST)
-    for e in c['ed']: q=M[e[0]]; R(oc,e[1]-q[0]/2-.5,e[1]+q[0]/2+.5,e[2]-1.8,e[2]+q[1]+3.0); R(alto,e[1]-.9,e[1]+.9,e[2]-1.4,e[2])
+    for e in c['ed']: q=M[e[0]]; R(oc,e[1]-q[0]/2-.5-EX*.5,e[1]+q[0]/2+.5+EX*.5,e[2]-1.8-EX,e[2]+q[1]+3.0+EX); R(alto,e[1]-.9,e[1]+.9,e[2]-1.4,e[2])
     for x in c['npc']:
         if x[1]: R(oc,x[1]-2,x[1]+2,x[2]-2.2,x[2]+1.4); R(alto,x[1]-.5,x[1]+.5,x[2]-.5,x[2]+.5)
     if c['k']=='valdoria':
@@ -49,4 +51,4 @@ for ci,c in enumerate(g['CI']):
     j,i=np.unravel_index(s.argmin(),s.shape); x=round(i/Z+X0-(b[0]+b[1])/2,1); y=round(j/Z+Y0-(b[2]+b[3])/2,1); n0=len(g['OB'])
     bx=(x+b[0]-.9,x+b[1]+.9,y+b[2]-1.5,y+b[3]+1.0); g['OB']=[o for o in g['OB'] if not(FL.match(o[0]) and bx[0]-.6<o[1]<bx[1]+.6 and bx[2]-.6<o[2]<bx[3]+.6)]
     g['OB'].append([k,x,y]); MON.append([ci,k,x,y,round(y+b[2]-.55,2)]); print(k,x,y,'plaza a',round(float(d[j,i]),1),'calle' if C2[j,i]>.5 else '','quita',n0-len(g['OB'])+1)
-g['MON']=MON; json.dump(g,open(W+'g2.json','w'),separators=(',',':'))
+MON.sort(key=lambda m:m[0]); g['MON']=MON; json.dump(g,open(W+'g2.json','w'),separators=(',',':'))

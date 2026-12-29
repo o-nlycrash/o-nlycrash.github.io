@@ -16,5 +16,5 @@ for c in g['CI']:
 for p,x,y in g['OB']:
     if re.match('m[uv]_|to_|pu_',p): cv2.rectangle(im,(int(x-(2 if p[1]=='u' else .5)),int(y-(2 if p[1]=='v' else .5))),(int(x+(2 if p[1]=='u' else .5)),int(y+(2 if p[1]=='v' else .5))),(150,140,130) if 'palo' not in p else (50,80,120),-1)
     elif p.startswith('barco'): cv2.ellipse(im,(int(x),int(y)),(6,2),0,0,360,(50,80,130),-1)
-cv2.imwrite(O+'mapaM2.webp',im[::-1].clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,84])
-b=np.fromfile('/tmp/w/b.bin',np.uint8).reshape(1024,2048); q=(C[b]*255*1.5).clip(0,235); q[b==255]=[17,13,11]; k=(b!=255).astype(np.uint8); e=cv2.dilate(k,np.ones((3,3)))-k; q[e>0]=[95,88,82]; cv2.imwrite(O+'mapaB2.webp',q[::-1].astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,86]); cv2.imwrite('/tmp/V.jpg',cv2.resize(im[::-1][600:1300,500:1500].clip(0,255).astype(np.uint8),None,fx=1.4,fy=1.4))
+cv2.imwrite(O+'mapaM3.webp',im[::-1].clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,84])
+b=np.fromfile('/tmp/w/b.bin',np.uint8).reshape(1024,2048); q=(C[b]*255*1.5).clip(0,235); q[b==255]=[17,13,11]; k=(b!=255).astype(np.uint8); e=cv2.dilate(k,np.ones((3,3)))-k; q[e>0]=[95,88,82]; cv2.imwrite(O+'mapaB3.webp',q[::-1].astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,86]); cv2.imwrite('/tmp/V.jpg',cv2.resize(im[::-1][600:1300,500:1500].clip(0,255).astype(np.uint8),None,fx=1.4,fy=1.4))

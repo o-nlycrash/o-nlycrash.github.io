@@ -3,9 +3,9 @@ import {REG} from './datos.mjs'; import {MISM} from './mis-mundo.js'; import * a
 const MIN=8,MAX=300,HONDO=1.6,LEJOS=300;
 // cuevas que piden las misiones o las aventuras: esas no cambian de nivel
 const PEDIDAS=()=>new Set([...(JSON.stringify([MISM,Object.values(UL)]).match(/jefe_\d+/g)||[]).map(k=>+k.slice(5)),13,72,78,107]);
-export const RANGO={};
+export const RANGO={}; const FIJAS=166; // las cuevas que se agregaron despues traen su nivel puesto y no mueven el de las demas
 export function escalera(D){ if(D.esca)return; D.esca=1; const F=new Set([...PEDIDAS()].map(i=>D.PIS[i]&&D.PIS[i].c));for(const m of[...MISM,...UL.MISU])for(const o of m.obj)if(o.en&&o.m)D.CUE.forEach((q,i)=>{if(Math.hypot(q.x+1000-o.en[0],q.y-o.en[1])<2)F.add(i)}); const dc=(q,c)=>Math.hypot(q.x-c.x,q.y-c.y);
-  D.CI.forEach(c=>{ const N=D.CUE.filter(q=>q.x>0&&q.pisos.length&&dc(q,c)<LEJOS&&D.CI.every(z=>dc(q,z)>=dc(q,c))).sort((a,b)=>dc(a,c)-dc(b,c)), L=N.filter(q=>!F.has(D.CUE.indexOf(q))&&!q.nom&&!q.otro);
+  D.CI.forEach(c=>{ const N=D.CUE.filter((q,i)=>i<FIJAS&&q.x>0&&q.pisos.length&&dc(q,c)<LEJOS&&D.CI.every(z=>dc(q,z)>=dc(q,c))).sort((a,b)=>dc(a,c)-dc(b,c)), L=N.filter(q=>!F.has(D.CUE.indexOf(q))&&!q.nom&&!q.otro);
     // las de mas pisos, un poco mas arriba en la escalera: asi el fondo de cada ciudad es de verdad hondo
     const O=L.map((q,i)=>[q,i+(q.pisos.length-1)*1.2]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]); 
     // se llenan los huecos mas grandes entre lo que ya hay

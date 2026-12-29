@@ -98,3 +98,10 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - No se regenero con gen.mjs: `mapa/todo2.sh` parte de lo publicado en v169 (commit 6ed710e), redibuja diez pisos en su misma casilla (`cuevas10.mjs`, `rehace.mjs`), mueve cada isla entera y cambia la costa del centro (`traslada.py`), pasa las coordenadas fijas (`muda_datos.py`), pone una maravilla por ciudad (`colocam.py`, piezas `hi_*` de `piezas/hitos.py`) y empaca. OJO: muda_datos.py vuelve a escribir mis-*.js, asaltos-datos.js, historia-datos.js, etapas.js y datos.mjs desde v169; si se tocaron despues, no correrlo.
 - Tras cambiar el mapa: vaciar FAN y ROC en fantasmas.js, compilar, `node maleza.mjs`, compilar, `node gen-econ.mjs` (tabla del servidor). Pruebas: w3 (cuevas), w4 (todo se alcanza), w5 (jugador de antes), srv/paso170 (casas).
 - Lo guardado se pasa con `traslado.js` (`muda`, `mudaCasa`), en cliente y servidor. `mv` de cada ciudad guarda cuanto se movio: el sorteo de casas en alquiler lo usa para que sean las mismas. El servidor exige `mp:2` en el saludo.
+
+## Vida en el campo (v172)
+- `mapa/todo3.sh` parte de lo publicado en v171 (`sacaw.py 2` y copiar ter2/reg2/fl2/b/g2 a /tmp/w3) y agrega: 5 cuevas a mano al final de CUE/PIS (`nuevas.mjs`, indices 166-170 y 303-307), caminos a las tierras nuevas, 23 hallazgos y el puente roto (`campo.py`). Escribe mundo3/abajo3/piezas3.
+- Hallazgos: `hallazgos.js` (textos, NO cambiar el orden: el numero es lo que se guarda en pag[2]) y `hallazgos-sitios.js` (lugares, lo escribe campo.py). Se descubren al llegar; con cuenta lo cobra el servidor (`pg` con `h`).
+- `niveles.js`: las cuevas desde la 166 traen su nivel puesto y no mueven el de las demas.
+- Dibujos nuevos: `piezas/campo.py` (en_*).
+- Pruebas: `h1.mjs` (se descubren todos), `h2.mjs` (ciclopedia en celular), `h3.mjs` (cuevas nuevas se recorren).

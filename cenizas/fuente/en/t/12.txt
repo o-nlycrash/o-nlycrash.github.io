@@ -498,3 +498,72 @@
 =El mundo cambió de forma: las islas están en otro lugar y cada ciudad tiene una maravilla nueva. Abre el mapa para verlo.=>The world has changed shape: the islands have moved and every city has a new wonder. Open the map to see it.
 =¿Qué son las maravillas?=>What are the wonders?
 =Cada una de las 15 ciudades guarda un lugar único cerca de su plaza: una espada que cayó del cielo, un barco en el aire, un corazón de hierro que late… Acércate y tócalo para saber su historia. En el mapa del mundo salen con ✦ cuando ya pasaste por ahí.=>Each of the 15 cities keeps one unique place near its square: a sword that fell from the sky, a ship in the air, an iron heart that beats… Walk up and tap it to learn its story. On the world map they show with ✦ once you have been there.
+=El Último Viaje de la Gaviota=>The Last Voyage of the Seagull
+=Encalló hace tanto que solo le quedan las costillas. En la bitácora hay una última línea: «Vimos la costa. No estaba ahí ayer».=>She ran aground so long ago that only her ribs are left. The log has one last line: “We sighted the coast. It was not there yesterday.”
+=La Atalaya Torcida=>The Crooked Watchtower
+=El vigía avisó tres veces que la torre se estaba cayendo. Le respondieron que siguiera mirando el mar. Arriba todavía hay una luz.=>The lookout warned three times that the tower was falling. They told him to keep watching the sea. There is still a light up there.
+=El Gigante Dormido=>The Sleeping Giant
+=Los elfos plantaron un árbol en su espalda para que nadie lo confundiera con un cerro. Respira una vez al año. Este año ya respiró.=>The elves planted a tree on his back so no one would mistake him for a hill. He breathes once a year. This year he already has.
+=El Globo Caído=>The Fallen Balloon
+=Iba a ser el primero en ver el mundo desde arriba. Dejó el mapa a medio dibujar, y las islas del dibujo no están donde deberían.=>He was going to be the first to see the world from above. He left the map half drawn, and the islands on it are not where they should be.
+=Los Huesos del Dragón=>The Dragon's Bones
+=Lo mató una espada muy corta y alguien muy cansado. En la cuenca del ojo sigue ardiendo algo, y no parece dormido.=>It was killed by a very short sword and someone very tired. Something still burns in the eye socket, and it does not look asleep.
+=El Puente que se Tragó el Mar=>The Bridge the Sea Swallowed
+=Al otro lado estaba Sekhara. Una noche el mar pasó por aquí con prisa y se llevó el puente, el peaje y al que lo cobraba.=>Sekhara was on the other side. One night the sea came through in a hurry and took the bridge, the toll and the man who collected it.
+=La Otra Mitad del Puente=>The Other Half of the Bridge
+=En Dar-Zahir está la primera mitad. Dicen que con marea baja todavía se oye a alguien contando monedas en medio.=>The first half is in Dar-Zahir. They say that at low tide you can still hear someone counting coins in the middle.
+=El Molino sin Viento=>The Windless Mill
+=Dejó de girar la noche en que se apagó el sol. El molinero sigue adentro, esperando. A veces, sin que sople nada, un aspa se mueve.=>It stopped turning the night the sun went out. The miller is still inside, waiting. Sometimes, with no wind at all, one sail moves.
+=El Árbol de las Cartas=>The Letter Tree
+=Aquí se cuelgan las cartas para quien no volvió. No las leas. Bueno, una sí: «Dejé la puerta abierta. Ven cuando quieras».=>People hang letters here for those who never came back. Don't read them. Well, just one: “I left the door open. Come whenever you like.”
+=La Caravana que no Llegó=>The Caravan That Never Arrived
+=La carga está completa. Los caballos, no. Lo que los detuvo no buscaba dinero.=>The cargo is all here. The horses are not. Whatever stopped them was not after money.
+=La Puerta a Ninguna Parte=>The Door to Nowhere
+=Los caballeros la vigilan desde hace cien años por si alguien entra. Nadie les ha dicho que deberían vigilar por si alguien sale.=>The knights have guarded it for a hundred years in case someone goes in. No one has told them they should be watching for someone coming out.
+=El Ejército de Nieve=>The Snow Army
+=Los niños de Skarnheim hacen uno por cada guerrero que se va. Cuando el guerrero vuelve, lo deshacen. Aquí hay muchos.=>The children of Skarnheim build one for every warrior who leaves. When the warrior returns, they knock it down. There are many here.
+=Las Jaulas Vacías=>The Empty Cages
+=Los candados siguen cerrados y las llaves cuelgan en su lugar. Adentro no queda nadie. Eso es lo que da miedo.=>The locks are still shut and the keys hang in their place. No one is left inside. That is the scary part.
+=El Consejo de los Tótems=>The Council of Totems
+=Se miran entre ellos y discuten desde antes de que hubiera selva. Si te paras en medio, sientes que te están votando.=>They have stared at each other and argued since before there was a jungle. Stand in the middle and you can feel them voting on you.
+=La Mesa de los Cuarenta=>The Table of the Forty
+=La comida está caliente y los cuarenta lugares, vacíos. Alguien la sirve todas las noches. Nadie sabe quién, ni para quién.=>The food is hot and all forty places are empty. Someone serves it every night. Nobody knows who, or for whom.
+=El Mercado Fantasma=>The Ghost Market
+=Los puestos amanecen con precios nuevos. No hay vendedores. Quien se lleva algo sin pagar vuelve a la semana a devolverlo, y nunca explica por qué.=>The stalls wake up with new prices. There are no sellers. Anyone who takes something without paying comes back within a week to return it, and never says why.
+=La Biblioteca al Aire Libre=>The Open-Air Library
+=El edificio se fue y los libros se quedaron. El último que alguien abrió habla de ti, pero le falta el final.=>The building left and the books stayed. The last one anyone opened is about you, but the ending is missing.
+=El Baile de Piedra=>The Stone Dance
+=Eran siete y bailaban tan bien que le pidieron al bosque que la noche no terminara. El bosque les hizo caso.=>There were seven of them, and they danced so well that they asked the forest never to let the night end. The forest listened.
+=El Trono del Náufrago=>The Castaway's Throne
+=Reinó once años sobre una playa, dos cangrejos y un barril. Dejó escrito que fue un buen reinado.=>He ruled for eleven years over a beach, two crabs and a barrel. He left it in writing that it was a good reign.
+=Los Espejos que Miran=>The Watching Mirrors
+=Ponte en medio y cuéntate. Si te sobra uno, no corras: eso es lo que quiere.=>Stand in the middle and count yourselves. If there is one too many, don't run: that is what it wants.
+=El Yunque del Trueno=>The Thunder Anvil
+=Cada rayo de esta isla cae aquí. Algo se está forjando desde hace mucho, golpe a golpe, y ya casi tiene forma de llave.=>Every bolt of lightning on this island strikes here. Something has been forging for a long time, blow by blow, and it is almost shaped like a key.
+=El Nido Abandonado=>The Abandoned Nest
+=La madre lleva años muerta a un lado y los huevos siguen tibios. Alguien los tapa cuando llueve.=>The mother has lain dead beside it for years and the eggs are still warm. Someone covers them when it rains.
+=Los que Esperan la Luz=>Those Who Wait for the Light
+=Siete tumbas mirando al faro. Cada una dice lo mismo: «Hoy sí se ve el barco».=>Seven graves facing the lighthouse. Each one says the same thing: “Today you can see the ship.”
+=La Gruta de la Gaviota=>Seagull Grotto
+=El Ojo del Vigía=>The Lookout's Eye
+=La Huella del Gigante=>The Giant's Footprint
+=El Nido del Viento=>The Wind's Nest
+=La Última Llama=>The Last Flame
+=Salmuera, el que no abandonó el barco=>Brine, Who Never Left the Ship
+=El Vigía que no Parpadea=>The Unblinking Lookout
+=Talón, el hijo del gigante=>Heel, Son of the Giant
+=Siroca, la dueña del viento=>Siroca, Mistress of the Wind
+=Brasa, la última cría=>Ember, the Last Hatchling
+=Sin prisa=>No Rush
+=Encuentra 8 hallazgos del camino=>Find 8 roadside finds
+=Andariego=>Rambler
+=Ojos bien abiertos=>Eyes Wide Open
+=Encuentra los 23 hallazgos del camino=>Find all 23 roadside finds
+=El que lo vio todo=>Who Saw It All
+=¡Encontraste todos los hallazgos del camino!=>You found every roadside find!
+=Hallazgo: =>Find: 
+=Hallazgos del camino=>Roadside finds
+=Sin encontrar=>Not found yet
+=Lugares raros que nadie te va a señalar. Basta con llegar: cada uno deja algo de oro y experiencia la primera vez.=>Strange places no one will point out to you. Just get there: each one gives some gold and experience the first time.
+=¿Qué son los hallazgos del camino?=>What are the roadside finds?
+=Son 23 lugares raros repartidos por todas las tierras y las islas: un molino que gira sin viento, un gigante dormido, la mitad de un puente. Nadie te los señala. La primera vez que llegas a uno ganas algo de oro y experiencia, y se queda marcado con ◆ en el mapa. En Ciclopedia, Historia, ves cuáles te faltan y por qué zona están.=>They are 23 strange places scattered across every land and island: a mill that turns without wind, a sleeping giant, half a bridge. No one points them out. The first time you reach one you earn some gold and experience, and it stays marked with ◆ on the map. In Cyclopedia, History, you can see which ones you are missing and what area they are in.
