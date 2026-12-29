@@ -140,3 +140,6 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - Piezas unicas nuevas u_sello, u_huellas, u_latido, u_otro, u_vertebra: `node icogen2.mjs 4` hace obj4.webp.
 - Cuidado: una clave de codigo que tambien sea una palabra del diccionario ('jefes') se traduce en la version en ingles y rompe la comparacion.
 - Pruebas: `k1.mjs [en]`, `servidor/cuentos-u.js`, `servidor/grandes-p.mjs`.
+
+## v180: tres cuentos mas para niveles 30 a 65
+- `MEDIAS` en grandes.js: naufrago (Palmar Hundido), baobab (Llanura de los Baobabs) y sopa (Bosque de los Sombreros). Son cuentos normales (sin `g`), con la clase `caza`. Ya son 13 cuentos; el logro ct2 pide 10.

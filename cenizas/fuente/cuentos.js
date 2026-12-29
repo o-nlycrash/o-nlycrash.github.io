@@ -2,7 +2,7 @@
 // l lugar: {c,p} cueva y piso, {h} junto a un hallazgo, {ci} cerca de la plaza, {en} el mismo lugar del paso en. z pieza dibujada. si: solo si elegiste eso (0 o 1)
 // t clase: lee, pide (P cosas), preg (q,o,ok), clave (q y ord: simbolos en orden), jefe (vencer al del piso), elige (q,o). x lo que se lee al cumplirlo (si es lista, segun lo que elegiste)
 // NO cambiar ids ni el orden de los pasos: el numero de paso es lo que se guarda
-import {SITH} from './cuentos-sitios.js'; import {expDe} from './reglas.js'; import {GRANDES,VENT} from './grandes.js'; export {VENT};
+import {SITH} from './cuentos-sitios.js'; import {expDe} from './reglas.js'; import {GRANDES,MEDIAS,VENT} from './grandes.js'; export {VENT};
 export const SIMB={s:'Sol',l:'Luna',a:'Ancla',c:'Calavera',e:'Estrella',m:'Mano'};
 export const CTO=[
  {id:'carta',ci:0,n:'La carta sin dirección',r:'Hay un buzón roto cerca de la plaza. Nadie lo vacía desde la guerra, y anoche alguien juró que adentro sonó algo.',pa:[
@@ -73,7 +73,7 @@ export const CTO=[
   {l:{en:0},t:'lee',b:'Sellar la orden'}],
   f:['Esa noche hizo calor. En la mañana solo quedaban las bufandas, dobladas con mucho cuidado y formadas en fila.','Desde entonces nadie se pierde en esa nieve. Siempre hay un muñeco apuntando hacia la ciudad, y nunca es el mismo.']}
 ];
-CTO.push(...GRANDES);
+CTO.push(...GRANDES,...MEDIAS);
 CTO.forEach(q=>{const S=SITH[q.id]||{}; q.pa.forEach((p,i)=>{const s=(S.l||[])[p.l.en===undefined?i:p.l.en];if(s){p.x0=s[0];p.y0=s[1];p.ab=p.l.en===undefined?!!p.l.c:!!q.pa[p.l.en].l.c} if(p.t==='jefe'||p.t==='varj')p.jf=(S.jf||[])[i]; if(p.t==='placas'){p.pl=(S.pl||[])[i]||[];p.caj=(S.caj||[])[i]||[0,0,0,0]}}); q.ni=S.ni||10; const r=n=>Math.round(n/50)*50,o=r((2500+q.ni*110)*(q.g?3:1)),po=q.g?[[q.u,1]]:[[q.ni>79?'vidaU':'vidaG',8],[q.ni>44?'manaU':'manaG',8]],se=['sello',q.g?5:2];
   q.dos=q.pa.some(p=>p.t==='elige'); q.pr=q.dos?[{oro:o,da:[[...se],...po]},{oro:o,da:[[...se],...po]}]:[{oro:o,da:[[...se],...po]}] });
 {const M=(id,rico)=>{const q=CTO.find(q=>q.id===id),a=q.pr[rico],b=q.pr[1-rico];a.oro=Math.round(a.oro*1.6/50)*50;a.da[0]=['sello',1];b.da[0]=['sello',3]}; M('pozo',0);M('circo',0);M('dragon',1)} // aqui una de las dos opciones paga mas oro y la otra mas sellos

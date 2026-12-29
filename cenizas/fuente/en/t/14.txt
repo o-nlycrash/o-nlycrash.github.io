@@ -179,5 +179,5 @@
 =Termina 3 cuentos a medias=>Finish 3 unfinished tales
 =Metiche=>Busybody
 =Colorín colorado=>Happily Ever After
-=Termina los 10 cuentos a medias=>Finish all 10 unfinished tales
+=Termina 10 cuentos a medias=>Finish 10 unfinished tales
 =Cuentacuentos=>Storyteller

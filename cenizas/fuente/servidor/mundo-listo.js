@@ -541,7 +541,7 @@ var sorpresa = (t, az = Math.random) => {
 };
 
 // ../g16/cuentos-sitios.js
-var SITH = { "carta": { "ni": 20, "l": [[760.5, 890.4], [259.75, 35.25], [690, 783.7], [850, 1224.3]], "jf": [] }, "baile": { "ni": 36, "l": [[1752, 1684.4], [1575.25, 526.75], [1701.75, 538.25], null], "jf": [] }, "faro": { "ni": 42, "l": [[206, 247.5], [166.5, 207.9], [1769.75, 272.25], [425.75, 324.25]], "jf": [] }, "reyes": { "ni": 46, "l": [[954.5, 1e3], [680.25, 92.75], [739.75, 86.75], [837.25, 100.25]], "jf": [] }, "pozo": { "ni": 48, "l": [[230.5, 914], [85.75, 179.75], [1983.75, 129.75], null, [470.75, 208.75], [713.25, 211.75]], "jf": [null, null, 83] }, "circo": { "ni": 88, "l": [[1609, 417.8], [1605.75, 438.25], [1715.25, 417.75], null, null], "jf": [null, null, null, 219] }, "dragon": { "ni": 107, "l": [[1317, 661.8], [1507.25, 153.75], [1650.25, 158.75], null, null], "jf": [null, null, 78] }, "maestro": { "ni": 191, "l": [[289, 1802.7], [238.75, 548.75], [311.25, 539.75], null], "jf": [] }, "eclipse": { "ni": 202, "l": [[1511, 812], [740.75, 489.25], [852.25, 460.25], null, [1056.25, 461.25], [1396.75, 484.75]], "jf": [] }, "nieve": { "ni": 213, "l": [[900.5, 461.4], [354.75, 352.75], [449.25, 372.75], null, null], "jf": [null, null, 174] }, "emperador": { "ni": 99, "l": [[532, 1591], [532, 1601.4], [561, 1926], [928.25, 628.25], [994.25, 629.75], [1021.75, 652.25], null, null], "jf": [null, null, null, null, null, 317] }, "leona": { "ni": 82, "l": [[193, 1470], [214, 1451.2], [859.75, 693.25], [884.25, 698.25], null, null, null], "jf": [null, null, null, null, 340] }, "ballena": { "ni": 120, "l": [[1900, 1900], [1910, 1874.6], [1643.25, 653.75], [1678.25, 646.25], [1750.25, 629.25], null, null], "jf": [null, null, null, null, 327], "pl": [null, null, [[1650.25, 630.25], [1632.25, 622.25], [1637.25, 641.25]]], "caj": [null, null, [1592, 616, 1656, 660]] }, "reflejo": { "ni": 265, "l": [[1330, 500], [1301, 300.8], [1290, 300.5], [491.25, 729.25], [569.75, 729.25], [592.25, 723.25], null, null], "jf": [null, null, null, null, null, 364] }, "coloso": { "ni": 308, "l": [[1500, 117], [1766, 107.8], [920.25, 749.25], [995.25, 731.75], [1034.25, 724.25], null, null], "jf": [null, [367, 372, 356], null, null, 370], "pl": [null, null, [[900.75, 727.75], [889.25, 743.25], [909.25, 745.25]]], "caj": [null, null, [872, 712, 936, 756]] } };
+var SITH = { "carta": { "ni": 20, "l": [[760.5, 890.4], [259.75, 35.25], [690, 783.7], [850, 1224.3]], "jf": [] }, "baile": { "ni": 36, "l": [[1752, 1684.4], [1575.25, 526.75], [1701.75, 538.25], null], "jf": [] }, "faro": { "ni": 42, "l": [[206, 247.5], [166.5, 207.9], [1769.75, 272.25], [425.75, 324.25]], "jf": [] }, "reyes": { "ni": 46, "l": [[954.5, 1e3], [680.25, 92.75], [739.75, 86.75], [837.25, 100.25]], "jf": [] }, "pozo": { "ni": 48, "l": [[230.5, 914], [85.75, 179.75], [1983.75, 129.75], null, [470.75, 208.75], [713.25, 211.75]], "jf": [null, null, 83] }, "circo": { "ni": 88, "l": [[1609, 417.8], [1605.75, 438.25], [1715.25, 417.75], null, null], "jf": [null, null, null, 219] }, "dragon": { "ni": 107, "l": [[1317, 661.8], [1507.25, 153.75], [1650.25, 158.75], null, null], "jf": [null, null, 78] }, "maestro": { "ni": 191, "l": [[289, 1802.7], [238.75, 548.75], [311.25, 539.75], null], "jf": [] }, "eclipse": { "ni": 202, "l": [[1511, 812], [740.75, 489.25], [852.25, 460.25], null, [1056.25, 461.25], [1396.75, 484.75]], "jf": [] }, "nieve": { "ni": 213, "l": [[900.5, 461.4], [354.75, 352.75], [449.25, 372.75], null, null], "jf": [null, null, 174] }, "emperador": { "ni": 99, "l": [[532, 1591], [532, 1601.4], [561, 1926], [928.25, 628.25], [994.25, 629.75], [1021.75, 652.25], null, null], "jf": [null, null, null, null, null, 317] }, "leona": { "ni": 82, "l": [[193, 1470], [214, 1451.2], [859.75, 693.25], [884.25, 698.25], null, null, null], "jf": [null, null, null, null, 340] }, "ballena": { "ni": 120, "l": [[1900, 1900], [1910, 1874.6], [1643.25, 653.75], [1678.25, 646.25], [1750.25, 629.25], null, null], "jf": [null, null, null, null, 327], "pl": [null, null, [[1650.25, 630.25], [1632.25, 622.25], [1637.25, 641.25]]], "caj": [null, null, [1592, 616, 1656, 660]] }, "reflejo": { "ni": 265, "l": [[1330, 500], [1301, 300.8], [1290, 300.5], [491.25, 729.25], [569.75, 729.25], [592.25, 723.25], null, null], "jf": [null, null, null, null, null, 364] }, "coloso": { "ni": 308, "l": [[1500, 117], [1766, 107.8], [920.25, 749.25], [995.25, 731.75], [1034.25, 724.25], null, null], "jf": [null, [367, 372, 356], null, null, 370], "pl": [null, null, [[900.75, 727.75], [889.25, 743.25], [909.25, 745.25]]], "caj": [null, null, [872, 712, 936, 756]] }, "naufrago": { "ni": 42, "l": [[420, 500], [441, 77], [1118.25, 688.25], null, null], "jf": [null, null, 343] }, "baobab": { "ni": 65, "l": [[370, 1201], [952.75, 691.75], [1072.25, 694.25], null, null, null], "jf": [null, null, null, 342] }, "sopa": { "ni": 55, "l": [[1265, 1230], [1272.5, 1042.5], [641.75, 692.25], [48.25, 687.25], null, null], "jf": [] } };
 
 // ../g16/traslado.js
 var D = [[0, 0], [175, 1272], [-1196, 20], [240, -1196], [-35, -1128], [405, 140], [-300, 65], [-20, 400], [1190, 292], [38, 640], [-925, -425], [1430, 734], [-30, 300], [-1288, -296], [-1288, -296], [-1288, -296], [-1288, -296], [-50, -1422]];
@@ -1546,6 +1546,52 @@ var GRANDES = [
     f: ["Osaria contó toda la noche. Diez mil, exactos. Tiró la vara al fuego y durmió hasta el mediodía por primera vez en su vida.", "Osaria contó y le salieron ocho mil parados y dos mil caminando. «Así también cuadra», dijo. En las noches de viento, algo enorme acomoda los huesos de sus hermanos para que no pasen frío."]
   }
 ];
+var MEDIAS = [
+  {
+    id: "naufrago",
+    ci: 9,
+    n: "El que naufragó catorce veces",
+    r: "Al noreste, en un palmar medio hundido, vive un señor que ha naufragado catorce veces. Nadie tiene tan mala suerte. O nadie es tan terco. Fíjate en su barril.",
+    pa: [
+      { l: { z: "Palmar Hundido" }, z: "barril", t: "lee", b: "Abrir el barril de Nemesio", x: "Adentro hay catorce banderitas, una por barco, y un plato hondo sin estrenar. Nemesio lo cierra rápido: «Es para la sopa». El plato dice ULISES. «Si vas a la Costa de los Náufragos, al sur, no toques nada. Son mis barcos», dice, y se pone a ver el mar." },
+      { l: { z: "Costa de los Náufragos" }, z: "bote", t: "caza", K: ["pirata", "aho2"], N: 12, b: "Revisar los restos", a: "La costa está llena de piratas y de ahogados. Así no se puede revisar ni una tabla.", x: "Las tablas embonan todas. No son catorce barcos: es uno solo. Nemesio naufragó una vez. Las otras trece se hizo a la mar a propósito, siempre hacia aquí. En la arena hay huellas de perro que van a la cueva del norte." },
+      { l: { c: 189, p: 0 }, z: "d_vasijas", t: "jefe", b: "Seguir las huellas", a: "Al fondo se oye un ladrido ronco. Pero el que manda en esta cueva está en medio, y no se va a mover.", x: "Un perro muy viejo levanta la cabeza. Tiene un collar que dice ULISES. Hace catorce años alguien le dijo «espérame aquí», y aquí sigue. No quiere salir. Mira la entrada, luego a ti, luego la entrada." },
+      { l: { en: 0 }, t: "elige", b: "Hablar del perro", q: "Nemesio ve los pelos en tu ropa y se le cae el remo. No pregunta nada. Está esperando que hables tú.", o: ["Traerle a Ulises", "Llevarlo con Ulises"], x: ["Hubo que cargarlo todo el camino, envuelto en una vela. No dejó de olerte las manos.", "Nemesio caminó tan rápido que tuviste que correr. En la entrada de la cueva se quedó parado, sin animarse."] },
+      { l: { en: 0 }, t: "lee", b: "Ver qué pasó" }
+    ],
+    f: ["Nemesio desarmó la balsa esa misma noche. Dice que ya no tiene a dónde ir. Ulises estrenó su plato y duerme encima de las catorce banderas.", "«Ya llegué», dijo Nemesio, y Ulises por fin se paró. Ahora cruzan la selva juntos todas las tardes. Nemesio sigue perdiéndose. Ulises no."]
+  },
+  {
+    id: "baobab",
+    ci: 5,
+    n: "El árbol que se guardó el agua",
+    r: "Al noreste hay una llanura con árboles gordos como casas. El pozo se secó y los árboles siguen verdes. La muchacha que los cuida ya empezó a sospechar.",
+    pa: [
+      { l: { z: "Llanura de los Baobabs" }, z: "pozo", t: "lee", b: "Asomarse al pozo", x: "Seco. Tiras una piedra y suena a piedra. Kesi habla bajito, para que no la oiga el árbol: «El pozo se acabó hace tres lunas y ese de allá echó hojas nuevas. Los árboles no mienten, pero se guardan cosas. Sus raíces salen en la tumba que está aquí al noreste. Ve a ver qué esconde»." },
+      { l: { c: 188, p: 0 }, z: "h_frascos", t: "lee", b: "Revisar las raíces", x: "Las raíces son más anchas que un pasillo y suenan a río por dentro. En cada una hay un nombre tallado, uno por familia. Los abuelos se lo pidieron: «Guárdanos el agua para el año malo, y no se la des a nadie que no sepa contar». La cuenta está un piso más abajo." },
+      { l: { c: 188, p: 1 }, z: "q_placa", t: "preg", b: "Hacer la cuenta", q: "«Guardé agua para diez familias durante siete años. Hoy solo quedan cinco familias. ¿Para cuántos años alcanza?»", o: ["Siete años", "Diez años", "Catorce años", "Veinte años"], ok: 2, x: "La placa se hunde y las raíces dejan de apretar. Queda una sola cosa entre el agua y el pozo: el que vive en este piso, que lleva años tomándosela." },
+      { l: { en: 2 }, t: "jefe", b: "Soltar la raíz", a: "La raíz está suelta, pero el que manda en este piso se sentó encima del agua.", x: "La raíz tiembla y se llena. El agua puede subir hoy mismo. Pero si sube, el árbol se queda sin nada, y el año malo todavía no llega. Kesi tiene que saberlo, y el pozo está con ella." },
+      { l: { en: 0 }, t: "elige", b: "Decidir qué hacer con el agua", q: "Kesi mira el pozo, luego el árbol. «Hoy tenemos sed. Pero hoy no es el año malo», dice. ¿Qué haces?", o: ["Que suba el agua", "Que el árbol la guarde"], x: ["Subió fría, con olor a hojas. Kesi tomó la primera cubeta y se la llevó al árbol.", "El árbol crujió, como quien da las gracias sin saber hablar. Kesi suspiró, agarró dos cubetas y se fue caminando al río."] },
+      { l: { en: 0 }, t: "lee", b: "Escuchar el pozo" }
+    ],
+    f: ["Al baobab se le cayeron todas las hojas. Las cinco familias se turnan para regarlo. A la primera lluvia echó una hojita, chueca, del lado del pozo.", "Tres años después llegó el año malo. En toda la tierra se secaron los pozos, menos uno. Nadie supo por qué. Kesi sí, y el árbol también."]
+  },
+  {
+    id: "sopa",
+    ci: 3,
+    n: "La sopa de recordar",
+    r: "Al este hay un bosque donde los árboles son hongos. Un señor los prueba todos, uno por uno. Dice que ya casi se acuerda. Pregúntale de qué, si te animas a probar su sopa.",
+    pa: [
+      { l: { z: "Bosque de los Sombreros" }, z: "h_mesa", t: "lee", b: "Probar la sopa", x: "Sabe a lodo y a cumpleaños. De pronto te acuerdas de una señora que canta junto a una ventana. No la conoces. Fungencio tampoco: «¿Verdad que canta bonito? Los hongos se acuerdan de cosas y te las prestan. Pero siempre se corta antes del final. Me faltan esporas azules. Hay en el Claro Azul, al sur»." },
+      { l: { z: "Claro Azul" }, z: "h_alquimia", t: "caza", K: ["hongoj"], N: 12, b: "Juntar las esporas", a: "Las esporas azules las traen encima los hongos andantes de este claro. Hay que juntar doce puños.", x: "Cada espora trae un pedacito: una cocina, un delantal, la lluvia. Y un nombre: Amparo. Los hongos señalan hacia el norte, a la madriguera que está entre el claro y el bosque." },
+      { l: { c: 185, p: 0 }, z: "tumba1", t: "lee", b: "Leer la tumba", x: "«Amparo. Sembré cada sombrero de este bosque para que alguien me recordara cuando yo ya no pudiera. Mi receta: primero la mano, que es la que prueba. La estrella va al final. Y la luna siempre antes que el sol, como la noche antes que el día». Su cocina está en la otra madriguera, al norte del bosque." },
+      { l: { c: 183, p: 0 }, z: "fraguag", t: "clave", b: "Preparar la receta", q: "La olla de Amparo todavía está caliente. Tiene cuatro botones, uno por ingrediente. ¿En qué orden van?", s: ["s", "l", "e", "m"], ord: "mlse", x: "La olla empezó a tararear. Sale un solo plato, y huele a la casa donde creciste, sea cual sea. Hay que llevarlo a la mesa antes de que se enfríe." },
+      { l: { en: 0 }, t: "elige", b: "Servir la sopa", q: "Un solo plato. Fungencio lo mira como si fuera a llorar. Alrededor, todos los hongos se inclinaron un poquito.", o: ["Dársela a Fungencio", "Regarla en el bosque"], x: ["Se la tomó despacio, con los ojos cerrados. A la mitad empezó a cantar.", "La tierra se la bebió de un trago. Los sombreros se prendieron uno por uno, desde la mesa hasta donde alcanza la vista."] },
+      { l: { en: 0 }, t: "lee", b: "Escuchar la canción" }
+    ],
+    f: ["La señora de la ventana era su abuela. Fungencio se acordó del final de la canción y de que nunca le dio las gracias. Ahora la canta todos los días, muy desafinado.", "Desde esa noche el bosque entero canta la canción completa. Quien pasa por ahí se va tarareando algo que no conoce, y le dan ganas de llamar a su abuela."]
+  }
+];
 
 // ../g16/cuentos.js
 var CTO = [
@@ -1687,7 +1733,7 @@ var CTO = [
     f: ["Esa noche hizo calor. En la mañana solo quedaban las bufandas, dobladas con mucho cuidado y formadas en fila.", "Desde entonces nadie se pierde en esa nieve. Siempre hay un muñeco apuntando hacia la ciudad, y nunca es el mismo."]
   }
 ];
-CTO.push(...GRANDES);
+CTO.push(...GRANDES, ...MEDIAS);
 CTO.forEach((q) => {
   const S = SITH[q.id] || {};
   q.pa.forEach((p, i) => {
@@ -2470,7 +2516,7 @@ var LOG = [
   { k: "sq2", g: "Historia", n: "Eso no se cuenta", d: "Resuelve 20 secretos de las ciudades", c: 20, v: (E2) => sec(E2), o: 6e4, t: "Guardasecretos" },
   { k: "sq3", g: "Historia", n: "Ya no queda nada escondido", d: "Resuelve los 45 secretos de las ciudades", c: 45, v: (E2) => sec(E2), o: 4e5, t: "Dueño de los Secretos" },
   { k: "ct1", g: "Historia", n: "¿Y luego qué pasó?", d: "Termina 3 cuentos a medias", c: 3, v: (E2) => cto(E2), o: 2e4, t: "Metiche" },
-  { k: "ct2", g: "Historia", n: "Colorín colorado", d: "Termina los 10 cuentos a medias", c: 10, v: (E2) => cto(E2), o: 15e4, t: "Cuentacuentos" },
+  { k: "ct2", g: "Historia", n: "Colorín colorado", d: "Termina 10 cuentos a medias", c: 10, v: (E2) => cto(E2), o: 15e4, t: "Cuentacuentos" },
   { k: "gr1", g: "Historia", n: "Cosa de adultos", d: "Termina una historia grande", c: 1, v: (E2) => cto(E2, true), o: 4e4, t: "De pocas palabras" },
   { k: "gr2", g: "Historia", n: "Las cinco grandes", d: "Termina las 5 historias grandes", c: 5, v: (E2) => cto(E2, true), o: 6e5, t: "Leyenda viva" },
   { k: "p6", g: "Historia", n: "Hasta donde alcanza el mapa", d: "Encuentra los 30 hallazgos del camino", c: 30, v: (E2) => bits(E2.pag ? E2.pag[2] | 0 : 0), o: 12e4, t: "Trotamundos" }
