@@ -1,0 +1,20 @@
+// corre dentro de la pagina: reloj propio, ordenes del servidor y grabacion
+{const o={};const r=performance.now.bind(performance);window.RT=null;performance.now=()=>window.RT===null?r():window.RT;window.SEM=77;const q=Math.random;Math.random=()=>{if(window.RT===null)return q();SEM=(Math.imul(SEM,1664525)+1013904223)>>>0;return SEM/4294967296};window.SONS=[];if(o.cz)window.CZ=o.cz}
+const manda=(u,b)=>fetch(u,{method:'POST',body:b});
+addEventListener('error',e=>{(window.ERR=window.ERR||[]).push(String(e.message)+' '+String(e.error&&e.error.stack||'').slice(0,300))});addEventListener('unhandledrejection',e=>{(window.ERR=window.ERR||[]).push('promesa '+String(e.reason&&e.reason.stack||e.reason).slice(0,300))});
+const listo=async()=>{while(!(window.G&&window.F3&&G.CO&&G.CO.prueba))await new Promise(r=>setTimeout(r,100)); const s=document.createElement('style');s.textContent='body>*:not(#c){visibility:hidden!important}';document.head.append(s);window.C=G.CO;window.P=C.prueba;P.heroes.forEach(h=>h.gui=-1);
+  window.CARGA=async(f,m=900)=>{const v=window.RT;window.RT=null;for(let i=0;i<m&&!f();i++){G.pinta(performance.now());await new Promise(r=>setTimeout(r,40))}window.RT=v===null?1000:v;return f()};
+  await F3.carga(F3R);
+  window.MONS=async z=>{let f=0;Promise.all(z.map(q=>C.traeMonstruos(q))).then(()=>f=1);await CARGA(()=>f)};
+  window.LIMPIA=()=>C.ENEM.forEach(e=>{e.vivo=false;e.ti=9;e.hue=1;e.L=null;if(e.g)e.g.visible=false});
+  // pone n monstruos de un tipo; cada uno con vida propia
+  window.ENE=(k,n,x,y,o={})=>{const L=C.ENEM.filter(e=>e.k===k&&!e.vivo&&!e.usa).slice(0,n);L.forEach((e,j)=>{e.vivo=true;e.hue=0;e.ti=0;e.L=null;e.D.max=o.max??8;e.v=e.D.vida=o.vida||9e4;const a=(o.a||0)+j/n*6.283,r=o.r??1.8;const q=o.L?o.L[j]:[x+(n>1?Math.cos(a)*r:0),y+(n>1?Math.sin(a)*r*.9:0)];e.x=e.x0=q[0];e.y=e.y0=q[1];e.st=o.st||0;e.fr=e.ra=0;e.mk={};e.dot=null;e.sac=9;e.cgx=99;e.kt=0;e.mc=99;e.fas=o.fas||0;e.man=null;e.vo=null;e.cd=(o.cd??1)+j*.23;e.a=o.dir??Math.atan2(-Math.sin(a),-Math.cos(a))});return L};
+  window.HER=(v,n,eq={})=>{G.elige((v+1)%7);G.elige(v);const h=P.heroes[v];h.n=n;h.exp=6e8;h.magia=[90,0];h.arma=[110,0];h.escudo=[90,0];P.HECH[v].forEach(H=>h.sab.includes(H.id)||h.sab.push(H.id));for(const k in eq)try{P.viste(v,k,eq[k])}catch(e){}C.rearma(G.PJ[v]);h.v=1e6;h.m=1e6;C.cambia();G.PJ.forEach((o,i)=>{if(i!==v){o.x=70+i;o.y=0}});return h};
+  window.LAN=(id,o={})=>{const h=P.heroes[G.PJ.indexOf(G.yo)];h.v=C.vmaxDe(G.PJ.indexOf(G.yo))*.95;h.m=1e6;const H=P.HECH.flat().find(h=>h.id===id);P.limpia();if(o.e)P.apunta(o.e);C.lanzaId(H)};
+  window.PASO=(dt,cam)=>{window.RT+=dt*1000;const n=Math.max(1,Math.round(dt/.0167));for(let i=0;i<n;i++)G.paso(dt/n);const y=G.yo;G.camara(dt);if(y.g)y.g.position.set(y.x,y.y,y.g.position.z);cam&&cam();G.pinta(window.RT)};
+  window.FOTO=()=>document.getElementById('c').toDataURL('image/jpeg',.95)
+ // graba: f(i) prepara cada cuadro; sale un h264
+ window.GRABA=async(n,cu,fps,f,mb=70)=>{const cv=document.getElementById('c'),L=[];let er=null;const e=new VideoEncoder({output:c=>{const b=new Uint8Array(c.byteLength);c.copyTo(b);L.push(b)},error:x=>er=x});e.configure({codec:'avc1.640034',width:cv.width,height:cv.height,bitrate:mb*1e6,framerate:fps,latencyMode:'quality',avc:{format:'annexb'}});for(let i=0;i<cu;i++){await f(i);const fr=new VideoFrame(cv,{timestamp:i*1e6/fps,duration:1e6/fps});e.encode(fr,{keyFrame:i%30===0});fr.close();while(e.encodeQueueSize>6)await new Promise(r=>setTimeout(r,2));if(er)throw er}await e.flush();e.close();await manda('/guarda?n='+n+'.h264',new Blob(L));return L.length};
+ window.CAPTA=async(n,q=.9)=>{const b=await new Promise(r=>document.getElementById('c').toBlob(r,'image/jpeg',q));await manda('/guarda?n='+n+'.jpg',b)};
+ for(;;){let j=null;try{j=await(await fetch('/orden')).json()}catch(e){await new Promise(r=>setTimeout(r,1000));continue} if(!j)continue; let r;const t=Date.now();try{r=await(new Function('return (async()=>{'+j.js+'})()'))()}catch(e){r={error:String(e&&e.stack||e)}} await manda('/hecho',JSON.stringify({id:j.id,r:r===undefined?null:r,ms:Date.now()-t,err:window.ERR||[]}));window.ERR=[]}};
+listo();
