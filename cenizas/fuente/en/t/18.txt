@@ -1,0 +1,31 @@
+=No hay ningún muro ni charco cerca.=>There is no wall or puddle nearby.
+=Son de apoyo y las usa cualquiera con el nivel. Llevas=>They are support runes and anyone with the level can use them. You carry
+=Herreros de todas las ciudades=>Blacksmiths in every city
+=del viajero=>of the Traveler
+=del juramento=>of the Oath
+=de la vigilia=>of the Vigil
+=de la frontera=>of the Frontier
+=del último puerto=>of the Last Port
+=Para frenarlos=>To slow them down
+=Para ayudarte=>To help you
+=Runa de veneno=>Poison rune
+=rompe el muro que tengas cerca y apaga los charcos del suelo=>breaks the wall near you and clears the puddles on the ground
+=levanta un esqueleto que pelea y aguanta golpes por ti=>raises a skeleton that fights and takes hits for you
+=Levanta un muro delante de ti. Con dos o tres dejas a cualquiera encerrado.=>Raises a wall in front of you. With two or three you can lock anyone in.
+=Encharca el suelo de veneno. Mientras lo pisen, se les va la vida, sea cual sea tu nivel.=>Floods the ground with poison. Whoever stands in it loses life, whatever your level.
+=Un alud que hiere poco y frena a todo el grupo un buen rato.=>An avalanche that hurts little and slows the whole group for a good while.
+=Cura a todo tu grupo en el acto y le saca el veneno a quien la usa.=>Heals your whole group at once and clears poison from whoever uses it.
+=Un soplo: el muro que te estorba se hace polvo y el suelo queda limpio.=>One breath: the wall in your way turns to dust and the ground is clean.
+=Rompe el muro más cercano y borra los charcos a menos de 4 casillas, tuyos o de otros.=>Breaks the nearest wall and clears puddles less than 4 tiles away, yours or anyone else’s.
+=Crece solo con tu nivel: le sirve igual a cualquier vocación.=>It grows only with your level: it works the same for every vocation.
+=¿Qué equipo compro y cuándo?=>What gear should I buy, and when?
+=Son ocho y todas son de apoyo: no pegan fuerte, resuelven problemas. Para frenarlos: el muro de cristal (con dos o tres encierras a cualquiera), el veneno, los grilletes y el alud. Para ayudarte: el alivio, que cura a todo tu grupo, el soplo, que rompe muros y limpia el suelo, el sepulturero y el disfraz. Las usa cualquier vocación con el nivel, no gastan maná y crecen contigo. Cada una tiene su propia espera. Se compran en la tienda o se graban con piedras rúnicas en blanco.=>There are eight and all of them are for support: they don’t hit hard, they solve problems. To slow enemies down: the crystal wall (two or three will lock anyone in), poison, shackles and avalanche. To help you: relief, which heals your whole group, the breath, which breaks walls and clears the ground, the gravedigger and the disguise. Any vocation with the level can use them, they cost no mana and they grow with you. Each one has its own cooldown. Buy them in the store or engrave them on blank rune stones.
+=Con lo que traes al nacer llegas al nivel 8. Ahí la herrería te vende un juego completo que te dura hasta el 20, cuando empiezan las líneas de taller: del centinela, del lobo gris y las que siguen. Desde el nivel 45, los herreros de las ciudades también venden amuletos y anillos. Lo que sueltan los monstruos y los jefes es un poco mejor.=>Your starting gear takes you to level 8. There the smithy sells you a full set that lasts until 20, when the workshop lines begin: sentinel, gray wolf and the ones after. From level 45, city blacksmiths also sell amulets and rings. What monsters and bosses drop is a little better.
+=Un muro que nadie cruza, 14 segundos=>A wall nobody can cross, 14 seconds
+=Un charco de veneno que hiere a quien lo pise, 16 segundos=>A poison puddle that hurts whoever stands in it, 16 seconds
+=El enemigo no puede moverse durante 5 segundos=>The enemy can’t move for 5 seconds
+=Frena 6 segundos a todos los de una zona=>Slows everyone in an area for 6 seconds
+=Cura a todo tu grupo cercano y te quita el veneno=>Heals your whole nearby group and removes your poison
+=Rompe el muro que tengas cerca y limpia el suelo=>Breaks the wall near you and clears the ground
+=Un esqueleto pelea a tu lado 3 minutos=>A skeleton fights by your side for 3 minutes
+=Te escondes en un barril hasta que ataques=>You hide inside a barrel until you attack

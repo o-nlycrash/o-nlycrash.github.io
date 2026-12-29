@@ -15,7 +15,7 @@ export const sk=(i,n)=>({f:Math.round(i<2||i>4?10+22*Math.log(1+n/9):12),m:i>4?M
 const cae=(H,j)=>H.t!=='cadena'?1:Math.max(0,1-j*(H.id==='verdugo'?.15:/^(coro|coroa|salta)/.test(H.fx||H.id)?.12:H.k>3?.12:.2));
 export let REG=null; export const reg=()=>REG={n:{},d:{},t:0};
 export function viste(i,n,q=.88,forja){ const h=R.heroes[i],S=sk(i,n);h.n=n;h.exp=R.expDe(n);h.asc=n>=200?2:n>=20?1:0;h.arma=[S.f,0];h.escudo=[Math.round(i===0?S.f:S.f*.7),0];h.magia=[S.m,0];h.enc={};
- for(const s in O.RAN){let b=null,bv=-1;for(const k in O.EQ){const e=O.EQ[k];if(e.s!==s||e.uni||!e.v.includes(i)||(e.nv||0)>Math.max(1,n*q)||(e.alma))continue;if(n<5&&s!=='arma'&&!(s==='escudo'&&i===0))continue;const v=val(k,i);if(v>bv){bv=v;b=k}}R.pone(i,s,b?[b,O.JOYA(s)?0:forja??(n<20?0:2)]:null)}
+ for(const s in O.RAN){let b=null,bv=-1;for(const k in O.EQ){const e=O.EQ[k];if(e.s!==s||e.uni||e.nov||!e.v.includes(i)||(e.nv||0)>Math.max(1,n*q)||(e.alma))continue;if(n<5&&s!=='arma'&&!(s==='escudo'&&i===0))continue;const v=val(k,i);if(v>bv){bv=v;b=k}}R.pone(i,s,b?[b,O.JOYA(s)?0:forja??(n<20?0:2)]:null)}
  h.sab=R.HECH[i].map(H=>H.id);R.rehace(i)}
 const poc=(c,n)=>Object.values(P).filter(q=>q.c===c&&(q.nv||1)<=n).at(-1);
 // lo que lleva puesto: una sola habilidad por espacio. LLEVA[i]={espacio:id} para probar otras; si no, la de mas nivel de las de siempre

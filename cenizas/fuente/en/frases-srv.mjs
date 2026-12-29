@@ -173,6 +173,7 @@ Vacía primero ese arcón.|Empty that trunk first.
 Falta algo de lo ofrecido.|Something that was offered is missing.
 No hay espacio en una de las mochilas.|There's no room in one of the backpacks.
 Los hechizos cambiaron. Ya sabes todos los nuevos de tu nivel y te devolvimos {0} de oro al banco.|The spells changed. You already know all the new ones for your level, and we returned {0} gold to your bank.
+Las runas cambiaron: ahora son ocho, todas de apoyo. Te pagamos las que tenías: {0} de oro en el banco.|The runes changed: now there are eight, all for support. We paid you for the ones you had: {0} gold in your bank.
 No te alcanzan los puntos de poder.|You don't have enough power points.
 No encuentro a nadie conectado con ese nombre.|I can't find anyone online with that name.
 Ese eres tú.|That's you.

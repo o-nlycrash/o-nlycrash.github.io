@@ -143,3 +143,11 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 
 ## v180: tres cuentos mas para niveles 30 a 65
 - `MEDIAS` en grandes.js: naufrago (Palmar Hundido), baobab (Llanura de los Baobabs) y sopa (Bosque de los Sombreros). Son cuentos normales (sin `g`), con la clase `caza`. Ya son 13 cuentos; el logro ct2 pide 10.
+
+## v181: runas de apoyo, equipo del 1 al 20, joyas de tienda y Renacido
+- **Runas:** ahora son ocho (`VIVAS` en runas.js), sin nivel de magia y con efecto que crece solo con el nivel del heroe. Las 25 de antes estan en `VIEJAS`: conservan nombre e icono, y al entrar (`cambiaRu`) o al llegar a una mochila (`suma`) se vuelven oro a su precio. No borrar `VIEJAS`: puede quedar alguna en puestos del mercado o casas.
+- **Equipo del 1 al 20:** `nov:1` en EQ = ya no se vende, pero sigue cayendo. Queda un solo juego de nivel 8 entre lo de nacer y lo del centinela (20).
+- **Joyas:** `am_t1..5` y `an_t1..5` (campo `joy`), niveles 45, 90, 150, 230 y 340, en todas las ciudades. Iconos: `node icogen2.mjs 5`.
+- **Renacido:** suben Salto, Coagulo, Tiron, Estacas, Pacto, Terror, Explosion y Cosecha; `KNs` mas parejo entre 16 y 45; en pk.js su golpe a nivel 20 baja a .68 (duelos en 51 %).
+- **Disfraz:** el barril no se veia desde los graficos nuevos (material sin escena); ahora usa matPJ.
+- `node revisa.mjs voc|poder|tienda|salta|runas|version|bolsillo` mide todo. `node runas-v.mjs [en] [voc]` usa las ocho runas de verdad; `servidor/runas-p.mjs` prueba el cambio y las compras.
