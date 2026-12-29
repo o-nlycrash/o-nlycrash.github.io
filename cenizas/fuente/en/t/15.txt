@@ -1,0 +1,34 @@
+=Encuentra los 30 hallazgos del camino=>Find all 30 roadside finds
+=Hasta donde alcanza el mapa=>As Far as the Map Goes
+=Trotamundos=>Globetrotter
+=Centinela sin emperador=>Sentinel Without an Emperor
+=Cangrejo coloso=>Colossal Crab
+=Sirena varada=>Stranded Siren
+=Gólem de coral=>Coral Golem
+=Hongo andante=>Walking Mushroom
+=Hongo coloso=>Colossal Mushroom
+=León de la sabana=>Savanna Lion
+=Rinoceronte de guerra=>War Rhino
+=Lobo de los glaciares=>Glacier Wolf
+=Leñador quemado=>Burned Lumberjack
+=Capataz de las brasas=>Ember Foreman
+=Gólem de cristal=>Crystal Golem
+=Lobo de cristal=>Crystal Wolf
+=Coleccionista de huesos=>Bone Collector
+=Dragón de hueso=>Bone Dragon
+=El Primer Cerezo=>The First Cherry Tree
+=Dicen que florece todo el año porque nadie le ha avisado que se acabó el sol. Por favor, no le digas.=>They say it blooms all year because no one has told it the sun is gone. Please don't tell it.
+=La Ballena que Caminó=>The Whale That Walked
+=Cuando el mar se retiró, ella siguió avanzando tres días por la arena. Las huellas todavía apuntan hacia el agua.=>When the sea pulled back, she kept going for three days across the sand. The tracks still point toward the water.
+=El Coro de los Sombreros=>The Choir of Hats
+=Si te sientas en la banca y te callas, los hongos empiezan. Cantan la misma canción que tarareabas de niño.=>If you sit on the bench and keep quiet, the mushrooms begin. They sing the same song you used to hum as a child.
+=El Árbol de los Pleitos=>The Tree of Disputes
+=Aquí se sentaba a escuchar pleitos. Los huesos de la izquierda perdieron. Los de la derecha ganaron, pero tarde.=>He sat here to hear disputes. The bones on the left lost. The ones on the right won, but too late.
+=Se Prohíbe Hacer Fogatas=>No Campfires Allowed
+=El letrero es lo único que no se quemó en todo el bosque. Lo clavó el mismo que trajo los cerillos.=>The sign is the only thing in the whole forest that didn't burn. It was nailed up by the same man who brought the matches.
+=El Otro Tú=>The Other You
+=El reflejo levanta la mano medio segundo antes que tú. Hoy se le olvidó disimular.=>The reflection raises its hand half a second before you do. Today it forgot to hide it.
+=El Trono en las Costillas=>The Throne in the Ribs
+=Alguien puso su trono donde latía el corazón de un gigante. Dice que en las noches de frío todavía se siente un golpe.=>Someone set his throne where a giant's heart used to beat. He says that on cold nights you can still feel a thump.
+=¿Cómo llego a las tierras nuevas?=>How do I reach the new lands?
+=A casi todas se llega caminando: busca los puentes de madera en las orillas. El Valle de los Cerezos está pasando el norte de Lirien, el Bosque de los Sombreros después de las Hojas Doradas y la sabana al norte de la Isla del Trueno. A otras llega el barco: desde Lirien, Puerto Selva, Bahía Corsaria y Skarnheim. El mapa te dice el nivel de cada una antes de cruzar.=>You can walk to almost all of them: look for the wooden bridges along the shores. The Valley of Cherry Trees (Valle de los Cerezos) is past the north of Lirien, the Forest of Hats (Bosque de los Sombreros) is beyond Hojas Doradas, and the savanna is north of Isla del Trueno. Others are reached by boat, from Lirien, Puerto Selva, Bahía Corsaria and Skarnheim. The map shows the level of each one before you cross.

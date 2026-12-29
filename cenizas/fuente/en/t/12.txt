@@ -558,7 +558,7 @@
 =Encuentra 8 hallazgos del camino=>Find 8 roadside finds
 =Andariego=>Rambler
 =Ojos bien abiertos=>Eyes Wide Open
-=Encuentra los 23 hallazgos del camino=>Find all 23 roadside finds
+=Encuentra 23 hallazgos del camino=>Find 23 roadside finds
 =El que lo vio todo=>Who Saw It All
 =¡Encontraste todos los hallazgos del camino!=>You found every roadside find!
 =Hallazgo: =>Find: 

@@ -23,6 +23,15 @@ export const BIO={
  ruina:{s:'adoquin',s2:'tierra',na:[[['ruina0','colr_gris','col_gris'],.8],[['seco1','zarza','mata1'],1.0],[['roca_gris1'],.6]],mo:'gris',md:.03},
  cementerio:{s:'pasto',s2:'tierra',na:[[['tumba0','tumba1','tumba2'],3.0],[['seco0','seco1','seco2'],1.1],[['zarza','huesos'],.5]],mo:'gris',md:.0},
  granja:{s:'trigo',s2:'prado',na:[[['espanta','pajar'],.16]],mo:'gris',md:0},
+ cerezal:{s:'prado',s2:'pasto',na:[[['cerezo0','cerezo1','cerezo2'],2.1],[['petalos'],1.5],[['arb1','mata1','florsil2'],1.9],[['roca_gris1'],0.25]],mo:'gris',md:0.05},
+ bambual:{s:'musgo',s2:'selva',na:[[['bambu0','bambu1','bambu0'],4.6],[['helecho1','mata1'],2.0],[['roca_gris1','tocon'],0.4]],mo:'gris',md:0.08},
+ arrecife:{s:'playa',s2:'arena_roja',na:[[['coral0','coral1','coral2'],3.2],[['roca_arena1','roca_gris1'],0.5],[['huesos'],0.05]],mo:'arena',md:0.09},
+ hongos:{s:'musgo',s2:'barro',na:[[['setag0','setag1','setag2'],2.0],[['seta0','seta1','seta2'],1.7],[['helecho0','mata1'],1.6],[['cri_verde'],0.05]],mo:'gris',md:0.07},
+ sabana:{s:'estepa',s2:'prado',na:[[['baobab0','baobab1'],0.36],[['arbs','zarza'],2.4],[['termita'],0.4],[['roca_roja1'],0.3]],mo:'roja',md:0.05},
+ quemado:{s:'ceniza',s2:'tierra',na:[[['seco0','seco1','seco2'],3.6],[['tocon','tronco'],1.0],[['roca_negra1'],0.5],[['cri_rojo'],0.05]],mo:'negra',md:0.08},
+ cristal:{s:'hielo',s2:'roca',na:[[['crig0','crig1'],1.0],[['cri_azul','cri_morado'],0.8],[['roca_hielo1','roca_gris1'],0.9]],mo:'hielo',md:0.12},
+ oseo:{s:'arena',s2:'roca',na:[[['huesos'],1.5],[['huesosg'],0.2],[['roca_arena0','roca_arena1'],0.7],[['zarza','seco2'],0.8]],mo:'arena',md:0.13},
+ floral:{s:'prado',s2:'musgo',na:[[['florg0','florg1','florg2'],0.85],[['florsil0','florsil1','florsil2'],3.4],[['roble0','arb1','cerezo1'],0.8],[['mata0','helecho1'],1.2],[['roca_gris1'],0.2]],mo:'gris',md:0.05},
 };
 // regiones: nombre, centro, peso (metros), bioma, nivel, monstruos
 export const REG=[
@@ -43,6 +52,35 @@ export const REG=[
  ['Barrios de Yelmar',230,1760,110,'ruina',78,['golem','mutante','cultista']],['Ciénaga de Yelmar',310,1840,60,'pantano',86,['mutante','lagartom','ahogado']],
  ['Isla de la Pesadilla',1858,940,150,'pesadilla',130,['demonio','gargolap','cultista']],['Campo de Lava',1928,880,60,'volcan',160,['demonio','dragon','demoniete']],
  ['Isla Verde',1760,1694,120,'elfico',24,['elfo','lobo']],['Isla del Trueno',205,1275,120,'montana',76,['ciclope','gargola']],['Isla Perdida',170,520,120,'selva',100,['lagartom','dragon','pantera']],['Roca del Faro',1280,138,70,'pradera',34,['cangrejo','pirata']],
+ // tierras nuevas (v177), en el orden de mapa/tierras_datos.py: el numero de region esta guardado en el mapa
+ ['Valle de los Cerezos',532,1591,118,'cerezal',34,['elfo','pantera','enanomalo']],
+ ['Bambudal del Viento',480,1760,114,'bambual',46,['pantera','orco','ara2']],
+ ['Jardín del Emperador Ausente',561,1926,122,'cerezal',60,['caid2','elfa','gargola']],
+ ['Marismas del Estrecho',791,1500,137,'pantano',30,['lagarto','aho2','arana']],
+ ['Costa de las Garzas',1080,1540,106,'playa',36,['cangrejo','pirata','lagarto']],
+ ['Bosque Salado',1390,1560,101,'bosque',44,['ara2','orco','lobor']],
+ ['Arrecife Seco',1640,1900,126,'arrecife',56,['cangg','sirena','lagartom']],
+ ['Mar Caído',1900,1900,132,'arrecife',72,['cangg','corald','sirena']],
+ ['Bajos de Nácar',1946,1653,113,'arrecife',64,['cangg','sirena','corald']],
+ ['Bosque de los Sombreros',1265,1230,78,'hongos',50,['hongoj','ara2','elfo']],
+ ['Umbral de las Esporas',1480,1420,125,'hongos',68,['hongog','hongoj','ara2']],
+ ['Claro Azul',1272,1042,91,'hongos',44,['hongoj','lagarto','arana']],
+ ['Vado de los Gigantes',1651,1133,114,'floral',80,['ciclope','golem','gargola']],
+ ['Sabana del Trueno',193,1470,145,'sabana',58,['leon','lobor','rino']],
+ ['Llanura de los Baobabs',370,1201,110,'sabana',48,['leon','escorpion','pantera']],
+ ['Costa de los Náufragos',441,77,75,'playa',34,['pirata','cangrejo','aho2']],
+ ['Palmar Hundido',420,500,151,'selva',42,['pantera','lagarto','ara2']],
+ ['Selva Negra',500,250,108,'selva',64,['lagartom','ara2','pantera']],
+ ['Taiga Muda',660,200,116,'nieve',84,['golemh','yeti','lobog']],
+ ['Bosque Quemado',898,130,108,'quemado',104,['lenador','dragon','quem3']],
+ ['Campo de los Géiseres',1124,251,116,'volcan',122,['malde','dragon','ciclh']],
+ ['Desierto de Cristal',1330,500,125,'cristal',138,['golcri','lobcri','vampi']],
+ ['El Espejo Roto',1290,300,113,'cristal',160,['golcri','viden','lobcri']],
+ ['Tierra de Huesos',1500,116,132,'oseo',150,['coleh','minoc','draghu']],
+ ['El Costillar',1780,110,121,'oseo',178,['draghu','coleh','liche']],
+ ['Playa de los Colosos',1964,249,87,'oseo',165,['minoc','coleh','lagaf']],
+ ['Jardines Colgantes',1766,703,111,'floral',92,['golem','hechi','gargola']],
+ ['Terrazas del Sol',1952,690,98,'floral',108,['hechi','anubs','golem']],
 ];
 // ciudades: k estilo, casas como en el original, calle, base, muralla
 export const CIU=[
@@ -69,7 +107,7 @@ export const RUTAS={
  vadoscuro:['valdoria','lirien','aelunor','edrath','darzahir','sekhara','puertoselva','corsaria','skarnheim','issara','rathmoor','yelmar'], darzahir:['vadoscuro','sekhara','puertoselva','corsaria','issara','yelmar'], sekhara:['darzahir','vadoscuro','edrath','puertoselva','corsaria','yelmar'],
  edrath:['valdoria','lirien','aelunor','vadoscuro','puertoselva','sekhara','corsaria','rathmoor'], puertoselva:['valdoria','vadoscuro','darzahir','sekhara','edrath','corsaria','rathmoor','yelmar'], corsaria:['valdoria','vadoscuro','edrath','darzahir','sekhara','puertoselva','yelmar'],
  skarnheim:['valdoria','lirien','vadoscuro'], yelmar:['corsaria','valdoria','lirien','aelunor','vadoscuro','darzahir','sekhara','puertoselva'], rathmoor:['valdoria','edrath','vadoscuro','puertoselva','issara'], issara:['rathmoor','vadoscuro','darzahir'] };
-export const BARCAS={'Isla Verde':'edrath','Isla de la Pesadilla':'rathmoor','Isla Perdida':'darzahir','Isla del Trueno':'lirien','Roca del Faro':'skarnheim','Cayo Calavera':'corsaria','Isla del Loro':'corsaria','Isla Humeante':'corsaria'};
+export const BARCAS={'Isla Verde':'edrath','Isla de la Pesadilla':'rathmoor','Isla Perdida':'darzahir','Isla del Trueno':'lirien','Roca del Faro':'skarnheim','Cayo Calavera':'corsaria','Isla del Loro':'corsaria','Isla Humeante':'corsaria','Valle de los Cerezos':'lirien','Costa de las Garzas':'puertoselva','Palmar Hundido':'corsaria','Campo de los Géiseres':'skarnheim'};
 export const VAPOR=['khazgar','minaferro'], ALFOMBRA=['darzahir','khazgar','edrath','skarnheim','minaferro','issara'];
 export const RECUERDO={valdoria:'Seda de la corte',vadoscuro:'Especias del pantano',aelunor:'Néctar élfico',lirien:'Flores siempre verdes',corsaria:'Frasco de ron añejo',puertoselva:'Colmillo tallado',darzahir:'Miel de avispa de arena',sekhara:'Bálsamo de momia'};
 // lugares por los que hay que pasar si o si

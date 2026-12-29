@@ -123,3 +123,10 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - La primera pista es la hoja arrancada del libro de rumores. Pasos con `si` solo existen para quien eligio ese bando.
 - Pruebas: `k1.mjs` (las 10 por los dos finales, tambien con `en`), servidor `cuentos-u.js`.
 - OJO: las claves de logros y los nombres de acciones no pueden repetirse (paso en v174: q1-q3).
+
+## Tierras nuevas (v177): el agua baja del 62 % al 34 %
+- El juego usa `m/mundo4.png/json`, `abajo4.png`, `piezas5.json`, `mapaM4.webp`, `mapaB4.webp`. Lo viejo no se movio: ninguna ciudad, cueva, casa ni lugar guardado cambia.
+- `mapa/todo4.sh`: parte de mundo3/abajo3 en crudo en /tmp/w4 (ter, reg, fl, b, g.json), corre `tierras.py` (costas, biomas, puentes, muelles, caminos, lugares, cuevas 171-203, hallazgos), `pasa4.py` (biomas y regiones a datos.mjs), `rehace.mjs` con `nuevas4.mjs` (excava los pisos 308-377), empaca y dibuja el mapa. Luego vaciar fantasmas.js, compilar, `maleza.mjs`, compilar, `gen-econ.mjs`.
+- `tierras_datos.py`: zonas, biomas, puentes y muelles. El orden de ZON es el numero de region: agregar solo al final.
+- Hallazgos: ya son 30; en pag[2] cabe uno mas como mucho (31 bits).
+- Piezas: `piezas/tierra.py` (cerezo, bambu, coral, setag, baobab, crig, florsil, florg, termita). Monstruos nuevos en vida.js.

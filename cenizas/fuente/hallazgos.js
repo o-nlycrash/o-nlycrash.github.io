@@ -24,7 +24,14 @@ export const HAL=[
  {k:'espejos',n:'Los Espejos que Miran',d:'Ponte en medio y cuéntate. Si te sobra uno, no corras: eso es lo que quiere.'},
  {k:'yunque',n:'El Yunque del Trueno',d:'Cada rayo de esta isla cae aquí. Algo se está forjando desde hace mucho, golpe a golpe, y ya casi tiene forma de llave.'},
  {k:'nidos',n:'El Nido Abandonado',d:'La madre lleva años muerta a un lado y los huevos siguen tibios. Alguien los tapa cuando llueve.'},
- {k:'faro',n:'Los que Esperan la Luz',d:'Siete tumbas mirando al faro. Cada una dice lo mismo: «Hoy sí se ve el barco».'}
+ {k:'faro',n:'Los que Esperan la Luz',d:'Siete tumbas mirando al faro. Cada una dice lo mismo: «Hoy sí se ve el barco».'},
+ {k:'arbolazo',n:'El Primer Cerezo',d:'Dicen que florece todo el año porque nadie le ha avisado que se acabó el sol. Por favor, no le digas.'},
+ {k:'ballena',n:'La Ballena que Caminó',d:'Cuando el mar se retiró, ella siguió avanzando tres días por la arena. Las huellas todavía apuntan hacia el agua.'},
+ {k:'coro',n:'El Coro de los Sombreros',d:'Si te sientas en la banca y te callas, los hongos empiezan. Cantan la misma canción que tarareabas de niño.'},
+ {k:'reyleon',n:'El Árbol de los Pleitos',d:'Aquí se sentaba a escuchar pleitos. Los huesos de la izquierda perdieron. Los de la derecha ganaron, pero tarde.'},
+ {k:'cartel',n:'Se Prohíbe Hacer Fogatas',d:'El letrero es lo único que no se quemó en todo el bosque. Lo clavó el mismo que trajo los cerillos.'},
+ {k:'espejo',n:'El Otro Tú',d:'El reflejo levanta la mano medio segundo antes que tú. Hoy se le olvidó disimular.'},
+ {k:'costilla',n:'El Trono en las Costillas',d:'Alguien puso su trono donde latía el corazón de un gigante. Dice que en las noches de frío todavía se siente un golpe.'}
 ];
 HAL.forEach((h,i)=>{const s=SITIO[h.k]; if(s){h.x=s[0]+1000;h.y=s[1];h.fy=s[2];h.ni=s[3];h.r=s[4]}});
 export const LEJOSH=5.5, oroHal=h=>Math.round((60+h.ni*14)/10)*10, expHal=(n,expDe)=>Math.round((expDe(n+1)-expDe(n))*.03), TODOSH=(1<<HAL.length)-1;

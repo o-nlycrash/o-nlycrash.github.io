@@ -1,6 +1,6 @@
 // Minimapa y mapa grande: la imagen es el escenario real en pequeno; lo que no has visitado sale oscuro (en el grande, muy tenue).
 const $=i=>document.getElementById(i), K=8, LL='cenizas-mapa-1'+(globalThis.CZ?CZ.suf:'');
-const HOJA=[{f:'mapa0b.webp',x0:-13.5,y1:7,w:935,h:757},{f:'mapa1.webp',x0:67.5,y1:7,w:216,h:224},{f:'mapa2.webp',x0:121.5,y1:7,w:216,h:224},{f:'mapa3.webp',x0:337.5,y1:7,w:432,h:224},{f:'mapaM3.webp',x0:0,y1:0,w:2048,h:2048,mu:4.2},{f:'mapaB3.webp',x0:0,y1:0,w:2048,h:1024,mu:5}], NHOJA=['Mapa de la región','Cripta','Fosas','Alcantarillas','El mundo','Bajo tierra']; import * as MU from './mundo.js'; import {REG,CIU,HITOS} from './datos.mjs';
+const HOJA=[{f:'mapa0b.webp',x0:-13.5,y1:7,w:935,h:757},{f:'mapa1.webp',x0:67.5,y1:7,w:216,h:224},{f:'mapa2.webp',x0:121.5,y1:7,w:216,h:224},{f:'mapa3.webp',x0:337.5,y1:7,w:432,h:224},{f:'mapaM4.webp',x0:0,y1:0,w:2048,h:2048,mu:4.2},{f:'mapaB4.webp',x0:0,y1:0,w:2048,h:1024,mu:5}], NHOJA=['Mapa de la región','Cripta','Fosas','Alcantarillas','El mundo','Bajo tierra']; import * as MU from './mundo.js'; import {REG,CIU,HITOS} from './datos.mjs';
 import {PC} from './pc.js';
 import {marca,destinos} from './misiones.js'; import * as ONL from './onl.js'; import {MIAS} from './suelo.js'; import {miCasa,libres,salasM} from './casas.js'; import {riesgo,COL} from './etapas.js'; import {muda,VM} from './traslado.js'; import {MAR} from './maravillas.js'; import {HAL} from './hallazgos.js'; import {hallado} from './historia.js';
 let X,im=[],nieb=[],abierto=false,zoom=0,px=0,py=0,ult=0,guarda=0,vis={};

@@ -32,12 +32,13 @@ export const LOG=[
  {k:'v1',g:'Combate',n:'La quinta puerta',d:'Termina la Senda de las Cinco Puertas',c:1,v:lo('v'),o:20000,t:'Cierrapuertas'},
  {k:'v2',g:'Combate',n:'Camino de siempre',d:'Termina la Senda 12 veces, una por semana y dificultad',c:12,v:lo('v'),o:150000,t:'Caminante de las Cinco Puertas'},
  {k:'p4',g:'Historia',n:'Sin prisa',d:'Encuentra 8 hallazgos del camino',c:8,v:E=>bits(E.pag?E.pag[2]|0:0),o:4000,t:'Andariego'},
- {k:'p5',g:'Historia',n:'Ojos bien abiertos',d:'Encuentra los 23 hallazgos del camino',c:23,v:E=>bits(E.pag?E.pag[2]|0:0),o:60000,t:'El que lo vio todo'},
+ {k:'p5',g:'Historia',n:'Ojos bien abiertos',d:'Encuentra 23 hallazgos del camino',c:23,v:E=>bits(E.pag?E.pag[2]|0:0),o:60000,t:'El que lo vio todo'},
  {k:'sq1',g:'Historia',n:'Oídos finos',d:'Resuelve 5 secretos de las ciudades',c:5,v:E=>sec(E),o:8000,t:'Oyente'},
  {k:'sq2',g:'Historia',n:'Eso no se cuenta',d:'Resuelve 20 secretos de las ciudades',c:20,v:E=>sec(E),o:60000,t:'Guardasecretos'},
  {k:'sq3',g:'Historia',n:'Ya no queda nada escondido',d:'Resuelve los 45 secretos de las ciudades',c:45,v:E=>sec(E),o:400000,t:'Dueño de los Secretos'},
  {k:'ct1',g:'Historia',n:'¿Y luego qué pasó?',d:'Termina 3 cuentos a medias',c:3,v:E=>cto(E),o:20000,t:'Metiche'},
- {k:'ct2',g:'Historia',n:'Colorín colorado',d:'Termina los 10 cuentos a medias',c:10,v:E=>cto(E),o:150000,t:'Cuentacuentos'}
+ {k:'ct2',g:'Historia',n:'Colorín colorado',d:'Termina los 10 cuentos a medias',c:10,v:E=>cto(E),o:150000,t:'Cuentacuentos'},
+ {k:'p6',g:'Historia',n:'Hasta donde alcanza el mapa',d:'Encuentra los 30 hallazgos del camino',c:30,v:E=>bits(E.pag?E.pag[2]|0:0),o:120000,t:'Trotamundos'}
 ];
 import {TITX} from './oro-datos.js'; export const POL={...Object.fromEntries(LOG.map(q=>[q.k,q])),...Object.fromEntries(Object.entries(TITX).map(([k,t])=>[k,{k,t,c:1e9,v:()=>0,o:0}]))}, pasosL=q=>q.c<=500?q.c:20;
 export const tituloL=k=>Object.hasOwn(POL,k)&&POL[k].t||'';

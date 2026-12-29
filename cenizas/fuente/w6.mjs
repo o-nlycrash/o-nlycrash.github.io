@@ -1,0 +1,6 @@
+// fotos de las tierras nuevas: node w6.mjs lista.json salida w h  (lista: [[nombre,x,y],...] en coordenadas del juego)
+import {sirve,nav} from './nube.mjs'; import fs from 'fs'; const [,,li,sa,w=560,h=420]=process.argv,L=JSON.parse(fs.readFileSync(li)),pu=9300+(process.pid%80),sv=sirve(pu),b=await nav(),c=await b.newContext({viewport:{width:+w,height:+h},deviceScaleFactor:1}),p=await c.newPage();p.setDefaultTimeout(250000);p.on('pageerror',e=>console.log('PE',e.message.slice(0,200)));
+await p.goto(`http://localhost:${pu}/cenizas/?dbg`);await p.waitForFunction(()=>window.G&&G.SQ,null,{timeout:150000});await p.addStyleTag({content:'body>*:not(canvas){opacity:0!important}canvas{opacity:1!important}'});
+await p.evaluate(async()=>{await G.ya();await G.MU.cargaMundo()});let on=0;
+for(const l of L){await p.evaluate(async([l,on])=>{await G.viaja([l[1],l[2],1.57]);if(!on){G.corre();setInterval(()=>{const h=G.CO.prueba.heroes[G.yo.i];h.n=400;h.v=6000},60)}},[l,on]);on=1;await p.waitForTimeout(+(process.env.ESP||6500));const m=await p.evaluate(()=>[G.yo.x|0,G.yo.y|0,G.pared(G.yo.x,G.yo.y),G.CO.ENEM.filter(e=>e.vivo&&e.g).map(e=>e.D.n).join(',')]);console.log(l[0],m.join(' '));await p.screenshot({path:`${sa}_${l[0]}.jpg`,type:'jpeg'})}
+await b.close();sv.close();process.exit(0)
