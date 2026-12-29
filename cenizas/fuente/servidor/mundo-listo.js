@@ -2149,9 +2149,9 @@ var LOG = [
   { k: "v2", g: "Combate", n: "Camino de siempre", d: "Termina la Senda 12 veces, una por semana y dificultad", c: 12, v: lo("v"), o: 15e4, t: "Caminante de las Cinco Puertas" },
   { k: "p4", g: "Historia", n: "Sin prisa", d: "Encuentra 8 hallazgos del camino", c: 8, v: (E2) => bits(E2.pag ? E2.pag[2] | 0 : 0), o: 4e3, t: "Andariego" },
   { k: "p5", g: "Historia", n: "Ojos bien abiertos", d: "Encuentra los 23 hallazgos del camino", c: 23, v: (E2) => bits(E2.pag ? E2.pag[2] | 0 : 0), o: 6e4, t: "El que lo vio todo" },
-  { k: "q1", g: "Historia", n: "Oídos finos", d: "Resuelve 5 secretos de las ciudades", c: 5, v: (E2) => sec(E2), o: 8e3, t: "Oyente" },
-  { k: "q2", g: "Historia", n: "Eso no se cuenta", d: "Resuelve 20 secretos de las ciudades", c: 20, v: (E2) => sec(E2), o: 6e4, t: "Guardasecretos" },
-  { k: "q3", g: "Historia", n: "Ya no queda nada escondido", d: "Resuelve los 45 secretos de las ciudades", c: 45, v: (E2) => sec(E2), o: 4e5, t: "Dueño de los Secretos" }
+  { k: "sq1", g: "Historia", n: "Oídos finos", d: "Resuelve 5 secretos de las ciudades", c: 5, v: (E2) => sec(E2), o: 8e3, t: "Oyente" },
+  { k: "sq2", g: "Historia", n: "Eso no se cuenta", d: "Resuelve 20 secretos de las ciudades", c: 20, v: (E2) => sec(E2), o: 6e4, t: "Guardasecretos" },
+  { k: "sq3", g: "Historia", n: "Ya no queda nada escondido", d: "Resuelve los 45 secretos de las ciudades", c: 45, v: (E2) => sec(E2), o: 4e5, t: "Dueño de los Secretos" }
 ];
 var POL = { ...Object.fromEntries(LOG.map((q) => [q.k, q])), ...Object.fromEntries(Object.entries(TITX).map(([k, t]) => [k, { k, t, c: 1e9, v: () => 0, o: 0 }])) };
 var pasosL = (q) => q.c <= 500 ? q.c : 20;
