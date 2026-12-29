@@ -111,3 +111,9 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - `mundo.js` `asoma`: al acercarse baja lo del otro lado y dibuja un pedazo en la boca de la cueva. `recicla` guarda los pedazos en vez de tirarlos.
 - Caminar contra la entrada basta (`empuja`), menos si el nivel sale en rojo.
 - Pruebas: `b1.mjs` (cuadro por cuadro, con reloj de mentira `reloj.mjs`), `c1.mjs` (chat en pantallas bajitas), `v1.mjs` (la vida del monstruo nunca se esconde).
+
+## Los secretos de las ciudades (v174)
+- 45 (tres por ciudad). `secretos.js` = datos y formulas (NO cambiar los `id`: es lo que se guarda en E.qs; 1 resuelto, 2 llave tomada o jefe vencido); `secretos-sitios.js` = lugares, lo escribe `sitios-q.mjs`; `secreto.js` = lo que ve el jugador. Con cuenta manda el servidor (accion `qs` en econ.js; la bandera del jefe la pone `vence`).
+- Tipos: cofre, llave, jefe, pregunta, palancas (el orden vive en la conexion), ofrenda. No salen en el mapa: las pistas estan en el libro de rumores (`q_atril`) de cada plaza.
+- Piezas dibujadas: `piezas/secre.py` (q_*), van en piezas4.json. 15 objetos unicos u_* con icono en obj3.webp (`icogen2.mjs 3`).
+- Pruebas: `q1.mjs` (los 45 de punta a punta, tambien con `en`), `q2.mjs` (fotos), `q3.mjs` (ventana en tres tamanos), servidor `secretos-p.mjs` y `secretos-u.js`.

@@ -1,6 +1,6 @@
 // Misiones: quien las da, que piden, donde se hace y que pagan. El avance es de la cuenta; la experiencia, del heroe que cobra.
 import * as ONL from './onl.js'; import {hojaLog,tocaLog,porCobrar,arrancaLog} from './logros.js'; import {OBJ,abreLlave,llave,cuenta,quita,suma,cabe,cobra,mochila,LLENA} from './depot.js';
-import {heroes,VOC} from './reglas.js'; import {gana as ganaMon,MON} from './monturas.js'; import {mataCaz,enCaza,cazaPunto,hayPremio,cazaLista,hojaCaz,hojaDia,tocaCaz} from './cacerias.js'; import {GENTE,LINM} from './mis-mundo.js'; import {MIS} from './mis-datos.js'; import {LINU} from './mis-ult.js'; import {LINI} from './mis-ini.js'; import {ec,listo,parte,SINR} from './eco.js'; import {siguiente,hojaCamino,ETA} from './etapas.js';
+import {heroes,VOC} from './reglas.js'; import {matoQ} from './secreto.js'; import {gana as ganaMon,MON} from './monturas.js'; import {mataCaz,enCaza,cazaPunto,hayPremio,cazaLista,hojaCaz,hojaDia,tocaCaz} from './cacerias.js'; import {GENTE,LINM} from './mis-mundo.js'; import {MIS} from './mis-datos.js'; import {LINU} from './mis-ult.js'; import {LINI} from './mis-ini.js'; import {ec,listo,parte,SINR} from './eco.js'; import {siguiente,hojaCamino,ETA} from './etapas.js';
 const $=i=>document.getElementById(i), N=n=>Math.floor(n).toLocaleString('es'), LL='cenizas-misiones-1'+(globalThis.CZ?CZ.suf:'');
 const POR=Object.fromEntries(MIS.map(q=>[q.id,q]));
 let D={}; try{const o=JSON.parse(localStorage.getItem(LL));if(o&&typeof o==='object'&&!Array.isArray(o))for(const q of MIS){const x=o[q.id];if(x===1)D[q.id]=1;else if(Array.isArray(x))D[q.id]=q.obj.map((b,i)=>Math.max(0,Math.min(b.k||1,x[i]|0)))}}catch(e){}
@@ -18,7 +18,7 @@ export function entrega(q){ if(!lista(q)||niv()<q.nv)return'no'; if(!listo())ret
   ec('me',{k:q.id}); for(const b of q.obj)if(b.t)quita(b.t,b.k); D[q.id]=1; if(q.abre)abreLlave(q.abre); guarda(); cobra(q.oro); for(const[k,n]of q.da)suma(k,n); if(q.mon)setTimeout(()=>ganaMon(q.mon,1),3400); C.aviso('Misión cumplida: '+q.n,3.2); C.exp(q.exp); pinta(); return''; }
 const vuelve=q=>(q.obj[0].h?'Habla con ':'Vuelve con ')+(q.a||q.de);
 const suben=(f,tras=0)=>{let c=0;for(const q of MIS)if(activa(q))q.obj.forEach((b,i)=>{if(f(b)&&D[q.id][i]<de(b)){D[q.id][i]++;c=1;const v=D[q.id][i];if(v>=de(b)){const t=lista(q)?`${q.n}: ${vuelve(q).toLowerCase().replace(/con .*/,'con ')}${q.a||q.de}`:nombre(b)+': hecho';setTimeout(()=>C.aviso(t,3.2),tras)}}});if(c){guarda();pinta()}return c};
-export const mato=(k,jefe)=>{mataCaz(k);mata_(k,jefe);pinta()}; export const mata_=(k,jefe)=>suben(b=>b.m&&b.m.includes(k),jefe?4200:0), llego=l=>{if(listo()&&suben(b=>b.v===l))ec('mt',{v:l})}, toco=p=>{if(listo()&&suben(b=>b.p===p,3400))ec('mt',{p})}; parte('mis',v=>{D={...v};guarda()},()=>D);
+export const mato=(k,jefe)=>{mataCaz(k);matoQ(k);mata_(k,jefe);pinta()}; export const mata_=(k,jefe)=>suben(b=>b.m&&b.m.includes(k),jefe?4200:0), llego=l=>{if(listo()&&suben(b=>b.v===l))ec('mt',{v:l})}, toco=p=>{if(listo()&&suben(b=>b.p===p,3400))ec('mt',{p})}; parte('mis',v=>{D={...v};guarda()},()=>D);
 export const reserva=k=>MIS.reduce((a,q)=>a+(activa(q)?q.obj.reduce((s,b)=>s+(b.t===k?b.k:0),0):0),0); // lo que piden las misiones no se vende de golpe
 // marcas sobre los vecinos y en el mapa
 const MK={fin:['?','#ffd45e'],nueva:['!','#ffd45e'],curso:['?','#8d95a0']};
