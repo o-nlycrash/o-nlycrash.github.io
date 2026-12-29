@@ -138,7 +138,7 @@ function adelanta(todo){ const b=abajo(C.yo.x)?1:0,ox=b?X1:X0,x=C.yo.x-ox,y=C.yo
     const Mz=b?bt:ter,wd=b?BW:W,ht=b?BH:W; for(let j=-20;j<=20;j+=2)for(let i=-20;i<=20;i+=2){const X=kx+i|0,Y=ky+j|0;if(X<0||Y<0||X>=wd||Y>=ht)continue;const s=Mz[Y*wd+X];if(s!==255&&sN(s))trae(sN(s))}
     COLB=[...N].filter(([n])=>!TEX.has(n)&&!BAJ.has(n)).sort((p,q)=>p[1]-q[1]).slice(0,60).map(q=>q[0]); if(BAJ.size>90)for(const k of [...BAJ.keys()].slice(0,BAJ.size-60))BAJ.delete(k) }
   while(bajn<(falV?2:4)&&COLB.length){const n=COLB.shift();if(TEX.has(n)||BAJ.has(n))continue;bajn++;pideB(n).catch(()=>0).finally(()=>bajn--)} }
-export function pasoM(todo){ // elige, prepara y dibuja; uno por cuadro para no trabar
+export function pasoM(todo,lim=99){ // elige, prepara y dibuja; uno por cuadro para no trabar
   const cc=C.P.cc.value,vs=C.P.vs.value,b=abajo(C.yo.x)?1:0,t=performance.now()/1000,ri=Math.max(1,Math.min(2.5,(t-tpm)*60)); tpm=t; /* si los cuadros van lentos, cada uno avanza mas pedazo */ const d=casaEn(C.yo.x,C.yo.y); if(d!==dentro){ const q=[dentro,d].filter(i=>i>=0).map(i=>CASM[i]),an=dentro; dentro=d; for(const c of CH.values())if(toca(c,an)||toca(c,d)||q.some(o=>Math.abs(o.x-(c.w[0]+c.w[2])/2)<13&&Math.abs(o.y-(c.w[1]+c.w[3])/2)<17))c.re=1; }
   const x0=cc.x-vs.x/2,x1=cc.x+vs.x/2,y0=cc.y-vs.y/2,y1=cc.y+vs.y/2,M=todo?3:4,ax=todo?0:Math.max(-7,Math.min(7,avx*1.6)),ay=todo?0:Math.max(-7,Math.min(7,avy*1.6)),mx0=M+Math.max(0,-ax),mx1=M+Math.max(0,ax),my0=M+Math.max(0,-ay),my1=M+Math.max(0,ay),pre=dentro<0&&!todo?puerta(C.yo.x,C.yo.y):-1; const L_=[],GR=[]; let falta=0,pr=0;
   if(!todo){avx+=((cc.x-pcx)*60-avx)*.06;avy+=((cc.y-pcy)*60-avy)*.06;if(Math.abs(cc.x-pcx)>3||Math.abs(cc.y-pcy)>3)avx=avy=0} pcx=cc.x;pcy=cc.y; adelanta(todo);
@@ -152,14 +152,33 @@ export function pasoM(todo){ // elige, prepara y dibuja; uno por cuadro para no 
     if(a.est<2)L_.push([c.re?g?-.5:.2:.3,H,a]); if(c.re){ if(g){GR.push([c,a]);if(D<=0&&a.est<2)falta=1}else if(a.est===2&&!c.fu&&(c.suc||dv===dentro))cambia(c,a,t,todo) } }
   if(GR.length&&!falta&&!GR.some(q=>q[0].fu)){for(const[c,a]of GR)if(a.est===2)cambia(c,a,t,todo);dv=dentro} else if(!GR.length)dv=dentro;
   for(const c of CH.values())if(c.fu){const f=Math.min(1,(t-c.fu)/FUN),v=c.m.material.uniforms;v.f.value=f*f*(3-2*f);if(f>=1){c.fu=0;v.d.value=c.t.textures[2]}}
+  if(ASO&&ASO.c.est<2&&!todo&&C.nf()>ASO.n)L_.push([.95,60,ASO.c]);
   L_.sort((p,q)=>p[0]-q[0]||p[1]-q[1]); let h=0; const esta=c=>(c.al?ALT:CH).get(c.k)===c; if(OB&&(!esta(OB.c)||!L_.some(q=>q[2]===OB.c)))OB=null;
   // el que ya se empezo sigue, salvo que haga falta otro que ya se ve vacio
   if(OB&&!todo){const x=L_.findIndex(q=>q[2]===OB.c);if(x>0&&!(L_[0][0]<=0&&(!L_[0][2].al||L_[0][0]<0&&OB.c.al)&&L_[0][2].n.every(n=>trae(n).est>=2)))L_.unshift(...L_.splice(x,1))}
-  for(const[D,,c]of L_){ const q=c.n.map(trae); const li=q.every(e=>e.est>=2),me=!li&&!todo&&!c.al&&!C.SUB.entero()&&D<=.9&&c.s.every(i=>TEX.get(sN(i))?.est===2); if(li||me){ if(h<(todo?99:1)){h++;ARMO=1; if(me)c.pro=c.n; if(!OB||OB.c!==c){for(const e of q)if(e.est===3){c.pi=t+20;if(!(e.f3>t)){e.f3=t+15;TEX.delete(e.n);trae(e.n)}} c.o=c.o.filter(e=>TEX.get(e.n).est===2);c.s=c.s.filter(i=>TEX.get(sN(i)).est===2)} compone(c,!!todo,(!c.al&&D<=.4?TOPA*2:c.al?D<0?1.8:D<.3?.8:1.1:D>1.4?.6*ri:TOPA*ri)) } } }
+  for(const[D,,c]of L_){ const q=c.n.map(trae); const li=q.every(e=>e.est>=2),me=!li&&!todo&&!c.al&&!C.SUB.entero()&&D<=.9&&c.s.every(i=>TEX.get(sN(i))?.est===2); if(li||me){ if(h<(todo?lim:1)){h++;ARMO=1; if(me)c.pro=c.n; if(!OB||OB.c!==c){for(const e of q)if(e.est===3){c.pi=t+20;if(!(e.f3>t)){e.f3=t+15;TEX.delete(e.n);trae(e.n)}} c.o=c.o.filter(e=>TEX.get(e.n).est===2);c.s=c.s.filter(i=>TEX.get(sN(i)).est===2)} compone(c,!!todo,(!c.al&&D<=.4?TOPA*2:c.al?D<0?1.8:D<.3?.8:1.1:D>1.4?.6*ri:TOPA*ri)) } } }
   if(dentro<0&&!todo&&C.nf()%20===0&&!b&&enMundo(C.yo.x)){const x=C.yo.x-X0,y=C.yo.y;cosas(0,x-11,y-5,x+11,y+13).filter(o=>o.ca!==undefined&&!CERR.has(o.ca)&&o.I.casa).map(o=>[Math.hypot(o.x-x,o.y-y),o]).sort((a,b)=>a[0]-b[0]).slice(0,2).forEach(([q,m])=>{if(q<13)trae(m.p+(m.alq?'_v':'_i'))})}
   for(const c of [...CH.values()])if(c.b!==b||c.r[0]-x1>13||x0-c.r[2]>13||c.r[1]-y1>13||y0-c.r[3]>13)tira(c); {const v=L_.some(q=>q[0]<=.3&&!q[2].al)||--fonT>0;for(const m of FONS)m.est=v?2:0} /* solo se pinta cuando hace falta */ falV=L_.filter(q=>q[0]<=1.5&&!q[2].al).length;for(const c of CH.values())if(c.pro)falV++; if(C.nf()%90===0)limpiaT(); if(__PRUEBA__){const v=L_.filter(q=>q[0]<=0&&!q[2].al);if(v.length&&globalThis.LOGO)(globalThis.MOT||(globalThis.MOT=[])).push([performance.now()|0,v.map(q=>q[2].k+':'+q[2].n.filter(n=>trae(n).est<2).map(n=>n+(BAJ.has(n)?'*':'')).join(',')).join(' | '),OB&&OB.c.k+'@'+OB.i+'/'+OB.L.length,bajn,COLA_N()])}
   if(__PRUEBA__)globalThis.CZH=[L_.filter(q=>q[0]===0&&!q[2].al).length,[...CH.values()].filter(c=>c.pro).length,OB&&OB.i]; return L_.filter(q=>(todo?q[0]<=2.5:q[0]===0)&&!q[2].al).length; }
-export const vaciaM=()=>{OB=null;for(const c of [...CH.values()])tira(c);LIB.splice(0).forEach(t=>t.dispose())};
+// ---------- asomarse: por el hueco de una entrada se ve un pedazo de lo que hay del otro lado
+let ASO=null,ASM=null; const PRE={k:'',L:[]};
+const VENT={b:[.03,.86,1.36,1.24]}; // centro y tamano del hueco de la boca
+function sueltaA(){ if(ASM)ASM.est=0; if(ASO){const c=ASO.c;ASO=null;if(OB&&OB.c===c)OB=null;if(ALT.get(c.k)===c)ALT.delete(c.k);sueltaT(c.t);c.t=null} }
+export function asoma(q,h){ // q: puerta mas cercana (o nada) y a que distancia
+  if(!q||!enMundo(q.a[0])||!enMundo(C.yo.x)||C.LIG){if(ASO&&!q)sueltaA();if(!q||C.LIG&&h>5)return} const k='aso'+q.pz.join('_')+(abajo(C.yo.x)?1:0), b=abajo(q.a[0])?1:0,x=aM(q.a[0]),y=q.a[1];
+  if(PRE.k!==k){ PRE.k=k; const N=new Map(); for(const o of cosas(b,x-15,y-12,x+15,y+15)){if(o.I.sin||o.en!==undefined)continue;const d=Math.hypot(o.x-x,o.y-y),v=N.get(o.p);if(v===undefined||d<v)N.set(o.p,d)} const Mz=b?bt:ter,wd=b?BW:W,ht=b?BH:W; for(let j=-12;j<=13;j+=2)for(let i=-14;i<=14;i+=2){const X=x+i|0,Y=y+j|0;if(X<0||Y<0||X>=wd||Y>=ht)continue;const s=Mz[Y*wd+X];if(s!==255&&sN(s))N.set(sN(s),0)} PRE.L=[...N].sort((p,q)=>p[1]-q[1]).map(q=>q[0]) }
+  let n=0; for(const p of PRE.L){ const e=TEX.get(p); if(e){e.f=C.nf();e.u=++usoT;continue} if(h<8){if(n++<4)trae(p)}else if(!BAJ.has(p)&&n++<4)pideB(p).catch(()=>0) }
+  if(C.LIG||h>9||q.pz[0]==='e'){if(ASO&&(h>11||ASO.k!==k))sueltaA();return} if(ASO&&ASO.k===k){ if(ASO.c.est===2&&!(ASM&&ASM.est))ponA(q);return }
+  if(falV>0)return; sueltaA(); const[cx,cy]=imgDe(q.a[0],y-1.2),c={k,b,al:1,est:0,r:[cx-TC/2,cy-TC/2,cx+TC/2,cy+TC/2]}; ALT.set(k,c); prepara(c,-1); ASO={k,c,n:C.nf()+20} }
+function ponA(q){ const c=ASO.c; if(!ASM){ const m=matCh(); m.transparent=true; m.uniforms.S={value:new T.Vector4}; m.uniforms.R.value.set(0,0,1,1); m.uniforms.bo.value=0;
+   m.fragmentShader=`precision highp float;precision highp sampler2D;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec2 q,sm;uniform sampler2D m,a;uniform vec4 S;uniform vec2 fl;
+${TONO}
+vec3 li(vec3 c){return pow(c,vec3(2.2));}
+void main(){ vec2 p=S.xy+(q-.5)*S.zw; vec4 M=texture(m,p),A=texture(a,p); vec3 c=tono(li(M.rgb)${G2?"*2.9167":""},li(A.rgb)${G2?"*1.1":""},vec3(0.))*(1.-M.a*.6); vec2 e=abs(q-.5)*2.; float k=(1.-smoothstep(.72,1.,e.x))*smoothstep(0.,.16,q.y)*(1.-smoothstep(.62,1.,q.y+e.x*.12)); o0=vec4(c*(.95-.35*q.y),k*.9); o1=vec4(0.); }`;
+   ASM=new T.Mesh(QG,m); ASM.frustumCulled=false;ASM.mu=1;ASM.int=false;ASM.renderOrder=6;C.FS.add(ASM) }
+  const V=VENT[q.pz[0]],ab=abajo(C.yo.x),[x,y]=imgDe(q.pz[1]+(ab?X1:X0),q.pz[2]),r=[x+V[0]-V[2]/2,y+V[1]-V[3]/2,x+V[0]+V[2]/2,y+V[1]+V[3]/2],u=ASM.material.uniforms; u.R.value.set(...r);u.m.value=c.t.textures[0];u.a.value=c.t.textures[1];u.S.value.set(.5,.5,V[2]*2/TC,V[3]*2/TC); ASM.r=r;ASM.zo=ab?7:6;ASM.est=2 }
+export const recicla=()=>{OB=null;sueltaA();for(const c of [...CH.values()])tira(c);PRE.k=''};
+export const vaciaM=()=>{sueltaA();OB=null;for(const c of [...CH.values()])tira(c);LIB.splice(0).forEach(t=>t.dispose())};
 export function casaEn(X,y){ if(!enMundo(X)||abajo(X))return -1; const x=X-X0; for(const o of cosas(0,x-8,y-9,x+8,y+.6))if(o.ca!==undefined){const[w,d]=o.I.casa;if(Math.abs(x-o.x)<w/2&&y>o.y-(dentro===o.ca?.25:.05)&&y<o.y+d)return o.ca} return -1; }
 // ---------- luces y llamas cercanas
 export const LUM=[],GLM=[],FUM=[]; let ul=[1e9,0,-2];

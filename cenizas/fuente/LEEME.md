@@ -105,3 +105,9 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - `niveles.js`: las cuevas desde la 166 traen su nivel puesto y no mueven el de las demas.
 - Dibujos nuevos: `piezas/campo.py` (en_*).
 - Pruebas: `h1.mjs` (se descubren todos), `h2.mjs` (ciclopedia en celular), `h3.mjs` (cuevas nuevas se recorren).
+
+## Bajar y subir sin corte (v173)
+- `bajada.js`: el ultimo cuadro se copia a una textura y se abre en circulo desde la puerta mientras lo de abajo ya se mueve. Las puertas con `d` (1 baja, -1 sube) usan `cruzaB`; barcos, muerte y viajes siguen con `viaja`.
+- `mundo.js` `asoma`: al acercarse baja lo del otro lado y dibuja un pedazo en la boca de la cueva. `recicla` guarda los pedazos en vez de tirarlos.
+- Caminar contra la entrada basta (`empuja`), menos si el nivel sale en rojo.
+- Pruebas: `b1.mjs` (cuadro por cuadro, con reloj de mentira `reloj.mjs`), `c1.mjs` (chat en pantallas bajitas), `v1.mjs` (la vida del monstruo nunca se esconde).
