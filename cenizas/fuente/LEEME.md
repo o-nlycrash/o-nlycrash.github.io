@@ -117,3 +117,9 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - Tipos: cofre, llave, jefe, pregunta, palancas (el orden vive en la conexion), ofrenda. No salen en el mapa: las pistas estan en el libro de rumores (`q_atril`) de cada plaza.
 - Piezas dibujadas: `piezas/secre.py` (q_*), van en piezas4.json. 15 objetos unicos u_* con icono en obj3.webp (`icogen2.mjs 3`).
 - Pruebas: `q1.mjs` (los 45 de punta a punta, tambien con `en`), `q2.mjs` (fotos), `q3.mjs` (ventana en tres tamanos), servidor `secretos-p.mjs` y `secretos-u.js`.
+
+## Cuentos a medias (v176)
+- 10 historias de varios pasos. `cuentos.js` = datos (NO cambiar ids ni el orden de los pasos); `cuentos-sitios.js` = lugares, lo escribe `sitios-c.mjs`; `cuento.js` = lo que ve el jugador. Estado E.hs[id] = [paso que sigue, bando, jefe vencido]; 99 = terminado. Accion del servidor: `cue`.
+- La primera pista es la hoja arrancada del libro de rumores. Pasos con `si` solo existen para quien eligio ese bando.
+- Pruebas: `k1.mjs` (las 10 por los dos finales, tambien con `en`), servidor `cuentos-u.js`.
+- OJO: las claves de logros y los nombres de acciones no pueden repetirse (paso en v174: q1-q3).
