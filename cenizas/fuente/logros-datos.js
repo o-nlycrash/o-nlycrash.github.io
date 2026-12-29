@@ -1,7 +1,7 @@
 // Logros: lo que se cuenta, cuanto pide y el titulo que da (t). Lo mide el servidor; el juego solo lo muestra.
 // v(E,n): cuanto lleva. E.lo: contadores {m: monstruos, j: jefes, a: asaltos, p: peces, c: caidas}
 const lo=k=>E=>E.lo&&E.lo[k]||0, bits=n=>{let c=0;for(;n;n&=n-1)c++;return c}, mis=E=>Object.values(E.mis).filter(v=>v===1).length;
-const cto=E=>Object.values(E.hs||{}).filter(v=>v[0]===99).length; const sec=E=>Object.values(E.qs||{}).filter(v=>v===1).length;
+const GRA=new Set(['emperador','leona','ballena','reflejo','coloso']), cto=(E,g=false)=>Object.entries(E.hs||{}).filter(([k,v])=>GRA.has(k)===g&&v[0]===99).length; const sec=E=>Object.values(E.qs||{}).filter(v=>v===1).length;
 export const LOG=[
  {k:'m1',g:'Combate',n:'Primera sangre',d:'Derrota 100 monstruos',c:100,v:lo('m'),o:500},
  {k:'m2',g:'Combate',n:'Oficio de cazador',d:'Derrota 1.000 monstruos',c:1000,v:lo('m'),o:5000,t:'Cazador'},
@@ -38,6 +38,8 @@ export const LOG=[
  {k:'sq3',g:'Historia',n:'Ya no queda nada escondido',d:'Resuelve los 45 secretos de las ciudades',c:45,v:E=>sec(E),o:400000,t:'Dueño de los Secretos'},
  {k:'ct1',g:'Historia',n:'¿Y luego qué pasó?',d:'Termina 3 cuentos a medias',c:3,v:E=>cto(E),o:20000,t:'Metiche'},
  {k:'ct2',g:'Historia',n:'Colorín colorado',d:'Termina los 10 cuentos a medias',c:10,v:E=>cto(E),o:150000,t:'Cuentacuentos'},
+ {k:'gr1',g:'Historia',n:'Cosa de adultos',d:'Termina una historia grande',c:1,v:E=>cto(E,true),o:40000,t:'De pocas palabras'},
+ {k:'gr2',g:'Historia',n:'Las cinco grandes',d:'Termina las 5 historias grandes',c:5,v:E=>cto(E,true),o:600000,t:'Leyenda viva'},
  {k:'p6',g:'Historia',n:'Hasta donde alcanza el mapa',d:'Encuentra los 30 hallazgos del camino',c:30,v:E=>bits(E.pag?E.pag[2]|0:0),o:120000,t:'Trotamundos'}
 ];
 import {TITX} from './oro-datos.js'; export const POL={...Object.fromEntries(LOG.map(q=>[q.k,q])),...Object.fromEntries(Object.entries(TITX).map(([k,t])=>[k,{k,t,c:1e9,v:()=>0,o:0}]))}, pasosL=q=>q.c<=500?q.c:20;

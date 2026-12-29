@@ -1,0 +1,5 @@
+// los jefes con nombre de las tierras nuevas: solo al nivel del piso, y los de grupo solo (x1, x1.3, x1.6 de nivel) y entre tres. node jefesg.mjs (antes dump-tipos.mjs)
+const S=await import('./usov.mjs'),{T}=S,V=[0,1,2,3,4,5,6],F={317:99,327:120,335:118,340:82,348:107,352:140,359:210,364:265,370:308,375:153};
+const va=(D,n,N=8)=>{const r=V.map(v=>{S.viste(v,n,S.HAB.normal.eq);let w=0,t=0;for(let z=0;z<N;z++){const a=S.pelea(v,n,[D],{jefe:1,hb:'normal',T:1500});if(!a.mu&&a.t<1500){w++;t+=a.t}}return[w/N*100,w?t/w:0]});return (r.reduce((a,b)=>a+b[0],0)/7).toFixed(0)+'% ('+r.map(a=>a[0].toFixed(0)).join(',')+') '+(r.reduce((a,b)=>a+b[1],0)/r.filter(a=>a[1]).length).toFixed(0)+'s'};
+for(const i in F){const D=T['jefe_'+i],n=F[i],g=i==327||i==370; console.log(i,D.n,'nv',D.L,'vida',D.vida,'max',D.max+'','exp',D.exp,'| solo',va(D,n)); if(g){console.log('   x1.3',va(D,Math.round(n*1.3)),'\n   x1.6',va(D,Math.round(n*1.6)),'\n   entre 3 (el que aguanta)',va({...D,vida:D.vida/3},n))}}
+process.exit(0)

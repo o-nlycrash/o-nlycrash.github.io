@@ -130,3 +130,13 @@ Página aparte; no comparte nada con el juego publicado. Fuente en `fuente/valle
 - `tierras_datos.py`: zonas, biomas, puentes y muelles. El orden de ZON es el numero de region: agregar solo al final.
 - Hallazgos: ya son 30; en pag[2] cabe uno mas como mucho (31 bits).
 - Piezas: `piezas/tierra.py` (cerezo, bambu, coral, setag, baobab, crig, florsil, florg, termita). Monstruos nuevos en vida.js.
+
+## v179: las cinco historias grandes, gente en las tierras nuevas y cuevas nuevas con vida
+- **Error grave que venia de v177:** `sitios()` en vida.js trataba todo lo de abajo con y>620 como la Senda, y las 33 cuevas nuevas salian sin monstruos ni jefes. Ahora se pregunta por `p.ave`. `node vivas.mjs` revisa los pisos uno por uno; correrlo siempre que se toque el mapa de abajo.
+- `grandes.js`: cinco historias que se suman al final de CTO (misma accion `cue`, mismo guardado `E.hs`). Clases nuevas: `caza` (K, N), `varj` (varios jefes, J=[cueva,piso]) y `placas` (tres losas en menos de VENT segundos). El tercer numero guardado es el avance: ver `listoC` y `avanzaC` en cuentos.js, que usan el juego y el servidor.
+- Losas: `cue` con `l`. Cuentan las de todo el grupo que este en ese piso (`j.g.pla`), aunque quien ayude no lleve la historia. El servidor avisa con `pl`.
+- `sitios-c.mjs` ya no mueve lo que tenia sitio: solo calcula lo que falta. Tambien escribe GSIT, los sitios de `gente-nueva.js` (11 personas).
+- `JGRU` en vida.js: cuevas con jefe para grupo (180 y 200). `node jefesg.mjs` los simula solo y entre tres.
+- Piezas unicas nuevas u_sello, u_huellas, u_latido, u_otro, u_vertebra: `node icogen2.mjs 4` hace obj4.webp.
+- Cuidado: una clave de codigo que tambien sea una palabra del diccionario ('jefes') se traduce en la version en ingles y rompe la comparacion.
+- Pruebas: `k1.mjs [en]`, `servidor/cuentos-u.js`, `servidor/grandes-p.mjs`.

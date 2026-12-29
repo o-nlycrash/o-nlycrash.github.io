@@ -2,7 +2,7 @@
 // l lugar: {c,p} cueva y piso, {h} junto a un hallazgo, {ci} cerca de la plaza, {en} el mismo lugar del paso en. z pieza dibujada. si: solo si elegiste eso (0 o 1)
 // t clase: lee, pide (P cosas), preg (q,o,ok), clave (q y ord: simbolos en orden), jefe (vencer al del piso), elige (q,o). x lo que se lee al cumplirlo (si es lista, segun lo que elegiste)
 // NO cambiar ids ni el orden de los pasos: el numero de paso es lo que se guarda
-import {SITH} from './cuentos-sitios.js'; import {expDe} from './reglas.js';
+import {SITH} from './cuentos-sitios.js'; import {expDe} from './reglas.js'; import {GRANDES,VENT} from './grandes.js'; export {VENT};
 export const SIMB={s:'Sol',l:'Luna',a:'Ancla',c:'Calavera',e:'Estrella',m:'Mano'};
 export const CTO=[
  {id:'carta',ci:0,n:'La carta sin dirección',r:'Hay un buzón roto cerca de la plaza. Nadie lo vacía desde la guerra, y anoche alguien juró que adentro sonó algo.',pa:[
@@ -73,12 +73,17 @@ export const CTO=[
   {l:{en:0},t:'lee',b:'Sellar la orden'}],
   f:['Esa noche hizo calor. En la mañana solo quedaban las bufandas, dobladas con mucho cuidado y formadas en fila.','Desde entonces nadie se pierde en esa nieve. Siempre hay un muñeco apuntando hacia la ciudad, y nunca es el mismo.']}
 ];
-CTO.forEach(q=>{const S=SITH[q.id]||{}; q.pa.forEach((p,i)=>{const s=(S.l||[])[p.l.en===undefined?i:p.l.en];if(s){p.x0=s[0];p.y0=s[1];p.ab=p.l.en===undefined?!!p.l.c:!!q.pa[p.l.en].l.c} if(p.t==='jefe')p.jf=(S.jf||[])[i]}); q.ni=S.ni||10; const r=n=>Math.round(n/50)*50,o=r(2500+q.ni*110),po=[[q.ni>79?'vidaU':'vidaG',8],[q.ni>44?'manaU':'manaG',8]];
-  q.dos=q.pa.some(p=>p.t==='elige'); q.pr=q.dos?[{oro:o,da:[['sello',2],...po]},{oro:o,da:[['sello',2],...po]}]:[{oro:o,da:[['sello',2],...po]}] });
+CTO.push(...GRANDES);
+CTO.forEach(q=>{const S=SITH[q.id]||{}; q.pa.forEach((p,i)=>{const s=(S.l||[])[p.l.en===undefined?i:p.l.en];if(s){p.x0=s[0];p.y0=s[1];p.ab=p.l.en===undefined?!!p.l.c:!!q.pa[p.l.en].l.c} if(p.t==='jefe'||p.t==='varj')p.jf=(S.jf||[])[i]; if(p.t==='placas'){p.pl=(S.pl||[])[i]||[];p.caj=(S.caj||[])[i]||[0,0,0,0]}}); q.ni=S.ni||10; const r=n=>Math.round(n/50)*50,o=r((2500+q.ni*110)*(q.g?3:1)),po=q.g?[[q.u,1]]:[[q.ni>79?'vidaU':'vidaG',8],[q.ni>44?'manaU':'manaG',8]],se=['sello',q.g?5:2];
+  q.dos=q.pa.some(p=>p.t==='elige'); q.pr=q.dos?[{oro:o,da:[[...se],...po]},{oro:o,da:[[...se],...po]}]:[{oro:o,da:[[...se],...po]}] });
 {const M=(id,rico)=>{const q=CTO.find(q=>q.id===id),a=q.pr[rico],b=q.pr[1-rico];a.oro=Math.round(a.oro*1.6/50)*50;a.da[0]=['sello',1];b.da[0]=['sello',3]}; M('pozo',0);M('circo',0);M('dragon',1)} // aqui una de las dos opciones paga mas oro y la otra mas sellos
-export const POSC=Object.fromEntries(CTO.map(q=>[q.id,q])), FIN=99, LEJOSC=2.2, expC=(n,q)=>Math.round((expDe(n+1)-expDe(n))*.22*Math.min(1,(q.ni+10)/n));
+export const POSC=Object.fromEntries(CTO.map(q=>[q.id,q])), FIN=99, LEJOSC=2.2, expC=(n,q)=>Math.round((expDe(n+1)-expDe(n))*(q.g?.6:.22)*Math.min(1,(q.ni+10)/n));
 // el paso que sigue despues de i, saltando los del otro bando. Devuelve FIN si ya no hay
 export const sigueC=(q,i,e)=>{for(let k=i+1;k<q.pa.length;k++)if(q.pa[k].si===undefined||q.pa[k].si===e)return k;return FIN};
 export const segun=(v,e)=>Array.isArray(v)?v[e|0]:v;
 // que jefe mueve que paso: nombre del monstruo -> [historia, paso]
-export const JEFEC={}; CTO.forEach(q=>q.pa.forEach((p,i)=>{if(p.jf!==undefined)(JEFEC['jefe_'+p.jf]||(JEFEC['jefe_'+p.jf]=[])).push([q.id,i])}));
+// (en las grandes tambien lo que se caza y los varios jefes: [historia, paso, cual])
+export const JEFEC={}; {const m=(k,v)=>(JEFEC[k]||(JEFEC[k]=[])).push(v); CTO.forEach(q=>q.pa.forEach((p,i)=>{if(p.t==='caza')p.K.forEach(k=>m(k,[q.id,i]));else if(p.t==='varj')(p.jf||[]).forEach((f,b)=>m('jefe_'+f,[q.id,i,b]));else if(p.jf!==undefined&&p.jf!==null)m('jefe_'+p.jf,[q.id,i])}))}
+// el tercer numero de lo guardado: cuanto llevas de este paso (jefe o losas 1, caza cuantos, varios jefes una marca por cada uno)
+export const listoC=(p,v)=>p.t==='jefe'||p.t==='placas'?!!v:p.t==='caza'?v>=p.N:p.t==='varj'?v===(1<<p.J.length)-1:true;
+export const avanzaC=(H,k)=>{const r=[];if(H&&Object.hasOwn(JEFEC,k))for(const[id,i,b]of JEFEC[k]){const s=H[id];if(!s||s[0]!==i)continue;const p=POSC[id].pa[i],v=s[2]|0,w=p.t==='caza'?Math.min(p.N,v+1):b===undefined?1:v|1<<b;if(w!==v)r.push([POSC[id],p,w])}return r};
