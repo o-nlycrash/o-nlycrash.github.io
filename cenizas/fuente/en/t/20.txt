@@ -75,3 +75,11 @@
 =Pisa... con cuidado.=>Watch... your step.
 =Esta puerta... no se abre.=>This door... does not open.
 =Cinco llaves. ¡Ninguna es para ti!=>Five keys. None is for you!
+=Mi hacha siempre vuelve.=>My axe always comes back.
+=¡Despierten, mis muertos!=>Wake up, my dead!
+=¡Que arda mi salón!=>Let my hall burn!
+=Vuelvan a mí... mis cenizas.=>Come back to me... my ashes.
+=¡Fuera de mi bosque!=>Out of my forest!
+=Lleva tú... mi maldición.=>You carry... my curse.
+=Ven con mamá...=>Come to mama...
+=¡No pises el agua!=>Don't touch the water!
