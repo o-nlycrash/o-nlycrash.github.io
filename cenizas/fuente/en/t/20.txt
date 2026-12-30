@@ -83,3 +83,11 @@
 =Lleva tú... mi maldición.=>You carry... my curse.
 =Ven con mamá...=>Come to mama...
 =¡No pises el agua!=>Don't touch the water!
+=Cargo mi propia lápida.=>I carry my own tombstone.
+=Cuida esa vela... o acompáñame.=>Mind that candle... or join me.
+=¡Ahí va la montaña!=>Here comes the mountain!
+=De este lado... no queda nada.=>On this side... nothing stands.
+=Mis rosas también muerden.=>My roses bite too.
+=¿Adentro... o afuera?=>Inside... or outside?
+=El pantano... sube.=>The swamp... is rising.
+=Síganlo, mis lucecitas.=>Follow them, my little lights.
