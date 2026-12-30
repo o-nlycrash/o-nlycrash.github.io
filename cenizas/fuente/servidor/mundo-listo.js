@@ -492,7 +492,7 @@ var ASALTOS = [
 var topeAs = (a, n) => Math.min(n, Math.round(a.nv * 1.5 + 10));
 var DURAA = 25 * 6e4;
 var DURAG = 45 * 6e4;
-var GJ = [["Rasgo, el Primer Aullido", "rasgojB", 0], ["Osric, el Abanderado Muerto", "osricjB", 0], ["Brumgar, el Ariete", "brumgarjB", 0], ["Dorgrim, el Destronado", "dorgrimjB", 0], ["Sszarak, Lengua de Fango", "sszarakjB", 0], ["Nebkar, el Que Vino Andando", "nebkarjB", 0], ["Varga, la Contramaestre", "vargajB", 0], ["Uldra, Madre de Yetis", "uldrajB", 0], ["Pyrrax, el Asador", "dragB", [1.8, 0.6, 0.3]], ["Veldrin, el Juez Helado", "lichB", [0.65, 1, 1.6]], ["Moloq, el Fogonero", "demoB", [1.7, 0.5, 0.3]], ["La Abadesa de la Nada", "angeB", [0.6, 0.45, 0.85]]].map(([n, b, ti], i) => ({ k: "gj_" + i, n, b, ti, nv: Math.round(ASALTOS[i].nv * 1.2 + 4) }));
+var GJ = [["Rasgo, el Primer Aullido", "rasgojB", 0], ["Osric, el Abanderado Muerto", "osricjB", 0], ["Brumgar, el Ariete", "brumgarjB", 0], ["Dorgrim, el Destronado", "dorgrimjB", 0], ["Sszarak, Lengua de Fango", "sszarakjB", 0], ["Nebkar, el Que Vino Andando", "nebkarjB", 0], ["Varga, la Contramaestre", "vargajB", 0], ["Uldra, Madre de Yetis", "uldrajB", 0], ["Pyrrax, el Asador", "pyrraxjB", 0], ["Veldrin, el Juez Helado", "veldrinjB", 0], ["Moloq, el Fogonero", "moloqjB", 0], ["La Abadesa de la Nada", "abadesajB", 0]].map(([n, b, ti], i) => ({ k: "gj_" + i, n, b, ti, nv: Math.round(ASALTOS[i].nv * 1.2 + 4) }));
 var grande = (i) => {
   const a = ASALTOS[i], o = a.o;
   return { ...a, gran: 1, jefe: GJ[i].n, o: [o[0], o[1], [...o[1], ...o[0].map(([k, n]) => [k, Math.ceil(n / 2)])], o[2], o[3], [...o[3], ...o[2].map(([k, n]) => [k, Math.ceil(n / 2)])], [[GJ[i].k, 1], ...o[3].map(([k, n]) => [k, Math.ceil(n / 2)])]] };

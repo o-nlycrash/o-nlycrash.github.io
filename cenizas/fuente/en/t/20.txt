@@ -116,3 +116,11 @@
 =Duérmete ya, mi pequeño.=>Hush now, little one. Sleep.
 =¡Niños, vengan a jugar con la visita!=>Children, come play with our guest!
 =Varga, la Contramaestre=>Varga, the Boatswain
+=¡Vuelta y vuelta, que se quema!=>Flip it before it burns!
+=¡A ti te quiero bien cocido!=>I like you well done!
+=Pague su fianza, o pague con la vida.=>Pay your bail, or pay with your life.
+=¡Orden en la sala!=>Order in the court!
+=¡Más carbón a la caldera!=>More coal for the boiler!
+=¡Mira lo que tengo en la panza!=>Look what I've got in my belly!
+=Reza conmigo, por nadie.=>Pray with me, for no one.
+=No me mires.=>Do not look at me.

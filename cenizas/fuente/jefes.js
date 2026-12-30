@@ -3,7 +3,7 @@ import {clip,actor} from './anim.js'; import {otros} from './jefes2.js'; import 
 const R=Math.random,PI=Math.PI,hip=Math.hypot,cos=Math.cos,sin=Math.sin,min=Math.min,max=Math.max,sua=(a,b,x)=>{const u=min(1,max(0,(x-a)/(b-a)));return u*u*(3-2*u)};
 const BLA=[1,.96,.92],ORO=[1,.80,.34],AMB=[1,.52,.14],FUE=[1,.42,.08],ROJ=[1,.17,.08],EY=.755;
 // fuerza de cada jefe, medida con jugadores automaticos (dif.mjs y vence.mjs)
-const FUJ={gj_4:1.05,gj_5:.98,gj_6:1.12,gj_7:.92,gj_0:1.35,gj_1:1.3,gj_2:1.25,gj_3:1.12,e_24:1.05,e_25:.86,e_26:.88,e_27:.78,e_20:1.35,e_21:1.3,e_22:1.35,e_23:1.05,h_13:1.35,s_1:.92,s_2:.85,s_3:.83,s_4:.9,c8:1.62,c27:0.95,c29:0.88,c48:0.92,c50:0.9,c63:0.95,c67:1.32,c78:1.2,c90:0.85,c113:1.75,c135:1.15,c140:1.56,c145:1.25,c166:1.62,c167:1.3,c168:1.2,c169:1.32,c170:0.88,c175:1.1,c180:1.1,c191:1.25,c193:0.7,c196:1.1,c198:1.1,c200:1.1,c202:0.85};
+const FUJ={gj_8:.81,gj_9:.82,gj_10:.92,gj_11:.88,gj_4:1.05,gj_5:.98,gj_6:1.12,gj_7:.92,gj_0:1.35,gj_1:1.3,gj_2:1.25,gj_3:1.12,e_24:1.05,e_25:.86,e_26:.88,e_27:.78,e_20:1.35,e_21:1.3,e_22:1.35,e_23:1.05,h_13:1.35,s_1:.92,s_2:.85,s_3:.83,s_4:.9,c8:1.62,c27:0.95,c29:0.88,c48:0.92,c50:0.9,c63:0.95,c67:1.32,c78:1.2,c90:0.85,c113:1.75,c135:1.15,c140:1.56,c145:1.25,c166:1.62,c167:1.3,c168:1.2,c169:1.32,c170:0.88,c175:1.1,c180:1.1,c191:1.25,c193:0.7,c196:1.1,c198:1.1,c200:1.1,c202:0.85};
 import {dileJ} from './jefevoz.js';
 export const JA={},deJ=D=>JA[D.fir]||(typeof __PRUEBA__!=='undefined'&&__PRUEBA__?JA[D.glb]:undefined);/* los de eventos, grupo y Senda siguen como estaban hasta medir su dificultad */ // por cuerpo: {bas, L:[...], cada}
 const dif=(a,b)=>{const q=a-b;return Math.atan2(sin(q),cos(q))};
