@@ -1,5 +1,5 @@
 // Ataques de firma, novena tanda: los jefes de la Senda de las Cinco Puertas (Yrma, Ormund, Vrimar y Nhar).
-import {F,ponJ as pon,ya} from './fx.js'; import {figura,brota} from './figuras.js'; import {cuan} from './firma8.js'; import {firmas10} from './firma10.js'; import {firmas11} from './firma11.js';
+import {F,ponJ as pon,ya} from './fx.js'; import {figura,brota} from './figuras.js'; import {cuan} from './firma8.js'; import {firmas10} from './firma10.js'; import {firmas11} from './firma11.js'; import {firmas12} from './firma12.js';
 export function firmas9(G){ const {JA,K,U,hiere,empieza,acaba,zona,raya,abanico,tope,vale,yo,rG,rL,mira,lejos,so,mano,gol,bas,J,actor,R,PI,hip,cos,sin,min,max,sua,dif,EY,BLA,SEG,pend,tiembla}=G,{X,giro}=K,{escena,aro,polvo,flash,grietas,chis,cascotes}=U;
  const linea=(x0,y0,x1,y1,z,h,c,u=.2,z1=z)=>ya({tipo:F.HAZ,c,x:(x0+x1)/2,y:(y0+y1)/2,z:(z+z1)/2,w:hip(x1-x0,(y1-y0)*EY+(z1-z)*.65),h,r:Math.atan2((y1-y0)*EY+(z1-z)*.65,x1-x0),u}),
   cerco=(x,y,r,c,h=.12,n=30,z=.06)=>{for(let i=0;i<n;i++){const a=i/n*6.283,b=(i+1)/n*6.283;linea(x+cos(a)*r,y+sin(a)*r,x+cos(b)*r,y+sin(b)*r,z,h,c,.25)}},
@@ -114,7 +114,7 @@ export function firmas9(G){ const {JA,K,U,hiere,empieza,acaba,zona,raya,abanico,
      if(g>=1){s.fi=1;if(s.f)s.f.fin=1;flash(s.x,s.y,.8,1.6,N1)}}
     if(viv)return false;so('z_campana');e.cd=max(e.cd,1.2);return fin()}) };
   J('s_4',bas(3.0,[['h_at_backhand','izq'],['h_at_downward','piso'],['h_at_horizontal','der']],N1,N2),4.7,[{n:'cierra',f:cierra},{n:'llaves',f:llaves}]); }
- firmas10(G); firmas11(G);
+ firmas10(G); firmas11(G); firmas12(G);
  // Cindra ya tenia lo suyo: aliento, vuelo, corazon y cola de dragon
  { const C1=[1,.42,.10],C2=[1,.82,.35],GE=[['m_2h_magic_at_01',{T:1.0,ent:.2,hasta:2.7,quieto:1}],['c_jump_at',{T:.6,ent:.1,hasta:1.0}],['g_power_up',{T:1.0,g:1,ent:.2,hasta:3.4,quieto:1}],['h_at_360_low',{T:.75,ent:.12,hasta:1.3}]];
   JA.s_2={...bas(2.9,[['c_swiping','der'],['h_at_downward','piso'],['h_at_backhand','izq']],C1,C2),cada:5,L:JA.dragon.L.map((o,i)=>({...o,n:['aliento','vuelo','corazon','cola'][i],f:(e,p,fa)=>{o.f(e,p,fa);actor(e,GE[i][0],GE[i][1])}}))}; }

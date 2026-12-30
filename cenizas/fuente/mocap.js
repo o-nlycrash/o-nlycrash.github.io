@@ -29,7 +29,7 @@ export function posa(e,C,dt,vel,mir){ const m=C.m,op=C.op,c=MOV.c; m.c.fill(0);m
  if(loc>.001){suma(m,c[op.quieto||'c_breathing_idle'],C.t*(op.vq||1),loc*(1-C.w)+1e-5);if(C.w>.002){const f=C.fa/((an.n-1)/an.f); suma(m,an,f*(an.n-1)/an.f,loc*C.w*(1-C.k));if(C.k>.002)suma(m,co,f*(co.n-1)/co.f,loc*C.w*C.k)} m.c[0]*=1-C.w;m.c[2]*=1-C.w}
  if(C.X&&pX>0)accion(m,C.X.A,pX); if(C.A&&pA>0)accion(m,C.A,pA);
  const G=C.G,W=C.W,L=C.L,ab=op.abre||0; for(let i=0;i<NB;i++){const o=i*4;q1.set(m.q[o],m.q[o+1],m.q[o+2],m.q[o+3]).normalize();
-  if(i>=1&&i<=5){ if(mir&&loc>0){q2.setFromAxisAngle(EY,mir*(i<4?.18:.42)*(i<5?1:1)*max(.25,loc));q1.premultiply(q2)} if(op.joroba){q2.setFromAxisAngle(EZ,-op.joroba*(i<4?.35:i<5?.2:-.5));q1.premultiply(q2)} }
+  if(i>=1&&i<=5){ if(mir&&loc>0){q2.setFromAxisAngle(EY,mir*(i<4?.18:.42)*(i<5?1:1)*max(.25,loc));q1.premultiply(q2)} if(op.alza&&i>2){q2.setFromAxisAngle(EZ,op.alza*(i<4?.25:i<5?.6:1));q1.premultiply(q2)} if(op.joroba){q2.setFromAxisAngle(EZ,-op.joroba*(i<4?.35:i<5?.2:-.5));q1.premultiply(q2)} }
   if(ab&&i>=7&&i<=9||ab&&i>=11&&i<=13){q2.setFromAxisAngle(EX,i<10?ab:-ab);v1.set(0,-1,0).applyQuaternion(q1);q1.premultiply(q2)}
   G[i].copy(q1).multiply(C.base[i]); if(i)W[i].copy(C.R[i]).applyQuaternion(G[PA[i]]).add(W[PA[i]]);else W[0].set(C.p[0].x+m.c[0]*C.h,C.p[0].y+m.c[1]*C.h,C.p[0].z+m.c[2]*C.h)}
  // el pie mas bajo queda a la altura que tenia el actor
