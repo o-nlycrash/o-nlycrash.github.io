@@ -1,0 +1,45 @@
+<style>
+body{--es:460px}#c{width:calc(100% - var(--es))!important}
+#lat,#mini,#hud,#pjs,#chb,#mtb,#cha,#bol,#panz,#vis,#fps,#mis,#modos,#usa,#joy,#hab,#lib,#velo b,#dejo,#gui,#latb,#vbar,#luni,#bufos,#caido button,#aviso{display:none!important}
+body #barra,body.pc #barra,body.pc.uno #barra{left:calc(50% - var(--es)/2)!important;pointer-events:none}
+#barra :is(#ppag,#plib,#ph10,#ph11,#ph5,#ph6,#ph7,#ph8,#ph9,#ph13){display:none!important}
+#lugar{left:18px!important;right:auto!important;transform:none!important}
+#caido,#tie section{margin-right:var(--es)}#ets{z-index:1}
+#es_p{position:fixed;z-index:20;inset:0 0 0 auto;width:var(--es);padding:14px 16px;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;gap:11px;background:linear-gradient(#1c1510,#0f0c0a);border-left:3px solid #7a5326;color:#f3e2c0;font-family:inherit}
+#es_p[hidden]{display:none}
+#es_ca{position:relative;aspect-ratio:1.28;border:2px solid #7a5326;border-radius:8px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#5a3a22,#1c120c)}
+#es_f{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%);aspect-ratio:1;opacity:0;transition:opacity .5s;-webkit-mask:radial-gradient(circle at 50% 46%,#000 52%,transparent 71%);mask:radial-gradient(circle at 50% 46%,#000 52%,transparent 71%)}#es_f.si{opacity:1}
+#es_ia{position:absolute;left:9px;top:9px;padding:3px 9px;font-size:14px;font-weight:700;color:#0c1a20;background:#7fd4ff;border-radius:4px}
+#es_vi{position:absolute;right:9px;top:9px;display:flex;align-items:center;gap:7px;padding:3px 9px;font-size:14px;font-weight:700;color:#fff;background:#b3231b;border-radius:4px}#es_vi::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+#es_t{position:absolute;inset:auto 0 0;padding:26px 12px 9px;font-size:clamp(16px,1.15vw,21px);line-height:1.25;text-align:center;text-wrap:balance;color:#fff;background:linear-gradient(transparent,#000c 45%)}#es_t[hidden]{display:none}
+#es_no{display:flex;align-items:baseline;justify-content:space-between;gap:10px}#es_n{font-size:clamp(28px,2.4vw,42px);line-height:1;font-weight:700;color:#ffd98a}#es_no span{font-size:20px;white-space:nowrap}#es_nv{color:#ffd98a}
+#es_s{display:flex;justify-content:space-between;align-items:center;font-size:18px;color:#d8c39a}#es_h{display:flex;gap:5px}#es_h svg{width:27px;height:27px;fill:#e0382c;stroke:#2a0a07;stroke-width:1.5}#es_h .no{fill:#3a2c25}
+#es_me{font-size:17px;color:#d8c39a}#es_me b{display:block;color:#f3e2c0;font-weight:600}#es_me i{display:block;height:9px;margin-top:5px;background:#33261c;border-radius:5px;overflow:hidden}#es_mb{display:block;height:100%;background:#e08a3a;transform-origin:0 0;transform:scaleX(0);transition:transform .6s}
+#es_ch{min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;border-top:1px solid #4a3423;padding-top:8px}#es_e{font-size:14px;color:#a8946c;margin:0 0 auto}#es_c p{margin:5px 0 0;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+#es_ju{padding:10px 12px;text-align:center;font-size:18px;line-height:1.25;background:#3b2413;border:1px solid #d08a3a;border-radius:7px}#es_ju b{display:block;font-size:clamp(17px,1.35vw,24px);color:#ffd98a}
+#es_g{position:fixed;z-index:4;left:0;top:0;max-width:330px;padding:9px 14px;font-size:20px;line-height:1.2;text-align:center;text-wrap:balance;color:#1b120b;background:#f6ead0;border:2px solid #1b120b;border-radius:12px;pointer-events:none}#es_g[hidden]{display:none}
+#es_v{position:fixed;z-index:12;left:calc(50% - var(--es)/2);top:16px;width:min(760px,calc(100% - var(--es) - 60px));transform:translate(-50%,-130%);transition:transform .35s cubic-bezier(.2,.9,.3,1.1);padding:12px 16px 15px;text-align:center;background:#17110cf2;border:2px solid #d08a3a;border-radius:10px;color:#f3e2c0}#es_v.si{transform:translate(-50%,0)}
+#es_vq{font-size:32px;line-height:1.1;font-weight:700;color:#ffd98a}#es_vo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:9px}#es_vo div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px 12px;font-size:22px;font-weight:700;color:#fff;border-radius:7px;transition:opacity .3s,outline-color .3s;outline:3px solid transparent}#es_vo i{font-style:normal;font-size:32px;line-height:1}#es_vo u{text-decoration:none;font-size:26px}#es_vo div:first-child{background:#a82d22}#es_vo div:last-child{background:#235fa8}
+#es_v.gA #es_vo div:last-child,#es_v.gB #es_vo div:first-child{opacity:.3}#es_v.gA #es_vo div:first-child,#es_v.gB #es_vo div:last-child{outline-color:#ffd98a}
+#es_vr{height:6px;margin-top:10px;background:#33261c;border-radius:3px;overflow:hidden}#es_vt{height:100%;background:#ffd98a;transform-origin:0 0}
+#es_ce{position:fixed;z-index:30;inset:0 var(--es) 0 0;display:grid;align-content:center;justify-items:center;gap:26px;background:#07090ce8;color:#f3e2c0;text-align:center}#es_ce[hidden]{display:none}#es_ce h2{margin:0;font-size:46px;color:#ffd98a}#es_ce p{margin:0;font-size:22px}
+#es_cl{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;max-width:900px}.tu{width:220px;padding:34px 14px 18px;background:linear-gradient(#565c63,#33383d);border:3px solid #16191c;border-radius:110px 110px 8px 8px}.tu b,.tu span,.tu i{display:block}.tu b{font-size:25px;color:#fff}.tu span{margin-top:7px;font-size:17px}.tu i{margin-top:5px;font-size:15px;color:#c9ced3}.tu.nu{outline:3px solid #e08a3a;outline-offset:3px}
+</style>
+<div id="es_g" hidden></div>
+<div id="es_v" role="status"><div id="es_vq"></div><div id="es_vo"><div><i>A</i><span id="es_va"></span><u id="es_na">0</u></div><div><i>B</i><span id="es_vb"></span><u id="es_nb">0</u></div></div><div id="es_vr"><div id="es_vt"></div></div></div>
+<div id="es_ce" hidden><h2>Aquí descansan los valientes</h2><div id="es_cl"></div><p>Ya viene el siguiente de la familia…</p></div>
+<aside id="es_p"><div id="es_ca"><canvas id="es_f"></canvas><span id="es_ia">PERSONAJE DE IA</span><span id="es_vi">EN VIVO</span><div id="es_t" hidden></div></div>
+<div id="es_no"><b id="es_n">Valentín</b><span>Nivel <b id="es_nv">1</b></span></div>
+<div id="es_s"><span id="es_h"><svg viewBox="0 0 24 24"><path d="M12 21S3 14.500 3 8.500A4.800 4.800 0 0 1 12 6a4.800 4.800 0 0 1 9 2.500C21 14.500 12 21 12 21z"/></svg><svg viewBox="0 0 24 24"><path d="M12 21S3 14.500 3 8.500A4.800 4.800 0 0 1 12 6a4.800 4.800 0 0 1 9 2.500C21 14.500 12 21 12 21z"/></svg><svg viewBox="0 0 24 24"><path d="M12 21S3 14.500 3 8.500A4.800 4.800 0 0 1 12 6a4.800 4.800 0 0 1 9 2.500C21 14.500 12 21 12 21z"/></svg></span><span>Bajas <b id="es_b">0</b></span><span>Muertes <b id="es_m">0</b></span></div>
+<div id="es_me">Su meta<b id="es_mt"></b><i><span id="es_mb"></span></i></div>
+<div id="es_ch"><p id="es_e"></p><div id="es_c"></div></div>
+<div id="es_ju">Juega gratis, sin descargar<b>o-nlycrash.github.io/cenizas</b></div></aside>
+<div id="es_i" hidden></div>
+<script>
+{const S=':estrella',u=new URL(location.href);if(!u.searchParams.has('dbg')){u.searchParams.set('dbg','');history.replaceState(null,'',u)}
+let n=0;try{n=(JSON.parse(localStorage.getItem('cenizas-estrella'))||{}).tumbas.length}catch(e){}
+try{const m=JSON.parse(localStorage.getItem('cenizas-estrella'))||{};if(m.nuevo){for(const k of Object.keys(localStorage))if(k.endsWith(S))localStorage.removeItem(k);delete m.nuevo;localStorage.setItem('cenizas-estrella',JSON.stringify(m))}}catch(e){}
+window.CZ={suf:S,voc:0,n:'Valentin',inv:true,red:null,look:{s:0,g:4,a:0,c:[-1,-1,-1,-1,-1,-1],x:[-1,-1,-1]},estado:''};window.CZL=1;
+const go=()=>{const j=document.createElement('script');j.src='estrella-juego.js?v=__V__';document.body.append(j)};
+if(/[?&]ya/.test(location.search))go();else{const c=document.getElementById('carga'),m=document.getElementById('msg'),b=document.createElement('button');m.textContent='';b.id='recar';b.textContent='Empezar la transmisión';b.onclick=()=>{b.remove();m.textContent='Despertando a Valentín…';go()};m.after(b)}}
+</script>
