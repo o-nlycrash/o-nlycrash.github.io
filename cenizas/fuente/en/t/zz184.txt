@@ -1,0 +1,48 @@
+=si caes, salva tu mochila y se rompe=>if you fall, saves your backpack and breaks
+=de 5. Cada una hace que pierdas 15 % menos experiencia y práctica si caes. No cuidan la mochila. Se gastan todas al caer.=>of 5. Each one makes you lose 15% less experience and skill if you fall. They don't protect your backpack. All are used up when you fall.
+=Lo llevas puesto. Si caes se rompe y tu mochila se queda contigo.=>You're wearing it. If you fall, it breaks and your backpack stays with you.
+=Lo tienes guardado: póntelo para que te proteja.=>You have it stored: wear it so it protects you.
+=Póntelo y, si caes, no se te cae la mochila ni el oro que lleves. Se rompe al usarse y hay que comprar otro. Solo uno a la vez.=>Wear it and, if you fall, you won't drop your backpack or the gold you carry. It breaks when used, and then you buy another. Only one at a time.
+=Antes del nivel 8 la mochila no se cae.=>Before level 8 your backpack doesn't drop.
+=Llevas puesto el amuleto del alma. Si caes, tu mochila está a salvo.=>You're wearing the soul amulet. If you fall, your backpack is safe.
+=Está en tu mochila. Póntelo para que te proteja: quítate antes el amuleto que llevas.=>It's in your backpack. Wear it so it protects you: take off your current amulet first.
+=Ya tienes un amuleto del alma. Solo puedes tener uno a la vez.=>You already have a soul amulet. You can only have one at a time.
+=Tu amuleto del alma se rompió, pero tu mochila sigue contigo. Compra otro en un templo.=>Your soul amulet broke, but your backpack is still with you. Buy another at a temple.
+=Con el amuleto del alma. Lo vende el sacerdote de cualquier templo desde el nivel 8. Llévalo puesto: si caes se rompe, pero la mochila y el oro se quedan contigo. Es uno a la vez; cuando se gaste, compras otro. Si tienes la marca roja por matar jugadores, se cae siempre. Lo más fácil: guarda el oro en el banco antes de ir a cazar.=>With the soul amulet. The priest in any temple sells it from level 8. Wear it: if you fall it breaks, but your backpack and gold stay with you. One at a time; when it's used up, buy another. If you have the red mark for killing players, your backpack always drops. Easiest of all: put your gold in the bank before you go hunting.
+=Pierdes experiencia, más o menos media hora de caza. Las bendiciones del templo bajan esa pérdida: hasta cinco, y se gastan todas al caer. La mochila y el oro que lleves los cuida el amuleto del alma, no las bendiciones. El oro del banco no se toca.=>You lose experience, about half an hour of hunting. Temple blessings lower that loss: up to five, and all are used up when you fall. Your backpack and the gold you carry are protected by the soul amulet, not by blessings. Gold in the bank is never touched.
+=Habla con el sacerdote del templo y paga la residencia. Es un solo pago y desde ese momento revives ahí. Si después quieres vivir en otra ciudad, pagas la de esa ciudad. Con el sacerdote también te curas gratis, las veces que quieras.=>Talk to the temple priest and pay for residency. It's a single payment, and from then on you revive there. If you later want to live in another city, you pay for that one. The priest also heals you for free, as often as you like.
+=Puedo curarte, y también bendecirte: cada bendición hace que pierdas menos experiencia si caes. Para no tirar la mochila, llévate un amuleto del alma.=>I can heal you, and bless you too: each blessing makes you lose less experience if you fall. To keep your backpack, take a soul amulet.
+=El Sepulturero=>The Gravekeeper
+=¡Venciste al Sepulturero!=>You defeated the Gravekeeper!
+=¡Los muertos salieron del cementerio!=>The dead have left the graveyard!
+=Arrastra el dedo por la pantalla y camina hasta la luz.=>Drag your finger on the screen and walk to the light.
+=Camina hasta la luz con W A S D o con clic en el suelo.=>Walk to the light with W A S D or by clicking the ground.
+=¡Una rata! Deja apretado el botón rojo grande para pegarle.=>A rat! Hold the big red button to hit it.
+=¡Una rata! Haz clic en ella, o deja apretado Espacio y apunta con el ratón.=>A rat! Click on it, or hold Space and aim with the mouse.
+=¡Vienen tres juntos! Cada tercer golpe seguido es un remate y pega más fuerte.=>Three at once! Every third hit in a row is a finisher and hits harder.
+=Arrastra el botón rojo para apuntar.=>Drag the red button to aim.
+=Pegas hacia donde está el ratón.=>You hit toward the mouse.
+=¡El Sepulturero! Cuando el suelo se ponga rojo, sal de ahí corriendo. Si te baja la vida,=>The Gravekeeper! When the ground turns red, run out of it. If your health gets low,
+=toca la poción roja.=>tap the red potion.
+=pulsa F1: es la poción roja.=>press F1: that's the red potion.
+=¡Le ganaste a tu primer jefe! Sigue la flecha hasta el templo y=>You beat your first boss! Follow the arrow to the temple and
+=«Hablar con Padre Osric». Pídele ayuda: te cura gratis.=>"Talk to Father Osric". Ask for help: he heals you for free.
+=Ganaste 250 de oro, 5 pociones de vida y experiencia.=>You earned 250 gold, 5 health potions and experience.
+=Saltar=>Skip
+=Alguien te cuida: recuperas vida. En una pelea de verdad usa la poción roja a tiempo.=>Someone is watching over you: you recover health. In a real fight, use the red potion in time.
+=Curarte es gratis=>Healing is free
+=El sacerdote de cualquier templo te devuelve toda la vida y el maná. No cobra nunca y puedes volver las veces que quieras.=>The priest in any temple restores all your health and mana. It never costs anything, and you can come back as often as you like.
+=Tu ciudad=>Your city
+=Si caes, revives en el templo de la ciudad donde eres residente. Ahora es el Pueblo de las Cenizas. Para vivir en otra ciudad pagas una sola vez, en su templo.=>If you fall, you revive in the temple of the city where you're a resident. Right now that's the Village of Ashes. To live in another city you pay once, at its temple.
+=Tu mochila=>Your backpack
+=Desde el nivel 8, si caes se te cae la mochila con todo, oro incluido. El amuleto del alma lo evita: póntelo y se rompe él en vez de caerse la mochila. Lo vende el sacerdote, uno a la vez. Al nivel 8 cuesta=>From level 8, if you fall you drop your backpack with everything in it, gold included. The soul amulet prevents that: wear it and it breaks instead of your backpack dropping. The priest sells it, one at a time. At level 8 it costs
+=Tu experiencia=>Your experience
+=Al caer también pierdes un poco de experiencia. Las bendiciones del templo bajan esa pérdida. Puedes llevar hasta cinco y se gastan al caer.=>You also lose a little experience when you fall. Temple blessings lower that loss. You can carry up to five, and they're used up when you fall.
+=Tu oro=>Your gold
+=El oro que guardas en el banco nunca se pierde. Guárdalo antes de ir a una cueva difícil.=>Gold you keep in the bank is never lost. Store it before going into a hard cave.
+=Y ahora, a jugar=>Now go play
+=Abre el mapa y toca un lugar: caminas solo hasta allá. Los vecinos con «!» dan misiones, tu maestro te enseña habilidades y el herrero vende equipo. Tobías tiene tu primera misión.=>Open the map and tap a place: you walk there on your own. Townsfolk with "!" give quests, your trainer teaches you skills and the blacksmith sells gear. Tobias has your first quest.
+=¡Listo!=>Done!
+=· si caes, salva tu mochila=>· if you fall, saves your backpack
+=Llévalo puesto: si caes, tu mochila y tu oro se quedan contigo. Se rompe al usarse y solo puedes tener uno.=>Wear it: if you fall, your backpack and gold stay with you. It breaks when used, and you can only have one.
+=Desde ahora, si mueres se te cae la mochila. Guarda el oro en el banco y cómprale al sacerdote un amuleto del alma: si caes se rompe él, no tu mochila.=>From now on, you drop your backpack when you die. Put your gold in the bank and buy a soul amulet from the priest: if you fall, the amulet breaks and your backpack stays.

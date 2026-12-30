@@ -38,4 +38,4 @@ export const puesto=s=>{ let x=(s*2654435761)>>>0; const r=()=>{x=(Math.imul(x^x
  for(let v=0;v<4;v++){const j=F[Math.floor(r()*F.length*(v<2?.5:1))],q=FAMI[j].q,k=PFAM[Math.floor(r()*PFAM.length)]+'_'+q;if(R.some(z=>z.k===k))continue;R.push({k,n:1,p:Math.round(EQ[k].vende*7/1000)*1000,c:1})}
  const J=Object.keys(EQ).filter(k=>k[2]==='_'&&/^a[mn]_/.test(k)&&EQ[k].raro),jk=J[Math.floor(r()*J.length)];R.push({k:jk,n:1,p:Math.round(EQ[jk].vende*5/1000)*1000,c:1});
  const M=['cuernod','escamad','nucleog','venda','colmilloo','aguijon','perla','cuerno'];for(let v=0;v<2;v++){const k=M.splice(Math.floor(r()*M.length),1)[0];R.push({k,n:15,p:Math.round(PAGA[k]*15*4/100)*100,c:6})}
- R.push({k:'sello',n:2,p:6000,c:8},{k:'am_alma',n:1,p:9000,c:6}); return R };
+ R.push({k:'sello',n:2,p:6000,c:8}); return R };

@@ -277,4 +277,5 @@ Ese eres tú.|That's you.
 {0} está muy lejos, al sureste.|{0} is very far away, to the southeast.
 {0} está muy lejos, al sureste, bajo tierra.|{0} is very far away, to the southeast, underground.
 {0} está muy lejos, al sureste, en la superficie.|{0} is very far away, to the southeast, on the surface.
-El ataque básico ahora va aparte y en tu barra cabe una habilidad más. Abre el libro para verlas.|The basic attack now has its own button and your bar holds one more skill. Open the book to see them.`;
+El ataque básico ahora va aparte y en tu barra cabe una habilidad más. Abre el libro para verlas.|The basic attack now has its own button and your bar holds one more skill. Open the book to see them.
+Ya tienes un amuleto del alma. Solo puedes tener uno a la vez.|You already have a soul amulet. You can only have one at a time.`;

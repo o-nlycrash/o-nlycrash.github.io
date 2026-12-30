@@ -11,7 +11,7 @@ const TALEN=[[null,0,1,2],[null,0,1,2,4],[1,2,4,5,7],[4,5,7,8],[3,5,6,8,9],[3,6,
 export const talEn=j=>TALEN[j].map(c=>c===null?'Pueblo de las Cenizas':CID[c]);
 // la siguiente linea que le toca a alguien de nivel n y no se vende aqui
 export const sigTal=(n,c)=>{const j=TALLER.findIndex(f=>f.nv>n);const L=[];for(const q of[j-1,j])if(q>=0&&TALLER[q]&&!TALEN[q].includes(c))L.push(q);return L};
-export const vendeAqui=(k,c)=>{const e=EQ[k];return!!e.p&&!e.nov&&(e.joy!==undefined?c!==null:e.tal!==undefined?TALEN[e.tal].includes(c):sencillo(k)?SENC.includes(c):c!==null&&(FORJA[c]||[]).includes(e.fam))};
+export const vendeAqui=(k,c)=>{const e=EQ[k];return!e.alma&&!!e.p&&!e.nov&&(e.joy!==undefined?c!==null:e.tal!==undefined?TALEN[e.tal].includes(c):sencillo(k)?SENC.includes(c):c!==null&&(FORJA[c]||[]).includes(e.fam))};
 export const dondeVenden=k=>EQ[k].joy!==undefined?'Herreros de todas las ciudades':EQ[k].tal!==undefined?'Herreros de '+talEn(EQ[k].tal).join(', ').replace(/, ([^,]*)$/,' y $1'):sencillo(k)?'Borgan y los herreros de Valdoria, Lirien, Khazgar, Vadoscuro y Edrath':'Herreros de '+CID.filter((_,c)=>FORJA[c].includes(EQ[k].fam)).join(', ').replace(/, ([^,]*)$/,' y $1');
 export const pagan=k=>PAGAN[EQ[k]&&EQ[k].fam]||null;
 export const dondePagan=k=>{const p=pagan(k);return p?p.map(c=>CID[c]).join(' y '):''};

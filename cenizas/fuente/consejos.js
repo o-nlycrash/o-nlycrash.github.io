@@ -3,7 +3,7 @@ export const CONS=[
  [5,'Tu maestro ya puede enseñarte más hechizos. Con el libro los pones en la barra.'],
  [9,'Ya puedes aprender tu poder de control: junta, levanta o atrapa a los enemigos. Úsalo antes de tu golpe más fuerte.'],
  [6,'No pelees sin tus criaturas: ellas aguantan los golpes por ti. Si caen, llámalas otra vez.',4],
- [8,'Desde ahora, si mueres se te cae la mochila. Guarda el oro en el banco y compra bendiciones en el templo.'],
+ [8,'Desde ahora, si mueres se te cae la mochila. Guarda el oro en el banco y cómprale al sacerdote un amuleto del alma: si caes se rompe él, no tu mochila.'],
  [12,'Desde ahora los monstruos cargan golpes fuertes. Al ver la marca roja en el suelo tienes menos de un segundo para salir. También puedes aturdirlos.'],
  [14,'Los que atacan de lejos lanzan olas en línea recta. No te quedes frente a ellos: da un paso al lado.'],
  [20,'Ya pueden atacarte otros jugadores fuera de las ciudades. Entra a un grupo o a un clan para no andar solo.'],

@@ -1,0 +1,67 @@
+=¡De mi foso nadie sale caminando!=>Nobody walks out of my pit!
+=¡Ven acá!=>Come here!
+=¡De aquí no sale nadie!=>No one gets out of here!
+=Shhh... te oigo respirar.=>Shhh... I can hear you breathing.
+=Quédate... mis hijos tienen hambre.=>Stay... my children are hungry.
+=¡Nazcan!=>Hatch!
+=¡Reyes, levántense!=>Kings, arise!
+=Seis reyes cayeron antes que yo.=>Six kings fell before me.
+=¡A un lado, que van las vagonetas!=>Out of the way, carts coming through!
+=¡Fuego en el hoyo!=>Fire in the hole!
+=¡Sube, marea!=>Rise, tide!
+=El lago nunca devuelve lo que toma.=>The lake never gives back what it takes.
+=¡Al yunque!=>To the anvil!
+=Te voy a dejar como nuevo... a martillazos.=>I'll make you good as new... with my hammer.
+=¡El sol me obedece!=>The sun obeys me!
+=Por esta garganta... no pasa nadie.=>Through this gorge... no one passes.
+=Borraron mi nombre... ahora borro el tuyo.=>They erased my name... now I erase yours.
+=¡Arena, trágalo!=>Sand, swallow him!
+=¡Ven aquí!=>Come here!
+=La selva ya probó tu sangre.=>The jungle has tasted your blood.
+=¡Fuego a estribor!=>Fire to starboard!
+=Mi barco se hundió... yo no.=>My ship went down... I didn't.
+=Mírate bien... antes de romperte.=>Take a good look... before you break.
+=¡Arrodíllate!=>Kneel!
+=¡Cuidado con mi corona!=>Careful with my crown!
+=Mi padre dijo que no. ¡Yo dije que sí!=>My father said no. I said yes!
+=Saca una hoja. Hay examen.=>Take out a sheet. There's a test.
+=¡Reprobado!=>You failed!
+=¡Mírame brillar!=>Watch me shine!
+=Todo corazón... termina por romperse.=>Every heart... breaks in the end.
+=¡Arde... y da las gracias!=>Burn... and say thank you!
+=Yo le di el fuego al rey.=>I gave the king his fire.
+=¡Agárrense, que se inclina!=>Hold on, she's tilting!
+=¡Yo no abandono mi barco!=>I don't abandon my ship!
+=No... te muevas.=>Don't... move.
+=Te estoy viendo.=>I'm watching you.
+=¡Mi papá era más grande que tú!=>My dad was bigger than you!
+=¡Te aplasto!=>I squash you!
+=Baila conmigo.=>Dance with me.
+=¡Aquí el viento es mío!=>Here, the wind is mine!
+=¡Este nido es mío!=>This nest is mine!
+=Ah... ah... ¡Achís!=>Ah... ah... Achoo!
+=¿Dónde quedó la corona?=>Where did the crown go?
+=Pase, pase... ¡alfombra roja!=>Come in, come in... red carpet!
+=Tu corazón... huele rico.=>Your heart... smells delicious.
+=¡Dámelo!=>Give it to me!
+=Cinco minutitos más...=>Five more minutes...
+=¡Ya déjenme dormir!=>Let me sleep already!
+=¡Hermanas, a cazar!=>Sisters, to the hunt!
+=Con tres patas... me sobra una.=>Three legs... one more than I need.
+=Me quitaron mi luna...=>They took my moon...
+=¡Entonces que caiga otra!=>Then let another one fall!
+=¡Te escuché! ... escuché ... ché ...=>I heard you! ... heard you ... you ...
+=¿Quién anda ahí? ... ahí ... ahí ...=>Who goes there? ... there ... there ...
+=¡Sube la presión!=>Pressure's rising!
+=¡A comer, que se enfría!=>Eat up, it's getting cold!
+=Yo encontré la puerta...=>I found the door...
+=¡El último se queda aquí!=>The last one stays here!
+=¡Hermanos, ayúdenme!=>Brothers, help me!
+=Éramos cinco... me escondí.=>There were five of us... I hid.
+=Hay que podar... lo que sobra.=>We must prune... what's left over.
+=¡Crezcan, mis calabacitas!=>Grow, my little pumpkins!
+=num frj=>num frj
+=Root=>Root
+=Tail_=>Tail_
+=Neck=>Neck
+=Hips Spine Spine1 Spine2 Neck Head LeftShoulder LeftArm LeftForeArm LeftHand RightShoulder RightArm RightForeArm RightHand LeftUpLeg LeftLeg LeftFoot LeftToeBase RightUpLeg RightLeg RightFoot RightToeBase=>Hips Spine Spine1 Spine2 Neck Head LeftShoulder LeftArm LeftForeArm LeftHand RightShoulder RightArm RightForeArm RightHand LeftUpLeg LeftLeg LeftFoot LeftToeBase RightUpLeg RightLeg RightFoot RightToeBase

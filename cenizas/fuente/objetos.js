@@ -63,7 +63,7 @@ export const FAMI=[{q:'r',nv:25,n:'rúnica',m:'rúnico',c:['#5a6f9c','#b9d2ff','
 for(const k of['filoS','huesosB','cetroS','baculoS','farolS','punoS','punoC','eszarza','cornam','corazaM','tunicaM','filoC','infiernoB','cetroC','baculoC','farolC','yelmoG','mantoB','coronaC','botasM'])EQ[k].raro=1;
 // amuletos y anillos: los lleva cualquiera. red: % menos de daño que recibes, dmg: % mas de daño, rv y rm: recuperas mas vida o mana, alma: te protege al caer y se rompe, marca: se cambia por marcas de caza
 {const A=(k,o)=>{EQ[k]={s:k[1]==='m'?'amuleto':'anillo',v:T,t:0,p:0,...o}};
- A('am_colmillo',{nv:5,arm:1,red:1,p:700});A('am_alma',{nv:10,alma:1,p:6000});A('am_plata',{nv:25,arm:2,red:2,p:6500});A('am_cazador',{nv:40,red:3,poder:1.03,vende:3000,marca:45});A('am_fuego',{nv:70,red:4,poder:1.04,vende:22000,raro:1});A('am_eclipse',{nv:130,red:6,poder:1.05,vende:90000,raro:1});A('am_estrella',{nv:260,red:8,poder:1.07,vende:320000,raro:1});
+ A('am_colmillo',{nv:5,arm:1,red:1,p:700});A('am_alma',{nv:8,alma:1,p:6000,vende:300});A('am_plata',{nv:25,arm:2,red:2,p:6500});A('am_cazador',{nv:40,red:3,poder:1.03,vende:3000,marca:45});A('am_fuego',{nv:70,red:4,poder:1.04,vende:22000,raro:1});A('am_eclipse',{nv:130,red:6,poder:1.05,vende:90000,raro:1});A('am_estrella',{nv:260,red:8,poder:1.07,vende:320000,raro:1});
  A('an_vida',{nv:8,rv:1,p:900});A('an_mana',{nv:8,rm:.6,p:900});A('an_viento',{nv:20,vel:1.06,p:7500});A('an_cazador',{nv:30,rv:.6,rm:.4,dmg:2,vende:2000,marca:30});A('an_brasa',{nv:60,dmg:4,vende:18000,raro:1});A('an_luna',{nv:120,dmg:6,rm:.5,vende:80000,raro:1});A('an_titan',{nv:250,dmg:8,rv:.5,rm:.5,vende:300000,raro:1});
 // joyas de taller (v181): se compran en cualquier ciudad y quedan un poco por debajo de las que sueltan los monstruos
  [['del viajero',45,25e3,{red:3,arm:2},{dmg:3}],['del juramento',90,9e4,{red:4,poder:1.02},{dmg:4,rv:.3}],['de la vigilia',150,32e4,{red:5,poder:1.03},{dmg:5,rm:.4}],['de la frontera',230,9e5,{red:6,poder:1.04},{dmg:6,rv:.4,rm:.3}],['del último puerto',340,22e5,{red:7,poder:1.05},{dmg:7,rv:.5,rm:.4}]].forEach(([n,nv,p,a,b],j)=>{A('am_t'+(j+1),{nv,p,...a,joy:j,nom:'Amuleto '+n});A('an_t'+(j+1),{nv,p,...b,joy:j,nom:'Anillo '+n})})}
@@ -92,6 +92,8 @@ export const TOPE=10, SEGURA=5, forja=(k,m)=>{const e=EQ[k],b=Math.max(e.tal!==u
 export const UNICO=n=>Object.keys(EQ).filter(k=>EQ[k].uni===n), PFAM=['esp','bal','cet','bac','far','pun','esc','yel','cas','cap','dia','cor','bri','tun','pie','bot'];
 export const suma=(k,m)=>{const e=EQ[k];return{ha:e.ha||0,he:e.he||0,hm:e.hm||0,cr:e.cr||0,lv:e.lv||0,lm:e.lm||0,res:e.res||null,atk:e.atk?e.atk+Math.round(Math.max(m*2,e.atk*m*.01)):0,vara:e.vara?e.vara.map(x=>Math.round(x*(1+Math.min(m,5)*.07+Math.max(0,m-5)*.03))):null,arm:(e.arm||0)+(e.arm?m:0),def:e.def?e.def+Math.min(m,5)*.02+Math.max(0,m-5)*.01:0,poder:(e.poder||1)+(e.s==='arma'&&!(e.v[0]===0)?m*.02:0),vel:e.vel||1,red:e.red||0,dmg:e.dmg||0,rv:e.rv||0,rm:e.rm||0,alma:e.alma||0}};
 export const bendicion=n=>50+n*25;
+// el amuleto del alma: uno a la vez. Cuesta segun tu nivel para que todos puedan pagarlo
+export const precioAlma=n=>Math.min(6000,Math.max(800,n*150));
 
 // parte de pago: al comprar una pieza mejor, el herrero recibe la que llevas puesta por el 70 % de su precio (35 % si es de taller) y la mitad de lo gastado en la forja
 export const credito=(x,k)=>{const e=x&&EQ[x[0]],n=EQ[k];if(!e||!n||e.s!==n.s||!e.p||!n.p||e.p>=n.p)return 0;let c=e.p*(e.tal===undefined?.7:.35);for(let m=0;m<x[1];m++)c+=forja(x[0],m).oro*.5;return Math.floor(Math.min(c,n.p*.8))};

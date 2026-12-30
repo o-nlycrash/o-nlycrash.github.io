@@ -375,7 +375,7 @@ for (const k of ["filoS", "huesosB", "cetroS", "baculoS", "farolS", "punoS", "pu
     EQ[k] = { s: k[1] === "m" ? "amuleto" : "anillo", v: T, t: 0, p: 0, ...o };
   };
   A("am_colmillo", { nv: 5, arm: 1, red: 1, p: 700 });
-  A("am_alma", { nv: 10, alma: 1, p: 6e3 });
+  A("am_alma", { nv: 8, alma: 1, p: 6e3, vende: 300 });
   A("am_plata", { nv: 25, arm: 2, red: 2, p: 6500 });
   A("am_cazador", { nv: 40, red: 3, poder: 1.03, vende: 3e3, marca: 45 });
   A("am_fuego", { nv: 70, red: 4, poder: 1.04, vende: 22e3, raro: 1 });
@@ -416,6 +416,7 @@ var forja = (k, m) => {
 };
 var PFAM = ["esp", "bal", "cet", "bac", "far", "pun", "esc", "yel", "cas", "cap", "dia", "cor", "bri", "tun", "pie", "bot"];
 var bendicion = (n) => 50 + n * 25;
+var precioAlma = (n) => Math.min(6e3, Math.max(800, n * 150));
 var credito = (x, k) => {
   const e = x && EQ[x[0]], n = EQ[k];
   if (!e || !n || e.s !== n.s || !e.p || !n.p || e.p >= n.p) return 0;
@@ -644,7 +645,7 @@ var puesto = (s) => {
     const k = M2.splice(Math.floor(r() * M2.length), 1)[0];
     R2.push({ k, n: 15, p: Math.round(PAGA[k] * 15 * 4 / 100) * 100, c: 6 });
   }
-  R2.push({ k: "sello", n: 2, p: 6e3, c: 8 }, { k: "am_alma", n: 1, p: 9e3, c: 6 });
+  R2.push({ k: "sello", n: 2, p: 6e3, c: 8 });
   return R2;
 };
 
@@ -1444,7 +1445,7 @@ function ponArb(i, a) {
 }
 D2.forEach((h, i) => ponArb(i, h.arb));
 var AJB = globalThis.AJB_ || [[1.455, 2.168, 2.78, 3.066, 2.578, 2.335, 2.085, 1.77, 1.615, 1.396, 1.278, 1.174, 1.072, 1, 1], [2.02, 2.679, 3.138, 3.941, 3.315, 3.004, 2.683, 2.277, 2.083, 1.801, 1.648, 1.511, 1.378, 1.278, 1.209], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1.455, 2.168, 2.78, 3.066, 2.578, 2.335, 2.085, 1.77, 1.615, 1.396, 1.278, 1.174, 1.072, 1, 1], [1.455, 2.168, 2.78, 3.066, 2.578, 2.335, 2.085, 1.77, 1.615, 1.396, 1.278, 1.174, 1.072, 1, 1]];
-var pierde = (n, asc, ben, al2) => ASC[asc || 0].pier * Math.min(1, Math.pow(28 / n, 2)) * (1 - 0.15 * ben) * (al2 ? 0.5 : 1);
+var pierde = (n, asc, ben, al2) => ASC[asc || 0].pier * Math.min(1, Math.pow(28 / n, 2)) * (1 - 0.15 * ben);
 var AJM = globalThis.AJM_ || [[1.09, 0.93, 0.87, 0.95, 1.11, 1.15, 1.15, 1.13], [1.15, 1.12, 1.15, 1.03, 0.88, 1.05, 1.11, 0.93], [0.94, 0.75, 0.63, 0.67, 0.77, 0.74, 0.68, 0.66], [0.95, 0.86, 0.92, 0.91, 0.71, 0.6, 0.6, 0.6], [1.15, 1.15, 1.07, 0.93, 0.74, 0.66, 0.6, 0.6], [0.9, 0.84, 0.7, 0.62, 0.79, 0.98, 0.87, 0.72], [1.04, 0.95, 1.3, 1.1, 1.24, 1.16, 1.07, 1.07]];
 
 // ../g16/grandes.js
@@ -1804,7 +1805,7 @@ var sencillo = (k) => EQ[k].fam === void 0 && EQ[k].tal === void 0;
 var TALEN = [[null, 0, 1, 2], [null, 0, 1, 2, 4], [1, 2, 4, 5, 7], [4, 5, 7, 8], [3, 5, 6, 8, 9], [3, 6, 9, 10], [3, 9, 10, 13], [6, 7, 10, 13], [7, 11, 13, 14], [11, 12, 14], [12, 13, 14], [6, 11, 12, 13], [12, 13, 14]];
 var vendeAqui = (k, c) => {
   const e = EQ[k];
-  return !!e.p && !e.nov && (e.joy !== void 0 ? c !== null : e.tal !== void 0 ? TALEN[e.tal].includes(c) : sencillo(k) ? SENC.includes(c) : c !== null && (FORJA[c] || []).includes(e.fam));
+  return !e.alma && !!e.p && !e.nov && (e.joy !== void 0 ? c !== null : e.tal !== void 0 ? TALEN[e.tal].includes(c) : sencillo(k) ? SENC.includes(c) : c !== null && (FORJA[c] || []).includes(e.fam));
 };
 var pagan = (k) => PAGAN[EQ[k] && EQ[k].fam] || null;
 var precioDe = (k, m, c) => {
@@ -2565,7 +2566,7 @@ var ADORNOS = [[{ n: "Estandarte", pide: [["hueso", 40], ["placaN", 6]], oro: 15
 
 // ../g16/caz-datos.js
 var frasco = (t, L2) => t + (L2 < 20 ? "" : L2 < 100 ? "G" : t === "vida" ? L2 < 190 ? "U" : L2 < 320 ? "S" : "R" : L2 < 170 ? "U" : L2 < 300 ? "S" : "R");
-var PREM = (L2) => [[["oro", 50 + L2 * 25]], [[frasco("vida", L2), 5]], [[frasco("mana", L2), 6]], [["oro", 100 + L2 * 45]], [[frasco("vida", L2), 8], [frasco("mana", L2), 8]], [["marca", 5]], [["oro", 200 + L2 * 90], ["marca", 8], ["am_alma", 1]]];
+var PREM = (L2) => [[["oro", 50 + L2 * 25]], [[frasco("vida", L2), 5]], [[frasco("mana", L2), 6]], [["oro", 100 + L2 * 45]], [[frasco("vida", L2), 8], [frasco("mana", L2), 8]], [["marca", 5]], [["oro", 200 + L2 * 90], ["marca", 12]]];
 var TROC = [["am_alma", 8], ["an_cazador", 30], ["am_cazador", 45]];
 var cambioDe = (n) => Math.round(20 + n * 12);
 
@@ -2713,6 +2714,8 @@ var suma2 = (E2, k, n, mj) => {
   }
   return true;
 };
+var YAAL = "Ya tienes un amuleto del alma. Solo puedes tener uno a la vez.";
+var tieneAlma = (E2) => !!(E2.eq.amuleto && E2.eq.amuleto[0] === "am_alma") || cuenta(E2, "am_alma") > 0 || [...E2.cofre, ...E2.arc || []].some((o) => o[0] === "am_alma");
 var paga = (E2, p) => {
   if (!(p >= 0) || dinero(E2) < p) return false;
   const a = Math.min(p, cuenta(E2, "oro"));
@@ -2767,7 +2770,11 @@ var ACC = {
       p = POCION[k].p;
     } else if (has(RUNA, k)) p = RUNA[k];
     else if (k === "runaB") p = BLANCA;
-    else if (has(EQ, k)) {
+    else if (k === "am_alma") {
+      if (n !== 1 || l < EQ[k].nv) return MAL;
+      if (tieneAlma(E2)) return YAAL;
+      p = precioAlma(l);
+    } else if (has(EQ, k)) {
       if (n !== 1 || !EQ[k].p || !vendeAqui(k, c) || l < EQ[k].nv) return MAL;
       p = EQ[k].p;
     } else if (has(COMIDA, k) && COMIDA[k].p) p = COMIDA[k].p;
@@ -2920,6 +2927,14 @@ var ACC = {
     if (!paga(E2, q.oro)) return SINO;
     for (const [o, n] of q.pide) quita(E2, o, n);
     E2.ad.push(a.k);
+  },
+  // la primera pelea paga una sola vez
+  tut(E2) {
+    if (E2.tut || nivDe(E2.exp) > 3) return MAL;
+    E2.tut = 1;
+    E2.exp += 120;
+    cobra(E2, 250);
+    dame(E2, [["vida", 5]]);
   },
   g(E2, a) {
     const p = ent(a.p, 0, 1e9);
@@ -3105,13 +3120,13 @@ var ACC = {
     c.t = t;
     if (M2 && M2.cuerpo) M2.cuerpo(a.c, c);
   },
-  // caer: la mochila que llevas queda en el suelo donde caiste. Cada bendicion da 20 % de conservarla; el amuleto del alma la salva siempre, y antes del nivel 8 no se cae
+  // caer: la mochila que llevas queda en el suelo donde caiste. El amuleto del alma la salva y se rompe; las bendiciones solo cuidan la experiencia. Antes del nivel 8 no se cae
   ca(E2, a, j, x) {
     if (x && x.aventura && x.aventura(j)) return;
     cta_(E2, "c");
     const n0 = nivDe(E2.exp), b = E2.ben, am = E2.eq.amuleto, al2 = am && EQ[am[0]].alma, k = pierde(n0, E2.asc, b, al2), L2 = E2.moch.filter((o) => o[0] !== "carta");
     E2.exp -= Math.floor(E2.exp * k);
-    if (L2.length && (j.cal === 2 || n0 >= 8 && !al2 && Math.random() >= b * 0.2) && x && x.tumba && x.tumba(j, L2)) E2.moch = E2.moch.filter((o) => o[0] === "carta");
+    if (L2.length && (j.cal === 2 || n0 >= 8 && !al2) && x && x.tumba && x.tumba(j, L2)) E2.moch = E2.moch.filter((o) => o[0] === "carta");
     E2.ben = 0;
     if (al2) E2.eq.amuleto = null;
   },
@@ -3282,6 +3297,7 @@ var ACC = {
   zm(E2, a) {
     const q = TROC[ent(a.i, 0, TROC.length - 1) ?? -1];
     if (!q || E2.mar < q[1]) return "Te faltan marcas.";
+    if (q[0] === "am_alma" && tieneAlma(E2)) return YAAL;
     if (!cabe2(E2, q[0])) return LLE;
     E2.mar -= q[1];
     suma2(E2, q[0], 1);

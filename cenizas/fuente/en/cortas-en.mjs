@@ -3,6 +3,7 @@ export const CR={": ya nadie cuida lo que buscabas en este piso.":": no one guar
 // valores que se muestran aunque sean una sola palabra
 export const VAL={'físico':'physical','sagrado':'holy','estelar':'of the stars'};
 export const ARR=[
+['guia.js',"C.toca?'toca':","C.toca?'tap':"],['tuto.js',"C.toca?'toca':","C.toca?'tap':"],
 ['misiones.js',"replace(/con .*/,'con ')","replace(/to .*/,'to ')"],
 ['tienda.js',"n.startsWith('el ')?'del '+n.slice(3):'de '+n","'of '+n"],
 ['tienda.js',"/^(Maquinista|Alfombrero)/","/^(Engineer|Carpet)/"],['tienda.js',"/^Alf/","/^Car/"],
@@ -16,5 +17,5 @@ export const ARR=[
 ['rubies.js',"?e.message:","?TRM(e.message):"],['inicio.js',"?e.message:","?TRM(e.message):"],
 ['inicio.js',"j.src='vista.js'","j.src='en/vista.js'"],['inicio.js',"j.src='juego.js'","j.src='en/juego.js'"],['inicio.js',"l.href='juego.js'","l.href='en/juego.js'"],
 ['inicio.js',"terminos.html","terms.html"],['ajustes.js',"terminos.html","terms.html"],['rubies.js',"terminos.html","terms.html"],['inicio.js',"au.languageCode='es'","au.languageCode='en'"],
-['onl.js',"manda({t:'ch'})","manda({t:'ch',i:'en'})"],['cara.js',"VP=''","VP='en/'"],['combate.js',"'cura':H.campo?","'heals':H.campo?"],
+['onl.js',"manda({t:'ch'})","manda({t:'ch',i:'en'})"],['cara.js',"VP=''","VP='en/'"],['jefevoz.js',"VPJ=''","VPJ='en/'"],['combate.js',"'cura':H.campo?","'heals':H.campo?"],
 ];

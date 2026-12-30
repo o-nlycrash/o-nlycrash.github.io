@@ -1,5 +1,5 @@
 // Cacerias (elige un monstruo, vence la cantidad pedida y cobra; se repiten siempre) y premio diario con racha de 7 dias.
-import {OBJ,cuenta,suma,quita,cabe,cobra,mochila,LLENA} from './depot.js'; import {heroes,guarda,etapaExp} from './reglas.js'; import {EQ} from './objetos.js'; import {PREM,TROC,cambioDe} from './caz-datos.js'; import {ahora} from './onl.js'; import {ec,pide,listo,SINR} from './eco.js';
+import {OBJ,tieneAlma,cuenta,suma,quita,cabe,cobra,mochila,LLENA} from './depot.js'; import {heroes,guarda,etapaExp} from './reglas.js'; import {EQ} from './objetos.js'; import {PREM,TROC,cambioDe} from './caz-datos.js'; import {ahora} from './onl.js'; import {ec,pide,listo,SINR} from './eco.js';
 const N=n=>Math.floor(n).toLocaleString('es'), h=()=>heroes[C.yo.i]; let C,T,donde;
 // los de las zonas dibujadas a mano no estan en ninguna region: se dice donde a mano
 const FIJO={rata:['Cripta, bajo el cementerio',82,-19.5],lobo:['Bosque de las Sombras',192,-20],bandido:['Bosque de las Sombras',200.7,-12],ballestero:['Bosque de las Sombras',221.7,-2],arana:['Bosque de las Sombras, claro del este',221.7,3],esqueleto:['Cripta, bajo el cementerio',81,-8],quemado:['Fosas de Ceniza, bajo la cripta',142,-6],caido:['Fosas de Ceniza, bajo la cripta',146,-19],ahogado:['Alcantarillas de Puerto Bruma',383,-11]};
@@ -32,7 +32,7 @@ let esp=0; export function tocaCaz(b,rep=()=>0){ const c=E(),H=h(),d=b.dataset; 
   else if(d.c==='ver'){const l=lugar(c.a[0]);if(l)C.verMapa(l.x,l.y);return 1}
   else if(d.c==='otras'){const p=cambio();if(!C.paga(p))mal('No te alcanza el oro.');else{ec('zo');c.o=sortea(c.o)}}
   else if(d.c==='cobra'){const o=hazO(c.a[0]);if(c.a[1]<o.n)return;ec('zc');c.u=o.k;c.a=null;c.o=[];c.h=(c.h||0)+1;H.mar=(H.mar||0)+o.m;cobra(o.oro);C.aviso('¡Cacería cumplida! +'+o.m+' marcas',3);C.exp(Math.round(o.exp*etapaExp(H.n)))}
-  else if(d.c==='troca'){const[k,p]=TROC[+d.i];if((H.mar||0)<p)return;if(!cabe(k))mal('Tu mochila está llena.');else{ec('zm',{i:+d.i});H.mar-=p;suma(k,1);mal('Recibiste: '+OBJ[k].n+'. Está en tu mochila.')}}
+  else if(d.c==='troca'){const[k,p]=TROC[+d.i];if((H.mar||0)<p)return;if(k==='am_alma'&&tieneAlma(H))mal('Ya tienes un amuleto del alma. Solo puedes tener uno a la vez.');else if(!cabe(k))mal('Tu mochila está llena.');else{ec('zm',{i:+d.i});H.mar-=p;suma(k,1);mal('Recibiste: '+OBJ[k].n+'. Está en tu mochila.')}}
   else if(d.c==='dia'){const r=racha();if(r.ya||performance.now()-esp<6000)return;const L=PREM(H.n)[r.i];if(!espacio(L))mal('Tu mochila está llena. Haz espacio y vuelve.');else{ /* con cuenta se espera la respuesta del servidor: solo se dice que llego cuando de verdad llego */ const si=()=>{mal('Recibiste: '+L.map(nom).join(', ')+'.');C.brilla()}; if(pide('di',{z:new Date().getTimezoneOffset()},(q,m)=>{esp=0;m?mal(m):si();rep()}))esp=performance.now();else{H.dia=[DIA(),r.r+1];L.forEach(da);si()}}}
   guarda(); C.hud(); }
 export function arrancaCaz(c){ C=c;T=c.TIPOS;donde=c.donde }
