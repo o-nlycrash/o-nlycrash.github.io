@@ -65,3 +65,13 @@
 =Tail_=>Tail_
 =Neck=>Neck
 =Hips Spine Spine1 Spine2 Neck Head LeftShoulder LeftArm LeftForeArm LeftHand RightShoulder RightArm RightForeArm RightHand LeftUpLeg LeftLeg LeftFoot LeftToeBase RightUpLeg RightLeg RightFoot RightToeBase=>Hips Spine Spine1 Spine2 Neck Head LeftShoulder LeftArm LeftForeArm LeftHand RightShoulder RightArm RightForeArm RightHand LeftUpLeg LeftLeg LeftFoot LeftToeBase RightUpLeg RightLeg RightFoot RightToeBase
+=Todo lo que florece... se cae.=>All that blooms... must fall.
+=Echa raíces aquí... conmigo.=>Take root here... with me.
+=¡Júralo! ¡Ni un paso más!=>Swear it! Not one step more!
+=Rompí mi palabra... y mi espada.=>I broke my word... and my sword.
+=¡Arde conmigo!=>Burn with me!
+=Yo no me apago... nunca.=>I never... go out.
+=¡Respira hondo... es lo último!=>Breathe deep... it's your last!
+=Pisa... con cuidado.=>Watch... your step.
+=Esta puerta... no se abre.=>This door... does not open.
+=Cinco llaves. ¡Ninguna es para ti!=>Five keys. None is for you!

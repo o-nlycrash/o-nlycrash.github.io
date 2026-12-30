@@ -4,7 +4,7 @@ export const SENDA='La Senda de las Cinco Puertas', MINJ=3, MAXJ=5, VIDAS=10, DU
 export const DIF=[{n:'Senda abierta',min:70,nv:80,q:'c'},{n:'Senda profunda',min:180,nv:200,q:'m'},{n:'Senda sin retorno',min:320,nv:350,q:'s'}];
 // quien sale en cada zona, por dificultad
 export const QUIEN=[[['lagartom','elfo','ara2'],['matri','lagaf','raizc'],['cazae','devor','ent']],[['caid2','acol2','gargola'],['liche','verdu','vampn'],['lichea','huesog','sombr']],[['demoniete','golem','quem2'],['averno','demonio','magma'],['infer','diabl','magma']],[['golemh','yeti','dragonh'],['venti','coloh','yetip'],['jineh','sierp','coloh']],[['cultista','demoniete','gargola'],['viden','acech','gargolap'],['segad','dragv','acech']]];
-export const JEFE=[['Yrma, la Raíz Primera','entB',{ti:[.95,1.2,.75],col:[.5,1,.35]}],['Ormund, el Juramento Roto','lichB',{ti:[.9,1.1,1.25],col:[.45,1,.75]}],['Cindra, la Brasa Eterna','dragB',{ti:[1.5,.62,.42],col:[1,.45,.12]}],['Vrimar, el Aliento Blanco','goleB',{ti:[.6,1.1,1.8],col:[.45,.8,1]}],['Nhar, el que Cierra las Puertas','angeB',{ti:[.75,.5,1.15],col:[.75,.35,1]}]];
+export const JEFE=[['Yrma, la Raíz Primera','yrmaB',{col:[.5,1,.35]}],['Ormund, el Juramento Roto','ormundB',{ti:[1.45,1.5,1.6],col:[.45,1,.75]}],['Cindra, la Brasa Eterna','dragB',{ti:[1.5,.62,.42],col:[1,.45,.12]}],['Vrimar, el Aliento Blanco','vrimarB',{col:[.45,.8,1]}],['Nhar, el que Cierra las Puertas','nharB',{ti:[1.45,1.3,1.6],col:[.75,.35,1]}]];
 export const claveJ=(z,d)=>'av_'+z+'_'+d, ULT=ZONAS.length-1;
 // vida pensada para tres; con mas gente crece sola. El ultimo aguanta mas del doble
 const DPS=n=>22*Math.pow(n/10,1.65); export const vidaAv=(z,d)=>Math.round(DPS(DIF[d].nv)*[1,.85,.8][d]*(z===ULT?235:115+z*9)/100)*100;

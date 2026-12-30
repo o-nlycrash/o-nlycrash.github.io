@@ -4593,7 +4593,10 @@ CREATE TABLE IF NOT EXISTS merc(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,n 
       m.x = x;
       m.y = y;
       m.a = num2(q[3], -9, 9);
-      m.ac = ent3(q[4], 0, 3);
+      {
+        const ac = ent3(q[4], 0, 40);
+        if (!(m.mov && m.ac >= 10)) m.ac = ac;
+      }
       m.tu = m.tp = t;
       m.mov = 1;
     }

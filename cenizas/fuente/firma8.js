@@ -1,5 +1,5 @@
 // Ataques de firma, octava tanda: Don Hervor, El Que Salio Primero y el Ultimo Jardinero.
-import {F,ponJ as pon,ya} from './fx.js'; import {figura} from './figuras.js';
+import {F,ponJ as pon,ya} from './fx.js'; import {figura} from './figuras.js'; import {firmas9} from './firma9.js';
 // cuantas piezas nacen en este cuadro: iguales a 30 o 60 cuadros por segundo, y menos en celular
 export const cuan=(n,dt)=>{const m=n*dt*30*(cuan.m?.45:1);return Math.floor(m)+(Math.random()<m%1?1:0)};
 export function firmas8(G){ const {JA,K,U,hiere,empieza,acaba,zona,raya,abanico,tope,vale,yo,rG,rL,mira,lejos,so,mano,gol,bas,J,actor,R,PI,hip,cos,sin,min,max,sua,dif,EY,BLA,SEG,pend,tiembla}=G,{X,giro}=K,{escena,aro,polvo,flash,grietas,chis,cascotes}=U;
@@ -84,4 +84,5 @@ export function firmas8(G){ const {JA,K,U,hiere,empieza,acaba,zona,raya,abanico,
     for(let i=S.length-1;i>=0;i--){const s=S[i];s[3]+=dt;s[0]+=cos(s[2])*5.5*dt;s[1]+=sin(s[2])*5.5*dt;const [x,y,g,d]=s;if(d>.75||X.pared(x,y)){S.splice(i,1);continue}ya({tipo:F.LANZA,c:G2,x,y,z:.5,w:.62,h:.34,r:giro(g),u:.2});ya({tipo:F.ESTELA,c:[1,.86,.30],x:x-cos(g)*.3,y:y-sin(g)*.3,z:.5,w:.7,h:.16,r:giro(g),u:.35});if(hiere(e,rL(e,.4),(m,n)=>lejos(m,n,x,y)<.38))S.splice(i,1)}
     if(viv||S.length)return false;e.cd=max(e.cd,1.2);return fin()}) };
   J('c202',bas(2.8,[['h_at_horizontal','der'],['h_at_downward','piso'],['h_at_backhand','izq']],G1,G2),4.8,[{n:'tijera',f:tijera},{n:'calabazas',f:calabazas}]); }
+ firmas9(G);
 }

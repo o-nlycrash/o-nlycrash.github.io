@@ -3,13 +3,15 @@ import {clip,actor} from './anim.js'; import {otros} from './jefes2.js'; import 
 const R=Math.random,PI=Math.PI,hip=Math.hypot,cos=Math.cos,sin=Math.sin,min=Math.min,max=Math.max,sua=(a,b,x)=>{const u=min(1,max(0,(x-a)/(b-a)));return u*u*(3-2*u)};
 const BLA=[1,.96,.92],ORO=[1,.80,.34],AMB=[1,.52,.14],FUE=[1,.42,.08],ROJ=[1,.17,.08],EY=.755;
 // fuerza de cada jefe, medida con jugadores automaticos (dif.mjs y vence.mjs)
-const FUJ={c8:1.62,c27:0.95,c29:0.88,c48:0.92,c50:0.9,c63:0.95,c67:1.32,c78:1.2,c90:0.85,c113:1.75,c135:1.15,c140:1.56,c145:1.25,c166:1.62,c167:1.3,c168:1.2,c169:1.32,c170:0.88,c175:1.1,c180:1.1,c191:1.25,c193:0.7,c196:1.1,c198:1.1,c200:1.1,c202:0.85};
+const FUJ={s_1:.92,s_2:.85,s_3:.83,s_4:.9,c8:1.62,c27:0.95,c29:0.88,c48:0.92,c50:0.9,c63:0.95,c67:1.32,c78:1.2,c90:0.85,c113:1.75,c135:1.15,c140:1.56,c145:1.25,c166:1.62,c167:1.3,c168:1.2,c169:1.32,c170:0.88,c175:1.1,c180:1.1,c191:1.25,c193:0.7,c196:1.1,c198:1.1,c200:1.1,c202:0.85};
 import {dileJ} from './jefevoz.js';
 export const JA={},deJ=D=>JA[D.fir]||(typeof __PRUEBA__!=='undefined'&&__PRUEBA__?JA[D.glb]:undefined);/* los de eventos, grupo y Senda siguen como estaban hasta medir su dificultad */ // por cuerpo: {bas, L:[...], cada}
 const dif=(a,b)=>{const q=a-b;return Math.atan2(sin(q),cos(q))};
 // el turno del jefe: elige un ataque que no sea el de recien. Devuelve true si empezo uno
 export function turnoJ(e,p,dt,fa,lejos,ve){ const J=deJ(e.D); if(!J||!e.D.jefe)return false; if(!e.D.ja){e.D.ja=1;e.D.alc=max(e.D.alc,J.alc||0)} e.jt=(e.jt??2.2)-dt; if(e.jt>0||lejos>10||!ve)return false;
- const L=J.L.filter(q=>(q.fa||0)<=fa&&q!==e.ju&&(!q.si||q.si(e,p,lejos))); if(!L.length)return false; const q=L[Math.floor(R()*L.length)]; e.ju=q; e.quie=0; e.jt=(J.cada||5.2)*(1-.14*fa); e.cd=max(e.cd,1); if(typeof __PRUEBA__!=='undefined'&&__PRUEBA__&&globalThis.JH)globalThis.JH(e,q); if(e.D.fir)dileJ(e,q.n,lejos,performance.now()/1000); q.f(e,p,fa); return true }
+ const L=J.L.filter(q=>(q.fa||0)<=fa&&q!==e.ju&&(!q.si||q.si(e,p,lejos))); if(!L.length)return false; const q=L[Math.floor(R()*L.length)]; e.ju=q; e.quie=0; e.atk=10+J.L.indexOf(q)*3+fa; e.jt=(J.cada||5.2)*(1-.14*fa); e.cd=max(e.cd,1); if(typeof __PRUEBA__!=='undefined'&&__PRUEBA__&&globalThis.JH)globalThis.JH(e,q); if(e.D.fir)dileJ(e,q.n,lejos,performance.now()/1000); q.f(e,p,fa); return true }
+// el ataque que empezo quien lleva al jefe, repetido en la pantalla de los demas del grupo: cada quien esquiva el suyo
+export function ataqueDe(e,p,ac,lejos){ const J=deJ(e.D),n=ac-10,q=J&&J.L[(n/3)|0]; if(!q||e.esp||!e.g||lejos>13)return; if(e.D.fir)dileJ(e,q.n,lejos,performance.now()/1000); q.f(e,p,n%3) }
 export function jefesA(K,U,Z){ const {X,anima,PISOTON,numero,suena,giro,ve}=K, {escena,tramo,aro,polvo,flash,bum,grietas,chis,cascotes,N}=U, pend=K.pend, tiembla=K.tiembla, espera=K.espera;
  pon.m=X.movilV;
  const yo=()=>X.yo, vale=e=>e.vivo&&!e.fuera&&!(e.st>0), FJ=e=>e.D.fir?1.54*(FUJ[e.D.fir]||1):1,rG=(e,k)=>[Math.round(e.D.golpe.min*k*FJ(e)),Math.round(e.D.golpe.max*k*FJ(e))], rL=(e,k)=>{const L=e.D.lluvia||e.D.golpe;return[Math.round(L.min*k*FJ(e)),Math.round(L.max*k*FJ(e))]};
