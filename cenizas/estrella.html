@@ -386,7 +386,7 @@ body #barra,body.pc #barra,body.pc.uno #barra{left:calc(50% - var(--es)/2)!impor
 let n=0;try{n=(JSON.parse(localStorage.getItem('cenizas-estrella'))||{}).tumbas.length}catch(e){}
 try{const m=JSON.parse(localStorage.getItem('cenizas-estrella'))||{};if(m.nuevo){for(const k of Object.keys(localStorage))if(k.endsWith(S))localStorage.removeItem(k);delete m.nuevo;localStorage.setItem('cenizas-estrella',JSON.stringify(m))}}catch(e){}
 window.CZ={suf:S,voc:0,n:'Valentin',inv:true,red:null,look:{s:0,g:4,a:0,c:[-1,-1,-1,-1,-1,-1],x:[-1,-1,-1]},estado:''};window.CZL=1;
-const go=()=>{const j=document.createElement('script');j.src='estrella-juego.js?v=7';document.body.append(j)};
+const go=()=>{const j=document.createElement('script');j.src='estrella-juego.js?v=8';document.body.append(j)};
 if(/[?&]ya/.test(location.search))go();else{const c=document.getElementById('carga'),m=document.getElementById('msg'),b=document.createElement('button');m.textContent='';b.id='recar';b.textContent='Empezar la transmisión';b.onclick=()=>{b.remove();m.textContent='Despertando a Valentín…';go()};m.after(b)}}
 </script>
 </body></html>
