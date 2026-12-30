@@ -107,3 +107,12 @@
 =¡Cuidado, que se cae la puerta!=>Look out, the gate is coming down!
 =¡Obedece a tu rey!=>Obey your king!
 =Ese trono... es mío.=>That throne... is mine.
+=¡Salten, hijos del fango!=>Leap, children of the mud!
+=¡No huyas, mosquita!=>Don't run, little fly!
+=Caminé mil años para pisarte.=>I walked a thousand years to step on you.
+=Tu corazón pesa demasiado.=>Your heart weighs too much.
+=¡Aprieten ese cabo, holgazanes!=>Pull that rope tight, you slackers!
+=¡La carga arriba y el gusano abajo!=>Cargo up top, worm down below!
+=Duérmete ya, mi pequeño.=>Hush now, little one. Sleep.
+=¡Niños, vengan a jugar con la visita!=>Children, come play with our guest!
+=Varga, la Contramaestre=>Varga, the Boatswain
