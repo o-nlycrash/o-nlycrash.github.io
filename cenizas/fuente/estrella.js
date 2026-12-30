@@ -1,6 +1,6 @@
 // El personaje de IA que juega solo mientras el chat mira y decide. Pagina aparte: no usa cuentas ni toca el juego de nadie.
 import {F} from './frases-val.mjs'; import {pintaRetrato,ponRetrato} from './retrato.js'; import {dice,nivelVoz} from './son.js'; import {ponAncho} from './pc.js'; import {mochila,cuenta} from './depot.js'; import {EQ,suma as datos} from './objetos.js'; import {ruta} from './ruta.js';
-const $=i=>document.getElementById(i),hip=Math.hypot,az=(a,b)=>a+Math.random()*(b-a),uno=L=>L[Math.random()*L.length|0],Q=new URLSearchParams(location.search),LAT=()=>Math.round(Math.max(300,Math.min(480,innerWidth*.25)));
+const $=i=>document.getElementById(i),hip=Math.hypot,az=(a,b)=>a+Math.random()*(b-a),uno=L=>L[Math.random()*L.length|0],Q=new URLSearchParams(location.search);
 let G,CO,CU,KM,Y,P,H,t=0,ia=0,plan={k:'nada',t:0},ult={},vidas=3,muertes=0,bajas=0,fin=0,voto=null,sigV=70,dec={},ruT=0,R=null,ri=0,meta=null,reac=0,esqH=0,aten=0,parT=0,px=0,py=0,sinP=0,desc=0,tN=1,orden='',lados=1,ladoT=0,enc=new Set(),habl=0,ultH=0;
 const K='cenizas-estrella',mem=(()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}})(); mem.tumbas=mem.tumbas||[]; const num=mem.tumbas.length,rom=['','I','II','III','IV','V','VI','VII','VIII','IX','X'][num+1]||num+1; vidas=mem.vidas??3; muertes=mem.muertes||0; bajas=mem.bajas||0;
 const guarda=()=>{try{localStorage.setItem(K,JSON.stringify({...mem,vidas,muertes,bajas}))}catch(e){}};
@@ -91,7 +91,7 @@ export function cuadro(dt){ t+=dt; if((ia-=dt)<=0){ia=.09;try{piensa()}catch(e){
 export const retrato=(R,dt)=>pintaRetrato(R,dt,Math.min(1,nivelVoz()*5.5),habl?1:0);
 export function mato(e){ bajas++; guarda(); stats(); if(e.D.jefe){mem.jefe=e.k==='senor'?2:mem.jefe||1;orden='';guarda();stats();di(e.k==='senor'?'matasenor':'matajefe',{urge:1})} else if(Math.random()<.55)di('mata',{cada:11}) }
 export async function arranca(g){ G=g;CO=G.CO;P=CO.prueba;CU=CO.botin;KM=G.KM;Y=G.yo;H=P.heroes[Y.i]; window.ES={get t(){return t},get plan(){return plan},get voto(){return voto},di,chat,abreVoto,H,cementerio,mem,get orden(){return orden},get vidas(){return vidas}};
-  const an=()=>{ponAncho((innerWidth-LAT())/innerHeight);document.body.style.setProperty('--es',LAT()+'px')}; an(); addEventListener('resize',an,true); dispatchEvent(new Event('resize'));
+  const an=()=>{const[w,h]=ES_M();ponAncho(w/h)}; an(); addEventListener('resize',an,true); dispatchEvent(new Event('resize'));
   CO.traeMonstruos(1);CO.traeMonstruos(2);
   tN=H.n; stats(); ponRetrato({f:'CabP2',ga:1.05},$('es_f'),()=>$('es_f').classList.add('si')); const can=(Q.get('canal')||'').toLowerCase().replace(/[^\w]/g,''); if(can)twitch(can);else $('es_e').textContent='Chat de prueba';
   if(Q.has('prueba')){const N=['Luna','Beto','Karla','Ivan','Mike','Sofi','Dany'],M=['hola','jajaja','vamos valentin','que miedo','eres un bot?','eres malo','como se juega','A','B','cuidado atras','xd'];setInterval(()=>{if(voto){for(const n of N)if(Math.random()<.35)chat(n,uno('AB'))}else if(Math.random()<.5)chat(uno(N),uno(M))},2600)}
