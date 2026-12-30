@@ -127,6 +127,7 @@ const HAZ={
  perla:()=>junta([[ico(.5,3),[0,0,0],0,0,0],[ico(.13,1),[.20,-.18,.36],0,[1.2,1,.7],1],[new T.TorusGeometry(.50,.035,5,20),[0,0,0],[PI/2,0,0],0,1]]),
  // la luna que cuelga del rosario
  lunar:()=>{const s=new T.Shape();s.absarc(0,0,.72,.75,5.53,false);s.absarc(.30,0,.52,5.25,1.03,true);return junta([[new T.ExtrudeGeometry(s,{depth:.16,bevelEnabled:false}),[0,0,-.08],[PI/2,0,0],0,1],[ico(.16,1),[.30,0,0],0,0,0]])},
+ hueso:()=>{const L=[[cono(.075,.95,7,.075).rotateY(PI/2),[0,0,0],0,[1,1,.85],0,.012]];for(const s of[-1,1])for(const q of[-1,1])L.push([ico(.15,1),[s*.52,q*.12,0],0,[1.1,1,.85],0,.012]);return junta(L)},
  // rayo macizo: zigzag que apunta a +x
  rayo:()=>{const P=[[-.9,.05],[-.38,.26],[-.30,.02],[.22,.24],[.30,-.02],[1.0,-.08],[.12,-.30],[.02,-.05],[-.46,-.24],[-.54,.0]],s=new T.Shape(P.map(p=>new T.Vector2(...p)));const f=(d,e)=>new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}).translate(0,0,-d/2);return junta([[f(.14),[0,0,0]],[f(.17),[.03,0,0],0,[.86,.62,1],1]])}
 };
