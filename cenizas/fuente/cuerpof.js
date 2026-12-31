@@ -43,3 +43,9 @@ const qa=new Q,qb=new Q,qc=new Q,va=new V,vb=new V; function derecha(e,u){ const
 function golpeado(e){ if(e.hx.mc||e.cl)return; e.cl={c:SAC,t:0} } const SAC=clip([[0,{}],[.05,{hx:-.08,sp:.22,sr:.2,np:.3},{k:50,e:'g'}],[.3,{},{k:16}]]);
 // entra y sale suave: entre su animacion de siempre y la del motor
 function mezcla(e,u){ if(u>=1||!e.hx.b0)return; const w=u*u*(3-2*u); for(const[b,p,q]of e.hx.b0){b.position.lerpVectors(p,b.position,w);b.quaternion.slerpQuaternions(q,b.quaternion.clone(),w)} }
+
+// D.z sube el cuerpo lo que su animacion vieja se hunde. El motor ya apoya la suela solo: ahi ese ajuste sobra (y los hacia flotar)
+export const pisoZ=e=>{const z=e.D.z||0;if(!z||!e.hx||!e.hx.mc)return z;if(e.D.jefe||!e.vivo)return 0;const u=e.mot_||0;return z*(1-u*u*(3-2*u))};
+
+// vencido: el cuerpo descansa encima del piso. Se mira un punado de puntos de la piel y casi todos deben quedar arriba (una punta de capa o de ala puede hundirse)
+const vA=new V; export function yace(e,dt){ if(e.ti<.05)e.apo=e.apm=0; const flo=e.flo||0; if(e.ti<4.5&&(flo>.02||e.ti>.8)&&(e.ti<.2||(e.apn=(e.apn||0)+1)%3===0)){ const Z=[]; e.g.updateMatrixWorld(true); e.m.traverse(k=>{if(!k.isSkinnedMesh||!k.visible)return;const n=k.geometry.attributes.position.count,s=max(1,n/420|0)|1;for(let i=0;i<n;i+=s){k.getVertexPosition(i,vA);Z.push(vA.applyMatrix4(k.matrixWorld).z)}}); if(Z.length){Z.sort((a,b)=>a-b);e.apm=(e.g.position.z-Z[Z.length*.10|0])*min(1,max(flo*1.7,(e.ti-.8)/.8))} } e.apo=(e.apo||0)+((e.apm||0)-(e.apo||0))*min(1,dt*14); return e.apo }
