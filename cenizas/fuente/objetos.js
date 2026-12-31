@@ -91,7 +91,7 @@ export const venta=k=>PAGA[k]||(EQ[k]?EQ[k].vende||Math.max(5,Math.round(EQ[k].p
 export const TOPE=10, SEGURA=5, forja=(k,m)=>{const e=EQ[k],b=Math.max(e.tal!==undefined?e.p*.18:e.p||(e.vende||0)*.6||900,120);return{oro:Math.round(b*[.25,.4,.65,1,1.5,2,2.8,3.8,5,6.5][m]/5)*5,hueso:[2,4,6,9,12,15,20,25,30,40][m],sello:[0,0,0,0,1,1,1,2,2,3][m],ok:[1,1,1,1,1,.75,.6,.5,.4,.3][m]}};
 export const UNICO=n=>Object.keys(EQ).filter(k=>EQ[k].uni===n), PFAM=['esp','bal','cet','bac','far','pun','esc','yel','cas','cap','dia','cor','bri','tun','pie','bot'];
 export const suma=(k,m)=>{const e=EQ[k];return{ha:e.ha||0,he:e.he||0,hm:e.hm||0,cr:e.cr||0,lv:e.lv||0,lm:e.lm||0,res:e.res||null,atk:e.atk?e.atk+Math.round(Math.max(m*2,e.atk*m*.01)):0,vara:e.vara?e.vara.map(x=>Math.round(x*(1+Math.min(m,5)*.07+Math.max(0,m-5)*.03))):null,arm:(e.arm||0)+(e.arm?m:0),def:e.def?e.def+Math.min(m,5)*.02+Math.max(0,m-5)*.01:0,poder:(e.poder||1)+(e.s==='arma'&&!(e.v[0]===0)?m*.02:0),vel:e.vel||1,red:e.red||0,dmg:e.dmg||0,rv:e.rv||0,rm:e.rm||0,alma:e.alma||0}};
-export const bendicion=n=>50+n*25;
+export const bendicion=n=>50+n*25; /* ya no se venden: solo para devolver el oro de las que quedaban */
 // el amuleto del alma: uno a la vez. Cuesta segun tu nivel para que todos puedan pagarlo
 export const precioAlma=n=>Math.min(6000,Math.max(800,n*150));
 

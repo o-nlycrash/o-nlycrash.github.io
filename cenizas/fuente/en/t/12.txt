@@ -569,3 +569,44 @@
 =Son 23 lugares raros repartidos por todas las tierras y las islas: un molino que gira sin viento, un gigante dormido, la mitad de un puente. Nadie te los señala. La primera vez que llegas a uno ganas algo de oro y experiencia, y se queda marcado con ◆ en el mapa. En Ciclopedia, Historia, ves cuáles te faltan y por qué zona están.=>They are 23 strange places scattered across every land and island: a mill that turns without wind, a sleeping giant, half a bridge. No one points them out. The first time you reach one you earn some gold and experience, and it stays marked with ◆ on the map. In Cyclopedia, History, you can see which ones you are missing and what area they are in.
 =¿Cómo entro a una cueva?=>How do I enter a cave?
 =Camina hacia la entrada y bajas solo, sin tocar nada. Por el hueco se asoma un poco de lo que hay abajo. Si el lugar es muy peligroso para tu nivel no te mete solo: ahí sí tienes que tocar el botón Entrar.=>Walk toward the entrance and you go down on your own, no button needed. Through the opening you can glimpse a bit of what is below. If the place is very dangerous for your level it won't take you in by itself: there you have to tap the Enter button.
+=Cargando…=>Loading…
+=Tu amuleto del alma se rompió: perdiste 56 % menos y tu mochila sigue contigo. Compra otro en un templo.=>Your soul amulet broke: you lost 56% less and your backpack is still with you. Buy another at a temple.
+=Te protege=>Protecting you
+=No llevas=>Not carried
+=Con el amuleto del alma. Lo vende el sacerdote de cualquier templo desde el nivel 8. Con llevarlo encima basta, puesto o en la mochila: si caes se rompe, pero la mochila y el oro se quedan contigo y pierdes 56 % menos experiencia y práctica. Es uno a la vez; cuando se gaste, compras otro. Si tienes la marca roja por matar jugadores, se cae siempre. Lo más fácil: guarda el oro en el banco antes de ir a cazar.=>With the soul amulet. The priest of any temple sells it from level 8. Just carrying it is enough, worn or in your backpack: if you fall it breaks, but your backpack and gold stay with you and you lose 56% less experience and skill. One at a time; when it's used up, buy another. If you have the red mark for killing players, your backpack always drops. The easiest way: put your gold in the bank before you go hunting.
+=Pierdes experiencia, más o menos media hora de caza. Con el amuleto del alma pierdes 56 % menos, y además no se te caen la mochila ni el oro que lleves. Se rompe al caer. El oro del banco no se toca.=>You lose experience, about half an hour of hunting. With the soul amulet you lose 56% less, and you don't drop your backpack or the gold you carry. It breaks when you fall. The gold in the bank isn't touched.
+=Puedo curarte. Y si vas a un lugar peligroso, llévate un amuleto del alma: si caes, se rompe él y no tu suerte.=>I can heal you. And if you're going somewhere dangerous, take a soul amulet: if you fall, it breaks instead of your luck.
+=Lo llevas contigo y te protege.=>You're carrying it and it protects you.
+=Está en tu depósito: sácalo para que te proteja.=>It's in your depot: take it out so it protects you.
+=Si caes, no se te cae la mochila ni el oro que lleves, y pierdes 56 % menos experiencia y práctica. Se rompe al caer y entonces compras otro. Solo uno a la vez.=>If you fall, you don't drop your backpack or the gold you carry, and you lose 56% less experience and skill. It breaks when you fall, and then you buy another. Only one at a time.
+=Ya llevas el amuleto del alma. Si caes, te protege.=>You now carry the soul amulet. If you fall, it protects you.
+=Desde el nivel 8, si caes se te cae la mochila con todo, oro incluido. El amuleto del alma lo evita: se rompe él en vez de caerse la mochila. Con llevarlo encima basta. Lo vende el sacerdote, uno a la vez. Al nivel 8 cuesta=>From level 8, if you fall you drop your backpack with everything in it, gold included. The soul amulet prevents it: it breaks instead of your backpack dropping. Just carrying it is enough. The priest sells it, one at a time. At level 8 it costs
+=Al caer también pierdes un poco de experiencia. El mismo amuleto del alma baja esa pérdida un 56 %.=>You also lose a little experience when you fall. The same soul amulet lowers that loss by 56%.
+=Desde ahora, si mueres se te cae la mochila. Guarda el oro en el banco y cómprale al sacerdote un amuleto del alma: si caes se rompe él, tu mochila se queda contigo y pierdes 56 % menos experiencia.=>From now on, if you die you drop your backpack. Keep your gold in the bank and buy a soul amulet from the priest: if you fall it breaks, your backpack stays with you and you lose 56% less experience.
+=Camina hacia la entrada o la escalera y ya estás del otro lado, sin tocar nada. El letrero te dice el nivel antes de entrar. Para salir, camina otra vez hacia la escalera.=>Walk into the entrance or the stairs and you are on the other side right away, no button needed. The sign tells you the level before you go in. To leave, just walk into the stairs again.
+=Retoño andante=>Walking Sprout
+=Escarabajo de jade=>Jade Beetle
+=Trol cachorro=>Troll Cub
+=Gólem de grava=>Gravel Golem
+=Ahogado del muelle=>Dock Drowned
+=Escarabajo de arena=>Sand Beetle
+=Becerro cornudo=>Horned Calf
+=Escudero desertor=>Deserter Squire
+=Gólem de chatarra=>Scrap Golem
+=Gárgola recién salida=>Newborn Gargoyle
+=Ladrón del bazar=>Bazaar Thief
+=Cornudo de la pradera=>Meadow Hornbeast
+=Caballero desertor=>Deserter Knight
+=Árbol inquieto=>Restless Tree
+=Retoños, escarabajos y troles cachorros=>Sprouts, beetles and troll cubs
+=Rateros y gólems de grava=>Pilferers and gravel golems
+=Aprendices y bichos del bosque=>Apprentices and forest bugs
+=Crías y ahogados del muelle=>Hatchlings and dock drowned
+=Los escarabajos hacen nido en las tumbas abiertas y despiertan a quien duerme dentro. Limpia los alrededores y te bendigo.=>Beetles nest in the open tombs and wake whoever sleeps inside. Clean up the surroundings and I'll bless you.
+=Escarabajos y momias sin nombre=>Beetles and nameless mummies
+=Antes de los gigantes vienen sus becerros, y los escuderos que huyeron de ellos. Todo caballero de la Orden empezó así, y más de uno lo cuenta distinto.=>Before the giants come their calves, and the squires who ran from them. Every knight of the Order started this way, and more than one tells it differently.
+=Becerros cornudos y escuderos desertores=>Horned calves and deserter squires
+=Reclutas orcos y gólems de chatarra=>Orc recruits and scrap golems
+=Entre el humo y el páramo hay de todo: arañas, gárgolas nuevas y gente con capucha. Empieza por lo que tengas más cerca.=>Between the smoke and the moor there's a bit of everything: spiders, newborn gargoyles and hooded folk. Start with whatever is closest.
+=Al mediodía los chacales buscan la sombra de nuestras cúpulas, y los ladrones del bazar los siguen. Despeja la puerta.=>At noon the jackals seek the shade of our domes, and the bazaar thieves follow them. Clear the gate.
+=Chacales y ladrones del bazar=>Jackals and bazaar thieves

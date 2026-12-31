@@ -25,8 +25,8 @@ export function pasoT(dt,flecha,tapa){ t+=dt; const q=P[k]; $('gui').style.visib
 const TAR=()=>{const n=Math.max(8,h().n);return[
  ['cura','Curarte es gratis','El sacerdote de cualquier templo te devuelve toda la vida y el maná. No cobra nunca y puedes volver las veces que quieras.'],
  ['renacer','Tu ciudad','Si caes, revives en el templo de la ciudad donde eres residente. Ahora es el Pueblo de las Cenizas. Para vivir en otra ciudad pagas una sola vez, en su templo.'],
- [OBJ.am_alma.i,'Tu mochila','Desde el nivel 8, si caes se te cae la mochila con todo, oro incluido. El amuleto del alma lo evita: póntelo y se rompe él en vez de caerse la mochila. Lo vende el sacerdote, uno a la vez. Al nivel 8 cuesta '+precioAlma(8).toLocaleString('es')+' de oro.'],
- ['gracia','Tu experiencia','Al caer también pierdes un poco de experiencia. Las bendiciones del templo bajan esa pérdida. Puedes llevar hasta cinco y se gastan al caer.'],
+ [OBJ.am_alma.i,'Tu mochila','Desde el nivel 8, si caes se te cae la mochila con todo, oro incluido. El amuleto del alma lo evita: se rompe él en vez de caerse la mochila. Con llevarlo encima basta. Lo vende el sacerdote, uno a la vez. Al nivel 8 cuesta '+precioAlma(8).toLocaleString('es')+' de oro.'],
+ ['gracia','Tu experiencia','Al caer también pierdes un poco de experiencia. El mismo amuleto del alma baja esa pérdida un 56 %.'],
  [OBJ.oro.i,'Tu oro','El oro que guardas en el banco nunca se pierde. Guárdalo antes de ir a una cueva difícil.'],
  ['mapa','Y ahora, a jugar','Abre el mapa y toca un lugar: caminas solo hasta allá. Los vecinos con «!» dan misiones, tu maestro te enseña habilidades y el herrero vende equipo. Tobías tiene tu primera misión.']]};
 export function leccion(fin){ let i=0; const L=TAR(),d=document.createElement('div'); d.id='tuc'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); tienda.cierra&&tienda.cierra(); document.body.append(d); C&&C.para&&C.para(1);
