@@ -1,8 +1,8 @@
 // El poder de cada familia de monstruos: uno por familia, siempre avisado y siempre esquivable. Va en lugar del golpe cargado comun.
-import {F,pon,ya} from './fx.js'; import {figura,brota} from './figuras.js';
+import {F,pon,ya} from './fx.js'; import {figura,brota} from './figuras.js'; import {familias2} from './familia2.js';
 const R=Math.random,PI=Math.PI,hip=Math.hypot,cos=Math.cos,sin=Math.sin,min=Math.min,max=Math.max,sua=(a,b,x)=>{const u=min(1,max(0,(x-a)/(b-a)));return u*u*(3-2*u)},EY=.755,RO=[1,.17,.08],giro=a=>Math.atan2(sin(a)*EY,cos(a));
 // que poder tiene cada quien: primero por nombre propio, luego por cuerpo
-const POR={cangrejo:'rueda',cangg:'rueda',barbaro:'hachazo',barbj:'hachazo',enanoj:'hachazo',enanomalo:'hachazo',lenador:'hachazo',sirena:'marea',escarj:'rueda',escarabajo:'rueda'},CUE={rata:'escurre',lobo:'aullido',esqueleto:'hueso',arana:'tela',esco:'aguijon',bandido:'cuchillos',laga:'coletazo',orco:'hachazo',acolito:'sello',ahogado:'marea',cangre:'rueda',escarab:'rueda'};
+const POR={cangrejo:'rueda',cangg:'rueda',barbaro:'hachazo',barbj:'hachazo',enanoj:'hachazo',enanomalo:'hachazo',lenador:'hachazo',sirena:'marea',escarj:'rueda',escarabajo:'rueda'},CUE={rata:'escurre',lobo:'aullido',esqueleto:'hueso',arana:'tela',esco:'aguijon',bandido:'cuchillos',laga:'coletazo',orco:'hachazo',acolito:'sello',ahogado:'marea',cangre:'rueda',escarab:'rueda',momia:'vendas',caido:'tajos',mino:'embestida',demo:'brasas',trol:'penasco',golem:'estrella',ent:'raices',dragon:'aliento',behemot:'aplasta',vampiro:'niebla',liche:'calaveras',angel:'lanzas',elfo:'lluvia'};
 export const poderDe=e=>(typeof __PRUEBA__!=='undefined'&&__PRUEBA__&&globalThis.FAMOFF)||e.D.jefe||e.D.fijo||e.ali?null:POR[e.k]||(e.D.glb==='arana'&&/escar|cangr/.test(e.k)?'rueda':CUE[e.D.glb])||null;
 export function familias(K){ const {X,PEND,pega,comes,corta,anima,POS,PISOTON,mira,ve,numero,suena,ENEM,reloj,barre,muerto,nivel,temblor}=K, yo=()=>X.yo, M=()=>X.movilV;
  const zona=(x,y,r,u,c=RO)=>{ya({tipo:F.RANGO,c,x,y,z:.05,w:r*2,h:r*2*EY,u:.09/r*1.4});ya({tipo:F.RANGO,c,x,y,z:.05,w:r*2*u,h:r*2*EY*u,u:.05/max(.1,r*u)})},
@@ -16,8 +16,8 @@ export function familias(K){ const {X,PEND,pega,comes,corta,anima,POS,PISOTON,mi
   // el golpe: a los chicos les pega como una mordida; desde el nivel 12 duele de verdad si te lo comes
   da=(e,k,z)=>{const q=yo();barre(e,z,k);if(muerto()||!z(q.x,q.y)||!ve(e,q))return false;if(nivel(e)>=12&&k>=.5)comes(e,q,k);else pega(e,[Math.round(e.D.max*.55*(.6+k*.4)),Math.round(e.D.max*(.6+k*.4))]);return true};
  // arma el poder: T segundos de aviso (pinta) y luego lo que haga (hace, que avisa cuando acaba)
- const poder=(e,T,o)=>{ const n=e.cgN=(e.cgN||0)+1;let t=0,k=0;reloj(T+1.5);e.esp=1;e.cg=T+.1;e.cgz=o.z;e.cd=max(e.cd,T+.8);e.gm=[o.k,0,T];anima(e,o.g||POS[e.pose]);numero(e.x,e.y,min(e.D.alto,2.3)+.7,'!!','#ff4a30',1);
-  const fin=()=>{e.esp=0;e.rodF=0;e.alz=0;e.giJ=0;e.corre_=0;e.cg=0;if(o.fin)o.fin();return true};
+ const poder=(e,T,o)=>{ const n=e.cgN=(e.cgN||0)+1;let t=0,k=0;reloj(T+1.5);e.esp=1;e.cg=T+.1;e.cgz=o.z;e.cd=max(e.cd,T+.8);e.gm=[o.k,0,o.tg||T];anima(e,o.g||POS[e.pose]);numero(e.x,e.y,min(e.D.alto,2.3)+.7,'!!','#ff4a30',1);
+  const fin=()=>{e.cgx=max(e.cgx||0,2.5);e.esp=0;e.rodF=0;e.alz=0;e.giJ=0;e.corre_=0;e.cg=0;if(o.fin)o.fin();return true};
   PEND.push({p:dt=>{t+=dt;if(!e.vivo||e.fuera||e.cgN!==n)return fin();if(t<T){if(e.st>0){fin();corta(e);return true}o.pinta(t/T,dt,t);return false}if(!k){k=1;e.cg=0;t=T;if(o.ya)o.ya()}return o.hace(t-T,dt)?fin():false}}) };
  const P={
   // ratas: se escurren en zigzag por entre tus pies y muerden al pasar
@@ -58,5 +58,5 @@ export function familias(K){ const {X,PEND,pega,comes,corta,anima,POS,PISOTON,mi
    poder(e,.78,{k:'marea',z,pinta(u){e.a=a;raya(x0,y0,a,L*min(1,u*1.8),1.1);if(R()<.4)pon({tipo:F.GOTA??F.CHISPA,c:C,x:x0+(R()-.5)*.8,y:y0,z:.2,vz:2.4,g:7,w:.25,d:.5})},ya(){suena('z_tajo')},hace(t,dt){const u=min(1,t/.36);l=L*u;for(let i=0;i<(M()?2:4);i++){const q=max(.4,l-R()*1.4);pon({tipo:F.ESTELA,c:i%2?C:[.80,.95,1],x:x0+cos(a)*q-sin(a)*(R()-.5)*.8,y:y0+sin(a)*q+cos(a)*(R()-.5)*.8,z:.15+R()*.3,vx:cos(a)*4,vy:sin(a)*4,w:1.4,w1:.5,h:.34,h1:.05,r:giro(a),d:.38})}if(u<1&&!h&&da(e,.7,(m,n)=>{const w=(m-x0)*cos(a)+(n-y0)*sin(a);return w>0&&w<l+.3&&w>l-1.8&&seg(m,n,x0,y0,x0+cos(a)*L,y0+sin(a)*L)<.62}))h=t+.001;if(h&&t-h<.32&&!muerto()){const q=yo(),d=hip(q.x-e.x,q.y-e.y);if(d>1.3&&!(q.buf&&(q.buf.guardia>0||q.buf.esquiva>0))){const b=Math.atan2(e.y-q.y,e.x-q.x),w=min(d-1.2,8*dt),nx=q.x+cos(b)*w,ny=q.y+sin(b)*w;if(!X.pared(nx,ny)){q.x=nx;q.y=ny}pon({tipo:F.ESTELA,c:C,x:q.x,y:q.y,z:.3,w:1.2,w1:.4,h:.3,h1:.04,r:giro(b),d:.3})}}return t>.72}}) }
  };
  // le toca su poder? uno a la vez en toda la pelea. Devuelve true si empezo
- const LEJ={escurre:3.4,aullido:5,hueso:4.8,tela:4.8,rueda:5,aguijon:2.3,cuchillos:5,coletazo:1.7,hachazo:4.2,sello:5.4,marea:4.8};
+ const LEJ={escurre:3.4,aullido:5,hueso:4.8,tela:4.8,rueda:5,aguijon:2.3,cuchillos:5,coletazo:1.7,hachazo:4.2,sello:5.4,marea:4.8,vendas:2.9,tajos:2.6,embestida:5.6,brasas:5.2,penasco:5.4,estrella:2.6,raices:5,aliento:4.2,aplasta:5,niebla:5,calaveras:5.6,lanzas:5,lluvia:5.6}; Object.assign(P,familias2({K,poder,da,zona,raya,linea,seg,polvo,aro,tope,va,giro}));
  return{turno(e,p,dt,d){const k=poderDe(e);if(!k)return false;e.cgx=(e.cgx??(nivel(e)<12?4:1)+R()*3.5)-dt;if(e.cgx>0||reloj()>0||p.ra>0||d>LEJ[k]||nivel(e)<3||!ve(e,p))return false;e.cgx=(nivel(e)<12?7:4)+R()*3;mira(e,p,1);P[k](e,p);return true},P} }

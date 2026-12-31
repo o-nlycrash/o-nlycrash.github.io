@@ -64,6 +64,17 @@ export const ESTILO={
 };
 // los monstruos comunes de cuerpo humano, solo mientras pelean
 export const ESTM={
+ momia:{alza:.30,quieto:'z_idle',anda:'z_walk',ruge:'z_scream',muere:'z_death',abre:.10,vq:.9},
+ caido:{alza:.42,quieto:'n_idle',anda:'n_walk_forward',corre:'n_run_forward',ruge:'n_taunt_battlecry',muere:'m_react_death_forward',abre:.14},
+ mino:{alza:.22,quieto:'n_idle',anda:'n_walk_forward',corre:'n_run_forward',ruge:'n_taunt_battlecry',muere:'c_dying',abre:.12},
+ demo:{alza:.26,quieto:'c_idle_2',anda:'c_walking',corre:'c_run',ruge:'z_scream',muere:'c_dying',abre:.16},
+ trol:{alza:.26,quieto:'c_idle_2',anda:'c_walking',corre:'c_run',ruge:'n_taunt_chest_thump',muere:'c_dying',abre:.18},
+ golem:{alza:.20,quieto:'c_breathing_idle',anda:'c_walking',ruge:'c_flexing_muscles',muere:'z_death',abre:.20,vq:.8},
+ ent:{alza:.24,quieto:'z_idle',anda:'c_walking',ruge:'z_scream',muere:'z_death',abre:.16,vq:.6},
+ behemot:{alza:.24,quieto:'c_idle_2',anda:'c_walking',corre:'c_run',ruge:'n_taunt_chest_thump',muere:'c_dying',abre:.20},
+ vampiro:{alza:.18,quieto:'n_idle_02',anda:'e_walk',corre:'e_run',ruge:'z_scream',muere:'e_death',abre:.05,pierna:1},
+ liche:{alza:.20,quieto:'n_idle_02',anda:'m_walk_forward',ruge:'g_casting',muere:'m_react_death_backward',abre:.06,pierna:1},
+ angel:{alza:.20,quieto:'n_idle_02',anda:'m_walk_forward',ruge:'g_power_up',muere:'m_react_death_backward',abre:.14,vq:.8,pierna:1},
  esqueleto:{alza:0.34,quieto:'z_idle',anda:'n_walk_forward',corre:'n_run_forward',ruge:'z_scream',muere:'z_death',abre:.06,vq:1.1},
  bandido:{alza:0.32,quieto:'n_idle',anda:'n_walk_forward',corre:'n_run_forward',ruge:'n_taunt_battlecry',muere:'m_react_death_backward',abre:.14},
  orco:{alza:0.3,quieto:'c_idle_2',anda:'c_walking',corre:'c_run',ruge:'n_taunt_chest_thump',muere:'c_dying',abre:.18},
