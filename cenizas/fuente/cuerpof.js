@@ -1,5 +1,5 @@
 // Los monstruos comunes, mientras pelean, se mueven con el mismo motor que los jefes: actores para los de cuerpo humano y resortes para fieras y bichos.
-import {Quaternion as Q,Vector3 as V,Matrix4 as M4} from 'three'; import {mueve,actor,clip,RIG} from './anim.js'; import {MOV,traeMov} from './mocap.js'; import {ESTM} from './porte.js';
+import {Quaternion as Q,Vector3 as V,Matrix4 as M4} from 'three'; import {mueve,actor,clip,RIG} from './anim.js'; import {MOV,traeMov} from './mocap.js'; import {ESTM} from './porte.js'; import {arquero} from './arquero.js';
 const min=Math.min,max=Math.max,R=Math.random;
 let n=0; export const pasoM=()=>{n=0};
 // movimientos actuados: [cual, opciones]; T es cuando pega
@@ -25,15 +25,18 @@ CL.escarab={bas:w=>clip([[0,{}],[w*.62,{hx:-.10,hy:-.04,sp:-.22,np:-.5},{k:26}],
 CL.dragon={bas:w=>MU(w),aliento:T=>clip([[0,{}],[T*.25,{hx:.05,hy:-.03,sp:-.18,np:-.25},{k:20}],[T*.70,{hx:-.075,hy:.012,sp:.24,np:.50,cp:.22,ao:.6,bo:.6,al:.9,in:1.2,tp:-.25},{k:15}],[T*.95,{hx:-.085,sp:.28,np:.60,cp:.30,ao:.7,bo:.7,al:1,in:1.4,tp:-.3}],[T+.07,{hx:.075,hy:-.055,sp:-.30,np:-.16,cp:.10,ao:.5,bo:.5,al:.8,in:-.3,tp:.22},{k:42,e:'g'}],[T+.85,{hx:.05,hy:-.05,sp:-.26,np:-.14,cp:.12,al:.6,tp:.18},{k:20}],[T+1.3,{},{k:10}]])};
 const GIRA=T=>clip([[0,{}],[T*.6,{hy:-.05,sp:.15,ap:1.6,bp:1.6,ao:.6,bo:.6,ay:.8,by:.8},{k:18}],[T,{hy:-.10,sp:-.35,ay:1.4,by:1.4},{k:26}],[T+1.6,{},{k:12}]]);
 // quien va con el motor: los que pelean contigo y se ven, con un tope para que el celular no lo note
-export function vivoM(e,dt,X,h){ if(typeof __PRUEBA__!=='undefined'&&__PRUEBA__&&globalThis.MOTOFF)return false; const g=e.D.glb,hum=ESTM[g],bi=!hum&&RIG[g]&&CL[g]; if(!hum&&!bi||e.D.fijo||e.ali||e.pose===1){e.mot_=0;return false}
+export function vivoM(e,dt,X,h){ if(typeof __PRUEBA__!=='undefined'&&__PRUEBA__&&globalThis.MOTOFF)return false; const g=e.D.glb,hum=ESTM[g],bi=!hum&&RIG[g]&&CL[g]; if(!hum&&!bi||e.D.fijo||e.ali||e.pose===1&&!(hum&&e.D.tiro&&e.D.arma==='ballesta')){e.mot_=0;return false}
  const q=(e.sac>0||e.esp||e.rem&&(e.an||e.sac>0))&&!e.vta; let u=e.mot_||0; if(!u&&!q){e.gm=null;return false} if(hum&&!MOV){traeMov(globalThis.V_MOV||'');e.gm=null;return false}
  if(++n>(X.movilV?6:14)&&!u)return false; e.mot_=u=min(1,max(.001,u+(q?dt*5:-dt*3.5))); if(u<=.001&&!q){e.mot_=0;if(e.arma&&e.arma.m0_)e.arma.matrix.copy(e.arma.m0_);e.anv=null;return false}
  h.position.set(0,0,0);h.rotation.set(Math.PI/2,0,0); if(e.rod){if(!e.rodF){const v=Math.ceil(e.rod/6.28318)*6.28318;e.rod=min(v,e.rod+dt*14);if(e.rod>=v-.01)e.rod=0}const c=.27*e.D.esc;h.position.set(-Math.sin(e.rod)*c,0,c*(1-Math.cos(e.rod)));h.rotation.set(Math.PI/2,0,-e.rod)} const A=e.an; let nuevo=0; if(A&&e.anv!==A){e.anv=A;nuevo=1} else if(!A)e.anv=null; if(A&&(A.t+=dt)>A.A.d)e.an=null;
  if(!e.hx&&e.hx!==0){ /* la primera vez se arma el cuerpo */ if(!mueve(e,dt,X.yo)){e.mot_=0;return false} mezcla(e,u);if(!e.gm&&!nuevo)return true }
  if(!e.hx){e.mot_=0;return false}
+ if(e.pose===1){e.gm=null;nuevo=0} if(e.hx.mc)delado(e,dt);
  if(e.gm){const[k,,T]=e.gm;e.gm=null;nuevo=0;if(e.hx.mc){const a=AC[k];if(a)actor(e,a[0],{T,hasta:MOV.c[a[0]].g+(k==='sello'?.30:.55),...a[1]})}else{const c=(bi||{})[k]||(k==='rueda'?GIRA:0);if(c)e.cl={c:c(T),t:0}}}
  else if(nuevo&&!e.esp){const w=A.A.d>.35?.25:0;if(!w)golpeado(e);else if(e.hx.mc){const L=BAS[g],n_=L[(e.bn=(e.bn||0)+1)%L.length];actor(e,n_,{T:w,hasta:MOV.c[n_].g+.38,sal:.28})}else if(bi)e.cl={c:bi.bas(w),t:0}}
- mueve(e,dt,e.sac>0||e.rem?X.yo:null); mezcla(e,u); if(e.D.recta&&e.arma)derecha(e,u); return true }
+ mueve(e,dt,e.sac>0||e.rem?X.yo:null); mezcla(e,u); if(e.D.recta&&e.arma)derecha(e,u); if(e.pose===1)arquero(e,dt,u*u*(3-2*u)); return true }
+// al caminar de lado gira la cadera, y hacia atras camina al reves
+function delado(e,dt){ const H=e.hx,C=H.mc,v=Math.hypot(H.ux||0,H.uy||0); let g=0; if(v>.3){const d=x=>Math.atan2(Math.sin(x),Math.cos(x)); let f=d(Math.atan2(H.uy,H.ux)-e.a); const at=C.atr?1.45:1.8; C.atr=Math.abs(f)>at; if(C.atr)f=d(f-Math.PI); g=max(-1.2,min(1.2,f))} else C.atr=false; C.gi=(C.gi||0)+(g-(C.gi||0))*min(1,dt*9) }
 // el baston siempre con la gema arriba, aunque el actor voltee la mano
 const qa=new Q,qb=new Q,qc=new Q,va=new V,vb=new V; function derecha(e,u){ const w=e.arma; if(!w.m0_){w.m0_=w.matrix.clone();w.q0_=new Q().setFromRotationMatrix(ma.extractRotation(w.m0_))} w.parent.updateWorldMatrix(true,false); w.parent.getWorldQuaternion(qa); va.copy(EJE).applyQuaternion(qb.copy(qa).multiply(w.q0_)).normalize(); vb.copy(va).multiplyScalar(.45); vb.x+=Math.cos(e.a)*.30;vb.y+=Math.sin(e.a)*.30;vb.z+=1; vb.normalize(); qc.setFromUnitVectors(va,vb); qb.identity().slerp(qc,u); qc.copy(qa).invert().multiply(qb).multiply(qa); ma.makeRotationFromQuaternion(qc); const E=w.m0_.elements,x=E[12],y=E[13],z=E[14]; w.matrix.copy(w.m0_).setPosition(0,0,0).premultiply(ma).setPosition(x,y,z); w.updateMatrixWorld(true) } const ma=new M4,EJE=new V(1,0,0);
 // le pegaron: se sacude un instante
