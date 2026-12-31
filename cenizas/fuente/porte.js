@@ -82,5 +82,4 @@ export const ESTM={
  laga:{alza:0.3,quieto:'c_idle_2',anda:'c_walking',corre:'c_run',ruge:'c_roaring',muere:'c_dying',abre:.12},
  acolito:{alza:0.28,quieto:'n_idle_02',anda:'m_walk_forward',ruge:'g_casting',muere:'m_react_death_forward',abre:.06,vq:.8,pierna:1},
  ahogado:{alza:0.32,quieto:'z_idle',anda:'z_walk',ruge:'z_scream',muere:'z_dying',abre:.14},
- rata:{alza:0.18,quieto:'c_idle_2',anda:'c_walking',corre:'c_run',ruge:'c_roaring',muere:'c_dying',abre:.05,vq:1.4},
 };
