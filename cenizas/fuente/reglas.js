@@ -85,6 +85,9 @@ export const MANA_M=.6;
 const ABS=[0,0,0,0,0,0,0]; export const ponAbs=(i,s)=>{ABS[i]=s}, absDe=i=>ABS[i];
 // lo que quita como minimo un ataque avisado de jefe que no se esquivo, en parte de la vida: para que tambien le importe al que lleva mucha armadura. JT: tope de lo que pueden quitar juntos en poco mas de medio segundo
 export const JP=(nv,k)=>(.20+.10*Math.min(1,nv/110))*Math.min(1.5,k),JT=.6;
+// rodeado: cuando te pegan tres o mas a la vez, cada golpe quita al menos una parte de tu vida, aunque lleves mucha armadura. CER: por vocacion (sale de cerreal.mjs, peleando dentro del juego); n: cuantos te estan pegando
+export const CER=globalThis.CER_||[.13,.05,.2,.2,.22,.15,.05];
+export const cerco=(i,n,L,cad=2)=>{ const N=D[i].n; return n<3||N<12?0:Math.min(.28,CER[i]*Math.min(1,(N-10)/15)*[.2,.55,1,1.25,1.5,1.7][Math.min(5,n-3)]*Math.min(1.15,Math.pow(L/N,1.5))*Math.min(1.5,cad/2)*(.6+Math.random()*.8)) };
 export function recibe(i,mx,rg,k=1,manto=false,el='acero',mc=MANA_M,pi=0,lim=0){ const h=D[i],V=est(i); let d=rg?ent(...rg):ent(0,mx); if(V.def)d-=ent(0,Math.round((h.escudo[0]+V.he)*V.def)); const ar=V.arm>14?14+(V.arm-14)*.4:V.arm; /* la armadura alta rinde menos por punto */ d-=ent(Math.floor(ar/2),Math.floor(ar))*.5; d=Math.max(0,Math.round(d*k*(1-V.red/100)*(1-(V.res[el]||0)/100))); if(pi)d=Math.max(d,Math.round(pi*k*(1-(V.res[el]||0)/100))); let q=d; if(ABS[i]>0){const a=Math.min(ABS[i],q);ABS[i]-=a;q-=a} if(manto){const m=Math.min(h.m/mc,manto===true?q:q*manto);h.m-=m*mc;q-=m} if(lim)q=Math.min(q,lim); h.v=Math.max(0,h.v-q); return d; }
 // caer cuesta 10 % de experiencia hasta el nivel 28; de ahi en adelante la parte baja, para que siempre sea como media hora de caza sin proteccion
 export const pierde=(n,asc,al)=>ASC[asc||0].pier*Math.min(1,Math.pow(28/n,2))*(al?.44:1); /* el amuleto del alma: 56 % menos de experiencia y practica perdidas, y no se cae nada */
