@@ -64,6 +64,14 @@ export const ESTILO={
 };
 // los monstruos comunes de cuerpo humano, solo mientras pelean
 export const ESTM={
+ cobrah:{alza:.66,quieto:'unarmed_idle',anda:'unarmed_walk_forward',corre:'n_run_forward',ruge:'z_scream',muere:'m_react_death_backward',abre:.10},
+ topoh:{alza:.20,quieto:'c_idle_2',anda:'c_walking',corre:'c_run',ruge:'n_taunt_chest_thump',muere:'c_dying',abre:.22,vq:.8},
+ mantih:{alza:.30,quieto:'n_idle',anda:'n_walk_forward',corre:'n_run_forward',ruge:'z_scream',muere:'z_dying',abre:.14},
+ huecah:{alza:.36,quieto:'g_idle_3',anda:'g_walk',corre:'g_run_2',ruge:'n_taunt_battlecry',muere:'g_death_2',abre:.16,vq:.8,pierna:1},
+ cuervoh:{alza:.45,quieto:'n_idle_02',anda:'e_walk',corre:'e_run',ruge:'z_scream',muere:'m_react_death_forward',abre:.12,vq:.8,pierna:1},
+ cornuh:{alza:.40,quieto:'z_idle',anda:'n_walk_forward',corre:'c_run',ruge:'z_scream',muere:'z_death',abre:.12,vq:.8},
+ calamah:{alza:.28,quieto:'n_idle_02',anda:'m_walk_forward',ruge:'g_casting',muere:'m_react_death_backward',abre:.10,vq:.7,pierna:1},
+ ascuah:{alza:.24,quieto:'c_idle_2',anda:'c_walking',corre:'c_run',ruge:'z_scream',muere:'c_dying',abre:.12,vq:1.1},
  elfo:{alza:.26,quieto:'n_idle_02',anda:'m_walk_forward',ruge:'g_casting',muere:'m_react_death_backward',abre:.08,pierna:1},
  momia:{alza:.30,quieto:'z_idle',anda:'z_walk',ruge:'z_scream',muere:'z_death',abre:.10,vq:.9},
  caido:{alza:.42,quieto:'n_idle',anda:'n_walk_forward',corre:'n_run_forward',ruge:'n_taunt_battlecry',muere:'m_react_death_forward',abre:.14},

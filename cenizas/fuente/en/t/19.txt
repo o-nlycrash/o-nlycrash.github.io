@@ -124,6 +124,25 @@
 =Hay un Anubet en el Cañón que ya no pesa corazones: se los queda. Dice que uno más y la balanza se rompe, y con ella lo que separa a los vivos de los muertos. Te está esperando a ti.=>There is an Anubet in the Canyon who no longer weighs hearts: he keeps them. He says one more and the scales will break, and with them whatever separates the living from the dead. He is waiting for you.
 =Lleva tu corazón bien guardado.=>Keep your heart well guarded.
 =La balanza está quieta y en medio, como debe ser. Fui a tomar té con mi abuela. No, no te rías: fui a su tumba. Pero esta vez sentí que me oía.=>The scales are still and level, as they should be. I went to have tea with my grandmother. No, don't laugh: I went to her grave. But this time I felt she could hear me.
+=Cavador ciego=>Blind Digger
+=Cavador de reyes=>Digger of Kings
+=Mantis de cuarzo=>Quartz Mantis
+=Rompecimientos=>Foundation Breaker
+=Sabueso de brasas=>Ember Hound
+=Sabueso del Primer Fuego=>Hound of the First Fire
+=Astado de la helada=>Frostbound Antlered
+=Astado podrido=>Rotten Antlered
+=Mantis segadora=>Reaper Mantis
+=Mantis reina=>Mantis Queen
+=Guardián cobra=>Cobra Guardian
+=Cobra de ónice=>Onyx Cobra
+=Cobra del sol negro=>Black Sun Cobra
+=Profeta del abismo=>Prophet of the Abyss
+=Voz del abismo=>Voice of the Abyss
+=Enterrador=>Undertaker
+=Enterrador mayor=>Elder Undertaker
+=Armadura hueca=>Hollow Armor
+=Rey de nadie=>King of No One
 =Las cartas de Ilva=>Ilva's letters
 =Las siete brasas=>The seven embers
 =Madriguera en Bosque del Rey=>Burrow in King's Forest
