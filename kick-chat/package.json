@@ -1,0 +1,1 @@
+{ "name": "kick-chat", "private": true, "scripts": { "deploy": "wrangler deploy" }, "devDependencies": { "wrangler": "^4.0.0" } }
