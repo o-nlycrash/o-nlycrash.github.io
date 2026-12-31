@@ -62,3 +62,13 @@ export const ESTILO={
  eco:{quieto:'z_idle',anda:'z_walk',ruge:'z_scream',muere:'z_death',abre:.06,vq:.6,pierna:1},
  quinto:{quieto:'c_breathing_idle',anda:'c_walking',ruge:'n_taunt_chest_thump',muere:'c_dying',abre:.16,vq:.6},
 };
+// los monstruos comunes de cuerpo humano, solo mientras pelean
+export const ESTM={
+ esqueleto:{alza:0.34,quieto:'z_idle',anda:'n_walk_forward',corre:'n_run_forward',ruge:'z_scream',muere:'z_death',abre:.06,vq:1.1},
+ bandido:{alza:0.32,quieto:'n_idle',anda:'n_walk_forward',corre:'n_run_forward',ruge:'n_taunt_battlecry',muere:'m_react_death_backward',abre:.14},
+ orco:{alza:0.3,quieto:'c_idle_2',anda:'c_walking',corre:'c_run',ruge:'n_taunt_chest_thump',muere:'c_dying',abre:.18},
+ laga:{alza:0.3,quieto:'c_idle_2',anda:'c_walking',corre:'c_run',ruge:'c_roaring',muere:'c_dying',abre:.12},
+ acolito:{alza:0.28,quieto:'n_idle_02',anda:'m_walk_forward',ruge:'g_casting',muere:'m_react_death_forward',abre:.06,vq:.8,pierna:1},
+ ahogado:{alza:0.32,quieto:'z_idle',anda:'z_walk',ruge:'z_scream',muere:'z_dying',abre:.14},
+ rata:{alza:0.18,quieto:'c_idle_2',anda:'c_walking',corre:'c_run',ruge:'c_roaring',muere:'c_dying',abre:.05,vq:1.4},
+};
