@@ -64,6 +64,7 @@ export const ESTILO={
 };
 // los monstruos comunes de cuerpo humano, solo mientras pelean
 export const ESTM={
+ elfo:{alza:.26,quieto:'n_idle_02',anda:'m_walk_forward',ruge:'g_casting',muere:'m_react_death_backward',abre:.08,pierna:1},
  momia:{alza:.30,quieto:'z_idle',anda:'z_walk',ruge:'z_scream',muere:'z_death',abre:.10,vq:.9},
  caido:{alza:.42,quieto:'n_idle',anda:'n_walk_forward',corre:'n_run_forward',ruge:'n_taunt_battlecry',muere:'m_react_death_forward',abre:.14},
  mino:{alza:.22,quieto:'n_idle',anda:'n_walk_forward',corre:'n_run_forward',ruge:'n_taunt_battlecry',muere:'c_dying',abre:.12},
