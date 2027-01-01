@@ -3,7 +3,7 @@ import * as ONL from './onl.js'; import {HECH} from './reglas.js'; import {FONDO
 const titulo_=(v,a)=>TITULO[v][a||0], verO=(k,m,n)=>ficha.abre(k,m,n); const $=i=>document.getElementById(i),N=n=>Math.floor(n).toLocaleString('es'),E=ONL.E; let C=null; const h=()=>heroes[C.yo.i], nomO=(k,m)=>(OBJ[k]?OBJ[k].n:k)+(m?' +'+m:''), dilo=(t,s=3)=>C.CO.aviso(t,s);
 const el=(t,o={},...c)=>{const e=document.createElement(t);for(const k in o)k==='c'?e.className=o[k]:k==='t'?e.textContent=o[k]:e[k]=o[k];e.append(...c);return e};
 const linea=(...c)=>{const d=el('form',{c:'lin'},...c);$('tl').append(d);return d}, caja=(ph,mx,ty='text')=>{const i=el('input',{type:ty,placeholder:ph,maxLength:mx});i.setAttribute('aria-label',ph);if(ty==='number'){i.inputMode='numeric';i.min=1}i.addEventListener('keydown',e=>e.stopPropagation());return i};
-const VI=['espada','ballesta','brasa','rama'], icv=v=>OBJ[VI[v]].i;
+const VI=['espada','ballesta','brasa','rama','farol','nudos'], icv=v=>(OBJ[VI[v]]||OBJ.espada).i; /* las siete vocaciones: con una que faltaba se rompia el menu del jugador */
 // ---------- tarjeta al tocar a otro jugador
 let raton=null; addEventListener('pointerdown',e=>{raton=e.pointerType==='mouse'?[e.clientX,e.clientY]:null;if(!$('juc').hidden&&!(e.target.closest&&e.target.closest('#juc')))setTimeout(cierraT)},true);
 function tarjeta(o){ const q=ONL.otros().get(o.id)||o, L=[]; $('juc').classList.remove('fic'); const b=(t,f,cl='')=>{const x=el('button',{t,c:cl});x.onclick=()=>{cierraT();f()};L.push(x)}; const amigo=(S.am||[]).some(a=>a.n===o.n);
